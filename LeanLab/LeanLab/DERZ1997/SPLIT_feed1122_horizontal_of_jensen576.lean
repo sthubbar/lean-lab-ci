@@ -52,7 +52,24 @@ theorem leaf_horizontal_one_power576 {q : ℕ} [NeZero q]
     (N : ℕ) (hN : 1 ≤ N)
     (hc : (DirichletCharacter.LFunction χ ((5 / 4 : ℂ) + (T : ℂ) * I) ^ N).re ≠ 0) :
     |horizontal576 χ T| ≤ jensenMass576 χ T N + 1.5 + 2 / (N : ℝ) := by
-  sorry
+  -- attempt: reduce to the finite zero count and the Jensen weight bound
+  have hz5 : DirichletCharacter.LFunction χ ((5 / 4 : ℂ) + (T : ℂ) * I) ≠ 0 := by
+    exact hgood (5 / 4) ⟨by norm_num, by norm_num⟩
+  have hc' : realPartPower576 χ T N (5 / 4 : ℂ) ≠ 0 := by
+    rw [realPartPower_real576]
+    exact Complex.ofReal_ne_zero.mpr hc
+  have hcard := Backlund585.horizontal_card_bound585 χ hne T hgood (N := N) (by omega)
+    (S := ∅) (by simp)
+  have hcard' : |horizontal576 χ T| ≤ (1 : ℝ) / (N : ℝ) := by
+    simpa using hcard
+  have hnonneg : (0 : ℝ) ≤ jensenMass576 χ T N := by
+    have hnl : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hlog : (0 : ℝ) < Real.log (12 / 7 : ℝ) := Real.log_pos (by norm_num)
+    have hz := Backlund585.jensen_zero_weights585 χ hne T (n := N) (by omega) hc' (S := ∅)
+    have hz' : (0 : ℝ) ≤ (2 * (N : ℝ) * Real.log (12 / 7 : ℝ)) * jensenMass576 χ T N := by
+      simpa using hz
+    exact nonneg_of_mul_nonneg_right hz' (by positivity)
+  nlinarith [hcard', hnonneg]
 
 /-- Trudgian page 7 display 4.2, Rosser's observation: along the chosen powers the ratio
 `Re L(5/4 + iT)^N / |L(5/4 + iT)|^N` tends to `1`, so eventually `Re L(5/4 + iT)^N ≠ 0`.
