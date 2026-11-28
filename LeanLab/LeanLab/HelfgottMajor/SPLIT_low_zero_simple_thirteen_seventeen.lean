@@ -43,6 +43,17 @@ theorem ne_one_of_near_half {ρ c : ℂ} (hc : c.re = 1 / 2) (hd : ‖ρ - c‖ 
   rw [sub_re, one_re, hc, abs_of_pos (by norm_num)] at h
   norm_num at h
 
+/-- If `‖f'(c)‖ ≥ 1/2` and `‖f'(ρ) - f'(c)‖ ≤ 1/10`, then `f'(ρ) ≠ 0`. Proved. The burst
+S2 numerics give `|L'(c)| ≈ 0.877` and `|L'(ρ) - L'(c)| ≤ 0.0095` on the conductor `13` disk,
+and `0.837` with `≤ 0.0059` at conductor `17`. -/
+theorem deriv_ne_zero_of_centre_osc_bound (f : ℂ → ℂ) (c ρ : ℂ)
+    (hcentre : 1 / 2 ≤ ‖deriv f c‖) (hosc : ‖deriv f ρ - deriv f c‖ ≤ 1 / 10) :
+    deriv f ρ ≠ 0 := by
+  intro h0
+  have hle : ‖deriv f c‖ ≤ 1 / 10 := by
+    simpa [h0] using hosc
+  linarith
+
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],
 simplicity step for conductor `13`: for `χ` primitive modulo `13`, `L'(ρ, χ) ≠ 0` at every zero
 `ρ` of `L(s, χ)` within `1/100` of `1/2 + 0.88396 i`. Numerically, burst 20261127 S2 with
