@@ -1,6 +1,7 @@
 import LeanLab.RamareSaouter2003.Lemma1Zeta
 import LeanLab.RamareSaouter2003.MuStar55Cert
 import LeanLab.RamareSaouter2003.Row58Bounds
+import LeanLab.RamareSaouter2003.Assembly419
 
 /-!
 P0099, Theorem 2 at Table 1 row 58, printed pp. 11 and 12.
@@ -23,12 +24,12 @@ Printed pp. 17 to 20. External sources are Wedeniwski for the RH height,
 Montgomery and Vaughan for Brun-Titchmarsh, and Schoenfeld for psi minus theta.
 The existing Theorem4LiteralZeta assembly records the analytic subinputs. -/
 theorem theorem4_cited : Theorem4Fm L1Zeta.NZr 3300000000 := by
-  sorry
+  exact Assembly419.theorem4_cited
 
 /-- LEAF. Lemma 1 upper bound for the true zero count. Printed p. 14.
 External source: Rosser 1941, Theorem 19. -/
 theorem lemma1_cited : Lemma1Upper L1Zeta.NZr := by
-  sorry
+  exact Assembly419.lemma1_cited
 
 /-- LEAF. Positivity of alpha3 for Table 1 row 58. Printed p. 11 and
 Theorem 4 definition on p. 17. Uses the recurrence of Lemma 6 on p. 21. -/
