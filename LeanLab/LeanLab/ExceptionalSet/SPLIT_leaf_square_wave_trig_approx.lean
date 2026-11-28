@@ -38,67 +38,358 @@ theorem leaf_smoothed_square_wave_series :
           HasSum (fun h : ℤ => c h * eC ((h : ℝ) / 2 * x)) T := by
   sorry
 
-private theorem sqW_nonneg_sw {Δ : ℝ} (hΔ : 0 < Δ) (h : ℤ) : 0 ≤ sqW Δ h := by
+/-- `sqW` is even. -/
+private theorem sqW_neg (Δ : ℝ) (h : ℤ) : sqW Δ (-h) = sqW Δ h := by
   unfold sqW
-  split_ifs
-  · exact zero_le_one
-  · exact le_min (by positivity) (by positivity)
+  rcases eq_or_ne h 0 with h0 | h0
+  · rw [h0, neg_zero]
+  · rw [if_neg (neg_ne_zero.mpr h0), if_neg h0]
+    have hc : ((-h : ℤ) : ℝ) = -(h : ℝ) := by push_cast; ring
+    rw [hc, abs_neg, neg_sq]
 
-private theorem sqW_neg_sw (Δ : ℝ) (h : ℤ) : sqW Δ (-h) = sqW Δ h := by
+/-- `sqW` is nonnegative for `Δ > 0`. -/
+private theorem sqW_nonneg {Δ : ℝ} (hΔ : 0 < Δ) (h : ℤ) : 0 ≤ sqW Δ h := by
   unfold sqW
-  simp only [neg_eq_zero, Int.cast_neg, abs_neg, neg_sq]
+  split_ifs with h0
+  · norm_num
+  · exact le_min (div_nonneg zero_le_one (abs_nonneg _))
+      (div_nonneg zero_le_one (mul_nonneg hΔ.le (sq_nonneg _)))
 
-private theorem sqW_natAbs_sw (Δ : ℝ) (h : ℤ) : sqW Δ h = sqW Δ (h.natAbs : ℤ) := by
-  rcases Int.natAbs_eq h with hh | hh
-  · rw [← hh]
-  · conv_lhs => rw [hh]
-    exact sqW_neg_sw Δ _
-
-private theorem sqW_nat_le_inv_sw {Δ : ℝ} (n : ℕ) (hn : 1 ≤ n) :
-    sqW Δ (n : ℤ) ≤ 1 / (n : ℝ) := by
-  have hn0 : (n : ℤ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+/-- The first half of the coefficient weight: `sqW Δ h ≤ 1 / |h|`. -/
+private theorem sqW_le_inv_abs {Δ : ℝ} {h : ℤ} (h0 : h ≠ 0) :
+    sqW Δ h ≤ 1 / |(h : ℝ)| := by
   unfold sqW
-  rw [if_neg hn0]
-  refine (min_le_left _ _).trans (le_of_eq ?_)
+  rw [if_neg h0]
+  exact min_le_left _ _
+
+/-- The second half of the coefficient weight: `sqW Δ h ≤ 1 / (Δ h ^ 2)`. -/
+private theorem sqW_le_inv_sq {Δ : ℝ} {h : ℤ} (h0 : h ≠ 0) :
+    sqW Δ h ≤ 1 / (Δ * (h : ℝ) ^ 2) := by
+  unfold sqW
+  rw [if_neg h0]
+  exact min_le_right _ _
+
+/-- Reindex a nonnegative integer interval of `ℤ` by the natural numbers. -/
+private theorem sum_Icc_intCast_eq (f : ℤ → ℝ) (a b : ℕ) (_hab : a ≤ b) :
+    ∑ k ∈ Finset.Icc (a : ℤ) (b : ℤ), f k = ∑ n ∈ Finset.Icc a b, f (n : ℤ) := by
+  refine Finset.sum_bij (fun k _ => k.toNat) ?_ ?_ ?_ ?_
+  · intro k hk
+    simp only [Finset.mem_Icc] at hk ⊢
+    constructor
+    · rw [Int.le_toNat (le_trans (by exact_mod_cast Nat.zero_le a : (0 : ℤ) ≤ (a : ℤ)) hk.1)]
+      exact_mod_cast hk.1
+    · rw [Int.toNat_le]; exact_mod_cast hk.2
+  · intro k1 hk1 k2 hk2 heq
+    simp only [Finset.mem_Icc] at hk1 hk2
+    have h1 : (0 : ℤ) ≤ k1 := le_trans (by exact_mod_cast Nat.zero_le a) hk1.1
+    have h2 : (0 : ℤ) ≤ k2 := le_trans (by exact_mod_cast Nat.zero_le a) hk2.1
+    calc k1 = ((k1.toNat : ℕ) : ℤ) := (Int.toNat_of_nonneg h1).symm
+      _ = ((k2.toNat : ℕ) : ℤ) := by rw [heq]
+      _ = k2 := Int.toNat_of_nonneg h2
+  · intro n hn
+    simp only [Finset.mem_Icc] at hn
+    exact ⟨(n : ℤ), by simp only [Finset.mem_Icc]; exact_mod_cast hn, Int.toNat_natCast n⟩
+  · intro k hk
+    simp only [Finset.mem_Icc] at hk
+    have h1 : (0 : ℤ) ≤ k := le_trans (by exact_mod_cast Nat.zero_le a) hk.1
+    show f k = f ((k.toNat : ℕ) : ℤ)
+    rw [Int.toNat_of_nonneg h1]
+
+/-- Reindex a nonpositive integer interval of `ℤ` by the natural numbers. -/
+private theorem sum_Icc_intNeg_eq (f : ℤ → ℝ) (a b : ℕ) (_hab : a ≤ b) :
+    ∑ k ∈ Finset.Icc (-(b : ℤ)) (-(a : ℤ)), f k = ∑ n ∈ Finset.Icc a b, f (-(n : ℤ)) := by
+  refine Finset.sum_bij (fun k _ => (-k).toNat) ?_ ?_ ?_ ?_
+  · intro k hk
+    simp only [Finset.mem_Icc] at hk ⊢
+    have h0 : (0 : ℤ) ≤ -k := by omega
+    constructor
+    · rw [Int.le_toNat h0]; exact_mod_cast (show ((a : ℤ)) ≤ -k by omega)
+    · rw [Int.toNat_le]; exact_mod_cast (show -k ≤ ((b : ℤ)) by omega)
+  · intro k1 hk1 k2 hk2 heq
+    simp only [Finset.mem_Icc] at hk1 hk2
+    have h1 : (0 : ℤ) ≤ -k1 := by omega
+    have h2 : (0 : ℤ) ≤ -k2 := by omega
+    have e1 := Int.toNat_of_nonneg h1
+    have e2 := Int.toNat_of_nonneg h2
+    calc k1 = -(-k1) := by ring
+      _ = -(((-k1).toNat : ℕ) : ℤ) := by rw [e1]
+      _ = -(((-k2).toNat : ℕ) : ℤ) := by rw [heq]
+      _ = -(-k2) := by rw [e2]
+      _ = k2 := by ring
+  · intro n hn
+    simp only [Finset.mem_Icc] at hn
+    refine ⟨-(n : ℤ), ?_, ?_⟩
+    · simp only [Finset.mem_Icc]; omega
+    · show ((-(-(n : ℤ))).toNat) = n
+      rw [neg_neg, Int.toNat_natCast]
+  · intro k hk
+    simp only [Finset.mem_Icc] at hk
+    have h0 : (0 : ℤ) ≤ -k := by omega
+    show f k = f (-(((-k).toNat : ℕ) : ℤ))
+    rw [Int.toNat_of_nonneg h0, neg_neg]
+
+/-- `∑_{n < K} f (n + 1) = ∑_{1 ≤ j ≤ K} f j`. -/
+private theorem sum_range_succ_eq (f : ℕ → ℝ) (K : ℕ) :
+    (∑ n ∈ Finset.range K, f (n + 1)) = ∑ j ∈ Finset.Icc 1 K, f j := by
+  rw [Finset.range_eq_Ico, ← Finset.Ico_add_one_right_eq_Icc (a := 1) (b := K),
+    Finset.sum_Ico_add' f 0 K 1]
+
+/-- `∑_{n < K} 1 / (n + 1) = H_K`, the `K`-th harmonic number. -/
+private theorem sum_range_inv_succ (K : ℕ) :
+    (∑ n ∈ Finset.range K, ((n : ℝ) + 1)⁻¹) = ∑ j ∈ Finset.Icc 1 K, (j : ℝ)⁻¹ := by
+  rw [← sum_range_succ_eq (fun j : ℕ => (j : ℝ)⁻¹) K]
+  refine Finset.sum_congr rfl (fun n _ => ?_)
   push_cast
-  rw [abs_of_nonneg (Nat.cast_nonneg n)]
+  ring
 
-private theorem sqW_nat_le_sq_sw {Δ : ℝ} (n : ℕ) (hn : 1 ≤ n) :
-    sqW Δ (n : ℤ) ≤ 1 / Δ * ((n : ℝ) ^ 2)⁻¹ := by
-  have hn0 : (n : ℤ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-  unfold sqW
-  rw [if_neg hn0]
-  refine (min_le_right _ _).trans (le_of_eq ?_)
-  push_cast
-  rw [one_div, one_div, mul_inv]
+/-- The finite harmonic sum is at most `1 + log (1 / Δ)`. -/
+private theorem sum_Icc_one_inv_le (hΔ : 0 < Δ) (hΔ4 : Δ ≤ 1 / 4) :
+    (∑ j ∈ Finset.Icc 1 ⌊1 / Δ⌋₊, (j : ℝ)⁻¹) ≤ 1 + Real.log (1 / Δ) := by
+  have hy1 : (1 : ℝ) ≤ 1 / Δ := by
+    rw [one_le_div hΔ]; linarith
+  have h := harmonic_floor_le_one_add_log (1 / Δ) hy1
+  have heq : (harmonic ⌊1 / Δ⌋₊ : ℝ) = ∑ j ∈ Finset.Icc 1 ⌊1 / Δ⌋₊, (j : ℝ)⁻¹ := by
+    simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
+  rw [← heq]
+  exact h
 
-/-- Proved: folding a sum over nonzero integers onto absolute values. -/
-private theorem sum_sqW_le_two_mul_sw {Δ : ℝ} (hΔ : 0 < Δ) (S : Finset ℤ) (T : Finset ℕ)
-    (hT : ∀ h ∈ S, h.natAbs ∈ T) :
-    (∑ h ∈ S, sqW Δ h) ≤ 2 * ∑ n ∈ T, sqW Δ (n : ℤ) := by
-  have hpiece : ∀ p : ℤ → Prop, [DecidablePred p] → (∀ a ∈ S, ∀ b ∈ S, p a → p b →
-      a.natAbs = b.natAbs → a = b) →
-      (∑ h ∈ S.filter p, sqW Δ h) ≤ ∑ n ∈ T, sqW Δ (n : ℤ) := by
-    intro p _ hinj
-    calc (∑ h ∈ S.filter p, sqW Δ h)
-        = ∑ h ∈ S.filter p, sqW Δ (h.natAbs : ℤ) :=
-          Finset.sum_congr rfl (fun h _ => sqW_natAbs_sw Δ h)
-      _ = ∑ n ∈ (S.filter p).image Int.natAbs, sqW Δ (n : ℤ) := by
-          rw [Finset.sum_image]
-          intro a ha b hb hab
-          simp only [Finset.coe_filter, Set.mem_setOf_eq] at ha hb
-          exact hinj a ha.1 b hb.1 ha.2 hb.2 hab
-      _ ≤ ∑ n ∈ T, sqW Δ (n : ℤ) := by
-          refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun n _ _ => sqW_nonneg_sw hΔ _)
-          intro n hn
-          obtain ⟨h, hh, rfl⟩ := Finset.mem_image.1 hn
-          exact hT h (Finset.mem_filter.1 hh).1
-  rw [← Finset.sum_filter_add_sum_filter_not S (fun h : ℤ => 0 ≤ h), two_mul]
-  refine add_le_add (hpiece _ ?_) (hpiece _ ?_)
-  · intro a _ b _ ha hb hab; omega
-  · intro a _ b _ ha hb hab; omega
+/-- The coefficient weight summed over the first `H` positive frequencies: at most
+`1 + log (1 / Δ)` from the harmonic part and at most `2` from the tail beyond `|h| = 1 / Δ`. -/
+private theorem sqW_range_sum_le (Δ : ℝ) (hΔ : 0 < Δ) (hΔ4 : Δ ≤ 1 / 4) (H : ℕ) :
+    (∑ n ∈ Finset.range H, sqW Δ ((n : ℤ) + 1)) ≤ 3 * (1 + Real.log (1 / Δ)) := by
+  have hy0 : (0 : ℝ) < 1 / Δ := by positivity
+  have hy4 : (4 : ℝ) ≤ 1 / Δ := by
+    rw [le_div_iff₀ hΔ]; linarith
+  have hlog1 : (1 : ℝ) ≤ Real.log (1 / Δ) := by
+    have hexp : Real.exp 1 < 4 := by linarith [Real.exp_one_lt_d9]
+    calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
+      _ ≤ Real.log 4 := Real.log_le_log (Real.exp_pos 1) hexp.le
+      _ ≤ Real.log (1 / Δ) := Real.log_le_log (by norm_num) hy4
+  set m : ℕ := ⌊1 / Δ⌋₊ with hm
+  have hm1 : 1 ≤ m := by
+    have h1 : (1 : ℝ) ≤ 1 / Δ := by rw [one_le_div hΔ]; linarith
+    rw [hm]
+    exact Nat.le_floor (by exact_mod_cast h1)
+  have hmy : (m : ℝ) ≤ 1 / Δ := by rw [hm]; exact Nat.floor_le hy0.le
+  have hmy' : 1 / Δ < (m : ℝ) + 1 := by rw [hm]; exact Nat.lt_floor_add_one _
+  have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm1
+  have hne : ∀ n : ℕ, ((n : ℤ) + 1) ≠ 0 := by
+    intro n h
+    have hc : ((((n : ℤ) + 1 : ℤ)) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+    rw [h] at hc
+    push_cast at hc
+    linarith
+  have hcast : ∀ n : ℕ, ((((n : ℤ) + 1 : ℤ)) : ℝ) = (n : ℝ) + 1 := by
+    intro n; push_cast; ring
+  have hsmall : ∀ n : ℕ, (n : ℝ) + 1 ≤ 1 / Δ →
+      sqW Δ ((n : ℤ) + 1) ≤ ((n : ℝ) + 1)⁻¹ := by
+    intro n _
+    refine le_trans (sqW_le_inv_abs (hne n)) ?_
+    rw [hcast, abs_of_nonneg (by positivity)]
+    exact le_of_eq (one_div _)
+  have hbig : ∀ n : ℕ, 1 / Δ ≤ (n : ℝ) + 1 →
+      sqW Δ ((n : ℤ) + 1) ≤ (Δ * ((n : ℝ) + 1) ^ 2)⁻¹ := by
+    intro n _
+    refine le_trans (sqW_le_inv_sq (hne n)) ?_
+    rw [hcast]
+    exact le_of_eq (one_div _)
+  rcases le_total H m with hHm | hmH
+  · calc (∑ n ∈ Finset.range H, sqW Δ ((n : ℤ) + 1))
+        ≤ ∑ n ∈ Finset.range H, ((n : ℝ) + 1)⁻¹ := by
+          refine Finset.sum_le_sum (fun n hn => hsmall n ?_)
+          rw [Finset.mem_range] at hn
+          have h1 : (n : ℝ) + 1 ≤ (m : ℝ) := by
+            have : n + 1 ≤ m := by omega
+            exact_mod_cast this
+          linarith
+      _ = ∑ j ∈ Finset.Icc 1 H, (j : ℝ)⁻¹ := sum_range_inv_succ H
+      _ ≤ ∑ j ∈ Finset.Icc 1 m, (j : ℝ)⁻¹ := by
+          refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => by positivity)
+          exact Finset.Icc_subset_Icc_right hHm
+      _ ≤ 1 + Real.log (1 / Δ) := by
+          rw [hm]; exact sum_Icc_one_inv_le hΔ hΔ4
+      _ ≤ 3 * (1 + Real.log (1 / Δ)) := by linarith
+  · have hsplit : Finset.range H = Finset.range m ∪ Finset.Ico m H := by
+      rw [Finset.range_eq_Ico, Finset.range_eq_Ico,
+        Finset.Ico_union_Ico_eq_Ico (Nat.zero_le m) hmH]
+    have hdisj : Disjoint (Finset.range m) (Finset.Ico m H) := by
+      rw [Finset.disjoint_left]
+      intro x hx hx'
+      rw [Finset.mem_range] at hx
+      rw [Finset.mem_Ico] at hx'
+      omega
+    rw [hsplit, Finset.sum_union hdisj]
+    have hpart1 : (∑ n ∈ Finset.range m, sqW Δ ((n : ℤ) + 1)) ≤ 1 + Real.log (1 / Δ) := by
+      calc (∑ n ∈ Finset.range m, sqW Δ ((n : ℤ) + 1))
+          ≤ ∑ n ∈ Finset.range m, ((n : ℝ) + 1)⁻¹ := by
+            refine Finset.sum_le_sum (fun n hn => hsmall n ?_)
+            rw [Finset.mem_range] at hn
+            have h1 : (n : ℝ) + 1 ≤ (m : ℝ) := by
+              have : n + 1 ≤ m := by omega
+              exact_mod_cast this
+            linarith
+        _ = ∑ j ∈ Finset.Icc 1 m, (j : ℝ)⁻¹ := sum_range_inv_succ m
+        _ ≤ 1 + Real.log (1 / Δ) := by rw [hm]; exact sum_Icc_one_inv_le hΔ hΔ4
+    have hpart2 : (∑ n ∈ Finset.Ico m H, sqW Δ ((n : ℤ) + 1)) ≤ 2 := by
+      have h1 : (∑ n ∈ Finset.Ico m H, sqW Δ ((n : ℤ) + 1))
+          ≤ ∑ n ∈ Finset.Ico m H, (Δ * ((n : ℝ) + 1) ^ 2)⁻¹ := by
+        refine Finset.sum_le_sum (fun n hn => hbig n ?_)
+        rw [Finset.mem_Ico] at hn
+        have h2 : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn.1
+        linarith
+      have h2 : (∑ n ∈ Finset.Ico m H, (Δ * ((n : ℝ) + 1) ^ 2)⁻¹)
+          = (1 / Δ) * ∑ n ∈ Finset.Ico m H, ((((n : ℤ) + 1 : ℤ)) : ℝ)⁻¹ ^ 2 := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl (fun n _ => ?_)
+        rw [hcast, mul_inv, ← inv_pow, one_div]
+      have h3 : (∑ n ∈ Finset.Ico m H, ((((n : ℤ) + 1 : ℤ)) : ℝ)⁻¹ ^ 2)
+          = ∑ j ∈ Finset.Icc (m + 1) H, ((j : ℝ) ^ 2)⁻¹ := by
+        have hstep : ∀ n : ℕ, ((((n : ℤ) + 1 : ℤ)) : ℝ)⁻¹ ^ 2
+            = (((((n + 1 : ℕ)) : ℤ) : ℝ))⁻¹ ^ 2 := by
+          intro n; push_cast; ring_nf
+        simp only [hstep]
+        rw [Finset.sum_Ico_add' (fun x : ℕ => ((((x : ℤ)) : ℝ))⁻¹ ^ 2) m H 1,
+          Finset.Ico_add_one_right_eq_Icc]
+        refine Finset.sum_congr rfl (fun x _ => ?_)
+        rw [inv_pow]
+        push_cast
+        rfl
+      have h4 : (∑ j ∈ Finset.Icc (m + 1) H, ((j : ℝ) ^ 2)⁻¹) ≤ (m : ℝ)⁻¹ := by
+        rw [Finset.Icc_add_one_left_eq_Ioc]
+        refine le_trans (sum_Ioc_inv_sq_le_sub (k := m) (n := H) (by omega) hmH) ?_
+        exact sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg H))
+      have h5 : (1 / Δ) * (m : ℝ)⁻¹ ≤ 2 := by
+        have h6 : (1 / 2) * (1 / Δ) ≤ (m : ℝ) := by linarith
+        calc (1 / Δ) * (m : ℝ)⁻¹ ≤ (1 / Δ) * ((1 / 2) * (1 / Δ))⁻¹ := by gcongr
+          _ = 2 := by
+              rw [mul_inv]
+              field_simp
+      rw [h2, h3] at h1
+      have h7 := mul_le_mul_of_nonneg_left h4 (show (0 : ℝ) ≤ 1 / Δ by positivity)
+      have h8 : (∑ n ∈ Finset.Ico m H, sqW Δ ((n : ℤ) + 1)) ≤ 2 := by linarith
+      linarith
+    linarith
 
-/-- PROVED, formerly LEAF EASY: the two elementary sums of the weight `sqW`. Class EASY. For `0 < Δ ≤ 1 / 4` and
+/-- The coefficient weight summed over `[-H, H]`: at most `8 (1 + log (1 / Δ))`. -/
+private theorem sqW_Icc_sum_le (Δ : ℝ) (hΔ : 0 < Δ) (hΔ4 : Δ ≤ 1 / 4) (H : ℕ) (hH : 1 ≤ H) :
+    (∑ h ∈ Finset.Icc (-(H : ℤ)) (H : ℤ), sqW Δ h) ≤ 8 * (1 + Real.log (1 / Δ)) := by
+  have hpos : (∑ h ∈ Finset.Icc (1 : ℤ) (H : ℤ), sqW Δ h)
+      = ∑ n ∈ Finset.Icc 1 H, sqW Δ (n : ℤ) :=
+    sum_Icc_intCast_eq (fun h => sqW Δ h) 1 H hH
+  have hneg : (∑ h ∈ Finset.Icc (-(H : ℤ)) (-((1 : ℕ) : ℤ)), sqW Δ h)
+      = ∑ n ∈ Finset.Icc 1 H, sqW Δ (n : ℤ) := by
+    rw [sum_Icc_intNeg_eq (fun h => sqW Δ h) 1 H hH]
+    exact Finset.sum_congr rfl (fun n _ => sqW_neg Δ (n : ℤ))
+  have hrange : (∑ n ∈ Finset.Icc 1 H, sqW Δ (n : ℤ))
+      = ∑ n ∈ Finset.range H, sqW Δ ((n : ℤ) + 1) := by
+    rw [← sum_range_succ_eq (fun j : ℕ => sqW Δ (j : ℤ)) H]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    congr 1
+  have hsplit : Finset.Icc (-(H : ℤ)) (H : ℤ)
+      = insert 0 (Finset.Icc (-(H : ℤ)) (-((1 : ℕ) : ℤ)) ∪ Finset.Icc (1 : ℤ) (H : ℤ)) := by
+    ext x
+    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_Icc]
+    omega
+  have hdisj : Disjoint (Finset.Icc (-(H : ℤ)) (-((1 : ℕ) : ℤ)))
+      (Finset.Icc (1 : ℤ) (H : ℤ)) := by
+    rw [Finset.disjoint_left]
+    intro x hx hx'
+    simp only [Finset.mem_Icc] at hx hx'
+    omega
+  have h0 : (0 : ℤ) ∉ Finset.Icc (-(H : ℤ)) (-((1 : ℕ) : ℤ)) ∪ Finset.Icc (1 : ℤ) (H : ℤ) := by
+    simp only [Finset.mem_union, Finset.mem_Icc]
+    omega
+  have hsq0 : sqW Δ 0 = 1 := by simp [sqW]
+  have hlog0 : (0 : ℝ) ≤ Real.log (1 / Δ) := by
+    refine Real.log_nonneg ?_
+    rw [one_le_div hΔ]; linarith
+  have hr := sqW_range_sum_le Δ hΔ hΔ4 H
+  rw [hsplit, Finset.sum_insert h0, Finset.sum_union hdisj, hneg, hpos, hrange, hsq0]
+  linarith
+
+/-- The tail of the coefficient weight beyond `[-H, H]`: at most `2 / (Δ H)`. -/
+private theorem sqW_tail_sum_le (Δ : ℝ) (hΔ : 0 < Δ) (H : ℕ) (hH : 1 ≤ H) (S : Finset ℤ)
+    (hS : Disjoint S (Finset.Icc (-(H : ℤ)) (H : ℤ))) :
+    (∑ h ∈ S, sqW Δ h) ≤ 8 / (Δ * H) := by
+  have hH0 : (0 : ℕ) < H := hH
+  have hHr : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH0
+  have hcent : (0 : ℤ) ∈ Finset.Icc (-(H : ℤ)) (H : ℤ) := by
+    simp only [Finset.mem_Icc]; omega
+  have h0S : ∀ h ∈ S, h ≠ 0 := by
+    intro h hh h0
+    rw [h0] at hh
+    exact Finset.disjoint_left.mp hS hh hcent
+  set M : ℕ := max (S.sup (fun h : ℤ => h.natAbs)) (H + 1) with hM
+  have hHM : H + 1 ≤ M := le_max_right _ _
+  have hle : ∀ h ∈ S, h.natAbs ≤ M := fun h hh =>
+    le_trans (Finset.le_sup hh) (le_max_left _ _)
+  have hmem : ∀ h ∈ S,
+      h ∈ Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ) ∪ Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ)) := by
+    intro h hh
+    have hnot : h ∉ Finset.Icc (-(H : ℤ)) (H : ℤ) := fun hc =>
+      Finset.disjoint_left.mp hS hh hc
+    rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hnot
+    have habs : (h.natAbs : ℤ) = |h| := Int.natCast_natAbs h
+    have hup : |h| ≤ (M : ℤ) := by rw [← habs]; exact_mod_cast hle h hh
+    have hb := abs_le.mp hup
+    rw [Finset.mem_union, Finset.mem_Icc, Finset.mem_Icc]
+    rcases hnot with h1 | h1
+    · right
+      constructor
+      · omega
+      · omega
+    · left
+      constructor
+      · omega
+      · omega
+  have hsumdiff : (∑ h ∈ S, (Δ * (h : ℝ) ^ 2)⁻¹)
+      = (1 / Δ) * ∑ h ∈ S, (((h : ℝ) ^ 2))⁻¹ := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun h _ => ?_)
+    rw [mul_inv]
+    ring
+  have hnonneg : ∀ h ∈ (Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ) ∪
+      Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ))), h ∉ S → 0 ≤ (((h : ℝ) ^ 2))⁻¹ :=
+    fun h _ _ => by positivity
+  have hsubset : S ⊆ Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ) ∪
+      Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ)) := fun h hh => hmem h hh
+  have hpos_eq : (∑ h ∈ Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ), (((h : ℝ) ^ 2))⁻¹)
+      = ∑ n ∈ Finset.Icc (H + 1) M, (((n : ℝ) ^ 2))⁻¹ :=
+    sum_Icc_intCast_eq (fun h => (((h : ℝ) ^ 2))⁻¹) (H + 1) M hHM
+  have hneg_eq : (∑ h ∈ Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ)), (((h : ℝ) ^ 2))⁻¹)
+      = ∑ n ∈ Finset.Icc (H + 1) M, (((n : ℝ) ^ 2))⁻¹ := by
+    rw [sum_Icc_intNeg_eq (fun h => (((h : ℝ) ^ 2))⁻¹) (H + 1) M hHM]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    push_cast
+    ring
+  have htail : (∑ n ∈ Finset.Icc (H + 1) M, (((n : ℝ) ^ 2))⁻¹) ≤ (H : ℝ)⁻¹ := by
+    rw [Finset.Icc_add_one_left_eq_Ioc]
+    refine le_trans (sum_Ioc_inv_sq_le_sub (k := H) (n := M) (by omega) (by omega)) ?_
+    exact sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg M))
+  calc (∑ h ∈ S, sqW Δ h)
+      ≤ ∑ h ∈ S, (Δ * (h : ℝ) ^ 2)⁻¹ :=
+        Finset.sum_le_sum (fun h hh => by
+          simpa only [one_div] using sqW_le_inv_sq (Δ := Δ) (h0S h hh))
+    _ = (1 / Δ) * ∑ h ∈ S, (((h : ℝ) ^ 2))⁻¹ := hsumdiff
+    _ ≤ (1 / Δ) * ∑ h ∈ (Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ) ∪
+          Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ))), (((h : ℝ) ^ 2))⁻¹ := by
+        have h6 := Finset.sum_le_sum_of_subset_of_nonneg hsubset hnonneg
+        exact mul_le_mul_of_nonneg_left h6 (by positivity)
+    _ = (1 / Δ) * ((∑ h ∈ Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ), (((h : ℝ) ^ 2))⁻¹)
+          + ∑ h ∈ Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ)), (((h : ℝ) ^ 2))⁻¹) := by
+        rw [Finset.sum_union (show Disjoint (Finset.Icc ((H + 1 : ℕ) : ℤ) (M : ℤ))
+          (Finset.Icc (-(M : ℤ)) (-((H + 1 : ℕ) : ℤ))) from by
+            rw [Finset.disjoint_left]
+            intro x hx hx'
+            simp only [Finset.mem_Icc] at hx hx'
+            omega)]
+    _ = (1 / Δ) * (2 * ∑ n ∈ Finset.Icc (H + 1) M, (((n : ℝ) ^ 2))⁻¹) := by
+        rw [hpos_eq, hneg_eq]; ring
+    _ ≤ (1 / Δ) * (2 * (H : ℝ)⁻¹) := by gcongr
+    _ = 2 / (Δ * (H : ℝ)) := by field_simp
+    _ ≤ 8 / (Δ * (H : ℝ)) := by gcongr; norm_num
+
+/-- LEAF: the two elementary sums of the weight `sqW`. Class EASY. For `0 < Δ ≤ 1 / 4` and
 `H ≥ 1`, the sum over `|h| ≤ H` is at most `C (1 + log (1 / Δ))`, splitting at `|h| = 1 / Δ`,
 and the sum over any finite set of integers disjoint from `[-H, H]` is at most `C / (Δ H)`. -/
 theorem leaf_square_wave_weight_sums :
@@ -106,101 +397,9 @@ theorem leaf_square_wave_weight_sums :
       (∑ h ∈ Finset.Icc (-(H : ℤ)) H, sqW Δ h) ≤ C * (1 + Real.log (1 / Δ)) ∧
       ∀ S : Finset ℤ, Disjoint S (Finset.Icc (-(H : ℤ)) H) →
         (∑ h ∈ S, sqW Δ h) ≤ C / (Δ * H) := by
-  refine ⟨7, by norm_num, fun Δ hΔ hΔ4 H hH => ⟨?_, fun S hS => ?_⟩⟩
-  · -- the sum over `|h| ≤ H`
-    have hinvΔ : (4 : ℝ) ≤ 1 / Δ := by rw [le_div_iff₀ hΔ]; linarith
-    have hlogpos : 0 ≤ Real.log (1 / Δ) := Real.log_nonneg (by linarith)
-    set K : ℕ := ⌊1 / Δ⌋₊ with hKdef
-    have hK1 : (K : ℝ) ≤ 1 / Δ := Nat.floor_le (by linarith)
-    have hK2 : 1 / Δ < (K : ℝ) + 1 := Nat.lt_floor_add_one _
-    have hKpos : 1 ≤ K := by
-      have : (1 : ℝ) < (K : ℝ) + 1 := by linarith
-      have : (0 : ℝ) < K := by linarith
-      exact_mod_cast this
-    have hKreal : (1 : ℝ) / Δ ≤ 2 * K := by linarith
-    -- the positive half
-    have hhalf : (∑ n ∈ Finset.Icc 1 H, sqW Δ (n : ℤ)) ≤ 3 + Real.log (1 / Δ) := by
-      rw [← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 H) (fun n => n ≤ K)]
-      have h1 : (∑ n ∈ (Finset.Icc 1 H).filter (fun n => n ≤ K), sqW Δ (n : ℤ))
-          ≤ 1 + Real.log (1 / Δ) := by
-        calc (∑ n ∈ (Finset.Icc 1 H).filter (fun n => n ≤ K), sqW Δ (n : ℤ))
-            ≤ ∑ n ∈ (Finset.Icc 1 H).filter (fun n => n ≤ K), 1 / (n : ℝ) := by
-              refine Finset.sum_le_sum (fun n hn => sqW_nat_le_inv_sw n ?_)
-              exact (Finset.mem_Icc.1 (Finset.mem_filter.1 hn).1).1
-          _ ≤ ∑ n ∈ Finset.Icc 1 K, 1 / (n : ℝ) := by
-              refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun n _ _ => by positivity)
-              intro n hn
-              obtain ⟨hn1, hn2⟩ := Finset.mem_filter.1 hn
-              exact Finset.mem_Icc.2 ⟨(Finset.mem_Icc.1 hn1).1, hn2⟩
-          _ = (harmonic K : ℝ) := by
-              rw [harmonic_eq_sum_Icc]; push_cast; simp only [one_div]
-          _ ≤ 1 + Real.log K := harmonic_le_one_add_log K
-          _ ≤ 1 + Real.log (1 / Δ) := by
-              have : (0 : ℝ) < K := by exact_mod_cast hKpos
-              linarith [Real.log_le_log this hK1]
-      have h2 : (∑ n ∈ (Finset.Icc 1 H).filter (fun n => ¬ n ≤ K), sqW Δ (n : ℤ)) ≤ 2 := by
-        calc (∑ n ∈ (Finset.Icc 1 H).filter (fun n => ¬ n ≤ K), sqW Δ (n : ℤ))
-            ≤ ∑ n ∈ (Finset.Icc 1 H).filter (fun n => ¬ n ≤ K), 1 / Δ * ((n : ℝ) ^ 2)⁻¹ := by
-              refine Finset.sum_le_sum (fun n hn => sqW_nat_le_sq_sw n ?_)
-              exact (Finset.mem_Icc.1 (Finset.mem_filter.1 hn).1).1
-          _ ≤ ∑ n ∈ Finset.Ioc K (max K H), 1 / Δ * ((n : ℝ) ^ 2)⁻¹ := by
-              refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun n _ _ => by positivity)
-              intro n hn
-              obtain ⟨hn1, hn2⟩ := Finset.mem_filter.1 hn
-              have := (Finset.mem_Icc.1 hn1).2
-              exact Finset.mem_Ioc.2 ⟨by omega, le_max_of_le_right this⟩
-          _ = 1 / Δ * ∑ n ∈ Finset.Ioc K (max K H), ((n : ℝ) ^ 2)⁻¹ := by
-              rw [Finset.mul_sum]
-          _ ≤ 1 / Δ * ((K : ℝ)⁻¹ - ((max K H : ℕ) : ℝ)⁻¹) := by
-              refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-              exact sum_Ioc_inv_sq_le_sub (by omega) (le_max_left _ _)
-          _ ≤ 1 / Δ * (K : ℝ)⁻¹ := by
-              refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-              have : (0 : ℝ) ≤ ((max K H : ℕ) : ℝ)⁻¹ := by positivity
-              linarith
-          _ ≤ 2 := by
-              have hKr : (0 : ℝ) < K := by exact_mod_cast hKpos
-              rw [← div_eq_mul_inv, div_le_iff₀ hKr]
-              linarith
-      linarith
-    have hzero : (0 : ℤ) ∈ Finset.Icc (-(H : ℤ)) H := Finset.mem_Icc.2 ⟨by omega, by omega⟩
-    rw [← Finset.add_sum_erase _ _ hzero]
-    have hs0 : sqW Δ 0 = 1 := by simp [sqW]
-    rw [hs0]
-    have hrest := sum_sqW_le_two_mul_sw hΔ ((Finset.Icc (-(H : ℤ)) H).erase 0)
-      (Finset.Icc 1 H) (by
-        intro h hh
-        obtain ⟨hne, hmem⟩ := Finset.mem_erase.1 hh
-        obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.1 hmem
-        exact Finset.mem_Icc.2 ⟨by omega, by omega⟩)
-    nlinarith
-  · -- the tail over `|h| > H`
-    set M : ℕ := max H (S.sup Int.natAbs) with hMdef
-    have hHr : (0 : ℝ) < H := by exact_mod_cast hH
-    have hfold := sum_sqW_le_two_mul_sw hΔ S (Finset.Ioc H M) (by
-        intro h hh
-        have hnot : h ∉ Finset.Icc (-(H : ℤ)) H := Finset.disjoint_left.1 hS hh
-        rw [Finset.mem_Icc] at hnot
-        refine Finset.mem_Ioc.2 ⟨by omega, ?_⟩
-        exact le_max_of_le_right (Finset.le_sup (f := Int.natAbs) hh))
-    have htail : (∑ n ∈ Finset.Ioc H M, sqW Δ (n : ℤ)) ≤ 1 / Δ * (H : ℝ)⁻¹ := by
-      calc (∑ n ∈ Finset.Ioc H M, sqW Δ (n : ℤ))
-          ≤ ∑ n ∈ Finset.Ioc H M, 1 / Δ * ((n : ℝ) ^ 2)⁻¹ := by
-            refine Finset.sum_le_sum (fun n hn => sqW_nat_le_sq_sw n ?_)
-            have := (Finset.mem_Ioc.1 hn).1; omega
-        _ = 1 / Δ * ∑ n ∈ Finset.Ioc H M, ((n : ℝ) ^ 2)⁻¹ := by rw [Finset.mul_sum]
-        _ ≤ 1 / Δ * ((H : ℝ)⁻¹ - (M : ℝ)⁻¹) := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            exact sum_Ioc_inv_sq_le_sub (by omega) (le_max_left _ _)
-        _ ≤ 1 / Δ * (H : ℝ)⁻¹ := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            have : (0 : ℝ) ≤ (M : ℝ)⁻¹ := by positivity
-            linarith
-    have heq : 1 / Δ * (H : ℝ)⁻¹ = 1 / (Δ * H) := by field_simp
-    have hpos : 0 < 1 / (Δ * H) := by positivity
-    have h7 : 7 / (Δ * H) = 7 * (1 / (Δ * H)) := by ring
-    rw [h7]
-    nlinarith
+  refine ⟨8, by norm_num, fun Δ hΔ hΔ4 H hH => ⟨?_, ?_⟩⟩
+  · exact sqW_Icc_sum_le Δ hΔ hΔ4 H hH
+  · exact sqW_tail_sum_le Δ hΔ H hH
 
 private theorem eC_norm_sw (t : ℝ) : ‖eC t‖ = 1 := by
   unfold eC
@@ -253,5 +452,3 @@ theorem leaf_square_wave_trig_approx_of_split :
     _ = C1 * C2 / (Δ * H) := by ring
 
 end LeanLab.ExceptionalSet.U1539
-
-#print axioms LeanLab.ExceptionalSet.U1539.leaf_square_wave_weight_sums
