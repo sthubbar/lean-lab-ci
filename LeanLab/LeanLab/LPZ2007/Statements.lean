@@ -33,6 +33,8 @@ import LeanLab.Common.Goldbach
 import LeanLab.Linnik.Statements
 import LeanLab.PNTPort.Vinogradov.MinorArcs
 import LeanLab.LPZ2007.Conductor637
+import LeanLab.SchnirelmannGoldbach.S1.Final
+import LeanLab.Romanov.SingProd
 
 open Finset Real MeasureTheory
 open scoped ArithmeticFunction.vonMangoldt
@@ -142,8 +144,648 @@ def Eq3 : Prop :=
       |Rpp k X N - (RMpp k X P N + Rmpp k X P N).re| ≤
         B * N * Lg X ^ ((k : ℝ) - 1 / 2) * Real.log (Real.log N)
 
+
+/-! ### Eq3 proof, P0045 display 3, inlined to break import cycle -/
+
+namespace Eq3Inlining
+
+open scoped ArithmeticFunction.vonMangoldt
+open MeasureTheory
+open LeanLab.LPZ2007
+
+theorem card_tuples (k M : ℕ) : #(tuples k M) = M ^ k := by
+  simp [tuples, Fintype.card_piFinset]
+
+theorem measurableSet_majorArcs (X P : ℝ) : MeasurableSet (majorArcs X P) := by
+  have : majorArcs X P = ⋃ q : ℕ, ⋃ a : ℕ,
+      {_α : ℝ | 1 ≤ q ∧ (q : ℝ) ≤ P ∧ 1 ≤ a ∧ a ≤ q ∧ Nat.Coprime a q} ∩
+        Set.Icc ((a : ℝ) / q - 1 / (q * (X / P))) ((a : ℝ) / q + 1 / (q * (X / P))) := by
+    ext α
+    simp only [majorArcs, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_Icc]
+    constructor
+    · rintro ⟨q, a, h1, h2, h3, h4, h5, h6, h7⟩; exact ⟨q, a, ⟨h1, h2, h3, h4, h5⟩, h6, h7⟩
+    · rintro ⟨q, a, ⟨h1, h2, h3, h4, h5⟩, h6, h7⟩; exact ⟨q, a, h1, h2, h3, h4, h5, h6, h7⟩
+  rw [this]
+  exact MeasurableSet.iUnion fun q => MeasurableSet.iUnion fun a =>
+    (MeasurableSet.const _).inter measurableSet_Icc
+
+theorem measurableSet_minorArcs (X P : ℝ) : MeasurableSet (minorArcs X P) :=
+  measurableSet_Icc.diff (measurableSet_majorArcs X P)
+
+theorem minorArcs_subset (X P : ℝ) : minorArcs X P ⊆ Set.Icc (P / X) (P / X + 1) := by
+  intro x hx
+  have := hx.1
+  rw [Set.mem_Icc] at this ⊢
+  constructor <;> linarith [this.1, this.2]
+
+/-- `S(α)² G(α)^k`. -/
+def Fk (k : ℕ) (X : ℝ) (α : ℝ) : ℂ := Sx X α ^ 2 * Gx X α ^ k
+
+theorem norm_e (x : ℝ) : ‖e x‖ = 1 := by
+  unfold e
+  rw [Complex.norm_exp]
+  simp
+
+theorem continuous_e : Continuous e := by
+  unfold e; fun_prop
+
+theorem continuous_Sx (X : ℝ) : Continuous (Sx X) := by
+  unfold Sx
+  exact continuous_finsetSum _ fun m _ =>
+    continuous_const.mul (continuous_e.comp (continuous_const.mul continuous_id))
+
+theorem continuous_Gx (X : ℝ) : Continuous (Gx X) := by
+  unfold Gx
+  exact continuous_finsetSum _ fun m _ => continuous_e.comp (continuous_const.mul continuous_id)
+
+theorem norm_Sx_le (X α : ℝ) : ‖Sx X α‖ ≤ ∑ m ∈ Icc 1 ⌊X⌋₊, Λ m := by
+  unfold Sx
+  refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun m _ => ?_))
+  rw [norm_mul, norm_e, mul_one, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+
+theorem norm_Gx_le (X α : ℝ) : ‖Gx X α‖ ≤ ⌊Lp X⌋₊ := by
+  unfold Gx
+  refine (norm_sum_le _ _).trans ?_
+  simp only [norm_e, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, mul_one]
+  simp
+
+theorem continuous_Fk (k : ℕ) (X : ℝ) : Continuous (Fk k X) := by
+  unfold Fk
+  exact ((continuous_Sx X).pow 2).mul ((continuous_Gx X).pow k)
+
+
+theorem one_le_Lg {X : ℝ} (hX : 2 ≤ X) : 1 ≤ Lg X := by
+  unfold Lg
+  rw [Real.le_logb_iff_rpow_le (by norm_num) (by linarith)]
+  simpa using hX
+
+
+noncomputable section
+
+theorem e_add (u v : ℝ) : e u * e v = e (u + v) := by
+  unfold e; rw [← Complex.exp_add]; congr 1; push_cast; ring
+
+/-- `∫_a^{a+1} e(nx) dx = [n = 0]`. -/
+theorem int_e (a : ℝ) (n : ℤ) : ∫ x in a..a + 1, e (n * x) = if n = 0 then 1 else 0 := by
+  split_ifs with h
+  · subst h; simp [e]
+  · have hc : (2 * π * Complex.I * n : ℂ) ≠ 0 := by
+      have h1 : (n : ℂ) ≠ 0 := by exact_mod_cast h
+      have hpi : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+      simp [hpi, Complex.I_ne_zero, h1]
+    have hf : (fun x : ℝ => e (n * x)) = fun x : ℝ => Complex.exp ((2 * π * Complex.I * n) * x) := by
+      funext x; unfold e; congr 1; push_cast; ring
+    rw [hf, integral_exp_mul_complex hc]
+    have hper : Complex.exp ((2 * π * Complex.I * n) * ((a + 1 : ℝ) : ℂ)) =
+        Complex.exp ((2 * π * Complex.I * n) * (a : ℂ)) := by
+      have : (2 * π * Complex.I * n) * ((a + 1 : ℝ) : ℂ) =
+          (2 * π * Complex.I * n) * (a : ℂ) + n * (2 * π * Complex.I) := by push_cast; ring
+      rw [this, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    rw [hper, sub_self, zero_div]
+
+theorem continuous_ce (c : ℂ) (n : ℤ) : Continuous fun x : ℝ => c * e (n * x) :=
+  continuous_const.mul (continuous_e.comp (continuous_const.mul continuous_id))
+
+/-- `G(α)^k` as a sum over `ν ∈ [1, L']^k`. -/
+theorem Gx_pow (X α : ℝ) (k : ℕ) :
+    Gx X α ^ k = ∑ ν ∈ tuples k ⌊Lp X⌋₊, e (pow2sum ν * α) := by
+  unfold Gx tuples
+  rw [← Fin.prod_const, Finset.prod_univ_sum]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  unfold e pow2sum
+  rw [← Complex.exp_sum]
+  congr 1
+  push_cast
+  rw [Finset.sum_mul, Finset.mul_sum]
+
+/-- `S(α)²` as a double sum. -/
+theorem Sx_sq (X α : ℝ) :
+    Sx X α ^ 2 = ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+      ((Λ m1 : ℂ) * (Λ m2 : ℂ)) * e ((m1 + m2 : ℕ) * α) := by
+  unfold Sx
+  rw [sq, Finset.sum_mul_sum]
+  refine Finset.sum_congr rfl fun m1 _ => Finset.sum_congr rfl fun m2 _ => ?_
+  rw [show ((Λ m1 : ℂ) * e (m1 * α)) * ((Λ m2 : ℂ) * e (m2 * α)) =
+      ((Λ m1 : ℂ) * (Λ m2 : ℂ)) * (e (m1 * α) * e (m2 * α)) by ring, e_add]
+  congr 2; push_cast; ring
+
+/-- `R'_k(N)`: the count of `R''_k(N)` with `ν ∈ [1, L']^k`, `L' = L − √L`. -/
+def Rpp' (k : ℕ) (X : ℝ) (N : ℕ) : ℝ :=
+  ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊, ∑ ν ∈ tuples k ⌊Lp X⌋₊,
+    if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else 0
+
+/-- The integrand expanded. -/
+theorem Fk_mul_e (k : ℕ) (X : ℝ) (N : ℕ) (x : ℝ) :
+    Fk k X x * e (-(N * x)) = ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊, ∑ ν ∈ tuples k ⌊Lp X⌋₊,
+      ((Λ m1 : ℂ) * (Λ m2 : ℂ)) * e ((((m1 + m2 + pow2sum ν : ℕ) : ℤ) - N : ℤ) * x) := by
+  unfold Fk
+  rw [Sx_sq, Gx_pow, Finset.sum_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun m1 _ => ?_
+  rw [Finset.sum_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun m2 _ => ?_
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [mul_assoc, mul_assoc, e_add, e_add]
+  congr 2
+  push_cast
+  ring
+
+/-- **The circle method identity**: `∫_a^{a+1} S² G^k e(−Nα) dα = R'_k(N)`. -/
+theorem circle_identity (k : ℕ) (X : ℝ) (N : ℕ) (a : ℝ) :
+    ∫ x in a..a + 1, Fk k X x * e (-(N * x)) = (Rpp' k X N : ℂ) := by
+  simp_rw [Fk_mul_e]
+  rw [intervalIntegral.integral_finsetSum fun m1 _ => (continuous_finsetSum _ fun m2 _ =>
+    continuous_finsetSum _ fun ν _ => continuous_ce _ _).intervalIntegrable _ _]
+  unfold Rpp'
+  simp only [Complex.ofReal_sum]
+  refine Finset.sum_congr rfl fun m1 _ => ?_
+  rw [intervalIntegral.integral_finsetSum fun m2 _ => (continuous_finsetSum _ fun ν _ =>
+    continuous_ce _ _).intervalIntegrable _ _]
+  refine Finset.sum_congr rfl fun m2 _ => ?_
+  rw [intervalIntegral.integral_finsetSum fun ν _ => (continuous_ce _ _).intervalIntegrable _ _]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [intervalIntegral.integral_const_mul, int_e]
+  by_cases h : m1 + m2 + pow2sum ν = N
+  · rw [if_pos (by rw [h]; ring), if_pos h, mul_one]; push_cast; ring
+  · rw [if_neg (by intro h'; apply h; omega), if_neg h, mul_zero]; push_cast; ring
+
+/-! ### Major and minor arcs fill `[P/X, 1 + P/X]` -/
+
+theorem majorArcs_subset {X P : ℝ} (hP : 0 < P) (hPX : P * (P + 1) ≤ X) :
+    majorArcs X P ⊆ Set.Icc (P / X) (P / X + 1) := by
+  intro α hα
+  obtain ⟨q, a, hq1, hqP, ha1, haq, _, hlo, hhi⟩ := hα
+  have hX : 0 < X := by nlinarith
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast hq1
+  have hq0 : (0 : ℝ) < q := by linarith
+  have ha : (1 : ℝ) ≤ a := by exact_mod_cast ha1
+  have haq' : (a : ℝ) ≤ q := by exact_mod_cast haq
+  have hQ : (1 : ℝ) / (q * (X / P)) = P / (q * X) := by field_simp
+  rw [hQ] at hlo hhi
+  have hdiv : (a : ℝ) / q ≤ 1 := (div_le_one hq0).2 haq'
+  have hPq : P / (q * X) ≤ P / X := by
+    apply div_le_div_of_nonneg_left hP.le hX; nlinarith
+  constructor
+  · -- `a/q − P/(qX) ≥ 1/q − P/(qX) ≥ P/X` since `X ≥ P(q + 1)`
+    have h1 : 1 / q ≤ (a : ℝ) / q := by gcongr
+    have h2 : P / X ≤ 1 / q - P / (q * X) := by
+      rw [div_le_iff₀ hX, sub_mul, div_mul_eq_mul_div, one_mul,
+        show P / (q * X) * X = P / q by field_simp, ← sub_div, le_div_iff₀ hq0]
+      nlinarith
+    linarith
+  · linarith
+
+theorem prange_ok {X P : ℝ} (hX : 64 ≤ X) (hP : PRange X P) : 0 < P ∧ P * (P + 1) ≤ X := by
+  obtain ⟨hlo, hhi⟩ := hP
+  have hX0 : 0 < X := by linarith
+  have hP1 : 1 ≤ P := le_trans (Real.one_le_rpow (by linarith) (by norm_num)) hlo
+  refine ⟨by linarith, ?_⟩
+  have hsq : P ^ 2 ≤ X ^ (0.82 : ℝ) := by
+    calc P ^ 2 ≤ (X ^ (0.41 : ℝ)) ^ 2 := pow_le_pow_left₀ (by linarith) hhi 2
+      _ = X ^ (0.82 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hX0.le]; norm_num
+  have h18 : 2 ≤ X ^ (0.18 : ℝ) := by
+    have h64 : (64 : ℝ) ^ (0.18 : ℝ) ≤ X ^ (0.18 : ℝ) :=
+      Real.rpow_le_rpow (by norm_num) hX (by norm_num)
+    have : (64 : ℝ) ^ (0.18 : ℝ) = 2 ^ (1.08 : ℝ) := by
+      rw [show (64 : ℝ) = 2 ^ (6 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]; norm_num
+    have h2 : (2 : ℝ) ≤ 2 ^ (1.08 : ℝ) := by
+      calc (2 : ℝ) = 2 ^ (1 : ℝ) := by norm_num
+        _ ≤ 2 ^ (1.08 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+    linarith
+  have hsplit : X = X ^ (0.82 : ℝ) * X ^ (0.18 : ℝ) := by
+    rw [← Real.rpow_add hX0]; norm_num
+  have h82 : 0 ≤ X ^ (0.82 : ℝ) := by positivity
+  nlinarith
+
+/-- **`R''_𝔐(N) + R''_𝔪(N) = R'_k(N)`** when the major arcs lie in `[P/X, 1 + P/X]`. -/
+theorem split_identity (k : ℕ) {X P : ℝ} (hP : 0 < P) (hPX : P * (P + 1) ≤ X) (N : ℕ) :
+    RMpp k X P N + Rmpp k X P N = (Rpp' k X N : ℂ) := by
+  rw [← circle_identity k X N (P / X), intervalIntegral.integral_of_le (by linarith)]
+  have hM := measurableSet_majorArcs X P
+  have hint : IntegrableOn (fun x => Fk k X x * e (-(N * x))) (Set.Ioc (P / X) (P / X + 1)) :=
+    ((continuous_Fk k X).mul (continuous_e.comp (by fun_prop))).integrableOn_Ioc
+  rw [← integral_inter_add_sdiff hM hint]
+  have hsub := majorArcs_subset hP hPX
+  have h1 : (Set.Ioc (P / X) (P / X + 1) ∩ majorArcs X P : Set ℝ) =ᵐ[volume]
+      (Set.Icc (P / X) (P / X + 1) ∩ majorArcs X P : Set ℝ) :=
+    (Ioc_ae_eq_Icc).inter (ae_eq_refl _)
+  rw [Set.inter_eq_right.mpr hsub] at h1
+  have h2 : (Set.Ioc (P / X) (P / X + 1) \ majorArcs X P : Set ℝ) =ᵐ[volume]
+      (Set.Icc (P / X) (P / X + 1) \ majorArcs X P : Set ℝ) :=
+    (Ioc_ae_eq_Icc).diff (ae_eq_refl _)
+  have hm : minorArcs X P = Set.Icc (P / X) (P / X + 1) \ majorArcs X P := by
+    unfold minorArcs; congr 1; ext x; simp only [Set.mem_Icc]; constructor <;>
+      rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+  rw [← hm] at h2
+  rw [setIntegral_congr_set h1, setIntegral_congr_set h2]
+  rfl
+
+/-! ### (3) from the tail bound -/
+
+/-- The arithmetic part of (3): the `ν` with some `ν_i ∈ (L', L]` contribute
+`≪ N L^{k−1/2} log log N`, for even `N ∈ J(X)`. -/
+def TailBound : Prop :=
+  ∀ k : ℕ, 1 ≤ k → ∃ B X0 : ℝ, ∀ X : ℝ, X0 ≤ X → ∀ N : ℕ, Even N → InJ X N →
+    |Rpp k X N - Rpp' k X N| ≤ B * N * Lg X ^ ((k : ℝ) - 1 / 2) * Real.log (Real.log N)
+
+/-- **(3) from the tail bound**, PROVED unconditional as an implication: `TailBound → Eq3`. -/
+theorem eq3_of_tail (h : TailBound) : Eq3 := by
+  intro k hk
+  obtain ⟨B, X0, hB⟩ := h k hk
+  refine ⟨B, max X0 64, fun X hX P hP N hN hJ => ?_⟩
+  obtain ⟨hP0, hPX⟩ := prange_ok (le_trans (le_max_right _ _) hX) hP
+  rw [split_identity k hP0 hPX N, Complex.ofReal_re]
+  exact hB X (le_trans (le_max_left _ _) hX) N hN hJ
+
+
+/-! ### The tail bound from the Goldbach upper bound `R(n) ≪ n log log n` -/
+
+/-- The classical upper bound quoted on p.3 of P0045, in the weak form used: every `R_X(n)`
+with `n ≤ N` is `≤ C N log log N`, for `N ≥ 16`. It follows from the sieve bound
+`R(n) ≪ 𝔖(n) n` and `𝔖(n) ≪ log log n`. Cited, not proved here. -/
+def RgUpper : Prop :=
+  ∃ C : ℝ, ∀ X : ℝ, ∀ n N : ℕ, n ≤ N → 16 ≤ N → Rg X n ≤ C * N * Real.log (Real.log N)
+
+/-- `a^{n+1} − b^{n+1} ≤ (n+1)(a − b) a^n` for `0 ≤ b ≤ a`. -/
+theorem pow_sub_pow_le {a b : ℝ} (hb : 0 ≤ b) (hab : b ≤ a) (n : ℕ) :
+    a ^ (n + 1) - b ^ (n + 1) ≤ (n + 1) * (a - b) * a ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have ha : 0 ≤ a := le_trans hb hab
+    have hbn : b ^ (n + 1) ≤ a ^ (n + 1) := pow_le_pow_left₀ hb hab _
+    have e1 : a ^ (n + 1 + 1) - b ^ (n + 1 + 1) =
+        a * (a ^ (n + 1) - b ^ (n + 1)) + b ^ (n + 1) * (a - b) := by ring
+    rw [e1]
+    have i1 : a * (a ^ (n + 1) - b ^ (n + 1)) ≤ a * ((n + 1) * (a - b) * a ^ n) :=
+      mul_le_mul_of_nonneg_left ih ha
+    have i2 : b ^ (n + 1) * (a - b) ≤ a ^ (n + 1) * (a - b) :=
+      mul_le_mul_of_nonneg_right hbn (by linarith)
+    push_cast
+    have : a * ((n + 1) * (a - b) * a ^ n) + a ^ (n + 1) * (a - b) =
+        ((n : ℝ) + 1 + 1) * (a - b) * a ^ (n + 1) := by ring
+    linarith
+
+/-- `R''_k − R'_k` is the sum over the `ν` with some `ν_i > ⌊L'⌋` of the inner counts. -/
+theorem Rpp_sub (k : ℕ) (X : ℝ) (N : ℕ) (hsub : tuples k ⌊Lp X⌋₊ ⊆ tuples k ⌊Lg X⌋₊) :
+    Rpp k X N - Rpp' k X N = ∑ ν ∈ tuples k ⌊Lg X⌋₊ \ tuples k ⌊Lp X⌋₊,
+      ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+        if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else 0 := by
+  have swap : ∀ T : Finset (Fin k → ℕ),
+      (∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊, ∑ ν ∈ T,
+        if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) =
+      ∑ ν ∈ T, ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+        if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else 0 := by
+    intro T
+    exact (Finset.sum_congr rfl fun m1 _ => Finset.sum_comm).trans Finset.sum_comm
+  unfold Rpp Rpp'
+  rw [swap, swap, ← Finset.sum_sdiff hsub]
+  ring
+
+/-- **The tail bound from `RgUpper`**, PROVED unconditional as an implication. -/
+theorem tail_of_rgUpper (h : RgUpper) : TailBound := by
+  obtain ⟨C, hC⟩ := h
+  intro k hk
+  set C' := max C 0 with hC'
+  refine ⟨2 * k * C', 24, fun X hX N _ hJ => ?_⟩
+  have hX1 : 1 < X := by linarith
+  have hL1 : 1 ≤ Lg X := one_le_Lg (by linarith)
+  set L := Lg X with hLdef
+  have hN16 : 16 ≤ N := by
+    have := hJ.1
+    have : (16 : ℝ) ≤ N := by linarith
+    exact_mod_cast this
+  have hNr : (16 : ℝ) ≤ N := by exact_mod_cast hN16
+  have hll : 0 ≤ Real.log (Real.log N) := by
+    apply Real.log_nonneg
+    have : Real.log 16 ≤ Real.log N := Real.log_le_log (by norm_num) hNr
+    have h16 : (1 : ℝ) < Real.log 16 := by
+      rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
+      have := Real.log_two_gt_d9; push_cast; linarith
+    linarith
+  have hC'0 : 0 ≤ C' := le_max_right _ _
+  set Mx : ℕ := ⌊L⌋₊ with hMx
+  set Mp : ℕ := ⌊Lp X⌋₊ with hMp
+  have hLp0 : 0 ≤ Lp X := by
+    unfold Lp; rw [← hLdef]
+    have : Real.sqrt L ≤ L := by
+      rw [Real.sqrt_le_left (by linarith)]; nlinarith
+    linarith
+  have hLpL : Lp X ≤ L := by unfold Lp; rw [← hLdef]; linarith [Real.sqrt_nonneg L]
+  have hMpMx : Mp ≤ Mx := Nat.floor_le_floor hLpL
+  have hsub : tuples k Mp ⊆ tuples k Mx := by
+    intro ν hν
+    simp only [tuples, Fintype.mem_piFinset, mem_Icc] at hν ⊢
+    exact fun i => ⟨(hν i).1, (hν i).2.trans hMpMx⟩
+  -- each inner count is at most `C' N log log N` and nonnegative
+  have hinner : ∀ ν : Fin k → ℕ,
+      0 ≤ ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+        (if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) ∧
+      ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+        (if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) ≤
+          C' * N * Real.log (Real.log N) := by
+    intro ν
+    have hnn : 0 ≤ ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+        (if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) := by
+      refine Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => ?_
+      split_ifs
+      · exact mul_nonneg ArithmeticFunction.vonMangoldt_nonneg ArithmeticFunction.vonMangoldt_nonneg
+      · exact le_refl 0
+    refine ⟨hnn, ?_⟩
+    by_cases hp : pow2sum ν ≤ N
+    · have heq : ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+          (if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) = Rg X (N - pow2sum ν) := by
+        unfold Rg
+        refine Finset.sum_congr rfl fun m1 _ => Finset.sum_congr rfl fun m2 _ => ?_
+        have : (m1 + m2 + pow2sum ν = N) ↔ (m1 + m2 = N - pow2sum ν) := by omega
+        simp only [this]
+      rw [heq]
+      calc Rg X (N - pow2sum ν) ≤ C * N * Real.log (Real.log N) := hC X _ N (Nat.sub_le _ _) hN16
+        _ ≤ C' * N * Real.log (Real.log N) := by
+            gcongr
+            exact le_max_left _ _
+    · have hz : ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+          (if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) = 0 := by
+        refine Finset.sum_eq_zero fun m1 _ => Finset.sum_eq_zero fun m2 _ => ?_
+        rw [if_neg (by omega)]
+      rw [hz]; positivity
+  rw [Rpp_sub k X N hsub]
+  have hS0 : 0 ≤ ∑ ν ∈ tuples k Mx \ tuples k Mp, ∑ m1 ∈ Icc 1 ⌊X⌋₊, ∑ m2 ∈ Icc 1 ⌊X⌋₊,
+      (if m1 + m2 + pow2sum ν = N then Λ m1 * Λ m2 else (0 : ℝ)) :=
+    Finset.sum_nonneg fun ν _ => (hinner ν).1
+  rw [abs_of_nonneg hS0]
+  have hS1 := Finset.sum_le_card_nsmul (tuples k Mx \ tuples k Mp) _ _ (fun ν _ => (hinner ν).2)
+  rw [nsmul_eq_mul, Finset.card_sdiff_of_subset hsub, card_tuples, card_tuples] at hS1
+  -- the count of `ν`
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  have hMxL : (Mx : ℝ) ≤ L := Nat.floor_le (by linarith)
+  have hMpL : Lp X < (Mp : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hdiff : (Mx : ℝ) - Mp ≤ Real.sqrt L + 1 := by
+    have : Lp X = L - Real.sqrt L := by unfold Lp; rw [← hLdef]
+    linarith
+  have hsqrt1 : 1 ≤ Real.sqrt L := by rw [Real.one_le_sqrt]; exact hL1
+  have hcount : ((Mx ^ (j + 1) - Mp ^ (j + 1) : ℕ) : ℝ) ≤ 2 * (j + 1) * L ^ ((((j + 1 : ℕ) : ℝ)) - 1 / 2) := by
+    rw [Nat.cast_sub (Nat.pow_le_pow_left hMpMx _)]
+    push_cast
+    have h1 := pow_sub_pow_le (Nat.cast_nonneg Mp) (by exact_mod_cast hMpMx : (Mp : ℝ) ≤ Mx) j
+    have h2 : (Mx : ℝ) ^ j ≤ L ^ j := pow_le_pow_left₀ (Nat.cast_nonneg _) hMxL j
+    have hL0 : 0 < L := by linarith
+    have h3 : L ^ (((j : ℝ) + 1) - 1 / 2) = Real.sqrt L * L ^ j := by
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_add hL0]; congr 1; ring
+    rw [h3]
+    have hMxMp : 0 ≤ (Mx : ℝ) - Mp := by
+      have : (Mp : ℝ) ≤ Mx := by exact_mod_cast hMpMx
+      linarith
+    calc (Mx : ℝ) ^ (j + 1) - (Mp : ℝ) ^ (j + 1) ≤ (j + 1) * ((Mx : ℝ) - Mp) * (Mx : ℝ) ^ j := h1
+      _ ≤ (j + 1) * (Real.sqrt L + 1) * L ^ j := by gcongr
+      _ ≤ (j + 1) * (2 * Real.sqrt L) * L ^ j := by gcongr; linarith
+      _ = 2 * (j + 1) * (Real.sqrt L * L ^ j) := by ring
+  have hpos : 0 ≤ C' * N * Real.log (Real.log N) := by positivity
+  calc _ ≤ ((Mx ^ (j + 1) - Mp ^ (j + 1) : ℕ) : ℝ) * (C' * N * Real.log (Real.log N)) := hS1
+    _ ≤ (2 * (j + 1) * L ^ ((((j + 1 : ℕ) : ℝ)) - 1 / 2)) * (C' * N * Real.log (Real.log N)) :=
+        mul_le_mul_of_nonneg_right hcount hpos
+    _ = 2 * ((j + 1 : ℕ) : ℝ) * C' * N * L ^ ((((j + 1 : ℕ) : ℝ)) - 1 / 2) *
+          Real.log (Real.log N) := by push_cast; ring
+
+/-- (3) CONDITIONAL ON the Goldbach upper bound `RgUpper` only. -/
+theorem eq3_of_rgUpper (h : RgUpper) : Eq3 :=
+  eq3_of_tail (tail_of_rgUpper h)
+
+/-- `T(n) = Σ_{m<n} Λ(m) Λ(n − m)`. -/
+def T (n : ℕ) : ℝ := ∑ m ∈ range n, Λ m * Λ (n - m)
+
+theorem vm_nonneg (j : ℕ) : 0 ≤ Λ j := ArithmeticFunction.vonMangoldt_nonneg
+
+theorem vm_le_log {j n : ℕ} (hj : j ≤ n) : Λ j ≤ Real.log n := by
+  rcases Nat.eq_zero_or_pos j with h | h
+  · subst h; simp only [ArithmeticFunction.map_zero]; exact Real.log_natCast_nonneg n
+  · exact ArithmeticFunction.vonMangoldt_le_log.trans
+      (Real.log_le_log (by exact_mod_cast h) (by exact_mod_cast hj))
+
+theorem Rg_le_T (X : ℝ) (n : ℕ) : Rg X n ≤ T n := by
+  unfold Rg T
+  have hg : ∀ m1 ∈ Icc 1 ⌊X⌋₊, (∑ m2 ∈ Icc 1 ⌊X⌋₊,
+      if m1 + m2 = n then Λ m1 * Λ m2 else (0 : ℝ)) ≤
+        if m1 < n then Λ m1 * Λ (n - m1) else 0 := by
+    intro m1 _
+    split_ifs with hlt
+    · calc _ ≤ ∑ m2 ∈ Icc 1 ⌊X⌋₊, if m2 = n - m1 then Λ m1 * Λ (n - m1) else (0 : ℝ) := by
+            refine sum_le_sum fun m2 _ => ?_
+            by_cases h : m1 + m2 = n
+            · rw [if_pos h, if_pos (by omega), show m2 = n - m1 by omega]
+            · rw [if_neg h]
+              split_ifs
+              · exact mul_nonneg (vm_nonneg _) (vm_nonneg _)
+              · exact le_refl 0
+        _ ≤ Λ m1 * Λ (n - m1) := by
+            rw [sum_ite_eq']
+            split_ifs
+            · exact le_refl _
+            · exact mul_nonneg (vm_nonneg _) (vm_nonneg _)
+    · apply le_of_eq
+      refine sum_eq_zero fun m2 hm2 => ?_
+      simp only [mem_Icc] at hm2
+      rw [if_neg (by omega)]
+  calc _ ≤ ∑ m1 ∈ Icc 1 ⌊X⌋₊, (if m1 < n then Λ m1 * Λ (n - m1) else 0) := sum_le_sum hg
+    _ = ∑ m1 ∈ (Icc 1 ⌊X⌋₊).filter (· < n), Λ m1 * Λ (n - m1) := (sum_filter _ _).symm
+    _ ≤ ∑ m ∈ range n, Λ m * Λ (n - m) :=
+        sum_le_sum_of_subset_of_nonneg (fun m hm => by simp only [mem_filter] at hm; simp [hm.2])
+          (fun _ _ _ => mul_nonneg (vm_nonneg _) (vm_nonneg _))
+
+theorem sum_range_succ_eq_Icc {β : Type*} [AddCommMonoid β] (f : ℕ → β) (h0 : f 0 = 0) (n : ℕ) :
+    ∑ m ∈ range (n + 1), f m = ∑ m ∈ Icc 1 n, f m := by
+  rw [Finset.range_eq_Ico, ← Finset.Ico_add_one_right_eq_Icc,
+    Finset.sum_eq_sum_Ico_succ_bot (by omega), h0, zero_add]
+
+/-- The non-prime part `Σ_{1 ≤ j ≤ n, j not prime} Λ(j)` as `ψ(n) − θ(n)`. -/
+theorem sum_notPrime_eq (n : ℕ) :
+    ∑ j ∈ range (n + 1), (if ¬ j.Prime then Λ j else 0) = Chebyshev.psi n - Chebyshev.theta n := by
+  rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, sum_filter,
+    sum_range_succ_eq_Icc _ (by simp), ← Finset.Icc_add_one_left_eq_Ioc, zero_add]
+
+theorem T_le (n : ℕ) : T n ≤ Real.log n ^ 2 * (SchnirelmannGoldbach.r n : ℝ) +
+    2 * Real.log n * (Chebyshev.psi n - Chebyshev.theta n) := by
+  set G : ℕ → ℝ := fun j => if ¬ j.Prime then Λ j else 0 with hG
+  have hlog : 0 ≤ Real.log n := Real.log_natCast_nonneg n
+  have hpt : ∀ m ∈ range n, Λ m * Λ (n - m) ≤
+      (if m.Prime ∧ (n - m).Prime then Real.log n ^ 2 else 0) + Real.log n * G m +
+        Real.log n * G (n - m) := by
+    intro m hm
+    have hmn : m ≤ n := (mem_range.1 hm).le
+    have h1 := vm_le_log hmn
+    have h2 := vm_le_log (Nat.sub_le n m)
+    have hG0 : ∀ j, 0 ≤ G j := fun j => by simp only [hG]; split_ifs <;> simp
+    by_cases hp : m.Prime
+    · by_cases hq : (n - m).Prime
+      · rw [if_pos ⟨hp, hq⟩, sq]
+        have := mul_le_mul h1 h2 (vm_nonneg _) hlog
+        nlinarith [hG0 m, hG0 (n - m)]
+      · rw [if_neg (fun h => hq h.2)]
+        have hGq : G (n - m) = Λ (n - m) := by simp only [hG]; rw [if_pos hq]
+        rw [hGq]
+        have := mul_le_mul_of_nonneg_right h1 (vm_nonneg (n - m))
+        nlinarith [hG0 m]
+    · rw [if_neg (fun h => hp h.1)]
+      have hGp : G m = Λ m := by simp only [hG]; rw [if_pos hp]
+      rw [hGp]
+      have := mul_le_mul_of_nonneg_left h2 (vm_nonneg m)
+      nlinarith [hG0 (n - m)]
+  have hsum := sum_le_sum hpt
+  rw [sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum] at hsum
+  -- prime pairs
+  have hpairs : ∑ m ∈ range n, (if m.Prime ∧ (n - m).Prime then Real.log n ^ 2 else 0) =
+      Real.log n ^ 2 * (SchnirelmannGoldbach.r n : ℝ) := by
+    rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
+    rfl
+  -- the two prime power sums
+  have hG1 : ∑ m ∈ range n, G m ≤ Chebyshev.psi n - Chebyshev.theta n := by
+    rw [← sum_notPrime_eq, sum_range_succ]
+    have : 0 ≤ G n := by simp only [hG]; split_ifs <;> simp
+    linarith
+  have hG2 : ∑ m ∈ range n, G (n - m) ≤ Chebyshev.psi n - Chebyshev.theta n := by
+    have hrefl := Finset.sum_range_reflect (fun j => G (j + 1)) n
+    have hcongr : ∑ j ∈ range n, G (n - 1 - j + 1) = ∑ m ∈ range n, G (n - m) :=
+      sum_congr rfl fun j hj => by
+        have := mem_range.1 hj
+        congr 1; omega
+    rw [hcongr] at hrefl
+    rw [hrefl, ← sum_notPrime_eq, sum_range_succ']
+    have h0 : (if ¬ Nat.Prime 0 then Λ 0 else (0 : ℝ)) = 0 := by simp
+    rw [h0, add_zero]
+  calc T n ≤ _ := hsum
+    _ ≤ Real.log n ^ 2 * (SchnirelmannGoldbach.r n : ℝ) +
+          Real.log n * (Chebyshev.psi n - Chebyshev.theta n) +
+          Real.log n * (Chebyshev.psi n - Chebyshev.theta n) := by
+        rw [hpairs]
+        gcongr
+    _ = _ := by ring
+
+/-- `log log N ≥ 1` for `N ≥ 16`. -/
+theorem loglog_ge_one {N : ℕ} (hN : 16 ≤ N) : 1 ≤ Real.log (Real.log N) := by
+  have hNr : (16 : ℝ) ≤ N := by exact_mod_cast hN
+  have h16 : Real.exp 1 < Real.log 16 := by
+    rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
+    have := Real.log_two_gt_d9
+    have := Real.exp_one_lt_d9
+    push_cast; linarith
+  have hl : Real.exp 1 ≤ Real.log N := le_trans h16.le (Real.log_le_log (by norm_num) hNr)
+  rw [← Real.log_exp 1]
+  exact Real.log_le_log (Real.exp_pos 1) hl
+
+/-- **The quoted Goldbach upper bound, PROVED unconditional**: `R_X(n) ≤ C N log log N` for
+`n ≤ N`, `N ≥ 16`. -/
+theorem rgUpper : RgUpper := by
+  obtain ⟨C, hC⟩ := SchnirelmannGoldbach.S1u_holds
+  refine ⟨|C| * (Real.exp 13 * (Real.log 5 + 1)) + 64, fun X n N hn hN => ?_⟩
+  have hNr : (16 : ℝ) ≤ N := by exact_mod_cast hN
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hlogN : 0 < Real.log N := Real.log_pos (by linarith)
+  have hll1 := loglog_ge_one hN
+  set LL := Real.log (Real.log N) with hLL
+  have hRg := Rg_le_T X n
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · subst h0
+    have : T 0 = 0 := by simp [T]
+    rw [this] at hRg
+    have : 0 ≤ (|C| * (Real.exp 13 * (Real.log 5 + 1)) + 64) * N * LL := by
+      have : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num)
+      have : 0 ≤ LL := by linarith
+      positivity
+    linarith
+  have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hpos
+  have hnN : (n : ℝ) ≤ N := by exact_mod_cast hn
+  have hlogn : 0 ≤ Real.log n := Real.log_nonneg hnr
+  have hlognN : Real.log n ≤ Real.log N := Real.log_le_log (by linarith) hnN
+  -- the sieve part
+  have hS := hC N (by omega) n (by simp only [mem_Icc]; omega)
+  set sp := SchnirelmannGoldbach.singProd n with hsp
+  have hr0 : (0 : ℝ) ≤ (SchnirelmannGoldbach.r n : ℝ) := Nat.cast_nonneg _
+  have hpart1 : Real.log n ^ 2 * (SchnirelmannGoldbach.r n : ℝ) ≤ |C| * N * sp := by
+    have hsp0 : 0 ≤ sp := by
+      rw [hsp]; unfold SchnirelmannGoldbach.singProd
+      exact prod_nonneg fun p _ => by positivity
+    calc Real.log n ^ 2 * (SchnirelmannGoldbach.r n : ℝ)
+        ≤ Real.log N ^ 2 * (SchnirelmannGoldbach.r n : ℝ) := by gcongr
+      _ ≤ Real.log N ^ 2 * (C * N / Real.log N ^ 2 * sp) := by gcongr
+      _ = C * N * sp := by field_simp
+      _ ≤ |C| * N * sp := by gcongr; exact le_abs_self C
+  -- the singular product
+  set y : ℕ := max (Nat.log 2 N) 2 with hy
+  have hω : n.primeFactors.card ≤ y := by
+    have h1 : n.primeFactors.card ≤ Nat.log 2 n :=
+      Nat.le_log_of_pow_le (by norm_num) (Romanov.two_pow_card_le n (by omega))
+    exact h1.trans ((Nat.log_mono_right hn).trans (le_max_left _ _))
+  have hsp_le : sp ≤ Real.exp 13 * Real.log y := Romanov.singProd_le_log n y (le_max_right _ _) hω
+  have hy_le : (y : ℝ) ≤ 5 * Real.log N := by
+    have hl2 : (Nat.log 2 N : ℝ) * Real.log 2 ≤ Real.log N := by
+      have hp : 2 ^ Nat.log 2 N ≤ N := Nat.pow_log_le_self 2 (by omega)
+      have : Real.log ((2 : ℝ) ^ Nat.log 2 N) ≤ Real.log N :=
+        Real.log_le_log (by positivity) (by exact_mod_cast hp)
+      rwa [Real.log_pow] at this
+    have hlog2 := Real.log_two_gt_d9
+    have hlog16 : 2 ≤ Real.log N := by
+      have : Real.log 16 ≤ Real.log N := Real.log_le_log (by norm_num) hNr
+      have : Real.log 16 = 4 * Real.log 2 := by
+        rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num
+      linarith
+    have hNl : (Nat.log 2 N : ℝ) ≤ 2 * Real.log N := by
+      by_contra hcon
+      push_neg at hcon
+      nlinarith
+    rw [hy]
+    push_cast
+    rcases le_total (Nat.log 2 N) 2 with h | h
+    · rw [max_eq_right (by exact_mod_cast h)]; linarith
+    · rw [max_eq_left (by exact_mod_cast h)]; linarith
+  have hlogy : Real.log y ≤ (Real.log 5 + 1) * LL := by
+    have hy0 : (0 : ℝ) < y := by
+      have : 2 ≤ y := le_max_right _ _
+      exact_mod_cast (show 0 < y by omega)
+    have h1 : Real.log y ≤ Real.log (5 * Real.log N) := Real.log_le_log hy0 hy_le
+    rw [Real.log_mul (by norm_num) hlogN.ne'] at h1
+    have h5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num)
+    nlinarith
+  -- the prime power part
+  have hpt := Chebyshev.psi_sub_theta_le (x := (n : ℝ)) hnr
+  have hlog4 : Real.log N ≤ 4 * (N : ℝ) ^ (1 / 4 : ℝ) := by
+    have := Real.log_le_rpow_div hN0.le (show (0 : ℝ) < 1 / 4 by norm_num)
+    linarith [show (N : ℝ) ^ (1 / 4 : ℝ) / (1 / 4) = 4 * (N : ℝ) ^ (1 / 4 : ℝ) by ring]
+  have hq : ((N : ℝ) ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt N := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hN0.le]; norm_num
+  have hsqrtN : Real.sqrt N * Real.sqrt N = N := Real.mul_self_sqrt hN0.le
+  have hpart2 : 2 * Real.log n * (Chebyshev.psi n - Chebyshev.theta n) ≤ 64 * N * LL := by
+    have hsn : Real.sqrt n ≤ Real.sqrt N := Real.sqrt_le_sqrt hnN
+    have hpt' : Chebyshev.psi n - Chebyshev.theta n ≤ 2 * Real.sqrt N * Real.log N := by
+      calc _ ≤ 2 * Real.sqrt n * Real.log n := hpt
+        _ ≤ 2 * Real.sqrt N * Real.log N := by gcongr
+    have hl2 : Real.log N ^ 2 ≤ 16 * Real.sqrt N := by
+      calc Real.log N ^ 2 ≤ (4 * (N : ℝ) ^ (1 / 4 : ℝ)) ^ 2 := pow_le_pow_left₀ hlogN.le hlog4 2
+        _ = 16 * Real.sqrt N := by rw [mul_pow, hq]; norm_num
+    have hd0 : 0 ≤ Chebyshev.psi n - Chebyshev.theta n := by
+      have := Chebyshev.theta_le_psi (n : ℝ); linarith
+    calc 2 * Real.log n * (Chebyshev.psi n - Chebyshev.theta n)
+        ≤ 2 * Real.log N * (2 * Real.sqrt N * Real.log N) := by gcongr
+      _ = 4 * Real.sqrt N * Real.log N ^ 2 := by ring
+      _ ≤ 4 * Real.sqrt N * (16 * Real.sqrt N) := by gcongr
+      _ = 64 * N := by rw [show 4 * Real.sqrt N * (16 * Real.sqrt N) = 64 * (Real.sqrt N * Real.sqrt N) by ring, hsqrtN]
+      _ ≤ 64 * N * LL := by nlinarith
+  have hC0 : 0 ≤ |C| := abs_nonneg C
+  have hspLL : sp ≤ Real.exp 13 * ((Real.log 5 + 1) * LL) :=
+    hsp_le.trans (mul_le_mul_of_nonneg_left hlogy (Real.exp_pos 13).le)
+  calc Rg X n ≤ T n := hRg
+    _ ≤ _ := T_le n
+    _ ≤ |C| * N * sp + 64 * N * LL := add_le_add hpart1 hpart2
+    _ ≤ |C| * N * (Real.exp 13 * ((Real.log 5 + 1) * LL)) + 64 * N * LL := by gcongr
+    _ = (|C| * (Real.exp 13 * (Real.log 5 + 1)) + 64) * N * LL := by ring
+
+end
+
+end Eq3Inlining
+
 /-- (3), p.3, cited. -/
-theorem eq3 : Eq3 := by sorry
+theorem eq3 : Eq3 := Eq3Inlining.eq3_of_rgUpper Eq3Inlining.rgUpper
 
 /-! ### Section 3, p.4: minor arcs -/
 
