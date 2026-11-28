@@ -16,6 +16,18 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+/-- P0088 page 16: for epsilon above seven eighteenths the block range is empty. -/
+theorem block_range_empty {X H B ε : ℝ} (hX : 3 ≤ X) (hε : 7 / 18 < ε)
+    (hlo : X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H)
+    (hhi : H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ)) : False := by
+  have hX1 : 1 < X := by linarith
+  have hL : 0 < Real.log X := Real.log_pos hX1
+  have hP : 0 < (Real.log X ^ B) ^ (-4 : ℤ) := zpow_pos (Real.rpow_pos_of_pos hL _) _
+  have h := (mul_le_mul_iff_left₀ hP).mp (hlo.trans hhi)
+  rw [windowY] at h
+  have h2 := (Real.rpow_le_rpow_left_iff hX1).mp h
+  linarith
+
 /-- LEAF. P0088 page 7 display 28 with the page 15 weights.
 Use blocks with H at most Y P to the minus four, as required by the edge
 term before page 6 display 20. The lower bound loses four logarithmic powers
@@ -31,6 +43,12 @@ theorem major_arc_block (A : ℝ) (hA : 0 < A) :
         H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
         ∀ n : ℕ, ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2 ≤
           C * windowY X ε / Real.log X ^ A := by
+  refine ⟨2 * A + 1, by linarith, ?_⟩
+  intro B hB ε hε
+  by_cases hεhi : 7 / 18 < ε
+  · refine ⟨1, 3, one_pos, by norm_num, ?_⟩
+    intro X H hX hlo hhi n
+    exact (block_range_empty hX hεhi hlo hhi).elim
   sorry
 
 /-- LEAF. P0088 page 7 hypothesis A2.3 and page 15 display 52 on short
@@ -298,5 +316,6 @@ theorem rough_block_energy (A : ℝ) (hA : 0 < A) :
 
 end LeanLab.KumchevLiu2007.Task628
 
+#print axioms LeanLab.KumchevLiu2007.Task628.block_range_empty
 #print axioms LeanLab.KumchevLiu2007.Task628.kernel_mass_of_complete_energy
 #print axioms LeanLab.KumchevLiu2007.Task628.minor_block_of_complete_energy
