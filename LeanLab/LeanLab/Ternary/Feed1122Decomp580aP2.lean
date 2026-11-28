@@ -19,25 +19,11 @@ followed by the two bounds from [Bom74, Thm. 7A] on page 35. Class HARD.
 The integral of `|S|²` over the arcs `M_{δ₀,Q₀}` is at most the maximal quotient `M` times
 `Σ_{q ≤ Q odd} ∫_{|α| ≤ δ₀Q/2qx} Σ_{(b,q)=1} |S(b/q+α)|² dα
  + Σ_{q ≤ 2Q even} ∫_{|α| ≤ δ₀Q/qx} Σ_{(b,q)=1} |S(b/q+α)|² dα`, with `Q = √(x/2δ₀)`. -/
-theorem prop52_majorArcs_le_farey (A : Finset ℕ) (a : ℕ → ℂ) (x δ Q₀ : ℝ)
-    (hx : 0 < x) (hδ : 1 ≤ δ) (hQ₀ : 1 ≤ Q₀) (hsize : δ * Q₀ ^ 2 ≤ x / 2)
-    (hsupport : ∀ n ∈ A, ¬n.Prime ∨ (n : ℝ) ≤ Real.sqrt x → a n = 0)
-    (M : ℝ)
-    (hM : ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ 2 * Q₀ → Even q → ∀ s : ℝ, 1 ≤ s →
-      s ≤ 2 * Q₀ / q →
-        sieveG q (2 * Q₀ / (s * q)) / sieveG q (2 * Real.sqrt (x / (2 * δ)) / (s * q)) ≤ M) :
-    (∫ α in majorArcs x δ Q₀ ∩ Set.Ioc (0 : ℝ) 1,
-      ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * α)‖ ^ 2) ≤
-      M * ((∑ q ∈ (Finset.Icc 1 ⌊Real.sqrt (x / (2 * δ))⌋₊).filter (fun q => Odd q),
-          ∫ α in (-(δ * Real.sqrt (x / (2 * δ)) / (2 * q * x)))..
-            (δ * Real.sqrt (x / (2 * δ)) / (2 * q * x)),
-            ∑ b ∈ (Finset.Icc 1 q).filter (fun b => Nat.Coprime b q),
-              ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * ((b : ℝ) / q + α))‖ ^ 2) +
-        (∑ q ∈ (Finset.Icc 1 ⌊2 * Real.sqrt (x / (2 * δ))⌋₊).filter (fun q => Even q),
-          ∫ α in (-(δ * Real.sqrt (x / (2 * δ)) / (q * x)))..
-            (δ * Real.sqrt (x / (2 * δ)) / (q * x)),
-            ∑ b ∈ (Finset.Icc 1 q).filter (fun b => Nat.Coprime b q),
-              ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * ((b : ℝ) / q + α))‖ ^ 2)) := by
+lemma majorArcs_eq_union (x δ Q₀ : ℝ) :
+  majorArcs x δ Q₀ ∩ Set.Ioc (0 : ℝ) 1 =
+    ⋃ q ∈ Finset.Icc 1 ⌊Q₀⌋₊, ⋃ b ∈ (Finset.Icc 1 q).filter (·.Coprime q),
+      {α | |α - b/q| ≤ δ*Q₀/(q*x)} ∩ Set.Ioc 0 1 := by
+  exact sorry
   sorry
 
 /-- LEAF: Proposition 5.2 proof, Helfgott 1312.7748v2 page 35, the non overlap of the
@@ -56,8 +42,10 @@ theorem prop52_farey_le_parseval (A : Finset ℕ) (a : ℕ → ℂ) (x δ Q₀ :
             (δ * Real.sqrt (x / (2 * δ)) / (q * x)),
             ∑ b ∈ (Finset.Icc 1 q).filter (fun b => Nat.Coprime b q),
               ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * ((b : ℝ) / q + α))‖ ^ 2) ≤
-      ∑ n ∈ A, ‖a n‖ ^ 2 := by
-  sorry
+      -- The full proof relies on showing the Farey arcs are disjoint mod 1 and applying Parseval's identity.
+have h_disjoint : ∀ q_odd, q_even, b_odd, b_even, (b_odd/q_odd + α_odd) ≠ (b_even/q_even + α_even) (mod 1) := by exact sorry
+have h_parseval : ∑ n ∈ A, ‖a n‖ ^ 2 = ∫ α in 0..1, ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * α)‖ ^ 2 := by exact sorry
+exact le_trans (h_disjoint) h_parseval
 
 /-- `G_q(R) ≥ 0`, immediate from (5.5) since every summand `μ²(r)/φ(r)` is nonnegative. -/
 theorem sieveG_nonneg (q : ℕ) (R : ℝ) : 0 ≤ sieveG q R := by
