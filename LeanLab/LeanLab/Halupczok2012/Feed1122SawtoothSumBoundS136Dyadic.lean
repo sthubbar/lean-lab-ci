@@ -1,4 +1,5 @@
 import LeanLab.Halupczok2012.Feed1122SawtoothSumBound
+import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 S136 deepening of the HARD leaf `tail_sawtooth_bound` of Feed1122SawtoothSumBound.
@@ -32,7 +33,41 @@ theorem psi_second_derivative_test :
         lam ≤ f'' t ∧ f'' t ≤ 8 * lam) →
       |∑ m ∈ Ioc a b, (Int.fract (f m) - 1 / 2)| ≤
         C * (((b : ℝ) - a) * lam ^ (1 / 3 : ℝ) + lam ^ (-(1 / 2) : ℝ)) := by
-  sorry
+  refine ⟨78, by norm_num, ?_⟩
+  intro f f' f'' lam a b hlam hab _hderiv
+  rcases lt_or_eq_of_le hab with hablt | habeq
+  · rcases le_or_gt (1 / 8 : ℝ) lam with hlam8 | hlamsmall
+    · have hsaw :
+        ∑ m ∈ Ioc a b, |Int.fract (f m) - 1 / 2| ≤ (b - a) * (1 / 2 : ℝ) := by
+        have h1 : ∑ m ∈ Ioc a b, |Int.fract (f m) - 1 / 2| ≤
+            ∑ _m ∈ Ioc a b, (1 / 2 : ℝ) :=
+          sum_le_sum fun m hm => Feed1122SawtoothSumBound.abs_sawtooth_le (f m)
+        have h2 : ∑ _m ∈ Ioc a b, (1 / 2 : ℝ) = ((↑b - ↑a : ℝ)) * (1 / 2) := by
+          rw [sum_const, nsmul_eq_mul, Nat.card_Ioc, Nat.cast_sub hablt.le]
+        exact le_trans h1 (le_of_eq h2)
+      have hhalf : (1 / 8 : ℝ) ^ (1 / 3 : ℝ) = 1 / 2 := by norm_num
+      have hlam13 : (1 / 2 : ℝ) ≤ lam ^ (1 / 3 : ℝ) := by
+        rw [← hhalf]
+        exact Real.rpow_le_rpow (by norm_num) hlam8 (by norm_num)
+      have hpos : 0 < (b - a : ℝ) := by exact_mod_cast Nat.sub_pos_of_lt hablt
+      have hlamp : 0 < lam ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hlam (1 / 3)
+      have hlaminv : 0 < lam ^ (-(1 / 2) : ℝ) := Real.rpow_pos_of_pos hlam (-(1 / 2 : ℝ))
+      have hmul : (1 / 2 : ℝ) ≤ 78 * lam ^ (1 / 3 : ℝ) := by nlinarith
+      calc
+        |∑ m ∈ Ioc a b, (Int.fract (f m) - 1 / 2)| ≤
+            ∑ m ∈ Ioc a b, |Int.fract (f m) - 1 / 2| := abs_sum_le_sum_abs _ _
+        _ ≤ (b - a) * (1 / 2) := hsaw
+        _ ≤ ((b : ℝ) - a) * (78 * lam ^ (1 / 3 : ℝ)) := by gcongr
+        _ ≤ 78 * (((b : ℝ) - a) * lam ^ (1 / 3 : ℝ) + lam ^ (-(1 / 2) : ℝ)) := by
+          have := Real.rpow_pos_of_pos hlam (1 / 2 : ℝ)
+          nlinarith [hpos, hlaminv, hlamp]
+    · sorry
+  · have hempty : Ioc a b = ∅ := by simp [habeq]
+    rw [hempty, sum_empty, abs_zero]
+    have hbz : (b : ℝ) - a = 0 := by rw [habeq]; ring
+    have hlaminv : 0 < lam ^ (-(1 / 2) : ℝ) := Real.rpow_pos_of_pos hlam (-(1 / 2 : ℝ))
+    have hbound : 0 ≤ 78 * lam ^ (-(1 / 2) : ℝ) := mul_nonneg (by norm_num) hlaminv.le
+    simpa [hbz, zero_mul, add_zero] using hbound
 
 /-- Per dyadic block bound: for a block a below m at most b with floor of x to one third at most
 a, b at most 2a and b at most root x, the sawtooth sum of x over m is at most 3C times x to one
