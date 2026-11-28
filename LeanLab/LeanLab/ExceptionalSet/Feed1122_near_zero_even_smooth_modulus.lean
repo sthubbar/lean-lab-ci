@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_even_index
+import LeanLab.ExceptionalSet.UpJ200.Decomp559b
 
 /-!
 Feed split of `leaf_near_zero_even_smooth_modulus` of

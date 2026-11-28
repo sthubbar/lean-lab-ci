@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_selected
+import LeanLab.ExceptionalSet.Feed1122_near_zero_even_smooth_modulus
 
 /-!
 Split of `leaf_near_zero_even_index` of `LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_selected`.
@@ -53,7 +54,7 @@ theorem leaf_near_zero_even_smooth_modulus (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3
                 c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  exact leaf_near_zero_even_smooth_modulus_feed γ h1 h2 a ha
 
 /-- LEAF. Large-prime conductor, short modulus: when some prime above three divides the
 modulus and the modulus is at most the fourteenth power of the truncation scale, the real part

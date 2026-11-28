@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Lu2010Orth
+import LeanLab.ExceptionalSet.Decomp1524b
 import LeanLab.Perelli1996.PrincipalTail320
 import LeanLab.PNTPort.Gallagher.Basic
 import LeanLab.ExceptionalSet.MVArithmetic685
@@ -127,6 +128,260 @@ theorem mainWeight_eq_coefficient685 (q n : ℕ) : mainWeight q n =
   rw [hram]
   push_cast
   rfl
+
+end LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit
+
+namespace LeanLab.ExceptionalSet.Task694
+
+open Finset
+open LeanLab.ExceptionalSet.U1539 (Sp eC)
+open LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit (Schi)
+
+/-- P0015 page 361 display 6.1. The primes above P are coprime to every q at most P. -/
+theorem prime_character_expansion {q : ℕ} (hq : 1 ≤ q) (a : ℤ)
+    (ha : Int.gcd a q = 1) (P X η : ℝ) (hqP : (q : ℝ) ≤ P) :
+    Sp P X ((a : ℝ) / q + η) = ((q.totient : ℂ))⁻¹ *
+      ∑ χ : DirichletCharacter ℂ q,
+        χ (a : ZMod q) * LeanLab.ExceptionalSet.Decomp1524a.tau χ⁻¹ * Schi P X χ η := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  have hP : 0 ≤ P := le_trans (Nat.cast_nonneg q) hqP
+  have hprime (p : ℕ) (hp : p ∈ (Ioc ⌊P⌋₊ ⌊X⌋₊).filter Nat.Prime) :
+      Int.gcd (p : ℤ) q = 1 := by
+    obtain ⟨hI, hp⟩ := mem_filter.mp hp
+    have hpP : P < (p : ℝ) := (Nat.floor_lt hP).mp (mem_Ioc.mp hI).1
+    have hqp : q < p := by exact_mod_cast lt_of_le_of_lt hqP hpP
+    have hc : Nat.Coprime p q := hp.coprime_iff_not_dvd.mpr
+      (Nat.not_dvd_of_pos_of_lt (by omega) hqp)
+    simpa using hc.gcd_eq_one
+  have he (x y : ℝ) : eC (x + y) = eC x * eC y := by
+    unfold eC
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  unfold Sp Schi
+  rw [mul_sum]
+  simp_rw [mul_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro p hp
+  have hc := LeanLab.ExceptionalSet.Decomp1524b.char_expansion hq a p ha (hprime p hp)
+  have heq : eC ((a : ℝ) / q * p) = ((q.totient : ℂ))⁻¹ *
+      ∑ χ : DirichletCharacter ℂ q,
+        χ (a : ZMod q) * χ (p : ZMod q) * LeanLab.ExceptionalSet.Decomp1524a.tau χ⁻¹ := by
+    convert hc using 1 <;> simp only [Int.cast_natCast]
+    unfold eC LeanLab.ExceptionalSet.Decomp1524a.e
+    congr 1
+    push_cast
+    ring
+  rw [add_mul, he, heq]
+  rw [mul_sum, sum_mul, mul_sum]
+  apply sum_congr rfl
+  intro χ _
+  ring
+
+/-- P0015 page 361 before display 6.2. The principal Gauss sum is the Moebius coefficient. -/
+theorem principal_tau {q : ℕ} (hq : 1 ≤ q) :
+    LeanLab.ExceptionalSet.Decomp1524a.tau (1 : DirichletCharacter ℂ q) =
+      ((ArithmeticFunction.moebius q : ℤ) : ℂ) := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  have he : LeanLab.ExceptionalSet.Decomp1524a.tau (1 : DirichletCharacter ℂ q) =
+      ∑ b ∈ (range q).filter (fun b => Nat.Coprime b q),
+        LeanLab.ExceptionalSet.Decomp1524a.e ((b : ℝ) / q) := by
+    unfold LeanLab.ExceptionalSet.Decomp1524a.tau
+    rw [sum_filter]
+    apply sum_congr rfl
+    intro b _
+    by_cases hb : Nat.Coprime b q
+    · rw [if_pos hb, MulChar.one_apply ((ZMod.isUnit_iff_coprime b q).mpr hb), one_mul]
+    · rw [if_neg hb, MulChar.map_nonunit _
+        (fun h => hb ((ZMod.isUnit_iff_coprime b q).mp h)), zero_mul]
+  rw [he]
+  simpa using LeanLab.ExceptionalSet.Decomp1524b.ramanujan_coprime hq 1 (by simp)
+
+/-- P0015 page 361 display 6.2 with the unmodified sharp W character sums. -/
+theorem prime_character_remainder_expansion {q : ℕ} (hq : 1 ≤ q) (a : ℤ)
+    (ha : Int.gcd a q = 1) (P X η : ℝ) (hqP : (q : ℝ) ≤ P) :
+    Sp P X ((a : ℝ) / q + η) =
+      (((ArithmeticFunction.moebius q : ℤ) : ℂ) / q.totient) *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.T P X η +
+      ((q.totient : ℂ))⁻¹ * ∑ χ : DirichletCharacter ℂ q,
+        χ (a : ZMod q) * LeanLab.ExceptionalSet.Decomp1524a.tau χ⁻¹ *
+          LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  have hau : IsUnit (a : ZMod q) :=
+    (ZMod.coe_int_isUnit_iff_isCoprime a q).mpr
+      (Int.isCoprime_iff_gcd_eq_one.mpr ha).symm
+  have hsplit (χ : DirichletCharacter ℂ q) :
+      Schi P X χ η = LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η +
+        if χ = 1 then LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.T P X η else 0 := by
+    by_cases hχ : χ = 1 <;>
+      simp [LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi, hχ]
+  rw [prime_character_expansion hq a ha P X η hqP]
+  simp_rw [hsplit, mul_add]
+  rw [sum_add_distrib, mul_add]
+  have hmain : (∑ χ : DirichletCharacter ℂ q,
+      χ (a : ZMod q) * LeanLab.ExceptionalSet.Decomp1524a.tau χ⁻¹ *
+        (if χ = 1 then LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.T P X η else 0)) =
+      ((ArithmeticFunction.moebius q : ℤ) : ℂ) *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.T P X η := by
+    rw [sum_eq_single (1 : DirichletCharacter ℂ q)]
+    · simp only [ite_true, inv_one, MulChar.one_apply hau, one_mul, principal_tau hq]
+    · intro χ _ hχ
+      rw [if_neg hχ, mul_zero]
+    · simp
+  rw [hmain]
+  ring
+
+/-- P0015 page 361 after display 6.1. The sharp prime sum is unchanged by passage
+from a character to its inducing primitive character. -/
+theorem schi_eq_primitiveCharacter {q : ℕ} (hq : 1 ≤ q)
+    (χ : DirichletCharacter ℂ q) (P X η : ℝ) (hqP : (q : ℝ) ≤ P) :
+    Schi P X χ η = Schi P X χ.primitiveCharacter η := by
+  classical
+  have hP : 0 ≤ P := le_trans (Nat.cast_nonneg q) hqP
+  unfold Schi
+  apply sum_congr rfl
+  intro p hp
+  obtain ⟨hI, hp⟩ := mem_filter.mp hp
+  have hpP : P < (p : ℝ) := (Nat.floor_lt hP).mp (mem_Ioc.mp hI).1
+  have hqp : q < p := by exact_mod_cast lt_of_le_of_lt hqP hpP
+  have hc : Nat.Coprime p q := hp.coprime_iff_not_dvd.mpr
+    (Nat.not_dvd_of_pos_of_lt (by omega) hqp)
+  have hv := DirichletCharacter.primitiveCharacter_apply_of_isCoprime χ
+    (Nat.isCoprime_iff_coprime.mpr hc)
+  push_cast at hv
+  rw [hv]
+
+/-- P0015 page 361 before display 6.2. The unmodified sharp W sum is unchanged
+by passage to the inducing primitive character. -/
+theorem wchi_eq_primitiveCharacter {q : ℕ} (hq : 1 ≤ q)
+    (χ : DirichletCharacter ℂ q) (P X η : ℝ) (hqP : (q : ℝ) ≤ P) :
+    LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η =
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ.primitiveCharacter η := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  have hp : χ.primitiveCharacter = 1 ↔ χ = 1 := by
+    simpa only [DirichletCharacter.changeLevel_primitiveCharacter] using
+      (DirichletCharacter.changeLevel_eq_one_iff
+        (χ := χ.primitiveCharacter) χ.conductor_dvd_level).symm
+  simp only [LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi]
+  rw [schi_eq_primitiveCharacter hq χ P X η hqP]
+  by_cases hχ : χ = 1
+  · have hχp := hp.mpr hχ
+    simp only [hχ, hχp, ite_true]
+  · have hχp : χ.primitiveCharacter ≠ 1 := fun h => hχ (hp.mp h)
+    simp only [hχ, hχp, ite_false]
+
+/-- P0015 page 362 display 6.5. The norm over the smaller induced character arc
+is bounded by the corresponding primitive conductor norm. -/
+theorem wnorm_le_primitiveCharacter {q : ℕ} (hq : 1 ≤ q)
+    (χ : DirichletCharacter ℂ q) (P X : ℝ) (hqP : (q : ℝ) ≤ P) (hX : 0 < X) :
+    LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm P X χ ≤
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm P X χ.primitiveCharacter := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hc0 : (0 : ℝ) < χ.conductor :=
+    by exact_mod_cast Nat.pos_of_ne_zero χ.conductor_ne_zero
+  have hcq : (χ.conductor : ℝ) ≤ q :=
+    by exact_mod_cast Nat.le_of_dvd (by omega : 0 < q) χ.conductor_dvd_level
+  have hP : 0 ≤ P := le_trans hq0.le hqP
+  have hw : P / ((q : ℝ) * X) ≤ P / ((χ.conductor : ℝ) * X) := by
+    apply div_le_div_of_nonneg_left hP (by positivity)
+    exact mul_le_mul_of_nonneg_right hcq hX.le
+  have hcont : Continuous (fun η : ℝ =>
+      ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ.primitiveCharacter η‖ ^ 2) := by
+    unfold LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi
+    split_ifs <;> simp only [Schi, LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.T, eC] <;> fun_prop
+  unfold LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm
+  apply Real.sqrt_le_sqrt
+  simp_rw [wchi_eq_primitiveCharacter hq χ P X _ hqP]
+  exact intervalIntegral.integral_mono_interval (neg_le_neg hw)
+    (by have hn : 0 ≤ P / ((q : ℝ) * X) := div_nonneg hP (mul_pos hq0 hX).le
+        linarith) hw (Filter.Eventually.of_forall (fun _ => sq_nonneg _))
+    (hcont.intervalIntegrable _ _)
+
+/-- P0015 page 362 displays 6.4 to 6.6. One mixed W integral is bounded by
+the product of the inducing primitive character norms. -/
+theorem mixed_wchi_integral_le {q : ℕ} (hq : 1 ≤ q)
+    (χ ψ : DirichletCharacter ℂ q) (P X : ℝ) (hqP : (q : ℝ) ≤ P)
+    (hX : 0 < X) (n : ℤ) :
+    ‖∫ η in (-(P / ((q : ℝ) * X)))..(P / ((q : ℝ) * X)),
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ η * eC (-(η * n))‖ ≤
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm P X χ.primitiveCharacter *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm P X ψ.primitiveCharacter := by
+  classical
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hP : 0 ≤ P := le_trans hq0.le hqP
+  let A : ℝ := P / ((q : ℝ) * X)
+  have hA : -A ≤ A := by
+    have h : 0 ≤ A := div_nonneg hP (mul_pos hq0 hX).le
+    linarith
+  have hc (ρ : DirichletCharacter ℂ q) :
+      Continuous (LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ρ) := by
+    unfold LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi
+    split_ifs <;> simp only [Schi, LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.T, eC] <;> fun_prop
+  have hm (ρ : DirichletCharacter ℂ q) :
+      MeasureTheory.MemLp (LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ρ) 2
+        (MeasureTheory.volume.restrict (Set.Ioc (-A) A)) := by
+    apply (MeasureTheory.memLp_two_iff_integrable_sq_norm
+      ((hc ρ).aestronglyMeasurable)).mpr
+    exact ((hc ρ).norm.pow 2).continuousOn.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
+  have hcs := MeasureTheory.integral_mul_norm_le_Lp_mul_Lq
+    (μ := MeasureTheory.volume.restrict (Set.Ioc (-A) A))
+    (f := LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ)
+    (g := LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ)
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    (Real.holderConjugate_iff.mpr ⟨by norm_num, by norm_num⟩)
+    (by simpa using hm χ) (by simpa using hm ψ)
+  simp only [Real.rpow_two, ← Real.sqrt_eq_rpow] at hcs
+  have hi : ‖∫ η in (-A)..A,
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ η * eC (-(η * n))‖ ≤
+      ∫ η in (-A)..A,
+        ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η‖ *
+          ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ η‖ := by
+    rw [intervalIntegral.integral_of_le hA, intervalIntegral.integral_of_le hA]
+    apply MeasureTheory.norm_integral_le_of_norm_le ((hm χ).norm.integrable_mul (hm ψ).norm)
+    exact Filter.Eventually.of_forall (fun η => by
+      simp only [norm_mul, LeanLab.ExceptionalSet.U1539.norm_eC, mul_one, Pi.mul_apply]
+      exact le_rfl)
+  have hbound : ‖∫ η in (-A)..A,
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ η * eC (-(η * n))‖ ≤
+      LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm P X χ *
+        LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wnorm P X ψ := by
+    apply hi.trans
+    change (∫ η in (-A)..A,
+        ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η‖ *
+          ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ η‖) ≤
+      Real.sqrt (∫ η in (-A)..A,
+        ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X χ η‖ ^ 2) *
+      Real.sqrt (∫ η in (-A)..A,
+        ‖LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit.Wchi P X ψ η‖ ^ 2)
+    simpa only [intervalIntegral.integral_of_le hA] using hcs
+  exact hbound.trans (mul_le_mul (wnorm_le_primitiveCharacter hq χ P X hqP hX)
+    (wnorm_le_primitiveCharacter hq ψ P X hqP hX) (Real.sqrt_nonneg _)
+    (Real.sqrt_nonneg _))
+
+end LeanLab.ExceptionalSet.Task694
+
+namespace LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit
+
+open Real Finset Filter
+open LeanLab.ExceptionalSet.BrudernPerelli1998 (F)
+open LeanLab.ExceptionalSet.U1539 (R1 eC nu)
+open LeanLab.ExceptionalSet.UpJ200.DecompJ200 (window)
+open LeanLab.ExceptionalSet.UpJ200.Decomp527a (divisorError)
+open LeanLab.ExceptionalSet.UpJ200.Decomp559b (SelectedRealZero)
+open LeanLab.ExceptionalSet.UpJ200.DQLeafAbsentSelected
+  (singularSeries NoExceptionalReal Lemma2NoExcBP SingularSeriesEvenLowerBP exp_neg_le_inv
+    noExceptionalReal_of_selected_one)
 
 /-! ### The leaves -/
 
