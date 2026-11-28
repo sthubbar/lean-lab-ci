@@ -1,6 +1,7 @@
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Calculus.Deriv.Star
+import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf
 
 /-!
 # Right half box reduction for the low zero leaves of `Feed1122VeryLowNoZero`, burst 20261127 S1
@@ -20,7 +21,8 @@ verification [Pla11]. This file halves the box with the functional equation.
   imaginary part and real part `1 - Re ρ`.
 * PROVED `noLowZero_of_rightHalf`: the box statement follows from the right half box
   `1/2 ≤ Re ρ < 1`, `0 < Im ρ ≤ 1`, for every modulus `q ≠ 1`.
-* LEAF HARD `rightHalfNoZero_level_k` for `k ∈ {3, 4, 5, 7, 8, 9, 11, 12, 15, 16}`: Platt's
+* `rightHalfNoZero_level_k`, was LEAF HARD, now from the Euler Maclaurin leaves of
+  `Feed1127LowZeroEMHalf`, for `k ∈ {3, 4, 5, 7, 8, 9, 11, 12, 15, 16}`: Platt's
   verification restricted to the right half box. Conductor `17` gets no leaf: its box statement
   is FALSE, numerical counterexample in `Feed1122VeryLowRepair2`, and the zero
   `1/2 + 0.3913 i` lies on the critical line, so the right half box statement is FALSE there too.
@@ -132,84 +134,94 @@ theorem noLowZero_of_rightHalf (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimi
     have := hright _ hz (by simp; linarith) (by simp; linarith) (by simpa using ht)
     simpa using this
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 3,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_three_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 3,
+restricted to the right half box.
 The primitive character of conductor `3` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 3) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_three_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 4,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_four_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 4,
+restricted to the right half box.
 The primitive character of conductor `4` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 4) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_four_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 5,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_five_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 5,
+restricted to the right half box.
 The three primitive characters of conductor `5` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_five (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 5) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_five_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 7,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_seven_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 7,
+restricted to the right half box.
 The five primitive characters of conductor `7` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_seven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 7) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_seven_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 8,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_eight_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 8,
+restricted to the right half box.
 The two primitive characters of conductor `8` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_eight (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 8) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_eight_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 9,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_nine_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 9,
+restricted to the right half box.
 The four primitive characters of conductor `9` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_nine (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 9) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_nine_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 11,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_eleven_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 11,
+restricted to the right half box.
 The nine primitive characters of conductor `11` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_eleven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 11) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_eleven_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 12,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_twelve_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 12,
+restricted to the right half box.
 The primitive character of conductor `12` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_twelve (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 12) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_twelve_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 15,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_fifteen_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 15,
+restricted to the right half box.
 The primitive characters of conductor `15` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_fifteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 15) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_fifteen_of_EM χ hχ hq
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 16,
-restricted to the right half box. HARD.
+/-- Reduced burst-20261127 S1 p5 to the Euler Maclaurin leaves of `Feed1127LowZeroEMHalf` by
+`Feed1127LowZeroEMHalf.rightHalfNoZero_level_sixteen_of_EM`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 16,
+restricted to the right half box.
 The primitive characters of conductor `16` have no zero in `[1/2, 1) × (0, 1]`. -/
 theorem rightHalfNoZero_level_sixteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 16) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 0 < ρ.im →
       1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.rightHalfNoZero_level_sixteen_of_EM χ hχ hq
 
 end LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf
