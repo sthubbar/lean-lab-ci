@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.SPLIT_S3_binetJ_real_add_one
 
 /-!
 Split of `BinetS3.digamma_binet_second` in
@@ -111,7 +112,7 @@ theorem norm_binetJ_real_le (y : ℝ) (hy : 0 < y) :
   rw [integral_const_mul] at hI
   exact hI
 
-/-- LEAF: the difference equation of the Binet integral on the real half line, the step of
+/-- SPLIT in unit S3-08p5 into `SPLIT_S3_binetJ_real_add_one`, formerly a LEAF: the difference equation of the Binet integral on the real half line, the step of
 Whittaker and Watson 12.32 that makes `log z - 1/(2z) - 2J(z)` satisfy the digamma recurrence:
 for real `x > 0`,
 `2 (J(x+1) - J(x)) = log(x+1) - log x - 1/(2(x+1)) - 1/(2x)`.
@@ -121,8 +122,8 @@ OLBC10 5.9.13 to 5.9.15. -/
 theorem binetJ_real_add_one (x : ℝ) (hx : 0 < x) :
     2 * (binetJ ((x : ℂ) + 1) - binetJ (x : ℂ)) =
       Complex.log ((x : ℂ) + 1) - Complex.log (x : ℂ) - 1 / (2 * ((x : ℂ) + 1)) -
-        1 / (2 * (x : ℂ)) := by
-  sorry
+        1 / (2 * (x : ℂ)) :=
+  BinetAddOneSplit.binetJ_real_add_one x hx
 
 /-- PROVED, unit S3-08p3, formerly a LEAF: the Binet integral tends to zero along `x + n`, the step of Whittaker and Watson 12.32
 used to fix the periodic difference: for real `x > 0`, `J(x + n) → 0` as `n → ∞`.
