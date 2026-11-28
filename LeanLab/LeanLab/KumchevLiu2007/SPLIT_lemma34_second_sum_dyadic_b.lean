@@ -30,85 +30,86 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Eq33RouteD
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
-/-- P0088 page 11, the first display of the proof of Lemma 3.4, proved. -/
-theorem leaf_moebius_rough_split (z : ℝ) (k : ℕ) (hk : 0 < k) :
-    roughWeight z k = ∑ d ∈ k.divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
-      (r : ℝ) < z), ((ArithmeticFunction.moebius d : ℤ) : ℂ) := by
-  set S := k.primeFactors.filter (fun p : ℕ => (p : ℝ) < z) with hS
-  set g := ∏ p ∈ S, p with hgdef
-  have hSp : ∀ p ∈ S, p.Prime := fun p hp =>
-    Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
-  have hg0 : g ≠ 0 := Finset.prod_ne_zero_iff.mpr fun p hp => (hSp p hp).ne_zero
-  have hgk : g ∣ k := dvd_trans (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
-    (Nat.prod_primeFactors_dvd k)
-  have hpf : g.primeFactors = S := Nat.primeFactors_prod hSp
-  have hk0 : k ≠ 0 := hk.ne'
-  have step1 : (∑ d ∈ k.divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
-      (r : ℝ) < z), ((ArithmeticFunction.moebius d : ℤ) : ℂ)) =
-      ∑ d ∈ g.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℂ) := by
-    symm
-    apply Finset.sum_subset
-    · intro d hd
-      have hdg : d ∣ g := Nat.dvd_of_mem_divisors hd
-      refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdg.trans hgk, hk0⟩, ?_⟩
-      intro r hr hrd
-      have : r ∈ g.primeFactors := Nat.mem_primeFactors.mpr ⟨hr, hrd.trans hdg, hg0⟩
-      rw [hpf] at this
-      exact (Finset.mem_filter.mp this).2
-    · intro d hd hdn
-      obtain ⟨hdk, hsm⟩ := Finset.mem_filter.mp hd
-      have hdk' := Nat.dvd_of_mem_divisors hdk
-      have hd0 : d ≠ 0 := fun h => hk0 (by rw [h] at hdk'; exact Nat.eq_zero_of_zero_dvd hdk')
-      by_contra hmu
-      have hmu' : ArithmeticFunction.moebius d ≠ 0 := by
-        intro h; apply hmu; simp [h]
-      have hsq : Squarefree d := ArithmeticFunction.moebius_ne_zero_iff_squarefree.mp hmu'
-      apply hdn
-      refine Nat.mem_divisors.mpr ⟨?_, hg0⟩
-      rw [← Nat.prod_primeFactors_of_squarefree hsq]
-      apply Finset.prod_dvd_prod_of_subset
-      intro p hp
-      obtain ⟨hpp, hpd, -⟩ := Nat.mem_primeFactors.mp hp
-      exact Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hpp, hpd.trans hdk', hk0⟩,
-        hsm p hpp hpd⟩
-  have step2 : (∑ d ∈ g.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℂ)) =
-      ((if g = 1 then 1 else 0 : ℤ) : ℂ) := by
-    rw [← Int.cast_sum]
-    congr 1
-    have h := congrArg (fun F : ArithmeticFunction ℤ => F g)
-      ArithmeticFunction.moebius_mul_coe_zeta
-    simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at h
-    exact h
-  have step3 : (∀ p : ℕ, p.Prime → p ∣ k → z ≤ (p : ℝ)) ↔ g = 1 := by
-    constructor
-    · intro h
-      have : S = ∅ := by
-        apply Finset.eq_empty_of_forall_notMem
-        intro p hp
-        obtain ⟨hp1, hp2⟩ := Finset.mem_filter.mp hp
-        obtain ⟨hpp, hpk, -⟩ := Nat.mem_primeFactors.mp hp1
-        exact absurd (h p hpp hpk) (not_le.mpr hp2)
-      rw [hgdef, this, Finset.prod_empty]
-    · intro h p hpp hpk
-      by_contra hlt
-      have hmem : p ∈ S := Finset.mem_filter.mpr
-        ⟨Nat.mem_primeFactors.mpr ⟨hpp, hpk, hk0⟩, not_le.mp hlt⟩
-      rw [← hpf, h] at hmem
-      simp at hmem
-  rw [step1, step2]
-  unfold roughWeight
-  by_cases hc : ∀ p : ℕ, p.Prime → p ∣ k → z ≤ (p : ℝ)
-  · rw [if_pos hc, if_pos (step3.mp hc)]; simp
-  · rw [if_neg hc, if_neg (fun h => hc (step3.mpr h))]; simp
-
-/-- LEAF: P0088 page 11, the first display of the proof of Lemma 3.4, with
+/-- PROVED, S1 burst-20261127, formerly a MEDIUM LEAF; the proof is that of
+Eq33RouteD.roughWeight_eq_moebius_sum in Lemma34MoebiusOpen.lean, copied to keep the
+imports of this file unchanged. P0088 page 11, the first display of the proof of Lemma 3.4, with
 Phi(k, z) of page 4 display 10: for k positive, the rough indicator at z is the
 sum of mu(d) over the divisors d of k whose prime factors are all below z,
 that is over d dividing both k and Pi(z). Class MEDIUM. -/
 theorem leaf_moebius_rough (z : ℝ) (k : ℕ) (hk : 0 < k) :
     roughWeight z k = ∑ d ∈ k.divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
       (r : ℝ) < z), ((ArithmeticFunction.moebius d : ℤ) : ℂ) := by
-  exact leaf_moebius_rough_split z k hk
+  set P : Finset ℕ := k.primeFactors.filter (fun p : ℕ => (p : ℝ) < z) with hP
+  set r : ℕ := ∏ p ∈ P, p with hr
+  have hPprime : ∀ p ∈ P, p.Prime := fun p hp =>
+    Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
+  have hrk : r ∣ k :=
+    Finset.prod_primes_dvd k (fun p hp => (hPprime p hp).prime)
+      (fun p hp => Nat.dvd_of_mem_primeFactors (Finset.mem_filter.mp hp).1)
+  have hr0 : r ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun p hp => (hPprime p hp).ne_zero)
+  have hmemP : ∀ p : ℕ, p.Prime → p ∣ r → p ∈ P := by
+    intro p hp hpr
+    obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hpr
+    have : p = q := (Nat.prime_dvd_prime_iff_eq hp (hPprime q hq)).mp hpq
+    rw [this]; exact hq
+  have hsub : r.divisors ⊆
+      k.divisors.filter (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z) := by
+    intro d hd
+    have hdr : d ∣ r := Nat.dvd_of_mem_divisors hd
+    refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdr.trans hrk, hk.ne'⟩, ?_⟩
+    intro p hp hpd
+    exact (Finset.mem_filter.mp (hmemP p hp (hpd.trans hdr))).2
+  have hstep1 : ∑ d ∈ r.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℂ) =
+      ∑ d ∈ k.divisors.filter (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z),
+        ((ArithmeticFunction.moebius d : ℤ) : ℂ) := by
+    apply Finset.sum_subset hsub
+    intro d hd hnd
+    obtain ⟨hdk, hsm⟩ := Finset.mem_filter.mp hd
+    by_contra hne
+    have hmu : ArithmeticFunction.moebius d ≠ 0 := by
+      intro h0; apply hne; rw [h0]; simp
+    have hsq : Squarefree d := ArithmeticFunction.moebius_ne_zero_iff_squarefree.mp hmu
+    have hdr : d ∣ r := by
+      rw [← Nat.prod_primeFactors_of_squarefree hsq]
+      apply Finset.prod_dvd_prod_of_subset
+      intro p hp
+      have hpp := Nat.prime_of_mem_primeFactors hp
+      have hpd := Nat.dvd_of_mem_primeFactors hp
+      refine Finset.mem_filter.mpr ⟨?_, hsm p hpp hpd⟩
+      exact Nat.mem_primeFactors.mpr ⟨hpp, hpd.trans (Nat.dvd_of_mem_divisors hdk), hk.ne'⟩
+    exact hnd (Nat.mem_divisors.mpr ⟨hdr, hr0⟩)
+  have hstep2 : ∑ d ∈ r.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℂ) =
+      if r = 1 then 1 else 0 := by
+    have h := congrArg (fun f : ArithmeticFunction ℂ => f r)
+      (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
+    simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply,
+      ArithmeticFunction.intCoe_apply] at h
+    exact h
+  rw [← hstep1, hstep2]
+  unfold roughWeight
+  have hiff : (∀ p : ℕ, p.Prime → p ∣ k → z ≤ (p : ℝ)) ↔ r = 1 := by
+    constructor
+    · intro h
+      have hPe : P = ∅ := by
+        apply Finset.eq_empty_of_forall_notMem
+        intro p hp
+        obtain ⟨hp1, hp2⟩ := Finset.mem_filter.mp hp
+        have := h p (Nat.prime_of_mem_primeFactors hp1) (Nat.dvd_of_mem_primeFactors hp1)
+        linarith
+      rw [hr, hPe, Finset.prod_empty]
+    · intro h p hp hpk
+      by_contra hlt
+      push Not at hlt
+      have hpP : p ∈ P :=
+        Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩, hlt⟩
+      have hpr : p ∣ r := Finset.dvd_prod_of_mem _ hpP
+      rw [h] at hpr
+      exact hp.one_lt.ne' (Nat.dvd_one.mp hpr)
+  by_cases hc : ∀ p : ℕ, p.Prime → p ∣ k → z ≤ (p : ℝ)
+  · have h1 : r = 1 := hiff.mp hc
+    rw [ite_eq_left_of_eq_true _ _ (eq_true hc), ite_eq_left_of_eq_true _ _ (eq_true h1)]
+  · have h1 : ¬ r = 1 := fun h => hc (hiff.mpr h)
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hc), ite_eq_right_of_eq_false _ _ (eq_false h1)]
 
 /-- LEAF: Case 1 of the proof of Lemma 3.4, P0088 page 11, for the dyadic
 block D = 2^j of the Moebius variable d of display 42 with D at most L^B. The
@@ -400,3 +401,5 @@ theorem lemma34_second_sum_dyadic_split (A : ℝ) (hA : 0 < A) :
 example : type_of% @lemma34_second_sum_dyadic := lemma34_second_sum_dyadic_split
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
+
+#print axioms LeanLab.KumchevLiu2007.Eq33RouteD.SplitB.leaf_moebius_rough
