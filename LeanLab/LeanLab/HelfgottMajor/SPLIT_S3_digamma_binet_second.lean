@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.SPLIT_S3_binetJ_real_add_one
 
 /-!
 Split of `BinetS3.digamma_binet_second` in
@@ -111,7 +112,7 @@ theorem norm_binetJ_real_le (y : ℝ) (hy : 0 < y) :
   rw [integral_const_mul] at hI
   exact hI
 
-/-- LEAF: the difference equation of the Binet integral on the real half line, the step of
+/-- SPLIT in unit S3-08p5 into `SPLIT_S3_binetJ_real_add_one`, formerly a LEAF: the difference equation of the Binet integral on the real half line, the step of
 Whittaker and Watson 12.32 that makes `log z - 1/(2z) - 2J(z)` satisfy the digamma recurrence:
 for real `x > 0`,
 `2 (J(x+1) - J(x)) = log(x+1) - log x - 1/(2(x+1)) - 1/(2x)`.
@@ -121,8 +122,8 @@ OLBC10 5.9.13 to 5.9.15. -/
 theorem binetJ_real_add_one (x : ℝ) (hx : 0 < x) :
     2 * (binetJ ((x : ℂ) + 1) - binetJ (x : ℂ)) =
       Complex.log ((x : ℂ) + 1) - Complex.log (x : ℂ) - 1 / (2 * ((x : ℂ) + 1)) -
-        1 / (2 * (x : ℂ)) := by
-  sorry
+        1 / (2 * (x : ℂ)) :=
+  BinetAddOneSplit.binetJ_real_add_one x hx
 
 /-- PROVED, unit S3-08p3, formerly a LEAF: the Binet integral tends to zero along `x + n`, the step of Whittaker and Watson 12.32
 used to fix the periodic difference: for real `x > 0`, `J(x + n) → 0` as `n → ∞`.
@@ -146,15 +147,102 @@ theorem binetJ_real_tendsto_zero (x : ℝ) (hx : 0 < x) :
   push_cast at h
   exact h
 
-/-- LEAF: the real Stirling asymptotic of the digamma function, OLBC10 5.11.2 to first order:
-for real `x > 0`, `ψ(x + n) - log(x + n) + 1/(2(x + n)) → 0` as `n → ∞`.
-Class MEDIUM: from `ψ(n+1) = H_n - γ`, Mathlib `Complex.digamma_nat_add_one`, the harmonic
-asymptotic `H_n - log n → γ`, and the monotonicity of the real digamma function by
-log convexity of `Γ`, Bohr and Mollerup. -/
+/-- PROVED in unit S3-08p4, was LEAF class MEDIUM: the real Stirling asymptotic of the digamma
+function, OLBC10 5.11.2 to first order: for real `x > 0`,
+`ψ(x + n) - log(x + n) + 1/(2(x + n)) → 0` as `n → ∞`.
+Proof: log convexity of `Γ`, Mathlib `Real.convexOn_log_Gamma`, Bohr and Mollerup, with
+`log Γ(y+1) = log Γ(y) + log y` gives `log(y - 1) ≤ ψ(y) ≤ log y` for `y > 1`, so the error is at
+most `2/(y - 1)`. -/
 theorem digamma_real_stirling_tendsto (x : ℝ) (hx : 0 < x) :
     Tendsto (fun n : ℕ => digamma ((x : ℂ) + n) - Complex.log ((x : ℂ) + n) +
       1 / (2 * ((x : ℂ) + n))) atTop (𝓝 0) := by
-  sorry
+  -- the real log Gamma, convex by Bohr and Mollerup
+  let f : ℝ → ℝ := Real.log ∘ Real.Gamma
+  have hc : ConvexOn ℝ (Ioi 0) f := Real.convexOn_log_Gamma
+  have h_rec (y : ℝ) (hy : 0 < y) : f (y + 1) = f y + Real.log y := by
+    simp only [f, Function.comp_apply, Real.Gamma_add_one hy.ne',
+      Real.log_mul hy.ne' (Real.Gamma_pos_of_pos hy).ne', add_comm]
+  have hRdiff {y : ℝ} (hy : 0 < y) : DifferentiableAt ℝ Real.Gamma y :=
+    Real.differentiableAt_Gamma (fun m => ne_of_gt (by
+      have := Nat.cast_nonneg (α := ℝ) m; linarith))
+  have hder {y : ℝ} (hy : 0 < y) : DifferentiableAt ℝ f y :=
+    (hRdiff hy).log (Real.Gamma_pos_of_pos hy).ne'
+  have hderiv_f {y : ℝ} (hy : 0 < y) :
+      deriv f y = deriv Real.Gamma y / Real.Gamma y := by
+    simp only [f]
+    rw [Function.comp_def, deriv.log (hRdiff hy) (Real.Gamma_pos_of_pos hy).ne']
+  -- the complex digamma at a real point is the real log derivative
+  have hdig {y : ℝ} (hy : 0 < y) :
+      digamma (y : ℂ) = ((deriv f y : ℝ) : ℂ) := by
+    have hpole : ∀ m : ℕ, (y : ℂ) ≠ -(m : ℂ) := by
+      intro m h
+      have := congrArg Complex.re h
+      simp at this
+      have := Nat.cast_nonneg (α := ℝ) m; linarith
+    have hC := (Complex.differentiableAt_Gamma (y : ℂ) hpole).hasDerivAt
+    have h1 : HasDerivAt (fun t : ℝ => Complex.Gamma (t : ℂ)) (deriv Complex.Gamma (y : ℂ)) y :=
+      hC.comp_ofReal
+    have h2 : HasDerivAt (fun t : ℝ => ((Real.Gamma t : ℝ) : ℂ))
+        ((deriv Real.Gamma y : ℝ) : ℂ) y := (hRdiff hy).hasDerivAt.ofReal_comp
+    have h1' : HasDerivAt (fun t : ℝ => ((Real.Gamma t : ℝ) : ℂ))
+        (deriv Complex.Gamma (y : ℂ)) y := by
+      simpa only [Complex.Gamma_ofReal] using h1
+    have hD := h1'.unique h2
+    rw [digamma_def, logDeriv_apply, hD, Complex.Gamma_ofReal, hderiv_f hy]
+    push_cast
+    rfl
+  -- slope bounds from convexity, `log (y - 1) ≤ ψ(y) ≤ log y` for `y > 1`
+  have hLB {y : ℝ} (hy : 1 < y) : Real.log (y - 1) ≤ deriv f y := by
+    have hy1 : 0 < y - 1 := by linarith
+    refine (le_of_eq ?_).trans <| hc.slope_le_deriv (mem_Ioi.mpr hy1)
+      (by linarith : (0 : ℝ) < y) (by linarith) (hder (by linarith))
+    rw [slope_def_field, show y - (y - 1) = (1 : ℝ) by ring, div_one,
+      show y = (y - 1) + 1 by ring, h_rec (y - 1) hy1]
+    ring_nf
+  have hUB {y : ℝ} (hy : 0 < y) : deriv f y ≤ Real.log y := by
+    refine (hc.deriv_le_slope hy (by linarith : (0 : ℝ) < y + 1)
+        (by linarith) (hder hy)).trans (le_of_eq ?_)
+    rw [slope_def_field, show y + 1 - y = (1 : ℝ) by ring, div_one, h_rec y hy]
+    ring
+  -- the real error is at most `2 / (y - 1)`
+  have hbound {y : ℝ} (hy : 1 < y) :
+      ‖digamma (y : ℂ) - Complex.log (y : ℂ) + 1 / (2 * (y : ℂ))‖ ≤ 2 / (y - 1) := by
+    have hy0 : 0 < y := by linarith
+    have hy1 : 0 < y - 1 := by linarith
+    have hexpr : digamma (y : ℂ) - Complex.log (y : ℂ) + 1 / (2 * (y : ℂ)) =
+        ((deriv f y - Real.log y + 1 / (2 * y) : ℝ) : ℂ) := by
+      rw [hdig hy0, ← Complex.ofReal_log hy0.le]
+      push_cast
+      ring
+    rw [hexpr, Complex.norm_real, Real.norm_eq_abs]
+    have hl : Real.log y - Real.log (y - 1) ≤ 1 / (y - 1) := by
+      rw [← Real.log_div hy0.ne' hy1.ne']
+      have := Real.log_le_sub_one_of_pos (div_pos hy0 hy1)
+      have he : y / (y - 1) - 1 = 1 / (y - 1) := by field_simp; ring
+      linarith
+    have h2y : 1 / (2 * y) ≤ 1 / (y - 1) := by
+      apply one_div_le_one_div_of_le hy1; linarith
+    have h2y0 : 0 < 1 / (2 * y) := by positivity
+    have hA := hLB hy
+    have hB := hUB hy0
+    rw [abs_le]
+    constructor
+    · have : 2 / (y - 1) = 1 / (y - 1) + 1 / (y - 1) := by ring
+      linarith
+    · have : 2 / (y - 1) = 1 / (y - 1) + 1 / (y - 1) := by ring
+      linarith
+  -- squeeze by `4 / n`
+  have hlim : Tendsto (fun n : ℕ => (4 : ℝ) / n) atTop (𝓝 0) :=
+    tendsto_const_div_atTop_nhds_zero_nat 4
+  refine squeeze_zero_norm' ?_ hlim
+  filter_upwards [eventually_ge_atTop 2] with n hn
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hy : 1 < x + (n : ℝ) := by linarith
+  have h := hbound hy
+  push_cast at h
+  refine h.trans ?_
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
 
 /-- PROVED: the digamma function `Γ'/Γ` is holomorphic on the right half plane, where `Γ` is
 holomorphic and zero free, from Mathlib `Complex.differentiableAt_Gamma` and
@@ -422,6 +510,7 @@ end LeanLab.HelfgottMajor.Decomp457b
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.binetKernel_integrableOn
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.norm_binetJ_real_le
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.binetJ_real_tendsto_zero
+#print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.digamma_real_stirling_tendsto
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.differentiableOn_digamma_re_pos
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.norm_sq_add_sq_ge_of_re
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.BinetS3.BinetSecondSplit.differentiableOn_binetJ
