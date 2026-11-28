@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_book_count_band_very_low_mult_le
 import LeanLab.HelfgottMajor.Feed1122ZetaLowBox
+import LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf
 
 /-!
 # `very_low_no_zero_of_im_pos_le_one` is FALSE; repaired split, burst 20261122
@@ -52,65 +53,75 @@ theorem noLowZero_level_one (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
   exact LeanLab.HelfgottMajor.Feed1122ZetaLowBox.riemannZeta_ne_zero_lowbox ρ h0 h1 ht0
     (not_lt.mp hle) hL
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 3. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_three` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 3.
 The primitive character of conductor `3` has no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 3) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_three χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 4. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_four` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 4.
 The primitive character of conductor `4` has no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 4) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_four χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 5. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_five` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 5.
 The three primitive characters of conductor `5` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_five (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 5) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_five χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 7. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_seven` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 7.
 The five primitive characters of conductor `7` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_seven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 7) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_seven χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 8. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_eight` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 8.
 The two primitive characters of conductor `8` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_eight (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 8) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_eight χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 9. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_nine` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 9.
 The four primitive characters of conductor `9` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_nine (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 9) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_nine χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 11. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_eleven` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 11.
 The nine primitive characters of conductor `11` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_eleven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 11) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_eleven χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 12. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_twelve` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 12.
 The primitive character of conductor `12` has no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_twelve (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 12) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_twelve χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 15. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_fifteen` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 15.
 The primitive characters of conductor `15` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_fifteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 15) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_fifteen χ hχ hq)
 
-/-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 16. HARD.
+/-- Reduced burst-20261127 S1 to the right half box leaf `Feed1127LowZeroRightHalf.rightHalfNoZero_level_sixteen` by the functional equation and Schwarz reflection, `noLowZero_of_rightHalf`; was a HARD LEAF, Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 16.
 The primitive characters of conductor `16` have no zero in `(0,1) × (0,1]`. -/
 theorem noLowZero_level_sixteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 16) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.noLowZero_of_rightHalf χ hχ (by omega)
+    (LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf.rightHalfNoZero_level_sixteen χ hχ hq)
 
 /-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 17. HARD.
 The fifteen primitive characters of conductor `17` have no zero in `(0,1) × (0,1]`. -/
