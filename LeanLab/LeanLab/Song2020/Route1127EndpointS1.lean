@@ -17,9 +17,12 @@ power of n below 1 and the paper's reduction has no such loss. This file splits
 PROVED here: the error H n^(1/2) at H = ⌈n^(2-2γ) log^4 n⌉ is below the target on the
 whole window, by the margin (24 - 21γ)/8 of songExponent over 7/2 - 3γ, and the exact
 statement of `endpoint_truncated139` follows from the two LEAF pieces.
+Step p3 of the same burst: endpoint_partial_summation139 is now PROVED in
+Route1127EndpointPS.lean, so endpoint_truncated139 rests on endpoint_lambda_sum139 alone.
 Binary Goldbach is open.
 -/
 import LeanLab.Song2020.Route1127EndpointSaw
+import LeanLab.Song2020.Route1127EndpointPS
 
 namespace LeanLab.Song2020.Route1127EndpointS1
 
@@ -28,9 +31,11 @@ open LeanLab.Song2020.Route1127EndpointSaw
 
 noncomputable section
 
-/-- LEAF: Song 2020 page 5, partial summation from S1 to the von Mangoldt sums, on the
-endpoint range. Class MEDIUM. This is `Decomp139.s1_lambda_reduction` without its factor
-n^ε, which that proof needs only for y close to n/3. -/
+/-- PROVED, formerly LEAF MEDIUM, CLOUD S1 burst-20261127 p3, by
+`Route1127EndpointPS.endpoint_partial_summation139_proved`. Song 2020 page 5, partial
+summation from S1 to the von Mangoldt sums, on the endpoint range. This is
+`Decomp139.s1_lambda_reduction` without its factor n^ε, which that proof needs only for
+y close to n/3. -/
 theorem endpoint_partial_summation139 :
     ∀ γ : ℝ, 44 / 45 < γ → γ < 1 →
       ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ K : ℝ, 1 ≤ K → ∀ a : ℕ → ℤ → ℂ,
@@ -42,7 +47,7 @@ theorem endpoint_partial_summation139 :
             ‖truncatedSum a H γ n y α‖ ≤
               C * K * ((n : ℝ) ^ (3 / 2 - γ) + (H : ℝ) * (n : ℝ) ^ ((1 : ℝ) / 2) +
                 ∑ k ∈ Finset.Icc 1 H, (B k + B (-(k : ℤ)))) := by
-  sorry
+  exact Route1127EndpointPS.endpoint_partial_summation139_proved
 
 /-- LEAF: Song 2020 pages 5 to 8, the Vaughan bounds for the von Mangoldt sums summed
 over 1 ≤ |h| ≤ H, at H = ⌈n^(2-2γ) log^4 n⌉ on the endpoint range, with the saving
