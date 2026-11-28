@@ -95,7 +95,7 @@ theorem remainder_transfer :
               η * scale N (localization N ε) n <
                 model * scale N (localization N ε) n)).card : ℝ) ≤
             C * windowLength N ε / Real.log N ^ B := by
-        sorry
+        (remainder_exception_iff N ε η (C * windowLength N ε / Real.log N ^ B)).mpr hC
     obtain ⟨ε₀, hε₀, h⟩ := hcount
     refine ⟨ε₀, hε₀, ?_⟩
     intro ε B hε hεε₀ hB
