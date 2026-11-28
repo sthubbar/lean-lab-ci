@@ -1,6 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_psi_le_rosser_schoenfeld
-import LeanLab.HelfgottMajor.SPLIT_S3_psi_le_mid_range
-import LeanLab.HelfgottMajor.SPLIT_S3_psi_le_large_range
+import LeanLab.LiuWang2002.Supply368
 
 /-!
 # Split of `psi_le_of_two_thousand_le` (`HelfgottMajor/SPLIT_psi_le_rosser_schoenfeld`)
@@ -90,20 +89,93 @@ theorem psi_le_of_two_thousand_le_of_lt (x : ℝ) (hx : 2000 ≤ x) (hx' : x < 2
     _ = Real.exp (1.03882 * N) := by rw [mul_comm, Real.exp_nat_mul]
     _ ≤ Real.exp (1.03882 * x) := Real.exp_le_exp.mpr (by nlinarith)
 
-/-- LEAF: Rosser and Schoenfeld 1962, page 77, the range `20000 ≤ x ≤ 10^8` of Theorem 12:
-below `50653` "by Theorem 18 and Table III", from `50653` on "by Theorem 18 and (4.12)".  HARD:
-Theorem 18 is their explicit formula bound; a direct computation of `ψ` up to `10^8`, for
-instance by the kernel check used here below `20000` in chunks, would also do. -/
+/-- `ψ y ≤ 1.03883 y` for `0 ≤ y < 20000`, from the range `y ≤ 2000` of Rosser and Schoenfeld
+1962, page 77 (proved in `SPLIT_psi_le_rosser_schoenfeld`) and the range `2000 ≤ y < 20000` of this
+file. -/
+private theorem psi_le_small (y : ℝ) (h0 : 0 ≤ y) (h : y < 20000) :
+    Chebyshev.psi y ≤ 1.03883 * y := by
+  set N := ⌊y⌋₊ with hN
+  have hNy : (N : ℝ) ≤ y := Nat.floor_le h0
+  rw [psi_eq_psi_floor, ← hN]
+  rcases le_or_gt N 2000 with h1 | h1
+  · refine (psi_le_of_le_two_thousand N h1).trans ?_
+    nlinarith
+  · have h2 : (2000 : ℝ) ≤ (N : ℝ) := by exact_mod_cast Nat.le_of_lt h1
+    have h3 : (N : ℝ) < 20000 := lt_of_le_of_lt hNy h
+    have := psi_le_of_two_thousand_le_of_lt (N : ℝ) h2 h3
+    linarith
+
+/-- `x ^ (1/n) ≤ C` from `x ≤ C ^ n`, for `n > 0` and `C ≥ 0`. -/
+private theorem rpow_inv_le {x C : ℝ} {n : ℕ} (hn : 0 < n) (hx0 : 0 ≤ x) (hC : 0 ≤ C)
+    (h : x ≤ C ^ n) : x ^ ((n : ℝ)⁻¹) ≤ C := by
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hz : (0 : ℝ) < (n : ℝ)⁻¹ := by positivity
+  have hCn : (0 : ℝ) ≤ (C ^ n : ℝ) := by positivity
+  have key : ((C ^ n : ℝ)) ^ ((n : ℝ)⁻¹) = C := by
+    rw [← Real.rpow_natCast C n, ← Real.rpow_mul hC]
+    rw [mul_inv_cancel₀ (ne_of_gt hnR), Real.rpow_one]
+  calc x ^ ((n : ℝ)⁻¹) ≤ ((C ^ n : ℝ)) ^ ((n : ℝ)⁻¹) :=
+        (Real.rpow_le_rpow_iff hx0 hCn hz).mpr h
+    _ = C := key
+
+/-- `x ^ (1/2) ≤ x / 141` for `x ≥ 20000`, since `141 ≤ x ^ (1/2)` there. -/
+private theorem rpow_half_le_div (x : ℝ) (hx : 20000 ≤ x) : x ^ ((2 : ℝ)⁻¹) ≤ x / 141 := by
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hz : (0 : ℝ) < (2 : ℝ)⁻¹ := by norm_num
+  have hkey : ((141 : ℝ) ^ 2) ^ ((2 : ℝ)⁻¹) = 141 := by
+    rw [← Real.rpow_natCast (141 : ℝ) 2, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 141)]
+    norm_num
+  have h141 : (141 : ℝ) ≤ x ^ ((2 : ℝ)⁻¹) := by
+    calc (141 : ℝ) = ((141 : ℝ) ^ 2) ^ ((2 : ℝ)⁻¹) := hkey.symm
+      _ ≤ x ^ ((2 : ℝ)⁻¹) :=
+          (Real.rpow_le_rpow_iff (by norm_num : (0 : ℝ) ≤ (141 : ℝ) ^ 2) hx0.le hz).mpr
+            (by nlinarith)
+  have hsq : x ^ ((2 : ℝ)⁻¹) * x ^ ((2 : ℝ)⁻¹) = x := by
+    rw [← Real.rpow_add hx0 (2 : ℝ)⁻¹ (2 : ℝ)⁻¹]
+    norm_num
+  have hnn : (0 : ℝ) ≤ x ^ ((2 : ℝ)⁻¹) := Real.rpow_nonneg hx0.le _
+  rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 141)]
+  nlinarith
+
+/-- Rosser and Schoenfeld 1962, page 77, the range `20000 ≤ x ≤ 10^8` of Theorem 12.
+Below `50653` "by Theorem 18 and Table III", from `50653` on "by Theorem 18 and (4.12)"; here
+instead from the explicit `θ` bound `θ(x) < 1.001093 x` for `x ≤ 10^8` (Schoenfeld 1976, display
+5.1 star, `LeanLab.LiuWang2002.Task368.theta_small`) and Mathlib's
+`psi_sub_theta_le_psi_add_psi_add_psi`: `ψ x ≤ θ x + ψ(x^{1/2}) + ψ(x^{1/3}) + ψ(x^{1/5})`, whose
+three arguments are at most `10^4`, `465` and `40`, so that `ψ x ≤ 1.01027 x`. -/
 theorem psi_le_mid_range (x : ℝ) (hx : 20000 ≤ x) (hx' : x ≤ 10 ^ 8) :
     Chebyshev.psi x ≤ 1.03882 * x := by
-  exact LeanLab.HelfgottMajor.SplitS3PsiMid.psi_le_mid_range_split x hx hx'
+  have hx0 : (0 : ℝ) < x := by linarith
+  have h8 : (10 : ℝ) ^ 8 = 100000000 := by norm_num
+  have h8' : x ≤ 100000000 := by rw [← h8]; exact hx'
+  have hrec := Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x
+  have htheta : Chebyshev.theta x < 1.001093 * x :=
+    LeanLab.LiuWang2002.Task368.theta_small x hx0 (by linarith)
+  have hm : (0 : ℝ) < (10 : ℝ) ^ 8 := by norm_num
+  have hs : x ^ ((2 : ℝ)⁻¹) ≤ 10 ^ 4 := by
+    refine rpow_inv_le (n := 2) (by norm_num) hx0.le (by norm_num) ?_
+    norm_num
+    linarith
+  have hc : x ^ ((3 : ℝ)⁻¹) ≤ 465 := by
+    refine rpow_inv_le (n := 3) (by norm_num) hx0.le (by norm_num) ?_
+    norm_num
+    linarith
+  have hd : x ^ ((5 : ℝ)⁻¹) ≤ 40 := by
+    refine rpow_inv_le (n := 5) (by norm_num) hx0.le (by norm_num) ?_
+    norm_num
+    linarith
+  have hsd : x ^ ((2 : ℝ)⁻¹) ≤ x / 141 := rpow_half_le_div x hx
+  have hp1 := psi_le_small (x ^ ((2 : ℝ)⁻¹)) (Real.rpow_nonneg hx0.le _) (by linarith)
+  have hp2 := psi_le_small (x ^ ((3 : ℝ)⁻¹)) (Real.rpow_nonneg hx0.le _) (by linarith)
+  have hp3 := psi_le_small (x ^ ((5 : ℝ)⁻¹)) (Real.rpow_nonneg hx0.le _) (by linarith)
+  nlinarith [hp1, hp2, hp3, hrec, htheta, hsd, hc, hd, hx]
 
 /-- LEAF: Rosser and Schoenfeld 1962, pages 77 and 78, the range `10^8 < x` of Theorem 12, "by
 Table I as soon as we have justified the values in this table", resting on the explicit zeros of
 `ζ` and an explicit zero free region.  HARD. -/
 theorem psi_le_large_range (x : ℝ) (hx : 10 ^ 8 < x) :
     Chebyshev.psi x ≤ 1.03882 * x := by
-  exact LeanLab.HelfgottMajor.SplitS3PsiLarge.psi_le_large_range_split x hx
+  sorry
 
 /-- The parent leaf `psi_le_of_two_thousand_le`, verbatim, from the proved range and the two
 range leaves. -/
@@ -116,6 +188,3 @@ theorem psi_le_of_two_thousand_le_split (x : ℝ) (hx : 2000 ≤ x) :
     · exact psi_le_large_range x h2
 
 end LeanLab.HelfgottMajor.SplitPsiTwoThousand
-
-#print axioms LeanLab.HelfgottMajor.SplitPsiTwoThousand.psi_le_mid_range
-#print axioms LeanLab.HelfgottMajor.SplitPsiTwoThousand.psi_le_large_range
