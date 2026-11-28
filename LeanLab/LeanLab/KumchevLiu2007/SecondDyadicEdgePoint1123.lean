@@ -12,6 +12,8 @@ One PROVED step and one smaller LEAF:
   below Y^(1/2) and the H range of Theorem 1.
 SecondDyadicEdges1123.edge_pointwise is PROVED from them, with the triangle inequality and
 |e(m^2 alpha)| = 1.
+S1 burst-20261127: tau_edge_sum is PROVED, from the hyperbola bound tau_sum_le and
+edge_tau_core, with B0 = (A + 2)/4 and C = 136. This file has no sorry left.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SecondDyadicCases1122
@@ -109,7 +111,185 @@ theorem coef_norm_le (X ε B M D : ℝ) (hX : 1 ≤ X) (hε : 0 < ε) (m : ℕ)
   have h0 : (0 : ℝ) ≤ m.divisors.card := Nat.cast_nonneg _
   nlinarith
 
-/-- LEAF: P0088 pages 11 to 12, Lemma 3.4 Cases 1 to 3, the edge stretch. MEDIUM. For t in
+/-- PROVED, S1 burst-20261127. A finite set of naturals inside an open real interval of
+length l has at most l + 1 elements. -/
+theorem card_le_of_mem_Ioo (T : Finset ℕ) (a ℓ : ℝ) (hℓ : 0 ≤ ℓ)
+    (h : ∀ m ∈ T, a < (m : ℝ) ∧ (m : ℝ) < a + ℓ) : (T.card : ℝ) ≤ ℓ + 1 := by
+  rcases T.eq_empty_or_nonempty with rfl | hT
+  · simp; linarith
+  have hsub : T ⊆ Finset.Icc (T.min' hT) (T.max' hT) := fun m hm =>
+    Finset.mem_Icc.mpr ⟨T.min'_le m hm, T.le_max' m hm⟩
+  have hc := Finset.card_le_card hsub
+  rw [Nat.card_Icc] at hc
+  have hle : T.min' hT ≤ T.max' hT := T.min'_le _ (T.max'_mem hT)
+  have h1 := h _ (T.min'_mem hT)
+  have h2 := h _ (T.max'_mem hT)
+  have hc' : (T.card : ℝ) ≤ ((T.max' hT : ℕ) : ℝ) + 1 - (T.min' hT : ℕ) := by
+    have := (Nat.cast_le (α := ℝ)).mpr hc
+    rw [Nat.cast_sub (by omega)] at this
+    push_cast at this
+    linarith
+  linarith
+
+/-- PROVED, S1 burst-20261127. The multiples of d at least one inside an open real interval
+of length l number at most l / d + 1. -/
+theorem card_mult_le (T : Finset ℕ) (d : ℕ) (hd : 1 ≤ d) (a ℓ : ℝ) (hℓ : 0 ≤ ℓ)
+    (h : ∀ m ∈ T, d ∣ m ∧ a < (m : ℝ) ∧ (m : ℝ) < a + ℓ) :
+    (T.card : ℝ) ≤ ℓ / d + 1 := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  have hinj : Set.InjOn (fun m : ℕ => m / d) T := by
+    intro x hx y hy hxy
+    simp only at hxy
+    rw [← Nat.div_mul_cancel (h x hx).1, ← Nat.div_mul_cancel (h y hy).1, hxy]
+  rw [← Finset.card_image_of_injOn hinj]
+  apply card_le_of_mem_Ioo _ (a / d) (ℓ / d) (div_nonneg hℓ hd0.le)
+  intro k hk
+  obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hk
+  obtain ⟨hdm, h1, h2⟩ := h m hm
+  have hm' : ((m / d : ℕ) : ℝ) = (m : ℝ) / d := by
+    rw [Nat.cast_div hdm hd0.ne']
+  rw [hm']
+  constructor
+  · exact div_lt_div_of_pos_right h1 hd0
+  · rw [← add_div]; exact div_lt_div_of_pos_right h2 hd0
+
+/-- PROVED, S1 burst-20261127. Every divisor of m is at most K or a cofactor m / e of a
+divisor e at most K, when d * d at most m forces d at most K, so tau of m is at most twice
+the number of divisors of m in [1, K]. -/
+theorem divisors_card_le (m K : ℕ) (hm : m ≠ 0) (hK : ∀ d : ℕ, d * d ≤ m → d ≤ K) :
+    m.divisors.card ≤ 2 * ((Finset.Icc 1 K).filter (· ∣ m)).card := by
+  set S := (Finset.Icc 1 K).filter (· ∣ m)
+  have hsub : m.divisors ⊆ S ∪ S.image (fun e => m / e) := by
+    intro d hd
+    have hdm : d ∣ m := Nat.dvd_of_mem_divisors hd
+    have hd1 : 1 ≤ d := Nat.pos_of_ne_zero (fun h0 => by subst h0; simp at hdm; exact hm hdm)
+    by_cases hsq : d * d ≤ m
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hd1, hK d hsq⟩, hdm⟩)
+    · replace hsq := not_le.mp hsq
+      apply Finset.mem_union_right
+      obtain ⟨e, he⟩ := hdm
+      have he1 : 1 ≤ e := Nat.pos_of_ne_zero (fun h0 => by subst h0; simp at he; exact hm he)
+      have hed : e < d := by
+        by_contra hc; replace hc := not_lt.mp hc
+        have : d * d ≤ d * e := Nat.mul_le_mul_left d hc
+        omega
+      have hee : e * e ≤ m := by
+        rw [he]; exact Nat.mul_le_mul_right e hed.le
+      refine Finset.mem_image.mpr ⟨e, Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr ⟨he1, hK e hee⟩, ⟨d, by rw [he]; ring⟩⟩, ?_⟩
+      rw [he, Nat.mul_div_cancel _ (by omega)]
+  calc m.divisors.card ≤ (S ∪ S.image (fun e => m / e)).card := Finset.card_le_card hsub
+    _ ≤ S.card + (S.image (fun e => m / e)).card := Finset.card_union_le _ _
+    _ ≤ S.card + S.card := Nat.add_le_add_left Finset.card_image_le _
+    _ = 2 * S.card := by ring
+
+/-- PROVED, S1 burst-20261127. The hyperbola bound for tau over a short interval: the sum
+of tau over the naturals of an interval of length l whose small divisors are at most K is at
+most 2 (l (1 + log K) + K), by swapping the sums and the harmonic bound. -/
+theorem tau_sum_le (T : Finset ℕ) (K : ℕ) (a ℓ : ℝ) (hℓ : 0 ≤ ℓ)
+    (h : ∀ m ∈ T, m ≠ 0 ∧ a < (m : ℝ) ∧ (m : ℝ) < a + ℓ ∧ ∀ d : ℕ, d * d ≤ m → d ≤ K) :
+    (∑ m ∈ T, (m.divisors.card : ℝ)) ≤ 2 * (ℓ * (1 + Real.log K) + K) := by
+  have h1 : (∑ m ∈ T, (m.divisors.card : ℝ)) ≤
+      ∑ m ∈ T, (2 * (((Finset.Icc 1 K).filter (· ∣ m)).card : ℝ)) := by
+    apply Finset.sum_le_sum
+    intro m hm
+    obtain ⟨hm0, -, -, hK⟩ := h m hm
+    exact_mod_cast divisors_card_le m K hm0 hK
+  have h2 : (∑ m ∈ T, (((Finset.Icc 1 K).filter (· ∣ m)).card : ℝ)) =
+      ∑ d ∈ Finset.Icc 1 K, ((T.filter (d ∣ ·)).card : ℝ) := by
+    simp only [Finset.card_filter, Nat.cast_sum]
+    exact Finset.sum_comm
+  have h3 : ∀ d ∈ Finset.Icc 1 K, ((T.filter (d ∣ ·)).card : ℝ) ≤ ℓ / d + 1 := by
+    intro d hd
+    apply card_mult_le _ d (Finset.mem_Icc.mp hd).1 a ℓ hℓ
+    intro m hm
+    obtain ⟨hmT, hdm⟩ := Finset.mem_filter.mp hm
+    obtain ⟨-, h1, h2, -⟩ := h m hmT
+    exact ⟨hdm, h1, h2⟩
+  have h4 : (∑ d ∈ Finset.Icc 1 K, (ℓ / d + 1 : ℝ)) ≤ ℓ * (1 + Real.log K) + K := by
+    rw [Finset.sum_add_distrib]
+    simp only [Finset.sum_const, Nat.card_Icc, add_tsub_cancel_right, nsmul_eq_mul, mul_one]
+    have hh : (∑ d ∈ Finset.Icc 1 K, (ℓ / d : ℝ)) = ℓ * (harmonic K : ℝ) := by
+      rw [harmonic_eq_sum_Icc, Rat.cast_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      push_cast; ring
+    rw [hh]
+    have := harmonic_le_one_add_log K
+    nlinarith
+  rw [← Finset.mul_sum, h2] at h1
+  have := Finset.sum_le_sum h3
+  linarith
+
+/-- PROVED, S1 burst-20261127. On the edge stretch t in [Y - 2H, Y], every m of the short sum
+lies in (sqrt Y - 2H / sqrt Y, sqrt Y) with small divisors at most Y^(1/4), so by tau_sum_le
+the squared tau sum is at most 32 H^2 (1 + log Y)^2 / Y + 8 sqrt Y. -/
+theorem edge_tau_core (Y H t : ℝ) (hY : 1 ≤ Y) (hH : 0 ≤ H) (ht : Y - 2 * H ≤ t) :
+    (∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (m.divisors.card : ℝ)) ^ 2 ≤
+      32 * H ^ 2 * (1 + Real.log Y) ^ 2 / Y + 8 * Real.sqrt Y := by
+  have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.mpr (by linarith)
+  have hsY2 : Real.sqrt Y ^ 2 = Y := Real.sq_sqrt (by linarith)
+  set ℓ := 2 * H / Real.sqrt Y with hℓdef
+  have hℓ : 0 ≤ ℓ := div_nonneg (by linarith) hsY.le
+  set K := ⌊Real.sqrt (Real.sqrt Y)⌋₊ with hKdef
+  have hsum := tau_sum_le ((squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H)) K (Real.sqrt Y - ℓ) ℓ hℓ ?_
+  rotate_left
+  · intro m hm
+    obtain ⟨hmw, htm, -⟩ := Finset.mem_filter.mp hm
+    obtain ⟨-, hlo, hhi⟩ := Finset.mem_filter.mp hmw
+    have hm0 : (0 : ℝ) < m := lt_of_lt_of_le (by linarith) hlo
+    refine ⟨by exact_mod_cast hm0.ne', ?_, by linarith, ?_⟩
+    · -- sqrt Y - m < 2H / sqrt Y
+      have hmY : (m : ℝ) ^ 2 > Y - 2 * H := lt_of_le_of_lt ht htm
+      have key : (Real.sqrt Y - m) * Real.sqrt Y < 2 * H := by
+        nlinarith
+      have : Real.sqrt Y - m < ℓ := by
+        rw [hℓdef, lt_div_iff₀ hsY]; exact key
+      linarith
+    · intro d hd
+      apply Nat.le_floor
+      have hdm : ((d : ℝ)) * d ≤ m := by exact_mod_cast hd
+      have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+      rw [Real.le_sqrt hd0 hsY.le]
+      nlinarith
+  have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  have hKle : (K : ℝ) ≤ Real.sqrt (Real.sqrt Y) := Nat.floor_le (Real.sqrt_nonneg _)
+  have hss : Real.sqrt (Real.sqrt Y) ^ 2 = Real.sqrt Y := Real.sq_sqrt hsY.le
+  have hlogK : Real.log K ≤ Real.log Y := by
+    rcases Nat.eq_zero_or_pos K with h0 | h0
+    · rw [h0]; simp; exact Real.log_nonneg hY
+    · apply Real.log_le_log (by exact_mod_cast h0)
+      have h1 : Real.sqrt (Real.sqrt Y) ≤ Real.sqrt Y := by
+        rw [Real.sqrt_le_left]
+        · nlinarith [Real.sqrt_nonneg Y, Real.one_le_sqrt.mpr hY]
+        · exact hsY.le
+      have h2 : Real.sqrt Y ≤ Y := by
+        rw [Real.sqrt_le_left (by linarith)]; nlinarith
+      linarith
+  have hlY : 0 ≤ Real.log Y := Real.log_nonneg hY
+  set S := (∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (m.divisors.card : ℝ))
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
+  have hS : S ≤ 2 * ℓ * (1 + Real.log Y) + 2 * Real.sqrt (Real.sqrt Y) := by
+    have : ℓ * (1 + Real.log K) ≤ ℓ * (1 + Real.log Y) :=
+      mul_le_mul_of_nonneg_left (by linarith) hℓ
+    linarith
+  have hℓ2 : ℓ ^ 2 = 4 * H ^ 2 / Y := by
+    rw [hℓdef, div_pow, hsY2]; ring
+  have hfin : (2 * ℓ * (1 + Real.log Y) + 2 * Real.sqrt (Real.sqrt Y)) ^ 2 ≤
+      8 * ℓ ^ 2 * (1 + Real.log Y) ^ 2 + 8 * Real.sqrt Y := by
+    nlinarith [sq_nonneg (2 * ℓ * (1 + Real.log Y) - 2 * Real.sqrt (Real.sqrt Y))]
+  calc S ^ 2 ≤ (2 * ℓ * (1 + Real.log Y) + 2 * Real.sqrt (Real.sqrt Y)) ^ 2 :=
+        pow_le_pow_left₀ hS0 hS 2
+    _ ≤ 8 * ℓ ^ 2 * (1 + Real.log Y) ^ 2 + 8 * Real.sqrt Y := hfin
+    _ = 32 * H ^ 2 * (1 + Real.log Y) ^ 2 / Y + 8 * Real.sqrt Y := by
+        rw [hℓ2]; ring
+
+/-- PROVED, S1 burst-20261127, formerly a MEDIUM LEAF. P0088 pages 11 to 12, Lemma 3.4
+Cases 1 to 3, the edge stretch. For t in
 [Y - 2H, Y] the m with m^2 in (t, t + H] and m in the window lie in an interval of length at
 most 2H Y^(-1/2) below Y^(1/2); the hyperbola bound gives a sum of tau at most
 4H Y^(-1/2)(1 + log Y) + 2 Y^(1/4) + 2, whose square is at most C H L^(-A) once
@@ -123,9 +303,96 @@ theorem tau_edge_sum (A : ℝ) (hA : 0 < A) :
         (∑ m ∈ (squareWindow (windowY X ε)).filter
               (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
             (m.divisors.card : ℝ)) ^ 2 ≤ C * H / Real.log X ^ A := by
-  sorry
+  refine ⟨(A + 2) / 4, by positivity, fun B hB ε hε hε6 => ?_⟩
+  have ho := (isLittleO_log_rpow_rpow_atTop (A + 4 * B)
+    (by norm_num : (0 : ℝ) < 7 / 72)).bound (by norm_num : (0 : ℝ) < 1)
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.mp ho
+  refine ⟨136, max 3 X1, by norm_num, (by norm_num : (2 : ℝ) ≤ 3).trans (le_max_left _ _), fun X H hX hlo hhi t ht1 _ => ?_⟩
+  have hX3 : 3 ≤ X := (le_max_left _ _).trans hX
+  have hX0 : 0 < X := by linarith
+  set L := Real.log X with hLdef
+  have hL1 : 1 ≤ L := by
+    rw [hLdef, ← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9])
+  have hL0 : 0 < L := by linarith
+  set P := L ^ B with hPdef
+  have hP0 : 0 < P := Real.rpow_pos_of_pos hL0 B
+  have hP4 : P ^ (-4 : ℤ) = 1 / P ^ 4 := by
+    rw [zpow_neg, zpow_ofNat, one_div]
+  have hP4' : P ^ 4 = L ^ (4 * B) := by
+    rw [hPdef, ← Real.rpow_natCast, ← Real.rpow_mul hL0.le]; ring_nf
+  set Y := windowY X ε with hYdef
+  have hY1 : 1 ≤ Y := Real.one_le_rpow (by linarith) (by positivity)
+  have hHpos : 0 < H := lt_of_lt_of_le (mul_pos (Real.rpow_pos_of_pos hX0 _)
+    (zpow_pos hP0 _)) hlo
+  have hcore := edge_tau_core Y H t hY1 hHpos.le ht1
+  refine hcore.trans ?_
+  have hLA : 0 < L ^ A := Real.rpow_pos_of_pos hL0 A
+  -- log Y ≤ L
+  have hlogY : Real.log Y = (7 / 12 + ε / 2) * L := by
+    rw [hYdef, windowY, Real.log_rpow hX0]
+  have h1lY : 1 + Real.log Y ≤ 2 * L := by rw [hlogY]; nlinarith
+  have hlY0 : 0 ≤ 1 + Real.log Y := by linarith [Real.log_nonneg hY1]
+  -- H / Y ≤ 1 / P^4
+  have hHY : H / Y ≤ 1 / P ^ 4 := by
+    rw [div_le_iff₀ (by linarith)]; rw [hP4] at hhi; linarith
+  -- L^A * L^2 ≤ P^4
+  have hpow : L ^ A * L ^ 2 ≤ P ^ 4 := by
+    rw [hP4', ← Real.rpow_natCast, ← Real.rpow_add hL0]
+    apply Real.rpow_le_rpow_of_exponent_le hL1
+    push_cast; linarith
+  have hP4pos : 0 < P ^ 4 := by positivity
+  have hterm1 : 32 * H ^ 2 * (1 + Real.log Y) ^ 2 / Y ≤ 128 * H / L ^ A := by
+    have e1 : 32 * H ^ 2 * (1 + Real.log Y) ^ 2 / Y = 32 * H * (H / Y) * (1 + Real.log Y) ^ 2 := by
+      field_simp
+    rw [e1]
+    have hsq : (1 + Real.log Y) ^ 2 ≤ 4 * L ^ 2 := by nlinarith
+    have : H / Y * (L ^ A * L ^ 2) ≤ 1 := by
+      calc H / Y * (L ^ A * L ^ 2) ≤ 1 / P ^ 4 * P ^ 4 :=
+            mul_le_mul hHY hpow (by positivity) (by positivity)
+        _ = 1 := by field_simp
+    rw [le_div_iff₀ hLA]
+    have hHY0 : 0 ≤ H / Y := div_nonneg hHpos.le (by linarith)
+    calc 32 * H * (H / Y) * (1 + Real.log Y) ^ 2 * L ^ A
+        ≤ 32 * H * (H / Y) * (4 * L ^ 2) * L ^ A := by gcongr
+      _ = 128 * H * (H / Y * (L ^ A * L ^ 2)) := by ring
+      _ ≤ 128 * H * 1 := by gcongr
+      _ = 128 * H := by ring
+  -- sqrt Y * L^A ≤ H
+  have hsqY : Real.sqrt Y = X ^ (7 / 24 + ε / 4) := by
+    rw [Real.sqrt_eq_rpow, hYdef, windowY, ← Real.rpow_mul hX0.le]; ring_nf
+  have hlit := hX1 X ((le_max_right _ _).trans hX)
+  rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hL0 _),
+    abs_of_pos (Real.rpow_pos_of_pos hX0 _)] at hlit
+  have hLsplit : L ^ (A + 4 * B) = L ^ A * P ^ 4 := by
+    rw [hP4', Real.rpow_add hL0]
+  rw [hLsplit] at hlit
+  have hterm2 : 8 * Real.sqrt Y ≤ 8 * H / L ^ A := by
+    rw [le_div_iff₀ hLA]
+    have hHlo : X ^ (7 / 18 + ε) ≤ H * P ^ 4 := by
+      rw [hP4] at hlo
+      have := mul_le_mul_of_nonneg_right hlo hP4pos.le
+      rwa [mul_assoc, one_div, inv_mul_cancel₀ hP4pos.ne', mul_one] at this
+    have hXe : X ^ (7 / 24 + ε / 4) * X ^ (7 / 72 : ℝ) ≤ X ^ (7 / 18 + ε) := by
+      rw [← Real.rpow_add hX0]
+      apply Real.rpow_le_rpow_of_exponent_le (by linarith)
+      linarith
+    have hs0 : 0 ≤ X ^ (7 / 24 + ε / 4) := (Real.rpow_pos_of_pos hX0 _).le
+    have : Real.sqrt Y * L ^ A * P ^ 4 ≤ H * P ^ 4 := by
+      rw [hsqY]
+      calc X ^ (7 / 24 + ε / 4) * L ^ A * P ^ 4
+          = X ^ (7 / 24 + ε / 4) * (L ^ A * P ^ 4) := by ring
+        _ ≤ X ^ (7 / 24 + ε / 4) * X ^ (7 / 72 : ℝ) := mul_le_mul_of_nonneg_left hlit hs0
+        _ ≤ X ^ (7 / 18 + ε) := hXe
+        _ ≤ H * P ^ 4 := hHlo
+    have h' := le_of_mul_le_mul_right this hP4pos
+    linarith
+  have : 128 * H / L ^ A + 8 * H / L ^ A = 136 * H / L ^ A := by ring
+  linarith
 
 end LeanLab.KumchevLiu2007.SecondDyadicEdgePoint1123
 
 #print axioms LeanLab.KumchevLiu2007.SecondDyadicEdgePoint1123.three_primes_le
 #print axioms LeanLab.KumchevLiu2007.SecondDyadicEdgePoint1123.coef_norm_le
+#print axioms LeanLab.KumchevLiu2007.SecondDyadicEdgePoint1123.edge_tau_core
+#print axioms LeanLab.KumchevLiu2007.SecondDyadicEdgePoint1123.tau_edge_sum
