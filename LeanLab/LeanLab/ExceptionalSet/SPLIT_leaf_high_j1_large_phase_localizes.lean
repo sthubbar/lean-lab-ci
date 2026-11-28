@@ -60,7 +60,47 @@ theorem leaf_high_j1_off_lattice_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ <
                 F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →
               ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ ≤
                 (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
-  sorry
+  obtain ⟨δL, hδL, hL⟩ := leaf_high_j1_large_phase_localizes γ h1 h2
+  refine ⟨min δL 1, lt_min hδL one_pos, ?_⟩
+  intro δ hδ hδs
+  have hδL' : δ < δL := hδs.trans_le (min_le_left _ _)
+  have hδ1 : δ ≤ 1 := (hδs.trans_le (min_le_right _ _)).le
+  obtain ⟨κ₀, hκ₀, hκ⟩ := hL δ hδ hδL'
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκpos hκs
+  obtain ⟨NL, hNL⟩ := hκ κ hκpos hκs
+  obtain ⟨NW, hNW⟩ := phase_window_parameters γ δ κ h1 h2 hδ hδ1 hκpos
+  refine ⟨max NL NW, ?_⟩
+  intro N hN a ha b hb hoff
+  have hNL' : NL ≤ N := le_trans (le_max_left _ _) hN
+  have hNW' : NW ≤ N := le_trans (le_max_right _ _) hN
+  by_contra hsmall
+  have hlarge : (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <
+      ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ :=
+    not_le.mp hsmall
+  obtain ⟨h, hclose⟩ := hL N hNL' a ha b hb hlarge
+  obtain ⟨-, -, -, -, -, -, -, hheight, hr⟩ := hNW N hNW'
+  have hE0 : 0 < calE γ κ N := Real.exp_pos _
+  have hEp : (0 : ℝ) ≤ calE γ κ N ^ (2 / 3 : ℝ) := Real.rpow_nonneg hE0.le _
+  have haI : a ∈ Set.Icc (-(calE γ κ N ^ (2 / 3 : ℝ))) (calE γ κ N ^ (2 / 3 : ℝ)) := by
+    have h := ha
+    rw [oddDomain, Set.mem_inter_iff] at h
+    exact h.2
+  have hbI : b ∈ Set.Icc (-(calE γ κ N ^ (2 / 3 : ℝ))) (calE γ κ N ^ (2 / 3 : ℝ)) := by
+    have h := hb
+    rw [oddDomain, Set.mem_inter_iff] at h
+    exact h.2
+  obtain ⟨ha1, ha2⟩ := Set.mem_Icc.mp haI
+  obtain ⟨hb1, hb2⟩ := Set.mem_Icc.mp hbI
+  have haa : |a| ≤ calE γ κ N ^ (2 / 3 : ℝ) := abs_le.mpr ⟨by linarith, ha2⟩
+  have hbb : |b| ≤ calE γ κ N ^ (2 / 3 : ℝ) := abs_le.mpr ⟨by linarith, hb2⟩
+  have ht : |b - a| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by
+    calc |b - a| ≤ |b| + |a| := abs_sub b a
+      _ ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by linarith
+  have hhbound : (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) :=
+    half_integer_height (calE γ κ N) (b - a) (F γ N ^ (δ - 1)) h hr ht hclose hheight
+  have hfar : F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2| := hoff h hhbound
+  exact (lt_irrefl (F γ N ^ (δ - 1))) (lt_of_lt_of_le hfar hclose)
 
 /-- LEAF. Step 2, the strip index is bounded. Two points of the truncated minor
 window differ by at most `2 E ^ (2 / 3)`, the strip radius is at most one, and
