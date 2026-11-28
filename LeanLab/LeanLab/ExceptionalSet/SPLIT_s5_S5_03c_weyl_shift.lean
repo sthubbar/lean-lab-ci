@@ -30,7 +30,75 @@ theorem leaf_karLemma2_weyl_shift_average :
           ‖∑ x ∈ Finset.Icc 1 P,
             eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * ((x : ℝ) + y * z) ^ j)‖
         + 2 * (Y : ℝ) * Z := by
-  sorry
+  intro n m P α Y Z hY hZ
+  set g : ℝ → ℂ := fun t => eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * t ^ j) with hg
+  have hgn : ∀ t, ‖g t‖ = 1 := fun t => norm_eC _
+  -- telescoping one step
+  have step : ∀ (h : ℕ → ℂ) (Q : ℕ),
+      ∑ x ∈ Finset.Icc 1 Q, h (x + 1) - ∑ x ∈ Finset.Icc 1 Q, h x = h (Q + 1) - h 1 := by
+    intro h Q
+    induction Q with
+    | zero => simp
+    | succ Q ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), Finset.sum_Icc_succ_top (by omega)]
+      linear_combination ih
+  have shift : ∀ k : ℕ, ‖∑ x ∈ Finset.Icc 1 P, g x - ∑ x ∈ Finset.Icc 1 P, g ((x : ℝ) + k)‖
+      ≤ 2 * k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have e := step (fun x : ℕ => g ((x : ℝ) + k)) P
+      have e' : ∑ x ∈ Finset.Icc 1 P, g ((x : ℝ) + ((k + 1 : ℕ) : ℝ)) =
+          ∑ x ∈ Finset.Icc 1 P, (fun x : ℕ => g ((x : ℝ) + k)) (x + 1) := by
+        refine Finset.sum_congr rfl fun x _ => ?_
+        simp only; congr 1; push_cast; ring
+      rw [e']
+      have : ∑ x ∈ Finset.Icc 1 P, g x - ∑ x ∈ Finset.Icc 1 P, (fun x : ℕ => g ((x : ℝ) + k)) (x + 1)
+          = (∑ x ∈ Finset.Icc 1 P, g x - ∑ x ∈ Finset.Icc 1 P, g ((x : ℝ) + k))
+            - (g (((P + 1 : ℕ) : ℝ) + k) - g (((1 : ℕ) : ℝ) + k)) := by
+        rw [← e]; ring
+      rw [this]
+      calc _ ≤ ‖∑ x ∈ Finset.Icc 1 P, g x - ∑ x ∈ Finset.Icc 1 P, g ((x : ℝ) + k)‖
+            + ‖g (((P + 1 : ℕ) : ℝ) + k) - g (((1 : ℕ) : ℝ) + k)‖ := norm_sub_le _ _
+        _ ≤ 2 * k + (‖g (((P + 1 : ℕ) : ℝ) + k)‖ + ‖g (((1 : ℕ) : ℝ) + k)‖) :=
+            add_le_add ih (norm_sub_le _ _)
+        _ = 2 * ((k + 1 : ℕ) : ℝ) := by rw [hgn, hgn]; push_cast; ring
+  set S := ∑ x ∈ Finset.Icc 1 P, g x
+  have hS : S = ∑ x ∈ Finset.Icc 1 P, eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * (x : ℝ) ^ j) := rfl
+  have point : ∀ y ∈ Finset.Icc 1 Y, ∀ z ∈ Finset.Icc 1 Z,
+      ‖S‖ ≤ ‖∑ x ∈ Finset.Icc 1 P,
+            eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * ((x : ℝ) + y * z) ^ j)‖ + 2 * (Y : ℝ) * Z := by
+    intro y hy z hz
+    rw [Finset.mem_Icc] at hy hz
+    have h := shift (y * z)
+    have hk : (((y * z : ℕ)) : ℝ) ≤ (Y : ℝ) * Z := by
+      push_cast
+      exact mul_le_mul (by exact_mod_cast hy.2) (by exact_mod_cast hz.2) (by positivity) (by positivity)
+    have h2 : ∑ x ∈ Finset.Icc 1 P, g ((x : ℝ) + ((y * z : ℕ) : ℝ)) = ∑ x ∈ Finset.Icc 1 P,
+            eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * ((x : ℝ) + y * z) ^ j) := by
+      push_cast; rfl
+    rw [h2] at h
+    have := norm_sub_norm_le S (∑ x ∈ Finset.Icc 1 P,
+            eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * ((x : ℝ) + y * z) ^ j))
+    linarith
+  have hYZ : (0 : ℝ) < (Y : ℝ) * Z := by
+    have : (0:ℝ) < Y := by exact_mod_cast hY
+    have : (0:ℝ) < Z := by exact_mod_cast hZ
+    positivity
+  set T := ∑ y ∈ Finset.Icc 1 Y, ∑ z ∈ Finset.Icc 1 Z, ‖∑ x ∈ Finset.Icc 1 P,
+            eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * ((x : ℝ) + y * z) ^ j)‖ with hT
+  have hsum : ∑ y ∈ Finset.Icc 1 Y, ∑ z ∈ Finset.Icc 1 Z, ‖S‖ ≤
+      T + ∑ y ∈ Finset.Icc 1 Y, ∑ z ∈ Finset.Icc 1 Z, 2 * (Y : ℝ) * Z := by
+    rw [hT, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun y hy => ?_
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum fun z hz => point y hy z hz
+  simp only [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, Nat.add_sub_cancel] at hsum
+  rw [div_mul_eq_mul_div, one_mul]
+  have key : ‖S‖ - 2 * (Y : ℝ) * Z ≤ T / ((Y : ℝ) * Z) := by
+    rw [le_div_iff₀ hYZ]; nlinarith
+  linarith
 
 /-- LEAF: Karacuba Lemma 2 p. 243 to 244, Vinogradov [2], the estimate of the shifted average,
 for `n ≥ 12`, CONDITIONAL ON `KarLemma1`, in the range `P ≥ (8 n)^(13 n^3)`, `m < P^(τ/2)`. HARD.
@@ -80,3 +148,4 @@ example : type_of% @leaf_karLemma2_from_mvt_large_small_m :=
 end LeanLab.ExceptionalSet.U1539.KaracubaSplit
 
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.leaf_karLemma2_from_mvt_large_small_m_of_leaves
+#print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.leaf_karLemma2_weyl_shift_average
