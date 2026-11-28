@@ -40,6 +40,12 @@ theorem one6_no_primitive_two (χ : DirichletCharacter ℂ q) (hq : q = 2) : ¬ 
   rw [DirichletCharacter.isPrimitive_def, hc] at hp
   omega
 
+/-- A unit of `ZMod 6` that is `1` modulo `3` is `1`: the reduction `(ZMod 6)ˣ → (ZMod 3)ˣ` has
+trivial kernel, since `(ZMod 6)ˣ` has only the classes `1` and `5`. Checked by evaluation. -/
+private theorem unitsMap_six_three_eq_one :
+    ∀ y : (ZMod 6)ˣ, ZMod.unitsMap (by norm_num : 3 ∣ 6) y = 1 → y = 1 := by
+  decide
+
 /-- LEAF: modulus `6` case of the conductor block `2` to `6`, the fact that every Dirichlet
 character modulo `6` factors through `ZMod 3`, since `(ZMod 6)ˣ → (ZMod 3)ˣ` is a bijection, so
 its conductor divides `3` and no character modulo `6` is primitive. Class MEDIUM: finite
@@ -47,27 +53,18 @@ group facts about `(ZMod 6)ˣ` and `DirichletCharacter.FactorsThrough`. -/
 theorem one6_no_primitive_six (χ : DirichletCharacter ℂ q) (hq : q = 6) : ¬ χ.IsPrimitive := by
   subst hq
   intro hp
-  have hd : (3 : ℕ) ∣ 6 := by decide
-  have htab : ∀ y z : ZMod 6, y * z = 1 → y = 1 ∨ y = -1 := by
-    decide
-  have hker : (ZMod.unitsMap hd).ker ≤ χ.toUnitHom.ker := by
+  -- `χ` factors through the level `3`, a proper divisor of its level `6`, because every unit of
+  -- `ZMod 6` that is trivial modulo `3` is already trivial
+  have hfac : χ.FactorsThrough 3 := by
+    refine (DirichletCharacter.factorsThrough_iff_ker_unitsMap (by norm_num : 3 ∣ 6)).mpr ?_
     intro x hx
-    have hx' : ZMod.castHom hd (ZMod 3) (x : ZMod 6) = 1 := by
-      rw [ZMod.castHom_apply, ← ZMod.unitsMap_val hd x, (MonoidHom.mem_ker).mp hx]; rfl
-    have hx1 : x = 1 := by
-      rcases htab _ _ x.mul_inv with h | h
-      · exact Units.ext h
-      · rw [h, map_neg, map_one] at hx'
-        exact absurd hx' (by decide)
-    rw [hx1]
-    exact one_mem _
-  have hf : χ.FactorsThrough 3 :=
-    (DirichletCharacter.factorsThrough_iff_ker_unitsMap hd).mpr hker
-  have hc : χ.conductor ∣ 3 :=
-    (DirichletCharacter.mem_conductorSet_iff_conductor_dvd χ hd).mp hf
-  have hc3 : χ.conductor ≤ 3 := Nat.le_of_dvd (by norm_num) hc
+    rw [MonoidHom.mem_ker] at hx ⊢
+    rw [unitsMap_six_three_eq_one x hx, map_one]
+  -- so the conductor divides `3` and cannot be the level `6`
+  have hcvd : χ.conductor ∣ 3 := χ.conductor_dvd_of_mem_conductorSet hfac
   rw [DirichletCharacter.isPrimitive_def] at hp
-  omega
+  rw [hp] at hcvd
+  exact absurd hcvd (by norm_num)
 
 /-- LEAF: zero free rectangle for the primitive character modulo `3`, the window
 `(1, 2πe / 3]` of the band at conductor `3` holds no strip zero of `L(·, χ)`. Numerically the
