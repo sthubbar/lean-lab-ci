@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_sq_long
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos
+import LeanLab.HelfgottMajor.SPLIT_tail_neg_digamma_stirling_five_half
 
 /-!
 Splitting the digamma input `Decomp457b.principal_log_weight_tail_neg_digamma_envelope` of
@@ -35,8 +36,8 @@ Class HARD: needs the Binet Laplace form of digamma and the Laplace transform es
 theorem tail_neg_digamma_stirling_five_half (t : ℝ) :
     ‖Complex.digamma ((5 / 2 : ℂ) + t * I) -
         (Complex.log ((5 / 2 : ℂ) + t * I) - 1 / (2 * ((5 / 2 : ℂ) + t * I)) -
-          1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2))‖ ≤ 2 / 9375 := by
-  sorry
+          1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2))‖ ≤ 2 / 9375 :=
+  tail_neg_digamma_stirling_five_half_of_leaves t
 
 /-- LEAF: the elementary envelope closing the gamma factor step of P0014 page 34 display
 4.10 on the line of real part minus one half. With `s = -1/2 + it` and `w = s + 3`, the
@@ -94,6 +95,3 @@ theorem principal_log_weight_tail_neg_digamma_envelope_of_leaves (t : ℝ) (ht :
 
 end LeanLab.HelfgottMajor.Decomp457b
 
-#print axioms LeanLab.HelfgottMajor.Decomp457b.tail_neg_digamma_main_term_envelope
-#print axioms LeanLab.HelfgottMajor.Decomp457b.TailNegMainTerm.main_term_norm_neg
-#print axioms LeanLab.HelfgottMajor.Decomp457b.principal_log_weight_tail_neg_digamma_envelope_of_leaves
