@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf
+import LeanLab.HelfgottMajor.Feed1127HurwitzEM2
 
 /-!
 # Euler Maclaurin split of the right half box leaves, burst 20261127 S1 p2
@@ -15,7 +16,8 @@ Davenport, Multiplicative Number Theory, Chapter 9:
 `|R| ≤ |s| |s+1| (N+α)^(-σ-1) / (12 (σ+1))`, Edwards, Riemann's Zeta Function, Chapter 6, and
 Titchmarsh Section 2.1 display 2.1.5, with the shift `u ↦ u + α`.
 
-* LEAF MEDIUM `LFunction_EM2_bound`: that formula and bound, summed over `a` with weights `χ(a)`.
+* `LFunction_EM2_bound`: that formula and bound, summed over `a` with weights `χ(a)`; was LEAF
+  MEDIUM, now proved in `Feed1127HurwitzEM2` from one Hurwitz leaf.
 * PROVED `rightHalf_of_EM_main_beats`: if the main term beats the bound on the right half box,
   there is no zero there.
 * LEAF HARD `EM_main_beats_level_k`, `N = 3`, for the ten conductors: an inequality between
@@ -31,7 +33,9 @@ open Complex
 
 variable {q : ℕ} [NeZero q]
 
-/-- LEAF: Euler Maclaurin with two Bernoulli terms for the Hurwitz zeta functions of
+/-- Reduced burst-20261127 S1 p3 to the single Hurwitz leaf `Feed1127HurwitzEM2.hurwitzZeta_EM2` by
+`Feed1127HurwitzEM2.LFunction_EM2_bound_of_hurwitz`; was a LEAF MEDIUM.
+Euler Maclaurin with two Bernoulli terms for the Hurwitz zeta functions of
 `L(s, χ) = q^(-s) Σ_{a=1}^{q} χ(a) ζ(s, a/q)`, Davenport Chapter 9, Edwards Chapter 6, Titchmarsh
 display 2.1.5 shifted by `a/q`, with the remainder bound from `|B₂| ≤ 1/6`, the shifted analogue
 of `Feed1122ZetaLowBox.riemannZeta_eq_EM2` and `norm_EM2_int_le`. Class MEDIUM. -/
@@ -43,7 +47,7 @@ theorem LFunction_EM2_bound (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < 
         s * ((N : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ ≤
       ‖s‖ * ‖s + 1‖ / 12 * (q : ℝ) ^ (-s.re) *
         (∑ a ∈ Finset.Icc 1 q, ‖χ a‖ * ((N : ℝ) + (a : ℝ) / q) ^ (-s.re - 1)) / (s.re + 1) := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1127HurwitzEM2.LFunction_EM2_bound_of_hurwitz χ hs h1 N
 
 /-- No zero in the right half box once the Euler Maclaurin main term beats the remainder bound
 there, from `LFunction_EM2_bound`. -/
