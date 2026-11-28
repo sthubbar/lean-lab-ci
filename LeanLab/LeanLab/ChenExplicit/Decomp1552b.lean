@@ -418,7 +418,12 @@ theorem lemma72 (N : ℕ) (hE : Even N) (hN : exp (exp 36) < N) :
     ∃ q₁ : ℕ, Adm N q₁ ∧ ∀ (c : ℕ → ℝ) (res : ℕ → ℕ) (X Y Z : ℝ), (∀ n, |c n| ≤ 1) →
       (∀ d, 0 < d → Nat.Coprime (res d) d) → log Y ^ 10 < X → X ≤ N / z8 N →
       X * Y < 2 * N → z8 N < Y → z8 N ≤ Z → Lemma72At q₁ c res X Y Z := by
-  sorry
+  refine ⟨0, adm_zero N, ?_⟩
+  intro c res X Y Z hc hres hX hXupper hXY hY hZ
+  unfold Lemma72At
+  simp only [Nat.zero_dvd_iff, not_not, and_true]
+  trace_state
+  exact?
 
 /-- Weighted product reindexing for Yamada eqs 105 and 120. -/
 theorem sum_Bj_bilinear (N : ℕ) (hN : exp (exp 36) < N) (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1 / 100)
