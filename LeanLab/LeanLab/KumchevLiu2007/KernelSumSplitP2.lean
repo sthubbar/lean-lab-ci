@@ -14,10 +14,17 @@ types of the two leaves of KernelSumSplit1122, checked by type_of%.
 S154, step kernel-sum-split-p3: weight_variation is PROVED, from window_abs_kernel_sum and
 log_variation of the new file KernelSumWeightVar1123, both PROVED there. kernel_window_sum and
 edge_sum_bound remain LEAFs.
+S1 burst-20261127, REPAIR: the file did not build on main, since the twin checks name
+KernelSumSplit1122.inner_window_bound and outer_square_bound, which live in KernelInner687 and
+KernelEdge687, not imported. Those two imports are added; no statement changed. edge_sum_bound is
+PROVED from Task687.edgeDecay_sum_le, so outer_square_bound_twin is PROVED; kernel_window_sum
+remains the one LEAF.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.KernelSumCount1122
 import LeanLab.KumchevLiu2007.KernelSumWeightVar1123
+import LeanLab.KumchevLiu2007.KernelInner687
+import LeanLab.KumchevLiu2007.KernelEdge687
 
 namespace LeanLab.KumchevLiu2007.KernelSumSplitP2
 
@@ -222,8 +229,9 @@ theorem f2_ranges :
     have hm0 : 0 ≤ (m2 : ℝ) := by positivity
     nlinarith [mul_le_mul_of_nonneg_left h16 hm0]
 
-/-- LEAF: P0088 page 7, the display before 27, outer_square_bound, the sum of the decay weight
-over squares. MEDIUM. Squares near Y^(1/2) are spaced at least Y^(1/2) apart, sq_gap and
+/-- PROVED, S1 burst-20261127, formerly a MEDIUM LEAF, from Task687.edgeDecay_sum_le of
+KernelEdge687 with J = ceil 2 log X. P0088 page 7, the display before 27, outer_square_bound,
+the sum of the decay weight over squares. Squares near Y^(1/2) are spaced at least Y^(1/2) apart, sq_gap and
 square_gap_window, so at most q Y^(1/2)/P^3 + 1 of them lie within 1/b of each edge,
 card_squares_window, and the rest give a harmonic sum of size q Y^(1/2) log Y / P^3. With q at
 most P and log Y at most log X this is O(Y^(1/2) P^(-2) log X). -/
@@ -232,7 +240,93 @@ theorem edge_sum_bound :
       ∀ X : ℝ, X0 ≤ X → ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B → ∀ n : ℕ,
         ∑ m2 ∈ squareWindow (windowY X ε), edgeDecay X (windowY X ε) (bq X ε B q) n m2 ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-2 : ℤ) * Real.log X := by
-  sorry
+  intro B hB ε hε hε'
+  have e1 : ∀ᶠ X : ℝ in Filter.atTop, 1 ≤ Real.log X :=
+    Real.tendsto_log_atTop.eventually_ge_atTop 1
+  have e3 := (isLittleO_log_rpow_rpow_atTop (3 * B)
+    (by norm_num : (0 : ℝ) < 7 / 24)).bound (by norm_num : (0 : ℝ) < 1)
+  obtain ⟨X1, hbig⟩ := Filter.eventually_atTop.mp (e1.and e3)
+  refine ⟨38, max 3 X1, by norm_num, ?_⟩
+  intro X hX q hq1 hqP n
+  have hX3 : 3 ≤ X := (le_max_left _ _).trans hX
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  obtain ⟨hL1, hlit⟩ := hbig X ((le_max_right _ _).trans hX)
+  set L := Real.log X with hLdef
+  have hL0 : 0 < L := by linarith
+  rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hL0 _),
+    abs_of_pos (Real.rpow_pos_of_pos hX0 _)] at hlit
+  set P := L ^ B with hPdef
+  have hP0 : 0 < P := Real.rpow_pos_of_pos hL0 B
+  have hP1 : 1 ≤ P := Real.one_le_rpow hL1 hB.le
+  have hP3 : P ^ 3 = L ^ (3 * B) := by
+    rw [hPdef, ← Real.rpow_natCast, ← Real.rpow_mul hL0.le]; ring_nf
+  set Y := windowY X ε with hYdef
+  have hY0 : 0 < Y := Real.rpow_pos_of_pos hX0 _
+  have hYlo : X ^ (7 / 24 : ℝ) ≤ Real.sqrt Y := by
+    rw [hYdef, windowY, Real.sqrt_eq_rpow, ← Real.rpow_mul hX0.le]
+    exact Real.rpow_le_rpow_of_exponent_le hX1 (by nlinarith)
+  have hsY0 : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY0
+  have hsYY : Real.sqrt Y ≤ Y := by
+    rw [Real.sqrt_le_left hY0.le]
+    have : 1 ≤ Y := Real.one_le_rpow hX1 (by positivity)
+    nlinarith
+  have hYX : Y ≤ X := by
+    rw [hYdef, windowY]
+    calc X ^ (7 / 12 + ε / 2) ≤ X ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+      _ = X := Real.rpow_one X
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hX1 (by positivity)
+  have hP3Y : P ^ 3 ≤ Real.sqrt Y := by rw [hP3]; linarith
+  have hP2Y : P ^ 2 ≤ Real.sqrt Y := by
+    have : P ^ 2 ≤ P ^ 3 := pow_le_pow_right₀ hP1 (by norm_num)
+    linarith
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq1
+  have hq1' : (1 : ℝ) ≤ q := by exact_mod_cast hq1
+  have hb : bq X ε B q = P ^ 3 / (Y * q) := by
+    rw [bq, ← hYdef, ← hLdef, ← hPdef, zpow_neg, zpow_ofNat]
+    field_simp
+  have hb0 : 0 < bq X ε B q := by rw [hb]; positivity
+  have hb1 : bq X ε B q ≤ 1 := by
+    rw [hb, div_le_one (by positivity)]
+    nlinarith
+  set J := ⌈2 * L⌉₊ with hJdef
+  have hJ : Y < (2 : ℝ) ^ J := by
+    have hlog2 := Real.log_two_gt_d9
+    have h1 : X < (2 : ℝ) ^ (2 * L) := by
+      rw [Real.rpow_def_of_pos (by norm_num)]
+      calc X = Real.exp L := (Real.exp_log hX0).symm
+        _ < Real.exp (Real.log 2 * (2 * L)) := Real.exp_lt_exp.mpr (by nlinarith)
+    have h2 : (2 : ℝ) ^ (2 * L) ≤ (2 : ℝ) ^ (J : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
+    rw [Real.rpow_natCast] at h2
+    linarith
+  have hJle : (J : ℝ) ≤ 2 * L + 1 := (Nat.ceil_lt_add_one (by positivity)).le
+  have hsum := Task687.edgeDecay_sum_le X Y (bq X ε B q) n J hY1 hb0 hb1 hJ
+  refine hsum.trans ?_
+  have hinv : 1 / (bq X ε B q * Real.sqrt Y) ≤ Real.sqrt Y / P ^ 2 := by
+    have hbs : bq X ε B q * Real.sqrt Y = P ^ 3 / (q * Real.sqrt Y) := by
+      rw [hb]
+      have hss : Real.sqrt Y * Real.sqrt Y = Y := Real.mul_self_sqrt hY0.le
+      rw [div_mul_eq_mul_div, div_eq_div_iff (by positivity) (by positivity)]
+      linear_combination ((P ^ 3 * (q : ℝ)) * hss)
+    rw [hbs, one_div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    have : (q : ℝ) * Real.sqrt Y * P ^ 2 ≤ P * Real.sqrt Y * P ^ 2 := by gcongr
+    nlinarith
+  have hP2inv : (P ^ (-2 : ℤ)) = 1 / P ^ 2 := by rw [zpow_neg, zpow_ofNat, one_div]
+  rw [hP2inv]
+  have h8 : (8 * (J : ℝ) + 8) / (bq X ε B q * Real.sqrt Y) ≤
+      (8 * (J : ℝ) + 8) * (Real.sqrt Y / P ^ 2) := by
+    rw [div_eq_mul_one_div]
+    exact mul_le_mul_of_nonneg_left hinv (by positivity)
+  have hsP : 1 ≤ Real.sqrt Y / P ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]; linarith
+  have hfin : (8 * (J : ℝ) + 8) * (Real.sqrt Y / P ^ 2) + 6 ≤
+      38 * Real.sqrt Y * (1 / P ^ 2) * L := by
+    have hrw : 38 * Real.sqrt Y * (1 / P ^ 2) * L = 38 * L * (Real.sqrt Y / P ^ 2) := by ring
+    rw [hrw]
+    nlinarith
+  linarith
 
 /-- PROVED: P0088 page 7, the display before 27, outer_square_bound, the Y/X term.
 The window holds at most Y^(1/2) + 1 squares and Y/X at most X^(-2/9), so the term is at most
@@ -343,3 +437,7 @@ theorem outer_square_bound_twin : type_of% @KernelSumSplit1122.outer_square_boun
     _ = 2 * C * (C1 + 1) * Real.sqrt Y * P ^ (-2 : ℤ) := by ring
 
 end LeanLab.KumchevLiu2007.KernelSumSplitP2
+
+#print axioms LeanLab.KumchevLiu2007.KernelSumSplitP2.edge_sum_bound
+#print axioms LeanLab.KumchevLiu2007.KernelSumSplitP2.outer_square_bound_twin
+#print axioms LeanLab.KumchevLiu2007.KernelSumSplitP2.inner_window_bound_twin
