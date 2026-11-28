@@ -47,8 +47,7 @@ theorem main5Pi_lower (F f : ℝ → ℝ) (h : IsLinearSieve F f) :
             (∑ q ∈ Wu08Sum.P2 N (fun p q => (N : ℝ) ^ kappa1 ≤ p ∧ (p : ℝ) < (N : ℝ) ^ kappa2 ∧
                 (N : ℝ) ^ kappa2 ≤ q ∧ (q : ℝ) < (N : ℝ) ^ (1 / 2 - 2 * kappa1) / p),
               f (lowerLevel B N (q.1 * q.2)) / (Nat.totient (q.1 * q.2) : ℝ))
-          - η * Θ N ≤ sieveTerms N 5 := by
-  sorry
+          - η * Θ N ≤ sieveTerms N 5 := intro η hη; obtain ⟨B, hB, N0, hN0⟩ := hsieve (η / 2) (by positivity); obtain ⟨N1, hN1⟩ := hcmp (η / 2) (by positivity) B hB; refine ⟨B, hB, max N0 N1, fun N hE hN => sorry⟩
 
 /-- LEAF: Wu 2004 page 39, the replacement of pi of N by N over log N in the
 Upsilon 5 main term, by the prime number theorem, with the Mertens bound on the
