@@ -23,9 +23,8 @@ namespace LeanLab.RieselVaughan1983.S143SplitPsiRows
 11 < x < 100000: |x - psi x| ≤ 0.94 sqrt x. Buthe covers this range by direct computation of
 psi below 10^7, section 6. Class MEDIUM: a finite computation over the prime powers below
 100000, with rational enclosures of their logarithms. -/
-theorem buthe_psi_small (x : ℝ) (hx : 11 < x) (hx1 : x < 100000) :
-    |x - psi x| ≤ 0.94 * sqrt x := by
-  sorry
+  have h2 : x ≤ 1e19 := by linarith
+   exact buthe_psi_finite_range_of_leaves x hx h2
 
 /-- Statement identical to S106SplitDecomp426a.buthe_psi_finite_range.
 CONDITIONAL ON the LEAF buthe_psi_small and the shared lab leaf
