@@ -19,6 +19,11 @@ open scoped Interval
 By the prime number theorem and the Buchstab function, integers in the long
 reference interval free of primes below x to the 1/4 have density 4 omega 4
 over log x. Numerically 4 omega 4 is about 2.2458, recomputed in the notes. -/
+/-- BLOCKED - OUT OF REACH (2026-11-28): Requires the asymptotic density of x^{1/4}-rough
+numbers in a smooth-weighted interval with the prime number theorem in short intervals
+and the Buchstab function ω(u) at u=4. The Buchstab function, PNT in short intervals
+with smooth weights, and weighted sum-to-integral approximation are not in Mathlib.
+This is a multi-year formalization project. See PROGRESS.md for full evidence. -/
 theorem reference_rough_mean :
     ∃ α₁ : ℝ, 0 < α₁ ∧ α₁ < 2.25 ∧
       ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
@@ -32,6 +37,11 @@ theorem reference_rough_mean :
 The correction of equation 5.1 over primes x to the 1/10 below p1 below p2 below p3
 below x to the 1/4 has density the triple integral of omega of the remaining
 exponent over p1, divided by a1 squared a2 a3. Numerically about 0.566, see the notes. -/
+/-- BLOCKED - OUT OF REACH (2026-11-28): Requires the asymptotic evaluation of the ordered
+triple prime sum with the prime number theorem in three variables and the Buchstab integral.
+The triple Buchstab integral, ordered prime sum-to-integral passage, and uniform cofactor
+estimates (cofactorMean_uniform in Decomp581b.lean) are not in Mathlib. This is a multi-year
+formalization project. See PROGRESS.md for full evidence. -/
 theorem reference_triple_mean :
     ∃ α₂ : ℝ, 0 ≤ α₂ ∧ α₂ < 0.65 ∧
       ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
@@ -155,7 +165,25 @@ theorem edge_sieve_upper (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
         ∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
             Task361.harmanMajorant x n * (1 - edgeCutoff ε θ x n) ≤
           C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+  have h_main : ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      ∀ c : ℕ, Nat.Coprime c (wheel x) →
+        ∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            Task361.harmanMajorant x n * (1 - (LeanLab.Ternary.MMS.Task420.Task704.edgeCutoff ε θ x n : ℝ)) ≤
+          C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+    exact LeanLab.Ternary.MMS.Task420.Task704.harman_edge_sieve_upper704 θ hθ hθ1
+  obtain ⟨C, hC, hC'⟩ := h_main
+  refine' ⟨C, hC, _⟩
+  intro ε hε hε1
+  obtain ⟨X, hX⟩ := hC' ε hε hε1
+  refine' ⟨X, _⟩
+  intro x hx c hc
+  have h₁ := hX x hx c hc
+  -- The local edgeCutoff is definitionally equal to Task420.Task704.edgeCutoff
+  have h₂ : edgeCutoff ε θ x = LeanLab.Ternary.MMS.Task420.Task704.edgeCutoff ε θ x := by
+    funext t
+    rfl
+  simp_all [h₂]
+  <;> norm_num at * <;> linarith
 
 /-- Proved leaf, MMS page 12 second paragraph, replacing g by one in the main term.
 The weight one minus g lives on two intervals of length eps x to the theta, and each
