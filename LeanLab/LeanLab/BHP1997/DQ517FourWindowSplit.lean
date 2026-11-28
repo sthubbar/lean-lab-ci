@@ -1688,6 +1688,2119 @@ theorem leaf_rough_window (ω : ℝ → ℝ)
         nlinarith [mul_le_mul_of_nonneg_right hCle hK2]
 
 
+/-! ### The four-prime step: first structural lemmas
+
+`leaf_four_main_window` is the four-prime analogue of the two-prime chain of
+`DQ517Window.leaf_two_main_window`, which is fully developed (at this error strength) on branch
+`omos/BHP1997-DQ517WindowLeaves-b` lines 1547-7532 as `two_density_main_exp`. The dimension
+independent first steps of the four-prime version are below: the Buchstab argument of a quadruple
+in the exponent variables, and the consequences of `lowerFourRegion` that any cell decomposition
+needs. -/
+
+/-- The Buchstab argument of the E4 sum in the exponent variables `α = log a / log Z`, ..., i.e.
+`(s - α - β1 - β2 - β3) / β3 = log (m / (a b c d)) / log d` at `s = log m / log Z`: the
+four-prime form of `two_pair_arg_eq`. -/
+private theorem four_arg_eq {Z m a b c d : ℝ} (hZ : 0 < Real.log Z) (hm : 0 < m)
+    (ha : 0 < a) (hb : 1 < b) (hc : 1 < c) (hd : 1 < d) :
+    (Real.log m / Real.log Z - Real.log a / Real.log Z - Real.log b / Real.log Z -
+        Real.log c / Real.log Z - Real.log d / Real.log Z) / (Real.log d / Real.log Z) =
+      Real.log (m / (a * b * c * d)) / Real.log d := by
+  have hb0 : 0 < b := by linarith
+  have hc0 : 0 < c := by linarith
+  have hd0 : 0 < d := by linarith
+  have hld : 0 < Real.log d := Real.log_pos hd
+  have hab : 0 < a * b := by positivity
+  have habc : 0 < a * b * c := by positivity
+  have habcd : 0 < a * b * c * d := by positivity
+  have hnum : Real.log (m / (a * b * c * d)) =
+      Real.log m - Real.log a - Real.log b - Real.log c - Real.log d := by
+    rw [Real.log_div hm.ne' habcd.ne', Real.log_mul habc.ne' hd0.ne',
+      Real.log_mul hab.ne' hc0.ne', Real.log_mul ha.ne' hb0.ne']
+    ring
+  rw [hnum]
+  field_simp
+
+/-- `lowerFourRegion` gives the chain `d ≤ c ≤ b ≤ a` and the lower bound `d ≥ c1 - ε`, which
+are the only order facts the E4 cell decomposition uses. -/
+private theorem four_region_bounds {ε a b c d : ℝ} (h : lowerFourRegion ε a b c d) :
+    (1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε ≤ d ∧ d ≤ c ∧ c ≤ b ∧ b ≤ a := by
+  unfold lowerFourRegion at h
+  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
+
+/-- On `E4` the fourth exponent is positive: `d > 1/9` once `0 ≤ ε ≤ 1/10^8`, since the region's
+lower bound is `c1 = 124990/1000000`. This is the four-prime form of `lowerTwo_beta_gt`, and it is
+what makes `log d` nonzero in the density. -/
+private theorem four_region_d_pos {ε a b c d : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
+    (h : lowerFourRegion ε a b c d) : (1 / 9 : ℝ) < d := by
+  have h1 := (four_region_bounds h).1
+  have hc : (1 / 9 : ℝ) ≤ (1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 := by norm_num
+  linarith
+
+
+/-- A nonzero E4 summand forces `p4 ≥ Z ^ (c1 - ε)` for `c1 = 124990/1000000`: the region's lower
+bound on the fourth exponent, read back through `expo`. The four-prime form of `support_ge`; it is
+what bounds the fourth prime away from one in the density sum. -/
+private theorem four_support_ge {ε x : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (hx : 1 ≤ x)
+    {p4 : ℕ} {a b c : ℝ} (h : lowerFourRegion ε a b c (expo ε x p4)) :
+    scaleZ ε x ^ ((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) ≤ (p4 : ℝ) := by
+  have hZ1 : 1 < scaleZ ε x := by
+    unfold scaleZ shortY
+    have hy : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+    nlinarith
+  have hZ0 : 0 < scaleZ ε x := by linarith
+  have hlogZ : 0 < Real.log (scaleZ ε x) := Real.log_pos hZ1
+  have hc := (four_region_bounds h).1
+  have hexp : expo ε x p4 = Real.log (p4 : ℝ) / Real.log (scaleZ ε x) := rfl
+  rw [hexp] at hc
+  have h1 : ((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) * Real.log (scaleZ ε x) ≤
+      Real.log (p4 : ℝ) := by
+    have h2 := mul_le_mul_of_nonneg_right hc hlogZ.le
+    rwa [div_mul_cancel₀ _ (ne_of_gt hlogZ)] at h2
+  have hcoef : 0 < ((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) := by
+    have hc1 : (1 / 9 : ℝ) ≤ (1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 := by norm_num
+    linarith
+  have hlogb : 0 < Real.log (p4 : ℝ) := by
+    have h3 : 0 < ((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) *
+        Real.log (scaleZ ε x) := by positivity
+    linarith
+  have hp4pos : (0 : ℝ) < (p4 : ℝ) := by
+    rcases Nat.eq_zero_or_pos p4 with h0 | h0
+    · rw [h0] at hlogb; simp at hlogb
+    · exact_mod_cast h0
+  have hZc : 0 < scaleZ ε x ^ ((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) :=
+    Real.rpow_pos_of_pos hZ0 _
+  rw [← Real.log_rpow (x := scaleZ ε x)
+    (y := (1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) hZ0] at h1
+  exact (Real.log_le_log_iff hZc hp4pos).mp h1
+
+
+/-- A fixed power of `x` is below any stretched exponential `exp (-N (log x)^(1/3))` beyond a
+threshold: `x ^ (-δ) = exp (-δ log x)` and `δ log x >= N (log x)^(1/3)` once
+`log x >= (N / δ)^(3/2)`. This is the conversion that makes the quadrature's power saving
+`x ^ (-(1/100))` of `four_exponent_quadrature_power` deliver the leaf's error form. -/
+private theorem rpow_neg_le_exp_cbrt {δ N : ℝ} (hδ : 0 < δ) (hN : 0 < N) :
+    ∃ X : ℝ, ∀ x : ℝ, X ≤ x → x ^ (-δ) ≤ Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := by
+  refine ⟨Real.exp (max ((N / δ) ^ (3 / 2 : ℝ)) 1), fun x hx => ?_⟩
+  have hX1 : (1 : ℝ) ≤ Real.exp (max ((N / δ) ^ (3 / 2 : ℝ)) 1) :=
+    Real.one_le_exp (le_trans zero_le_one (le_max_right _ _))
+  have hx1 : (1 : ℝ) ≤ x := hX1.trans hx
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hlog0 : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hK0 : 0 ≤ (N / δ) ^ (3 / 2 : ℝ) := Real.rpow_nonneg (by positivity) _
+  have hLK : (N / δ) ^ (3 / 2 : ℝ) ≤ Real.log x := by
+    have h1 : Real.log (Real.exp (max ((N / δ) ^ (3 / 2 : ℝ)) 1)) ≤ Real.log x :=
+      Real.log_le_log (Real.exp_pos _) hx
+    rw [Real.log_exp] at h1
+    exact (le_max_left _ _).trans h1
+  have hpow : N / δ ≤ Real.log x ^ (2 / 3 : ℝ) := by
+    have h1 : ((N / δ) ^ (3 / 2 : ℝ)) ^ (2 / 3 : ℝ) ≤ (Real.log x) ^ (2 / 3 : ℝ) :=
+      Real.rpow_le_rpow hK0 hLK (by norm_num)
+    have h2 : ((N / δ) ^ (3 / 2 : ℝ)) ^ (2 / 3 : ℝ) = N / δ := by
+      rw [← Real.rpow_mul (by positivity : (0 : ℝ) ≤ N / δ)]
+      norm_num
+    rwa [h2] at h1
+  have hA : N ≤ δ * Real.log x ^ (2 / 3 : ℝ) := by
+    have h1 := mul_le_mul_of_nonneg_right hpow hδ.le
+    rw [div_mul_cancel₀ _ (ne_of_gt hδ)] at h1
+    linarith [h1]
+  have hL1 : 0 ≤ Real.log x ^ (1 / 3 : ℝ) := Real.rpow_nonneg hlog0 _
+  have hlogpos : 0 < Real.log x :=
+    lt_of_lt_of_le (Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < N / δ) _) hLK
+  have h3 : Real.log x ^ (2 / 3 : ℝ) * Real.log x ^ (1 / 3 : ℝ) = Real.log x := by
+    rw [← Real.rpow_add hlogpos]
+    norm_num
+  have harg : N * Real.log x ^ (1 / 3 : ℝ) ≤ δ * Real.log x := by
+    calc N * Real.log x ^ (1 / 3 : ℝ) ≤
+        (δ * Real.log x ^ (2 / 3 : ℝ)) * Real.log x ^ (1 / 3 : ℝ) :=
+          mul_le_mul_of_nonneg_right hA hL1
+      _ = δ * Real.log x := by rw [mul_assoc, h3]
+  have hexp : x ^ (-δ) = Real.exp (-δ * Real.log x) := by
+    rw [Real.rpow_def_of_pos hx0]
+    congr 1
+    ring
+  rw [hexp]
+  exact Real.exp_le_exp.mpr (by linarith)
+
+private theorem four_exponent_riemann_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    ∀ N : ℝ, 0 < N → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      |(∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          (if (Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2 < 1 then 0
+            else ω ((Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2) /
+              (expo ε x i.1 * expo ε x i.2.1 * expo ε x i.2.2.1 * expo ε x i.2.2.2 ^ 2)) *
+          (1 / ((i.1 : ℝ) * Real.log (scaleZ ε x)) * (1 / ((i.2.1 : ℝ) * Real.log (scaleZ ε x))) *
+            (1 / ((i.2.2.1 : ℝ) * Real.log (scaleZ ε x))) * (1 / ((i.2.2.2 : ℝ) * Real.log (scaleZ ε x))))) -
+        lowerFourDensityAt ω ε (Real.log (m : ℝ) / Real.log (scaleZ ε x))| ≤ C * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N hN
+  obtain ⟨C0, hC0, hp⟩ := four_exponent_quadrature_power ω hω hz hε hε8
+  obtain ⟨X, hX⟩ := rpow_neg_le_exp_cbrt (δ := 1 / 100) (N := N) (by norm_num) hN
+  refine ⟨max C0 X, fun x hx m hm1 hm2 => ?_⟩
+  have hxC0 : C0 ≤ x := (le_max_left _ _).trans hx
+  have hxX : X ≤ x := (le_max_right _ _).trans hx
+  have hfin : |fourExponentMixed ω ε x (Real.log (m : ℝ) / Real.log (scaleZ ε x)) 0 -
+      lowerFourDensityAt ω ε (Real.log (m : ℝ) / Real.log (scaleZ ε x))| ≤
+        max C0 X * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := by
+    have hp' := hp x hxC0 m hm1 hm2
+    have h1 : C0 * x ^ (-(1 / 100) : ℝ) ≤ C0 * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) :=
+      mul_le_mul_of_nonneg_left (hX x hxX) (le_trans zero_le_one hC0)
+    have h2 : C0 * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) ≤
+        max C0 X * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le
+    linarith [hp', h1, h2]
+  convert hfin using 2
+  congr 1
+  unfold fourExponentMixed
+  dsimp only
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hr := (Finset.mem_filter.mp hi).2.2.2.2
+  simp only [fourExponentKernel, if_pos hr]
+
+private theorem four_integer_riemann_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    ∀ N : ℝ, 0 < N → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      |(∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          1 / Real.log (i.1 : ℝ) * (1 / Real.log (i.2.1 : ℝ)) * (1 / Real.log (i.2.2.1 : ℝ)) * (1 / Real.log (i.2.2.2 : ℝ)) *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))) -
+        lowerFourDensityAt ω ε (Real.log (m : ℝ) / Real.log (scaleZ ε x)) /
+          Real.log (scaleZ ε x)| ≤ C * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N hN
+  obtain ⟨C, hC⟩ := four_exponent_riemann_exp ω hω hz hε hε8 N hN
+  refine ⟨max C 1, fun x hx m hm1 hm2 => ?_⟩
+  have hxC : C ≤ x := (le_max_left _ _).trans hx
+  have hx1 : (1 : ℝ) ≤ x := (le_max_right _ _).trans hx
+  have hL : 0 ≤ Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have hZ4 : (4 : ℝ) ≤ scaleZ ε x := by
+    have h1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx1 (by linarith)
+    unfold scaleZ shortY
+    linarith
+  have hlZ1 : 1 ≤ Real.log (scaleZ ε x) := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    have := Real.exp_one_lt_d9
+    linarith
+  have hlZ0 : 0 < Real.log (scaleZ ε x) := by linarith
+  have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (Nat.zero_le _).trans_lt hm1
+  have hv : ∀ n : ℕ, 1 / 10 ≤ expo ε x n →
+      (0 : ℝ) < (n : ℝ) ∧ Real.log (n : ℝ) = expo ε x n * Real.log (scaleZ ε x) ∧ 0 < expo ε x n := by
+    intro n h
+    have e : Real.log (n : ℝ) = expo ε x n * Real.log (scaleZ ε x) := by
+      unfold expo
+      rw [div_mul_cancel₀ _ hlZ0.ne']
+    have hlog : 0 < Real.log (n : ℝ) := by
+      rw [e]
+      exact mul_pos (by linarith) hlZ0
+    have hn : n ≠ 0 := by
+      rintro rfl
+      simp at hlog
+    exact ⟨by exact_mod_cast Nat.pos_of_ne_zero hn, e, by linarith⟩
+  have gen : ∀ W a b c d n1 n2 n3 n4 l : ℝ, a ≠ 0 → b ≠ 0 → c ≠ 0 → d ≠ 0 → n1 ≠ 0 → n2 ≠ 0 →
+      n3 ≠ 0 → n4 ≠ 0 → l ≠ 0 →
+      1 / (a * l) * (1 / (b * l)) * (1 / (c * l)) * (1 / (d * l)) *
+          (W / (d * l) / (n1 * n2 * n3 * n4)) =
+        W / (a * b * c * d ^ 2) *
+          (1 / (n1 * l) * (1 / (n2 * l)) * (1 / (n3 * l)) * (1 / (n4 * l))) / l := by
+    intro W a b c d n1 n2 n3 n4 l ha hb hc hd h1 h2 h3 h4 hl
+    field_simp
+  have key : ∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          1 / Real.log (i.1 : ℝ) * (1 / Real.log (i.2.1 : ℝ)) * (1 / Real.log (i.2.2.1 : ℝ)) * (1 / Real.log (i.2.2.2 : ℝ)) *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) =
+      (∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          (if (Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2 < 1 then 0
+            else ω ((Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2) /
+              (expo ε x i.1 * expo ε x i.2.1 * expo ε x i.2.2.1 * expo ε x i.2.2.2 ^ 2)) *
+          (1 / ((i.1 : ℝ) * Real.log (scaleZ ε x)) * (1 / ((i.2.1 : ℝ) * Real.log (scaleZ ε x))) *
+            (1 / ((i.2.2.1 : ℝ) * Real.log (scaleZ ε x))) * (1 / ((i.2.2.2 : ℝ) * Real.log (scaleZ ε x))))) / Real.log (scaleZ ε x) := by
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    obtain ⟨-, -, -, -, hR⟩ := Finset.mem_filter.mp hi
+    obtain ⟨hd, hdc, hcb, hba, -, -⟩ := Decomp514a.four_density_region_box hε hε8 hR
+    obtain ⟨p1, l1, q1⟩ := hv i.1 (by linarith)
+    obtain ⟨p2, l2, q2⟩ := hv i.2.1 (by linarith)
+    obtain ⟨p3, l3, q3⟩ := hv i.2.2.1 (by linarith)
+    obtain ⟨p4, l4, q4⟩ := hv i.2.2.2 (by linarith)
+    have hlogq : Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+        (i.2.2.2 : ℝ))) =
+        (Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+          expo ε x i.2.2.2) * Real.log (scaleZ ε x) := by
+      rw [Real.log_div hm0.ne' (by positivity), Real.log_mul (by positivity) p4.ne',
+        Real.log_mul (by positivity) p3.ne', Real.log_mul p1.ne' p2.ne', l1, l2, l3, l4]
+      field_simp
+      ring
+    have hu : Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+        (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ) =
+        (Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2 := by
+      rw [hlogq, l4, mul_div_mul_right _ _ hlZ0.ne']
+    rw [hu, l1, l2, l3, l4]
+    by_cases hlt : (Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2 < 1
+    · rw [if_pos hlt, hz _ hlt]
+      simp
+    · rw [if_neg hlt]
+      exact gen _ _ _ _ _ _ _ _ _ _ q1.ne' q2.ne' q3.ne' q4.ne' p1.ne' p2.ne' p3.ne' p4.ne'
+        hlZ0.ne'
+  rw [key, ← sub_div, abs_div, abs_of_pos hlZ0]
+  have h := hC x hxC m hm1 hm2
+  calc _ ≤ |(∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          (if (Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2 < 1 then 0
+            else ω ((Real.log (m : ℝ) / Real.log (scaleZ ε x) - expo ε x i.1 - expo ε x i.2.1 - expo ε x i.2.2.1 -
+                expo ε x i.2.2.2) / expo ε x i.2.2.2) /
+              (expo ε x i.1 * expo ε x i.2.1 * expo ε x i.2.2.1 * expo ε x i.2.2.2 ^ 2)) *
+          (1 / ((i.1 : ℝ) * Real.log (scaleZ ε x)) * (1 / ((i.2.1 : ℝ) * Real.log (scaleZ ε x))) *
+            (1 / ((i.2.2.1 : ℝ) * Real.log (scaleZ ε x))) * (1 / ((i.2.2.2 : ℝ) * Real.log (scaleZ ε x))))) -
+        lowerFourDensityAt ω ε (Real.log (m : ℝ) / Real.log (scaleZ ε x))| := div_le_self (abs_nonneg _) hlZ1
+    _ ≤ C * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := h
+    _ ≤ max C 1 * Real.exp (-N * Real.log x ^ (1 / 3 : ℝ)) := mul_le_mul_of_nonneg_right (le_max_left _ _) hL
+
+
+/-! ### The stretched exponential error versions of the outer-prime transfers
+
+`four_density_main` and its pointwise input `four_quad_density_pointwise` are proved in
+`FourDensityMain517.lean` with a log power error `log x ^ (-A)`, from the log power prime number
+theorem `pnt_interval_nat` of `PrimeWeighted517.lean`. The leaf `leaf_four_main_window` needs the
+stretched exponential error `b exp(-N (log x)^(1/3))` of `DQ517StrongPNTInput.psi_error_stretched`
+instead, which no log power implies. The prime number theorem in that form is
+`prime_prefix_level_exp` above; what is missing is the partial summation in the four outer
+primes at that strength. The lemmas below redo `four_pnt_reciprocal`, `four_fibre_fixed_level`,
+`four_fibre_level`, `four_transfer_iterated`, `four_transfer_iterated_level` and
+`four_transfer_scales` of `FourDensityMain517a.lean` with `Real.log L ^ (-A)` replaced by
+`Real.exp (-N * Real.log L ^ (1/3))`. The geometric part of every argument is unchanged, so the
+bodies are transcriptions with the monotonicity of the exponential in place of the monotonicity of
+the log power. All declarations are private. -/
+
+/-- The prime number theorem with partial summation and the stretched exponential error: the
+analogue of `four_pnt_reciprocal` for the window chain, with `log L ^ (-A)` replaced by
+`exp (-N (log L)^(1/3))`. -/
+private theorem four_pnt_reciprocal_exp (N₀ : ℝ) (hN₀ : 0 < N₀) :
+    ∃ C : ℝ, ∀ L U : ℕ, C ≤ (L : ℝ) → L ≤ U → ∀ (f : ℕ → ℝ) (M V : ℝ), 0 ≤ M →
+      (∀ n ∈ Finset.Icc (L + 1) U, |f n| ≤ M) →
+      ∑ i ∈ Finset.Ico (L + 1) U, |f (i + 1) - f i| ≤ V →
+      |∑ n ∈ Finset.Ioc L U, (primeWeight n - 1 / Real.log (n : ℝ)) * (f n / n)| ≤
+        C * (M * (2 + Real.log U) + V) * Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) := by
+  obtain ⟨C1, hC1, h⟩ := prime_prefix_level_exp (c := 1) (N := N₀) (by norm_num) hN₀
+  refine ⟨max C1 3, fun L U hCL hLU f M V hM0 hf hV => ?_⟩
+  have hL3 : (3 : ℝ) ≤ (L : ℝ) := (le_max_right _ _).trans hCL
+  have hLC : C1 ≤ (L : ℝ) := (le_max_left _ _).trans hCL
+  have hL1 : 1 ≤ L := by
+    have : (1 : ℝ) ≤ (L : ℝ) := by linarith
+    exact_mod_cast this
+  have hlL : 0 < Real.log (L : ℝ) := Real.log_pos (by linarith)
+  have hV0 : 0 ≤ V := (Finset.sum_nonneg fun _ _ => abs_nonneg _).trans hV
+  have hU1 : (1 : ℝ) ≤ (U : ℝ) := by exact_mod_cast hL1.trans hLU
+  have hlogU : 0 ≤ Real.log U := Real.log_nonneg hU1
+  have hE0 : 0 ≤ Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have hR : ∀ i : ℕ, L ≤ i → i ≤ U →
+      |∑ m ∈ Finset.Ioc L i, (primeWeight m - 1 / Real.log (m : ℝ))| ≤
+        C1 * Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) * i := by
+    intro i hLi _
+    have hLi' : (L : ℝ) ≤ (i : ℝ) := by exact_mod_cast hLi
+    have hiC1 : C1 ≤ (i : ℝ) := hLC.trans hLi'
+    have h1 := h (i : ℝ) hiC1 (i : ℝ) (by rw [Real.rpow_one]) le_rfl L i hLi le_rfl
+    have hi1 : (1 : ℝ) ≤ (i : ℝ) := (by linarith : (1 : ℝ) ≤ (L : ℝ)).trans hLi'
+    have hlogi : 0 ≤ Real.log (i : ℝ) := Real.log_nonneg hi1
+    have hlogle : Real.log (L : ℝ) ≤ Real.log (i : ℝ) := Real.log_le_log (by linarith) hLi'
+    have hpow : Real.log (L : ℝ) ^ (1 / 3 : ℝ) ≤ Real.log (i : ℝ) ^ (1 / 3 : ℝ) :=
+      Real.rpow_le_rpow (by linarith) hlogle (by norm_num)
+    have hexp : Real.exp (-N₀ * Real.log (i : ℝ) ^ (1 / 3 : ℝ)) ≤
+        Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) :=
+      Real.exp_le_exp.mpr (by nlinarith)
+    have hi0 : (0 : ℝ) ≤ (i : ℝ) := Nat.cast_nonneg i
+    calc _ ≤ C1 * (i : ℝ) * Real.exp (-N₀ * Real.log (i : ℝ) ^ (1 / 3 : ℝ)) := h1
+      _ ≤ C1 * (i : ℝ) * Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hexp (mul_nonneg (by linarith) hi0)
+      _ = C1 * Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) * i := by ring
+  have key := four_abel_reciprocal (fun m => primeWeight m - 1 / Real.log (m : ℝ)) f hL1 hLU
+    hM0 (mul_nonneg (by linarith) hE0) hf hV hR
+  refine key.trans ?_
+  have hK : 0 ≤ M * (2 + Real.log U) + V := by positivity
+  calc C1 * Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ)) * (M * (2 + Real.log U) + V)
+      = C1 * ((M * (2 + Real.log U) + V) *
+          Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ))) := by ring
+    _ ≤ max C1 3 * ((M * (2 + Real.log U) + V) *
+          Real.exp (-N₀ * Real.log (L : ℝ) ^ (1 / 3 : ℝ))) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (mul_nonneg hK hE0)
+    _ = _ := by ring
+
+/-- The fibre of the E4 sum along one outer prime which is not the level, with the stretched
+exponential error: the analogue of `four_fibre_fixed_level`, error `exp (-N (log L0)^(1/3))`. -/
+private theorem four_fibre_fixed_level_exp (N₀ : ℝ) (hN₀ : 0 < N₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ L0 N : ℕ, C ≤ (L0 : ℝ) → L0 ≤ N → ∀ ω : ℝ → ℝ,
+      LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω →
+      LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω →
+      ∀ (P : ℕ → Prop) [DecidablePred P] (J t lq Dr : ℝ), 0 < lq → 0 < Dr →
+      (∀ n : ℕ, n ≤ L0 → ¬ P n) →
+      ∑ i ∈ Finset.Ico (L0 + 1) N,
+        |(if P (i + 1) then (1 : ℝ) else 0) - (if P i then (1 : ℝ) else 0)| ≤ J →
+      |∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+          (if P n then ω ((t - Real.log (n : ℝ)) / lq) / lq / (Dr * (n : ℝ)) else 0)| ≤
+        C * ((2 + J + Real.log (N : ℝ) / lq) / (lq * Dr)) * (2 + Real.log (N : ℝ)) *
+          Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := by
+  obtain ⟨C0, hC0⟩ := four_pnt_reciprocal_exp N₀ hN₀
+  refine ⟨max C0 3, le_trans (by norm_num) (le_max_right _ _), ?_⟩
+  intro L0 N hCL hLN ω hω hz P _ J t lq Dr hlq hDr hlow hJ
+  have hL3 : (3 : ℝ) ≤ (L0 : ℝ) := (le_max_right _ _).trans hCL
+  have hL1 : 1 ≤ L0 := by
+    have : (1 : ℝ) ≤ (L0 : ℝ) := by linarith
+    exact_mod_cast this
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hL1.trans hLN
+  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+  have hJ0 : 0 ≤ J := (Finset.sum_nonneg fun _ _ => abs_nonneg _).trans hJ
+  have hκ : 0 < lq * Dr := mul_pos hlq hDr
+  have hE0 : 0 ≤ Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  obtain ⟨u, hu⟩ : ∃ u : ℕ → ℝ, ∀ n, u n = (t - Real.log (n : ℝ)) / lq := ⟨_, fun _ => rfl⟩
+  obtain ⟨G, hG⟩ : ∃ G : ℕ → ℝ, ∀ n, G n = ω (max (u n) 1) / (lq * Dr) := ⟨_, fun _ => rfl⟩
+  have hω0 : ∀ v : ℝ, 0 ≤ ω v := Decomp514a.four_density_buchstab_nonneg hω hz
+  have hω1 : ∀ v : ℝ, ω v ≤ 1 :=
+    LeanLab.ChenDoubleSieve.Wu04Functional.extended_buchstab_le_one hω hz
+  have hGM : ∀ n : ℕ, |G n| ≤ 1 / (lq * Dr) := fun n => by
+    rw [hG, abs_div, abs_of_pos hκ, abs_of_nonneg (hω0 _)]
+    exact div_le_div_of_nonneg_right (hω1 _) hκ.le
+  have hlogmono : ∀ i : ℕ, Real.log (i : ℝ) ≤ Real.log ((i + 1 : ℕ) : ℝ) := fun i => by
+    rcases Nat.eq_zero_or_pos i with rfl | hi
+    · simp
+    · exact Real.log_le_log (by exact_mod_cast hi) (by push_cast; linarith)
+  have hustep : ∀ i : ℕ, u (i + 1) ≤ u i := fun i => by
+    rw [hu, hu]
+    exact div_le_div_of_nonneg_right (by linarith [hlogmono i]) hlq.le
+  have hsub : Finset.Ioc L0 N ⊆ Finset.Icc 1 N := fun n hn => by
+    have := Finset.mem_Ioc.mp hn
+    exact Finset.mem_Icc.mpr ⟨by omega, this.2⟩
+  have hsplit : ∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+        (if P n then ω ((t - Real.log (n : ℝ)) / lq) / lq / (Dr * (n : ℝ)) else 0) =
+      ∑ n ∈ Finset.Ioc L0 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+        ((G n * (if (P n ∧ 1 ≤ u n) then (1 : ℝ) else 0)) / (n : ℝ)) := by
+    rw [← Finset.sum_subset hsub]
+    · refine Finset.sum_congr rfl fun n hn => ?_
+      congr 1
+      by_cases hP : P n
+      · by_cases hQ : 1 ≤ u n
+        · rw [if_pos hP, if_pos ⟨hP, hQ⟩, hG, max_eq_left hQ, hu]
+          field_simp
+        · rw [if_pos hP, if_neg (fun h => hQ h.2), ← hu, hz _ (not_le.mp hQ)]
+          simp
+      · rw [if_neg hP, if_neg (fun h => hP h.1)]
+        simp
+    · intro n hn hn'
+      have hn1 := Finset.mem_Icc.mp hn
+      have hnL : n ≤ L0 := by
+        by_contra h
+        exact hn' (Finset.mem_Ioc.mpr ⟨by omega, hn1.2⟩)
+      rw [if_neg (hlow n hnL)]
+      simp
+  rw [hsplit]
+  have hVG : ∑ i ∈ Finset.Ico (L0 + 1) N, |G (i + 1) - G i| ≤
+      Real.log (N : ℝ) / lq / (lq * Dr) := by
+    have hpt : ∀ i ∈ Finset.Ico (L0 + 1) N, |G (i + 1) - G i| ≤
+        (Real.log ((i + 1 : ℕ) : ℝ) - Real.log (i : ℝ)) / lq / (lq * Dr) := by
+      intro i _
+      rw [hG, hG, ← sub_div, abs_div, abs_of_pos hκ]
+      refine div_le_div_of_nonneg_right ?_ hκ.le
+      refine (Decomp514a.four_density_buchstab_lipschitz hω hz (le_max_right _ _)
+        (le_max_right _ _)).trans ?_
+      refine (abs_max_sub_max_le_abs _ _ _).trans ?_
+      rw [abs_sub_comm, abs_of_nonneg (by linarith [hustep i]), hu, hu, ← sub_div]
+      exact le_of_eq (by ring)
+    refine (Finset.sum_le_sum hpt).trans ?_
+    rw [← Finset.sum_div, ← Finset.sum_div]
+    refine div_le_div_of_nonneg_right (div_le_div_of_nonneg_right ?_ hlq.le) hκ.le
+    rcases Nat.lt_or_ge N (L0 + 1) with h | h
+    · rw [Finset.Ico_eq_empty (by omega), Finset.sum_empty]
+      exact hlogN
+    · rw [Finset.sum_Ico_sub (f := fun n : ℕ => Real.log (n : ℝ)) h]
+      have : 0 ≤ Real.log ((L0 + 1 : ℕ) : ℝ) := Real.log_nonneg (by push_cast; linarith)
+      linarith
+  have hQ := indicator_variation_anti_le_one (fun n : ℕ => 1 ≤ u n)
+    (fun i h => h.trans (hustep i)) (L0 + 1) N
+  have hS := (indicator_variation_and_le P (fun n : ℕ => 1 ≤ u n)
+    (Finset.Ico (L0 + 1) N)).trans (add_le_add hJ hQ)
+  have hM0 : (0 : ℝ) ≤ 1 / (lq * Dr) := by positivity
+  have hV := variation_mul_le G (fun n : ℕ => if (P n ∧ 1 ≤ u n) then (1 : ℝ) else 0)
+    (a := L0 + 1) (b := N) hM0 (fun n _ => hGM n)
+    (fun n _ => by
+      by_cases h : (P n ∧ 1 ≤ u n) <;> simp [h]) hVG hS
+  have hfM : ∀ n ∈ Finset.Icc (L0 + 1) N,
+      |G n * (if (P n ∧ 1 ≤ u n) then (1 : ℝ) else 0)| ≤ 1 / (lq * Dr) := by
+    intro n _
+    by_cases h : (P n ∧ 1 ≤ u n)
+    · rw [if_pos h, mul_one]
+      exact hGM n
+    · rw [if_neg h, mul_zero, abs_zero]
+      exact hM0
+  have key := hC0 L0 N ((le_max_left _ _).trans hCL) hLN
+    (fun n : ℕ => G n * (if (P n ∧ 1 ≤ u n) then (1 : ℝ) else 0)) (1 / (lq * Dr))
+    (Real.log (N : ℝ) / lq / (lq * Dr) + 1 / (lq * Dr) * (J + 1)) hM0 hfM hV
+  refine key.trans ?_
+  have hr : 0 ≤ Real.log (N : ℝ) / lq := div_nonneg hlogN hlq.le
+  have hbound : 1 / (lq * Dr) * (2 + Real.log (N : ℝ)) +
+      (Real.log (N : ℝ) / lq / (lq * Dr) + 1 / (lq * Dr) * (J + 1)) ≤
+      (2 + J + Real.log (N : ℝ) / lq) / (lq * Dr) * (2 + Real.log (N : ℝ)) := by
+    have e1 : 1 / (lq * Dr) * (2 + Real.log (N : ℝ)) +
+        (Real.log (N : ℝ) / lq / (lq * Dr) + 1 / (lq * Dr) * (J + 1)) =
+        1 / (lq * Dr) * (2 + Real.log (N : ℝ) + Real.log (N : ℝ) / lq + J + 1) := by ring
+    have e2 : (2 + J + Real.log (N : ℝ) / lq) / (lq * Dr) * (2 + Real.log (N : ℝ)) =
+        1 / (lq * Dr) * ((2 + J + Real.log (N : ℝ) / lq) * (2 + Real.log (N : ℝ))) := by ring
+    rw [e1, e2]
+    refine mul_le_mul_of_nonneg_left ?_ hM0
+    nlinarith [mul_nonneg hJ0 hlogN, mul_nonneg hr hlogN]
+  have hK0 : 0 ≤ max C0 3 := le_trans (by norm_num) (le_max_right _ _)
+  have hC0nn : 0 ≤ 1 / (lq * Dr) * (2 + Real.log (N : ℝ)) +
+      (Real.log (N : ℝ) / lq / (lq * Dr) + 1 / (lq * Dr) * (J + 1)) := by positivity
+  calc C0 * (1 / (lq * Dr) * (2 + Real.log (N : ℝ)) +
+        (Real.log (N : ℝ) / lq / (lq * Dr) + 1 / (lq * Dr) * (J + 1))) *
+        Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))
+      ≤ max C0 3 * (1 / (lq * Dr) * (2 + Real.log (N : ℝ)) +
+        (Real.log (N : ℝ) / lq / (lq * Dr) + 1 / (lq * Dr) * (J + 1))) *
+        Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hC0nn) hE0
+    _ ≤ max C0 3 * ((2 + J + Real.log (N : ℝ) / lq) / (lq * Dr) * (2 + Real.log (N : ℝ))) *
+        Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hbound hK0) hE0
+    _ = _ := by ring
+
+/-- The fibre of `four_fibre_fixed_level` summed over the other three outer variables, with the
+stretched exponential error: the analogue of `four_transfer_iterated`. -/
+private theorem four_transfer_iterated_exp (N₀ : ℝ) (hN₀ : 0 < N₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ L0 N : ℕ, C ≤ (L0 : ℝ) → L0 ≤ N → ∀ ω : ℝ → ℝ,
+      LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω →
+      LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω →
+      ∀ (cond : ℕ → ℕ → ℕ → ℕ → Prop) [∀ o1 o2 q n, Decidable (cond o1 o2 q n)]
+        (J lam μ : ℝ), 0 < lam →
+      (∀ o1 o2 q n, cond o1 o2 q n → L0 < n ∧ lam ≤ Real.log (q : ℝ)) →
+      (∀ o1 o2 q, ∑ i ∈ Finset.Ico (L0 + 1) N,
+        |(if cond o1 o2 q (i + 1) then (1 : ℝ) else 0) -
+          (if cond o1 o2 q i then (1 : ℝ) else 0)| ≤ J) →
+      ∑ o1 ∈ Finset.Icc 1 N, ∑ o2 ∈ Finset.Icc 1 N, ∑ q ∈ Finset.Icc 1 N,
+        |∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+          (if cond o1 o2 q n then
+            ω ((Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+                Real.log (q : ℝ)) / Real.log (q : ℝ) /
+              ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) else 0)| ≤
+        C * ((2 + J + Real.log (N : ℝ) / lam) / lam) * (2 + Real.log (N : ℝ)) *
+          (1 + Real.log (N : ℝ)) ^ 3 * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := by
+  obtain ⟨C, hC0, hC⟩ := four_fibre_fixed_level_exp N₀ hN₀
+  refine ⟨max C 1, le_trans hC0 (le_max_left _ _), ?_⟩
+  intro L0 N hCL hLN ω hω hz cond _ J lam μ hlam h1 hJ
+  have hL1 : (1 : ℝ) ≤ (L0 : ℝ) := (le_max_right _ _).trans hCL
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := hL1.trans (by exact_mod_cast hLN)
+  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+  have hJ0 : 0 ≤ J := (Finset.sum_nonneg fun _ _ => abs_nonneg _).trans (hJ 1 1 1)
+  have hE0 : 0 ≤ Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have hR0 : 0 ≤ (2 + J + Real.log (N : ℝ) / lam) / lam :=
+    div_nonneg (by have := div_nonneg hlogN hlam.le; linarith) hlam.le
+  have hW0 : 0 ≤ 2 + Real.log (N : ℝ) := by linarith
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = C * ((2 + J + Real.log (N : ℝ) / lam) / lam) *
+      (2 + Real.log (N : ℝ)) * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := ⟨_, rfl⟩
+  have hK0 : 0 ≤ K := by
+    rw [hK]
+    exact mul_nonneg (mul_nonneg (mul_nonneg hC0 hR0) hW0) hE0
+  have hfib : ∀ o1 ∈ Finset.Icc 1 N, ∀ o2 ∈ Finset.Icc 1 N, ∀ q ∈ Finset.Icc 1 N,
+      |∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+          (if cond o1 o2 q n then
+            ω ((Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+                Real.log (q : ℝ)) / Real.log (q : ℝ) /
+              ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) else 0)| ≤
+        K * (1 / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) := by
+    intro o1 ho1 o2 ho2 q hq
+    have ho1' : (0 : ℝ) < (o1 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho1).1
+    have ho2' : (0 : ℝ) < (o2 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho2).1
+    have hq' : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hq).1
+    have hDr : 0 < (o1 : ℝ) * (o2 : ℝ) * (q : ℝ) := by positivity
+    by_cases hex : ∃ n, cond o1 o2 q n
+    · obtain ⟨n0, hn0⟩ := hex
+      have hlq := (h1 _ _ _ _ hn0).2
+      have hlq0 : 0 < Real.log (q : ℝ) := lt_of_lt_of_le hlam hlq
+      have key := hC L0 N ((le_max_left _ _).trans hCL) hLN ω hω hz
+        (fun n => cond o1 o2 q n) J (Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))))
+        (Real.log (q : ℝ)) ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ)) hlq0 hDr
+        (fun n hn hc => by
+          have := (h1 _ _ _ _ hc).1
+          omega) (hJ o1 o2 q)
+      refine key.trans ?_
+      have h2 : Real.log (N : ℝ) / Real.log (q : ℝ) ≤ Real.log (N : ℝ) / lam :=
+        div_le_div_of_nonneg_left hlogN hlam hlq
+      have hfrac : (2 + J + Real.log (N : ℝ) / Real.log (q : ℝ)) /
+          (Real.log (q : ℝ) * ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) ≤
+          (2 + J + Real.log (N : ℝ) / lam) / lam *
+            (1 / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) := by
+        rw [div_mul_div_comm, mul_one]
+        exact div_le_div₀ (by have := div_nonneg hlogN hlam.le; linarith) (by linarith)
+          (mul_pos hlam hDr) (mul_le_mul_of_nonneg_right hlq hDr.le)
+      calc C * ((2 + J + Real.log (N : ℝ) / Real.log (q : ℝ)) /
+              (Real.log (q : ℝ) * ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ)))) *
+            (2 + Real.log (N : ℝ)) * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))
+          ≤ C * ((2 + J + Real.log (N : ℝ) / lam) / lam *
+              (1 / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ)))) *
+            (2 + Real.log (N : ℝ)) * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hfrac hC0) hW0) hE0
+        _ = K * (1 / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) := by
+            rw [hK]
+            ring
+    · have hex' : ∀ n, ¬ cond o1 o2 q n := fun n hn => hex ⟨n, hn⟩
+      rw [Finset.sum_eq_zero fun n _ => by rw [if_neg (hex' n), mul_zero], abs_zero]
+      exact mul_nonneg hK0 (by positivity)
+  have hT0 : 0 ≤ (1 + Real.log (N : ℝ)) ^ 3 := by positivity
+  calc _ ≤ ∑ o1 ∈ Finset.Icc 1 N, ∑ o2 ∈ Finset.Icc 1 N, ∑ q ∈ Finset.Icc 1 N,
+          K * (1 / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) :=
+        Finset.sum_le_sum fun o1 ho1 => Finset.sum_le_sum fun o2 ho2 =>
+          Finset.sum_le_sum fun q hq => hfib o1 ho1 o2 ho2 q hq
+    _ = K * ∑ o1 ∈ Finset.Icc 1 N, ∑ o2 ∈ Finset.Icc 1 N, ∑ q ∈ Finset.Icc 1 N,
+          1 / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ)) := by
+        simp only [Finset.mul_sum]
+    _ ≤ K * (1 + Real.log (N : ℝ)) ^ 3 :=
+        mul_le_mul_of_nonneg_left (four_triple_reciprocal N) hK0
+    _ = C * (((2 + J + Real.log (N : ℝ) / lam) / lam) * (2 + Real.log (N : ℝ)) *
+          (1 + Real.log (N : ℝ)) ^ 3 * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))) := by
+        rw [hK]
+        ring
+    _ ≤ max C 1 * (((2 + J + Real.log (N : ℝ) / lam) / lam) * (2 + Real.log (N : ℝ)) *
+          (1 + Real.log (N : ℝ)) ^ 3 * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (mul_nonneg (mul_nonneg (mul_nonneg hR0 hW0) hT0) hE0)
+    _ = _ := by ring
+
+/-- The fibre of the E4 sum along the level `p4`, with the stretched exponential error: the
+analogue of `four_fibre_level`. -/
+private theorem four_fibre_level_exp (N₀ : ℝ) (hN₀ : 0 < N₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ L0 N : ℕ, C ≤ (L0 : ℝ) → L0 ≤ N → ∀ ω : ℝ → ℝ,
+      LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω →
+      LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω →
+      ∀ (P : ℕ → Prop) [DecidablePred P] (J t τ Dr : ℝ), 0 < Dr → |t| ≤ τ →
+      (∀ n : ℕ, n ≤ L0 → ¬ P n) →
+      ∑ i ∈ Finset.Ico (L0 + 1) N,
+        |(if P (i + 1) then (1 : ℝ) else 0) - (if P i then (1 : ℝ) else 0)| ≤ J →
+      |∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+          (if P n then ω ((t - Real.log (n : ℝ)) / Real.log (n : ℝ)) / Real.log (n : ℝ) /
+            (Dr * (n : ℝ)) else 0)| ≤
+        C * ((3 + J + τ / Real.log (L0 : ℝ)) / (Real.log (L0 : ℝ) * Dr)) *
+          (2 + Real.log (N : ℝ)) * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := by
+  obtain ⟨C0, hC0⟩ := four_pnt_reciprocal_exp N₀ hN₀
+  refine ⟨max C0 3, le_trans (by norm_num) (le_max_right _ _), ?_⟩
+  intro L0 N hCL hLN ω hω hz P _ J t τ Dr hDr hτ hlow hJ
+  have hL3 : (3 : ℝ) ≤ (L0 : ℝ) := (le_max_right _ _).trans hCL
+  have hL1 : 1 ≤ L0 := by
+    have : (1 : ℝ) ≤ (L0 : ℝ) := by linarith
+    exact_mod_cast this
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hL1.trans hLN
+  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+  have hJ0 : 0 ≤ J := (Finset.sum_nonneg fun _ _ => abs_nonneg _).trans hJ
+  have hτ0 : 0 ≤ τ := (abs_nonneg t).trans hτ
+  have hlL : 0 < Real.log (L0 : ℝ) := Real.log_pos (by linarith)
+  have hκ : 0 < Real.log (L0 : ℝ) * Dr := mul_pos hlL hDr
+  have hE0 : 0 ≤ Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have hlogge : ∀ n : ℕ, L0 + 1 ≤ n → Real.log (L0 : ℝ) ≤ Real.log (n : ℝ) := fun n hn =>
+    Real.log_le_log (by linarith) (by exact_mod_cast (Nat.le_succ L0).trans hn)
+  have hlogmono : ∀ i : ℕ, Real.log (i : ℝ) ≤ Real.log ((i + 1 : ℕ) : ℝ) := fun i => by
+    rcases Nat.eq_zero_or_pos i with rfl | hi
+    · simp
+    · exact Real.log_le_log (by exact_mod_cast hi) (by push_cast; linarith)
+  obtain ⟨g2, hg2⟩ : ∃ g2 : ℕ → ℝ, ∀ n, g2 n = 1 / Real.log (n : ℝ) := ⟨_, fun _ => rfl⟩
+  obtain ⟨u, hu⟩ : ∃ u : ℕ → ℝ, ∀ n, u n = (t - Real.log (n : ℝ)) / Real.log (n : ℝ) :=
+    ⟨_, fun _ => rfl⟩
+  obtain ⟨g1, hg1⟩ : ∃ g1 : ℕ → ℝ, ∀ n, g1 n = ω (max (u n) 1) := ⟨_, fun _ => rfl⟩
+  have hω0 : ∀ v : ℝ, 0 ≤ ω v := Decomp514a.four_density_buchstab_nonneg hω hz
+  have hω1 : ∀ v : ℝ, ω v ≤ 1 :=
+    LeanLab.ChenDoubleSieve.Wu04Functional.extended_buchstab_le_one hω hz
+  have hg2pos : ∀ n : ℕ, L0 + 1 ≤ n → 0 < g2 n := fun n hn => by
+    rw [hg2]
+    exact one_div_pos.mpr (lt_of_lt_of_le hlL (hlogge n hn))
+  have hg2le : ∀ n : ℕ, L0 + 1 ≤ n → g2 n ≤ 1 / Real.log (L0 : ℝ) := fun n hn => by
+    rw [hg2]
+    exact one_div_le_one_div_of_le hlL (hlogge n hn)
+  have hg2step : ∀ i : ℕ, L0 + 1 ≤ i → g2 (i + 1) ≤ g2 i := fun i hi => by
+    rw [hg2, hg2]
+    exact one_div_le_one_div_of_le (lt_of_lt_of_le hlL (hlogge i hi)) (hlogmono i)
+  have hueq : ∀ n : ℕ, L0 + 1 ≤ n → u n = t * g2 n - 1 := fun n hn => by
+    have h0 : Real.log (n : ℝ) ≠ 0 := (lt_of_lt_of_le hlL (hlogge n hn)).ne'
+    rw [hu, hg2]
+    field_simp
+  have hVg2 : ∑ i ∈ Finset.Ico (L0 + 1) N, |g2 (i + 1) - g2 i| ≤ 1 / Real.log (L0 : ℝ) := by
+    have hpt : ∀ i ∈ Finset.Ico (L0 + 1) N, |g2 (i + 1) - g2 i| =
+        (fun n : ℕ => -g2 n) (i + 1) - (fun n : ℕ => -g2 n) i := by
+      intro i hi
+      have hi' := Finset.mem_Ico.mp hi
+      rw [abs_of_nonpos (by linarith [hg2step i hi'.1])]
+      ring
+    rw [Finset.sum_congr rfl hpt]
+    rcases Nat.lt_or_ge N (L0 + 1) with h | h
+    · rw [Finset.Ico_eq_empty (by omega), Finset.sum_empty]
+      positivity
+    · rw [Finset.sum_Ico_sub (f := fun n : ℕ => -g2 n) h]
+      have h1 := hg2pos N h
+      have h2 := hg2le (L0 + 1) le_rfl
+      linarith
+  have hVg1 : ∑ i ∈ Finset.Ico (L0 + 1) N, |g1 (i + 1) - g1 i| ≤
+      τ * (1 / Real.log (L0 : ℝ)) := by
+    have hpt : ∀ i ∈ Finset.Ico (L0 + 1) N, |g1 (i + 1) - g1 i| ≤
+        τ * |g2 (i + 1) - g2 i| := by
+      intro i hi
+      have hi' := Finset.mem_Ico.mp hi
+      rw [hg1, hg1]
+      refine (Decomp514a.four_density_buchstab_lipschitz hω hz (le_max_right _ _)
+        (le_max_right _ _)).trans ?_
+      refine (abs_max_sub_max_le_abs _ _ _).trans ?_
+      rw [hueq i hi'.1, hueq (i + 1) (by omega)]
+      have e : t * g2 (i + 1) - 1 - (t * g2 i - 1) = t * (g2 (i + 1) - g2 i) := by ring
+      rw [e, abs_mul]
+      exact mul_le_mul_of_nonneg_right hτ (abs_nonneg _)
+    refine (Finset.sum_le_sum hpt).trans ?_
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left hVg2 hτ0
+  obtain ⟨G, hG⟩ : ∃ G : ℕ → ℝ, ∀ n, G n = g2 n / Dr := ⟨_, fun _ => rfl⟩
+  have hM0 : (0 : ℝ) ≤ 1 / (Real.log (L0 : ℝ) * Dr) := by positivity
+  have hGM : ∀ n ∈ Finset.Icc (L0 + 1) N, |G n| ≤ 1 / (Real.log (L0 : ℝ) * Dr) := by
+    intro n hn
+    have hn' := (Finset.mem_Icc.mp hn).1
+    rw [hG, abs_div, abs_of_pos hDr, abs_of_pos (hg2pos n hn'), ← div_div]
+    exact div_le_div_of_nonneg_right (hg2le n hn') hDr.le
+  have hVG : ∑ i ∈ Finset.Ico (L0 + 1) N, |G (i + 1) - G i| ≤
+      1 / Real.log (L0 : ℝ) / Dr := by
+    have hpt : ∀ i ∈ Finset.Ico (L0 + 1) N, |G (i + 1) - G i| = |g2 (i + 1) - g2 i| / Dr := by
+      intro i _
+      rw [hG, hG, ← sub_div, abs_div, abs_of_pos hDr]
+    rw [Finset.sum_congr rfl hpt, ← Finset.sum_div]
+    exact div_le_div_of_nonneg_right hVg2 hDr.le
+  have hg1le : ∀ n : ℕ, |g1 n| ≤ 1 := fun n => by
+    rw [hg1, abs_of_nonneg (hω0 _)]
+    exact hω1 _
+  have hV1 := variation_mul_le G g1 (a := L0 + 1) (b := N) hM0 hGM (fun n _ => hg1le n)
+    hVG hVg1
+  have hGg1M : ∀ n ∈ Finset.Icc (L0 + 1) N, |G n * g1 n| ≤ 1 / (Real.log (L0 : ℝ) * Dr) := by
+    intro n hn
+    rw [abs_mul]
+    calc |G n| * |g1 n| ≤ 1 / (Real.log (L0 : ℝ) * Dr) * 1 :=
+          mul_le_mul (hGM n hn) (hg1le n) (abs_nonneg _) hM0
+      _ = _ := mul_one _
+  have hQ := indicator_variation_anti_le_one (fun n : ℕ => 2 * Real.log (n : ℝ) ≤ t)
+    (fun i h => by
+      have := hlogmono i
+      linarith) (L0 + 1) N
+  have hS := (indicator_variation_and_le P (fun n : ℕ => 2 * Real.log (n : ℝ) ≤ t)
+    (Finset.Ico (L0 + 1) N)).trans (add_le_add hJ hQ)
+  have hV2 := variation_mul_le (fun n : ℕ => G n * g1 n)
+    (fun n : ℕ => if (P n ∧ 2 * Real.log (n : ℝ) ≤ t) then (1 : ℝ) else 0)
+    (a := L0 + 1) (b := N) hM0 hGg1M
+    (fun n _ => by
+      by_cases h : (P n ∧ 2 * Real.log (n : ℝ) ≤ t) <;> simp [h]) hV1 hS
+  have hfM : ∀ n ∈ Finset.Icc (L0 + 1) N,
+      |G n * g1 n * (if (P n ∧ 2 * Real.log (n : ℝ) ≤ t) then (1 : ℝ) else 0)| ≤
+        1 / (Real.log (L0 : ℝ) * Dr) := by
+    intro n hn
+    by_cases h : (P n ∧ 2 * Real.log (n : ℝ) ≤ t)
+    · rw [if_pos h, mul_one]
+      exact hGg1M n hn
+    · rw [if_neg h, mul_zero, abs_zero]
+      exact hM0
+  have hsub : Finset.Ioc L0 N ⊆ Finset.Icc 1 N := fun n hn => by
+    have := Finset.mem_Ioc.mp hn
+    exact Finset.mem_Icc.mpr ⟨by omega, this.2⟩
+  have hsplit : ∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+        (if P n then ω ((t - Real.log (n : ℝ)) / Real.log (n : ℝ)) / Real.log (n : ℝ) /
+          (Dr * (n : ℝ)) else 0) =
+      ∑ n ∈ Finset.Ioc L0 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+        ((G n * g1 n * (if (P n ∧ 2 * Real.log (n : ℝ) ≤ t) then (1 : ℝ) else 0)) /
+          (n : ℝ)) := by
+    rw [← Finset.sum_subset hsub]
+    · refine Finset.sum_congr rfl fun n hn => ?_
+      have hn' := Finset.mem_Ioc.mp hn
+      have hln : 0 < Real.log (n : ℝ) := lt_of_lt_of_le hlL (hlogge n (by omega))
+      have hQiff : 2 * Real.log (n : ℝ) ≤ t ↔ 1 ≤ u n := by
+        rw [hu, le_div_iff₀ hln]
+        constructor <;> intro h <;> linarith
+      congr 1
+      by_cases hP : P n
+      · by_cases hQ : 2 * Real.log (n : ℝ) ≤ t
+        · rw [if_pos hP, if_pos ⟨hP, hQ⟩, hG, hg1, hg2, max_eq_left (hQiff.mp hQ), hu]
+          field_simp
+        · have hu1 : u n < 1 := not_le.mp (fun h => hQ (hQiff.mpr h))
+          rw [if_pos hP, if_neg (fun h => hQ h.2), ← hu, hz _ hu1]
+          simp
+      · rw [if_neg hP, if_neg (fun h => hP h.1)]
+        simp
+    · intro n hn hn'
+      have hn1 := Finset.mem_Icc.mp hn
+      have hnL : n ≤ L0 := by
+        by_contra h
+        exact hn' (Finset.mem_Ioc.mpr ⟨by omega, hn1.2⟩)
+      rw [if_neg (hlow n hnL)]
+      simp
+  rw [hsplit]
+  have key := hC0 L0 N ((le_max_left _ _).trans hCL) hLN
+    (fun n : ℕ => G n * g1 n * (if (P n ∧ 2 * Real.log (n : ℝ) ≤ t) then (1 : ℝ) else 0))
+    (1 / (Real.log (L0 : ℝ) * Dr))
+    (1 / Real.log (L0 : ℝ) / Dr + 1 / (Real.log (L0 : ℝ) * Dr) * (τ * (1 / Real.log (L0 : ℝ))) +
+      1 / (Real.log (L0 : ℝ) * Dr) * (J + 1)) hM0 hfM hV2
+  refine key.trans ?_
+  have hr : 0 ≤ τ / Real.log (L0 : ℝ) := div_nonneg hτ0 hlL.le
+  have hbound : 1 / (Real.log (L0 : ℝ) * Dr) * (2 + Real.log (N : ℝ)) +
+      (1 / Real.log (L0 : ℝ) / Dr +
+        1 / (Real.log (L0 : ℝ) * Dr) * (τ * (1 / Real.log (L0 : ℝ))) +
+        1 / (Real.log (L0 : ℝ) * Dr) * (J + 1)) ≤
+      (3 + J + τ / Real.log (L0 : ℝ)) / (Real.log (L0 : ℝ) * Dr) *
+        (2 + Real.log (N : ℝ)) := by
+    have e1 : 1 / (Real.log (L0 : ℝ) * Dr) * (2 + Real.log (N : ℝ)) +
+        (1 / Real.log (L0 : ℝ) / Dr +
+          1 / (Real.log (L0 : ℝ) * Dr) * (τ * (1 / Real.log (L0 : ℝ))) +
+          1 / (Real.log (L0 : ℝ) * Dr) * (J + 1)) =
+        1 / (Real.log (L0 : ℝ) * Dr) *
+          (2 + Real.log (N : ℝ) + 1 + τ / Real.log (L0 : ℝ) + J + 1) := by
+      field_simp
+      ring
+    have e2 : (3 + J + τ / Real.log (L0 : ℝ)) / (Real.log (L0 : ℝ) * Dr) *
+        (2 + Real.log (N : ℝ)) =
+        1 / (Real.log (L0 : ℝ) * Dr) *
+          ((3 + J + τ / Real.log (L0 : ℝ)) * (2 + Real.log (N : ℝ))) := by ring
+    rw [e1, e2]
+    refine mul_le_mul_of_nonneg_left ?_ hM0
+    nlinarith [mul_nonneg hJ0 hlogN, mul_nonneg hr hlogN]
+  have hK0 : 0 ≤ max C0 3 := le_trans (by norm_num) (le_max_right _ _)
+  have hC0nn : 0 ≤ 1 / (Real.log (L0 : ℝ) * Dr) * (2 + Real.log (N : ℝ)) +
+      (1 / Real.log (L0 : ℝ) / Dr +
+        1 / (Real.log (L0 : ℝ) * Dr) * (τ * (1 / Real.log (L0 : ℝ))) +
+        1 / (Real.log (L0 : ℝ) * Dr) * (J + 1)) := by positivity
+  calc C0 * (1 / (Real.log (L0 : ℝ) * Dr) * (2 + Real.log (N : ℝ)) +
+        (1 / Real.log (L0 : ℝ) / Dr +
+          1 / (Real.log (L0 : ℝ) * Dr) * (τ * (1 / Real.log (L0 : ℝ))) +
+          1 / (Real.log (L0 : ℝ) * Dr) * (J + 1))) *
+        Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))
+      ≤ max C0 3 * (1 / (Real.log (L0 : ℝ) * Dr) * (2 + Real.log (N : ℝ)) +
+        (1 / Real.log (L0 : ℝ) / Dr +
+          1 / (Real.log (L0 : ℝ) * Dr) * (τ * (1 / Real.log (L0 : ℝ))) +
+          1 / (Real.log (L0 : ℝ) * Dr) * (J + 1))) *
+        Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hC0nn) hE0
+    _ ≤ max C0 3 * ((3 + J + τ / Real.log (L0 : ℝ)) / (Real.log (L0 : ℝ) * Dr) *
+        (2 + Real.log (N : ℝ))) * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hbound hK0) hE0
+    _ = _ := by ring
+
+/-- The fibre of `four_fibre_level` summed over the other three outer variables, with the
+stretched exponential error: the analogue of `four_transfer_iterated_level`. -/
+private theorem four_transfer_iterated_level_exp (N₀ : ℝ) (hN₀ : 0 < N₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ L0 N : ℕ, C ≤ (L0 : ℝ) → L0 ≤ N → ∀ ω : ℝ → ℝ,
+      LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω →
+      LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω →
+      ∀ (cond : ℕ → ℕ → ℕ → ℕ → Prop) [∀ o1 o2 o3 n, Decidable (cond o1 o2 o3 n)]
+        (J μ : ℝ), 1 ≤ μ → μ ≤ (N : ℝ) →
+      (∀ o1 o2 o3 n, cond o1 o2 o3 n → L0 < n) →
+      (∀ o1 o2 o3, ∑ i ∈ Finset.Ico (L0 + 1) N,
+        |(if cond o1 o2 o3 (i + 1) then (1 : ℝ) else 0) -
+          (if cond o1 o2 o3 i then (1 : ℝ) else 0)| ≤ J) →
+      ∑ o1 ∈ Finset.Icc 1 N, ∑ o2 ∈ Finset.Icc 1 N, ∑ o3 ∈ Finset.Icc 1 N,
+        |∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+          (if cond o1 o2 o3 n then
+            ω ((Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))) - Real.log (n : ℝ)) /
+                Real.log (n : ℝ)) / Real.log (n : ℝ) /
+              ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) * (n : ℝ)) else 0)| ≤
+        C * ((3 + J + 4 * Real.log (N : ℝ) / Real.log (L0 : ℝ)) / Real.log (L0 : ℝ)) *
+          (2 + Real.log (N : ℝ)) * (1 + Real.log (N : ℝ)) ^ 3 *
+          Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := by
+  obtain ⟨C, hC0, hC⟩ := four_fibre_level_exp N₀ hN₀
+  refine ⟨max C 3, le_trans hC0 (le_max_left _ _), ?_⟩
+  intro L0 N hCL hLN ω hω hz cond _ J μ hμ1 hμN h1 hJ
+  have hL3 : (3 : ℝ) ≤ (L0 : ℝ) := (le_max_right _ _).trans hCL
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by linarith
+  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+  have hlL : 0 < Real.log (L0 : ℝ) := Real.log_pos (by linarith)
+  have hJ0 : 0 ≤ J := (Finset.sum_nonneg fun _ _ => abs_nonneg _).trans (hJ 1 1 1)
+  have hE0 : 0 ≤ Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have hR0 : 0 ≤ (3 + J + 4 * Real.log (N : ℝ) / Real.log (L0 : ℝ)) / Real.log (L0 : ℝ) :=
+    div_nonneg (by
+      have := div_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hlogN) hlL.le
+      linarith) hlL.le
+  have hW0 : 0 ≤ 2 + Real.log (N : ℝ) := by linarith
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = C *
+      ((3 + J + 4 * Real.log (N : ℝ) / Real.log (L0 : ℝ)) / Real.log (L0 : ℝ)) *
+      (2 + Real.log (N : ℝ)) * Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ)) := ⟨_, rfl⟩
+  have hK0 : 0 ≤ K := by
+    rw [hK]
+    exact mul_nonneg (mul_nonneg (mul_nonneg hC0 hR0) hW0) hE0
+  have hlogμ0 : 0 ≤ Real.log μ := Real.log_nonneg hμ1
+  have hlogμN : Real.log μ ≤ Real.log (N : ℝ) := Real.log_le_log (by linarith) hμN
+  have hfib : ∀ o1 ∈ Finset.Icc 1 N, ∀ o2 ∈ Finset.Icc 1 N, ∀ o3 ∈ Finset.Icc 1 N,
+      |∑ n ∈ Finset.Icc 1 N, (primeWeight n - 1 / Real.log (n : ℝ)) *
+          (if cond o1 o2 o3 n then
+            ω ((Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))) - Real.log (n : ℝ)) /
+                Real.log (n : ℝ)) / Real.log (n : ℝ) /
+              ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) * (n : ℝ)) else 0)| ≤
+        K * (1 / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))) := by
+    intro o1 ho1 o2 ho2 o3 ho3
+    have hb : ∀ o ∈ Finset.Icc 1 N, (1 : ℝ) ≤ (o : ℝ) ∧ Real.log (o : ℝ) ≤ Real.log (N : ℝ) ∧
+        0 ≤ Real.log (o : ℝ) := fun o ho => by
+      have ho' := Finset.mem_Icc.mp ho
+      have h1o : (1 : ℝ) ≤ (o : ℝ) := by exact_mod_cast ho'.1
+      exact ⟨h1o, Real.log_le_log (by linarith) (by exact_mod_cast ho'.2), Real.log_nonneg h1o⟩
+    obtain ⟨p1, q1, r1⟩ := hb o1 ho1
+    obtain ⟨p2, q2, r2⟩ := hb o2 ho2
+    obtain ⟨p3, q3, r3⟩ := hb o3 ho3
+    have hDr : 0 < (o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) := by positivity
+    have ht : |Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ)))| ≤ 4 * Real.log (N : ℝ) := by
+      rw [Real.log_div (by linarith) hDr.ne', Real.log_mul (by positivity) (by positivity),
+        Real.log_mul (by positivity) (by positivity), abs_le]
+      constructor <;> linarith
+    have key := hC L0 N ((le_max_left _ _).trans hCL) hLN ω hω hz
+      (fun n => cond o1 o2 o3 n) J (Real.log (μ / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))))
+      (4 * Real.log (N : ℝ)) ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ)) hDr ht
+      (fun n hn hc => by
+        have := h1 _ _ _ _ hc
+        omega) (hJ o1 o2 o3)
+    refine key.trans (le_of_eq ?_)
+    rw [hK]
+    field_simp
+  have hT0 : 0 ≤ (1 + Real.log (N : ℝ)) ^ 3 := by positivity
+  calc _ ≤ ∑ o1 ∈ Finset.Icc 1 N, ∑ o2 ∈ Finset.Icc 1 N, ∑ o3 ∈ Finset.Icc 1 N,
+          K * (1 / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))) :=
+        Finset.sum_le_sum fun o1 ho1 => Finset.sum_le_sum fun o2 ho2 =>
+          Finset.sum_le_sum fun o3 ho3 => hfib o1 ho1 o2 ho2 o3 ho3
+    _ = K * ∑ o1 ∈ Finset.Icc 1 N, ∑ o2 ∈ Finset.Icc 1 N, ∑ o3 ∈ Finset.Icc 1 N,
+          1 / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ)) := by
+        simp only [Finset.mul_sum]
+    _ ≤ K * (1 + Real.log (N : ℝ)) ^ 3 :=
+        mul_le_mul_of_nonneg_left (four_triple_reciprocal N) hK0
+    _ = C * (((3 + J + 4 * Real.log (N : ℝ) / Real.log (L0 : ℝ)) / Real.log (L0 : ℝ)) *
+          (2 + Real.log (N : ℝ)) * (1 + Real.log (N : ℝ)) ^ 3 *
+          Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))) := by
+        rw [hK]
+        ring
+    _ ≤ max C 3 * (((3 + J + 4 * Real.log (N : ℝ) / Real.log (L0 : ℝ)) / Real.log (L0 : ℝ)) *
+          (2 + Real.log (N : ℝ)) * (1 + Real.log (N : ℝ)) ^ 3 *
+          Real.exp (-N₀ * Real.log (L0 : ℝ) ^ (1 / 3 : ℝ))) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (mul_nonneg (mul_nonneg (mul_nonneg hR0 hW0) hT0) hE0)
+    _ = _ := by ring
+
+/-- `(27 L)^(1/3) = 3 L^(1/3)`, the cube root form used to convert `log x ≤ 27 log L0`. -/
+private theorem rpow_three_cube {L : ℝ} (hL : 0 ≤ L) :
+    ((3 : ℝ) ^ (3 : ℕ) * L) ^ (1 / 3 : ℝ) = 3 * L ^ (1 / 3 : ℝ) := by
+  have h3 : ((3 : ℝ) ^ (3 : ℕ)) ^ (1 / 3 : ℝ) = 3 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 3)]
+    norm_num
+  rw [Real.mul_rpow (by positivity) hL, h3]
+
+/-- If `λ ≤ 27 L` then `exp (-(N+5) λ^(1/3))` is at most `exp (-(3(N+5)) L^(1/3))`: the
+trade of a power of the scale for the cube root exponent. -/
+private theorem exp_cbrt_absorb {lam L N₀ : ℝ} (hl : 0 ≤ lam) (hL : 0 ≤ L) (h : lam ≤ 27 * L)
+    (hN : 0 ≤ N₀) :
+    Real.exp (-(3 * (N₀ + 5)) * L ^ (1 / 3 : ℝ)) ≤
+      Real.exp (-(N₀ + 5) * lam ^ (1 / 3 : ℝ)) := by
+  refine Real.exp_le_exp.mpr ?_
+  have h1 : lam ^ (1 / 3 : ℝ) ≤ 3 * L ^ (1 / 3 : ℝ) := by
+    have h2 : lam ^ (1 / 3 : ℝ) ≤ (27 * L) ^ (1 / 3 : ℝ) := Real.rpow_le_rpow hl h (by norm_num)
+    have h3 : (27 : ℝ) = (3 : ℝ) ^ (3 : ℕ) := by norm_num
+    rw [h3, rpow_three_cube hL] at h2
+    exact h2
+  have h4 : ((N₀ + 5) : ℝ) * lam ^ (1 / 3 : ℝ) ≤ 3 * (N₀ + 5) * L ^ (1 / 3 : ℝ) := by
+    have h5 := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ N₀ + 5)
+    linarith
+  linarith
+
+/-- `exp (-log x / 20)` is at most `exp (-(N+5) (log x)^(1/3))` beyond a threshold: the power
+saving `Y^(-1/10)` of `four_cofactor_block` dominates the cube root exponent. -/
+private theorem exp_linear_absorb (N₀ : ℝ) (hN₀ : 0 < N₀) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, C ≤ x →
+      Real.exp (-(Real.log x) / 20) ≤
+        Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) := by
+  refine ⟨Real.exp (max 2 (((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) + 1)), by positivity, fun x hx => ?_⟩
+  have hX0 : 0 < x := lt_of_lt_of_le (Real.exp_pos _) hx
+  have hL2 : 2 ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos _) hx
+    rw [Real.log_exp] at h
+    have h2 : (2 : ℝ) ≤ max 2 (((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) + 1) := le_max_left _ _
+    linarith
+  have hL0 : 0 < Real.log x := by linarith
+  have hLk : (20 * (N₀ + 5)) ^ (3 / 2 : ℝ) ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos _) hx
+    rw [Real.log_exp] at h
+    have h2 : ((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) + 1 ≤
+        max 2 (((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) + 1) := le_max_right _ _
+    linarith
+  have hbase : (0 : ℝ) ≤ 20 * (N₀ + 5) := by linarith
+  have hpow : 20 * (N₀ + 5) ≤ Real.log x ^ (2 / 3 : ℝ) := by
+    have h1 : ((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) ^ (2 / 3 : ℝ) ≤
+        (Real.log x) ^ (2 / 3 : ℝ) := Real.rpow_le_rpow (Real.rpow_nonneg hbase _) hLk (by norm_num)
+    have h2 : ((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) ^ (2 / 3 : ℝ) = 20 * (N₀ + 5) := by
+      rw [← Real.rpow_mul hbase]
+      norm_num
+    rwa [h2] at h1
+  have h3 : Real.log x ^ (2 / 3 : ℝ) * Real.log x ^ (1 / 3 : ℝ) = Real.log x := by
+    rw [← Real.rpow_add hL0]
+    norm_num
+  refine Real.exp_le_exp.mpr ?_
+  have hmul := mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hL0.le (1 / 3 : ℝ))
+  rw [h3] at hmul
+  linarith
+
+set_option maxHeartbeats 2000000 in
+/-- The scales of the partial summation in one outer prime, at the stretched exponential
+strength: the analogue of `four_transfer_scales`, with `log x ^ (-A)` replaced by
+`exp (-N (log x)^(1/3))`. The geometric facts are those of `four_transfer_scales`; the two
+absorption inequalities trade the fixed log powers of `N` and the weaker exponent at `L0` for the
+exponent at `x`, `exp (-(3(N+5)) (log L0)^(1/3)) ≤ exp (-(N+5) (log x)^(1/3))` by
+`log L0 ≥ log x / 20` and `exp_cbrt_absorb`. -/
+private theorem four_transfer_scales_exp {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8)
+    (N₀ : ℝ) (hN₀ : 0 < N₀) (K : ℝ) (hK0 : 0 ≤ K) :
+    ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
+      1 ≤ x ∧ K ≤ ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ∧
+      ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ ∧
+      10 ≤ Real.log (scaleZ ε x) ∧
+      (∀ n : ℕ, Real.log (scaleZ ε x) / 10 ≤ Real.log (n : ℝ) →
+        ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ < n) ∧
+      8 * (K * ((2 + 603 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+              (Real.log (scaleZ ε x) / 10)) / (Real.log (scaleZ ε x) / 10)) *
+          (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+          (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+          Real.exp (-(3 * (N₀ + 5)) *
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ))) ≤
+        C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) ∧
+      8 * (K * ((3 + 603 + 4 * Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+              Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ)) /
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ)) *
+          (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+          (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+          Real.exp (-(3 * (N₀ + 5)) *
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ))) ≤
+        C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  obtain ⟨CL, hCL, hLX⟩ := log_pow_mul_exp_le N₀ 4
+  set Cbig : ℝ := max (max (max (max ((4 : ℝ) ^ 200) (K ^ 20)) (max (Real.exp 20) CL))
+      (Real.exp (((20 * (N₀ + 5)) ^ (3 / 2 : ℝ)) + 2))) (5488 * K + 1) with hCbig
+  have hC4 : (4 : ℝ) ^ 200 ≤ Cbig := by
+    rw [hCbig]
+    exact (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans
+      (le_max_left _ _)))
+  have hCK20 : K ^ 20 ≤ Cbig := by
+    rw [hCbig]
+    exact (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans
+      (le_max_left _ _)))
+  have hCxe : Real.exp 20 ≤ Cbig := by
+    rw [hCbig]
+    exact (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans
+      (le_max_left _ _)))
+  have hCCL : CL ≤ Cbig := by
+    rw [hCbig]
+    exact (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans
+      (le_max_left _ _)))
+  have hCf : 5488 * K + 1 ≤ Cbig := by
+    rw [hCbig]
+    exact le_max_right _ _
+  refine ⟨Cbig, fun x hx => ?_⟩
+  have h4 : (4 : ℝ) ^ 200 ≤ x := hC4.trans hx
+  have hK20 : K ^ 20 ≤ x := hCK20.trans hx
+  have hxe : Real.exp 20 ≤ x := hCxe.trans hx
+  have hCLx : CL ≤ x := hCCL.trans hx
+  have hx1 : (1 : ℝ) ≤ x := le_trans (one_le_pow₀ (by norm_num)) h4
+  have hxpos : 0 < x := by linarith
+  have hl20 : 20 ≤ Real.log x := (Real.le_log_iff_exp_le hxpos).mpr hxe
+  have hlpos : 0 < Real.log x := by linarith
+  have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hxpos _
+  have hlY : Real.log (x ^ (11 / 20 + ε)) = (11 / 20 + ε) * Real.log x := Real.log_rpow hxpos _
+  have hl4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
+  have hlZ : Real.log (scaleZ ε x) = Real.log 4 + (11 / 20 + ε) * Real.log x := by
+    unfold scaleZ shortY
+    rw [Real.log_mul (by norm_num) hYpos.ne', hlY]
+  have hprod : (11 / 20 + ε) * Real.log x = 11 / 20 * Real.log x + ε * Real.log x := by ring
+  have hεl : 0 ≤ ε * Real.log x := mul_nonneg hε.le hlpos.le
+  have hεl2 : ε * Real.log x ≤ 1 / 20 * Real.log x :=
+    mul_le_mul_of_nonneg_right (by norm_num at hε8 ⊢; linarith) hlpos.le
+  have hlZ10 : 10 ≤ Real.log (scaleZ ε x) := by
+    rw [hlZ]
+    linarith
+  have hlZpos : 0 < Real.log (scaleZ ε x) := by linarith
+  have hx200 : (4 : ℝ) ≤ x ^ (1 / 200 : ℝ) := by
+    calc (4 : ℝ) = ((4 : ℝ) ^ (200 : ℕ)) ^ (1 / 200 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+          norm_num
+      _ ≤ x ^ (1 / 200 : ℝ) := Real.rpow_le_rpow (by positivity) h4 (by norm_num)
+  have hx20 : (1 : ℝ) ≤ x ^ (1 / 20 : ℝ) := Real.one_le_rpow hx1 (by norm_num)
+  have hPsplit : x ^ (11 / 200 : ℝ) = x ^ (1 / 20 : ℝ) * x ^ (1 / 200 : ℝ) := by
+    rw [← Real.rpow_add hxpos]
+    norm_num
+  have hP4 : 4 * x ^ (1 / 20 : ℝ) ≤ x ^ (11 / 200 : ℝ) := by
+    rw [hPsplit]
+    nlinarith
+  have hPpos : 0 < x ^ (11 / 200 : ℝ) := Real.rpow_pos_of_pos hxpos _
+  have hL0le : ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ≤ x ^ (11 / 200 : ℝ) / 2 :=
+    Nat.floor_le (by positivity)
+  have hL0gt : x ^ (11 / 200 : ℝ) / 2 < ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) + 1 :=
+    Nat.lt_floor_add_one _
+  have hL0big : x ^ (1 / 20 : ℝ) ≤ ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := by linarith
+  have hKx : K ≤ x ^ (1 / 20 : ℝ) := by
+    by_contra h
+    have h' := not_le.mp h
+    have h1 : (x ^ (1 / 20 : ℝ)) ^ (20 : ℕ) < K ^ 20 :=
+      pow_lt_pow_left₀ h' (by positivity) (by norm_num)
+    have e : (x ^ (1 / 20 : ℝ)) ^ (20 : ℕ) = x := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hxpos.le]
+      norm_num
+    linarith
+  clear h4 hK20 hx hxe
+  have hPY : x ^ (11 / 200 : ℝ) ≤ x ^ (11 / 20 + ε) :=
+    Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+  have hL0N : ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ :=
+    Nat.floor_mono (by linarith)
+  have hNle : ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) ≤ 2 * x ^ (11 / 20 + ε) :=
+    Nat.floor_le (by positivity)
+  have hN1 : (1 : ℝ) ≤ ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) :=
+    (hx20.trans hL0big).trans (by exact_mod_cast hL0N)
+  have hlogN0 : 0 ≤ Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) := Real.log_nonneg hN1
+  have hlogNZ : Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) ≤ Real.log (scaleZ ε x) := by
+    refine Real.log_le_log (by linarith) ?_
+    unfold scaleZ shortY
+    linarith
+  have hlogNx : Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) ≤
+      Real.log 2 + (11 / 20 + ε) * Real.log x := by
+    have h1 := Real.log_le_log (by linarith) hNle
+    rwa [Real.log_mul (by norm_num) hYpos.ne', hlY] at h1
+  have hlog2 : Real.log 2 ≤ 1 := by
+    have := Real.log_two_lt_d9
+    linarith
+  have hW : 2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) ≤ Real.log x := by linarith
+  have hT : 1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) ≤ Real.log x := by linarith
+  refine ⟨hx1, hKx.trans hL0big, hL0N, hlZ10, ?_, ?_, ?_⟩
+  · intro n hn
+    have hn0 : n ≠ 0 := by
+      rintro rfl
+      simp only [Nat.cast_zero, Real.log_zero] at hn
+      linarith
+    have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn0
+    have hPn : x ^ (11 / 200 : ℝ) ≤ (n : ℝ) := by
+      rw [Real.rpow_def_of_pos hxpos, ← Real.exp_log hnpos]
+      refine Real.exp_le_exp.mpr ?_
+      rw [hlZ] at hn
+      linarith
+    have : ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) < (n : ℝ) := by linarith
+    exact_mod_cast this
+  · have hlam : (1 : ℝ) ≤ Real.log (scaleZ ε x) / 10 := by linarith
+    have hlam0 : (0 : ℝ) < Real.log (scaleZ ε x) / 10 := by linarith
+    have hr : Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) / (Real.log (scaleZ ε x) / 10) ≤ 10 := by
+      rw [div_le_iff₀ hlam0]
+      linarith
+    have hr0 : 0 ≤ Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) / (Real.log (scaleZ ε x) / 10) :=
+      div_nonneg hlogN0 hlam0.le
+    have hR : (2 + 603 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+        (Real.log (scaleZ ε x) / 10)) / (Real.log (scaleZ ε x) / 10) ≤ 615 := by
+      rw [div_le_iff₀ hlam0]
+      linarith
+    have hR0 : 0 ≤ (2 + 603 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+        (Real.log (scaleZ ε x) / 10)) / (Real.log (scaleZ ε x) / 10) :=
+      div_nonneg (by linarith) hlam0.le
+    -- the trade of the exponent at `L0` for the exponent at `x`
+    have hlogL0 : 1 / 20 * Real.log x ≤
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := by
+      have hg : Real.log (x ^ (1 / 20 : ℝ)) = 1 / 20 * Real.log x := Real.log_rpow hxpos _
+      rw [← hg]
+      exact Real.log_le_log (by linarith) hL0big
+    have hLpos : 0 < Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := by linarith
+    have hSb : Real.exp (-(3 * (N₀ + 5)) *
+          Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)) ≤
+        Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) :=
+      exp_cbrt_absorb hlpos.le hLpos.le (by linarith) hN₀.le
+    have hE0 : 0 ≤ Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+    have hEM0 : 0 ≤ Real.exp (-(3 * (N₀ + 5)) *
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+    have hW0 : 0 ≤ 2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) := by linarith
+    have hT0 : 0 ≤ 1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) := by linarith
+    have hpow4 : Real.log x ^ (4 : ℕ) * Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) ≤
+        Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+      have h := hLX x hCLx
+      refine le_trans ?_ h
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      refine Real.exp_le_exp.mpr ?_
+      have hL3 : (0 : ℝ) ≤ Real.log x ^ (1 / 3 : ℝ) := Real.rpow_nonneg hlpos.le _
+      nlinarith
+    have fin : ∀ R : ℝ, 0 ≤ R → R ≤ 615 →
+        8 * (K * R * (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+          (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+          Real.exp (-(3 * (N₀ + 5)) *
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ))) ≤
+          4920 * K * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+      intro R _ hR615
+      have m1 := mul_le_mul_of_nonneg_left hR615 hK0
+      have m2 := mul_le_mul m1 hW hW0 (mul_nonneg hK0 (by norm_num))
+      have m3 := mul_le_mul m2 (pow_le_pow_left₀ hT0 hT 3) (pow_nonneg hT0 3)
+        (mul_nonneg (mul_nonneg hK0 (by norm_num)) hlpos.le)
+      have m4 := mul_le_mul m3 hSb hEM0
+        (mul_nonneg (mul_nonneg (mul_nonneg hK0 (by norm_num)) hlpos.le) (pow_nonneg hlpos.le 3))
+      have hgroup : K * 615 * Real.log x * Real.log x ^ 3 *
+            Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) =
+          K * 615 * (Real.log x ^ (4 : ℕ) * Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ))) := by
+        ring
+      have step : 8 * (K * R * (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+          (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+          Real.exp (-(3 * (N₀ + 5)) *
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ))) ≤
+          8 * (K * 615 * (Real.log x ^ (4 : ℕ) *
+            Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)))) := by
+        rw [← hgroup]
+        exact mul_le_mul_of_nonneg_left m4 (by norm_num)
+      refine step.trans ?_
+      have m5 := mul_le_mul_of_nonneg_left hpow4 (by positivity : (0 : ℝ) ≤ K * 615)
+      calc 8 * (K * 615 * (Real.log x ^ (4 : ℕ) *
+            Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ))))
+          ≤ 8 * (K * 615 * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) := by
+            linarith [m5]
+        _ = 4920 * K * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by ring
+    have hCK : 4920 * K ≤ Cbig := by
+      have := hCf
+      nlinarith [hK0]
+    exact (fin _ hR0 hR).trans (mul_le_mul_of_nonneg_right hCK hE0)
+  · have hg20 : Real.log (x ^ (1 / 20 : ℝ)) = 1 / 20 * Real.log x := Real.log_rpow hxpos _
+    have hlogL0 : 1 / 20 * Real.log x ≤
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := by
+      rw [← hg20]
+      exact Real.log_le_log (by linarith) hL0big
+    have hlam0 : (0 : ℝ) < Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := by linarith
+    have hr2 : 4 * Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ≤ 80 := by
+      rw [div_le_iff₀ hlam0]
+      linarith
+    have hr20 : 0 ≤ 4 * Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := div_nonneg (by linarith) hlam0.le
+    have hR2 : (3 + 603 + 4 * Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ)) /
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ≤ 686 := by
+      rw [div_le_iff₀ hlam0]
+      linarith
+    have hR20 : 0 ≤ (3 + 603 + 4 * Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ)) /
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := div_nonneg (by linarith) hlam0.le
+    have hLpos : 0 < Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) := hlam0
+    have hSb : Real.exp (-(3 * (N₀ + 5)) *
+          Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)) ≤
+        Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) :=
+      exp_cbrt_absorb hlpos.le hLpos.le (by linarith) hN₀.le
+    have hE0 : 0 ≤ Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+    have hEM0 : 0 ≤ Real.exp (-(3 * (N₀ + 5)) *
+        Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+    have hW0 : 0 ≤ 2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) := by linarith
+    have hT0 : 0 ≤ 1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) := by linarith
+    have hpow4 : Real.log x ^ (4 : ℕ) * Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) ≤
+        Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+      have h := hLX x hCLx
+      refine le_trans ?_ h
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      refine Real.exp_le_exp.mpr ?_
+      have hL3 : (0 : ℝ) ≤ Real.log x ^ (1 / 3 : ℝ) := Real.rpow_nonneg hlpos.le _
+      nlinarith
+    have fin : ∀ R : ℝ, 0 ≤ R → R ≤ 686 →
+        8 * (K * R * (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+          (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+          Real.exp (-(3 * (N₀ + 5)) *
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ))) ≤
+          5488 * K * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+      intro R _ hR686
+      have m1 := mul_le_mul_of_nonneg_left hR686 hK0
+      have m2 := mul_le_mul m1 hW hW0 (mul_nonneg hK0 (by norm_num))
+      have m3 := mul_le_mul m2 (pow_le_pow_left₀ hT0 hT 3) (pow_nonneg hT0 3)
+        (mul_nonneg (mul_nonneg hK0 (by norm_num)) hlpos.le)
+      have m4 := mul_le_mul m3 hSb hEM0
+        (mul_nonneg (mul_nonneg (mul_nonneg hK0 (by norm_num)) hlpos.le) (pow_nonneg hlpos.le 3))
+      have hgroup : K * 686 * Real.log x * Real.log x ^ 3 *
+            Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) =
+          K * 686 * (Real.log x ^ (4 : ℕ) * Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ))) := by
+        ring
+      have step : 8 * (K * R * (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+          (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+          Real.exp (-(3 * (N₀ + 5)) *
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ))) ≤
+          8 * (K * 686 * (Real.log x ^ (4 : ℕ) *
+            Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)))) := by
+        rw [← hgroup]
+        exact mul_le_mul_of_nonneg_left m4 (by norm_num)
+      refine step.trans ?_
+      have m5 := mul_le_mul_of_nonneg_left hpow4 (by positivity : (0 : ℝ) ≤ K * 686)
+      calc 8 * (K * 686 * (Real.log x ^ (4 : ℕ) *
+            Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ))))
+          ≤ 8 * (K * 686 * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) := by
+            linarith [m5]
+        _ = 5488 * K * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by ring
+    have hCge : 5488 * K ≤ Cbig := by
+      have := hCf
+      linarith
+    calc 8 * (K * ((3 + 603 + 4 * Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) /
+            Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ)) /
+          Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ)) *
+        (2 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) *
+        (1 + Real.log ((⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ)) ^ 3 *
+        Real.exp (-(3 * (N₀ + 5)) *
+          Real.log ((⌊x ^ (11 / 200 : ℝ) / 2⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)))
+        ≤ 5488 * K * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := fin _ hR20 hR2
+      _ ≤ Cbig * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) :=
+          mul_le_mul_of_nonneg_right hCge hE0
+
+/-- Partial summation in the outer prime `p1` of the E4 sum at one point `m` of `J` with the
+stretched exponential error: the analogue of `four_transfer_p1`, obtained from
+`four_transfer_iterated_exp` and `four_transfer_scales_exp` by the same telescoping. -/
+private theorem four_transfer_p1_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      ∀ a2 a3 a4 : ℕ → ℝ, (∀ n, |a2 n| ≤ 2) → (∀ n, |a3 n| ≤ 2) → (∀ n, |a4 n| ≤ 2) →
+      |∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          (primeWeight i.1 - 1 / Real.log (i.1 : ℝ)) * a2 i.2.1 * a3 i.2.2.1 * a4 i.2.2.2 *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))| ≤ C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨K, hK0, happ⟩ := four_transfer_iterated_exp (3 * (N₀ + 5)) (by positivity)
+  obtain ⟨C, hC⟩ := four_transfer_scales_exp hε hε8 N₀ hN₀ K hK0
+  refine ⟨C, fun x hx m hm1 hm2 a2 a3 a4 hb1 hb2 hb3 => ?_⟩
+  obtain ⟨hx1, s1, s2, s3, s4, sfin, -⟩ := hC x hx
+  have hlZ0 : 0 < Real.log (scaleZ ε x) := by linarith
+  have hZ1 : 1 < scaleZ ε x := (scaleZ_rpow_ge hε hε8 hx1).2
+  have hmono : Monotone (expo ε x) := four_expo_monotone hZ1
+  have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (Nat.zero_le _).trans_lt hm1
+  have key := happ ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ ⌊2 * x ^ (11 / 20 + ε)⌋₊ s1 s2 ω hω hz
+    (fun o1 o2 q n : ℕ => o1 < n ∧ o2 < o1 ∧ q < o2 ∧
+        lowerFourRegion ε (expo ε x n) (expo ε x o1) (expo ε x o2) (expo ε x q))
+    603 (Real.log (scaleZ ε x) / 10) (m : ℝ) (by linarith)
+    (fun o1 o2 q n hc => by
+      obtain ⟨hd, hdc, hcb, hba, -, -⟩ := Decomp514a.four_density_region_box hε hε8 hc.2.2.2
+      have hq' : 1 / 10 ≤ Real.log (q : ℝ) / Real.log (scaleZ ε x) := hd
+      have hn' : 1 / 10 ≤ Real.log (n : ℝ) / Real.log (scaleZ ε x) := by
+        have h1 : expo ε x n = Real.log (n : ℝ) / Real.log (scaleZ ε x) := rfl
+        rw [← h1]
+        linarith
+      have hq2 := (le_div_iff₀ hlZ0).mp hq'
+      have hn2 := (le_div_iff₀ hlZ0).mp hn'
+      exact ⟨s4 n (by linarith), by linarith⟩)
+    (fun o1 o2 q => by
+      have r := four_region_jumps ε (expo ε x) hmono 0 1 (expo ε x o1) 0 (expo ε x o2) 0 (expo ε x q) 0
+        (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      simp only [zero_add, one_mul, zero_mul, add_zero] at r
+      have j1 := indicator_variation_mono_le_one (fun n : ℕ => o1 < n)
+        (fun i h => by omega) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j2 := indicator_variation_mono_le_one (fun _ : ℕ => o2 < o1)
+        (fun _ h => h) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j3 := indicator_variation_mono_le_one (fun _ : ℕ => q < o2)
+        (fun _ h => h) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have k3 := (indicator_variation_and_le (fun n : ℕ => q < o2)
+        (fun n : ℕ => lowerFourRegion ε (expo ε x n) (expo ε x o1) (expo ε x o2) (expo ε x q)) _).trans (add_le_add j3 r)
+      have k2 := (indicator_variation_and_le (fun n : ℕ => o2 < o1)
+        (fun n : ℕ => q < o2 ∧ lowerFourRegion ε (expo ε x n) (expo ε x o1) (expo ε x o2) (expo ε x q)) _).trans (add_le_add j2 k3)
+      have k1 := (indicator_variation_and_le (fun n : ℕ => o1 < n)
+        (fun n : ℕ => o2 < o1 ∧ q < o2 ∧ lowerFourRegion ε (expo ε x n) (expo ε x o1) (expo ε x o2) (expo ε x q)) _).trans (add_le_add j1 k2)
+      exact k1.trans (by norm_num))
+  have hre : ∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          (primeWeight i.1 - 1 / Real.log (i.1 : ℝ)) * a2 i.2.1 * a3 i.2.2.1 * a4 i.2.2.2 *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) =
+      ∑ o1 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ o2 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ q ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊,
+        ∑ n ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, a2 o1 * a3 o2 * a4 q *
+          ((primeWeight n - 1 / Real.log (n : ℝ)) *
+            (if o1 < n ∧ o2 < o1 ∧ q < o2 ∧
+        lowerFourRegion ε (expo ε x n) (expo ε x o1) (expo ε x o2) (expo ε x q) then
+              ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (q : ℝ)) / Real.log (q : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) else 0)) := by
+    rw [four_sum_filter_iter, four_rot_first]
+    refine Finset.sum_congr rfl fun o1 ho1 => Finset.sum_congr rfl fun o2 ho2 =>
+      Finset.sum_congr rfl fun q hq => Finset.sum_congr rfl fun n hn => ?_
+    have ho1' : (0 : ℝ) < (o1 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho1).1
+    have ho2' : (0 : ℝ) < (o2 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho2).1
+    have hq' : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hq).1
+    have hn' : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hn).1
+    have hΦ : ω (Real.log ((m : ℝ) / ((n : ℝ) * (o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) / Real.log (q : ℝ)) /
+            Real.log (q : ℝ) / ((n : ℝ) * (o1 : ℝ) * (o2 : ℝ) * (q : ℝ)) =
+        ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (q : ℝ)) / Real.log (q : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) := by
+      have e : (n : ℝ) * (o1 : ℝ) * (o2 : ℝ) * (q : ℝ) = (o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ) := by ring
+      rw [e, four_phi_split hm0 (by positivity) hn']
+    dsimp only
+    split_ifs with g1
+    · rw [hΦ]
+      ring
+    · ring
+  rw [hre]
+  refine (four_iterated_abs_le _ a2 a3 a4 hb1 hb2 hb3 _).trans ?_
+  exact (mul_le_mul_of_nonneg_left key (by norm_num)).trans sfin
+
+
+/-- P0069 page 51, display 5.17, "a straightforward consequence of the prime number theorem",
+partial summation in the outer prime `p2` of the E4 sum at one point `m` of J, the other
+three outer variables held fixed with arbitrary weights bounded by 2: the statement of
+`leaf_four_transfer_p2`. Replacing the prime indicator of `p2` by the density
+`1 / log n` changes the sum by a stretched exponential error. Proved from `four_transfer_iterated`, the prime
+number theorem with partial summation, and `four_region_jumps` of `FourDensityMain517b.lean`. -/
+private theorem four_transfer_p2_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      ∀ a1 a3 a4 : ℕ → ℝ, (∀ n, |a1 n| ≤ 2) → (∀ n, |a3 n| ≤ 2) → (∀ n, |a4 n| ≤ 2) →
+      |∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          a1 i.1 * (primeWeight i.2.1 - 1 / Real.log (i.2.1 : ℝ)) * a3 i.2.2.1 * a4 i.2.2.2 *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))| ≤ C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨K, hK0, happ⟩ := four_transfer_iterated_exp (3 * (N₀ + 5)) (by positivity)
+  obtain ⟨C, hC⟩ := four_transfer_scales_exp hε hε8 N₀ hN₀ K hK0
+  refine ⟨C, fun x hx m hm1 hm2 a1 a3 a4 hb1 hb2 hb3 => ?_⟩
+  obtain ⟨hx1, s1, s2, s3, s4, sfin, -⟩ := hC x hx
+  have hlZ0 : 0 < Real.log (scaleZ ε x) := by linarith
+  have hZ1 : 1 < scaleZ ε x := (scaleZ_rpow_ge hε hε8 hx1).2
+  have hmono : Monotone (expo ε x) := four_expo_monotone hZ1
+  have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (Nat.zero_le _).trans_lt hm1
+  have key := happ ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ ⌊2 * x ^ (11 / 20 + ε)⌋₊ s1 s2 ω hω hz
+    (fun o1 o2 q n : ℕ => n < o1 ∧ o2 < n ∧ q < o2 ∧
+        lowerFourRegion ε (expo ε x o1) (expo ε x n) (expo ε x o2) (expo ε x q))
+    603 (Real.log (scaleZ ε x) / 10) (m : ℝ) (by linarith)
+    (fun o1 o2 q n hc => by
+      obtain ⟨hd, hdc, hcb, hba, -, -⟩ := Decomp514a.four_density_region_box hε hε8 hc.2.2.2
+      have hq' : 1 / 10 ≤ Real.log (q : ℝ) / Real.log (scaleZ ε x) := hd
+      have hn' : 1 / 10 ≤ Real.log (n : ℝ) / Real.log (scaleZ ε x) := by
+        have h1 : expo ε x n = Real.log (n : ℝ) / Real.log (scaleZ ε x) := rfl
+        rw [← h1]
+        linarith
+      have hq2 := (le_div_iff₀ hlZ0).mp hq'
+      have hn2 := (le_div_iff₀ hlZ0).mp hn'
+      exact ⟨s4 n (by linarith), by linarith⟩)
+    (fun o1 o2 q => by
+      have r := four_region_jumps ε (expo ε x) hmono (expo ε x o1) 0 0 1 (expo ε x o2) 0 (expo ε x q) 0
+        (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      simp only [zero_add, one_mul, zero_mul, add_zero] at r
+      have j1 := indicator_variation_anti_le_one (fun n : ℕ => n < o1)
+        (fun i h => by omega) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j2 := indicator_variation_mono_le_one (fun n : ℕ => o2 < n)
+        (fun i h => by omega) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j3 := indicator_variation_mono_le_one (fun _ : ℕ => q < o2)
+        (fun _ h => h) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have k3 := (indicator_variation_and_le (fun n : ℕ => q < o2)
+        (fun n : ℕ => lowerFourRegion ε (expo ε x o1) (expo ε x n) (expo ε x o2) (expo ε x q)) _).trans (add_le_add j3 r)
+      have k2 := (indicator_variation_and_le (fun n : ℕ => o2 < n)
+        (fun n : ℕ => q < o2 ∧ lowerFourRegion ε (expo ε x o1) (expo ε x n) (expo ε x o2) (expo ε x q)) _).trans (add_le_add j2 k3)
+      have k1 := (indicator_variation_and_le (fun n : ℕ => n < o1)
+        (fun n : ℕ => o2 < n ∧ q < o2 ∧ lowerFourRegion ε (expo ε x o1) (expo ε x n) (expo ε x o2) (expo ε x q)) _).trans (add_le_add j1 k2)
+      exact k1.trans (by norm_num))
+  have hre : ∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          a1 i.1 * (primeWeight i.2.1 - 1 / Real.log (i.2.1 : ℝ)) * a3 i.2.2.1 * a4 i.2.2.2 *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) =
+      ∑ o1 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ o2 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ q ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊,
+        ∑ n ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, a1 o1 * a3 o2 * a4 q *
+          ((primeWeight n - 1 / Real.log (n : ℝ)) *
+            (if n < o1 ∧ o2 < n ∧ q < o2 ∧
+        lowerFourRegion ε (expo ε x o1) (expo ε x n) (expo ε x o2) (expo ε x q) then
+              ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (q : ℝ)) / Real.log (q : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) else 0)) := by
+    rw [four_sum_filter_iter, four_rot_second]
+    refine Finset.sum_congr rfl fun o1 ho1 => Finset.sum_congr rfl fun o2 ho2 =>
+      Finset.sum_congr rfl fun q hq => Finset.sum_congr rfl fun n hn => ?_
+    have ho1' : (0 : ℝ) < (o1 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho1).1
+    have ho2' : (0 : ℝ) < (o2 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho2).1
+    have hq' : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hq).1
+    have hn' : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hn).1
+    have hΦ : ω (Real.log ((m : ℝ) / ((o1 : ℝ) * (n : ℝ) * (o2 : ℝ) * (q : ℝ))) / Real.log (q : ℝ)) /
+            Real.log (q : ℝ) / ((o1 : ℝ) * (n : ℝ) * (o2 : ℝ) * (q : ℝ)) =
+        ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (q : ℝ)) / Real.log (q : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) := by
+      have e : (o1 : ℝ) * (n : ℝ) * (o2 : ℝ) * (q : ℝ) = (o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ) := by ring
+      rw [e, four_phi_split hm0 (by positivity) hn']
+    dsimp only
+    split_ifs with g1
+    · rw [hΦ]
+      ring
+    · ring
+  rw [hre]
+  refine (four_iterated_abs_le _ a1 a3 a4 hb1 hb2 hb3 _).trans ?_
+  exact (mul_le_mul_of_nonneg_left key (by norm_num)).trans sfin
+
+
+/-- P0069 page 51, display 5.17, "a straightforward consequence of the prime number theorem",
+partial summation in the outer prime `p3` of the E4 sum at one point `m` of J, the other
+three outer variables held fixed with arbitrary weights bounded by 2: the statement of
+`leaf_four_transfer_p3`. Replacing the prime indicator of `p3` by the density
+`1 / log n` changes the sum by a stretched exponential error. Proved from `four_transfer_iterated`, the prime
+number theorem with partial summation, and `four_region_jumps` of `FourDensityMain517b.lean`. -/
+private theorem four_transfer_p3_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      ∀ a1 a2 a4 : ℕ → ℝ, (∀ n, |a1 n| ≤ 2) → (∀ n, |a2 n| ≤ 2) → (∀ n, |a4 n| ≤ 2) →
+      |∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          a1 i.1 * a2 i.2.1 * (primeWeight i.2.2.1 - 1 / Real.log (i.2.2.1 : ℝ)) * a4 i.2.2.2 *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))| ≤ C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨K, hK0, happ⟩ := four_transfer_iterated_exp (3 * (N₀ + 5)) (by positivity)
+  obtain ⟨C, hC⟩ := four_transfer_scales_exp hε hε8 N₀ hN₀ K hK0
+  refine ⟨C, fun x hx m hm1 hm2 a1 a2 a4 hb1 hb2 hb3 => ?_⟩
+  obtain ⟨hx1, s1, s2, s3, s4, sfin, -⟩ := hC x hx
+  have hlZ0 : 0 < Real.log (scaleZ ε x) := by linarith
+  have hZ1 : 1 < scaleZ ε x := (scaleZ_rpow_ge hε hε8 hx1).2
+  have hmono : Monotone (expo ε x) := four_expo_monotone hZ1
+  have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (Nat.zero_le _).trans_lt hm1
+  have key := happ ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ ⌊2 * x ^ (11 / 20 + ε)⌋₊ s1 s2 ω hω hz
+    (fun o1 o2 q n : ℕ => o2 < o1 ∧ n < o2 ∧ q < n ∧
+        lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x n) (expo ε x q))
+    603 (Real.log (scaleZ ε x) / 10) (m : ℝ) (by linarith)
+    (fun o1 o2 q n hc => by
+      obtain ⟨hd, hdc, hcb, hba, -, -⟩ := Decomp514a.four_density_region_box hε hε8 hc.2.2.2
+      have hq' : 1 / 10 ≤ Real.log (q : ℝ) / Real.log (scaleZ ε x) := hd
+      have hn' : 1 / 10 ≤ Real.log (n : ℝ) / Real.log (scaleZ ε x) := by
+        have h1 : expo ε x n = Real.log (n : ℝ) / Real.log (scaleZ ε x) := rfl
+        rw [← h1]
+        linarith
+      have hq2 := (le_div_iff₀ hlZ0).mp hq'
+      have hn2 := (le_div_iff₀ hlZ0).mp hn'
+      exact ⟨s4 n (by linarith), by linarith⟩)
+    (fun o1 o2 q => by
+      have r := four_region_jumps ε (expo ε x) hmono (expo ε x o1) 0 (expo ε x o2) 0 0 1 (expo ε x q) 0
+        (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      simp only [zero_add, one_mul, zero_mul, add_zero] at r
+      have j1 := indicator_variation_mono_le_one (fun _ : ℕ => o2 < o1)
+        (fun _ h => h) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j2 := indicator_variation_anti_le_one (fun n : ℕ => n < o2)
+        (fun i h => by omega) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j3 := indicator_variation_mono_le_one (fun n : ℕ => q < n)
+        (fun i h => by omega) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have k3 := (indicator_variation_and_le (fun n : ℕ => q < n)
+        (fun n : ℕ => lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x n) (expo ε x q)) _).trans (add_le_add j3 r)
+      have k2 := (indicator_variation_and_le (fun n : ℕ => n < o2)
+        (fun n : ℕ => q < n ∧ lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x n) (expo ε x q)) _).trans (add_le_add j2 k3)
+      have k1 := (indicator_variation_and_le (fun n : ℕ => o2 < o1)
+        (fun n : ℕ => n < o2 ∧ q < n ∧ lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x n) (expo ε x q)) _).trans (add_le_add j1 k2)
+      exact k1.trans (by norm_num))
+  have hre : ∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          a1 i.1 * a2 i.2.1 * (primeWeight i.2.2.1 - 1 / Real.log (i.2.2.1 : ℝ)) * a4 i.2.2.2 *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) =
+      ∑ o1 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ o2 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ q ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊,
+        ∑ n ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, a1 o1 * a2 o2 * a4 q *
+          ((primeWeight n - 1 / Real.log (n : ℝ)) *
+            (if o2 < o1 ∧ n < o2 ∧ q < n ∧
+        lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x n) (expo ε x q) then
+              ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (q : ℝ)) / Real.log (q : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) else 0)) := by
+    rw [four_sum_filter_iter, four_rot_third]
+    refine Finset.sum_congr rfl fun o1 ho1 => Finset.sum_congr rfl fun o2 ho2 =>
+      Finset.sum_congr rfl fun q hq => Finset.sum_congr rfl fun n hn => ?_
+    have ho1' : (0 : ℝ) < (o1 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho1).1
+    have ho2' : (0 : ℝ) < (o2 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho2).1
+    have hq' : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hq).1
+    have hn' : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hn).1
+    have hΦ : ω (Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (n : ℝ) * (q : ℝ))) / Real.log (q : ℝ)) /
+            Real.log (q : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (n : ℝ) * (q : ℝ)) =
+        ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (q : ℝ)) / Real.log (q : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ)) := by
+      have e : (o1 : ℝ) * (o2 : ℝ) * (n : ℝ) * (q : ℝ) = (o1 : ℝ) * (o2 : ℝ) * (q : ℝ) * (n : ℝ) := by ring
+      rw [e, four_phi_split hm0 (by positivity) hn']
+    dsimp only
+    split_ifs with g1
+    · rw [hΦ]
+      ring
+    · ring
+  rw [hre]
+  refine (four_iterated_abs_le _ a1 a2 a4 hb1 hb2 hb3 _).trans ?_
+  exact (mul_le_mul_of_nonneg_left key (by norm_num)).trans sfin
+
+/-- P0069 page 51, display 5.17, "a straightforward consequence of the prime number theorem",
+partial summation in the outer prime `p4` of the E4 sum at one point `m` of J, the other
+three outer variables held fixed with arbitrary weights bounded by 2: the statement of
+`leaf_four_transfer_p4`. The variable `p4` is also the level of the Buchstab density.
+Replacing the prime indicator of `p4` by the density `1 / log n` changes the sum by every log
+power. Proved from `four_transfer_iterated_level`, the prime number theorem with partial
+summation, and `four_region_jumps` of `FourDensityMain517b.lean`. -/
+private theorem four_transfer_p4_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      ∀ a1 a2 a3 : ℕ → ℝ, (∀ n, |a1 n| ≤ 2) → (∀ n, |a2 n| ≤ 2) → (∀ n, |a3 n| ≤ 2) →
+      |∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          a1 i.1 * a2 i.2.1 * a3 i.2.2.1 * (primeWeight i.2.2.2 - 1 / Real.log (i.2.2.2 : ℝ)) *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))| ≤ C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨K, hK0, happ⟩ := four_transfer_iterated_level_exp (3 * (N₀ + 5)) (by positivity)
+  obtain ⟨C, hC⟩ := four_transfer_scales_exp hε hε8 N₀ hN₀ K hK0
+  refine ⟨C, fun x hx m hm1 hm2 a1 a2 a3 hb1 hb2 hb3 => ?_⟩
+  obtain ⟨hx1, s1, s2, s3, s4, -, sfin⟩ := hC x hx
+  have hlZ0 : 0 < Real.log (scaleZ ε x) := by linarith
+  have hZ1 : 1 < scaleZ ε x := (scaleZ_rpow_ge hε hε8 hx1).2
+  have hmono : Monotone (expo ε x) := four_expo_monotone hZ1
+  have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (Nat.zero_le _).trans_lt hm1
+  have hm1' : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (Nat.zero_le _).trans_lt hm1
+  have key := happ ⌊x ^ (11 / 200 : ℝ) / 2⌋₊ ⌊2 * x ^ (11 / 20 + ε)⌋₊ s1 s2 ω hω hz
+    (fun o1 o2 o3 n : ℕ => o2 < o1 ∧ o3 < o2 ∧ n < o3 ∧
+        lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x o3) (expo ε x n))
+    603 (m : ℝ) hm1' (by exact_mod_cast hm2)
+    (fun o1 o2 o3 n hc => by
+      obtain ⟨hd, -⟩ := Decomp514a.four_density_region_box hε hε8 hc.2.2.2
+      have hn' : 1 / 10 ≤ Real.log (n : ℝ) / Real.log (scaleZ ε x) := hd
+      have hn2 := (le_div_iff₀ hlZ0).mp hn'
+      exact s4 n (by linarith))
+    (fun o1 o2 o3 => by
+      have r := four_region_jumps ε (expo ε x) hmono (expo ε x o1) 0 (expo ε x o2) 0
+        (expo ε x o3) 0 0 1 (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      simp only [zero_add, one_mul, zero_mul, add_zero] at r
+      have j1 := indicator_variation_mono_le_one (fun _ : ℕ => o2 < o1)
+        (fun _ h => h) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j2 := indicator_variation_mono_le_one (fun _ : ℕ => o3 < o2)
+        (fun _ h => h) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have j3 := indicator_variation_anti_le_one (fun n : ℕ => n < o3)
+        (fun i h => by omega) (⌊x ^ (11 / 200 : ℝ) / 2⌋₊ + 1) ⌊2 * x ^ (11 / 20 + ε)⌋₊
+      have k3 := (indicator_variation_and_le (fun n : ℕ => n < o3)
+        (fun n : ℕ => lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x o3) (expo ε x n)) _).trans (add_le_add j3 r)
+      have k2 := (indicator_variation_and_le (fun _ : ℕ => o3 < o2)
+        (fun n : ℕ => n < o3 ∧ lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x o3) (expo ε x n)) _).trans (add_le_add j2 k3)
+      have k1 := (indicator_variation_and_le (fun _ : ℕ => o2 < o1)
+        (fun n : ℕ => o3 < o2 ∧ n < o3 ∧ lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x o3) (expo ε x n)) _).trans (add_le_add j1 k2)
+      exact k1.trans (by norm_num))
+  have hre : ∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          a1 i.1 * a2 i.2.1 * a3 i.2.2.1 * (primeWeight i.2.2.2 - 1 / Real.log (i.2.2.2 : ℝ)) *
+          (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) =
+      ∑ o1 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ o2 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, ∑ o3 ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊,
+        ∑ n ∈ Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊, a1 o1 * a2 o2 * a3 o3 *
+          ((primeWeight n - 1 / Real.log (n : ℝ)) *
+            (if o2 < o1 ∧ o3 < o2 ∧ n < o3 ∧
+        lowerFourRegion ε (expo ε x o1) (expo ε x o2) (expo ε x o3) (expo ε x n) then
+              ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (n : ℝ)) / Real.log (n : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) * (n : ℝ)) else 0)) := by
+    rw [four_sum_filter_iter]
+    refine Finset.sum_congr rfl fun o1 ho1 => Finset.sum_congr rfl fun o2 ho2 =>
+      Finset.sum_congr rfl fun o3 ho3 => Finset.sum_congr rfl fun n hn => ?_
+    have ho1' : (0 : ℝ) < (o1 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho1).1
+    have ho2' : (0 : ℝ) < (o2 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho2).1
+    have ho3' : (0 : ℝ) < (o3 : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp ho3).1
+    have hn' : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hn).1
+    have hΦ : ω (Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) * (n : ℝ))) /
+          Real.log (n : ℝ)) / Real.log (n : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) * (n : ℝ)) =
+        ω ((Real.log ((m : ℝ) / ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ))) - Real.log (n : ℝ)) /
+              Real.log (n : ℝ)) / Real.log (n : ℝ) /
+            ((o1 : ℝ) * (o2 : ℝ) * (o3 : ℝ) * (n : ℝ)) := by
+      rw [four_phi_split hm0 (by positivity) hn']
+    dsimp only
+    split_ifs with g1
+    · rw [hΦ]
+      ring
+    · ring
+  rw [hre]
+  refine (four_iterated_abs_le _ a1 a2 a3 hb1 hb2 hb3 _).trans ?_
+  exact (mul_le_mul_of_nonneg_left key (by norm_num)).trans sfin
+
+/-- The cofactor variable `n5` of the E4 sum, summed over the prime quadruples, with the stretched
+exponential error: the analogue of `four_cofactor_riemann`. The power saving `Y^(-1/10)` of
+`four_cofactor_block` is stronger than the stretched exponential, so it is absorbed by
+`exp_linear_absorb` and `log_pow_mul_exp_le`. -/
+private theorem four_cofactor_riemann_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ U : ℕ, U ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      |∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+              i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          ((∑ n ∈ Finset.Ioc (⌊x ^ (11 / 20 + ε)⌋₊ / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2))
+                (U / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2)),
+              ω (Real.log (n : ℝ) / Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)) -
+            ∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ U,
+              ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+                  (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+                Real.log (i.2.2.2 : ℝ) /
+                  ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))| ≤
+        C * x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨C1, hC1pos, hC1⟩ := exp_linear_absorb N₀ hN₀
+  obtain ⟨CL, hCL, hLX⟩ := log_pow_mul_exp_le N₀ 4
+  refine ⟨max (max (max C1 ((2 : ℝ) ^ 12)) (max (Real.exp 2) 224)) CL, fun x hx U hU => ?_⟩
+  have hxC1 : C1 ≤ x :=
+    (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hx))
+  have hx12 : (2 : ℝ) ^ 12 ≤ x :=
+    (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hx))
+  have hxe : Real.exp 2 ≤ x :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans hx))
+  have hCLx : CL ≤ x := (le_max_right _ _).trans hx
+  have hC224 : (224 : ℝ) ≤ max (max (max C1 ((2 : ℝ) ^ 12)) (max (Real.exp 2) 224)) CL :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_left _ _))
+  have hx1 : (1 : ℝ) ≤ x := le_trans (by norm_num) hx12
+  have hxpos : 0 < x := by linarith
+  have hY43 : (4 : ℝ) ^ 3 ≤ x ^ (11 / 20 + ε) := by
+    refine Decomp514a.four_shortY_ge_of_sq_le hε hx1 ?_
+    have h43 : ((4 : ℝ) ^ 3) ^ 2 = (2 : ℝ) ^ 12 := by norm_num
+    rw [h43]
+    exact hx12
+  have hYpos : 0 < x ^ (11 / 20 + ε) := lt_of_lt_of_le (by norm_num) hY43
+  have hl2 : 2 ≤ Real.log x := (Real.le_log_iff_exp_le hxpos).mpr hxe
+  have hlpos : 0 < Real.log x := by linarith
+  have hNle : (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) ≤ 2 * x ^ (11 / 20 + ε) :=
+    Nat.floor_le (by linarith)
+  have hU' : (U : ℝ) ≤ 2 * x ^ (11 / 20 + ε) := (Nat.cast_le.mpr hU).trans hNle
+  have hN1 : (1 : ℝ) ≤ (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) := by
+    have : 1 ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ := Nat.le_floor (by rw [Nat.cast_one]; linarith)
+    exact_mod_cast this
+  -- the level saving
+  have hW : x ^ (11 / 200 : ℝ) ≤ (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) := by
+    have hYge : x ^ (11 / 20 : ℝ) ≤ 2 * x ^ (11 / 20 + ε) := by
+      have h := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith : (11 / 20 : ℝ) ≤ 11 / 20 + ε)
+      linarith
+    calc x ^ (11 / 200 : ℝ) = (x ^ (11 / 20 : ℝ)) ^ (1 / 10 : ℝ) := by
+          rw [← Real.rpow_mul hxpos.le]; norm_num
+      _ ≤ _ := Real.rpow_le_rpow (Real.rpow_nonneg hxpos.le _) hYge (by norm_num)
+  -- the level saving: `1/W ≤ exp(-log x / 20)`
+  have hWexp : Real.exp (Real.log x / 20) ≤ (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) := by
+    have h1 : Real.exp (Real.log x / 20) = x ^ (1 / 20 : ℝ) := by
+      rw [Real.rpow_def_of_pos hxpos]
+      congr 1
+      ring
+    rw [h1]
+    exact (Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num : (1 : ℝ) / 20 ≤ 11 / 200)).trans hW
+  have hWpos : 0 < (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) :=
+    lt_of_lt_of_le (Real.exp_pos _) hWexp
+  -- the reciprocal sum
+  have hrec := Decomp514a.four_reciprocal_sum_le ⌊2 * x ^ (11 / 20 + ε)⌋₊
+    (((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+      (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+      (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+      (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+      i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+        i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+        lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+          (expo ε x i.2.2.2))) (Finset.filter_subset _ _)
+  have hlogN : 1 + Real.log (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) ≤ 2 * Real.log x := by
+    have h1 : Real.log (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) ≤ Real.log (2 * x ^ (11 / 20 + ε)) :=
+      Real.log_le_log (by linarith) hNle
+    rw [Real.log_mul (by norm_num) hYpos.ne', Real.log_rpow hxpos] at h1
+    have h2 : Real.log 2 ≤ 1 := by
+      have := Real.log_two_lt_d9
+      linarith
+    have h3 : (11 / 20 + ε) * Real.log x ≤ 3 / 5 * Real.log x :=
+      mul_le_mul_of_nonneg_right (by norm_num at hε8 ⊢; linarith) hlpos.le
+    linarith
+  have hlogN0 : 0 ≤ 1 + Real.log (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) := by
+    have := Real.log_nonneg hN1
+    linarith
+  have hrec2 := hrec.trans (pow_le_pow_left₀ hlogN0 hlogN 4)
+  -- each quadruple
+  have hterm : ∀ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+              i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+      |(∑ n ∈ Finset.Ioc (⌊x ^ (11 / 20 + ε)⌋₊ / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2))
+                (U / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2)),
+              ω (Real.log (n : ℝ) / Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)) -
+            ∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ U,
+              ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+                  (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+                Real.log (i.2.2.2 : ℝ) /
+                  ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))| ≤
+        14 * x ^ (11 / 20 + ε) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) *
+          (1 / ((i.1 * i.2.1 * i.2.2.1 * i.2.2.2 : ℕ) : ℝ)) := by
+    intro i hi
+    obtain ⟨-, hp1, hp2, hp3, hp4, -, -, -, hreg⟩ := Finset.mem_filter.mp hi
+    obtain ⟨-, hb2⟩ := Decomp514a.four_outer_bounds hε hε8 hY43 hp1 hp2 hp3 hp4 hreg
+    have hdpos : 1 ≤ i.1 * i.2.1 * i.2.2.1 * i.2.2.2 :=
+      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hp1.pos hp2.pos) hp3.pos) hp4.pos
+    have h := four_cofactor_block hω hz hdpos hp4.two_le ⌊x ^ (11 / 20 + ε)⌋₊ U
+    simp only [Nat.cast_mul] at h ⊢
+    refine h.trans ?_
+    have hd0 : (0 : ℝ) < (i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ) := by
+      have : (0 : ℝ) < ((i.1 * i.2.1 * i.2.2.1 * i.2.2.2 : ℕ) : ℝ) := by exact_mod_cast hdpos
+      simpa only [Nat.cast_mul] using this
+    have hp40 : (0 : ℝ) < (i.2.2.2 : ℝ) := by exact_mod_cast hp4.pos
+    rw [div_le_iff₀ (mul_pos hd0 hp40)]
+    have hWne := hWpos.ne'
+    have hDne := hd0.ne'
+    have e : 14 * x ^ (11 / 20 + ε) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) *
+        (1 / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) *
+        ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ) * (i.2.2.2 : ℝ)) =
+        14 * x ^ (11 / 20 + ε) * ((i.2.2.2 : ℝ) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ)) := by
+      have gen : ∀ K W D q : ℝ, W ≠ 0 → D ≠ 0 → K / W * (1 / D) * (D * q) = K * (q / W) := by
+        intro K W D q hW hD
+        field_simp
+      exact gen _ _ _ _ hWne hDne
+    rw [e]
+    have h1 : (1 : ℝ) ≤ (i.2.2.2 : ℝ) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) := by
+      rw [le_div_iff₀ hWpos, one_mul]
+      exact hb2
+    nlinarith
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hterm).trans ?_)
+  rw [← Finset.mul_sum]
+  have hK0 : 0 ≤ 14 * x ^ (11 / 20 + ε) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) := by
+    positivity
+  refine (mul_le_mul_of_nonneg_left hrec2 hK0).trans ?_
+  -- the power saving `1 / W <= exp (-log x / 20)` gives the stretched exponential error
+  have hinvW : 1 / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) ≤ Real.exp (-(Real.log x) / 20) := by
+    have hinv : 1 / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) ≤
+        1 / Real.exp (Real.log x / 20) :=
+      one_div_le_one_div_of_le (Real.exp_pos _) hWexp
+    have he : 1 / Real.exp (Real.log x / 20) = Real.exp (-(Real.log x) / 20) := by
+      rw [one_div, ← Real.exp_neg]
+      congr 1
+      ring
+    rwa [he] at hinv
+  have hstep : 14 * x ^ (11 / 20 + ε) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) *
+      (2 * Real.log x) ^ 4 ≤
+        224 * x ^ (11 / 20 + ε) * (Real.log x ^ (4 : ℕ) * Real.exp (-(Real.log x) / 20)) := by
+    have h16 : (2 * Real.log x) ^ 4 = 16 * Real.log x ^ (4 : ℕ) := by ring
+    have hbase : 14 * x ^ (11 / 20 + ε) / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ) *
+        (2 * Real.log x) ^ 4 =
+        224 * (x ^ (11 / 20 + ε) *
+          (Real.log x ^ (4 : ℕ) * (1 / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ)))) := by
+      rw [h16]
+      field_simp
+      ring
+    rw [hbase]
+    have hinner : Real.log x ^ (4 : ℕ) * (1 / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ)) ≤
+        Real.log x ^ (4 : ℕ) * Real.exp (-(Real.log x) / 20) :=
+      mul_le_mul_of_nonneg_left hinvW (by positivity)
+    calc 224 * (x ^ (11 / 20 + ε) *
+          (Real.log x ^ (4 : ℕ) * (1 / (2 * x ^ (11 / 20 + ε)) ^ (1 / 10 : ℝ))))
+        ≤ 224 * (x ^ (11 / 20 + ε) *
+            (Real.log x ^ (4 : ℕ) * Real.exp (-(Real.log x) / 20))) := by
+          refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+          exact mul_le_mul_of_nonneg_left hinner hYpos.le
+      _ = 224 * x ^ (11 / 20 + ε) * (Real.log x ^ (4 : ℕ) * Real.exp (-(Real.log x) / 20)) := by
+          ring
+  refine hstep.trans ?_
+  have h3 : Real.log x ^ (4 : ℕ) * Real.exp (-(Real.log x) / 20) ≤
+      Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+    have hb1 : Real.log x ^ (4 : ℕ) * Real.exp (-(Real.log x) / 20) ≤
+        Real.log x ^ (4 : ℕ) * Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) :=
+      mul_le_mul_of_nonneg_left (hC1 x hxC1) (by positivity)
+    have hb2 : Real.log x ^ (4 : ℕ) *
+          Real.exp (-(N₀ + 5) * Real.log x ^ (1 / 3 : ℝ)) ≤
+        Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+      refine le_trans ?_ (hLX x hCLx)
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      refine Real.exp_le_exp.mpr ?_
+      have hL3 : (0 : ℝ) ≤ Real.log x ^ (1 / 3 : ℝ) := Real.rpow_nonneg hlpos.le _
+      nlinarith
+    exact hb1.trans hb2
+  refine (mul_le_mul_of_nonneg_left h3 (mul_nonneg (by norm_num) hYpos.le)).trans ?_
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC224 hYpos.le) (Real.exp_pos _).le
+
+set_option maxHeartbeats 2000000 in
+/-- P0069 page 51, display 5.17, "a straightforward consequence of the prime number theorem",
+the outer primes `p1`, `p2`, `p3`, `p4` of the E4 sum reached from display 5.15, at one point
+`m` of J. The sum over the prime quadruples with exponents in E4 of
+`ω(log (m / (p1 p2 p3 p4)) / log p4) / log p4` weighted by `1 / (p1 p2 p3 p4)` is
+`(1 / log Z)` times the E4 integral of page 51 with `1` replaced by `s`, at `m = Z^s`, with
+a stretched exponential error saved. Partial summation in `p1`, `p2`, `p3`, `p4` is `four_transfer_p1` to
+`four_transfer_p4` of `FourDensityMain517a.lean`, proved from the prime number theorem.
+The Riemann sum input `leaf_four_exponent_riemann` is proved in this file. -/
+private theorem four_quad_density_pointwise_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m : ℕ, ⌊x ^ (11 / 20 + ε)⌋₊ < m →
+      m ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      |(∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)),
+          ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))) -
+        lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+          Real.log (scaleZ ε x)| ≤ C * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨C1, h1⟩ := four_transfer_p1_exp ω hω hz hε hε8 N₀ hN₀
+  obtain ⟨C2, h2⟩ := four_transfer_p2_exp ω hω hz hε hε8 N₀ hN₀
+  obtain ⟨C3, h3⟩ := four_transfer_p3_exp ω hω hz hε hε8 N₀ hN₀
+  obtain ⟨C4, h4⟩ := four_transfer_p4_exp ω hω hz hε hε8 N₀ hN₀
+  obtain ⟨C5, h5⟩ := four_integer_riemann_exp ω hω hz hε hε8 N₀ hN₀
+  refine ⟨max (max (max C1 C2) (max C3 C4)) (max C5 (|C1| + |C2| + |C3| + |C4| + |C5| + 1)),
+    fun x hx m hm1 hm2 => ?_⟩
+  have hx1 : C1 ≤ x :=
+    (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hx))
+  have hx2 : C2 ≤ x :=
+    (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hx))
+  have hx3 : C3 ≤ x :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans hx))
+  have hx4 : C4 ≤ x :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans hx))
+  have hx5 : C5 ≤ x := (le_max_left _ _).trans ((le_max_right _ _).trans hx)
+  have hC6 : |C1| + |C2| + |C3| + |C4| + |C5| + 1 ≤
+      max (max (max C1 C2) (max C3 C4)) (max C5 (|C1| + |C2| + |C3| + |C4| + |C5| + 1)) :=
+    (le_max_right _ _).trans (le_max_right _ _)
+  have hxone : (1 : ℝ) ≤ x := by
+    have := abs_nonneg C1
+    have := abs_nonneg C2
+    have := abs_nonneg C3
+    have := abs_nonneg C4
+    have := abs_nonneg C5
+    linarith
+  have hL : 0 ≤ Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have pw2 : ∀ n : ℕ, |primeWeight n| ≤ 2 := fun n => by
+    unfold primeWeight
+    split_ifs <;> norm_num
+  have e1 := h1 x hx1 m hm1 hm2 primeWeight primeWeight primeWeight pw2 pw2 pw2
+  have e2 := h2 x hx2 m hm1 hm2 (fun n : ℕ => 1 / Real.log (n : ℝ)) primeWeight primeWeight
+    four_inv_log_le_two pw2 pw2
+  have e3 := h3 x hx3 m hm1 hm2 (fun n : ℕ => 1 / Real.log (n : ℝ))
+    (fun n : ℕ => 1 / Real.log (n : ℝ)) primeWeight four_inv_log_le_two four_inv_log_le_two pw2
+  have e4 := h4 x hx4 m hm1 hm2 (fun n : ℕ => 1 / Real.log (n : ℝ))
+    (fun n : ℕ => 1 / Real.log (n : ℝ)) (fun n : ℕ => 1 / Real.log (n : ℝ))
+    four_inv_log_le_two four_inv_log_le_two four_inv_log_le_two
+  have e5 := h5 x hx5 m hm1 hm2
+  have tel := four_hybrid_telescope
+    (((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+            (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+            i.2.1 < i.1 ∧ i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+              lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                (expo ε x i.2.2.2)))
+    (fun i : ℕ × ℕ × ℕ × ℕ => primeWeight i.1)
+    (fun i : ℕ × ℕ × ℕ × ℕ => primeWeight i.2.1)
+    (fun i : ℕ × ℕ × ℕ × ℕ => primeWeight i.2.2.1)
+    (fun i : ℕ × ℕ × ℕ × ℕ => primeWeight i.2.2.2)
+    (fun i : ℕ × ℕ × ℕ × ℕ => 1 / Real.log (i.1 : ℝ))
+    (fun i : ℕ × ℕ × ℕ × ℕ => 1 / Real.log (i.2.1 : ℝ))
+    (fun i : ℕ × ℕ × ℕ × ℕ => 1 / Real.log (i.2.2.1 : ℝ))
+    (fun i : ℕ × ℕ × ℕ × ℕ => 1 / Real.log (i.2.2.2 : ℝ))
+    (fun i : ℕ × ℕ × ℕ × ℕ => (ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+              (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+            Real.log (i.2.2.2 : ℝ) /
+              ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ))))
+  rw [four_prime_filter_sum]
+  have b1 := (abs_le.mp e1)
+  have b2 := (abs_le.mp e2)
+  have b3 := (abs_le.mp e3)
+  have b4 := (abs_le.mp e4)
+  have b5 := (abs_le.mp e5)
+  have c1 := mul_le_mul_of_nonneg_right (le_abs_self C1) hL
+  have c2 := mul_le_mul_of_nonneg_right (le_abs_self C2) hL
+  have c3 := mul_le_mul_of_nonneg_right (le_abs_self C3) hL
+  have c4 := mul_le_mul_of_nonneg_right (le_abs_self C4) hL
+  have c5 := mul_le_mul_of_nonneg_right (le_abs_self C5) hL
+  have c6 := mul_le_mul_of_nonneg_right hC6 hL
+  have c7 : (|C1| + |C2| + |C3| + |C4| + |C5| + 1) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) =
+      |C1| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) + |C2| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) + |C3| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) +
+        |C4| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) + |C5| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) + Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by ring
+  rw [abs_le]
+  constructor <;> linarith [b1.1, b1.2, b2.1, b2.2, b3.1, b3.2, b4.1, b4.2, b5.1, b5.2]
+
+set_option maxHeartbeats 2000000 in
+/-- P0069 page 51, display 5.17, "a straightforward consequence of the prime number theorem",
+applied to the outer primes `p1`, `p2`, `p3`, `p4` of the E4 sum reached from display 5.15: the
+statement of `leaf_four_density_main`. With the rough cofactor `n5 = m / (p1 p2 p3 p4)`
+replaced by its Buchstab density at level `p4`, the sum over prime quadruples with exponents in
+E4 has local density the E4 integral of page 51 with `1` replaced by `s`, over `log Z`, at
+`m = Z^s`, with the stretched exponential error on every prefix of J. The Riemann sum input
+`leaf_four_exponent_riemann` is proved in this file. -/
+private theorem four_density_exp (ω : ℝ → ℝ)
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
+    (N₀ : ℝ) → 0 < N₀ → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ U : ℕ, U ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ →
+      |∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ U,
+        ((∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+              i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+                i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+                lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                  (expo ε x i.2.2.2)),
+            if i.1 * i.2.1 * i.2.2.1 * i.2.2.2 ∣ m then
+              ω (Real.log ((m / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2) : ℕ) : ℝ) /
+                  Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)
+            else 0) -
+          lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+            Real.log (scaleZ ε x))| ≤
+        C * x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by
+  intro N₀ hN₀
+  obtain ⟨CA, hCA⟩ := four_quad_density_pointwise_exp ω hω hz hε hε8 N₀ hN₀
+  obtain ⟨CB, hCB⟩ := four_cofactor_riemann_exp ω hω hz hε hε8 N₀ hN₀
+  refine ⟨max (max CA CB) (|CB| + 2 * |CA| + 1), fun x hx U hU => ?_⟩
+  have hxA : CA ≤ x := (le_max_left _ _).trans ((le_max_left _ _).trans hx)
+  have hxB : CB ≤ x := (le_max_right _ _).trans ((le_max_left _ _).trans hx)
+  have hC3 : |CB| + 2 * |CA| + 1 ≤ max (max CA CB) (|CB| + 2 * |CA| + 1) := le_max_right _ _
+  have hx1 : (1 : ℝ) ≤ x := by
+    have h1 := abs_nonneg CA
+    have h2 := abs_nonneg CB
+    linarith
+  have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have hL : 0 ≤ Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have hYL : 0 ≤ x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := mul_nonneg hYpos.le hL
+  have hU' : (U : ℝ) ≤ 2 * x ^ (11 / 20 + ε) :=
+    (Nat.cast_le.mpr hU).trans (Nat.floor_le (by positivity))
+  have hB' := hCB x hxB U hU
+  have hmain := four_density_swap_combine
+    (((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+      (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+      (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+      (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+      i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+        i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+        lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+          (expo ε x i.2.2.2)))
+    (fun i : ℕ × ℕ × ℕ × ℕ => i.1 * i.2.1 * i.2.2.1 * i.2.2.2)
+    (fun i hi => by
+      obtain ⟨-, hp1, hp2, hp3, hp4, -⟩ := Finset.mem_filter.mp hi
+      exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hp1.pos hp2.pos) hp3.pos) hp4.pos)
+    (fun (i : ℕ × ℕ × ℕ × ℕ) (n : ℕ) =>
+      ω (Real.log (n : ℝ) / Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ))
+    (fun (i : ℕ × ℕ × ℕ × ℕ) (m : ℕ) =>
+      ω (Real.log ((m : ℝ) / ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) *
+          (i.2.2.2 : ℝ))) / Real.log (i.2.2.2 : ℝ)) /
+        Real.log (i.2.2.2 : ℝ) /
+          ((i.1 : ℝ) * (i.2.1 : ℝ) * (i.2.2.1 : ℝ) * (i.2.2.2 : ℝ)))
+    (fun m : ℕ => lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+      Real.log (scaleZ ε x))
+    ⌊x ^ (11 / 20 + ε)⌋₊ U (|CA| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)))
+    (CB * x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)))
+    (mul_nonneg (abs_nonneg CA) hL) hB'
+    (fun m hm => by
+      have hm' := Finset.mem_Ioc.mp hm
+      exact (hCA x hxA m hm'.1 (hm'.2.trans hU)).trans
+        (mul_le_mul_of_nonneg_right (le_abs_self CA) hL))
+  refine hmain.trans ?_
+  have h1 : CB * x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) ≤
+      |CB| * (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) := by
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_abs_self CB) hYL
+  have h2 : (U : ℝ) * (|CA| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) ≤
+      2 * |CA| * (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) :=
+    calc (U : ℝ) * (|CA| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)))
+        ≤ 2 * x ^ (11 / 20 + ε) * (|CA| * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) :=
+          mul_le_mul_of_nonneg_right hU' (mul_nonneg (abs_nonneg CA) hL)
+      _ = 2 * |CA| * (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) := by ring
+  have h3 := mul_le_mul_of_nonneg_right hC3 hYL
+  have h4 : (|CB| + 2 * |CA| + 1) * (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) =
+      |CB| * (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) +
+        2 * |CA| * (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) +
+        x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) := by ring
+  have h5 : max (max CA CB) (|CB| + 2 * |CA| + 1) * x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ)) =
+      max (max CA CB) (|CB| + 2 * |CA| + 1) *
+        (x ^ (11 / 20 + ε) * Real.exp (-N₀ * Real.log x ^ (1 / 3 : ℝ))) := by ring
+  linarith
 /-- LEAF: P0069 page 51 display 5.17, the outer primes `p1`, `p2`, `p3`, `p4` of the E4 term,
 "a straightforward consequence of the prime number theorem, with error term
 `Y exp(-ε L^(1/2))`". Class HARD. With the rough cofactor `n5 = m / (p1 p2 p3 p4)` replaced by
@@ -1717,7 +3830,113 @@ theorem leaf_four_main_window (ω : ℝ → ℝ)
           lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
             Real.log (scaleZ ε x))| ≤
         C * x ^ (11 / 20 + ε) * (perronT0 x ^ 5)⁻¹ := by
-  sorry
+  obtain ⟨C0, hC0⟩ := four_density_exp ω hω hz hε hε8 5 (by norm_num)
+  refine ⟨max (2 * |C0|) 1, fun x hx a b ha hb => ?_⟩
+  have hY0 : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (lt_of_lt_of_le (by norm_num) hx) _
+  have hT : (perronT0 x ^ 5)⁻¹ = Real.exp (-5 * Real.log x ^ (1 / 3 : ℝ)) := by
+    unfold perronT0
+    rw [← Real.exp_nat_mul, ← Real.exp_neg]
+    push_cast
+    ring_nf
+  have hCn : (0 : ℝ) ≤ max (2 * |C0|) 1 := le_trans zero_le_one (le_max_right _ _)
+  have hC0le : C0 ≤ max (2 * |C0|) 1 := by
+    have h1 : C0 ≤ 2 * |C0| := by
+      have h2 := le_abs_self C0
+      have h3 := abs_nonneg C0
+      linarith
+    exact h1.trans (le_max_left _ _)
+  have hxC0 : C0 ≤ x := hC0le.trans hx
+  rcases le_or_gt a b with hab | hab
+  · have ha2 : a ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ := hab.trans hb
+    have h1 := hC0 x hxC0 b hb
+    have h2 := hC0 x hxC0 a ha2
+    have hsub : Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ a ⊆ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ b := by
+      intro m hm
+      simp only [Finset.mem_Ioc] at hm ⊢
+      exact ⟨hm.1, hm.2.trans hab⟩
+    have hss : Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ b \ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ a =
+        Finset.Ioc a b := by
+      ext m
+      simp only [Finset.mem_sdiff, Finset.mem_Ioc]
+      omega
+    have hsd := Finset.sum_sdiff hsub (f := fun m =>
+        ((∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+              i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+                i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+                lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                  (expo ε x i.2.2.2)),
+            if i.1 * i.2.1 * i.2.2.1 * i.2.2.2 ∣ m then
+              ω (Real.log ((m / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2) : ℕ) : ℝ) /
+                  Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)
+            else 0) -
+          lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+            Real.log (scaleZ ε x)))
+    rw [hss] at hsd
+    beta_reduce at hsd
+    have hdiff : ∑ m ∈ Finset.Ioc a b,
+        ((∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+              i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+                i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+                lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                  (expo ε x i.2.2.2)),
+            if i.1 * i.2.1 * i.2.2.1 * i.2.2.2 ∣ m then
+              ω (Real.log ((m / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2) : ℕ) : ℝ) /
+                  Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)
+            else 0) -
+          lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+            Real.log (scaleZ ε x)) =
+        ∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ b,
+        ((∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+              i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+                i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+                lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                  (expo ε x i.2.2.2)),
+            if i.1 * i.2.1 * i.2.2.1 * i.2.2.2 ∣ m then
+              ω (Real.log ((m / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2) : ℕ) : ℝ) /
+                  Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)
+            else 0) -
+          lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+            Real.log (scaleZ ε x)) -
+        ∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ a,
+        ((∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+              (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+              i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+                i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+                lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+                  (expo ε x i.2.2.2)),
+            if i.1 * i.2.1 * i.2.2.1 * i.2.2.2 ∣ m then
+              ω (Real.log ((m / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2) : ℕ) : ℝ) /
+                  Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)
+            else 0) -
+          lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+            Real.log (scaleZ ε x)) :=
+      eq_sub_iff_add_eq.mpr hsd
+    rw [hdiff, hT]
+    refine (abs_sub _ _).trans ?_
+    have hsum2 : C0 * x ^ (11 / 20 + ε) * Real.exp (-5 * Real.log x ^ (1 / 3 : ℝ)) +
+        C0 * x ^ (11 / 20 + ε) * Real.exp (-5 * Real.log x ^ (1 / 3 : ℝ)) ≤
+        max (2 * |C0|) 1 * x ^ (11 / 20 + ε) * Real.exp (-5 * Real.log x ^ (1 / 3 : ℝ)) := by
+      rw [← add_mul, ← add_mul]
+      have h2C : C0 + C0 ≤ max (2 * |C0|) 1 := by
+        have : C0 + C0 ≤ 2 * |C0| := by
+          have := le_abs_self C0
+          linarith
+        exact this.trans (le_max_left _ _)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2C hY0.le) (Real.exp_pos _).le
+    linarith [h1, h2, hsum2]
+  · rw [Finset.Ioc_eq_empty (by omega), Finset.sum_empty, abs_zero]
+    exact mul_nonneg (mul_nonneg hCn hY0.le) (by unfold perronT0; positivity)
 
 /-! ### Proved steps -/
 
