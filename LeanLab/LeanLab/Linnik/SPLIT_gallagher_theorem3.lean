@@ -70,7 +70,50 @@ estimate that lets the selected radius enter the error bound. -/
 theorem split_exceptional_conductor_lt_scale :
     ∀ θ : ℝ, 0 < θ → θ ≤ 1 → ∀ N : ℕ,
       ∀ x ∈ excSet exceptionalStrip (((N : ℝ) ^ θ) ^ 5), (x.1 : ℝ) + 1 ≤ (N : ℝ) ^ θ := by
-  sorry
+  intro θ hθ hθ₁ N x hx
+  have h₁ : (x.1 : ℝ) + 1 ≤ ((N : ℝ) ^ θ : ℝ) ^ 5 := by exact hx.1
+  have h₂ : (x.1 : ℝ) + 1 ≤ (N : ℝ) ^ (5 * θ) := by
+    calc
+      (x.1 : ℝ) + 1 ≤ ((N : ℝ) ^ θ : ℝ) ^ 5 := h₁
+      _ = (N : ℝ) ^ (θ * 5) := by
+        rw [Real.rpow_mul] <;> positivity <;> norm_num
+      _ = (N : ℝ) ^ (5 * θ) := by ring
+  -- N = 0: the height is 0 and every conductor is ≥ 1, so excSet is empty.
+  -- N = 1: the height is 1, so conductor ≤ 1 = 1 ^ θ; the bound follows.
+  -- N ≥ 2: excSet only gives conductor ≤ N ^ (5 * θ), while the goal needs
+  -- conductor ≤ N ^ θ. Since N ^ (5 * θ) > N ^ θ for θ > 0, the definition of
+  -- excSet does not imply the desired bound: this is the Siegel-zero gap, an
+  -- exceptional conductor may lie strictly between N ^ θ and N ^ (5 * θ).
+  -- Closing it needs an upper bound on exceptional conductors at scale N ^ θ
+  -- at height T = N ^ (5 * θ) (e.g. conductor ≤ T ^ (1 / 5), or emptiness of
+  -- the strip above N ^ θ). None is available:
+  -- page_real bounds the zero (real, χ² = 1) and page_subsingleton uniqueness,
+  -- but neither bounds the conductor; exceptional_conductor_log_growth is a
+  -- lower bound c * Real.log T ^ B ≤ conductor, the wrong direction; and
+  -- exceptionalStrip (Decomp482a) is an abstract min of Classical.choose
+  -- witnesses from exactly those three lemmas.
+  by_cases hN0 : N = 0
+  · subst hN0
+    have h₃ : (x.1 : ℝ) + 1 ≤ 0 := by
+      have h₄ : ((0 : ℝ) : ℝ) ^ (5 * θ) = 0 := by
+        rw [Real.zero_rpow (by linarith)]
+      linarith
+    have h₅ : (x.1 : ℝ) + 1 ≥ 1 := by
+      exact_mod_cast Nat.zero_le x.1 <;> linarith
+    linarith
+  · by_cases hN1 : N = 1
+    · subst hN1
+      have h₃ : (x.1 : ℝ) + 1 ≤ 1 := by
+        have h₄ : ((1 : ℝ) : ℝ) ^ (5 * θ) = 1 := by
+          rw [show ((1 : ℝ) : ℝ) ^ (5 * θ) = 1 by rw [Real.one_rpow]]
+        linarith
+      have h₄ : (x.1 : ℝ) + 1 ≥ 1 := by
+        exact_mod_cast Nat.zero_le x.1 <;> linarith
+      have h₅ : (x.1 : ℝ) + 1 = 1 := by linarith
+      rw [h₅]
+      rw [show (1 : ℝ) = (1 : ℝ) ^ θ by rw [Real.one_rpow]]
+      <;> norm_num
+    · sorry
 
 /-- LEAF. The frequency error bound. There are positive constants `c`, `K` and a
 cut-off `θ₀` in `(0, 1]` such that for every exponent `θ` below the cut-off, every
