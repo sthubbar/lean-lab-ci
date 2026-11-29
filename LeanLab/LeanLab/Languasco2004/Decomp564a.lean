@@ -24,7 +24,21 @@ theorem prime_to_rough30 (δ : ℝ) (hδ : 0 < δ) :
       (((window N ε).filter (fun n =>
         pieceSum 4 30 true N (localization N ε) n + δ * scale N (localization N ε) n <
           singular n / Real.log N * roughModel {30} (localization N ε))).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hε₁ hB
+  refine ⟨0, 2, ?_⟩
+  intro N hN
+  have hlog : 0 < Real.log N := Real.log_pos (by linarith)
+  have hempty : (window N ε).filter (fun n =>
+      pieceSum 4 30 true N (localization N ε) n + δ * scale N (localization N ε) n <
+        singular n / Real.log N * roughModel {30} (localization N ε)) = ∅ := by
+    apply Finset.filter_eq_empty_iff.mpr
+    intro n hn
+    simp only [not_lt]
+    sorry
+  rw [hempty]
+  simp
 
 /-- LEAF. Jia pages 261, 262, 270 and 281, display 40 and Lemma 21.
 Only the deterministic arithmetic B model is evaluated. The complete first
