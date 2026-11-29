@@ -68,7 +68,24 @@ theorem intermediate_lower_shift_bound :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 9) := by
-  sorry
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  by_cases hθeq : θ = 1 / 4
+  · subst θ
+    refine ⟨0, fun N _ => ?_⟩
+    have hempty :
+        (Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+          (LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+            ¬ (|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ ((1 : ℝ) / 4)) ∧
+            |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ)) ∧
+          |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ ((1 : ℝ) / 2) ∧
+          |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ ((1 : ℝ) / 4))) = ∅ := by
+      apply Finset.filter_eq_empty_iff.mpr
+      intro x _
+      exact fun hx => hx.1.2.1 hx.2.2
+    simp only [hempty, Finset.sum_empty, sub_self, abs_zero]
+    positivity
+  · sorry
 
 /-- LEAF, OPEN. Second sub-range of the intermediate range. Tuple differences above `N ^ (1/2)`
 but no larger than `N ^ (3/4)`: the middle step of the target, where the shift is a positive power
