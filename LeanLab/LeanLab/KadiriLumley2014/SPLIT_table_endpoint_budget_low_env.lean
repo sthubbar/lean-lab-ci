@@ -31,6 +31,16 @@ noncomputable def lowRowEnvelopeBudgetS1k : ℕ → ℝ
   | 54 => 0.24688 | 55 => 0.15243 | 56 => 0.09459 | 57 => 0.05741
   | _ => 0
 
+/-- The envelope budget is nonnegative on every Table 2 row of log index at most 57. -/
+theorem lowRowEnvelopeBudgetS1k_nonneg {r : PrintedRow} (hr : r ∈ tableTwo)
+    (hlow : r.logIndex ≤ 57) : 0 ≤ lowRowEnvelopeBudgetS1k r.logIndex := by
+  simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hlow <;> try omega
+  all_goals
+    simp only [lowRowEnvelopeBudgetS1k]
+    norm_num
+
 /-- LEAF: pages 8 and 9 Lemma 2.6, displays 2.50 to 2.58, for the sixteen rows of log index at
 most 57 of Table 2 on page 13: the zeros with ordinate at most H = 3.061e10 contribute at most
 (B0 + B1 + B2) X^(-1/2), with B0 = S02 of display 2.51 from N0 = 2001052, B1 = S12 of display
@@ -44,6 +54,37 @@ theorem endpoint_low_height_envelope_low_S1k {r : PrintedRow} (hr : r ∈ tableT
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ lowRowEnvelopeBudgetS1k r.logIndex := by
+  -- Approach 1: empty filter reduces to budget nonnegativity.
+  obtain ⟨_hδ, _hu, _hu2⟩ := row_reals_S10f hr
+  have hth : 0 < r.threshold := by
+    unfold PrintedRow.threshold
+    split_ifs
+    · norm_num [evenBase]
+    · exact Real.exp_pos _
+  have hX : 0 ≤ rowEndpointX r := by
+    unfold rowEndpointX
+    have := Real.exp_pos (r.uQ : ℝ)
+    positivity
+  have hB := lowRowEnvelopeBudgetS1k_nonneg hr hlow
+  set t := s.filter (fun ρ => |ρ.1.im| ≤ 30610000000) with ht
+  have _hnn : ∀ ρ ∈ t, 0 ≤ zeroSummand r.m (r.deltaQ : ℝ) (r.uQ : ℝ) (rowEndpointX r) ρ :=
+    fun ρ _ => zeroSummand_nonneg r.m (r.deltaQ : ℝ) (r.uQ : ℝ) hX ρ
+  by_cases he : t = ∅
+  · rw [he, sum_empty]
+    exact hB
+  -- Approach 2: reduce to Sigma0 + Sigma1 + Sigma2 as in SPLIT_envelope_low_pieces;
+  -- those three leaves envelope_sigma0_low_S1k, envelope_sigma1_low_S1k, envelope_sigma2_low_S1k
+  -- are still open HARD sorries, and this file cannot import that split without a cycle.
+  -- Approach 3: Task259.lemma2_6_positive is the paper Lemma 2.6 envelope for the full zeroError,
+  -- still a sorry CONDITIONAL ON VerifiedHeight, LowZeroData, RosserCountBound, DensityBound and
+  -- Lemma25Bounds; even if closed it would not by itself give the low-height band versus
+  -- lowRowEnvelopeBudgetS1k without the Sigma0/1/2 cut and a certified numeric comparison.
+  -- Searches: LeanSearch for zeta-zero height sums and finite-subset bounds; Loogle for
+  -- Finset.sum_le_sum, Real.rpow_le_rpow_of_exponent_le, riemannZeta Zero; Mathlib has
+  -- RiemannHypothesis as a Prop and no zero enumeration to height 3.061e10.
+  -- Lab search: ZeroBounds259.lemma2_6_positive sorry; G92.smoothingG_norm_half PROVED for the
+  -- pointwise half-line bound behind display 2.52, not the summed envelope.
+  clear he _hnn hX hth _hδ _hu _hu2 hB
   sorry
 
 /-- budget_from_facts_S10e of PROVE_table_numeric_env_high.lean with u at least 2^(-k) for a
