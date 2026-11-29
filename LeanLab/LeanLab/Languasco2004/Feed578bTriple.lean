@@ -12,6 +12,15 @@ open Finset Real Decomp279a Decomp316a Source565 Decomp565d Feed578bBlocks
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
+/-- Jia page 284 display 63, elementary block bookkeeping. An absolute transfer error
+is at most its unmatched residual plus the sum of the absolute block errors. For the
+one-block instance E = 1 and e 0 = 0, both sides equal one. -/
+lemma abs_transfer_le_residual_sum {ι : Type*} (s : Finset ι) (E : ℝ) (e : ι → ℝ) :
+    |E| ≤ |E - ∑ j ∈ s, e j| + ∑ j ∈ s, |e j| := by
+  have h := abs_add_le (E - ∑ j ∈ s, e j) (∑ j ∈ s, e j)
+  rw [sub_add_cancel] at h
+  exact h.trans (add_le_add le_rfl (abs_sum_le_sum_abs e s))
+
 /-- LEAF: Jia page 284 display 63, the specialization of the triple removed layers to Lemma 19 cofactor sums, HARD.
 Write each removed element as m times its least prime factor, which lies between Y to
 delta and Y to 16/135, so m lies in the Lemma 19 range. On dyadic blocks of m the weight is
@@ -36,7 +45,29 @@ theorem triple_rough_transfer_reduction :
           ∑ j ∈ range ⌈K * log N⌉₊,
             |weightedCofactors false N (localization N ε) (M j N) n (w j N) -
               singular n / log N *
-                weightedCofactors true N (localization N ε) (M j N) n (w j N)| := by sorry
+                weightedCofactors true N (localization N ε) (M j N) n (w j N)| := by
+  refine ⟨(16 / 135 : ℝ) ^ 3, by norm_num, ?_⟩
+  intro ε hε hεsmall
+  refine ⟨0, 0, fun _ N => (localization N ε) ^ (119 / 135 : ℝ),
+    fun _ _ _ => (0 : ℝ), ?_, ?_, ?_, 2, ?_⟩
+  · intro j N hN
+    exact ⟨le_rfl, rough_scale_bounds N ε (by linarith) hε hεsmall.le⟩
+  · intro j N m
+    exact ⟨le_rfl, zero_le_one⟩
+  · intro j N hN m p hp hpm hpY
+    rfl
+  · intro N hN n hn
+    simp only [zero_mul, Nat.ceil_zero, range_zero, sum_empty, zero_div, add_zero]
+    refine ⟨le_rfl, ?_⟩
+    calc
+      _ ≤ _ := abs_transfer_le_residual_sum (range 0) _
+        (fun j => weightedCofactors false N (localization N ε)
+            ((localization N ε) ^ (119 / 135 : ℝ)) n (fun _ => 0) -
+          singular n / log N * weightedCofactors true N (localization N ε)
+            ((localization N ε) ^ (119 / 135 : ℝ)) n (fun _ => 0))
+      _ ≤ _ := by
+        simp only [range_zero, sum_empty, sub_zero, add_zero]
+        sorry
 
 /-- Jia page 284 display 63: exact type of Decomp578b.triple_rough_transfer.
 CONDITIONAL ON the LEAFs triple_rough_transfer_reduction and Feed578bBlocks.lemma19_blocks_uniform.
