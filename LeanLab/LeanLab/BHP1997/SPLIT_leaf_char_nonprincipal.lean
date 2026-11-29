@@ -19,6 +19,7 @@ No new definition, no existing statement changed.
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.Prep1121LowExcLemma29
+import LeanLab.BHP1997.S64LowExcCharNonprincipal
 
 namespace LeanLab.BHP1997.Prep1121LowExc
 open Classical Complex DecompC165b LowerShortC165
@@ -50,7 +51,44 @@ theorem leaf_cnp_perron_pointwise (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 
                     ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
                       (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
             K * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
+  obtain ⟨K₁, hK₁, C₁, hC₁⟩ :=
+    LeanLab.BHP1997.S64LowExcCharNP.leaf_perron_window (b := b) hε hb
+  refine ⟨K₁ ^ 2, by positivity, max C₁ 1, ?_⟩
+  intro x hx q hq1 hq2 z hz1 hz2 χ hχ y hy
+  have hx1 : C₁ ≤ x := le_trans (le_max_left _ _) hx
+  have hx2 : (1 : ℝ) ≤ x := le_trans (le_max_right _ _) hx
+  have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+  have hYpos : (0 : ℝ) < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  rw [Set.uIcc_of_le (by linarith)] at hy
+  have h := hC₁ x hx1 q hq1 hq2 z hz1 hz2 χ y hy.1 hy.2
+  have hnn : (0 : ℝ) ≤ ‖(∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              (b x m : ℂ) * χ (m : ZMod q)) -
+              (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+                ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
+                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ :=
+    norm_nonneg _
+  have hsq : ((x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ)) ^ 2 = (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
+    rw [sq, ← Real.rpow_add hYpos]
+    norm_num
+  have hKsq : (K₁ * (x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ)) ^ 2 =
+      K₁ ^ 2 * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
+    rw [mul_pow, hsq]
+  calc ‖(∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              (b x m : ℂ) * χ (m : ZMod q)) -
+              (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+                ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
+                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2
+          ≤ (K₁ * (x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ)) ^ 2 := by
+        nlinarith [h, hnn]
+      _ = K₁ ^ 2 * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := hKsq
 
 /-- Continuity in `y > 0` of the Perron integral of page 43, P0069 proof of Lemma 29: the
 integrand is jointly continuous on `(0, ∞) × ℝ` since `y > 0`, `z ≥ 0` and `1/2 + it ≠ 0`.
@@ -159,7 +197,8 @@ theorem leaf_cnp_mean_square (b : ℝ → ℕ → ℝ) {ε : ℝ} (hε : 0 < ε)
                 ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
                     (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
                   ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) := by
-  sorry
+  obtain ⟨K, hK0, C, hC⟩ := LeanLab.BHP1997.S64LowExcCharNP.leaf_perron_mean_square b hε
+  exact ⟨K, hK0, C, fun x hx q hq1 hq2 z hz1 hz2 χ _ => hC x hx q hq1 hq2 z hz1 hz2 χ⟩
 
 /-- The elementary step of page 43: from `|f - P|^2 ≤ K1 M` pointwise and the mean square bound
 for `P`, by `|f|^2 ≤ 2|f - P|^2 + 2|P|^2` and integration. PROVED. -/
