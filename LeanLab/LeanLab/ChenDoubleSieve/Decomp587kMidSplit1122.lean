@@ -38,6 +38,1174 @@ theorem cover4 (P : ℝ → Prop) {a b c d e φ : ℝ} (ha : a ≤ φ) (he : φ 
   · exact H3 h2 h3
   · exact H4 h3 he
 
+/-! ## A uniform cap on Buchstab's function from `3.14` on
+
+The tangent form of `log` at the right endpoint of each quarter-hundredth interval
+`[2 + j/50, 2 + (j+1)/50]`, propagated along the delay equation from `3 * omega 3`. -/
+
+/-- `log` is at most its tangent at `b - 1`, and the affine majorant of `omega` on `[a, b]`
+is checked at the two endpoints. -/
+private theorem cap_of_tangent {ω : ℝ → ℝ} (hω : IsBuchstab ω) {a b c L s : ℝ}
+    (ha : 2 ≤ a) (hb : b ≤ 3) (hs : s = 1 / (b - 1)) (hL : Real.log (b - 1) ≤ L)
+    (h1 : 1 + L + s * (a - b) ≤ c * a) (h2 : 1 + L ≤ c * b)
+    {u : ℝ} (hu : u ∈ Set.Icc a b) : ω u ≤ c := by
+  have hu2 : 2 ≤ u := ha.trans hu.1
+  have hb1 : 0 < b - 1 := by linarith [hu.2]
+  have hu1 : 0 < u := by linarith
+  rw [Wu04Buchstab.formula_two_three hω ⟨hu2, hu.2.trans hb⟩, div_le_iff₀ hu1]
+  have hpos : 0 < (u - 1) / (b - 1) := div_pos (by linarith) hb1
+  have hlog := Real.log_le_sub_one_of_pos hpos
+  rw [Real.log_div (by linarith) hb1.ne'] at hlog
+  have heq : (u - 1) / (b - 1) - 1 = s * (u - b) := by
+    rw [hs]; field_simp; ring
+  have hgoal : Real.log (u - 1) ≤ L + s * (u - b) := by linarith
+  have key : 1 + L - s * b ≤ (c - s) * u := by
+    rcases le_total 0 (c - s) with hcs | hcs
+    · nlinarith [h1, mul_le_mul_of_nonneg_left hu.1 hcs]
+    · nlinarith [h2, mul_le_mul_of_nonpos_left hu.2 hcs]
+  linarith
+
+/-- The cap `315533/625000` on the interval `[2, 101/50]`. -/
+private theorem capA_0 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (2 : ℝ) ≤ u) (hu2 : u ≤ (101 / 50 : ℝ)) : ω u ≤ (315533 / 625000 : ℝ) := by
+  refine cap_of_tangent hω (a := (2 : ℝ)) (b := (101 / 50 : ℝ)) (c := (315533 / 625000 : ℝ)) (L := (19802627297 / 1000000000000 : ℝ)) (s := (50 / 51 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (51 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((101 / 50 : ℝ) - 1) = Real.log (51 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `254711/500000` on the interval `[101/50, 51/25]`. -/
+private theorem capA_1 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (101 / 50 : ℝ) ≤ u) (hu2 : u ≤ (51 / 25 : ℝ)) : ω u ≤ (254711 / 500000 : ℝ) := by
+  refine cap_of_tangent hω (a := (101 / 50 : ℝ)) (b := (51 / 25 : ℝ)) (c := (254711 / 500000 : ℝ)) (L := (19610356577 / 500000000000 : ℝ)) (s := (25 / 26 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (26 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((51 / 25 : ℝ) - 1) = Real.log (26 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `1284307/2500000` on the interval `[51/25, 103/50]`. -/
+private theorem capA_2 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (51 / 25 : ℝ) ≤ u) (hu2 : u ≤ (103 / 50 : ℝ)) : ω u ≤ (1284307 / 2500000 : ℝ) := by
+  refine cap_of_tangent hω (a := (51 / 25 : ℝ)) (b := (103 / 50 : ℝ)) (c := (1284307 / 2500000 : ℝ)) (L := (14567227031 / 250000000000 : ℝ)) (s := (50 / 53 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (53 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((103 / 50 : ℝ) - 1) = Real.log (53 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `2588849/5000000` on the interval `[103/50, 52/25]`. -/
+private theorem capA_3 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (103 / 50 : ℝ) ≤ u) (hu2 : u ≤ (52 / 25 : ℝ)) : ω u ≤ (2588849 / 5000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (103 / 50 : ℝ)) (b := (52 / 25 : ℝ)) (c := (2588849 / 5000000 : ℝ)) (L := (76961041137 / 1000000000000 : ℝ)) (s := (25 / 27 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (27 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((52 / 25 : ℝ) - 1) = Real.log (27 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5215763/10000000` on the interval `[52/25, 21/10]`. -/
+private theorem capA_4 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (52 / 25 : ℝ) ≤ u) (hu2 : u ≤ (21 / 10 : ℝ)) : ω u ≤ (5215763 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (52 / 25 : ℝ)) (b := (21 / 10 : ℝ)) (c := (5215763 / 10000000 : ℝ)) (L := (19062035961 / 200000000000 : ℝ)) (s := (10 / 11 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (11 / 10 : ℝ)) (by norm_num)).2
+  have he : Real.log ((21 / 10 : ℝ) - 1) = Real.log (11 / 10 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5251551/10000000` on the interval `[21/10, 53/25]`. -/
+private theorem capA_5 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (21 / 10 : ℝ) ≤ u) (hu2 : u ≤ (53 / 25 : ℝ)) : ω u ≤ (5251551 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (21 / 10 : ℝ)) (b := (53 / 25 : ℝ)) (c := (5251551 / 10000000 : ℝ)) (L := (28332171327 / 250000000000 : ℝ)) (s := (25 / 28 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (28 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((53 / 25 : ℝ) - 1) = Real.log (28 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5285179/10000000` on the interval `[53/25, 107/50]`. -/
+private theorem capA_6 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (53 / 25 : ℝ) ≤ u) (hu2 : u ≤ (107 / 50 : ℝ)) : ω u ≤ (5285179 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (53 / 25 : ℝ)) (b := (107 / 50 : ℝ)) (c := (5285179 / 10000000 : ℝ)) (L := (131028262407 / 1000000000000 : ℝ)) (s := (50 / 57 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (57 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((107 / 50 : ℝ) - 1) = Real.log (57 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `132919/250000` on the interval `[107/50, 54/25]`. -/
+private theorem capA_7 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (107 / 50 : ℝ) ≤ u) (hu2 : u ≤ (54 / 25 : ℝ)) : ω u ≤ (132919 / 250000 : ℝ) := by
+  refine cap_of_tangent hω (a := (107 / 50 : ℝ)) (b := (54 / 25 : ℝ)) (c := (132919 / 250000 : ℝ)) (L := (148420005119 / 1000000000000 : ℝ)) (s := (25 / 29 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (29 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((54 / 25 : ℝ) - 1) = Real.log (29 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5346397/10000000` on the interval `[54/25, 109/50]`. -/
+private theorem capA_8 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (54 / 25 : ℝ) ≤ u) (hu2 : u ≤ (109 / 50 : ℝ)) : ω u ≤ (5346397 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (54 / 25 : ℝ)) (b := (109 / 50 : ℝ)) (c := (5346397 / 10000000 : ℝ)) (L := (82757219239 / 500000000000 : ℝ)) (s := (50 / 59 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (59 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((109 / 50 : ℝ) - 1) = Real.log (59 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5374189/10000000` on the interval `[109/50, 11/5]`. -/
+private theorem capA_9 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (109 / 50 : ℝ) ≤ u) (hu2 : u ≤ (11 / 5 : ℝ)) : ω u ≤ (5374189 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (109 / 50 : ℝ)) (b := (11 / 5 : ℝ)) (c := (5374189 / 10000000 : ℝ)) (L := (91160778397 / 500000000000 : ℝ)) (s := (5 / 6 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (6 / 5 : ℝ)) (by norm_num)).2
+  have he : Real.log ((11 / 5 : ℝ) - 1) = Real.log (6 / 5 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `540023/1000000` on the interval `[11/5, 111/50]`. -/
+private theorem capA_10 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (11 / 5 : ℝ) ≤ u) (hu2 : u ≤ (111 / 50 : ℝ)) : ω u ≤ (540023 / 1000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (11 / 5 : ℝ)) (b := (111 / 50 : ℝ)) (c := (540023 / 1000000 : ℝ)) (L := (99425429373 / 500000000000 : ℝ)) (s := (50 / 61 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (61 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((111 / 50 : ℝ) - 1) = Real.log (61 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `1084921/2000000` on the interval `[111/50, 56/25]`. -/
+private theorem capA_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (111 / 50 : ℝ) ≤ u) (hu2 : u ≤ (56 / 25 : ℝ)) : ω u ≤ (1084921 / 2000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (111 / 50 : ℝ)) (b := (56 / 25 : ℝ)) (c := (1084921 / 2000000 : ℝ)) (L := (215111379617 / 1000000000000 : ℝ)) (s := (25 / 31 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (31 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((56 / 25 : ℝ) - 1) = Real.log (31 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5447397/10000000` on the interval `[56/25, 113/50]`. -/
+private theorem capA_12 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (56 / 25 : ℝ) ≤ u) (hu2 : u ≤ (113 / 50 : ℝ)) : ω u ≤ (5447397 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (56 / 25 : ℝ)) (b := (113 / 50 : ℝ)) (c := (5447397 / 10000000 : ℝ)) (L := (57777930241 / 250000000000 : ℝ)) (s := (50 / 63 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (63 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((113 / 50 : ℝ) - 1) = Real.log (63 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `1093737/2000000` on the interval `[113/50, 57/25]`. -/
+private theorem capA_13 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (113 / 50 : ℝ) ≤ u) (hu2 : u ≤ (57 / 25 : ℝ)) : ω u ≤ (1093737 / 2000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (113 / 50 : ℝ)) (b := (57 / 25 : ℝ)) (c := (1093737 / 2000000 : ℝ)) (L := (61715019483 / 250000000000 : ℝ)) (s := (25 / 32 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (32 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((57 / 25 : ℝ) - 1) = Real.log (32 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5488541/10000000` on the interval `[57/25, 23/10]`. -/
+private theorem capA_14 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (57 / 25 : ℝ) ≤ u) (hu2 : u ≤ (23 / 10 : ℝ)) : ω u ≤ (5488541 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (57 / 25 : ℝ)) (b := (23 / 10 : ℝ)) (c := (5488541 / 10000000 : ℝ)) (L := (65591066117 / 250000000000 : ℝ)) (s := (10 / 13 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (13 / 10 : ℝ)) (by norm_num)).2
+  have he : Real.log ((23 / 10 : ℝ) - 1) = Real.log (13 / 10 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `2753517/5000000` on the interval `[23/10, 58/25]`. -/
+private theorem capA_15 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (23 / 10 : ℝ) ≤ u) (hu2 : u ≤ (58 / 25 : ℝ)) : ω u ≤ (2753517 / 5000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (23 / 10 : ℝ)) (b := (58 / 25 : ℝ)) (c := (2753517 / 5000000 : ℝ)) (L := (277631736599 / 1000000000000 : ℝ)) (s := (25 / 33 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (33 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((58 / 25 : ℝ) - 1) = Real.log (33 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `552423/1000000` on the interval `[58/25, 117/50]`. -/
+private theorem capA_16 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (58 / 25 : ℝ) ≤ u) (hu2 : u ≤ (117 / 50 : ℝ)) : ω u ≤ (552423 / 1000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (58 / 25 : ℝ)) (b := (117 / 50 : ℝ)) (c := (552423 / 1000000 : ℝ)) (L := (292669613963 / 1000000000000 : ℝ)) (s := (50 / 67 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (67 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((117 / 50 : ℝ) - 1) = Real.log (67 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `554019/1000000` on the interval `[117/50, 59/25]`. -/
+private theorem capA_17 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (117 / 50 : ℝ) ≤ u) (hu2 : u ≤ (59 / 25 : ℝ)) : ω u ≤ (554019 / 1000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (117 / 50 : ℝ)) (b := (59 / 25 : ℝ)) (c := (554019 / 1000000 : ℝ)) (L := (76871174937 / 250000000000 : ℝ)) (s := (25 / 34 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (34 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((59 / 25 : ℝ) - 1) = Real.log (34 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5554973/10000000` on the interval `[59/25, 119/50]`. -/
+private theorem capA_18 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (59 / 25 : ℝ) ≤ u) (hu2 : u ≤ (119 / 50 : ℝ)) : ω u ≤ (5554973 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (59 / 25 : ℝ)) (b := (119 / 50 : ℝ)) (c := (5554973 / 10000000 : ℝ)) (L := (32208349917 / 100000000000 : ℝ)) (s := (50 / 69 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (69 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((119 / 50 : ℝ) - 1) = Real.log (69 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `1113727/2000000` on the interval `[119/50, 12/5]`. -/
+private theorem capA_19 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (119 / 50 : ℝ) ≤ u) (hu2 : u ≤ (12 / 5 : ℝ)) : ω u ≤ (1113727 / 2000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (119 / 50 : ℝ)) (b := (12 / 5 : ℝ)) (c := (1113727 / 2000000 : ℝ)) (L := (168236118311 / 500000000000 : ℝ)) (s := (5 / 7 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (7 / 5 : ℝ)) (by norm_num)).2
+  have he : Real.log ((12 / 5 : ℝ) - 1) = Real.log (7 / 5 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5581227/10000000` on the interval `[12/5, 121/50]`. -/
+private theorem capA_20 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (12 / 5 : ℝ) ≤ u) (hu2 : u ≤ (121 / 50 : ℝ)) : ω u ≤ (5581227 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (12 / 5 : ℝ)) (b := (121 / 50 : ℝ)) (c := (5581227 / 10000000 : ℝ)) (L := (175328435807 / 500000000000 : ℝ)) (s := (50 / 71 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (71 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((121 / 50 : ℝ) - 1) = Real.log (71 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `6991/12500` on the interval `[121/50, 61/25]`. -/
+private theorem capA_21 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (121 / 50 : ℝ) ≤ u) (hu2 : u ≤ (61 / 25 : ℝ)) : ω u ≤ (6991 / 12500 : ℝ) := by
+  refine cap_of_tangent hω (a := (121 / 50 : ℝ)) (b := (61 / 25 : ℝ)) (c := (6991 / 12500 : ℝ)) (L := (91160778397 / 250000000000 : ℝ)) (s := (25 / 36 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (36 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((61 / 25 : ℝ) - 1) = Real.log (36 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5603401/10000000` on the interval `[61/25, 123/50]`. -/
+private theorem capA_22 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (61 / 25 : ℝ) ≤ u) (hu2 : u ≤ (123 / 50 : ℝ)) : ω u ≤ (5603401 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (61 / 25 : ℝ)) (b := (123 / 50 : ℝ)) (c := (5603401 / 10000000 : ℝ)) (L := (378436435721 / 1000000000000 : ℝ)) (s := (50 / 73 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (73 / 50 : ℝ)) (by norm_num)).2
+  have he : Real.log ((123 / 50 : ℝ) - 1) = Real.log (73 / 50 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5613073/10000000` on the interval `[123/50, 62/25]`. -/
+private theorem capA_23 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (123 / 50 : ℝ) ≤ u) (hu2 : u ≤ (62 / 25 : ℝ)) : ω u ≤ (5613073 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (123 / 50 : ℝ)) (b := (62 / 25 : ℝ)) (c := (5613073 / 10000000 : ℝ)) (L := (392042087777 / 1000000000000 : ℝ)) (s := (25 / 37 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (37 / 25 : ℝ)) (by norm_num)).2
+  have he : Real.log ((62 / 25 : ℝ) - 1) = Real.log (37 / 25 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The cap `5621861/10000000` on the interval `[62/25, 5/2]`. -/
+private theorem capA_24 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu1 : (62 / 25 : ℝ) ≤ u) (hu2 : u ≤ (5 / 2 : ℝ)) : ω u ≤ (5621861 / 10000000 : ℝ) := by
+  refine cap_of_tangent hω (a := (62 / 25 : ℝ)) (b := (5 / 2 : ℝ)) (c := (5621861 / 10000000 : ℝ)) (L := (405465108109 / 1000000000000 : ℝ)) (s := (2 / 3 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num) (by norm_num)
+    (Set.mem_Icc.mpr ⟨hu1, hu2⟩)
+  have hl := (Wu04Integral.log_bounds 12 (y := (3 / 2 : ℝ)) (by norm_num)).2
+  have he : Real.log ((5 / 2 : ℝ) - 1) = Real.log (3 / 2 : ℝ) := by norm_num
+  rw [he]
+  exact hl.trans (by norm_num [Wu04Integral.logUpper, Wu04Integral.logLower,
+    Finset.sum_range_succ])
+
+/-- The base of the delay chain: `omega` at three. -/
+private theorem bnd_0 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (3 : ℝ) ≤ (1411 / 2500 : ℝ) :=
+  (buchstab_le_5644 hω (by norm_num)).trans (by norm_num)
+
+/-- The delay chain passes the endpoint `151/50`. -/
+private theorem bnd_1 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (151 / 50 : ℝ) ≤ (5640057 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (3 : ℝ) (151 / 50 : ℝ), ω (t - 1) ≤ (315533 / 625000 : ℝ) := by
+    intro t ht
+    exact capA_0 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (3 : ℝ)) (u := (151 / 50 : ℝ)) (B := (1411 / 2500 : ℝ)) (C := (315533 / 625000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_0 hω) hd
+  have hm : (151 / 50 : ℝ) * ω (151 / 50 : ℝ) ≤ (151 / 50 : ℝ) * (5640057 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `76/25`. -/
+private theorem bnd_2 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (76 / 25 : ℝ) ≤ (2818233 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (151 / 50 : ℝ) (76 / 25 : ℝ), ω (t - 1) ≤ (254711 / 500000 : ℝ) := by
+    intro t ht
+    exact capA_1 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (151 / 50 : ℝ)) (u := (76 / 25 : ℝ)) (B := (5640057 / 10000000 : ℝ)) (C := (254711 / 500000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_1 hω) hd
+  have hm : (76 / 25 : ℝ) * ω (76 / 25 : ℝ) ≤ (76 / 25 : ℝ) * (2818233 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `153/50`. -/
+private theorem bnd_3 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (153 / 50 : ℝ) ≤ (1408301 / 2500000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (76 / 25 : ℝ) (153 / 50 : ℝ), ω (t - 1) ≤ (1284307 / 2500000 : ℝ) := by
+    intro t ht
+    exact capA_2 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (76 / 25 : ℝ)) (u := (153 / 50 : ℝ)) (B := (2818233 / 5000000 : ℝ)) (C := (1284307 / 2500000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_2 hω) hd
+  have hm : (153 / 50 : ℝ) * ω (153 / 50 : ℝ) ≤ (153 / 50 : ℝ) * (1408301 / 2500000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `77/25`. -/
+private theorem bnd_4 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (77 / 25 : ℝ) ≤ (5630247 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (153 / 50 : ℝ) (77 / 25 : ℝ), ω (t - 1) ≤ (2588849 / 5000000 : ℝ) := by
+    intro t ht
+    exact capA_3 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (153 / 50 : ℝ)) (u := (77 / 25 : ℝ)) (B := (1408301 / 2500000 : ℝ)) (C := (2588849 / 5000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_3 hω) hd
+  have hm : (77 / 25 : ℝ) * ω (77 / 25 : ℝ) ≤ (77 / 25 : ℝ) * (5630247 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `31/10`. -/
+private theorem bnd_5 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (31 / 10 : ℝ) ≤ (5627573 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (77 / 25 : ℝ) (31 / 10 : ℝ), ω (t - 1) ≤ (5215763 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_4 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (77 / 25 : ℝ)) (u := (31 / 10 : ℝ)) (B := (5630247 / 10000000 : ℝ)) (C := (5215763 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_4 hω) hd
+  have hm : (31 / 10 : ℝ) * ω (31 / 10 : ℝ) ≤ (31 / 10 : ℝ) * (5627573 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `78/25`. -/
+private theorem bnd_6 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (78 / 25 : ℝ) ≤ (5625163 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (31 / 10 : ℝ) (78 / 25 : ℝ), ω (t - 1) ≤ (5251551 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_5 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (31 / 10 : ℝ)) (u := (78 / 25 : ℝ)) (B := (5627573 / 10000000 : ℝ)) (C := (5251551 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_5 hω) hd
+  have hm : (78 / 25 : ℝ) * ω (78 / 25 : ℝ) ≤ (78 / 25 : ℝ) * (5625163 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `157/50`. -/
+private theorem bnd_7 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (157 / 50 : ℝ) ≤ (2811499 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (78 / 25 : ℝ) (157 / 50 : ℝ), ω (t - 1) ≤ (5285179 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_6 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (78 / 25 : ℝ)) (u := (157 / 50 : ℝ)) (B := (5625163 / 10000000 : ℝ)) (C := (5285179 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_6 hω) hd
+  have hm : (157 / 50 : ℝ) * ω (157 / 50 : ℝ) ≤ (157 / 50 : ℝ) * (2811499 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `79/25`. -/
+private theorem bnd_8 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (79 / 25 : ℝ) ≤ (281053 / 500000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (157 / 50 : ℝ) (79 / 25 : ℝ), ω (t - 1) ≤ (132919 / 250000 : ℝ) := by
+    intro t ht
+    exact capA_7 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (157 / 50 : ℝ)) (u := (79 / 25 : ℝ)) (B := (2811499 / 5000000 : ℝ)) (C := (132919 / 250000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_7 hω) hd
+  have hm : (79 / 25 : ℝ) * ω (79 / 25 : ℝ) ≤ (79 / 25 : ℝ) * (281053 / 500000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `159/50`. -/
+private theorem bnd_9 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (159 / 50 : ℝ) ≤ (5619333 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (79 / 25 : ℝ) (159 / 50 : ℝ), ω (t - 1) ≤ (5346397 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_8 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (79 / 25 : ℝ)) (u := (159 / 50 : ℝ)) (B := (281053 / 500000 : ℝ)) (C := (5346397 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_8 hω) hd
+  have hm : (159 / 50 : ℝ) * ω (159 / 50 : ℝ) ≤ (159 / 50 : ℝ) * (5619333 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `16/5`. -/
+private theorem bnd_10 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (16 / 5 : ℝ) ≤ (5617801 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (159 / 50 : ℝ) (16 / 5 : ℝ), ω (t - 1) ≤ (5374189 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_9 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (159 / 50 : ℝ)) (u := (16 / 5 : ℝ)) (B := (5619333 / 10000000 : ℝ)) (C := (5374189 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_9 hω) hd
+  have hm : (16 / 5 : ℝ) * ω (16 / 5 : ℝ) ≤ (16 / 5 : ℝ) * (5617801 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `161/50`. -/
+private theorem bnd_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (161 / 50 : ℝ) ≤ (112329 / 200000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (16 / 5 : ℝ) (161 / 50 : ℝ), ω (t - 1) ≤ (540023 / 1000000 : ℝ) := by
+    intro t ht
+    exact capA_10 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (16 / 5 : ℝ)) (u := (161 / 50 : ℝ)) (B := (5617801 / 10000000 : ℝ)) (C := (540023 / 1000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_10 hω) hd
+  have hm : (161 / 50 : ℝ) * ω (161 / 50 : ℝ) ≤ (161 / 50 : ℝ) * (112329 / 200000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `81/25`. -/
+private theorem bnd_12 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (81 / 25 : ℝ) ≤ (2807633 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (161 / 50 : ℝ) (81 / 25 : ℝ), ω (t - 1) ≤ (1084921 / 2000000 : ℝ) := by
+    intro t ht
+    exact capA_11 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (161 / 50 : ℝ)) (u := (81 / 25 : ℝ)) (B := (112329 / 200000 : ℝ)) (C := (1084921 / 2000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_11 hω) hd
+  have hm : (81 / 25 : ℝ) * ω (81 / 25 : ℝ) ≤ (81 / 25 : ℝ) * (2807633 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `163/50`. -/
+private theorem bnd_13 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (163 / 50 : ℝ) ≤ (5614237 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (81 / 25 : ℝ) (163 / 50 : ℝ), ω (t - 1) ≤ (5447397 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_12 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (81 / 25 : ℝ)) (u := (163 / 50 : ℝ)) (B := (2807633 / 5000000 : ℝ)) (C := (5447397 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_12 hω) hd
+  have hm : (163 / 50 : ℝ) * ω (163 / 50 : ℝ) ≤ (163 / 50 : ℝ) * (5614237 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `82/25`. -/
+private theorem bnd_14 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (82 / 25 : ℝ) ≤ (112267 / 200000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (163 / 50 : ℝ) (82 / 25 : ℝ), ω (t - 1) ≤ (1093737 / 2000000 : ℝ) := by
+    intro t ht
+    exact capA_13 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (163 / 50 : ℝ)) (u := (82 / 25 : ℝ)) (B := (5614237 / 10000000 : ℝ)) (C := (1093737 / 2000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_13 hω) hd
+  have hm : (82 / 25 : ℝ) * ω (82 / 25 : ℝ) ≤ (82 / 25 : ℝ) * (112267 / 200000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `33/10`. -/
+private theorem bnd_15 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (33 / 10 : ℝ) ≤ (2806297 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (82 / 25 : ℝ) (33 / 10 : ℝ), ω (t - 1) ≤ (5488541 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_14 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (82 / 25 : ℝ)) (u := (33 / 10 : ℝ)) (B := (112267 / 200000 : ℝ)) (C := (5488541 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_14 hω) hd
+  have hm : (33 / 10 : ℝ) * ω (33 / 10 : ℝ) ≤ (33 / 10 : ℝ) * (2806297 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `83/25`. -/
+private theorem bnd_16 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (83 / 25 : ℝ) ≤ (5611959 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (33 / 10 : ℝ) (83 / 25 : ℝ), ω (t - 1) ≤ (2753517 / 5000000 : ℝ) := by
+    intro t ht
+    exact capA_15 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (33 / 10 : ℝ)) (u := (83 / 25 : ℝ)) (B := (2806297 / 5000000 : ℝ)) (C := (2753517 / 5000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_15 hω) hd
+  have hm : (83 / 25 : ℝ) * ω (83 / 25 : ℝ) ≤ (83 / 25 : ℝ) * (5611959 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `167/50`. -/
+private theorem bnd_17 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (167 / 50 : ℝ) ≤ (2805717 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (83 / 25 : ℝ) (167 / 50 : ℝ), ω (t - 1) ≤ (552423 / 1000000 : ℝ) := by
+    intro t ht
+    exact capA_16 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (83 / 25 : ℝ)) (u := (167 / 50 : ℝ)) (B := (5611959 / 10000000 : ℝ)) (C := (552423 / 1000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_16 hω) hd
+  have hm : (167 / 50 : ℝ) * ω (167 / 50 : ℝ) ≤ (167 / 50 : ℝ) * (2805717 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `84/25`. -/
+private theorem bnd_18 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (84 / 25 : ℝ) ≤ (561101 / 1000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (167 / 50 : ℝ) (84 / 25 : ℝ), ω (t - 1) ≤ (554019 / 1000000 : ℝ) := by
+    intro t ht
+    exact capA_17 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (167 / 50 : ℝ)) (u := (84 / 25 : ℝ)) (B := (2805717 / 5000000 : ℝ)) (C := (554019 / 1000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_17 hω) hd
+  have hm : (84 / 25 : ℝ) * ω (84 / 25 : ℝ) ≤ (84 / 25 : ℝ) * (561101 / 1000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `169/50`. -/
+private theorem bnd_19 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (169 / 50 : ℝ) ≤ (5610679 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (84 / 25 : ℝ) (169 / 50 : ℝ), ω (t - 1) ≤ (5554973 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_18 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (84 / 25 : ℝ)) (u := (169 / 50 : ℝ)) (B := (561101 / 1000000 : ℝ)) (C := (5554973 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_18 hω) hd
+  have hm : (169 / 50 : ℝ) * ω (169 / 50 : ℝ) ≤ (169 / 50 : ℝ) * (5610679 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `17/5`. -/
+private theorem bnd_20 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (17 / 5 : ℝ) ≤ (87663 / 156250 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (169 / 50 : ℝ) (17 / 5 : ℝ), ω (t - 1) ≤ (1113727 / 2000000 : ℝ) := by
+    intro t ht
+    exact capA_19 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (169 / 50 : ℝ)) (u := (17 / 5 : ℝ)) (B := (5610679 / 10000000 : ℝ)) (C := (1113727 / 2000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_19 hω) hd
+  have hm : (17 / 5 : ℝ) * ω (17 / 5 : ℝ) ≤ (17 / 5 : ℝ) * (87663 / 156250 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `171/50`. -/
+private theorem bnd_21 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (171 / 50 : ℝ) ≤ (2805131 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (17 / 5 : ℝ) (171 / 50 : ℝ), ω (t - 1) ≤ (5581227 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_20 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (17 / 5 : ℝ)) (u := (171 / 50 : ℝ)) (B := (87663 / 156250 : ℝ)) (C := (5581227 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_20 hω) hd
+  have hm : (171 / 50 : ℝ) * ω (171 / 50 : ℝ) ≤ (171 / 50 : ℝ) * (2805131 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `86/25`. -/
+private theorem bnd_22 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (86 / 25 : ℝ) ≤ (5610161 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (171 / 50 : ℝ) (86 / 25 : ℝ), ω (t - 1) ≤ (6991 / 12500 : ℝ) := by
+    intro t ht
+    exact capA_21 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (171 / 50 : ℝ)) (u := (86 / 25 : ℝ)) (B := (2805131 / 5000000 : ℝ)) (C := (6991 / 12500 : ℝ))
+    (by norm_num) (by norm_num) (bnd_21 hω) hd
+  have hm : (86 / 25 : ℝ) * ω (86 / 25 : ℝ) ≤ (86 / 25 : ℝ) * (5610161 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `173/50`. -/
+private theorem bnd_23 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (173 / 50 : ℝ) ≤ (2805061 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (86 / 25 : ℝ) (173 / 50 : ℝ), ω (t - 1) ≤ (5603401 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_22 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (86 / 25 : ℝ)) (u := (173 / 50 : ℝ)) (B := (5610161 / 10000000 : ℝ)) (C := (5603401 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_22 hω) hd
+  have hm : (173 / 50 : ℝ) * ω (173 / 50 : ℝ) ≤ (173 / 50 : ℝ) * (2805061 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `87/25`. -/
+private theorem bnd_24 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (87 / 25 : ℝ) ≤ (5610139 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (173 / 50 : ℝ) (87 / 25 : ℝ), ω (t - 1) ≤ (5613073 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_23 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (173 / 50 : ℝ)) (u := (87 / 25 : ℝ)) (B := (2805061 / 5000000 : ℝ)) (C := (5613073 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_23 hω) hd
+  have hm : (87 / 25 : ℝ) * ω (87 / 25 : ℝ) ≤ (87 / 25 : ℝ) * (5610139 / 10000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The delay chain passes the endpoint `7/2`. -/
+private theorem bnd_25 {ω : ℝ → ℝ} (hω : IsBuchstab ω) : ω (7 / 2 : ℝ) ≤ (2805103 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (87 / 25 : ℝ) (7 / 2 : ℝ), ω (t - 1) ≤ (5621861 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_24 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hh := delay_affine_upper hω (a := (87 / 25 : ℝ)) (u := (7 / 2 : ℝ)) (B := (5610139 / 10000000 : ℝ)) (C := (5621861 / 10000000 : ℝ))
+    (by norm_num) (by norm_num) (bnd_24 hω) hd
+  have hm : (7 / 2 : ℝ) * ω (7 / 2 : ℝ) ≤ (7 / 2 : ℝ) * (2805103 / 5000000 : ℝ) := by nlinarith [hh]
+  exact le_of_mul_le_mul_left hm (by norm_num)
+
+/-- The cap `1411/2500` holds on the whole delay step `[3, 151/50]`. -/
+private theorem slab_1 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (3 : ℝ) (151 / 50 : ℝ)) : ω u ≤ (1411 / 2500 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (3 : ℝ) (151 / 50 : ℝ), ω (t - 1) ≤ (315533 / 625000 : ℝ) := by
+    intro t ht
+    exact capA_0 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (3 : ℝ) u, ω (t - 1) ≤ (315533 / 625000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (3 : ℝ)) (u := u) (B := (1411 / 2500 : ℝ)) (C := (315533 / 625000 : ℝ))
+    (by norm_num) hu.1 (bnd_0 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (1411 / 2500 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5640057/10000000` holds on the whole delay step `[151/50, 76/25]`. -/
+private theorem slab_2 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (151 / 50 : ℝ) (76 / 25 : ℝ)) : ω u ≤ (5640057 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (151 / 50 : ℝ) (76 / 25 : ℝ), ω (t - 1) ≤ (254711 / 500000 : ℝ) := by
+    intro t ht
+    exact capA_1 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (151 / 50 : ℝ) u, ω (t - 1) ≤ (254711 / 500000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (151 / 50 : ℝ)) (u := u) (B := (5640057 / 10000000 : ℝ)) (C := (254711 / 500000 : ℝ))
+    (by norm_num) hu.1 (bnd_1 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5640057 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2818233/5000000` holds on the whole delay step `[76/25, 153/50]`. -/
+private theorem slab_3 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (76 / 25 : ℝ) (153 / 50 : ℝ)) : ω u ≤ (2818233 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (76 / 25 : ℝ) (153 / 50 : ℝ), ω (t - 1) ≤ (1284307 / 2500000 : ℝ) := by
+    intro t ht
+    exact capA_2 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (76 / 25 : ℝ) u, ω (t - 1) ≤ (1284307 / 2500000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (76 / 25 : ℝ)) (u := u) (B := (2818233 / 5000000 : ℝ)) (C := (1284307 / 2500000 : ℝ))
+    (by norm_num) hu.1 (bnd_2 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2818233 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `1408301/2500000` holds on the whole delay step `[153/50, 77/25]`. -/
+private theorem slab_4 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (153 / 50 : ℝ) (77 / 25 : ℝ)) : ω u ≤ (1408301 / 2500000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (153 / 50 : ℝ) (77 / 25 : ℝ), ω (t - 1) ≤ (2588849 / 5000000 : ℝ) := by
+    intro t ht
+    exact capA_3 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (153 / 50 : ℝ) u, ω (t - 1) ≤ (2588849 / 5000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (153 / 50 : ℝ)) (u := u) (B := (1408301 / 2500000 : ℝ)) (C := (2588849 / 5000000 : ℝ))
+    (by norm_num) hu.1 (bnd_3 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (1408301 / 2500000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5630247/10000000` holds on the whole delay step `[77/25, 31/10]`. -/
+private theorem slab_5 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (77 / 25 : ℝ) (31 / 10 : ℝ)) : ω u ≤ (5630247 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (77 / 25 : ℝ) (31 / 10 : ℝ), ω (t - 1) ≤ (5215763 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_4 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (77 / 25 : ℝ) u, ω (t - 1) ≤ (5215763 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (77 / 25 : ℝ)) (u := u) (B := (5630247 / 10000000 : ℝ)) (C := (5215763 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_4 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5630247 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5627573/10000000` holds on the whole delay step `[31/10, 78/25]`. -/
+private theorem slab_6 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (31 / 10 : ℝ) (78 / 25 : ℝ)) : ω u ≤ (5627573 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (31 / 10 : ℝ) (78 / 25 : ℝ), ω (t - 1) ≤ (5251551 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_5 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (31 / 10 : ℝ) u, ω (t - 1) ≤ (5251551 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (31 / 10 : ℝ)) (u := u) (B := (5627573 / 10000000 : ℝ)) (C := (5251551 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_5 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5627573 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5625163/10000000` holds on the whole delay step `[78/25, 157/50]`. -/
+private theorem slab_7 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (78 / 25 : ℝ) (157 / 50 : ℝ)) : ω u ≤ (5625163 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (78 / 25 : ℝ) (157 / 50 : ℝ), ω (t - 1) ≤ (5285179 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_6 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (78 / 25 : ℝ) u, ω (t - 1) ≤ (5285179 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (78 / 25 : ℝ)) (u := u) (B := (5625163 / 10000000 : ℝ)) (C := (5285179 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_6 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5625163 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2811499/5000000` holds on the whole delay step `[157/50, 79/25]`. -/
+private theorem slab_8 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (157 / 50 : ℝ) (79 / 25 : ℝ)) : ω u ≤ (2811499 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (157 / 50 : ℝ) (79 / 25 : ℝ), ω (t - 1) ≤ (132919 / 250000 : ℝ) := by
+    intro t ht
+    exact capA_7 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (157 / 50 : ℝ) u, ω (t - 1) ≤ (132919 / 250000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (157 / 50 : ℝ)) (u := u) (B := (2811499 / 5000000 : ℝ)) (C := (132919 / 250000 : ℝ))
+    (by norm_num) hu.1 (bnd_7 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2811499 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `281053/500000` holds on the whole delay step `[79/25, 159/50]`. -/
+private theorem slab_9 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (79 / 25 : ℝ) (159 / 50 : ℝ)) : ω u ≤ (281053 / 500000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (79 / 25 : ℝ) (159 / 50 : ℝ), ω (t - 1) ≤ (5346397 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_8 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (79 / 25 : ℝ) u, ω (t - 1) ≤ (5346397 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (79 / 25 : ℝ)) (u := u) (B := (281053 / 500000 : ℝ)) (C := (5346397 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_8 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (281053 / 500000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5619333/10000000` holds on the whole delay step `[159/50, 16/5]`. -/
+private theorem slab_10 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (159 / 50 : ℝ) (16 / 5 : ℝ)) : ω u ≤ (5619333 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (159 / 50 : ℝ) (16 / 5 : ℝ), ω (t - 1) ≤ (5374189 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_9 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (159 / 50 : ℝ) u, ω (t - 1) ≤ (5374189 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (159 / 50 : ℝ)) (u := u) (B := (5619333 / 10000000 : ℝ)) (C := (5374189 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_9 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5619333 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5617801/10000000` holds on the whole delay step `[16/5, 161/50]`. -/
+private theorem slab_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (16 / 5 : ℝ) (161 / 50 : ℝ)) : ω u ≤ (5617801 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (16 / 5 : ℝ) (161 / 50 : ℝ), ω (t - 1) ≤ (540023 / 1000000 : ℝ) := by
+    intro t ht
+    exact capA_10 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (16 / 5 : ℝ) u, ω (t - 1) ≤ (540023 / 1000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (16 / 5 : ℝ)) (u := u) (B := (5617801 / 10000000 : ℝ)) (C := (540023 / 1000000 : ℝ))
+    (by norm_num) hu.1 (bnd_10 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5617801 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `112329/200000` holds on the whole delay step `[161/50, 81/25]`. -/
+private theorem slab_12 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (161 / 50 : ℝ) (81 / 25 : ℝ)) : ω u ≤ (112329 / 200000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (161 / 50 : ℝ) (81 / 25 : ℝ), ω (t - 1) ≤ (1084921 / 2000000 : ℝ) := by
+    intro t ht
+    exact capA_11 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (161 / 50 : ℝ) u, ω (t - 1) ≤ (1084921 / 2000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (161 / 50 : ℝ)) (u := u) (B := (112329 / 200000 : ℝ)) (C := (1084921 / 2000000 : ℝ))
+    (by norm_num) hu.1 (bnd_11 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (112329 / 200000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2807633/5000000` holds on the whole delay step `[81/25, 163/50]`. -/
+private theorem slab_13 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (81 / 25 : ℝ) (163 / 50 : ℝ)) : ω u ≤ (2807633 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (81 / 25 : ℝ) (163 / 50 : ℝ), ω (t - 1) ≤ (5447397 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_12 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (81 / 25 : ℝ) u, ω (t - 1) ≤ (5447397 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (81 / 25 : ℝ)) (u := u) (B := (2807633 / 5000000 : ℝ)) (C := (5447397 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_12 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2807633 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5614237/10000000` holds on the whole delay step `[163/50, 82/25]`. -/
+private theorem slab_14 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (163 / 50 : ℝ) (82 / 25 : ℝ)) : ω u ≤ (5614237 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (163 / 50 : ℝ) (82 / 25 : ℝ), ω (t - 1) ≤ (1093737 / 2000000 : ℝ) := by
+    intro t ht
+    exact capA_13 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (163 / 50 : ℝ) u, ω (t - 1) ≤ (1093737 / 2000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (163 / 50 : ℝ)) (u := u) (B := (5614237 / 10000000 : ℝ)) (C := (1093737 / 2000000 : ℝ))
+    (by norm_num) hu.1 (bnd_13 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5614237 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `112267/200000` holds on the whole delay step `[82/25, 33/10]`. -/
+private theorem slab_15 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (82 / 25 : ℝ) (33 / 10 : ℝ)) : ω u ≤ (112267 / 200000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (82 / 25 : ℝ) (33 / 10 : ℝ), ω (t - 1) ≤ (5488541 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_14 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (82 / 25 : ℝ) u, ω (t - 1) ≤ (5488541 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (82 / 25 : ℝ)) (u := u) (B := (112267 / 200000 : ℝ)) (C := (5488541 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_14 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (112267 / 200000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2806297/5000000` holds on the whole delay step `[33/10, 83/25]`. -/
+private theorem slab_16 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (33 / 10 : ℝ) (83 / 25 : ℝ)) : ω u ≤ (2806297 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (33 / 10 : ℝ) (83 / 25 : ℝ), ω (t - 1) ≤ (2753517 / 5000000 : ℝ) := by
+    intro t ht
+    exact capA_15 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (33 / 10 : ℝ) u, ω (t - 1) ≤ (2753517 / 5000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (33 / 10 : ℝ)) (u := u) (B := (2806297 / 5000000 : ℝ)) (C := (2753517 / 5000000 : ℝ))
+    (by norm_num) hu.1 (bnd_15 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2806297 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5611959/10000000` holds on the whole delay step `[83/25, 167/50]`. -/
+private theorem slab_17 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (83 / 25 : ℝ) (167 / 50 : ℝ)) : ω u ≤ (5611959 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (83 / 25 : ℝ) (167 / 50 : ℝ), ω (t - 1) ≤ (552423 / 1000000 : ℝ) := by
+    intro t ht
+    exact capA_16 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (83 / 25 : ℝ) u, ω (t - 1) ≤ (552423 / 1000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (83 / 25 : ℝ)) (u := u) (B := (5611959 / 10000000 : ℝ)) (C := (552423 / 1000000 : ℝ))
+    (by norm_num) hu.1 (bnd_16 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5611959 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2805717/5000000` holds on the whole delay step `[167/50, 84/25]`. -/
+private theorem slab_18 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (167 / 50 : ℝ) (84 / 25 : ℝ)) : ω u ≤ (2805717 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (167 / 50 : ℝ) (84 / 25 : ℝ), ω (t - 1) ≤ (554019 / 1000000 : ℝ) := by
+    intro t ht
+    exact capA_17 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (167 / 50 : ℝ) u, ω (t - 1) ≤ (554019 / 1000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (167 / 50 : ℝ)) (u := u) (B := (2805717 / 5000000 : ℝ)) (C := (554019 / 1000000 : ℝ))
+    (by norm_num) hu.1 (bnd_17 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2805717 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `561101/1000000` holds on the whole delay step `[84/25, 169/50]`. -/
+private theorem slab_19 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (84 / 25 : ℝ) (169 / 50 : ℝ)) : ω u ≤ (561101 / 1000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (84 / 25 : ℝ) (169 / 50 : ℝ), ω (t - 1) ≤ (5554973 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_18 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (84 / 25 : ℝ) u, ω (t - 1) ≤ (5554973 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (84 / 25 : ℝ)) (u := u) (B := (561101 / 1000000 : ℝ)) (C := (5554973 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_18 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (561101 / 1000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5610679/10000000` holds on the whole delay step `[169/50, 17/5]`. -/
+private theorem slab_20 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (169 / 50 : ℝ) (17 / 5 : ℝ)) : ω u ≤ (5610679 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (169 / 50 : ℝ) (17 / 5 : ℝ), ω (t - 1) ≤ (1113727 / 2000000 : ℝ) := by
+    intro t ht
+    exact capA_19 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (169 / 50 : ℝ) u, ω (t - 1) ≤ (1113727 / 2000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (169 / 50 : ℝ)) (u := u) (B := (5610679 / 10000000 : ℝ)) (C := (1113727 / 2000000 : ℝ))
+    (by norm_num) hu.1 (bnd_19 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5610679 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `87663/156250` holds on the whole delay step `[17/5, 171/50]`. -/
+private theorem slab_21 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (17 / 5 : ℝ) (171 / 50 : ℝ)) : ω u ≤ (87663 / 156250 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (17 / 5 : ℝ) (171 / 50 : ℝ), ω (t - 1) ≤ (5581227 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_20 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (17 / 5 : ℝ) u, ω (t - 1) ≤ (5581227 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (17 / 5 : ℝ)) (u := u) (B := (87663 / 156250 : ℝ)) (C := (5581227 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_20 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (87663 / 156250 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2805131/5000000` holds on the whole delay step `[171/50, 86/25]`. -/
+private theorem slab_22 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (171 / 50 : ℝ) (86 / 25 : ℝ)) : ω u ≤ (2805131 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (171 / 50 : ℝ) (86 / 25 : ℝ), ω (t - 1) ≤ (6991 / 12500 : ℝ) := by
+    intro t ht
+    exact capA_21 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (171 / 50 : ℝ) u, ω (t - 1) ≤ (6991 / 12500 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (171 / 50 : ℝ)) (u := u) (B := (2805131 / 5000000 : ℝ)) (C := (6991 / 12500 : ℝ))
+    (by norm_num) hu.1 (bnd_21 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2805131 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5610161/10000000` holds on the whole delay step `[86/25, 173/50]`. -/
+private theorem slab_23 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (86 / 25 : ℝ) (173 / 50 : ℝ)) : ω u ≤ (5610161 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (86 / 25 : ℝ) (173 / 50 : ℝ), ω (t - 1) ≤ (5603401 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_22 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (86 / 25 : ℝ) u, ω (t - 1) ≤ (5603401 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (86 / 25 : ℝ)) (u := u) (B := (5610161 / 10000000 : ℝ)) (C := (5603401 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_22 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5610161 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `5610139/10000000` holds on the whole delay step `[173/50, 87/25]`. -/
+private theorem slab_24 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (173 / 50 : ℝ) (87 / 25 : ℝ)) : ω u ≤ (5610139 / 10000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (173 / 50 : ℝ) (87 / 25 : ℝ), ω (t - 1) ≤ (5613073 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_23 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (173 / 50 : ℝ) u, ω (t - 1) ≤ (5613073 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (173 / 50 : ℝ)) (u := u) (B := (2805061 / 5000000 : ℝ)) (C := (5613073 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_23 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (5610139 / 10000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The cap `2805103/5000000` holds on the whole delay step `[87/25, 7/2]`. -/
+private theorem slab_25 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : u ∈ Set.Icc (87 / 25 : ℝ) (7 / 2 : ℝ)) : ω u ≤ (2805103 / 5000000 : ℝ) := by
+  have hd : ∀ t ∈ Set.Icc (87 / 25 : ℝ) (7 / 2 : ℝ), ω (t - 1) ≤ (5621861 / 10000000 : ℝ) := by
+    intro t ht
+    exact capA_24 hω (by linarith [ht.1]) (by linarith [ht.2])
+  have hd' : ∀ t ∈ Set.Icc (87 / 25 : ℝ) u, ω (t - 1) ≤ (5621861 / 10000000 : ℝ) :=
+    fun t ht => hd t ⟨ht.1, ht.2.trans hu.2⟩
+  have hh := delay_affine_upper hω (a := (87 / 25 : ℝ)) (u := u) (B := (5610139 / 10000000 : ℝ)) (C := (5621861 / 10000000 : ℝ))
+    (by norm_num) hu.1 (bnd_24 hω) hd'
+  have hu0 : (0 : ℝ) < u := by linarith [hu.1]
+  have hm : u * ω u ≤ u * (2805103 / 5000000 : ℝ) := by nlinarith [hh, hu.1, hu.2]
+  exact le_of_mul_le_mul_left hm hu0
+
+/-- The uniform cap `omega u ≤ 5624/10000` from `3.14` on. -/
+private theorem cap_5624 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (314 / 100 : ℝ) ≤ u) : ω u ≤ (5624 / 10000 : ℝ) := by
+  refine propagate_upper_from hω (a := (314 / 100 : ℝ)) (by norm_num) ?_ u hu
+  intro t ht
+  by_cases h35 : t ≤ (7 / 2 : ℝ)
+  · rcases le_total t (79 / 25 : ℝ) with h1 | h1
+    · exact (slab_8 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (159 / 50 : ℝ) with h1 | h1
+    · exact (slab_9 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (16 / 5 : ℝ) with h1 | h1
+    · exact (slab_10 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (161 / 50 : ℝ) with h1 | h1
+    · exact (slab_11 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (81 / 25 : ℝ) with h1 | h1
+    · exact (slab_12 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (163 / 50 : ℝ) with h1 | h1
+    · exact (slab_13 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (82 / 25 : ℝ) with h1 | h1
+    · exact (slab_14 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (33 / 10 : ℝ) with h1 | h1
+    · exact (slab_15 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (83 / 25 : ℝ) with h1 | h1
+    · exact (slab_16 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (167 / 50 : ℝ) with h1 | h1
+    · exact (slab_17 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (84 / 25 : ℝ) with h1 | h1
+    · exact (slab_18 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (169 / 50 : ℝ) with h1 | h1
+    · exact (slab_19 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (17 / 5 : ℝ) with h1 | h1
+    · exact (slab_20 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (171 / 50 : ℝ) with h1 | h1
+    · exact (slab_21 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (86 / 25 : ℝ) with h1 | h1
+    · exact (slab_22 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (173 / 50 : ℝ) with h1 | h1
+    · exact (slab_23 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    rcases le_total t (87 / 25 : ℝ) with h1 | h1
+    · exact (slab_24 hω ⟨by linarith [ht.1], h1⟩).trans (by norm_num)
+    · exact (slab_25 hω ⟨by linarith [ht.1], by linarith [h35]⟩).trans (by norm_num)
+  · exact (buchstab_le_5618 hω (le_of_lt (lt_of_not_ge h35))).trans (by norm_num)
+
+/-! ## Tools for the fourth `r0j13` middle sub window
+
+Two inputs: the exact reciprocal mass of the separated box against the plain kernel
+`1 / ((∏ x) * x 1)`, and the uniform cap `omega u ≤ 5624 / 10000` from `3.14` on. -/
+
+/-- `∫ y in a..b, (y * y)⁻¹ = a⁻¹ - b⁻¹` for `0 < a ≤ b`. -/
+private theorem inv_sq_interval {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ y in a..b, (y * y)⁻¹) = a⁻¹ - b⁻¹ := by
+  have hy0 : ∀ y ∈ Set.uIcc a b, y ≠ 0 := by
+    intro y hy
+    rcases Set.mem_uIcc.mp hy with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact (lt_of_lt_of_le ha h1).ne'
+    · exact (lt_of_lt_of_le (ha.trans_le hab) h1).ne'
+  have hderiv : ∀ y ∈ Set.uIcc a b, HasDerivAt (fun y : ℝ => -y⁻¹) ((y * y)⁻¹) y := by
+    intro y hy
+    have h := (hasDerivAt_inv (hy0 y hy)).neg
+    have he : (y * y)⁻¹ = -(-((y ^ 2)⁻¹)) := by rw [pow_two, neg_neg]
+    rw [he]
+    exact h
+  have hcont : ContinuousOn (fun y : ℝ => (y * y)⁻¹) (Set.uIcc a b) := by
+    have hm : ContinuousOn (fun y : ℝ => y * y) (Set.uIcc a b) := by fun_prop
+    exact hm.inv₀ (fun y hy => mul_ne_zero (hy0 y hy) (hy0 y hy))
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+  have h' : (∫ y in a..b, (y * y)⁻¹) = -(b⁻¹) - -(a⁻¹) := by simpa using h
+  rw [h']
+  ring
+
+/-- The exact reciprocal mass of the separated box of `r0j13`, bounded by `43794 / 1000000`
+through the closed form `log (454 / 353) * (63 / 100) * log (29 / 22)`. -/
+private theorem r0j13_kernel_mass_le :
+    (∫ x in domain (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)),
+      1 / ((∏ j, x j) * x 1)) ≤ (43796 / 1000000 : ℝ) := by
+  classical
+  have hsep : ∀ i j : Fin 3, i < j →
+      ((r0j13_hi i : ℝ)) ≤ ((r0j13_lo j : ℝ)) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [r0j13_lo, r0j13_hi] <;> norm_num
+  have hpos : ∀ j : Fin 3, (0 : ℝ) < (r0j13_lo j : ℝ) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo]
+  have hle : ∀ j : Fin 3, ((r0j13_lo j : ℝ)) ≤ ((r0j13_hi j : ℝ)) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo, r0j13_hi]
+  have hlog1 : Real.log ((454 : ℝ) / 353) ≤ (251629142 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((454 : ℝ) / 353)) (by norm_num)).2
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hlog2 : Real.log ((29 : ℝ) / 22) ≤ (276253378 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((29 : ℝ) / 22)) (by norm_num)).2
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hbox : domain (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) =
+      Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) := by
+    rw [domain_eq_box_of_separated _ _ hsep]
+    ext x
+    exact ⟨fun h j _ => ⟨h.1 j, h.2 j⟩,
+      fun h => ⟨fun j => (h j (Set.mem_univ j)).1, fun j => (h j (Set.mem_univ j)).2⟩⟩
+  rw [hbox]
+  set g : (j : Fin 3) → ℝ → ℝ := fun j y =>
+    (Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))).indicator
+      (fun y => if j = 1 then (y * y)⁻¹ else y⁻¹) y with hg
+  have hfac : ∀ x : Fin 3 → ℝ, (∏ j, g j (x j)) =
+      (Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ)))).indicator
+        (fun x => 1 / ((∏ j, x j) * x 1)) x := by
+    intro x
+    by_cases hx : x ∈ Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ)))
+    · rw [Set.indicator_of_mem hx]
+      have hxj : ∀ j : Fin 3, x j ∈ Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ)) :=
+        fun j => hx j (Set.mem_univ j)
+      have hgx : ∀ j : Fin 3, g j (x j) = if j = 1 then (x j * x j)⁻¹ else (x j)⁻¹ := by
+        intro j
+        rw [hg]
+        exact Set.indicator_of_mem (hxj j) _
+      rw [Finset.prod_congr rfl (fun j _ => hgx j), Fin.prod_univ_three]
+      simp only [show ((0 : Fin 3) = 1) = False by decide,
+        show ((1 : Fin 3) = 1) = True by decide,
+        show ((2 : Fin 3) = 1) = False by decide, if_true, if_false]
+      have h0 : x 0 ≠ 0 := ((hpos 0).trans_le (hxj 0).1).ne'
+      have h1 : x 1 ≠ 0 := ((hpos 1).trans_le (hxj 1).1).ne'
+      have h2 : x 2 ≠ 0 := ((hpos 2).trans_le (hxj 2).1).ne'
+      rw [Fin.prod_univ_three (f := fun j : Fin 3 => x j)]
+      field_simp
+      try ring
+    · rw [Set.indicator_of_notMem hx]
+      rw [Set.mem_univ_pi] at hx
+      obtain ⟨j, hj⟩ := not_forall.mp hx
+      exact Finset.prod_eq_zero (Finset.mem_univ j) (by
+        rw [hg]
+        exact Set.indicator_of_notMem
+          (f := fun y => if j = 1 then (y * y)⁻¹ else y⁻¹) hj)
+  have e0 : (∫ y : ℝ, g 0 y) = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) := by
+    rw [hg]
+    simp only [show ((0 : Fin 3) = 1) = False by decide, if_false]
+    rw [MeasureTheory.integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (hle 0),
+      integral_inv_of_pos (hpos 0) ((hpos 0).trans_le (hle 0))]
+  have e1 : (∫ y : ℝ, g 1 y) = ((r0j13_lo 1 : ℝ))⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹ := by
+    rw [hg]
+    simp only [show ((1 : Fin 3) = 1) = True by decide, if_true]
+    rw [MeasureTheory.integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (hle 1)]
+    exact inv_sq_interval (hpos 1) (hle 1)
+  have e2 : (∫ y : ℝ, g 2 y) = Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) := by
+    rw [hg]
+    simp only [show ((2 : Fin 3) = 1) = False by decide, if_false]
+    rw [MeasureTheory.integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (hle 2),
+      integral_inv_of_pos (hpos 2) ((hpos 2).trans_le (hle 2))]
+  have hmass : (∫ x in Set.univ.pi
+        (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))),
+        1 / ((∏ j, x j) * x 1)) =
+      Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) *
+        (((r0j13_lo 1 : ℝ))⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) *
+        Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) := by
+    have hstep : (∫ x in Set.univ.pi
+        (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))),
+        1 / ((∏ j, x j) * x 1)) = ∫ x : Fin 3 → ℝ, ∏ j, g j (x j) := by
+      rw [← MeasureTheory.integral_indicator
+        (MeasurableSet.univ_pi (fun _ => measurableSet_Icc))]
+      apply MeasureTheory.integral_congr_ae
+      filter_upwards with x
+      exact (hfac x).symm
+    rw [hstep, MeasureTheory.volume_pi,
+      MeasureTheory.integral_fintype_prod_eq_prod g, Fin.prod_univ_three, e0, e1, e2]
+  rw [hmass,
+    show (((r0j13_lo 1 : ℝ))⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) = (63 : ℝ) / 100 by
+      norm_num [r0j13_lo, r0j13_hi]]
+  have hl0 : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) ≤ (251629142 / 1000000000 : ℝ) := by
+    have he : ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) = (454 : ℝ) / 353 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]; exact hlog1
+  have hl2 : Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) ≤ (276253378 / 1000000000 : ℝ) := by
+    have he : ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) = (29 : ℝ) / 22 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]; exact hlog2
+  have hp2 : (0 : ℝ) ≤ Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    Real.log_nonneg (by rw [le_div_iff₀ (hpos 2)]; linarith [hle 2])
+  calc Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * ((63 : ℝ) / 100) *
+        Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))
+      ≤ (251629142 / 1000000000 : ℝ) * (63 / 100) * (276253378 / 1000000000 : ℝ) := by
+        refine mul_le_mul (mul_le_mul hl0 le_rfl (by norm_num) (by norm_num)) hl2 hp2
+          (by norm_num)
+    _ ≤ (43796 / 1000000 : ℝ) := by norm_num
+
+/-- A corner bound puts the kernel argument above `A` on the whole ordered box. -/
+private theorem corner_ge {lo hi : Fin 3 → ℚ} {φ A P : ℝ} (hA : 0 ≤ A)
+    (hlo : ∀ j, 0 < lo j) (hφ : P ≤ φ)
+    (hcorner : A * (hi 1 : ℝ) + ∑ j, (hi j : ℝ) ≤ P)
+    {x : Fin 3 → ℝ} (hx : x ∈ domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ))) :
+    A ≤ (φ - ∑ j, x j) / x 1 := by
+  have hx1 : (0 : ℝ) < x 1 := by
+    have h : (0 : ℝ) < (lo 1 : ℝ) := by exact_mod_cast hlo 1
+    exact h.trans_le (hx.2 1).1
+  exact Task562.argument_ge_of_box (k := (1 : Fin 3)) (a := A) (P := P)
+    (lo := fun j => (lo j : ℝ)) (hi := fun j => (hi j : ℝ))
+    hA ⟨fun j => (hx.2 j).1, fun j => (hx.2 j).2⟩ hx1 hφ hcorner
+
+/-- A uniform cap on the whole ordered box, compared against the plain reciprocal kernel. -/
+private theorem integral_le_cap {ω : ℝ → ℝ} (hω : IsBuchstab ω) {n : ℕ}
+    (lo hi : Fin (n + 2) → ℚ) {φ A C : ℝ} (hA : 1 ≤ A) (hC : 0 ≤ C)
+    (hcap : ∀ u : ℝ, A ≤ u → ω u ≤ C) (hlo : ∀ j, 0 < lo j)
+    (harg : ∀ x ∈ domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ)),
+      A ≤ (φ - ∑ j, x j) / x ⟨n, by omega⟩) :
+    buchstabIntegral ω n (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ)) φ ≤
+      C * ∫ x in domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ)),
+        1 / ((∏ j, x j) * x ⟨n, by omega⟩) := by
+  have hl (j : Fin (n + 2)) : (0 : ℝ) < lo j := by exact_mod_cast hlo j
+  have hf := kernel_integrable_above_one hω (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ)) φ hl
+    (fun x hx => hA.trans (harg x hx))
+  have hp (x : Fin (n + 2) → ℝ) (hx : x ∈ domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ)))
+      (j : Fin (n + 2)) : 0 < x j := (hl j).trans_le (hx.2 j).1
+  have hcont : ContinuousOn
+      (fun x : Fin (n + 2) → ℝ => ((∏ j, x j) * x ⟨n, by omega⟩)⁻¹)
+      (domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ))) := by
+    have hd : ContinuousOn (fun x : Fin (n + 2) → ℝ => (∏ j, x j) * x ⟨n, by omega⟩)
+        (domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ))) := by fun_prop
+    exact hd.inv₀ (fun x hx => (mul_pos (prod_pos fun j _ => hp x hx j) (hp x hx _)).ne')
+  have hK : IsCompact (domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ))) :=
+    Wu04I1.domain_isCompact _ _
+  have hg : IntegrableOn
+      (fun x : Fin (n + 2) → ℝ => 1 / ((∏ j, x j) * x ⟨n, by omega⟩))
+      (domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ))) volume := by
+    have h2 : IntegrableOn
+        (fun x : Fin (n + 2) → ℝ => ((∏ j, x j) * x ⟨n, by omega⟩)⁻¹)
+        (domain (fun j => (lo j : ℝ)) (fun j => (hi j : ℝ))) volume :=
+      ContinuousOn.integrableOn_compact hK hcont
+    simpa only [one_div] using h2
+  have hm := setIntegral_mono_on hf (hg.const_mul C) hK.measurableSet (fun x hx => by
+      have hd : 0 < (∏ j, x j) * x ⟨n, by omega⟩ :=
+        mul_pos (prod_pos fun j _ => hp x hx j) (hp x hx _)
+      have hw := div_le_div_of_nonneg_right (hcap _ (harg x hx)) hd.le
+      calc _ ≤ C / ((∏ j, x j) * x ⟨n, by omega⟩) := hw
+        _ = C * (1 / ((∏ j, x j) * x ⟨n, by omega⟩)) := by ring)
+  simpa only [buchstabIntegral, MeasureTheory.integral_const_mul] using hm
+
+
 namespace R0J9
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,9, Table 1 row 1 page 30, numerical maximisation of the
@@ -189,7 +1357,20 @@ Buchstab integral, middle window sub window 4 of 4, phi between 1733 / 800 and 2
 theorem window_mid_4 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : (1733 / 800 : ℝ) ≤ φ) (hφtop : φ ≤ (219 / 100 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ ≤ ((24633499 / 1000000000) : ℝ) := by
-  sorry
+  have h := integral_le_cap hω (n := 1) r0j13_lo r0j13_hi (φ := φ) (A := (314 / 100 : ℝ))
+    (C := (5624 / 10000 : ℝ)) (by norm_num) (by norm_num) (fun u hu => cap_5624 hω hu)
+    (by intro j; fin_cases j <;> norm_num [r0j13_lo])
+    (fun x hx => corner_ge (lo := r0j13_lo) (hi := r0j13_hi) (φ := φ)
+      (A := (314 / 100 : ℝ)) (P := (1733 / 800 : ℝ)) (by norm_num)
+      (by intro j; fin_cases j <;> norm_num [r0j13_lo]) hφ
+      (by norm_num [r0j13_hi, Fin.sum_univ_three]) hx)
+  have hm := r0j13_kernel_mass_le
+  calc buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ
+      ≤ (5624 / 10000 : ℝ) * (∫ x in domain (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)),
+          1 / ((∏ j, x j) * x 1)) := h
+    _ ≤ (5624 / 10000 : ℝ) * (43796 / 1000000 : ℝ) := by
+        exact mul_le_mul_of_nonneg_left hm (by norm_num)
+    _ ≤ (24633499 / 1000000000 : ℝ) := by norm_num
 
 /-- Exactly the statement of the LEAF `SplitR0J13.window_mid`, PROVED from the four sub window
 LEAFs above. CONDITIONAL ON those LEAFs. Wu 2004 Lemma 5.2 page 26, D2,13, Table 1 row 1 page 30. -/
