@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.BinetRealLaplace726
 
 /-!
 Split of `BinetSecondSplit.binetJ_real_add_one` in
@@ -15,6 +16,10 @@ Route, Whittaker and Watson 12.31 and 12.32:
   `(e^{-s}-1)/(e^s-1) = -e^{-s}`, it is a Frullani integral for `log((x+1)/x)` plus
   `1/(2(x+1)) - 1/(2x) - 1/(x+1)`, LEAF `binetLaplace_sub`;
 * the assembly `binetJ_real_add_one` casts to `ℂ`, PROVED from the two leaves.
+Source audit CODEX task726, 2026-11-28. Both integral leaves now follow from the
+proved complex Binet formulas and Mathlib digamma recurrence. The helper uses the
+same Laplace kernel as DLMF 5.9.13. No new leaf or admission is introduced.
+Every sealed statement is unchanged.
 AI wrote this Lean code. Binary Goldbach is open.
 -/
 
@@ -33,7 +38,9 @@ Class HARD. -/
 theorem two_binetJ_eq_laplace (y : ℝ) (hy : 0 < y) :
     2 * (∫ t in Ioi (0 : ℝ), (t : ℂ) / (((t : ℂ) ^ 2 + (y : ℂ) ^ 2) * ((Real.exp (2 * π * t) : ℂ) - 1))) =
       ((∫ s in Ioi (0 : ℝ), Real.exp (-(y * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1)) : ℝ) : ℂ) := by
-  sorry
+  rw [LeanLab.HelfgottMajor.BinetRealLaplace726.real_binet_laplace_formula y hy]
+  have h := Prep1122BinetSplit.binet_formula (y : ℂ) (by simpa)
+  linear_combination h
 
 /-- LEAF: the elementary difference of the Laplace integrals, Whittaker and Watson 12.32:
 using `(e^{-s}-1)/(e^s-1) = -e^{-s}` and the Frullani integral
@@ -45,7 +52,25 @@ theorem binetLaplace_sub (x : ℝ) (hx : 0 < x) :
     (∫ s in Ioi (0 : ℝ), Real.exp (-((x + 1) * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1))) -
       (∫ s in Ioi (0 : ℝ), Real.exp (-(x * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1))) =
       Real.log (x + 1) - Real.log x - 1 / (2 * (x + 1)) - 1 / (2 * x) := by
-  sorry
+  have hI1 := LeanLab.HelfgottMajor.BinetRealLaplace726.real_binet_laplace_formula (x+1) (by linarith)
+  have hI0 := LeanLab.HelfgottMajor.BinetRealLaplace726.real_binet_laplace_formula x hx
+  have hrec : Complex.digamma ((x+1 : ℝ) : ℂ) =
+      Complex.digamma (x : ℂ) + 1/(x : ℂ) := by
+    have hne : ∀ m : ℕ, (x : ℂ) ≠ -(m : ℂ) := by
+      intro m hm
+      have h := congrArg Complex.re hm
+      simp only [Complex.ofReal_re, Complex.neg_re, Complex.natCast_re] at h
+      have : (0 : ℝ) ≤ m := by positivity
+      linarith
+    simpa only [Complex.ofReal_add, Complex.ofReal_one, one_div] using
+      Complex.digamma_apply_add_one (x : ℂ) hne
+  apply Complex.ofReal_injective
+  rw [Complex.ofReal_sub, hI1, hI0, hrec]
+  push_cast
+  rw [Complex.ofReal_log (by linarith : (0 : ℝ) ≤ x+1), Complex.ofReal_log hx.le]
+  push_cast
+  field_simp
+  ring
 
 /-- PROVED from the two leaves: the difference equation of the Binet integral, the exact
 statement of `BinetSecondSplit.binetJ_real_add_one`. -/

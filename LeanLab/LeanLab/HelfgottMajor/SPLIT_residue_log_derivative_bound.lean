@@ -9,6 +9,15 @@ pages 36 and 37. The sealed statement bounds
 the numerical constant of page 37, and the conductor reduction to `3 ≤ q`;
 `residue_log_derivative_bound_split` assembles them with the triangle inequality.
 The namespace is the target's, so the names the rest of the lab refers to are unchanged.
+
+Source audit, CODEX task726, 2026-11-28. Lemma 4.2 on page 35 assumes that all
+nontrivial zeros through height five eighths lie on the critical line. Its use on pages 36
+and 37 retains that premise. The sealed quotient leaf below does not carry the premise.
+The existing `Residue123.log_derivative_norm_le_of_zeros` supplies the conditional version,
+and `ResidueZeros123.residue_log_derivative_bound_of_zeros` supplies its residue assembly.
+A faithful split of the quoted argument cannot admit that missing premise as an unconditional
+leaf. The open quotient bound remains BLOCKED by this source hypothesis gap. No counterexample
+to the unconditional bound is claimed. The three elementary leaves below are already closed.
 AI wrote this Lean code. Binary Goldbach is open.
 -/
 
