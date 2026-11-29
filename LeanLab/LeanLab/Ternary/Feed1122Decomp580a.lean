@@ -49,6 +49,28 @@ theorem prop56 (Q Q₀ : ℝ) (hQ₀ : 1e5 ≤ Q₀) (hQ : 20000 * Q₀ ≤ Q)
     (s : ℝ) (hs1 : 1 ≤ s) (hs : s ≤ Q₀ / q) :
     sieveG q (Q₀ / (s * q)) / sieveG q (Q / (s * q)) ≤
       (Real.log Q₀ + 1.36) / (Real.log Q + sieveConstant) := by
+  have hQ₀pos : 0 < Q₀ := by norm_num at hQ₀; linarith
+  have hQpos : 0 < Q := by linarith
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast hq
+  have hspos : 0 < s := by linarith
+  have hsqpos : 0 < s * q := mul_pos hspos hqpos
+  have hsqle : s * q ≤ Q₀ := by rwa [le_div_iff₀ hqpos] at hs
+  have hR1 : 1 ≤ Q / (s * q) := by
+    rw [le_div_iff₀ hsqpos]
+    linarith
+  have hB : 1 ≤ sieveG q (Q / (s * q)) := by
+    unfold sieveG
+    have hmem : 1 ∈ (Finset.Icc 1 ⌊Q / (s * q)⌋₊).filter
+        (fun r => Nat.Coprime r q) := by
+      simp only [Finset.mem_filter, Finset.mem_Icc, le_refl, true_and,
+        Nat.coprime_one_left_eq_true, and_true]
+      exact Nat.one_le_floor_iff _ |>.mpr hR1
+    have h := Finset.single_le_sum (f := fun r : ℕ =>
+        ((ArithmeticFunction.moebius r : ℝ)) ^ 2 / (Nat.totient r : ℝ))
+      (fun r _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)) hmem
+    simpa using h
+  have hB0 : 0 < sieveG q (Q / (s * q)) := by linarith
+  rw [div_le_iff₀ hB0]
   sorry
 
 /-- Corollary 5.7 second bound, Helfgott 1312.7748v2 page 44, for finitely supported
