@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Decomp553a
+import LeanLab.ExceptionalSet.FourierCutoff553
 
 /-!
 Shared core of the three Feed 1122 parity removal leaves
@@ -37,6 +38,212 @@ namespace LeanLab.ExceptionalSet.Feed1122ParityCore
 open Real Finset
 open LeanLab.ExceptionalSet.U1539 (eC calE)
 open LeanLab.ExceptionalSet.BrudernPerelli1998 (F)
+open LeanLab.ExceptionalSet.ParityFourier553 (coefficientKernel coefficient_uniform
+  coefficient_nonzero_bound coefficient_phase_summable corrected_fourier_series)
+open LeanLab.ExceptionalSet.FourierCutoff553 (symmetric_annulus_formula
+  symmetric_truncation_bound)
+open LeanLab.ExceptionalSet.KernelTransform264 (weight weight_one weight_bounds)
+open LeanLab.ExceptionalSet.ParityAudit467 (correctedParityPeriodization)
+
+/-- Coefficient decay input: `A ^ (-(1/2))` is the reciprocal square root. -/
+private lemma rpow_half_inv_sq (A : ℝ) (hA0 : 0 < A) :
+    (1 / A : ℝ) = (A ^ (-(1 / 2 : ℝ))) ^ 2 := by
+  rw [Real.rpow_neg hA0.le, inv_pow]
+  have h2 : (A ^ ((1 : ℝ) / 2)) ^ 2 = A := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hA0.le]
+    have : (1 : ℝ) / 2 * ((2 : ℕ) : ℝ) = 1 := by norm_num
+    rw [this, Real.rpow_one]
+  rw [h2, one_div]
+
+private lemma one_le_rpow_neg_half (A : ℝ) (hA0 : 0 < A) (hA1 : A ≤ 1) :
+    (1 : ℝ) ≤ A ^ (-(1 / 2 : ℝ)) := by
+  rw [Real.rpow_neg hA0.le]
+  rw [one_le_inv₀ (Real.rpow_pos_of_pos hA0 _)]
+  calc A ^ ((1 : ℝ) / 2) ≤ (1 : ℝ) ^ ((1 : ℝ) / 2) :=
+        Real.rpow_le_rpow hA0.le hA1 (by norm_num)
+    _ = 1 := Real.one_rpow _
+
+private lemma min_sum_bound (A : ℝ) (hA0 : 0 < A) (hA1 : A ≤ 1) (H : ℕ) :
+    (∑ n ∈ Finset.Ioo 0 (H + 1), min (1 / 2 : ℝ) (1 / (A * (n : ℝ) ^ 2)))
+      ≤ 4 * A ^ (-(1 / 2 : ℝ)) := by
+  set s := A ^ (-(1 / 2 : ℝ)) with hsdef
+  have hs0 : 0 < s := Real.rpow_pos_of_pos hA0 _
+  have hs1 : 1 ≤ s := one_le_rpow_neg_half A hA0 hA1
+  set N := ⌈s⌉₊ with hNdef
+  have hNs : s ≤ (N : ℝ) := Nat.le_ceil s
+  have hNlt : (N : ℝ) < s + 1 := Nat.ceil_lt_add_one hs0.le
+  have hkey : ∀ n ∈ Finset.Ioo 0 (H + 1),
+      min (1 / 2 : ℝ) (1 / (A * (n : ℝ) ^ 2))
+        ≤ (if (n : ℝ) ≤ (N : ℝ) then (1 / 2 : ℝ) else 1 / (A * (n : ℝ) ^ 2)) := by
+    intro n _
+    by_cases h : (n : ℝ) ≤ (N : ℝ)
+    · rw [if_pos h]; exact min_le_left _ _
+    · rw [if_neg h]; exact min_le_right _ _
+  refine (Finset.sum_le_sum hkey).trans ?_
+  rw [Finset.sum_ite]
+  have hcard : ((Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ))).card ≤ N + 1 := by
+    have hsub : (Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ))
+        ⊆ Finset.range (N + 1) := by
+      intro n hn
+      rw [Finset.mem_filter, Finset.mem_Ioo] at hn
+      rw [Finset.mem_range]
+      have hle : (n : ℝ) ≤ (N : ℝ) := hn.2
+      have hle' : n ≤ N := by exact_mod_cast hle
+      omega
+    calc ((Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ))).card
+        ≤ (Finset.range (N + 1)).card := Finset.card_le_card hsub
+      _ = N + 1 := Finset.card_range _
+  have ha : (∑ n ∈ (Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ)),
+      (1 / 2 : ℝ)) ≤ (s + 2) / 2 := by
+    rw [Finset.sum_const, nsmul_eq_mul]
+    have hc : (((Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ))).card : ℝ)
+        ≤ (N : ℝ) + 1 := by
+      have h1 : (((Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ))).card : ℝ)
+          ≤ ((N + 1 : ℕ) : ℝ) := by exact_mod_cast hcard
+      simpa using h1
+    nlinarith
+  have hb : (∑ n ∈ (Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => ¬ (n : ℝ) ≤ (N : ℝ)),
+      1 / (A * (n : ℝ) ^ 2)) ≤ 2 * s := by
+    have hsub : (Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => ¬ (n : ℝ) ≤ (N : ℝ))
+        ⊆ Finset.Ioo N (H + 1) := by
+      intro n hn
+      rw [Finset.mem_filter, Finset.mem_Ioo] at hn
+      rw [Finset.mem_Ioo]
+      obtain ⟨⟨h0, hH⟩, hN⟩ := hn
+      have hlt : (N : ℝ) < (n : ℝ) := lt_of_not_ge hN
+      have hlt' : N < n := by exact_mod_cast hlt
+      exact ⟨hlt', hH⟩
+    refine (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => by positivity)).trans ?_
+    have hsplit : (∑ n ∈ Finset.Ioo N (H + 1), 1 / (A * (n : ℝ) ^ 2))
+        = (1 / A) * ∑ n ∈ Finset.Ioo N (H + 1), ((n : ℝ) ^ 2)⁻¹ := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun n hn => ?_)
+      have hnpos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le N) (Finset.mem_Ioo.mp hn).1
+      have hn0 : (0 : ℝ) < (n : ℝ) ^ 2 := by
+        have : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hnpos
+        positivity
+      field_simp
+    rw [hsplit]
+    have hsq := sum_Ioo_inv_sq_le (α := ℝ) N (H + 1)
+    have h1A : (1 / A : ℝ) = s ^ 2 := by
+      rw [hsdef]; exact rpow_half_inv_sq A hA0
+    have hNs' : s ≤ (N : ℝ) + 1 := by linarith
+    have hstep : (2 : ℝ) / ((N : ℝ) + 1) ≤ 2 / s :=
+      div_le_div_of_nonneg_left (by norm_num) hs0 hNs'
+    have h2 : (1 / A) * ∑ n ∈ Finset.Ioo N (H + 1), ((n : ℝ) ^ 2)⁻¹ ≤ s ^ 2 * (2 / s) := by
+      rw [h1A]
+      exact mul_le_mul_of_nonneg_left (hsq.trans hstep) (sq_nonneg s)
+    refine h2.trans_eq ?_
+    field_simp
+  have hsum : (∑ n ∈ (Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => (n : ℝ) ≤ (N : ℝ)),
+      (1 / 2 : ℝ)) +
+      (∑ n ∈ (Finset.Ioo 0 (H + 1)).filter (fun n : ℕ => ¬ (n : ℝ) ≤ (N : ℝ)),
+        1 / (A * (n : ℝ) ^ 2)) ≤ 4 * s := by
+    nlinarith
+  rw [hsdef] at hsum ⊢
+  exact hsum
+
+/-- The truncated coefficient mass is `O(A^{-1/2})`. -/
+private lemma coefficient_mass (A : ℝ) (hA0 : 0 < A) (hA1 : A < 1) (hA1' : A ≤ 1) (H : ℕ) :
+    (∑ h ∈ Finset.Icc (-(H : ℤ)) H, ‖coefficientKernel A h‖) ≤ 16 * A ^ (-(1 / 2 : ℝ)) := by
+  set s := A ^ (-(1 / 2 : ℝ)) with hsdef
+  have hs1 : 1 ≤ s := one_le_rpow_neg_half A hA0 hA1'
+  have hpair : ∀ n ∈ Finset.Ioo 0 (H + 1),
+      ‖coefficientKernel A (n : ℤ)‖ + ‖coefficientKernel A (-(n : ℤ))‖
+        ≤ 2 * min (1 / 2 : ℝ) (1 / (A * (n : ℝ) ^ 2)) := by
+    intro n hn
+    have hnpos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioo.mp hn).1
+    have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hnpos
+    have hu1 := coefficient_uniform A ((n : ℤ) : ℝ) hA0 hA1
+    have hu2 := coefficient_uniform A ((-(n : ℤ)) : ℝ) hA0 hA1
+    have hb1 : ‖coefficientKernel A ((n : ℤ) : ℝ)‖ ≤ 1 / (A * (n : ℝ) ^ 2) := by
+      have := coefficient_nonzero_bound A (n : ℝ) hA0 hA1 (ne_of_gt hnR)
+      simpa using this
+    have hb2 : ‖coefficientKernel A ((-(n : ℤ)) : ℝ)‖ ≤ 1 / (A * (n : ℝ) ^ 2) := by
+      have := coefficient_nonzero_bound A (-(n : ℝ)) hA0 hA1 (by simp [ne_of_gt hnR])
+      simpa [neg_sq] using this
+    have e1 := le_min hu1 hb1
+    have e2 := le_min hu2 hb2
+    linarith
+  have hann := symmetric_annulus_formula (fun h : ℤ => ‖coefficientKernel A h‖) (0 : ℕ) H
+    (Nat.zero_le H)
+  simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton] at hann
+  have hIoc : Finset.Ioc (0 : ℕ) H = Finset.Ioo 0 (H + 1) := by
+    ext n
+    simp only [Finset.mem_Ioc, Finset.mem_Ioo]
+    omega
+  rw [hIoc] at hann
+  have h0 : ‖coefficientKernel A ((0 : ℕ) : ℤ)‖ ≤ 1 / 2 := by
+    simpa using coefficient_uniform A ((0 : ℕ) : ℤ) hA0 hA1
+  have hmain : (∑ h ∈ Finset.Icc (-(H : ℤ)) H, ‖coefficientKernel A h‖) - ‖coefficientKernel A 0‖
+      = ∑ n ∈ Finset.Ioo 0 (H + 1),
+          (‖coefficientKernel A (n : ℤ)‖ + ‖coefficientKernel A (-(n : ℤ))‖) := by
+    have h := hann
+    simp only [Int.cast_neg, Int.cast_natCast, Int.cast_zero] at h ⊢
+    linarith
+  have hsum := Finset.sum_le_sum hpair
+  have hmul : (∑ n ∈ Finset.Ioo 0 (H + 1),
+      2 * min (1 / 2 : ℝ) (1 / (A * (n : ℝ) ^ 2)))
+      = 2 * ∑ n ∈ Finset.Ioo 0 (H + 1), min (1 / 2 : ℝ) (1 / (A * (n : ℝ) ^ 2)) :=
+    (Finset.mul_sum ..).symm
+  have hmin := min_sum_bound A hA0 hA1' H
+  rw [hsdef]
+  linarith [hmain, hsum, hmin, h0, hmul]
+
+/-- Pointwise smoothing error of the corrected parity periodization. -/
+private lemma parity_point_error (A x : ℝ) (hA0 : 0 < A) (hA1 : A < 1) :
+    ‖((if Even ⌊x⌋ then (1 : ℂ) else 0) - (correctedParityPeriodization A (x / 2) : ℂ))‖
+      ≤ (if Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x) then 1 else 0) := by
+  have hc := LeanLab.ExceptionalSet.ParitySmoothing553.corrected_at_half_argument A x hA0 hA1
+  by_cases he : Even ⌊x⌋
+  · have hCPP : correctedParityPeriodization A (x / 2) = weight A (2 * Int.fract x - 1) := by
+      rw [hc, if_pos he]
+    have hind : (if Even ⌊x⌋ then (1 : ℂ) else 0) = 1 := by rw [if_pos he]
+    rw [hCPP, hind]
+    by_cases hb : Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x
+    · have hif : (if Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x) then
+          (1 : ℝ) else 0) = 1 := by
+        rw [if_pos (show Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x)
+          from ⟨he, hb⟩)]
+      rw [hif]
+      have hw := weight_bounds (Δ := A) hA0 hA1 (2 * Int.fract x - 1)
+      have heq : ((1 : ℂ) - ((weight A (2 * Int.fract x - 1) : ℝ) : ℂ))
+          = (((1 - weight A (2 * Int.fract x - 1) : ℝ)) : ℂ) := by
+        push_cast; ring
+      rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_le]
+      constructor <;> linarith [hw.1, hw.2]
+    · have hif : (if Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x) then
+          (1 : ℝ) else 0) = 0 := by
+        rw [if_neg (show ¬(Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x))
+          from fun h => hb h.2)]
+      rw [hif]
+      have hl : A / 2 ≤ Int.fract x := le_of_not_gt (fun h => hb (Or.inl h))
+      have hr : Int.fract x ≤ 1 - A / 2 := le_of_not_gt (fun h => hb (Or.inr h))
+      have hp : |2 * Int.fract x - 1| ≤ 1 - A := abs_le.mpr ⟨by linarith, by linarith⟩
+      have hw1 : weight A (2 * Int.fract x - 1) = 1 := weight_one hA0 hA1 hp
+      rw [hw1]
+      simp
+  · have hCPP : correctedParityPeriodization A (x / 2) = 0 := by rw [hc, if_neg he]
+    have hind : (if Even ⌊x⌋ then (1 : ℂ) else 0) = 0 := by rw [if_neg he]
+    have hif : (if Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x) then
+        (1 : ℝ) else 0) = 0 := by
+      rw [if_neg (show ¬(Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x))
+        from fun h => he h.1)]
+    rw [hCPP, hind, hif]
+    simp
+
+/-- The tail of the trapezoid Fourier series beyond `|h| ≤ H`. -/
+private lemma parity_series_tail (A x : ℝ) (hA0 : 0 < A) (hA1 : A < 1) (H : ℕ) :
+    ‖(correctedParityPeriodization A (x / 2) : ℂ) -
+      ∑ h ∈ Finset.Icc (-(H : ℤ)) H, coefficientKernel A h * eC ((h : ℝ) * (x / 2))‖
+      ≤ 4 / (A * (H + 1)) := by
+  rw [← corrected_fourier_series A (x / 2) hA0 hA1]
+  have h := symmetric_truncation_bound (fun h : ℤ => coefficientKernel A h * eC ((h : ℝ) * (x / 2)))
+    (coefficient_phase_summable A (x / 2) hA0 hA1) H 1 A (by norm_num) hA0
+    (fun h hh => by
+      rw [norm_mul, U1539.norm_eC, mul_one]
+      exact coefficient_nonzero_bound A (h : ℝ) hA0 hA1 (by exact_mod_cast hh))
+  simpa using h
 
 /-- LEAF: P0082 section 7 page 370, display (40): the trapezoid function. For
 `0 < A ≤ 1 / 4` the periodic function equal to one on `[k + A, k + 1 - A]` for
@@ -55,7 +262,52 @@ theorem leaf_parity_trapezoid_fourier :
               ∑ h ∈ Finset.Icc (-(H : ℤ)) H, c h * eC ((h : ℝ) / 2 * x)‖ ≤
             (if A ≤ Int.fract x ∧ Int.fract x ≤ 1 - A then C / (A * H)
               else 2 + C / (A * H)) := by
-  sorry
+  refine ⟨16, by norm_num, fun A hA0 hA4 H hH =>
+    ⟨fun h : ℤ => coefficientKernel A (h : ℝ), ?_, ?_⟩⟩
+  · have hA1 : A < 1 := by linarith
+    exact coefficient_mass A hA0 hA1 (by linarith) H
+  · intro x
+    have hA1 : A < 1 := by linarith
+    have hH1 : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH
+    have hAh : (0 : ℝ) < A * ((H : ℝ) + 1) := mul_pos hA0 (by linarith)
+    have hAH : (0 : ℝ) < A * (H : ℝ) := mul_pos hA0 hH1
+    have hcast : ((H + 1 : ℕ) : ℝ) = (H : ℝ) + 1 := by push_cast; ring
+    have htail4 : 4 / (A * (H + 1)) ≤ 16 / (A * (H : ℝ)) := by
+      rw [div_le_div_iff₀ hAh hAH]
+      nlinarith [mul_pos hA0 hA0, hH1]
+    have hsum_eq : (∑ h ∈ Finset.Icc (-(H : ℤ)) H, coefficientKernel A h * eC ((h : ℝ) / 2 * x))
+        = ∑ h ∈ Finset.Icc (-(H : ℤ)) H, coefficientKernel A h * eC ((h : ℝ) * (x / 2)) := by
+      refine Finset.sum_congr rfl (fun h _ => ?_)
+      congr 1
+      ring
+    rw [hsum_eq]
+    have h1 := parity_point_error A x hA0 hA1
+    have h2 := parity_series_tail A x hA0 hA1 H
+    have htri : ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -
+        ∑ h ∈ Finset.Icc (-(H : ℤ)) H, coefficientKernel A h * eC ((h : ℝ) * (x / 2))‖
+        ≤ (if Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x) then 1 else 0)
+          + 4 / (A * (H + 1)) := by
+      have hsplit' : ((if Even ⌊x⌋ then (1 : ℂ) else 0) -
+          ∑ h ∈ Finset.Icc (-(H : ℤ)) H, coefficientKernel A h * eC ((h : ℝ) * (x / 2)))
+          = ((if Even ⌊x⌋ then (1 : ℂ) else 0) - (correctedParityPeriodization A (x / 2) : ℂ))
+            + ((correctedParityPeriodization A (x / 2) : ℂ) -
+              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, coefficientKernel A h * eC ((h : ℝ) * (x / 2))) := by
+        ring
+      rw [hsplit']
+      exact (norm_add_le _ _).trans (add_le_add h1 h2)
+    by_cases hc : A ≤ Int.fract x ∧ Int.fract x ≤ 1 - A
+    · rw [if_pos hc]
+      have hnb : ¬ (Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x)) := by
+        rintro ⟨-, hx | hx⟩
+        · linarith [hc.1]
+        · linarith [hc.2]
+      rw [if_neg hnb] at htri
+      linarith
+    · rw [if_neg hc]
+      have hle1 : (if Even ⌊x⌋ ∧ (Int.fract x < A / 2 ∨ 1 - A / 2 < Int.fract x) then
+          (1 : ℝ) else 0) ≤ 1 := by
+        split_ifs <;> norm_num
+      linarith
 
 /-- LEAF: P0082 Lemma 4 on page 359 at `α = 1`, in the upper bound form that the
 paper notes suffices, with `[BP]` for a simple proof from Theorem 2: there is
