@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.BinetKernel684
 import LeanLab.HelfgottMajor.Prep1122BinetSplit
 
 /-!
@@ -230,7 +231,7 @@ display 4.10 with DLMF 5.9.13: for `x > 0`,
 series or two derivative comparisons. -/
 theorem binet_kernel_abs_le (x : ℝ) (hx : 0 < x) :
     |1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12| ≤ x ^ 3 / 720 := by
-  sorry
+  exact BinetKernel684.binet_kernel_bound x hx
 
 /-- The Laplace integral of the kernel bound on the line of real part five halves:
 `∫_0^∞ x^3/720 e^{-(5/2)x} dx = Γ(4)/(720 (5/2)^4) = 2/9375`. -/

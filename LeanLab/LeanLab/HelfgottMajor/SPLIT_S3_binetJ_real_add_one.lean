@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.BinetLaplace684
 
 /-!
 Split of `BinetSecondSplit.binetJ_real_add_one` in
@@ -33,7 +34,9 @@ Class HARD. -/
 theorem two_binetJ_eq_laplace (y : ℝ) (hy : 0 < y) :
     2 * (∫ t in Ioi (0 : ℝ), (t : ℂ) / (((t : ℂ) ^ 2 + (y : ℂ) ^ 2) * ((Real.exp (2 * π * t) : ℂ) - 1))) =
       ((∫ s in Ioi (0 : ℝ), Real.exp (-(y * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1)) : ℝ) : ℂ) := by
-  sorry
+  have hB := Prep1122BinetSplit.binet_formula (y : ℂ) (by simpa using hy)
+  have hL := BinetLaplace684.real_laplace_eq y hy
+  linear_combination hB - hL
 
 /-- LEAF: the elementary difference of the Laplace integrals, Whittaker and Watson 12.32:
 using `(e^{-s}-1)/(e^s-1) = -e^{-s}` and the Frullani integral
@@ -45,7 +48,22 @@ theorem binetLaplace_sub (x : ℝ) (hx : 0 < x) :
     (∫ s in Ioi (0 : ℝ), Real.exp (-((x + 1) * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1))) -
       (∫ s in Ioi (0 : ℝ), Real.exp (-(x * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1))) =
       Real.log (x + 1) - Real.log x - 1 / (2 * (x + 1)) - 1 / (2 * x) := by
-  sorry
+  apply Complex.ofReal_injective
+  rw [Complex.ofReal_sub, BinetLaplace684.real_laplace_eq (x + 1) (by linarith),
+    BinetLaplace684.real_laplace_eq x hx]
+  push_cast
+  rw [Complex.ofReal_log (by linarith : 0 ≤ x + 1), Complex.ofReal_log hx.le]
+  have hrec := Complex.digamma_apply_add_one (x : ℂ) (by
+    intro n hn
+    have h := congrArg Complex.re hn
+    simp at h
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    linarith)
+  rw [Complex.ofReal_add, Complex.ofReal_one]
+  rw [hrec]
+  have hxne : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  field_simp
+  ring
 
 /-- PROVED from the two leaves: the difference equation of the Binet integral, the exact
 statement of `BinetSecondSplit.binetJ_real_add_one`. -/
