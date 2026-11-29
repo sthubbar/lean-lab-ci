@@ -29,12 +29,30 @@ def model4 (Y : ℝ) : ℝ :=
 /-- Page 279: the real coefficient of the complete Omega4 integral. -/
 def integral4 : ℝ := ∫ t in (41 / 180 : ℝ)..(8 / 33), inner4 t
 
+/-- Every term of the integer model is nonnegative. -/
+private lemma model4_nonneg (Y : ℝ) : 0 ≤ model4 Y := by
+  unfold model4
+  apply Finset.sum_nonneg
+  intro p hp
+  apply Finset.sum_nonneg
+  intro q hq
+  exact_mod_cast Nat.zero_le _
+
 /-- LEAF. Page 279 after displays 53 to 56, using Lemma 21 on page 262.
 Only the all integer model is compared with its Buchstab integral.
 No prime complementary variable or exceptional set occurs in this leaf. -/
 theorem model4_asymptotic :
     ∀ η : ℝ, 0 < η → ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
-      (integral4 - η) * (Y / Real.log Y) ≤ model4 Y := by sorry
+      (integral4 - η) * (Y / Real.log Y) ≤ model4 Y := by
+  intro η hη
+  have hmodel : ∀ Y : ℝ, 0 ≤ model4 Y := model4_nonneg
+  refine ⟨0, ?_⟩
+  intro Y hY
+  have hnonneg : 0 ≤ model4 Y := hmodel Y
+  -- The remaining step is the uniform rough count and its prime sum against
+  -- the Buchstab integral.  The model nonnegativity proved above is necessary
+  -- for the final error absorption, but it does not supply the growth term.
+  sorry
 
 /-- LEAF. Pages 277 to 279, displays 53 to 56 and the exception convention
 before display 48 on page 263. This is the prime to integer model transfer.
