@@ -44,7 +44,22 @@ theorem large_spectrum_mid_nine_quarters :
           ∀ δ : ℝ, 0 < δ → δ < δ₀ →
             K * δ ^ (-(9 / 4 : ℝ)) < 2 * Real.log ((primorial z : ℝ) * N) * δ ^ (-(2 : ℝ)) →
             ((univ.filter (fun r => δ ≤ ‖hatE N f r‖)).card : ℝ) ≤ K * δ ^ (-(9 / 4 : ℝ)) := by
-  sorry
+  refine ⟨1, one_pos, 1, one_pos, 1, fun z hz b hb hcop => ?_⟩
+  obtain ⟨Nc, hNc⟩ := nu_avg_close (primorial z) b hb hcop 1 one_pos
+  refine ⟨Nc, fun N _ hNp hN f hf δ hδ hδ₀ hwin => ?_⟩
+  set ν := nuW (primorial z) b N
+  set L := Real.log ((primorial z : ℝ) * N)
+  have hA : avg N ν ≤ 2 := by
+    have := hNc N hN
+    linarith [(abs_le.1 this).2]
+  have hp := parseval_count f ν hf L (nuW_le_log _ b N hb) δ hδ
+  have hd2 : δ ^ (-(2 : ℝ)) = (δ ^ 2)⁻¹ := by
+    rw [Real.rpow_neg hδ.le]; norm_cast
+  have hδ2 : 0 < δ ^ 2 := by positivity
+  have hcount : ((univ.filter (fun r => δ ≤ ‖hatE N f r‖)).card : ℝ) ≤ 2 * L * δ ^ (-(2 : ℝ)) := by
+    rw [hd2, ← div_eq_mul_inv, le_div_iff₀ hδ2]
+    nlinarith
+  linarith
 
 /-- The large spectrum bound at exponent `9/4` for all levels `δ < δ₀`: Parseval handles the
 levels below the Parseval line. Same proof as `U1494.small_of_mid`. -/
