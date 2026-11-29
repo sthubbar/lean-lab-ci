@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_signed_fourier_large_translate
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_07b_squarewave
 
 /-!
 Split of `U1539.leaf_square_wave_trig_approx`, burst-20261124 unit S6-10b,
@@ -36,7 +36,24 @@ theorem leaf_smoothed_square_wave_series :
         ∀ x : ℝ, ∃ T : ℂ,
           (Δ ≤ Int.fract x → Int.fract x ≤ 1 - Δ → T = (-1 : ℂ) ^ ⌊x⌋) ∧
           HasSum (fun h : ℤ => c h * eC ((h : ℝ) / 2 * x)) T := by
-  sorry
+  refine ⟨2, by norm_num, fun Δ hΔ hΔ4 => ?_⟩
+  refine ⟨s5SqCoeff Δ, ?_, fun x => ?_⟩
+  · intro h
+    by_cases hh : h = 0
+    · subst h
+      norm_num [s5SqCoeff, sqW]
+    · rw [sqW, if_neg hh, mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
+      refine le_min ?_ ?_
+      · calc ‖s5SqCoeff Δ h‖ ≤ 2 / (|(h : ℝ)| + 1) := s5_07b_coeff_le Δ hΔ h
+             _ ≤ 2 * (1 / |(h : ℝ)|) := by
+               rw [mul_one_div]
+               have hhR : (h : ℝ) ≠ 0 := by exact_mod_cast hh
+               exact div_le_div_of_nonneg_left (by norm_num) (abs_pos.mpr hhR) (by linarith)
+      · have hb := Feed1122ParityCore.s5f_sq_le Δ hΔ h hh
+        change ‖s5SqCoeff Δ h‖ ≤ _ at hb
+        exact hb.trans (mul_le_mul_of_nonneg_left (min_le_right _ _) (by norm_num))
+  · exact ⟨s5AvgWave Δ x, s5_07b_avg_eq_wave Δ x hΔ,
+      leaf_s5_07b_fourier_hasSum Δ hΔ hΔ4 x⟩
 
 private theorem sqW_nonneg_sw {Δ : ℝ} (hΔ : 0 < Δ) (h : ℤ) : 0 ≤ sqW Δ h := by
   unfold sqW

@@ -1,4 +1,3 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core
 import LeanLab.ExceptionalSet.Prep1121Trapezoid
 
 /-!
@@ -40,54 +39,73 @@ theorem leaf_trapezoid_fourier_series :
         ∀ x : ℝ, ∃ T : ℝ, 0 ≤ T ∧ T ≤ 1 ∧
           (A ≤ Int.fract x → Int.fract x ≤ 1 - A → (T : ℂ) = if Even ⌊x⌋ then 1 else 0) ∧
           HasSum (fun h : ℤ => c h * eC ((h : ℝ) / 2 * x)) (T : ℂ) := by
+
   classical
-  refine ⟨1, one_pos, fun A hA hA1 => ?_⟩
+  refine ⟨1, zero_lt_one, fun A hA hA4 => ?_⟩
+  have hΔ0 : 0 < 2 * A := by positivity
+  have hΔ1 : 2 * A < 1 := by linarith
   let c : ℤ → ℂ := fun h => U1539.hcheck (fun t => (DQLemma9.trapL9 (2 * A) t : ℂ)) h
-  have htwo : 0 < 2 * A := by positivity
-  have hsmall : 2 * A < 1 := by linarith
   refine ⟨c, ?_, fun x => ?_⟩
   · intro h
-    obtain ⟨hhalf, htail⟩ := Prep1121Trapezoid.trapezoid_coeff_split (2 * A) htwo hsmall h
+    have hb := DQLemma9.leaf_trapezoid_coeff_l9 (2 * A) hΔ0 hΔ1 h
+    simp only [one_mul]
     by_cases hh : h = 0
-    · simp only [trapW, if_pos hh, one_mul]
-      exact hhalf.trans (by norm_num)
-    · simp only [trapW, if_neg hh, one_mul]
-      refine le_min (hhalf.trans (by norm_num)) ((htail hh).trans ?_)
+    · simpa [c, trapW, hh] using hb.1.trans (by norm_num : (1 / 2 : ℝ) ≤ 1)
+    · rw [trapW, if_neg hh]
+      refine le_min (hb.1.trans (by norm_num)) ?_
       have hhR : (h : ℝ) ≠ 0 := by exact_mod_cast hh
-      apply (div_le_div_iff₀ (by positivity : 0 < 2 * A * (h : ℝ) ^ 2)
-        (by positivity : 0 < A * (h : ℝ) ^ 2)).mpr
-      nlinarith [mul_pos hA (sq_pos_of_ne_zero hhR)]
+      calc
+        ‖c h‖ ≤ 41 / 100 / (2 * A * (h : ℝ) ^ 2) := hb.2 hh
+        _ ≤ 1 / (A * (h : ℝ) ^ 2) := by
+          apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+          nlinarith [mul_pos hA (sq_pos_of_ne_zero hhR)]
   · refine ⟨DQLemma9.trapL9 (2 * A) (x / 2),
-      (Prep1121Trapezoid.trap_bounds _ _).1, (Prep1121Trapezoid.trap_bounds _ _).2, ?_, ?_⟩
-    · intro hxA hx1
-      have hfx := Int.floor_add_fract x
+      (Prep1121Trapezoid.trap_bounds _ _).1,
+      (Prep1121Trapezoid.trap_bounds _ _).2, ?_, ?_⟩
+    · intro hx0 hx1
+      have hf0 := Int.fract_nonneg x
+      have hf1 := Int.fract_lt_one x
       by_cases he : Even ⌊x⌋
       · rw [if_pos he]
         obtain ⟨k, hk⟩ := he
-        have hkR : (⌊x⌋ : ℝ) = (k : ℝ) + k := by exact_mod_cast hk
-        have hx : x / 2 = (k : ℝ) + Int.fract x / 2 := by linarith
-        have htr : DQLemma9.trapL9 (2 * A) (x / 2) =
-            DQLemma9.trapL9 (2 * A) (Int.fract x / 2) := by
-          rw [hx]
-          simp only [DQLemma9.trapL9, Int.fract_intCast_add]
-        rw [htr, Prep1121Trapezoid.trap_piece_flat (2 * A) htwo hsmall
-          (Int.fract x / 2) (by linarith) (by linarith)]
-        norm_num
+        have heq : x / 2 = Int.fract x / 2 + (k : ℝ) := by
+          have hf := Int.floor_add_fract x
+          rw [hk] at hf
+          push_cast at hf
+          linarith
+        have hsmall : Int.fract (Int.fract x / 2) = Int.fract x / 2 :=
+          Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
+        have hfract : Int.fract (x / 2) = Int.fract x / 2 := by
+          rw [heq, Int.fract_add_intCast, hsmall]
+        have hp := DQLemma9.trapL9_piece2 (A / 2) (by positivity) (by linarith)
+          (t := Int.fract x / 2) (by linarith) (by linarith)
+        have hp' : DQLemma9.trapL9 (2 * A) (Int.fract x / 2) = 1 := by
+          convert hp using 1 <;> ring
+        have hp'' : DQLemma9.trapL9 (2 * A) (x / 2) = 1 := by
+          simpa only [DQLemma9.trapL9, hfract, hsmall] using hp'
+        exact_mod_cast hp''
       · rw [if_neg he]
         obtain ⟨k, hk⟩ := Int.not_even_iff_odd.mp he
-        have hkR : (⌊x⌋ : ℝ) = 2 * (k : ℝ) + 1 := by exact_mod_cast hk
-        have hx : x / 2 = (k : ℝ) + (1 / 2 + Int.fract x / 2) := by linarith
-        have htr : DQLemma9.trapL9 (2 * A) (x / 2) =
-            DQLemma9.trapL9 (2 * A) (1 / 2 + Int.fract x / 2) := by
-          rw [hx]
-          simp only [DQLemma9.trapL9, Int.fract_intCast_add]
-        rw [htr, Prep1121Trapezoid.trap_zero_upper (2 * A) htwo
-          (1 / 2 + Int.fract x / 2) (by linarith [Int.fract_nonneg x])
-          (by linarith [Int.fract_lt_one x])]
-        norm_num
-    · have hphase (h : ℤ) : (h : ℝ) * (x / 2) = (h : ℝ) / 2 * x := by ring
-      simpa only [hphase] using
-        Prep1121Trapezoid.trapezoid_series_split (2 * A) htwo hsmall (x / 2)
+        have heq : x / 2 = (Int.fract x + 1) / 2 + (k : ℝ) := by
+          have hf := Int.floor_add_fract x
+          rw [hk] at hf
+          push_cast at hf
+          linarith
+        have hsmall : Int.fract ((Int.fract x + 1) / 2) = (Int.fract x + 1) / 2 :=
+          Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
+        have hfract : Int.fract (x / 2) = (Int.fract x + 1) / 2 := by
+          rw [heq, Int.fract_add_intCast, hsmall]
+        have hp := Prep1121Trapezoid.trap_zero_upper (2 * A) hΔ0
+          ((Int.fract x + 1) / 2) (by linarith) (by linarith)
+        have hp' : DQLemma9.trapL9 (2 * A) (x / 2) = 0 := by
+          simpa only [DQLemma9.trapL9, hfract, hsmall] using hp
+        simpa only [hp', Complex.ofReal_zero]
+    · convert DQLemma9.leaf_trapezoid_series_l9 (2 * A) hΔ0 hΔ1 (x / 2) using 1
+      congr 1
+      funext h
+      dsimp [c]
+      congr 2
+      ring
 
 private theorem trapW_nonneg_tw {A : ℝ} (hA : 0 < A) (h : ℤ) : 0 ≤ trapW A h := by
   unfold trapW
@@ -286,7 +304,7 @@ theorem leaf_parity_trapezoid_fourier_of_split :
     calc (∑ h ∈ S, ‖c h * eC ((h : ℝ) / 2 * x)‖)
         = ∑ h ∈ S, ‖c h‖ := by
           refine Finset.sum_congr rfl (fun h _ => ?_)
-          rw [norm_mul, eC_norm, mul_one]
+          rw [norm_mul, U1539.norm_eC, mul_one]
       _ ≤ ∑ h ∈ S, C1 * trapW A h := Finset.sum_le_sum (fun h _ => hc h)
       _ = C1 * ∑ h ∈ S, trapW A h := by rw [Finset.mul_sum]
       _ ≤ C1 * (C2 / (A * H)) := mul_le_mul_of_nonneg_left (hs2 S hS) hC1.le

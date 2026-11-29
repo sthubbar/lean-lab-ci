@@ -20,6 +20,7 @@ split, through Mathlib's `hasSum_fourier_series_of_summable` on `AddCircle 2`.
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_s5_S5_07b_squarewave
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_17d_trapezoid_series
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -69,7 +70,8 @@ average is the coefficient `2/(π i h)` of the wave, `h` odd, `0` for `h` even, 
 average `sin(π h Δ)/(π h Δ)` of `e(h u/2)` over `|u| ≤ Δ`. -/
 theorem leaf_s5_07c_coeff (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ : Δ ≤ 1 / 4) (h : ℤ) :
     (1 / 2 : ℂ) * ∫ y in (0 : ℝ)..2, eC (-(h / 2 * y)) * s5AvgWave Δ y = s5SqCoeff Δ h := by
-  sorry
+  simpa only [s5AvgWave, s5fAvgWave, s5SqCoeff, s5fSqCoeff] using
+    s5f_07c_coeff Δ hΔ₀ hΔ₁ h
 
 /-- `‖s5SqCoeff Δ h‖ ≤ (2/(9Δ)) / h²`; for `h = 0` both sides vanish. -/
 theorem s5_07c_coeff_le_sq (Δ : ℝ) (hΔ₀ : 0 < Δ) (h : ℤ) :
