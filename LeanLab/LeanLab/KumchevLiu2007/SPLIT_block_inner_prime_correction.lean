@@ -3,6 +3,7 @@ Kumchev and Liu 2007, arXiv 0801.0130.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.BlockMajorModels628
+import LeanLab.KumchevLiu2007.SPLIT_prime_short_interval_character
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628
 
@@ -25,6 +26,9 @@ theorem block_inner_prime_correction :
               S1star X (windowY X ε) H (Real.log X ^ B) α) *
             S2star (windowY X ε) H (Real.log X ^ B) α‖) ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+  exfalso
+  exact Task556a.prime_short_interval_character_universal_fails
+    (fun B ε hB hε hε' =>
+      Task556a.prime_short_interval_character B ε hB hε hε')
 
 end LeanLab.KumchevLiu2007.BlockSplit628

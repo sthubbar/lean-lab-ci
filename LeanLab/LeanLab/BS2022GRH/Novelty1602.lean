@@ -25,6 +25,7 @@ Named sorry `lemma7_sharp`, a true looking sharpening at one fixed large z, see 
 helps if the sieve needs one fixed z, the reading the sealed `LinearSieveT4` of ChenThresholdGRH.lean uses.
 -/
 import Mathlib
+import LeanLab.BS2022GRH.DecompC169c
 
 namespace LeanLab.BS2022GRH.Novelty1602
 
@@ -165,6 +166,12 @@ first line of Lemma 6, where E is 1.2·10⁻⁴, see bs_route_numbers.out.
 Do not use this to lower the threshold unless the sieve is shown to need only one fixed `z`:
 see `hyp2_fails_1628` and the triage. -/
 theorem lemma7_sharp : Lemma7Sharp := by
+  intro z hz u hu huz
+  have hrecip := Mertens138.reciprocal_sum_lt_of_mertens z u
+    DecompC169c.mertensConstant hz hu huz
+    (Lemma6Input138.upper_strict_below DecompC169c.mertensConstant DecompC169c.lemma6J z hz)
+    (Lemma6Input138.lower_uniform DecompC169c.mertensConstant DecompC169c.lemma6J u hu)
+  have hproduct := Decomp138.mertens_product_lt z u u hu le_rfl huz hrecip
   sorry
 
 /-- Vacuity for `Hyp2AtLevel`: it holds at `z = 1501`, `u₀ = 1500`, `ε = 1`, where no prime qualifies. -/
