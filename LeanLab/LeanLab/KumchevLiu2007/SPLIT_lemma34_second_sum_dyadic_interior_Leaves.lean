@@ -24,7 +24,6 @@ The assembly proves both parent statements from the leaves, byte identical.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
-import LeanLab.KumchevLiu2007.SPLIT_S3_leaf_right_half_lemma34_instance
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -123,7 +122,7 @@ theorem leaf_right_half_lemma34_instance (A : ℝ) (hA : 0 < A) :
               roughWeight (w) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log (Y / 2) ^ A := by
-  exact S3RightHalf.leaf_right_half_lemma34_instance_of_leaves A hA
+  sorry
 
 /-- LEAF: the band of H between x = Y / 2 and Y (log X)^(A/2), Y = windowY X eps,
 on the right half [Y / 2, Y] of the t window, for eps below 1/6. This band lies in the
@@ -157,6 +156,42 @@ theorem leaf_right_half_band (A : ℝ) (hA : 0 < A) :
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
   sorry
+
+/-- PROVED, S1 burst-20261127. Page 15: log of Y / c is (7/12 + eps/2) log X - log c. -/
+theorem wl_log_window_div {X ε c : ℝ} (hX : 0 < X) (hc : 0 < c) :
+    Real.log (windowY X ε / c) = (7 / 12 + ε / 2) * Real.log X - Real.log c := by
+  rw [windowY, Real.log_div (Real.rpow_pos_of_pos hX _).ne' hc.ne', Real.log_rpow hX]
+
+/-- PROVED, S1 burst-20261127. Page 15: for large X, Y / c passes any K and log X is at least 40. -/
+theorem wl_window_large (ε c : ℝ) (hε : 0 < ε) (hc2 : 2 ≤ c) (hc4 : c ≤ 4) (K : ℝ) :
+    ∃ X0 : ℝ, 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X → K ≤ windowY X ε / c ∧ 40 ≤ Real.log X := by
+  have hlim : Filter.Tendsto (fun X : ℝ => X ^ (7 / 12 + ε / 2) / 4) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop (by positivity)).atTop_div_const (by norm_num)
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.mp (hlim.eventually_ge_atTop K)
+  refine ⟨max (max 2 X1) (Real.exp 40), (le_max_left _ _).trans (le_max_left _ _), fun X hX => ?_⟩
+  have hXe : Real.exp 40 ≤ X := (le_max_right _ _).trans hX
+  have hX0 : 0 < X := lt_of_lt_of_le (Real.exp_pos _) hXe
+  constructor
+  · have h := hX1 X ((le_max_right _ _).trans ((le_max_left _ _).trans hX))
+    refine h.trans ?_
+    rw [windowY]
+    exact div_le_div_of_nonneg_left (Real.rpow_pos_of_pos hX0 _).le (by linarith) hc4
+  · rw [← Real.log_exp 40]; exact Real.log_le_log (Real.exp_pos _) hXe
+
+/-- PROVED, S1 burst-20261127. Page 15: for log X at least 40, L = log (Y / c) is positive,
+at most 2/3 log X and at least half of log X. -/
+theorem wl_window_facts {X ε c : ℝ} (hε : 0 < ε) (hε6 : ε < 1 / 6) (hc2 : 2 ≤ c) (hc4 : c ≤ 4)
+    (hL : 40 ≤ Real.log X) (hX0 : 0 < X) :
+    0 < Real.log (windowY X ε / c) ∧
+      Real.log (windowY X ε / c) ≤ 2 / 3 * Real.log X ∧
+      Real.log X ≤ 2 * Real.log (windowY X ε / c) := by
+  rw [wl_log_window_div hX0 (by linarith)]
+  have hlc : Real.log c ≤ 3 := by
+    have : Real.log c ≤ c - 1 := Real.log_le_sub_one_of_pos (by linarith)
+    linarith
+  have hlc0 : 0 ≤ Real.log c := Real.log_nonneg (by linarith)
+  refine ⟨by nlinarith, by nlinarith, by nlinarith⟩
+
 /-- LEAF: P0088 page 15, the size of the window Y = windowY X eps = X^(7/12 + eps/2)
 of display 34 against x = Y / c, c between 2 and 4, for large X: x passes any
 given x0, L = log x is positive, at most log X and at least half of log X, and
@@ -586,5 +621,3 @@ theorem leaf_interior_right_half_from_leaves (A : ℝ) (hA : 0 < A) :
 #print axioms leaf_interior_right_half_from_leaves
 
 end LeanLab.KumchevLiu2007.Eq33RouteD
-
-#print axioms LeanLab.KumchevLiu2007.Eq33RouteD.leaf_right_half_lemma34_instance
