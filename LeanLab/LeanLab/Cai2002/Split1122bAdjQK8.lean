@@ -9,7 +9,7 @@ q(1). Then d/dx (x e ^ -Ein x) = e ^ (-x - Ein x), so q(1) is the limit of X e ^
 which is e ^ -γ since Ein X = log X + γ + o(1).
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bAdjoint8
+import LeanLab.Cai2002.Prove1122cAdjQKPair8
 
 open Real Filter Topology
 
@@ -25,7 +25,7 @@ s q'(s) = - q(s + 1) the pairing s p(s) q(s) + the integral of p(t) q(t + 1) ove
 limit at 1 from the right is q(1). Class MEDIUM: FTC for parameter integrals and
 continuity of q on [1, 4]. -/
 theorem leafB8_adjQK_pairing : kConstB8 adjQB8 = adjQB8 1 := by
-  sorry
+  exact leafB8_adjQK_pairing_1122c
 
 /-- LEAF: Ein x = log x + γ + E_1(x) with E_1(x) → 0, so Ein x - log x → γ as x → ∞,
 Abramowitz and Stegun 5.1.39. Class HARD: needs the integral representation of the
@@ -33,7 +33,7 @@ Euler Mascheroni constant, γ = the integral over [0, 1] of (1 - e ^ -t) / t min
 integral over [1, ∞) of e ^ -t / t. -/
 theorem leafB8_ein_asymp :
     Tendsto (fun x => einB8 x - log x) atTop (𝓝 eulerMascheroniConstant) := by
-  sorry
+  exact Ein1122c.leafB8_ein_asymp_1122c
 
 /-- LEAF: g(x) = x e ^ -Ein x is continuous at 0 from the right and, for x > 0,
 g'(x) = e ^ -Ein x - x Ein'(x) e ^ -Ein x = e ^ (-x - Ein x) since
@@ -43,7 +43,7 @@ theorem leafB8_ein_deriv :
     ContinuousWithinAt (fun x => x * exp (-einB8 x)) (Set.Ici 0) 0 ∧
       ∀ x ∈ Set.Ioi (0 : ℝ),
         HasDerivAt (fun x => x * exp (-einB8 x)) (exp (-1 * x - einB8 x)) x := by
-  sorry
+  exact Ein1122c.leafB8_ein_deriv_1122c
 
 /-- q(1) = e ^ -γ, proved from leafB8_ein_deriv and leafB8_ein_asymp by the improper FTC. -/
 theorem adjQB8_one : adjQB8 1 = exp (-eulerMascheroniConstant) := by
@@ -69,3 +69,11 @@ theorem leafB8_adjQ_K_twin : kConstB8 adjQB8 = exp (-eulerMascheroniConstant) :=
 end LeanLab.Cai2002
 
 #print axioms LeanLab.Cai2002.leafB8_adjQ_K_twin
+
+#print axioms LeanLab.Cai2002.leafB8_adjQK_pairing
+
+#print axioms LeanLab.Cai2002.leafB8_ein_asymp
+
+#print axioms LeanLab.Cai2002.leafB8_ein_deriv
+
+#print axioms LeanLab.Cai2002.adjQB8_one

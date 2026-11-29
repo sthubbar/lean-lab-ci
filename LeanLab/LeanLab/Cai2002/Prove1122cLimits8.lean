@@ -6,7 +6,7 @@ Both use only the PROVED bound 18 with Lemma 8, key_l8306, with c_n = 0.9607, su
 geometric series; Table 2 and Lemma 7 are not used.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bBoundary8
+import LeanLab.Cai2002.BoundaryData713
 open Finset Real
 noncomputable section
 namespace LeanLab.Cai2002

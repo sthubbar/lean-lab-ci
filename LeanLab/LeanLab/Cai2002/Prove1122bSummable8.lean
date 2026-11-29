@@ -10,7 +10,7 @@ CONDITIONAL ON leaf306_display18 and the LEAFs it rests on in `Split306Theorem6.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bSeries8
+import LeanLab.Cai2002.SeriesCore713
 
 open Finset Real
 
@@ -35,8 +35,7 @@ parity and range hypotheses of BJS, f_n(s) ≤ majS8 s m. -/
 theorem fn_le_majS8 (m : ℕ) (s : ℝ)
     (hs : (Odd (m + 501) ∧ 1 ≤ s) ∨ (Even (m + 501) ∧ 2 ≤ s)) :
     bjsF306 (m + 501) s ≤ majS8 s m := by
-  have h := leaf306_display18 (m + 501) (by omega) s hs
-  rw [bjsC306_large (m + 501) (by omega)] at h
+  have h := key_l8306 (m + 501) (by omega) s hs
   have he : m + 501 - 1 = 500 + m := by omega
   rw [he, pow_add] at h
   refine h.trans ?_

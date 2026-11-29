@@ -13,7 +13,7 @@ The computation behind Table 1 has three parts, each a LEAF here:
 The two old LEAFs are proved here from these, as twins.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122cTwinT
+import LeanLab.Cai2002.Split306Theorem6
 
 open Finset Real
 noncomputable section

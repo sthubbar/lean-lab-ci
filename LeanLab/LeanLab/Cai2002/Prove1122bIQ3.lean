@@ -16,7 +16,7 @@ A = 3 (1 + O(3)):
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bBoundary8
+import LeanLab.Cai2002.BoundaryData713
 import LeanLab.Cai2002.Prove1122bDerivOdd8
 
 open Finset Real

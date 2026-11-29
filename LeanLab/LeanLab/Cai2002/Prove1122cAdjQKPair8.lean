@@ -9,6 +9,8 @@ leafB8_adjQ_K, statement verbatim, from leafB8_adjQ_deriv alone.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Cai2002.Prove1122cEin8
+import LeanLab.Cai2002.Prove1122bAdjQDeriv8
+import LeanLab.Cai2002.Prove1122bAdjQLim8
 
 namespace LeanLab.Cai2002
 
@@ -110,7 +112,7 @@ theorem adjQK_pairing_of_deriv1122c (q : ℝ → ℝ) (hq : ∀ s : ℝ, 0 < s �
 /-- Twin of leafB8_adjQK_pairing of Split1122bAdjQK8.lean, statement verbatim,
 CONDITIONAL ON the LEAF leafB8_adjQ_deriv. -/
 theorem leafB8_adjQK_pairing_1122c : kConstB8 adjQB8 = adjQB8 1 :=
-  adjQK_pairing_of_deriv1122c adjQB8 leafB8_adjQ_deriv
+  adjQK_pairing_of_deriv1122c adjQB8 leafB8_adjQ_deriv_twin
 
 /-- Twin of leafB8_adjQ_K of Split1122bAdjoint8.lean, statement verbatim, CONDITIONAL ON the
 LEAF leafB8_adjQ_deriv only. -/
@@ -121,7 +123,7 @@ theorem leafB8_adjQ_K_1122c : kConstB8 adjQB8 = exp (-eulerMascheroniConstant) :
 LEAFs leafB8_adjQ_deriv and leafB8_adjQ_tendsto of Split1122bAdjoint8.lean. -/
 theorem leafB8_adjoint_1122c :
     ∃ q : ℝ → ℝ, IsAdjB8 q ∧ kConstB8 q = exp (-eulerMascheroniConstant) :=
-  ⟨adjQB8, ⟨fun s hs => leafB8_adjQ_deriv s hs, leafB8_adjQ_tendsto⟩, leafB8_adjQ_K_1122c⟩
+  ⟨adjQB8, ⟨fun s hs => leafB8_adjQ_deriv_twin s hs, leafB8_adjQ_tendsto_twin⟩, leafB8_adjQ_K_1122c⟩
 
 end LeanLab.Cai2002
 

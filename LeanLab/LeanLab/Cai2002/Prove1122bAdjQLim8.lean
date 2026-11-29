@@ -6,7 +6,7 @@ Route: the squeeze exp (- x) ≤ exp (- Ein x) ≤ 1 for x ≥ 0, from 0 ≤ Ein
 1 / (s + 1) ≤ q(s) ≤ 1 / s for s > 0.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bAdjoint8
+import LeanLab.Cai2002.AdjointData713
 
 open Finset Real
 

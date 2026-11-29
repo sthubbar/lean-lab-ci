@@ -7,7 +7,7 @@ Route: hasDerivAt_integral_of_dominated_loc_of_deriv_le on the neighbourhood t >
 with bound x exp (- (s/2) x), using 0 ≤ Ein x for x ≥ 0.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Prove1122bAdjQDeriv8
+import LeanLab.Cai2002.AdjointData713
 
 open Finset Real
 

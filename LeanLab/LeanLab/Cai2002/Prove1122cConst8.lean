@@ -10,7 +10,7 @@ Helpers with suffix _s77M repeat some helpers with suffix _s77; they were writte
 workflow subagents and are kept apart to avoid any renaming risk.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bBoundary8
+import LeanLab.Cai2002.BoundaryData713
 import LeanLab.Cai2002.Prove1122bDerivOdd8
 open Finset Real
 noncomputable section

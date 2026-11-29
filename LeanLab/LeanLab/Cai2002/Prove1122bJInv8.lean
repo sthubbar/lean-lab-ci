@@ -18,7 +18,7 @@ the linear sieve. P = F + f = 2 + O - E, with O, E the odd and even sums of the 
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bBoundary8
+import LeanLab.Cai2002.BoundaryData713
 import LeanLab.Cai2002.Prove1122bDerivOdd8
 
 open Finset Real

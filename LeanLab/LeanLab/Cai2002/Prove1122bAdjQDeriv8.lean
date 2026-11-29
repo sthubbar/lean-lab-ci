@@ -7,7 +7,8 @@ The twin leafB8_adjQ_deriv_twin, statement copied verbatim, is proved from two L
 differentiation under the integral sign, and an integration by parts identity.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bAdjoint8
+import LeanLab.Cai2002.Prove1122bAdjQUnder8
+import LeanLab.Cai2002.Prove1122bAdjQIbp8
 
 open Finset Real
 
@@ -23,7 +24,7 @@ Class MEDIUM: dominated differentiation of a parameter integral on (0, ∞). -/
 theorem leafB8_adjQ_hasDeriv_under (s : ℝ) (hs : 0 < s) :
     HasDerivAt adjQB8
       (-∫ x in Set.Ioi (0 : ℝ), x * exp (-s * x - einB8 x)) s := by
-  sorry
+  exact leafB8_adjQ_hasDeriv_under_twin s hs
 
 /-- LEAF: adjqderiv8 integration by parts, Nathanson Theorem 9.4 as quoted by BJS
 arXiv 2207.09452 page 6: for s > 0, s times the integral over x > 0 of
@@ -33,7 +34,7 @@ exp (- s x - Ein x) - s x exp (- s x - Ein x) - (1 - e ^ -x) exp (- s x - Ein x)
 Class MEDIUM: integration by parts on (0, ∞) with the fundamental theorem for Ein. -/
 theorem leafB8_adjQ_ibp (s : ℝ) (hs : 0 < s) :
     s * ∫ x in Set.Ioi (0 : ℝ), x * exp (-s * x - einB8 x) = adjQB8 (s + 1) := by
-  sorry
+  exact leafB8_adjQ_ibp_twin s hs
 
 /-- Twin of leafB8_adjQ_deriv of Split1122bAdjoint8.lean, statement copied verbatim,
 from the two LEAFs above. -/
@@ -50,3 +51,7 @@ theorem leafB8_adjQ_deriv_twin (s : ℝ) (hs : 0 < s) :
 end LeanLab.Cai2002
 
 #print axioms LeanLab.Cai2002.leafB8_adjQ_deriv_twin
+
+#print axioms LeanLab.Cai2002.leafB8_adjQ_hasDeriv_under
+
+#print axioms LeanLab.Cai2002.leafB8_adjQ_ibp
