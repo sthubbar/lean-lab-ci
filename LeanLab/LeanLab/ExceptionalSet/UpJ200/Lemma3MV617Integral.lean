@@ -1,5 +1,8 @@
 import LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Split
 import LeanLab.ExceptionalSet.GammaTail465
+import LeanLab.ExceptionalSet.Lu2010GaussBound
+import LeanLab.ExceptionalSet.SPLIT_near_zero_tail_integral728
+import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55Termwise
 
 /-!
 # Re split of the LEAF `mv_617_tilde_integral` of `Lemma3MV617Split`
@@ -257,7 +260,78 @@ theorem mv_610_tilde_sq : ∃ C : ℝ, 0 < C ∧ ∀ θ : ℝ, 0 < θ → θ < 6
     ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → ∀ β : ℝ, β ≤ 1 →
       ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ X ^ θ → ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →
         ‖arcTt β (X ^ θ) X q n - ItildeInt β (X ^ θ) X n‖ ≤ C * q * (X / X ^ θ) := by
-  sorry
+  classical
+  refine ⟨1, by norm_num, fun θ hθ hθ6 => ⟨4, fun X hX β hβ q hq hqP n hn hnX => ?_⟩⟩
+  let P := X ^ θ
+  let r := P / (q * X)
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  have hP1 : 1 ≤ P := Real.one_le_rpow hX1 hθ.le
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hP2 : P ^ 2 ≤ X := by
+    dsimp [P]
+    rw [← Real.rpow_mul_natCast hX0.le]
+    calc _ ≤ X ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num; linarith)
+      _ = X := Real.rpow_one X
+  have hPX : 2 * P ≤ X := by nlinarith [sq_nonneg (X - 2 * P)]
+  have hr0 : 0 < r := by dsimp [r]; positivity
+  have hr1 : r ≤ 1 / 2 := by
+    dsimp [r]
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have he (k : ℤ) (η : ℝ) : eC ((η + 1) * k) = eC (η * k) := by
+    rw [add_mul, one_mul, ← Lemma2MV.arc611_eC_add]
+    have hk : eC (k : ℝ) = 1 := by
+      unfold eC
+      convert Complex.exp_int_mul_two_pi_mul_I k using 1
+      congr 1
+      push_cast
+      ring
+    rw [hk, mul_one]
+  have hpt : Function.Periodic (Ttilde β P X) 1 := by
+    intro η
+    unfold Ttilde
+    congr 1
+    apply Finset.sum_congr rfl
+    intro k hk
+    have he' : eC ((η + 1) * (k : ℝ)) = eC (η * k) := by
+      exact_mod_cast he (k : ℤ) η
+    rw [he']
+  let f : ℝ → ℂ := fun η => Ttilde β P X η ^ 2 * eC (-(η * n))
+  have hfc : Continuous f := by
+    dsimp [f, Ttilde, eC]
+    fun_prop
+  have hfp : Function.Periodic f 1 := by
+    intro η
+    dsimp [f]
+    rw [hpt η]
+    have he' : eC (-((η + 1) * n)) = eC (-(η * n)) := by
+      simpa only [Int.cast_neg, Int.cast_natCast, mul_neg] using he (-(n : ℤ)) η
+    rw [he']
+  have hbound (η : ℝ) (h0 : 0 < |η|) (h1 : |η| ≤ 1 / 2) :
+      ‖f η‖ ≤ 1 / 4 * η ^ (-2 : ℤ) := by
+    have hT := NearZeroAbel728.tilde_pointwise728 β P X η hβ h0 h1
+    have heN : ‖eC (-(η * n))‖ = 1 := by
+      unfold eC
+      rw [show (2 * π * Complex.I * ((-(η * n) : ℝ) : ℂ)) =
+        ((2 * π * -(η * n) : ℝ) : ℂ) * Complex.I by push_cast; ring]
+      exact Complex.norm_exp_ofReal_mul_I _
+    dsimp [f]
+    rw [norm_mul, norm_pow, heN, mul_one]
+    have hh : 1 / 4 * η ^ (-2 : ℤ) = (1 / (2 * |η|)) ^ 2 := by
+      rw [zpow_neg, zpow_two, div_pow, mul_pow, sq_abs]
+      field_simp
+      norm_num
+    rw [hh]
+    exact pow_le_pow_left₀ (norm_nonneg _) hT 2
+  have hb := NearZeroTail728.arc_difference728 f hfc hfp hbound r hr0 hr1
+  change ‖(∫ η in (-r)..r, f η) - ∫ η in (0 : ℝ)..1, f η‖ ≤ _
+  refine hb.trans ?_
+  have hri : r⁻¹ = q * (X / P) := by dsimp [r]; rw [inv_div]; ring
+  rw [hri]
+  dsimp [P]
+  have : 0 ≤ (q : ℝ) * (X / X ^ θ) := by positivity
+  nlinarith
 
 /-- LEAF: P0015 display (6.1̃0), page 364, second integral, class MEDIUM. With `T(η) ≪ ‖η‖⁻¹` and
 `T̃(η) ≪ ‖η‖⁻¹`, `∫_{1/qQ}^{1/2} |T T̃| ≪ qQ`, so the arc integral of `T T̃ e(-nη)` is
@@ -266,7 +340,87 @@ theorem mv_610_tilde_cross : ∃ C : ℝ, 0 < C ∧ ∀ θ : ℝ, 0 < θ → θ 
     ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → ∀ β : ℝ, β ≤ 1 →
       ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ X ^ θ → ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →
         ‖arcTTt β (X ^ θ) X q n - Jtilde β (X ^ θ) X n‖ ≤ C * q * (X / X ^ θ) := by
-  sorry
+  classical
+  refine ⟨1, by norm_num, fun θ hθ hθ6 => ⟨4, fun X hX β hβ q hq hqP n hn hnX => ?_⟩⟩
+  let P := X ^ θ
+  let r := P / (q * X)
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  have hP1 : 1 ≤ P := Real.one_le_rpow hX1 hθ.le
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hP2 : P ^ 2 ≤ X := by
+    dsimp [P]
+    rw [← Real.rpow_mul_natCast hX0.le]
+    calc _ ≤ X ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num; linarith)
+      _ = X := Real.rpow_one X
+  have hPX : 2 * P ≤ X := by nlinarith [sq_nonneg (X - 2 * P)]
+  have hr0 : 0 < r := by dsimp [r]; positivity
+  have hr1 : r ≤ 1 / 2 := by
+    dsimp [r]
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have he (k : ℤ) (η : ℝ) : eC ((η + 1) * k) = eC (η * k) := by
+    rw [add_mul, one_mul, ← Lemma2MV.arc611_eC_add]
+    have hk : eC (k : ℝ) = 1 := by
+      unfold eC
+      convert Complex.exp_int_mul_two_pi_mul_I k using 1
+      congr 1
+      push_cast
+      ring
+    rw [hk, mul_one]
+  have hpt : Function.Periodic (Ttilde β P X) 1 := by
+    intro η
+    unfold Ttilde
+    congr 1
+    apply Finset.sum_congr rfl
+    intro k hk
+    have he' : eC ((η + 1) * (k : ℝ)) = eC (η * k) := by
+      exact_mod_cast he (k : ℤ) η
+    rw [he']
+  have hpT : Function.Periodic (T P X) 1 := by
+    intro η
+    unfold T
+    apply Finset.sum_congr rfl
+    intro k hk
+    exact_mod_cast he (k : ℤ) η
+  let f : ℝ → ℂ := fun η => T P X η * Ttilde β P X η * eC (-(η * n))
+  have hfc : Continuous f := by
+    dsimp [f, T, Ttilde, eC]
+    fun_prop
+  have hfp : Function.Periodic f 1 := by
+    intro η
+    dsimp [f]
+    rw [hpT η, hpt η]
+    have he' : eC (-((η + 1) * n)) = eC (-(η * n)) := by
+      simpa only [Int.cast_neg, Int.cast_natCast, mul_neg] using he (-(n : ℤ)) η
+    rw [he']
+  have hbound (η : ℝ) (h0 : 0 < |η|) (h1 : |η| ≤ 1 / 2) :
+      ‖f η‖ ≤ 1 / 4 * η ^ (-2 : ℤ) := by
+    have hTt := NearZeroAbel728.tilde_pointwise728 β P X η hβ h0 h1
+    have hAB : ⌊P⌋₊ ≤ ⌊X⌋₊ := Nat.floor_le_floor (by linarith)
+    have hT : ‖T P X η‖ ≤ 1 / (2 * |η|) :=
+      Lemma2MV.arc611_T_bound ⌊P⌋₊ ⌊X⌋₊ hAB η h0 h1
+    have heN : ‖eC (-(η * n))‖ = 1 := by
+      unfold eC
+      rw [show (2 * π * Complex.I * ((-(η * n) : ℝ) : ℂ)) =
+        ((2 * π * -(η * n) : ℝ) : ℂ) * Complex.I by push_cast; ring]
+      exact Complex.norm_exp_ofReal_mul_I _
+    dsimp [f]
+    rw [norm_mul, norm_mul, heN, mul_one]
+    have hh : 1 / 4 * η ^ (-2 : ℤ) = (1 / (2 * |η|)) ^ 2 := by
+      rw [zpow_neg, zpow_two, div_pow, mul_pow, sq_abs]
+      field_simp
+      norm_num
+    rw [hh, pow_two]
+    exact mul_le_mul hT hTt (norm_nonneg _) (by positivity)
+  have hb := NearZeroTail728.arc_difference728 f hfc hfp hbound r hr0 hr1
+  change ‖(∫ η in (-r)..r, f η) - ∫ η in (0 : ℝ)..1, f η‖ ≤ _
+  refine hb.trans ?_
+  have hri : r⁻¹ = q * (X / P) := by dsimp [r]; rw [inv_div]; ring
+  rw [hri]
+  dsimp [P]
+  have : 0 ≤ (q : ℝ) * (X / X ^ θ) := by positivity
+  nlinarith
 
 /-- PROVED, formerly a LEAF of class EASY: P0015 display (6.18), page 364. "As in (6.7)": by
 orthogonality `∫_0^1 T̃² e(-nη) = Σ_{k+l=n} k^{β̃-1} l^{β̃-1}` and
@@ -294,7 +448,76 @@ theorem mv_619_weights : ∃ C : ℝ, 0 < C ∧
       ∀ q n : ℕ, 1 ≤ q → r ∣ q → 1 ≤ n →
         ‖excWeight χ q n‖ + ‖crossWeight χ q n‖ ≤
           C * ((r : ℝ) * (1 / ((q.totient : ℝ) * ((q / Int.gcd (n : ℤ) q).totient : ℝ)))) := by
-  sorry
+  classical
+  refine ⟨2, by norm_num, ?_⟩
+  intro r hr χ hχ hχ2 q n hq hrq hn
+  letI : NeZero q := ⟨by omega⟩
+  have hq0 : 0 < q := by omega
+  have hphi : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr hq0
+  have htau : ‖tauInd χ q‖ ^ 2 ≤ (r : ℝ) := by
+    unfold tauInd
+    rw [dif_pos (show r ∣ q ∧ q ≠ 0 from ⟨hrq, by omega⟩)]
+    exact
+      Lu2010GaussBound.induced_gauss_norm_sq_le χ hχ hrq
+  have hram : ‖ramanujan q (-(n : ℤ))‖ ≤
+      (q.totient : ℝ) / (q / Int.gcd (n : ℤ) q).totient := by
+    have heq (m : ℤ) : ramanujan q m =
+        LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt q m := by
+      unfold ramanujan LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt
+      apply Finset.sum_congr rfl
+      intro a _
+      unfold eC LeanLab.Perelli1996.Kernel.e
+      congr 1
+      push_cast
+      ring
+    rw [heq, LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt_eq_natAbs q _ hq0]
+    simpa only [Int.natAbs_neg, Int.natAbs_natCast, Int.gcd_natCast_natCast,
+      Nat.gcd_comm] using LeanLab.Perelli1996.Ramanujan400.norm_ramanujanSum_le q n hq0
+  have hc : ‖ramanujanInd χ q n‖ ≤
+      Real.sqrt r * ((q.totient : ℝ) / (q / Int.gcd (n : ℤ) q).totient) := by
+    have heq : ramanujanInd χ q n =
+        Lemma2MVSplit.rem66_cchi (DirichletCharacter.changeLevel hrq χ) (-(n : ℤ)) := by
+      rw [ramanujanInd, dif_pos hrq]
+      unfold Lemma2MVSplit.rem66_cchi
+      apply Finset.sum_congr rfl
+      intro a _
+      congr 2
+      push_cast
+      ring
+    rw [heq]
+    have hb := Lemma2MVSplit.mv_cchi_bound Lemma2MVSplit.mv_lemma52 q (DirichletCharacter.changeLevel hrq χ) hq (-(n : ℤ))
+    rw [DirichletCharacter.conductor_changeLevel, hχ] at hb
+    simp only [Int.natAbs_neg, Int.natAbs_natCast] at hb
+    have hg : Nat.gcd q n = Int.gcd (n : ℤ) q := by
+      simp [Int.gcd_natCast_natCast, Nat.gcd_comm]
+    rw [hg] at hb
+    exact hb.trans (by split_ifs; exact le_rfl; positivity)
+  have hmu : ‖((ArithmeticFunction.moebius q : ℤ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_intCast]
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := q)
+  have hroot : ‖tauInd χ q‖ ≤ Real.sqrt r := by
+    nlinarith [Real.sq_sqrt (Nat.cast_nonneg r), Real.sqrt_nonneg (r : ℝ),
+      norm_nonneg (tauInd χ q)]
+  have hE : ‖excWeight χ q n‖ ≤
+      (r : ℝ) / ((q.totient : ℝ) * (q / Int.gcd (n : ℤ) q).totient) := by
+    rw [excWeight, norm_mul, norm_div, norm_pow, norm_pow, Complex.norm_natCast]
+    calc _ ≤ (r : ℝ) / (q.totient : ℝ) ^ 2 *
+        ((q.totient : ℝ) / (q / Int.gcd (n : ℤ) q).totient) := by gcongr
+      _ = _ := by field_simp
+  have hK : ‖crossWeight χ q n‖ ≤
+      (r : ℝ) / ((q.totient : ℝ) * (q / Int.gcd (n : ℤ) q).totient) := by
+    rw [crossWeight, norm_div, norm_mul, norm_mul, norm_pow, Complex.norm_natCast]
+    calc _ ≤ 1 * (Real.sqrt r *
+        ((q.totient : ℝ) / (q / Int.gcd (n : ℤ) q).totient)) * Real.sqrt r /
+          (q.totient : ℝ) ^ 2 := by gcongr
+      _ = _ := by
+        rw [one_mul]
+        have hs := Real.sq_sqrt (Nat.cast_nonneg r)
+        field_simp
+        simp_all only [Real.sq_sqrt]
+  calc _ ≤ (r : ℝ) / ((q.totient : ℝ) * (q / Int.gcd (n : ℤ) q).totient) +
+        (r : ℝ) / ((q.totient : ℝ) * (q / Int.gcd (n : ℤ) q).totient) := add_le_add hE hK
+    _ = _ := by ring
 
 /-- LEAF: P0015 display (6.1̃6), page 365, class MEDIUM, by Lemma 5.1 and (5.2):
 `𝔖̃(n) = Σ_{q ≥ 1, r̃ ∣ q} τ(χ̃χ₀)² c_q(-n) φ(q)⁻²

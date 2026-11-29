@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.SPLIT_near_zero_character_route728
 
 /-!
 Split of `leaf_near_zero_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`.
@@ -21,8 +22,9 @@ The assembly is the dichotomy itself.  It reads the parity of `nu γ n`, recover
 from the parity condition, takes the smaller of the two lower constants, the larger of the
 two error constants and the larger of the two thresholds, and passes from the leaf's error
 coefficient to the assembled one using that the divisor error and the truncation scale are
-nonnegative.  Every step of the assembly is proved; only the two frequency halves are left
-open.
+nonnegative.  Every step of the assembly is proved. The two frequency halves now use the independent
+character expansion split through SPLIT_near_zero_character_route728. The continuous
+expansion and exceptional character mean square estimate remain analytic inputs.
 
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
@@ -55,7 +57,19 @@ theorem leaf_near_zero_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := near_zero_character_route728 γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδlt => ?_⟩
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδlt
+  refine ⟨κ₀, hκ₀, fun κ hκ hκle => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, H⟩ := H κ hκ hκle
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hev hm hg hp hrE
+  simpa only [add_zero] using
+    H N hN r hr hrP hs 0 (Or.inl rfl) n hn
+      (by simpa only [add_zero] using hev)
+      (by simpa only [add_zero] using hm)
+      (by simpa only [add_zero] using hg)
+      (by simpa only [add_zero] using hp) hrE
 
 /-- LEAF. Odd frequency half of the shift dichotomy: on an index of the floor window whose
 floor value `nu γ n` is odd, the even member of the pair is the upper neighbour `nu γ n + 1`,
@@ -77,7 +91,15 @@ theorem leaf_near_zero_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := near_zero_character_route728 γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδlt => ?_⟩
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδlt
+  refine ⟨κ₀, hκ₀, fun κ hκ hκle => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, H⟩ := H κ hκ hκle
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hodd hm hg hp hrE
+  exact H N hN r hr hrP hs 1 (Or.inr rfl) n hn
+    (Int.even_add_one.mpr hodd) hm hg hp hrE
 
 /-- Assembly.  The whole statement follows from the two frequency halves: the parity
 condition fixes the shift, the lower constants are minimised, the error constants are

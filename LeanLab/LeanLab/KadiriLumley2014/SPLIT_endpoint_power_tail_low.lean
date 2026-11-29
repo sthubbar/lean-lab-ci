@@ -12,6 +12,7 @@ AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.KadiriLumley2014.SPLIT_endpoint_high_height_zero_tail_low
 import LeanLab.HelfgottMajor.ZeroCount1623
+import LeanLab.KadiriLumley2014.PROVE_endpoint_power_tail_pos_low4364
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory Finset
@@ -63,7 +64,10 @@ theorem endpoint_power_tail_pos_S1k {r : PrintedRow} (hr : r ∈ tableTwo)
     ∑ ρ ∈ t.filter (fun ρ => H < ρ.1.im),
         (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1) ≤
       1 / H ^ r.m := by
-  sorry
+  classical
+  apply power_tail_pos_low4364_S1k (m := r.m) hH ?_ t
+  intro V hV
+  exact endpoint_power_window_low4364_S1k hr hlow hH hV
 
 /-- Assembly: the exact statement of endpoint_power_tail_low_S1k, from the one sign leaf and the
 PROVED conjugation symmetry of the zeros with multiplicity. -/

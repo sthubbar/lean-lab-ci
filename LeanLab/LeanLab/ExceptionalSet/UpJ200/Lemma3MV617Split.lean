@@ -38,7 +38,124 @@ integral `Ĩ(n) = ∫_0^1 T̃(η)² e(-nη) dη` defined on page 364, class EASY
 gives `0 < k < n`. -/
 theorem mv_Itilde_eval : ∀ β P X : ℝ, 0 ≤ P → ∀ m : ℤ, 1 ≤ m → (m : ℝ) ≤ X →
     (∫ η in (0 : ℝ)..1, Ttilde β P X η ^ 2 * eC (-(η * m))) = ((Itilde β P m : ℝ) : ℂ) := by
-  sorry
+  classical
+  intro β P X hP m hm hmX
+  let s := Ioc ⌊P⌋₊ ⌊X⌋₊
+  let w : ℕ → ℂ := fun k => (((k : ℝ) ^ (β - 1) : ℝ) : ℂ)
+  have hX : 0 ≤ X := by
+    have : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+    linarith
+  have hmul (p q : ℕ) (η : ℝ) :
+      eC (η * p) * eC (η * q) * eC (-(η * m)) =
+        LeanLab.ExceptionalSet.Lu2010Orth.ee ((((p : ℤ) + q - m : ℤ) : ℝ) * η) := by
+    change LeanLab.ExceptionalSet.Lu2010Orth.ee (η * p) *
+      LeanLab.ExceptionalSet.Lu2010Orth.ee (η * q) *
+      LeanLab.ExceptionalSet.Lu2010Orth.ee (-(η * m)) = _
+    rw [← Lu2010Orth.ee_add, ← Lu2010Orth.ee_add]
+    congr 1
+    push_cast
+    ring
+  have hexpand (η : ℝ) : Ttilde β P X η ^ 2 * eC (-(η * m)) =
+      ∑ p ∈ s, ∑ q ∈ s, w p * w q *
+        Lu2010Orth.ee ((((p : ℤ) + q - m : ℤ) : ℝ) * η) := by
+    rw [Ttilde, neg_sq, pow_two, Finset.sum_mul_sum]
+    simp only [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro p hp
+    apply Finset.sum_congr rfl
+    intro q hq
+    rw [← hmul]
+    dsimp [w]
+    ring
+  simp_rw [hexpand]
+  rw [intervalIntegral.integral_finsetSum]
+  swap
+  · intro p hp
+    exact (continuous_finsetSum _ fun q _ => continuous_const.mul
+      (Lu2010Orth.ee_continuous _)).intervalIntegrable _ _
+  have hinner (p : ℕ) :
+      (∫ η in (0 : ℝ)..1, ∑ q ∈ s,
+        w p * w q * Lu2010Orth.ee ((((p : ℤ) + q - m : ℤ) : ℝ) * η)) =
+      ∑ q ∈ s, ∫ η in (0 : ℝ)..1,
+        w p * w q * Lu2010Orth.ee ((((p : ℤ) + q - m : ℤ) : ℝ) * η) := by
+    apply intervalIntegral.integral_finsetSum
+    intro q hq
+    exact (continuous_const.mul (Lu2010Orth.ee_continuous _)).intervalIntegrable _ _
+  simp_rw [hinner]
+  simp_rw [intervalIntegral.integral_const_mul]
+  have hortho (p q : ℕ) : (∫ η in (0 : ℝ)..1,
+      Lu2010Orth.ee ((((p : ℤ) + q - m : ℤ) : ℝ) * η)) =
+      if (p : ℤ) + q = m then 1 else 0 := by
+    simpa only [zero_add, sub_eq_zero] using Lu2010Orth.integral_ee ((p : ℤ) + q - m) 0
+  simp_rw [hortho, mul_ite, mul_one, mul_zero]
+  rw [← Finset.sum_product s s
+    (fun pq : ℕ × ℕ => if (pq.1 : ℤ) + pq.2 = m then w pq.1 * w pq.2 else 0),
+    ← Finset.sum_filter]
+  unfold Itilde
+  rw [Complex.ofReal_sum]
+  apply Finset.sum_bij (fun pq _ => (pq.1 : ℤ))
+  · intro pq hpq
+    obtain ⟨hpq, heq⟩ := Finset.mem_filter.mp hpq
+    obtain ⟨hp, hq⟩ := Finset.mem_product.mp hpq
+    obtain ⟨hp0, hpX⟩ := Finset.mem_Ioc.mp hp
+    obtain ⟨hq0, hqX⟩ := Finset.mem_Ioc.mp hq
+    have hpR : P < (pq.1 : ℝ) := (Nat.floor_lt hP).mp hp0
+    have hqR : P < (pq.2 : ℝ) := (Nat.floor_lt hP).mp hq0
+    have heqR : (pq.1 : ℝ) + pq.2 = m := by exact_mod_cast heq
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_Ioo.mpr ⟨?_, ?_⟩, ?_⟩
+    · exact_mod_cast (show (0 : ℝ) < pq.1 by linarith)
+    · have hqZ : (0 : ℤ) < pq.2 := by exact_mod_cast (show (0 : ℝ) < pq.2 by linarith)
+      omega
+    · push_cast
+      exact ⟨hpR, by linarith⟩
+  · intro a ha b hb hab
+    have heqa := (Finset.mem_filter.mp ha).2
+    have heqb := (Finset.mem_filter.mp hb).2
+    apply Prod.ext
+    · exact_mod_cast hab
+    · exact_mod_cast (show (a.2 : ℤ) = b.2 by omega)
+  · intro k hk
+    obtain ⟨hkI, hkP, hkPm⟩ := Finset.mem_filter.mp hk
+    obtain ⟨hk0, hkm⟩ := Finset.mem_Ioo.mp hkI
+    have hkR : (k.toNat : ℝ) = k := by exact_mod_cast Int.toNat_of_nonneg hk0.le
+    have hlR : ((m-k).toNat : ℝ) = (m : ℝ) - k := by
+      exact_mod_cast Int.toNat_of_nonneg (by omega : 0 ≤ m-k)
+    refine ⟨(k.toNat, (m-k).toNat), ?_, ?_⟩
+    · apply Finset.mem_filter.mpr
+      refine ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
+      · apply Finset.mem_Ioc.mpr
+        constructor
+        · apply (Nat.floor_lt hP).mpr
+          simpa only [hkR] using hkP
+        · apply (Nat.le_floor_iff hX).mpr
+          rw [hkR]
+          have : (k : ℝ) ≤ m := by exact_mod_cast hkm.le
+          linarith
+      · apply Finset.mem_Ioc.mpr
+        constructor
+        · apply (Nat.floor_lt hP).mpr
+          rw [hlR]
+          linarith
+        · apply (Nat.le_floor_iff hX).mpr
+          rw [hlR]
+          have : (0 : ℝ) ≤ k := by exact_mod_cast hk0.le
+          linarith
+      · simp only [Int.toNat_of_nonneg hk0.le, Int.toNat_of_nonneg (by omega : 0 ≤ m-k)]
+        omega
+    · exact Int.toNat_of_nonneg hk0.le
+  · intro pq hpq
+    have heq := (Finset.mem_filter.mp hpq).2
+    have heqR : (pq.1 : ℝ) + pq.2 = m := by exact_mod_cast heq
+    have hp := (Finset.mem_product.mp (Finset.mem_filter.mp hpq).1).1
+    have hq := (Finset.mem_product.mp (Finset.mem_filter.mp hpq).1).2
+    have hp0 : 0 ≤ (pq.1 : ℝ) := Nat.cast_nonneg _
+    have hq0 : 0 ≤ (pq.2 : ℝ) := Nat.cast_nonneg _
+    dsimp [w]
+    rw [← Complex.ofReal_mul, ← Real.mul_rpow hp0 hq0]
+    congr 2
+    push_cast
+    nlinarith
 
 /-- LEAF: P0015 display (6.1̃7), page 365, with `Ĩ(n)` the integral `∫_0^1 T̃(η)² e(-nη) dη`
 as defined on page 364, class HARD. It collects (6.4̃), (6.6̃), (6.10̃), (6.12̃), (6.16̃), (6.18),

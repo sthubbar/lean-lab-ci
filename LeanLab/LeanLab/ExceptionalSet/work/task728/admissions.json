@@ -1,0 +1,1382 @@
+[
+  {
+    "file": "BhowmikGrimmelt2026.lean",
+    "name": "theorem31",
+    "header": "theorem theorem31 : Theorem31",
+    "size": 31
+  },
+  {
+    "file": "BhowmikGrimmelt2026.lean",
+    "name": "theorem51",
+    "header": "theorem theorem51 : PowerSaving",
+    "size": 35
+  },
+  {
+    "file": "BhowmikGrimmelt2026.lean",
+    "name": "prop64_E",
+    "header": "theorem prop64_E : EventuallyBelow 0.72",
+    "size": 42
+  },
+  {
+    "file": "BhowmikGrimmelt2026.lean",
+    "name": "theorem82",
+    "header": "theorem theorem82 : Theorem82",
+    "size": 31
+  },
+  {
+    "file": "BrudernPerelli1998.lean",
+    "name": "brudernPerelli",
+    "header": "theorem brudernPerelli : Theorem1",
+    "size": 36
+  },
+  {
+    "file": "ChenPrimes.lean",
+    "name": "grimmeltTeravainen",
+    "header": "theorem grimmeltTeravainen : GT11",
+    "size": 35
+  },
+  {
+    "file": "Decomp371c.lean",
+    "name": "leaf_even_moment",
+    "header": "theorem leaf_even_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ (Finset.Icc ((N + 1) / 2) N).filter (fun n : ℕ => Even (nu γ n)),\n            ‖R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)‖ ^ 2) ≤\n              B * N * F γ N ^ 2 * calE γ κ N ^ (-(1 / 3 : ℝ))",
+    "size": 428
+  },
+  {
+    "file": "Decomp371c.lean",
+    "name": "leaf_odd_moment",
+    "header": "theorem leaf_odd_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ (Finset.Icc ((N + 1) / 2) N).filter (fun n : ℕ => ¬ Even (nu γ n)),\n            ‖R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)‖ ^ 2) ≤\n              B * N * F γ N ^ 2 * calE γ κ N ^ (-(1 / 3 : ℝ))",
+    "size": 425
+  },
+  {
+    "file": "Decomp385a.lean",
+    "name": "leaf_mean_square",
+    "header": "theorem leaf_mean_square (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      ∑ n ∈ (range (X + 1)).filter Even, (error n) ^ 2 ≤\n        C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 296
+  },
+  {
+    "file": "Decomp446a.lean",
+    "name": "leaf_even_coefficient_lower",
+    "header": "theorem leaf_even_coefficient_lower (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c₀ B : ℝ, 0 < c₀ ∧ 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (((window γ N).filter (fun n : ℕ =>\n            (R1 (F γ N ^ (6 * δ)) (F γ N) (evenAdjacent γ n)).re <\n              c₀ * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)))).card : ℝ) ≤\n                B * N * calE γ κ N ^ (-(1 / 12 : ℝ))",
+    "size": 479
+  },
+  {
+    "file": "Decomp465a.lean",
+    "name": "leaf_pointwise",
+    "header": "theorem leaf_pointwise (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∃ r : ℕ, 1 ≤ r ∧ (r : ℝ) ≤ F γ N ^ (6 * δ) ∧\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) →\n              ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              ((r : ℝ) ≤ calE γ κ N ^ (1 / 7 : ℝ) ∨\n                (Int.gcd (nu γ n + j) r : ℝ) < (r : ℝ) / 24) →\n              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 734
+  },
+  {
+    "file": "Decomp522a.lean",
+    "name": "leaf_arc_energy",
+    "header": "theorem leaf_arc_energy (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∫ t, ‖FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t‖ ^ 2\n        ∂haarAddCircle) ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 342
+  },
+  {
+    "file": "Decomp553a.lean",
+    "name": "leaf_inner_low_j0",
+    "header": "theorem leaf_inner_low_j0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            (∫ b in oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N) ∩\n              {b | (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                ‖blockPhase (indices_low_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖},\n              mass (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N ^ (-(5 / 12 : ℝ))) b) ≤\n                6 * C * F γ N * calE γ κ N ^ (-(2 / 3 : ℝ))",
+    "size": 645
+  },
+  {
+    "file": "Decomp553b.lean",
+    "name": "leaf_inner_high_j0",
+    "header": "theorem leaf_inner_high_j0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            (∫ b in oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N) ∩\n              {b | (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖},\n              mass (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N ^ (-(5 / 12 : ℝ))) b) ≤\n                6 * C * F γ N * calE γ κ N ^ (-(2 / 3 : ℝ))",
+    "size": 647
+  },
+  {
+    "file": "Decomp553c.lean",
+    "name": "leaf_inner_low_j1",
+    "header": "theorem leaf_inner_low_j1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            (∫ b in oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N) ∩\n              {b | (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖},\n              mass (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N ^ (-(5 / 12 : ℝ))) b) ≤\n                6 * C * F γ N * calE γ κ N ^ (-(2 / 3 : ℝ))",
+    "size": 645
+  },
+  {
+    "file": "Decomp553d.lean",
+    "name": "leaf_inner_high_j1",
+    "header": "theorem leaf_inner_high_j1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            (∫ b in oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N) ∩\n              {b | (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖},\n              mass (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N ^ (-(5 / 12 : ℝ))) b) ≤\n                6 * C * F γ N * calE γ κ N ^ (-(2 / 3 : ℝ))",
+    "size": 647
+  },
+  {
+    "file": "DecompF1253.lean",
+    "name": "leaf_coprime_F1253_even",
+    "header": "theorem leaf_coprime_F1253_even (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n) r = 1 →\n                c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re",
+    "size": 567
+  },
+  {
+    "file": "DecompF1253.lean",
+    "name": "leaf_coprime_F1253_odd",
+    "header": "theorem leaf_coprime_F1253_odd (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →\n                c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re",
+    "size": 580
+  },
+  {
+    "file": "DecompF1256.lean",
+    "name": "leaf_prime_product_even_index_F1256",
+    "header": "theorem leaf_prime_product_even_index_F1256 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 749
+  },
+  {
+    "file": "DecompF1256.lean",
+    "name": "leaf_prime_product_odd_index_F1256",
+    "header": "theorem leaf_prime_product_odd_index_F1256 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + 1) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + 1) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 770
+  },
+  {
+    "file": "DecompF2078Leaves.lean",
+    "name": "leaf_F2078_absorption",
+    "header": "theorem leaf_F2078_absorption :\n    ∀ γ : ℝ, 1 < γ → γ < 3 / 2 → ∀ κ₁ B₁ : ℝ, 0 < κ₁ → 0 < B₁ →\n      ∃ κ B : ℝ, 0 < κ ∧ 1 ≤ B ∧ ∀ N : ℕ, 3 ≤ N →\n        4 * N / ((Nat.ceil (Real.log N) : ℝ) + 1) +\n          4 * N * (B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ))\n            * ∑ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)), 1 / ((h : ℝ) + 1))\n          ≤ B * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ))",
+    "size": 408
+  },
+  {
+    "file": "DecompF2083.lean",
+    "name": "leaf_prime_product_j0",
+    "header": "theorem leaf_prime_product_j0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 735
+  },
+  {
+    "file": "DecompF2083.lean",
+    "name": "leaf_prime_product_j1",
+    "header": "theorem leaf_prime_product_j1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + 1) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + 1) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 757
+  },
+  {
+    "file": "DecompF2972.lean",
+    "name": "leaf_F2972_vinogradov_mean_value",
+    "header": "theorem leaf_F2972_vinogradov_mean_value : KarLemma1",
+    "size": 55
+  },
+  {
+    "file": "DecompF2975.lean",
+    "name": "leaf_absent_selected_even",
+    "header": "theorem leaf_absent_selected_even (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          SelectedRealZero a (F γ N ^ (6 * δ)) 1 →\n          ∀ n ∈ window γ N, Even (nu γ n) →\n            ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              c * F γ N ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                  A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 559
+  },
+  {
+    "file": "DecompF2975.lean",
+    "name": "leaf_absent_selected_odd",
+    "header": "theorem leaf_absent_selected_odd (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          SelectedRealZero a (F γ N ^ (6 * δ)) 1 →\n          ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n            ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              c * F γ N ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                  A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 572
+  },
+  {
+    "file": "Feed1122LeafEvenMoment.lean",
+    "name": "leaf_even_good_moment",
+    "header": "theorem leaf_even_good_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ ((Finset.Icc ((N + 1) / 2) N).filter (fun n : ℕ => Even (nu γ n))).filter\n              (fun n : ℕ => ¬ (Int.fract (F γ n) <\n                  calE γ κ N ^ (-(1 / 3 : ℝ)) / Real.log (F γ N) ^ 2 / 2 ∨\n                1 - calE γ κ N ^ (-(1 / 3 : ℝ)) / Real.log (F γ N) ^ 2 / 2 <\n                  Int.fract (F γ n))),\n            ‖R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)‖ ^ 2) ≤\n              B * N * F γ N ^ 2 * calE γ κ N ^ (-(1 / 3 : ℝ))",
+    "size": 683
+  },
+  {
+    "file": "Feed1122LeafExpansionOffExceptionalSet.lean",
+    "name": "leaf_major_formula_five_twelfths",
+    "header": "theorem leaf_major_formula_five_twelfths :\n    ∃ GS : (r : ℕ) → DirichletCharacter ℂ r → ℕ → ℝ,\n      MajorFormula81C GS (5 / 12) (rMajI (5 / 12)) ∧ Display81Mult GS",
+    "size": 168
+  },
+  {
+    "file": "Feed1122LeafExpansionOffExceptionalSet.lean",
+    "name": "leaf_minor_arc_sup_nineteen_24",
+    "header": "theorem leaf_minor_arc_sup_nineteen_24 : MinorArcSup (19 / 24)",
+    "size": 65
+  },
+  {
+    "file": "Feed1122LeafOddMoment.lean",
+    "name": "leaf_odd_good_moment",
+    "header": "theorem leaf_odd_good_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ ((Finset.Icc ((N + 1) / 2) N).filter (fun n : ℕ => ¬ Even (nu γ n))).filter\n              (fun n : ℕ => ¬ (Int.fract (F γ n) <\n                  calE γ κ N ^ (-(1 / 3 : ℝ)) / Real.log (F γ N) ^ 2 / 2 ∨\n                1 - calE γ κ N ^ (-(1 / 3 : ℝ)) / Real.log (F γ N) ^ 2 / 2 <\n                  Int.fract (F γ n))),\n            ‖R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)‖ ^ 2) ≤\n              B * N * F γ N ^ 2 * calE γ κ N ^ (-(1 / 3 : ℝ))",
+    "size": 680
+  },
+  {
+    "file": "Feed1122LeafWindowCount.lean",
+    "name": "leaf_lu_major_and_mass39",
+    "header": "theorem leaf_lu_major_and_mass39 :\n    ∃ (family : ℕ → Finset Exponent) (M : ℕ → ℝ),\n      Mass39 family ∧ Nonempty (MajorInputs63 family M)",
+    "size": 144
+  },
+  {
+    "file": "Feed1122MajorArcCountPower.lean",
+    "name": "goldbach_count_window_power",
+    "header": "theorem goldbach_count_window_power :\n    ∃ (θ C : ℝ) (X0 : ℕ), 0 < θ ∧ θ < 1 ∧ 0 ≤ C ∧ 1 ≤ X0 ∧\n      ∀ x : ℕ, X0 ≤ x →\n        ((((Finset.Icc (x / 2 + 1) x).filter (fun n : ℕ => Even n ∧\n              ‖∑ j : ZMod (Mx x), logPrimes x j * logPrimes x ((n : ZMod (Mx x)) - j)‖\n                ≤ 3 * (x : ℝ) / 8)).card : ℕ) : ℝ)\n          ≤ C * (x : ℝ) ^ θ",
+    "size": 357
+  },
+  {
+    "file": "Feed1122_high_j0_large_phase_strip.lean",
+    "name": "feed1122_high_j0_theorem2_block",
+    "header": "theorem feed1122_high_j0_theorem2_block (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ β : ℝ,\n          F γ N ^ (δ - 1) < |β| → |β| ≤ 2 * F γ N ^ δ →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),\n                eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ)",
+    "size": 426
+  },
+  {
+    "file": "Feed1122_high_j0_large_phase_strip.lean",
+    "name": "feed1122_high_j0_parity_removal",
+    "header": "theorem feed1122_high_j0_parity_removal (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ t : ℝ,\n          (∀ h : ℤ, (|h| : ℝ) ≤ F γ N ^ δ →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),\n                eC ((t + (h : ℝ) / 2) * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ)) →\n          ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) t‖ ≤\n            (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 559
+  },
+  {
+    "file": "Feed1122_high_j0_off_lattice_block_small.lean",
+    "name": "leaf_feed1122_high_j0_full_block_small",
+    "header": "theorem leaf_feed1122_high_j0_full_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →\n                F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →\n              ‖∑ n ∈ feed1122_highFull N, eC ((b - a) * F γ n)‖ ≤\n                (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 603
+  },
+  {
+    "file": "Feed1122_high_j0_off_lattice_block_small.lean",
+    "name": "leaf_feed1122_high_j0_twisted_block_small",
+    "header": "theorem leaf_feed1122_high_j0_twisted_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →\n                F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →\n              ‖∑ n ∈ feed1122_highFull N, eC ((b - a) * F γ n) * (-1 : ℂ) ^ (nu γ n)‖ ≤\n                (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 628
+  },
+  {
+    "file": "Feed1122_high_j1_large_phase_localizes.lean",
+    "name": "leaf_high_j1_parity_shift",
+    "header": "theorem leaf_high_j1_parity_shift (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ t : ℝ,\n        |t| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) →\n        (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n            ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) t‖ →\n          ∃ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (2 : ℝ) ∧\n            (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) <\n              ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),\n                eC ((t - (h : ℝ) / 2) * F γ n)‖",
+    "size": 568
+  },
+  {
+    "file": "Feed1122_high_j1_large_phase_localizes.lean",
+    "name": "leaf_high_j1_subblock_theorem2",
+    "header": "theorem leaf_high_j1_subblock_theorem2 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ β : ℝ,\n          F γ N ^ (δ - 1) < |β| → |β| ≤ 3 * calE γ κ N ^ (2 : ℝ) →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),\n                eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ))",
+    "size": 438
+  },
+  {
+    "file": "Feed1122_high_j1_off_lattice_block_small.lean",
+    "name": "feed1122_high_j1_theorem2_block",
+    "header": "theorem feed1122_high_j1_theorem2_block (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ β : ℝ,\n          F γ N ^ (δ - 1) < |β| → |β| ≤ 2 * F γ N ^ δ →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),\n                eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ)",
+    "size": 426
+  },
+  {
+    "file": "Feed1122_high_j1_off_lattice_block_small.lean",
+    "name": "feed1122_high_j1_parity_removal",
+    "header": "theorem feed1122_high_j1_parity_removal (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ t : ℝ,\n          (∀ h : ℤ, (|h| : ℝ) ≤ F γ N ^ δ →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),\n                eC ((t + (h : ℝ) / 2) * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ)) →\n          ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) t‖ ≤\n            (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 559
+  },
+  {
+    "file": "Feed1122_low_j0_large_phase_localizes.lean",
+    "name": "leaf_low_j0_parity_shift",
+    "header": "theorem leaf_low_j0_parity_shift (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ t : ℝ,\n        |t| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) →\n        (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n            ‖blockPhase (indices_low_j0 γ N) (fun n => F γ n - (0 : ℤ)) t‖ →\n          ∃ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (2 : ℝ) ∧\n            (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) <\n              ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),\n                eC ((t - (h : ℝ) / 2) * F γ n)‖",
+    "size": 564
+  },
+  {
+    "file": "Feed1122_low_j0_large_phase_localizes.lean",
+    "name": "leaf_low_j0_subblock_theorem2",
+    "header": "theorem leaf_low_j0_subblock_theorem2 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ β : ℝ,\n          F γ N ^ (δ - 1) < |β| → |β| ≤ 3 * calE γ κ N ^ (2 : ℝ) →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),\n                eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ))",
+    "size": 435
+  },
+  {
+    "file": "Feed1122_low_j1_large_phase_localizes.lean",
+    "name": "leaf_low_j1_parity_shift",
+    "header": "theorem leaf_low_j1_parity_shift (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ t : ℝ,\n        |t| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) →\n        (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n            ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) t‖ →\n          ∃ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (2 : ℝ) ∧\n            (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) <\n              ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),\n                eC ((t - (h : ℝ) / 2) * F γ n)‖",
+    "size": 564
+  },
+  {
+    "file": "Feed1122_low_j1_large_phase_localizes.lean",
+    "name": "leaf_low_j1_subblock_theorem2",
+    "header": "theorem leaf_low_j1_subblock_theorem2 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ β : ℝ,\n          F γ N ^ (δ - 1) < |β| → |β| ≤ 3 * calE γ κ N ^ (2 : ℝ) →\n            ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),\n                eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ))",
+    "size": 435
+  },
+  {
+    "file": "Feed1122_moment_nu_succ_even.lean",
+    "name": "leaf_moment_nu_succ_even_second",
+    "header": "theorem leaf_moment_nu_succ_even_second (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ ((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => Even n),\n            ((R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re) ^ 2) -\n            (((((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => Even n)).card : ℝ) * (F γ N / 2) ^ 2)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 714
+  },
+  {
+    "file": "Feed1122_moment_nu_succ_even.lean",
+    "name": "leaf_moment_nu_succ_even_first",
+    "header": "theorem leaf_moment_nu_succ_even_first (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          F γ N * ((((((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => Even n)).card : ℝ) * (F γ N / 2)) -\n            ∑ n ∈ ((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => Even n),\n              (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 713
+  },
+  {
+    "file": "Feed1122_moment_nu_succ_odd.lean",
+    "name": "leaf_moment_nu_succ_odd_second",
+    "header": "theorem leaf_moment_nu_succ_odd_second (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ ((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => ¬ Even n),\n            ((R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re) ^ 2) -\n            (((((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => ¬ Even n)).card : ℝ) * (F γ N / 2) ^ 2)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 717
+  },
+  {
+    "file": "Feed1122_moment_nu_succ_odd.lean",
+    "name": "leaf_moment_nu_succ_odd_first",
+    "header": "theorem leaf_moment_nu_succ_odd_first (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          F γ N * ((((((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => ¬ Even n)).card : ℝ) * (F γ N / 2)) -\n            ∑ n ∈ ((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => ¬ Even n),\n              (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 716
+  },
+  {
+    "file": "Feed1122_mvt_threshold.lean",
+    "name": "feed1122_vinogradov_mvt_least_exponent",
+    "header": "theorem feed1122_vinogradov_mvt_least_exponent :\n    ∀ n : ℕ, 12 ≤ n → ∀ l : ℕ, 0 < l → ∀ P : ℕ, 0 < P →\n      ∫ α in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1),\n        ‖∑ x ∈ Finset.Icc 1 P, eC (∑ j : Fin n, α j * (x : ℝ) ^ ((j : ℕ) + 1))‖ ^\n          (2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℕ) <\n        (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * l) *\n        (P : ℝ) ^ ((2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2\n          + ((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ l)",
+    "size": 555
+  },
+  {
+    "file": "Feed1122_near_zero_even_large_prime_long.lean",
+    "name": "leaf_exceptional_main_term_lower",
+    "header": "theorem leaf_exceptional_main_term_lower (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n        ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n        ∀ m : ℤ, Even m → F γ N / 2 < (m : ℝ) → (m : ℝ) ≤ F γ N →\n          1 < Int.gcd m r →\n          (¬ ∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ m) →\n          ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n            χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 0 < β →\n            1 - a / Real.log (F γ N ^ (6 * δ)) ≤ β → β < 1 → χ.LFunction β = 0 →\n            (∀ (q : ℕ) (_ : NeZero q) (ψ : DirichletCharacter ℂ q),\n              1 ≤ q → (q : ℝ) ≤ F γ N ^ (6 * δ) → ψ.IsPrimitive →\n                ∀ σ : ℝ, 1 - a / Real.log (F γ N ^ (6 * δ)) ≤ σ → σ < 1 →\n                  ψ.LFunction σ = 0 → q = r ∧ HEq ψ χ ∧ σ = β) →\n            c * (1 - β) * Real.log (F γ N ^ (6 * δ)) * F γ N ≤\n              (R1 (F γ N ^ (6 * δ)) (F γ N) m).re +\n                A * F γ N * divisorError r (F γ N ^ (6 * δ)) m",
+    "size": 1083
+  },
+  {
+    "file": "Feed1122_window_energy_four_dvd.lean",
+    "name": "leaf_window_energy_four_dvd_r2_sq",
+    "header": "theorem leaf_window_energy_four_dvd_r2_sq (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →\n      ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ 4 ∣ n), (r2 n) ^ 2 ≤\n        ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ 4 ∣ n), ((n : ℝ) * Sing n) ^ 2 +\n          C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 461
+  },
+  {
+    "file": "Feed1122_window_energy_four_dvd.lean",
+    "name": "leaf_window_energy_four_dvd_twisted_first",
+    "header": "theorem leaf_window_energy_four_dvd_twisted_first (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →\n      ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ 4 ∣ n), ((n : ℝ) * Sing n) ^ 2 -\n          ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ 4 ∣ n),\n            ((n : ℝ) * Sing n) * r2 n ≤\n        C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 496
+  },
+  {
+    "file": "Feed1122_window_energy_four_not_dvd.lean",
+    "name": "leaf_window_energy_four_not_dvd_r2_sq",
+    "header": "theorem leaf_window_energy_four_not_dvd_r2_sq (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →\n      ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n), (r2 n) ^ 2 ≤\n        ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n), ((n : ℝ) * Sing n) ^ 2 +\n          C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 469
+  },
+  {
+    "file": "Feed1122_window_energy_four_not_dvd.lean",
+    "name": "leaf_window_energy_four_not_dvd_twisted_first",
+    "header": "theorem leaf_window_energy_four_not_dvd_twisted_first (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →\n      ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n), ((n : ℝ) * Sing n) ^ 2 -\n          ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n),\n            ((n : ℝ) * Sing n) * r2 n ≤\n        C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 504
+  },
+  {
+    "file": "Feed1122p2_S133_base.lean",
+    "name": "leaf_parity_detector_S133base",
+    "header": "theorem leaf_parity_detector_S133base :\n    ∃ C : ℝ, 0 < C ∧ ∀ H : ℕ, 1 ≤ H →\n      ∃ (a : ℤ → ℂ) (q₀ : ℝ) (b : ℕ → ℂ),\n        (∀ h, ‖a h‖ ≤ C) ∧ 0 ≤ q₀ ∧ q₀ ≤ C / H ∧ (∀ k, ‖b k‖ ≤ C) ∧\n        ∀ x : ℝ,\n          ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -\n              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤\n            q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re",
+    "size": 405
+  },
+  {
+    "file": "Feed1122p2_S133_hj0.lean",
+    "name": "leaf_parity_detector_S133hj0",
+    "header": "theorem leaf_parity_detector_S133hj0 :\n    ∃ C : ℝ, 0 < C ∧ ∀ H : ℕ, 1 ≤ H →\n      ∃ (a : ℤ → ℂ) (q₀ : ℝ) (b : ℕ → ℂ),\n        (∀ h, ‖a h‖ ≤ C) ∧ 0 ≤ q₀ ∧ q₀ ≤ C / H ∧ (∀ k, ‖b k‖ ≤ C) ∧\n        ∀ x : ℝ,\n          ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -\n              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤\n            q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re",
+    "size": 404
+  },
+  {
+    "file": "Feed1122p2_S133_hj0.lean",
+    "name": "leaf_theorem2_subblock_S133hj0",
+    "header": "theorem leaf_theorem2_subblock_S133hj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ u v : ℕ, N / 2 ≤ u → v ≤ N →\n        ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 388
+  },
+  {
+    "file": "Feed1122p2_S133_hj1.lean",
+    "name": "leaf_theorem2_subblock_S133hj1",
+    "header": "theorem leaf_theorem2_subblock_S133hj1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ u v : ℕ, N / 2 ≤ u → v ≤ N →\n        ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 388
+  },
+  {
+    "file": "Feed1122p2_S133_hj1b.lean",
+    "name": "leaf_parity_detector_S133hj1b",
+    "header": "theorem leaf_parity_detector_S133hj1b :\n    ∃ C : ℝ, 0 < C ∧ ∀ H : ℕ, 1 ≤ H →\n      ∃ (a : ℤ → ℂ) (q₀ : ℝ) (b : ℕ → ℂ),\n        (∀ h, ‖a h‖ ≤ C) ∧ 0 ≤ q₀ ∧ q₀ ≤ C / H ∧ (∀ k, ‖b k‖ ≤ C) ∧\n        ∀ x : ℝ,\n          ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -\n              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤\n            q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re",
+    "size": 405
+  },
+  {
+    "file": "Feed1122p2_S133_hj1b.lean",
+    "name": "leaf_theorem2_subblock_S133hj1b",
+    "header": "theorem leaf_theorem2_subblock_S133hj1b (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ u v : ℕ, N / 2 ≤ u → v ≤ N →\n        ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 389
+  },
+  {
+    "file": "Feed1122p2_S133_lj0.lean",
+    "name": "leaf_parity_detector_S133lj0",
+    "header": "theorem leaf_parity_detector_S133lj0 :\n    ∃ C : ℝ, 0 < C ∧ ∀ H : ℕ, 1 ≤ H →\n      ∃ (a : ℤ → ℂ) (q₀ : ℝ) (b : ℕ → ℂ),\n        (∀ h, ‖a h‖ ≤ C) ∧ 0 ≤ q₀ ∧ q₀ ≤ C / H ∧ (∀ k, ‖b k‖ ≤ C) ∧\n        ∀ x : ℝ,\n          ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -\n              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤\n            q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re",
+    "size": 404
+  },
+  {
+    "file": "Feed1122p2_S133_lj0.lean",
+    "name": "leaf_theorem2_subblock_S133lj0",
+    "header": "theorem leaf_theorem2_subblock_S133lj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ u v : ℕ, N / 2 ≤ u → v ≤ N →\n        ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 388
+  },
+  {
+    "file": "Feed1122p2_S133_lj1.lean",
+    "name": "leaf_theorem2_subblock_S133lj1",
+    "header": "theorem leaf_theorem2_subblock_S133lj1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ u v : ℕ, N / 2 ≤ u → v ≤ N →\n        ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 388
+  },
+  {
+    "file": "Feed1122p2_S133_w3.lean",
+    "name": "leaf_parity_detector_S133w3",
+    "header": "theorem leaf_parity_detector_S133w3 :\n    ∃ C : ℝ, 0 < C ∧ ∀ H : ℕ, 1 ≤ H →\n      ∃ (a : ℤ → ℂ) (q₀ : ℝ) (b : ℕ → ℂ),\n        (∀ h, ‖a h‖ ≤ C) ∧ 0 ≤ q₀ ∧ q₀ ≤ C / H ∧ (∀ k, ‖b k‖ ≤ C) ∧\n        ∀ x : ℝ,\n          ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -\n              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤\n            q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re",
+    "size": 403
+  },
+  {
+    "file": "Feed1122p2_S133_w3.lean",
+    "name": "leaf_theorem2_subblock_S133w3",
+    "header": "theorem leaf_theorem2_subblock_S133w3 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ u v : ℕ, N / 2 ≤ u → v ≤ N →\n        ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 387
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler.lean",
+    "name": "leaf_vaaler_sawtooth_S133base",
+    "header": "theorem leaf_vaaler_sawtooth_S133base : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 355
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj0.lean",
+    "name": "leaf_vaaler_sawtooth_S133hj0",
+    "header": "theorem leaf_vaaler_sawtooth_S133hj0 : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 354
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj1.lean",
+    "name": "leaf_vaaler_sawtooth_S133hj1",
+    "header": "theorem leaf_vaaler_sawtooth_S133hj1 : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 354
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj1b.lean",
+    "name": "leaf_vaaler_sawtooth_S133hj1b",
+    "header": "theorem leaf_vaaler_sawtooth_S133hj1b : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 355
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_lj0.lean",
+    "name": "leaf_vaaler_sawtooth_S133lj0",
+    "header": "theorem leaf_vaaler_sawtooth_S133lj0 : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 354
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_lj1.lean",
+    "name": "leaf_vaaler_sawtooth_S133lj1",
+    "header": "theorem leaf_vaaler_sawtooth_S133lj1 : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 354
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_w3.lean",
+    "name": "leaf_vaaler_sawtooth_S133w3",
+    "header": "theorem leaf_vaaler_sawtooth_S133w3 : ∀ H : ℕ, 1 ≤ H →\n    ∃ v : ℤ → ℂ, (∀ m, ‖v m‖ ≤ 1) ∧ ∀ t : ℝ,\n      ‖(((Int.fract t - 1 / 2 : ℝ)) : ℂ) - ∑ m ∈ Finset.Icc (-(H : ℤ)) H, v m * eC ((m : ℝ) * t)‖ ≤\n        1 / (2 * ((H : ℝ) + 1)) *\n          (1 + 2 * ∑ j ∈ Finset.Icc (1 : ℕ) H, (1 - (j : ℝ) / ((H : ℝ) + 1)) *\n            Real.cos (2 * π * j * t))",
+    "size": 353
+  },
+  {
+    "file": "Feed1122p4_S133_completion_base.lean",
+    "name": "leaf_theorem2_twisted_S133base",
+    "header": "theorem leaf_theorem2_twisted_S133base (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 380
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj0.lean",
+    "name": "leaf_theorem2_twisted_S133hj0",
+    "header": "theorem leaf_theorem2_twisted_S133hj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 379
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj1.lean",
+    "name": "leaf_theorem2_twisted_S133hj1",
+    "header": "theorem leaf_theorem2_twisted_S133hj1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 379
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj1b.lean",
+    "name": "leaf_theorem2_twisted_S133hj1b",
+    "header": "theorem leaf_theorem2_twisted_S133hj1b (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 380
+  },
+  {
+    "file": "Feed1122p4_S133_completion_lj0.lean",
+    "name": "leaf_theorem2_twisted_S133lj0",
+    "header": "theorem leaf_theorem2_twisted_S133lj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 379
+  },
+  {
+    "file": "Feed1122p4_S133_completion_lj1.lean",
+    "name": "leaf_theorem2_twisted_S133lj1",
+    "header": "theorem leaf_theorem2_twisted_S133lj1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 379
+  },
+  {
+    "file": "Feed1122p4_S133_completion_w3.lean",
+    "name": "leaf_theorem2_twisted_S133w3",
+    "header": "theorem leaf_theorem2_twisted_S133w3 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 378
+  },
+  {
+    "file": "KarLemma1Next.lean",
+    "name": "leaf_solution_count_succ",
+    "header": "theorem leaf_solution_count_succ :\n    ∀ n : ℕ, 12 ≤ n → ∀ m : ℕ, 1 ≤ m →\n      (∀ P : ℕ, 0 < P →\n        ∑ x : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n          ∑ y : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n            (if (∀ j : Fin n,\n                ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                  = ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n              then (1 : ℝ) else 0)\n        < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * m) *\n            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ m) *\n             (P : ℝ) ^ ((2 * (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2))) →\n      (∀ P : ℕ, 0 < P →\n        ∑ x : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n          ∑ y : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n            (if (∀ j : Fin n,\n                ∑ i : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                  = ∑ i : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n              then (1 : ℝ) else 0)\n        < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * ((m + 1 : ℕ) : ℝ)) *\n            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) *\n             (P : ℝ) ^ ((2 * (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2)))",
+    "size": 1590
+  },
+  {
+    "file": "KarLemma2Split.lean",
+    "name": "leaf_karLemma2_small",
+    "header": "theorem leaf_karLemma2_small :\n    ∀ n m P : ℕ, 1 ≤ n → n < 12 → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      let τ",
+    "size": 266
+  },
+  {
+    "file": "KarLemma2Split.lean",
+    "name": "leaf_karLemma2_from_mvt",
+    "header": "theorem leaf_karLemma2_from_mvt (h1 : KarLemma1) :\n    ∀ n m P : ℕ, 12 ≤ n → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      let τ",
+    "size": 278
+  },
+  {
+    "file": "KaracubaSplit.lean",
+    "name": "leaf_karLemma1_mvt",
+    "header": "theorem leaf_karLemma1_mvt : KarLemma1",
+    "size": 43
+  },
+  {
+    "file": "KaracubaSplit.lean",
+    "name": "leaf_karLemma2",
+    "header": "theorem leaf_karLemma2 : KarLemma2",
+    "size": 37
+  },
+  {
+    "file": "KaracubaSplit.lean",
+    "name": "leaf_W_bound",
+    "header": "theorem leaf_W_bound (h1 : KarLemma1) (h3 : KarLemma3) (h4 : KarLemma4) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 → KarWBound c0 c1 c2 c3 c4",
+    "size": 211
+  },
+  {
+    "file": "KaracubaSplit.lean",
+    "name": "leaf_small_case",
+    "header": "theorem leaf_small_case (h2 : KarLemma2) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 →\n      KarCase c0 c1 c2 c3 (fun n => (n : ℝ) < karN0 c1 c2 c4)",
+    "size": 217
+  },
+  {
+    "file": "Li2000Lemmas.lean",
+    "name": "lemma2_cited",
+    "header": "theorem lemma2_cited : ∃ ε : ℝ, 0 < ε ∧ ∃ Y0 : ℝ, ∀ Y : ℝ, Y0 ≤ Y →\n    let Z : Set ((q : ℕ+) × DirichletCharacter ℂ (q : ℕ))",
+    "size": 130
+  },
+  {
+    "file": "Li2000Lemmas.lean",
+    "name": "lemma8_cited",
+    "header": "theorem lemma8_cited : ∀ ε : ℝ, 0 < ε → ∃ D0 : ℝ, ∀ (q : ℕ) [NeZero q]\n    (χ₁ χ : DirichletCharacter ℂ q) (δ₁ δ γ : ℝ),\n    χ₁ ≠ 1 → χ₁ ^ 2 = 1 → DirichletCharacter.LFunction χ₁ (1 - δ₁ : ℝ) = 0 →\n    DirichletCharacter.LFunction χ ⟨1 - δ, γ⟩ = 0 → δ < 1 / 6 → 1 - δ ≤ 1 - δ₁ →\n    D0 ≤ (q : ℝ) * (|γ| + 1) →\n    (2 / 3 - ε) * (1 - 6 * δ) * ((q : ℝ) * (|γ| + 1)) ^ (-(3 / 2 + ε) * δ / (1 - 6 * δ)) /\n      Real.log ((q : ℝ) * (|γ| + 1)) ≤ δ₁",
+    "size": 445
+  },
+  {
+    "file": "Li2000Lemmas.lean",
+    "name": "lemma7_cited",
+    "header": "theorem lemma7_cited : ∃ ε0 : ℝ, 0 < ε0 ∧ ∀ ε : ℝ, 0 < ε → ε < ε0 →\n    ∃ C X0 : ℝ, ∀ x : ℝ, X0 ≤ x →\n      (((Finset.Iic ⌊x⌋₊).filter (fun n : ℕ => (1 - ε) * x ≤ (n : ℝ) ∧\n          0.5 * x ^ (1 - (10 : ℝ)⁻¹ ^ 5 * 0.0862) < ‖D2 x 0.0862 n‖)).card : ℝ)\n        ≤ C * x ^ (1 - (1 - (10 : ℝ)⁻¹ ^ 4) * 0.0862)",
+    "size": 309
+  },
+  {
+    "file": "Pintz2021.lean",
+    "name": "perelliPintz",
+    "header": "theorem perelliPintz : Theorem5",
+    "size": 34
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_arc_energy_offwindow.lean",
+    "name": "leaf_ofw_model_negative",
+    "header": "theorem leaf_ofw_model_negative (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if n < 0 then\n        ‖fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2 else 0)\n        ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 363
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_arc_energy_offwindow.lean",
+    "name": "leaf_ofw_short",
+    "header": "theorem leaf_ofw_short (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if 0 ≤ n ∧ n ≤ (X : ℤ) ∧\n          n ∉ ((range (X + 1)).filter Even).image (fun k : ℕ => (k : ℤ)) then\n        ‖((LeanLab.ExceptionalSet.PintzAlthofer2026.RΛ n.toNat *\n            Real.exp (-(n.toNat : ℝ) / X) : ℝ) : ℂ) -\n          fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 572
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_arc_energy_offwindow.lean",
+    "name": "leaf_ofw_high_middle",
+    "header": "theorem leaf_ofw_high_middle (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if (X : ℤ) < n ∧ n ≤ ((X ^ 2 : ℕ) : ℤ) then\n        ‖((LeanLab.ExceptionalSet.PintzAlthofer2026.RΛ n.toNat *\n            Real.exp (-(n.toNat : ℝ) / X) : ℝ) : ℂ) -\n          fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 518
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_arc_energy_offwindow.lean",
+    "name": "leaf_ofw_high_tail",
+    "header": "theorem leaf_ofw_high_tail (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if ((X ^ 2 : ℕ) : ℤ) < n then\n        ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t) n‖ ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 414
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_even_index_coefficient_domination.lean",
+    "name": "leaf_even_bp_lemma3",
+    "header": "theorem leaf_even_bp_lemma3 : BPLemma3CoprimeHyp",
+    "size": 51
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_even_index_coefficient_domination.lean",
+    "name": "leaf_even_divisor_error_vanishes",
+    "header": "theorem leaf_even_divisor_error_vanishes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ η : ℝ, 0 < η → ∀ δ : ℝ, 0 < δ → δ < 1 / 100 →\n      ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →\n        ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n          ∀ m : ℤ, F γ N / 2 < (m : ℝ) → (m : ℝ) ≤ F γ N → Int.gcd m r = 1 →\n            divisorError r (F γ N ^ (6 * δ)) m ≤ η",
+    "size": 350
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_full_sum_minor_arc.lean",
+    "name": "leaf_fsm_large_alpha",
+    "header": "theorem leaf_fsm_large_alpha (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)\n    (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,\n        F γ N ^ ((γ - 1) / 2) < |α| → |α| ≤ F γ N ^ δ →\n        ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖\n          ≤ (N : ℝ) * calE γ κ N ^ (-(1 / 3 : ℝ)) / 8",
+    "size": 362
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_high_j0_off_lattice_block_small.lean",
+    "name": "leaf_high_j0_parity_expansion",
+    "header": "theorem leaf_high_j0_parity_expansion (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ C : ℝ, 0 < C ∧ ∀ N H : ℕ, 1 ≤ H → ∀ t : ℝ,\n      ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) t‖ ≤\n        C * ((N : ℝ) / H +\n          ∑ h ∈ Finset.Icc (-(H : ℤ)) H,\n            ‖∑ n ∈ Finset.Ioc (3 * N / 4) N, eC ((t - (h : ℝ) / 2) * F γ n)‖ +\n          ∑ k ∈ Finset.Icc (1 : ℕ) H,\n            ‖∑ n ∈ Finset.Ioc (3 * N / 4) N, eC ((k : ℝ) * F γ n)‖)",
+    "size": 454
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_high_j0_off_lattice_block_small.lean",
+    "name": "leaf_high_j0_block_theorem2",
+    "header": "theorem leaf_high_j0_block_theorem2 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∀ c C' : ℝ, 0 < c → c < 1 → 0 < C' → C' < γ - 1 →\n      ∃ κ' A : ℝ, 0 < κ' ∧ 0 ≤ A ∧ ∀ N : ℕ, 1 ≤ N → ∀ α : ℝ,\n        F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →\n          ‖∑ n ∈ Finset.Ioc (3 * N / 4) N, eC (α * F γ n)‖ ≤\n            A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ))",
+    "size": 364
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_karW_display8.lean",
+    "name": "leaf_karW_display5",
+    "header": "theorem leaf_karW_display5 (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ) (B : ℕ → ℝ) :\n    ‖∑ y ∈ Finset.range (M + 1), ∑ z ∈ Finset.range (M + 1),\n        eC (c + ∑ j ∈ Finset.Icc 1 n, B j * (((y * z : ℕ) : ℝ) ^ j))‖ ^ (4 * k ^ 2)\n      ≤ ((M : ℝ) + 1) ^ (8 * k ^ 2 - 4 * k) *\n        (∫ α in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1),\n          ‖∑ y ∈ Finset.range (M + 1), eC (∑ j : Fin n, α j * (y : ℝ) ^ ((j : ℕ) + 1))‖ ^ (2 * k)) ^ 2 *\n        ∏ s ∈ Finset.Icc 1 n, ∑ μ ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),\n          ‖∑ t ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),\n            eC (B s * (t : ℝ) * (μ : ℝ))‖",
+    "size": 655
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_karW_display8.lean",
+    "name": "leaf_karW_display7",
+    "header": "theorem leaf_karW_display7 (h3 : KarLemma3) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 →\n      ∃ cc0 : ℝ, 0 < cc0 ∧\n        ∀ (N P n : ℕ) (f : ℝ → ℝ) (T : Finset ℕ) (a k : ℕ), 0 < P → 2 ≤ n →\n          karN0 c1 c2 c4 ≤ n → Real.exp (cc0 * (n : ℝ) ^ 2) ≤ P →\n          KarHyp c0 c1 c2 c3 N P n f T → N ≤ a → a + karP2 c1 n P ^ 2 ≤ N + P →\n          n * (n + 1) ≤ 4 * k →\n          ∏ s ∈ Finset.Icc 1 n,\n              ∑ μ ∈ Finset.Icc (-((k * karP2 c1 n P ^ s : ℕ) : ℤ)) ((k * karP2 c1 n P ^ s : ℕ) : ℤ),\n                ‖∑ t ∈ Finset.Icc (-((k * karP2 c1 n P ^ s : ℕ) : ℤ)) ((k * karP2 c1 n P ^ s : ℕ) : ℤ),\n                  eC (iteratedDeriv s f (a : ℝ) / (s.factorial : ℝ) * (t : ℝ) * (μ : ℝ))‖\n            ≤ 2 ^ (8 * k ^ 2) * (30 * (k : ℝ) ^ 2) ^ n * (9 * (n : ℝ)) ^ n *\n              (Real.log (P : ℝ)) ^ n * ((karP2 c1 n P : ℝ) + 1) ^ (n * (n + 1)) *\n              (P : ℝ) ^ (-(min (c1 / 3) (min c3 c4) * (∑ s ∈ T, (s : ℝ))))",
+    "size": 1000
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_signed_fourier_large_translate.lean",
+    "name": "leaf_square_wave_trig_approx",
+    "header": "theorem leaf_square_wave_trig_approx :\n    ∃ A : ℝ, 0 < A ∧ ∀ Δ : ℝ, 0 < Δ → Δ ≤ 1 / 4 → ∀ H : ℕ, 1 ≤ H →\n      ∃ c : ℤ → ℂ, (∑ h ∈ Finset.Icc (-(H : ℤ)) H, ‖c h‖) ≤ A * (1 + Real.log (1 / Δ)) ∧\n        ∀ x : ℝ, Δ ≤ Int.fract x → Int.fract x ≤ 1 - Δ →\n          ‖(-1 : ℂ) ^ ⌊x⌋ - ∑ h ∈ Finset.Icc (-(H : ℤ)) H, c h * eC ((h : ℝ) / 2 * x)‖\n            ≤ A / (Δ * H)",
+    "size": 367
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_signed_sum_localizes.lean",
+    "name": "leaf_signed_fourier_large_translate",
+    "header": "theorem leaf_signed_fourier_large_translate (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)\n    (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,\n        |α| ≤ F γ N ^ δ →\n          N * calE γ κ N ^ (-(1 / 3 : ℝ))\n              < ‖∑ n ∈ Finset.Ioc (N / 2) N, (-1 : ℂ) ^ (nu γ n) * eC (α * F γ n)‖ →\n        ∃ h : ℤ, |(h : ℝ)| ≤ calE γ κ N ∧\n          N * calE γ κ N ^ (-1 : ℝ)\n            < ‖∑ n ∈ Finset.Ioc (N / 2) N, eC ((α + h / 2) * F γ n)‖",
+    "size": 514
+  },
+  {
+    "file": "SPLIT_feed1122_parity_removal_core.lean",
+    "name": "leaf_parity_trapezoid_fourier",
+    "header": "theorem leaf_parity_trapezoid_fourier :\n    ∃ C : ℝ, 0 < C ∧ ∀ A : ℝ, 0 < A → A ≤ 1 / 4 → ∀ H : ℕ, 1 ≤ H →\n      ∃ c : ℤ → ℂ, (∑ h ∈ Finset.Icc (-(H : ℤ)) H, ‖c h‖) ≤ C * A ^ (-(1 / 2 : ℝ)) ∧\n        ∀ x : ℝ,\n          ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -\n              ∑ h ∈ Finset.Icc (-(H : ℤ)) H, c h * eC ((h : ℝ) / 2 * x)‖ ≤\n            (if A ≤ Int.fract x ∧ Int.fract x ≤ 1 - A then C / (A * H)\n              else 2 + C / (A * H))",
+    "size": 440
+  },
+  {
+    "file": "SPLIT_feed1122_parity_removal_core.lean",
+    "name": "leaf_lemma4_unit_upper",
+    "header": "theorem leaf_lemma4_unit_upper (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ K : ℝ, 0 < K ∧ ∀ k : ℝ, 0 < k → k < K →\n      ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ z₁ z₂ : ℝ, 0 ≤ z₁ → z₁ ≤ z₂ → z₂ ≤ 1 →\n        (((Finset.Ioc (N / 2) N).filter\n            (fun n : ℕ => z₁ ≤ Int.fract (F γ n) ∧ Int.fract (F γ n) < z₂)).card : ℝ) ≤\n          (z₂ - z₁) * N + C * N * (calE γ k N)⁻¹",
+    "size": 388
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_even_divisor_error_vanishes.lean",
+    "name": "leaf_divisorError_tau_bound",
+    "header": "theorem leaf_divisorError_tau_bound :\n    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n      ∀ (r : ℕ) (P : ℝ) (m : ℤ), 2 ≤ P → 1 ≤ r → (r : ℝ) ≤ P → 1 ≤ m → Int.gcd m r = 1 →\n        divisorError r P m ≤ C * (m.toNat.divisors.card : ℝ) * P ^ (ε - 1)",
+    "size": 242
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_karW_display5.lean",
+    "name": "leaf_karW_display5_inner",
+    "header": "theorem leaf_karW_display5_inner (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ) (B : ℕ → ℝ) :\n    (∑ y ∈ Finset.range (M + 1), ‖∑ z ∈ Finset.range (M + 1),\n        eC (c + ∑ j ∈ Finset.Icc 1 n, B j * (((y * z : ℕ) : ℝ) ^ j))‖ ^ (2 * k)) ^ (2 * k)\n      ≤ ((M : ℝ) + 1) ^ (4 * k ^ 2 - 2 * k) *\n        (∫ α in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1),\n          ‖∑ y ∈ Finset.range (M + 1), eC (∑ j : Fin n, α j * (y : ℝ) ^ ((j : ℕ) + 1))‖ ^ (2 * k)) ^ 2 *\n        ∏ s ∈ Finset.Icc 1 n, ∑ μ ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),\n          ‖∑ t ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),\n            eC (B s * (t : ℝ) * (μ : ℝ))‖",
+    "size": 669
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_karW_display7.lean",
+    "name": "leaf_karW_display7_factor",
+    "header": "theorem leaf_karW_display7_factor (h3 : KarLemma3) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 →\n      ∃ cc0 : ℝ, 0 < cc0 ∧\n        ∀ (N P n : ℕ) (f : ℝ → ℝ) (T : Finset ℕ) (a k : ℕ), 0 < P → 2 ≤ n →\n          karN0 c1 c2 c4 ≤ n → Real.exp (cc0 * (n : ℝ) ^ 2) ≤ P →\n          KarHyp c0 c1 c2 c3 N P n f T → N ≤ a → a + karP2 c1 n P ^ 2 ≤ N + P →\n          n * (n + 1) ≤ 4 * k → ∀ s ∈ T,\n              ∑ μ ∈ Finset.Icc (-((k * karP2 c1 n P ^ s : ℕ) : ℤ)) ((k * karP2 c1 n P ^ s : ℕ) : ℤ),\n                ‖∑ t ∈ Finset.Icc (-((k * karP2 c1 n P ^ s : ℕ) : ℤ)) ((k * karP2 c1 n P ^ s : ℕ) : ℤ),\n                  eC (iteratedDeriv s f (a : ℝ) / (s.factorial : ℝ) * (t : ℝ) * (μ : ℝ))‖\n            ≤ 2 ^ (8 * k) * (30 * (k : ℝ) ^ 2) * (9 * (n : ℝ)) *\n              Real.log (P : ℝ) * ((karP2 c1 n P : ℝ) + 1) ^ (2 * s) *\n              (P : ℝ) ^ (-(min (c1 / 3) (min c3 c4) * (s : ℝ)))",
+    "size": 949
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_signed_fourier_large_translate.lean",
+    "name": "leaf_signed_smoothed_expansion",
+    "header": "theorem leaf_signed_smoothed_expansion (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)\n    (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,\n        |α| ≤ F γ N ^ δ →\n        ∃ c : ℤ → ℝ, (∀ h : ℤ, |c h| ≤ 2 / (|(h : ℝ)| + 1)) ∧\n          ‖∑ n ∈ Finset.Ioc (N / 2) N, (-1 : ℂ) ^ (nu γ n) * eC (α * F γ n)‖\n            ≤ N * calE γ κ N ^ (-(1 / 3 : ℝ)) / 2 +\n              ∑ h ∈ Finset.Icc (-⌊calE γ κ N⌋) ⌊calE γ κ N⌋,\n                |c h| * ‖∑ n ∈ Finset.Ioc (N / 2) N, eC ((α + h / 2) * F γ n)‖",
+    "size": 566
+  },
+  {
+    "file": "SPLIT_feed1122p3_leaf_divisorError_tau_bound.lean",
+    "name": "leaf_divisorError_finite",
+    "header": "theorem leaf_divisorError_finite :\n    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n      ∀ (r : ℕ) (P : ℝ) (m : ℤ), 2 ≤ P → 1 ≤ r → (r : ℝ) ≤ P → 1 ≤ m → Int.gcd m r = 1 →\n        (r : ℝ) * ∑ q ∈ (Icc 1 ⌊P⌋₊).filter (fun q => r ∣ q),\n            (q : ℝ) / ((q.totient : ℝ) * ((q / Int.gcd m q).totient : ℝ))\n          ≤ C * (m.toNat.divisors.card : ℝ) * P ^ ε",
+    "size": 352
+  },
+  {
+    "file": "SPLIT_feed1122p3_leaf_divisorError_tau_bound.lean",
+    "name": "leaf_divisorError_tail",
+    "header": "theorem leaf_divisorError_tail :\n    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n      ∀ (r : ℕ) (P : ℝ) (m : ℤ), 2 ≤ P → 1 ≤ r → (r : ℝ) ≤ P → 1 ≤ m → Int.gcd m r = 1 →\n        (r : ℝ) * ∑' q : ℕ, (if P < (q : ℝ) ∧ r ∣ q then\n            1 / ((q.totient : ℝ) * ((q / Int.gcd m q).totient : ℝ)) else 0)\n          ≤ C * (m.toNat.divisors.card : ℝ) * P ^ (ε - 1)",
+    "size": 353
+  },
+  {
+    "file": "SPLIT_grimmeltTeravainen_cases.lean",
+    "name": "window_count_unexceptional_case",
+    "header": "theorem window_count_unexceptional_case :\n    ∀ δ₁ : ℝ, 0 < δ₁ → δ₁ < 1 / 200 → ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n      ¬ (∃ (r : ℕ) (χ : DirichletCharacter ℂ (r + 1)) (β : ℝ),\n          3 ≤ r + 1 ∧ (r + 1 : ℝ) ≤ (N : ℝ) ^ (2 * δ₁ ^ 3) ∧ χ.IsPrimitive ∧ χ ≠ 1 ∧\n            β < 1 ∧ 1 - (1 / 2) / Real.log ((N : ℝ) ^ (2 * δ₁ ^ 3)) ≤ β ∧\n              DirichletCharacter.LFunction χ (β : ℂ) = 0) →\n        (cntI ChenBad N : ℝ) ≤ C * (N : ℝ) ^ (1 - δ₁ ^ 6) * Real.log (N : ℝ)",
+    "size": 486
+  },
+  {
+    "file": "SPLIT_grimmeltTeravainen_cases.lean",
+    "name": "window_count_exceptional_case",
+    "header": "theorem window_count_exceptional_case :\n    ∀ δ₁ : ℝ, 0 < δ₁ → δ₁ < 1 / 200 → ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n      (∃ (r : ℕ) (χ : DirichletCharacter ℂ (r + 1)) (β : ℝ),\n          3 ≤ r + 1 ∧ (r + 1 : ℝ) ≤ (N : ℝ) ^ (2 * δ₁ ^ 3) ∧ χ.IsPrimitive ∧ χ ≠ 1 ∧\n            β < 1 ∧ 1 - (1 / 2) / Real.log ((N : ℝ) ^ (2 * δ₁ ^ 3)) ≤ β ∧\n              DirichletCharacter.LFunction χ (β : ℂ) = 0) →\n        (cntI ChenBad N : ℝ) ≤ C * (N : ℝ) ^ (1 - δ₁ ^ 6) * Real.log (N : ℝ)",
+    "size": 482
+  },
+  {
+    "file": "SPLIT_leaf_absent_selected.lean",
+    "name": "leaf_absent_even_index",
+    "header": "theorem leaf_absent_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          SelectedRealZero a (F γ N ^ (6 * δ)) 1 →\n          ∀ n ∈ window γ N, Even (nu γ n) →\n            ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              c * F γ N ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                  A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 556
+  },
+  {
+    "file": "SPLIT_leaf_absent_selected.lean",
+    "name": "leaf_absent_odd_index",
+    "header": "theorem leaf_absent_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          SelectedRealZero a (F γ N ^ (6 * δ)) 1 →\n          ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n            ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              c * F γ N ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                  A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 569
+  },
+  {
+    "file": "SPLIT_leaf_arc_energy.lean",
+    "name": "leaf_arc_energy_window",
+    "header": "theorem leaf_arc_energy_window (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑ n ∈ (range (X + 1)).filter Even,\n        ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t)\n          (n : ℤ)‖ ^ 2) ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 406
+  },
+  {
+    "file": "SPLIT_leaf_arc_energy.lean",
+    "name": "leaf_arc_energy_offwindow",
+    "header": "theorem leaf_arc_energy_offwindow (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if n ∈ ((range (X + 1)).filter Even).image (fun k : ℕ => (k : ℤ)) then 0\n        else ‖fourierCoeff\n          (fun t => FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t) n‖ ^ 2)\n        ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 464
+  },
+  {
+    "file": "SPLIT_leaf_coprime_even_index.lean",
+    "name": "leaf_even_index_coefficient_domination",
+    "header": "theorem leaf_even_index_coefficient_domination (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n) r = 1 →\n                c * ((nu γ n : ℤ) : ℝ) ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re",
+    "size": 595
+  },
+  {
+    "file": "SPLIT_leaf_coprime_odd_index.lean",
+    "name": "leaf_coprime_odd_low_half",
+    "header": "theorem leaf_coprime_odd_low_half (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →\n                4 * ((nu γ n + 1 : ℤ) : ℝ) ≤ 3 * F γ N →\n                  c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re",
+    "size": 642
+  },
+  {
+    "file": "SPLIT_leaf_coprime_odd_index.lean",
+    "name": "leaf_coprime_odd_high_small_conductor",
+    "header": "theorem leaf_coprime_odd_high_small_conductor (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →\n                3 * F γ N < 4 * ((nu γ n + 1 : ℤ) : ℝ) →\n                  (r : ℝ) ≤ F γ N ^ (3 * δ) →\n                  c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re",
+    "size": 700
+  },
+  {
+    "file": "SPLIT_leaf_coprime_odd_index.lean",
+    "name": "leaf_coprime_odd_high_large_conductor",
+    "header": "theorem leaf_coprime_odd_high_large_conductor (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →\n                3 * F γ N < 4 * ((nu γ n + 1 : ℤ) : ℝ) →\n                  F γ N ^ (3 * δ) < (r : ℝ) →\n                  c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re",
+    "size": 700
+  },
+  {
+    "file": "SPLIT_leaf_coprime_selected.lean",
+    "name": "leaf_coprime_even_index",
+    "header": "theorem leaf_coprime_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n) r = 1 →\n                c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re",
+    "size": 567
+  },
+  {
+    "file": "SPLIT_leaf_coprime_selected.lean",
+    "name": "leaf_coprime_odd_index",
+    "header": "theorem leaf_coprime_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →\n                c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re",
+    "size": 580
+  },
+  {
+    "file": "SPLIT_leaf_exceptional_pair_unique.lean",
+    "name": "leaf_exceptional_pair_unique_large_modulus",
+    "header": "theorem leaf_exceptional_pair_unique_large_modulus :\n    ∃ a : ℝ, 0 < a ∧ ∀ P : ℝ, 2 ≤ P →\n      ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ), P < (r : ℝ) →\n        χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 0 < β →\n          1 - a / Real.log P ≤ β → β < 1 → χ.LFunction β = 0 →\n            ∀ (q : ℕ) (_ : NeZero q) (ψ : DirichletCharacter ℂ q),\n              1 ≤ q → (q : ℝ) ≤ P → ψ.IsPrimitive →\n                ∀ σ : ℝ, 1 - a / Real.log P ≤ σ → σ < 1 → ψ.LFunction σ = 0 → False",
+    "size": 494
+  },
+  {
+    "file": "SPLIT_leaf_exceptional_pair_unique_large_modulus.lean",
+    "name": "leaf_exceptional_pair_unique_huge_modulus",
+    "header": "theorem leaf_exceptional_pair_unique_huge_modulus :\n    ∃ a : ℝ, 0 < a ∧ ∀ P : ℝ, 2 ≤ P →\n      ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ), P ^ 2 < (r : ℝ) →\n        χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 0 < β →\n          1 - a / Real.log P ≤ β → β < 1 → χ.LFunction β = 0 →\n            ∀ (q : ℕ) (_ : NeZero q) (ψ : DirichletCharacter ℂ q),\n              1 ≤ q → (q : ℝ) ≤ P → ψ.IsPrimitive →\n                ∀ σ : ℝ, 1 - a / Real.log P ≤ σ → σ < 1 → ψ.LFunction σ = 0 → False",
+    "size": 497
+  },
+  {
+    "file": "SPLIT_leaf_fejer_majorant.lean",
+    "name": "leaf_vaaler_trig_majorant",
+    "header": "theorem leaf_vaaler_trig_majorant (H : ℕ) (z₁ z₂ : ℝ) (hz₂ : 0 ≤ z₂) (hz1 : z₂ < z₁)\n    (hz₁ : z₁ ≤ 1) :\n    ∃ c : ℕ → ℂ, (∀ h ∈ Finset.Icc 1 H, ‖c h‖ ≤ 2 / ((h : ℝ) + 1)) ∧\n      ∀ θ : ℝ, |(if z₂ ≤ Int.fract θ ∧ Int.fract θ < z₁ then (1 : ℝ) else 0) - (z₁ - z₂)\n        - ∑ h ∈ Finset.Icc 1 H, (c h * eC (h * θ)).re| ≤ 2 / ((H : ℝ) + 1)",
+    "size": 343
+  },
+  {
+    "file": "SPLIT_leaf_gap_core.lean",
+    "name": "leaf_full_sum_minor_arc",
+    "header": "theorem leaf_full_sum_minor_arc (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)\n    (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,\n        F γ N ^ (δ - 1) < |α| → |α| ≤ F γ N ^ δ →\n        ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖\n          ≤ (N : ℝ) * calE γ κ N ^ (-(1 / 3 : ℝ)) / 8",
+    "size": 361
+  },
+  {
+    "file": "SPLIT_leaf_gap_core.lean",
+    "name": "leaf_signed_sum_localizes",
+    "header": "theorem leaf_signed_sum_localizes (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)\n    (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :\n    ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,\n        |α| ≤ F γ N ^ δ →\n          N * calE γ κ N ^ (-(1 / 3 : ℝ))\n              < ‖∑ n ∈ Finset.Ioc (N / 2) N, (-1 : ℂ) ^ (nu γ n) * eC (α * F γ n)‖ →\n        ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1)",
+    "size": 404
+  },
+  {
+    "file": "SPLIT_leaf_high_j0_large_phase_strip.lean",
+    "name": "leaf_high_j0_off_lattice_block_small",
+    "header": "theorem leaf_high_j0_off_lattice_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →\n                F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →\n              ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ ≤\n                (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 621
+  },
+  {
+    "file": "SPLIT_leaf_high_j1_large_phase_localizes.lean",
+    "name": "leaf_high_j1_off_lattice_block_small",
+    "header": "theorem leaf_high_j1_off_lattice_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →\n                F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →\n              ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ ≤\n                (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 621
+  },
+  {
+    "file": "SPLIT_leaf_inner_high_j0.lean",
+    "name": "leaf_high_j0_large_phase_strip",
+    "header": "theorem leaf_high_j0_large_phase_strip (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ →\n              b ∈ strips (calE γ κ N) (F γ N) δ a",
+    "size": 543
+  },
+  {
+    "file": "SPLIT_leaf_inner_high_j1.lean",
+    "name": "leaf_high_j1_large_phase_localizes",
+    "header": "theorem leaf_high_j1_large_phase_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                  ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ →\n                ∃ h : ℤ, |(b - a) - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1)",
+    "size": 566
+  },
+  {
+    "file": "SPLIT_leaf_inner_low_j0.lean",
+    "name": "leaf_low_j0_large_phase_localizes",
+    "header": "theorem leaf_low_j0_large_phase_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                  ‖blockPhase (indices_low_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ →\n                ∃ h : ℤ, |(b - a) - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1)",
+    "size": 564
+  },
+  {
+    "file": "SPLIT_leaf_inner_low_j1.lean",
+    "name": "leaf_low_j1_large_phase_localizes",
+    "header": "theorem leaf_low_j1_large_phase_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n            ∀ b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N),\n              (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <\n                  ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ →\n                ∃ h : ℤ, |(b - a) - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1)",
+    "size": 564
+  },
+  {
+    "file": "SPLIT_leaf_karLemma1_mvt.lean",
+    "name": "leaf_mvt_threshold",
+    "header": "theorem leaf_mvt_threshold :\n    ∀ n : ℕ, 12 ≤ n → ∀ l : ℕ, 0 < l → ∀ P : ℕ, 0 < P →\n      ∫ α in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1),\n        ‖∑ x ∈ Finset.Icc 1 P, eC (∑ j : Fin n, α j * (x : ℝ) ^ ((j : ℕ) + 1))‖ ^\n          (2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℕ) <\n        (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * l) *\n        (P : ℝ) ^ ((2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2\n          + ((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ l)",
+    "size": 537
+  },
+  {
+    "file": "SPLIT_leaf_low_j0_large_phase_localizes.lean",
+    "name": "leaf_low_j0_off_lattice_block_small",
+    "header": "theorem leaf_low_j0_off_lattice_block_small (γ δ κ : ℝ) (N : ℕ) (a b : ℝ)\n    (h1 : 1 < γ) (h2 : γ < 3 / 2) (hδ : 0 < δ) (hκ : 0 < κ)\n    (ha : a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N))\n    (hb : b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N))\n    (hoff : ∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →\n      F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) :\n    ‖blockPhase (indices_low_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ ≤\n      (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 494
+  },
+  {
+    "file": "SPLIT_leaf_low_j1_large_phase_localizes.lean",
+    "name": "leaf_low_j1_off_lattice_block_small",
+    "header": "theorem leaf_low_j1_off_lattice_block_small (γ δ κ : ℝ) (N : ℕ) (a b : ℝ)\n    (h1 : 1 < γ) (h2 : γ < 3 / 2) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hκ : 0 < κ)\n    (ha : a ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N))\n    (hb : b ∈ oddDomain (F γ N ^ (6 * δ)) (F γ N) (calE γ κ N))\n    (hoff : ∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →\n      F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) :\n    ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ ≤\n      (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ))",
+    "size": 508
+  },
+  {
+    "file": "SPLIT_leaf_majorant_small_width524.lean",
+    "name": "leaf_majorant_origin_narrow524",
+    "header": "theorem leaf_majorant_origin_narrow524 (w : ℝ) (H : ℕ) (hw0 : 0 < w)\n    (hw6 : w ≤ 1 / 6) (hH : 4 ≤ H) (hC1 : w + 4 / ((H : ℝ) + 1) < 1)\n    (hC2 : (w + 4 / ((H : ℝ) + 1)) * (1 + cos (π * w)) < 1) :\n    ∃ c₀ : ℝ, ∃ A : ℕ → ℝ,\n      c₀ ≤ w + 4 / ((H : ℝ) + 1) ∧\n      (∀ h ∈ Icc 1 H, |A h| ≤ 4 / (h : ℝ)) ∧\n      ∀ x : ℝ, (if 0 ≤ Int.fract x ∧ Int.fract x < w then (1 : ℝ) else 0) ≤\n        c₀ + ∑ h ∈ Icc 1 H, A h * cos (2 * π * ((h : ℝ) * x))",
+    "size": 447
+  },
+  {
+    "file": "SPLIT_leaf_majorant_small_width524.lean",
+    "name": "leaf_majorant_origin_wide524",
+    "header": "theorem leaf_majorant_origin_wide524 (w : ℝ) (H : ℕ) (hw0 : 0 < w)\n    (hw6 : 1 / 6 < w) (hw3 : w ≤ 1 / 3) (hH : 4 ≤ H)\n    (hC1 : w + 4 / ((H : ℝ) + 1) < 1)\n    (hC2 : (w + 4 / ((H : ℝ) + 1)) * (1 + cos (π * w)) < 1) :\n    ∃ c₀ : ℝ, ∃ A : ℕ → ℝ,\n      c₀ ≤ w + 4 / ((H : ℝ) + 1) ∧\n      (∀ h ∈ Icc 1 H, |A h| ≤ 4 / (h : ℝ)) ∧\n      ∀ x : ℝ, (if 0 ≤ Int.fract x ∧ Int.fract x < w then (1 : ℝ) else 0) ≤\n        c₀ + ∑ h ∈ Icc 1 H, A h * cos (2 * π * ((h : ℝ) * x))",
+    "size": 467
+  },
+  {
+    "file": "SPLIT_leaf_mean_square.lean",
+    "name": "leaf_window_energy_four_dvd",
+    "header": "theorem leaf_window_energy_four_dvd (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →\n      ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ 4 ∣ n), (error n) ^ 2 ≤\n        C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 356
+  },
+  {
+    "file": "SPLIT_leaf_mean_square.lean",
+    "name": "leaf_window_energy_four_not_dvd",
+    "header": "theorem leaf_window_energy_four_not_dvd (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →\n      ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n), (error n) ^ 2 ≤\n        C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 362
+  },
+  {
+    "file": "SPLIT_leaf_moment_nu_succ.lean",
+    "name": "leaf_moment_nu_succ_even",
+    "header": "theorem leaf_moment_nu_succ_even (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ ((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => Even n),\n            (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re) ^ 2)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 530
+  },
+  {
+    "file": "SPLIT_leaf_moment_nu_succ.lean",
+    "name": "leaf_moment_nu_succ_odd",
+    "header": "theorem leaf_moment_nu_succ_odd (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ ((Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter\n              (fun n : ℕ => ¬ Even n),\n            (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re) ^ 2)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 531
+  },
+  {
+    "file": "SPLIT_leaf_near_zero_even_index.lean",
+    "name": "leaf_near_zero_even_large_prime_long",
+    "header": "theorem leaf_near_zero_even_large_prime_long (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p) →\n            calE γ κ N ^ (1 / 14 : ℝ) < (r : ℝ) →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n) r →\n                (¬ ∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n) →\n                (r : ℝ) ≤ calE γ κ N ^ (1 / 7 : ℝ) →\n                c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 935
+  },
+  {
+    "file": "SPLIT_leaf_near_zero_odd_index.lean",
+    "name": "leaf_near_zero_odd_large_prime_short",
+    "header": "theorem leaf_near_zero_odd_large_prime_short (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p) →\n            (r : ℝ) ≤ calE γ κ N ^ (1 / 14 : ℝ) →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + 1) r →\n                (¬ ∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + 1) →\n                (r : ℝ) ≤ calE γ κ N ^ (1 / 7 : ℝ) →\n                c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 957
+  },
+  {
+    "file": "SPLIT_leaf_near_zero_odd_index.lean",
+    "name": "leaf_near_zero_odd_large_prime_long",
+    "header": "theorem leaf_near_zero_odd_large_prime_long (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p) →\n            calE γ κ N ^ (1 / 14 : ℝ) < (r : ℝ) →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + 1) r →\n                (¬ ∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + 1) →\n                (r : ℝ) ≤ calE γ κ N ^ (1 / 7 : ℝ) →\n                c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 956
+  },
+  {
+    "file": "SPLIT_leaf_one_sided_majorant.lean",
+    "name": "leaf_fejer_convolution_majorant",
+    "header": "theorem leaf_fejer_convolution_majorant\n    (a b : ℝ) (H : ℕ) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) (hH : 2 ≤ H)\n    (s : ℝ) (hs : 0 < s) (hs2 : 2 * s = 1 / ((H : ℝ) + 1)) :\n    ∀ x : ℝ,\n      (if a ≤ Int.fract x ∧ Int.fract x < b then (1 : ℝ) else 0) ≤\n        12 * (∫ t in (0 : ℝ)..1,\n          (1 / (H : ℝ)) * ‖∑ k ∈ Finset.range H, eC (((k : ℝ) + 1) * (x - t))‖ ^ 2 *\n            (if Int.fract (x - t - (a - s)) < b - a + 2 * s then (1 : ℝ) else 0))\n          + 12 * (b - a + 2 * s)\n          - 12 * (∫ y in (0 : ℝ)..1,\n              (if Int.fract (y - (a - s)) < b - a + 2 * s then (1 : ℝ) else 0))",
+    "size": 608
+  },
+  {
+    "file": "SPLIT_leaf_one_sided_majorant.lean",
+    "name": "leaf_fejer_sum_representation",
+    "header": "theorem leaf_fejer_sum_representation\n    (a b s : ℝ) (H : ℕ) (hH : 1 ≤ H) (x : ℝ) (F : ℕ → ℂ)\n    (hF : ∀ h, F h =\n      (2 * 12 * (1 - ((h : ℝ) + 1) / (H : ℝ))) •\n        ∫ y in (0 : ℝ)..1,\n          (if Int.fract (y - (a - s)) < b - a + 2 * s then (1 : ℂ) else 0) *\n            eC (-(((h : ℝ) + 1) * y))) :\n    (∑ h ∈ Finset.range H, (F h * eC (((h : ℝ) + 1) * x)).re) =\n      12 * (∫ t in (0 : ℝ)..1,\n        (1 / (H : ℝ)) * ‖∑ k ∈ Finset.range H, eC (((k : ℝ) + 1) * (x - t))‖ ^ 2 *\n          (if Int.fract (x - t - (a - s)) < b - a + 2 * s then (1 : ℝ) else 0))\n      - 12 * (∫ y in (0 : ℝ)..1,\n          (if Int.fract (y - (a - s)) < b - a + 2 * s then (1 : ℝ) else 0))",
+    "size": 679
+  },
+  {
+    "file": "SPLIT_leaf_parity_trapezoid_fourier.lean",
+    "name": "leaf_trapezoid_fourier_series",
+    "header": "theorem leaf_trapezoid_fourier_series :\n    ∃ C : ℝ, 0 < C ∧ ∀ A : ℝ, 0 < A → A ≤ 1 / 4 →\n      ∃ c : ℤ → ℂ, (∀ h : ℤ, ‖c h‖ ≤ C * trapW A h) ∧\n        ∀ x : ℝ, ∃ T : ℝ, 0 ≤ T ∧ T ≤ 1 ∧\n          (A ≤ Int.fract x → Int.fract x ≤ 1 - A → (T : ℂ) = if Even ⌊x⌋ then 1 else 0) ∧\n          HasSum (fun h : ℤ => c h * eC ((h : ℝ) / 2 * x)) (T : ℂ)",
+    "size": 345
+  },
+  {
+    "file": "SPLIT_leaf_pointwise.lean",
+    "name": "leaf_pointwise_small_conductor",
+    "header": "theorem leaf_pointwise_small_conductor (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            (r : ℝ) ≤ calE γ κ N ^ (1 / 7 : ℝ) →\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) →\n              ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 684
+  },
+  {
+    "file": "SPLIT_leaf_pointwise.lean",
+    "name": "leaf_pointwise_large_conductor",
+    "header": "theorem leaf_pointwise_large_conductor (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            calE γ κ N ^ (1 / 7 : ℝ) < (r : ℝ) →\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) →\n              ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              (Int.gcd (nu γ n + j) r : ℝ) < (r : ℝ) / 24 →\n              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 744
+  },
+  {
+    "file": "SPLIT_leaf_pointwise_large_conductor.lean",
+    "name": "leaf_large_conductor_even_index",
+    "header": "theorem leaf_large_conductor_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            calE γ κ N ^ (1 / 7 : ℝ) < (r : ℝ) →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              (Int.gcd (nu γ n) r : ℝ) < (r : ℝ) / 24 →\n              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 684
+  },
+  {
+    "file": "SPLIT_leaf_prime_product_selected.lean",
+    "name": "leaf_prime_product_even_index",
+    "header": "theorem leaf_prime_product_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, Even (nu γ n) →\n              ((nu γ n : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n)",
+    "size": 743
+  },
+  {
+    "file": "SPLIT_leaf_prime_product_selected.lean",
+    "name": "leaf_prime_product_odd_index",
+    "header": "theorem leaf_prime_product_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ n ∈ window γ N, ¬ Even (nu γ n) →\n              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + 1) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + 1) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1)",
+    "size": 764
+  },
+  {
+    "file": "SPLIT_leaf_selected_real_zero.lean",
+    "name": "leaf_exceptional_pair_unique",
+    "header": "theorem leaf_exceptional_pair_unique :\n    ∃ a : ℝ, 0 < a ∧ ∀ P : ℝ, 2 ≤ P →\n      ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n        χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 0 < β →\n          1 - a / Real.log P ≤ β → β < 1 → χ.LFunction β = 0 →\n            ∀ (q : ℕ) (_ : NeZero q) (ψ : DirichletCharacter ℂ q),\n              1 ≤ q → (q : ℝ) ≤ P → ψ.IsPrimitive →\n                ∀ σ : ℝ, 1 - a / Real.log P ≤ σ → σ < 1 → ψ.LFunction σ = 0 →\n                  q = r ∧ HEq ψ χ ∧ σ = β",
+    "size": 502
+  },
+  {
+    "file": "SPLIT_leaf_small_block_sum_bound.lean",
+    "name": "leaf_polynomial_block_sum",
+    "header": "theorem leaf_polynomial_block_sum (h2 : KarLemma2) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 →\n      ∃ ρ K : ℝ, 0 < ρ ∧ ρ < 1 ∧ ρ ≤ 3 * c4 / (4 * c1) ∧ 1 ≤ K ∧\n        ∀ N P n : ℕ, 0 < P → 2 ≤ n → (n : ℝ) < karN0 c1 c2 c4 → 1 < P →\n          ∀ (f : ℝ → ℝ) (T : Finset ℕ), KarHyp c0 c1 c2 c3 N P n f T →\n            ∀ a m : ℕ, N ≤ a → a + m ≤ N + P → 1 ≤ m →\n              (m : ℝ) ≤ (P : ℝ) ^ (c1 - c4 / 2) →\n              8 * Real.pi * ((n : ℝ) + 1) ≤\n                (P : ℝ) ^ ((c4 / 2) * ((n : ℝ) + 1 + ρ) - c1 * ρ) →\n              ‖∑ y ∈ Finset.range m,\n                eC (taylorWithinEval f n (Set.Icc (a : ℝ) ((a : ℝ) + (m : ℝ))) (a : ℝ)\n                  ((a : ℝ) + (y : ℝ)))‖ ≤ 1 / 2 * (K * (m : ℝ) ^ (1 - ρ))",
+    "size": 790
+  },
+  {
+    "file": "SPLIT_leaf_small_case.lean",
+    "name": "leaf_small_block_sum_bound",
+    "header": "theorem leaf_small_block_sum_bound (h2 : KarLemma2) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 →\n      ∃ A0 ρ : ℝ, 0 < A0 ∧ 0 < ρ ∧ ρ < 1 ∧\n        ∀ N P n : ℕ, 0 < P → 2 ≤ n → (n : ℝ) < karN0 c1 c2 c4 →\n          ∀ (f : ℝ → ℝ) (T : Finset ℕ), KarHyp c0 c1 c2 c3 N P n f T →\n            ∀ a m : ℕ, N ≤ a → a + m ≤ N + P → 1 ≤ m →\n              m ≤ ⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊ →\n              ‖∑ x ∈ Finset.Ico a (a + m), eC (f x)‖ ≤ A0 * (m : ℝ) ^ (1 - ρ)",
+    "size": 526
+  },
+  {
+    "file": "SPLIT_leaf_square_wave_trig_approx.lean",
+    "name": "leaf_smoothed_square_wave_series",
+    "header": "theorem leaf_smoothed_square_wave_series :\n    ∃ C : ℝ, 0 < C ∧ ∀ Δ : ℝ, 0 < Δ → Δ ≤ 1 / 4 →\n      ∃ c : ℤ → ℂ, (∀ h : ℤ, ‖c h‖ ≤ C * sqW Δ h) ∧\n        ∀ x : ℝ, ∃ T : ℂ,\n          (Δ ≤ Int.fract x → Int.fract x ≤ 1 - Δ → T = (-1 : ℂ) ^ ⌊x⌋) ∧\n          HasSum (fun h : ℤ => c h * eC ((h : ℝ) / 2 * x)) T",
+    "size": 307
+  },
+  {
+    "file": "SPLIT_lemma4.lean",
+    "name": "leaf_absorption",
+    "header": "theorem leaf_absorption :\n    ∀ γ : ℝ, 1 < γ → γ < 3 / 2 → ∀ κ₁ B₁ : ℝ, 0 < κ₁ → 0 < B₁ →\n      ∃ κ B : ℝ, 0 < κ ∧ 1 ≤ B ∧ ∀ N : ℕ, 3 ≤ N →\n        4 * N / ((Nat.ceil (Real.log N) : ℝ) + 1) +\n          4 * N * (B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ))\n            * ∑ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)), 1 / ((h : ℝ) + 1))\n          ≤ B * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ))",
+    "size": 402
+  },
+  {
+    "file": "SPLIT_lemma7.lean",
+    "name": "leaf_moment_nu",
+    "header": "theorem leaf_moment_nu (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ (Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N),\n            (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re) ^ 2)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 473
+  },
+  {
+    "file": "SPLIT_lemma7.lean",
+    "name": "leaf_moment_nu_succ",
+    "header": "theorem leaf_moment_nu_succ (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ B : ℝ, 0 < B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          (∑ n ∈ (Finset.range (2 * N + 1)).filter\n              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N),\n            (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re) ^ 2)\n            ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ))",
+    "size": 480
+  },
+  {
+    "file": "SPLIT_lemma9.lean",
+    "name": "leaf_gap_core",
+    "header": "theorem leaf_gap_core :\n    ∀ γ : ℝ, 1 < γ → γ < 3 / 2 → ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ : ℝ, 0 < κ ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,\n        |α| ≤ F γ N ^ δ → N * calE γ κ N ^ (-(1 / 3 : ℝ)) < ‖Phie γ N α‖ →\n        ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1)",
+    "size": 288
+  },
+  {
+    "file": "SPLIT_lemma9.lean",
+    "name": "leaf_height_domination",
+    "header": "theorem leaf_height_domination (γ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)\n    (δ κ : ℝ) (hδ : 0 < δ) (hκ : 0 < κ) :\n    ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N → 2 * F γ N ^ δ + 2 ≤ calE γ κ N ^ (2 / 3 : ℝ)",
+    "size": 194
+  },
+  {
+    "file": "SPLIT_major_arc_count_power.lean",
+    "name": "div_log_saving_le_sqrt",
+    "header": "theorem div_log_saving_le_sqrt :\n    ∀ C x L : ℝ, 0 ≤ C → 0 < x → L ^ 4 ≤ x ^ ((1 : ℝ) / 2) →\n      C * x / L ^ 4 ≤ C * x ^ ((1 : ℝ) / 2)",
+    "size": 140
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "name": "leaf_mass39_display",
+    "header": "theorem leaf_mass39_display :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →\n      (luZeroSet (height39 N) N).Finite ∧\n      ∑ x ∈ luFamilyH height39 N, weight N x.rho ≤ C",
+    "size": 176
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "name": "leaf_major84_noexc",
+    "header": "theorem leaf_major84_noexc :\n    ∃ M0 : ℝ, ∀ M : ℝ, M0 ≤ M → ∃ Cerr0 : ℝ, ∀ Cerr : ℝ, Cerr0 ≤ Cerr → ∃ N0 : ℕ,\n      ∀ N : ℕ, N0 ≤ N → ¬ SmallExc N → ∀ k ∈ Win N, Even k →\n        LeanLab.ExceptionalSet.BG2026.Sing k * (bb N - aa N) * dd N *\n          ((Real.log (Real.log (Real.log N)))⁻¹ - Cerr * (Real.log (Real.log N)) ^ (-(1 / 2) : ℝ))\n          - ‖Lu2010Eq63.printed63 N (luFamily M N) M k‖ < (Lu2010Arcs.D1c N k).re",
+    "size": 425
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "name": "leaf_major85_exc",
+    "header": "theorem leaf_major85_exc :\n    ∃ M0 : ℝ, ∀ M : ℝ, M0 ≤ M → ∃ c1 : ℝ, 0 < c1 ∧ ∃ Cerr0 : ℝ, ∀ Cerr : ℝ, Cerr0 ≤ Cerr →\n      ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → SmallExc N → ∀ k ∈ Win N, Even k →\n        LeanLab.ExceptionalSet.BG2026.Sing k * (bb N - aa N) * dd N * c1 * PP N ^ (-0.00001 : ℝ) *\n          Real.log (PP N) * (2 * c⁻¹ - Cerr * (Real.log (Real.log (Real.log N))) ^ (-0.1 : ℝ))\n          - ‖Lu2010Eq63.printed63 N (luFamily M N) M k‖ ≤ (Lu2010Arcs.D1c N k).re",
+    "size": 465
+  },
+  {
+    "file": "SPLIT_s5_S5_01b_finite.lean",
+    "name": "leaf_mass39_sum",
+    "header": "theorem leaf_mass39_sum :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →\n      ∑ x ∈ luFamilyH height39 N, weight N x.rho ≤ C",
+    "size": 130
+  },
+  {
+    "file": "SPLIT_s5_S5_01c_halves.lean",
+    "name": "leaf_mass39_upper_half",
+    "header": "theorem leaf_mass39_upper_half :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →\n      ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),\n        weight N x.rho ≤ C",
+    "size": 188
+  },
+  {
+    "file": "SPLIT_s5_S5_01c_halves.lean",
+    "name": "leaf_zero_count_sqrt",
+    "header": "theorem leaf_zero_count_sqrt :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →\n      ((luFamilyH height39 N).card : ℝ) ≤ C * (N : ℝ) ^ (1 / 2 : ℝ)",
+    "size": 150
+  },
+  {
+    "file": "SPLIT_s5_S5_01d_count.lean",
+    "name": "leaf_zero_count_modulus",
+    "header": "theorem leaf_zero_count_modulus :\n    ∃ C : ℝ, 0 ≤ C ∧ ∀ q : ℕ, 1 ≤ q → ∀ T : ℝ, 0 ≤ T → ∀ s : Finset Exponent,\n      (∀ x ∈ s, x.modulus = q ∧ 0 < x.rho.re ∧ x.rho.re < 1 ∧ |x.rho.im| ≤ T ∧\n        ((x.label : ℕ∞) < analyticOrderAt (DirichletCharacter.LFunction x.character) x.rho)) →\n      (s.card : ℝ) ≤ C * q * (T + 1) * Real.log (q * (T + 2))",
+    "size": 350
+  },
+  {
+    "file": "SPLIT_s5_S5_02_count_succ.lean",
+    "name": "leaf_solution_count_succ_large",
+    "header": "theorem leaf_solution_count_succ_large :\n    ∀ n : ℕ, 12 ≤ n → ∀ m : ℕ, 1 ≤ m →\n      (∀ P : ℕ, 0 < P →\n        ∑ x : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n          ∑ y : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n            (if (∀ j : Fin n,\n                ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                  = ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n              then (1 : ℝ) else 0)\n        < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * m) *\n            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ m) *\n             (P : ℝ) ^ ((2 * (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2))) →\n      ∀ P : ℕ, 0 < P → (20 * n : ℝ) ^ (m + 1) ≤ (P : ℝ) →\n        ∑ x : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n          ∑ y : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n            (if (∀ j : Fin n,\n                ∑ i : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                  = ∑ i : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n              then (1 : ℝ) else 0)\n        < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * ((m + 1 : ℕ) : ℝ)) *\n            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) *\n             (P : ℝ) ^ ((2 * (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2))",
+    "size": 1630
+  },
+  {
+    "file": "SPLIT_s5_S5_02b_mid_range.lean",
+    "name": "leaf_solution_count_succ_large_beyond",
+    "header": "theorem leaf_solution_count_succ_large_beyond :\n    ∀ n : ℕ, 12 ≤ n → ∀ m : ℕ, 1 ≤ m →\n      (∀ P : ℕ, 0 < P →\n        ∑ x : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n          ∑ y : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n            (if (∀ j : Fin n,\n                ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                  = ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n              then (1 : ℝ) else 0)\n        < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * m) *\n            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ m) *\n             (P : ℝ) ^ ((2 * (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2))) →\n      ∀ P : ℕ, 0 < P → (20 * n : ℝ) ^ (m + 1) ≤ (P : ℝ) → (20 * n : ℝ) ^ n ≤ (P : ℝ) →\n        ∑ x : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n          ∑ y : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,\n            (if (∀ j : Fin n,\n                ∑ i : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                  = ∑ i : Fin (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n              then (1 : ℝ) else 0)\n        < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * ((m + 1 : ℕ) : ℝ)) *\n            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) *\n             (P : ℝ) ^ ((2 * (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2))",
+    "size": 1665
+  },
+  {
+    "file": "SPLIT_s5_S5_02d_recursion.lean",
+    "name": "leaf_vinogradov_recursion",
+    "header": "theorem leaf_vinogradov_recursion :\n    ∀ n : ℕ, 12 ≤ n → ∀ m : ℕ, 1 ≤ m → ∀ P : ℕ, 0 < P → (20 * n : ℝ) ^ (m + 1) ≤ (P : ℝ) →\n      (20 * n : ℝ) ^ n ≤ (P : ℝ) →\n      ∑ x : Fin ((n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) + n) → Fin P, ∑ y : Fin ((n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) + n) → Fin P,\n        (if (∀ j : Fin n,\n            ∑ i : Fin ((n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) + n), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n              = ∑ i : Fin ((n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) + n), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n          then (1 : ℝ) else 0)\n      ≤ (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2) *\n        (P : ℝ) ^ ((2 * n : ℝ) + ((2 * (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2) / n) *\n        ∑ x : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin ⌊(P : ℝ) ^ (1 - 1 / (n : ℝ))⌋₊,\n          ∑ y : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin ⌊(P : ℝ) ^ (1 - 1 / (n : ℝ))⌋₊,\n          (if (∀ j : Fin n,\n              ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)\n                = ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))\n            then (1 : ℝ) else 0)",
+    "size": 1298
+  },
+  {
+    "file": "SPLIT_s5_S5_03_mvt_range.lean",
+    "name": "leaf_karLemma2_from_mvt_large",
+    "header": "theorem leaf_karLemma2_from_mvt_large (h1 : KarLemma1) :\n    ∀ n m P : ℕ, 12 ≤ n → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      (8 * (n : ℝ)) ^ (13 * n ^ 3) ≤ (P : ℝ) →\n      let τ",
+    "size": 332
+  },
+  {
+    "file": "SPLIT_s5_S5_03b_large_m.lean",
+    "name": "leaf_karLemma2_from_mvt_large_small_m",
+    "header": "theorem leaf_karLemma2_from_mvt_large_small_m (h1 : KarLemma1) :\n    ∀ n m P : ℕ, 12 ≤ n → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      (8 * (n : ℝ)) ^ (13 * n ^ 3) ≤ (P : ℝ) →\n      (m : ℝ) < (P : ℝ) ^ (karTau P q r / 2) →\n      let τ",
+    "size": 386
+  },
+  {
+    "file": "SPLIT_s5_S5_03c_weyl_shift.lean",
+    "name": "leaf_karLemma2_shifted_average_bound",
+    "header": "theorem leaf_karLemma2_shifted_average_bound (h1 : KarLemma1) :\n    ∀ n m P : ℕ, 12 ≤ n → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      (8 * (n : ℝ)) ^ (13 * n ^ 3) ≤ (P : ℝ) →\n      (m : ℝ) < (P : ℝ) ^ (karTau P q r / 2) →\n      let τ",
+    "size": 385
+  },
+  {
+    "file": "SPLIT_s5_S5_04_small_range.lean",
+    "name": "leaf_karLemma2_small_large",
+    "header": "theorem leaf_karLemma2_small_large :\n    ∀ n m P : ℕ, 1 ≤ n → n < 12 → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      (8 * (n : ℝ)) ^ (13 * n ^ 3) ≤ (P : ℝ) →\n      let τ",
+    "size": 320
+  },
+  {
+    "file": "SPLIT_s5_S5_04b_large_m.lean",
+    "name": "leaf_karLemma2_small_large_small_m",
+    "header": "theorem leaf_karLemma2_small_large_small_m :\n    ∀ n m P : ℕ, 1 ≤ n → n < 12 → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      (8 * (n : ℝ)) ^ (13 * n ^ 3) ≤ (P : ℝ) →\n      (m : ℝ) < (P : ℝ) ^ (karTau P q r / 2) →\n      let τ",
+    "size": 374
+  },
+  {
+    "file": "SPLIT_s5_S5_04c_weyl_shift.lean",
+    "name": "leaf_karLemma2_shifted_average_bound_small_n",
+    "header": "theorem leaf_karLemma2_shifted_average_bound_small_n :\n    ∀ n m P : ℕ, 1 ≤ n → n < 12 → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →\n    ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →\n      α r = a / q + θ / (q : ℝ) ^ 2 →\n      (8 * (n : ℝ)) ^ (13 * n ^ 3) ≤ (P : ℝ) →\n      (m : ℝ) < (P : ℝ) ^ (karTau P q r / 2) →\n      let τ",
+    "size": 384
+  },
+  {
+    "file": "SPLIT_s5_S5_07_smoothed.lean",
+    "name": "leaf_s5_07_square_wave_truncation",
+    "header": "theorem leaf_s5_07_square_wave_truncation (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ : Δ ≤ 1 / 4)\n    (H : ℤ) (hH : 1 ≤ H) :\n    ∃ b : ℤ → ℂ, (∀ h : ℤ, ‖b h‖ ≤ 2 / (|(h : ℝ)| + 1)) ∧ ∀ y : ℝ,\n      ‖(-1 : ℂ) ^ ⌊y⌋ - ∑ h ∈ Finset.Icc (-H) H, b h * eC (h / 2 * y)‖\n          ≤ 2 + 1 / (H * Δ) ∧\n        (Δ ≤ Int.fract y → Int.fract y ≤ 1 - Δ →\n          ‖(-1 : ℂ) ^ ⌊y⌋ - ∑ h ∈ Finset.Icc (-H) H, b h * eC (h / 2 * y)‖\n            ≤ 1 / (H * Δ))",
+    "size": 430
+  },
+  {
+    "file": "SPLIT_s5_S5_07b_squarewave.lean",
+    "name": "leaf_s5_07b_fourier_hasSum",
+    "header": "theorem leaf_s5_07b_fourier_hasSum (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ : Δ ≤ 1 / 4) (y : ℝ) :\n    HasSum (fun h : ℤ => s5SqCoeff Δ h * eC (h / 2 * y)) (s5AvgWave Δ y)",
+    "size": 160
+  },
+  {
+    "file": "SPLIT_s5_S5_07c_fourier.lean",
+    "name": "leaf_s5_07c_coeff",
+    "header": "theorem leaf_s5_07c_coeff (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ : Δ ≤ 1 / 4) (h : ℤ) :\n    (1 / 2 : ℂ) * ∫ y in (0 : ℝ)..2, eC (-(h / 2 * y)) * s5AvgWave Δ y = s5SqCoeff Δ h",
+    "size": 165
+  },
+  {
+    "file": "SPLIT_s5_S5_16d_full_block.lean",
+    "name": "leaf_full_block_sum_bound",
+    "header": "theorem leaf_full_block_sum_bound (h2 : KarLemma2) :\n    ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →\n      c0 < 1 → c1 < 1 → c2 + c4 < c1 →\n      ∃ A0 ρ : ℝ, 0 < A0 ∧ 0 < ρ ∧ ρ < 1 ∧\n        ∀ N P n : ℕ, 0 < P → 2 ≤ n → (n : ℝ) < karN0 c1 c2 c4 →\n          ∀ (f : ℝ → ℝ) (T : Finset ℕ), KarHyp c0 c1 c2 c3 N P n f T →\n            ∀ a : ℕ, N ≤ a → a + ⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊ ≤ N + P →\n              ‖∑ x ∈ Finset.Ico a (a + ⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊), eC (f x)‖ ≤\n                A0 * ((⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊ : ℕ) : ℝ) ^ (1 - ρ)",
+    "size": 563
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_middle.lean",
+    "name": "leaf_ofw_middle_error",
+    "header": "theorem leaf_ofw_middle_error (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)\n    (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)\n    (hsublinear : ε < 3 / 2 - 2 * Θ) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if (X : ℤ) < n ∧ n ≤ ((X ^ 2 : ℕ) : ℤ) then\n        ((LeanLab.ExceptionalSet.PintzAlthofer2026.RΛ n.toNat -\n            (if Even n.toNat then Sing n.toNat else 0) * (n.toNat : ℝ)) *\n          Real.exp (-(n.toNat : ℝ) / X)) ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε)",
+    "size": 518
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_middle.lean",
+    "name": "leaf_ofw_middle_model",
+    "header": "theorem leaf_ofw_middle_model (ε : ℝ) (hε : 0 < ε) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if (X : ℤ) < n ∧ n ≤ ((X ^ 2 : ℕ) : ℤ) then\n        ‖(((if Even n.toNat then Sing n.toNat else 0) * (n.toNat : ℝ) *\n            Real.exp (-(n.toNat : ℝ) / X) : ℝ) : ℂ) -\n          fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (5 / 2 + ε)",
+    "size": 408
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_tail.lean",
+    "name": "leaf_ofw_tail_FX",
+    "header": "theorem leaf_ofw_tail_FX :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if ((X ^ 2 : ℕ) : ℤ) < n then\n        ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n‖ ^ 2 else 0)\n        ≤ C * (X : ℝ) ^ (5 / 2 : ℝ)",
+    "size": 228
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_tail.lean",
+    "name": "leaf_ofw_tail_model",
+    "header": "theorem leaf_ofw_tail_model :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if ((X ^ 2 : ℕ) : ℤ) < n then\n        ‖fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2 else 0)\n        ≤ C * (X : ℝ) ^ (5 / 2 : ℝ)",
+    "size": 236
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_model_negative.lean",
+    "name": "leaf_ofw_arc_negative_energy",
+    "header": "theorem leaf_ofw_arc_negative_energy :\n    ∃ K : ℝ, 0 ≤ K ∧ ∀ X : ℕ, 1 ≤ X → ∀ q : ℕ, 1 ≤ q → q ≤ Nat.sqrt X →\n      (∑' n : ℤ, if n < 0 then\n        ‖fourierCoeff (fun z : AddCircle (1 : ℝ) =>\n          ∑ a ∈ (range q).filter (fun a => Nat.Coprime a q),\n            hArc X ((Nat.sqrt X : ℝ) / (q * X))\n              (z - (((a : ℝ) / q : ℝ) : AddCircle (1 : ℝ)))) n‖ ^ 2\n        else 0)\n        ≤ K * (q : ℝ) ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ)",
+    "size": 439
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_model_negative.lean",
+    "name": "leaf_totient_lower",
+    "header": "theorem leaf_totient_lower (η : ℝ) (hη : 0 < η) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ C * (q.totient : ℝ) * (q : ℝ) ^ η",
+    "size": 134
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_short.lean",
+    "name": "leaf_ofw_short_primes",
+    "header": "theorem leaf_ofw_short_primes :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if 0 ≤ n ∧ n ≤ (X : ℤ) ∧\n          n ∉ ((range (X + 1)).filter Even).image (fun k : ℕ => (k : ℤ)) then\n        (LeanLab.ExceptionalSet.PintzAlthofer2026.RΛ n.toNat *\n            Real.exp (-(n.toNat : ℝ) / X)) ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (2 : ℝ)",
+    "size": 361
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_short.lean",
+    "name": "leaf_ofw_short_model",
+    "header": "theorem leaf_ofw_short_model (ε : ℝ) (hε : 0 < ε) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      (∑' n : ℤ, if 0 ≤ n ∧ n ≤ (X : ℤ) ∧\n          n ∉ ((range (X + 1)).filter Even).image (fun k : ℕ => (k : ℤ)) then\n        ‖fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2\n        else 0)\n        ≤ C * (X : ℝ) ^ (5 / 2 + ε)",
+    "size": 339
+  },
+  {
+    "file": "SPLIT_theorem51.lean",
+    "name": "major_arc_count_power",
+    "header": "theorem major_arc_count_power :\n    ∃ (θ C : ℝ) (X0 : ℕ), 0 < θ ∧ θ < 1 ∧ 0 ≤ C ∧ 1 ≤ X0 ∧\n      ∀ x : ℕ, X0 ≤ x →\n        ((((Finset.Icc (x / 2 + 1) x).filter (fun n : ℕ => Even n ∧\n              ‖majorPart (logPrimes x) (minorArcs x ((x : ℝ) ^ ((1 : ℝ) / 10)))\n                (n : ZMod (Mx x))‖ ≤ (Mx x : ℝ) * x / 4)).card : ℕ) : ℝ)\n          ≤ C * (x : ℝ) ^ θ",
+    "size": 366
+  },
+  {
+    "file": "SPLIT_theorem82.lean",
+    "name": "leaf_expansion_off_exceptional_set",
+    "header": "theorem leaf_expansion_off_exceptional_set :\n    ∀ δ : ℝ, 0 < δ → δ < 1 → ∃ c : ℝ, 0 < c ∧ ∀ A : ℝ, 5 / 2 < A → ∃ r0 : ℕ,\n      ∀ (r : ℕ) [NeZero r], r0 ≤ r → ∀ χ : DirichletCharacter ℂ r, χ.IsPrimitive →\n        (∀ a, (χ a).im = 0) →\n        (∃ β : ℝ, 1 - c / Real.log ((r : ℝ) ^ A) < β ∧ β < 1 ∧\n          DirichletCharacter.LFunction χ β = 0) →\n        ∃ B : Finset ℕ, (B.card : ℝ) ≤ ((r : ℝ) ^ A) ^ (3 / 5 : ℝ) ∧\n          ∀ N ∈ evenMult r ((r : ℝ) ^ A), N ∉ B → ∃ b E : ℝ, |b - 1| < 3 * δ / 4 ∧\n            |E| ≤ δ / 4 * (Sing N * N) ∧\n            r2 N = (1 + (χ (-1)).re * b) * (Sing N * N) + E",
+    "size": 603
+  },
+  {
+    "file": "State1539.lean",
+    "name": "theorem2",
+    "header": "theorem theorem2 : Theorem2",
+    "size": 32
+  },
+  {
+    "file": "State1539.lean",
+    "name": "lemma10",
+    "header": "theorem lemma10 : Lemma10",
+    "size": 28
+  },
+  {
+    "file": "State1539.lean",
+    "name": "lemma4",
+    "header": "theorem lemma4 : Lemma4",
+    "size": 26
+  },
+  {
+    "file": "State1539.lean",
+    "name": "lemma6",
+    "header": "theorem lemma6 : Lemma6",
+    "size": 26
+  },
+  {
+    "file": "State1539.lean",
+    "name": "lemma7",
+    "header": "theorem lemma7 : Lemma7",
+    "size": 26
+  },
+  {
+    "file": "State1539.lean",
+    "name": "lemma8",
+    "header": "theorem lemma8 : Lemma8",
+    "size": 26
+  },
+  {
+    "file": "State1539.lean",
+    "name": "lemma9",
+    "header": "theorem lemma9 : Lemma9",
+    "size": 26
+  },
+  {
+    "file": "Statements.lean",
+    "name": "montgomeryVaughan",
+    "header": "theorem montgomeryVaughan : PowerSaving",
+    "size": 42
+  },
+  {
+    "file": "Statements.lean",
+    "name": "li",
+    "header": "theorem li : PowerBound 0.914",
+    "size": 32
+  },
+  {
+    "file": "Statements.lean",
+    "name": "lu",
+    "header": "theorem lu : PowerBound 0.879",
+    "size": 32
+  },
+  {
+    "file": "Statements.lean",
+    "name": "pintz",
+    "header": "theorem pintz : EventuallyBelow 0.72",
+    "size": 39
+  },
+  {
+    "file": "Statements.lean",
+    "name": "zhao",
+    "header": "theorem zhao : PowerBound (7 / 10)",
+    "size": 37
+  },
+  {
+    "file": "UpJ200/DQCaseIIdSplit.lean",
+    "name": "leaf_bp_lemma3_shared",
+    "header": "theorem leaf_bp_lemma3_shared :\n    ∀ a : ℝ, 0 < a → ∃ C c₂ : ℝ, 0 < C ∧ 0 < c₂ ∧\n      ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n      ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n      ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n        χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n        χ.LFunction β = 0 →\n        ∀ m : ℤ, 1 ≤ m → (m : ℝ) ≤ X → Even m → 1 < Int.gcd m r →\n          |(R1 (X ^ θ) X m).re - ((m : ℝ) * singSeries m + tildeI β (X ^ θ) m * tildeS χ m)| ≤\n            C * X * divisorError r (X ^ θ) m +\n            C * X * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) * (1 - β) *\n              Real.exp (-(c₂ / θ)) * Real.log (X ^ θ)",
+    "size": 747
+  },
+  {
+    "file": "UpJ200/Decomp559b.lean",
+    "name": "leaf_absent_selected",
+    "header": "theorem leaf_absent_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) → ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              r = 1 →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 686
+  },
+  {
+    "file": "UpJ200/Decomp559b.lean",
+    "name": "leaf_coprime_selected",
+    "header": "theorem leaf_coprime_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) → ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              r ≠ 1 → Int.gcd (nu γ n + j) r = 1 →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 716
+  },
+  {
+    "file": "UpJ200/Decomp559b.lean",
+    "name": "leaf_prime_product_selected",
+    "header": "theorem leaf_prime_product_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) → ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + j) r →\n                (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + j) →\n                c * F γ N ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 792
+  },
+  {
+    "file": "UpJ200/Decomp559b.lean",
+    "name": "leaf_near_zero_selected",
+    "header": "theorem leaf_near_zero_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)\n    (a : ℝ) (ha : 0 < a) :\n    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →\n      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →\n        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →\n            SelectedRealZero a (F γ N ^ (6 * δ)) r →\n            ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N,\n              Even (nu γ n + j) → ((nu γ n + j : ℤ) : ℝ) ≤ F γ N →\n              1 < Int.gcd (nu γ n + j) r →\n                (¬ ∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + j) →\n                (r : ℝ) ≤ calE γ κ N ^ (1 / 7 : ℝ) →\n                c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤\n                  (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +\n                    A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j)",
+    "size": 874
+  },
+  {
+    "file": "UpJ200/Display10Effective.lean",
+    "name": "leaf_L1_lower",
+    "header": "theorem leaf_L1_lower : ∃ c : ℝ, 0 < c ∧ ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r),\n    χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → c / Real.sqrt r ≤ ‖χ.LFunction 1‖",
+    "size": 172
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "name": "lem55_termwise",
+    "header": "theorem lem55_termwise : ∃ C : ℝ, 0 < C ∧ ∀ (r₁ r₂ : ℕ) (ψ₁ : DirichletCharacter ℂ r₁)\n    (ψ₂ : DirichletCharacter ℂ r₂), 1 ≤ r₁ → 1 ≤ r₂ → ψ₁.IsPrimitive → ψ₂.IsPrimitive →\n    ∀ m : ℤ, m ≠ 0 → ∀ q : ℕ, 1 ≤ q → ∀ h : r₁ ∣ q ∧ r₂ ∣ q,\n      ‖rem66_cchi (changeLevel h.1 ψ₁ * changeLevel h.2 ψ₂) m *\n          rem66_cchi (changeLevel h.1 ψ₁)⁻¹ 1 * rem66_cchi (changeLevel h.2 ψ₂)⁻¹ 1‖ /\n          (q.totient : ℝ) ^ 2 ≤\n        C * (Real.sqrt ((r₁ : ℝ) * r₂ * (Nat.lcm r₁ r₂) / (Nat.gcd (Nat.lcm r₁ r₂) m.natAbs)) /\n            (((Nat.lcm r₁ r₂).totient : ℝ) *\n              ((Nat.lcm r₁ r₂ / Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).totient : ℝ))) *\n          (if Nat.Coprime (q / Nat.lcm r₁ r₂) (Nat.lcm r₁ r₂) ∧ Squarefree (q / Nat.lcm r₁ r₂) then\n            1 / (((q / Nat.lcm r₁ r₂).totient : ℝ) *\n              (((q / Nat.lcm r₁ r₂) / Nat.gcd (q / Nat.lcm r₁ r₂) m.natAbs).totient : ℝ))\n          else 0)",
+    "size": 905
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "name": "lem55_ksum",
+    "header": "theorem lem55_ksum : ∃ C : ℝ, 0 < C ∧ ∀ (r₄ : ℕ), 1 ≤ r₄ → ∀ m : ℤ, m ≠ 0 → ∀ N : ℕ,\n    ∑ q ∈ Icc 1 N, (if r₄ ∣ q then\n        (if Nat.Coprime (q / r₄) r₄ ∧ Squarefree (q / r₄) then\n          1 / (((q / r₄).totient : ℝ) * (((q / r₄) / Nat.gcd (q / r₄) m.natAbs).totient : ℝ))\n        else 0) else 0) ≤\n      C * ∏ p ∈ m.natAbs.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹",
+    "size": 391
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "name": "lem55_pi12",
+    "header": "theorem lem55_pi12 : ∃ C : ℝ, 0 < C ∧ ∀ (r₁ r₂ : ℕ), 1 ≤ r₁ → 1 ≤ r₂ → ∀ m : ℤ, m ≠ 0 →\n    Real.sqrt ((r₁ : ℝ) * r₂ * (Nat.lcm r₁ r₂) / (Nat.gcd (Nat.lcm r₁ r₂) m.natAbs)) /\n        (((Nat.lcm r₁ r₂).totient : ℝ) *\n          ((Nat.lcm r₁ r₂ / Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).totient : ℝ)) ≤\n      C * ∏ p ∈ (Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).primeFactors, (1 - 1 / (p : ℝ))⁻¹",
+    "size": 381
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Remainder66Split.lean",
+    "name": "rem66_lemma55",
+    "header": "theorem rem66_lemma55 : ∃ C : ℝ, 0 < C ∧ ∀ (r₁ r₂ : ℕ) (ψ₁ : DirichletCharacter ℂ r₁)\n    (ψ₂ : DirichletCharacter ℂ r₂), ψ₁.IsPrimitive → ψ₂.IsPrimitive → ∀ m : ℤ, m ≠ 0 →\n    ∀ N : ℕ, ∑ q ∈ Icc 1 N, (if h : r₁ ∣ q ∧ r₂ ∣ q then\n        ‖rem66_cchi (changeLevel h.1 ψ₁ * changeLevel h.2 ψ₂) m *\n          rem66_cchi (changeLevel h.1 ψ₁)⁻¹ 1 * rem66_cchi (changeLevel h.2 ψ₂)⁻¹ 1‖ /\n          (q.totient : ℝ) ^ 2\n      else 0) ≤ C * ((m.natAbs : ℝ) / (m.natAbs.totient : ℝ))",
+    "size": 476
+  },
+  {
+    "file": "UpJ200/Lemma2MVSplit.lean",
+    "name": "mv_remainder_66_68",
+    "header": "theorem mv_remainder_66_68 : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 100 →\n    ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →\n      ‖R1 (X ^ (6 * δ)) X (n : ℤ) -\n          ∑ q ∈ Icc 1 ⌊X ^ (6 * δ)⌋₊, mainWeight q n * arcIntegral (X ^ (6 * δ)) X q n‖ ≤\n        C * ((n : ℝ) / (n.totient : ℝ)) *\n          (mvW (X ^ (6 * δ)) X * Real.sqrt X + mvW (X ^ (6 * δ)) X ^ 2)",
+    "size": 384
+  },
+  {
+    "file": "UpJ200/Lemma2MVSplit.lean",
+    "name": "mv_gallagher_lemma43",
+    "header": "theorem mv_gallagher_lemma43 : ∀ a : ℝ, 0 < a → ∃ c₃ B δ₁ : ℝ, 0 < c₃ ∧ 0 < B ∧ 0 < δ₁ ∧\n    ∀ δ : ℝ, 0 < δ → δ < δ₁ → ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X →\n      NoExceptionalReal a (X ^ (6 * δ)) →\n      ∃ M : (r : ℕ) → DirichletCharacter ℂ r → ℝ,\n        (∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ X ^ (6 * δ) → ∀ χ : DirichletCharacter ℂ r, χ.IsPrimitive →\n          ∀ x h : ℝ, 0 ≤ x → x ≤ 2 * X → 0 < h → h ≤ X →\n            ‖sharpSum (X ^ (6 * δ)) X χ x h‖ ≤ M r χ * (h + X / X ^ (6 * δ))) ∧\n        ∑ r ∈ Icc 1 ⌊X ^ (6 * δ)⌋₊,\n            ∑ᶠ χ : {χ : DirichletCharacter ℂ r // χ.IsPrimitive}, M r χ.1 ≤\n          B * Real.exp (-(c₃ * Real.log X / Real.log (X ^ (6 * δ))))",
+    "size": 655
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_64_tilde_remainder",
+    "header": "theorem mv_64_tilde_remainder : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧\n    ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n    ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n    ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n      χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n      χ.LFunction β = 0 →\n      ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →\n        ‖R1 (X ^ θ) X (n : ℤ) - ∑ q ∈ Icc 1 ⌊X ^ θ⌋₊,\n            (mainWeight q n * arcIntegral (X ^ θ) X q n +\n              excWeight χ q n * arcTt β (X ^ θ) X q n +\n              2 * crossWeight χ q n * arcTTt β (X ^ θ) X q n)‖ ≤\n          C * ((n : ℝ) / (n.totient : ℝ)) *\n            (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2)",
+    "size": 784
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_610_tilde_sq",
+    "header": "theorem mv_610_tilde_sq : ∃ C : ℝ, 0 < C ∧ ∀ θ : ℝ, 0 < θ → θ < 6 / 100 →\n    ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → ∀ β : ℝ, β ≤ 1 →\n      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ X ^ θ → ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →\n        ‖arcTt β (X ^ θ) X q n - ItildeInt β (X ^ θ) X n‖ ≤ C * q * (X / X ^ θ)",
+    "size": 277
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_610_tilde_cross",
+    "header": "theorem mv_610_tilde_cross : ∃ C : ℝ, 0 < C ∧ ∀ θ : ℝ, 0 < θ → θ < 6 / 100 →\n    ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → ∀ β : ℝ, β ≤ 1 →\n      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ X ^ θ → ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →\n        ‖arcTTt β (X ^ θ) X q n - Jtilde β (X ^ θ) X n‖ ≤ C * q * (X / X ^ θ)",
+    "size": 278
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_619_weights",
+    "header": "theorem mv_619_weights : ∃ C : ℝ, 0 < C ∧\n    ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r), χ.IsPrimitive → χ ^ 2 = 1 →\n      ∀ q n : ℕ, 1 ≤ q → r ∣ q → 1 ≤ n →\n        ‖excWeight χ q n‖ + ‖crossWeight χ q n‖ ≤\n          C * ((r : ℝ) * (1 / ((q.totient : ℝ) * ((q / Int.gcd (n : ℤ) q).totient : ℝ))))",
+    "size": 312
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_616_tilde",
+    "header": "theorem mv_616_tilde : ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r),\n    χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → ∀ n : ℕ, 1 ≤ n →\n      Summable (fun q : ℕ => ‖excWeight χ q n‖) ∧\n        HasSum (fun q : ℕ => excWeight χ q n) ((twistedSing χ (n : ℤ) : ℝ) : ℂ)",
+    "size": 267
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_620",
+    "header": "theorem mv_620 : ∃ C : ℝ, 0 < C ∧ ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r),\n    χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → ∀ n : ℕ, 1 ≤ n →\n      Summable (fun q : ℕ => ‖crossWeight χ q n‖) ∧\n        ‖∑' q : ℕ, crossWeight χ q n‖ ≤\n          C * ‖χ ((n : ℤ) : ZMod r)‖ ^ 2 * (r : ℝ) / (r.totient : ℝ) ^ 2 *\n            ((n : ℝ) / (n.totient : ℝ))",
+    "size": 355
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_615_absorbed",
+    "header": "theorem mv_615_absorbed : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧\n    ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n    ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n    ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n      χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n      χ.LFunction β = 0 →\n      ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X → Even n →\n        (X / X ^ θ) * ∑ q ∈ Icc 1 ⌊X ^ θ⌋₊, ‖mainWeight q n‖ * q +\n            (n : ℝ) * ∑' q : ℕ, (if X ^ θ < (q : ℝ) then ‖mainWeight q n‖ else 0) ≤\n          C * X * divisorError r (X ^ θ) (n : ℤ) +\n          C * X * ‖χ ((n : ℤ) : ZMod r)‖ ^ 2 * (r : ℝ) / (r.totient : ℝ) ^ 2 *\n            ((n : ℝ) / (n.totient : ℝ)) +\n          C * ((n : ℝ) / (n.totient : ℝ)) *\n            (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2)",
+    "size": 874
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Split.lean",
+    "name": "mv_Itilde_eval",
+    "header": "theorem mv_Itilde_eval : ∀ β P X : ℝ, 0 ≤ P → ∀ m : ℤ, 1 ≤ m → (m : ℝ) ≤ X →\n    (∫ η in (0 : ℝ)..1, Ttilde β P X η ^ 2 * eC (-(η * m))) = ((Itilde β P m : ℝ) : ℂ)",
+    "size": 166
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Split.lean",
+    "name": "mv_617_tilde_integral",
+    "header": "theorem mv_617_tilde_integral : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧\n    ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n    ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n    ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n      χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n      χ.LFunction β = 0 →\n      ∀ m : ℤ, 1 ≤ m → (m : ℝ) ≤ X → Even m →\n        |(R1 (X ^ θ) X m).re - (m * singSeries m +\n            (∫ η in (0 : ℝ)..1, Ttilde β (X ^ θ) X η ^ 2 * eC (-(η * m))).re *\n              twistedSing χ m)| ≤\n          C * X * divisorError r (X ^ θ) m +\n          C * X * ‖χ (m : ZMod r)‖ ^ 2 * (r : ℝ) / (r.totient : ℝ) ^ 2 *\n            ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) +\n          C * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) *\n            (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2)",
+    "size": 905
+  },
+  {
+    "file": "UpJ200/Lemma3MVSplit.lean",
+    "name": "mv_617_tilde",
+    "header": "theorem mv_617_tilde : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧\n    ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n    ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n    ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n      χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n      χ.LFunction β = 0 →\n      ∀ m : ℤ, 1 ≤ m → (m : ℝ) ≤ X → Even m →\n        |(R1 (X ^ θ) X m).re - (m * singSeries m + Itilde β (X ^ θ) m * twistedSing χ m)| ≤\n          C * X * divisorError r (X ^ θ) m +\n          C * X * ‖χ (m : ZMod r)‖ ^ 2 * (r : ℝ) / (r.totient : ℝ) ^ 2 *\n            ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) +\n          C * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) *\n            (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2)",
+    "size": 826
+  },
+  {
+    "file": "UpJ200/Lemma3MVSplit.lean",
+    "name": "mv_71_tilde",
+    "header": "theorem mv_71_tilde : ∀ a : ℝ, 0 < a → ∃ B c₆ : ℝ, 0 < B ∧ 0 < c₆ ∧\n    ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n    ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n    ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n      χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n      χ.LFunction β = 0 →\n        |mvWtilde β (X ^ θ) X χ| ≤\n          B * Real.sqrt X * (1 - β) * Real.exp (-(c₆ / θ)) * Real.log (X ^ θ)",
+    "size": 502
+  },
+  {
+    "file": "UpJ200/SplitBPLemma3Coprime.lean",
+    "name": "leaf_bp_lemma3_printed",
+    "header": "theorem leaf_bp_lemma3_printed :\n    ∀ a : ℝ, 0 < a → ∃ C c₂ : ℝ, 0 < C ∧ 0 < c₂ ∧ ∃ P₀ : ℝ,\n      ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →\n      ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →\n      ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),\n        χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →\n        χ.LFunction β = 0 →\n        ∀ m : ℤ, 1 ≤ m → (m : ℝ) ≤ X → Even m → Int.gcd m r = 1 →\n          ∃ Γ₁ Γ₂ : ℝ, |Γ₁| + |Γ₂| ≤ C * divisorError r (X ^ θ) m ∧\n            ‖R1 (X ^ θ) X m - ((m * singSeries m : ℝ) : ℂ) -\n                (tildeI (X ^ θ) β m : ℂ) * tildeSing r χ m - ((X * Γ₁ + X * Γ₂ : ℝ) : ℂ)‖ ≤\n              C * ‖χ (m : ZMod r)‖ ^ 2 * (r : ℝ) * m * X /\n                  ((r.totient : ℝ) ^ 2 * (m.toNat.totient : ℝ)) +\n                C * X * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) * (1 - β) *\n                  Real.exp (-(c₂ / θ)) * Real.log (X ^ θ)",
+    "size": 960
+  }
+]
