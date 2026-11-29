@@ -54,7 +54,17 @@ theorem leaf_even_index_coefficient_domination (γ : ℝ) (h1 : 1 < γ) (h2 : γ
               ((nu γ n : ℤ) : ℝ) ≤ F γ N →
               r ≠ 1 → Int.gcd (nu γ n) r = 1 →
                 c * ((nu γ n : ℤ) : ℝ) ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := leaf_coprime_even_index γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, hc, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, hc, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn heven hm hr1 hgcd
+  exact (mul_le_mul_of_nonneg_left hm hc.le).trans
+    (H N hN r hr hrP hs n hn heven hm hr1 hgcd)
 
 /-- LEAF. Step two: on the floor window the frequency is at least half the window height,
 `F(γ,N) ≤ 2 ν_n`. This is the comparison between the floor value and the height at which the

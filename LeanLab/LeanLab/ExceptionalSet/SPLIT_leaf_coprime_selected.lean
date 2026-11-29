@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.SPLIT_coprime_selected_shift727
 
 /-!
 Split of `leaf_coprime_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`.
@@ -23,8 +23,8 @@ slack being harmless: the explicit two-part divisor envelope is nonnegative, so 
 
 The assembly is the dichotomy itself together with that slack. It reads the parity of `ν_n`,
 recovers `j` from the parity condition, takes the smaller of the two lower constants and the
-larger of the two thresholds, and adds the nonnegative error term. Every step of the assembly
-is proved; only the two frequency halves and the nonnegativity of the envelope are left open.
+larger of the two thresholds, and adds the nonnegative error term. The frequency parents now use a shared conditional shift assembly.
+The existing MV analytic inputs remain open. The divisor envelope is proved nonnegative.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
@@ -53,7 +53,18 @@ theorem leaf_coprime_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               ((nu γ n : ℤ) : ℝ) ≤ F γ N →
               r ≠ 1 → Int.gcd (nu γ n) r = 1 →
                 c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := LeanLab.ExceptionalSet.Task727.coprime_selected_shift727
+    LeanLab.ExceptionalSet.UpJ200.Lemma3MVSplit.bpLemma3Hyp_of_leaves γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, hc, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, hc, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn heven hm hr1 hgcd
+  simpa using H N hN r hr hrP hs 0 (Or.inl rfl) n hn
+    (by simpa using heven) (by simpa using hm) hr1 (by simpa using hgcd)
 
 /-- LEAF. Odd frequency half of the parity dichotomy, coprime conductor. On an index of the
 floor window whose floor value `ν_n` is odd, the even adjacent integer is the upper neighbour
@@ -72,7 +83,18 @@ theorem leaf_coprime_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →
               r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →
                 c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := LeanLab.ExceptionalSet.Task727.coprime_selected_shift727
+    LeanLab.ExceptionalSet.UpJ200.Lemma3MVSplit.bpLemma3Hyp_of_leaves γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, hc, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, hc, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hodd hm hr1 hgcd
+  exact H N hN r hr hrP hs 1 (Or.inr rfl) n hn
+    (Int.even_add_one.mpr hodd) hm hr1 hgcd
 
 /-- LEAF. The divisor envelope of the split statement is nonnegative, so the additive error
 term it contributes can only raise the right hand side. The claim is made for every conductor,

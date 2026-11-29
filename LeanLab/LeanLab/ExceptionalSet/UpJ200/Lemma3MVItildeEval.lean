@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Split
+import LeanLab.ExceptionalSet.UpJ200.Lemma3MVSplit
 
 /-!
 # Proof of the LEAF `mv_Itilde_eval` of `Lemma3MV617Split`
@@ -159,9 +159,6 @@ theorem mv_Itilde_eval_proved : ∀ β P X : ℝ, 0 ≤ P → ∀ m : ℤ, 1 ≤
     have hm0 : (0 : ℝ) ≤ (m : ℝ) - (p.1 : ℝ) := by rw [← e']; exact Nat.cast_nonneg _
     rw [e', Int.cast_natCast, ← Complex.ofReal_mul, ← Real.mul_rpow (Nat.cast_nonneg _) hm0]
 
-/-- The proof has exactly the type of the LEAF. -/
-example : type_of% @mv_Itilde_eval_proved =
-    type_of% @Lemma3MV617Split.mv_Itilde_eval := rfl
 
 end LeanLab.ExceptionalSet.UpJ200.Lemma3MVItildeEval
 

@@ -1,5 +1,6 @@
 import LeanLab.ExceptionalSet.UpJ200.DQCaseIIbP0082
 import LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit
+import LeanLab.ExceptionalSet.SPLIT_coprime_MV_defs727
 
 /-!
 # Split of `BPLemma3Hyp` into the displays of Montgomery and Vaughan 1975

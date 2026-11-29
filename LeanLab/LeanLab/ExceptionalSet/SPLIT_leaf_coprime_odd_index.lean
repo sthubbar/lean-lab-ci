@@ -60,7 +60,16 @@ theorem leaf_coprime_odd_low_half (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →
                 4 * ((nu γ n + 1 : ℤ) : ℝ) ≤ 3 * F γ N →
                   c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := leaf_coprime_odd_index γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, hc, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, hc, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hodd hm hr1 hgcd _hlow
+  exact H N hN r hr hrP hs n hn hodd hm hr1 hgcd
 
 /-- LEAF. Upper half of the frequency range, small selected conductor. At an odd floor value `ν_n`
 of the window whose upper neighbour is larger than three quarters of `F γ N`, and for a conductor
@@ -81,7 +90,16 @@ theorem leaf_coprime_odd_high_small_conductor (γ : ℝ) (h1 : 1 < γ) (h2 : γ 
                 3 * F γ N < 4 * ((nu γ n + 1 : ℤ) : ℝ) →
                   (r : ℝ) ≤ F γ N ^ (3 * δ) →
                   c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := leaf_coprime_odd_index γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, hc, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, hc, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hodd hm hr1 hgcd _hhigh _hsmall
+  exact H N hN r hr hrP hs n hn hodd hm hr1 hgcd
 
 /-- LEAF. Upper half of the frequency range, large selected conductor. At an odd floor value `ν_n`
 of the window whose upper neighbour is larger than three quarters of `F γ N`, and for a conductor
@@ -102,7 +120,16 @@ theorem leaf_coprime_odd_high_large_conductor (γ : ℝ) (h1 : 1 < γ) (h2 : γ 
                 3 * F γ N < 4 * ((nu γ n + 1 : ℤ) : ℝ) →
                   F γ N ^ (3 * δ) < (r : ℝ) →
                   c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := leaf_coprime_odd_index γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, hc, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, hc, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hodd hm hr1 hgcd _hhigh _hlarge
+  exact H N hN r hr hrP hs n hn hodd hm hr1 hgcd
 
 /-- Assembly of `leaf_coprime_odd_index`: the frequency decides the half of the range, the size of
 the selected conductor decides the regime inside the upper half, and the constants are minimised

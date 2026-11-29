@@ -39,7 +39,146 @@ theorem leaf_ofw_tail_FX :
       (∑' n : ℤ, if ((X ^ 2 : ℕ) : ℤ) < n then
         ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n‖ ^ 2 else 0)
         ≤ C * (X : ℝ) ^ (5 / 2 : ℝ) := by
-  sorry
+  classical
+  have coeff727 (Y : ℝ) (M : ℕ) (n : ℤ) :
+      fourierCoeff (fun t => FX Y M t ^ 2) n =
+        ∑ p ∈ range (M + 1) ×ˢ range (M + 1),
+          if n = (p.1 : ℤ) + (p.2 : ℤ) then aF Y p.1 * aF Y p.2 else 0 := by
+    change fourierCoeff (fun t => trig (aF Y) M t ^ 2) n = _
+    have hfun : (fun t : AddCircle (1 : ℝ) => trig (aF Y) M t ^ 2) =
+        (fun t => ∑ p ∈ range (M + 1) ×ˢ range (M + 1),
+          (aF Y p.1 * aF Y p.2) * fourier ((p.1 : ℤ) + (p.2 : ℤ)) t) := by
+      funext t
+      exact trig_sq (aF Y) M t
+    rw [hfun, fourierCoeff_sum_monomial]
+
+  have tailcoeff727 (X : ℕ) (hX : 1 ≤ X) (n : ℤ)
+      (hn : ((X ^ 2 : ℕ) : ℤ) < n) :
+      ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n‖ ≤
+        4 * (X : ℝ)^8 * Real.exp (-(X : ℝ)) := by
+    classical
+    have hXr : (1 : ℝ) ≤ X := by exact_mod_cast hX
+    have hXp : (0 : ℝ) < X := by linarith
+    have hXX : (1 : ℝ) ≤ (X : ℝ)^2 := by nlinarith
+    have hterm (p : ℕ × ℕ) (hp : p ∈ range (X^2+1) ×ˢ range (X^2+1)) :
+        ‖if n = (p.1 : ℤ) + (p.2 : ℤ) then aF X p.1 * aF X p.2 else 0‖ ≤
+          (X : ℝ)^4 * Real.exp (-(X : ℝ)) := by
+      obtain ⟨hu, hv⟩ := Finset.mem_product.mp hp
+      have hu' : p.1 ≤ X^2 := by simpa using Finset.mem_range.mp hu
+      have hv' : p.2 ≤ X^2 := by simpa using Finset.mem_range.mp hv
+      split_ifs with he
+      · have huR : (p.1 : ℝ) ≤ (X : ℝ)^2 := by exact_mod_cast hu'
+        have hvR : (p.2 : ℝ) ≤ (X : ℝ)^2 := by exact_mod_cast hv'
+        have hlu : (ArithmeticFunction.vonMangoldt) p.1 ≤ (X : ℝ)^2 := ArithmeticFunction.vonMangoldt_le_log.trans
+          ((Real.log_le_self (Nat.cast_nonneg _)).trans huR)
+        have hlv : (ArithmeticFunction.vonMangoldt) p.2 ≤ (X : ℝ)^2 := ArithmeticFunction.vonMangoldt_le_log.trans
+          ((Real.log_le_self (Nat.cast_nonneg _)).trans hvR)
+        have hsum : (X : ℝ)^2 ≤ (p.1 : ℝ) + p.2 := by
+          have h : ((X^2 : ℕ) : ℤ) ≤ (p.1 : ℤ) + p.2 := by omega
+          exact_mod_cast h
+        have hd : Real.exp (-((p.1 : ℝ) + p.2) / X) ≤ Real.exp (-(X : ℝ)) := by
+          apply Real.exp_le_exp.mpr
+          rw [div_le_iff₀ hXp]
+          nlinarith
+        have hprod : (ArithmeticFunction.vonMangoldt) p.1 * (ArithmeticFunction.vonMangoldt) p.2 ≤ (X : ℝ)^4 := by
+          have h := mul_le_mul hlu hlv ArithmeticFunction.vonMangoldt_nonneg (by positivity)
+          nlinarith
+        calc
+          ‖aF X p.1 * aF X p.2‖ =
+              ((ArithmeticFunction.vonMangoldt) p.1 * (ArithmeticFunction.vonMangoldt) p.2) * Real.exp (-((p.1 : ℝ) + p.2) / X) := by
+            simp only [aF, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg,
+              abs_of_pos (Real.exp_pos _)]
+            rw [show -(↑p.1 + ↑p.2) / (X : ℝ) = -(p.1 : ℝ) / X + -(p.2 : ℝ) / X by ring,
+              Real.exp_add]
+            ring
+          _ ≤ (X : ℝ)^4 * Real.exp (-(X : ℝ)) :=
+            mul_le_mul hprod hd (Real.exp_pos _).le (by positivity)
+      · simp only [norm_zero]
+        positivity
+    rw [coeff727]
+    calc
+      _ ≤ ∑ p ∈ range (X^2+1) ×ˢ range (X^2+1),
+          ‖if n = (p.1 : ℤ) + (p.2 : ℤ) then aF X p.1 * aF X p.2 else 0‖ :=
+        norm_sum_le _ _
+      _ ≤ ((range (X^2+1) ×ˢ range (X^2+1)).card : ℝ) *
+          ((X : ℝ)^4 * Real.exp (-(X : ℝ))) := by
+        simpa using Finset.sum_le_card_nsmul _ _ _ hterm
+      _ = (((X : ℝ)^2+1)^2 * (X : ℝ)^4) * Real.exp (-(X : ℝ)) := by
+        simp only [Finset.card_product, Finset.card_range]
+        push_cast
+        ring
+      _ ≤ ((2 * (X : ℝ)^2)^2 * (X : ℝ)^4) * Real.exp (-(X : ℝ)) := by
+        apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        exact pow_le_pow_left₀ (by positivity) (by linarith) 2
+      _ = 4 * (X : ℝ)^8 * Real.exp (-(X : ℝ)) := by ring
+  classical
+  have ht : Filter.Tendsto (fun x : ℝ => 48 * x^18 * Real.exp (-2*x))
+      Filter.atTop (nhds 0) := by
+    simpa [Real.rpow_natCast, mul_assoc] using
+      (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (18 : ℝ) 2 (by norm_num)).const_mul 48
+  have htn := ht.comp tendsto_natCast_atTop_atTop
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp
+    (htn.eventually (gt_mem_nhds (show (0 : ℝ) < 1 by norm_num)))
+  refine ⟨1, zero_le_one, max N₀ 1, ?_⟩
+  intro X hX
+  have hX1 : 1 ≤ X := (le_max_right _ _).trans hX
+  have hXr : (1 : ℝ) ≤ X := by exact_mod_cast hX1
+  have hsmall := hN₀ X ((le_max_left _ _).trans hX)
+  have hXX : (1 : ℝ) ≤ (X : ℝ)^2 := by nlinarith
+  let s := Finset.Icc (0 : ℤ) (2 * ((X^2 : ℕ) : ℤ))
+  have hsupp (n : ℤ) (hn : n ∉ s) :
+      (if ((X^2 : ℕ) : ℤ) < n then
+        ‖fourierCoeff (fun t => FX X (X^2) t ^ 2) n‖^2 else 0) = 0 := by
+    split_ifs with htail
+    · have hz : fourierCoeff (fun t => FX X (X^2) t ^ 2) n = 0 := by
+        rw [coeff727]
+        apply Finset.sum_eq_zero
+        intro p hp
+        obtain ⟨hu, hv⟩ := Finset.mem_product.mp hp
+        have hu' : p.1 ≤ X^2 := by simpa using Finset.mem_range.mp hu
+        have hv' : p.2 ≤ X^2 := by simpa using Finset.mem_range.mp hv
+        have he : n ≠ (p.1 : ℤ) + p.2 := by
+          intro he
+          apply hn
+          apply Finset.mem_Icc.mpr
+          constructor <;> omega
+        simp [he]
+      simp [hz]
+    · rfl
+  have hpt (n : ℤ) :
+      (if ((X^2 : ℕ) : ℤ) < n then
+        ‖fourierCoeff (fun t => FX X (X^2) t ^ 2) n‖^2 else 0) ≤
+      16 * (X : ℝ)^16 * Real.exp (-2*(X : ℝ)) := by
+    split_ifs with hn
+    · have h := pow_le_pow_left₀ (norm_nonneg _) (tailcoeff727 X hX1 n hn) 2
+      have he : (Real.exp (-(X : ℝ)))^2 = Real.exp (-2*(X : ℝ)) := by
+        rw [pow_two, ← Real.exp_add]
+        congr 1
+        ring
+      calc
+        _ ≤ (4 * (X : ℝ)^8 * Real.exp (-(X : ℝ)))^2 := h
+        _ = 16 * (X : ℝ)^16 * Real.exp (-2*(X : ℝ)) := by
+          rw [mul_pow, mul_pow, he]
+          ring
+    · positivity
+  have hcard : (s.card : ℝ) = 2*(X : ℝ)^2+1 := by
+    dsimp [s]
+    have hc := Int.card_Icc_of_le (a := (0 : ℤ)) (b := 2 * ((X^2 : ℕ) : ℤ)) (by positivity)
+    simp only [sub_zero] at hc
+    exact_mod_cast hc
+  rw [tsum_eq_sum hsupp, one_mul]
+  calc
+    _ ≤ (s.card : ℝ) * (16 * (X : ℝ)^16 * Real.exp (-2*(X : ℝ))) := by
+      simpa using Finset.sum_le_card_nsmul s _ _ (fun n _ => hpt n)
+    _ ≤ (3*(X : ℝ)^2) * (16 * (X : ℝ)^16 * Real.exp (-2*(X : ℝ))) := by
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      rw [hcard]
+      linarith
+    _ = 48 * (X : ℝ)^18 * Real.exp (-2*(X : ℝ)) := by ring
+    _ ≤ 1 := hsmall.le
+    _ ≤ (X : ℝ)^(5/2 : ℝ) := Real.one_le_rpow hXr (by norm_num)
 
 /-- LEAF: the arc model beyond the truncation point of `F_X`.  For `n > X ^ 2` the model
 coefficient is `v_X(n) = Σ_{q ≤ √X} μ(q)² c_q(n)/φ(q)² ∫_{|β| ≤ √X/(qX)} e(-nβ)(X⁻¹ − 2πiβ)⁻² dβ`;
