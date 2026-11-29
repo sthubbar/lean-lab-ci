@@ -337,7 +337,19 @@ theorem leaf_main_term_bound :
         Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m))) →
       ∀ m : ℕ, 0 < m → (m : ℝ) ≤ X →
         ‖R1majPrime ε X P m - mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m‖ ≤
-          C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by sorry
+          C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by
+  obtain ⟨ε1, hε1, h⟩ := DecompJ281.leaf_221
+  refine ⟨min ε1 (1 / 5), lt_min hε1 (by norm_num), min_le_right _ _, ?_⟩
+  intro ε hε hεlt
+  obtain ⟨c, C, A, H0, hc, hA, hH⟩ :=
+    h ε hε (lt_of_lt_of_le hεlt (min_le_left _ _))
+  refine ⟨c, C, A, H0, hc, hA, ?_⟩
+  intro H hH0
+  obtain ⟨X0, hX⟩ := hH H hH0
+  refine ⟨X0, ?_⟩
+  intro X P0 P Sg' hHyp hP1 hP2 hSg m hm hmX
+  obtain ⟨P', hP'1, hP'l, hP'u, hFin, Sg, hSg', hB, hT⟩ := hX X P0 hHyp
+  sorry
 
 /-! ### The zero frequency instance of `assembly_221`
 
