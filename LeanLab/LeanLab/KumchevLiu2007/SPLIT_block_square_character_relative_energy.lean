@@ -31,6 +31,23 @@ theorem block_square_character_relative_energy :
                       (windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ)) (m : ℝ) : ℝ) : ℂ)
                    else 0))‖ ^ 2) ≤
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  intro B hB ε hε hε'
+  have h_main : ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+      X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+      H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+      ∀ χ : DirichletCharacter ℂ q, ∀ δ : ℝ, 0 < δ →
+      δ ≤ (q : ℝ) * (H / Real.log X ^ B) / windowY X ε →
+        (∫ t in windowY X ε / 4..windowY X ε,
+            ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+                (fun m : ℕ => t < (m : ℝ) ^ 2 ∧
+                  (m : ℝ) ^ 2 ≤ t + δ * t),
+            (roughWeight (windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ)) m * χ m -
+              (if χ = 1 then ((f2Weight
+                  (windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ)) (m : ℝ) : ℝ) : ℂ)
+               else 0))‖ ^ 2) ≤
+        C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
+    sorry
+  exact h_main
 
 end LeanLab.KumchevLiu2007.BlockSplit628
