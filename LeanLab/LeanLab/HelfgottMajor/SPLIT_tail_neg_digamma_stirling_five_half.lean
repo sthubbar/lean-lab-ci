@@ -14,7 +14,8 @@ Route, exactly the one written in the doc comment of the target leaf:
   `f(x) = 1/(e^x - 1) - 1/x + 1/2`; this is DLMF 5.9.13, already PROVED in the lab as
   `Prep1122BinetSplit.digamma_log_laplace`, together with
   `∫_0^∞ x e^{-wx} dx = 1/w^2`, `laplace_id_complex`, proved here by integration by parts;
-* LEAF, the kernel bound `|f(x) - x/12| ≤ x^3/720` for `x > 0`;
+* LEAF, the kernel bound `|f(x) - x/12| ≤ x^3/720` for `x > 0`, `binet_kernel_abs_le`, PROVED
+  burst 20261129 S1 from the partial fraction series of `coth` and `ζ(2)`, `ζ(4)`;
 * proved here: the Laplace estimate `∫_0^∞ x^3/720 e^{-(5/2)x} dx = 6/(720 (5/2)^4) = 2/9375`,
   through Mathlib's Gamma integral, and the assembly closing the exact target statement.
 No new definition. AI wrote this Lean code. Binary Goldbach is open.
@@ -223,14 +224,152 @@ theorem binet_digamma_second_correction (w : ℂ) (hw : 0 < w.re) :
   rw [hI, hEv, hXv, hD]
   ring
 
+/-- The partial fraction series of the hyperbolic cotangent, from Mathlib's `cot_series_rep'` at
+`i y`: for `y > 0`, `Σ_{n ≥ 1} 2y/(y² + n²) = π coth(π y) - 1/y`; a copy of the private
+`Prep1122BinetSplit.coth_hasSum_1122b`. -/
+private lemma coth_hasSum_bk (y : ℝ) (hy : 0 < y) :
+    HasSum (fun n : ℕ => 2 * y / (y ^ 2 + ((n : ℝ) + 1) ^ 2))
+      (Real.pi * (Real.cosh (Real.pi * y) / Real.sinh (Real.pi * y)) - 1 / y) := by
+  have hx : (I * y : ℂ) ∈ integerComplement := by
+    rw [mem_integerComplement_iff]
+    rintro ⟨n, hn⟩
+    have h2 := congrArg Complex.im hn
+    simp at h2
+    linarith
+  have hs := (summable_cotTerm hx).hasSum
+  have hs1 := cot_series_rep' hx
+  simp only [cotTerm] at hs
+  rw [← hs1] at hs
+  have hs2 := hs.mul_left I
+  have hy0 : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
+  have hsh : Real.sinh (Real.pi * y) ≠ 0 := by
+    have := Real.sinh_pos_iff.mpr (by positivity : 0 < Real.pi * y); exact this.ne'
+  have hshC : Complex.sinh ((Real.pi * y : ℝ) : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_sinh]; exact_mod_cast hsh
+  rw [← Complex.hasSum_ofReal]
+  convert hs2 using 1
+  · funext n
+    have hd : ((y : ℂ) ^ 2 + ((n : ℂ) + 1) ^ 2) ≠ 0 := by
+      have : (0 : ℝ) < y ^ 2 + ((n : ℝ) + 1) ^ 2 := by positivity
+      exact_mod_cast this.ne'
+    have h1 : I * y - ((n : ℂ) + 1) ≠ 0 := by
+      intro h; have := congrArg Complex.re h; simp at this; linarith
+    have h2 : I * y + ((n : ℂ) + 1) ≠ 0 := by
+      intro h; have := congrArg Complex.re h; simp at this; linarith
+    push_cast
+    rw [div_add_div _ _ h1 h2, mul_div_assoc', div_eq_div_iff hd (mul_ne_zero h1 h2)]
+    linear_combination (-(2 : ℂ) * y * (y ^ 2 + ((n : ℂ) + 1) ^ 2) + 2 * (y : ℂ) ^ 3) * I_sq
+  · have hc : Complex.cot ((Real.pi : ℂ) * (I * y)) = Complex.cosh ((Real.pi * y : ℝ) : ℂ) /
+        (Complex.sinh ((Real.pi * y : ℝ) : ℂ) * I) := by
+      rw [Complex.cot, show (Real.pi : ℂ) * (I * y) = ((Real.pi * y : ℝ) : ℂ) * I by push_cast; ring,
+        Complex.cos_mul_I, Complex.sin_mul_I]
+    rw [hc, ← Complex.ofReal_cosh, ← Complex.ofReal_sinh]
+    push_cast
+    field_simp
+
+/-- The Mittag-Leffler expansion of the Bernoulli kernel, `coth_hasSum_bk` at `y = x/(2π)`: for
+`x > 0`, `1/(e^x - 1) - 1/x + 1/2 = Σ_{k ≥ 1} 2x/(x² + 4π²k²)`, Whittaker and Watson 7.4. -/
+private lemma kernel_hasSum_bk (x : ℝ) (hx : 0 < x) :
+    HasSum (fun n : ℕ => 2 * x / (x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2))
+      (1 / (Real.exp x - 1) - 1 / x + 1 / 2) := by
+  have hpi := Real.pi_pos
+  have hpi0 : Real.pi ≠ 0 := hpi.ne'
+  have hx0 : x ≠ 0 := hx.ne'
+  have hy : 0 < x / (2 * Real.pi) := by positivity
+  have h := (coth_hasSum_bk (x / (2 * Real.pi)) hy).mul_left (1 / (2 * Real.pi))
+  have hval : 1 / (2 * Real.pi) * (Real.pi * (Real.cosh (Real.pi * (x / (2 * Real.pi))) /
+      Real.sinh (Real.pi * (x / (2 * Real.pi)))) - 1 / (x / (2 * Real.pi))) =
+      1 / (Real.exp x - 1) - 1 / x + 1 / 2 := by
+    have hh : Real.pi * (x / (2 * Real.pi)) = x / 2 := by field_simp
+    rw [hh, Real.cosh_eq, Real.sinh_eq]
+    set w := Real.exp (x / 2) with hw
+    have hw1 : 1 < w := Real.one_lt_exp_iff.mpr (by linarith)
+    have hw0 : 0 < w := by linarith
+    have hneg : Real.exp (-(x / 2)) = w⁻¹ := by rw [Real.exp_neg]
+    have hx2 : Real.exp x = w ^ 2 := by
+      rw [hw, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [hneg, hx2]
+    have hwne : w ≠ 0 := hw0.ne'
+    have hw2 : w ^ 2 - 1 ≠ 0 := by nlinarith
+    have hwd : w - w⁻¹ ≠ 0 := by
+      rw [sub_ne_zero]; intro h
+      have : w * w = 1 := by
+        have h0 := mul_inv_cancel₀ hwne
+        rw [← h] at h0; exact h0
+      nlinarith
+    field_simp
+    ring
+  have hterm : (fun n : ℕ => 1 / (2 * Real.pi) * (2 * (x / (2 * Real.pi)) /
+      ((x / (2 * Real.pi)) ^ 2 + ((n : ℝ) + 1) ^ 2))) =
+      fun n : ℕ => 2 * x / (x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2) := by
+    funext n
+    have : 0 < x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2 := by positivity
+    field_simp
+    ring
+  rw [hterm, hval] at h
+  exact h
+
 /-- LEAF: the kernel bound behind the remainder `2/9375` of the target leaf, P0014 page 34
 display 4.10 with DLMF 5.9.13: for `x > 0`,
 `|1/(e^x - 1) - 1/x + 1/2 - x/12| ≤ x^3/720`, the first omitted Bernoulli term
 `B_4 x^3/4!` of `x/(e^x - 1)`. Class MEDIUM: one real variable, the alternating Bernoulli
-series or two derivative comparisons. -/
+series or two derivative comparisons. PROVED here, burst 20261129 S1 binetJ-laplace-p2, AI wrote
+the proof: by `kernel_hasSum_bk` the kernel is `Σ_k 2x/(x² + 4π²k²)`, so
+`x/12 - f(x) = Σ_k x³/(2π²k²(x² + 4π²k²))` by `ζ(2) = π²/6`, each term is in
+`[0, x³/(8π⁴k⁴)]`, and `ζ(4) = π⁴/90` gives the bound `x³/720`. -/
 theorem binet_kernel_abs_le (x : ℝ) (hx : 0 < x) :
     |1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12| ≤ x ^ 3 / 720 := by
-  sorry
+  have hpi := Real.pi_pos
+  have hA := kernel_hasSum_bk x hx
+  have hz2 : HasSum (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 2) (Real.pi ^ 2 / 6) := by
+    have := (hasSum_nat_add_iff' 1).mpr hasSum_zeta_two
+    simpa using this
+  have hz4 : HasSum (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 4) (Real.pi ^ 4 / 90) := by
+    have := (hasSum_nat_add_iff' 1).mpr hasSum_zeta_four
+    simpa using this
+  have hB : HasSum (fun n : ℕ => x / (2 * Real.pi ^ 2) * (1 / ((n : ℝ) + 1) ^ 2)) (x / 12) := by
+    have := hz2.mul_left (x / (2 * Real.pi ^ 2))
+    convert this using 1
+    field_simp
+    ring
+  have hD : HasSum (fun n : ℕ => x ^ 3 / (8 * Real.pi ^ 4) * (1 / ((n : ℝ) + 1) ^ 4))
+      (x ^ 3 / 720) := by
+    have := hz4.mul_left (x ^ 3 / (8 * Real.pi ^ 4))
+    convert this using 1
+    field_simp
+    ring
+  have hdiff : ∀ n : ℕ, x / (2 * Real.pi ^ 2) * (1 / ((n : ℝ) + 1) ^ 2) -
+      2 * x / (x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2) =
+      x ^ 3 / (2 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2 *
+        (x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2)) := by
+    intro n
+    have hk : 0 < (n : ℝ) + 1 := by positivity
+    have hq : 0 < x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2 := by positivity
+    field_simp
+    ring
+  have hup : ∀ n : ℕ, x ^ 3 / (2 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2 *
+      (x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2)) ≤
+      x ^ 3 / (8 * Real.pi ^ 4) * (1 / ((n : ℝ) + 1) ^ 4) := by
+    intro n
+    have hk : 0 < (n : ℝ) + 1 := by positivity
+    have e : x ^ 3 / (8 * Real.pi ^ 4) * (1 / ((n : ℝ) + 1) ^ 4) =
+        x ^ 3 / (2 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2 * (4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2)) := by
+      field_simp
+      ring
+    rw [e]
+    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    exact mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg x]) (by positivity)
+  have hE : HasSum (fun n : ℕ => x ^ 3 / (2 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2 *
+      (x ^ 2 + 4 * Real.pi ^ 2 * ((n : ℝ) + 1) ^ 2)))
+      (x / 12 - (1 / (Real.exp x - 1) - 1 / x + 1 / 2)) := by
+    convert hB.sub hA using 1
+    funext n
+    exact (hdiff n).symm
+  have h0 : 0 ≤ x / 12 - (1 / (Real.exp x - 1) - 1 / x + 1 / 2) :=
+    HasSum.nonneg (fun n => by positivity) hE
+  have h1 : x / 12 - (1 / (Real.exp x - 1) - 1 / x + 1 / 2) ≤ x ^ 3 / 720 := hasSum_le hup hE hD
+  rw [abs_le]
+  constructor <;> linarith
 
 /-- The Laplace integral of the kernel bound on the line of real part five halves:
 `∫_0^∞ x^3/720 e^{-(5/2)x} dx = Γ(4)/(720 (5/2)^4) = 2/9375`. -/
@@ -287,3 +426,6 @@ theorem tail_neg_digamma_stirling_five_half_of_leaves (t : ℝ) :
   exact mul_le_mul_of_nonneg_right hk (Real.exp_pos _).le
 
 end LeanLab.HelfgottMajor.Decomp457b
+
+#print axioms LeanLab.HelfgottMajor.Decomp457b.binet_kernel_abs_le
+#print axioms LeanLab.HelfgottMajor.Decomp457b.tail_neg_digamma_stirling_five_half_of_leaves
