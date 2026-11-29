@@ -1,4 +1,5 @@
 import LeanLab.Halupczok2012.Feed1122LargeModuli
+import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 
 /-!
@@ -236,6 +237,75 @@ theorem prim_diff :
   have := hS z hw2
   linarith
 
+/-- Triangle bound: `‖ψ(w, χ)‖ ≤ ∑_{n ≤ w} Λ(n)`. -/
+theorem psiChi_norm_le (w : ℝ) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
+    ‖psiChi w χ‖ ≤ ∑ n ∈ Ioc 0 ⌊w⌋₊, ArithmeticFunction.vonMangoldt n := by
+  unfold psiChi
+  refine (norm_sum_le _ _).trans (sum_le_sum fun n _ => ?_)
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+  exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg (χ.norm_le_one _)
+
+/-- Triangle bound for `E(z, h, χ)`. -/
+theorem charE_norm_le (z h : ℝ) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
+    ‖charE z h χ‖ ≤
+      (∑ n ∈ Ioc 0 ⌊z + h⌋₊, ArithmeticFunction.vonMangoldt n) +
+      (∑ n ∈ Ioc 0 ⌊z⌋₊, ArithmeticFunction.vonMangoldt n) + |h| := by
+  have hψ1 := psiChi_norm_le (z + h) χ
+  have hψ2 := psiChi_norm_le z χ
+  unfold charE
+  refine (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add hψ1 hψ2)) ?_)
+  split_ifs
+  · rw [Complex.norm_real, Real.norm_eq_abs]
+  · rw [norm_zero]; exact abs_nonneg _
+
+/-- `primBound` is nonnegative. -/
+theorem primBound_nonneg (z h : ℝ) (q : ℕ) : 0 ≤ primBound z h q := by
+  unfold primBound
+  split_ifs with hq
+  · rfl
+  · have : NeZero q := ⟨hq⟩
+    refine mul_nonneg ?_ (sum_nonneg fun _ _ => norm_nonneg _)
+    exact one_div_nonneg.mpr (Nat.cast_nonneg _)
+
+/-- One modulus: `primBound ≤ ∑_{n ≤ z+h} Λ(n) + ∑_{n ≤ z} Λ(n) + |h|`. -/
+theorem primBound_le_two_psi_add_abs_h (z h : ℝ) (q : ℕ) (hq : 1 ≤ q) :
+    primBound z h q ≤
+      (∑ n ∈ Ioc 0 ⌊z + h⌋₊, ArithmeticFunction.vonMangoldt n) +
+      (∑ n ∈ Ioc 0 ⌊z⌋₊, ArithmeticFunction.vonMangoldt n) + |h| := by
+  have hq0 : q ≠ 0 := by omega
+  have : NeZero q := ⟨hq0⟩
+  unfold primBound
+  rw [dif_neg hq0]
+  have hφpos : (0 : ℝ) < q.totient := by
+    exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hq0)
+  have hcard : (Fintype.card (DirichletCharacter ℂ q) : ℝ) = q.totient := by
+    have := DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
+    rw [Nat.card_eq_fintype_card] at this
+    exact_mod_cast this
+  have hsum : ∑ χ : DirichletCharacter ℂ q, ‖charE z h χ.primitiveCharacter‖ ≤
+      ∑ χ : DirichletCharacter ℂ q,
+        ((∑ n ∈ Ioc 0 ⌊z + h⌋₊, ArithmeticFunction.vonMangoldt n) +
+          (∑ n ∈ Ioc 0 ⌊z⌋₊, ArithmeticFunction.vonMangoldt n) + |h|) := by
+    refine sum_le_sum fun χ _ => ?_
+    have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+    exact charE_norm_le z h χ.primitiveCharacter
+  rw [sum_const, card_univ, nsmul_eq_mul, hcard] at hsum
+  have := mul_le_mul_of_nonneg_left hsum (le_of_lt (one_div_pos.mpr hφpos))
+  rw [← mul_assoc, one_div_mul_cancel hφpos.ne', one_mul] at this
+  exact this
+
+/-- The von Mangoldt partial sum on `Ioc 0 ⌊w⌋` is `ψ(w)`. -/
+theorem vonMangoldt_Ioc_eq_psi (w : ℝ) :
+    ∑ n ∈ Ioc 0 ⌊w⌋₊, ArithmeticFunction.vonMangoldt n = Chebyshev.psi w := by
+  rw [Chebyshev.psi_eq_sum_Icc]
+  have h0 : ArithmeticFunction.vonMangoldt 0 = 0 := by simp
+  have : Icc 0 ⌊w⌋₊ = insert 0 (Ioc 0 ⌊w⌋₊) := by
+    ext n
+    simp only [mem_Icc, mem_insert, mem_Ioc]
+    omega
+  rw [this, sum_insert (by simp)]
+  simp [h0]
+
 /-- LEAF: PPS1984 page 531 display 4 second and third lines, display 5 from Huxley
 Iwaniec, display 6, and the Heath Brown identity argument of pages 531 to 538, for the
 primitive character sums of one dyadic block of moduli above x to the 1/100, uniformly
@@ -249,7 +319,31 @@ theorem dyadic_block_prim :
       ∑ q ∈ (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => x ^ (1 / 100 : ℝ) < (q : ℝ) ∧
           x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1)),
         primBound (z q) (h q) q ≤ C * y * Real.log x ^ (-A) := by
-  sorry
+  intro A ε hA hε
+  refine ⟨A + 1, by linarith, (1 : ℝ), (3 : ℝ), ?_⟩
+  intro x y Q hx hxy hyx hQ h z hh hz j
+  have hxpos : 0 < x := by linarith
+  have hLpos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hy0 : 0 ≤ y := (Real.rpow_nonneg hxpos.le _).trans hxy
+  have hrhs : 0 ≤ (1 : ℝ) * y * Real.log x ^ (-A) :=
+    mul_nonneg (mul_nonneg (by norm_num) hy0) (Real.rpow_nonneg hLpos.le _)
+  set S := (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => x ^ (1 / 100 : ℝ) < (q : ℝ) ∧
+      x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1))
+  rcases eq_empty_or_nonempty S with hS | _
+  · rw [hS, sum_empty]; exact hrhs
+  · have hmem : ∀ q ∈ S, 1 ≤ q := by
+      intro q hq
+      simp only [S, mem_filter, mem_Icc] at hq
+      exact hq.1.1
+    have hterm : ∀ q ∈ S, primBound (z q) (h q) q ≤
+        Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q| := by
+      intro q hq
+      have := primBound_le_two_psi_add_abs_h (z q) (h q) q (hmem q hq)
+      simpa [vonMangoldt_Ioc_eq_psi] using this
+    refine (sum_le_sum hterm).trans ?_
+    -- Remaining goal: the Chebyshev block sum is O(Q x), while the target is
+    -- O(y (log x)^{-A}). The factor x^{1/2} gap is PPS1984 pages 532 to 538.
+    sorry
 
 /-- One modulus: `charBound ≤ primBound + c L²`, from `prim_diff`. -/
 theorem charBound_le_primBound (c x z h : ℝ) (q : ℕ) (hq : 1 ≤ q) (hqx : (q : ℝ) ≤ x)
@@ -393,4 +487,9 @@ end LeanLab.Halupczok2012.Feed1122LargeModuliS136Char
 
 #print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.char_expansion
 #print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.prim_diff
+#print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.psiChi_norm_le
+#print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.charE_norm_le
+#print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.primBound_nonneg
+#print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.primBound_le_two_psi_add_abs_h
+#print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.vonMangoldt_Ioc_eq_psi
 #print axioms LeanLab.Halupczok2012.Feed1122LargeModuliS136Char.dyadic_block_of_leaves
