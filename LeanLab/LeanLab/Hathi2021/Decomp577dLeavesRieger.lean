@@ -293,6 +293,179 @@ theorem oddCollisions_le_paramQuads (X : ℕ) :
     (s := oddCollisions X) (fun q : ℕ × ℕ × ℕ × ℕ => q.2.2.1 < q.1)
   omega
 
+/-- Helper for Rieger page 94, display 15: the parameterization map from `paramQuads X` back
+to `oddCollisions X` with `p₃ < p₁` is a bijection, so their cardinalities are equal. -/
+theorem paramQuads_card_eq (X : ℕ) :
+    (paramQuads X).card =
+      ((oddCollisions X).filter (fun q => q.2.2.1 < q.1)).card := by
+  classical
+  let G : ℕ × ℕ × ℕ × ℕ → ℕ × ℕ × ℕ × ℕ := fun t =>
+    ((t.1 * t.2.1 + t.2.2.1 * t.2.2.2) / 2,
+     (t.2.1 * t.2.2.2 - t.1 * t.2.2.1) / 2,
+     (t.2.2.1 * t.2.2.2 - t.1 * t.2.1) / 2,
+     (t.1 * t.2.2.1 + t.2.1 * t.2.2.2) / 2)
+  let F : ℕ × ℕ × ℕ × ℕ → ℕ × ℕ × ℕ × ℕ := fun q =>
+    (Nat.gcd (q.1 - q.2.2.1) (q.2.2.2 - q.2.1),
+      (q.1 - q.2.2.1) / Nat.gcd (q.1 - q.2.2.1) (q.2.2.2 - q.2.1),
+      (q.2.2.2 - q.2.1) / Nat.gcd (q.1 - q.2.2.1) (q.2.2.2 - q.2.1),
+      (q.1 + q.2.2.1) / ((q.2.2.2 - q.2.1) / Nat.gcd (q.1 - q.2.2.1) (q.2.2.2 - q.2.1)))
+  have hunpack : ∀ q ∈ oddCollisions X, OddPrimeLe X q.1 ∧ OddPrimeLe X q.2.1 ∧
+      OddPrimeLe X q.2.2.1 ∧ OddPrimeLe X q.2.2.2 ∧
+      q.1 ^ 2 + q.2.1 ^ 2 = q.2.2.1 ^ 2 + q.2.2.2 ^ 2 ∧
+      (q.2.2.1, q.2.2.2) ≠ (q.1, q.2.1) ∧ (q.2.2.1, q.2.2.2) ≠ (q.2.1, q.1) := by
+    intro q hq
+    obtain ⟨hr, pa, na, pb, nb, pc, nc, pd, nd, heq, h1, h2⟩ := Finset.mem_filter.mp hq
+    simp only [mem_product, mem_range] at hr
+    obtain ⟨la, lb, lc, ld⟩ := hr
+    exact ⟨⟨pa, na, by omega⟩, ⟨pb, nb, by omega⟩, ⟨pc, nc, by omega⟩, ⟨pd, nd, by omega⟩,
+      heq, h1, h2⟩
+  apply le_antisymm
+  · apply Finset.card_le_card_of_injOn G
+    · rintro ⟨g, u, v, h⟩ ht
+      have hm := (Finset.mem_filter.mp ht).2
+      obtain ⟨hg, hu, hv, hne, hcop, hlt1, hlt2, ⟨p1, hp1⟩, ⟨p4, hp4⟩, ho1, ho3, ho4, ho2⟩ := hm
+      change 0 < g at hg; change 0 < u at hu; change 0 < v at hv
+      change u ≠ v at hne; change Nat.Coprime u v at hcop
+      change g * u < v * h at hlt1; change g * v < u * h at hlt2
+      change g * u + v * h = 2 * p1 at hp1; change g * v + u * h = 2 * p4 at hp4
+      change OddPrimeLe X ((g * u + v * h) / 2) at ho1
+      change OddPrimeLe X ((v * h - g * u) / 2) at ho3
+      change OddPrimeLe X ((g * v + u * h) / 2) at ho4
+      change OddPrimeLe X ((u * h - g * v) / 2) at ho2
+      have hp3 : v * h - g * u = 2 * ((v * h - g * u) / 2) := by omega
+      have hp2 : u * h - g * v = 2 * ((u * h - g * v) / 2) := by omega
+      set q1 := (g * u + v * h) / 2
+      set q2 := (u * h - g * v) / 2
+      set q3 := (v * h - g * u) / 2
+      set q4 := (g * v + u * h) / 2
+      have hq1 : g * u + v * h = 2 * q1 := by omega
+      have hq4 : g * v + u * h = 2 * q4 := by omega
+      have heq : q1 ^ 2 + q2 ^ 2 = q3 ^ 2 + q4 ^ 2 := by
+        have h4 : 4 * (q1 ^ 2 + q2 ^ 2) = 4 * (q3 ^ 2 + q4 ^ 2) := by
+          calc 4 * (q1 ^ 2 + q2 ^ 2) = (2 * q1) ^ 2 + (2 * q2) ^ 2 := by ring
+            _ = (g * u + v * h) ^ 2 + (u * h - g * v) ^ 2 := by rw [← hq1, ← hp2]
+            _ = (v * h - g * u) ^ 2 + (g * v + u * h) ^ 2 := by
+                zify [hlt1.le, hlt2.le]; ring
+            _ = (2 * q3) ^ 2 + (2 * q4) ^ 2 := by rw [hp3, hq4]
+            _ = 4 * (q3 ^ 2 + q4 ^ 2) := by ring
+        omega
+      have hgu_pos : 0 < g * u := Nat.mul_pos hg hu
+      have hlt : q3 < q1 := by omega
+      have hnt1 : (q3, q4) ≠ (q1, q2) := by intro hc; simp only [Prod.mk.injEq] at hc; omega
+      have hnt2 : (q3, q4) ≠ (q2, q1) := by
+        intro hc; simp only [Prod.mk.injEq] at hc
+        have : g * u = g * v := by omega
+        have : u = v := Nat.eq_of_mul_eq_mul_left hg this
+        exact hne this
+      change (q1, q2, q3, q4) ∈ (oddCollisions X).filter (fun q => q.2.2.1 < q.1)
+      refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨?_, ho1.1, ho1.2.1, ho2.1, ho2.2.1,
+        ho3.1, ho3.2.1, ho4.1, ho4.2.1, heq, hnt1, hnt2⟩, hlt⟩
+      have := ho1.2.2; have := ho2.2.2; have := ho3.2.2; have := ho4.2.2
+      simp only [mem_product, mem_range]; omega
+    · rintro ⟨g, u, v, h⟩ ht ⟨g', u', v', h'⟩ ht' hG
+      have hm := (Finset.mem_filter.mp ht).2
+      obtain ⟨hg, hu, hv, hne, hcop, hlt1, hlt2, ⟨p1, hp1⟩, ⟨p4, hp4⟩, ho1, ho3, ho4, ho2⟩ := hm
+      change 0 < g at hg; change 0 < u at hu; change 0 < v at hv
+      change Nat.Coprime u v at hcop
+      change g * u < v * h at hlt1; change g * v < u * h at hlt2
+      change g * u + v * h = 2 * p1 at hp1; change g * v + u * h = 2 * p4 at hp4
+      have hm' := (Finset.mem_filter.mp ht').2
+      obtain ⟨hg', hu', hv', hne', hcop', hlt1', hlt2', ⟨p1', hp1'⟩, ⟨p4', hp4'⟩,
+        ho1', ho3', ho4', ho2'⟩ := hm'
+      change 0 < g' at hg'; change 0 < u' at hu'; change 0 < v' at hv'
+      change Nat.Coprime u' v' at hcop'
+      change g' * u' < v' * h' at hlt1'; change g' * v' < u' * h' at hlt2'
+      change g' * u' + v' * h' = 2 * p1' at hp1'; change g' * v' + u' * h' = 2 * p4' at hp4'
+      simp only [G, Prod.mk.injEq] at hG
+      obtain ⟨e1, e2, e3, e4⟩ := hG
+      have hgu : g * u = g' * u' := by omega
+      have hvh : v * h = v' * h' := by omega
+      have hgv : g * v = g' * v' := by omega
+      have huh : u * h = u' * h' := by omega
+      have hg_eq : g = Nat.gcd (g * u) (g * v) := by
+        rw [Nat.gcd_mul_left, hcop.gcd_eq_one, mul_one]
+      have hg'_eq : g' = Nat.gcd (g' * u') (g' * v') := by
+        rw [Nat.gcd_mul_left, hcop'.gcd_eq_one, mul_one]
+      have hgg' : g = g' := by rw [hg_eq, hgu, hgv, ← hg'_eq]
+      subst hgg'
+      have huu' : u = u' := Nat.eq_of_mul_eq_mul_left hg hgu
+      have hvv' : v = v' := Nat.eq_of_mul_eq_mul_left hg hgv
+      subst huu' hvv'
+      have hhh' : h = h' := Nat.eq_of_mul_eq_mul_left hv hvh
+      subst hhh'
+      rfl
+  · apply Finset.card_le_card_of_injOn F
+    · intro q hq
+      have hq := Finset.mem_filter.mp hq
+      obtain ⟨h1, h2, h3, h4, heq, -, hnt⟩ := hunpack _ hq.1
+      exact (param_mem X q.1 q.2.1 q.2.2.1 q.2.2.2 h1 h2 h3 h4 hq.2 heq hnt
+        (F q).1 (F q).2.1 (F q).2.2.1 (F q).2.2.2 rfl rfl rfl rfl).1
+    · intro q hq q' hq' hF
+      have hq := Finset.mem_filter.mp hq
+      have hq' := Finset.mem_filter.mp hq'
+      obtain ⟨h1, h2, h3, h4, heq, -, hnt⟩ := hunpack _ hq.1
+      obtain ⟨h1', h2', h3', h4', heq', -, hnt'⟩ := hunpack _ hq'.1
+      obtain ⟨-, e1, e2, e3, e4⟩ := param_mem X q.1 q.2.1 q.2.2.1 q.2.2.2 h1 h2 h3 h4 hq.2 heq
+        hnt (F q).1 (F q).2.1 (F q).2.2.1 (F q).2.2.2 rfl rfl rfl rfl
+      obtain ⟨-, e1', e2', e3', e4'⟩ := param_mem X q'.1 q'.2.1 q'.2.2.1 q'.2.2.2 h1' h2' h3'
+        h4' hq'.2 heq' hnt' (F q').1 (F q').2.1 (F q').2.2.1 (F q').2.2.2 rfl rfl rfl rfl
+      have hF' : F q = F q' := hF
+      rw [hF'] at e1 e2 e3 e4
+      obtain ⟨a, b, c, d⟩ := q
+      obtain ⟨a', b', c', d'⟩ := q'
+      simp only at e1 e2 e3 e4 e1' e2' e3' e4'
+      rw [← e1, ← e2, ← e3, ← e4, e1', e2', e3', e4']
+
+/-- Helper for Rieger page 95: for `n ≥ 16`, `Real.log n ≤ 4 * Real.log (Nat.sqrt n)`. -/
+theorem log_le_four_mul_log_sqrt {n : ℕ} (hn : 16 ≤ n) :
+    Real.log (n : ℝ) ≤ 4 * Real.log (Nat.sqrt n : ℝ) := by
+  set X := Nat.sqrt n
+  have hX4 : 4 ≤ X := by
+    rw [show 4 = Nat.sqrt 16 by norm_num]
+    exact Nat.sqrt_le_sqrt hn
+  have hlt : n < (X + 1) ^ 2 := Nat.lt_succ_sqrt' n
+  have hle : n ≤ (X ^ 2) ^ 2 := by
+    have h2 : X + 1 ≤ X ^ 2 := by nlinarith
+    exact hlt.le.trans (Nat.pow_le_pow_left h2 2)
+  have hle' : (n : ℝ) ≤ ((X : ℝ) ^ 2) ^ 2 := by exact_mod_cast hle
+  have hlog : Real.log (n : ℝ) ≤ Real.log (((X : ℝ) ^ 2) ^ 2) :=
+    Real.log_le_log (by positivity) hle'
+  rw [Real.log_pow, Real.log_pow] at hlog
+  push_cast at hlog
+  linarith
+
+/-- Helper for Rieger pages 95 and 96, displays 18 to 20: reducing the `X = Nat.sqrt n` bound in
+`paramQuads_bound` to the natural sieve scale `C * X ^ 2 / (Real.log X) ^ 3`. -/
+theorem paramQuads_bound_of_sqrt_bound
+    (h : ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →
+      ((paramQuads X).card : ℝ) ≤ C * (X : ℝ) ^ 2 / Real.log X ^ 3) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
+      ((paramQuads (Nat.sqrt n)).card : ℝ) ≤ K * (n : ℝ) / Real.log n ^ 3 := by
+  obtain ⟨C, hC, X₀, hX₀⟩ := h
+  refine ⟨64 * C, by positivity, max 16 (X₀ ^ 2), fun n hn => ?_⟩
+  set X := Nat.sqrt n
+  have hn16 : 16 ≤ n := le_of_max_le_left hn
+  have hnX0 : X₀ ^ 2 ≤ n := le_of_max_le_right hn
+  have hXX0 : X₀ ≤ X := Nat.le_sqrt.mpr (by ring_nf at hnX0 ⊢; exact hnX0)
+  have hX4 : 4 ≤ X := by
+    rw [show 4 = Nat.sqrt 16 by norm_num]
+    exact Nat.sqrt_le_sqrt hn16
+  have hX4R : (4 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX4
+  have hn16R : (16 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn16
+  have hlogX_pos : 0 < Real.log (X : ℝ) := Real.log_pos (by linarith)
+  have hlogn_pos : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)
+  have hlog_le : Real.log (n : ℝ) ≤ 4 * Real.log (X : ℝ) := log_le_four_mul_log_sqrt hn16
+  have hX2_le : (X : ℝ) ^ 2 ≤ (n : ℝ) := by exact_mod_cast Nat.sqrt_le' n
+  have hcard : ((paramQuads X).card : ℝ) ≤ C * (X : ℝ) ^ 2 / Real.log (X : ℝ) ^ 3 :=
+    hX₀ X hXX0
+  have hpow3 : Real.log (n : ℝ) ^ 3 ≤ (4 * Real.log (X : ℝ)) ^ 3 :=
+    pow_le_pow_left₀ hlogn_pos.le hlog_le 3
+  calc ((paramQuads X).card : ℝ)
+      ≤ C * (X : ℝ) ^ 2 / Real.log (X : ℝ) ^ 3 := hcard
+    _ ≤ C * (n : ℝ) / Real.log (X : ℝ) ^ 3 := by gcongr
+    _ = 64 * C * (n : ℝ) / (4 * Real.log (X : ℝ)) ^ 3 := by ring
+    _ ≤ 64 * C * (n : ℝ) / Real.log (n : ℝ) ^ 3 := by gcongr
+
 /-- LEAF: Rieger pages 95 and 96, displays 18 to 20. Class HARD. The parameterized count
 is `O(n / log³ n)` at `X = √n`: a sieve upper bound for the four linear forms in `g, h`
 for fixed `u, v`, then the average of the singular factors over `u, v`. -/
