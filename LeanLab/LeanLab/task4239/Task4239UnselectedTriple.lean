@@ -22,6 +22,8 @@ attribute [local instance] Classical.propDecidable
 CONDITIONAL ON the explicit Buchstab existence, Lemma 20 and Lemma 21 inputs through the region-2 prime window, which leaves the short window of Decomp578d.triple_domain_recip_le and so needs the rough number count, not a reciprocal sum bound. -/
 theorem triple_prime_sum_recip_le {Y : ℝ} {n : ℕ} (hY : 1 < Y) (hn : 2 * Y ≤ (n : ℝ)) :
     triplePrimeModelRest Y n ≤ restOne + restTwo + restThree := by
+  unfold triplePrimeModelRest
+  rw [Finset.mul_sum]
   sorry
 
 /-- The open leaf Feed565bD.triple_prime_sum_upper_rest follows from the leaf above: the asymptotic form only loses the epsilon and the height. -/
