@@ -386,6 +386,52 @@ integral, low window phi between 2 and 21 / 10. Class HARD. -/
 theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (21 / 10 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)) φ ≤ ((9342453 / 1000000000) : ℝ) := by
+  have hlopos : ∀ j, (0 : ℝ) < (r0j10_lo j : ℝ) := fun j => by
+    fin_cases j <;> norm_num [r0j10_lo]
+  have harg2 : ∀ x ∈ domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)),
+      (2 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+    intro x hx
+    have hx1 : (0 : ℝ) < x 1 := (hlopos 1).trans_le (hx.2 1).1
+    refine Task562.argument_ge_of_box (k := (1 : Fin 3)) (a := (2 : ℝ)) (P := (2 : ℝ))
+      (lo := fun j => (r0j10_lo j : ℝ)) (hi := fun j => (r0j10_hi j : ℝ))
+      (by norm_num) ⟨fun j => (hx.2 j).1, fun j => (hx.2 j).2⟩ hx1 hφ ?_
+    norm_num [r0j10_hi, Fin.sum_univ_three]
+  have hgI : IntegrableOn (fun x : Fin 3 → ℝ => 1 / ((∏ j, x j) * x 1))
+      (domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ))) volume := recip_integrable
+  have hfI : IntegrableOn (fun x : Fin 3 → ℝ => ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1))
+      (domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ))) volume :=
+    kernel_integrable_above_one hω _ _ φ hlopos (fun x hx => le_trans (by norm_num) (harg2 x hx))
+  have hpt : ∀ x ∈ domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)),
+      ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1) ≤
+        (567144 / 1000000 : ℝ) * (1 / ((∏ j, x j) * x 1)) := by
+    intro x hx
+    have hDp : (0 : ℝ) < (∏ j, x j) * x 1 := by
+      have hp : ∀ j, (0 : ℝ) < x j := fun j => (hlopos j).trans_le (hx.2 j).1
+      exact mul_pos (prod_pos fun j _ => hp j) (hp 1)
+    have hc := Wu04Buchstab.buchstab_le_567144 hω (harg2 x hx)
+    have hcoe : (567144 / 1000000 : ℝ) * (1 / ((∏ j, x j) * x 1)) =
+        (567144 / 1000000 : ℝ) / ((∏ j, x j) * x 1) := by field_simp
+    rw [hcoe]
+    exact div_le_div_of_nonneg_right hc hDp.le
+  have hRint : IntegrableOn (fun x : Fin 3 → ℝ =>
+      (567144 / 1000000 : ℝ) * (1 / ((∏ j, x j) * x 1)))
+      (domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ))) volume :=
+    hgI.const_mul _
+  have hmono := setIntegral_mono_on hfI hRint
+    (Wu04I1.domain_isCompact _ _).isClosed.measurableSet hpt
+  have hmul : (∫ x in domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)),
+      (567144 / 1000000 : ℝ) * (1 / ((∏ j, x j) * x 1))) =
+      (567144 / 1000000 : ℝ) * (∫ x in domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)),
+        1 / ((∏ j, x j) * x 1)) :=
+    MeasureTheory.integral_const_mul _ _
+  have hM := recip_integral_le
+  have hcoarse : (∫ x in domain (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)),
+        ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)) ≤
+      (567144 / 1000000 : ℝ) *
+        ((28115168055807306195501361370824709393345950877 : ℝ) /
+          1698121333462368779596680399144727984510051240000) := by
+    rw [hmul] at hmono
+    exact hmono.trans (mul_le_mul_of_nonneg_left hM (by norm_num))
   sorry
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,10, Table 1 row 1 page 30, numerical maximisation of the Buchstab
