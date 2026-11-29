@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.BookZeroS1127c
+import LeanLab.HelfgottMajor.SPLIT_S1_digamma_stirling6
 import Mathlib
 
 /-!
@@ -8,7 +9,8 @@ Source: Helfgott, book draft Part I, page 73, Stirling 3.41, used in its differe
 Stirling series for digamma, DLMF 5.11.2: psi of z = log z - 1/2z - 1/12z^2 + 1/120z^4 - 1/252z^6
 + O of z to the minus 8.
 
-One LEAF, `digamma_stirling6`, the series with an explicit remainder 0.005/s^8 at z = 1/4 + is,
+One former LEAF, `digamma_stirling6`, PROVED burst-20261129 S1 from
+`SPLIT_S1_digamma_stirling6.digamma_stirling6_of`, the series with an explicit remainder 0.005/s^8 at z = 1/4 + is,
 s at least 7. Class HARD: the DLMF 5.11.ii remainder bounds carry a factor that grows as z nears
 the imaginary axis, so the bound must come from the Binet formula `Prep1122BinetSplit.binet_formula`
 with care near u = s. mpmath: the remainder times abs z to the 8 is 0.004330 at s = 7, 0.004244 at
@@ -24,7 +26,8 @@ AI wrote this Lean code. Binary Goldbach is open.
 namespace LeanLab.HelfgottMajor.BookZeroS1127d
 open Complex Filter Topology
 
-/-- LEAF: Stirling series for digamma, DLMF 5.11.2 to the term 1/252 z^6, the differentiated
+/-- PROVED, formerly a LEAF, burst-20261129 S1, by `SPLIT_S1_digamma_stirling6.digamma_stirling6_of`:
+Stirling series for digamma, DLMF 5.11.2 to the term 1/252 z^6, the differentiated
 Stirling 3.41 of book Part I page 73, at z = 1/4 + is with s at least 7: the remainder has norm at
 most 0.005 over s to the 8. Class HARD, see the module doc; numerically about 0.0043 over abs z
 to the 8, and abs z is at least s. -/
@@ -33,7 +36,7 @@ theorem digamma_stirling6 {s : ℝ} (hs : 7 ≤ s) :
       1 / (12 * (1 / 4 + (s : ℂ) * I) ^ 2) + 1 / (120 * (1 / 4 + (s : ℂ) * I) ^ 4) -
       1 / (252 * (1 / 4 + (s : ℂ) * I) ^ 6) - logDeriv Complex.Gamma (1 / 4 + (s : ℂ) * I)‖ ≤
       0.005 / s ^ 8 := by
-  sorry
+  exact LeanLab.HelfgottMajor.SPLIT_S1_digamma_stirling6.digamma_stirling6_of hs
 
 /-- The rational remainder: the Stirling terms in closed form at z = 1/4 + is, minus the target
 log s - 1/96 s^2, are -n of s^2 over 322560 s^4 (16 s^2 + 1)^6, at most 0.0006/s^4 for s at least 7. -/

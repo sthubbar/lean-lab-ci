@@ -26,6 +26,20 @@ DQLowerExceptionalMeanSquareDecisions, whose definitions `lowerG`, `perronW`, `p
 to `lowerShortWeight`. The four short helper lemmas below repeat helpers of LowerShortMeanSquare
 for a general family, because that module was not in the build cache of this burst.
 
+DISCLOSURE, added by S2-24b after review. `route1129_condition_iv_specific` below has exactly the
+statement and hypotheses of `upslack_short_mean_square` of Prep1121UpslackRoute, already on main,
+which main reaches from five open leaves: `upslack_principal_mean_square` in Prep1121UpslackRoute
+and `upslack_piece_g_mean_square`, `upslack_piece_h_mean_square`, `upslack_piece_j_mean_square`,
+`upslack_piece_kept_mean_square` in Prep1121UpslackLemma29; `upslack_nonprincipal_transfer` is
+proved there. So this theorem is a second, coarser route to a clause main already has, not a new
+clause. Also the LEAF `route1129_leaf_518` is coarser than main: at a non principal character
+`δχ = 0` and its bound is `upslack_nonprincipal_mean_square_split` of Prep1121UpslackLemma29.
+Route1129Leaf518Principal reduces it to the principal character alone,
+`route1129_leaf_518_principal`, and proves main's open leaf `upslack_principal_mean_square` from
+that leaf with `route1129_leaf_523` and `route1129_leaf_522`. Wording: the two assemblies below
+depend on sorryAx through the three LEAF statements, so they are CONDITIONAL on the leaves, not
+PROVED.
+
 New file, three new definitions, no existing statement touched.
 AI wrote the Lean code. Goldbach is open.
 -/
@@ -47,7 +61,7 @@ noncomputable def route1129G (ε : ℝ) (b : ℝ → ℕ → ℝ) (x : ℝ) (q :
 
 /-- P0069 page 43, Lemma 29, `W(y, z) = (1/2πi) ∫_{1/2-iT0}^{1/2+iT0} G(s, χ0)
 ((y + yz)^s - y^s) / s ds`, written with `s = 1/2 + it`, so `ds = i dt`, and
-`T0 = exp(L^(1/3))`, `L = log x`, from page 22. The upper analogue of `perronW`. -/
+`T0 = exp(L^(1/3))`, `L = log x`, from printed page 23. The upper analogue of `perronW`. -/
 noncomputable def route1129W (ε : ℝ) (b : ℝ → ℕ → ℝ) (x : ℝ) (q : ℕ) (y z : ℝ) : ℂ :=
   ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
     ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
@@ -370,9 +384,9 @@ theorem route1129_leaf_522
 /-- P0069 page 52, last line, "Now (1.9) follows from (5.18), (5.23) and (5.22)", read for b1 as
 page 53 instructs: condition iv, display 1.9 on page 3, for the specific upper family
 `(v / D) b1`, in the same shape as `upslack_short_mean_square` and as the mean square clause of
-`leaf_upper_mean_square_of_distribution`. The exceptional set is the one of 5.18. PROVED from the
-three LEAF statements above, with no sorry of its own; CONDITIONAL on them and on the cited
-Theorem 4 and Lemma 9. -/
+`leaf_upper_mean_square_of_distribution`. The exceptional set is the one of 5.18. No sorry of
+its own; CONDITIONAL on the three LEAF statements above and on the cited Theorem 4 and Lemma 9.
+Same statement as `upslack_short_mean_square` on main, see the DISCLOSURE in the header. -/
 theorem route1129_condition_iv_specific
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c K : ℝ}
@@ -393,8 +407,8 @@ theorem route1129_condition_iv_specific
 
 /-- The same clause at the density of the parent leaf `leaf_upper_mean_square_of_distribution`,
 `ω(1/c4)/c4` plus the deleted integral, plus a slack `δ`: the instance `v = v1 + δ` of
-`route1129_condition_iv_specific`, the shape used by `upslack_route_assembly`. PROVED from the
-three LEAF statements. -/
+`route1129_condition_iv_specific`, the shape used by `upslack_route_assembly`. CONDITIONAL on
+the three LEAF statements. -/
 theorem route1129_condition_iv_parent_density
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) (ω : ℝ → ℝ)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (δ : ℝ) {D : ℝ → ℕ → ℝ} {c K : ℝ}
