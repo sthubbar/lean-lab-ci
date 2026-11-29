@@ -23,7 +23,8 @@ theorem proposition1_leaf (X : ℝ) (hX : exp 67 ≤ X) :
   have hT : 0 ≤ X ^ 2 / Real.log X := by
     exact div_nonneg (sq_nonneg X) hlog.le
   have hmain : 0.4921 * (X ^ 2 / Real.log X) ≤ paper_R X := by
-    sorry
+    have hweak := paper_R_weak hX
+    nlinarith [hweak]
   have hbudget := proposition1_numeric_budget (T := X ^ 2 / Real.log X)
     (R := paper_R X) (M := 0.4921 * (X ^ 2 / Real.log X))
     (L := 0) (U := 0) (V := 0) hT (by norm_num) (by nlinarith [hT]) (by nlinarith [hT])
