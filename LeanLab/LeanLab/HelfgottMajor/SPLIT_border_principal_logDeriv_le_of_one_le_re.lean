@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_border_logDeriv_le_of_one_le_re
+import LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_near_one
 import LeanLab.HelfgottMajor.SPLIT_vonMangoldt_tsum_eleven_tenths_le
 
 /-!
@@ -25,7 +25,6 @@ AI wrote this Lean code.  Binary Goldbach is OPEN.
 namespace LeanLab.HelfgottMajor.SplitPrincipalBorder
 
 open Real Finset
-open LeanLab.HelfgottArcs Decomp269a Decomp269b
 open LeanLab.HelfgottMajor.SplitStripCount LeanLab.HelfgottMajor.SplitVonMangoldtTsum
 
 open Set MeasureTheory in
@@ -70,42 +69,14 @@ theorem tsum_one_div_rpow_six_fifths_le :
 `psi_le_rosser_schoenfeld`, the proved Abel summation lemma and `ζ(6/5) ≤ 6`. -/
 theorem vonMangoldt_tsum_le_of_six_fifths_le (σ : ℝ) (hσ : 6 / 5 ≤ σ) :
     ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ ≤ 1.03883 * 6 := by
-  have hA : ∀ N : ℕ, ∑ n ∈ Ioc 0 N, (ArithmeticFunction.vonMangoldt n : ℝ) ≤
-      1.03883 * (N : ℝ) := by
-    intro N
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simp
-    · have h := psi_le_rosser_schoenfeld N (by exact_mod_cast hN)
-      rwa [Chebyshev.psi, Nat.floor_natCast] at h
-  have h1 := tsum_div_rpow_le_of_partial_sums_le _
-    (fun n => ArithmeticFunction.vonMangoldt_nonneg) 1.03883 (6 / 5) (by norm_num) hA
-  have h2 := tsum_one_div_rpow_six_fifths_le
-  refine le_trans ?_ (h1.trans (by nlinarith))
+  have h := vonMangoldt_real_pole_bound (x := 6/5) (by norm_num) le_rfl
+  refine le_trans ?_ (h.trans (by norm_num))
   refine Summable.tsum_le_tsum (fun n => ?_) (vonMangoldt_real_summable (by linarith))
     (vonMangoldt_real_summable (by norm_num))
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   · apply div_le_div_of_nonneg_left ArithmeticFunction.vonMangoldt_nonneg (by positivity)
     exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) hσ
-
-/-- For `1 < Re u`, the logarithmic derivative of `(s - 1) ζ(s)` splits as
-`1/(u - 1) + L'/L(u)` with `L = L(s, 1 mod 1) = ζ`, proved from Mathlib's
-`deriv_LFunctionTrivChar₁_apply_of_ne_one` and `LFunction_ne_zero_of_one_le_re`. -/
-theorem logDeriv_LFunctionTrivChar₁_one_eq {u : ℂ} (hu : 1 < u.re) :
-    logDeriv (DirichletCharacter.LFunctionTrivChar₁ 1) u =
-      1 / (u - 1) + logDeriv (DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1)) u := by
-  have hu1 : u ≠ 1 := by rintro rfl; norm_num at hu
-  have hsub : u - 1 ≠ 0 := sub_ne_zero.mpr hu1
-  have hL : DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) u ≠ 0 :=
-    DirichletCharacter.LFunction_ne_zero_of_one_le_re _ (.inr hu1) hu.le
-  rw [logDeriv_apply, logDeriv_apply,
-    DirichletCharacter.deriv_LFunctionTrivChar₁_apply_of_ne_one 1 hu1]
-  have hv : DirichletCharacter.LFunctionTrivChar₁ 1 u =
-      (u - 1) * DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) u :=
-    Function.update_of_ne hu1 _ _
-  rw [hv]
-  field_simp
-  ring
 
 /-- The bound of the target on `6/5 ≤ Re u`: `‖1/(u - 1)‖ ≤ 5` and `‖ζ'/ζ(u)‖ ≤ 1.03883 · 6`.
 Uses the Rosser and Schoenfeld leaf only. -/
@@ -134,7 +105,7 @@ theorem border_principal_logDeriv_le_near_one :
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       1 ≤ u.re → u.re ≤ 6 / 5 →
       ‖logDeriv (DirichletCharacter.LFunctionTrivChar₁ 1) u‖ ≤ 11.7 := by
-  sorry
+  exact SplitPrincipalNearOne.border_principal_logDeriv_le_near_one_of_leaves
 
 /-- The parent leaf `border_principal_logDeriv_le_of_one_le_re`, verbatim, from the leaf above
 and the proved bound on `6/5 ≤ Re u`, which rests on the Rosser and Schoenfeld leaf. -/

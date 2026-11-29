@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_tail_neg_digamma_stirling_five_half
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_sq_long
 import LeanLab.HelfgottMajor.SPLIT_tail_neg_digamma_stirling_five_half
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos

@@ -1,10 +1,11 @@
+import LeanLab.HelfgottMajor.PVTailWire1122
 import Mathlib
 
 /-!
 Route burst 2026-11-15, step gaussian_explicit_estimate p5, a repair of the rejected p4 branch.
 P0014 Helfgott, Major arcs for Goldbach's problem, page 36, display 4.20: the explicit
 Pólya-Vinogradov inequality for M(q), the largest absolute value of a partial sum of χ(m).
-The paper states display 4.20 without proof, so it is a citation wall and is not split: CITED-LEFT.
+The proof uses the even and odd character bounds of Pomerance.
 This file holds that one LEAF and nothing else. No definition is made: M(q) is written out as
 the supremum over n of the norm of the sum of χ(m) for m from 1 to n.
 AI wrote this Lean code. Binary Goldbach is open.
@@ -14,7 +15,7 @@ namespace LeanLab.HelfgottMajor.PolyaVinogradov123
 open Real
 
 /-- LEAF: P0014 display 4.20, page 36, the explicit Pólya-Vinogradov inequality for a primitive
-character modulo q above 1. CITED-LEFT, the paper states it without proof.
+character modulo q above 1. The paper states it without proof. The proof below uses the two parity bounds.
 QUESTION, typographical: both cases are printed with χ(−1) = 1; the second case is read here as
 χ(−1) different from 1, that is χ odd. -/
 theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
@@ -24,6 +25,14 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
         2 / π ^ 2 * sqrt q * log q + 4 / π ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q
       else
         1 / (2 * π) * sqrt q * log q + 1 / π * sqrt q * log (log q) + sqrt q := by
-  sorry
+  exact PVTailWire1122.polya_vinogradov_4_20 χ hχ hq
+
+example : type_of% @PV420Split1122.polya_vinogradov_4_20 = type_of% @polya_vinogradov_4_20 := rfl
+
+example : type_of% @PVLemmasWire1122.polya_vinogradov_4_20 = type_of% @polya_vinogradov_4_20 := rfl
+
+example : type_of% @PV420Wire1122.polya_vinogradov_4_20 = type_of% @polya_vinogradov_4_20 := rfl
+
+example : type_of% @PVTailWire1122.polya_vinogradov_4_20 = type_of% @polya_vinogradov_4_20 := rfl
 
 end LeanLab.HelfgottMajor.PolyaVinogradov123

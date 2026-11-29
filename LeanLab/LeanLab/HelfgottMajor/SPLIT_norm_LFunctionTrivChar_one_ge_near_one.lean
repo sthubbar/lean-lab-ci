@@ -1,3 +1,4 @@
+import LeanLab.PNTPort.StrongPNT.ZetaBounds
 import LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_near_one
 
 /-!
@@ -37,7 +38,39 @@ theorem riemannZeta_eq_euler_maclaurin (N : ℕ) (hN : 1 ≤ N) {s : ℂ} (hs : 
     (hs1 : s ≠ 1) :
     riemannZeta s = (∑ n ∈ Finset.Icc (1 : ℕ) N, 1 / (n : ℂ) ^ s) + (N : ℂ) ^ (1 - s) / (s - 1) -
       s * ∫ x in Set.Ioi (N : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-s - 1) := by
-  sorry
+  have hpos : 0 < (N:ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hs0 : s ≠ 0 := by intro h; simp [h] at hs
+  have he : (-s-1).re < -1 := by simp; linarith
+  let W (x : ℝ) := (x:ℂ)^(-s-1)
+  have hw : IntegrableOn W (Set.Ioi (N:ℝ)) := integrableOn_Ioi_cpow_of_lt he hpos
+  have hf : IntegrableOn (fun x : ℝ => ((Int.fract x : ℝ) : ℂ)*W x) (Set.Ioi (N:ℝ)) := by
+    apply Integrable.mono' hw.norm
+    · exact ((Complex.measurable_ofReal.comp measurable_fract).mul
+        (Complex.measurable_ofReal.pow_const _)).aestronglyMeasurable
+    · filter_upwards with x
+      simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Int.fract_nonneg _)]
+      exact mul_le_of_le_one_left (norm_nonneg _) (Int.fract_lt_one _).le
+  have hi : ∫ x in Set.Ioi (N:ℝ), W x = (N:ℂ)^(-s) / s := by
+    unfold W
+    rw [integral_Ioi_cpow_of_lt he hpos]
+    simp
+  have hsums : Finset.range (N+1) = insert 0 (Finset.Icc 1 N) := by
+    ext n
+    simp
+    omega
+  rw [← Zeta0EqZeta (by omega : 0 < N) hs hs1, riemannZeta0_apply, hsums,
+    Finset.sum_insert (by simp), Nat.cast_zero, Complex.zero_cpow hs0, div_zero, zero_add]
+  have heq : ∀ x : ℝ, (⌊x⌋ + 1 / 2 - x : ℂ) * (x:ℂ)^(-(s+1)) =
+      (1/2:ℂ)*W x - ((Int.fract x : ℝ):ℂ)*W x := by
+    intro x
+    simp only [W, Int.fract, Complex.ofReal_sub, Complex.ofReal_intCast, neg_add_rev]
+    ring_nf
+  simp_rw [heq]
+  rw [integral_sub (hw.const_mul _) hf, integral_const_mul, hi]
+  change _ = _ + _ - s * ∫ x in Set.Ioi (N:ℝ), ((Int.fract x : ℝ):ℂ)*W x
+  rw [show 1-s = -(s-1) by ring]
+  field_simp
+  ring
 
 /-- LEAF: the tail integral of the Euler Maclaurin formula is at most `N^{-σ}/σ` in norm, since
 `0 ≤ {x} < 1` and `∫_N^∞ x^{-σ-1} dx = N^{-σ}/σ`, Titchmarsh section 2.1.  EASY. -/

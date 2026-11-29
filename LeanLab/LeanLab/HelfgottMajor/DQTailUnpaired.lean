@@ -1,7 +1,7 @@
 import LeanLab.HelfgottMajor.Gaussian123Base
 import LeanLab.HelfgottMajor.MainHyps123
 import LeanLab.HelfgottMajor.MainTail123
-import LeanLab.HelfgottMajor.DQTailCountSplit
+import LeanLab.HelfgottMajor.TailIntegral123
 
 /-!
 Design queue Q1, run 20261124T0803Z-14981, 2026-11-24. P0014, Helfgott, Major arcs for
@@ -32,8 +32,7 @@ ratio 0.302. The true two sided Mellin mass is 3.2149e-69 against the restated b
 
 Status: `two_sided_envelope_count_le` was the one new LEAF and is now PROVED inside this
 file, by Stieltjes summation against the two sided count with the integration by parts done
-outright. That proof does not use the two LEAFs of `DQTailCountSplit`, which the file still
-imports, and the theorem depends on no axiom beyond propext, Classical.choice and Quot.sound.
+outright. The proof uses Tonelli and integration by parts directly.
 The reduction `tail_mass_bound_unpaired_of_count` is PROVED from it as a hypothesis. The
 restated step `tail_mass_bound_unpaired` is assembled from the two.
 
@@ -1050,82 +1049,25 @@ private theorem measurable_tailCount {q : ℕ} [NeZero q] (χ : DirichletCharact
       exact h2
   exact hmono.measurable
 
-/-- PROVED. The counting step of P0014 Lemma 4.5 on page 41, displays 4.33 to 4.35, done
-without the pairing of display 4.33 and with the boundary term that page 38 drops.
-CONDITIONAL ON hB, the book zero count of display 4.26 on page 38 in the one sided half
-weighted form of book page 431. The sum over all zeros of the L function of chi above
-height T on both sides, each weighted by its multiplicity times the two branch envelope, is
-at most twice the two tail integrals plus 4 times the envelope at T times bookError at T.
-Proof route: the two sided count N of t is within twice bookError of twice bookMain for t at
-least 1. Stieltjes summation of the decreasing envelope f gives the sum as minus f of T
-times N of T minus the integral of f prime times N. Bound N of T from below and N of t from
-above, then integrate the error part by parts: the derivative of bookMain is the log part of
-countDensity and the derivative of bookError is 0.15 over t, below the 1 over 4t of
-countDensity. The two boundary pieces give 4 times f of T times bookError of T.
-Numeric screen at q equal to 1, T equal to 200, shift 0: left side 9.4286e-14, right side
-3.1244e-13.
-Done along the third route, in the private lemmas above this point, about one thousand
-lines. The envelope is continuous, its two branches have the stated derivatives, it equals
-the tail integral of its own decay rate, and both branches weighted by the count density are
-integrable on the tail. The two sided count cut at height s is the finset difference of the
-two strip counts, so it is measurable and monotone in s, and it is within twice bookError of
-twice bookMain by `MainTail123.zero_count_two_sided_of_book`. The Stieltjes summation is then
-one integration by parts of the envelope against the tail main term, with the boundary at T
-and the decay of the envelope times the tail main term to zero at infinity. -/
-theorem two_sided_envelope_count_le (hB : MainHyps123.BookZeroCount)
-    (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (δ T : ℝ)
-    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
-    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-        0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
-        (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
-          (exp (-0.1598 * |ρ.val.im|) +
-            if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) ≤
-      2 * (TailIntegral123.expTailIntegral q T +
-        TailIntegral123.gaussianTailIntegral q δ T) +
-      4 * branchEnv δ T * ZeroCount1623.bookError q T := by
+/-- Integration by parts for the smooth count majorant, including its lower boundary term.
+P0014 pages 41 and 42, displays 4.36 and 4.40. -/
+theorem integrated_count_majorant (q : ℕ) [NeZero q] (δ T : ℝ) (hT100 : 100 ≤ T) :
+    let rate := fun s => 0.1598 * exp (-0.1598 * s) +
+      if δ = 0 then 0 else (0.213 / (π * |δ|) ^ 2) * (s * exp (-0.1065 * (s / (π * |δ|)) ^ 2))
+    let weight := fun s => 2 * (ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T +
+      (1/4) * (Real.log s - Real.log T)) + 4 * ZeroCount1623.bookError q T
+    MeasureTheory.IntegrableOn (fun s => rate s * weight s) (Set.Ioi T) ∧
+      (∫ s in Set.Ioi T, rate s * weight s) =
+        2 * (TailIntegral123.expTailIntegral q T + TailIntegral123.gaussianTailIntegral q δ T) +
+          4 * branchEnv δ T * ZeroCount1623.bookError q T := by
   classical
-  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
-  have hT1 : (1:ℝ) ≤ T := by linarith
-  have hT0 : (0:ℝ) < T := by linarith
-  have hsum : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|} =>
-      (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
-        (exp (-0.1598 * |ρ.val.im|) +
-          if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) :=
-    tail_envelope_summable_of_shell_count χ δ T (2 * (q:ℝ) + 18) hT1
-      (MainTail123.tail_shell_count_le_quadratic_of_book hB χ hχ T)
+  have hT0 : 0 < T := by linarith
   set hfun : ℝ → ℝ := fun s => 0.1598 * exp (-0.1598 * s) +
     if δ = 0 then 0 else (0.213 / (π * |δ|) ^ 2) * (s * exp (-0.1065 * (s / (π * |δ|)) ^ 2))
     with hhfun
   set V : ℝ → ℝ := fun s => ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T +
     (1/4) * (Real.log s - Real.log T) with hV
   set c : ℝ := ZeroCount1623.bookError q T with hc
-  set Nind : ℝ → ℝ := fun s => ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
-    (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
-      (if |ρ.val.im| ≤ s then 1 else 0) with hNind
-  have habel : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-        0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
-        (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
-          (exp (-0.1598 * |ρ.val.im|) +
-            if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) =
-      ∫ s in Set.Ioi T, hfun s * Nind s := by
-    have h1 := envelope_sum_eq_integral (q := q) χ δ T hT100 hsum
-    rw [show (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-          0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
-          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
-            (exp (-0.1598 * |ρ.val.im|) +
-              if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) =
-        ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-          0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
-          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) * branchEnv δ ρ.val.im
-        from tsum_congr (fun ρ => by simp [branchEnv])]
-    exact h1
-  have hfun_nn : ∀ s ∈ Set.Ioi T, 0 ≤ hfun s := by
-    intro s hs
-    have hs0 : (0:ℝ) < s := lt_of_lt_of_le hT0 hs.le
-    have h := envDecay_nonneg δ hs0.le
-    simpa [hhfun] using h
   have hint_h : MeasureTheory.IntegrableOn hfun (Set.Ioi T) MeasureTheory.volume := by
     have := integrableOn_envDecay (δ := δ) hT0
     simpa [hhfun] using this
@@ -1140,42 +1082,6 @@ theorem two_sided_envelope_count_le (hB : MainHyps123.BookZeroCount)
       ((hint_hV.const_mul 2).add (hint_h.const_mul (4 * c)))
     refine h2.congr_fun (fun s hs => ?_) measurableSet_Ioi
     ring
-  have hNle : ∀ s ∈ Set.Ioi T, Nind s ≤ 2 * V s + 4 * c := by
-    intro s hs
-    have hsT : T ≤ s := hs.le
-    have h1 := count_indicator_le hB χ hχ hT1 hsT
-    have h2 := countBound_le_bookTail (q := q) hT100 hsT
-    have h2' : 2 * (ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T) +
-        2 * (ZeroCount1623.bookError q s + ZeroCount1623.bookError q T)
-        ≤ 2 * V s + 4 * c := by
-      have hval : 2 * V s + 4 * c = 2 * (ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T +
-          (1/4) * (Real.log s - Real.log T)) + 4 * ZeroCount1623.bookError q T := by
-        simp only [hV, hc]
-      rw [hval]
-      exact h2
-    exact le_trans h1 h2'
-  have hNmeas : Measurable Nind := measurable_tailCount (q := q) χ T
-  have hfun_meas : Measurable hfun := by
-    simp only [hhfun]
-    measurability
-  have hint_hN : MeasureTheory.IntegrableOn (fun s => hfun s * Nind s) (Set.Ioi T)
-      MeasureTheory.volume := by
-    refine MeasureTheory.Integrable.mono hint_hB (hfun_meas.mul hNmeas).aestronglyMeasurable ?_
-    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with s hs
-    have hh0 : 0 ≤ hfun s := hfun_nn s hs
-    have hle := hNle s hs
-    have hN0 : 0 ≤ Nind s := by
-      refine tsum_nonneg (fun ρ => ?_)
-      refine mul_nonneg (Nat.cast_nonneg _) ?_
-      split_ifs <;> norm_num
-    have hB0 : 0 ≤ 2 * V s + 4 * c := le_trans hN0 hle
-    rw [Real.norm_of_nonneg (mul_nonneg hh0 hN0),
-      Real.norm_of_nonneg (mul_nonneg hh0 hB0)]
-    exact mul_le_mul_of_nonneg_left hle hh0
-  have hstep1 : ∫ s in Set.Ioi T, hfun s * Nind s ≤ ∫ s in Set.Ioi T, hfun s * (2 * V s + 4 * c) := by
-    refine MeasureTheory.integral_mono_ae hint_hN hint_hB ?_
-    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with s hs
-    exact mul_le_mul_of_nonneg_left (hNle s hs) (hfun_nn s hs)
   have hstep2 : ∫ s in Set.Ioi T, hfun s * (2 * V s + 4 * c) =
       2 * (∫ s in Set.Ioi T, hfun s * V s) + 4 * c * ∫ s in Set.Ioi T, hfun s := by
     have hcongr : (fun s => hfun s * (2 * V s + 4 * c)) =
@@ -1296,15 +1202,129 @@ theorem two_sided_envelope_count_le (hB : MainHyps123.BookZeroCount)
   have hstep5 : ∫ s in Set.Ioi T, hfun s = branchEnv δ T := by
     have h := branchEnv_eq_integral (δ := δ) hT0
     simpa [hhfun] using h.symm
+  refine ⟨hint_hB, ?_⟩
+  change (∫ s in Set.Ioi T, hfun s * (2 * V s + 4 * c)) = _
+  rw [hstep2, hstep3, hstep4, hstep5]
+  simp only [hc]
+  ring
+
+/-- PROVED. The counting step of P0014 Lemma 4.5 on page 41, displays 4.33 to 4.35, done
+without the pairing of display 4.33 and with the boundary term that page 38 drops.
+CONDITIONAL ON hB, the book zero count of display 4.26 on page 38 in the one sided half
+weighted form of book page 431. The sum over all zeros of the L function of chi above
+height T on both sides, each weighted by its multiplicity times the two branch envelope, is
+at most twice the two tail integrals plus 4 times the envelope at T times bookError at T.
+Proof route: the two sided count N of t is within twice bookError of twice bookMain for t at
+least 1. Stieltjes summation of the decreasing envelope f gives the sum as minus f of T
+times N of T minus the integral of f prime times N. Bound N of T from below and N of t from
+above, then integrate the error part by parts: the derivative of bookMain is the log part of
+countDensity and the derivative of bookError is 0.15 over t, below the 1 over 4t of
+countDensity. The two boundary pieces give 4 times f of T times bookError of T.
+Numeric screen at q equal to 1, T equal to 200, shift 0: left side 9.4286e-14, right side
+3.1244e-13.
+Done along the third route, in the private lemmas above this point, about one thousand
+lines. The envelope is continuous, its two branches have the stated derivatives, it equals
+the tail integral of its own decay rate, and both branches weighted by the count density are
+integrable on the tail. The two sided count cut at height s is the finset difference of the
+two strip counts, so it is measurable and monotone in s, and it is within twice bookError of
+twice bookMain by `MainTail123.zero_count_two_sided_of_book`. The Stieltjes summation is then
+one integration by parts of the envelope against the tail main term, with the boundary at T
+and the decay of the envelope times the tail main term to zero at infinity. -/
+theorem two_sided_envelope_count_le (hB : MainHyps123.BookZeroCount)
+    (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (δ T : ℝ)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
+        (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          (exp (-0.1598 * |ρ.val.im|) +
+            if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) ≤
+      2 * (TailIntegral123.expTailIntegral q T +
+        TailIntegral123.gaussianTailIntegral q δ T) +
+      4 * branchEnv δ T * ZeroCount1623.bookError q T := by
+  classical
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hT1 : (1:ℝ) ≤ T := by linarith
+  have hT0 : (0:ℝ) < T := by linarith
+  have hsum : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|} =>
+      (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+        (exp (-0.1598 * |ρ.val.im|) +
+          if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) :=
+    tail_envelope_summable_of_shell_count χ δ T (2 * (q:ℝ) + 18) hT1
+      (MainTail123.tail_shell_count_le_quadratic_of_book hB χ hχ T)
+  set hfun : ℝ → ℝ := fun s => 0.1598 * exp (-0.1598 * s) +
+    if δ = 0 then 0 else (0.213 / (π * |δ|) ^ 2) * (s * exp (-0.1065 * (s / (π * |δ|)) ^ 2))
+    with hhfun
+  set V : ℝ → ℝ := fun s => ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T +
+    (1/4) * (Real.log s - Real.log T) with hV
+  set c : ℝ := ZeroCount1623.bookError q T with hc
+  set Nind : ℝ → ℝ := fun s => ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
+    (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+      (if |ρ.val.im| ≤ s then 1 else 0) with hNind
+  have habel : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
+        (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          (exp (-0.1598 * |ρ.val.im|) +
+            if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) =
+      ∫ s in Set.Ioi T, hfun s * Nind s := by
+    have h1 := envelope_sum_eq_integral (q := q) χ δ T hT100 hsum
+    rw [show (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
+          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+            (exp (-0.1598 * |ρ.val.im|) +
+              if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) =
+        ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
+          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) * branchEnv δ ρ.val.im
+        from tsum_congr (fun ρ => by simp [branchEnv])]
+    exact h1
+  have hfun_nn : ∀ s ∈ Set.Ioi T, 0 ≤ hfun s := by
+    intro s hs
+    have hs0 : (0:ℝ) < s := lt_of_lt_of_le hT0 hs.le
+    have h := envDecay_nonneg δ hs0.le
+    simpa [hhfun] using h
+  have hmajor := integrated_count_majorant q δ T hT100
+  have hint_hB : MeasureTheory.IntegrableOn (fun s => hfun s * (2 * V s + 4 * c)) (Set.Ioi T) :=
+    hmajor.1
+  have hNle : ∀ s ∈ Set.Ioi T, Nind s ≤ 2 * V s + 4 * c := by
+    intro s hs
+    have hsT : T ≤ s := hs.le
+    have h1 := count_indicator_le hB χ hχ hT1 hsT
+    have h2 := countBound_le_bookTail (q := q) hT100 hsT
+    have h2' : 2 * (ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T) +
+        2 * (ZeroCount1623.bookError q s + ZeroCount1623.bookError q T)
+        ≤ 2 * V s + 4 * c := by
+      have hval : 2 * V s + 4 * c = 2 * (ZeroCount1623.bookMain q s - ZeroCount1623.bookMain q T +
+          (1/4) * (Real.log s - Real.log T)) + 4 * ZeroCount1623.bookError q T := by
+        simp only [hV, hc]
+      rw [hval]
+      exact h2
+    exact le_trans h1 h2'
+  have hNmeas : Measurable Nind := measurable_tailCount (q := q) χ T
+  have hfun_meas : Measurable hfun := by
+    simp only [hhfun]
+    measurability
+  have hint_hN : MeasureTheory.IntegrableOn (fun s => hfun s * Nind s) (Set.Ioi T)
+      MeasureTheory.volume := by
+    refine MeasureTheory.Integrable.mono hint_hB (hfun_meas.mul hNmeas).aestronglyMeasurable ?_
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with s hs
+    have hh0 : 0 ≤ hfun s := hfun_nn s hs
+    have hle := hNle s hs
+    have hN0 : 0 ≤ Nind s := by
+      refine tsum_nonneg (fun ρ => ?_)
+      refine mul_nonneg (Nat.cast_nonneg _) ?_
+      split_ifs <;> norm_num
+    have hB0 : 0 ≤ 2 * V s + 4 * c := le_trans hN0 hle
+    rw [Real.norm_of_nonneg (mul_nonneg hh0 hN0),
+      Real.norm_of_nonneg (mul_nonneg hh0 hB0)]
+    exact mul_le_mul_of_nonneg_left hle hh0
+  have hstep1 : ∫ s in Set.Ioi T, hfun s * Nind s ≤ ∫ s in Set.Ioi T, hfun s * (2 * V s + 4 * c) := by
+    refine MeasureTheory.integral_mono_ae hint_hN hint_hB ?_
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with s hs
+    exact mul_le_mul_of_nonneg_left (hNle s hs) (hfun_nn s hs)
   rw [habel]
-  have hfin : ∫ s in Set.Ioi T, hfun s * Nind s ≤
-      2 * (TailIntegral123.expTailIntegral q T + TailIntegral123.gaussianTailIntegral q δ T) +
-        4 * branchEnv δ T * ZeroCount1623.bookError q T := by
-    refine hstep1.trans (le_of_eq ?_)
-    rw [hstep2, hstep3, hstep4, hstep5]
-    simp only [hc]
-    ring
-  exact hfin
+  exact hstep1.trans hmajor.2.le
 
 /-- PROVED, CONDITIONAL ON hB, the book zero count of display 4.26 on page 38, on hcor, the
 k equal to 0 case of Corollary 3.2 on page 10, and on hcount, the counting bound of

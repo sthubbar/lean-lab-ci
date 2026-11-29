@@ -1,4 +1,6 @@
-import LeanLab.HelfgottMajor.BookZeroS1127b
+import LeanLab.RamareSaouter2003.Decomp419a
+import LeanLab.HelfgottMajor.RiemannSiegelTheta715
+import LeanLab.HelfgottMajor.BookZeroS1127d
 import Mathlib
 
 /-!
@@ -93,7 +95,24 @@ theta of T minus T/2 log of T over 2 pi + T/2 + pi/8 tends to 0 as T tends to in
 Stirling with its constant for complex log Gamma on a vertical line. -/
 theorem theta_limit : Tendsto (fun T : ℝ => rsTheta T -
     (T / 2 * Real.log (T / (2 * Real.pi)) - T / 2 - Real.pi / 8)) atTop (𝓝 0) := by
-  sorry
+  apply squeeze_zero_norm' (a := fun T : ℝ => (25 / 48) * T⁻¹)
+  · filter_upwards [eventually_ge_atTop (1400:ℝ)] with T hT
+    have hpos : 0 < T := by linarith
+    have hlog : Real.log (T / (2 * Real.pi)) = Real.log (T/2) - Real.log Real.pi := by
+      rw [← Real.log_div (by positivity) Real.pi_ne_zero, div_div]
+    have hint := intervalIntegral.integral_comp_div
+      (fun t : ℝ => (logDeriv Complex.Gamma (1/4 + (t : ℂ)*I)).re)
+      (a := 0) (b := T) (by norm_num : (2 : ℝ) ≠ 0)
+    simp only [zero_div, smul_eq_mul] at hint
+    have h := LeanLab.RamareSaouter2003.Decomp419a.gamma_remainder_bound T hT
+    unfold LeanLab.RamareSaouter2003.Decomp359g.gammaRemainder at h
+    rw [Real.norm_eq_abs, rsTheta, intervalIntegral.integral_div, hint, hlog]
+    simp only [logDeriv_apply] at *
+    convert h using 1
+    · congr 1
+      ring
+    · field_simp
+  · simpa using (tendsto_const_nhds (x := (25/48:ℝ))).mul tendsto_inv_atTop_zero
 
 /-- LEAF: Helfgott book Part I, page 73, Stirling 3.41 differentiated, for digamma at 1/4 + it/2:
 the real part is log of t/2 minus 1 over 24 t squared up to 0.01 over t to the 4, t at least 14.
@@ -102,7 +121,7 @@ mpmath: remainder times t to the 4 is -0.007311 at t = 14, -0.007301 at t = 20. 
 theorem digamma_line {t : ℝ} (ht : 14 ≤ t) :
     |(logDeriv Complex.Gamma (1 / 4 + ((t / 2 : ℝ) : ℂ) * I)).re - Real.log (t / 2) +
       1 / (24 * t ^ 2)| ≤ 0.01 / t ^ 4 := by
-  sorry
+  exact BookZeroS1127d.digamma_line_of ht
 
 /-- Twin of `BookZeroS1127b.theta_stirling`, PROVED from `theta_limit` and `digamma_line`. -/
 theorem theta_stirling_of {T : ℝ} (hT : 14 ≤ T) :

@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.BookZeroS1127b
 import LeanLab.HelfgottMajor.BookZeroBW1123
 import Mathlib
 
@@ -29,16 +30,6 @@ open LeanLab.HelfgottMajor.ZeroCount1623 LeanLab.HelfgottMajor.BookZeroSplit1122
 open LeanLab.HelfgottMajor.BookZeroHonest1123 LeanLab.HelfgottMajor.BookZeroBW1123
 open Complex Set Filter Topology
 
-/-- S of T, Bellotti and Wong arXiv 2412.15470v2 page 3 and Trudgian 2012: one over pi times the
-change of the argument of zeta along the segments from 2 to 2 + iT and from 2 + iT to 1/2 + iT,
-starting from arg zeta of 2 = 0, written as the imaginary part of the integral of the logarithmic
-derivative. Book Part I page 73 writes the same S of T as one over 2 pi times the change of
-argument along the symmetric contour C. Meaningful only when no zero of zeta lies on the path;
-every statement below about it assumes that. -/
-noncomputable def zetaS (T : ℝ) : ℝ :=
-  ((∫ t in (0 : ℝ)..T, logDeriv riemannZeta (2 + (t : ℂ) * I) * I) -
-    ∫ σ in (1 / 2 : ℝ)..2, logDeriv riemannZeta ((σ : ℂ) + (T : ℂ) * I)).im / Real.pi
-
 /-! ### LEAFs -/
 
 /-- LEAF: Helfgott book Part I, page 73, display 3.62, the Riemann von Mangoldt formula with
@@ -51,7 +42,7 @@ theorem book_362_weak (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |bookCount χ T - bookMain 1 T - 7 / 8 - zetaS T| ≤
       5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by
-  sorry
+  exact BookZeroS1127b.book_362_weak_of χ hT hord
 
 /-- LEAF: Helfgott book Part I, page 73, display 3.63 first line, cited there as Trudgian 2012
 Theorem 1: abs S of T at most 0.17 log T + 1.998 for T at least e. Stated for T at least 14 off
