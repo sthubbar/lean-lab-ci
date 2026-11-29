@@ -8,6 +8,7 @@ AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Ramare1995.HypB
 import LeanLab.Ramare1995.Theorem91
+import LeanLab.Ramare1995.S106SplitDecomp369b
 
 namespace LeanLab.Ramare1995.Decomp369b
 open LeanLab LeanLab.SchnirelmannConstant LeanLab.Ramare1995.Section9
@@ -155,7 +156,17 @@ Here H is 3 and K is 39, as fixed on p. 703. This is hypothesis a of Theorem 9.1
 not the conclusion that every even integer is a sum of six primes. -/
 theorem count_lower (m : ℕ) (hm : n₀ ≤ m) :
     (7 / 20 : ℝ) * m + 1560 ≤ cnt 𝒜 m := by
-  sorry
+  -- Attempt, FREE-nv-minimax3 task4633, 2026-11-29. The finite Goldbach part of the
+  -- p. 704 bottom block is discharged by the kernel check through 3300 in
+  -- S106SplitDecomp369b.evenGoldbachUpTo_3300; the assembly
+  -- S106SplitDecomp369b.count_lower_of_theorem2 is proved sorry-free. The only
+  -- remaining input is Theorem2, the explicit X/5 density of p. 646, which has no
+  -- term in this import closure: the lab's best unconditional substitute is
+  -- Decomp1526c.theorem2_effective_elementary, X / 10^8, far below the 7/20 forced
+  -- by hypothesis c. The sorry is the pre-existing open leaf, kept in place.
+  have h2 : Theorem2 := by
+    sorry
+  exact S106SplitDecomp369b.count_lower_of_theorem2 h2 m hm
 
 /-- Supply assembly of the exact upper leaf statement.
 CONDITIONAL ON count_lower. No sorry of its own. -/
