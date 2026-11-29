@@ -69,7 +69,34 @@ theorem refined_sum_tendsto (F f ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     ∀ i : Fin 12, i ∈ ({8, 10, 11} : Finset (Fin 12)) →
       Tendsto (fun N : ℕ => log N * refinedSum ω N i) evenAtTop
         (𝓝 (integralTerms F f ω i)) := by
-  sorry
+  have split_tendsto {α : Type*} (s : ℕ → Finset α) (p : ℕ → α → Prop)
+      [∀ N, DecidablePred (p N)] (g : ℕ → α → ℝ) (A B : ℝ)
+      (hlo : Tendsto (fun N : ℕ => log N * ∑ x ∈ (s N).filter (p N), g N x)
+        atTop (𝓝 A))
+      (hhi : Tendsto (fun N : ℕ => log N * ∑ x ∈ (s N).filter (fun x => ¬ p N x), g N x)
+        atTop (𝓝 B)) :
+      Tendsto (fun N : ℕ => log N * ∑ x ∈ s N, g N x) evenAtTop (𝓝 (A + B)) := by
+    refine ((hlo.add hhi).mono_left inf_le_left).congr'
+      (Eventually.of_forall fun N => ?_)
+    rw [← mul_add, sum_filter_add_sum_filter_not]
+  intro i hi
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+  rcases hi with rfl | rfl | rfl
+  · unfold refinedSum
+    simp only [if_pos rfl]
+    apply split_tendsto
+    · sorry
+    · sorry
+  · unfold refinedSum
+    simp only [show (10 : Fin 12) ≠ 8 by decide, ↓reduceIte]
+    apply split_tendsto
+    · sorry
+    · sorry
+  · unfold refinedSum
+    simp only [show (11 : Fin 12) ≠ 8 by decide, ↓reduceIte]
+    apply split_tendsto
+    · sorry
+    · sorry
 
 /-- Exact normalization of the finite refined main term. -/
 theorem refinedMain_ratio (ω : ℝ → ℝ) {N : ℕ} (hN : 2 ≤ N) (i : Fin 12) :
