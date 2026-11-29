@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.SPLIT_leaf_absent_major_formula
 
 /-!
 Split of `leaf_absent_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`.
@@ -23,7 +24,7 @@ The assembly is the dichotomy itself. It reads the parity of `ν_n`, recovers `j
 parity condition, then takes the smaller of the two lower constants, the larger of the two
 error constants and the larger of the two thresholds. The error constants may be combined
 because the divisor error is nonnegative, which is proved here rather than assumed. Every
-step of the assembly is proved; only the two frequency halves are left open.
+step of the assembly is proved. Both halves use the same short interval and major arc bounds.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
@@ -36,10 +37,9 @@ open LeanLab.ExceptionalSet.U1539 (R1 nu calE)
 open LeanLab.ExceptionalSet.UpJ200.DecompJ200 (window)
 open LeanLab.ExceptionalSet.UpJ200.Decomp527a (divisorError)
 
-/-- LEAF. Even frequency half of the parity dichotomy: on an index of the floor window whose
-floor value `ν_n` is even, the even adjacent integer is `ν_n` itself, and the real part of the
-major arc integral at that single frequency dominates `c F γ N` up to the divisor error for
-the conductor one. One frequency, no shift parameter, no parity condition on a shift. -/
+/-- LEAF. Brüdern and Perelli 1998 page 362, case i.
+For an even floor value `ν_n` in the window, use the major arc integral at `ν_n`.
+Its real part dominates `c F γ N` up to the divisor error for conductor one. -/
 theorem leaf_absent_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
     (a : ℝ) (ha : 0 < a) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
@@ -51,13 +51,21 @@ theorem leaf_absent_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               c * F γ N ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                   A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hδ⟩ := AbsentSelected732.absent_selected_of_gallagher γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hd hd₀ => ?_⟩
+  obtain ⟨κ₀, hκ₀, hκ⟩ := hδ δ hd hd₀
+  refine ⟨κ₀, hκ₀, fun κ hk hk₀ => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, hbound⟩ := hκ κ hk hk₀
+  refine ⟨c, A, hc, hA, N₀, fun N hN hs n hn heven hm => ?_⟩
+  have hF : 1 ≤ F γ N :=
+    Real.one_le_exp (Real.rpow_nonneg (Real.log_natCast_nonneg N) γ)
+  have hP : 1 ≤ F γ N ^ (6 * δ) := Real.one_le_rpow hF (by positivity)
+  simpa using hbound N hN 1 le_rfl (by simpa using hP) hs 0 (Or.inl rfl) n hn
+    (by simpa using heven) (by simpa using hm) rfl
 
-/-- LEAF. Odd frequency half of the parity dichotomy: on an index of the floor window whose
-floor value `ν_n` is odd, the even adjacent integer is the upper neighbour `ν_n + 1`, and the
-real part of the major arc integral at that single frequency dominates `c F γ N` up to the
-divisor error for the conductor one. One frequency, no shift parameter, no parity condition
-on a shift. -/
+/-- LEAF. Brüdern and Perelli 1998 page 362, case i.
+For an odd floor value `ν_n` in the window, use the major arc integral at `ν_n + 1`.
+Its real part dominates `c F γ N` up to the divisor error for conductor one. -/
 theorem leaf_absent_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
     (a : ℝ) (ha : 0 < a) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
@@ -69,7 +77,19 @@ theorem leaf_absent_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               c * F γ N ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                   A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hδ⟩ := AbsentSelected732.absent_selected_of_gallagher γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hd hd₀ => ?_⟩
+  obtain ⟨κ₀, hκ₀, hκ⟩ := hδ δ hd hd₀
+  refine ⟨κ₀, hκ₀, fun κ hk hk₀ => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, hbound⟩ := hκ κ hk hk₀
+  refine ⟨c, A, hc, hA, N₀, fun N hN hs n hn hodd hm => ?_⟩
+  have hF : 1 ≤ F γ N :=
+    Real.one_le_exp (Real.rpow_nonneg (Real.log_natCast_nonneg N) γ)
+  have hP : 1 ≤ F γ N ^ (6 * δ) := Real.one_le_rpow hF (by positivity)
+  have heven : Even (nu γ n + 1) := by
+    obtain ⟨k, hk'⟩ := Int.not_even_iff_odd.mp hodd
+    exact ⟨k + 1, by omega⟩
+  exact hbound N hN 1 le_rfl (by simpa using hP) hs 1 (Or.inr rfl) n hn heven hm rfl
 
 /-- Assembly. The whole statement follows from the two frequency halves: the parity condition
 fixes the shift, the lower constants are minimised, the error constants are maximised and the
