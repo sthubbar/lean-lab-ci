@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Remainder66Split
+import LeanLab.ExceptionalSet.Feed1122DivisorEnvelopeTools
 
 /-!
 # Split of the leaf `rem66_lemma55`, P0015 Lemma 5.5, display (5.4), pages 360 and 361
@@ -67,7 +68,75 @@ theorem lem55_pi12 : ∃ C : ℝ, 0 < C ∧ ∀ (r₁ r₂ : ℕ), 1 ≤ r₁ �
         (((Nat.lcm r₁ r₂).totient : ℝ) *
           ((Nat.lcm r₁ r₂ / Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).totient : ℝ)) ≤
       C * ∏ p ∈ (Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).primeFactors, (1 - 1 / (p : ℝ))⁻¹ := by
-  sorry
+  obtain ⟨A, hA, hbound⟩ := LeanLab.ExceptionalSet.Feed1122DivisorEnvelope.div_totient_le_rpow 4 (by norm_num)
+  refine ⟨A^2, by positivity, ?_⟩
+  intro r₁ r₂ hr₁ hr₂ m hm
+  let L := Nat.lcm r₁ r₂
+  let g := Nat.gcd L m.natAbs
+  let d := L / g
+  have hL : 0 < L := Nat.lcm_pos (by omega) (by omega)
+  have hg : 0 < g := Nat.gcd_pos_of_pos_left _ hL
+  have hgdiv : g ∣ L := Nat.gcd_dvd_left _ _
+  have hd : 0 < d := Nat.div_pos (Nat.le_of_dvd hL hgdiv) hg
+  have hgd : g * d = L := Nat.mul_div_cancel' hgdiv
+  have hLR : 0 < (L : ℝ) := by exact_mod_cast hL
+  have hgR : 0 < (g : ℝ) := by exact_mod_cast hg
+  have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
+  have hpL : 0 < (L.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hL
+  have hpg : 0 < (g.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hg
+  have hpd : 0 < (d.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hd
+  have hgdR : (g : ℝ) * d = L := by exact_mod_cast hgd
+  have hphi : (g.totient : ℝ) * d.totient ≤ L.totient := by
+    exact_mod_cast (show g.totient * d.totient ≤ L.totient from by
+      rw [← hgd]; exact Nat.totient_super_multiplicative g d)
+  have hs : 0 < Real.sqrt (d : ℝ) := Real.sqrt_pos.mpr hdR
+  have hs2 : Real.sqrt (d : ℝ) ^ 2 = d := Real.sq_sqrt hdR.le
+  have ht : ((d : ℝ) ^ (1/4 : ℝ)) ^ 2 = Real.sqrt d := by
+    rw [← Real.rpow_mul_natCast hdR.le]
+    norm_num [Real.sqrt_eq_rpow]
+  have hb : (d : ℝ) / d.totient ≤ A * (d : ℝ) ^ (1/4 : ℝ) := by
+    simpa using hbound d hd
+  have hD : (d : ℝ) * Real.sqrt d / (d.totient : ℝ)^2 ≤ A^2 := by
+    calc
+      (d : ℝ) * Real.sqrt d / (d.totient : ℝ)^2 = ((d : ℝ) / d.totient)^2 / Real.sqrt d := by
+        field_simp
+        nlinarith [hs2]
+      _ ≤ (A * (d : ℝ) ^ (1/4 : ℝ))^2 / Real.sqrt d :=
+        div_le_div_of_nonneg_right (pow_le_pow_left₀ (by positivity) hb 2) hs.le
+      _ = A^2 := by rw [mul_pow, ht]; field_simp
+  have hprod : ∏ p ∈ g.primeFactors, (1 - 1 / (p : ℝ))⁻¹ = (g : ℝ) / g.totient := by
+    have h := congrArg (Rat.cast : ℚ → ℝ) (Nat.totient_eq_mul_prod_factors g)
+    push_cast at h
+    have he : (∏ p ∈ g.primeFactors, (1 - 1 / (p : ℝ))) ≠ 0 := by
+      refine prod_ne_zero_iff.mpr (fun p hp => ?_)
+      have h2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      have : 1 / (p : ℝ) < 1 := (div_lt_one (by linarith)).mpr (by linarith)
+      linarith
+    rw [prod_inv_distrib, h]
+    field_simp
+  have hrL1 : (r₁ : ℝ) ≤ L := by exact_mod_cast Nat.le_of_dvd hL (Nat.dvd_lcm_left r₁ r₂)
+  have hrL2 : (r₂ : ℝ) ≤ L := by exact_mod_cast Nat.le_of_dvd hL (Nat.dvd_lcm_right r₁ r₂)
+  have hroot : Real.sqrt ((r₁ : ℝ) * r₂ * L / g) ≤ (L : ℝ) * Real.sqrt d := by
+    have he : ((r₁ : ℝ) * r₂ * L / g) = (r₁ : ℝ) * r₂ * d := by
+      rw [show (d : ℝ) = (L : ℝ) / g from Nat.cast_div hgdiv hgR.ne']; ring
+    rw [he]
+    calc
+      Real.sqrt ((r₁ : ℝ) * r₂ * d) ≤ Real.sqrt ((L : ℝ)^2 * d) := by
+        apply Real.sqrt_le_sqrt
+        exact mul_le_mul_of_nonneg_right (by nlinarith) hdR.le
+      _ = (L : ℝ) * Real.sqrt d := by
+        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hLR.le]
+  change Real.sqrt ((r₁ : ℝ) * r₂ * L / g) / ((L.totient : ℝ) * d.totient) ≤
+    A^2 * ∏ p ∈ g.primeFactors, (1 - 1 / (p : ℝ))⁻¹
+  calc
+    _ ≤ ((L : ℝ) * Real.sqrt d) / ((L.totient : ℝ) * d.totient) :=
+      div_le_div_of_nonneg_right hroot (by positivity)
+    _ ≤ ((L : ℝ) * Real.sqrt d) / ((g.totient : ℝ) * d.totient * d.totient) :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity) (mul_le_mul_of_nonneg_right hphi hpd.le)
+    _ = ((g : ℝ) / g.totient) * ((d : ℝ) * Real.sqrt d / (d.totient : ℝ)^2) := by
+      rw [← hgdR]; field_simp
+    _ ≤ ((g : ℝ) / g.totient) * A^2 := mul_le_mul_of_nonneg_left hD (by positivity)
+    _ = A^2 * ∏ p ∈ g.primeFactors, (1 - 1 / (p : ℝ))⁻¹ := by rw [hprod]; ring
 
 /-- P0015 Lemma 5.5 proof, page 361, "we combine these three estimates", PROVED.
 With `r₅ = (r₄, |m|)`, `∏_{p | m, p ∤ r₄} (1 - 1/p)⁻¹ ∏_{p | r₅} (1 - 1/p)⁻¹ = |m|/φ(|m|)`. -/

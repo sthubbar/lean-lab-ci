@@ -17,7 +17,7 @@ assembly `leaf_s5_07c_coeff_of_leaves`, the exact statement of the leaf being sp
 
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.SPLIT_s5_S5_07c_fourier
+import LeanLab.ExceptionalSet.SquareWaveData725
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -244,8 +244,5 @@ theorem leaf_s5_07c_coeff_of_leaves (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ : Δ �
   split_ifs
   · push_cast; ring
   · simp
-
-/-- Twin check: the assembly has the type of the leaf being split. -/
-example : type_of% @leaf_s5_07c_coeff := @leaf_s5_07c_coeff_of_leaves
 
 end LeanLab.ExceptionalSet.U1539

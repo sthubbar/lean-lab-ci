@@ -2,6 +2,7 @@ import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_even_index
 import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions
 import LeanLab.ExceptionalSet.Prep1121SingSeries
 import LeanLab.ExceptionalSet.RealZeroLower672
+import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_even_divisor_error_vanishes
 
 /-!
 Split of `leaf_even_index_coefficient_domination` of
@@ -74,7 +75,7 @@ theorem leaf_even_divisor_error_vanishes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 /
         ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
           ∀ m : ℤ, F γ N / 2 < (m : ℝ) → (m : ℝ) ≤ F γ N → Int.gcd m r = 1 →
             divisorError r (F γ N ^ (6 * δ)) m ≤ η := by
-  sorry
+  exact leaf_even_divisor_error_vanishes_of_leaves γ h1 h2
 
 /-- Assembly of `leaf_even_index_coefficient_domination` from the three cited inputs through the
 proved case ii a assembly, and the vanishing of the envelope. -/

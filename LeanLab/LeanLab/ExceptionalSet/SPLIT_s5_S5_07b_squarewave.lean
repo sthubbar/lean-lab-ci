@@ -24,25 +24,11 @@ New definitions, for a reviewer: `s5SqCoeff` and `s5AvgWave`, both display (40).
 
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.SPLIT_s5_S5_07_smoothed
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_07d_coeff
 
 namespace LeanLab.ExceptionalSet.U1539
 
 open Filter Topology
-
-/-- P0082 p. 370 display (40): the Fourier coefficient at frequency `h/2` of the square wave
-`(-1)^{⌊y⌋}` averaged over a window of half width `Δ`, namely `2/(π i h)` times
-`sin(π h Δ)/(π h Δ)` for odd `h`, and `0` for even `h`. -/
-noncomputable def s5SqCoeff (Δ : ℝ) (h : ℤ) : ℂ :=
-  if Odd h then
-    ((2 / (Real.pi * h) * (Real.sin (Real.pi * h * Δ) / (Real.pi * h * Δ)) : ℝ) : ℂ) *
-      (-Complex.I)
-  else 0
-
-/-- P0082 p. 370 display (40): the smoothed square wave, the average of `(-1)^{⌊t⌋}` over
-`y - Δ ≤ t ≤ y + Δ`. -/
-noncomputable def s5AvgWave (Δ y : ℝ) : ℂ :=
-  ((1 / (2 * Δ) : ℝ) : ℂ) * ∫ t in (y - Δ)..(y + Δ), (-1 : ℂ) ^ ⌊t⌋
 
 /-- Display (40), p. 370, the smoothing is exact away from the jumps. When `y` is at
 distance at least `Δ` from the integers, `(-1)^{⌊t⌋}` is constant on `[y - Δ, y + Δ]` up to the
@@ -70,7 +56,41 @@ average is continuous and `2`-periodic in `y`, its Fourier coefficients at frequ
 converges to it at every point. -/
 theorem leaf_s5_07b_fourier_hasSum (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ : Δ ≤ 1 / 4) (y : ℝ) :
     HasSum (fun h : ℤ => s5SqCoeff Δ h * eC (h / 2 * y)) (s5AvgWave Δ y) := by
-  sorry
+  have : Fact ((0 : ℝ) < 2) := ⟨by norm_num⟩
+  have hp := s5_07c_periodic Δ hΔ₀
+  set f : C(AddCircle (2 : ℝ), ℂ) :=
+    ⟨hp.lift, continuous_coinduced_dom.mpr (s5_07c_continuous Δ hΔ₀)⟩ with hfdef
+  have hfour : ∀ (n : ℤ) (x : ℝ), fourier n (x : AddCircle (2 : ℝ)) = eC (n / 2 * x) := by
+    intro n x
+    rw [fourier_coe_apply]
+    unfold eC
+    congr 1
+    push_cast
+    ring
+  have hfc : ∀ n : ℤ, fourierCoeff f n = s5SqCoeff Δ n := by
+    intro n
+    rw [fourierCoeff_eq_intervalIntegral f n 0, zero_add, ← leaf_s5_07c_coeff_of_leaves Δ hΔ₀ hΔ₁ n,
+      Complex.real_smul]
+    congr 1
+    · norm_num
+    · apply intervalIntegral.integral_congr
+      intro x _
+      simp only [hfdef, ContinuousMap.coe_mk, Function.Periodic.lift_coe, smul_eq_mul]
+      rw [hfour]
+      congr 2
+      push_cast
+      ring
+  have hsum : Summable (fourierCoeff f) := by
+    have : fourierCoeff f = s5SqCoeff Δ := funext hfc
+    rw [this]; exact s5_07c_summable Δ hΔ₀
+  have H := (hasSum_fourier_series_of_summable hsum).mapL
+    (ContinuousMap.evalCLM ℂ ((y : ℝ) : AddCircle (2 : ℝ)))
+  simp only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, hfc, smul_eq_mul] at H
+  have hval : f ((y : ℝ) : AddCircle (2 : ℝ)) = s5AvgWave Δ y := by
+    simp only [hfdef, ContinuousMap.coe_mk, Function.Periodic.lift_coe]
+  rw [hval] at H
+  convert H using 2 with n
+  rw [hfour]
 
 /-- `Σ 1/h²` over a finite set of integers `h` of one sign with `|h| > H` is at most `2/(H+1)`. -/
 theorem s5_07b_inv_sq_one_sign (H : ℤ) (hH : 1 ≤ H) (t : Finset ℤ) (ht : ∀ h ∈ t, H < |h|)
@@ -277,8 +297,5 @@ theorem leaf_s5_07_square_wave_truncation_of_leaves (Δ : ℝ) (hΔ₀ : 0 < Δ)
   · rw [← s5_07b_avg_eq_wave Δ y hΔ₀ h1 h2]
     exact htail
 
-/-- Twin check: the assembly has the type of the leaf being split. -/
-example : type_of% @leaf_s5_07_square_wave_truncation :=
-  @leaf_s5_07_square_wave_truncation_of_leaves
 
 end LeanLab.ExceptionalSet.U1539

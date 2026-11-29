@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_signed_fourier_large_translate
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_07b_squarewave
 
 /-!
 Split of `U1539.leaf_square_wave_trig_approx`, burst-20261124 unit S6-10b,
@@ -36,7 +36,26 @@ theorem leaf_smoothed_square_wave_series :
         ∀ x : ℝ, ∃ T : ℂ,
           (Δ ≤ Int.fract x → Int.fract x ≤ 1 - Δ → T = (-1 : ℂ) ^ ⌊x⌋) ∧
           HasSum (fun h : ℤ => c h * eC ((h : ℝ) / 2 * x)) T := by
-  sorry
+  refine ⟨2, by norm_num, fun Δ hΔ hΔ4 => ?_⟩
+  refine ⟨s5SqCoeff Δ, fun h => ?_, fun x => ⟨s5AvgWave Δ x, ?_, ?_⟩⟩
+  · by_cases hh : h = 0
+    · subst h; simp [s5SqCoeff, sqW]
+    have hhR : (h : ℝ) ≠ 0 := by exact_mod_cast hh
+    have habs : 0 < |(h : ℝ)| := abs_pos.mpr hhR
+    rw [sqW, if_neg hh, mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
+    refine le_min ?_ ?_
+    · calc
+        ‖s5SqCoeff Δ h‖ ≤ 2 / (|(h : ℝ)| + 1) := s5_07b_coeff_le Δ hΔ h
+        _ ≤ 2 / |(h : ℝ)| := div_le_div_of_nonneg_left (by norm_num) habs (by linarith)
+        _ = 2 * (1 / |(h : ℝ)|) := by ring
+    · calc
+        ‖s5SqCoeff Δ h‖ ≤ 2 / (9 * Δ) * (1 / (h : ℝ)^2) := s5_07c_coeff_le_sq Δ hΔ h
+        _ ≤ (2 / Δ) * (1 / (h : ℝ)^2) := by
+          apply mul_le_mul_of_nonneg_right _ (by positivity)
+          exact div_le_div_of_nonneg_left (by norm_num) hΔ (by linarith)
+        _ = 2 * (1 / (Δ * (h : ℝ)^2)) := by ring
+  · intro hx hx'; exact s5_07b_avg_eq_wave Δ x hΔ hx hx'
+  · exact leaf_s5_07b_fourier_hasSum Δ hΔ hΔ4 x
 
 private theorem sqW_nonneg_sw {Δ : ℝ} (hΔ : 0 < Δ) (h : ℤ) : 0 ≤ sqW Δ h := by
   unfold sqW
@@ -221,8 +240,7 @@ theorem norm_sub_partial_le_of_hasSum_sw {g : ℤ → ℂ} {T : ℂ} (hg : HasSu
   rw [← Finset.sum_sdiff hs, add_sub_cancel_right]
   exact (norm_sum_le _ _).trans (hB _ Finset.sdiff_disjoint)
 
-/-- Proved: `leaf_square_wave_trig_approx` verbatim, CONDITIONAL ON
-`leaf_smoothed_square_wave_series` and `leaf_square_wave_weight_sums`. -/
+/-- Proved: `leaf_square_wave_trig_approx` verbatim from the clean series and weight bounds. -/
 theorem leaf_square_wave_trig_approx_of_split :
     ∃ A : ℝ, 0 < A ∧ ∀ Δ : ℝ, 0 < Δ → Δ ≤ 1 / 4 → ∀ H : ℕ, 1 ≤ H →
       ∃ c : ℤ → ℂ, (∑ h ∈ Finset.Icc (-(H : ℤ)) H, ‖c h‖) ≤ A * (1 + Real.log (1 / Δ)) ∧

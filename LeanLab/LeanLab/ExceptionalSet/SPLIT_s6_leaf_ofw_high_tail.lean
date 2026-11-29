@@ -33,13 +33,139 @@ noncomputable section
 coefficient of `F_{X,X²}²` is the partial convolution `Σ_{u+v=n, u,v ≤ X²} Λ(u)Λ(v) e^{-n/X}`,
 zero for `n > 2X²` and at most `n log² n · e^{-X}` otherwise, so its energy over `n > X²` is
 `O(X^6 log⁴ X e^{-2X})`, far below `X^{5/2}`.  This is the damped tail the parent leaf names as a
-trivial bound.  EASY: a bound on a finite convolution with exponential damping, no zero free input. -/
+trivial bound. EASY: a bound on a finite convolution with exponential damping, no zero free input.
+The weighted series definition and convolution are in Pintz and Althoefer 2026, arXiv
+2610.15559v1, pages 5 and 9. This is a derived estimate for the finite cutoff used by FX. -/
 theorem leaf_ofw_tail_FX :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →
       (∑' n : ℤ, if ((X ^ 2 : ℕ) : ℤ) < n then
         ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n‖ ^ 2 else 0)
         ≤ C * (X : ℝ) ^ (5 / 2 : ℝ) := by
-  sorry
+  classical
+  have henergy (X : ℕ) (hX : 1 ≤ X) :
+      (∑' n : ℤ, if ((X ^ 2 : ℕ) : ℤ) < n then
+        ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n‖ ^ 2 else 0)
+        ≤ 16 * (X : ℝ) ^ 18 * Real.exp (-2 * (X : ℝ)) := by
+    classical
+    let M : ℕ := X ^ 2
+    let S := range (M + 1) ×ˢ range (M + 1)
+    let c : ℤ → ℂ := fourierCoeff (fun t => FX X M t ^ 2)
+    have hX0 : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
+    have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by dsimp [M]; exact one_le_pow₀ hX)
+    have hMR : (M : ℝ) = (X : ℝ) ^ 2 := by simp [M]
+    have hcoef (n : ℤ) : c n = ∑ p ∈ S,
+        if n = (p.1 : ℤ) + p.2 then aF X p.1 * aF X p.2 else 0 := by
+      have heq : (fun t => trig (aF X) M t ^ 2) =
+          (fun t => ∑ p ∈ range (M + 1) ×ˢ range (M + 1),
+            (aF X p.1 * aF X p.2) * fourier ((p.1 : ℤ) + p.2) t) :=
+        funext (trig_sq (aF X) M)
+      change fourierCoeff (fun t => trig (aF X) M t ^ 2) n = _
+      rw [heq, fourierCoeff_sum_monomial]
+    have hzero (n : ℤ) (hn : (2 * M : ℕ) < n) : c n = 0 := by
+      rw [hcoef]
+      apply sum_eq_zero
+      intro p hp
+      have hp' : p.1 ≤ M ∧ p.2 ≤ M := by
+        simpa only [S, mem_product, mem_range, Nat.lt_succ_iff] using hp
+      rw [if_neg (by omega)]
+    have hMangoldt (u : ℕ) (hu : u ≤ M) : ArithmeticFunction.vonMangoldt u ≤ (M : ℝ) :=
+      ArithmeticFunction.vonMangoldt_le_log.trans
+        ((Real.log_le_self (Nat.cast_nonneg u)).trans (by exact_mod_cast hu))
+    have hnorm (u : ℕ) : ‖aF X u‖ =
+        ArithmeticFunction.vonMangoldt u * Real.exp (-(u : ℝ) / X) := by
+      rw [aF, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    let B : ℝ := ((M : ℝ) + 1) ^ 2 * (M : ℝ) ^ 2 * Real.exp (-(X : ℝ))
+    have hB : 0 ≤ B := by dsimp [B]; positivity
+    have hpoint (n : ℤ) (hn : (M : ℤ) < n) : ‖c n‖ ≤ B := by
+      rw [hcoef]
+      have hterm : ∀ p ∈ S,
+          ‖if n = (p.1 : ℤ) + p.2 then aF X p.1 * aF X p.2 else 0‖ ≤
+            (M : ℝ) ^ 2 * Real.exp (-(X : ℝ)) := by
+        intro p hp
+        have hp' : p.1 ≤ M ∧ p.2 ≤ M := by
+          simpa only [S, mem_product, mem_range, Nat.lt_succ_iff] using hp
+        split_ifs with he
+        · rw [norm_mul, hnorm, hnorm]
+          have hnR : (M : ℝ) < (n : ℝ) := by exact_mod_cast hn
+          have heR : (n : ℝ) = (p.1 : ℝ) + p.2 := by exact_mod_cast he
+          have hdiv : (X : ℝ) ≤ ((p.1 : ℝ) + p.2) / X := by
+            rw [le_div_iff₀ hX0]
+            rw [hMR] at hnR
+            nlinarith
+          have hexp : Real.exp (-((p.1 : ℝ) + p.2) / X) ≤ Real.exp (-(X : ℝ)) := by
+            apply Real.exp_le_exp.mpr
+            rw [neg_div]
+            linarith
+          have hprod : ArithmeticFunction.vonMangoldt p.1 *
+              ArithmeticFunction.vonMangoldt p.2 ≤ (M : ℝ) ^ 2 := by
+            simpa only [pow_two] using mul_le_mul (hMangoldt p.1 hp'.1) (hMangoldt p.2 hp'.2)
+              ArithmeticFunction.vonMangoldt_nonneg (by positivity : (0 : ℝ) ≤ M)
+          calc _ = (ArithmeticFunction.vonMangoldt p.1 * ArithmeticFunction.vonMangoldt p.2) *
+              Real.exp (-((p.1 : ℝ) + p.2) / X) := by
+                rw [show -((p.1 : ℝ) + p.2) / X = -(p.1 : ℝ) / X + -(p.2 : ℝ) / X by ring,
+                  Real.exp_add]
+                ring
+            _ ≤ _ := mul_le_mul hprod hexp (by positivity) (by positivity)
+        · simp only [norm_zero]
+          positivity
+      calc _ ≤ ∑ p ∈ S, ‖if n = (p.1 : ℤ) + p.2 then aF X p.1 * aF X p.2 else 0‖ :=
+          norm_sum_le _ _
+        _ ≤ ∑ _p ∈ S, (M : ℝ) ^ 2 * Real.exp (-(X : ℝ)) := sum_le_sum hterm
+        _ = B := by simp [S, B, pow_two]; ring
+    let T : Finset ℤ := Icc ((M : ℤ) + 1) (2 * M)
+    have hsupp : ∀ n : ℤ, n ∉ T →
+        (if (M : ℤ) < n then ‖c n‖ ^ 2 else 0) = 0 := by
+      intro n hn
+      by_cases hmn : (M : ℤ) < n
+      · have hhi : (2 * M : ℕ) < n := by
+          simp only [T, mem_Icc] at hn
+          omega
+        simp [hmn, hzero n hhi]
+      · simp [hmn]
+    have hcard : T.card = M := by
+      dsimp [T]
+      rw [Int.card_Icc]
+      omega
+    have htail : (∑' n : ℤ, if (M : ℤ) < n then ‖c n‖ ^ 2 else 0) ≤ (M : ℝ) * B ^ 2 := by
+      rw [tsum_eq_sum (s := T) hsupp]
+      calc
+        _ ≤ ∑ _n ∈ T, B ^ 2 := by
+          apply sum_le_sum
+          intro n hn
+          have hmn : (M : ℤ) < n := by
+            have := (mem_Icc.mp hn).1
+            omega
+          rw [if_pos hmn]
+          exact pow_le_pow_left₀ (norm_nonneg _) (hpoint n hmn) 2
+        _ = _ := by simp [hcard]
+    have hbig : (M : ℝ) * B ^ 2 ≤ 16 * (X : ℝ) ^ 18 * Real.exp (-2 * (X : ℝ)) := by
+      have hMadd : (M : ℝ) + 1 ≤ 2 * M := by linarith
+      have he2 : Real.exp (-(X : ℝ)) ^ 2 = Real.exp (-2 * (X : ℝ)) := by
+        rw [pow_two, ← Real.exp_add]
+        congr 1
+        ring
+      dsimp [B]
+      calc
+        _ ≤ (M : ℝ) * ((2 * M) ^ 2 * (M : ℝ) ^ 2 * Real.exp (-(X : ℝ))) ^ 2 := by
+          gcongr
+        _ = 16 * (M : ℝ) ^ 9 * Real.exp (-(X : ℝ)) ^ 2 := by ring
+        _ = _ := by rw [he2, hMR]; ring
+    exact htail.trans hbig
+  have ht : Filter.Tendsto
+      (fun X : ℕ => 16 * (X : ℝ) ^ 18 * Real.exp (-2 * (X : ℝ)))
+      Filter.atTop (nhds 0) := by
+    have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
+      ((18 : ℕ) : ℝ) 2 (by norm_num)).comp tendsto_natCast_atTop_atTop
+    simpa only [Function.comp_def, Real.rpow_natCast, mul_zero, mul_assoc] using h.const_mul (16 : ℝ)
+  obtain ⟨X₀, hX₀⟩ := Filter.eventually_atTop.mp
+    (ht.eventually_le_const (by norm_num : (0 : ℝ) < 1))
+  refine ⟨1, by norm_num, max X₀ 1, fun X hX => ?_⟩
+  have hX1 : 1 ≤ X := (le_max_right X₀ 1).trans hX
+  have hb := henergy X hX1
+  have hsmall := hX₀ X ((le_max_left X₀ 1).trans hX)
+  have hpow : (1 : ℝ) ≤ (X : ℝ) ^ (5 / 2 : ℝ) :=
+    Real.one_le_rpow (by exact_mod_cast hX1) (by norm_num)
+  simpa only [one_mul] using hb.trans (hsmall.trans hpow)
 
 /-- LEAF: the arc model beyond the truncation point of `F_X`.  For `n > X ^ 2` the model
 coefficient is `v_X(n) = Σ_{q ≤ √X} μ(q)² c_q(n)/φ(q)² ∫_{|β| ≤ √X/(qX)} e(-nβ)(X⁻¹ − 2πiβ)⁻² dβ`;

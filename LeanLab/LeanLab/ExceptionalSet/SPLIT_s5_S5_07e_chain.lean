@@ -2,11 +2,9 @@
 KEEP GOING unit S5-07e, CLOUD S5 burst-20261127, stacked on S5-07d.
 P0082 Bruedern and Perelli 1998, §7, pp. 369 to 370, displays (40) and (41), with Lemma 4.
 
-With `leaf_s5_07d_average_multiplier` proved in place in `SPLIT_s5_S5_07d_coeff.lean`, every
-LEAF made by units S5-07, S5-07b, S5-07c and S5-07d is now proved, but each one in the file
-below the one that states it.  This file closes the chain without a sorry: it repeats the three
-assembly proofs of `SPLIT_s5_S5_07c_fourier`, `SPLIT_s5_S5_07b_squarewave` and
-`SPLIT_s5_S5_07_smoothed`, word for word, with each sorry'd leaf replaced by its proof.
+The original coefficient, Fourier series and truncation leaves now use their clean suppliers.
+Their data live in `SquareWaveData725`. This file retains the explicit assembly of the
+signed expansion from the same Fourier proofs and the named input `Lemma4`.
 
 The end result is `leaf_signed_smoothed_expansion_of_lemma4`: the statement of
 `leaf_signed_smoothed_expansion` of `SPLIT_feed1122p2_leaf_signed_fourier_large_translate`, with
@@ -15,7 +13,8 @@ CONDITIONAL ON Lemma4, the cited equidistribution input, and on nothing else.
 
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.SPLIT_s5_S5_07d_coeff
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_07c_fourier
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_07_smoothed
 
 namespace LeanLab.ExceptionalSet.U1539
 

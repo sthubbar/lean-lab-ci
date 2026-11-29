@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.REPAIR_s5_16c_long_block_partition
+import LeanLab.ExceptionalSet.SmallCaseRepair1122
 
 /-!
 Corrected split of the sealed statement `leaf_small_case` of
@@ -17,8 +18,9 @@ of p. 248 uses, and the leftover block is bounded trivially by
 The counterexample of S5-16b does not apply: there `L = t^7` and the phase is `t^(-2) y^2`, a
 quadratic Weyl sum with `q = t^2 < L^2` that does oscillate on the full block.
 
-`sorry` sits on `leaf_full_block_sum_bound` alone. The assembly `leaf_small_case_of_leaves`
-has the statement of `leaf_small_case` verbatim.
+The full block bound is CONDITIONAL ON `KarLemma2` through the existing large cutoff
+estimate and the trivial bound for bounded cutoffs. The assembly `leaf_small_case_of_leaves`
+keeps the statement of `leaf_small_case` verbatim.
 
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
@@ -48,7 +50,36 @@ theorem leaf_full_block_sum_bound (h2 : KarLemma2) :
             ∀ a : ℕ, N ≤ a → a + ⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊ ≤ N + P →
               ‖∑ x ∈ Finset.Ico a (a + ⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊), eC (f x)‖ ≤
                 A0 * ((⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊ : ℕ) : ℝ) ^ (1 - ρ) := by
-  sorry
+  intro c0 c1 c2 c3 c4 hc0 hc1 hc2 hc3 hc4 hc01 hc11 h241
+  obtain ⟨K, ρ, P0, hK, hρ, hρ1, hP0, hblock⟩ :=
+    fixed_block_bound_r1122 h2 c0 c1 c2 c3 c4 hc0 hc1 hc2 hc3 hc4 hc01 hc11 h241
+  refine ⟨K + P0 + 1, ρ, by linarith, hρ, hρ1, ?_⟩
+  intro N P n hP hn hn0 f T hH a ha haL
+  rcases le_or_gt P0 (P : ℝ) with hlarge | hsmall
+  · refine (hblock N P n hn hn0 hlarge f T hH a ha haL).trans ?_
+    exact mul_le_mul_of_nonneg_right (by linarith)
+      (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  · let L : ℕ := ⌊(P : ℝ) ^ (c1 - c4 / 2)⌋₊
+    have hP1 : (1 : ℝ) ≤ P := by exact_mod_cast (show 1 ≤ P by omega)
+    have hA : 0 < c1 - c4 / 2 := by linarith
+    have hLA : (L : ℝ) ≤ (P : ℝ) ^ (c1 - c4 / 2) := Nat.floor_le (by positivity)
+    have hLP : (L : ℝ) ≤ P := by
+      refine hLA.trans ?_
+      calc (P : ℝ) ^ (c1 - c4 / 2) ≤ (P : ℝ) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hP1 (by linarith)
+        _ = _ := Real.rpow_one _
+    have hL1 : (1 : ℝ) ≤ L := by
+      have : 1 ≤ L := Nat.le_floor (by exact_mod_cast (Real.one_le_rpow hP1 hA.le))
+      exact_mod_cast this
+    have hLpow : 1 ≤ (L : ℝ) ^ (1 - ρ) := Real.one_le_rpow hL1 (by linarith)
+    have hcard : ‖∑ x ∈ Finset.Ico a (a + L), eC (f x)‖ ≤ (L : ℝ) := by
+      calc _ ≤ ∑ x ∈ Finset.Ico a (a + L), ‖eC (f x)‖ := norm_sum_le _ _
+        _ = _ := by simp [norm_eC_s5d]
+    refine hcard.trans (hLP.trans (hsmall.le.trans ?_))
+    exact le_trans (by linarith : P0 ≤ K + P0 + 1)
+      (le_mul_of_one_le_right (by linarith) hLpow)
+
+
 
 /-- The charged statement `leaf_small_case`, verbatim, from the full block LEAF, the full
 block partition `block_partition_bound_full` and the proved bookkeeping leaves of

@@ -1,4 +1,5 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_even_index_coefficient_domination
+import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.DivisorErrorEnvelopes725
 
 /-!
 Split of `leaf_even_divisor_error_vanishes` of
@@ -33,7 +34,7 @@ theorem leaf_divisorError_tau_bound :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
       ∀ (r : ℕ) (P : ℝ) (m : ℤ), 2 ≤ P → 1 ≤ r → (r : ℝ) ≤ P → 1 ≤ m → Int.gcd m r = 1 →
         divisorError r P m ≤ C * (m.toNat.divisors.card : ℝ) * P ^ (ε - 1) := by
-  sorry
+  exact leaf_divisorError_tau_bound_of_leaves725
 
 /-- The divisor bound `τ(n) ≤ C n^ε`, used on page 359 to say `τ(m) = X^{o(1)}`. PROVED; the
 proof is a copy of `LeanLab.Akeno2026.Decomp86.card_divisors_le_rpow`, copied rather than imported
