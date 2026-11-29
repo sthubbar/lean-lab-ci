@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.PVLemmas1122
 import Mathlib
 import LeanLab.PNTPort.BV.PolyaVinogradov
 import LeanLab.HelfgottMajor.PolyaVinogradov123
@@ -95,7 +96,7 @@ for all real x and positive integers n, the sum over 1 ≤ j ≤ n of |sin jx|/j
 theorem pomerance_lemma3 (x : ℝ) (n : ℕ) (hn : 1 ≤ n) :
     ∑ j ∈ Icc 1 n, |sin (j * x)| / j <
       2 / π * log n + 2 / π * (eulerMascheroniConstant + log 2 + 3 / n) := by
-  sorry
+  exact LeanLab.HelfgottMajor.PVLemmas1122.pomerance_lemma3 x n hn
 
 /-- LEAF: Pomerance 2011 Section 4, quoted as Lemma 2 of Frolenkov arXiv 1107.0381:
 for all real α, β and positive integers n, the sum over 1 ≤ m ≤ n of |cos mα - cos mβ|/m is
@@ -103,7 +104,7 @@ below log n + γ + log 2 + 3/n. Class MEDIUM. -/
 theorem pomerance_sec4 (α β : ℝ) (n : ℕ) (hn : 1 ≤ n) :
     ∑ m ∈ Icc 1 n, |cos (m * α) - cos (m * β)| / m <
       log n + eulerMascheroniConstant + log 2 + 3 / n := by
-  sorry
+  exact LeanLab.HelfgottMajor.PVLemmas1122.pomerance_sec4 α β n hn
 
 /-- LEAF: Pomerance 2011, proof of Theorem 1 for even χ: the Polya Fourier expansion of the
 interval indicator with explicit truncation error, Frolenkov display 12 style, reduced through
@@ -164,3 +165,13 @@ end LeanLab.HelfgottMajor.PV420Split1122
 #print axioms LeanLab.HelfgottMajor.PV420Split1122.gauss_twist_even
 #print axioms LeanLab.HelfgottMajor.PV420Split1122.gauss_twist_odd
 #print axioms LeanLab.HelfgottMajor.PV420Split1122.polya_vinogradov_4_20
+
+namespace LeanLab.HelfgottMajor.PVLemmas1122
+example : type_of% @pomerance_lemma3 =
+    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_lemma3 := rfl
+end LeanLab.HelfgottMajor.PVLemmas1122
+
+namespace LeanLab.HelfgottMajor.PVLemmas1122
+example : type_of% @pomerance_sec4 =
+    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_sec4 := rfl
+end LeanLab.HelfgottMajor.PVLemmas1122

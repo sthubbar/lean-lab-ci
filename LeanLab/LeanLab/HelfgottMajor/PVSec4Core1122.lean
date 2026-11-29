@@ -1,5 +1,5 @@
+import LeanLab.HelfgottMajor.PVCosLower1122
 import Mathlib
-import LeanLab.HelfgottMajor.PVLemmas1122
 
 /-!
 Route burst S68, burst-20261122, tag sec4-core.
@@ -70,9 +70,8 @@ theorem sec4_core_of_cos
 theorem sec4_core (α β : ℝ) (n : ℕ) (hn : 1 ≤ n) :
     ∑ m ∈ Icc 1 n, |cos (m * α) - cos (m * β)| / m ≤
       ∑ m ∈ Icc 1 n, (1 : ℝ) / m + (log 2 + 2 / n) :=
-  sec4_core_of_cos LeanLab.HelfgottMajor.PVLemmas1122.cos_partial_lower α β n hn
+  sec4_core_of_cos LeanLab.HelfgottMajor.PVCosLower1122.cos_partial_lower α β n hn
 
-example : type_of% @sec4_core = type_of% @LeanLab.HelfgottMajor.PVLemmas1122.sec4_core := rfl
 
 end LeanLab.HelfgottMajor.PVSec4Core1122
 

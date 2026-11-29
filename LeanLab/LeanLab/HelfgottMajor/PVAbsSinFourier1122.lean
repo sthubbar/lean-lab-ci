@@ -1,5 +1,4 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVLemmas1122
 
 /-!
 Route burst S68, burst-20261122, tag abs-sin-fourier.
@@ -144,9 +143,6 @@ theorem abs_sin_fourier (t : ℝ) :
     field_simp
     ring
 
-/-- The type of the proved theorem is exactly that of the LEAF in `PVLemmas1122`. -/
-example : type_of% @abs_sin_fourier =
-    type_of% @LeanLab.HelfgottMajor.PVLemmas1122.abs_sin_fourier := rfl
 
 end LeanLab.HelfgottMajor.PVAbsSinFourier1122
 

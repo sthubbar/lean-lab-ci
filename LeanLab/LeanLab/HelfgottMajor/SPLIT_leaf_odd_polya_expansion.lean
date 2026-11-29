@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_leaf_odd_case_pomerance
+import LeanLab.HelfgottMajor.PolyaVinogradov123
 import LeanLab.RieselVaughan1983.GaussImprim
 
 /-!
@@ -951,6 +951,21 @@ theorem leaf_odd_polya_expansion_proved {q : ℕ} [NeZero q] (χ : DirichletChar
             (q : ℝ) * (log q + 1 - log 2) / (π * ((H : ℝ) + 1)) +
               (q : ℝ) * (log q + 1 - log 2) / (π * ((H : ℝ) + 1)) := by ring
         linarith
+
+/-- LEAF: the Pólya expansion step of Pomerance's proof, after Landau, with an explicit
+truncation error. For an odd primitive character modulo `q` and every cutoff `H >= 1`, the
+partial sum up to `n` is the truncated Fourier series of the interval indicator summed against
+`chi`; the Gauss sums turn the main term into `tau(chi) / (pi i)` times
+`sum_{h <= H} conj chi(h) (1 - cos (2 pi h n / q)) / h`, and the dropped tails of the two sawtooth
+series at the points `a/q` and `(a - n)/q` are each at most `1/(2 pi (H+1) ||x||)`, which summed over
+`a` gives at most `q (log q + 1 - log 2) / (pi (H+1))` each; the endpoint `a = n mod q` costs `1/2`.
+HARD: a real analytic step, Fourier series of the sawtooth with an explicit tail and Gauss sums. -/
+theorem leaf_odd_polya_expansion {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (hq : q ≠ 1) (h_odd : χ (-1) ≠ 1) (H : ℕ) (hH : 1 ≤ H) (n : ℕ) :
+    ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
+      sqrt (q : ℝ) / π * ∑ h ∈ Finset.Icc 1 H, (1 - cos (2 * π * h * n / q)) / (h : ℝ) +
+        2 * (q : ℝ) * (log q + 1 - log 2) / (π * ((H : ℝ) + 1)) + 1 / 2 := by
+  exact leaf_odd_polya_expansion_proved χ hχ hq h_odd H hH n
 
 /-- The same statement under the split name, for wiring. -/
 theorem leaf_odd_polya_expansion_split {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)

@@ -1,4 +1,5 @@
-import LeanLab.HelfgottMajor.PolyaVinogradov123
+import LeanLab.HelfgottMajor.PVLemmas1122
+import LeanLab.HelfgottMajor.SPLIT_leaf_odd_polya_expansion
 
 /-!
 Split of the odd branch `leaf_odd_case` of P0014 Helfgott, Major arcs, page 36, display 4.20,
@@ -27,21 +28,6 @@ No definition is introduced. AI wrote this Lean code. Binary Goldbach is open.
 namespace LeanLab.HelfgottMajor.PolyaVinogradov123
 open Real
 
-/-- LEAF: the Pólya expansion step of Pomerance's proof, after Landau, with an explicit
-truncation error. For an odd primitive character modulo `q` and every cutoff `H >= 1`, the
-partial sum up to `n` is the truncated Fourier series of the interval indicator summed against
-`chi`; the Gauss sums turn the main term into `tau(chi) / (pi i)` times
-`sum_{h <= H} conj chi(h) (1 - cos (2 pi h n / q)) / h`, and the dropped tails of the two sawtooth
-series at the points `a/q` and `(a - n)/q` are each at most `1/(2 pi (H+1) ||x||)`, which summed over
-`a` gives at most `q (log q + 1 - log 2) / (pi (H+1))` each; the endpoint `a = n mod q` costs `1/2`.
-HARD: a real analytic step, Fourier series of the sawtooth with an explicit tail and Gauss sums. -/
-theorem leaf_odd_polya_expansion {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ.IsPrimitive) (hq : q ≠ 1) (h_odd : χ (-1) ≠ 1) (H : ℕ) (hH : 1 ≤ H) (n : ℕ) :
-    ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
-      sqrt (q : ℝ) / π * ∑ h ∈ Finset.Icc 1 H, (1 - cos (2 * π * h * n / q)) / (h : ℝ) +
-        2 * (q : ℝ) * (log q + 1 - log 2) / (π * ((H : ℝ) + 1)) + 1 / 2 := by
-  sorry
-
 /-- LEAF: Pomerance's cosine sum lemma, Pomerance 2011 section 4, restated as Lemma 2 of
 Frolenkov, arXiv 1107.0381: for all real `alpha`, `beta` and every `N >= 1`, the sum over
 `m <= N` of `|cos (m alpha) - cos (m beta)| / m` is below `log N + gamma + log 2 + 3 / N`. It is
@@ -49,7 +35,7 @@ sharp at `alpha = pi`, `beta = 0`. HARD: a real analytic step, cited and not pro
 theorem leaf_pomerance_cos_sum (α β : ℝ) (N : ℕ) (hN : 1 ≤ N) :
     ∑ m ∈ Finset.Icc 1 N, |cos (m * α) - cos (m * β)| / (m : ℝ) <
       log N + eulerMascheroniConstant + log 2 + 3 / N := by
-  sorry
+  exact LeanLab.HelfgottMajor.PVLemmas1122.pomerance_sec4 α β N hN
 
 /-- LEAF: the finite range of the odd branch, moduli `q < 2048`. Pomerance's Theorem 1 covers
 every `q`; the analytic assembly below closes only from `q = 2048` on, because of the additive

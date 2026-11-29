@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.GaussianSeriesTail721
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_high_low_series_compare
 import LeanLab.HelfgottMajor.Decomp454e
 
@@ -17,43 +18,14 @@ AI wrote this Lean code. Binary Goldbach is open.
 namespace LeanLab.HelfgottMajor.Decomp431a
 open Real
 
-/-- PROVED. Termwise majorant for the power series in the twist parameter of the Gaussian Mellin
-transform, Helfgott P0014 section 4: for `|δ| ≤ 3/4` and real part one half, the `n`th term has
-modulus at most `(3 π / 2)^n / n! 2^(n/2 - 3/4) Γ(n/2 + 1/4)`, from `|Γ(σ + i τ)| ≤ Γ(σ)`, which is
-`Decomp454e.norm_Gamma_le_real`, and `|2^z| = 2^(Re z)`. -/
-theorem s2g8_series_term_norm_le (δ : ℝ) (hδ : |δ| ≤ 3 / 4) (s : ℂ) (hs : s.re = 1 / 2) (n : ℕ) :
-    ‖(2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
-          ((2 : ℂ) ^ ((s + n) / 2 - 1) * Complex.Gamma ((s + n) / 2))‖ ≤
-      (3 * π / 2) ^ n / (n.factorial : ℝ) *
-        ((2 : ℝ) ^ ((n : ℝ) / 2 - 3 / 4) * Real.Gamma ((n : ℝ) / 2 + 1 / 4)) := by
-  have hre1 : ((s + n) / 2 - 1).re = (n : ℝ) / 2 - 3 / 4 := by
-    simp [hs]; ring
-  have hre2 : ((s + n) / 2).re = (n : ℝ) / 2 + 1 / 4 := by
-    simp [hs]; ring
-  have hpos : 0 < ((s + n) / 2).re := by rw [hre2]; positivity
-  have hG := LeanLab.HelfgottMajor.Decomp454e.norm_Gamma_le_real _ hpos
-  rw [hre2] at hG
-  have h2 : ‖(2 : ℂ) ^ ((s + n) / 2 - 1)‖ = (2 : ℝ) ^ ((n : ℝ) / 2 - 3 / 4) := by
-    have := Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num : (0 : ℝ) < 2) ((s + n) / 2 - 1)
-    rw [hre1] at this
-    simpa using this
-  have hb : ‖2 * (π : ℂ) * (δ : ℂ) * Complex.I‖ ≤ 3 * π / 2 := by
-    rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-      Complex.norm_ofNat, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
-    nlinarith [Real.pi_pos]
-  rw [norm_mul, norm_mul _ (Complex.Gamma _), h2, norm_div, norm_pow, Complex.norm_natCast]
-  have hf : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
-  have h20 : 0 ≤ (2 : ℝ) ^ ((n : ℝ) / 2 - 3 / 4) := by positivity
-  apply mul_le_mul _ (mul_le_mul_of_nonneg_left hG h20) (by positivity) (by positivity)
-  exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hb n) hf.le
-
 /-- LEAF: the real majorant series of the tail step is summable, the ratio of consecutive terms
 being of order `3 π / (2 sqrt (2 n))` by Stirling for `Γ(n/2 + 1/4) / n!`; the majorant of the power
 series in the twist parameter of the Gaussian Mellin transform, Helfgott P0014 section 4. MEDIUM. -/
 theorem s2g8_maj_summable :
     Summable (fun n : ℕ => (3 * π / 2) ^ n / (n.factorial : ℝ) *
         ((2 : ℝ) ^ ((n : ℝ) / 2 - 3 / 4) * Real.Gamma ((n : ℝ) / 2 + 1 / 4))) := by
-  sorry
+  have h := GaussianSeriesTail721.gaussian_series_majorant_summable (3 * π / 2) (by positivity)
+  convert h using 1 <;> congr 1 <;> funext n <;> congr 2 <;> ring
 
 /-- LEAF: the tail after seventy terms of the real majorant series is at most one thousandth;
 numerically it is 0.000364, mpmath at 30 digits, S2G8. The majorant of the power series in the
@@ -62,7 +34,8 @@ theorem s2g8_maj_tail :
     ∑' n : ℕ, (3 * π / 2) ^ (n + 70) / ((n + 70).factorial : ℝ) *
         ((2 : ℝ) ^ (((n + 70 : ℕ) : ℝ) / 2 - 3 / 4) * Real.Gamma (((n + 70 : ℕ) : ℝ) / 2 + 1 / 4)) ≤
       1 / 1000 := by
-  sorry
+  have h := GaussianSeriesTail721.gaussian_series_majorant_tail_seventy.2
+  convert h using 1 <;> congr 1 <;> funext n <;> congr 2 <;> ring
 
 /-- Assembly of `negative_bottom_gaussian_upper_window_high_low_series_tail`, exactly its statement,
 from the PROVED termwise majorant and the two real LEAFs, by `tsum_of_norm_bounded`. -/

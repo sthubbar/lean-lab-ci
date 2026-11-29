@@ -1,5 +1,4 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVLemmas1122
 
 /-!
 Route burst S68, burst-20261122, tag cos-partial-lower.
@@ -350,7 +349,6 @@ theorem cos_partial_lower (y : ℝ) (n : ℕ) (hn : 1 ≤ n) :
   apply cos_partial_lower_Icc |y0| (abs_nonneg _) _ n hn
   rw [abs_le]; constructor <;> linarith [hmem.1, hmem.2]
 
-example : type_of% @cos_partial_lower = type_of% @PVLemmas1122.cos_partial_lower := rfl
 
 #print axioms log_calc
 #print axioms cos_partial_lower_Icc
