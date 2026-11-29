@@ -399,4 +399,25 @@ theorem lemma34_second_sum_dyadic_split (A : ℝ) (hA : 0 < A) :
 /-- The split statement is character for character the sealed leaf. -/
 example : type_of% @lemma34_second_sum_dyadic := lemma34_second_sum_dyadic_split
 
+/-- P0088 page 4 display 10 and the inclusive Pi convention before it.
+At the prime cutoff two, Phi is one and the inclusive Moebius divisor sum is zero.
+This is a finite endpoint QUESTION about the identity on page 11. -/
+theorem inclusive_cutoff_endpoint_counterexample :
+    (∏ p ∈ (Finset.range 3).filter Nat.Prime, p) = 2 ∧ roughWeight 2 2 = 1 ∧
+    (∑ d ∈ (2 : ℕ).divisors, ((ArithmeticFunction.moebius d : ℤ) : ℂ)) = 0 := by
+  refine ⟨by decide, ?_, ?_⟩
+  · unfold roughWeight
+    apply if_pos
+    intro p hp _
+    exact_mod_cast hp.two_le
+  · have hd : (2 : ℕ).divisors = {1, 2} := by decide
+    rw [hd]
+    norm_num [ArithmeticFunction.moebius_apply_prime Nat.prime_two]
+
+example : (∑ d ∈ (2 : ℕ).divisors.filter
+    (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d → (r : ℝ) < 2),
+      ((ArithmeticFunction.moebius d : ℤ) : ℂ)) = 1 := by
+  rw [← leaf_moebius_rough 2 2 (by norm_num)]
+  exact inclusive_cutoff_endpoint_counterexample.2.1
+
 end LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
