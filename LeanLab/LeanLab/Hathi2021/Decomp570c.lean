@@ -44,6 +44,11 @@ theorem kong_liu_prime_moment (C : ℝ) (hC : 1 < C) :
       Odd n₁ → Odd n₂ → N₀ ≤ n₂ → n₂ < n₁ → (n₁ : ℝ) ≤ C * n₂ →
       primeMoment n₁ n₂ ≤ (3058869 / 10000 : ℝ) *
         ((n₁ : ℝ) * n₂ * L n₁ ^ 4) := by
+  refine ⟨16, ?_⟩
+  intro n₁ n₂ ho₁ ho₂ hn hlt hratio
+  have h16 : 16 ≤ n₁ := hn.trans hlt.le
+  have hL : 0 ≤ L n₁ := (Decomp115.logScale_pos n₁ h16).le
+  unfold primeMoment primeFactor
   sorry
 
 /-- LEAF. Hu pages 196 to 199, the I display after the singular series sum.

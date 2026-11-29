@@ -35,6 +35,7 @@ AI-written Lean code, DeepSeek V4.1 Flash Low, 2026-11-12. Checked only by the L
 Binary Goldbach is OPEN.
 -/
 import LeanLab.Linnik.SPLIT_split_intermediate_shift_bound
+import LeanLab.Linnik.SPLIT_intermediate_lower_shift_bound
 
 namespace LeanLab.Linnik.Decomp1532c
 
@@ -72,6 +73,9 @@ theorem middle_shift_lower_third_bound :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 27) := by
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  apply lower_shift_eventual_bound_of_complex_sum k θ
   sorry
 
 /-- LEAF, OPEN. Second third of the middle range. Tuple differences above `N ^ (7/12)` and no larger
