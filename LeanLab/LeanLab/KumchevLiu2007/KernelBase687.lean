@@ -3,7 +3,7 @@ Kumchev and Liu 2007, P0088, page 7 before display 27.
 Shared kernel declarations moved unchanged from KernelSumSplit1122.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Prep1121KLMajorArc
+import LeanLab.KumchevLiu2007.Prep1121KLMajorModels711
 
 namespace LeanLab.KumchevLiu2007.KernelSumSplit1122
 

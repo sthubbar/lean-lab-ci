@@ -24,6 +24,7 @@ PROVED from the five LEAFs. New file, no new definition, no existing statement c
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Split1122A12Corr
+import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
 
 namespace LeanLab.KumchevLiu2007.Split1122A12Corr
 
@@ -45,7 +46,60 @@ theorem vonMangoldt_prime_tail :
           (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m -
             (if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0))‖ ≤
           C * windowY X ε * Real.log X ^ (-A) := by
-  sorry
+  intro A hA ε hε hε'
+  have ht := psc_tail_log_absorb (A / 5) ε hε
+  obtain ⟨X0, hbig⟩ := Filter.eventually_atTop.mp
+    (ht.and (Filter.eventually_ge_atTop (2 : ℝ)))
+  refine ⟨1, X0, one_pos, ?_⟩
+  intro X hX q hq χ u v hu huv hv
+  obtain ⟨habs, hX2⟩ := hbig X hX
+  have hX0 : 0 < X := by linarith
+  have hL0 : 0 < Real.log X := Real.log_pos (by linarith)
+  have hp : (Real.log X ^ (A / 5)) ^ (-5 : ℤ) = Real.log X ^ (-A) := by
+    rw [← Real.rpow_intCast, ← Real.rpow_mul hL0.le]
+    congr 1
+    norm_num
+  rw [hp] at habs
+  let S := (Finset.range (⌊X⌋₊ + 1)).filter
+    (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v)
+  have hterm : ∀ m ∈ S,
+      ‖(((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m -
+        (if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0))‖ ≤
+      (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : ℝ)) := by
+    intro m hm
+    by_cases hmP : m.Prime
+    · simp [hmP, ArithmeticFunction.vonMangoldt_apply_prime hmP, mul_comm]
+    · rw [if_neg hmP, if_neg hmP, sub_zero, norm_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+      exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg
+        (DirichletCharacter.norm_le_one χ m)
+  have hsub : S ⊆ Finset.Ioc 0 ⌊X⌋₊ ∪ {0} := by
+    intro m hm
+    have hmX := (Finset.mem_range.mp (Finset.mem_filter.mp hm).1)
+    by_cases hm0 : m = 0
+    · simp [hm0]
+    · apply Finset.mem_union_left
+      exact Finset.mem_Ioc.mpr ⟨Nat.pos_of_ne_zero hm0, by omega⟩
+  have hmass : ∑ m ∈ S, (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : ℝ)) ≤
+      2 * Real.sqrt X * Real.log X := by
+    calc
+      _ ≤ ∑ m ∈ Finset.Ioc 0 ⌊X⌋₊ ∪ {0},
+          (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : ℝ)) := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+        intro m _ _
+        split_ifs <;> positivity
+      _ = Chebyshev.psi X - Chebyshev.theta X := by
+        rw [Finset.sum_union (by simp), Finset.sum_singleton]
+        simp only [Nat.not_prime_zero, if_false, ArithmeticFunction.map_zero,
+          add_zero]
+        rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro m _
+        split_ifs <;> simp_all
+      _ ≤ _ := Chebyshev.psi_sub_theta_le (by linarith)
+  change ‖∑ m ∈ S, _‖ ≤ _
+  exact (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans
+    (hmass.trans (by simpa only [one_mul] using habs)))
 
 /-- LEAF: P0088 page 15, the modulus one case of the cited theorem, Huxley 1972, Invent.
 Math. 15, primes in short intervals, with the Vinogradov-Korobov zero free region for the
@@ -221,3 +275,5 @@ theorem thetaChi_short_of_leaves :
 example : type_of% @thetaChi_short := thetaChi_short_of_leaves
 
 end LeanLab.KumchevLiu2007.Split1122A12Corr
+
+#print axioms LeanLab.KumchevLiu2007.Split1122A12Corr.vonMangoldt_prime_tail

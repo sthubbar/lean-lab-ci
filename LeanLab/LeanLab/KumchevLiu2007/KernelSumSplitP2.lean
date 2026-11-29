@@ -43,7 +43,66 @@ theorem kernel_window_sum :
     ∃ C : ℝ, 0 < C ∧ ∀ b : ℝ, 0 < b → b ≤ 1 / 2 → ∀ X Y : ℝ, 1 ≤ X - Y → ∀ n m2 : ℕ,
       |∑ m1 ∈ primeWindow X Y, Kb b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))| ≤
         C * edgeDecay X Y b n m2 := by
-  sorry
+  refine ⟨8, by norm_num, ?_⟩
+  intro b hb hb' X Y hXY n m2
+  let a : ℕ := ⌈X-Y⌉₊
+  let z : ℕ := ⌈X⌉₊
+  have he0 : 0 ≤ edgeDecay X Y b n m2 :=
+    KernelSumPieces1122.edgeDecay_nonneg X Y b n m2 hb.le
+  rw [primeWindow_eq_Ico]
+  change |∑ m1 ∈ Finset.Ico a z, _| ≤ _
+  by_cases haz : z ≤ a
+  · rw [Finset.Ico_eq_empty_of_le haz, Finset.sum_empty, abs_zero]
+    positivity
+  have haz' : a ≤ z := (not_le.mp haz).le
+  have hX0 : 0 < X := Nat.ceil_pos.mp (lt_of_le_of_lt (Nat.zero_le a) (not_le.mp haz))
+  have ha : X-Y ≤ (a:ℝ) := Nat.le_ceil _
+  have ha' : (a:ℝ) < X-Y+1 := Nat.ceil_lt_add_one (by linarith)
+  have hz : X ≤ (z:ℝ) := Nat.le_ceil _
+  have hz' : (z:ℝ) < X+1 := Nat.ceil_lt_add_one hX0.le
+  let N : ℕ := z-a
+  have hNz : a+N = z := Nat.add_sub_of_le haz'
+  have hNzr : (a:ℝ)+(N:ℝ) = z := by exact_mod_cast hNz
+  let s : ℤ := -(n:ℤ)+((m2^2:ℕ):ℤ)+a
+  let rlo : ℝ := -(n:ℝ)+(m2:ℝ)^2+(X-Y)
+  let rhi : ℝ := -(n:ℝ)+(m2:ℝ)^2+X
+  have heD : edgeDecay X Y b n m2 = min 1 (1/(b*(min |rlo| |rhi|+1))) := by
+    unfold edgeDecay
+    have hlo : (n:ℝ)-(m2:ℝ)^2-(X-Y) = -rlo := by dsimp [rlo]; ring
+    have hhi : (n:ℝ)-(m2:ℝ)^2-X = -rhi := by dsimp [rhi]; ring
+    rw [hlo, hhi, abs_neg, abs_neg]
+  have hbound (r : ℝ) (k : ℤ) (hr : |r-(k:ℝ)| ≤ 1) (hd : min |rlo| |rhi| ≤ |r|) :
+      |Task687.kernelPrimitive b k| ≤ 4 * edgeDecay X Y b n m2 := by
+    apply (Task687.kernelPrimitive_near_bound b r k hb hb' hr).trans
+    rw [heD]
+    apply mul_le_mul_of_nonneg_left _ (by norm_num)
+    apply min_le_min_left
+    apply one_div_le_one_div_of_le (by positivity)
+    exact mul_le_mul_of_nonneg_left (by linarith) hb.le
+  have hlo : |Task687.kernelPrimitive b (s-1)| ≤ 4 * edgeDecay X Y b n m2 := by
+    apply hbound rlo (s-1) _ (min_le_left _ _)
+    have he : rlo-((s-1:ℤ):ℝ) = X-Y-(a:ℝ)+1 := by dsimp [rlo,s]; push_cast; ring
+    rw [he, abs_le]
+    constructor <;> linarith
+  have hhi : |Task687.kernelPrimitive b (s+N-1)| ≤ 4 * edgeDecay X Y b n m2 := by
+    apply hbound rhi (s+N-1) _ (min_le_right _ _)
+    have he : rhi-((s+N-1:ℤ):ℝ) = X-((a:ℝ)+N)+1 := by dsimp [rhi,s]; push_cast; ring
+    rw [he, abs_le]
+    constructor <;> linarith
+  have hsum : (∑ m1 ∈ Finset.Ico a z,
+      Kb b (-(n:ℤ)+(m1:ℤ)+((m2^2:ℕ):ℤ))) =
+      Task687.kernelPrimitive b (s+N-1) - Task687.kernelPrimitive b (s-1) := by
+    rw [Finset.sum_Ico_eq_sum_range]
+    change (∑ i ∈ Finset.range N, _) = _
+    convert Task687.kernel_sum_range b s N using 1
+    apply Finset.sum_congr rfl
+    intro i _
+    dsimp [s]
+    push_cast
+    congr 1
+    ring
+  rw [hsum]
+  exact (abs_sub _ _).trans (by linarith)
 
 /-- PROVED: P0088 page 7, the display before 27, range checks for inner_window_bound.
 With P = log^B X and Y = X^(7/12 + ε/2), Y at most X^(7/9), so for large X one has

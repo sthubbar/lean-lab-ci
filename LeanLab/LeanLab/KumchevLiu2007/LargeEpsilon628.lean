@@ -278,3 +278,95 @@ end LeanLab.KumchevLiu2007.Task628
 #print axioms LeanLab.KumchevLiu2007.Task628.low_H_large_eps
 #print axioms LeanLab.KumchevLiu2007.Task628.exception_count_le_window
 #print axioms LeanLab.KumchevLiu2007.Task628.large_eps_from_repaired_blocks
+
+namespace LeanLab.KumchevLiu2007.Task711
+
+open Real Filter Task556a
+open scoped Topology
+
+/-- P0088 page 16 display 53, a derived parameter test for the unwritten
+leaf. The single power H equal to X to twenty five thirty sixths belongs
+to the low H domain for every permitted epsilon and every X above one. -/
+theorem low_H_power_witness (X ε : ℝ) (hX : 1 < X) (hε : 11 / 36 < ε) :
+    X ^ (1 - ε) < X ^ (25 / 36 : ℝ) ∧
+      X ^ (25 / 36 : ℝ) ≤ X ∧
+      X ^ (25 / 36 : ℝ) ≤ Task556a.windowY X ε ∧
+      X ^ (25 / 36 : ℝ) < X ^ (7 / 18 + ε) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact Real.rpow_lt_rpow_of_exponent_lt hX (by linarith)
+  · calc X ^ (25 / 36 : ℝ) ≤ X ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le hX.le (by norm_num)
+         _ = X := Real.rpow_one X
+  · unfold Task556a.windowY
+    exact Real.rpow_le_rpow_of_exponent_le hX.le (by linarith)
+  · exact Real.rpow_lt_rpow_of_exponent_lt hX (by linarith)
+
+/-- P0088 page 16 display 53, a derived obstruction to enlargement.
+On the low H power witness, enlargement to X to seven eighteenths plus
+epsilon loses more than every fixed logarithmic power. This is a scalar
+route obstruction and does not refute the exceptional count statement. -/
+theorem low_H_enlargement_loss (ε K C : ℝ) (hε : 11 / 36 < ε) (hC : 0 < C) :
+    ∀ᶠ X : ℝ in atTop,
+      C * X ^ (25 / 36 : ℝ) * Real.log X ^ K < X ^ (7 / 18 + ε) := by
+  have hd : 0 < ε - 11 / 36 := by linarith
+  have ht := (isLittleO_log_rpow_rpow_atTop K hd).bound
+    (show 0 < 1 / (2 * C) by positivity)
+  filter_upwards [ht, eventually_gt_atTop (1 : ℝ)] with X hb hX
+  have hXp : 0 < X := by linarith
+  have hLp : 0 < Real.log X := Real.log_pos hX
+  have hb' : Real.log X ^ K ≤ 1 / (2 * C) * X ^ (ε - 11 / 36) := by
+    simpa only [Real.norm_of_nonneg (Real.rpow_nonneg hLp.le _),
+      Real.norm_of_nonneg (Real.rpow_nonneg hXp.le _)] using hb
+  have hp : 0 < X ^ (ε - 11 / 36) := Real.rpow_pos_of_pos hXp _
+  have hc : C * Real.log X ^ K < X ^ (ε - 11 / 36) := by
+    have hm := mul_le_mul_of_nonneg_left hb' hC.le
+    have he : C * (1 / (2 * C) * X ^ (ε - 11 / 36)) =
+        X ^ (ε - 11 / 36) / 2 := by field_simp
+    rw [he] at hm
+    linarith
+  calc C * X ^ (25 / 36 : ℝ) * Real.log X ^ K =
+      X ^ (25 / 36 : ℝ) * (C * Real.log X ^ K) := by ring
+    _ < X ^ (25 / 36 : ℝ) * X ^ (ε - 11 / 36) :=
+      mul_lt_mul_of_pos_left hc (Real.rpow_pos_of_pos hXp _)
+    _ = X ^ (7 / 18 + ε) := by
+      rw [← Real.rpow_add hXp]
+      congr 1
+      ring
+
+/-- P0088 page 16 display 53, a derived obstruction to a trivial count
+proof. Even on the exact low H domain, H plus one cannot be bounded by
+C H over log X to A for a fixed positive A and all large X. This does not
+assert a lower bound for the actual exceptional count. -/
+theorem low_H_trivial_count_obstruction (A ε : ℝ) (hA : 0 < A) (hε : 11 / 36 < ε) :
+    ¬ ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+      X0 ≤ X → X ^ (1 - ε) < H → H ≤ X → H ≤ windowY X ε →
+      H < X ^ (7 / 18 + ε) → H + 1 ≤ C * H / Real.log X ^ A := by
+  rintro ⟨C, X0, hC, hX0, h⟩
+  have ht : ∀ᶠ X : ℝ in atTop, C + 1 ≤ Real.log X ^ A :=
+    ((tendsto_rpow_atTop hA).comp Real.tendsto_log_atTop).eventually
+      (eventually_ge_atTop (C + 1))
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.mp ht
+  let X := max (max X0 X1) 2
+  have hx0 : X0 ≤ X := (le_max_left _ _).trans (le_max_left _ _)
+  have hx1 : X1 ≤ X := (le_max_right _ _).trans (le_max_left _ _)
+  have hx2 : 2 ≤ X := le_max_right _ _
+  have hX : 1 < X := by linarith
+  obtain ⟨hlo, hhi, hY, hmean⟩ := low_H_power_witness X ε hX hε
+  have hc := h X (X ^ (25 / 36 : ℝ)) hx0 hlo hhi hY hmean
+  have hL := hX1 X hx1
+  have hLp : 0 < Real.log X ^ A :=
+    Real.rpow_pos_of_pos (Real.log_pos hX) _
+  have hHp : 0 < X ^ (25 / 36 : ℝ) :=
+    Real.rpow_pos_of_pos (by linarith) _
+  have hlt : C * X ^ (25 / 36 : ℝ) / Real.log X ^ A < X ^ (25 / 36 : ℝ) := by
+    apply (div_lt_iff₀ hLp).mpr
+    nlinarith
+  linarith
+
+end LeanLab.KumchevLiu2007.Task711
+
+#print axioms LeanLab.KumchevLiu2007.Task711.low_H_power_witness
+
+#print axioms LeanLab.KumchevLiu2007.Task711.low_H_enlargement_loss
+
+#print axioms LeanLab.KumchevLiu2007.Task711.low_H_trivial_count_obstruction

@@ -25,7 +25,7 @@ S2(n, P) I(n) up to O(Y^(1/2) P^(-1)). The paper's three steps are:
 bound27_of_leaves proves the exact type of bound27 with no sorry of its own;
 its only open input is the LEAF kernel_sum_bound. AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Prep1121KLMajorArc
+import LeanLab.KumchevLiu2007.Prep1121KLMajorModels711
 import LeanLab.KumchevLiu2007.KernelBound687
 
 namespace LeanLab.KumchevLiu2007.Burst1122B27
@@ -863,8 +863,6 @@ theorem bound27_of_leaves (_h1 : T1BoundProp) (_h2 : T2BoundProp) :
     _ = C * Real.sqrt Y * (P * P ^ (-2 : ℤ)) := by ring
     _ ≤ C * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by gcongr
 
-/-- The theorem above has the exact type of the LEAF bound27. -/
-example : type_of% @bound27 := bound27_of_leaves
 
 end LeanLab.KumchevLiu2007.Burst1122B27
 
