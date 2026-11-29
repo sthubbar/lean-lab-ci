@@ -1,4 +1,7 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.PrimeProductSelected731
+import LeanLab.ExceptionalSet.PrimeProductRemainder731
+import LeanLab.ExceptionalSet.Wire1122Lemma55
 
 /-!
 Split of `leaf_prime_product_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`.
@@ -22,7 +25,10 @@ The assembly is the dichotomy itself. It reads the parity of `ν_n`, recovers th
 the parity condition, takes the smaller of the two lower constants, the larger of the two
 error constants and the larger of the two thresholds. The error constants may be combined
 because the divisor envelope is nonnegative, which is proved here rather than assumed. Every
-step of the assembly is proved; only the two frequency halves are left open.
+step of the assembly is proved. Both frequency estimates use the same
+case ii b argument from Brüdern and Perelli 1998, page 363. They are
+conditional on the exceptional and ordinary short sum bounds of
+Montgomery and Vaughan 1975.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
@@ -54,7 +60,20 @@ theorem leaf_prime_product_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, h⟩ := PrimeProduct731.prime_product_selected_of_estimates731
+    (PrimeProduct731.mv_64_tilde_remainder_proved731
+      LeanLab.ExceptionalSet.Wire1122Lemma55.rem66_lemma55_proved)
+    PrimeProduct731.leaf_prime_product_mv_short_sums731
+    (LeanLab.ExceptionalSet.Wire1122Lemma55.lemma2NoExcSmallDelta_of_lemma43
+      Lemma2MVSplit.mv_gallagher_lemma43) γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, h⟩ := h δ hδ hδsmall
+  refine ⟨κ₀, hκ₀, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, h⟩ := h κ hκ hκsmall
+  refine ⟨c, A, hc, hA, N₀, fun N hN r hr hrP hs n hn hν hm hg hp => ?_⟩
+  simpa only [add_zero] using h N hN r hr hrP hs 0 (Or.inl rfl) n hn
+    (by simpa only [add_zero] using hν) (by simpa only [add_zero] using hm)
+    (by simpa only [add_zero] using hg) (by simpa only [add_zero] using hp)
 
 /-- LEAF. Odd frequency half of the dichotomy: on an index of the floor window whose floor
 value `ν_n` is odd, the even adjacent integer is the upper neighbour `ν_n + 1`, and the real
@@ -76,7 +95,19 @@ theorem leaf_prime_product_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, h⟩ := PrimeProduct731.prime_product_selected_of_estimates731
+    (PrimeProduct731.mv_64_tilde_remainder_proved731
+      LeanLab.ExceptionalSet.Wire1122Lemma55.rem66_lemma55_proved)
+    PrimeProduct731.leaf_prime_product_mv_short_sums731
+    (LeanLab.ExceptionalSet.Wire1122Lemma55.lemma2NoExcSmallDelta_of_lemma43
+      Lemma2MVSplit.mv_gallagher_lemma43) γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, h⟩ := h δ hδ hδsmall
+  refine ⟨κ₀, hκ₀, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, h⟩ := h κ hκ hκsmall
+  refine ⟨c, A, hc, hA, N₀, fun N hN r hr hrP hs n hn hν hm hg hp => ?_⟩
+  have hev : Even (nu γ n + 1) := (Int.not_even_iff_odd.mp hν).add_one
+  exact h N hN r hr hrP hs 1 (Or.inr rfl) n hn hev hm hg hp
 
 /-- Assembly. The whole step follows from the two frequency halves: the parity condition
 fixes the shift, the lower constants are minimised, the error constants are maximised and

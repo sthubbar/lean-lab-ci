@@ -1,29 +1,17 @@
 /-
-Split of `lemma4` in ExceptionalSet/State1539.lean into smaller leaves.
+P0082 page 359, Lemma 4. The assembly uses the count form of Erdős-Turán
+from ETDQ4Split and the exponential cutoff in DQLemma4Decisions.
+It is CONDITIONAL ON the cited Karacuba Lemma 10.
 
-The statement being split, verbatim after its name:
+The earlier split lemmas retain their sealed statements.
+The logarithmic cutoff gave a false absorption estimate.
+FALSE_leaf_absorption_lemma4 proves its negation.
 
-: Lemma4
-
-`lemma4_split` below proves `Lemma4` from the leaves, with no `sorry` of its own and without
-using the target theorem.  The leaves are the steps of Vinogradov's equidistribution
-argument, in the order the assembly uses them:
-
-1. `leaf_fejer_majorant` - the discrepancy of the count against `(z₁ - z₂)N/2` is controlled
-   by the first `H` exponential sums `Σ e(hαF(n))`; no decay and no unknown constants.
-2. `leaf_exp_sum_bound` - each of those sums is small, at frequency `h α` and on the index
-   range `N/2 < n ≤ N` that the count runs over, uniformly in `h ≤ F(N)^C`.
-3. `leaf_log_regime` - past a threshold, `⌈log N⌉` lies in the frequency range of step 2 and
-   is at least 1.
-4. `leaf_absorption` - the bookkeeping: the `4N/(⌈log N⌉+1)` term and the geometrically
-   small sum are dominated by one term of the same shape with a smaller `κ`.
-5. `leaf_small_N` - the finitely many `N` below the threshold, with a constant absorbing the
-   `exp` factor there.
-
-AI wrote the Lean code.  The leaves are open; the assembly is proved.
+AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.State1539
 import LeanLab.ExceptionalSet.Decomp547a
+import LeanLab.ExceptionalSet.ETDQ4Split
 import LeanLab.ExceptionalSet.Selberg524
 
 namespace LeanLab.ExceptionalSet.U1539
@@ -1308,10 +1296,9 @@ theorem leaf_log_regime :
   · exact_mod_cast hL3
   · rw [hF]; exact hceil
 
-/-- LEAF. Step 4, the bookkeeping of the geometric decay: with `H = ⌈log N⌉`, the term
-`4N/(H+1)` and the sum of the equally decaying terms weighted by `1/(h+1)` are both dominated
-by `B N exp(-κ (log N)^{3-2γ})` for a strictly smaller `κ` and a large enough `B`, once
-`N ≥ 3`. -/
+/-- LEAF. P0082 page 359, historical absorption estimate for a logarithmic cutoff.
+FALSE. At `γ = 5/4` and `κ₁ = B₁ = 1` the reciprocal cutoff term alone exceeds
+the proposed bound for sufficiently large `N`. See `FALSE_leaf_absorption_lemma4`. -/
 theorem leaf_absorption :
     ∀ γ : ℝ, 1 < γ → γ < 3 / 2 → ∀ κ₁ B₁ : ℝ, 0 < κ₁ → 0 < B₁ →
       ∃ κ B : ℝ, 0 < κ ∧ 1 ≤ B ∧ ∀ N : ℕ, 3 ≤ N →
@@ -1383,68 +1370,10 @@ theorem leaf_small_N :
 
 /-! ### Assembly -/
 
-/-- `Lemma4`: the count of `N/2 < n ≤ N` with `z₂ ≤ {αF(n)} < z₁` is `(z₁ - z₂)N/2` up to
-`O(N exp(-κ (log N)^{3-2γ}))`, uniformly for `F(N)^{-1/2} < |α| ≤ 1`.  Proved from the leaves
-above, with no `sorry` here and without using the target theorem. -/
+/-- P0082 page 359, Lemma 4. The discrepancy proof uses a cutoff of order
+`exp(κ (log N)^(3 - 2 * γ))` and the proved Erdős-Turán inequality.
+CONDITIONAL ON the cited Karacuba Lemma 10. -/
 theorem lemma4_split : Lemma4 := by
-  intro γ hγ1 hγ2
-  obtain ⟨κ₁, B₁, hκ₁, hB₁, hsum⟩ :=
-    leaf_exp_sum_bound γ hγ1 hγ2 ((γ - 1) / 2) (by linarith) (by linarith)
-  obtain ⟨N₀, hN₀⟩ := leaf_log_regime γ hγ1 hγ2 ((γ - 1) / 2) (by linarith)
-  obtain ⟨κ, B, hκ, hB, habs⟩ := leaf_absorption γ hγ1 hγ2 κ₁ B₁ hκ₁ hB₁
-  obtain ⟨B₂, -, hsmall⟩ := leaf_small_N γ hγ1 hγ2 κ hκ (max N₀ 1)
-  refine ⟨κ, max B B₂, hκ, ?_⟩
-  intro N hN α hlow hhigh z₁ z₂ hz₂ hz1 hz₁
-  have hE : (0 : ℝ) ≤ Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := (Real.exp_pos _).le
-  rcases lt_or_ge N (max N₀ 1) with hlt | hge
-  · have hs := hsmall N hN (le_of_lt hlt) α z₁ z₂ hz₂ hz1 hz₁
-    calc |(((Finset.Ioc (N / 2) N).filter (fun n : ℕ =>
-            z₂ ≤ Int.fract (α * F γ n) ∧ Int.fract (α * F γ n) < z₁)).card : ℝ)
-          - (z₁ - z₂) * N / 2|
-        ≤ B₂ * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := hs
-      _ ≤ max B B₂ * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := by
-          refine mul_le_mul_of_nonneg_right ?_ hE
-          exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
-  · obtain ⟨h3, -, -, hceilF⟩ := hN₀ N (le_trans (le_max_left _ _) hge)
-    have hfej := leaf_fejer_majorant γ α z₁ z₂ N (Nat.ceil (Real.log N)) hz₂ hz1 hz₁
-    have hterm : ∀ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)),
-        ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ ≤
-          B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ)) := by
-      intro h hh
-      obtain ⟨hh1, hh2⟩ := Finset.mem_Icc.mp hh
-      have hhF : (h : ℝ) ≤ F γ N ^ ((γ - 1) / 2) := by
-        refine le_trans (by exact_mod_cast hh2) hceilF
-      exact hsum N hN α hlow hhigh h hh1 hhF
-    have hS : ∑ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)),
-          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1)
-        ≤ B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ))
-            * ∑ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)), 1 / ((h : ℝ) + 1) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun h hh => ?_
-      have ht := hterm h hh
-      have hpos : (0 : ℝ) ≤ ((h : ℝ) + 1)⁻¹ := by positivity
-      calc ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1)
-          = ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ * ((h : ℝ) + 1)⁻¹ := by
-            ring
-        _ ≤ (B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ))) * ((h : ℝ) + 1)⁻¹ :=
-            mul_le_mul_of_nonneg_right ht hpos
-        _ = B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ)) * (1 / ((h : ℝ) + 1)) := by
-            ring
-    have hstep : 4 * N * ∑ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)),
-          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1)
-        ≤ 4 * N * (B₁ * N * Real.exp (-κ₁ * Real.log N ^ (3 - 2 * γ))
-            * ∑ h ∈ Finset.Icc 1 (Nat.ceil (Real.log N)), 1 / ((h : ℝ) + 1)) :=
-      mul_le_mul_of_nonneg_left hS (by positivity)
-    have hmain : |(((Finset.Ioc (N / 2) N).filter (fun n : ℕ =>
-          z₂ ≤ Int.fract (α * F γ n) ∧ Int.fract (α * F γ n) < z₁)).card : ℝ)
-        - (z₁ - z₂) * N / 2| ≤ B * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) :=
-      le_trans hfej (le_trans (add_le_add_right hstep _) (habs N h3))
-    calc |(((Finset.Ioc (N / 2) N).filter (fun n : ℕ =>
-            z₂ ≤ Int.fract (α * F γ n) ∧ Int.fract (α * F γ n) < z₁)).card : ℝ)
-          - (z₁ - z₂) * N / 2|
-        ≤ B * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := hmain
-      _ ≤ max B B₂ * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := by
-          refine mul_le_mul_of_nonneg_right ?_ hE
-          exact mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+  exact ETDQ4.lemma4_of_lemma10_split lemma10
 
 end LeanLab.ExceptionalSet.U1539
