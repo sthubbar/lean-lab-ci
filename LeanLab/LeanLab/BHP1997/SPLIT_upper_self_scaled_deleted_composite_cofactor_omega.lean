@@ -26,8 +26,9 @@ open Classical Complex Decomp132 DecompC165b DecompC165d
 
 /-- P0069 Baker Harman Pintz 1997, Section 5, page 53, the Buchstab function ω in the deleted
 integral ∫ ω((1 - a - b - c) / c) da db dc / (a b c^2), cut by the number of prime factors.
-`upperBuchstabTerm k u` is the density, relative to x / log x, of the integers n near x with
-exactly k prime factors counted with multiplicity, all at least n^(1/u): the first term is 1/u
+`upperBuchstabTerm k u` is the density, relative to x / log z with z = x^(1/u), of the integers
+n near x with exactly k prime factors counted with multiplicity, all at least n^(1/u); relative
+to x / log x the density is u times the term. The first term is 1/u
 for u ≥ 1, and u ω_{k+1}(u) = ∫_1^{u-1} ω_k(t) dt for u ≥ k + 1, zero below. This is the
 iteration of Buchstab's equation u ω(u) = 1 + ∫_1^{u-1} ω(t) dt, so that ω is the sum of the
 terms. The term of index 0 is 0. -/
