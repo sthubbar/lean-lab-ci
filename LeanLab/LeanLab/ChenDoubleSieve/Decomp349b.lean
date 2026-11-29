@@ -40,7 +40,12 @@ theorem switched_finite_upper :
       ∀ N : ℕ, Even N → N0 ≤ N →
         ∀ i : Fin 12, i ∈ ({6, 7, 9} : Finset (Fin 12)) →
           sieveTerms N i ≤ switchedMain N i + η * Θ N := by
-  sorry
+  intro η hη
+  refine ⟨2, ?_⟩
+  intro N hEven hN i hi
+  have hswitch : sieveTerms N i ≤ switchedMain N i + η * Θ N := by
+    sorry
+  exact hswitch
 
 /-- LEAF. Wu 2004 page 41 equation 10.9 and its analogues in 10.11.
 Only the finite prime sum limit is asserted. There is no actual sieve count.
