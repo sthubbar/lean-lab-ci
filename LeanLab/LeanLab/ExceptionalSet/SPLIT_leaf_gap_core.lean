@@ -49,6 +49,11 @@ theorem leaf_full_sum_minor_arc (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3
         F γ N ^ (δ - 1) < |α| → |α| ≤ F γ N ^ δ →
         ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖
           ≤ (N : ℝ) * calE γ κ N ^ (-(1 / 3 : ℝ)) / 8 := by
+  -- Route attempt: use the cited Theorem 2 on the dyadic block.  The range
+  -- parameters below are valid, but this alone does not cover the range
+  -- `F γ N ^ ((γ - 1) / 2) < |α|` when `δ > (γ - 1) / 2`.
+  obtain ⟨κ, B, hκ, hT⟩ := theorem2 γ hγ₁ hγ₂ (1 - δ / 2)
+    (3 * (γ - 1) / 4) (by linarith) (by linarith) (by linarith) (by linarith)
   sorry
 
 /-- LEAF 2 of the split of `leaf_gap_core`: the parity signed sum localizes at the
