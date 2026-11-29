@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Bridge385
+import LeanLab.ExceptionalSet.MeanSquareBridge729
 
 /-!
 Supply for the sealed DecompJ1140.leaf_small_eps.
@@ -20,7 +21,8 @@ theorem leaf_mean_square (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)
     ∃ C : ℝ, ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →
       ∑ n ∈ (range (X + 1)).filter Even, (error n) ^ 2 ≤
         C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  obtain ⟨C, _, h⟩ := Supply729.even_error_energy729 Θ hΘ1 hΘ2 hZF ε hε
+  exact ⟨C, 1, h⟩
 
 /-- The exact sealed small epsilon statement follows from the smaller mean square leaf.
 Source: P0029 page 13 after display 3.8, with dyadic summation.

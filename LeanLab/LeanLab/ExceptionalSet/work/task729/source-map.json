@@ -1,0 +1,7006 @@
+[
+  {
+    "file": "Adjacent446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621",
+      "Source: P0082 page 354 and page 362 before Lemma 6. -/"
+    ]
+  },
+  {
+    "file": "AffinePhase553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539Data264",
+      "import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Arithmetic465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Gcd465",
+      "import LeanLab.HeathBrown1985.DivisorEps",
+      "import LeanLab.HeathBrown1985.Elementary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Assembly446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446a",
+      "import LeanLab.ExceptionalSet.MomentSupply446",
+      "import LeanLab.ExceptionalSet.Decomp404a",
+      "import LeanLab.ExceptionalSet.TailSupply385"
+    ],
+    "source_lines": [
+      "Source: pages 362 to 366, Lemma 7 and displays 20 to 27."
+    ]
+  },
+  {
+    "file": "Audit1610.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompJ200"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Audit1618.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Li2000Lemmas"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "AxiomsU1322.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026Prop81MPR"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "AxiomsU1331.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026Prop81Print"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "AxiomsU1335.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026Prop81Chain"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "AxiomsU1343.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026MinorCont"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "AxiomsU1423.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.U1423MVMinor"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "AxiomsU1577.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "BG2026MinorCont.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BG2026Prop81Chain"
+    ],
+    "source_lines": [
+      "The CONTINUOUS minor arc mean square of P0029 Bhowmik, Grimmelt, The exceptional set of the Goldbach"
+    ]
+  },
+  {
+    "file": "BG2026Prop81Chain.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BG2026Prop81Print",
+      "import LeanLab.VanDerCorput1939.Totient"
+    ],
+    "source_lines": [
+      "The chain from the PRINTED Proposition 8.1 of P0029 Bhowmik, Grimmelt, The exceptional set of the"
+    ]
+  },
+  {
+    "file": "BG2026Prop81MPR.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BG2026Sigma"
+    ],
+    "source_lines": [
+      "Proposition 8.1 of P0029 Bhowmik, Grimmelt, The exceptional set of the Goldbach problem,",
+      "as a named hypothesis. Unit U-1322, track T1. Proposition 8.1 belongs to P0029, NOT to",
+      "Section 8 of P0029 is not readable here: the arXiv PDF has no text layer, the v2 HTML stops in"
+    ]
+  },
+  {
+    "file": "BG2026Prop81Print.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BG2026Prop81MPR"
+    ],
+    "source_lines": [
+      "Proposition 8.1 of P0029 Bhowmik, Grimmelt, The exceptional set of the Goldbach problem,",
+      "arXiv 2607.27282v2, as PRINTED on pages 30 and 31, read from Steve's copy copies/P0029.pdf with"
+    ]
+  },
+  {
+    "file": "BG2026Sigma.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026"
+    ],
+    "source_lines": [
+      "P0029 Bhowmik, Grimmelt, The exceptional set of the Goldbach problem, arXiv 2607.27282v2,",
+      "Source: page 32, the consequence of Proposition 8.1, page 30, (8.3) with `X^{\u03c3+\u03b5}` exceptions"
+    ]
+  },
+  {
+    "file": "BhowmikGrimmelt2026.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": [
+      "P0029 Bhowmik, Grimmelt, The exceptional set of the Goldbach problem, arXiv 2607.27282v2,",
+      "13 Aug 2026, read from papers/P0029.pdf, unit U-5041. Mostly a survey; the new results are the"
+    ]
+  },
+  {
+    "file": "Bookkeeping465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_odd_moment_upper"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Bridge385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Counting385",
+      "import LeanLab.ExceptionalSet.PrimePowers385"
+    ],
+    "source_lines": [
+      "Source: P0029 page 13 display 3.8 and the following calculation.",
+      "Goldbach exception. Source: P0029 page 13 following display 3.8. -/",
+      "Source: P0029 page 13 after display 3.8, with dyadic summation."
+    ]
+  },
+  {
+    "file": "BrudernPerelli1998.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "BrudernPerelliExplicit.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Common.Goldbach",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ChenClass2.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ChenClass2Barrier.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ChenPrimes",
+      "import LeanLab.ExceptionalSet.ChenClass2"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ChenClass2Density.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ChenClass2Barrier",
+      "import LeanLab.Routes.R0011Ergodic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ChenPrimes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements",
+      "import LeanLab.AlmostPrimes.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Conductor465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ExceptionalCorrection465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Counting385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026",
+      "import LeanLab.ExceptionalSet.MVConditional"
+    ],
+    "source_lines": [
+      "The counting step after P0029 page 13 display 3.8.",
+      "Source: P0029 page 13 before display 3.8. The same formula extends to other indices. -/",
+      "Source: P0029 page 9 Theorem 3.1, the trivial large exponent range. -/",
+      "/-- Finite Chebyshev counting on a specified subset, P0029 page 13. -/",
+      "Source: P0029 page 13 display 3.8 and its following calculation. -/"
+    ]
+  },
+  {
+    "file": "DQ5Decisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.DQLemma9Decisions",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp527a"
+    ],
+    "source_lines": [
+      "Source: P0082, Br\u00fcdern and Perelli 1998, Ann. Inst. Fourier 48, pages 359, 362 to 364, 368 to 371."
+    ]
+  },
+  {
+    "file": "DQLemma10Decisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DQLemma10S1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DQLemma10Decisions",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_s1_monotone_saving"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DQLemma4Decisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp547a"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "DQLemma9Decisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.Decomp547a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DQLemma9Named.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DQLemma9Decisions",
+      "import LeanLab.ExceptionalSet.DQLemma4Decisions",
+      "import LeanLab.ExceptionalSet.DQLemma10S1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp1524a.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010GaussBound",
+      "import LeanLab.PNTPort.Vinogradov.MinorArcs",
+      "import LeanLab.ExceptionalSet.Lu2010Orth",
+      "import LeanLab.PNTPort.LargeSieve.Multiplicative"
+    ],
+    "source_lines": [
+      "(1967) 14-20; Davenport, Multiplicative Number Theory, Ch. 9 and 27.",
+      "Davenport, Mult. Number Theory, Ch. 9, (2); Montgomery-Vaughan, MNT I, Theorem 9.5.",
+      "Davenport, Mult. Number Theory, Ch. 9, (10); Montgomery-Vaughan, MNT I, Theorem 9.7.",
+      "Davenport, Mult. Number Theory, Ch. 27, (4); Montgomery-Vaughan, MNT I, Section 4.2.",
+      "Davenport, Mult. Number Theory, Ch. 27, Theorem 4; Gallagher 1967 Theorem 3. Unit U-1524. -/"
+    ]
+  },
+  {
+    "file": "Decomp1524b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1524a",
+      "import LeanLab.ExceptionalSet.WindowParseval264",
+      "import LeanLab.PNTPort.Vinogradov.MajorArc",
+      "import LeanLab.Xi2012.Ramanujan",
+      "import LeanLab.HardyLittlewood1923.CharacterExpansion"
+    ],
+    "source_lines": [
+      "follow the standard argument: Davenport, Mult. Number Theory, Ch. 26 (major arcs, Ramanujan",
+      "only on `n mod q`. Davenport, Mult. Number Theory, Ch. 26; Montgomery-Vaughan 1975 section 4.",
+      "`log p` is at most `log N`. Davenport, Mult. Number Theory, Ch. 26. Unit U-1524. -/",
+      "Davenport, Mult. Number Theory, Ch. 26 (Abel summation).",
+      "Davenport, Mult. Number Theory, Ch. 26. Unit U-1524. -/",
+      "from `|T| \u2264 1/|sin \u03c0\u03b7|` and `sin \u03c0\u03b7 \u2265 2|\u03b7|`. Davenport, Mult. Number Theory, Ch. 25, (3).",
+      "`e(an/q) = \u03c6(q)\u207b\u00b9 \u03a3_{\u03c7 mod q} \u03c7(a) \u03c7(n) \u03c4(\u03c7\u0304)`. Davenport, Mult. Number Theory, Ch. 9, (1)-(2);",
+      "Theorem 9.10; Davenport, Mult. Number Theory, Ch. 9. Unit U-1524. -/"
+    ]
+  },
+  {
+    "file": "Decomp1524b_gallagher.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp1524c.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.PNTPort.LargeSieve.Multiplicative"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp1539a.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp1545a.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp1524c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp1545b.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Lemma4",
+      "import LeanLab.ExceptionalSet.Lu2010FirstDerivative"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp1545c.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp1545b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp371a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a",
+      "import LeanLab.ExceptionalSet.DecompJ200",
+      "import LeanLab.ExceptionalSet.BrudernPerelliExplicit"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621 pages 362 to 365, displays 8 and 23."
+    ]
+  },
+  {
+    "file": "Decomp371b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp371c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621 pages 366 to 369, displays 28 to 39."
+    ]
+  },
+  {
+    "file": "Decomp371d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.KernelTransform264"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621 pages 355 and 356."
+    ]
+  },
+  {
+    "file": "Decomp385a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Bridge385"
+    ],
+    "source_lines": [
+      "Source: https://arxiv.org/abs/2607.27282 pages 9 to 13, display 3.8.",
+      "/-- LEAF. P0029 page 13 display 3.8, using the zero estimate on page 12 display 3.7.",
+      "Source: P0029 page 13 after display 3.8, with dyadic summation.",
+      "/-- Theorem 3.1 of P0029 page 9 from the supplied small epsilon statement."
+    ]
+  },
+  {
+    "file": "Decomp404a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a",
+      "import LeanLab.ExceptionalSet.Decomp371a",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp404b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimeKernel264"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp404c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371b",
+      "import LeanLab.ExceptionalSet.Decomp428b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp404d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp404a",
+      "import LeanLab.ExceptionalSet.Decomp404c",
+      "import LeanLab.ExceptionalSet.Decomp404e"
+    ],
+    "source_lines": [
+      "major and minor arc inputs. Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp404e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp428a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.U1423MVMinor",
+      "import LeanLab.ExceptionalSet.SPLIT_theorem51"
+    ],
+    "source_lines": [
+      "Source: Montgomery and Vaughan 1975 page 356 displays 3.2 and 3.3.",
+      "Source: page 356 display 3.2. All analytic inputs are already proved in"
+    ]
+  },
+  {
+    "file": "Decomp428b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimeTail385",
+      "import LeanLab.ExceptionalSet.Decomp371b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp428c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp404e",
+      "import LeanLab.ExceptionalSet.TailParameters385"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp428d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp428e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428d",
+      "import LeanLab.ExceptionalSet.MomentSplit428"
+    ],
+    "source_lines": [
+      "Source: P0082 pages 365 and 366, displays 25 to 27."
+    ]
+  },
+  {
+    "file": "Decomp446a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.OddMoment446"
+    ],
+    "source_lines": [
+      "Source: P0082 pages 362 to 364, Lemma 7 and displays 20 to 22."
+    ]
+  },
+  {
+    "file": "Decomp446b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp464j",
+      "import LeanLab.ExceptionalSet.Decomp371d",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: P0082 page 356, first proof display of Lemma 1."
+    ]
+  },
+  {
+    "file": "Decomp446c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp450e",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp450e",
+      "import LeanLab.ExceptionalSet.PhaseInterval446"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp450a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp450b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp450c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp450d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVVinogradov"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp450e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp450f.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp450g.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp450h.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026Prop81MPR"
+    ],
+    "source_lines": [
+      "P0029 page 32, the even multiples count in the proof of Theorem 8.2.",
+      "Source: https://arxiv.org/abs/2607.27282",
+      "/-- P0029 page 32, exact elementary count leaf of SPLIT_theorem82."
+    ]
+  },
+  {
+    "file": "Decomp450i.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp450j.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp450k.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450c",
+      "import LeanLab.ExceptionalSet.MVVinogradov"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp462a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450j",
+      "import Mathlib.Analysis.Fourier.Convolution"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462d"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462f.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462e",
+      "import LeanLab.ExceptionalSet.Decomp450b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462g.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462f"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621, pages 356 and 359."
+    ]
+  },
+  {
+    "file": "Decomp462h.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462f"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462i.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp462f"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp462j.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_index",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_endpoint",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_index",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_endpoint",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_summation",
+      "import LeanLab.ExceptionalSet.Decomp464a",
+      "import LeanLab.ExceptionalSet.Decomp464b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_boundary_outer_low",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_boundary_outer_high"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp464e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_sum_large_N",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_odd_moment_upper"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp464f.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428d"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464g.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.Fourier.Convolution",
+      "import LeanLab.ExceptionalSet.Decomp450j",
+      "import LeanLab.ExceptionalSet.KernelTail385"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464h.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp464g",
+      "import Mathlib.MeasureTheory.Function.Floor"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464i.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp464h",
+      "import LeanLab.ExceptionalSet.Decomp450b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464j.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp464i",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_collapse"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp464k.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp464j",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson_summation",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_product_integrable"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp465a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_even_coefficient_lower",
+      "import LeanLab.ExceptionalSet.Decomp465b",
+      "import LeanLab.ExceptionalSet.Endpoint465",
+      "import LeanLab.ExceptionalSet.LargeGcd465",
+      "import LeanLab.ExceptionalSet.Decomp465c"
+    ],
+    "source_lines": [
+      "Source: P0082 pages 359 to 364, displays 14, 15, 20 and 22."
+    ]
+  },
+  {
+    "file": "Decomp465b.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp465c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaMean465",
+      "import LeanLab.ExceptionalSet.GammaTwoMean465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp467a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp450e",
+      "import LeanLab.ExceptionalSet.MomentSupply446",
+      "import LeanLab.ExceptionalSet.TailSupply385"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp467b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp465a",
+      "import LeanLab.ExceptionalSet.Assembly446"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp467c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp467a",
+      "import LeanLab.ExceptionalSet.Decomp467b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp483a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp483b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp483a",
+      "import LeanLab.ExceptionalSet.Decomp467a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp483c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp539a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp483d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp539a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp483e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Localization446"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp483f.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp483e",
+      "import LeanLab.ExceptionalSet.Decomp483c",
+      "import LeanLab.ExceptionalSet.Decomp483d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp522a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Counting385",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Sup",
+      "import LeanLab.ExceptionalSet.Supply480"
+    ],
+    "source_lines": [
+      "P0029 pages 10 to 13, displays 3.5 to 3.8.",
+      "/-- LEAF. P0029 page 12 display 3.7 and page 13 display 3.8.",
+      "Source: P0029 page 10 display 3.2 with R equal to exp minus one over X. -/",
+      "Source: P0029 page 13 display 3.8, the Parseval step. -/",
+      "Source: P0029 page 13 display 3.8. CONDITIONAL ON the two explicit energy bounds. -/",
+      "Source: P0029 page 12, the singular series display after 3.7. -/",
+      "Source: P0029 page 12, the singular series display after 3.7. -/",
+      "Source: P0029 page 12, the singular series display after 3.7. -/"
+    ]
+  },
+  {
+    "file": "Decomp523a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a",
+      "import LeanLab.ExceptionalSet.Decomp550a",
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp524a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a",
+      "import LeanLab.ExceptionalSet.PhaseInterval446",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp450e",
+      "import LeanLab.ExceptionalSet.Selberg524",
+      "import LeanLab.ExceptionalSet.Decomp550a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621",
+      "Source: https://doi.org/10.5486/PMD.2004.2888 -/"
+    ]
+  },
+  {
+    "file": "Decomp538a.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp1539a",
+      "import LeanLab.PNTPort.Vinogradov.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp547a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1539a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp550a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Fejer467"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp550b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp550a",
+      "import LeanLab.ExceptionalSet.Decomp523a",
+      "import LeanLab.ExceptionalSet.Decomp524a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp553a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp539a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "Decomp553b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp553c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Decomp553d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF1253.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF1256.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF2078.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.DecompF2078Leaves"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF2078Leaves.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.Decomp547a",
+      "import LeanLab.ExceptionalSet.Selberg524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF2083.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF2972.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.KaracubaSplit",
+      "import LeanLab.ExceptionalSet.KaracubaThm1Clean1122",
+      "import LeanLab.ExceptionalSet.KarLemma2Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompF2975.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompJ1129.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements",
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompJ1140.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp385a",
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "DecompJ200.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.PrimeKernel264",
+      "import LeanLab.ExceptionalSet.TailSupplyJ200",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp467a",
+      "import LeanLab.ExceptionalSet.MajorSupplyJ200",
+      "import LeanLab.ExceptionalSet.UpJ200.MajorBoundLeavesJ200"
+    ],
+    "source_lines": [
+      "Source: journal pages 357 display (6), 365 Lemma 8, 366 end of section 5."
+    ]
+  },
+  {
+    "file": "DecompJ606.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Discharged.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.PNTPort.PsiChi.CitedDischarged",
+      "import LeanLab.Common.GoldbachSmall"
+    ],
+    "source_lines": [
+      "Chudakov, P0091 Estermann and Theorem 4.3 of P0029 Bhowmik-Grimmelt, kept until now as `sorry`",
+      "/-- P0029 Theorem 4.3, Chudakov, van der Corput, Estermann, page 17. -/"
+    ]
+  },
+  {
+    "file": "ETDQ4Fejer.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Selberg524Trig",
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ETDQ4MainWire.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1122MainWire",
+      "import LeanLab.ExceptionalSet.ETDQ4Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ETDQ4Split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DQLemma4Decisions",
+      "import LeanLab.ExceptionalSet.ETDQ4Fejer"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Endpoint465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Energy446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428b",
+      "import LeanLab.ExceptionalSet.Decomp428c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621",
+      "Source: P0082 page 365 before display 24 and page 366 display 27. -/"
+    ]
+  },
+  {
+    "file": "EnergyObstruction685.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ErdosTuranProof.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ETDQ4Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ExceptionalCorrection465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaTwoMean465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_feed1122_leaf_F2078_absorption.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF2078Leaves",
+      "import LeanLab.ExceptionalSet.FALSE_leaf_absorption_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_leaf_absorption_lemma4.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_leaf_low_j0_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_low_j0_large_phase_localizes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_leaf_low_j1_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_low_j1_large_phase_localizes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_leaf_polynomial_block_sum.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_block_sum_bound"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_leaf_small_block_sum_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_case"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_leaf_vaaler_trig_majorant.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fejer_majorant"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_s5_11_12_origin_majorant524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_majorant_small_width524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_s5_16_polynomial_block_sum.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_block_sum_bound"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FALSE_s5_16b_small_block_sum_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_case"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FarWindow465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaSplit465",
+      "import LeanLab.ExceptionalSet.Progressions465",
+      "import LeanLab.HeathBrown1985.DivisorEps"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122BoundaryCountLemma4.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122CountLogSavingEnlarged.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122MajorArcCountPower"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122DivisorEnvelopeTools.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.HeathBrown1985.DivisorEps",
+      "import LeanLab.HeathBrown1985.Elementary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122LeafBoundaryCount.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122LeafEvenMoment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122LeafEvenMoment.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122LeafR1TrivialBound",
+      "import LeanLab.ExceptionalSet.Feed1122_boundary_count_of_lemma4_s134"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122LeafExpansionOffExceptionalSet.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026MinorCont"
+    ],
+    "source_lines": [
+      "Split of `leaf_expansion_off_exceptional_set` of `LeanLab.ExceptionalSet.SPLIT_theorem82`, P0029",
+      "EXTERNAL input, not a step of P0029. HARD: a real analytic step, an exponential sum bound"
+    ]
+  },
+  {
+    "file": "Feed1122LeafOddMoment.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122LeafEvenMoment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122LeafR1TrivialBound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122LeafWindowCount.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements",
+      "import LeanLab.ExceptionalSet.Lu2010Main63"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122MajorArcCountPower.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_theorem51"
+    ],
+    "source_lines": [
+      "session S91. Source: P0015, Montgomery and Vaughan 1975, section 8, displays 8.1 to 8.3, page 367:"
+    ]
+  },
+  {
+    "file": "Feed1122_boundary_count_of_lemma4_s134.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_even_index_coefficient_domination_wire_s134.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_even_divisor_error_vanishes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_exceptional_zero_page_bound_s134.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": [
+      "`Feed1122_near_zero_even_large_prime_long.lean`, P0082 page 358 display 10, citing Davenport"
+    ]
+  },
+  {
+    "file": "Feed1122_fejer_convolution_majorant.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_one_sided_majorant"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_fejer_sum_representation.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_one_sided_majorant"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_high_j0_large_phase_strip.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j0"
+    ],
+    "source_lines": [
+      "Source: J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "Feed1122_high_j0_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_high_j0_large_phase_strip"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_high_j1_large_phase_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j1"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "Feed1122_high_j1_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_high_j1_large_phase_localizes"
+    ],
+    "source_lines": [
+      "Source: J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "Feed1122_low_j0_large_phase_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j0"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "Feed1122_low_j0_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_low_j0_large_phase_localizes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_low_j1_large_phase_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j1"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "Feed1122_low_j1_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_low_j1_large_phase_localizes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_majorant_origin_narrow524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_majorant_small_width524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_majorant_origin_wide524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_majorant_origin_narrow524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_moment_nu_succ_even.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_moment_nu_succ"
+    ],
+    "source_lines": [
+      "Source: P0082, Br\u00fcdern and Perelli 1998, page 367, displays 28 to 30 and the deduction of"
+    ]
+  },
+  {
+    "file": "Feed1122_moment_nu_succ_odd.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_moment_nu_succ"
+    ],
+    "source_lines": [
+      "Source: P0082, Br\u00fcdern and Perelli 1998, page 367, displays 28 to 30 and the deduction of"
+    ]
+  },
+  {
+    "file": "Feed1122_mvt_threshold.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt"
+    ],
+    "source_lines": [
+      "Source: A. A. Karacuba, Estimates of trigonometric sums by the method of I. M. Vinogradov"
+    ]
+  },
+  {
+    "file": "Feed1122_near_zero_conductor_power_s134.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_near_zero_even_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_selected",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_page_bound_split",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_conductor_power_s134",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_main_term_reroute_s134"
+    ],
+    "source_lines": [
+      "/-- LEAF: P0082 page 358 display 10, citing Davenport chapter 14. HARD."
+    ]
+  },
+  {
+    "file": "Feed1122_near_zero_even_large_prime_long.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_even_index",
+      "import LeanLab.ExceptionalSet.Feed1122_exceptional_zero_page_bound_s134"
+    ],
+    "source_lines": [
+      "Davenport chapter 14; used in the weaker form `1 - \u03b2 \u226b r^(-3/5)`. MEDIUM. -/"
+    ]
+  },
+  {
+    "file": "Feed1122_near_zero_even_smooth_modulus.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": [
+      "Source: J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst. Fourier",
+      "in `[1 - \u03b5, 1)`; this is `L(1, \u03c7) \u2260 0` plus continuity, Davenport chapter 14 as cited on",
+      "/-- Proved, P0082 page 358 displays 9 and 10, with Davenport chapter 14 as cited there: for"
+    ]
+  },
+  {
+    "file": "Feed1122_near_zero_main_term_reroute_s134.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_even_large_prime_long",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_near_zero_odd_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_even_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_near_zero_odd_large_prime_long.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_odd_index",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_even_large_prime_long"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_near_zero_odd_large_prime_short.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_odd_index",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_even_large_prime_long"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122_near_zero_odd_smooth_modulus.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_even_smooth_modulus"
+    ],
+    "source_lines": [
+      "Source: J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst. Fourier"
+    ]
+  },
+  {
+    "file": "Feed1122_near_zero_page_bound_split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": [
+      "P0082 page 358 display 10, citing Davenport chapter 14."
+    ]
+  },
+  {
+    "file": "Feed1122_window_energy_four_dvd.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": [
+      "Source: P0029, arXiv 2607.27282, page 13 display 3.8, the mean square bound",
+      "/-- LEAF: P0029 page 13 display 3.8, the Parseval step for `|f|^4` against the squared main term",
+      "/-- LEAF: P0029 page 13 display 3.8 with the main term of page 11 display 3.5 and the Ramanujan sum"
+    ]
+  },
+  {
+    "file": "Feed1122_window_energy_four_not_dvd.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": [
+      "Source: P0029, arXiv 2607.27282, page 13 display 3.8, the mean square bound",
+      "/-- LEAF: P0029 page 13 display 3.8, the Parseval step for `|f|^4` against the squared main term",
+      "/-- LEAF: P0029 page 13 display 3.8 with the main term of page 11 display 3.5 and the Ramanujan sum"
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_base.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_high_j0_off_lattice_block_small"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_hj0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_high_j0_large_phase_strip"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_hj1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_high_j1_large_phase_localizes",
+      "import LeanLab.ExceptionalSet.ParityDetector3382"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_hj1b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_high_j1_off_lattice_block_small"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_lj0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_low_j0_large_phase_localizes"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_lj1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_low_j1_large_phase_localizes",
+      "import LeanLab.ExceptionalSet.ParityDetector3382"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p2_S133_w3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_high_j0_off_lattice_block_small"
+    ],
+    "source_lines": [
+      "Source: P0082, J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences, Ann. Inst."
+    ]
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_base"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_hj0"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_hj1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj1b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_hj1b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_lj0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_lj0"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_lj1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_lj1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_w3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_w3"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_base.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_base",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_hj0",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_hj1",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj1b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_hj1b",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_lj0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_lj0",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_lj1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_lj1",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Feed1122p4_S133_completion_w3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122p2_S133_w3",
+      "import LeanLab.PNTPort.LargeSieve.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Fejer467.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1539a"
+    ],
+    "source_lines": [
+      "Source: P0082 page359, Lemma4. The paper omits the discrepancy proof."
+    ]
+  },
+  {
+    "file": "FiniteGap553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.FourierTransport553"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FourierCutoff553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ParityFourier553",
+      "import LeanLab.ExceptionalSet.FourierTransport553",
+      "import LeanLab.ExceptionalSet.FiniteGap553",
+      "import Mathlib.Algebra.BigOperators.Group.Finset.Interval"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "FourierTransport553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Fejer467",
+      "import Mathlib.Analysis.PSeries"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "GammaLaplace729.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp522a"
+    ],
+    "source_lines": [
+      "Off center Gamma input for P0029 pages 10 and 11, displays 3.3 and 3.5.",
+      "Source: DLMF 5.9.1 at https://dlmf.nist.gov/5.9.E1 with mu equal to one.",
+      "Auxiliary role: P0029 page 11 display 3.5, the Gamma evaluation used off center. -/"
+    ]
+  },
+  {
+    "file": "GammaMean465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaOne465",
+      "import LeanLab.ExceptionalSet.GammaParameters465",
+      "import LeanLab.ExceptionalSet.Progressions465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaOne465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Totient465",
+      "import LeanLab.ExceptionalSet.Gcd465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaParameters465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Growth465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaRanges465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaTwoParameters465",
+      "import LeanLab.HeathBrown1985.DivisorEps"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaSplit465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaTail465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaTail465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.TotientSquare465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaTwoMean465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.NearWindow465",
+      "import LeanLab.ExceptionalSet.FarWindow465",
+      "import LeanLab.ExceptionalSet.GammaRanges465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GammaTwoParameters465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaParameters465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Gauss385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Gauss"
+    ],
+    "source_lines": [
+      "P0029 page 11 display 3.6, including imprimitive Dirichlet characters.",
+      "Source: P0029 page 11 display 3.6. -/",
+      "/-- The square root modulus bound in P0029 page 11 display 3.6.",
+      "This is also a direct consequence of P0029 page 11 display 3.6. -/",
+      "Source: Lu page 2379 display 63, the finite kernel factor before the zero sums."
+    ]
+  },
+  {
+    "file": "Gcd465.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GrimmeltTeravainen2025Chain.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GrimmeltTeravainen2025Params.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "GrimmeltTeravainen2025Sorting.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ChenPrimes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Growth465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "HeightDominationFalse52.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma9"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "HybridShiftBarrier.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Integrate1122.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1122Theorem1FiveWalls",
+      "import LeanLab.ExceptionalSet.UpJ200.Prep1122Decomp559bWire",
+      "import LeanLab.ExceptionalSet.UpJ200.DQCaseIIbP0082",
+      "import LeanLab.ExceptionalSet.KaracubaThm1Clean1122",
+      "import LeanLab.ExceptionalSet.DQLemma10S1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Integrate1122Walls4.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Integrate1122",
+      "import LeanLab.ExceptionalSet.UpJ200.CaseIIaFromLemma3",
+      "import LeanLab.ExceptionalSet.UpJ200.CaseIIdFromLemma3"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Integrate1122WallsMV.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Integrate1122Walls4",
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma2MVWalls"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "KarLemma1Next.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mvt_threshold"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "KarLemma2Split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "KaracubaSplit.lean",
+    "historical": false,
+    "imports": [
+      "import cycle; to wire it, move this file's content below State1539, for example importing",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.Decomp538a",
+      "import LeanLab.ExceptionalSet.S1CaseSupply672"
+    ],
+    "source_lines": [
+      "Fourier 48 (1998), p. 370-371, along the proof of its source:"
+    ]
+  },
+  {
+    "file": "KaracubaThm1Clean1122.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_W_bound",
+      "import LeanLab.ExceptionalSet.DQLemma10Decisions",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karW_display8",
+      "import LeanLab.ExceptionalSet.SmallCaseRepair1122"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "KaracubaThm1Wire1122.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DQLemma10Decisions",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_W_bound",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_case",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "KernelTail385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KernelTransform264"
+    ],
+    "source_lines": [
+      "Source: P0082 page 356 display 3 and page 357 display 4.",
+      "Source: P0082 page 356 display 3. -/",
+      "Source: P0082 page 357 display 4, with an explicit absolute constant. -/"
+    ]
+  },
+  {
+    "file": "KernelTransform264.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.TriangleKernel264",
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": [
+      "Source: page 356 displays 2 and 3."
+    ]
+  },
+  {
+    "file": "LargeGcd465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Progressions465",
+      "import LeanLab.ExceptionalSet.Arithmetic465",
+      "import LeanLab.ExceptionalSet.Growth465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Li2000.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements",
+      "import LeanLab.ExceptionalSet.Pintz2018Reduction"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Li2000Lemmas.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.U1423MVMinor"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Localization446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428d"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366, first contribution to display 26. -/",
+      "Source: P0082 page 366 display 27. No prime cancellation estimate is assumed. -/"
+    ]
+  },
+  {
+    "file": "Lu2010.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Arcs.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Orth"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Assembly.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010",
+      "import LeanLab.ExceptionalSet.Li2000",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Major"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Bound12.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Dirichlet",
+      "import LeanLab.PNTPort.Vinogradov.Final"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Coefficient.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Packets",
+      "import LeanLab.ExceptionalSet.Lu2010Eq86"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Dirichlet.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Minor"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Eq63.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Formula63",
+      "import LeanLab.ExceptionalSet.Lu2010GaussFourier"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Eq86.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Dirichlet",
+      "import LeanLab.PNTPort.LargeSieve.Farey"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Eq86Scale.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Expansion63",
+      "import LeanLab.ExceptionalSet.Lu2010Bound12",
+      "import LeanLab.HeathBrown1985.Elementary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Expansion63.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Coefficient"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010FirstDerivative.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Formula63.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010ZeroIntegral",
+      "import LeanLab.ExceptionalSet.Lu2010GaussBound"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Gauss.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Routes.R0001Parseval"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010GaussBound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Induced",
+      "import LeanLab.RieselVaughan1983.GaussImprim"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010GaussFourier.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Eq86",
+      "import LeanLab.PNTPort.Vinogradov.MinorArcs"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Induced.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Lemma1.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Assembly"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Lemma4.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Main63.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Eq63",
+      "import LeanLab.ExceptionalSet.Lu2010Singular",
+      "import LeanLab.ExceptionalSet.Lu2010Bound12"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010MeanValue.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Sec9"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Minor.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010MeanValue"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Orth.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Lemma1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Packets.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Paper86.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Eq63"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Sec9.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Arcs"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010Singular.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026Prop81MPR",
+      "import LeanLab.ChenExplicit.TwinCNumeric"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Lu2010ZeroIntegral.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Eq86Scale"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MPR2026Exponents.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MPR2026Fix.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.MPR2026Exponents",
+      "import LeanLab.ExceptionalSet.MPR2026Lemma32"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MPR2026Lemma32.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVArithmetic685.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.Perelli1996.NairPrep103",
+      "import LeanLab.HeathBrown1985.DivisorEps"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVCharacterExpansion694.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVConditional.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVSkeleton"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVEstermann.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVLogInputs"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVLogInputs.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVLogWindow",
+      "import LeanLab.ExceptionalSet.MVMinorL4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVLogWindow.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVConditional"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVMajorArcs.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVEstermann",
+      "import LeanLab.PNTPort.Vinogradov.TernaryAssembly"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVMajorCount.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVMajorExplicit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVMajorExplicit.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVMajorArcs",
+      "import LeanLab.ExceptionalSet.MVMajorSing",
+      "import LeanLab.ExceptionalSet.MVVinogradovProved"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVMajorFinal.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVMajorCount",
+      "import LeanLab.PNTPort.Vinogradov.TernaryAsymp"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVMajorSing.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.PNTPort.Vinogradov.SingPos"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVMinorL4.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVConditional"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVSkeleton.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.Routes.R0001Markov",
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVVinogradov.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVEstermann"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MVVinogradovProved.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVVinogradov",
+      "import LeanLab.PNTPort.Vinogradov.Final"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "MajorSupplyJ200.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: P0082, Br\u00fcdern and Perelli 1998, https://doi.org/10.5802/aif.1621, page 357 displays 7"
+    ]
+  },
+  {
+    "file": "MinorRational446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428c",
+      "import Mathlib.NumberTheory.DiophantineApproximation.Basic"
+    ],
+    "source_lines": [
+      "Source: P0082 page 357, major arc definition, and page 366 after display 27."
+    ]
+  },
+  {
+    "file": "MinorSup446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimeVaughan446",
+      "import LeanLab.ExceptionalSet.U1423MVMinor",
+      "import LeanLab.ExceptionalSet.TailParameters385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366 after display 27. The real rational bridge and"
+    ]
+  },
+  {
+    "file": "Moment385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.TailSupply385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, the expansion from display 25 to display 26. -/",
+      "Source: P0082 pages 365 and 366, displays 26 and 27. -/",
+      "Source: P0082 pages 365 and 366, displays 25 to 27. -/"
+    ]
+  },
+  {
+    "file": "MomentSplit428.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PairSplit428"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365 displays 25 and 26 and page 366 display 27. -/"
+    ]
+  },
+  {
+    "file": "MomentSupply446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446c",
+      "import LeanLab.ExceptionalSet.MinorSup446",
+      "import LeanLab.ExceptionalSet.Energy446",
+      "import LeanLab.ExceptionalSet.Localization446",
+      "import LeanLab.ExceptionalSet.MomentSplit428"
+    ],
+    "source_lines": [
+      "Source: P0082 pages 365 and 366, displays 25 to 27."
+    ]
+  },
+  {
+    "file": "MontgomeryVaughan1975.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVConditional"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "NearGamma465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GammaOne465",
+      "import LeanLab.HeathBrown1985.SingularSeries"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "NearWindow465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.NearGamma465",
+      "import LeanLab.ExceptionalSet.Totient465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "OddCoefficient467.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "OddKernel467.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp464j",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "OddMoment446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Adjacent446"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "OddTail467.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PairSplit428.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Moment385",
+      "import LeanLab.ExceptionalSet.Decomp404e"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366 between displays 26 and 27. -/"
+    ]
+  },
+  {
+    "file": "Parity385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimeEnergy385",
+      "import LeanLab.ExceptionalSet.PrimeKernel264"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366, the equality immediately before display 28. -/",
+      "Source: P0082 page 366 display 28, with both integrals over the unit interval. -/"
+    ]
+  },
+  {
+    "file": "ParityAudit467.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KernelTransform264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ParityDetector3382.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Selberg524",
+      "import Mathlib.Algebra.BigOperators.Group.Finset.Interval",
+      "import Mathlib.Analysis.Complex.Trigonometric"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ParityFourier553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ParitySmoothing553",
+      "import LeanLab.ExceptionalSet.OddKernel467",
+      "import LeanLab.ExceptionalSet.KernelTail385"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "ParitySmoothing553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ParityAudit467",
+      "import LeanLab.ExceptionalSet.Fejer467"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PhaseInterval446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2018.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2018Reduction.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements",
+      "import LeanLab.ExceptionalSet.Pintz2018"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2018Slack.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Pintz2018.Numbers",
+      "import LeanLab.ExceptionalSet.Pintz2018Reduction"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2018Slack2.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Pintz2018Slack"
+    ],
+    "source_lines": [
+      "has `b_{i\u2081}(25/7, \u039b\u2081) \u2264 0.0625`. Source: falsifier U-6783, numerics/falsifier_U6783.py, from the"
+    ]
+  },
+  {
+    "file": "Pintz2018U6815Case8.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Pintz2018Slack2"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2018U6821CorC.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Pintz2018.Section9"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2018Verify.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Pintz2021.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Common.Goldbach",
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVConditional"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Bessel.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Split"
+    ],
+    "source_lines": [
+      "Source: Pintz and Alth\u00f6fer, arXiv 2610.15559v1, Section 4.4: the bad even `n` in `(X/2, X]`"
+    ]
+  },
+  {
+    "file": "PintzAlthofer2026Beta.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Coef.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Beta",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Euler",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Tail",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Sum415"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026CoefHalf.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Coef"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026CoefLower.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026CoefHalf",
+      "import LeanLab.HeathBrown1985.DivisorEps"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Cube.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Model"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Euler.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.Routes.R5060Ramanujan"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Gcd.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Lemma4.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Sup",
+      "import LeanLab.VanDerCorput1939.Totient"
+    ],
+    "source_lines": [
+      "Source: arXiv 2610.15559v1, read on the page in Chrome this run, from the MathML alt text."
+    ]
+  },
+  {
+    "file": "PintzAlthofer2026Linear.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Cube"
+    ],
+    "source_lines": [
+      "Source: arXiv 2610.15559v1, Section 4.3, read on the page this run: with `P = X^{1/3}`,"
+    ]
+  },
+  {
+    "file": "PintzAlthofer2026Major.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Model.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Bessel",
+      "import LeanLab.PNTPort.Vinogradov.SingSeries"
+    ],
+    "source_lines": [
+      "Source: Pintz and Alth\u00f6fer, arXiv 2610.15559v1, Section 4.3, (4.14): on the arc around `a/q`,"
+    ]
+  },
+  {
+    "file": "PintzAlthofer2026Ram.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.HeathBrown1985.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026CoefLower",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Major"
+    ],
+    "source_lines": [
+      "Source: Pintz and Alth\u00f6fer, arXiv 2610.15559v1, Section 4.3 and 4.4. The paper writes"
+    ]
+  },
+  {
+    "file": "PintzAlthofer2026Sum415.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Ram",
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Gcd",
+      "import LeanLab.HeathBrown1985.Elementary",
+      "import LeanLab.PNTPort.BV.Helpers"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PintzAlthofer2026Sup.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Linear"
+    ],
+    "source_lines": [
+      "Source: arXiv 2610.15559v1, Section 4.3, read on the page this run: (4.11) is the global estimate"
+    ]
+  },
+  {
+    "file": "PintzAlthofer2026Tail.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Ram",
+      "import LeanLab.VanDerCorput1939.Totient"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PowerSaving428.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428a"
+    ],
+    "source_lines": [
+      "Source: P0015 page 356 display 3.2 and page 367 display 8.3.",
+      "Source: P0015 page 356 display 3.2 and page 367 display 8.3. -/",
+      "Source: P0015 page 367 display 8.3 and the existing dyadic frame. -/"
+    ]
+  },
+  {
+    "file": "Prep1121Lemma9Wire.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1121Trapezoid",
+      "import LeanLab.ExceptionalSet.DQLemma10S1",
+      "import LeanLab.ExceptionalSet.DQLemma4Decisions",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp539a",
+      "import LeanLab.ExceptionalSet.Selberg524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Prep1121SingSeries.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafAbsentSelectedDecisions",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Prep1121Theorem1Wire.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp467c",
+      "import LeanLab.ExceptionalSet.UpJ200.DQDecomp559bRoute",
+      "import LeanLab.ExceptionalSet.DQLemma4Decisions",
+      "import LeanLab.ExceptionalSet.DQLemma10S1",
+      "import LeanLab.ExceptionalSet.DQLemma9Named",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp505a",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp539a",
+      "import LeanLab.ExceptionalSet.MinorSup446",
+      "import LeanLab.ExceptionalSet.SingularSeriesLower672",
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Prep1121Trapezoid.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DQLemma9Decisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Prep1122CaseIIbWire.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1122MainWire",
+      "import LeanLab.ExceptionalSet.UpJ200.DQCaseIIbP0082"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Prep1122MainWire.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1121Lemma9Wire",
+      "import LeanLab.ExceptionalSet.DecompJ200",
+      "import LeanLab.ExceptionalSet.UpJ200.DQDecomp559bRoute",
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries",
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Prep1122Theorem1FiveWalls.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1122MainWire"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "PrimeEnergy385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026MinorCont",
+      "import LeanLab.ExceptionalSet.Decomp371a",
+      "import LeanLab.ExceptionalSet.KernelTail385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, periodicity in the estimate before display 24. -/"
+    ]
+  },
+  {
+    "file": "PrimeKernel264.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KernelTransform264",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": [
+      "Source: page 357 displays 5 and 6."
+    ]
+  },
+  {
+    "file": "PrimePowers385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026",
+      "import LeanLab.ExceptionalSet.BG2026Prop81MPR"
+    ],
+    "source_lines": [
+      "Source: P0029 pages 4 and 13, definition of r2 and the conclusion after display 3.8.",
+      "Source: P0029 page 4 definition of r2. -/",
+      "Source: P0029 page 4 and Mathlib Chebyshev.psi_sub_theta_eq_sum_not_prime. -/",
+      "Source: P0029 page 13 after display 3.8. -/",
+      "Source: P0029 page 13, the passage from r2 to sums of two primes. -/"
+    ]
+  },
+  {
+    "file": "PrimeTail385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.TailPartition385",
+      "import LeanLab.ExceptionalSet.PrimeKernel264"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, the derivation of display 24.",
+      "Source: P0082 page 356 display 3 and page 365, the two tails. -/",
+      "Source: P0082 page 365 display 24. -/"
+    ]
+  },
+  {
+    "file": "PrimeVaughan446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MinorRational446",
+      "import LeanLab.PNTPort.Vinogradov.Final"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366 after display 27 and Vaughan Theorem 3.1."
+    ]
+  },
+  {
+    "file": "Progressions465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Endpoint465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "REPAIR_s5_16c_long_block_partition.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_case"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "RealZeroLower672.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafNearZeroSelectedDecisions",
+      "import LeanLab.PNTPort.DirichletZF.Siegel"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "RefuteLowJ1Small672.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_low_j1_large_phase_localizes",
+      "import LeanLab.ExceptionalSet.DQLemma9Decisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Refute_leaf_absorption.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Refute_leaf_fejer_convolution_majorant.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp523a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Refute_leaf_fejer_sum_representation.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp523a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Refute_leaf_majorant_origin524.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.SpecialFunctions.Integrals.Basic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Refute_leaf_polynomial_block_sum.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_block_sum_bound"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Regularity465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: P0082 page356, Lemma1 and its first proof display."
+    ]
+  },
+  {
+    "file": "RoughEnergy385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Bridge385"
+    ],
+    "source_lines": [
+      "It is too weak for the sublinear exponent in P0029 page 9 Theorem 3.1.",
+      "Source: the definitions on P0029 pages 4 and 6 and page 13 before display 3.8.",
+      "Source: P0029 page 6 display 2.10, the even singular series product. -/",
+      "Source: P0029 page 4 definition of r2. -/",
+      "Source: P0029 page 13 definition of E2. -/",
+      "Source: P0029 page 13 definition of E2, using only finite sums. -/",
+      "Source: P0029 page 13, auxiliary finite sum bound. -/"
+    ]
+  },
+  {
+    "file": "S1CaseSupply672.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.S1FirstDerivativeSaving1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "S1FirstDerivativeSaving1539.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.BakerHarmanPintz1997.PortedVanDerCorput"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_high_j0_parity_removal.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_high_j0_large_phase_strip",
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_high_j1_parity_removal.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_high_j1_off_lattice_block_small",
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_absent_even_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_absent_selected",
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_absent_odd_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_absent_selected",
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_arc_energy_offwindow.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_arc_energy"
+    ],
+    "source_lines": [
+      "Split of `LeanLab.ExceptionalSet.BG2026.Decomp522a.leaf_arc_energy_offwindow`, P0029 Bhowmik and"
+    ]
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_coprime_F1253_even.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF1253",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_even_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_coprime_F1253_odd.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF1253",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_odd_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_coprime_odd_high_large_conductor.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_coprime_odd_low_half"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_coprime_odd_high_small_conductor.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_coprime_odd_low_half"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_coprime_odd_low_half.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_odd_index",
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_even_index_coefficient_domination"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_even_divisor_error_vanishes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_even_index_coefficient_domination",
+      "import LeanLab.ExceptionalSet.Feed1122DivisorEnvelopeTools"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_even_index_coefficient_domination.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_even_index",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions",
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries",
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": [
+      "* `leaf_even_landau_real_zero`, page 358 display 10, Davenport chapter 14, PROVED from `RealZeroLower672`.",
+      "/-- P0082 page 358 display 10, left inequality, Davenport, Multiplicative Number Theory,"
+    ]
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_even_sing_series_lower.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_fsm_large_alpha.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_signed_sum_localizes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_full_sum_minor_arc.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_gap_core"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_high_j0_off_lattice_block_small.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_high_j0_large_phase_strip"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_karW_display8.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karW_taylor_sum_bound"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_prime_product_even_index_F1256.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF1256",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_even_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_prime_product_j0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF2083",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_even_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_prime_product_j1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF2083",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_odd_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_prime_product_odd_index_F1256.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompF1256",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_odd_index"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_shift_minor_dq5.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DQ5Decisions",
+      "import LeanLab.ExceptionalSet.Decomp1539a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_signed_fourier_large_translate.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_full_sum_minor_arc"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_signed_sum_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_full_sum_minor_arc"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_low_j1_parity_shift.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_low_j1_large_phase_localizes",
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122_parity_removal_core.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553a"
+    ],
+    "source_lines": [
+      "Source: J. Br\u00fcdern and A. Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_even_divisor_error_vanishes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_even_index_coefficient_domination"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_karW_display5.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_karW_display8"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_karW_display7.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_karW_display8"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_signed_fourier_large_translate.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_signed_sum_localizes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_feed1122p3_leaf_divisorError_tau_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_even_divisor_error_vanishes"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_grimmeltTeravainen.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.ChenPrimes",
+      "import LeanLab.ExceptionalSet.GrimmeltTeravainen2025Sorting",
+      "import LeanLab.ExceptionalSet.SPLIT_grimmeltTeravainen_cases"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_grimmeltTeravainen_cases.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GrimmeltTeravainen2025Sorting"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_W_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karW_taylor_sum_bound",
+      "import LeanLab.ExceptionalSet.KaracubaSplit",
+      "import LeanLab.ExceptionalSet.WBoundMoments1678"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_absent_even_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_absent_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_absent_odd_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_absent_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_absent_selected.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_arc_energy.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp522a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_arc_energy_offwindow.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_arc_energy"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_arc_energy_window.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_arc_energy",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_boundary_outer_high.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fractional_boundary",
+      "import LeanLab.ExceptionalSet.Decomp524a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_boundary_outer_low.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fractional_boundary",
+      "import LeanLab.ExceptionalSet.Decomp523a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_coprime_even_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_coprime_odd_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_coprime_selected.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_decay_rescale.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_even_coefficient_lower.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446a",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp527a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_even_good_moment.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122LeafEvenMoment",
+      "import LeanLab.ExceptionalSet.Prep1122MainWire"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_even_moment.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_exceptional_pair_unique.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_selected_real_zero",
+      "import LeanLab.PNTPort.DirichletZF.Page"
+    ],
+    "source_lines": [
+      "10, which cite Davenport chapter 14 for the uniqueness of the exceptional character among the"
+    ]
+  },
+  {
+    "file": "SPLIT_leaf_exceptional_pair_unique_large_modulus.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_exceptional_pair_unique"
+    ],
+    "source_lines": [
+      "Paper: Br\u00fcdern and Perelli 1998, P0082 page 358 display 9, citing Davenport chapter 14."
+    ]
+  },
+  {
+    "file": "SPLIT_leaf_exp_sum_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_fejer_majorant.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_fold.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma1",
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_fractional_boundary.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_frequency_range.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_gap_core.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma9"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_high_j0_large_phase_strip.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j0"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_high_j1_large_phase_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_inner_high_j0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_inner_high_j1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_inner_low_j0.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_inner_low_j1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_interval_majorant524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp524a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_karLemma1_mvt.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_karLemma3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_karW_display8.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit",
+      "import LeanLab.ExceptionalSet.WBoundMoments1678"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_karW_taylor_sum_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karW_display8"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_kernel_sup_summable.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_product_integrable",
+      "import LeanLab.ExceptionalSet.Decomp462e"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_log_regime.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4",
+      "import Mathlib.Analysis.SpecialFunctions.Log.Basic",
+      "import Mathlib.Analysis.SpecialFunctions.Pow.Real",
+      "import Mathlib.Analysis.Complex.ExponentialBounds",
+      "import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_low_j0_large_phase_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j0"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_low_j1_large_phase_localizes.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_majorant_large_width524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_majorant_mid_width524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524",
+      "import LeanLab.ExceptionalSet.Selberg524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_majorant_small_width524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_mean_square.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp385a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_modulated_product_integrable.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_moment_nu.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma7"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_moment_nu_succ.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma7"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_mvt_threshold.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_near_zero_even_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_selected",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_even_smooth_modulus"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_near_zero_odd_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_near_zero_selected",
+      "import LeanLab.ExceptionalSet.Feed1122_near_zero_odd_smooth_modulus"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_near_zero_selected.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_odd_moment.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_odd_moment_lower.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_odd_moment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_odd_moment_upper.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_odd_moment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_one_sided_majorant.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp523a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_parity_trapezoid_fourier.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_pointwise.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp465a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_pointwise_large_conductor.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_pointwise"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_pointwise_small_conductor.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_pointwise"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_poisson.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_poisson_collapse.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_poisson_endpoint.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_poisson_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_poisson_summation.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson",
+      "import LeanLab.ExceptionalSet.Decomp462a",
+      "import LeanLab.ExceptionalSet.Decomp462e"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_prime_product_even_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_prime_product_odd_index.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_prime_product_selected.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_product_integrable.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_real_zero_forces_quadratic.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_selected_real_zero"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_s1_case.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit",
+      "import LeanLab.ExceptionalSet.S1FirstDerivativeSaving1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_s1_monotone_saving.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_s1_case",
+      "import LeanLab.ExceptionalSet.S1FirstDerivativeSaving1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_selected_real_zero.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b",
+      "import LeanLab.PNTPort.DirichletZF.Landau"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_shifted_parity_moment.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_small_block_sum_bound.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_case"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_small_case.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_square_wave_trig_approx.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_signed_fourier_large_translate"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_sum_large_N.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma10"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_window_count.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lu"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_window_energy_four_dvd.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_leaf_window_energy_four_not_dvd.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma1.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma10.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma4.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.Decomp547a",
+      "import LeanLab.ExceptionalSet.Selberg524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma6.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.Feed1122LeafOddMoment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma7.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma8.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.UpJ200.MajorBoundLeavesJ200"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lemma9.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_li.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_lu.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements",
+      "import LeanLab.ExceptionalSet.Feed1122LeafWindowCount"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_major_arc_count_power.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_theorem51",
+      "import LeanLab.ExceptionalSet.Feed1122CountLogSavingEnlarged"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_perelliPintz.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Pintz2021"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122LeafWindowCount"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_01b_finite.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_01_luzeros"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_01c_halves.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_01b_finite"
+    ],
+    "source_lines": [
+      "`N(T, \u03c7) \u226a T log(q(T + 2))` for `T \u2265 1`, see [12] or Davenport Ch. 16, the count is"
+    ]
+  },
+  {
+    "file": "SPLIT_s5_S5_01d_count.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_01c_halves"
+    ],
+    "source_lines": [
+      "The one cited input is the classical zero count, Davenport, Multiplicative Number Theory,",
+      "/-- LEAF: Davenport, Multiplicative Number Theory, Ch. 16, the classical zero count. MEDIUM."
+    ]
+  },
+  {
+    "file": "SPLIT_s5_S5_02_count_succ.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KarLemma1Next"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_02b_mid_range.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_02_count_succ"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_02d_recursion.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_02b_mid_range"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_03_mvt_range.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KarLemma2Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_03b_large_m.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_03_mvt_range"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_03c_weyl_shift.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_03b_large_m"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_04_small_range.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KarLemma2Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_04b_large_m.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_04_small_range"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_04c_weyl_shift.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_04b_large_m"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_05_display5inner.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_karW_display5"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_05e_wiring.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_05_display5inner",
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_06_display7factor"
+    ],
+    "source_lines": [
+      "Source: A. A. Karacuba, display (5) to display (8), pp. 246 to 247."
+    ]
+  },
+  {
+    "file": "SPLIT_s5_S5_06_display7factor.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_karW_display7"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_07_smoothed.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_signed_fourier_large_translate"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_07b_squarewave.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_07_smoothed"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_07c_fourier.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_07b_squarewave"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_07d_coeff.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_07c_fourier"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_07e_chain.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_s5_S5_07d_coeff"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_09b_low_j0_parity_shift.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Feed1122_low_j0_large_phase_localizes",
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_09c_lemma4_unit_upper.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_16d_full_block.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.REPAIR_s5_16c_long_block_partition"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_17c_smoothed_series.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_square_wave_trig_approx"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s5_S5_17d_trapezoid_series.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_parity_trapezoid_fourier"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_middle.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow"
+    ],
+    "source_lines": [
+      "frequencies `X < n \u2264 X ^ 2` of the off window energy of P0029 Bhowmik and Grimmelt 2026 with the"
+    ]
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_tail.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow"
+    ],
+    "source_lines": [
+      "truncation point `X ^ 2` of `F_X` in the off window energy of P0029 Bhowmik and Grimmelt 2026 with"
+    ]
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_model_negative.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow",
+      "import LeanLab.HeathBrown1985.Elementary"
+    ],
+    "source_lines": [
+      "window energy of P0029 Bhowmik and Grimmelt 2026.",
+      "/-- LEAF: the lower bound of Euler's function, `q \u2264 C_\u03b7 \u03c6(q) q^\u03b7` for every `\u03b7 > 0`, Hardy and"
+    ]
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_short.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow"
+    ],
+    "source_lines": [
+      "`0 \u2264 n \u2264 X` outside the even window, in the off window energy of P0029 Bhowmik and Grimmelt 2026"
+    ]
+  },
+  {
+    "file": "SPLIT_theorem51.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026",
+      "import LeanLab.ExceptionalSet.MVConditional",
+      "import LeanLab.ExceptionalSet.MVEstermann",
+      "import LeanLab.ExceptionalSet.MVVinogradovProved"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SPLIT_theorem82.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Scalar465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_log_regime",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_sum_large_N"
+    ],
+    "source_lines": [
+      "Source: P0082 page359 logarithmic parameter regime and page370 Lemma10."
+    ]
+  },
+  {
+    "file": "Selberg524.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Selberg524Trig",
+      "import LeanLab.ExceptionalSet.Selberg524Ineq",
+      "import LeanLab.ExceptionalSet.Selberg524Coeff",
+      "import LeanLab.ExceptionalSet.Selberg524Expand",
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+      "import Mathlib.Tactic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Selberg524Coeff.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+      "import Mathlib.Algebra.BigOperators.Intervals",
+      "import Mathlib.Tactic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Selberg524Expand.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+      "import Mathlib.Algebra.BigOperators.Intervals",
+      "import Mathlib.Tactic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Selberg524Ineq.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+      "import Mathlib.Algebra.BigOperators.Intervals",
+      "import Mathlib.Tactic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Selberg524Trig.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+      "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+      "import Mathlib.Algebra.BigOperators.Intervals",
+      "import Mathlib.Tactic"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SingularSeriesLower672.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafAbsentSelectedDecisions",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions",
+      "import LeanLab.HeathBrown1985.SingularSeries"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SmallCaseRepair1122.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_block_sum_bound"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "SquareDivisibility428.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": [
+      "Source: https://real.mtak.hu/124681/1/Cikk2020Rivista.pdf",
+      "Source: Pintz 2021 author PDF page 17 displays 5.14 and 5.15, auxiliary arithmetic. -/",
+      "Source: Pintz 2021 author PDF page 17 display 5.15, with an explicit constant. -/",
+      "Source: Pintz 2021 author PDF page 17 display 5.15. -/"
+    ]
+  },
+  {
+    "file": "State1539.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1539a",
+      "import LeanLab.ExceptionalSet.KernelTail385",
+      "import Mathlib.Analysis.Fourier.Convolution",
+      "import Mathlib.MeasureTheory.Function.Floor"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "State1539Data264.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998"
+    ],
+    "source_lines": [
+      "Source: the open access PDF fetched in the cloud this run, 27 pages, text layer plus page"
+    ]
+  },
+  {
+    "file": "Statements.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Common.Goldbach"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Supply480.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimePowers385",
+      "import LeanLab.ExceptionalSet.Counting385",
+      "import LeanLab.ExceptionalSet.BG2026MinorCont",
+      "import LeanLab.HeathBrown1985.DivisorEps",
+      "import LeanLab.PNTPort.DirichletZF.LogDeriv",
+      "import LeanLab.PNTPort.ZetaZeros.GammaBounds",
+      "import LeanLab.PNTPort.PsiChi.SmoothedDirichlet"
+    ],
+    "source_lines": [
+      "Auxiliary estimates for the weighted error in P0029 page 13 display 3.8.",
+      "/-- P0029 page 6 display 2.10. Multiplication by two leaves the even Euler product unchanged. -/",
+      "/-- P0029 page 13 display 3.8. Every split interval contains a multiple of four at arbitrarily",
+      "/-- P0029 page 6 display 2.10. The even singular series is at most twice C0 times the divisor",
+      "/-- P0029 page 4 definition of r2. Chebyshev's linear bound for psi gives a linear logarithmic",
+      "/-- P0029 page 13 definition of E2. The elementary pointwise bound is linear times any",
+      "/-- P0029 page 13 display 3.8, an unconditional comparison estimate. The exponent approaches",
+      "/-- P0029 page 13 display 3.8, audit of the elementary comparison route. Every positive multiple"
+    ]
+  },
+  {
+    "file": "TailParameters385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimeTail385",
+      "import LeanLab.ExceptionalSet.Decomp371b"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, display 24 with the parameters on pages 354, 355, 357 and 359. -/",
+      "Source: P0082 page 365 display 24 and pages 354, 355, 357 and 359, the parameter definitions. -/"
+    ]
+  },
+  {
+    "file": "TailPartition385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PrimeEnergy385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, summation over k before display 24. -/",
+      "Source: P0082 page 365, the summation before display 24. -/"
+    ]
+  },
+  {
+    "file": "TailSupply385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.TailParameters385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365 display 24.",
+      "Source: P0082 page 365 display 24. This uses no admitted analytic input. -/"
+    ]
+  },
+  {
+    "file": "TailSupplyJ200.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MajorSupplyJ200",
+      "import LeanLab.ExceptionalSet.BG2026MinorCont",
+      "import LeanLab.ExceptionalSet.KernelTail385"
+    ],
+    "source_lines": [
+      "Source: P0082, Br\u00fcdern and Perelli 1998, https://doi.org/10.5802/aif.1621, page 365 display 24,",
+      "Source: P0082 page 365, periodicity in the estimate before display 24. -/",
+      "Source: P0082 page 365, summation over k before display 24. -/",
+      "Source: P0082 page 365, the summation before display 24. -/",
+      "Source: P0082 page 356 display 3 and page 365, the two tails. -/",
+      "Source: P0082 page 365 display 24. -/",
+      "Source: P0082 page 365, display 24 with the parameters on pages 354, 355, 357 and 359. -/",
+      "Source: P0082 page 365 display 24 and pages 354, 355, 357 and 359, the parameter definitions. -/"
+    ]
+  },
+  {
+    "file": "Task85Instances.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010FirstDerivative",
+      "import LeanLab.ExceptionalSet.HybridShiftBarrier",
+      "import LeanLab.ExceptionalSet.Li2000Lemmas",
+      "import LeanLab.ExceptionalSet.Decomp1524a",
+      "import LeanLab.ExceptionalSet.Decomp1524b",
+      "import LeanLab.ExceptionalSet.Decomp1524c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "TaylorSupply553.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ThresholdAudit467.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp404e"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Totient465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.PNTPort.BV.Helpers",
+      "import LeanLab.ExceptionalSet.Arithmetic465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "TotientSquare465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.U1432MVNoExc",
+      "import LeanLab.HeathBrown1985.SingularSeries",
+      "import LeanLab.BhowmikGrimmelt2026.TotientRatio247"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Triad04.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Assembly"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "TriangleKernel264.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.WeightedGallagher264"
+    ],
+    "source_lines": [
+      "Source: Brudern and Perelli 1998, page 356 display 3."
+    ]
+  },
+  {
+    "file": "TrivialBoundBarrier.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "U1395GTFalsifier.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.GrimmeltTeravainen2025Chain"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "U1423MVMinor.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.MVVinogradovProved",
+      "import LeanLab.ExceptionalSet.MVMinorL4",
+      "import LeanLab.ExceptionalSet.MontgomeryVaughan1975",
+      "import LeanLab.VanDerCorput1939.Totient"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "U1432MVNoExc.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.U1423MVMinor",
+      "import Mathlib.NumberTheory.LSeries.DirichletContinuation"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/CaseIIaFromLemma3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQCaseIIbP0082",
+      "import LeanLab.ExceptionalSet.UpJ200.SplitBPLemma3Coprime",
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/CaseIIdFromLemma3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQCaseIIdSplit",
+      "import LeanLab.ExceptionalSet.UpJ200.DQCaseIIbP0082"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/DQCaseIIbP0082.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQDisplay21P0082",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafPrimeProductSelectedDecisions",
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/DQCaseIIdSplit.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafNearZeroSelectedDecisions",
+      "import LeanLab.ExceptionalSet.SingularSeriesLower672"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/DQDecomp559bAssembly.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafNearZeroSelectedDecisions",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafPrimeProductSelectedDecisions",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafAbsentSelectedDecisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/DQDecomp559bRoute.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQDecomp559bAssembly",
+      "import LeanLab.ExceptionalSet.DQ5Decisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/DQDisplay21P0082.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/DQLeafAbsentSelectedDecisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": [
+      "Davenport chapter 14, so this is the paper's condition (9) with constant `min a c`."
+    ]
+  },
+  {
+    "file": "UpJ200/DQLeafCoprimeSelectedDecisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b",
+      "import LeanLab.Zinoviev1997.TotientTail"
+    ],
+    "source_lines": [
+      "* `LandauRealZeroHyp`: the lower bound on 1 minus beta of display 10, Davenport chapter 14.",
+      "from Davenport, Multiplicative Number Theory, chapter 14: a real zero `\u03b2 < 1` of the"
+    ]
+  },
+  {
+    "file": "UpJ200/DQLeafNearZeroSelectedDecisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": [
+      "a real primitive L function from one, Davenport chapter 14, and",
+      "inequality, citing Davenport, Multiplicative Number Theory, chapter 14:"
+    ]
+  },
+  {
+    "file": "UpJ200/DQLeafPrimeProductSelectedDecisions.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": [
+      "Source: P0082, Bruedern and Perelli 1998, Ann. Inst. Fourier 48, https://doi.org/10.5802/aif.1621,"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp371a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DecompJ200",
+      "import LeanLab.ExceptionalSet.BrudernPerelliExplicit"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621 pages 362 to 365, displays 8 and 23."
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp371b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Decomp404e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp428c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp404e",
+      "import LeanLab.ExceptionalSet.UpJ200.TailParameters385"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Decomp428d.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp428c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Decomp450c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PhaseInterval446"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp450e.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp450c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp467a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp450e",
+      "import LeanLab.ExceptionalSet.UpJ200.MomentSupply446",
+      "import LeanLab.ExceptionalSet.UpJ200.TailParameters385"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Decomp505a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp527a",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp509a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp539a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Decomp527a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.HeathBrown1985.Lemma1",
+      "import LeanLab.ExceptionalSet.BG2026Prop81Chain",
+      "import LeanLab.PNTPort.DirichletZF.Siegel",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559a",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a",
+      "import LeanLab.ExceptionalSet.GammaOne465",
+      "import LeanLab.ExceptionalSet.GammaParameters465",
+      "import LeanLab.ExceptionalSet.NearWindow465",
+      "import LeanLab.ExceptionalSet.GammaSplit465",
+      "import LeanLab.ExceptionalSet.GammaRanges465",
+      "import LeanLab.ExceptionalSet.Decomp465b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp539a.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.OddKernel467",
+      "import LeanLab.ExceptionalSet.Fejer467",
+      "import LeanLab.ExceptionalSet.UpJ200.PrimeTail385",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp467a",
+      "import LeanLab.ExceptionalSet.UpJ200.Moment385"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621",
+      "Source: P0082 page368 after display34. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp559a.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.NumberTheory.DirichletCharacter.Basic",
+      "import Mathlib.Data.Nat.Squarefree",
+      "import Mathlib.Tactic"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp559b.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DecompJ200",
+      "import Mathlib.NumberTheory.LSeries.DirichletContinuation",
+      "import LeanLab.PNTPort.DirichletZF.RealZero",
+      "import LeanLab.PNTPort.DirichletZF.SiegelSigns"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/Decomp559c.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b",
+      "import Mathlib.NumberTheory.Harmonic.ZetaAsymp"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Decomp559d.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/DecompJ200.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Display10Effective.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions",
+      "import LeanLab.PNTPort.DirichletZF.NearOne"
+    ],
+    "source_lines": [
+      "# P0082 display 10 by the effective route of Davenport chapter 14, avoiding Siegel",
+      "`1 - \u03b2 \u226b r^{-1/2} (log r)^{-2}`. The paper cites Davenport, Multiplicative Number Theory,",
+      "of Davenport chapter 14 as a split:",
+      "* LEAF `leaf_L1_lower`, HARD: `L(1, \u03c7) \u226b r^{-1/2}` with an effective constant, Davenport",
+      "Davenport chapter 14, partial summation.",
+      "`LandauRealZeroHyp`, by the mean value estimate on `[\u03b2, 1]` as in Davenport chapter 14.",
+      "/-- LEAF: Davenport, Multiplicative Number Theory, chapter 6, the class number formula with",
+      "/-- LEAF: Davenport, Multiplicative Number Theory, chapter 14, the bound"
+    ]
+  },
+  {
+    "file": "UpJ200/Energy446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PrimeTail385",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371b",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp428c"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621",
+      "Source: P0082 page 365 before display 24 and page 366 display 27. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/Lemma2MV/ArcMain611.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Gallagher42Core.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.State1539Data264"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma2MVWalls.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Remainder66Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55KSum.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Pi12.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Remainder66Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Termwise.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55Split"
+    ],
+    "source_lines": [
+      "/-- P0015 Lemma 5.2, page 358, cited there from Davenport p. 148, PROVED. Let `\u03c7` be"
+    ]
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Remainder66Split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Singular616.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafAbsentSelectedDecisions",
+      "import LeanLab.ExceptionalSet.SingularSeriesLower672",
+      "import LeanLab.MissingDigit.SingularSeries"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Tail614.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.HeathBrown1985.SingularSeries",
+      "import LeanLab.HeathBrown1985.DivisorEps"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Truncation613.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.HeathBrown1985.SingularSeries",
+      "import LeanLab.HeathBrown1985.DivisorEps"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma2MVSplit.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Lu2010Orth",
+      "import LeanLab.ExceptionalSet.Decomp1524b",
+      "import LeanLab.Perelli1996.PrincipalTail320",
+      "import LeanLab.PNTPort.Gallagher.Basic",
+      "import LeanLab.ExceptionalSet.MVArithmetic685",
+      "import LeanLab.Perelli1996.Series320",
+      "import LeanLab.Perelli1996.RamanujanInt400",
+      "import LeanLab.ExceptionalSet.UpJ200.DQLeafAbsentSelectedDecisions"
+    ],
+    "source_lines": [
+      "classical constant for complex zeros, Davenport chapter 14. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Split",
+      "import LeanLab.ExceptionalSet.GammaTail465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Split.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma3MVSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma3MVItildeEval.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Split"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Lemma3MVSplit.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQCaseIIbP0082",
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MVSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Localization446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp428d"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366, first contribution to display 26. -/",
+      "Source: P0082 page 366 display 27. No prime cancellation estimate is assumed. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/MajorBoundLeavesJ200.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp505a",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.UpJ200.DecompJ200",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/MinorRational446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp428c",
+      "import Mathlib.NumberTheory.DiophantineApproximation.Basic"
+    ],
+    "source_lines": [
+      "Source: P0082 page 357, major arc definition, and page 366 after display 27."
+    ]
+  },
+  {
+    "file": "UpJ200/MinorSup446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PrimeVaughan446",
+      "import LeanLab.ExceptionalSet.U1423MVMinor",
+      "import LeanLab.ExceptionalSet.UpJ200.TailParameters385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366 after display 27. The real rational bridge and"
+    ]
+  },
+  {
+    "file": "UpJ200/Moment385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.TailParameters385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, the expansion from display 25 to display 26. -/",
+      "Source: P0082 pages 365 and 366, displays 26 and 27. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/MomentSplit428.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PairSplit428"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365 displays 25 and 26 and page 366 display 27. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/MomentSupply446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PhaseInterval446",
+      "import LeanLab.ExceptionalSet.UpJ200.MinorSup446",
+      "import LeanLab.ExceptionalSet.UpJ200.Energy446",
+      "import LeanLab.ExceptionalSet.UpJ200.Localization446",
+      "import LeanLab.ExceptionalSet.UpJ200.MomentSplit428"
+    ],
+    "source_lines": [
+      "Source: P0082 pages 365 and 366, displays 25 to 27."
+    ]
+  },
+  {
+    "file": "UpJ200/PairSplit428.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Moment385",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp404e"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366 between displays 26 and 27. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/PhaseInterval446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp428d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/Prep1122Decomp559bWire.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DQDecomp559bRoute",
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries",
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/PrimeEnergy385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BG2026MinorCont",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a",
+      "import LeanLab.ExceptionalSet.KernelTail385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, periodicity in the estimate before display 24. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/PrimeTail385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.TailPartition385",
+      "import LeanLab.ExceptionalSet.PrimeKernel264"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, the derivation of display 24.",
+      "Source: P0082 page 356 display 3 and page 365, the two tails. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/PrimeVaughan446.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.MinorRational446",
+      "import LeanLab.PNTPort.Vinogradov.Final"
+    ],
+    "source_lines": [
+      "Source: P0082 page 366 after display 27 and Vaughan Theorem 3.1."
+    ]
+  },
+  {
+    "file": "UpJ200/SplitBPLemma3Coprime.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries"
+    ],
+    "source_lines": [
+      "Source: P0082, Brudern and Perelli, Goldbach numbers in sparse sequences,"
+    ]
+  },
+  {
+    "file": "UpJ200/TailParameters385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PrimeTail385",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371b"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, display 24 with the parameters on pages 354, 355, 357 and 359. -/",
+      "Source: P0082 page 365 display 24 and pages 354, 355, 357 and 359, the parameter definitions. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/TailPartition385.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.PrimeEnergy385"
+    ],
+    "source_lines": [
+      "Source: P0082 page 365, summation over k before display 24. -/",
+      "Source: P0082 page 365, the summation before display 24. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/old/20261113-stale-PC-MajorBoundLeavesJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.UpJ200.DecompJ200"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/old/20261114-stale-PC-Decomp505a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/old/20261114-stale-PC-MajorBoundLeavesJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.UpJ200.DecompJ200",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "UpJ200/old/20261115-stale-PC-Decomp509a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.OddKernel467",
+      "import LeanLab.ExceptionalSet.Fejer467",
+      "import LeanLab.ExceptionalSet.UpJ200.PrimeTail385",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp467a"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621",
+      "Source: P0082 page368 after display34. -/"
+    ]
+  },
+  {
+    "file": "UpJ200/old/20261115-stale-PC-Decomp527a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a",
+      "import LeanLab.ExceptionalSet.GammaOne465",
+      "import LeanLab.ExceptionalSet.GammaParameters465",
+      "import LeanLab.ExceptionalSet.NearWindow465",
+      "import LeanLab.ExceptionalSet.GammaSplit465",
+      "import LeanLab.ExceptionalSet.GammaRanges465",
+      "import LeanLab.ExceptionalSet.Decomp465b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/old/20261118-stale-PC-Decomp527a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559a",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp371a",
+      "import LeanLab.ExceptionalSet.GammaOne465",
+      "import LeanLab.ExceptionalSet.GammaParameters465",
+      "import LeanLab.ExceptionalSet.NearWindow465",
+      "import LeanLab.ExceptionalSet.GammaSplit465",
+      "import LeanLab.ExceptionalSet.GammaRanges465",
+      "import LeanLab.ExceptionalSet.Decomp465b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "UpJ200/old/20261119-stale-PC-Decomp559b.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.DecompJ200",
+      "import Mathlib.NumberTheory.LSeries.DirichletContinuation"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "VanDerCorput1937.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "VdCUnconditional.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.VanDerCorput1937",
+      "import LeanLab.PNTPort.PsiChi.Unconditional"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Verify1549.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "WBoundMoments1678.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit",
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mvt_threshold"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "WeightedGallagher264.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.WindowParseval264"
+    ],
+    "source_lines": [
+      "Source: Coppola and Laporta, arXiv 1411.1739, page 2 display triple star"
+    ]
+  },
+  {
+    "file": "WindowParseval264.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib.Analysis.Fourier.LpSpace",
+      "import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff",
+      "import Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+      "import Mathlib.MeasureTheory.Measure.Lebesgue.Basic"
+    ],
+    "source_lines": [
+      "Source: Gallagher 1970 Lemma 1 and Montgomery Topics Lemma 1.9."
+    ]
+  },
+  {
+    "file": "Wire1122CoprimeLemma3Only.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Prep1121SingSeries",
+      "import LeanLab.ExceptionalSet.RealZeroLower672"
+    ],
+    "source_lines": [
+      "display 10, `1 - \u03b2 \u226b r^{-1/2} (log r)^{-2}`, Davenport chapter 14, which is the named"
+    ]
+  },
+  {
+    "file": "Wire1122Lemma3.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Integral",
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma3MVItildeEval"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Wire1122Lemma55.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Integrate1122WallsMV",
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55Termwise",
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55KSum",
+      "import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Lemma55Pi12"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "ZeroGap465.lean",
+    "historical": false,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Conductor465"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "Zhao2025.lean",
+    "historical": false,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1524a.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": [
+      "(1967) 14-20; Davenport, Multiplicative Number Theory, Ch. 9 and 27.",
+      "Davenport, Mult. Number Theory, Ch. 9, (2); Montgomery-Vaughan, MNT I, Theorem 9.5.",
+      "Davenport, Mult. Number Theory, Ch. 9, (10); Montgomery-Vaughan, MNT I, Theorem 9.7.",
+      "Davenport, Mult. Number Theory, Ch. 27, (4); Montgomery-Vaughan, MNT I, Section 4.2.",
+      "Davenport, Mult. Number Theory, Ch. 27, Theorem 4; Gallagher 1967 Theorem 3. Unit U-1524. -/"
+    ]
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1524b.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1524a"
+    ],
+    "source_lines": [
+      "follow the standard argument: Davenport, Mult. Number Theory, Ch. 26 (major arcs, Ramanujan",
+      "only on `n mod q`. Davenport, Mult. Number Theory, Ch. 26; Montgomery-Vaughan 1975 section 4.",
+      "`log p` is at most `log N`. Davenport, Mult. Number Theory, Ch. 26. Unit U-1524. -/",
+      "Davenport, Mult. Number Theory, Ch. 26 (Abel summation).",
+      "Davenport, Mult. Number Theory, Ch. 26. Unit U-1524. -/",
+      "from `|T| \u2264 1/|sin \u03c0\u03b7|` and `sin \u03c0\u03b7 \u2265 2|\u03b7|`. Davenport, Mult. Number Theory, Ch. 25, (3).",
+      "`e(an/q) = \u03c6(q)\u207b\u00b9 \u03a3_{\u03c7 mod q} \u03c7(a) \u03c7(n) \u03c4(\u03c7\u0304)`. Davenport, Mult. Number Theory, Ch. 9, (1)-(2);",
+      "Theorem 9.10; Davenport, Mult. Number Theory, Ch. 9. Unit U-1524. -/"
+    ]
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1524c.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1539a.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1545a.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp1524c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1545b.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Lu2010Lemma4",
+      "import LeanLab.ExceptionalSet.Lu2010FirstDerivative"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Decomp1545c.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp1545b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Li2000Lemmas.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-Lu2010Lemma4.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261028-stale-PC-TrivialBoundBarrier.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261031-stale-PC-Decomp1545a.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Decomp1524c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261102-stale-PC-DecompJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261102-stale-PC-Li2000Lemmas.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.U1423MVMinor"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261104-stale-PC-DecompJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": [
+      "Source: journal pages 357 display (6), 365 Lemma 8, 366 end of section 5."
+    ]
+  },
+  {
+    "file": "old/20261105-stale-PC-Decomp1524b.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1524a",
+      "import LeanLab.PNTPort.Vinogradov.MajorArc",
+      "import LeanLab.Xi2012.Ramanujan",
+      "import LeanLab.HardyLittlewood1923.CharacterExpansion"
+    ],
+    "source_lines": [
+      "follow the standard argument: Davenport, Mult. Number Theory, Ch. 26 (major arcs, Ramanujan",
+      "only on `n mod q`. Davenport, Mult. Number Theory, Ch. 26; Montgomery-Vaughan 1975 section 4.",
+      "`log p` is at most `log N`. Davenport, Mult. Number Theory, Ch. 26. Unit U-1524. -/",
+      "Davenport, Mult. Number Theory, Ch. 26 (Abel summation).",
+      "Davenport, Mult. Number Theory, Ch. 26. Unit U-1524. -/",
+      "from `|T| \u2264 1/|sin \u03c0\u03b7|` and `sin \u03c0\u03b7 \u2265 2|\u03b7|`. Davenport, Mult. Number Theory, Ch. 25, (3).",
+      "`e(an/q) = \u03c6(q)\u207b\u00b9 \u03a3_{\u03c7 mod q} \u03c7(a) \u03c7(n) \u03c4(\u03c7\u0304)`. Davenport, Mult. Number Theory, Ch. 9, (1)-(2);",
+      "Theorem 9.10; Davenport, Mult. Number Theory, Ch. 9. Unit U-1524. -/"
+    ]
+  },
+  {
+    "file": "old/20261105-stale-PC-Decomp1539a.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261105-stale-PC-DecompJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": [
+      "Source: journal pages 357 display (6), 365 Lemma 8, 366 end of section 5."
+    ]
+  },
+  {
+    "file": "old/20261105-stale-PC-State1539.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998"
+    ],
+    "source_lines": [
+      "Source: the open access PDF fetched in the cloud this run, 27 pages, text layer plus page"
+    ]
+  },
+  {
+    "file": "old/20261106-stale-PC-Decomp1524c.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_decay_rescale.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_exp_sum_bound.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_log_regime.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_odd_moment_lower.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_odd_moment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_poisson_collapse.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_poisson_endpoint.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_poisson_index.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_poisson_summation.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_product_integrable.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_leaf_sum_large_N.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma10"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_major_arc_count_power.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_theorem51"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261109-stale-PC-SPLIT_theorem82.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_boundary_outer_high.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fractional_boundary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_even_moment.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_fold.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_kernel_sup_summable.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_product_integrable"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_modulated_product_integrable.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_odd_moment.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_odd_moment_upper.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_odd_moment"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_poisson.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_sum_large_N.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma10"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_leaf_window_energy_four_not_dvd.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_lemma1.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261110-stale-PC-SPLIT_li.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261111-stale-PC-SPLIT_leaf_boundary_outer_low.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fractional_boundary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261111-stale-PC-SPLIT_leaf_fejer_majorant.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261111-stale-PC-SPLIT_leaf_modulated_product_integrable.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261111-stale-PC-SPLIT_lemma1.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261112-stale-PC-DecompJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.PrimeKernel264"
+    ],
+    "source_lines": [
+      "Source: journal pages 357 display (6), 365 Lemma 8, 366 end of section 5."
+    ]
+  },
+  {
+    "file": "old/20261112-stale-PC-SPLIT_leaf_pointwise.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp465a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261113-stale-PC-DecompJ200.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BrudernPerelli1998",
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.PrimeKernel264",
+      "import LeanLab.ExceptionalSet.TailSupplyJ200",
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp467a"
+    ],
+    "source_lines": [
+      "Source: journal pages 357 display (6), 365 Lemma 8, 366 end of section 5."
+    ]
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp371a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.DecompJ200",
+      "import LeanLab.ExceptionalSet.BrudernPerelliExplicit"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621 pages 362 to 365, displays 8 and 23."
+    ]
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp371b.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp404a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp404e.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp428c.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp404e",
+      "import LeanLab.ExceptionalSet.TailParameters385"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp428d.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp428c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp446b.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371d",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: P0082 page 356, first proof display of Lemma 1."
+    ]
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp446c.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PhaseInterval446"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-Decomp483a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.OddCoefficient467",
+      "import LeanLab.ExceptionalSet.OddTail467"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-DecompJ1140.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.BhowmikGrimmelt2026"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-OddCoefficient467.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.OddKernel467",
+      "import LeanLab.ExceptionalSet.Fejer467",
+      "import LeanLab.ExceptionalSet.BG2026MinorCont",
+      "import LeanLab.ExceptionalSet.Decomp404a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-OddTail467.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.OddKernel467",
+      "import LeanLab.ExceptionalSet.PrimeTail385"
+    ],
+    "source_lines": [
+      "Source: P0082 page368 after display34. -/"
+    ]
+  },
+  {
+    "file": "old/20261114-stale-PC-SPLIT_leaf_boundary_outer_high.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fractional_boundary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-SPLIT_leaf_boundary_outer_low.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_fractional_boundary"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261114-stale-PC-SPLIT_lemma7.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-Decomp483c.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp483a",
+      "import LeanLab.ExceptionalSet.Moment385"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-Decomp483d.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp483a",
+      "import LeanLab.ExceptionalSet.Energy446"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-KaracubaSplit.lean",
+    "historical": true,
+    "imports": [
+      "import cycle; to wire it, move this file's content below State1539, for example importing",
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": [
+      "Fourier 48 (1998), p. 370-371, along the proof of its source:"
+    ]
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_W_bound.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_arc_energy.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp522a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_karLemma1_mvt.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_karLemma3.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_s1_case.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_shifted_parity_moment.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp509a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261115-stale-PC-SPLIT_leaf_small_case.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261116-stale-PC-SPLIT_leaf_fractional_boundary.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261116-stale-PC-SPLIT_leaf_inner_high_j0.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261116-stale-PC-SPLIT_leaf_inner_high_j1.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553d"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261116-stale-PC-SPLIT_leaf_inner_low_j0.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261116-stale-PC-SPLIT_leaf_inner_low_j1.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp553c"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261116-stale-PC-SPLIT_leaf_one_sided_majorant.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp523a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261117-stale-PC-SPLIT_leaf_coprime_selected.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261117-stale-PC-SPLIT_leaf_selected_real_zero.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_arc_energy_window.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_arc_energy"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_coprime_even_index.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_selected"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_high_j1_large_phase_localizes.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_low_j0_large_phase_localizes.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j0"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_low_j1_large_phase_localizes.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j1"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_majorant_large_width524.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_majorant_small_width524.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_moment_nu_succ.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma7"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_mvt_threshold.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_real_zero_forces_quadratic.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_selected_real_zero"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261118-stale-PC-SPLIT_leaf_selected_real_zero.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.UpJ200.Decomp559b"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-Decomp371d.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539",
+      "import LeanLab.ExceptionalSet.KernelTransform264"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621 pages 355 and 356."
+    ]
+  },
+  {
+    "file": "old/20261119-stale-PC-Decomp450a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_poisson",
+      "import LeanLab.ExceptionalSet.Decomp404b"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "old/20261119-stale-PC-Decomp523a.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp371a",
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": [
+      "Source: https://doi.org/10.5802/aif.1621"
+    ]
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_even_coefficient_lower.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp446a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_exp_sum_bound.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma4"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_high_j0_large_phase_strip.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j0"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_majorant_large_width524.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_majorant_mid_width524.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_mean_square.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp385a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_moment_nu.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lemma7"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_mvt_threshold.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_real_zero_forces_quadratic.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_selected_real_zero"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_s1_monotone_saving.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_s1_case"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_small_block_sum_bound.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_small_case"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_window_count.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_lu"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_leaf_window_energy_four_dvd.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.SPLIT_leaf_mean_square"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_lemma4.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.State1539"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-SPLIT_perelliPintz.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Pintz2021"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261119-stale-PC-State1539.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.Decomp1539a"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/20261120-stale-PC-SPLIT_leaf_W_bound.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.KaracubaSplit"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/BhowmikGrimmelt2026-pre-20261019T1204Z-858.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.ExceptionalSet.Statements"
+    ],
+    "source_lines": [
+      "P0029 Bhowmik, Grimmelt, The exceptional set of the Goldbach problem, arXiv 2607.27282v2,",
+      "13 Aug 2026, read from papers/P0029.pdf, unit U-5041. Mostly a survey; the new results are the"
+    ]
+  },
+  {
+    "file": "old/PintzAlthofer2026Bessel-pre-truncfix-20261020T0902Z-22676.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Split"
+    ],
+    "source_lines": [
+      "Source: Pintz and Alth\u00f6fer, arXiv 2610.15559v1, Section 4.4: the bad even `n` in `(X/2, X]`"
+    ]
+  },
+  {
+    "file": "old/PintzAlthofer2026Cube-pre-truncfix-20261020T0902Z-22676.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Model"
+    ],
+    "source_lines": []
+  },
+  {
+    "file": "old/PintzAlthofer2026Model-pre-truncfix-20261020T0902Z-22676.lean",
+    "historical": true,
+    "imports": [
+      "import LeanLab.ExceptionalSet.PintzAlthofer2026Bessel",
+      "import LeanLab.PNTPort.Vinogradov.SingSeries"
+    ],
+    "source_lines": [
+      "Source: Pintz and Alth\u00f6fer, arXiv 2610.15559v1, Section 4.3, (4.14): on the arc around `a/q`,"
+    ]
+  },
+  {
+    "file": "old/Statements-pre-20261019T1204Z-858.lean",
+    "historical": true,
+    "imports": [
+      "import Mathlib",
+      "import LeanLab.Common.Goldbach"
+    ],
+    "source_lines": []
+  }
+]

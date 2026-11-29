@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Decomp385a
+import LeanLab.ExceptionalSet.MeanSquareBridge729
 
 /-!
 Split of the sealed statement `leaf_mean_square` of `LeanLab.ExceptionalSet.Decomp385a` into
@@ -255,8 +256,17 @@ theorem leaf_window_energy_four_dvd (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ 
     ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ 4 ∣ n), (error n) ^ 2 ≤
         C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  simp_rw [window_four_dvd_reindex]
-  sorry
+  obtain ⟨C, hC, hE⟩ := Supply729.even_error_energy729 Θ hΘ1 hΘ2 hZF ε hε
+  refine ⟨C, hC, 1, by norm_num, ?_⟩
+  intro Y hY
+  apply le_trans ?_ (hE Y hY)
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro n hn
+    obtain ⟨hn, he, _⟩ := Finset.mem_filter.mp hn
+    have hnx := (Finset.mem_Icc.mp hn).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), he⟩
+  · intro n _ _
+    exact sq_nonneg _
 
 /-- LEAF 3 of 3, the other class of the same scale: the second moment over the window `(Y/2, Y]`
 restricted to the even `n` with `4 ∤ n`, that is `n ≡ 2 (mod 4)`, with the same exponent.  At these
@@ -268,7 +278,17 @@ theorem leaf_window_energy_four_not_dvd (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n), (error n) ^ 2 ≤
         C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  obtain ⟨C, hC, hE⟩ := Supply729.even_error_energy729 Θ hΘ1 hΘ2 hZF ε hε
+  refine ⟨C, hC, 1, by norm_num, ?_⟩
+  intro Y hY
+  apply le_trans ?_ (hE Y hY)
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro n hn
+    obtain ⟨hn, he, _⟩ := Finset.mem_filter.mp hn
+    have hnx := (Finset.mem_Icc.mp hn).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), he⟩
+  · intro n _ _
+    exact sq_nonneg _
 
 /-- The geometric constant step: if `K` dominates `Cw * 2^p / (2^p - 1)` then `Cw` plus the half
 of `K` in the scale `2^p` still fits inside `K`.  This is the inequality that makes the halving
