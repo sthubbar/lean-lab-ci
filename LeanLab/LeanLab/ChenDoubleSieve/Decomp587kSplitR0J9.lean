@@ -25,6 +25,37 @@ theorem omega_cap {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (31 /
     ω u ≤ (563 / 1000 : ℝ) :=
   CapChain.cap_563 hω hu
 
+/-- The stepped cap chain for omega above two, in the additive form used by the
+integral bound. Wu 2004 Lemma 2.10 page 9 values. -/
+private theorem omega_chain {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (2 : ℝ) ≤ u) :
+    ω u ≤ (563 / 1000 : ℝ) + (564 / 1000 - 563 / 1000) * (if u < (31 / 10 : ℝ) then 1 else 0)
+      + (5644 / 10000 - 564 / 1000) * (if u < (61 / 20 : ℝ) then 1 else 0)
+      + (567144 / 1000000 - 5644 / 10000) * (if u < (3 : ℝ) then 1 else 0) := by
+  rcases lt_or_ge u 3 with h₁ | h₁
+  · have h₂ : u < (61 / 20 : ℝ) := by linarith
+    have h₃ : u < (31 / 10 : ℝ) := by linarith
+    rw [if_pos h₃, if_pos h₂, if_pos h₁]
+    have h := Wu04Buchstab.buchstab_le_567144 hω hu
+    norm_num
+    linarith
+  · rw [if_neg (not_lt.mpr h₁)]
+    rcases lt_or_ge u (61 / 20) with h₂ | h₂
+    · have h₃ : u < (31 / 10 : ℝ) := by linarith
+      rw [if_pos h₃, if_pos h₂]
+      have h := buchstab_le_5644 hω h₁
+      norm_num
+      linarith
+    · rw [if_neg (not_lt.mpr h₂)]
+      rcases lt_or_ge u (31 / 10) with h₃ | h₃
+      · rw [if_pos h₃]
+        have h := CapChain.cap_564 hω h₂
+        norm_num
+        linarith
+      · rw [if_neg (not_lt.mpr h₃)]
+        have h := CapChain.cap_563 hω h₃
+        norm_num
+        linarith
+
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,9, Table 1 row 1 page 30, numerical maximisation of the Buchstab
 integral, low window phi between 2 and 9 / 4. Class HARD. -/
 theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
