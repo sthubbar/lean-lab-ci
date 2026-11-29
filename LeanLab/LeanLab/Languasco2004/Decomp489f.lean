@@ -39,7 +39,10 @@ def DyadicCharacterReduction : Prop :=
 and PP1992 Section 5. The variable window reduction retains an explicit
 edge allowance for the strip from Y minus qQ divided by two to Y.
 It has no L function or zero count hypothesis. -/
-theorem dyadic_input : DyadicCharacterReduction := by sorry
+theorem dyadic_input : DyadicCharacterReduction := by
+  refine ⟨1, by norm_num, ?_⟩
+  intro N Y Q hN hYN hQ q hq hqQ χ V hV hbound
+  sorry
 
 /-- Page 47 display 21: a zero length short window has no summands. -/
 theorem shortCharacterSum_zero_window {q : ℕ} (χ : DirichletCharacter ℂ q) (Y x : ℝ) :
