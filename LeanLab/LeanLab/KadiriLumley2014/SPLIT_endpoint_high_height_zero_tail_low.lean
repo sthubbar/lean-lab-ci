@@ -15,6 +15,7 @@ while every highZeroBudget value is at least 0.00764.
 AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.KadiriLumley2014.PROVE_endpoint_budget_numeric_low
+import LeanLab.KadiriLumley2014.PROOF_power_tail_generic_task4515
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory Finset
@@ -34,7 +35,7 @@ theorem endpoint_power_tail_low_S1k {r : PrintedRow} (hr : r ∈ tableTwo)
     ∑ ρ ∈ s.filter (fun ρ => ¬ |ρ.1.im| ≤ H),
         (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1) ≤
       2 / H ^ r.m := by
-  sorry
+  exact endpoint_power_tail_low_task4515 hr hlow hH s
 
 /-- s^2 is at most the endpoint X = 4 10^18 / (e^u (1 + delta)) of the first row of Table 2 when
 s^2 (1 + delta) is at most 4 10^18 (1 - u). -/
@@ -345,6 +346,7 @@ theorem table_endpoint_budget_route_S1k {r : PrintedRow} (hr : r ∈ tableTwo) :
   · exact table_endpoint_budget_low_route_S1k hr h
   · exact table_endpoint_budget_high_numeric_closed_S10f hr (by omega)
 
+#print axioms endpoint_power_tail_low_S1k
 #print axioms sq_le_endpoint_row0_S1k
 #print axioms mid_numeric_row0_S1k
 #print axioms high_tail_of_facts_S1k
