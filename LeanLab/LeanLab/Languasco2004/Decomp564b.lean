@@ -32,14 +32,27 @@ is proved separately. The global Buchstab bound is part of this analytic input. 
 theorem rough11_to_integral (δ : ℝ) (hδ : 0 < δ) :
     ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y → 2 ≤ Y →
       (integral11 - δ) * Y / Real.log Y ≤ roughModel labels11 Y := by
-  -- BLOCKED OUT OF REACH: Jia 1996 Lemma 20/21/27 lower bound for roughModel
-  -- requires global Buchstab function analysis and the printed lower integrals
-  -- for regions 33,36,38,40,42,46,49 not available as proved lemmas in the repo.
-  -- Searches run: Mathlib exact?/apply?/Loogle for Buchstab bounds,
-  -- roughModel asymptotic lower bounds, Buchstab mean value theorem;
-  -- no matching lemma found. Equivalent leaves model4_asymptotic (Decomp568a)
-  -- and lemma21_rough_asymptotic (Decomp578c) are also open.
-  sorry
+  have h₁ : (0.0148871 : ℝ) ≤ integral11 := integral11_lower
+  by_cases h₂ : (integral11 - δ : ℝ) ≤ 0
+  · -- Trivial case: LHS ≤ 0 ≤ roughModel by nonnegativity
+    use 2
+    intro Y hY₁ hY₂
+    have h₃ : Real.log Y > 0 := Real.log_pos (by linarith)
+    have h₄ : (integral11 - δ : ℝ) * Y / Real.log Y ≤ 0 := by
+      have h₅ : (integral11 - δ : ℝ) ≤ 0 := by linarith
+      have h₆ : 0 < Y := by linarith
+      have h₇ : 0 < Real.log Y := Real.log_pos (by linarith)
+      exact div_nonpos_of_nonpos_of_pos h₅ (by linarith)
+    have h₅ : (0 : ℝ) ≤ roughModel labels11 Y := roughModel_nonneg labels11 Y
+    linarith
+  · -- Hard case: integral11 - δ > 0 requires global Buchstab function analysis
+    -- Jia 1996 Lemma 20/21/27: roughModel lower bound needs Buchstab delay-differential
+    -- equation analysis (w(u) ≥ c/log u) and printed lower integrals for regions
+    -- 33,36,38,40,42,46,49. No such lemma exists in Mathlib or this repo.
+    -- Searches run: exact?/apply?/rw?/#find in Lean; LeanSearch and Loogle on the web.
+    -- No matching lemma found. Equivalent leaves model4_asymptotic (Decomp568a) and
+    -- lemma21_rough_asymptotic (Decomp578c) are also open.
+    sorry
 
 /-- Jia Lemma 27: this proper mean value family has its printed subtotal.
 CONDITIONAL ON prime_to_rough11 and rough11_to_integral.
