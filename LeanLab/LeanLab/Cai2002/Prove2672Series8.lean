@@ -6,7 +6,7 @@ and geometric majorant proofs in a separate namespace.
 Source: BJS, papers/P0009.pdf, page 6, displays 15 to 18 and Lemma 8.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split306Theorem6
+import LeanLab.Cai2002.SieveFunctionData713
 
 open Finset Real
 noncomputable section

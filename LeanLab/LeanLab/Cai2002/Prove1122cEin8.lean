@@ -11,7 +11,7 @@ so Ein x - log x = - e ^ -x log x - that integral, which tends to minus the inte
 Helpers live in the namespace LeanLab.Cai2002.Ein1122c.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split1122bAdjQK8
+import LeanLab.Cai2002.AdjointData713
 
 namespace LeanLab.Cai2002
 

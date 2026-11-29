@@ -12,7 +12,7 @@ With c_33 = 0.70 in place of Table 2's 0.69, see notes/burst-20261122/Cai2002-le
 the sums become 131.5076 and 134.8364, still below 132 and 135.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split306Theorem6
+import LeanLab.Cai2002.Split1122cTauSum
 
 open Finset Real
 noncomputable section
@@ -26,7 +26,7 @@ Class HARD: a certified evaluation of 500 recursive terms with exp and max, plus
 tail bound beyond n = 500 where c_n = 0.9607. -/
 theorem tau_odd_sum_le132_1122c (ε : ℝ) (hε : 0 < ε) (hε5 : ε ≤ 1 / 100000) (N : ℕ) :
     ∑ n ∈ (Finset.Icc 1 N).filter Odd, bjsTau306 bjsC306 ε n ≤ 132 := by
-  sorry
+  exact tau_odd_sum_le132_twin1122c ε hε hε5 N
 
 /-- LEAF: BJS Proposition 13, page 14, the sum of the bounds τ_n of display 31 over even n,
 recomputed: for 0 < ε ≤ 1/100000 every partial sum over even n of τ_n is at most 135.
@@ -34,7 +34,7 @@ Interval arithmetic gives 134.83623 at ε = 1/100000.
 Class HARD: as tau_odd_sum_le132_1122c. -/
 theorem tau_even_sum_le135_1122c (ε : ℝ) (hε : 0 < ε) (hε5 : ε ≤ 1 / 100000) (N : ℕ) :
     ∑ n ∈ (Finset.Icc 1 N).filter Even, bjsTau306 bjsC306 ε n ≤ 135 := by
-  sorry
+  exact tau_even_sum_le135_twin1122c ε hε hε5 N
 
 /-- Twin of leaf306_T_odd_bound for the row ε ≤ 1/100000 with the recomputed constant 132 in
 place of Table 1's C_1 = 106. CONDITIONAL ON tau_odd_sum_le132_1122c and on the LEAFs under
@@ -80,3 +80,7 @@ end LeanLab.Cai2002
 
 #print axioms LeanLab.Cai2002.T_odd_bound132_1122c
 #print axioms LeanLab.Cai2002.T_even_bound135_1122c
+
+#print axioms LeanLab.Cai2002.tau_odd_sum_le132_1122c
+
+#print axioms LeanLab.Cai2002.tau_even_sum_le135_1122c

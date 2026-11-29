@@ -7,7 +7,7 @@ Route: F x = x exp (- s x - Ein x) has derivative - s x exp (...) + exp (- (s + 
 on (0, ∞), vanishes at 0 and tends to 0 at infinity; integrate over Ioi 0.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Prove1122bAdjQDeriv8
+import LeanLab.Cai2002.AdjointData713
 
 open Finset Real
 
