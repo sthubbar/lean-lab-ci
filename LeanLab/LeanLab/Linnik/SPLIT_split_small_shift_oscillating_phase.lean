@@ -28,6 +28,7 @@ AI-written Lean code, DeepSeek V4.1 Flash Low, 2026-11-12. Checked only by the L
 Binary Goldbach is OPEN.
 -/
 import LeanLab.Linnik.SPLIT_split_small_shift_bound
+import LeanLab.Linnik.Decomp496a
 
 namespace LeanLab.Linnik.Decomp1532c
 
@@ -61,7 +62,22 @@ theorem small_shift_oscillating_mid_band :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 12) := by
-  sorry
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  obtain ⟨c, hc, hcenter⟩ := LeanLab.Linnik.Decomp496a.mid_band_frozen_reduction k θ hθ4
+  exact LeanLab.Linnik.Decomp496a.oscillating_remainder_budget_of_frozen k θ hθ4
+    (fun N => Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 2)) ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (3 * θ / 4) ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ))
+    (fun N x hx => (Finset.mem_filter.mp hx).2.2.2.2) c hc hcenter
+    (fun N => Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 2)) ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (3 * θ / 4) ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ))
+    _ δ hδ
 
 /-- LEAF, OPEN. Upper band of the oscillating phase range. These are the tuples of the sealed range
 whose shift lies in `N ^ (3 * θ / 4) < |dif x| ≤ N ^ θ`, where the shift is largest against the arc
