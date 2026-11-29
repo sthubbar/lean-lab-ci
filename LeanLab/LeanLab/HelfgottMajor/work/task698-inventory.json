@@ -1,0 +1,2002 @@
+[
+  {
+    "file": "AppendixB123.lean",
+    "lines": 138,
+    "sorry": 0
+  },
+  {
+    "file": "Assembly.lean",
+    "lines": 524,
+    "sorry": 0
+  },
+  {
+    "file": "Audit1619.lean",
+    "lines": 158,
+    "sorry": 0
+  },
+  {
+    "file": "Audit389.lean",
+    "lines": 57,
+    "sorry": 0
+  },
+  {
+    "file": "Band679.lean",
+    "lines": 29,
+    "sorry": 0
+  },
+  {
+    "file": "BookComplete123.lean",
+    "lines": 87,
+    "sorry": 0
+  },
+  {
+    "file": "BookE.lean",
+    "lines": 257,
+    "sorry": 0
+  },
+  {
+    "file": "BookErrorLeHalfExpFails.lean",
+    "lines": 65,
+    "sorry": 0
+  },
+  {
+    "file": "BookL1523.lean",
+    "lines": 301,
+    "sorry": 0
+  },
+  {
+    "file": "BookL1614.lean",
+    "lines": 187,
+    "sorry": 0
+  },
+  {
+    "file": "BookL164.lean",
+    "lines": 57,
+    "sorry": 0
+  },
+  {
+    "file": "BookMainLeHalfExpFails.lean",
+    "lines": 119,
+    "sorry": 0
+  },
+  {
+    "file": "BookP1617.lean",
+    "lines": 279,
+    "sorry": 0
+  },
+  {
+    "file": "BookP1619.lean",
+    "lines": 43,
+    "sorry": 0
+  },
+  {
+    "file": "BookT141.lean",
+    "lines": 265,
+    "sorry": 0
+  },
+  {
+    "file": "BookT143.lean",
+    "lines": 452,
+    "sorry": 0
+  },
+  {
+    "file": "BookT143All.lean",
+    "lines": 159,
+    "sorry": 0
+  },
+  {
+    "file": "BookT143Eps.lean",
+    "lines": 198,
+    "sorry": 0
+  },
+  {
+    "file": "BookT143Fix.lean",
+    "lines": 225,
+    "sorry": 0
+  },
+  {
+    "file": "BookT143Range.lean",
+    "lines": 632,
+    "sorry": 0
+  },
+  {
+    "file": "BookZeroSplit1122.lean",
+    "lines": 183,
+    "sorry": 4
+  },
+  {
+    "file": "BorderAudit680.lean",
+    "lines": 51,
+    "sorry": 0
+  },
+  {
+    "file": "Bridge1623.lean",
+    "lines": 114,
+    "sorry": 1
+  },
+  {
+    "file": "CircleResidue669.lean",
+    "lines": 159,
+    "sorry": 0
+  },
+  {
+    "file": "Conductor669.lean",
+    "lines": 31,
+    "sorry": 0
+  },
+  {
+    "file": "Conjugate669.lean",
+    "lines": 52,
+    "sorry": 0
+  },
+  {
+    "file": "Continuation457.lean",
+    "lines": 228,
+    "sorry": 0
+  },
+  {
+    "file": "Contour457.lean",
+    "lines": 107,
+    "sorry": 0
+  },
+  {
+    "file": "Contour472.lean",
+    "lines": 217,
+    "sorry": 0
+  },
+  {
+    "file": "ContourKernel669.lean",
+    "lines": 1240,
+    "sorry": 0
+  },
+  {
+    "file": "Convergence457.lean",
+    "lines": 94,
+    "sorry": 0
+  },
+  {
+    "file": "Cot669.lean",
+    "lines": 53,
+    "sorry": 0
+  },
+  {
+    "file": "CountLimit433.lean",
+    "lines": 171,
+    "sorry": 0
+  },
+  {
+    "file": "CountObstructions679.lean",
+    "lines": 28,
+    "sorry": 0
+  },
+  {
+    "file": "Crude309.lean",
+    "lines": 73,
+    "sorry": 0
+  },
+  {
+    "file": "DQ6Decisions.lean",
+    "lines": 145,
+    "sorry": 0
+  },
+  {
+    "file": "DQInitialSegmentBoundDecisions.lean",
+    "lines": 288,
+    "sorry": 2
+  },
+  {
+    "file": "DQPhaseLowerBound.lean",
+    "lines": 250,
+    "sorry": 0
+  },
+  {
+    "file": "DQSaddleSegmentBound.lean",
+    "lines": 1067,
+    "sorry": 3
+  },
+  {
+    "file": "DQTailUnpaired.lean",
+    "lines": 157,
+    "sorry": 3
+  },
+  {
+    "file": "Decomp123.lean",
+    "lines": 198,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp123b.lean",
+    "lines": 139,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp269a.lean",
+    "lines": 158,
+    "sorry": 1
+  },
+  {
+    "file": "Decomp269b.lean",
+    "lines": 112,
+    "sorry": 3
+  },
+  {
+    "file": "Decomp269c.lean",
+    "lines": 1025,
+    "sorry": 2
+  },
+  {
+    "file": "Decomp388a.lean",
+    "lines": 314,
+    "sorry": 1
+  },
+  {
+    "file": "Decomp389a.lean",
+    "lines": 91,
+    "sorry": 1
+  },
+  {
+    "file": "Decomp389b.lean",
+    "lines": 155,
+    "sorry": 3
+  },
+  {
+    "file": "Decomp389c.lean",
+    "lines": 146,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp431a.lean",
+    "lines": 178,
+    "sorry": 2
+  },
+  {
+    "file": "Decomp431b.lean",
+    "lines": 48,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp431c.lean",
+    "lines": 118,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454a.lean",
+    "lines": 88,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454b.lean",
+    "lines": 168,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454c.lean",
+    "lines": 89,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454d.lean",
+    "lines": 77,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454e.lean",
+    "lines": 113,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454f.lean",
+    "lines": 89,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454g.lean",
+    "lines": 76,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454h.lean",
+    "lines": 99,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454i.lean",
+    "lines": 96,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454j.lean",
+    "lines": 56,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp454k.lean",
+    "lines": 45,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp457a.lean",
+    "lines": 68,
+    "sorry": 1
+  },
+  {
+    "file": "Decomp457b.lean",
+    "lines": 60,
+    "sorry": 2
+  },
+  {
+    "file": "Decomp503a.lean",
+    "lines": 496,
+    "sorry": 1
+  },
+  {
+    "file": "Decomp510a.lean",
+    "lines": 288,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp511a.lean",
+    "lines": 715,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp511b.lean",
+    "lines": 425,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp517a.lean",
+    "lines": 75,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp526Energy.lean",
+    "lines": 954,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp526a.lean",
+    "lines": 1430,
+    "sorry": 0
+  },
+  {
+    "file": "Decomp639Contour.lean",
+    "lines": 506,
+    "sorry": 0
+  },
+  {
+    "file": "DecompF1602.lean",
+    "lines": 777,
+    "sorry": 2
+  },
+  {
+    "file": "DecompF1604.lean",
+    "lines": 234,
+    "sorry": 2
+  },
+  {
+    "file": "DecompF1605.lean",
+    "lines": 378,
+    "sorry": 1
+  },
+  {
+    "file": "DecompF1606.lean",
+    "lines": 98,
+    "sorry": 2
+  },
+  {
+    "file": "DecompF1607.lean",
+    "lines": 138,
+    "sorry": 4
+  },
+  {
+    "file": "DecompF1618.lean",
+    "lines": 42,
+    "sorry": 1
+  },
+  {
+    "file": "DecompF1619.lean",
+    "lines": 73,
+    "sorry": 1
+  },
+  {
+    "file": "DecompF2268.lean",
+    "lines": 74,
+    "sorry": 0
+  },
+  {
+    "file": "DecompF2269.lean",
+    "lines": 59,
+    "sorry": 0
+  },
+  {
+    "file": "DecompF547.lean",
+    "lines": 149,
+    "sorry": 3
+  },
+  {
+    "file": "DecompF662.lean",
+    "lines": 382,
+    "sorry": 1
+  },
+  {
+    "file": "DecompJ1124.lean",
+    "lines": 96,
+    "sorry": 0
+  },
+  {
+    "file": "DecompJ1153.lean",
+    "lines": 241,
+    "sorry": 3
+  },
+  {
+    "file": "DecompJ1233.lean",
+    "lines": 43,
+    "sorry": 0
+  },
+  {
+    "file": "Disc669.lean",
+    "lines": 57,
+    "sorry": 0
+  },
+  {
+    "file": "Energy389.lean",
+    "lines": 56,
+    "sorry": 0
+  },
+  {
+    "file": "Energy669.lean",
+    "lines": 125,
+    "sorry": 0
+  },
+  {
+    "file": "Even472.lean",
+    "lines": 119,
+    "sorry": 0
+  },
+  {
+    "file": "EvenPVKernel.lean",
+    "lines": 336,
+    "sorry": 0
+  },
+  {
+    "file": "EvenPVNumeric.lean",
+    "lines": 250,
+    "sorry": 0
+  },
+  {
+    "file": "EvenPVSums.lean",
+    "lines": 343,
+    "sorry": 0
+  },
+  {
+    "file": "FALSE_conductor_log_le_exp_sixty_div_four.lean",
+    "lines": 45,
+    "sorry": 0
+  },
+  {
+    "file": "FALSE_conductor_log_le_quarter_exp.lean",
+    "lines": 86,
+    "sorry": 1
+  },
+  {
+    "file": "FALSE_conductor_log_le_quarter_exp_linked.lean",
+    "lines": 37,
+    "sorry": 1
+  },
+  {
+    "file": "FALSE_feed1122_exp_branch_count_le.lean",
+    "lines": 70,
+    "sorry": 0
+  },
+  {
+    "file": "FALSE_feed1122_exp_branch_tsum_le.lean",
+    "lines": 158,
+    "sorry": 0
+  },
+  {
+    "file": "FALSE_feed1122_positive_mass_window_one_high_half_le.lean",
+    "lines": 192,
+    "sorry": 0
+  },
+  {
+    "file": "FALSE_feed1122_shell_series_le_expTailIntegral.lean",
+    "lines": 58,
+    "sorry": 0
+  },
+  {
+    "file": "FALSE_log_q_le_point_one_t_sq.lean",
+    "lines": 41,
+    "sorry": 1
+  },
+  {
+    "file": "FalseCheck_leaf_high_mass_box.lean",
+    "lines": 36,
+    "sorry": 0
+  },
+  {
+    "file": "FalseLeaves669.lean",
+    "lines": 41,
+    "sorry": 0
+  },
+  {
+    "file": "FalseShell669.lean",
+    "lines": 57,
+    "sorry": 0
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "lines": 497,
+    "sorry": 23
+  },
+  {
+    "file": "Feed1122DecompJ1153.lean",
+    "lines": 182,
+    "sorry": 1
+  },
+  {
+    "file": "Feed1122Pairing1604.lean",
+    "lines": 178,
+    "sorry": 3
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "lines": 215,
+    "sorry": 12
+  },
+  {
+    "file": "Fourier431.lean",
+    "lines": 79,
+    "sorry": 0
+  },
+  {
+    "file": "Gamma431.lean",
+    "lines": 98,
+    "sorry": 0
+  },
+  {
+    "file": "Gamma503.lean",
+    "lines": 319,
+    "sorry": 0
+  },
+  {
+    "file": "Gaussian123.lean",
+    "lines": 234,
+    "sorry": 0
+  },
+  {
+    "file": "Gaussian123Base.lean",
+    "lines": 641,
+    "sorry": 3
+  },
+  {
+    "file": "Gaussian269.lean",
+    "lines": 150,
+    "sorry": 0
+  },
+  {
+    "file": "Gaussian309.lean",
+    "lines": 80,
+    "sorry": 0
+  },
+  {
+    "file": "Gaussian388.lean",
+    "lines": 105,
+    "sorry": 0
+  },
+  {
+    "file": "HalfMoment388.lean",
+    "lines": 183,
+    "sorry": 0
+  },
+  {
+    "file": "HalfMoment389.lean",
+    "lines": 204,
+    "sorry": 0
+  },
+  {
+    "file": "Height457.lean",
+    "lines": 28,
+    "sorry": 0
+  },
+  {
+    "file": "IntegralCells679.lean",
+    "lines": 81,
+    "sorry": 0
+  },
+  {
+    "file": "IntegralCells680.lean",
+    "lines": 39,
+    "sorry": 0
+  },
+  {
+    "file": "Inverse388.lean",
+    "lines": 122,
+    "sorry": 0
+  },
+  {
+    "file": "Landau123.lean",
+    "lines": 346,
+    "sorry": 0
+  },
+  {
+    "file": "Landau309.lean",
+    "lines": 123,
+    "sorry": 0
+  },
+  {
+    "file": "LandauDisk309.lean",
+    "lines": 223,
+    "sorry": 0
+  },
+  {
+    "file": "LandauL309.lean",
+    "lines": 92,
+    "sorry": 0
+  },
+  {
+    "file": "Laurent669.lean",
+    "lines": 98,
+    "sorry": 0
+  },
+  {
+    "file": "Lemma41Corrected123.lean",
+    "lines": 205,
+    "sorry": 0
+  },
+  {
+    "file": "Lemma41Frontier1122.lean",
+    "lines": 732,
+    "sorry": 3
+  },
+  {
+    "file": "Lemma41Kernel669.lean",
+    "lines": 38,
+    "sorry": 0
+  },
+  {
+    "file": "Lemma41Leaf123.lean",
+    "lines": 49,
+    "sorry": 1
+  },
+  {
+    "file": "Lemma41Terms.lean",
+    "lines": 111,
+    "sorry": 0
+  },
+  {
+    "file": "LogDeriv309.lean",
+    "lines": 191,
+    "sorry": 0
+  },
+  {
+    "file": "LogIntegral680.lean",
+    "lines": 71,
+    "sorry": 0
+  },
+  {
+    "file": "LogMoment431.lean",
+    "lines": 129,
+    "sorry": 0
+  },
+  {
+    "file": "LogResidue669.lean",
+    "lines": 309,
+    "sorry": 0
+  },
+  {
+    "file": "LogWeight457.lean",
+    "lines": 120,
+    "sorry": 0
+  },
+  {
+    "file": "LowerWindowPartition901.lean",
+    "lines": 34,
+    "sorry": 0
+  },
+  {
+    "file": "MainA33Chain123.lean",
+    "lines": 246,
+    "sorry": 0
+  },
+  {
+    "file": "MainAssembly123.lean",
+    "lines": 67,
+    "sorry": 0
+  },
+  {
+    "file": "MainAssemblyLeaves123.lean",
+    "lines": 31,
+    "sorry": 1
+  },
+  {
+    "file": "MainAssemblyParts123.lean",
+    "lines": 205,
+    "sorry": 1
+  },
+  {
+    "file": "MainBook123.lean",
+    "lines": 387,
+    "sorry": 1
+  },
+  {
+    "file": "MainFrontier1122.lean",
+    "lines": 211,
+    "sorry": 1
+  },
+  {
+    "file": "MainFrontierPV1122.lean",
+    "lines": 209,
+    "sorry": 1
+  },
+  {
+    "file": "MainFrontierTail1122.lean",
+    "lines": 208,
+    "sorry": 1
+  },
+  {
+    "file": "MainHyps123.lean",
+    "lines": 55,
+    "sorry": 1
+  },
+  {
+    "file": "MainLemma41Split123.lean",
+    "lines": 265,
+    "sorry": 1
+  },
+  {
+    "file": "MainPV123.lean",
+    "lines": 134,
+    "sorry": 0
+  },
+  {
+    "file": "MainTail123.lean",
+    "lines": 246,
+    "sorry": 2
+  },
+  {
+    "file": "Mellin388.lean",
+    "lines": 113,
+    "sorry": 0
+  },
+  {
+    "file": "Mellin389.lean",
+    "lines": 157,
+    "sorry": 0
+  },
+  {
+    "file": "MellinDerivative431.lean",
+    "lines": 138,
+    "sorry": 0
+  },
+  {
+    "file": "MiddleSlack123.lean",
+    "lines": 161,
+    "sorry": 0
+  },
+  {
+    "file": "Moment389.lean",
+    "lines": 50,
+    "sorry": 0
+  },
+  {
+    "file": "Norm389.lean",
+    "lines": 122,
+    "sorry": 0
+  },
+  {
+    "file": "Numerator457.lean",
+    "lines": 82,
+    "sorry": 0
+  },
+  {
+    "file": "OutlineAudit433.lean",
+    "lines": 32,
+    "sorry": 0
+  },
+  {
+    "file": "PV420Split1122.lean",
+    "lines": 166,
+    "sorry": 4
+  },
+  {
+    "file": "PV420Wire1122.lean",
+    "lines": 47,
+    "sorry": 1
+  },
+  {
+    "file": "PVAbsSinFourier1122.lean",
+    "lines": 155,
+    "sorry": 0
+  },
+  {
+    "file": "PVCases1122.lean",
+    "lines": 180,
+    "sorry": 3
+  },
+  {
+    "file": "PVCosLower1122.lean",
+    "lines": 365,
+    "sorry": 0
+  },
+  {
+    "file": "PVCotIdentity1122.lean",
+    "lines": 125,
+    "sorry": 0
+  },
+  {
+    "file": "PVCotTail1122.lean",
+    "lines": 631,
+    "sorry": 0
+  },
+  {
+    "file": "PVEvenPolya1122.lean",
+    "lines": 55,
+    "sorry": 0
+  },
+  {
+    "file": "PVEvenTrunc1122.lean",
+    "lines": 277,
+    "sorry": 2
+  },
+  {
+    "file": "PVEvenWire1122.lean",
+    "lines": 112,
+    "sorry": 1
+  },
+  {
+    "file": "PVLemmas1122.lean",
+    "lines": 168,
+    "sorry": 3
+  },
+  {
+    "file": "PVLemmasWire1122.lean",
+    "lines": 122,
+    "sorry": 1
+  },
+  {
+    "file": "PVOddChainWire1122.lean",
+    "lines": 146,
+    "sorry": 1
+  },
+  {
+    "file": "PVOddCot1122.lean",
+    "lines": 124,
+    "sorry": 0
+  },
+  {
+    "file": "PVOddCotBound1122.lean",
+    "lines": 102,
+    "sorry": 1
+  },
+  {
+    "file": "PVOddFold1122.lean",
+    "lines": 229,
+    "sorry": 0
+  },
+  {
+    "file": "PVOddLarge1122.lean",
+    "lines": 730,
+    "sorry": 0
+  },
+  {
+    "file": "PVOddSmall1122.lean",
+    "lines": 150,
+    "sorry": 0
+  },
+  {
+    "file": "PVOddTrunc1122.lean",
+    "lines": 293,
+    "sorry": 2
+  },
+  {
+    "file": "PVOddWire1122.lean",
+    "lines": 43,
+    "sorry": 1
+  },
+  {
+    "file": "PVSec4Core1122.lean",
+    "lines": 81,
+    "sorry": 1
+  },
+  {
+    "file": "PVTailAbel1122.lean",
+    "lines": 521,
+    "sorry": 0
+  },
+  {
+    "file": "PVTailWire1122.lean",
+    "lines": 156,
+    "sorry": 1
+  },
+  {
+    "file": "PolyaVinogradov123.lean",
+    "lines": 29,
+    "sorry": 1
+  },
+  {
+    "file": "PomeranceThm1_1122.lean",
+    "lines": 44,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121A33Cells.lean",
+    "lines": 189,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121A33Reduce.lean",
+    "lines": 251,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121A33Window.lean",
+    "lines": 164,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121ContourRect.lean",
+    "lines": 1233,
+    "sorry": 3
+  },
+  {
+    "file": "Prep1121ContourShift.lean",
+    "lines": 289,
+    "sorry": 2
+  },
+  {
+    "file": "Prep1121DBose.lean",
+    "lines": 133,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121DCtCut.lean",
+    "lines": 655,
+    "sorry": 2
+  },
+  {
+    "file": "Prep1121DCtDecay.lean",
+    "lines": 616,
+    "sorry": 1
+  },
+  {
+    "file": "Prep1121DCtPoles.lean",
+    "lines": 240,
+    "sorry": 1
+  },
+  {
+    "file": "Prep1121DFeDigamma.lean",
+    "lines": 94,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121DIntegrable.lean",
+    "lines": 188,
+    "sorry": 1
+  },
+  {
+    "file": "Prep1121DLineCont.lean",
+    "lines": 39,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121DLogCot.lean",
+    "lines": 184,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121DLogWeight.lean",
+    "lines": 333,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121DTail.lean",
+    "lines": 122,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121DThreeHalf.lean",
+    "lines": 77,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121TailReal.lean",
+    "lines": 327,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121TailRepair.lean",
+    "lines": 775,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121TailWire.lean",
+    "lines": 48,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121VIBudget.lean",
+    "lines": 183,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121VIIntegral.lean",
+    "lines": 255,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121VIPiecesHigh.lean",
+    "lines": 2620,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121VIPiecesLow.lean",
+    "lines": 1257,
+    "sorry": 0
+  },
+  {
+    "file": "Prep1121VIPointwise.lean",
+    "lines": 2998,
+    "sorry": 1
+  },
+  {
+    "file": "Prep1121VIPointwiseA.lean",
+    "lines": 328,
+    "sorry": 1
+  },
+  {
+    "file": "Prep1122A33Uncond.lean",
+    "lines": 55,
+    "sorry": 1
+  },
+  {
+    "file": "Prep1122BinetSplit.lean",
+    "lines": 1281,
+    "sorry": 1
+  },
+  {
+    "file": "Principal457.lean",
+    "lines": 102,
+    "sorry": 0
+  },
+  {
+    "file": "PrincipalRoute669.lean",
+    "lines": 82,
+    "sorry": 0
+  },
+  {
+    "file": "Prop411Lemma44.lean",
+    "lines": 70,
+    "sorry": 0
+  },
+  {
+    "file": "Prop411Terms.lean",
+    "lines": 68,
+    "sorry": 0
+  },
+  {
+    "file": "Prop412.lean",
+    "lines": 134,
+    "sorry": 0
+  },
+  {
+    "file": "Radius669.lean",
+    "lines": 71,
+    "sorry": 0
+  },
+  {
+    "file": "Ray640.lean",
+    "lines": 202,
+    "sorry": 0
+  },
+  {
+    "file": "Ray640Endpoint.lean",
+    "lines": 138,
+    "sorry": 0
+  },
+  {
+    "file": "Ray640IBP.lean",
+    "lines": 49,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisBand.lean",
+    "lines": 104,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisEleven.lean",
+    "lines": 351,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisFifteenSixteen.lean",
+    "lines": 437,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisKernel.lean",
+    "lines": 343,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisSeventeenEven.lean",
+    "lines": 229,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisSeventeenOdd.lean",
+    "lines": 819,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisSix.lean",
+    "lines": 330,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisSmall.lean",
+    "lines": 297,
+    "sorry": 0
+  },
+  {
+    "file": "RealAxisThirteen.lean",
+    "lines": 272,
+    "sorry": 0
+  },
+  {
+    "file": "Refute_conductor_log_le_exp_sixty_div_four.lean",
+    "lines": 46,
+    "sorry": 0
+  },
+  {
+    "file": "Residue123.lean",
+    "lines": 508,
+    "sorry": 0
+  },
+  {
+    "file": "Residue309.lean",
+    "lines": 48,
+    "sorry": 0
+  },
+  {
+    "file": "Residue669.lean",
+    "lines": 74,
+    "sorry": 0
+  },
+  {
+    "file": "ResidueZeros123.lean",
+    "lines": 96,
+    "sorry": 0
+  },
+  {
+    "file": "Route669.lean",
+    "lines": 94,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le.lean",
+    "lines": 84,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card.lean",
+    "lines": 159,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card_level_one.lean",
+    "lines": 56,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one.lean",
+    "lines": 160,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one_level_one.lean",
+    "lines": 56,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_count_band_count_le.lean",
+    "lines": 103,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_book_count_band_very_low_mult_le.lean",
+    "lines": 177,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_count_le_main_add_error.lean",
+    "lines": 224,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_error_le_half_exp.lean",
+    "lines": 86,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_main_le_half_exp.lean",
+    "lines": 115,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count.lean",
+    "lines": 181,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_book_zero_count_band.lean",
+    "lines": 160,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_lower.lean",
+    "lines": 121,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper.lean",
+    "lines": 88,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_mid.lean",
+    "lines": 122,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short.lean",
+    "lines": 137,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short_conductor_gt_height.lean",
+    "lines": 31,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short_conductor_le_height.lean",
+    "lines": 185,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short_level_one.lean",
+    "lines": 82,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall.lean",
+    "lines": 104,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_above_height.lean",
+    "lines": 134,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height.lean",
+    "lines": 100,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height_above_ten_pow_six.lean",
+    "lines": 95,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height_at_most_sqrt_height.lean",
+    "lines": 77,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height_between_sqrt_and_ten_pow_six.lean",
+    "lines": 153,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one.lean",
+    "lines": 123,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale.lean",
+    "lines": 111,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale_high_far.lean",
+    "lines": 32,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale_low_far.lean",
+    "lines": 122,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale_mid_far.lean",
+    "lines": 32,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale.lean",
+    "lines": 131,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_central_high.lean",
+    "lines": 44,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_central_low.lean",
+    "lines": 47,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_low.lean",
+    "lines": 240,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_top.lean",
+    "lines": 44,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold.lean",
+    "lines": 113,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold_high.lean",
+    "lines": 31,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold_low.lean",
+    "lines": 97,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold_middle.lean",
+    "lines": 31,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_book_zero_count_small_height.lean",
+    "lines": 82,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_book_zero_count_small_height_lower.lean",
+    "lines": 101,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_border_norm_logDeriv_le.lean",
+    "lines": 114,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_endpoint_strip_sum_le.lean",
+    "lines": 203,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_explicit_formula_remainder_E.lean",
+    "lines": 118,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_gaussian_count_le_integral.lean",
+    "lines": 993,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_gaussian_moment_sum_bound.lean",
+    "lines": 90,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top.lean",
+    "lines": 77,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top_large_level.lean",
+    "lines": 22,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top_small_level.lean",
+    "lines": 124,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_leaf_even_case.lean",
+    "lines": 157,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_leaf_high_mass_bounded_height_le.lean",
+    "lines": 120,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_leaf_initial_segment_ray_bound.lean",
+    "lines": 180,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_leaf_lower_contour_estimate.lean",
+    "lines": 199,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_leaf_lower_contour_estimate_paper.lean",
+    "lines": 117,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_leaf_mid_zero_count_small.lean",
+    "lines": 225,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_leaf_mid_zero_count_small_b.lean",
+    "lines": 83,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_leaf_moment_full_mass_plancherel.lean",
+    "lines": 180,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_leaf_moment_high_mass_le.lean",
+    "lines": 126,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_le.lean",
+    "lines": 178,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_lower_half.lean",
+    "lines": 217,
+    "sorry": 5
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_upper_half.lean",
+    "lines": 131,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_leaf_moment_plancherel_bound.lean",
+    "lines": 212,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_leaf_odd_case.lean",
+    "lines": 520,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_leaf_odd_case_pomerance.lean",
+    "lines": 192,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_leaf_odd_kernel_truncation.lean",
+    "lines": 138,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_leaf_very_low_zero_count.lean",
+    "lines": 186,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_mass_pointwise_envelope.lean",
+    "lines": 112,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_middle_mass_bound.lean",
+    "lines": 35,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window.lean",
+    "lines": 83,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high.lean",
+    "lines": 88,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_large_delta_high.lean",
+    "lines": 86,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_large_delta_low.lean",
+    "lines": 86,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_small_delta.lean",
+    "lines": 156,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_low.lean",
+    "lines": 73,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid.lean",
+    "lines": 83,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_center.lean",
+    "lines": 86,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_high.lean",
+    "lines": 86,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_low.lean",
+    "lines": 86,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_main_term_compare.lean",
+    "lines": 136,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_sup_le.lean",
+    "lines": 70,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window.lean",
+    "lines": 89,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_high.lean",
+    "lines": 95,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_low.lean",
+    "lines": 86,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_mid.lean",
+    "lines": 76,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_lower_window.lean",
+    "lines": 161,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_sum_le.lean",
+    "lines": 142,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_lower_half.lean",
+    "lines": 346,
+    "sorry": 7
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_upper_half.lean",
+    "lines": 218,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_window.lean",
+    "lines": 148,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_integral.lean",
+    "lines": 147,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_lower_window_le.lean",
+    "lines": 158,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_tail_le.lean",
+    "lines": 142,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_upper_window_le.lean",
+    "lines": 196,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_window_le.lean",
+    "lines": 196,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_mass_bottom_le.lean",
+    "lines": 207,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_negative_mass_bulk_le.lean",
+    "lines": 570,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_negative_sampling_raw.lean",
+    "lines": 170,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_opposite_positive_contour_before_tail.lean",
+    "lines": 171,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_order_le_book_count_lower.lean",
+    "lines": 175,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_polya_vinogradov_4_20.lean",
+    "lines": 178,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral.lean",
+    "lines": 186,
+    "sorry": 5
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral_stieltjes.lean",
+    "lines": 149,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_high_half_le.lean",
+    "lines": 279,
+    "sorry": 4
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_le.lean",
+    "lines": 158,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_low_half_le.lean",
+    "lines": 159,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_norm_summable.lean",
+    "lines": 122,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_window_split.lean",
+    "lines": 124,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_positive_mass_window_three_le.lean",
+    "lines": 185,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_le.lean",
+    "lines": 171,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_low_window_le.lean",
+    "lines": 172,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_norm_summable.lean",
+    "lines": 175,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_window_split.lean",
+    "lines": 135,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_positive_ray_rotation.lean",
+    "lines": 771,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_positive_sampling_raw.lean",
+    "lines": 524,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_principal_contour_identity.lean",
+    "lines": 3975,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_principal_log_weight_budget.lean",
+    "lines": 1798,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_principal_log_weight_sq_long.lean",
+    "lines": 3320,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_principal_log_weight_sq_short.lean",
+    "lines": 112,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_principal_log_weight_sq_tail_neg.lean",
+    "lines": 2243,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_principal_log_weight_sq_window_pos.lean",
+    "lines": 2054,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_principal_log_weight_tail_neg_digamma_envelope.lean",
+    "lines": 94,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_residue_log_derivative_bound.lean",
+    "lines": 157,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_saddle_pair_expansion.lean",
+    "lines": 86,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_strip_count_at_one_le_explicit.lean",
+    "lines": 544,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_strip_count_at_one_le_explicit_b.lean",
+    "lines": 57,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_strip_zero_count.lean",
+    "lines": 156,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_tail_mass_integral.lean",
+    "lines": 109,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_very_low_mass_bound.lean",
+    "lines": 29,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_very_low_mult_le_one_of_im_eq_zero.lean",
+    "lines": 328,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_very_low_real_zero_card_le_one.lean",
+    "lines": 152,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_very_low_zero_count.lean",
+    "lines": 235,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_count_endpoint_short.lean",
+    "lines": 144,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_count_explicit_upper.lean",
+    "lines": 77,
+    "sorry": 3
+  },
+  {
+    "file": "SPLIT_zero_count_high_asymptotic_height.lean",
+    "lines": 111,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_zero_count_high_bounded_height.lean",
+    "lines": 130,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_zero_count_high_window.lean",
+    "lines": 196,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_zero_count_mid_height.lean",
+    "lines": 127,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_count_one_bound.lean",
+    "lines": 185,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_zero_count_short_height.lean",
+    "lines": 246,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_high.lean",
+    "lines": 121,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_low.lean",
+    "lines": 189,
+    "sorry": 2
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_mid.lean",
+    "lines": 425,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_mid_large_conductor.lean",
+    "lines": 321,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_count_tall_height.lean",
+    "lines": 157,
+    "sorry": 0
+  },
+  {
+    "file": "SPLIT_zero_count_tall_height_b.lean",
+    "lines": 74,
+    "sorry": 1
+  },
+  {
+    "file": "SPLIT_zero_multiplicity_subexponential.lean",
+    "lines": 168,
+    "sorry": 3
+  },
+  {
+    "file": "Sampling431.lean",
+    "lines": 48,
+    "sorry": 0
+  },
+  {
+    "file": "Sampling457.lean",
+    "lines": 109,
+    "sorry": 1
+  },
+  {
+    "file": "Sec45.lean",
+    "lines": 160,
+    "sorry": 0
+  },
+  {
+    "file": "Sec48.lean",
+    "lines": 117,
+    "sorry": 0
+  },
+  {
+    "file": "Sec49.lean",
+    "lines": 52,
+    "sorry": 0
+  },
+  {
+    "file": "Shifted457.lean",
+    "lines": 140,
+    "sorry": 0
+  },
+  {
+    "file": "SplitGaussian123.lean",
+    "lines": 104,
+    "sorry": 0
+  },
+  {
+    "file": "StripBound123.lean",
+    "lines": 661,
+    "sorry": 0
+  },
+  {
+    "file": "Supply457.lean",
+    "lines": 25,
+    "sorry": 1
+  },
+  {
+    "file": "Supply472.lean",
+    "lines": 151,
+    "sorry": 0
+  },
+  {
+    "file": "Symmetry431.lean",
+    "lines": 61,
+    "sorry": 0
+  },
+  {
+    "file": "TailAudit309.lean",
+    "lines": 105,
+    "sorry": 0
+  },
+  {
+    "file": "TailIntegral123.lean",
+    "lines": 936,
+    "sorry": 0
+  },
+  {
+    "file": "Weighted457.lean",
+    "lines": 138,
+    "sorry": 0
+  },
+  {
+    "file": "WeightedMoment389.lean",
+    "lines": 169,
+    "sorry": 0
+  },
+  {
+    "file": "WindowFalse1122.lean",
+    "lines": 267,
+    "sorry": 0
+  },
+  {
+    "file": "ZeroCount1623.lean",
+    "lines": 479,
+    "sorry": 1
+  },
+  {
+    "file": "Zeros269.lean",
+    "lines": 140,
+    "sorry": 0
+  },
+  {
+    "file": "ZetaRatio123.lean",
+    "lines": 773,
+    "sorry": 0
+  }
+]

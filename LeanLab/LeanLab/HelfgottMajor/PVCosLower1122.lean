@@ -350,14 +350,4 @@ theorem cos_partial_lower (y : ℝ) (n : ℕ) (hn : 1 ≤ n) :
   rw [abs_le]; constructor <;> linarith [hmem.1, hmem.2]
 
 
-#print axioms log_calc
-#print axioms cos_partial_lower_Icc
-#print axioms cos_partial_lower
-#print axioms norm_one_sub_exp
-#print axioms series_value
-#print axioms cos_series_tendsto
-#print axioms dirichlet_cos_sum
-#print axioms abs_cos_sum_le
-#print axioms cos_tail_abs_le
-
 end LeanLab.HelfgottMajor.PVCosLower1122

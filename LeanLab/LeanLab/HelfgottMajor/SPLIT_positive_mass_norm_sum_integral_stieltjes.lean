@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.Decomp526a
 import LeanLab.HelfgottMajor.SPLIT_stieltjes_positive_zero_sum_parts
 
 /-!
@@ -67,32 +68,159 @@ theorem stieltjes_positive_zero_sum (q : ℕ) [NeZero q] (χ : DirichletCharacte
               0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t},
               (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) + c -
             t / (2 * π) * log ((q : ℝ) * t / (2 * π * exp 1)))) := by
-  obtain ⟨hI1, hI2, hI3⟩ := stieltjes_integrability q χ δ T hT
-  rw [stieltjes_sum_by_parts_N q χ δ T hT hzeros]
-  have hsplit :
-      (∫ t in (1 : ℝ)..T,
-        deriv (fun u : ℝ => ‖gaussianMellin δ ((1 / 2 : ℂ) + (u : ℝ) * Complex.I)‖) t *
-          ((∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-              0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t},
-              (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) + c -
-            t / (2 * π) * log ((q : ℝ) * t / (2 * π * exp 1)))) =
-      (∫ t in (1 : ℝ)..T,
-        deriv (fun u : ℝ => ‖gaussianMellin δ ((1 / 2 : ℂ) + (u : ℝ) * Complex.I)‖) t *
-          (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
-              0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t},
-              (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ))) +
-        c * (∫ t in (1 : ℝ)..T,
-          deriv (fun u : ℝ => ‖gaussianMellin δ ((1 / 2 : ℂ) + (u : ℝ) * Complex.I)‖) t) -
-        (∫ t in (1 : ℝ)..T,
-          deriv (fun u : ℝ => ‖gaussianMellin δ ((1 / 2 : ℂ) + (u : ℝ) * Complex.I)‖) t *
-            (t / (2 * π) * log ((q : ℝ) * t / (2 * π * exp 1)))) := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add hI1
-      (hI2.const_mul c), ← intervalIntegral.integral_sub (hI1.add (hI2.const_mul c)) hI3]
-    congr 1
-    funext t
+  classical
+  let f : ℝ → ℝ := fun t => ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖
+  let N : ℝ → ℝ := fun t =>
+    ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t}, (ZeroCount1623.mult χ ρ.val : ℝ)
+  let M : ℝ → ℝ := ZeroCount1623.bookMain q
+  let S := (ZeroCount1623.stripZeros_finite χ T).toFinset.filter (fun ρ => 0 < ρ.im)
+  let w : ℂ → ℝ := fun ρ => (ZeroCount1623.mult χ ρ : ℝ)
+  let C : ℝ → ℝ := fun t => ∑ ρ ∈ S, if ρ.im ≤ t then w ρ else 0
+  have hMellin : Decomp269a.gaussianMellin δ = SplitGaussian123.gaussianMellin δ := rfl
+  have hf : AbsolutelyContinuousOnInterval f 1 T := by
+    dsimp only [f]
+    rw [hMellin]
+    simpa only [one_mul] using Decomp526a.gaussian_norm_absolutelyContinuous δ 1 1 T
+  have hM : AbsolutelyContinuousOnInterval M 1 T :=
+    Decomp526a.bookMain_absolutelyContinuous q T hT
+  have hmem (ρ : ℂ) (hρ : ρ ∈ S) :
+      ρ ∈ ZeroCount1623.stripZeros χ T ∧ 0 < ρ.im := by
+    simpa only [S, Finset.mem_filter, Set.Finite.mem_toFinset] using hρ
+  have hN (t : ℝ) (ht : t ≤ T) : N t = C t := by
+    change (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t}, w ρ.val) = _
+    have heq : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t}, w ρ.val) =
+        ∑' ρ : ℂ, Set.indicator {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t} w ρ := by
+      exact tsum_subtype {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t} w
+    rw [heq]
+    rw [tsum_eq_sum (s := S) (fun ρ hρ => ?_)]
+    · apply Finset.sum_congr rfl
+      intro ρ hρ
+      obtain ⟨hstrip, hp⟩ := hmem ρ hρ
+      by_cases h : ρ.im ≤ t <;> simp [Set.indicator, hstrip.1, hstrip.2.1,
+        hstrip.2.2.1, hp, h, C]
+    · have hn : ¬ (DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t) := by
+        intro h
+        apply hρ
+        simp only [S, Finset.mem_filter, Set.Finite.mem_toFinset, ZeroCount1623.stripZeros, Set.mem_setOf_eq]
+        exact ⟨⟨h.1, h.2.1, h.2.2.1, by
+          rw [abs_of_pos h.2.2.2.1]
+          exact h.2.2.2.2.trans ht⟩, h.2.2.2.1⟩
+      simp [Set.indicator, hn]
+  have htop : (∑ ρ ∈ S, w ρ) = N T := by
+    rw [hN T le_rfl]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    obtain ⟨hs, hp⟩ := hmem ρ hρ
+    have him : ρ.im ≤ T := by simpa only [abs_of_pos hp] using hs.2.2.2
+    simp only [C, him, ite_true]
+  have hbase := Decomp526a.finite_atom_interval_partial_summation_ac
+    S (fun ρ : ℂ => ρ.im) w f 1 T hT
+    (fun ρ hρ => (le_abs_self ρ.im).trans (hmem ρ hρ).1.2.2.2) hf
+  have hint : (∫ t in (1 : ℝ)..T,
+      deriv f t * (∑ ρ ∈ S, if ρ.im < t then w ρ else 0)) =
+        ∫ t in (1 : ℝ)..T, deriv f t * N t := by
+    apply intervalIntegral.integral_congr_ae
+    filter_upwards [Decomp526a.finite_cumulative_lt_eq_le_ae
+      S (fun ρ : ℂ => ρ.im) w] with t he ht
+    rw [Set.uIoc_of_le hT] at ht
+    rw [he, hN t ht.2]
+  change (∑ ρ ∈ S, if 1 < ρ.im then w ρ * f ρ.im else 0) =
+    f T * (∑ ρ ∈ S, w ρ) - f 1 * C 1 -
+      ∫ t in (1 : ℝ)..T, deriv f t * (∑ ρ ∈ S, if ρ.im < t then w ρ else 0) at hbase
+  rw [htop, ← hN 1 hT, hint] at hbase
+  have hfi := hf.intervalIntegrable_deriv
+  have hi (ρ : ℂ) : IntervalIntegrable
+      ((Set.Ici ρ.im).indicator (fun t => w ρ * deriv f t)) MeasureTheory.volume 1 T :=
+    ⟨(hfi.1.const_mul (w ρ)).indicator measurableSet_Ici,
+      (hfi.2.const_mul (w ρ)).indicator measurableSet_Ici⟩
+  have hCi : IntervalIntegrable (fun t => deriv f t * C t) MeasureTheory.volume 1 T := by
+    have heq : (fun t => deriv f t * C t) =
+        fun t => ∑ ρ ∈ S, (Set.Ici ρ.im).indicator (fun u => w ρ * deriv f u) t := by
+      funext t
+      dsimp only [C]
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro ρ _
+      by_cases h : ρ.im ≤ t <;> simp [Set.indicator, h, mul_comm]
+    rw [heq]
+    have heFun : (∑ ρ ∈ S, (Set.Ici ρ.im).indicator (fun u => w ρ * deriv f u)) =
+        (fun t => ∑ ρ ∈ S, (Set.Ici ρ.im).indicator (fun u => w ρ * deriv f u) t) := by
+      ext t
+      simp only [Finset.sum_apply]
+    rw [← heFun]
+    exact IntervalIntegrable.sum S (fun ρ _ => hi ρ)
+  have hNi : IntervalIntegrable (fun t => deriv f t * N t) MeasureTheory.volume 1 T := by
+    apply hCi.congr
+    intro t ht
+    rw [Set.uIoc_of_le hT] at ht
+    change deriv f t * C t = deriv f t * N t
+    rw [hN t ht.2]
+  have hMi : IntervalIntegrable (fun t => deriv f t * M t) MeasureTheory.volume 1 T :=
+    hfi.mul_continuousOn hM.continuousOn
+  have hconst : IntervalIntegrable (fun t => deriv f t * c) MeasureTheory.volume 1 T := hfi.mul_const c
+  have herror : (∫ t in (1 : ℝ)..T, deriv f t * (N t + c - M t)) =
+      (∫ t in (1 : ℝ)..T, deriv f t * N t) +
+        (f T - f 1) * c - (∫ t in (1 : ℝ)..T, deriv f t * M t) := by
+    have heq : (fun t => deriv f t * (N t + c - M t)) =
+        fun t => (deriv f t * N t + deriv f t * c) - deriv f t * M t := by
+      funext t
+      ring
+    rw [heq, intervalIntegral.integral_sub (hNi.add hconst) hMi,
+      intervalIntegral.integral_add hNi hconst, intervalIntegral.integral_mul_const,
+      hf.integral_deriv_eq_sub]
+  have hparts := hf.integral_mul_deriv_eq_deriv_mul hM
+  have hmain : (∫ t in (1 : ℝ)..T, f t * deriv M t) =
+      (1 / (2 * π)) * (∫ t in (1 : ℝ)..T, f t * log ((q : ℝ) * t / (2 * π))) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le hT] at ht
+    dsimp only [M]
+    rw [(Decomp526a.bookMain_hasDerivAt q t (by linarith [ht.1])).deriv]
     ring
-  rw [hsplit, norm_gaussianMellin_ftc δ T hT, main_term_by_parts q δ T hT]
-  ring
+  let F : ℂ → ℝ := fun ρ => if 1 < ρ.im then ‖mellinMassTerm χ δ ρ‖ else 0
+  have hmass :
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+          Set.indicator {ρ | 1 < ρ.val.im} (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) =
+      ∑ ρ ∈ S, if 1 < ρ.im then w ρ * f ρ.im else 0 := by
+    have heq : (∑' ρ : ZeroCount1623.ZeroIdx χ T,
+        Set.indicator {ρ | 1 < ρ.val.im} (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) =
+        ∑' ρ : ZeroCount1623.ZeroIdx χ T, F ρ.val := by
+      apply tsum_congr
+      intro ρ
+      rfl
+    rw [heq, ZeroCount1623.tsum_zeroIdx χ T F, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    have hs : ρ ∈ ZeroCount1623.stripZeros χ T := by simpa using hρ
+    by_cases h : 1 < ρ.im
+    · have hp : 0 < ρ.im := by linarith
+      simp only [F, h, hp, ite_true]
+      have hσ := hzeros ρ hs.1 hs.2.1 hs.2.2.1 hs.2.2.2
+      have hρeq : ρ = (1 / 2 : ℂ) + (ρ.im : ℂ) * Complex.I := by
+        apply Complex.ext <;> simp [hσ]
+      have hline : ‖gaussianMellin δ ρ‖ = f ρ.im := by
+        dsimp only [f]
+        rw [← hρeq]
+      rw [Real.norm_of_nonneg (by unfold mellinMassTerm; positivity)]
+      simpa only [mellinMassTerm, w, ZeroCount1623.mult] using
+        congrArg (fun v : ℝ => (ZeroCount1623.mult χ ρ : ℝ) * v) hline
+    · simp [F, h]
+  change _ = (1 / (2 * π)) * (∫ t in (1 : ℝ)..T,
+      f t * log ((q : ℝ) * t / (2 * π))) +
+    f T * (N T + c - M T) - f 1 * (N 1 + c - M 1) -
+      (∫ t in (1 : ℝ)..T, deriv f t * (N t + c - M t))
+  rw [hmass, herror]
+  rw [hmain] at hparts
+  nlinarith
+
 
 /-- LEAF: the zero counting bound of book display 3.95, section 3.7.3.3, in the per sign form
 `N(t, χ) = (t / 2 π) log (q t / 2 π e) + O*(g_χ(t))` with `g_χ(t) = 0.15 log q t + 3.389`,

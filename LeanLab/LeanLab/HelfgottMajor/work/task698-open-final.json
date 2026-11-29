@@ -1,0 +1,1742 @@
+[
+  {
+    "file": "BookZeroSplit1122.lean",
+    "kind": "theorem",
+    "declaration": "book_395_nontrivial",
+    "statement": "theorem book_395_nontrivial (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hne : \u03c7 \u2260 1)\n    {T : \u211d} (hT : 1 \u2264 T) :\n    |bookCount \u03c7 T - bookMain q T| \u2264 bookError q T"
+  },
+  {
+    "file": "BookZeroSplit1122.lean",
+    "kind": "theorem",
+    "declaration": "zeta_first_zero",
+    "statement": "theorem zeta_first_zero {\u03c1 : \u2102} (hz : riemannZeta \u03c1 = 0) (h0 : 0 < \u03c1.re) (h1 : \u03c1.re < 1) :\n    (14.13 : \u211d) < |\u03c1.im|"
+  },
+  {
+    "file": "BookZeroSplit1122.lean",
+    "kind": "theorem",
+    "declaration": "zeta_362_363_first",
+    "statement": "theorem zeta_362_363_first (\u03c7 : DirichletCharacter \u2102 1) {T : \u211d} (hT : 14.13 \u2264 T) :\n    |bookCount \u03c7 T - bookMain 1 T - 7 / 8| \u2264\n      0.17 * Real.log T + 1.998 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3"
+  },
+  {
+    "file": "BookZeroSplit1122.lean",
+    "kind": "theorem",
+    "declaration": "zeta_362_363_second",
+    "statement": "theorem zeta_362_363_second (\u03c7 : DirichletCharacter \u2102 1) {T : \u211d} (hT : 14.13 \u2264 T) :\n    |bookCount \u03c7 T - bookMain 1 T - 7 / 8| \u2264\n      0.112 * Real.log T + 0.278 * Real.log (Real.log T) + 2.51 +\n        5 / (48 * Real.pi * T) + 0.068 / T ^ 3"
+  },
+  {
+    "file": "Decomp269b.lean",
+    "kind": "theorem",
+    "declaration": "very_low_mass_bound",
+    "statement": "theorem very_low_mass_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    veryLowMass \u03c7 \u03b4 T \u2264 2.15581 * (0.819 * log q + 16.8)"
+  },
+  {
+    "file": "Decomp269b.lean",
+    "kind": "theorem",
+    "declaration": "middle_mass_bound",
+    "statement": "theorem middle_mass_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    middleMass \u03c7 \u03b4 T \u2264\n      (sqrt Sec45.nTwo + sqrt Sec45.nLog) * sqrt T * log (q * T) +\n      (17.21 * sqrt Sec45.nLog - log (2 * \u03c0 * sqrt (exp 1)) * sqrt Sec45.nTwo) * sqrt T +\n      2.15581 * (0.5 * log q + 17.7)"
+  },
+  {
+    "file": "Decomp388a.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_explicit_upper",
+    "statement": "theorem zero_count_explicit_upper (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (t : \u211d) (ht : 1 \u2264 t) :\n    zeroCount \u03c7 t \u2264 t / \u03c0 * log (q * t / (2 * \u03c0 * exp 1)) +\n      0.5 * log (q * t) + 17.7"
+  },
+  {
+    "file": "Decomp389b.lean",
+    "kind": "theorem",
+    "declaration": "middle_sampling_bound",
+    "statement": "theorem middle_sampling_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    middleMass \u03c7 \u03b4 T \u2264\n      (sqrt (lineEnergy \u03b4 1) + sqrt (lineEnergy \u03b4 (-1))) / (2 * \u03c0) * sqrt T *\n        log ((q : \u211d) * T / (2 * \u03c0 * sqrt (exp 1))) +\n      (sqrt (derivativeEnergy \u03b4 1) + sqrt (derivativeEnergy \u03b4 (-1))) *\n        (0.15 * log ((q : \u211d) * T) + 3.242) * sqrt T +\n      (\u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + Complex.I)\u2016 +\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016) *\n        (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "Decomp431a.lean",
+    "kind": "theorem",
+    "declaration": "positive_sampling_raw",
+    "statement": "theorem positive_sampling_raw (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    positiveMass \u03c7 \u03b4 T \u2264\n      sqrt (lineEnergy \u03b4 1) / (2 * \u03c0) *\n        sqrt (\u222b t in (1 : \u211d)..T, log ((q : \u211d) * t / (2 * \u03c0)) ^ 2) +\n      sqrt (derivativeEnergy \u03b4 1) *\n        sqrt (\u222b t in (1 : \u211d)..T, (0.15 * log ((q : \u211d) * t) + 3.389) ^ 2) +\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + Complex.I)\u2016 *\n        (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "Decomp431a.lean",
+    "kind": "theorem",
+    "declaration": "negative_sampling_raw",
+    "statement": "theorem negative_sampling_raw (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    negativeMass \u03c7 \u03b4 T \u2264\n      sqrt (lineEnergy \u03b4 (-1)) / (2 * \u03c0) *\n        sqrt (\u222b t in (1 : \u211d)..T, log ((q : \u211d) * t / (2 * \u03c0)) ^ 2) +\n      sqrt (derivativeEnergy \u03b4 (-1)) *\n        sqrt (\u222b t in (1 : \u211d)..T, (0.15 * log ((q : \u211d) * t) + 3.389) ^ 2) +\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016 *\n        (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "Decomp457b.lean",
+    "kind": "theorem",
+    "declaration": "principal_log_weight_budget",
+    "statement": "theorem principal_log_weight_budget :\n    sqrt (\u222b t : \u211d, \u2016principalLogWeight t\u2016 ^ 2) \u2264 6.01 * sqrt (2 * \u03c0)"
+  },
+  {
+    "file": "DecompF1602.lean",
+    "kind": "theorem",
+    "declaration": "exp_branch_tsum_le",
+    "statement": "theorem exp_branch_tsum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d)\n    (hs : Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im} =>\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) * Real.exp (-0.1598 * \u03c1.val.im))) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im},\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) * Real.exp (-0.1598 * \u03c1.val.im)) \u2264\n      TailIntegral123.expTailIntegral q T"
+  },
+  {
+    "file": "DecompF1604.lean",
+    "kind": "theorem",
+    "declaration": "leaf_pointwise_mass_bound",
+    "statement": "theorem leaf_pointwise_mass_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T)\n    (\u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}) :\n    mellinMassTerm \u03c7 \u03b4 \u03c1.val \u2264\n      (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n        (Real.exp (-0.1598 * |\u03c1.val.im|) +\n          if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2))"
+  },
+  {
+    "file": "DecompF1604.lean",
+    "kind": "theorem",
+    "declaration": "leaf_pairing_inequality",
+    "statement": "theorem leaf_pairing_inequality (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}, mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u2264\n      4.226 * (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im},\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n            (Real.exp (-0.1598 * \u03c1.val.im) +\n              if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)))"
+  },
+  {
+    "file": "DecompF1605.lean",
+    "kind": "theorem",
+    "declaration": "shell_series_le_expTailIntegral",
+    "statement": "theorem shell_series_le_expTailIntegral (q : \u2115) [NeZero q] (T : \u211d) (hT : 100 \u2264 T) :\n    6400 * ((q : \u211d) + 1) * (\u2211' n : \u2115, (((n : \u211d) ^ 2 + 1) * Real.exp (-0.1598 * (n : \u211d)))) \u2264\n      expTailIntegral q T"
+  },
+  {
+    "file": "DecompF1606.lean",
+    "kind": "theorem",
+    "declaration": "leaf_gaussian_moment_sum_le",
+    "statement": "theorem leaf_gaussian_moment_sum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    gaussianMomentSum \u03c7 \u03b4 T \u2264 (Sec45.nTwo + Sec45.nLog) * T * log (q * T)"
+  },
+  {
+    "file": "DecompF1607.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_thirteen_F1607",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_thirteen_F1607 (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 13) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "DecompF1607.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_fifteen_F1607",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_fifteen_F1607 (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 15) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "DecompF1607.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_sixteen_F1607",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_sixteen_F1607 (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 16) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "DecompF1607.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_seventeen_F1607",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_seventeen_F1607 (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 17) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "DecompF1618.lean",
+    "kind": "theorem",
+    "declaration": "conductor_log_le_exp_sixty_div_four",
+    "statement": "theorem conductor_log_le_exp_sixty_div_four (q : \u2115) (hq : q \u2260 0) :\n    0.15 * log q + 3.389 \u2264 exp (0.6 * (100 : \u211d)) / 4"
+  },
+  {
+    "file": "DecompF1619.lean",
+    "kind": "theorem",
+    "declaration": "log_q_le_point_one_t_sq",
+    "statement": "theorem log_q_le_point_one_t_sq (q : \u2115) [NeZero q] (t : \u211d) (ht : 100 \u2264 t) :\n    Real.log (q : \u211d) \u2264 0.1 * t ^ 2"
+  },
+  {
+    "file": "DecompF547.lean",
+    "kind": "theorem",
+    "declaration": "paired_mass_le",
+    "statement": "theorem paired_mass_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u2227\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}, mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u2264\n      4.226 * (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im},\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n            (Real.exp (-0.1598 * \u03c1.val.im) +\n              if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)))"
+  },
+  {
+    "file": "DecompF547.lean",
+    "kind": "theorem",
+    "declaration": "exp_branch_count_le",
+    "statement": "theorem exp_branch_count_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im} =>\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) * Real.exp (-0.1598 * \u03c1.val.im)) \u2227\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im},\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) * Real.exp (-0.1598 * \u03c1.val.im)) \u2264\n      TailIntegral123.expTailIntegral q T"
+  },
+  {
+    "file": "DecompF547.lean",
+    "kind": "theorem",
+    "declaration": "gaussian_branch_count_le",
+    "statement": "theorem gaussian_branch_count_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im} =>\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n            if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)) \u2227\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im},\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n            if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)) \u2264\n      TailIntegral123.gaussianTailIntegral q \u03b4 T"
+  },
+  {
+    "file": "DecompF662.lean",
+    "kind": "theorem",
+    "declaration": "exp_count_tsum_le",
+    "statement": "theorem exp_count_tsum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d)\n    (hT : 100 \u2264 T)\n    (hs : Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} => exp (-0.1598 * |\u03c1.val.im|))) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}, exp (-0.1598 * |\u03c1.val.im|)) \u2264\n      expTailIntegral q T"
+  },
+  {
+    "file": "DecompJ1153.lean",
+    "kind": "theorem",
+    "declaration": "gaussian_moment_sum_bound",
+    "statement": "theorem gaussian_moment_sum_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    sqrt (gaussianMomentSum \u03c7 \u03b4 T) \u2264\n      (sqrt Sec45.nTwo * sqrt T + sqrt Sec45.nLog * sqrt T) * sqrt (log (q * T))"
+  },
+  {
+    "file": "DecompJ1153.lean",
+    "kind": "theorem",
+    "declaration": "inv_im_sum_bound",
+    "statement": "theorem inv_im_sum_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    sqrt (invImSum \u03c7 T) * (sqrt Sec45.nTwo * sqrt T + sqrt Sec45.nLog * sqrt T) \u2264\n      (sqrt Sec45.nTwo + sqrt Sec45.nLog) * sqrt T * log (q * T) +\n      (17.21 * sqrt Sec45.nLog - log (2 * \u03c0 * sqrt (exp 1)) * sqrt Sec45.nTwo) * sqrt T +\n      2.15581 * (0.5 * log q + 17.7)"
+  },
+  {
+    "file": "DecompJ1153.lean",
+    "kind": "theorem",
+    "declaration": "middle_mass_bound",
+    "statement": "theorem middle_mass_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    middleMass \u03c7 \u03b4 T \u2264\n      (sqrt Sec45.nTwo + sqrt Sec45.nLog) * sqrt T * log (q * T) +\n      (17.21 * sqrt Sec45.nLog - log (2 * \u03c0 * sqrt (exp 1)) * sqrt Sec45.nTwo) * sqrt T +\n      2.15581 * (0.5 * log q + 17.7)"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "zeta_band_no_zero_below_fourteen",
+    "statement": "theorem zeta_band_no_zero_below_fourteen (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    (hq : q = 1) :\n    \u2200 \u03c1 \u2208 stripZeros \u03c7 (2 * Real.pi * Real.exp 1), 1 < \u03c1.im \u2192 14 \u2264 \u03c1.im"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "zeta_band_card_from_fourteen",
+    "statement": "theorem zeta_band_card_from_fourteen (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    (hq : q = 1) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1)).toFinset.filter\n      (fun \u03c1 => 14 \u2264 \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "zeta_band_mult_from_fourteen",
+    "statement": "theorem zeta_band_mult_from_fourteen (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    (hq : q = 1) :\n    \u2200 \u03c1 \u2208 stripZeros \u03c7 (2 * Real.pi * Real.exp 1), 14 \u2264 \u03c1.im \u2192 (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_three",
+    "statement": "theorem band_above_one_card_level_three (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 3) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_four",
+    "statement": "theorem band_above_one_card_level_four (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 4) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_five",
+    "statement": "theorem band_above_one_card_level_five (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 5) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_seven",
+    "statement": "theorem band_above_one_card_level_seven (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 7) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_eight",
+    "statement": "theorem band_above_one_card_level_eight (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 8) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_nine",
+    "statement": "theorem band_above_one_card_level_nine (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 9) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_eleven",
+    "statement": "theorem band_above_one_card_level_eleven (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 11) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_card_level_twelve",
+    "statement": "theorem band_above_one_card_level_twelve (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 12) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_three",
+    "statement": "theorem band_above_one_mult_level_three (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 3) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_four",
+    "statement": "theorem band_above_one_mult_level_four (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 4) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_five",
+    "statement": "theorem band_above_one_mult_level_five (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 5) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_seven",
+    "statement": "theorem band_above_one_mult_level_seven (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 7) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_eight",
+    "statement": "theorem band_above_one_mult_level_eight (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 8) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_nine",
+    "statement": "theorem band_above_one_mult_level_nine (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 9) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_eleven",
+    "statement": "theorem band_above_one_mult_level_eleven (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 11) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_twelve",
+    "statement": "theorem band_above_one_mult_level_twelve (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 12) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_thirteen",
+    "statement": "theorem band_above_one_mult_level_thirteen (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 13) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_fifteen",
+    "statement": "theorem band_above_one_mult_level_fifteen (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 15) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_sixteen",
+    "statement": "theorem band_above_one_mult_level_sixteen (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 16) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122BandAboveOne.lean",
+    "kind": "theorem",
+    "declaration": "band_above_one_mult_level_seventeen",
+    "statement": "theorem band_above_one_mult_level_seventeen (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 17) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "Feed1122DecompJ1153.lean",
+    "kind": "theorem",
+    "declaration": "leaf_middle_sampled_mass_le",
+    "statement": "theorem leaf_middle_sampled_mass_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    \u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n          |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | |\u03c1.val.im| \u2264 1}\u1d9c\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n            \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1 \u2264\n      (Sec45.nTwo + Sec45.nLog) * log (q * T)"
+  },
+  {
+    "file": "Feed1122Pairing1604.lean",
+    "kind": "theorem",
+    "declaration": "leaf_gaussian_mellin_norm_le",
+    "statement": "theorem leaf_gaussian_mellin_norm_le (\u03b4 : \u211d) (s : \u2102) (h\u03c30 : 0 \u2264 s.re) (h\u03c31 : s.re \u2264 1)\n    (h\u03c4 : max 100 (4 * \u03c0 ^ 2 * |\u03b4|) \u2264 |s.im|) :\n    \u2016gaussianMellin \u03b4 s\u2016 \u2264\n      Real.exp (-0.1598 * |s.im|) +\n        if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (s.im / (\u03c0 * |\u03b4|)) ^ 2)"
+  },
+  {
+    "file": "Feed1122Pairing1604.lean",
+    "kind": "theorem",
+    "declaration": "leaf_two_sided_envelope_summable",
+    "statement": "theorem leaf_two_sided_envelope_summable (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} =>\n        (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n          (Real.exp (-0.1598 * |\u03c1.val.im|) +\n            if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)))"
+  },
+  {
+    "file": "Feed1122Pairing1604.lean",
+    "kind": "theorem",
+    "declaration": "leaf_negative_half_envelope_le",
+    "statement": "theorem leaf_negative_half_envelope_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 \u03c1.im < 0 \u2227 T < |\u03c1.im|},\n        (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n          (Real.exp (-0.1598 * |\u03c1.val.im|) +\n            if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2))) \u2264\n      3.226 * (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im},\n          (ZeroCount1623.mult \u03c7 \u03c1.val : \u211d) *\n            (Real.exp (-0.1598 * \u03c1.val.im) +\n              if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)))"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_one",
+    "statement": "theorem noLowZero_level_one (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 1) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_three",
+    "statement": "theorem noLowZero_level_three (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 3) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_four",
+    "statement": "theorem noLowZero_level_four (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 4) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_five",
+    "statement": "theorem noLowZero_level_five (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 5) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_seven",
+    "statement": "theorem noLowZero_level_seven (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 7) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_eight",
+    "statement": "theorem noLowZero_level_eight (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 8) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_nine",
+    "statement": "theorem noLowZero_level_nine (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 9) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_eleven",
+    "statement": "theorem noLowZero_level_eleven (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 11) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_twelve",
+    "statement": "theorem noLowZero_level_twelve (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 12) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_fifteen",
+    "statement": "theorem noLowZero_level_fifteen (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 15) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_sixteen",
+    "statement": "theorem noLowZero_level_sixteen (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 16) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Feed1122VeryLowNoZero.lean",
+    "kind": "theorem",
+    "declaration": "noLowZero_level_seventeen",
+    "statement": "theorem noLowZero_level_seventeen (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    (hq : q = 17) :\n    \u2200 \u03c1 : \u2102, DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "Gaussian123Base.lean",
+    "kind": "theorem",
+    "declaration": "tail_mass_of_corollary",
+    "statement": "theorem tail_mass_of_corollary (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2)\n    (hcor : \u2200 s : \u2102, 0 \u2264 s.re \u2192 s.re \u2264 1 \u2192 max 100 (4 * \u03c0 ^ 2 * |\u03b4|) \u2264 |s.im| \u2192\n      \u2016gaussianMellin \u03b4 s\u2016 + \u2016gaussianMellin \u03b4 (1 - s)\u2016 \u2264 4.226 * corEnvelope \u03b4 s.im) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u2227\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}, mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u2264\n      4.226 * (TailIntegral123.expTailIntegral q T +\n        TailIntegral123.gaussianTailIntegral q \u03b4 T)"
+  },
+  {
+    "file": "Gaussian123Base.lean",
+    "kind": "theorem",
+    "declaration": "lemma_4_1_gaussian",
+    "statement": "theorem lemma_4_1_gaussian (x : \u211d) (hx : 1 \u2264 x) (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    \u2203 c : \u2102, \u2016c\u2016 \u2264 Lemma41Terms.c0 1.03045 1.07791 2.15581 1.03045 |\u03b4| \u2227\n      \u2016Schi etaHeart \u03c7 \u03b4 x - (if q = 1 then fhat etaHeart (-\u03b4) * x else 0) +\n        lowZeros \u03c7 \u03b4 x T + highZeros \u03c7 \u03b4 x T + (residueMain \u03c7 + c)\u2016 \u2264\n        (log q + 6.01) * (sqrt (sqrt \u03c0 / 4) + 2 * \u03c0 * |\u03b4| * sqrt Sec45.nTwo) / sqrt x"
+  },
+  {
+    "file": "Gaussian123Base.lean",
+    "kind": "theorem",
+    "declaration": "residue_log_derivative_bound",
+    "statement": "theorem residue_log_derivative_bound {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) :\n    \u2016((log (2 * \u03c0 / q) + Real.eulerMascheroniConstant : \u211d) : \u2102) -\n      deriv (DirichletCharacter.LFunction \u03c7) 1 / DirichletCharacter.LFunction \u03c7 1\u2016 \u2264\n      3 * log q + 15.289"
+  },
+  {
+    "file": "Lemma41Leaf123.lean",
+    "kind": "theorem",
+    "declaration": "lemma_4_1_gaussian_corrected",
+    "statement": "theorem lemma_4_1_gaussian_corrected (x : \u211d) (hx : 1 \u2264 x) (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    \u2203 c : \u2102, \u2016c\u2016 \u2264 Lemma41Terms.c0 1.03045 1.07791 2.15581 1.03045 |\u03b4| \u2227\n      \u2016Schi etaHeart \u03c7 \u03b4 x - (if q = 1 then fhat etaHeart (-\u03b4) * x else 0) +\n        lowZeros \u03c7 \u03b4 x T + highZeros \u03c7 \u03b4 x T +\n        ((if q = 1 then ((log (2 * \u03c0) : \u211d) : \u2102) else\n            ((log (2 * \u03c0 / q) + Real.eulerMascheroniConstant : \u211d) : \u2102) -\n              (starRingEnd \u2102) (deriv (DirichletCharacter.LFunction \u03c7) 1 /\n                DirichletCharacter.LFunction \u03c7 1)) +\n          (if q \u2260 1 \u2227 \u03c7.Even then ((log x : \u211d) : \u2102) else 0) + c)\u2016 \u2264\n        (log q + 6.01) * (sqrt (sqrt \u03c0 / 4) + 2 * \u03c0 * |\u03b4| * sqrt Sec45.nTwo) / sqrt x"
+  },
+  {
+    "file": "MainLemma41Split123.lean",
+    "kind": "theorem",
+    "declaration": "vertical_integral_bound",
+    "statement": "theorem vertical_integral_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 : \u211d) :\n    (2 * \u03c0)\u207b\u00b9 * \u222b \u03c4 : \u211d,\n        \u2016deriv (DirichletCharacter.LFunction \u03c7) (-1 / 2 + \u03c4 * Complex.I) /\n            DirichletCharacter.LFunction \u03c7 (-1 / 2 + \u03c4 * Complex.I) *\n          contMellin \u03b4 (-1 / 2 + \u03c4 * Complex.I)\u2016 \u2264\n      (log q + 6.01) * (sqrt (sqrt \u03c0 / 4) + 2 * \u03c0 * |\u03b4| * sqrt Sec45.nTwo)"
+  },
+  {
+    "file": "MainTail123.lean",
+    "kind": "theorem",
+    "declaration": "tail_mass_bound_leaf",
+    "statement": "theorem tail_mass_bound_leaf (hB : MainHyps123.BookZeroCount)\n    (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2)\n    (hcor : \u2200 s : \u2102, 0 \u2264 s.re \u2192 s.re \u2264 1 \u2192 max 100 (4 * \u03c0 ^ 2 * |\u03b4|) \u2264 |s.im| \u2192\n      \u2016gaussianMellin \u03b4 s\u2016 + \u2016gaussianMellin \u03b4 (1 - s)\u2016 \u2264 4.226 * corEnvelope \u03b4 s.im) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}, mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u2264\n      4.226 * (TailIntegral123.expTailIntegral q T +\n        TailIntegral123.gaussianTailIntegral q \u03b4 T)"
+  },
+  {
+    "file": "PV420Split1122.lean",
+    "kind": "theorem",
+    "declaration": "pomerance_even_case",
+    "statement": "theorem pomerance_even_case {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1)\n    (hL3 : \u2200 (x : \u211d) (n : \u2115), 1 \u2264 n \u2192 \u2211 j \u2208 Icc 1 n, |sin (j * x)| / j <\n      2 / \u03c0 * log n + 2 / \u03c0 * (eulerMascheroniConstant + log 2 + 3 / n))\n    (hG : \u2200 n : ZMod q, \u03c7\u207b\u00b9 n * gaussSum \u03c7 ZMod.stdAddChar = \u2211 x : ZMod q, \u03c7 x *\n      ((ZMod.stdAddChar (n * x) + ZMod.stdAddChar (-(n * x))) / 2))\n    (h\u03c4 : \u2016gaussSum \u03c7 ZMod.stdAddChar\u2016 = sqrt q)\n    (heven : \u03c7 (-1) = 1) (M N : \u2115) :\n    \u2016\u2211 m \u2208 Icc M N, \u03c7 (m : ZMod q)\u2016 \u2264\n      2 / \u03c0 ^ 2 * sqrt q * log q + 4 / \u03c0 ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q"
+  },
+  {
+    "file": "PV420Split1122.lean",
+    "kind": "theorem",
+    "declaration": "pomerance_odd_case",
+    "statement": "theorem pomerance_odd_case {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1)\n    (hS4 : \u2200 (\u03b1 \u03b2 : \u211d) (n : \u2115), 1 \u2264 n \u2192 \u2211 m \u2208 Icc 1 n, |cos (m * \u03b1) - cos (m * \u03b2)| / m <\n      log n + eulerMascheroniConstant + log 2 + 3 / n)\n    (hG : \u2200 n : ZMod q, \u03c7\u207b\u00b9 n * gaussSum \u03c7 ZMod.stdAddChar = \u2211 x : ZMod q, \u03c7 x *\n      ((ZMod.stdAddChar (n * x) - ZMod.stdAddChar (-(n * x))) / 2))\n    (h\u03c4 : \u2016gaussSum \u03c7 ZMod.stdAddChar\u2016 = sqrt q)\n    (hodd : \u03c7 (-1) \u2260 1) (M N : \u2115) :\n    \u2016\u2211 m \u2208 Icc M N, \u03c7 (m : ZMod q)\u2016 \u2264\n      1 / (2 * \u03c0) * sqrt q * log q + 1 / \u03c0 * sqrt q * log (log q) + sqrt q"
+  },
+  {
+    "file": "PVCases1122.lean",
+    "kind": "theorem",
+    "declaration": "even_truncated",
+    "statement": "theorem even_truncated {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (heven : \u03c7 (-1) = 1) :\n    \u2203 H : \u2115, 1 \u2264 H \u2227 \u2200 K : \u2115,\n      \u2016\u2211 m \u2208 range K, \u03c7 (m : ZMod q)\u2016 \u2264\n        sqrt q / \u03c0 * \u2211 j \u2208 Icc 1 H, |sin (j * (2 * \u03c0 * K / q))| / j +\n        (1 / \u03c0 ^ 2 * sqrt q * log q + 2 / \u03c0 ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -\n          2 / \u03c0 ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H))"
+  },
+  {
+    "file": "PVCases1122.lean",
+    "kind": "theorem",
+    "declaration": "odd_truncated",
+    "statement": "theorem odd_truncated {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq7 : 7 \u2264 q) (hodd : \u03c7 (-1) \u2260 1) :\n    \u2203 H : \u2115, 1 \u2264 H \u2227 \u2200 M N : \u2115,\n      \u2016\u2211 m \u2208 Icc M N, \u03c7 (m : ZMod q)\u2016 \u2264\n        sqrt q / \u03c0 * \u2211 m \u2208 Icc 1 H,\n          |cos (m * (2 * \u03c0 * M / q)) - cos (m * (2 * \u03c0 * (N + 1) / q))| / m +\n        (1 / (2 * \u03c0) * sqrt q * log q + 1 / \u03c0 * sqrt q * log (log q) + sqrt q -\n          sqrt q / \u03c0 * (log H + eulerMascheroniConstant + log 2 + 3 / H))"
+  },
+  {
+    "file": "PVCases1122.lean",
+    "kind": "theorem",
+    "declaration": "odd_small",
+    "statement": "theorem odd_small {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (hq7 : q < 7) (hodd : \u03c7 (-1) \u2260 1) (M N : \u2115) :\n    \u2016\u2211 m \u2208 Icc M N, \u03c7 (m : ZMod q)\u2016 \u2264\n      1 / (2 * \u03c0) * sqrt q * log q + 1 / \u03c0 * sqrt q * log (log q) + sqrt q"
+  },
+  {
+    "file": "PVEvenTrunc1122.lean",
+    "kind": "theorem",
+    "declaration": "cot_identity",
+    "statement": "theorem cot_identity {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (heven : \u03c7 (-1) = 1) (K : \u2115) :\n    gaussSum \u03c7\u207b\u00b9 ZMod.stdAddChar * (2 * \u2211 m \u2208 range K, \u03c7 (m : ZMod q) + \u03c7 (K : ZMod q)) =\n      \u2211 h : ZMod q, \u03c7\u207b\u00b9 h *\n        ((cot (\u03c0 * (h.val : \u211d) / q) * sin (2 * \u03c0 * K * (h.val : \u211d) / q) : \u211d) : \u2102)"
+  },
+  {
+    "file": "PVEvenTrunc1122.lean",
+    "kind": "theorem",
+    "declaration": "cot_tail",
+    "statement": "theorem cot_tail {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (heven : \u03c7 (-1) = 1) :\n    \u2203 H : \u2115, 1 \u2264 H \u2227 2 * H < q \u2227 \u2200 K : \u2115,\n      \u2016\u2211 h \u2208 univ.filter (fun h : ZMod q => \u00ac (h.val \u2264 H \u2228 q - H \u2264 h.val)), \u03c7\u207b\u00b9 h *\n          ((cot (\u03c0 * (h.val : \u211d) / q) * sin (2 * \u03c0 * K * (h.val : \u211d) / q) : \u211d) : \u2102)\u2016 /\n          (2 * sqrt q) + 1 / 2 \u2264\n        1 / \u03c0 ^ 2 * sqrt q * log q + 2 / \u03c0 ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -\n          2 / \u03c0 ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H)"
+  },
+  {
+    "file": "PVOddTrunc1122.lean",
+    "kind": "theorem",
+    "declaration": "odd_truncated_large",
+    "statement": "theorem odd_truncated_large {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : 1000 < q) (hodd : \u03c7 (-1) \u2260 1) :\n    \u2203 H : \u2115, 1 \u2264 H \u2227 \u2200 M N : \u2115,\n      \u2016\u2211 m \u2208 Icc M N, \u03c7 (m : ZMod q)\u2016 \u2264\n        sqrt q / \u03c0 * \u2211 m \u2208 Icc 1 H,\n          |cos (m * (2 * \u03c0 * M / q)) - cos (m * (2 * \u03c0 * (N + 1) / q))| / m +\n        (1 / (2 * \u03c0) * sqrt q * log q + 1 / \u03c0 * sqrt q * log (log q) + sqrt q -\n          sqrt q / \u03c0 * (log H + eulerMascheroniConstant + log 2 + 3 / H))"
+  },
+  {
+    "file": "PolyaVinogradov123.lean",
+    "kind": "theorem",
+    "declaration": "polya_vinogradov_4_20",
+    "statement": "theorem polya_vinogradov_4_20 {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) :\n    (\u2a06 n : \u2115, \u2016\u2211 m \u2208 Finset.Icc 1 n, \u03c7 (m : ZMod q)\u2016) \u2264\n      if \u03c7 (-1) = 1 then\n        2 / \u03c0 ^ 2 * sqrt q * log q + 4 / \u03c0 ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q\n      else\n        1 / (2 * \u03c0) * sqrt q * log q + 1 / \u03c0 * sqrt q * log (log q) + sqrt q"
+  },
+  {
+    "file": "Prep1121ContourRect.lean",
+    "kind": "theorem",
+    "declaration": "poles_off_origin",
+    "statement": "theorem poles_off_origin {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (\u03b4 : \u211d) {x : \u211d} (hx : 1 \u2264 x) (T' : \u211d) {p : \u2102}\n    (hp : p \u2208 Complex.Rectangle (zc T') (wc T')) (hp0 : p \u2260 0)\n    (hneg : meromorphicOrderAt (contourIntegrand \u03c7 \u03b4 x) p < 0) :\n    \u03c7.LFunction p = 0 \u2227 0 < p.re \u2227 p.re < 1 \u2227 |p.im| \u2264 T'"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_one",
+    "statement": "theorem book_count_band_above_one_mult_le_one (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im),\n      (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card",
+    "statement": "theorem book_count_band_above_one_mult_le_card (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    ((stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_one",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_one (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 1) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1)).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_le_twelve",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_le_twelve (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq7 : 7 \u2264 q) (hq12 : q \u2264 12) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_card_level_le_seventeen",
+    "statement": "theorem book_count_band_above_one_mult_le_card_level_le_seventeen (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq13 : 13 \u2264 q) (hq17 : q \u2264 17) :\n    ((stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im)).card \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card_level_le_six.lean",
+    "kind": "theorem",
+    "declaration": "card6_window_empty_three",
+    "statement": "theorem card6_window_empty_three (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 3) :\n    (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im) = \u2205"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card_level_le_six.lean",
+    "kind": "theorem",
+    "declaration": "card6_window_empty_four",
+    "statement": "theorem card6_window_empty_four (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 4) :\n    (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im) = \u2205"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card_level_le_six.lean",
+    "kind": "theorem",
+    "declaration": "card6_window_empty_five",
+    "statement": "theorem card6_window_empty_five (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 5) :\n    (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im) = \u2205"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_card_level_one.lean",
+    "kind": "theorem",
+    "declaration": "zeta_strip_zeros_above_one_le_two_pi_e_subsingleton",
+    "statement": "theorem zeta_strip_zeros_above_one_le_two_pi_e_subsingleton :\n    {\u03c1 : \u2102 | riemannZeta \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 1 < \u03c1.im \u2227\n      \u03c1.im \u2264 2 * Real.pi * Real.exp 1}.Subsingleton"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_one_level_one",
+    "statement": "theorem book_count_band_above_one_mult_le_one_level_one (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 1) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1)).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_one_level_le_twelve",
+    "statement": "theorem book_count_band_above_one_mult_le_one_level_le_twelve (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq7 : 7 \u2264 q) (hq12 : q \u2264 12) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le_one_level_le_seventeen",
+    "statement": "theorem book_count_band_above_one_mult_le_one_level_le_seventeen (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq13 : 13 \u2264 q) (hq17 : q \u2264 17) :\n    \u2200 \u03c1 \u2208 (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im), (mult \u03c7 \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one_level_le_six.lean",
+    "kind": "theorem",
+    "declaration": "one6_window_empty_three",
+    "statement": "theorem one6_window_empty_three (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 3) :\n    (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im) = \u2205"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one_level_le_six.lean",
+    "kind": "theorem",
+    "declaration": "one6_window_empty_four",
+    "statement": "theorem one6_window_empty_four (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 4) :\n    (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im) = \u2205"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one_level_le_six.lean",
+    "kind": "theorem",
+    "declaration": "one6_window_empty_five",
+    "statement": "theorem one6_window_empty_five (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 5) :\n    (stripZeros_finite \u03c7 (2 * Real.pi * Real.exp 1 / (q : \u211d))).toFinset.filter\n      (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im) = \u2205"
+  },
+  {
+    "file": "SPLIT_book_count_band_above_one_mult_le_one_level_one.lean",
+    "kind": "theorem",
+    "declaration": "zeta_strip_zero_above_one_le_two_pi_e_order_le_one",
+    "statement": "theorem zeta_strip_zero_above_one_le_two_pi_e_order_le_one :\n    \u2200 \u03c1 : \u2102, riemannZeta \u03c1 = 0 \u2192 0 < \u03c1.re \u2192 \u03c1.re < 1 \u2192 1 < \u03c1.im \u2192\n      \u03c1.im \u2264 2 * Real.pi * Real.exp 1 \u2192 (analyticOrderNatAt riemannZeta \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_count_le.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_very_low_mult_le",
+    "statement": "theorem book_count_band_very_low_mult_le (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    (\u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 \u03c1.im \u2264 1),\n      (mult \u03c7 \u03c1 : \u211d)) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_count_band_count_le.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_above_one_mult_le",
+    "statement": "theorem book_count_band_above_one_mult_le (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    (\u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 \u2264 \u03c1.im \u2227 1 < \u03c1.im),\n      (mult \u03c7 \u03c1 : \u211d)) \u2264 1.389"
+  },
+  {
+    "file": "SPLIT_book_count_band_very_low_mult_le.lean",
+    "kind": "theorem",
+    "declaration": "very_low_no_zero_of_im_pos_le_one",
+    "statement": "theorem very_low_no_zero_of_im_pos_le_one (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    \u2200 \u03c1 \u2208 stripZeros \u03c7 T, 0 < \u03c1.im \u2192 1 < \u03c1.im"
+  },
+  {
+    "file": "SPLIT_book_error_le_half_exp.lean",
+    "kind": "theorem",
+    "declaration": "conductor_log_le_quarter_exp",
+    "statement": "theorem conductor_log_le_quarter_exp (q : \u2115) (t : \u211d) (hq : q \u2260 0) (ht : 100 \u2264 t) :\n    0.15 * log q + 3.389 \u2264 exp (0.6 * t) / 4"
+  },
+  {
+    "file": "SPLIT_book_main_le_half_exp.lean",
+    "kind": "theorem",
+    "declaration": "main_q_half_le",
+    "statement": "theorem main_q_half_le (q : \u2115) [NeZero q] (t : \u211d) (ht : 100 \u2264 t) :\n    (t + 1) / (2 * Real.pi) * Real.log (q : \u211d) \u2264 Real.exp (0.6 * t) / 4"
+  },
+  {
+    "file": "SPLIT_book_zero_count.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_band",
+    "statement": "theorem book_zero_count_band (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d}\n    (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    |bookCount \u03c7 T - bookMain q T| \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_small_height",
+    "statement": "theorem book_zero_count_small_height (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hT2 : T \u2264 2)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    |bookCount \u03c7 T - bookMain q T| \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper",
+    "statement": "theorem book_zero_count_large_height_upper (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hT2 : 2 \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_lower",
+    "statement": "theorem book_zero_count_large_height_lower (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    {T : \u211d} (hT : 1 \u2264 T) (hT2 : 2 \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookMain q T - bookCount \u03c7 T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_band.lean",
+    "kind": "theorem",
+    "declaration": "book_count_band_count_le",
+    "statement": "theorem book_count_band_count_le (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d}\n    (hT : 1 \u2264 T) (hband : (q : \u211d) * T \u2264 2 * Real.pi * Real.exp 1) :\n    bookCount \u03c7 T \u2264 2.389"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_short",
+    "statement": "theorem book_zero_count_large_height_upper_short (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T) (hT2 : 2 \u2264 T) (hT20 : T \u2264 20)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_mid",
+    "statement": "theorem book_zero_count_large_height_upper_mid (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T) (hT20 : 20 \u2264 T) (hT6 : T \u2264 10 ^ 6)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall",
+    "statement": "theorem book_zero_count_large_height_upper_tall (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T) (hT6 : 10 ^ 6 \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_short_level_one",
+    "statement": "theorem book_zero_count_large_height_upper_short_level_one (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q = 1) {T : \u211d} (hT : 1 \u2264 T) (hT20 : T \u2264 20)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T \u2264 3.389"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_short_conductor_le_height",
+    "statement": "theorem book_zero_count_large_height_upper_short_conductor_le_height\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq2 : 2 \u2264 q) {T : \u211d}\n    (hT : 1 \u2264 T) (hT2 : 2 \u2264 T) (hT20 : T \u2264 20) (hqT : (q : \u211d) \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_short_conductor_gt_height",
+    "statement": "theorem book_zero_count_large_height_upper_short_conductor_gt_height\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq2 : 2 \u2264 q) {T : \u211d}\n    (hT : 1 \u2264 T) (hT2 : 2 \u2264 T) (hT20 : T \u2264 20) (hTq : T < (q : \u211d))\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short_conductor_le_height.lean",
+    "kind": "theorem",
+    "declaration": "bennett_two_sided_zero_count",
+    "statement": "theorem bennett_two_sided_zero_count (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    (hq : 1 < q) {T : \u211d} (hT : 5 / 7 \u2264 T) :\n    (Real.log ((q : \u211d) * (T + 2) / (2 * Real.pi)) \u2264 1.567 \u2192\n      \u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset, (mult \u03c7 \u03c1 : \u211d) = 0) \u2227\n    (1.567 < Real.log ((q : \u211d) * (T + 2) / (2 * Real.pi)) \u2192\n      |\u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset, (mult \u03c7 \u03c1 : \u211d) -\n          (T / Real.pi * Real.log ((q : \u211d) * T / (2 * Real.pi * Real.exp 1)) -\n            (\u03c7 (-1)).re / 4)| \u2264\n        0.22737 * Real.log ((q : \u211d) * (T + 2) / (2 * Real.pi)) +\n          2 * Real.log (1 + Real.log ((q : \u211d) * (T + 2) / (2 * Real.pi))) - 0.5)"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short_conductor_le_height.lean",
+    "kind": "theorem",
+    "declaration": "book_one_sided_count_short_nonreal",
+    "statement": "theorem book_one_sided_count_short_nonreal (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive)\n    (hcx : \u03c7\u207b\u00b9 \u2260 \u03c7) (hq2 : 2 \u2264 q) {T : \u211d} (hT2 : 2 \u2264 T) (hT20 : T \u2264 20)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_short_level_one.lean",
+    "kind": "theorem",
+    "declaration": "zeta_zero_mult_sum_height_twenty_le_one",
+    "statement": "theorem zeta_zero_mult_sum_height_twenty_le_one (S : Finset \u2102)\n    (hS : \u2200 \u03c1 \u2208 S, riemannZeta \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 \u2264 \u03c1.im \u2227 \u03c1.im \u2264 20) :\n    \u2211 \u03c1 \u2208 S, (analyticOrderNatAt riemannZeta \u03c1 : \u211d) \u2264 1"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T) (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_conductor_below_height",
+    "statement": "theorem book_zero_count_large_height_upper_tall_conductor_below_height\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq : 2 \u2264 q) (hqT : (q : \u211d) \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_conductor_above_height",
+    "statement": "theorem book_zero_count_large_height_upper_tall_conductor_above_height\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq : 2 \u2264 q) (hTq : T \u2264 (q : \u211d))\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_conductor_below_height_at_most_sqrt_height",
+    "statement": "theorem book_zero_count_large_height_upper_tall_conductor_below_height_at_most_sqrt_height\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq : 2 \u2264 q) (hqT : (q : \u211d) \u2264 T) (hreg : (q : \u211d) ^ 2 \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_conductor_below_height_between_sqrt_and_ten_pow_six",
+    "statement": "theorem book_zero_count_large_height_upper_tall_conductor_below_height_between_sqrt_and_ten_pow_six\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq : 2 \u2264 q) (hqT : (q : \u211d) \u2264 T) (hreg : T < (q : \u211d) ^ 2)\n    (hq6 : q \u2264 10 ^ 6) (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_conductor_below_height.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_conductor_below_height_above_ten_pow_six",
+    "statement": "theorem book_zero_count_large_height_upper_tall_conductor_below_height_above_ten_pow_six\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq : 2 \u2264 q) (hqT : (q : \u211d) \u2264 T) (hreg : T < (q : \u211d) ^ 2)\n    (hq6 : 10 ^ 6 < q) (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_near_threshold",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_near_threshold\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT7 : T \u2264 10 ^ 7)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_middle_scale",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_middle_scale\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT7 : 10 ^ 7 \u2264 T) (hT13 : T \u2264 10 ^ 13)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_far_scale",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_far_scale\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT13 : 10 ^ 13 \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_far_scale_low_far",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_far_scale_low_far\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT13 : 10 ^ 13 \u2264 T) (hT20 : T \u2264 10 ^ 20)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_far_scale_mid_far",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_far_scale_mid_far\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT20 : 10 ^ 20 \u2264 T) (hT100 : T \u2264 10 ^ 100)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_far_scale_high_far",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_far_scale_high_far\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT100 : 10 ^ 100 \u2264 T)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale_low_far.lean",
+    "kind": "theorem",
+    "declaration": "trudgian2014_corollary1_far_cited",
+    "statement": "theorem trudgian2014_corollary1_far_cited (T : \u211d) (hTe : Real.exp 1 \u2264 T) :\n    |bookCount (1 : DirichletCharacter \u2102 1) T\n        - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|\n      \u2264 0.112 * Real.log T + 0.278 * Real.log (Real.log T) + 2.510 + 0.2 / T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_middle_scale_low",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_low\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT7 : 10 ^ 7 \u2264 T) (hT8 : T \u2264 10 ^ 8)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_middle_scale_central_low",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_central_low\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT8 : 10 ^ 8 \u2264 T) (hT10 : T \u2264 10 ^ 10)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_middle_scale_central_high",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_central_high\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT10 : 10 ^ 10 \u2264 T) (hT12 : T \u2264 10 ^ 12)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_middle_scale_top",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_top\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hT12 : 10 ^ 12 \u2264 T) (hT13 : T \u2264 10 ^ 13)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_low.lean",
+    "kind": "theorem",
+    "declaration": "trudgian2014_corollary1",
+    "statement": "theorem trudgian2014_corollary1 (\u03c7 : DirichletCharacter \u2102 1) {T : \u211d} (hT : Real.exp 1 \u2264 T) :\n    |(\u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 < \u03c1.im \u2227 \u03c1.im < T),\n        (mult \u03c7 \u03c1 : \u211d)) - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|\n      \u2264 0.112 * Real.log T + 0.278 * Real.log (Real.log T) + 2.510 + 0.2 / T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_low.lean",
+    "kind": "theorem",
+    "declaration": "trudgian2014_eq12_count",
+    "statement": "theorem trudgian2014_eq12_count (\u03c7 : DirichletCharacter \u2102 1) {T : \u211d} (hT : 1 \u2264 T)\n    (hT' : T \u2264 5.45e8) :\n    |(\u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 < \u03c1.im \u2227 \u03c1.im < T),\n        (mult \u03c7 \u03c1 : \u211d)) - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|\n      \u2264 2.31366 + 0.2 / T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_low.lean",
+    "kind": "theorem",
+    "declaration": "trudgian2014_table2_count",
+    "statement": "theorem trudgian2014_table2_count (\u03c7 : DirichletCharacter \u2102 1) {T : \u211d} (hT : 10 ^ 8 < T) :\n    |(\u2211 \u03c1 \u2208 (stripZeros_finite \u03c7 T).toFinset.filter (fun \u03c1 => 0 < \u03c1.im \u2227 \u03c1.im < T),\n        (mult \u03c7 \u03c1 : \u211d)) - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|\n      \u2264 0.234 * Real.log T + 0.2 / T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_near_threshold_low",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_near_threshold_low\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hTup : T \u2264 2 * 10 ^ 6)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_near_threshold_middle",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_near_threshold_middle\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hTlo : 2 * 10 ^ 6 \u2264 T) (hTup : T \u2264 5 * 10 ^ 6)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_large_height_upper_tall_level_one_near_threshold_high",
+    "statement": "theorem book_zero_count_large_height_upper_tall_level_one_near_threshold_high\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T)\n    (hT6 : 10 ^ 6 \u2264 T) (hq1 : q = 1) (hTlo : 5 * 10 ^ 6 \u2264 T) (hT7 : T \u2264 10 ^ 7)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T) :\n    bookCount \u03c7 T - bookMain q T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold_low.lean",
+    "kind": "theorem",
+    "declaration": "trudgian2014_count_near_cited",
+    "statement": "theorem trudgian2014_count_near_cited (T : \u211d) (hTe : Real.exp 1 \u2264 T) (hT : T \u2264 5.45e8) :\n    |bookCount (1 : DirichletCharacter \u2102 1) T\n        - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|\n      \u2264 2.31366 + 0.2 / T"
+  },
+  {
+    "file": "SPLIT_book_zero_count_small_height_lower.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count_small_height_lower_large_conductor",
+    "statement": "theorem book_zero_count_small_height_lower_large_conductor (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T) (hT2 : T \u2264 2)\n    (hmain : 2 * Real.pi * Real.exp 1 \u2264 (q : \u211d) * T)\n    (hlog : 21 < Real.log ((q : \u211d) * T)) :\n    bookMain q T - bookCount \u03c7 T \u2264 bookError q T"
+  },
+  {
+    "file": "SPLIT_border_norm_logDeriv_le.lean",
+    "kind": "theorem",
+    "declaration": "border_logDeriv_le_of_one_le_re",
+    "statement": "theorem border_logDeriv_le_of_one_le_re (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2200 u \u2208 RectangleBorder (\u27e8(-1/4 : \u211d), (-3/2 : \u211d)\u27e9 : \u2102) (\u27e8(5/4 : \u211d), (3/2 : \u211d)\u27e9 : \u2102),\n      1 \u2264 u.re \u2192\n      \u2016logDeriv (fun s => if \u03c7 = 1 then DirichletCharacter.LFunctionTrivChar\u2081 q s\n        else DirichletCharacter.LFunction \u03c7 s) u\u2016 \u2264 0.5 * log q + 11.7"
+  },
+  {
+    "file": "SPLIT_border_norm_logDeriv_le.lean",
+    "kind": "theorem",
+    "declaration": "border_logDeriv_le_of_half_le_one",
+    "statement": "theorem border_logDeriv_le_of_half_le_one (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2200 u \u2208 RectangleBorder (\u27e8(-1/4 : \u211d), (-3/2 : \u211d)\u27e9 : \u2102) (\u27e8(5/4 : \u211d), (3/2 : \u211d)\u27e9 : \u2102),\n      1/2 \u2264 u.re \u2192 u.re \u2264 1 \u2192\n      \u2016logDeriv (fun s => if \u03c7 = 1 then DirichletCharacter.LFunctionTrivChar\u2081 q s\n        else DirichletCharacter.LFunction \u03c7 s) u\u2016 \u2264 0.5 * log q + 11.7"
+  },
+  {
+    "file": "SPLIT_border_norm_logDeriv_le.lean",
+    "kind": "theorem",
+    "declaration": "border_logDeriv_le_of_nonneg_le_half",
+    "statement": "theorem border_logDeriv_le_of_nonneg_le_half (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2200 u \u2208 RectangleBorder (\u27e8(-1/4 : \u211d), (-3/2 : \u211d)\u27e9 : \u2102) (\u27e8(5/4 : \u211d), (3/2 : \u211d)\u27e9 : \u2102),\n      0 \u2264 u.re \u2192 u.re \u2264 1/2 \u2192\n      \u2016logDeriv (fun s => if \u03c7 = 1 then DirichletCharacter.LFunctionTrivChar\u2081 q s\n        else DirichletCharacter.LFunction \u03c7 s) u\u2016 \u2264 0.5 * log q + 11.7"
+  },
+  {
+    "file": "SPLIT_border_norm_logDeriv_le.lean",
+    "kind": "theorem",
+    "declaration": "border_logDeriv_le_of_re_le_zero",
+    "statement": "theorem border_logDeriv_le_of_re_le_zero (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2200 u \u2208 RectangleBorder (\u27e8(-1/4 : \u211d), (-3/2 : \u211d)\u27e9 : \u2102) (\u27e8(5/4 : \u211d), (3/2 : \u211d)\u27e9 : \u2102),\n      u.re \u2264 0 \u2192\n      \u2016logDeriv (fun s => if \u03c7 = 1 then DirichletCharacter.LFunctionTrivChar\u2081 q s\n        else DirichletCharacter.LFunction \u03c7 s) u\u2016 \u2264 0.5 * log q + 11.7"
+  },
+  {
+    "file": "SPLIT_endpoint_strip_sum_le.lean",
+    "kind": "theorem",
+    "declaration": "endpoint_real_zero_sum_le",
+    "statement": "theorem endpoint_real_zero_sum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : 2 * \u03c0 \u2264 (q : \u211d)) :\n    (\u2211 \u03c1 \u2208 (ZeroCount1623.stripZeros_finite \u03c7 (2 * \u03c0 / q)).toFinset.filter\n        (fun \u03c1 => \u03c1.im = 0), (ZeroCount1623.mult \u03c7 \u03c1 : \u211d)) \u2264 1"
+  },
+  {
+    "file": "SPLIT_endpoint_strip_sum_le.lean",
+    "kind": "theorem",
+    "declaration": "endpoint_positive_im_sum_le",
+    "statement": "theorem endpoint_positive_im_sum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : 2 * \u03c0 \u2264 (q : \u211d)) :\n    (\u2211 \u03c1 \u2208 (ZeroCount1623.stripZeros_finite \u03c7 (2 * \u03c0 / q)).toFinset.filter\n        (fun \u03c1 => 0 < \u03c1.im), (ZeroCount1623.mult \u03c7 \u03c1 : \u211d)) \u2264 2"
+  },
+  {
+    "file": "SPLIT_gaussian_count_le_integral.lean",
+    "kind": "theorem",
+    "declaration": "gaussian_count_tsum_le",
+    "statement": "theorem gaussian_count_tsum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (h\u03b4 : \u03b4 \u2260 0)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T)\n    (hs : Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} =>\n          exp (-0.1065 * (|\u03c1.val.im| / (\u03c0 * |\u03b4|)) ^ 2))) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|},\n          exp (-0.1065 * (|\u03c1.val.im| / (\u03c0 * |\u03b4|)) ^ 2)) \u2264\n      gaussianTailIntegral q \u03b4 T"
+  },
+  {
+    "file": "SPLIT_gaussian_moment_sum_bound.lean",
+    "kind": "theorem",
+    "declaration": "leaf_moment_plancherel_bound",
+    "statement": "theorem leaf_moment_plancherel_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    gaussianMomentSum \u03c7 \u03b4 T \u2264 (Sec45.nTwo + Sec45.nLog) * T"
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top.lean",
+    "kind": "theorem",
+    "declaration": "leaf_band_zero_count_at_top_level_one",
+    "statement": "theorem leaf_band_zero_count_at_top_level_one (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq1 : q = 1) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1 * exp 1 / (q : \u211d)) \u2264 13"
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top.lean",
+    "kind": "theorem",
+    "declaration": "leaf_band_zero_count_at_top_small_level",
+    "statement": "theorem leaf_band_zero_count_at_top_small_level (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq2 : 2 \u2264 q) (hq11 : q \u2264 11) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1 * exp 1 / (q : \u211d)) \u2264 13"
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top.lean",
+    "kind": "theorem",
+    "declaration": "leaf_band_zero_count_at_top_large_level",
+    "statement": "theorem leaf_band_zero_count_at_top_large_level (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq12 : 12 \u2264 q) (hq23 : q \u2264 23) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1 * exp 1 / (q : \u211d)) \u2264 13"
+  },
+  {
+    "file": "SPLIT_leaf_band_zero_count_at_top_small_level.lean",
+    "kind": "theorem",
+    "declaration": "leaf_bmor_zero_count",
+    "statement": "theorem leaf_bmor_zero_count (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : 1 < q) (T : \u211d) (hT : 5 / 7 \u2264 T)\n    (h\u2113 : 1.567 < log ((q : \u211d) * (T + 2) / (2 * \u03c0))) :\n    |zeroCount \u03c7 T - (T / \u03c0 * log ((q : \u211d) * T / (2 * \u03c0 * exp 1)) - (\u03c7 (-1)).re / 4)| \u2264\n      0.22737 * log ((q : \u211d) * (T + 2) / (2 * \u03c0)) +\n        2 * log (1 + log ((q : \u211d) * (T + 2) / (2 * \u03c0))) - 0.5"
+  },
+  {
+    "file": "SPLIT_leaf_high_mass_bounded_height_le.lean",
+    "kind": "theorem",
+    "declaration": "leaf_high_mass_absolute_box_le",
+    "statement": "theorem leaf_high_mass_absolute_box_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      Set.indicator ({\u03c1 | |\u03c1.val.im| \u2264 100} \u2229 {\u03c1 | |\u03c1.val.im| \u2264 1}\u1d9c)\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nLog / 4"
+  },
+  {
+    "file": "SPLIT_leaf_high_mass_bounded_height_le.lean",
+    "kind": "theorem",
+    "declaration": "leaf_high_mass_delta_box_le",
+    "statement": "theorem leaf_high_mass_delta_box_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      Set.indicator ({\u03c1 | 100 < |\u03c1.val.im|} \u2229\n          {\u03c1 | |\u03c1.val.im| \u2264 max 100 (4 * \u03c0 ^ 2 * |\u03b4|)})\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nLog / 4"
+  },
+  {
+    "file": "SPLIT_leaf_initial_segment_ray_bound.lean",
+    "kind": "theorem",
+    "declaration": "leaf_ray_short_sigma_lt_one",
+    "statement": "theorem leaf_ray_short_sigma_lt_one (\u03b4 : \u211d) (s : \u2102) (r : \u211d)\n    (h\u03c30 : 0 < s.re) (h\u03c31 : s.re < 1) (ht : 100 \u2264 |s.im|)\n    (hsign : \u03b4 * s.im < 0) (hspos : 0 < s.im) (hr : 0 < r) (hrs : r \u2264 sqrt |s.im|)\n    (hexp : 0.4798 * |s.im| + 2 * \u03c0 * |\u03b4| * r / Real.sqrt 2 \u2264 \u03c0 / 4 * |s.im|) :\n    \u2016(((1 + Complex.I) / (Real.sqrt 2 : \u211d) : \u2102) ^ s) *\n        (\u222b t : \u211d in Set.Ioc (0 : \u211d) r,\n          LeanLab.HelfgottMajor.Decomp511b.rotatedKernel \u03b4 (\u03c0 / 4) s t)\u2016 \u2264\n      firstCoefficient s.re |s.im| * exp (-0.4798 * |s.im|)"
+  },
+  {
+    "file": "SPLIT_leaf_initial_segment_ray_bound.lean",
+    "kind": "theorem",
+    "declaration": "leaf_ray_long_segment",
+    "statement": "theorem leaf_ray_long_segment (\u03b4 : \u211d) (s : \u2102) (r : \u211d)\n    (h\u03c30 : 0 < s.re) (h\u03c31 : s.re \u2264 1) (ht : 100 \u2264 |s.im|)\n    (hsign : \u03b4 * s.im < 0) (hspos : 0 < s.im) (hrs : sqrt |s.im| < r)\n    (hexp : 0.4798 * |s.im| + 2 * \u03c0 * |\u03b4| * r / Real.sqrt 2 \u2264 \u03c0 / 4 * |s.im|) :\n    \u2016(((1 + Complex.I) / (Real.sqrt 2 : \u211d) : \u2102) ^ s) *\n        (\u222b t : \u211d in Set.Ioc (0 : \u211d) r,\n          LeanLab.HelfgottMajor.Decomp511b.rotatedKernel \u03b4 (\u03c0 / 4) s t)\u2016 \u2264\n      firstCoefficient s.re |s.im| * exp (-0.4798 * |s.im|)"
+  },
+  {
+    "file": "SPLIT_leaf_lower_contour_estimate.lean",
+    "kind": "theorem",
+    "declaration": "leaf_initial_segment_ray_bound",
+    "statement": "theorem leaf_initial_segment_ray_bound (\u03b4 : \u211d) (s : \u2102) (r : \u211d)\n    (h\u03c30 : 0 < s.re) (h\u03c31 : s.re \u2264 1) (ht : 100 \u2264 |s.im|)\n    (hsign : \u03b4 * s.im < 0) (hspos : 0 < s.im) (hr : 0 < r)\n    (hexp : 0.4798 * |s.im| + 2 * \u03c0 * |\u03b4| * r / Real.sqrt 2 \u2264 \u03c0 / 4 * |s.im|) :\n    \u2016(((1 + Complex.I) / (Real.sqrt 2 : \u211d) : \u2102) ^ s) *\n        (\u222b t : \u211d in Set.Ioc (0 : \u211d) r,\n          LeanLab.HelfgottMajor.Decomp511b.rotatedKernel \u03b4 (\u03c0 / 4) s t)\u2016 \u2264\n      firstCoefficient s.re |s.im| * exp (-0.4798 * |s.im|)"
+  },
+  {
+    "file": "SPLIT_leaf_lower_contour_estimate.lean",
+    "kind": "theorem",
+    "declaration": "leaf_saddle_piece_exists",
+    "statement": "theorem leaf_saddle_piece_exists (\u03b4 : \u211d) (s : \u2102)\n    (h\u03c30 : 0 < s.re) (h\u03c31 : s.re \u2264 1) (ht : 100 \u2264 |s.im|)\n    (hsign : \u03b4 * s.im < 0) (hspos : 0 < s.im) :\n    \u2203 r : \u211d, 0 < r \u2227 r \u2264 sqrt |s.im| \u2227\n      0.4798 * |s.im| + 2 * \u03c0 * |\u03b4| * r / Real.sqrt 2 \u2264 \u03c0 / 4 * |s.im| \u2227\n      \u2016(\u222b x : \u211d in Set.Ioc (0 : \u211d) (min (|s.im| / (2 * \u03c0 * |\u03b4|)) (5 / 4 * sqrt |s.im|)),\n          (x : \u2102) ^ (s - 1) * ((exp (-x ^ 2 / 2) : \u2102) * LeanLab.HelfgottArcs.e (\u03b4 * x)))\n        - (((1 + Complex.I) / (Real.sqrt 2 : \u211d) : \u2102) ^ s) *\n          (\u222b t : \u211d in Set.Ioc (0 : \u211d) r,\n            LeanLab.HelfgottMajor.Decomp511b.rotatedKernel \u03b4 (\u03c0 / 4) s t)\u2016 \u2264\n        mainCoefficient s.re |s.im| \u03b4 *\n          exp (-BookE.E (|s.im| / (\u03c0 * \u03b4) ^ 2) * |s.im|)"
+  },
+  {
+    "file": "SPLIT_leaf_lower_contour_estimate_paper.lean",
+    "kind": "theorem",
+    "declaration": "leaf_saddle_minus_return_segment",
+    "statement": "theorem leaf_saddle_minus_return_segment (\u03b4 : \u211d) (s : \u2102)\n    (h\u03c30 : 0 < s.re) (h\u03c31 : s.re \u2264 1) (ht : 100 \u2264 |s.im|)\n    (hsign : \u03b4 * s.im < 0) :\n    \u2016Decomp639Contour.saddleIntegral \u03b4 s -\n        \u222b x : \u211d in Set.Ioc (min (|s.im| / (2 * \u03c0 * |\u03b4|)) (5 / 4 * sqrt |s.im|))\n          (Decomp639Contour.realEndpoint \u03b4 s.im),\n          (x : \u2102) ^ (s - 1) * ((exp (-x ^ 2 / 2) : \u2102) * LeanLab.HelfgottArcs.e (\u03b4 * x))\u2016 \u2264\n      mainCoefficient s.re |s.im| \u03b4 *\n        exp (-BookE.E (|s.im| / (\u03c0 * \u03b4) ^ 2) * |s.im|)"
+  },
+  {
+    "file": "SPLIT_leaf_mid_zero_count_small.lean",
+    "kind": "theorem",
+    "declaration": "leaf_mid_zero_count_at_exp",
+    "statement": "theorem leaf_mid_zero_count_at_exp (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2264 17) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1) \u2264 13"
+  },
+  {
+    "file": "SPLIT_leaf_moment_full_mass_plancherel.lean",
+    "kind": "theorem",
+    "declaration": "leaf_moment_low_mass_le",
+    "statement": "theorem leaf_moment_low_mass_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      Set.indicator {\u03c1 | |\u03c1.val.im| \u2264 1}\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo"
+  },
+  {
+    "file": "SPLIT_leaf_moment_full_mass_plancherel.lean",
+    "kind": "theorem",
+    "declaration": "leaf_moment_high_mass_le",
+    "statement": "theorem leaf_moment_high_mass_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      Set.indicator {\u03c1 | |\u03c1.val.im| \u2264 1}\u1d9c\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nLog"
+  },
+  {
+    "file": "SPLIT_leaf_moment_high_mass_le.lean",
+    "kind": "theorem",
+    "declaration": "leaf_high_mass_bounded_height_le",
+    "statement": "theorem leaf_high_mass_bounded_height_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      Set.indicator ({\u03c1 | |\u03c1.val.im| \u2264 max 100 (4 * \u03c0 ^ 2 * |\u03b4|)} \u2229\n          {\u03c1 | |\u03c1.val.im| \u2264 1}\u1d9c)\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nLog / 2"
+  },
+  {
+    "file": "SPLIT_leaf_moment_high_mass_le.lean",
+    "kind": "theorem",
+    "declaration": "leaf_high_mass_tall_le",
+    "statement": "theorem leaf_high_mass_tall_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      Set.indicator ({\u03c1 | max 100 (4 * \u03c0 ^ 2 * |\u03b4|) < |\u03c1.val.im|} \u2229\n          {\u03c1 | |\u03c1.val.im| \u2264 1}\u1d9c)\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nLog / 2"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_le.lean",
+    "kind": "theorem",
+    "declaration": "leaf_moment_low_mass_lower_half",
+    "statement": "theorem leaf_moment_low_mass_lower_half (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator {\u03c1 | \u03c1.val.re \u2264 1 / 2}\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 2"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_le.lean",
+    "kind": "theorem",
+    "declaration": "leaf_moment_low_mass_upper_half",
+    "statement": "theorem leaf_moment_low_mass_upper_half (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator {\u03c1 | 1 / 2 < \u03c1.val.re}\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 2"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "leaf_low_mass_lower_half_far_low",
+    "statement": "theorem leaf_low_mass_lower_half_far_low (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator ({\u03c1 | \u03c1.val.re \u2264 1 / 4} \u2229 {\u03c1 | |\u03c1.val.im| \u2264 1 / 2})\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 8"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "leaf_low_mass_lower_half_far_high",
+    "statement": "theorem leaf_low_mass_lower_half_far_high (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator ({\u03c1 | \u03c1.val.re \u2264 1 / 4} \u2229 {\u03c1 | 1 / 2 < |\u03c1.val.im|})\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 8"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "leaf_low_mass_lower_half_near_low",
+    "statement": "theorem leaf_low_mass_lower_half_near_low (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator (({\u03c1 | \u03c1.val.re \u2264 1 / 2} \u2229 {\u03c1 | 1 / 4 < \u03c1.val.re}) \u2229\n          {\u03c1 | |\u03c1.val.im| \u2264 1 / 2})\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 8"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "leaf_low_mass_lower_half_near_high",
+    "statement": "theorem leaf_low_mass_lower_half_near_high (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator (({\u03c1 | \u03c1.val.re \u2264 1 / 2} \u2229 {\u03c1 | 1 / 4 < \u03c1.val.re}) \u2229\n          {\u03c1 | 1 / 2 < |\u03c1.val.im|})\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 8"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_upper_half.lean",
+    "kind": "theorem",
+    "declaration": "leaf_upper_half_low_height_le",
+    "statement": "theorem leaf_upper_half_low_height_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator {\u03c1 | 1 / 2 < \u03c1.val.re \u2227 |\u03c1.val.im| \u2264 1 / 2}\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 4"
+  },
+  {
+    "file": "SPLIT_leaf_moment_low_mass_upper_half.lean",
+    "kind": "theorem",
+    "declaration": "leaf_upper_half_high_height_le",
+    "statement": "theorem leaf_upper_half_high_height_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 1},\n      Set.indicator {\u03c1 | 1 / 2 < \u03c1.val.re \u2227 1 / 2 < |\u03c1.val.im|}\n        (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n          \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u03c1) \u2264\n    Sec45.nTwo / 4"
+  },
+  {
+    "file": "SPLIT_leaf_moment_plancherel_bound.lean",
+    "kind": "theorem",
+    "declaration": "leaf_moment_full_mass_plancherel",
+    "statement": "theorem leaf_moment_full_mass_plancherel (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227\n        |\u03c1.im| \u2264 T},\n      (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n        \u2016gaussianMellin \u03b4 \u03c1.val\u2016 ^ 2) \u2264\n    Sec45.nTwo + Sec45.nLog"
+  },
+  {
+    "file": "SPLIT_leaf_odd_case.lean",
+    "kind": "theorem",
+    "declaration": "leaf_odd_kernel_truncation",
+    "statement": "theorem leaf_odd_kernel_truncation {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (h_odd : \u03c7 (-1) \u2260 1) (hq8 : 8 \u2264 q)\n    (H : \u2115) (hH : 1 \u2264 H) (n : \u2115) :\n    \u2016\u2211 m \u2208 Finset.Icc 1 n, \u03c7 (m : ZMod q)\u2016 \u2264\n      sqrt (q : \u211d) / \u03c0 * (\u2211 h \u2208 Finset.Icc 1 H, (1 : \u211d) / (h : \u211d)) +\n        2 / 5 * ((q : \u211d) * log (q : \u211d)) / (H : \u211d)"
+  },
+  {
+    "file": "SPLIT_leaf_odd_case_pomerance.lean",
+    "kind": "theorem",
+    "declaration": "leaf_odd_polya_expansion",
+    "statement": "theorem leaf_odd_polya_expansion {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) (h_odd : \u03c7 (-1) \u2260 1) (H : \u2115) (hH : 1 \u2264 H) (n : \u2115) :\n    \u2016\u2211 m \u2208 Finset.Icc 1 n, \u03c7 (m : ZMod q)\u2016 \u2264\n      sqrt (q : \u211d) / \u03c0 * \u2211 h \u2208 Finset.Icc 1 H, (1 - cos (2 * \u03c0 * h * n / q)) / (h : \u211d) +\n        2 * (q : \u211d) * (log q + 1 - log 2) / (\u03c0 * ((H : \u211d) + 1)) + 1 / 2"
+  },
+  {
+    "file": "SPLIT_leaf_odd_kernel_truncation.lean",
+    "kind": "theorem",
+    "declaration": "leaf_odd_sharp_bound_large",
+    "statement": "theorem leaf_odd_sharp_bound_large {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (h_odd : \u03c7 (-1) \u2260 1) (hq : 1200 < q) (n : \u2115) :\n    \u2016\u2211 m \u2208 Finset.Icc 1 n, \u03c7 (m : ZMod q)\u2016 \u2264\n      sqrt (q : \u211d) / \u03c0 * (1 / 2 * log (q : \u211d) + log (log (q : \u211d)) + 17 / 10)"
+  },
+  {
+    "file": "SPLIT_leaf_odd_kernel_truncation.lean",
+    "kind": "theorem",
+    "declaration": "leaf_odd_sharp_bound_small",
+    "statement": "theorem leaf_odd_sharp_bound_small {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (h_odd : \u03c7 (-1) \u2260 1) (hq8 : 8 \u2264 q) (hq : q \u2264 1200) (n : \u2115) :\n    \u2016\u2211 m \u2208 Finset.Icc 1 n, \u03c7 (m : ZMod q)\u2016 \u2264\n      sqrt (q : \u211d) / \u03c0 * (1 / 2 * log (q : \u211d) + log (log (q : \u211d)) + 17 / 10)"
+  },
+  {
+    "file": "SPLIT_leaf_very_low_zero_count.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_one_bound",
+    "statement": "theorem zero_count_one_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    zeroCount \u03c7 1 \u2264 1 / \u03c0 * log ((q : \u211d) / (2 * \u03c0 * exp 1)) + 0.5 * log (q : \u211d) + 17.7"
+  },
+  {
+    "file": "SPLIT_mass_pointwise_envelope.lean",
+    "kind": "theorem",
+    "declaration": "strip_mellin_decay",
+    "statement": "theorem strip_mellin_decay (\u03b4 : \u211d) (s : \u2102) (hre0 : 0 < s.re) (hre1 : s.re < 1)\n    (him : 100 \u2264 |s.im|) :\n    \u2016gaussianMellin \u03b4 s\u2016 \u2264 2.15581 * exp (-0.78 * |s.im|)"
+  },
+  {
+    "file": "SPLIT_mass_pointwise_envelope.lean",
+    "kind": "theorem",
+    "declaration": "zero_multiplicity_subexponential",
+    "statement": "theorem zero_multiplicity_subexponential (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (s : \u2102) (hs : DirichletCharacter.LFunction \u03c7 s = 0) (hre0 : 0 < s.re) (hre1 : s.re < 1)\n    (him : 100 \u2264 |s.im|) :\n    (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) s : \u211d) \u2264 exp (0.6 * |s.im|)"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_low",
+    "statement": "theorem negative_bottom_gaussian_lower_window_low (\u03b4 : \u211d) {t : \u211d} (hlo : -(3 / 2) \u2264 t)\n    (hhi : t \u2264 -(23 / 16)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid (\u03b4 : \u211d) {t : \u211d} (hlo : -(23 / 16) \u2264 t)\n    (hhi : t \u2264 -(11 / 8)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high (\u03b4 : \u211d) {t : \u211d} (hlo : -(11 / 8) \u2264 t)\n    (hhi : t \u2264 -(5 / 4)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_small_delta",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_small_delta (\u03b4 : \u211d) (h\u03b4 : |\u03b4| \u2264 1)\n    {t : \u211d} (hlo : -(11 / 8) \u2264 t) (hhi : t \u2264 -(5 / 4)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_large_delta_low",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_large_delta_low (\u03b4 : \u211d) (h\u03b4 : 1 \u2264 |\u03b4|)\n    {t : \u211d} (hlo : -(11 / 8) \u2264 t) (hhi : t \u2264 -(21 / 16)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_large_delta_high",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_large_delta_high (\u03b4 : \u211d) (h\u03b4 : 1 \u2264 |\u03b4|)\n    {t : \u211d} (hlo : -(21 / 16) \u2264 t) (hhi : t \u2264 -(5 / 4)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_large_delta_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_large_delta_high_main_term_approx",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_large_delta_high_main_term_approx (\u03b4 : \u211d) (h\u03b4 : 1 \u2264 |\u03b4|) {u : \u211d} (hlo : -(21 / 16) \u2264 u) (hhi : u \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) -\n        Complex.Gamma ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) *\n          (-(2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I)) ^ (-((1 / 2 : \u2102) + (u : \u211d) * Complex.I))\u2016 \u2264\n      (1 / (16 * \u03b4 ^ 2)) * \u2016Complex.Gamma ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) *\n          (-(2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I)) ^ (-((1 / 2 : \u2102) + (u : \u211d) * Complex.I))\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_large_delta_low.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_large_delta_low_main_term_approx",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_large_delta_low_main_term_approx (\u03b4 : \u211d) (h\u03b4 : 1 \u2264 |\u03b4|) {u : \u211d} (hlo : -(11 / 8) \u2264 u) (hhi : u \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) -\n        Complex.Gamma ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) *\n          (-(2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I)) ^ (-((1 / 2 : \u2102) + (u : \u211d) * Complex.I))\u2016 \u2264\n      (1 / (16 * \u03b4 ^ 2)) * \u2016Complex.Gamma ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) *\n          (-(2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I)) ^ (-((1 / 2 : \u2102) + (u : \u211d) * Complex.I))\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_small_delta.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_small_delta_mid_main_term_approx",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_small_delta_mid_main_term_approx (\u03b4 : \u211d) (h\u03b4 : 1 / 2 \u2264 |\u03b4| \u2227 |\u03b4| \u2264 1) {u : \u211d} (hlo : -(11 / 8) \u2264 u) (hhi : u \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) -\n        Complex.Gamma ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) *\n          (-(2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I)) ^ (-((1 / 2 : \u2102) + (u : \u211d) * Complex.I))\u2016 \u2264\n      (1 / (16 * \u03b4 ^ 2)) * \u2016Complex.Gamma ((1 / 2 : \u2102) + (u : \u211d) * Complex.I) *\n          (-(2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I)) ^ (-((1 / 2 : \u2102) + (u : \u211d) * Complex.I))\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_small_delta.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_small_delta_power_series",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_small_delta_power_series (\u03b4 : \u211d) {s : \u2102} (hs : 0 < s.re) :\n    HasSum (fun n : \u2115 => (2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I) ^ n / (n.factorial : \u2102) *\n        gaussianMellin 0 (s + n)) (gaussianMellin \u03b4 s)"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_high_small_delta.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_high_small_delta_series_compare",
+    "statement": "theorem negative_bottom_gaussian_lower_window_high_small_delta_series_compare (\u03b4 : \u211d) (h\u03b4 : |\u03b4| \u2264 1 / 2) {t : \u211d} (hlo : -(11 / 8) \u2264 t)\n    (hhi : t \u2264 -(5 / 4)) :\n    \u2016\u2211' n : \u2115, (2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I) ^ n / (n.factorial : \u2102) *\n          ((2 : \u2102) ^ ((((1 / 2 : \u2102) + (t : \u211d) * Complex.I) + n) / 2 - 1) * Complex.Gamma ((((1 / 2 : \u2102) + (t : \u211d) * Complex.I) + n) / 2))\u2016 \u2264\n      2 * \u2016\u2211' n : \u2115, (2 * (\u03c0 : \u2102) * (\u03b4 : \u2102) * Complex.I) ^ n / (n.factorial : \u2102) *\n          ((2 : \u2102) ^ ((((1 / 2 : \u2102) - Complex.I) + n) / 2 - 1) * Complex.Gamma ((((1 / 2 : \u2102) - Complex.I) + n) / 2))\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_low",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_low (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(23 / 16) \u2264 t) (hhi : t \u2264 -(17 / 12)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_center",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_center (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(17 / 12) \u2264 t) (hhi : t \u2264 -(67 / 48)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_high",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_high (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(67 / 48) \u2264 t) (hhi : t \u2264 -(11 / 8)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_center.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_center_value",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_center_value (\u03b4 : \u211d) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + ((-(45 / 32) : \u211d) : \u2102) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_center.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_center_lipschitz",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_center_lipschitz (\u03b4 : \u211d) {t\u2081 t\u2082 : \u211d}\n    (h\u2081lo : -(17 / 12) \u2264 t\u2081) (h\u2081hi : t\u2081 \u2264 -(67 / 48))\n    (h\u2082lo : -(17 / 12) \u2264 t\u2082) (h\u2082hi : t\u2082 \u2264 -(67 / 48)) :\n    |\u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t\u2081 : \u211d) * Complex.I)\u2016 -\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t\u2082 : \u211d) * Complex.I)\u2016| \u2264\n      24 * |t\u2081 - t\u2082| * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_high_value",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_high_value (\u03b4 : \u211d) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + ((-(133 / 96) : \u211d) : \u2102) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_high_lipschitz",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_high_lipschitz (\u03b4 : \u211d) {t\u2081 t\u2082 : \u211d}\n    (h\u2081lo : -(67 / 48) \u2264 t\u2081) (h\u2081hi : t\u2081 \u2264 -(11 / 8))\n    (h\u2082lo : -(67 / 48) \u2264 t\u2082) (h\u2082hi : t\u2082 \u2264 -(11 / 8)) :\n    |\u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t\u2081 : \u211d) * Complex.I)\u2016 -\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t\u2082 : \u211d) * Complex.I)\u2016| \u2264\n      24 * |t\u2081 - t\u2082| * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_low.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_low_value",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_low_value (\u03b4 : \u211d) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + ((-(137 / 96) : \u211d) : \u2102) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_lower_window_mid_low.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window_mid_low_lipschitz",
+    "statement": "theorem negative_bottom_gaussian_lower_window_mid_low_lipschitz (\u03b4 : \u211d) {t\u2081 t\u2082 : \u211d}\n    (h\u2081lo : -(23 / 16) \u2264 t\u2081) (h\u2081hi : t\u2081 \u2264 -(17 / 12))\n    (h\u2082lo : -(23 / 16) \u2264 t\u2082) (h\u2082hi : t\u2082 \u2264 -(17 / 12)) :\n    |\u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t\u2081 : \u211d) * Complex.I)\u2016 -\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t\u2082 : \u211d) * Complex.I)\u2016| \u2264\n      24 * |t\u2081 - t\u2082| * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_sup_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window",
+    "statement": "theorem negative_bottom_gaussian_upper_window (\u03b4 : \u211d) {t : \u211d} (hlo : -(5 / 4) \u2264 t)\n    (hhi : t \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_sup_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_lower_window",
+    "statement": "theorem negative_bottom_gaussian_lower_window (\u03b4 : \u211d) {t : \u211d} (hlo : -(3 / 2) \u2264 t)\n    (hhi : t \u2264 -(5 / 4)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_high",
+    "statement": "theorem negative_bottom_gaussian_upper_window_high (\u03b4 : \u211d) {t : \u211d} (hlo : -(17 / 16) \u2264 t)\n    (hhi : t \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_mid",
+    "statement": "theorem negative_bottom_gaussian_upper_window_mid (\u03b4 : \u211d) {t : \u211d} (hlo : -(9 / 8) \u2264 t)\n    (hhi : t \u2264 -(17 / 16)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_low",
+    "statement": "theorem negative_bottom_gaussian_upper_window_low (\u03b4 : \u211d) {t : \u211d} (hlo : -(5 / 4) \u2264 t)\n    (hhi : t \u2264 -(9 / 8)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_high_low",
+    "statement": "theorem negative_bottom_gaussian_upper_window_high_low (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(17 / 16) \u2264 t) (hhi : t \u2264 -(67 / 64)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_high_mid",
+    "statement": "theorem negative_bottom_gaussian_upper_window_high_mid (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(67 / 64) \u2264 t) (hhi : t \u2264 -(33 / 32)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_high_near",
+    "statement": "theorem negative_bottom_gaussian_upper_window_high_near (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(33 / 32) \u2264 t) (hhi : t \u2264 -(65 / 64)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_high.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_high_top",
+    "statement": "theorem negative_bottom_gaussian_upper_window_high_top (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(65 / 64) \u2264 t) (hhi : t \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_low.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_low_outer",
+    "statement": "theorem negative_bottom_gaussian_upper_window_low_outer (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(5 / 4) \u2264 t) (hhi : t \u2264 -(39 / 32)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_low.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_low_middle",
+    "statement": "theorem negative_bottom_gaussian_upper_window_low_middle (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(39 / 32) \u2264 t) (hhi : t \u2264 -(19 / 16)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_low.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_low_inner",
+    "statement": "theorem negative_bottom_gaussian_upper_window_low_inner (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(19 / 16) \u2264 t) (hhi : t \u2264 -(9 / 8)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_mid.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_mid_lower",
+    "statement": "theorem negative_bottom_gaussian_upper_window_mid_lower (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(9 / 8) \u2264 t) (hhi : t \u2264 -(53 / 48)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_mid.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_mid_central",
+    "statement": "theorem negative_bottom_gaussian_upper_window_mid_central (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(53 / 48) \u2264 t) (hhi : t \u2264 -(13 / 12)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_gaussian_upper_window_mid.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_upper_window_mid_upper",
+    "statement": "theorem negative_bottom_gaussian_upper_window_mid_upper (\u03b4 : \u211d) {t : \u211d}\n    (hlo : -(13 / 12) \u2264 t) (hhi : t \u2264 -(17 / 16)) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      (3 / 2) * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_lower_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_lower_window_at_max",
+    "statement": "theorem negative_bottom_order_lower_window_at_max (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 (3 / 2)},\n        Set.indicator {\u03c1 | -(3 / 2) < \u03c1.val.im \u2227 \u03c1.val.im < -(5 / 4)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 4"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_sum_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_lower_window",
+    "statement": "theorem negative_bottom_order_lower_window (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(3 / 2) < \u03c1.val.im \u2227 \u03c1.val.im < -(5 / 4)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 4"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_sum_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_upper_window",
+    "statement": "theorem negative_bottom_order_upper_window (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(5 / 4) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -1}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 4"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_lower_half_first_quarter",
+    "statement": "theorem negative_bottom_order_lower_half_first_quarter (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(5 / 4) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(39 / 32)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 32"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_lower_half_second_quarter",
+    "statement": "theorem negative_bottom_order_lower_half_second_quarter (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(39 / 32) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(19 / 16)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 32"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_lower_half_third_quarter",
+    "statement": "theorem negative_bottom_order_lower_half_third_quarter (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(19 / 16) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(37 / 32)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 32"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_lower_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_lower_half_fourth_quarter",
+    "statement": "theorem negative_bottom_order_lower_half_fourth_quarter (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(37 / 32) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(9 / 8)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 32"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_upper_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_upper_upper_half_first_third",
+    "statement": "theorem negative_bottom_order_upper_upper_half_first_third (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(9 / 8) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(13 / 12)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 24"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_upper_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_upper_upper_half_second_third",
+    "statement": "theorem negative_bottom_order_upper_upper_half_second_third (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(13 / 12) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(25 / 24)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 24"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_upper_half.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_upper_upper_half_last_third",
+    "statement": "theorem negative_bottom_order_upper_upper_half_last_third (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(25 / 24) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -1}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 24"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_upper_lower_half",
+    "statement": "theorem negative_bottom_order_upper_lower_half (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(5 / 4) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -(9 / 8)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 8"
+  },
+  {
+    "file": "SPLIT_negative_bottom_order_upper_window.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_upper_upper_half",
+    "statement": "theorem negative_bottom_order_upper_upper_half (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(9 / 8) \u2264 \u03c1.val.im \u2227 \u03c1.val.im < -1}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      (0.15 * log (q : \u211d) + 3.389) / 8"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_integral.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_window_le",
+    "statement": "theorem negative_bulk_mass_window_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(3 / 2) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))) +\n      (3 / 4) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_integral.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_tail_le",
+    "statement": "theorem negative_bulk_mass_tail_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(3 / 2) \u2227 2 < |\u03c1.val.im|}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 4) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_lower_window_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_lower_window_far_le",
+    "statement": "theorem negative_bulk_mass_lower_window_far_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(15 / 8) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (3 / 16) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_lower_window_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_lower_window_near_le",
+    "statement": "theorem negative_bulk_mass_lower_window_near_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(15 / 8) < \u03c1.val.im \u2227 \u03c1.val.im \u2264 -(7 / 4) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 2) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      (3 / 16) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_tail_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_tail_near_le",
+    "statement": "theorem negative_bulk_mass_tail_near_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(3 / 2) \u2227 2 < |\u03c1.val.im| \u2227\n            |\u03c1.val.im| \u2264 2 + sqrt (log ((q : \u211d) * T + 1))}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 8) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_tail_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_tail_far_le",
+    "statement": "theorem negative_bulk_mass_tail_far_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(3 / 2) \u2227 2 < |\u03c1.val.im| \u2227\n            2 + sqrt (log ((q : \u211d) * T + 1)) < |\u03c1.val.im|}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 8) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_upper_window_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_upper_window_quarter_low_le",
+    "statement": "theorem negative_bulk_mass_upper_window_quarter_low_le\n    (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(7 / 4) < \u03c1.val.im \u2227 \u03c1.val.im \u2264 -(13 / 8) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      (3 / 16) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_upper_window_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_upper_window_quarter_high_le",
+    "statement": "theorem negative_bulk_mass_upper_window_quarter_high_le\n    (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(13 / 8) < \u03c1.val.im \u2227 \u03c1.val.im \u2264 -(3 / 2) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      (3 / 16) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_window_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_lower_window_le",
+    "statement": "theorem negative_bulk_mass_lower_window_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(7 / 4) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 2) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      (3 / 8) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_bulk_mass_window_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_upper_window_le",
+    "statement": "theorem negative_bulk_mass_upper_window_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(7 / 4) < \u03c1.val.im \u2227 \u03c1.val.im \u2264 -(3 / 2) \u2227 |\u03c1.val.im| \u2264 2}\n          (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / 2) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      (3 / 8) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_mass_bottom_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_order_sum_le",
+    "statement": "theorem negative_bottom_order_sum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (T : \u211d) :\n    2 * (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(3 / 2) < \u03c1.val.im \u2227 \u03c1.val.im < -1}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u03c1) \u2264\n      0.15 * log (q : \u211d) + 3.389"
+  },
+  {
+    "file": "SPLIT_negative_mass_bottom_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bottom_gaussian_sup_le",
+    "statement": "theorem negative_bottom_gaussian_sup_le (\u03b4 : \u211d) {t : \u211d} (hlo : -(3 / 2) \u2264 t)\n    (hhi : t \u2264 -1) :\n    \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 \u2264\n      2 * \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016"
+  },
+  {
+    "file": "SPLIT_negative_mass_bulk_le.lean",
+    "kind": "theorem",
+    "declaration": "negative_bulk_mass_integral",
+    "statement": "theorem negative_bulk_mass_integral (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(3 / 2)} (fun \u03c1 => mellinMassTerm \u03c7 \u03b4 \u03c1.val) \u03c1) \u2264\n      (1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))) +\n      (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) - (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_negative_sampling_raw.lean",
+    "kind": "theorem",
+    "declaration": "negative_mass_bulk_le",
+    "statement": "theorem negative_mass_bulk_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | \u03c1.val.im \u2264 -(3 / 2)}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n            \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (\u03c1.val.im : \u211d) * Complex.I)\u2016) \u03c1) \u2264\n      sqrt (lineEnergy \u03b4 (-1)) / (2 * \u03c0) *\n        sqrt (\u222b t in (1 : \u211d)..T, log ((q : \u211d) * t / (2 * \u03c0)) ^ 2) +\n      sqrt (derivativeEnergy \u03b4 (-1)) *\n        sqrt (\u222b t in (1 : \u211d)..T, (0.15 * log ((q : \u211d) * t) + 3.389) ^ 2)"
+  },
+  {
+    "file": "SPLIT_negative_sampling_raw.lean",
+    "kind": "theorem",
+    "declaration": "negative_mass_bottom_le",
+    "statement": "theorem negative_mass_bottom_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | -(3 / 2) < \u03c1.val.im \u2227 \u03c1.val.im < -1}\n          (fun \u03c1 => (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d) *\n            \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (\u03c1.val.im : \u211d) * Complex.I)\u2016) \u03c1) \u2264\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) - Complex.I)\u2016 * (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_one_le",
+    "statement": "theorem positive_mass_window_one_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 1 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 3 / 2}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 2) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + Complex.I)\u2016 * (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_two_le",
+    "statement": "theorem positive_mass_window_two_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 3 / 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 2}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 2) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_three_le",
+    "statement": "theorem positive_mass_window_three_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 2) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_tail_le",
+    "statement": "theorem positive_mass_window_tail_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 4 < \u03c1.val.im}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 2) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_positive_mass_norm_sum_integral_stieltjes.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_error_bound",
+    "statement": "theorem zero_count_error_bound (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2203 c : \u211d, \u2200 t : \u211d, 1 \u2264 t \u2192\n      |(\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n          0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 \u03c1.im \u2264 t},\n          (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) + c -\n        t / (2 * \u03c0) * log ((q : \u211d) * t / (2 * \u03c0 * exp 1))| \u2264\n        0.15 * log ((q : \u211d) * t) + 3.389"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_high_half_le.lean",
+    "kind": "theorem",
+    "declaration": "high_half_low_part_le",
+    "statement": "theorem high_half_low_part_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 5 / 4 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 7 / 5}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 8) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          max (log ((q : \u211d) * t / (2 * \u03c0))) 0))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_high_half_le.lean",
+    "kind": "theorem",
+    "declaration": "high_half_high_part_le",
+    "statement": "theorem high_half_high_part_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 7 / 5 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 3 / 2}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 8) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          max (log ((q : \u211d) * t / (2 * \u03c0))) 0))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_high_half_le.lean",
+    "kind": "theorem",
+    "declaration": "high_half_weight_pos_part_le",
+    "statement": "theorem high_half_weight_pos_part_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          max (log ((q : \u211d) * t / (2 * \u03c0))) 0)) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_one_low_half_le",
+    "statement": "theorem positive_mass_window_one_low_half_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 1 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 5 / 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + Complex.I)\u2016 * (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_one_high_half_le",
+    "statement": "theorem positive_mass_window_one_high_half_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 5 / 4 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 3 / 2}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_low_half_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_one_low_half_lower_quarter_le",
+    "statement": "theorem positive_mass_window_one_low_half_lower_quarter_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 1 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 9 / 8}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 8) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0)))) +\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + Complex.I)\u2016 * (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_one_low_half_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_one_low_half_upper_quarter_le",
+    "statement": "theorem positive_mass_window_one_low_half_upper_quarter_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 9 / 8 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 5 / 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 8) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_three_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_three_lower_le",
+    "statement": "theorem positive_mass_window_three_lower_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hs : Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T} =>\n        Set.indicator {\u03c1 | 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1)) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 3}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 4) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_three_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_three_upper_le",
+    "statement": "theorem positive_mass_window_three_upper_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hs : Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T} =>\n        Set.indicator {\u03c1 | 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1)) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 3 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 4) * (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_two_low_window_le",
+    "statement": "theorem positive_mass_window_two_low_window_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 3 / 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 7 / 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_two_high_window_le",
+    "statement": "theorem positive_mass_window_two_high_window_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 7 / 4 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 2}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 4) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_low_window_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_two_low_window_low_half_le",
+    "statement": "theorem positive_mass_window_two_low_window_low_half_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 3 / 2 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 13 / 8}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 8) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_mass_window_two_low_window_le.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_window_two_low_window_high_half_le",
+    "statement": "theorem positive_mass_window_two_low_window_high_half_le (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d) (hT : 1 \u2264 T) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 13 / 8 < \u03c1.val.im \u2227 \u03c1.val.im \u2264 7 / 4}\n          (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / 8) * ((1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))))"
+  },
+  {
+    "file": "SPLIT_positive_sampling_raw.lean",
+    "kind": "theorem",
+    "declaration": "positive_mass_norm_sum_integral",
+    "statement": "theorem positive_mass_norm_sum_integral (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (\u03b4 T : \u211d) (hT : 1 \u2264 T)\n    (hlarge : 2 * \u03c0 * exp 2 \u2264 (q : \u211d) * T)\n    (hzeros : \u2200 s : \u2102, DirichletCharacter.LFunction \u03c7 s = 0 \u2192 0 < s.re \u2192 s.re < 1 \u2192\n      |s.im| \u2264 T \u2192 s.re = 1 / 2) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T},\n        Set.indicator {\u03c1 | 1 < \u03c1.val.im} (fun \u03c1 => \u2016mellinMassTerm \u03c7 \u03b4 \u03c1.val\u2016) \u03c1) \u2264\n      (1 / (2 * \u03c0)) * (\u222b t in (1 : \u211d)..T,\n        \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          log ((q : \u211d) * t / (2 * \u03c0))) +\n      (\u222b t in (1 : \u211d)..T,\n        \u2016deriv (gaussianMellin \u03b4) ((1 / 2 : \u2102) + (t : \u211d) * Complex.I)\u2016 *\n          (0.15 * log ((q : \u211d) * t) + 3.389)) +\n      \u2016gaussianMellin \u03b4 ((1 / 2 : \u2102) + Complex.I)\u2016 * (0.15 * log (q : \u211d) + 3.389)"
+  },
+  {
+    "file": "SPLIT_principal_log_weight_sq_short.lean",
+    "kind": "theorem",
+    "declaration": "logDeriv_zeta_left_short_le",
+    "statement": "theorem logDeriv_zeta_left_short_le (t : \u211d) (ht : |t| \u2264 2) :\n    \u2016logDeriv riemannZeta ((-1 / 2 : \u2102) + t * I)\u2016 \u2264 1.78"
+  },
+  {
+    "file": "SPLIT_principal_log_weight_tail_neg_digamma_envelope.lean",
+    "kind": "theorem",
+    "declaration": "tail_neg_digamma_stirling_five_half",
+    "statement": "theorem tail_neg_digamma_stirling_five_half (t : \u211d) :\n    \u2016Complex.digamma ((5 / 2 : \u2102) + t * I) -\n        (Complex.log ((5 / 2 : \u2102) + t * I) - 1 / (2 * ((5 / 2 : \u2102) + t * I)) -\n          1 / (12 * ((5 / 2 : \u2102) + t * I) ^ 2))\u2016 \u2264 2 / 9375"
+  },
+  {
+    "file": "SPLIT_principal_log_weight_tail_neg_digamma_envelope.lean",
+    "kind": "theorem",
+    "declaration": "tail_neg_digamma_main_term_envelope",
+    "statement": "theorem tail_neg_digamma_main_term_envelope (t : \u211d) (ht : 2 \u2264 |t|) :\n    \u2016Complex.log ((5 / 2 : \u2102) + t * I) - 1 / (2 * ((5 / 2 : \u2102) + t * I)) -\n          1 / (12 * ((5 / 2 : \u2102) + t * I) ^ 2) -\n        (((-1 / 2 : \u2102) + t * I)\u207b\u00b9 + ((1 / 2 : \u2102) + t * I)\u207b\u00b9 + ((3 / 2 : \u2102) + t * I)\u207b\u00b9)\u2016 +\n      2 / 9375 \u2264 Real.log |t| + 3 / 2"
+  },
+  {
+    "file": "SPLIT_residue_log_derivative_bound.lean",
+    "kind": "theorem",
+    "declaration": "log_derivative_norm_le",
+    "statement": "theorem log_derivative_norm_le {q : \u2115} [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2260 1) :\n    \u2016deriv (DirichletCharacter.LFunction \u03c7) 1 / DirichletCharacter.LFunction \u03c7 1\u2016 \u2264\n      2 * log q + 15.07017"
+  },
+  {
+    "file": "SPLIT_saddle_pair_expansion.lean",
+    "kind": "theorem",
+    "declaration": "leaf_saddle_expansion_at_s",
+    "statement": "theorem leaf_saddle_expansion_at_s (\u03b4 : \u211d) (s : \u2102) (h\u03b4 : \u03b4 \u2260 0)\n    (h\u03c30 : 0 \u2264 s.re) (h\u03c31 : s.re \u2264 1)\n    (h\u03c4 : max 100 (4 * \u03c0 ^ 2 * |\u03b4|) \u2264 |s.im|) :\n    \u2016gaussianMellin \u03b4 s\u2016 \u2264\n      2.1085 * exp (-BookE.E (|s.im| / (\u03c0 * \u03b4) ^ 2) * |s.im|) +\n        saddleRemainder \u03b4 s.im / 2"
+  },
+  {
+    "file": "SPLIT_saddle_pair_expansion.lean",
+    "kind": "theorem",
+    "declaration": "leaf_saddle_expansion_at_one_sub_s",
+    "statement": "theorem leaf_saddle_expansion_at_one_sub_s (\u03b4 : \u211d) (s : \u2102) (h\u03b4 : \u03b4 \u2260 0)\n    (h\u03c30 : 0 \u2264 s.re) (h\u03c31 : s.re \u2264 1)\n    (h\u03c4 : max 100 (4 * \u03c0 ^ 2 * |\u03b4|) \u2264 |s.im|) :\n    \u2016gaussianMellin \u03b4 (1 - s)\u2016 \u2264\n      2.1085 * exp (-BookE.E (|s.im| / (\u03c0 * \u03b4) ^ 2) * |s.im|) +\n        saddleRemainder \u03b4 s.im / 2"
+  },
+  {
+    "file": "SPLIT_strip_count_at_one_le_explicit.lean",
+    "kind": "theorem",
+    "declaration": "border_norm_logDeriv_le",
+    "statement": "theorem border_norm_logDeriv_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2200 u \u2208 RectangleBorder (\u27e8(-1/4 : \u211d), (-3/2 : \u211d)\u27e9 : \u2102) (\u27e8(5/4 : \u211d), (3/2 : \u211d)\u27e9 : \u2102),\n      \u2016logDeriv (fun s => if \u03c7 = 1 then DirichletCharacter.LFunctionTrivChar\u2081 q s\n        else DirichletCharacter.LFunction \u03c7 s) u\u2016 \u2264 0.5 * log q + 11.7"
+  },
+  {
+    "file": "SPLIT_strip_count_at_one_le_explicit.lean",
+    "kind": "theorem",
+    "declaration": "border_zero_free",
+    "statement": "theorem border_zero_free (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    \u2200 u \u2208 RectangleBorder (\u27e8(-1/4 : \u211d), (-3/2 : \u211d)\u27e9 : \u2102) (\u27e8(5/4 : \u211d), (3/2 : \u211d)\u27e9 : \u2102),\n      (if \u03c7 = 1 then DirichletCharacter.LFunctionTrivChar\u2081 q u\n        else DirichletCharacter.LFunction \u03c7 u) \u2260 0"
+  },
+  {
+    "file": "SPLIT_tail_mass_integral.lean",
+    "kind": "theorem",
+    "declaration": "mass_pointwise_envelope",
+    "statement": "theorem mass_pointwise_envelope (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d)\n    (hT : 100 \u2264 T) :\n    \u2200 \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|},\n      mellinMassTerm \u03c7 \u03b4 \u03c1.val \u2264\n        4.226 * (exp (-0.1598 * |\u03c1.val.im|) +\n          if \u03b4 = 0 then 0 else exp (-0.1065 * (|\u03c1.val.im| / (\u03c0 * |\u03b4|)) ^ 2))"
+  },
+  {
+    "file": "SPLIT_tail_mass_integral.lean",
+    "kind": "theorem",
+    "declaration": "exp_count_le_integral",
+    "statement": "theorem exp_count_le_integral (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d)\n    (hT : 100 \u2264 T) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} => exp (-0.1598 * |\u03c1.val.im|)) \u2227\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|}, exp (-0.1598 * |\u03c1.val.im|)) \u2264\n      expTailIntegral q T"
+  },
+  {
+    "file": "SPLIT_tail_mass_integral.lean",
+    "kind": "theorem",
+    "declaration": "gaussian_count_le_integral",
+    "statement": "theorem gaussian_count_le_integral (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (\u03b4 T : \u211d)\n    (hT : max (4 * \u03c0 ^ 2 * |\u03b4|) 100 \u2264 T) :\n    Summable (fun \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|} =>\n          if \u03b4 = 0 then 0 else exp (-0.1065 * (|\u03c1.val.im| / (\u03c0 * |\u03b4|)) ^ 2)) \u2227\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 T < |\u03c1.im|},\n          if \u03b4 = 0 then 0 else exp (-0.1065 * (|\u03c1.val.im| / (\u03c0 * |\u03b4|)) ^ 2)) \u2264\n      gaussianTailIntegral q \u03b4 T"
+  },
+  {
+    "file": "SPLIT_very_low_zero_count.lean",
+    "kind": "theorem",
+    "declaration": "strip_count_at_one_le_explicit",
+    "statement": "theorem strip_count_at_one_le_explicit (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    (\u2211' \u03c1 : {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 1},\n      (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1.val : \u211d)) \u2264\n    (1 / \u03c0) * log (q / (2 * \u03c0 * exp 1)) + 0.5 * log q + 17.7"
+  },
+  {
+    "file": "SPLIT_zero_count_endpoint_short.lean",
+    "kind": "theorem",
+    "declaration": "endpoint_strip_sum_le",
+    "statement": "theorem endpoint_strip_sum_le (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : 2 * \u03c0 \u2264 (q : \u211d)) :\n    (\u2211 \u03c1 \u2208 (ZeroCount1623.stripZeros_finite \u03c7 (2 * \u03c0 / q)).toFinset,\n        (ZeroCount1623.mult \u03c7 \u03c1 : \u211d)) \u2264\n      2 * ZeroCount1623.bookMain q (2 * \u03c0 / q) + 2 * ZeroCount1623.bookError q (2 * \u03c0 / q)"
+  },
+  {
+    "file": "SPLIT_zero_count_explicit_upper.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_short_height",
+    "statement": "theorem zero_count_short_height (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (t : \u211d) (ht : 1 \u2264 t) (hqt : q * t \u2264 2 * \u03c0) :\n    zeroCount \u03c7 t \u2264 0.5 * log (q * t) + 17.7 - (t / \u03c0) * log (2 * \u03c0 * exp 1)"
+  },
+  {
+    "file": "SPLIT_zero_count_explicit_upper.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_mid_height",
+    "statement": "theorem zero_count_mid_height (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (t : \u211d) (ht : 1 \u2264 t)\n    (hlo : 2 * \u03c0 \u2264 q * t) (hhi : q * t \u2264 2 * \u03c0 * exp 1) :\n    zeroCount \u03c7 t \u2264 0.5 * log (q * t) + 17.7 - t / \u03c0"
+  },
+  {
+    "file": "SPLIT_zero_count_explicit_upper.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_tall_height",
+    "statement": "theorem zero_count_tall_height (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (t : \u211d) (ht : 1 \u2264 t) (hqt : 2 * \u03c0 * exp 1 \u2264 q * t) :\n    zeroCount \u03c7 t \u2264 t / \u03c0 * log (q * t / (2 * \u03c0 * exp 1)) +\n      0.5 * log (q * t) + 17.7"
+  },
+  {
+    "file": "SPLIT_zero_count_mid_height.lean",
+    "kind": "theorem",
+    "declaration": "leaf_mid_zero_count_small",
+    "statement": "theorem leaf_mid_zero_count_small (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (t : \u211d) (ht : 1 \u2264 t)\n    (hlo : 2 * \u03c0 \u2264 q * t) (hhi : q * t \u2264 2 * \u03c0 * exp 1) :\n    zeroCount \u03c7 t \u2264 13"
+  },
+  {
+    "file": "SPLIT_zero_count_short_height.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_endpoint_short",
+    "statement": "theorem zero_count_endpoint_short (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) :\n    zeroCount \u03c7 (2 * \u03c0 / q) \u2264 0.5 * log (2 * \u03c0) + 17.7 - (2 / q) * log (2 * \u03c0 * exp 1)"
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_low.lean",
+    "kind": "theorem",
+    "declaration": "leaf_band_zero_count_at_top",
+    "statement": "theorem leaf_band_zero_count_at_top (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hq : q \u2264 23) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1 * exp 1 / (q : \u211d)) \u2264 13"
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_mid.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_tall_band_mid_large_conductor",
+    "statement": "theorem zero_count_tall_band_mid_large_conductor (q : \u2115) [NeZero q]\n    (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) (hq : 24 \u2264 q) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1 * exp 1 * exp 1 / q) \u2264 19.6"
+  },
+  {
+    "file": "SPLIT_zero_count_tall_band_mid_large_conductor.lean",
+    "kind": "theorem",
+    "declaration": "zero_count_beyond_two_pow_31",
+    "statement": "theorem zero_count_beyond_two_pow_31 (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q)\n    (h\u03c7 : \u03c7.IsPrimitive) (hQ : 2 ^ 31 < q) :\n    zeroCount \u03c7 (2 * \u03c0 * exp 1 * exp 1 * exp 1 / q) \u2264 19.6"
+  },
+  {
+    "file": "SPLIT_zero_multiplicity_subexponential.lean",
+    "kind": "theorem",
+    "declaration": "book_count_le_main_add_error",
+    "statement": "theorem book_count_le_main_add_error (q : \u2115) [NeZero q] (\u03c7 : DirichletCharacter \u2102 q) (T : \u211d)\n    (hT : 100 \u2264 T) :\n    ZeroCount1623.bookCount \u03c7 T \u2264 ZeroCount1623.bookMain q T + ZeroCount1623.bookError q T"
+  },
+  {
+    "file": "SPLIT_zero_multiplicity_subexponential.lean",
+    "kind": "theorem",
+    "declaration": "book_main_le_half_exp",
+    "statement": "theorem book_main_le_half_exp (q : \u2115) [NeZero q] (t : \u211d) (ht : 100 \u2264 t) :\n    ZeroCount1623.bookMain q (t + 1) \u2264 exp (0.6 * t) / 2"
+  },
+  {
+    "file": "SPLIT_zero_multiplicity_subexponential.lean",
+    "kind": "theorem",
+    "declaration": "book_error_le_half_exp",
+    "statement": "theorem book_error_le_half_exp (q : \u2115) [NeZero q] (t : \u211d) (ht : 100 \u2264 t) :\n    ZeroCount1623.bookError q (t + 1) \u2264 exp (0.6 * t) / 2"
+  },
+  {
+    "file": "ZeroCount1623.lean",
+    "kind": "theorem",
+    "declaration": "book_zero_count",
+    "statement": "theorem book_zero_count (\u03c7 : DirichletCharacter \u2102 q) (h\u03c7 : \u03c7.IsPrimitive) {T : \u211d} (hT : 1 \u2264 T) :\n    |bookCount \u03c7 T - bookMain q T| \u2264 bookError q T"
+  }
+]

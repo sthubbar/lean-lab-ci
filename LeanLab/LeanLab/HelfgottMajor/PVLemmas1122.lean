@@ -1,6 +1,6 @@
-import LeanLab.HelfgottMajor.PVAbsSinFourier1122
-import LeanLab.HelfgottMajor.PVCosLower1122
 import LeanLab.HelfgottMajor.PVSec4Core1122
+import LeanLab.HelfgottMajor.PVCosLower1122
+import LeanLab.HelfgottMajor.PVAbsSinFourier1122
 import Mathlib
 
 /-!
@@ -44,7 +44,7 @@ Standard, e.g. Gradshteyn and Ryzhik 1.444. Class MEDIUM. -/
 theorem abs_sin_fourier (t : ℝ) :
     HasSum (fun k : ℕ => 4 / π * (cos (2 * ((k : ℝ) + 1) * t) / (4 * ((k : ℝ) + 1) ^ 2 - 1)))
       (2 / π - |sin t|) := by
-  exact LeanLab.HelfgottMajor.PVAbsSinFourier1122.abs_sin_fourier t
+  exact PVAbsSinFourier1122.abs_sin_fourier t
 
 /-- The series `∑_{k ≥ 1} 1/(4k^2 - 1) = 1/2`, by telescoping
 `1/(4k^2-1) = (1/(2k-1) - 1/(2k+1))/2`; used to sum the Fourier coefficients in Pomerance's
@@ -81,7 +81,7 @@ Section 4 that produces the constant log 2 + O(1/n): for every real y and n ≥ 
 numerically the slack is about 1.5/n. Class HARD. -/
 theorem cos_partial_lower (y : ℝ) (n : ℕ) (hn : 1 ≤ n) :
     -(log 2 + 2 / n) ≤ ∑ j ∈ Icc 1 n, cos (j * y) / j := by
-  exact LeanLab.HelfgottMajor.PVCosLower1122.cos_partial_lower y n hn
+  exact PVCosLower1122.cos_partial_lower y n hn
 
 /-- Partial summation step of Pomerance Lemma 3: insert the Fourier series of |sin| into the
 sum over j, interchange the finite and infinite sums, and bound each cosine partial sum below.
@@ -135,6 +135,7 @@ theorem pomerance_lemma3 (x : ℝ) (n : ℕ) (hn : 1 ≤ n) :
   rw [e]; nlinarith
 
 
+
 /-- LEAF: Pomerance 2011 Section 4 after removal of the harmonic sum: for all real α, β and
 n ≥ 1, `∑_{m ≤ n} |cos mα - cos mβ|/m ≤ H_n + log 2 + 2/n`. At β = 0 the left side is
 `H_n - ∑ cos(mα)/m`, so this is sharp up to O(1/n) against `cos_partial_lower`; numerically the
@@ -142,7 +143,7 @@ slack equals that of `cos_partial_lower`. Class HARD. -/
 theorem sec4_core (α β : ℝ) (n : ℕ) (hn : 1 ≤ n) :
     ∑ m ∈ Icc 1 n, |cos (m * α) - cos (m * β)| / m ≤
       ∑ m ∈ Icc 1 n, (1 : ℝ) / m + (log 2 + 2 / n) := by
-  exact LeanLab.HelfgottMajor.PVSec4Core1122.sec4_core α β n hn
+  exact PVSec4Core1122.sec4_core α β n hn
 
 /-- Assembly: exactly the round one LEAF `PV420Split1122.pomerance_sec4`. -/
 theorem pomerance_sec4 (α β : ℝ) (n : ℕ) (hn : 1 ≤ n) :
@@ -152,6 +153,7 @@ theorem pomerance_sec4 (α β : ℝ) (n : ℕ) (hn : 1 ≤ n) :
   have h2 := harmonic_lt n hn
   have e : (3 : ℝ) / n = 1 / n + 2 / n := by ring
   rw [e]; linarith
+
 
 
 end LeanLab.HelfgottMajor.PVLemmas1122
@@ -166,15 +168,31 @@ end LeanLab.HelfgottMajor.PVLemmas1122
 #print axioms LeanLab.HelfgottMajor.PVLemmas1122.pomerance_sec4
 
 namespace LeanLab.HelfgottMajor.PVAbsSinFourier1122
+
 /-- The type of the proved theorem is exactly that of the LEAF in `PVLemmas1122`. -/
 example : type_of% @abs_sin_fourier =
     type_of% @LeanLab.HelfgottMajor.PVLemmas1122.abs_sin_fourier := rfl
+
 end LeanLab.HelfgottMajor.PVAbsSinFourier1122
 
 namespace LeanLab.HelfgottMajor.PVCosLower1122
+
 example : type_of% @cos_partial_lower = type_of% @PVLemmas1122.cos_partial_lower := rfl
+
+#print axioms log_calc
+#print axioms cos_partial_lower_Icc
+#print axioms cos_partial_lower
+#print axioms norm_one_sub_exp
+#print axioms series_value
+#print axioms cos_series_tendsto
+#print axioms dirichlet_cos_sum
+#print axioms abs_cos_sum_le
+#print axioms cos_tail_abs_le
+
 end LeanLab.HelfgottMajor.PVCosLower1122
 
 namespace LeanLab.HelfgottMajor.PVSec4Core1122
+
 example : type_of% @sec4_core = type_of% @LeanLab.HelfgottMajor.PVLemmas1122.sec4_core := rfl
+
 end LeanLab.HelfgottMajor.PVSec4Core1122
