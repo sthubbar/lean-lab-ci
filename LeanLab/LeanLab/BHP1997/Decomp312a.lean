@@ -5,7 +5,6 @@ The sealed leaf declarations are unchanged. The new assembly is CONDITIONAL.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Sifted312
-import LeanLab.BHP1997.DecompC165c
 import LeanLab.BHP1997.Decomp132
 import LeanLab.BHP1997.Decomp312c
 
@@ -106,7 +105,27 @@ theorem relative_of_window {ε : ℝ} (hε : 0 < ε) (hεu : ε < 1 / 10)
       K * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
     have he : (0.55 + 11 * ε / 12 : ℝ) = (11 / 20 + ε) - ε / 12 := by ring
     rw [he]
-    exact DecompC165c.power_saving_to_log_saving (by linarith) hA (by positivity)
+    have hδ : 0 < ε / 12 := by positivity
+    have hδA : 0 < ε / 12 / A := div_pos hδ hA
+    have hlog : 0 < Real.log x := Real.log_pos (by linarith)
+    have hlogpow : Real.log x ^ A ≤ K * x ^ (ε / 12) := by
+      calc
+        Real.log x ^ A ≤ (x ^ (ε / 12 / A) / (ε / 12 / A)) ^ A :=
+          Real.rpow_le_rpow (Real.log_nonneg (by linarith))
+            (Real.log_le_rpow_div hxp.le hδA) hA.le
+        _ = K * x ^ (ε / 12) := by
+          dsimp [K]
+          rw [Real.div_rpow (by positivity) hδA.le, ← Real.rpow_mul hxp.le,
+            div_mul_cancel₀ (ε / 12) (ne_of_gt hA), Real.rpow_neg hδA.le A]
+          ring
+    rw [Real.rpow_neg hlog.le A, ← div_eq_mul_inv,
+      le_div_iff₀ (Real.rpow_pos_of_pos hlog A)]
+    calc
+      x ^ ((11 / 20 + ε) - ε / 12) * Real.log x ^ A ≤
+          x ^ ((11 / 20 + ε) - ε / 12) * (K * x ^ (ε / 12)) :=
+        mul_le_mul_of_nonneg_left hlogpow (by positivity)
+      _ = K * x ^ (11 / 20 + ε) := by
+        rw [mul_left_comm, ← Real.rpow_add hxp, sub_add_cancel]
   have hbound (y : ℝ) (hy0 : 0 ≤ y) (hyu : y ≤ 2 * x ^ (11 / 20 + ε)) :
       ‖∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊,
         ((a x k : ℂ) * χ (k : ZMod q) - referenceAverage a x χ)‖ ≤

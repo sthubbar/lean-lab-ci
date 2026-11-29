@@ -12,95 +12,12 @@ and the PROVED kernel bound `DQLeaf518Split.lemma29_ineq_six`.
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
+import LeanLab.BHP1997.Harman712
 
 namespace LeanLab.BHP1997.DQLeaf518HarmanMeanS129
 open Classical Complex DecompC165b LowerShortC165
 open scoped BigOperators
 open MeasureTheory
-
-/-- LEAF: page 44, the display after 5.4 before the kernel bound, class HARD, CITED variant of
-[8] Harman 1982 Lemma 2 p. 339. P0069 Baker Harman Pintz 1997: for `y > 0` one has
-`(y+yz)^s - y^s = y^(1/2) y^(it) ((1+z)^s - 1)`, and after `y = e^v`, `dy ≤ 3Y dv`, a finite range
-Plancherel inequality in `v` over `[log(Y/2), log 3Y]` gives that the mean square over
-`y ∈ [Y/2, 3Y]` of the Perron integral is `≪ Y^2 ∫_{-Y}^{Y} |G(1/2+it, χ)|^2 |((1+z)^s - 1)/s|^2 dt`,
-with `(1+z)^s = e^(s log(1+z))`. -/
-theorem leaf_harman_plancherel (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
-    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
-        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
-        ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
-          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-            ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-                ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
-                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
-            K * (x ^ (11 / 20 + ε)) ^ 2 *
-              (∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-                ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 *
-                  (‖Complex.exp ((1 / 2 + t * I) * (Real.log (1 + z) : ℝ)) - 1‖ ^ 2 /
-                    ‖(1 / 2 + t * I : ℂ)‖ ^ 2)) := by
-  sorry
-
-/-- Page 3, the definition of Q: `Q ≤ Y^(1/16)` when `Y ≥ 1`. Same proof as
-`DecompC165b.sieveQ_le_sixteenth_power`, outside this file's import closure. PROVED. -/
-theorem sieveQ_le_sixteenth518 {ε x : ℝ} (hY : 1 ≤ x ^ (11 / 20 + ε)) :
-    (sieveQ ε x : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ) := by
-  have hY0 : 0 ≤ x ^ (11 / 20 + ε) := by linarith
-  unfold sieveQ
-  calc
-    _ ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 :=
-      Nat.floor_le (by positivity)
-    _ ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) :=
-      div_le_self (by positivity) (by norm_num)
-    _ = (x ^ (11 / 20 + ε)) ^ ((1 / 16 : ℝ) - 1 / 10 ^ 5) := by
-      rw [← Real.rpow_mul hY0]
-      congr 1
-      norm_num
-    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
-
-/-- For `x ≥ 65536` the window parameter satisfies `6 q Q ≤ Y`, so `z ≤ 1` in the range of
-1.9. PROVED. -/
-theorem six_qQ_le_Y {ε x : ℝ} (hε : 0 < ε) (hx : 65536 ≤ x) {q : ℕ} (hqQ : q ≤ sieveQ ε x) :
-    6 * (q : ℝ) * sieveQ ε x ≤ x ^ (11 / 20 + ε) := by
-  have hx1 : (1 : ℝ) ≤ x := by linarith
-  have hYge : x ^ (1 / 2 : ℝ) ≤ x ^ (11 / 20 + ε) :=
-    Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
-  have hsq : (256 : ℝ) ≤ x ^ (1 / 2 : ℝ) := by
-    rw [← Real.sqrt_eq_rpow]
-    exact Real.le_sqrt_of_sq_le (by nlinarith)
-  set Y := x ^ (11 / 20 + ε) with hYdef
-  have hY : (256 : ℝ) ≤ Y := le_trans hsq hYge
-  have hY0 : 0 ≤ Y := by linarith
-  have hQ := sieveQ_le_sixteenth518 (ε := ε) (x := x) (by linarith)
-  set u := Y ^ (1 / 16 : ℝ) with hu
-  have hu0 : 0 ≤ u := Real.rpow_nonneg hY0 _
-  have hu16 : u ^ 16 = Y := by
-    rw [hu, ← Real.rpow_natCast, ← Real.rpow_mul hY0]; norm_num
-  have hu2 : 2 ≤ u ^ 2 := by
-    by_contra h
-    rw [not_le] at h
-    have : (u ^ 2) ^ 8 < 2 ^ 8 := pow_lt_pow_left₀ h (by positivity) (by norm_num)
-    rw [← pow_mul] at this
-    norm_num at this
-    linarith
-  have hq : (q : ℝ) ≤ sieveQ ε x := by exact_mod_cast hqQ
-  have hq0 : (0 : ℝ) ≤ q := by positivity
-  have hqQ2 : (q : ℝ) * sieveQ ε x ≤ u ^ 2 := by
-    calc (q : ℝ) * sieveQ ε x ≤ (sieveQ ε x : ℝ) * sieveQ ε x :=
-          mul_le_mul_of_nonneg_right hq (by positivity)
-      _ ≤ u * u := mul_le_mul hQ hQ (by positivity) hu0
-      _ = u ^ 2 := by ring
-  have h8 : 6 * u ^ 2 ≤ u ^ 16 := by
-    have hv : 2 ≤ u ^ 2 := hu2
-    have : u ^ 16 = u ^ 2 * (u ^ 2) ^ 7 := by ring
-    rw [this]
-    have h7 : (2 : ℝ) ^ 7 ≤ (u ^ 2) ^ 7 := pow_le_pow_left₀ (by norm_num) hv 7
-    nlinarith
-  nlinarith
 
 /-- P0069 page 44, PROVED from `leaf_harman_plancherel` and the PROVED kernel bound
 `DQLeaf518Split.lemma29_ineq_six`: exactly the statement of

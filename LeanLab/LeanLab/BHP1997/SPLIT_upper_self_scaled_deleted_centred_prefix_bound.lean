@@ -20,6 +20,7 @@ This file adds no definition and edits no existing file. AI wrote the Lean code.
 Binary Goldbach is OPEN.
 -/
 import LeanLab.BHP1997.SPLIT_upper_self_scaled_principal_centred_prefix_bound
+import LeanLab.BHP1997.S146RepeatedPrime
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -603,6 +604,7 @@ theorem upper_self_scaled_deleted_repeated_prime_bound
         have h2 : 0 ≤ (x ^ (11 / 20 + ε)) ^ (1 - upperC1 ε) := hY
         have h3 : (0:ℝ) ≤ |B| * |C| + 1 := by positivity
         nlinarith [mul_nonneg h1 h2, mul_nonneg h3 h2, mul_nonneg (abs_nonneg B) (abs_nonneg C)]
+
 
 
 /-- LEAF: the main part of the deleted density of P0069 page 53, the set E not covered by

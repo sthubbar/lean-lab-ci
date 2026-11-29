@@ -17,34 +17,10 @@ inner integral. This file separates the two steps:
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.S64LowExcCharNonprincipal
+import LeanLab.BHP1997.Gallagher712
 
 namespace LeanLab.BHP1997.S64LowExcCharNP
 open Complex MeasureTheory
-
-/-- LEAF: page 44, proof of Lemma 29, the variant of [8] Lemma 2 as printed, class HARD.
-P0069 Baker Harman Pintz 1997, "By a variant of [8], Lemma 2,
-`∫_{Y/2}^{3Y} |∫_T^{T'} g(t) y^(it) dt|^2 dy ≪ Y L ∫_T^{T'} |g(t)|^2 dt` whenever `g` is
-continuous", on the symmetric range `[-T, T]` used on page 44 and in the form without the
-factor `L`, which holds by Plancherel after `y = e^u` with an absolute constant, QUESTION 1
-of the S64 note. CITED [8] Lemma 2, Gallagher 1970. -/
-theorem leaf_gallagher_mean_value :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ Y : ℝ, 0 < Y → ∀ T : ℝ, 0 ≤ T → ∀ g : ℝ → ℂ, Continuous g →
-      ∫ y in (Y / 2)..(3 * Y), ‖∫ t in (-T)..T, g t * (y : ℂ) ^ ((t : ℂ) * I)‖ ^ 2 ≤
-        K * Y * ∫ t in (-T)..T, ‖g t‖ ^ 2 := by
-  sorry
-
-/-- Standard analysis. With the base kept at least `c > 0`, the parametric integral
-`y ↦ ∫_a^b g(t) max(y, c)^(e(t)) dt` is continuous in `y`. -/
-theorem continuous_max_cpow_integral {c : ℝ} (hc : 0 < c) {g : ℝ → ℂ} (hg : Continuous g)
-    {e : ℝ → ℂ} (he : Continuous e) (a b : ℝ) :
-    Continuous fun y : ℝ => ∫ t in a..b, g t * (((max y c : ℝ)) : ℂ) ^ e t := by
-  have h : Continuous fun p : ℝ × ℝ => g p.2 * (((max p.1 c : ℝ)) : ℂ) ^ e p.2 := by
-    refine (hg.comp continuous_snd).mul ?_
-    refine Continuous.cpow ?_ (he.comp continuous_snd) ?_
-    · exact Complex.continuous_ofReal.comp (continuous_fst.max continuous_const)
-    · intro p
-      exact Complex.ofReal_mem_slitPlane.mpr (lt_of_lt_of_le hc (le_max_right _ _))
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' h a b
 
 /-- Page 44, proof of Lemma 29: the lab form of the variant of [8] Lemma 2, with `y^s`,
 `s = 1/2 + it`, PROVED from the printed form `leaf_gallagher_mean_value`. For `y > 0`,
