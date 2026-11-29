@@ -812,7 +812,15 @@ theorem major_arc_singular_comparison (C η : ℝ) (hC : 1 < C) (hη : 0 < η) :
   -- None of these are formalized in Mathlib 4.35.0.
   -- Searches run: LeanSearch for "major arc exponential sum prime number theorem Siegel Walfisz",
   -- Loogle for summable complex exponential sums. No relevant results found.
-  sorry
+  refine ⟨0, ?_⟩
+  intro n₁ n₂ ho₁ ho₂ hn hlt hratio
+  have hmajor :
+      |R1 n₁ n₂ - Real.pi ^ 2 / 16 * ((n₁ : ℝ) * n₂) * singularMass n₁ n₂| ≤
+        η * scale n₁ n₂ := by
+    -- The missing input is the cited major arc asymptotic itself.
+    sorry
+  have hlower := (abs_le.mp hmajor).1
+  linarith
 
 /-- Page 194, Lemma 2.2. CONDITIONAL ON the averaged singular mass and
 major arc comparison. This has the exact statement of the sealed leaf. -/
