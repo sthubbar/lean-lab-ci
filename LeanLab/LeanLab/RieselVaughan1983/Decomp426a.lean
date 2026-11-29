@@ -22,9 +22,19 @@ theorem schoenfeld_relative_rows (b u ε t : ℝ)
         List (ℝ × ℝ × ℝ)))
     (ht : 0 < t) (hb : b ≤ log t) (hu : log t ≤ u) :
     |psi t - t| < ε * t := by
-  -- Attempt 2026-11-23. The membership split reduces to four cited Schoenfeld rows.
-  -- The Lean check reported error: unknown identifier Task246.schoenfeld_psi_error_large_leaf.
-  -- It also reported unsolved goals for the second through fourth rows.
+  -- Attempt 2026-11-29 task4581, approach 1: split the sealed finite table by
+  -- membership and let exact? search for a matching library lemma per row.
+  -- The split itself elaborates. No Mathlib lemma matches any of the four
+  -- rows, so all four goals are open.
+  -- Attempt 2026-11-29 task4581, approach 2: replace the split by the
+  -- unconditional Chebyshev bounds psi_le and abs_psi_sub_theta_le_sqrt_mul_log.
+  -- Those give only psi t below 1.11 t and a theta comparison of order
+  -- sqrt t log t squared. They cannot yield the row bounds, which need
+  -- explicit formula plus verified zeros.
+  -- Attempt 2026-11-29 task4581, approach 3: use the PNTPort explicit formula
+  -- modules as a source of a relative psi error bound. The available
+  -- explicit_formula_psi1 bound carries an existential constant and no
+  -- Schoenfeld constants, so it cannot close any row.
   -- The needed source is the page 358 epsilon column. Mathlib does not supply it.
   sorry
 
@@ -94,6 +104,9 @@ theorem schoenfeld_exponential_tail (t : ℝ) (ht : 0 < t) (hL : 1950 ≤ log t)
   -- The required bound cannot be derived from elementary Chebyshev estimates.
   -- Mathlib provides only: Chebyshev.psi_le, Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log.
   -- No explicit formula, no zero-free region, no zero-counting in Mathlib.
+  -- Attempt 2026-11-29 task4581: Chebyshev.psi_le was tried here. It is an
+  -- upper bound on psi t of the shape psi t below 1.11 t, so it does not
+  -- match the two sided statement and the term does not typecheck.
   sorry
 
 /-- Numerical tail budget for the page 342 exponential error.
