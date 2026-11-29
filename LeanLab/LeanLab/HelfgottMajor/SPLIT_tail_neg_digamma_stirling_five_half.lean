@@ -230,7 +230,97 @@ display 4.10 with DLMF 5.9.13: for `x > 0`,
 series or two derivative comparisons. -/
 theorem binet_kernel_abs_le (x : ℝ) (hx : 0 < x) :
     |1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12| ≤ x ^ 3 / 720 := by
-  sorry
+  have step (f g : ℝ → ℝ) (hd : ∀ y, HasDerivAt f (g y) y)
+      (h0 : f 0 = 0) (hg : ∀ y, 0 ≤ y → 0 ≤ g y) : ∀ y, 0 ≤ y → 0 ≤ f y := by
+    have hm : MonotoneOn f (Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici 0)
+      (fun y _ => (hd y).continuousAt.continuousWithinAt)
+      (fun y _ => (hd y).differentiableAt.differentiableWithinAt)
+      (fun y hy => by rw [(hd y).deriv]; exact hg y (interior_subset hy))
+    intro y hy
+    simpa only [h0] using hm (by simp) hy hy
+  let u0 : ℝ → ℝ := fun y => (12 + (-6) * y + (1) * y ^ 2) * Real.exp y - (12 + (6) * y + (1) * y ^ 2)
+  let u1 : ℝ → ℝ := fun y => (6 + (-4) * y + (1) * y ^ 2) * Real.exp y - (6 + (2) * y)
+  let u2 : ℝ → ℝ := fun y => (2 + (-2) * y + (1) * y ^ 2) * Real.exp y - (2)
+  let u3 : ℝ → ℝ := fun y => ((1) * y ^ 2) * Real.exp y - (0 : ℝ)
+  have ud0 (y : ℝ) : HasDerivAt u0 (u1 y) y := by
+    convert (((((hasDerivAt_const y (12 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (-6))).add (((hasDerivAt_id y).pow 2).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub (((hasDerivAt_const y (12 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (6))).add (((hasDerivAt_id y).pow 2).const_mul (1)))) using 1 <;>
+      simp only [u0, u1, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have ud1 (y : ℝ) : HasDerivAt u1 (u2 y) y := by
+    convert (((((hasDerivAt_const y (6 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (-4))).add (((hasDerivAt_id y).pow 2).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub ((hasDerivAt_const y (6 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (2)))) using 1 <;>
+      simp only [u1, u2, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have ud2 (y : ℝ) : HasDerivAt u2 (u3 y) y := by
+    convert (((((hasDerivAt_const y (2 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (-2))).add (((hasDerivAt_id y).pow 2).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub (hasDerivAt_const y (2 : ℝ))) using 1 <;>
+      simp only [u2, u3, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have un3 : ∀ y, 0 ≤ y → 0 ≤ u3 y := by
+    intro y hy
+    simp only [u3, sub_zero]
+    positivity
+  have un2 : ∀ y, 0 ≤ y → 0 ≤ u2 y :=
+    step _ _ ud2 (by norm_num [u2]) un3
+  have un1 : ∀ y, 0 ≤ y → 0 ≤ u1 y :=
+    step _ _ ud1 (by norm_num [u1]) un2
+  have un0 : ∀ y, 0 ≤ y → 0 ≤ u0 y :=
+    step _ _ ud0 (by norm_num [u0]) un1
+  let v0 : ℝ → ℝ := fun y => (-720 + (360) * y + (-60) * y ^ 2 + (1) * y ^ 4) * Real.exp y - (-720 + (-360) * y + (-60) * y ^ 2 + (1) * y ^ 4)
+  let v1 : ℝ → ℝ := fun y => (-360 + (240) * y + (-60) * y ^ 2 + (4) * y ^ 3 + (1) * y ^ 4) * Real.exp y - (-360 + (-120) * y + (4) * y ^ 3)
+  let v2 : ℝ → ℝ := fun y => (-120 + (120) * y + (-48) * y ^ 2 + (8) * y ^ 3 + (1) * y ^ 4) * Real.exp y - (-120 + (12) * y ^ 2)
+  let v3 : ℝ → ℝ := fun y => ((24) * y + (-24) * y ^ 2 + (12) * y ^ 3 + (1) * y ^ 4) * Real.exp y - ((24) * y)
+  let v4 : ℝ → ℝ := fun y => (24 + (-24) * y + (12) * y ^ 2 + (16) * y ^ 3 + (1) * y ^ 4) * Real.exp y - (24)
+  let v5 : ℝ → ℝ := fun y => ((60) * y ^ 2 + (20) * y ^ 3 + (1) * y ^ 4) * Real.exp y - (0 : ℝ)
+  have vd0 (y : ℝ) : HasDerivAt v0 (v1 y) y := by
+    convert ((((((hasDerivAt_const y (-720 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (360))).add (((hasDerivAt_id y).pow 2).const_mul (-60))).add (((hasDerivAt_id y).pow 4).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub ((((hasDerivAt_const y (-720 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (-360))).add (((hasDerivAt_id y).pow 2).const_mul (-60))).add (((hasDerivAt_id y).pow 4).const_mul (1)))) using 1 <;>
+      simp only [v0, v1, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have vd1 (y : ℝ) : HasDerivAt v1 (v2 y) y := by
+    convert (((((((hasDerivAt_const y (-360 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (240))).add (((hasDerivAt_id y).pow 2).const_mul (-60))).add (((hasDerivAt_id y).pow 3).const_mul (4))).add (((hasDerivAt_id y).pow 4).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub (((hasDerivAt_const y (-360 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (-120))).add (((hasDerivAt_id y).pow 3).const_mul (4)))) using 1 <;>
+      simp only [v1, v2, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have vd2 (y : ℝ) : HasDerivAt v2 (v3 y) y := by
+    convert (((((((hasDerivAt_const y (-120 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (120))).add (((hasDerivAt_id y).pow 2).const_mul (-48))).add (((hasDerivAt_id y).pow 3).const_mul (8))).add (((hasDerivAt_id y).pow 4).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub ((hasDerivAt_const y (-120 : ℝ)).add (((hasDerivAt_id y).pow 2).const_mul (12)))) using 1 <;>
+      simp only [v2, v3, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have vd3 (y : ℝ) : HasDerivAt v3 (v4 y) y := by
+    convert (((((((hasDerivAt_const y (0 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (24))).add (((hasDerivAt_id y).pow 2).const_mul (-24))).add (((hasDerivAt_id y).pow 3).const_mul (12))).add (((hasDerivAt_id y).pow 4).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub ((hasDerivAt_const y (0 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (24)))) using 1 <;>
+      simp only [v3, v4, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have vd4 (y : ℝ) : HasDerivAt v4 (v5 y) y := by
+    convert (((((((hasDerivAt_const y (24 : ℝ)).add (((hasDerivAt_id y).pow 1).const_mul (-24))).add (((hasDerivAt_id y).pow 2).const_mul (12))).add (((hasDerivAt_id y).pow 3).const_mul (16))).add (((hasDerivAt_id y).pow 4).const_mul (1))).mul (Real.hasDerivAt_exp y)).sub (hasDerivAt_const y (24 : ℝ))) using 1 <;>
+      simp only [v4, v5, Pi.add_apply, Pi.pow_apply, id_eq] <;>
+      first | (apply funext; intro z; simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, Pi.pow_apply, id_eq]; ring) | ring
+  have vn5 : ∀ y, 0 ≤ y → 0 ≤ v5 y := by
+    intro y hy
+    simp only [v5, sub_zero]
+    positivity
+  have vn4 : ∀ y, 0 ≤ y → 0 ≤ v4 y :=
+    step _ _ vd4 (by norm_num [v4]) vn5
+  have vn3 : ∀ y, 0 ≤ y → 0 ≤ v3 y :=
+    step _ _ vd3 (by norm_num [v3]) vn4
+  have vn2 : ∀ y, 0 ≤ y → 0 ≤ v2 y :=
+    step _ _ vd2 (by norm_num [v2]) vn3
+  have vn1 : ∀ y, 0 ≤ y → 0 ≤ v1 y :=
+    step _ _ vd1 (by norm_num [v1]) vn2
+  have vn0 : ∀ y, 0 ≤ y → 0 ≤ v0 y :=
+    step _ _ vd0 (by norm_num [v0]) vn1
+  have hu := un0 x hx.le
+  have hv := vn0 x hx.le
+  dsimp [u0] at hu
+  dsimp [v0] at hv
+  have he : 0 < Real.exp x - 1 := sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)
+  rw [abs_le]
+  constructor
+  · have hden : 0 < 720 * x * (Real.exp x - 1) := by positivity
+    apply (mul_le_mul_iff_left₀ hden).mp
+    field_simp [hx.ne', he.ne']
+    nlinarith
+  · have hden : 0 < 12 * x * (Real.exp x - 1) := by positivity
+    have hn : 1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12 ≤ 0 := by
+      apply (mul_le_mul_iff_left₀ hden).mp
+      field_simp [hx.ne', he.ne']
+      nlinarith
+    exact hn.trans (by positivity)
 
 /-- The Laplace integral of the kernel bound on the line of real part five halves:
 `∫_0^∞ x^3/720 e^{-(5/2)x} dx = Γ(4)/(720 (5/2)^4) = 2/9375`. -/

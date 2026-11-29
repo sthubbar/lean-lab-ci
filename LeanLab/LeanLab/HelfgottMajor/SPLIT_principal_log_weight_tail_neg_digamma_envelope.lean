@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_tail_neg_digamma_stirling_five_half
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_sq_long
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos
 
@@ -685,7 +686,7 @@ theorem tail_neg_digamma_stirling_five_half (t : ℝ) :
     ‖Complex.digamma ((5 / 2 : ℂ) + t * I) -
         (Complex.log ((5 / 2 : ℂ) + t * I) - 1 / (2 * ((5 / 2 : ℂ) + t * I)) -
           1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2))‖ ≤ 2 / 9375 := by
-  sorry
+  exact tail_neg_digamma_stirling_five_half_of_leaves t
 
 /-- LEAF: the elementary envelope closing the gamma factor step of P0014 page 34 display
 4.10 on the line of real part minus one half. With `s = -1/2 + it` and `w = s + 3`, the

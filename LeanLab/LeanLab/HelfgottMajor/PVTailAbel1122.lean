@@ -1,6 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PV420Split1122
-import LeanLab.HelfgottMajor.PVEvenTrunc1122
+import LeanLab.HelfgottMajor.PVGauss719
 
 /-!
 Route burst S75, burst-20261122, tag cot-tail. Shared pieces of the truncation error in

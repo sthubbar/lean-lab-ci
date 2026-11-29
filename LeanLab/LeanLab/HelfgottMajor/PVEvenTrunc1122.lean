@@ -1,5 +1,6 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVCases1122
+import LeanLab.HelfgottMajor.PVCotBasic719
+import LeanLab.HelfgottMajor.PVCotTail1122
 import LeanLab.HelfgottMajor.PVEvenPolya1122
 
 /-!
@@ -26,21 +27,9 @@ namespace LeanLab.HelfgottMajor.PVEvenTrunc1122
 
 open Real Finset
 
-/-- Frolenkov display 13 for χ⁻¹: `|τ(χ⁻¹)| = √q` for χ primitive. PROVED. -/
-theorem norm_gauss_inv {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) :
-    ‖gaussSum χ⁻¹ ZMod.stdAddChar‖ = sqrt q :=
-  LeanLab.HelfgottMajor.PV420Split1122.norm_gauss
-    (LeanLab.HelfgottMajor.PVEvenPolya1122.isPrimitive_inv hχ)
 
-/-- The elementary bound used in the head step, Frolenkov display 17: for 0 < y < π/2,
-`0 < cot y ≤ 1/y`, from y < tan y. PROVED. -/
-theorem cot_pos_le_inv {y : ℝ} (h0 : 0 < y) (h1 : y < π / 2) : 0 < cot y ∧ cot y ≤ 1 / y := by
-  have ht := tan_pos_of_pos_of_lt_pi_div_two h0 h1
-  have hl := lt_tan h0 h1
-  have hc : cot y = 1 / tan y := by
-    rw [cot_eq_cos_div_sin, tan_eq_sin_div_cos, one_div_div]
-  rw [hc]
-  exact ⟨one_div_pos.mpr ht, one_div_le_one_div_of_le h0 hl.le⟩
+
+
 
 /-- The closed form of the paired geometric inner sum inside `cot_identity`, Frolenkov display 17
 before truncation: for sin φ ≠ 0, `2 ∑_{m<K} cos(2mφ) = 1 - cos(2Kφ) + sin(2Kφ) cot φ`; with
@@ -302,7 +291,7 @@ theorem cot_tail {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
           (2 * sqrt q) + 1 / 2 ≤
         1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -
           2 / π ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H) := by
-  sorry
+  exact PVCotTail1122.cot_tail χ hχ hq heven
 
 /-- From the exact identity and `|τ(χ⁻¹)| = √q`: `|S(K)| ≤ |∑_h …|/(2√q) + 1/2`. PROVED from the
 LEAF `cot_identity`. -/
@@ -364,8 +353,7 @@ theorem even_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   rw [add_div] at hdiv
   linarith
 
-example : type_of% @even_truncated =
-    type_of% @LeanLab.HelfgottMajor.PVCases1122.even_truncated := rfl
+
 
 end LeanLab.HelfgottMajor.PVEvenTrunc1122
 

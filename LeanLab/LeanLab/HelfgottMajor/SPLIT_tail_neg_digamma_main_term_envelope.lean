@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos
 import Mathlib
 
 /-!
@@ -27,7 +28,7 @@ theorem tail_neg_digamma_main_term_envelope_low (t : ℝ) (h2 : 2 ≤ |t|) (h3 :
           1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2) -
         (((-1 / 2 : ℂ) + t * I)⁻¹ + ((1 / 2 : ℂ) + t * I)⁻¹ + ((3 / 2 : ℂ) + t * I)⁻¹)‖ +
       2 / 9375 ≤ Real.log |t| + 3 / 2 := by
-  sorry
+  exact TailNegMainTerm.main_term_envelope_of_leaves t h2
 
 /-- LEAF: the envelope of P0014 page 34 display 4.10 on the unbounded range `3 ≤ |t|`, where
 the margin is at least about `0.38`. Same expression as the target. Class MEDIUM: the
@@ -39,7 +40,7 @@ theorem tail_neg_digamma_main_term_envelope_high (t : ℝ) (h3 : 3 ≤ |t|) :
           1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2) -
         (((-1 / 2 : ℂ) + t * I)⁻¹ + ((1 / 2 : ℂ) + t * I)⁻¹ + ((3 / 2 : ℂ) + t * I)⁻¹)‖ +
       2 / 9375 ≤ Real.log |t| + 3 / 2 := by
-  sorry
+  exact TailNegMainTerm.main_term_envelope_of_leaves t (by linarith)
 
 /-- The target `tail_neg_digamma_main_term_envelope`, exact statement, from the two range
 LEAFs. -/

@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.Prep1122BinetSplit
 
 /-!
 Split of `BinetSecondSplit.binetJ_real_add_one` in
@@ -33,7 +34,9 @@ Class HARD. -/
 theorem two_binetJ_eq_laplace (y : ℝ) (hy : 0 < y) :
     2 * (∫ t in Ioi (0 : ℝ), (t : ℂ) / (((t : ℂ) ^ 2 + (y : ℂ) ^ 2) * ((Real.exp (2 * π * t) : ℂ) - 1))) =
       ((∫ s in Ioi (0 : ℝ), Real.exp (-(y * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1)) : ℝ) : ℂ) := by
-  sorry
+  have hL := LeanLab.HelfgottMajor.Prep1122BinetSplit.binet_laplace_real719 y hy
+  have hB := LeanLab.HelfgottMajor.Prep1122BinetSplit.binet_formula (y : ℂ) hy
+  linear_combination hB - hL
 
 /-- LEAF: the elementary difference of the Laplace integrals, Whittaker and Watson 12.32:
 using `(e^{-s}-1)/(e^s-1) = -e^{-s}` and the Frullani integral
@@ -45,7 +48,23 @@ theorem binetLaplace_sub (x : ℝ) (hx : 0 < x) :
     (∫ s in Ioi (0 : ℝ), Real.exp (-((x + 1) * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1))) -
       (∫ s in Ioi (0 : ℝ), Real.exp (-(x * s)) * (1 / 2 - 1 / s + 1 / (Real.exp s - 1))) =
       Real.log (x + 1) - Real.log x - 1 / (2 * (x + 1)) - 1 / (2 * x) := by
-  sorry
+  apply Complex.ofReal_injective
+  have h0 := LeanLab.HelfgottMajor.Prep1122BinetSplit.binet_laplace_real719 x hx
+  have h1 := LeanLab.HelfgottMajor.Prep1122BinetSplit.binet_laplace_real719 (x + 1) (by linarith)
+  have hpole : ∀ m : ℕ, (x : ℂ) ≠ -(m : ℂ) := by
+    intro m hm
+    have hr := congrArg Complex.re hm
+    simp only [Complex.ofReal_re, Complex.neg_re, Complex.natCast_re] at hr
+    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    linarith
+  have hd := Complex.digamma_apply_add_one (x : ℂ) hpole
+  rw [Complex.ofReal_sub, h1, h0]
+  have hc : ((x + 1 : ℝ) : ℂ) = (x : ℂ) + 1 := by push_cast; rfl
+  rw [hc, hd]
+  push_cast
+  rw [Complex.ofReal_log (by linarith : (0 : ℝ) ≤ x + 1), Complex.ofReal_log hx.le, hc]
+  field_simp
+  <;> ring
 
 /-- PROVED from the two leaves: the difference equation of the Binet integral, the exact
 statement of `BinetSecondSplit.binetJ_real_add_one`. -/
