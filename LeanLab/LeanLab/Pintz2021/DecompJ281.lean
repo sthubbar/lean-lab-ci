@@ -143,7 +143,23 @@ theorem leaf_221 :
           ∀ m : ℕ, ∀ U : ℝ, X / 4 ≤ m → (m : ℝ) ≤ X / 2 → 2 ≤ U → U ≤ Real.sqrt X →
             ‖mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m -
               mainTermTruncatedPrime (excSet H (Real.sqrt X) P X) Sg' ε X P U m‖ ≤
-              C * (Sing m * X * Real.log U / Real.sqrt U) := by sorry
+              C * (Sing m * X * Real.log U / Real.sqrt U) := by
+  classical
+  -- Pintz's Theorem 1 (displays 2.21, 2.22) for the prime difference version.
+  -- The analytic bounds (Pin1, arXiv 1804.05561, pp. 33-37, displays 10.5 to 10.27)
+  -- are not available in the lab. All existing machinery is CONDITIONAL on unproved Props.
+  -- State1581.Theorem1_220 is a Prop definition without proof and concerns the sum version
+  -- (R1maj, mainTerm, singPartial), not the difference version (R1majPrime, mainTermPrime,
+  -- singPartialPrime) used here. The missing results are:
+  --   (1) Convergence of singPartialPrime at positive frequencies
+  --   (2) Main term bound: ‖R1majPrime - mainTermPrime‖ ≤ C*(Sing*m*X*exp(-c*H) + X^(1-ε))
+  --   (3) Truncation bound: ‖mainTermPrime - mainTermTruncatedPrime‖ ≤ C*Sing*m*X*log U/√U
+  --   (4) Finiteness of excSet at the chosen level P
+  use 1 / 9
+  constructor
+  · norm_num
+  · intro ε hε hεlt
+    sorry
 
 
 /-- LEAF P0054 page 8 display 2.22: The difference between the full and truncated main terms is
