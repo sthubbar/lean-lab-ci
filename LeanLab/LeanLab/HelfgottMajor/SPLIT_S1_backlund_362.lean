@@ -16,12 +16,12 @@ times zeta of s, and let L be the path 2 to 2 + iT to 1/2 + iT. Every integral a
 exactly as in `zetaS`: the integral over t from 0 to T of f of 2 + it times i, minus the integral
 over sigma from 1/2 to 2 of f of sigma + iT.
 
-LEAFs:
+LEAF:
 * `backlund_K1`, HARD: argument principle with the symmetries of xi, pi times the count is the
   imaginary part of the integral of the logarithmic derivative of xi along L.
-* `backlund_K5`, MEDIUM: the Gamma factor contributes the integral in `rsTheta`, by Cauchy.
 PROVED: `backlund_K2`, the logarithmic derivative of xi as a sum of five terms; `backlund_K3`,
-the polynomial factor contributes pi; `backlund_K4`, the constant term; the integrability of each
+the polynomial factor contributes pi; `backlund_K4`, the constant term; `backlund_K5`, the Gamma
+factor contributes the integral in `rsTheta`, by Cauchy on a rectangle; the integrability of each
 piece along L; and the assembly `backlund_362_of`, the parent statement character for character.
 
 AI wrote this Lean code. Binary Goldbach is open.
@@ -214,10 +214,50 @@ theorem backlund_K4 (T : ℝ) :
   simp [Complex.real_smul]
   ring
 
-/-- LEAF: Helfgott book Part I, page 73, display 3.62, the change of argument of Gamma of s/2
+/-- The logarithmic derivative of Gamma is real at a positive real point. -/
+lemma logDeriv_Gamma_ofReal_im {x : ℝ} (hx : 0 < x) : (logDeriv Gamma (x : ℂ)).im = 0 := by
+  have hxm : ∀ m : ℕ, (x : ℂ) ≠ -m := by
+    intro m h
+    have h' := congrArg Complex.re h
+    simp at h'
+    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  have hxr : ∀ m : ℕ, x ≠ -m := by
+    intro m h
+    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  have hC := (differentiableAt_Gamma _ hxm).hasDerivAt.comp_ofReal
+  have hR := (Real.differentiableAt_Gamma hxr).hasDerivAt.ofReal_comp
+  have hfun : (fun y : ℝ => Gamma (y : ℂ)) = fun y : ℝ => ((Real.Gamma y : ℝ) : ℂ) :=
+    funext Complex.Gamma_ofReal
+  rw [hfun] at hC
+  have hu := hC.unique hR
+  rw [logDeriv_apply, hu, Complex.Gamma_ofReal, ← Complex.ofReal_div, Complex.ofReal_im]
+
+/-- 1/2 times the logarithmic derivative of Gamma at s/2 is holomorphic on real part positive. -/
+lemma diff_B0 : DifferentiableOn ℂ (fun s : ℂ => 1 / 2 * logDeriv Gamma (s / 2))
+    {s : ℂ | 0 < s.re} := by
+  have hopen : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const Complex.continuous_re
+  have hGd : DifferentiableOn ℂ Gamma {z : ℂ | 0 < z.re} := by
+    intro z hz
+    refine (differentiableAt_Gamma z (fun m hm => ?_)).differentiableWithinAt
+    have h0 : 0 < z.re := hz
+    rw [hm] at h0
+    simp at h0
+    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  have hGa := hGd.analyticOnNhd hopen
+  have hU : DifferentiableOn ℂ (fun z => deriv Gamma z / Gamma z) {z : ℂ | 0 < z.re} :=
+    hGa.deriv.differentiableOn.div hGd (fun z hz => Gamma_ne_zero_of_re_pos hz)
+  have hmap : Set.MapsTo (fun s : ℂ => s / 2) {s : ℂ | 0 < s.re} {z : ℂ | 0 < z.re} := by
+    intro s hs
+    have h0 : 0 < s.re := hs
+    show 0 < (s / 2).re
+    simp only [Complex.div_ofNat_re]
+    linarith
+  exact (hU.comp (differentiableOn_id.div_const 2) hmap).const_mul (1 / 2)
+
+/-- Helfgott book Part I, page 73, display 3.62, the change of argument of Gamma of s/2
 along L, Titchmarsh section 9.3: the imaginary part of the integral of 1/2 times the logarithmic
 derivative of Gamma at s/2 along L equals the integral from 0 to T of one half of the real part
-of the logarithmic derivative of Gamma at 1/4 + it/2, the first term of `rsTheta`. Class MEDIUM:
+of the logarithmic derivative of Gamma at 1/4 + it/2, the first term of `rsTheta`. PROVED by
 Cauchy's theorem on the rectangle 1/2 to 2 by 0 to T, where Gamma of s/2 is holomorphic and
 nonzero, Mathlib `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`, the real segment
 from 1/2 to 2 contributing no imaginary part. -/
@@ -225,7 +265,77 @@ theorem backlund_K5 {T : ℝ} (hT : 0 < T) :
     ((∫ t in (0 : ℝ)..T, 1 / 2 * logDeriv Gamma ((2 + (t : ℂ) * I) / 2) * I) -
       ∫ σ in (1 / 2 : ℝ)..2, 1 / 2 * logDeriv Gamma (((σ : ℂ) + (T : ℂ) * I) / 2)).im =
       ∫ t in (0 : ℝ)..T, (logDeriv Complex.Gamma (1 / 4 + (t / 2 : ℝ) * I)).re / 2 := by
-  sorry
+  have hsub : (Set.uIcc (1 / 2 : ℂ).re (2 + (T : ℂ) * I).re ×ℂ
+      Set.uIcc (1 / 2 : ℂ).im (2 + (T : ℂ) * I).im) ⊆ {s : ℂ | 0 < s.re} := by
+    intro p hp
+    rw [Complex.mem_reProdIm] at hp
+    have h1 := hp.1
+    rw [Set.mem_uIcc] at h1
+    show 0 < p.re
+    norm_num at h1
+    rcases h1 with h | h <;> linarith [h.1, h.2]
+  have hc := Complex.integral_boundary_rect_eq_zero_of_differentiableOn
+    (fun s : ℂ => 1 / 2 * logDeriv Gamma (s / 2)) (1 / 2 : ℂ) (2 + (T : ℂ) * I) (diff_B0.mono hsub)
+  have r1 : (1 / 2 : ℂ).re = 1 / 2 := by norm_num
+  have i1 : (1 / 2 : ℂ).im = 0 := by norm_num
+  have r2 : (2 + (T : ℂ) * I).re = 2 := by simp
+  have i2 : (2 + (T : ℂ) * I).im = T := by simp
+  rw [r1, i1, r2, i2] at hc
+  beta_reduce at hc
+  simp only [Complex.ofReal_zero, zero_mul, add_zero, Complex.ofReal_ofNat, smul_eq_mul] at hc
+  have hcont := diff_B0.continuousOn
+  have hint_bot : IntervalIntegrable (fun x : ℝ => 1 / 2 * logDeriv Gamma ((x : ℂ) / 2))
+      MeasureTheory.volume (1 / 2) 2 := by
+    apply ContinuousOn.intervalIntegrable
+    refine hcont.comp (f := fun x : ℝ => (x : ℂ)) Complex.continuous_ofReal.continuousOn ?_
+    intro x hx
+    rw [Set.uIcc_of_le (by norm_num)] at hx
+    show 0 < (x : ℂ).re
+    simp only [Complex.ofReal_re]
+    linarith [hx.1]
+  have hint_left : IntervalIntegrable
+      (fun y : ℝ => 1 / 2 * logDeriv Gamma ((((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I) / 2))
+      MeasureTheory.volume 0 T := by
+    apply ContinuousOn.intervalIntegrable
+    refine hcont.comp (f := fun y : ℝ => (((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I))
+      (Continuous.continuousOn (by fun_prop)) ?_
+    intro y _
+    show 0 < (((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I).re
+    simp
+  have hBot : (∫ x in (1 / 2 : ℝ)..2, 1 / 2 * logDeriv Gamma ((x : ℂ) / 2)).im = 0 := by
+    rw [← Complex.imCLM_apply, ← ContinuousLinearMap.intervalIntegral_comp_comm _ hint_bot]
+    simp only [Complex.imCLM_apply]
+    have h0 : (∫ x in (1 / 2 : ℝ)..2, (1 / 2 * logDeriv Gamma ((x : ℂ) / 2)).im) =
+        ∫ x in (1 / 2 : ℝ)..2, (0 : ℝ) := by
+      apply intervalIntegral.integral_congr
+      intro x hx
+      rw [Set.uIcc_of_le (by norm_num)] at hx
+      show (1 / 2 * logDeriv Gamma ((x : ℂ) / 2)).im = 0
+      rw [show (x : ℂ) / 2 = ((x / 2 : ℝ) : ℂ) by push_cast; ring, Complex.mul_im,
+        logDeriv_Gamma_ofReal_im (by linarith [hx.1]), i1]
+      ring
+    rw [h0]
+    simp
+  have hLeft : (∫ y in (0 : ℝ)..T,
+      1 / 2 * logDeriv Gamma ((((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I) / 2)).re =
+      ∫ t in (0 : ℝ)..T, (logDeriv Complex.Gamma (1 / 4 + (t / 2 : ℝ) * I)).re / 2 := by
+    rw [← Complex.reCLM_apply, ← ContinuousLinearMap.intervalIntegral_comp_comm _ hint_left]
+    simp only [Complex.reCLM_apply]
+    apply intervalIntegral.integral_congr
+    intro y _
+    show (1 / 2 * logDeriv Gamma ((((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I) / 2)).re =
+      (logDeriv Complex.Gamma (1 / 4 + (y / 2 : ℝ) * I)).re / 2
+    rw [show ((((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I) / 2) = 1 / 4 + ((y / 2 : ℝ) : ℂ) * I by
+      push_cast; ring, Complex.mul_re, r1, i1]
+    ring
+  rw [intervalIntegral.integral_mul_const]
+  have key : (∫ t in (0 : ℝ)..T, 1 / 2 * logDeriv Gamma ((2 + (t : ℂ) * I) / 2)) * I -
+      (∫ σ in (1 / 2 : ℝ)..2, 1 / 2 * logDeriv Gamma (((σ : ℂ) + (T : ℂ) * I) / 2)) =
+      I * (∫ y in (0 : ℝ)..T, 1 / 2 * logDeriv Gamma ((((1 / 2 : ℝ) : ℂ) + (y : ℂ) * I) / 2)) -
+        ∫ x in (1 / 2 : ℝ)..2, 1 / 2 * logDeriv Gamma ((x : ℂ) / 2) := by
+    linear_combination hc
+  rw [key, Complex.sub_im, hBot, Complex.mul_im, Complex.I_re, Complex.I_im, hLeft]
+  ring
 
 /-- Linearity of the integral along L for functions continuous on a set holding L. -/
 lemma path_add {f g : ℂ → ℂ} {S : Set ℂ} (hf : ContinuousOn f S) (hg : ContinuousOn g S)
