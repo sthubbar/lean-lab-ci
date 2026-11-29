@@ -24,6 +24,7 @@ The assembly proves both parent statements from the leaves, byte identical.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
+import LeanLab.KumchevLiu2007.SPLIT_S3_leaf_right_half_lemma34_instance
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -122,7 +123,7 @@ theorem leaf_right_half_lemma34_instance (A : ℝ) (hA : 0 < A) :
               roughWeight (w) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log (Y / 2) ^ A := by
-  sorry
+  exact S3RightHalf.leaf_right_half_lemma34_instance_of_leaves A hA
 
 /-- LEAF: the band of H between x = Y / 2 and Y (log X)^(A/2), Y = windowY X eps,
 on the right half [Y / 2, Y] of the t window, for eps below 1/6. This band lies in the
@@ -585,3 +586,5 @@ theorem leaf_interior_right_half_from_leaves (A : ℝ) (hA : 0 < A) :
 #print axioms leaf_interior_right_half_from_leaves
 
 end LeanLab.KumchevLiu2007.Eq33RouteD
+
+#print axioms LeanLab.KumchevLiu2007.Eq33RouteD.leaf_right_half_lemma34_instance
