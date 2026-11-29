@@ -80,6 +80,32 @@ theorem leaf_karLemma2_small_large_small_m :
       let ρ := τ / (3 * (n : ℝ) ^ 2 * l)
       ‖∑ x ∈ Finset.Icc 1 P, eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * (x : ℝ) ^ j)‖ <
         (8 * n : ℝ) ^ (0.5 * n * l) * (m : ℝ) ^ (2 * ρ / τ) * (P : ℝ) ^ (1 - ρ) := by
+  intro n m P hn1 hn hm hP α r hr2 hr a q θ hg hq hqP hθ hα hlarge hsmall τ l ρ
+  have hqR : (1 : ℝ) < q := by exact_mod_cast hq
+  have hP1 : (1 : ℝ) < P := by
+    by_contra h
+    rw [not_lt] at h
+    have hP1' : (P : ℝ) = 1 := le_antisymm h (by exact_mod_cast hP)
+    rw [hP1', one_pow] at hqP
+    linarith
+  obtain ⟨hτ0, hτ1⟩ := s5_04_karTau_pos_le_one P q r hP1 hqR hqP
+  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  have h24 : (24 : ℝ) ≤ 12 * n * (n + 1) / τ := by
+    rw [le_div_iff₀ hτ0]
+    nlinarith
+  have hl0 : 0 < l := lt_of_lt_of_le (Real.log_pos (by norm_num)) (Real.log_le_log (by norm_num) h24)
+  have hρ0 : 0 < ρ := by positivity
+  have hPpos : (0 : ℝ) < P := by linarith
+  have hMpos : (0 : ℝ) < m := by linarith
+  -- The target saving factor: m < P^(τ/2) gives m^(2ρ/τ) < P^ρ, so the RHS is
+  -- strictly below (8 n)^(0.5 n l) * P.  The trivial bound ‖S‖ ≤ P is therefore not
+  -- enough; a genuine Weyl-differencing / mean-value saving is required.  That input
+  -- is Vinogradov's mean value estimate in degree n < 12, which is not available in
+  -- Mathlib or in this lab (KarLemma1 is CITED and stated only for n ≥ 12).
+  -- Below is the Weyl-differencing skeleton; the mean-value / congruence-counting
+  -- steps are left as `sorry` pending that missing input.
+  have htrivial : ‖∑ x ∈ Finset.Icc 1 P, eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * (x : ℝ) ^ j)‖ ≤ (P : ℝ) := by
+    exact s5_04_norm_sum_eC_le P (fun x => (m : ℝ) * ∑ j ∈ Finset.Icc 1 (n + 1), α j * (x : ℝ) ^ j)
   sorry
 
 /-- PROVED from the leaves: the statement of `leaf_karLemma2_small_large` verbatim. -/
