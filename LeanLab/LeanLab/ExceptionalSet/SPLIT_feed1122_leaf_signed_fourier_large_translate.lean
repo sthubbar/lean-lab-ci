@@ -24,6 +24,7 @@ signed sum would be at most `N ℰ^(-1/2) C (1 + log ℰ)`, which is below `N �
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_full_sum_minor_arc
+import LeanLab.ExceptionalSet.FiniteSquareWave722
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -42,7 +43,7 @@ theorem leaf_square_wave_trig_approx :
         ∀ x : ℝ, Δ ≤ Int.fract x → Int.fract x ≤ 1 - Δ →
           ‖(-1 : ℂ) ^ ⌊x⌋ - ∑ h ∈ Finset.Icc (-(H : ℤ)) H, c h * eC ((h : ℝ) / 2 * x)‖
             ≤ A / (Δ * H) := by
-  sorry
+  exact Task722.finite_square_wave
 
 /-- Lemma 4, p. 359, at `α = 1`, as used with display (31) on p. 370: for
 `1 < γ < 3/2` there are `κ > 0` and `B` such that for `N ≥ 2` and `0 < Δ ≤ 1/4` at most

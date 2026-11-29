@@ -26,6 +26,7 @@ The split separates the two ingredients:
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_signed_fourier_large_translate
+import LeanLab.ExceptionalSet.SquareWaveData722
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -47,7 +48,7 @@ theorem leaf_s5_07_square_wave_truncation (Δ : ℝ) (hΔ₀ : 0 < Δ) (hΔ₁ :
         (Δ ≤ Int.fract y → Int.fract y ≤ 1 - Δ →
           ‖(-1 : ℂ) ^ ⌊y⌋ - ∑ h ∈ Finset.Icc (-H) H, b h * eC (h / 2 * y)‖
             ≤ 1 / (H * Δ)) := by
-  sorry
+  exact leaf_s5_07_square_wave_truncation_of_leaves Δ hΔ₀ hΔ₁ H hH
 
 private theorem s5_07_eC_add (a b : ℝ) : eC (a + b) = eC a * eC b := by
   unfold eC; rw [← Complex.exp_add]; congr 1; push_cast; ring
