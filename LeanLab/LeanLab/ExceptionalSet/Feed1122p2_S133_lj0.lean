@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Feed1122_low_j0_large_phase_localizes
+import LeanLab.Song2020.Repair591FourierMajorant
 
 /-!
 Burst burst-20261122, session S133, wave 13, proving the HARD leaves. Split of `leaf_low_j0_subblock_theorem2` and `leaf_low_j0_parity_shift` of `Feed1122_low_j0_large_phase_localizes.lean`.
@@ -34,6 +35,279 @@ open LeanLab.ExceptionalSet.BrudernPerelli1998 (F)
 open LeanLab.ExceptionalSet.UpJ200.Decomp539a
 open LeanLab.ExceptionalSet.Decomp553a
 
+/-- `e(a + b) = e(a) e(b)`, local copy. -/
+private theorem eC_add_lj0 (a b : ℝ) : eC (a + b) = eC a * eC b := by
+  simp only [eC]
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+/-- `e(n) = 1` for an integer `n`, local copy. -/
+private theorem eC_int_lj0 (n : ℤ) : eC (n : ℝ) = 1 := by
+  have h : (2 * (Real.pi : ℂ) * Complex.I * ((n : ℝ) : ℂ)) =
+      (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
+    push_cast; ring
+  simp only [eC, h]
+  exact Complex.exp_int_mul_two_pi_mul_I n
+
+/-- `e(-1/2) = -1`, local copy. -/
+private theorem eC_neg_half_lj0 : eC (-(1 / 2) : ℝ) = -1 := by
+  have h : (2 * (Real.pi : ℂ) * Complex.I * ((-(1 / 2) : ℝ) : ℂ)) =
+      -((Real.pi : ℂ) * Complex.I) := by
+    push_cast; ring
+  simp only [eC, h]
+  rw [Complex.exp_neg, Complex.exp_pi_mul_I]
+  norm_num
+
+/-- The only half-integer frequency contribution: `1 + e(-h/2)` is `2` for even `h`
+and `0` for odd `h`. -/
+private theorem one_add_eC_neg_half_lj0 (h : ℤ) :
+    1 + eC (-(h : ℝ) / 2) = if Even h then 2 else 0 := by
+  rcases Int.even_or_odd h with ⟨k, hk⟩ | ⟨k, hk⟩
+  · rw [if_pos (show Even h from ⟨k, hk⟩)]
+    have harg : -(h : ℝ) / 2 = ((-k : ℤ) : ℝ) := by rw [hk]; push_cast; ring
+    rw [harg, eC_int_lj0]; norm_num
+  · rw [if_neg (by rw [Int.not_even_iff_odd]; exact ⟨k, hk⟩)]
+    have harg : -(h : ℝ) / 2 = ((-k : ℤ) : ℝ) + (-(1 / 2) : ℝ) := by
+      rw [hk]; push_cast; ring
+    rw [harg, eC_add_lj0, eC_int_lj0, eC_neg_half_lj0]; norm_num
+
+/-- The even integers in `[-H, H]` are exactly `2k` for `k` in `[-H/2, H/2]`. -/
+private theorem sum_filter_even_Icc_lj0 (H : ℕ) (f : ℤ → ℂ) :
+    ∑ h ∈ (Finset.Icc (-(H : ℤ)) H).filter (fun h => Even h), f h =
+      ∑ k ∈ Finset.Icc (-(((H / 2 : ℕ)) : ℤ)) (((H / 2 : ℕ)) : ℤ), f (2 * k) := by
+  set m : ℤ := ((H / 2 : ℕ) : ℤ) with hm
+  have h2m : 2 * m ≤ (H : ℤ) := by
+    rw [hm]; push_cast
+    exact_mod_cast Nat.mul_div_le H 2
+  have h2m' : (H : ℤ) ≤ 2 * m + 1 := by
+    rw [hm]; push_cast
+    have : H = 2 * (H / 2) + H % 2 := (Nat.div_add_mod H 2).symm
+    have := Nat.mod_lt H (by norm_num : 0 < 2)
+    omega
+  have himg : (Finset.Icc (-m) m).image (fun k : ℤ => 2 * k) =
+      (Finset.Icc (-(H : ℤ)) H).filter (fun h => Even h) := by
+    ext h
+    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨k, ⟨h1, h2⟩, rfl⟩
+      exact ⟨⟨by omega, by omega⟩, ⟨k, by ring⟩⟩
+    · rintro ⟨⟨h1, h2⟩, k, hk⟩
+      refine ⟨k, ⟨by omega, by omega⟩, ?_⟩
+      rw [hk]; ring
+  rw [← himg, Finset.sum_image]
+  intro a _ b _ hab
+  exact mul_left_cancel₀ (by norm_num : (2 : ℤ) ≠ 0) hab
+
+/-- Split the symmetric integer range at zero. -/
+private theorem sum_Icc_neg_zero_pos_lj0 (m : ℤ) (g : ℤ → ℂ) (hm : 0 ≤ m) :
+    ∑ k ∈ Finset.Icc (-m) m, g k = g 0 + ∑ k ∈ Finset.Icc (1 : ℤ) m, (g k + g (-k)) := by
+  have hA : Finset.Icc (-m) m = Finset.Icc (-m) (0 : ℤ) ∪ Finset.Icc (1 : ℤ) m := by
+    ext k; simp only [Finset.mem_Icc, Finset.mem_union]; omega
+  have hB : Disjoint (Finset.Icc (-m) (0 : ℤ)) (Finset.Icc (1 : ℤ) m) := by
+    rw [Finset.disjoint_left]
+    intro a ha hb
+    simp only [Finset.mem_Icc] at ha hb; omega
+  have hC : Finset.Icc (-m) (0 : ℤ) = Finset.Icc (-m) (-1 : ℤ) ∪ {0} := by
+    ext k; simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_singleton]; omega
+  have hD : Disjoint (Finset.Icc (-m) (-1 : ℤ)) ({0} : Finset ℤ) := by
+    rw [Finset.disjoint_singleton_right]
+    simp only [Finset.mem_Icc, not_and, not_le]; omega
+  have hE : ∑ k ∈ Finset.Icc (-m) (-1 : ℤ), g k = ∑ k ∈ Finset.Icc (1 : ℤ) m, g (-k) := by
+    refine Finset.sum_nbij' (fun k => -k) (fun k => -k) ?_ ?_ ?_ ?_ ?_
+    · intro k hk; simp only [Finset.mem_coe, Finset.mem_Icc] at hk ⊢; omega
+    · intro k hk; simp only [Finset.mem_coe, Finset.mem_Icc] at hk ⊢; omega
+    · intro k _; simp
+    · intro k _; simp
+    · intro k _; simp
+  rw [hA, Finset.sum_union hB, hC, Finset.sum_union hD, Finset.sum_singleton, hE,
+    Finset.sum_add_distrib]
+  ring
+
+/-- `conj (e(t)) = e(-t)`. -/
+private theorem conj_eC_lj0 (t : ℝ) : (starRingEnd ℂ) (eC t) = eC (-t) := by
+  simp only [eC, ← Complex.exp_conj]
+  congr 1
+  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, Complex.conj_ofNat]
+  push_cast
+  ring
+
+/-- A `ℤ`-sum over `[1, M]` is a `ℕ`-sum. -/
+private theorem sum_Icc_int_eq_nat_lj0 (M : ℕ) (G : ℤ → ℝ) :
+    (∑ k ∈ Finset.Icc (1 : ℤ) ((M : ℕ) : ℤ), G k) =
+      ∑ k ∈ Finset.Icc (1 : ℕ) M, G (k : ℤ) := by
+  refine Finset.sum_nbij' (fun k : ℤ => k.toNat) (fun k : ℕ => (k : ℤ)) ?_ ?_ ?_ ?_ ?_
+  · intro a ha
+    simp only [Finset.mem_Icc] at ha ⊢
+    have h : ((a.toNat : ℕ) : ℤ) = a := Int.toNat_of_nonneg (by omega)
+    constructor
+    · have h1 : ((1 : ℕ) : ℤ) ≤ (a.toNat : ℤ) := by rw [h]; exact ha.1
+      exact_mod_cast h1
+    · have h2 : (a.toNat : ℤ) ≤ ((M : ℕ) : ℤ) := by rw [h]; exact ha.2
+      exact_mod_cast h2
+  · intro a ha
+    simp only [Finset.mem_Icc] at ha ⊢
+    constructor <;> (push_cast; omega)
+  · intro a ha
+    simp only [Finset.mem_Icc] at ha
+    exact Int.toNat_of_nonneg (by omega)
+  · intro a _
+    exact Int.toNat_natCast a
+  · intro a ha
+    simp only [Finset.mem_Icc] at ha
+    have h : ((a.toNat : ℕ) : ℤ) = a := Int.toNat_of_nonneg (by omega)
+    rw [h]
+
+/-- The parity detector at one truncation level: the two sawtooth errors combine to the
+integer-frequency polynomial of the statement. -/
+private theorem parity_collapse_lj0 (H : ℕ) (b : ℤ → ℂ) (x : ℝ) :
+    (∑ h ∈ Finset.Icc (-(H : ℤ)) H, b h * eC ((h : ℝ) * (x / 2 - 1 / 2))).re +
+      (∑ h ∈ Finset.Icc (-(H : ℤ)) H, b h * eC ((h : ℝ) * (x / 2))).re =
+    2 * (b 0).re +
+      (∑ k ∈ Finset.Icc (1 : ℕ) H,
+        (if 2 * k ≤ H then
+          2 * b (((2 * k : ℕ)) : ℤ) + 2 * (starRingEnd ℂ) (b (-(((2 * k : ℕ)) : ℤ)))
+        else 0) * eC ((k : ℝ) * x)).re := by
+  rw [← Complex.add_re, ← Finset.sum_add_distrib]
+  have hterm : ∀ h : ℤ, b h * eC ((h : ℝ) * (x / 2 - 1 / 2)) +
+      b h * eC ((h : ℝ) * (x / 2)) =
+      (if Even h then 2 * (b h * eC ((h : ℝ) * (x / 2))) else 0) := by
+    intro h
+    have hsplit : (h : ℝ) * (x / 2 - 1 / 2) = (h : ℝ) * (x / 2) + (-(h : ℝ) / 2) := by ring
+    have hfac : b h * (eC ((h : ℝ) * (x / 2)) * eC (-(h : ℝ) / 2)) +
+        b h * eC ((h : ℝ) * (x / 2)) =
+        b h * eC ((h : ℝ) * (x / 2)) * (1 + eC (-(h : ℝ) / 2)) := by ring
+    rw [hsplit, eC_add_lj0, hfac, one_add_eC_neg_half_lj0 h]
+    by_cases hE : Even h
+    · simp only [hE, if_true]; ring
+    · simp only [hE, if_false]; ring
+  rw [Finset.sum_congr rfl (fun h _ => hterm h), ← Finset.sum_filter]
+  rw [sum_filter_even_Icc_lj0 H (fun h => 2 * (b h * eC ((h : ℝ) * (x / 2))))]
+  have harg : ∀ k : ℤ, ((2 * k : ℤ) : ℝ) * (x / 2) = (k : ℝ) * x := by
+    intro k; push_cast; ring
+  simp only [harg]
+  rw [sum_Icc_neg_zero_pos_lj0 ((H / 2 : ℕ) : ℤ)
+    (fun k => 2 * (b (2 * k) * eC ((k : ℝ) * x))) (by positivity)]
+  rw [Complex.add_re, Complex.re_sum]
+  -- the `k = 0` term
+  have hg0 : (2 * (b (2 * 0) * eC (((0 : ℤ) : ℝ) * x))).re = 2 * (b 0).re := by
+    have h : 2 * (b (2 * 0) * eC (((0 : ℤ) : ℝ) * x)) = 2 * b 0 := by
+      simp [eC]
+    rw [h]
+    simp
+  rw [hg0]
+  -- the pointwise conjugation identity
+  have hpt : ∀ k : ℤ,
+      (2 * (b (2 * k) * eC ((k : ℝ) * x)) +
+          2 * (b (2 * (-k)) * eC (((-k : ℤ) : ℝ) * x))).re =
+        ((2 * b (2 * k) + 2 * (starRingEnd ℂ) (b (-(2 * k)))) * eC ((k : ℝ) * x)).re := by
+    intro k
+    have hZ1 : 2 * (b (2 * k) * eC ((k : ℝ) * x)) =
+        (2 * b (2 * k)) * eC ((k : ℝ) * x) := by ring
+    have hZ2 : 2 * (b (2 * (-k)) * eC (((-k : ℤ) : ℝ) * x)) =
+        (starRingEnd ℂ) ((2 * (starRingEnd ℂ) (b (-(2 * k)))) * eC ((k : ℝ) * x)) := by
+      have h1 : (((-k : ℤ) : ℝ) * x) = -((k : ℝ) * x) := by push_cast; ring
+      rw [h1, ← conj_eC_lj0 ((k : ℝ) * x)]
+      have h3 : (2 * (-k) : ℤ) = -(2 * k) := by ring
+      rw [h3]
+      simp only [map_mul, map_ofNat, Complex.conj_conj]
+      ring
+    rw [hZ1, hZ2, Complex.add_re, Complex.conj_re, ← Complex.add_re]
+    congr 1
+    ring
+  set f : ℤ → ℝ := fun k => (2 * (b (2 * k) * eC ((k : ℝ) * x)) +
+      2 * (b (2 * (-k)) * eC (((-k : ℤ) : ℝ) * x))).re with hf
+  have hstep1 : (∑ k ∈ Finset.Icc (1 : ℤ) ((H / 2 : ℕ) : ℤ), f k)
+      = ∑ k ∈ Finset.Icc (1 : ℕ) (H / 2), f (k : ℤ) :=
+    sum_Icc_int_eq_nat_lj0 (H / 2) f
+  rw [hstep1]
+  have hstep2 : (∑ k ∈ Finset.Icc (1 : ℕ) (H / 2), f (k : ℤ))
+      = ∑ k ∈ Finset.Icc (1 : ℕ) (H / 2),
+          ((if 2 * k ≤ H then
+            2 * b (((2 * k : ℕ)) : ℤ) + 2 * (starRingEnd ℂ) (b (-(((2 * k : ℕ)) : ℤ)))
+          else 0) * eC ((k : ℝ) * x)).re := by
+    refine Finset.sum_congr rfl (fun k hk => ?_)
+    simp only [Finset.mem_Icc] at hk
+    have hk2 : 2 * k ≤ H := by omega
+    rw [hf]
+    simp only
+    rw [if_pos hk2]
+    have h := hpt ((k : ℕ) : ℤ)
+    push_cast at h ⊢
+    exact h
+  rw [hstep2, ← Complex.re_sum]
+  have hsub : Finset.Icc (1 : ℕ) (H / 2) ⊆ Finset.Icc (1 : ℕ) H := by
+    intro k hk; simp only [Finset.mem_Icc] at hk ⊢; omega
+  have hvan : ∀ k ∈ Finset.Icc (1 : ℕ) H, k ∉ Finset.Icc (1 : ℕ) (H / 2) →
+      (if 2 * k ≤ H then
+        2 * b (((2 * k : ℕ)) : ℤ) + 2 * (starRingEnd ℂ) (b (-(((2 * k : ℕ)) : ℤ)))
+      else 0) * eC ((k : ℝ) * x) = 0 := by
+    intro k hk hnk
+    have hk2 : ¬ (2 * k ≤ H) := by
+      simp only [Finset.mem_Icc] at hk hnk; omega
+    rw [if_neg hk2, zero_mul]
+  rw [Finset.sum_subset hsub hvan]
+
+/-- `‖e(t)‖ = 1`, local copy. -/
+private theorem norm_eC_lj0 (t : ℝ) : ‖eC t‖ = 1 := by
+  simp only [eC]
+  rw [show (2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)) = ((2 * Real.pi * t : ℝ) : ℂ) * Complex.I by
+    push_cast; ring]
+  exact Complex.norm_exp_ofReal_mul_I _
+
+/-- `e(0) = 1`. -/
+private theorem eC_zero_lj0 : eC 0 = 1 := by
+  simpa using eC_int_lj0 0
+
+/-- P0082 page 370, the parity identity `1[[x] even] = 1/2 + {x/2 - 1/2} - {x/2}`. -/
+private theorem ind_fract_lj0 (x : ℝ) :
+    (if Even ⌊x⌋ then (1 : ℝ) else 0) =
+      1 / 2 + Int.fract (x / 2 - 1 / 2) - Int.fract (x / 2) := by
+  have h0 : (⌊x⌋ : ℝ) ≤ x := Int.floor_le x
+  have h1 : x < (⌊x⌋ : ℝ) + 1 := Int.lt_floor_add_one x
+  rcases Int.even_or_odd ⌊x⌋ with ⟨q, hq⟩ | ⟨q, hq⟩
+  · have hq' : (⌊x⌋ : ℝ) = 2 * q := by rw [hq]; push_cast; ring
+    rw [if_pos ⟨q, hq⟩]
+    have f1 : Int.fract (x / 2) = (x - ⌊x⌋) / 2 := by
+      rw [Int.fract_eq_iff]; refine ⟨by linarith, by linarith, q, by rw [hq']; ring⟩
+    have f2 : Int.fract (x / 2 - 1 / 2) = (x - ⌊x⌋ + 1) / 2 := by
+      rw [Int.fract_eq_iff]; refine ⟨by linarith, by linarith, q - 1, by push_cast; rw [hq']; ring⟩
+    rw [f1, f2]; ring
+  · have hq' : (⌊x⌋ : ℝ) = 2 * q + 1 := by rw [hq]; push_cast; ring
+    rw [if_neg (by rw [Int.not_even_iff_odd]; exact ⟨q, hq⟩)]
+    have f1 : Int.fract (x / 2) = (x - ⌊x⌋ + 1) / 2 := by
+      rw [Int.fract_eq_iff]; refine ⟨by linarith, by linarith, q, by rw [hq']; ring⟩
+    have f2 : Int.fract (x / 2 - 1 / 2) = (x - ⌊x⌋) / 2 := by
+      rw [Int.fract_eq_iff]; refine ⟨by linarith, by linarith, q, by rw [hq']; ring⟩
+    rw [f1, f2]; ring
+
+/-- The same identity with the sawtooth `{t} - 1/2` of Song's Lemma 1. -/
+private theorem ind_saw_lj0 (x : ℝ) :
+    (if Even ⌊x⌋ then (1 : ℝ) else 0) =
+      1 / 2 + LeanLab.Song2020.Decomp139.saw (x / 2 - 1 / 2) -
+        LeanLab.Song2020.Decomp139.saw (x / 2) := by
+  have h := ind_fract_lj0 x
+  have e1 : LeanLab.Song2020.Decomp139.saw (x / 2 - 1 / 2) = Int.fract (x / 2 - 1 / 2) - 1 / 2 := by
+    unfold LeanLab.Song2020.Decomp139.saw Int.fract; ring
+  have e2 : LeanLab.Song2020.Decomp139.saw (x / 2) = Int.fract (x / 2) - 1 / 2 := by
+    unfold LeanLab.Song2020.Decomp139.saw Int.fract; ring
+  rw [h, e1, e2]; ring
+
+/-- Song's Lemma 1 (the Vaaler sawtooth majorant) with the exponential of this file. -/
+private theorem song_saw_lj0 :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ a b : ℕ → ℤ → ℂ, ∀ H : ℕ, 1 ≤ H →
+      (∀ h : ℤ, h ≠ 0 → |h| ≤ (H : ℤ) → ‖a H h‖ ≤ C / |(h : ℝ)|) ∧
+      (∀ h : ℤ, |h| ≤ (H : ℤ) → ‖b H h‖ ≤ C / (H : ℝ)) ∧
+      ∀ x : ℝ,
+        (∑ h ∈ Finset.Icc (-(H : ℤ)) H, b H h * eC (x * h)).im = 0 ∧
+        ‖((LeanLab.Song2020.Decomp139.saw x : ℝ) : ℂ) -
+          ∑ h ∈ (Finset.Icc (-(H : ℤ)) H).filter (fun h => h ≠ 0),
+            a H h * eC (x * h)‖ ≤
+          (∑ h ∈ Finset.Icc (-(H : ℤ)) H, b H h * eC (x * h)).re := by
+  simpa only [LeanLab.Song2020.State1562.eC, eC]
+    using LeanLab.Song2020.Repair591FourierMajorant.song_lemma1_majorant591
+
 /-- LEAF: P0082 page 370, display 40, the smoothed periodic detector of the parity of `[x]`,
 in majorant form. Class MEDIUM. There is `C` such that for every `H ≥ 1` there are coefficients
 `a h`, `|h| ≤ H`, and `q₀`, `b k`, `1 ≤ k ≤ H`, all bounded by `C`, with `q₀ ≤ C / H`, such that
@@ -50,7 +324,185 @@ theorem leaf_parity_detector_S133lj0 :
           ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -
               ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤
             q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re := by
-  sorry
+  obtain ⟨C₀, hC₀, A, B, hAB⟩ := song_saw_lj0
+  refine ⟨4 * C₀ + 2, by positivity, fun H hH => ?_⟩
+  have hHpos : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH
+  obtain ⟨hA, hB, hABx⟩ := hAB H hH
+  refine ⟨fun h => if h = 0 then (1 / 2 : ℂ) else
+      if |h| ≤ (H : ℤ) then A H (-h) * (eC ((h : ℝ) / 2) - 1) else 0,
+    |2 * (B H 0).re|, fun k => if 2 * k ≤ H then
+      2 * B H (((2 * k : ℕ)) : ℤ) + 2 * (starRingEnd ℂ) (B H (-(((2 * k : ℕ)) : ℤ)))
+    else 0, ?_, abs_nonneg _, ?_, ?_, ?_⟩
+  · -- coefficient bound for `a`
+    intro h
+    dsimp only
+    by_cases h0 : h = 0
+    · subst h0
+      simp only [if_true]
+      norm_num
+      linarith
+    · rw [if_neg h0]
+      by_cases hle : |h| ≤ (H : ℤ)
+      · rw [if_pos hle]
+        have hne : (-h : ℤ) ≠ 0 := by omega
+        have hle' : |(-h : ℤ)| ≤ (H : ℤ) := by rwa [abs_neg]
+        have h1 : ‖A H (-h)‖ ≤ C₀ / |((-h : ℤ) : ℝ)| := hA (-h) hne hle'
+        have habs : |((-h : ℤ) : ℝ)| = |(h : ℝ)| := by push_cast; rw [abs_neg]
+        rw [habs] at h1
+        have h2 : ‖eC ((h : ℝ) / 2) - 1‖ ≤ 2 := by
+          refine (norm_sub_le _ _).trans ?_
+          rw [norm_eC_lj0]; norm_num
+        have hge1 : (1 : ℝ) ≤ |(h : ℝ)| := by
+          have h1' : (1 : ℤ) ≤ |h| := Int.one_le_abs h0
+          rw [← Int.cast_abs]
+          exact_mod_cast h1'
+        have hpos : (0 : ℝ) < |(h : ℝ)| := lt_of_lt_of_le one_pos hge1
+        have hleC : C₀ / |(h : ℝ)| ≤ C₀ := by
+          rw [div_le_iff₀ hpos]
+          have h5 : C₀ * 1 ≤ C₀ * |(h : ℝ)| := mul_le_mul_of_nonneg_left hge1 hC₀
+          linarith
+        calc ‖A H (-h) * (eC ((h : ℝ) / 2) - 1)‖
+            = ‖A H (-h)‖ * ‖eC ((h : ℝ) / 2) - 1‖ := norm_mul _ _
+          _ ≤ (C₀ / |(h : ℝ)|) * 2 := mul_le_mul h1 h2 (norm_nonneg _) (div_nonneg hC₀ hpos.le)
+          _ ≤ C₀ * 2 := by nlinarith
+          _ ≤ 4 * C₀ + 2 := by linarith
+      · rw [if_neg hle]
+        simp only [norm_zero]
+        linarith
+  · -- `q₀ ≤ C / H`
+    have h1 : ‖B H 0‖ ≤ C₀ / (H : ℝ) := hB 0 (by simp)
+    have h2 : |2 * (B H 0).re| ≤ 2 * (C₀ / (H : ℝ)) := by
+      rw [show |2 * (B H 0).re| = 2 * |(B H 0).re| by rw [abs_mul]; norm_num]
+      have h3 : |(B H 0).re| ≤ ‖B H 0‖ := Complex.abs_re_le_norm _
+      nlinarith
+    have h3 : (2 : ℝ) * (C₀ / (H : ℝ)) ≤ (4 * C₀ + 2) / H := by
+      rw [show (2 : ℝ) * (C₀ / (H : ℝ)) = (2 * C₀) / H by ring]
+      rw [div_le_div_iff₀ hHpos hHpos]
+      nlinarith
+    linarith
+  · -- coefficient bound for `b`
+    intro k
+    dsimp only
+    by_cases hk : 2 * k ≤ H
+    · rw [if_pos hk]
+      have hk1 : |(((2 * k : ℕ)) : ℤ)| ≤ (H : ℤ) := by
+        rw [abs_of_nonneg (by positivity)]
+        exact_mod_cast hk
+      have hk2 : |(-(((2 * k : ℕ)) : ℤ))| ≤ (H : ℤ) := by rwa [abs_neg]
+      have h1 := hB _ hk1
+      have h2 := hB _ hk2
+      calc ‖2 * B H (((2 * k : ℕ)) : ℤ) + 2 * (starRingEnd ℂ) (B H (-(((2 * k : ℕ)) : ℤ)))‖
+          ≤ ‖2 * B H (((2 * k : ℕ)) : ℤ)‖ +
+              ‖2 * (starRingEnd ℂ) (B H (-(((2 * k : ℕ)) : ℤ)))‖ := norm_add_le _ _
+        _ = 2 * ‖B H (((2 * k : ℕ)) : ℤ)‖ +
+              2 * ‖B H (-(((2 * k : ℕ)) : ℤ))‖ := by
+              simp [Complex.norm_conj]
+        _ ≤ 2 * (C₀ / (H : ℝ)) + 2 * (C₀ / (H : ℝ)) := by linarith
+        _ ≤ 4 * C₀ + 2 := by
+            have h4 : (2 : ℝ) * (C₀ / (H : ℝ)) + 2 * (C₀ / (H : ℝ)) = (4 * C₀) / H := by ring
+            rw [h4, div_le_iff₀ hHpos]
+            have h6 : (1 : ℝ) ≤ (H : ℝ) := by exact_mod_cast hH
+            have h7 : (4 * C₀ + 2) * 1 ≤ (4 * C₀ + 2) * (H : ℝ) :=
+              mul_le_mul_of_nonneg_left h6 (by linarith)
+            linarith
+    · rw [if_neg hk]
+      simp only [norm_zero]
+      linarith
+  · -- the main inequality
+    intro x
+    set A2 : ℤ → ℂ := fun h => if h = 0 then 0 else A H h with hA2
+    set V : ℝ → ℂ := fun t => ∑ h ∈ Finset.Icc (-(H : ℤ)) H, A2 h * eC ((h : ℝ) * t) with hV
+    set E : ℝ → ℝ := fun t => (∑ h ∈ Finset.Icc (-(H : ℤ)) H, B H h * eC ((h : ℝ) * t)).re with hE
+    set a' : ℤ → ℂ := fun h => if h = 0 then (1 / 2 : ℂ) else
+      if |h| ≤ (H : ℤ) then A H (-h) * (eC ((h : ℝ) / 2) - 1) else 0 with ha'
+    have hVsong : ∀ t : ℝ, ‖((LeanLab.Song2020.Decomp139.saw t : ℝ) : ℂ) - V t‖ ≤ E t := by
+      intro t
+      obtain ⟨-, hmain⟩ := hABx t
+      have hsum_eq : (∑ h ∈ (Finset.Icc (-(H : ℤ)) H).filter (fun h => h ≠ 0),
+          A H h * eC (t * (h : ℝ))) = V t := by
+        rw [hV]
+        simp only []
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl (fun h _ => ?_)
+        by_cases h0 : h = 0
+        · subst h0
+          simp [hA2]
+        · rw [if_pos h0]
+          simp only [hA2, if_neg h0]
+          ring
+      have hEeq : E t = (∑ h ∈ Finset.Icc (-(H : ℤ)) H, B H h * eC (t * (h : ℝ))).re := by
+        rw [hE]
+        simp only []
+        congr 1
+        refine Finset.sum_congr rfl (fun h _ => ?_)
+        ring
+      rw [← hsum_eq, hEeq]
+      exact hmain
+    have hP : (∑ h ∈ Finset.Icc (-(H : ℤ)) H,
+        a' h * eC (-((h : ℝ) / 2) * x)) = 1 / 2 + (V (x / 2 - 1 / 2) - V (x / 2)) := by
+      have hif : ∀ h ∈ Finset.Icc (-(H : ℤ)) H,
+          a' h = (if h = 0 then (1 / 2 : ℂ) else 0) +
+            A H (-h) * (eC ((h : ℝ) / 2) - 1) := by
+        intro h hh
+        rw [ha']
+        simp only
+        rw [Finset.mem_Icc] at hh
+        by_cases h0 : h = 0
+        · subst h0
+          rw [if_pos rfl, if_pos rfl]
+          simp [eC_zero_lj0]
+        · rw [if_neg h0, if_neg h0, if_pos (abs_le.mpr hh)]
+          ring
+      have hstep : (∑ h ∈ Finset.Icc (-(H : ℤ)) H, a' h * eC (-((h : ℝ) / 2) * x)) =
+          ∑ h ∈ Finset.Icc (-(H : ℤ)) H,
+            (((if h = 0 then (1 / 2 : ℂ) else 0) +
+              A H (-h) * (eC ((h : ℝ) / 2) - 1)) * eC (-((h : ℝ) / 2) * x)) := by
+        refine Finset.sum_congr rfl (fun h hh => ?_)
+        rw [hif h hh]
+      rw [hstep]
+      simp only [add_mul, Finset.sum_add_distrib]
+      congr 1
+      · rw [Finset.sum_eq_single (0 : ℤ)]
+        · simp [eC_zero_lj0]
+        · intro h _ hne; simp [hne]
+        · intro h; exfalso; apply h; rw [Finset.mem_Icc]; constructor <;> omega
+      · rw [hV]
+        simp only []
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_nbij' (fun h => -h) (fun h => -h) ?_ ?_ ?_ ?_ ?_
+        · intro h hh; simp only [Finset.mem_coe, Finset.mem_Icc] at hh ⊢; omega
+        · intro h hh; simp only [Finset.mem_coe, Finset.mem_Icc] at hh ⊢; omega
+        · intro h _; simp
+        · intro h _; simp
+        · intro a _
+          have k1 : ((-a : ℤ) : ℝ) * (x / 2 - 1 / 2) = (-((a : ℝ) / 2) * x) + (a : ℝ) / 2 := by
+            push_cast; ring
+          have k2 : ((-a : ℤ) : ℝ) * (x / 2) = (-((a : ℝ) / 2) * x) := by push_cast; ring
+          rw [k1, k2, eC_add_lj0]
+          by_cases ha0 : a = 0
+          · subst ha0
+            simp [hA2, eC_zero_lj0]
+          · have hne : ¬ (-a = 0) := by omega
+            have hA2' : A2 (-a) = A H (-a) := by
+              rw [hA2]; simp [hne]
+            rw [hA2']
+            ring
+    have hind : (if Even ⌊x⌋ then (1 : ℂ) else 0) =
+        (((1 / 2 + LeanLab.Song2020.Decomp139.saw (x / 2 - 1 / 2) -
+          LeanLab.Song2020.Decomp139.saw (x / 2) : ℝ)) : ℂ) := by
+      rw [← ind_saw_lj0]; split_ifs <;> simp
+    have hdiff : (if Even ⌊x⌋ then (1 : ℂ) else 0) -
+        (∑ h ∈ Finset.Icc (-(H : ℤ)) H, a' h * eC (-((h : ℝ) / 2) * x)) =
+        ((((LeanLab.Song2020.Decomp139.saw (x / 2 - 1 / 2) : ℝ)) : ℂ) - V (x / 2 - 1 / 2)) -
+          ((((LeanLab.Song2020.Decomp139.saw (x / 2) : ℝ)) : ℂ) - V (x / 2)) := by
+      rw [hP, hind]; push_cast; ring
+    rw [hdiff]
+    refine (norm_sub_le _ _).trans ((add_le_add (hVsong _) (hVsong _)).trans ?_)
+    have hpc := parity_collapse_lj0 H (B H) x
+    simp only [hE] at hpc ⊢
+    rw [hpc]
+    have hb0 : 2 * (B H 0).re ≤ |2 * (B H 0).re| := le_abs_self _
+    linarith
 
 /-- LEAF: P0082 Theorem 2 on page 354, from Karacuba's Lemma 10 on page 370, in the
 sub-block form used on page 370 after display 41. Class HARD, a cited analytic theorem.
