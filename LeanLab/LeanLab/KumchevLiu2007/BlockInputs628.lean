@@ -9,6 +9,8 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.KumchevLiu2007.Eq33Window1117
 import LeanLab.KumchevLiu2007.BlockKernel628
 import LeanLab.KumchevLiu2007.InitialRange634
+import LeanLab.KumchevLiu2007.BlockMajorBounds628
+import LeanLab.KumchevLiu2007.RoughBlockSplit628
 
 namespace LeanLab.KumchevLiu2007.Task628
 
@@ -28,13 +30,10 @@ theorem block_range_empty {X H B ε : ℝ} (hX : 3 ≤ X) (hε : 7 / 18 < ε)
   have h2 := (Real.rpow_le_rpow_left_iff hX1).mp h
   linarith
 
-/-- LEAF. P0088 page 7 display 28 with the page 15 weights.
-Use blocks with H at most Y P to the minus four, as required by the edge
-term before page 6 display 20. The lower bound loses four logarithmic powers
-relative to the final H range. A positive epsilon margin absorbs that loss.
-This is a corrected analytic input for every A, not the false unrestricted
-pointwise conclusion of Task556b.major_arc_transference.
-The Huxley methods invoked on page 15 remain cited. -/
+/-- P0088 page 7 display 28 with the page 15 weights.
+The block upper bound absorbs the Gallagher edge term before display 20.
+The logarithmic lower margin is retained. CONDITIONAL ON the four major
+arc estimates in the split files. -/
 theorem major_arc_block (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -45,18 +44,74 @@ theorem major_arc_block (A : ℝ) (hA : 0 < A) :
           C * windowY X ε / Real.log X ^ A := by
   refine ⟨2 * A + 1, by linarith, ?_⟩
   intro B hB ε hε
+  have hBpos : 0 < B := by linarith
   by_cases hεhi : 7 / 18 < ε
   · refine ⟨1, 3, one_pos, by norm_num, ?_⟩
     intro X H hX hlo hhi n
     exact (block_range_empty hX hεhi hlo hhi).elim
-  sorry
+  have hε' : ε ≤ 7 / 18 := le_of_not_gt hεhi
+  obtain ⟨C1, X1, hC1, h27⟩ := BlockSplit628.block_inner_model_tail B hBpos ε hε hε'
+  obtain ⟨C2, X2, hC2, h20⟩ := BlockSplit628.bound_termB B hBpos ε hε hε'
+  obtain ⟨C3, X3, hC3, h24⟩ := BlockSplit628.bound_termC B hBpos ε hε hε'
+  obtain ⟨C4, X4, hC4, h26⟩ := BlockSplit628.block_inner_prime_correction B hBpos ε hε hε'
+  set K := C1 + C2 + C3 + C4 with hK
+  have hKpos : 0 < K := by positivity
+  refine ⟨K ^ 2, max (max X1 (max X2 X3)) (max X4 3), by positivity,
+    le_trans (by norm_num) (le_max_right _ _ |>.trans (le_max_right _ _)), ?_⟩
+  intro X H hX hlo hhi n
+  have hX1 : X1 ≤ X := ((le_max_left _ _).trans (le_max_left _ _)).trans hX
+  have hX2 : X2 ≤ X := le_trans (le_max_left _ _ |>.trans (le_max_right _ _ |>.trans
+    (le_max_left _ _))) hX
+  have hX3 : X3 ≤ X := le_trans (le_max_right _ _ |>.trans (le_max_right _ _ |>.trans
+    (le_max_left _ _))) hX
+  have hX4 : X4 ≤ X := le_trans (le_max_left _ _ |>.trans (le_max_right _ _)) hX
+  have hX5 : (3 : ℝ) ≤ X := le_trans (le_max_right _ _ |>.trans (le_max_right _ _)) hX
+  set Y := windowY X ε with hY
+  set L := Real.log X with hLdef
+  have hXpos : 0 < X := by linarith
+  have hL1 : 1 ≤ L := by
+    rw [hLdef, Real.le_log_iff_exp_le hXpos]
+    exact Real.exp_one_lt_three.le.trans hX5
+  have hLpos : 0 < L := by linarith
+  have hYnn : 0 ≤ Y := Real.rpow_nonneg hXpos.le _
+  set E := ‖majorError X Y H (L ^ B) n‖ with hE
+  set R := (L ^ B) ^ (-(1 / 4 : ℝ)) with hR
+  have hsplit : majorError X Y H (L ^ B) n =
+      (BlockSplit628.termA X Y H (L ^ B) n - series2 n (L ^ B) * (singInt X Y (L ^ B) n : ℂ)) +
+        BlockSplit628.termB X Y H (L ^ B) n + BlockSplit628.termC X Y H (L ^ B) n + BlockSplit628.termD X Y H (L ^ B) n := by
+    exact BlockSplit628.major_error_decomposition hX5 hBpos hlo hhi n
+  have hbound : E ≤ K * Real.sqrt Y * R := by
+    rw [hE, hsplit]
+    have a1 := h27 X H hX1 hlo hhi n
+    have a2 := h20 X H hX2 hlo hhi n
+    have a3 := h24 X H hX3 hlo hhi n
+    have a4 := (BlockSplit628.inner_prime_correction_norm_le X Y H (L ^ B) n).trans
+      (h26 X H hX4 hlo hhi)
+    calc _ ≤ ‖BlockSplit628.termA X Y H (L ^ B) n - series2 n (L ^ B) * (singInt X Y (L ^ B) n : ℂ)‖ +
+          ‖BlockSplit628.termB X Y H (L ^ B) n‖ + ‖BlockSplit628.termC X Y H (L ^ B) n‖ + ‖BlockSplit628.termD X Y H (L ^ B) n‖ :=
+            norm_add₄_le
+      _ ≤ C1 * Real.sqrt Y * R + C2 * Real.sqrt Y * R + C3 * Real.sqrt Y * R +
+          C4 * Real.sqrt Y * R := by gcongr
+      _ = K * Real.sqrt Y * R := by rw [hK]; ring
+  have hRsq : R ^ 2 ≤ L ^ (-A) := by
+    have h1 : R = L ^ (B * (-(1 / 4 : ℝ))) := by rw [hR, ← Real.rpow_mul hLpos.le]
+    have h2 : R ^ 2 = L ^ (-(B / 2)) := by
+      rw [h1, ← Real.rpow_natCast, ← Real.rpow_mul hLpos.le]
+      congr 1
+      push_cast
+      ring
+    rw [h2]
+    exact Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+  have hEnn : 0 ≤ E := norm_nonneg _
+  calc E ^ 2 ≤ (K * Real.sqrt Y * R) ^ 2 := pow_le_pow_left₀ hEnn hbound 2
+    _ = K ^ 2 * Y * R ^ 2 := by rw [mul_pow, mul_pow, Real.sq_sqrt hYnn]
+    _ ≤ K ^ 2 * Y * L ^ (-A) := by gcongr
+    _ = K ^ 2 * Y / L ^ A := by rw [Real.rpow_neg hLpos.le, div_eq_mul_inv]
 
-/-- LEAF. P0088 page 7 hypothesis A2.3 and page 15 display 52 on short
-blocks. This is the bulk Lemma 3.4 input isolated by Eq33RouteD, with the
-lower block length reduced by four logarithmic powers. A positive epsilon
-margin absorbs that loss. The initial interval is proved separately from
-Task634.initial_energy_small. This leaf has no prime sum, representation
-count or Fourier coefficient mean square. -/
+/-- P0088 page 7 hypothesis A2.3 and page 15 display 52.
+Apply the estimates for the two parts of the rough weight and combine them
+using the squared norm inequality. CONDITIONAL ON the two rough halves
+and the interior dyadic cofactor estimate. -/
 theorem rough_block_bulk (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -67,7 +122,55 @@ theorem rough_block_bulk (A : ℝ) (hA : 0 < A) :
         (∫ t in (windowY X ε / 4)..windowY X ε,
           ‖roughShortSum (windowY X ε) (Real.log X ^ B) H α t‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ (A + 2) := by
-  sorry
+  have hA2 : 0 < A + 2 := by linarith
+  obtain ⟨B1, hB1, h1⟩ := BlockSplit628.first_sum_block (A + 2) hA2
+  obtain ⟨B2, hB2, h2⟩ := BlockSplit628.second_sum_block_of_dyadic (A + 2) hA2
+  refine ⟨max B1 B2, lt_max_of_lt_left hB1, fun B hB ε hε => ?_⟩
+  have hBpos : 0 < B := (lt_max_of_lt_left hB1).trans_le hB
+  by_cases hεhi : 7 / 18 < ε
+  · refine ⟨1, 3, one_pos, by norm_num, ?_⟩
+    intro X H hX hlo hhi
+    exact (block_range_empty hX hεhi hlo hhi).elim
+  have hε' : ε ≤ 7 / 18 := le_of_not_gt hεhi
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε hε'
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε hε'
+  obtain ⟨X3, hX3, k3⟩ := Eq33RouteD.display52_identity B ε hBpos hε
+  obtain ⟨X4, hX4, k4⟩ := BlockSplit628.logPower_le_block_H B ε hBpos hε
+  refine ⟨2 * C1 + 2 * C2, max X1 (max X2 (max X3 X4)), by positivity,
+    hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hH hHX α hα
+  have hXa : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXb : X2 ≤ X := ((le_max_left _ _).trans (le_max_right _ _)).trans hX
+  have hXc : X3 ≤ X :=
+    ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hX
+  have hXd : X4 ≤ X :=
+    ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hX
+  have hX2' : 2 ≤ X := hX1.trans hXa
+  have hL : 0 < Real.log X := Real.log_pos (by linarith)
+  have hq : 0 ≤ H ^ 2 / Real.log X ^ (A + 2) := by positivity
+  obtain ⟨q, a, hcop, hqP, hqQ, hclose⟩ :=
+    Eq33RouteD.minor_arc_dirichlet (Real.rpow_pos_of_pos hL B) (k4 X H hXd hH) hα
+  have e1 := k1 X H hXa hH hHX α q a hcop hqP hqQ hclose
+  have e2 := k2 X H hXb hH hHX α q a hcop hqP hqQ hclose
+  unfold roughShortSum
+  by_cases hz : windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ≤
+      windowY X ε ^ (1 / 6 + ε / 2)
+  · refine (e1 _ hz).trans ?_
+    have hr : C1 * H ^ 2 / Real.log X ^ (A + 2) = C1 * (H ^ 2 / Real.log X ^ (A + 2)) := by
+      ring
+    have hr' : (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ (A + 2) =
+        (2 * C1 + 2 * C2) * (H ^ 2 / Real.log X ^ (A + 2)) := by ring
+    rw [hr, hr']
+    exact mul_le_mul_of_nonneg_right (by linarith) hq
+  · have hY : 0 < windowY X ε := by
+      unfold windowY
+      exact Real.rpow_pos_of_pos (by linarith) _
+    have hid := k3 X hXc (not_le.mp hz).le
+    refine (Eq33RouteD.short_sum_sub_mean_square_le (squareWindow (windowY X ε)) _ _ _
+      (fun m : ℕ => (fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)) : ℂ))
+      H _ _ _ _ (by linarith) hid (e1 _ le_rfl) e2).trans ?_
+    apply le_of_eq
+    ring
 
 /-- P0088 pages 7 and 8 displays 30 and 31. The proved Gallagher and
 subdivision steps turn a bound on the complete short sum energy, including
@@ -244,43 +347,6 @@ theorem block_initial_energy {X Y H B A α : ℝ}
       _ = Y := by simp
   exact Task634.initial_energy_small Y _ H α _ _ hY hL hroot hsmall
 
-/-- Page 15 Lemma 3.4 parameter margin, derived block step. The lower
-block length eventually exceeds square root Y. Its power gap is seven
-seventy seconds plus three quarters of epsilon. -/
-theorem block_root_eventually (B ε : ℝ) (hε : 0 < ε) :
-    ∃ X0 : ℝ, 3 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
-      X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
-        Real.sqrt (windowY X ε) ≤ H := by
-  have hd : 0 < 7 / 72 + 3 * ε / 4 := by linarith
-  have ht := (isLittleO_log_rpow_rpow_atTop (4 * B) hd).bound one_pos
-  obtain ⟨X0, ht⟩ := Filter.eventually_atTop.mp ht
-  refine ⟨max 3 X0, le_max_left _ _, ?_⟩
-  intro X H hX hH
-  have hX3 : 3 ≤ X := (le_max_left _ _).trans hX
-  have hX0 : 0 < X := by linarith
-  have hL : 0 < Real.log X := Real.log_pos (by linarith)
-  have hP : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hL _
-  have h := ht X ((le_max_right _ _).trans hX)
-  rw [one_mul, Real.norm_of_nonneg (Real.rpow_nonneg hL.le _),
-    Real.norm_of_nonneg (Real.rpow_nonneg hX0.le _)] at h
-  have he : (Real.log X ^ B) ^ (4 : ℕ) = Real.log X ^ (4 * B) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hL.le]
-    congr 1
-    norm_num
-    ring
-  have hroot : Real.sqrt (windowY X ε) = X ^ (7 / 24 + ε / 4) := by
-    rw [Real.sqrt_eq_rpow, windowY, ← Real.rpow_mul hX0.le]
-    congr 1
-    ring
-  refine le_trans ?_ hH
-  rw [hroot, zpow_neg, zpow_ofNat, ← div_eq_mul_inv, le_div_iff₀ (pow_pos hP 4), he]
-  calc X ^ (7 / 24 + ε / 4) * Real.log X ^ (4 * B) ≤
-      X ^ (7 / 24 + ε / 4) * X ^ (7 / 72 + 3 * ε / 4) := by gcongr
-    _ = X ^ (7 / 18 + ε) := by
-      rw [← Real.rpow_add hX0]
-      congr 1
-      ring
-
 /-- Pages 7 and 8. The only analytic short energy input on repaired blocks
 is the bulk estimate. The omitted initial interval is supplied by the
 proved prefix bound. CONDITIONAL ON rough_block_bulk. -/
@@ -316,6 +382,8 @@ theorem rough_block_energy (A : ℝ) (hA : 0 < A) :
 
 end LeanLab.KumchevLiu2007.Task628
 
+#print axioms LeanLab.KumchevLiu2007.Task628.major_arc_block
+#print axioms LeanLab.KumchevLiu2007.Task628.rough_block_bulk
 #print axioms LeanLab.KumchevLiu2007.Task628.block_range_empty
 #print axioms LeanLab.KumchevLiu2007.Task628.kernel_mass_of_complete_energy
 #print axioms LeanLab.KumchevLiu2007.Task628.minor_block_of_complete_energy
