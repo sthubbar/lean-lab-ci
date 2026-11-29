@@ -19,6 +19,7 @@ A12Corr and A22Corr and carry the open LEAF pieces beneath them as sorryAx.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Prep1121DKLMajorCut
+import LeanLab.KumchevLiu2007.Prep1121KLMajorArc
 import LeanLab.KumchevLiu2007.DQMajorArcBlockDecisions
 
 namespace LeanLab.KumchevLiu2007.DQMajorArcChar

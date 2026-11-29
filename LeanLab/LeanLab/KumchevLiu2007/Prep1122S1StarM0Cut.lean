@@ -29,7 +29,7 @@ are PROVED here in block_large. So the parent leaf now rests only on the named h
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Prep1121DKLMajorCut
+import LeanLab.KumchevLiu2007.MajorCutBase686
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.NumberTheory.GaussSum
@@ -744,8 +744,6 @@ theorem S1_sub_S1star_on_M0_of_leaves (hA : A12Corr) :
     _ = CA * (1 + 4 * π) * Y * (P ^ (-5 : ℤ) * P ^ 3) := by ring
     _ = CA * (1 + 4 * π) * Y * P ^ (-2 : ℝ) := by rw [hpow]
 
-example : type_of% @Prep1121DKLMajorCut.S1_sub_S1star_on_M0 :=
-  S1_sub_S1star_on_M0_of_leaves
 
 end LeanLab.KumchevLiu2007.Prep1122S1StarM0Cut
 

@@ -30,7 +30,7 @@ The final theorem S2star_minor_mean_square_of_pieces proves the exact statement
 of the parent leaf from these pieces and T2BoundProp, with no step of its own.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Prep1121DKLMajorCut
+import LeanLab.KumchevLiu2007.MajorCutBase686
 
 namespace LeanLab.KumchevLiu2007.S2starMinorSplit1122
 
@@ -789,8 +789,6 @@ theorem S2star_minor_mean_square_of_pieces (h2 : T2BoundProp) :
     _ = 2 * C ^ 2 * (Cg + 1) * (P ^ (5 / 2 : ℝ) / P ^ 3) := by ring
     _ = 2 * C ^ 2 * (Cg + 1) * P ^ (-(1 / 2 : ℝ)) := by rw [hP3]
 
-example : type_of% @Prep1121DKLMajorCut.S2star_minor_mean_square :=
-  S2star_minor_mean_square_of_pieces
 
 /-- PROVED. P0088 page 6 display 24 with no hypothesis: display 22 for T2,
 T2BoundProp, is already PROVED on main as Prep1121DKLMajorCut.T2_bound_of_pieces. -/
@@ -843,7 +841,6 @@ theorem bound24_unconditional : BlockErrorBound termC := by
         mul_le_mul hs1 hs3 (Real.sqrt_nonneg _) hnn1
     _ = Real.sqrt 2 * Real.sqrt C * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by ring
 
-example : type_of% @Prep1121KLMajor.bound24 := fun _ => bound24_unconditional
 
 end LeanLab.KumchevLiu2007.S2starMinorSplit1122
 

@@ -27,7 +27,7 @@ all three PROVED by workflow provers of session S37:
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Prep1121DKLMajorCut
+import LeanLab.KumchevLiu2007.MajorCutBase686
 
 namespace LeanLab.KumchevLiu2007.Prep1122S2starL1
 
@@ -793,7 +793,6 @@ theorem S2star_M0_L1_of_pieces (h2 : T2BoundProp) :
       _ = _ := by rw [hpp]
   exact step1.trans (step2.trans (step3.le.trans (step4.trans hfin)))
 
-example : type_of% @S2star_M0_L1 := S2star_M0_L1_of_pieces
 
 end LeanLab.KumchevLiu2007.Prep1122S2starL1
 
