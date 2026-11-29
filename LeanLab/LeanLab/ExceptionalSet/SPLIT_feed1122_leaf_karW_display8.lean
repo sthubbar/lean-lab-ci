@@ -1,3 +1,4 @@
+import LeanLab.ExceptionalSet.KarProductData722
 /-
 Split of `leaf_karW_display8` of `LeanLab.ExceptionalSet.SPLIT_leaf_karW_taylor_sum_bound`, display (8)
 of A. A. Karacuba, Trudy Mat. Inst. Steklov 112 (1971), p. 245-247, the analytic core of the case
@@ -185,7 +186,7 @@ theorem leaf_karW_display7 (h3 : KarLemma3) :
             ≤ 2 ^ (8 * k ^ 2) * (30 * (k : ℝ) ^ 2) ^ n * (9 * (n : ℝ)) ^ n *
               (Real.log (P : ℝ)) ^ n * ((karP2 c1 n P : ℝ) + 1) ^ (n * (n + 1)) *
               (P : ℝ) ^ (-(min (c1 / 3) (min c3 c4) * (∑ s ∈ T, (s : ℝ)))) := by
-  sorry
+  exact leaf_karW_display7_of_leaves h3
 
 /-- `P2 ≤ P^{1/2}`: the exponent of `karP2` is below `1/2` because `c1 < 1`. -/
 theorem karW_P2_le_sqrt {c1 : ℝ} (hc1 : c1 < 1) (n P : ℕ) (hP : 1 ≤ (P : ℝ)) :
