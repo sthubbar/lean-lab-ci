@@ -40,6 +40,23 @@ theorem leaf_vinogradov_recursion :
               ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)
                 = ∑ i : Fin (n * m + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))
             then (1 : ℝ) else 0) := by
+  intro n hn m hm P hP hlarge hbig
+  set k : ℕ := ⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊ with hk
+  set N : ℝ := ((n * (n + 1) : ℕ) : ℝ) / 2 with hN
+  set e : ℝ := 1 - 1 / (n : ℝ) with he
+  set P1 : ℕ := ⌊(P : ℝ) ^ e⌋₊ with hP1
+  have hnR : (12 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hP0 : (0 : ℝ) < P := by exact_mod_cast hP
+  have hPR : (1 : ℝ) ≤ P := by exact_mod_cast hP
+  have he0 : 0 ≤ e := by
+    rw [he]
+    have hinv : (1 : ℝ) / n ≤ 1 := by rw [div_le_one hn0]; linarith
+    linarith
+  have hP1ge : (1 : ℝ) ≤ (P : ℝ) ^ e := Real.one_le_rpow hPR he0
+  have hP1pos : 0 < P1 := by
+    rw [hP1]
+    exact Nat.floor_pos.mpr hP1ge
   sorry
 
 /-- PROVED from the leaf: the statement of `leaf_solution_count_succ_large_beyond` verbatim. -/
