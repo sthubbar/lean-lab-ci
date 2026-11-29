@@ -146,6 +146,19 @@ theorem integrated_residue :
                   vector X H (P ^ 2 * T) z n * star (vector X H (P ^ 2 * T) w n))).re ≤
               B * Real.exp ((15 / 4 : ℝ) * H) * s.card +
                 (c ^ 2 / 2) * (s.card : ℝ) ^ 2 := by
+  intro c hc
+  refine ⟨1, by positivity, ?_⟩
+  intro H T hH hT
+  refine ⟨0, ?_⟩
+  intro X P hX hP hTP hPX s hs hsep ν hν
+  have hD : Real.exp 1 ≤ P ^ 2 * T := by
+    have hD4 : 4 ≤ P ^ 2 * T := by
+      have hP2 : 4 ≤ P ^ 2 := by nlinarith [sq_nonneg (P - 2)]
+      nlinarith [mul_nonneg (sq_nonneg P) (sub_nonneg.mpr hT)]
+    exact (Real.exp_one_lt_d9.trans_le (by norm_num)).trans_le hD4
+  obtain ⟨ξ, η, hξ0, hξ1, hη0, hη1, hξη⟩ :=
+    smoothing_parameters (D := P ^ 2 * T) hD
+  refine ⟨ξ, η, hξ0, hξ1, hη0, hη1, hξη, ?_⟩
   sorry
 
 /-- Jutila page 53, absorption after the integrated inequality.
