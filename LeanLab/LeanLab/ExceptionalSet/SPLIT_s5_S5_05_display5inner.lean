@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_karW_display5
+import LeanLab.ExceptionalSet.SPLIT_leaf_karW_display8
 
 /-!
 Split of `leaf_karW_display5_inner` of
@@ -496,6 +496,5 @@ theorem leaf_karW_display5_inner_of_leaves (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ
         exact hJle.trans (mul_le_mul_of_nonneg_left hsec hJ00)
     _ = _ := by ring
 
-example : type_of% @leaf_karW_display5_inner := leaf_karW_display5_inner_of_leaves
 
 end LeanLab.ExceptionalSet.U1539.KaracubaSplit

@@ -22,6 +22,7 @@ Pieces, with `M = P2 = karP2 c1 n P`, `B_s = f^{(s)}(a)/s!` and `ρ = min(c1/3, 
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.ExceptionalSet.SPLIT_leaf_karW_taylor_sum_bound
+import LeanLab.ExceptionalSet.SPLIT_feed1122p2_leaf_karW_display5
 
 namespace LeanLab.ExceptionalSet.U1539.KaracubaSplit
 
@@ -42,7 +43,7 @@ theorem leaf_karW_display5 (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ) (B : ℕ → �
         ∏ s ∈ Finset.Icc 1 n, ∑ μ ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),
           ‖∑ t ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),
             eC (B s * (t : ℝ) * (μ : ℝ))‖ := by
-  sorry
+  exact leaf_karW_display5_of_leaves n k M hk c B
 
 /-- The integrand `‖Σ_{y∈F} e(α_1 y + ... + α_n y^n)‖^{2k}` of Karacuba's `J_k(0)` is continuous in `α`. -/
 theorem karW_cont_norm_sum_eC_pow (n : ℕ) (k : ℕ) (F : Finset ℕ) :

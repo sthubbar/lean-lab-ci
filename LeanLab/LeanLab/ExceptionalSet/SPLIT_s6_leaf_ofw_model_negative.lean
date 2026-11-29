@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow
+import LeanLab.ExceptionalSet.Feed1122DivisorEnvelopeTools
 
 /-!
 Split of `LeanLab.ExceptionalSet.BG2026.Decomp522a.leaf_ofw_model_negative`, the negative
@@ -55,7 +56,26 @@ Wright Theorem 327 in the weak form `q/φ(q) ≪_η q^η`.  It controls the weig
 Cauchy-Schwarz step over `q ≤ √X`.  EASY: elementary, from `q/φ(q) = Π_{p ∣ q} (1 - 1/p)⁻¹`. -/
 theorem leaf_totient_lower (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ C * (q.totient : ℝ) * (q : ℝ) ^ η := by
-  sorry
+  obtain ⟨k, hk⟩ := exists_nat_gt η⁻¹
+  have hkpos : (0 : ℝ) < k := lt_trans (inv_pos.mpr hη) hk
+  have hk1 : 1 ≤ k := by
+    have : 0 < k := by exact_mod_cast hkpos
+    omega
+  have hkinv : (k : ℝ)⁻¹ ≤ η := by
+    have h := (inv_le_inv₀ hkpos (inv_pos.mpr hη)).mpr hk.le
+    simpa only [inv_inv] using h
+  obtain ⟨C, hC, hdiv⟩ :=
+    LeanLab.ExceptionalSet.Feed1122DivisorEnvelope.div_totient_le_rpow k hk1
+  refine ⟨C, hC.le, fun q hq => ?_⟩
+  have hphi : (0 : ℝ) < q.totient := by
+    exact_mod_cast Nat.totient_pos.mpr (by omega : 0 < q)
+  have hpow : (q : ℝ) ^ (k : ℝ)⁻¹ ≤ (q : ℝ) ^ η :=
+    Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hq) hkinv
+  have h := (div_le_iff₀ hphi).mp (hdiv q hq)
+  calc
+    (q : ℝ) ≤ C * (q : ℝ) ^ (k : ℝ)⁻¹ * q.totient := h
+    _ ≤ C * (q : ℝ) ^ η * q.totient := by gcongr
+    _ = C * (q.totient : ℝ) * (q : ℝ) ^ η := by ring
 
 /-- The model coefficient as a weighted sum of the arc sum coefficients. -/
 private lemma coeff_V_expand (X : ℕ) (hX : 0 < X) (n : ℤ) :

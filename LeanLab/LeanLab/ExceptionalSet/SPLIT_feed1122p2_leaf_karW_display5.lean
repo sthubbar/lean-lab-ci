@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_karW_display8
+import LeanLab.ExceptionalSet.SPLIT_s5_S5_05_display5inner
 
 /-!
 Split of `leaf_karW_display5` of `LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_karW_display8`,
@@ -47,7 +47,7 @@ theorem leaf_karW_display5_inner (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ) (B : ℕ
         ∏ s ∈ Finset.Icc 1 n, ∑ μ ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),
           ‖∑ t ∈ Finset.Icc (-((k * M ^ s : ℕ) : ℤ)) ((k * M ^ s : ℕ) : ℤ),
             eC (B s * (t : ℝ) * (μ : ℝ))‖ := by
-  sorry
+  exact leaf_karW_display5_inner_of_leaves n k M hk c B
 
 /-- The exact statement of `leaf_karW_display5`, from the pieces. -/
 theorem leaf_karW_display5_of_leaves (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ) (B : ℕ → ℝ) :
@@ -100,5 +100,7 @@ theorem leaf_karW_display5_of_leaves (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ) (B :
           show 4 * k ≤ 8 * k ^ 2 by nlinarith]
         ring
     _ = _ := by rw [hR]; ring
+
+example : type_of% @leaf_karW_display5_inner := leaf_karW_display5_inner_of_leaves
 
 end LeanLab.ExceptionalSet.U1539.KaracubaSplit
