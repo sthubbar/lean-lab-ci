@@ -1,5 +1,4 @@
 import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow
-import LeanLab.ExceptionalSet.Feed1122DivisorEnvelopeTools
 
 /-!
 Split of `LeanLab.ExceptionalSet.BG2026.Decomp522a.leaf_ofw_model_negative`, the negative
@@ -51,31 +50,207 @@ theorem leaf_ofw_arc_negative_energy :
         ≤ K * (q : ℝ) ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) := by
   sorry
 
+/-- Product comparison for nonnegative reals. -/
+private lemma prod_le_prod_nonneg {ι : Type*} (s : Finset ι) {f g : ι → ℝ}
+    (hf : ∀ i ∈ s, 0 ≤ f i) (h : ∀ i ∈ s, f i ≤ g i) :
+    ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.prod_insert ha]
+    refine mul_le_mul (h a (Finset.mem_insert_self a s))
+      (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+        (fun i hi => h i (Finset.mem_insert_of_mem hi)))
+      (Finset.prod_nonneg fun i hi => hf i (Finset.mem_insert_of_mem hi)) ?_
+    exact le_trans (hf a (Finset.mem_insert_self a s)) (h a (Finset.mem_insert_self a s))
+
+/-- `q/φ(q) = ∏_{p ∣ q} p/(p-1)`, Euler's product formula rearranged. -/
+private lemma div_totient_eq_prod {q : ℕ} (hq : 1 ≤ q) :
+    (q : ℝ) / (q.totient : ℝ) = ∏ p ∈ q.primeFactors, ((p : ℝ) / ((p : ℝ) - 1)) := by
+  have hq0 : q ≠ 0 := by omega
+  set R : ℕ := ∏ p ∈ q.primeFactors, p
+  set D : ℕ := ∏ p ∈ q.primeFactors, (p - 1)
+  have hRpos : 0 < R := Finset.prod_pos fun p hp => Nat.pos_of_mem_primeFactors hp
+  have hRdvd : R ∣ q := Nat.prod_primeFactors_dvd q
+  have hqdiv : q / R * R = q := Nat.div_mul_cancel hRdvd
+  have hphi : q.totient = q / R * D := Nat.totient_eq_div_primeFactors_mul q
+  have hDpos : 0 < D := by
+    refine Finset.prod_pos fun p hp => ?_
+    have h2 := (Nat.prime_of_mem_primeFactors hp).two_le
+    omega
+  have hqRpos : 0 < q / R := Nat.div_pos (Nat.le_of_dvd (by omega) hRdvd) hRpos
+  have h1 : ((q / R : ℕ) : ℝ) ≠ 0 := by
+    have h : (0 : ℕ) < q / R := hqRpos
+    exact_mod_cast h.ne'
+  have hRc : (R : ℝ) = ∏ p ∈ q.primeFactors, (p : ℝ) := by simp [R]
+  have hDc : (D : ℝ) = ∏ p ∈ q.primeFactors, ((p : ℝ) - 1) := by
+    simp only [D]
+    push_cast
+    refine Finset.prod_congr rfl fun p hp => ?_
+    have h2 : 1 ≤ p := Nat.pos_of_mem_primeFactors hp
+    rw [Nat.cast_sub (R := ℝ) h2]
+    norm_num
+  have hqc : (q : ℝ) = (R : ℝ) * ((q / R : ℕ) : ℝ) := by
+    calc (q : ℝ) = ((q / R * R : ℕ) : ℝ) := by rw [hqdiv]
+      _ = ((q / R : ℕ) : ℝ) * (R : ℝ) := by push_cast; ring
+      _ = (R : ℝ) * ((q / R : ℕ) : ℝ) := by ring
+  have hphic : (q.totient : ℝ) = ((q / R : ℕ) : ℝ) * (D : ℝ) := by
+    rw [hphi]; push_cast; ring
+  calc (q : ℝ) / (q.totient : ℝ)
+      = ((R : ℝ) * ((q / R : ℕ) : ℝ)) / (((q / R : ℕ) : ℝ) * (D : ℝ)) := by rw [hqc, hphic]
+    _ = (R : ℝ) / (D : ℝ) := by field_simp
+    _ = (∏ p ∈ q.primeFactors, (p : ℝ)) / (∏ p ∈ q.primeFactors, ((p : ℝ) - 1)) := by
+        rw [hRc, hDc]
+    _ = ∏ p ∈ q.primeFactors, ((p : ℝ) / ((p : ℝ) - 1)) := by
+        rw [Finset.prod_div_distrib]
+
+/-- For a prime `p ≥ M` with `log M ≥ 1/η`, the factor `p/(p-1)` is at most `p^η`. -/
+private lemma ratio_le_rpow {η : ℝ} (hη : 0 < η) {M p : ℕ} (hM2 : 2 ≤ M)
+    (hlogM : 1 / η ≤ Real.log (M : ℝ)) (hpM : M ≤ p) (hpprime : p.Prime) :
+    (p : ℝ) / ((p : ℝ) - 1) ≤ (p : ℝ) ^ η := by
+  have hp2 : 2 ≤ p := le_trans hM2 hpM
+  have hp0 : (0 : ℝ) < (p : ℝ) := by
+    have h : (1 : ℝ) < (p : ℝ) := by exact_mod_cast (show 1 < p by omega)
+    linarith
+  have hp1 : (1 : ℝ) ≤ (p : ℝ) - 1 := by
+    have h : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2
+    linarith
+  have hlogp : 1 / η ≤ Real.log (p : ℝ) := by
+    have hMpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (show 0 < M by omega)
+    have hle : (M : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpM
+    exact hlogM.trans (Real.log_le_log hMpos hle)
+  have hmm : (1 / η) ≤ ((p : ℝ) - 1) * Real.log (p : ℝ) := by
+    calc (1 / η) = 1 * (1 / η) := by ring
+      _ ≤ ((p : ℝ) - 1) * Real.log (p : ℝ) :=
+          mul_le_mul hp1 hlogp (by positivity) (by linarith)
+  have hkey : 1 ≤ η * (((p : ℝ) - 1) * Real.log (p : ℝ)) := by
+    have h := mul_le_mul_of_nonneg_left hmm hη.le
+    have h2 : η * (1 / η) = 1 := by rw [mul_one_div, div_self hη.ne']
+    rwa [h2] at h
+  have hge : 1 / ((p : ℝ) - 1) ≤ η * Real.log (p : ℝ) := by
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith [hkey]
+  have h1 : (p : ℝ) / ((p : ℝ) - 1) = 1 + 1 / ((p : ℝ) - 1) := by
+    field_simp
+    ring
+  have h3 : 1 + η * Real.log (p : ℝ) ≤ Real.exp (η * Real.log (p : ℝ)) := by
+    have h := Real.add_one_le_exp (η * Real.log (p : ℝ))
+    linarith
+  have h4 : Real.exp (η * Real.log (p : ℝ)) = (p : ℝ) ^ η := by
+    rw [Real.rpow_def_of_pos hp0, mul_comm]
+  rw [h1]
+  linarith
+
+/-- Every prime factor ratio is at most `2`. -/
+private lemma ratio_le_two {p : ℕ} (hpprime : p.Prime) :
+    (p : ℝ) / ((p : ℝ) - 1) ≤ 2 := by
+  have hp2 : 2 ≤ p := hpprime.two_le
+  have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast (show 1 < p by omega)
+  rw [div_le_iff₀ (by linarith)]
+  have h2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2
+  linarith
+
+/-- The product of the prime factor ratios is at most `2^M q^η`. -/
+private lemma prod_ratio_le {η : ℝ} (hη : 0 < η) {M : ℕ} (hM2 : 2 ≤ M)
+    (hlogM : 1 / η ≤ Real.log (M : ℝ)) (q : ℕ) (hq : 1 ≤ q) :
+    ∏ p ∈ q.primeFactors, ((p : ℝ) / ((p : ℝ) - 1)) ≤ (2 : ℝ) ^ M * (q : ℝ) ^ η := by
+  classical
+  set S := q.primeFactors
+  set S1 := S.filter (fun p => p < M) with hS1
+  set S2 := S.filter (fun p => M ≤ p) with hS2
+  have hS1mem : ∀ p ∈ S1, p ∈ S ∧ p < M := by
+    intro p hp; rw [hS1, Finset.mem_filter] at hp; exact hp
+  have hS2mem : ∀ p ∈ S2, p ∈ S ∧ M ≤ p := by
+    intro p hp; rw [hS2, Finset.mem_filter] at hp; exact hp
+  have hsplit : (∏ p ∈ S1, ((p : ℝ) / ((p : ℝ) - 1))) *
+      (∏ p ∈ S2, ((p : ℝ) / ((p : ℝ) - 1))) = ∏ p ∈ S, ((p : ℝ) / ((p : ℝ) - 1)) := by
+    have hcongr : S.filter (fun p => M ≤ p) = S.filter (fun p => ¬ p < M) := by
+      refine Finset.filter_congr fun p _ => ?_
+      omega
+    rw [hS1, hS2, hcongr, Finset.prod_filter_mul_prod_filter_not S (fun p => p < M)]
+  have hpos : ∀ p ∈ S, 0 ≤ (p : ℝ) / ((p : ℝ) - 1) := by
+    intro p hp
+    have h2 : (1 : ℝ) < (p : ℝ) := by
+      have h : (2 : ℝ) ≤ (p : ℝ) := by
+        exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      linarith
+    exact div_nonneg (by linarith) (by linarith)
+  have hsmall : (∏ p ∈ S1, ((p : ℝ) / ((p : ℝ) - 1))) ≤ (2 : ℝ) ^ M := by
+    have hb : ∀ p ∈ S1, ((p : ℝ) / ((p : ℝ) - 1)) ≤ (2 : ℝ) := fun p hp =>
+      ratio_le_two (Nat.prime_of_mem_primeFactors (hS1mem p hp).1)
+    have hle := prod_le_prod_nonneg S1 (fun p hp => hpos p (hS1mem p hp).1) hb
+    rw [Finset.prod_const] at hle
+    have hc : S1.card ≤ M := by
+      have hsub : S1 ⊆ Finset.range M := fun p hp => Finset.mem_range.2 (hS1mem p hp).2
+      calc S1.card ≤ (Finset.range M).card := Finset.card_le_card hsub
+        _ = M := Finset.card_range M
+    exact hle.trans (pow_le_pow_right₀ (by norm_num) hc)
+  have hbig : (∏ p ∈ S2, ((p : ℝ) / ((p : ℝ) - 1))) ≤ (q : ℝ) ^ η := by
+    have hb : ∀ p ∈ S2, ((p : ℝ) / ((p : ℝ) - 1)) ≤ (p : ℝ) ^ η := fun p hp =>
+      ratio_le_rpow hη hM2 hlogM (hS2mem p hp).2
+        (Nat.prime_of_mem_primeFactors (hS2mem p hp).1)
+    have hstep := prod_le_prod_nonneg S2 (fun p hp => hpos p (hS2mem p hp).1) hb
+    have hcast : (∏ p ∈ S2, (p : ℝ) ^ η) = (∏ p ∈ S2, (p : ℝ)) ^ η :=
+      Real.finsetProd_rpow S2 (fun p => (p : ℝ)) (fun p hp => by positivity) η
+    have hle1 : (∏ p ∈ S2, (p : ℝ)) ≤ (∏ p ∈ S, (p : ℝ)) := by
+      have hsplit' : (∏ p ∈ S1, (p : ℝ)) * (∏ p ∈ S2, (p : ℝ)) = ∏ p ∈ S, (p : ℝ) := by
+        have hcongr : S.filter (fun p => M ≤ p) = S.filter (fun p => ¬ p < M) := by
+          refine Finset.filter_congr fun p _ => ?_
+          omega
+        rw [hS1, hS2, hcongr, Finset.prod_filter_mul_prod_filter_not S (fun p => p < M)]
+      have hge1 : (1 : ℝ) ≤ ∏ p ∈ S1, (p : ℝ) := by
+        have hle := prod_le_prod_nonneg S1 (f := fun _ => (1 : ℝ)) (g := fun p => (p : ℝ))
+          (fun p hp => by norm_num) (fun p hp => by
+            have h1 := Nat.pos_of_mem_primeFactors (hS1mem p hp).1
+            have : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast h1
+            exact this)
+        simpa using hle
+      have hB0 : (0 : ℝ) ≤ ∏ p ∈ S2, (p : ℝ) := by positivity
+      nlinarith [hsplit', hge1, hB0]
+    have hle2 : (∏ p ∈ S, (p : ℝ)) ≤ (q : ℝ) := by
+      have hdvd : (∏ p ∈ S, p) ∣ q := Nat.prod_primeFactors_dvd q
+      have hle : (∏ p ∈ S, p) ≤ q := Nat.le_of_dvd (by omega) hdvd
+      calc (∏ p ∈ S, (p : ℝ)) = ((∏ p ∈ S, p : ℕ) : ℝ) := by push_cast; ring
+        _ ≤ (q : ℝ) := by exact_mod_cast hle
+    have hnonneg : (0 : ℝ) ≤ ∏ p ∈ S2, (p : ℝ) := by positivity
+    calc (∏ p ∈ S2, ((p : ℝ) / ((p : ℝ) - 1))) ≤ (∏ p ∈ S2, (p : ℝ) ^ η) := hstep
+      _ = (∏ p ∈ S2, (p : ℝ)) ^ η := hcast
+      _ ≤ (∏ p ∈ S, (p : ℝ)) ^ η := Real.rpow_le_rpow hnonneg hle1 hη.le
+      _ ≤ (q : ℝ) ^ η := Real.rpow_le_rpow (by positivity) hle2 hη.le
+  calc ∏ p ∈ S, ((p : ℝ) / ((p : ℝ) - 1))
+      = (∏ p ∈ S1, ((p : ℝ) / ((p : ℝ) - 1))) *
+        (∏ p ∈ S2, ((p : ℝ) / ((p : ℝ) - 1))) := hsplit.symm
+    _ ≤ (2 : ℝ) ^ M * (q : ℝ) ^ η :=
+        mul_le_mul hsmall hbig (Finset.prod_nonneg fun p hp => hpos p (hS2mem p hp).1)
+          (by positivity)
+
 /-- LEAF: the lower bound of Euler's function, `q ≤ C_η φ(q) q^η` for every `η > 0`, Hardy and
 Wright Theorem 327 in the weak form `q/φ(q) ≪_η q^η`.  It controls the weights `q²/φ(q)²` of the
 Cauchy-Schwarz step over `q ≤ √X`.  EASY: elementary, from `q/φ(q) = Π_{p ∣ q} (1 - 1/p)⁻¹`. -/
 theorem leaf_totient_lower (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ C * (q.totient : ℝ) * (q : ℝ) ^ η := by
-  obtain ⟨k, hk⟩ := exists_nat_gt η⁻¹
-  have hkpos : (0 : ℝ) < k := lt_trans (inv_pos.mpr hη) hk
-  have hk1 : 1 ≤ k := by
-    have : 0 < k := by exact_mod_cast hkpos
-    omega
-  have hkinv : (k : ℝ)⁻¹ ≤ η := by
-    have h := (inv_le_inv₀ hkpos (inv_pos.mpr hη)).mpr hk.le
-    simpa only [inv_inv] using h
-  obtain ⟨C, hC, hdiv⟩ :=
-    LeanLab.ExceptionalSet.Feed1122DivisorEnvelope.div_totient_le_rpow k hk1
-  refine ⟨C, hC.le, fun q hq => ?_⟩
-  have hphi : (0 : ℝ) < q.totient := by
-    exact_mod_cast Nat.totient_pos.mpr (by omega : 0 < q)
-  have hpow : (q : ℝ) ^ (k : ℝ)⁻¹ ≤ (q : ℝ) ^ η :=
-    Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hq) hkinv
-  have h := (div_le_iff₀ hphi).mp (hdiv q hq)
-  calc
-    (q : ℝ) ≤ C * (q : ℝ) ^ (k : ℝ)⁻¹ * q.totient := h
-    _ ≤ C * (q : ℝ) ^ η * q.totient := by gcongr
-    _ = C * (q.totient : ℝ) * (q : ℝ) ^ η := by ring
+  have hex : ∃ M : ℕ, 2 ≤ M ∧ 1 / η ≤ Real.log (M : ℝ) := by
+    refine ⟨Nat.ceil (Real.exp (1 / η)) + 2, by omega, ?_⟩
+    have hc : Real.exp (1 / η) ≤ ((Nat.ceil (Real.exp (1 / η)) : ℕ) : ℝ) := Nat.le_ceil _
+    have hlt : ((Nat.ceil (Real.exp (1 / η)) : ℕ) : ℝ) ≤
+        ((Nat.ceil (Real.exp (1 / η)) + 2 : ℕ) : ℝ) := by push_cast; linarith
+    have hpos : (0 : ℝ) < Real.exp (1 / η) := Real.exp_pos _
+    have hlog := Real.log_le_log hpos (hc.trans hlt)
+    rwa [Real.log_exp] at hlog
+  obtain ⟨M, hM2, hlogM⟩ := hex
+  refine ⟨(2 : ℝ) ^ M, by positivity, fun q hq => ?_⟩
+  have h1 : (q : ℝ) / (q.totient : ℝ) ≤ (2 : ℝ) ^ M * (q : ℝ) ^ η := by
+    rw [div_totient_eq_prod hq]
+    exact prod_ratio_le hη hM2 hlogM q hq
+  have hφ : (0 : ℝ) < (q.totient : ℝ) := by
+    have h : 0 < q.totient := Nat.totient_pos.2 (by omega)
+    exact_mod_cast h
+  calc (q : ℝ) = ((q : ℝ) / (q.totient : ℝ)) * (q.totient : ℝ) := by
+        field_simp
+    _ ≤ ((2 : ℝ) ^ M * (q : ℝ) ^ η) * (q.totient : ℝ) :=
+        mul_le_mul_of_nonneg_right h1 hφ.le
+    _ = (2 : ℝ) ^ M * (q.totient : ℝ) * (q : ℝ) ^ η := by ring
 
 /-- The model coefficient as a weighted sum of the arc sum coefficients. -/
 private lemma coeff_V_expand (X : ℕ) (hX : 0 < X) (n : ℤ) :
