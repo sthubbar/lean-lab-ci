@@ -83,6 +83,27 @@ theorem energy_decayA :
   -- The crux is left as `sorry`: the missing analytic input is not in Mathlib v4.35.0.
   sorry
 
+/- Helper: nonnegativity of the averaged window. -/
+theorem windowMean_nonneg (N : ℕ) {q : ℕ+} (χ : DirichletCharacter ℂ (q : ℕ)) (h : ℝ) :
+    0 ≤ windowMean N χ h := by
+  unfold windowMean
+  have hpt : ∀ x : ℝ, 0 ≤ ‖movingSum χ x h‖ ^ 2 := fun x => sq_nonneg _
+  exact MeasureTheory.integral_nonneg hpt
+
+theorem WA_nonneg (N : ℕ) {q : ℕ+} (χ : DirichletCharacter ℂ (q : ℕ)) : 0 ≤ WA N χ := by
+  unfold WA
+  apply Real.sqrt_nonneg
+
+/-- A structural upper bound: the averaged window is at most the square root of the
+normalizing factor times the window mean plus the averaged window means. This is a
+purely algebraic rewriting and needs no analysis. -/
+theorem WA_le_sqrt (N : ℕ) {q : ℕ+} (χ : DirichletCharacter ℂ (q : ℕ)) :
+    WA N χ ≤ Real.sqrt ((1 / (((q : ℝ) * Q N) ^ 2 * N)) *
+      (windowMean N χ (gallagherWindow N q) +
+        (1 / gallagherWindow N q) *
+          ∫ u in Ioc (0 : ℝ) (gallagherWindow N q), windowMean N χ u)) := by
+  exact le_rfl
+
 #print axioms energyA_nonneg
 #print axioms energyA_bound_exists
 

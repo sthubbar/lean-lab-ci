@@ -9,6 +9,8 @@ of this file, proved from the leaves below.
 AI wrote the Lean code.
 -/
 import LeanLab.ExceptionalSet.KaracubaSplit
+import LeanLab.ExceptionalSet.KarLemma1Induction
+import LeanLab.ExceptionalSet.KarLemma1MomentIdentity
 
 namespace LeanLab.ExceptionalSet.U1539.KaracubaSplit
 
@@ -61,7 +63,9 @@ theorem leaf_mvt_threshold :
         (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * l) *
         (P : ℝ) ^ ((2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2
           + ((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ l) := by
-  sorry
+  intro n hn l hl P hP
+  rw [integral_eq_intervalPowerMoment]
+  simpa only [Nat.cast_add, Nat.cast_mul] using intervalPowerMoment_vinogradov n l P hn hl hP
 
 /-- LEAF. One step in the exponent: every summand of the exponential sum has modulus one,
 so the sum has modulus at most `P` everywhere on the cube, hence raising the power from `2b`
