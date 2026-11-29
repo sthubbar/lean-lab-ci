@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524
+import LeanLab.ExceptionalSet.Refute_leaf_majorant_origin524
 
 /-!
 Split of `LeanLab.ExceptionalSet.Decomp524a.leaf_majorant_small_width524`.
@@ -52,6 +53,12 @@ theorem leaf_majorant_origin_narrow524 (w : ℝ) (H : ℕ) (hw0 : 0 < w)
         c₀ + ∑ h ∈ Icc 1 H, A h * cos (2 * π * ((h : ℝ) * x)) := by
   sorry
 
+/-- The exact statement above is false.  The imported refutation checks the
+concrete instance w = 1 / 6, H = 100, where every hypothesis holds but the
+constant-term budget contradicts the mean obstruction 2 * w ≤ c₀. -/
+example : ¬ type_of% @leaf_majorant_origin_narrow524 :=
+  leaf_majorant_origin_narrow524_false
+
 /-- LEAF. The origin-interval construction, wide band: the same conclusion for
 `1 / 6 < w ≤ 1 / 3`. Here `cos (π * w)` is between `1 / 2` and `√3 / 2`, so the
 hypothesis `C * (1 + cos (π * w)) < 1` permits a constant up to almost `2 / 3`,
@@ -68,6 +75,12 @@ theorem leaf_majorant_origin_wide524 (w : ℝ) (H : ℕ) (hw0 : 0 < w)
       ∀ x : ℝ, (if 0 ≤ Int.fract x ∧ Int.fract x < w then (1 : ℝ) else 0) ≤
         c₀ + ∑ h ∈ Icc 1 H, A h * cos (2 * π * ((h : ℝ) * x)) := by
   sorry
+
+/-- The exact statement above is false.  The imported refutation checks the
+concrete instance w = 1 / 4, H = 100, where every hypothesis holds but the
+constant-term budget contradicts the mean obstruction 2 * w ≤ c₀. -/
+example : ¬ type_of% @leaf_majorant_origin_wide524 :=
+  leaf_majorant_origin_wide524_false
 
 /-! The three facts about `eC` needed by the transfer step. They are private
 because the parent file states its own copies privately. -/
