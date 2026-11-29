@@ -25,6 +25,112 @@ open Finset Real
 
 noncomputable section
 
+/-- The logarithmic derivative of a Dirichlet `L`-function at `re s > 1` is minus the `L`-series
+of the twist of `Λ` by the character. -/
+private lemma logDeriv_Lfun481_eq {q : ℕ} (hq0 : q ≠ 0) (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (hs : 1 < s.re) :
+    logDeriv (Lfun481 χ) s =
+      - LSeries ((fun (n : ℕ) => χ (n : ZMod q)) * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s := by
+  haveI : NeZero q := ⟨hq0⟩
+  have hfun : Lfun481 χ = DirichletCharacter.LFunction χ := by
+    funext t
+    simp only [Lfun481, dif_neg hq0]
+  rw [hfun]
+  simp only [logDeriv, Pi.div_apply]
+  rw [DirichletCharacter.deriv_LFunction_eq_deriv_LSeries _ hs,
+    DirichletCharacter.LFunction_eq_LSeries _ hs,
+    DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hs]
+  ring
+
+/-- The pointwise inequality behind Iwaniec's 3-4-1 argument (page 102): one summand of
+`3 L'/L(σ, χ₀) + 4 L'/L(σ + iγ, χ) + L'/L(σ + 2iγ, χ²)` has nonnegative real part, because
+`3 + 4 cos θ + cos 2θ = 2 (1 + cos θ)² ≥ 0`. -/
+private lemma three_four_one_summand_nonneg {q : ℕ} (χ : DirichletCharacter ℂ q) (σ γ : ℝ)
+    (n : ℕ) :
+    0 ≤ ((ArithmeticFunction.vonMangoldt n : ℂ) *
+      (3 * ((1 : DirichletCharacter ℂ q) (n : ZMod q)) * (n : ℂ) ^ (-(σ : ℂ)) +
+        4 * (χ (n : ZMod q)) *
+          (n : ℂ) ^ (-((σ : ℂ) + (γ : ℂ) * Complex.I)) +
+        (χ ^ 2) (n : ZMod q) *
+          (n : ℂ) ^ (-((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)))).re := by
+  rcases Nat.eq_zero_or_pos n with h0 | hn
+  · subst h0
+    simp
+  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hn)
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  set r : ℝ := (n : ℝ) ^ (-σ) with hr
+  set u : ℂ := (n : ℂ) ^ (-((γ : ℂ) * Complex.I)) with hu
+  have hr0 : 0 ≤ r := by rw [hr]; exact Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have hpow : (χ ^ 2) (n : ZMod q) = χ (n : ZMod q) ^ 2 := by
+    rw [pow_two, pow_two, MulChar.coeToFun_mul, Pi.mul_apply]
+  have e1 : (n : ℂ) ^ (-(σ : ℂ)) = (r : ℂ) := by
+    rw [hr, (Complex.ofReal_natCast n).symm, (Complex.ofReal_neg σ).symm,
+      Complex.ofReal_cpow (show (0 : ℝ) ≤ (n : ℝ) by positivity)]
+  have e2 : (n : ℂ) ^ (-((σ : ℂ) + (γ : ℂ) * Complex.I)) = (r : ℂ) * u := by
+    have hsplit : -((σ : ℂ) + (γ : ℂ) * Complex.I) = (-(σ : ℂ)) + (-((γ : ℂ) * Complex.I)) := by
+      ring
+    rw [hsplit, Complex.cpow_add _ _ hn0, e1, hu]
+  have e3 : (n : ℂ) ^ (-((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)) = (r : ℂ) * u ^ 2 := by
+    have hsplit : -((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) =
+        (-(σ : ℂ)) + (-((γ : ℂ) * Complex.I)) + (-((γ : ℂ) * Complex.I)) := by
+      push_cast; ring
+    rw [hsplit, Complex.cpow_add _ _ hn0, Complex.cpow_add _ _ hn0, e1, hu]
+    ring
+  by_cases hz : χ (n : ZMod q) = 0
+  · have hnu : ¬ IsUnit (n : ZMod q) := MulChar.apply_eq_zero_iff.mp hz
+    have hone0 : (1 : DirichletCharacter ℂ q) (n : ZMod q) = 0 := MulChar.map_nonunit _ hnu
+    have hval : (ArithmeticFunction.vonMangoldt n : ℂ) *
+        (3 * ((1 : DirichletCharacter ℂ q) (n : ZMod q)) * (n : ℂ) ^ (-(σ : ℂ)) +
+          4 * (χ (n : ZMod q)) * (n : ℂ) ^ (-((σ : ℂ) + (γ : ℂ) * Complex.I)) +
+          (χ ^ 2) (n : ZMod q) *
+            (n : ℂ) ^ (-((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I))) = 0 := by
+      rw [e1, e2, e3, hpow, hz, hone0]
+      ring
+    rw [hval]
+    simp
+  · have hunit : IsUnit (n : ZMod q) := MulChar.apply_ne_zero_iff.mp hz
+    have hone : (1 : DirichletCharacter ℂ q) (n : ZMod q) = 1 := MulChar.one_apply hunit
+    set z : ℂ := χ (n : ZMod q) * u with hzdef
+    have hval : (ArithmeticFunction.vonMangoldt n : ℂ) *
+        (3 * ((1 : DirichletCharacter ℂ q) (n : ZMod q)) * (n : ℂ) ^ (-(σ : ℂ)) +
+          4 * (χ (n : ZMod q)) * (n : ℂ) ^ (-((σ : ℂ) + (γ : ℂ) * Complex.I)) +
+          (χ ^ 2) (n : ZMod q) *
+            (n : ℂ) ^ (-((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)))
+        = (ArithmeticFunction.vonMangoldt n : ℂ) * (r : ℂ) * (3 + 4 * z + z ^ 2) := by
+      rw [e1, e2, e3, hpow, hone, hzdef]
+      ring
+    rw [hval]
+    have hsplit : (ArithmeticFunction.vonMangoldt n : ℂ) * (r : ℂ) =
+        ((ArithmeticFunction.vonMangoldt n * r : ℝ) : ℂ) := by push_cast; ring
+    rw [hsplit, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.add_re,
+      Complex.add_re]
+    have h3 : (3 : ℂ).re = 3 := by norm_num
+    have h4z : (4 * z).re = 4 * z.re := by
+      rw [show (4 : ℂ) * z = ((4 : ℝ) : ℂ) * z by norm_num, Complex.mul_re]
+      norm_num
+    have hp : (z ^ 2).re = z.re ^ 2 - z.im ^ 2 := by
+      rw [pow_two, Complex.mul_re]; ring
+    rw [h3, h4z, hp]
+    have hnorm : z.re ^ 2 + z.im ^ 2 ≤ 1 := by
+      have h1 : ‖z‖ ≤ 1 := by
+        rw [hzdef, Complex.norm_mul]
+        have h2 : ‖χ (n : ZMod q)‖ ≤ 1 := DirichletCharacter.norm_le_one _ _
+        have h3 : ‖u‖ = 1 := by
+          rw [hu, Complex.norm_natCast_cpow_of_pos hn]
+          norm_num
+        rw [h3, mul_one]; exact h2
+      have h2 : Complex.normSq z ≤ 1 := by
+        rw [Complex.normSq_eq_norm_sq]
+        nlinarith [norm_nonneg z]
+      rw [Complex.normSq_apply] at h2
+      linarith
+    have hmain : (0 : ℝ) ≤ 3 + 4 * z.re + (z.re ^ 2 - z.im ^ 2) := by
+      nlinarith [sq_nonneg (1 + z.re)]
+    have hL : (0 : ℝ) ≤ ArithmeticFunction.vonMangoldt n :=
+      ArithmeticFunction.vonMangoldt_nonneg
+    have : 0 ≤ ArithmeticFunction.vonMangoldt n * r := mul_nonneg hL hr0
+    nlinarith
+
 /-- LEAF: Iwaniec 1974 page 102, display (14), the 3-4-1 inequality for log derivatives.
 Class: MEDIUM.
 H. Iwaniec, On zeros of Dirichlet's L series, Invent. Math. 23, 1974, page 102, display (14):
@@ -35,7 +141,80 @@ theorem iwaniec_341_logDeriv1122 (q : ℕ) (hq : 1 ≤ q) (χ : DirichletCharact
     3 * (logDeriv (Lfun481 (1 : DirichletCharacter ℂ q)) (σ : ℂ)).re +
       4 * (logDeriv (Lfun481 χ) ((σ : ℂ) + (γ : ℂ) * Complex.I)).re +
       (logDeriv (Lfun481 (χ ^ 2)) ((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)).re ≤ 0 := by
-  sorry
+  have hq0 : q ≠ 0 := by omega
+  have hσr : (1 : ℝ) < ((σ : ℂ)).re := by simpa using hσ
+  have hs1 : (1 : ℝ) < (((σ : ℂ) + (γ : ℂ) * Complex.I)).re := by
+    rw [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im]; norm_num
+    simpa using hσ
+  have hs2 : (1 : ℝ) < (((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)).re := by
+    rw [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im]; norm_num
+    simpa using hσ
+  set f1 : ℕ → ℂ := (fun n : ℕ => (1 : DirichletCharacter ℂ q) (n : ZMod q)) *
+    fun n => (ArithmeticFunction.vonMangoldt n : ℂ) with hf1
+  set f2 : ℕ → ℂ := (fun n : ℕ => χ (n : ZMod q)) *
+    fun n => (ArithmeticFunction.vonMangoldt n : ℂ) with hf2
+  set f3 : ℕ → ℂ := (fun n : ℕ => (χ ^ 2) (n : ZMod q)) *
+    fun n => (ArithmeticFunction.vonMangoldt n : ℂ) with hf3
+  have hlog1 := logDeriv_Lfun481_eq hq0 (1 : DirichletCharacter ℂ q) hσr
+  have hlog2 := logDeriv_Lfun481_eq hq0 χ hs1
+  have hlog3 := logDeriv_Lfun481_eq hq0 (χ ^ 2) hs2
+  set A : ℂ := LSeries f1 (σ : ℂ) with hAdef
+  set B : ℂ := LSeries f2 ((σ : ℂ) + (γ : ℂ) * Complex.I) with hBdef
+  set C : ℂ := LSeries f3 ((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) with hCdef
+  rw [hlog1, hlog2, hlog3, Complex.neg_re, Complex.neg_re, Complex.neg_re]
+  suffices hmain : 0 ≤ 3 * A.re + 4 * B.re + C.re by linarith
+  have hsumA : LSeriesSummable f1 (σ : ℂ) := by
+    rw [hf1]; exact DirichletCharacter.LSeriesSummable_twist_vonMangoldt _ hσr
+  have hsumB : LSeriesSummable f2 ((σ : ℂ) + (γ : ℂ) * Complex.I) := by
+    rw [hf2]; exact DirichletCharacter.LSeriesSummable_twist_vonMangoldt _ hs1
+  have hsumC : LSeriesSummable f3 ((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) := by
+    rw [hf3]; exact DirichletCharacter.LSeriesSummable_twist_vonMangoldt _ hs2
+  have hAs : HasSum (LSeries.term f1 (σ : ℂ)) A := by
+    rw [hAdef]; exact hsumA.hasSum
+  have hBs : HasSum (LSeries.term f2 ((σ : ℂ) + (γ : ℂ) * Complex.I)) B := by
+    rw [hBdef]; exact hsumB.hasSum
+  have hCs : HasSum (LSeries.term f3 ((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)) C := by
+    rw [hCdef]; exact hsumC.hasSum
+  set G : ℕ → ℂ := fun n => 3 * LSeries.term f1 (σ : ℂ) n +
+    4 * LSeries.term f2 ((σ : ℂ) + (γ : ℂ) * Complex.I) n +
+    LSeries.term f3 ((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) n with hG
+  have hGs : HasSum G (3 * A + 4 * B + C) := ((hAs.mul_left 3).add (hBs.mul_left 4)).add hCs
+  set F : ℕ → ℂ := fun n => (ArithmeticFunction.vonMangoldt n : ℂ) *
+    (3 * ((1 : DirichletCharacter ℂ q) (n : ZMod q)) * (n : ℂ) ^ (-(σ : ℂ)) +
+      4 * (χ (n : ZMod q)) *
+        (n : ℂ) ^ (-((σ : ℂ) + (γ : ℂ) * Complex.I)) +
+      (χ ^ 2) (n : ZMod q) *
+        (n : ℂ) ^ (-((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I))) with hF
+  have hzero1 : f1 0 = 0 := by simp [hf1]
+  have hzero2 : f2 0 = 0 := by simp [hf2]
+  have hzero3 : f3 0 = 0 := by simp [hf3]
+  have hkey : ∀ n, F n = G n := by
+    intro n
+    have e1 : LSeries.term f1 (σ : ℂ) n = f1 n * (n : ℂ) ^ (-(σ : ℂ)) :=
+      LSeries.term_def₀ hzero1 _ n
+    have e2 : LSeries.term f2 ((σ : ℂ) + (γ : ℂ) * Complex.I) n =
+        f2 n * (n : ℂ) ^ (-((σ : ℂ) + (γ : ℂ) * Complex.I)) :=
+      LSeries.term_def₀ hzero2 _ n
+    have e3 : LSeries.term f3 ((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) n =
+        f3 n * (n : ℂ) ^ (-((σ : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)) :=
+      LSeries.term_def₀ hzero3 _ n
+    simp only [hF, hG, e1, e2, e3]
+    simp only [hf1, hf2, hf3, Pi.mul_apply]
+    ring
+  have hFeq : F = G := funext hkey
+  have hsumF : Summable F := by
+    rw [hFeq]
+    exact ((hsumA.hasSum.summable.mul_left 3).add
+      (hsumB.hasSum.summable.mul_left 4)).add hsumC.hasSum.summable
+  have hval : (3 * A + 4 * B + C) = ∑' n, F n := by
+    rw [hFeq, ← hGs.tsum_eq]
+  have hre : (3 * A + 4 * B + C).re = ∑' n, (F n).re := by
+    rw [hval]; exact Complex.re_tsum hsumF
+  have hlin : (3 * A + 4 * B + C).re = 3 * A.re + 4 * B.re + C.re := by
+    rw [Complex.add_re, Complex.add_re, Complex.mul_re, Complex.mul_re]
+    norm_num
+  rw [← hlin, hre]
+  exact tsum_nonneg (fun n => three_four_one_summand_nonneg χ σ γ n)
 
 /-- LEAF: Iwaniec 1974 page 102, the principal character against `ζ`, before display (15).
 Class: MEDIUM.
@@ -45,7 +224,57 @@ so `ζ'/ζ (σ) ≤ L'/L (σ, χ₀)`. -/
 theorem iwaniec_principal_ge_zeta1122 (q : ℕ) (hq : 1 ≤ q) (σ : ℝ) (hσ : 1 < σ) :
     (logDeriv riemannZeta (σ : ℂ)).re ≤
       (logDeriv (Lfun481 (1 : DirichletCharacter ℂ q)) (σ : ℂ)).re := by
-  sorry
+  have hq0 : q ≠ 0 := by omega
+  have hs : (1 : ℝ) < ((σ : ℂ)).re := by simpa using hσ
+  have hχ := logDeriv_Lfun481_eq hq0 (1 : DirichletCharacter ℂ q) hs
+  have hζ : logDeriv riemannZeta (σ : ℂ) =
+      - LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (σ : ℂ) := by
+    have h := ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hs
+    have h' : deriv riemannZeta (σ : ℂ) / riemannZeta (σ : ℂ) =
+        - LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (σ : ℂ) := by
+      rw [h]; ring
+    simpa only [logDeriv, Pi.div_apply] using h'
+  set f : ℕ → ℂ := (fun (n : ℕ) => (1 : DirichletCharacter ℂ q) (n : ZMod q)) *
+    fun n => (ArithmeticFunction.vonMangoldt n : ℂ) with hf_def
+  set g : ℕ → ℂ := fun n => (ArithmeticFunction.vonMangoldt n : ℂ) with hg_def
+  rw [hζ]
+  have hχ' : logDeriv (Lfun481 (1 : DirichletCharacter ℂ q)) (σ : ℂ) = - LSeries f (σ : ℂ) := hχ
+  rw [hχ', Complex.neg_re, Complex.neg_re]
+  suffices h : (LSeries f (σ : ℂ)).re ≤ (LSeries g (σ : ℂ)).re by linarith
+  have hfs : LSeriesSummable f (σ : ℂ) := by
+    rw [hf_def]
+    exact DirichletCharacter.LSeriesSummable_twist_vonMangoldt (1 : DirichletCharacter ℂ q) hs
+  have hgs : LSeriesSummable g (σ : ℂ) := by
+    rw [hg_def]
+    exact ArithmeticFunction.LSeriesSummable_vonMangoldt hs
+  simp only [LSeries]
+  rw [Complex.re_tsum hfs, Complex.re_tsum hgs]
+  refine Summable.tsum_le_tsum (fun n => ?_) (Complex.reCLM.summable hfs)
+    (Complex.reCLM.summable hgs)
+  rcases Nat.eq_zero_or_pos n with h0 | hnpos
+  · simp [h0, LSeries.term_zero]
+  · have hn0 : n ≠ 0 := by omega
+    have hg0 : g 0 = 0 := by simp [hg_def]
+    have hf0 : f 0 = 0 := by simp [hf_def, hg0]
+    rw [LSeries.term_def₀ hf0, LSeries.term_def₀ hg0]
+    have hnpos' : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hnpos
+    have hpow : (n : ℂ) ^ (-(σ : ℂ)) = ↑((n : ℝ) ^ (-σ)) := by
+      rw [(Complex.ofReal_natCast n).symm, (Complex.ofReal_neg σ).symm,
+        Complex.ofReal_cpow (show (0 : ℝ) ≤ (n : ℝ) by positivity)]
+    rw [hpow]
+    by_cases hunit : IsUnit (n : ZMod q)
+    · have hone : (1 : DirichletCharacter ℂ q) (n : ZMod q) = 1 := MulChar.one_apply hunit
+      have hfg : f n = g n := by simp [hf_def, hg_def, hone]
+      rw [hfg]
+    · have hzero : (1 : DirichletCharacter ℂ q) (n : ZMod q) = 0 := MulChar.map_nonunit _ hunit
+      have hfz : f n = 0 := by simp [hf_def, hzero]
+      rw [hfz, zero_mul, Complex.zero_re]
+      have hgz : g n * ↑((n : ℝ) ^ (-σ)) = ↑(ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-σ)) := by
+        rw [hg_def]
+        simp only [Complex.ofReal_mul]
+      rw [hgz, Complex.ofReal_re]
+      exact mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+        (Real.rpow_nonneg (Nat.cast_nonneg n) _)
 
 /-- LEAF: Iwaniec 1974 page 102, the bound `|ζ'/ζ (s) + 1/(s - 1)| < 3` before display (15), at real `σ > 1`.
 Class: MEDIUM.
@@ -54,6 +283,100 @@ H. Iwaniec, On zeros of Dirichlet's L series, Invent. Math. 23, 1974, page 102: 
 theorem iwaniec_zeta_logDeriv_bound1122 (σ : ℝ) (hσ : 1 < σ) :
     -(logDeriv riemannZeta (σ : ℂ)).re ≤ 1 / (σ - 1) + 3 := by
   sorry
+
+/-- `↑p ^ (-(2σ)) = (↑p ^ (-σ)) ^ 2` for a positive natural `p`. -/
+private lemma cpow_neg_two_mul (p : ℕ) (hp : 0 < p) (σ : ℝ) :
+    (p : ℂ) ^ (-((((2 * σ : ℝ)) : ℂ))) = ((p : ℂ) ^ (-(σ : ℂ))) ^ 2 := by
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hp)
+  have h1 : -((((2 * σ : ℝ)) : ℂ)) = (-(σ : ℂ)) + (-(σ : ℂ)) := by push_cast; ring
+  rw [h1, Complex.cpow_add _ _ hp0, pow_two]
+
+/-- The real power of a positive natural number, read in `ℂ`. -/
+private lemma cpow_neg_eq_ofReal (p : ℕ) (hp : 0 < p) (σ : ℝ) :
+    (p : ℂ) ^ (-(σ : ℂ)) = ((p : ℝ) ^ (-σ) : ℝ) := by
+  rw [(Complex.ofReal_natCast p).symm, (Complex.ofReal_neg σ).symm,
+    Complex.ofReal_cpow (show (0 : ℝ) ≤ (p : ℝ) by positivity)]
+
+/-- One Euler factor: `(1 - p^(-2σ))⁻¹ / (1 - p^(-σ))⁻¹ = (1 + p^(-σ))⁻¹`. -/
+private lemma euler_factor_ratio (p : ℕ) (hp : p.Prime) (σ : ℝ) (hσ : 0 < σ) :
+    (1 - (p : ℂ) ^ (-((((2 * σ : ℝ)) : ℂ))))⁻¹ / (1 - (p : ℂ) ^ (-(σ : ℂ)))⁻¹
+      = ((1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) := by
+  have hp0 : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
+  set r : ℝ := (p : ℝ) ^ (-σ) with hr
+  have hr0 : 0 < r := Real.rpow_pos_of_pos hp0 _
+  have hp2 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.one_lt
+  have hsneg : -σ < 0 := by linarith
+  have hr1 : r < 1 := by
+    rw [hr]
+    exact (Real.rpow_lt_one_iff (le_of_lt hp0)).mpr (Or.inr (Or.inl ⟨hp2, hsneg⟩))
+  have hsq : (p : ℂ) ^ (-((((2 * σ : ℝ)) : ℂ))) = ((r : ℂ)) ^ 2 := by
+    rw [cpow_neg_two_mul p hp.pos σ, cpow_neg_eq_ofReal p hp.pos σ]
+  have hx : (p : ℂ) ^ (-(σ : ℂ)) = ((r : ℝ) : ℂ) := cpow_neg_eq_ofReal p hp.pos σ
+  have hne1 : (1 : ℂ) - ((r : ℝ) : ℂ) ≠ 0 := by
+    rw [sub_ne_zero]
+    intro h
+    have h' : r = 1 := by exact_mod_cast h.symm
+    linarith
+  have hne2 : (1 : ℂ) + ((r : ℝ) : ℂ) ≠ 0 := by
+    intro h
+    have h' : ((r : ℝ) : ℂ) = -1 := by linear_combination h
+    have h'' : r = -1 := by exact_mod_cast h'
+    linarith
+  rw [hsq, hx]
+  have hgoal : (1 - ((r : ℝ) : ℂ) ^ 2)⁻¹ / (1 - ((r : ℝ) : ℂ))⁻¹ = (1 + ((r : ℝ) : ℂ))⁻¹ := by
+    rw [show (1 : ℂ) - ((r : ℝ) : ℂ) ^ 2 = (1 - ((r : ℝ) : ℂ)) * (1 + ((r : ℝ) : ℂ)) by ring]
+    field_simp
+  rw [hgoal, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one]
+
+/-- One Euler factor of the comparison: `(1 + p^(-σ))⁻¹ ≤ ‖(1 - ψ(p) p^(-s))⁻¹‖`. -/
+private lemma euler_factor_le (q : ℕ) (ψ : DirichletCharacter ℂ q) (σ : ℝ) (s : ℂ)
+    (hsre : s.re = σ) (hσ : 0 < σ) (p : ℕ) (hp : p.Prime) :
+    ((1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) ≤ ‖(1 - ψ (p : ZMod q) * (p : ℂ) ^ (-s))⁻¹‖ := by
+  have hp0 : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
+  have hpow : ‖(p : ℂ) ^ (-s)‖ = (p : ℝ) ^ (-σ) := by
+    rw [Complex.norm_natCast_cpow_of_pos hp.pos]
+    congr 1
+    rw [Complex.neg_re, hsre]
+  have hψ : ‖ψ (p : ZMod q)‖ ≤ 1 := DirichletCharacter.norm_le_one _ _
+  have hw : ‖ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖ ≤ (p : ℝ) ^ (-σ) := by
+    rw [Complex.norm_mul, hpow]
+    calc ‖ψ (p : ZMod q)‖ * (p : ℝ) ^ (-σ) ≤ 1 * (p : ℝ) ^ (-σ) := by
+          gcongr
+      _ = (p : ℝ) ^ (-σ) := one_mul _
+  have hlt : (p : ℝ) ^ (-σ) < 1 := by
+    have hp2 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.one_lt
+    exact (Real.rpow_lt_one_iff (le_of_lt hp0)).mpr (Or.inr (Or.inl ⟨hp2, by linarith⟩))
+  have hsub : ‖1 - ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖ ≤ 1 + (p : ℝ) ^ (-σ) := by
+    calc ‖(1 : ℂ) - ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖
+        ≤ ‖(1 : ℂ)‖ + ‖ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖ := norm_sub_le _ _
+      _ ≤ 1 + (p : ℝ) ^ (-σ) := by rw [norm_one]; linarith
+  have hposn : 0 < ‖1 - ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖ := by
+    have h1 : ‖ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖ < 1 := lt_of_le_of_lt hw hlt
+    have h2 : (0 : ℝ) < 1 - ‖ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖ := by linarith
+    have h3 := norm_sub_norm_le (1 : ℂ) (ψ (p : ZMod q) * (p : ℂ) ^ (-s))
+    rw [norm_one] at h3
+    linarith
+  have hreal : ((1 + (p : ℂ) ^ (-(σ : ℂ))) : ℂ) = ((1 + (p : ℝ) ^ (-σ) : ℝ) : ℂ) := by
+    rw [cpow_neg_eq_ofReal p hp.pos σ]; push_cast; ring
+  have hpos2 : (0 : ℝ) < 1 + (p : ℝ) ^ (-σ) := by positivity
+  have hnorm1 : ‖(1 : ℂ) + (p : ℂ) ^ (-(σ : ℂ))‖ = 1 + (p : ℝ) ^ (-σ) := by
+    rw [hreal, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos2]
+  have hR : ‖(1 - ψ (p : ZMod q) * (p : ℂ) ^ (-s))⁻¹‖ =
+      (‖(1 : ℂ) - ψ (p : ZMod q) * (p : ℂ) ^ (-s)‖)⁻¹ := norm_inv _
+  have hL : ((1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) = (‖(1 : ℂ) + (p : ℂ) ^ (-(σ : ℂ))‖)⁻¹ := by
+    rw [hnorm1]
+  rw [hR]
+  simpa only [one_div] using one_div_le_one_div_of_le hposn hsub
+
+/-- The Riemann zeta values at real arguments above one are positive reals, in `ℂ`. -/
+private lemma zeta_real_nonneg {u : ℝ} (hu : 1 < u) : 0 ≤ (riemannZeta (u : ℂ)).re := by
+  have hZ : riemannZeta (u : ℂ) = ((∑' n : ℕ, 1 / (n + 1 : ℝ) ^ u : ℝ) : ℂ) := by
+    rw [Complex.ofReal_tsum, zeta_eq_tsum_one_div_nat_add_one_cpow (by simpa using hu)]
+    congr 1 with n
+    rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_cpow (by positivity)]
+    norm_cast
+  rw [hZ, Complex.ofReal_re]
+  exact tsum_nonneg (fun n => by positivity)
 
 /-- LEAF: Iwaniec 1974 page 103, the Euler product bound before display (16).
 Class: MEDIUM.
@@ -64,7 +387,58 @@ theorem iwaniec_euler_lower1122 (q : ℕ) (hq : 1 ≤ q) (ψ : DirichletCharacte
     (σ t : ℝ) (hσ : 1 < σ) :
     ‖riemannZeta ((2 * σ : ℝ) : ℂ)‖ / ‖riemannZeta (σ : ℂ)‖ ≤
       ‖Lfun481 ψ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ := by
-  sorry
+  have hq0 : q ≠ 0 := by omega
+  have hσ0 : 0 < σ := by linarith
+  set s : ℂ := (σ : ℂ) + (t : ℂ) * Complex.I with hsdef
+  have hsre : s.re = σ := by simp [hsdef]
+  have hs1 : (1 : ℝ) < s.re := by rw [hsre]; exact hσ
+  have hL := DirichletCharacter.LSeries_eulerProduct ψ hs1
+  have hLval : LSeries (fun n => ψ (n : ZMod q)) s = Lfun481 ψ s := by
+    haveI : NeZero q := ⟨hq0⟩
+    rw [Lfun481, dif_neg hq0]
+    exact (DirichletCharacter.LFunction_eq_LSeries ψ hs1).symm
+  have hLnorm : Filter.Tendsto
+      (fun n => ‖∏ p ∈ Nat.primesBelow n, (1 - ψ (p : ZMod q) * (p : ℂ) ^ (-s))⁻¹‖)
+      Filter.atTop (nhds ‖Lfun481 ψ s‖) := by
+    have h := hL.norm
+    rwa [hLval] at h
+  have hA := riemannZeta_eulerProduct (s := ((2 * σ : ℝ) : ℂ))
+    (by rw [Complex.ofReal_re]; linarith)
+  have hB := riemannZeta_eulerProduct (s := (σ : ℂ)) (by simpa using hσ)
+  have hζ : riemannZeta ((σ : ℂ)) ≠ 0 := riemannZeta_ne_zero_of_one_lt_re (by simpa using hσ)
+  have hdiv : Filter.Tendsto
+      (fun n => (∏ p ∈ Nat.primesBelow n, (1 - (p : ℂ) ^ (-(((2 * σ : ℝ)) : ℂ)))⁻¹) /
+        (∏ p ∈ Nat.primesBelow n, (1 - (p : ℂ) ^ (-(σ : ℂ)))⁻¹))
+      Filter.atTop (nhds (riemannZeta (((2 * σ : ℝ)) : ℂ) / riemannZeta ((σ : ℂ)))) :=
+    hA.div hB hζ
+  have hquot : ∀ n, (∏ p ∈ Nat.primesBelow n, (1 - (p : ℂ) ^ (-(((2 * σ : ℝ)) : ℂ)))⁻¹) /
+        (∏ p ∈ Nat.primesBelow n, (1 - (p : ℂ) ^ (-(σ : ℂ)))⁻¹)
+      = ((∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) : ℂ) := by
+    intro n
+    rw [← Finset.prod_div_distrib, Complex.ofReal_prod]
+    exact Finset.prod_congr rfl
+      (fun p hpS => euler_factor_ratio p (Nat.prime_of_mem_primesBelow hpS) σ hσ0)
+  have h1 : Filter.Tendsto (fun n => ((∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) : ℂ))
+      Filter.atTop (nhds (riemannZeta (((2 * σ : ℝ)) : ℂ) / riemannZeta ((σ : ℂ)))) :=
+    Filter.Tendsto.congr (fun n => hquot n) hdiv
+  have h2 : Filter.Tendsto (fun n => ‖((∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) : ℂ)‖)
+      Filter.atTop (nhds ‖riemannZeta (((2 * σ : ℝ)) : ℂ) / riemannZeta ((σ : ℂ))‖) := h1.norm
+  have hctend : Filter.Tendsto (fun n => ∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹)
+      Filter.atTop (nhds (‖riemannZeta (((2 * σ : ℝ)) : ℂ)‖ / ‖riemannZeta ((σ : ℂ))‖)) := by
+    have h3 : (fun n => ‖((∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹ : ℝ) : ℂ)‖)
+        = (fun n => ∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹) := by
+      funext n
+      rw [Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (Finset.prod_nonneg (fun p _ => by positivity))]
+    rw [h3] at h2
+    rwa [norm_div] at h2
+  have hle : ∀ n, (∏ p ∈ Nat.primesBelow n, (1 + (p : ℝ) ^ (-σ))⁻¹) ≤
+      ‖∏ p ∈ Nat.primesBelow n, (1 - ψ (p : ZMod q) * (p : ℂ) ^ (-s))⁻¹‖ := by
+    intro n
+    rw [norm_prod]
+    exact Finset.prod_le_prod₀ (fun p _ => by positivity)
+      (fun p hpS => euler_factor_le q ψ σ s hsre hσ0 p (Nat.prime_of_mem_primesBelow hpS))
+  exact le_of_tendsto_of_tendsto' hctend hLnorm hle
 
 /-- LEAF: Iwaniec 1974 page 103, the size of `ζ` behind `Σ |μ(n)| n^(-σ₀) < 1/5θ`.
 Class: MEDIUM.
