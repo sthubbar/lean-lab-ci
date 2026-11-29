@@ -15,23 +15,10 @@ the Gaussian weight `w(u) = exp(-u^2/4)`. Gallagher's argument has two steps:
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_plancherel_log_window
+import LeanLab.BHP1997.Gaussian712
 
 namespace LeanLab.BHP1997.S64LowExcCharNP
 open Complex MeasureTheory
-
-/-- LEAF: page 44, proof of Lemma 29, the variant of [8] Lemma 2, expansion of the square,
-class MEDIUM. P0069 Baker Harman Pintz 1997, "By a variant of [8], Lemma 2", Gallagher's
-first step: with `w(u) = exp(-u^2/4)` and `F(u) = ∫_{-T}^{T} h(t) e^(itu) dt`,
-`∫_ℝ w(u) |F(u)|^2 du = ∫∫ h(t) conj h(s) ŵ(t - s) dt ds` with
-`ŵ(x) = ∫_ℝ w(u) e^(ixu) du = 2 √π exp(-x^2)`, by Fubini and the Gaussian integral.
-CITED [8] Lemma 2, Gallagher 1970. -/
-theorem leaf_gaussian_expansion (T : ℝ) (hT : 0 ≤ T) (h : ℝ → ℂ) (hh : Continuous h) :
-    (((∫ u : ℝ, Real.exp (-(1 / 4) * u ^ 2) *
-        ‖∫ t in (-T)..T, h t * cexp ((u : ℂ) * ((t : ℂ) * I))‖ ^ 2 : ℝ)) : ℂ) =
-      ∫ t in (-T)..T, ∫ s in (-T)..T,
-        h t * (starRingEnd ℂ) (h s) *
-          (((2 * Real.sqrt Real.pi * Real.exp (-(t - s) ^ 2) : ℝ)) : ℂ) := by
-  sorry
 
 /-- Standard analysis, Fubini for a continuous function on a box. -/
 theorem interval_integral_swap_of_continuous {f : ℝ → ℝ → ℝ}
@@ -64,126 +51,6 @@ theorem gaussian_kernel_interval_le (t T : ℝ) (hT : 0 ≤ T) :
     simp only [neg_mul, one_mul, div_one] at hg
     rw [hg, mul_assoc, Real.mul_self_sqrt Real.pi_pos.le]
 
-/-- PROVED, formerly a LEAF of class MEDIUM: page 44, proof of Lemma 29, the variant of [8]
-Lemma 2, the kernel bound. P0069 Baker Harman Pintz 1997, "By a variant of [8], Lemma 2", Gallagher's
-second step: the double integral against the positive kernel `2 √π exp(-(t-s)^2)` is at
-most `2π ∫_{-T}^{T} |h|^2`, by `|h(t) h(s)| ≤ (|h(t)|^2 + |h(s)|^2)/2`, symmetry in `t, s`
-and `∫_ℝ 2 √π exp(-x^2) dx = 2π`. CITED [8] Lemma 2, Gallagher 1970. -/
-theorem leaf_gaussian_kernel_schur (T : ℝ) (hT : 0 ≤ T) (h : ℝ → ℂ) (hh : Continuous h) :
-    ‖∫ t in (-T)..T, ∫ s in (-T)..T,
-        h t * (starRingEnd ℂ) (h s) *
-          (((2 * Real.sqrt Real.pi * Real.exp (-(t - s) ^ 2) : ℝ)) : ℂ)‖ ≤
-      2 * Real.pi * ∫ t in (-T)..T, ‖h t‖ ^ 2 := by
-  have hTT : -T ≤ T := by linarith
-  set k : ℝ → ℝ → ℝ := fun t s => 2 * Real.sqrt Real.pi * Real.exp (-(t - s) ^ 2) with hkdef
-  have hk0 : ∀ t s, 0 ≤ k t s := fun t s => by simp only [hkdef]; positivity
-  have hkc : Continuous (Function.uncurry k) := by
-    simp only [hkdef]; fun_prop
-  have hac : Continuous fun t => ‖h t‖ := hh.norm
-  -- pointwise norm
-  have hpt : ∀ t s, ‖h t * (starRingEnd ℂ) (h s) * ((k t s : ℝ) : ℂ)‖ =
-      ‖h t‖ * ‖h s‖ * k t s := by
-    intro t s
-    rw [norm_mul, norm_mul, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (hk0 t s)]
-  -- step 1: the norm of the double integral
-  have hP : Continuous (Function.uncurry fun t s => ‖h t‖ * ‖h s‖ * k t s) := by
-    have : Continuous fun p : ℝ × ℝ => ‖h p.1‖ * ‖h p.2‖ * k p.1 p.2 :=
-      ((hac.comp continuous_fst).mul (hac.comp continuous_snd)).mul hkc
-    exact this
-  have hPint : Continuous fun t => ∫ s in (-T)..T, ‖h t‖ * ‖h s‖ * k t s :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hP _ _
-  have step1 : ‖∫ t in (-T)..T, ∫ s in (-T)..T,
-        h t * (starRingEnd ℂ) (h s) * ((k t s : ℝ) : ℂ)‖ ≤
-      ∫ t in (-T)..T, ∫ s in (-T)..T, ‖h t‖ * ‖h s‖ * k t s := by
-    refine intervalIntegral.norm_integral_le_of_norm_le hTT (ae_of_all _ (fun t _ => ?_))
-      (hPint.intervalIntegrable _ _)
-    refine intervalIntegral.norm_integral_le_of_norm_le hTT (ae_of_all _ (fun s _ => ?_))
-      ((hP.comp (Continuous.prodMk_right t)).intervalIntegrable _ _)
-    exact (hpt t s).le
-  -- step 2: AM GM
-  have hQ1 : Continuous (Function.uncurry fun t s => ‖h t‖ ^ 2 * k t s) := by
-    have : Continuous fun p : ℝ × ℝ => ‖h p.1‖ ^ 2 * k p.1 p.2 :=
-      ((hac.comp continuous_fst).pow 2).mul hkc
-    exact this
-  have hQ2 : Continuous (Function.uncurry fun t s => ‖h s‖ ^ 2 * k t s) := by
-    have : Continuous fun p : ℝ × ℝ => ‖h p.2‖ ^ 2 * k p.1 p.2 :=
-      ((hac.comp continuous_snd).pow 2).mul hkc
-    exact this
-  have hQ1i : Continuous fun t => ∫ s in (-T)..T, ‖h t‖ ^ 2 * k t s :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hQ1 _ _
-  have hQ2i : Continuous fun t => ∫ s in (-T)..T, ‖h s‖ ^ 2 * k t s :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hQ2 _ _
-  have step2 : ∫ t in (-T)..T, ∫ s in (-T)..T, ‖h t‖ * ‖h s‖ * k t s ≤
-      ∫ t in (-T)..T, ((∫ s in (-T)..T, ‖h t‖ ^ 2 * k t s) +
-        ∫ s in (-T)..T, ‖h s‖ ^ 2 * k t s) / 2 := by
-    apply intervalIntegral.integral_mono_on hTT (hPint.intervalIntegrable _ _)
-      (((hQ1i.add hQ2i).div_const 2).intervalIntegrable _ _)
-    intro t _
-    have c1 : Continuous fun s => ‖h t‖ ^ 2 * k t s := hQ1.comp (Continuous.prodMk_right t)
-    have c2 : Continuous fun s => ‖h s‖ ^ 2 * k t s := hQ2.comp (Continuous.prodMk_right t)
-    show ∫ s in (-T)..T, ‖h t‖ * ‖h s‖ * k t s ≤
-      ((∫ s in (-T)..T, ‖h t‖ ^ 2 * k t s) + ∫ s in (-T)..T, ‖h s‖ ^ 2 * k t s) / 2
-    rw [← intervalIntegral.integral_add (c1.intervalIntegrable _ _) (c2.intervalIntegrable _ _),
-      ← intervalIntegral.integral_div]
-    apply intervalIntegral.integral_mono_on hTT
-      ((hP.comp (Continuous.prodMk_right t)).intervalIntegrable _ _)
-    · exact ((c1.add c2).div_const 2).intervalIntegrable _ _
-    · intro s _
-      have := hk0 t s
-      have hsq := sq_nonneg (‖h t‖ - ‖h s‖)
-      show ‖h t‖ * ‖h s‖ * k t s ≤ (‖h t‖ ^ 2 * k t s + ‖h s‖ ^ 2 * k t s) / 2
-      nlinarith [mul_nonneg hsq this]
-  -- step 3: the two halves
-  have hsplit : ∫ t in (-T)..T, ((∫ s in (-T)..T, ‖h t‖ ^ 2 * k t s) +
-        ∫ s in (-T)..T, ‖h s‖ ^ 2 * k t s) / 2 =
-      ((∫ t in (-T)..T, ∫ s in (-T)..T, ‖h t‖ ^ 2 * k t s) +
-        ∫ t in (-T)..T, ∫ s in (-T)..T, ‖h s‖ ^ 2 * k t s) / 2 := by
-    rw [intervalIntegral.integral_div, intervalIntegral.integral_add
-      (hQ1i.intervalIntegrable _ _) (hQ2i.intervalIntegrable _ _)]
-  have half1 : ∫ t in (-T)..T, ∫ s in (-T)..T, ‖h t‖ ^ 2 * k t s ≤
-      2 * Real.pi * ∫ t in (-T)..T, ‖h t‖ ^ 2 := by
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_mono_on hTT (hQ1i.intervalIntegrable _ _)
-      ((continuous_const.mul (hac.pow 2)).intervalIntegrable _ _)
-    intro t _
-    rw [intervalIntegral.integral_const_mul]
-    have := gaussian_kernel_interval_le t T hT
-    have h0 : 0 ≤ ‖h t‖ ^ 2 := sq_nonneg _
-    calc ‖h t‖ ^ 2 * ∫ s in (-T)..T, k t s ≤ ‖h t‖ ^ 2 * (2 * Real.pi) :=
-          mul_le_mul_of_nonneg_left this h0
-      _ = 2 * Real.pi * ‖h t‖ ^ 2 := by ring
-  have half2 : ∫ t in (-T)..T, ∫ s in (-T)..T, ‖h s‖ ^ 2 * k t s ≤
-      2 * Real.pi * ∫ t in (-T)..T, ‖h t‖ ^ 2 := by
-    rw [interval_integral_swap_of_continuous hQ2 hTT hTT, ← intervalIntegral.integral_const_mul]
-    have hR : Continuous fun s => ∫ t in (-T)..T, ‖h s‖ ^ 2 * k t s := by
-      have : Continuous (Function.uncurry fun s t => ‖h s‖ ^ 2 * k t s) := by
-        have : Continuous fun p : ℝ × ℝ => ‖h p.1‖ ^ 2 * k p.2 p.1 :=
-          ((hac.comp continuous_fst).pow 2).mul (hkc.comp continuous_swap)
-        exact this
-      exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' this _ _
-    apply intervalIntegral.integral_mono_on hTT (hR.intervalIntegrable _ _)
-      ((continuous_const.mul (hac.pow 2)).intervalIntegrable _ _)
-    intro s _
-    rw [intervalIntegral.integral_const_mul]
-    have hks : ∫ t in (-T)..T, k t s ≤ 2 * Real.pi := by
-      have := gaussian_kernel_interval_le s T hT
-      refine le_of_eq_of_le ?_ this
-      apply intervalIntegral.integral_congr
-      intro t _
-      simp only [hkdef]
-      congr 2
-      ring
-    have h0 : 0 ≤ ‖h s‖ ^ 2 := sq_nonneg _
-    calc ‖h s‖ ^ 2 * ∫ t in (-T)..T, k t s ≤ ‖h s‖ ^ 2 * (2 * Real.pi) :=
-          mul_le_mul_of_nonneg_left hks h0
-      _ = 2 * Real.pi * ‖h s‖ ^ 2 := by ring
-  calc _ ≤ _ := step1
-    _ ≤ _ := step2
-    _ = _ := hsplit
-    _ ≤ (2 * Real.pi * (∫ t in (-T)..T, ‖h t‖ ^ 2) +
-          2 * Real.pi * ∫ t in (-T)..T, ‖h t‖ ^ 2) / 2 := by linarith
-    _ = 2 * Real.pi * ∫ t in (-T)..T, ‖h t‖ ^ 2 := by ring
 
 /-- Page 44, proof of Lemma 29: the Gaussian weighted variant of [8] Lemma 2, PROVED from
 `leaf_gaussian_expansion` and `leaf_gaussian_kernel_schur` with `K = 2π`: the weighted

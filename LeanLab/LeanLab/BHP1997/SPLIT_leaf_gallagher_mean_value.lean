@@ -16,31 +16,10 @@ the S64 note, is the substitution `y = e^u` followed by Plancherel. This file se
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_mellin_mean_value
+import LeanLab.BHP1997.Gallagher712
 
 namespace LeanLab.BHP1997.S64LowExcCharNP
 open Complex MeasureTheory
-
-/-- LEAF: page 44, proof of Lemma 29, the Fourier side of the variant of [8] Lemma 2 after
-the substitution `y = Y e^u`, class HARD. P0069 Baker Harman Pintz 1997, "By a variant of
-[8], Lemma 2": on the fixed window `u ∈ [log(1/2), log 3]` of length `log 6`,
-`∫ |∫_{-T}^{T} h(t) e^(itu) dt|^2 du ≪ ∫_{-T}^{T} |h(t)|^2 dt` with an absolute constant,
-for continuous `h`. It holds by Plancherel, or by a smooth majorant of the window with a
-nonnegative integrable Fourier transform. CITED [8] Lemma 2, Gallagher 1970. -/
-theorem leaf_plancherel_log_window :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ T : ℝ, 0 ≤ T → ∀ h : ℝ → ℂ, Continuous h →
-      ∫ u in (Real.log (1 / 2))..(Real.log 3),
-          ‖∫ t in (-T)..T, h t * cexp ((u : ℂ) * ((t : ℂ) * I))‖ ^ 2 ≤
-        K * ∫ t in (-T)..T, ‖h t‖ ^ 2 := by
-  sorry
-
-/-- Standard complex analysis. For `Y > 0`, `(Y e^u)^(it) = Y^(it) e^(itu)`. -/
-theorem ofReal_mul_exp_cpow {Y : ℝ} (hY : 0 < Y) (u t : ℝ) :
-    (((Y * Real.exp u : ℝ)) : ℂ) ^ ((t : ℂ) * I) =
-      (Y : ℂ) ^ ((t : ℂ) * I) * cexp ((u : ℂ) * ((t : ℂ) * I)) := by
-  rw [Complex.ofReal_mul, mul_cpow_ofReal_nonneg hY.le (Real.exp_pos u).le]
-  congr 1
-  rw [Complex.cpow_def_of_ne_zero (ofReal_ne_zero.mpr (Real.exp_pos u).ne'),
-    ← Complex.ofReal_log (Real.exp_pos u).le, Real.log_exp]
 
 /-- Page 44, proof of Lemma 29: the variant of [8] Lemma 2 in the `y` variable, PROVED from
 `leaf_plancherel_log_window` by the substitution `y = Y e^u`. -/

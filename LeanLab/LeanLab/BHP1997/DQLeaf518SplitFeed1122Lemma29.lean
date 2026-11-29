@@ -19,6 +19,7 @@ inputs of the per character leaf:
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.Prep1121LowExcLemma29
+import LeanLab.BHP1997.Harman712
 
 namespace LeanLab.BHP1997.DQLeaf518SplitFeed1122
 open Classical Complex DecompC165b LowerShortC165
@@ -55,30 +56,6 @@ theorem leaf_perron_window (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
             K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
   sorry
 
-/-- LEAF: page 44, display after 5.4, class HARD, CITED variant of [8] Lemma 2, Harman 1982
-p. 339, with the kernel bound `lemma29_ineq_six`. P0069 Baker Harman Pintz 1997: the mean
-square over `y ∈ [Y/2, 3Y]` of the Perron integral is
-`≪ Y^2 ∫_{-Y}^{Y} |G(1/2+it, χ)|^2 / (T2^2 + t^2) dt`, with `T2 = Y / qQ`; the form without
-the factor `L` follows by Plancherel after `y = e^v`, see NOTE U-1744 in `DQLeaf518Split`. -/
-theorem leaf_harman_mean (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
-    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
-        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
-        ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
-          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-            ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-                ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
-                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
-            K * (x ^ (11 / 20 + ε)) ^ 2 *
-              (∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-                ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                  ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) := by
-  sorry
 
 /-- S129: the truncated Perron integral is continuous in `y` on `[a, ∞)` for `a > 0`, `z ≥ 0`. PROVED. -/
 theorem perron_contOn (S : Finset ℕ) (hS : ∀ m ∈ S, 1 ≤ m) (c : ℕ → ℂ) (T z a : ℝ)

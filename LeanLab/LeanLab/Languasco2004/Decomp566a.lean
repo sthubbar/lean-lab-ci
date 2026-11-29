@@ -28,6 +28,57 @@ theorem count_transfer (s E : Finset ℕ) (f g : ℕ → ℝ) (I c η : ℝ)
     have hmul := mul_le_mul_of_nonneg_right hI (hg n hns)
     nlinarith)
 
+/-- Page 270 support: the failure filter is the smallest exceptional set.
+This equivalence is finite and needs no analytic or sign premise. -/
+theorem exceptional_transfer_iff_count (s : Finset ℕ) (f g : ℕ → ℝ) (I η K : ℝ) :
+    (∃ E : Finset ℕ, (E.card : ℝ) ≤ K ∧
+      ∀ n ∈ s, n ∉ E → I * g n ≤ f n + η * g n) ↔
+      ((s.filter (fun n => f n + η * g n < I * g n)).card : ℝ) ≤ K := by
+  constructor
+  · rintro ⟨E, hE, hgood⟩
+    have hsub : s.filter (fun n => f n + η * g n < I * g n) ⊆ E := by
+      intro n hn
+      obtain ⟨hns, hbad⟩ := mem_filter.mp hn
+      by_contra hne
+      exact (not_lt_of_ge (hgood n hns hne)) hbad
+    have hcard : ((s.filter (fun n => f n + η * g n < I * g n)).card : ℝ) ≤
+        (E.card : ℝ) := by
+      exact_mod_cast card_le_card hsub
+    exact hcard.trans hE
+  · intro hcount
+    refine ⟨s.filter (fun n => f n + η * g n < I * g n), hcount, ?_⟩
+    intro n hn hne
+    exact le_of_not_gt (fun hbad => hne (mem_filter.mpr ⟨hn, hbad⟩))
+
+/-- A failed unit mass needs exactly one exceptional element. -/
+theorem exceptional_transfer_count_instance :
+    ∃ E : Finset ℕ, (E.card : ℝ) ≤ 1 ∧
+      ∀ n ∈ ({0} : Finset ℕ), n ∉ E → (2 : ℝ) * 1 ≤ 0 + 1 * 1 := by
+  apply (exceptional_transfer_iff_count ({0} : Finset ℕ)
+    (fun _ => (0 : ℝ)) (fun _ => 1) 2 1 1).mpr
+  norm_num
+
+/-- Page 270 support: an error budget at least the model coefficient
+needs no exceptional set. This is not the small error analytic estimate. -/
+theorem region11_transfer_large_error (η : ℝ) (hη : model11 ≤ η) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
+    ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N → ∃ E : Finset ℕ,
+      (E.card : ℝ) ≤ C * windowLength N ε / Real.log N ^ B ∧
+      ∀ n ∈ window N ε, n ∉ E →
+        model11 * scale N (localization N ε) n ≤
+          pieceSum 1 11 true N (localization N ε) n + η * scale N (localization N ε) n := by
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε _ _
+  refine ⟨0, 1, ?_⟩
+  intro N hN
+  refine ⟨∅, by simp, ?_⟩
+  intro n _ _
+  have hY : 1 ≤ localization N ε := by
+    unfold localization
+    exact Real.one_le_rpow hN (by linarith)
+  exact (mul_le_mul_of_nonneg_right hη (Decomp316a.scale_nonneg n hN hY)).trans
+    (le_add_of_nonneg_left (pieceSum_nonneg 1 11 true N (localization N ε) n))
+
 /-- LEAF. Jia page 270, Lemma 24, the three equalities before its final numerical bound.
 Lemma 8 region i supplies display 8, Lemma 18 supplies the exceptional prime transfer,
 and Lemma 21 on page 262 supplies the sifted integer model.
@@ -42,7 +93,30 @@ theorem region11_transfer :
       (E.card : ℝ) ≤ C * windowLength N ε / Real.log N ^ B ∧
       ∀ n ∈ window N ε, n ∉ E →
         model11 * scale N (localization N ε) n ≤
-          pieceSum 1 11 true N (localization N ε) n + η * scale N (localization N ε) n := by sorry
+          pieceSum 1 11 true N (localization N ε) n + η * scale N (localization N ε) n := by
+  intro η hη
+  by_cases hlarge : model11 ≤ η
+  · exact region11_transfer_large_error η hlarge
+  · have hsmall : η < model11 := lt_of_not_ge hlarge
+    have hcount :
+        ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
+        ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
+          (((window N ε).filter (fun n =>
+            pieceSum 1 11 true N (localization N ε) n +
+              η * scale N (localization N ε) n <
+                model11 * scale N (localization N ε) n)).card : ℝ) ≤
+            C * windowLength N ε / Real.log N ^ B := by
+      sorry
+    obtain ⟨ε₀, hε₀, h⟩ := hcount
+    refine ⟨ε₀, hε₀, ?_⟩
+    intro ε B hε hεε₀ hB
+    obtain ⟨C, N₀, hC⟩ := h ε B hε hεε₀ hB
+    refine ⟨C, N₀, ?_⟩
+    intro N hN
+    exact (exceptional_transfer_iff_count (window N ε)
+      (pieceSum 1 11 true N (localization N ε))
+      (scale N (localization N ε)) model11 η
+      (C * windowLength N ε / Real.log N ^ B)).mpr (hC N hN)
 
 /-- Jia page 270: the exact sealed region11_lower statement follows from the numerical
 certificate and the analytic transfer. CONDITIONAL ON region11_transfer only. -/
@@ -78,6 +152,9 @@ theorem count_transfer_instance :
   simpa using h
 
 #print axioms count_transfer
+#print axioms exceptional_transfer_iff_count
+#print axioms exceptional_transfer_count_instance
+#print axioms region11_transfer_large_error
 #print axioms region11_transfer
 #print axioms region11_lower_from_parts
 #print axioms count_transfer_instance

@@ -18,22 +18,10 @@ the Gaussian weight `w(u) = exp(-u^2/4)`:
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_gallagher_mean_value
+import LeanLab.BHP1997.Gaussian712
 
 namespace LeanLab.BHP1997.S64LowExcCharNP
 open Complex MeasureTheory
-
-/-- LEAF: page 44, proof of Lemma 29, the variant of [8] Lemma 2 with the Gaussian weight,
-class HARD. P0069 Baker Harman Pintz 1997, "By a variant of [8], Lemma 2": with
-`w(u) = exp(-u^2/4)`, `∫_ℝ w(u) |∫_{-T}^{T} h(t) e^(itu) dt|^2 du ≪ ∫_{-T}^{T} |h(t)|^2 dt`
-for continuous `h`. Expanding the square and integrating in `u` first gives the kernel
-`ŵ(t - s) = 2 √π exp(-(t-s)^2)`, and `|h(t) h(s)| ≤ (|h(t)|^2 + |h(s)|^2)/2` gives the
-constant `2π`. CITED [8] Lemma 2, Gallagher 1970. -/
-theorem leaf_gaussian_weighted_mean_value :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ T : ℝ, 0 ≤ T → ∀ h : ℝ → ℂ, Continuous h →
-      ∫ u : ℝ, Real.exp (-(1 / 4) * u ^ 2) *
-          ‖∫ t in (-T)..T, h t * cexp ((u : ℂ) * ((t : ℂ) * I))‖ ^ 2 ≤
-        K * ∫ t in (-T)..T, ‖h t‖ ^ 2 := by
-  sorry
 
 /-- Page 44, proof of Lemma 29: the scale free form of the variant of [8] Lemma 2 on the
 window `[log(1/2), log 3]`, PROVED from `leaf_gaussian_weighted_mean_value`, since the

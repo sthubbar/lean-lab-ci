@@ -13,6 +13,7 @@ integrability is needed: if the squared error is not integrable its interval int
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
+import LeanLab.BHP1997.S130PerronWindow
 
 namespace LeanLab.BHP1997.DQLeaf518PerronWindowS129
 open Classical Complex DecompC165b LowerShortC165
@@ -41,7 +42,10 @@ theorem leaf_perron_pointwise (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < 
                     ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
                       (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ≤
             K * (x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ) := by
-  sorry
+  obtain ⟨K, hK, C, hC⟩ := S130PerronWindow.leaf_perron_window_of_s130 b hε hb
+  refine ⟨K, hK, C, ?_⟩
+  intro x hx q hq1 hqQ z hz1 hz2 χ _hχ y hy1 hy2
+  exact hC x hx q hq1 hqQ z hz1 hz2 χ y hy1 hy2
 
 /-- A pointwise bound `F y ≤ M` on `[a, b]` gives `∫ F ≤ (b - a) M`, also when `F` is not
 interval integrable. PROVED. -/

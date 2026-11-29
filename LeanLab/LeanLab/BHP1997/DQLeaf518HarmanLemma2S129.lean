@@ -11,49 +11,12 @@ inequality. `leaf_harman_plancherel_split` has exactly the type of the parent le
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.DQLeaf518HarmanMeanS129
+import LeanLab.BHP1997.Gallagher712
 
 namespace LeanLab.BHP1997.DQLeaf518HarmanLemma2S129
 open Classical Complex DecompC165b LowerShortC165 DQLeaf518HarmanMeanS129
 open scoped BigOperators
 open MeasureTheory
-
-/-- For `y > 0`, `z ≥ 0`: `(y+yz)^s - y^s = y^(1/2) y^(it) (e^(s log(1+z)) - 1)`, P0069 page 44.
-PROVED. -/
-theorem diff_factor {y z t : ℝ} (hy : 0 < y) (hz : 0 ≤ z) :
-    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) =
-      (y : ℂ) ^ (1 / 2 : ℂ) * (y : ℂ) ^ ((t : ℂ) * I) *
-        (Complex.exp ((1 / 2 + t * I) * (Real.log (1 + z) : ℝ)) - 1) := by
-  have h1 : (((y + y * z : ℝ)) : ℂ) = (y : ℂ) * ((1 + z : ℝ) : ℂ) := by push_cast; ring
-  have hy0 : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
-  have hz1 : ((1 + z : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (by linarith : (1 + z : ℝ) ≠ 0)
-  rw [h1, Complex.mul_cpow_ofReal_nonneg hy.le (by linarith), Complex.cpow_add _ _ hy0,
-    Complex.cpow_def_of_ne_zero hz1, Complex.ofReal_log (by linarith)]
-  ring_nf
-
-/-- `y ↦ ∫_{-T}^{T} H(t) y^(it) dt` is continuous on `[a, ∞)` for `a > 0`, `H` continuous.
-PROVED. -/
-theorem mellin_contOn (H : ℝ → ℂ) (hH : Continuous H) (T a : ℝ) (ha : 0 < a) :
-    ContinuousOn (fun y : ℝ => ∫ t in (-T)..T, H t * (y : ℂ) ^ ((t : ℂ) * I)) (Set.Ici a) := by
-  have hF : Continuous (Function.uncurry fun (y : ℝ) (t : ℝ) =>
-      H t * ((max y a : ℝ) : ℂ) ^ ((t : ℂ) * I)) := by
-    show Continuous fun p : ℝ × ℝ => H p.2 * ((max p.1 a : ℝ) : ℂ) ^ ((p.2 : ℂ) * I)
-    refine (hH.comp continuous_snd).mul (Continuous.cpow (by fun_prop) (by fun_prop) ?_)
-    intro p
-    exact Complex.ofReal_mem_slitPlane.2 (lt_of_lt_of_le ha (le_max_right _ _))
-  have hcont := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
-      (a₀ := -T) (μ := volume) hF (continuous_const (y := T))
-  refine hcont.continuousOn.congr (fun y hy => ?_)
-  have : max y a = y := max_eq_left hy
-  simp only [this]
-/-- LEAF: page 44, display after 5.4, class HARD, CITED [8] Harman 1982 Lemma 2 p. 339 in
-the variant used by P0069 Baker Harman Pintz 1997: for `H` continuous on `[-T, T]` and `A > 0`,
-`∫_{A/2}^{3A} |∫_{-T}^{T} H(t) y^(it) dt|^2 dy ≪ A ∫_{-T}^{T} |H(t)|^2 dt`. After `y = e^v`,
-`dy ≤ 3A dv`, it is the full line Plancherel theorem restricted to a finite `v` range, so
-`K = 6π` works. -/
-theorem leaf_harman_lemma2 : ∃ K : ℝ, 0 ≤ K ∧ ∀ H : ℝ → ℂ, Continuous H → ∀ T A : ℝ, 0 < T → 0 < A →
-    ∫ y in (A / 2)..(3 * A), ‖∫ t in (-T)..T, H t * (y : ℂ) ^ ((t : ℂ) * I)‖ ^ 2 ≤
-      K * A * ∫ t in (-T)..T, ‖H t‖ ^ 2 := by
-  sorry
 
 /-- P0069 page 44, PROVED from `leaf_harman_lemma2` and `diff_factor`: exactly the statement
 of `DQLeaf518HarmanMeanS129.leaf_harman_plancherel`, constant `3 K`. -/
