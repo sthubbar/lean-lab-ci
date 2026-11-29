@@ -42,6 +42,12 @@ theorem endpoint_truncated139 :
           y ≤ (n : ℝ) / 3 → ∀ α : ℝ,
             ‖truncatedSum a ⌈(n : ℝ) ^ (2 - 2 * γ) * Real.log (n : ℝ) ^ 4⌉₊ γ n y α‖ ≤
               C * K * (y * (n : ℝ) ^ (γ - 1) / Real.log (n : ℝ) ^ 4) := by
+  intro γ hγ hγ1
+  obtain ⟨C, hC, N₀, hL⟩ :=
+    Decomp139.optimized_truncated_bound γ hγ hγ1 (1 / 100) (by norm_num)
+  refine ⟨1 / 100, by norm_num, C, N₀, ?_⟩
+  intro K hK a ha n hn y hy hyδ hy3 α
+  obtain ⟨H, hH, hbound⟩ := hL K hK a ha n hn y hy hy3 α
   sorry
 
 /-- PROVED. A power n^a is below the target y n^(γ-1) / log^4 n whenever y exceeds
