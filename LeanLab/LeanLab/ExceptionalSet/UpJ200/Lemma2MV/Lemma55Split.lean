@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Lemma2MV.Remainder66Split
+import LeanLab.VanDerCorput1939.Totient
 
 /-!
 # Split of the leaf `rem66_lemma55`, P0015 Lemma 5.5, display (5.4), pages 360 and 361
@@ -67,7 +68,61 @@ theorem lem55_pi12 : ∃ C : ℝ, 0 < C ∧ ∀ (r₁ r₂ : ℕ), 1 ≤ r₁ �
         (((Nat.lcm r₁ r₂).totient : ℝ) *
           ((Nat.lcm r₁ r₂ / Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).totient : ℝ)) ≤
       C * ∏ p ∈ (Nat.gcd (Nat.lcm r₁ r₂) m.natAbs).primeFactors, (1 - 1 / (p : ℝ))⁻¹ := by
-  sorry
+  classical
+  refine ⟨4, by norm_num, fun r₁ r₂ hr₁ hr₂ m hm => ?_⟩
+  let L := Nat.lcm r₁ r₂
+  let d := Nat.gcd L m.natAbs
+  let t := L / d
+  have hL : 0 < L := Nat.lcm_pos (by omega) (by omega)
+  have hd : 0 < d := Nat.gcd_pos_of_pos_left _ hL
+  have hdvd : d ∣ L := Nat.gcd_dvd_left _ _
+  have hdt : d * t = L := Nat.mul_div_cancel' hdvd
+  have ht : 0 < t := by nlinarith
+  have hφL : (0 : ℝ) < L.totient := by exact_mod_cast Nat.totient_pos.mpr hL
+  have hφd : (0 : ℝ) < d.totient := by exact_mod_cast Nat.totient_pos.mpr hd
+  have hφt : (0 : ℝ) < t.totient := by exact_mod_cast Nat.totient_pos.mpr ht
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
+  have hLR : (0 : ℝ) < L := by exact_mod_cast hL
+  have hdtR : (d : ℝ) * t = L := by exact_mod_cast hdt
+  have hφ : (d.totient : ℝ) * t.totient ≤ L.totient := by
+    exact_mod_cast (hdt ▸ Nat.totient_super_multiplicative d t)
+  have hprod : (r₁ : ℝ) * r₂ ≤ (L : ℝ) ^ 2 := by
+    have ha : r₁ ≤ L := Nat.le_of_dvd hL (Nat.dvd_lcm_left _ _)
+    have hb : r₂ ≤ L := Nat.le_of_dvd hL (Nat.dvd_lcm_right _ _)
+    exact_mod_cast (show r₁ * r₂ ≤ L ^ 2 by nlinarith)
+  have hcube : (t : ℝ) ^ 3 ≤ 16 * (t.totient : ℝ) ^ 4 := by
+    exact_mod_cast LeanLab.VanDerCorput1939.cube_le_totient_pow4 t ht
+  have hnum : (r₁ : ℝ) * r₂ * L / d ≤ (4 * (d : ℝ) * (t.totient : ℝ) ^ 2) ^ 2 := by
+    apply (div_le_iff₀ hdR).mpr
+    calc (r₁ : ℝ) * r₂ * L ≤ (L : ℝ) ^ 3 := by nlinarith [mul_le_mul_of_nonneg_right hprod hLR.le]
+         _ = (d : ℝ) ^ 3 * (t : ℝ) ^ 3 := by rw [← hdtR]; ring
+         _ ≤ (d : ℝ) ^ 3 * (16 * (t.totient : ℝ) ^ 4) := mul_le_mul_of_nonneg_left hcube (by positivity)
+         _ = _ := by ring
+  have hsqrt : Real.sqrt ((r₁ : ℝ) * r₂ * L / d) ≤ 4 * (d : ℝ) * (t.totient : ℝ) ^ 2 :=
+    Real.sqrt_le_iff.mpr ⟨by positivity, hnum⟩
+  have hratio : Real.sqrt ((r₁ : ℝ) * r₂ * L / d) /
+      ((L.totient : ℝ) * t.totient) ≤ 4 * ((d : ℝ) / d.totient) := by
+    apply (div_le_iff₀ (mul_pos hφL hφt)).mpr
+    refine hsqrt.trans ?_
+    rw [← mul_div_assoc, div_mul_eq_mul_div, le_div_iff₀ hφd]
+    nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hφ hφt.le) (by positivity : (0 : ℝ) ≤ 4 * (d : ℝ))]
+  have heuler : (d : ℝ) / d.totient = ∏ p ∈ d.primeFactors, (1 - 1 / (p : ℝ))⁻¹ := by
+    have hq := Nat.totient_eq_mul_prod_factors d
+    have hR : (d.totient : ℝ) = d * ∏ p ∈ d.primeFactors, (1 - (p : ℝ)⁻¹) := by
+      have hh := congrArg (Rat.cast : ℚ → ℝ) hq
+      push_cast at hh
+      exact hh
+    have hp : ∏ p ∈ d.primeFactors, (1 - (p : ℝ)⁻¹) ≠ 0 := by
+      refine prod_ne_zero_iff.mpr (fun p hp => ?_)
+      have h2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      have hinv : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (by linarith)
+      exact ne_of_gt (by linarith)
+    rw [hR]
+    simp only [one_div]
+    rw [prod_inv_distrib]
+    field_simp
+  rw [heuler] at hratio
+  exact hratio
 
 /-- P0015 Lemma 5.5 proof, page 361, "we combine these three estimates", PROVED.
 With `r₅ = (r₄, |m|)`, `∏_{p | m, p ∤ r₄} (1 - 1/p)⁻¹ ∏_{p | r₅} (1 - 1/p)⁻¹ = |m|/φ(|m|)`. -/

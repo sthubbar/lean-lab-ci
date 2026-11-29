@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Decomp553a
+import LeanLab.ExceptionalSet.SPLIT_leaf_parity_trapezoid_fourier
 
 /-!
 Shared core of the three Feed 1122 parity removal leaves
@@ -55,7 +56,7 @@ theorem leaf_parity_trapezoid_fourier :
               ∑ h ∈ Finset.Icc (-(H : ℤ)) H, c h * eC ((h : ℝ) / 2 * x)‖ ≤
             (if A ≤ Int.fract x ∧ Int.fract x ≤ 1 - A then C / (A * H)
               else 2 + C / (A * H)) := by
-  sorry
+  exact leaf_parity_trapezoid_fourier_of_split
 
 /-- LEAF: P0082 Lemma 4 on page 359 at `α = 1`, in the upper bound form that the
 paper notes suffices, with `[BP]` for a simple proof from Theorem 2: there is

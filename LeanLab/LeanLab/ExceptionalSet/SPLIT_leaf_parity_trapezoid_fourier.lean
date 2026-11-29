@@ -1,4 +1,5 @@
-import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core
+import LeanLab.ExceptionalSet.Decomp553a
+import LeanLab.ExceptionalSet.DQLemma9Decisions
 import LeanLab.ExceptionalSet.Prep1121Trapezoid
 
 /-!
@@ -286,7 +287,7 @@ theorem leaf_parity_trapezoid_fourier_of_split :
     calc (∑ h ∈ S, ‖c h * eC ((h : ℝ) / 2 * x)‖)
         = ∑ h ∈ S, ‖c h‖ := by
           refine Finset.sum_congr rfl (fun h _ => ?_)
-          rw [norm_mul, eC_norm, mul_one]
+          rw [norm_mul, U1539.norm_eC, mul_one]
       _ ≤ ∑ h ∈ S, C1 * trapW A h := Finset.sum_le_sum (fun h _ => hc h)
       _ = C1 * ∑ h ∈ S, trapW A h := by rw [Finset.mul_sum]
       _ ≤ C1 * (C2 / (A * H)) := mul_le_mul_of_nonneg_left (hs2 S hS) hC1.le

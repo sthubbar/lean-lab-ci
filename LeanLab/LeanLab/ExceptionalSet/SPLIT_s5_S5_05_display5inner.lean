@@ -497,4 +497,31 @@ theorem leaf_karW_display5_inner_of_leaves (n k M : ℕ) (hk : 1 ≤ k) (c : ℝ
     _ = _ := by ring
 
 
+/-- Karacuba page 246, property c. A prescribed vector outside the power sum
+box has no representing pair of bounded tuples. -/
+theorem karJsol_eq_zero_of_not_mem_box (n k M : ℕ) (l : Fin n → ℤ)
+    (hl : l ∉ karLamBox n k M) : karJsol n k M l = 0 := by
+  classical
+  apply Finset.card_filter_eq_zero_iff.mpr
+  intro p _ hp
+  apply hl
+  simp only [karLamBox, Fintype.mem_piFinset, Finset.mem_Icc]
+  intro j
+  rw [← hp j]
+  have hb (q : Fin k → Fin (M + 1)) :
+      0 ≤ ∑ i, ((q i : ℕ) : ℤ) ^ ((j : ℕ) + 1) ∧
+      ∑ i, ((q i : ℕ) : ℤ) ^ ((j : ℕ) + 1) ≤ ((k * M ^ ((j : ℕ) + 1) : ℕ) : ℤ) := by
+    refine ⟨Finset.sum_nonneg (fun i _ => by positivity), ?_⟩
+    calc ∑ i, ((q i : ℕ) : ℤ) ^ ((j : ℕ) + 1)
+        ≤ ∑ _i : Fin k, (M : ℤ) ^ ((j : ℕ) + 1) := by
+          apply Finset.sum_le_sum
+          intro i _
+          apply pow_le_pow_left₀ (by positivity)
+          have := (q i).isLt
+          omega
+        _ = _ := by simp
+  have h1 := hb p.1
+  have h2 := hb p.2
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+
 end LeanLab.ExceptionalSet.U1539.KaracubaSplit
