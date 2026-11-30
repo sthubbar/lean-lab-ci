@@ -27,7 +27,23 @@ existing file stay open and untouched.
 AI wrote this Lean code. Goldbach is open.
 -/
 namespace LeanLab.task4419
-open ArithmeticFunction MeasureTheory LeanLab.ChirreHagen2025.Decomp429e
+open ArithmeticFunction MeasureTheory Set LeanLab.ChirreHagen2025.Decomp429e
+
+/-- On `(1, 2]` the Mangoldt sum has not started, so the error integrand is exactly `-1/t`.
+PROVED FREE-cursor task4775. -/
+private theorem integrable_psi_error_Ioc_one_two :
+    IntegrableOn (fun t : ℝ => (Chebyshev.psi t - t) / t ^ 2) (Ioc 1 2) := by
+  have h12 : (1 : ℝ) ≤ 2 := by norm_num
+  have hpsi : IntervalIntegrable Chebyshev.psi volume 1 2 := Chebyshev.psi_mono.intervalIntegrable
+  have hdiff : IntervalIntegrable (fun t : ℝ => Chebyshev.psi t - t) volume 1 2 :=
+    hpsi.sub (continuous_id.intervalIntegrable 1 2)
+  have hinv : ContinuousOn (fun t : ℝ => t ^ (-2 : ℤ)) (uIcc 1 2) := by
+    rw [uIcc_of_le h12]
+    exact continuousOn_id.zpow₀ (-2) (fun x hx => Or.inl (ne_of_gt (lt_of_lt_of_le one_pos hx.1)))
+  have hmul := hdiff.mul_continuousOn hinv
+  have hii : IntervalIntegrable (fun t : ℝ => (Chebyshev.psi t - t) / t ^ 2) volume 1 2 :=
+    hmul.congr (fun t ht => by simpa [div_eq_mul_inv, zpow_neg, zpow_two])
+  rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le h12] at hii
 
 /-- LEAF: Ramare 2013 pages 118 to 120 and Montgomery-Vaughan Theorem 5.7, the
 total integral of the error term of the weighted Mangoldt sum, the integral over
@@ -39,6 +55,10 @@ which Mathlib does not have. -/
 theorem psi_minus_id_total_integral :
     (∫ t in Set.Ioi (1 : ℝ), (Chebyshev.psi t - t) / t ^ 2) =
       -(Real.eulerMascheroniConstant + 1) := by
+  -- Ramare 2013 Lemma 3.2 route: split at `floor x`, compare to `-zeta'/zeta` near `s = 1`,
+  -- then use the Laurent expansion `zeta(s) - 1/(s-1) -> gamma` from Mathlib
+  -- `tendsto_riemannZeta_sub_one_div`. The lab lacks the Mellin transform identity linking psi to
+  -- that logarithmic derivative on the critical line, and integrability is still missing.
   sorry
 
 /-- LEAF: Ramare 2013 pages 118 to 120, integrability on `Ioi 1` of the
@@ -50,6 +70,14 @@ does not have. Class HARD.
 CONDITIONAL ON that explicit error term for psi. -/
 theorem psi_sub_id_tail_integrable :
     IntegrableOn (fun t : ℝ => (Chebyshev.psi t - t) / t ^ 2) (Set.Ioi (1 : ℝ)) := by
-  sorry
+  set f := fun t : ℝ => (Chebyshev.psi t - t) / t ^ 2
+  have h12 : IntegrableOn f (Ioc 1 2) := integrable_psi_error_Ioc_one_two
+  have h2 : IntegrableOn f (Ioi 2) := by
+    -- Mathlib `Chebyshev.psi_le_const_mul_self` gives only `|psi t - t| = O(t)`,
+    -- hence `|f t| = O(1/t)`, whose tail integral diverges. PNT with error
+    -- `O(t / log^(1+eps) t)` is required; absent from Mathlib 4.35 and this import.
+    sorry
+  rw [← Ioc_union_Ioi_eq_Ioi (by norm_num : (1 : ℝ) ≤ 2)]
+  exact IntegrableOn.union h12 h2
 
 end LeanLab.task4419
