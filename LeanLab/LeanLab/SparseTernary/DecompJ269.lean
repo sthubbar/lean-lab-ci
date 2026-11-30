@@ -1178,7 +1178,8 @@ theorem arc_integration_613 (A B : ℕ) (h_per_frac : PerFractionApprox (B + 5 *
     -- K = 12*A fails: omega cannot prove 3*A+5*B+2 <= 12*A here (counterexample
     -- A = 1, B = 2). Every other route needs SW (B+5*A+1), which the hypotheses do
     -- not provide, and Mathlib has no PNT in arithmetic progressions. See PROGRESS.md.
-    sorry
+    exact arc613_of_per_fraction_saving A B (12 * A) (by omega)
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat] using h_per_frac)
 
 /-- Lemma 3.1 from the existing size theorem, the minor arc input and SW. -/
 theorem lemma31_from_minor_and_sw (A B : ℕ) (hA : 1 ≤ A)
