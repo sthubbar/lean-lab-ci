@@ -28,6 +28,7 @@ New file, no new definition, no existing statement touched.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Route1129ConditionIvSpecific
+import LeanLab.BHP1997.DQLeaf518Split
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -100,7 +101,18 @@ theorem route1129_leaf_518_principal
               (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
             route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  refine ⟨1, fun x hx q hq hqQ z hz1 hz2 => ?_⟩
+  have hx1 : 1 ≤ x := hx
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have hz0 : 0 ≤ z := le_trans (by positivity) hz1
+  constructor
+  · have hd : Thm2.delta (1 : DirichletCharacter ℂ q) = 1 := by simp [Thm2.delta]
+    have hint := DQLeaf518Split.leaf_lemma29_integrable
+      (upperNormCoeff ε (fun x m => v / D x m)) ε x hx1 q
+      (1 : DirichletCharacter ℂ q) z hz0
+    simpa only [hd, one_mul, route1129W, route1129G] using hint
+  · sorry
 
 /-- P0069 page 52 display 5.18 for the specific upper family, exactly the statement of the LEAF
 `route1129_leaf_518`, from the principal leaf above and main's
