@@ -37,7 +37,8 @@ the number of zeros of `L(s, χ)` in the square `α ≤ σ ≤ 1`, `|t - T| ≤ 
 `≪ (1 - α) log (q (T + 1)) + 1`. Stated for a primitive character modulo `q ≥ 2`, counted with
 multiplicity as a sum of analytic orders over any finite set of distinct zeros of that one
 character, with the centre written `t₀` and `|t₀|` in the logarithm, for `0 ≤ α < 1`.
-Class HARD. CITED: Jutila quotes it without proof. -/
+Class HARD. CITED: Jutila quotes it without proof. 
+WAITING COPY: Prachar 1957 page 331; papers has chapter VIII only. -/
 theorem leaf_jutila_linnik_lemma8_1129 :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (c : Σ r : ℕ, DirichletCharacter ℂ r) (α t₀ : ℝ), 0 ≤ α → α < 1 →
       ∀ G : Finset (Σ r : ℕ, DirichletCharacter ℂ r × ℂ),
