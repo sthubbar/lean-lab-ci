@@ -16,8 +16,8 @@ with the constant `(8n)^(0.5 n l)` is PROVED here.
   on `Ω_y` with the explicit constant `π n` and the integration over `Ω_y`.
 * `karLemma2_weighted_cube_moment_le`, `karLemma2_extra_phase`: PROVED, p. 103, Lemma 4 of
   Chapter I: the fixed top coefficient does not increase the mean value.
-* `leaf_karLemma2_overlap_integral`: LEAF, MEDIUM, p. 99, the sum of the box integrals is at most
-  the overlap bound times the integral over the unit cube.
+* `leaf_karLemma2_overlap_integral`: PROVED in unit weyl2-leaf1, was a LEAF, p. 99, the sum of
+  the box integrals is at most the overlap bound times the integral over the unit cube.
 * `leaf_karLemma2_elimination`: LEAF, HARD, p. 99 to 100, the triangular elimination with
   explicit `D = (n+1)!/(r-1)!` and error constant.
 * `karLemma2_count_near_integers`: PROVED, a counting lemma in the place of Chapter I Lemma 8c
@@ -221,8 +221,75 @@ theorem karLemma2_box_integration (n P B : ℕ) (hP : 0 < P) (ρ' : ℝ) (c : �
     one_mul, sub_le_iff_le_add, div_le_iff₀' h2pos] at hmul
   exact hmul
 
-open Classical in
-/-- LEAF: Vinogradov 1947 Chapter VI p. 99, the step from the display after "Substituting in (27)"
+open MeasureTheory Pointwise in
+/-- PROVED: Vinogradov 1947 Chapter VI p. 99, "of period one in each variable": the integral of a
+function of period one in each variable over a half open unit box with any corner equals the
+integral over the half open unit cube. -/
+private theorem pi_Ico_shift_integral (n : ℕ) (a : Fin n → ℝ) (g : (Fin n → ℝ) → ℝ)
+    (hg : ∀ (β : Fin n → ℝ) (z : Fin n → ℤ), g (fun j => β j + z j) = g β) :
+    ∫ β in Set.pi Set.univ (fun j => Set.Ico (a j) (a j + 1)), g β =
+      ∫ β in Set.pi Set.univ (fun _ : Fin n => Set.Ico (0 : ℝ) 1), g β := by
+  have h0 := ZSpan.isAddFundamentalDomain (Pi.basisFun ℝ (Fin n)) (volume : Measure (Fin n → ℝ))
+  have : VAddInvariantMeasure (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin n))))
+      (Fin n → ℝ) volume :=
+    ⟨fun c s _ => by
+      show volume ((fun x => (c : Fin n → ℝ) + x) ⁻¹' s) = volume s
+      exact measure_preimage_add volume _ s⟩
+  have h1 := h0.vadd_of_comm (G' := Fin n → ℝ) a
+  rw [ZSpan.fundamentalDomain_pi_basisFun] at h0 h1
+  have hset : a +ᵥ Set.pi Set.univ (fun _ : Fin n => Set.Ico (0 : ℝ) 1) =
+      Set.pi Set.univ (fun j => Set.Ico (a j) (a j + 1)) := by
+    ext β
+    simp only [Set.mem_vadd_set, Set.mem_pi, Set.mem_univ, Set.mem_Ico, true_implies, vadd_eq_add]
+    constructor
+    · rintro ⟨x, hx, rfl⟩ j
+      have := hx j
+      simp only [Pi.add_apply]
+      constructor <;> linarith [this.1, this.2]
+    · intro h
+      refine ⟨fun j => β j - a j, fun j => ⟨by linarith [(h j).1], by linarith [(h j).2]⟩, ?_⟩
+      ext j; simp
+  rw [hset] at h1
+  refine h1.setIntegral_eq h0 ?_
+  intro z x
+  obtain ⟨z, hz⟩ := z
+  rw [Module.Basis.mem_span_iff_repr_mem] at hz
+  choose w hw using hz
+  have : (⟨z, ‹_›⟩ : Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin n)))) +ᵥ x
+      = fun j => x j + w j := by
+    ext j
+    have := hw j
+    simp at this
+    show z j + x j = _
+    rw [← this]; ring
+  rw [this]; exact hg x w
+
+
+/-- PROVED: `e(x + k) = e(x)` for an integer `k`. -/
+private theorem eC_add_int_ov (x : ℝ) (k : ℤ) : eC (x + k) = eC x := by
+  unfold eC
+  push_cast
+  rw [mul_add, Complex.exp_add]
+  have h : Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (k : ℂ)) = 1 := by
+    rw [show 2 * (Real.pi : ℂ) * Complex.I * (k : ℂ) = k * (2 * Real.pi * Complex.I) by ring]
+    exact Complex.exp_int_mul_two_pi_mul_I k
+  rw [h, mul_one]
+
+/-- PROVED: p. 99, `T_1*` has period one in each variable. -/
+private theorem karTStar_add_int (n P : ℕ) (γ : ℝ) (β : Fin n → ℝ) (z : Fin n → ℤ) :
+    karTStar n P γ (fun j => β j + z j) = karTStar n P γ β := by
+  unfold karTStar
+  refine Finset.sum_congr rfl fun x _ => ?_
+  have h : (∑ j : Fin n, (β j + z j) * (x : ℝ) ^ ((j : ℕ) + 1) + γ * (x : ℝ) ^ (n + 1)) =
+      (∑ j : Fin n, β j * (x : ℝ) ^ ((j : ℕ) + 1) + γ * (x : ℝ) ^ (n + 1)) +
+        ((∑ j : Fin n, z j * (x : ℤ) ^ ((j : ℕ) + 1) : ℤ) : ℝ) := by
+    push_cast
+    simp only [add_mul, Finset.sum_add_distrib]
+    ring
+  rw [h, eC_add_int_ov]
+
+open Classical MeasureTheory in
+/-- PROVED, was a LEAF of class MEDIUM: Vinogradov 1947 Chapter VI p. 99, the step from the display after "Substituting in (27)"
 to (26): with `τ(Ω_y)` the characteristic function of `Ω_y` modulo one and `T_1*` of period one
 in each variable, `Σ_y ∫_{Ω_y} |T_1*|^(2B) = ∫_{[0,1]^n} |T_1*|^(2B) Σ_y τ(Ω_y)`, and this is at
 most `H` times the integral over the unit cube as soon as every point lies modulo one in at most
@@ -235,7 +302,113 @@ theorem leaf_karLemma2_overlap_integral (n P B Y : ℕ) (hP : 0 < P) (ρ' : ℝ)
     ∑ y ∈ Finset.Icc 1 Y, ∫ β in karOmega n P ρ' (c y), ‖karTStar n P γ β‖ ^ (2 * B) ≤
       H * ∫ β in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1),
         ‖karTStar n P γ β‖ ^ (2 * B) := by
-  sorry
+  set f : (Fin n → ℝ) → ℝ := fun β => ‖karTStar n P γ β‖ ^ (2 * B) with hf
+  have hfc : Continuous f := (karTStar_continuous n P γ).norm.pow (2 * B)
+  have hf0 : ∀ β, 0 ≤ f β := fun β => by positivity
+  have hfper : ∀ (β : Fin n → ℝ) (z : Fin n → ℤ), f (fun j => β j + z j) = f β := by
+    intro β z
+    simp only [hf, karTStar_add_int]
+  set T : ℕ → Set (Fin n → ℝ) := fun y =>
+    {β | ∃ z : Fin n → ℤ, (fun j => β j + z j) ∈ karOmega n P ρ' (c y)} with hT
+  have hTm : ∀ y, MeasurableSet (T y) := by
+    intro y
+    have h : T y = ⋃ z : Fin n → ℤ,
+        (fun β : Fin n → ℝ => fun j => β j + z j) ⁻¹' karOmega n P ρ' (c y) := by
+      ext β; simp [hT]
+    rw [h]
+    refine MeasurableSet.iUnion fun z => ?_
+    have hcl : IsClosed (karOmega n P ρ' (c y)) :=
+      (isCompact_univ_pi fun _ => isCompact_Icc).isClosed
+    exact hcl.measurableSet.preimage (by fun_prop)
+  set Q : Set (Fin n → ℝ) := Set.pi Set.univ (fun _ : Fin n => Set.Ico (0 : ℝ) 1) with hQ
+  have hgper : ∀ y (β : Fin n → ℝ) (z : Fin n → ℤ),
+      (T y).indicator f (fun j => β j + z j) = (T y).indicator f β := by
+    intro y β z
+    have hmem : (fun j => β j + z j) ∈ T y ↔ β ∈ T y := by
+      simp only [hT, Set.mem_ofPred_eq]
+      constructor
+      · rintro ⟨w, hw⟩
+        refine ⟨z + w, ?_⟩
+        convert hw using 2
+        simp [add_assoc]
+      · rintro ⟨w, hw⟩
+        refine ⟨w - z, ?_⟩
+        convert hw using 2
+        simp
+    by_cases hb : β ∈ T y
+    · rw [Set.indicator_of_mem hb, Set.indicator_of_mem (hmem.2 hb), hfper]
+    · rw [Set.indicator_of_notMem hb, Set.indicator_of_notMem (fun h => hb (hmem.1 h))]
+  have hfint : ∀ a : Fin n → ℝ,
+      IntegrableOn f (Set.pi Set.univ (fun j => Set.Ico (a j) (a j + 1))) := by
+    intro a
+    exact (hfc.continuousOn.integrableOn_compact
+      (isCompact_univ_pi fun j => isCompact_Icc (a := a j) (b := a j + 1))).mono_set
+      (Set.pi_mono fun _ _ => Set.Ico_subset_Icc_self)
+  have hfQ : IntegrableOn f Q := by
+    have := hfint (fun _ => 0)
+    simpa [hQ] using this
+  have hstep : ∀ y, ∫ β in karOmega n P ρ' (c y), f β ≤ ∫ β in Q, (T y).indicator f β := by
+    intro y
+    set w : Fin n → ℝ := fun j => (P : ℝ) ^ (-(((j : ℕ) + 1 : ℕ) : ℝ) - ρ') with hw
+    have hw1 : ∀ j, w j ≤ 1 := by
+      intro j
+      refine Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hP) ?_
+      have : (0 : ℝ) ≤ (((j : ℕ) + 1 : ℕ) : ℝ) := by positivity
+      linarith
+    set a : Fin n → ℝ := fun j => c y ((j : ℕ) + 1) - w j / 2 with ha
+    set I : Set (Fin n → ℝ) := Set.pi Set.univ fun j : Fin n =>
+      Set.Ioo (c y ((j : ℕ) + 1) - w j / 2) (c y ((j : ℕ) + 1) + w j / 2) with hI
+    have hIΩ : I ⊆ karOmega n P ρ' (c y) := Set.pi_mono fun _ _ => Set.Ioo_subset_Icc_self
+    have hIbox : I ⊆ Set.pi Set.univ (fun j => Set.Ico (a j) (a j + 1)) := by
+      refine Set.pi_mono fun j _ => ?_
+      intro t ht
+      refine ⟨ht.1.le, ?_⟩
+      have := hw1 j
+      simp only [ha]
+      linarith [ht.2]
+    have hIm : MeasurableSet I := MeasurableSet.univ_pi fun _ => measurableSet_Ioo
+    have h1 : ∫ β in karOmega n P ρ' (c y), f β = ∫ β in I, f β := by
+      have hΩ : karOmega n P ρ' (c y) =
+          Set.Icc (fun j : Fin n => c y ((j : ℕ) + 1) - w j / 2)
+            (fun j : Fin n => c y ((j : ℕ) + 1) + w j / 2) :=
+        Set.pi_univ_Icc _ _
+      rw [hΩ]
+      exact (setIntegral_congr_set Measure.univ_pi_Ioo_ae_eq_Icc).symm
+    have h2 : ∫ β in I, f β = ∫ β in I, (T y).indicator f β := by
+      refine setIntegral_congr_fun hIm fun β hβ => ?_
+      have : β ∈ T y := ⟨0, by simpa using hIΩ hβ⟩
+      exact (Set.indicator_of_mem this f).symm
+    have h3 : ∫ β in I, (T y).indicator f β ≤
+        ∫ β in Set.pi Set.univ (fun j => Set.Ico (a j) (a j + 1)), (T y).indicator f β := by
+      refine setIntegral_mono_set ((hfint a).indicator (hTm y)) ?_ hIbox.eventuallyLE
+      exact Filter.Eventually.of_forall fun β => Set.indicator_nonneg (fun β _ => hf0 β) β
+    rw [h1, h2]
+    exact h3.trans (pi_Ico_shift_integral n a _ (hgper y)).le
+  calc ∑ y ∈ Finset.Icc 1 Y, ∫ β in karOmega n P ρ' (c y), f β
+      ≤ ∑ y ∈ Finset.Icc 1 Y, ∫ β in Q, (T y).indicator f β :=
+        Finset.sum_le_sum fun y _ => hstep y
+    _ = ∫ β in Q, ∑ y ∈ Finset.Icc 1 Y, (T y).indicator f β :=
+        (integral_finsetSum _ fun y _ => hfQ.indicator (hTm y)).symm
+    _ ≤ ∫ β in Q, H * f β := by
+        refine integral_mono ?_ (hfQ.const_mul H) fun β => ?_
+        · exact integrable_finsetSum _ fun y _ => hfQ.indicator (hTm y)
+        · have hsum : ∑ y ∈ Finset.Icc 1 Y, (T y).indicator f β =
+              (((Finset.Icc 1 Y).filter fun y => ∃ z : Fin n → ℤ,
+                (fun j => β j + z j) ∈ karOmega n P ρ' (c y)).card : ℝ) * f β := by
+            rw [← nsmul_eq_mul, ← Finset.sum_const, Finset.sum_filter]
+            refine Finset.sum_congr rfl fun y _ => ?_
+            rw [Set.indicator_apply]
+            rfl
+          show ∑ y ∈ Finset.Icc 1 Y, (T y).indicator f β ≤ H * f β
+          rw [hsum]
+          exact mul_le_mul_of_nonneg_right (hH β) (hf0 β)
+    _ = H * ∫ β in Q, f β := integral_const_mul H _
+    _ = H * ∫ β in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1), f β := by
+        have hIcc : Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : ℝ) 1) =
+            Set.Icc (fun _ : Fin n => (0 : ℝ)) (fun _ => 1) :=
+          Set.pi_univ_Icc (fun _ : Fin n => (0 : ℝ)) (fun _ => 1)
+        rw [hIcc]
+        exact congrArg (H * ·) (setIntegral_congr_set Measure.univ_pi_Ico_ae_eq_Icc)
 
 open MeasureTheory in
 /-- PROVED: Vinogradov 1947 Chapter I Lemma 4 as used in Chapter VI p. 103, for a finite family of
@@ -1280,3 +1453,4 @@ end LeanLab.ExceptionalSet.U1539.KaracubaSplit
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_display34
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_parameters
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_count_near_integers
+#print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.leaf_karLemma2_overlap_integral
