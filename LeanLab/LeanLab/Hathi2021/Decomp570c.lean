@@ -60,6 +60,12 @@ theorem hu_square_moment (C η : ℝ) (hC : 1 < C) (hη : 0 < η) :
       Odd n₁ → Odd n₂ → N₀ ≤ n₂ → n₂ < n₁ → (n₁ : ℝ) ≤ C * n₂ →
       squareMoment n₁ n₂ ≤ (383000 + η) *
         ((n₁ : ℝ) * n₂ * L n₁ ^ 28) := by
+  have h₁ : ∀ (n₁ : ℕ), 16 ≤ n₁ → 0 ≤ L n₁ := by
+    intro n₁ hn₁
+    exact (Decomp115.logScale_pos n₁ hn₁).le
+  have h₂ : ∀ (n₁ : ℕ) (α : ℝ), 16 ≤ n₁ → ‖G n₁ α‖ ≤ L n₁ := by
+    intro n₁ α hn₁
+    exact norm_G_le n₁ hn₁ α
   sorry
 
 /-- Page 199. The rounded square moment constant is strictly below

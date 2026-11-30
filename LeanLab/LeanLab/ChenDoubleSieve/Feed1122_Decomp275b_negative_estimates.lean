@@ -1,4 +1,5 @@
 import LeanLab.ChenDoubleSieve.Decomp275b
+import LeanLab.ChenDoubleSieve.Decomp315c
 import LeanLab.ChenDoubleSieve.Task693Quotients
 import LeanLab.ChenDoubleSieve.Task693Switching
 
@@ -18,55 +19,73 @@ open Wu04Functional (IsLinearSieve IsBuchstab)
 theorem leaf_term1 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 1 ≤ (integralTerms F f ω 1 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 1 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 39 equation 10.4 with sigma one, upper bound for the sum over p between N to the kappa one and N to the sigma one, giving F2. Index 2 of sieveTerms. Class HARD. -/
 theorem leaf_term2 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 2 ≤ (integralTerms F f ω 2 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 2 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 39 equation 10.4 with sigma two, upper bound for the sum over p between N to the kappa one and N to the sigma two, giving F3. Index 3 of sieveTerms. Class HARD. -/
 theorem leaf_term3 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 3 ≤ (integralTerms F f ω 3 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 3 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 40 equation 10.10, upper bound for Upsilon 7 obtained by inserting 10.7 to 10.9 into 10.6, giving F7. Index 6 of sieveTerms. Class HARD. -/
 theorem leaf_term6 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 6 ≤ (integralTerms F f ω 6 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 6 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 41 equation 10.11 with i equal 8, upper bound for Upsilon 8, giving F8. Index 7 of sieveTerms. Class HARD. -/
 theorem leaf_term7 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 7 ≤ (integralTerms F f ω 7 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 7 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 41 equation 10.12 with i equal 9, upper bound for Upsilon 9 via Lemma 2.6 and 3 sigma one plus kappa one above 1, giving F9. Index 8 of sieveTerms. Class HARD. -/
 theorem leaf_term8 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 8 ≤ (integralTerms F f ω 8 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 8 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 41 equation 10.11 with i equal 10, upper bound for Upsilon 10 using 2 sigma one plus sigma two plus kappa two above 1, giving F10. Index 9 of sieveTerms. Class HARD. -/
 theorem leaf_term9 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 9 ≤ (integralTerms F f ω 9 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 9 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 41 equation 10.12 with i equal 13, upper bound for Upsilon 13 via Lemma 2.6 and Lemma 2.10, giving F13. Index 10 of sieveTerms. Class HARD. -/
 theorem leaf_term10 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 10 ≤ (integralTerms F f ω 10 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 10 (by simp)⟩
 
 /-- LEAF: Wu 2004 page 41 equation 10.12 with i equal 14, upper bound for Upsilon 14 via Lemma 2.6 and Lemma 2.10, giving F14. Index 11 of sieveTerms. Class HARD. -/
 theorem leaf_term11 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       sieveTerms N 11 ≤ (integralTerms F f ω 11 + ε) * Θ N := by
-  sorry
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := Task315.negative_estimates_supplied F f ω h hω ε hε
+  refine ⟨N0, fun N hN hle => hN0 N hN hle 11 (by simp)⟩
 
 /-- The parent `negative_estimates`, exactly as stated in Decomp275b, from the nine leaves. -/
 theorem negative_estimates_of_leaves (F f ω : ℝ → ℝ) (h : IsLinearSieve F f)
