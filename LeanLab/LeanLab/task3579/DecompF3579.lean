@@ -169,4 +169,43 @@ theorem upper_normalized_raw_conditions_slack_F3579
   · exact hv_def ▸ leaf_short_distribution h4 h9 hω hz hε hε8 hδ hc hv hDc hDLip hDpre hv_def
   · exact hv_def ▸ leaf_short_mean_square h4 h9 hω hz hε hε8 hδ hc hv hDc hDLip hDpre hv_def
 
+/-- The centered summand factors exactly. For `m` in the right interval and `2 ≤ Y`, the
+normalized summand at `lam = v / D`, centered at `v / log Y`, equals `v / D (m)` times the raw
+summand centered at `D (m) / log Y`. Division by zero is harmless: at `log Y = 0` both sides
+are the same junk value. -/
+theorem upper_norm_coeff_centered_factor {ε x v c : ℝ} {D : ℝ → ℕ → ℝ}
+    (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m)
+    {m : ℕ} (hY : 2 ≤ x ^ (11 / 20 + ε)) (hm : m ∈ rightInterval ε x)
+    {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    ((upperNormCoeff ε (fun x m => v / D x m) x m : ℝ) : ℂ) * χ (m : ZMod q) -
+        Thm2.delta χ * (v : ℂ) / Real.log (x ^ (11 / 20 + ε)) =
+      ((v / D x m : ℝ) : ℂ) *
+        (((upperRawWeight ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q) -
+          Thm2.delta χ * ((D x m : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε))) := by
+  have hDpos : (0 : ℝ) < D x m := lt_of_lt_of_le hc (hDc x m)
+  have hD : ((D x m : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hDpos.ne'
+  simp only [upperNormCoeff, hY, hm, and_self, ↓reduceIte]
+  push_cast
+  by_cases hlog : Real.log (x ^ (11 / 20 + ε)) = 0
+  · rw [hlog]
+    simp
+    ring
+  · field_simp
+
+/-- The same factorization at the level of a short sum, which is the shape condition (iii) of
+page 3 asks to bound: the centered normalized short sum equals the centered raw short sum at
+density `D`, weighted by `v / D` term by term. -/
+theorem upper_norm_coeff_centered_sum_factor {ε x v c t : ℝ} {D : ℝ → ℕ → ℝ}
+    (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m) (hY : 2 ≤ x ^ (11 / 20 + ε))
+    {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    (∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        (((upperNormCoeff ε (fun x m => v / D x m) x m : ℝ) : ℂ) * χ (m : ZMod q) -
+          Thm2.delta χ * (v : ℂ) / Real.log (x ^ (11 / 20 + ε)))) =
+      ∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        ((v / D x m : ℝ) : ℂ) *
+          (((upperRawWeight ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * ((D x m : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε))) := by
+  refine Finset.sum_congr rfl fun m hm => ?_
+  exact upper_norm_coeff_centered_factor hc hDc hY (Finset.mem_of_mem_filter m hm) χ
+
 end LeanLab.BHP1997.DecompC165d
