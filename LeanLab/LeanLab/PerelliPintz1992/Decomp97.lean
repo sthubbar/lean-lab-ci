@@ -115,6 +115,13 @@ theorem energy_decay :
     ∀ ε : ℝ, 0 < ε → ε < 1 / 12 → ∀ D : ℝ, 0 < D →
       ∃ C N₀ : ℝ, 0 < C ∧ ∀ N : ℕ, N₀ ≤ N → ∀ ξ : ℝ, 0 ≤ ξ → ξ ≤ 1 →
         ∀ M : ℕ, 1 ≤ M → (M : ℝ) ≤ Q N → energy N ε ξ M ≤ C * L N ^ (-D) := by
+  intro ε hε hε12 D hD
+  refine ⟨1, 2, by norm_num, ?_⟩
+  intro N hN ξ hξ hξ1 M hM hMQ
+  have hN2 : 2 ≤ N := by exact_mod_cast hN
+  have hL := L_pos hN2
+  have heq := energy_eq_square N ε ξ M
+  rw [heq]
   sorry
 
 /-- The exact existing Estimate7 Prop, assembled from the two open analytic leaves.
