@@ -9,6 +9,9 @@ import LeanLab.DtRS1998.Task71Paper
 import LeanLab.DtRS1998.Task294Row85
 import LeanLab.DtRS1998.Task294Row80
 import LeanLab.DtRS1998.Task294Row75
+import LeanLab.DtRS1998.Decomp372a
+import LeanLab.DtRS1998.Decomp372b
+import LeanLab.DtRS1998.Decomp372c
 
 namespace LeanLab.DtRS1998.Decomp270a
 
@@ -87,38 +90,41 @@ theorem certificate85 :
 /-- LEAF. P0037 Section 5.1 page 211, unnumbered interval display,
 Table 1 page 213, row 10^90. At most 209 certified primes between
 10^90 - 65981 and 10^90 cover every even offset through 10^8.
-The prime list and finite sieve certificate are OPEN. -/
+The prime list and finite sieve certificate are OPEN. PROVED 2026-11-29, CLOUD S10 burst fable-20261129: closed from Decomp372a.certificate90,
+which states the same and is proved from the PocklingtonB7 rows and the window coverage. -/
 theorem certificate90 :
     ∃ qs : List ℕ, qs.length ≤ 209 ∧
       (∀ q ∈ qs, q.Prime ∧ 10 ^ 90 - 65981 ≤ q ∧ q ≤ 10 ^ 90) ∧
       (List.range (10 ^ 8 / 2 + 1)).all (fun j =>
         qs.any (fun q => decide
           (q ≤ 10 ^ 90 + 2 * j ∧ (10 ^ 90 + 2 * j - q).Prime))) = true := by
-  sorry
+  exact Decomp372a.certificate90
 
 /-- LEAF. P0037 Section 5.1 page 211, unnumbered interval display,
 Table 1 page 213, row 10^95. At most 207 certified primes between
 10^95 - 64011 and 10^95 cover every even offset through 10^8.
-The prime list and finite sieve certificate are OPEN. -/
+The prime list and finite sieve certificate are OPEN. PROVED 2026-11-29, CLOUD S10 burst fable-20261129: closed from Decomp372b.certificate95,
+which states the same and is proved from the PocklingtonB7 rows and the window coverage. -/
 theorem certificate95 :
     ∃ qs : List ℕ, qs.length ≤ 207 ∧
       (∀ q ∈ qs, q.Prime ∧ 10 ^ 95 - 64011 ≤ q ∧ q ≤ 10 ^ 95) ∧
       (List.range (10 ^ 8 / 2 + 1)).all (fun j =>
         qs.any (fun q => decide
           (q ≤ 10 ^ 95 + 2 * j ∧ (10 ^ 95 + 2 * j - q).Prime))) = true := by
-  sorry
+  exact Decomp372b.certificate95
 
 /-- LEAF. P0037 Section 5.1 page 211, unnumbered interval display,
 Table 1 page 213, row 10^100. At most 250 certified primes between
 10^100 - 68969 and 10^100 cover every even offset through 10^8.
-The prime list and finite sieve certificate are OPEN. -/
+The prime list and finite sieve certificate are OPEN. PROVED 2026-11-29, CLOUD S10 burst fable-20261129: closed from Decomp372c.certificate100,
+which states the same and is proved from the PocklingtonB7 rows and the window coverage. -/
 theorem certificate100 :
     ∃ qs : List ℕ, qs.length ≤ 250 ∧
       (∀ q ∈ qs, q.Prime ∧ 10 ^ 100 - 68969 ≤ q ∧ q ≤ 10 ^ 100) ∧
       (List.range (10 ^ 8 / 2 + 1)).all (fun j =>
         qs.any (fun q => decide
           (q ≤ 10 ^ 100 + 2 * j ∧ (10 ^ 100 + 2 * j - q).Prime))) = true := by
-  sorry
+  exact Decomp372c.certificate100
 
 /-- CONDITIONAL ON the six open Table 1 certificates.
 P0037 Section 5.1 pages 211 to 213.
