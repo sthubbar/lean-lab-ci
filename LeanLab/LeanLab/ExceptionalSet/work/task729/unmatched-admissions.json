@@ -1,0 +1,646 @@
+[
+  {
+    "file": "DecompF2972.lean",
+    "name": "leaf_F2972_vinogradov_mean_value",
+    "line": 39,
+    "archived": false,
+    "header": "theorem leaf_F2972_vinogradov_mean_value : KarLemma1"
+  },
+  {
+    "file": "DecompF2975.lean",
+    "name": "leaf_absent_selected_even",
+    "line": 43,
+    "archived": false,
+    "header": "theorem leaf_absent_selected_even (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2)\n    (a : \u211d) (ha : 0 < a) :\n    \u2203 \u03b4\u2080 : \u211d, 0 < \u03b4\u2080 \u2227 \u2200 \u03b4 : \u211d, 0 < \u03b4 \u2192 \u03b4 < \u03b4\u2080 \u2192\n      \u2203 \u03ba\u2080 : \u211d, 0 < \u03ba\u2080 \u2227 \u2200 \u03ba : \u211d, 0 < \u03ba \u2192 \u03ba \u2264 \u03ba\u2080 \u2192\n        \u2203 c A : \u211d, 0 < c \u2227 0 < A \u2227 \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n          SelectedRealZero a (F \u03b3 N ^ (6 * \u03b4)) 1 \u2192\n          \u2200 n \u2208 window \u03b3 N, Even (nu \u03b3 n) \u2192\n            ((nu \u03b3 n : \u2124) : \u211d) \u2264 F \u03b3 N \u2192\n              c * F \u03b3 N \u2264\n                (R1 (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (nu \u03b3 n)).re +"
+  },
+  {
+    "file": "DecompF2975.lean",
+    "name": "leaf_absent_selected_odd",
+    "line": 61,
+    "archived": false,
+    "header": "theorem leaf_absent_selected_odd (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2)\n    (a : \u211d) (ha : 0 < a) :\n    \u2203 \u03b4\u2080 : \u211d, 0 < \u03b4\u2080 \u2227 \u2200 \u03b4 : \u211d, 0 < \u03b4 \u2192 \u03b4 < \u03b4\u2080 \u2192\n      \u2203 \u03ba\u2080 : \u211d, 0 < \u03ba\u2080 \u2227 \u2200 \u03ba : \u211d, 0 < \u03ba \u2192 \u03ba \u2264 \u03ba\u2080 \u2192\n        \u2203 c A : \u211d, 0 < c \u2227 0 < A \u2227 \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n          SelectedRealZero a (F \u03b3 N ^ (6 * \u03b4)) 1 \u2192\n          \u2200 n \u2208 window \u03b3 N, \u00ac Even (nu \u03b3 n) \u2192\n            ((nu \u03b3 n + 1 : \u2124) : \u211d) \u2264 F \u03b3 N \u2192\n              c * F \u03b3 N \u2264\n                (R1 (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (nu \u03b3 n + 1)).re +"
+  },
+  {
+    "file": "Feed1122_high_j0_off_lattice_block_small.lean",
+    "name": "leaf_feed1122_high_j0_full_block_small",
+    "line": 28,
+    "archived": false,
+    "header": "theorem leaf_feed1122_high_j0_full_block_small (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2203 \u03b4\u2080 : \u211d, 0 < \u03b4\u2080 \u2227 \u2200 \u03b4 : \u211d, 0 < \u03b4 \u2192 \u03b4 < \u03b4\u2080 \u2192\n      \u2203 \u03ba\u2080 : \u211d, 0 < \u03ba\u2080 \u2227 \u2200 \u03ba : \u211d, 0 < \u03ba \u2192 \u03ba \u2264 \u03ba\u2080 \u2192\n        \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n          \u2200 a \u2208 oddDomain (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (calE \u03b3 \u03ba N),\n            \u2200 b \u2208 oddDomain (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (calE \u03b3 \u03ba N),\n              (\u2200 h : \u2124, (|h| : \u211d) \u2264 calE \u03b3 \u03ba N ^ (3 / 4 : \u211d) \u2192\n                F \u03b3 N ^ (\u03b4 - 1) < |(b - a) - (h : \u211d) / 2|) \u2192\n              \u2016\u2211 n"
+  },
+  {
+    "file": "Feed1122_high_j0_off_lattice_block_small.lean",
+    "name": "leaf_feed1122_high_j0_twisted_block_small",
+    "line": 44,
+    "archived": false,
+    "header": "theorem leaf_feed1122_high_j0_twisted_block_small (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2203 \u03b4\u2080 : \u211d, 0 < \u03b4\u2080 \u2227 \u2200 \u03b4 : \u211d, 0 < \u03b4 \u2192 \u03b4 < \u03b4\u2080 \u2192\n      \u2203 \u03ba\u2080 : \u211d, 0 < \u03ba\u2080 \u2227 \u2200 \u03ba : \u211d, 0 < \u03ba \u2192 \u03ba \u2264 \u03ba\u2080 \u2192\n        \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n          \u2200 a \u2208 oddDomain (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (calE \u03b3 \u03ba N),\n            \u2200 b \u2208 oddDomain (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (calE \u03b3 \u03ba N),\n              (\u2200 h : \u2124, (|h| : \u211d) \u2264 calE \u03b3 \u03ba N ^ (3 / 4 : \u211d) \u2192\n                F \u03b3 N ^ (\u03b4 - 1) < |(b - a) - (h : \u211d) / 2|) \u2192\n              \u2016\u2211"
+  },
+  {
+    "file": "Feed1122p2_S133_base.lean",
+    "name": "leaf_parity_detector_S133base",
+    "line": 40,
+    "archived": false,
+    "header": "theorem leaf_parity_detector_S133base :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 (a : \u2124 \u2192 \u2102) (q\u2080 : \u211d) (b : \u2115 \u2192 \u2102),\n        (\u2200 h, \u2016a h\u2016 \u2264 C) \u2227 0 \u2264 q\u2080 \u2227 q\u2080 \u2264 C / H \u2227 (\u2200 k, \u2016b k\u2016 \u2264 C) \u2227\n        \u2200 x : \u211d,\n          \u2016(if Even \u230ax\u230b then (1 : \u2102) else 0) -\n              \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, a h * eC (-((h : \u211d) / 2) * x)\u2016 \u2264\n            q\u2080 + (\u2211 k \u2208 Finset.Icc (1 : \u2115) H, b k * eC ((k : \u211d) * x)).re"
+  },
+  {
+    "file": "Feed1122p2_S133_hj0.lean",
+    "name": "leaf_parity_detector_S133hj0",
+    "line": 45,
+    "archived": false,
+    "header": "theorem leaf_parity_detector_S133hj0 :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 (a : \u2124 \u2192 \u2102) (q\u2080 : \u211d) (b : \u2115 \u2192 \u2102),\n        (\u2200 h, \u2016a h\u2016 \u2264 C) \u2227 0 \u2264 q\u2080 \u2227 q\u2080 \u2264 C / H \u2227 (\u2200 k, \u2016b k\u2016 \u2264 C) \u2227\n        \u2200 x : \u211d,\n          \u2016(if Even \u230ax\u230b then (1 : \u2102) else 0) -\n              \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, a h * eC (-((h : \u211d) / 2) * x)\u2016 \u2264\n            q\u2080 + (\u2211 k \u2208 Finset.Icc (1 : \u2115) H, b k * eC ((k : \u211d) * x)).re"
+  },
+  {
+    "file": "Feed1122p2_S133_hj0.lean",
+    "name": "leaf_theorem2_subblock_S133hj0",
+    "line": 61,
+    "archived": false,
+    "header": "theorem leaf_theorem2_subblock_S133hj0 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 u v : \u2115, N / 2 \u2264 u \u2192 v \u2264 N \u2192\n        \u2200 \u03b1 : \u211d, F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192\n          \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p2_S133_hj1.lean",
+    "name": "leaf_theorem2_subblock_S133hj1",
+    "line": 62,
+    "archived": false,
+    "header": "theorem leaf_theorem2_subblock_S133hj1 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 u v : \u2115, N / 2 \u2264 u \u2192 v \u2264 N \u2192\n        \u2200 \u03b1 : \u211d, F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192\n          \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p2_S133_hj1b.lean",
+    "name": "leaf_parity_detector_S133hj1b",
+    "line": 45,
+    "archived": false,
+    "header": "theorem leaf_parity_detector_S133hj1b :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 (a : \u2124 \u2192 \u2102) (q\u2080 : \u211d) (b : \u2115 \u2192 \u2102),\n        (\u2200 h, \u2016a h\u2016 \u2264 C) \u2227 0 \u2264 q\u2080 \u2227 q\u2080 \u2264 C / H \u2227 (\u2200 k, \u2016b k\u2016 \u2264 C) \u2227\n        \u2200 x : \u211d,\n          \u2016(if Even \u230ax\u230b then (1 : \u2102) else 0) -\n              \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, a h * eC (-((h : \u211d) / 2) * x)\u2016 \u2264\n            q\u2080 + (\u2211 k \u2208 Finset.Icc (1 : \u2115) H, b k * eC ((k : \u211d) * x)).re"
+  },
+  {
+    "file": "Feed1122p2_S133_hj1b.lean",
+    "name": "leaf_theorem2_subblock_S133hj1b",
+    "line": 61,
+    "archived": false,
+    "header": "theorem leaf_theorem2_subblock_S133hj1b (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 u v : \u2115, N / 2 \u2264 u \u2192 v \u2264 N \u2192\n        \u2200 \u03b1 : \u211d, F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192\n          \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p2_S133_lj0.lean",
+    "name": "leaf_parity_detector_S133lj0",
+    "line": 45,
+    "archived": false,
+    "header": "theorem leaf_parity_detector_S133lj0 :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 (a : \u2124 \u2192 \u2102) (q\u2080 : \u211d) (b : \u2115 \u2192 \u2102),\n        (\u2200 h, \u2016a h\u2016 \u2264 C) \u2227 0 \u2264 q\u2080 \u2227 q\u2080 \u2264 C / H \u2227 (\u2200 k, \u2016b k\u2016 \u2264 C) \u2227\n        \u2200 x : \u211d,\n          \u2016(if Even \u230ax\u230b then (1 : \u2102) else 0) -\n              \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, a h * eC (-((h : \u211d) / 2) * x)\u2016 \u2264\n            q\u2080 + (\u2211 k \u2208 Finset.Icc (1 : \u2115) H, b k * eC ((k : \u211d) * x)).re"
+  },
+  {
+    "file": "Feed1122p2_S133_lj0.lean",
+    "name": "leaf_theorem2_subblock_S133lj0",
+    "line": 61,
+    "archived": false,
+    "header": "theorem leaf_theorem2_subblock_S133lj0 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 u v : \u2115, N / 2 \u2264 u \u2192 v \u2264 N \u2192\n        \u2200 \u03b1 : \u211d, F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192\n          \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p2_S133_lj1.lean",
+    "name": "leaf_theorem2_subblock_S133lj1",
+    "line": 63,
+    "archived": false,
+    "header": "theorem leaf_theorem2_subblock_S133lj1 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 u v : \u2115, N / 2 \u2264 u \u2192 v \u2264 N \u2192\n        \u2200 \u03b1 : \u211d, F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192\n          \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p2_S133_w3.lean",
+    "name": "leaf_parity_detector_S133w3",
+    "line": 45,
+    "archived": false,
+    "header": "theorem leaf_parity_detector_S133w3 :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 (a : \u2124 \u2192 \u2102) (q\u2080 : \u211d) (b : \u2115 \u2192 \u2102),\n        (\u2200 h, \u2016a h\u2016 \u2264 C) \u2227 0 \u2264 q\u2080 \u2227 q\u2080 \u2264 C / H \u2227 (\u2200 k, \u2016b k\u2016 \u2264 C) \u2227\n        \u2200 x : \u211d,\n          \u2016(if Even \u230ax\u230b then (1 : \u2102) else 0) -\n              \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, a h * eC (-((h : \u211d) / 2) * x)\u2016 \u2264\n            q\u2080 + (\u2211 k \u2208 Finset.Icc (1 : \u2115) H, b k * eC ((k : \u211d) * x)).re"
+  },
+  {
+    "file": "Feed1122p2_S133_w3.lean",
+    "name": "leaf_theorem2_subblock_S133w3",
+    "line": 61,
+    "archived": false,
+    "header": "theorem leaf_theorem2_subblock_S133w3 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 u v : \u2115, N / 2 \u2264 u \u2192 v \u2264 N \u2192\n        \u2200 \u03b1 : \u211d, F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192\n          \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler.lean",
+    "name": "leaf_vaaler_sawtooth_S133base",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133base : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj0.lean",
+    "name": "leaf_vaaler_sawtooth_S133hj0",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133hj0 : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj1.lean",
+    "name": "leaf_vaaler_sawtooth_S133hj1",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133hj1 : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_hj1b.lean",
+    "name": "leaf_vaaler_sawtooth_S133hj1b",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133hj1b : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_lj0.lean",
+    "name": "leaf_vaaler_sawtooth_S133lj0",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133lj0 : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_lj1.lean",
+    "name": "leaf_vaaler_sawtooth_S133lj1",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133lj1 : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p3_S133_vaaler_w3.lean",
+    "name": "leaf_vaaler_sawtooth_S133w3",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_vaaler_sawtooth_S133w3 : \u2200 H : \u2115, 1 \u2264 H \u2192\n    \u2203 v : \u2124 \u2192 \u2102, (\u2200 m, \u2016v m\u2016 \u2264 1) \u2227 \u2200 t : \u211d,\n      \u2016(((Int.fract t - 1 / 2 : \u211d)) : \u2102) - \u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, v m * eC ((m : \u211d) * t)\u2016 \u2264\n        1 / (2 * ((H : \u211d) + 1)) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H, (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n            Real.cos (2 * \u03c0 * j * t))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_base.lean",
+    "name": "leaf_theorem2_twisted_S133base",
+    "line": 37,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133base (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj0.lean",
+    "name": "leaf_theorem2_twisted_S133hj0",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133hj0 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj1.lean",
+    "name": "leaf_theorem2_twisted_S133hj1",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133hj1 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_hj1b.lean",
+    "name": "leaf_theorem2_twisted_S133hj1b",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133hj1b (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_lj0.lean",
+    "name": "leaf_theorem2_twisted_S133lj0",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133lj0 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_lj1.lean",
+    "name": "leaf_theorem2_twisted_S133lj1",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133lj1 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "Feed1122p4_S133_completion_w3.lean",
+    "name": "leaf_theorem2_twisted_S133w3",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_theorem2_twisted_S133w3 (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2200 c C' : \u211d, 0 < c \u2192 c < 1 \u2192 0 < C' \u2192 C' < \u03b3 - 1 \u2192\n      \u2203 \u03ba' A : \u211d, 0 < \u03ba' \u2227 0 \u2264 A \u2227 \u2200 N : \u2115, 1 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        F \u03b3 N ^ (-c) \u2264 |\u03b1| \u2192 |\u03b1| \u2264 F \u03b3 N ^ C' \u2192 \u2200 \u03b2 : \u211d,\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, eC (\u03b1 * F \u03b3 n + \u03b2 * n)\u2016 \u2264\n            A * N * Real.exp (-\u03ba' * Real.log N ^ (3 - 2 * \u03b3))"
+  },
+  {
+    "file": "KarLemma1Next.lean",
+    "name": "leaf_solution_count_succ",
+    "line": 29,
+    "archived": false,
+    "header": "theorem leaf_solution_count_succ :\n    \u2200 n : \u2115, 12 \u2264 n \u2192 \u2200 m : \u2115, 1 \u2264 m \u2192\n      (\u2200 P : \u2115, 0 < P \u2192\n        \u2211 x : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) \u2192 Fin P,\n          \u2211 y : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) \u2192 Fin P,\n            (if (\u2200 j : Fin n,\n                \u2211 i : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)), (((x i).val + 1 : \u2115) : \u211d) ^ ((j : \u2115) + 1)\n                  = \u2211 i : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)), (((y i).val + 1 : \u2115) : \u211d) ^"
+  },
+  {
+    "file": "KarLemma2Split.lean",
+    "name": "leaf_karLemma2_small",
+    "line": 31,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_small :\n    \u2200 n m P : \u2115, 1 \u2264 n \u2192 n < 12 \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      let \u03c4"
+  },
+  {
+    "file": "KarLemma2Split.lean",
+    "name": "leaf_karLemma2_from_mvt",
+    "line": 47,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_from_mvt (h1 : KarLemma1) :\n    \u2200 n m P : \u2115, 12 \u2264 n \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_karW_display8.lean",
+    "name": "leaf_karW_display5",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_karW_display5 (n k M : \u2115) (hk : 1 \u2264 k) (c : \u211d) (B : \u2115 \u2192 \u211d) :\n    \u2016\u2211 y \u2208 Finset.range (M + 1), \u2211 z \u2208 Finset.range (M + 1),\n        eC (c + \u2211 j \u2208 Finset.Icc 1 n, B j * (((y * z : \u2115) : \u211d) ^ j))\u2016 ^ (4 * k ^ 2)\n      \u2264 ((M : \u211d) + 1) ^ (8 * k ^ 2 - 4 * k) *\n        (\u222b \u03b1 in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : \u211d) 1),\n          \u2016\u2211 y \u2208 Finset.range (M + 1), eC (\u2211 j : Fin n, \u03b1 j * (y : \u211d) ^ ((j : \u2115) + 1))\u2016 ^ (2 * k)) ^ 2 *\n        \u220f s \u2208 Finset.Icc 1 n, \u2211 \u03bc \u2208 Finset.Icc (-((k * M ^ s"
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_karW_display8.lean",
+    "name": "leaf_karW_display7",
+    "line": 172,
+    "archived": false,
+    "header": "theorem leaf_karW_display7 (h3 : KarLemma3) :\n    \u2200 c0 c1 c2 c3 c4 : \u211d, 0 < c0 \u2192 0 < c1 \u2192 0 < c2 \u2192 0 < c3 \u2192 0 < c4 \u2192\n      c0 < 1 \u2192 c1 < 1 \u2192 c2 + c4 < c1 \u2192\n      \u2203 cc0 : \u211d, 0 < cc0 \u2227\n        \u2200 (N P n : \u2115) (f : \u211d \u2192 \u211d) (T : Finset \u2115) (a k : \u2115), 0 < P \u2192 2 \u2264 n \u2192\n          karN0 c1 c2 c4 \u2264 n \u2192 Real.exp (cc0 * (n : \u211d) ^ 2) \u2264 P \u2192\n          KarHyp c0 c1 c2 c3 N P n f T \u2192 N \u2264 a \u2192 a + karP2 c1 n P ^ 2 \u2264 N + P \u2192\n          n * (n + 1) \u2264 4 * k \u2192\n          \u220f s \u2208 Finset.Icc 1 n,\n              \u2211 \u03bc \u2208 Finset.Icc"
+  },
+  {
+    "file": "SPLIT_feed1122_leaf_signed_fourier_large_translate.lean",
+    "name": "leaf_square_wave_trig_approx",
+    "line": 39,
+    "archived": false,
+    "header": "theorem leaf_square_wave_trig_approx :\n    \u2203 A : \u211d, 0 < A \u2227 \u2200 \u0394 : \u211d, 0 < \u0394 \u2192 \u0394 \u2264 1 / 4 \u2192 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 c : \u2124 \u2192 \u2102, (\u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, \u2016c h\u2016) \u2264 A * (1 + Real.log (1 / \u0394)) \u2227\n        \u2200 x : \u211d, \u0394 \u2264 Int.fract x \u2192 Int.fract x \u2264 1 - \u0394 \u2192\n          \u2016(-1 : \u2102) ^ \u230ax\u230b - \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, c h * eC ((h : \u211d) / 2 * x)\u2016\n            \u2264 A / (\u0394 * H)"
+  },
+  {
+    "file": "SPLIT_feed1122_parity_removal_core.lean",
+    "name": "leaf_parity_trapezoid_fourier",
+    "line": 50,
+    "archived": false,
+    "header": "theorem leaf_parity_trapezoid_fourier :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 A : \u211d, 0 < A \u2192 A \u2264 1 / 4 \u2192 \u2200 H : \u2115, 1 \u2264 H \u2192\n      \u2203 c : \u2124 \u2192 \u2102, (\u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, \u2016c h\u2016) \u2264 C * A ^ (-(1 / 2 : \u211d)) \u2227\n        \u2200 x : \u211d,\n          \u2016(if Even \u230ax\u230b then (1 : \u2102) else 0) -\n              \u2211 h \u2208 Finset.Icc (-(H : \u2124)) H, c h * eC ((h : \u211d) / 2 * x)\u2016 \u2264\n            (if A \u2264 Int.fract x \u2227 Int.fract x \u2264 1 - A then C / (A * H)\n              else 2 + C / (A * H))"
+  },
+  {
+    "file": "SPLIT_feed1122_parity_removal_core.lean",
+    "name": "leaf_lemma4_unit_upper",
+    "line": 66,
+    "archived": false,
+    "header": "theorem leaf_lemma4_unit_upper (\u03b3 : \u211d) (h1 : 1 < \u03b3) (h2 : \u03b3 < 3 / 2) :\n    \u2203 K : \u211d, 0 < K \u2227 \u2200 k : \u211d, 0 < k \u2192 k < K \u2192\n      \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192 \u2200 z\u2081 z\u2082 : \u211d, 0 \u2264 z\u2081 \u2192 z\u2081 \u2264 z\u2082 \u2192 z\u2082 \u2264 1 \u2192\n        (((Finset.Ioc (N / 2) N).filter\n            (fun n : \u2115 => z\u2081 \u2264 Int.fract (F \u03b3 n) \u2227 Int.fract (F \u03b3 n) < z\u2082)).card : \u211d) \u2264\n          (z\u2082 - z\u2081) * N + C * N * (calE \u03b3 k N)\u207b\u00b9"
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_even_divisor_error_vanishes.lean",
+    "name": "leaf_divisorError_tau_bound",
+    "line": 32,
+    "archived": false,
+    "header": "theorem leaf_divisorError_tau_bound :\n    \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2203 C : \u211d, 0 < C \u2227\n      \u2200 (r : \u2115) (P : \u211d) (m : \u2124), 2 \u2264 P \u2192 1 \u2264 r \u2192 (r : \u211d) \u2264 P \u2192 1 \u2264 m \u2192 Int.gcd m r = 1 \u2192\n        divisorError r P m \u2264 C * (m.toNat.divisors.card : \u211d) * P ^ (\u03b5 - 1)"
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_karW_display5.lean",
+    "name": "leaf_karW_display5_inner",
+    "line": 41,
+    "archived": false,
+    "header": "theorem leaf_karW_display5_inner (n k M : \u2115) (hk : 1 \u2264 k) (c : \u211d) (B : \u2115 \u2192 \u211d) :\n    (\u2211 y \u2208 Finset.range (M + 1), \u2016\u2211 z \u2208 Finset.range (M + 1),\n        eC (c + \u2211 j \u2208 Finset.Icc 1 n, B j * (((y * z : \u2115) : \u211d) ^ j))\u2016 ^ (2 * k)) ^ (2 * k)\n      \u2264 ((M : \u211d) + 1) ^ (4 * k ^ 2 - 2 * k) *\n        (\u222b \u03b1 in Set.pi Set.univ (fun _ : Fin n => Set.Icc (0 : \u211d) 1),\n          \u2016\u2211 y \u2208 Finset.range (M + 1), eC (\u2211 j : Fin n, \u03b1 j * (y : \u211d) ^ ((j : \u2115) + 1))\u2016 ^ (2 * k)) ^ 2 *\n        \u220f s \u2208 Finset.Icc 1 n, \u2211 \u03bc \u2208 Finset.Icc"
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_karW_display7.lean",
+    "name": "leaf_karW_display7_factor",
+    "line": 58,
+    "archived": false,
+    "header": "theorem leaf_karW_display7_factor (h3 : KarLemma3) :\n    \u2200 c0 c1 c2 c3 c4 : \u211d, 0 < c0 \u2192 0 < c1 \u2192 0 < c2 \u2192 0 < c3 \u2192 0 < c4 \u2192\n      c0 < 1 \u2192 c1 < 1 \u2192 c2 + c4 < c1 \u2192\n      \u2203 cc0 : \u211d, 0 < cc0 \u2227\n        \u2200 (N P n : \u2115) (f : \u211d \u2192 \u211d) (T : Finset \u2115) (a k : \u2115), 0 < P \u2192 2 \u2264 n \u2192\n          karN0 c1 c2 c4 \u2264 n \u2192 Real.exp (cc0 * (n : \u211d) ^ 2) \u2264 P \u2192\n          KarHyp c0 c1 c2 c3 N P n f T \u2192 N \u2264 a \u2192 a + karP2 c1 n P ^ 2 \u2264 N + P \u2192\n          n * (n + 1) \u2264 4 * k \u2192 \u2200 s \u2208 T,\n              \u2211 \u03bc \u2208 Finset.Icc (-((k * karP2 c1"
+  },
+  {
+    "file": "SPLIT_feed1122p2_leaf_signed_fourier_large_translate.lean",
+    "name": "leaf_signed_smoothed_expansion",
+    "line": 37,
+    "archived": false,
+    "header": "theorem leaf_signed_smoothed_expansion (\u03b3 \u03b4 : \u211d) (h\u03b3\u2081 : 1 < \u03b3) (h\u03b3\u2082 : \u03b3 < 3 / 2)\n    (h\u03b4\u2080 : 0 < \u03b4) (h\u03b4\u2081 : \u03b4 < 1) :\n    \u2203 \u03ba\u2080 : \u211d, 0 < \u03ba\u2080 \u2227 \u2200 \u03ba : \u211d, 0 < \u03ba \u2192 \u03ba \u2264 \u03ba\u2080 \u2192\n      \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192 \u2200 \u03b1 : \u211d,\n        |\u03b1| \u2264 F \u03b3 N ^ \u03b4 \u2192\n        \u2203 c : \u2124 \u2192 \u211d, (\u2200 h : \u2124, |c h| \u2264 2 / (|(h : \u211d)| + 1)) \u2227\n          \u2016\u2211 n \u2208 Finset.Ioc (N / 2) N, (-1 : \u2102) ^ (nu \u03b3 n) * eC (\u03b1 * F \u03b3 n)\u2016\n            \u2264 N * calE \u03b3 \u03ba N ^ (-(1 / 3 : \u211d)) / 2 +\n              \u2211 h \u2208 Finset.Icc (-\u230acalE \u03b3 \u03ba N\u230b) \u230acalE \u03b3 \u03ba N\u230b,"
+  },
+  {
+    "file": "SPLIT_feed1122p3_leaf_divisorError_tau_bound.lean",
+    "name": "leaf_divisorError_finite",
+    "line": 25,
+    "archived": false,
+    "header": "theorem leaf_divisorError_finite :\n    \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2203 C : \u211d, 0 < C \u2227\n      \u2200 (r : \u2115) (P : \u211d) (m : \u2124), 2 \u2264 P \u2192 1 \u2264 r \u2192 (r : \u211d) \u2264 P \u2192 1 \u2264 m \u2192 Int.gcd m r = 1 \u2192\n        (r : \u211d) * \u2211 q \u2208 (Icc 1 \u230aP\u230b\u208a).filter (fun q => r \u2223 q),\n            (q : \u211d) / ((q.totient : \u211d) * ((q / Int.gcd m q).totient : \u211d))\n          \u2264 C * (m.toNat.divisors.card : \u211d) * P ^ \u03b5"
+  },
+  {
+    "file": "SPLIT_feed1122p3_leaf_divisorError_tau_bound.lean",
+    "name": "leaf_divisorError_tail",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_divisorError_tail :\n    \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2203 C : \u211d, 0 < C \u2227\n      \u2200 (r : \u2115) (P : \u211d) (m : \u2124), 2 \u2264 P \u2192 1 \u2264 r \u2192 (r : \u211d) \u2264 P \u2192 1 \u2264 m \u2192 Int.gcd m r = 1 \u2192\n        (r : \u211d) * \u2211' q : \u2115, (if P < (q : \u211d) \u2227 r \u2223 q then\n            1 / ((q.totient : \u211d) * ((q / Int.gcd m q).totient : \u211d)) else 0)\n          \u2264 C * (m.toNat.divisors.card : \u211d) * P ^ (\u03b5 - 1)"
+  },
+  {
+    "file": "SPLIT_leaf_exceptional_pair_unique.lean",
+    "name": "leaf_exceptional_pair_unique_large_modulus",
+    "line": 190,
+    "archived": false,
+    "header": "theorem leaf_exceptional_pair_unique_large_modulus :\n    \u2203 a : \u211d, 0 < a \u2227 \u2200 P : \u211d, 2 \u2264 P \u2192\n      \u2200 (r : \u2115) (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d), P < (r : \u211d) \u2192\n        \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 0 < \u03b2 \u2192\n          1 - a / Real.log P \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192 \u03c7.LFunction \u03b2 = 0 \u2192\n            \u2200 (q : \u2115) (_ : NeZero q) (\u03c8 : DirichletCharacter \u2102 q),\n              1 \u2264 q \u2192 (q : \u211d) \u2264 P \u2192 \u03c8.IsPrimitive \u2192\n                \u2200 \u03c3 : \u211d, 1 - a / Real.log P \u2264 \u03c3 \u2192 \u03c3 < 1 \u2192 \u03c8.LFunction \u03c3 = 0 \u2192 False"
+  },
+  {
+    "file": "SPLIT_leaf_exceptional_pair_unique_large_modulus.lean",
+    "name": "leaf_exceptional_pair_unique_huge_modulus",
+    "line": 109,
+    "archived": false,
+    "header": "theorem leaf_exceptional_pair_unique_huge_modulus :\n    \u2203 a : \u211d, 0 < a \u2227 \u2200 P : \u211d, 2 \u2264 P \u2192\n      \u2200 (r : \u2115) (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d), P ^ 2 < (r : \u211d) \u2192\n        \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 0 < \u03b2 \u2192\n          1 - a / Real.log P \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192 \u03c7.LFunction \u03b2 = 0 \u2192\n            \u2200 (q : \u2115) (_ : NeZero q) (\u03c8 : DirichletCharacter \u2102 q),\n              1 \u2264 q \u2192 (q : \u211d) \u2264 P \u2192 \u03c8.IsPrimitive \u2192\n                \u2200 \u03c3 : \u211d, 1 - a / Real.log P \u2264 \u03c3 \u2192 \u03c3 < 1 \u2192 \u03c8.LFunction \u03c3 = 0 \u2192 False"
+  },
+  {
+    "file": "SPLIT_leaf_parity_trapezoid_fourier.lean",
+    "name": "leaf_trapezoid_fourier_series",
+    "line": 36,
+    "archived": false,
+    "header": "theorem leaf_trapezoid_fourier_series :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 A : \u211d, 0 < A \u2192 A \u2264 1 / 4 \u2192\n      \u2203 c : \u2124 \u2192 \u2102, (\u2200 h : \u2124, \u2016c h\u2016 \u2264 C * trapW A h) \u2227\n        \u2200 x : \u211d, \u2203 T : \u211d, 0 \u2264 T \u2227 T \u2264 1 \u2227\n          (A \u2264 Int.fract x \u2192 Int.fract x \u2264 1 - A \u2192 (T : \u2102) = if Even \u230ax\u230b then 1 else 0) \u2227\n          HasSum (fun h : \u2124 => c h * eC ((h : \u211d) / 2 * x)) (T : \u2102)"
+  },
+  {
+    "file": "SPLIT_leaf_square_wave_trig_approx.lean",
+    "name": "leaf_smoothed_square_wave_series",
+    "line": 33,
+    "archived": false,
+    "header": "theorem leaf_smoothed_square_wave_series :\n    \u2203 C : \u211d, 0 < C \u2227 \u2200 \u0394 : \u211d, 0 < \u0394 \u2192 \u0394 \u2264 1 / 4 \u2192\n      \u2203 c : \u2124 \u2192 \u2102, (\u2200 h : \u2124, \u2016c h\u2016 \u2264 C * sqW \u0394 h) \u2227\n        \u2200 x : \u211d, \u2203 T : \u2102,\n          (\u0394 \u2264 Int.fract x \u2192 Int.fract x \u2264 1 - \u0394 \u2192 T = (-1 : \u2102) ^ \u230ax\u230b) \u2227\n          HasSum (fun h : \u2124 => c h * eC ((h : \u211d) / 2 * x)) T"
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "name": "leaf_mass39_display",
+    "line": 80,
+    "archived": false,
+    "header": "theorem leaf_mass39_display :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 N0 : \u2115, \u2200 N : \u2115, N0 \u2264 N \u2192\n      (luZeroSet (height39 N) N).Finite \u2227\n      \u2211 x \u2208 luFamilyH height39 N, weight N x.rho \u2264 C"
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "name": "leaf_major84_noexc",
+    "line": 92,
+    "archived": false,
+    "header": "theorem leaf_major84_noexc :\n    \u2203 M0 : \u211d, \u2200 M : \u211d, M0 \u2264 M \u2192 \u2203 Cerr0 : \u211d, \u2200 Cerr : \u211d, Cerr0 \u2264 Cerr \u2192 \u2203 N0 : \u2115,\n      \u2200 N : \u2115, N0 \u2264 N \u2192 \u00ac SmallExc N \u2192 \u2200 k \u2208 Win N, Even k \u2192\n        LeanLab.ExceptionalSet.BG2026.Sing k * (bb N - aa N) * dd N *\n          ((Real.log (Real.log (Real.log N)))\u207b\u00b9 - Cerr * (Real.log (Real.log N)) ^ (-(1 / 2) : \u211d))\n          - \u2016Lu2010Eq63.printed63 N (luFamily M N) M k\u2016 < (Lu2010Arcs.D1c N k).re"
+  },
+  {
+    "file": "SPLIT_s5_S5_01_luzeros.lean",
+    "name": "leaf_major85_exc",
+    "line": 104,
+    "archived": false,
+    "header": "theorem leaf_major85_exc :\n    \u2203 M0 : \u211d, \u2200 M : \u211d, M0 \u2264 M \u2192 \u2203 c1 : \u211d, 0 < c1 \u2227 \u2203 Cerr0 : \u211d, \u2200 Cerr : \u211d, Cerr0 \u2264 Cerr \u2192\n      \u2203 N0 : \u2115, \u2200 N : \u2115, N0 \u2264 N \u2192 SmallExc N \u2192 \u2200 k \u2208 Win N, Even k \u2192\n        LeanLab.ExceptionalSet.BG2026.Sing k * (bb N - aa N) * dd N * c1 * PP N ^ (-0.00001 : \u211d) *\n          Real.log (PP N) * (2 * c\u207b\u00b9 - Cerr * (Real.log (Real.log (Real.log N))) ^ (-0.1 : \u211d))\n          - \u2016Lu2010Eq63.printed63 N (luFamily M N) M k\u2016 \u2264 (Lu2010Arcs.D1c N k).re"
+  },
+  {
+    "file": "SPLIT_s5_S5_01b_finite.lean",
+    "name": "leaf_mass39_sum",
+    "line": 155,
+    "archived": false,
+    "header": "theorem leaf_mass39_sum :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 N0 : \u2115, \u2200 N : \u2115, N0 \u2264 N \u2192\n      \u2211 x \u2208 luFamilyH height39 N, weight N x.rho \u2264 C"
+  },
+  {
+    "file": "SPLIT_s5_S5_01c_halves.lean",
+    "name": "leaf_mass39_upper_half",
+    "line": 26,
+    "archived": false,
+    "header": "theorem leaf_mass39_upper_half :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 N0 : \u2115, \u2200 N : \u2115, N0 \u2264 N \u2192\n      \u2211 x \u2208 (luFamilyH height39 N).filter (fun x => (1 / 2 : \u211d) \u2264 x.rho.re),\n        weight N x.rho \u2264 C"
+  },
+  {
+    "file": "SPLIT_s5_S5_01c_halves.lean",
+    "name": "leaf_zero_count_sqrt",
+    "line": 37,
+    "archived": false,
+    "header": "theorem leaf_zero_count_sqrt :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 N0 : \u2115, \u2200 N : \u2115, N0 \u2264 N \u2192\n      ((luFamilyH height39 N).card : \u211d) \u2264 C * (N : \u211d) ^ (1 / 2 : \u211d)"
+  },
+  {
+    "file": "SPLIT_s5_S5_01d_count.lean",
+    "name": "leaf_zero_count_modulus",
+    "line": 32,
+    "archived": false,
+    "header": "theorem leaf_zero_count_modulus :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2200 q : \u2115, 1 \u2264 q \u2192 \u2200 T : \u211d, 0 \u2264 T \u2192 \u2200 s : Finset Exponent,\n      (\u2200 x \u2208 s, x.modulus = q \u2227 0 < x.rho.re \u2227 x.rho.re < 1 \u2227 |x.rho.im| \u2264 T \u2227\n        ((x.label : \u2115\u221e) < analyticOrderAt (DirichletCharacter.LFunction x.character) x.rho)) \u2192\n      (s.card : \u211d) \u2264 C * q * (T + 1) * Real.log (q * (T + 2))"
+  },
+  {
+    "file": "SPLIT_s5_S5_02_count_succ.lean",
+    "name": "leaf_solution_count_succ_large",
+    "line": 95,
+    "archived": false,
+    "header": "theorem leaf_solution_count_succ_large :\n    \u2200 n : \u2115, 12 \u2264 n \u2192 \u2200 m : \u2115, 1 \u2264 m \u2192\n      (\u2200 P : \u2115, 0 < P \u2192\n        \u2211 x : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) \u2192 Fin P,\n          \u2211 y : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) \u2192 Fin P,\n            (if (\u2200 j : Fin n,\n                \u2211 i : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)), (((x i).val + 1 : \u2115) : \u211d) ^ ((j : \u2115) + 1)\n                  = \u2211 i : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)), (((y i).val + 1 : \u2115) :"
+  },
+  {
+    "file": "SPLIT_s5_S5_02b_mid_range.lean",
+    "name": "leaf_solution_count_succ_large_beyond",
+    "line": 281,
+    "archived": false,
+    "header": "theorem leaf_solution_count_succ_large_beyond :\n    \u2200 n : \u2115, 12 \u2264 n \u2192 \u2200 m : \u2115, 1 \u2264 m \u2192\n      (\u2200 P : \u2115, 0 < P \u2192\n        \u2211 x : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) \u2192 Fin P,\n          \u2211 y : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) \u2192 Fin P,\n            (if (\u2200 j : Fin n,\n                \u2211 i : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)), (((x i).val + 1 : \u2115) : \u211d) ^ ((j : \u2115) + 1)\n                  = \u2211 i : Fin (n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)), (((y i).val + 1"
+  },
+  {
+    "file": "SPLIT_s5_S5_02d_recursion.lean",
+    "name": "leaf_vinogradov_recursion",
+    "line": 27,
+    "archived": false,
+    "header": "theorem leaf_vinogradov_recursion :\n    \u2200 n : \u2115, 12 \u2264 n \u2192 \u2200 m : \u2115, 1 \u2264 m \u2192 \u2200 P : \u2115, 0 < P \u2192 (20 * n : \u211d) ^ (m + 1) \u2264 (P : \u211d) \u2192\n      (20 * n : \u211d) ^ n \u2264 (P : \u211d) \u2192\n      \u2211 x : Fin ((n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) + n) \u2192 Fin P, \u2211 y : Fin ((n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) + n) \u2192 Fin P,\n        (if (\u2200 j : Fin n,\n            \u2211 i : Fin ((n * m + (\u230a((n * (n + 1) : \u2115) : \u211d) / 4 + 1\u230b\u208a)) + n), (((x i).val + 1 : \u2115) : \u211d) ^ ((j : \u2115) + 1)\n              = \u2211 i : Fin ((n * m + (\u230a((n *"
+  },
+  {
+    "file": "SPLIT_s5_S5_03_mvt_range.lean",
+    "name": "leaf_karLemma2_from_mvt_large",
+    "line": 143,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_from_mvt_large (h1 : KarLemma1) :\n    \u2200 n m P : \u2115, 12 \u2264 n \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      (8 * (n : \u211d)) ^ (13 * n ^ 3) \u2264 (P : \u211d) \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_s5_S5_03b_large_m.lean",
+    "name": "leaf_karLemma2_from_mvt_large_small_m",
+    "line": 72,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_from_mvt_large_small_m (h1 : KarLemma1) :\n    \u2200 n m P : \u2115, 12 \u2264 n \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      (8 * (n : \u211d)) ^ (13 * n ^ 3) \u2264 (P : \u211d) \u2192\n      (m : \u211d) < (P : \u211d) ^ (karTau P q r / 2) \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_s5_S5_03c_weyl_shift.lean",
+    "name": "leaf_karLemma2_shifted_average_bound",
+    "line": 110,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_shifted_average_bound (h1 : KarLemma1) :\n    \u2200 n m P : \u2115, 12 \u2264 n \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      (8 * (n : \u211d)) ^ (13 * n ^ 3) \u2264 (P : \u211d) \u2192\n      (m : \u211d) < (P : \u211d) ^ (karTau P q r / 2) \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_s5_S5_04_small_range.lean",
+    "name": "leaf_karLemma2_small_large",
+    "line": 143,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_small_large :\n    \u2200 n m P : \u2115, 1 \u2264 n \u2192 n < 12 \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      (8 * (n : \u211d)) ^ (13 * n ^ 3) \u2264 (P : \u211d) \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_s5_S5_04b_large_m.lean",
+    "name": "leaf_karLemma2_small_large_small_m",
+    "line": 72,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_small_large_small_m :\n    \u2200 n m P : \u2115, 1 \u2264 n \u2192 n < 12 \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      (8 * (n : \u211d)) ^ (13 * n ^ 3) \u2264 (P : \u211d) \u2192\n      (m : \u211d) < (P : \u211d) ^ (karTau P q r / 2) \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_s5_S5_04c_weyl_shift.lean",
+    "name": "leaf_karLemma2_shifted_average_bound_small_n",
+    "line": 113,
+    "archived": false,
+    "header": "theorem leaf_karLemma2_shifted_average_bound_small_n :\n    \u2200 n m P : \u2115, 1 \u2264 n \u2192 n < 12 \u2192 0 < m \u2192 0 < P \u2192 \u2200 \u03b1 : \u2115 \u2192 \u211d, \u2200 r : \u2115, 2 \u2264 r \u2192 r \u2264 n + 1 \u2192\n    \u2200 (a : \u2124) (q : \u2115) (\u03b8 : \u211d), Int.gcd a q = 1 \u2192 1 < q \u2192 (q : \u211d) < (P : \u211d) ^ r \u2192 |\u03b8| \u2264 1 \u2192\n      \u03b1 r = a / q + \u03b8 / (q : \u211d) ^ 2 \u2192\n      (8 * (n : \u211d)) ^ (13 * n ^ 3) \u2264 (P : \u211d) \u2192\n      (m : \u211d) < (P : \u211d) ^ (karTau P q r / 2) \u2192\n      let \u03c4"
+  },
+  {
+    "file": "SPLIT_s5_S5_07_smoothed.lean",
+    "name": "leaf_s5_07_square_wave_truncation",
+    "line": 42,
+    "archived": false,
+    "header": "theorem leaf_s5_07_square_wave_truncation (\u0394 : \u211d) (h\u0394\u2080 : 0 < \u0394) (h\u0394\u2081 : \u0394 \u2264 1 / 4)\n    (H : \u2124) (hH : 1 \u2264 H) :\n    \u2203 b : \u2124 \u2192 \u2102, (\u2200 h : \u2124, \u2016b h\u2016 \u2264 2 / (|(h : \u211d)| + 1)) \u2227 \u2200 y : \u211d,\n      \u2016(-1 : \u2102) ^ \u230ay\u230b - \u2211 h \u2208 Finset.Icc (-H) H, b h * eC (h / 2 * y)\u2016\n          \u2264 2 + 1 / (H * \u0394) \u2227\n        (\u0394 \u2264 Int.fract y \u2192 Int.fract y \u2264 1 - \u0394 \u2192\n          \u2016(-1 : \u2102) ^ \u230ay\u230b - \u2211 h \u2208 Finset.Icc (-H) H, b h * eC (h / 2 * y)\u2016\n            \u2264 1 / (H * \u0394))"
+  },
+  {
+    "file": "SPLIT_s5_S5_07b_squarewave.lean",
+    "name": "leaf_s5_07b_fourier_hasSum",
+    "line": 71,
+    "archived": false,
+    "header": "theorem leaf_s5_07b_fourier_hasSum (\u0394 : \u211d) (h\u0394\u2080 : 0 < \u0394) (h\u0394\u2081 : \u0394 \u2264 1 / 4) (y : \u211d) :\n    HasSum (fun h : \u2124 => s5SqCoeff \u0394 h * eC (h / 2 * y)) (s5AvgWave \u0394 y)"
+  },
+  {
+    "file": "SPLIT_s5_S5_07c_fourier.lean",
+    "name": "leaf_s5_07c_coeff",
+    "line": 70,
+    "archived": false,
+    "header": "theorem leaf_s5_07c_coeff (\u0394 : \u211d) (h\u0394\u2080 : 0 < \u0394) (h\u0394\u2081 : \u0394 \u2264 1 / 4) (h : \u2124) :\n    (1 / 2 : \u2102) * \u222b y in (0 : \u211d)..2, eC (-(h / 2 * y)) * s5AvgWave \u0394 y = s5SqCoeff \u0394 h"
+  },
+  {
+    "file": "SPLIT_s5_S5_16d_full_block.lean",
+    "name": "leaf_full_block_sum_bound",
+    "line": 42,
+    "archived": false,
+    "header": "theorem leaf_full_block_sum_bound (h2 : KarLemma2) :\n    \u2200 c0 c1 c2 c3 c4 : \u211d, 0 < c0 \u2192 0 < c1 \u2192 0 < c2 \u2192 0 < c3 \u2192 0 < c4 \u2192\n      c0 < 1 \u2192 c1 < 1 \u2192 c2 + c4 < c1 \u2192\n      \u2203 A0 \u03c1 : \u211d, 0 < A0 \u2227 0 < \u03c1 \u2227 \u03c1 < 1 \u2227\n        \u2200 N P n : \u2115, 0 < P \u2192 2 \u2264 n \u2192 (n : \u211d) < karN0 c1 c2 c4 \u2192\n          \u2200 (f : \u211d \u2192 \u211d) (T : Finset \u2115), KarHyp c0 c1 c2 c3 N P n f T \u2192\n            \u2200 a : \u2115, N \u2264 a \u2192 a + \u230a(P : \u211d) ^ (c1 - c4 / 2)\u230b\u208a \u2264 N + P \u2192\n              \u2016\u2211 x \u2208 Finset.Ico a (a + \u230a(P : \u211d) ^ (c1 - c4 / 2)\u230b\u208a), eC (f x)\u2016 \u2264"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_middle.lean",
+    "name": "leaf_ofw_middle_error",
+    "line": 40,
+    "archived": false,
+    "header": "theorem leaf_ofw_middle_error (\u0398 : \u211d) (h\u03981 : 1 / 2 \u2264 \u0398) (h\u03982 : \u0398 < 3 / 4)\n    (hZF : ZeroFreeBeyond \u0398) (\u03b5 : \u211d) (h\u03b5 : 0 < \u03b5)\n    (hsublinear : \u03b5 < 3 / 2 - 2 * \u0398) :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 X\u2080 : \u2115, \u2200 X : \u2115, X\u2080 \u2264 X \u2192\n      (\u2211' n : \u2124, if (X : \u2124) < n \u2227 n \u2264 ((X ^ 2 : \u2115) : \u2124) then\n        ((LeanLab.ExceptionalSet.PintzAlthofer2026.R\u039b n.toNat -\n            (if Even n.toNat then Sing n.toNat else 0) * (n.toNat : \u211d)) *\n          Real.exp (-(n.toNat : \u211d) / X)) ^ 2\n        else 0)\n        \u2264 C * (X : \u211d) ^ (3 /"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_middle.lean",
+    "name": "leaf_ofw_middle_model",
+    "line": 59,
+    "archived": false,
+    "header": "theorem leaf_ofw_middle_model (\u03b5 : \u211d) (h\u03b5 : 0 < \u03b5) :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 X\u2080 : \u2115, \u2200 X : \u2115, X\u2080 \u2264 X \u2192\n      (\u2211' n : \u2124, if (X : \u2124) < n \u2227 n \u2264 ((X ^ 2 : \u2115) : \u2124) then\n        \u2016(((if Even n.toNat then Sing n.toNat else 0) * (n.toNat : \u211d) *\n            Real.exp (-(n.toNat : \u211d) / X) : \u211d) : \u2102) -\n          fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n\u2016 ^ 2\n        else 0)\n        \u2264 C * (X : \u211d) ^ (5 / 2 + \u03b5)"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_tail.lean",
+    "name": "leaf_ofw_tail_FX",
+    "line": 37,
+    "archived": false,
+    "header": "theorem leaf_ofw_tail_FX :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 X\u2080 : \u2115, \u2200 X : \u2115, X\u2080 \u2264 X \u2192\n      (\u2211' n : \u2124, if ((X ^ 2 : \u2115) : \u2124) < n then\n        \u2016fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n\u2016 ^ 2 else 0)\n        \u2264 C * (X : \u211d) ^ (5 / 2 : \u211d)"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_high_tail.lean",
+    "name": "leaf_ofw_tail_model",
+    "line": 50,
+    "archived": false,
+    "header": "theorem leaf_ofw_tail_model :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 X\u2080 : \u2115, \u2200 X : \u2115, X\u2080 \u2264 X \u2192\n      (\u2211' n : \u2124, if ((X ^ 2 : \u2115) : \u2124) < n then\n        \u2016fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n\u2016 ^ 2 else 0)\n        \u2264 C * (X : \u211d) ^ (5 / 2 : \u211d)"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_model_negative.lean",
+    "name": "leaf_ofw_arc_negative_energy",
+    "line": 42,
+    "archived": false,
+    "header": "theorem leaf_ofw_arc_negative_energy :\n    \u2203 K : \u211d, 0 \u2264 K \u2227 \u2200 X : \u2115, 1 \u2264 X \u2192 \u2200 q : \u2115, 1 \u2264 q \u2192 q \u2264 Nat.sqrt X \u2192\n      (\u2211' n : \u2124, if n < 0 then\n        \u2016fourierCoeff (fun z : AddCircle (1 : \u211d) =>\n          \u2211 a \u2208 (range q).filter (fun a => Nat.Coprime a q),\n            hArc X ((Nat.sqrt X : \u211d) / (q * X))\n              (z - (((a : \u211d) / q : \u211d) : AddCircle (1 : \u211d)))) n\u2016 ^ 2\n        else 0)\n        \u2264 K * (q : \u211d) ^ 4 * (X : \u211d) ^ (3 / 2 : \u211d)"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_model_negative.lean",
+    "name": "leaf_totient_lower",
+    "line": 56,
+    "archived": false,
+    "header": "theorem leaf_totient_lower (\u03b7 : \u211d) (h\u03b7 : 0 < \u03b7) :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2200 q : \u2115, 1 \u2264 q \u2192 (q : \u211d) \u2264 C * (q.totient : \u211d) * (q : \u211d) ^ \u03b7"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_short.lean",
+    "name": "leaf_ofw_short_primes",
+    "line": 37,
+    "archived": false,
+    "header": "theorem leaf_ofw_short_primes :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 X\u2080 : \u2115, \u2200 X : \u2115, X\u2080 \u2264 X \u2192\n      (\u2211' n : \u2124, if 0 \u2264 n \u2227 n \u2264 (X : \u2124) \u2227\n          n \u2209 ((range (X + 1)).filter Even).image (fun k : \u2115 => (k : \u2124)) then\n        (LeanLab.ExceptionalSet.PintzAlthofer2026.R\u039b n.toNat *\n            Real.exp (-(n.toNat : \u211d) / X)) ^ 2\n        else 0)\n        \u2264 C * (X : \u211d) ^ (2 : \u211d)"
+  },
+  {
+    "file": "SPLIT_s6_leaf_ofw_short.lean",
+    "name": "leaf_ofw_short_model",
+    "line": 54,
+    "archived": false,
+    "header": "theorem leaf_ofw_short_model (\u03b5 : \u211d) (h\u03b5 : 0 < \u03b5) :\n    \u2203 C : \u211d, 0 \u2264 C \u2227 \u2203 X\u2080 : \u2115, \u2200 X : \u2115, X\u2080 \u2264 X \u2192\n      (\u2211' n : \u2124, if 0 \u2264 n \u2227 n \u2264 (X : \u2124) \u2227\n          n \u2209 ((range (X + 1)).filter Even).image (fun k : \u2115 => (k : \u2124)) then\n        \u2016fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n\u2016 ^ 2\n        else 0)\n        \u2264 C * (X : \u211d) ^ (5 / 2 + \u03b5)"
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "name": "lem55_termwise",
+    "line": 34,
+    "archived": false,
+    "header": "theorem lem55_termwise : \u2203 C : \u211d, 0 < C \u2227 \u2200 (r\u2081 r\u2082 : \u2115) (\u03c8\u2081 : DirichletCharacter \u2102 r\u2081)\n    (\u03c8\u2082 : DirichletCharacter \u2102 r\u2082), 1 \u2264 r\u2081 \u2192 1 \u2264 r\u2082 \u2192 \u03c8\u2081.IsPrimitive \u2192 \u03c8\u2082.IsPrimitive \u2192\n    \u2200 m : \u2124, m \u2260 0 \u2192 \u2200 q : \u2115, 1 \u2264 q \u2192 \u2200 h : r\u2081 \u2223 q \u2227 r\u2082 \u2223 q,\n      \u2016rem66_cchi (changeLevel h.1 \u03c8\u2081 * changeLevel h.2 \u03c8\u2082) m *\n          rem66_cchi (changeLevel h.1 \u03c8\u2081)\u207b\u00b9 1 * rem66_cchi (changeLevel h.2 \u03c8\u2082)\u207b\u00b9 1\u2016 /\n          (q.totient : \u211d) ^ 2 \u2264\n        C * (Real.sqrt ((r\u2081 : \u211d) * r\u2082 * (Nat.lcm r\u2081 r\u2082) / (Nat.gcd (Nat.lcm r\u2081 r\u2082"
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "name": "lem55_ksum",
+    "line": 53,
+    "archived": false,
+    "header": "theorem lem55_ksum : \u2203 C : \u211d, 0 < C \u2227 \u2200 (r\u2084 : \u2115), 1 \u2264 r\u2084 \u2192 \u2200 m : \u2124, m \u2260 0 \u2192 \u2200 N : \u2115,\n    \u2211 q \u2208 Icc 1 N, (if r\u2084 \u2223 q then\n        (if Nat.Coprime (q / r\u2084) r\u2084 \u2227 Squarefree (q / r\u2084) then\n          1 / (((q / r\u2084).totient : \u211d) * (((q / r\u2084) / Nat.gcd (q / r\u2084) m.natAbs).totient : \u211d))\n        else 0) else 0) \u2264\n      C * \u220f p \u2208 m.natAbs.primeFactors.filter (fun p => \u00ac p \u2223 r\u2084), (1 - 1 / (p : \u211d))\u207b\u00b9"
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Lemma55Split.lean",
+    "name": "lem55_pi12",
+    "line": 65,
+    "archived": false,
+    "header": "theorem lem55_pi12 : \u2203 C : \u211d, 0 < C \u2227 \u2200 (r\u2081 r\u2082 : \u2115), 1 \u2264 r\u2081 \u2192 1 \u2264 r\u2082 \u2192 \u2200 m : \u2124, m \u2260 0 \u2192\n    Real.sqrt ((r\u2081 : \u211d) * r\u2082 * (Nat.lcm r\u2081 r\u2082) / (Nat.gcd (Nat.lcm r\u2081 r\u2082) m.natAbs)) /\n        (((Nat.lcm r\u2081 r\u2082).totient : \u211d) *\n          ((Nat.lcm r\u2081 r\u2082 / Nat.gcd (Nat.lcm r\u2081 r\u2082) m.natAbs).totient : \u211d)) \u2264\n      C * \u220f p \u2208 (Nat.gcd (Nat.lcm r\u2081 r\u2082) m.natAbs).primeFactors, (1 - 1 / (p : \u211d))\u207b\u00b9"
+  },
+  {
+    "file": "UpJ200/Lemma2MV/Remainder66Split.lean",
+    "name": "rem66_lemma55",
+    "line": 1025,
+    "archived": false,
+    "header": "theorem rem66_lemma55 : \u2203 C : \u211d, 0 < C \u2227 \u2200 (r\u2081 r\u2082 : \u2115) (\u03c8\u2081 : DirichletCharacter \u2102 r\u2081)\n    (\u03c8\u2082 : DirichletCharacter \u2102 r\u2082), \u03c8\u2081.IsPrimitive \u2192 \u03c8\u2082.IsPrimitive \u2192 \u2200 m : \u2124, m \u2260 0 \u2192\n    \u2200 N : \u2115, \u2211 q \u2208 Icc 1 N, (if h : r\u2081 \u2223 q \u2227 r\u2082 \u2223 q then\n        \u2016rem66_cchi (changeLevel h.1 \u03c8\u2081 * changeLevel h.2 \u03c8\u2082) m *\n          rem66_cchi (changeLevel h.1 \u03c8\u2081)\u207b\u00b9 1 * rem66_cchi (changeLevel h.2 \u03c8\u2082)\u207b\u00b9 1\u2016 /\n          (q.totient : \u211d) ^ 2\n      else 0) \u2264 C * ((m.natAbs : \u211d) / (m.natAbs.totient : \u211d))"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_64_tilde_remainder",
+    "line": 238,
+    "archived": false,
+    "header": "theorem mv_64_tilde_remainder : \u2200 a : \u211d, 0 < a \u2192 \u2203 C : \u211d, 0 < C \u2227\n    \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192 \u2203 P\u2080 : \u211d, \u2200 X : \u211d, 0 < X \u2192 P\u2080 \u2264 X ^ \u03b8 \u2192\n    \u2200 r : \u2115, 1 \u2264 r \u2192 r \u2260 1 \u2192 (r : \u211d) \u2264 X ^ \u03b8 \u2192 SelectedRealZero a (X ^ \u03b8) r \u2192\n    \u2200 (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n      \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 1 - a / Real.log (X ^ \u03b8) \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192\n      \u03c7.LFunction \u03b2 = 0 \u2192\n      \u2200 n : \u2115, 1 \u2264 n \u2192 (n : \u211d) \u2264 X \u2192\n        \u2016R1 (X ^ \u03b8) X (n : \u2124) - \u2211 q \u2208 Icc 1 \u230aX ^ \u03b8\u230b\u208a,\n            (mainWeight"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_610_tilde_sq",
+    "line": 256,
+    "archived": false,
+    "header": "theorem mv_610_tilde_sq : \u2203 C : \u211d, 0 < C \u2227 \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192\n    \u2203 X\u2080 : \u211d, \u2200 X : \u211d, X\u2080 \u2264 X \u2192 \u2200 \u03b2 : \u211d, \u03b2 \u2264 1 \u2192\n      \u2200 q : \u2115, 1 \u2264 q \u2192 (q : \u211d) \u2264 X ^ \u03b8 \u2192 \u2200 n : \u2115, 1 \u2264 n \u2192 (n : \u211d) \u2264 X \u2192\n        \u2016arcTt \u03b2 (X ^ \u03b8) X q n - ItildeInt \u03b2 (X ^ \u03b8) X n\u2016 \u2264 C * q * (X / X ^ \u03b8)"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_610_tilde_cross",
+    "line": 265,
+    "archived": false,
+    "header": "theorem mv_610_tilde_cross : \u2203 C : \u211d, 0 < C \u2227 \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192\n    \u2203 X\u2080 : \u211d, \u2200 X : \u211d, X\u2080 \u2264 X \u2192 \u2200 \u03b2 : \u211d, \u03b2 \u2264 1 \u2192\n      \u2200 q : \u2115, 1 \u2264 q \u2192 (q : \u211d) \u2264 X ^ \u03b8 \u2192 \u2200 n : \u2115, 1 \u2264 n \u2192 (n : \u211d) \u2264 X \u2192\n        \u2016arcTTt \u03b2 (X ^ \u03b8) X q n - Jtilde \u03b2 (X ^ \u03b8) X n\u2016 \u2264 C * q * (X / X ^ \u03b8)"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_619_weights",
+    "line": 292,
+    "archived": false,
+    "header": "theorem mv_619_weights : \u2203 C : \u211d, 0 < C \u2227\n    \u2200 (r : \u2115) (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r), \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192\n      \u2200 q n : \u2115, 1 \u2264 q \u2192 r \u2223 q \u2192 1 \u2264 n \u2192\n        \u2016excWeight \u03c7 q n\u2016 + \u2016crossWeight \u03c7 q n\u2016 \u2264\n          C * ((r : \u211d) * (1 / ((q.totient : \u211d) * ((q / Int.gcd (n : \u2124) q).totient : \u211d))))"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_616_tilde",
+    "line": 303,
+    "archived": false,
+    "header": "theorem mv_616_tilde : \u2200 (r : \u2115) (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r),\n    \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 \u2200 n : \u2115, 1 \u2264 n \u2192\n      Summable (fun q : \u2115 => \u2016excWeight \u03c7 q n\u2016) \u2227\n        HasSum (fun q : \u2115 => excWeight \u03c7 q n) ((twistedSing \u03c7 (n : \u2124) : \u211d) : \u2102)"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_620",
+    "line": 312,
+    "archived": false,
+    "header": "theorem mv_620 : \u2203 C : \u211d, 0 < C \u2227 \u2200 (r : \u2115) (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r),\n    \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 \u2200 n : \u2115, 1 \u2264 n \u2192\n      Summable (fun q : \u2115 => \u2016crossWeight \u03c7 q n\u2016) \u2227\n        \u2016\u2211' q : \u2115, crossWeight \u03c7 q n\u2016 \u2264\n          C * \u2016\u03c7 ((n : \u2124) : ZMod r)\u2016 ^ 2 * (r : \u211d) / (r.totient : \u211d) ^ 2 *\n            ((n : \u211d) / (n.totient : \u211d))"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Integral.lean",
+    "name": "mv_615_absorbed",
+    "line": 327,
+    "archived": false,
+    "header": "theorem mv_615_absorbed : \u2200 a : \u211d, 0 < a \u2192 \u2203 C : \u211d, 0 < C \u2227\n    \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192 \u2203 P\u2080 : \u211d, \u2200 X : \u211d, 0 < X \u2192 P\u2080 \u2264 X ^ \u03b8 \u2192\n    \u2200 r : \u2115, 1 \u2264 r \u2192 r \u2260 1 \u2192 (r : \u211d) \u2264 X ^ \u03b8 \u2192 SelectedRealZero a (X ^ \u03b8) r \u2192\n    \u2200 (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n      \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 1 - a / Real.log (X ^ \u03b8) \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192\n      \u03c7.LFunction \u03b2 = 0 \u2192\n      \u2200 n : \u2115, 1 \u2264 n \u2192 (n : \u211d) \u2264 X \u2192 Even n \u2192\n        (X / X ^ \u03b8) * \u2211 q \u2208 Icc 1 \u230aX ^ \u03b8\u230b\u208a, \u2016mainWeight q n\u2016 * q +"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Split.lean",
+    "name": "mv_Itilde_eval",
+    "line": 39,
+    "archived": false,
+    "header": "theorem mv_Itilde_eval : \u2200 \u03b2 P X : \u211d, 0 \u2264 P \u2192 \u2200 m : \u2124, 1 \u2264 m \u2192 (m : \u211d) \u2264 X \u2192\n    (\u222b \u03b7 in (0 : \u211d)..1, Ttilde \u03b2 P X \u03b7 ^ 2 * eC (-(\u03b7 * m))) = ((Itilde \u03b2 P m : \u211d) : \u2102)"
+  },
+  {
+    "file": "UpJ200/Lemma3MV617Split.lean",
+    "name": "mv_617_tilde_integral",
+    "line": 52,
+    "archived": false,
+    "header": "theorem mv_617_tilde_integral : \u2200 a : \u211d, 0 < a \u2192 \u2203 C : \u211d, 0 < C \u2227\n    \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192 \u2203 P\u2080 : \u211d, \u2200 X : \u211d, 0 < X \u2192 P\u2080 \u2264 X ^ \u03b8 \u2192\n    \u2200 r : \u2115, 1 \u2264 r \u2192 r \u2260 1 \u2192 (r : \u211d) \u2264 X ^ \u03b8 \u2192 SelectedRealZero a (X ^ \u03b8) r \u2192\n    \u2200 (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n      \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 1 - a / Real.log (X ^ \u03b8) \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192\n      \u03c7.LFunction \u03b2 = 0 \u2192\n      \u2200 m : \u2124, 1 \u2264 m \u2192 (m : \u211d) \u2264 X \u2192 Even m \u2192\n        |(R1 (X ^ \u03b8) X m).re - (m * singSeries m +\n            (\u222b \u03b7 i"
+  },
+  {
+    "file": "UpJ200/Lemma3MVSplit.lean",
+    "name": "mv_617_tilde",
+    "line": 74,
+    "archived": false,
+    "header": "theorem mv_617_tilde : \u2200 a : \u211d, 0 < a \u2192 \u2203 C : \u211d, 0 < C \u2227\n    \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192 \u2203 P\u2080 : \u211d, \u2200 X : \u211d, 0 < X \u2192 P\u2080 \u2264 X ^ \u03b8 \u2192\n    \u2200 r : \u2115, 1 \u2264 r \u2192 r \u2260 1 \u2192 (r : \u211d) \u2264 X ^ \u03b8 \u2192 SelectedRealZero a (X ^ \u03b8) r \u2192\n    \u2200 (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n      \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 1 - a / Real.log (X ^ \u03b8) \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192\n      \u03c7.LFunction \u03b2 = 0 \u2192\n      \u2200 m : \u2124, 1 \u2264 m \u2192 (m : \u211d) \u2264 X \u2192 Even m \u2192\n        |(R1 (X ^ \u03b8) X m).re - (m * singSeries m + Itilde \u03b2 (X ^ \u03b8) m * twiste"
+  },
+  {
+    "file": "UpJ200/Lemma3MVSplit.lean",
+    "name": "mv_71_tilde",
+    "line": 93,
+    "archived": false,
+    "header": "theorem mv_71_tilde : \u2200 a : \u211d, 0 < a \u2192 \u2203 B c\u2086 : \u211d, 0 < B \u2227 0 < c\u2086 \u2227\n    \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192 \u2203 P\u2080 : \u211d, \u2200 X : \u211d, 0 < X \u2192 P\u2080 \u2264 X ^ \u03b8 \u2192\n    \u2200 r : \u2115, 1 \u2264 r \u2192 r \u2260 1 \u2192 (r : \u211d) \u2264 X ^ \u03b8 \u2192 SelectedRealZero a (X ^ \u03b8) r \u2192\n    \u2200 (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n      \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 1 - a / Real.log (X ^ \u03b8) \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192\n      \u03c7.LFunction \u03b2 = 0 \u2192\n        |mvWtilde \u03b2 (X ^ \u03b8) X \u03c7| \u2264\n          B * Real.sqrt X * (1 - \u03b2) * Real.exp (-(c\u2086 / \u03b8)) * Real.log (X ^ \u03b8)"
+  },
+  {
+    "file": "UpJ200/SplitBPLemma3Coprime.lean",
+    "name": "leaf_bp_lemma3_printed",
+    "line": 58,
+    "archived": false,
+    "header": "theorem leaf_bp_lemma3_printed :\n    \u2200 a : \u211d, 0 < a \u2192 \u2203 C c\u2082 : \u211d, 0 < C \u2227 0 < c\u2082 \u2227 \u2203 P\u2080 : \u211d,\n      \u2200 \u03b8 : \u211d, 0 < \u03b8 \u2192 \u03b8 < 6 / 100 \u2192 \u2200 X : \u211d, 0 < X \u2192 P\u2080 \u2264 X ^ \u03b8 \u2192\n      \u2200 r : \u2115, 1 \u2264 r \u2192 r \u2260 1 \u2192 (r : \u211d) \u2264 X ^ \u03b8 \u2192 SelectedRealZero a (X ^ \u03b8) r \u2192\n      \u2200 (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n        \u03c7.IsPrimitive \u2192 \u03c7 ^ 2 = 1 \u2192 \u03c7 \u2260 1 \u2192 1 - a / Real.log (X ^ \u03b8) \u2264 \u03b2 \u2192 \u03b2 < 1 \u2192\n        \u03c7.LFunction \u03b2 = 0 \u2192\n        \u2200 m : \u2124, 1 \u2264 m \u2192 (m : \u211d) \u2264 X \u2192 Even m \u2192 Int.gcd m r = 1 \u2192\n          \u2203 \u0393\u2081 \u0393\u2082 : \u211d,"
+  }
+]
