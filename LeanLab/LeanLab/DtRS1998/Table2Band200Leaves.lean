@@ -12,6 +12,28 @@ Table2Band200Windows0.lean; a window is one kernel check, so these leaves
 are mechanical. Never run norm_num or decide on the primality goal.
 -/
 import LeanLab.DtRS1998.Table2Band200Windows0
+import LeanLab.DtRS1998.Table2Band200Chunk21
+import LeanLab.DtRS1998.Table2Band200Chunk20
+import LeanLab.DtRS1998.Table2Band200Chunk19
+import LeanLab.DtRS1998.Table2Band200Chunk18
+import LeanLab.DtRS1998.Table2Band200Chunk17
+import LeanLab.DtRS1998.Table2Band200Chunk16
+import LeanLab.DtRS1998.Table2Band200Chunk15
+import LeanLab.DtRS1998.Table2Band200Chunk14
+import LeanLab.DtRS1998.Table2Band200Chunk13
+import LeanLab.DtRS1998.Table2Band200Chunk12
+import LeanLab.DtRS1998.Table2Band200Chunk11
+import LeanLab.DtRS1998.Table2Band200Chunk10
+import LeanLab.DtRS1998.Table2Band200Chunk9
+import LeanLab.DtRS1998.Table2Band200Chunk8
+import LeanLab.DtRS1998.Table2Band200Chunk7
+import LeanLab.DtRS1998.Table2Band200Chunk6
+import LeanLab.DtRS1998.Table2Band200Chunk5
+import LeanLab.DtRS1998.Table2Band200Chunk4
+import LeanLab.DtRS1998.Table2Band200Chunk3
+import LeanLab.DtRS1998.Table2Band200Chunk2
+import LeanLab.DtRS1998.Table2Band200Chunk1
+import LeanLab.DtRS1998.Table2Band200Chunk0
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -21,115 +43,93 @@ open LeanLab LeanLab.DtRS1998.DQ3
 HARD. 185 numbers of 200 digits; proved prime outside Lean by PARI ECPP, no Lean certificate format yet. -/
 theorem candidate_primes : ∀ q ∈ qs, q.Prime := by sorry
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 2000000 through 9999998 has a prime small complement in the banded list.
-EASY. 16 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk0.chunk0_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 2000000 through 9999998 has a prime small complement in the banded list. -/
 theorem cover_chunk0 : ∀ x : ℕ, 2000000 ≤ x → x ≤ 9999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk0_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 10000000 through 19999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk1.chunk1_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 10000000 through 19999998 has a prime small complement in the banded list. -/
 theorem cover_chunk1 : ∀ x : ℕ, 10000000 ≤ x → x ≤ 19999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk1_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 20000000 through 29999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk2.chunk2_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 20000000 through 29999998 has a prime small complement in the banded list. -/
 theorem cover_chunk2 : ∀ x : ℕ, 20000000 ≤ x → x ≤ 29999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk2_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 30000000 through 39999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk3.chunk3_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 30000000 through 39999998 has a prime small complement in the banded list. -/
 theorem cover_chunk3 : ∀ x : ℕ, 30000000 ≤ x → x ≤ 39999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk3_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 40000000 through 49999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk4.chunk4_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 40000000 through 49999998 has a prime small complement in the banded list. -/
 theorem cover_chunk4 : ∀ x : ℕ, 40000000 ≤ x → x ≤ 49999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk4_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 50000000 through 59999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk5.chunk5_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 50000000 through 59999998 has a prime small complement in the banded list. -/
 theorem cover_chunk5 : ∀ x : ℕ, 50000000 ≤ x → x ≤ 59999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk5_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 60000000 through 69999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk6.chunk6_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 60000000 through 69999998 has a prime small complement in the banded list. -/
 theorem cover_chunk6 : ∀ x : ℕ, 60000000 ≤ x → x ≤ 69999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk6_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 70000000 through 79999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk7.chunk7_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 70000000 through 79999998 has a prime small complement in the banded list. -/
 theorem cover_chunk7 : ∀ x : ℕ, 70000000 ≤ x → x ≤ 79999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk7_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 80000000 through 89999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk8.chunk8_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 80000000 through 89999998 has a prime small complement in the banded list. -/
 theorem cover_chunk8 : ∀ x : ℕ, 80000000 ≤ x → x ≤ 89999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk8_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 90000000 through 99999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk9.chunk9_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 90000000 through 99999998 has a prime small complement in the banded list. -/
 theorem cover_chunk9 : ∀ x : ℕ, 90000000 ≤ x → x ≤ 99999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk9_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 100000000 through 109999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk10.chunk10_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 100000000 through 109999998 has a prime small complement in the banded list. -/
 theorem cover_chunk10 : ∀ x : ℕ, 100000000 ≤ x → x ≤ 109999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk10_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 110000000 through 119999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk11.chunk11_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 110000000 through 119999998 has a prime small complement in the banded list. -/
 theorem cover_chunk11 : ∀ x : ℕ, 110000000 ≤ x → x ≤ 119999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk11_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 120000000 through 129999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk12.chunk12_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 120000000 through 129999998 has a prime small complement in the banded list. -/
 theorem cover_chunk12 : ∀ x : ℕ, 120000000 ≤ x → x ≤ 129999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk12_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 130000000 through 139999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk13.chunk13_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 130000000 through 139999998 has a prime small complement in the banded list. -/
 theorem cover_chunk13 : ∀ x : ℕ, 130000000 ≤ x → x ≤ 139999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk13_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 140000000 through 149999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk14.chunk14_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 140000000 through 149999998 has a prime small complement in the banded list. -/
 theorem cover_chunk14 : ∀ x : ℕ, 140000000 ≤ x → x ≤ 149999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk14_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 150000000 through 159999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk15.chunk15_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 150000000 through 159999998 has a prime small complement in the banded list. -/
 theorem cover_chunk15 : ∀ x : ℕ, 150000000 ≤ x → x ≤ 159999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk15_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 160000000 through 169999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk16.chunk16_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 160000000 through 169999998 has a prime small complement in the banded list. -/
 theorem cover_chunk16 : ∀ x : ℕ, 160000000 ≤ x → x ≤ 169999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk16_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 170000000 through 179999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk17.chunk17_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 170000000 through 179999998 has a prime small complement in the banded list. -/
 theorem cover_chunk17 : ∀ x : ℕ, 170000000 ≤ x → x ≤ 179999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk17_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 180000000 through 189999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk18.chunk18_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 180000000 through 189999998 has a prime small complement in the banded list. -/
 theorem cover_chunk18 : ∀ x : ℕ, 180000000 ≤ x → x ≤ 189999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk18_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 190000000 through 199999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk19.chunk19_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 190000000 through 199999998 has a prime small complement in the banded list. -/
 theorem cover_chunk19 : ∀ x : ℕ, 190000000 ≤ x → x ≤ 199999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk19_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 200000000 through 209999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk20.chunk20_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 200000000 through 209999998 has a prime small complement in the banded list. -/
 theorem cover_chunk20 : ∀ x : ℕ, 200000000 ≤ x → x ≤ 209999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk20_windows
 
-/-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 210000000 through 219999998 has a prime small complement in the banded list.
-EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
+/-- PROVED 2026-11-29 from Table2Band200Chunk21.chunk21_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 210000000 through 219999998 has a prime small complement in the banded list. -/
 theorem cover_chunk21 : ∀ x : ℕ, 210000000 ≤ x → x ≤ 219999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := chunk21_windows
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 220000000 through 229999998 has a prime small complement in the banded list.
 EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
