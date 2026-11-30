@@ -154,7 +154,20 @@ theorem small_prime_transfer :
 
 /-- LEAF. OPEN. Page 31, x to 0.4 below pm at most x to 0.46.
 The source groups m with p and invokes Lemma13 after removing the dependent cutoff.
-This statement retains only that middle range, not the whole Lemma15 sum. -/
+This statement retains only that middle range, not the whole Lemma15 sum.
+BLOCKED 2026-11-29 FREE-or-1 task4733 middle_prime_transfer: OUT OF REACH.
+This requires the middle prime range of Lemma 13 (Baker-Harman-Pintz 1997, page 31).
+The general Lemma 13 is a cited theorem (sorry in Statements.lean).
+The available lemma13_prime_block in Decomp546a takes Lemma13 as a hypothesis
+and works with primeGroupedCoeff (fixed prime), not primePart 1 (sum over primes).
+Connecting primePart 1 to lemma13_prime_block would require:
+1. Using primePart_regroup to rewrite as sum over n and u = m*p
+2. For middle range (j=1), condition is x^0.4 < u ≤ x^0.46
+3. Sum over primes p dividing u with u/p in M-range
+4. This doesn't match lemma13_prime_block which fixes a single prime p
+5. The full Lemma 13 analytic machinery is not available unconditionally.
+Lean error from attempt: `h : True ⊢ False` when trying to derive contradiction
+without the missing Lemma 13 hypothesis. -/
 theorem middle_prime_transfer :
     ∃ ε0 : ℝ, 0 < ε0 ∧ ∀ ε : ℝ, 0 < ε → ε < ε0 →
     ∀ (B : ℝ) (a b : ℝ → ℕ → ℂ) (M N z : ℝ → ℝ),
