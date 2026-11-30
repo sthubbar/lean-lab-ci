@@ -52,6 +52,15 @@ theorem norm_main_part_neg (x y : ℝ) :
     apply Complex.ext <;> simp
   rw [hc, main_part_conj, Complex.norm_conj]
 
+/-- If the sum of the real and imaginary parts of `z` is at least `8/5`, then `‖z‖ ≥ 11/10`.
+This is the diagonal direction used for the five explicit grid evaluations. -/
+theorem norm_ge_of_re_add_im_ge {z : ℂ} (h : 8 / 5 ≤ z.re + z.im) :
+    11 / 10 ≤ ‖z‖ := by
+  have hs : (11 / 10 : ℝ) ^ 2 ≤ ‖z‖ ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    nlinarith [sq_nonneg (z.re - z.im)]
+  nlinarith [norm_nonneg z]
+
 /-- LEAF: the main part at the grid point `1 + 3i/2`, `k = 0`, one of the ten finite
 evaluations of `norm_main_part_grid_ge` in the grid step of `norm_main_part_ge`; a sum of ten
 complex powers `n^{-u}` evaluated with explicit `exp`, `cos`, `sin`, `log` bounds.
@@ -61,6 +70,9 @@ theorem norm_main_part_grid_ge_pos_0 :
         (∑ n ∈ Finset.Icc (1 : ℕ) 10,
           1 / (n : ℂ) ^ (((1 + ((0 : ℕ) : ℝ) / 20 : ℝ) : ℂ) + ((3 / 2 : ℝ) : ℂ) * I)) +
       (10 : ℂ) ^ (1 - (((1 + ((0 : ℕ) : ℝ) / 20 : ℝ) : ℂ) + ((3 / 2 : ℝ) : ℂ) * I))‖ := by
+  apply norm_ge_of_re_add_im_ge
+  norm_num [Finset.sum_Icc_succ_top]
+  trace_state
   sorry
 
 /-- LEAF: the main part at the grid point `1 + 1/20 + 3i/2`, `k = 1`, one of the ten finite
