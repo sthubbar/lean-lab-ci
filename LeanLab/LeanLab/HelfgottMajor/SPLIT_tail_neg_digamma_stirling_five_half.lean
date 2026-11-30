@@ -1,8 +1,6 @@
 import Mathlib
 import LeanLab.HelfgottMajor.Prep1122BinetSplit
 
-set_option maxHeartbeats 800000
-
 /-!
 Route burst S4, burst-20261124, unit S4-06. Split of the LEAF
 `Decomp457b.tail_neg_digamma_stirling_five_half` of
@@ -19,9 +17,6 @@ Route, exactly the one written in the doc comment of the target leaf:
 * LEAF, the kernel bound `|f(x) - x/12| ≤ x^3/720` for `x > 0`;
 * proved here: the Laplace estimate `∫_0^∞ x^3/720 e^{-(5/2)x} dx = 6/(720 (5/2)^4) = 2/9375`,
   through Mathlib's Gamma integral, and the assembly closing the exact target statement.
-Source audit CODEX task726, 2026-11-28. The kernel leaf is now proved by clearing
-positive denominators and applying three and five derivative comparisons.
-Every sealed statement and numerical constant is unchanged.
 No new definition. AI wrote this Lean code. Binary Goldbach is open.
 -/
 
@@ -228,6 +223,10 @@ theorem binet_digamma_second_correction (w : ℂ) (hw : 0 < w.re) :
   rw [hI, hEv, hXv, hD]
   ring
 
+section
+open Polynomial
+open scoped Polynomial
+
 /-- LEAF: the kernel bound behind the remainder `2/9375` of the target leaf, P0014 page 34
 display 4.10 with DLMF 5.9.13: for `x > 0`,
 `|1/(e^x - 1) - 1/x + 1/2 - x/12| ≤ x^3/720`, the first omitted Bernoulli term
@@ -235,102 +234,54 @@ display 4.10 with DLMF 5.9.13: for `x > 0`,
 series or two derivative comparisons. -/
 theorem binet_kernel_abs_le (x : ℝ) (hx : 0 < x) :
     |1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12| ≤ x ^ 3 / 720 := by
-  have hpoly (a b c d e y : ℝ) :
-      HasDerivAt (fun z : ℝ => a * z ^ 4 + b * z ^ 3 + c * z ^ 2 + d * z + e)
-        (4 * a * y ^ 3 + 3 * b * y ^ 2 + 2 * c * y + d) y := by
-    convert (((((hasDerivAt_id y).pow 4).const_mul a).add
-      (((hasDerivAt_id y).pow 3).const_mul b)).add
-      (((hasDerivAt_id y).pow 2).const_mul c) |>.add
-      ((hasDerivAt_id y).const_mul d) |>.add_const e) using 1 <;> (first | (funext z; simp only [Pi.add_apply, Pi.pow_apply, id_eq] <;> ring) | (simp only [Pi.add_apply, Pi.pow_apply, id_eq] <;> ring))
-  have hd (a b c d e A B C D E y : ℝ) :
-      HasDerivAt (fun z : ℝ =>
-        (a*z^4+b*z^3+c*z^2+d*z+e)*Real.exp z+(A*z^4+B*z^3+C*z^2+D*z+E))
-        ((a*y^4+(4*a+b)*y^3+(3*b+c)*y^2+(2*c+d)*y+(d+e))*Real.exp y+
-          (4*A*y^3+3*B*y^2+2*C*y+D)) y := by
-    convert ((hpoly a b c d e y).mul (Real.hasDerivAt_exp y)).add
-      (hpoly A B C D E y) using 1 <;> ring
-  have hstep (f g : ℝ → ℝ) (hf : ∀ y, HasDerivAt f (g y) y)
-      (h0 : 0 ≤ f 0) (hg : ∀ y, 0 ≤ y → 0 ≤ g y) :
-      ∀ y, 0 ≤ y → 0 ≤ f y := by
-    have hm := monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
-      (fun y _ => (hf y).continuousAt.continuousWithinAt)
-      (fun y _ => (hf y).differentiableAt.differentiableWithinAt)
-      (fun y hy => by rw [(hf y).deriv]; exact hg y (interior_subset hy))
-    intro y hy
-    exact h0.trans (hm (by simp) hy hy)
-  have hu3 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^2) * Real.exp y + 0 := by
-    intro y hy
+  have step (p q : ℝ[X]) (hzero : q.eval 0 ≤ p.eval 0)
+      (hd : ∀ t : ℝ, 0 ≤ t → q.derivative.eval t ≤ (p.derivative + p).eval t * Real.exp t) :
+      ∀ t : ℝ, 0 ≤ t → q.eval t ≤ p.eval t * Real.exp t := by
+    let f := fun t : ℝ => p.eval t * Real.exp t - q.eval t
+    have hf (t : ℝ) : HasDerivAt f (p.derivative.eval t * Real.exp t + p.eval t * Real.exp t - q.derivative.eval t) t := ((p.hasDerivAt t).mul (Real.hasDerivAt_exp t)).sub (q.hasDerivAt t)
+    have hm : MonotoneOn f (Ici 0) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Ici _)
+      · exact continuous_iff_continuousAt.mpr (fun t => (hf t).continuousAt) |>.continuousOn
+      · exact fun t _ => (hf t).differentiableAt.differentiableWithinAt
+      · intro t ht
+        rw [(hf t).deriv]
+        have h := hd t (interior_subset ht)
+        simp only [eval_add] at h
+        linarith only [show (p.derivative.eval t + p.eval t) * Real.exp t =
+          p.derivative.eval t * Real.exp t + p.eval t * Real.exp t by ring, h]
+    have hstart : 0 ≤ f 0 := by simpa [f] using sub_nonneg.mpr hzero
+    intro t ht
+    exact sub_nonneg.mp (hstart.trans (hm (by simp) ht ht))
+  have hu : ∀ t : ℝ, 0 ≤ t → (X ^ 2 + 6 * X + 12 : ℝ[X]).eval t ≤
+      (X ^ 2 - 6 * X + 12 : ℝ[X]).eval t * Real.exp t := by
+    iterate 3
+      apply step
+      · norm_num [derivative_mul, derivative_pow]
+    intro t ht
+    simp [derivative_mul, derivative_pow]
+    ring_nf
     positivity
-  have hu2 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^2 + (-2) * y + (2)) * Real.exp y + ((-2)) := by
-    refine hstep (fun y => ((1) * y^2 + (-2) * y + (2)) * Real.exp y + ((-2))) (fun y => ((1) * y^2) * Real.exp y + 0) ?_ ?_ hu3
-    · intro y
-      convert hd (0) (0) (1) (-2) (2) (0) (0) (0) (0) (-2) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hu1 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^2 + (-4) * y + (6)) * Real.exp y + ((-2) * y + (-6)) := by
-    refine hstep (fun y => ((1) * y^2 + (-4) * y + (6)) * Real.exp y + ((-2) * y + (-6))) (fun y => ((1) * y^2 + (-2) * y + (2)) * Real.exp y + ((-2))) ?_ ?_ hu2
-    · intro y
-      convert hd (0) (0) (1) (-4) (6) (0) (0) (0) (-2) (-6) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hu0 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^2 + (-6) * y + (12)) * Real.exp y + ((-1) * y^2 + (-6) * y + (-12)) := by
-    refine hstep (fun y => ((1) * y^2 + (-6) * y + (12)) * Real.exp y + ((-1) * y^2 + (-6) * y + (-12))) (fun y => ((1) * y^2 + (-4) * y + (6)) * Real.exp y + ((-2) * y + (-6))) ?_ ?_ hu1
-    · intro y
-      convert hd (0) (0) (1) (-6) (12) (0) (0) (-1) (-6) (-12) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hl5 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^4 + (20) * y^3 + (60) * y^2) * Real.exp y + 0 := by
-    intro y hy
+  have hl : ∀ t : ℝ, 0 ≤ t → (X ^ 4 - 60 * X ^ 2 - 360 * X - 720 : ℝ[X]).eval t ≤
+      (X ^ 4 - 60 * X ^ 2 + 360 * X - 720 : ℝ[X]).eval t * Real.exp t := by
+    iterate 5
+      apply step
+      · norm_num [derivative_mul, derivative_pow]
+    intro t ht
+    simp [derivative_mul, derivative_pow]
+    ring_nf
     positivity
-  have hl4 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^4 + (16) * y^3 + (12) * y^2 + (-24) * y + (24)) * Real.exp y + ((-24)) := by
-    refine hstep (fun y => ((1) * y^4 + (16) * y^3 + (12) * y^2 + (-24) * y + (24)) * Real.exp y + ((-24))) (fun y => ((1) * y^4 + (20) * y^3 + (60) * y^2) * Real.exp y + 0) ?_ ?_ hl5
-    · intro y
-      convert hd (1) (16) (12) (-24) (24) (0) (0) (0) (0) (-24) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hl3 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^4 + (12) * y^3 + (-24) * y^2 + (24) * y) * Real.exp y + ((-24) * y) := by
-    refine hstep (fun y => ((1) * y^4 + (12) * y^3 + (-24) * y^2 + (24) * y) * Real.exp y + ((-24) * y)) (fun y => ((1) * y^4 + (16) * y^3 + (12) * y^2 + (-24) * y + (24)) * Real.exp y + ((-24))) ?_ ?_ hl4
-    · intro y
-      convert hd (1) (12) (-24) (24) (0) (0) (0) (0) (-24) (0) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hl2 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^4 + (8) * y^3 + (-48) * y^2 + (120) * y + (-120)) * Real.exp y + ((-12) * y^2 + (120)) := by
-    refine hstep (fun y => ((1) * y^4 + (8) * y^3 + (-48) * y^2 + (120) * y + (-120)) * Real.exp y + ((-12) * y^2 + (120))) (fun y => ((1) * y^4 + (12) * y^3 + (-24) * y^2 + (24) * y) * Real.exp y + ((-24) * y)) ?_ ?_ hl3
-    · intro y
-      convert hd (1) (8) (-48) (120) (-120) (0) (0) (-12) (0) (120) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hl1 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^4 + (4) * y^3 + (-60) * y^2 + (240) * y + (-360)) * Real.exp y + ((-4) * y^3 + (120) * y + (360)) := by
-    refine hstep (fun y => ((1) * y^4 + (4) * y^3 + (-60) * y^2 + (240) * y + (-360)) * Real.exp y + ((-4) * y^3 + (120) * y + (360))) (fun y => ((1) * y^4 + (8) * y^3 + (-48) * y^2 + (120) * y + (-120)) * Real.exp y + ((-12) * y^2 + (120))) ?_ ?_ hl2
-    · intro y
-      convert hd (1) (4) (-60) (240) (-360) (0) (-4) (0) (120) (360) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
-  have hl0 : ∀ y : ℝ, 0 ≤ y → 0 ≤ ((1) * y^4 + (-60) * y^2 + (360) * y + (-720)) * Real.exp y + ((-1) * y^4 + (60) * y^2 + (360) * y + (720)) := by
-    refine hstep (fun y => ((1) * y^4 + (-60) * y^2 + (360) * y + (-720)) * Real.exp y + ((-1) * y^4 + (60) * y^2 + (360) * y + (720))) (fun y => ((1) * y^4 + (4) * y^3 + (-60) * y^2 + (240) * y + (-360)) * Real.exp y + ((-4) * y^3 + (120) * y + (360))) ?_ ?_ hl1
-    · intro y
-      convert hd (1) (0) (-60) (360) (-720) (-1) (0) (60) (360) (720) y using 1 <;> (first | (funext z; ring) | ring)
-    · norm_num
+  specialize hu x hx.le
+  specialize hl x hx.le
+  simp at hu hl
   have he : 0 < Real.exp x - 1 := sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)
-  have hhi : 1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12 ≤ 0 := by
-    have hid : 1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12 =
-        -((x^2 - 6*x + 12)*Real.exp x - (x^2 + 6*x + 12)) /
-          (12*x*(Real.exp x-1)) := by
-      field_simp [ne_of_gt hx, ne_of_gt he]
-      <;> ring
-    rw [hid]
-    apply div_nonpos_of_nonpos_of_nonneg
-    · have h := hu0 x hx.le
-      convert neg_nonpos.mpr h using 1 <;> ring
-    · positivity
-  have hlo : 0 ≤ 1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12 + x^3/720 := by
-    have hid : 1 / (Real.exp x - 1) - 1 / x + 1 / 2 - x / 12 + x^3/720 =
-        ((x^4-60*x^2+360*x-720)*Real.exp x + (-x^4+60*x^2+360*x+720)) /
-          (720*x*(Real.exp x-1)) := by
-      field_simp [ne_of_gt hx, ne_of_gt he]
-      <;> ring
-    rw [hid]
-    apply div_nonneg
-    · have h := hl0 x hx.le
-      convert h using 1 <;> ring
-    · positivity
   rw [abs_le]
   constructor
-  · linarith
-  · exact hhi.trans (by positivity)
+  · field_simp
+    nlinarith only [hl]
+  · field_simp
+    nlinarith [hu, mul_nonneg (pow_nonneg hx.le 4) he.le]
+
+end
 
 /-- The Laplace integral of the kernel bound on the line of real part five halves:
 `∫_0^∞ x^3/720 e^{-(5/2)x} dx = Γ(4)/(720 (5/2)^4) = 2/9375`. -/

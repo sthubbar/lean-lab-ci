@@ -1,8 +1,9 @@
+import LeanLab.HelfgottMajor.PV420Split1122
+import LeanLab.HelfgottMajor.PVLemmas1122
 import Mathlib
 import LeanLab.HelfgottMajor.PVCosLower1122
 import LeanLab.HelfgottMajor.PVSec4Core1122
 import LeanLab.HelfgottMajor.PVAbsSinFourier1122
-import LeanLab.HelfgottMajor.PV420Split1122
 
 /-!
 Route burst S68, burst-20261122, tag pv-lemmas-wire.
@@ -111,9 +112,6 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
   · exact LeanLab.HelfgottMajor.PV420Split1122.pomerance_odd_case χ hχ hq pomerance_sec4
       (LeanLab.HelfgottMajor.PV420Split1122.gauss_twist_odd hχ h)
       (LeanLab.HelfgottMajor.PV420Split1122.norm_gauss hχ) h 1 n
-
-example : type_of% @polya_vinogradov_4_20 =
-    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
 
 end LeanLab.HelfgottMajor.PVLemmasWire1122
 

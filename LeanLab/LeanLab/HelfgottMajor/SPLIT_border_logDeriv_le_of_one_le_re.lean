@@ -1,5 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_strip_count_at_one_le_explicit
-import LeanLab.HelfgottMajor.SPLIT_vonMangoldt_tsum_eleven_tenths_le
+import LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_of_one_le_re
 
 /-!
 # Split of `border_logDeriv_le_of_one_le_re` (`HelfgottMajor/SPLIT_border_norm_logDeriv_le`)
@@ -36,45 +36,6 @@ open Real MeasureTheory Set Filter
 open scoped Topology LSeries.notation
 open LeanLab.HelfgottArcs Decomp269a Decomp269b
 
-/-- On `1 < Re s` the logarithmic derivative of `L(s, χ)` is minus the `L`-series of the twist
-`χ Λ`, Davenport, Multiplicative Number Theory, chapter 12, and so its norm is at most the
-series `∑ Λ(n) n^{-Re s} = -ζ'/ζ(Re s)`, since `‖χ(n)‖ ≤ 1`.  Proved from Mathlib's
-`DirichletCharacter.LSeries_twist_vonMangoldt_eq`; no hypothesis on `χ`. -/
-theorem norm_logDeriv_LFunction_le_vonMangoldt_tsum {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 1 < s.re) :
-    ‖logDeriv (DirichletCharacter.LFunction χ) s‖ ≤
-      ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ s.re := by
-  have hU : {z : ℂ | 1 < z.re} ∈ 𝓝 s :=
-    (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs
-  have hEq : DirichletCharacter.LFunction χ =ᶠ[𝓝 s] LSeries (fun n => χ n) := by
-    filter_upwards [hU] with z hz using DirichletCharacter.LFunction_eq_LSeries χ hz
-  have hlog : logDeriv (DirichletCharacter.LFunction χ) s =
-      -LSeries (↗χ * ↗ArithmeticFunction.vonMangoldt) s := by
-    rw [logDeriv_apply, hEq.deriv_eq, hEq.eq_of_nhds,
-      DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hs, neg_div, neg_neg]
-  rw [hlog, norm_neg]
-  have hsum := DirichletCharacter.LSeriesSummable_twist_vonMangoldt χ hs
-  have hΛ : LSeriesSummable ↗ArithmeticFunction.vonMangoldt (s.re : ℂ) :=
-    ArithmeticFunction.LSeriesSummable_vonMangoldt (by simpa using hs)
-  have hR : (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ s.re) =
-      fun n => ‖LSeries.term ↗ArithmeticFunction.vonMangoldt (s.re : ℂ) n‖ := by
-    funext n
-    rw [LSeries.norm_term_eq]
-    rcases eq_or_ne n 0 with rfl | hn
-    · simp
-    · rw [if_neg hn, Complex.ofReal_re, Complex.norm_real, Real.norm_of_nonneg
-        ArithmeticFunction.vonMangoldt_nonneg]
-  rw [hR]
-  refine (norm_tsum_le_tsum_norm hsum.norm).trans ?_
-  refine Summable.tsum_le_tsum (fun n => ?_) hsum.norm hΛ.norm
-  rw [LSeries.norm_term_eq, LSeries.norm_term_eq]
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
-  · rw [if_neg hn, if_neg hn, Complex.ofReal_re]
-    apply div_le_div_of_nonneg_right _ (by positivity)
-    rw [Pi.mul_apply, norm_mul]
-    exact mul_le_of_le_one_left (norm_nonneg _) (DirichletCharacter.norm_le_one χ _)
-
 /-- LEAF: the value of `-ζ'/ζ` at `11/10`, a numerical fact, classical, see Davenport chapter 12
 for `-ζ'/ζ(σ) = ∑ Λ(n) n^{-σ}` on `σ > 1`; its value at `11/10` is `9.4410...` by mpmath.
 MEDIUM: an explicit Chebyshev bound `ψ(x) ≤ 1.04 x`, Rosser and Schoenfeld 1962, by partial
@@ -82,19 +43,6 @@ summation gives `∑ Λ(n) n^{-σ} ≤ 1.04 σ / (σ - 1) = 11.44` at `σ = 11/1
 theorem vonMangoldt_tsum_eleven_tenths_le :
     ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (11 / 10 : ℝ) ≤ 11.7 := by
   exact LeanLab.HelfgottMajor.SplitVonMangoldtTsum.vonMangoldt_tsum_eleven_tenths_le_split
-
-/-- The real series `∑ Λ(n) n^{-σ}` converges on `σ > 1`, from Mathlib's
-`ArithmeticFunction.LSeriesSummable_vonMangoldt`. -/
-theorem vonMangoldt_real_summable {σ : ℝ} (hσ : 1 < σ) :
-    Summable (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ) := by
-  have hΛ : LSeriesSummable ↗ArithmeticFunction.vonMangoldt (σ : ℂ) :=
-    ArithmeticFunction.LSeriesSummable_vonMangoldt (by simpa using hσ)
-  refine hΛ.norm.congr (fun n => ?_)
-  rw [LSeries.norm_term_eq]
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
-  · rw [if_neg hn, Complex.ofReal_re, Complex.norm_real, Real.norm_of_nonneg
-      ArithmeticFunction.vonMangoldt_nonneg]
 
 /-- The series `∑ Λ(n) n^{-σ} = -ζ'/ζ(σ)` decreases in `σ`, so on `11/10 ≤ σ` it is at most its
 value at `11/10`, which the leaf `vonMangoldt_tsum_eleven_tenths_le` bounds by `11.7`. -/
@@ -116,7 +64,7 @@ MEDIUM. -/
 theorem border_principal_logDeriv_le_of_one_le_re :
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       1 ≤ u.re → ‖logDeriv (DirichletCharacter.LFunctionTrivChar₁ 1) u‖ ≤ 11.7 := by
-  sorry
+  exact SplitPrincipalBorder.border_principal_logDeriv_le_of_one_le_re_split
 
 /-- LEAF: the short horizontal pieces `1 ≤ Re u ≤ 11/10`, `Im u = ±3/2`, for a nontrivial
 primitive character, the part of the parent border step where the prime sum is not absolutely

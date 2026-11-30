@@ -1,5 +1,5 @@
-import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_sq_long
 import LeanLab.HelfgottMajor.SPLIT_tail_neg_digamma_stirling_five_half
+import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_sq_long
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos
 
 /-!
@@ -19,11 +19,7 @@ for the digamma function is quoted:
   `‖ψ(w) - (log w - 1/(2w) - 1/(12 w^2))‖ ≤ 1/(120 (5/2)^4) = 2/9375`;
 * LEAF, the elementary envelope: for `2 ≤ |t|` the explicit main term plus `2/9375` is at most
   `log |t| + 3/2`; numerically its worst margin is `0.00040`, at `t = 2`.
-The parent follows by the triangle inequality. Source audit CODEX task726, 2026-11-28. The Binet kernel and line remainder now
-supply the Stirling leaf without an admission. Main supplies the two main term
-estimates. The exact existing assembly gives the negative digamma envelope.
-Every sealed statement and numerical constant is unchanged.
-AI wrote this Lean code. Binary Goldbach is open.
+The parent follows by the triangle inequality. AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.Decomp457b

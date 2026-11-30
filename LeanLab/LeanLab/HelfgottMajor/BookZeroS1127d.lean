@@ -1,5 +1,5 @@
-import LeanLab.HelfgottMajor.BookZeroS1127c
-import LeanLab.HelfgottMajor.SPLIT_S1_digamma_stirling6
+import LeanLab.HelfgottMajor.BinetMoments715
+import LeanLab.HelfgottMajor.Prep1122BinetSplit
 import Mathlib
 
 /-!
@@ -9,8 +9,7 @@ Source: Helfgott, book draft Part I, page 73, Stirling 3.41, used in its differe
 Stirling series for digamma, DLMF 5.11.2: psi of z = log z - 1/2z - 1/12z^2 + 1/120z^4 - 1/252z^6
 + O of z to the minus 8.
 
-One former LEAF, `digamma_stirling6`, PROVED burst-20261129 S1 from
-`SPLIT_S1_digamma_stirling6.digamma_stirling6_of`, the series with an explicit remainder 0.005/s^8 at z = 1/4 + is,
+One LEAF, `digamma_stirling6`, the series with an explicit remainder 0.005/s^8 at z = 1/4 + is,
 s at least 7. Class HARD: the DLMF 5.11.ii remainder bounds carry a factor that grows as z nears
 the imaginary axis, so the bound must come from the Binet formula `Prep1122BinetSplit.binet_formula`
 with care near u = s. mpmath: the remainder times abs z to the 8 is 0.004330 at s = 7, 0.004244 at
@@ -26,8 +25,10 @@ AI wrote this Lean code. Binary Goldbach is open.
 namespace LeanLab.HelfgottMajor.BookZeroS1127d
 open Complex Filter Topology
 
-/-- PROVED, formerly a LEAF, burst-20261129 S1, by `SPLIT_S1_digamma_stirling6.digamma_stirling6_of`:
-Stirling series for digamma, DLMF 5.11.2 to the term 1/252 z^6, the differentiated
+section
+open Real Set MeasureTheory LeanLab.HelfgottMajor.BinetMoments715
+
+/-- LEAF: Stirling series for digamma, DLMF 5.11.2 to the term 1/252 z^6, the differentiated
 Stirling 3.41 of book Part I page 73, at z = 1/4 + is with s at least 7: the remainder has norm at
 most 0.005 over s to the 8. Class HARD, see the module doc; numerically about 0.0043 over abs z
 to the 8, and abs z is at least s. -/
@@ -36,7 +37,113 @@ theorem digamma_stirling6 {s : ℝ} (hs : 7 ≤ s) :
       1 / (12 * (1 / 4 + (s : ℂ) * I) ^ 2) + 1 / (120 * (1 / 4 + (s : ℂ) * I) ^ 4) -
       1 / (252 * (1 / 4 + (s : ℂ) * I) ^ 6) - logDeriv Complex.Gamma (1 / 4 + (s : ℂ) * I)‖ ≤
       0.005 / s ^ 8 := by
-  exact LeanLab.HelfgottMajor.SPLIT_S1_digamma_stirling6.digamma_stirling6_of hs
+  let z : ℂ := 1 / 4 + (s : ℂ)*I
+  let D := fun x : ℝ => (x : ℂ)^2 + z^2
+  let P := fun (j : ℕ) (x : ℝ) => x^(2*j+1) / (Real.exp (2 * Real.pi * x)-1)
+  let M := fun j : ℕ => ∫ x in Ioi (0:ℝ), P j x
+  let J := fun j : ℕ => ∫ x in Ioi (0:ℝ), (P j x : ℂ) / D x
+  have hs0 : 0 < s := by linarith
+  have hzre : z.re = 1/4 := by simp [z]
+  have hzim : z.im = s := by simp [z]
+  have hnz : s ≤ ‖z‖ := by simpa [hzim, abs_of_pos hs0] using abs_im_le_norm z
+  have hz : z ≠ 0 := norm_pos_iff.mp (hs0.trans_le hnz)
+  have hD (x : ℝ) : s/2 ≤ ‖D x‖ := by
+    have him : (D x).im = s/2 := by
+      simp [D, pow_two, Complex.mul_im, hzre, hzim]
+      ring
+    rw [← him]
+    exact (le_abs_self _).trans (abs_im_le_norm _)
+  have hd (x : ℝ) : D x ≠ 0 := norm_pos_iff.mp ((half_pos hs0).trans_le (hD x))
+  have hP (j : ℕ) : IntegrableOn (P j) (Ioi 0) := (planck_moment (2*j+1) (by omega)).1
+  have hpoint (j : ℕ) (x : ℝ) (hx : 0 < x) :
+      ‖(P j x : ℂ) / D x‖ ≤ (2/s) * P j x := by
+    have hpos : 0 ≤ P j x := by
+      apply div_nonneg (by positivity)
+      exact (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by positivity))).le
+    rw [norm_div, norm_real, Real.norm_eq_abs, abs_of_nonneg hpos]
+    calc P j x / ‖D x‖ ≤ P j x / (s/2) := by gcongr; exact hD x
+         _ = _ := by ring
+  have hJ (j : ℕ) : IntegrableOn (fun x : ℝ => (P j x : ℂ) / D x) (Ioi 0) := by
+    refine ((hP j).const_mul (2/s)).mono' ?_ ?_
+    · apply Measurable.aestronglyMeasurable
+      dsimp [P,D]; fun_prop
+    · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with x hx
+      exact hpoint j x hx
+  have hR (j : ℕ) : ‖J j‖ ≤ (2/s) * M j := by
+    rw [show (2/s) * M j = ∫ x in Ioi (0:ℝ), (2/s) * P j x by rw [integral_const_mul]]
+    apply norm_integral_le_of_norm_le ((hP j).const_mul (2/s))
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with x hx
+    exact hpoint j x hx
+  have hrec (j : ℕ) : J j * z^2 = (M j : ℂ) - J (j+1) := by
+    dsimp only [J, M]
+    rw [← integral_mul_const, ← integral_complex_ofReal (f := P j), ← integral_sub (μ := volume.restrict (Ioi (0:ℝ))) (f := fun x : ℝ => (P j x : ℂ)) (hP j).ofReal (hJ (j+1))]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x hx
+    change (P j x : ℂ) / D x * z^2 = (P j x : ℂ) - (P (j+1) x : ℂ) / D x
+    have hpoly : P (j+1) x = P j x * x^2 := by
+      dsimp [P]
+      rw [show 2*(j+1)+1 = (2*j+1)+2 by omega, pow_add]
+      ring
+    rw [hpoly]
+    push_cast
+    field_simp [hd]
+    dsimp [D]
+    ring
+  have hval (j : ℕ) : 2 * M j = (-1:ℝ)^j * (bernoulli (2*j+2) : ℝ) / (2*j+2) :=
+    planck_odd_moment j
+  have hMv (j : Fin 6) : 2 * M j = ![(1/12:ℝ), 1/120, 1/252, 1/240, 1/132, 691/32760] j := by
+    have h2 : bernoulli 2 = (1/6:ℚ) := by decide +kernel
+    have h4 : bernoulli 4 = (-1/30:ℚ) := by decide +kernel
+    have h6 : bernoulli 6 = (1/42:ℚ) := by decide +kernel
+    have h8 : bernoulli 8 = (-1/30:ℚ) := by decide +kernel
+    have h10 : bernoulli 10 = (5/66:ℚ) := by decide +kernel
+    have h12 : bernoulli 12 = (-691/2730:ℚ) := by decide +kernel
+    rw [hval]
+    fin_cases j <;> norm_num [h2,h4,h6,h8,h10,h12]
+  have hpsi : logDeriv Complex.Gamma z = Complex.log z - 1/(2*z) - 2*J 0 := by
+    rw [show logDeriv Complex.Gamma z = Complex.digamma z by rfl,
+      LeanLab.HelfgottMajor.Prep1122BinetSplit.binet_formula z (by linarith)]
+    congr 2
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x _
+    dsimp [P,D]
+    push_cast
+    simp only [div_div, mul_comm, pow_one]
+  change ‖Complex.log z - 1/(2*z) - 1/(12*z^2) + 1/(120*z^4) -
+    1/(252*z^6) - logDeriv Complex.Gamma z‖ ≤ _
+  rw [hpsi]
+  have hcomplex (j : Fin 5) : (M j : ℂ) =
+      ![(1/24:ℂ), 1/240, 1/504, 1/480, 1/264] j := by
+    have h := congrArg Complex.ofReal (hMv j.castSucc)
+    fin_cases j <;> norm_num at h ⊢ <;> linear_combination h / 2
+  have hid : Complex.log z - 1/(2*z) - 1/(12*z^2) + 1/(120*z^4) - 1/(252*z^6) -
+      (Complex.log z - 1/(2*z) - 2*J 0) =
+      -(1/(240*z^8)) + 1/(132*z^10) - 2*J 5/z^10 := by
+    have hstep (j : ℕ) : J j = ((M j : ℂ) - J (j+1)) / z^2 :=
+      (eq_div_iff (pow_ne_zero _ hz)).mpr (hrec j)
+    rw [hstep 0, hstep 1, hstep 2, hstep 3, hstep 4]
+    simp only [show (M 0 : ℂ) = 1/24 from hcomplex 0, show (M 1 : ℂ) = 1/240 from hcomplex 1, show (M 2 : ℂ) = 1/504 from hcomplex 2, show (M 3 : ℂ) = 1/480 from hcomplex 3, show (M 4 : ℂ) = 1/264 from hcomplex 4]
+    field_simp
+    ring
+  rw [hid]
+  have hj5 : ‖J 5‖ ≤ (2/s) * (691/65520) := by
+    have h := hMv 5
+    norm_num at h
+    simpa only [show M 5 = 691/65520 by linarith] using hR 5
+  have herr : ‖-(1/(240*z^8)) + 1/(132*z^10) - 2*J 5/z^10‖ ≤
+      1/(240*s^8) + 1/(132*s^10) + 2*((2/s)*(691/65520))/s^10 := by
+    apply (norm_sub_le _ _).trans
+    apply add_le_add
+    · apply (norm_add_le _ _).trans
+      simp only [norm_neg, norm_div, norm_one, norm_mul, norm_pow, Complex.norm_ofNat]
+      gcongr
+    · simp only [norm_div, norm_mul, Complex.norm_ofNat, norm_pow]
+      gcongr
+  apply herr.trans
+  field_simp
+  nlinarith [show 0 ≤ s^2*(s-7) by positivity, show 0 ≤ (s-7)*(s+7) by positivity]
+
+end
 
 /-- The rational remainder: the Stirling terms in closed form at z = 1/4 + is, minus the target
 log s - 1/96 s^2, are -n of s^2 over 322560 s^4 (16 s^2 + 1)^6, at most 0.0006/s^4 for s at least 7. -/

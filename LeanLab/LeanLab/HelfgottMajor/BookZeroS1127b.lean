@@ -1,4 +1,5 @@
-import LeanLab.HelfgottMajor.BookZeroS1127
+import LeanLab.HelfgottMajor.BookZeroS1127c
+import LeanLab.HelfgottMajor.BacklundCount715
 import Mathlib
 
 /-!
@@ -24,14 +25,6 @@ namespace LeanLab.HelfgottMajor.BookZeroS1127b
 open LeanLab.HelfgottMajor.ZeroCount1623 LeanLab.HelfgottMajor.BookZeroS1127
 open Complex
 
-/-- The Riemann Siegel theta function, theta of T = Im log Gamma of 1/4 + iT/2 minus T/2 log pi
-with the branch continuous from theta of 0 = 0, written as the integral of its derivative, one half
-of the real part of the digamma function at 1/4 + it/2, minus one half log pi. Book Part I page 73
-uses it through 2 Im log Gamma of iT/2 + 1/4, the Gamma part of the change of argument on C. -/
-noncomputable def rsTheta (T : ℝ) : ℝ :=
-  (∫ t in (0 : ℝ)..T, (logDeriv Complex.Gamma (1 / 4 + (t / 2 : ℝ) * I)).re / 2) -
-    T / 2 * Real.log Real.pi
-
 /-- LEAF: Helfgott book Part I, page 73, the argument principle step of display 3.62: off
 ordinates, N of T = theta of T over pi + 1 + S of T, exact. Class HARD: argument principle on a
 rectangle, the functional equation of zeta, and the reflection symmetry that turns the book's
@@ -41,7 +34,7 @@ there plays no role. Checked with mpmath at T = 20: S of T = -0.3778 both ways. 
 theorem backlund_362 (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     bookCount χ T = rsTheta T / Real.pi + 1 + zetaS T := by
-  sorry
+  exact Backlund715.backlund_identity χ (by linarith) hord
 
 /-- LEAF: Helfgott book Part I, page 73, the Stirling step of display 3.62, Stirling 3.41 applied
 to log Gamma of iT/2 + 1/4: theta of T = T/2 log of T over 2 pi - T/2 - pi/8 + 1 over 48 T, up to
@@ -52,7 +45,7 @@ times T cubed is 0.0012172 at T = 14 and 0.0012153 at T = 100. -/
 theorem theta_stirling {T : ℝ} (hT : 14 ≤ T) :
     |rsTheta T - (T / 2 * Real.log (T / (2 * Real.pi)) - T / 2 - Real.pi / 8) - 1 / (48 * T)| ≤
       0.002 / T ^ 3 := by
-  sorry
+  exact BookZeroS1127c.theta_stirling_of hT
 
 /-- Twin of `BookZeroS1127.book_362_weak`, PROVED from `backlund_362` and `theta_stirling`. -/
 theorem book_362_weak_of (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14 ≤ T)

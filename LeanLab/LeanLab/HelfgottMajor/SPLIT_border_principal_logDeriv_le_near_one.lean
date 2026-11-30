@@ -1,4 +1,5 @@
-import LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_of_one_le_re
+import LeanLab.HelfgottMajor.SPLIT_norm_deriv_LFunctionTrivChar_one_le_near_one
+import Mathlib
 
 /-!
 # Split of `border_principal_logDeriv_le_near_one` (`HelfgottMajor/SPLIT_border_principal_logDeriv_le_of_one_le_re`)
@@ -25,18 +26,7 @@ AI wrote this Lean code.  Binary Goldbach is OPEN.
 namespace LeanLab.HelfgottMajor.SplitPrincipalNearOne
 
 open Real Complex
-open LeanLab.HelfgottArcs Decomp269a Decomp269b
-
-/-- LEAF: the lower bound `‖(u - 1) ζ(u)‖ ≥ 1/2` on the two short pieces `1 ≤ Re u ≤ 6/5`,
-`Im u = ± 3/2`, the denominator step of the target `border_principal_logDeriv_le_near_one`;
-MEDIUM: provable from the Euler Maclaurin formula
-`ζ(s) = ∑_{n < N} n^{-s} + N^{1-s}/(s - 1) + N^{-s}/2 - s ∫_N^∞ ({x} - 1/2) x^{-s-1} dx`,
-Titchmarsh, The Theory of the Riemann Zeta Function, display 2.1.5 to 2.1.6 and section 4.2, with
-a small `N` and interval arithmetic on the two segments.  mpmath gives the minimum `1.2149`. -/
-theorem norm_LFunctionTrivChar₁_one_ge_near_one (u : ℂ) (h1 : 1 ≤ u.re) (h2 : u.re ≤ 6 / 5)
-    (him : u.im = 3 / 2 ∨ u.im = -(3 / 2)) :
-    (1 / 2 : ℝ) ≤ ‖DirichletCharacter.LFunctionTrivChar₁ 1 u‖ := by
-  sorry
+open MeasureTheory Set Feed1122ZetaEM4
 
 /-- LEAF: the upper bound `‖g'(u)‖ ≤ 5` for `g(s) = (s - 1) ζ(s)` on the two short pieces
 `1 ≤ Re u ≤ 6/5`, `Im u = ± 3/2`, the numerator step of the target
@@ -46,7 +36,7 @@ estimate for `g` on a small circle.  mpmath gives the maximum `0.6766`. -/
 theorem norm_deriv_LFunctionTrivChar₁_one_le_near_one (u : ℂ) (h1 : 1 ≤ u.re)
     (h2 : u.re ≤ 6 / 5) (him : u.im = 3 / 2 ∨ u.im = -(3 / 2)) :
     ‖deriv (DirichletCharacter.LFunctionTrivChar₁ 1) u‖ ≤ 5 := by
-  sorry
+  exact SplitPrincipalDerivCauchy.norm_deriv_LFunctionTrivChar₁_one_le_near_one_of_leaves u h1 h2 him
 
 /-- The border points of the box `[-1/4, 5/4] x [-3/2, 3/2]` with `1 ≤ Re u ≤ 6/5` lie on the
 two horizontal sides `Im u = ± 3/2`.  Proved. -/

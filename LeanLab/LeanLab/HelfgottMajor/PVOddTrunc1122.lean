@@ -1,5 +1,4 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVCases1122
 import LeanLab.HelfgottMajor.PVOddCot1122
 
 /-!
@@ -1565,8 +1564,6 @@ theorem odd_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     linarith
   · exact odd_truncated_large χ hχ (by omega) hodd
 
-example : type_of% @odd_truncated =
-    type_of% @LeanLab.HelfgottMajor.PVCases1122.odd_truncated := rfl
 
 end LeanLab.HelfgottMajor.PVOddTrunc1122
 
