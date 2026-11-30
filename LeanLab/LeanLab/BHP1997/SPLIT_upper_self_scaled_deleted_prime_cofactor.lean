@@ -26,24 +26,21 @@ This file adds no definition and edits no existing file. AI wrote the Lean code.
 Binary Goldbach is OPEN.
 -/
 import LeanLab.BHP1997.SPLIT_upper_self_scaled_deleted_squarefree_cofactor
-import LeanLab.BHP1997.SPLIT_prime_count_interval_log_saving
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
 
-/-- PROVED 2026-11-29 unit S2-19e, by `prime_count_interval_log_saving_proved` of
-SPLIT_prime_count_interval_log_saving, from the lab's strong PNT for psi. Formerly a
-LEAF: the prime number theorem input for the innermost prime p4, P0069 page 53, "from the
+/-- LEAF: the prime number theorem input for the innermost prime p4, P0069 page 53, "from the
 prime number theorem". MEDIUM, for a PNT lane: the number of primes p with u < p ≤ v is the
 integral of 1 / log from u to v up to C v (log v)^(-A), for every A, uniformly in 2 ≤ u ≤ v.
 It follows from the lab's strong PNT for psi, `LeanLab.PNTPort.psi_explicit_strong`, by passing
-from psi to theta and partial summation; that passage is in SPLIT_prime_count_interval_log_saving.
+from psi to theta and partial summation; that passage is not done here.
 Non-vacuity: u = 2, v = 3 is admissible. -/
 theorem prime_count_interval_log_saving :
     ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ u v : ℝ, 2 ≤ u → u ≤ v →
       |(((Finset.Ioc ⌊u⌋₊ ⌊v⌋₊).filter Nat.Prime).card : ℝ) - ∫ w in u..v, 1 / Real.log w| ≤
-        C * v * Real.log v ^ (-A) :=
-  prime_count_interval_log_saving_proved
+        C * v * Real.log v ^ (-A) := by
+  sorry
 
 /-- PROVED: measurability of the deleted set E of P0069 page 53 in the lab's conservative form.
 The set of (a, b, c) with c1 ≤ c ≤ b ≤ a ≤ c4 not covered by the twelve Lemma 33 groupings
@@ -115,6 +112,9 @@ theorem upper_self_scaled_deleted_prime_cofactor_prefix_count
                   else 0) *
               ∫ u in x ^ (11 / 20 + ε)..t, 1 / Real.log u| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨C, hC⟩ := hpnt A hA
+  refine ⟨C, fun x hx t hxt htx => ?_⟩
   sorry
 
 /-- PROVED: Abel summation for the weight log m, the "partial summation" of P0069 page 53.
