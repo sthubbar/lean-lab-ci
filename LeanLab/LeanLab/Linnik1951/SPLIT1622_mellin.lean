@@ -12,6 +12,7 @@ any radius 1 over R, which section 9 needs at radius 2 over q tau.
 import LeanLab.Linnik1951.Decomp357a
 import LeanLab.Linnik1951.Repair493MellinData
 import LeanLab.Linnik1951.SPLIT_central_kernel_mass442
+import LeanLab.Linnik1951.Burst1122GrhTransfer519
 
 namespace LeanLab.Linnik1951
 
@@ -26,7 +27,9 @@ theorem mellin_transfer1622 (hG : LeanLab.DERZ1997.GRH) :
         ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
           ∃ M : ℝ → ℂ, LineBound1622 N B0 M ∧ ∀ α : ℝ,
             ‖characterPrime280 χ N α - mellinU1622 N M α‖ ≤ B * Real.sqrt N := by
-  sorry
+  -- Closed 2026-11-29: the 1622 data are the 519 data under other names, so this is
+  -- the proved holomorphic logarithm transfer grh_mellin_transfer519_b1122.
+  exact Task519.grh_mellin_transfer519_b1122 hG
 
 /-- LEAF. P0093 page 158 display before equation 4.8, on the central interval
 only. For any coefficient with the line bound, U is at most B times N over the
