@@ -20,6 +20,7 @@ AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.Prep1121LowExcLemma29
 import LeanLab.BHP1997.Harman712
+import LeanLab.BHP1997.S130PerronWindow
 
 namespace LeanLab.BHP1997.DQLeaf518SplitFeed1122
 open Classical Complex DecompC165b LowerShortC165
@@ -54,7 +55,39 @@ theorem leaf_perron_window (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
                     ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
                       (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
             K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
+  -- CLOSED 2026-11-29 CLOUD S5 fable-20261129, off route duplicate: the pointwise Perron bound
+  -- is the proved `S130PerronWindow.leaf_perron_window_of_s130`; squaring it and integrating
+  -- over `y ∈ [Y/2, 3Y]`, an interval of length `5Y/2 ≤ 3Y`, gives the mean square form.
+  -- Same argument as `DQLeaf518PerronWindowS129.leaf_perron_window_split`, which sits
+  -- downstream of this file. `Thm2.delta χ = 0` for `χ ≠ 1`.
+  obtain ⟨K, hK, C, hC⟩ := S130PerronWindow.leaf_perron_window_of_s130 b hε hb
+  refine ⟨3 * K ^ 2, by positivity, max C 1, ?_⟩
+  intro x hx q hq1 hqQ z hz1 hz2 χ hχ
+  have hx1 : C ≤ x := le_trans (le_max_left _ _) hx
+  have hx2 : (1 : ℝ) ≤ x := le_trans (le_max_right _ _) hx
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have hd : Thm2.delta χ = 0 := by simp [Thm2.delta, hχ]
+  have hsq : ((x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ)) ^ 2 = (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hY.le]; norm_num
+  have hP : 0 ≤ (x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ) := Real.rpow_nonneg hY.le _
+  have hpw : ∀ {F : ℝ → ℝ} {a c M : ℝ}, a ≤ c → 0 ≤ M →
+      (∀ y, a ≤ y → y ≤ c → F y ≤ M) → ∫ y in a..c, F y ≤ (c - a) * M := by
+    intro F a c M hac hM hF
+    by_cases hi : IntervalIntegrable F volume a c
+    · have h := intervalIntegral.integral_mono_on hac hi intervalIntegrable_const
+        (fun y hy => hF y hy.1 hy.2)
+      simpa [intervalIntegral.integral_const, smul_eq_mul] using h
+    · rw [intervalIntegral.integral_undef hi]
+      exact mul_nonneg (by linarith) hM
+  simp only [hd, zero_mul, sub_zero]
+  refine (hpw (M := (K * (x ^ (11 / 20 + ε)) ^ (1 / 100 : ℝ)) ^ 2)
+    (by linarith) (by positivity) ?_).trans ?_
+  · intro y hy1 hy2
+    have h := hC x hx1 q hq1 hqQ z hz1 hz2 χ y hy1 hy2
+    exact pow_le_pow_left₀ (norm_nonneg _) h 2
+  · rw [mul_pow, hsq]
+    have hE : 0 ≤ K ^ 2 * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by positivity
+    nlinarith [mul_nonneg hY.le hE]
 
 
 /-- S129: the truncated Perron integral is continuous in `y` on `[a, ∞)` for `a > 0`, `z ≥ 0`. PROVED. -/
