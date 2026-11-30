@@ -116,6 +116,14 @@ theorem deriv2_main_part_le_of_leaves (z : ℂ) (h1 : 1 ≤ z.re) (h2 : z.re ≤
 example : type_of% @deriv2_main_part_le_of_leaves =
     type_of% @LeanLab.HelfgottMajor.B1129S3_sub.deriv2_main_part_le := rfl
 
+/-- A positive natural number to a complex power is the complex exponential of the exponent
+times its real logarithm.  This converts the finite grid evaluations into exponential
+bounds.  Proved. -/
+theorem natCast_cpow_exp_pos (n : ℕ) (hn : 0 < n) (z : ℂ) :
+    (n : ℂ) ^ z = Complex.exp (z * Complex.log n) := by
+  rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast (Nat.ne_of_gt hn)), ← Complex.natCast_log,
+    mul_comm]
+
 /-- LEAF: S3-18-p2 grid point `k = 0` of `B1129S3_sub.deriv_main_part_grid_le`: the derivative
 `M'` at `z = 1 + 3i/2` has norm at most `9/10`; ten complex powers `n^{-z}` and `10^{1-z}`
 evaluated with explicit `exp`, `cos`, `sin`, `log` bounds.  mpmath at 30 digits gives
