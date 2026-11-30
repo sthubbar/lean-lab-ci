@@ -136,6 +136,20 @@ theorem one_sub_conj_re (ρ : ℂ) : (1 - conj ρ).re = 1 - ρ.re := by simp
 /-- The reflected point `1 - conj ρ` has imaginary part `Im ρ`. Proved. -/
 theorem one_sub_conj_im (ρ : ℂ) : (1 - conj ρ).im = ρ.im := by simp
 
+/-- Reflection maps a zero in the box `0 < Re s < 1`, `0 < Im s ≤ 1` to another zero in the
+same box, for `χ` primitive modulo a prime `p`. Proved from `LFunction_one_sub_conj_eq_zero`,
+`one_sub_conj_re` and `one_sub_conj_im`. -/
+theorem one_sub_conj_mem_box_of_zero {p : ℕ} [Fact p.Prime] (χ : DirichletCharacter ℂ p)
+    (hχ : χ.IsPrimitive) {ρ : ℂ} (hL : LFunction χ ρ = 0) (h0 : 0 < ρ.re)
+    (h1 : ρ.re < 1) (hi0 : 0 < ρ.im) (hi1 : ρ.im ≤ 1) :
+    LFunction χ (1 - conj ρ) = 0 ∧ 0 < (1 - conj ρ).re ∧ (1 - conj ρ).re < 1
+      ∧ 0 < (1 - conj ρ).im ∧ (1 - conj ρ).im ≤ 1 := by
+  refine ⟨LFunction_one_sub_conj_eq_zero χ hχ hL h0, ?_, ?_, ?_, ?_⟩
+  · rw [one_sub_conj_re]; linarith
+  · rw [one_sub_conj_re]; linarith
+  · rw [one_sub_conj_im]; exact hi0
+  · rw [one_sub_conj_im]; exact hi1
+
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],
 zero count step, conductor `13`: for `χ` primitive modulo `13`, the box `0 < Re s < 1`,
 `0 < Im s ≤ 1` holds at most one zero of `L(s, χ)` as a set of points. Numerically the winding
