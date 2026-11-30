@@ -28,7 +28,8 @@ noncomputable section
 
 /-- LEAF: Jutila 1977 page 51, section 3, first sentence: the range `4/5 ≤ α < 1 - ε` of
 Theorem 1, display 1.8, follows from Jutila's reference 6. Class HARD. CITED: a zero density
-theorem of Montgomery type from an earlier paper, not proved in Jutila 1977. -/
+theorem of Montgomery type from an earlier paper, not proved in Jutila 1977. 
+WAITING COPY: Huxley and Jutila, Large values of Dirichlet polynomials IV, Acta Arith. 33, 1977, Jutila reference 6, not in papers. -/
 theorem leaf_jutila_far_range1129 :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧ ∀ α T Q : ℝ, 4 / 5 ≤ α → α < 1 - ε → 1 ≤ T →
       ∀ F : Finset (Σ r : ℕ, DirichletCharacter ℂ r × ℂ),

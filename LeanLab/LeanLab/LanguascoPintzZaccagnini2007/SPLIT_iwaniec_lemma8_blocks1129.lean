@@ -186,7 +186,8 @@ Class: HARD.
 For the primitive character inducing `χ`, with `d`, `l`, `η`, `Y`, `Z` of the modulus `q` at the
 height `γ`, in the circle of display (16). Rests on Vinogradov's Lemmas 4 and 5, CITED to [4].
 QUESTION: the printed easy computation fails in floating point for `23.1 < log l < 226.35`; see
-the notes file blocks of fable-20261129. -/
+the notes file blocks of fable-20261129. 
+WAITING COPY: Vinogradov, Izv. Akad. Nauk SSSR Ser. Mat. 15, 1951, Iwaniec reference 4. -/
 theorem iwaniec_lemma8_block16_1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ ≠ 1) (γ l η θ : ℝ)
     (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
@@ -205,7 +206,8 @@ bound `2/(3l)` for the block `N ≤ n < M`, `M ≤ 2N`, `Y ≤ N`, `d^100 < N`, 
 Class: HARD.
 For the primitive character inducing a nonprincipal `ψ`, here `χ²`, in the circle
 `|s - s₁| < η/2`, `s₁ = 1 + 5θ + 2iγ`, parameters of `q` at the height `γ`. Same QUESTION as the
-circle (16) block LEAF. -/
+circle (16) block LEAF. 
+WAITING COPY: Vinogradov 1951, Iwaniec reference 4. -/
 theorem iwaniec_lemma8_block17_1129 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletCharacter ℂ q)
     (hψ : ψ ≠ 1) (γ l η θ : ℝ)
     (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
