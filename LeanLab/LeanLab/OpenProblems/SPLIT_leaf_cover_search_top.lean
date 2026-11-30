@@ -48,6 +48,11 @@ theorem leaf_count_top_window (L : ℕ) (hlo : 4600000 ≤ L) (hhi : L < 8000000
     T.card < 100 := by
   sorry
 
+/-- Distinct moduli: the cardinality of `S` equals that of its modulus set. -/
+lemma card_eq_moduli {S : Finset (ℕ × ℤ)} (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ))) :
+    S.card = (S.image Prod.fst).card := by
+  simpa using (Finset.card_image_of_injOn hi).symm
+
 /-- LEAF: search step of `leaf_cover_search_top` on the listed lcm values. A covering system with distinct
 moduli `p - 1`, `p ≥ 5` prime, whose lcm is one of the `91` listed values, has fewer than `100`
 congruences. Class HARD: the congruence search over the residue data for these `91` lcm values,
@@ -66,6 +71,10 @@ theorem leaf_search_top_list {S : Finset (ℕ × ℤ)} (hS : Covers S)
     7660800, 7687680, 7711200, 7761600, 7796880, 7817040, 7862400, 7882560, 7900200, 7927920,
     7983360} : Finset ℕ)) :
     S.card < 100 := by
+  rw [card_eq_moduli hi]
+  -- Each listed `L` needs a kernel-checked refutation that no `Covers` system has
+  -- `≥ 100` distinct admissible moduli; see `Feed1122StackS142.certOK_sound` for orbit
+  -- chains that yield `False`, not a uniform card bound.
   sorry
 
 /-- The statement of `leaf_cover_search_top`, assembled from the two LEAFs with no `sorry`. -/
@@ -99,4 +108,5 @@ theorem leaf_cover_search_top_split {S : Finset (ℕ × ℤ)} (hS : Covers S)
 
 end LeanLab.OpenProblems.Novelty1615
 
+#print axioms LeanLab.OpenProblems.Novelty1615.card_eq_moduli
 #print axioms LeanLab.OpenProblems.Novelty1615.leaf_cover_search_top_split
