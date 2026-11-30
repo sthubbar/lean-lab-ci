@@ -18,8 +18,9 @@ with the constant `(8n)^(0.5 n l)` is PROVED here.
   Chapter I: the fixed top coefficient does not increase the mean value.
 * `leaf_karLemma2_overlap_integral`: PROVED in unit weyl2-leaf1, was a LEAF, p. 99, the sum of
   the box integrals is at most the overlap bound times the integral over the unit cube.
-* `leaf_karLemma2_elimination`: LEAF, HARD, p. 99 to 100, the triangular elimination with
-  explicit `D = (n+1)!/(r-1)!` and error constant.
+* `leaf_karLemma2_elimination`: PROVED in unit weyl2-elim, was a LEAF, p. 99 to 100, the
+  triangular elimination with explicit `D = (n+1)!/(r-1)!` and error constant, by a strong
+  downward induction over an abstract triangular system, `elim_tri` and `elim_tri_geom`.
 * `karLemma2_count_near_integers`: PROVED, a counting lemma in the place of Chapter I Lemma 8c
   p. 27 to 28, with the bound `(4 δ q + 1)(2 M P'/q + 1)`.
 * `karLemma2_overlap_count`: PROVED from the last two, p. 99 to 101, the overlap count
@@ -534,17 +535,185 @@ theorem karLemma2_extra_phase (n P b : ℕ) (γ : ℝ) :
       funext fun α => by rw [hsum]]
   exact h
 
-/- Bookkeeping for the next LEAF, in full in the notes file: with `u_j = m α_j (y - y_0)` the
+/-- PROVED: the abstract triangular elimination. If each `v j + Σ_{i>j} b j i * v i` is within
+`ε j` of an integer, the `b j i` natural numbers, and `E` dominates the propagated error, then
+each `v j` is within `E j` of an integer. Strong induction on `L - j`. -/
+private theorem elim_tri (L : ℕ) (v : ℕ → ℝ) (b : ℕ → ℕ → ℕ) (ε E : ℕ → ℝ) (r : ℕ)
+    (hrel : ∀ j, r ≤ j → j ≤ L →
+      ∃ Z : ℤ, |v j + ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * v i - Z| ≤ ε j)
+    (hE : ∀ j, r ≤ j → j ≤ L →
+      ε j + ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * E i ≤ E j) :
+    ∀ d j, L - j = d → r ≤ j → j ≤ L → ∃ C : ℤ, |v j - C| ≤ E j := by
+  intro d
+  induction d using Nat.strong_induction_on with
+  | _ d ih =>
+    intro j hd hrj hjL
+    have hC : ∀ i, ∃ C : ℤ, i ∈ Finset.Ico (j + 1) (L + 1) → |v i - C| ≤ E i := by
+      intro i
+      by_cases hi : i ∈ Finset.Ico (j + 1) (L + 1)
+      · rw [Finset.mem_Ico] at hi
+        obtain ⟨C, hC⟩ := ih (L - i) (by omega) i rfl (by omega) (by omega)
+        exact ⟨C, fun _ => hC⟩
+      · exact ⟨0, fun h => absurd h hi⟩
+    choose C hC using hC
+    obtain ⟨Z, hZ⟩ := hrel j hrj hjL
+    refine ⟨Z - ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℤ) * C i, ?_⟩
+    have hsplit : v j - ((Z - ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℤ) * C i : ℤ) : ℝ) =
+        (v j + ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * v i - Z) -
+          ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * (v i - C i) := by
+      push_cast
+      simp only [mul_sub, Finset.sum_sub_distrib]
+      ring
+    rw [hsplit]
+    have hsum : |∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * (v i - C i)| ≤
+        ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * E i := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+      rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+      exact mul_le_mul_of_nonneg_left (hC i hi) (Nat.cast_nonneg _)
+    have h1 := abs_le.mp hZ
+    have h2 := abs_le.mp hsum
+    have h3 := hE j hrj hjL
+    rw [abs_le]
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+
+/-- PROVED: the geometric sum behind the constant `K (1 + K)^(L - j)`. -/
+private theorem elim_geom (K : ℝ) (L : ℕ) : ∀ d j, j + d = L →
+    ∑ i ∈ Finset.Ico (j + 1) (L + 1), K * (1 + K) ^ (L - i) = (1 + K) ^ (L - j) - 1 := by
+  intro d
+  induction d with
+  | zero =>
+    intro j hj
+    have : j = L := by omega
+    subst this
+    simp
+  | succ d ih =>
+    intro j hj
+    rw [Finset.sum_eq_sum_Ico_succ_bot (by omega), ih (j + 1) (by omega)]
+    have : L - j = (L - (j + 1)) + 1 := by omega
+    rw [this, pow_succ]
+    ring
+
+/-- PROVED: the triangular elimination with a geometric error budget. If every relation has
+tolerance `K δ j` and every coefficient satisfies `b j i * δ i ≤ K δ j`, then `v j` is within
+`K (1 + K)^(L - j) δ j` of an integer. -/
+private theorem elim_tri_geom (L : ℕ) (v : ℕ → ℝ) (b : ℕ → ℕ → ℕ) (δ : ℕ → ℝ) (K : ℝ)
+    (hK : 0 ≤ K) (r : ℕ)
+    (hrel : ∀ j, r ≤ j → j ≤ L →
+      ∃ Z : ℤ, |v j + ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * v i - Z| ≤ K * δ j)
+    (hb : ∀ j i, r ≤ j → j < i → i ≤ L → (b j i : ℝ) * δ i ≤ K * δ j)
+    (j : ℕ) (hrj : r ≤ j) (hjL : j ≤ L) :
+    ∃ C : ℤ, |v j - C| ≤ K * (1 + K) ^ (L - j) * δ j := by
+  refine elim_tri L v b (fun j => K * δ j) (fun j => K * (1 + K) ^ (L - j) * δ j) r hrel ?_
+    (L - j) j rfl hrj hjL
+  intro j hrj hjL
+  have hsum : ∑ i ∈ Finset.Ico (j + 1) (L + 1), (b j i : ℝ) * (K * (1 + K) ^ (L - i) * δ i) ≤
+      ∑ i ∈ Finset.Ico (j + 1) (L + 1), K * (1 + K) ^ (L - i) * (K * δ j) := by
+    refine Finset.sum_le_sum fun i hi => ?_
+    rw [Finset.mem_Ico] at hi
+    have h := hb j i hrj (by omega) (by omega)
+    have hc : 0 ≤ K * (1 + K) ^ (L - i) := mul_nonneg hK (pow_nonneg (by linarith) _)
+    calc (b j i : ℝ) * (K * (1 + K) ^ (L - i) * δ i)
+        = K * (1 + K) ^ (L - i) * ((b j i : ℝ) * δ i) := by ring
+      _ ≤ K * (1 + K) ^ (L - i) * (K * δ j) := mul_le_mul_of_nonneg_left h hc
+  rw [← Finset.sum_mul, elim_geom K L (L - j) j (by omega)] at hsum
+  have hring : K * δ j + ((1 + K) ^ (L - j) - 1) * (K * δ j) = K * (1 + K) ^ (L - j) * δ j := by
+    ring
+  linarith
+
+/-- The divided difference `G_t = (y^t - y_0^t)/(y - y_0) = Σ_{k<t} y^k y_0^(t-1-k)`. -/
+private def elimG (y y₀ t : ℕ) : ℕ := ∑ k ∈ Finset.range t, y ^ k * y₀ ^ (t - 1 - k)
+
+private theorem elimG_mul (y y₀ t : ℕ) :
+    ((elimG y y₀ t : ℕ) : ℝ) * ((y : ℝ) - y₀) = (y : ℝ) ^ t - (y₀ : ℝ) ^ t := by
+  unfold elimG
+  push_cast
+  exact geom_sum₂_mul (y : ℝ) (y₀ : ℝ) t
+
+private theorem elimG_le (y y₀ P t : ℕ) (hyP : y ≤ P) (hy₀P : y₀ ≤ P) :
+    elimG y y₀ t ≤ t * P ^ (t - 1) := by
+  unfold elimG
+  calc ∑ k ∈ Finset.range t, y ^ k * y₀ ^ (t - 1 - k)
+      ≤ ∑ _k ∈ Finset.range t, P ^ (t - 1) := by
+        refine Finset.sum_le_sum fun k hk => ?_
+        rw [Finset.mem_range] at hk
+        calc y ^ k * y₀ ^ (t - 1 - k) ≤ P ^ k * P ^ (t - 1 - k) :=
+              Nat.mul_le_mul (Nat.pow_le_pow_left hyP k) (Nat.pow_le_pow_left hy₀P _)
+          _ = P ^ (t - 1) := by rw [← pow_add]; congr 1; omega
+    _ = t * P ^ (t - 1) := by simp
+
+private theorem elim_fdiv_cast (a c : ℕ) (h : a ≤ c) :
+    ((c.factorial / a.factorial : ℕ) : ℝ) = (c.factorial : ℝ) / (a.factorial : ℝ) :=
+  Nat.cast_div (Nat.factorial_dvd_factorial h) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero a))
+
+private theorem elim_fdiv_mul (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
+    ((b.factorial / a.factorial : ℕ) : ℝ) * ((c.factorial / b.factorial : ℕ) : ℝ) =
+      ((c.factorial / a.factorial : ℕ) : ℝ) := by
+  rw [elim_fdiv_cast a b hab, elim_fdiv_cast b c hbc, elim_fdiv_cast a c (hab.trans hbc)]
+  have ha : (a.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero a)
+  have hb : (b.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero b)
+  field_simp
+
+private theorem elim_fdiv_succ (s c : ℕ) (h : s + 1 ≤ c) :
+    ((c.factorial / (s + 1).factorial : ℕ) : ℝ) * ((s + 1 : ℕ) : ℝ) =
+      ((c.factorial / s.factorial : ℕ) : ℝ) := by
+  rw [elim_fdiv_cast (s + 1) c h, elim_fdiv_cast s c (by omega), Nat.factorial_succ]
+  have hs : (s.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero s)
+  have hs1 : ((s : ℝ) + 1) ≠ 0 := by positivity
+  push_cast
+  field_simp
+
+private theorem elim_abs_scale (M x Z b : ℝ) (hM : 0 ≤ M) (h : |x - Z| ≤ b) :
+    |M * x - M * Z| ≤ M * b := by
+  rw [← mul_sub, abs_mul, abs_of_nonneg hM]
+  exact mul_le_mul_of_nonneg_left h hM
+
+/-- PROVED: the relations of p. 99. With `u_i = m α_i (y - y_0)`,
+`Y_s(y) - Y_s(y_0) = (s+1) u_{s+1} + Σ_{i>s+1} C(i, s) G_{i-s} u_i`. -/
+private theorem karTaylorCoeff_sub (m n : ℕ) (α : ℕ → ℝ) (y y₀ s : ℕ) (hsn : s ≤ n) :
+    karTaylorCoeff m n α y s - karTaylorCoeff m n α y₀ s =
+      ((s + 1 : ℕ) : ℝ) * (m * α (s + 1) * ((y : ℝ) - y₀)) +
+        ∑ i ∈ Finset.Ico (s + 1 + 1) (n + 1 + 1),
+          ((Nat.choose i s * elimG y y₀ (i - s) : ℕ) : ℝ) * (m * α i * ((y : ℝ) - y₀)) := by
+  unfold karTaylorCoeff
+  rw [← mul_sub, ← Finset.sum_sub_distrib]
+  have hsub : Finset.Ico (s + 1) (n + 1 + 1) ⊆ Finset.Icc 1 (n + 1) := by
+    intro i hi
+    rw [Finset.mem_Ico] at hi
+    rw [Finset.mem_Icc]
+    omega
+  rw [← Finset.sum_subset hsub]
+  · rw [Finset.sum_eq_sum_Ico_succ_bot (by omega), mul_add, Finset.mul_sum]
+    congr 1
+    · have h1 : s + 1 - s = 1 := by omega
+      rw [h1, pow_one, pow_one, Nat.choose_succ_self_right]
+      push_cast
+      ring
+    · refine Finset.sum_congr rfl fun i _ => ?_
+      have h := elimG_mul y y₀ (i - s)
+      push_cast
+      linear_combination (-((m : ℝ) * (Nat.choose i s : ℝ) * α i)) * h
+  · intro i hi hni
+    rw [Finset.mem_Icc] at hi
+    rw [Finset.mem_Ico] at hni
+    have hle : i ≤ s := by omega
+    rcases Nat.lt_or_eq_of_le hle with h | h
+    · rw [Nat.choose_eq_zero_of_lt h]
+      simp
+    · subst h
+      simp
+
+/- Bookkeeping for the next step, in full in the notes file: with `u_j = m α_j (y - y_0)` the
 relations of p. 99 are `Y_{j-1}(y) - Y_{j-1}(y_0) = j u_j + Σ_{i>j} C(i, j-1) G_{i-j+1} u_i`,
 `G_t = (y^t - y_0^t)/(y - y_0)`, `|G_t| ≤ t P^(t-1)`, each within `P^(1-j-ρ')` of an integer; a
 downward induction on `j` from `n+1` to `r` gives `N_j u_j = integer + O(c_j P^(1-j-ρ'))` with
 `N_j = j (j+1) ... (n+1)` and `c_j = N_{j+1} + Σ_{i>j} C(i, j-1) (i-j+1) (N_{j+1}/N_i) c_i`,
 whence `c_r ≤ (1 + (n+1)! (n+1) 2^(n+1))^n`. -/
 
-/-- LEAF: Vinogradov 1947 Chapter VI, the elimination in the proof of Lemma 6 p. 99 to 100, from
+/-- PROVED in unit weyl2-elim, was a LEAF: Vinogradov 1947 Chapter VI, the elimination in the
+proof of Lemma 6 p. 99 to 100, from
 "Let `Ω_y` and `Ω_{y_0}` correspond to two such values of `y`" to "there remains one equation of
 the form `D α_r m (y - y_0) = C + O(P^(-r+1-ρ'))`", with `D` and the implied constant explicit.
-HARD. If the regions round the Taylor points of `y` and of `y_0`, `1 ≤ y, y_0 ≤ P`, both contain
+If the regions round the Taylor points of `y` and of `y_0`, `1 ≤ y, y_0 ≤ P`, both contain
 a point that differs from `β` by integers, then `D m α_r (y - y_0)` is within `c' P^(1-r-ρ')` of
 an integer, with `D = (n+1)!/(r-1)!` and `c' = (1 + (n+1)! (n+1) 2^(n+1))^n`. -/
 theorem leaf_karLemma2_elimination (n m P : ℕ) (hn : 1 ≤ n) (hP : 0 < P) (α : ℕ → ℝ) (r : ℕ)
@@ -557,7 +726,123 @@ theorem leaf_karLemma2_elimination (n m P : ℕ) (hn : 1 ≤ n) (hP : 0 < P) (α
     ∃ C : ℤ, |(((n + 1).factorial / (r - 1).factorial : ℕ) : ℝ) * m * α r * ((y : ℝ) - y₀) - C| ≤
       (((1 + (n + 1).factorial * (n + 1) * 2 ^ (n + 1) : ℕ) : ℝ)) ^ n *
         (P : ℝ) ^ (1 - (r : ℝ) - ρ') := by
-  sorry
+  obtain ⟨z, hz⟩ := hmem
+  obtain ⟨z₀, hz₀⟩ := hmem₀
+  unfold karOmega at hz hz₀
+  rw [Set.mem_pi] at hz hz₀
+  have hPpos : (0 : ℝ) < P := by exact_mod_cast hP
+  obtain ⟨K, hKdef⟩ : ∃ K : ℕ, K = (n + 1).factorial * (n + 1) * 2 ^ (n + 1) := ⟨_, rfl⟩
+  have hK1 : (n + 1).factorial ≤ K := by
+    rw [hKdef]
+    calc (n + 1).factorial = (n + 1).factorial * 1 * 1 := by ring
+      _ ≤ (n + 1).factorial * (n + 1) * 2 ^ (n + 1) :=
+        Nat.mul_le_mul (Nat.mul_le_mul le_rfl (by omega)) Nat.one_le_two_pow
+  -- the two boxes give the relations of p. 99
+  have hbox : ∀ s, 1 ≤ s → s ≤ n → ∃ Z : ℤ,
+      |karTaylorCoeff m n α y s - karTaylorCoeff m n α y₀ s - Z| ≤
+        (P : ℝ) ^ (-(s : ℝ) - ρ') := by
+    intro s hs hsn
+    have h1 := hz ⟨s - 1, by omega⟩ (Set.mem_univ _)
+    have h2 := hz₀ ⟨s - 1, by omega⟩ (Set.mem_univ _)
+    have hs' : s - 1 + 1 = s := by omega
+    simp only [hs', Set.mem_Icc] at h1 h2
+    refine ⟨z ⟨s - 1, by omega⟩ - z₀ ⟨s - 1, by omega⟩, ?_⟩
+    push_cast
+    rw [abs_le]
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+  have hrel : ∀ j, r ≤ j → j ≤ n + 1 → ∃ Z : ℤ,
+      |(((n + 1).factorial / (j - 1).factorial : ℕ) : ℝ) * (m * α j * ((y : ℝ) - y₀)) +
+        ∑ i ∈ Finset.Ico (j + 1) (n + 1 + 1),
+          ((Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) *
+              ((i - 1).factorial / j.factorial) : ℕ) : ℝ) *
+            ((((n + 1).factorial / (i - 1).factorial : ℕ) : ℝ) *
+              (m * α i * ((y : ℝ) - y₀))) - Z| ≤
+        (K : ℝ) * (P : ℝ) ^ (1 - (j : ℝ) - ρ') := by
+    intro j hrj hjn
+    obtain ⟨s, rfl⟩ : ∃ s, j = s + 1 := ⟨j - 1, by omega⟩
+    simp only [Nat.add_sub_cancel]
+    obtain ⟨Z, hZ⟩ := hbox s (by omega) (by omega)
+    rw [karTaylorCoeff_sub m n α y y₀ s (by omega)] at hZ
+    refine ⟨((n + 1).factorial / (s + 1).factorial : ℕ) * Z, ?_⟩
+    have hhead := elim_fdiv_succ s (n + 1) (by omega)
+    have hsum : ∑ i ∈ Finset.Ico (s + 1 + 1) (n + 1 + 1),
+          ((Nat.choose i s * elimG y y₀ (i - s) *
+              ((i - 1).factorial / (s + 1).factorial) : ℕ) : ℝ) *
+            ((((n + 1).factorial / (i - 1).factorial : ℕ) : ℝ) *
+              (m * α i * ((y : ℝ) - y₀))) =
+        (((n + 1).factorial / (s + 1).factorial : ℕ) : ℝ) *
+          ∑ i ∈ Finset.Ico (s + 1 + 1) (n + 1 + 1),
+            ((Nat.choose i s * elimG y y₀ (i - s) : ℕ) : ℝ) * (m * α i * ((y : ℝ) - y₀)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [Finset.mem_Ico] at hi
+      have h := elim_fdiv_mul (s + 1) (i - 1) (n + 1) (by omega) (by omega)
+      simp only [Nat.cast_mul]
+      rw [← h]
+      ring
+    have hMnn : (0 : ℝ) ≤ (((n + 1).factorial / (s + 1).factorial : ℕ) : ℝ) := Nat.cast_nonneg _
+    have hfin := elim_abs_scale _ _ _ _ hMnn hZ
+    refine le_trans (le_of_eq ?_) (hfin.trans ?_)
+    · congr 1
+      rw [hsum, ← hhead, Int.cast_mul, Int.cast_natCast]
+      ring
+    · have he : (1 - ((s + 1 : ℕ) : ℝ) - ρ') = -(s : ℝ) - ρ' := by
+        push_cast
+        ring
+      rw [he]
+      refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hPpos.le _)
+      exact_mod_cast (Nat.div_le_self _ _).trans hK1
+  have hb : ∀ j i, r ≤ j → j < i → i ≤ n + 1 →
+      ((Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) *
+          ((i - 1).factorial / j.factorial) : ℕ) : ℝ) * (P : ℝ) ^ (1 - (i : ℝ) - ρ') ≤
+        (K : ℝ) * (P : ℝ) ^ (1 - (j : ℝ) - ρ') := by
+    intro j i hrj hji hin
+    have h1 : Nat.choose i (j - 1) ≤ 2 ^ (n + 1) :=
+      (Nat.choose_le_two_pow i (j - 1)).trans (Nat.pow_le_pow_right (by norm_num) hin)
+    have h2 : elimG y y₀ (i - (j - 1)) ≤ (n + 1) * P ^ (i - j) := by
+      refine (elimG_le y y₀ P _ hyP hy₀P).trans ?_
+      have : i - (j - 1) - 1 = i - j := by omega
+      rw [this]
+      exact Nat.mul_le_mul_right _ (by omega)
+    have h3 : (i - 1).factorial / j.factorial ≤ (n + 1).factorial :=
+      (Nat.div_le_self _ _).trans (Nat.factorial_le (by omega))
+    have hnat : Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) *
+        ((i - 1).factorial / j.factorial) ≤ K * P ^ (i - j) := by
+      calc Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) * ((i - 1).factorial / j.factorial)
+          ≤ 2 ^ (n + 1) * ((n + 1) * P ^ (i - j)) * (n + 1).factorial :=
+            Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
+        _ = K * P ^ (i - j) := by rw [hKdef]; ring
+    have hcast : ((Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) *
+        ((i - 1).factorial / j.factorial) : ℕ) : ℝ) ≤ (K : ℝ) * (P : ℝ) ^ (i - j) := by
+      exact_mod_cast hnat
+    calc ((Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) *
+          ((i - 1).factorial / j.factorial) : ℕ) : ℝ) * (P : ℝ) ^ (1 - (i : ℝ) - ρ')
+        ≤ (K : ℝ) * (P : ℝ) ^ (i - j) * (P : ℝ) ^ (1 - (i : ℝ) - ρ') :=
+          mul_le_mul_of_nonneg_right hcast (Real.rpow_nonneg hPpos.le _)
+      _ = (K : ℝ) * (P : ℝ) ^ (1 - (j : ℝ) - ρ') := by
+        rw [mul_assoc, ← Real.rpow_natCast, ← Real.rpow_add hPpos]
+        congr 2
+        rw [Nat.cast_sub hji.le]
+        ring
+  obtain ⟨C, hC⟩ := elim_tri_geom (n + 1)
+    (fun j => (((n + 1).factorial / (j - 1).factorial : ℕ) : ℝ) * (m * α j * ((y : ℝ) - y₀)))
+    (fun j i => Nat.choose i (j - 1) * elimG y y₀ (i - (j - 1)) *
+      ((i - 1).factorial / j.factorial))
+    (fun j => (P : ℝ) ^ (1 - (j : ℝ) - ρ')) (K : ℝ) (Nat.cast_nonneg _) r hrel hb r le_rfl hr
+  refine ⟨C, ?_⟩
+  have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg _
+  have hfin : (K : ℝ) * (1 + K) ^ (n + 1 - r) ≤
+      (((1 + (n + 1).factorial * (n + 1) * 2 ^ (n + 1) : ℕ) : ℝ)) ^ n := by
+    rw [← hKdef]
+    push_cast
+    calc (K : ℝ) * (1 + K) ^ (n + 1 - r) ≤ (1 + K) * (1 + K) ^ (n + 1 - r) :=
+          mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg (by linarith) _)
+      _ = (1 + (K : ℝ)) ^ (n + 1 - r + 1) := by ring
+      _ ≤ (1 + (K : ℝ)) ^ n := pow_le_pow_right₀ (by linarith) (by omega)
+  have hpos : 0 ≤ (P : ℝ) ^ (1 - (r : ℝ) - ρ') := Real.rpow_nonneg hPpos.le _
+  rw [show (((n + 1).factorial / (r - 1).factorial : ℕ) : ℝ) * m * α r * ((y : ℝ) - y₀) =
+    (((n + 1).factorial / (r - 1).factorial : ℕ) : ℝ) * (m * α r * ((y : ℝ) - y₀)) from by ring]
+  exact hC.trans (mul_le_mul_of_nonneg_right hfin hpos)
 
 private theorem near_int_spacing (M : ℕ) (hM : 0 < M) (a : ℤ) (q : ℕ) (θ : ℝ)
     (hg : Int.gcd a q = 1) (hq : 0 < q) (hθ : |θ| ≤ 1) (d : ℤ) (hd : d ≠ 0)
@@ -1454,3 +1739,4 @@ end LeanLab.ExceptionalSet.U1539.KaracubaSplit
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_parameters
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_count_near_integers
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.leaf_karLemma2_overlap_integral
+#print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.leaf_karLemma2_elimination
