@@ -1,7 +1,11 @@
 /-
 P0093 pages 154 and 168 to 169. Decomposition of the lab's GRH existence statement.
 AI wrote the Lean code. Binary Goldbach is open.
-The circle method error remains a cited input. The Romanov input is proved in SecondMoment111.
+Status 2026-11-29: the circle method error error_bound111 is proved in this file from GRH,
+no cited input remains. linnik1951_decomposed111 depends only on propext, Classical.choice
+and Quot.sound, receipt build/CLOUD-fable1129-S7-Decomp111-labels-axioms.log. It is Linnik's
+conditional theorem under GRH and says nothing about binary Goldbach.
+The Romanov input is proved in SecondMoment111.
 -/
 import LeanLab.Linnik1951.Conventions
 import LeanLab.Perelli1996.Sing
@@ -1127,7 +1131,9 @@ theorem minor_error_split111 (η : ℝ) (hη : 0 < η) (hη1 : η < 1)
   -- minor_error_proved357_up111 of CircleSplit111.
   exact minor_error_proved357_up111 η hη hη1 hT
 
-/-- LEAF. P0093 Section 10, page 168 after equation 10.7.
+/-- Former LEAF, now proved below by the three arc estimates. P0093 Section 10, page 168
+after equation 10.7. Print on page 168 has (ln N / ln 2)^(k-2) (1 - eta)^(k-1); page 154
+prints (ln N / ln 2)^(k-1) (1 - eta)^(k-2) for the same remainder.
 This leaf includes the analytic work of Sections 3 to 10 and Romanov 1940,
 reference 4, used by Lemma 3 on page 162. The geometric exponent is weakened
 from k minus 1 to k minus 2 using zero less than eta less than one. -/
@@ -1396,7 +1402,8 @@ theorem positive_of_error111 {q m s a c : ℝ} (hs : 0 < s) (hac : a < c)
   nlinarith
 
 /-- P0093 pages 154 and 168 to 169. Assembly of the exact lab statement.
-CONDITIONAL only on error_bound111. The main lower bound is proved. -/
+PROVED from the hypothesis GRH: error_bound111 and main_lower111 are both proved in this
+file. The older label CONDITIONAL only on error_bound111 is retired, 2026-11-29. -/
 theorem linnik1951_decomposed111 : GRH → ∃ K, AllLargeEven (LinnikAtMost K) := by
   intro hG
   obtain ⟨C, η, hC, hη, hη1, he⟩ := error_bound111 hG
