@@ -1,6 +1,6 @@
 import LeanLab.HelfgottMajor.CircleResidue669
 import LeanLab.HelfgottMajor.Lemma41Kernel669
-import LeanLab.HelfgottMajor.Lemma41Leaf123
+import LeanLab.HelfgottMajor.Gaussian123Base
 import LeanLab.HelfgottMajor.Norm389
 import LeanLab.Linnik.ExplicitFormula.ZeroSum
 import LeanLab.Linnik.ExplicitFormula.Residues

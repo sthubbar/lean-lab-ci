@@ -144,6 +144,8 @@ theorem abs_sin_fourier (t : ℝ) :
     ring
 
 
+
+
 end LeanLab.HelfgottMajor.PVAbsSinFourier1122
 
 #print axioms LeanLab.HelfgottMajor.PVAbsSinFourier1122.four_sq_sub_one_ne

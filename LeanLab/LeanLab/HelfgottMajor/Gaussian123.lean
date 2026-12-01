@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.Decomp123
+import LeanLab.HelfgottArcs.Statements
 
 /-!
 Absolute convergence of the Gaussian twisted sum in P0014 Theorem 1.1 on page 3.

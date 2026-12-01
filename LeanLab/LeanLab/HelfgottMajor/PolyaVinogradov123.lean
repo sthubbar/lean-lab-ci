@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.PV420Split1122
 import Mathlib
 
 /-!
@@ -24,6 +25,13 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
         2 / π ^ 2 * sqrt q * log q + 4 / π ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q
       else
         1 / (2 * π) * sqrt q * log q + 1 / π * sqrt q * log (log q) + sqrt q := by
-  sorry
+  exact PV420Split1122.polya_vinogradov_4_20 χ hχ hq
 
 end LeanLab.HelfgottMajor.PolyaVinogradov123
+
+namespace LeanLab.HelfgottMajor.PV420Split1122
+
+example : type_of% @polya_vinogradov_4_20 =
+    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+end LeanLab.HelfgottMajor.PV420Split1122

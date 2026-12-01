@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.Prep1121VIBudget
 import LeanLab.HelfgottMajor.Contour457
 import LeanLab.HelfgottMajor.Numerator457
 import LeanLab.HelfgottMajor.LogWeight457
@@ -18,7 +19,10 @@ This leaf retains only the weaker square root bound needed for coefficient 6.01.
 -/
 theorem principal_log_weight_budget :
     sqrt (∫ t : ℝ, ‖principalLogWeight t‖ ^ 2) ≤ 6.01 * sqrt (2 * π) := by
-  sorry
+  have h := (Prep1121VIBudget.log_energy
+    (χ := (1 : DirichletCharacter ℂ 1)) DirichletCharacter.isPrimitive_one_level_one).2
+  simpa only [DirichletCharacter.LFunction_modOne_eq, Nat.cast_one, Real.log_one,
+    zero_add, Contour457.principalLogWeight, logDeriv_apply, mul_comm] using h
 
 /-- The first square energy input with convergence proved independently.
 Only the numerical budget from page 35 remains OPEN.

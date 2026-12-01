@@ -350,6 +350,7 @@ theorem cos_partial_lower (y : ℝ) (n : ℕ) (hn : 1 ≤ n) :
   rw [abs_le]; constructor <;> linarith [hmem.1, hmem.2]
 
 
+
 #print axioms log_calc
 #print axioms cos_partial_lower_Icc
 #print axioms cos_partial_lower

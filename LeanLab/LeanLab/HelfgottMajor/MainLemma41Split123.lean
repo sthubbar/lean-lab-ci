@@ -1,7 +1,8 @@
+import LeanLab.HelfgottMajor.Prep1121VIBudget
 import LeanLab.HelfgottMajor.Prep1121ContourShift
 import LeanLab.HelfgottMajor.CircleResidue669
 import LeanLab.HelfgottMajor.Lemma41Kernel669
-import LeanLab.HelfgottMajor.Lemma41Leaf123
+import LeanLab.HelfgottMajor.Gaussian123Base
 import LeanLab.HelfgottMajor.Norm389
 
 /-!
@@ -80,7 +81,7 @@ theorem vertical_integral_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter �
             DirichletCharacter.LFunction χ (-1 / 2 + τ * Complex.I) *
           contMellin δ (-1 / 2 + τ * Complex.I)‖ ≤
       (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) := by
-  sorry
+  exact Prep1121VIBudget.vertical_integral_bound_of_leaves q χ hχ δ
 
 /-- PROVED. P0014 display 4.5 on page 33: |log t| ≤ (2/3)(t^(-1/2) + t^(1/2)) for t > 0. -/
 theorem abs_log_le (t : ℝ) (ht : 0 < t) :
@@ -253,12 +254,6 @@ theorem lemma_4_1_gaussian_corrected_of_leaves (x : ℝ) (hx : 1 ≤ x) (q : ℕ
       _ ≤ (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) *
             (sqrt x)⁻¹ := mul_le_mul_of_nonneg_right hV hs.le
       _ = _ := by ring
-
-/-- PROVED, by rfl. Match check: the assembly has exactly the type of the sealed leaf
-Lemma41Leaf123.lemma_4_1_gaussian_corrected. -/
-theorem lemma_4_1_gaussian_corrected_of_leaves_type_match :
-    type_of% @lemma_4_1_gaussian_corrected_of_leaves =
-      type_of% @Lemma41Leaf123.lemma_4_1_gaussian_corrected := rfl
 
 end LeanLab.HelfgottMajor.MainLemma41Split123
 

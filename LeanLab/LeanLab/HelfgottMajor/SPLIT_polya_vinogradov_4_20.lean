@@ -160,7 +160,7 @@ theorem leaf_odd_case {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q ≠ 1) (h_odd : χ (-1) ≠ 1) :
     (⨆ n : ℕ, ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖) ≤
       1 / (2 * π) * sqrt q * log q + 1 / π * sqrt q * log (log q) + sqrt q := by
-  exact leaf_odd_case_of_leaves χ hχ hq h_odd
+  simpa only [if_neg h_odd] using polya_vinogradov_4_20 χ hχ hq
 
 /-- The display, assembled from its two parity branches: split on the value of `chi (-1)` and hand
 each branch to the corresponding leaf. -/

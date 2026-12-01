@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.MainLemma41Split123
 import LeanLab.HelfgottMajor.Gaussian123Base
 
 /-!
@@ -44,6 +45,16 @@ theorem lemma_4_1_gaussian_corrected (x : ℝ) (hx : 1 ≤ x) (q : ℕ) [NeZero 
                 DirichletCharacter.LFunction χ 1)) +
           (if q ≠ 1 ∧ χ.Even then ((log x : ℝ) : ℂ) else 0) + c)‖ ≤
         (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) / sqrt x := by
-  sorry
+  exact MainLemma41Split123.lemma_4_1_gaussian_corrected_of_leaves x hx q χ hχ δ T hT
 
 end LeanLab.HelfgottMajor.Lemma41Leaf123
+
+namespace LeanLab.HelfgottMajor.MainLemma41Split123
+
+/-- PROVED, by rfl. Match check: the assembly has exactly the type of the sealed leaf
+Lemma41Leaf123.lemma_4_1_gaussian_corrected. -/
+theorem lemma_4_1_gaussian_corrected_of_leaves_type_match :
+    type_of% @lemma_4_1_gaussian_corrected_of_leaves =
+      type_of% @Lemma41Leaf123.lemma_4_1_gaussian_corrected := rfl
+
+end LeanLab.HelfgottMajor.MainLemma41Split123

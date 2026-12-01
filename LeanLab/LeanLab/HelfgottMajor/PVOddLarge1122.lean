@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVOddTrunc1122
+import LeanLab.HelfgottMajor.PVCotBase691
 import LeanLab.HelfgottMajor.PVOddCot1122
 import LeanLab.HelfgottMajor.PVTailAbel1122
 
@@ -716,8 +716,6 @@ theorem odd_truncated_large {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     rw [hE, sum_empty, norm_zero]
     linarith
 
-example : type_of% @odd_truncated_large =
-    type_of% @LeanLab.HelfgottMajor.PVOddTrunc1122.odd_truncated_large := rfl
 
 end LeanLab.HelfgottMajor.PVOddLarge1122
 

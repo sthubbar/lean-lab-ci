@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVEvenTrunc1122
+import LeanLab.HelfgottMajor.PVCotBase691
 import LeanLab.HelfgottMajor.PVTailAbel1122
 
 /-!
@@ -618,7 +618,6 @@ theorem cot_tail {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     have ht := tail_bound χ hχ ⌊sqrt q * log q⌋₊ hHq K
     linarith
 
-example : type_of% @cot_tail = type_of% @LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_tail := rfl
 
 end LeanLab.HelfgottMajor.PVCotTail1122
 

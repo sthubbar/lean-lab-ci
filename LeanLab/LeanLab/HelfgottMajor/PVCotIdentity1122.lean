@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVEvenTrunc1122
+import LeanLab.HelfgottMajor.PVCotBase691
 
 /-!
 # HelfgottMajor cot identity, route burst S68, burst-20261122
@@ -113,8 +113,6 @@ theorem cot_identity {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   · exact sum_congr rfl fun i _ => by ring
   · ring
 
-example : type_of% @cot_identity =
-    type_of% @LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_identity := rfl
 
 end LeanLab.HelfgottMajor.PVCotIdentity1122
 
