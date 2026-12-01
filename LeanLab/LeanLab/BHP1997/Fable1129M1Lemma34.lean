@@ -104,6 +104,8 @@ theorem leaf_lemma34_base_shift (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
         a x n * (upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) -
           upperRough (k / n) (scaleZ ε x ^ upperC1 ε))) :
     Full52Paper ε c := by
+  apply upD52_gbig_of_wellspaced c
+  intro A hA
   sorry
 
 /-- P0069 page 49, Lemma 34 with the sieve bound `Z^c1`, `Z = 4Y`, in place of `Y^c1`:
