@@ -20,6 +20,7 @@ covers `F(M)^(-c) ≤ |α| ≤ F(M)^C` with `c < 1` and `C < γ - 1`, so the ran
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_leaf_gap_core
+import LeanLab.task3210.FsmPowerSaving
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -277,12 +278,31 @@ theorem leaf_fsm_saving (γ κ B : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2) 
     linarith
   linarith
 
-/-- LEAF: the full exponential sum in the range beyond Theorem 2.  For `1 < γ < 3/2` and
+/-- Empty range case: when `δ ≤ (γ - 1) / 2`, the range `F γ N ^ ((γ - 1) / 2) < |α| ≤ F γ N ^ δ`
+is empty for `N ≥ 2` because `F γ N ≥ 1` there.  Proved. -/
+private theorem leaf_fsm_large_alpha_empty (γ δ : ℝ) (hδ₁ : δ ≤ (γ - 1) / 2) :
+    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,
+      F γ N ^ ((γ - 1) / 2) < |α| → |α| ≤ F γ N ^ δ → False := by
+  refine ⟨2, ?_⟩
+  intro N hN α hlow hhigh
+  have hF1 : 1 ≤ F γ N := by
+    have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+    have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+    have hlogγ : 0 ≤ Real.log (N : ℝ) ^ γ := Real.rpow_nonneg hlog γ
+    show 1 ≤ Real.exp (Real.log (N : ℝ) ^ γ)
+    exact Real.one_le_exp hlogγ
+  have hpow : F γ N ^ δ ≤ F γ N ^ ((γ - 1) / 2) :=
+    Real.rpow_le_rpow_of_exponent_le hF1 (by linarith)
+  linarith
+
+/-- The full exponential sum in the range beyond Theorem 2.  For `1 < γ < 3/2` and
 `0 < δ < 1`, if `F γ N ^ ((γ - 1) / 2) < |α| ≤ F γ N ^ δ` then
 `‖Σ_{N/2 < n ≤ N} e(α F(n))‖ ≤ N ℰ ^ (-1/3) / 8`, uniformly in every sufficiently small `κ`.
 This is the part of the parent that lies outside the range `C < γ - 1` of Theorem 2,
 p. 354, and of Karacuba's Lemma 10, p. 370; it is empty for `δ ≤ (γ - 1) / 2`, and the
-paper's Lemma 9 never uses it.  HARD: an exponential sum estimate for large `α`. -/
+paper's Lemma 9 never uses it.  Closed here from the LEAF `leaf_fsm_power_saving` of
+`LeanLab.task3210.FsmPowerSaving`: the empty case by `leaf_fsm_large_alpha_empty`, the case
+`δ > (γ - 1) / 2` by comparing the saving `N ^ (-ε)` with `ℰ ^ (-1/3) / 8`. -/
 theorem leaf_fsm_large_alpha (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 2)
     (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
     ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
@@ -290,7 +310,79 @@ theorem leaf_fsm_large_alpha (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 / 
         F γ N ^ ((γ - 1) / 2) < |α| → |α| ≤ F γ N ^ δ →
         ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖
           ≤ (N : ℝ) * calE γ κ N ^ (-(1 / 3 : ℝ)) / 8 := by
-  sorry
+  by_cases hle : δ ≤ (γ - 1) / 2
+  · obtain ⟨N₀, hN₀⟩ := leaf_fsm_large_alpha_empty γ δ hle
+    exact ⟨1, one_pos, fun κ _ _ =>
+      ⟨N₀, fun N hN α h₁ h₂ => (hN₀ N hN α h₁ h₂).elim⟩⟩
+  · push_neg at hle
+    obtain ⟨ε, hε, N₁, hN₁⟩ := leaf_fsm_power_saving γ δ hγ₁ hγ₂ hδ₀ hδ₁
+    refine ⟨min 1 (3 * ε / 2), lt_min one_pos (by positivity), fun κ hκ hκle => ?_⟩
+    have hκle' : κ ≤ 3 * ε / 2 := le_trans hκle (min_le_right _ _)
+    refine ⟨N₁ + ⌈Real.exp (max 1 (2 * Real.log 8 / ε))⌉₊ + 2, fun N hN α h₁ h₂ => ?_⟩
+    have hN₁' : N₁ ≤ N := by omega
+    have hNbig : ⌈Real.exp (max 1 (2 * Real.log 8 / ε))⌉₊ ≤ N := by omega
+    have hS := hN₁ N hN₁' α h₁.le h₂
+    have hNpos : (0 : ℝ) < (N : ℝ) := by
+      have hNZ : 0 < N := by omega
+      exact_mod_cast hNZ
+    have hexpN : Real.exp (max 1 (2 * Real.log 8 / ε)) ≤ (N : ℝ) := by
+      have hc : ((⌈Real.exp (max 1 (2 * Real.log 8 / ε))⌉₊ : ℕ) : ℝ) ≤ (N : ℝ) := by
+        exact_mod_cast hNbig
+      have hcl := Nat.le_ceil (Real.exp (max 1 (2 * Real.log 8 / ε)))
+      linarith
+    have hcmp : max 1 (2 * Real.log 8 / ε) ≤ Real.log (N : ℝ) := by
+      rw [← Real.log_exp (max 1 (2 * Real.log 8 / ε))]
+      exact Real.log_le_log (Real.exp_pos _) hexpN
+    have hlogN : 1 ≤ Real.log (N : ℝ) := le_trans (le_max_left _ _) hcmp
+    have hlogN8 : 2 * Real.log 8 / ε ≤ Real.log (N : ℝ) := le_trans (le_max_right _ _) hcmp
+    have hL0 : 0 ≤ Real.log (N : ℝ) ^ (3 - 2 * γ) := Real.rpow_nonneg (by linarith) _
+    have hLle : Real.log (N : ℝ) ^ (3 - 2 * γ) ≤ Real.log (N : ℝ) := by
+      have h := Real.rpow_le_rpow_of_exponent_le hlogN (by linarith : 3 - 2 * γ ≤ 1)
+      rwa [Real.rpow_one] at h
+    have hstep : κ * Real.log (N : ℝ) ^ (3 - 2 * γ) / 3 ≤ ε * Real.log (N : ℝ) / 2 := by
+      have h1 : κ * Real.log (N : ℝ) ^ (3 - 2 * γ) ≤ (3 * ε / 2) * Real.log (N : ℝ) :=
+        mul_le_mul hκle' hLle hL0 (by linarith)
+      nlinarith
+    have hbig : Real.log 8 ≤ ε * Real.log (N : ℝ) / 2 := by
+      have hmul : ε * (2 * Real.log 8 / ε) ≤ ε * Real.log (N : ℝ) :=
+        mul_le_mul_of_nonneg_left hlogN8 hε.le
+      have hsimp : ε * (2 * Real.log 8 / ε) = 2 * Real.log 8 := by
+        field_simp
+      linarith
+    have hkey : Real.log 8 ≤
+        ε * Real.log (N : ℝ) - κ * Real.log (N : ℝ) ^ (3 - 2 * γ) / 3 := by linarith
+    have hexp8 : 8 ≤
+        Real.exp (ε * Real.log (N : ℝ) - κ * Real.log (N : ℝ) ^ (3 - 2 * γ) / 3) := by
+      have h := Real.exp_le_exp.mpr hkey
+      rwa [Real.exp_log (by norm_num : (0 : ℝ) < 8)] at h
+    have hcal : calE γ κ N ^ (-(1 / 3 : ℝ)) =
+        Real.exp (-(κ * Real.log (N : ℝ) ^ (3 - 2 * γ)) / 3) := by
+      unfold calE
+      rw [← Real.exp_mul]
+      congr 1
+      ring
+    have h8 : 8 * Real.exp (Real.log (N : ℝ) - ε * Real.log (N : ℝ))
+        ≤ Real.exp (Real.log (N : ℝ) - κ * Real.log (N : ℝ) ^ (3 - 2 * γ) / 3) := by
+      have h8e : (8 : ℝ) = Real.exp (Real.log 8) := (Real.exp_log (by norm_num)).symm
+      rw [h8e, ← Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      linarith
+    have hLHS : (N : ℝ) ^ (1 - ε) =
+        Real.exp (Real.log (N : ℝ) - ε * Real.log (N : ℝ)) := by
+      rw [Real.rpow_def_of_pos hNpos]
+      congr 1
+      ring
+    have hRHS : (N : ℝ) * calE γ κ N ^ (-(1 / 3 : ℝ)) / 8 =
+        Real.exp (Real.log (N : ℝ) - κ * Real.log (N : ℝ) ^ (3 - 2 * γ) / 3) / 8 := by
+      rw [hcal]
+      nth_rewrite 1 [show (N : ℝ) = Real.exp (Real.log (N : ℝ)) from (Real.exp_log hNpos).symm]
+      rw [← Real.exp_add]
+      have harm : Real.log (N : ℝ) + -(κ * Real.log (N : ℝ) ^ (3 - 2 * γ)) / 3
+          = Real.log (N : ℝ) - κ * Real.log (N : ℝ) ^ (3 - 2 * γ) / 3 := by ring
+      rw [harm]
+    refine le_trans hS ?_
+    rw [hLHS, hRHS, le_div_iff₀ (by norm_num : (0 : ℝ) < 8)]
+    linarith
 
 /-- `leaf_full_sum_minor_arc` from Theorem 2 of the paper, the proved dyadic transport, range comparisons and saving comparison, and the
 large range leaf. -/
