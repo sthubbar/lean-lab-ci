@@ -101,6 +101,10 @@ the Gaussian phi is C1 on the line with bounded derivative, and eta star vanishe
 most 0 with an order two zero at 0. -/
 theorem starWeight_differentiableAt_nonneg :
     ∀ s : ℝ, 0 ≤ s → DifferentiableAt ℝ Task580.starWeight s := by
+  intro s hs
+  have h_etaT2_diff : ∀ z : ℝ, HasDerivAt LeanLab.HelfgottArcs.etaT2 (deriv LeanLab.HelfgottArcs.etaT2 z) z := by
+    intro z
+    exact (differentiableAt_etaT2 z).hasDerivAt
   sorry
 
 /-- eta star at s is at most 64 log 2 squared times 49 s squared, for s nonnegative. -/
