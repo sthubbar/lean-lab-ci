@@ -27,6 +27,21 @@ of at most 56 primes, each listed prime q satisfying q ≤ 10 ^ 270 + 2 * j
 with the difference prime at every index of the sub-block. This is the
 prime list together with the finite offset check for the first sub-block,
 carrying a quarter of the length budget. -/
+-- Attempted method (same family as the verified 10 ^ 20 windows in DtRS1998.Certs20 / W20_1 and the
+-- Pocklington chain in DtRS1998.Task302.Candidates): choose primes q = 10 ^ 270 - d, so that
+--   10 ^ 270 + 2 * j - q = 2 * j + d
+-- is small and its primality is decidable. The reduction of the difference is the only part that
+-- can be stated unconditionally; the rest (a covering set of ≤ 56 offsets d and Pocklington
+-- certificates for the 270-digit primes 10 ^ 270 - d) is not available (see PROGRESS.md). -/
+lemma leaf_reduction {B d j : ℕ} (hd : d ≤ B) : B + 2 * j - (B - d) = 2 * j + d := by
+  have h : B - d ≤ B + 2 * j := by omega
+  have h₂ : B - d + (2 * j + d) = B + 2 * j := by
+    have h₃ : B - d + d = B := by
+      rw [Nat.add_sub_cancel hd]
+    omega
+  rw [Nat.sub_eq_iff_eq_add h] at *
+  <;> omega
+
 theorem leaf_block0 :
     ∃ qs : List ℕ, qs.length ≤ 56 ∧ (∀ q ∈ qs, q.Prime) ∧
       (∀ j : ℕ, j < 125000001 →
