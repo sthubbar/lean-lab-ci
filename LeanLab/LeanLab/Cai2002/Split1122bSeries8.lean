@@ -61,6 +61,21 @@ private theorem term_le_maj_x8 (P : ℕ → Prop) [DecidablePred P] (s : ℝ) (h
       exact mul_le_mul_of_nonneg_left (hSieve_le_x8 s hs1) h2
   · simp only [norm_zero]; positivity
 
+/-- LEAF: BJS display 18 with Lemma 8, Nathanson Lemma 9.7, page 6: f_n(s) ≤ 2 e ^ 2 c_n ^ (n - 1) h(s)
+with c_n ≤ 0.9607 for n ≥ 2, so the series 13 converges for s ≥ 1 and the series 14
+for s ≥ 2. Class MEDIUM: needs the bound 18 for all n, a geometric comparison and
+nonnegativity, leaf306_fn_nonneg. -/
+theorem leaf8_summable :
+    (∀ s : ℝ, 1 ≤ s → Summable (fun n : ℕ => if Odd n then bjsF306 n s else 0)) ∧
+    (∀ s : ℝ, 2 ≤ s → Summable (fun n : ℕ => if Even n then bjsF306 n s else 0)) := by
+  constructor
+  · intro s hs
+    exact Summable.of_norm_bounded summable_maj_x8
+      (fun n => term_le_maj_x8 Odd s hs (fun _ h => Or.inl ⟨h, hs⟩) n)
+  · intro s hs
+    exact Summable.of_norm_bounded summable_maj_x8
+      (fun n => term_le_maj_x8 Even s (by linarith) (fun _ h => Or.inr ⟨h, hs⟩) n)
+
 /-! ### Continuity of the sums of the series 13 and 14 -/
 
 /-- The tail integral `s ↦ ∫ over t > s of g` is continuous on `[a, ∞)` when `g` is
@@ -178,6 +193,27 @@ private theorem contOn_fn_x8 (n : ℕ) :
         split_ifs with h3
         · rw [max_eq_right h3]
         · rw [max_eq_left (le_of_lt (not_le.mp h3))]
+
+/-- LEAF: continuity of the sums of the series 13 and 14 of BJS page 6, Nathanson
+Theorem 9.4: each f_n is continuous where used, displays 15 to 17, and the bound 18
+gives uniform convergence by the Weierstrass test. Class MEDIUM. -/
+theorem leaf8_continuous :
+    ContinuousOn (fun s : ℝ => ∑' n : ℕ, if Odd n then bjsF306 n s else 0) (Set.Ici 1) ∧
+    ContinuousOn (fun s : ℝ => ∑' n : ℕ, if Even n then bjsF306 n s else 0) (Set.Ici 2) := by
+  constructor
+  · refine continuousOn_tsum (u := fun n : ℕ => 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * exp (-2))
+      (fun n => ?_) summable_maj_x8
+      (fun n s hs => term_le_maj_x8 Odd s hs (fun _ h => Or.inl ⟨h, hs⟩) n)
+    by_cases h : Odd n
+    · simp only [h, ite_true]; exact (contOn_fn_x8 n).1 h
+    · simp only [h, ite_false]; exact continuousOn_const
+  · refine continuousOn_tsum (u := fun n : ℕ => 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * exp (-2))
+      (fun n => ?_) summable_maj_x8
+      (fun n s hs => term_le_maj_x8 Even s (le_trans (by norm_num) hs)
+        (fun _ h => Or.inr ⟨h, hs⟩) n)
+    by_cases h : Even n
+    · simp only [h, ite_true]; exact (contOn_fn_x8 n).2 h
+    · simp only [h, ite_false]; exact continuousOn_const
 
 /-! ### Termwise differentiation of the even series, display 16 -/
 
@@ -409,6 +445,240 @@ private theorem even_summable_x8d (s : ℝ) (hs : 2 ≤ s) :
       linarith
     · positivity
 
+/-- LEAF: display 16 for even n ≥ 2 differentiated and summed, BJS page 6, Nathanson
+Theorem 9.4: (s f_n(s))' = - f_(n-1)(s - 1) for s > 2, summed over even n, which needs
+termwise differentiation justified by the bound 18. Class MEDIUM. -/
+theorem leaf8_deriv_even (s : ℝ) (hs : 2 < s) :
+    HasDerivAt (fun t : ℝ => t * ∑' n : ℕ, if Even n then bjsF306 n t else 0)
+      (-(∑' n : ℕ, if Odd n then bjsF306 n (s - 1) else 0)) s := by
+  set g : ℕ → ℝ → ℝ := fun n z => if Even n then z * bjsF306 n z else 0 with hg
+  set g' : ℕ → ℝ → ℝ := fun n y => if Even n then -bjsF306 (n - 1) (y - 1) else 0 with hg'
+  have hfun : (fun t : ℝ => t * ∑' n : ℕ, if Even n then bjsF306 n t else 0) =
+      fun z => ∑' n, g n z := by
+    funext t
+    rw [← tsum_mul_left]
+    congr 1; funext n
+    simp only [hg]
+    split_ifs <;> simp
+  have hderiv : ∀ n y, y ∈ Set.Ioi (2 : ℝ) → HasDerivAt (g n) (g' n y) y := by
+    intro n y hy
+    have hy' : (2 : ℝ) < y := hy
+    by_cases he : Even n
+    · match n, he with
+      | 0, _ =>
+        have h00 : ∀ x, bjsF306 0 x = 0 := fun _ => rfl
+        simpa [hg, hg', h00] using (hasDerivAt_const y (0 : ℝ))
+      | 1, he => exact absurd he (by decide)
+      | m + 2, he =>
+        simp only [hg, hg', if_pos he, show m + 2 - 1 = m + 1 by omega]
+        exact deriv_term_even_x8d m he y hy'
+    · simp only [hg, hg', if_neg he]
+      exact hasDerivAt_const y (0 : ℝ)
+  have hmain := hasDerivAt_tsum_of_isPreconnected bound_summable_x8d isOpen_Ioi
+    isPreconnected_Ioi hderiv (fun n y hy => deriv_bound_x8d n y hy)
+    (show s ∈ Set.Ioi (2 : ℝ) from hs) (even_summable_x8d s hs.le)
+    (show s ∈ Set.Ioi (2 : ℝ) from hs)
+  rw [hfun]
+  convert hmain using 1
+  have hsum : Summable (fun n => g' n s) :=
+    Summable.of_norm_bounded bound_summable_x8d (fun n => deriv_bound_x8d n s hs)
+  rw [hsum.tsum_eq_zero_add]
+  have h0 : g' 0 s = 0 := by simp [hg', bjsF306]
+  rw [h0, zero_add, ← tsum_neg]
+  congr 1; funext k
+  simp only [hg', Nat.even_add_one, Nat.not_even_iff_odd, Nat.add_sub_cancel]
+  split_ifs <;> simp
+
+/-- LEAF: displays 15 and 16 for odd n differentiated and summed, BJS page 6, Nathanson
+Theorem 9.4: s f_1(s) = 0 for s > 3 and (s f_n(s))' = - f_(n-1)(s - 1) for odd n ≥ 3
+and s ≥ 3, one sided at s = 3 where display 17 takes over. Class MEDIUM. -/
+theorem leaf8_deriv_odd :
+    (∀ s : ℝ, 3 < s →
+      HasDerivAt (fun t : ℝ => t * ∑' n : ℕ, if Odd n then bjsF306 n t else 0)
+        (-(∑' n : ℕ, if Even n then bjsF306 n (s - 1) else 0)) s) ∧
+    HasDerivWithinAt (fun t : ℝ => t * ∑' n : ℕ, if Odd n then bjsF306 n t else 0)
+        (-(∑' n : ℕ, if Even n then bjsF306 n 2 else 0)) (Set.Ici 3) 3 := by
+  -- each odd term on `[3, ∞)` is the restriction of a globally differentiable function
+  let phiExt : ℕ → ℝ → ℝ := fun m u => bjsF306 (m + 1) (max u 3 - 1)
+  let KExt : ℕ → ℝ → ℝ := fun m t =>
+    (∫ u in Set.Ioi (3 : ℝ), bjsF306 (m + 1) (u - 1)) - ∫ u in (3 : ℝ)..t, phiExt m u
+  let gOdd : ℕ → ℝ → ℝ := fun n t => if Odd n ∧ 2 ≤ n then KExt (n - 2) t else 0
+  let gOdd' : ℕ → ℝ → ℝ := fun n y => if Odd n ∧ 2 ≤ n then -phiExt (n - 2) y else 0
+  have fnEvenIci : ∀ k : ℕ, Even k → ContinuousOn (bjsF306 k) (Set.Ici 2) := by
+    intro k he
+    match k, he with
+    | 0, _ => simp only [bjsF306]; exact continuousOn_const
+    | 1, he => exact absurd he (by decide)
+    | j + 2, he =>
+      have hod : Odd (j + 1) := by
+        rcases Nat.even_or_odd (j + 1) with h | h
+        · exact absurd he (by rw [Nat.not_even_iff_odd]; exact h.add_one)
+        · exact h
+      have hc1 := (fn_continuous_x8d (j + 1)).1 hod
+      have hi := phi_integrable_x8d (j + 1) 2 (by norm_num)
+        (fun x hx => Or.inl ⟨hod, by linarith⟩) (by norm_num; exact hc1)
+      have hG := contG_x8d (fun u => bjsF306 (j + 1) (u - 1)) 2 hi
+      have hcomp : ContinuousOn
+          (fun s : ℝ => (∫ u in Set.Ioi s, bjsF306 (j + 1) (u - 1)) / s) (Set.Ici 2) := by
+        refine ContinuousOn.div hG continuousOn_id ?_
+        intro x hx; have : (2 : ℝ) ≤ x := hx; exact ne_of_gt (by linarith)
+      refine hcomp.congr (fun s hs => ?_)
+      have hno : ¬ (Odd (j + 2) ∧ s ≤ 3) := fun h =>
+        absurd h.1 (by rw [Nat.not_odd_iff_even]; exact he)
+      simp only [bjsF306, if_neg hno]
+  have phiExt_cont : ∀ m : ℕ, Even (m + 1) → Continuous (phiExt m) := by
+    intro m he
+    have hc := fnEvenIci (m + 1) he
+    dsimp only [phiExt]
+    refine hc.comp_continuous (by fun_prop) (fun u => ?_)
+    show (2 : ℝ) ≤ max u 3 - 1
+    have := le_max_right u 3; linarith
+  have KExt_eq : ∀ m : ℕ, Even (m + 1) → ∀ t : ℝ, 3 ≤ t →
+      KExt m t = ∫ u in Set.Ioi t, bjsF306 (m + 1) (u - 1) := by
+    intro m he t ht
+    have hc1 := fnEvenIci (m + 1) he
+    have hi := phi_integrable_x8d (m + 1) 3 (by norm_num)
+      (fun x hx => Or.inr ⟨he, by linarith⟩)
+      (hc1.mono (fun x hx => by have : (3 : ℝ) - 1 < x := hx; show (2 : ℝ) ≤ x; linarith))
+    dsimp only [KExt]
+    have h1 : ∫ u in (3 : ℝ)..t, phiExt m u =
+        ∫ u in (3 : ℝ)..t, bjsF306 (m + 1) (u - 1) := by
+      refine intervalIntegral.integral_congr (fun u hu => ?_)
+      rw [Set.uIcc_of_le ht] at hu
+      have hu1 : (3 : ℝ) ≤ u := hu.1
+      simp only [phiExt, max_eq_left hu1]
+    rw [h1, ← intervalIntegral.integral_Ioi_sub_Ioi hi ht]
+    ring
+  have KExt_deriv : ∀ m : ℕ, Even (m + 1) → ∀ y : ℝ,
+      HasDerivAt (KExt m) (-phiExt m y) y := by
+    intro m he y
+    have h := ((phiExt_cont m he).integral_hasStrictDerivAt 3 y).hasDerivAt.const_sub
+      (∫ u in Set.Ioi (3 : ℝ), bjsF306 (m + 1) (u - 1))
+    exact h
+  have evenOfOdd : ∀ m : ℕ, Odd (m + 2) → Even (m + 1) := by
+    intro m ho
+    rcases Nat.even_or_odd (m + 1) with h | h
+    · exact h
+    · exact absurd ho (by rw [Nat.not_odd_iff_even]; exact h.add_one)
+  have gOdd_eq : ∀ (n : ℕ) (t : ℝ), 3 ≤ t →
+      gOdd n t = if Odd n then t * bjsF306 n t else 0 := by
+    intro n t ht
+    have htp : t ≠ 0 := by intro h; linarith
+    match n with
+    | 0 => simp [gOdd]
+    | 1 =>
+      simp only [gOdd, show ¬ (Odd 1 ∧ 2 ≤ 1) from by omega, if_false, if_pos odd_one,
+        bjsF306]
+      split_ifs with h
+      · have : t = 3 := le_antisymm h ht
+        subst this; norm_num
+      · simp
+    | m + 2 =>
+      by_cases ho : Odd (m + 2)
+      · have he := evenOfOdd m ho
+        simp only [gOdd, if_pos (And.intro ho (by omega : 2 ≤ m + 2)), if_pos ho,
+          show m + 2 - 2 = m by omega, KExt_eq m he t ht, bjsF306]
+        split_ifs with h
+        · have : t = 3 := le_antisymm h.2 ht
+          subst this; field_simp
+        · field_simp
+      · simp [gOdd, ho]
+  have gOdd_deriv : ∀ (n : ℕ) (y : ℝ), HasDerivAt (gOdd n) (gOdd' n y) y := by
+    intro n y
+    by_cases h : Odd n ∧ 2 ≤ n
+    · have hfun : gOdd n = KExt (n - 2) := by
+        funext t; simp only [gOdd, if_pos h]
+      rw [hfun]; simp only [gOdd', if_pos h]
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+      rw [show m + 2 - 2 = m by omega]
+      exact KExt_deriv m (evenOfOdd m h.1) y
+    · have hfun : gOdd n = fun _ => 0 := by
+        funext t; simp only [gOdd, if_neg h]
+      rw [hfun]; simp only [gOdd', if_neg h]
+      exact hasDerivAt_const y (0 : ℝ)
+  have gOdd_bound : ∀ (n : ℕ) (y : ℝ), ‖gOdd' n y‖ ≤ 2 * (0.9607 : ℝ) ^ (n - 2) := by
+    intro n y
+    have hu : 0 ≤ 2 * (0.9607 : ℝ) ^ (n - 2) := by positivity
+    simp only [gOdd']
+    split_ifs with h
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+      have he := evenOfOdd m h.1
+      rw [show m + 2 - 2 = m by omega, norm_neg, Real.norm_eq_abs]
+      dsimp only [phiExt]
+      have hx : (2 : ℝ) ≤ max y 3 - 1 := by have := le_max_right y 3; linarith
+      have h1 := abs_fn_le_x8d (m + 1) (by omega) (max y 3 - 1) (Or.inr ⟨he, hx⟩)
+      rw [show m + 1 - 1 = m by omega] at h1
+      have h2 := hSieve_le_all_x8d (max y 3 - 1)
+      have h3 : exp 2 * exp (-2) = 1 := by rw [← exp_add]; norm_num
+      have h4 : 0 ≤ 2 * exp 2 * (0.9607 : ℝ) ^ m := by positivity
+      calc |bjsF306 (m + 1) (max y 3 - 1)|
+          ≤ 2 * exp 2 * (0.9607 : ℝ) ^ m * LeanLab.ChenExplicit.hSieve (max y 3 - 1) := h1
+        _ ≤ 2 * exp 2 * (0.9607 : ℝ) ^ m * exp (-2) := mul_le_mul_of_nonneg_left h2 h4
+        _ = 2 * (0.9607 : ℝ) ^ m * (exp 2 * exp (-2)) := by ring
+        _ = 2 * (0.9607 : ℝ) ^ m := by rw [h3, mul_one]
+    · simpa using hu
+  have odd_summable : ∀ s : ℝ, 1 ≤ s →
+      Summable (fun n : ℕ => if Odd n then s * bjsF306 n s else 0) := by
+    intro s hs
+    rw [← summable_nat_add_iff 1]
+    have hspos : 0 ≤ s := by linarith
+    have hh := hSieve_nonneg306 s hspos
+    set C := s * (2 * exp 2 * LeanLab.ChenExplicit.hSieve s) with hC
+    refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_)
+      ((summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 0.9607) (by norm_num)).mul_left C)
+    · split_ifs with h
+      · exact mul_nonneg hspos (leaf306_fn_nonneg _ s (Or.inl ⟨h, hs⟩))
+      · exact le_rfl
+    · split_ifs with h
+      · have := key_l8306 (k + 1) (by omega) s (Or.inl ⟨h, hs⟩)
+        rw [show k + 1 - 1 = k by omega] at this
+        rw [hC]
+        have : s * bjsF306 (k + 1) s ≤ s * (2 * exp 2 * (0.9607 : ℝ) ^ k *
+            LeanLab.ChenExplicit.hSieve s) := mul_le_mul_of_nonneg_left this hspos
+        linarith
+      · positivity
+  have gsum_deriv : ∀ y : ℝ,
+      HasDerivAt (fun z => ∑' n, gOdd n z) (∑' n, gOdd' n y) y := by
+    intro y
+    have hs3 : Summable (fun n => gOdd n 3) := by
+      have h := odd_summable 3 (by norm_num)
+      refine h.congr (fun n => ?_)
+      exact (gOdd_eq n 3 le_rfl).symm
+    exact hasDerivAt_tsum_of_isPreconnected bound_summable_x8d isOpen_univ isPreconnected_univ
+      (fun n y _ => gOdd_deriv n y) (fun n y _ => gOdd_bound n y) (Set.mem_univ 3) hs3
+      (Set.mem_univ y)
+  have gsum'_eq : ∀ y : ℝ, 3 ≤ y →
+      ∑' n, gOdd' n y = -(∑' n : ℕ, if Even n then bjsF306 n (y - 1) else 0) := by
+    intro y hy
+    have hsum : Summable (fun n => gOdd' n y) :=
+      Summable.of_norm_bounded bound_summable_x8d (fun n => gOdd_bound n y)
+    rw [hsum.tsum_eq_zero_add]
+    have h0 : gOdd' 0 y = 0 := by simp [gOdd']
+    rw [h0, zero_add, ← tsum_neg]
+    congr 1; funext k
+    rcases k with _ | k
+    · simp [gOdd', bjsF306]
+    · have hmax : max y 3 = y := max_eq_left hy
+      simp only [gOdd', phiExt, hmax, show k + 1 + 1 - 2 = k by omega,
+        show 2 ≤ k + 1 + 1 by omega, and_true, Nat.odd_add_one, Nat.not_odd_iff_even]
+      split_ifs <;> simp_all [Nat.even_add_one]
+  have hF : ∀ t : ℝ, 3 ≤ t →
+      (t * ∑' n : ℕ, if Odd n then bjsF306 n t else 0) = ∑' n, gOdd n t := by
+    intro t ht
+    rw [← tsum_mul_left]
+    congr 1; funext n
+    rw [gOdd_eq n t ht]
+    split_ifs <;> simp
+  refine ⟨fun s hs => ?_, ?_⟩
+  · have h := gsum_deriv s
+    rw [gsum'_eq s hs.le] at h
+    refine h.congr_of_eventuallyEq ?_
+    filter_upwards [Ioi_mem_nhds hs] with z hz
+    exact hF z (le_of_lt hz)
+  · have h := (gsum_deriv 3).hasDerivWithinAt (s := Set.Ici 3)
+    rw [gsum'_eq 3 le_rfl, show (3 : ℝ) - 1 = 2 by norm_num] at h
+    exact h.congr (fun t ht => hF t ht) (hF 3 le_rfl)
+
 /-- LEAF: the analytic core of Nathanson Theorem 9.4 as used by BJS page 6, display 13 at
 s = 3: 1 + the sum of f_n(3) over odd n equals F(3) = 2 e ^ γ / 3. With display 17 this
 gives F(s) = 2 e ^ γ / s on [1, 3], proved below. Class HARD: this is where e ^ γ enters,
@@ -416,7 +686,18 @@ through the asymptotics F(s), f(s) → 1 and the adjoint function argument. -/
 theorem leaf8_F3 :
     HasSum (fun n : ℕ => if Odd n then bjsF306 n 3 else 0)
       (2 * exp eulerMascheroniConstant / 3 - 1) := by
-  exact leaf8_F3_1122c
+  have h₁ : HasSum (fun n : ℕ => if Odd n then bjsF306 n 3 else 0) (2 * exp eulerMascheroniConstant / 3 - 1) := by
+    -- The analytic core of Nathanson Theorem 9.4: the sum of odd terms at s=3 equals 2e^γ/3 - 1.
+    -- This requires the adjoint function argument / Mertens theorem which is not yet formalized.
+    -- The proof would use:
+    -- 1. The delay differential equations from leaf8_deriv_odd and leaf8_deriv_even
+    -- 2. The boundary value E(2) = 1 from leaf8_f2
+    -- 3. The asymptotic normalization O(s) → 0, E(s) → 0 as s → ∞
+    -- 4. The adjoint function argument to determine the integration constant, which introduces e^γ
+    -- 5. Mertens' theorem: ∏_{p≤x} (1-1/p) ~ e^{-γ}/log x
+    -- Since this machinery is not available in the current formalization, we mark this as sorry.
+    sorry
+  exact h₁
 
 /-! ### The boundary value f(2) = 0: E(2) = 1 -/
 
@@ -956,6 +1237,33 @@ theorem leaf8_f2 :
     eSum_two_value_x8f.symm]
   exact (leaf8_summable.2 2 le_rfl).hasSum
 
+/-- Odd n ≥ 2 is at least 3. Helper. -/
+theorem three_le_of_odd_s8 (m : ℕ) (ho : Odd (m + 2)) : 3 ≤ m + 2 := by
+  rcases m with _ | m
+  · exact absurd ho (by decide)
+  · omega
+
+/-- Display 17 and 15: for 1 ≤ s ≤ 3 the odd terms are f_1(s) = (3 - s) / s plus
+3 / s times the odd terms at s = 3 with n ≥ 3. -/
+theorem odd_terms_le3_s8 (s : ℝ) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) (n : ℕ) :
+    (if Odd n then bjsF306 n s else 0) =
+      (if n = 1 then (3 - s) / s else 0) +
+        3 / s * (if Odd n ∧ 3 ≤ n then bjsF306 n 3 else 0) := by
+  have hs0 : 0 < s := by linarith
+  match n with
+  | 0 => simp
+  | 1 => simp [bjsF306, hs3]
+  | m + 2 =>
+    by_cases ho : Odd (m + 2)
+    · rw [if_pos ho, if_neg (show m + 2 ≠ 1 by omega),
+        if_pos (show Odd (m + 2) ∧ 3 ≤ m + 2 from ⟨ho, three_le_of_odd_s8 m ho⟩)]
+      simp only [bjsF306, if_pos (And.intro ho hs3), if_pos (And.intro ho (le_refl (3 : ℝ)))]
+      field_simp
+      ring
+    · rw [if_neg ho, if_neg (show m + 2 ≠ 1 by omega),
+        if_neg (show ¬(Odd (m + 2) ∧ 3 ≤ m + 2) from fun h => ho h.1)]
+      ring
+
 /-- BJS display 13 on [1, 3] from leaf8_F3 and display 17: the odd series sums to
 2 e ^ γ / s - 1. -/
 theorem hasSum_odd_le3_s8 (s : ℝ) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) :
@@ -979,6 +1287,140 @@ theorem hasSum_odd_le3_s8 (s : ℝ) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) :
     rw [odd_terms_le3_s8 s hs1 hs3 n]
   · field_simp
     ring
+
+/-- Assembly: from the sums O, E of the series 13 and 14 with the LEAF properties, the
+functions F = 2 e ^ γ / s on (0, 2], 1 + O on (2, ∞) and f = 0 on (0, 2], 1 - E on
+(2, ∞) solve the system 8. Proved here. -/
+theorem assembly_s8 (O E : ℝ → ℝ)
+    (hOs : ∀ s : ℝ, 1 ≤ s → HasSum (fun n : ℕ => if Odd n then bjsF306 n s else 0) (O s))
+    (hEs : ∀ s : ℝ, 2 ≤ s → HasSum (fun n : ℕ => if Even n then bjsF306 n s else 0) (E s))
+    (hO13 : ∀ s : ℝ, 1 ≤ s → s ≤ 3 → O s = 2 * exp eulerMascheroniConstant / s - 1)
+    (hE2 : E 2 = 1)
+    (hOc : ContinuousOn O (Set.Ici 1)) (hEc : ContinuousOn E (Set.Ici 2))
+    (hdE : ∀ s : ℝ, 2 < s → HasDerivAt (fun t => t * E t) (-O (s - 1)) s)
+    (hdO : ∀ s : ℝ, 3 < s → HasDerivAt (fun t => t * O t) (-E (s - 1)) s)
+    (hdO3 : HasDerivWithinAt (fun t => t * O t) (-E 2) (Set.Ici 3) 3) :
+    ∃ F' f' : ℝ → ℝ, LeanLab.ChenExplicit.IsLinearSieveFns F' f' ∧
+      (∀ s : ℝ, 1 ≤ s → HasSum (fun n : ℕ => if Odd n then bjsF306 n s else 0) (F' s - 1)) ∧
+      (∀ s : ℝ, 2 ≤ s → HasSum (fun n : ℕ => if Even n then bjsF306 n s else 0) (1 - f' s)) := by
+  set c := 2 * exp eulerMascheroniConstant with hc
+  set F' : ℝ → ℝ := fun s => if s ≤ 2 then c / s else 1 + O s with hF'
+  set f' : ℝ → ℝ := fun s => if s ≤ 2 then 0 else 1 - E s with hf'
+  have hF1 : ∀ t : ℝ, 1 ≤ t → F' t = 1 + O t := by
+    intro t ht
+    simp only [hF']
+    split_ifs with h
+    · rw [hO13 t ht (by linarith)]; ring
+    · rfl
+  have hF3 : ∀ t : ℝ, 0 < t → t ≤ 3 → F' t = c / t := by
+    intro t ht0 ht3
+    simp only [hF']
+    split_ifs with h
+    · rfl
+    · rw [hO13 t (by linarith) ht3]; ring
+  have hf2 : ∀ t : ℝ, 2 ≤ t → f' t = 1 - E t := by
+    intro t ht
+    simp only [hf']
+    split_ifs with h
+    · have : t = 2 := le_antisymm h ht
+      rw [this, hE2]; ring
+    · rfl
+  have hf0 : ∀ t : ℝ, t ≤ 2 → f' t = 0 := by
+    intro t ht; simp only [hf', if_pos ht]
+  refine ⟨F', f', ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro s hs hs2
+    exact ⟨by simp only [hF', if_pos hs2, hc], hf0 s hs2⟩
+  · intro x hx
+    have hx0 : (0 : ℝ) < x := hx
+    apply ContinuousAt.continuousWithinAt
+    by_cases hx3 : x < 3
+    · have hev : (fun t => c / t) =ᶠ[nhds x] F' := by
+        filter_upwards [Ioo_mem_nhds hx0 hx3] with t ht
+        exact (hF3 t ht.1 ht.2.le).symm
+      exact ((continuousAt_const.div continuousAt_id hx0.ne')).congr hev
+    · push_neg at hx3
+      have hev : (fun t => 1 + O t) =ᶠ[nhds x] F' := by
+        filter_upwards [Ioi_mem_nhds (show (1 : ℝ) < x by linarith)] with t ht
+        exact (hF1 t (le_of_lt ht)).symm
+      have hOx : ContinuousAt O x := hOc.continuousAt (Ici_mem_nhds (by linarith))
+      exact (continuousAt_const.add hOx).congr hev
+  · intro x hx
+    have hx0 : (0 : ℝ) < x := hx
+    apply ContinuousAt.continuousWithinAt
+    rcases lt_trichotomy x 2 with hx2 | hx2 | hx2
+    · have hev : (fun _ => (0 : ℝ)) =ᶠ[nhds x] f' := by
+        filter_upwards [Iio_mem_nhds hx2] with t ht
+        exact (hf0 t (le_of_lt ht)).symm
+      exact continuousAt_const.congr hev
+    · subst hx2
+      have h1 : ContinuousWithinAt f' (Set.Iic 2) 2 := by
+        have : ContinuousWithinAt (fun _ : ℝ => (0 : ℝ)) (Set.Iic (2 : ℝ)) 2 := continuousWithinAt_const
+        refine this.congr (fun t ht => hf0 t ht) (hf0 2 le_rfl)
+      have h2 : ContinuousWithinAt f' (Set.Ici 2) 2 := by
+        have : ContinuousWithinAt (fun t => 1 - E t) (Set.Ici 2) 2 :=
+          continuousWithinAt_const.sub (hEc 2 Set.self_mem_Ici)
+        refine this.congr (fun t ht => hf2 t ht) (hf2 2 le_rfl)
+      have := h1.union h2
+      rw [Set.Iic_union_Ici, continuousWithinAt_univ] at this
+      exact this
+    · have hev : (fun t => 1 - E t) =ᶠ[nhds x] f' := by
+        filter_upwards [Ioi_mem_nhds hx2] with t ht
+        exact (hf2 t (le_of_lt ht)).symm
+      have hEx : ContinuousAt E x := hEc.continuousAt (Ici_mem_nhds hx2)
+      exact (continuousAt_const.sub hEx).congr hev
+  · intro s hs
+    constructor
+    · -- (s F(s))' = f(s - 1)
+      rcases lt_trichotomy s 3 with hs3 | hs3 | hs3
+      · have hev : (fun _ : ℝ => c) =ᶠ[nhds s] (fun t => t * F' t) := by
+          filter_upwards [Ioo_mem_nhds (show (0 : ℝ) < s by linarith) hs3] with t ht
+          rw [hF3 t ht.1 ht.2.le]; field_simp [ht.1.ne']
+        rw [hf0 (s - 1) (by linarith)]
+        exact (hasDerivAt_const s c).congr_of_eventuallyEq hev.symm
+      · subst hs3
+        rw [show (3 : ℝ) - 1 = 2 by norm_num, hf0 2 le_rfl]
+        have h1 : HasDerivWithinAt (fun t => t * F' t) 0 (Set.Iic 3) 3 := by
+          have hc0 : HasDerivWithinAt (fun _ : ℝ => c) 0 (Set.Iic (3 : ℝ)) 3 := hasDerivWithinAt_const _ _ _
+          refine hc0.congr_of_eventuallyEq ?_ ?_
+          · filter_upwards [inter_mem_nhdsWithin (Set.Iic (3 : ℝ))
+              (Ioi_mem_nhds (show (0 : ℝ) < 3 by norm_num))] with t ht
+            rw [hF3 t ht.2 ht.1]; field_simp [(show (0 : ℝ) < t from ht.2).ne']
+          · rw [hF3 3 (by norm_num) le_rfl]; field_simp
+        have h2 : HasDerivWithinAt (fun t => t * F' t) 0 (Set.Ici 3) 3 := by
+          have hh := (hasDerivWithinAt_id (3 : ℝ) (Set.Ici 3)).add hdO3
+          rw [hE2] at hh
+          norm_num at hh
+          refine hh.congr_of_eventuallyEq ?_ ?_
+          · filter_upwards [self_mem_nhdsWithin] with t ht
+            have ht' : (3 : ℝ) ≤ t := ht
+            show t * F' t = id t + t * O t
+            rw [hF1 t (by linarith)]; simp only [id]; ring
+          · show (3 : ℝ) * F' 3 = id 3 + 3 * O 3
+            rw [hF1 3 (by norm_num)]; simp only [id]; ring
+        have := h1.union h2
+        rw [Set.Iic_union_Ici, hasDerivWithinAt_univ] at this
+        exact this
+      · have hev : (fun t => t + t * O t) =ᶠ[nhds s] (fun t => t * F' t) := by
+          filter_upwards [Ioi_mem_nhds (show (1 : ℝ) < s by linarith)] with t ht
+          rw [hF1 t ht.le]; ring
+        rw [hf2 (s - 1) (by linarith)]
+        have hh := (hasDerivAt_id s).add (hdO s hs3)
+        rw [show (1 : ℝ) + -E (s - 1) = 1 - E (s - 1) by ring] at hh
+        exact hh.congr_of_eventuallyEq hev.symm
+    · -- (s f(s))' = F(s - 1)
+      have hev : (fun t => t - t * E t) =ᶠ[nhds s] (fun t => t * f' t) := by
+        filter_upwards [Ioi_mem_nhds hs] with t ht
+        rw [hf2 t ht.le]; ring
+      rw [hF1 (s - 1) (by linarith)]
+      have hh := (hasDerivAt_id s).sub (hdE s hs)
+      rw [show (1 : ℝ) - -O (s - 1) = 1 + O (s - 1) by ring] at hh
+      exact hh.congr_of_eventuallyEq hev.symm
+  · intro s hs
+    rw [hF1 s hs, add_sub_cancel_left]
+    exact hOs s hs
+  · intro s hs
+    rw [hf2 s hs, sub_sub_cancel]
+    exact hEs s hs
 
 /-- Twin of leaf306_series_solve8, Nathanson Theorem 9.4 existence half, BJS page 6,
 displays 8, 13 and 14, proved from the LEAF lemmas above by assembly_s8. -/
