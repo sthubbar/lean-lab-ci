@@ -1329,6 +1329,587 @@ theorem window_mid_of_leaves {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : Zero
 
 end R0J11
 
+
+
+/-! ## Caps past `31/10` and `16/5`, and the exact reciprocal mass of a `x 1` slab
+
+Wu 2004 Lemma 5.2 page 26.  The three coordinate slabs used by the `r0j13` middle window
+carry uniform caps on `omega`, and their reciprocal masses are exact. -/
+
+/-- `omega` is at most `5627573/10000000` from `31/10` on. -/
+private theorem cap_5627573 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (31 / 10 : ℝ) ≤ u) :
+    ω u ≤ (5627573 / 10000000 : ℝ) := by
+  rcases le_total u (78 / 25 : ℝ) with h | h
+  · exact (slab_6 hω ⟨hu, h⟩).trans (by norm_num)
+  rcases le_total u (157 / 50 : ℝ) with h2 | h2
+  · exact (slab_7 hω ⟨h, h2⟩).trans (by norm_num)
+  exact (cap_5624 hω (by linarith)).trans (by norm_num)
+
+/-- `omega` is at most `5618/10000` from `16/5` on. -/
+private theorem cap_5618_from {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (16 / 5 : ℝ) ≤ u) : ω u ≤ (5618 / 10000 : ℝ) := by
+  rcases le_total u (161/50 : ℝ) with h1 | h1
+  · exact (slab_11 hω ⟨hu, h1⟩).trans (by norm_num)
+  rcases le_total u (81/25 : ℝ) with h2 | h2
+  · exact (slab_12 hω ⟨h1, h2⟩).trans (by norm_num)
+  rcases le_total u (163/50 : ℝ) with h3 | h3
+  · exact (slab_13 hω ⟨h2, h3⟩).trans (by norm_num)
+  rcases le_total u (82/25 : ℝ) with h4 | h4
+  · exact (slab_14 hω ⟨h3, h4⟩).trans (by norm_num)
+  rcases le_total u (33/10 : ℝ) with h5 | h5
+  · exact (slab_15 hω ⟨h4, h5⟩).trans (by norm_num)
+  rcases le_total u (83/25 : ℝ) with h6 | h6
+  · exact (slab_16 hω ⟨h5, h6⟩).trans (by norm_num)
+  rcases le_total u (167/50 : ℝ) with h7 | h7
+  · exact (slab_17 hω ⟨h6, h7⟩).trans (by norm_num)
+  rcases le_total u (84/25 : ℝ) with h8 | h8
+  · exact (slab_18 hω ⟨h7, h8⟩).trans (by norm_num)
+  rcases le_total u (169/50 : ℝ) with h9 | h9
+  · exact (slab_19 hω ⟨h8, h9⟩).trans (by norm_num)
+  rcases le_total u (17/5 : ℝ) with h10 | h10
+  · exact (slab_20 hω ⟨h9, h10⟩).trans (by norm_num)
+  rcases le_total u (171/50 : ℝ) with h11 | h11
+  · exact (slab_21 hω ⟨h10, h11⟩).trans (by norm_num)
+  rcases le_total u (86/25 : ℝ) with h12 | h12
+  · exact (slab_22 hω ⟨h11, h12⟩).trans (by norm_num)
+  rcases le_total u (173/50 : ℝ) with h13 | h13
+  · exact (slab_23 hω ⟨h12, h13⟩).trans (by norm_num)
+  rcases le_total u (87/25 : ℝ) with h14 | h14
+  · exact (slab_24 hω ⟨h13, h14⟩).trans (by norm_num)
+  rcases le_total u (7/2 : ℝ) with h15 | h15
+  · exact (slab_25 hω ⟨h14, h15⟩).trans (by norm_num)
+  · exact (buchstab_le_5618 hω (by linarith [h15])).trans (by norm_num)
+
+/-- The exact reciprocal mass of a slab in the second coordinate of a positive box. -/
+private theorem band_mass3 (lo hi : Fin 3 → ℝ) (hlo : ∀ j, 0 < lo j) (hle : ∀ j, lo j ≤ hi j)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hla : lo 1 ≤ a) (hbh : b ≤ hi 1) :
+    (∫ x in Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j)),
+      {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b}.indicator
+        (fun x : Fin 3 → ℝ => ((∏ j, x j) * x 1)⁻¹) x)
+      = Real.log (hi 0 / lo 0) * (a⁻¹ - b⁻¹) * Real.log (hi 2 / lo 2) := by
+  classical
+  have hboxm : MeasurableSet (Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))) :=
+    MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
+  have hSm : MeasurableSet {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b} :=
+    measurableSet_Icc.preimage (measurable_pi_apply 1)
+  set g : (j : Fin 3) → ℝ → ℝ := fun j y =>
+    (Set.Icc (if j = 1 then a else lo j) (if j = 1 then b else hi j)).indicator
+      (fun y => if j = 1 then (y * y)⁻¹ else y⁻¹) y with hg
+  have hfac : ∀ x : Fin 3 → ℝ, (∏ j, g j (x j)) =
+      ((Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))) ∩
+        {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b}).indicator
+        (fun x : Fin 3 → ℝ => ((∏ j, x j) * x 1)⁻¹) x := by
+    intro x
+    by_cases hx : x ∈ (Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))) ∩
+        {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b}
+    · rw [Set.indicator_of_mem hx]
+      obtain ⟨hxb, hxs⟩ := hx
+      have hxj : ∀ j : Fin 3, x j ∈ Set.Icc (lo j) (hi j) := fun j => hxb j (Set.mem_univ j)
+      have hgx : ∀ j : Fin 3, g j (x j) = if j = 1 then (x j * x j)⁻¹ else (x j)⁻¹ := by
+        intro j
+        by_cases hj : j = 1
+        · subst hj
+          have h' := Set.indicator_of_mem (s := Set.Icc a b)
+            (f := fun y : ℝ => (y * y)⁻¹) hxs (a := x 1)
+          simpa [hg] using h'
+        · have h' := Set.indicator_of_mem (s := Set.Icc (lo j) (hi j))
+            (f := fun y : ℝ => y⁻¹) (hxj j) (a := x j)
+          simpa [hg, hj] using h'
+      rw [Finset.prod_congr rfl (fun j _ => hgx j), Fin.prod_univ_three]
+      simp only [show ((0 : Fin 3) = 1) = False by decide,
+        show ((1 : Fin 3) = 1) = True by decide,
+        show ((2 : Fin 3) = 1) = False by decide, if_true, if_false]
+      have h0 : x 0 ≠ 0 := (hlo 0).trans_le (hxj 0).1 |>.ne'
+      have h1 : x 1 ≠ 0 := (ha.trans_le hxs.1).ne'
+      have h2 : x 2 ≠ 0 := (hlo 2).trans_le (hxj 2).1 |>.ne'
+      rw [Fin.prod_univ_three (f := fun j : Fin 3 => x j)]
+      field_simp
+      try ring
+    · rw [Set.indicator_of_notMem hx]
+      by_cases hxb : x ∈ Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))
+      · refine Finset.prod_eq_zero (Finset.mem_univ 1) ?_
+        have h' := Set.indicator_of_notMem (s := Set.Icc a b)
+          (f := fun y : ℝ => (y * y)⁻¹) (fun hc => hx ⟨hxb, hc⟩) (a := x 1)
+        simpa [hg] using h'
+      · rw [Set.mem_univ_pi] at hxb
+        obtain ⟨j, hj⟩ := not_forall.mp hxb
+        refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
+        by_cases hj1 : j = 1
+        · subst hj1
+          have h' := Set.indicator_of_notMem (s := Set.Icc a b)
+            (f := fun y : ℝ => (y * y)⁻¹)
+            (fun hc => hj ⟨hla.trans hc.1, hc.2.trans hbh⟩) (a := x 1)
+          simpa [hg] using h'
+        · have h' := Set.indicator_of_notMem (s := Set.Icc (lo j) (hi j))
+            (f := fun y : ℝ => y⁻¹) hj (a := x j)
+          simpa [hg, hj1] using h'
+  have e0 : (∫ y : ℝ, g 0 y) = Real.log (hi 0 / lo 0) := by
+    rw [hg]
+    simp only [show ((0 : Fin 3) = 1) = False by decide, if_false]
+    rw [MeasureTheory.integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (hle 0),
+      integral_inv_of_pos (hlo 0) ((hlo 0).trans_le (hle 0))]
+  have e1 : (∫ y : ℝ, g 1 y) = a⁻¹ - b⁻¹ := by
+    rw [hg]
+    simp only [show ((1 : Fin 3) = 1) = True by decide, if_true]
+    rw [MeasureTheory.integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le hab]
+    exact inv_sq_interval ha hab
+  have e2 : (∫ y : ℝ, g 2 y) = Real.log (hi 2 / lo 2) := by
+    rw [hg]
+    simp only [show ((2 : Fin 3) = 1) = False by decide, if_false]
+    rw [MeasureTheory.integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (hle 2),
+      integral_inv_of_pos (hlo 2) ((hlo 2).trans_le (hle 2))]
+  have hmass : (∫ x in (Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))) ∩
+        {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b},
+        ((∏ j, x j) * x 1)⁻¹) = Real.log (hi 0 / lo 0) * (a⁻¹ - b⁻¹) * Real.log (hi 2 / lo 2) := by
+    have hstep : (∫ x in (Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))) ∩
+          {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b}, ((∏ j, x j) * x 1)⁻¹)
+        = ∫ x : Fin 3 → ℝ, ∏ j, g j (x j) := by
+      rw [← MeasureTheory.integral_indicator (hboxm.inter hSm)]
+      apply MeasureTheory.integral_congr_ae
+      filter_upwards with x
+      exact (hfac x).symm
+    rw [hstep, MeasureTheory.volume_pi, MeasureTheory.integral_fintype_prod_eq_prod g,
+      Fin.prod_univ_three, e0, e1, e2]
+  have hfin : (∫ x in Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j)),
+      {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b}.indicator
+        (fun x : Fin 3 → ℝ => ((∏ j, x j) * x 1)⁻¹) x)
+      = ∫ x in (Set.univ.pi (fun j : Fin 3 => Set.Icc (lo j) (hi j))) ∩
+          {y : Fin 3 → ℝ | y 1 ∈ Set.Icc a b}, ((∏ j, x j) * x 1)⁻¹ := by
+    rw [MeasureTheory.integral_indicator hSm,
+      MeasureTheory.Measure.restrict_restrict hSm, Set.inter_comm]
+  rw [hfin, hmass]
+
+/-! ## The twelve band bound of the `r0j13` first middle sub window
+
+On the separated box of `r0j13` the kernel argument at a point is at least `t / x 1 - 1` with
+`t = 419 / 200 - 100 / 353 - 5 / 11 = 1053977 / 776600`.  The inverse sub windows of `x 1` below
+are cut at the argument thresholds `16/5, 159/50, ..., 3`, carry the caps `5618/10000` up to
+`1411/2500`, and the top sub window carries `566/1000`.  Wu 2004 Lemma 5.2 page 26, D2,13. -/
+
+/-- `omega` is at most `5618/10000` from `16/5` on. -/
+private theorem m1_cap_32 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (32 / 10 : ℝ) ≤ u) : ω u ≤ (5618 / 10000 : ℝ) := by
+  by_cases h : u ≤ (7 / 2 : ℝ)
+  · rcases le_total u (161 / 50 : ℝ) with h1 | h1
+    · exact (slab_11 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (81 / 25 : ℝ) with h1 | h1
+    · exact (slab_12 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (163 / 50 : ℝ) with h1 | h1
+    · exact (slab_13 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (82 / 25 : ℝ) with h1 | h1
+    · exact (slab_14 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (33 / 10 : ℝ) with h1 | h1
+    · exact (slab_15 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (83 / 25 : ℝ) with h1 | h1
+    · exact (slab_16 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (167 / 50 : ℝ) with h1 | h1
+    · exact (slab_17 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (84 / 25 : ℝ) with h1 | h1
+    · exact (slab_18 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (169 / 50 : ℝ) with h1 | h1
+    · exact (slab_19 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (17 / 5 : ℝ) with h1 | h1
+    · exact (slab_20 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (171 / 50 : ℝ) with h1 | h1
+    · exact (slab_21 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (86 / 25 : ℝ) with h1 | h1
+    · exact (slab_22 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (173 / 50 : ℝ) with h1 | h1
+    · exact (slab_23 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    rcases le_total u (87 / 25 : ℝ) with h1 | h1
+    · exact (slab_24 hω ⟨by linarith, h1⟩).trans (by norm_num)
+    · exact (slab_25 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact buchstab_le_5618 hω (le_of_not_ge h)
+
+/-- `omega` is at most `5619333 / 10000000` from `159 / 50` on. -/
+private theorem m1_cap_318 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (159 / 50 : ℝ) ≤ u) : ω u ≤ (5619333 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (16 / 5 : ℝ)
+  · exact (slab_10 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_32 hω (by linarith)).trans (by norm_num)
+
+/-- `omega` is at most `562106 / 1000000` from `79 / 25` on. -/
+private theorem m1_cap_316 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (79 / 25 : ℝ) ≤ u) : ω u ≤ (562106 / 1000000 : ℝ) := by
+  by_cases h : u ≤ (159 / 50 : ℝ)
+  · exact (slab_9 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_318 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `2811499 / 5000000` from `157 / 50` on. -/
+private theorem m1_cap_314 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (157 / 50 : ℝ) ≤ u) : ω u ≤ (2811499 / 5000000 : ℝ) := by
+  by_cases h : u ≤ (79 / 25 : ℝ)
+  · exact (slab_8 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_316 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `5625163 / 10000000` from `78 / 25` on. -/
+private theorem m1_cap_312 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (78 / 25 : ℝ) ≤ u) : ω u ≤ (5625163 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (157 / 50 : ℝ)
+  · exact (slab_7 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_314 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `5627573 / 10000000` from `31 / 10` on. -/
+private theorem m1_cap_31 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (31 / 10 : ℝ) ≤ u) : ω u ≤ (5627573 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (78 / 25 : ℝ)
+  · exact (slab_6 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_312 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `5630247 / 10000000` from `77 / 25` on. -/
+private theorem m1_cap_308 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (77 / 25 : ℝ) ≤ u) : ω u ≤ (5630247 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (31 / 10 : ℝ)
+  · exact (slab_5 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_31 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `5633204 / 10000000` from `153 / 50` on. -/
+private theorem m1_cap_306 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (153 / 50 : ℝ) ≤ u) : ω u ≤ (5633204 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (77 / 25 : ℝ)
+  · exact (slab_4 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_308 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `5636466 / 10000000` from `76 / 25` on. -/
+private theorem m1_cap_304 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (76 / 25 : ℝ) ≤ u) : ω u ≤ (5636466 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (153 / 50 : ℝ)
+  · exact (slab_3 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_306 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `5640057 / 10000000` from `151 / 50` on. -/
+private theorem m1_cap_302 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (151 / 50 : ℝ) ≤ u) : ω u ≤ (5640057 / 10000000 : ℝ) := by
+  by_cases h : u ≤ (76 / 25 : ℝ)
+  · exact (slab_2 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_304 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `1411 / 2500` from `3` on. -/
+private theorem m1_cap_30 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (3 : ℝ) ≤ u) : ω u ≤ (1411 / 2500 : ℝ) := by
+  by_cases h : u ≤ (151 / 50 : ℝ)
+  · exact (slab_1 hω ⟨by linarith, h⟩).trans (by norm_num)
+  · exact (m1_cap_302 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- `omega` is at most `566/1000` from `22799333/7766000` on, from the formula on `2` to `3`. -/
+private theorem m1_cap_top {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ}
+    (hu : (22799333 / 7766000 : ℝ) ≤ u) : ω u ≤ (566 / 1000 : ℝ) := by
+  by_cases h : u ≤ 3
+  · exact cap_of_tangent hω (a := (22799333 / 7766000 : ℝ)) (b := 3) (c := (566 / 1000 : ℝ))
+      (L := (6932 / 10000 : ℝ)) (s := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+      (by rw [show (3 : ℝ) - 1 = 2 from by norm_num]; exact sharp_tail_log_certificates.1)
+      (by norm_num) (by norm_num) ⟨hu, h⟩
+  · exact (buchstab_le_5644 hω (le_of_not_ge h)).trans (by norm_num)
+
+/-- The twelve band bound of the `r0j13` first middle sub window. -/
+private theorem m1_band_le {ω : ℝ → ℝ} (hω : IsBuchstab ω) {φ : ℝ}
+    (hφ : (419 / 200 : ℝ) ≤ φ) {L0 L2 : ℝ}
+    (hL0 : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) ≤ L0)
+    (hL2 : Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) ≤ L2) :
+    buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ ≤
+      L0 * L2 * (29174552854 / 82341953125 : ℝ) := by
+  classical
+  have hlo : ∀ j : Fin 3, (0 : ℝ) < (r0j13_lo j : ℝ) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo]
+  have hle : ∀ j : Fin 3, ((r0j13_lo j : ℝ)) ≤ ((r0j13_hi j : ℝ)) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo, r0j13_hi]
+  have hsep : ∀ i j : Fin 3, i < j → ((r0j13_hi i : ℝ)) ≤ ((r0j13_lo j : ℝ)) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [r0j13_lo, r0j13_hi] <;> norm_num
+  have hbox : domain (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) =
+      Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) := by
+    rw [domain_eq_box_of_separated _ _ hsep]
+    ext x
+    exact ⟨fun h j _ => ⟨h.1 j, h.2 j⟩,
+      fun h => ⟨fun j => (h j (Set.mem_univ j)).1, fun j => (h j (Set.mem_univ j)).2⟩⟩
+  set bb : Fin 13 → ℝ := ![100/353, 1053977/3261720, 1053977/3246188, 1053977/3230656, 1053977/3215124, 1053977/3199592, 1053977/3184060, 1053977/3168528, 1053977/3152996, 1053977/3137464, 1053977/3121932, 1053977/3106400, 10/29] with hbb
+  set Cc : Fin 12 → ℝ := ![5618/10000, 5619333/10000000, 562106/1000000, 2811499/5000000, 5625163/10000000, 5627573/10000000, 5630247/10000000, 5633204/10000000, 5636466/10000000, 5640057/10000000, 1411/2500, 566/1000] with hCc
+  set box : Set (Fin 3 → ℝ) :=
+    Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) with hbox'
+  set Kk : (Fin 3 → ℝ) → ℝ := fun x => ((∏ j, x j) * x 1)⁻¹ with hKk
+  set ff : (Fin 3 → ℝ) → ℝ :=
+    fun x => ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1) with hff
+  set Ss : Fin 12 → Set (Fin 3 → ℝ) :=
+    fun j => {y : Fin 3 → ℝ | y 1 ∈ Set.Icc (bb j.castSucc) (bb j.succ)} with hSs
+  have hbb0 : bb (0 : Fin 13) = (100 / 353 : ℝ) := by rw [hbb]; norm_num
+  have hbb12 : bb (⟨12, by norm_num⟩ : Fin 13) = (10 / 29 : ℝ) := by rw [hbb]; norm_num
+  have hbbpos : ∀ j : Fin 13, 0 < bb j := by
+    intro j; fin_cases j <;> norm_num [hbb]
+  have hbbstep : ∀ j : Fin 12, bb j.castSucc ≤ bb j.succ := by
+    intro j; fin_cases j <;> norm_num [hbb, Fin.castSucc, Fin.succ]
+  have hCcpos : ∀ j : Fin 12, 0 < Cc j := by
+    intro j; fin_cases j <;> norm_num [hCc]
+  have hcover : ∀ y : ℝ, bb 0 ≤ y → y ≤ bb ⟨12, by norm_num⟩ →
+      ∃ j : Fin 12, y ∈ Set.Icc (bb j.castSucc) (bb j.succ) := by
+    intro y h0 hy
+    rcases le_total y (bb ⟨1, by norm_num⟩) with h1 | h1
+    · exact ⟨⟨0, by norm_num⟩, h0, h1⟩
+    rcases le_total y (bb ⟨2, by norm_num⟩) with h2 | h2
+    · exact ⟨⟨1, by norm_num⟩, h1, h2⟩
+    rcases le_total y (bb ⟨3, by norm_num⟩) with h3 | h3
+    · exact ⟨⟨2, by norm_num⟩, h2, h3⟩
+    rcases le_total y (bb ⟨4, by norm_num⟩) with h4 | h4
+    · exact ⟨⟨3, by norm_num⟩, h3, h4⟩
+    rcases le_total y (bb ⟨5, by norm_num⟩) with h5 | h5
+    · exact ⟨⟨4, by norm_num⟩, h4, h5⟩
+    rcases le_total y (bb ⟨6, by norm_num⟩) with h6 | h6
+    · exact ⟨⟨5, by norm_num⟩, h5, h6⟩
+    rcases le_total y (bb ⟨7, by norm_num⟩) with h7 | h7
+    · exact ⟨⟨6, by norm_num⟩, h6, h7⟩
+    rcases le_total y (bb ⟨8, by norm_num⟩) with h8 | h8
+    · exact ⟨⟨7, by norm_num⟩, h7, h8⟩
+    rcases le_total y (bb ⟨9, by norm_num⟩) with h9 | h9
+    · exact ⟨⟨8, by norm_num⟩, h8, h9⟩
+    rcases le_total y (bb ⟨10, by norm_num⟩) with h10 | h10
+    · exact ⟨⟨9, by norm_num⟩, h9, h10⟩
+    rcases le_total y (bb ⟨11, by norm_num⟩) with h11 | h11
+    · exact ⟨⟨10, by norm_num⟩, h10, h11⟩
+    · exact ⟨⟨11, by norm_num⟩, h11, hy⟩
+  have hargj : ∀ (j : Fin 12) (x : Fin 3 → ℝ), x ∈ box → x ∈ Ss j →
+      ((1053977 / 776600 : ℝ) * ((bb j.succ))⁻¹ - 1) ≤ (φ - ∑ i, x i) / x 1 := by
+    intro j x hxbox hx
+    have hmem : ∀ i : Fin 3, ((r0j13_lo i : ℝ)) ≤ x i ∧ x i ≤ ((r0j13_hi i : ℝ)) :=
+      fun i => ⟨(hxbox i (Set.mem_univ i)).1, (hxbox i (Set.mem_univ i)).2⟩
+    have hx1pos : 0 < x 1 := (hlo 1).trans_le (hmem 1).1
+    have hx1le : x 1 ≤ bb j.succ := hx.2
+    have hnum : (1053977 / 776600 : ℝ) ≤ φ - x 0 - x 2 := by
+      have htp : (1053977 / 776600 : ℝ) = 419 / 200 - (r0j13_hi 0 : ℝ) - (r0j13_hi 2 : ℝ) := by
+        norm_num [r0j13_hi]
+      rw [htp]
+      linarith [hφ, (hmem 0).2, (hmem 2).2]
+    have hinv : ((bb j.succ))⁻¹ ≤ (x 1)⁻¹ := inv_anti₀ hx1pos hx1le
+    have hstep1 : (1053977 / 776600 : ℝ) * ((bb j.succ))⁻¹
+        ≤ (1053977 / 776600 : ℝ) * (x 1)⁻¹ :=
+      mul_le_mul_of_nonneg_left hinv (by norm_num)
+    have hstep2 : (1053977 / 776600 : ℝ) * (x 1)⁻¹ ≤ (φ - x 0 - x 2) * (x 1)⁻¹ :=
+      mul_le_mul_of_nonneg_right hnum (by positivity)
+    have hfin : (φ - x 0 - x 2) * (x 1)⁻¹ = (φ - ∑ i, x i) / x 1 + 1 := by
+      rw [Fin.sum_univ_three, div_eq_mul_inv]
+      field_simp
+      ring
+    linarith [hstep1, hstep2, hfin]
+  have hcapj : ∀ j : Fin 12, ∀ u : ℝ,
+      ((1053977 / 776600 : ℝ) * ((bb j.succ))⁻¹ - 1) ≤ u → ω u ≤ Cc j := by
+    intro j u hu
+    fin_cases j
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨0, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (32 / 10 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨0, by norm_num⟩ : Fin 12) = (5618 / 10000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_32 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨1, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (159 / 50 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨1, by norm_num⟩ : Fin 12) = (5619333 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_318 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨2, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (79 / 25 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨2, by norm_num⟩ : Fin 12) = (562106 / 1000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_316 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨3, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (157 / 50 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨3, by norm_num⟩ : Fin 12) = (2811499 / 5000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_314 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨4, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (78 / 25 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨4, by norm_num⟩ : Fin 12) = (5625163 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_312 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨5, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (31 / 10 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨5, by norm_num⟩ : Fin 12) = (5627573 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_31 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨6, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (77 / 25 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨6, by norm_num⟩ : Fin 12) = (5630247 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_308 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨7, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (153 / 50 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨7, by norm_num⟩ : Fin 12) = (5633204 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_306 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨8, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (76 / 25 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨8, by norm_num⟩ : Fin 12) = (5636466 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_304 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨9, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (151 / 50 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨9, by norm_num⟩ : Fin 12) = (5640057 / 10000000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_302 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨10, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (3 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨10, by norm_num⟩ : Fin 12) = (1411 / 2500 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_30 hω hu
+    · have ht : ((1053977 / 776600 : ℝ) * ((bb (⟨11, by norm_num⟩ : Fin 12).succ)⁻¹) - 1)
+        = (22799333 / 7766000 : ℝ) := by
+        rw [hbb]; norm_num [Fin.succ]
+      have hc : Cc (⟨11, by norm_num⟩ : Fin 12) = (566 / 1000 : ℝ) := by rw [hCc]; norm_num
+      rw [ht] at hu
+      rw [hc]
+      exact m1_cap_top hω hu
+  have hpt : ∀ x ∈ box, ff x ≤ ∑ j : Fin 12, Cc j * (Ss j).indicator Kk x := by
+    intro x hxbox
+    have hmem : ∀ i : Fin 3, ((r0j13_lo i : ℝ)) ≤ x i ∧ x i ≤ ((r0j13_hi i : ℝ)) :=
+      fun i => ⟨(hxbox i (Set.mem_univ i)).1, (hxbox i (Set.mem_univ i)).2⟩
+    have hx1pos : 0 < x 1 := (hlo 1).trans_le (hmem 1).1
+    have hKpos : 0 < Kk x := by
+      rw [hKk]
+      exact inv_pos.mpr (mul_pos (prod_pos fun i _ => (hlo i).trans_le (hmem i).1) hx1pos)
+    have hlow1 : bb 0 ≤ x 1 := by rw [hbb0]; simpa [r0j13_lo] using (hmem 1).1
+    have hhigh1 : x 1 ≤ bb ⟨12, by norm_num⟩ := by rw [hbb12]; simpa [r0j13_hi] using (hmem 1).2
+    obtain ⟨j0, hj0⟩ := hcover (x 1) hlow1 hhigh1
+    have hmemj : x ∈ Ss j0 := hj0
+    have hcap := hcapj j0 ((φ - ∑ i, x i) / x 1) (hargj j0 x hxbox hmemj)
+    have hffeq : ff x = ω ((φ - ∑ i, x i) / x 1) * Kk x := by
+      rw [hff, hKk]
+      rfl
+    rw [hffeq]
+    refine le_trans (mul_le_mul_of_nonneg_right hcap hKpos.le) ?_
+    have hsingle : Cc j0 * Kk x ≤ ∑ j : Fin 12, Cc j * (Ss j).indicator Kk x := by
+      have hle := Finset.single_le_sum
+        (f := fun j : Fin 12 => Cc j * (Ss j).indicator Kk x) (fun i _ => by
+          have hik : 0 ≤ (Ss i).indicator Kk x := by
+            by_cases hi : x ∈ Ss i
+            · rw [Set.indicator_of_mem hi]; exact hKpos.le
+            · rw [Set.indicator_of_notMem hi]
+          exact mul_nonneg (le_of_lt (hCcpos i)) hik) (Finset.mem_univ j0)
+      rwa [Set.indicator_of_mem hmemj] at hle
+    exact hsingle
+  have hboxm : MeasurableSet box := MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
+  have hmeas : ∀ j : Fin 12, MeasurableSet (Ss j) := by
+    intro j
+    rw [hSs]
+    exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hKint : IntegrableOn Kk box volume := by
+    refine ContinuousOn.integrableOn_compact (isCompact_univ_pi (fun _ => isCompact_Icc)) ?_
+    rw [hKk]
+    refine ContinuousOn.inv₀ (by fun_prop) ?_
+    intro x hx
+    have hp : ∀ i : Fin 3, 0 < x i := fun i => (hlo i).trans_le (hx i (Set.mem_univ i)).1
+    exact (mul_pos (prod_pos fun i _ => hp i) (hp 1)).ne'
+  have hSint : ∀ j : Fin 12, IntegrableOn ((Ss j).indicator Kk) box volume :=
+    fun j => hKint.indicator (hmeas j)
+  have hsumint : IntegrableOn (fun x => ∑ j : Fin 12, Cc j * (Ss j).indicator Kk x) box volume := by
+    have h : ∀ j ∈ (Finset.univ : Finset (Fin 12)),
+        Integrable (fun x => Cc j * (Ss j).indicator Kk x) (volume.restrict box) :=
+      fun j _ => (hSint j).const_mul _
+    exact integrable_finset_sum _ h
+  have hfint : IntegrableOn ff box volume := by
+    rw [hff]
+    have hinner : ContinuousOn (fun x : Fin 3 → ℝ => (φ - ∑ j, x j) / x 1) box := by
+      have h1 : ContinuousOn (fun x : Fin 3 → ℝ => (φ - ∑ j, x j)) box := by fun_prop
+      have h2 : ContinuousOn (fun x : Fin 3 → ℝ => x 1) box := by fun_prop
+      exact h1.div h2 (fun x hx => ((hlo 1).trans_le (hx 1 (Set.mem_univ 1)).1).ne')
+    have hbig : ∀ x ∈ box, (1 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+      intro x hx
+      have hmem : ∀ i : Fin 3, ((r0j13_lo i : ℝ)) ≤ x i ∧ x i ≤ ((r0j13_hi i : ℝ)) :=
+        fun i => ⟨(hx i (Set.mem_univ i)).1, (hx i (Set.mem_univ i)).2⟩
+      have hx1pos : 0 < x 1 := (hlo 1).trans_le (hmem 1).1
+      have h0v : x 0 ≤ (100 / 353 : ℝ) := by simpa [r0j13_hi] using (hmem 0).2
+      have h1v : x 1 ≤ (10 / 29 : ℝ) := by simpa [r0j13_hi] using (hmem 1).2
+      have h2v : x 2 ≤ (5 / 11 : ℝ) := by simpa [r0j13_hi] using (hmem 2).2
+      rw [le_div_iff₀ hx1pos, Fin.sum_univ_three]
+      linarith
+    have hden : ContinuousOn (fun x : Fin 3 → ℝ => (∏ j, x j) * x 1) box := by fun_prop
+    have hcont : ContinuousOn
+        (fun x : Fin 3 → ℝ => ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)) box :=
+      ContinuousOn.div (hω.1.comp hinner (fun x hx => Set.mem_Ici.mpr (hbig x hx))) hden
+        (fun x hx => by
+          have hp : ∀ i : Fin 3, 0 < x i := fun i => (hlo i).trans_le (hx i (Set.mem_univ i)).1
+          exact (mul_pos (prod_pos fun i _ => hp i) (hp 1)).ne')
+    exact hcont.integrableOn_compact (isCompact_univ_pi (fun _ => isCompact_Icc))
+  have hband : ∀ j : Fin 12, (∫ x in box, (Ss j).indicator Kk x) =
+      Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹) *
+        Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) := by
+    intro j
+    have hla : ((r0j13_lo 1 : ℝ)) ≤ bb j.castSucc := by
+      fin_cases j <;> norm_num [hbb, Fin.castSucc, r0j13_lo]
+    have hbh : bb j.succ ≤ ((r0j13_hi 1 : ℝ)) := by
+      fin_cases j <;> norm_num [hbb, Fin.succ, r0j13_hi]
+    have hres := band_mass3 (fun i => (r0j13_lo i : ℝ)) (fun i => (r0j13_hi i : ℝ)) hlo hle
+      (a := bb j.castSucc) (b := bb j.succ) (hbbpos j.castSucc) (hbbstep j) hla hbh
+    simpa [hSs, hbox', hKk] using hres
+  have hfirst : buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ
+      = ∫ x in box, ff x := by
+    rw [buchstabIntegral, hbox]
+    rfl
+  rw [hfirst]
+  refine le_trans (setIntegral_mono_on hfint hsumint hboxm hpt) ?_
+  have hsum_eval : (∫ x in box, (∑ j : Fin 12, Cc j * (Ss j).indicator Kk x))
+      = ∑ j : Fin 12, Cc j * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) *
+          ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹) *
+            Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))) := by
+    rw [integral_finsetSum _ (fun j _ => (hSint j).const_mul (Cc j))]
+    exact Finset.sum_congr rfl (fun j _ => by rw [integral_const_mul, hband j])
+  rw [hsum_eval]
+  have hl0 : 0 ≤ Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) :=
+    Real.log_nonneg (by norm_num [r0j13_lo, r0j13_hi])
+  have hl2 : 0 ≤ Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    Real.log_nonneg (by norm_num [r0j13_lo, r0j13_hi])
+  have hL0' : 0 ≤ L0 := le_trans hl0 hL0
+  have hstep : ∀ j : Fin 12, Cc j * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) *
+        ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+      ≤ Cc j * (L0 * L2 * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹)) := by
+    intro j
+    refine mul_le_mul_of_nonneg_left ?_ (le_of_lt (hCcpos j))
+    have hd : 0 ≤ (bb j.castSucc)⁻¹ - (bb j.succ)⁻¹ := by
+      linarith [inv_anti₀ (hbbpos j.castSucc) (hbbstep j)]
+    have h1 : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) *
+        Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) ≤ L0 * L2 :=
+      mul_le_mul hL0 hL2 hl2 hL0'
+    calc Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) *
+          ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))
+        = (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) *
+            Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))) * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹) := by
+          ring
+      _ ≤ L0 * L2 * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹) :=
+          mul_le_mul_of_nonneg_right h1 hd
+  refine le_trans (Finset.sum_le_sum (fun j _ => hstep j)) ?_
+  have hfac : (∑ j : Fin 12, Cc j * (L0 * L2 * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹)))
+      = L0 * L2 * (∑ j : Fin 12, Cc j * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹)) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun j _ => by ring)
+  rw [hfac]
+  have hRsum : (∑ j : Fin 12, Cc j * ((bb j.castSucc)⁻¹ - (bb j.succ)⁻¹))
+      = (29174552854 / 82341953125 : ℝ) := by
+    rw [hbb, hCc]
+    simp only [Fin.sum_univ_succ]
+    norm_num [Fin.castSucc, Fin.succ]
+  exact le_of_eq (congrArg (fun t => L0 * L2 * t) hRsum)
+
+
 namespace R0J13
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,13, Table 1 row 1 page 30, numerical maximisation of the
@@ -1336,21 +1917,577 @@ Buchstab integral, middle window sub window 1 of 4, phi between 419 / 200 and 33
 theorem window_mid_1 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : (419 / 200 : ℝ) ≤ φ) (hφtop : φ ≤ (339 / 160 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ ≤ ((24633499 / 1000000000) : ℝ) := by
-  sorry
+  have hlog0 : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) ≤ (251629142 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((454 : ℝ) / 353)) (by norm_num)).2
+    have he : ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) = (454 : ℝ) / 353 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hlog2 : Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) ≤ (276253378 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((29 : ℝ) / 22)) (by norm_num)).2
+    have he : ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) = (29 : ℝ) / 22 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  refine (m1_band_le hω hφ hlog0 hlog2).trans ?_
+  norm_num
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,13, Table 1 row 1 page 30, numerical maximisation of the
 Buchstab integral, middle window sub window 2 of 4, phi between 339 / 160 and 857 / 400. Class HARD. -/
 theorem window_mid_2 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : (339 / 160 : ℝ) ≤ φ) (hφtop : φ ≤ (857 / 400 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ ≤ ((24633499 / 1000000000) : ℝ) := by
-  sorry
+  classical
+  have hlo : ∀ j : Fin 3, (0 : ℝ) < (r0j13_lo j : ℝ) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo]
+  have hle : ∀ j : Fin 3, ((r0j13_lo j : ℝ)) ≤ ((r0j13_hi j : ℝ)) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo, r0j13_hi]
+  have hsep : ∀ i j : Fin 3, i < j → ((r0j13_hi i : ℝ)) ≤ ((r0j13_lo j : ℝ)) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [r0j13_lo, r0j13_hi] <;> norm_num
+  have hbox : domain (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) =
+      Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) := by
+    rw [domain_eq_box_of_separated _ _ hsep]
+    ext x
+    exact ⟨fun h j _ => ⟨h.1 j, h.2 j⟩,
+      fun h => ⟨fun j => (h j (Set.mem_univ j)).1, fun j => (h j (Set.mem_univ j)).2⟩⟩
+  set t : ℝ := (339 / 160 : ℝ) - ∑ j, (r0j13_hi j : ℝ) with ht
+  have htval : t = (18667373 / 18017120 : ℝ) := by
+    rw [ht]; norm_num [r0j13_hi, Fin.sum_univ_three]
+  have ht0 : (0 : ℝ) < t := by rw [htval]; norm_num
+  set e1 : ℝ := t / (31 / 10 : ℝ) with he1
+  set e2 : ℝ := t / (16 / 5 : ℝ) with he2
+  have he1pos : (0 : ℝ) < e1 := by rw [he1]; exact div_pos ht0 (by norm_num)
+  have he2pos : (0 : ℝ) < e2 := by rw [he2]; exact div_pos ht0 (by norm_num)
+  have he2le1 : e2 ≤ e1 := by
+    rw [he1, he2]
+    exact div_le_div_of_nonneg_left ht0.le (by norm_num) (by norm_num)
+  have hT3 : (30 / 29 : ℝ) ≤ t := by rw [htval]; norm_num
+  have hloe2 : (r0j13_lo 1 : ℝ) ≤ e2 := by rw [he2, htval, r0j13_lo]; norm_num
+  have he1hi : e1 ≤ (r0j13_hi 1 : ℝ) := by rw [he1, htval, r0j13_hi]; norm_num
+  set box : Set (Fin 3 → ℝ) :=
+    Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) with hbox'
+  have hboxm : MeasurableSet box := by
+    rw [hbox']; exact MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
+  set K : (Fin 3 → ℝ) → ℝ := fun x => ((∏ j, x j) * x 1)⁻¹ with hK
+  set S1 : Set (Fin 3 → ℝ) := {y : Fin 3 → ℝ | y 1 ∈ Set.Icc e1 ((r0j13_hi 1 : ℝ))} with hS1
+  set S2 : Set (Fin 3 → ℝ) := {y : Fin 3 → ℝ | y 1 ∈ Set.Icc e2 e1} with hS2
+  set S3 : Set (Fin 3 → ℝ) := {y : Fin 3 → ℝ | y 1 ∈ Set.Icc ((r0j13_lo 1 : ℝ)) e2} with hS3
+  have hS1m : MeasurableSet S1 := by
+    rw [hS1]; exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hS2m : MeasurableSet S2 := by
+    rw [hS2]; exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hS3m : MeasurableSet S3 := by
+    rw [hS3]; exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hKc : ContinuousOn K box := by
+    rw [hK, hbox']
+    refine ContinuousOn.inv₀ (by fun_prop) ?_
+    intro x hx
+    have hp : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hx j (Set.mem_univ j)).1
+    exact (mul_pos (prod_pos fun j _ => hp j) (hp 1)).ne'
+  have hcomp : IsCompact box := by
+    rw [hbox']; exact isCompact_univ_pi (fun _ => isCompact_Icc)
+  have hKint : IntegrableOn K box volume := hKc.integrableOn_compact hcomp
+  have h1int : IntegrableOn (S1.indicator K) box volume := hKint.indicator hS1m
+  have h2int : IntegrableOn (S2.indicator K) box volume := hKint.indicator hS2m
+  have h3int : IntegrableOn (S3.indicator K) box volume := hKint.indicator hS3m
+  have hkerc : ContinuousOn
+      (fun x : Fin 3 → ℝ => ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)) box := by
+    rw [hbox']
+    have hinn : ContinuousOn (fun x : Fin 3 → ℝ => (φ - ∑ j, x j) / x 1)
+        (Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ)))) := by
+      refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+      intro x hx
+      exact ((hlo 1).trans_le (hx 1 (Set.mem_univ 1)).1).ne'
+    have hu3 : ∀ x ∈ Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))),
+        (3 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+      intro x hx
+      have hp : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hx j (Set.mem_univ j)).1
+      have hsum : ∑ j, x j ≤ ∑ j, (r0j13_hi j : ℝ) := Finset.sum_le_sum (fun j _ => (hx j (Set.mem_univ j)).2)
+      have hT : t ≤ φ - ∑ j, x j := by rw [ht]; linarith
+      rw [le_div_iff₀ (hp 1)]
+      have hxle : x 1 ≤ (10 / 29 : ℝ) := by
+        have hh := (hx 1 (Set.mem_univ 1)).2
+        rw [r0j13_hi] at hh
+        norm_num at hh ⊢
+        exact hh
+      have h3t : (3 : ℝ) * (10 / 29) ≤ t := by linarith [hT3]
+      nlinarith
+    refine ContinuousOn.div ?_ (by fun_prop) ?_
+    · exact hω.1.comp hinn (fun x hx => Set.mem_Ici.mpr (by linarith [hu3 x hx]))
+    · intro x hx
+      have hp : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hx j (Set.mem_univ j)).1
+      exact (mul_pos (prod_pos fun j _ => hp j) (hp 1)).ne'
+  have hpt : ∀ x ∈ box, ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1) ≤
+      (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x := by
+    intro x hx
+    rw [hbox'] at hx
+    have hxb : ∀ j : Fin 3, ((r0j13_lo j : ℝ)) ≤ x j ∧ x j ≤ ((r0j13_hi j : ℝ)) :=
+      fun j => ⟨(hx j (Set.mem_univ j)).1, (hx j (Set.mem_univ j)).2⟩
+    have hxpos : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hxb j).1
+    have hx1pos : (0 : ℝ) < x 1 := hxpos 1
+    have hsum : ∑ j, x j ≤ ∑ j, (r0j13_hi j : ℝ) := Finset.sum_le_sum (fun j _ => (hxb j).2)
+    have hT : t ≤ φ - ∑ j, x j := by
+      rw [ht]; linarith
+    have hKpos : 0 < K x := by
+      rw [hK]
+      exact inv_pos.mpr (mul_pos (prod_pos fun j _ => hxpos j) hx1pos)
+    have hker : ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)
+        = ω ((φ - ∑ j, x j) / x 1) * K x := by
+      rw [hK, div_eq_mul_inv]
+    rw [hker]
+    have h1nn : (0 : ℝ) ≤ (5644 / 10000 : ℝ) * S1.indicator K x := by
+      by_cases hm : x ∈ S1
+      · rw [Set.indicator_of_mem hm]; nlinarith [hKpos]
+      · rw [Set.indicator_of_notMem hm]; norm_num
+    have h2nn : (0 : ℝ) ≤ (5627573 / 10000000 : ℝ) * S2.indicator K x := by
+      by_cases hm : x ∈ S2
+      · rw [Set.indicator_of_mem hm]; nlinarith [hKpos]
+      · rw [Set.indicator_of_notMem hm]; norm_num
+    have h3nn : (0 : ℝ) ≤ (5618 / 10000 : ℝ) * S3.indicator K x := by
+      by_cases hm : x ∈ S3
+      · rw [Set.indicator_of_mem hm]; nlinarith [hKpos]
+      · rw [Set.indicator_of_notMem hm]; norm_num
+    rcases le_total (x 1) e2 with h | h
+    · have hS3x : x ∈ S3 := by rw [hS3]; exact ⟨(hxb 1).1, h⟩
+      have hu : (16 / 5 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+        rw [le_div_iff₀ hx1pos]
+        have hxle : (16 / 5 : ℝ) * x 1 ≤ t := by
+          have h1 : x 1 ≤ t / (16 / 5 : ℝ) := h
+          calc (16 / 5 : ℝ) * x 1 ≤ (16 / 5) * (t / (16 / 5)) := by nlinarith
+            _ = t := by field_simp
+        linarith
+      have hc := cap_5618_from hω hu
+      have h3 : S3.indicator K x = K x := Set.indicator_of_mem hS3x _
+      calc ω ((φ - ∑ j, x j) / x 1) * K x ≤ (5618 / 10000 : ℝ) * K x :=
+            mul_le_mul_of_nonneg_right hc hKpos.le
+        _ = (5618 / 10000 : ℝ) * S3.indicator K x := by rw [h3]
+        _ ≤ (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+              + (5618 / 10000 : ℝ) * S3.indicator K x := by nlinarith [h1nn, h2nn]
+    rcases le_total (x 1) e1 with h2' | h2'
+    · have hS2x : x ∈ S2 := by rw [hS2]; exact ⟨h, h2'⟩
+      have hu : (31 / 10 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+        rw [le_div_iff₀ hx1pos]
+        have hxle : (31 / 10 : ℝ) * x 1 ≤ t := by
+          have h1 : x 1 ≤ t / (31 / 10 : ℝ) := h2'
+          calc (31 / 10 : ℝ) * x 1 ≤ (31 / 10) * (t / (31 / 10)) := by nlinarith
+            _ = t := by field_simp
+        linarith
+      have hc := cap_5627573 hω hu
+      have h2 : S2.indicator K x = K x := Set.indicator_of_mem hS2x _
+      calc ω ((φ - ∑ j, x j) / x 1) * K x ≤ (5627573 / 10000000 : ℝ) * K x :=
+            mul_le_mul_of_nonneg_right hc hKpos.le
+        _ = (5627573 / 10000000 : ℝ) * S2.indicator K x := by rw [h2]
+        _ ≤ (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+              + (5618 / 10000 : ℝ) * S3.indicator K x := by nlinarith [h1nn, h3nn]
+    · have hS1x : x ∈ S1 := by rw [hS1]; exact ⟨h2', (hxb 1).2⟩
+      have hu : (3 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+        rw [le_div_iff₀ hx1pos]
+        have hxle : x 1 ≤ (10 / 29 : ℝ) := by
+          have hh := (hxb 1).2
+          rw [r0j13_hi] at hh
+          norm_num at hh ⊢
+          exact hh
+        have h3t : (3 : ℝ) * (10 / 29) ≤ t := by
+          have h' : (30 / 29 : ℝ) ≤ t := hT3
+          linarith
+        nlinarith
+      have hc := buchstab_le_5644 hω hu
+      have h1 : S1.indicator K x = K x := Set.indicator_of_mem hS1x _
+      calc ω ((φ - ∑ j, x j) / x 1) * K x ≤ (5644 / 10000 : ℝ) * K x :=
+            mul_le_mul_of_nonneg_right hc hKpos.le
+        _ = (5644 / 10000 : ℝ) * S1.indicator K x := by rw [h1]
+        _ ≤ (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+              + (5618 / 10000 : ℝ) * S3.indicator K x := by nlinarith [h2nn, h3nn]
+  have hAint : IntegrableOn (fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x)
+      box volume := h1int.const_mul _
+  have hBint : IntegrableOn (fun x : Fin 3 → ℝ => (5627573 / 10000000 : ℝ) * S2.indicator K x)
+      box volume := h2int.const_mul _
+  have hCint : IntegrableOn (fun x : Fin 3 → ℝ => (5618 / 10000 : ℝ) * S3.indicator K x)
+      box volume := h3int.const_mul _
+  have hRint : IntegrableOn
+      (fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x
+        + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x) box volume :=
+    (hAint.add hBint).add hCint
+  have hbound := setIntegral_mono_on (hkerc.integrableOn_compact hcomp) hRint hboxm hpt
+  have hL0 : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) ≤ (251629142 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((454 : ℝ) / 353)) (by norm_num)).2
+    have he : ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) = (454 : ℝ) / 353 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hL2 : Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) ≤ (276253378 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((29 : ℝ) / 22)) (by norm_num)).2
+    have he : ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) = (29 : ℝ) / 22 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hL0n : (0 : ℝ) ≤ Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) :=
+    Real.log_nonneg (by norm_num [r0j13_lo, r0j13_hi])
+  have hL2n : (0 : ℝ) ≤ Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    Real.log_nonneg (by norm_num [r0j13_lo, r0j13_hi])
+  have hm1 : (∫ x in box, S1.indicator K x)
+      = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹)
+          * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    band_mass3 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) hlo hle
+      (a := e1) (b := (r0j13_hi 1 : ℝ)) he1pos he1hi (hloe2.trans he2le1) le_rfl
+  have hm2 : (∫ x in box, S2.indicator K x)
+      = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * (e2⁻¹ - e1⁻¹)
+          * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    band_mass3 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) hlo hle
+      (a := e2) (b := e1) he2pos he2le1 hloe2 he1hi
+  have hm3 : (∫ x in box, S3.indicator K x)
+      = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹)
+          * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    band_mass3 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) hlo hle
+      (a := (r0j13_lo 1 : ℝ)) (b := e2) (hlo 1) hloe2 le_rfl (he2le1.trans he1hi)
+  have hsumint : (∫ x in box, ((5644 / 10000 : ℝ) * S1.indicator K x
+        + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x))
+      = ((5644 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+        + (5627573 / 10000000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e2⁻¹ - e1⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))))
+        + (5618 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))) := by
+    rw [show (fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x
+          + (5627573 / 10000000 : ℝ) * S2.indicator K x
+          + (5618 / 10000 : ℝ) * S3.indicator K x)
+        = ((fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x)
+            + (fun x : Fin 3 → ℝ => (5627573 / 10000000 : ℝ) * S2.indicator K x))
+          + (fun x : Fin 3 → ℝ => (5618 / 10000 : ℝ) * S3.indicator K x) from rfl]
+    rw [integral_add' (hAint.add hBint) hCint, integral_add' hAint hBint,
+      integral_const_mul, integral_const_mul, integral_const_mul, hm1, hm2, hm3]
+  have hSval : (5644 / 10000 : ℝ) * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹)
+      + (5627573 / 10000000 : ℝ) * (e2⁻¹ - e1⁻¹)
+      + (5618 / 10000 : ℝ) * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹)
+      = (16533021922649 / 46668432500000 : ℝ) := by
+    rw [he1, he2, htval, r0j13_lo, r0j13_hi]
+    norm_num
+  have hkey : ((5644 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+          * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+        + (5627573 / 10000000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e2⁻¹ - e1⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))))
+        + (5618 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+      ≤ (24633499 / 1000000000 : ℝ) := by
+    have hfac : ((5644 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+          + (5627573 / 10000000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+              * (e2⁻¹ - e1⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))))
+          + (5618 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+              * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+          = ((5644 / 10000 : ℝ) * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹)
+              + (5627573 / 10000000 : ℝ) * (e2⁻¹ - e1⁻¹)
+              + (5618 / 10000 : ℝ) * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹))
+            * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+              * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))) := by ring
+    rw [hfac, hSval]
+    have hLL : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+        * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))
+        ≤ (251629142 / 1000000000 : ℝ) * (276253378 / 1000000000 : ℝ) :=
+      mul_le_mul hL0 hL2 hL2n (by norm_num)
+    calc (16533021922649 / 46668432500000 : ℝ)
+          * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+        ≤ (16533021922649 / 46668432500000 : ℝ)
+            * ((251629142 / 1000000000 : ℝ) * (276253378 / 1000000000 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hLL (by norm_num)
+      _ ≤ (24633499 / 1000000000 : ℝ) := by norm_num
+  have hfirst : buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ
+      = ∫ x in box, ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1) := by
+    rw [buchstabIntegral, hbox]
+    rfl
+  have hlast : (∫ x in box, ((5644 / 10000 : ℝ) * S1.indicator K x
+        + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x)) ≤ (24633499 / 1000000000 : ℝ) := by
+    rw [hsumint]
+    exact hkey
+  exact le_trans hfirst.le (le_trans hbound hlast)
+
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,13, Table 1 row 1 page 30, numerical maximisation of the
 Buchstab integral, middle window sub window 3 of 4, phi between 857 / 400 and 1733 / 800. Class HARD. -/
 theorem window_mid_3 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : (857 / 400 : ℝ) ≤ φ) (hφtop : φ ≤ (1733 / 800 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ ≤ ((24633499 / 1000000000) : ℝ) := by
-  sorry
+  classical
+  have hlo : ∀ j : Fin 3, (0 : ℝ) < (r0j13_lo j : ℝ) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo]
+  have hle : ∀ j : Fin 3, ((r0j13_lo j : ℝ)) ≤ ((r0j13_hi j : ℝ)) := by
+    intro j; fin_cases j <;> norm_num [r0j13_lo, r0j13_hi]
+  have hsep : ∀ i j : Fin 3, i < j → ((r0j13_hi i : ℝ)) ≤ ((r0j13_lo j : ℝ)) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [r0j13_lo, r0j13_hi] <;> norm_num
+  have hbox : domain (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) =
+      Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) := by
+    rw [domain_eq_box_of_separated _ _ hsep]
+    ext x
+    exact ⟨fun h j _ => ⟨h.1 j, h.2 j⟩,
+      fun h => ⟨fun j => (h j (Set.mem_univ j)).1, fun j => (h j (Set.mem_univ j)).2⟩⟩
+  set t : ℝ := (857 / 400 : ℝ) - ∑ j, (r0j13_hi j : ℝ) with ht
+  have htval : t = (47738199 / 45042800 : ℝ) := by
+    rw [ht]; norm_num [r0j13_hi, Fin.sum_univ_three]
+  have ht0 : (0 : ℝ) < t := by rw [htval]; norm_num
+  set e1 : ℝ := t / (31 / 10 : ℝ) with he1
+  set e2 : ℝ := t / (16 / 5 : ℝ) with he2
+  have he1pos : (0 : ℝ) < e1 := by rw [he1]; exact div_pos ht0 (by norm_num)
+  have he2pos : (0 : ℝ) < e2 := by rw [he2]; exact div_pos ht0 (by norm_num)
+  have he2le1 : e2 ≤ e1 := by
+    rw [he1, he2]
+    exact div_le_div_of_nonneg_left ht0.le (by norm_num) (by norm_num)
+  have hT3 : (30 / 29 : ℝ) ≤ t := by rw [htval]; norm_num
+  have hloe2 : (r0j13_lo 1 : ℝ) ≤ e2 := by rw [he2, htval, r0j13_lo]; norm_num
+  have he1hi : e1 ≤ (r0j13_hi 1 : ℝ) := by rw [he1, htval, r0j13_hi]; norm_num
+  set box : Set (Fin 3 → ℝ) :=
+    Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))) with hbox'
+  have hboxm : MeasurableSet box := by
+    rw [hbox']; exact MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
+  set K : (Fin 3 → ℝ) → ℝ := fun x => ((∏ j, x j) * x 1)⁻¹ with hK
+  set S1 : Set (Fin 3 → ℝ) := {y : Fin 3 → ℝ | y 1 ∈ Set.Icc e1 ((r0j13_hi 1 : ℝ))} with hS1
+  set S2 : Set (Fin 3 → ℝ) := {y : Fin 3 → ℝ | y 1 ∈ Set.Icc e2 e1} with hS2
+  set S3 : Set (Fin 3 → ℝ) := {y : Fin 3 → ℝ | y 1 ∈ Set.Icc ((r0j13_lo 1 : ℝ)) e2} with hS3
+  have hS1m : MeasurableSet S1 := by
+    rw [hS1]; exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hS2m : MeasurableSet S2 := by
+    rw [hS2]; exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hS3m : MeasurableSet S3 := by
+    rw [hS3]; exact measurableSet_Icc.preimage (measurable_pi_apply 1)
+  have hKc : ContinuousOn K box := by
+    rw [hK, hbox']
+    refine ContinuousOn.inv₀ (by fun_prop) ?_
+    intro x hx
+    have hp : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hx j (Set.mem_univ j)).1
+    exact (mul_pos (prod_pos fun j _ => hp j) (hp 1)).ne'
+  have hcomp : IsCompact box := by
+    rw [hbox']; exact isCompact_univ_pi (fun _ => isCompact_Icc)
+  have hKint : IntegrableOn K box volume := hKc.integrableOn_compact hcomp
+  have h1int : IntegrableOn (S1.indicator K) box volume := hKint.indicator hS1m
+  have h2int : IntegrableOn (S2.indicator K) box volume := hKint.indicator hS2m
+  have h3int : IntegrableOn (S3.indicator K) box volume := hKint.indicator hS3m
+  have hkerc : ContinuousOn
+      (fun x : Fin 3 → ℝ => ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)) box := by
+    rw [hbox']
+    have hinn : ContinuousOn (fun x : Fin 3 → ℝ => (φ - ∑ j, x j) / x 1)
+        (Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ)))) := by
+      refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+      intro x hx
+      exact ((hlo 1).trans_le (hx 1 (Set.mem_univ 1)).1).ne'
+    have hu3 : ∀ x ∈ Set.univ.pi (fun j : Fin 3 => Set.Icc ((r0j13_lo j : ℝ)) ((r0j13_hi j : ℝ))),
+        (3 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+      intro x hx
+      have hp : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hx j (Set.mem_univ j)).1
+      have hsum : ∑ j, x j ≤ ∑ j, (r0j13_hi j : ℝ) := Finset.sum_le_sum (fun j _ => (hx j (Set.mem_univ j)).2)
+      have hT : t ≤ φ - ∑ j, x j := by rw [ht]; linarith
+      rw [le_div_iff₀ (hp 1)]
+      have hxle : x 1 ≤ (10 / 29 : ℝ) := by
+        have hh := (hx 1 (Set.mem_univ 1)).2
+        rw [r0j13_hi] at hh
+        norm_num at hh ⊢
+        exact hh
+      have h3t : (3 : ℝ) * (10 / 29) ≤ t := by linarith [hT3]
+      nlinarith
+    refine ContinuousOn.div ?_ (by fun_prop) ?_
+    · exact hω.1.comp hinn (fun x hx => Set.mem_Ici.mpr (by linarith [hu3 x hx]))
+    · intro x hx
+      have hp : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hx j (Set.mem_univ j)).1
+      exact (mul_pos (prod_pos fun j _ => hp j) (hp 1)).ne'
+  have hpt : ∀ x ∈ box, ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1) ≤
+      (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x := by
+    intro x hx
+    rw [hbox'] at hx
+    have hxb : ∀ j : Fin 3, ((r0j13_lo j : ℝ)) ≤ x j ∧ x j ≤ ((r0j13_hi j : ℝ)) :=
+      fun j => ⟨(hx j (Set.mem_univ j)).1, (hx j (Set.mem_univ j)).2⟩
+    have hxpos : ∀ j : Fin 3, 0 < x j := fun j => (hlo j).trans_le (hxb j).1
+    have hx1pos : (0 : ℝ) < x 1 := hxpos 1
+    have hsum : ∑ j, x j ≤ ∑ j, (r0j13_hi j : ℝ) := Finset.sum_le_sum (fun j _ => (hxb j).2)
+    have hT : t ≤ φ - ∑ j, x j := by
+      rw [ht]; linarith
+    have hKpos : 0 < K x := by
+      rw [hK]
+      exact inv_pos.mpr (mul_pos (prod_pos fun j _ => hxpos j) hx1pos)
+    have hker : ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)
+        = ω ((φ - ∑ j, x j) / x 1) * K x := by
+      rw [hK, div_eq_mul_inv]
+    rw [hker]
+    have h1nn : (0 : ℝ) ≤ (5644 / 10000 : ℝ) * S1.indicator K x := by
+      by_cases hm : x ∈ S1
+      · rw [Set.indicator_of_mem hm]; nlinarith [hKpos]
+      · rw [Set.indicator_of_notMem hm]; norm_num
+    have h2nn : (0 : ℝ) ≤ (5627573 / 10000000 : ℝ) * S2.indicator K x := by
+      by_cases hm : x ∈ S2
+      · rw [Set.indicator_of_mem hm]; nlinarith [hKpos]
+      · rw [Set.indicator_of_notMem hm]; norm_num
+    have h3nn : (0 : ℝ) ≤ (5618 / 10000 : ℝ) * S3.indicator K x := by
+      by_cases hm : x ∈ S3
+      · rw [Set.indicator_of_mem hm]; nlinarith [hKpos]
+      · rw [Set.indicator_of_notMem hm]; norm_num
+    rcases le_total (x 1) e2 with h | h
+    · have hS3x : x ∈ S3 := by rw [hS3]; exact ⟨(hxb 1).1, h⟩
+      have hu : (16 / 5 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+        rw [le_div_iff₀ hx1pos]
+        have hxle : (16 / 5 : ℝ) * x 1 ≤ t := by
+          have h1 : x 1 ≤ t / (16 / 5 : ℝ) := h
+          calc (16 / 5 : ℝ) * x 1 ≤ (16 / 5) * (t / (16 / 5)) := by nlinarith
+            _ = t := by field_simp
+        linarith
+      have hc := cap_5618_from hω hu
+      have h3 : S3.indicator K x = K x := Set.indicator_of_mem hS3x _
+      calc ω ((φ - ∑ j, x j) / x 1) * K x ≤ (5618 / 10000 : ℝ) * K x :=
+            mul_le_mul_of_nonneg_right hc hKpos.le
+        _ = (5618 / 10000 : ℝ) * S3.indicator K x := by rw [h3]
+        _ ≤ (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+              + (5618 / 10000 : ℝ) * S3.indicator K x := by nlinarith [h1nn, h2nn]
+    rcases le_total (x 1) e1 with h2' | h2'
+    · have hS2x : x ∈ S2 := by rw [hS2]; exact ⟨h, h2'⟩
+      have hu : (31 / 10 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+        rw [le_div_iff₀ hx1pos]
+        have hxle : (31 / 10 : ℝ) * x 1 ≤ t := by
+          have h1 : x 1 ≤ t / (31 / 10 : ℝ) := h2'
+          calc (31 / 10 : ℝ) * x 1 ≤ (31 / 10) * (t / (31 / 10)) := by nlinarith
+            _ = t := by field_simp
+        linarith
+      have hc := cap_5627573 hω hu
+      have h2 : S2.indicator K x = K x := Set.indicator_of_mem hS2x _
+      calc ω ((φ - ∑ j, x j) / x 1) * K x ≤ (5627573 / 10000000 : ℝ) * K x :=
+            mul_le_mul_of_nonneg_right hc hKpos.le
+        _ = (5627573 / 10000000 : ℝ) * S2.indicator K x := by rw [h2]
+        _ ≤ (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+              + (5618 / 10000 : ℝ) * S3.indicator K x := by nlinarith [h1nn, h3nn]
+    · have hS1x : x ∈ S1 := by rw [hS1]; exact ⟨h2', (hxb 1).2⟩
+      have hu : (3 : ℝ) ≤ (φ - ∑ j, x j) / x 1 := by
+        rw [le_div_iff₀ hx1pos]
+        have hxle : x 1 ≤ (10 / 29 : ℝ) := by
+          have hh := (hxb 1).2
+          rw [r0j13_hi] at hh
+          norm_num at hh ⊢
+          exact hh
+        have h3t : (3 : ℝ) * (10 / 29) ≤ t := by
+          have h' : (30 / 29 : ℝ) ≤ t := hT3
+          linarith
+        nlinarith
+      have hc := buchstab_le_5644 hω hu
+      have h1 : S1.indicator K x = K x := Set.indicator_of_mem hS1x _
+      calc ω ((φ - ∑ j, x j) / x 1) * K x ≤ (5644 / 10000 : ℝ) * K x :=
+            mul_le_mul_of_nonneg_right hc hKpos.le
+        _ = (5644 / 10000 : ℝ) * S1.indicator K x := by rw [h1]
+        _ ≤ (5644 / 10000 : ℝ) * S1.indicator K x + (5627573 / 10000000 : ℝ) * S2.indicator K x
+              + (5618 / 10000 : ℝ) * S3.indicator K x := by nlinarith [h2nn, h3nn]
+  have hAint : IntegrableOn (fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x)
+      box volume := h1int.const_mul _
+  have hBint : IntegrableOn (fun x : Fin 3 → ℝ => (5627573 / 10000000 : ℝ) * S2.indicator K x)
+      box volume := h2int.const_mul _
+  have hCint : IntegrableOn (fun x : Fin 3 → ℝ => (5618 / 10000 : ℝ) * S3.indicator K x)
+      box volume := h3int.const_mul _
+  have hRint : IntegrableOn
+      (fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x
+        + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x) box volume :=
+    (hAint.add hBint).add hCint
+  have hbound := setIntegral_mono_on (hkerc.integrableOn_compact hcomp) hRint hboxm hpt
+  have hL0 : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) ≤ (251629142 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((454 : ℝ) / 353)) (by norm_num)).2
+    have he : ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) = (454 : ℝ) / 353 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hL2 : Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) ≤ (276253378 / 1000000000 : ℝ) := by
+    have h := (Wu04Integral.log_bounds 10 (y := ((29 : ℝ) / 22)) (by norm_num)).2
+    have he : ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) = (29 : ℝ) / 22 := by
+      norm_num [r0j13_lo, r0j13_hi]
+    rw [he]
+    refine h.trans ?_
+    norm_num [Wu04Integral.logUpper, Wu04Integral.logLower, Finset.sum_range_succ]
+  have hL0n : (0 : ℝ) ≤ Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) :=
+    Real.log_nonneg (by norm_num [r0j13_lo, r0j13_hi])
+  have hL2n : (0 : ℝ) ≤ Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    Real.log_nonneg (by norm_num [r0j13_lo, r0j13_hi])
+  have hm1 : (∫ x in box, S1.indicator K x)
+      = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹)
+          * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    band_mass3 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) hlo hle
+      (a := e1) (b := (r0j13_hi 1 : ℝ)) he1pos he1hi (hloe2.trans he2le1) le_rfl
+  have hm2 : (∫ x in box, S2.indicator K x)
+      = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * (e2⁻¹ - e1⁻¹)
+          * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    band_mass3 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) hlo hle
+      (a := e2) (b := e1) he2pos he2le1 hloe2 he1hi
+  have hm3 : (∫ x in box, S3.indicator K x)
+      = Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ)) * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹)
+          * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)) :=
+    band_mass3 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) hlo hle
+      (a := (r0j13_lo 1 : ℝ)) (b := e2) (hlo 1) hloe2 le_rfl (he2le1.trans he1hi)
+  have hsumint : (∫ x in box, ((5644 / 10000 : ℝ) * S1.indicator K x
+        + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x))
+      = ((5644 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+        + (5627573 / 10000000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e2⁻¹ - e1⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))))
+        + (5618 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))) := by
+    rw [show (fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x
+          + (5627573 / 10000000 : ℝ) * S2.indicator K x
+          + (5618 / 10000 : ℝ) * S3.indicator K x)
+        = ((fun x : Fin 3 → ℝ => (5644 / 10000 : ℝ) * S1.indicator K x)
+            + (fun x : Fin 3 → ℝ => (5627573 / 10000000 : ℝ) * S2.indicator K x))
+          + (fun x : Fin 3 → ℝ => (5618 / 10000 : ℝ) * S3.indicator K x) from rfl]
+    rw [integral_add' (hAint.add hBint) hCint, integral_add' hAint hBint,
+      integral_const_mul, integral_const_mul, integral_const_mul, hm1, hm2, hm3]
+  have hSval : (5644 / 10000 : ℝ) * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹)
+      + (5627573 / 10000000 : ℝ) * (e2⁻¹ - e1⁻¹)
+      + (5618 / 10000 : ℝ) * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹)
+      = (338071652393 / 954763980000 : ℝ) := by
+    rw [he1, he2, htval, r0j13_lo, r0j13_hi]
+    norm_num
+  have hkey : ((5644 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+          * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+        + (5627573 / 10000000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e2⁻¹ - e1⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))))
+        + (5618 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+      ≤ (24633499 / 1000000000 : ℝ) := by
+    have hfac : ((5644 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+          + (5627573 / 10000000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+              * (e2⁻¹ - e1⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))))
+          + (5618 / 10000 : ℝ) * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+              * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹) * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+          = ((5644 / 10000 : ℝ) * (e1⁻¹ - ((r0j13_hi 1 : ℝ))⁻¹)
+              + (5627573 / 10000000 : ℝ) * (e2⁻¹ - e1⁻¹)
+              + (5618 / 10000 : ℝ) * (((r0j13_lo 1 : ℝ))⁻¹ - e2⁻¹))
+            * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+              * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))) := by ring
+    rw [hfac, hSval]
+    have hLL : Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+        * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ))
+        ≤ (251629142 / 1000000000 : ℝ) * (276253378 / 1000000000 : ℝ) :=
+      mul_le_mul hL0 hL2 hL2n (by norm_num)
+    calc (338071652393 / 954763980000 : ℝ)
+          * (Real.log ((r0j13_hi 0 : ℝ) / (r0j13_lo 0 : ℝ))
+            * Real.log ((r0j13_hi 2 : ℝ) / (r0j13_lo 2 : ℝ)))
+        ≤ (338071652393 / 954763980000 : ℝ)
+            * ((251629142 / 1000000000 : ℝ) * (276253378 / 1000000000 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hLL (by norm_num)
+      _ ≤ (24633499 / 1000000000 : ℝ) := by norm_num
+  have hfirst : buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ
+      = ∫ x in box, ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1) := by
+    rw [buchstabIntegral, hbox]
+    rfl
+  have hlast : (∫ x in box, ((5644 / 10000 : ℝ) * S1.indicator K x
+        + (5627573 / 10000000 : ℝ) * S2.indicator K x
+        + (5618 / 10000 : ℝ) * S3.indicator K x)) ≤ (24633499 / 1000000000 : ℝ) := by
+    rw [hsumint]
+    exact hkey
+  exact le_trans hfirst.le (le_trans hbound hlast)
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,13, Table 1 row 1 page 30, numerical maximisation of the
 Buchstab integral, middle window sub window 4 of 4, phi between 1733 / 800 and 219 / 100. Class HARD. -/
