@@ -4165,6 +4165,3 @@ example : type_of% @DQ517Window.leaf_four_window := @leaf_four_window_of_leaves
 
 end LeanLab.BHP1997.DQ517FourWindow
 
-#print axioms LeanLab.BHP1997.DQ517FourWindow.rough_family_density_sum_E
-#print axioms LeanLab.BHP1997.DQ517FourWindow.log_four_le_perronT0
-#print axioms LeanLab.BHP1997.DQ517FourWindow.leaf_four_window_of_leaves
