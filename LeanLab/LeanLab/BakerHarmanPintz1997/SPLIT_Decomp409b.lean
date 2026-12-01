@@ -183,6 +183,7 @@ theorem leaf_trunc_mean_value :
           ‖(⟨fun k => if k = 0 then 0 else conv2T (a x) (b x) (M x) (N x) (wof x) (cutoff ε x) k,
             Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊⟩ : DP).eval χ (half (-t))‖ ≤
           C * x ^ (1 / 2 : ℝ) / L x ^ A) := by
+  exact?
   sorry
 
 /-- LEAF: page 27 lines 11 and 12, the coefficients of the modified M1 N L satisfy (3.1).
