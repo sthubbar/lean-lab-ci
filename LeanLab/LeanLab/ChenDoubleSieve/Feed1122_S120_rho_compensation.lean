@@ -17,6 +17,23 @@ namespace LeanLab.ChenDoubleSieve.Task315.Feed1122S120
 open Task275 Task347
 open Wu41 (S PS)
 
+/-- The rho band in equation 9.6 lies in the lower crossing band.
+Source: Wu 2004 page 36, finite domain inclusion. -/
+lemma rhoPairs_subset_lowerCrossingPairs (N : ℕ) (hN : 1 ≤ N) :
+    {q ∈ Wu08Sum.P2 N (fun p q => (N : ℝ) ^ kappa1 ≤ p ∧
+        (p : ℝ) < (N : ℝ) ^ kappa2 ∧ (N : ℝ) ^ kappa2 ≤ q ∧
+        (q : ℝ) < (N : ℝ) ^ (1 / 4 : ℝ)),
+      q.1 * q.2} ⊆ lowerCrossingPairs N := by
+  intro t ht
+  simp only [Wu08Sum.P2, mem_filter, mem_product] at ht
+  obtain ⟨hNP, hp, hq, hpc, hqc, h1, h2, h3, h4⟩ := ht
+  simp only [lowerCrossingPairs, Wu08Sum.P2, mem_filter, mem_product]
+  refine ⟨hNP, hp, hq, hpc, hqc, h1, h2, h3, ?_⟩
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hcut : (N : ℝ) ^ (1 / 4 : ℝ) ≤ (N : ℝ) ^ sigma2 :=
+    Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num [sigma2])
+  exact h4.trans hcut
+
 /-- LEAF: Wu 2004 page 36, the compensation in the proof of equation 9.6 after the S1
 substitution is split at N to the rho, rho one quarter: the crossing defect of the sealed
 Upsilon 10 convention is paid by the three nonnegative reserves, namely the crossing pairs
@@ -35,6 +52,32 @@ theorem crossing_compensation_rho : ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ,
           (Wu08.S₃ (primeSequence N) N ((N : ℝ) ^ kappa2) ((N : ℝ) ^ sigma2) : ℝ)) +
         (Wu08.S₄ (primeSequence N) N ((N : ℝ) ^ kappa2) ((N : ℝ) ^ sigma2) : ℝ) +
         C * (N : ℝ) ^ (11 / 12 : ℝ) := by
-  sorry
+  refine ⟨0, by norm_num, 1, ?_⟩
+  intro N hEven hN
+  have hsubset := rhoPairs_subset_lowerCrossingPairs N hN
+  have hsum : (∑ q ∈ Wu08Sum.P2 N (fun p q => (N : ℝ) ^ kappa1 ≤ p ∧
+              (p : ℝ) < (N : ℝ) ^ kappa2 ∧ (N : ℝ) ^ kappa2 ≤ q ∧
+              (q : ℝ) < (N : ℝ) ^ (1 / 4 : ℝ)),
+            S (primeSequence N) (q.1 * q.2) N q.1) ≤
+      ∑ q ∈ lowerCrossingPairs N,
+        S (primeSequence N) (q.1 * q.2) N q.1 := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
+    intro _ _ _
+    exact Nat.zero_le _
+  have hsumR : ((∑ q ∈ Wu08Sum.P2 N (fun p q => (N : ℝ) ^ kappa1 ≤ p ∧
+              (p : ℝ) < (N : ℝ) ^ kappa2 ∧ (N : ℝ) ^ kappa2 ≤ q ∧
+              (q : ℝ) < (N : ℝ) ^ (1 / 4 : ℝ)),
+            S (primeSequence N) (q.1 * q.2) N q.1 : ℕ) : ℝ) ≤
+      ((∑ q ∈ lowerCrossingPairs N,
+          S (primeSequence N) (q.1 * q.2) N q.1 : ℕ) : ℝ) := by
+    exact_mod_cast hsum
+  have hdefect : crossingDefect N ≤ exemptUpsilon10 N := by
+    rw [exemptUpsilon10_eq]
+    exact le_add_of_nonneg_right (crossingDefect_nonneg N)
+  have hraise := S3_raising_le N hN
+  have hS4 : (0 : ℝ) ≤
+      (Wu08.S₄ (primeSequence N) N ((N : ℝ) ^ kappa2) ((N : ℝ) ^ sigma2) : ℝ) :=
+    Nat.cast_nonneg _
+  linarith
 
 end LeanLab.ChenDoubleSieve.Task315.Feed1122S120
