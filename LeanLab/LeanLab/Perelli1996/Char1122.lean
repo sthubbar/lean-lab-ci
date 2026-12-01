@@ -44,6 +44,21 @@ def DensityInput (C d : ℝ) : Prop :=
         ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
         C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) ^ d
 
+/-- The good-character sum is at most the sum of the same integrals over all
+characters.  This is the finite reduction used before the analytic mean-square
+estimate. -/
+lemma goodEnergy_le_sum_integral (B ε N : ℝ) (M q : ℕ) [NeZero q] (Q : ℝ) :
+    goodEnergy B ε N M q Q ≤
+      (q : ℝ) / q.totient * ∑ χ : DirichletCharacter ℂ q,
+        ∫ η in (-(1 / ((q : ℝ) * Q)))..(1 / ((q : ℝ) * Q)),
+          ‖twistedRemainder M χ η‖ ^ 2 := by
+  unfold goodEnergy
+  apply mul_le_mul_of_nonneg_left
+  · apply Finset.sum_le_sum
+    intro χ _
+    split_ifs <;> simp
+  · positivity
+
 /-- LEAF: Page 485 display 24, from the character expansion before display 16 on
 page 484, the zero free region 19 with Siegel's theorem giving 20, the bad character
 count 22 from the density estimate 21, the Gauss sum bound τ(χ) ≪ q^(1/2) in 23
@@ -78,6 +93,8 @@ theorem leaf_good_character_mean (F : ℤ[X]) (hF : Admissible F)
       H ≤ N ^ (1 / (F.natDegree : ℝ)) →
       ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ fareyOrder F N H B →
         goodEnergy B ε N ⌊c * N⌋₊ q (fareyOrder F N H B) ≤ C' * N * Real.log N ^ (-B) := by
+  have hgood := goodEnergy_le_sum_integral B ε N ⌊c * N⌋₊ q
+    (fareyOrder F N H B)
   sorry
 
 /-- Pages 484 and 485 displays 16 through 25. The exact statement of
