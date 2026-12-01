@@ -46,7 +46,450 @@ theorem lem55_termwise : ∃ C : ℝ, 0 < C ∧ ∀ (r₁ r₂ : ℕ) (ψ₁ : D
           else 0) := by
   sorry
 
-/-- LEAF: P0015 Lemma 5.5 proof, the Euler product bound after display (5.5), page 360, class
+/-- Euler's product formula gives `∏_{p ∣ k} (p - 1) ≤ φ(k)` for `k ≥ 1`. -/
+private theorem prod_primeFactors_sub_one_le_totient (k : ℕ) (hk : 1 ≤ k) :
+    (∏ p ∈ k.primeFactors, ((p : ℝ) - 1)) ≤ (k.totient : ℝ) := by
+  have hprod_dvd : (∏ p ∈ k.primeFactors, p) ∣ k := Nat.prod_primeFactors_dvd k
+  have hprod_pos : 0 < ∏ p ∈ k.primeFactors, p := prod_pos fun p hp => Nat.pos_of_mem_primeFactors hp
+  have hle : (∏ p ∈ k.primeFactors, p) ≤ k := Nat.le_of_dvd (by omega) hprod_dvd
+  have hdiv : (1 : ℕ) ≤ k / ∏ p ∈ k.primeFactors, p :=
+    (Nat.le_div_iff_mul_le hprod_pos).mpr (by simpa [mul_comm] using hle)
+  have h := Nat.totient_eq_div_primeFactors_mul k
+  have hcast : ((k.totient : ℕ) : ℝ) =
+      ((k / ∏ p ∈ k.primeFactors, p : ℕ) : ℝ) * ((∏ p ∈ k.primeFactors, (p - 1) : ℕ) : ℝ) := by
+    rw [h]; push_cast; ring
+  rw [hcast]
+  have hsub : ((∏ p ∈ k.primeFactors, (p - 1) : ℕ) : ℝ) =
+      ∏ p ∈ k.primeFactors, ((p : ℝ) - 1) := by
+    rw [Nat.cast_prod]
+    refine prod_congr rfl fun p hp => ?_
+    rw [Nat.cast_sub (Nat.pos_of_mem_primeFactors hp)]
+    norm_num
+  rw [hsub]
+  have : (1 : ℝ) ≤ ((k / ∏ p ∈ k.primeFactors, p : ℕ) : ℝ) := by exact_mod_cast hdiv
+  have hnn : (0 : ℝ) ≤ ∏ p ∈ k.primeFactors, ((p : ℝ) - 1) :=
+    prod_nonneg fun p hp => by
+      have := Nat.pos_of_mem_primeFactors hp
+      have : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast this
+      linarith
+  nlinarith [this, hnn]
+
+/-- The primes of `k` that do not divide `M` contribute `∏ (p - 1) ≤ φ(k / (k, M))`. -/
+private theorem prod_filter_le_totient_div_gcd (k M : ℕ) (hk : 1 ≤ k) :
+    (∏ p ∈ k.primeFactors.filter (fun p => ¬ p ∣ M), ((p : ℝ) - 1))
+      ≤ ((k / Nat.gcd k M).totient : ℝ) := by
+  classical
+  set g := Nat.gcd k M with hg
+  set n := k / g with hn
+  have hkey : g * n = k := Nat.mul_div_cancel' (Nat.gcd_dvd_left k M)
+  have hn1 : 1 ≤ n := by
+    rcases Nat.eq_zero_or_pos n with h0 | hpos
+    · rw [h0, Nat.mul_zero] at hkey; omega
+    · exact hpos
+  have hsub : k.primeFactors.filter (fun p => ¬ p ∣ M) ⊆ n.primeFactors := by
+    intro p hp
+    obtain ⟨hpm, hnot⟩ := Finset.mem_filter.mp hp
+    have hpprime : p.Prime := Nat.prime_of_mem_primeFactors hpm
+    have hpk : p ∣ k := Nat.dvd_of_mem_primeFactors hpm
+    have hpn : p ∣ n := by
+      have h1 : p ∣ g * n := by rw [hkey]; exact hpk
+      rcases hpprime.dvd_mul.mp h1 with h | h
+      · exfalso
+        exact hnot (dvd_trans h (Nat.gcd_dvd_right k M))
+      · exact h
+    exact Nat.mem_primeFactors.mpr ⟨hpprime, hpn, by omega⟩
+  set sf := k.primeFactors.filter (fun p => ¬ p ∣ M) with hsf
+  set t : Finset ℕ := n.primeFactors \ sf with ht
+  have hone_nat : 1 ≤ ∏ p ∈ t, (p - 1) := by
+    refine Finset.one_le_prod fun p hp => ?_
+    have hpprime : p.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_sdiff.mp (ht ▸ hp)).1
+    have := hpprime.two_le
+    omega
+  have hcast : ((∏ p ∈ t, (p - 1) : ℕ) : ℝ) = ∏ p ∈ t, ((p : ℝ) - 1) := by
+    rw [Nat.cast_prod]
+    refine Finset.prod_congr rfl fun p hp => ?_
+    have hpprime : p.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_sdiff.mp (ht ▸ hp)).1
+    rw [Nat.cast_sub (by have := hpprime.two_le; omega)]
+    norm_num
+  have hone : (1 : ℝ) ≤ ∏ p ∈ t, ((p : ℝ) - 1) := by
+    rw [← hcast]
+    exact_mod_cast hone_nat
+  have h0 : (0 : ℝ) ≤ ∏ p ∈ sf, ((p : ℝ) - 1) :=
+    prod_nonneg fun p hp => by
+      have h2 : (2 : ℝ) ≤ (p : ℝ) := by
+        exact_mod_cast (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).two_le
+      linarith
+  have hsplit : ∏ p ∈ n.primeFactors, ((p : ℝ) - 1)
+      = (∏ p ∈ t, ((p : ℝ) - 1)) * (∏ p ∈ sf, ((p : ℝ) - 1)) := by
+    rw [ht]
+    exact (Finset.prod_sdiff hsub).symm
+  calc ∏ p ∈ sf, ((p : ℝ) - 1)
+      ≤ (∏ p ∈ t, ((p : ℝ) - 1)) * (∏ p ∈ sf, ((p : ℝ) - 1)) := by
+        nlinarith [hone, h0]
+    _ = ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := hsplit.symm
+    _ ≤ (n.totient : ℝ) := prod_primeFactors_sub_one_le_totient n hn1
+/-- The leaf's term is at most the weight product. -/
+private theorem term_le_prod_weight (k M : ℕ) (hk : 1 ≤ k) :
+    1 / ((k.totient : ℝ) * ((k / Nat.gcd k M).totient : ℝ))
+      ≤ ∏ p ∈ k.primeFactors,
+          (((p : ℝ) - 1)⁻¹ * (if p ∣ M then 1 else ((p : ℝ) - 1)⁻¹)) := by
+  classical
+  set A := ∏ p ∈ k.primeFactors, ((p : ℝ) - 1) with hAeq
+  set B := ∏ p ∈ k.primeFactors.filter (fun p => ¬ p ∣ M), ((p : ℝ) - 1) with hBeq
+  have hApos : 0 < A := prod_pos fun p hp => by
+    have h2 : (2 : ℝ) ≤ (p : ℝ) := by
+      exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    linarith
+  have hBpos : 0 < B := prod_pos fun p hp => by
+    have h2 : (2 : ℝ) ≤ (p : ℝ) := by
+      exact_mod_cast (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).two_le
+    linarith
+  have hAle := prod_primeFactors_sub_one_le_totient k hk
+  have hBle := prod_filter_le_totient_div_gcd k M hk
+  have hphi : (0 : ℝ) < (k.totient : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr (by omega)
+  have hphin : (0 : ℝ) < ((k / Nat.gcd k M).totient : ℝ) := by
+    have hpos : 0 < k / Nat.gcd k M := by
+      rcases Nat.eq_zero_or_pos (k / Nat.gcd k M) with h0 | hpos
+      · have hk' : k = Nat.gcd k M * (k / Nat.gcd k M) := (Nat.mul_div_cancel' (Nat.gcd_dvd_left k M)).symm
+        rw [h0, Nat.mul_zero] at hk'; omega
+      · exact hpos
+    exact_mod_cast Nat.totient_pos.mpr hpos
+  have hsplitprod :
+      ∏ p ∈ k.primeFactors, (if p ∣ M then (1 : ℝ) else ((p : ℝ) - 1)⁻¹)
+        = ∏ p ∈ k.primeFactors.filter (fun p => ¬ p ∣ M), ((p : ℝ) - 1)⁻¹ := by
+    have h1 : ∏ p ∈ k.primeFactors.filter (fun p => p ∣ M),
+        (if p ∣ M then (1 : ℝ) else ((p : ℝ) - 1)⁻¹)
+        = ∏ p ∈ k.primeFactors.filter (fun p => p ∣ M), (1 : ℝ) :=
+      Finset.prod_congr rfl fun p hp => by rw [if_pos (Finset.mem_filter.mp hp).2]
+    have h2 : ∏ p ∈ k.primeFactors.filter (fun p => ¬ p ∣ M),
+        (if p ∣ M then (1 : ℝ) else ((p : ℝ) - 1)⁻¹)
+        = ∏ p ∈ k.primeFactors.filter (fun p => ¬ p ∣ M), ((p : ℝ) - 1)⁻¹ :=
+      Finset.prod_congr rfl fun p hp => by rw [if_neg (Finset.mem_filter.mp hp).2]
+    have h3 := Finset.prod_filter_mul_prod_filter_not k.primeFactors (fun p => p ∣ M)
+      (fun p => if p ∣ M then (1 : ℝ) else ((p : ℝ) - 1)⁻¹)
+    rw [h1, h2, Finset.prod_const_one, one_mul] at h3
+    exact h3.symm
+  have hkey : ∏ p ∈ k.primeFactors,
+      (((p : ℝ) - 1)⁻¹ * (if p ∣ M then 1 else ((p : ℝ) - 1)⁻¹)) = A⁻¹ * B⁻¹ := by
+    rw [Finset.prod_mul_distrib, hsplitprod, hAeq, hBeq, Finset.prod_inv_distrib,
+      Finset.prod_inv_distrib]
+  rw [hkey]
+  have hAB : A * B ≤ (k.totient : ℝ) * ((k / Nat.gcd k M).totient : ℝ) :=
+    mul_le_mul hAle hBle hBpos.le (le_of_lt hphi)
+  have hpos : (0 : ℝ) < A * B := mul_pos hApos hBpos
+  calc 1 / ((k.totient : ℝ) * ((k / Nat.gcd k M).totient : ℝ))
+      ≤ 1 / (A * B) := one_div_le_one_div_of_le hpos hAB
+    _ = A⁻¹ * B⁻¹ := by rw [one_div, mul_inv]
+/-- The subset expansion: a sum over squarefree `k` of a multiplicative weight is at most
+the Euler product over the primes at most `N` that do not divide `r₄`. -/
+private theorem sum_prod_le_prod (N r₄ : ℕ) (c : ℕ → ℝ)
+    (hc : ∀ p ∈ (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄), 0 ≤ c p) :
+    (∑ k ∈ (Finset.Icc 1 N).filter (fun k => Nat.Coprime k r₄ ∧ Squarefree k),
+        ∏ p ∈ k.primeFactors, c p)
+      ≤ ∏ p ∈ (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄), (1 + c p) := by
+  classical
+  set s := (Finset.Icc 1 N).filter (fun k => Nat.Coprime k r₄ ∧ Squarefree k) with hs
+  set P : Finset ℕ := (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄) with hP
+  have hsub : ∀ k ∈ s, k.primeFactors ⊆ P := by
+    intro k hk p hp
+    rw [hs, Finset.mem_filter, Finset.mem_Icc] at hk
+    obtain ⟨⟨hk1, hkN⟩, hcop, -⟩ := hk
+    have hpprime : p.Prime := Nat.prime_of_mem_primeFactors hp
+    have hpk : p ∣ k := Nat.dvd_of_mem_primeFactors hp
+    have hpk_le : p ≤ k := Nat.le_of_dvd (by omega) hpk
+    have hnot : ¬ p ∣ r₄ := by
+      intro hpr
+      have hgcd : p ∣ Nat.gcd k r₄ := Nat.dvd_gcd hpk hpr
+      rw [hcop] at hgcd
+      have : p ≤ 1 := Nat.le_of_dvd (by norm_num) hgcd
+      have := hpprime.two_le
+      omega
+    rw [hP, Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨hpprime.two_le, le_trans hpk_le hkN⟩, hpprime, hnot⟩
+  have hinj : ∀ k ∈ s, ∀ l ∈ s, k.primeFactors = l.primeFactors → k = l := by
+    intro k hk l hl heq
+    rw [hs, Finset.mem_filter] at hk hl
+    rw [← Nat.prod_primeFactors_of_squarefree hk.2.2,
+      ← Nat.prod_primeFactors_of_squarefree hl.2.2, heq]
+  calc ∑ k ∈ s, ∏ p ∈ k.primeFactors, c p
+      = ∑ T ∈ s.image (fun k => k.primeFactors), ∏ p ∈ T, c p := by
+        rw [Finset.sum_image hinj]
+    _ ≤ ∑ T ∈ P.powerset, ∏ p ∈ T, c p := by
+        refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+        · intro T hT
+          obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hT
+          exact Finset.mem_powerset.mpr (hsub k hk)
+        · intro T hT _
+          exact Finset.prod_nonneg fun p hp =>
+            hc p (by rw [hP]; exact Finset.mem_powerset.mp hT hp)
+    _ = ∏ p ∈ P, (1 + c p) := by rw [Finset.prod_one_add]
+
+/-- `1 ≤ ∏ f` over a finset on which every value is at least `1`. -/
+private theorem one_le_prod_of_one_le {ι : Type*} (s : Finset ι) {f : ι → ℝ}
+    (h : ∀ i ∈ s, 1 ≤ f i) : 1 ≤ ∏ i ∈ s, f i := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha]
+    have h1 : (1 : ℝ) ≤ f a := h a (Finset.mem_insert_self a s)
+    have h2 : (1 : ℝ) ≤ ∏ i ∈ s, f i := ih fun i hi => h i (Finset.mem_insert_of_mem hi)
+    nlinarith [h1, h2]
+
+/-- On the primes dividing `M`, the weight is exactly the target's Euler factor. -/
+private theorem one_add_inv_eq (p : ℕ) (hp : p.Prime) :
+    (1 : ℝ) + ((p : ℝ) - 1)⁻¹ = (1 - 1 / (p : ℝ))⁻¹ := by
+  have h2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
+  have hp0 : (p : ℝ) ≠ 0 := by positivity
+  have hp1 : (p : ℝ) - 1 ≠ 0 := by
+    have : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+    exact ne_of_gt this
+  field_simp
+  ring
+
+/-- Every target Euler factor is at least `1`. -/
+private theorem one_le_euler_factor (p : ℕ) (hp : p.Prime) :
+    (1 : ℝ) ≤ (1 - 1 / (p : ℝ))⁻¹ := by
+  have h2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
+  have hpos : (0 : ℝ) < 1 - 1 / (p : ℝ) := by
+    rw [sub_pos, div_lt_one (by positivity)]
+    linarith
+  have hle : 1 - 1 / (p : ℝ) ≤ 1 := by
+    have h : (0 : ℝ) < 1 / (p : ℝ) := by positivity
+    linarith
+  calc (1 : ℝ) = (1 : ℝ)⁻¹ := (inv_one).symm
+    _ ≤ (1 - 1 / (p : ℝ))⁻¹ := (inv_le_inv₀ one_pos hpos).mpr hle
+
+/-- The product over the primes at most `N` is at most a constant times the target's
+Euler product. -/
+private theorem prod_weight_le (N r₄ M : ℕ) (hM : M ≠ 0) :
+    (∏ p ∈ (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄),
+        (1 + (((p : ℝ) - 1)⁻¹ * (if p ∣ M then 1 else ((p : ℝ) - 1)⁻¹))))
+      ≤ Real.exp 12 * ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := by
+  classical
+  set P : Finset ℕ := (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄) with hP
+  set g : ℕ → ℝ := fun p => 1 + (((p : ℝ) - 1)⁻¹ * (if p ∣ M then 1 else ((p : ℝ) - 1)⁻¹))
+    with hg
+  have hprime : ∀ p ∈ P, p.Prime := fun p hp => (Finset.mem_filter.mp hp).2.1
+  have hnot : ∀ p ∈ P, ¬ p ∣ r₄ := fun p hp => (Finset.mem_filter.mp hp).2.2
+  have hleN : ∀ p ∈ P, p ≤ N := by
+    intro p hp
+    exact (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).2
+  set P1 : Finset ℕ := P.filter (fun p => p ∣ M) with hP1def
+  set P2 : Finset ℕ := P.filter (fun p => ¬ p ∣ M) with hP2def
+  have hsplit : ∏ p ∈ P, g p = (∏ p ∈ P1, g p) * (∏ p ∈ P2, g p) :=
+    (Finset.prod_filter_mul_prod_filter_not P (fun p => p ∣ M) g).symm
+  have hP1 : ∏ p ∈ P1, g p = ∏ p ∈ P1, (1 - 1 / (p : ℝ))⁻¹ := by
+    refine Finset.prod_congr rfl fun p hp => ?_
+    have hpP : p ∈ P := (Finset.mem_filter.mp hp).1
+    have hdvd : p ∣ M := (Finset.mem_filter.mp hp).2
+    simp only [hg]
+    rw [if_pos hdvd, mul_one]
+    exact one_add_inv_eq p (hprime p hpP)
+  have hP2eq : ∏ p ∈ P2, g p = ∏ p ∈ P2, (1 + ((p : ℝ) - 1)⁻¹ ^ 2) := by
+    refine Finset.prod_congr rfl fun p hp => ?_
+    have hnd : ¬ p ∣ M := (Finset.mem_filter.mp hp).2
+    simp only [hg]
+    rw [if_neg hnd]
+    ring
+  have hsum42 : ∀ p ∈ P2, ((p : ℝ) - 1)⁻¹ ^ 2 ≤ 4 / (p : ℝ) ^ 2 := by
+    intro p hp
+    have hpP : p ∈ P := (Finset.mem_filter.mp hp).1
+    have h2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (hprime p hpP).two_le
+    have h1 : (0 : ℝ) < ((p : ℝ) - 1) ^ 2 := by nlinarith
+    have h1' : (0 : ℝ) < (p : ℝ) ^ 2 := by positivity
+    rw [inv_pow, inv_eq_one_div, div_le_div_iff₀ h1 h1']
+    nlinarith
+  have hsub2 : P2 ⊆ Finset.range (N + 1) := by
+    intro p hp
+    rw [Finset.mem_range]
+    have := hleN p (Finset.mem_filter.mp hp).1
+    omega
+  have hsum12 : ∑ p ∈ P2, ((p : ℝ) - 1)⁻¹ ^ 2 ≤ 12 := by
+    have key : ∀ Mi : ℕ, 1 ≤ Mi →
+        ∑ m ∈ Finset.range Mi, (1 : ℝ) / (m : ℝ) ^ 2 ≤ 3 - 2 / (Mi : ℝ) := by
+      intro Mi hMi
+      induction Mi with
+      | zero => omega
+      | succ Mi ih =>
+        rcases Nat.eq_zero_or_pos Mi with h0 | h1
+        · subst h0; norm_num
+        · have ih' : ∑ m ∈ Finset.range Mi, (1 : ℝ) / (m : ℝ) ^ 2
+              ≤ 3 - 2 / (Mi : ℝ) := ih (by omega)
+          rw [Finset.sum_range_succ]
+          have hstep2 : (1 : ℝ) / (Mi : ℝ) ^ 2 ≤ 2 / (Mi : ℝ) - 2 / ((Mi : ℝ) + 1) := by
+            have h1' : (0 : ℝ) < (Mi : ℝ) := by positivity
+            have h2' : (0 : ℝ) < (Mi : ℝ) + 1 := by positivity
+            rw [div_sub_div _ _ h1'.ne' h2'.ne',
+              div_le_div_iff₀ (by positivity) (by positivity)]
+            have hMi1 : (1 : ℝ) ≤ (Mi : ℝ) := by exact_mod_cast h1
+            nlinarith
+          have hcast : ((Mi + 1 : ℕ) : ℝ) = (Mi : ℝ) + 1 := by push_cast; ring
+          rw [hcast]
+          linarith
+    have hbound : ∑ m ∈ Finset.range (N + 1), (1 : ℝ) / (m : ℝ) ^ 2 ≤ 3 := by
+      refine le_trans (key (N + 1) (by omega)) ?_
+      have : (0 : ℝ) ≤ 2 / ((N : ℝ) + 1) := by positivity
+      push_cast
+      linarith
+    have h4 : ∑ m ∈ Finset.range (N + 1), (4 : ℝ) / (m : ℝ) ^ 2
+        = 4 * ∑ m ∈ Finset.range (N + 1), (1 : ℝ) / (m : ℝ) ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun m _ => by ring
+    calc ∑ p ∈ P2, ((p : ℝ) - 1)⁻¹ ^ 2
+        ≤ ∑ p ∈ P2, (4 : ℝ) / (p : ℝ) ^ 2 := Finset.sum_le_sum hsum42
+      _ ≤ ∑ m ∈ Finset.range (N + 1), (4 : ℝ) / (m : ℝ) ^ 2 :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub2 (fun x _ _ => by positivity)
+      _ = 4 * ∑ m ∈ Finset.range (N + 1), (1 : ℝ) / (m : ℝ) ^ 2 := h4
+      _ ≤ 4 * 3 := by
+          exact mul_le_mul_of_nonneg_left hbound (by norm_num)
+      _ ≤ 12 := by norm_num
+  have hP2 : ∏ p ∈ P2, g p ≤ Real.exp 12 := by
+    rw [hP2eq]
+    refine le_trans (Real.prod_one_add_le_exp_sum P2 fun i => by positivity) ?_
+    refine Real.exp_le_exp.mpr ?_
+    exact hsum12
+  have hsubP1 : P1 ⊆ M.primeFactors.filter (fun p => ¬ p ∣ r₄) := by
+    intro p hp
+    have hpP : p ∈ P := (Finset.mem_filter.mp hp).1
+    have hdvd : p ∣ M := (Finset.mem_filter.mp hp).2
+    rw [Finset.mem_filter]
+    exact ⟨Nat.mem_primeFactors.mpr ⟨hprime p hpP, hdvd, hM⟩, hnot p hpP⟩
+  have hsubprod : ∏ p ∈ P1, (1 - 1 / (p : ℝ))⁻¹
+      ≤ ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := by
+    have hone2' : (1 : ℝ) ≤
+        ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄) \ P1, (1 - 1 / (p : ℝ))⁻¹ := by
+      refine one_le_prod_of_one_le _ fun p hp => ?_
+      exact one_le_euler_factor p
+        (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).1)
+    have hsp := Finset.prod_sdiff (s₁ := P1)
+      (s₂ := M.primeFactors.filter (fun p => ¬ p ∣ r₄)) hsubP1
+      (f := fun p => (1 - 1 / (p : ℝ))⁻¹)
+    have h0 : (0 : ℝ) ≤ ∏ p ∈ P1, (1 - 1 / (p : ℝ))⁻¹ :=
+      prod_nonneg fun p hp => by
+        exact le_trans zero_le_one (one_le_euler_factor p (hprime p (Finset.mem_filter.mp hp).1))
+    nlinarith [hsp, hone2', h0]
+  have hnonnegP2 : (0 : ℝ) ≤ ∏ p ∈ P2, g p := by
+    rw [hP2eq]
+    exact prod_nonneg fun p _ => by positivity
+  have hnonnegR : (0 : ℝ) ≤ ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄),
+      (1 - 1 / (p : ℝ))⁻¹ :=
+    prod_nonneg fun p hp => le_trans zero_le_one
+      (one_le_euler_factor p (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1))
+  rw [hsplit, hP1]
+  calc (∏ p ∈ P1, (1 - 1 / (p : ℝ))⁻¹) * (∏ p ∈ P2, g p)
+      ≤ (∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹) * Real.exp 12 :=
+        mul_le_mul hsubprod hP2 hnonnegP2 hnonnegR
+    _ = Real.exp 12 * ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := by
+        ring
+/-- P0015 display (5.5): the `k`-sum is at most a constant times the Euler product over
+the primes dividing `m` but not `r₄`. -/
+private theorem ksum_master (r₄ : ℕ) (hr₄ : 1 ≤ r₄) (m : ℤ) (hm : m ≠ 0) (N : ℕ) :
+    (∑ q ∈ Finset.Icc 1 N, (if r₄ ∣ q then
+        (if Nat.Coprime (q / r₄) r₄ ∧ Squarefree (q / r₄) then
+          1 / (((q / r₄).totient : ℝ) * (((q / r₄) / Nat.gcd (q / r₄) m.natAbs).totient : ℝ))
+        else 0) else 0)) ≤
+      Real.exp 12 * ∏ p ∈ m.natAbs.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := by
+  classical
+  set M := m.natAbs with hMdef
+  have hM : M ≠ 0 := by
+    rw [hMdef]
+    exact Int.natAbs_ne_zero.mpr hm
+  set w : ℕ → ℝ := fun p => ((p : ℝ) - 1)⁻¹ * (if p ∣ M then 1 else ((p : ℝ) - 1)⁻¹) with hw
+  have hw0 : ∀ p ∈ (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄), 0 ≤ w p := by
+    intro p hp
+    have hpp : p.Prime := (Finset.mem_filter.mp hp).2.1
+    have h2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpp.two_le
+    have h1 : (0 : ℝ) ≤ ((p : ℝ) - 1)⁻¹ := by
+      have : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+      positivity
+    have h2' : (0 : ℝ) ≤ (if p ∣ M then 1 else ((p : ℝ) - 1)⁻¹) := by
+      by_cases hd : p ∣ M
+      · rw [if_pos hd]; norm_num
+      · rw [if_neg hd]; positivity
+    exact mul_nonneg h1 h2'
+  set f : ℕ → ℝ := fun k =>
+    1 / ((k.totient : ℝ) * ((k / Nat.gcd k M).totient : ℝ)) with hf
+  set h : ℕ → ℝ := fun k => if Nat.Coprime k r₄ ∧ Squarefree k then f k else 0 with hh
+  set s1 : Finset ℕ := (Finset.Icc 1 N).filter (fun q => r₄ ∣ q) with hs1
+  set s : Finset ℕ := (Finset.Icc 1 N).filter (fun k => Nat.Coprime k r₄ ∧ Squarefree k) with hs
+  have hLHS : (∑ q ∈ Finset.Icc 1 N, (if r₄ ∣ q then
+        (if Nat.Coprime (q / r₄) r₄ ∧ Squarefree (q / r₄) then
+          1 / (((q / r₄).totient : ℝ) * (((q / r₄) / Nat.gcd (q / r₄) M).totient : ℝ))
+        else 0) else 0))
+      = ∑ q ∈ Finset.Icc 1 N, (if r₄ ∣ q then h (q / r₄) else 0) := by
+    refine Finset.sum_congr rfl fun q _ => ?_
+    by_cases hd : r₄ ∣ q
+    · simp [hh, hf, hd]
+    · simp [hd]
+  have hLHS2 : (∑ q ∈ Finset.Icc 1 N, (if r₄ ∣ q then h (q / r₄) else 0))
+      = ∑ q ∈ s1, h (q / r₄) := by
+    rw [hs1, Finset.sum_filter]
+  have hinj : ∀ q ∈ s1, ∀ q' ∈ s1, q / r₄ = q' / r₄ → q = q' := by
+    intro q hq q' hq' he
+    have hd : r₄ ∣ q := (Finset.mem_filter.mp hq).2
+    have hd' : r₄ ∣ q' := (Finset.mem_filter.mp hq').2
+    calc q = q / r₄ * r₄ := (Nat.div_mul_cancel hd).symm
+      _ = q' / r₄ * r₄ := by rw [he]
+      _ = q' := Nat.div_mul_cancel hd'
+  have himage : ∀ k ∈ s1.image (fun q => q / r₄), k ∈ Finset.Icc 1 N := by
+    intro k hk
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨hqI, hd⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hq1, hqN⟩ := Finset.mem_Icc.mp hqI
+    have hqd : r₄ * (q / r₄) = q := Nat.mul_div_cancel' hd
+    rw [Finset.mem_Icc]
+    constructor
+    · rcases Nat.eq_zero_or_pos (q / r₄) with h0 | hpos
+      · rw [h0, Nat.mul_zero] at hqd; omega
+      · exact hpos
+    · have hmul : r₄ * (q / r₄) ≤ r₄ * N := by
+        rw [hqd]
+        calc q ≤ N := hqN
+          _ = 1 * N := (one_mul N).symm
+          _ ≤ r₄ * N := Nat.mul_le_mul_right N hr₄
+      exact Nat.le_of_mul_le_mul_left hmul (lt_of_lt_of_le Nat.zero_lt_one hr₄)
+  have hzero : ∀ k ∈ Finset.Icc 1 N, k ∉ s → h k = 0 := by
+    intro k hk hks
+    rw [hh]
+    by_cases hc : Nat.Coprime k r₄ ∧ Squarefree k
+    · exact absurd (by rw [hs]; exact Finset.mem_filter.mpr ⟨hk, hc⟩) hks
+    · simp [hc]
+  have hsubst : s ⊆ Finset.Icc 1 N := fun k hk => (Finset.mem_filter.mp hk).1
+  have hEq : ∑ k ∈ Finset.Icc 1 N, h k = ∑ k ∈ s, h k :=
+    (Finset.sum_subset hsubst hzero).symm
+  have hfs : ∀ k ∈ s, h k = f k := by
+    intro k hk
+    have hc := (Finset.mem_filter.mp hk).2
+    simp only [hh]
+    rw [if_pos hc]
+  have hterm : ∀ k ∈ s, f k ≤ ∏ p ∈ k.primeFactors, w p := by
+    intro k hk
+    have hk1 : 1 ≤ k := (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1).1
+    exact term_le_prod_weight k M hk1
+  have hmain : ∑ k ∈ s, f k ≤ Real.exp 12 *
+      ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := by
+    calc ∑ k ∈ s, f k
+        ≤ ∑ k ∈ s, ∏ p ∈ k.primeFactors, w p := Finset.sum_le_sum hterm
+      _ ≤ ∏ p ∈ (Finset.Icc 2 N).filter (fun p => p.Prime ∧ ¬ p ∣ r₄), (1 + w p) :=
+          sum_prod_le_prod N r₄ w hw0
+      _ ≤ Real.exp 12 * ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ :=
+          prod_weight_le N r₄ M hM
+  rw [hLHS, hLHS2]
+  calc ∑ q ∈ s1, h (q / r₄)
+      = ∑ k ∈ s1.image (fun q => q / r₄), h k := (Finset.sum_image hinj).symm
+    _ ≤ ∑ k ∈ Finset.Icc 1 N, h k :=
+        Finset.sum_le_sum_of_subset_of_nonneg himage (fun k _ _ => by
+          simp only [hh]
+          by_cases hc : Nat.Coprime k r₄ ∧ Squarefree k
+          · rw [if_pos hc]; positivity
+          · rw [if_neg hc])
+    _ = ∑ k ∈ s, h k := hEq
+    _ = ∑ k ∈ s, f k := Finset.sum_congr rfl hfs
+    _ ≤ Real.exp 12 * ∏ p ∈ M.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := hmain
+
+/-- PROVED: P0015 Lemma 5.5 proof, the Euler product bound after display (5.5), page 360, class
 MEDIUM. The sum over `k = q/r₄` with `(k, r₄) = 1` of `μ(k)² φ(k)⁻¹ φ(k/(k,m))⁻¹` equals
 `∏_{p ∤ r₄m} (1 + (p-1)⁻²) ∏_{p | m, p ∤ r₄} (1 + (p-1)⁻¹) ≪ ∏_{p | m, p ∤ r₄} (1 - 1/p)⁻¹`;
 here truncated to `q ≤ N` and written over `q = r₄ k`. -/
@@ -56,7 +499,9 @@ theorem lem55_ksum : ∃ C : ℝ, 0 < C ∧ ∀ (r₄ : ℕ), 1 ≤ r₄ → ∀
           1 / (((q / r₄).totient : ℝ) * (((q / r₄) / Nat.gcd (q / r₄) m.natAbs).totient : ℝ))
         else 0) else 0) ≤
       C * ∏ p ∈ m.natAbs.primeFactors.filter (fun p => ¬ p ∣ r₄), (1 - 1 / (p : ℝ))⁻¹ := by
-  sorry
+  refine ⟨Real.exp 12, Real.exp_pos 12, ?_⟩
+  intro r₄ hr₄ m hm N
+  exact ksum_master r₄ hr₄ m hm N
 
 /-- LEAF: P0015 Lemma 5.5 proof, the bound `Π₁ Π₂` of the other factor of display (5.5),
 pages 360 and 361, class MEDIUM. With `r₄ = [r₁, r₂]` and `r₅ = (r₄, |m|)`,

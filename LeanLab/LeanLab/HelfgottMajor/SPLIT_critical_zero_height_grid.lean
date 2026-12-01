@@ -102,6 +102,45 @@ theorem ne_zero_of_grid (g : ℝ → ℂ) (M m c h : ℝ) (N : ℕ) (hM0 : 0 ≤
 
 /-! ### Conductor `13` -/
 
+/-- Cauchy estimate on the critical segment. A bound `‖L(z, χ)‖ ≤ M` on the closed rectangle
+`1/2 - r ≤ Re z ≤ 1/2 + r`, `-r ≤ Im z ≤ 1 + r` gives `‖L'(1/2 + it, χ)‖ ≤ M / r` for
+`0 ≤ t ≤ 1`, because every circle of radius `r` about such a point lies in the rectangle.
+Proved from `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`. -/
+theorem norm_deriv_le_of_critical_rect (χ : DirichletCharacter ℂ q) (hχ1 : χ ≠ 1) {r M : ℝ}
+    (hr : 0 < r)
+    (hrect : ∀ z : ℂ, 1 / 2 - r ≤ z.re → z.re ≤ 1 / 2 + r → -r ≤ z.im → z.im ≤ 1 + r →
+      ‖DirichletCharacter.LFunction χ z‖ ≤ M)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ M / r := by
+  have hdiff := DirichletCharacter.differentiable_LFunction hχ1
+  apply Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hr hdiff.diffContOnCl
+  intro z hz
+  have hz' : ‖z - (1 / 2 + t * I)‖ = r := by
+    rw [Metric.mem_sphere, dist_eq_norm] at hz
+    exact hz
+  have hre := Complex.abs_re_le_norm (z - (1 / 2 + t * I))
+  have him := Complex.abs_im_le_norm (z - (1 / 2 + t * I))
+  rw [hz'] at hre him
+  simp only [sub_re, add_re, mul_re, ofReal_re, I_re, ofReal_im, I_im, sub_im, add_im,
+    mul_im] at hre him
+  norm_num at hre him
+  rw [abs_le] at hre him
+  exact hrect z (by linarith [hre.1]) (by linarith [hre.2]) (by linarith [him.1])
+    (by linarith [him.2])
+
+/-- A rectangle bound with ratio `M / r ≤ 3/2` forces the value on the segment to satisfy
+`‖L(1/2 + it, χ)‖ ≤ (3/2) * r`. Proved. Any Cauchy input strong enough for
+`thirteen_deriv_bound` is constrained by this inequality. -/
+theorem value_le_mul_of_cauchy_ratio (χ : DirichletCharacter ℂ q) {r M : ℝ} (hr : 0 < r)
+    (hrect : ∀ z : ℂ, 1 / 2 - r ≤ z.re → z.re ≤ 1 / 2 + r → -r ≤ z.im → z.im ≤ 1 + r →
+      ‖DirichletCharacter.LFunction χ z‖ ≤ M)
+    (hMr : M / r ≤ 3 / 2) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    ‖DirichletCharacter.LFunction χ (1 / 2 + t * I)‖ ≤ 3 / 2 * r := by
+  have hv : ‖DirichletCharacter.LFunction χ (1 / 2 + t * I)‖ ≤ M := by
+    apply hrect <;> simp <;> linarith
+  have hM : M ≤ 3 / 2 * r := (div_le_iff₀ hr).mp hMr
+  exact hv.trans hM
+
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `13`, standard numerical reduction, derivative bound for the grid plus
 Lipschitz argument: for `χ` primitive modulo `13` and `0 ≤ t ≤ 1`,
@@ -113,6 +152,19 @@ there. -/
 theorem thirteen_deriv_bound (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13)
     (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     ‖deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, t⟩‖ ≤ 3 / 2 := by
+  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
+  have hpt : (⟨1 / 2, t⟩ : ℂ) = 1 / 2 + t * I := by
+    apply Complex.ext <;> simp
+  rw [hpt]
+  -- `norm_deriv_le_of_critical_rect` turns a rectangle bound `‖L‖ ≤ M` into `‖L'‖ ≤ M / r`.
+  -- `value_le_mul_of_cauchy_ratio` shows any such bound with `M / r ≤ 3/2` needs
+  -- `‖L(1/2 + it)‖ ≤ (3/2) * r`. No Mathlib majorant supplies a pair `(r, M)` in that range.
+  have _hstep : (∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im →
+      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2) →
+      ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 3 / 2 := by
+    intro hrect
+    simpa using norm_deriv_le_of_critical_rect χ hχ1 (r := 1) (M := 3 / 2) (by norm_num) hrect
+      ht0 ht1
   sorry
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
