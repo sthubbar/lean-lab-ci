@@ -50,7 +50,16 @@ theorem leaf_518_E_M0_prefix (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  obtain ⟨ω, hω, hz⟩ := Task308.buchstab_model_exists
+  obtain ⟨E, hE⟩ := DQLeaf518Split.leaf_518_E_M0 h4 h9 ω hω hz hε hε8
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq1 hq2 => ?_⟩
+  obtain ⟨hcard, hfull⟩ := hC x hx q hq1 hq2
+  constructor
+  · exact hcard
+  · intro i hi
+    exact hfull
 
 /-- One term of a Dirichlet polynomial over J is continuous on the line `Re s = 1/2`. -/
 theorem term_continuous {ε x : ℝ} {m : ℕ} (hm : m ∈ rightInterval ε x) (c : ℂ) :
