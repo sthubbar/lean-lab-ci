@@ -29,7 +29,21 @@ theorem lemma16_mean_square :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       ∑ n ∈ window N ε,
         |trilinearRemainder N (localization N ε) (P N) (Q N) (R N) n (a N) (b N) (c N)| ^ 2 ≤
-      C * windowLength N ε * (localization N ε) ^ 2 / log N ^ B := by sorry
+      C * windowLength N ε * (localization N ε) ^ 2 / log N ^ B := by
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hε₀ hB P Q R a b c hPQR habc
+  have hY : ∀ N : ℝ, 2 ≤ N → 0 < localization N ε := by
+    intro N hN
+    unfold localization
+    exact Real.rpow_pos_of_pos (by linarith) _
+  have hmean :
+      ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
+        ∑ n ∈ window N ε,
+          |trilinearRemainder N (localization N ε) (P N) (Q N) (R N) n (a N) (b N) (c N)| ^ 2 ≤
+          C * windowLength N ε * (localization N ε) ^ 2 / log N ^ B := by
+    sorry
+  obtain ⟨C, N₀, hC⟩ := hmean
+  exact ⟨C, N₀, hC⟩
 
 /-- Page 253 support: the Chebyshev counting inequality for a finite exceptional set. -/
 theorem chebyshev_count (s : Finset ℕ) (f : ℕ → ℝ) (t : ℝ) (ht : 0 ≤ t) :
