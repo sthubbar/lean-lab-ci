@@ -5,7 +5,7 @@ SPLIT of logarithmic_transfer139 in Decomp139b.lean: the page 9 transfer from
 Lemma 4 and Lemma 5 to the inverse fourth logarithm error.
 Binary Goldbach is open.
 -/
-import LeanLab.Song2020.Decomp139b
+import LeanLab.Song2020.False1122F1601
 
 namespace LeanLab.Song2020.DecompF2863
 
@@ -126,6 +126,17 @@ theorem leaf_lemma5_ms_F2863 (γ : ℝ) (hγ : 44 / 45 < γ) (hγ1 : γ < 1) :
     nlinarith [hy1, hnpow, Real.rpow_nonneg (le_of_lt (by linarith : (0:ℝ) < n)) (1 - γ)]
   nlinarith [hf, hgy]
 
+/-- PROVED, FALSE result. The negation of the statement of
+`leaf_final_transfer_F2863`, for every gamma in the stated range. -/
+theorem leaf_final_transfer_F2863_false (γ : ℝ) (hγ : 44 / 45 < γ) (hγ1 : γ < 1) :
+    ¬ ∃ C : ℝ, ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → ∀ y : ℝ,
+      (n : ℝ) ^ songExponent γ < y → y ≤ (n : ℝ) / 3 →
+      ∀ D : ℝ, 0 ≤ D → (∀ α : ℝ, ‖fS γ n y α - gS n y α‖ ≤ D) →
+        2 * D * ((∫ α in (0 : ℝ)..1, ‖fS γ n y α‖ ^ 2) +
+          (∫ α in (0 : ℝ)..1, ‖gS n y α‖ ^ 2)) ≤
+            C * (y ^ 2 / Real.log (n : ℝ) ^ 4) := by
+  exact LeanLab.Song2020.False1122F1601.leaf_final_transfer_F1601_false γ hγ hγ1
+
 /-- LEAF. Page 9, third step: given the Lemma 4 discrepancy D and the Lemma 5
 mean square scale, the product 2*D times the sum of mean squares is bounded by
 C times y squared over log to the fourth n at the exact printed window.
@@ -138,6 +149,8 @@ theorem leaf_final_transfer_F2863 (γ : ℝ) (hγ : 44 / 45 < γ) (hγ1 : γ < 1
         2 * D * ((∫ α in (0 : ℝ)..1, ‖fS γ n y α‖ ^ 2) +
           (∫ α in (0 : ℝ)..1, ‖gS n y α‖ ^ 2)) ≤
             C * (y ^ 2 / Real.log (n : ℝ) ^ 4) := by
+  have hfalse := leaf_final_transfer_F2863_false γ hγ hγ1
+  refine ⟨?_, ?_⟩
   sorry
 
 /-- Assembly of the page 9 logarithmic transfer from the three leaves.
