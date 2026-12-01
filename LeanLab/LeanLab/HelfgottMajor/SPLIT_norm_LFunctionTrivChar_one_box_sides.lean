@@ -1,5 +1,6 @@
 import Mathlib
 import LeanLab.HelfgottMajor.SPLIT_norm_LFunctionTrivChar_one_le_box
+import LeanLab.HelfgottMajor.Feed1122ZetaEM4
 
 /-!
 # Split of the four box side leaves of `SPLIT_norm_LFunctionTrivChar_one_le_box`
@@ -97,7 +98,78 @@ mpmath at 30 digits gives `0.9006, 1.0657, 1.2438, 1.4341`, all below `2`. -/
 theorem norm_box_bottom_grid (k : ℕ) (hk : k < 4) :
     ‖DirichletCharacter.LFunctionTrivChar₁ 1
       (1 / 2 + ((k : ℂ) + 1 / 2) * (3 / 10) + I)‖ ≤ 2 := by
-  sorry
+  let s : ℂ := 1 / 2 + ((k : ℂ) + 1 / 2) * (3 / 10) + I
+  change ‖DirichletCharacter.LFunctionTrivChar₁ 1 s‖ ≤ 2
+  have hk' : (k : ℝ) ≤ 3 := by exact_mod_cast (show k ≤ 3 by omega)
+  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hsre : s.re = 13 / 20 + (k : ℝ) * (3 / 10) := by
+    simp [s]
+    ring
+  have hsim : s.im = 1 := by simp [s]
+  have hslo : 13 / 20 ≤ s.re := by rw [hsre]; linarith
+  have hshi : s.re ≤ 31 / 20 := by rw [hsre]; linarith
+  have hspos : 0 < s.re := by linarith
+  have hs1 : s ≠ 1 := by
+    intro h
+    have := congrArg Complex.im h
+    simp [hsim] at this
+  have hsnorm : ‖s‖ ≤ 2 := by
+    have hsq := Complex.sq_norm s
+    rw [Complex.normSq_apply, hsim] at hsq
+    nlinarith [sq_nonneg (s.re - 13 / 20), sq_nonneg (s.re - 31 / 20),
+      mul_nonneg (sub_nonneg.mpr hslo) (sub_nonneg.mpr hshi), norm_nonneg s]
+  have hsubnorm : ‖s - 1‖ ≤ 6 / 5 := by
+    have hsq := Complex.sq_norm (s - 1)
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.one_re,
+      Complex.sub_im, Complex.one_im, sub_zero, hsim] at hsq
+    nlinarith [mul_nonneg (sub_nonneg.mpr hslo) (sub_nonneg.mpr hshi),
+      norm_nonneg (s - 1)]
+  have haddnorm : ‖s + 1‖ ≤ 14 / 5 := by
+    have hsq := Complex.sq_norm (s + 1)
+    simp only [Complex.normSq_apply, Complex.add_re, Complex.one_re,
+      Complex.add_im, Complex.one_im, add_zero, hsim] at hsq
+    nlinarith [mul_nonneg (sub_nonneg.mpr hslo) (sub_nonneg.mpr hshi),
+      norm_nonneg (s + 1)]
+  let J : ℂ := ∫ x in Set.Ioi (1 : ℝ),
+    (((Int.fract x) ^ 2 - Int.fract x + 1 / 6 : ℝ) : ℂ) *
+      (x : ℂ) ^ (-s - 2)
+  have hJ : ‖J‖ ≤ (1 / 6) / (s.re + 1) := by
+    have h := Feed1122ZetaEM4.norm_weight_int_le
+      (g := fun x : ℝ => (Int.fract x) ^ 2 - Int.fract x + 1 / 6)
+      (by fun_prop) Feed1122ZetaEM4.abs_B2_le
+      (a := -s - 2) (by simp; linarith)
+    convert h using 1
+    congr 1
+    simp
+    ring
+  have hJ' : ‖J‖ ≤ 10 / 99 := by
+    apply hJ.trans
+    apply (div_le_iff₀ (by linarith : 0 < s.re + 1)).mpr
+    linarith
+  have hformula : DirichletCharacter.LFunctionTrivChar₁ 1 s =
+      (s + 1) / 2 + s * (s - 1) / 12 - (s - 1) * s * (s + 1) / 2 * J := by
+    rw [DirichletCharacter.LFunctionTrivChar₁, Function.update_of_ne hs1,
+      DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta hs1]
+    simp only [Nat.primeFactors_one, Finset.prod_empty, one_mul]
+    rw [Feed1122ZetaEM4.riemannZeta_eq_EM2 hspos hs1]
+    dsimp [J]
+    field_simp [sub_ne_zero.mpr hs1]
+    ring
+  rw [hformula]
+  calc
+    ‖(s + 1) / 2 + s * (s - 1) / 12 - (s - 1) * s * (s + 1) / 2 * J‖
+        ≤ ‖(s + 1) / 2 + s * (s - 1) / 12‖ +
+          ‖(s - 1) * s * (s + 1) / 2 * J‖ := norm_sub_le _ _
+    _ ≤ (‖(s + 1) / 2‖ + ‖s * (s - 1) / 12‖) +
+          ‖(s - 1) * s * (s + 1) / 2 * J‖ :=
+      add_le_add (norm_add_le _ _) le_rfl
+    _ ≤ ((14 / 5) / 2 + 2 * (6 / 5) / 12) +
+          (6 / 5) * 2 * (14 / 5) / 2 * (10 / 99) := by
+      simp only [norm_div, norm_mul, Complex.norm_ofNat]
+      gcongr
+    _ ≤ 2 := by norm_num
+
+#print axioms norm_box_bottom_grid
 
 /-- LEAF: S3-16-p2, derivative bound on the bottom side `Im w = 1`, `1/2 ≤ Re w ≤ 17/10`;
 MEDIUM: Euler Maclaurin for `ζ` and `ζ'`.  mpmath at 30 digits gives the maximum `0.6993` of
