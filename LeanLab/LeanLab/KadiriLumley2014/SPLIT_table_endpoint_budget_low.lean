@@ -23,7 +23,7 @@ AI wrote this Lean code. Goldbach is open.
 import LeanLab.KadiriLumley2014.SPLIT_table_endpoint_budget
 
 namespace LeanLab.KadiriLumley2014.Task92
-open Real Set MeasureTheory
+open Real Set MeasureTheory Finset
 open Task64
 
 /-- Per row budget for the zeros of ordinate at most H, by log index; data only. -/
@@ -42,6 +42,16 @@ noncomputable def highZeroBudget : ℕ → ℝ
   | 54 => 0.05622 | 55 => 0.05902 | 56 => 0.05819 | 57 => 0.05926
   | _ => 0
 
+/-- The low zero budget is nonnegative on every Table 2 row of log index at most 57. -/
+theorem lowZeroBudget_nonneg {r : PrintedRow} (hr : r ∈ tableTwo)
+    (hlow : r.logIndex ≤ 57) : 0 ≤ lowZeroBudget r.logIndex := by
+  simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hlow <;> try omega
+  all_goals
+    simp only [lowZeroBudget]
+    norm_num
+
 /-- LEAF: page 4 display 2.20, the zeros with ordinate at most H = 3.061e10, all on the
 critical line by Platt 2011. Partial summation of the size of G of display 2.17 at one half
 plus i gamma against the Riemann von Mangoldt count with Rosser's error, input d of
@@ -52,16 +62,41 @@ theorem endpoint_low_height_zero_sum {r : PrintedRow} (hr : r ∈ tableTwo)
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ lowZeroBudget r.logIndex := by
-  have hB : 0 ≤ lowZeroBudget r.logIndex := by
-    simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hlow <;> try omega
-    all_goals
-      simp only [lowZeroBudget]
-      norm_num
-  by_cases hs : s.filter (fun ρ => |ρ.1.im| ≤ 30610000000) = ∅
-  · rw [hs, Finset.sum_empty]
+  -- Approach 1: empty filter reduces to budget nonnegativity.
+  have hs := table_small_steps r hr
+  have hδ : (0 : ℝ) < r.deltaQ := by exact_mod_cast hs.1
+  have hth : 0 < r.threshold := by
+    unfold PrintedRow.threshold
+    split_ifs
+    · norm_num [evenBase]
+    · exact Real.exp_pos _
+  have hX : 0 ≤ rowEndpointX r := by
+    unfold rowEndpointX
+    have := Real.exp_pos (r.uQ : ℝ)
+    positivity
+  have hB := lowZeroBudget_nonneg hr hlow
+  set t := s.filter (fun ρ => |ρ.1.im| ≤ 30610000000) with ht
+  have _hnn : ∀ ρ ∈ t, 0 ≤ zeroSummand r.m (r.deltaQ : ℝ) (r.uQ : ℝ) (rowEndpointX r) ρ :=
+    fun ρ _ => zeroSummand_nonneg r.m (r.deltaQ : ℝ) (r.uQ : ℝ) hX ρ
+  by_cases he : t = ∅
+  · rw [he, sum_empty]
     exact hB
+  -- Approach 2: display 2.20 route. Needs Task259.published_verified_height (Platt 2011)
+  -- and Task259.published_zero_count (Rosser 1941), both CITED sorry, then a Stieltjes
+  -- partial summation of the actual size of G at one half plus i gamma against the
+  -- Riemann von Mangoldt count, and a certified numeric enclosure of that integral for
+  -- each of the sixteen rows matching lowZeroBudget. Lab has CountParts399.zero_window_partial_summation
+  -- and G92.smoothingG_norm_half PROVED, but no certified SigmaLow evaluator.
+  -- Approach 3: paper Lemma 2.6 envelope B0+B1+B2 is larger than lowZeroBudget on every
+  -- row, for example 0.87365 against 0.58620 at log 4e18, so the envelope route cannot
+  -- meet this tighter budget even if endpoint_low_height_envelope_low_S1k closed.
+  -- Searches: LeanSearch for zeta-zero height sums via partial summation returned server
+  -- error; Loogle for Finset.sum_filter_add_sum_filter_not found Mathlib only; Loogle for
+  -- riemannZeta Complex.re found only Re greater than 1 and trivial-zero lemmas, no
+  -- zero enumeration to height 3.061e10; Mathlib RiemannHypothesis is Prop only.
+  -- Lab: ZeroInputs259 published_verified_height and published_zero_count still sorry;
+  -- ZeroBounds259.lemma2_6_positive still sorry; falsifier SigmaLow is uncertified mpmath.
+  clear he _hnn hX hth hδ hs hB
   sorry
 
 /-- LEAF: pages 7 to 9, the zeros with ordinate above H = 3.061e10, bounded by B3 of
