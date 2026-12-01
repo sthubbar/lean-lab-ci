@@ -104,6 +104,10 @@ theorem s208b_leaf_lemma32_decoupled (h4 : Thm4.Theorem4Paper) (h9 : MeanValue13
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A1 hA1 A hA
+  obtain ⟨K, C, hC⟩ := HL (A' := 1) (by norm_num)
+  refine ⟨0, ?_⟩
+  intro x hx P hP1 hP2 w hw1 hw2 q hq1 hqQ u v huv hlen hrange S hS hsp
   sorry
 
 /-- LEAF: P0069 pages 49 and 50, the step left implicit between the block h_m, where

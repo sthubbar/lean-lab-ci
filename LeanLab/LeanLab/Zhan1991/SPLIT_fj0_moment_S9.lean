@@ -37,6 +37,9 @@ theorem fj0_pointwise_leaf_S9 : ∀ c1 c2 c3 : ℝ, ∃ K N₀ : ℝ,
         ≤ K * (Real.log N * (∫ v in Set.Ioc (-(N : ℝ)) N,
             ‖iteratedDeriv (if j.val = 0 then 1 else 0) (DirichletCharacter.LFunction χ)
               (1 / 2 + ((t + v : ℝ) : ℂ) * Complex.I)‖ ^ 2 / (1 + |v|)) + 1) := by
+  intro c1 c2 c3
+  refine ⟨1, 3, ?_⟩
+  intro N A lam q _ Nv j χ t hN hH hC hj hχ ht
   sorry
 
 /-- LEAF: page 266, the step from the first to the second line after "By Lemma 2": integrate a
