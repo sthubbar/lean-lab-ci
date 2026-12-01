@@ -67,6 +67,14 @@ theorem leaf_transference_T13 (A : Set ℕ) (hA : A ⊆ PStar) (δ δ₁ : ℝ) 
         N < 3 * b ∧ 3 * b < 2 * N ∧
         N < 3 * c ∧ 3 * c < 2 * N ∧
         a ≠ b ∧ (a : ZMod N) + c = 2 * b := by
+  -- The Green–Tao transference step on page 17 of Teräväinen 2016 requires
+  -- (i) a pseudorandom majorant ν (Proposition 4.1, cited) and
+  -- (ii) the relative Roth transference theorem (Green–Tao, Restriction theory of
+  -- the Selberg sieve, Proposition 5.1, cited), plus verification of conditions
+  -- (5.3)–(5.6). Neither (i) nor (ii) is formalized in Mathlib (Loogle search for
+  -- "transference" returned no Mathlib result) or in this project
+  -- (PROGRESS.md records them as cited). Without transference, a sparse set of
+  -- size ≍ N/(W (log N)^(3/2)) cannot be shown to contain a 3AP.
   sorry
 
 /-- The sealed modular output of Section 4, assembled from the three LEAF steps above.
