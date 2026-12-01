@@ -158,9 +158,6 @@ theorem EM_main_beats_level_eight (χ : DirichletCharacter ℂ q) (hχ : χ.IsPr
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
-  intro s hσ0 hσ1 ht0 ht1
-  subst q
-  norm_num [Finset.sum_Icc_succ_top]
   sorry
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_eight` from the Euler Maclaurin leaves. -/
@@ -241,6 +238,13 @@ theorem EM_main_beats_level_fifteen (χ : DirichletCharacter ℂ q) (hχ : χ.Is
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
+  subst q
+  intro s hσ hσ1 ht0 ht1
+  have hsre : 0 < s.re := by linarith
+  have hs1 : s ≠ 1 := by
+    intro hs
+    rw [hs] at ht0
+    norm_num at ht0
   sorry
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_fifteen` from the Euler Maclaurin leaves. -/
