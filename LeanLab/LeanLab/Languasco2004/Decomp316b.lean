@@ -104,7 +104,15 @@ theorem deleted_subtraction_lower :
       (((window N ε).filter (fun n => deletedSubtraction N (localization N ε) n ε <
         (lowCoefficient ε - upperCoefficient - 0.0000001) *
           scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have hcore : ∀ ε B : ℝ, 0 < ε → ε < (1 / 10 : ℝ) ^ (3 : ℕ) → 0 < B →
+      ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
+        (((window N ε).filter (fun n => deletedSubtraction N (localization N ε) n ε <
+          (lowCoefficient ε - upperCoefficient - 0.0000001) *
+            scale N (localization N ε) n)).card : ℝ) ≤
+        C * windowLength N ε / Real.log N ^ B :=
+    Decomp316a.deleted_bad_core
+  exact hcore
 
 /-- Page 208: a concrete epsilon cap puts delta below the main sieve exponent. -/
 theorem delta_le_tenth {ε : ℝ} (hε : 0 < ε) (he : ε < (1 / 10 : ℝ) ^ (3 : ℕ)) :
