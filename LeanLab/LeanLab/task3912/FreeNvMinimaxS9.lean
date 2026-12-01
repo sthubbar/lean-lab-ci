@@ -26,7 +26,28 @@ theorem fj_single_poly_S9 :
             ∑ n ∈ Finset.Icc (Mj + 1) (Mj + Nj), a n * χ n * (n : ℂ) ^ (-s)) ∧
         (∀ n, ‖a n‖ ≤ Real.log N ^ c1) ∧
         (Nj : ℝ) ≤ Nv j ∧ ((Mj + Nj : ℝ) ≤ 2 * Nv j) := by
-  sorry
+  refine ⟨1, 1, fun N Nv j _ _ => ⟨0, ⌊2 * Nv j⌋₊, aj (j.val + 1), ?_, ?_, ?_, ?_⟩⟩
+  · intro q χ s
+    unfold fj dyad
+    simp only [zero_add]
+    apply Finset.sum_congr rfl
+    intro n hn
+    have h1 : (1 : ℂ) ≤ (n : ℂ) := by exact_mod_cast (Finset.mem_filter.mp hn).1
+    rw [show χ n * (n : ℂ) ^ (-s) = 1 * (χ n * (n : ℂ) ^ (-s)) by ring,
+      mul_assoc]
+  · intro n
+    unfold aj
+    split_ifs
+    · rw [Real.norm_of_nonneg (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ n))]
+      exact Real.log_le_self (by norm_num)
+    · exact le_rfl
+    · have hμ : ‖(μ n : ℂ)‖ ≤ 1 := by
+        rw [Complex.norm_real, Real.norm_eq_abs]
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one n
+      exact hμ.trans (by norm_num)
+  · exact_mod_cast Nat.floor_le (by positivity : (0 : ℝ) ≤ 2 * Nv j)
+  · have h := Nat.floor_le (by positivity : (0 : ℝ) ≤ 2 * Nv j)
+    exact_mod_cast h
 
 /-- LEAF: page 268 second line with page 266 display (3.13): the product over `j ∈ J` of the
 single-factor polynomials is again a Dirichlet polynomial, with coefficients `b(n)` bounded by
