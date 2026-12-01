@@ -1,4 +1,6 @@
 import LeanLab.HelfgottMajor.S11TailSplit
+import LeanLab.HelfgottMajor.S11TailSmallProofs
+import LeanLab.HelfgottMajor.TailOneSided1129
 
 /-!
 S11 second pass on the tail unit, built on S11TailSplit, branch tail-split. Split of the MEDIUM
@@ -39,7 +41,126 @@ theorem one_sided_small_env {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (∑' ρ : UpIdx χ T, (ZeroCount1623.mult χ ρ.val : ℝ) * smallEnv δ ρ.val.im) ≤
       (∫ t in Set.Ioi T, smallEnv δ t * TailIntegral123.countDensity q t) +
         2 * smallEnv δ T * ZeroCount1623.bookError q T := by
-  sorry
+  classical
+  have hT1 : (1 : ℝ) ≤ T := by
+    have h := (le_max_right (4 * π ^ 2 * |δ|) 100).trans hT
+    linarith
+  have hT0 : (0 : ℝ) ≤ T := by linarith
+  have hB : MainHyps123.BookZeroCount := fun _ _ χ' hχ' _ hT' =>
+    ZeroCount1623.book_zero_count χ' hχ' hT'
+  set U : ℝ → ℝ := fun t =>
+    (ZeroCount1623.bookMain q t - ZeroCount1623.bookMain q T) +
+      (ZeroCount1623.bookError q t + ZeroCount1623.bookError q T) with hUdef
+  obtain ⟨hgint, hGT⟩ := S11TailSmallProofs.smallEnv_eq_integral δ hT1
+  obtain ⟨hI1, hE1⟩ := S11TailSmallProofs.small_ibp_main q δ hT1
+  obtain ⟨hI2, hE2⟩ := S11TailSmallProofs.small_ibp_error q δ hT1
+  have hIBP : IntegrableOn (fun t => S11TailSmallLayer.smallEnvDeriv δ t * U t)
+      (Set.Ioi T) ∧
+      (∫ t in Set.Ioi T, S11TailSmallLayer.smallEnvDeriv δ t * U t) =
+        (∫ t in Set.Ioi T, smallEnv δ t * Prep1121TailRepair.mainDensity q t) +
+          (∫ t in Set.Ioi T, smallEnv δ t * (0.15 / t)) +
+            2 * (smallEnv δ T * ZeroCount1623.bookError q T) := by
+    rw [hUdef]
+    have hC : IntegrableOn
+        (fun t => ZeroCount1623.bookError q T * S11TailSmallLayer.smallEnvDeriv δ t)
+        (Set.Ioi T) := hgint.const_mul _
+    have heq : (fun t => S11TailSmallLayer.smallEnvDeriv δ t *
+        ((ZeroCount1623.bookMain q t - ZeroCount1623.bookMain q T) +
+          (ZeroCount1623.bookError q t + ZeroCount1623.bookError q T))) =
+        fun t => (S11TailSmallLayer.smallEnvDeriv δ t *
+            (ZeroCount1623.bookMain q t - ZeroCount1623.bookMain q T) +
+          S11TailSmallLayer.smallEnvDeriv δ t * ZeroCount1623.bookError q t) +
+            ZeroCount1623.bookError q T * S11TailSmallLayer.smallEnvDeriv δ t := by
+      funext t
+      ring
+    rw [heq]
+    have hAB : IntegrableOn (fun t => S11TailSmallLayer.smallEnvDeriv δ t *
+        (ZeroCount1623.bookMain q t - ZeroCount1623.bookMain q T) +
+          S11TailSmallLayer.smallEnvDeriv δ t * ZeroCount1623.bookError q t)
+        (Set.Ioi T) := hI1.add hI2
+    refine ⟨hAB.add hC, ?_⟩
+    rw [integral_add hAB hC, integral_add hI1 hI2, integral_const_mul, ← hGT, hE1, hE2]
+    ring
+  obtain ⟨hgU, hint⟩ := hIBP
+  set c : TailIdx χ T → ℝ := fun ρ =>
+    if 0 < ρ.val.im then (ZeroCount1623.mult χ ρ.val : ℝ) else 0 with hc
+  have hc0 : ∀ ρ, 0 ≤ c ρ := by
+    intro ρ
+    simp only [hc]
+    split_ifs
+    · exact Nat.cast_nonneg _
+    · exact le_rfl
+  have hUup : ∀ (S : Finset (TailIdx χ T)) (t : ℝ), T < t →
+      ∑ ρ ∈ S, (if |ρ.val.im| < t then c ρ else 0) ≤ U t := by
+    intro S t ht
+    have h0 := TailOneSided1129.upper_count_le χ hT0 ht S
+    have h1 := abs_le.mp (hB q χ hχ (hT1.trans ht.le))
+    have h2 := abs_le.mp (hB q χ hχ hT1)
+    simp only [hc, hUdef]
+    linarith [h1.1, h1.2, h2.1, h2.2]
+  obtain ⟨hsum, hle⟩ := TailOneSided1129.weighted_layer_cake χ T c hc0
+    (S11TailSmallLayer.smallEnvDeriv δ) U
+    (fun t ht => S11TailSmallLayer.smallEnvDeriv_nonneg δ (hT1.trans ht.le))
+    hgint hUup hgU
+  have hpt : ∀ ρ : TailIdx χ T, c ρ * smallEnv δ |ρ.val.im| =
+      c ρ * ∫ t in Set.Ioi |ρ.val.im|, S11TailSmallLayer.smallEnvDeriv δ t := by
+    intro ρ
+    have h1 : (1 : ℝ) ≤ |ρ.val.im| := by linarith [ρ.property.2.2.2]
+    rw [(S11TailSmallProofs.smallEnv_eq_integral δ h1).2]
+  have hfun : (fun ρ : TailIdx χ T => c ρ * smallEnv δ |ρ.val.im|) =
+      fun ρ : TailIdx χ T =>
+        c ρ * ∫ t in Set.Ioi |ρ.val.im|, S11TailSmallLayer.smallEnvDeriv δ t := funext hpt
+  let F : TailIdx χ T → ℝ := fun ρ => c ρ * smallEnv δ |ρ.val.im|
+  have hsumF : Summable F := by
+    unfold F
+    rw [hfun]
+    exact hsum
+  have hboundF : (∑' ρ : TailIdx χ T, F ρ) ≤
+      (∫ t in Set.Ioi T, smallEnv δ t * TailIntegral123.countDensity q t) +
+        2 * smallEnv δ T * ZeroCount1623.bookError q T := by
+    have hdens := S11TailSmallProofs.small_density_le q δ hT1
+    unfold F
+    rw [hfun, hint]
+    linarith
+  let e : UpIdx χ T ≃ {ρ : TailIdx χ T // 0 < ρ.val.im} :=
+    { toFun := fun ρ =>
+        ⟨⟨ρ.val, ρ.property.1, ρ.property.2.1, ρ.property.2.2.1, by
+          rw [abs_of_pos (hT0.trans_lt ρ.property.2.2.2)]
+          exact ρ.property.2.2.2⟩, hT0.trans_lt ρ.property.2.2.2⟩
+      invFun := fun ρ =>
+        ⟨ρ.val.val, ρ.val.property.1, ρ.val.property.2.1, ρ.val.property.2.2.1, by
+          have h := ρ.val.property.2.2.2
+          rwa [abs_of_pos ρ.property] at h⟩
+      left_inv := by intro ρ; ext; rfl
+      right_inv := by intro ρ; ext; rfl }
+  have hsupp : Function.support F ⊆ {ρ : TailIdx χ T | 0 < ρ.val.im} := by
+    intro ρ hρ
+    simp only [Function.mem_support] at hρ
+    simp only [Set.mem_setOf_eq]
+    by_contra hnot
+    apply hρ
+    have him : ρ.val.im ≤ 0 := le_of_not_gt hnot
+    simp [F, hc, him]
+  have hpos : (∑' ρ : {ρ : TailIdx χ T // 0 < ρ.val.im}, F ρ.val) =
+      ∑' ρ : TailIdx χ T, F ρ :=
+    (tsum_subtype_eq_of_support_subset hsupp).symm
+  have hsumPos : Summable (fun ρ : {ρ : TailIdx χ T // 0 < ρ.val.im} => F ρ.val) :=
+    hsumF.subtype _
+  have heval : ∀ ρ : UpIdx χ T, F (e ρ).val =
+      (ZeroCount1623.mult χ ρ.val : ℝ) * smallEnv δ ρ.val.im := by
+    intro ρ
+    have him : 0 < ρ.val.im := hT0.trans_lt ρ.property.2.2.2
+    simp [F, c, e, him, abs_of_pos him]
+  have hsumUp : Summable (fun ρ : UpIdx χ T =>
+      (ZeroCount1623.mult χ ρ.val : ℝ) * smallEnv δ ρ.val.im) :=
+    (e.summable_iff.mpr hsumPos).congr heval
+  refine ⟨hsumUp, ?_⟩
+  calc
+    (∑' ρ : UpIdx χ T, (ZeroCount1623.mult χ ρ.val : ℝ) * smallEnv δ ρ.val.im) =
+        ∑' ρ : UpIdx χ T, F (e ρ).val := tsum_congr (fun ρ => (heval ρ).symm)
+    _ = ∑' ρ : {ρ : TailIdx χ T // 0 < ρ.val.im}, F ρ.val := e.tsum_eq _
+    _ = ∑' ρ : TailIdx χ T, F ρ := hpos
+    _ ≤ _ := hboundF
 
 /-- The two half planes of the tail index set, P0014 page 41. -/
 def upSet {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (T : ℝ) : Set ℂ :=
