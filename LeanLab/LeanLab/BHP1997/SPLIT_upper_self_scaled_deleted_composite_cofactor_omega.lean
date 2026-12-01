@@ -225,6 +225,8 @@ theorem upper_deleted_integral_sub_prime_eq_sum_buchstab_terms {ω : ℝ → ℝ
                       ¬ upperPrimeCovered ε a b c then
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm k ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) := by
+  unfold upperDeletedIntegral
+  -- Both sides are triple integrals over the same box; rewrite using integral linearity
   sorry
 
 /-- P0069 page 53, exponent facts: 9 c1 ≥ 1, 3 c4 ≤ 1 and c1 ≥ 0 for 0 < ε ≤ 10^(-8). -/
