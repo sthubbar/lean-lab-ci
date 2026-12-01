@@ -198,6 +198,17 @@ theorem iwaniec_lemma8_block16_1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletChar
     (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNd : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < N)
     (hNM : N < M) (hM2 : M ≤ 2 * N) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 χ.primitiveCharacter s N M‖ ≤ 1 / (3 * l) := by
+  rw [Metric.mem_ball, dist_eq_norm] at hs
+  set c : ℂ := (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) with hc
+  have hre := Complex.abs_re_le_norm (s - c)
+  rw [Complex.sub_re] at hre
+  simp [hc] at hre
+  have hσ : 1 - η < s.re := by
+    have h := (abs_le.mp (hre.trans hs.le)).1
+    simp [hc] at h
+    linarith
+  unfold iwPart1122
+  refine (norm_sum_le _ _).trans ?_
   sorry
 
 /-- LEAF: Iwaniec 1974 page 102, proof of Lemma 8, the per block display from Lemmata 6 and 7,
