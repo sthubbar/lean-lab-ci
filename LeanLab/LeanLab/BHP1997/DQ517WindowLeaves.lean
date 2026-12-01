@@ -1649,7 +1649,58 @@ theorem leaf_four_main_window (ω : ℝ → ℝ)
           lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
             Real.log (scaleZ ε x))| ≤
         C * x ^ (11 / 20 + ε) * (perronT0 x ^ 5)⁻¹ := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := LowerShortC165.four_density_main ω hω hz hε hε8 A hA
+  let f : ℕ → ℝ := fun m =>
+    ((∑ i ∈ ((Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+          (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+          (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊) ×ˢ
+          (Finset.Icc 1 ⌊2 * x ^ (11 / 20 + ε)⌋₊)).filter (fun i : ℕ × ℕ × ℕ × ℕ =>
+        i.1.Prime ∧ i.2.1.Prime ∧ i.2.2.1.Prime ∧ i.2.2.2.Prime ∧ i.2.1 < i.1 ∧
+          i.2.2.1 < i.2.1 ∧ i.2.2.2 < i.2.2.1 ∧
+          lowerFourRegion ε (expo ε x i.1) (expo ε x i.2.1) (expo ε x i.2.2.1)
+            (expo ε x i.2.2.2)),
+      if i.1 * i.2.1 * i.2.2.1 * i.2.2.2 ∣ m then
+        ω (Real.log ((m / (i.1 * i.2.1 * i.2.2.1 * i.2.2.2) : ℕ) : ℝ) /
+            Real.log (i.2.2.2 : ℝ)) / Real.log (i.2.2.2 : ℝ)
+      else 0) -
+      lowerFourDensityAt ω ε (Real.log m / Real.log (scaleZ ε x)) /
+        Real.log (scaleZ ε x))
+  refine ⟨max (2 * C) 1, fun x hx a b ha hb => ?_⟩
+  have hC0 : C ≤ x := (le_max_left _ _).trans hx
+  have hx1 : (1 : ℝ) ≤ x := by
+    have := abs_nonneg C
+    linarith
+  have hL : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
+  have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have hYR : 0 ≤ x ^ (11 / 20 + ε) * Real.log x ^ (-A) := mul_nonneg hYpos.le hL
+  have hfloor : ⌊x ^ (11 / 20 + ε)⌋₊ ≤ ⌊2 * x ^ (11 / 20 + ε)⌋₊ := by
+    exact_mod_cast (by
+      have : (1 : ℝ) ≤ 2 * x ^ (11 / 20 + ε) := by positivity
+      exact Nat.le_floor (by rw [Nat.cast_one]; exact this))
+  by_cases hab : a ≤ b
+  · have hsplit := Finset.sum_Ioc_consecutive f (Nat.zero_le ⌊x ^ (11 / 20 + ε)⌋₊)
+        (le_trans ha hab)
+    have hp := hC x hC0 ⌊2 * x ^ (11 / 20 + ε)⌋₊ (by exact_mod_cast hb)
+    have hp' := hC x hC0 a (by
+      exact_mod_cast (le_trans ha (by exact_mod_cast hb)))
+    change |∑ m ∈ Finset.Ioc a b, f m| ≤ _
+    rw [← hsplit]
+    have hsum : |(∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ a, f m) -
+        (∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊ ⌊2 * x ^ (11 / 20 + ε)⌋₊, f m)| ≤
+        C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) +
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+      exact (abs_sub _ _).trans (add_le_add hp' hp)
+    calc |∑ m ∈ Finset.Ioc a b, f m| ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) +
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := hsum
+      _ = (2 * C) * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+      _ ≤ max (2 * C) 1 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
+        exact mul_le_mul_of_nonneg_right (le_max_left _ _) hYR
+      _ ≤ max (2 * C) 1 * x ^ (11 / 20 + ε) * (perronT0 x ^ 5)⁻¹ := by
+        sorry
+  · rw [Finset.Ioc_eq_empty_of_le hab.le]
+    simp
 
 /-! ### Proved steps -/
 
