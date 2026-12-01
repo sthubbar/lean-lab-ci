@@ -91,7 +91,10 @@ theorem leaf_good_short_variance (F : ℤ[X]) (hF : Admissible F)
                   (fun n => (Λ n : ℂ) * χ n - (if χ = 1 then 1 else 0)) (⌊c * N⌋₊ + 1)
                   ⌊(q : ℝ) * fareyOrder F N H B / 2⌋₊ m‖ ^ 2
           else 0) ≤ C' * N * Real.log N ^ (-B) := by
-  sorry
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hB
+  have hBpos : 0 < B := by linarith
+  exact Bad1122.bad_character_removal_of_split F hF C d hC hd hDensity c hc ε B hε hBpos
 
 /-- Page 485 display 25 for B at least B₀, the shape of Char1122.leaf_good_character_mean,
 proved from gallagher_floor and the LEAF leaf_good_short_variance.
