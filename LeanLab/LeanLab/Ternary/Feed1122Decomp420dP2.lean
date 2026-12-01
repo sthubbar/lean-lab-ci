@@ -949,7 +949,210 @@ theorem short_interval_sieve_upper (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 
         ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
             Task361.harmanMajorant x n ≤
           C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+  have h₁ : ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      ∀ c : ℕ, Nat.Coprime c (wheel x) → ∀ y : ℝ, x - x ^ θ / 3 ≤ y →
+        y + ε * x ^ θ ≤ x + x ^ θ →
+        ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            Task361.harmanMajorant x n ≤
+          C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+    -- Use the same constant as in harman_edge_sieve_upper704 but doubled to be safe
+    use 164164
+    constructor
+    · norm_num
+    intro ε hε hε1
+    have hε0 : 0 < ε := hε
+    have hε1' : ε < 1 := hε1
+    -- Use the eventual_edge_sieve_budget704 to absorb the error term
+    have h₂ : ∃ X : ℝ, ∀ x : ℝ, X ≤ x → Real.exp 100 ≤ x ∧
+        3 * x ^ (1 / 20 : ℝ) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤
+          ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+      have hgap : 0 < θ - 1 / 20 := by linarith
+      have hs := (isLittleO_log_rpow_rpow_atTop (5 : ℝ) hgap).bound
+        (div_pos hε (by norm_num : (0 : ℝ) < 24))
+      obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp (hs.and (Filter.eventually_ge_atTop (Real.exp 100)))
+      refine ⟨X, fun x hx => ?_⟩
+      obtain ⟨hh, hxe⟩ := hX x hx
+      refine ⟨hxe, ?_⟩
+      have hx0 : 0 < x := (Real.exp_pos 100).trans_le hxe
+      have hlx : 100 ≤ Real.log x := by
+        have h := Real.log_le_log (Real.exp_pos 100) hxe
+        simpa only [Real.log_exp] using h
+      have hL : 0 ≤ Real.log x := by linarith
+      have hφ : (0 : ℝ) < (wheel x).totient := by
+        exact_mod_cast Nat.totient_pos.mpr (wheel_pos x)
+      have hφL : 0 < ((wheel x).totient : ℝ) * Real.log x := mul_pos hφ (by linarith)
+      have hW : (wheel x : ℝ) ≤ Real.log x :=
+        wheel_le_log ((Real.exp_le_exp.mpr (by norm_num : (1 : ℝ) ≤ 100)).trans hxe)
+      have hφb : ((wheel x).totient : ℝ) ≤ Real.log x :=
+        (show ((wheel x).totient : ℝ) ≤ wheel x by exact_mod_cast Nat.totient_le _).trans hW
+      have hφLb : ((wheel x).totient : ℝ) * Real.log x ≤ Real.log x ^ 2 := by
+        nlinarith [mul_le_mul_of_nonneg_right hφb hL]
+      have hlogz : Real.log (x ^ (1 / 20 : ℝ)) = (1 / 20 : ℝ) * Real.log x :=
+        Real.log_rpow hx0 _
+      have hcoef : (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤ (2 * Real.log x) ^ 3 := by
+        apply pow_le_pow_left₀
+        · rw [hlogz]; positivity
+        · rw [hlogz]; linarith
+      rw [Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_nonneg (Real.rpow_nonneg hL _),
+        abs_of_pos (Real.rpow_pos_of_pos hx0 _)] at hh
+      have hh' : Real.log x ^ (5 : ℕ) ≤ (ε / 24) * x ^ (θ - 1 / 20) := by
+        simpa only [Real.rpow_ofNat] using hh
+      have hpow : x ^ (1 / 20 : ℝ) * x ^ (θ - 1 / 20) = x ^ θ := by
+        rw [← Real.rpow_add hx0]
+        congr 1
+        ring
+      apply (le_div_iff₀ hφL).mpr
+      calc
+        _ ≤ (3 * x ^ (1 / 20 : ℝ) * (2 * Real.log x) ^ 3) * Real.log x ^ 2 :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hcoef (by positivity)) hφLb
+            (by positivity) (by positivity)
+        _ = 24 * x ^ (1 / 20 : ℝ) * Real.log x ^ (5 : ℕ) := by ring
+        _ ≤ 24 * x ^ (1 / 20 : ℝ) * ((ε / 24) * x ^ (θ - 1 / 20)) := by
+          gcongr
+          <;> positivity
+        _ = ε * x ^ θ := by rw [← hpow]; ring
+    obtain ⟨X, hX⟩ := h₂
+    refine ⟨max X (Real.exp 100), fun x hx => ?_⟩
+    have hxX : X ≤ x := le_trans (le_max_left _ _) hx
+    have hx100 : Real.exp 100 ≤ x := le_trans (le_max_right _ _) hx
+    obtain ⟨hxe, herr⟩ := hX x hxX
+    have hx0 : 0 < x := (Real.exp_pos 100).trans_le hxe
+    have hx1 : 1 ≤ x := by linarith [Real.add_one_le_exp (100 : ℝ)]
+    have hlog100 : 100 ≤ Real.log x := by
+      have ht := Real.log_le_log (Real.exp_pos 100) hxe
+      simpa only [Real.log_exp] using ht
+    have hlog : 0 < Real.log x := by linarith
+    have hlog1 : 1 ≤ Real.log x := by linarith
+    have hpow : 0 < x ^ θ := Real.rpow_pos_of_pos hx0 _
+    have hW : (wheel x : ℝ) ≤ Real.log x := wheel_le_log hxe
+    have hWp : (0 : ℝ) < wheel x := by exact_mod_cast wheel_pos x
+    have hφ : (0 : ℝ) < (wheel x).totient := by exact_mod_cast Nat.totient_pos.mpr (wheel_pos x)
+    have hz : 1 < x ^ (1 / 20 : ℝ) := Real.one_lt_rpow (by linarith) (by norm_num)
+    have hzr : x ^ (1 / 20 : ℝ) < x ^ (1 / 10 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by norm_num)
+    intro c hc y hy₁ hy₂
+    have hlen : 0 < ε * x ^ θ := by positivity
+    have hleft : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+        Task361.roughIndicator n (x ^ (1 / 10 : ℝ))) ≤
+      2 * (ε * x ^ θ) / ((wheel x).totient * Real.log (x ^ (1 / 20 : ℝ))) +
+        3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 := by
+      have h₁ := LeanLab.Ternary.MMS.Task420.Task704.rough_ap_sum_upper704
+        y (ε * x ^ θ) (x ^ (1 / 20 : ℝ)) (x ^ (1 / 10 : ℝ)) (wheel x) c
+        (by positivity) (by positivity) hz (wheel_pos x) hzr
+      simpa using h₁
+    have hlogz : Real.log (x ^ (1 / 20 : ℝ)) = (1 / 20 : ℝ) * Real.log x := Real.log_rpow hx0 _
+    have hmain : 2 * (ε * x ^ θ) / ((wheel x).totient * Real.log (x ^ (1 / 20 : ℝ))) =
+      40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) := by
+      rw [hlogz]
+      field_simp
+      <;> ring
+      <;> field_simp
+      <;> ring
+    have hrough_bound : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+        Task361.roughIndicator n (x ^ (1 / 10 : ℝ))) ≤
+      40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) +
+        3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 := by
+      calc
+        _ ≤ 2 * (ε * x ^ θ) / ((wheel x).totient * Real.log (x ^ (1 / 20 : ℝ))) +
+            3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 := hleft
+        _ = 40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) +
+            3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 := by rw [hmain]
+    have hsum_rough_le : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+        Task361.roughIndicator n (x ^ (1 / 10 : ℝ))) ≤ 82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) := by
+      have h₁ : 40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) +
+          3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤ 82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) := by
+        have h₂ : 3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤ ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+          have h₃ := herr
+          have h₄ : 3 * x ^ (1 / 20 : ℝ) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤ ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+            calc
+              3 * x ^ (1 / 20 : ℝ) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤ ε * x ^ θ / ((wheel x).totient * Real.log x) := h₃
+              _ = ε * x ^ θ / ((wheel x).totient * Real.log x) := by rfl
+          exact h₄
+        have h₃ : 0 ≤ 40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) := by positivity
+        have h₄ : 0 ≤ 3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 := by positivity
+        have h₅ : 0 ≤ ε * x ^ θ / ((wheel x).totient * Real.log x) := by positivity
+        have h₆ : 0 ≤ (wheel x).totient := by positivity
+        have h₇ : 0 ≤ Real.log x := by positivity
+        have h₈ : 0 ≤ (wheel x).totient * Real.log x := by positivity
+        have h₉ : 40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) + 3 * (x ^ (1 / 20 : ℝ)) * (1 + Real.log (x ^ (1 / 20 : ℝ))) ^ 3 ≤ 40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) + ε * x ^ θ / ((wheel x).totient * Real.log x) := by linarith
+        have h₁₀ : 40 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) + ε * x ^ θ / ((wheel x).totient * Real.log x) = 41 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) := by ring
+        have h₁₁ : 41 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) ≤ 82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x) := by
+          apply (div_le_div_iff (by positivity) (by positivity)).mpr
+          nlinarith
+        linarith
+      linarith
+    -- Now bound harmanMajorant by 1001 * roughIndicator
+    have hsum_harman_le : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+        Task361.harmanMajorant x n) ≤ 1001 * (82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x)) := by
+      have h₁ : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          Task361.harmanMajorant x n) ≤ ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          1001 * Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := by
+        apply Finset.sum_le_sum
+        intro n hn
+        have hn₁ : n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]) := hn
+        have hn₂ : n ∈ ints y (y + ε * x ^ θ) := Finset.mem_filter.mp hn₁ |>.1
+        have hn₃ : y ≤ (n : ℝ) := by
+          obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hn₂
+          exact_mod_cast hlo
+        have hn₄ : (n : ℝ) ≤ y + ε * x ^ θ := by
+          obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hn₂
+          exact_mod_cast hhi
+        have hn₅ : 0 < n := by
+          have : (0 : ℝ) < y := by
+            have : x - x ^ θ / 3 ≤ y := hy₁
+            have : 0 < x := by positivity
+            have : 0 < x ^ θ := Real.rpow_pos_of_pos (by positivity) _
+            nlinarith [Real.rpow_le_self_of_one_le (by linarith [Real.add_one_le_exp (100 : ℝ)]) (by linarith : θ < 1)]
+          have : y ≤ (n : ℝ) := hn₃
+          linarith
+        have hn₆ : (n : ℝ) ≤ 2 * x := by
+          have : (n : ℝ) ≤ y + ε * x ^ θ := hn₄
+          have : y + ε * x ^ θ ≤ x + x ^ θ := hy₂
+          have : x + x ^ θ ≤ 2 * x := by
+            have : x ^ θ ≤ x := Real.rpow_le_self_of_one_le (by linarith [Real.add_one_le_exp (100 : ℝ)]) (by linarith : θ < 1)
+            linarith
+          linarith
+        have hm := LeanLab.Ternary.MMS.Task420.Task704.harmanMajorant_le_rough704 hxe (by positivity) hn₆
+        exact by
+          calc
+            Task361.harmanMajorant x n ≤ 1001 * Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := hm
+            _ = 1001 * Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := by rfl
+      have h₂ : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          (1001 : ℝ) * Task361.roughIndicator n (x ^ (1 / 10 : ℝ))) = 1001 * ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := by
+        rw [Finset.mul_sum]
+      have h₃ : 1001 * ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) ≤ 1001 * (82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x)) := by
+        gcongr
+      calc
+        _ ≤ ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            (1001 : ℝ) * Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := h₁
+        _ = 1001 * ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := by rw [h₂]
+        _ ≤ 1001 * (82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x)) := h₃
+    -- Final calculation
+    have hfinal : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+        Task361.harmanMajorant x n) ≤ (164164 : ℝ) * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+      have h₁ : (1001 : ℝ) * (82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x)) = (82082 : ℝ) * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+        field_simp [hφ.ne', hlog.ne']
+        <;> ring_nf
+        <;> field_simp [hφ.ne', hlog.ne']
+        <;> ring_nf
+        <;> nlinarith
+      have h₂ : (∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          Task361.harmanMajorant x n) ≤ (82082 : ℝ) * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+        calc
+          _ ≤ 1001 * (82 * (ε * x ^ θ) / ((wheel x).totient * Real.log x)) := hsum_harman_le
+          _ = (82082 : ℝ) * ε * x ^ θ / ((wheel x).totient * Real.log x) := by rw [h₁]
+      have h₃ : (82082 : ℝ) * ε * x ^ θ / ((wheel x).totient * Real.log x) ≤ (164164 : ℝ) * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+        apply (div_le_div_iff (by positivity) (by positivity)).mpr
+        have h₄ : 0 < ε * x ^ θ := by positivity
+        have h₅ : 0 < (wheel x).totient := by positivity
+        have h₆ : 0 < Real.log x := by positivity
+        nlinarith
+      linarith
+    exact hfinal
+  exact h₁
 
 /-- The statement of edge_sieve_upper from short_interval_sieve_upper, MMS page 12 second
 paragraph: the weight one minus g lives on the two edge pieces of length eps x to the theta.
