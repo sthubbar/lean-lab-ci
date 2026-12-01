@@ -65,6 +65,10 @@ theorem Lk_window_leaf_S9 : ∀ c1 c2 c3 : ℝ, ∃ K N₀ : ℝ,
           ∫ t in Set.Ioc U (U + N / A),
             ‖iteratedDeriv k (DirichletCharacter.LFunction χ) (1 / 2 + (t : ℂ) * Complex.I)‖ ^ 2
         ≤ K * q * (N / A) * Real.log N ^ 3 := by
+  intro c1 c2 c3
+  obtain ⟨K, T₀, hL2⟩ := zhan_lemma2_leaf
+  refine ⟨K, max T₀ 3, ?_⟩
+  intro N A lam q _ k U hN₀ hHyp hk hU
   sorry
 
 /-- PROVED: `∫_{-R}^{R} dv/(1+|v|) = 2 log(1+R)`, the `≪ L` of the `v` integral on page 266. -/
