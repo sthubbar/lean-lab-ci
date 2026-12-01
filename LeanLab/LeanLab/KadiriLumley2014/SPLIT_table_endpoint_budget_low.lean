@@ -52,6 +52,16 @@ theorem endpoint_low_height_zero_sum {r : PrintedRow} (hr : r ∈ tableTwo)
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ lowZeroBudget r.logIndex := by
+  have hB : 0 ≤ lowZeroBudget r.logIndex := by
+    simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hlow <;> try omega
+    all_goals
+      simp only [lowZeroBudget]
+      norm_num
+  by_cases hs : s.filter (fun ρ => |ρ.1.im| ≤ 30610000000) = ∅
+  · rw [hs, Finset.sum_empty]
+    exact hB
   sorry
 
 /-- LEAF: pages 7 to 9, the zeros with ordinate above H = 3.061e10, bounded by B3 of
