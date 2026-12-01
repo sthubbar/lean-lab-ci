@@ -60,7 +60,8 @@ theorem lemma17_blocks_uniform :
         0.00000001 * scale N (localization N ε) n <
           ∑ j ∈ range ⌈K * log N⌉₊,
             |progressionRemainder N (localization N ε) (M j N) n (a j N)|)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  sorry
 
 /-- Jia page 283 display 58: exact type of Decomp578a.pair_sieve_transfer.
 CONDITIONAL ON the two LEAFs pair_sieve_reduction and lemma17_blocks_uniform.
