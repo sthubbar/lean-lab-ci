@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_near_one
+import LeanLab.PNTPort.StrongPNT.ZetaBounds
 
 /-!
 # Split of `norm_LFunctionTrivChar₁_one_ge_near_one` (`HelfgottMajor/SPLIT_border_principal_logDeriv_le_near_one`)
@@ -37,7 +38,83 @@ theorem riemannZeta_eq_euler_maclaurin (N : ℕ) (hN : 1 ≤ N) {s : ℂ} (hs : 
     (hs1 : s ≠ 1) :
     riemannZeta s = (∑ n ∈ Finset.Icc (1 : ℕ) N, 1 / (n : ℂ) ^ s) + (N : ℂ) ^ (1 - s) / (s - 1) -
       s * ∫ x in Set.Ioi (N : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-s - 1) := by
-  sorry
+  have hNpos : 0 < N := by omega
+  have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h] at hs
+    simp at hs
+  have hre : (-(s + 1) : ℂ).re < -1 := by
+    simp only [Complex.neg_re, Complex.add_re, Complex.one_re]
+    linarith
+  -- the pure power integral
+  have hP : ∫ x in Set.Ioi (N : ℝ), (x : ℂ) ^ (-(s + 1)) = (N : ℂ) ^ (-s) / s := by
+    rw [integral_Ioi_cpow_of_lt hre hNr]
+    have e : (-(s + 1) + 1 : ℂ) = -s := by ring
+    rw [e, neg_div_neg_eq]
+    simp
+  have hint : IntegrableOn (fun x : ℝ => (x : ℂ) ^ (-(s + 1))) (Set.Ioi (N : ℝ)) :=
+    integrableOn_Ioi_cpow_of_lt hre hNr
+  -- the first Bernoulli function is `1/2 - {x}`
+  have hpt : ∀ x : ℝ, (⌊x⌋ + 1 / 2 - x : ℂ) = 1 / 2 - ((Int.fract x : ℝ) : ℂ) := by
+    intro x
+    have hR : ((⌊x⌋ : ℝ) + 1 / 2 - x) = 1 / 2 - Int.fract x := by
+      have h := Int.floor_add_fract x
+      linarith
+    calc (⌊x⌋ + 1 / 2 - x : ℂ) = (((⌊x⌋ : ℝ) + 1 / 2 - x : ℝ) : ℂ) := by push_cast; ring
+      _ = ((1 / 2 - Int.fract x : ℝ) : ℂ) := by rw [hR]
+      _ = 1 / 2 - ((Int.fract x : ℝ) : ℂ) := by push_cast; ring
+  -- integrability of the fractional part integrand
+  have hZ := integrableOn_of_Zeta0_fun (N := N) hNpos hs
+  have hFint : IntegrableOn (fun x : ℝ => ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1)))
+      (Set.Ioi (N : ℝ)) := by
+    have hsub : IntegrableOn
+        (fun x : ℝ => (1 / 2 : ℂ) * (x : ℂ) ^ (-(s + 1)) -
+          (⌊x⌋ + 1 / 2 - x : ℂ) * (x : ℂ) ^ (-(s + 1))) (Set.Ioi (N : ℝ)) :=
+      (hint.const_mul (1 / 2 : ℂ)).sub hZ
+    refine IntegrableOn.congr_fun hsub (fun x _ => ?_) measurableSet_Ioi
+    rw [hpt x, sub_mul]
+    ring
+  -- splitting the integral
+  have hsplit : ∫ x in Set.Ioi (N : ℝ), (⌊x⌋ + 1 / 2 - x : ℂ) * (x : ℂ) ^ (-(s + 1))
+      = (1 / 2 : ℂ) * (∫ x in Set.Ioi (N : ℝ), (x : ℂ) ^ (-(s + 1))) -
+        ∫ x in Set.Ioi (N : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1)) := by
+    have h1 : (∫ x in Set.Ioi (N : ℝ), (1 / 2 : ℂ) * (x : ℂ) ^ (-(s + 1)) -
+          ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))) =
+        (1 / 2 : ℂ) * (∫ x in Set.Ioi (N : ℝ), (x : ℂ) ^ (-(s + 1))) -
+          ∫ x in Set.Ioi (N : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1)) := by
+      rw [integral_sub (hint.const_mul _) hFint, integral_const_mul]
+    rw [← h1]
+    apply integral_congr_ae
+    filter_upwards with x
+    rw [hpt x, sub_mul]
+  -- the main computation on the integral
+  have hJ : s * ∫ x in Set.Ioi (N : ℝ), (⌊x⌋ + 1 / 2 - x : ℂ) * (x : ℂ) ^ (-(s + 1))
+      = (N : ℂ) ^ (-s) / 2 -
+        s * ∫ x in Set.Ioi (N : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1)) := by
+    rw [hsplit, mul_sub]
+    have key2 : s * ((1 / 2 : ℂ) * ∫ x in Set.Ioi (N : ℝ), (x : ℂ) ^ (-(s + 1))) =
+        (N : ℂ) ^ (-s) / 2 := by
+      rw [hP]
+      field_simp
+    rw [key2]
+  -- the finite sum
+  have hsum : (∑ n ∈ Finset.range (N + 1), 1 / (n : ℂ) ^ s) =
+      ∑ n ∈ Finset.Icc (1 : ℕ) N, 1 / (n : ℂ) ^ s := by
+    have hset : Finset.range (N + 1) = insert 0 (Finset.Icc 1 N) := by
+      ext k
+      simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
+      omega
+    have h0 : (1 : ℂ) / (((0 : ℕ)) : ℂ) ^ s = 0 := by
+      have hz : (((0 : ℕ)) : ℂ) = 0 := by norm_num
+      rw [hz, Complex.zero_cpow hs0, div_zero]
+    rw [hset, Finset.sum_insert (by simp), h0, zero_add]
+  have hexp : (-(N : ℂ) ^ (1 - s)) / (1 - s) = (N : ℂ) ^ (1 - s) / (s - 1) := by
+    rw [show (1 - s : ℂ) = -(s - 1) from by ring]
+    exact neg_div_neg_eq _ _
+  rw [← Zeta0EqZeta hNpos hs hs1, riemannZeta0_apply, hsum,
+    show (-s - 1 : ℂ) = -(s + 1) from by ring, hJ, hexp]
+  ring
 
 /-- LEAF: the tail integral of the Euler Maclaurin formula is at most `N^{-σ}/σ` in norm, since
 `0 ≤ {x} < 1` and `∫_N^∞ x^{-σ-1} dx = N^{-σ}/σ`, Titchmarsh section 2.1.  EASY. -/

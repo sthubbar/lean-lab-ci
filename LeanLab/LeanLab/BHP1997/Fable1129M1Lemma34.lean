@@ -104,6 +104,32 @@ theorem leaf_lemma34_base_shift (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
         a x n * (upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) -
           upperRough (k / n) (scaleZ ε x ^ upperC1 ε))) :
     Full52Paper ε c := by
+  have hc' : ∀ x : ℝ, 0 ≤ x → ∀ k : ℕ, c x k =
+      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
+          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+            (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+        a x n * ∑ p ∈ (k / n).primeFactors.filter (fun p : ℕ =>
+          (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ upperC1 ε),
+          upperRough (k / n / p) (p : ℝ) := by
+    intro x hx k
+    rw [hc]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    have hY : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx _
+    have hc1 : 0 ≤ upperC1 ε := by
+      unfold upperC1
+      norm_num
+      linarith
+    rw [upper_rough_buchstab_step (k / n) (show
+      (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ scaleZ ε x ^ upperC1 ε by
+        unfold scaleZ shortY
+        exact Real.rpow_le_rpow hY (by linarith) hc1)]
+    ring
+  refine upD52_gbig_of_wellspaced c ?_
+  intro A hA
+  refine ⟨0, fun x hx q hq hqQ u v huv hlen hrange S hS hsp => ?_⟩
+  have hx0 : 0 ≤ x := hx
+  simp_rw [hc' x hx0]
   sorry
 
 /-- P0069 page 49, Lemma 34 with the sieve bound `Z^c1`, `Z = 4Y`, in place of `Y^c1`:
