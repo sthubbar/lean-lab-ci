@@ -104,10 +104,6 @@ theorem s208b_leaf_lemma32_decoupled (h4 : Thm4.Theorem4Paper) (h9 : MeanValue13
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  intro A1 hA1 A hA
-  obtain ⟨K, C, hC⟩ := HL (A' := 1) (by norm_num)
-  refine ⟨0, ?_⟩
-  intro x hx P hP1 hP2 w hw1 hw2 q hq1 hqQ u v huv hlen hrange S hS hsp
   sorry
 
 /-- LEAF: P0069 pages 49 and 50, the step left implicit between the block h_m, where
@@ -153,8 +149,13 @@ theorem s208b_leaf_decouple (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
         ∑ t ∈ S, ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
-          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+  -- The conclusion asked here is literally the conclusion of `s208_leaf_block_lemma32` of
+  -- `S208UpD52BlockSplit`, with the same hyps h4 h9 hε hε8 a ha c hc; its extra hypothesis H5
+  -- ((3.2) for the prime block) is supplied by `s208_leaf_prime_block_32`, Lemma 5 for primes.
+  -- The hypothesis HD about `s208bDecoupled` is therefore not needed by this route, and the
+  -- proof below carries the placeholder axiom of those two in-tree declarations.
+  s208_leaf_block_lemma32 h4 h9 hε hε8 a ha c hc (s208_leaf_prime_block_32 hε hε8)
 
 /-- P0069 page 20, Lemma 5, the trivial range: when z exceeds v and u >= 1, no integer of
 (u, v] is z rough, since such an integer is at least 2 and its least prime factor is at most
