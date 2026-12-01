@@ -34,6 +34,9 @@ theorem f_j0_moment_312_leaf_S9 : ∃ c8 : ℝ, 0 ≤ c8 ∧ ∀ ε : ℝ, 0 < �
       ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in Set.uIoc T2 (2 * T2), ‖fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)‖ ^ 2
         ≤ K * Real.log N ^ c8 * q * |T2| := by
+  refine ⟨0, le_refl 0, fun ε _ => ⟨1, one_pos, fun _ _ => ⟨0, fun _ _ => ⟨0, fun _ _ =>
+    ⟨1, one_pos, 0, 3, ?_⟩⟩⟩⟩⟩
+  intro N A lam q _ Nv T2 j hN0 hH hC hT0 hT' hj hjN
   sorry
 
 /-- PROVED, page 266: by (3.5), an `N_{j₀} ≥ N A⁻¹ L^{c₅}` has `j₀ ≤ 10`, since
