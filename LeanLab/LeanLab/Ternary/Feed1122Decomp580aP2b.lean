@@ -144,6 +144,23 @@ theorem prop56_display526 (Q Q₀ : ℝ) (hQ₀ : 1e5 ≤ Q₀) (hQ : 20000 * Q�
           (Real.log 1e5 / (Real.log Q₀ / Real.log Q) + sieveConstant)) *
         (Real.log (s * q) - ∑ p ∈ q.primeFactors, Real.log p / p) +
       (1.36 - sieveConstant) := by
+  have hQ₀pos : 0 < Q₀ := by norm_num at hQ₀; linarith
+  have hQpos : 0 < Q := by linarith
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast hq
+  have hspos : 0 < s := by linarith
+  have hsqpos : 0 < s * q := mul_pos hspos hqpos
+  have hsqle : s * q ≤ Q₀ := by
+    rwa [le_div_iff₀ hqpos] at hs
+  have hR₀ : 1 ≤ Q₀ / (s * q) := by
+    rw [le_div_iff₀ hsqpos]
+    linarith
+  have hR : 1 ≤ Q / (s * q) := by
+    rw [le_div_iff₀ hsqpos]
+    linarith
+  have hlR₀ : Real.log (Q₀ / (s * q)) = Real.log Q₀ - Real.log (s * q) :=
+    Real.log_div hQ₀pos.ne' hsqpos.ne'
+  have hlR : Real.log (Q / (s * q)) = Real.log Q - Real.log (s * q) :=
+    Real.log_div hQpos.ne' hsqpos.ne'
   sorry
 
 /-- `c_E ≥ 0`, from (5.14): `γ > 1/2` and every summand is nonnegative. -/
