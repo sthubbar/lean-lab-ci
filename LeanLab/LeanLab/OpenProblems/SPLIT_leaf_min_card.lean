@@ -143,7 +143,21 @@ theorem leaf_high_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     15 ≤ (S.filter fun s => 100000 ≤ s.1).card := by
-  sorry
+  have hpos : ∀ s ∈ S, 0 < s.1 := by
+    intro s hs
+    obtain ⟨p, _, h5, hmod⟩ := hp s hs
+    omega
+  have hsum := one_le_sum_inv hS hpos
+  by_contra h
+  have hhigh : (S.filter fun s => 100000 ≤ s.1).card ≤ 14 := by omega
+  have hlowmass : (1 : ℚ) ≤ ∑ s ∈ S.filter (fun s => s.1 < 100000), (1 : ℚ) / s.1 := by
+    have hsublow :
+        (S.filter fun s => s.1 < 100000) ⊆ S := by
+      intro s hs
+      exact (Finset.mem_filter.mp hs).1
+    have hle := Finset.sum_le_sum_of_subset_of_nonneg hsublow (fun _ _ _ => by positivity)
+    linarith
+  omega
 
 /-! ### Assembly -/
 
