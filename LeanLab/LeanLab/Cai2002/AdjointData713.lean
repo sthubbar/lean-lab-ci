@@ -1,5 +1,6 @@
 /-
 Existing integral data for Nathanson chapter 9, pages 263 to 265.
+Split1122bAdjoint8 also uses these shared declarations.
 The declarations moved here keep their original statements.
 AI wrote the Lean code. Binary Goldbach is open.
 -/

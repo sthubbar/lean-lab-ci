@@ -4697,6 +4697,43 @@ theorem switched_coarse_not_bigO306 :
 #print axioms sieve_one_max_candidate_large306
 #print axioms switched_coarse_not_bigO306
 
+/-- The square root modulus range for Lemma 3 at the fixed product e is too short.
+Cai pages 602 to 603, displays 4.9 and 4.10. The comparison even allows the full
+square root range before any logarithmic loss in Lemma 3. -/
+theorem switched_long_bv_level_lt714 (B : ℝ) :
+    ∀ᶠ N : ℕ in atTop, ∀ e : ℝ, (N : ℝ) ^ (1 / 3 : ℝ) ≤ e →
+      ((N : ℝ) / e) ^ (1 / 2 : ℝ) < (N : ℝ) ^ (0.45 : ℝ) / log N ^ B := by
+  have hlog := (isLittleO_log_rpow_rpow_atTop B (by norm_num : (0 : ℝ) < 7 / 60)).tendsto_div_nhds_zero
+  have hevent := (hlog.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1))
+  filter_upwards [hevent, eventually_ge_atTop (2 : ℕ)] with N hratio hN e he
+  have hN1 : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hthird : 0 < (N : ℝ) ^ (1 / 3 : ℝ) := rpow_pos_of_pos hN0 _
+  have hfirst : ((N : ℝ) / e) ^ (1 / 2 : ℝ) ≤ (N : ℝ) ^ (1 / 3 : ℝ) := by
+    calc
+      ((N : ℝ) / e) ^ (1 / 2 : ℝ) ≤
+          ((N : ℝ) / (N : ℝ) ^ (1 / 3 : ℝ)) ^ (1 / 2 : ℝ) :=
+        rpow_le_rpow (div_nonneg hN0.le (hthird.le.trans he))
+          (div_le_div_of_nonneg_left hN0.le hthird he) (by norm_num)
+      _ = (N : ℝ) ^ (1 / 3 : ℝ) := by
+        have hrewrite := (rpow_sub hN0 (1 : ℝ) (1 / 3)).symm
+        rw [rpow_one] at hrewrite
+        rw [hrewrite, ← rpow_mul hN0.le]
+        congr 1
+        norm_num
+  refine hfirst.trans_lt ?_
+  simp only [Function.comp_def] at hratio
+  have hp : 0 < (N : ℝ) ^ (7 / 60 : ℝ) := rpow_pos_of_pos hN0 _
+  have hlogs : log N ^ B < (N : ℝ) ^ (7 / 60 : ℝ) := by
+    simpa using (div_lt_iff₀ hp).mp hratio
+  have hlp : 0 < log N ^ B := rpow_pos_of_pos (log_pos hN1) _
+  rw [lt_div_iff₀ hlp]
+  calc
+    _ < (N : ℝ) ^ (1 / 3 : ℝ) * (N : ℝ) ^ (7 / 60 : ℝ) :=
+      mul_lt_mul_of_pos_left hlogs hthird
+    _ = _ := by rw [← rpow_add hN0]; norm_num
+
 /-- The relaxed switched index sequence before sieving, with multiplicities retained.
 Cai pages 602 to 603 equations 4.8 to 4.10. E is the selected prime pair product region. -/
 noncomputable def switchedIndex306 (N : ℕ) (E : Finset ℕ) : Finset (ℕ × ℕ) :=

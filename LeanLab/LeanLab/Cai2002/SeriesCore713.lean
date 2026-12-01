@@ -312,3 +312,9 @@ theorem assembly_s8 (O E : ℝ → ℝ)
     exact hEs s hs
 
 end LeanLab.Cai2002
+
+/-
+This module supplies the seven shared series declarations used by Wire1122cSeries8 and
+Split1122bSeries8. Their statement texts match both former source copies character for
+character. The series boundary proof uses the wire through these shared declarations.
+-/
