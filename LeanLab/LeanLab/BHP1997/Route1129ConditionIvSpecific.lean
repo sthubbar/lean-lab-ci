@@ -321,6 +321,20 @@ theorem route1129_leaf_518
               (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) * χ (m : ZMod q)) -
                 Thm2.delta χ * route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 ≤
                   C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  obtain ⟨E, hE⟩ := upslack_nonprincipal_mean_square_split h4 h9 hε hε8 v hc hDc hDLip
+  refine ⟨E, fun A hA => ?_⟩
+  obtain ⟨C1, h1⟩ := hE A hA
+  -- h1 gives the exceptional-set cardinality bound |E| ≤ C1 * q^(1/2) * L^(-2A) and the
+  -- non-principal mean-square bound ∑_{χ ∈ (univ \ E).erase 1} ∫ ‖window sum‖² ≤ C1 * (qQ)² * Y * L^(-A),
+  -- since for non-principal χ one has δχ = 0 and the subtracted term 0 * route1129W = 0 matches.
+  -- The target, however, sums over ALL χ ∈ univ \ E, including the principal character χ = 1.
+  -- For χ = 1, δχ = 1, so one must bound ∫ ‖window sum(χ=1) - route1129W(y,z)‖² ≤
+  -- C_principal * (qQ)² * Y * L^(-A). This is route1129_leaf_518_principal (P0069 p.52 / Lemma 29
+  -- display 5.18), which is itself a sorry in Route1129Leaf518Principal.lean — a file that imports
+  -- this file (circular dependency), and a hard analytic result requiring the Perron-window machinery.
+  -- The principal character cannot be moved into E: the cardinality bound |E| ≤ C * q^(1/2) * L^(-2A)
+  -- forces |E| = 0 for large x, so χ = 1 must be bounded directly. Without route1129_leaf_518_principal
+  -- the full sum (and hence route1129_leaf_518) cannot be closed.
   sorry
 
 /-- LEAF: P0069 page 52 display 5.23, "Another consequence of (5.21)", with 5.21 "The proof of
