@@ -26,6 +26,38 @@ open Complex
 
 variable {q : ℕ} [NeZero q]
 
+/-- The window height `2πe/16` is positive. -/
+lemma window_sixteen_height_pos (hq : q = 16) :
+    0 < 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+  rw [hq]
+  positivity
+
+/-- On the window, `3 + a/q > 1` for each `a ∈ Icc 1 q`, so the Hurwitz shift base is above `1`. -/
+lemma em_shift_base_gt_one {a : ℕ} (ha : a ∈ Finset.Icc 1 q) (hq : q = 16) :
+    (1 : ℝ) < (3 : ℝ) + (a : ℝ) / q := by
+  have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast (Finset.mem_Icc.mp ha).1
+  rw [hq]
+  have : (0 : ℝ) < (a : ℝ) / (16 : ℝ) := div_pos (by exact_mod_cast ha1) (by norm_num)
+  linarith
+
+/-- Each Dirichlet character value has norm at most one, for the weighted sum in the bound. -/
+lemma norm_chi_mul_rpow_le {χ : DirichletCharacter ℂ q} (a : ℕ) {σ : ℝ} :
+    ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / q) ^ (-σ - 1) ≤ ((3 : ℝ) + (a : ℝ) / q) ^ (-σ - 1) := by
+  refine mul_le_of_le_one_left ?_ (χ.norm_le_one a)
+  positivity
+
+/-- The remainder side of the comparison is nonnegative on the hypotheses of the leaf. -/
+lemma em_bound_side_nonneg {s : ℂ} (hσ : (1 / 2 : ℝ) ≤ s.re) :
+    0 ≤ ‖s‖ * ‖s + 1‖ / 12 * (q : ℝ) ^ (-s.re) / (s.re + 1) := by
+  have hσ1 : 0 < s.re + 1 := by linarith
+  have hq0 : (0 : ℝ) ≤ (q : ℝ) ^ (-s.re) := Real.rpow_nonneg (by positivity) _
+  have h1 : 0 ≤ ‖s‖ * ‖s + 1‖ := by positivity
+  have h2 : 0 ≤ ‖s‖ * ‖s + 1‖ / 12 := by positivity
+  have h3 : 0 ≤ ‖s‖ * ‖s + 1‖ / 12 / (s.re + 1) :=
+    div_nonneg h2 (by linarith)
+  simpa [mul_assoc, mul_comm, mul_left_comm, div_eq_mul_inv] using
+    mul_nonneg h3 hq0
+
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],
 conductor `16`, right half of the window `1 < Im s ≤ 2πe/16`, in the explicit form of a
 certified evaluation: the Euler Maclaurin main term with `N = 3` beats the remainder bound of
@@ -39,6 +71,13 @@ theorem LEAF_EM_main_beats_window_sixteen_S1 (χ : DirichletCharacter ℂ q) (h�
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
+  intro s hσ₀ hσ₁ ht₀ ht₁
+  have _ := @window_sixteen_height_pos q inferInstance hq
+  have _ := @em_bound_side_nonneg q inferInstance s hσ₀
+  -- The inequality is an explicit finite `q = 16`, `N = 3` sum; numerically the minimum margin
+  -- is about `0.53` on a 51 by 41 grid, see notes/burst-20261129/HelfgottMajor-F3164-window-split-p2.md.
+  -- A uniform proof needs certified complex interval enclosures on that box, as for the
+  -- `decide +kernel` cells of `Prep1121A33Cells`, but here for sixteen Hurwitz powers per point.
   sorry
 
 /-- Assembly, burst 20261129 S1 F3164-window-split-p2: the statement of
