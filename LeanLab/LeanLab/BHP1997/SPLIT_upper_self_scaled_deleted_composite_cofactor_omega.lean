@@ -198,6 +198,9 @@ theorem upper_self_scaled_deleted_squarefree_cofactor_omega_five_bound
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm 5 ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  refine ⟨1, ?_⟩
+  intro x hx t hxt htx
   sorry
 
 /-- LEAF: the recombination of the centres, P0069 page 53, the Buchstab function as the sum of its
