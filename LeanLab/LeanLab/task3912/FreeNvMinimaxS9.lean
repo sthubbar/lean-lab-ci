@@ -8,6 +8,7 @@ Source: papers/P0068.pdf, journal pages 262, 266 and 268, pdf pages 4, 8 and 10.
 code, Claude, checked only by the Lean kernel. Binary Goldbach is OPEN.
 -/
 import LeanLab.Zhan1991.SPLIT_mvFJ_312_S9
+import LeanLab.Akeno2026.DecompJ267
 
 namespace LeanLab.Task3912
 open LeanLab.Zhan1991
@@ -52,7 +53,51 @@ theorem divisor_moment_S9 (k : ℕ) (hk : k ≤ 20) :
         ((q : ℝ) * T + n) * (((Nat.divisors n).card : ℝ) ^ (2 * k)) *
           (n : ℝ) ^ (-2 * (1 / 2 : ℝ))
       ≤ K * ((q : ℝ) * T + X) * Real.log X ^ c := by
-  sorry
+  obtain ⟨K, c, hK, hc, hb⟩ := LeanLab.Akeno2026.divisor_moment_log_budget221 (1 : ℝ) (2 * k)
+  refine ⟨c, K, 2, hc, ?_⟩
+  intro q T X hT hX
+  have hX0 : (0 : ℝ) ≤ X := by linarith
+  have hbX := hb X hX
+  rw [Real.rpow_one] at hbX
+  have hsum :
+      ∑ n ∈ Finset.Icc 1 (Nat.floor X),
+          ((q : ℝ) * T + n) * (((Nat.divisors n).card : ℝ) ^ (2 * k)) *
+            (n : ℝ) ^ (-2 * (1 / 2 : ℝ))
+        ≤ ((q : ℝ) * T + X) *
+          ∑ n ∈ Finset.Icc 1 (Nat.floor X),
+            (((Nat.divisors n).card : ℝ) ^ (2 * k)) / n := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro n hn
+    rw [Finset.mem_Icc] at hn
+    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn.1
+    have hnX : (n : ℝ) ≤ X :=
+      (by exact_mod_cast hn.2 : (n : ℝ) ≤ (Nat.floor X : ℕ)).trans (Nat.floor_le hX0)
+    have hd0 : (0 : ℝ) ≤ ((Nat.divisors n).card : ℝ) ^ (2 * k) := by positivity
+    have hpow : (n : ℝ) ^ (-2 * (1 / 2 : ℝ)) = 1 / (n : ℝ) := by
+      rw [show -2 * (1 / 2 : ℝ) = -1 by ring, Real.rpow_neg_one, one_div]
+    have hdle : ((Nat.divisors n).card : ℝ) ^ (2 * k) ≤
+        X * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) := by
+      calc
+        ((Nat.divisors n).card : ℝ) ^ (2 * k) =
+            n * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) := by field_simp
+        _ ≤ X * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) :=
+          mul_le_mul_of_nonneg_right hnX (by positivity)
+    rw [hpow]
+    calc
+      ((q : ℝ) * T + n) * (((Nat.divisors n).card : ℝ) ^ (2 * k)) * (1 / (n : ℝ)) =
+          (q : ℝ) * T * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) +
+            ((Nat.divisors n).card : ℝ) ^ (2 * k) := by field_simp; ring
+      _ ≤ (q : ℝ) * T * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) +
+            X * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) := add_le_add_left hdle _
+      _ = ((q : ℝ) * T + X) * (((Nat.divisors n).card : ℝ) ^ (2 * k) / n) := by ring
+  calc
+    _ ≤ ((q : ℝ) * T + X) *
+        ∑ n ∈ Finset.Icc 1 (Nat.floor X),
+          (((Nat.divisors n).card : ℝ) ^ (2 * k)) / n := hsum
+    _ ≤ ((q : ℝ) * T + X) * (K * Real.log X ^ c) :=
+      mul_le_mul_of_nonneg_left hbX (by positivity)
+    _ = K * ((q : ℝ) * T + X) * Real.log X ^ c := by ring
 
 end
 
