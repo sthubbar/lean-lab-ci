@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.SPLIT_leaf_absent_selected
 
 /-!
 Split of `leaf_absent_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`.
@@ -23,7 +24,8 @@ The assembly is the dichotomy itself. It reads the parity of `ν_n`, recovers `j
 parity condition, then takes the smaller of the two lower constants, the larger of the two
 error constants and the larger of the two thresholds. The error constants may be combined
 because the divisor error is nonnegative, which is proved here rather than assumed. Every
-step of the assembly is proved; only the two frequency halves are left open.
+step of the assembly is proved. The two frequency halves use the corresponding
+proved bounds in `SPLIT_leaf_absent_selected`.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
@@ -51,7 +53,7 @@ theorem leaf_absent_selected_even (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               c * F γ N ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                   A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  exact leaf_absent_even_index γ h1 h2 a ha
 
 /-- LEAF. Odd frequency half of the parity dichotomy: on an index of the floor window whose
 floor value `ν_n` is odd, the even adjacent integer is the upper neighbour `ν_n + 1`, and the
@@ -69,7 +71,7 @@ theorem leaf_absent_selected_odd (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               c * F γ N ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                   A * F γ N * divisorError 1 (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  exact leaf_absent_odd_index γ h1 h2 a ha
 
 /-- Assembly. The whole statement follows from the two frequency halves: the parity condition
 fixes the shift, the lower constants are minimised, the error constants are maximised and the
