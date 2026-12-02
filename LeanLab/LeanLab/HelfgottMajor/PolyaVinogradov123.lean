@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.PVTailWire1122
 
 /-!
 Route burst 2026-11-15, step gaussian_explicit_estimate p5, a repair of the rejected p4 branch.
@@ -24,6 +25,34 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
         2 / π ^ 2 * sqrt q * log q + 4 / π ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q
       else
         1 / (2 * π) * sqrt q * log q + 1 / π * sqrt q * log (log q) + sqrt q := by
-  sorry
+  exact LeanLab.HelfgottMajor.PVTailWire1122.polya_vinogradov_4_20 χ hχ hq
 
 end LeanLab.HelfgottMajor.PolyaVinogradov123
+
+namespace LeanLab.HelfgottMajor.PV420Split1122
+
+example : type_of% @polya_vinogradov_4_20 =
+    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+end LeanLab.HelfgottMajor.PV420Split1122
+
+namespace LeanLab.HelfgottMajor.PV420Wire1122
+
+example : type_of% @polya_vinogradov_4_20 =
+    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+end LeanLab.HelfgottMajor.PV420Wire1122
+
+namespace LeanLab.HelfgottMajor.PVLemmasWire1122
+
+example : type_of% @polya_vinogradov_4_20 =
+    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+end LeanLab.HelfgottMajor.PVLemmasWire1122
+
+namespace LeanLab.HelfgottMajor.PVTailWire1122
+
+example : type_of% @polya_vinogradov_4_20 =
+    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+end LeanLab.HelfgottMajor.PVTailWire1122

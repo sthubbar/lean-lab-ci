@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_leaf_band_zero_count_at_top
+import LeanLab.HelfgottMajor.SPLIT_book_zero_count_large_height_upper_short_conductor_le_height
 
 /-!
 Split of `leaf_band_zero_count_at_top_small_level`, and the shared input for
@@ -34,7 +35,13 @@ theorem leaf_bmor_zero_count (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q
     |zeroCount χ T - (T / π * log ((q : ℝ) * T / (2 * π * exp 1)) - (χ (-1)).re / 4)| ≤
       0.22737 * log ((q : ℝ) * (T + 2) / (2 * π)) +
         2 * log (1 + log ((q : ℝ) * (T + 2) / (2 * π))) - 0.5 := by
-  sorry
+  have hc := (ZeroCount1623.bennett_two_sided_zero_count χ hχ hq hT).2 hℓ
+  have he : zeroCount χ T = ∑' ρ : ZeroCount1623.ZeroIdx χ T,
+      (ZeroCount1623.mult χ ρ.val : ℝ) := by
+    simp only [zeroCount, zeroWeight, ← tsum_subtype]
+    rfl
+  rw [he, ZeroCount1623.tsum_zeroIdx χ T (fun z => (ZeroCount1623.mult χ z : ℝ))]
+  exact hc
 
 /-- `exp 1 ^ 2` numerically. -/
 theorem top_exp_sq_bounds : 7.38 < exp 1 * exp 1 ∧ exp 1 * exp 1 < 7.39 := by

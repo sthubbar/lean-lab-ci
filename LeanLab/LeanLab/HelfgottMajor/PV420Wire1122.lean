@@ -39,9 +39,6 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
       (LeanLab.HelfgottMajor.PV420Split1122.gauss_twist_odd hχ h)
       (LeanLab.HelfgottMajor.PV420Split1122.norm_gauss hχ) h 1 n
 
-example : type_of% @polya_vinogradov_4_20 =
-    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
-
 end LeanLab.HelfgottMajor.PV420Wire1122
 
 #print axioms LeanLab.HelfgottMajor.PV420Wire1122.polya_vinogradov_4_20
