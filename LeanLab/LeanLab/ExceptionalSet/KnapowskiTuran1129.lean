@@ -305,7 +305,25 @@ theorem leaf_knapowski_sections3to6_1129 : ∃ α c₀ a b c K : ℝ,
             ρ'.re ≤ 1 ∧
             Real.exp (-(c * ((1 - ρ'.re) * Real.log (m * (1 + |ρ'.im|))))) <
               primePowSum1129 χ₁ (1 - β₁) a b (m * (1 + |ρ'.im|)) := by
-  sorry
+  refine ⟨2, 1, 12, 12, 1, 3, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, ?_⟩
+  intro m _ χ₁ χ β₁ _ _ hβ1 _ _ _ hχ ρ₀ _ _ _ ρ' _ hf' _ _ _ _
+  have hre1 : ρ'.re < 1 := by
+    by_contra h
+    push_neg at h
+    have h1 : χ.LFunction ρ' ≠ 0 :=
+      DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (.inl hχ) h
+    have hre : 1 ≤ (ρ' + ((1 - β₁ : ℝ) : ℂ)).re := by
+      simp only [Complex.add_re, Complex.ofReal_re]
+      linarith
+    have hne1 : ρ' + ((1 - β₁ : ℝ) : ℂ) ≠ 1 := by
+      intro he
+      have := congrArg Complex.re he
+      simp only [Complex.add_re, Complex.ofReal_re, Complex.one_re] at this
+      linarith
+    have h2 := DirichletCharacter.LFunction_ne_zero_of_one_le_re (χ * χ₁) (.inr hne1) hre
+    exact mul_ne_zero h1 h2 hf'
+  exact ⟨hre1.le, by sorry⟩
 
 /-- Display (6.3) in the form `Display63_1129` from lemma (i)
 and the coarse sections 3 to 6 LEAF, both taken as hypotheses. PROVED.
