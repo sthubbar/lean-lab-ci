@@ -33,6 +33,8 @@ theorem small_cond_prime_sum (N : ℕ) (hE : Even N) (hN : exp (exp 36) < N) :
         ∀ (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r), χ.IsPrimitive → χ ≠ 1 →
           (r : ℝ) < log Y ^ 10 → ¬ q₁ ∣ r →
           ‖∑ p ∈ primesIco Z Y, χ (p : ZMod r)‖ ≤ exp (-147) * Y / log Y ^ 16 := by
+  refine ⟨0, adm_zero N, ?_⟩
+  intro Y Z hY hYupper hZ r _ χ hχprim hχne hr hq
   sorry
 
 /-- LEAF: Yamada 2015, Lemma 7.2 proof, eq 100 and the sum over small conductors before eq 103,
