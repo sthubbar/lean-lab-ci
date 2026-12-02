@@ -968,7 +968,6 @@ theorem leaf_contour_shift74 (B T : ℝ) (r : ℕ) [NeZero r] (χ : DirichletCha
       (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ -B < ρ.re ∧ |ρ.im| ≤ T}, (mult χ ρ : ℂ) * mellinR Ψ ρ) =
     (1 / (2 * Real.pi)) * (∫ t in (-T)..T, (-(logDeriv (DirichletCharacter.LFunction χ))) (((-B : ℝ) : ℂ) + (t : ℂ) * Complex.I) * mellinR Ψ (((-B : ℝ) : ℂ) + (t : ℂ) * Complex.I)) +
       (1 / (2 * Real.pi * Complex.I)) * (∫ σ in (-B)..(2 : ℝ), (( -(logDeriv (DirichletCharacter.LFunction χ))) ((σ : ℂ) + (T : ℂ) * Complex.I) * mellinR Ψ ((σ : ℂ) + (T : ℂ) * Complex.I) + ( -(logDeriv (DirichletCharacter.LFunction χ))) ((σ : ℂ) - (T : ℂ) * Complex.I) * mellinR Ψ ((σ : ℂ) - (T : ℂ) * Complex.I))) := by
-  -- BLOCKED OUT OF REACH. Mathlib has no meromorphic rectangle residue theorem with zero and pole residues.
   sorry
 
 /-! ## The two boundary bounds -/

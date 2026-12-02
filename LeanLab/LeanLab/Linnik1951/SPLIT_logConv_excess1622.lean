@@ -150,6 +150,62 @@ theorem logConv_term_majorant_bounded474 (u v L : ℝ) (hu : 0 < u) (hv : 0 < v)
       simpa only [one_mul] using hn
     _ = _ := by field_simp [ne_of_gt hL]
 
+/-- With only a fixed sum, the reciprocal product has no uniform upper bound.
+The sum two gives shift zero at scale one in the annotation for page 161. -/
+theorem logConv_reciprocal_unbounded_fixed_sum776 (B : ℝ) :
+    ∃ u v : ℝ, 0 < u ∧ 0 < v ∧ u + v = 2 ∧ B < 1 / (u * v) := by
+  let T : ℝ := max B 1 + 1
+  have hT : 1 < T := by
+    have h := le_max_right B 1
+    dsimp [T]
+    linarith
+  have hTpos : 0 < T := by linarith
+  let u : ℝ := 1 / (2 * T)
+  have hu : 0 < u := div_pos one_pos (by positivity)
+  have hu_lt : u < 1 := by
+    dsimp [u]
+    apply (div_lt_iff₀ (show 0 < 2 * T by positivity)).2
+    linarith
+  let v : ℝ := 2 - u
+  have hv : 0 < v := by
+    dsimp [v]
+    linarith
+  have hv_lt : v < 2 := by
+    dsimp [v]
+    linarith
+  have hTu : T * u = 1 / 2 := by
+    dsimp [u]
+    field_simp [hTpos.ne']
+  have hprod : T * (u * v) < 1 := by
+    rw [← mul_assoc, hTu]
+    linarith
+  have hBT : B < T := by
+    have h := le_max_left B 1
+    dsimp [T]
+    linarith
+  refine ⟨u, v, hu, hv, ?_, hBT.trans ((lt_div_iff₀ (mul_pos hu hv)).2 hprod)⟩
+  dsimp [v]
+  ring
+
+/-- The coefficient two is optimal for the bounded termwise majorant used
+for the convolution after equation 6.3 on page 161. -/
+theorem logConv_term_majorant_bounded_coefficient_iff776 (C : ℝ) :
+    (∀ u v L : ℝ, 0 < u → 0 < v → 0 < L → u ≤ L → v ≤ L →
+      2 * L - (u + v) ≤ L / 2 →
+      1 / (u * v) ≤ 1 / L ^ 2 + (C / L ^ 3) * (2 * L - (u + v))) ↔ 2 ≤ C := by
+  constructor
+  · intro h
+    have hw := h (1 / 2) 1 1 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+    norm_num at hw
+    linarith
+  · intro hC u v L hu hv hL huL hvL hshift
+    have hshift_nonneg : 0 ≤ 2 * L - (u + v) := by linarith
+    refine (logConv_term_majorant_bounded474 u v L hu hv hL huL hvL hshift).trans ?_
+    have hcoeff : (2 : ℝ) / L ^ 3 ≤ C / L ^ 3 :=
+      div_le_div_of_nonneg_right hC (pow_nonneg hL.le 3)
+    exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hcoeff hshift_nonneg)
+
 /-- LEAF. Small shift in the middle of the range: for n at least 10^3 and for an
 index m with 2 sqrt n <= m <= n - 2 sqrt n the product m (n - m) is at least
 n^(3/2), so the shift 2 log n - log m - log (n - m) is at most half of log n. This

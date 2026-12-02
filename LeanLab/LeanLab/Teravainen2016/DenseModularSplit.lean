@@ -13,6 +13,178 @@ namespace LeanLab.Teravainen2016
 open Finset
 open scoped Classical
 
+/-! ### Counting helpers for the middle-third step (leaf 1)
+
+`dms_win` is the integer window `{n | M < 3 n ∧ 3 n < 2 M}`, the middle third of the scale `M`;
+it is the interval `[M/3 + 1, (2M-1)/3]`.  The density transfer runs down a halving chain of
+scales `ch (k+1) = ⌈(3 ⌊ch k / 3⌋ + 1)/2⌉`, whose windows abut and overlap at most twice. -/
+
+private theorem dms_hi_iff (M n : ℕ) (hn : 1 ≤ n) :
+    3 * n < 2 * M ↔ n ≤ (2 * M - 1) / 3 := by
+  omega
+
+private theorem dms_lo_iff (M n : ℕ) (hn : 1 ≤ n) :
+    M < 3 * n ↔ M / 3 + 1 ≤ n := by
+  omega
+
+/-- The window of scale `M` over a set `A`, written with an interval. -/
+private theorem dms_win_eq (A : Set ℕ) (M : ℕ) :
+    ((range M).filter (fun n => M < 3 * n ∧ 3 * n < 2 * M ∧ n ∈ A))
+      = ((Icc (M / 3 + 1) ((2 * M - 1) / 3)).filter (fun n => n ∈ A)) := by
+  ext n
+  simp only [mem_filter, mem_range, mem_Icc]
+  constructor
+  · rintro ⟨-, h1, h2, h3⟩
+    exact ⟨⟨by omega, by omega⟩, h3⟩
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    exact ⟨by omega, by omega, by omega, h3⟩
+
+/-- The halving step of the scale chain. -/
+private theorem dms_prev_lt {m : ℕ} (hm : 2 ≤ m) : (3 * (m / 3) + 2) / 2 < m := by
+  omega
+
+/-- The top of the next window down is the bottom of this window minus one. -/
+private theorem dms_prev_top {m : ℕ} :
+    (2 * ((3 * (m / 3) + 2) / 2) - 1) / 3 = m / 3 := by
+  omega
+
+/-- Every element of the next window down lies below the next scale's middle third. -/
+private theorem dms_prev_bound {m n : ℕ} (hn : 1 ≤ n) :
+    3 * n < 2 * ((3 * (m / 3) + 2) / 2) → n ≤ m / 3 := by
+  intro h
+  have := (dms_hi_iff _ _ hn).mp h
+  omega
+
+/-- The halving step, monotone. -/
+private theorem dms_prev_le {m : ℕ} (hm : 1 ≤ m) : (3 * (m / 3) + 2) / 2 ≤ m := by
+  omega
+
+/-- Two halving steps shrink the scale by at least a factor two. -/
+private theorem dms_two_step {m : ℕ} (hm : 2 ≤ m) :
+    2 * ((3 * (((3 * (m / 3) + 2) / 2) / 3) + 2) / 2) ≤ m := by
+  omega
+
+/-- The scale chain is the iterate of the halving step. -/
+private theorem dms_iter_succ (M k : ℕ) :
+    ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k + 1]) M
+      = (3 * ((((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M) / 3) + 2) / 2 := by
+  rw [Function.iterate_succ_apply']
+
+/-- The scale chain, composed form. -/
+private theorem dms_iter_succ' (M k : ℕ) :
+    ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k + 1]) M
+      = ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) ((3 * (M / 3) + 2) / 2) := by
+  rw [Function.iterate_succ_apply]
+
+/-- The scale chain stays positive. -/
+private theorem dms_iter_ge (M : ℕ) (hM : 1 ≤ M) :
+    ∀ k, 1 ≤ ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M := by
+  intro k
+  induction k with
+  | zero => simpa using hM
+  | succ k ih => rw [dms_iter_succ]; omega
+
+/-- The scale chain is nonincreasing. -/
+private theorem dms_iter_mono (M : ℕ) (hM : 1 ≤ M) :
+    ∀ k, ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k + 1]) M
+      ≤ ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M := by
+  intro k
+  rw [dms_iter_succ]
+  exact dms_prev_le (dms_iter_ge M hM k)
+
+/-- Two steps of the scale chain shrink it by a factor two. -/
+private theorem dms_iter_two (M : ℕ) (hM : 1 ≤ M) :
+    ∀ k, 2 ≤ ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M →
+      2 * (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k + 2]) M)
+        ≤ ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M := by
+  intro k hk
+  have e : ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k + 2]) M
+      = ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[2])
+          (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M) := by
+    rw [show k + 2 = 2 + k by omega, Function.iterate_add_apply]
+  rw [e]
+  have h2 : ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[2])
+      (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M)
+      = (3 * (((3 * ((((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M) / 3) + 2) / 2) / 3)
+          + 2) / 2 := by
+    simp only [Function.iterate_succ_apply', Function.iterate_zero, id_eq]
+  rw [h2]
+  exact dms_two_step hk
+
+/-- **The tiling of a middle third by halved scales.** Every `m` in the middle third of `M`
+lies in the middle third of one of the halved scales `M, ⌊M/2⌋, …`. -/
+private theorem dms_cover (M : ℕ) :
+    ∀ m : ℕ, 1 ≤ m → m ≤ (2 * M - 1) / 3 →
+      ∃ k : ℕ, k ≤ M ∧
+        (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M) / 3 + 1 ≤ m ∧
+        m ≤ (2 * (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M) - 1) / 3 := by
+  induction M using Nat.strong_induction_on with
+  | _ M ih =>
+    intro m hm1 hm2
+    rcases Nat.lt_or_ge m (M / 3 + 1) with h | h
+    · have hM2 : 2 ≤ M := by omega
+      obtain ⟨k, hk, h1, h2⟩ := ih ((3 * (M / 3) + 2) / 2) (dms_prev_lt hM2) m hm1 (by
+        rw [dms_prev_top]
+        omega)
+      refine ⟨k + 1, by omega, ?_, ?_⟩
+      · rw [dms_iter_succ']; exact h1
+      · rw [dms_iter_succ']; exact h2
+    · refine ⟨0, by omega, ?_, ?_⟩
+      · simpa using h
+      · simpa using hm2
+
+/-- The middle third of the scale `(3N+2)/2` ends at `N`. -/
+private theorem dms_top (N : ℕ) (hN : 1 ≤ N) : (2 * ((3 * N + 2) / 2) - 1) / 3 = N := by
+  omega
+
+/-- `N` itself lies in that middle third. -/
+private theorem dms_top_mem (N : ℕ) (hN : 1 ≤ N) : 3 * N < 2 * ((3 * N + 2) / 2) := by
+  omega
+
+/-- The scale chain is monotone in its index. -/
+private theorem dms_iter_le_of_le (M : ℕ) (hM : 1 ≤ M) :
+    ∀ k k' : ℕ, k ≤ k' → ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k']) M
+      ≤ ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M := by
+  intro k k' h
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
+  clear h
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    refine le_trans ?_ ih
+    rw [show k + (d + 1) = (k + d) + 1 by omega]
+    exact dms_iter_mono M hM (k + d)
+
+/-- Two middle thirds of scales at least two halving steps apart are disjoint. -/
+private theorem dms_disj (M : ℕ) (hM : 1 ≤ M) (n i j : ℕ) (hn : 1 ≤ n) (hij : j + 2 ≤ i)
+    (h1 : (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[i]) M) / 3 + 1 ≤ n)
+    (h2 : n ≤ (2 * (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[i]) M) - 1) / 3)
+    (h3 : (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[j]) M) / 3 + 1 ≤ n)
+    (h4 : n ≤ (2 * (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[j]) M) - 1) / 3) : False := by
+  have hA : 3 * n < 2 * (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[i]) M) :=
+    (dms_hi_iff _ n hn).mpr h2
+  have hB : (((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[j]) M) < 3 * n :=
+    (dms_lo_iff _ n hn).mpr h3
+  have hB2 : 2 ≤ ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[j]) M := by
+    have := (dms_hi_iff _ n hn).mpr h4
+    omega
+  have hle := dms_iter_le_of_le M hM (j + 2) i hij
+  have htwo := dms_iter_two M hM j hB2
+  omega
+
+/-- Elements of `𝒫*` are at least two. -/
+private theorem dms_pStar_ge_two {n : ℕ} (hn : n ∈ PStar) : 2 ≤ n := by
+  obtain ⟨hp, -⟩ := hn
+  exact hp.two_le
+
+/-- Initial-segment counts are monotone. -/
+private theorem dms_seg_mono (S : Set ℕ) (M M' : ℕ) (h : M ≤ M') :
+    ((Icc 1 M).filter (fun n => n ∈ S)).card ≤ ((Icc 1 M').filter (fun n => n ∈ S)).card := by
+  apply Finset.card_le_card
+  intro n hn
+  simp only [mem_filter, mem_Icc] at hn ⊢
+  exact ⟨⟨hn.1.1, le_trans hn.1.2 h⟩, hn.2⟩
+
 /-- LEAF: page 17, proof of Theorem 1.3, first sentence. If `A ⊆ 𝒫*` has positive upper density
 in `𝒫*`, there is `δ > 0` with `|A ∩ (N/3, 2N/3)| ≥ δ |𝒫* ∩ (N/3, 2N/3)|` for `N` in an infinite
 set of positive integers. Class HARD: passing from initial segments to middle thirds uses the
@@ -22,7 +194,277 @@ theorem leaf_middle_third_density_T13 (A : Set ℕ) (hA : A ⊆ PStar)
     ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ X : ℕ, ∃ N : ℕ, X ≤ N ∧
       δ * (#{n ∈ range N | N < 3 * n ∧ 3 * n < 2 * N ∧ n ∈ PStar} : ℝ) ≤
         (#{n ∈ range N | N < 3 * n ∧ 3 * n < 2 * N ∧ n ∈ A} : ℝ) := by
-  sorry
+  obtain ⟨c, hc0, hc⟩ := hδ
+  set d : ℝ := min (c / 4) (1 / 2) with hd
+  have hd0 : 0 < d := by rw [hd]; exact lt_min (by linarith) (by norm_num)
+  have hdle : d ≤ c / 4 := by rw [hd]; exact min_le_left _ _
+  have hd1 : d < 1 := by rw [hd]; exact lt_of_le_of_lt (min_le_right _ _) (by norm_num)
+  have hcd : 0 < c - 2 * d := by linarith
+  refine ⟨d, hd0, hd1, ?_⟩
+  intro X
+  by_contra hcon
+  push_neg at hcon
+  set winA : ℕ → ℕ := fun M => ((Icc (M / 3 + 1) ((2 * M - 1) / 3)).filter (fun n => n ∈ A)).card with hwinA
+  set winP : ℕ → ℕ := fun M => ((Icc (M / 3 + 1) ((2 * M - 1) / 3)).filter (fun n => n ∈ PStar)).card with hwinP
+  set segA : ℕ → ℕ := fun M => ((Icc 1 M).filter (fun n => n ∈ A)).card with hsegA
+  set segP : ℕ → ℕ := fun M => ((Icc 1 M).filter (fun n => n ∈ PStar)).card with hsegP
+  have hcntP : ∀ M : ℕ, countIn PStar M = segP M := fun M => by rw [hsegP]; rfl
+  have hcntA : ∀ M : ℕ, countIn A M = segA M := fun M => by rw [hsegA]; rfl
+  have hconA : ∀ M : ℕ, X ≤ M → (winA M : ℝ) < d * (winP M : ℝ) := by
+    intro M hM
+    have h1 := hcon M hM
+    have eA : ((Icc (M / 3 + 1) ((2 * M - 1) / 3)).filter (fun n => n ∈ A)).card = winA M := by
+      rw [hwinA]
+    have eP : ((Icc (M / 3 + 1) ((2 * M - 1) / 3)).filter (fun n => n ∈ PStar)).card = winP M := by
+      rw [hwinP]
+    rw [dms_win_eq A M, dms_win_eq PStar M, eA, eP] at h1
+    exact h1
+  -- the main estimate at one scale
+  have key : ∀ N : ℕ, 2 ≤ N → (segA N : ℝ) ≤ 2 * d * (segP N : ℝ) + 2 * X := by
+    intro N hN
+    set M0 : ℕ := (3 * N + 2) / 2 with hM0
+    set ch : ℕ → ℕ := fun k => ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M0 with hch
+    have hchk : ∀ k, ch k = ((fun x : ℕ => (3 * (x / 3) + 2) / 2)^[k]) M0 := fun k => by rw [hch]
+    have hM01 : 1 ≤ M0 := by omega
+    set win : ℕ → Finset ℕ := fun M => Icc (M / 3 + 1) ((2 * M - 1) / 3) with hwin
+    have hwinmem : ∀ (M n : ℕ), n ∈ win M ↔ M / 3 + 1 ≤ n ∧ n ≤ (2 * M - 1) / 3 := by
+      intro M n
+      rw [hwin]
+      exact mem_Icc
+    have hwinA' : ∀ M, winA M = ((win M).filter (fun n => n ∈ A)).card := by
+      intro M; rw [hwinA, hwin]
+    have hwinP' : ∀ M, winP M = ((win M).filter (fun n => n ∈ PStar)).card := by
+      intro M; rw [hwinP, hwin]
+    have htop : (2 * M0 - 1) / 3 = N := by rw [hM0]; exact dms_top N (by omega)
+    have hsub : (Icc 1 N).filter (fun n => n ∈ A) ⊆
+        (range (M0 + 1)).biUnion (fun k => (win (ch k)).filter (fun n => n ∈ A)) := by
+      intro n hn
+      simp only [mem_filter, mem_Icc] at hn
+      obtain ⟨⟨hn1, hn2⟩, hnA⟩ := hn
+      obtain ⟨k, hk, h1, h2⟩ := dms_cover M0 n hn1 (by rw [htop]; exact hn2)
+      have e1 : ch k / 3 + 1 ≤ n := by rw [hchk k]; exact h1
+      have e2 : n ≤ (2 * ch k - 1) / 3 := by rw [hchk k]; exact h2
+      refine mem_biUnion.mpr ⟨k, ?_, ?_⟩
+      · simp only [mem_range]; omega
+      · simp only [mem_filter, hwinmem]; exact ⟨⟨e1, e2⟩, hnA⟩
+    have hstep1 : segA N ≤ ∑ k ∈ range (M0 + 1), winA (ch k) := by
+      have h0 : segA N ≤
+          ((range (M0 + 1)).biUnion (fun k => (win (ch k)).filter (fun n => n ∈ A))).card := by
+        rw [hsegA]; exact Finset.card_le_card hsub
+      refine le_trans h0 (le_trans (Finset.card_biUnion_le
+        (s := range (M0 + 1)) (t := fun k => (win (ch k)).filter (fun n => n ∈ A))) ?_)
+      exact le_of_eq (Finset.sum_congr rfl (fun k _ => (hwinA' (ch k)).symm))
+    have hdw : ∀ a ∈ range (M0 + 1), ∀ b ∈ range (M0 + 1), a ≠ b → a % 2 = b % 2 →
+        Disjoint (win (ch a)) (win (ch b)) := by
+      intro a ha b hb hab hpar
+      rw [Finset.disjoint_left]
+      intro n hn1 hn2
+      simp only [hwinmem] at hn1 hn2
+      obtain ⟨ha1, ha2⟩ := hn1
+      obtain ⟨hb1, hb2⟩ := hn2
+      rw [hchk a] at ha1 ha2
+      rw [hchk b] at hb1 hb2
+      have hch1 : 1 ≤ ch a := by
+        have h := dms_iter_ge M0 hM01 a
+        rwa [← hchk a] at h
+      have hn1' : 1 ≤ n := by omega
+      rcases lt_or_gt_of_ne hab with hlt | hlt
+      · have hp2 : a + 2 ≤ b := by
+          rcases Nat.lt_or_ge b (a + 2) with h | h
+          · have hb' : b = a + 1 := by omega
+            omega
+          · exact h
+        exact dms_disj M0 hM01 n b a hn1' hp2 hb1 hb2 ha1 ha2
+      · have hp2 : b + 2 ≤ a := by
+          rcases Nat.lt_or_ge a (b + 2) with h | h
+          · have ha' : a = b + 1 := by omega
+            omega
+          · exact h
+        exact dms_disj M0 hM01 n a b hn1' hp2 ha1 ha2 hb1 hb2
+    have hdisj : ∀ a ∈ range (M0 + 1), ∀ b ∈ range (M0 + 1), a ≠ b → a % 2 = b % 2 →
+        Disjoint ((win (ch a)).filter (fun n => n ∈ PStar))
+          ((win (ch b)).filter (fun n => n ∈ PStar)) := by
+      intro a ha b hb hab hpar
+      exact (hdw a ha b hb hab hpar).mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
+    have hpar : ∀ S : Finset ℕ, S ⊆ range (M0 + 1) →
+        (∀ a ∈ S, ∀ b ∈ S, a ≠ b → a % 2 = b % 2) →
+        ((∑ k ∈ S, winP (ch k) : ℕ) : ℝ) ≤ (segP N : ℝ) := by
+      intro S hS hpp
+      have hpd : (S : Set ℕ).PairwiseDisjoint (fun k => (win (ch k)).filter (fun n => n ∈ PStar)) := by
+        intro a ha b hb hab
+        exact hdisj a (hS ha) b (hS hb) hab (hpp a ha b hb hab)
+      have h1 : (∑ k ∈ S, winP (ch k))
+          = (S.biUnion (fun k => (win (ch k)).filter (fun n => n ∈ PStar))).card := by
+        rw [Finset.card_biUnion hpd]
+      have h2 : (S.biUnion (fun k => (win (ch k)).filter (fun n => n ∈ PStar))).card
+          ≤ segP N := by
+        rw [hsegP]
+        apply Finset.card_le_card
+        intro n hn
+        simp only [mem_biUnion, mem_filter, hwinmem] at hn
+        obtain ⟨k, -, ⟨hk1, hk2⟩, hnP⟩ := hn
+        have hchge : 1 ≤ ch k := by
+          have h := dms_iter_ge M0 hM01 k
+          rwa [← hchk k] at h
+        have hchle : ch k ≤ M0 := by
+          have h := dms_iter_le_of_le M0 hM01 0 k (by omega)
+          rw [hchk k]
+          simpa using h
+        refine mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, ?_⟩, hnP⟩
+        calc n ≤ (2 * ch k - 1) / 3 := hk2
+          _ ≤ (2 * M0 - 1) / 3 := by omega
+          _ = N := htop
+      rw [h1]
+      exact_mod_cast h2
+    have hthr : ∀ S : Finset ℕ, S ⊆ range (M0 + 1) →
+        (∀ a ∈ S, ∀ b ∈ S, a ≠ b → a % 2 = b % 2) →
+        ((∑ k ∈ S, winA (ch k) : ℕ) : ℝ)
+          ≤ d * ((∑ k ∈ S, winP (ch k) : ℕ) : ℝ) + X := by
+      intro S hS hpp
+      have hsplit2 := Finset.sum_filter_add_sum_filter_not S (fun k => X ≤ ch k)
+        (fun k => winA (ch k))
+      have hbig : ((∑ k ∈ S.filter (fun k => X ≤ ch k), winA (ch k) : ℕ) : ℝ)
+          ≤ d * ((∑ k ∈ S.filter (fun k => X ≤ ch k), winP (ch k) : ℕ) : ℝ) := by
+        push_cast
+        rw [Finset.mul_sum]
+        apply Finset.sum_le_sum
+        intro k hk
+        exact le_of_lt (hconA (ch k) (mem_filter.mp hk).2)
+      have hsmall : ((∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), winA (ch k) : ℕ) : ℝ) ≤ X := by
+        have hlt : ∀ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), ch k < X := by
+          intro k hk
+          simpa using (mem_filter.mp hk).2
+        have hle1 : (∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), winA (ch k))
+            ≤ ∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), (win (ch k)).card := by
+          apply Finset.sum_le_sum
+          intro k hk
+          rw [hwinA']
+          exact Finset.card_le_card (Finset.filter_subset _ _)
+        have hpd : ((S.filter (fun k => ¬ (X ≤ ch k)) : Finset ℕ) : Set ℕ).PairwiseDisjoint
+            (fun k => win (ch k)) := by
+          intro a ha b hb hab
+          have ha' : a ∈ S := (mem_filter.mp ha).1
+          have hb' : b ∈ S := (mem_filter.mp hb).1
+          exact hdw a (hS ha') b (hS hb') hab (hpp a ha' b hb' hab)
+        have h2 : (∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), (win (ch k)).card)
+            = ((S.filter (fun k => ¬ (X ≤ ch k))).biUnion (fun k => win (ch k))).card := by
+          rw [Finset.card_biUnion hpd]
+        have h3 : ((S.filter (fun k => ¬ (X ≤ ch k))).biUnion (fun k => win (ch k))).card ≤ X := by
+          have hsubx : (S.filter (fun k => ¬ (X ≤ ch k))).biUnion (fun k => win (ch k))
+              ⊆ range X := by
+            intro n hn
+            simp only [mem_biUnion, hwinmem] at hn
+            obtain ⟨k, hk, h1, h2⟩ := hn
+            have hltk : ch k < X := hlt k hk
+            have h2' : (2 * ch k - 1) / 3 ≤ ch k := by omega
+            exact mem_range.mpr (lt_of_le_of_lt h2 (lt_of_le_of_lt h2' hltk))
+          calc ((S.filter (fun k => ¬ (X ≤ ch k))).biUnion (fun k => win (ch k))).card
+              ≤ (range X).card := Finset.card_le_card hsubx
+            _ = X := Finset.card_range X
+        calc ((∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), winA (ch k) : ℕ) : ℝ)
+            ≤ ((∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), (win (ch k)).card : ℕ) : ℝ) := by
+              exact_mod_cast hle1
+          _ = (((S.filter (fun k => ¬ (X ≤ ch k))).biUnion (fun k => win (ch k))).card : ℝ) := by
+              rw [h2]
+          _ ≤ X := by exact_mod_cast h3
+      have hsum : ((∑ k ∈ S, winA (ch k) : ℕ) : ℝ)
+          = ((∑ k ∈ S.filter (fun k => X ≤ ch k), winA (ch k) : ℕ) : ℝ)
+            + ((∑ k ∈ S.filter (fun k => ¬ (X ≤ ch k)), winA (ch k) : ℕ) : ℝ) := by
+        rw [← hsplit2, Nat.cast_add]
+      have hmono : ((∑ k ∈ S.filter (fun k => X ≤ ch k), winP (ch k) : ℕ) : ℝ)
+          ≤ ((∑ k ∈ S, winP (ch k) : ℕ) : ℝ) := by
+        exact_mod_cast Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+          (fun _ _ _ => Nat.zero_le _)
+      have hmul : d * ((∑ k ∈ S.filter (fun k => X ≤ ch k), winP (ch k) : ℕ) : ℝ)
+          ≤ d * ((∑ k ∈ S, winP (ch k) : ℕ) : ℝ) :=
+        mul_le_mul_of_nonneg_left hmono hd0.le
+      linarith
+    set Se : Finset ℕ := (range (M0 + 1)).filter (fun k => k % 2 = 0) with hSe
+    set So : Finset ℕ := (range (M0 + 1)).filter (fun k => ¬ (k % 2 = 0)) with hSo
+    have hsum2 : ((∑ k ∈ range (M0 + 1), winA (ch k) : ℕ) : ℝ)
+        = ((∑ k ∈ Se, winA (ch k) : ℕ) : ℝ) + ((∑ k ∈ So, winA (ch k) : ℕ) : ℝ) := by
+      have h := Finset.sum_filter_add_sum_filter_not (range (M0 + 1)) (fun k => k % 2 = 0)
+        (fun k => winA (ch k))
+      rw [← hSe, ← hSo] at h
+      rw [← h, Nat.cast_add]
+    have hSeS : Se ⊆ range (M0 + 1) := by rw [hSe]; exact Finset.filter_subset _ _
+    have hSoS : So ⊆ range (M0 + 1) := by rw [hSo]; exact Finset.filter_subset _ _
+    have hSeP : ∀ a ∈ Se, ∀ b ∈ Se, a ≠ b → a % 2 = b % 2 := by
+      intro a ha b hb _
+      simp only [hSe, mem_filter] at ha hb
+      rw [ha.2, hb.2]
+    have hSoP : ∀ a ∈ So, ∀ b ∈ So, a ≠ b → a % 2 = b % 2 := by
+      intro a ha b hb _
+      simp only [hSo, mem_filter] at ha hb
+      omega
+    have hAe := hthr Se hSeS hSeP
+    have hAo := hthr So hSoS hSoP
+    have hPe := hpar Se hSeS hSeP
+    have hPo := hpar So hSoS hSoP
+    have hm1 : d * ((∑ k ∈ Se, winP (ch k) : ℕ) : ℝ) ≤ d * (segP N : ℝ) :=
+      mul_le_mul_of_nonneg_left hPe hd0.le
+    have hm2 : d * ((∑ k ∈ So, winP (ch k) : ℕ) : ℝ) ≤ d * (segP N : ℝ) :=
+      mul_le_mul_of_nonneg_left hPo hd0.le
+    have hcast : (segA N : ℝ) ≤ ((∑ k ∈ range (M0 + 1), winA (ch k) : ℕ) : ℝ) := by
+      exact_mod_cast hstep1
+    rw [hsum2] at hcast
+    linarith
+  -- the density points force the number of elements of `𝒫*` to be bounded
+  set Kb : ℝ := 2 * X / (c - 2 * d) with hKb
+  have hbdd : ∀ M : ℕ, (segP M : ℝ) < Kb := by
+    intro M
+    obtain ⟨N, hN, hNc⟩ := hc (max M (max 2 X))
+    rw [hcntP, hcntA] at hNc
+    have hNM : M ≤ N := le_trans (le_max_left _ _) hN
+    have hN2 : 2 ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hN
+    have hXN : X ≤ (3 * N + 2) / 2 := by
+      have : X ≤ N := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hN
+      omega
+    have hkey := key N hN2
+    have hseg : (segP M : ℝ) ≤ (segP N : ℝ) := by
+      exact_mod_cast dms_seg_mono PStar M N hNM
+    have hlt : (c - 2 * d) * (segP N : ℝ) < 2 * (X : ℝ) := by linarith
+    have hres : (segP N : ℝ) < Kb := by
+      rw [hKb, lt_div_iff₀ hcd]
+      linarith
+    linarith
+  have hfin : PStar.Finite := by
+    by_contra hinf
+    have hinf' : PStar.Infinite := hinf
+    obtain ⟨t, ht, htc⟩ := hinf'.exists_subset_card_eq ⌈Kb⌉₊
+    have hcardle : (t.card : ℝ) < Kb := by
+      have hbound : ∀ n ∈ t, 2 ≤ n := fun n hn => dms_pStar_ge_two (ht (by simpa using hn))
+      have hsub2 : (t : Set ℕ) ⊆ Icc 1 (t.sup id) := by
+        intro n hn
+        simp only [Finset.mem_coe, mem_Icc]
+        exact ⟨by have h := hbound n (by simpa using hn); omega,
+          Finset.le_sup (f := id) (by simpa using hn)⟩
+      have hle : t.card ≤ segP (t.sup id) := by
+        rw [hsegP]
+        apply Finset.card_le_card
+        intro n hn
+        rw [mem_filter]
+        exact ⟨hsub2 (by simpa using hn), ht (by simpa using hn)⟩
+      have h1 : (t.card : ℝ) ≤ (segP (t.sup id) : ℝ) := by exact_mod_cast hle
+      have h2 := hbdd (t.sup id)
+      linarith
+    rw [htc] at hcardle
+    have h2 : Kb ≤ ((⌈Kb⌉₊ : ℕ) : ℝ) := Nat.le_ceil Kb
+    linarith
+  obtain ⟨B, hB⟩ := Set.Finite.bddAbove hfin
+  have hpz : winP (max X (3 * B + 1)) = 0 := by
+    rw [hwinP, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    intro n hn
+    simp only [mem_filter, mem_Icc] at hn
+    obtain ⟨⟨h1, h2⟩, h3⟩ := hn
+    have h4 := hB h3
+    have h5 : 3 * B + 1 ≤ max X (3 * B + 1) := le_max_right _ _
+    omega
+  have hlast := hconA (max X (3 * B + 1)) (le_max_left _ _)
+  rw [hpz] at hlast
+  push_cast at hlast
+  have hnn : (0 : ℝ) ≤ (winA (max X (3 * B + 1)) : ℝ) := Nat.cast_nonneg _
+  linarith
 
 /-- LEAF: page 17, proof of Theorem 1.3, display (4.6). With `W`, `w`, `J` as in (3.3) and
 `J = ⌊10/δ⌋`, the pigeonhole principle over the amenable residues `1 ≤ B ≤ W`, the lower bound

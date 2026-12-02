@@ -10,12 +10,14 @@ Statements below are unchanged. This file is not on the route of linnik1951_deco
 /-
 Split of the exceptional prime mass estimate used by the binary Goldbach circle
 method. The sealed target exceptional_prime_mass357 stays untouched in
-Decomp357c; this file states the smaller steps it is assembled from and proves
-the target from them under the same hypotheses.
+Decomp357c. This file records the original leaves and proves their target
+using the doubled minor arc systems of page 166.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
+import LeanLab.Linnik1951.Decomp111b
 import LeanLab.Linnik1951.Decomp357c
+import LeanLab.Linnik1951.Lemma6Split111
 import LeanLab.Linnik1951.Measure435
 
 namespace LeanLab.Linnik1951
@@ -694,78 +696,80 @@ theorem log_power_absorption357 :
         rw [← Real.rpow_add hNpos]
         norm_num
 
-/-- The target assembled from the four leaves above. -/
+set_option maxHeartbeats 800000 in
+/-- P0093 page 166, Lemma 6 and equations 9.1 and 9.3, before inserting the
+power series weight. Under GRH the strict minor denominator range gives a
+prime square mass bound on the exceptional set for every sufficiently large N. -/
+theorem exceptional_prime_mass_recut778 (hG : LeanLab.DERZ1997.GRH) :
+    ∃ η : ℝ, 0 < η ∧ η < 1 ∧ ∃ C : ℝ, 0 < C ∧ ∃ N0 : ℕ,
+      ∀ N : ℕ, N0 < N →
+        (∫ α in exceptionalArcs280 N η, ‖primeFourier111 N α‖ ^ 2) ≤
+          C * (N : ℝ) ^ (94 / 100 : ℝ) := by
+  classical
+  obtain ⟨η, hη0, hη1, A, hA, Ncover, hcover⟩ := large_value_intervals435
+  obtain ⟨C, hC, Nmass, hmass⟩ := system_mass_split111 hG
+  refine ⟨η, hη0, hη1, A * C, mul_pos hA hC, max 1 (max Ncover Nmass), ?_⟩
+  intro N hN
+  have hN1 : 1 ≤ N := by omega
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  obtain ⟨s, hcard, hlen, hcoverN⟩ := hcover N (by omega)
+  let τ : ℝ := (N : ℝ) ^ (1 / 7 : ℝ)
+  have hτpos : 0 < τ := by dsimp [τ]; positivity
+  let f : ℝ → ℝ := fun α => ‖primeFourier111 N α‖ ^ 2
+  let minor := Set.Icc (0 : ℝ) 1 \ majorArcs280 N
+  have hselect (p : ℝ × ℝ) : ∃ t : Set ℝ, p ∈ s →
+      Set.Icc p.1 p.2 ∩ minor ⊆ t ∧ IntegrableOn f t ∧
+        (∫ α in t, f α) ≤ C * (N : ℝ) ^ (93 / 100 : ℝ) := by
+    by_cases hp : p ∈ s
+    · by_cases hmeet : (Set.Icc p.1 p.2 ∩ minor).Nonempty
+      · obtain ⟨θ, hθI, hθ01, hθminor⟩ := hmeet
+        obtain ⟨r, hqQ, hqτ, hclose⟩ := dirichlet_minor_split111 N hN1 θ
+          (fun h => hθminor ⟨hθ01, h⟩)
+        have hqpos : (0 : ℝ) < r.den := by exact_mod_cast r.den_pos
+        have hrad : 1 / τ ^ 2 ≤ 1 / ((r.den : ℝ) * τ) := by
+          apply one_div_le_one_div_of_le (mul_pos hqpos hτpos)
+          rw [sq]
+          exact mul_le_mul_of_nonneg_right hqτ hτpos.le
+        have hsub := interval_double111 hθI ((hlen p hp).trans hrad) hclose
+        refine ⟨arcSystemSplit111 r.den τ ∩ Set.Icc 0 1, fun _ => ⟨?_, ?_, ?_⟩⟩
+        · intro α hα
+          have h := hsub hα.1
+          exact ⟨⟨r, rfl, by simpa only [Set.mem_ofPred_eq, mul_one_div] using h⟩, hα.2.1⟩
+        · exact ((continuous_prime_fourier111 N hN1).norm.pow 2).integrableOn_Icc.mono_set
+            Set.inter_subset_right
+        · exact hmass N (by omega) r.den hqQ hqτ
+      · refine ⟨∅, fun _ => ⟨fun α hα => (hmeet ⟨α, hα⟩).elim, by simp, ?_⟩⟩
+        simp
+        positivity
+    · exact ⟨∅, fun hp' => (hp hp').elim⟩
+  choose t ht using hselect
+  have hcovered : exceptionalArcs280 N η ⊆ ⋃ p ∈ s, t p := by
+    intro α hα
+    obtain ⟨p, hp, hαp⟩ := Set.mem_iUnion₂.mp (hcoverN ⟨hα.1, hα.2.2⟩)
+    exact Set.mem_iUnion₂.mpr ⟨p, hp, (ht p hp).1 ⟨hαp, hα.1, hα.2.1⟩⟩
+  change (∫ α in exceptionalArcs280 N η, f α) ≤ _
+  calc
+    _ ≤ ∑ p ∈ s, ∫ α in t p, f α := finite_cover_integral_split111
+      f (fun α => sq_nonneg _) (exceptionalArcs280 N η) s t (fun p hp => (ht p hp).2.1) hcovered
+    _ ≤ (s.card : ℝ) * (C * (N : ℝ) ^ (93 / 100 : ℝ)) := by
+      simpa only [nsmul_eq_mul] using Finset.sum_le_card_nsmul s _ _ (fun p hp => (ht p hp).2.2)
+    _ ≤ (A * (N : ℝ) ^ (1 / 100 : ℝ)) * (C * (N : ℝ) ^ (93 / 100 : ℝ)) :=
+      mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ = A * C * ((N : ℝ) ^ (1 / 100 : ℝ) * (N : ℝ) ^ (93 / 100 : ℝ)) := by ring
+    _ = A * C * (N : ℝ) ^ (94 / 100 : ℝ) := by
+      rw [← Real.rpow_add hNpos]
+      norm_num
+
+/-- The exceptional prime mass estimate from the doubled minor arc system bound under GRH. -/
 theorem exceptional_prime_mass357_split (hG : LeanLab.DERZ1997.GRH) :
     ∃ η : ℝ, 0 < η ∧ η < 1 ∧ ∃ C : ℝ, 0 < C ∧ ∃ N0 : ℕ,
       ∀ N : ℕ, N0 < N →
         (∫ α in exceptionalArcs280 N η, ‖primeFourier111 N α‖ ^ 2) ≤
           C * (N : ℝ) ^ (1 - (1 / 100 : ℝ)) := by
-  obtain ⟨η, hη0, hη1, Nc, hcov⟩ := exceptional_cover357
-  obtain ⟨B, hB0, NB, hmass⟩ := local_prime_mass357 hG
-  obtain ⟨NL, hlog⟩ := log_power_absorption357
-  refine ⟨η, hη0, hη1, B, hB0, max Nc (max NB NL), ?_⟩
-  intro N hN
-  have hNc : Nc < N := lt_of_le_of_lt (le_max_left _ _) hN
-  have hNB : NB < N := lt_of_le_of_lt (le_trans (le_max_left _ _) (le_max_right _ _)) hN
-  have hNL : NL < N := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_right _ _)) hN
-  have hNpos_nat : 0 < N := lt_of_le_of_lt (Nat.zero_le NL) hNL
-  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos_nat
-  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by
-    have h : 1 ≤ N := hNpos_nat
-    exact_mod_cast h
-  obtain ⟨F, hq, hred, hqle, hcovF, hweight⟩ := hcov N hNc
-  have hsub : exceptionalArcs280 N η ⊆
-      ⋃ p ∈ F, Set.Icc ((p.2 : ℝ) / (p.1 : ℝ) - 1 / ((p.1 : ℝ) * ((N : ℝ) ^ (1 / 7 : ℝ))))
-        ((p.2 : ℝ) / (p.1 : ℝ) + 1 / ((p.1 : ℝ) * ((N : ℝ) ^ (1 / 7 : ℝ)))) := by
-    intro α hα
-    obtain ⟨p, hpF, hp⟩ := hcovF α hα
-    simp only [Set.mem_iUnion, exists_prop]
-    refine ⟨p, hpF, ?_⟩
-    simp only [Set.mem_Icc]
-    have h1 := (abs_le.mp hp).1
-    have h2 := (abs_le.mp hp).2
-    constructor <;> linarith
-  have harc : ∀ p ∈ F,
-      (∫ α in Set.Icc ((p.2 : ℝ) / (p.1 : ℝ) - 1 / ((p.1 : ℝ) * ((N : ℝ) ^ (1 / 7 : ℝ))))
-        ((p.2 : ℝ) / (p.1 : ℝ) + 1 / ((p.1 : ℝ) * ((N : ℝ) ^ (1 / 7 : ℝ)))),
-          ‖primeFourier111 N α‖ ^ 2) ≤
-        B * (N : ℝ) / ((p.1 : ℝ) * ((N : ℝ) ^ (1 / 7 : ℝ))) * Real.log (N : ℝ) ^ 13 := by
-    intro p hp
-    exact hmass N hNB p.1 (hq p hp) (hqle p hp) p.2 (hred p hp)
-  have hsum := cover_mass_summation357 N η F B hB0.le hq hsub harc
-  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
-  have hcoef : 0 ≤ B * (N : ℝ) ^ (1 - (1 / 7 : ℝ)) * Real.log (N : ℝ) ^ 13 :=
-    mul_nonneg (mul_nonneg hB0.le (Real.rpow_nonneg hNpos.le _)) (pow_nonneg hlogN 13)
-  have hkey1 : (N : ℝ) ^ (1 - (1 / 7 : ℝ)) * (N : ℝ) ^ (1 / 7 - 1 / 20 : ℝ) =
-      (N : ℝ) ^ (1 - (1 / 20 : ℝ)) := by
-    rw [← Real.rpow_add hNpos]
-    norm_num
-  have hkey2 : (N : ℝ) ^ (1 - (1 / 20 : ℝ)) * (N : ℝ) ^ (1 / 40 : ℝ) =
-      (N : ℝ) ^ (1 - (1 / 40 : ℝ)) := by
-    rw [← Real.rpow_add hNpos]
-    norm_num
-  calc
-    (∫ α in exceptionalArcs280 N η, ‖primeFourier111 N α‖ ^ 2)
-        ≤ B * (N : ℝ) ^ (1 - (1 / 7 : ℝ)) * Real.log (N : ℝ) ^ 13 *
-            (∑ p ∈ F, 1 / (p.1 : ℝ)) := hsum
-    _ ≤ B * (N : ℝ) ^ (1 - (1 / 7 : ℝ)) * Real.log (N : ℝ) ^ 13 *
-          (N : ℝ) ^ (1 / 7 - 1 / 20 : ℝ) :=
-      mul_le_mul_of_nonneg_left hweight hcoef
-    _ = B * (N : ℝ) ^ (1 - (1 / 20 : ℝ)) * Real.log (N : ℝ) ^ 13 := by
-      rw [show B * (N : ℝ) ^ (1 - (1 / 7 : ℝ)) * Real.log (N : ℝ) ^ 13 *
-            (N : ℝ) ^ (1 / 7 - 1 / 20 : ℝ) =
-          B * ((N : ℝ) ^ (1 - (1 / 7 : ℝ)) * (N : ℝ) ^ (1 / 7 - 1 / 20 : ℝ)) *
-            Real.log (N : ℝ) ^ 13 from by ring,
-        hkey1]
-    _ ≤ B * (N : ℝ) ^ (1 - (1 / 20 : ℝ)) * (N : ℝ) ^ (1 / 40 : ℝ) :=
-      mul_le_mul_of_nonneg_left (hlog N hNL)
-        (mul_nonneg hB0.le (Real.rpow_nonneg hNpos.le _))
-    _ = B * (N : ℝ) ^ (1 - (1 / 40 : ℝ)) := by
-      rw [show B * (N : ℝ) ^ (1 - (1 / 20 : ℝ)) * (N : ℝ) ^ (1 / 40 : ℝ) =
-          B * ((N : ℝ) ^ (1 - (1 / 20 : ℝ)) * (N : ℝ) ^ (1 / 40 : ℝ)) from by ring,
-        hkey2]
-    _ ≤ B * (N : ℝ) ^ (1 - (1 / 100 : ℝ)) := by
-      apply mul_le_mul_of_nonneg_left _ hB0.le
-      exact Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)
+  obtain ⟨η, hη0, hη1, C, hC, N0, hmass⟩ := exceptional_prime_mass_recut778 hG
+  refine ⟨η, hη0, hη1, C, hC, N0, fun N hN => (hmass N hN).trans ?_⟩
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)) hC.le
 
 end LeanLab.Linnik1951

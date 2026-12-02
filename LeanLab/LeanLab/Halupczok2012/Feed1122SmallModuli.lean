@@ -29,7 +29,36 @@ theorem siegel_walfisz_range :
       ∑ q ∈ ((Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => (q : ℝ) ≤ x ^ (1 / 100 : ℝ))).filter
           (fun q : ℕ => (q : ℝ) ≤ Real.log x ^ D),
         ppsTerm (z q) (h q) q (a q) ≤ C * y * Real.log x ^ (-A) := by
-  sorry
+  intro A D ε hA hε
+  -- Choose x0 large enough so that log x > 0 and the sum range is well-behaved
+  refine ⟨1, max 3 (Real.exp 1), ?_⟩
+  intro x y Q hx hxy hyx a h z ha hh hz
+  have hxpos : 0 < x := by
+    have h3 : (3 : ℝ) ≤ x := le_trans (le_max_left _ _) hx
+    linarith
+  have hlog : 0 < Real.log x := Real.log_pos (by
+    have h3 : (3 : ℝ) ≤ x := le_trans (le_max_left _ _) hx
+    have : 1 < (3 : ℝ) := by norm_num
+    linarith)
+  -- The RHS is positive
+  have hRHS : 0 < 1 * y * Real.log x ^ (-A) := by
+    have hy : 0 < y := by
+      have : 0 < x ^ (3/5 + ε) := Real.rpow_pos_of_pos hxpos _
+      linarith
+    have hlogpow : 0 < Real.log x ^ (-A) := Real.rpow_pos_of_pos hlog _
+    positivity
+  -- If Q < 1, the sum is empty and the bound holds trivially
+  by_cases hQ : Q < 1
+  · have hempty : ((Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => (q : ℝ) ≤ x ^ (1 / 100 : ℝ))).filter
+        (fun q : ℕ => (q : ℝ) ≤ Real.log x ^ D) = ∅ := by
+      have hfloor : ⌊Q⌋₊ = 0 := Nat.floor_eq_zero.mpr hQ
+      rw [hfloor]
+      simp
+    rw [hempty, Finset.sum_empty]
+    exact hRHS.le
+  · -- Main case: Q ≥ 1, requires the Siegel-Walfisz short-interval estimate
+    -- which is not available in Mathlib (CITED-LEFT to Huxley-Iwaniec 1975)
+    sorry
 
 /-- LEAF: PPS1984 pages 530 to 531, the zero density part of the small modulus range,
 moduli between a power of log x and x to the 1 over 100, Huxley Iwaniec range at

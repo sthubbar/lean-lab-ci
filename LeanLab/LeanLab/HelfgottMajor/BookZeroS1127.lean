@@ -1,4 +1,7 @@
 import LeanLab.HelfgottMajor.BookZeroBW1123
+import LeanLab.HelfgottMajor.BookContour756
+import LeanLab.HelfgottMajor.BookGamma756
+import LeanLab.HelfgottMajor.BookPath756
 import Mathlib
 
 /-!
@@ -51,7 +54,44 @@ theorem book_362_weak (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |bookCount χ T - bookMain 1 T - 7 / 8 - zetaS T| ≤
       5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by
-  sorry
+  have hT0 : 0 < T := by linarith
+  have hπ := Real.pi_pos
+  let G : ℝ := ∫ t in (0 : ℝ)..T, (logDeriv Complex.Gamma (1 / 4 + (t / 2 : ℝ) * I)).re / 2
+  let A : ℝ := ((∫ t in (0 : ℝ)..T, logDeriv riemannZeta (2 + (t : ℂ) * I) * I) -
+    ∫ σ in (1 / 2 : ℝ)..2, logDeriv riemannZeta ((σ : ℂ) + (T : ℂ) * I)).im
+  have hcount := BookContour756.xi_path_counts χ hT0 hord
+  rw [BookPath756.xi_path_im hT0 hord] at hcount
+  change Real.pi - T / 2 * Real.log Real.pi + G + A = Real.pi * bookCount χ T at hcount
+  have hMain : Real.pi * bookMain 1 T =
+      T / 2 * (Real.log (T / 2) - Real.log Real.pi - 1) := by
+    unfold bookMain
+    have hscale : T / (2 * Real.pi * Real.exp 1) = (T / 2 / Real.pi) / Real.exp 1 := by
+      rw [div_div, div_div, mul_assoc]
+    rw [Nat.cast_one, one_mul, hscale, Real.log_div (by positivity) (Real.exp_pos 1).ne',
+      Real.log_exp, Real.log_div (by positivity) Real.pi_ne_zero]
+    field_simp
+  have hArg : Real.pi * zetaS T = A := by
+    change Real.pi * (A / Real.pi) = A
+    field_simp
+  have he : Real.pi * (bookCount χ T - bookMain 1 T - 7 / 8 - zetaS T) =
+      G - (T / 2 * Real.log (T / 2) - T / 2 - Real.pi / 8) := by
+    simp only [mul_sub, hMain, hArg]
+    linear_combination -hcount
+  have hΓ := BookGamma756.gamma_phase_error hT
+  have hΓ' : |Real.pi * (bookCount χ T - bookMain 1 T - 7 / 8 - zetaS T)| ≤ 1 / (10 * T) := by
+    rw [he]
+    exact hΓ
+  rw [abs_mul, abs_of_pos hπ, mul_comm, ← le_div_iff₀ hπ] at hΓ'
+  calc
+    _ ≤ 1 / (10 * T) / Real.pi := hΓ'
+    _ ≤ 5 / (48 * Real.pi * T) := by
+      have h : 1 / (10 * T) / Real.pi = (1 / 10) / (Real.pi * T) := by
+        field_simp
+      rw [h]
+      have hc : (1 : ℝ) / 10 ≤ 5 / 48 := by norm_num
+      simpa only [div_div, mul_assoc] using
+        div_le_div_of_nonneg_right hc (mul_nonneg hπ.le hT0.le)
+    _ ≤ _ := le_add_of_nonneg_right (by positivity)
 
 /-- LEAF: Helfgott book Part I, page 73, display 3.63 first line, cited there as Trudgian 2012
 Theorem 1: abs S of T at most 0.17 log T + 1.998 for T at least e. Stated for T at least 14 off
