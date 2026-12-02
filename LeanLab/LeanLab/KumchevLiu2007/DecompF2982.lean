@@ -28,7 +28,10 @@ z0 = Y^(1/4) P^(-2), Y = X^(7/12 + eps/2), P = (log X)^B. The verification
 uses the circle-method machinery; the lab splits it further in other files
 which stay open. The H range loses four logarithmic powers relative to the
 final range; a positive epsilon margin absorbs that loss. -/
-theorem leaf_rough_a23_hyp : RoughA23Hyp := by sorry
+theorem leaf_rough_a23_hyp : RoughA23Hyp := by
+  unfold RoughA23Hyp
+  intro A hA
+  sorry
 
 /-- LEAF. Page 6 short block parameter consequence: when the block length H lies
 between X^(7/18 + eps) P^(-4) and windowY X eps * P^(-4), epsilon is at most

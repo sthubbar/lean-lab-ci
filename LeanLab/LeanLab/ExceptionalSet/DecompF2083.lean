@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.PrimeProductCoefficient751
 
 /-!
 Split of `leaf_prime_product_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`.
@@ -51,7 +52,18 @@ theorem leaf_prime_product_j0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hcase⟩ :=
+    LeanLab.ExceptionalSet.PrimeProduct751.coefficient_lower_fixed_strip a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ⟨1, one_pos, fun _ _ _ => ?_⟩⟩
+  obtain ⟨c, A, hc, hA, X₀, hcase⟩ := hcase δ hδ hδsmall
+  have hF : Tendsto (fun N : ℕ => F γ N) atTop atTop :=
+    Real.tendsto_exp_atTop.comp ((tendsto_rpow_atTop (by linarith : 0 < γ)).comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (hF.eventually_ge_atTop X₀)
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn he hm hg hp
+  exact hcase (F γ N) (hN₀ N hN) r hr hrP hs (nu γ n)
+    (mem_filter.mp hn).2.1 hm he hg hp
 
 /-- LEAF. Shift one half of the dichotomy: with `j = 1` the even adjacent integer is
 the upper neighbour `ν_n + 1`, and the real part of the major arc integral at that
@@ -72,7 +84,22 @@ theorem leaf_prime_product_j1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hcase⟩ :=
+    LeanLab.ExceptionalSet.PrimeProduct751.coefficient_lower_fixed_strip a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ⟨1, one_pos, fun _ _ _ => ?_⟩⟩
+  obtain ⟨c, A, hc, hA, X₀, hcase⟩ := hcase δ hδ hδsmall
+  have hF : Tendsto (fun N : ℕ => F γ N) atTop atTop :=
+    Real.tendsto_exp_atTop.comp ((tendsto_rpow_atTop (by linarith : 0 < γ)).comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (hF.eventually_ge_atTop X₀)
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn hodd hm hg hp
+  have hlow : F γ N / 2 < ((nu γ n + 1 : ℤ) : ℝ) := by
+    have hfloor : F γ N / 2 < (nu γ n : ℝ) := (mem_filter.mp hn).2.1
+    push_cast
+    linarith
+  exact hcase (F γ N) (hN₀ N hN) r hr hrP hs (nu γ n + 1)
+    hlow hm (Int.even_add_one.mpr hodd) hg hp
 
 /-- Assembly. The whole step follows from the two shift halves: the shift fixes which
 leaf applies, the lower constants are minimised, the error constants are maximised and

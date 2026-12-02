@@ -1198,4 +1198,160 @@ theorem eq125_num (N : ℕ) (hN : exp (exp 36) < N) :
     _ < exp (-139 + log N) := exp_lt_exp.mpr hs
     _ = exp (-139) * N := by rw [exp_add, exp_log hNp]
 
+-- CODEX task760. AI wrote the Lean code below.
+/-- Real cutoff for the reciprocal totient sum used after eq 104 on page 24.
+The integer estimate on page 28 also covers an integral upper endpoint. -/
+theorem recip_totient_real_cutoff (D : ℝ) (hD : 1 ≤ D) :
+    ∑ m ∈ Ico 1 ⌈D⌉₊, (1 / (m.totient : ℝ)) ≤ 2 * (log D + 1) := by
+  have hfloor := (Nat.one_le_floor_iff D).2 hD
+  have hsub : Ico 1 ⌈D⌉₊ ⊆ Icc 1 ⌊D⌋₊ := by
+    intro m hm
+    obtain ⟨hm₁, hmD⟩ := mem_Ico.mp hm
+    exact mem_Icc.mpr ⟨hm₁, Nat.le_floor (Nat.lt_ceil.mp hmD).le⟩
+  have hlog := log_le_log (by exact_mod_cast hfloor : (0 : ℝ) < ⌊D⌋₊)
+    (Nat.floor_le (by linarith : 0 ≤ D))
+  calc
+    _ ≤ ∑ m ∈ Icc 1 ⌊D⌋₊, (1 / (m.totient : ℝ)) :=
+      sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
+    _ ≤ 2 * (1 + log ⌊D⌋₊) := sum_inv_totient_le_two_log _ hfloor
+    _ ≤ _ := by linarith
+
+/-- Yamada page 27 eq 117. Unit bounded upper sieve weights supported on
+the sealed moduli preserve the coefficient one on each absolute remainder.
+The integer difference N minus m has either sign. -/
+theorem SBj_le_of_upper_weights (N q₁ : ℕ) (ε : ℝ) (j : ℕ) (w : ℕ → ℝ)
+    (hupper : BoundingSieve.IsUpperMoebius w)
+    (hsupp : ∀ d, d ∉ Dset N q₁ → w d = 0)
+    (hunit : ∀ d ∈ Dset N q₁, |w d| ≤ 1) :
+    (SBj N q₁ ε j : ℝ) ≤
+      ((Bj N ε j).card : ℝ) * (∑ d ∈ Dset N q₁, w d / d.totient) +
+      ∑ d ∈ Dset N q₁, |rj N ε j d| := by
+  classical
+  letI : DecidableEq ℤ := Classical.decEq ℤ
+  let S := Dset N q₁
+  let P := ∏ d ∈ S, d
+  have hP : P ≠ 0 := by
+    apply Finset.prod_ne_zero_iff.mpr
+    intro d hd
+    exact (mem_filter.mp hd).2.1.ne_zero
+  have major (m : ℕ) : (if SiftedZ N q₁ (y3 N) m then (1 : ℝ) else 0) ≤
+      ∑ d ∈ S, (if (d : ℤ) ∣ (N : ℤ) - m then w d else 0) := by
+    let a := ((N : ℤ) - m).natAbs
+    let g := P.gcd a
+    have hg : g ≠ 0 := Nat.gcd_ne_zero_left hP
+    have hset : g.divisors.filter (· ∈ S) = S.filter (fun d : ℕ => (d : ℤ) ∣ (N : ℤ) - m) := by
+      ext d
+      simp only [mem_filter, Nat.mem_divisors, ne_eq, hg, not_false_eq_true, and_true, Int.natCast_dvd]
+      change (d ∣ P.gcd a ∧ d ∈ S) ↔ (d ∈ S ∧ d ∣ a)
+      rw [Nat.dvd_gcd_iff]
+      constructor
+      · exact fun h => ⟨h.2, h.1.2⟩
+      · exact fun h => ⟨⟨Finset.dvd_prod_of_mem _ h.1, h.2⟩, h.1⟩
+    have hsift (hm : SiftedZ N q₁ (y3 N) m) : g = 1 := by
+      apply Nat.eq_one_iff_not_exists_prime_dvd.mpr
+      intro p hp hpg
+      obtain ⟨d, hd, hpd⟩ := (hp.prime.dvd_finsetProd_iff id).mp
+        (hpg.trans (Nat.gcd_dvd_left P a))
+      obtain ⟨hpy, hpN, hpq⟩ := (mem_filter.mp hd).2.2 p hp hpd
+      exact hm p hp hpy hpN hpq (Int.natCast_dvd.mpr (hpg.trans (Nat.gcd_dvd_right P a)))
+    rw [← sum_filter, ← hset, sum_filter_of_ne (by
+      intro d _ hw
+      by_contra h
+      exact hw (hsupp d h))]
+    refine le_trans ?_ (hupper g)
+    by_cases h : SiftedZ N q₁ (y3 N) m
+    · simp [h, hsift h]
+    · simp [h]; split <;> norm_num
+  calc
+    _ = ∑ m ∈ Bj N ε j, (if SiftedZ N q₁ (y3 N) m then (1 : ℝ) else 0) := by
+      simp [SBj, sum_boole]
+    _ ≤ ∑ m ∈ Bj N ε j, ∑ d ∈ S, if (d : ℤ) ∣ (N : ℤ) - m then w d else 0 :=
+      sum_le_sum fun m _ => major m
+    _ = ∑ d ∈ S, w d * cntDiv N ε j d := by
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro d _
+      rw [← sum_filter, sum_const, nsmul_eq_mul]
+      rw [mul_comm]
+      congr 1
+      unfold cntDiv
+      simp only [Finset.bind_def, Finset.pure_def, Finset.sup_eq_biUnion,
+        Finset.biUnion_singleton, Finset.filter_image]
+      exact congrArg (Nat.cast : ℕ → ℝ) (card_image_of_injective _
+        (Nat.cast_injective : Function.Injective (Nat.cast : ℕ → ℤ))).symm
+    _ ≤ ∑ d ∈ S, (((Bj N ε j).card : ℝ) * (w d / d.totient) + |rj N ε j d|) := by
+      apply sum_le_sum
+      intro d hd
+      have h : w d * rj N ε j d ≤ |rj N ε j d| := (le_abs_self (w d * rj N ε j d)).trans (by
+        rw [abs_mul]
+        exact mul_le_of_le_one_left (abs_nonneg _) (hunit d hd))
+      unfold rj at h ⊢
+      linarith only [h, show w d * (cntDiv N ε j d - ((Bj N ε j).card : ℝ) / d.totient) =
+        w d * cntDiv N ε j d - ((Bj N ε j).card : ℝ) * (w d / d.totient) by ring]
+    _ = _ := by rw [sum_add_distrib, mul_sum]
+
+/-- Complete inclusion and exclusion on any single admissible squarefree
+modulus gives an unconditional upper bound for the sifted block in
+Yamada page 27 eq 117. -/
+theorem SBj_le_of_divisor_product (N q₁ Q : ℕ) (hQ : Q ∈ Dset N q₁) (ε : ℝ) (j : ℕ) :
+    (SBj N q₁ ε j : ℝ) ≤ (Bj N ε j).card *
+      (∏ p ∈ Q.primeFactors, (1 - 1 / (p.totient : ℝ))) +
+        ∑ d ∈ Dset N q₁, |rj N ε j d| := by
+  classical
+  let mobius := ArithmeticFunction.moebius
+  let w : ℕ → ℝ := fun d => if d ∣ Q then (mobius d : ℝ) else 0
+  have hsf := (mem_filter.mp hQ).2.1
+  have hQ0 := hsf.ne_zero
+  have hsub : Q.divisors ⊆ Dset N q₁ := by
+    intro d hd
+    have hdQ := (Nat.mem_divisors.mp hd).1
+    refine mem_filter.mpr ⟨mem_range.mpr ((Nat.le_of_dvd (Nat.pos_of_ne_zero hQ0) hdQ).trans_lt
+      (mem_range.mp (mem_filter.mp hQ).1)), hsf.squarefree_of_dvd hdQ, ?_⟩
+    intro p hp hpd
+    exact (mem_filter.mp hQ).2.2 p hp (hpd.trans hdQ)
+  have hw : BoundingSieve.IsUpperMoebius w := by
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    have hg : n.gcd Q ≠ 0 := Nat.gcd_ne_zero_left hn
+    have hgset : n.divisors.filter (· ∣ Q) = (n.gcd Q).divisors := by
+      ext d
+      simp [Nat.mem_divisors,hn,hg,Nat.dvd_gcd_iff]
+    have hsum : ∑ d ∈ (n.gcd Q).divisors, (mobius d : ℝ) = if n.gcd Q = 1 then 1 else 0 := by
+      have h := congrArg (fun f : ArithmeticFunction ℤ => f (n.gcd Q)) ArithmeticFunction.moebius_mul_coe_zeta
+      simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at h
+      dsimp only [mobius]
+      split_ifs at h ⊢ <;> exact_mod_cast h
+    change _ ≤ ∑ d ∈ n.divisors, if d ∣ Q then (mobius d : ℝ) else 0
+    rw [← sum_filter,hgset,hsum]
+    by_cases h : n=1
+    · simp [h]
+    · simp [h]; split <;> norm_num
+  have hsupp (d : ℕ) (hd : d ∉ Dset N q₁) : w d = 0 := by
+    exact if_neg (fun hdQ => hd (hsub (Nat.mem_divisors.mpr ⟨hdQ,hQ0⟩)))
+  have hunit (d : ℕ) (_hd : d ∈ Dset N q₁) : |w d| ≤ 1 := by
+    dsimp [w]; split_ifs
+    · exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+    · norm_num
+  let f : ArithmeticFunction ℝ := ⟨fun d => 1 / (d.totient : ℝ), by simp⟩
+  have hmult : f.IsMultiplicative := by
+    constructor
+    · change 1 / ((1 : ℕ).totient : ℝ) = 1; simp
+    · intro a b hab
+      change 1 / ((a*b).totient : ℝ) = (1 / (a.totient : ℝ)) * (1 / (b.totient : ℝ))
+      rw [Nat.totient_mul hab,Nat.cast_mul]; simp [mul_comm]
+  have hcoeff : (∑ d ∈ Dset N q₁, w d / d.totient) =
+      ∏ p ∈ Q.primeFactors, (1 - 1 / (p.totient : ℝ)) := by
+    have hset : (Dset N q₁).filter (· ∣ Q) = Q.divisors := by
+      ext d
+      constructor
+      · exact fun h => Nat.mem_divisors.mpr ⟨(mem_filter.mp h).2,hQ0⟩
+      · exact fun h => mem_filter.mpr ⟨hsub h,(Nat.mem_divisors.mp h).1⟩
+    have hprod := ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub_of_squarefree f hmult hsf
+    change (∑ d ∈ Dset N q₁, (if d ∣ Q then (mobius d : ℝ) else 0) / d.totient) = _
+    simp_rw [ite_div,zero_div]
+    rw [← sum_filter,hset]
+    simpa only [mobius, f, div_eq_mul_inv, one_mul, ArithmeticFunction.coe_mk,one_div] using hprod.symm
+  simpa only [hcoeff] using SBj_le_of_upper_weights N q₁ ε j w hw hsupp hunit
+
 end LeanLab.ChenExplicit.D1552

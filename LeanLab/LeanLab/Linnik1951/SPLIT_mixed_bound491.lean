@@ -10,6 +10,10 @@ AI wrote the Lean code. Binary Goldbach is open.
 import LeanLab.Linnik1951.Base491b
 import LeanLab.Linnik1951.Decomp555a
 import LeanLab.ChebyshevExplicit.PiUpperSharp
+import LeanLab.Linnik1951.InducedGauss1129
+import LeanLab.Linnik1951.ResiduePhaseDescent1129
+import LeanLab.Linnik1951.PROVED_fejer_arc_majorant1129
+import LeanLab.Linnik1951.Fable1129ModulusOverTotient
 
 namespace LeanLab.Linnik1951
 
@@ -31,6 +35,49 @@ theorem mixed_card491 (q : ℕ) [NeZero q] :
     rw [← Nat.card_eq_fintype_card]
     exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
   omega
+
+/-- P0093 page 156, Lemma 1. The conductor and its cofactor determine the
+norm of the conjugate Gauss coefficient in the mixed term. -/
+theorem conjugateGauss_norm_conductor770 (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) :
+    ‖conjugateGauss491 q χ‖ =
+      if χ.conductor.Coprime (q / χ.conductor) then
+        ((ArithmeticFunction.moebius (q / χ.conductor) ^ 2 : ℤ) : ℝ) * Real.sqrt χ.conductor
+      else 0 := by
+  let c := χ.conductor
+  let m := q / c
+  have hfac : q = c * m := (Nat.mul_div_cancel' χ.conductor_dvd_level).symm
+  -- A prime in the last level change kills the coefficient if it already divides that level.
+  have vanish (t p : ℕ) (hp : p.Prime) (h : q = t * p) (hc : c ∣ t) (ht : p ∣ t) :
+      conjugateGauss491 q χ = 0 := by
+    have htq : t ∣ q := ⟨p, h⟩
+    have htpos := Nat.pos_of_dvd_of_pos htq (NeZero.pos q)
+    have lastStep {Q : ℕ} (hQ : Q = t * p) (hd : t ∣ Q) (ξ : DirichletCharacter ℂ t) :
+        conjugateGauss491 Q (DirichletCharacter.changeLevel hd ξ) = 0 := by
+      subst Q
+      exact gaussSum_changeLevel_prime_dvd1129 t p htpos hp ht hd ξ
+    have he := lastStep h htq (DirichletCharacter.changeLevel hc χ.primitiveCharacter)
+    rwa [← DirichletCharacter.changeLevel_trans, χ.changeLevel_primitiveCharacter] at he
+  change ‖conjugateGauss491 q χ‖ = if c.Coprime m then
+    ((ArithmeticFunction.moebius m ^ 2 : ℤ) : ℝ) * Real.sqrt c else 0
+  by_cases hcop : c.Coprime m
+  · rw [ite_eq_left hcop]
+    by_cases hsq : Squarefree m
+    · rw [ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq, Int.cast_one, one_mul,
+        conjugateGauss_norm_eq1129]
+      have hs := LeanLab.RieselVaughan1983.GaussImprim.norm_sq_gaussSum_eq_conductor χ hsq hcop
+      change _ = Real.sqrt (χ.conductor : ℝ)
+      rw [← hs, Real.sqrt_sq (norm_nonneg _)]
+    · have hmu := ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsq
+      rw [Nat.squarefree_iff_prime_squarefree] at hsq
+      push Not at hsq
+      obtain ⟨p, hp, k, hk⟩ := hsq
+      have hz := vanish (c * (p * k)) p hp (by rw [hfac, hk]; ring)
+        (dvd_mul_right _ _) (dvd_mul_of_dvd_right (dvd_mul_right _ _) _)
+      simp [hz, hmu]
+  · obtain ⟨p, hp, hpc, k, hk⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+    have hz := vanish (c * k) p hp (by rw [hfac, hk]; ring)
+      (dvd_mul_right _ _) (dvd_mul_of_dvd_left hpc _)
+    simp [hcop, hz]
 
 /-- LEAF. Modulus step of equation 5.5. The conjugate Gauss coefficient of the
 principal character at a positive modulus is the Moebius value at the modulus in
@@ -1301,6 +1348,7 @@ theorem mixed_mass491 (hM : MellinBound280) :
   refine hcs.trans ?_
   exact hfinal
 
+set_option maxHeartbeats 1000000 in
 /-- LEAF. Pair step of equation 5.5. One nonprincipal character contributes, in
 its two orders with the principal character, at most the scale N times the sixth
 power of the logarithm of N divided by the totient of q and by the square root of
@@ -1314,7 +1362,99 @@ theorem mixed_pair_bound491 (hM : MellinBound280) :
           ‖characterPair491 N q n 1 χ + characterPair491 N q n χ 1‖ ≤
             C * (N : ℝ) * Real.log N ^ 6 /
               ((q.totient : ℝ) * Real.sqrt ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ))) := by
-  sorry
+  obtain ⟨B, hB, NB, hMB⟩ := hM
+  obtain ⟨C1, hC1, N1, hP⟩ := principal_arc_mass491_proved
+  obtain ⟨D, hD, N2, hQ⟩ := modulus_over_totient491_proved
+  refine ⟨2 * D * Real.sqrt (C1 * B), by positivity, max (max NB N1) (max N2 3), ?_⟩
+  intro N hN q hq hqQ n χ hχ
+  have hNB : NB < N := lt_of_le_of_lt (le_trans (le_max_left _ _) (le_max_left _ _)) hN
+  have hN1 : N1 < N := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_left _ _)) hN
+  have hN2 : N2 < N := lt_of_le_of_lt (le_trans (le_max_left _ _) (le_max_right _ _)) hN
+  have hN3 : 3 < N := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_right _ _)) hN
+  have hNr : (3 : ℝ) < N := by exact_mod_cast hN3
+  have hq7 : (q : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) :=
+    hqQ.trans (Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num))
+  let L := Real.log N
+  let φ : ℝ := q.totient
+  let R := (q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ)
+  let r := 1 / R
+  have hL : 0 < L := Real.log_pos (by linarith)
+  have hφ : 0 < φ := by
+    dsimp only [φ]
+    exact_mod_cast Nat.totient_pos.mpr hq
+  have hR : 0 < R := by dsimp [R]; positivity
+  have hr : -r ≤ r := neg_le_self (by dsimp [r]; positivity)
+  let I := ∫ z in -r..r, ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ *
+    ‖characterPrime280 χ N z‖
+  let P := ∫ z in -r..r, ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ ^ 2
+  let X := ∫ z in -r..r, ‖characterPrime280 χ N z‖ ^ 2
+  have hI0 : 0 ≤ I := intervalIntegral.integral_nonneg hr (fun z _ => by positivity)
+  have hP0 : 0 ≤ P := intervalIntegral.integral_nonneg hr (fun z _ => by positivity)
+  have hX0 : 0 ≤ X := intervalIntegral.integral_nonneg hr (fun z _ => by positivity)
+  let A := ‖conjugateGauss491 q χ‖ * ‖residuePhase555 q n χ‖
+  have hpair : ‖characterPair491 N q n 1 χ‖ ≤ A / φ ^ 2 * I :=
+    characterPair_principal_le555 N q n χ hq (by omega) (mixed_principal_gauss491 q hq)
+  -- Descend a nonzero residue phase to a modulus with a primitive additive frequency.
+  have hGP : A ≤ (q : ℝ) := by
+    dsimp only [A]
+    by_cases h0 : residuePhase555 q n χ = 0
+    · rw [h0, norm_zero, mul_zero]; positivity
+    · obtain ⟨q', hd, χ', -, hχ, hb⟩ := residuePhase_descent1129 q hq n χ h0
+      have hq' : 1 ≤ q' := Nat.pos_of_dvd_of_pos hd hq
+      have hq'r : (0 : ℝ) < (q' : ℝ) := by exact_mod_cast hq'
+      have h2 := conjugateGauss_changeLevel_norm_le1129 q' q hq hd χ'
+      rw [← hχ] at h2
+      have h3 := gauss_norm_sq_le1129 q' hq' χ'
+      have key : ‖conjugateGauss491 q χ‖ * ‖residuePhase555 q n χ‖ * (q' : ℝ) ≤
+          (q : ℝ) * (q' : ℝ) := by
+        calc ‖conjugateGauss491 q χ‖ * ‖residuePhase555 q n χ‖ * (q' : ℝ)
+            = ‖conjugateGauss491 q χ‖ * (‖residuePhase555 q n χ‖ * (q' : ℝ)) := by ring
+          _ ≤ ‖conjugateGauss491 q' χ'‖ * ((q : ℝ) * ‖conjugateGauss491 q' χ'‖) :=
+              mul_le_mul h2 hb (by positivity) (norm_nonneg _)
+          _ = (q : ℝ) * ‖conjugateGauss491 q' χ'‖ ^ 2 := by ring
+          _ ≤ (q : ℝ) * (q' : ℝ) := mul_le_mul_of_nonneg_left h3 (by positivity)
+      exact le_of_mul_le_mul_right key hq'r
+  have hCS : I ^ 2 ≤ P * X := by
+    have hlp (ψ : DirichletCharacter ℂ q) :
+        MemLp (characterPrime280 ψ N) 2 (volume.restrict (Set.Ioc (-r) r)) := by
+      have hc := continuous_character_prime357 ψ N (by omega)
+      exact (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).mpr
+        ((hc.norm.pow 2).intervalIntegrable (-r) r).1
+    have h := integral_mul_norm_le_Lp_mul_Lq
+      (Real.holderConjugate_iff.mpr ⟨by norm_num, by norm_num⟩ : (2 : ℝ).HolderConjugate 2)
+      (by simpa using hlp 1) (by simpa using hlp χ)
+    simp only [Real.rpow_two, ← Real.sqrt_eq_rpow,
+      ← intervalIntegral.integral_of_le hr] at h
+    have hroot : I ≤ Real.sqrt P * Real.sqrt X := h
+    simpa only [mul_pow, Real.sq_sqrt hP0, Real.sq_sqrt hX0] using
+      pow_le_pow_left₀ hI0 hroot 2
+  have hp : P ≤ C1 * (N : ℝ) / L ^ 2 := hP N hN1 q hq hqQ
+  have hx : X ≤ B * (N : ℝ) / R * L ^ 13 := hMB N hNB q hq hq7 χ hχ
+  have hqD : (q : ℝ) ≤ D * φ * Real.sqrt L := hQ N hN2 q hq hqQ
+  -- The principal mass saves two logarithms. Squaring the totient bound costs one.
+  have henergy : (q : ℝ) * I * Real.sqrt R ≤ D * φ * Real.sqrt (C1 * B) * N * L ^ 6 := by
+    apply (sq_le_sq₀ (by positivity) (by positivity)).mp
+    calc ((q : ℝ) * I * Real.sqrt R) ^ 2 = (q : ℝ) ^ 2 * I ^ 2 * R := by
+           rw [mul_pow, mul_pow, Real.sq_sqrt hR.le]
+         _ ≤ (D * φ * Real.sqrt L) ^ 2 * ((C1 * N / L ^ 2) * (B * N / R * L ^ 13)) * R :=
+           mul_le_mul_of_nonneg_right
+             (mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg q) hqD 2)
+               (hCS.trans (mul_le_mul hp hx hX0 (by positivity))) (sq_nonneg _) (by positivity)) hR.le
+         _ = (D * φ * Real.sqrt (C1 * B) * N * L ^ 6) ^ 2 := by
+           simp only [mul_pow, Real.sq_sqrt hL.le, Real.sq_sqrt (mul_pos hC1 hB).le]
+           field_simp
+  calc ‖characterPair491 N q n 1 χ + characterPair491 N q n χ 1‖
+      ≤ 2 * (A / φ ^ 2) * I := by
+        rw [characterPair_comm555 N q n χ 1]
+        apply (norm_add_le _ _).trans
+        simpa only [two_mul, add_mul] using add_le_add hpair hpair
+    _ ≤ 2 * ((q : ℝ) / φ ^ 2) * I := by gcongr
+    _ ≤ 2 * D * Real.sqrt (C1 * B) * N * L ^ 6 / (φ * Real.sqrt R) := by
+      rw [le_div_iff₀ (by positivity)]
+      calc 2 * ((q : ℝ) / φ ^ 2) * I * (φ * Real.sqrt R) =
+              (2 / φ) * ((q : ℝ) * I * Real.sqrt R) := by field_simp
+           _ ≤ (2 / φ) * (D * φ * Real.sqrt (C1 * B) * N * L ^ 6) := by gcongr
+           _ = _ := by field_simp
 
 /-- The four leaves together give the mixed character estimate of equation 5.5:
 the term is a sum over the nonprincipal characters of pairs of ordered character
