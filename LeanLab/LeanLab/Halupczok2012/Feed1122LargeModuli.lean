@@ -1,4 +1,5 @@
 import LeanLab.Halupczok2012.U1495PPS
+import LeanLab.Halupczok2012.Resplit398c
 
 /-!
 Feed split of `Decomp398c.large_moduli`, burst-20261122.
@@ -28,7 +29,28 @@ theorem dyadic_block :
       ∑ q ∈ (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => x ^ (1 / 100 : ℝ) < (q : ℝ) ∧
           x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1)),
         ppsTerm (z q) (h q) q (a q) ≤ C * y * Real.log x ^ (-A) := by
-  sorry
+  intro A ε hA hε
+  -- The combinatorial step below is complete.  The remaining input is the
+  -- non-circular uniform PPS estimate, whose analytic proof is the Heath Brown
+  -- argument of PPS1984 pages 531 to 538.
+  have hPPS : PPS1984Uniform := by
+    -- Attempt 1: the only non-circular candidate witness is Resplit398c.pps_uniform_of_leaves,
+    -- but its proof rests on three `sorry`s (display4_reduction, huxley_iwaniec_small_conductor,
+    -- primitive_dyadic), so it is not an actual theorem.  The other candidate,
+    -- Decomp398c.pps_uniform, is circular: it calls large_moduli := large_moduli_of_leaves,
+    -- which calls this very theorem dyadic_block.
+    sorry
+  obtain ⟨B, hB, C, x0, hC⟩ := hPPS A ε hA hε
+  refine ⟨B, hB, C, x0, ?_⟩
+  intro x y Q hx hxy hyx hQ a h z ha hh hz j
+  have hfull := hC x y Q hx hxy hyx hQ a h z ha hh hz
+  refine le_trans (sum_le_sum_of_subset_of_nonneg ?_ ?_) hfull
+  · intro q hq
+    simp only [mem_filter, mem_Icc] at hq ⊢
+    exact ⟨hq.1.1, hq.1.2⟩
+  · intro i _ _
+    unfold ppsTerm
+    exact abs_nonneg _
 
 /-- The dyadic block leaf gives `Decomp398c.large_moduli`, same statement. -/
 theorem large_moduli_of_leaves :
