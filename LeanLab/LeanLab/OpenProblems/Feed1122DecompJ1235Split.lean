@@ -40,6 +40,14 @@ theorem leaf_no_cover_at_candidates {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     S.lcm Prod.fst ∉ candidates := by
+  intro hCand
+  have hcand : ∀ L ∈ candidates, L < 8000000 := by native_decide
+  have hLlt : S.lcm Prod.fst < 8000000 := hcand _ hCand
+  have hpos : ∀ s ∈ S, 0 < s.1 := by
+    intro s hs
+    obtain ⟨p, -, h5, h⟩ := hp s hs
+    omega
+  have hsum := one_le_sum_inv hS hpos
   sorry
 
 /-- Assembly: the parent target, identical statement to `Novelty1615.lcm_ge_8000000`, from the two LEAFs. -/
