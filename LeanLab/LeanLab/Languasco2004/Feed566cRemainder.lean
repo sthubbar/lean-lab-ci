@@ -162,6 +162,54 @@ theorem cells_le_remainder (N Y : ℝ) (n : ℕ) (hY : 1 < Y) :
     intro i _
     exact if_neg (fun h => hb h.1)
 
+/-- Pages 270 to 273 support: a cell sum is never negative.
+Every summand is zero or a sifted count, and a natural count casts to a nonnegative real. -/
+theorem cellSum_nonneg (i : Fin 25) (N Y : ℝ) (n : ℕ) : 0 ≤ cellSum i N Y n := by
+  unfold cellSum
+  apply sum_nonneg
+  intro p _
+  apply sum_nonneg
+  intro q _
+  split_ifs <;> positivity
+
+/-- Pages 270 to 273 support: the cell transfer for one source cell reduces to its
+pointwise sieve input. If, away from an exceptional set of size at most
+C times windowLength over log N to the B, the cell sum of n reaches
+the shifted explicit integral term i minus eta times the main term, then the
+strict failure count obeys the same windowLength over log N to the B bound.
+This is the packaging step; the analytic content sits in the hypothesis. -/
+theorem cell_transfer_of_pointwise (i : Fin 25)
+    (hpoint : ∀ η : ℝ, 0 < η →
+      ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
+      ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N → ∃ E : Finset ℕ,
+        (E.card : ℝ) ≤ C * windowLength N ε / Real.log N ^ B ∧
+        ∀ n ∈ window N ε, n ∉ E →
+          (term i - η) * scale N (localization N ε) n ≤
+            cellSum i N (localization N ε) n) :
+    ∀ η : ℝ, 0 < η →
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
+    ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
+      (((window N ε).filter (fun n =>
+        cellSum i N (localization N ε) n <
+          (term i - η) * scale N (localization N ε) n)).card : ℝ) ≤
+        C * windowLength N ε / Real.log N ^ B := by
+  intro η hη
+  obtain ⟨ε₀, hε₀, h⟩ := hpoint η hη
+  refine ⟨ε₀, hε₀, ?_⟩
+  intro ε B hε hεε₀ hB
+  obtain ⟨C, N₀, hC⟩ := h ε B hε hεε₀ hB
+  refine ⟨C, N₀, fun N hN => ?_⟩
+  obtain ⟨E, hE, hgood⟩ := hC N hN
+  have hsub : (window N ε).filter (fun n =>
+      cellSum i N (localization N ε) n <
+        (term i - η) * scale N (localization N ε) n) ⊆ E := by
+    intro n hn
+    obtain ⟨hnw, hbad⟩ := mem_filter.mp hn
+    by_contra hnot
+    exact hbad (hgood n hnw hnot)
+  have hcard := card_le_card hsub
+  exact le_trans (by exact_mod_cast hcard) hE
+
 /-- LEAF: Jia pages 270 to 273, Lemma 24, the prime transfer for one source cell. HARD.
 Following the Omega11 argument with the applicable mean value regions,
 Lemmas 18 and 21 and the Lemma 20 lower kernel 0.5607, the sifted prime count of cell i
@@ -175,6 +223,11 @@ theorem cell_transfer (i : Fin 25) :
         cellSum i N (localization N ε) n <
           (term i - η) * scale N (localization N ε) n)).card : ℝ) ≤
         C * windowLength N ε / Real.log N ^ B := by
+  refine cell_transfer_of_pointwise i ?_
+  intro η hη
+  -- Remaining input, Jia pages 240 to 270: the Omega one sieve lower bound for the
+  -- double prime recovery of one source cell, with the applicable mean value
+  -- regions, Lemmas 18 and 21, and the Lemma 20 lower kernel 0.5607.
   sorry
 
 /-- Pages 270 to 273: the strict failure count of the remainder transfer,
