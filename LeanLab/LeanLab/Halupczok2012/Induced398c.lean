@@ -141,8 +141,3 @@ theorem induced_bound {q : ℕ} (hq : 1 ≤ q) (χ : DirichletCharacter ℂ q) {
 
 end LeanLab.Halupczok2012.Resplit398c
 
-#print axioms LeanLab.Halupczok2012.Resplit398c.card_primeFactors_le_logb
-#print axioms LeanLab.Halupczok2012.Resplit398c.sum_vonMangoldt_not_coprime_le
-#print axioms LeanLab.Halupczok2012.Resplit398c.primitiveCharacter_eq_one_iff
-#print axioms LeanLab.Halupczok2012.Resplit398c.induced_bound_omega
-#print axioms LeanLab.Halupczok2012.Resplit398c.induced_bound

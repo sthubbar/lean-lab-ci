@@ -110,6 +110,3 @@ theorem ppsTerm_le_sum_norm_charE {q : ℕ} (hq : 1 ≤ q) {a : ℤ} (ha : Int.g
 
 end LeanLab.Halupczok2012.Resplit398c
 
-#print axioms LeanLab.Halupczok2012.Resplit398c.char_expansion
-#print axioms LeanLab.Halupczok2012.Resplit398c.ppsTerm_eq_norm_char
-#print axioms LeanLab.Halupczok2012.Resplit398c.ppsTerm_le_sum_norm_charE
