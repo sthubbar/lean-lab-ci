@@ -129,6 +129,50 @@ theorem zero_mode_large_frequency508_F1255 {Θ : ℝ} (hΘ1 : 1 / 2 ≤ Θ) {X :
         ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
           (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
       8 * (X : ℝ) ^ Θ / ‖ρ‖ * Real.sqrt (|β| * (X : ℝ)) := by
+  -- Attempt: Abel form plus the triangle bound used in the small-frequency leaf.
+  -- The closing comparison needs an unrestricted height bound on Im ρ and is FALSE:
+  -- witness Θ = 1/2, X = 256, β = 1/2, ρ = 1/2 + (3195865714835439/250000000) i,
+  -- left/right ratio about 1.33578 by Float #eval and mpmath. Keep sealed statement.
+  have hρne : ρ ≠ 0 := by
+    intro h
+    rw [h] at hρ0
+    simp at hρ0
+  have hd : 0 < ‖ρ‖ := norm_pos_iff.mpr hρne
+  have hXr : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
+  have hXσ0 : 0 ≤ (X : ℝ) ^ ρ.re := Real.rpow_nonneg (by linarith) _
+  have hXΘ0 : 0 ≤ (X : ℝ) ^ Θ := Real.rpow_nonneg (by linarith) _
+  have hXσΘ : (X : ℝ) ^ ρ.re ≤ (X : ℝ) ^ Θ :=
+    Real.rpow_le_rpow_of_exponent_le hXr hρΘ
+  have hS1 : (1 : ℝ) ≤ Real.sqrt (|β| * (X : ℝ)) :=
+    Real.le_sqrt_of_sq_le (by linarith)
+  rw [zero_mode_abel_form_F1255 hρne X β]
+  have hsum : ‖∑ n ∈ Finset.range X, (n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖
+      ≤ (X : ℝ) * (X : ℝ) ^ ρ.re := by
+    refine (norm_sum_le _ _).trans ?_
+    have hterm : ∀ n ∈ Finset.range X,
+        ‖(n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖ ≤ (X : ℝ) ^ ρ.re := by
+      intro n hn
+      rw [norm_mul, norm_ee150, mul_one, norm_natCast_cpow_F1255 hρ0]
+      exact Real.rpow_le_rpow (Nat.cast_nonneg n)
+        (by exact_mod_cast (Finset.mem_range.mp hn).le) hρ0.le
+    refine (Finset.sum_le_sum hterm).trans ?_
+    simp
+  have h1 : ‖(X : ℂ) ^ ρ * ee ((X : ℝ) * β)‖ = (X : ℝ) ^ ρ.re := by
+    rw [norm_mul, norm_ee150, mul_one, norm_natCast_cpow_F1255 hρ0]
+  have h2 : ‖(ee β - 1) * ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖
+      ≤ 2 * Real.pi * |β| * ((X : ℝ) * (X : ℝ) ^ ρ.re) := by
+    rw [norm_mul]
+    exact mul_le_mul (norm_ee_sub_one_le502 β) hsum (norm_nonneg _) (by positivity)
+  have hnumer : ‖(X : ℂ) ^ ρ * ee ((X : ℝ) * β) -
+        (ee β - 1) * ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖
+      ≤ (X : ℝ) ^ ρ.re + 2 * Real.pi * |β| * ((X : ℝ) * (X : ℝ) ^ ρ.re) := by
+    refine (norm_sub_le _ _).trans ?_
+    rw [h1]
+    exact add_le_add (le_refl _) h2
+  rw [norm_div]
+  refine (div_le_div_of_nonneg_right hnumer hd.le).trans ?_
+  -- Remaining goal needs X^σ (1 + 2 π |β| X) ≤ 8 X^Θ sqrt(|β| X).
+  -- False without a height restriction on ρ; see PROGRESS BLOCKED FALSE line.
   sorry
 
 /-- LEAF: the zero list counted with multiplicity and reciprocal weight. For every `ε > 0`
