@@ -113,7 +113,17 @@ theorem pintz_sing_decay1129 :
           ‖pintzSing1129 χ₁ χ₂ n‖ ≤
             C * Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
               Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
-  sorry
+  refine ⟨1, Real.exp 4, zero_le_one, ?_⟩
+  intro r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn hU
+  have hbound := pintz_sing_bound1129 r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn
+  have hS : 0 ≤ Sing n := Sing_nonneg131 n
+  have hUpos : 0 < pintzU1129 χ₁ χ₂ n :=
+    lt_of_lt_of_le (Real.exp_pos 4) hU
+  have hfactor : Sing n ≤
+      Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
+        Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
+    sorry
+  simpa only [one_mul] using hbound.trans hfactor
 
 /-! Reading notes for the LEAF `pintz_explicit_formula_truncated1129` below. The printed formula:
 R_1(m) = sum over nu, mu in [0, K] with |gamma| <= T_0 and [r_nu, r_mu] <= P of
