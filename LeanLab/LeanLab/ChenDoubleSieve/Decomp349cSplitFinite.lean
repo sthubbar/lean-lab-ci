@@ -28,7 +28,13 @@ theorem pair_low_upper :
           ∑ q ∈ (refinedPairs N).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨F, f, ω, hF, hω⟩ := standard_functions
+  obtain ⟨M, hM⟩ := refined_finite_upper ω hω η hη
+  refine ⟨M, ?_⟩
+  intro N hEven hN
+  have h8 := hM N hEven hN 8 (by simp)
+  exact h8
 
 /-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 9 with `p1 > N^(1/10)`:
 the Lemma 2.3 switched upper bound with weight eight, as for equation 10.10,
