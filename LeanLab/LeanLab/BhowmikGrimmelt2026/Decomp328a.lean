@@ -507,7 +507,64 @@ theorem major_tail_family328 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMajor
       10 * ((X : ℝ) ^ ϑ) ^ 2 ≤ η * X →
       ∑ N ∈ Finset.Icc 1 X, ‖majorTail328 ϕ G X N ϑ η‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  refine ⟨1, by norm_num, ?_⟩
+  intro X hX η hη hη1 hscale
+  by_cases hR2 : (X : ℝ) ^ ϑ < 2
+  · have hXp : (0 : ℝ) < X := by exact_mod_cast (by omega : 0 < X)
+    have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
+    have hR1 : 1 ≤ (X : ℝ) ^ ϑ := Real.one_le_rpow hX1 hϑ.le
+    have hRp : 0 < (X : ℝ) ^ ϑ := Real.rpow_pos_of_pos hXp ϑ
+    have hf : ⌊(X : ℝ) ^ ϑ⌋₊ = 1 :=
+      (Nat.floor_eq_iff hRp.le).mpr (by constructor <;> norm_num <;> assumption)
+    have hηX : η * X ≤ (X : ℝ) := by nlinarith
+    have hsep : 2 * ((X : ℝ) ^ ϑ) ^ 2 < X := by nlinarith
+    have hRX : (X : ℝ) ^ ϑ ≤ X := by nlinarith [sq_nonneg ((X : ℝ) ^ ϑ - 1)]
+    have hzero : ∀ N ∈ Finset.Icc 1 X, majorTail328 ϕ G X N ϑ η = 0 := by
+      intro N _
+      rw [majorTail_eq_integral328 ϕ hG hX N ϑ hη]
+      have heq : (∫ α in (0 : ℝ)..1,
+          {α | MajorArc X ((X : ℝ) ^ ϑ) α}.indicator (fun α => Sphi ϕ N α ^ 2 *
+            (nearTransform328 G X ((X : ℝ) ^ ϑ) η α -
+              bRhat G ((X : ℝ) ^ ϑ) (fun q => η * X * q / (X : ℝ) ^ ϑ) α) *
+              ee (-(N * α))) α) = ∫ _α in (0 : ℝ)..1, (0 : ℂ) := by
+        apply intervalIntegral.integral_congr
+        intro α hα
+        have hα' : α ∈ Set.Icc (0 : ℝ) 1 := by
+          simpa only [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hα
+        by_cases hm : MajorArc X ((X : ℝ) ^ ϑ) α
+        · obtain ⟨q, hq, a, ha, hclose⟩ := majorArc_center_in_sum328 hXp hRX hα' hm
+          have hq1 : q = 1 := by rw [hf] at hq; simpa using hq
+          subst q
+          have hnear := nearTransform_eq328 (G := G) (η := η) hXp hRp.le hsep hq ha hclose
+          have hperiod : GThat G (η * X * (1 : ℕ) / (X : ℝ) ^ ϑ) (α - (a : ℝ)) =
+              GThat G (η * X * (1 : ℕ) / (X : ℝ) ^ ϑ) α := by
+            simpa only [Int.cast_neg, sub_eq_add_neg] using
+              GThat_add_int G (η * X * (1 : ℕ) / (X : ℝ) ^ ϑ) α (-a)
+          have hTs : ∀ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ ϑ⌋₊,
+              0 < η * X * q / (X : ℝ) ^ ϑ := by
+            intro q hq'
+            have hq1' : q = 1 := by rw [hf] at hq'; simpa using hq'
+            subst q
+            positivity
+          have hfull : bRhat G ((X : ℝ) ^ ϑ) (fun q => η * X * q / (X : ℝ) ^ ϑ) α =
+              GThat G (η * X * (1 : ℕ) / (X : ℝ) ^ ϑ) α := by
+            simpa [hf] using bRhat_eq hG.supp hG.even ((X : ℝ) ^ ϑ)
+              (fun q => η * X * q / (X : ℝ) ^ ϑ) hTs α
+          have hsame : nearTransform328 G X ((X : ℝ) ^ ϑ) η α =
+              bRhat G ((X : ℝ) ^ ϑ) (fun q => η * X * q / (X : ℝ) ^ ϑ) α := by
+            simp only [Nat.cast_one, div_one] at hnear hperiod hfull
+            exact hnear.trans (hperiod.trans hfull.symm)
+          simp [Set.indicator, hm, hsame]
+        · simp [Set.indicator, hm]
+      rw [heq, intervalIntegral.integral_zero]
+    have hsum0 : ∑ N ∈ Finset.Icc 1 X, ‖majorTail328 ϕ G X N ϑ η‖ ^ 2 = 0 := by
+      apply Finset.sum_eq_zero
+      intro N hN
+      simp [hzero N hN]
+    rw [hsum0]
+    have hlog : 0 ≤ Real.log (X : ℝ) := Real.log_natCast_nonneg X
+    positivity
+  · sorry
 
 /-- Exact major_family150 statement assembled from the central and off rational pieces.
 CONDITIONAL ON major_tail_family328. The central family has clean axioms. -/
