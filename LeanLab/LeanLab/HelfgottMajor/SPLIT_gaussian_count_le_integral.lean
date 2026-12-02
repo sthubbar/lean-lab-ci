@@ -1,3 +1,5 @@
+import LeanLab.HelfgottMajor.BookT143All
+import LeanLab.HelfgottMajor.Decomp454b
 import LeanLab.HelfgottMajor.SPLIT_tail_mass_integral
 import LeanLab.PNTPort.DirichletZF.U1482Jensen
 
@@ -989,5 +991,431 @@ theorem gaussian_count_le_integral_split (q : ℕ) [NeZero q] (χ : DirichletCha
     refine ⟨(summable_congr hguard).mpr hs, ?_⟩
     rw [tsum_congr hguard]
     exact gaussian_count_tsum_le q χ δ T hδ hT hs
+
+/-- At shift 2.75 the Gaussian density integral is smaller than two positive
+weights within the Gaussian branch of Helfgott page 41 display 4.34.
+The two ordinate intervals contain zeta zeros 34 and 35. -/
+theorem gaussian_tail_lt_two_active_weights {u v : ℝ}
+    (hu : 111.02 < u) (hu' : u ≤ 111.03)
+    (hv : 111.87 < v) (hv' : v ≤ 111.88) :
+    max (4 * π ^ 2 * |(2.75 : ℝ)|) 100 ≤ 111.02 ∧
+      u < v ∧ v < 3 / 2 * (π * 2.75) ^ 2 ∧
+      gaussianTailIntegral 1 2.75 111.02 <
+        exp (-0.1065 * (u / (π * 2.75)) ^ 2) +
+        exp (-0.1065 * (v / (π * 2.75)) ^ 2) := by
+  have hcut : max (4 * π ^ 2 * |(2.75 : ℝ)|) 100 ≤ 111.02 := by
+    rw [max_le_iff, abs_of_pos (by norm_num : (0 : ℝ) < 2.75)]
+    exact ⟨by nlinarith [sq_nonneg (π - 3.15), mul_self_le_mul_self pi_pos.le pi_lt_d2.le],
+      by norm_num⟩
+  refine ⟨hcut, by linarith, ?_, ?_⟩
+  · nlinarith [pi_gt_d4, sq_nonneg (π - 3.1415)]
+  have hlog : log (111.02 / (2 * π)) ≤ 3 := by
+    apply (log_le_iff_le_exp (by positivity)).2
+    apply (div_le_iff₀ (by positivity)).2
+    have hpow : (2.7 : ℝ) ^ 3 ≤ (exp 1) ^ 3 := by
+      gcongr
+      linarith [exp_one_gt_d9]
+    rw [← exp_nat_mul] at hpow
+    norm_num at hpow
+    nlinarith [pi_gt_three, mul_nonneg (sub_nonneg.mpr hpow) pi_pos.le]
+  let E := fun t : ℝ => -0.1065 * (t / (π * 2.75)) ^ 2
+  have hdiff (t b η : ℝ) (ht : 0 ≤ t) (hb : t ≤ b) (hη : 0 ≤ η)
+      (h : 0.1065 * (b ^ 2 - 111.02 ^ 2) ≤ η * (3 * 2.75) ^ 2) :
+      -η ≤ E t - E 111.02 := by
+    dsimp [E]
+    rw [div_pow, div_pow]
+    field_simp [pi_pos.ne']
+    nlinarith [mul_self_le_mul_self ht hb,
+      mul_nonneg hη (show 0 ≤ π ^ 2 - 9 by nlinarith [pi_gt_three, sq_nonneg (π - 3)])]
+  have huE := hdiff u 111.03 0.01 (by linarith) hu' (by norm_num) (by norm_num)
+  have hvE := hdiff v 111.88 0.31 (by linarith) hv' (by norm_num) (by norm_num)
+  have hlower : 0.18787 * 2.75 * log (111.02 / (2 * π)) <
+      exp (E u - E 111.02) + exp (E v - E 111.02) := by
+    linarith [add_one_le_exp (E u - E 111.02), add_one_le_exp (E v - E 111.02)]
+  have hub := gaussian_integral_bound 1 2.75 111.02 (by norm_num) hcut
+  simp only [Nat.cast_one, one_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2.75)] at hub
+  apply hub.trans_lt
+  calc
+    _ < (exp (E u - E 111.02) + exp (E v - E 111.02)) * exp (E 111.02) :=
+      mul_lt_mul_of_pos_right hlower (exp_pos _)
+    _ = _ := by rw [add_mul, ← exp_add, ← exp_add, sub_add_cancel, sub_add_cancel]
+
+/-- The upper bound in Helfgott page 42 display 4.40, in the original height
+variable. The logarithmic density divided by height decreases throughout the tail. -/
+theorem gaussian_tail_le_endpoint_density (q : ℕ) [NeZero q] (δ T : ℝ)
+    (hδ : δ ≠ 0) (hT : 100 ≤ T) :
+    gaussianTailIntegral q δ T ≤
+      countDensity q T * (π * |δ|) ^ 2 / (2 * 0.1065 * T) *
+        exp (-0.1065 * (T / (π * |δ|)) ^ 2) := by
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have hT0 : 0 < T := by linarith
+  let k := (q : ℝ) / (2 * π)
+  have hk : 0 < k := div_pos (by linarith) (by positivity)
+  have he : exp 1 ≤ k * T := by
+    dsimp [k]
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    nlinarith [exp_one_lt_three, pi_lt_four,
+      mul_nonneg (show 0 ≤ 3 - exp 1 by linarith [exp_one_lt_three]) pi_pos.le,
+      mul_nonneg (sub_nonneg.mpr hq) hT0.le]
+  let c := 0.1065 / (π * |δ|) ^ 2
+  have hc : 0 < c := by dsimp [c]; positivity [abs_pos.mpr hδ]
+  have hweight (t : ℝ) : -0.1065 * (t / (π * |δ|)) ^ 2 = -c * t ^ 2 := by
+    dsimp [c]; rw [div_pow]; ring
+  have hdensity (t : ℝ) : countDensity q t = log (k * t) / (2 * π) + 1 / (4 * t) := by
+    simp only [countDensity, k, div_mul_eq_mul_div, one_mul]
+  have hdom (t : ℝ) (ht : T < t) : countDensity q t ≤ countDensity q T / T * t := by
+    have hkt : k * T ≤ k * t := mul_le_mul_of_nonneg_left ht.le hk.le
+    have hlog := log_div_self_antitoneOn he (he.trans hkt) hkt
+    change log (k * t) / (k * t) ≤ log (k * T) / (k * T) at hlog
+    have ht0 := hT0.trans ht
+    have hcross := (div_le_div_iff₀ (mul_pos hk ht0) (mul_pos hk hT0)).mp hlog
+    have hmain : log (k * t) * T ≤ log (k * T) * t := by
+      apply (mul_le_mul_iff_right₀ hk).mp
+      linarith only [hcross]
+    have hm : log (k * t) ≤ log (k * T) / T * t := by
+      rw [div_mul_eq_mul_div (log (k * T)) T t, le_div_iff₀ hT0]
+      exact hmain
+    have hr : 1 / (4 * t) ≤ 1 / (4 * T) / T * t := by
+      field_simp
+      nlinarith [mul_self_le_mul_self hT0.le ht.le]
+    rw [hdensity, hdensity]
+    calc
+      _ ≤ (log (k * T) / T * t) / (2 * π) + 1 / (4 * T) / T * t :=
+        add_le_add (div_le_div_of_nonneg_right hm (by positivity)) hr
+      _ = _ := by ring
+  rw [gaussianTailIntegral, ite_eq_right hδ]
+  calc
+    _ ≤ ∫ t in Set.Ioi T, (countDensity q T / T) * (t * exp (-c * t ^ 2)) := by
+      apply integral_mono_of_nonneg
+      · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+        have hkt := he.trans (mul_le_mul_of_nonneg_left ht.le hk.le)
+        rw [hdensity]
+        exact mul_nonneg (exp_pos _).le (add_nonneg
+          (div_nonneg (log_nonneg ((one_le_exp_iff.mpr (by norm_num : (0 : ℝ) ≤ 1)).trans hkt))
+            (by positivity)) (by have := hT0.trans ht; positivity))
+      · exact (integrable_mul_exp_neg_mul_sq hc).integrableOn.const_mul _
+      · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+        rw [hweight]
+        calc
+          _ ≤ exp (-c * t ^ 2) * (countDensity q T / T * t) :=
+            mul_le_mul_of_nonneg_left (hdom t ht) (exp_pos _).le
+          _ = _ := by ring
+    _ = _ := by
+      rw [integral_const_mul, Decomp454b.integral_mul_gaussian_Ioi c T hc, hweight]
+      dsimp [c]; field_simp
+
+/-- Three positive weights in the Gaussian part of P0014 page 41 display 4.34
+exceed the sum of the full Gaussian integral and the exponential integral from
+the switch. The source of the comparison under test is display 4.35. -/
+theorem three_active_weights_gt_both_tails {u v w : ℝ}
+    (hu : 121.37 < u) (hu' : u ≤ 121.38)
+    (hv : 122.94 < v) (hv' : v ≤ 122.95)
+    (hw : 124.25 < w) (hw' : w ≤ 124.26) :
+    let B := 3 / 2 * (π * 3) ^ 2
+    let G := fun x : ℝ => exp (-0.1065 * (x / (π * 3)) ^ 2)
+    max (4 * π ^ 2 * |(3 : ℝ)|) 100 ≤ 121.37 ∧
+      u < v ∧ v < w ∧ w < B ∧
+      gaussianTailIntegral 1 3 121.37 + expTailIntegral 1 B < G u + G v + G w := by
+  let B : ℝ := 3 / 2 * (π * 3) ^ 2
+  let E := fun x : ℝ => -0.1065 * (x / (π * 3)) ^ 2
+  change _ ∧ _ ∧ _ ∧ w < B ∧ _ < exp (E u) + exp (E v) + exp (E w)
+  have hden : (3.14 * 3 : ℝ) ^ 2 ≤ (π * 3) ^ 2 := by
+    gcongr
+    linarith [pi_gt_d4]
+  have hB : 133 ≤ B := by dsimp [B]; linarith
+  have hcut : max (4 * π ^ 2 * |(3 : ℝ)|) 100 ≤ 121.37 := by
+    rw [max_le_iff, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+    exact ⟨by nlinarith [mul_self_le_mul_self pi_pos.le pi_lt_d2.le], by norm_num⟩
+  refine ⟨hcut, by linarith, by linarith, by linarith, ?_⟩
+  have hcube : (2.71 : ℝ) ^ 3 ≤ exp 3 := by
+    have h : (2.71 : ℝ) ^ 3 ≤ (exp 1) ^ 3 := by gcongr; linarith [exp_one_gt_d9]
+    rw [← exp_nat_mul] at h
+    norm_num at h ⊢
+    exact h
+  have hlogT : log (121.37 / (2 * π)) ≤ 3 := by
+    apply (log_le_iff_le_exp (by positivity)).2
+    apply (div_le_iff₀ (by positivity)).2
+    nlinarith [pi_gt_d4, mul_nonneg (sub_nonneg.mpr hcube) pi_pos.le]
+  have hlogB : log (B / (2 * π)) ≤ 4 := by
+    have hpos : 0 < B / (2 * π) := div_pos (by linarith) (by positivity)
+    apply (log_le_iff_le_exp hpos).2
+    have hratio : B / (2 * π) = 6.75 * π := by dsimp [B]; field_simp; ring
+    rw [hratio, show (4 : ℝ) = 3 + 1 by norm_num, exp_add]
+    nlinarith [pi_lt_four, mul_nonneg (sub_nonneg.mpr hcube) (exp_pos 1).le, exp_one_gt_d9]
+  have hE : -17.7 ≤ E 121.37 := by
+    dsimp [E]
+    rw [div_pow, mul_div_assoc']
+    exact (le_div_iff₀ (by positivity)).2 (by linarith)
+  have hdecay : exp (-0.1598 * B - E 121.37) ≤ 1 / 29 := by
+    have hdiff : -0.1598 * B - E 121.37 ≤ -3.5 := by linarith
+    apply (exp_le_exp.mpr hdiff).trans
+    rw [exp_neg, one_div, inv_le_inv₀ (exp_pos _) (by norm_num)]
+    rw [show (3.5 : ℝ) = 3 + 0.5 by norm_num, exp_add]
+    nlinarith [add_one_le_exp (0.5 : ℝ),
+      mul_nonneg (sub_nonneg.mpr hcube) (exp_pos (0.5 : ℝ)).le]
+  have hdiff (x b η : ℝ) (hx : 0 ≤ x) (hxb : x ≤ b) (hη : 0 ≤ η)
+      (h : 0.1065 * (b ^ 2 - 121.37 ^ 2) ≤ η * (3.14 * 3) ^ 2) :
+      -η ≤ E x - E 121.37 := by
+    dsimp [E]
+    rw [div_pow, div_pow]
+    field_simp [pi_pos.ne']
+    nlinarith [mul_self_le_mul_self hx hxb, mul_le_mul_of_nonneg_left hden hη]
+  have eu := add_one_le_exp (E u - E 121.37)
+  have ev := add_one_le_exp (E v - E 121.37)
+  have ew : 1 / 3 ≤ exp (E w - E 121.37) := by
+    have h := hdiff w 124.26 1 (by linarith) hw' (by norm_num) (by norm_num)
+    apply le_trans _ (exp_le_exp.mpr h)
+    rw [exp_neg, one_div, inv_le_inv₀ (by norm_num) (exp_pos _)]
+    exact exp_one_lt_three.le
+  have huE := hdiff u 121.38 0.003 (by linarith) hu' (by norm_num) (by norm_num)
+  have hvE := hdiff v 122.95 0.47 (by linarith) hv' (by norm_num) (by norm_num)
+  have hscale : 0.18787 * 3 * log (121.37 / (2 * π)) +
+      1.0242 * log (B / (2 * π)) * exp (-0.1598 * B - E 121.37) <
+      exp (E u - E 121.37) + exp (E v - E 121.37) + exp (E w - E 121.37) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hlogB) (exp_pos (-0.1598 * B - E 121.37)).le]
+  have hg := gaussian_integral_bound 1 3 121.37 (by norm_num) hcut
+  have he := exp_integral_bound 1 B (by linarith)
+  simp only [Nat.cast_one, one_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)] at hg he
+  apply (add_le_add hg he).trans_lt
+  have heq (x : ℝ) : exp (x - E 121.37) * exp (E 121.37) = exp x := by
+    rw [← exp_add, sub_add_cancel]
+  have h := mul_lt_mul_of_pos_right hscale (exp_pos (E 121.37))
+  simp only [add_mul] at h
+  rw [mul_assoc (1.0242 * log (B / (2 * π))) _ _, heq, heq, heq, heq] at h
+  exact h
+
+/-- At shift 3 and cutoff 121.37 the exact piecewise integral in P0014 page
+41 display 4.35 converges. After cancelling the common factor 4.226 it is
+smaller than three Gaussian weights at the specified upper endpoints. -/
+theorem display_4_35_three_weight_test :
+    let F := fun t : ℝ => SplitGaussian123.corEnvelope 3 t * countDensity 1 t
+    let G := fun t : ℝ => exp (-0.1065 * (t / (π * 3)) ^ 2)
+    IntegrableOn F (Set.Ioi 121.37) ∧
+      (∫ t in Set.Ioi 121.37, F t) < G 121.38 + G 122.95 + G 124.26 := by
+  let T : ℝ := 121.37
+  let B : ℝ := 3 / 2 * (π * 3) ^ 2
+  let G := fun t : ℝ => exp (-0.1065 * (t / (π * 3)) ^ 2)
+  let X := fun t : ℝ => exp (-0.1598 * t)
+  let F := fun t : ℝ => SplitGaussian123.corEnvelope 3 t * countDensity 1 t
+  change IntegrableOn F (Set.Ioi T) ∧ _
+  have hthree := three_active_weights_gt_both_tails (u := 121.38) (v := 122.95)
+    (w := 124.26) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  have hTB : T < B := lt_trans (by norm_num [T] : T < 124.26) hthree.2.2.2.1
+  have hdensity (t : ℝ) (ht : T < t) : 0 ≤ countDensity 1 t ∧ countDensity 1 t ≤ t := by
+    have ht0 : 0 < t := (by norm_num [T] : 0 < T).trans ht
+    have hπ : 1 ≤ 2 * π := by linarith [pi_gt_three]
+    have hlog0 : 0 ≤ log (t / (2 * π)) := by
+      apply log_nonneg
+      rw [le_div_iff₀ (by positivity), one_mul]
+      dsimp [T] at ht
+      linarith [pi_lt_four]
+    have hlog := (log_le_sub_one_of_pos (div_pos ht0 (by positivity : 0 < 2 * π))).trans
+      (sub_le_sub_right (div_le_self ht0.le hπ) 1)
+    have hk : 1 / (2 * π) ≤ 1 := by rw [div_le_iff₀ (by positivity), one_mul]; exact hπ
+    have hr : 1 / (4 * t) ≤ 1 := by
+      rw [div_le_iff₀ (by positivity), one_mul]
+      dsimp [T] at ht
+      linarith
+    simp only [countDensity, one_mul]
+    exact ⟨by positivity, by linarith [mul_le_mul_of_nonneg_right hk hlog0]⟩
+  have hweight (f : ℝ → ℝ) (hc : Continuous f) (hn : ∀ t, 0 ≤ f t)
+      (hm : IntegrableOn (fun t => t * f t) (Set.Ioi T)) :
+      IntegrableOn (fun t => f t * countDensity 1 t) (Set.Ioi T) := by
+    refine hm.mono' ((hc.measurable.mul (by unfold countDensity; fun_prop)).aestronglyMeasurable) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    rw [Real.norm_of_nonneg (mul_nonneg (hn t) (hdensity t ht).1), mul_comm t]
+    exact mul_le_mul_of_nonneg_left (hdensity t ht).2 (hn t)
+  have hG : IntegrableOn (fun t => G t * countDensity 1 t) (Set.Ioi T) := by
+    apply hweight G (by dsimp [G]; fun_prop) (fun t => (exp_pos _).le)
+    have heq (t : ℝ) : -0.1065 * (t / (π * 3)) ^ 2 = -(0.1065 / (π * 3) ^ 2) * t ^ 2 := by
+      rw [div_pow]; ring
+    simpa only [G, heq] using
+      (integrable_mul_exp_neg_mul_sq (by positivity : 0 < 0.1065 / (π * 3) ^ 2)).integrableOn
+  have hX : IntegrableOn (fun t => X t * countDensity 1 t) (Set.Ioi T) := by
+    apply hweight X (by dsimp [X]; fun_prop) (fun t => (exp_pos _).le)
+    have hm := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := 0.1598)
+      (by norm_num) (by norm_num) (by norm_num)
+    simpa only [X, rpow_one] using hm.mono_set (Set.Ioi_subset_Ioi (by norm_num [T] : 0 ≤ T))
+  have hfirst : Set.Ioo T B ⊆ Set.Ioi T := fun _ ht => ht.1
+  have hlast : Set.Ici B ⊆ Set.Ioi T := fun _ ht => hTB.trans_le ht
+  have hleft (t : ℝ) (ht : t ∈ Set.Ioo T B) : F t = G t * countDensity 1 t := by
+    have ht0 : 0 < t := (by norm_num [T] : 0 < T).trans ht.1
+    have hx : t < 3 / 2 * (π * 3) ^ 2 := ht.2
+    simp [F, SplitGaussian123.corEnvelope, abs_of_pos ht0, hx, G]
+  have hright (t : ℝ) (ht : t ∈ Set.Ici B) : F t = X t * countDensity 1 t := by
+    have ht0 : 0 < t := (by norm_num [T] : 0 < T).trans (hlast ht)
+    have hx : ¬ t < 3 / 2 * (π * 3) ^ 2 := not_lt.mpr (show B ≤ t from ht)
+    simp [F, SplitGaussian123.corEnvelope, abs_of_pos ht0, hx, X]
+  have hiL := (hG.mono_set hfirst).congr_fun (fun t ht => (hleft t ht).symm) measurableSet_Ioo
+  have hiR := (hX.mono_set hlast).congr_fun (fun t ht => (hright t ht).symm) measurableSet_Ici
+  have hU : Set.Ioo T B ∪ Set.Ici B = Set.Ioi T := by
+    ext t
+    change (T < t ∧ t < B ∨ B ≤ t) ↔ T < t
+    constructor
+    · rintro (⟨ht, _⟩ | ht)
+      · exact ht
+      · exact hTB.trans_le ht
+    · intro ht
+      by_cases h : t < B
+      · exact Or.inl ⟨ht, h⟩
+      · exact Or.inr (le_of_not_gt h)
+  have hd : Disjoint (Set.Ioo T B) (Set.Ici B) :=
+    Set.disjoint_left.mpr fun _ h1 h2 => (not_lt_of_ge h2) h1.2
+  refine ⟨by simpa only [hU] using hiL.union hiR, ?_⟩
+  apply lt_of_le_of_lt _ hthree.2.2.2.2
+  change (∫ t in Set.Ioi T, F t) ≤ gaussianTailIntegral 1 3 T + expTailIntegral 1 B
+  rw [← hU, setIntegral_union hd measurableSet_Ici hiL hiR,
+    setIntegral_congr_fun measurableSet_Ioo hleft, setIntegral_congr_fun measurableSet_Ici hright,
+    integral_Ici_eq_integral_Ioi]
+  apply add_le_add _ le_rfl
+  simp only [gaussianTailIntegral, show (3 : ℝ) ≠ 0 by norm_num, ite_false,
+    abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+  apply setIntegral_mono_set hG _ (Filter.Eventually.of_forall hfirst)
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  exact mul_nonneg (exp_pos _).le (hdensity t ht).1
+
+/-- Finiteness of the saddle envelope against the zero density. The envelope
+is book Part IV page 437 display 16.34 at constant 5.6. The bounds in displays
+16.35 and 16.36 imply this finiteness in their stated range. -/
+theorem saddle_envelope_density_integrable (q : ℕ) [NeZero q] (δ T : ℝ)
+    (hδ : δ ≠ 0) (hT : max (4 * π * |δ|) 40 ≤ T) :
+    IntegrableOn (fun t : ℝ =>
+      (1 + 5.6 / t) * (sqrt (2 * π) * min 1 (sqrt t / (2 * π * |δ|))) *
+        exp (-BookE.E (t / (π * δ) ^ 2) * t) * countDensity q t) (Set.Ioi T) := by
+  have hT40 : 40 ≤ T := le_trans (le_max_right _ _) hT
+  have hT0 : 0 < T := by linarith
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  let D := (π * δ) ^ 2
+  have hD : 0 < D := sq_pos_of_ne_zero (mul_ne_zero pi_pos.ne' hδ)
+  let a : ℝ := min 0.1598 (0.1065 * (T / D))
+  have ha : 0 < a := lt_min (by norm_num) (mul_pos (by norm_num) (div_pos hT0 hD))
+  have hm := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := a)
+    (by norm_num) (by norm_num) ha
+  have hmoment : IntegrableOn (fun t => t * exp (-a * t)) (Set.Ioi T) := by
+    simpa only [rpow_one] using hm.mono_set (Set.Ioi_subset_Ioi hT0.le)
+  refine (hmoment.const_mul (2 * sqrt (2 * π) * ((q : ℝ) + 1))).mono' ?_ ?_
+  · apply Measurable.aestronglyMeasurable
+    unfold BookE.E BookE.ups countDensity
+    fun_prop
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have htT : T < t := ht
+  have ht0 : 0 < t := hT0.trans htT
+  have hr := Decomp503a.saddle_rate_lower (t / D) (div_pos ht0 hD)
+  have har : a ≤ BookE.E (t / D) := by
+    apply le_trans _ hr
+    split_ifs
+    · exact min_le_left _ _
+    · exact (min_le_right _ _).trans
+        (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right htT.le hD.le) (by norm_num))
+  have he : exp (-BookE.E (t / D) * t) ≤ exp (-a * t) :=
+    exp_le_exp.mpr (mul_le_mul_of_nonneg_right (neg_le_neg har) ht0.le)
+  have hπ : 1 ≤ 2 * π := by linarith [pi_gt_three]
+  have hqt : t ≤ (q : ℝ) * t := by simpa using mul_le_mul_of_nonneg_right hq ht0.le
+  have hlog : 0 ≤ log ((q : ℝ) * t / (2 * π)) := by
+    apply log_nonneg
+    rw [le_div_iff₀ (by positivity), one_mul]
+    linarith [pi_lt_four]
+  have hd : 0 ≤ countDensity q t ∧ countDensity q t ≤ ((q : ℝ) + 1) * t := by
+    have hlog' := (log_le_sub_one_of_pos
+      (by positivity : 0 < (q : ℝ) * t / (2 * π))).trans
+      (sub_le_sub_right (div_le_self (by positivity) hπ) 1)
+    have hπ' : 1 / (2 * π) ≤ 1 := by rw [div_le_iff₀ (by positivity), one_mul]; exact hπ
+    have hh : 1 / (4 * t) ≤ 1 := by rw [div_le_iff₀ (by positivity), one_mul]; linarith
+    unfold countDensity
+    exact ⟨by positivity, by nlinarith [mul_le_mul_of_nonneg_right hπ' hlog]⟩
+  let p := (1 + 5.6 / t) * (sqrt (2 * π) * min 1 (sqrt t / (2 * π * |δ|)))
+  have hp : 0 ≤ p := by dsimp [p]; positivity
+  have hp' : p ≤ 2 * sqrt (2 * π) := by
+    have h1 : 1 + 5.6 / t ≤ 2 := by
+      have : 5.6 / t ≤ 1 := (div_le_iff₀ ht0).2 (by linarith)
+      linarith
+    have h2 : sqrt (2 * π) * min 1 (sqrt t / (2 * π * |δ|)) ≤ sqrt (2 * π) := by
+      simpa using mul_le_mul_of_nonneg_left (min_le_left 1 (sqrt t / (2 * π * |δ|)))
+        (sqrt_nonneg (2 * π))
+    exact mul_le_mul h1 h2 (by positivity) (by norm_num)
+  change ‖p * exp (-BookE.E (t / D) * t) * countDensity q t‖ ≤ _
+  rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg hp (exp_pos _).le) hd.1)]
+  calc
+    _ ≤ (2 * sqrt (2 * π) * exp (-a * t)) * (((q : ℝ) + 1) * t) :=
+      mul_le_mul (mul_le_mul hp' he (exp_pos _).le (by positivity)) hd.2 hd.1 (by positivity)
+    _ = _ := by ring
+
+/-- Monotonicity of the envelope in book Part IV page 437 display 16.34.
+The lower bound for the saddle rate makes its exponential dominate the
+increasing square root even before the minimum reaches one. -/
+theorem saddle_envelope_antitone (δ T : ℝ) (hδ : δ ≠ 0)
+    (hT : max (4 * π * |δ|) 40 ≤ T) :
+    AntitoneOn (fun t : ℝ =>
+      (1 + 5.6 / t) * (sqrt (2 * π) * min 1 (sqrt t / (2 * π * |δ|))) *
+        exp (-BookE.E (t / (π * δ) ^ 2) * t)) (Set.Ici T) := by
+  let D := (π * δ) ^ 2
+  let A := fun t : ℝ => BookE.E (t / D)
+  let C := 2 * π * |δ|
+  have hD : 0 < D := sq_pos_of_ne_zero (mul_ne_zero pi_pos.ne' hδ)
+  have hC : 0 < C := by dsimp [C]; positivity [abs_pos.mpr hδ]
+  intro x hx y _hy hxy
+  have hx40 : 40 ≤ x := (le_max_right _ _).trans (hT.trans hx)
+  have hx0 : 0 < x := by linarith
+  have hy0 := hx0.trans_le hxy
+  have ha : A x ≤ A y :=
+    BookT143All.E_mono (div_pos hx0 hD) (div_pos hy0 hD)
+      (div_le_div_of_nonneg_right hxy hD.le)
+  have hunit : 1 ≤ A x * x := by
+    have hr := Decomp503a.saddle_rate_lower (x / D) (div_pos hx0 hD)
+    change (if 1.5 ≤ x / D then 0.1598 else 0.1065 * (x / D)) ≤ A x at hr
+    split_ifs at hr
+    · nlinarith [mul_le_mul_of_nonneg_right hr hx0.le]
+    · have hh : 4 * π * |δ| ≤ x := (le_max_left _ _).trans (hT.trans hx)
+      have hs : 16 * D ≤ x ^ 2 := by
+        have hs := mul_self_le_mul_self (by positivity : 0 ≤ 4 * π * |δ|) hh
+        calc
+          16 * D = (4 * π * |δ|) ^ 2 := by simp only [D, mul_pow, sq_abs]; ring
+          _ ≤ x ^ 2 := by simpa only [pow_two] using hs
+      apply le_trans _ (mul_le_mul_of_nonneg_right hr hx0.le)
+      rw [show 0.1065 * (x / D) * x = 0.1065 * x ^ 2 / D by ring, le_div_iff₀ hD, one_mul]
+      nlinarith
+  have ha0 : 0 ≤ A x := by nlinarith
+  let d := A y * y - A x * x
+  have hd : A x * (y - x) ≤ d := by
+    dsimp [d]
+    linarith [mul_le_mul_of_nonneg_right ha hy0.le]
+  have hd0 : 0 ≤ d := (mul_nonneg ha0 (sub_nonneg.mpr hxy)).trans hd
+  have hyexp : y ≤ x * exp d := by
+    nlinarith [mul_le_mul_of_nonneg_right hunit (sub_nonneg.mpr hxy),
+      mul_le_mul_of_nonneg_left hd hx0.le, mul_le_mul_of_nonneg_left (add_one_le_exp d) hx0.le]
+  have hsqrt : sqrt y ≤ sqrt x * exp d := by
+    apply (mul_le_mul_iff_left₀ hx0).mp
+    calc
+      sqrt y * x = sqrt y * (sqrt x) ^ 2 := by rw [sq_sqrt hx0.le]
+      _ = (sqrt x * sqrt y) * sqrt x := by ring
+      _ ≤ (sqrt x * sqrt y) * sqrt y :=
+        mul_le_mul_of_nonneg_left (sqrt_le_sqrt hxy) (by positivity)
+      _ = sqrt x * y := by rw [mul_assoc, ← sq, sq_sqrt hy0.le]
+      _ ≤ sqrt x * (x * exp d) := mul_le_mul_of_nonneg_left hyexp (sqrt_nonneg _)
+      _ = (sqrt x * exp d) * x := by ring
+  have hmin : min 1 (sqrt y / C) ≤ min 1 (sqrt x / C) * exp d := by
+    rw [min_mul_of_nonneg _ _ (exp_pos _).le]
+    apply le_min
+    · exact (min_le_left _ _).trans (by rw [one_mul]; exact one_le_exp hd0)
+    · apply (min_le_right _ _).trans
+      simpa only [div_mul_eq_mul_div] using div_le_div_of_nonneg_right hsqrt hC.le
+  have heq : exp d * exp (-A y * y) = exp (-A x * x) := by
+    rw [← exp_add]
+    congr 1
+    dsimp [d]
+    ring
+  have hbranch : min 1 (sqrt y / C) * exp (-A y * y) ≤
+      min 1 (sqrt x / C) * exp (-A x * x) := by
+    calc
+      _ ≤ (min 1 (sqrt x / C) * exp d) * exp (-A y * y) :=
+        mul_le_mul_of_nonneg_right hmin (exp_pos _).le
+      _ = _ := by rw [mul_assoc, heq]
+  have hcoef : (1 + 5.6 / y) * sqrt (2 * π) ≤ (1 + 5.6 / x) * sqrt (2 * π) :=
+    mul_le_mul_of_nonneg_right
+      (add_le_add_right (div_le_div_of_nonneg_left (by norm_num) hx0 hxy) _) (sqrt_nonneg _)
+  have h := mul_le_mul hcoef hbranch (by positivity : 0 ≤ min 1 (sqrt y / C) * exp (-A y * y))
+    (by positivity : 0 ≤ (1 + 5.6 / x) * sqrt (2 * π))
+  simpa only [mul_assoc, A, C, D] using h
 
 end LeanLab.HelfgottMajor.Decomp269c

@@ -1,4 +1,7 @@
-import LeanLab.ExceptionalSet.Decomp522a
+import LeanLab.ExceptionalSet.MiddleArcEnergy743
+import LeanLab.ExceptionalSet.NegativeArcEnergy730
+import LeanLab.ExceptionalSet.OffwindowOddEnergy730
+import LeanLab.ExceptionalSet.OffwindowHighTail730
 
 /-!
 Split of `LeanLab.ExceptionalSet.BG2026.Decomp522a.leaf_arc_energy`: the mean square distance
@@ -50,6 +53,7 @@ AI wrote this Lean code. Binary Goldbach is OPEN.
 namespace LeanLab.ExceptionalSet.BG2026.Decomp522a
 
 open Finset Real MeasureTheory AddCircle
+open LeanLab.ExceptionalSet.PintzAlthofer2026 (RΛ)
 open LeanLab.ExceptionalSet.PintzAlthofer2026Bessel
 open LeanLab.ExceptionalSet.PintzAlthofer2026Model
 open LeanLab.ExceptionalSet.BG2026.Supply385
@@ -293,8 +297,10 @@ theorem leaf_arc_energy_window (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 /
       (∑ n ∈ (range (X + 1)).filter Even,
         ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t)
           (n : ℤ)‖ ^ 2) ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  obtain ⟨C, hC, hE⟩ := Supply729.even_error_energy729 Θ hΘ1 hΘ2 hZF ε hε
+  exact window_of_error_mean_square Θ hΘ1 hΘ2 hZF ε hε hsublinear ⟨C, hC, 1, hE⟩
 
+set_option maxHeartbeats 1200000 in
 /-- LEAF. The complement of the even frequency window only: there are `C` and `X₀` with `0 ≤ C` and,
 for every `X ≥ X₀`, the squared Fourier coefficient energy of the difference on the integers that
 are not an even frequency `0 ≤ n ≤ X` is at most `C · X^(3/2 + 2Θ + ε)`. This is the other side of
@@ -311,7 +317,87 @@ theorem leaf_arc_energy_offwindow (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 
         else ‖fourierCoeff
           (fun t => FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t) n‖ ^ 2)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  obtain ⟨CN, hCN, XN, eN⟩ := OfwModelNegative.offwindow_negative_model_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
+  obtain ⟨CS, hCS, XS, eS⟩ := offwindow_odd_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
+  obtain ⟨CH, hCH, XH, eH⟩ := damped_middle_arc_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
+  obtain ⟨CT, hCT, XT, eT⟩ := offwindow_high_tail_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
+  refine ⟨CN + CS + CH + CT, by positivity, XN + XS + XH + XT + 1, fun X hX => ?_⟩
+  let S := ((range (X + 1)).filter Even).image (fun k : ℕ => (k : ℤ))
+  let G : AddCircle (1 : ℝ) → ℂ := fun t => FX X (X ^ 2) t ^ 2
+  let V := Vfun X X.sqrt X.sqrt
+  let c := fourierCoeff (G - V)
+  let D := fun n : ℤ => ‖c n‖ ^ 2
+  let P := fun n : ℤ => (X : ℤ) < n ∧ n ≤ ((X ^ 2 : ℕ) : ℤ)
+  let mask (Q : ℤ → Prop) [DecidablePred Q] := fun n : ℤ => if Q n then D n else 0
+  let low := mask (fun n => n < 0)
+  let short := mask (fun n => 0 ≤ n ∧ n ≤ (X : ℤ) ∧ n ∉ S)
+  let mid := mask P
+  let tail := mask (fun n => ((X ^ 2 : ℕ) : ℤ) < n)
+  let p := 3 / 2 + 2 * Θ + ε
+  have hXpos : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
+  have hXX : (X : ℤ) ≤ ((X ^ 2 : ℕ) : ℤ) := by exact_mod_cast Nat.le_self_pow two_ne_zero X
+  have hG : MemLp G 2 haarAddCircle := memLp_FX_sq (X : ℝ) (X ^ 2)
+  have hV : MemLp V 2 haarAddCircle := memLp_Vfun hXpos _ _
+  have hD := hG.sub hV
+  have hDsum := (hasSum_sq_fourierCoeff (hD.toLp (G - V))).summable
+  rw [fourierCoeff_congr_ae (MemLp.coeFn_toLp hD)] at hDsum
+  have hs (Q : ℤ → Prop) [DecidablePred Q] : Summable (mask Q) :=
+    Summable.of_nonneg_of_le (fun n => by dsimp only [mask, D]; split_ifs <;> positivity)
+      (fun n => by dsimp only [mask]; split_ifs <;> first | exact le_rfl | exact sq_nonneg _) hDsum
+  have hc (n : ℤ) : c n = fourierCoeff G n - fourierCoeff V n := by
+    have hneg : fourierCoeff (-V) = -fourierCoeff V := by
+      ext k
+      simpa only [neg_smul, one_smul, Pi.neg_apply] using fourierCoeff.const_smul (T := (1 : ℝ)) V (-1) k
+    change fourierCoeff (G - V) n = _
+    rw [sub_eq_add_neg G V, fourierCoeff.add (hG.integrable one_le_two) (hV.integrable one_le_two).neg,
+      hneg, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg]
+  let R := fun n : ℤ => ((RΛ n.toNat * Real.exp (-(n.toNat : ℝ) / X) : ℝ) : ℂ)
+  have hcpos (n : ℤ) (hn0 : 0 ≤ n) (hn : n ≤ ((X ^ 2 : ℕ) : ℤ)) :
+      c n = R n - fourierCoeff V n := by
+    rw [hc]
+    congr 1
+    have hn' : n.toNat ≤ X ^ 2 := by omega
+    conv_lhs => rw [← Int.toNat_of_nonneg hn0]
+    exact fourierCoeff_FX_sq (X : ℝ) (X ^ 2) n.toNat hn'
+  -- The generating polynomial has no negative frequency.
+  have hlow : (∑' n, low n) ≤ CN * (X : ℝ) ^ p := by
+    refine le_trans (le_of_eq (tsum_congr fun n => ?_)) (eN X (by omega))
+    by_cases hn : n < 0
+    · have hg : fourierCoeff G n = 0 := by
+        change fourierCoeff (fun t => FX X (X ^ 2) t ^ 2) n = 0
+        simp_rw [FX, trig_sq, fourierCoeff_sum_monomial]
+        apply sum_eq_zero
+        intro a _
+        exact ite_eq_right (by omega)
+      simp only [low, mask, D, hn, ite_true, hc, hg, zero_sub, norm_neg, V]
+    · simp only [low, mask, ite_eq_right hn]
+  have hshort : (∑' n, short n) ≤ CS * (X : ℝ) ^ p := by
+    refine le_trans (le_of_eq (tsum_congr fun n => ?_)) (eS X (by omega))
+    change short n = if 0 ≤ n ∧ n ≤ (X : ℤ) ∧ n ∉ S then
+      ‖R n - fourierCoeff V n‖ ^ 2 else 0
+    by_cases hn : 0 ≤ n ∧ n ≤ (X : ℤ) ∧ n ∉ S
+    · simp only [short, mask, D, ite_eq_left hn, hcpos n hn.1 (hn.2.1.trans hXX)]
+    · simp only [short, mask, ite_eq_right hn]
+  have hmid : (∑' n, mid n) ≤ CH * (X : ℝ) ^ p := by
+    refine le_trans (le_of_eq (tsum_congr fun n => ?_)) (eH X (by omega))
+    change mid n = if P n then ‖R n - fourierCoeff V n‖ ^ 2 else 0
+    by_cases hn : P n
+    · simp only [mid, mask, D, ite_eq_left hn, hcpos n (by dsimp [P] at hn; omega) hn.2]
+    · simp only [mid, mask, ite_eq_right hn]
+  have htail : (∑' n, tail n) ≤ CT * (X : ℝ) ^ p := eT X (by omega)
+  have hS (n : ℤ) (hn : n ∈ S) : 0 ≤ n ∧ n ≤ (X : ℤ) := by
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hn
+    have hkX := mem_range.mp (mem_filter.mp hk).1
+    omega
+  -- These four ranges partition the complement of the even window.
+  have hpart (n : ℤ) : (if n ∈ S then 0 else D n) = low n + short n + mid n + tail n := by
+    have hbounds := hS n
+    dsimp only [low, short, mid, tail, mask, P]
+    grind
+  change (∑' n, if n ∈ S then 0 else D n) ≤ _
+  rw [tsum_congr hpart, ((hs _).add (hs _) |>.add (hs _)).tsum_add (hs _),
+    ((hs _).add (hs _)).tsum_add (hs _), (hs _).tsum_add (hs _)]
+  linarith
 
 /-- Assembly of `leaf_arc_energy` from the cut and its two sides. The spectral leaf bounds the
 circle integral by the window energy plus the off window energy at the same `X`; the two threshold
