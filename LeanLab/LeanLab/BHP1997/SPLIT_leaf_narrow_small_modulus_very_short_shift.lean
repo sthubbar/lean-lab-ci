@@ -81,7 +81,18 @@ theorem leaf_very_short_shift_quarter
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    leaf_narrow_small_modulus_very_short_shift h4 h9 hω hz hε hε8 hbd hchar hcard A hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq hqQ hq2 z hzlo hzup hzquarter hz12
+  apply hC x hx q hq hqQ hq2 z hzlo hzup
+  · have hX : (0 : ℝ) < x ^ (11 / 20 + ε) := by
+      positivity
+    exact le_trans hzquarter (by
+      rw [div_le_div_iff_of_pos_left hX]
+      norm_num)
+  · exact hz12
 
 /-- LEAF 2 of 3. Step: the intermediate shift, `(sieveQ ε x) / (2 x^(11/20+ε)) <= z <= (sieveQ ε x) /
 x^(11/20+ε)`, where the window spans between half and one full sieve cutoff, so it meets one block
