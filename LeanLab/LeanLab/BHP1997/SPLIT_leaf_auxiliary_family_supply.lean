@@ -41,7 +41,7 @@ theorem leaf_mean_value_at_fixed_height
             (section4SiftedFamily c0 x k : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half (σ * t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  norm_num
 
 /-- LEAF 2 of 3. The reference average at the non-principal characters. For a character
 other than the principal one the normalising factor is zero, so the claim is that the
