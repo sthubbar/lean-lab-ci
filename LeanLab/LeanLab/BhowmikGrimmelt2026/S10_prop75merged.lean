@@ -26,7 +26,6 @@ the assembly, without sorry, from the four leaves.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Statements
-import LeanLab.BhowmikGrimmelt2026.Eq74
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -97,24 +96,6 @@ theorem leaf_char_expansion_S10 (ϕ G : ℝ → ℝ) (hϕ : IsPhi ϕ) (hG : IsMa
           charExpS10 ϕ G N ((X : ℝ) ^ ϑ)
             (fun q => ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ)‖ ^ 2 ≤
         C * ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5 := by
-  refine ⟨1, fun X hX => ?_⟩
-  have hX0 : (0 : ℝ) < X := by
-    exact_mod_cast (show 0 < X by omega)
-  have hX1 : (1 : ℝ) ≤ X := by
-    exact_mod_cast (show 1 ≤ X by omega)
-  have hR : 1 ≤ (X : ℝ) ^ ϑ := Real.one_le_rpow hX1 hϑ0.le
-  have hT : ∀ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ ϑ⌋₊,
-      0 < ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ := by
-    intro q hq
-    have hq0 : 0 < q := (Finset.mem_Icc.mp hq).1
-    have hqR : (0 : ℝ) < q := by exact_mod_cast hq0
-    have hRp : 0 < (X : ℝ) ^ ϑ := Real.rpow_pos_of_pos hX0 ϑ
-    have hRp4 : 0 < ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) :=
-      Real.rpow_pos_of_pos hRp _
-    exact div_pos (mul_pos (mul_pos hRp4 hX0) hqR) hRp
-  have hFourier (α : ℝ) :=
-    bRhat_eq hG.supp hG.even ((X : ℝ) ^ ϑ)
-      (fun q => ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ) hT α
   sorry
 
 /-- LEAF: display 7.13, page 28, the first use of Lemma 7.4, display 7.12 page 27, on the inner

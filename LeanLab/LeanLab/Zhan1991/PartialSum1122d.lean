@@ -1188,14 +1188,6 @@ private lemma inner_u_bound_ps (h1 : Lemma1) (N : ℕ) (A lam t : ℝ)
         _ ≤ (max 4 (16 * π * K1) * (N : ℝ) ^ (-(1/2) : ℝ)) * ((N : ℝ) / m) :=
             mul_le_mul_of_nonneg_right hstep hnm
 
-/-- Public form of `inner_u_bound_ps` for the InnerBound split LEAF. -/
-theorem inner_u_bound_export_ps (h1 : Lemma1) (N : ℕ) (A lam t : ℝ)
-    (hN : 64 ≤ N) (hA1 : 1 ≤ A) (hA2 : A ≤ (N : ℝ) ^ (2/3 : ℝ)) :
-    ‖∫ u in ((N : ℝ) - A)..(N : ℝ),
-        (u : ℂ) ^ (((1/2 : ℝ) : ℂ) + (t : ℂ) * Complex.I - 1) * ee (lam * u)‖
-      ≤ max 4 (16 * π * max h1.choose 0) * (N : ℝ) ^ (-(1/2) : ℝ) * wt38 N A lam t :=
-  inner_u_bound_ps h1 N A lam t hN hA1 hA2
-
 end inner
 
 

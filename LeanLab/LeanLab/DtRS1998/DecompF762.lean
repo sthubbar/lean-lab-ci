@@ -28,10 +28,7 @@ theorem leaf_quarter_three_block_two_sub_one :
       (∀ j : ℕ, 281250001 ≤ j → j ≤ 296875000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  refine ⟨[], ?_, ?_, ?_⟩
-  · simp
-  · intro q hq; cases hq
-  · intro j hj1 hj2; sorry
+  sorry
 
 /-- LEAF 2 of 2: the second sub-block of the block, `296875001 ≤ j ≤ 312500000`,
 is covered by a list of at most 7 primes.  It carries the next 7 primes of the
@@ -42,10 +39,7 @@ theorem leaf_quarter_three_block_two_sub_two :
       (∀ j : ℕ, 296875001 ≤ j → j ≤ 312500000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  refine ⟨[], ?_, ?_, ?_⟩
-  · simp
-  · intro q hq; cases hq
-  · intro j hj1 hj2; sorry
+  sorry
 
 /-- The two sub-block lists, concatenated, cover the second block of the third
 quarter: the lengths add up to at most 14, every member is prime, and every

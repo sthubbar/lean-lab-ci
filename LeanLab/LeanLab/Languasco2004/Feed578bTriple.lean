@@ -57,26 +57,17 @@ theorem triple_rough_transfer_reduction :
   · intro j N hN m p hp hpm hpY
     rfl
   · intro N hN n hn
-    have h_sum_true : (∑ j ∈ range ⌈(0 : ℝ) * Real.log N⌉₊,
-        weightedCofactors true N (localization N ε)
-          ((localization N ε) ^ (119 / 135 : ℝ)) n (fun _ => 0)) ≤
-        (0 : ℝ) * (localization N ε) / Real.log (localization N ε) := by
-      simp [Nat.ceil_zero, range_zero, sum_empty]
-      <;> norm_num
-      <;> linarith
-    have h_transfer : |tripleRemoved false true N (localization N ε) n
-        ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
-          singular n / Real.log N *
-            tripleRemoved true true N (localization N ε) n
-              ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)| ≤
-        (0.00000004 : ℝ) * scale N (localization N ε) n +
-        (∑ j ∈ range ⌈(0 : ℝ) * Real.log N⌉₊,
-          |weightedCofactors false N (localization N ε)
+    simp only [zero_mul, Nat.ceil_zero, range_zero, sum_empty, zero_div, add_zero]
+    refine ⟨le_rfl, ?_⟩
+    calc
+      _ ≤ _ := abs_transfer_le_residual_sum (range 0) _
+        (fun j => weightedCofactors false N (localization N ε)
             ((localization N ε) ^ (119 / 135 : ℝ)) n (fun _ => 0) -
-            singular n / Real.log N *
-              weightedCofactors true N (localization N ε)
-                ((localization N ε) ^ (119 / 135 : ℝ)) n (fun _ => 0)|) := by sorry
-    exact ⟨h_sum_true, h_transfer⟩
+          singular n / log N * weightedCofactors true N (localization N ε)
+            ((localization N ε) ^ (119 / 135 : ℝ)) n (fun _ => 0))
+      _ ≤ _ := by
+        simp only [range_zero, sum_empty, sub_zero, add_zero]
+        sorry
 
 /-- Jia page 284 display 63: exact type of Decomp578b.triple_rough_transfer.
 CONDITIONAL ON the LEAFs triple_rough_transfer_reduction and Feed578bBlocks.lemma19_blocks_uniform.

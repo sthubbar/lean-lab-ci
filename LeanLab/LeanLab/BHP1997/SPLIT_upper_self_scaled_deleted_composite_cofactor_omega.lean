@@ -198,9 +198,6 @@ theorem upper_self_scaled_deleted_squarefree_cofactor_omega_five_bound
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm 5 ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  intro A hA
-  refine ⟨1, ?_⟩
-  intro x hx t hxt htx
   sorry
 
 /-- LEAF: the recombination of the centres, P0069 page 53, the Buchstab function as the sum of its
@@ -228,8 +225,6 @@ theorem upper_deleted_integral_sub_prime_eq_sum_buchstab_terms {ω : ℝ → ℝ
                       ¬ upperPrimeCovered ε a b c then
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm k ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) := by
-  unfold upperDeletedIntegral
-  -- Both sides are triple integrals over the same box; rewrite using integral linearity
   sorry
 
 /-- P0069 page 53, exponent facts: 9 c1 ≥ 1, 3 c4 ≤ 1 and c1 ≥ 0 for 0 < ε ≤ 10^(-8). -/

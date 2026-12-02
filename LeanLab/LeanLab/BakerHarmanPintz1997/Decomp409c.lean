@@ -185,12 +185,13 @@ theorem large_prime_transfer :
       (∀ x k, ‖a x k‖ ≤ tau k ^ B) → (∀ x k, ‖b x k‖ ≤ tau k ^ B) →
       Ev (fun x => z x = x ^ (0.1 : ℝ) ∧ M x ≤ N x ∧ N x ≤ x ^ (0.4 : ℝ)) →
       Holds42 ε fun x k => primePart 2 x (a x) (b x) (M x) (N x) (wof x) (z x) k := by
-  -- The page 31 numerical inputs (cofactor h ≤ x^0.18 and the two ratios mp/n ≤ x^0.1,
-  -- n/(mp) ≤ 2 x^(-0.06)) are available from `large_prime_term_bounds`, and the exact
-  -- regrouping identity from `restricted_prime_error_regroup`.  What is still missing is
-  -- the Perron step: a transfer from Theorem 4's `Concl39` conclusion to the `Holds42`
-  -- interval-sum bound on `primePart 2`.  No such `Concl39 → Holds42` bridge exists in
-  -- the lab, and `Decomp409a.perron_error` is still open, so this attempt is blocked.
+  -- The per term data of this range is proved in `large_prime_term_bounds`
+  -- above: the cofactor bound `h ≤ x^0.18` and the two ratios `mp/n ≤ x^0.1`,
+  -- `n/(mp) ≤ 2 x^(-0.06)`, which are exactly the numerical hypotheses of
+  -- `Decomp546a.theorem4_large_block`.  What is still missing is the transfer
+  -- from the Theorem 4 conclusion (3.9) (`Concl39`) to the interval sum
+  -- bound on the large pm error, i.e. the Perron step of page 31; see
+  -- PROGRESS.md, FREE-nv-glm5 task2439.
   sorry
 
 /-- Pages 30 and 31, exact Lemma15 assembled from the smaller prime error ranges.

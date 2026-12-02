@@ -36,11 +36,7 @@ theorem fubini_leaf_ib : ∃ N₀ : ℝ, ∀ (N : ℕ) (A lam T : ℝ) (q : ℕ)
 theorem inner_lemma1_leaf_ib (h1 : Lemma1) : ∃ K N₀ : ℝ, 0 < K ∧ ∀ (N : ℕ) (A lam T : ℝ),
     N₀ ≤ N → 1 ≤ A → A ≤ (N : ℝ) ^ (2 / 3 : ℝ) → 1 ≤ T → ∀ t : ℝ, -T ≤ t → t ≤ T →
     ‖innerJ_ib N A lam t‖ ≤ K * (N : ℝ) ^ (-(1 / 2) : ℝ) * wt38 N A lam t := by
-  refine ⟨max 4 (16 * π * max h1.choose 0), 64, ?_, ?_⟩
-  · exact lt_of_lt_of_le (by norm_num : (0 : ℝ) < 4) (le_max_left _ _)
-  intro N A lam T hN hA1 hA2 _hT t _ht1 _ht2
-  have hN64 : 64 ≤ N := by exact_mod_cast hN
-  simpa [innerJ_ib] using inner_u_bound_export_ps h1 N A lam t hN64 hA1 hA2
+  sorry
 
 /-- LEAF: page 265 first display, the `t` integral on the right is finite: the weight `wt38`
 is bounded by `A` and measurable in `t`, and `F(1/2+it)` is continuous. Class EASY. -/

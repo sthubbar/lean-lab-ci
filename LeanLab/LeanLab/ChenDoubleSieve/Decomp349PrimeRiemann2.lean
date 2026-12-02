@@ -45,8 +45,6 @@ theorem prc_closed_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ →
     Tendsto (fun N : ℕ => ∑ q ∈ prcClosed a b lo hi N,
       g (log (q.1 : ℝ) / log N, log (q.2 : ℝ) / log N) / ((q.1 : ℝ) * q.2)) atTop
       (𝓝 (∫ t in a..b, ∫ u in lo t..hi t, g (t, u) / (t * u))) := by
-  have hbase := hM a b ha hab hb1
-  rw [tendsto_iff_norm_sub_tendsto_zero]
   sorry
 
 

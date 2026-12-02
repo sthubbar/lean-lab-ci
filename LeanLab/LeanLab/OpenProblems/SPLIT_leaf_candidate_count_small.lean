@@ -762,17 +762,7 @@ so no slack is left and the count must be exact on the `L` with many even diviso
 theorem leaf_candidate_count_band_1e6 (L : ℕ) (hL1 : 1000000 ≤ L) (hL : L < 1965600) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
     T.card < 100 := by
-  classical
-  have hsub : T ⊆ (Nat.divisors L).filter (fun d => 4 ≤ d ∧ (d + 1).Prime) := by
-    intro d hd
-    obtain ⟨p, hp, h5, hdp⟩ := hform d hd
-    rw [Finset.mem_filter, Nat.mem_divisors]
-    refine ⟨⟨hdvd d hd, by omega⟩, by omega, ?_⟩
-    rwa [hdp, Nat.sub_add_cancel (by omega)]
-  have hcard := Finset.card_le_card hsub
-  have hcount : ((Nat.divisors L).filter (fun d => 4 ≤ d ∧ (d + 1).Prime)).card < 100 := by
-    sorry
-  omega
+  sorry
 
 /-- The statement of `leaf_candidate_count_small`, assembled from the four bands with no `sorry`. -/
 theorem leaf_candidate_count_small_split (L : ℕ) (hL0 : 0 < L) (hL : L < 1965600) (T : Finset ℕ)

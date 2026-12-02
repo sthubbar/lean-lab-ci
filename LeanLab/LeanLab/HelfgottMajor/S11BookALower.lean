@@ -52,8 +52,7 @@ the Stirling expansion of the gamma factor. Class HARD. Same QUESTIONS as the le
 theorem book_395_nontrivial_lower_above_error (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hne : χ ≠ 1) {T : ℝ} (hT : 1 ≤ T) (hbig : bookError q T < bookMain q T) :
     bookMain q T - bookCount χ T ≤ bookError q T := by
-  have h := abs_le.mp (BookZeroSplit1122.book_395_nontrivial χ hχ hne hT)
-  linarith
+  sorry
 
 /-- Check of faithfulness, CONDITIONAL ON `BookZeroSplit1122.book_395_nontrivial`: the new leaf
 is the left half of the cited two sided display 3.95, so it asks nothing beyond the book. -/

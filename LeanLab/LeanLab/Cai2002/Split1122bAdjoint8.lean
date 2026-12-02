@@ -9,13 +9,21 @@ The twin leafB8_adjoint_twin, statement copied verbatim, is proved from three LE
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Cai2002.Split1122bBoundary8
-import LeanLab.Cai2002.AdjointData713
 
 open Finset Real
 
 noncomputable section
 
 namespace LeanLab.Cai2002
+
+/-- The entire exponential integral Ein x = the integral over [0, x] of (1 - e ^ -t) / t,
+used in the adjoint function of Nathanson Theorem 9.4, as quoted by BJS arXiv 2207.09452
+page 6. -/
+def einB8 (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t
+
+/-- The adjoint function of Nathanson Theorem 9.4, as quoted by BJS arXiv 2207.09452 page 6:
+q(s) = the integral over x > 0 of exp (- s x - Ein x). -/
+def adjQB8 (s : ℝ) : ℝ := ∫ x in Set.Ioi (0 : ℝ), exp (-s * x - einB8 x)
 
 /-! ### Elementary properties of `einB8` -/
 
@@ -941,103 +949,7 @@ function, K(q) = q(3) (1 + log 2) + the integral over [2, 3] of
 integral of e ^ -t / t. Numerically K(q) = 0.5614595. Class HARD: Laplace transform
 identities and γ as a limit of the exponential integral. -/
 theorem leafB8_adjQ_K : kConstB8 adjQB8 = exp (-eulerMascheroniConstant) := by
-  rw [← adjQB8_one]
-  let q := adjQB8
-  change kConstB8 q = q 1
-  have hq (s : ℝ) (hs : 0 < s) : HasDerivAt q (-q (s + 1) / s) s :=
-    leafB8_adjQ_deriv s hs
-  have hqc : ∀ s : ℝ, 0 < s → ContinuousAt q s := fun s hs => (hq s hs).continuousAt
-  -- Step A: FTC on f t = (1 + log (t-1)) * q t over [2,3]
-  have hA : ∫ t in (2:ℝ)..3, (1 / (t - 1) * q t + (1 + log (t - 1)) * (-q (t + 1) / t))
-      = (1 + log (3 - 1)) * q 3 - (1 + log (2 - 1)) * q 2 := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => (1 + log (t - 1)) * q t)
-    · intro t ht
-      rw [Set.uIcc_of_le (by norm_num)] at ht
-      have ht1 : 0 < t - 1 := by linarith [ht.1]
-      have hl : HasDerivAt (fun t => 1 + log (t - 1)) (1 / (t - 1)) t := by
-        have := ((hasDerivAt_id t).sub_const 1).log ht1.ne'
-        simpa using this.const_add 1
-      exact hl.mul (hq t (by linarith [ht.1]))
-    · apply ContinuousOn.intervalIntegrable
-      rw [Set.uIcc_of_le (by norm_num)]
-      intro t ht
-      have ht1 : 0 < t - 1 := by linarith [ht.1]
-      have ht0 : 0 < t := by linarith [ht.1]
-      apply ContinuousAt.continuousWithinAt
-      have c1 : ContinuousAt (fun t : ℝ => t - 1) t := continuousAt_id.sub continuousAt_const
-      have cq1 : ContinuousAt (fun t => q (t + 1)) t :=
-        ContinuousAt.comp (f := fun x : ℝ => x + 1) (g := q) (hqc (t + 1) (by linarith)) (continuousAt_id.add continuousAt_const)
-      exact ((continuousAt_const.div c1 ht1.ne').mul (hqc t ht0)).add
-        ((continuousAt_const.add (c1.log ht1.ne')).mul (cq1.neg.div continuousAt_id ht0.ne'))
-  -- Step B: ∫_1^2 -q(u+1)/u = q 2 - q 1
-  have hB : ∫ u in (1:ℝ)..2, -q (u + 1) / u = q 2 - q 1 := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    · intro t ht
-      rw [Set.uIcc_of_le (by norm_num)] at ht
-      exact hq t (by linarith [ht.1])
-    · apply ContinuousOn.intervalIntegrable
-      rw [Set.uIcc_of_le (by norm_num)]
-      intro t ht
-      have ht0 : 0 < t := by linarith [ht.1]
-      apply ContinuousAt.continuousWithinAt
-      have cq1 : ContinuousAt (fun t => q (t + 1)) t :=
-        ContinuousAt.comp (f := fun x : ℝ => x + 1) (g := q) (hqc (t + 1) (by linarith)) (continuousAt_id.add continuousAt_const)
-      exact cq1.neg.div continuousAt_id ht0.ne'
-  -- Step C: substitution
-  have hC : ∫ t in (2:ℝ)..3, 1 / (t - 1) * q t = ∫ u in (1:ℝ)..2, q (u + 1) / u := by
-    have := intervalIntegral.integral_comp_add_right (fun x : ℝ => 1 / (x - 1) * q x) (1:ℝ)
-      (a := 1) (b := 2)
-    have e : ∫ x in (1:ℝ)..2, 1 / (x + 1 - 1) * q (x + 1) = ∫ u in (1:ℝ)..2, q (u + 1) / u := by
-      apply intervalIntegral.integral_congr
-      intro u _
-      simp only
-      rw [add_sub_cancel_right]; ring
-    rw [← e, this]; norm_num
-  have hneg : ∫ u in (1:ℝ)..2, q (u + 1) / u = -(q 2 - q 1) := by
-    rw [← hB, ← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_congr
-    intro u _
-    simp only
-    ring
-  -- integrability of the two pieces on [2,3]
-  have hI1 : IntervalIntegrable (fun t => 1 / (t - 1) * q t) MeasureTheory.volume 2 3 := by
-    apply ContinuousOn.intervalIntegrable
-    rw [Set.uIcc_of_le (by norm_num)]
-    intro t ht
-    have ht1 : 0 < t - 1 := by linarith [ht.1]
-    apply ContinuousAt.continuousWithinAt
-    have c1 : ContinuousAt (fun t : ℝ => t - 1) t := continuousAt_id.sub continuousAt_const
-    exact (continuousAt_const.div c1 ht1.ne').mul (hqc t (by linarith))
-  have hI2 : IntervalIntegrable (fun t => (1 + log (t - 1)) * (-q (t + 1) / t)) MeasureTheory.volume 2 3 := by
-    apply ContinuousOn.intervalIntegrable
-    rw [Set.uIcc_of_le (by norm_num)]
-    intro t ht
-    have ht1 : 0 < t - 1 := by linarith [ht.1]
-    have ht0 : 0 < t := by linarith [ht.1]
-    apply ContinuousAt.continuousWithinAt
-    have c1 : ContinuousAt (fun t : ℝ => t - 1) t := continuousAt_id.sub continuousAt_const
-    have cq1 : ContinuousAt (fun t => q (t + 1)) t :=
-      ContinuousAt.comp (f := fun x : ℝ => x + 1) (g := q) (hqc (t + 1) (by linarith)) (continuousAt_id.add continuousAt_const)
-    exact (continuousAt_const.add (c1.log ht1.ne')).mul (cq1.neg.div continuousAt_id ht0.ne')
-  rw [intervalIntegral.integral_add hI1 hI2] at hA
-  have hD : ∫ t in (2:ℝ)..3, (1 + log (t - 1)) * q (t + 1) / t
-      = -∫ t in (2:ℝ)..3, (1 + log (t - 1)) * (-q (t + 1) / t) := by
-    rw [← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_congr
-    intro u _
-    simp only
-    ring
-  unfold kConstB8
-  rw [hD]
-  rw [hC, hneg] at hA
-  norm_num at hA
-  linarith
-
-/-- The adjoint integral at one is below the value with positive exponent on
-Nathanson page 264. Its evaluation on page 265 uses the negative exponent. -/
-theorem nathanson_adjoint_sign714 : adjQB8 1 < exp eulerMascheroniConstant := by
-  rw [adjQB8_one]
-  exact exp_lt_exp.mpr (by linarith [one_half_lt_eulerMascheroniConstant])
+  sorry
 
 /-- Twin of leafB8_adjoint of Split1122bBoundary8.lean, statement copied verbatim, from
 the three LEAFs above with q the explicit adjoint function adjQB8. -/

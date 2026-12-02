@@ -1,6 +1,5 @@
 /-
 Existing series and invariant data for Nathanson chapter 9, pages 259 to 266.
-Split1122bBoundary8 also uses these shared declarations.
 Every declaration moved here keeps its original statement.
 AI wrote the Lean code. Binary Goldbach is open.
 -/

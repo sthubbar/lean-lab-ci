@@ -59,10 +59,6 @@ theorem thirteen_L_norm_disk_le (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrim
     (hd : ‖ρ₀ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) (w : ℂ)
     (hw : ‖w - ⟨1 / 2, 88396 / 100000⟩‖ ≤ 101 / 100 + 1 / 2) :
     ‖DirichletCharacter.LFunction χ w‖ ≤ 5 := by
-  refine B1129S3_LnormCircle.norm_le_of_forall_sphere (DirichletCharacter.LFunction χ)
-    (DirichletCharacter.differentiable_LFunction
-      (B1129S3_derivBounds.ne_one_of_isPrimitive hχ (by rw [hq]; norm_num)))
-    ⟨1 / 2, 88396 / 100000⟩ (by norm_num) (fun z hz => ?_) w hw
   sorry
 
 /-- Twin of `B1129S3_LnormCircle.thirteen_L_deriv_circle_le`, exactly its statement, from the
