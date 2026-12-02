@@ -39,6 +39,295 @@ theorem vdq_selberg_diagonal {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {
               else 0) := by
   sorry
 
+/-! ### Helpers for `vdq_local_factor` -/
+
+private theorem vdq_lf_prime {w : ℕ} {z : ℝ} {p : ℕ}
+    (hp : p ∈ (envelopingPrimeProduct w z).primeFactors) : p.Prime :=
+  Nat.prime_of_mem_primeFactors hp
+
+private theorem vdq_lf_gt {w : ℕ} {z : ℝ} {p : ℕ}
+    (hp : p ∈ (envelopingPrimeProduct w z).primeFactors) : w < p :=
+  efs_prime_gt (vdq_lf_prime hp) (Nat.dvd_of_mem_primeFactors hp)
+
+private theorem vdq_lf_omega_pos {w : ℕ} {z : ℝ} {p : ℕ}
+    (hp : p ∈ (envelopingPrimeProduct w z).primeFactors) : 1 ≤ envelopingOmega w p := by
+  have hwp : w < p := vdq_lf_gt hp
+  unfold envelopingOmega
+  rw [if_neg (by omega)]
+  split_ifs <;> omega
+
+private theorem vdq_lf_omega_le_two {w : ℕ} {z : ℝ} {p : ℕ}
+    (hp : p ∈ (envelopingPrimeProduct w z).primeFactors) : envelopingOmega w p ≤ 2 := by
+  have hwp : w < p := vdq_lf_gt hp
+  unfold envelopingOmega
+  rw [if_neg (by omega)]
+  split_ifs <;> omega
+
+/-- `h` at a prime is `omega / (p - omega)`. -/
+private theorem vdq_lf_Hpp {w : ℕ} {p : ℕ} (hp : p.Prime) :
+    envelopingH w p = (envelopingOmega w p : ℝ) / (p - envelopingOmega w p : ℕ) := by
+  unfold envelopingH
+  rw [if_pos hp.squarefree, hp.primeFactors, Finset.prod_singleton]
+
+private theorem vdq_lf_prod_ne (t : Finset ℕ) (hp : ∀ p ∈ t, p.Prime) :
+    (∏ p ∈ t, p) ≠ 0 :=
+  Finset.prod_ne_zero_iff.mpr (fun p hpt => (hp p hpt).ne_zero)
+
+/-- The lcm of two squarefree prime products is the product over the union. -/
+private theorem vdq_lf_lcm {u1 u2 : Finset ℕ} (h1 : ∀ p ∈ u1, p.Prime)
+    (h2 : ∀ p ∈ u2, p.Prime) :
+    Nat.lcm (∏ p ∈ u1, p) (∏ p ∈ u2, p) = ∏ p ∈ u1 ∪ u2, p := by
+  have hne1 : (∏ p ∈ u1, p) ≠ 0 := vdq_lf_prod_ne u1 h1
+  have hne2 : (∏ p ∈ u2, p) ≠ 0 := vdq_lf_prod_ne u2 h2
+  have hneU : (∏ p ∈ u1 ∪ u2, p) ≠ 0 :=
+    vdq_lf_prod_ne _ (fun p hpt => by
+      rcases Finset.mem_union.mp hpt with h | h
+      · exact h1 p h
+      · exact h2 p h)
+  refine Nat.eq_of_factorization_eq (Nat.lcm_ne_zero hne1 hne2) hneU (fun p => ?_)
+  rw [Nat.factorization_lcm hne1 hne2, Finsupp.sup_apply]
+  have hsingle : ∀ (u : Finset ℕ), (∀ q ∈ u, q.Prime) →
+      (∏ q ∈ u, q).factorization p = if p ∈ u then 1 else 0 := by
+    intro u hu
+    rw [Nat.factorization_prod_apply (g := fun x => x) (fun x hx => (hu x hx).ne_zero)]
+    rw [Finset.sum_congr rfl (fun q hq => by
+      rw [(hu q hq).factorization, Finsupp.single_apply])]
+    rw [Finset.sum_ite_eq' u p (fun _ => (1 : ℕ))]
+  rw [hsingle u1 h1, hsingle u2 h2, hsingle (u1 ∪ u2) (fun p hpt => by
+    rcases Finset.mem_union.mp hpt with h | h
+    · exact h1 p h
+    · exact h2 p h)]
+  by_cases h1p : p ∈ u1 <;> by_cases h2p : p ∈ u2 <;>
+    simp [h1p, h2p]
+
+/-- The local bound at one prime of `q`. -/
+private theorem vdq_lf_local {w : ℕ} (hw : 5 ≤ w) {z : ℝ} {p : ℕ}
+    (hp : p ∈ (envelopingPrimeProduct w z).primeFactors) :
+    envelopingH w p * envelopingH w p * |1 - 1 / envelopingH w p| +
+        envelopingH w p + envelopingH w p ≤
+      (21 / 5 : ℝ) * ((envelopingOmega w p : ℝ) / p) := by
+  have hpp : p.Prime := vdq_lf_prime hp
+  have hwp : w < p := vdq_lf_gt hp
+  have hp6 : (6 : ℝ) ≤ p := by exact_mod_cast (show 6 ≤ p by omega)
+  have hp0 : (0 : ℝ) < p := by linarith
+  have hom1 : (1 : ℝ) ≤ (envelopingOmega w p : ℝ) := by
+    exact_mod_cast vdq_lf_omega_pos hp
+  have hom2 : (envelopingOmega w p : ℝ) ≤ 2 := by
+    exact_mod_cast vdq_lf_omega_le_two hp
+  have hlep : envelopingOmega w p ≤ p := by
+    have : (6 : ℕ) ≤ p := by omega
+    have := vdq_lf_omega_le_two hp
+    omega
+  set a : ℝ := (envelopingOmega w p : ℝ) / p with hadef
+  have ha0 : 0 < a := by
+    rw [hadef]
+    positivity
+  have ha13 : a ≤ 1 / 3 := by
+    rw [hadef, div_le_div_iff₀ hp0 (by norm_num)]
+    nlinarith
+  have h1a : 0 < 1 - a := by linarith
+  have hane : (1 - a) ≠ 0 := ne_of_gt h1a
+  have hane2 : (1 - a) ^ 2 ≠ 0 := ne_of_gt (by positivity)
+  have hpne : (p : ℝ) ≠ 0 := ne_of_gt hp0
+  have hH : envelopingH w p = a / (1 - a) := by
+    rw [vdq_lf_Hpp hpp, hadef, Nat.cast_sub hlep]
+    field_simp
+  have hHpos : 0 < envelopingH w p := by
+    rw [hH]
+    positivity
+  have hinv : 1 / envelopingH w p = (1 - a) / a := by
+    rw [hH]
+    field_simp
+  have hane' : a ≠ 0 := ne_of_gt ha0
+  have habs : |1 - 1 / envelopingH w p| = (1 - 2 * a) / a := by
+    rw [hinv]
+    have h2a : 2 * a - 1 < 0 := by linarith
+    have heq : 1 - (1 - a) / a = (2 * a - 1) / a := by field_simp; ring
+    rw [heq, abs_of_neg (by rw [div_neg_iff]; right; exact ⟨by linarith, ha0⟩)]
+    field_simp
+    ring
+  rw [habs, hH]
+  have key : (a / (1 - a)) * (a / (1 - a)) * ((1 - 2 * a) / a) + a / (1 - a) + a / (1 - a)
+      = a * (3 - 4 * a) / (1 - a) ^ 2 := by
+    field_simp
+    ring
+  rw [key]
+  have hquad : 3 - 4 * a ≤ (15 / 4) * (1 - a) ^ 2 := by
+    have hprod : 0 ≤ (1 / 3 - a) * (3 / 5 - a) :=
+      mul_nonneg (by linarith) (by linarith)
+    nlinarith [hprod]
+  have hstep : a * (3 - 4 * a) / (1 - a) ^ 2 ≤ (15 / 4) * a := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith [hquad, ha0.le, sq_nonneg (1 - a)]
+  nlinarith [hstep, ha0.le]
+
+/-- The double subset sum over pairs covering the whole set is the product of the local
+sums over the three states of a prime. -/
+private theorem vdq_lf_pair (s : Finset ℕ) (f g : ℕ → ℝ) :
+    (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if t1 ∪ t2 = s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0))
+      = ∏ p ∈ s, (f p * f p * g p + f p + f p) := by
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih =>
+    have hinj : ∀ u v : Finset ℕ, u ⊆ s → v ⊆ s → (insert a u = insert a v ↔ u = v) := by
+      intro u v hu hv
+      constructor
+      · intro h
+        ext x
+        constructor
+        · intro hx
+          have hx' : x ∈ insert a v := by rw [← h]; exact Finset.mem_insert_of_mem hx
+          rcases Finset.mem_insert.mp hx' with h' | h'
+          · rw [h'] at hx; exact absurd (hu hx) ha
+          · exact h'
+        · intro hx
+          have hx' : x ∈ insert a u := by rw [h]; exact Finset.mem_insert_of_mem hx
+          rcases Finset.mem_insert.mp hx' with h' | h'
+          · rw [h'] at hx; exact absurd (hv hx) ha
+          · exact h'
+      · intro h; rw [h]
+    have hzero : ∀ t1 ∈ s.powerset, ∀ t2 ∈ s.powerset,
+        (if t1 ∪ t2 = insert a s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0) = 0 := by
+      intro t1 ht1 t2 ht2
+      have h1 : t1 ⊆ s := Finset.mem_powerset.mp ht1
+      have h2 : t2 ⊆ s := Finset.mem_powerset.mp ht2
+      rw [if_neg]
+      intro h
+      have hmem : a ∈ t1 ∪ t2 := by rw [h]; exact Finset.mem_insert_self a s
+      rcases Finset.mem_union.mp hmem with h' | h'
+      · exact ha (h1 h')
+      · exact ha (h2 h')
+    have hsecond : ∀ t1 ∈ s.powerset, ∀ t2 ∈ s.powerset,
+        (if t1 ∪ insert a t2 = insert a s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ insert a t2, f p) * (∏ p ∈ t1 ∩ insert a t2, g p) else 0)
+        = f a * (if t1 ∪ t2 = s then
+            (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0) := by
+      intro t1 ht1 t2 ht2
+      have h1 : t1 ⊆ s := Finset.mem_powerset.mp ht1
+      have h2 : t2 ⊆ s := Finset.mem_powerset.mp ht2
+      have h1u : t1 ∪ t2 ⊆ s := Finset.union_subset h1 h2
+      have hcond : (t1 ∪ insert a t2 = insert a s) ↔ (t1 ∪ t2 = s) := by
+        rw [Finset.union_insert]
+        exact hinj (t1 ∪ t2) s h1u (Finset.Subset.refl s)
+      have hana : a ∉ t1 := fun h => ha (h1 h)
+      have hana2 : a ∉ t2 := fun h => ha (h2 h)
+      have hpi : t1 ∩ insert a t2 = t1 ∩ t2 := Finset.inter_insert_of_notMem hana
+      have hpr : ∏ p ∈ insert a t2, f p = f a * ∏ p ∈ t2, f p := Finset.prod_insert hana2
+      by_cases hc : t1 ∪ t2 = s
+      · rw [if_pos (hcond.mpr hc), if_pos hc, hpi, hpr]; ring
+      · rw [if_neg (fun h => hc (hcond.mp h)), if_neg hc, mul_zero]
+    have hfirst : ∀ t1 ∈ s.powerset, ∀ t2 ∈ s.powerset,
+        (if insert a t1 ∪ t2 = insert a s then
+          (∏ p ∈ insert a t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ insert a t1 ∩ t2, g p) else 0)
+        = f a * (if t1 ∪ t2 = s then
+            (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0) := by
+      intro t1 ht1 t2 ht2
+      have h1 : t1 ⊆ s := Finset.mem_powerset.mp ht1
+      have h2 : t2 ⊆ s := Finset.mem_powerset.mp ht2
+      have h1u : t1 ∪ t2 ⊆ s := Finset.union_subset h1 h2
+      have hcond : (insert a t1 ∪ t2 = insert a s) ↔ (t1 ∪ t2 = s) := by
+        rw [Finset.insert_union]
+        exact hinj (t1 ∪ t2) s h1u (Finset.Subset.refl s)
+      have hana : a ∉ t1 := fun h => ha (h1 h)
+      have hana2 : a ∉ t2 := fun h => ha (h2 h)
+      have hpi : insert a t1 ∩ t2 = t1 ∩ t2 := by
+        rw [Finset.inter_comm (insert a t1) t2, Finset.inter_insert_of_notMem hana2,
+          Finset.inter_comm t2 t1]
+      have hpr : ∏ p ∈ insert a t1, f p = f a * ∏ p ∈ t1, f p := Finset.prod_insert hana
+      by_cases hc : t1 ∪ t2 = s
+      · rw [if_pos (hcond.mpr hc), if_pos hc, hpi, hpr]; ring
+      · rw [if_neg (fun h => hc (hcond.mp h)), if_neg hc, mul_zero]
+    have hboth : ∀ t1 ∈ s.powerset, ∀ t2 ∈ s.powerset,
+        (if insert a t1 ∪ insert a t2 = insert a s then
+          (∏ p ∈ insert a t1, f p) * (∏ p ∈ insert a t2, f p) *
+            (∏ p ∈ insert a t1 ∩ insert a t2, g p) else 0)
+        = (f a * f a * g a) * (if t1 ∪ t2 = s then
+            (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0) := by
+      intro t1 ht1 t2 ht2
+      have h1 : t1 ⊆ s := Finset.mem_powerset.mp ht1
+      have h2 : t2 ⊆ s := Finset.mem_powerset.mp ht2
+      have h1u : t1 ∪ t2 ⊆ s := Finset.union_subset h1 h2
+      have hana : a ∉ t1 := fun h => ha (h1 h)
+      have hana2 : a ∉ t2 := fun h => ha (h2 h)
+      have hun : insert a t1 ∪ insert a t2 = insert a (t1 ∪ t2) := by
+        rw [Finset.insert_union, Finset.union_insert, Finset.insert_idem]
+      have hcond : (insert a t1 ∪ insert a t2 = insert a s) ↔ (t1 ∪ t2 = s) := by
+        rw [hun]
+        exact hinj (t1 ∪ t2) s h1u (Finset.Subset.refl s)
+      have hpi : insert a t1 ∩ insert a t2 = insert a (t1 ∩ t2) := by
+        ext x
+        simp only [Finset.mem_inter, Finset.mem_insert]
+        constructor
+        · rintro ⟨hx1, hx2⟩
+          rcases hx1 with rfl | hx1
+          · exact Or.inl rfl
+          rcases hx2 with hx2 | hx2
+          · rw [hx2] at hx1; exact absurd hx1 hana
+          · exact Or.inr ⟨hx1, hx2⟩
+        · rintro (rfl | ⟨hx1, hx2⟩)
+          · exact ⟨Or.inl rfl, Or.inl rfl⟩
+          · exact ⟨Or.inr hx1, Or.inr hx2⟩
+      have hp1 : ∏ p ∈ insert a t1, f p = f a * ∏ p ∈ t1, f p := Finset.prod_insert hana
+      have hp2 : ∏ p ∈ insert a t2, f p = f a * ∏ p ∈ t2, f p := Finset.prod_insert hana2
+      have hpg : ∏ p ∈ insert a (t1 ∩ t2), g p = g a * ∏ p ∈ t1 ∩ t2, g p := by
+        exact Finset.prod_insert (fun h => ha (h1 (Finset.mem_inter.mp h).1))
+      by_cases hc : t1 ∪ t2 = s
+      · rw [if_pos (hcond.mpr hc), if_pos hc, hpi, hp1, hp2, hpg]; ring
+      · rw [if_neg (fun h => hc (hcond.mp h)), if_neg hc, mul_zero]
+    have hinner1 : ∀ t1 : Finset ℕ, (∑ t2 ∈ (insert a s).powerset,
+        (if t1 ∪ t2 = insert a s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0))
+        = ∑ t2 ∈ s.powerset,
+          ((if t1 ∪ t2 = insert a s then
+              (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0)
+            + (if t1 ∪ insert a t2 = insert a s then
+              (∏ p ∈ t1, f p) * (∏ p ∈ insert a t2, f p) * (∏ p ∈ t1 ∩ insert a t2, g p)
+              else 0)) :=
+      fun t1 => by rw [Finset.sum_powerset_insert ha, Finset.sum_add_distrib]
+    rw [Finset.sum_powerset_insert ha]
+    simp only [hinner1, Finset.sum_add_distrib]
+    have e1 : (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if t1 ∪ t2 = insert a s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0)) = 0 := by
+      refine Finset.sum_eq_zero (fun t1 ht1 => ?_)
+      exact Finset.sum_eq_zero (fun t2 ht2 => hzero t1 ht1 t2 ht2)
+    have e2 : (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if t1 ∪ insert a t2 = insert a s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ insert a t2, f p) * (∏ p ∈ t1 ∩ insert a t2, g p) else 0))
+        = f a * (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if t1 ∪ t2 = s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun t1 ht1 => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun t2 ht2 => hsecond t1 ht1 t2 ht2)
+    have e3 : (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if insert a t1 ∪ t2 = insert a s then
+          (∏ p ∈ insert a t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ insert a t1 ∩ t2, g p) else 0))
+        = f a * (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if t1 ∪ t2 = s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun t1 ht1 => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun t2 ht2 => hfirst t1 ht1 t2 ht2)
+    have e4 : (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if insert a t1 ∪ insert a t2 = insert a s then
+          (∏ p ∈ insert a t1, f p) * (∏ p ∈ insert a t2, f p) *
+            (∏ p ∈ insert a t1 ∩ insert a t2, g p) else 0))
+        = (f a * f a * g a) * (∑ t1 ∈ s.powerset, ∑ t2 ∈ s.powerset,
+        (if t1 ∪ t2 = s then
+          (∏ p ∈ t1, f p) * (∏ p ∈ t2, f p) * (∏ p ∈ t1 ∩ t2, g p) else 0)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun t1 ht1 => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun t2 ht2 => hboth t1 ht1 t2 ht2)
+    rw [e1, e2, e3, e4, ih, Finset.prod_insert ha]
+    ring
+
 /-- LEAF: Proposition 4.1 v, page 16, the local factor of w_q sharp at the primes of q, as
 in reference 18 formula 4.1.18, class MEDIUM. The kernel of the diagonalization in absolute
 value, summed over pairs a, b of divisors of q with lcm a b equal to q, is multiplicative in
@@ -53,7 +342,71 @@ theorem vdq_local_factor {w : ℕ} (hw : 5 ≤ w) {z : ℝ} {q : ℕ}
             |∏ p ∈ (Nat.gcd a b).primeFactors, (1 - 1 / envelopingH w p)|
         else 0) ≤
       (21 / 5 : ℝ) ^ q.primeFactors.card * envelopingDensity w q := by
-  sorry
+  have hsq : Squarefree q := (enveloping_divisor_support (J := 5) hw hq).1
+  have hP0 : envelopingPrimeProduct w z ≠ 0 := envelopingPrimeProduct_ne_zero w z
+  have hQsub : q.primeFactors ⊆ (envelopingPrimeProduct w z).primeFactors :=
+    Nat.primeFactors_mono hq hP0
+  have hterm : ∀ t1 ∈ q.primeFactors.powerset, ∀ t2 ∈ q.primeFactors.powerset,
+      (if Nat.lcm (∏ p ∈ t1, p) (∏ p ∈ t2, p) = q then
+          envelopingH w (∏ p ∈ t1, p) * envelopingH w (∏ p ∈ t2, p) *
+            |∏ p ∈ (Nat.gcd (∏ p ∈ t1, p) (∏ p ∈ t2, p)).primeFactors,
+                (1 - 1 / envelopingH w p)|
+        else 0)
+      = if t1 ∪ t2 = q.primeFactors then
+          (∏ p ∈ t1, envelopingH w p) * (∏ p ∈ t2, envelopingH w p) *
+            (∏ p ∈ t1 ∩ t2, |1 - 1 / envelopingH w p|) else 0 := by
+    intro t1 ht1 t2 ht2
+    have h1 : t1 ⊆ q.primeFactors := Finset.mem_powerset.mp ht1
+    have h2 : t2 ⊆ q.primeFactors := Finset.mem_powerset.mp ht2
+    have hpr1 : ∀ p ∈ t1, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors (h1 hp)
+    have hpr2 : ∀ p ∈ t2, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors (h2 hp)
+    have hprU : ∀ p ∈ t1 ∪ t2, p.Prime := fun p hp =>
+      (Finset.mem_union.mp hp).elim (hpr1 p) (hpr2 p)
+    have hne1 : (∏ p ∈ t1, p) ≠ 0 := vdq_lf_prod_ne t1 hpr1
+    have hne2 : (∏ p ∈ t2, p) ≠ 0 := vdq_lf_prod_ne t2 hpr2
+    have hlcm : Nat.lcm (∏ p ∈ t1, p) (∏ p ∈ t2, p) = ∏ p ∈ t1 ∪ t2, p :=
+      vdq_lf_lcm hpr1 hpr2
+    have hQprod : (∏ p ∈ q.primeFactors, p) = q := Nat.prod_primeFactors_of_squarefree hsq
+    have hcond : (Nat.lcm (∏ p ∈ t1, p) (∏ p ∈ t2, p) = q) ↔ (t1 ∪ t2 = q.primeFactors) := by
+      rw [hlcm]
+      constructor
+      · intro h
+        have hpf := congrArg Nat.primeFactors h
+        rw [Nat.primeFactors_prod hprU] at hpf
+        exact hpf
+      · intro h
+        rw [h, hQprod]
+    have hH1 : envelopingH w (∏ p ∈ t1, p) = ∏ p ∈ t1, envelopingH w p := by
+      rw [sel_h_prod w hsq h1]
+      exact Finset.prod_congr rfl (fun p hp => (vdq_lf_Hpp (hpr1 p hp)).symm)
+    have hH2 : envelopingH w (∏ p ∈ t2, p) = ∏ p ∈ t2, envelopingH w p := by
+      rw [sel_h_prod w hsq h2]
+      exact Finset.prod_congr rfl (fun p hp => (vdq_lf_Hpp (hpr2 p hp)).symm)
+    have habs : |∏ p ∈ (Nat.gcd (∏ p ∈ t1, p) (∏ p ∈ t2, p)).primeFactors,
+        (1 - 1 / envelopingH w p)| = ∏ p ∈ t1 ∩ t2, |1 - 1 / envelopingH w p| := by
+      rw [Nat.primeFactors_gcd hne1 hne2, Nat.primeFactors_prod hpr1,
+        Nat.primeFactors_prod hpr2, Finset.abs_prod]
+    by_cases hc : t1 ∪ t2 = q.primeFactors
+    · rw [if_pos (hcond.mpr hc), if_pos hc, hH1, hH2, habs]
+    · rw [if_neg (fun h => hc (hcond.mp h)), if_neg hc]
+  simp only [sel_sum_divisors hsq]
+  rw [Finset.sum_congr rfl (fun t1 h1 => Finset.sum_congr rfl (fun t2 h2 => hterm t1 h1 t2 h2))]
+  rw [vdq_lf_pair q.primeFactors (fun p => envelopingH w p)
+    (fun p => |1 - 1 / envelopingH w p|)]
+  have hR : (21 / 5 : ℝ) ^ q.primeFactors.card * envelopingDensity w q
+      = ∏ p ∈ q.primeFactors, ((21 / 5 : ℝ) * ((envelopingOmega w p : ℝ) / p)) := by
+    rw [envelopingDensity, Finset.prod_mul_distrib, Finset.prod_const]
+  rw [hR]
+  apply Finset.prod_le_prod₀
+  · intro p _
+    have h1 := envelopingH_nonneg w p
+    have h2 : 0 ≤ |1 - 1 / envelopingH w p| := abs_nonneg _
+    have h3 : 0 ≤ envelopingH w p * envelopingH w p * |1 - 1 / envelopingH w p| :=
+      mul_nonneg (mul_nonneg h1 h1) h2
+    linarith
+  · intro p hp
+    exact vdq_lf_local hw (hQsub hp)
+
 
 /-- Page 15: the diagonal mass of h over n dividing P of z with n at most z is at most G 1
 of z, since each such n is one of the delta in the sum defining G 1 of z. -/
