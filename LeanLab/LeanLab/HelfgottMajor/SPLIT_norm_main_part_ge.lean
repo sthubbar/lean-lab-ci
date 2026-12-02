@@ -4133,16 +4133,1441 @@ theorem norm_main_part_grid_ge (k : ℕ) (hk : k ≤ 4) (y : ℝ) (hy : y = 3 / 
       simp only [hb]
       exact norm_ge_of_re_im_neg _ grid_4_neg.1 (by linarith only [grid_4_neg.2])
 
-/-- LEAF: the main part is `2`-Lipschitz on each piece, the interpolation step of
+
+/-! ### The Lipschitz leaf `norm_main_part_sub_le`
+
+The mean value bound `‖M(a) - M(b)‖ ≤ 2 ‖a - b‖` on each piece.  With `u = σ + y i`,
+`M(u) = ((σ - 1) + y i) ∑_{n ≤ 10} n^{-σ} e^{-i y log n} + 10^{1-σ} e^{-i y log 10}` in real
+coordinates, so for fixed `y = ±3/2` the map `σ ↦ M(σ + y i)` is a differentiable curve `ℝ → ℂ`
+whose derivative is bounded by `2` on `1 ≤ σ ≤ 6/5`: every summand is evaluated with the
+`n^{-σ}`, `cos`, `sin` and `log` intervals already proved above, and the `y = -3/2` piece is
+obtained from the `y = 3/2` piece by complex conjugation (`M(conj u) = conj (M u)`).
+-/
+
+/-- `1/n^u` as a real factor times a unit complex number. -/
+private lemma cpow_inv_eq (n : ℕ) (hn : 1 ≤ n) (σ y : ℝ) :
+    (1:ℂ)/(n:ℂ)^((σ:ℂ) + y*Complex.I) =
+      ((((n:ℝ)^(-σ) : ℝ)) : ℂ) *
+        (((Real.cos (y * Real.log n) : ℝ) : ℂ) - ((Real.sin (y * Real.log n) : ℝ) : ℂ) * Complex.I) := by
+  apply Complex.ext
+  · rw [cpow_inv_re n hn σ y]
+    simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
+      Complex.I_im, mul_zero, sub_zero, zero_mul]
+  · rw [cpow_inv_im n hn σ y]
+    simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, zero_sub]
+    ring
+
+/-- `10^{1-u}` in real form. -/
+private lemma cpow_T_eq (σ y : ℝ) :
+    (((10:ℝ)) : ℂ)^(1 - ((σ:ℂ) + y*Complex.I)) =
+      ((((10:ℝ)^(1 - σ) : ℝ)) : ℂ) *
+        (((Real.cos (y * Real.log 10) : ℝ) : ℂ) - ((Real.sin (y * Real.log 10) : ℝ) : ℂ) * Complex.I) := by
+  have hsp : (1 - ((σ:ℂ) + y*Complex.I)) = (((1 - σ) : ℝ) : ℂ) + (((-y : ℝ)) : ℂ) * Complex.I := by
+    push_cast; ring
+  apply Complex.ext
+  · rw [hsp, cpow_re_real 10 (by norm_num) (1 - σ) (-y)]
+    have harg : (-y * Real.log 10 : ℝ) = -(y * Real.log 10) := by ring
+    rw [harg, Real.cos_neg]
+    simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
+      Complex.I_im, mul_zero, sub_zero, zero_mul]
+  · rw [hsp, cpow_im_real 10 (by norm_num) (1 - σ) (-y)]
+    have harg : (-y * Real.log 10 : ℝ) = -(y * Real.log 10) := by ring
+    rw [harg, Real.sin_neg]
+    simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, zero_sub]
+    ring
+
+/-- The main part equals the explicit differentiable function of `u.re`. -/
+private lemma M_eq_F (u : ℂ) :
+    ((u - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^u) + ((((10:ℝ)) : ℂ)^(1 - u))) =
+      ((((u.re : ℝ) - 1) : ℂ) + ((u.im : ℝ) : ℂ) * Complex.I) *
+        (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(u.re * Real.log n)) : ℝ) : ℂ) *
+          (((Real.cos (u.im * Real.log n) : ℝ) : ℂ) -
+            ((Real.sin (u.im * Real.log n) : ℝ) : ℂ) * Complex.I))
+      + ((Real.exp ((1 - u.re) * Real.log 10) : ℝ) : ℂ) *
+          (((Real.cos (u.im * Real.log 10) : ℝ) : ℂ) -
+            ((Real.sin (u.im * Real.log 10) : ℝ) : ℂ) * Complex.I) := by
+  have hcoef : u - 1 = (((u.re : ℝ) - 1 : ℝ) : ℂ) + ((u.im : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [Complex.sub_re, Complex.sub_im]
+  have hsum : (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^u) =
+      ∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(u.re * Real.log n)) : ℝ) : ℂ) *
+        (((Real.cos (u.im * Real.log n) : ℝ) : ℂ) -
+          ((Real.sin (u.im * Real.log n) : ℝ) : ℂ) * Complex.I) := by
+    refine Finset.sum_congr rfl (fun n hn => ?_)
+    have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
+    have hpos : (0:ℝ) < n := by exact_mod_cast hn1
+    conv_lhs => rw [show u = ((u.re:ℝ):ℂ) + ((u.im:ℝ):ℂ)*Complex.I from (Complex.re_add_im u).symm]
+    rw [cpow_inv_eq n hn1 u.re u.im, Real.rpow_def_of_pos hpos]
+    ring_nf
+  have hT : ((((10:ℝ)) : ℂ)^(1 - u)) =
+      ((Real.exp ((1 - u.re) * Real.log 10) : ℝ) : ℂ) *
+        (((Real.cos (u.im * Real.log 10) : ℝ) : ℂ) -
+          ((Real.sin (u.im * Real.log 10) : ℝ) : ℂ) * Complex.I) := by
+    conv_lhs => rw [show u = ((u.re:ℝ):ℂ) + ((u.im:ℝ):ℂ)*Complex.I from (Complex.re_add_im u).symm]
+    rw [cpow_T_eq u.re u.im, Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 10)]
+    ring_nf
+  rw [hcoef, hsum, hT]
+  push_cast
+  ring
+
+
+/-- `d/dx exp(-x log n)`. -/
+private lemma hasDerivAt_expneg (n : ℕ) (x : ℝ) :
+    HasDerivAt (fun t : ℝ => ((Real.exp (-(t * Real.log n)) : ℝ) : ℂ))
+      (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) x := by
+  have h2 : HasDerivAt (fun t : ℝ => -(t * Real.log n)) (-(Real.log n)) x := by
+    have h := (hasDerivAt_id x).neg.mul_const (Real.log n)
+    simpa using h
+  have h3 := (Real.hasDerivAt_exp (-(x * Real.log n))).comp x h2
+  have h4 : HasDerivAt (fun t : ℝ => ((Real.exp (-(t * Real.log n)) : ℝ) : ℂ))
+      (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) x := by
+    have h5 := h3.ofReal_comp
+    simpa [mul_comm, mul_left_comm, mul_assoc] using h5
+  exact h4
+
+/-- One summand of the term sum, differentiated. -/
+private lemma hasDerivAt_phi (n : ℕ) (y x : ℝ) :
+    HasDerivAt (fun t : ℝ => ((Real.exp (-(t * Real.log n)) : ℝ) : ℂ) *
+        (((Real.cos (y * Real.log n) : ℝ) : ℂ) - ((Real.sin (y * Real.log n) : ℝ) : ℂ) * Complex.I))
+      ((((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) *
+        (((Real.cos (y * Real.log n) : ℝ) : ℂ) - ((Real.sin (y * Real.log n) : ℝ) : ℂ) * Complex.I)) x :=
+  (hasDerivAt_expneg n x).mul_const _
+
+/-- The term sum, differentiated. -/
+private lemma hasDerivAt_Phi (y x : ℝ) :
+    HasDerivAt (fun t : ℝ => ∑ n ∈ Finset.Icc (1:ℕ) 10,
+        ((Real.exp (-(t * Real.log n)) : ℝ) : ℂ) *
+          (((Real.cos (y * Real.log n) : ℝ) : ℂ) - ((Real.sin (y * Real.log n) : ℝ) : ℂ) * Complex.I))
+      (∑ n ∈ Finset.Icc (1:ℕ) 10,
+        (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) *
+          (((Real.cos (y * Real.log n) : ℝ) : ℂ) - ((Real.sin (y * Real.log n) : ℝ) : ℂ) * Complex.I)) x := by
+  exact HasDerivAt.fun_sum (fun n (_ : n ∈ Finset.Icc (1:ℕ) 10) => hasDerivAt_phi n y x)
+
+/-- The coefficient `(x - 1) + y i`, differentiated. -/
+private lemma hasDerivAt_coef (y x : ℝ) :
+    HasDerivAt (fun t : ℝ => ((t : ℂ) - 1) + ((y:ℝ):ℂ) * Complex.I) 1 x := by
+  have h : HasDerivAt (fun t : ℝ => ((t:ℝ):ℂ)) 1 x := by
+    simpa using (hasDerivAt_id x).ofReal_comp
+  simpa using h.sub_const 1 |>.add_const (((y:ℝ):ℂ) * Complex.I)
+
+/-- The `10^{1-x}` term, differentiated. -/
+private lemma hasDerivAt_T (y x : ℝ) :
+    HasDerivAt (fun t : ℝ => ((Real.exp ((1 - t) * Real.log 10) : ℝ) : ℂ) *
+        (((Real.cos (y * Real.log 10) : ℝ) : ℂ) - ((Real.sin (y * Real.log 10) : ℝ) : ℂ) * Complex.I))
+      ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) *
+        (((Real.cos (y * Real.log 10) : ℝ) : ℂ) - ((Real.sin (y * Real.log 10) : ℝ) : ℂ) * Complex.I)) x := by
+  have h2 : HasDerivAt (fun t : ℝ => (1 - t) * Real.log 10) (-(Real.log 10)) x := by
+    have h3 : HasDerivAt (fun t : ℝ => 1 - t) (-1) x := by
+      simpa using (hasDerivAt_id x).const_sub 1
+    have h4 := h3.mul_const (Real.log 10)
+    simpa using h4
+  have h3 := (Real.hasDerivAt_exp ((1 - x) * Real.log 10)).comp x h2
+  have h5 := h3.ofReal_comp
+  have h6 : HasDerivAt (fun t : ℝ => ((Real.exp ((1 - t) * Real.log 10) : ℝ) : ℂ))
+      (((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) x := by
+    simpa [mul_comm, mul_left_comm, mul_assoc] using h5
+  exact h6.mul_const _
+
+
+/-- Derivative of the value function at `x`, in pointwise-multiplication form. -/
+private lemma hasDerivAt_Fpi (x : ℝ) :
+    HasDerivAt (((fun t : ℝ => (((t : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I)) *
+        (fun t : ℝ => ∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(t * Real.log n)) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))) +
+        (fun t : ℝ => ((Real.exp ((1 - t) * Real.log 10) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I)))
+      (1 * (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))
+        + (((x : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I) *
+          (∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) *
+            (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) -
+              ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))
+        + ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))) x :=
+  ((hasDerivAt_coef (3/2) x).mul (hasDerivAt_Phi (3/2) x)).add (hasDerivAt_T (3/2) x)
+
+private lemma mul_bounds_nonneg_pos (p c pl pu cl cu : ℝ) (hp1 : pl ≤ p) (hp2 : p ≤ pu) (hpl : 0 ≤ pl)
+    (hc1 : cl ≤ c) (hc2 : c ≤ cu) (hcl : 0 ≤ cl) : pl * cl ≤ p * c ∧ p * c ≤ pu * cu := by
+  have hpu : 0 ≤ pu := le_trans hpl (le_trans hp1 hp2)
+  constructor
+  · have h1 : pl * cl ≤ pl * c := mul_le_mul_of_nonneg_left hc1 hpl
+    have h2 : pl * c ≤ p * c := mul_le_mul_of_nonneg_right hp1 (le_trans hcl hc1)
+    linarith
+  · have h1 : p * c ≤ pu * c := mul_le_mul_of_nonneg_right hp2 (le_trans hcl hc1)
+    have h2 : pu * c ≤ pu * cu := mul_le_mul_of_nonneg_left hc2 hpu
+    linarith
+
+private lemma mul_bounds_nonneg_neg (p c pl pu cl cu : ℝ) (hp1 : pl ≤ p) (hp2 : p ≤ pu) (hpl : 0 ≤ pl)
+    (hc1 : cl ≤ c) (hc2 : c ≤ cu) (hcu : cu ≤ 0) : pu * cl ≤ p * c ∧ p * c ≤ pl * cu := by
+  have hpu : 0 ≤ pu := le_trans hpl (le_trans hp1 hp2)
+  constructor
+  · have h1 : pu * cl ≤ pu * c := mul_le_mul_of_nonneg_left hc1 hpu
+    have h2 : pu * c ≤ p * c := mul_le_mul_of_nonpos_right hp2 (le_trans hc2 hcu)
+    linarith
+  · have h1 : p * c ≤ pl * c := mul_le_mul_of_nonpos_right hp1 (le_trans hc2 hcu)
+    have h2 : pl * c ≤ pl * cu := mul_le_mul_of_nonneg_left hc2 hpl
+    linarith
+
+
+private lemma P0_bounds (x : ℝ) (h1 : 1 ≤ x) (h2 : x ≤ 6/5) :
+    (15137/50000 : ℝ) ≤ ∑ n ∈ Finset.Icc (1:ℕ) 10,
+      Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n) ∧
+    (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n)) ≤ (12427/20000 : ℝ) := by
+  have hIcc : (Finset.Icc (1:ℕ) 10) = ({1,2,3,4,5,6,7,8,9,10} : Finset ℕ) := by
+    ext x; simp [Finset.mem_Icc]; omega
+  rw [hIcc]
+  norm_num [Finset.sum_insert]
+  have t1 : (1 : ℝ) ≤ Real.exp (-(x * Real.log 1)) * Real.cos ((3/2) * Real.log 1) ∧ Real.exp (-(x * Real.log 1)) * Real.cos ((3/2) * Real.log 1) ≤ (1 : ℝ) := by
+    simp [Real.log_one]
+  have t2 : (11001/50000 : ℝ) ≤ Real.exp (-(x * Real.log 2)) * Real.cos ((3/2) * Real.log 2) ∧ Real.exp (-(x * Real.log 2)) * Real.cos ((3/2) * Real.log 2) ≤ (12687/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 2)) = (2:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2)]; ring
+    rw [he]
+    have hp1 : (2:ℝ)^(-(6/5 : ℝ)) ≤ (2:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (2:ℝ)^(-x) ≤ (2:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_2_4).1
+    have hpu := (p_bounds_2_0).2
+    have hp : (217637/500000 : ℝ) ≤ (2:ℝ)^(-x) ∧ (2:ℝ)^(-x) ≤ (1/2 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_2
+    have hc' : (505479/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 2) ∧
+        Real.cos ((3/2) * Real.log 2) ≤ (507479/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((2:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 2))
+      (217637/500000 : ℝ) (1/2 : ℝ) (505479/1000000 : ℝ) (507479/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t3 : (-2601/100000 : ℝ) ≤ Real.exp (-(x * Real.log 3)) * Real.cos ((3/2) * Real.log 3) ∧ Real.exp (-(x * Real.log 3)) * Real.cos ((3/2) * Real.log 3) ≤ (-1017/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 3)) = (3:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 3)]; ring
+    rw [he]
+    have hp1 : (3:ℝ)^(-(6/5 : ℝ)) ≤ (3:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (3:ℝ)^(-x) ≤ (3:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_3_4).1
+    have hpu := (p_bounds_3_0).2
+    have hp : (13379/50000 : ℝ) ≤ (3:ℝ)^(-x) ∧ (3:ℝ)^(-x) ≤ (166667/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_3
+    have hc' : (-78027/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 3) ∧
+        Real.cos ((3/2) * Real.log 3) ≤ (-76027/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((3:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 3))
+      (13379/50000 : ℝ) (166667/500000 : ℝ) (-78027/1000000 : ℝ) (-76027/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t4 : (-12199/100000 : ℝ) ≤ Real.exp (-(x * Real.log 4)) * Real.cos ((3/2) * Real.log 4) ∧ Real.exp (-(x * Real.log 4)) * Real.cos ((3/2) * Real.log 4) ≤ (-9207/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 4)) = (4:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 4)]; ring
+    rw [he]
+    have hp1 : (4:ℝ)^(-(6/5 : ℝ)) ≤ (4:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (4:ℝ)^(-x) ≤ (4:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_4_4).1
+    have hpu := (p_bounds_4_0).2
+    have hp : (23683/125000 : ℝ) ≤ (4:ℝ)^(-x) ∧ (4:ℝ)^(-x) ≤ (1/4 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_4
+    have hc' : (-243979/500000 : ℝ) ≤ Real.cos ((3/2) * Real.log 4) ∧
+        Real.cos ((3/2) * Real.log 4) ≤ (-242979/500000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((4:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 4))
+      (23683/125000 : ℝ) (1/4 : ℝ) (-243979/500000 : ℝ) (-242979/500000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t5 : (-14957/100000 : ℝ) ≤ Real.exp (-(x * Real.log 5)) * Real.cos ((3/2) * Real.log 5) ∧ Real.exp (-(x * Real.log 5)) * Real.cos ((3/2) * Real.log 5) ≤ (-10811/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 5)) = (5:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 5)]; ring
+    rw [he]
+    have hp1 : (5:ℝ)^(-(6/5 : ℝ)) ≤ (5:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (5:ℝ)^(-x) ≤ (5:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_5_4).1
+    have hpu := (p_bounds_5_0).2
+    have hp : (28991/200000 : ℝ) ≤ (5:ℝ)^(-x) ∧ (5:ℝ)^(-x) ≤ (1/5 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_5
+    have hc' : (-186961/250000 : ℝ) ≤ Real.cos ((3/2) * Real.log 5) ∧
+        Real.cos ((3/2) * Real.log 5) ≤ (-186461/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((5:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 5))
+      (28991/200000 : ℝ) (1/5 : ℝ) (-186961/250000 : ℝ) (-186461/250000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t6 : (-3749/25000 : ℝ) ≤ Real.exp (-(x * Real.log 6)) * Real.cos ((3/2) * Real.log 6) ∧ Real.exp (-(x * Real.log 6)) * Real.cos ((3/2) * Real.log 6) ≤ (-2091/20000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 6)) = (6:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 6)]; ring
+    rw [he]
+    have hp1 : (6:ℝ)^(-(6/5 : ℝ)) ≤ (6:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (6:ℝ)^(-x) ≤ (6:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_6_4).1
+    have hpu := (p_bounds_6_0).2
+    have hp : (116471/1000000 : ℝ) ≤ (6:ℝ)^(-x) ∧ (6:ℝ)^(-x) ≤ (166667/1000000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_6
+    have hc' : (-899703/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 6) ∧
+        Real.cos ((3/2) * Real.log 6) ≤ (-897703/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((6:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 6))
+      (116471/1000000 : ℝ) (166667/1000000 : ℝ) (-899703/1000000 : ℝ) (-897703/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t7 : (-13947/100000 : ℝ) ≤ Real.exp (-(x * Real.log 7)) * Real.cos ((3/2) * Real.log 7) ∧ Real.exp (-(x * Real.log 7)) * Real.cos ((3/2) * Real.log 7) ≤ (-9431/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 7)) = (7:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 7)]; ring
+    rw [he]
+    have hp1 : (7:ℝ)^(-(6/5 : ℝ)) ≤ (7:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (7:ℝ)^(-x) ≤ (7:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_7_4).1
+    have hpu := (p_bounds_7_0).2
+    have hp : (96801/1000000 : ℝ) ≤ (7:ℝ)^(-x) ∧ (7:ℝ)^(-x) ≤ (71429/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_7
+    have hc' : (-244071/250000 : ℝ) ≤ Real.cos ((3/2) * Real.log 7) ∧
+        Real.cos ((3/2) * Real.log 7) ≤ (-243571/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((7:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 7))
+      (96801/1000000 : ℝ) (71429/500000 : ℝ) (-244071/250000 : ℝ) (-243571/250000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t8 : (-1251/10000 : ℝ) ≤ Real.exp (-(x * Real.log 8)) * Real.cos ((3/2) * Real.log 8) ∧ Real.exp (-(x * Real.log 8)) * Real.cos ((3/2) * Real.log 8) ≤ (-2059/25000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 8)) = (8:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 8)]; ring
+    rw [he]
+    have hp1 : (8:ℝ)^(-(6/5 : ℝ)) ≤ (8:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (8:ℝ)^(-x) ≤ (8:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_8_4).1
+    have hpu := (p_bounds_8_0).2
+    have hp : (82469/1000000 : ℝ) ≤ (8:ℝ)^(-x) ∧ (8:ℝ)^(-x) ≤ (1/8 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_8
+    have hc' : (-1000747/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 8) ∧
+        Real.cos ((3/2) * Real.log 8) ≤ (-998747/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((8:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 8))
+      (82469/1000000 : ℝ) (1/8 : ℝ) (-1000747/1000000 : ℝ) (-998747/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t9 : (-10991/100000 : ℝ) ≤ Real.exp (-(x * Real.log 9)) * Real.cos ((3/2) * Real.log 9) ∧ Real.exp (-(x * Real.log 9)) * Real.cos ((3/2) * Real.log 9) ≤ (-7067/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 9)) = (9:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 9)]; ring
+    rw [he]
+    have hp1 : (9:ℝ)^(-(6/5 : ℝ)) ≤ (9:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (9:ℝ)^(-x) ≤ (9:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_9_4).1
+    have hpu := (p_bounds_9_0).2
+    have hp : (71599/1000000 : ℝ) ≤ (9:ℝ)^(-x) ∧ (9:ℝ)^(-x) ≤ (13889/125000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_9
+    have hc' : (-989133/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 9) ∧
+        Real.cos ((3/2) * Real.log 9) ≤ (-987133/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((9:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 9))
+      (71599/1000000 : ℝ) (13889/125000 : ℝ) (-989133/1000000 : ℝ) (-987133/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t10 : (-9527/100000 : ℝ) ≤ Real.exp (-(x * Real.log 10)) * Real.cos ((3/2) * Real.log 10) ∧ Real.exp (-(x * Real.log 10)) * Real.cos ((3/2) * Real.log 10) ≤ (-2999/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 10)) = (10:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 10)]; ring
+    rw [he]
+    have hp1 : (10:ℝ)^(-(6/5 : ℝ)) ≤ (10:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (10:ℝ)^(-x) ≤ (10:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_10_4).1
+    have hpu := (p_bounds_10_0).2
+    have hp : (12619/200000 : ℝ) ≤ (10:ℝ)^(-x) ∧ (10:ℝ)^(-x) ≤ (1/10 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := cos_bounds_10
+    have hc' : (-952657/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 10) ∧
+        Real.cos ((3/2) * Real.log 10) ≤ (-950657/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((10:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 10))
+      (12619/200000 : ℝ) (1/10 : ℝ) (-952657/1000000 : ℝ) (-950657/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  constructor
+  · linarith only [t1.1, t2.1, t3.1, t4.1, t5.1, t6.1, t7.1, t8.1, t9.1, t10.1]
+  · linarith only [t1.2, t2.2, t3.2, t4.2, t5.2, t6.2, t7.2, t8.2, t9.2, t10.2]
+
+private lemma Q0_bounds (x : ℝ) (h1 : 1 ≤ x) (h2 : x ≤ 6/5) :
+    (46447/50000 : ℝ) ≤ ∑ n ∈ Finset.Icc (1:ℕ) 10,
+      Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n) ∧
+    (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n)) ≤ (5969/5000 : ℝ) := by
+  have hIcc : (Finset.Icc (1:ℕ) 10) = ({1,2,3,4,5,6,7,8,9,10} : Finset ℕ) := by
+    ext x; simp [Finset.mem_Icc]; omega
+  rw [hIcc]
+  norm_num [Finset.sum_insert]
+  have t1 : (0 : ℝ) ≤ Real.exp (-(x * Real.log 1)) * Real.sin ((3/2) * Real.log 1) ∧ Real.exp (-(x * Real.log 1)) * Real.sin ((3/2) * Real.log 1) ≤ (0 : ℝ) := by
+    simp [Real.log_one]
+  have t2 : (2343/6250 : ℝ) ≤ Real.exp (-(x * Real.log 2)) * Real.sin ((3/2) * Real.log 2) ∧ Real.exp (-(x * Real.log 2)) * Real.sin ((3/2) * Real.log 2) ≤ (43163/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 2)) = (2:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2)]; ring
+    rw [he]
+    have hp1 : (2:ℝ)^(-(6/5 : ℝ)) ≤ (2:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (2:ℝ)^(-x) ≤ (2:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_2_4).1
+    have hpu := (p_bounds_2_0).2
+    have hp : (217637/500000 : ℝ) ≤ (2:ℝ)^(-x) ∧ (2:ℝ)^(-x) ≤ (1/2 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_2
+    have hc' : (215313/250000 : ℝ) ≤ Real.sin ((3/2) * Real.log 2) ∧
+        Real.sin ((3/2) * Real.log 2) ≤ (215813/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((2:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 2))
+      (217637/500000 : ℝ) (1/2 : ℝ) (215313/250000 : ℝ) (215813/250000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t3 : (26651/100000 : ℝ) ≤ Real.exp (-(x * Real.log 3)) * Real.sin ((3/2) * Real.log 3) ∧ Real.exp (-(x * Real.log 3)) * Real.sin ((3/2) * Real.log 3) ≤ (8317/25000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 3)) = (3:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 3)]; ring
+    rw [he]
+    have hp1 : (3:ℝ)^(-(6/5 : ℝ)) ≤ (3:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (3:ℝ)^(-x) ≤ (3:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_3_4).1
+    have hpu := (p_bounds_3_0).2
+    have hp : (13379/50000 : ℝ) ≤ (3:ℝ)^(-x) ∧ (3:ℝ)^(-x) ≤ (166667/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_3
+    have hc' : (996029/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 3) ∧
+        Real.sin ((3/2) * Real.log 3) ≤ (998029/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((3:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 3))
+      (13379/50000 : ℝ) (166667/500000 : ℝ) (996029/1000000 : ℝ) (998029/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t4 : (16529/100000 : ℝ) ≤ Real.exp (-(x * Real.log 4)) * Real.sin ((3/2) * Real.log 4) ∧ Real.exp (-(x * Real.log 4)) * Real.sin ((3/2) * Real.log 4) ≤ (21861/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 4)) = (4:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 4)]; ring
+    rw [he]
+    have hp1 : (4:ℝ)^(-(6/5 : ℝ)) ≤ (4:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (4:ℝ)^(-x) ≤ (4:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_4_4).1
+    have hpu := (p_bounds_4_0).2
+    have hp : (23683/125000 : ℝ) ≤ (4:ℝ)^(-x) ∧ (4:ℝ)^(-x) ≤ (1/4 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_4
+    have hc' : (34897/40000 : ℝ) ≤ Real.sin ((3/2) * Real.log 4) ∧
+        Real.sin ((3/2) * Real.log 4) ≤ (34977/40000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((4:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 4))
+      (23683/125000 : ℝ) (1/4 : ℝ) (34897/40000 : ℝ) (34977/40000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t5 : (1203/12500 : ℝ) ≤ Real.exp (-(x * Real.log 5)) * Real.sin ((3/2) * Real.log 5) ∧ Real.exp (-(x * Real.log 5)) * Real.sin ((3/2) * Real.log 5) ≤ (333/2500 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 5)) = (5:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 5)]; ring
+    rw [he]
+    have hp1 : (5:ℝ)^(-(6/5 : ℝ)) ≤ (5:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (5:ℝ)^(-x) ≤ (5:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_5_4).1
+    have hpu := (p_bounds_5_0).2
+    have hp : (28991/200000 : ℝ) ≤ (5:ℝ)^(-x) ∧ (5:ℝ)^(-x) ≤ (1/5 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_5
+    have hc' : (663999/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 5) ∧
+        Real.sin ((3/2) * Real.log 5) ≤ (665999/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((5:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 5))
+      (28991/200000 : ℝ) (1/5 : ℝ) (663999/1000000 : ℝ) (665999/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t6 : (637/12500 : ℝ) ≤ Real.exp (-(x * Real.log 6)) * Real.sin ((3/2) * Real.log 6) ∧ Real.exp (-(x * Real.log 6)) * Real.sin ((3/2) * Real.log 6) ≤ (3663/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 6)) = (6:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 6)]; ring
+    rw [he]
+    have hp1 : (6:ℝ)^(-(6/5 : ℝ)) ≤ (6:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (6:ℝ)^(-x) ≤ (6:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_6_4).1
+    have hpu := (p_bounds_6_0).2
+    have hp : (116471/1000000 : ℝ) ≤ (6:ℝ)^(-x) ∧ (6:ℝ)^(-x) ≤ (166667/1000000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_6
+    have hc' : (437557/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 6) ∧
+        Real.sin ((3/2) * Real.log 6) ≤ (439557/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((6:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 6))
+      (116471/1000000 : ℝ) (166667/1000000 : ℝ) (437557/1000000 : ℝ) (439557/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t7 : (2129/100000 : ℝ) ≤ Real.exp (-(x * Real.log 7)) * Real.sin ((3/2) * Real.log 7) ∧ Real.exp (-(x * Real.log 7)) * Real.sin ((3/2) * Real.log 7) ≤ (3171/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 7)) = (7:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 7)]; ring
+    rw [he]
+    have hp1 : (7:ℝ)^(-(6/5 : ℝ)) ≤ (7:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (7:ℝ)^(-x) ≤ (7:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_7_4).1
+    have hpu := (p_bounds_7_0).2
+    have hp : (96801/1000000 : ℝ) ≤ (7:ℝ)^(-x) ∧ (7:ℝ)^(-x) ≤ (71429/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_7
+    have hc' : (109977/500000 : ℝ) ≤ Real.sin ((3/2) * Real.log 7) ∧
+        Real.sin ((3/2) * Real.log 7) ≤ (110977/500000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((7:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 7))
+      (96801/1000000 : ℝ) (71429/500000 : ℝ) (109977/500000 : ℝ) (110977/500000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t8 : (177/100000 : ℝ) ≤ Real.exp (-(x * Real.log 8)) * Real.sin ((3/2) * Real.log 8) ∧ Real.exp (-(x * Real.log 8)) * Real.sin ((3/2) * Real.log 8) ≤ (147/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 8)) = (8:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 8)]; ring
+    rw [he]
+    have hp1 : (8:ℝ)^(-(6/5 : ℝ)) ≤ (8:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (8:ℝ)^(-x) ≤ (8:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_8_4).1
+    have hpu := (p_bounds_8_0).2
+    have hp : (82469/1000000 : ℝ) ≤ (8:ℝ)^(-x) ∧ (8:ℝ)^(-x) ≤ (1/8 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_8
+    have hc' : (2149/100000 : ℝ) ≤ Real.sin ((3/2) * Real.log 8) ∧
+        Real.sin ((3/2) * Real.log 8) ≤ (2349/100000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos ((8:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 8))
+      (82469/1000000 : ℝ) (1/8 : ℝ) (2149/100000 : ℝ) (2349/100000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t9 : (-859/50000 : ℝ) ≤ Real.exp (-(x * Real.log 9)) * Real.sin ((3/2) * Real.log 9) ∧ Real.exp (-(x * Real.log 9)) * Real.sin ((3/2) * Real.log 9) ≤ (-273/25000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 9)) = (9:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 9)]; ring
+    rw [he]
+    have hp1 : (9:ℝ)^(-(6/5 : ℝ)) ≤ (9:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (9:ℝ)^(-x) ≤ (9:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_9_4).1
+    have hpu := (p_bounds_9_0).2
+    have hp : (71599/1000000 : ℝ) ≤ (9:ℝ)^(-x) ∧ (9:ℝ)^(-x) ≤ (13889/125000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_9
+    have hc' : (-154599/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 9) ∧
+        Real.sin ((3/2) * Real.log 9) ≤ (-152599/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((9:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 9))
+      (71599/1000000 : ℝ) (13889/125000 : ℝ) (-154599/1000000 : ℝ) (-152599/1000000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t10 : (-1541/50000 : ℝ) ≤ Real.exp (-(x * Real.log 10)) * Real.sin ((3/2) * Real.log 10) ∧ Real.exp (-(x * Real.log 10)) * Real.sin ((3/2) * Real.log 10) ≤ (-1931/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 10)) = (10:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 10)]; ring
+    rw [he]
+    have hp1 : (10:ℝ)^(-(6/5 : ℝ)) ≤ (10:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (10:ℝ)^(-x) ≤ (10:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_10_4).1
+    have hpu := (p_bounds_10_0).2
+    have hp : (12619/200000 : ℝ) ≤ (10:ℝ)^(-x) ∧ (10:ℝ)^(-x) ≤ (1/10 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hc := sin_bounds_10
+    have hc' : (-77041/250000 : ℝ) ≤ Real.sin ((3/2) * Real.log 10) ∧
+        Real.sin ((3/2) * Real.log 10) ≤ (-76541/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg ((10:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 10))
+      (12619/200000 : ℝ) (1/10 : ℝ) (-77041/250000 : ℝ) (-76541/250000 : ℝ) hp.1 hp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  constructor
+  · linarith only [t1.1, t2.1, t3.1, t4.1, t5.1, t6.1, t7.1, t8.1, t9.1, t10.1]
+  · linarith only [t1.2, t2.2, t3.2, t4.2, t5.2, t6.2, t7.2, t8.2, t9.2, t10.2]
+
+private lemma P1_bounds (x : ℝ) (h1 : 1 ≤ x) (h2 : x ≤ 6/5) :
+    (-154699/100000 : ℝ) ≤ ∑ n ∈ Finset.Icc (1:ℕ) 10,
+      Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n)) ∧
+    (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) ≤ (-98361/100000 : ℝ) := by
+  have hIcc : (Finset.Icc (1:ℕ) 10) = ({1,2,3,4,5,6,7,8,9,10} : Finset ℕ) := by
+    ext x; simp [Finset.mem_Icc]; omega
+  rw [hIcc]
+  norm_num [Finset.sum_insert]
+  have t1 : (0 : ℝ) ≤ Real.log 1 * (Real.exp (-(x * Real.log 1)) * Real.cos ((3/2) * Real.log 1)) ∧ Real.log 1 * (Real.exp (-(x * Real.log 1)) * Real.cos ((3/2) * Real.log 1)) ≤ (0 : ℝ) := by
+    simp [Real.log_one]
+  have t2 : (61/400 : ℝ) ≤ Real.log 2 * (Real.exp (-(x * Real.log 2)) * Real.cos ((3/2) * Real.log 2)) ∧ Real.log 2 * (Real.exp (-(x * Real.log 2)) * Real.cos ((3/2) * Real.log 2)) ≤ (4397/25000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 2)) = (2:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2)]; ring
+    rw [he]
+    have hp1 : (2:ℝ)^(-(6/5 : ℝ)) ≤ (2:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (2:ℝ)^(-x) ≤ (2:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_2_4).1
+    have hpu := (p_bounds_2_0).2
+    have hp : (217637/500000 : ℝ) ≤ (2:ℝ)^(-x) ∧ (2:ℝ)^(-x) ≤ (1/2 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_2
+    have hlog : (693147/1000000 : ℝ) ≤ Real.log 2 ∧ Real.log 2 ≤ (173287/250000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (150854433639/500000000000 : ℝ) ≤ Real.log 2 * (2:ℝ)^(-x) ∧
+        Real.log 2 * (2:ℝ)^(-x) ≤ (173287/500000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 2 := le_trans (by norm_num : (0:ℝ) ≤ (693147/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (217637/500000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (173287/250000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_2
+    have hc' : (505479/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 2) ∧
+        Real.cos ((3/2) * Real.log 2) ≤ (507479/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 2 * (2:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 2))
+      (150854433639/500000000000 : ℝ) (173287/500000 : ℝ) (505479/1000000 : ℝ) (507479/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t3 : (-1429/50000 : ℝ) ≤ Real.log 3 * (Real.exp (-(x * Real.log 3)) * Real.cos ((3/2) * Real.log 3)) ∧ Real.log 3 * (Real.exp (-(x * Real.log 3)) * Real.cos ((3/2) * Real.log 3)) ≤ (-1117/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 3)) = (3:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 3)]; ring
+    rw [he]
+    have hp1 : (3:ℝ)^(-(6/5 : ℝ)) ≤ (3:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (3:ℝ)^(-x) ≤ (3:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_3_4).1
+    have hpu := (p_bounds_3_0).2
+    have hp : (13379/50000 : ℝ) ≤ (3:ℝ)^(-x) ∧ (3:ℝ)^(-x) ≤ (166667/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_3
+    have hlog : (274653/250000 : ℝ) ≤ Real.log 3 ∧ Real.log 3 ≤ (1098613/1000000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (3674582487/12500000000 : ℝ) ≤ Real.log 3 * (3:ℝ)^(-x) ∧
+        Real.log 3 * (3:ℝ)^(-x) ≤ (183102532871/500000000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 3 := le_trans (by norm_num : (0:ℝ) ≤ (274653/250000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (13379/50000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1098613/1000000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_3
+    have hc' : (-78027/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 3) ∧
+        Real.cos ((3/2) * Real.log 3) ≤ (-76027/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 3 * (3:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 3))
+      (3674582487/12500000000 : ℝ) (183102532871/500000000000 : ℝ) (-78027/1000000 : ℝ) (-76027/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t4 : (-1057/6250 : ℝ) ≤ Real.log 4 * (Real.exp (-(x * Real.log 4)) * Real.cos ((3/2) * Real.log 4)) ∧ Real.log 4 * (Real.exp (-(x * Real.log 4)) * Real.cos ((3/2) * Real.log 4)) ≤ (-12763/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 4)) = (4:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 4)]; ring
+    rw [he]
+    have hp1 : (4:ℝ)^(-(6/5 : ℝ)) ≤ (4:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (4:ℝ)^(-x) ≤ (4:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_4_4).1
+    have hpu := (p_bounds_4_0).2
+    have hp : (23683/125000 : ℝ) ≤ (4:ℝ)^(-x) ∧ (4:ℝ)^(-x) ≤ (1/4 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_4
+    have hlog : (693147/500000 : ℝ) ≤ Real.log 4 ∧ Real.log 4 ≤ (277259/200000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (16415800401/62500000000 : ℝ) ≤ Real.log 4 * (4:ℝ)^(-x) ∧
+        Real.log 4 * (4:ℝ)^(-x) ≤ (277259/800000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 4 := le_trans (by norm_num : (0:ℝ) ≤ (693147/500000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (23683/125000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (277259/200000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_4
+    have hc' : (-243979/500000 : ℝ) ≤ Real.cos ((3/2) * Real.log 4) ∧
+        Real.cos ((3/2) * Real.log 4) ≤ (-242979/500000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 4 * (4:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 4))
+      (16415800401/62500000000 : ℝ) (277259/800000 : ℝ) (-243979/500000 : ℝ) (-242979/500000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t5 : (-24073/100000 : ℝ) ≤ Real.log 5 * (Real.exp (-(x * Real.log 5)) * Real.cos ((3/2) * Real.log 5)) ∧ Real.log 5 * (Real.exp (-(x * Real.log 5)) * Real.cos ((3/2) * Real.log 5)) ≤ (-87/500 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 5)) = (5:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 5)]; ring
+    rw [he]
+    have hp1 : (5:ℝ)^(-(6/5 : ℝ)) ≤ (5:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (5:ℝ)^(-x) ≤ (5:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_5_4).1
+    have hpu := (p_bounds_5_0).2
+    have hp : (28991/200000 : ℝ) ≤ (5:ℝ)^(-x) ∧ (5:ℝ)^(-x) ≤ (1/5 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_5
+    have hlog : (1609437/1000000 : ℝ) ≤ Real.log 5 ∧ Real.log 5 ≤ (804719/500000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (46659188067/200000000000 : ℝ) ≤ Real.log 5 * (5:ℝ)^(-x) ∧
+        Real.log 5 * (5:ℝ)^(-x) ≤ (804719/2500000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 5 := le_trans (by norm_num : (0:ℝ) ≤ (1609437/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (28991/200000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (804719/500000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_5
+    have hc' : (-186961/250000 : ℝ) ≤ Real.cos ((3/2) * Real.log 5) ∧
+        Real.cos ((3/2) * Real.log 5) ≤ (-186461/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 5 * (5:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 5))
+      (46659188067/200000000000 : ℝ) (804719/2500000 : ℝ) (-186961/250000 : ℝ) (-186461/250000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t6 : (-6717/25000 : ℝ) ≤ Real.log 6 * (Real.exp (-(x * Real.log 6)) * Real.cos ((3/2) * Real.log 6)) ∧ Real.log 6 * (Real.exp (-(x * Real.log 6)) * Real.cos ((3/2) * Real.log 6)) ≤ (-18733/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 6)) = (6:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 6)]; ring
+    rw [he]
+    have hp1 : (6:ℝ)^(-(6/5 : ℝ)) ≤ (6:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (6:ℝ)^(-x) ≤ (6:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_6_4).1
+    have hpu := (p_bounds_6_0).2
+    have hp : (116471/1000000 : ℝ) ≤ (6:ℝ)^(-x) ∧ (6:ℝ)^(-x) ≤ (166667/1000000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_6
+    have hlog : (1791759/1000000 : ℝ) ≤ Real.log 6 ∧ Real.log 6 ≤ (22397/12500 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (208687962489/1000000000000 : ℝ) ≤ Real.log 6 * (6:ℝ)^(-x) ∧
+        Real.log 6 * (6:ℝ)^(-x) ≤ (3732840799/12500000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 6 := le_trans (by norm_num : (0:ℝ) ≤ (1791759/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (116471/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (22397/12500 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_6
+    have hc' : (-899703/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 6) ∧
+        Real.cos ((3/2) * Real.log 6) ≤ (-897703/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 6 * (6:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 6))
+      (208687962489/1000000000000 : ℝ) (3732840799/12500000000 : ℝ) (-899703/1000000 : ℝ) (-897703/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t7 : (-1357/5000 : ℝ) ≤ Real.log 7 * (Real.exp (-(x * Real.log 7)) * Real.cos ((3/2) * Real.log 7)) ∧ Real.log 7 * (Real.exp (-(x * Real.log 7)) * Real.cos ((3/2) * Real.log 7)) ≤ (-1147/6250 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 7)) = (7:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 7)]; ring
+    rw [he]
+    have hp1 : (7:ℝ)^(-(6/5 : ℝ)) ≤ (7:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (7:ℝ)^(-x) ≤ (7:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_7_4).1
+    have hpu := (p_bounds_7_0).2
+    have hp : (96801/1000000 : ℝ) ≤ (7:ℝ)^(-x) ∧ (7:ℝ)^(-x) ≤ (71429/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_7
+    have hlog : (194591/100000 : ℝ) ≤ Real.log 7 ∧ Real.log 7 ≤ (1945911/1000000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (18836603391/100000000000 : ℝ) ≤ Real.log 7 * (7:ℝ)^(-x) ∧
+        Real.log 7 * (7:ℝ)^(-x) ≤ (138994476819/500000000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 7 := le_trans (by norm_num : (0:ℝ) ≤ (194591/100000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (96801/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1945911/1000000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_7
+    have hc' : (-244071/250000 : ℝ) ≤ Real.cos ((3/2) * Real.log 7) ∧
+        Real.cos ((3/2) * Real.log 7) ≤ (-243571/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 7 * (7:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 7))
+      (18836603391/100000000000 : ℝ) (138994476819/500000000000 : ℝ) (-244071/250000 : ℝ) (-243571/250000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t8 : (-26013/100000 : ℝ) ≤ Real.log 8 * (Real.exp (-(x * Real.log 8)) * Real.cos ((3/2) * Real.log 8)) ∧ Real.log 8 * (Real.exp (-(x * Real.log 8)) * Real.cos ((3/2) * Real.log 8)) ≤ (-17127/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 8)) = (8:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 8)]; ring
+    rw [he]
+    have hp1 : (8:ℝ)^(-(6/5 : ℝ)) ≤ (8:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (8:ℝ)^(-x) ≤ (8:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_8_4).1
+    have hpu := (p_bounds_8_0).2
+    have hp : (82469/1000000 : ℝ) ≤ (8:ℝ)^(-x) ∧ (8:ℝ)^(-x) ≤ (1/8 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_8
+    have hlog : (2079441/1000000 : ℝ) ≤ Real.log 8 ∧ Real.log 8 ≤ (1039721/500000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (171489419829/1000000000000 : ℝ) ≤ Real.log 8 * (8:ℝ)^(-x) ∧
+        Real.log 8 * (8:ℝ)^(-x) ≤ (1039721/4000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 8 := le_trans (by norm_num : (0:ℝ) ≤ (2079441/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (82469/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1039721/500000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_8
+    have hc' : (-1000747/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 8) ∧
+        Real.cos ((3/2) * Real.log 8) ≤ (-998747/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 8 * (8:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 8))
+      (171489419829/1000000000000 : ℝ) (1039721/4000000 : ℝ) (-1000747/1000000 : ℝ) (-998747/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t9 : (-24149/100000 : ℝ) ≤ Real.log 9 * (Real.exp (-(x * Real.log 9)) * Real.cos ((3/2) * Real.log 9)) ∧ Real.log 9 * (Real.exp (-(x * Real.log 9)) * Real.cos ((3/2) * Real.log 9)) ≤ (-15529/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 9)) = (9:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 9)]; ring
+    rw [he]
+    have hp1 : (9:ℝ)^(-(6/5 : ℝ)) ≤ (9:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (9:ℝ)^(-x) ≤ (9:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_9_4).1
+    have hpu := (p_bounds_9_0).2
+    have hp : (71599/1000000 : ℝ) ≤ (9:ℝ)^(-x) ∧ (9:ℝ)^(-x) ≤ (13889/125000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_9
+    have hlog : (274653/125000 : ℝ) ≤ Real.log 9 ∧ Real.log 9 ≤ (87889/40000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (19664880147/125000000000 : ℝ) ≤ Real.log 9 * (9:ℝ)^(-x) ∧
+        Real.log 9 * (9:ℝ)^(-x) ≤ (1220690321/5000000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 9 := le_trans (by norm_num : (0:ℝ) ≤ (274653/125000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (71599/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (87889/40000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_9
+    have hc' : (-989133/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 9) ∧
+        Real.cos ((3/2) * Real.log 9) ≤ (-987133/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 9 * (9:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 9))
+      (19664880147/125000000000 : ℝ) (1220690321/5000000000 : ℝ) (-989133/1000000 : ℝ) (-987133/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t10 : (-1371/6250 : ℝ) ≤ Real.log 10 * (Real.exp (-(x * Real.log 10)) * Real.cos ((3/2) * Real.log 10)) ∧ Real.log 10 * (Real.exp (-(x * Real.log 10)) * Real.cos ((3/2) * Real.log 10)) ≤ (-13811/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 10)) = (10:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 10)]; ring
+    rw [he]
+    have hp1 : (10:ℝ)^(-(6/5 : ℝ)) ≤ (10:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (10:ℝ)^(-x) ≤ (10:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_10_4).1
+    have hpu := (p_bounds_10_0).2
+    have hp : (12619/200000 : ℝ) ≤ (10:ℝ)^(-x) ∧ (10:ℝ)^(-x) ≤ (1/10 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_10
+    have hlog : (460517/200000 : ℝ) ≤ Real.log 10 ∧ Real.log 10 ≤ (1151293/500000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (5811264023/40000000000 : ℝ) ≤ Real.log 10 * (10:ℝ)^(-x) ∧
+        Real.log 10 * (10:ℝ)^(-x) ≤ (1151293/5000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 10 := le_trans (by norm_num : (0:ℝ) ≤ (460517/200000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (12619/200000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1151293/500000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := cos_bounds_10
+    have hc' : (-952657/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 10) ∧
+        Real.cos ((3/2) * Real.log 10) ≤ (-950657/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 10 * (10:ℝ)^(-x)) (Real.cos ((3/2) * Real.log 10))
+      (5811264023/40000000000 : ℝ) (1151293/5000000 : ℝ) (-952657/1000000 : ℝ) (-950657/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  constructor
+  · linarith only [t1.1, t2.1, t3.1, t4.1, t5.1, t6.1, t7.1, t8.1, t9.1, t10.1]
+  · linarith only [t1.2, t2.2, t3.2, t4.2, t5.2, t6.2, t7.2, t8.2, t9.2, t10.2]
+
+private lemma Q1_bounds (x : ℝ) (h1 : 1 ≤ x) (h2 : x ≤ 6/5) :
+    (48219/50000 : ℝ) ≤ ∑ n ∈ Finset.Icc (1:ℕ) 10,
+      Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n)) ∧
+    (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) ≤ (65637/50000 : ℝ) := by
+  have hIcc : (Finset.Icc (1:ℕ) 10) = ({1,2,3,4,5,6,7,8,9,10} : Finset ℕ) := by
+    ext x; simp [Finset.mem_Icc]; omega
+  rw [hIcc]
+  norm_num [Finset.sum_insert]
+  have t1 : (0 : ℝ) ≤ Real.log 1 * (Real.exp (-(x * Real.log 1)) * Real.sin ((3/2) * Real.log 1)) ∧ Real.log 1 * (Real.exp (-(x * Real.log 1)) * Real.sin ((3/2) * Real.log 1)) ≤ (0 : ℝ) := by
+    simp [Real.log_one]
+  have t2 : (812/3125 : ℝ) ≤ Real.log 2 * (Real.exp (-(x * Real.log 2)) * Real.sin ((3/2) * Real.log 2)) ∧ Real.log 2 * (Real.exp (-(x * Real.log 2)) * Real.sin ((3/2) * Real.log 2)) ≤ (29919/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 2)) = (2:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2)]; ring
+    rw [he]
+    have hp1 : (2:ℝ)^(-(6/5 : ℝ)) ≤ (2:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (2:ℝ)^(-x) ≤ (2:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_2_4).1
+    have hpu := (p_bounds_2_0).2
+    have hp : (217637/500000 : ℝ) ≤ (2:ℝ)^(-x) ∧ (2:ℝ)^(-x) ≤ (1/2 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_2
+    have hlog : (693147/1000000 : ℝ) ≤ Real.log 2 ∧ Real.log 2 ≤ (173287/250000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (150854433639/500000000000 : ℝ) ≤ Real.log 2 * (2:ℝ)^(-x) ∧
+        Real.log 2 * (2:ℝ)^(-x) ≤ (173287/500000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 2 := le_trans (by norm_num : (0:ℝ) ≤ (693147/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (217637/500000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (173287/250000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_2
+    have hc' : (215313/250000 : ℝ) ≤ Real.sin ((3/2) * Real.log 2) ∧
+        Real.sin ((3/2) * Real.log 2) ≤ (215813/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 2 * (2:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 2))
+      (150854433639/500000000000 : ℝ) (173287/500000 : ℝ) (215313/250000 : ℝ) (215813/250000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t3 : (29279/100000 : ℝ) ≤ Real.log 3 * (Real.exp (-(x * Real.log 3)) * Real.sin ((3/2) * Real.log 3)) ∧ Real.log 3 * (Real.exp (-(x * Real.log 3)) * Real.sin ((3/2) * Real.log 3)) ≤ (36549/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 3)) = (3:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 3)]; ring
+    rw [he]
+    have hp1 : (3:ℝ)^(-(6/5 : ℝ)) ≤ (3:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (3:ℝ)^(-x) ≤ (3:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_3_4).1
+    have hpu := (p_bounds_3_0).2
+    have hp : (13379/50000 : ℝ) ≤ (3:ℝ)^(-x) ∧ (3:ℝ)^(-x) ≤ (166667/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_3
+    have hlog : (274653/250000 : ℝ) ≤ Real.log 3 ∧ Real.log 3 ≤ (1098613/1000000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (3674582487/12500000000 : ℝ) ≤ Real.log 3 * (3:ℝ)^(-x) ∧
+        Real.log 3 * (3:ℝ)^(-x) ≤ (183102532871/500000000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 3 := le_trans (by norm_num : (0:ℝ) ≤ (274653/250000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (13379/50000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1098613/1000000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_3
+    have hc' : (996029/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 3) ∧
+        Real.sin ((3/2) * Real.log 3) ≤ (998029/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 3 * (3:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 3))
+      (3674582487/12500000000 : ℝ) (183102532871/500000000000 : ℝ) (996029/1000000 : ℝ) (998029/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t4 : (11457/50000 : ℝ) ≤ Real.log 4 * (Real.exp (-(x * Real.log 4)) * Real.sin ((3/2) * Real.log 4)) ∧ Real.log 4 * (Real.exp (-(x * Real.log 4)) * Real.sin ((3/2) * Real.log 4)) ≤ (15153/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 4)) = (4:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 4)]; ring
+    rw [he]
+    have hp1 : (4:ℝ)^(-(6/5 : ℝ)) ≤ (4:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (4:ℝ)^(-x) ≤ (4:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_4_4).1
+    have hpu := (p_bounds_4_0).2
+    have hp : (23683/125000 : ℝ) ≤ (4:ℝ)^(-x) ∧ (4:ℝ)^(-x) ≤ (1/4 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_4
+    have hlog : (693147/500000 : ℝ) ≤ Real.log 4 ∧ Real.log 4 ≤ (277259/200000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (16415800401/62500000000 : ℝ) ≤ Real.log 4 * (4:ℝ)^(-x) ∧
+        Real.log 4 * (4:ℝ)^(-x) ≤ (277259/800000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 4 := le_trans (by norm_num : (0:ℝ) ≤ (693147/500000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (23683/125000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (277259/200000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_4
+    have hc' : (34897/40000 : ℝ) ≤ Real.sin ((3/2) * Real.log 4) ∧
+        Real.sin ((3/2) * Real.log 4) ≤ (34977/40000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 4 * (4:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 4))
+      (16415800401/62500000000 : ℝ) (277259/800000 : ℝ) (34897/40000 : ℝ) (34977/40000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t5 : (1549/10000 : ℝ) ≤ Real.log 5 * (Real.exp (-(x * Real.log 5)) * Real.sin ((3/2) * Real.log 5)) ∧ Real.log 5 * (Real.exp (-(x * Real.log 5)) * Real.sin ((3/2) * Real.log 5)) ≤ (10719/50000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 5)) = (5:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 5)]; ring
+    rw [he]
+    have hp1 : (5:ℝ)^(-(6/5 : ℝ)) ≤ (5:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (5:ℝ)^(-x) ≤ (5:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_5_4).1
+    have hpu := (p_bounds_5_0).2
+    have hp : (28991/200000 : ℝ) ≤ (5:ℝ)^(-x) ∧ (5:ℝ)^(-x) ≤ (1/5 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_5
+    have hlog : (1609437/1000000 : ℝ) ≤ Real.log 5 ∧ Real.log 5 ≤ (804719/500000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (46659188067/200000000000 : ℝ) ≤ Real.log 5 * (5:ℝ)^(-x) ∧
+        Real.log 5 * (5:ℝ)^(-x) ≤ (804719/2500000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 5 := le_trans (by norm_num : (0:ℝ) ≤ (1609437/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (28991/200000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (804719/500000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_5
+    have hc' : (663999/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 5) ∧
+        Real.sin ((3/2) * Real.log 5) ≤ (665999/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 5 * (5:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 5))
+      (46659188067/200000000000 : ℝ) (804719/2500000 : ℝ) (663999/1000000 : ℝ) (665999/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t6 : (9131/100000 : ℝ) ≤ Real.log 6 * (Real.exp (-(x * Real.log 6)) * Real.sin ((3/2) * Real.log 6)) ∧ Real.log 6 * (Real.exp (-(x * Real.log 6)) * Real.sin ((3/2) * Real.log 6)) ≤ (13127/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 6)) = (6:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 6)]; ring
+    rw [he]
+    have hp1 : (6:ℝ)^(-(6/5 : ℝ)) ≤ (6:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (6:ℝ)^(-x) ≤ (6:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_6_4).1
+    have hpu := (p_bounds_6_0).2
+    have hp : (116471/1000000 : ℝ) ≤ (6:ℝ)^(-x) ∧ (6:ℝ)^(-x) ≤ (166667/1000000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_6
+    have hlog : (1791759/1000000 : ℝ) ≤ Real.log 6 ∧ Real.log 6 ≤ (22397/12500 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (208687962489/1000000000000 : ℝ) ≤ Real.log 6 * (6:ℝ)^(-x) ∧
+        Real.log 6 * (6:ℝ)^(-x) ≤ (3732840799/12500000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 6 := le_trans (by norm_num : (0:ℝ) ≤ (1791759/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (116471/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (22397/12500 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_6
+    have hc' : (437557/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 6) ∧
+        Real.sin ((3/2) * Real.log 6) ≤ (439557/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 6 * (6:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 6))
+      (208687962489/1000000000000 : ℝ) (3732840799/12500000000 : ℝ) (437557/1000000 : ℝ) (439557/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t7 : (4143/100000 : ℝ) ≤ Real.log 7 * (Real.exp (-(x * Real.log 7)) * Real.sin ((3/2) * Real.log 7)) ∧ Real.log 7 * (Real.exp (-(x * Real.log 7)) * Real.sin ((3/2) * Real.log 7)) ≤ (6171/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 7)) = (7:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 7)]; ring
+    rw [he]
+    have hp1 : (7:ℝ)^(-(6/5 : ℝ)) ≤ (7:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (7:ℝ)^(-x) ≤ (7:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_7_4).1
+    have hpu := (p_bounds_7_0).2
+    have hp : (96801/1000000 : ℝ) ≤ (7:ℝ)^(-x) ∧ (7:ℝ)^(-x) ≤ (71429/500000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_7
+    have hlog : (194591/100000 : ℝ) ≤ Real.log 7 ∧ Real.log 7 ≤ (1945911/1000000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (18836603391/100000000000 : ℝ) ≤ Real.log 7 * (7:ℝ)^(-x) ∧
+        Real.log 7 * (7:ℝ)^(-x) ≤ (138994476819/500000000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 7 := le_trans (by norm_num : (0:ℝ) ≤ (194591/100000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (96801/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1945911/1000000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_7
+    have hc' : (109977/500000 : ℝ) ≤ Real.sin ((3/2) * Real.log 7) ∧
+        Real.sin ((3/2) * Real.log 7) ≤ (110977/500000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 7 * (7:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 7))
+      (18836603391/100000000000 : ℝ) (138994476819/500000000000 : ℝ) (109977/500000 : ℝ) (110977/500000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t8 : (23/6250 : ℝ) ≤ Real.log 8 * (Real.exp (-(x * Real.log 8)) * Real.sin ((3/2) * Real.log 8)) ∧ Real.log 8 * (Real.exp (-(x * Real.log 8)) * Real.sin ((3/2) * Real.log 8)) ≤ (611/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 8)) = (8:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 8)]; ring
+    rw [he]
+    have hp1 : (8:ℝ)^(-(6/5 : ℝ)) ≤ (8:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (8:ℝ)^(-x) ≤ (8:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_8_4).1
+    have hpu := (p_bounds_8_0).2
+    have hp : (82469/1000000 : ℝ) ≤ (8:ℝ)^(-x) ∧ (8:ℝ)^(-x) ≤ (1/8 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_8
+    have hlog : (2079441/1000000 : ℝ) ≤ Real.log 8 ∧ Real.log 8 ≤ (1039721/500000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (171489419829/1000000000000 : ℝ) ≤ Real.log 8 * (8:ℝ)^(-x) ∧
+        Real.log 8 * (8:ℝ)^(-x) ≤ (1039721/4000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 8 := le_trans (by norm_num : (0:ℝ) ≤ (2079441/1000000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (82469/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1039721/500000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_8
+    have hc' : (2149/100000 : ℝ) ≤ Real.sin ((3/2) * Real.log 8) ∧
+        Real.sin ((3/2) * Real.log 8) ≤ (2349/100000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_pos (Real.log 8 * (8:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 8))
+      (171489419829/1000000000000 : ℝ) (1039721/4000000 : ℝ) (2149/100000 : ℝ) (2349/100000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t9 : (-151/4000 : ℝ) ≤ Real.log 9 * (Real.exp (-(x * Real.log 9)) * Real.sin ((3/2) * Real.log 9)) ∧ Real.log 9 * (Real.exp (-(x * Real.log 9)) * Real.sin ((3/2) * Real.log 9)) ≤ (-3/125 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 9)) = (9:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 9)]; ring
+    rw [he]
+    have hp1 : (9:ℝ)^(-(6/5 : ℝ)) ≤ (9:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (9:ℝ)^(-x) ≤ (9:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_9_4).1
+    have hpu := (p_bounds_9_0).2
+    have hp : (71599/1000000 : ℝ) ≤ (9:ℝ)^(-x) ∧ (9:ℝ)^(-x) ≤ (13889/125000 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_9
+    have hlog : (274653/125000 : ℝ) ≤ Real.log 9 ∧ Real.log 9 ≤ (87889/40000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (19664880147/125000000000 : ℝ) ≤ Real.log 9 * (9:ℝ)^(-x) ∧
+        Real.log 9 * (9:ℝ)^(-x) ≤ (1220690321/5000000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 9 := le_trans (by norm_num : (0:ℝ) ≤ (274653/125000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (71599/1000000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (87889/40000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_9
+    have hc' : (-154599/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 9) ∧
+        Real.sin ((3/2) * Real.log 9) ≤ (-152599/1000000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 9 * (9:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 9))
+      (19664880147/125000000000 : ℝ) (1220690321/5000000000 : ℝ) (-154599/1000000 : ℝ) (-152599/1000000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  have t10 : (-887/12500 : ℝ) ≤ Real.log 10 * (Real.exp (-(x * Real.log 10)) * Real.sin ((3/2) * Real.log 10)) ∧ Real.log 10 * (Real.exp (-(x * Real.log 10)) * Real.sin ((3/2) * Real.log 10)) ≤ (-4447/100000 : ℝ) := by
+    have he : Real.exp (-(x * Real.log 10)) = (10:ℝ)^(-x) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 10)]; ring
+    rw [he]
+    have hp1 : (10:ℝ)^(-(6/5 : ℝ)) ≤ (10:ℝ)^(-x) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hp2 : (10:ℝ)^(-x) ≤ (10:ℝ)^(-(1 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    have hpl := (p_bounds_10_4).1
+    have hpu := (p_bounds_10_0).2
+    have hp : (12619/200000 : ℝ) ≤ (10:ℝ)^(-x) ∧ (10:ℝ)^(-x) ≤ (1/10 : ℝ) :=
+      ⟨le_trans hpl hp1, le_trans hp2 hpu⟩
+    have hl := log_bounds_10
+    have hlog : (460517/200000 : ℝ) ≤ Real.log 10 ∧ Real.log 10 ≤ (1151293/500000 : ℝ) := ⟨hl.1, hl.2⟩
+    have hlp : (5811264023/40000000000 : ℝ) ≤ Real.log 10 * (10:ℝ)^(-x) ∧
+        Real.log 10 * (10:ℝ)^(-x) ≤ (1151293/5000000 : ℝ) := by
+      have hll0 : (0:ℝ) ≤ Real.log 10 := le_trans (by norm_num : (0:ℝ) ≤ (460517/200000 : ℝ)) hlog.1
+      have hpl0 : (0:ℝ) ≤ (12619/200000 : ℝ) := by norm_num
+      have hlu0 : (0:ℝ) ≤ (1151293/500000 : ℝ) := by norm_num
+      constructor
+      · nlinarith only [hlog.1, hp.1, hpl0, hll0]
+      · nlinarith only [hlog.2, hp.2, le_trans hpl0 hp.1, hlu0]
+    have hc := sin_bounds_10
+    have hc' : (-77041/250000 : ℝ) ≤ Real.sin ((3/2) * Real.log 10) ∧
+        Real.sin ((3/2) * Real.log 10) ≤ (-76541/250000 : ℝ) := by
+      have := abs_le.mp hc; constructor <;> linarith only [this.1, this.2]
+    have hm := mul_bounds_neg (Real.log 10 * (10:ℝ)^(-x)) (Real.sin ((3/2) * Real.log 10))
+      (5811264023/40000000000 : ℝ) (1151293/5000000 : ℝ) (-77041/250000 : ℝ) (-76541/250000 : ℝ) hlp.1 hlp.2 (by norm_num) hc'.1 hc'.2 (by norm_num)
+    constructor <;> nlinarith only [hm.1, hm.2]
+  constructor
+  · linarith only [t1.1, t2.1, t3.1, t4.1, t5.1, t6.1, t7.1, t8.1, t9.1, t10.1]
+  · linarith only [t1.2, t2.2, t3.2, t4.2, t5.2, t6.2, t7.2, t8.2, t9.2, t10.2]
+
+
+private lemma Fpi'_bound (x : ℝ) (hx : x ∈ Set.Icc (1:ℝ) (6/5)) : ‖1 * (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + (((x : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))‖ ≤ 2 := by
+  obtain ⟨h1, h2⟩ := hx
+  set D : ℂ := 1 * (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + (((x : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I)) with hD
+  have hP0 := P0_bounds x h1 h2
+  have hQ0 := Q0_bounds x h1 h2
+  have hP1 := P1_bounds x h1 h2
+  have hQ1 := Q1_bounds x h1 h2
+  have hPhi_re : ((∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re = (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n)) := by
+    have hmap : ((∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re = ∑ n ∈ Finset.Icc (1:ℕ) 10,
+        (((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).re := by
+      simpa using map_sum Complex.reCLM (fun n : ℕ => ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) (Finset.Icc (1:ℕ) 10)
+    rw [hmap]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
+      Complex.I_im, mul_zero, sub_zero, zero_mul]
+  have hPhi_im : ((∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im = -(∑ n ∈ Finset.Icc (1:ℕ) 10, Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n)) := by
+    have hmap : ((∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im = ∑ n ∈ Finset.Icc (1:ℕ) 10,
+        (((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).im := by
+      simpa using map_sum Complex.imCLM (fun n : ℕ => ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) (Finset.Icc (1:ℕ) 10)
+    rw [hmap]
+    rw [show (∑ n ∈ Finset.Icc (1:ℕ) 10,
+        (((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).im)
+        = ∑ n ∈ Finset.Icc (1:ℕ) 10, -(Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n)) from by
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, zero_sub]
+      ring]
+    rw [Finset.sum_neg_distrib]
+  have hPhip_re : ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re = -(∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) := by
+    have hmap : ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re = ∑ n ∈ Finset.Icc (1:ℕ) 10,
+        ((((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).re := by
+      simpa using map_sum Complex.reCLM (fun n : ℕ => (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) (Finset.Icc (1:ℕ) 10)
+    rw [hmap]
+    rw [show (∑ n ∈ Finset.Icc (1:ℕ) 10,
+        ((((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).re)
+        = ∑ n ∈ Finset.Icc (1:ℕ) 10, -(Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) from by
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.I_re, Complex.I_im, mul_zero, sub_zero, zero_mul]
+      ring]
+    rw [Finset.sum_neg_distrib]
+  have hPhip_im : ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im = (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) := by
+    have hmap : ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im = ∑ n ∈ Finset.Icc (1:ℕ) 10,
+        ((((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).im := by
+      simpa using map_sum Complex.imCLM (fun n : ℕ => (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) (Finset.Icc (1:ℕ) 10)
+    rw [hmap]
+    rw [show (∑ n ∈ Finset.Icc (1:ℕ) 10,
+        ((((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)).im)
+        = ∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n)) from by
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, zero_sub]
+      ring]
+  have hT_re : (((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))).re = (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10)))) := by
+    simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
+      Complex.I_im, mul_zero, sub_zero, zero_mul]
+    ring
+  have hT_im : (((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))).im = -(Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10)))) := by
+    simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, zero_sub]
+    ring
+  have hDre : D.re = (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n)) - (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) - (3/2) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) + (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10)))) := by
+    rw [hD]
+    have hstruct : (1 * (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + (((x : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))).re = ((∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re + ((x - 1) * ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re - (3/2) * ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im) + (((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))).re := by
+      simp [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.I_re, Complex.I_im, one_mul, mul_zero, sub_zero, zero_mul, add_zero]
+      ring
+    rw [hstruct, hPhi_re, hPhip_re, hPhip_im, hT_re]
+    ring
+  have hDim : D.im = -(∑ n ∈ Finset.Icc (1:ℕ) 10, Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n)) + ((x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) - (3/2) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n)))) - (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10)))) := by
+    rw [hD]
+    have hstruct : (1 * (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + (((x : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I)) + ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))).im = ((∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im + ((x - 1) * ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).im + (3/2) * ((∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))).re) + (((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) * (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) - ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))).im := by
+      simp [Complex.add_im, Complex.mul_im, Complex.mul_re, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, one_mul, mul_zero, sub_zero, zero_mul,
+        add_zero, zero_add]
+      ring
+    rw [hstruct, hPhi_im, hPhip_re, hPhip_im, hT_im]
+    ring
+  have hE10 : Real.exp ((1 - x) * Real.log 10) = (10:ℝ)^(1 - x) := by
+    rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 10)]
+    ring_nf
+  have hlg := log_bounds_10
+  have hc2 := c_bounds_2
+  have hc4 := c_bounds_4
+  have hcos := cos_bounds_10
+  have hsin := sin_bounds_10
+  have hcosI : (-952657/1000000 : ℝ) ≤ Real.cos ((3/2) * Real.log 10) ∧ Real.cos ((3/2) * Real.log 10) ≤ (-950657/1000000 : ℝ) := by
+    have hh := abs_le.mp hcos; constructor <;> linarith only [hh.1, hh.2]
+  have hsinI : (-308733/1000000 : ℝ) ≤ Real.sin ((3/2) * Real.log 10) ∧ Real.sin ((3/2) * Real.log 10) ≤ (-305733/1000000 : ℝ) := by
+    have hh := abs_le.mp hsin; constructor <;> linarith only [hh.1, hh.2]
+  have hnorm : ‖D‖ ^ 2 = D.re ^ 2 + D.im ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]; ring
+  rcases le_total x (11/10) with hxA | hxB
+  · have hxm : (0 : ℝ) ≤ x - 1 ∧ x - 1 ≤ (1/10 : ℝ) := by constructor <;> linarith
+    have hEm : (10:ℝ)^(-((2:ℕ):ℝ)/20) ≤ Real.exp ((1 - x) * Real.log 10) ∧ Real.exp ((1 - x) * Real.log 10) ≤ 1 := by
+      rw [hE10]
+      constructor
+      · apply Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 10)
+        push_cast; linarith
+      · have h0 : (10:ℝ)^(1 - x) ≤ (10:ℝ)^((0:ℝ)) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 10) (by linarith)
+        simpa using h0
+    have hEn : (79432/100000 : ℝ) ≤ Real.exp ((1 - x) * Real.log 10) ∧ Real.exp ((1 - x) * Real.log 10) ≤ (1 : ℝ) := by
+      constructor
+      · linarith only [hEm.1, hc2.1]
+      · exact hEm.2
+    have hcA : (950657/1000000 : ℝ) ≤ -Real.cos ((3/2) * Real.log 10) ∧ -Real.cos ((3/2) * Real.log 10) ≤ (952657/1000000 : ℝ) := by
+      constructor <;> linarith only [hcosI.1, hcosI.2]
+    have hsA : (305733/1000000 : ℝ) ≤ -Real.sin ((3/2) * Real.log 10) ∧ -Real.sin ((3/2) * Real.log 10) ≤ (308733/1000000 : ℝ) := by
+      constructor <;> linarith only [hsinI.1, hsinI.2]
+    have hp1 : (-154699/1000000 : ℝ) ≤ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) ∧ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) ≤ (0 : ℝ) := by
+      have hm := mul_bounds_nonneg_neg (x - 1) (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) (0) (1/10) (-154699/100000) (-98361/100000)
+        hxm.1 hxm.2 (by norm_num) hP1.1 hP1.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hq1 : (0 : ℝ) ≤ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) ∧ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) ≤ (65637/500000 : ℝ) := by
+      have hm := mul_bounds_nonneg_pos (x - 1) (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) (0) (1/10) (48219/50000) (65637/50000)
+        hxm.1 hxm.2 (by norm_num) hQ1.1 hQ1.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hec : (9439073353/12500000000 : ℝ) ≤ (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10))) ∧ (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10))) ≤ (952657/1000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.exp ((1 - x) * Real.log 10)) (-Real.cos ((3/2) * Real.log 10)) (79432/100000) (1) (950657/1000000) (952657/1000000)
+        hEn.1 hEn.2 (by norm_num) hcA.1 hcA.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hes : (3035622957/12500000000 : ℝ) ≤ (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10))) ∧ (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10))) ≤ (308733/1000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.exp ((1 - x) * Real.log 10)) (-Real.sin ((3/2) * Real.log 10)) (79432/100000) (1) (305733/1000000) (308733/1000000)
+        hEn.1 hEn.2 (by norm_num) hsA.1 hsA.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hTc : (1738741497321/1000000000000 : ℝ) ≤ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10)))) ∧ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10)))) ≤ (1096787335501/500000000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.log 10) (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10))) (460517/200000) (1151293/500000)
+        (9439073353/12500000000) (952657/1000000) hlg.1 hlg.2 (by norm_num) hec.1 hec.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hTs : (111836478183/200000000000 : ℝ) ≤ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10)))) ∧ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10)))) ≤ (355442141769/500000000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.log 10) (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10))) (460517/200000) (1151293/500000)
+        (3035622957/12500000000) (308733/1000000) hlg.1 hlg.2 (by norm_num) hes.1 hes.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hA1 : (72371497321/1000000000000 : ℝ) ≤ D.re ∧ D.re ≤ (761526835501/500000000000 : ℝ) := by
+      rw [hDre]
+      constructor <;> linarith only [hP0.1, hP0.2, hQ1.1, hQ1.2, hp1.1, hp1.2, hTc.1, hTc.2]
+    have hA2 : (-214634641769/500000000000 : ℝ) ≤ D.im ∧ D.im ≤ (192727321817/200000000000 : ℝ) := by
+      rw [hDim]
+      constructor <;> linarith only [hQ0.1, hQ0.2, hP1.1, hP1.2, hq1.1, hq1.2, hTs.1, hTs.2]
+    have h2 : D.re ^ 2 + D.im ^ 2 ≤ 4 := by nlinarith only [hA1.1, hA1.2, hA2.1, hA2.2]
+    have hsq : ‖D‖ ^ 2 ≤ 4 := by rw [hnorm]; exact h2
+    nlinarith only [hsq, norm_nonneg D]
+  · have hxm : (1/10 : ℝ) ≤ x - 1 ∧ x - 1 ≤ (1/5 : ℝ) := by constructor <;> linarith
+    have hEm : (10:ℝ)^(-((4:ℕ):ℝ)/20) ≤ Real.exp ((1 - x) * Real.log 10) ∧ Real.exp ((1 - x) * Real.log 10) ≤ (10:ℝ)^(-((2:ℕ):ℝ)/20) := by
+      rw [hE10]
+      constructor
+      · apply Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 10)
+        push_cast; linarith
+      · apply Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 10)
+        push_cast; linarith
+    have hEn : (63095/100000 : ℝ) ≤ Real.exp ((1 - x) * Real.log 10) ∧ Real.exp ((1 - x) * Real.log 10) ≤ (79433/100000 : ℝ) := by
+      constructor
+      · linarith only [hEm.1, hc4.1]
+      · linarith only [hEm.2, hc2.2]
+    have hcA : (950657/1000000 : ℝ) ≤ -Real.cos ((3/2) * Real.log 10) ∧ -Real.cos ((3/2) * Real.log 10) ≤ (952657/1000000 : ℝ) := by
+      constructor <;> linarith only [hcosI.1, hcosI.2]
+    have hsA : (305733/1000000 : ℝ) ≤ -Real.sin ((3/2) * Real.log 10) ∧ -Real.sin ((3/2) * Real.log 10) ≤ (308733/1000000 : ℝ) := by
+      constructor <;> linarith only [hsinI.1, hsinI.2]
+    have hp1 : (-154699/500000 : ℝ) ≤ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) ∧ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) ≤ (-98361/1000000 : ℝ) := by
+      have hm := mul_bounds_nonneg_neg (x - 1) (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.cos ((3/2) * Real.log n))) (1/10) (1/5) (-154699/100000) (-98361/100000)
+        hxm.1 hxm.2 (by norm_num) hP1.1 hP1.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hq1 : (48219/500000 : ℝ) ≤ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) ∧ (x - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) ≤ (65637/250000 : ℝ) := by
+      have hm := mul_bounds_nonneg_pos (x - 1) (∑ n ∈ Finset.Icc (1:ℕ) 10, Real.log n * (Real.exp (-(x * Real.log n)) * Real.sin ((3/2) * Real.log n))) (1/10) (1/5) (48219/50000) (65637/50000)
+        hxm.1 hxm.2 (by norm_num) hQ1.1 hQ1.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hec : (11996340683/20000000000 : ℝ) ≤ (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10))) ∧ (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10))) ≤ (75672403481/100000000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.exp ((1 - x) * Real.log 10)) (-Real.cos ((3/2) * Real.log 10)) (63095/100000) (79433/100000) (950657/1000000) (952657/1000000)
+        hEn.1 hEn.2 (by norm_num) hcA.1 hcA.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hes : (3858044727/20000000000 : ℝ) ≤ (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10))) ∧ (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10))) ≤ (24523588389/100000000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.exp ((1 - x) * Real.log 10)) (-Real.sin ((3/2) * Real.log 10)) (63095/100000) (79433/100000) (305733/1000000) (308733/1000000)
+        hEn.1 hEn.2 (by norm_num) hsA.1 hsA.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hTc : (690564852789/500000000000 : ℝ) ≤ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10)))) ∧ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10)))) ≤ (871211084209/500000000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.log 10) (Real.exp ((1 - x) * Real.log 10) * (-Real.cos ((3/2) * Real.log 10))) (460517/200000) (1151293/500000)
+        (11996340683/20000000000) (75672403481/100000000000) hlg.1 hlg.2 (by norm_num) hec.1 hec.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hTs : (88834759177/200000000000 : ℝ) ≤ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10)))) ∧ (Real.log 10 * (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10)))) ≤ (564676712943/1000000000000 : ℝ) := by
+      have hm := mul_bounds_pos (Real.log 10) (Real.exp ((1 - x) * Real.log 10) * (-Real.sin ((3/2) * Real.log 10))) (460517/200000) (1151293/500000)
+        (3858044727/20000000000) (24523588389/100000000000) hlg.1 hlg.2 (by norm_num) hes.1 hes.2 (by norm_num)
+      constructor <;> linarith only [hm.1, hm.2]
+    have hB1 : (-93439647211/500000000000 : ℝ) ≤ D.re ∧ D.re ≤ (613300084209/500000000000 : ℝ) := by
+      rw [hDre]
+      constructor <;> linarith only [hP0.1, hP0.2, hQ1.1, hQ1.2, hp1.1, hp1.2, hTc.1, hTc.2]
+    have hB2 : (-186623712943/1000000000000 : ℝ) ≤ D.im ∧ D.im ≤ (241983840823/200000000000 : ℝ) := by
+      rw [hDim]
+      constructor <;> linarith only [hQ0.1, hQ0.2, hP1.1, hP1.2, hq1.1, hq1.2, hTs.1, hTs.2]
+    have h2 : D.re ^ 2 + D.im ^ 2 ≤ 4 := by nlinarith only [hB1.1, hB1.2, hB2.1, hB2.2]
+    have hsq : ‖D‖ ^ 2 ≤ 4 := by rw [hnorm]; exact h2
+    nlinarith only [hsq, norm_nonneg D]
+
+
+
+private lemma sub_le_pos (a b : ℂ) (ha1 : 1 ≤ a.re) (ha2 : a.re ≤ 6/5) (hb1 : 1 ≤ b.re)
+    (hb2 : b.re ≤ 6/5) (him : a.im = b.im) (hy : a.im = 3/2) :
+    ‖(((a - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^a) + (10:ℂ)^(1 - a)) -
+      ((b - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^b) + (10:ℂ)^(1 - b)))‖ ≤
+      2 * ‖a - b‖ := by
+  set G : ℝ → ℂ := ((fun t : ℝ => (((t : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I)) *
+        (fun t : ℝ => ∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(t * Real.log n)) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))) +
+        (fun t : ℝ => ((Real.exp ((1 - t) * Real.log 10) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I)) with hG
+  set G' : ℝ → ℂ := fun x =>
+      (1 * (∑ n ∈ Finset.Icc (1:ℕ) 10, ((Real.exp (-(x * Real.log n)) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))
+        + (((x : ℂ) - 1) + ((3/2 : ℝ) : ℂ) * Complex.I) *
+          (∑ n ∈ Finset.Icc (1:ℕ) 10, (((-Real.log n * Real.exp (-(x * Real.log n))) : ℝ) : ℂ) *
+            (((Real.cos ((3/2) * Real.log n) : ℝ) : ℂ) -
+              ((Real.sin ((3/2) * Real.log n) : ℝ) : ℂ) * Complex.I))
+        + ((((-Real.log 10 * Real.exp ((1 - x) * Real.log 10)) : ℝ) : ℂ) *
+          (((Real.cos ((3/2) * Real.log 10) : ℝ) : ℂ) -
+            ((Real.sin ((3/2) * Real.log 10) : ℝ) : ℂ) * Complex.I))) with hG'
+  have hbound : ∀ x ∈ Set.Icc (1:ℝ) (6/5), ‖G' x‖ ≤ 2 := by
+    intro x hx
+    rw [hG']
+    exact Fpi'_bound x hx
+  have hderiv : ∀ x ∈ Set.Icc (1:ℝ) (6/5), HasDerivWithinAt G (G' x) (Set.Icc 1 (6/5)) x := by
+    intro x hx
+    rw [hG, hG']
+    exact (hasDerivAt_Fpi x).hasDerivWithinAt
+  have hmvt : ‖G a.re - G b.re‖ ≤ 2 * ‖a.re - b.re‖ :=
+    Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound (convex_Icc _ _)
+      ⟨hb1, hb2⟩ ⟨ha1, ha2⟩
+  have hkey : ∀ u : ℂ, u.im = 3/2 →
+      G u.re = ((u - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^u) + (10:ℂ)^(1 - u)) := by
+    intro u hu
+    rw [hG]
+    simp only [Pi.add_apply, Pi.mul_apply]
+    have h10 : ((10:ℂ)) = (((10:ℝ)) : ℂ) := by norm_num
+    have hM := M_eq_F u
+    rw [hu] at hM
+    rw [h10, ← hM]
+  rw [hkey a hy, hkey b (by rw [← him]; exact hy)] at hmvt
+  have hdist : ‖a.re - b.re‖ = ‖a - b‖ := by
+    have h : a - b = ((a.re - b.re : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp
+      · simp [him]
+    rw [h, Complex.norm_real, Real.norm_eq_abs]
+  rw [hdist] at hmvt
+  exact hmvt
+
+
+
+/-- `1/n^u`, for real `n ≥ 1`, as a complex exponential. -/
+private lemma cpow_inv_exp (n : ℕ) (hn : 1 ≤ n) (u : ℂ) :
+    (1:ℂ)/(n:ℂ)^u = Complex.exp (-(u * ((Real.log n : ℝ) : ℂ))) := by
+  have hpos : (0:ℝ) < n := by exact_mod_cast hn
+  have hn0 : (n:ℂ) ≠ 0 := by
+    have h : (0:ℝ) < n := hpos
+    exact_mod_cast h.ne'
+  have hlog : Complex.log (n:ℂ) = ((Real.log n : ℝ) : ℂ) := (Complex.ofReal_log hpos.le).symm
+  rw [Complex.cpow_def_of_ne_zero hn0, hlog, div_eq_mul_inv, ← Complex.exp_neg]
+  congr 1
+  ring
+
+/-- `10^{1-u}` as a complex exponential. -/
+private lemma cpow_T_exp (u : ℂ) :
+    ((10:ℂ))^(1 - u) = Complex.exp ((1 - u) * ((Real.log 10 : ℝ) : ℂ)) := by
+  have hlog : Complex.log ((10:ℂ)) = ((Real.log 10 : ℝ) : ℂ) :=
+    (Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 10)).symm
+  rw [Complex.cpow_def_of_ne_zero (by norm_num : (10:ℂ) ≠ 0), hlog]
+  congr 1
+  ring
+
+/-- The main part commutes with complex conjugation: `M(conj u) = conj (M u)`. -/
+private lemma M_conj (u : ℂ) :
+    (((starRingEnd ℂ) u - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10,
+          (1:ℂ)/(n:ℂ)^((starRingEnd ℂ) u)) + (10:ℂ)^(1 - (starRingEnd ℂ) u)) =
+      (starRingEnd ℂ) (((u - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^u) +
+        (10:ℂ)^(1 - u))) := by
+  have hterm : ∀ n ∈ Finset.Icc (1:ℕ) 10,
+      (1:ℂ)/(n:ℂ)^((starRingEnd ℂ) u) = (starRingEnd ℂ) ((1:ℂ)/(n:ℂ)^u) := by
+    intro n hn
+    have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
+    rw [cpow_inv_exp n hn1 ((starRingEnd ℂ) u), cpow_inv_exp n hn1 u, ← Complex.exp_conj]
+    congr 1
+    rw [map_neg, map_mul, Complex.conj_ofReal]
+  have hsum : (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^((starRingEnd ℂ) u))
+      = (starRingEnd ℂ) (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^u) := by
+    rw [map_sum]
+    exact Finset.sum_congr rfl hterm
+  have hT : (10:ℂ)^(1 - (starRingEnd ℂ) u) = (starRingEnd ℂ) ((10:ℂ)^(1 - u)) := by
+    rw [cpow_T_exp, cpow_T_exp, ← Complex.exp_conj]
+    congr 1
+    rw [map_mul, map_sub, map_one, Complex.conj_ofReal]
+  rw [hsum, hT, map_add, map_mul, map_sub, map_one]
+
+/-- Core case `y = -(3/2)`, by conjugacy from the case `y = 3/2`. -/
+private lemma sub_le_neg (a b : ℂ) (ha1 : 1 ≤ a.re) (ha2 : a.re ≤ 6/5) (hb1 : 1 ≤ b.re)
+    (hb2 : b.re ≤ 6/5) (him : a.im = b.im) (hy : a.im = -(3/2)) :
+    ‖((a - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^a) + (10:ℂ)^(1 - a)) -
+      ((b - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^b) + (10:ℂ)^(1 - b))‖ ≤
+      2 * ‖a - b‖ := by
+  have hpos := sub_le_pos ((starRingEnd ℂ) a) ((starRingEnd ℂ) b)
+    (by rw [Complex.conj_re]; exact ha1)
+    (by rw [Complex.conj_re]; exact ha2)
+    (by rw [Complex.conj_re]; exact hb1)
+    (by rw [Complex.conj_re]; exact hb2)
+    (by rw [Complex.conj_im, Complex.conj_im, him])
+    (by rw [Complex.conj_im, hy]; norm_num)
+  have h1 : ‖((a - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^a) + (10:ℂ)^(1 - a)) -
+      ((b - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10, (1:ℂ)/(n:ℂ)^b) + (10:ℂ)^(1 - b))‖ =
+      ‖(((starRingEnd ℂ) a - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10,
+          (1:ℂ)/(n:ℂ)^((starRingEnd ℂ) a)) + (10:ℂ)^(1 - (starRingEnd ℂ) a)) -
+        (((starRingEnd ℂ) b - 1) * (∑ n ∈ Finset.Icc (1:ℕ) 10,
+          (1:ℂ)/(n:ℂ)^((starRingEnd ℂ) b)) + (10:ℂ)^(1 - (starRingEnd ℂ) b))‖ := by
+    rw [M_conj a, M_conj b, ← map_sub, Complex.norm_conj]
+  have h2 : ‖(starRingEnd ℂ) a - (starRingEnd ℂ) b‖ = ‖a - b‖ := by
+    rw [← map_sub, Complex.norm_conj]
+  rw [← h1, h2] at hpos
+  exact hpos
+
+
+/-- Proved here: the main part is `2`-Lipschitz on each piece, the interpolation step of
 `norm_main_part_ge`; by the mean value inequality from
-`M'(u) = ∑_{n ≤ 10} n^{-u} (1 - (u - 1) log n) - 10^{1-u} log 10` and `‖n^{-u}‖ = n^{-Re u}`,
-mpmath gives `max ‖M'‖ = 0.7404` there.  MEDIUM. -/
+`M'(u) = ∑_{n ≤ 10} n^{-u} (1 - (u - 1) log n) - 10^{1-u} log 10` and `‖n^{-u}‖ = n^{-Re u}`.
+The derivative is bounded by `2` by evaluating every summand on `1 ≤ σ ≤ 6/5` with the interval
+bounds above; mpmath gives `max ‖M'‖ = 0.7404` there. -/
 theorem norm_main_part_sub_le (a b : ℂ) (ha1 : 1 ≤ a.re) (ha2 : a.re ≤ 6 / 5) (hb1 : 1 ≤ b.re)
     (hb2 : b.re ≤ 6 / 5) (him : a.im = b.im) (hy : a.im = 3 / 2 ∨ a.im = -(3 / 2)) :
     ‖((a - 1) * (∑ n ∈ Finset.Icc (1 : ℕ) 10, 1 / (n : ℂ) ^ a) + (10 : ℂ) ^ (1 - a)) -
       ((b - 1) * (∑ n ∈ Finset.Icc (1 : ℕ) 10, 1 / (n : ℂ) ^ b) + (10 : ℂ) ^ (1 - b))‖ ≤
       2 * ‖a - b‖ := by
-  sorry
+  rcases hy with h | h
+  · exact sub_le_pos a b ha1 ha2 hb1 hb2 him h
+  · exact sub_le_neg a b ha1 ha2 hb1 hb2 him h
 
 /-- Every `x ∈ [1, 6/5]` is within `1/40` of a grid point `1 + k/20`, `k ≤ 4`.  Proved. -/
 theorem exists_grid_near {x : ℝ} (h1 : 1 ≤ x) (h2 : x ≤ 6 / 5) :
