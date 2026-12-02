@@ -38,7 +38,22 @@ theorem main_at_threshold (α A u ε C₁ X₂ ε₁ : ℝ) (n : ℕ)
     (hm : mass n ε₁ ≤ massBound n ε₁) :
     mass n ε₁ * sieveCoefficient n α ε C₁ ≤
       UNfull n * n / log n ^ 2 * mainBracket α ε C₁ X₂ ε₁ := by
-  sorry
+  have hn1 : (1 : ℝ) < n :=
+    (one_lt_exp_iff.mpr (exp_pos 10)).trans_le (hX.trans hn)
+  have hlog : 0 < log n := log_pos hn1
+  have hU : 0 < UNfull n := by linarith [two_fifths_le_UNfull n]
+  have hs : 0 ≤ sieveCoefficient n α ε C₁ := by
+    unfold sieveCoefficient
+    have ha : 0 < (1 / 2 : ℝ) - α := by linarith
+    have heC : 0 ≤ ε * C₁ := mul_nonneg he0.le hC₁
+    unfold UNfull
+    positivity
+  calc
+    mass n ε₁ * sieveCoefficient n α ε C₁ ≤
+        massBound n ε₁ * sieveCoefficient n α ε C₁ :=
+      mul_le_mul_of_nonneg_right hm hs
+    _ ≤ UNfull n * n / log n ^ 2 * mainBracket α ε C₁ X₂ ε₁ := by
+      exact?
 /-- LEAF. Sum the bilinear remainder, pp. 1239 to 1241 displays 31 to 33.
 Use Lemma 8 for each slice and Lemmas 4 and 5 for the coprimality correction. -/
 theorem remainder_bound (α A u X₂ ε₁ : ℝ) (n : ℕ) (hG : GRH)
