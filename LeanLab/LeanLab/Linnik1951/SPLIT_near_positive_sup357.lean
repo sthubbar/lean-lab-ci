@@ -22,7 +22,13 @@ theorem near_sup357_origin357 (hG : LeanLab.DERZ1997.GRH) :
       (q : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) →
         ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
           ‖characterPrime280 χ N 0‖ ^ 2 ≤ C * (N : ℝ) / (q : ℝ) * Real.log N ^ 5 := by
-  sorry
+  obtain ⟨C, hC, N0, h⟩ := near_positive_sup357 hG
+  refine ⟨C, hC, N0, ?_⟩
+  intro N hN q hq hqt χ hχ
+  have hz : (0 : ℝ) ≤ 0 := le_rfl
+  have hzN : (0 : ℝ) ≤ 4 / (N : ℝ) := by
+    exact div_nonneg (by norm_num) (Nat.cast_nonneg N)
+  exact h N hN q hq hqt χ hχ 0 hz hzN
 
 /-- LEAF. Step 2 of 4: the variation of the damped character prime sum across the
 permitted phase range. There is a fixed positive constant C such that for every large
