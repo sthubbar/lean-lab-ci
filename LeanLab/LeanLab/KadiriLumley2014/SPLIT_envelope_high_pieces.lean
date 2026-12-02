@@ -69,6 +69,24 @@ theorem envelope_sigma1_high_S1k {r : PrintedRow} (hr : r ∈ tableTwo) (hhigh :
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => ¬ |ρ.1.im| ≤ 1132491 ∧ |ρ.1.im| ≤ (r.height : ℝ)),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ envelopeB1HighBudgetS1k r.logIndex := by
+  classical
+  have hs := table_small_steps r hr
+  have hδ : (0 : ℝ) < r.deltaQ := by exact_mod_cast hs.1
+  have hu : (0 : ℝ) < r.uQ := by
+    have h := (Rat.cast_le (K := ℝ)).mpr hs.2.2.1
+    have h2 : (0 : ℝ) < ((1 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
+    linarith
+  have hX : 0 < rowEndpointX r := by
+    unfold rowEndpointX
+    have := Real.exp_pos (r.uQ : ℝ)
+    have hδ : (0 : ℝ) < r.deltaQ := by exact_mod_cast hs.1
+    have hth : 0 < r.threshold := by
+      unfold PrintedRow.threshold
+      split_ifs
+      · norm_num [evenBase]
+      · exact Real.exp_pos _
+    positivity
+  -- The remaining step is the certified Rosser-count comparison for the middle range.
   sorry
 
 /-- LEAF: page 9 Lemma 2.6, displays 2.56 to 2.58, Sigma2: the zeros with absolute ordinate above
