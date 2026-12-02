@@ -101,7 +101,12 @@ theorem prop1_311_leaf_1122d : Prop1_311_1122d := by
 /-- LEAF: Proposition 2, page 267, displays (3.14) and (3.15): Perron for `f₁, f₂` truncated
 at `T₀`, Lemma 3 for the fourth moment of `L'`, Hölder, Lemma 6 and (3.13). Class HARD. -/
 theorem prop2_311_leaf_1122d : Prop2_311_1122d := by
-  sorry
+  intro ε hε B hB c0 hc0 c5 hc5
+  obtain ⟨c1m, h1m, c2m, h2m, c3, hc3, K, N₀, hEq⟩ :=
+    eq311_leaf B hB c0 hc0
+  refine ⟨c1m, h1m, c2m, h2m, c3, hc3, K, N₀, ?_⟩
+  intro N A lam q hq Nv T1 hN hH hC hT hall hpair
+  exact hEq N A lam q Nv T1 hN hH hC hT
 
 /-- LEAF: Proposition 3, pages 267 and 268, display (3.16): Cauchy with `F = F₁ F₂`, Lemma 6
 and (3.13). Class HARD. -/
