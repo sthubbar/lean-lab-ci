@@ -7,6 +7,7 @@ They live in their own file because `Eq14FromCor42` and `D4Final`, which hold `R
 AI-written Lean code, Antigravity. Binary Goldbach is OPEN.
 -/
 import LeanLab.LPZ2007.Elementary
+import LeanLab.LPZ2007.R3AsympClean
 
 open Finset Real Filter
 
@@ -31,6 +32,6 @@ theorem eq25_R3_asymp : ∀ k : ℕ, 1 ≤ k → ∀ η : ℝ, 0 < η → ∃ X0
     ∀ N : ℕ, Even N → InJ X N →
       |(∑ ν ∈ tuples k ⌊Lp X⌋₊, ((N - pow2sum ν : ℕ) : ℝ) * sing (N - pow2sum ν)) -
         twoC0 * Ckn k N * N * Lg X ^ k| ≤ η * N * Lg X ^ k := by
-  sorry
+  exact R3AsympClean.eq25_R3_asymp_proved
 
 end LeanLab.LPZ2007
