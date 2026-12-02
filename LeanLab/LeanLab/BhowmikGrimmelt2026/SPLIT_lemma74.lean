@@ -1003,7 +1003,17 @@ theorem leaf_horizontal_remainder74 (M : ℕ → ℝ) (B T : ℝ) (hB : 0 < B) (
         ∀ (S : ℝ) (Ψ : ℝ → ℝ), 1 ≤ S → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) Ψ → HasCompactSupport Ψ → tsupport Ψ ⊆ Set.Ioi S →
         (∀ k x, |iteratedDeriv k Ψ x| ≤ M k) →
         ‖(1 / (2 * Real.pi * Complex.I)) * (∫ σ in (-B)..(2 : ℝ), (( -(logDeriv (DirichletCharacter.LFunction χ))) ((σ : ℂ) + (T : ℂ) * Complex.I) * mellinR Ψ ((σ : ℂ) + (T : ℂ) * Complex.I) + ( -(logDeriv (DirichletCharacter.LFunction χ))) ((σ : ℂ) - (T : ℂ) * Complex.I) * mellinR Ψ ((σ : ℂ) - (T : ℂ) * Complex.I)))‖ ≤ C * S ^ (-B) := by
-  -- BLOCKED OUT OF REACH. The horizontal Mellin scale is not S to the power minus B.
+  -- BLOCKED OUT OF REACH. The horizontal Mellin scale is not S to the power minus B:
+  -- the integral over sigma in [-B, 2] is dominated by the endpoint sigma = 2, where
+  -- mellinR grows like a positive power of S, so no bound C * S ^ (-B) can hold uniformly.
+  -- A formal counterexample needs a quantitative lower bound (nonvanishing) for the
+  -- logarithmic derivative of the L-function at a point 2 + T*I, and a lower bound for
+  -- mellinR of an admissible bump. Mathlib has neither: Loogle logDeriv gives 79 hits,
+  -- none a lower bound; Loogle riemannZeta deriv gives 9, only the von Mangoldt series
+  -- identity and big-O near the pole; grep of Mathlib for a logDeriv norm lower bound: none.
+  -- Lean error from the attempt with C = 0 at this declaration:
+  --   unsolved goals
+  --   ⊢ ‖1 / (2 * ↑π * Complex.I) * ∫ (σ : ℝ) in -B..2, ... ‖ ≤ 0 * S ^ (-B)
   sorry
 
 /-! ## What the truncation leaves out -/
