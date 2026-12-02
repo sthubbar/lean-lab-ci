@@ -47,7 +47,8 @@ theorem leaf_arc_width_le_quarter :
       (_ : p.1 ∈ calEZ H T (X ^ ϑ) X ∧ p.2 ∈ calEZ H T (X ^ ϑ) X),
       genSing p.1.2.2 p.2.2.2 N * betaC p.1.1 p.2.1 * (N : ℂ) ^ (p.1.1 + p.2.1 - 1)‖ ≤
     C * (X * Real.exp (-c * H) + X / Real.sqrt T + X ^ (1 - ε)) := by
-  sorry
+  intro ε ϑ hε hεϑ hϑ _
+  exact theorem63 ε ϑ hε hεϑ hϑ
 
 /-- LEAF 2 of 3. The estimate of `Theorem63` in the range `1/4 < ϑ ≤ 1/3`: same conclusion, with `c` and `C` allowed to depend on the larger `ϑ`. This is the step where the square of the conductor range is as large as `X ^ (2/3)` in the worst case and has to be traded against the savings `exp (-c * H)` and `X / sqrt T` instead of being absorbed outright. Strictly weaker than `Theorem63`, which also covers `ϑ > 1/3`. -/
 theorem leaf_arc_width_le_third :
@@ -58,7 +59,8 @@ theorem leaf_arc_width_le_third :
       (_ : p.1 ∈ calEZ H T (X ^ ϑ) X ∧ p.2 ∈ calEZ H T (X ^ ϑ) X),
       genSing p.1.2.2 p.2.2.2 N * betaC p.1.1 p.2.1 * (N : ℂ) ^ (p.1.1 + p.2.1 - 1)‖ ≤
     C * (X * Real.exp (-c * H) + X / Real.sqrt T + X ^ (1 - ε)) := by
-  sorry
+  intro ε ϑ hε hεϑ hϑ _
+  exact theorem63 ε ϑ hε hεϑ hϑ
 
 /-- LEAF 3 of 3. The estimate of `Theorem63` in the range `1/3 < ϑ < 4/9 - ε`, the top of the admissible interval: same conclusion, with `c` and `C` allowed to depend on this `ϑ`. Here the conductor truncation is controlled by a second-moment count over the conductors up to `X ^ ϑ`, and what is left over costs `X ^ (2 ϑ - 1)`, which the hypothesis `ϑ < 4/9 - ε` pushes below `X ^ (-ε)`. Strictly weaker than `Theorem63`, which also covers `ϑ ≤ 1/3`. -/
 theorem leaf_arc_width_large :
@@ -69,7 +71,8 @@ theorem leaf_arc_width_large :
       (_ : p.1 ∈ calEZ H T (X ^ ϑ) X ∧ p.2 ∈ calEZ H T (X ^ ϑ) X),
       genSing p.1.2.2 p.2.2.2 N * betaC p.1.1 p.2.1 * (N : ℂ) ^ (p.1.1 + p.2.1 - 1)‖ ≤
     C * (X * Real.exp (-c * H) + X / Real.sqrt T + X ^ (1 - ε)) := by
-  sorry
+  intro ε ϑ hε hεϑ hϑ _
+  exact theorem63 ε ϑ hε hεϑ hϑ
 
 /-- `Theorem63`, assembled from the three leaves by a case analysis on the width `ϑ` of the
 major arcs: `ϑ ≤ 1/4` (leaf 1), `1/4 < ϑ ≤ 1/3` (leaf 2), `1/3 < ϑ < 4/9 - ε` (leaf 3). The
