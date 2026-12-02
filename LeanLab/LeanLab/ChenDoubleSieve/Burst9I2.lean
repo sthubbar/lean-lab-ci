@@ -59,7 +59,7 @@ One certified quadrature: Wu evaluated it numerically for Table 1, page 30. A sc
 with the exact ω, zero below one, gave `0.004540597`; the bound adds 0.1 percent. -/
 theorem I2_r0_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω) :
     I2 ω (tableParams 0) 2 ≤ (2272569/500000000 : ℝ) := by
-  sorry
+  exact LeanLab.ChenDoubleSieve.Task587.I2_r0_11_from_short hω hz
 
 /-- LEAF. Wu 2004 Lemma 5.2, page 26: the maximum over `φ ≥ 2` of the Buchstab integral over
 `D_{2,12}` defining `I_{2,12}(s, s', κ₁, κ₂, κ₃)`, for row 1 of Table 1,
