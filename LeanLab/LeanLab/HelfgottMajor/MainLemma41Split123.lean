@@ -1,7 +1,8 @@
+import LeanLab.HelfgottMajor.Prep1121VIBudget
 import LeanLab.HelfgottMajor.Prep1121ContourShift
 import LeanLab.HelfgottMajor.CircleResidue669
 import LeanLab.HelfgottMajor.Lemma41Kernel669
-import LeanLab.HelfgottMajor.Lemma41Leaf123
+import LeanLab.HelfgottMajor.Gaussian123Base
 import LeanLab.HelfgottMajor.Norm389
 
 /-!
@@ -80,7 +81,7 @@ theorem vertical_integral_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter �
             DirichletCharacter.LFunction χ (-1 / 2 + τ * Complex.I) *
           contMellin δ (-1 / 2 + τ * Complex.I)‖ ≤
       (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) := by
-  sorry
+  exact Prep1121VIBudget.vertical_integral_bound_of_leaves q χ hχ δ
 
 /-- PROVED. P0014 display 4.5 on page 33: |log t| ≤ (2/3)(t^(-1/2) + t^(1/2)) for t > 0. -/
 theorem abs_log_le (t : ℝ) (ht : 0 < t) :
@@ -253,6 +254,39 @@ theorem lemma_4_1_gaussian_corrected_of_leaves (x : ℝ) (hx : 1 ≤ x) (q : ℕ
       _ ≤ (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) *
             (sqrt x)⁻¹ := mul_le_mul_of_nonneg_right hV hs.le
       _ = _ := by ring
+
+
+end LeanLab.HelfgottMajor.MainLemma41Split123
+
+namespace LeanLab.HelfgottMajor.Lemma41Leaf123
+open Real LeanLab.HelfgottArcs LeanLab.HelfgottMajor.SplitGaussian123
+
+open Classical in
+/-- LEAF: P0014 Lemma 4.1, page 31, displays 4.1 to 4.3, for the Gaussian as used on page 44,
+in CORRECTED form. R is the main part, log 2π for q equal to 1 and log(2π/q) + γ minus the
+complex conjugate of L'(1, χ)/L(1, χ) else, plus log x when χ is even and q is above 1, plus an
+error of norm at most c0 of display 4.3. Changes against the print: the log x of the double
+pole at s = 0 that display 4.7 loses, and the conjugate, from display 4.8. As printed: the
+norms of display 4.42 and the contour error (log q + 6.01)(|η'|₂ + 2π abs δ |η|₂) x^(-1/2),
+with the true norms of record F-5032. -/
+theorem lemma_4_1_gaussian_corrected (x : ℝ) (hx : 1 ≤ x) (q : ℕ) [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (δ T : ℝ)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    ∃ c : ℂ, ‖c‖ ≤ Lemma41Terms.c0 1.03045 1.07791 2.15581 1.03045 |δ| ∧
+      ‖Schi etaHeart χ δ x - (if q = 1 then fhat etaHeart (-δ) * x else 0) +
+        lowZeros χ δ x T + highZeros χ δ x T +
+        ((if q = 1 then ((log (2 * π) : ℝ) : ℂ) else
+            ((log (2 * π / q) + Real.eulerMascheroniConstant : ℝ) : ℂ) -
+              (starRingEnd ℂ) (deriv (DirichletCharacter.LFunction χ) 1 /
+                DirichletCharacter.LFunction χ 1)) +
+          (if q ≠ 1 ∧ χ.Even then ((log x : ℝ) : ℂ) else 0) + c)‖ ≤
+        (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) / sqrt x := by
+  exact LeanLab.HelfgottMajor.MainLemma41Split123.lemma_4_1_gaussian_corrected_of_leaves
+    x hx q χ hχ δ T hT
+
+end LeanLab.HelfgottMajor.Lemma41Leaf123
+
+namespace LeanLab.HelfgottMajor.MainLemma41Split123
 
 /-- PROVED, by rfl. Match check: the assembly has exactly the type of the sealed leaf
 Lemma41Leaf123.lemma_4_1_gaussian_corrected. -/

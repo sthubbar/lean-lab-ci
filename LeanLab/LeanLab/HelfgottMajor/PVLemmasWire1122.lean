@@ -1,3 +1,5 @@
+import LeanLab.HelfgottMajor.PVLemmas1122
+import LeanLab.HelfgottMajor.PV420Split1122
 import Mathlib
 import LeanLab.HelfgottMajor.PVCosLower1122
 import LeanLab.HelfgottMajor.PVSec4Core1122
@@ -11,10 +13,10 @@ Wiring of the S68 proofs of the three LEAFs of `PVLemmas1122` into the two round
 Section 4, quoted as Lemmas 1 and 2 of Frolenkov arXiv 1107.0381, and into the assembly of
 P0014 page 36 display 4.20.
 
-`PVLemmas1122` cannot be edited, so its proofs of `sin_sum_le`, `pomerance_lemma3` and
-`pomerance_sec4` are repeated here verbatim with the LEAFs replaced by their PROVED twins
+This file retains copies of `sin_sum_le`, `pomerance_lemma3` and `pomerance_sec4`
+with the original leaves replaced by their proved twins
 `PVAbsSinFourier1122.abs_sin_fourier`, `PVCosLower1122.cos_partial_lower` and
-`PVSec4Core1122.sec4_core_of_cos`. No new sorry.
+`PVSec4Core1122.sec4_core_of_cos`. CODEX task681 also closes the original leaves. No new sorry.
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/

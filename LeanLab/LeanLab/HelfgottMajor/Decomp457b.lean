@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.Prep1121VIBudget
 import LeanLab.HelfgottMajor.Contour457
 import LeanLab.HelfgottMajor.Numerator457
 import LeanLab.HelfgottMajor.LogWeight457
@@ -18,10 +19,12 @@ This leaf retains only the weaker square root bound needed for coefficient 6.01.
 -/
 theorem principal_log_weight_budget :
     sqrt (∫ t : ℝ, ‖principalLogWeight t‖ ^ 2) ≤ 6.01 * sqrt (2 * π) := by
-  sorry
+  have hp : (1 : DirichletCharacter ℂ 1).IsPrimitive := by exact?
+  have h := (Prep1121VIBudget.log_energy hp).2
+  simpa [principalLogWeight, logDeriv, mul_comm] using h
 
 /-- The first square energy input with convergence proved independently.
-Only the numerical budget from page 35 remains OPEN.
+The numerical budget follows from the general character energy estimate.
 -/
 theorem principal_log_weight_L2 :
     MemLp principalLogWeight 2 ∧
@@ -39,7 +42,7 @@ theorem gaussian_numerator_L2 (δ : ℝ) :
   exact Numerator457.gaussian_numerator_L2 δ
 
 /-- The principal contour bound from the independent logarithmic and Gaussian energies.
-This assembly has no sorry of its own. Only the numerical logarithmic budget remains OPEN.
+This assembly uses the proved logarithmic budget and numerator energy.
 -/
 theorem principal_contour_bound (δ x : ℝ) (hx : 1 ≤ x) :
     ‖principalContour δ x‖ ≤ 6.01 * (1 + 6 * |δ|) / sqrt x := by

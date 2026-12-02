@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.GaussianError681
 import LeanLab.HelfgottMajor.Assembly
 import LeanLab.HelfgottMajor.Lemma41Terms
 import LeanLab.HelfgottArcs.Statements
@@ -15,13 +16,6 @@ The final assembly is CONDITIONAL ON HelfgottInput and the analytic leaf.
 namespace LeanLab.HelfgottMajor.Decomp123
 open Real
 open LeanLab.HelfgottArcs
-
-/-- The error expression of P0014 display 4.43, with the recorded factor 6 repair. -/
-noncomputable def gaussianError (q δ x T : ℝ) : ℝ :=
-  log (q * T / (2 * π)) *
-      (4.329 * exp (-0.1598 * T) + 0.802 * |δ| * exp (-0.1065 * (T / (π * |δ|)) ^ 2)) +
-    (2.337 * sqrt T * log (q * T) + 21.817 * sqrt T + 2.85 * log q + 74.38) / sqrt x +
-    (3 * log q + 14 * |δ| + 17) / x + (log q + 6) * (1 + 6 * |δ|) / (x * sqrt x)
 
 /-- CITED. P0014 Theorem 1.1 on page 3, in the lab formulation with its named GRH input. -/
 def Theorem11 : Prop :=

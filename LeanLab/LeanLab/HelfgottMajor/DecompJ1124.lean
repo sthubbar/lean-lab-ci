@@ -1,4 +1,8 @@
-import LeanLab.HelfgottMajor.Decomp123
+import LeanLab.HelfgottMajor.Assembly
+import LeanLab.HelfgottMajor.Lemma41Terms
+import LeanLab.HelfgottArcs.Statements
+import LeanLab.HelfgottMajor.SplitGaussian123
+import LeanLab.HelfgottMajor.GaussianError681
 import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.Analytic.Order
 import LeanLab.HelfgottMajor.Decomp269a

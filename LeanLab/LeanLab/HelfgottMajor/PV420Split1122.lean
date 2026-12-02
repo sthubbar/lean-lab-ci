@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.PVLemmas1122
 import Mathlib
+import LeanLab.HelfgottMajor.PVLemmas1122
 import LeanLab.PNTPort.BV.PolyaVinogradov
 import LeanLab.HelfgottMajor.PolyaVinogradov123
 
@@ -156,6 +157,12 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
 
 example : type_of% @polya_vinogradov_4_20 =
     type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+example : type_of% @LeanLab.HelfgottMajor.PVLemmas1122.pomerance_lemma3 =
+    type_of% @pomerance_lemma3 := rfl
+
+example : type_of% @LeanLab.HelfgottMajor.PVLemmas1122.pomerance_sec4 =
+    type_of% @pomerance_sec4 := rfl
 
 end LeanLab.HelfgottMajor.PV420Split1122
 

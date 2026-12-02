@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.Decomp123
 import LeanLab.HelfgottMajor.Decomp269b
 
 /-!

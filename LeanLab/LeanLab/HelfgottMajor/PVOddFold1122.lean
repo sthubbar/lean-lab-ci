@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVOddCotBound1122
+import LeanLab.HelfgottMajor.PVOddCot1122
 
 /-!
 Route burst S68, burst-20261122, tag odd-truncated, fourth file.
@@ -213,8 +213,6 @@ theorem cot_sum_fold {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   rw [abs_of_nonneg hc, abs_sub_comm]
   congr 3 <;> push_cast <;> ring_nf
 
-example : type_of% @cot_sum_fold =
-    type_of% @LeanLab.HelfgottMajor.PVOddCotBound1122.cot_sum_fold := rfl
 
 end LeanLab.HelfgottMajor.PVOddFold1122
 

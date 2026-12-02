@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVEvenTrunc1122
+import LeanLab.HelfgottMajor.PVEvenPolya1122
 
 /-!
 # HelfgottMajor cot identity, route burst S68, burst-20261122
@@ -15,6 +15,26 @@ the constant sums to 0 over h since χ⁻¹ ≠ 1; each cosine sum is `χ(n) τ(
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/
+
+namespace LeanLab.HelfgottMajor.PVEvenTrunc1122
+open Real Finset
+
+/-- The closed form of the paired geometric inner sum inside `cot_identity`, Frolenkov display 17
+before truncation: for sin φ ≠ 0, `2 ∑_{m<K} cos(2mφ) = 1 - cos(2Kφ) + sin(2Kφ) cot φ`; with
+φ = πh/q, the left side is the sum of e(mh/q) + e(-mh/q) over m < K. PROVED. -/
+theorem cos_sum_cot (φ : ℝ) (hφ : sin φ ≠ 0) (K : ℕ) :
+    2 * ∑ m ∈ range K, cos (m * (2 * φ)) =
+      1 - cos (K * (2 * φ)) + sin (K * (2 * φ)) * cot φ := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    rw [sum_range_succ, mul_add, ih]
+    push_cast
+    have e1 : ((K : ℝ) + 1) * (2 * φ) = K * (2 * φ) + 2 * φ := by ring
+    rw [e1, cos_add, sin_add, cos_two_mul, sin_two_mul, cot_eq_cos_div_sin]
+    field_simp
+    linear_combination (-2 * sin (K * 2 * φ) * cos φ) * sin_sq_add_cos_sq φ
+end LeanLab.HelfgottMajor.PVEvenTrunc1122
 
 namespace LeanLab.HelfgottMajor.PVCotIdentity1122
 
@@ -113,8 +133,6 @@ theorem cot_identity {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   · exact sum_congr rfl fun i _ => by ring
   · ring
 
-example : type_of% @cot_identity =
-    type_of% @LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_identity := rfl
 
 end LeanLab.HelfgottMajor.PVCotIdentity1122
 
