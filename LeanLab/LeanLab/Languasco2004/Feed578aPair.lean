@@ -61,6 +61,13 @@ theorem lemma17_blocks_uniform :
           ∑ j ∈ range ⌈K * log N⌉₊,
             |progressionRemainder N (localization N ε) (M j N) n (a j N)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
+  obtain ⟨e₀, he₀, h17⟩ := Decomp565c.lemma17_progression_input
+  refine ⟨min e₀ 1, lt_min he₀ (by norm_num), ?_⟩
+  intro ε B hε hε₀ hB K M a hM ha
+  obtain ⟨C, D, N₀, hD, hbound⟩ :=
+    h17 ε B hε (hε₀.trans_le (min_le_left _ _)) hB
+      (fun N => M 0 N) (fun N m => a 0 N m)
+      (fun N hN => hM 0 N hN) (fun N m => ha 0 N m)
   sorry
 
 /-- Jia page 283 display 58: exact type of Decomp578a.pair_sieve_transfer.
