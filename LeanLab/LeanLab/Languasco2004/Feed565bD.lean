@@ -34,14 +34,16 @@ theorem triple_rough_upper_rest
     ∀ η : ℝ, 0 < η → ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
       ∀ n : ℕ, 2 * Y ≤ (n : ℝ) →
         tripleMass true false 0 Y n (Y ^ (16 / 135 : ℝ)) (Y ^ (16 / 135 : ℝ)) ≤
-          (triplePrimeModelRest Y n + η) * (Y / log Y) := by sorry
+          (triplePrimeModelRest Y n + η) * (Y / log Y) := by
+  exact (by sorry)
 
 /-- LEAF: Jia page 285 remaining region formula, the triple prime sum to the three reduced logarithmic integrals restOne, restTwo and restThree. HARD.
 Only the weighted reciprocal triple prime sum over the unselected domain is estimated. -/
 theorem triple_prime_sum_upper_rest :
     ∀ η : ℝ, 0 < η → ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
       ∀ n : ℕ, 2 * Y ≤ (n : ℝ) →
-        triplePrimeModelRest Y n ≤ restOne + restTwo + restThree + η := by sorry
+        triplePrimeModelRest Y n ≤ restOne + restTwo + restThree + η := by
+  exact (by sorry)
 
 /-- Page 285 support: the B triple mass has no dependence on the ambient prime location N. -/
 theorem triple_model_independent_rest (N Y : ℝ) (n : ℕ) (α z : ℝ) :

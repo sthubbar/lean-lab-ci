@@ -33,7 +33,7 @@ import LeanLab.BHP1997.Fable1129EM0Count
 namespace LeanLab.BHP1997.Fable1129EM0Cut
 open Classical Complex DecompC165b LowerShortC165
 open LeanLab.BHP1997.Fable1129EM0Count
-open scoped BigOperators
+open scoped BigOperators FourierTransform
 open MeasureTheory
 
 /-- LEAF: page 52 "We have proved (5.1) and (5.2) for b0(m)", display 5.1 on page 43, for the
@@ -103,6 +103,404 @@ theorem prefix_integrable (s : Finset ℕ) (hs : ∀ m ∈ s, m ≠ 0) (q : ℕ)
     _ ≤ (∑ m ∈ s, |c m|) ^ 2 * (k ^ 2 + t ^ 2) :=
         mul_le_mul_of_nonneg_left hden (sq_nonneg _)
 
+/-! #### Private helpers for `leaf_plancherel_cauchy`
+
+Display 5.1 carries the Cauchy weight `(T ^ 2 + t ^ 2)⁻¹`, whose kernel is the Fourier transform
+of the two-sided exponential `exp (-T |x|)`. We compute that transform on the two half lines and
+then invert it. Everything here is `private` and sits immediately above its use. -/
+
+/-- `t ↦ (T ^ 2 + t ^ 2)⁻¹` is integrable on the line for `T > 0`. -/
+private theorem em0_integrable_inv_sq_add {T : ℝ} (hT : 0 < T) :
+    Integrable (fun t : ℝ => (T ^ 2 + t ^ 2)⁻¹) := by
+  have hb : T⁻¹ ≠ 0 := inv_ne_zero hT.ne'
+  have h := (integrable_inv_one_add_mul_sq (b := T⁻¹) hb).const_mul (T ^ 2)⁻¹
+  refine h.congr (Filter.Eventually.of_forall (fun t => ?_))
+  have hT2 : T ^ 2 ≠ 0 := pow_ne_zero 2 hT.ne'
+  have hP : (1 + (T⁻¹ * t) ^ 2) ≠ 0 := by positivity
+  have hS : T ^ 2 + t ^ 2 ≠ 0 := by positivity
+  field_simp
+
+/-- `x ↦ exp (-(T * |x|))` is integrable on the line for `T > 0`. -/
+private theorem em0_integrable_exp_neg_abs {T : ℝ} (hT : 0 < T) :
+    Integrable (fun x : ℝ => Real.exp (-(T * |x|))) := by
+  have hIoi0 : IntegrableOn (fun x : ℝ => Real.exp (-T * x)) (Set.Ioi 0) :=
+    integrableOn_exp_mul_Ioi (a := -T) (by linarith) 0
+  have hIic0 : IntegrableOn (fun x : ℝ => Real.exp (T * x)) (Set.Iic 0) :=
+    integrableOn_exp_mul_Iic (a := T) hT 0
+  have hIoi : IntegrableOn (fun x : ℝ => Real.exp (-(T * |x|))) (Set.Ioi (0 : ℝ)) := by
+    refine hIoi0.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    rw [abs_of_pos hx]
+    congr 1
+    ring
+  have hIic : IntegrableOn (fun x : ℝ => Real.exp (-(T * |x|))) (Set.Iic (0 : ℝ)) := by
+    refine hIic0.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Iic] with x hx
+    rw [abs_of_nonpos hx]
+    congr 1
+    ring
+  rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]
+  exact hIic.union hIoi
+
+/-- The Fourier transform of the two-sided exponential, for `T > 0`. -/
+private theorem em0_fourier_exp_neg_abs {T : ℝ} (hT : 0 < T) (v : ℝ) :
+    𝓕 (fun x : ℝ => (Real.exp (-(T * |x|)) : ℂ)) v =
+      ((2 * T / (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2) : ℝ) : ℂ) := by
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  simp only [smul_eq_mul]
+  have hIoi : (∫ x in Set.Ioi (0 : ℝ), Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+      (Real.exp (-(T * |x|)) : ℂ)) =
+      ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I)⁻¹ := by
+    have hc : ∀ x ∈ Set.Ioi (0 : ℝ), Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+        (Real.exp (-(T * |x|)) : ℂ) =
+        Complex.exp ((-((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I)) * x) := by
+      intro x hx
+      rw [abs_of_pos hx, Complex.ofReal_exp, ← Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+    rw [setIntegral_congr_fun measurableSet_Ioi hc,
+      integral_exp_mul_complex_Ioi (a := -((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I))
+        (by simp; linarith) 0]
+    have hz : Complex.exp ((-((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I)) * (0 : ℝ)) = 1 := by simp
+    rw [hz, neg_div_neg_eq, one_div]
+  have hIic : (∫ x in Set.Iic (0 : ℝ), Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+      (Real.exp (-(T * |x|)) : ℂ)) =
+      ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I)⁻¹ := by
+    have hc : ∀ x ∈ Set.Iic (0 : ℝ), Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+        (Real.exp (-(T * |x|)) : ℂ) =
+        Complex.exp (((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) * x) := by
+      intro x hx
+      rw [abs_of_nonpos hx, Complex.ofReal_exp, ← Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+    rw [setIntegral_congr_fun measurableSet_Iic hc,
+      integral_exp_mul_complex_Iic (a := ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I))
+        (by simp; linarith) 0]
+    have hz : Complex.exp (((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) * (0 : ℝ)) = 1 := by simp
+    rw [hz, one_div]
+  have hI : Integrable (fun x : ℝ => Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+      (Real.exp (-(T * |x|)) : ℂ)) := by
+    have h0 : Integrable (fun x : ℝ => ((Real.exp (-(T * |x|)) : ℝ) : ℂ)) :=
+      Integrable.ofReal (em0_integrable_exp_neg_abs hT)
+    have hmeas : AEStronglyMeasurable (fun x : ℝ =>
+        Complex.exp (↑(-2 * Real.pi * x * v) * I) * ((Real.exp (-(T * |x|)) : ℝ) : ℂ))
+        (volume : Measure ℝ) := by
+      apply Continuous.aestronglyMeasurable
+      fun_prop
+    refine (integrable_norm_iff hmeas).mp ?_
+    refine h0.norm.congr (Filter.Eventually.of_forall (fun x => ?_))
+    show ‖((Real.exp (-(T * |x|)) : ℝ) : ℂ)‖ =
+      ‖Complex.exp (↑(-2 * Real.pi * x * v) * I) * ((Real.exp (-(T * |x|)) : ℝ) : ℂ)‖
+    rw [Complex.norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  have hsum : (∫ x : ℝ, Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+      (Real.exp (-(T * |x|)) : ℂ)) =
+      (∫ x in Set.Iic (0 : ℝ), Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+        (Real.exp (-(T * |x|)) : ℂ)) +
+      (∫ x in Set.Ioi (0 : ℝ), Complex.exp (↑(-2 * Real.pi * x * v) * I) *
+        (Real.exp (-(T * |x|)) : ℂ)) := by
+    rw [← integral_add_compl (s := Set.Iic (0 : ℝ)) measurableSet_Iic hI, Set.compl_Iic]
+  rw [hsum, hIic, hIoi]
+  have hI2 : ∀ x : ℂ, (x * I) * (x * I) = - x ^ 2 := by
+    intro x
+    rw [mul_mul_mul_comm, Complex.I_mul_I]
+    ring
+  have hprod : ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) *
+      ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I) =
+      ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ) := by
+    calc ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) *
+          ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I)
+        = (↑T : ℂ) * ↑T - ((↑(2 * Real.pi * v) : ℂ) * I) *
+            ((↑(2 * Real.pi * v) : ℂ) * I) := by ring
+      _ = (↑T : ℂ) * ↑T - (-((↑(2 * Real.pi * v) : ℂ) ^ 2)) := by
+            rw [hI2]
+      _ = ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ) := by push_cast; ring
+  have hS : ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    have hpos : (0 : ℝ) < T ^ 2 + (2 * Real.pi * v) ^ 2 := by positivity
+    exact_mod_cast hpos.ne'
+  have hinv1 : ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I)⁻¹ =
+      ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ := by
+    refine inv_eq_of_mul_eq_one_right ?_
+    have h1 : ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ = 1 := by
+      rw [hprod, mul_inv_cancel₀ hS]
+    convert h1 using 1
+    ring
+  have hinv2 : ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I)⁻¹ =
+      ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ := by
+    refine inv_eq_of_mul_eq_one_right ?_
+    have h1 : ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ = 1 := by
+      rw [mul_comm ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I)
+        ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I), hprod, mul_inv_cancel₀ hS]
+    convert h1 using 1
+    ring
+  rw [hinv1, hinv2]
+  have hfac : ((↑T : ℂ) + (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ +
+      ((↑T : ℂ) - (↑(2 * Real.pi * v) : ℂ) * I) *
+        ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ =
+      (2 * (↑T : ℂ)) * ((T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) : ℂ)⁻¹ := by
+    ring
+  rw [hfac]
+  have hsq : (T ^ 2 + (2 * Real.pi * v) ^ 2 : ℝ) = T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2 := by
+    ring
+  rw [hsq]
+  push_cast
+  ring
+
+/-- The Cauchy (Poisson) kernel: `∫ e ^ (i t u) / (T ^ 2 + t ^ 2) = (π / T) e ^ (-T |u|)`. -/
+private theorem em0_integral_cexp_div_sq_add {T : ℝ} (hT : 0 < T) (u : ℝ) :
+    (∫ t : ℝ, Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) =
+      ((Real.pi / T * Real.exp (-(T * |u|)) : ℝ) : ℂ) := by
+  have hf : Integrable (fun x : ℝ => ((Real.exp (-(T * |x|)) : ℝ) : ℂ)) :=
+    Integrable.ofReal (em0_integrable_exp_neg_abs hT)
+  have hden : Integrable (fun v : ℝ => (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2)⁻¹) := by
+    have hb : (2 * Real.pi / T) ≠ 0 := by positivity
+    have h := (integrable_inv_one_add_mul_sq (b := 2 * Real.pi / T) hb).const_mul (T ^ 2)⁻¹
+    refine h.congr (Filter.Eventually.of_forall (fun v => ?_))
+    have hT2 : T ^ 2 ≠ 0 := pow_ne_zero 2 hT.ne'
+    have hP : (1 + (2 * Real.pi / T * v) ^ 2) ≠ 0 := by positivity
+    have hS : T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2 ≠ 0 := by positivity
+    field_simp
+    ring
+  have hFreal : Integrable (fun v : ℝ => 2 * T / (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2)) := by
+    have h := hden.const_mul (2 * T)
+    refine h.congr (Filter.Eventually.of_forall (fun v => ?_))
+    ring
+  have h'f : Integrable (𝓕 (fun x : ℝ => ((Real.exp (-(T * |x|)) : ℝ) : ℂ))) := by
+    have h1 : Integrable (fun v : ℝ => ((2 * T / (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2) : ℝ) : ℂ)) :=
+      Integrable.ofReal hFreal
+    refine h1.congr (Filter.Eventually.of_forall (fun v => ?_))
+    exact (em0_fourier_exp_neg_abs hT v).symm
+  have hinv : (∫ v : ℝ, Complex.exp (↑(2 * Real.pi * v * u) * I) *
+      ((2 * T / (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2) : ℝ) : ℂ)) =
+      ((Real.exp (-(T * |u|)) : ℝ) : ℂ) := by
+    have hcont : ContinuousAt (fun x : ℝ => ((Real.exp (-(T * |x|)) : ℝ) : ℂ)) u := by
+      apply Continuous.continuousAt
+      fun_prop
+    have h := MeasureTheory.Integrable.fourierInv_fourier_eq hf h'f hcont
+    rw [Real.fourierInv_eq'] at h
+    simp only [smul_eq_mul] at h
+    have h2 : ∀ v : ℝ, 𝓕 (fun x : ℝ => ((Real.exp (-(T * |x|)) : ℝ) : ℂ)) v =
+        ((2 * T / (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2) : ℝ) : ℂ) := fun v =>
+      em0_fourier_exp_neg_abs hT v
+    simp only [h2] at h
+    simpa [mul_comm, mul_left_comm, mul_assoc] using h
+  have hsub : (∫ v : ℝ, Complex.exp (↑(2 * Real.pi * v * u) * I) /
+      ((T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2 : ℝ) : ℂ)) =
+      (1 / (2 * Real.pi)) * (∫ t : ℝ, Complex.exp (↑(t * u) * I) /
+        ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) := by
+    have hc : |(2 * Real.pi)⁻¹| = (1 : ℝ) / (2 * Real.pi) := by
+      rw [abs_of_pos (by positivity), one_div]
+    set g : ℝ → ℂ := fun y => Complex.exp (↑(y * u) * I) / ((T ^ 2 + y ^ 2 : ℝ) : ℂ) with hg
+    have hcl := Measure.integral_comp_mul_left (g := g) (2 * Real.pi)
+    have h₁ : (∫ v : ℝ, Complex.exp (↑(2 * Real.pi * v * u) * I) /
+        ((T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2 : ℝ) : ℂ)) =
+        (∫ x : ℝ, g (2 * Real.pi * x)) := by
+      refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun x => ?_))
+      simp only [hg]
+      have hu : ((2 * Real.pi * x) * u : ℝ) = 2 * Real.pi * x * u := by ring
+      have hd : (T ^ 2 + (2 * Real.pi * x) ^ 2 : ℝ) = T ^ 2 + 4 * Real.pi ^ 2 * x ^ 2 := by
+        ring
+      rw [hu, hd]
+    rw [h₁, hcl, Complex.real_smul, hc]
+    have hcast : (↑(1 / (2 * Real.pi)) : ℂ) = 1 / (2 * (Real.pi : ℂ)) := by
+      push_cast
+      ring
+    rw [hcast]
+  have h2T : (∫ v : ℝ, Complex.exp (↑(2 * Real.pi * v * u) * I) *
+      ((2 * T / (T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2) : ℝ) : ℂ)) =
+      2 * (T : ℂ) * (∫ v : ℝ, Complex.exp (↑(2 * Real.pi * v * u) * I) /
+        ((T ^ 2 + 4 * Real.pi ^ 2 * v ^ 2 : ℝ) : ℂ)) := by
+    rw [← MeasureTheory.integral_const_mul (μ := volume) (2 * (T : ℂ))]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun v => ?_))
+    push_cast
+    ring
+  refine mul_left_cancel₀ (a := (T : ℂ) / (Real.pi : ℂ)) ?_ ?_
+  · have : ((T : ℂ) / (Real.pi : ℂ)) = ((T / Real.pi : ℝ) : ℂ) := by push_cast; ring
+    rw [this]
+    exact_mod_cast div_ne_zero hT.ne' Real.pi_ne_zero
+  · have hstep : ((T : ℂ) / (Real.pi : ℂ)) *
+        (∫ t : ℝ, Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) =
+        ((Real.exp (-(T * |u|)) : ℝ) : ℂ) := by
+      have hcoef : ((T : ℂ) / (Real.pi : ℂ)) =
+          2 * (T : ℂ) * (1 / (2 * (Real.pi : ℂ))) := by
+        field_simp
+      rw [hcoef, mul_assoc, ← hsub, ← h2T]
+      exact hinv
+    rw [hstep]
+    have hT' : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
+    have hP' : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    push_cast
+    field_simp
+
+/-- The integrand of display 5.1 is integrable: bounded by `(T ^ 2 + t ^ 2)⁻¹`. -/
+private theorem em0_integrable_cexp_div {T : ℝ} (hT : 0 < T) (u : ℝ) :
+    Integrable (fun t : ℝ => Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) := by
+  have h0 : Integrable (fun t : ℝ => (((T ^ 2 + t ^ 2 : ℝ) : ℂ))⁻¹) := by
+    refine (Integrable.ofReal (em0_integrable_inv_sq_add hT)).congr
+      (Filter.Eventually.of_forall (fun t => ?_))
+    simp
+  have hmeas : AEStronglyMeasurable
+      (fun t : ℝ => Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ))
+      (volume : Measure ℝ) := by
+    have hnum : Continuous fun t : ℝ => Complex.exp (↑(t * u) * I) := by fun_prop
+    have hden : Continuous fun t : ℝ => ((T ^ 2 + t ^ 2 : ℝ) : ℂ) := by fun_prop
+    refine (hnum.div hden (fun t => ?_)).aestronglyMeasurable
+    have hD : (0 : ℝ) < T ^ 2 + t ^ 2 := by positivity
+    exact_mod_cast hD.ne'
+  refine (integrable_norm_iff hmeas).mp ?_
+  refine h0.norm.congr (Filter.Eventually.of_forall (fun t => ?_))
+  show ‖(((T ^ 2 + t ^ 2 : ℝ) : ℂ))⁻¹‖ =
+    ‖Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)‖
+  have hD : (0 : ℝ) < T ^ 2 + t ^ 2 := by positivity
+  have hE : ‖((T ^ 2 + t ^ 2 : ℝ) : ℂ)‖ = T ^ 2 + t ^ 2 := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hD]
+  have hC : ‖Complex.exp (↑(t * u) * I)‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+  rw [norm_inv, hE, Complex.norm_div, hC, one_div, hE]
+
+/-- Real part of the Cauchy kernel: `∫ cos (t u) / (T ^ 2 + t ^ 2) = (π / T) exp (-T |u|)`. -/
+private theorem em0_integral_cos_mul_inv {T : ℝ} (hT : 0 < T) (u : ℝ) :
+    (∫ t : ℝ, Real.cos (t * u) * (T ^ 2 + t ^ 2)⁻¹) =
+      Real.pi / T * Real.exp (-(T * |u|)) := by
+  have hInt := em0_integrable_cexp_div hT u
+  have h := congrArg Complex.re (em0_integral_cexp_div_sq_add hT u)
+  rw [Complex.ofReal_re] at h
+  have hre : (∫ t : ℝ, Complex.re
+      (Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ))) =
+      Complex.re (∫ t : ℝ, Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) :=
+    integral_re hInt
+  rw [← hre] at h
+  have hpt : ∀ t : ℝ, Complex.re
+      (Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) =
+      Real.cos (t * u) * (T ^ 2 + t ^ 2)⁻¹ := by
+    intro t
+    rw [div_eq_mul_inv]
+    have hrw : ((↑(T ^ 2 + t ^ 2 : ℝ) : ℂ))⁻¹ = ↑((T ^ 2 + t ^ 2)⁻¹) := by
+      push_cast
+      ring
+    rw [hrw, Complex.mul_re, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im,
+      Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+  simp only [hpt] at h
+  exact h
+
+/-- Imaginary part of the Cauchy kernel: `∫ sin (t u) / (T ^ 2 + t ^ 2) = 0`. -/
+private theorem em0_integral_sin_mul_inv {T : ℝ} (hT : 0 < T) (u : ℝ) :
+    (∫ t : ℝ, Real.sin (t * u) * (T ^ 2 + t ^ 2)⁻¹) = 0 := by
+  have hInt := em0_integrable_cexp_div hT u
+  have h := congrArg Complex.im (em0_integral_cexp_div_sq_add hT u)
+  rw [Complex.ofReal_im] at h
+  have him : (∫ t : ℝ, Complex.im
+      (Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ))) =
+      Complex.im (∫ t : ℝ, Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) :=
+    integral_im hInt
+  rw [← him] at h
+  have hpt : ∀ t : ℝ, Complex.im
+      (Complex.exp (↑(t * u) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) =
+      Real.sin (t * u) * (T ^ 2 + t ^ 2)⁻¹ := by
+    intro t
+    rw [div_eq_mul_inv]
+    have hrw : ((↑(T ^ 2 + t ^ 2 : ℝ) : ℂ))⁻¹ = ↑((T ^ 2 + t ^ 2)⁻¹) := by
+      push_cast
+      ring
+    rw [hrw, Complex.mul_im, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im,
+      Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add]
+  simp only [hpt] at h
+  exact h
+
+/-- The Cauchy kernel against a complex amplitude: `∫ ((B e^(i t v)).re) / (T^2 + t^2)`. -/
+private theorem em0_integral_re_mul_cexp {T : ℝ} (hT : 0 < T) (v : ℝ) (B : ℂ) :
+    (∫ t : ℝ, (B * Complex.exp (↑(t * v) * I)).re * (T ^ 2 + t ^ 2)⁻¹) =
+      B.re * (Real.pi / T * Real.exp (-T * |v|)) := by
+  have hint : Integrable (fun t : ℝ => B * Complex.exp (↑(t * v) * I) /
+      ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) := by
+    refine ((em0_integrable_cexp_div hT v).const_mul B).congr
+      (Filter.Eventually.of_forall (fun t => ?_))
+    ring
+  have hcomplex : (∫ t : ℝ, B * Complex.exp (↑(t * v) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ))
+      = B * ((Real.pi / T * Real.exp (-T * |v|) : ℝ) : ℂ) := by
+    rw [show (∫ t : ℝ, B * Complex.exp (↑(t * v) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ))
+        = B * ∫ t : ℝ, Complex.exp (↑(t * v) * I) / ((T ^ 2 + t ^ 2 : ℝ) : ℂ) from ?_,
+      em0_integral_cexp_div_sq_add hT v]
+    simp only [neg_mul]
+    rw [← MeasureTheory.integral_const_mul (μ := volume) B]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun t => ?_))
+    ring
+  have hpt : ∀ t : ℝ, Complex.re (B * Complex.exp (↑(t * v) * I) /
+        ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) =
+      (B * Complex.exp (↑(t * v) * I)).re * (T ^ 2 + t ^ 2)⁻¹ := by
+    intro t
+    have hrw : ((↑(T ^ 2 + t ^ 2 : ℝ) : ℂ))⁻¹ = ↑((T ^ 2 + t ^ 2)⁻¹) := by push_cast; ring
+    rw [div_eq_mul_inv, hrw, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
+      sub_zero]
+  have hre := congrArg Complex.re hcomplex
+  rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero] at hre
+  have hone : (∫ t : ℝ, (B * Complex.exp (↑(t * v) * I)).re * (T ^ 2 + t ^ 2)⁻¹) =
+      ∫ t : ℝ, Complex.re (B * Complex.exp (↑(t * v) * I) /
+        ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) := by
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun t => ?_))
+    exact (hpt t).symm
+  have hre2 : (∫ t : ℝ, Complex.re (B * Complex.exp (↑(t * v) * I) /
+        ((T ^ 2 + t ^ 2 : ℝ) : ℂ))) =
+      Complex.re (∫ t : ℝ, B * Complex.exp (↑(t * v) * I) /
+        ((T ^ 2 + t ^ 2 : ℝ) : ℂ)) :=
+    integral_re hint
+  rw [hone, hre2]
+  exact hre
+
+/-- The integrand of the double sum is integrable. -/
+private theorem em0_integrable_re_mul_cexp {T : ℝ} (hT : 0 < T) (v : ℝ) (B : ℂ) :
+    Integrable (fun t : ℝ => (B * Complex.exp (↑(t * v) * I)).re * (T ^ 2 + t ^ 2)⁻¹) := by
+  have hbase : Integrable (fun t : ℝ => ‖B‖ * (T ^ 2 + t ^ 2)⁻¹) :=
+    (em0_integrable_inv_sq_add hT).const_mul ‖B‖
+  have hmeas : AEStronglyMeasurable
+      (fun t : ℝ => (B * Complex.exp (↑(t * v) * I)).re * (T ^ 2 + t ^ 2)⁻¹)
+      (volume : Measure ℝ) := by
+    have h1 : Continuous fun t : ℝ => (B * Complex.exp (↑(t * v) * I)).re := by fun_prop
+    have hb : Continuous fun t : ℝ => ((T ^ 2 + t ^ 2 : ℝ)) := by fun_prop
+    have h2 : Continuous fun t : ℝ => ((T ^ 2 + t ^ 2 : ℝ))⁻¹ :=
+      hb.inv₀ (fun t => by positivity)
+    exact (h1.mul h2).aestronglyMeasurable
+  refine hbase.mono' hmeas (Filter.Eventually.of_forall (fun t => ?_))
+  have hD : (0 : ℝ) < T ^ 2 + t ^ 2 := by positivity
+  have hE : (0 : ℝ) < (T ^ 2 + t ^ 2)⁻¹ := by positivity
+  calc ‖(B * Complex.exp (↑(t * v) * I)).re * (T ^ 2 + t ^ 2)⁻¹‖
+      = ‖(B * Complex.exp (↑(t * v) * I)).re‖ * (T ^ 2 + t ^ 2)⁻¹ := by
+        rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hE]
+    _ ≤ ‖B * Complex.exp (↑(t * v) * I)‖ * (T ^ 2 + t ^ 2)⁻¹ := by
+        have h1 : |(B * Complex.exp (↑(t * v) * I)).re| ≤
+            ‖B * Complex.exp (↑(t * v) * I)‖ := Complex.abs_re_le_norm _
+        rw [Real.norm_eq_abs]
+        gcongr
+    _ = ‖B‖ * (T ^ 2 + t ^ 2)⁻¹ := by
+        rw [Complex.norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
+
+/-- `‖z‖ ^ 2 = (z * conj z).re`. -/
+private theorem em0_norm_sq_eq_re_conj (z : ℂ) : ‖z‖ ^ 2 = (z * (starRingEnd ℂ) z).re := by
+  rw [Complex.sq_norm, Complex.mul_conj z, Complex.ofReal_re]
+
+/-- The powers of display 5.1 as an exponential of `t log m`. -/
+private theorem em0_cpow_half_add_it {m : ℕ} (hm : 0 < m) (t : ℝ) :
+    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) =
+      (Real.sqrt m : ℂ) * Complex.exp (↑(t * Real.log m) * I) := by
+  have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
+  have hmC : (m : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hlog : Complex.log (m : ℂ) = ↑(Real.log m) := (Complex.ofReal_log hmR.le).symm
+  have hsq : Real.sqrt m = Real.exp ((1 / 2 : ℝ) * Real.log m) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hmR]
+    congr 1
+    ring
+  rw [Complex.cpow_def_of_ne_zero hmC, hlog]
+  rw [show ↑(Real.log m) * ((1 / 2 : ℂ) + (t : ℂ) * I) =
+      ↑((1 / 2 : ℝ) * Real.log m) + ↑(t * Real.log m) * I by push_cast; ring]
+  rw [Complex.exp_add, hsq, Complex.ofReal_exp]
+
 /-- LEAF: whole line Plancherel for the weight of display 5.1 of page 43, a standard identity
 used by the lab cut argument, not printed in P0069 Baker Harman Pintz 1997. For a finite set s
 of positive integers, real coefficients c, a character χ and `T > 0`:
@@ -120,7 +518,122 @@ theorem leaf_plancherel_cauchy (s : Finset ℕ) (hs : ∀ m ∈ s, m ≠ 0) (q :
         c m * c n * (χ (m : ZMod q) * (starRingEnd ℂ) (χ (n : ZMod q))).re /
           (Real.sqrt m * Real.sqrt n) *
           Real.exp (-T * |Real.log m - Real.log n|) := by
-  sorry
+  rw [show (∫ t : ℝ, ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2))
+      = ∫ t : ℝ, ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 * (T ^ 2 + t ^ 2)⁻¹ from by
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun t => ?_))
+    exact div_eq_mul_inv _ _]
+  set A : ℕ → ℂ := fun m => (c m : ℂ) * χ (m : ZMod q) / (Real.sqrt m : ℂ) with hAdef
+  have hFA : ∀ m ∈ s, ∀ t : ℝ,
+      (c m : ℂ) * χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) =
+        A m * Complex.exp (-(↑(t * Real.log m) * I)) := by
+    intro m hm t
+    have hm0 : 0 < m := Nat.pos_of_ne_zero (hs m hm)
+    rw [em0_cpow_half_add_it hm0 t, Complex.exp_neg]
+    simp only [hAdef, div_eq_mul_inv, mul_inv_rev]
+    ring
+  have hconj : ∀ y : ℝ, (starRingEnd ℂ) (Complex.exp (-(↑y * I))) = Complex.exp (↑y * I) := by
+    intro y
+    rw [← Complex.exp_conj]
+    congr 1
+    rw [map_neg, map_mul, Complex.conj_ofReal, Complex.conj_I]
+    ring
+  have hsq : ∀ t : ℝ, ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 * (T ^ 2 + t ^ 2)⁻¹ =
+      ∑ m ∈ s, ∑ n ∈ s,
+        ((A m * (starRingEnd ℂ) (A n)) *
+          Complex.exp (↑(t * (Real.log n - Real.log m)) * I)).re *
+            (T ^ 2 + t ^ 2)⁻¹ := by
+    intro t
+    have h1 : ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 =
+        ∑ m ∈ s, ∑ n ∈ s,
+          (((c m : ℂ) * χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+            (starRingEnd ℂ) ((c n : ℂ) * χ (n : ZMod q) /
+              (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I))).re := by
+      rw [em0_norm_sq_eq_re_conj, map_sum, Finset.sum_mul_sum]
+      simp only [Complex.re_sum]
+    rw [h1, Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun n hn => ?_)
+    rw [hFA m hm t, hFA n hn t, map_mul, hconj]
+    have h2 : Complex.exp (-(↑(t * Real.log m) * I)) *
+          Complex.exp (↑(t * Real.log n) * I) =
+        Complex.exp (↑(t * (Real.log n - Real.log m)) * I) := by
+      rw [← Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+    rw [show A m * Complex.exp (-(↑(t * Real.log m) * I)) *
+          ((starRingEnd ℂ) (A n) * Complex.exp (↑(t * Real.log n) * I)) =
+        (A m * (starRingEnd ℂ) (A n)) *
+          (Complex.exp (-(↑(t * Real.log m) * I)) *
+            Complex.exp (↑(t * Real.log n) * I)) from by ring, h2]
+  have hIg : ∀ m ∈ s, ∀ n ∈ s, Integrable (fun t : ℝ =>
+      ((A m * (starRingEnd ℂ) (A n)) *
+        Complex.exp (↑(t * (Real.log n - Real.log m)) * I)).re * (T ^ 2 + t ^ 2)⁻¹) := by
+    intro m hm n hn
+    exact em0_integrable_re_mul_cexp hT _ _
+  have hval : ∀ m ∈ s, ∀ n ∈ s,
+      (∫ t : ℝ, ((A m * (starRingEnd ℂ) (A n)) *
+        Complex.exp (↑(t * (Real.log n - Real.log m)) * I)).re * (T ^ 2 + t ^ 2)⁻¹)
+        = (A m * (starRingEnd ℂ) (A n)).re *
+          (Real.pi / T * Real.exp (-T * |Real.log n - Real.log m|)) := by
+    intro m hm n hn
+    have h := em0_integral_re_mul_cexp hT (Real.log n - Real.log m)
+      (A m * (starRingEnd ℂ) (A n))
+    simpa only [neg_mul] using h
+  have hcoef : ∀ m ∈ s, ∀ n ∈ s, (A m * (starRingEnd ℂ) (A n)).re =
+      c m * c n * (χ (m : ZMod q) * (starRingEnd ℂ) (χ (n : ZMod q))).re /
+        (Real.sqrt m * Real.sqrt n) := by
+    intro m hm n hn
+    have hm0 : 0 < m := Nat.pos_of_ne_zero (hs m hm)
+    have hn0 : 0 < n := Nat.pos_of_ne_zero (hs n hn)
+    set Z : ℂ := χ (m : ZMod q) * (starRingEnd ℂ) (χ (n : ZMod q)) with hZ
+    have hkey : A m * (starRingEnd ℂ) (A n) =
+        (((c m * c n : ℝ) : ℂ) * Z) * ((↑(Real.sqrt m * Real.sqrt n : ℝ) : ℂ)⁻¹) := by
+      simp only [hAdef, hZ, map_div₀, map_mul, Complex.conj_ofReal]
+      push_cast
+      field_simp
+    have hrw : ((↑(Real.sqrt m * Real.sqrt n : ℝ) : ℂ))⁻¹ =
+        ↑((Real.sqrt m * Real.sqrt n)⁻¹) := by push_cast; ring
+    have hB : (((c m * c n : ℝ) : ℂ) * Z).re = c m * c n * Z.re := by
+      rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    rw [hkey, hrw, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, hB,
+      div_eq_mul_inv]
+  have hstep : (∫ t : ℝ, ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 * (T ^ 2 + t ^ 2)⁻¹) =
+      ∑ m ∈ s, ∑ n ∈ s, (A m * (starRingEnd ℂ) (A n)).re *
+        (Real.pi / T * Real.exp (-T * |Real.log n - Real.log m|)) := by
+    rw [show (∫ t : ℝ, ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 * (T ^ 2 + t ^ 2)⁻¹) =
+        ∫ t : ℝ, ∑ m ∈ s, ∑ n ∈ s,
+          ((A m * (starRingEnd ℂ) (A n)) *
+            Complex.exp (↑(t * (Real.log n - Real.log m)) * I)).re *
+              (T ^ 2 + t ^ 2)⁻¹ from by
+      refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun t => hsq t))]
+    rw [integral_finsetSum s (fun m hm =>
+      integrable_finsetSum s (fun n hn => hIg m hm n hn))]
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    rw [integral_finsetSum s (fun n hn => hIg m hm n hn)]
+    exact Finset.sum_congr rfl (fun n hn => hval m hm n hn)
+  rw [hstep]
+  have hstep2 : (∑ m ∈ s, ∑ n ∈ s, (A m * (starRingEnd ℂ) (A n)).re *
+        (Real.pi / T * Real.exp (-T * |Real.log n - Real.log m|))) =
+      ∑ m ∈ s, ∑ n ∈ s, (c m * c n * (χ (m : ZMod q) *
+        (starRingEnd ℂ) (χ (n : ZMod q))).re / (Real.sqrt m * Real.sqrt n) *
+        (Real.pi / T * Real.exp (-T * |Real.log n - Real.log m|))) := by
+    refine Finset.sum_congr rfl (fun m hm => Finset.sum_congr rfl (fun n hn => ?_))
+    rw [hcoef m hm n hn]
+  rw [hstep2, Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun m hm => ?_)
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun n hn => ?_)
+  rw [show |Real.log m - Real.log n| = |Real.log n - Real.log m| from by
+    rw [show Real.log m - Real.log n = -(Real.log n - Real.log m) by ring, abs_neg]]
+  ring
 
 /- Proof plan for `leaf_kernel_cut`. With `a_m = c_m χ(m) m^(-1/2)`:
 `exp(-T |u|) = ∫_0^∞ (1 - |u| / h)_+ h T^2 exp(-T h) dh`, and the triangle kernel is the

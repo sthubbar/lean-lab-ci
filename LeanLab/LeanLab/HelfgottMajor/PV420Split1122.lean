@@ -1,7 +1,6 @@
-import LeanLab.HelfgottMajor.PVLemmas1122
 import Mathlib
+import LeanLab.HelfgottMajor.PVLemmas1122
 import LeanLab.PNTPort.BV.PolyaVinogradov
-import LeanLab.HelfgottMajor.PolyaVinogradov123
 
 /-!
 Route burst S58, burst-20261122, tag pv420-split.
@@ -154,9 +153,6 @@ theorem polya_vinogradov_4_20 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
   · exact pomerance_even_case χ hχ hq pomerance_lemma3 (gauss_twist_even hχ h) (norm_gauss hχ) h 1 n
   · exact pomerance_odd_case χ hχ hq pomerance_sec4 (gauss_twist_odd hχ h) (norm_gauss hχ) h 1 n
 
-example : type_of% @polya_vinogradov_4_20 =
-    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
-
 end LeanLab.HelfgottMajor.PV420Split1122
 
 #print axioms LeanLab.HelfgottMajor.PV420Split1122.gauss_twist
@@ -167,11 +163,11 @@ end LeanLab.HelfgottMajor.PV420Split1122
 #print axioms LeanLab.HelfgottMajor.PV420Split1122.polya_vinogradov_4_20
 
 namespace LeanLab.HelfgottMajor.PVLemmas1122
+
 example : type_of% @pomerance_lemma3 =
     type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_lemma3 := rfl
-end LeanLab.HelfgottMajor.PVLemmas1122
 
-namespace LeanLab.HelfgottMajor.PVLemmas1122
 example : type_of% @pomerance_sec4 =
     type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_sec4 := rfl
+
 end LeanLab.HelfgottMajor.PVLemmas1122

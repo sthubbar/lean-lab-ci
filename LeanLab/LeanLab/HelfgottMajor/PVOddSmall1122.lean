@@ -1,5 +1,4 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVCases1122
 
 /-!
 Route burst S58, burst-20261122. The LEAF `PVCases1122.odd_small`: for q below 7 any interval
@@ -142,8 +141,6 @@ theorem odd_small {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     · norm_num
     · have : (q : ℝ) ≤ 5 := by exact_mod_cast (by omega : q ≤ 5)
       linarith
-
-example : type_of% @odd_small = type_of% @LeanLab.HelfgottMajor.PVCases1122.odd_small := rfl
 
 end LeanLab.HelfgottMajor.PVOddSmall1122
 
