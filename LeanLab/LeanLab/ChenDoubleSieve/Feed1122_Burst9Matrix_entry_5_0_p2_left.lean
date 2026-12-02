@@ -1,5 +1,6 @@
 import LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_5_0_p2_right
 import LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_5_0_p2_kit2
+import LeanLab.task3529.Task3529SigmaLeftInputs
 
 /-!
 # Feed 1122, second split of `Burst9Matrix.entry_5_0`: the left half panel
@@ -26,14 +27,15 @@ open LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_5_0_p2_right
 open LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_5_0_p2_kit
 open LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_5_0_p2_kit2
 
-/-- LEAF: Wu 2004 display 7.2, the `sigma0` term of the kernel Xi1 of display 3.21, page 14,
+/-- Wu 2004 display 7.2, the `sigma0` term of the kernel Xi1 of display 3.21, page 14,
 integrated over the left half panel `[1, 8/5]` of `a_{6,1}`. High precision quadrature gives
 `0.0021039356802`, so the stated bound leaves `9.1e-9`. The forty midpoint panels of width
-`3/200` on `[1, 8/5]`, twice as fine as `b9_pan_0` to `b9_pan_19`, would lose about `7.4e-9`.
-HARD. -/
+`3/200` on `[1, 8/5]`, twice as fine as `b9_pan_0` to `b9_pan_19`, lose `4.8e-9`; they are
+proved in `LeanLab.task3529.Task3529SigmaLeftInputs`, whose `leaf_sigma_left` is this same
+statement. -/
 theorem leaf_sigma_left :
-    (0.0021039266 : ℝ) ≤ ∫ t in (1 : ℝ)..(8/5 : ℝ), Wu04Integral.sigma0 t / (2 * t) := by
-  sorry
+    (0.0021039266 : ℝ) ≤ ∫ t in (1 : ℝ)..(8/5 : ℝ), Wu04Integral.sigma0 t / (2 * t) :=
+  LeanLab.task3529.leaf_sigma_left
 
 /-- LEAF: Wu 2004 display 7.2, the descending window of the kernel Xi1 of display 3.21, page 14,
 for `s = 27/10`, `sp = 347/100`, on `[sp - sp/s - 1, sp - 2] = [3199/2700, 147/100]`.

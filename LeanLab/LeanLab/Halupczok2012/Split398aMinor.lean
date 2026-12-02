@@ -431,9 +431,825 @@ def StmtB4 : Prop :=
       ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)) * T2 Y (α - (a : ℝ) / q)‖ ^ 2 ≤
       C * Y * Real.log N ^ (-(2 * A + 3))
 
+lemma totient_sq_ge_of_squarefree {n : ℕ} (hsq : Squarefree n) :
+    (n : ℝ) ≤ 2 * (n.totient : ℝ) ^ 2 := by
+  rcases Nat.eq_zero_or_pos n with h | hpos
+  · simp [h]
+  have hn : n ≠ 0 := hpos.ne'
+  have hP : ∏ p ∈ n.primeFactors, p = n := by
+    conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hn]
+    refine Finset.prod_congr rfl (fun p hp => ?_)
+    obtain ⟨hpp, hdiv, -⟩ := Nat.mem_primeFactors.mp hp
+    rw [Nat.factorization_eq_one_of_squarefree hsq hpp hdiv, pow_one]
+  have hφ : (n.totient : ℝ) = ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := by
+    have h := Nat.totient_eq_div_primeFactors_mul n
+    rw [hP, Nat.div_self hpos, one_mul] at h
+    rw [h, Nat.cast_prod]
+    refine Finset.prod_congr rfl (fun p hp => ?_)
+    have h2 : 1 ≤ p := (Nat.mem_primeFactors.mp hp).1.one_lt.le
+    push_cast [Nat.cast_sub h2]
+    rfl
+  have hstep : ∀ p ∈ n.primeFactors, (p : ℝ) ≤ (if p = 2 then 2 else 1) * ((p : ℝ) - 1) ^ 2 := by
+    intro p hp
+    have hpp : p.Prime := (Nat.mem_primeFactors.mp hp).1
+    by_cases h2 : p = 2
+    · subst h2; norm_num
+    · have hp3 : 3 ≤ p := by have := hpp.two_le; omega
+      have h3 : (3 : ℝ) ≤ p := by exact_mod_cast hp3
+      simp only [if_neg h2, one_mul]
+      nlinarith [sq_nonneg ((p : ℝ) - 2)]
+  have hc : ∏ p ∈ n.primeFactors, (if p = 2 then (2 : ℝ) else 1) ≤ 2 := by
+    by_cases h2 : 2 ∈ n.primeFactors
+    · rw [← Finset.insert_erase h2,
+        Finset.prod_insert (Finset.notMem_erase 2 n.primeFactors), if_pos rfl]
+      have hone : ∏ x ∈ n.primeFactors.erase 2, (if x = 2 then (2 : ℝ) else 1) = 1 := by
+        refine Finset.prod_eq_one (fun x hx => ?_)
+        have hx2 : x ≠ 2 := by
+          intro hh; exact Finset.notMem_erase 2 n.primeFactors (hh ▸ hx)
+        rw [if_neg hx2]
+      rw [hone, mul_one]
+    · have hone : ∏ x ∈ n.primeFactors, (if x = 2 then (2 : ℝ) else 1) = 1 := by
+        refine Finset.prod_eq_one (fun x hx => ?_)
+        have hx2 : x ≠ 2 := by
+          intro hh; exact h2 (hh ▸ hx)
+        rw [if_neg hx2]
+      rw [hone]; norm_num
+  have hmain : (n : ℝ) ≤ (∏ p ∈ n.primeFactors, (if p = 2 then 2 else 1)) *
+      (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) ^ 2 := by
+    conv_lhs => rw [← hP]
+    push_cast
+    rw [← Finset.prod_pow, ← Finset.prod_mul_distrib]
+    gcongr with p hp
+    exact hstep p hp
+  rw [hφ]
+  calc (n : ℝ) ≤ (∏ p ∈ n.primeFactors, (if p = 2 then 2 else 1)) *
+        (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) ^ 2 := hmain
+    _ ≤ 2 * (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) ^ 2 :=
+        mul_le_mul_of_nonneg_right hc (by positivity)
+
+lemma norm_phase (x : ℝ) : ‖phase x‖ = 1 := by
+  simp only [phase]; exact LeanLab.PNTPort.LargeSieve.norm_e x
+
+lemma norm_phase_sub_one (θ : ℝ) : ‖phase θ - 1‖ = 2 * |Real.sin (Real.pi * θ)| := by
+  simp only [phase]; exact LeanLab.PNTPort.Gallagher.norm_e_sub_one θ
+
+lemma phase_add (x y : ℝ) : phase (x + y) = phase x * phase y := by
+  simp only [phase]; exact LeanLab.PNTPort.LargeSieve.e_add x y
+
+lemma phase_nat_mul (k : ℕ) (x : ℝ) : phase ((k : ℝ) * x) = phase x ^ k := by
+  simp only [phase]; exact LeanLab.PNTPort.LargeSieve.e_nat_mul k x
+
+lemma kRange_zero (Y : ℝ) (hY : 0 ≤ Y) : kRange 0 Y = Finset.Icc 1 ⌊Y⌋₊ := by
+  ext j
+  simp only [kRange, Finset.mem_filter, Finset.mem_Icc, zero_add]
+  constructor
+  · rintro ⟨⟨-, -⟩, hj1, hjY⟩
+    exact ⟨by exact_mod_cast hj1, Nat.le_floor hjY⟩
+  · rintro ⟨h1, h2⟩
+    have hjY : (j : ℝ) ≤ Y := le_trans (by exact_mod_cast h2) (Nat.floor_le hY)
+    have hc : (j : ℝ) ≤ (⌈Y⌉₊ : ℝ) := le_trans hjY (Nat.le_ceil Y)
+    exact ⟨⟨by positivity, by exact_mod_cast hc⟩, by exact_mod_cast h1, by exact_mod_cast hjY⟩
+
+lemma k2_le_one {q : ℕ} (hq : 1 ≤ q) :
+    ‖(ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)‖ ^ 2 ≤ 1 := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
+  have hφ1 : (1 : ℝ) ≤ (q.totient : ℝ) := by
+    have : 0 < q.totient := Nat.totient_pos.mpr (by omega)
+    exact_mod_cast this
+  have hφ0 : (0 : ℝ) < (q.totient : ℝ) := by linarith
+  have hnum : ‖(ArithmeticFunction.moebius q : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_intCast, ← Int.cast_abs]
+    have h2 := ArithmeticFunction.abs_moebius_le_one (n := q)
+    exact_mod_cast h2
+  have h1 : ‖(ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)‖ ≤ 1 := by
+    rw [norm_div, Complex.norm_natCast, div_le_one hφ0]
+    exact hnum.trans hφ1
+  calc ‖(ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)‖ ^ 2 ≤ 1 ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) h1 2
+    _ = 1 := by norm_num
+
+lemma T2_norm_le {Y η : ℝ} (hY : 0 ≤ Y) (hη0 : η ≠ 0) (hη1 : |η| ≤ 1 / 2) :
+    ‖T2 Y η‖ ≤ 1 / (2 * |η|) := by
+  set n := ⌊Y⌋₊ with hn
+  have hsin : 0 < |Real.sin (Real.pi * η)| := by
+    have h1 := LeanLab.PNTPort.LargeSieve.two_abs_le_abs_sin hη1
+    have h2 : 0 < |η| := abs_pos.mpr hη0
+    linarith
+  have hne : phase η ≠ 1 := by
+    intro h1
+    have h2 := norm_phase_sub_one η
+    rw [h1, sub_self, norm_zero] at h2
+    linarith [abs_nonneg (Real.sin (Real.pi * η)), h2, hsin]
+  have hsplit : T2 Y η = phase η * ∑ k ∈ Finset.range n, phase η ^ k := by
+    unfold T2
+    rw [kRange_zero Y hY, ← hn]
+    have hI : Finset.Icc 1 n = Finset.Ico 1 (n + 1) := by
+      ext j; simp only [Finset.mem_Icc, Finset.mem_Ico]; omega
+    rw [hI, Finset.sum_Ico_eq_sum_range]
+    simp only [Nat.add_sub_cancel]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k hk => ?_)
+    have e : ((1 + k : ℕ) : ℝ) * η = η + (k : ℝ) * η := by push_cast; ring
+    rw [e, phase_add, phase_nat_mul]
+  rw [hsplit, norm_mul, norm_phase, one_mul, geom_sum_eq hne, norm_div, norm_phase_sub_one]
+  have hnum : ‖phase η ^ n - 1‖ ≤ 2 := by
+    calc ‖phase η ^ n - 1‖ ≤ ‖phase η ^ n‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
+      _ = 2 := by rw [norm_pow, norm_phase, one_pow, norm_one]; norm_num
+  have hden : 0 < 2 * |Real.sin (Real.pi * η)| := by linarith
+  rw [div_le_iff₀ hden]
+  have h2 := LeanLab.PNTPort.LargeSieve.two_abs_le_abs_sin hη1
+  have h3 : 0 < |η| := abs_pos.mpr hη0
+  have hkey : 1 / (2 * |η|) * (2 * |Real.sin (Real.pi * η)|)
+      = |Real.sin (Real.pi * η)| / |η| := by
+    field_simp
+  rw [hkey, le_div_iff₀ h3]
+  nlinarith
+
+lemma T2_sq_bound {Y t : ℝ} (hY : 0 ≤ Y) (ht0 : t ≠ 0) (ht1 : |t| ≤ 1 / 2) :
+    ‖T2 Y t‖ ^ 2 ≤ 1 / (4 * t ^ 2) := by
+  refine (pow_le_pow_left₀ (norm_nonneg _) (T2_norm_le hY ht0 ht1) 2).trans (le_of_eq ?_)
+  rw [div_pow, mul_pow, sq_abs]
+  norm_num
+
+lemma T2_parseval (Y : ℝ) (hY : 0 ≤ Y) :
+    ∫ η in Set.Icc (-(1 / 2 : ℝ)) (1 / 2), ‖T2 Y η‖ ^ 2 ≤ Y := by
+  set n := ⌊Y⌋₊ with hn
+  set b : ℕ → ℂ := fun m => if 1 ≤ m then 1 else 0 with hb
+  have hpt : ∀ β : ℝ,
+      ∑ m ∈ Finset.range (n + 1), b m * LeanLab.PNTPort.LargeSieve.e ((m : ℝ) * β) = T2 Y β := by
+    intro β
+    rw [T2, kRange_zero Y hY, ← hn]
+    have h1 : ∀ m ∈ Finset.range (n + 1),
+        b m * LeanLab.PNTPort.LargeSieve.e ((m : ℝ) * β)
+          = if 1 ≤ m then LeanLab.PNTPort.LargeSieve.e ((m : ℝ) * β) else 0 := by
+      intro m hm
+      simp only [hb]
+      split_ifs <;> simp
+    rw [Finset.sum_congr rfl h1, ← Finset.sum_filter]
+    congr 1
+    ext m
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+    omega
+  have hstep : ∫ β in (-(1 / 2) : ℝ)..(1 / 2), ‖T2 Y β‖ ^ 2 = (n : ℝ) := by
+    have h1 : ∀ β : ℝ,
+        ‖T2 Y β‖ ^ 2 = ‖∑ m ∈ Finset.range (n + 1),
+          b m * LeanLab.PNTPort.LargeSieve.e ((m : ℝ) * β)‖ ^ 2 := by
+      intro β; rw [hpt β]
+    simp only [h1]
+    rw [LeanLab.PNTPort.Gallagher.parseval]
+    have h2 : ∀ m : ℕ, ‖b m‖ ^ 2 = if 1 ≤ m then (1 : ℝ) else 0 := by
+      intro m; simp only [hb]; split_ifs <;> norm_num
+    simp only [h2]
+    rw [← Finset.sum_filter]
+    have hcard : (Finset.range (n + 1)).filter (fun m => 1 ≤ m) = Finset.Icc 1 n := by
+      ext m
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+      omega
+    rw [hcard, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, mul_one]
+    push_cast
+    ring
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by norm_num : (-(1 / 2) : ℝ) ≤ 1 / 2)]
+  rw [hstep]
+  exact le_trans (by exact_mod_cast Nat.floor_le hY) (le_refl Y)
+
+
+lemma integral_inv_sq_left (c a b : ℝ) (ha : 0 < a) :
+    ∫ x in Set.Icc (c - b) (c - a), 1 / (x - c) ^ 2 ≤ 1 / a := by
+  rcases le_or_gt a b with hab | hb
+  swap
+  · have hempty : Set.Icc (c - b) (c - a) = ∅ := by
+      rw [Set.Icc_eq_empty_iff]; linarith
+    rw [hempty, MeasureTheory.setIntegral_empty]
+    positivity
+  have hb1 : 0 < b := lt_of_lt_of_le ha hab
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith : c - b ≤ c - a)]
+  rw [intervalIntegral.integral_comp_sub_right (f := fun t : ℝ => 1 / t ^ 2) c]
+  have e1 : c - b - c = -b := by ring
+  have e2 : c - a - c = -a := by ring
+  rw [e1, e2]
+  have hmem : ∀ x ∈ Set.uIcc (-b) (-a), x < 0 := by
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith)] at hx
+    linarith [hx.2]
+  have hderiv : ∀ x ∈ Set.uIcc (-b) (-a), HasDerivAt (fun t : ℝ => -(t⁻¹)) (1 / x ^ 2) x := by
+    intro x hx
+    have hx0 : x ≠ 0 := ne_of_lt (hmem x hx)
+    have hd : HasDerivAt (fun t : ℝ => t⁻¹) (-(x ^ 2)⁻¹) x := hasDerivAt_inv hx0
+    have hd2 : HasDerivAt (fun t : ℝ => -(t⁻¹)) (-(-(x ^ 2)⁻¹)) x := hd.neg
+    convert hd2 using 1
+    rw [one_div]; ring
+  have hint : IntervalIntegrable (fun t : ℝ => 1 / t ^ 2) volume (-b) (-a) := by
+    apply ContinuousOn.intervalIntegrable
+    intro x hx
+    have hx0 : x ≠ 0 := ne_of_lt (hmem x hx)
+    exact (continuousAt_const.div (continuousAt_id.pow 2)
+      (pow_ne_zero 2 hx0)).continuousWithinAt
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+  have hval : -(-a)⁻¹ - -(-b)⁻¹ = 1 / a - 1 / b := by
+    rw [one_div, one_div, inv_neg, inv_neg]
+    ring
+  rw [hval]
+  have h3 : 0 ≤ 1 / b := by positivity
+  linarith
+
+lemma integral_inv_sq_right (c a b : ℝ) (ha : 0 < a) :
+    ∫ x in Set.Icc (c + a) (c + b), 1 / (x - c) ^ 2 ≤ 1 / a := by
+  rcases le_or_gt a b with hab | hb
+  swap
+  · have hempty : Set.Icc (c + a) (c + b) = ∅ := by
+      rw [Set.Icc_eq_empty_iff]; linarith
+    rw [hempty, MeasureTheory.setIntegral_empty]
+    positivity
+  have hb1 : 0 < b := lt_of_lt_of_le ha hab
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith : c + a ≤ c + b)]
+  rw [intervalIntegral.integral_comp_sub_right (f := fun t : ℝ => 1 / t ^ 2) c]
+  have e1 : c + a - c = a := by ring
+  have e2 : c + b - c = b := by ring
+  rw [e1, e2]
+  have hmem : ∀ x ∈ Set.uIcc a b, 0 < x := by
+    intro x hx
+    rw [Set.uIcc_of_le hab] at hx
+    linarith [hx.1]
+  have hderiv : ∀ x ∈ Set.uIcc a b, HasDerivAt (fun t : ℝ => -(t⁻¹)) (1 / x ^ 2) x := by
+    intro x hx
+    have hx0 : x ≠ 0 := ne_of_gt (hmem x hx)
+    have hd : HasDerivAt (fun t : ℝ => t⁻¹) (-(x ^ 2)⁻¹) x := hasDerivAt_inv hx0
+    have hd2 : HasDerivAt (fun t : ℝ => -(t⁻¹)) (-(-(x ^ 2)⁻¹)) x := hd.neg
+    convert hd2 using 1
+    rw [one_div]; ring
+  have hint : IntervalIntegrable (fun t : ℝ => 1 / t ^ 2) volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    intro x hx
+    have hx0 : x ≠ 0 := ne_of_gt (hmem x hx)
+    exact (continuousAt_const.div (continuousAt_id.pow 2)
+      (pow_ne_zero 2 hx0)).continuousWithinAt
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+  have hval : -(b)⁻¹ - -(a)⁻¹ = 1 / a - 1 / b := by
+    rw [one_div, one_div]
+    ring
+  rw [hval]
+  have h3 : 0 ≤ 1 / b := by positivity
+  linarith
+
+
+lemma totient_ge_inv {q : ℕ} (hq : 1 ≤ q) (hsq : Squarefree q) :
+    ‖(ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)‖ ^ 2 ≤ 2 / (q : ℝ) := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
+  have hφ0 : (0 : ℝ) < (q.totient : ℝ) := by
+    have : 0 < q.totient := Nat.totient_pos.mpr (by omega)
+    exact_mod_cast this
+  have hnum : ‖(ArithmeticFunction.moebius q : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_intCast, ← Int.cast_abs]
+    have h2 := ArithmeticFunction.abs_moebius_le_one (n := q)
+    exact_mod_cast h2
+  have hden : ‖((q.totient : ℕ) : ℂ)‖ = (q.totient : ℝ) := Complex.norm_natCast _
+  have h1 : ‖(ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)‖ ≤ 1 / (q.totient : ℝ) := by
+    rw [norm_div, hden, div_le_div_iff_of_pos_right hφ0]
+    simpa using hnum
+  have hsq : (q : ℝ) ≤ 2 * (q.totient : ℝ) ^ 2 := totient_sq_ge_of_squarefree hsq
+  calc ‖(ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)‖ ^ 2
+      ≤ (1 / (q.totient : ℝ)) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+    _ ≤ 2 / (q : ℝ) := by
+        rw [div_pow, one_pow, div_le_div_iff₀ (by positivity) hq0, one_mul]
+        nlinarith
+
+
+
+lemma measurableSet_fareyArc (Y ε : ℝ) (q a : ℕ) : MeasurableSet (fareyArc Y ε q a) := by
+  unfold fareyArc; exact measurableSet_Icc
+
+lemma measurableSet_arcBase (Y ε : ℝ) : MeasurableSet (arcBase Y ε) := by
+  unfold arcBase; exact measurableSet_Icc
+
+lemma measurableSet_majorArcs (N Y ε A : ℝ) : MeasurableSet (majorArcs N Y ε A) := by
+  unfold majorArcs
+  refine MeasurableSet.inter measurableSet_Icc ?_
+  have hset : {α : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q : ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+      1 ≤ a ∧ a ≤ q ∧ a.Coprime q ∧
+      |α - (a : ℝ) / q| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q : ℝ) * Y)}
+      = ⋃ p : ℕ × ℕ, {α : ℝ | 1 ≤ p.1 ∧ (p.1 : ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+        1 ≤ p.2 ∧ p.2 ≤ p.1 ∧ p.2.Coprime p.1 ∧
+        |α - (p.2 : ℝ) / p.1| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((p.1 : ℝ) * Y)} := by
+    ext α
+    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    constructor
+    · rintro ⟨q, a, h⟩
+      exact ⟨(q, a), h⟩
+    · rintro ⟨⟨q, a⟩, h⟩
+      exact ⟨q, a, h⟩
+  rw [hset]
+  apply MeasurableSet.iUnion
+  intro p
+  by_cases hp : 1 ≤ p.1 ∧ (p.1 : ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+      1 ≤ p.2 ∧ p.2 ≤ p.1 ∧ p.2.Coprime p.1
+  · have : {α : ℝ | 1 ≤ p.1 ∧ (p.1 : ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+        1 ≤ p.2 ∧ p.2 ≤ p.1 ∧ p.2.Coprime p.1 ∧
+        |α - (p.2 : ℝ) / p.1| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((p.1 : ℝ) * Y)}
+        = Set.Ioo ((p.2 : ℝ) / p.1 - Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((p.1 : ℝ) * Y))
+            ((p.2 : ℝ) / p.1 + Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((p.1 : ℝ) * Y)) := by
+      ext α
+      simp only [Set.mem_setOf_eq, Set.mem_Ioo]
+      constructor
+      · rintro ⟨-, -, -, -, -, h6⟩
+        rw [abs_lt] at h6
+        exact ⟨by linarith [h6.1], by linarith [h6.2]⟩
+      · rintro ⟨h1, h2⟩
+        exact ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2, by
+          rw [abs_lt]; exact ⟨by linarith, by linarith⟩⟩
+    rw [this]
+    exact measurableSet_Ioo
+  · have : {α : ℝ | 1 ≤ p.1 ∧ (p.1 : ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+        1 ≤ p.2 ∧ p.2 ≤ p.1 ∧ p.2.Coprime p.1 ∧
+        |α - (p.2 : ℝ) / p.1| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((p.1 : ℝ) * Y)} = ∅ := by
+      ext α
+      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_and]
+      exact fun h1 h2 h3 h4 h5 _ => hp ⟨h1, h2, h3, h4, h5⟩
+    rw [this]
+    exact MeasurableSet.empty
+
+lemma measurableSet_minorArcs (N Y ε A : ℝ) : MeasurableSet (minorArcs N Y ε A) := by
+  unfold minorArcs
+  exact (measurableSet_arcBase Y ε).diff (measurableSet_majorArcs N Y ε A)
+
+
+set_option maxHeartbeats 1200000
+
 /-- LEAF: PP1993 p. 47 display 15, `StmtB4`. Class MEDIUM. -/
 theorem leaf_B4 : StmtB4 := by
-  sorry
+  intro ε A hε hA
+  have hgrowth : ∃ N1 : ℝ, ∀ N : ℝ, N1 ≤ N →
+      Real.log N ^ (2 * A + 3) ≤ N ^ ((7 : ℝ) / 72) / 2 := by
+    have h72 : (0 : ℝ) < 7 / 72 := by norm_num
+    have ho := (isLittleO_log_rpow_rpow_atTop (2 * A + 3) h72).bound
+      (show (0 : ℝ) < 1 / 2 by norm_num)
+    obtain ⟨N1, hN1⟩ := Filter.eventually_atTop.mp ho
+    refine ⟨max N1 1, fun N hN => ?_⟩
+    have hNpos : (0 : ℝ) < N := lt_of_lt_of_le zero_lt_one ((le_max_right _ _).trans hN)
+    have h := hN1 N ((le_max_left _ _).trans hN)
+    have hNge1 : (1 : ℝ) ≤ N := (le_max_right _ _).trans hN
+    have hLnn : (0 : ℝ) ≤ Real.log N ^ (2 * A + 3) :=
+      Real.rpow_nonneg (Real.log_nonneg hNge1) _
+    have hNnn : (0 : ℝ) ≤ N ^ ((7 : ℝ) / 72) := Real.rpow_nonneg hNpos.le _
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hLnn, abs_of_nonneg hNnn] at h
+    linarith
+  obtain ⟨N1, hN1⟩ := hgrowth
+  refine ⟨16, max (2 ^ 24 : ℝ) (max (Real.exp 2) N1), ?_⟩
+  intro N Y hN hlow hYN q a hq1 hqQ ha
+  have hN24 : (2 : ℝ) ^ 24 ≤ N := (le_max_left _ _).trans hN
+  have hexp2 : Real.exp 2 ≤ N := (le_max_left _ _).trans ((le_max_right _ _).trans hN)
+  have hN1' : N1 ≤ N := (le_max_right _ _).trans ((le_max_right _ _).trans hN)
+  have hN0 : (0 : ℝ) < N := lt_of_lt_of_le (by norm_num) hN24
+  have hN1r : (1 : ℝ) ≤ N := by linarith
+  set L := Real.log N with hL
+  have hL2 : 2 ≤ L := by
+    rw [hL, Real.le_log_iff_exp_le hN0]; exact hexp2
+  have hL1 : 1 ≤ L := by linarith
+  have hLpos : 0 < L := by linarith
+  have hY1 : 1 ≤ Y := by
+    have h : (1 : ℝ) ≤ N ^ (7 / 12 + ε) := by
+      rw [← Real.rpow_zero N]
+      exact Real.rpow_le_rpow_of_exponent_le hN1r (by linarith)
+    linarith
+  have hY0 : (0 : ℝ) < Y := by linarith
+  have hε512 : ε ≤ 5 / 12 := by
+    have h1 : N ^ (7 / 12 + ε) ≤ N ^ (1 : ℝ) := by
+      rw [Real.rpow_one]; exact hlow.trans hYN
+    have := (Real.rpow_le_rpow_left_iff (by linarith : (1 : ℝ) < N)).mp h1
+    linarith
+  have hB : 2 * A + 3 ≤ Bs ε A := by
+    unfold Bs
+    have h1 : (36 : ℝ) / 5 ≤ 3 / ε := by
+      rw [le_div_iff₀ hε]; nlinarith
+    have h2 : (0 : ℝ) < 2 * A + 25 := by linarith
+    have h3 : (36 : ℝ) / 5 * (2 * A + 25) ≤ 3 / ε * (2 * A + 25) :=
+      mul_le_mul_of_nonneg_right h1 h2.le
+    have h4 : 2 * A + 3 ≤ (36 : ℝ) / 5 * (2 * A + 25) := by nlinarith
+    linarith [h3, h4]
+  have hQ2 : 2 ≤ Qs Y ε := Qs_ge_two hε hN24 hlow
+  have hQbig : L ^ (2 * A + 3) ≤ Qs Y ε := by
+    have hN72 : N ^ ((7 : ℝ) / 72) ≤ 2 * Qs Y ε := by
+      have hexp : (7 : ℝ) / 36 ≤ (7 / 12 + ε) * (1 / 3 + ε) := by nlinarith
+      have hstep1 : N ^ ((7 : ℝ) / 36) ≤ Hs Y ε := by
+        unfold Hs
+        calc N ^ ((7 : ℝ) / 36) ≤ N ^ ((7 / 12 + ε) * (1 / 3 + ε)) :=
+              Real.rpow_le_rpow_of_exponent_le hN1r hexp
+          _ = (N ^ (7 / 12 + ε)) ^ (1 / 3 + ε) := by rw [Real.rpow_mul hN0.le]
+          _ ≤ Y ^ (1 / 3 + ε) :=
+              Real.rpow_le_rpow (Real.rpow_nonneg hN0.le _) hlow (by linarith)
+      calc N ^ ((7 : ℝ) / 72) = Real.sqrt (N ^ ((7 : ℝ) / 36)) := by
+            rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hN0.le]; congr 1; norm_num
+        _ ≤ Real.sqrt (Hs Y ε) := Real.sqrt_le_sqrt hstep1
+        _ = 2 * Qs Y ε := by unfold Qs; ring
+    have hg : L ^ (2 * A + 3) ≤ N ^ ((7 : ℝ) / 72) / 2 := by
+      rw [hL]; exact hN1 N hN1'
+    linarith
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast hq1
+  have hφ0 : (0 : ℝ) < (q.totient : ℝ) := by
+    have : 0 < q.totient := Nat.totient_pos.mpr (by omega)
+    exact_mod_cast this
+  set c : ℝ := (a : ℝ) / q with hc
+  set S : Set ℝ := fareyArc Y ε q a ∩ minorArcs N Y ε A with hS
+  have hSmeas : MeasurableSet S :=
+    hS ▸ (measurableSet_fareyArc Y ε q a).inter (measurableSet_minorArcs N Y ε A)
+  -- uniformity facts
+  have hδhalf : 1 / ((q : ℝ) * Qs Y ε) ≤ 1 / 2 := by
+    have hq1R : (1 : ℝ) ≤ q := by exact_mod_cast hq1
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [mul_le_mul hq1R hQ2 (by norm_num) hqpos.le]
+  have hfarey : ∀ α ∈ S, c - 1 / ((q : ℝ) * Qs Y ε) ≤ α ∧ α ≤ c + 1 / ((q : ℝ) * Qs Y ε) := by
+    intro α hα
+    rw [hS, Set.mem_inter_iff] at hα
+    obtain ⟨hf, -⟩ := hα
+    rw [fareyArc, Set.mem_Icc] at hf
+    exact ⟨by simpa [hc] using hf.1, by simpa [hc] using hf.2⟩
+  have hparseval : ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 ≤ Y := by
+    have hsubI : S ⊆ Set.Icc (c - 1 / 2) (c + 1 / 2) := by
+      intro α hα
+      obtain ⟨h1, h2⟩ := hfarey α hα
+      exact ⟨by linarith, by linarith⟩
+    have hcont : Continuous fun α : ℝ => ‖T2 Y (α - c)‖ ^ 2 := by
+      unfold T2 phase LeanLab.PNTPort.LargeSieve.e
+      fun_prop
+    calc ∫ α in S, ‖T2 Y (α - c)‖ ^ 2
+        ≤ ∫ α in Set.Icc (c - 1 / 2) (c + 1 / 2), ‖T2 Y (α - c)‖ ^ 2 :=
+          setIntegral_mono_set hcont.integrableOn_Icc
+            (Filter.Eventually.of_forall (fun _ => by positivity))
+            (Filter.Eventually.of_forall hsubI)
+      _ = ∫ η in (-(1 / 2) : ℝ)..(1 / 2), ‖T2 Y η‖ ^ 2 := by
+          rw [integral_Icc_eq_integral_Ioc,
+            ← intervalIntegral.integral_of_le (by linarith : c - 1 / 2 ≤ c + 1 / 2),
+            intervalIntegral.integral_comp_sub_right (f := fun η : ℝ => ‖T2 Y η‖ ^ 2) c]
+          norm_num
+      _ ≤ Y := by
+          rw [intervalIntegral.integral_of_le (by norm_num : (-(1 / 2) : ℝ) ≤ 1 / 2),
+            ← integral_Icc_eq_integral_Ioc]
+          exact T2_parseval Y hY0.le
+  -- the case analysis
+  have hmain : ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 *
+      ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 ≤ 16 * Y * L ^ (-(2 * A + 3)) := by
+    have hk2nn : (0 : ℝ) ≤ ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 := by
+      positivity
+    have hk2le1 : ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 ≤ 1 :=
+      k2_le_one hq1
+    have hRHS : (0 : ℝ) ≤ 16 * Y * L ^ (-(2 * A + 3)) := by positivity
+    by_cases ha0 : a = 0
+    · -- Case 1: a = 0
+      have hq1' : q = 1 := by
+        have h := ha
+        rw [ha0] at h
+        have hg : Nat.gcd 0 q = 1 := h
+        rwa [Nat.gcd_zero_left] at hg
+      have hSsub : S ⊆ ({1 / Qs Y ε} : Set ℝ) := by
+        intro α hα
+        rw [Set.mem_singleton_iff]
+        have hα' := hα
+        rw [hS, Set.mem_inter_iff] at hα'
+        obtain ⟨hf0, hm0⟩ := hα'
+        rw [hq1'] at hf0
+        rw [minorArcs, Set.mem_sdiff] at hm0
+        obtain ⟨hb0, -⟩ := hm0
+        rw [fareyArc, Set.mem_Icc] at hf0
+        rw [arcBase, Set.mem_Icc] at hb0
+        have e1 : α ≤ 1 / Qs Y ε := by
+          have h := hf0.2
+          rw [ha0] at h
+          simp only [Nat.cast_one, Nat.cast_zero, zero_div, zero_add, one_mul] at h
+          exact h
+        have e2 : 1 / Qs Y ε ≤ α := hb0.1
+        exact le_antisymm e1 e2
+      have hnull : volume S = 0 := measure_mono_null hSsub (by simp)
+      have hzero : ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 = 0 := by
+        rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
+      rw [hzero, mul_zero]
+      exact hRHS
+    · have ha1 : (1 : ℝ) ≤ (a : ℝ) := by
+        exact_mod_cast Nat.one_le_iff_ne_zero.mpr ha0
+      by_cases haq : a ≤ q
+      · by_cases hqB : (q : ℝ) ≤ L ^ Bs ε A
+        · -- Case 2
+          have haq' : (a : ℝ) ≤ (q : ℝ) := by exact_mod_cast haq
+          have hη0pos : (0 : ℝ) < L ^ (2 * Bs ε A) / ((q : ℝ) * Y) := by positivity
+          have hexcl : ∀ α ∈ S, L ^ (2 * Bs ε A) / ((q : ℝ) * Y) ≤ |α - c| := by
+            intro α hα
+            rw [hS, Set.mem_inter_iff] at hα
+            obtain ⟨hf, hm⟩ := hα
+            rw [minorArcs, Set.mem_sdiff] at hm
+            obtain ⟨hb, hnm⟩ := hm
+            rw [fareyArc, Set.mem_Icc] at hf
+            have hnot : ¬ (|α - (a : ℝ) / q| <
+                Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q : ℝ) * Y)) := by
+              intro hlt
+              exact hnm ⟨hb, q, a, hq1, by rw [← hL]; exact hqB,
+                by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr ha0), haq, ha,
+                by rw [← hL]; exact hlt⟩
+            rw [hc]
+            have hw : Real.log N ^ (2 * (3 / ε * (2 * A + 25))) = L ^ (2 * Bs ε A) := by
+              rw [hL]; unfold Bs; ring_nf
+            rw [hw] at hnot
+            exact not_lt.mp hnot
+          have hpt : ∀ α ∈ S, ‖T2 Y (α - c)‖ ^ 2 ≤ 1 / (4 * (α - c) ^ 2) := by
+            intro α hα
+            obtain ⟨h1, h2⟩ := hfarey α hα
+            have hex := hexcl α hα
+            have hmem : |α - c| ≤ 1 / ((q : ℝ) * Qs Y ε) := by
+              rw [abs_le]
+              constructor <;> linarith
+            have hhalf : |α - c| ≤ 1 / 2 := le_trans hmem hδhalf
+            have hne : α - c ≠ 0 := by
+              intro h
+              rw [h] at hex
+              rw [abs_zero] at hex
+              linarith
+            have hb := T2_norm_le hY0.le hne hhalf
+            refine (pow_le_pow_left₀ (norm_nonneg _) hb 2).trans (le_of_eq ?_)
+            rw [div_pow, mul_pow, sq_abs]
+            norm_num
+          -- the two halves
+          set η0 := L ^ (2 * Bs ε A) / ((q : ℝ) * Y) with hη0def
+          have hA : Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0) ⊆ Set.Icc (c - 1 / 2) (c + 1 / 2) := by
+            intro x hx
+            rw [Set.mem_Icc] at hx ⊢
+            constructor <;> linarith [hδhalf, hη0pos]
+          have hB2 : Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)) ⊆ Set.Icc (c - 1 / 2) (c + 1 / 2) := by
+            intro x hx
+            rw [Set.mem_Icc] at hx ⊢
+            constructor <;> linarith [hδhalf, hη0pos]
+          have hsubAB : S ⊆ Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0) ∪
+              Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)) := by
+            intro α hα
+            obtain ⟨h1, h2⟩ := hfarey α hα
+            have hex := hexcl α hα
+            rw [Set.mem_union, Set.mem_Icc, Set.mem_Icc]
+            rcases le_or_gt α c with hle | hlt
+            · left
+              constructor
+              · exact h1
+              · rw [abs_of_nonpos (by linarith)] at hex; linarith
+            · right
+              constructor
+              · rw [abs_of_pos (by linarith)] at hex; linarith
+              · exact h2
+          have hcont : Continuous fun α : ℝ => ‖T2 Y (α - c)‖ ^ 2 := by
+            unfold T2 phase LeanLab.PNTPort.LargeSieve.e
+            fun_prop
+          have hIntAB : IntegrableOn (fun α : ℝ => ‖T2 Y (α - c)‖ ^ 2)
+              (Set.Icc (c - 1 / 2) (c + 1 / 2)) := hcont.integrableOn_Icc
+          have hIntA : IntegrableOn (fun α : ℝ => ‖T2 Y (α - c)‖ ^ 2)
+              (Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0)) := hIntAB.mono_set hA
+          have hIntB : IntegrableOn (fun α : ℝ => ‖T2 Y (α - c)‖ ^ 2)
+              (Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε))) := hIntAB.mono_set hB2
+          have hstep1 : ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 ≤
+              ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0) ∪
+                Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2 :=
+            setIntegral_mono_set (hIntA.union hIntB)
+              (Filter.Eventually.of_forall (fun _ => by positivity))
+              (Filter.Eventually.of_forall hsubAB)
+          have hAun : ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0) ∪
+                Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2
+              = (∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0), ‖T2 Y (α - c)‖ ^ 2) +
+                ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2 := by
+            have hdisj : Disjoint (Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0))
+                (Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε))) := by
+              refine Set.disjoint_left.mpr (fun x hx1 hx2 => ?_)
+              rw [Set.mem_Icc] at hx1 hx2
+              linarith [hx1.2, hx2.1, hη0pos]
+            rw [Measure.restrict_union hdisj measurableSet_Icc,
+              integral_add_measure hIntA hIntB]
+          have hptL : ∀ α ∈ Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0),
+              ‖T2 Y (α - c)‖ ^ 2 ≤ 1 / (4 * (α - c) ^ 2) := by
+            intro α hx
+            rw [Set.mem_Icc] at hx
+            refine T2_sq_bound hY0.le ?_ ?_
+            · intro h
+              linarith [hx.2, hη0pos]
+            · rw [abs_le]
+              constructor <;> linarith [hx.1, hx.2, hδhalf, hη0pos]
+          have hptR : ∀ α ∈ Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)),
+              ‖T2 Y (α - c)‖ ^ 2 ≤ 1 / (4 * (α - c) ^ 2) := by
+            intro α hx
+            rw [Set.mem_Icc] at hx
+            refine T2_sq_bound hY0.le ?_ ?_
+            · intro h
+              linarith [hx.1, hη0pos]
+            · rw [abs_le]
+              constructor <;> linarith [hx.1, hx.2, hδhalf, hη0pos]
+          have hgcontL : ContinuousOn (fun α : ℝ => 1 / (4 * (α - c) ^ 2))
+              (Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0)) := by
+            apply ContinuousOn.div continuousOn_const (by fun_prop)
+            intro x hx
+            rw [Set.mem_Icc] at hx
+            have hx0 : x - c ≠ 0 := by intro h; linarith [hx.2, hη0pos, h]
+            exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hx0)
+          have hgcontR : ContinuousOn (fun α : ℝ => 1 / (4 * (α - c) ^ 2))
+              (Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε))) := by
+            apply ContinuousOn.div continuousOn_const (by fun_prop)
+            intro x hx
+            rw [Set.mem_Icc] at hx
+            have hx0 : x - c ≠ 0 := by intro h; linarith [hx.1, hη0pos, h]
+            exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hx0)
+          have hIl : ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0), ‖T2 Y (α - c)‖ ^ 2
+              ≤ 1 / (4 * η0) := by
+            have h1 : ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0), ‖T2 Y (α - c)‖ ^ 2
+                ≤ ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0),
+                    1 / (4 * (α - c) ^ 2) :=
+              setIntegral_mono_on (hIntAB.mono_set hA) hgcontL.integrableOn_Icc
+                measurableSet_Icc hptL
+            have h2 : ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0),
+                1 / (4 * (α - c) ^ 2)
+                = (1 / 4) * ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0),
+                    1 / (α - c) ^ 2 := by
+              rw [← MeasureTheory.integral_const_mul]
+              refine setIntegral_congr_fun measurableSet_Icc (fun x _ => ?_)
+              field_simp
+            have h3 : ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0),
+                1 / (α - c) ^ 2 ≤ 1 / η0 :=
+              integral_inv_sq_left c η0 (1 / ((q : ℝ) * Qs Y ε)) hη0pos
+            have h4 : (1 / 4) * (1 / η0) = 1 / (4 * η0) := by
+              field_simp
+            linarith [h1, h2, h3, h4]
+          have hIr : ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2
+              ≤ 1 / (4 * η0) := by
+            have h1 : ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2
+                ≤ ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)),
+                    1 / (4 * (α - c) ^ 2) :=
+              setIntegral_mono_on (hIntAB.mono_set hB2) hgcontR.integrableOn_Icc
+                measurableSet_Icc hptR
+            have h2 : ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)),
+                1 / (4 * (α - c) ^ 2)
+                = (1 / 4) * ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)),
+                    1 / (α - c) ^ 2 := by
+              rw [← MeasureTheory.integral_const_mul]
+              refine setIntegral_congr_fun measurableSet_Icc (fun x _ => ?_)
+              field_simp
+            have h3 : ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)),
+                1 / (α - c) ^ 2 ≤ 1 / η0 :=
+              integral_inv_sq_right c η0 (1 / ((q : ℝ) * Qs Y ε)) hη0pos
+            have h4 : (1 / 4) * (1 / η0) = 1 / (4 * η0) := by
+              field_simp
+            linarith [h1, h2, h3, h4]
+          have hI : ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 ≤ 1 / (2 * η0) := by
+            have h2 : 1 / (4 * η0) + 1 / (4 * η0) = 1 / (2 * η0) := by
+              field_simp
+              ring
+            calc ∫ α in S, ‖T2 Y (α - c)‖ ^ 2
+                ≤ ∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0) ∪
+                    Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2 := hstep1
+              _ = (∫ α in Set.Icc (c - 1 / ((q : ℝ) * Qs Y ε)) (c - η0), ‖T2 Y (α - c)‖ ^ 2) +
+                    ∫ α in Set.Icc (c + η0) (c + 1 / ((q : ℝ) * Qs Y ε)), ‖T2 Y (α - c)‖ ^ 2 := hAun
+              _ ≤ 1 / (4 * η0) + 1 / (4 * η0) := by linarith [hIl, hIr]
+              _ = 1 / (2 * η0) := h2
+          have hfin : 1 / (2 * η0) ≤ 16 * Y * L ^ (-(2 * A + 3)) := by
+            rw [hη0def]
+            have hLB : (0 : ℝ) < L ^ Bs ε A := Real.rpow_pos_of_pos hLpos _
+            have hL2B : (0 : ℝ) < L ^ (2 * Bs ε A) := Real.rpow_pos_of_pos hLpos _
+            have hL2A : (0 : ℝ) < L ^ (2 * A + 3) := Real.rpow_pos_of_pos hLpos _
+            have hkey1 : L ^ (2 * Bs ε A) = L ^ Bs ε A * L ^ Bs ε A := by
+              rw [← Real.rpow_add hLpos]
+              congr 1
+              ring
+            have hkey2 : L ^ (2 * A + 3) ≤ L ^ Bs ε A :=
+              Real.rpow_le_rpow_of_exponent_le hL1 hB
+            have hs1 : (q : ℝ) / L ^ (2 * Bs ε A) ≤ 1 / L ^ (Bs ε A) := by
+              rw [div_le_div_iff₀ hL2B hLB, hkey1, one_mul]
+              nlinarith [hqB, hLB]
+            have hs2 : 1 / L ^ (Bs ε A) ≤ 1 / L ^ (2 * A + 3) :=
+              one_div_le_one_div_of_le hL2A hkey2
+            have hs3 : (q : ℝ) / L ^ (2 * Bs ε A) ≤ 1 / L ^ (2 * A + 3) := le_trans hs1 hs2
+            have hone : Y / 2 * ((q : ℝ) / L ^ (2 * Bs ε A)) ≤ Y / 2 * (1 / L ^ (2 * A + 3)) :=
+              mul_le_mul_of_nonneg_left hs3 (by linarith [hY0.le])
+            have hstep : Y / 2 * (1 / L ^ (2 * A + 3)) ≤ 16 * Y * (1 / L ^ (2 * A + 3)) := by
+              have h2 : Y / 2 ≤ 16 * Y := by linarith [hY0.le]
+              calc Y / 2 * (1 / L ^ (2 * A + 3)) ≤ (16 * Y) * (1 / L ^ (2 * A + 3)) :=
+                    mul_le_mul_of_nonneg_right h2 (by positivity)
+                _ = 16 * Y * (1 / L ^ (2 * A + 3)) := by ring
+            rw [show 1 / (2 * (L ^ (2 * Bs ε A) / ((q : ℝ) * Y)))
+                = Y / 2 * ((q : ℝ) / L ^ (2 * Bs ε A)) by field_simp]
+            have hneg : L ^ (-(2 * A + 3)) = (L ^ (2 * A + 3))⁻¹ := Real.rpow_neg hLpos.le _
+            rw [hneg, ← one_div]
+            linarith [hone, hstep]
+          calc ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 *
+                ∫ α in S, ‖T2 Y (α - c)‖ ^ 2
+              ≤ 1 * (1 / (2 * η0)) := by
+                apply mul_le_mul hk2le1 hI (integral_nonneg (fun _ => by positivity))
+                  (by norm_num)
+            _ ≤ 16 * Y * L ^ (-(2 * A + 3)) := by rw [one_mul]; exact hfin
+        · -- Case 3: q > L^B, a ≤ q
+          have hk2 : ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 ≤ 2 / (q : ℝ) := by
+            by_cases hsq : Squarefree q
+            · exact totient_ge_inv hq1 hsq
+            · have hμ0 : ArithmeticFunction.moebius q = 0 := by
+                by_contra h
+                exact hsq ((ArithmeticFunction.moebius_ne_zero_iff_squarefree).mp h)
+              rw [hμ0]
+              simp only [Int.cast_zero, zero_div, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+                not_false_eq_true, zero_pow]
+              positivity
+          calc ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 *
+                ∫ α in S, ‖T2 Y (α - c)‖ ^ 2
+              ≤ (2 / (q : ℝ)) * Y := by
+                apply mul_le_mul hk2 hparseval (integral_nonneg (fun _ => by positivity))
+                  (by positivity)
+            _ ≤ 16 * Y * L ^ (-(2 * A + 3)) := by
+                have hLB : L ^ Bs ε A < (q : ℝ) := lt_of_not_ge hqB
+                have hLBp : (0 : ℝ) < L ^ Bs ε A := Real.rpow_pos_of_pos hLpos _
+                have hL2Ap : (0 : ℝ) < L ^ (2 * A + 3) := Real.rpow_pos_of_pos hLpos _
+                have h1 : 2 / (q : ℝ) ≤ 2 / L ^ (Bs ε A) := by
+                  rw [div_le_div_iff₀ hqpos hLBp]
+                  nlinarith [hLB, hqpos]
+                have hkey : L ^ (2 * A + 3) ≤ L ^ (Bs ε A) :=
+                  Real.rpow_le_rpow_of_exponent_le hL1 hB
+                have h2 : 2 / L ^ (Bs ε A) ≤ 2 / L ^ (2 * A + 3) := by
+                  rw [div_le_div_iff₀ hLBp hL2Ap]
+                  nlinarith [hkey]
+                have h3 : 2 / L ^ (2 * A + 3) = 2 * L ^ (-(2 * A + 3)) := by
+                  rw [Real.rpow_neg hLpos.le]; ring
+                have h4 : 2 / (q : ℝ) ≤ 2 * L ^ (-(2 * A + 3)) := by linarith [h1, h2, h3]
+                calc (2 / (q : ℝ)) * Y ≤ (2 * L ^ (-(2 * A + 3))) * Y :=
+                      mul_le_mul_of_nonneg_right h4 hY0.le
+                  _ ≤ 16 * Y * L ^ (-(2 * A + 3)) := by
+                      nlinarith [hY0.le, Real.rpow_pos_of_pos hLpos (-(2 * A + 3))]
+      · -- Case 4: a > q
+        have hlt : q < a := Nat.lt_of_not_le haq
+        have han : (q : ℝ) + 1 ≤ (a : ℝ) := by exact_mod_cast Nat.lt_iff_add_one_le.mp hlt
+        by_cases hbig : Qs Y ε - 1 ≤ (q : ℝ)
+        · have hk2 : ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 ≤ 2 / (q : ℝ) := by
+            by_cases hsq : Squarefree q
+            · exact totient_ge_inv hq1 hsq
+            · have hμ0 : ArithmeticFunction.moebius q = 0 := by
+                by_contra h
+                exact hsq ((ArithmeticFunction.moebius_ne_zero_iff_squarefree).mp h)
+              rw [hμ0]
+              simp only [Int.cast_zero, zero_div, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+                not_false_eq_true, zero_pow]
+              positivity
+          calc ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 *
+                ∫ α in S, ‖T2 Y (α - c)‖ ^ 2
+              ≤ (2 / (q : ℝ)) * Y := by
+                apply mul_le_mul hk2 hparseval (integral_nonneg (fun _ => by positivity))
+                  (by positivity)
+            _ ≤ 16 * Y * L ^ (-(2 * A + 3)) := by
+                have hQp : (0 : ℝ) < Qs Y ε := by linarith
+                have hqQ' : Qs Y ε / 2 ≤ (q : ℝ) := by linarith
+                have h1 : 2 / (q : ℝ) ≤ 4 / Qs Y ε := by
+                  rw [div_le_div_iff₀ hqpos hQp]
+                  nlinarith [hqQ']
+                have h4 : (0 : ℝ) < L ^ (2 * A + 3) := Real.rpow_pos_of_pos hLpos _
+                have h2 : 4 / Qs Y ε ≤ 16 * L ^ (-(2 * A + 3)) := by
+                  rw [Real.rpow_neg hLpos.le,
+                    show 16 * (L ^ (2 * A + 3))⁻¹ = 16 / L ^ (2 * A + 3) by ring,
+                    div_le_div_iff₀ hQp h4]
+                  nlinarith [hQbig, h4]
+                have h5 : 2 / (q : ℝ) ≤ 16 * L ^ (-(2 * A + 3)) := le_trans h1 h2
+                calc (2 / (q : ℝ)) * Y ≤ (16 * L ^ (-(2 * A + 3))) * Y :=
+                      mul_le_mul_of_nonneg_right h5 hY0.le
+                  _ = 16 * Y * L ^ (-(2 * A + 3)) := by ring
+        · -- S is empty
+          have hempty : S = ∅ := by
+            rw [Set.eq_empty_iff_forall_notMem]
+            intro α hα
+            obtain ⟨h1, h2⟩ := hfarey α hα
+            rw [hS, Set.mem_inter_iff, minorArcs, Set.mem_sdiff, arcBase, Set.mem_Icc] at hα
+            have h2' : α ≤ 1 + 1 / Qs Y ε := hα.2.1.2
+            have hc1 : c - 1 / ((q : ℝ) * Qs Y ε) ≤ α := h1
+            have hcq : c = (a : ℝ) / q := hc
+            have hge : 1 + 1 / (q : ℝ) - 1 / ((q : ℝ) * Qs Y ε) ≤ 1 + 1 / Qs Y ε := by
+              have h1' : (a : ℝ) / q ≥ 1 + 1 / (q : ℝ) := by
+                rw [ge_iff_le, le_div_iff₀ hqpos]
+                have e : (1 + 1 / (q : ℝ)) * q = (q : ℝ) + 1 := by
+                  field_simp
+                rw [e]
+                exact han
+              linarith
+            have hcon : Qs Y ε - 1 ≤ (q : ℝ) := by
+              have hmul : (1 / (q : ℝ) - 1 / ((q : ℝ) * Qs Y ε)) * ((q : ℝ) * Qs Y ε)
+                  ≤ (1 / Qs Y ε) * ((q : ℝ) * Qs Y ε) := by
+                apply mul_le_mul_of_nonneg_right _ (by positivity)
+                linarith
+              have e1 : (1 / (q : ℝ) - 1 / ((q : ℝ) * Qs Y ε)) * ((q : ℝ) * Qs Y ε)
+                  = Qs Y ε - 1 := by
+                field_simp
+              have e2 : (1 / Qs Y ε) * ((q : ℝ) * Qs Y ε) = (q : ℝ) := by
+                field_simp
+              rw [e1, e2] at hmul
+              exact hmul
+            linarith [hcon, hbig]
+          have hzero : ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 = 0 := by
+            rw [hempty, MeasureTheory.setIntegral_empty]
+          rw [hzero, mul_zero]
+          exact hRHS
+  -- assemble
+  have hfac : ∫ α in S, ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)) * T2 Y (α - c)‖ ^ 2
+      = ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 *
+        ∫ α in S, ‖T2 Y (α - c)‖ ^ 2 := by
+    have h1 : ∀ α : ℝ, ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ)) * T2 Y (α - c)‖ ^ 2
+        = ‖((ArithmeticFunction.moebius q : ℂ) / (q.totient : ℂ))‖ ^ 2 * ‖T2 Y (α - c)‖ ^ 2 := by
+      intro α
+      rw [norm_mul]; ring
+    simp only [h1]
+    rw [MeasureTheory.integral_const_mul]
+  rw [hfac]
+  exact hmain
+
 
 /-- PP1993 p. 47 display 15, the splitting `S2(a/q + η) = μ(q)/φ(q) T2(η) + R2(η, q, a)`.
 PROVED, by the definition of R2. -/

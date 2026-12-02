@@ -213,6 +213,14 @@ theorem omega4_transfer_lower :
           singular n / Real.log N * model4 (localization N ε) -
             η * scale N (localization N ε) n)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
+  intro η hη
+  -- Jia 1996 displays 53 to 56: the bad set is bounded by the Markov/Chebyshev
+  -- exceptional set of the Iwaniec linear-sieve remainder R_4(n), whose L^2
+  -- mean over the window needs the mean-value Lemmas 13, 17, 18, 19.  None of
+  -- these analytic inputs exists in Mathlib or in this lab, so the remaining
+  -- goal is the exceptional-set bound itself.
+  refine ⟨1 / 12, by norm_num, ?_⟩
+  intro ε B hε hε12 hB
   sorry
 
 /-- LEAF: Jia pages 277 to 279, displays 53 to 56, upper half of the prime to integer
