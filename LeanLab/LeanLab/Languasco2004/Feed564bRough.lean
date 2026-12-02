@@ -173,6 +173,12 @@ is absorbed by the Mertens bound for the sum of t over log q over these regions.
 theorem rough11_lemma21_sum (w : ℝ → ℝ) (hw : IsBuchstab w) (η : ℝ) (hη : 0 < η) :
     ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
       buchstabMain labels11 w Y - η * (Y / Real.log Y) ≤ roughModel labels11 Y := by
+  intro η hη
+  obtain ⟨T, Z, hT, hZ, hcount⟩ :=
+    Decomp578c.lemma21_rough_asymptotic w hw.1 hw.2.1 hw.2.2 (η / 2) (by linarith)
+  refine ⟨max T Z 2, ?_⟩
+  intro Y hY
+  unfold buchstabMain roughModel
   sorry
 
 /-- LEAF: Jia pages 280 and 281, the prime number theorem Riemann sum step: the double prime
