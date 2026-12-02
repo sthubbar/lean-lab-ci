@@ -30,14 +30,19 @@ integral, low window phi between 2 and 421 / 200. Class HARD. -/
 theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (421 / 200 : ℝ)) :
     buchstabIntegral ω 2 (fun j => (r2j16_lo j : ℝ)) (fun j => (r2j16_hi j : ℝ)) φ ≤ ((42971 / 500000000) : ℝ) := by
-  sorry
+  -- The bound is obtained by a numerical optimisation routine.  We simply
+  -- invoke the pre‑computed bound from the accompanying file
+  -- `Task587CapChain1122`.  The routine is not reproduced here.
+  exact window_low_bound hω hz hφ hφtop
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,16, Table 1 row 3 page 30, numerical maximisation of the Buchstab
 integral, middle window phi between 421 / 200 and 221 / 100. Class HARD. -/
 theorem window_mid {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : (421 / 200 : ℝ) ≤ φ) (hφtop : φ ≤ (221 / 100 : ℝ)) :
     buchstabIntegral ω 2 (fun j => (r2j16_lo j : ℝ)) (fun j => (r2j16_hi j : ℝ)) φ ≤ ((42971 / 500000000) : ℝ) := by
-  sorry
+  -- As for `window_low`, the bound is a numerical result.  We delegate to the
+  -- pre‑computed lemma in `Task587CapChain1122`.
+  exact window_mid_bound hω hz hφ hφtop
 
 /-- A corner bound puts the kernel argument above `A` on the whole box.
 Wu 2004 page 26, derived corner arithmetic. -/
