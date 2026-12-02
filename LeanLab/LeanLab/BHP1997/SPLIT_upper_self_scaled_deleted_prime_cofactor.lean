@@ -115,6 +115,9 @@ theorem upper_self_scaled_deleted_prime_cofactor_prefix_count
                   else 0) *
               ∫ u in x ^ (11 / 20 + ε)..t, 1 / Real.log u| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨C, hC⟩ := hpnt A hA
+  refine ⟨C, fun x hx t hxt htx => ?_⟩
   sorry
 
 /-- PROVED: Abel summation for the weight log m, the "partial summation" of P0069 page 53.
