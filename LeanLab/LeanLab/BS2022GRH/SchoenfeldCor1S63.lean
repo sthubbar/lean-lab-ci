@@ -33,7 +33,6 @@ import LeanLab.BS2022GRH.SchoenfeldXiS70
 import LeanLab.BS2022GRH.SchoenfeldFiniteS70
 import LeanLab.BS2022GRH.SchoenfeldThm10S70
 import LeanLab.BS2022GRH.SchoenfeldWireS76
-import LeanLab.BS2022GRH.SchoenfeldWireS114
 
 namespace LeanLab.BS2022GRH.SchoenfeldCor1S63
 open Real MeasureTheory intervalIntegral Set
@@ -198,13 +197,12 @@ theorem display_6_20_low : ∀ x : ℝ, 2659 ≤ x → x < 3169 →
       (liPV x - primeCount x) * log x / √x < 2.444 := by
   exact LeanLab.BS2022GRH.SchoenfeldFiniteS70.display_6_20_low_of_leaf
 
-/-- PROVED in S114, was a LEAF: Schoenfeld 1976 p. 340, "A direct calculation shows that (6.18) holds for
+/-- LEAF: Schoenfeld 1976 p. 340, "A direct calculation shows that (6.18) holds for
 2,657 ≤ x < 2,659". MEDIUM. S70: now proved in `SchoenfeldFiniteS70` from its single
-numerical LEAF, the enclosure `399.59 ≤ li 2657 ≤ 399.61`; S114: that enclosure is PROVED,
-`SchoenfeldWireS114.direct_2657_S114`. -/
+numerical LEAF, the enclosure `399.59 ≤ li 2657 ≤ 399.61`. -/
 theorem direct_2657 : ∀ x : ℝ, 2657 ≤ x → x < 2659 →
     |primeCount x - liPV x| < √x * log x / (8 * π) := by
-  exact LeanLab.BS2022GRH.SchoenfeldWireS114.direct_2657_S114
+  exact LeanLab.BS2022GRH.SchoenfeldFiniteS70.direct_2657_of_leaf
 
 /-! ### Proved glue -/
 
