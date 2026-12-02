@@ -42,7 +42,11 @@ theorem split_leaf_full_multi525 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsM
       ∑ N ∈ Finset.Icc 1 X, ‖minorError150 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ :=
+    minor_family_supply525 hϕ hG ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX _ η hη hη1 hscale
+  exact hbound X hX η hη hη1 hscale
 
 /-- The weighted sum of squares is at most twice the bare sum plus the full sum.
 The weighted coefficient is the full coefficient minus the bare one, so this is the

@@ -206,6 +206,444 @@ theorem leaf_d72_prachar362_1129 : ∃ C c₃₇ : ℝ, 0 < C ∧
           C * m * Real.log x / Real.sqrt x := by
   sorry
 
+/-! ## Ingredients for the Mellin identity of page 177 -/
+
+/-- Page 176, `a_n = ∑_{d ∣ n} χ₁(d)` as a complex number; the real part in
+`knapA1129` is the same number because a real character takes the values
+`0`, `1`, `-1`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem knapA_cast1129 {m : ℕ} (χ₁ : DirichletCharacter ℂ m) (hq : χ₁ * χ₁ = 1) (n : ℕ) :
+    ((knapA1129 χ₁ n : ℝ) : ℂ) = ∑ d ∈ n.divisors, χ₁ ((d : ℕ) : ZMod m) := by
+  unfold knapA1129
+  push_cast
+  refine Finset.sum_congr rfl fun d _ => ?_
+  rcases knapChar_trichotomy1129 χ₁ hq ((d : ℕ) : ZMod m) with h | h | h <;> simp [h]
+
+/-- Vertical decay of `Γ` in the strip `1/2 ≤ Re ≤ 3/2`, for both signs of the
+ordinate, from `norm_Gamma_le_PL` and `Γ(conj s) = conj (Γ s)`:
+`‖Γ(σ + it)‖ ≤ √(2π) (‖σ + it‖ + 1) exp (-π |t| / 2)`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem norm_Gamma_vertical_le1129 {σ : ℝ} (h1 : 1 / 2 ≤ σ) (h2 : σ ≤ 3 / 2) (t : ℝ) :
+    ‖Complex.Gamma ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤
+      Real.sqrt (2 * π) * (‖(σ : ℂ) + (t : ℂ) * Complex.I‖ + 1) *
+        Real.exp (-(π * |t| / 2)) := by
+  have hbase : ∀ u : ℝ, ‖Complex.Gamma ((σ : ℂ) + (u : ℂ) * Complex.I)‖ ≤
+      Real.sqrt (2 * π) * (‖(σ : ℂ) + (u : ℂ) * Complex.I‖ + 1) *
+        Real.exp (-(π * u / 2)) := by
+    intro u
+    have hPL := LeanLab.PNTPort.ZetaZeros.norm_Gamma_le_PL
+      (s := (σ : ℂ) + (u : ℂ) * Complex.I) (by simpa using h1) (by simpa using h2)
+    have him : (((σ : ℂ) + (u : ℂ) * Complex.I)).im = u := by simp
+    rw [him] at hPL
+    have hle : ‖(σ : ℂ) + (u : ℂ) * Complex.I + 1‖ ≤ ‖(σ : ℂ) + (u : ℂ) * Complex.I‖ + 1 := by
+      simpa using norm_add_le ((σ : ℂ) + (u : ℂ) * Complex.I) 1
+    have h0 : 0 ≤ Real.exp (-(π * u / 2)) := (Real.exp_pos _).le
+    calc ‖Complex.Gamma ((σ : ℂ) + (u : ℂ) * Complex.I)‖
+        ≤ Real.sqrt (2 * π) * ‖(σ : ℂ) + (u : ℂ) * Complex.I + 1‖ *
+            Real.exp (-(π * u / 2)) := hPL
+      _ ≤ Real.sqrt (2 * π) * (‖(σ : ℂ) + (u : ℂ) * Complex.I‖ + 1) *
+            Real.exp (-(π * u / 2)) := by
+          refine mul_le_mul_of_nonneg_right ?_ h0
+          exact mul_le_mul_of_nonneg_left hle (Real.sqrt_nonneg _)
+  rcases le_or_gt (0 : ℝ) t with ht | ht
+  · rw [abs_of_nonneg ht]
+    exact hbase t
+  · have hstar : star ((σ : ℂ) + ((-t : ℝ) : ℂ) * Complex.I) = (σ : ℂ) + (t : ℂ) * Complex.I := by
+      apply Complex.ext <;> simp
+    have e1 : Complex.Gamma ((σ : ℂ) + (t : ℂ) * Complex.I) =
+        star (Complex.Gamma ((σ : ℂ) + ((-t : ℝ) : ℂ) * Complex.I)) := by
+      calc Complex.Gamma ((σ : ℂ) + (t : ℂ) * Complex.I)
+          = Complex.Gamma (star ((σ : ℂ) + ((-t : ℝ) : ℂ) * Complex.I)) := by rw [hstar]
+        _ = star (Complex.Gamma ((σ : ℂ) + ((-t : ℝ) : ℂ) * Complex.I)) :=
+            Complex.Gamma_conj _
+    have hnorm : ‖(σ : ℂ) + (t : ℂ) * Complex.I‖ =
+        ‖(σ : ℂ) + ((-t : ℝ) : ℂ) * Complex.I‖ := by
+      rw [← hstar, norm_star]
+    rw [e1, norm_star, abs_of_neg ht, hnorm]
+    exact hbase (-t)
+
+/-- `t ↦ exp (-(a |t|))` is integrable on `ℝ` for `a > 0`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem integrable_exp_neg_abs1129 {a : ℝ} (ha : 0 < a) :
+    MeasureTheory.Integrable (fun t : ℝ => Real.exp (-(a * |t|))) := by
+  have h1 : MeasureTheory.IntegrableOn (fun t : ℝ => Real.exp (-(a * |t|))) (Set.Ioi 0) := by
+    refine (integrableOn_exp_mul_Ioi (a := -a) (by linarith) (0 : ℝ)).congr_fun ?_
+      measurableSet_Ioi
+    intro t ht
+    show Real.exp ((-a) * t) = Real.exp (-(a * |t|))
+    rw [abs_of_nonneg (le_of_lt ht)]
+    congr 1
+    ring
+  have h2 : MeasureTheory.IntegrableOn (fun t : ℝ => Real.exp (-(a * |t|))) (Set.Iic 0) := by
+    refine (integrableOn_exp_mul_Iic ha (0 : ℝ)).congr_fun ?_ measurableSet_Iic
+    intro t ht
+    show Real.exp (a * t) = Real.exp (-(a * |t|))
+    rw [abs_of_nonpos ht]
+    congr 1
+    ring
+  rw [← MeasureTheory.integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]
+  exact h2.union h1
+
+/-- `Γ` on the vertical line `Re = τ + k` with `1/2 ≤ τ ≤ 3/2`: the strip bound
+carried up `k` steps by `Γ(w) = (w - 1) Γ(w - 1)`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem Gamma_vertical_shift_bound1129 (k : ℕ) {τ : ℝ} (h1 : 1 / 2 ≤ τ) (h2 : τ ≤ 3 / 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ,
+      ‖Complex.Gamma (((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I)‖ ≤
+        C * (3 + |t|) ^ (k + 1) * Real.exp (-(π * |t| / 2)) := by
+  induction k with
+  | zero =>
+      refine ⟨Real.sqrt (2 * π), Real.sqrt_pos.mpr (by positivity), fun t => ?_⟩
+      have hb : ‖(τ : ℂ) + ((t : ℝ) : ℂ) * Complex.I‖ ≤ 2 + |t| := by
+        refine (norm_add_le _ _).trans ?_
+        have hre : ‖(τ : ℂ)‖ = τ := by
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
+        have h2' : ‖((t : ℝ) : ℂ) * Complex.I‖ = |t| := by
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+        rw [hre, h2']
+        linarith
+      have h0 : ‖(τ : ℂ) + ((t : ℝ) : ℂ) * Complex.I‖ + 1 ≤ 3 + |t| := by linarith
+      have he : 0 ≤ Real.exp (-(π * |t| / 2)) := (Real.exp_pos _).le
+      have hstep := norm_Gamma_vertical_le1129 h1 h2 t
+      simp only [Nat.cast_zero, add_zero] at *
+      refine hstep.trans ?_
+      refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h0 (Real.sqrt_nonneg _))
+        he).trans_eq ?_
+      ring
+  | succ k ih =>
+      obtain ⟨C, hC, hCb⟩ := ih
+      refine ⟨C * ((k : ℝ) + 2), by positivity, fun t => ?_⟩
+      have harg : (((τ + ((k + 1) : ℕ) : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I) =
+          (((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I) + 1 := by push_cast; ring
+      have hne : (((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I) ≠ 0 := by
+        intro hh
+        have := congr_arg Complex.re hh
+        simp at this
+        nlinarith
+      rw [harg, Complex.Gamma_add_one _ hne, norm_mul]
+      have hnb : ‖((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I‖ ≤
+          ((k : ℝ) + 2) * (3 + |t|) := by
+        refine (norm_add_le _ _).trans ?_
+        have hre : ‖(((τ + k : ℝ)) : ℂ)‖ = τ + k := by
+          rw [Complex.norm_real, Real.norm_eq_abs]
+          exact abs_of_pos (by linarith)
+        have h2' : ‖((t : ℝ) : ℂ) * Complex.I‖ = |t| := by
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+        rw [hre, h2']
+        nlinarith [abs_nonneg t, h2, (Nat.cast_nonneg k : (0 : ℝ) ≤ (k : ℝ))]
+      have hsecond : 0 ≤ C * (3 + |t|) ^ (k + 1) * Real.exp (-(π * |t| / 2)) := by
+        have := hC.le
+        positivity
+      calc ‖((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I‖ *
+              ‖Complex.Gamma (((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I)‖
+          ≤ ‖((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I‖ *
+              (C * (3 + |t|) ^ (k + 1) * Real.exp (-(π * |t| / 2))) :=
+            mul_le_mul_of_nonneg_left (hCb t) (norm_nonneg _)
+        _ ≤ (((k : ℝ) + 2) * (3 + |t|)) *
+              (C * (3 + |t|) ^ (k + 1) * Real.exp (-(π * |t| / 2))) :=
+            mul_le_mul_of_nonneg_right hnb hsecond
+        _ ≤ (C * ((k : ℝ) + 2)) * (3 + |t|) ^ (k + 1 + 1) *
+              Real.exp (-(π * |t| / 2)) := by
+            have e1 : (3 + |t|) ^ (k + 1 + 1) = (3 + |t|) ^ (k + 1) * (3 + |t|) := by
+              rw [pow_succ]
+            rw [e1]
+            exact le_of_eq (by ring)
+
+/-- `Γ` is integrable along every vertical line with `Re ≥ 1/2`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem integrable_Gamma_vertical1129 {σ : ℝ} (hσ : 1 / 2 ≤ σ) :
+    MeasureTheory.Integrable (fun t : ℝ => Complex.Gamma ((σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I)) := by
+  set k : ℕ := ⌊σ - 1 / 2⌋₊ with hk
+  set τ : ℝ := σ - k with hτ
+  have hk1 : (k : ℝ) ≤ σ - 1 / 2 := Nat.floor_le (by linarith)
+  have hk2 : σ - 1 / 2 < (k : ℝ) + 1 := Nat.lt_floor_add_one _
+  have h1 : 1 / 2 ≤ τ := by rw [hτ]; linarith
+  have h2 : τ ≤ 3 / 2 := by rw [hτ]; linarith
+  have hστ : (σ : ℂ) = ((τ + k : ℝ) : ℂ) := by rw [hτ]; push_cast; ring
+  obtain ⟨C, hC, hb⟩ := Gamma_vertical_shift_bound1129 k h1 h2
+  have hmaj : ∀ t : ℝ, ‖Complex.Gamma ((σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I)‖ ≤
+      (C * ((k : ℝ) + 4) ^ (k + 1)) * Real.exp (-(|t| / 8)) := by
+    intro t
+    rw [hστ]
+    have hy : (0 : ℝ) ≤ |t| := abs_nonneg t
+    have h4 : (0 : ℝ) < (k : ℝ) + 4 := by positivity
+    have hz : (3 + |t|) ≤ ((k : ℝ) + 4) * (1 + |t| / ((k : ℝ) + 4)) := by
+      rw [mul_add, mul_one, mul_div_cancel₀ _ (ne_of_gt h4)]
+      linarith
+    have hstep : (1 + |t| / ((k : ℝ) + 4)) ^ (k + 1) ≤ Real.exp |t| := by
+      have h1' : 1 + |t| / ((k : ℝ) + 4) ≤ Real.exp (|t| / ((k : ℝ) + 4)) := by
+        linarith [Real.add_one_le_exp (|t| / ((k : ℝ) + 4))]
+      have h2' : (1 + |t| / ((k : ℝ) + 4)) ^ (k + 1) ≤
+          Real.exp (|t| / ((k : ℝ) + 4)) ^ (k + 1) :=
+        pow_le_pow_left₀ (by positivity) h1' (k + 1)
+      rw [← Real.exp_nat_mul] at h2'
+      refine h2'.trans (Real.exp_le_exp.mpr ?_)
+      have hlt : ((k : ℝ) + 1) * (|t| / ((k : ℝ) + 4)) ≤ |t| := by
+        calc ((k : ℝ) + 1) * (|t| / ((k : ℝ) + 4))
+            ≤ ((k : ℝ) + 4) * (|t| / ((k : ℝ) + 4)) := by
+              refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+              linarith
+          _ = |t| := by field_simp
+      push_cast
+      exact hlt
+    have hpow : (3 + |t|) ^ (k + 1) ≤ ((k : ℝ) + 4) ^ (k + 1) * Real.exp |t| := by
+      calc (3 + |t|) ^ (k + 1)
+          ≤ (((k : ℝ) + 4) * (1 + |t| / ((k : ℝ) + 4))) ^ (k + 1) :=
+            pow_le_pow_left₀ (by positivity) hz (k + 1)
+        _ = ((k : ℝ) + 4) ^ (k + 1) * (1 + |t| / ((k : ℝ) + 4)) ^ (k + 1) := by rw [mul_pow]
+        _ ≤ ((k : ℝ) + 4) ^ (k + 1) * Real.exp |t| :=
+            mul_le_mul_of_nonneg_left hstep (by positivity)
+    have hexp2 : Real.exp |t| * Real.exp (-(π * |t| / 2)) ≤ Real.exp (-(|t| / 8)) := by
+      rw [← Real.exp_add]
+      refine Real.exp_le_exp.mpr ?_
+      have hp := Real.pi_gt_three
+      nlinarith
+    calc ‖Complex.Gamma (((τ + k : ℝ) : ℂ) + ((t : ℝ) : ℂ) * Complex.I)‖
+        ≤ C * (3 + |t|) ^ (k + 1) * Real.exp (-(π * |t| / 2)) := hb t
+      _ ≤ C * (((k : ℝ) + 4) ^ (k + 1) * Real.exp |t|) *
+            Real.exp (-(π * |t| / 2)) := by
+          refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+          exact mul_le_mul_of_nonneg_left hpow hC.le
+      _ = (C * ((k : ℝ) + 4) ^ (k + 1)) *
+            (Real.exp |t| * Real.exp (-(π * |t| / 2))) := by ring
+      _ ≤ (C * ((k : ℝ) + 4) ^ (k + 1)) * Real.exp (-(|t| / 8)) :=
+          mul_le_mul_of_nonneg_left hexp2 (by positivity)
+  have hcont : Continuous fun t : ℝ =>
+      Complex.Gamma ((σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I) := by
+    refine continuous_iff_continuousAt.mpr fun t => ?_
+    have hd : DifferentiableAt ℂ Complex.Gamma ((σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I) :=
+      Complex.differentiableAt_Gamma _ (by
+        intro m hh
+        have := congr_arg Complex.re hh
+        simp at this
+        nlinarith)
+    have hinner : DifferentiableAt ℝ (fun t : ℝ => (σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I) t := by
+      have h1' : DifferentiableAt ℝ (fun t : ℝ => ((t : ℝ) : ℂ)) t :=
+        Complex.ofRealCLM.differentiableAt
+      have h2' : DifferentiableAt ℝ (fun t : ℝ => ((t : ℝ) : ℂ) * Complex.I) t :=
+        h1'.mul_const Complex.I
+      exact h2'.const_add (σ : ℂ)
+    exact ((hd.restrictScalars ℝ).comp t hinner).continuousAt
+  have hbaseint : MeasureTheory.Integrable (fun t : ℝ => Real.exp (-(|t| / 8))) := by
+    refine (integrable_exp_neg_abs1129 (by norm_num : (0 : ℝ) < 1 / 8)).congr
+      (Filter.Eventually.of_forall fun t => ?_)
+    show Real.exp (-(1 / 8 * |t|)) = Real.exp (-(|t| / 8))
+    congr 1
+    ring
+  refine MeasureTheory.Integrable.mono'
+    (hbaseint.const_mul (C * ((k : ℝ) + 4) ^ (k + 1))) hcont.aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t => hmaj t)
+
+/-- Page 176: `a_n` is the arithmetic convolution of `χ₁` with the constant `1`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem knapA_convolution1129 {m : ℕ} [NeZero m] (χ₁ : DirichletCharacter ℂ m)
+    (hq : χ₁ * χ₁ = 1) :
+    LSeries.convolution (fun n : ℕ => χ₁ ((n : ℕ) : ZMod m)) (fun _ : ℕ => (1 : ℂ)) =
+      fun n => ((knapA1129 χ₁ n : ℝ) : ℂ) := by
+  have hone : toArithmeticFunction (fun _ : ℕ => (1 : ℂ)) =
+      (ArithmeticFunction.zeta : ArithmeticFunction ℂ) := by
+    ext m'
+    by_cases hm : m' = 0 <;> simp [toArithmeticFunction, ArithmeticFunction.zeta_apply, hm]
+  funext n
+  unfold LSeries.convolution
+  rw [hone, ArithmeticFunction.coe_mul_zeta_apply, knapA_cast1129 χ₁ hq n]
+  refine Finset.sum_congr rfl fun d hd => ?_
+  have hd0 : d ≠ 0 := Nat.ne_of_gt (Nat.pos_of_mem_divisors hd)
+  show (if d = 0 then (0 : ℂ) else χ₁ ((d : ℕ) : ZMod m)) = χ₁ ((d : ℕ) : ZMod m)
+  rw [if_neg hd0]
+
+/-- `∑ |a_n| n^{-σ}` converges for `σ > 1`: `a_n` is a convolution of bounded
+sequences.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem knapA_summable1129 {m : ℕ} [NeZero m] (χ₁ : DirichletCharacter ℂ m)
+    (hq : χ₁ * χ₁ = 1) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable (fun n => ((knapA1129 χ₁ n : ℝ) : ℂ)) s := by
+  have hgb : ∀ n : ℕ, n ≠ 0 → ‖χ₁ ((n : ℕ) : ZMod m)‖ ≤ 1 := by
+    intro n _
+    rcases knapChar_trichotomy1129 χ₁ hq ((n : ℕ) : ZMod m) with h | h | h <;> simp [h]
+  have hgs : LSeriesSummable (fun n => χ₁ ((n : ℕ) : ZMod m)) s :=
+    LSeriesSummable_of_bounded_of_one_lt_re hgb hs
+  have h1s : LSeriesSummable (fun _ : ℕ => (1 : ℂ)) s :=
+    LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => by simp) hs
+  have h := LSeriesSummable.convolution hgs h1s
+  rwa [knapA_convolution1129 χ₁ hq] at h
+
+/-- Page 176: the Dirichlet series of `a_n` is `ζ(s) · L(s, χ₁)` for `Re s > 1`,
+because `a_n` is the convolution of `χ₁` with `1`. Used for the Mellin identity.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem knapA_LSeries1129 {m : ℕ} [NeZero m] (χ₁ : DirichletCharacter ℂ m)
+    (hq : χ₁ * χ₁ = 1) {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun n => ((knapA1129 χ₁ n : ℝ) : ℂ)) s = riemannZeta s * χ₁.LFunction s := by
+  set g : ℕ → ℂ := fun n => χ₁ ((n : ℕ) : ZMod m) with hg
+  have hgb : ∀ n : ℕ, n ≠ 0 → ‖g n‖ ≤ 1 := by
+    intro n _
+    rcases knapChar_trichotomy1129 χ₁ hq ((n : ℕ) : ZMod m) with h | h | h <;> simp [hg, h]
+  have hgs : LSeriesSummable g s := LSeriesSummable_of_bounded_of_one_lt_re hgb hs
+  have h1s : LSeriesSummable (fun _ : ℕ => (1 : ℂ)) s :=
+    LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => by simp) hs
+  have hcoef : LSeries.convolution g (fun _ : ℕ => (1 : ℂ)) =
+      fun n => ((knapA1129 χ₁ n : ℝ) : ℂ) := by
+    rw [hg]
+    exact knapA_convolution1129 χ₁ hq
+  have hzeta : LSeries (fun _ : ℕ => (1 : ℂ)) s = riemannZeta s := by
+    rw [LSeries_congr (f := fun _ : ℕ => (1 : ℂ))
+      (g := fun n => ((ArithmeticFunction.zeta n : ℕ) : ℂ)) (fun {n} hn => ?_) s,
+      ArithmeticFunction.LSeries_zeta_eq_riemannZeta hs]
+    show (1 : ℂ) = ((ArithmeticFunction.zeta n : ℕ) : ℂ)
+    rw [ArithmeticFunction.zeta_apply]
+    simp [hn]
+  have hL : LSeries g s = χ₁.LFunction s :=
+    (DirichletCharacter.LFunction_eq_LSeries χ₁ hs).symm
+  have hconv := LSeries_convolution' hgs h1s
+  rw [hcoef] at hconv
+  rw [hconv, hL, hzeta, mul_comm]
+
+/-- `mellin (exp (-·)) = Γ` on `Re w > 0`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem mellin_exp_eq_Gamma1129 {w : ℂ} (hw : 0 < w.re) :
+    mellin (fun y : ℝ => (Real.exp (-y) : ℂ)) w = Complex.Gamma w := by
+  rw [← Complex.GammaIntegral_eq_mellin, ← Complex.Gamma_eq_integral hw]
+
+/-- `exp (-·)` is Mellin convergent on `Re = σ`, `σ > 0`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem mellinConvergent_exp1129 {σ : ℝ} (hσ : 0 < σ) :
+    MellinConvergent (fun y : ℝ => (Real.exp (-y) : ℂ)) (σ : ℂ) := by
+  have h := Complex.GammaIntegral_convergent (s := (σ : ℂ)) (by simpa using hσ)
+  refine h.congr_fun ?_ measurableSet_Ioi
+  intro t _
+  simp only [smul_eq_mul]
+  exact mul_comm _ _
+
+/-- `mellin (exp (-·))` is vertically integrable on `Re = σ`, `σ ≥ 1/2`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem verticalIntegrable_exp1129 {σ : ℝ} (hσ : 1 / 2 ≤ σ) :
+    Complex.VerticalIntegrable (mellin (fun y : ℝ => (Real.exp (-y) : ℂ))) σ := by
+  have hfun : (fun y : ℝ => mellin (fun y : ℝ => (Real.exp (-y) : ℂ)) (↑σ + ↑y * Complex.I))
+      = fun y : ℝ => Complex.Gamma (↑σ + ↑y * Complex.I) := by
+    funext y
+    refine mellin_exp_eq_Gamma1129 ?_
+    simp
+    linarith
+  unfold Complex.VerticalIntegrable
+  rw [hfun]
+  exact integrable_Gamma_vertical1129 hσ
+
+/-- The Mellin inversion formula for `e^{-x}` on the line `Re = σ ≥ 1/2`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem exp_eq_integral1129 {σ x : ℝ} (hσ : 1 / 2 ≤ σ) (hx : 0 < x) :
+    (Real.exp (-x) : ℂ) = 1 / (2 * (π : ℂ)) *
+      ∫ y : ℝ, ((x : ℂ) ^ (-((σ : ℂ) + (y : ℂ) * Complex.I))) *
+        Complex.Gamma ((σ : ℂ) + (y : ℂ) * Complex.I) := by
+  have hσ0 : 0 < σ := by linarith
+  have h := mellinInv_mellin_eq σ (fun y : ℝ => (Real.exp (-y) : ℂ)) hx
+    (mellinConvergent_exp1129 hσ0) (verticalIntegrable_exp1129 hσ) (by fun_prop)
+  have hfun : (fun y : ℝ => ((x : ℂ) ^ (-((σ : ℂ) + (y : ℂ) * Complex.I))) *
+        Complex.Gamma ((σ : ℂ) + (y : ℂ) * Complex.I)) =
+      fun y : ℝ => ((x : ℂ) ^ (-((σ : ℂ) + (y : ℂ) * Complex.I))) *
+        mellin (fun y : ℝ => (Real.exp (-y) : ℂ)) ((σ : ℂ) + (y : ℂ) * Complex.I) := by
+    funext y
+    rw [mellin_exp_eq_Gamma1129 (by
+      have : (((σ : ℂ) + (y : ℂ) * Complex.I)).re = σ := by simp
+      linarith)]
+  rw [← h, mellinInv]
+  simp only [Algebra.smul_def, Algebra.algebraMap_self_apply]
+  rw [hfun]
+  congr 1 <;> simp [mul_comm]
+
+/-- The pointwise Mellin representation of `a_n n^{-β₁} e^{-Yn}`: the substitution
+`w = (2 - β₁) + it` in the inversion formula for `e^{-·}`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem mellin_term1129 {m : ℕ} (χ₁ : DirichletCharacter ℂ m) {β₁ Y : ℝ}
+    (hβ1 : β₁ < 1) (hY : 0 < Y) {n : ℕ} (hn : n ≠ 0) :
+    ((knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n)) : ℝ) : ℂ) =
+      1 / (2 * (π : ℂ)) * ∫ t : ℝ,
+        ((Y : ℂ) ^ (-(((2 - β₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I))) *
+          Complex.Gamma (((2 - β₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) *
+          (((knapA1129 χ₁ n : ℝ) : ℂ) * (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + (t : ℂ) * Complex.I)))) := by
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hnC : (((n : ℕ)) : ℂ) ≠ 0 := by
+    have h : ((n : ℝ)) ≠ 0 := ne_of_gt hnpos
+    exact_mod_cast h
+  have hσ : 1 / 2 ≤ 2 - β₁ := by linarith
+  have hYn : (0 : ℝ) < Y * (n : ℝ) := mul_pos hY hnpos
+  have hm := exp_eq_integral1129 (σ := 2 - β₁) (x := Y * (n : ℝ)) hσ hYn
+  set W : ℝ → ℂ := fun t => (((2 - β₁ : ℝ)) : ℂ) + (t : ℂ) * Complex.I with hW
+  set c : ℂ := ((knapA1129 χ₁ n : ℝ) : ℂ) * (((n : ℝ) ^ (-β₁) : ℝ) : ℂ) with hc
+  have hmain : ∀ t : ℝ, c * (((((Y * (n : ℝ)) : ℝ)) : ℂ) ^ (-(W t)) * Complex.Gamma (W t)) =
+      ((Y : ℂ) ^ (-(W t))) * Complex.Gamma (W t) *
+        (((knapA1129 χ₁ n : ℝ) : ℂ) * (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + (t : ℂ) * Complex.I)))) := by
+    intro t
+    have hsplit : (((((Y * (n : ℝ)) : ℝ)) : ℂ) ^ (-(W t))) =
+        ((Y : ℂ) ^ (-(W t))) * ((((n : ℝ)) : ℂ) ^ (-(W t))) := by
+      have h := Complex.mul_cpow_ofReal_nonneg (a := Y) (b := (n : ℝ)) hY.le hnpos.le (-(W t))
+      simpa using h
+    have hcp : ((((n : ℝ) ^ (-β₁) : ℝ)) : ℂ) = (((n : ℝ)) : ℂ) ^ (-(β₁ : ℂ)) := by
+      rw [Complex.ofReal_cpow hnpos.le]
+      norm_num
+    have hcomb : (((n : ℝ)) : ℂ) ^ (-(β₁ : ℂ)) * ((((n : ℝ)) : ℂ) ^ (-(W t))) =
+        (((n : ℕ) : ℂ)) ^ (-((2 : ℂ) + (t : ℂ) * Complex.I)) := by
+      rw [← Complex.cpow_add _ _ (by simpa using hnC)]
+      congr 1
+      simp only [hW]
+      push_cast
+      ring
+    rw [hc, hcp, hsplit, ← hcomb]
+    ring
+  have hcast : ((knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n)) : ℝ) : ℂ)
+      = c * (Real.exp (-(Y * n)) : ℂ) := by
+    rw [hc]
+    push_cast
+    ring
+  rw [hcast, hm]
+  rw [show c * (1 / (2 * (π : ℂ)) * ∫ t : ℝ,
+        (((((Y * (n : ℝ)) : ℝ)) : ℂ) ^ (-(W t)) * Complex.Gamma (W t)))
+      = 1 / (2 * (π : ℂ)) * (c * ∫ t : ℝ,
+        (((((Y * (n : ℝ)) : ℝ)) : ℂ) ^ (-(W t)) * Complex.Gamma (W t))) by ring]
+  rw [← MeasureTheory.integral_const_mul]
+  congr 1
+  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun t => hmain t)
+
+/-- `t ↦ Γ(σ + it)` is continuous on the vertical line `Re = σ`, `σ ≥ 1/2`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem continuous_Gamma_vertical1129 {σ : ℝ} (hσ : 1 / 2 ≤ σ) :
+    Continuous fun t : ℝ => Complex.Gamma ((σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I) := by
+  refine continuous_iff_continuousAt.mpr fun t => ?_
+  have hd : DifferentiableAt ℂ Complex.Gamma ((σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I) :=
+    Complex.differentiableAt_Gamma _ (by
+      intro m hh
+      have := congr_arg Complex.re hh
+      simp at this
+      nlinarith [show (0 : ℝ) ≤ (m : ℝ) by positivity])
+  have hinner : DifferentiableAt ℝ (fun t : ℝ => (σ : ℂ) + ((t : ℝ) : ℂ) * Complex.I) t := by
+    have h1' : DifferentiableAt ℝ (fun t : ℝ => ((t : ℝ) : ℂ)) t :=
+      Complex.ofRealCLM.differentiableAt
+    have h2' : DifferentiableAt ℝ (fun t : ℝ => ((t : ℝ) : ℂ) * Complex.I) t :=
+      h1'.mul_const Complex.I
+    exact h2'.const_add (σ : ℂ)
+  exact ((hd.restrictScalars ℝ).comp t hinner).continuousAt
+
+/-- Continuity of `Y ^ (-(c + it))` in `t` for `Y > 0`, from `x ^ y = exp (log x * y)`.
+AI wrote the Lean code. Binary Goldbach is open. -/
+theorem continuous_cpow_vertical1129 {Y β₁ : ℝ} (hY : 0 < Y) :
+    Continuous fun t : ℝ =>
+      (Y : ℂ) ^ (-((((2 - β₁ : ℝ)) : ℂ) + ((t : ℝ) : ℂ) * Complex.I)) := by
+  have hYc : (Y : ℂ) ≠ 0 := by simpa using hY.ne'
+  have hfun : ∀ t : ℝ,
+      (Y : ℂ) ^ (-((((2 - β₁ : ℝ)) : ℂ) + ((t : ℝ) : ℂ) * Complex.I)) =
+        Complex.exp (Complex.log (Y : ℂ) *
+          (-((((2 - β₁ : ℝ)) : ℂ) + ((t : ℝ) : ℂ) * Complex.I))) := by
+    intro t
+    rw [Complex.cpow_def_of_ne_zero hYc]
+  simp only [hfun]
+  refine Complex.continuous_exp.comp ?_
+  have h1 : Continuous fun t : ℝ => ((t : ℝ) : ℂ) * Complex.I :=
+    Complex.continuous_ofReal.mul_const Complex.I
+  have h2 : Continuous fun t : ℝ =>
+      (((2 - β₁ : ℝ)) : ℂ) + ((t : ℝ) : ℂ) * Complex.I := h1.const_add _
+  exact continuous_const.mul h2.neg
+
+
+set_option maxHeartbeats 1600000 in
 /-- LEAF: Knapowski 1962 page 177, the identity before display (8.1). Class
 MEDIUM. From `ζ(s) L(s, χ₁) = ∑ a_n n^(-s)` for `σ > 1` and the Mellin
 inversion `e^(-y) = (1/2πi) ∫_(c) Γ(w) y^(-w) dw`:
@@ -216,7 +654,234 @@ theorem leaf_d72_mellin_1129 : ∀ (m : ℕ) (_ : NeZero m) (χ₁ : DirichletCh
     (β₁ Y : ℝ), χ₁ * χ₁ = 1 → β₁ < 1 → 0 < Y →
       (((∑' n : ℕ, knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n)) : ℝ)) : ℂ) =
         1 / (2 * (π : ℂ)) * ∫ t : ℝ, knapMellin1129 χ₁ β₁ Y (2 + (t : ℂ) * Complex.I) := by
-  sorry
+  intro m hm0 χ₁ β₁ Y hq hβ1 hY
+  haveI : NeZero m := hm0
+  set W : ℝ → ℂ := fun t => (((2 - β₁ : ℝ)) : ℂ) + ((t : ℝ) : ℂ) * Complex.I with hW
+  set g : ℕ → ℝ → ℂ := fun n t =>
+      ((Y : ℂ) ^ (-(W t))) * Complex.Gamma (W t) *
+        ((((knapA1129 χ₁ n : ℝ)) : ℂ) *
+          (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I)))) with hg
+  -- (1) the identity term by term
+  have hterm : ∀ n : ℕ, n ≠ 0 →
+      (((knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n)) : ℝ)) : ℂ) =
+        1 / (2 * (π : ℂ)) * ∫ t : ℝ, g n t := by
+    intro n hn
+    have h := mellin_term1129 (χ₁ := χ₁) (β₁ := β₁) (Y := Y) hβ1 hY (n := n) hn
+    simpa [hg, hW] using h
+  have hzero : ∀ t : ℝ, g 0 t = 0 := by
+    intro t; simp [hg, knapA_zero1129]
+  have hterm0 : (((knapA1129 χ₁ 0 * (((0 : ℕ) : ℝ)) ^ (-β₁) * Real.exp (-(Y * ((0 : ℕ) : ℝ))) : ℝ)) : ℂ) =
+      1 / (2 * (π : ℂ)) * ∫ t : ℝ, g 0 t := by
+    simp [hzero, knapA_zero1129]
+  -- (2) `a_n ≥ 0` and `a_n ≤ n`
+  have ha_le : ∀ n : ℕ, knapA1129 χ₁ n ≤ n := by
+    intro n
+    unfold knapA1129
+    calc ∑ d ∈ n.divisors, (χ₁ ((d : ℕ) : ZMod m)).re ≤ ∑ d ∈ n.divisors, (1 : ℝ) :=
+          Finset.sum_le_sum fun d _ => by
+            rcases knapChar_trichotomy1129 χ₁ hq ((d : ℕ) : ZMod m) with h | h | h <;> simp [h]
+      _ = n.divisors.card := by simp
+      _ ≤ n := by exact_mod_cast Nat.card_divisors_le_self n
+  -- (3) the real series is summable
+  obtain ⟨K, hK⟩ : ∃ K : ℕ, -β₁ ≤ (K : ℝ) := exists_nat_ge (-β₁)
+  have hbase : Summable (fun n : ℕ => (n : ℝ) ^ (K + 1) * Real.exp (-(Y * n))) := by
+    simpa using Real.summable_pow_mul_exp_neg_nat_mul (K + 1) hY
+  have hreal_summ : Summable (fun n : ℕ =>
+      knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n))) := by
+    refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_) hbase
+    · exact mul_nonneg (mul_nonneg (knapA_nonneg1129 χ₁ hq n)
+        (Real.rpow_nonneg (Nat.cast_nonneg n) _)) (Real.exp_pos _).le
+    · rcases Nat.eq_zero_or_pos n with h0 | hn
+      · subst h0; simp [knapA_zero1129]
+      · have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+        have hp : (n : ℝ) ^ (-β₁) ≤ (n : ℝ) ^ K := by
+          rw [← Real.rpow_natCast (n : ℝ) K]
+          exact Real.rpow_le_rpow_of_exponent_le hn1 hK
+        have ha0 : 0 ≤ knapA1129 χ₁ n := knapA_nonneg1129 χ₁ hq n
+        have hK0 : 0 ≤ (n : ℝ) ^ K := pow_nonneg (Nat.cast_nonneg n) K
+        have step1 : knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) ≤ (n : ℝ) * (n : ℝ) ^ K := by
+          have h1 : knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) ≤ knapA1129 χ₁ n * (n : ℝ) ^ K :=
+            mul_le_mul_of_nonneg_left hp ha0
+          have h2 : knapA1129 χ₁ n * (n : ℝ) ^ K ≤ (n : ℝ) * (n : ℝ) ^ K :=
+            mul_le_mul_of_nonneg_right (ha_le n) hK0
+          linarith
+        calc knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n))
+            ≤ ((n : ℝ) * (n : ℝ) ^ K) * Real.exp (-(Y * n)) :=
+              mul_le_mul_of_nonneg_right step1 (Real.exp_pos _).le
+          _ = (n : ℝ) ^ (K + 1) * Real.exp (-(Y * n)) := by
+              rw [pow_succ]; ring
+  -- (4) `∑ a_n n^(-2)` is summable, from the L-series at `s = 2`
+  have hLs := knapA_summable1129 (m := m) (χ₁ := χ₁) hq (s := (2 : ℂ)) (by norm_num)
+  have hterm_norm : ∀ n : ℕ,
+      ‖LSeries.term (fun n => ((knapA1129 χ₁ n : ℝ) : ℂ)) (2 : ℂ) n‖ =
+        knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ) := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with h0 | hn
+    · subst h0; simp [LSeries.term, knapA_zero1129]
+    · have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+      rw [LSeries.norm_term_eq, if_neg hn.ne', Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (knapA_nonneg1129 χ₁ hq n)]
+      have h2 : ((2 : ℂ)).re = 2 := by simp
+      rw [h2, Real.rpow_neg (le_of_lt hnpos), div_eq_mul_inv]
+  have hb_summable : Summable (fun n : ℕ => knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) :=
+    hLs.norm.congr hterm_norm
+  -- (5) continuity and integrability of the integrand
+  have hWcont : Continuous W := by
+    have h1 : Continuous fun t : ℝ => ((t : ℝ) : ℂ) * Complex.I :=
+      Complex.continuous_ofReal.mul_const Complex.I
+    have h2 : Continuous fun t : ℝ =>
+        (((2 - β₁ : ℝ)) : ℂ) + ((t : ℝ) : ℂ) * Complex.I := h1.const_add _
+    simpa [hW] using h2
+  have hGcont : Continuous fun t : ℝ => Complex.Gamma (W t) := by
+    have h := continuous_Gamma_vertical1129 (σ := 2 - β₁) (by linarith)
+    simpa [hW] using h
+  have hYcont : Continuous fun t : ℝ => (Y : ℂ) ^ (-(W t)) := by
+    have h := continuous_cpow_vertical1129 (Y := Y) (β₁ := β₁) hY
+    simpa [hW] using h
+  have hcontg : ∀ n : ℕ, Continuous fun t : ℝ => g n t := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with h0 | hn
+    · subst h0
+      have hzz : (fun t : ℝ => g 0 t) = fun _ => 0 := by
+        funext t; simp [hg, knapA_zero1129]
+      rw [hzz]; exact continuous_const
+    · have hnc : ((n : ℕ) : ℂ) ≠ 0 := by
+        simp only [ne_eq, Nat.cast_eq_zero]; exact hn.ne'
+      have hN : Continuous fun t : ℝ =>
+          (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I))) := by
+        have hfun : ∀ t : ℝ,
+            (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I))) =
+              Complex.exp (Complex.log ((n : ℕ) : ℂ) *
+                (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I))) := by
+          intro t
+          rw [Complex.cpow_def_of_ne_zero hnc]
+        simp only [hfun]
+        refine Complex.continuous_exp.comp ?_
+        have h1 : Continuous fun t : ℝ => ((t : ℝ) : ℂ) * Complex.I :=
+          Complex.continuous_ofReal.mul_const Complex.I
+        have h2 : Continuous fun t : ℝ => ((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I) :=
+          h1.const_add _
+        exact continuous_const.mul h2.neg
+      have hshape : (fun t : ℝ => g n t) = fun t =>
+          ((Y : ℂ) ^ (-(W t))) * Complex.Gamma (W t) *
+            ((((knapA1129 χ₁ n : ℝ)) : ℂ) *
+              (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I)))) := by
+        funext t; simp [hg]
+      rw [hshape]
+      exact (hYcont.mul hGcont).mul (continuous_const.mul hN)
+  have hGint : MeasureTheory.Integrable (fun t : ℝ => Complex.Gamma (W t)) := by
+    have h := integrable_Gamma_vertical1129 (σ := 2 - β₁) (by linarith)
+    simpa [hW] using h
+  have hGnorm_int : MeasureTheory.Integrable (fun t : ℝ => ‖Complex.Gamma (W t)‖) :=
+    hGint.norm
+  have hYnorm : ∀ t : ℝ, ‖(Y : ℂ) ^ (-(W t))‖ = Y ^ (β₁ - 2) := by
+    intro t
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hY]
+    congr 1
+    simp [hW]
+  have hNnorm : ∀ n : ℕ, n ≠ 0 → ∀ t : ℝ,
+      ‖(((n : ℕ) : ℂ) ^ (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I)))‖ =
+        (n : ℝ) ^ (-2 : ℝ) := by
+    intro n hn t
+    have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+    have hcast : (((n : ℕ) : ℂ)) = (((n : ℝ)) : ℂ) := by push_cast; ring
+    rw [hcast, Complex.norm_cpow_eq_rpow_re_of_pos hnpos]
+    congr 1
+    simp
+  have hbound : ∀ (n : ℕ) (t : ℝ), ‖g n t‖ ≤
+      (Y ^ (β₁ - 2) * knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) * ‖Complex.Gamma (W t)‖ := by
+    intro n t
+    rcases Nat.eq_zero_or_pos n with h0 | hn
+    · subst h0; simp [hg, knapA_zero1129]
+    · have han : 0 ≤ knapA1129 χ₁ n := knapA_nonneg1129 χ₁ hq n
+      have hgv : g n t = ((Y : ℂ) ^ (-(W t))) * Complex.Gamma (W t) *
+          ((((knapA1129 χ₁ n : ℝ)) : ℂ) *
+            (((n : ℕ) : ℂ) ^ (-((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I)))) := by
+        simp [hg]
+      rw [hgv]
+      simp only [norm_mul, hYnorm t, hNnorm n hn.ne' t, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg han]
+      refine le_of_eq ?_
+      ring
+  have hIntg : ∀ n : ℕ, MeasureTheory.Integrable (fun t : ℝ => g n t) := by
+    intro n
+    have hb : MeasureTheory.Integrable (fun t : ℝ =>
+        (Y ^ (β₁ - 2) * knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) * ‖Complex.Gamma (W t)‖) :=
+      hGnorm_int.const_mul _
+    refine MeasureTheory.Integrable.mono' hb ((hcontg n).aestronglyMeasurable)
+      (Filter.Eventually.of_forall fun t => ?_)
+    exact hbound n t
+  have hint_le : ∀ n : ℕ, ∫ t : ℝ, ‖g n t‖ ≤
+      (Y ^ (β₁ - 2) * knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) *
+        ∫ t : ℝ, ‖Complex.Gamma (W t)‖ := by
+    intro n
+    calc ∫ t : ℝ, ‖g n t‖ ≤
+          ∫ t : ℝ, (Y ^ (β₁ - 2) * knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) *
+            ‖Complex.Gamma (W t)‖ :=
+          MeasureTheory.integral_mono_ae (hIntg n).norm (hGnorm_int.const_mul _)
+            (Filter.Eventually.of_forall fun t => hbound n t)
+      _ = (Y ^ (β₁ - 2) * knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) *
+            ∫ t : ℝ, ‖Complex.Gamma (W t)‖ := MeasureTheory.integral_const_mul _ _
+  have hSumm : Summable (fun n : ℕ => ∫ t : ℝ, ‖g n t‖) := by
+    have hprod : Summable (fun n : ℕ =>
+        Y ^ (β₁ - 2) * (knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ))) :=
+      hb_summable.mul_left (Y ^ (β₁ - 2))
+    have hbJ : Summable (fun n : ℕ =>
+        (Y ^ (β₁ - 2) * knapA1129 χ₁ n * (n : ℝ) ^ (-2 : ℝ)) *
+          ∫ t : ℝ, ‖Complex.Gamma (W t)‖) := by
+      refine (hprod.mul_right (∫ t : ℝ, ‖Complex.Gamma (W t)‖)).congr fun n => ?_
+      ring
+    exact Summable.of_nonneg_of_le (fun n => MeasureTheory.integral_nonneg fun t => norm_nonneg _)
+      hint_le hbJ
+  -- (6) the pointwise identity
+  have hpoint : ∀ t : ℝ, ∑' n : ℕ, g n t =
+      knapMellin1129 χ₁ β₁ Y (2 + (t : ℂ) * Complex.I) := by
+    intro t
+    have hs : (1 : ℝ) < (2 + ((t : ℝ) : ℂ) * Complex.I).re := by simp
+    have hL := knapA_LSeries1129 (m := m) (χ₁ := χ₁) hq
+      (s := (2 + ((t : ℝ) : ℂ) * Complex.I)) hs
+    have hsplit : ∀ n : ℕ, g n t = ((Y : ℂ) ^ (-(W t))) * Complex.Gamma (W t) *
+        ((((knapA1129 χ₁ n : ℝ)) : ℂ) /
+          (((n : ℕ) : ℂ) ^ ((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I))) := by
+      intro n
+      rcases Nat.eq_zero_or_pos n with h0 | hn
+      · subst h0; simp [hg, knapA_zero1129]
+      · simp only [hg, Complex.cpow_neg, div_eq_mul_inv]
+    have hf0 : ((fun n : ℕ => ((knapA1129 χ₁ n : ℝ) : ℂ)) 0) = 0 := by
+      simp [knapA_zero1129]
+    have hsum_eq : ∑' n : ℕ, (((knapA1129 χ₁ n : ℝ)) : ℂ) /
+          (((n : ℕ) : ℂ) ^ ((2 : ℂ) + ((t : ℝ) : ℂ) * Complex.I)) =
+        riemannZeta (2 + ((t : ℝ) : ℂ) * Complex.I) *
+          χ₁.LFunction (2 + ((t : ℝ) : ℂ) * Complex.I) := by
+      rw [← hL, LSeries_def₀ hf0]
+    rw [funext hsplit, tsum_mul_left, hsum_eq]
+    have hA : (Y : ℂ) ^ (-(W t)) =
+        (Y : ℂ) ^ ((β₁ : ℂ) - (2 + ((t : ℝ) : ℂ) * Complex.I)) := by
+      congr 1
+      simp only [hW]
+      push_cast
+      ring
+    have hB : Complex.Gamma (W t) =
+        Complex.Gamma ((2 + ((t : ℝ) : ℂ) * Complex.I) - (β₁ : ℂ)) := by
+      congr 1
+      simp only [hW]
+      push_cast
+      ring
+    rw [hA, hB]
+    unfold knapMellin1129
+    ring
+  -- (7) assembly
+  have hchain : (((∑' n : ℕ, knapA1129 χ₁ n * (n : ℝ) ^ (-β₁) * Real.exp (-(Y * n)) : ℝ)) : ℂ) =
+      1 / (2 * (π : ℂ)) * ∑' n : ℕ, ∫ t : ℝ, g n t := by
+    rw [Complex.ofReal_tsum]
+    rw [tsum_congr fun n => ?_]
+    · rw [tsum_mul_left]
+    · rcases Nat.eq_zero_or_pos n with h0 | hn
+      · subst h0; exact hterm0
+      · exact hterm n hn.ne'
+  rw [hchain, MeasureTheory.integral_tsum_of_summable_integral_norm hIntg hSumm]
+  rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall hpoint)]
+
 
 /-- LEAF: Knapowski 1962 page 177, display (8.1), "moving the line of
 integration from `σ = 2` to `σ = -1/2` and using the theorem of residues".
