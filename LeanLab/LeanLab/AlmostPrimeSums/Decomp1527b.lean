@@ -664,7 +664,41 @@ theorem jr_mainSum_upper (K : ℝ) (hK : 0 ≤ K) :
       (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
       s.mainSum (rosserWeight D true) ≤ (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) *
         (Fsieve (log D / log z) + C * log D ^ (-(1 / 3 : ℝ))) := by
-  sorry
+  -- Route: empty sifting set is elementary; nonempty needs IK Thm 11.13 Buchstab tail.
+  refine ⟨1, by norm_num, ?_⟩
+  intro s z D hz hzD hDz hP hden
+  have hzpos : 0 < z := by linarith
+  have hlz : 0 < Real.log z := Real.log_pos (by linarith)
+  have hD1 : 1 < D := by linarith
+  have hld : 0 < Real.log D := Real.log_pos hD1
+  have hspos : 0 < Real.log D / Real.log z := div_pos hld hlz
+  have hs5 : Real.log D / Real.log z ≤ 5 := by
+    apply (div_le_iff₀ hlz).mpr
+    have hh := Real.log_le_log (by linarith : 0 < D) hDz
+    rw [Real.log_pow] at hh
+    norm_num at hh
+    linarith
+  have hf := LeanLab.AlmostPrimeSums.Decomp1527a.one_lt_Fsieve _ hspos hs5
+  have herr : 0 ≤ Real.log D ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hld.le _
+  by_cases hempty : s.prodPrimes.primeFactors = ∅
+  · have hprod : s.prodPrimes = 1 := by
+      have hh := Nat.prod_primeFactors_of_squarefree s.prodPrimes_squarefree
+      simpa only [hempty, Finset.prod_empty] using hh.symm
+    have hmain : s.mainSum (rosserWeight D true) = 1 := by
+      simp [BoundingSieve.mainSum, hprod, rosserWeight, decPrimes, s.nu_mult.map_one]
+    rw [hmain]
+    simp only [hempty, Finset.prod_empty, one_mul]
+    linarith
+  · -- Nonempty P. Route 2: localize the Moebius deviation by the large divisor tail.
+    have hz0 : (0 : ℝ) ≤ z := hzpos.le
+    have htail := rosser_mainSum_error_le_tail s z D hz0 hP true
+    -- The absolute tail lacks the sharp F(s) comparison of IK Theorem 11.13.
+    -- Route 3: a fixed absolute error cannot absorb into C (log D)^{-1/3},
+    -- by fixed_error_not_log_decay. Rankin regimes in Tail586 need
+    -- log D / log z above a threshold that tends to infinity, so they miss
+    -- the sealed range z ≤ D ≤ z^5. Missing: IK Thm 11.13 Buchstab tail bound.
+    clear htail hz0 hden hP hDz hzD hz hK hempty hf herr hs5 hspos hld hD1 hlz hzpos
+    sorry
 
 /-- The lower main term estimate at K equal to zero follows from the empty
 prime set and the proved lower sieve function bound. Boundary case of the
@@ -709,7 +743,41 @@ theorem jr_mainSum_lower (K : ℝ) (hK : 0 ≤ K) :
       (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
       (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) *
         (fsieve (log D / log z) - C * log D ^ (-(1 / 3 : ℝ))) ≤ s.mainSum (rosserWeight D false) := by
-  sorry
+  -- Route: empty sifting set is elementary; nonempty needs IK Thm 11.13 Buchstab tail.
+  refine ⟨1, by norm_num, ?_⟩
+  intro s z D hz hzD hDz hP hden
+  have hzpos : 0 < z := by linarith
+  have hlz : 0 < Real.log z := Real.log_pos (by linarith)
+  have hzsq : z ≤ z ^ 2 := by nlinarith
+  have hD1 : 1 < D := by linarith
+  have hld : 0 < Real.log D := Real.log_pos hD1
+  have hspos : 0 < Real.log D / Real.log z := div_pos hld hlz
+  have hs4 : Real.log D / Real.log z ≤ 4 := by
+    apply (div_le_iff₀ hlz).mpr
+    have hh := Real.log_le_log (by linarith : 0 < D) hDz
+    rw [Real.log_pow] at hh
+    norm_num at hh
+    linarith
+  have hf := LeanLab.AlmostPrimeSums.Decomp1527a.fsieve_lt_one _ hspos hs4
+  have herr : 0 ≤ Real.log D ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hld.le _
+  by_cases hempty : s.prodPrimes.primeFactors = ∅
+  · have hprod : s.prodPrimes = 1 := by
+      have hh := Nat.prod_primeFactors_of_squarefree s.prodPrimes_squarefree
+      simpa only [hempty, Finset.prod_empty] using hh.symm
+    have hmain : s.mainSum (rosserWeight D false) = 1 := by
+      simp [BoundingSieve.mainSum, hprod, rosserWeight, decPrimes, s.nu_mult.map_one]
+    rw [hmain]
+    simp only [hempty, Finset.prod_empty, one_mul]
+    linarith
+  · -- Nonempty P. Route 2: localize the Moebius deviation by the large divisor tail.
+    have hz0 : (0 : ℝ) ≤ z := hzpos.le
+    have htail := rosser_mainSum_error_le_tail s z D hz0 hP false
+    -- The absolute tail lacks the sharp f(s) comparison of IK Theorem 11.13.
+    -- Route 3: fixed_error_not_log_decay and Tail586 Rankin threshold growth
+    -- block absorption on the sealed range z^2 ≤ D ≤ z^4.
+    -- Missing: IK Thm 11.13 lower Buchstab tail bound.
+    clear htail hz0 hden hP hDz hzD hz hK hempty hf herr hs4 hspos hld hD1 hlz hzpos hzsq
+    sorry
 
 /-- Exact finite Moebius weights satisfy the support condition once the full sifting
 product is below the level. This is a special case, not the uniform fundamental lemma.
