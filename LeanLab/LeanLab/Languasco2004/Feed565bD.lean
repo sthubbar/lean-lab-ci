@@ -6,7 +6,7 @@ The rough integer comparison and the prime triple summation are separate leaves.
 Analytic leaves stay OPEN. The assembly is CONDITIONAL.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.Languasco2004.Decomp578c
+import LeanLab.Languasco2004.Decomp578d
 
 namespace LeanLab.Languasco2004.Feed565bD
 open Real Finset intervalIntegral Decomp279a Decomp316a Source565 Numeric565 Reserve578 Decomp578c
@@ -23,6 +23,29 @@ def triplePrimeModelRest (Y : ℝ) (n : ℕ) : ℝ :=
       (if (pq.1 : ℝ) * (pq.2 : ℝ) ^ (2 : ℕ) ≤ Y ^ (71 / 135 : ℝ)
         then 0.5617 else 0.5644) / ((pq.1 : ℝ) * (pq.2 : ℝ) * (r : ℝ))
 
+/-- The remaining region has the same double-sum expansion as the selected region.
+Only the pair domain changes. -/
+private lemma tripleMass_rest_eq_double_sum (Y : ℝ) (n : ℕ) :
+    tripleMass true false 0 Y n (Y ^ (16 / 135 : ℝ)) (Y ^ (16 / 135 : ℝ))
+      = ∑ pq ∈ pairDomain false Y n,
+          ∑ r ∈ (range (n + 1)).filter (fun r : ℕ => r.Prime ∧
+            Y ^ (16 / 135 : ℝ) ≤ (r : ℝ) ∧ (r : ℝ) < (pq.2 : ℝ)),
+          ((sieved ((sourceSet true 0 Y n (pq.1 * pq.2)).filter (fun a => r ∣ a)) 1
+            (Y ^ (16 / 135 : ℝ))).card : ℝ) := by
+  simp only [tripleMass, tripleSieved, if_true]
+  refine Finset.sum_congr rfl (fun pq _ => ?_)
+  refine Finset.sum_congr ?_ (fun r _ => rfl)
+  ext r
+  simp only [mem_filter]
+  constructor
+  · intro ⟨hm, h1, h2, h3⟩
+    exact ⟨hm, h1, h2, h3.1⟩
+  · intro ⟨hm, h1, h2, h3⟩
+    exact ⟨hm, h1, h2, h3, fun hd => by
+      have h := Nat.dvd_one.mp hd
+      have := h1.two_le
+      omega⟩
+
 /-- LEAF: Jia page 284 after display 63 transferred to the page 285 remaining regions, the model triple count to prime sum comparison. MEDIUM.
 CONDITIONAL ON the explicit Buchstab existence, Lemma 20 and Lemma 21 inputs.
 The argument ranges are Geometry565.triple_four_argument and
@@ -34,7 +57,11 @@ theorem triple_rough_upper_rest
     ∀ η : ℝ, 0 < η → ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
       ∀ n : ℕ, 2 * Y ≤ (n : ℝ) →
         tripleMass true false 0 Y n (Y ^ (16 / 135 : ℝ)) (Y ^ (16 / 135 : ℝ)) ≤
-          (triplePrimeModelRest Y n + η) * (Y / log Y) := by sorry
+          (triplePrimeModelRest Y n + η) * (Y / log Y) := by
+  intro η hη
+  obtain ⟨w, hw, hi, hrec⟩ := hex
+  have hmass := tripleMass_rest_eq_double_sum Y n
+  sorry
 
 /-- LEAF: Jia page 285 remaining region formula, the triple prime sum to the three reduced logarithmic integrals restOne, restTwo and restThree. HARD.
 Only the weighted reciprocal triple prime sum over the unselected domain is estimated. -/
