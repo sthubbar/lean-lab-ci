@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.PVEvenTrunc1122
 import Mathlib
 import LeanLab.HelfgottMajor.PV420Split1122
 
@@ -52,7 +53,7 @@ theorem even_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
         sqrt q / π * ∑ j ∈ Icc 1 H, |sin (j * (2 * π * K / q))| / j +
         (1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -
           2 / π ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H)) := by
-  sorry
+  exact LeanLab.HelfgottMajor.PVEvenTrunc1122.even_truncated χ hχ hq heven
 
 /-- Pomerance even case, initial segments: Lemma 3 applied to the truncated sum, then the
 final arithmetic, giving T_χ at most half of Pomerance's even bound. PROVED from the LEAF

@@ -1,5 +1,4 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVEvenTrunc1122
 import LeanLab.HelfgottMajor.PVTailAbel1122
 
 /-!
@@ -569,7 +568,17 @@ theorem tail_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : �
   have hy1 : π * ((H : ℝ) + 1) / q < π / 2 := by
     have : (2 : ℝ) * ((H : ℝ) + 1) < q := by exact_mod_cast hHq
     rw [div_lt_div_iff₀ hq0 two_pos]; nlinarith [pi_pos]
-  obtain ⟨hcp, hcl⟩ := LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_pos_le_inv hy0 hy1
+  have hpair : 0 < cot (π * ((H : ℝ) + 1) / q) ∧
+      cot (π * ((H : ℝ) + 1) / q) ≤ 1 / (π * ((H : ℝ) + 1) / q) := by
+    let y : ℝ := π * ((H : ℝ) + 1) / q
+    change 0 < cot y ∧ cot y ≤ 1 / y
+    have ht := tan_pos_of_pos_of_lt_pi_div_two hy0 hy1
+    have hl := lt_tan hy0 hy1
+    have hc : cot y = 1 / tan y := by
+      rw [cot_eq_cos_div_sin, tan_eq_sin_div_cos, one_div_div]
+    rw [hc]
+    exact ⟨one_div_pos.mpr ht, one_div_le_one_div_of_le hy0 hl.le⟩
+  obtain ⟨hcp, hcl⟩ := hpair
   have hcl' : cot (π * ((H : ℝ) + 1) / q) ≤ q / (π * ((H : ℝ) + 1)) := by
     rw [one_div_div] at hcl; exact hcl
   set Lq := log q + log (4 / π) + π ^ 2 / (12 * q ^ 2)
@@ -618,7 +627,6 @@ theorem cot_tail {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     have ht := tail_bound χ hχ ⌊sqrt q * log q⌋₊ hHq K
     linarith
 
-example : type_of% @cot_tail = type_of% @LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_tail := rfl
 
 end LeanLab.HelfgottMajor.PVCotTail1122
 

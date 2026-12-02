@@ -2,6 +2,7 @@ import LeanLab.HelfgottMajor.PVLemmas1122
 import Mathlib
 import LeanLab.PNTPort.BV.PolyaVinogradov
 import LeanLab.HelfgottMajor.PolyaVinogradov123
+import LeanLab.HelfgottMajor.PVEvenTrunc1122
 
 /-!
 Route burst S58, burst-20261122, tag pv420-split.
@@ -28,67 +29,10 @@ namespace LeanLab.HelfgottMajor.PV420Split1122
 
 open Real Finset
 
-/-- Pomerance display 10 in exponential form, as quoted by Frolenkov display 14:
-for χ primitive, `χ⁻¹(n) τ(χ) = ∑_x χ(x) e(n x / q)`. PROVED from Mathlib's
-`gaussSum_mulShift_of_isPrimitive`. -/
-theorem gauss_twist {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive)
-    (n : ZMod q) :
-    χ⁻¹ n * gaussSum χ ZMod.stdAddChar = ∑ x : ZMod q, χ x * ZMod.stdAddChar (n * x) := by
-  rw [← gaussSum_mulShift_of_isPrimitive ZMod.stdAddChar hχ, gaussSum]
-  rfl
-
-/-- Frolenkov display 13, used by Pomerance: `|τ(χ)| = √q` for χ primitive. PROVED. -/
-theorem norm_gauss {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) :
-    ‖gaussSum χ ZMod.stdAddChar‖ = sqrt q := by
-  rw [← LeanLab.PNTPort.LargeSieve.normSq_gaussSum_of_isPrimitive hχ,
-    Real.sqrt_sq (norm_nonneg _)]
-
-/-- Reflection used for Pomerance display 10: `∑_x χ(x) e(n x/q) = χ(-1) ∑_x χ(x) e(-n x/q)`.
-PROVED. -/
-theorem sum_reflect {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (n : ZMod q) :
-    ∑ x : ZMod q, χ x * ZMod.stdAddChar (n * x) =
-      χ (-1) * ∑ x : ZMod q, χ x * ZMod.stdAddChar (-(n * x)) := by
-  have hsq : χ (-1) * χ (-1) = 1 := by rw [← map_mul]; simp
-  rw [mul_sum]
-  refine Fintype.sum_equiv (Equiv.neg (ZMod q)) _ _ fun x => ?_
-  simp only [Equiv.neg_apply, mul_neg, neg_neg]
-  have hx : χ (-x) = χ (-1) * χ x := by rw [← map_mul, neg_one_mul]
-  rw [hx]
-  linear_combination (-(χ x * ZMod.stdAddChar (n * x))) * hsq
-
-/-- Pomerance display 10, even case, as quoted by Frolenkov display 14 with χ⁻¹ in place of χ:
-for χ primitive and even, `χ⁻¹(n) τ(χ) = ∑_x χ(x) cos(2π n x/q)`, the cosine written as
-`(e(nx/q) + e(-nx/q))/2`. PROVED. -/
-theorem gauss_twist_even {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive)
-    (heven : χ (-1) = 1) (n : ZMod q) :
-    χ⁻¹ n * gaussSum χ ZMod.stdAddChar = ∑ x : ZMod q, χ x *
-      ((ZMod.stdAddChar (n * x) + ZMod.stdAddChar (-(n * x))) / 2) := by
-  have h1 := gauss_twist hχ n
-  have h2 := sum_reflect χ n
-  rw [heven, one_mul] at h2
-  simp only [mul_div_assoc', mul_add, add_div, sum_add_distrib, ← sum_div]
-  rw [← h2, ← h1]; ring
-
-/-- Pomerance display 10, odd case, as quoted by Frolenkov display 14 with χ⁻¹ in place of χ:
-for χ primitive and odd, `χ⁻¹(n) τ(χ) = i ∑_x χ(x) sin(2π n x/q)`, the term `i sin` written as
-`(e(nx/q) - e(-nx/q))/2`. PROVED. -/
-theorem gauss_twist_odd {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive)
-    (hodd : χ (-1) ≠ 1) (n : ZMod q) :
-    χ⁻¹ n * gaussSum χ ZMod.stdAddChar = ∑ x : ZMod q, χ x *
-      ((ZMod.stdAddChar (n * x) - ZMod.stdAddChar (-(n * x))) / 2) := by
-  have hm : χ (-1) = -1 := by
-    have hsq : χ (-1) * χ (-1) = 1 := by rw [← map_mul]; simp
-    have : (χ (-1) - 1) * (χ (-1) + 1) = 0 := by linear_combination hsq
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (sub_eq_zero.1 h) hodd
-    · exact eq_neg_of_add_eq_zero_left h
-  have h1 := gauss_twist hχ n
-  have h2 := sum_reflect χ n
-  rw [hm] at h2
-  simp only [mul_div_assoc', mul_sub, sub_div, sum_sub_distrib, ← sum_div]
-  have : ∑ x : ZMod q, χ x * ZMod.stdAddChar (-(n * x)) =
-      -∑ x : ZMod q, χ x * ZMod.stdAddChar (n * x) := by rw [h2]; ring
-  rw [this, ← h1]; ring
+-- The five Gauss sum lemmas of Pomerance display 10, `gauss_twist`, `norm_gauss`,
+-- `sum_reflect`, `gauss_twist_even` and `gauss_twist_odd`, are declared in
+-- `PVGaussTask718` under this same namespace with unchanged names, statements and proofs,
+-- and are imported above; they are not repeated here.
 
 /-- LEAF: Pomerance 2011 Lemma 3, quoted as Lemma 1 of Frolenkov arXiv 1107.0381:
 for all real x and positive integers n, the sum over 1 ≤ j ≤ n of |sin jx|/j is below
@@ -121,7 +65,49 @@ theorem pomerance_even_case {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (heven : χ (-1) = 1) (M N : ℕ) :
     ‖∑ m ∈ Icc M N, χ (m : ZMod q)‖ ≤
       2 / π ^ 2 * sqrt q * log q + 4 / π ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q := by
-  sorry
+  -- Pomerance's truncation step for even χ, proved in PVEvenTrunc1122 from the cotangent
+  -- identity, the head bound and the tail bound.
+  have htr : ∃ H : ℕ, 1 ≤ H ∧ ∀ K : ℕ,
+      ‖∑ m ∈ range K, χ (m : ZMod q)‖ ≤
+        sqrt q / π * ∑ j ∈ Icc 1 H, |sin (j * (2 * π * K / q))| / j +
+        (1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -
+          2 / π ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H)) :=
+    LeanLab.HelfgottMajor.PVEvenTrunc1122.even_truncated χ hχ hq heven
+  -- Lemma 3 applied to the truncated sum: each initial segment is at most half the bound.
+  have hinit : ∀ K : ℕ,
+      ‖∑ m ∈ range K, χ (m : ZMod q)‖ ≤
+        1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q := by
+    intro K
+    obtain ⟨H, hH, hK⟩ := htr
+    have h1 := hK K
+    have h2 := (hL3 (2 * π * K / q) H hH).le
+    have hc : 0 ≤ sqrt q / π := div_nonneg (sqrt_nonneg _) pi_pos.le
+    have h3 := mul_le_mul_of_nonneg_left h2 hc
+    have e : sqrt q / π * (2 / π * log H + 2 / π * (eulerMascheroniConstant + log 2 + 3 / H)) =
+        2 / π ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H) := by
+      field_simp
+      ring
+    linarith
+  -- An interval sum is the difference of two initial segments (Frolenkov display 1).
+  have hsplit : ‖∑ m ∈ Icc M N, χ (m : ZMod q)‖ ≤
+      ‖∑ m ∈ range (N + 1), χ (m : ZMod q)‖ + ‖∑ m ∈ range M, χ (m : ZMod q)‖ := by
+    by_cases h : M ≤ N + 1
+    · have hI : Icc M N = Ico M (N + 1) := by ext x; simp
+      have hsub : ∑ m ∈ Icc M N, χ (m : ZMod q) =
+          ∑ m ∈ range (N + 1), χ (m : ZMod q) - ∑ m ∈ range M, χ (m : ZMod q) := by
+        rw [← Finset.sum_Ico_eq_sub _ h, hI]
+      rw [hsub]
+      exact norm_sub_le _ _
+    · have hz : Icc M N = ∅ := Finset.Icc_eq_empty (by omega)
+      rw [hz, sum_empty, norm_zero]
+      positivity
+  have e2 : 2 * (1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) +
+        3 / 4 * sqrt q) =
+      2 / π ^ 2 * sqrt q * log q + 4 / π ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q := by
+    ring
+  have a := hinit (N + 1)
+  have b := hinit M
+  linarith
 
 /-- LEAF: Pomerance 2011, proof of Theorem 1 for odd χ: the same Polya Fourier expansion with
 explicit truncation error, reduced through display 10 and |τ(χ)| = √q to the sum of

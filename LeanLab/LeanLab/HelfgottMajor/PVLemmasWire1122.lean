@@ -1,3 +1,6 @@
+import LeanLab.HelfgottMajor.PolyaVinogradov123
+import LeanLab.HelfgottMajor.PV420Split1122
+import LeanLab.HelfgottMajor.PVLemmas1122
 import Mathlib
 import LeanLab.HelfgottMajor.PVCosLower1122
 import LeanLab.HelfgottMajor.PVSec4Core1122
@@ -121,3 +124,37 @@ end LeanLab.HelfgottMajor.PVLemmasWire1122
 #print axioms LeanLab.HelfgottMajor.PVLemmasWire1122.pomerance_lemma3
 #print axioms LeanLab.HelfgottMajor.PVLemmasWire1122.pomerance_sec4
 #print axioms LeanLab.HelfgottMajor.PVLemmasWire1122.polya_vinogradov_4_20
+
+namespace LeanLab.HelfgottMajor.PVLemmas1122
+
+example : type_of% @pomerance_lemma3 =
+    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_lemma3 := rfl
+
+end LeanLab.HelfgottMajor.PVLemmas1122
+
+namespace LeanLab.HelfgottMajor.PVLemmas1122
+
+example : type_of% @pomerance_sec4 =
+    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_sec4 := rfl
+
+end LeanLab.HelfgottMajor.PVLemmas1122
+
+namespace LeanLab.HelfgottMajor.PVSec4Core1122
+
+example : type_of% @sec4_core = type_of% @LeanLab.HelfgottMajor.PVLemmas1122.sec4_core := rfl
+
+end LeanLab.HelfgottMajor.PVSec4Core1122
+
+namespace LeanLab.HelfgottMajor.PVCosLower1122
+
+example : type_of% @cos_partial_lower = type_of% @PVLemmas1122.cos_partial_lower := rfl
+
+end LeanLab.HelfgottMajor.PVCosLower1122
+
+namespace LeanLab.HelfgottMajor.PVAbsSinFourier1122
+
+/-- The type of the proved theorem is exactly that of the LEAF in `PVLemmas1122`. -/
+example : type_of% @abs_sin_fourier =
+    type_of% @LeanLab.HelfgottMajor.PVLemmas1122.abs_sin_fourier := rfl
+
+end LeanLab.HelfgottMajor.PVAbsSinFourier1122

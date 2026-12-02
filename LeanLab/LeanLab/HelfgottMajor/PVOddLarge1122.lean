@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVOddTrunc1122
+import LeanLab.HelfgottMajor.PVEvenTrunc1122
 import LeanLab.HelfgottMajor.PVOddCot1122
 import LeanLab.HelfgottMajor.PVTailAbel1122
 
@@ -569,7 +569,23 @@ theorem head_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
         (|cos (m * (2 * π * M / q)) - cos (m * (2 * π * (N + 1) / q))| / m) := by
     refine sum_le_sum fun m hm => ?_
     rw [mem_Icc] at hm
-    have hc := LeanLab.HelfgottMajor.PVOddTrunc1122.cot_le (q := q) (h := m) hm.1 (by omega)
+    have hc : Real.cot (π * m / q) ≤ q / (π * m) := by
+      have hh : 1 ≤ m := hm.1
+      have h2 : 2 * m < q := by omega
+      have hq : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+      have hhr : (1 : ℝ) ≤ m := by exact_mod_cast hh
+      have h2r : (2 : ℝ) * m < q := by exact_mod_cast h2
+      have hx0 : 0 < π * m / q := by positivity
+      have hx1 : π * m / q < π / 2 := by
+        rw [div_lt_div_iff₀ hq (by norm_num)]
+        nlinarith [pi_pos]
+      have ht := Real.lt_tan hx0 hx1
+      have htpos : 0 < tan (π * m / q) := lt_trans hx0 ht
+      have hc : Real.cot (π * m / q) = 1 / tan (π * m / q) := by
+        rw [Real.cot_eq_cos_div_sin, Real.tan_eq_sin_div_cos, one_div_div]
+      rw [hc]
+      calc 1 / tan (π * m / q) ≤ 1 / (π * m / q) := one_div_le_one_div_of_le hx0 ht.le
+        _ = q / (π * m) := by rw [one_div_div]
     have hm0 : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
     have ha := abs_nonneg (cos (m * (2 * π * M / q)) - cos (m * (2 * π * (N + 1) / q)))
     calc Real.cot (π * m / q) * |cos (m * (2 * π * M / q)) - cos (m * (2 * π * (N + 1) / q))|
@@ -716,8 +732,6 @@ theorem odd_truncated_large {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     rw [hE, sum_empty, norm_zero]
     linarith
 
-example : type_of% @odd_truncated_large =
-    type_of% @LeanLab.HelfgottMajor.PVOddTrunc1122.odd_truncated_large := rfl
 
 end LeanLab.HelfgottMajor.PVOddLarge1122
 

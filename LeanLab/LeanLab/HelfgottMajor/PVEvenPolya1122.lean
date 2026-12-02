@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVCases1122
+import LeanLab.HelfgottMajor.PVGaussTask718
 
 /-!
 # Polya finite Fourier expansion of an initial segment sum

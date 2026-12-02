@@ -1,3 +1,5 @@
+import LeanLab.HelfgottMajor.PolyaVinogradov123
+import LeanLab.HelfgottMajor.PVCases1122
 import Mathlib
 import LeanLab.HelfgottMajor.PVLemmasWire1122
 import LeanLab.HelfgottMajor.PVEvenWire1122
@@ -45,3 +47,24 @@ example : type_of% @polya_vinogradov_4_20 =
 end LeanLab.HelfgottMajor.PV420Wire1122
 
 #print axioms LeanLab.HelfgottMajor.PV420Wire1122.polya_vinogradov_4_20
+
+namespace LeanLab.HelfgottMajor.PVCases1122
+
+example : type_of% @pomerance_even_case =
+    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_even_case := rfl
+
+end LeanLab.HelfgottMajor.PVCases1122
+
+namespace LeanLab.HelfgottMajor.PVCases1122
+
+example : type_of% @pomerance_odd_case =
+    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_odd_case := rfl
+
+end LeanLab.HelfgottMajor.PVCases1122
+
+namespace LeanLab.HelfgottMajor.PV420Split1122
+
+example : type_of% @polya_vinogradov_4_20 =
+    type_of% @LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 := rfl
+
+end LeanLab.HelfgottMajor.PV420Split1122

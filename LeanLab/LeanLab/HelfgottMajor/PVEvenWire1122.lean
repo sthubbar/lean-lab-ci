@@ -1,3 +1,5 @@
+import LeanLab.HelfgottMajor.PV420Split1122
+import LeanLab.HelfgottMajor.PVCases1122
 import Mathlib
 import LeanLab.HelfgottMajor.PVCotIdentity1122
 
@@ -110,3 +112,16 @@ end LeanLab.HelfgottMajor.PVEvenWire1122
 #print axioms LeanLab.HelfgottMajor.PVEvenWire1122.initial_le_cot_sum
 #print axioms LeanLab.HelfgottMajor.PVEvenWire1122.even_truncated
 #print axioms LeanLab.HelfgottMajor.PVEvenWire1122.pomerance_even_case
+
+namespace LeanLab.HelfgottMajor.PVCotTail1122
+
+example : type_of% @cot_tail = type_of% @LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_tail := rfl
+
+end LeanLab.HelfgottMajor.PVCotTail1122
+
+namespace LeanLab.HelfgottMajor.PVEvenTrunc1122
+
+example : type_of% @even_truncated =
+    type_of% @LeanLab.HelfgottMajor.PVCases1122.even_truncated := rfl
+
+end LeanLab.HelfgottMajor.PVEvenTrunc1122

@@ -1,5 +1,5 @@
+import LeanLab.HelfgottMajor.PVCotTail1122
 import Mathlib
-import LeanLab.HelfgottMajor.PVCases1122
 import LeanLab.HelfgottMajor.PVEvenPolya1122
 
 /-!
@@ -302,7 +302,7 @@ theorem cot_tail {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
           (2 * sqrt q) + 1 / 2 ≤
         1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -
           2 / π ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H) := by
-  sorry
+  exact LeanLab.HelfgottMajor.PVCotTail1122.cot_tail χ hχ hq heven
 
 /-- From the exact identity and `|τ(χ⁻¹)| = √q`: `|S(K)| ≤ |∑_h …|/(2√q) + 1/2`. PROVED from the
 LEAF `cot_identity`. -/
@@ -364,8 +364,6 @@ theorem even_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   rw [add_div] at hdiv
   linarith
 
-example : type_of% @even_truncated =
-    type_of% @LeanLab.HelfgottMajor.PVCases1122.even_truncated := rfl
 
 end LeanLab.HelfgottMajor.PVEvenTrunc1122
 
