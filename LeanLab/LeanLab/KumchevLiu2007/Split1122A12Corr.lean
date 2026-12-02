@@ -20,6 +20,8 @@ This file cuts A12Corr into
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Prep1121KLMajorArc
+import LeanLab.KumchevLiu2007.ThetaSieve749
+import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
 
 namespace LeanLab.KumchevLiu2007.Split1122A12Corr
 
@@ -276,5 +278,103 @@ theorem a12Corr_of_thetaChi_short (h : type_of% @thetaChi_short) : A12Corr := by
 named hypothesis of Prep1121KLMajorArc now rests on the cited theta form only.
 CONDITIONAL ON the LEAF thetaChi_short, the Huxley type citation wall. -/
 theorem a12Corr : A12Corr := a12Corr_of_thetaChi_short thetaChi_short
+
+/-- P0088 page 4, hypothesis A1.1, verified for the prime indicator on its
+support interval on page 15. -/
+theorem prime_indicator_A11 (B ε : ℝ) (hε : ε ≤ 7 / 18) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∀ m ∈ primeWindow X (windowY X ε),
+      ‖(if m.Prime then (1 : ℂ) else 0)‖ ≤ 1 ∧
+        (roughWeight (Real.log X ^ B) m = 0 → (if m.Prime then (1 : ℂ) else 0) = 0) := by
+  have h := eventually_modulus_below_window (7 / 12 + ε / 2) B (by linarith)
+  filter_upwards [h] with X hX
+  intro m hm
+  by_cases hp : m.Prime
+  · simp only [hp, ↓reduceIte, norm_one, le_refl, true_and]
+    have hlow := (Finset.mem_filter.mp hm).2.1
+    have hs : ∀ p : ℕ, p.Prime → p ∣ m → Real.log X ^ B ≤ (p : ℝ) := by
+      intro p hprime hdvd
+      rw [(Nat.prime_dvd_prime_iff_eq hprime hp).mp hdvd]
+      exact hX.le.trans hlow
+    simpa [roughWeight] using hs
+  · simp [hp]
+
+/-- On the page 15 window, the full theta estimate is equivalent to the same
+estimate for primitive characters, including the principal character modulo one. -/
+theorem thetaChi_short_iff_primitive :
+    (type_of% @thetaChi_short) ↔
+    ∀ A : ℝ, 0 < A → ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
+      ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+        ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+        ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive → ∀ u v : ℝ,
+          X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+          ‖thetaDiscrepancyOn χ ((Finset.range (⌊X⌋₊ + 1)).filter
+            (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v))‖ ≤
+            C * windowY X ε * Real.log X ^ (-A) := by
+  constructor
+  · intro h A hA B hB ε hε hε'
+    obtain ⟨C, X0, hC, h⟩ := h A hA B hB ε hε hε'
+    exact ⟨C, X0, hC, fun X hX q hq hqL χ _ => h X hX q hq hqL χ⟩
+  · intro h A hA B hB ε hε hε'
+    obtain ⟨C, X0, hC, h⟩ := h A hA B hB ε hε hε'
+    obtain ⟨R, hR⟩ := Filter.eventually_atTop.mp
+      (eventually_modulus_below_window (7 / 12 + ε / 2) B (by linarith))
+    refine ⟨C, max X0 R, hC, ?_⟩
+    intro X hX q hq hqL χ u v hu huv hv
+    let : NeZero q := ⟨by omega⟩
+    have hc : (χ.conductor : ℝ) ≤ q := by exact_mod_cast Nat.le_of_dvd hq χ.conductor_dvd_level
+    have hqU : (q : ℝ) < u := (hqL.trans_lt (hR X ((le_max_right _ _).trans hX))).trans_le hu
+    rw [theta_defect_eq_primitive hq χ _ (fun p hp _ => by
+      exact_mod_cast hqU.trans_le (Finset.mem_filter.mp hp).2.1)]
+    exact h X ((le_max_left _ _).trans hX) χ.conductor (Nat.pos_of_ne_zero χ.conductor_ne_zero)
+      (hc.trans hqL) χ.primitiveCharacter χ.primitiveCharacter_isPrimitive u v hu huv hv
+
+/-- Corrected A1.2 on P0088 pages 5 and 15 for every character on subintervals
+of width at most the paper error scale. The constant nineteen is absolute. -/
+theorem thetaChi_short_thin (A ε : ℝ) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∀ (q : ℕ) (χ : DirichletCharacter ℂ q) (u v : ℝ),
+      X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+      v - u ≤ windowY X ε * Real.log X ^ (-A) →
+      ‖thetaDiscrepancyOn χ ((Finset.range (⌊X⌋₊ + 1)).filter
+        (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v))‖ ≤
+        19 * windowY X ε * Real.log X ^ (-A) := by
+  have hlog := (isLittleO_log_rpow_rpow_atTop A (by norm_num : (0 : ℝ) < 1 / 3)).bound one_pos
+  filter_upwards [hlog, thetaDiscrepancyOn_linear, Filter.eventually_ge_atTop (512 : ℝ)]
+    with X hlog hs hX
+  intro q χ u v hu huv hv hlen
+  have hx1 : 1 ≤ X := by linarith
+  have hx : 0 < X := by linarith
+  have hL := Real.log_pos (by linarith : 1 < X)
+  have hLpow := Real.rpow_pos_of_pos hL A
+  let E := windowY X ε * Real.log X ^ (-A)
+  have hquarter : X ^ (1 / 4 : ℝ) ≤ E := by
+    change ‖Real.log X ^ A‖ ≤ 1 * ‖X ^ (1 / 3 : ℝ)‖ at hlog
+    rw [Real.norm_of_nonneg hLpow.le, one_mul, Real.norm_of_nonneg (Real.rpow_nonneg hx.le _)] at hlog
+    dsimp only [E]
+    rw [Real.rpow_neg hL.le, ← div_eq_mul_inv, le_div_iff₀ hLpow]
+    calc
+      X ^ (1 / 4 : ℝ) * Real.log X ^ A ≤ X ^ (1 / 4 : ℝ) * X ^ (1 / 3 : ℝ) := by gcongr
+      _ = X ^ (7 / 12 : ℝ) := by rw [← Real.rpow_add hx]; norm_num
+      _ ≤ windowY X ε := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+  have hE : 1 ≤ E := (Real.one_le_rpow hx1 (by norm_num : 0 ≤ (1 / 4 : ℝ))).trans hquarter
+  have hstart := window_start_ge ε hε hε' X hX
+  let S := (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v)
+  have hmem (m : ℕ) (hm : m ∈ S) := (Finset.mem_filter.mp hm).2
+  have hc := psc_card_window_le v (v - u) (sub_nonneg.mpr huv) S (by
+    intro m hm
+    obtain ⟨hl, hr⟩ := hmem m hm
+    exact ⟨by linarith, hr⟩)
+  change ‖thetaDiscrepancyOn χ S‖ ≤ _
+  rcases huv.eq_or_lt with rfl | hlt
+  · have he : S = ∅ := by ext m; simp [S]
+    simp [he, thetaDiscrepancyOn]
+    nlinarith only [show 0 ≤ E by linarith]
+  · have h := hs u (v-u) (by linarith) (sub_pos.mpr hlt) q χ S (by
+      intro m hm
+      obtain ⟨hl, hr⟩ := hmem m hm
+      exact ⟨hl, by linarith, by linarith⟩)
+    change v-u ≤ E at hlen
+    calc _ ≤ 16 * (v-u) + X ^ (1/4 : ℝ) + S.card := h
+         _ ≤ 19 * E := by linarith
+         _ = _ := by dsimp only [E]; ring
 
 end LeanLab.KumchevLiu2007.Split1122A12Corr
