@@ -23,6 +23,7 @@ AI-written Lean code, Claude, 2026-11-23. Binary Goldbach is OPEN.
 -/
 import LeanLab.DensityGoldbach.Decomp408b
 import LeanLab.DensityGoldbach.U1494Spec
+import LeanLab.DensityGoldbach.U1502Final
 
 open Finset
 open scoped Classical
@@ -44,26 +45,12 @@ theorem large_spectrum_mid_nine_quarters :
           ∀ δ : ℝ, 0 < δ → δ < δ₀ →
             K * δ ^ (-(9 / 4 : ℝ)) < 2 * Real.log ((primorial z : ℝ) * N) * δ ^ (-(2 : ℝ)) →
             ((univ.filter (fun r => δ ≤ ‖hatE N f r‖)).card : ℝ) ≤ K * δ ^ (-(9 / 4 : ℝ)) := by
-  refine ⟨1, one_pos, 1, one_pos, 0, fun z _ b hb hcop => ?_⟩
-  obtain ⟨N₀, hN₀⟩ := nu_avg_close (primorial z) b hb hcop 1 one_pos
-  refine ⟨N₀, fun N _ _ hN f hf δ hδ _ hwin => ?_⟩
-  have hA : avg N (nuW (primorial z) b N) ≤ 2 := by
-    have := hN₀ N hN
-    linarith [(abs_le.1 this).2]
-  have hcount := parseval_count f (nuW (primorial z) b N) hf
-    (Real.log ((primorial z : ℝ) * N)) (nuW_le_log _ b N hb) δ hδ
-  have hd2 : δ ^ (-(2 : ℝ)) = (δ ^ 2)⁻¹ := by
-    rw [Real.rpow_neg hδ.le]
-    norm_cast
-  have hL : 0 ≤ Real.log ((primorial z : ℝ) * N) :=
-    (nuW_nonneg _ _ _ 0).trans (nuW_le_log _ b N hb 0)
-  have hp :
-      ((univ.filter (fun r => δ ≤ ‖hatE N f r‖)).card : ℝ) ≤
-        2 * Real.log ((primorial z : ℝ) * N) * δ ^ (-(2 : ℝ)) := by
-    rw [hd2, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-    nlinarith
-  -- The middle-window hypothesis puts the desired bound strictly below `hp`.
-  sorry
+  obtain ⟨q, hq, hq4, K, hK, z₁, hG⟩ := LeanLab.DensityGoldbach.U1502.greenLargeSpec
+  refine ⟨1, zero_lt_one, K, hK, z₁, fun z hz b hb hcop => ?_⟩
+  obtain ⟨N₀, hN₀⟩ := hG z hz b hb hcop
+  refine ⟨N₀, fun N _ hNp hN f hf δ hδ hδ₀ hwin => ?_⟩
+  have h := hN₀ N hNp hN f hf δ hδ
+  simpa only [] using h
 
 /-- The large spectrum bound at exponent `9/4` for all levels `δ < δ₀`: Parseval handles the
 levels below the Parseval line. Same proof as `U1494.small_of_mid`. -/
