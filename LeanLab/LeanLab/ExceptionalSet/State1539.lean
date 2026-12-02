@@ -6,6 +6,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.Decomp1539a
 import LeanLab.ExceptionalSet.KernelTail385
+import LeanLab.ExceptionalSet.Lemma9Assembly767
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.MeasureTheory.Function.Floor
 
@@ -667,7 +668,8 @@ theorem lemma7 : Lemma7 := by sorry
 theorem lemma8 : Lemma8 := by sorry
 
 /-- Lemma 9 of the paper, p. 368, proved in its §7. Open statement. -/
-theorem lemma9 : Lemma9 := by sorry
+theorem lemma9 : Lemma9 :=
+  LeanLab.ExceptionalSet.Task767.lemma9_of_theorem2 theorem2
 
 /-- Lemma 11 of the paper, p. 372. Open statement; Decomp1539a splits it. -/
 theorem lemma11 : Lemma11 := by
