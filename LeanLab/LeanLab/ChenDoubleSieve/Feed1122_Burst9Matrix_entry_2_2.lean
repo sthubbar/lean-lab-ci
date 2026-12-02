@@ -19,24 +19,20 @@ namespace LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_2_2
 
 open Real Set MeasureTheory intervalIntegral
 open LeanLab.ChenDoubleSieve.Wu04Table
-
-/-- LEAF: Wu 2004 display 7.1, kernel Xi2 of display 3.22, page 15: the kernel of row 3 is interval integrable on the panel
-`[23/10, 12/5]`; it is a finite sum of window indicators times continuous functions and the
-continuous term `σ₀(t)`. MEDIUM. -/
-theorem leaf_integrable :
-    IntervalIntegrable (tableKernel 2) volume (23/10 : ℝ) (12/5 : ℝ) := by
-  apply (LeanLab.ChenDoubleSieve.Burst8P2.table_kernel_integrable 2).mono_set
-  intro t ht
-  rw [Set.uIcc_of_le (by norm_num)] at ht
-  rw [Set.uIcc_of_le (by norm_num)]
-  exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
-
+open LeanLab.ChenDoubleSieve.Wu04Integral LeanLab.ChenDoubleSieve.Wu04Functional
 open scoped Topology
-open LeanLab.ChenDoubleSieve.Wu04Integral (sigma sigma0 logLower logUpper)
-open LeanLab.ChenDoubleSieve.Wu04Functional
 
-/-- `∫ 1/x dx = log (b/a)` on a positive interval. -/
-private theorem int_one_div {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+
+
+/-! ### Toolkit
+
+The lemmas below are verbatim copies of the shared quadrature toolkit
+`LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_5_0_p2_kit` (itself a copy of the toolkit of
+`Burst9MatrixCol0`), with `private` and a new namespace, because this file may add no import whose
+closure has a `sorry`.  The proofs are unchanged. -/
+
+/-- `∫ 1/x dx = log (b/a)` on a positive interval, from the fundamental theorem of calculus. -/
+private theorem integral_one_div_exp {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     (∫ x in a..b, (1 : ℝ) / x) = log (b / a) := by
   have hb : 0 < b := lt_of_lt_of_le ha hab
   have hderiv : ∀ x ∈ uIcc a b, DifferentiableAt ℝ Real.log x := by
@@ -59,8 +55,7 @@ private theorem int_one_div {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     _ = Real.log b - Real.log a := intervalIntegral.integral_deriv_eq_sub hderiv hint
     _ = log (b / a) := by rw [log_div (ne_of_gt hb) (ne_of_gt ha)]
 
-/-! ## The `sigma` enclosure toolkit (verbatim from `Feed1122_Burst9Matrix_entry_5_0_p2_kit`) -/
-
+/-- `sigma 3 (t+2) (t+1)`, with the constant `t+1` of the integrand taken out of the integral. -/
 private theorem sigma_diagonal_eq {t : ℝ} (ht : 1 < t) :
     Wu04Integral.sigma 3 (t + 2) (t + 1) =
       log (t + 1) * log ((t + 2) / 3) -
@@ -90,7 +85,7 @@ private theorem sigma_diagonal_eq {t : ℝ} (ht : 1 < t) :
   rw [intervalIntegral.integral_sub
     (f := fun u : ℝ => log (t + 1) * (1 / u)) (g := fun u : ℝ => log (u - 1) / u)
     hc1.intervalIntegrable hc2.intervalIntegrable]
-  rw [intervalIntegral.integral_const_mul, int_one_div (by norm_num) hb]
+  rw [intervalIntegral.integral_const_mul, integral_one_div_exp (by norm_num) hb]
 
 /-- Derivative of `t ↦ sigma 3 (t+2) (t+1)`. -/
 private theorem hasDerivAt_sigma_diagonal {t : ℝ} (ht : 1 < t) :
@@ -216,7 +211,7 @@ private theorem integral_sub_pow_div {a b c : ℝ} (ha : 0 < a) (hab : a ≤ b) 
     _ = c ^ m * log (b / a) + ∑ j ∈ Finset.range m,
         ((-1) ^ (j + m) * c ^ j * (m.choose j : ℝ) *
           ((b ^ (m - j) - a ^ (m - j)) / ((m : ℝ) - j))) := by
-        rw [intervalIntegral.integral_const_mul, int_one_div ha hab,
+        rw [intervalIntegral.integral_const_mul, integral_one_div_exp ha hab,
           intervalIntegral.integral_finsetSum]
         · congr 1
           refine Finset.sum_congr rfl (fun j hj => ?_)
@@ -350,7 +345,7 @@ private theorem integral_log_series_lower {a b c : ℝ} (ha : 0 < a) (hab : a �
   rw [intervalIntegral.integral_congr hcongr]
   rw [intervalIntegral.integral_sub (hA.sub hE) hS]
   rw [intervalIntegral.integral_sub hA hE]
-  rw [intervalIntegral.integral_const_mul, int_one_div ha hab]
+  rw [intervalIntegral.integral_const_mul, integral_one_div_exp ha hab]
   have hsum : (∑ i ∈ Finset.range n, (∫ x in a..b,
       (1 / ((i : ℝ) + 1) * (1 / (c + 1) ^ (i + 1))) * ((c - x) ^ (i + 1) / x))) =
       ∑ i ∈ Finset.range n, (1 / ((i : ℝ) + 1) * (1 / (c + 1) ^ (i + 1))) *
@@ -361,7 +356,7 @@ private theorem integral_log_series_lower {a b c : ℝ} (ha : 0 < a) (hab : a �
     rw [intervalIntegral.integral_const_mul, integral_sub_pow_div ha hab (i + 1)]
     simp only [Nat.cast_add, Nat.cast_one]
   rw [intervalIntegral.integral_finsetSum hterm, hsum,
-    intervalIntegral.integral_const_mul, int_one_div ha hab]
+    intervalIntegral.integral_const_mul, integral_one_div_exp ha hab]
 
 /-- Lower bound for `∫ log (t+1)/t` from the logarithm series, with all error terms. -/
 private theorem log_succ_integral_lower {a b c r : ℝ} (ha : 0 < a) (hab : a ≤ b)
@@ -476,6 +471,7 @@ private theorem integral_log_mul_sub_pow {a b m : ℝ} (ha : 1 ≤ a) (hab : a �
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [intervalIntegral.integral_const_mul, integral_log_mul_pow (by linarith) hab i]
 
+
 /-- `sigma a b c` in terms of a `log v / (v+1)` integral over `[a-1, b-1]`. -/
 private theorem sigma_eq_log_sub {a b c : ℝ} (ha : 2 ≤ a) (hab : a ≤ b) (hc : 0 < c) :
     Wu04Integral.sigma a b c =
@@ -504,7 +500,7 @@ private theorem sigma_eq_log_sub {a b c : ℝ} (ha : 2 ≤ a) (hab : a ≤ b) (h
   unfold Wu04Integral.sigma
   rw [intervalIntegral.integral_congr hpt,
     intervalIntegral.integral_sub hcont1.intervalIntegrable hcont2.intervalIntegrable,
-    intervalIntegral.integral_const_mul, int_one_div (by linarith) hab, ← hsub]
+    intervalIntegral.integral_const_mul, integral_one_div_exp (by linarith) hab, ← hsub]
 
 /-- Two-sided bounds for `∫ log v/(v+1)` over `[a-1,b-1]` from the geometric expansion. -/
 private theorem integral_log_div_one_add_bounds {a b m : ℝ} (ha : 2 ≤ a) (hab : a ≤ b)
@@ -683,6 +679,7 @@ private theorem sigma_upper_bound {a b c m : ℝ} (ha : 2 ≤ a) (hab : a ≤ b)
   rw [sigma_eq_log_sub ha hab hc]
   linarith
 
+
 /-- Two-sided rational enclosure of `log y` from the atanh series, with `x = (y-1)/(y+1)`. -/
 private theorem log_enclosure {y x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1)
     (hy : y = (1 + x) / (1 - x)) (n : ℕ) :
@@ -806,2299 +803,1667 @@ private theorem inv_integrable_exp {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
   rw [uIcc_of_le hab]
   exact continuousOn_const.div continuousOn_id (fun t ht => ne_of_gt (lt_of_lt_of_le ha ht.1))
 
-/-! ## Exact integration of a quartic envelope -/
+/-- `log (t+1)/t` is interval integrable on `[a,b]` with `0 < a`. -/
+private theorem log_succ_div_integrable_exp {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    IntervalIntegrable (fun t : ℝ => log (t + 1) / t) volume a b := by
+  refine ContinuousOn.intervalIntegrable ?_
+  rw [uIcc_of_le hab]
+  refine ContinuousOn.div ?_ continuousOn_id (fun t ht => ne_of_gt (lt_of_lt_of_le ha ht.1))
+  exact Real.continuousOn_log.comp (continuousOn_id.add continuousOn_const) (fun t ht => by
+    have := lt_of_lt_of_le ha ht.1
+    exact ne_of_gt (by linarith : (0 : ℝ) < t + 1))
 
-/-- The quartic envelope divided by `t` integrates in closed form. -/
-private theorem integral_envelope {a b m X B C D E : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    (∫ t in a..b, (X + B * (t - m) + C * (t - m) ^ 2 + D * (t - m) ^ 3 +
-        E * (t - m) ^ 4) / t) =
-      (X - B * m + C * m ^ 2 - D * m ^ 3 + E * m ^ 4) * log (b / a) +
-        (B - 2 * C * m + 3 * D * m ^ 2 - 4 * E * m ^ 3) * (b - a) +
-        (C - 3 * D * m + 6 * E * m ^ 2) * (b ^ 2 - a ^ 2) / 2 +
-        (D - 4 * E * m) * (b ^ 3 - a ^ 3) / 3 + E * (b ^ 4 - a ^ 4) / 4 := by
-  have hmem : ∀ t ∈ uIcc a b, 0 < t := by
+/-- Derivative of `C (s - a)^2`. -/
+private theorem hasDerivAt_const_mul_sq_sub {a C x : ℝ} :
+    HasDerivAt (fun s : ℝ => C * (s - a) ^ 2) (2 * C * (x - a)) x := by
+  have h2 : HasDerivAt (fun s : ℝ => (s - a) ^ 2) (2 * (x - a)) x := by
+    have hlin : HasDerivAt (fun y : ℝ => y ^ 2) (2 * (x - a)) (x - a) := by
+      simpa using hasDerivAt_pow 2 (x - a)
+    have hcomp := hlin.comp x ((hasDerivAt_id x).sub_const a)
+    have hval : 2 * (x - a) * 1 = 2 * (x - a) := by ring
+    rw [hval] at hcomp
+    simpa [Function.comp_def] using hcomp
+  have h3 : HasDerivAt (fun s : ℝ => C * (s - a) ^ 2) (C * (2 * (x - a))) x := h2.const_mul C
+  rw [show C * (2 * (x - a)) = 2 * C * (x - a) by ring] at h3
+  exact h3
+
+/-- Derivative of `s ↦ 2 * C * (s - a)`. -/
+private theorem hasDerivAt_two_mul_const_sub {a C x : ℝ} :
+    HasDerivAt (fun s : ℝ => 2 * C * (s - a)) (2 * C) x := by
+  have h1 : HasDerivAt (fun s : ℝ => s - a) 1 x := (hasDerivAt_id x).sub_const a
+  have h2 := h1.const_mul (2 * C)
+  simpa using h2
+
+/-! ### The `j = 0` column: a midpoint quadratic sandwich for `∫ sigma0 t / (2 t)` on `[1, 11/5]`
+
+All nine open entries live on the panel `[1, 11/5]`, and every `sigma0` bound in the file starts
+at `11/5`, so that panel needs its own `sigma0` quadrature.  The `sigma0` coefficient is common to
+the whole panel, so one quadrature serves all nine rows.
+
+The first-order tangent sandwich is hopeless on `[1, 11/5]` (`sigma0'` vanishes at `t = 1`); the
+second-order one taken from the *left* node of a panel loses `O(h^2)`, which needs ~800 panels.
+Expanding at the *midpoint* makes the linear term integrate to zero and the loss `O(h^3)`: against
+`mpmath` at 35 digits, 100 panels lose `2.0e-9` on `∫ sigma0 t/(2t) = 0.011195954628881546283`,
+and 40 panels lose `2.9e-8`.
+-/
+
+
+/-- `∫ (X + B(t-m) + C(t-m)^2)/t` in closed form. -/
+private theorem integral_quad_shift_div {a b m X B C : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ t in a..b, (X + B * (t - m) + C * (t - m) ^ 2) / t) =
+      (X - B * m + C * m ^ 2) * log (b / a) + (B - 2 * C * m) * (b - a) +
+        C * (b ^ 2 - a ^ 2) / 2 := by
+  have hmem : ∀ t ∈ uIcc a b, (0 : ℝ) < t := by
     intro t ht
     rw [uIcc_of_le hab] at ht
     exact lt_of_lt_of_le ha ht.1
-  have hderiv : ∀ t ∈ uIcc a b,
-      HasDerivAt (fun s : ℝ => (X - B * m + C * m ^ 2 - D * m ^ 3 + E * m ^ 4) * log s +
-        (B - 2 * C * m + 3 * D * m ^ 2 - 4 * E * m ^ 3) * s +
-        (C - 3 * D * m + 6 * E * m ^ 2) * s ^ 2 / 2 +
-        (D - 4 * E * m) * s ^ 3 / 3 + E * s ^ 4 / 4)
-        ((X + B * (t - m) + C * (t - m) ^ 2 + D * (t - m) ^ 3 + E * (t - m) ^ 4) / t) t := by
+  have hpt : ∀ t ∈ uIcc a b, (X + B * (t - m) + C * (t - m) ^ 2) / t =
+      (X - B * m + C * m ^ 2) * (1 / t) + (B - 2 * C * m) + C * t := by
     intro t ht
     have ht0 : t ≠ 0 := ne_of_gt (hmem t ht)
-    have hl : HasDerivAt (fun s : ℝ => (X - B * m + C * m ^ 2 - D * m ^ 3 + E * m ^ 4) * log s)
-        ((X - B * m + C * m ^ 2 - D * m ^ 3 + E * m ^ 4) * t⁻¹) t :=
-      (Real.hasDerivAt_log ht0).const_mul _
-    have h1 : HasDerivAt (fun s : ℝ => (B - 2 * C * m + 3 * D * m ^ 2 - 4 * E * m ^ 3) * s)
-        ((B - 2 * C * m + 3 * D * m ^ 2 - 4 * E * m ^ 3) * 1) t :=
-      (hasDerivAt_id t).const_mul _
-    have h2 : HasDerivAt (fun s : ℝ => (C - 3 * D * m + 6 * E * m ^ 2) * s ^ 2 / 2)
-        ((C - 3 * D * m + 6 * E * m ^ 2) * (2 * t ^ (2 - 1) * 1) / 2) t :=
-      (((hasDerivAt_id t).pow 2).const_mul _).div_const 2
-    have h3 : HasDerivAt (fun s : ℝ => (D - 4 * E * m) * s ^ 3 / 3)
-        ((D - 4 * E * m) * (3 * t ^ (3 - 1) * 1) / 3) t :=
-      (((hasDerivAt_id t).pow 3).const_mul _).div_const 3
-    have h4 : HasDerivAt (fun s : ℝ => E * s ^ 4 / 4) (E * (4 * t ^ (4 - 1) * 1) / 4) t :=
-      (((hasDerivAt_id t).pow 4).const_mul _).div_const 4
-    have hmain := (((hl.add h1).add h2).add h3).add h4
-    refine hmain.congr_deriv ?_
     field_simp
     ring
-  have hint : IntervalIntegrable (fun t : ℝ =>
-      (X + B * (t - m) + C * (t - m) ^ 2 + D * (t - m) ^ 3 + E * (t - m) ^ 4) / t) volume a b := by
-    apply ContinuousOn.intervalIntegrable
-    refine ContinuousOn.div ?_ continuousOn_id (fun t ht => ne_of_gt (hmem t ht))
-    fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-  rw [log_div (ne_of_gt (hmem b (right_mem_uIcc))) (ne_of_gt (hmem a (left_mem_uIcc)))]
+  have hcont : ContinuousOn (fun t : ℝ => (X - B * m + C * m ^ 2) * (1 / t)) (uIcc a b) :=
+    continuousOn_const.mul (continuousOn_const.div continuousOn_id
+      (fun t ht => ne_of_gt (hmem t ht)))
+  have hi1 : IntervalIntegrable (fun t : ℝ => (X - B * m + C * m ^ 2) * (1 / t)) volume a b :=
+    hcont.intervalIntegrable
+  have hi2 : IntervalIntegrable (fun _ : ℝ => (B - 2 * C * m)) volume a b :=
+    intervalIntegrable_const
+  have hi3 : IntervalIntegrable (fun t : ℝ => C * t) volume a b := by
+    have hc : ContinuousOn (fun t : ℝ => C * t) (uIcc a b) :=
+      continuousOn_const.mul continuousOn_id
+    exact hc.intervalIntegrable
+  rw [intervalIntegral.integral_congr hpt, intervalIntegral.integral_add (hi1.add hi2) hi3,
+    intervalIntegral.integral_add hi1 hi2, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, integral_one_div_exp ha hab,
+    intervalIntegral.integral_const, integral_id]
+  simp only [smul_eq_mul]
   ring
 
-/-! ## Cubic Taylor bound with a Lagrange remainder -/
 
-/-- The derivative of a shifted quartic. -/
-private theorem hasDerivAt_shift4 (A B C D E c s : ℝ) :
-    HasDerivAt (fun y : ℝ => A + B * (y - c) + C * (y - c) ^ 2 + D * (y - c) ^ 3 +
-        E * (y - c) ^ 4)
-      (B + 2 * C * (s - c) + 3 * D * (s - c) ^ 2 + 4 * E * (s - c) ^ 3) s := by
-  have e0 : HasDerivAt (fun _ : ℝ => A) 0 s := hasDerivAt_const s A
-  have e1 : HasDerivAt (fun y : ℝ => B * (y - c)) (B * 1) s :=
-    ((hasDerivAt_id s).sub_const c).const_mul B
-  have e2 : HasDerivAt (fun y : ℝ => C * (y - c) ^ 2) (C * (2 * (s - c) ^ (2 - 1) * 1)) s :=
-    (((hasDerivAt_id s).sub_const c).pow 2).const_mul C
-  have e3 : HasDerivAt (fun y : ℝ => D * (y - c) ^ 3) (D * (3 * (s - c) ^ (3 - 1) * 1)) s :=
-    (((hasDerivAt_id s).sub_const c).pow 3).const_mul D
-  have e4 : HasDerivAt (fun y : ℝ => E * (y - c) ^ 4) (E * (4 * (s - c) ^ (4 - 1) * 1)) s :=
-    (((hasDerivAt_id s).sub_const c).pow 4).const_mul E
-  have h := (((e0.add e1).add e2).add e3).add e4
-  refine h.congr_deriv ?_
-  ring
+/-- Tight two-sided bound for `log 2`. -/
+private theorem b9_log_two_tight :
+    ((346573590279972654708616060729/500000000000000000000000000000 : ℝ) : ℝ) ≤ log 2 ∧ log 2 ≤ ((693147180559945309417232121459/1000000000000000000000000000000 : ℝ) : ℝ) := by
+  have h := log_enclosure (y := 2) (x := (1/3 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 40
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
 
-/-- The derivative of a shifted cubic. -/
-private theorem hasDerivAt_shift3 (A B C D c s : ℝ) :
-    HasDerivAt (fun y : ℝ => A + B * (y - c) + C * (y - c) ^ 2 + D * (y - c) ^ 3)
-      (B + 2 * C * (s - c) + 3 * D * (s - c) ^ 2) s := by
-  have e0 : HasDerivAt (fun _ : ℝ => A) 0 s := hasDerivAt_const s A
-  have e1 : HasDerivAt (fun y : ℝ => B * (y - c)) (B * 1) s :=
-    ((hasDerivAt_id s).sub_const c).const_mul B
-  have e2 : HasDerivAt (fun y : ℝ => C * (y - c) ^ 2) (C * (2 * (s - c) ^ (2 - 1) * 1)) s :=
-    (((hasDerivAt_id s).sub_const c).pow 2).const_mul C
-  have e3 : HasDerivAt (fun y : ℝ => D * (y - c) ^ 3) (D * (3 * (s - c) ^ (3 - 1) * 1)) s :=
-    (((hasDerivAt_id s).sub_const c).pow 3).const_mul D
-  have h := ((e0.add e1).add e2).add e3
-  refine h.congr_deriv ?_
-  ring
 
-/-- The derivative of a shifted quadratic. -/
-private theorem hasDerivAt_shift2 (A B C c s : ℝ) :
-    HasDerivAt (fun y : ℝ => A + B * (y - c) + C * (y - c) ^ 2) (B + 2 * C * (s - c)) s := by
-  have e0 : HasDerivAt (fun _ : ℝ => A) 0 s := hasDerivAt_const s A
-  have e1 : HasDerivAt (fun y : ℝ => B * (y - c)) (B * 1) s :=
-    ((hasDerivAt_id s).sub_const c).const_mul B
-  have e2 : HasDerivAt (fun y : ℝ => C * (y - c) ^ 2) (C * (2 * (s - c) ^ (2 - 1) * 1)) s :=
-    (((hasDerivAt_id s).sub_const c).pow 2).const_mul C
-  have h := (e0.add e1).add e2
-  refine h.congr_deriv ?_
-  ring
 
-/-- The derivative of a shifted linear function. -/
-private theorem hasDerivAt_shift1 (A B c s : ℝ) :
-    HasDerivAt (fun y : ℝ => A + B * (y - c)) B s := by
-  have e0 : HasDerivAt (fun _ : ℝ => A) 0 s := hasDerivAt_const s A
-  have e1 : HasDerivAt (fun y : ℝ => B * (y - c)) (B * 1) s :=
-    ((hasDerivAt_id s).sub_const c).const_mul B
-  have h := e0.add e1
-  refine h.congr_deriv ?_
-  ring
 
-/-- A function with nonnegative derivative on `(c,d)` and value `0` at the left endpoint is
-nonnegative. -/
-private theorem sign_ge_of_left {g g1 : ℝ → ℝ} {c d : ℝ} (hcd : c < d)
-    (hg : ∀ s ∈ Icc c d, HasDerivAt g (g1 s) s) (hpos : ∀ s ∈ Ioo c d, 0 ≤ g1 s)
-    (hc : g c = 0) : ∀ s ∈ Icc c d, 0 ≤ g s := by
-  have hmono : MonotoneOn g (Icc c d) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc c d) ?_ ?_ ?_
-    · intro s hs
-      exact (hg s hs).continuousAt.continuousWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      exact (hg s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).differentiableAt.differentiableWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      rw [(hg s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).deriv]
-      exact hpos s hs
-  intro s hs
-  have h := hmono (left_mem_Icc.mpr hcd.le) hs (mem_Icc.mp hs).1
-  linarith [hc]
+/-! ### Generalized `sigma0` bounds on `[a,b] ⊆ [1, 17/5]` -/
 
-/-- A function with nonnegative derivative on `(c,d)` and value `0` at the right endpoint is
-nonpositive. -/
-private theorem sign_le_of_right {g g1 : ℝ → ℝ} {c d : ℝ} (hcd : c < d)
-    (hg : ∀ s ∈ Icc c d, HasDerivAt g (g1 s) s) (hpos : ∀ s ∈ Ioo c d, 0 ≤ g1 s)
-    (hd : g d = 0) : ∀ s ∈ Icc c d, g s ≤ 0 := by
-  have hmono : MonotoneOn g (Icc c d) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc c d) ?_ ?_ ?_
-    · intro s hs
-      exact (hg s hs).continuousAt.continuousWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      exact (hg s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).differentiableAt.differentiableWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      rw [(hg s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).deriv]
-      exact hpos s hs
-  intro s hs
-  have h := hmono hs (right_mem_Icc.mpr hcd.le) (mem_Icc.mp hs).2
-  linarith [hd]
+/-- `sigma0` is continuous on any `[a,b] ⊆ (1,∞)`. -/
+private theorem continuousOn_sigma0_gen {a b : ℝ} (ha : (1 : ℝ) < a) (hab : a ≤ b) :
+    ContinuousOn Wu04Integral.sigma0 (Set.Icc a b) := by
+  have hK : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
+  exact fun t ht =>
+    ((sigma0_hasDerivAt (lt_of_lt_of_le ha ht.1) hK).continuousAt).continuousWithinAt
 
-/-- A function with nonpositive derivative on `(c,d)` and value `0` at the right endpoint is
-nonnegative. -/
-private theorem sign_ge_of_right {g g1 : ℝ → ℝ} {c d : ℝ} (hcd : c < d)
-    (hg : ∀ s ∈ Icc c d, HasDerivAt g (g1 s) s) (hneg : ∀ s ∈ Ioo c d, g1 s ≤ 0)
-    (hd : g d = 0) : ∀ s ∈ Icc c d, 0 ≤ g s := by
-  have hmono : MonotoneOn (fun y : ℝ => -g y) (Icc c d) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc c d) ?_ ?_ ?_
-    · intro s hs
-      exact (hg s hs).neg.continuousAt.continuousWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      exact (hg s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).neg.differentiableAt.differentiableWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      have hd : deriv (fun y : ℝ => -g y) s = -(g1 s) :=
-        (hg s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).neg.deriv
-      rw [hd]
-      linarith [hneg s hs]
-  intro s hs
-  have h := hmono hs (right_mem_Icc.mpr hcd.le) (mem_Icc.mp hs).2
-  have h3 : (fun y : ℝ => -g y) s ≤ (fun y : ℝ => -g y) d := h
-  simp only [Pi.neg_apply] at h3
+/-- `log ((t+2)/3) ≤ (t+1)/(t+2)` on `[1, 17/5]`. -/
+private theorem log_shift_le_gen {t : ℝ} (h1 : (1 : ℝ) ≤ t) (h2 : t ≤ 17/5) :
+    log ((t + 2) / 3) ≤ (t + 1) / (t + 2) := by
+  have hu : (0 : ℝ) < (t + 2) / 3 := by linarith
+  have htp : (0 : ℝ) < t + 2 := by linarith
+  have hlog : log ((t + 2) / 3) ≤ (t + 2) / 3 - 1 := Real.log_le_sub_one_of_pos hu
+  have hstep : (t + 2) / 3 - 1 ≤ (t + 1) / (t + 2) := by
+    have h3 : (0 : ℝ) < 3 := by norm_num
+    have hsplit : (t + 2) / 3 - 1 = (t - 1) / 3 := by
+      field_simp
+      ring
+    rw [hsplit]
+    have hkey : (t - 1) * (t + 2) ≤ (t + 1) * 3 := by nlinarith [h1, h2, sq_nonneg (t - 17/5)]
+    rw [div_le_div_iff₀ h3 htp]
+    exact hkey
   linarith
 
-/-- **Cubic Taylor bound with a Lagrange remainder.** If `F` has four derivatives on `[a,b]` with
-witnesses `F1, F2, F3, F4` and `L ≤ F4` there, then `F` dominates its cubic Taylor polynomial at
-the interior point `m` plus `L/24 (t-m)^4` on the whole interval. -/
-private theorem taylor_cubic_lower {F F1 F2 F3 F4 : ℝ → ℝ} {a b m L : ℝ}
-    (hab : a < b) (ham : a < m) (hmb : m < b)
-    (d1 : ∀ t ∈ Icc a b, HasDerivAt F (F1 t) t)
-    (d2 : ∀ t ∈ Icc a b, HasDerivAt F1 (F2 t) t)
-    (d3 : ∀ t ∈ Icc a b, HasDerivAt F2 (F3 t) t)
-    (d4 : ∀ t ∈ Icc a b, HasDerivAt F3 (F4 t) t)
-    (hL : ∀ t ∈ Icc a b, L ≤ F4 t) :
-    ∀ t ∈ Icc a b,
-      F m + F1 m * (t - m) + F2 m / 2 * (t - m) ^ 2 + F3 m / 6 * (t - m) ^ 3 +
-        L / 24 * (t - m) ^ 4 ≤ F t := by
-  have hD0 : ∀ s ∈ Icc a b, HasDerivAt
-      (fun y : ℝ => F y - (F m + F1 m * (y - m) + F2 m / 2 * (y - m) ^ 2 +
-        F3 m / 6 * (y - m) ^ 3 + L / 24 * (y - m) ^ 4))
-      (F1 s - (F1 m + 2 * (F2 m / 2) * (s - m) + 3 * (F3 m / 6) * (s - m) ^ 2 +
-        4 * (L / 24) * (s - m) ^ 3)) s := by
-    intro s hs
-    exact (d1 s hs).sub (hasDerivAt_shift4 (F m) (F1 m) (F2 m / 2) (F3 m / 6) (L / 24) m s)
-  have hD1 : ∀ s ∈ Icc a b, HasDerivAt
-      (fun y : ℝ => F1 y - (F1 m + 2 * (F2 m / 2) * (y - m) + 3 * (F3 m / 6) * (y - m) ^ 2 +
-        4 * (L / 24) * (y - m) ^ 3))
-      (F2 s - (F2 m + 2 * (F3 m / 2) * (s - m) + 3 * (L / 6) * (s - m) ^ 2)) s := by
-    intro s hs
-    have h := (d2 s hs).sub (hasDerivAt_shift3 (F1 m) (2 * (F2 m / 2)) (3 * (F3 m / 6))
-      (4 * (L / 24)) m s)
-    refine h.congr_deriv ?_
-    ring
-  have hD2 : ∀ s ∈ Icc a b, HasDerivAt
-      (fun y : ℝ => F2 y - (F2 m + 2 * (F3 m / 2) * (y - m) + 3 * (L / 6) * (y - m) ^ 2))
-      (F3 s - (F3 m + 2 * (L / 2) * (s - m))) s := by
-    intro s hs
-    have h := (d3 s hs).sub (hasDerivAt_shift2 (F2 m) (2 * (F3 m / 2)) (3 * (L / 6)) m s)
-    refine h.congr_deriv ?_
-    ring
-  have hD3 : ∀ s ∈ Icc a b, HasDerivAt
-      (fun y : ℝ => F3 y - (F3 m + 2 * (L / 2) * (y - m))) (F4 s - L) s := by
-    intro s hs
-    have h := (d4 s hs).sub (hasDerivAt_shift1 (F3 m) (2 * (L / 2)) m s)
-    refine h.congr_deriv ?_
-    ring
-  have step3 : ∀ s ∈ Icc a b, 0 ≤ F4 s - L := fun s hs => by linarith [hL s hs]
-  have hsubR : ∀ s ∈ Icc m b, s ∈ Icc a b := fun s hs =>
-    ⟨le_trans ham.le (mem_Icc.mp hs).1, (mem_Icc.mp hs).2⟩
-  have hsubL : ∀ s ∈ Icc a m, s ∈ Icc a b := fun s hs =>
-    ⟨(mem_Icc.mp hs).1, le_trans (mem_Icc.mp hs).2 hmb.le⟩
-  have right : ∀ t ∈ Icc m b,
-      F m + F1 m * (t - m) + F2 m / 2 * (t - m) ^ 2 + F3 m / 6 * (t - m) ^ 3 +
-        L / 24 * (t - m) ^ 4 ≤ F t := by
-    intro t ht
-    have s3 : ∀ s ∈ Icc m b, 0 ≤ F3 s - (F3 m + 2 * (L / 2) * (s - m)) :=
-      sign_ge_of_left hmb (fun s hs => hD3 s (hsubR s hs))
-        (fun s hs => step3 s (hsubR s ⟨le_of_lt hs.1, le_of_lt hs.2⟩)) (by ring)
-    have s2 : ∀ s ∈ Icc m b,
-        0 ≤ F2 s - (F2 m + 2 * (F3 m / 2) * (s - m) + 3 * (L / 6) * (s - m) ^ 2) :=
-      sign_ge_of_left hmb (fun s hs => hD2 s (hsubR s hs))
-        (fun s hs => s3 s ⟨le_of_lt hs.1, le_of_lt hs.2⟩) (by ring)
-    have s1 : ∀ s ∈ Icc m b,
-        0 ≤ F1 s - (F1 m + 2 * (F2 m / 2) * (s - m) + 3 * (F3 m / 6) * (s - m) ^ 2 +
-          4 * (L / 24) * (s - m) ^ 3) :=
-      sign_ge_of_left hmb (fun s hs => hD1 s (hsubR s hs))
-        (fun s hs => s2 s ⟨le_of_lt hs.1, le_of_lt hs.2⟩) (by ring)
-    have h := sign_ge_of_left hmb (fun s hs => hD0 s (hsubR s hs))
-      (fun s hs => s1 s ⟨le_of_lt hs.1, le_of_lt hs.2⟩) (by ring) t ht
+/-- `sigma0'' ≥ 0` on `[1, 17/5]`. -/
+private theorem sigma0_second_deriv_nonneg_gen {t : ℝ} (h1 : (1 : ℝ) < t) (h2 : t < 17/5) :
+    0 ≤ ((1 / (t + 2) * (t + 1) - log ((t + 2) / 3)) / (t + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) := by
+  have ht1 : (0 : ℝ) < t + 1 := by linarith
+  have hK : 0 < 1 - Wu04Integral.sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
+  have hle := log_shift_le_gen h1.le h2.le
+  have hnum : 0 ≤ 1 / (t + 2) * (t + 1) - log ((t + 2) / 3) := by
+    have h1' : 1 / (t + 2) * (t + 1) = (t + 1) / (t + 2) := by field_simp
+    rw [h1']
     linarith
-  have left : ∀ t ∈ Icc a m,
-      F m + F1 m * (t - m) + F2 m / 2 * (t - m) ^ 2 + F3 m / 6 * (t - m) ^ 3 +
-        L / 24 * (t - m) ^ 4 ≤ F t := by
-    intro t ht
-    have s3le : ∀ s ∈ Icc a m, F3 s - (F3 m + 2 * (L / 2) * (s - m)) ≤ 0 :=
-      sign_le_of_right ham (fun s hs => hD3 s (hsubL s hs))
-        (fun s hs => step3 s (hsubL s ⟨le_of_lt hs.1, le_of_lt hs.2⟩)) (by ring)
-    have s2 : ∀ s ∈ Icc a m,
-        0 ≤ F2 s - (F2 m + 2 * (F3 m / 2) * (s - m) + 3 * (L / 6) * (s - m) ^ 2) :=
-      sign_ge_of_right ham (fun s hs => hD2 s (hsubL s hs))
-        (fun s hs => s3le s ⟨le_of_lt hs.1, le_of_lt hs.2⟩) (by ring)
-    have s1le : ∀ s ∈ Icc a m,
-        F1 s - (F1 m + 2 * (F2 m / 2) * (s - m) + 3 * (F3 m / 6) * (s - m) ^ 2 +
-          4 * (L / 24) * (s - m) ^ 3) ≤ 0 :=
-      sign_le_of_right ham (fun s hs => hD1 s (hsubL s hs))
-        (fun s hs => s2 s ⟨le_of_lt hs.1, le_of_lt hs.2⟩) (by ring)
-    have h := sign_ge_of_right ham (fun s hs => hD0 s (hsubL s hs))
-      (fun s hs => s1le s ⟨le_of_lt hs.1, le_of_lt hs.2⟩) (by ring) t ht
+  exact div_nonneg (div_nonneg hnum (by positivity)) hK.le
+
+/-- `sigma0` is convex on any `[a,b] ⊆ [1, 17/5]`. -/
+private theorem convexOn_sigma0_gen {a b : ℝ} (ha : (1 : ℝ) < a) (hab : a ≤ b) (hb : b ≤ 17/5) :
+    ConvexOn ℝ (Set.Icc a b) Wu04Integral.sigma0 := by
+  have hK : 0 < 1 - Wu04Integral.sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
+  refine convexOn_of_hasDerivWithinAt2_nonneg (D := Set.Icc a b)
+    (f := Wu04Integral.sigma0)
+    (f' := fun s : ℝ => (log ((s + 2) / 3) / (s + 1)) / (1 - Wu04Integral.sigma 3 5 4))
+    (f'' := fun s : ℝ => ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+      (1 - Wu04Integral.sigma 3 5 4))
+    (convex_Icc _ _) ?_ ?_ ?_ ?_
+  · exact continuousOn_sigma0_gen ha hab
+  · intro x hx
+    have hxi : x ∈ Set.Ioo a b := by rwa [interior_Icc] at hx
+    exact (sigma0_hasDerivAt (lt_trans ha hxi.1) hK).hasDerivWithinAt
+  · intro x hx
+    have hxi : x ∈ Set.Ioo a b := by rwa [interior_Icc] at hx
+    exact (hasDerivAt_sigma0' (lt_trans ha hxi.1) hK).hasDerivWithinAt
+  · intro x hx
+    have hxi : x ∈ Set.Ioo a b := by rwa [interior_Icc] at hx
+    exact sigma0_second_deriv_nonneg_gen (lt_trans ha hxi.1) (lt_of_lt_of_le hxi.2 hb)
+
+
+/-- Second-order Taylor expansion of `sigma0` at the midpoint of `[a,b] ⊆ [1, 17/5]`. -/
+private theorem sigma0_mid_taylor_gen {a b m C t : ℝ} (ha : (1 : ℝ) < a) (hb : b ≤ 17/5)
+    (hab : a < b) (hm : m = (a + b) / 2) (ht : t ∈ Set.Icc a b)
+    (hC : ∀ s ∈ Set.Icc a b,
+      2 * C ≤ ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4)) :
+    Wu04Integral.sigma0 m +
+        ((log ((m + 2) / 3) / (m + 1)) / (1 - Wu04Integral.sigma 3 5 4)) * (t - m) +
+        C * (t - m) ^ 2 ≤ Wu04Integral.sigma0 t := by
+  have hK : 0 < 1 - Wu04Integral.sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
+  have h3 : a ≤ m := by rw [hm]; linarith
+  have h4 : m ≤ b := by rw [hm]; linarith
+  have hmgt : a < m := by rw [hm]; linarith
+  have hconv : ConvexOn ℝ (Set.Icc a b)
+      (fun s : ℝ => Wu04Integral.sigma0 s - C * (s - m) ^ 2) := by
+    refine convexOn_of_hasDerivWithinAt2_nonneg (D := Set.Icc a b)
+      (f := fun s : ℝ => Wu04Integral.sigma0 s - C * (s - m) ^ 2)
+      (f' := fun s : ℝ => ((log ((s + 2) / 3) / (s + 1)) / (1 - Wu04Integral.sigma 3 5 4))
+        - 2 * C * (s - m))
+      (f'' := fun s : ℝ => ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) - 2 * C)
+      (convex_Icc _ _) ?_ ?_ ?_ ?_
+    · refine ContinuousOn.sub ?_ ?_
+      · exact continuousOn_sigma0_gen ha (le_of_lt hab)
+      · exact continuousOn_const.mul ((continuousOn_id.sub continuousOn_const).pow 2)
+    · intro x hx
+      have hxi : x ∈ Set.Ioo a b := by rwa [interior_Icc] at hx
+      have hx1 : (1 : ℝ) < x := lt_trans ha hxi.1
+      exact ((sigma0_hasDerivAt hx1 hK).sub
+        (hasDerivAt_const_mul_sq_sub (a := m) (C := C) (x := x))).hasDerivWithinAt
+    · intro x hx
+      have hxi : x ∈ Set.Ioo a b := by rwa [interior_Icc] at hx
+      have hx1 : (1 : ℝ) < x := lt_trans ha hxi.1
+      exact ((hasDerivAt_sigma0' hx1 hK).sub
+        (hasDerivAt_two_mul_const_sub (a := m) (C := C) (x := x))).hasDerivWithinAt
+    · intro x hx
+      have hxi : x ∈ Set.Ioo a b := by rwa [interior_Icc] at hx
+      have hmem : x ∈ Set.Icc a b := ⟨le_of_lt hxi.1, le_of_lt hxi.2⟩
+      have hcx := hC x hmem
+      linarith
+  have hm1 : (1 : ℝ) < m := lt_trans ha hmgt
+  have hgm : HasDerivAt (fun s : ℝ => Wu04Integral.sigma0 s - C * (s - m) ^ 2)
+      ((log ((m + 2) / 3) / (m + 1)) / (1 - Wu04Integral.sigma 3 5 4)) m := by
+    have h := (sigma0_hasDerivAt hm1 hK).sub
+      (hasDerivAt_const_mul_sq_sub (a := m) (C := C) (x := m))
+    have hzero : 2 * C * (m - m) = 0 := by ring
+    rw [hzero, sub_zero] at h
+    exact h
+  have hmD : m ∈ Set.Icc a b := ⟨h3, h4⟩
+  rcases lt_trichotomy t m with hlt | heq | hgt
+  · have htD : t ∈ Set.Icc a b := ht
+    have hslope := hconv.slope_le_of_hasDerivAt htD hmD hlt hgm
+    rw [slope_def_field] at hslope
+    have hpos : (0 : ℝ) < m - t := by linarith
+    rw [div_le_iff₀ hpos] at hslope
+    have hgt' : t - m = -(m - t) := by ring
+    rw [hgt']
     linarith
-  intro t ht
-  rcases le_total m t with hmt | htm
-  · exact right t ⟨hmt, (mem_Icc.mp ht).2⟩
-  · exact left t ⟨(mem_Icc.mp ht).1, htm⟩
+  · subst heq
+    simp
+  · have htD : t ∈ Set.Icc a b := ht
+    have hslope := hconv.le_slope_of_hasDerivAt hmD htD hgt hgm
+    rw [slope_def_field] at hslope
+    have hpos : (0 : ℝ) < t - m := by linarith
+    rw [le_div_iff₀ hpos] at hslope
+    linarith
 
-
-/-! ## Numerical enclosures -/
-
-private theorem log_133_40_bounds :
-    (1.20146967400213659 : ℝ) ≤ log (133/40) ∧ log (133/40) ≤ (1.2014696741421366 : ℝ) := by
-  have h1 : log (133/40 : ℝ) = log (2 ^ 4) + log (5⁻¹) + log (133/128) := by
-    rw [show (133/40 : ℝ) = 2 ^ 4 * (5⁻¹) * (133/128) by norm_num,
-      Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by positivity) (by positivity)]
-  have hkey : log (133/40 : ℝ) = 4 * log 2 - log 5 + log (133/128 : ℝ) := by
-    rw [h1, Real.log_pow, Real.log_inv]
-    push_cast
-    ring
-  have h := log_enclosure (y := (133/128 : ℝ)) (x := (5/261 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 5
-  constructor
-  · rw [hkey]; linarith [h.1, log_two_bounds.1, log_five_bounds.2]
-  · rw [hkey]; linarith [h.2, log_two_bounds.2, log_five_bounds.1]
-
-private theorem log_173_120_bounds :
-    (0.36579985170756857 : ℝ) ≤ log (173/120) ∧ log (173/120) ≤ (0.36579985172756858 : ℝ) := by
-  have h1 : log (173/120 : ℝ) = log 3 + log (2⁻¹) + log (173/180) := by
-    rw [show (173/120 : ℝ) = 3 * (2⁻¹) * (173/180) by norm_num,
-      Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by positivity) (by positivity)]
-  have h2 : log (180/173 : ℝ) = -log (173/180) := by
-    have e : (180/173 : ℝ) = (173/180)⁻¹ := by norm_num
-    rw [e, Real.log_inv]
-  have hkey : log (173/120 : ℝ) = log 3 - log 2 - log (180/173 : ℝ) := by
-    rw [h1, h2, Real.log_inv]
-    ring
-  have h := log_enclosure (y := (180/173 : ℝ)) (x := (7/353 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 5
-  constructor
-  · rw [hkey]; linarith [h.2, log_three_bounds.1, log_two_bounds.2]
-  · rw [hkey]; linarith [h.1, log_three_bounds.2, log_two_bounds.1]
-
-private theorem log_111_100_bounds :
-    (0.10436001530785826 : ℝ) ≤ log (111/100) ∧ log (111/100) ≤ (0.10436001535785949 : ℝ) := by
-  have h1 : log (111/100 : ℝ) = log (3 ^ 2) + log ((2 ^ 3)⁻¹) + log (74/75) := by
-    rw [show (111/100 : ℝ) = 3 ^ 2 * ((2 ^ 3)⁻¹) * (74/75) by norm_num,
-      Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by positivity) (by positivity)]
-  have h2 : log (75/74 : ℝ) = -log (74/75) := by
-    have e : (75/74 : ℝ) = (74/75)⁻¹ := by norm_num
-    rw [e, Real.log_inv]
-  have hkey : log (111/100 : ℝ) = 2 * log 3 - 3 * log 2 - log (75/74 : ℝ) := by
-    rw [h1, h2, Real.log_pow, Real.log_inv, Real.log_pow]
-    push_cast
-    ring
-  have h := log_enclosure (y := (75/74 : ℝ)) (x := (1/149 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 3
-  constructor
-  · rw [hkey]; linarith [h.2, log_three_bounds.1, log_two_bounds.2]
-  · rw [hkey]; linarith [h.1, log_three_bounds.2, log_two_bounds.1]
-
-private theorem log_27_8_bounds :
-    (1.2163953243 : ℝ) ≤ log (27/8) ∧ log (27/8) ≤ (1.21639532436 : ℝ) := by
-  have h1 : log (27/8 : ℝ) = log (3 ^ 3) + log ((2 ^ 3)⁻¹) := by
-    rw [show (27/8 : ℝ) = 3 ^ 3 * ((2 ^ 3)⁻¹) by norm_num,
-      Real.log_mul (by positivity) (by positivity)]
-  have hkey : log (27/8 : ℝ) = 3 * log 3 - 3 * log 2 := by
-    rw [h1, Real.log_inv, Real.log_pow, Real.log_pow]
-    push_cast
-    ring
-  constructor
-  · rw [hkey]; linarith [log_three_bounds.1, log_two_bounds.2]
-  · rw [hkey]; linarith [log_three_bounds.2, log_two_bounds.1]
-
-private theorem log_35_24_bounds :
-    (0.37729423113311515 : ℝ) ≤ log (35/24) ∧ log (35/24) ≤ (0.3772942311533351 : ℝ) := by
-  have h1 : log (35/24 : ℝ) = log 3 + log (2⁻¹) + log (35/36) := by
-    rw [show (35/24 : ℝ) = 3 * (2⁻¹) * (35/36) by norm_num,
-      Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by positivity) (by positivity)]
-  have h2 : log (36/35 : ℝ) = -log (35/36) := by
-    have e : (36/35 : ℝ) = (35/36)⁻¹ := by norm_num
-    rw [e, Real.log_inv]
-  have hkey : log (35/24 : ℝ) = log 3 - log 2 - log (36/35 : ℝ) := by
-    rw [h1, h2, Real.log_inv]
-    ring
-  have h := log_enclosure (y := (36/35 : ℝ)) (x := (1/71 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 3
-  constructor
-  · rw [hkey]; linarith [h.2, log_three_bounds.1, log_two_bounds.2]
-  · rw [hkey]; linarith [h.1, log_three_bounds.2, log_two_bounds.1]
-
-private theorem log_217_200_bounds :
-    (0.08157998699242277 : ℝ) ≤ log (217/200) ∧ log (217/200) ≤ (0.08157998699242382 : ℝ) := by
-  have h := log_enclosure (y := (217/200 : ℝ)) (x := (17/417 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 5
-  constructor
-  · linarith [h.1]
-  · linarith [h.2]
-
-private theorem log_c_bounds :
-    (3.44741441346404411 : ℝ) ≤ log (1024 / (3259169144/100000000)) ∧
-      log (1024 / (3259169144/100000000)) ≤ (3.44741441351404412 : ℝ) := by
-  have h1 : log (1024 / (3259169144/100000000) : ℝ) =
-      log (2 ^ 5) + log ((407396143/400000000)⁻¹) := by
-    rw [show (1024 / (3259169144/100000000) : ℝ) = 2 ^ 5 * ((407396143/400000000)⁻¹)
-      by norm_num, Real.log_mul (by positivity) (by positivity)]
-  have hkey : log (1024 / (3259169144/100000000) : ℝ) =
-      5 * log 2 - log (407396143/400000000 : ℝ) := by
-    rw [h1, Real.log_pow, Real.log_inv]
-    push_cast
-    ring
-  have h := log_enclosure (y := (407396143/400000000 : ℝ)) (x := (7396143/807396143 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 4
-  constructor
-  · rw [hkey]; linarith [h.2, log_two_bounds.1]
-  · rw [hkey]; linarith [h.1, log_two_bounds.2]
-
-private theorem log_const_bounds :
-    (2.24278880298621253 : ℝ) ≤ log (9419564/1000000) ∧ log (9419564/1000000) ≤ (2.24278880301622662 : ℝ) := by
-  have h1 : log (9419564/1000000 : ℝ) = log (2 ^ 3) + log (11774455/10000000) := by
-    rw [show (9419564/1000000 : ℝ) = 2 ^ 3 * (11774455/10000000) by norm_num,
-      Real.log_mul (by positivity) (by positivity)]
-  have hkey : log (9419564/1000000 : ℝ) = 3 * log 2 + log (11774455/10000000 : ℝ) := by
-    rw [h1, Real.log_pow]
-    push_cast
-    ring
-  have h := log_enclosure (y := (11774455/10000000 : ℝ)) (x := (354891/4354891 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 6
-  constructor
-  · rw [hkey]; linarith [h.1, log_two_bounds.1]
-  · rw [hkey]; linarith [h.2, log_two_bounds.2]
-
-private theorem log_47_46_bounds :
-    (0.02150620522095883 : ℝ) ≤ log (47/46) ∧ log (47/46) ≤ (0.02150620522099209 : ℝ) := by
-  have h := log_enclosure (y := (47/46 : ℝ)) (x := (1/93 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 3
-  constructor
-  · linarith [h.1]
-  · linarith [h.2]
-
-private theorem sig_lo_1 : (0.09077125871578015 : ℝ) ≤ sigma 3 (173/40) (133/40) := by
-  have h := sigma_lower_bound (a := 3) (b := (173/40)) (c := (133/40)) (m := (213/80))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 11
-  simp only [show (3 : ℝ) - 1 = 2 by norm_num,
-    show ((173/40) : ℝ) - 1 = (133/40) by norm_num] at h
-  rw [show ((173/40) : ℝ) / 3 = (173/120 : ℝ) by norm_num] at h
-  simp only [integral_log_mul_sub_pow (a := 2) (b := (133/40)) (m := (213/80))
-    (by norm_num) (by norm_num)] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  norm_num [Nat.choose] at h
-  ring_nf at h
-  have hA := log_133_40_bounds
-  have hB := log_173_120_bounds
-  have hAB1 : (1.20146967400213659 * 0.36579985170756857 : ℝ) ≤ log (133/40) * 0.36579985170756857 :=
-    mul_le_mul_of_nonneg_right hA.1 (by norm_num : (0 : ℝ) ≤ 0.36579985170756857)
-  have hAB2 : log (133/40) * 0.36579985170756857 ≤ log (133/40) * log (173/120) :=
-    mul_le_mul_of_nonneg_left hB.1 (le_trans (by norm_num : (0 : ℝ) ≤ 1.20146967400213659) hA.1)
-  have hAB : (1.20146967400213659 * 0.36579985170756857 : ℝ) ≤ log (133/40) * log (173/120) := le_trans hAB1 hAB2
-  have hu : (-7892744134507209344704648623361/5410520038285533346393726029720 * 1.2014696741421366 : ℝ) ≤ -7892744134507209344704648623361/5410520038285533346393726029720 * log (133/40) :=
-    mul_le_mul_of_nonpos_left hA.2 (by norm_num : (-7892744134507209344704648623361/5410520038285533346393726029720 : ℝ) ≤ 0)
-  have hv : (1034875920885796800176447706134/946841006699968335618902055201 * 0.69314718055 : ℝ) ≤ 1034875920885796800176447706134/946841006699968335618902055201 * log 2 :=
-    mul_le_mul_of_nonneg_left log_two_bounds.1 (by norm_num : (0 : ℝ) ≤ (1034875920885796800176447706134/946841006699968335618902055201 : ℝ))
-  have hnum : (0.09077125871578015 : ℝ) ≤ 1.20146967400213659 * 0.36579985170756857 + -7892744134507209344704648623361/5410520038285533346393726029720 * 1.2014696741421366 + 1034875920885796800176447706134/946841006699968335618902055201 * 0.69314718055 + 84822737363094209356862940863470007/131232163528615611316779824850858600 :=
-    by norm_num
-  linarith [h, hAB, hu, hv, hnum]
-
-private theorem sig_hi_1 : sigma 3 (173/40) (133/40) ≤ (0.09077126481150583 : ℝ) := by
-  have h := sigma_upper_bound (a := 3) (b := (173/40)) (c := (133/40)) (m := (213/80))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 11
-  simp only [show (3 : ℝ) - 1 = 2 by norm_num,
-    show ((173/40) : ℝ) - 1 = (133/40) by norm_num] at h
-  rw [show ((173/40) : ℝ) / 3 = (173/120 : ℝ) by norm_num] at h
-  simp only [integral_log_mul_sub_pow (a := 2) (b := (133/40)) (m := (213/80))
-    (by norm_num) (by norm_num)] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  norm_num [Nat.choose] at h
-  ring_nf at h
-  have hA := log_133_40_bounds
-  have hB := log_173_120_bounds
-  have hAB1 : log (133/40) * log (173/120) ≤ 1.2014696741421366 * log (173/120 : ℝ) :=
-    mul_le_mul_of_nonneg_right hA.2 (le_trans (by norm_num : (0 : ℝ) ≤ 0.36579985170756857) hB.1)
-  have hAB2 : 1.2014696741421366 * log (173/120 : ℝ) ≤ (1.2014696741421366 * 0.36579985172756858 : ℝ) :=
-    mul_le_mul_of_nonneg_left hB.2 (by norm_num : (0 : ℝ) ≤ 1.2014696741421366)
-  have hAB : log (133/40) * log (173/120) ≤ (1.2014696741421366 * 0.36579985172756858 : ℝ) := le_trans hAB1 hAB2
-  have hu : -1578548810628722391335110156979/1082104007657106669278745205944 * log (133/40) ≤ (-1578548810628722391335110156979/1082104007657106669278745205944 * 1.20146967400213659 : ℝ) :=
-    mul_le_mul_of_nonpos_left hA.1 (by norm_num : (-1578548810628722391335110156979/1082104007657106669278745205944 : ℝ) ≤ 0)
-  have hv : 1034875912321207601436542670506/946841006699968335618902055201 * log 2 ≤ (1034875912321207601436542670506/946841006699968335618902055201 * 0.69314718056 : ℝ) :=
-    mul_le_mul_of_nonneg_left log_two_bounds.2 (by norm_num : (0 : ℝ) ≤ (1034875912321207601436542670506/946841006699968335618902055201 : ℝ))
-  have hnum : 1.2014696741421366 * 0.36579985172756858 + -1578548810628722391335110156979/1082104007657106669278745205944 * 1.20146967400213659 + 1034875912321207601436542670506/946841006699968335618902055201 * 0.69314718056 + 84822736576672217655568010729517977/131232163528615611316779824850858600 ≤ (0.09077126481150583 : ℝ) :=
-    by norm_num
-  linarith [h, hAB, hu, hv, hnum]
-
-private theorem sig0_lo_1 : (0.10958654725143848759 : ℝ) ≤ sigma0 (93/40) := by
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKhi : (1 : ℝ) - sigma 3 5 4 ≤ (0.828306585 : ℝ) := by
-    linarith [sigma_3_5_4_bounds_exact.1]
-  have hs : (0.09077125871578015 : ℝ) ≤ sigma 3 ((93/40 : ℝ) + 2) ((93/40 : ℝ) + 1) := by
-    rw [show (93/40 : ℝ) + 2 = 173/40 by norm_num,
-      show (93/40 : ℝ) + 1 = 133/40 by norm_num]
-    exact sig_lo_1
-  have hspos : (0 : ℝ) ≤ (0.09077125871578015 : ℝ) := by norm_num
-  have h1 : (0.10958654725143848759 : ℝ) ≤ (0.09077125871578015 : ℝ) / (0.828306585 : ℝ) := by norm_num
-  have h2 : (0.09077125871578015 : ℝ) / (0.828306585 : ℝ) ≤ (0.09077125871578015 : ℝ) / (1 - sigma 3 5 4) := by
-    rw [div_le_div_iff₀ (by norm_num) hK]
-    exact mul_le_mul_of_nonneg_left hKhi hspos
-  have h3 : (0.09077125871578015 : ℝ) / (1 - sigma 3 5 4) ≤
-      sigma 3 ((93/40 : ℝ) + 2) ((93/40 : ℝ) + 1) / (1 - sigma 3 5 4) :=
-    div_le_div_of_nonneg_right hs hK.le
-  unfold LeanLab.ChenDoubleSieve.Wu04Integral.sigma0
-  exact le_trans h1 (le_trans h2 h3)
-
-private theorem sig0_hi_1 : sigma0 (93/40) ≤ (0.10958655593372034986 : ℝ) := by
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKlo : (0.828306575 : ℝ) ≤ (1 : ℝ) - sigma 3 5 4 := by
-    linarith [sigma_3_5_4_bounds_exact.2]
-  have hs : sigma 3 ((93/40 : ℝ) + 2) ((93/40 : ℝ) + 1) ≤ (0.09077126481150583 : ℝ) := by
-    rw [show (93/40 : ℝ) + 2 = 173/40 by norm_num,
-      show (93/40 : ℝ) + 1 = 133/40 by norm_num]
-    exact sig_hi_1
-  have hspos : (0 : ℝ) ≤ (0.09077126481150583 : ℝ) := by norm_num
-  have h1 : sigma 3 ((93/40 : ℝ) + 2) ((93/40 : ℝ) + 1) / (1 - sigma 3 5 4) ≤
-      (0.09077126481150583 : ℝ) / (1 - sigma 3 5 4) := div_le_div_of_nonneg_right hs hK.le
-  have h2 : (0.09077126481150583 : ℝ) / (1 - sigma 3 5 4) ≤ (0.09077126481150583 : ℝ) / (0.828306575 : ℝ) := by
-    rw [div_le_div_iff₀ hK (by norm_num)]
-    exact mul_le_mul_of_nonneg_left hKlo hspos
-  have h3 : (0.09077126481150583 : ℝ) / (0.828306575 : ℝ) ≤ (0.10958655593372034986 : ℝ) := by norm_num
-  unfold LeanLab.ChenDoubleSieve.Wu04Integral.sigma0
-  exact le_trans h1 (le_trans h2 h3)
-
-private theorem sig_lo_2 : (0.09631678952299236 : ℝ) ≤ sigma 3 (35/8) (27/8) := by
-  have h := sigma_lower_bound (a := 3) (b := (35/8)) (c := (27/8)) (m := (43/16))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 11
-  simp only [show (3 : ℝ) - 1 = 2 by norm_num,
-    show ((35/8) : ℝ) - 1 = (27/8) by norm_num] at h
-  rw [show ((35/8) : ℝ) / 3 = (35/24 : ℝ) by norm_num] at h
-  simp only [integral_log_mul_sub_pow (a := 2) (b := (27/8)) (m := (43/16))
-    (by norm_num) (by norm_num)] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  norm_num [Nat.choose] at h
-  ring_nf at h
-  have hA := log_27_8_bounds
-  have hB := log_35_24_bounds
-  have hAB1 : (1.2163953243 * 0.37729423113311515 : ℝ) ≤ log (27/8) * 0.37729423113311515 :=
-    mul_le_mul_of_nonneg_right hA.1 (by norm_num : (0 : ℝ) ≤ 0.37729423113311515)
-  have hAB2 : log (27/8) * 0.37729423113311515 ≤ log (27/8) * log (35/24) :=
-    mul_le_mul_of_nonneg_left hB.1 (le_trans (by norm_num : (0 : ℝ) ≤ 1.2163953243) hA.1)
-  have hAB : (1.2163953243 * 0.37729423113311515 : ℝ) ≤ log (27/8) * log (35/24) := le_trans hAB1 hAB2
-  have hu : (-27307967673652283064303/18576027281958511077944 * 1.21639532436 : ℝ) ≤ -27307967673652283064303/18576027281958511077944 * log (27/8) :=
-    mul_le_mul_of_nonpos_left hA.2 (by norm_num : (-27307967673652283064303/18576027281958511077944 : ℝ) ≤ 0)
-  have hv : (114183785604706302441554/104490153461016624813435 * 0.69314718055 : ℝ) ≤ 114183785604706302441554/104490153461016624813435 * log 2 :=
-    mul_le_mul_of_nonneg_left log_two_bounds.1 (by norm_num : (0 : ℝ) ≤ (114183785604706302441554/104490153461016624813435 : ℝ))
-  have hnum : (0.09631678952299236 : ℝ) ≤ 1.2163953243 * 0.37729423113311515 + -27307967673652283064303/18576027281958511077944 * 1.21639532436 + 114183785604706302441554/104490153461016624813435 * 0.69314718055 + 15992976232101158129252603/23937744247432899502714200 :=
-    by norm_num
-  linarith [h, hAB, hu, hv, hnum]
-
-private theorem sig_hi_2 : sigma 3 (35/8) (27/8) ≤ (0.09631679814686683 : ℝ) := by
-  have h := sigma_upper_bound (a := 3) (b := (35/8)) (c := (27/8)) (m := (43/16))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 11
-  simp only [show (3 : ℝ) - 1 = 2 by norm_num,
-    show ((35/8) : ℝ) - 1 = (27/8) by norm_num] at h
-  rw [show ((35/8) : ℝ) / 3 = (35/24 : ℝ) by norm_num] at h
-  simp only [integral_log_mul_sub_pow (a := 2) (b := (27/8)) (m := (43/16))
-    (by norm_num) (by norm_num)] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  norm_num [Nat.choose] at h
-  ring_nf at h
-  have hA := log_27_8_bounds
-  have hB := log_35_24_bounds
-  have hAB1 : log (27/8) * log (35/24) ≤ 1.21639532436 * log (35/24 : ℝ) :=
-    mul_le_mul_of_nonneg_right hA.2 (le_trans (by norm_num : (0 : ℝ) ≤ 0.37729423113311515) hB.1)
-  have hAB2 : 1.21639532436 * log (35/24 : ℝ) ≤ (1.21639532436 * 0.3772942311533351 : ℝ) :=
-    mul_le_mul_of_nonneg_left hB.2 (by norm_num : (0 : ℝ) ≤ 1.21639532436)
-  have hAB : log (27/8) * log (35/24) ≤ (1.21639532436 * 0.3772942311533351 : ℝ) := le_trans hAB1 hAB2
-  have hu : -27307967278210307597457/18576027281958511077944 * log (27/8) ≤ (-27307967278210307597457/18576027281958511077944 * 1.2163953243 : ℝ) :=
-    mul_le_mul_of_nonpos_left hA.1 (by norm_num : (-27307967278210307597457/18576027281958511077944 : ℝ) ≤ 0)
-  have hv : 114183784286566384218734/104490153461016624813435 * log 2 ≤ (114183784286566384218734/104490153461016624813435 * 0.69314718056 : ℝ) :=
-    mul_le_mul_of_nonneg_left log_two_bounds.2 (by norm_num : (0 : ℝ) ≤ (114183784286566384218734/104490153461016624813435 : ℝ))
-  have hnum : 1.21639532436 * 0.3772942311533351 + -27307967278210307597457/18576027281958511077944 * 1.2163953243 + 114183784286566384218734/104490153461016624813435 * 0.69314718056 + 15992976024494121009158453/23937744247432899502714200 ≤ (0.09631679814686683 : ℝ) :=
-    by norm_num
-  linarith [h, hAB, hu, hv, hnum]
-
-private theorem sig0_lo_2 : (0.11628156924889394667 : ℝ) ≤ sigma0 (19/8) := by
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKhi : (1 : ℝ) - sigma 3 5 4 ≤ (0.828306585 : ℝ) := by
-    linarith [sigma_3_5_4_bounds_exact.1]
-  have hs : (0.09631678952299236 : ℝ) ≤ sigma 3 ((19/8 : ℝ) + 2) ((19/8 : ℝ) + 1) := by
-    rw [show (19/8 : ℝ) + 2 = 35/8 by norm_num,
-      show (19/8 : ℝ) + 1 = 27/8 by norm_num]
-    exact sig_lo_2
-  have hspos : (0 : ℝ) ≤ (0.09631678952299236 : ℝ) := by norm_num
-  have h1 : (0.11628156924889394667 : ℝ) ≤ (0.09631678952299236 : ℝ) / (0.828306585 : ℝ) := by norm_num
-  have h2 : (0.09631678952299236 : ℝ) / (0.828306585 : ℝ) ≤ (0.09631678952299236 : ℝ) / (1 - sigma 3 5 4) := by
-    rw [div_le_div_iff₀ (by norm_num) hK]
-    exact mul_le_mul_of_nonneg_left hKhi hspos
-  have h3 : (0.09631678952299236 : ℝ) / (1 - sigma 3 5 4) ≤
-      sigma 3 ((19/8 : ℝ) + 2) ((19/8 : ℝ) + 1) / (1 - sigma 3 5 4) :=
-    div_le_div_of_nonneg_right hs hK.le
-  unfold LeanLab.ChenDoubleSieve.Wu04Integral.sigma0
-  exact le_trans h1 (le_trans h2 h3)
-
-private theorem sig0_hi_2 : sigma0 (19/8) ≤ (0.11628158106419332722 : ℝ) := by
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKlo : (0.828306575 : ℝ) ≤ (1 : ℝ) - sigma 3 5 4 := by
-    linarith [sigma_3_5_4_bounds_exact.2]
-  have hs : sigma 3 ((19/8 : ℝ) + 2) ((19/8 : ℝ) + 1) ≤ (0.09631679814686683 : ℝ) := by
-    rw [show (19/8 : ℝ) + 2 = 35/8 by norm_num,
-      show (19/8 : ℝ) + 1 = 27/8 by norm_num]
-    exact sig_hi_2
-  have hspos : (0 : ℝ) ≤ (0.09631679814686683 : ℝ) := by norm_num
-  have h1 : sigma 3 ((19/8 : ℝ) + 2) ((19/8 : ℝ) + 1) / (1 - sigma 3 5 4) ≤
-      (0.09631679814686683 : ℝ) / (1 - sigma 3 5 4) := div_le_div_of_nonneg_right hs hK.le
-  have h2 : (0.09631679814686683 : ℝ) / (1 - sigma 3 5 4) ≤ (0.09631679814686683 : ℝ) / (0.828306575 : ℝ) := by
-    rw [div_le_div_iff₀ hK (by norm_num)]
-    exact mul_le_mul_of_nonneg_left hKlo hspos
-  have h3 : (0.09631679814686683 : ℝ) / (0.828306575 : ℝ) ≤ (0.11628158106419332722 : ℝ) := by norm_num
-  unfold LeanLab.ChenDoubleSieve.Wu04Integral.sigma0
-  exact le_trans h1 (le_trans h2 h3)
-
-/-! ## The reduced kernel `F t` of `tableKernel 2` and its derivatives -/
-
-private theorem deriv_shift_log (a t : ℝ) (h : 0 < a - t) :
-    HasDerivAt (fun s : ℝ => log (a - s)) (-1 / (a - t)) t := by
-  have hh : HasDerivAt (fun s : ℝ => a - s) (-1) t := (hasDerivAt_id t).const_sub a
-  have h2 := hh.log (ne_of_gt h)
-  simpa using h2
-
-private theorem deriv_shift_inv (a t : ℝ) (h : a - t ≠ 0) :
-    HasDerivAt (fun s : ℝ => 1 / (a - s)) (1 / (a - t) ^ 2) t := by
-  have hh : HasDerivAt (fun s : ℝ => a - s) (-1) t := (hasDerivAt_id t).const_sub a
-  have h3 := (hasDerivAt_const t (1 : ℝ)).div hh h
-  refine h3.congr_deriv ?_
-  field_simp
-  ring
-
-private theorem deriv_inv_add (c t : ℝ) (h : t + c ≠ 0) :
-    HasDerivAt (fun s : ℝ => 1 / (s + c)) (-1 / (t + c) ^ 2) t := by
-  have hh : HasDerivAt (fun s : ℝ => s + c) 1 t := (hasDerivAt_id t).add_const c
-  have h3 := (hasDerivAt_const t (1 : ℝ)).div hh h
-  refine h3.congr_deriv ?_
-  field_simp
-  ring
-
-/-- The reduced kernel `F` of `tableKernel 2` on `[23/10, 12/5]`. -/
-private theorem ker_hasDerivAt {t : ℝ} (ht : 1 < t) (ht2 : t ≤ 12/5) (hK : 0 < 1 - sigma 3 5 4) :
-    HasDerivAt (fun s : ℝ => log (1024 / (3259169144/100000000)) * sigma0 s + 4 * log (s + 1) -
-        2 * log (346/100 - s) + (446/100) * (log (346/100 - s) / (446/100 - s)) -
-        log (9419564/1000000))
-      (log (1024 / (3259169144/100000000)) * (log ((t + 2) / 3) / (t + 1)) / (1 - sigma 3 5 4) +
-        4 / (t + 1) + 2 / (346/100 - t) +
-        (446/100) * (-1 / ((346/100 - t) * (446/100 - t)) +
-          log (346/100 - t) / (446/100 - t) ^ 2)) t := by
-  have hu : (0 : ℝ) < 346/100 - t := by linarith
-  have hw : (0 : ℝ) < 446/100 - t := by linarith
-  have h1 : (t + 1 : ℝ) ≠ 0 := by positivity
-  have h2' : (t + 2 : ℝ) ≠ 0 := by positivity
-  have hu' : (346/100 - t : ℝ) ≠ 0 := ne_of_gt hu
-  have hw' : (446/100 - t : ℝ) ≠ 0 := ne_of_gt hw
-  have hKne : (1 - sigma 3 5 4 : ℝ) ≠ 0 := ne_of_gt hK
-  have hA : HasDerivAt (fun s : ℝ => log (1024 / (3259169144/100000000)) * sigma0 s)
-      (log (1024 / (3259169144/100000000)) *
-        ((log ((t + 2) / 3) / (t + 1)) / (1 - sigma 3 5 4))) t :=
-    (sigma0_hasDerivAt ht hK).const_mul _
-  have hlog1 : HasDerivAt (fun s : ℝ => log (s + 1)) (1 / (t + 1)) t := by
-    have hh : HasDerivAt (fun s : ℝ => s + 1) 1 t := (hasDerivAt_id t).add_const 1
-    have h2 := hh.log h1
-    simpa using h2
-  have hB : HasDerivAt (fun s : ℝ => 4 * log (s + 1)) (4 * (1 / (t + 1))) t := hlog1.const_mul 4
-  have h3 : HasDerivAt (fun s : ℝ => 2 * log (346/100 - s)) (2 * (-1 / (346/100 - t))) t :=
-    (deriv_shift_log (346/100) t hu).const_mul 2
-  have hlogu : HasDerivAt (fun s : ℝ => log (346/100 - s)) (-1 / (346/100 - t)) t :=
-    deriv_shift_log (346/100) t hu
-  have hws : HasDerivAt (fun s : ℝ => 446/100 - s) (-1) t := (hasDerivAt_id t).const_sub (446/100)
-  have hq : HasDerivAt (fun s : ℝ => log (346/100 - s) / (446/100 - s))
-      (((-1 / (346/100 - t)) * (446/100 - t) - log (346/100 - t) * (-1)) /
-        (446/100 - t) ^ 2) t := hlogu.div hws (ne_of_gt hw)
-  have hD : HasDerivAt (fun s : ℝ => (446/100) * (log (346/100 - s) / (446/100 - s)))
-      ((446/100) * (((-1 / (346/100 - t)) * (446/100 - t) - log (346/100 - t) * (-1)) /
-        (446/100 - t) ^ 2)) t := hq.const_mul _
-  have hE : HasDerivAt (fun _ : ℝ => log (9419564/1000000)) 0 t := hasDerivAt_const t _
-  have hmain := ((((hA.add hB).sub h3).add hD).sub hE)
-  refine hmain.congr_deriv ?_
-  field_simp [hKne, h1, h2', hu', hw', mul_ne_zero hu' hw', pow_ne_zero 2 hw']
-  ring
-
-/-- `d/dt log((t+2)/3) = 1/(t+2)`. -/
-private theorem deriv_log_third {t : ℝ} (ht : 1 < t) :
-    HasDerivAt (fun s : ℝ => log ((s + 2) / 3)) (1 / (t + 2)) t := by
-  have hid : HasDerivAt (fun s : ℝ => (s + 2) / 3) (1 / 3) t := by
-    have h := ((hasDerivAt_id t).add_const 2).div_const 3
-    simpa using h
-  have h := hid.log (by positivity : ((t + 2) / 3 : ℝ) ≠ 0)
-  have hv : (1 / 3) / ((t + 2) / 3) = 1 / (t + 2) := by
+/-- `∫ (X + B(t-m) + C(t-m)^2)/t` in closed form, factored at the midpoint. -/
+private theorem integral_quad_shift_div_form {a b m X B C : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hm : m = (a + b) / 2) :
+    (∫ t in a..b, (X + B * (t - m) + C * (t - m) ^ 2) / t) =
+      X * log (b / a) + B * ((b - a) - m * log (b / a)) +
+        C * (m ^ 2 * log (b / a) - m * (b - a)) := by
+  have hmem : ∀ t ∈ uIcc a b, (0 : ℝ) < t := by
+    intro t ht
+    rw [uIcc_of_le hab] at ht
+    exact lt_of_lt_of_le ha ht.1
+  have hpt : ∀ t ∈ uIcc a b, (X + B * (t - m) + C * (t - m) ^ 2) / t =
+      (X - B * m + C * m ^ 2) * (1 / t) + (B - 2 * C * m) + C * t := by
+    intro t ht
+    have ht0 : t ≠ 0 := ne_of_gt (hmem t ht)
     field_simp
-  rw [hv] at h
-  exact h
-
-/-- Second derivative of `sigma 3 (t+2) (t+1)`. -/
-private theorem deriv_S2 {t : ℝ} (ht : 1 < t) :
-    HasDerivAt (fun s : ℝ => (1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2)
-      (1 / ((t + 2) ^ 2 * (t + 1) ^ 2) - 3 / ((t + 2) * (t + 1) ^ 2) +
-        2 * log ((t + 2) / 3) / (t + 1) ^ 3) t := by
-  have h1 : (t + 1 : ℝ) ≠ 0 := by positivity
-  have h2 : (t + 2 : ℝ) ≠ 0 := by positivity
-  have hp := (deriv_inv_add 2 t (by positivity : (t + 2 : ℝ) ≠ 0)).mul
-    ((hasDerivAt_id t).add_const 1)
-  have hN := hp.sub (deriv_log_third ht)
-  have hD := ((hasDerivAt_id t).add_const 1).pow 2
-  have h := hN.div hD (pow_ne_zero 2 h1)
-  have z1 : (1 + 2 * t + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (1 + 2 * t + t ^ 2 : ℝ) = (t + 1) ^ 2 := by ring
-    rw [e]; positivity
-  have z2 : (4 + 4 * t + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (4 + 4 * t + t ^ 2 : ℝ) = (t + 2) ^ 2 := by ring
-    rw [e]; positivity
-  have z3 : (1 + 4 * t + 6 * t ^ 2 + 4 * t ^ 3 + t ^ 4 : ℝ) ≠ 0 := by
-    have e : (1 + 4 * t + 6 * t ^ 2 + 4 * t ^ 3 + t ^ 4 : ℝ) = (t + 1) ^ 4 := by ring
-    rw [e]; positivity
-  convert h using 1
-  · funext s
-    simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    try ring
-  · simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    field_simp [h1, h2, z1, z2, z3]
     ring
+  have hcont : ContinuousOn (fun t : ℝ => (X - B * m + C * m ^ 2) * (1 / t)) (uIcc a b) :=
+    continuousOn_const.mul (continuousOn_const.div continuousOn_id
+      (fun t ht => ne_of_gt (hmem t ht)))
+  have hi1 : IntervalIntegrable (fun t : ℝ => (X - B * m + C * m ^ 2) * (1 / t)) volume a b :=
+    hcont.intervalIntegrable
+  have hi2 : IntervalIntegrable (fun _ : ℝ => (B - 2 * C * m)) volume a b :=
+    intervalIntegrable_const
+  have hi3 : IntervalIntegrable (fun t : ℝ => C * t) volume a b := by
+    have hc : ContinuousOn (fun t : ℝ => C * t) (uIcc a b) :=
+      continuousOn_const.mul continuousOn_id
+    exact hc.intervalIntegrable
+  rw [intervalIntegral.integral_congr hpt, intervalIntegral.integral_add (hi1.add hi2) hi3,
+    intervalIntegral.integral_add hi1 hi2, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, integral_one_div_exp ha hab,
+    intervalIntegral.integral_const, integral_id]
+  simp only [smul_eq_mul]
+  rw [hm]
+  ring
 
-/-- Third derivative of `sigma 3 (t+2) (t+1)`. -/
-private theorem deriv_S3 {t : ℝ} (ht : 1 < t) :
-    HasDerivAt (fun s : ℝ => 1 / ((s + 2) ^ 2 * (s + 1) ^ 2) - 3 / ((s + 2) * (s + 1) ^ 2) +
-        2 * log ((s + 2) / 3) / (s + 1) ^ 3)
-      (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-        3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-        6 * log ((t + 2) / 3) / (t + 1) ^ 4) t := by
-  have h1 : (t + 1 : ℝ) ≠ 0 := by positivity
-  have h2 : (t + 2 : ℝ) ≠ 0 := by positivity
-  have ha2 := ((hasDerivAt_id t).add_const 2).pow 2
-  have hb2 := ((hasDerivAt_id t).add_const 1).pow 2
-  have hb3 := ((hasDerivAt_id t).add_const 1).pow 3
-  have hA := ha2.mul hb2
-  have hB := ((hasDerivAt_id t).add_const 2).mul hb2
-  have hT1 := (hasDerivAt_const t (1 : ℝ)).div hA (mul_ne_zero (pow_ne_zero 2 h2) (pow_ne_zero 2 h1))
-  have hT2 := (hasDerivAt_const t (3 : ℝ)).div hB (mul_ne_zero h2 (pow_ne_zero 2 h1))
-  have hT3 := (deriv_log_third ht).const_mul 2 |>.div hb3 (pow_ne_zero 3 h1)
-  have hmain := (hT1.sub hT2).add hT3
-  have y1 : ((1) * t ^ 8 + (12) * t ^ 7 + (62) * t ^ 6 + (180) * t ^ 5 + (321) * t ^ 4 + (360) * t ^ 3 + (248) * t ^ 2 + (96) * t + (16) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 8 + (12) * t ^ 7 + (62) * t ^ 6 + (180) * t ^ 5 + (321) * t ^ 4 + (360) * t ^ 3 + (248) * t ^ 2 + (96) * t + (16) : ℝ) = ((t + 2) ^ 2 * (t + 1) ^ 2) ^ 2 := by ring
-    rw [e]; positivity
-  have y2 : ((1) * t ^ 6 + (8) * t ^ 5 + (26) * t ^ 4 + (44) * t ^ 3 + (41) * t ^ 2 + (20) * t + (4) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 6 + (8) * t ^ 5 + (26) * t ^ 4 + (44) * t ^ 3 + (41) * t ^ 2 + (20) * t + (4) : ℝ) = ((t + 2) * (t + 1) ^ 2) ^ 2 := by ring
-    rw [e]; positivity
-  have y3 : ((1) * t ^ 6 + (6) * t ^ 5 + (15) * t ^ 4 + (20) * t ^ 3 + (15) * t ^ 2 + (6) * t + (1) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 6 + (6) * t ^ 5 + (15) * t ^ 4 + (20) * t ^ 3 + (15) * t ^ 2 + (6) * t + (1) : ℝ) = ((t + 1) ^ 3) ^ 2 := by ring
-    rw [e]; positivity
-  have y4 : ((1) * t ^ 5 + (8) * t ^ 4 + (25) * t ^ 3 + (38) * t ^ 2 + (28) * t + (8) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 5 + (8) * t ^ 4 + (25) * t ^ 3 + (38) * t ^ 2 + (28) * t + (8) : ℝ) = (t + 2) ^ 3 * (t + 1) ^ 2 := by ring
-    rw [e]; positivity
-  have y5 : ((1) * t ^ 5 + (7) * t ^ 4 + (19) * t ^ 3 + (25) * t ^ 2 + (16) * t + (4) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 5 + (7) * t ^ 4 + (19) * t ^ 3 + (25) * t ^ 2 + (16) * t + (4) : ℝ) = (t + 2) ^ 2 * (t + 1) ^ 3 := by ring
-    rw [e]; positivity
-  have y6 : ((1) * t ^ 4 + (6) * t ^ 3 + (13) * t ^ 2 + (12) * t + (4) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 4 + (6) * t ^ 3 + (13) * t ^ 2 + (12) * t + (4) : ℝ) = (t + 2) ^ 2 * (t + 1) ^ 2 := by ring
-    rw [e]; positivity
-  have y7 : ((1) * t ^ 4 + (5) * t ^ 3 + (9) * t ^ 2 + (7) * t + (2) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 4 + (5) * t ^ 3 + (9) * t ^ 2 + (7) * t + (2) : ℝ) = (t + 2) * (t + 1) ^ 3 := by ring
-    rw [e]; positivity
-  have y8 : ((1) * t ^ 4 + (4) * t ^ 3 + (6) * t ^ 2 + (4) * t + (1) : ℝ) ≠ 0 := by
-    have e : ((1) * t ^ 4 + (4) * t ^ 3 + (6) * t ^ 2 + (4) * t + (1) : ℝ) = (t + 1) ^ 4 := by ring
-    rw [e]; positivity
-  convert hmain using 1
-  · funext s
-    simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    try ring
-  · simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    field_simp [h1, h2, y1, y2, y3, y4, y5, y6, y7, y8]
-    ring
-
-/-- Second derivative of the reduced kernel. -/
-private theorem ker_hasDerivAt2 {t : ℝ} (ht : 1 < t) (ht2 : t ≤ 12/5) (hK : 0 < 1 - sigma 3 5 4) :
-    HasDerivAt (fun s : ℝ => log (1024 / (3259169144/100000000)) *
-          (log ((s + 2) / 3) / (s + 1)) / (1 - sigma 3 5 4) + 4 / (s + 1) + 2 / (346/100 - s) +
-        (446/100) * (-1 / ((346/100 - s) * (446/100 - s)) +
-          log (346/100 - s) / (446/100 - s) ^ 2))
-      (log (1024 / (3259169144/100000000)) *
-          ((1 / (t + 2) * (t + 1) - log ((t + 2) / 3)) / (t + 1) ^ 2) / (1 - sigma 3 5 4) -
-        4 / (t + 1) ^ 2 + 2 / (346/100 - t) ^ 2 +
-        (446/100) * (-1 / ((346/100 - t) ^ 2 * (446/100 - t)) -
-          2 / ((346/100 - t) * (446/100 - t) ^ 2) +
-          2 * log (346/100 - t) / (446/100 - t) ^ 3)) t := by
-  have hu : (0 : ℝ) < 346/100 - t := by linarith
-  have hw : (0 : ℝ) < 446/100 - t := by linarith
-  have h1 : (t + 1 : ℝ) ≠ 0 := by positivity
-  have h2' : (t + 2 : ℝ) ≠ 0 := by positivity
-  have hu' : (346/100 - t : ℝ) ≠ 0 := ne_of_gt hu
-  have hw' : (446/100 - t : ℝ) ≠ 0 := ne_of_gt hw
-  have hKne : (1 - sigma 3 5 4 : ℝ) ≠ 0 := ne_of_gt hK
-  have hA := (hasDerivAt_sigma0' ht hK).const_mul (log (1024 / (3259169144/100000000)))
-  have hB := (deriv_inv_add 1 t (by positivity : (t + 1 : ℝ) ≠ 0)).const_mul 4
-  have hC := (deriv_shift_inv (346/100) t hu').const_mul 2
-  have hlogu := deriv_shift_log (346/100) t hu
-  have hws : HasDerivAt (fun s : ℝ => 446/100 - s) (-1) t := (hasDerivAt_id t).const_sub (446/100)
-  have hus : HasDerivAt (fun s : ℝ => 346/100 - s) (-1) t := (hasDerivAt_id t).const_sub (346/100)
-  have hAw := hus.mul hws
-  have hg1 := (hasDerivAt_const t (-1 : ℝ)).div hAw (mul_ne_zero hu' hw')
-  have hw2 : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 2)
-      (↑2 * (446/100 - t) ^ (2 - 1) * -1) t := hws.pow 2
-  have hg2 := hlogu.div hw2 (pow_ne_zero 2 hw')
-  have hD := (hg1.add hg2).const_mul (446/100)
-  have hmain := ((hA.add hB).add hC).add hD
-  have pA : (346 - t * 100 : ℝ) ≠ 0 := by
-    have e : (346 - t * 100 : ℝ) = (100:ℝ) ^ 1 * ((346/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) hu'
-  have pB : (446 - t * 100 : ℝ) ≠ 0 := by
-    have e : (446 - t * 100 : ℝ) = (100:ℝ) ^ 1 * ((446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) hw'
-  have pA2 : (119716 - t * 69200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (119716 - t * 69200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((346/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hu')
-  have pB2 : (198916 - t * 89200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (198916 - t * 89200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hw')
-  have pB3 : (88716536 - t * 59674800 + t ^ 2 * 13380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (88716536 - t * 59674800 + t ^ 2 * 13380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((446/100 - t) ^ 3) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 3 hw')
-  have pB4 : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((446/100 - t) ^ 4) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 4 hw')
-  have pAB : (154316 - t * 79200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (154316 - t * 79200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((346/100 - t) * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' hw')
-  have pAB2 : (68824936 - t * 50754800 + t ^ 2 * 12380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (68824936 - t * 50754800 + t ^ 2 * 12380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((346/100 - t) * (446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' (pow_ne_zero 2 hw'))
-  have pA2B : (53393336 - t * 42834800 + t ^ 2 * 11380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (53393336 - t * 42834800 + t ^ 2 * 11380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((346/100 - t) ^ 2 * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hu') hw')
-  have pA3B : (18474094256 - t * 20160174400 + t ^ 2 * 8220960000 - t ^ 3 * 1484000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (18474094256 - t * 20160174400 + t ^ 2 * 8220960000 - t ^ 3 * 1484000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) ^ 3 * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 3 hu') hw')
-  have pA2B2 : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) ^ 2 * (446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hu') (pow_ne_zero 2 hw'))
-  have pAB3 : (30695921456 - t * 29519134400 + t ^ 2 * 10596960000 - t ^ 3 * 1684000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (30695921456 - t * 29519134400 + t ^ 2 * 10596960000 - t ^ 3 * 1684000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) * (446/100 - t) ^ 3) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' (pow_ne_zero 3 hw'))
-  have pABsq : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * (((346/100 - t) * (446/100 - t)) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 (mul_ne_zero hu' hw'))
-  have pB2sq : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * (((446/100 - t) ^ 2) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 (pow_ne_zero 2 hw'))
-  have pC : (1 + t : ℝ) ≠ 0 := by
-    have e : (1 + t : ℝ) = ((t + 1)) := by ring
-    rw [e]
-    exact h1
-  have pC2 : (1 + t * 2 + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (1 + t * 2 + t ^ 2 : ℝ) = ((t + 1) ^ 2) := by ring
-    rw [e]
-    exact pow_ne_zero 2 h1
-  have pC3 : (1 + t * 3 + t ^ 2 * 3 + t ^ 3 : ℝ) ≠ 0 := by
-    have e : (1 + t * 3 + t ^ 2 * 3 + t ^ 3 : ℝ) = ((t + 1) ^ 3) := by ring
-    rw [e]
-    exact pow_ne_zero 3 h1
-  have pC4 : (1 + t * 4 + t ^ 2 * 6 + t ^ 3 * 4 + t ^ 4 : ℝ) ≠ 0 := by
-    have e : (1 + t * 4 + t ^ 2 * 6 + t ^ 3 * 4 + t ^ 4 : ℝ) = ((t + 1) ^ 4) := by ring
-    rw [e]
-    exact pow_ne_zero 4 h1
-  have pD : (2 + t : ℝ) ≠ 0 := by
-    have e : (2 + t : ℝ) = ((t + 2)) := by ring
-    rw [e]
-    exact h2'
-  have pD2 : (4 + t * 4 + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (4 + t * 4 + t ^ 2 : ℝ) = ((t + 2) ^ 2) := by ring
-    rw [e]
-    exact pow_ne_zero 2 h2'
-  convert hmain using 1
-  · funext s
-    simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    try ring
-  · simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    field_simp [hKne, h1, h2', hu', hw', mul_ne_zero hu' hw', pow_ne_zero 2 hu',
-      pow_ne_zero 2 hw', pow_ne_zero 3 hu', pow_ne_zero 3 hw', pow_ne_zero 4 hw',
-      pA, pB, pA2, pB2, pB3, pB4, pAB, pAB2, pA2B, pA3B, pA2B2, pAB3, pABsq, pB2sq, pC, pC2, pC3, pC4, pD, pD2]
-    ring
-
-/-- Third derivative of the reduced kernel. -/
-private theorem ker_hasDerivAt3 {t : ℝ} (ht : 1 < t) (ht2 : t ≤ 12/5) (hK : 0 < 1 - sigma 3 5 4) :
-    HasDerivAt (fun s : ℝ => log (1024 / (3259169144/100000000)) *
-          ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) / (1 - sigma 3 5 4) -
-        4 / (s + 1) ^ 2 + 2 / (346/100 - s) ^ 2 +
-        (446/100) * (-1 / ((346/100 - s) ^ 2 * (446/100 - s)) -
-          2 / ((346/100 - s) * (446/100 - s) ^ 2) +
-          2 * log (346/100 - s) / (446/100 - s) ^ 3))
-      (log (1024 / (3259169144/100000000)) *
-          (1 / ((t + 2) ^ 2 * (t + 1) ^ 2) - 3 / ((t + 2) * (t + 1) ^ 2) +
-            2 * log ((t + 2) / 3) / (t + 1) ^ 3) / (1 - sigma 3 5 4) +
-        8 / (t + 1) ^ 3 + 4 / (346/100 - t) ^ 3 +
-        (446/100) * (-2 / ((346/100 - t) ^ 3 * (446/100 - t)) -
-          3 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 2) -
-          6 / ((346/100 - t) * (446/100 - t) ^ 3) +
-          6 * log (346/100 - t) / (446/100 - t) ^ 4)) t := by
-  have hu : (0 : ℝ) < 346/100 - t := by linarith
-  have hw : (0 : ℝ) < 446/100 - t := by linarith
-  have h1 : (t + 1 : ℝ) ≠ 0 := by positivity
-  have h2' : (t + 2 : ℝ) ≠ 0 := by positivity
-  have hu' : (346/100 - t : ℝ) ≠ 0 := ne_of_gt hu
-  have hw' : (446/100 - t : ℝ) ≠ 0 := ne_of_gt hw
-  have hKne : (1 - sigma 3 5 4 : ℝ) ≠ 0 := ne_of_gt hK
-  have hA := (deriv_S2 ht).const_mul (log (1024 / (3259169144/100000000))) |>.div_const
-    (1 - sigma 3 5 4)
-  have hB : HasDerivAt (fun s : ℝ => 4 / (s + 1) ^ 2)
-      ((0 * ((t + 1) ^ 2) - 4 * (↑2 * (t + 1) ^ (2 - 1) * 1)) / ((t + 1) ^ 2) ^ 2) t := by
-    have hb2 : HasDerivAt (fun s : ℝ => (s + 1) ^ 2) (↑2 * (t + 1) ^ (2 - 1) * 1) t :=
-      ((hasDerivAt_id t).add_const 1).pow 2
-    exact (hasDerivAt_const t (4 : ℝ)).div hb2 (pow_ne_zero 2 h1)
-  have hC : HasDerivAt (fun s : ℝ => 2 / (346/100 - s) ^ 2)
-      ((0 * ((346/100 - t) ^ 2) - 2 * (↑2 * (346/100 - t) ^ (2 - 1) * -1)) /
-        ((346/100 - t) ^ 2) ^ 2) t := by
-    have hu2 : HasDerivAt (fun s : ℝ => (346/100 - s) ^ 2) (↑2 * (346/100 - t) ^ (2 - 1) * -1) t :=
-      ((hasDerivAt_id t).const_sub (346/100)).pow 2
-    exact (hasDerivAt_const t (2 : ℝ)).div hu2 (pow_ne_zero 2 hu')
-  have hlogu := deriv_shift_log (346/100) t hu
-  have hus : HasDerivAt (fun s : ℝ => 346/100 - s) (-1) t := (hasDerivAt_id t).const_sub (346/100)
-  have hws : HasDerivAt (fun s : ℝ => 446/100 - s) (-1) t := (hasDerivAt_id t).const_sub (446/100)
-  have hu2 : HasDerivAt (fun s : ℝ => (346/100 - s) ^ 2) (↑2 * (346/100 - t) ^ (2 - 1) * -1) t :=
-    hus.pow 2
-  have hw2 : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 2) (↑2 * (446/100 - t) ^ (2 - 1) * -1) t :=
-    hws.pow 2
-  have hw3 : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 3) (↑3 * (446/100 - t) ^ (3 - 1) * -1) t :=
-    hws.pow 3
-  have hA2 := hu2.mul hws
-  have hB2 := hus.mul hw2
-  have hg1 := (hasDerivAt_const t (-1 : ℝ)).div hA2 (mul_ne_zero (pow_ne_zero 2 hu') hw')
-  have hg2 := (hasDerivAt_const t (-2 : ℝ)).div hB2 (mul_ne_zero hu' (pow_ne_zero 2 hw'))
-  have hw3' : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 3) (↑3 * (446/100 - t) ^ (3 - 1) * -1) t := hw3
-  have hg3 := (hlogu.const_mul 2).div hw3' (pow_ne_zero 3 hw')
-  have hD := ((hg1.add hg2).add hg3).const_mul (446/100)
-  have hmain := ((hA.sub hB).add hC).add hD
-  have pA : (346 - t * 100 : ℝ) ≠ 0 := by
-    have e : (346 - t * 100 : ℝ) = (100:ℝ) ^ 1 * ((346/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) hu'
-  have pB : (446 - t * 100 : ℝ) ≠ 0 := by
-    have e : (446 - t * 100 : ℝ) = (100:ℝ) ^ 1 * ((446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) hw'
-  have pA2 : (119716 - t * 69200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (119716 - t * 69200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((346/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hu')
-  have pB2 : (198916 - t * 89200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (198916 - t * 89200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hw')
-  have pB3 : (88716536 - t * 59674800 + t ^ 2 * 13380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (88716536 - t * 59674800 + t ^ 2 * 13380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((446/100 - t) ^ 3) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 3 hw')
-  have pB4 : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((446/100 - t) ^ 4) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 4 hw')
-  have pAB : (154316 - t * 79200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (154316 - t * 79200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((346/100 - t) * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' hw')
-  have pAB2 : (68824936 - t * 50754800 + t ^ 2 * 12380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (68824936 - t * 50754800 + t ^ 2 * 12380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((346/100 - t) * (446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' (pow_ne_zero 2 hw'))
-  have pA2B : (53393336 - t * 42834800 + t ^ 2 * 11380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (53393336 - t * 42834800 + t ^ 2 * 11380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((346/100 - t) ^ 2 * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hu') hw')
-  have pA3B : (18474094256 - t * 20160174400 + t ^ 2 * 8220960000 - t ^ 3 * 1484000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (18474094256 - t * 20160174400 + t ^ 2 * 8220960000 - t ^ 3 * 1484000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) ^ 3 * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 3 hu') hw')
-  have pA2B2 : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) ^ 2 * (446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hu') (pow_ne_zero 2 hw'))
-  have pAB3 : (30695921456 - t * 29519134400 + t ^ 2 * 10596960000 - t ^ 3 * 1684000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (30695921456 - t * 29519134400 + t ^ 2 * 10596960000 - t ^ 3 * 1684000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) * (446/100 - t) ^ 3) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' (pow_ne_zero 3 hw'))
-  have pABsq : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * (((346/100 - t) * (446/100 - t)) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 (mul_ne_zero hu' hw'))
-  have pB2sq : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * (((446/100 - t) ^ 2) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 (pow_ne_zero 2 hw'))
-  have pC : (1 + t : ℝ) ≠ 0 := by
-    have e : (1 + t : ℝ) = ((t + 1)) := by ring
-    rw [e]
-    exact h1
-  have pC2 : (1 + t * 2 + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (1 + t * 2 + t ^ 2 : ℝ) = ((t + 1) ^ 2) := by ring
-    rw [e]
-    exact pow_ne_zero 2 h1
-  have pC3 : (1 + t * 3 + t ^ 2 * 3 + t ^ 3 : ℝ) ≠ 0 := by
-    have e : (1 + t * 3 + t ^ 2 * 3 + t ^ 3 : ℝ) = ((t + 1) ^ 3) := by ring
-    rw [e]
-    exact pow_ne_zero 3 h1
-  have pC4 : (1 + t * 4 + t ^ 2 * 6 + t ^ 3 * 4 + t ^ 4 : ℝ) ≠ 0 := by
-    have e : (1 + t * 4 + t ^ 2 * 6 + t ^ 3 * 4 + t ^ 4 : ℝ) = ((t + 1) ^ 4) := by ring
-    rw [e]
-    exact pow_ne_zero 4 h1
-  have pD : (2 + t : ℝ) ≠ 0 := by
-    have e : (2 + t : ℝ) = ((t + 2)) := by ring
-    rw [e]
-    exact h2'
-  have pD2 : (4 + t * 4 + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (4 + t * 4 + t ^ 2 : ℝ) = ((t + 2) ^ 2) := by ring
-    rw [e]
-    exact pow_ne_zero 2 h2'
-  convert hmain using 1
-  · funext s
-    simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    try ring
-  · simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    field_simp [hKne, h1, h2', hu', hw', mul_ne_zero hu' hw', pow_ne_zero 2 hu',
-      pow_ne_zero 2 hw', pow_ne_zero 3 hu', pow_ne_zero 3 hw', pow_ne_zero 4 hw',
-      pA, pB, pA2, pB2, pB3, pB4, pAB, pAB2, pA2B, pA3B, pA2B2, pAB3, pABsq, pB2sq, pC, pC2, pC3, pC4, pD, pD2]
-    ring
-
-/-- Fourth derivative of the reduced kernel. -/
-private theorem ker_hasDerivAt4 {t : ℝ} (ht : 1 < t) (ht2 : t ≤ 12/5) (hK : 0 < 1 - sigma 3 5 4) :
-    HasDerivAt (fun s : ℝ => log (1024 / (3259169144/100000000)) *
-          (1 / ((s + 2) ^ 2 * (s + 1) ^ 2) - 3 / ((s + 2) * (s + 1) ^ 2) +
-            2 * log ((s + 2) / 3) / (s + 1) ^ 3) / (1 - sigma 3 5 4) +
-        8 / (s + 1) ^ 3 + 4 / (346/100 - s) ^ 3 +
-        (446/100) * (-2 / ((346/100 - s) ^ 3 * (446/100 - s)) -
-          3 / ((346/100 - s) ^ 2 * (446/100 - s) ^ 2) -
-          6 / ((346/100 - s) * (446/100 - s) ^ 3) +
-          6 * log (346/100 - s) / (446/100 - s) ^ 4))
-      (log (1024 / (3259169144/100000000)) *
-          (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-            3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-            6 * log ((t + 2) / 3) / (t + 1) ^ 4) / (1 - sigma 3 5 4) -
-        24 / (t + 1) ^ 4 + 12 / (346/100 - t) ^ 4 +
-        (446/100) * (-6 / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4) +
-          24 * log (346/100 - t) / (446/100 - t) ^ 5)) t := by
-  have hu : (0 : ℝ) < 346/100 - t := by linarith
-  have hw : (0 : ℝ) < 446/100 - t := by linarith
-  have h1 : (t + 1 : ℝ) ≠ 0 := by positivity
-  have h2' : (t + 2 : ℝ) ≠ 0 := by positivity
-  have hu' : (346/100 - t : ℝ) ≠ 0 := ne_of_gt hu
-  have hw' : (446/100 - t : ℝ) ≠ 0 := ne_of_gt hw
-  have hKne : (1 - sigma 3 5 4 : ℝ) ≠ 0 := ne_of_gt hK
-  have hA := (deriv_S3 ht).const_mul (log (1024 / (3259169144/100000000))) |>.div_const
-    (1 - sigma 3 5 4)
-  have hB : HasDerivAt (fun s : ℝ => 8 / (s + 1) ^ 3)
-      ((0 * ((t + 1) ^ 3) - 8 * (↑3 * (t + 1) ^ (3 - 1) * 1)) / ((t + 1) ^ 3) ^ 2) t := by
-    have hb3 : HasDerivAt (fun s : ℝ => (s + 1) ^ 3) (↑3 * (t + 1) ^ (3 - 1) * 1) t :=
-      ((hasDerivAt_id t).add_const 1).pow 3
-    exact (hasDerivAt_const t (8 : ℝ)).div hb3 (pow_ne_zero 3 h1)
-  have hC : HasDerivAt (fun s : ℝ => 4 / (346/100 - s) ^ 3)
-      ((0 * ((346/100 - t) ^ 3) - 4 * (↑3 * (346/100 - t) ^ (3 - 1) * -1)) /
-        ((346/100 - t) ^ 3) ^ 2) t := by
-    have hu3 : HasDerivAt (fun s : ℝ => (346/100 - s) ^ 3) (↑3 * (346/100 - t) ^ (3 - 1) * -1) t :=
-      ((hasDerivAt_id t).const_sub (346/100)).pow 3
-    exact (hasDerivAt_const t (4 : ℝ)).div hu3 (pow_ne_zero 3 hu')
-  have hlogu := deriv_shift_log (346/100) t hu
-  have hus : HasDerivAt (fun s : ℝ => 346/100 - s) (-1) t := (hasDerivAt_id t).const_sub (346/100)
-  have hws : HasDerivAt (fun s : ℝ => 446/100 - s) (-1) t := (hasDerivAt_id t).const_sub (446/100)
-  have hu3 : HasDerivAt (fun s : ℝ => (346/100 - s) ^ 3) (↑3 * (346/100 - t) ^ (3 - 1) * -1) t :=
-    hus.pow 3
-  have hw2 : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 2) (↑2 * (446/100 - t) ^ (2 - 1) * -1) t :=
-    hws.pow 2
-  have hw3 : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 3) (↑3 * (446/100 - t) ^ (3 - 1) * -1) t :=
-    hws.pow 3
-  have hw4 : HasDerivAt (fun s : ℝ => (446/100 - s) ^ 4) (↑4 * (446/100 - t) ^ (4 - 1) * -1) t :=
-    hws.pow 4
-  have hP1 := hu3.mul hws
-  have hP2 := (hus.pow 2).mul hw2
-  have hP3 := hus.mul hw3
-  have hg1 := (hasDerivAt_const t (-2 : ℝ)).div hP1 (mul_ne_zero (pow_ne_zero 3 hu') hw')
-  have hg2 := (hasDerivAt_const t (-3 : ℝ)).div hP2 (mul_ne_zero (pow_ne_zero 2 hu') (pow_ne_zero 2 hw'))
-  have hg3 := (hasDerivAt_const t (-6 : ℝ)).div hP3 (mul_ne_zero hu' (pow_ne_zero 3 hw'))
-  have hg4 := (hlogu.const_mul 6).div hw4 (pow_ne_zero 4 hw')
-  have hD := (((hg1.add hg2).add hg3).add hg4).const_mul (446/100)
-  have hmain := ((hA.add hB).add hC).add hD
-  have pA : (346 - t * 100 : ℝ) ≠ 0 := by
-    have e : (346 - t * 100 : ℝ) = (100:ℝ) ^ 1 * ((346/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) hu'
-  have pB : (446 - t * 100 : ℝ) ≠ 0 := by
-    have e : (446 - t * 100 : ℝ) = (100:ℝ) ^ 1 * ((446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) hw'
-  have pA2 : (119716 - t * 69200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (119716 - t * 69200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((346/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hu')
-  have pB2 : (198916 - t * 89200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (198916 - t * 89200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hw')
-  have pB3 : (88716536 - t * 59674800 + t ^ 2 * 13380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (88716536 - t * 59674800 + t ^ 2 * 13380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((446/100 - t) ^ 3) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 3 hw')
-  have pB4 : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((446/100 - t) ^ 4) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 4 hw')
-  have pAB : (154316 - t * 79200 + t ^ 2 * 10000 : ℝ) ≠ 0 := by
-    have e : (154316 - t * 79200 + t ^ 2 * 10000 : ℝ) = (100:ℝ) ^ 2 * ((346/100 - t) * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' hw')
-  have pAB2 : (68824936 - t * 50754800 + t ^ 2 * 12380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (68824936 - t * 50754800 + t ^ 2 * 12380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((346/100 - t) * (446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' (pow_ne_zero 2 hw'))
-  have pA2B : (53393336 - t * 42834800 + t ^ 2 * 11380000 - t ^ 3 * 1000000 : ℝ) ≠ 0 := by
-    have e : (53393336 - t * 42834800 + t ^ 2 * 11380000 - t ^ 3 * 1000000 : ℝ) = (100:ℝ) ^ 3 * ((346/100 - t) ^ 2 * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hu') hw')
-  have pA3B : (18474094256 - t * 20160174400 + t ^ 2 * 8220960000 - t ^ 3 * 1484000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (18474094256 - t * 20160174400 + t ^ 2 * 8220960000 - t ^ 3 * 1484000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) ^ 3 * (446/100 - t)) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 3 hu') hw')
-  have pA2B2 : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) ^ 2 * (446/100 - t) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hu') (pow_ne_zero 2 hw'))
-  have pAB3 : (30695921456 - t * 29519134400 + t ^ 2 * 10596960000 - t ^ 3 * 1684000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (30695921456 - t * 29519134400 + t ^ 2 * 10596960000 - t ^ 3 * 1684000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * ((346/100 - t) * (446/100 - t) ^ 3) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (mul_ne_zero hu' (pow_ne_zero 3 hw'))
-  have pABsq : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (23813427856 - t * 24443654400 + t ^ 2 * 9358960000 - t ^ 3 * 1584000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * (((346/100 - t) * (446/100 - t)) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 (mul_ne_zero hu' hw'))
-  have pB2sq : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) ≠ 0 := by
-    have e : (39567575056 - t * 35486614400 + t ^ 2 * 11934960000 - t ^ 3 * 1784000000 + t ^ 4 * 100000000 : ℝ) = (100:ℝ) ^ 4 * (((446/100 - t) ^ 2) ^ 2) := by ring
-    rw [e]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 (pow_ne_zero 2 hw'))
-  have pC : (1 + t : ℝ) ≠ 0 := by
-    have e : (1 + t : ℝ) = ((t + 1)) := by ring
-    rw [e]
-    exact h1
-  have pC2 : (1 + t * 2 + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (1 + t * 2 + t ^ 2 : ℝ) = ((t + 1) ^ 2) := by ring
-    rw [e]
-    exact pow_ne_zero 2 h1
-  have pC3 : (1 + t * 3 + t ^ 2 * 3 + t ^ 3 : ℝ) ≠ 0 := by
-    have e : (1 + t * 3 + t ^ 2 * 3 + t ^ 3 : ℝ) = ((t + 1) ^ 3) := by ring
-    rw [e]
-    exact pow_ne_zero 3 h1
-  have pC4 : (1 + t * 4 + t ^ 2 * 6 + t ^ 3 * 4 + t ^ 4 : ℝ) ≠ 0 := by
-    have e : (1 + t * 4 + t ^ 2 * 6 + t ^ 3 * 4 + t ^ 4 : ℝ) = ((t + 1) ^ 4) := by ring
-    rw [e]
-    exact pow_ne_zero 4 h1
-  have pD : (2 + t : ℝ) ≠ 0 := by
-    have e : (2 + t : ℝ) = ((t + 2)) := by ring
-    rw [e]
-    exact h2'
-  have pD2 : (4 + t * 4 + t ^ 2 : ℝ) ≠ 0 := by
-    have e : (4 + t * 4 + t ^ 2 : ℝ) = ((t + 2) ^ 2) := by ring
-    rw [e]
-    exact pow_ne_zero 2 h2'
-  convert hmain using 1
-  · funext s
-    simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    try ring
-  · simp only [Pi.sub_apply, Pi.div_apply, Pi.mul_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.inv_apply, Pi.neg_apply, id_eq]
-    field_simp [hKne, h1, h2', hu', hw', mul_ne_zero hu' hw', pow_ne_zero 2 hu',
-      pow_ne_zero 2 hw', pow_ne_zero 3 hu', pow_ne_zero 3 hw', pow_ne_zero 4 hw',
-      pA, pB, pA2, pB2, pB3, pB4, pAB, pAB2, pA2B, pA3B, pA2B2, pAB3, pABsq, pB2sq, pC, pC2, pC3, pC4, pD, pD2]
-    ring
-
-private theorem log_227_200_bounds :
-    (0.12663265093335421054 : ℝ) ≤ log (227/200) ∧ log (227/200) ≤ (0.12663265093348394779 : ℝ) := by
-  have h := log_enclosure (y := (227/200 : ℝ)) (x := (27/427 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 5
-  constructor
-  · linarith [h.1]
-  · linarith [h.2]
-
-/-- `X` coefficient of half `1`: a lower bound for `F` at the midpoint `93/40`. -/
-private theorem ker_X_1 : (2.95214955175074038708 : ℝ) ≤
-    log (1024 / (3259169144/100000000)) * sigma0 (93/40) + 4 * log (93/40 + 1) -
-      2 * log (346/100 - 93/40) + (446/100) * (log (346/100 - 93/40) / (446/100 - 93/40)) -
-      log (9419564/1000000) := by
-  have hs := sig0_lo_1
-  have hc := log_c_bounds
-  have hA := log_133_40_bounds
-  have hM := log_227_200_bounds
-  have hd := log_const_bounds
-  rw [show (346/100 - 93/40 : ℝ) = (227/200) by norm_num,
-      show (446/100 - 93/40 : ℝ) = (427/200) by norm_num,
-      show ((93/40 : ℝ) + 1) = (133/40) by norm_num]
-  have hT1 : (3.44741441346404411 * 0.10958654725143848759 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) * sigma0 (93/40) := by
-    have s1 : (3.44741441346404411 : ℝ) * sigma0 (93/40) ≤ log (1024 / (3259169144/100000000)) * sigma0 (93/40) :=
-      mul_le_mul_of_nonneg_right hc.1 (le_trans (by norm_num : (0 : ℝ) ≤ 0.10958654725143848759) hs)
-    have s2 : (3.44741441346404411 : ℝ) * (0.10958654725143848759 : ℝ) ≤ (3.44741441346404411 : ℝ) * sigma0 (93/40) :=
-      mul_le_mul_of_nonneg_left hs (by norm_num)
+/-- The midpoint quadratic panel bound for `∫ sigma0 t / t` on `[a,b] ⊆ [1, 17/5]`. -/
+private theorem sigma0_mid_panel_div {a b m A B C : ℝ} (ha : (1 : ℝ) < a) (hb : b ≤ 17/5)
+    (hab : a < b) (hm : m = (a + b) / 2)
+    (hA : A ≤ Wu04Integral.sigma0 m)
+    (hB : ((log ((m + 2) / 3) / (m + 1)) / (1 - Wu04Integral.sigma 3 5 4)) ≤ B)
+    (hC : ∀ s ∈ Set.Icc a b,
+      2 * C ≤ ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4))
+    (hL0 : b - a ≤ m * log (b / a)) :
+    A * log (b / a) + B * ((b - a) - m * log (b / a)) +
+        C * (m ^ 2 * log (b / a) - m * (b - a)) ≤
+      ∫ t in a..b, Wu04Integral.sigma0 t / t := by
+  have hK : 0 < 1 - Wu04Integral.sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
+  have ha0 : (0 : ℝ) < a := by linarith
+  have h3 : a ≤ m := by rw [hm]; linarith
+  have h4 : m ≤ b := by rw [hm]; linarith
+  have hlogb : 0 ≤ log (b / a) := by
+    refine Real.log_nonneg ?_
+    rw [le_div_iff₀ ha0]
     linarith
-  have hT2 : 4 * (1.20146967400213659 : ℝ) ≤ 4 * log ((133/40) : ℝ) := by nlinarith [hA.1]
-  have hT3 : -2 * (0.12663265093348394779 : ℝ) ≤ -2 * log ((227/200) : ℝ) := by nlinarith [hM.2]
-  have hd1 : (0.12663265093335421054 : ℝ) / ((427/200) : ℝ) ≤ log ((227/200) : ℝ) / ((427/200) : ℝ) :=
-    div_le_div_of_nonneg_right hM.1 (by norm_num)
-  have hT4 : (446/100) * (0.12663265093335421054 / ((427/200) : ℝ)) ≤ (446/100) * (log ((227/200) : ℝ) / ((427/200) : ℝ)) :=
-    mul_le_mul_of_nonneg_left hd1 (by norm_num : (0 : ℝ) ≤ 446/100)
-  have hT5 : -(2.24278880301622662 : ℝ) ≤ -log (9419564/1000000) := by nlinarith [hd.1]
-  have hnum : (2.95214955175074038708 : ℝ) ≤ 3.44741441346404411 * 0.10958654725143848759 + 4 * 1.20146967400213659 + -2 * 0.12663265093348394779 +
-      (446/100) * (0.12663265093335421054 / (427/200)) + -2.24278880301622662 := by norm_num
-  linarith [hT1, hT2, hT3, hT4, hT5, hnum]
-
-/-- `B` coefficient of half `1`: an upper bound for `F'` at the midpoint `93/40`. -/
-private theorem ker_B_1 :
-    log (1024 / (3259169144/100000000)) * (log ((93/40 + 2) / 3) / (93/40 + 1)) / (1 - sigma 3 5 4) +
-        4 / (93/40 + 1) + 2 / (346/100 - 93/40) +
-        (446/100) * (-1 / ((346/100 - 93/40) * (446/100 - 93/40)) +
-          log (346/100 - 93/40) / (446/100 - 93/40) ^ 2) ≤ (1.70638618726901705814 : ℝ) := by
-  have hc := log_c_bounds
-  have hL := log_173_120_bounds
-  have hM := log_227_200_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKlo : (0.828306575 : ℝ) ≤ (1 : ℝ) - sigma 3 5 4 := by
-    linarith [sigma_3_5_4_bounds_exact.2]
-  rw [show ((93/40 : ℝ) + 1) = (133/40) by norm_num,
-      show (((93/40 : ℝ) + 2) / 3) = (173/120 : ℝ) by norm_num,
-      show (346/100 - 93/40 : ℝ) = (227/200) by norm_num,
-      show (446/100 - 93/40 : ℝ) = (427/200) by norm_num]
-  have hXpos : (0 : ℝ) ≤ log (173/120 : ℝ) / ((133/40) : ℝ) :=
-    div_nonneg (le_trans (by norm_num) hL.1) (by norm_num)
-  have hnum1 : log (1024 / (3259169144/100000000)) * (log (173/120 : ℝ) / ((133/40) : ℝ)) ≤
-      (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) := by
-    have a1 : log (1024 / (3259169144/100000000)) * (log (173/120 : ℝ) / ((133/40) : ℝ)) ≤
-        (3.44741441351404412 : ℝ) * (log (173/120 : ℝ) / ((133/40) : ℝ)) := mul_le_mul_of_nonneg_right hc.2 hXpos
-    have a2 : (3.44741441351404412 : ℝ) * (log (173/120 : ℝ) / ((133/40) : ℝ)) ≤ (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) :=
-      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hL.2 (by norm_num)) (by norm_num)
-    linarith [a1, a2]
-  have hT1 : log (1024 / (3259169144/100000000)) * (log (173/120 : ℝ) / ((133/40) : ℝ)) /
-        (1 - sigma 3 5 4) ≤ (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) / (0.828306575 : ℝ) := by
-    have h1 : log (1024 / (3259169144/100000000)) * (log (173/120 : ℝ) / ((133/40) : ℝ)) /
-          (1 - sigma 3 5 4) ≤ (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) / (1 - sigma 3 5 4) :=
-      div_le_div_of_nonneg_right hnum1 hK.le
-    have h2 : (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) / (1 - sigma 3 5 4) ≤
-        (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) / (0.828306575 : ℝ) := by
-      rw [div_le_div_iff₀ hK (by norm_num)]
-      exact mul_le_mul_of_nonneg_left hKlo (by norm_num)
-    exact le_trans h1 h2
-  have hT2 : (446/100) * (-1 / (((227/200) : ℝ) * ((427/200) : ℝ)) + log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 2) ≤
-      (446/100) * (-1 / (((227/200) : ℝ) * ((427/200) : ℝ)) + (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 2) := by
-    have s : log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 2 ≤ (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 2 :=
-      div_le_div_of_nonneg_right hM.2 (by norm_num)
-    have t2 : (446/100) * (-1 / (((227/200) : ℝ) * ((427/200) : ℝ)) + log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 2) ≤
-        (446/100) * (-1 / (((227/200) : ℝ) * ((427/200) : ℝ)) + (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 2) :=
-      mul_le_mul_of_nonneg_left (by linarith [s]) (by norm_num : (0 : ℝ) ≤ 446/100)
-    exact t2
-  have hnum : (3.44741441351404412 : ℝ) * (0.36579985172756858 / ((133/40) : ℝ)) / (0.828306575 : ℝ) + 4 / ((133/40) : ℝ) + 2 / ((227/200) : ℝ) +
-      (446/100) * (-1 / (((227/200) : ℝ) * ((427/200) : ℝ)) + (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 2) ≤ (1.70638618726901705814 : ℝ) := by
-    norm_num
-  linarith [hT1, hT2, hnum]
-
-/-- `C` coefficient of half `1`: a lower bound for the second derivative of `F`, halved, at the midpoint `93/40`. -/
-private theorem ker_C_1 : (-0.94362697818678607601 : ℝ) ≤
-    (log (1024 / (3259169144/100000000)) *
-          ((1 / (93/40 + 2) * (93/40 + 1) - log ((93/40 + 2) / 3)) / (93/40 + 1) ^ 2) /
-          (1 - sigma 3 5 4) -
-        4 / (93/40 + 1) ^ 2 + 2 / (346/100 - 93/40) ^ 2 +
-        (446/100) * (-1 / ((346/100 - 93/40) ^ 2 * (446/100 - 93/40)) -
-          2 / ((346/100 - 93/40) * (446/100 - 93/40) ^ 2) +
-          2 * log (346/100 - 93/40) / (446/100 - 93/40) ^ 3)) / 2 := by
-  have hc := log_c_bounds
-  have hL := log_173_120_bounds
-  have hM := log_227_200_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKhi : (1 : ℝ) - sigma 3 5 4 ≤ (0.828306585 : ℝ) := by
-    linarith [sigma_3_5_4_bounds_exact.1]
-  rw [show (((93/40 : ℝ) + 2) / 3) = (173/120 : ℝ) by norm_num,
-      show ((93/40 : ℝ) + 1) = (133/40) by norm_num,
-      show ((93/40 : ℝ) + 2) = (173/40) by norm_num,
-      show (346/100 - 93/40 : ℝ) = (227/200) by norm_num,
-      show (446/100 - 93/40 : ℝ) = (427/200) by norm_num]
-  have hcKpos : (0 : ℝ) ≤ log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) :=
-    div_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1) hK.le
-  have hcKge : (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) := by
-    rw [div_le_div_iff₀ (by norm_num) hK]
-    exact mul_le_mul hc.1 hKhi (le_of_lt hK) (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1)
-  have hS2pos : (0 : ℝ) ≤ ((1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ)) / ((133/40) : ℝ) ^ 2) := by
-    have h : (0 : ℝ) ≤ 1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ) := by
-      have e : (1 / (173/40) * (133/40) : ℝ) = (133/40) / (173/40) := by ring
-      rw [e]
-      have hq : ((133/40) : ℝ) / (173/40) = (133/173 : ℝ) := by norm_num
-      rw [hq]
-      linarith
-    exact div_nonneg h (by norm_num)
-  have hS2 : ((1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ)) / ((133/40) : ℝ) ^ 2) ≤
-      ((1 / (173/40) * (133/40) - log (173/120 : ℝ)) / ((133/40) : ℝ) ^ 2) := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hL.2]
-  have hT1 : (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) * ((1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ)) / ((133/40) : ℝ) ^ 2) ≤
-      log (1024 / (3259169144/100000000)) *
-        ((1 / (173/40) * (133/40) - log (173/120 : ℝ)) / ((133/40) : ℝ) ^ 2) / (1 - sigma 3 5 4) := by
-    have e : log (1024 / (3259169144/100000000)) *
-          ((1 / (173/40) * (133/40) - log (173/120 : ℝ)) / ((133/40) : ℝ) ^ 2) / (1 - sigma 3 5 4) =
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-          ((1 / (173/40) * (133/40) - log (173/120 : ℝ)) / ((133/40) : ℝ) ^ 2) := by ring
-    rw [e]
-    calc (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) * ((1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ)) / ((133/40) : ℝ) ^ 2)
-        ≤ (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-            ((1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ)) / ((133/40) : ℝ) ^ 2) :=
-          mul_le_mul_of_nonneg_right hcKge hS2pos
-      _ ≤ (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-            ((1 / (173/40) * (133/40) - log (173/120 : ℝ)) / ((133/40) : ℝ) ^ 2) :=
-          mul_le_mul_of_nonneg_left hS2 hcKpos
-  have hs2 : 2 * (0.12663265093335421054 : ℝ) / ((427/200) : ℝ) ^ 3 ≤ 2 * log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 3 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hM.1]
-  have hT2 : (446/100) * (-1 / (((227/200) : ℝ) ^ 2 * ((427/200) : ℝ)) -
-        2 / (((227/200) : ℝ) * ((427/200) : ℝ) ^ 2) + 2 * (0.12663265093335421054 : ℝ) / ((427/200) : ℝ) ^ 3) ≤
-      (446/100) * (-1 / (((227/200) : ℝ) ^ 2 * ((427/200) : ℝ)) -
-        2 / (((227/200) : ℝ) * ((427/200) : ℝ) ^ 2) + 2 * log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 3) :=
-    mul_le_mul_of_nonneg_left (by linarith [hs2]) (by norm_num : (0 : ℝ) ≤ 446/100)
-  have hnum : (-0.94362697818678607601 : ℝ) ≤ ((3.44741441346404411 : ℝ) / (0.828306585 : ℝ) *
-        ((1 / (173/40) * (133/40) - (0.36579985172756858 : ℝ)) / ((133/40) : ℝ) ^ 2) - 4 / ((133/40) : ℝ) ^ 2 + 2 / ((227/200) : ℝ) ^ 2 +
-        (446/100) * (-1 / (((227/200) : ℝ) ^ 2 * ((427/200) : ℝ)) - 2 / (((227/200) : ℝ) * ((427/200) : ℝ) ^ 2) +
-          2 * (0.12663265093335421054 : ℝ) / ((427/200) : ℝ) ^ 3)) / 2 := by norm_num
-  linarith [hT1, hT2, hnum]
-
-/-- `D` coefficient of half `1`: an upper bound for the third derivative of `F`, divided by six, at the midpoint `93/40`. -/
-private theorem ker_D_1 :
-    (log (1024 / (3259169144/100000000)) *
-          (1 / ((93/40 + 2) ^ 2 * (93/40 + 1) ^ 2) - 3 / ((93/40 + 2) * (93/40 + 1) ^ 2) +
-            2 * log ((93/40 + 2) / 3) / (93/40 + 1) ^ 3) / (1 - sigma 3 5 4) +
-        8 / (93/40 + 1) ^ 3 + 4 / (346/100 - 93/40) ^ 3 +
-        (446/100) * (-2 / ((346/100 - 93/40) ^ 3 * (446/100 - 93/40)) -
-          3 / ((346/100 - 93/40) ^ 2 * (446/100 - 93/40) ^ 2) -
-          6 / ((346/100 - 93/40) * (446/100 - 93/40) ^ 3) +
-          6 * log (346/100 - 93/40) / (446/100 - 93/40) ^ 4)) / 6 ≤ (-0.76674391561867468043 : ℝ) := by
-  have hc := log_c_bounds
-  have hL := log_173_120_bounds
-  have hM := log_227_200_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKhi : (1 : ℝ) - sigma 3 5 4 ≤ (0.828306585 : ℝ) := by
-    linarith [sigma_3_5_4_bounds_exact.1]
-  rw [show (((93/40 : ℝ) + 2) / 3) = (173/120 : ℝ) by norm_num,
-      show ((93/40 : ℝ) + 1) = (133/40) by norm_num,
-      show ((93/40 : ℝ) + 2) = (173/40) by norm_num,
-      show (346/100 - 93/40 : ℝ) = (227/200) by norm_num,
-      show (446/100 - 93/40 : ℝ) = (427/200) by norm_num]
-  have hcKpos : (0 : ℝ) ≤ log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) :=
-    div_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1) hK.le
-  have hcKge : (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) := by
-    rw [div_le_div_iff₀ (by norm_num) hK]
-    exact mul_le_mul hc.1 hKhi (le_of_lt hK) (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1)
-  have hs3 : 2 * log (173/120 : ℝ) / ((133/40) : ℝ) ^ 3 ≤ 2 * (0.36579985172756858 : ℝ) / ((133/40) : ℝ) ^ 3 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hL.2]
-  have hS3 : (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-        2 * log (173/120 : ℝ) / ((133/40) : ℝ) ^ 3) ≤
-      (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-        2 * (0.36579985172756858 : ℝ) / ((133/40) : ℝ) ^ 3) := by linarith [hs3]
-  have hS3neg : (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-      2 * (0.36579985172756858 : ℝ) / ((133/40) : ℝ) ^ 3) ≤ 0 := by norm_num
-  have hT1 : log (1024 / (3259169144/100000000)) *
-        (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-          2 * log (173/120 : ℝ) / ((133/40) : ℝ) ^ 3) / (1 - sigma 3 5 4) ≤
-      (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) *
-        (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-          2 * (0.36579985172756858 : ℝ) / ((133/40) : ℝ) ^ 3) := by
-    have e : log (1024 / (3259169144/100000000)) *
-          (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-            2 * log (173/120 : ℝ) / ((133/40) : ℝ) ^ 3) / (1 - sigma 3 5 4) =
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-          (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-            2 * log (173/120 : ℝ) / ((133/40) : ℝ) ^ 3) := by ring
-    rw [e]
-    refine le_trans (mul_le_mul_of_nonneg_left hS3 hcKpos) ?_
-    exact mul_le_mul_of_nonpos_right hcKge hS3neg
-  have hs4 : 6 * log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 4 ≤ 6 * (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 4 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hM.2]
-  have hT2 : (446/100) * (-2 / (((227/200) : ℝ) ^ 3 * ((427/200) : ℝ)) -
-        3 / (((227/200) : ℝ) ^ 2 * ((427/200) : ℝ) ^ 2) - 6 / (((227/200) : ℝ) * ((427/200) : ℝ) ^ 3) +
-        6 * log ((227/200) : ℝ) / ((427/200) : ℝ) ^ 4) ≤
-      (446/100) * (-2 / (((227/200) : ℝ) ^ 3 * ((427/200) : ℝ)) -
-        3 / (((227/200) : ℝ) ^ 2 * ((427/200) : ℝ) ^ 2) - 6 / (((227/200) : ℝ) * ((427/200) : ℝ) ^ 3) +
-        6 * (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 4) :=
-    mul_le_mul_of_nonneg_left (by linarith [hs4]) (by norm_num : (0 : ℝ) ≤ 446/100)
-  have hnum : ((3.44741441346404411 : ℝ) / (0.828306585 : ℝ) *
-        (1 / (((173/40) : ℝ) ^ 2 * (133/40) ^ 2) - 3 / (((173/40) : ℝ) * (133/40) ^ 2) +
-          2 * (0.36579985172756858 : ℝ) / ((133/40) : ℝ) ^ 3) + 8 / ((133/40) : ℝ) ^ 3 + 4 / ((227/200) : ℝ) ^ 3 +
-        (446/100) * (-2 / (((227/200) : ℝ) ^ 3 * ((427/200) : ℝ)) - 3 / (((227/200) : ℝ) ^ 2 * ((427/200) : ℝ) ^ 2) -
-          6 / (((227/200) : ℝ) * ((427/200) : ℝ) ^ 3) + 6 * (0.12663265093348394779 : ℝ) / ((427/200) : ℝ) ^ 4)) / 6 ≤ (-0.76674391561867468043 : ℝ) := by
-    norm_num
-  linarith [hT1, hT2, hnum]
-
-/-- `X` coefficient of half `2`: a lower bound for `F` at the midpoint `19/8`. -/
-private theorem ker_X_2 : (3.03501010873660769730 : ℝ) ≤
-    log (1024 / (3259169144/100000000)) * sigma0 (19/8) + 4 * log (19/8 + 1) -
-      2 * log (346/100 - 19/8) + (446/100) * (log (346/100 - 19/8) / (446/100 - 19/8)) -
-      log (9419564/1000000) := by
-  have hs := sig0_lo_2
-  have hc := log_c_bounds
-  have hA := log_27_8_bounds
-  have hM := log_217_200_bounds
-  have hd := log_const_bounds
-  rw [show (346/100 - 19/8 : ℝ) = (217/200) by norm_num,
-      show (446/100 - 19/8 : ℝ) = (417/200) by norm_num,
-      show ((19/8 : ℝ) + 1) = (27/8) by norm_num]
-  have hT1 : (3.44741441346404411 * 0.11628156924889394667 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) * sigma0 (19/8) := by
-    have s1 : (3.44741441346404411 : ℝ) * sigma0 (19/8) ≤ log (1024 / (3259169144/100000000)) * sigma0 (19/8) :=
-      mul_le_mul_of_nonneg_right hc.1 (le_trans (by norm_num : (0 : ℝ) ≤ 0.11628156924889394667) hs)
-    have s2 : (3.44741441346404411 : ℝ) * (0.11628156924889394667 : ℝ) ≤ (3.44741441346404411 : ℝ) * sigma0 (19/8) :=
-      mul_le_mul_of_nonneg_left hs (by norm_num)
+  have hpt : ∀ t ∈ Set.Icc a b,
+      (Wu04Integral.sigma0 m + ((log ((m + 2) / 3) / (m + 1)) /
+          (1 - Wu04Integral.sigma 3 5 4)) * (t - m) + C * (t - m) ^ 2) / t ≤
+        Wu04Integral.sigma0 t / t := by
+    intro t ht
+    have htan := sigma0_mid_taylor_gen ha hb hab hm ht hC
+    have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+    exact div_le_div_of_nonneg_right htan ht0.le
+  have hc1 : ContinuousOn (fun t : ℝ => (Wu04Integral.sigma0 m + ((log ((m + 2) / 3) / (m + 1)) /
+          (1 - Wu04Integral.sigma 3 5 4)) * (t - m) + C * (t - m) ^ 2) / t) (Set.Icc a b) := by
+    refine ContinuousOn.div ?_ continuousOn_id ?_
+    · exact (continuousOn_const.add (continuousOn_const.mul
+        (continuousOn_id.sub continuousOn_const))).add
+          (continuousOn_const.mul ((continuousOn_id.sub continuousOn_const).pow 2))
+    · intro t ht
+      have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+      positivity
+  have hc2 : ContinuousOn (fun t : ℝ => Wu04Integral.sigma0 t / t) (Set.Icc a b) := by
+    refine ContinuousOn.div (continuousOn_sigma0_gen ha (le_of_lt hab)) continuousOn_id ?_
+    intro t ht
+    have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+    positivity
+  have hc1' : ContinuousOn (fun t : ℝ => (Wu04Integral.sigma0 m + ((log ((m + 2) / 3) / (m + 1)) /
+          (1 - Wu04Integral.sigma 3 5 4)) * (t - m) + C * (t - m) ^ 2) / t) (uIcc a b) := by
+    rw [uIcc_of_le (le_of_lt hab)]
+    exact hc1
+  have hc2' : ContinuousOn (fun t : ℝ => Wu04Integral.sigma0 t / t) (uIcc a b) := by
+    rw [uIcc_of_le (le_of_lt hab)]
+    exact hc2
+  have hmono := intervalIntegral.integral_mono_on (μ := volume) (le_of_lt hab)
+    hc1'.intervalIntegrable hc2'.intervalIntegrable hpt
+  rw [integral_quad_shift_div_form (a := a) (b := b) (m := m) (X := Wu04Integral.sigma0 m)
+    (B := ((log ((m + 2) / 3) / (m + 1)) / (1 - Wu04Integral.sigma 3 5 4))) (C := C)
+    (by linarith) (le_of_lt hab) hm] at hmono
+  have hLneg : (b - a) - m * log (b / a) ≤ 0 := by linarith [hL0]
+  have hstep : A * log (b / a) + B * ((b - a) - m * log (b / a)) +
+      C * (m ^ 2 * log (b / a) - m * (b - a)) ≤
+      Wu04Integral.sigma0 m * log (b / a) +
+        ((log ((m + 2) / 3) / (m + 1)) / (1 - Wu04Integral.sigma 3 5 4)) *
+          ((b - a) - m * log (b / a)) + C * (m ^ 2 * log (b / a) - m * (b - a)) := by
+    have h1 : A * log (b / a) ≤ Wu04Integral.sigma0 m * log (b / a) :=
+      mul_le_mul_of_nonneg_right hA hlogb
+    have h2 : B * ((b - a) - m * log (b / a)) ≤
+        ((log ((m + 2) / 3) / (m + 1)) / (1 - Wu04Integral.sigma 3 5 4)) *
+          ((b - a) - m * log (b / a)) :=
+      mul_le_mul_of_nonpos_right hB hLneg
     linarith
-  have hT2 : 4 * (1.2163953243 : ℝ) ≤ 4 * log ((27/8) : ℝ) := by nlinarith [hA.1]
-  have hT3 : -2 * (0.08157998699242382 : ℝ) ≤ -2 * log ((217/200) : ℝ) := by nlinarith [hM.2]
-  have hd1 : (0.08157998699242277 : ℝ) / ((417/200) : ℝ) ≤ log ((217/200) : ℝ) / ((417/200) : ℝ) :=
-    div_le_div_of_nonneg_right hM.1 (by norm_num)
-  have hT4 : (446/100) * (0.08157998699242277 / ((417/200) : ℝ)) ≤ (446/100) * (log ((217/200) : ℝ) / ((417/200) : ℝ)) :=
-    mul_le_mul_of_nonneg_left hd1 (by norm_num : (0 : ℝ) ≤ 446/100)
-  have hT5 : -(2.24278880301622662 : ℝ) ≤ -log (9419564/1000000) := by nlinarith [hd.1]
-  have hnum : (3.03501010873660769730 : ℝ) ≤ 3.44741441346404411 * 0.11628156924889394667 + 4 * 1.2163953243 + -2 * 0.08157998699242382 +
-      (446/100) * (0.08157998699242277 / (417/200)) + -2.24278880301622662 := by norm_num
-  linarith [hT1, hT2, hT3, hT4, hT5, hnum]
-
-/-- `B` coefficient of half `2`: an upper bound for `F'` at the midpoint `19/8`. -/
-private theorem ker_B_2 :
-    log (1024 / (3259169144/100000000)) * (log ((19/8 + 2) / 3) / (19/8 + 1)) / (1 - sigma 3 5 4) +
-        4 / (19/8 + 1) + 2 / (346/100 - 19/8) +
-        (446/100) * (-1 / ((346/100 - 19/8) * (446/100 - 19/8)) +
-          log (346/100 - 19/8) / (446/100 - 19/8) ^ 2) ≤ (1.60596311663759488819 : ℝ) := by
-  have hc := log_c_bounds
-  have hL := log_35_24_bounds
-  have hM := log_217_200_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKlo : (0.828306575 : ℝ) ≤ (1 : ℝ) - sigma 3 5 4 := by
-    linarith [sigma_3_5_4_bounds_exact.2]
-  rw [show ((19/8 : ℝ) + 1) = (27/8) by norm_num,
-      show (((19/8 : ℝ) + 2) / 3) = (35/24 : ℝ) by norm_num,
-      show (346/100 - 19/8 : ℝ) = (217/200) by norm_num,
-      show (446/100 - 19/8 : ℝ) = (417/200) by norm_num]
-  have hXpos : (0 : ℝ) ≤ log (35/24 : ℝ) / ((27/8) : ℝ) :=
-    div_nonneg (le_trans (by norm_num) hL.1) (by norm_num)
-  have hnum1 : log (1024 / (3259169144/100000000)) * (log (35/24 : ℝ) / ((27/8) : ℝ)) ≤
-      (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) := by
-    have a1 : log (1024 / (3259169144/100000000)) * (log (35/24 : ℝ) / ((27/8) : ℝ)) ≤
-        (3.44741441351404412 : ℝ) * (log (35/24 : ℝ) / ((27/8) : ℝ)) := mul_le_mul_of_nonneg_right hc.2 hXpos
-    have a2 : (3.44741441351404412 : ℝ) * (log (35/24 : ℝ) / ((27/8) : ℝ)) ≤ (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) :=
-      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hL.2 (by norm_num)) (by norm_num)
-    linarith [a1, a2]
-  have hT1 : log (1024 / (3259169144/100000000)) * (log (35/24 : ℝ) / ((27/8) : ℝ)) /
-        (1 - sigma 3 5 4) ≤ (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) / (0.828306575 : ℝ) := by
-    have h1 : log (1024 / (3259169144/100000000)) * (log (35/24 : ℝ) / ((27/8) : ℝ)) /
-          (1 - sigma 3 5 4) ≤ (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) / (1 - sigma 3 5 4) :=
-      div_le_div_of_nonneg_right hnum1 hK.le
-    have h2 : (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) / (1 - sigma 3 5 4) ≤
-        (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) / (0.828306575 : ℝ) := by
-      rw [div_le_div_iff₀ hK (by norm_num)]
-      exact mul_le_mul_of_nonneg_left hKlo (by norm_num)
-    exact le_trans h1 h2
-  have hT2 : (446/100) * (-1 / (((217/200) : ℝ) * ((417/200) : ℝ)) + log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 2) ≤
-      (446/100) * (-1 / (((217/200) : ℝ) * ((417/200) : ℝ)) + (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 2) := by
-    have s : log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 2 ≤ (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 2 :=
-      div_le_div_of_nonneg_right hM.2 (by norm_num)
-    have t2 : (446/100) * (-1 / (((217/200) : ℝ) * ((417/200) : ℝ)) + log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 2) ≤
-        (446/100) * (-1 / (((217/200) : ℝ) * ((417/200) : ℝ)) + (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 2) :=
-      mul_le_mul_of_nonneg_left (by linarith [s]) (by norm_num : (0 : ℝ) ≤ 446/100)
-    exact t2
-  have hnum : (3.44741441351404412 : ℝ) * (0.3772942311533351 / ((27/8) : ℝ)) / (0.828306575 : ℝ) + 4 / ((27/8) : ℝ) + 2 / ((217/200) : ℝ) +
-      (446/100) * (-1 / (((217/200) : ℝ) * ((417/200) : ℝ)) + (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 2) ≤ (1.60596311663759488819 : ℝ) := by
-    norm_num
-  linarith [hT1, hT2, hnum]
-
-/-- `C` coefficient of half `2`: a lower bound for the second derivative of `F`, halved, at the midpoint `19/8`. -/
-private theorem ker_C_2 : (-1.06807814121618039733 : ℝ) ≤
-    (log (1024 / (3259169144/100000000)) *
-          ((1 / (19/8 + 2) * (19/8 + 1) - log ((19/8 + 2) / 3)) / (19/8 + 1) ^ 2) /
-          (1 - sigma 3 5 4) -
-        4 / (19/8 + 1) ^ 2 + 2 / (346/100 - 19/8) ^ 2 +
-        (446/100) * (-1 / ((346/100 - 19/8) ^ 2 * (446/100 - 19/8)) -
-          2 / ((346/100 - 19/8) * (446/100 - 19/8) ^ 2) +
-          2 * log (346/100 - 19/8) / (446/100 - 19/8) ^ 3)) / 2 := by
-  have hc := log_c_bounds
-  have hL := log_35_24_bounds
-  have hM := log_217_200_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKhi : (1 : ℝ) - sigma 3 5 4 ≤ (0.828306585 : ℝ) := by
-    linarith [sigma_3_5_4_bounds_exact.1]
-  rw [show (((19/8 : ℝ) + 2) / 3) = (35/24 : ℝ) by norm_num,
-      show ((19/8 : ℝ) + 1) = (27/8) by norm_num,
-      show ((19/8 : ℝ) + 2) = (35/8) by norm_num,
-      show (346/100 - 19/8 : ℝ) = (217/200) by norm_num,
-      show (446/100 - 19/8 : ℝ) = (417/200) by norm_num]
-  have hcKpos : (0 : ℝ) ≤ log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) :=
-    div_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1) hK.le
-  have hcKge : (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) := by
-    rw [div_le_div_iff₀ (by norm_num) hK]
-    exact mul_le_mul hc.1 hKhi (le_of_lt hK) (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1)
-  have hS2pos : (0 : ℝ) ≤ ((1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ)) / ((27/8) : ℝ) ^ 2) := by
-    have h : (0 : ℝ) ≤ 1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ) := by
-      have e : (1 / (35/8) * (27/8) : ℝ) = (27/8) / (35/8) := by ring
-      rw [e]
-      have hq : ((27/8) : ℝ) / (35/8) = (27/35 : ℝ) := by norm_num
-      rw [hq]
-      linarith
-    exact div_nonneg h (by norm_num)
-  have hS2 : ((1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ)) / ((27/8) : ℝ) ^ 2) ≤
-      ((1 / (35/8) * (27/8) - log (35/24 : ℝ)) / ((27/8) : ℝ) ^ 2) := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hL.2]
-  have hT1 : (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) * ((1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ)) / ((27/8) : ℝ) ^ 2) ≤
-      log (1024 / (3259169144/100000000)) *
-        ((1 / (35/8) * (27/8) - log (35/24 : ℝ)) / ((27/8) : ℝ) ^ 2) / (1 - sigma 3 5 4) := by
-    have e : log (1024 / (3259169144/100000000)) *
-          ((1 / (35/8) * (27/8) - log (35/24 : ℝ)) / ((27/8) : ℝ) ^ 2) / (1 - sigma 3 5 4) =
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-          ((1 / (35/8) * (27/8) - log (35/24 : ℝ)) / ((27/8) : ℝ) ^ 2) := by ring
-    rw [e]
-    calc (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) * ((1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ)) / ((27/8) : ℝ) ^ 2)
-        ≤ (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-            ((1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ)) / ((27/8) : ℝ) ^ 2) :=
-          mul_le_mul_of_nonneg_right hcKge hS2pos
-      _ ≤ (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-            ((1 / (35/8) * (27/8) - log (35/24 : ℝ)) / ((27/8) : ℝ) ^ 2) :=
-          mul_le_mul_of_nonneg_left hS2 hcKpos
-  have hs2 : 2 * (0.08157998699242277 : ℝ) / ((417/200) : ℝ) ^ 3 ≤ 2 * log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 3 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hM.1]
-  have hT2 : (446/100) * (-1 / (((217/200) : ℝ) ^ 2 * ((417/200) : ℝ)) -
-        2 / (((217/200) : ℝ) * ((417/200) : ℝ) ^ 2) + 2 * (0.08157998699242277 : ℝ) / ((417/200) : ℝ) ^ 3) ≤
-      (446/100) * (-1 / (((217/200) : ℝ) ^ 2 * ((417/200) : ℝ)) -
-        2 / (((217/200) : ℝ) * ((417/200) : ℝ) ^ 2) + 2 * log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 3) :=
-    mul_le_mul_of_nonneg_left (by linarith [hs2]) (by norm_num : (0 : ℝ) ≤ 446/100)
-  have hnum : (-1.06807814121618039733 : ℝ) ≤ ((3.44741441346404411 : ℝ) / (0.828306585 : ℝ) *
-        ((1 / (35/8) * (27/8) - (0.3772942311533351 : ℝ)) / ((27/8) : ℝ) ^ 2) - 4 / ((27/8) : ℝ) ^ 2 + 2 / ((217/200) : ℝ) ^ 2 +
-        (446/100) * (-1 / (((217/200) : ℝ) ^ 2 * ((417/200) : ℝ)) - 2 / (((217/200) : ℝ) * ((417/200) : ℝ) ^ 2) +
-          2 * (0.08157998699242277 : ℝ) / ((417/200) : ℝ) ^ 3)) / 2 := by norm_num
-  linarith [hT1, hT2, hnum]
-
-/-- `D` coefficient of half `2`: an upper bound for the third derivative of `F`, divided by six, at the midpoint `19/8`. -/
-private theorem ker_D_2 :
-    (log (1024 / (3259169144/100000000)) *
-          (1 / ((19/8 + 2) ^ 2 * (19/8 + 1) ^ 2) - 3 / ((19/8 + 2) * (19/8 + 1) ^ 2) +
-            2 * log ((19/8 + 2) / 3) / (19/8 + 1) ^ 3) / (1 - sigma 3 5 4) +
-        8 / (19/8 + 1) ^ 3 + 4 / (346/100 - 19/8) ^ 3 +
-        (446/100) * (-2 / ((346/100 - 19/8) ^ 3 * (446/100 - 19/8)) -
-          3 / ((346/100 - 19/8) ^ 2 * (446/100 - 19/8) ^ 2) -
-          6 / ((346/100 - 19/8) * (446/100 - 19/8) ^ 3) +
-          6 * log (346/100 - 19/8) / (446/100 - 19/8) ^ 4)) / 6 ≤ (-0.89657932615463059899 : ℝ) := by
-  have hc := log_c_bounds
-  have hL := log_35_24_bounds
-  have hM := log_217_200_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKhi : (1 : ℝ) - sigma 3 5 4 ≤ (0.828306585 : ℝ) := by
-    linarith [sigma_3_5_4_bounds_exact.1]
-  rw [show (((19/8 : ℝ) + 2) / 3) = (35/24 : ℝ) by norm_num,
-      show ((19/8 : ℝ) + 1) = (27/8) by norm_num,
-      show ((19/8 : ℝ) + 2) = (35/8) by norm_num,
-      show (346/100 - 19/8 : ℝ) = (217/200) by norm_num,
-      show (446/100 - 19/8 : ℝ) = (417/200) by norm_num]
-  have hcKpos : (0 : ℝ) ≤ log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) :=
-    div_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1) hK.le
-  have hcKge : (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) := by
-    rw [div_le_div_iff₀ (by norm_num) hK]
-    exact mul_le_mul hc.1 hKhi (le_of_lt hK) (le_trans (by norm_num : (0 : ℝ) ≤ 3.44741441346404411) hc.1)
-  have hs3 : 2 * log (35/24 : ℝ) / ((27/8) : ℝ) ^ 3 ≤ 2 * (0.3772942311533351 : ℝ) / ((27/8) : ℝ) ^ 3 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hL.2]
-  have hS3 : (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-        2 * log (35/24 : ℝ) / ((27/8) : ℝ) ^ 3) ≤
-      (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-        2 * (0.3772942311533351 : ℝ) / ((27/8) : ℝ) ^ 3) := by linarith [hs3]
-  have hS3neg : (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-      2 * (0.3772942311533351 : ℝ) / ((27/8) : ℝ) ^ 3) ≤ 0 := by norm_num
-  have hT1 : log (1024 / (3259169144/100000000)) *
-        (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-          2 * log (35/24 : ℝ) / ((27/8) : ℝ) ^ 3) / (1 - sigma 3 5 4) ≤
-      (3.44741441346404411 : ℝ) / (0.828306585 : ℝ) *
-        (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-          2 * (0.3772942311533351 : ℝ) / ((27/8) : ℝ) ^ 3) := by
-    have e : log (1024 / (3259169144/100000000)) *
-          (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-            2 * log (35/24 : ℝ) / ((27/8) : ℝ) ^ 3) / (1 - sigma 3 5 4) =
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-          (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-            2 * log (35/24 : ℝ) / ((27/8) : ℝ) ^ 3) := by ring
-    rw [e]
-    refine le_trans (mul_le_mul_of_nonneg_left hS3 hcKpos) ?_
-    exact mul_le_mul_of_nonpos_right hcKge hS3neg
-  have hs4 : 6 * log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 4 ≤ 6 * (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 4 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    linarith [hM.2]
-  have hT2 : (446/100) * (-2 / (((217/200) : ℝ) ^ 3 * ((417/200) : ℝ)) -
-        3 / (((217/200) : ℝ) ^ 2 * ((417/200) : ℝ) ^ 2) - 6 / (((217/200) : ℝ) * ((417/200) : ℝ) ^ 3) +
-        6 * log ((217/200) : ℝ) / ((417/200) : ℝ) ^ 4) ≤
-      (446/100) * (-2 / (((217/200) : ℝ) ^ 3 * ((417/200) : ℝ)) -
-        3 / (((217/200) : ℝ) ^ 2 * ((417/200) : ℝ) ^ 2) - 6 / (((217/200) : ℝ) * ((417/200) : ℝ) ^ 3) +
-        6 * (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 4) :=
-    mul_le_mul_of_nonneg_left (by linarith [hs4]) (by norm_num : (0 : ℝ) ≤ 446/100)
-  have hnum : ((3.44741441346404411 : ℝ) / (0.828306585 : ℝ) *
-        (1 / (((35/8) : ℝ) ^ 2 * (27/8) ^ 2) - 3 / (((35/8) : ℝ) * (27/8) ^ 2) +
-          2 * (0.3772942311533351 : ℝ) / ((27/8) : ℝ) ^ 3) + 8 / ((27/8) : ℝ) ^ 3 + 4 / ((217/200) : ℝ) ^ 3 +
-        (446/100) * (-2 / (((217/200) : ℝ) ^ 3 * ((417/200) : ℝ)) - 3 / (((217/200) : ℝ) ^ 2 * ((417/200) : ℝ) ^ 2) -
-          6 / (((217/200) : ℝ) * ((417/200) : ℝ) ^ 3) + 6 * (0.08157998699242382 : ℝ) / ((417/200) : ℝ) ^ 4)) / 6 ≤ (-0.89657932615463059899 : ℝ) := by
-    norm_num
-  linarith [hT1, hT2, hnum]
+  exact le_trans hstep hmono
 
 
-/-- A crude lower bound for the fourth derivative of the reduced kernel on the panel. -/
-private theorem ker_F4_lower {t : ℝ} (ht : t ∈ Icc (23/10) (12/5)) :
-    (-35 : ℝ) ≤
-      log (1024 / (3259169144/100000000)) *
-          (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-            3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-            6 * log ((t + 2) / 3) / (t + 1) ^ 4) / (1 - sigma 3 5 4) -
-        24 / (t + 1) ^ 4 + 12 / (346/100 - t) ^ 4 +
-        (446/100) * (-6 / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4) +
-          24 * log (346/100 - t) / (446/100 - t) ^ 5) := by
-  have ht1 : (1 : ℝ) < t := by linarith [ht.1]
-  have hu : (0 : ℝ) < 346/100 - t := by linarith [ht.2]
-  have hw : (0 : ℝ) < 446/100 - t := by linarith [ht.2]
-  have h1 : (0 : ℝ) < t + 1 := by linarith [ht.1]
-  have h2 : (0 : ℝ) < t + 2 := by linarith [ht.1, ht.2]
-  have hu1 : (1.06 : ℝ) ≤ 346/100 - t := by linarith [ht.1, ht.2]
-  have hw1 : (2.06 : ℝ) ≤ 446/100 - t := by linarith [ht.1, ht.2]
-  have hc := log_c_bounds
-  have hK : 0 < (1 : ℝ) - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  have hKlo : (0.8283065 : ℝ) ≤ (1 : ℝ) - sigma 3 5 4 := by
-    linarith [sigma_3_5_4_bounds_exact.2]
-  have hcK : log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) ≤ 4.1621 := by
-    rw [div_le_iff₀ hK]
-    have h3 : (3.44741441351404412 : ℝ) ≤ 4.1621 * 0.8283065 := by norm_num
-    have hmul : (4.1621 : ℝ) * 0.8283065 ≤ 4.1621 * (1 - sigma 3 5 4) :=
-      mul_le_mul_of_nonneg_left hKlo (by norm_num : (0 : ℝ) ≤ 4.1621)
-    linarith [hc.2, h3, hmul]
-  have hcKpos : (0 : ℝ) ≤ log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4) :=
-    div_nonneg (le_trans (by norm_num) hc.1) hK.le
-  have hlog2 : log ((t + 2) / 3) ≤ 0.4667 := by
-    have hle : log ((t + 2) / 3) ≤ (t + 2) / 3 - 1 :=
-      Real.log_le_sub_one_of_pos (by linarith [ht.1, ht.2])
-    linarith [hle, ht.1, ht.2]
-  -- denominator lower bounds
-  have hD1 : (4.3 : ℝ) ^ 3 * 3.3 ^ 2 ≤ (t + 2) ^ 3 * (t + 1) ^ 2 := by
-    refine mul_le_mul ?_ ?_ (by norm_num) (pow_nonneg (by linarith [ht.1, ht.2]) 3)
-    · exact pow_le_pow_left₀ (by norm_num) (by linarith [ht.1, ht.2]) 3
-    · exact pow_le_pow_left₀ (by norm_num) (by linarith [ht.1, ht.2]) 2
-  have hD2 : (4.3 : ℝ) ^ 2 * 3.3 ^ 3 ≤ (t + 2) ^ 2 * (t + 1) ^ 3 := by
-    refine mul_le_mul ?_ ?_ (by norm_num) (pow_nonneg (by linarith [ht.1, ht.2]) 2)
-    · exact pow_le_pow_left₀ (by norm_num) (by linarith [ht.1, ht.2]) 2
-    · exact pow_le_pow_left₀ (by norm_num) (by linarith [ht.1, ht.2]) 3
-  have hP1 : (0 : ℝ) < (t + 2) ^ 3 * (t + 1) ^ 2 := mul_pos (pow_pos h2 3) (pow_pos h1 2)
-  have hP2 : (0 : ℝ) < (t + 2) ^ 2 * (t + 1) ^ 3 := mul_pos (pow_pos h2 2) (pow_pos h1 3)
-  have hQ1 : (0 : ℝ) < (4.3 : ℝ) ^ 3 * 3.3 ^ 2 := by norm_num
-  have hQ2 : (0 : ℝ) < (4.3 : ℝ) ^ 2 * 3.3 ^ 3 := by norm_num
-  have hA : 2 / ((t + 2) ^ 3 * (t + 1) ^ 2) ≤ (0.00231 : ℝ) := by
-    rw [div_le_iff₀ hP1]
-    have hnum : (2 : ℝ) ≤ 0.00231 * ((4.3 : ℝ) ^ 3 * 3.3 ^ 2) := by norm_num
-    have hmul := mul_le_mul_of_nonneg_left hD1 (by norm_num : (0:ℝ) ≤ 0.00231)
-    linarith [hnum, hmul]
-  have hB : 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) ≤ (0.00301 : ℝ) := by
-    rw [div_le_iff₀ hP2]
-    have hnum : (2 : ℝ) ≤ 0.00301 * ((4.3 : ℝ) ^ 2 * 3.3 ^ 3) := by norm_num
-    have hmul := mul_le_mul_of_nonneg_left hD2 (by norm_num : (0:ℝ) ≤ 0.00301)
-    linarith [hnum, hmul]
-  have hD4 : (3.3 : ℝ) ^ 4 ≤ (t + 1) ^ 4 :=
-    pow_le_pow_left₀ (by norm_num) (by linarith [ht.1, ht.2]) 4
-  have hP4 : (0 : ℝ) < (t + 1) ^ 4 := pow_pos h1 4
-  have hE : 6 * log ((t + 2) / 3) / (t + 1) ^ 4 ≤ (0.0237 : ℝ) := by
-    rw [div_le_iff₀ hP4]
-    have h6 : 6 * log ((t + 2) / 3) ≤ 6 * (0.4667 : ℝ) := by linarith [hlog2]
-    have hmul : (6 : ℝ) * 0.4667 ≤ 0.0237 * (3.3 : ℝ) ^ 4 := by norm_num
-    have hmul2 : (0.0237 : ℝ) * (3.3 : ℝ) ^ 4 ≤ 0.0237 * (t + 1) ^ 4 :=
-      mul_le_mul_of_nonneg_left hD4 (by norm_num : (0 : ℝ) ≤ 0.0237)
-    linarith [h6, hmul, hmul2]
-  have hS4 : (-0.096 : ℝ) ≤ -2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-      3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-      6 * log ((t + 2) / 3) / (t + 1) ^ 4 := by
-    have hA' : (-2) / ((t + 2) ^ 3 * (t + 1) ^ 2) ≥ -(0.00231 : ℝ) := by
-      rw [neg_div]
-      linarith [hA]
-    have hB' : (-2) / ((t + 2) ^ 2 * (t + 1) ^ 3) ≥ -(0.00301 : ℝ) := by
-      rw [neg_div]
-      linarith [hB]
-    have hs1 : (0 : ℝ) ≤ 3 / ((t + 2) ^ 2 * (t + 1) ^ 2) :=
-      div_nonneg (by norm_num) (mul_nonneg (pow_nonneg h2.le 2) (pow_nonneg h1.le 2))
-    have hs2 : (0 : ℝ) ≤ 8 / ((t + 2) * (t + 1) ^ 3) :=
-      div_nonneg (by norm_num) (mul_nonneg h2.le (pow_nonneg h1.le 3))
-    have hC1 : (-2) / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) ≥
-        -(0.00532 : ℝ) := by linarith [hA', hB']
-    have hC2 : (0 : ℝ) ≤ 3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) := by
-      linarith [hs1, hs2]
-    linarith [hC1, hC2, hE]
-  have hsig : (-0.4 : ℝ) ≤ log (1024 / (3259169144/100000000)) *
-      (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-        3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-        6 * log ((t + 2) / 3) / (t + 1) ^ 4) / (1 - sigma 3 5 4) := by
-    have heq : log (1024 / (3259169144/100000000)) *
-        (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-          3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-          6 * log ((t + 2) / 3) / (t + 1) ^ 4) / (1 - sigma 3 5 4) =
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-          (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-            3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-            6 * log ((t + 2) / 3) / (t + 1) ^ 4) := by
+/-- The numerator `(t+1)/(t+2) - log ((t+2)/3)` is antitone on `[1,∞)`, so its `b`-endpoint value
+bounds `sigma0''/2` from below on all of `[a,b]`. -/
+private theorem sigma0_numer_b_le {s b : ℝ} (hs1 : (1 : ℝ) ≤ s) (hsb : s ≤ b) :
+    (1 / (b + 2) * (b + 1) - log ((b + 2) / 3)) ≤
+      (1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) := by
+  have hs2 : (0 : ℝ) < s + 2 := by linarith
+  have hb2 : (0 : ℝ) < b + 2 := by linarith
+  have hinv : log ((b + 2) / (s + 2)) = -log ((s + 2) / (b + 2)) := by
+    rw [← Real.log_inv]
+    congr 1
+    field_simp
+  have hlog1 : log ((s + 2) / (b + 2)) ≤ (s + 2) / (b + 2) - 1 :=
+    Real.log_le_sub_one_of_pos (div_pos hs2 hb2)
+  have hstep : (b - s) / ((b + 2) * (s + 2)) ≤ log ((b + 2) / (s + 2)) := by
+    rw [hinv]
+    have hbs : (0 : ℝ) ≤ b - s := by linarith
+    have hle : (b - s) / ((b + 2) * (s + 2)) ≤ (b - s) / (b + 2) := by
+      rw [div_le_div_iff₀ (by positivity) hb2]
+      have h1 : (0 : ℝ) ≤ (b - s) * (b + 2) := mul_nonneg hbs hb2.le
+      have h2 : (0 : ℝ) ≤ s + 1 := by linarith
+      nlinarith [mul_nonneg h1 h2]
+    have h2 : 1 - (s + 2) / (b + 2) = (b - s) / (b + 2) := by
+      field_simp
       ring
-    rw [heq]
-    have hstep : (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) * (-0.096) ≤
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) *
-          (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-            3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-            6 * log ((t + 2) / 3) / (t + 1) ^ 4) :=
-      mul_le_mul_of_nonneg_left hS4 hcKpos
-    have hstep2 : (4.1621 : ℝ) * (-0.096) ≤
-        (log (1024 / (3259169144/100000000)) / (1 - sigma 3 5 4)) * (-0.096) :=
-      mul_le_mul_of_nonpos_right hcK (by norm_num : (-0.096 : ℝ) ≤ 0)
-    have hnum : (-0.4 : ℝ) ≤ (4.1621 : ℝ) * (-0.096) := by norm_num
-    exact le_trans hnum (le_trans hstep2 hstep)
-  have hB24 : (-0.203 : ℝ) ≤ -(24 / (t + 1) ^ 4) := by
-    have hbase : 24 / (t + 1) ^ 4 ≤ (0.203 : ℝ) := by
-      rw [div_le_iff₀ hP4]
-      have hnum : (24 : ℝ) ≤ 0.203 * (3.3 : ℝ) ^ 4 := by norm_num
-      have hm := mul_le_mul_of_nonneg_left hD4 (by norm_num : (0:ℝ) ≤ 0.203)
-      linarith [hnum, hm]
-    linarith [hbase]
-  have hC12 : (0 : ℝ) ≤ 12 / (346/100 - t) ^ 4 :=
-    div_nonneg (by norm_num) (pow_nonneg hu.le 4)
-  have hlogu : (0 : ℝ) ≤ log (346/100 - t) := by
-    apply Real.log_nonneg
-    linarith [ht.1, ht.2]
-  have hD24 : (0 : ℝ) ≤ 24 * log (346/100 - t) / (446/100 - t) ^ 5 :=
-    div_nonneg (mul_nonneg (by norm_num) hlogu) (pow_nonneg hw.le 5)
-  have hu4 : (1.06 : ℝ) ^ 4 ≤ (346/100 - t) ^ 4 :=
-    pow_le_pow_left₀ (by norm_num) hu1 4
-  have hu3 : (1.06 : ℝ) ^ 3 ≤ (346/100 - t) ^ 3 :=
-    pow_le_pow_left₀ (by norm_num) hu1 3
-  have hu2 : (1.06 : ℝ) ^ 2 ≤ (346/100 - t) ^ 2 :=
-    pow_le_pow_left₀ (by norm_num) hu1 2
-  have hw4 : (2.06 : ℝ) ^ 4 ≤ (446/100 - t) ^ 4 :=
-    pow_le_pow_left₀ (by norm_num) hw1 4
-  have hw3 : (2.06 : ℝ) ^ 3 ≤ (446/100 - t) ^ 3 :=
-    pow_le_pow_left₀ (by norm_num) hw1 3
-  have hw2 : (2.06 : ℝ) ^ 2 ≤ (446/100 - t) ^ 2 :=
-    pow_le_pow_left₀ (by norm_num) hw1 2
-  have hdA : (1.06 : ℝ) ^ 4 * 2.06 ≤ (346/100 - t) ^ 4 * (446/100 - t) :=
-    mul_le_mul hu4 hw1 (by norm_num) (pow_nonneg hu.le 4)
-  have hdB : (1.06 : ℝ) ^ 3 * 2.06 ^ 2 ≤ (346/100 - t) ^ 3 * (446/100 - t) ^ 2 :=
-    mul_le_mul hu3 hw2 (by norm_num) (pow_nonneg hu.le 3)
-  have hdC : (1.06 : ℝ) ^ 2 * 2.06 ^ 3 ≤ (346/100 - t) ^ 2 * (446/100 - t) ^ 3 :=
-    mul_le_mul hu2 hw3 (by norm_num) (pow_nonneg hu.le 2)
-  have hdD : (1.06 : ℝ) * 2.06 ^ 4 ≤ (346/100 - t) * (446/100 - t) ^ 4 :=
-    mul_le_mul hu1 hw4 (by norm_num) hu.le
-  have hPA : (0 : ℝ) < (346/100 - t) ^ 4 * (446/100 - t) := mul_pos (pow_pos hu 4) hw
-  have hPB : (0 : ℝ) < (346/100 - t) ^ 3 * (446/100 - t) ^ 2 :=
-    mul_pos (pow_pos hu 3) (pow_pos hw 2)
-  have hPC : (0 : ℝ) < (346/100 - t) ^ 2 * (446/100 - t) ^ 3 :=
-    mul_pos (pow_pos hu 2) (pow_pos hw 3)
-  have hPD : (0 : ℝ) < (346/100 - t) * (446/100 - t) ^ 4 := mul_pos hu (pow_pos hw 4)
-  have hQA : (0 : ℝ) < (1.06 : ℝ) ^ 4 * 2.06 := by norm_num
-  have hQB : (0 : ℝ) < (1.06 : ℝ) ^ 3 * 2.06 ^ 2 := by norm_num
-  have hQC : (0 : ℝ) < (1.06 : ℝ) ^ 2 * 2.06 ^ 3 := by norm_num
-  have hQD : (0 : ℝ) < (1.06 : ℝ) * 2.06 ^ 4 := by norm_num
-  have hn1 : (-6) / ((346/100 - t) ^ 4 * (446/100 - t)) ≥
-      (-6) / ((1.06 : ℝ) ^ 4 * 2.06) := by
-    have hbase : 6 / ((346/100 - t) ^ 4 * (446/100 - t)) ≤ 6 / ((1.06 : ℝ) ^ 4 * 2.06) := by
-      rw [div_le_div_iff₀ hPA hQA]
-      linarith [hdA]
-    have hneg := neg_le_neg hbase
-    simpa only [neg_div, ge_iff_le] using hneg
-  have hn2 : (-8) / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) ≥
-      (-8) / ((1.06 : ℝ) ^ 3 * 2.06 ^ 2) := by
-    have hbase : 8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) ≤ 8 / ((1.06 : ℝ) ^ 3 * 2.06 ^ 2) := by
-      rw [div_le_div_iff₀ hPB hQB]
-      linarith [hdB]
-    have hneg := neg_le_neg hbase
-    simpa only [neg_div, ge_iff_le] using hneg
-  have hn3 : (-12) / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) ≥
-      (-12) / ((1.06 : ℝ) ^ 2 * 2.06 ^ 3) := by
-    have hbase : 12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) ≤ 12 / ((1.06 : ℝ) ^ 2 * 2.06 ^ 3) := by
-      rw [div_le_div_iff₀ hPC hQC]
-      linarith [hdC]
-    have hneg := neg_le_neg hbase
-    simpa only [neg_div, ge_iff_le] using hneg
-  have hn4 : (-24) / ((346/100 - t) * (446/100 - t) ^ 4) ≥
-      (-24) / ((1.06 : ℝ) * 2.06 ^ 4) := by
-    have hbase : 24 / ((346/100 - t) * (446/100 - t) ^ 4) ≤ 24 / ((1.06 : ℝ) * 2.06 ^ 4) := by
-      rw [div_le_div_iff₀ hPD hQD]
-      linarith [hdD]
-    have hneg := neg_le_neg hbase
-    simpa only [neg_div, ge_iff_le] using hneg
-  have hnum1 : (-6) / ((1.06 : ℝ) ^ 4 * 2.06) ≥ (-2.308 : ℝ) := by norm_num
-  have hnum2 : (-8) / ((1.06 : ℝ) ^ 3 * 2.06 ^ 2) ≥ (-1.583 : ℝ) := by norm_num
-  have hnum3 : (-12) / ((1.06 : ℝ) ^ 2 * 2.06 ^ 3) ≥ (-1.222 : ℝ) := by norm_num
-  have hnum4 : (-24) / ((1.06 : ℝ) * 2.06 ^ 4) ≥ (-1.258 : ℝ) := by norm_num
-  have h1' : (-2.308 : ℝ) ≤ (-6) / ((346/100 - t) ^ 4 * (446/100 - t)) := le_trans hnum1 hn1
-  have h2' : (-1.583 : ℝ) ≤ (-8) / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) := le_trans hnum2 hn2
-  have h3' : (-1.222 : ℝ) ≤ (-12) / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) := le_trans hnum3 hn3
-  have h4' : (-1.258 : ℝ) ≤ (-24) / ((346/100 - t) * (446/100 - t) ^ 4) := le_trans hnum4 hn4
-  have hs : (-6) / ((346/100 - t) ^ 4 * (446/100 - t)) -
-        8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-        12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-        24 / ((346/100 - t) * (446/100 - t) ^ 4) ≥ (-6.371 : ℝ) := by
-    have e : (-6) / ((346/100 - t) ^ 4 * (446/100 - t)) -
-        8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-        12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-        24 / ((346/100 - t) * (446/100 - t) ^ 4) =
-        (-6) / ((346/100 - t) ^ 4 * (446/100 - t)) +
-        (-8) / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) +
-        (-12) / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) +
-        (-24) / ((346/100 - t) * (446/100 - t) ^ 4) := by
-      simp only [sub_eq_add_neg, neg_div]
-    rw [e]
-    have s1 := add_le_add h1' h2'
-    have s2 := add_le_add s1 h3'
-    have s3 := add_le_add s2 h4'
-    refine le_trans ?_ s3
-    norm_num
-  have hnum0 : (-(28.5 : ℝ)) ≤ (446/100 : ℝ) * (-6.371) + 0 := by norm_num
-  have hDsum : (446/100) * (-6 / ((346/100 - t) ^ 4 * (446/100 - t)) -
-        8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-        12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-        24 / ((346/100 - t) * (446/100 - t) ^ 4) +
-        24 * log (346/100 - t) / (446/100 - t) ^ 5) ≥ -(28.5 : ℝ) := by
-    have hsum : (446/100 : ℝ) * (-6.371) ≤
-        (446/100) * ((-6) / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4)) :=
-      mul_le_mul_of_nonneg_left hs (by norm_num : (0:ℝ) ≤ 446/100)
-    have h24 : (0:ℝ) ≤ (446/100) * (24 * log (346/100 - t) / (446/100 - t) ^ 5) :=
-      mul_nonneg (by norm_num) hD24
-    have hdecomp : (446/100) * ((-6) / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4) +
-          24 * log (346/100 - t) / (446/100 - t) ^ 5) =
-        (446/100) * ((-6) / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4)) +
-        (446/100) * (24 * log (346/100 - t) / (446/100 - t) ^ 5) := by ring
-    rw [hdecomp]
-    exact le_trans hnum0 (add_le_add hsum h24)
-  calc (-35 : ℝ) ≤ (-0.4) + (-0.203) + 0 + (-28.5) := by norm_num
-    _ ≤ ((log (1024 / (3259169144/100000000)) *
-          (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-            3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-            6 * log ((t + 2) / 3) / (t + 1) ^ 4) / (1 - sigma 3 5 4)) + (-(24 / (t + 1) ^ 4))) +
-          (12 / (346/100 - t) ^ 4) + ((446/100) * (-6 / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4) +
-          24 * log (346/100 - t) / (446/100 - t) ^ 5)) :=
-      add_le_add (add_le_add (add_le_add hsig hB24) hC12) hDsum
-    _ = log (1024 / (3259169144/100000000)) *
-          (-2 / ((t + 2) ^ 3 * (t + 1) ^ 2) - 2 / ((t + 2) ^ 2 * (t + 1) ^ 3) +
-            3 / ((t + 2) ^ 2 * (t + 1) ^ 2) + 8 / ((t + 2) * (t + 1) ^ 3) -
-            6 * log ((t + 2) / 3) / (t + 1) ^ 4) / (1 - sigma 3 5 4) -
-        24 / (t + 1) ^ 4 + 12 / (346/100 - t) ^ 4 +
-        (446/100) * (-6 / ((346/100 - t) ^ 4 * (446/100 - t)) -
-          8 / ((346/100 - t) ^ 3 * (446/100 - t) ^ 2) -
-          12 / ((346/100 - t) ^ 2 * (446/100 - t) ^ 3) -
-          24 / ((346/100 - t) * (446/100 - t) ^ 4) +
-          24 * log (346/100 - t) / (446/100 - t) ^ 5) := by ring
-
-open LeanLab.ChenDoubleSieve.Wu04Functional (Xi2 tableParams alpha ind)
-
-set_option maxHeartbeats 800000 in
-private theorem tableKernel_two_eq {t : ℝ} (ht : t ∈ Icc (23/10) (12/5)) :
-    tableKernel 2 t = (log (1024 / (3259169144/100000000)) * sigma0 t + 4 * log (t + 1) -
-      2 * log (346/100 - t) + (446/100) * (log (346/100 - t) / (446/100 - t)) -
-      log (9419564/1000000)) / (5 * t) := by
-  have ht1 : (0 : ℝ) < t := by linarith [ht.1]
-  have hu : (0 : ℝ) < 173/50 - t := by linarith [ht.2]
-  have hw2 : (0 : ℝ) < 223/50 - t := by linarith [ht.2]
-  have h1p : (0 : ℝ) < t + 1 := by linarith [ht.1]
-  have hind0 : ∀ a b : ℝ, (b < 23/10 ∨ 12/5 < a) → ind a b t = 0 := by
-    intro a b h
-    simp only [ind]
-    rw [if_neg]
-    intro hab
-    rcases h with h | h <;> linarith [ht.1, ht.2, hab.1, hab.2]
-  have hind1 : ∀ a b : ℝ, a ≤ 23/10 → 12/5 ≤ b → ind a b t = 1 := by
-    intro a b ha hb
-    simp only [ind]
-    rw [if_pos]
-    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
-  have e1 : log ((t + 1) / (7/5 * (173/50 - t))) = log (t + 1) - log (7/5) - log (173/50 - t) := by
-    rw [Real.log_div (ne_of_gt h1p) (ne_of_gt (mul_pos (by norm_num) hu)),
-      Real.log_mul (by norm_num) (ne_of_gt hu)]
+    linarith
+  have hdiff : (s + 1) / (s + 2) - (b + 1) / (b + 2) = (s - b) / ((s + 2) * (b + 2)) := by
+    field_simp
     ring
-  have e2 : log ((t + 1) ^ 2 / (48059/10000)) = 2 * log (t + 1) - log (48059/10000) := by
-    rw [Real.log_div (ne_of_gt (pow_pos h1p 2)) (by norm_num), Real.log_pow]
-    norm_num
-  have e3 : 2 * log (7/5) + log (48059/10000) = log (2354891/250000) := by
-    have hp : (2 : ℝ) * log (7/5) = log ((7/5) ^ 2) := by
-      rw [Real.log_pow]
+  have hneg : (s - b) / ((s + 2) * (b + 2)) = -((b - s) / ((b + 2) * (s + 2))) := by
+    field_simp
+    ring
+  have hlogdiff : log ((s + 2) / 3) - log ((b + 2) / 3) = -log ((b + 2) / (s + 2)) := by
+    have hsp : (0 : ℝ) < (s + 2) / 3 := by positivity
+    have hbp : (0 : ℝ) < (b + 2) / 3 := by positivity
+    rw [← Real.log_div hsp.ne' hbp.ne', hinv]
+    congr 1
+    field_simp
+  have e1 : (1 : ℝ) / (b + 2) * (b + 1) = (b + 1) / (b + 2) := by ring
+  have e2 : (1 : ℝ) / (s + 2) * (s + 1) = (s + 1) / (s + 2) := by ring
+  rw [e1, e2]
+  linarith [hstep, hdiff, hlogdiff, hneg]
+
+/-- The `(b+1)`-endpoint lower bound for `sigma0''` on `[a,b]` implies the pointwise one. -/
+private theorem sigma0_second_lower_b {a b C : ℝ} (ha : (1 : ℝ) ≤ a) (hab : a ≤ b)
+    (hX : 0 < 1 / (b + 2) * (b + 1) - log ((b + 2) / 3))
+    (hC : 2 * C ≤ ((1 / (b + 2) * (b + 1) - log ((b + 2) / 3)) / (b + 1) ^ 2) /
+      (1 - Wu04Integral.sigma 3 5 4)) :
+    ∀ s ∈ Set.Icc a b,
+      2 * C ≤ ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) := by
+  have hK : 0 < 1 - Wu04Integral.sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
+  intro s hs
+  have hs1 : (1 : ℝ) ≤ s := le_trans ha hs.1
+  have hNB := sigma0_numer_b_le hs1 hs.2
+  have hden : (0 : ℝ) < (b + 1) ^ 2 := by nlinarith [ha, hab]
+  have hden2 : (s + 1) ^ 2 ≤ (b + 1) ^ 2 := by nlinarith [hs.2, hs1]
+  have hstep : (1 / (b + 2) * (b + 1) - log ((b + 2) / 3)) / (b + 1) ^ 2 ≤
+      (1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2 := by
+    rw [div_le_div_iff₀ hden (by nlinarith [hs1])]
+    nlinarith [hNB, hX.le, hden2]
+  exact le_trans hC (div_le_div_of_nonneg_right hstep hK.le)
+
+/-- `sigma0 t / t` is interval integrable on any `[a,b]` with `1 < a`. -/
+private theorem sigma0_div_integrable {a b : ℝ} (ha : (1 : ℝ) < a) (hab : a ≤ b) :
+    IntervalIntegrable (fun t : ℝ => Wu04Integral.sigma0 t / t) volume a b := by
+  refine ContinuousOn.intervalIntegrable ?_
+  rw [uIcc_of_le hab]
+  refine ContinuousOn.div (continuousOn_sigma0_gen ha hab) continuousOn_id ?_
+  intro t ht
+  have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+  positivity
+
+
+/-- Two-sided bounds for `∫ log v/(v+1)` over `[a,b]` with `1 ≤ a`, from the geometric
+expansion of `1/(v+1)` at the midpoint. -/
+private theorem int_log_div_one_add_bdd {a b m : ℝ} (ha : (1 : ℝ) ≤ a) (hab : a ≤ b)
+    (hm : m = (a + b) / 2) (n : ℕ) :
+    (∫ v in a..b, log v / (v + 1)) ≤
+      (∑ k ∈ Finset.range n, (-1) ^ k / (m + 1) ^ (k + 1) *
+        (∫ v in a..b, log v * (v - m) ^ k)) +
+      (((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) * (∫ v in a..b, log v) ∧
+    (∑ k ∈ Finset.range n, (-1) ^ k / (m + 1) ^ (k + 1) *
+        (∫ v in a..b, log v * (v - m) ^ k)) -
+      (((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) * (∫ v in a..b, log v)
+      ≤ (∫ v in a..b, log v / (v + 1)) := by
+  have hM0 : (0 : ℝ) < m + 1 := by rw [hm]; linarith
+  have hrM : (b - a) / 2 < m + 1 := by rw [hm]; linarith
+  have hMrho : m + 1 - (b - a) / 2 = a + 1 := by rw [hm]; ring
+  have hmem : ∀ v ∈ Icc a b, (0 : ℝ) < v := by
+    intro v hv
+    linarith [hv.1, ha]
+  have hdist : ∀ v ∈ Icc a b, |v - m| ≤ (b - a) / 2 := by
+    intro v hv
+    rw [abs_le]
+    constructor <;> [linarith [hv.1, hm]; linarith [hv.2, hm]]
+  have htail : ∀ v ∈ Icc a b,
+      |1 / (v + 1) - ∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)| ≤
+        ((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1)) := by
+    intro v hv
+    have hlt : |v - m| < m + 1 := lt_of_le_of_lt (hdist v hv) hrM
+    have h := inv_series_remainder hM0 hlt n
+    have hvs : (m + 1) + (v - m) = v + 1 := by ring
+    rw [hvs] at h
+    refine le_trans h ?_
+    have hnum : |v - m| ^ n ≤ ((b - a) / 2) ^ n :=
+      pow_le_pow_left₀ (abs_nonneg _) (hdist v hv) n
+    have hD1 : (0 : ℝ) < (m + 1) ^ n * (m + 1 - |v - m|) := by
+      have h1 : 0 < m + 1 - |v - m| := by linarith [hdist v hv, hMrho, ha]
+      exact mul_pos (pow_pos hM0 n) h1
+    have hD2 : (0 : ℝ) < (m + 1) ^ n * (a + 1) := mul_pos (pow_pos hM0 n) (by linarith)
+    have hden : (m + 1) ^ n * (a + 1) ≤ (m + 1) ^ n * (m + 1 - |v - m|) := by
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      linarith [hdist v hv, hMrho]
+    refine le_trans (div_le_div_of_nonneg_right hnum hD1.le) ?_
+    exact div_le_div_of_nonneg_left (by positivity) hD2 hden
+  have hlog : ∀ v ∈ Icc a b, (0 : ℝ) ≤ log v := by
+    intro v hv
+    exact Real.log_nonneg (by linarith [hv.1, ha])
+  have hmemu : ∀ v ∈ uIcc a b, (0 : ℝ) < v := by
+    intro v hv
+    rw [uIcc_of_le hab] at hv
+    exact hmem v hv
+  have hsub : uIcc a b ⊆ {0}ᶜ := fun v hv => ne_of_gt (hmemu v hv)
+  have hinvint : IntervalIntegrable (fun v : ℝ => log v / (v + 1)) volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (Real.continuousOn_log.mono hsub).div (continuousOn_id.add continuousOn_const) ?_
+    intro v hv
+    have := hmemu v hv
+    linarith
+  have hlogint : IntervalIntegrable (fun v : ℝ => log v) volume a b :=
+    ContinuousOn.intervalIntegrable (Real.continuousOn_log.mono hsub)
+  have hpart : ∀ k : ℕ, IntervalIntegrable
+      (fun v : ℝ => log v * ((-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1))) volume a b := by
+    intro k
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (Real.continuousOn_log.mono hsub).mul ?_
+    have hb : ContinuousOn (fun v : ℝ => (v - m) ^ k) (uIcc a b) :=
+      (continuousOn_id.sub continuousOn_const).pow k
+    exact (continuousOn_const.mul hb).div_const ((m + 1) ^ (k + 1))
+  have hlin : IntervalIntegrable
+      (fun v : ℝ => log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)))
+      volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (Real.continuousOn_log.mono hsub).mul ?_
+    refine continuousOn_finsetSum _ (fun k _ => ?_)
+    have hb : ContinuousOn (fun v : ℝ => (v - m) ^ k) (uIcc a b) :=
+      (continuousOn_id.sub continuousOn_const).pow k
+    exact (continuousOn_const.mul hb).div_const ((m + 1) ^ (k + 1))
+  have key : ∀ v : ℝ,
+      log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) =
+      ∑ k ∈ Finset.range n, log v * ((-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) := by
+    intro v
+    rw [Finset.mul_sum]
+  have e1 : (∫ v in a..b,
+      log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1))) =
+      ∑ k ∈ Finset.range n, ((-1) ^ k / (m + 1) ^ (k + 1)) *
+        (∫ v in a..b, log v * (v - m) ^ k) := by
+    rw [intervalIntegral.integral_congr (fun v _ => key v),
+      intervalIntegral.integral_finsetSum (fun k _ => hpart k)]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    have hcw : (∫ x in a..b, log x * ((-1) ^ k * (x - m) ^ k / (m + 1) ^ (k + 1)))
+        = ∫ x in a..b, ((-1) ^ k / (m + 1) ^ (k + 1)) * (log x * (x - m) ^ k) :=
+      intervalIntegral.integral_congr (fun x _ => by ring)
+    rw [hcw, intervalIntegral.integral_const_mul]
+  constructor
+  · have hpt2 : ∀ v ∈ Icc a b, log v / (v + 1) ≤
+        log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) +
+          (((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) * log v := by
+      intro v hv
+      have h1 := (abs_le.mp (htail v hv)).2
+      have h2 := hlog v hv
+      have h3 : (1 : ℝ) / (v + 1) ≤
+          (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) +
+            ((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1)) := by linarith
+      calc log v / (v + 1) = log v * (1 / (v + 1)) := by ring
+        _ ≤ log v * ((∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) +
+              ((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) := mul_le_mul_of_nonneg_left h3 h2
+        _ = log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) +
+              (((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) * log v := by ring
+    have hmono := integral_mono_on hab hinvint (hlin.add (hlogint.const_mul _)) hpt2
+    rw [intervalIntegral.integral_add hlin (hlogint.const_mul _)] at hmono
+    rw [intervalIntegral.integral_const_mul] at hmono
+    rw [e1] at hmono
+    simpa using hmono
+  · have hpt2 : ∀ v ∈ Icc a b,
+        log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) -
+          (((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) * log v ≤ log v / (v + 1) := by
+      intro v hv
+      have h1 := (abs_le.mp (htail v hv)).1
+      have h2 := hlog v hv
+      have h3 : (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) -
+            ((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1)) ≤ (1 : ℝ) / (v + 1) := by linarith
+      calc log v * (∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) -
+            (((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) * log v
+          = log v * ((∑ k ∈ Finset.range n, (-1) ^ k * (v - m) ^ k / (m + 1) ^ (k + 1)) -
+              ((b - a) / 2) ^ n / ((m + 1) ^ n * (a + 1))) := by ring
+        _ ≤ log v * (1 / (v + 1)) := mul_le_mul_of_nonneg_left h3 h2
+        _ = log v / (v + 1) := by ring
+    have hmono := integral_mono_on hab (hlin.sub (hlogint.const_mul _)) hinvint hpt2
+    rw [intervalIntegral.integral_sub hlin (hlogint.const_mul _)] at hmono
+    rw [intervalIntegral.integral_const_mul] at hmono
+    rw [e1] at hmono
+    simpa using hmono
+
+
+/-- Two-sided bounds for `∫ log v/(c-v)` over `[a,b]` with `1 ≤ a` and `b < c`, from the geometric
+expansion of `1/(c-v)` at the midpoint. -/
+private theorem int_log_div_affine_bdd {a b c m : ℝ} (ha : (1 : ℝ) ≤ a) (hab : a ≤ b)
+    (hc : b < c) (hm : m = (a + b) / 2) (n : ℕ) :
+    (∫ v in a..b, log v / (c - v)) ≤
+      (∑ k ∈ Finset.range n, (1 / (c - m) ^ (k + 1)) *
+        (∫ v in a..b, log v * (v - m) ^ k)) +
+      (((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) * (∫ v in a..b, log v) ∧
+    (∑ k ∈ Finset.range n, (1 / (c - m) ^ (k + 1)) *
+        (∫ v in a..b, log v * (v - m) ^ k)) -
+      (((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) * (∫ v in a..b, log v)
+      ≤ (∫ v in a..b, log v / (c - v)) := by
+  have hM0 : (0 : ℝ) < c - m := by rw [hm]; linarith
+  have hrM : (b - a) / 2 < c - m := by rw [hm]; linarith
+  have hMb : c - m - (b - a) / 2 = c - b := by rw [hm]; ring
+  have hcb : (0 : ℝ) < c - b := by linarith
+  have hmem : ∀ v ∈ Icc a b, (0 : ℝ) < v := by
+    intro v hv
+    linarith [hv.1, ha]
+  have hdist : ∀ v ∈ Icc a b, |v - m| ≤ (b - a) / 2 := by
+    intro v hv
+    rw [abs_le]
+    constructor <;> [linarith [hv.1, hm]; linarith [hv.2, hm]]
+  have htail : ∀ v ∈ Icc a b,
+      |1 / (c - v) - ∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)| ≤
+        ((b - a) / 2) ^ n / ((c - m) ^ n * (c - b)) := by
+    intro v hv
+    have hlt : |m - v| < c - m := by
+      rw [abs_sub_comm]
+      exact lt_of_le_of_lt (hdist v hv) hrM
+    have h := inv_series_remainder hM0 hlt n
+    have hvs : (c - m) + (m - v) = c - v := by ring
+    rw [hvs] at h
+    have hkey : ∀ k : ℕ, (-1 : ℝ) ^ k * (m - v) ^ k = (v - m) ^ k := by
+      intro k
+      rw [← mul_pow]
       norm_num
-    rw [hp, ← Real.log_mul (by norm_num) (by norm_num)]
-    norm_num
-  have hi1 : ind (123/50) 3 t = 0 := hind0 _ _ (Or.inr (by linarith [ht.2]))
-  have hi2 : ind (5437/4100) (157/100) t = 0 := hind0 _ _ (Or.inl (by linarith [ht.1]))
-  have hi3 : ind (961/600) (123/50) t = 1 := hind1 _ _ (by linarith [ht.1]) (by linarith [ht.2])
-  have hi4 : ind (157/100) (123/50) t = 1 := hind1 _ _ (by linarith [ht.1]) (by linarith [ht.2])
-  have hi5 : ind (96559/71400) (961/600) t = 0 := hind0 _ _ (Or.inl (by linarith [ht.1]))
-  have hi6 : ind (961/600) (1212451/731850) t = 0 := hind0 _ _ (Or.inl (by linarith [ht.1]))
-  have hi7 : ind (19401/14350) (1212451/731850) t = 0 := hind0 _ _ (Or.inl (by linarith [ht.1]))
-  have hi8 : ind (1212451/731850) (123/50) t = 1 := hind1 _ _ (by linarith [ht.1]) (by linarith [ht.2])
-  unfold tableKernel
-  rw [dif_pos (by norm_num : (2 : Fin 9).val < 4)]
-  simp only [Xi2, tableParams, alpha]
+    have hterm : ∀ k ∈ Finset.range n,
+        (-1) ^ k * (m - v) ^ k / (c - m) ^ (k + 1) = (v - m) ^ k / (c - m) ^ (k + 1) := by
+      intro k _
+      rw [hkey k]
+    rw [Finset.sum_congr rfl hterm] at h
+    refine le_trans h ?_
+    have hnum : |m - v| ^ n ≤ ((b - a) / 2) ^ n := by
+      rw [abs_sub_comm]
+      exact pow_le_pow_left₀ (abs_nonneg _) (hdist v hv) n
+    have hD1 : (0 : ℝ) < (c - m) ^ n * (c - m - |m - v|) := by
+      have h1 : 0 < c - m - |m - v| := by linarith [hdist v hv, hMb, hcb]
+      exact mul_pos (pow_pos hM0 n) h1
+    have hD2 : (0 : ℝ) < (c - m) ^ n * (c - b) := mul_pos (pow_pos hM0 n) hcb
+    have hden : (c - m) ^ n * (c - b) ≤ (c - m) ^ n * (c - m - |m - v|) := by
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      rw [abs_sub_comm]
+      linarith [hdist v hv, hMb]
+    refine le_trans (div_le_div_of_nonneg_right hnum hD1.le) ?_
+    exact div_le_div_of_nonneg_left (by positivity) hD2 hden
+  have hlog : ∀ v ∈ Icc a b, (0 : ℝ) ≤ log v := by
+    intro v hv
+    exact Real.log_nonneg (by linarith [hv.1, ha])
+  have hmemu : ∀ v ∈ uIcc a b, (0 : ℝ) < v := by
+    intro v hv
+    rw [uIcc_of_le hab] at hv
+    exact hmem v hv
+  have hsub : uIcc a b ⊆ {0}ᶜ := fun v hv => ne_of_gt (hmemu v hv)
+  have hcvu : ∀ v ∈ uIcc a b, (0 : ℝ) < c - v := by
+    intro v hv
+    rw [uIcc_of_le hab] at hv
+    linarith [hv.2]
+  have hinvint : IntervalIntegrable (fun v : ℝ => log v / (c - v)) volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (Real.continuousOn_log.mono hsub).div (continuousOn_const.sub continuousOn_id) ?_
+    intro v hv
+    exact ne_of_gt (hcvu v hv)
+  have hlogint : IntervalIntegrable (fun v : ℝ => log v) volume a b :=
+    ContinuousOn.intervalIntegrable (Real.continuousOn_log.mono hsub)
+  have hpart : ∀ k : ℕ, IntervalIntegrable
+      (fun v : ℝ => log v * ((v - m) ^ k / (c - m) ^ (k + 1))) volume a b := by
+    intro k
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (Real.continuousOn_log.mono hsub).mul ?_
+    have hb : ContinuousOn (fun v : ℝ => (v - m) ^ k) (uIcc a b) :=
+      (continuousOn_id.sub continuousOn_const).pow k
+    exact hb.div_const ((c - m) ^ (k + 1))
+  have hlin : IntervalIntegrable
+      (fun v : ℝ => log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)))
+      volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (Real.continuousOn_log.mono hsub).mul ?_
+    refine continuousOn_finsetSum _ (fun k _ => ?_)
+    have hb : ContinuousOn (fun v : ℝ => (v - m) ^ k) (uIcc a b) :=
+      (continuousOn_id.sub continuousOn_const).pow k
+    exact hb.div_const ((c - m) ^ (k + 1))
+  have key : ∀ v : ℝ,
+      log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) =
+      ∑ k ∈ Finset.range n, log v * ((v - m) ^ k / (c - m) ^ (k + 1)) := by
+    intro v
+    rw [Finset.mul_sum]
+  have e1 : (∫ v in a..b,
+      log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1))) =
+      ∑ k ∈ Finset.range n, (1 / (c - m) ^ (k + 1)) *
+        (∫ v in a..b, log v * (v - m) ^ k) := by
+    rw [intervalIntegral.integral_congr (fun v _ => key v),
+      intervalIntegral.integral_finsetSum (fun k _ => hpart k)]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    have hcw : (∫ x in a..b, log x * ((x - m) ^ k / (c - m) ^ (k + 1)))
+        = ∫ x in a..b, (1 / (c - m) ^ (k + 1)) * (log x * (x - m) ^ k) :=
+      intervalIntegral.integral_congr (fun x _ => by ring)
+    rw [hcw, intervalIntegral.integral_const_mul]
+  constructor
+  · have hpt2 : ∀ v ∈ Icc a b, log v / (c - v) ≤
+        log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) +
+          (((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) * log v := by
+      intro v hv
+      have h1 := (abs_le.mp (htail v hv)).2
+      have h2 := hlog v hv
+      have h3 : (1 : ℝ) / (c - v) ≤
+          (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) +
+            ((b - a) / 2) ^ n / ((c - m) ^ n * (c - b)) := by linarith
+      calc log v / (c - v) = log v * (1 / (c - v)) := by ring
+        _ ≤ log v * ((∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) +
+              ((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) := mul_le_mul_of_nonneg_left h3 h2
+        _ = log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) +
+              (((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) * log v := by ring
+    have hmono := integral_mono_on hab hinvint (hlin.add (hlogint.const_mul _)) hpt2
+    rw [intervalIntegral.integral_add hlin (hlogint.const_mul _)] at hmono
+    rw [intervalIntegral.integral_const_mul] at hmono
+    rw [e1] at hmono
+    simpa using hmono
+  · have hpt2 : ∀ v ∈ Icc a b,
+        log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) -
+          (((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) * log v ≤ log v / (c - v) := by
+      intro v hv
+      have h1 := (abs_le.mp (htail v hv)).1
+      have h2 := hlog v hv
+      have h3 : (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) -
+            ((b - a) / 2) ^ n / ((c - m) ^ n * (c - b)) ≤ (1 : ℝ) / (c - v) := by linarith
+      calc log v * (∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) -
+            (((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) * log v
+          = log v * ((∑ k ∈ Finset.range n, (v - m) ^ k / (c - m) ^ (k + 1)) -
+              ((b - a) / 2) ^ n / ((c - m) ^ n * (c - b))) := by ring
+        _ ≤ log v * (1 / (c - v)) := mul_le_mul_of_nonneg_left h3 h2
+        _ = log v / (c - v) := by ring
+    have hmono := integral_mono_on hab (hlin.sub (hlogint.const_mul _)) hinvint hpt2
+    rw [intervalIntegral.integral_sub hlin (hlogint.const_mul _)] at hmono
+    rw [intervalIntegral.integral_const_mul] at hmono
+    rw [e1] at hmono
+    simpa using hmono
+
+
+/-! ### The five active terms of the row-3 kernel on `[23/10, 12/5]` -/
+
+/-- On `(23/10, 12/5)` the four windows of the row-3 kernel other than the four listed are inactive,
+so `Xi2` is `sigma0` times `log (1024/P)`, the `(t+1)` windows with weights `4 log (t+1)`, the two
+endpoint constants, and `log (173/50 - t)` against `1/(223/50 - t) - 1/t`. -/
+private theorem xi2_panel_eq {t : ℝ} (ht : t ∈ Set.Ioo (23/10 : ℝ) (12/5)) :
+    Wu04Functional.Xi2 (Wu04Functional.tableParams 2) t =
+      (1/5) * (log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t) +
+        4 * (log (t + 1) / t) +
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t) +
+        log (173/50 - t) / (223/50 - t) - log (173/50 - t) / t) := by
+  have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+  have ht1 : (0 : ℝ) < t + 1 := by linarith [ht.1]
+  have hst : (0 : ℝ) < 173/50 - t := by linarith [ht.2]
+  have hss : (0 : ℝ) < 223/50 - t := by linarith [ht.2]
+  have hp : (Wu04Functional.tableParams 2 : Wu04Functional.Params) =
+      ⟨2.4, 4.46, 3.57, 2.87, 2.40⟩ := by
+    simp [Wu04Functional.tableParams]
+  rw [hp]
+  simp only [Wu04Functional.Xi2, Wu04Functional.alpha]
   norm_num
-  rw [hi1, hi2, hi3, hi4, hi5, hi6, hi7, hi8]
-  have hq : (t * 5 + t ^ 2 * (-250 / 223))⁻¹ = (223 / 250) * t⁻¹ * (223 / 50 - t)⁻¹ := by
-    have hd : t * 5 + t ^ 2 * (-250 / 223) = (250 / 223 : ℝ) * t * (223 / 50 - t) := by ring
-    rw [hd, mul_inv, mul_inv]
-    norm_num
-  rw [e1, e2, ← e3]
-  ring_nf
-  rw [hq]
+  have e1 : Wu04Functional.ind (123/50) 3 t = 0 := by
+    unfold Wu04Functional.ind
+    exact if_neg (by rintro ⟨h1, -⟩; linarith [ht.2])
+  have e2 : Wu04Functional.ind (5437/4100) (157/100) t = 0 := by
+    unfold Wu04Functional.ind
+    exact if_neg (by rintro ⟨-, h2⟩; linarith [ht.1])
+  have e3 : Wu04Functional.ind (961/600) (123/50) t = 1 := by
+    unfold Wu04Functional.ind
+    exact if_pos ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have e4 : Wu04Functional.ind (157/100) (123/50) t = 1 := by
+    unfold Wu04Functional.ind
+    exact if_pos ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have e5 : Wu04Functional.ind (96559/71400) (961/600) t = 0 := by
+    unfold Wu04Functional.ind
+    exact if_neg (by rintro ⟨-, h2⟩; linarith [ht.1])
+  have e6 : Wu04Functional.ind (961/600) (1212451/731850) t = 0 := by
+    unfold Wu04Functional.ind
+    exact if_neg (by rintro ⟨-, h2⟩; linarith [ht.1])
+  have e7 : Wu04Functional.ind (19401/14350) (1212451/731850) t = 0 := by
+    unfold Wu04Functional.ind
+    exact if_neg (by rintro ⟨-, h2⟩; linarith [ht.1])
+  have e8 : Wu04Functional.ind (1212451/731850) (123/50) t = 1 := by
+    unfold Wu04Functional.ind
+    exact if_pos ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  rw [e1, e2, e3, e4, e5, e6, e7, e8]
+  have h3 : log ((t + 1) / (7 / 5 * (173 / 50 - t))) =
+      log (t + 1) - log (7/5) - log (173/50 - t) := by
+    rw [Real.log_div (ne_of_gt ht1) (by positivity),
+      Real.log_mul (by norm_num) (ne_of_gt hst)]
+    ring
+  have h5 : log ((t + 1) ^ 2 / (48059 / 10000)) =
+      2 * log (t + 1) - log (257/100) - log (187/100) := by
+    rw [Real.log_div (by positivity) (by norm_num), Real.log_pow,
+      show (48059 / 10000 : ℝ) = 257/100 * (187/100) by norm_num,
+      Real.log_mul (by norm_num) (by norm_num)]
+    ring
+  rw [h3, h5]
+  have htne : t ≠ 0 := ne_of_gt ht0
+  have hqne : (1 - t / (223/50)) ≠ 0 := by
+    have h : (0:ℝ) < 1 - t / (223/50) := by
+      rw [show (1 : ℝ) - t / (223/50) = (223/50 - t) / (223/50) by field_simp; try ring]
+      positivity
+    exact ne_of_gt h
+  have hz : (223 - t * 50) ≠ 0 := by
+    have h : (0:ℝ) < 223 - t * 50 := by linarith [ht.2]
+    exact ne_of_gt h
+  field_simp
   ring
 
-private theorem log_48_47_bounds :
-    (0.02105340919782824 : ℝ) ≤ log (48/47) ∧ log (48/47) ≤ (0.02105340919785690 : ℝ) := by
-  have h := log_enclosure (y := (48/47 : ℝ)) (x := (1/95 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num) 3
+/-- Substitution `u = 173/50 - t` in the `(223/50 - t)` denominator. -/
+private theorem int_log_ssub_one_add {a b : ℝ} :
+    (∫ t in a..b, log (173/50 - t) / (223/50 - t)) =
+      ∫ u in (173/50 - b)..(173/50 - a), log u / (u + 1) := by
+  have h := intervalIntegral.integral_comp_sub_left (a := a) (b := b)
+    (f := fun u : ℝ => log u / (u + 1)) (d := 173/50)
+  rw [← h]
+  refine intervalIntegral.integral_congr (fun t _ => ?_)
+  have h1 : (173/50 : ℝ) - t + 1 = 223/50 - t := by ring
+  simp only [h1]
+
+/-- Substitution `u = 173/50 - t` in the `/t` denominator. -/
+private theorem int_log_ssub {a b : ℝ} :
+    (∫ t in a..b, log (173/50 - t) / t) =
+      ∫ u in (173/50 - b)..(173/50 - a), log u / (173/50 - u) := by
+  have h := intervalIntegral.integral_comp_sub_left (a := a) (b := b)
+    (f := fun u : ℝ => log u / (173/50 - u)) (d := 173/50)
+  rw [← h]
+  refine intervalIntegral.integral_congr (fun t _ => ?_)
+  have h1 : (173/50 : ℝ) - ((173/50 : ℝ) - t) = t := by ring
+  simp only [h1]
+
+/-- Splitting an integral of five summands into five integrals. -/
+private theorem integral_five {a b : ℝ} (F1 F2 F3 F4 F5 : ℝ → ℝ)
+    (h1 : IntervalIntegrable F1 volume a b) (h2 : IntervalIntegrable F2 volume a b)
+    (h3 : IntervalIntegrable F3 volume a b) (h4 : IntervalIntegrable F4 volume a b)
+    (h5 : IntervalIntegrable F5 volume a b) :
+    (∫ t in a..b, (F1 t + F2 t + F3 t + F4 t - F5 t)) =
+      ((∫ t in a..b, F1 t) + (∫ t in a..b, F2 t) + (∫ t in a..b, F3 t) +
+        (∫ t in a..b, F4 t)) - (∫ t in a..b, F5 t) := by
+  rw [intervalIntegral.integral_sub (f := fun t => F1 t + F2 t + F3 t + F4 t) (g := F5)
+    (((h1.add h2).add h3).add h4) h5]
+  rw [intervalIntegral.integral_add (f := fun t => F1 t + F2 t + F3 t) (g := F4)
+    ((h1.add h2).add h3) h4]
+  rw [intervalIntegral.integral_add (f := fun t => F1 t + F2 t) (g := F3) (h1.add h2) h3]
+  rw [intervalIntegral.integral_add (f := F1) (g := F2) h1 h2]
+
+/-- `log (7/5)` two-sided, `x = 1/6`, 10 terms. -/
+private theorem log_seven_five : (0.336472236621212 : ℝ) ≤ log (7/5 : ℝ) ∧ log (7/5 : ℝ) ≤ (0.336472236621214 : ℝ) := by
+  have h := log_enclosure (y := (7/5 : ℝ)) (x := (1/6 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 10
   constructor
-  · linarith [h.1]
-  · linarith [h.2]
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (257/250)` two-sided, `x = 7/507`, 6 terms. -/
+private theorem log_257_250 : (0.027615167032973 : ℝ) ≤ log (257/250 : ℝ) ∧ log (257/250 : ℝ) ≤ (0.027615167032974 : ℝ) := by
+  have h := log_enclosure (y := (257/250 : ℝ)) (x := (7/507 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 6
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (5/4)` two-sided, `x = 1/9`, 8 terms. -/
+private theorem log_five_four : (0.223143551314209 : ℝ) ≤ log (5/4 : ℝ) ∧ log (5/4 : ℝ) ≤ (0.22314355131421 : ℝ) := by
+  have h := log_enclosure (y := (5/4 : ℝ)) (x := (1/9 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 8
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (200/187)` two-sided, `x = 13/387`, 6 terms. -/
+private theorem log_200_187 : (0.06720874969345 : ℝ) ≤ log (200/187 : ℝ) ∧ log (200/187 : ℝ) ≤ (0.067208749693451 : ℝ) := by
+  have h := log_enclosure (y := (200/187 : ℝ)) (x := (13/387 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 6
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (111/100)` two-sided, `x = 11/211`, 8 terms. -/
+private theorem log_111_100 : (0.104360015324242 : ℝ) ≤ log (111/100 : ℝ) ∧ log (111/100 : ℝ) ≤ (0.104360015324243 : ℝ) := by
+  have h := log_enclosure (y := (111/100 : ℝ)) (x := (11/211 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 8
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (29/25)` two-sided, `x = 2/27`, 9 terms. -/
+private theorem log_29_25 : (0.148420005118273 : ℝ) ≤ log (29/25 : ℝ) ∧ log (29/25 : ℝ) ≤ (0.148420005118274 : ℝ) := by
+  have h := log_enclosure (y := (29/25 : ℝ)) (x := (2/27 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 9
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (53/50)` two-sided, `x = 3/103`, 7 terms. -/
+private theorem log_53_50 : (0.058268908123975 : ℝ) ≤ log (53/50 : ℝ) ∧ log (53/50 : ℝ) ≤ (0.058268908123976 : ℝ) := by
+  have h := log_enclosure (y := (53/50 : ℝ)) (x := (3/103 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 7
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (140/133)` two-sided, `x = 1/39`, 6 terms. -/
+private theorem log_140_133 : (0.05129329438755 : ℝ) ≤ log (140/133 : ℝ) ∧ log (140/133 : ℝ) ≤ (0.051293294387551 : ℝ) := by
+  have h := log_enclosure (y := (140/133 : ℝ)) (x := (1/39 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 6
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (28/27)` two-sided, `x = 1/55`, 6 terms. -/
+private theorem log_28_27 : (0.036367644170874 : ℝ) ≤ log (28/27 : ℝ) ∧ log (28/27 : ℝ) ≤ (0.036367644170875 : ℝ) := by
+  have h := log_enclosure (y := (28/27 : ℝ)) (x := (1/55 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 6
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (29/20)` two-sided, `x = 9/49`, 10 terms. -/
+private theorem log_29_20 : (0.371563556432482 : ℝ) ≤ log (29/20 : ℝ) ∧ log (29/20 : ℝ) ≤ (0.371563556432484 : ℝ) := by
+  have h := log_enclosure (y := (29/20 : ℝ)) (x := (9/49 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 10
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (22/15)` two-sided, `x = 7/37`, 11 terms. -/
+private theorem log_22_15 : (0.382992252256105 : ℝ) ≤ log (22/15 : ℝ) ∧ log (22/15 : ℝ) ≤ (0.382992252256106 : ℝ) := by
+  have h := log_enclosure (y := (22/15 : ℝ)) (x := (7/37 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 11
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (47/46)` two-sided, `x = 1/93`, 5 terms. -/
+private theorem log_47_46 : (0.021506205220963 : ℝ) ≤ log (47/46 : ℝ) ∧ log (47/46 : ℝ) ≤ (0.021506205220964 : ℝ) := by
+  have h := log_enclosure (y := (47/46 : ℝ)) (x := (1/93 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 5
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (48/47)` two-sided, `x = 1/95`, 5 terms. -/
+private theorem log_48_47 : (0.021053409197832 : ℝ) ≤ log (48/47 : ℝ) ∧ log (48/47 : ℝ) ≤ (0.021053409197833 : ℝ) := by
+  have h := log_enclosure (y := (48/47 : ℝ)) (x := (1/95 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 5
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+
+/-! ### The panel constants -/
+
+/-- `log (407396143/400000000)` two-sided. -/
+private theorem log_P32 :
+    (0.018321489285955 : ℝ) ≤ log (407396143/400000000 : ℝ) ∧
+      log (407396143/400000000 : ℝ) ≤ (0.018321489285956 : ℝ) := by
+  have h := log_enclosure (y := (407396143/400000000 : ℝ)) (x := (7396143/807396143 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) 8
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (133/40)` two-sided. -/
+private theorem log_133_40_bounds :
+    (1.201469674107815 : ℝ) ≤ log (133/40 : ℝ) ∧ log (133/40 : ℝ) ≤ (1.20146967410782 : ℝ) := by
+  have he : log (133/40 : ℝ) = log (7/5) + log (5/4) + log 2 - log (140/133) := by
+    rw [show (133/40 : ℝ) = 7/5 * (5/4) * 2 / (140/133) by norm_num,
+      Real.log_div (by norm_num) (by norm_num), Real.log_mul (by norm_num) (by norm_num),
+      Real.log_mul (by norm_num) (by norm_num)]
+  have h1 := log_seven_five
+  have h2 := log_five_four
+  have h3 := b9_log_two_tight
+  have h4 := log_140_133
+  constructor <;> rw [he] <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
+
+/-- `log (27/8)` two-sided. -/
+private theorem log_27_8_bounds :
+    (1.216395324324491 : ℝ) ≤ log (27/8 : ℝ) ∧ log (27/8 : ℝ) ≤ (1.216395324324496 : ℝ) := by
+  have he : log (27/8 : ℝ) = log (7/5) + log (5/4) + log 2 - log (28/27) := by
+    rw [show (27/8 : ℝ) = 7/5 * (5/4) * 2 / (28/27) by norm_num,
+      Real.log_div (by norm_num) (by norm_num), Real.log_mul (by norm_num) (by norm_num),
+      Real.log_mul (by norm_num) (by norm_num)]
+  have h1 := log_seven_five
+  have h2 := log_five_four
+  have h3 := b9_log_two_tight
+  have h4 := log_28_27
+  constructor <;> rw [he] <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
+
+/-- `log (173/120)` two-sided. -/
+private theorem log_173_120_bounds :
+    (0.365799851715732 : ℝ) ≤ log (173/120 : ℝ) ∧ log (173/120 : ℝ) ≤ (0.365799851715734 : ℝ) := by
+  have h := log_enclosure (y := (173/120 : ℝ)) (x := (53/293 : ℝ)) (by norm_num) (by norm_num)
+    (by norm_num) 10
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (35/24)` two-sided. -/
+private theorem log_35_24_bounds :
+    (0.377294231141468 : ℝ) ≤ log (35/24 : ℝ) ∧ log (35/24 : ℝ) ≤ (0.377294231141470 : ℝ) := by
+  have h := log_enclosure (y := (35/24 : ℝ)) (x := (11/59 : ℝ)) (by norm_num) (by norm_num)
+    (by norm_num) 10
+  constructor
+  · refine le_trans ?_ h.1
+    norm_num [Finset.sum_range_succ]
+  · refine le_trans h.2 ?_
+    norm_num [Finset.sum_range_succ]
+
+/-- `log (1024/P)`, the weight of the `sigma0` term of the row-3 kernel. -/
+private theorem A_lower : (3.447414413513769 : ℝ) ≤ log (12800000000 / 407396143) := by
+  have h5 : log (12800000000 / 407396143 : ℝ) = 5 * log 2 - log (407396143/400000000) := by
+    rw [show (12800000000 / 407396143 : ℝ) = 32 / (407396143/400000000) by norm_num,
+      Real.log_div (by norm_num) (by norm_num), show (32 : ℝ) = 2 ^ 5 by norm_num,
+      Real.log_pow]
+    push_cast
+    ring
+  rw [h5]
+  have h2 := b9_log_two_tight
+  have hp := log_P32
+  linarith [h2.1, hp.2]
+
+/-- The `log (257/100)` enclosure. -/
+private theorem log_257_100_bounds :
+    (0.943905898907127 : ℝ) ≤ log (257/100 : ℝ) ∧ log (257/100 : ℝ) ≤ (0.943905898907130 : ℝ) := by
+  have e1 : log (257/100 : ℝ) = log (257/250) + log (5/4) + log 2 := by
+    rw [show (257/100 : ℝ) = 257/250 * (5/4) * 2 by norm_num, Real.log_mul (by norm_num)
+      (by norm_num), Real.log_mul (by norm_num) (by norm_num)]
+  have hq := log_257_250
+  have hr := log_five_four
+  have h2 := b9_log_two_tight
+  constructor <;> rw [e1] <;> linarith [hq.1, hq.2, hr.1, hr.2, h2.1, h2.2]
+
+/-- The `log (187/100)` enclosure. -/
+private theorem log_187_100_bounds :
+    (0.625938430866494 : ℝ) ≤ log (187/100 : ℝ) ∧ log (187/100 : ℝ) ≤ (0.625938430866496 : ℝ) := by
+  have e2 : log (187/100 : ℝ) = log 2 - log (200/187) := by
+    rw [show (187/100 : ℝ) = 2 / (200/187) by norm_num, Real.log_div (by norm_num) (by norm_num)]
+  have hs := log_200_187
+  have h2 := b9_log_two_tight
+  constructor <;> rw [e2] <;> linarith [hs.1, hs.2, h2.1, h2.2]
+
+/-- The two endpoint constants of the row-3 kernel, from below. -/
+private theorem K0_lower :
+    (-2.242788803016054 : ℝ) ≤ -2 * log (7/5) - log (257/100) - log (187/100) := by
+  have h1 := log_seven_five
+  have h2 := log_257_100_bounds
+  have h3 := log_187_100_bounds
+  linarith [h1.2, h2.2, h3.2]
+
+/-- The two endpoint constants of the row-3 kernel are negative. -/
+private theorem K0_nonpos : -2 * log (7/5) - log (257/100) - log (187/100) ≤ 0 := by
+  have h1 := log_seven_five
+  have h2 := log_257_100_bounds
+  have h3 := log_187_100_bounds
+  linarith [h1.1, h2.1, h3.1]
+
 
 set_option maxHeartbeats 2000000 in
-private theorem panel_left :
-    (6348192937/500000000000 : ℝ) ≤ ∫ t in (23/10 : ℝ)..(47/20 : ℝ), tableKernel 2 t := by
-  have hK : (0 : ℝ) < 1 - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  set Fl : ℝ → ℝ := fun s : ℝ => log (1024 / (3259169144/100000000)) * sigma0 s + 4 * log (s + 1) -
-        2 * log (346/100 - s) + (446/100) * (log (346/100 - s) / (446/100 - s)) -
-        log (9419564/1000000) with hFl
-  set K1 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) * (log ((s + 2) / 3) / (s + 1)) / (1 - sigma 3 5 4) +
-        4 / (s + 1) + 2 / (346/100 - s) +
-        (446/100) * (-1 / ((346/100 - s) * (446/100 - s)) +
-          log (346/100 - s) / (446/100 - s) ^ 2) with hK1
-  set K2 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) *
-          ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) / (1 - sigma 3 5 4) -
-        4 / (s + 1) ^ 2 + 2 / (346/100 - s) ^ 2 +
-        (446/100) * (-1 / ((346/100 - s) ^ 2 * (446/100 - s)) -
-          2 / ((346/100 - s) * (446/100 - s) ^ 2) +
-          2 * log (346/100 - s) / (446/100 - s) ^ 3) with hK2
-  set K3 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) *
-          (1 / ((s + 2) ^ 2 * (s + 1) ^ 2) - 3 / ((s + 2) * (s + 1) ^ 2) +
-            2 * log ((s + 2) / 3) / (s + 1) ^ 3) / (1 - sigma 3 5 4) +
-        8 / (s + 1) ^ 3 + 4 / (346/100 - s) ^ 3 +
-        (446/100) * (-2 / ((346/100 - s) ^ 3 * (446/100 - s)) -
-          3 / ((346/100 - s) ^ 2 * (446/100 - s) ^ 2) -
-          6 / ((346/100 - s) * (446/100 - s) ^ 3) +
-          6 * log (346/100 - s) / (446/100 - s) ^ 4) with hK3
-  set K4 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) *
-          (-2 / ((s + 2) ^ 3 * (s + 1) ^ 2) - 2 / ((s + 2) ^ 2 * (s + 1) ^ 3) +
-            3 / ((s + 2) ^ 2 * (s + 1) ^ 2) + 8 / ((s + 2) * (s + 1) ^ 3) -
-            6 * log ((s + 2) / 3) / (s + 1) ^ 4) / (1 - sigma 3 5 4) -
-        24 / (s + 1) ^ 4 + 12 / (346/100 - s) ^ 4 +
-        (446/100) * (-6 / ((346/100 - s) ^ 4 * (446/100 - s)) -
-          8 / ((346/100 - s) ^ 3 * (446/100 - s) ^ 2) -
-          12 / ((346/100 - s) ^ 2 * (446/100 - s) ^ 3) -
-          24 / ((346/100 - s) * (446/100 - s) ^ 4) +
-          24 * log (346/100 - s) / (446/100 - s) ^ 5) with hK4
-  have htay := taylor_cubic_lower (F := Fl) (F1 := K1) (F2 := K2) (F3 := K3) (F4 := K4)
-    (a := (23/10 : ℝ)) (b := (47/20 : ℝ)) (m := (93/40 : ℝ)) (L := (-35 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num)
-    (fun t ht => by
-      simpa only [hFl, hK1] using ker_hasDerivAt (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK1, hK2] using ker_hasDerivAt2 (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK2, hK3] using ker_hasDerivAt3 (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK3, hK4] using ker_hasDerivAt4 (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK4] using ker_F4_lower (t := t) ⟨by linarith [ht.1], by linarith [ht.2]⟩)
-  set X : ℝ := Fl (93/40) with hX
-  set Y : ℝ := K1 (93/40) with hY
-  set Z : ℝ := K2 (93/40) / 2 with hZ
-  set W : ℝ := K3 (93/40) / 6 with hW
-  set V : ℝ := (-35 : ℝ) / 24 with hV
-  have henv : ∀ t ∈ Icc (23/10 : ℝ) (47/20),
-      X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 + W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4 ≤ Fl t := by
+/-- `∫ log (t+1)/t` over `(23/10, 47/20)` from below. -/
+private theorem IL_lo_left :
+    (0.025838271138714 : ℝ) ≤ ∫ t in (23/10 : ℝ)..(47/20 : ℝ), log (t + 1) / t := by
+  have hxr : ∀ t ∈ uIcc (23/10 : ℝ) (47/20), |(93/40 - t) / (93/40 + 1)| ≤ 1/133 := by
     intro t ht
-    have h := htay t ht
-    rw [hX, hY, hZ, hW, hV]
-    exact h
-  have hInt5 : IntervalIntegrable (fun t : ℝ => (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-      W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / (5 * t)) volume (23/10) (47/20) := by
-    apply ContinuousOn.intervalIntegrable
-    apply ContinuousOn.div
-    · fun_prop
-    · fun_prop
-    · intro t ht
-      rw [Set.uIcc_of_le (by norm_num : (23/10:ℝ) ≤ 47/20)] at ht
-      exact ne_of_gt (by linarith [ht.1])
-  have hFl_cont : ContinuousOn Fl (Set.uIcc (23/10 : ℝ) (47/20 : ℝ)) := by
-    intro t ht
-    rw [Set.uIcc_of_le (by norm_num)] at ht
-    exact (ker_hasDerivAt (by linarith [ht.1]) (by linarith [ht.2]) hK).continuousAt.continuousWithinAt
-  have hFint : IntervalIntegrable (fun t : ℝ => Fl t / (5 * t)) volume (23/10) (47/20) := by
-    apply ContinuousOn.intervalIntegrable
-    apply ContinuousOn.div hFl_cont
-    · fun_prop
-    · intro t ht
-      rw [Set.uIcc_of_le (by norm_num : (23/10:ℝ) ≤ 47/20)] at ht
-      exact ne_of_gt (by linarith [ht.1])
-  have hmono : ∫ t in (23/10 : ℝ)..(47/20 : ℝ), (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-        W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / (5 * t) ≤
-      ∫ t in (23/10 : ℝ)..(47/20 : ℝ), Fl t / (5 * t) := by
-    apply intervalIntegral.integral_mono_on (by norm_num) hInt5 hFint
-    intro t ht
-    exact div_le_div_of_nonneg_right (henv t ht) (by linarith [ht.1])
-  have hsplit : ∫ t in (23/10 : ℝ)..(47/20 : ℝ), (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-        W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / (5 * t) =
-      (1/5) * ∫ t in (23/10 : ℝ)..(47/20 : ℝ), (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-        W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / t := by
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_congr
-    intro t ht
-    rw [Set.uIcc_of_le (by norm_num : (23/10:ℝ) ≤ 47/20)] at ht
-    have ht0 : t ≠ 0 := ne_of_gt (by linarith [ht.1])
-    field_simp
-  have hval : ∫ t in (23/10 : ℝ)..(47/20 : ℝ), (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-        W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / t =
-      (X - Y * (93/40) + Z * (93/40) ^ 2 - W * (93/40) ^ 3 + V * (93/40) ^ 4) * log ((47/20) / (23/10)) +
-        (Y - 2 * Z * (93/40) + 3 * W * (93/40) ^ 2 - 4 * V * (93/40) ^ 3) * ((47/20) - (23/10)) +
-        (Z - 3 * W * (93/40) + 6 * V * (93/40) ^ 2) * ((47/20) ^ 2 - (23/10) ^ 2) / 2 +
-        (W - 4 * V * (93/40)) * ((47/20) ^ 3 - (23/10) ^ 3) / 3 +
-        V * ((47/20) ^ 4 - (23/10) ^ 4) / 4 :=
-    integral_envelope (a := (23/10:ℝ)) (b := (47/20:ℝ)) (m := (93/40:ℝ))
-      (X := X) (B := Y) (C := Z) (D := W) (E := V) (by norm_num) (by norm_num)
-  set L0 : ℝ := log (47/46) with hL0
-  have hL0eq : log ((47/20) / (23/10)) = L0 := by rw [hL0]; norm_num
-  set J1 : ℝ := (1/20) - (93/40) * L0 with hJ1
-  set J2 : ℝ := (93/40) ^ 2 * L0 - 2 * (93/40) * (1/20) + (((47/20) ^ 2 - (23/10) ^ 2) / 2) with hJ2
-  set J3 : ℝ := -(93/40) ^ 3 * L0 + 3 * (93/40) ^ 2 * (1/20) - 3 * (93/40) * (((47/20) ^ 2 - (23/10) ^ 2) / 2) +
-    (((47/20) ^ 3 - (23/10) ^ 3) / 3) with hJ3
-  set J4 : ℝ := (93/40) ^ 4 * L0 - 4 * (93/40) ^ 3 * (1/20) + 6 * (93/40) ^ 2 * (((47/20) ^ 2 - (23/10) ^ 2) / 2) -
-    4 * (93/40) * (((47/20) ^ 3 - (23/10) ^ 3) / 3) + (((47/20) ^ 4 - (23/10) ^ 4) / 4) with hJ4
-  have hregroup : (X - Y * (93/40) + Z * (93/40) ^ 2 - W * (93/40) ^ 3 + V * (93/40) ^ 4) *
-        log ((47/20) / (23/10)) +
-        (Y - 2 * Z * (93/40) + 3 * W * (93/40) ^ 2 - 4 * V * (93/40) ^ 3) * ((47/20) - (23/10)) +
-        (Z - 3 * W * (93/40) + 6 * V * (93/40) ^ 2) * ((47/20) ^ 2 - (23/10) ^ 2) / 2 +
-        (W - 4 * V * (93/40)) * ((47/20) ^ 3 - (23/10) ^ 3) / 3 +
-        V * ((47/20) ^ 4 - (23/10) ^ 4) / 4 =
-      X * L0 + Y * J1 + Z * J2 + W * J3 + V * J4 := by
-    rw [hL0eq, hJ1, hJ2, hJ3, hJ4]
-    ring
-  have hJ1neg : J1 < 0 := by rw [hJ1, hL0]; linarith [log_47_46_bounds.1]
-  have hJ2pos : 0 < J2 := by rw [hJ2, hL0]; linarith [log_47_46_bounds.1]
-  have hJ3neg : J3 < 0 := by rw [hJ3, hL0]; linarith [log_47_46_bounds.1]
-  have hJ4pos : 0 < J4 := by rw [hJ4, hL0]; linarith [log_47_46_bounds.1]
-  have hbp1 : (2.95214955175074038708 : ℝ) * L0 ≤ X * L0 := by
-    have hx : (2.95214955175074038708 : ℝ) ≤ X := by
-      rw [hX]
-      exact ker_X_1
-    exact mul_le_mul_of_nonneg_right hx (le_of_lt (by rw [hL0]; linarith [log_47_46_bounds.1]))
-  have hbp2 : (1.70638618726901705814 : ℝ) * J1 ≤ Y * J1 := by
-    have hy : Y ≤ (1.70638618726901705814 : ℝ) := by
-      rw [hY]
-      exact ker_B_1
-    exact mul_le_mul_of_nonpos_right hy (le_of_lt hJ1neg)
-  have hbp3 : (-0.94362697818678607601 : ℝ) * J2 ≤ Z * J2 := by
-    have hz : (-0.94362697818678607601 : ℝ) ≤ Z := by
-      rw [hZ]
-      exact ker_C_1
-    exact mul_le_mul_of_nonneg_right hz (le_of_lt hJ2pos)
-  have hbp4 : (-0.76674391561867468043 : ℝ) * J3 ≤ W * J3 := by
-    have hw : W ≤ (-0.76674391561867468043 : ℝ) := by
-      rw [hW]
-      exact ker_D_1
-    exact mul_le_mul_of_nonpos_right hw (le_of_lt hJ3neg)
-  have hsum : (2.95214955175074038708 : ℝ) * L0 + (1.70638618726901705814) * J1 +
-        (-0.94362697818678607601) * J2 + (-0.76674391561867468043) * J3 + V * J4 ≤
-      X * L0 + Y * J1 + Z * J2 + W * J3 + V * J4 :=
-    add_le_add (add_le_add (add_le_add (add_le_add hbp1 hbp2) hbp3) hbp4) (le_refl _)
-  have hmain : (6348192937/500000000000 : ℝ) * 5 ≤
-      (2.95214955175074038708 : ℝ) * L0 + (1.70638618726901705814) * J1 +
-        (-0.94362697818678607601) * J2 + (-0.76674391561867468043) * J3 + V * J4 := by
-    rw [hJ1, hJ2, hJ3, hJ4, hV, hL0]
-    have hb := log_47_46_bounds.2
-    linarith [hb]
-  calc (6348192937/500000000000 : ℝ)
-      ≤ (1/5) * ((2.95214955175074038708 : ℝ) * L0 + (1.70638618726901705814) * J1 +
-        (-0.94362697818678607601) * J2 + (-0.76674391561867468043) * J3 + V * J4) := by
-        linarith [hmain]
-    _ ≤ (1/5) * (X * L0 + Y * J1 + Z * J2 + W * J3 + V * J4) := by linarith [hsum]
-    _ = (1/5) * ((X - Y * (93/40) + Z * (93/40) ^ 2 - W * (93/40) ^ 3 + V * (93/40) ^ 4) *
-          log ((47/20) / (23/10)) +
-          (Y - 2 * Z * (93/40) + 3 * W * (93/40) ^ 2 - 4 * V * (93/40) ^ 3) * ((47/20) - (23/10)) +
-          (Z - 3 * W * (93/40) + 6 * V * (93/40) ^ 2) * ((47/20) ^ 2 - (23/10) ^ 2) / 2 +
-          (W - 4 * V * (93/40)) * ((47/20) ^ 3 - (23/10) ^ 3) / 3 +
-          V * ((47/20) ^ 4 - (23/10) ^ 4) / 4) := by rw [← hregroup]
-    _ = (1/5) * ∫ t in (23/10 : ℝ)..(47/20 : ℝ), (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-          W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / t := by rw [← hval]
-    _ = ∫ t in (23/10 : ℝ)..(47/20 : ℝ), (X + Y * (t - 93/40) + Z * (t - 93/40) ^ 2 +
-          W * (t - 93/40) ^ 3 + V * (t - 93/40) ^ 4) / (5 * t) := by rw [← hsplit]
-    _ ≤ ∫ t in (23/10 : ℝ)..(47/20 : ℝ), Fl t / (5 * t) := hmono
-    _ = ∫ t in (23/10 : ℝ)..(47/20 : ℝ), tableKernel 2 t := by
-        apply intervalIntegral.integral_congr
-        intro t ht
-        rw [Set.uIcc_of_le (by norm_num : (23/10:ℝ) ≤ 47/20)] at ht
-        have h := tableKernel_two_eq (t := t) ⟨by linarith [ht.1], by linarith [ht.2]⟩
-        rw [h]
+    rw [uIcc_of_le (by norm_num)] at ht
+    have h1 : |(93/40 : ℝ) - t| ≤ 1/40 := by
+      rw [abs_le]
+      constructor <;> linarith [ht.1, ht.2]
+    have hden : (93/40 : ℝ) + 1 = 133/40 := by norm_num
+    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 93/40 + 1), hden]
+    have h3 : |(93/40 : ℝ) - t| / (133/40) ≤ (1/40) / (133/40) :=
+      div_le_div_of_nonneg_right h1 (by norm_num)
+    have h4 : (1/40 : ℝ) / (133/40) = 1/133 := by norm_num
+    linarith [h3, h4]
+  have h := log_succ_integral_lower (a := (23/10 : ℝ)) (b := (47/20 : ℝ))
+    (c := (93/40 : ℝ)) (r := 1/133) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) hxr 5
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
+  norm_num [Nat.choose] at h
+  have h1 := log_133_40_bounds
+  have h2 := log_47_46
+  have hprod : (1.201469674107815 : ℝ) * (0.021506205220963 : ℝ) ≤ log (133/40) * log (47/46) :=
+    mul_le_mul h1.1 h2.1 (by norm_num) (by linarith [h1.1])
+  have hQ : (1/133 : ℝ) ^ 6 / (1 - 1/133) * log (47/46) ≤
+      (1/133 : ℝ) ^ 6 / (1 - 1/133) * (0.021506205220964 : ℝ) :=
+    mul_le_mul_of_nonneg_left h2.2 (by norm_num)
+  have hS : (1/133 : ℝ) ^ 6 / (1 - 1/133) * log (47/46) ≤
+      (1/133 : ℝ) ^ 6 / (1 - 1/133) * (0.021506205220964 : ℝ) := hQ
+  linarith [h, hprod, hQ, h1.1, h2.1, h2.2]
+
+
+set_option maxHeartbeats 4000000 in
+/-- `sigma 3 (m+2) (m+1)` at the midpoint from below. -/
+private theorem sigma_lo_left :
+    (0.090771261740512 : ℝ) ≤ Wu04Integral.sigma 3 (173/40) (133/40) := by
+  have hJ : (∫ v in (2 : ℝ)..(133/40 : ℝ), log v) = (133/40 : ℝ) * (log (133/40) - 1) - 2 * (log 2 - 1) := by
+    have h := integral_log_mul_pow (a := (2 : ℝ)) (b := (133/40 : ℝ)) (by norm_num) (by norm_num) 0
+    simpa using h
+  have hlow := sigma_lower_bound (a := (3 : ℝ)) (b := (173/40 : ℝ)) (c := (133/40 : ℝ))
+    (m := (213/80 : ℝ)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) 15
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hlow
+  simp only [show (3 : ℝ) - 1 = 2 by norm_num, show (173/40 : ℝ) - 1 = 133/40 by norm_num] at hlow
+  simp only [integral_log_mul_sub_pow (a := (2 : ℝ)) (b := (133/40 : ℝ))
+    (m := (213/80 : ℝ)) (by norm_num) (by norm_num)] at hlow
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hlow
+  rw [hJ] at hlow
+  norm_num [Nat.choose] at hlow
+  ring_nf at hlow
+  have h1 := log_133_40_bounds
+  have h2 := log_173_120_bounds
+  have h3 := b9_log_two_tight
+  have hprod : (1.201469674107815 : ℝ) * (0.365799851715732 : ℝ) ≤ log (133/40) * log (173/120) :=
+    mul_le_mul h1.1 h2.1 (by norm_num) (by linarith [h1.1])
+  linarith [hlow, hprod, h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+
+
+/-- `sigma0` at the midpoint of the panel, from below. -/
+private theorem sig0_lo_left : (0.109586550903144 : ℝ) ≤ Wu04Integral.sigma0 (93/40) := by
+  have hKpos : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have hKhi : 1 - Wu04Integral.sigma 3 5 4 ≤ (165661317/200000000 : ℝ) := by
+    linarith [sigma_3_5_4_bounds_exact.1]
+  have hunf : Wu04Integral.sigma0 (93/40) =
+      Wu04Integral.sigma 3 (173/40) (133/40) / (1 - Wu04Integral.sigma 3 5 4) := by
+    unfold Wu04Integral.sigma0
+    norm_num
+  rw [hunf]
+  have h2 : (0.090771261740512 : ℝ) / (165661317/200000000 : ℝ) ≤
+      Wu04Integral.sigma 3 (173/40) (133/40) / (1 - Wu04Integral.sigma 3 5 4) := by
+    rw [div_le_div_iff₀ (by norm_num) hKpos]
+    have hS := sigma_lo_left
+    have ha : (0.090771261740512 : ℝ) * (1 - Wu04Integral.sigma 3 5 4) ≤
+        (0.090771261740512 : ℝ) * (165661317/200000000 : ℝ) :=
+      mul_le_mul_of_nonneg_left hKhi (by norm_num)
+    have hb : (0.090771261740512 : ℝ) * (165661317/200000000 : ℝ) ≤
+        Wu04Integral.sigma 3 (173/40) (133/40) * (165661317/200000000 : ℝ) :=
+      mul_le_mul_of_nonneg_right hS (by norm_num)
+    linarith [ha, hb]
+  refine le_trans ?_ h2
+  norm_num
+
+
+/-- `sigma0'` at the midpoint from above. -/
+private theorem sigd_up_left :
+    ((log ((93/40 + 2) / 3) / (93/40 + 1)) / (1 - Wu04Integral.sigma 3 5 4)) ≤
+      (0.132819171448945 : ℝ) := by
+  have hKpos : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have hKlo : (33132263/40000000 : ℝ) ≤ 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have h2 := log_173_120_bounds
+  have he : ((93/40 : ℝ) + 2) / 3 = 173/120 := by norm_num
+  have he2 : (93/40 : ℝ) + 1 = 133/40 := by norm_num
+  rw [he, he2]
+  have hnum : log (173/120) / (133/40) ≤ (0.365799851715734 : ℝ) / (133/40) :=
+    div_le_div_of_nonneg_right h2.2 (by norm_num)
+  have hpos : (0 : ℝ) < log (173/120) / (133/40) := by
+    have hlr : (1 : ℝ) < 173/120 := by norm_num
+    have := Real.log_pos hlr
+    positivity
+  have hstep : log (173/120) / (133/40) / (1 - Wu04Integral.sigma 3 5 4) ≤
+      (0.365799851715734 : ℝ) / (133/40) / (33132263/40000000 : ℝ) := by
+    refine le_trans (div_le_div_of_nonneg_left (le_of_lt hpos)
+      (by norm_num : (0:ℝ) < 33132263/40000000) hKlo) ?_
+    exact div_le_div_of_nonneg_right hnum (by norm_num)
+  linarith [hstep]
+
+
+set_option maxHeartbeats 1000000 in
+/-- The lower bound for `sigma0''/2` on the panel. -/
+private theorem Cbd_left :
+    ∀ s ∈ Set.Icc (23/10 : ℝ) (47/20),
+      2 * (0.021437473480694 : ℝ) ≤ ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) := by
+  have hKpos : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have hKhi : 1 - Wu04Integral.sigma 3 5 4 ≤ (165661317/200000000 : ℝ) := by
+    linarith [sigma_3_5_4_bounds_exact.1]
+  have hnb := log_29_20
+  have he : ((47/20 : ℝ) + 2) / 3 = 29/20 := by norm_num
+  have hNb : (0.398551386096251 : ℝ) ≤ 1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3) := by
+    rw [he]
+    linarith [hnb.2]
+  have hX : (0 : ℝ) < 1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3) :=
+    lt_of_lt_of_le (by norm_num) hNb
+  have hC : 2 * (0.021437473480694 : ℝ) ≤
+      ((1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3)) / (47/20 + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) := by
+    have hb1 : (0 : ℝ) < (47/20 + 1) ^ 2 := by norm_num
+    have hnonneg : (0 : ℝ) ≤ (1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3)) := hX.le
+    have h1 : 2 * (0.021437473480694 : ℝ) ≤ (0.398551386096251 : ℝ) / (9.2956706501625 : ℝ) := by
+      rw [le_div_iff₀ (by norm_num)]
+      norm_num
+    have h2 : (0.398551386096251 : ℝ) / (9.2956706501625 : ℝ) ≤
+        (1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3)) / (9.2956706501625 : ℝ) :=
+      div_le_div_of_nonneg_right hNb (by norm_num)
+    have h3 : (1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3)) / (9.2956706501625 : ℝ) =
+        ((1 / (47/20 + 2) * (47/20 + 1) - log ((47/20 + 2) / 3)) / (47/20 + 1) ^ 2) /
+          (165661317/200000000 : ℝ) := by
+      rw [show (9.2956706501625 : ℝ) = (47/20 + 1) ^ 2 * (165661317/200000000) by norm_num, div_div]
+    rw [h3] at h2
+    refine le_trans (le_trans h1 h2) ?_
+    exact div_le_div_of_nonneg_left (div_nonneg hnonneg hb1.le) hKpos hKhi
+  exact sigma0_second_lower_b (by norm_num) (by norm_num) hX hC
+
 
 set_option maxHeartbeats 2000000 in
-private theorem panel_right :
-    (12777914127/1000000000000 : ℝ) ≤ ∫ t in (47/20 : ℝ)..(12/5 : ℝ), tableKernel 2 t := by
-  have hK : (0 : ℝ) < 1 - sigma 3 5 4 := by linarith [sigma_3_5_4_bounds_exact.2]
-  set Fl : ℝ → ℝ := fun s : ℝ => log (1024 / (3259169144/100000000)) * sigma0 s + 4 * log (s + 1) -
-        2 * log (346/100 - s) + (446/100) * (log (346/100 - s) / (446/100 - s)) -
-        log (9419564/1000000) with hFl
-  set K1 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) * (log ((s + 2) / 3) / (s + 1)) / (1 - sigma 3 5 4) +
-        4 / (s + 1) + 2 / (346/100 - s) +
-        (446/100) * (-1 / ((346/100 - s) * (446/100 - s)) +
-          log (346/100 - s) / (446/100 - s) ^ 2) with hK1
-  set K2 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) *
-          ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) / (1 - sigma 3 5 4) -
-        4 / (s + 1) ^ 2 + 2 / (346/100 - s) ^ 2 +
-        (446/100) * (-1 / ((346/100 - s) ^ 2 * (446/100 - s)) -
-          2 / ((346/100 - s) * (446/100 - s) ^ 2) +
-          2 * log (346/100 - s) / (446/100 - s) ^ 3) with hK2
-  set K3 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) *
-          (1 / ((s + 2) ^ 2 * (s + 1) ^ 2) - 3 / ((s + 2) * (s + 1) ^ 2) +
-            2 * log ((s + 2) / 3) / (s + 1) ^ 3) / (1 - sigma 3 5 4) +
-        8 / (s + 1) ^ 3 + 4 / (346/100 - s) ^ 3 +
-        (446/100) * (-2 / ((346/100 - s) ^ 3 * (446/100 - s)) -
-          3 / ((346/100 - s) ^ 2 * (446/100 - s) ^ 2) -
-          6 / ((346/100 - s) * (446/100 - s) ^ 3) +
-          6 * log (346/100 - s) / (446/100 - s) ^ 4) with hK3
-  set K4 : ℝ → ℝ := fun s : ℝ =>
-        log (1024 / (3259169144/100000000)) *
-          (-2 / ((s + 2) ^ 3 * (s + 1) ^ 2) - 2 / ((s + 2) ^ 2 * (s + 1) ^ 3) +
-            3 / ((s + 2) ^ 2 * (s + 1) ^ 2) + 8 / ((s + 2) * (s + 1) ^ 3) -
-            6 * log ((s + 2) / 3) / (s + 1) ^ 4) / (1 - sigma 3 5 4) -
-        24 / (s + 1) ^ 4 + 12 / (346/100 - s) ^ 4 +
-        (446/100) * (-6 / ((346/100 - s) ^ 4 * (446/100 - s)) -
-          8 / ((346/100 - s) ^ 3 * (446/100 - s) ^ 2) -
-          12 / ((346/100 - s) ^ 2 * (446/100 - s) ^ 3) -
-          24 / ((346/100 - s) * (446/100 - s) ^ 4) +
-          24 * log (346/100 - s) / (446/100 - s) ^ 5) with hK4
-  have htay := taylor_cubic_lower (F := Fl) (F1 := K1) (F2 := K2) (F3 := K3) (F4 := K4)
-    (a := (47/20 : ℝ)) (b := (12/5 : ℝ)) (m := (19/8 : ℝ)) (L := (-35 : ℝ))
-    (by norm_num) (by norm_num) (by norm_num)
-    (fun t ht => by
-      simpa only [hFl, hK1] using ker_hasDerivAt (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK1, hK2] using ker_hasDerivAt2 (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK2, hK3] using ker_hasDerivAt3 (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK3, hK4] using ker_hasDerivAt4 (by linarith [ht.1]) (by linarith [ht.2]) hK)
-    (fun t ht => by
-      simpa only [hK4] using ker_F4_lower (t := t) ⟨by linarith [ht.1], by linarith [ht.2]⟩)
-  set X : ℝ := Fl (19/8) with hX
-  set Y : ℝ := K1 (19/8) with hY
-  set Z : ℝ := K2 (19/8) / 2 with hZ
-  set W : ℝ := K3 (19/8) / 6 with hW
-  set V : ℝ := (-35 : ℝ) / 24 with hV
-  have henv : ∀ t ∈ Icc (47/20 : ℝ) (12/5),
-      X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 + W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4 ≤ Fl t := by
+/-- `∫ sigma0 t / t` on the panel from below, by the midpoint quadratic sandwich. -/
+private theorem Isig_lo_left :
+    (0.002356630944901 : ℝ) ≤ ∫ t in (23/10 : ℝ)..(47/20 : ℝ), Wu04Integral.sigma0 t / t := by
+  have hL := log_47_46
+  have he : log ((47/20) / (23/10)) = log (47/46) := by norm_num
+  have hL0 : (47/20 : ℝ) - (23/10) ≤ (93/40 : ℝ) * log ((47/20) / (23/10)) := by
+    rw [he]
+    nlinarith [hL.1]
+  have hmain := sigma0_mid_panel_div (a := (23/10 : ℝ)) (b := (47/20 : ℝ))
+    (m := (93/40 : ℝ)) (A := (0.109586550903144 : ℝ)) (B := (0.132819171448945 : ℝ)) (C := (0.021437473480694 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) sig0_lo_left sigd_up_left
+    Cbd_left hL0
+  rw [he] at hmain
+  have h1 : (0.109586550903144 : ℝ) * log (47/46) ≥ (0.109586550903144 : ℝ) * (0.021506205220963 : ℝ) :=
+    mul_le_mul_of_nonneg_left hL.1 (by norm_num)
+  have h2 : (0.132819171448945 : ℝ) * ((47/20 - 23/10) - (93/40) * (0.021506205220964 : ℝ)) ≤
+      (0.132819171448945 : ℝ) * ((47/20 - 23/10) - (93/40) * log (47/46)) :=
+    mul_le_mul_of_nonneg_left (by linarith [hL.2]) (by norm_num)
+  have h3 : (0.021437473480694 : ℝ) * ((93/40) ^ 2 * log (47/46) - (93/40) * (47/20 - 23/10)) ≥
+      (0.021437473480694 : ℝ) * ((93/40) ^ 2 * (0.021506205220963 : ℝ) - (93/40) * (47/20 - 23/10)) :=
+    mul_le_mul_of_nonneg_left (by linarith [hL.1]) (by norm_num)
+  linarith [hmain, h1, h2, h3]
+
+
+set_option maxHeartbeats 2000000 in
+/-- `∫ log u/(u+1)` on the reflection of the panel, from below. -/
+private theorem P1_lo_left :
+    (0.002961863491869 : ℝ) ≤ ∫ u in (111/100 : ℝ)..(29/25 : ℝ), log u / (u + 1) := by
+  have hJ : (∫ v in (111/100 : ℝ)..(29/25 : ℝ), log v) =
+      (29/25 : ℝ) * (log (29/25) - 1) - (111/100 : ℝ) * (log (111/100) - 1) := by
+    have h := integral_log_mul_pow (a := (111/100 : ℝ)) (b := (29/25 : ℝ))
+      (by norm_num) (by norm_num) 0
+    simpa using h
+  have hlow := (int_log_div_one_add_bdd (a := (111/100 : ℝ)) (b := (29/25 : ℝ))
+    (m := (227/200 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 6).2
+  simp only [Finset.sum_range_succ] at hlow
+  simp only [integral_log_mul_sub_pow (a := (111/100 : ℝ)) (b := (29/25 : ℝ))
+    (m := (227/200 : ℝ)) (by norm_num) (by norm_num)] at hlow
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hlow
+  rw [hJ] at hlow
+  norm_num [Nat.choose] at hlow
+  have h1 := log_111_100
+  have h2 := log_29_25
+  linarith [hlow, h1.1, h1.2, h2.1, h2.2]
+
+
+set_option maxHeartbeats 2000000 in
+/-- `∫ log u/(223/50 - u)` on the reflection of the panel, from above. -/
+private theorem P2_hi_left :
+    (∫ u in (111/100 : ℝ)..(29/25 : ℝ), log u / (173/50 - u)) ≤ (0.002723346551241 : ℝ) := by
+  have hJ : (∫ v in (111/100 : ℝ)..(29/25 : ℝ), log v) =
+      (29/25 : ℝ) * (log (29/25) - 1) - (111/100 : ℝ) * (log (111/100) - 1) := by
+    have h := integral_log_mul_pow (a := (111/100 : ℝ)) (b := (29/25 : ℝ))
+      (by norm_num) (by norm_num) 0
+    simpa using h
+  have hup := (int_log_div_affine_bdd (a := (111/100 : ℝ)) (b := (29/25 : ℝ))
+    (c := (173/50 : ℝ)) (m := (227/200 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) 6).1
+  simp only [Finset.sum_range_succ] at hup
+  simp only [integral_log_mul_sub_pow (a := (111/100 : ℝ)) (b := (29/25 : ℝ))
+    (m := (227/200 : ℝ)) (by norm_num) (by norm_num)] at hup
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hup
+  rw [hJ] at hup
+  norm_num [Nat.choose] at hup
+  have h1 := log_111_100
+  have h2 := log_29_25
+  linarith [hup, h1.1, h1.2, h2.1, h2.2]
+
+
+set_option maxHeartbeats 2000000 in
+/-- `∫ log (t+1)/t` over `(47/20, 12/5)` from below. -/
+private theorem IL_lo_right :
+    (0.025608528748855 : ℝ) ≤ ∫ t in (47/20 : ℝ)..(12/5 : ℝ), log (t + 1) / t := by
+  have hxr : ∀ t ∈ uIcc (47/20 : ℝ) (12/5), |(19/8 - t) / (19/8 + 1)| ≤ 1/135 := by
     intro t ht
-    have h := htay t ht
-    rw [hX, hY, hZ, hW, hV]
-    exact h
-  have hInt5 : IntervalIntegrable (fun t : ℝ => (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-      W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / (5 * t)) volume (47/20) (12/5) := by
-    apply ContinuousOn.intervalIntegrable
-    apply ContinuousOn.div
-    · fun_prop
-    · fun_prop
-    · intro t ht
-      rw [Set.uIcc_of_le (by norm_num : (47/20:ℝ) ≤ 12/5)] at ht
-      exact ne_of_gt (by linarith [ht.1])
-  have hFl_cont : ContinuousOn Fl (Set.uIcc (47/20 : ℝ) (12/5 : ℝ)) := by
-    intro t ht
-    rw [Set.uIcc_of_le (by norm_num)] at ht
-    exact (ker_hasDerivAt (by linarith [ht.1]) (by linarith [ht.2]) hK).continuousAt.continuousWithinAt
-  have hFint : IntervalIntegrable (fun t : ℝ => Fl t / (5 * t)) volume (47/20) (12/5) := by
-    apply ContinuousOn.intervalIntegrable
-    apply ContinuousOn.div hFl_cont
-    · fun_prop
-    · intro t ht
-      rw [Set.uIcc_of_le (by norm_num : (47/20:ℝ) ≤ 12/5)] at ht
-      exact ne_of_gt (by linarith [ht.1])
-  have hmono : ∫ t in (47/20 : ℝ)..(12/5 : ℝ), (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-        W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / (5 * t) ≤
-      ∫ t in (47/20 : ℝ)..(12/5 : ℝ), Fl t / (5 * t) := by
-    apply intervalIntegral.integral_mono_on (by norm_num) hInt5 hFint
-    intro t ht
-    exact div_le_div_of_nonneg_right (henv t ht) (by linarith [ht.1])
-  have hsplit : ∫ t in (47/20 : ℝ)..(12/5 : ℝ), (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-        W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / (5 * t) =
-      (1/5) * ∫ t in (47/20 : ℝ)..(12/5 : ℝ), (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-        W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / t := by
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_congr
-    intro t ht
-    rw [Set.uIcc_of_le (by norm_num : (47/20:ℝ) ≤ 12/5)] at ht
-    have ht0 : t ≠ 0 := ne_of_gt (by linarith [ht.1])
-    field_simp
-  have hval : ∫ t in (47/20 : ℝ)..(12/5 : ℝ), (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-        W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / t =
-      (X - Y * (19/8) + Z * (19/8) ^ 2 - W * (19/8) ^ 3 + V * (19/8) ^ 4) * log ((12/5) / (47/20)) +
-        (Y - 2 * Z * (19/8) + 3 * W * (19/8) ^ 2 - 4 * V * (19/8) ^ 3) * ((12/5) - (47/20)) +
-        (Z - 3 * W * (19/8) + 6 * V * (19/8) ^ 2) * ((12/5) ^ 2 - (47/20) ^ 2) / 2 +
-        (W - 4 * V * (19/8)) * ((12/5) ^ 3 - (47/20) ^ 3) / 3 +
-        V * ((12/5) ^ 4 - (47/20) ^ 4) / 4 :=
-    integral_envelope (a := (47/20:ℝ)) (b := (12/5:ℝ)) (m := (19/8:ℝ))
-      (X := X) (B := Y) (C := Z) (D := W) (E := V) (by norm_num) (by norm_num)
-  set L0 : ℝ := log (48/47) with hL0
-  have hL0eq : log ((12/5) / (47/20)) = L0 := by rw [hL0]; norm_num
-  set J1 : ℝ := (1/20) - (19/8) * L0 with hJ1
-  set J2 : ℝ := (19/8) ^ 2 * L0 - 2 * (19/8) * (1/20) + (((12/5) ^ 2 - (47/20) ^ 2) / 2) with hJ2
-  set J3 : ℝ := -(19/8) ^ 3 * L0 + 3 * (19/8) ^ 2 * (1/20) - 3 * (19/8) * (((12/5) ^ 2 - (47/20) ^ 2) / 2) +
-    (((12/5) ^ 3 - (47/20) ^ 3) / 3) with hJ3
-  set J4 : ℝ := (19/8) ^ 4 * L0 - 4 * (19/8) ^ 3 * (1/20) + 6 * (19/8) ^ 2 * (((12/5) ^ 2 - (47/20) ^ 2) / 2) -
-    4 * (19/8) * (((12/5) ^ 3 - (47/20) ^ 3) / 3) + (((12/5) ^ 4 - (47/20) ^ 4) / 4) with hJ4
-  have hregroup : (X - Y * (19/8) + Z * (19/8) ^ 2 - W * (19/8) ^ 3 + V * (19/8) ^ 4) *
-        log ((12/5) / (47/20)) +
-        (Y - 2 * Z * (19/8) + 3 * W * (19/8) ^ 2 - 4 * V * (19/8) ^ 3) * ((12/5) - (47/20)) +
-        (Z - 3 * W * (19/8) + 6 * V * (19/8) ^ 2) * ((12/5) ^ 2 - (47/20) ^ 2) / 2 +
-        (W - 4 * V * (19/8)) * ((12/5) ^ 3 - (47/20) ^ 3) / 3 +
-        V * ((12/5) ^ 4 - (47/20) ^ 4) / 4 =
-      X * L0 + Y * J1 + Z * J2 + W * J3 + V * J4 := by
-    rw [hL0eq, hJ1, hJ2, hJ3, hJ4]
-    ring
-  have hJ1neg : J1 < 0 := by rw [hJ1, hL0]; linarith [log_48_47_bounds.1]
-  have hJ2pos : 0 < J2 := by rw [hJ2, hL0]; linarith [log_48_47_bounds.1]
-  have hJ3neg : J3 < 0 := by rw [hJ3, hL0]; linarith [log_48_47_bounds.1]
-  have hJ4pos : 0 < J4 := by rw [hJ4, hL0]; linarith [log_48_47_bounds.1]
-  have hbp1 : (3.03501010873660769730 : ℝ) * L0 ≤ X * L0 := by
-    have hx : (3.03501010873660769730 : ℝ) ≤ X := by
-      rw [hX]
-      exact ker_X_2
-    exact mul_le_mul_of_nonneg_right hx (le_of_lt (by rw [hL0]; linarith [log_48_47_bounds.1]))
-  have hbp2 : (1.60596311663759488819 : ℝ) * J1 ≤ Y * J1 := by
-    have hy : Y ≤ (1.60596311663759488819 : ℝ) := by
-      rw [hY]
-      exact ker_B_2
-    exact mul_le_mul_of_nonpos_right hy (le_of_lt hJ1neg)
-  have hbp3 : (-1.06807814121618039733 : ℝ) * J2 ≤ Z * J2 := by
-    have hz : (-1.06807814121618039733 : ℝ) ≤ Z := by
-      rw [hZ]
-      exact ker_C_2
-    exact mul_le_mul_of_nonneg_right hz (le_of_lt hJ2pos)
-  have hbp4 : (-0.89657932615463059899 : ℝ) * J3 ≤ W * J3 := by
-    have hw : W ≤ (-0.89657932615463059899 : ℝ) := by
-      rw [hW]
-      exact ker_D_2
-    exact mul_le_mul_of_nonpos_right hw (le_of_lt hJ3neg)
-  have hsum : (3.03501010873660769730 : ℝ) * L0 + (1.60596311663759488819) * J1 +
-        (-1.06807814121618039733) * J2 + (-0.89657932615463059899) * J3 + V * J4 ≤
-      X * L0 + Y * J1 + Z * J2 + W * J3 + V * J4 :=
-    add_le_add (add_le_add (add_le_add (add_le_add hbp1 hbp2) hbp3) hbp4) (le_refl _)
-  have hmain : (12777914127/1000000000000 : ℝ) * 5 ≤
-      (3.03501010873660769730 : ℝ) * L0 + (1.60596311663759488819) * J1 +
-        (-1.06807814121618039733) * J2 + (-0.89657932615463059899) * J3 + V * J4 := by
-    rw [hJ1, hJ2, hJ3, hJ4, hV, hL0]
-    have hb := log_48_47_bounds.2
-    linarith [hb]
-  calc (12777914127/1000000000000 : ℝ)
-      ≤ (1/5) * ((3.03501010873660769730 : ℝ) * L0 + (1.60596311663759488819) * J1 +
-        (-1.06807814121618039733) * J2 + (-0.89657932615463059899) * J3 + V * J4) := by
-        linarith [hmain]
-    _ ≤ (1/5) * (X * L0 + Y * J1 + Z * J2 + W * J3 + V * J4) := by linarith [hsum]
-    _ = (1/5) * ((X - Y * (19/8) + Z * (19/8) ^ 2 - W * (19/8) ^ 3 + V * (19/8) ^ 4) *
-          log ((12/5) / (47/20)) +
-          (Y - 2 * Z * (19/8) + 3 * W * (19/8) ^ 2 - 4 * V * (19/8) ^ 3) * ((12/5) - (47/20)) +
-          (Z - 3 * W * (19/8) + 6 * V * (19/8) ^ 2) * ((12/5) ^ 2 - (47/20) ^ 2) / 2 +
-          (W - 4 * V * (19/8)) * ((12/5) ^ 3 - (47/20) ^ 3) / 3 +
-          V * ((12/5) ^ 4 - (47/20) ^ 4) / 4) := by rw [← hregroup]
-    _ = (1/5) * ∫ t in (47/20 : ℝ)..(12/5 : ℝ), (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-          W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / t := by rw [← hval]
-    _ = ∫ t in (47/20 : ℝ)..(12/5 : ℝ), (X + Y * (t - 19/8) + Z * (t - 19/8) ^ 2 +
-          W * (t - 19/8) ^ 3 + V * (t - 19/8) ^ 4) / (5 * t) := by rw [← hsplit]
-    _ ≤ ∫ t in (47/20 : ℝ)..(12/5 : ℝ), Fl t / (5 * t) := hmono
-    _ = ∫ t in (47/20 : ℝ)..(12/5 : ℝ), tableKernel 2 t := by
-        apply intervalIntegral.integral_congr
-        intro t ht
-        rw [Set.uIcc_of_le (by norm_num : (47/20:ℝ) ≤ 12/5)] at ht
-        have h := tableKernel_two_eq (t := t) ⟨by linarith [ht.1], by linarith [ht.2]⟩
-        rw [h]
+    rw [uIcc_of_le (by norm_num)] at ht
+    have h1 : |(19/8 : ℝ) - t| ≤ 1/40 := by
+      rw [abs_le]
+      constructor <;> linarith [ht.1, ht.2]
+    have hden : (19/8 : ℝ) + 1 = 27/8 := by norm_num
+    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 19/8 + 1), hden]
+    have h3 : |(19/8 : ℝ) - t| / (27/8) ≤ (1/40) / (27/8) :=
+      div_le_div_of_nonneg_right h1 (by norm_num)
+    have h4 : (1/40 : ℝ) / (27/8) = 1/135 := by norm_num
+    linarith [h3, h4]
+  have h := log_succ_integral_lower (a := (47/20 : ℝ)) (b := (12/5 : ℝ))
+    (c := (19/8 : ℝ)) (r := 1/135) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) hxr 5
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
+  norm_num [Nat.choose] at h
+  have h1 := log_27_8_bounds
+  have h2 := log_48_47
+  have hprod : (1.216395324324491 : ℝ) * (0.021053409197832 : ℝ) ≤ log (27/8) * log (48/47) :=
+    mul_le_mul h1.1 h2.1 (by norm_num) (by linarith [h1.1])
+  have hQ : (1/135 : ℝ) ^ 6 / (1 - 1/135) * log (48/47) ≤
+      (1/135 : ℝ) ^ 6 / (1 - 1/135) * (0.021053409197833 : ℝ) :=
+    mul_le_mul_of_nonneg_left h2.2 (by norm_num)
+  have hS : (1/135 : ℝ) ^ 6 / (1 - 1/135) * log (48/47) ≤
+      (1/135 : ℝ) ^ 6 / (1 - 1/135) * (0.021053409197833 : ℝ) := hQ
+  linarith [h, hprod, hQ, h1.1, h2.1, h2.2]
+
+
+set_option maxHeartbeats 4000000 in
+/-- `sigma 3 (m+2) (m+1)` at the midpoint from below. -/
+private theorem sigma_lo_right :
+    (0.096316793861999 : ℝ) ≤ Wu04Integral.sigma 3 (35/8) (27/8) := by
+  have hJ : (∫ v in (2 : ℝ)..(27/8 : ℝ), log v) = (27/8 : ℝ) * (log (27/8) - 1) - 2 * (log 2 - 1) := by
+    have h := integral_log_mul_pow (a := (2 : ℝ)) (b := (27/8 : ℝ)) (by norm_num) (by norm_num) 0
+    simpa using h
+  have hlow := sigma_lower_bound (a := (3 : ℝ)) (b := (35/8 : ℝ)) (c := (27/8 : ℝ))
+    (m := (43/16 : ℝ)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) 15
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hlow
+  simp only [show (3 : ℝ) - 1 = 2 by norm_num, show (35/8 : ℝ) - 1 = 27/8 by norm_num] at hlow
+  simp only [integral_log_mul_sub_pow (a := (2 : ℝ)) (b := (27/8 : ℝ))
+    (m := (43/16 : ℝ)) (by norm_num) (by norm_num)] at hlow
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hlow
+  rw [hJ] at hlow
+  norm_num [Nat.choose] at hlow
+  ring_nf at hlow
+  have h1 := log_27_8_bounds
+  have h2 := log_35_24_bounds
+  have h3 := b9_log_two_tight
+  have hprod : (1.216395324324491 : ℝ) * (0.377294231141468 : ℝ) ≤ log (27/8) * log (35/24) :=
+    mul_le_mul h1.1 h2.1 (by norm_num) (by linarith [h1.1])
+  linarith [hlow, hprod, h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+
+
+/-- `sigma0` at the midpoint of the panel, from below. -/
+private theorem sig0_lo_right : (0.1162815744873 : ℝ) ≤ Wu04Integral.sigma0 (19/8) := by
+  have hKpos : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have hKhi : 1 - Wu04Integral.sigma 3 5 4 ≤ (165661317/200000000 : ℝ) := by
+    linarith [sigma_3_5_4_bounds_exact.1]
+  have hunf : Wu04Integral.sigma0 (19/8) =
+      Wu04Integral.sigma 3 (35/8) (27/8) / (1 - Wu04Integral.sigma 3 5 4) := by
+    unfold Wu04Integral.sigma0
+    norm_num
+  rw [hunf]
+  have h2 : (0.096316793861999 : ℝ) / (165661317/200000000 : ℝ) ≤
+      Wu04Integral.sigma 3 (35/8) (27/8) / (1 - Wu04Integral.sigma 3 5 4) := by
+    rw [div_le_div_iff₀ (by norm_num) hKpos]
+    have hS := sigma_lo_right
+    have ha : (0.096316793861999 : ℝ) * (1 - Wu04Integral.sigma 3 5 4) ≤
+        (0.096316793861999 : ℝ) * (165661317/200000000 : ℝ) :=
+      mul_le_mul_of_nonneg_left hKhi (by norm_num)
+    have hb : (0.096316793861999 : ℝ) * (165661317/200000000 : ℝ) ≤
+        Wu04Integral.sigma 3 (35/8) (27/8) * (165661317/200000000 : ℝ) :=
+      mul_le_mul_of_nonneg_right hS (by norm_num)
+    linarith [ha, hb]
+  refine le_trans ?_ h2
+  norm_num
+
+
+/-- `sigma0'` at the midpoint from above. -/
+private theorem sigd_up_right :
+    ((log ((19/8 + 2) / 3) / (19/8 + 1)) / (1 - Wu04Integral.sigma 3 5 4)) ≤
+      (0.134963172664876 : ℝ) := by
+  have hKpos : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have hKlo : (33132263/40000000 : ℝ) ≤ 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have h2 := log_35_24_bounds
+  have he : ((19/8 : ℝ) + 2) / 3 = 35/24 := by norm_num
+  have he2 : (19/8 : ℝ) + 1 = 27/8 := by norm_num
+  rw [he, he2]
+  have hnum : log (35/24) / (27/8) ≤ (0.377294231141470 : ℝ) / (27/8) :=
+    div_le_div_of_nonneg_right h2.2 (by norm_num)
+  have hpos : (0 : ℝ) < log (35/24) / (27/8) := by
+    have hlr : (1 : ℝ) < 35/24 := by norm_num
+    have := Real.log_pos hlr
+    positivity
+  have hstep : log (35/24) / (27/8) / (1 - Wu04Integral.sigma 3 5 4) ≤
+      (0.377294231141470 : ℝ) / (27/8) / (33132263/40000000 : ℝ) := by
+    refine le_trans (div_le_div_of_nonneg_left (le_of_lt hpos)
+      (by norm_num : (0:ℝ) < 33132263/40000000) hKlo) ?_
+    exact div_le_div_of_nonneg_right hnum (by norm_num)
+  linarith [hstep]
+
+
+set_option maxHeartbeats 1000000 in
+/-- The lower bound for `sigma0''/2` on the panel. -/
+private theorem Cbd_right :
+    ∀ s ∈ Set.Icc (47/20 : ℝ) (12/5),
+      2 * (0.020351221834656 : ℝ) ≤ ((1 / (s + 2) * (s + 1) - log ((s + 2) / 3)) / (s + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) := by
+  have hKpos : (0 : ℝ) < 1 - Wu04Integral.sigma 3 5 4 := by
+    linarith [sigma_3_5_4_bounds_exact.2]
+  have hKhi : 1 - Wu04Integral.sigma 3 5 4 ≤ (165661317/200000000 : ℝ) := by
+    linarith [sigma_3_5_4_bounds_exact.1]
+  have hnb := log_22_15
+  have he : ((12/5 : ℝ) + 2) / 3 = 22/15 := by norm_num
+  have hNb : (0.389735020471166 : ℝ) ≤ 1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3) := by
+    rw [he]
+    linarith [hnb.2]
+  have hX : (0 : ℝ) < 1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3) :=
+    lt_of_lt_of_le (by norm_num) hNb
+  have hC : 2 * (0.020351221834656 : ℝ) ≤
+      ((1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3)) / (12/5 + 1) ^ 2) /
+        (1 - Wu04Integral.sigma 3 5 4) := by
+    have hb1 : (0 : ℝ) < (12/5 + 1) ^ 2 := by norm_num
+    have hnonneg : (0 : ℝ) ≤ (1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3)) := hX.le
+    have h1 : 2 * (0.020351221834656 : ℝ) ≤ (0.389735020471166 : ℝ) / (9.5752241226 : ℝ) := by
+      rw [le_div_iff₀ (by norm_num)]
+      norm_num
+    have h2 : (0.389735020471166 : ℝ) / (9.5752241226 : ℝ) ≤
+        (1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3)) / (9.5752241226 : ℝ) :=
+      div_le_div_of_nonneg_right hNb (by norm_num)
+    have h3 : (1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3)) / (9.5752241226 : ℝ) =
+        ((1 / (12/5 + 2) * (12/5 + 1) - log ((12/5 + 2) / 3)) / (12/5 + 1) ^ 2) /
+          (165661317/200000000 : ℝ) := by
+      rw [show (9.5752241226 : ℝ) = (12/5 + 1) ^ 2 * (165661317/200000000) by norm_num, div_div]
+    rw [h3] at h2
+    refine le_trans (le_trans h1 h2) ?_
+    exact div_le_div_of_nonneg_left (div_nonneg hnonneg hb1.le) hKpos hKhi
+  exact sigma0_second_lower_b (by norm_num) (by norm_num) hX hC
+
+
+set_option maxHeartbeats 2000000 in
+/-- `∫ sigma0 t / t` on the panel from below, by the midpoint quadratic sandwich. -/
+private theorem Isig_lo_right :
+    (0.002447963579487 : ℝ) ≤ ∫ t in (47/20 : ℝ)..(12/5 : ℝ), Wu04Integral.sigma0 t / t := by
+  have hL := log_48_47
+  have he : log ((12/5) / (47/20)) = log (48/47) := by norm_num
+  have hL0 : (12/5 : ℝ) - (47/20) ≤ (19/8 : ℝ) * log ((12/5) / (47/20)) := by
+    rw [he]
+    nlinarith [hL.1]
+  have hmain := sigma0_mid_panel_div (a := (47/20 : ℝ)) (b := (12/5 : ℝ))
+    (m := (19/8 : ℝ)) (A := (0.1162815744873 : ℝ)) (B := (0.134963172664876 : ℝ)) (C := (0.020351221834656 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) sig0_lo_right sigd_up_right
+    Cbd_right hL0
+  rw [he] at hmain
+  have h1 : (0.1162815744873 : ℝ) * log (48/47) ≥ (0.1162815744873 : ℝ) * (0.021053409197832 : ℝ) :=
+    mul_le_mul_of_nonneg_left hL.1 (by norm_num)
+  have h2 : (0.134963172664876 : ℝ) * ((12/5 - 47/20) - (19/8) * (0.021053409197833 : ℝ)) ≤
+      (0.134963172664876 : ℝ) * ((12/5 - 47/20) - (19/8) * log (48/47)) :=
+    mul_le_mul_of_nonneg_left (by linarith [hL.2]) (by norm_num)
+  have h3 : (0.020351221834656 : ℝ) * ((19/8) ^ 2 * log (48/47) - (19/8) * (12/5 - 47/20)) ≥
+      (0.020351221834656 : ℝ) * ((19/8) ^ 2 * (0.021053409197832 : ℝ) - (19/8) * (12/5 - 47/20)) :=
+    mul_le_mul_of_nonneg_left (by linarith [hL.1]) (by norm_num)
+  linarith [hmain, h1, h2, h3]
+
+
+set_option maxHeartbeats 2000000 in
+/-- `∫ log u/(u+1)` on the reflection of the panel, from below. -/
+private theorem P1_lo_right :
+    (0.001952117033617 : ℝ) ≤ ∫ u in (53/50 : ℝ)..(111/100 : ℝ), log u / (u + 1) := by
+  have hJ : (∫ v in (53/50 : ℝ)..(111/100 : ℝ), log v) =
+      (111/100 : ℝ) * (log (111/100) - 1) - (53/50 : ℝ) * (log (53/50) - 1) := by
+    have h := integral_log_mul_pow (a := (53/50 : ℝ)) (b := (111/100 : ℝ))
+      (by norm_num) (by norm_num) 0
+    simpa using h
+  have hlow := (int_log_div_one_add_bdd (a := (53/50 : ℝ)) (b := (111/100 : ℝ))
+    (m := (217/200 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 6).2
+  simp only [Finset.sum_range_succ] at hlow
+  simp only [integral_log_mul_sub_pow (a := (53/50 : ℝ)) (b := (111/100 : ℝ))
+    (m := (217/200 : ℝ)) (by norm_num) (by norm_num)] at hlow
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hlow
+  rw [hJ] at hlow
+  norm_num [Nat.choose] at hlow
+  have h1 := log_53_50
+  have h2 := log_111_100
+  linarith [hlow, h1.1, h1.2, h2.1, h2.2]
+
+
+set_option maxHeartbeats 2000000 in
+/-- `∫ log u/(223/50 - u)` on the reflection of the panel, from above. -/
+private theorem P2_hi_right :
+    (∫ u in (53/50 : ℝ)..(111/100 : ℝ), log u / (173/50 - u)) ≤ (0.001717375929249 : ℝ) := by
+  have hJ : (∫ v in (53/50 : ℝ)..(111/100 : ℝ), log v) =
+      (111/100 : ℝ) * (log (111/100) - 1) - (53/50 : ℝ) * (log (53/50) - 1) := by
+    have h := integral_log_mul_pow (a := (53/50 : ℝ)) (b := (111/100 : ℝ))
+      (by norm_num) (by norm_num) 0
+    simpa using h
+  have hup := (int_log_div_affine_bdd (a := (53/50 : ℝ)) (b := (111/100 : ℝ))
+    (c := (173/50 : ℝ)) (m := (217/200 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) 6).1
+  simp only [Finset.sum_range_succ] at hup
+  simp only [integral_log_mul_sub_pow (a := (53/50 : ℝ)) (b := (111/100 : ℝ))
+    (m := (217/200 : ℝ)) (by norm_num) (by norm_num)] at hup
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hup
+  rw [hJ] at hup
+  norm_num [Nat.choose] at hup
+  have h1 := log_53_50
+  have h2 := log_111_100
+  linarith [hup, h1.1, h1.2, h2.1, h2.2]
+
+
+/-- LEAF: Wu 2004 display 7.1, kernel Xi2 of display 3.22, page 15: the kernel of row 3 is interval integrable on the panel
+`[23/10, 12/5]`; it is a finite sum of window indicators times continuous functions and the
+continuous term `σ₀(t)`. MEDIUM. -/
+theorem leaf_integrable :
+    IntervalIntegrable (tableKernel 2) volume (23/10 : ℝ) (12/5 : ℝ) := by
+  apply (LeanLab.ChenDoubleSieve.Burst8P2.table_kernel_integrable 2).mono_set
+  intro t ht
+  rw [Set.uIcc_of_le (by norm_num)] at ht
+  rw [Set.uIcc_of_le (by norm_num)]
+  exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+
 /-- LEAF: Wu 2004 display 7.1, kernel Xi2 of display 3.22, page 15, left half panel `[23/10, 47/20]` of `a_{3,3}`:
 quadrature value 0.012696403507, stated bound leaves 1.76e-08. MEDIUM. -/
 theorem leaf_left :
     (6348192937/500000000000 : ℝ) ≤ ∫ t in (23/10 : ℝ)..(47/20 : ℝ), tableKernel 2 t := by
-  exact panel_left
+
+  have htk : (∫ t in (23/10 : ℝ)..(47/20 : ℝ), tableKernel 2 t) =
+      ∫ t in (23/10 : ℝ)..(47/20 : ℝ), Wu04Functional.Xi2 (Wu04Functional.tableParams 2) t := by
+    simp only [Wu04Table.tableKernel]
+    norm_num
+  rw [htk]
+  rw [intervalIntegral.integral_congr_uIoo
+    (f := fun t => Wu04Functional.Xi2 (Wu04Functional.tableParams 2) t)
+    (g := fun t => (1/5) * (log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t) +
+      4 * (log (t + 1) / t) + (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t) +
+      log (173/50 - t) / (223/50 - t) - log (173/50 - t) / t))
+    (fun t ht => by
+      have hu : Set.uIoo (23/10 : ℝ) (47/20) = Set.Ioo (23/10 : ℝ) (47/20) :=
+        Set.uIoo_of_le (by norm_num)
+      rw [hu] at ht
+      exact xi2_panel_eq ⟨by linarith [ht.1], by linarith [ht.2]⟩)]
+  rw [intervalIntegral.integral_const_mul]
+  have hinner :
+      (∫ t in (23/10 : ℝ)..(47/20 : ℝ),
+        log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t) + 4 * (log (t + 1) / t) +
+          (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t) +
+          log (173/50 - t) / (223/50 - t) - log (173/50 - t) / t) =
+      log (12800000000 / 407396143) *
+          (∫ t in (23/10 : ℝ)..(47/20 : ℝ), Wu04Integral.sigma0 t / t) +
+        4 * (∫ t in (23/10 : ℝ)..(47/20 : ℝ), log (t + 1) / t) +
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * log ((47/20) / (23/10)) +
+        (∫ u in (111/100 : ℝ)..(29/25 : ℝ), log u / (u + 1)) -
+        (∫ u in (111/100 : ℝ)..(29/25 : ℝ), log u / (173/50 - u)) := by
+    have i1 : IntervalIntegrable (fun t : ℝ => log (12800000000 / 407396143) *
+        (Wu04Integral.sigma0 t / t)) volume (23/10 : ℝ) (47/20) :=
+      (sigma0_div_integrable (a := (23/10 : ℝ)) (b := (47/20)) (by norm_num) (by norm_num)).const_mul _
+    have i2 : IntervalIntegrable (fun t : ℝ => 4 * (log (t + 1) / t)) volume
+        (23/10 : ℝ) (47/20) :=
+      (log_succ_div_integrable_exp (a := (23/10 : ℝ)) (b := (47/20)) (by norm_num) (by norm_num)).const_mul _
+    have i3 : IntervalIntegrable (fun t : ℝ =>
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t)) volume
+        (23/10 : ℝ) (47/20) :=
+      (inv_integrable_exp (a := (23/10 : ℝ)) (b := (47/20)) (by norm_num) (by norm_num)).const_mul _
+    have i4 : IntervalIntegrable (fun t : ℝ => log (173/50 - t) / (223/50 - t)) volume
+        (23/10 : ℝ) (47/20) := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le (by norm_num)]
+      refine ContinuousOn.div ?_ ?_ ?_
+      · refine Real.continuousOn_log.comp (continuousOn_const.sub continuousOn_id) ?_
+        intro t ht
+        exact ne_of_gt (by linarith [ht.2] : (0 : ℝ) < 173/50 - t)
+      · exact continuousOn_const.sub continuousOn_id
+      · intro t ht
+        exact ne_of_gt (by linarith [ht.2] : (0 : ℝ) < 223/50 - t)
+    have i5 : IntervalIntegrable (fun t : ℝ => log (173/50 - t) / t) volume
+        (23/10 : ℝ) (47/20) := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le (by norm_num)]
+      refine ContinuousOn.div ?_ continuousOn_id ?_
+      · refine Real.continuousOn_log.comp (continuousOn_const.sub continuousOn_id) ?_
+        intro t ht
+        exact ne_of_gt (by linarith [ht.2] : (0 : ℝ) < 173/50 - t)
+      · intro t ht
+        exact ne_of_gt (by linarith [ht.1] : (0 : ℝ) < t)
+    rw [integral_five (fun t => log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t))
+      (fun t => 4 * (log (t + 1) / t))
+      (fun t => (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t))
+      (fun t => log (173/50 - t) / (223/50 - t))
+      (fun t => log (173/50 - t) / t) i1 i2 i3 i4 i5]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul]
+    rw [integral_one_div_exp (by norm_num) (by norm_num)]
+    rw [int_log_ssub_one_add, int_log_ssub]
+    norm_num
+  rw [hinner]
+  have hA : (3.447414413513769 : ℝ) ≤ log (12800000000 / 407396143) := A_lower
+  have hK0 : (-2.242788803016054 : ℝ) ≤ -2 * log (7/5) - log (257/100) - log (187/100) := K0_lower
+  have hK0np : -2 * log (7/5) - log (257/100) - log (187/100) ≤ 0 := K0_nonpos
+  have hL := log_47_46
+  simp only [show ((47/20) / (23/10) : ℝ) = (47/46) by norm_num]
+  have t1 : (3.447414413513769 : ℝ) * (0.002356630944901 : ℝ) ≤
+      log (12800000000 / 407396143) *
+        (∫ t in (23/10 : ℝ)..(47/20 : ℝ), Wu04Integral.sigma0 t / t) :=
+    mul_le_mul hA Isig_lo_left (by norm_num) (by linarith [hA])
+  have t2 : 4 * (0.025838271138714 : ℝ) ≤ 4 * (∫ t in (23/10 : ℝ)..(47/20 : ℝ), log (t + 1) / t) :=
+    mul_le_mul_of_nonneg_left IL_lo_left (by norm_num)
+  have t3 : (-2.242788803016054 : ℝ) * (0.021506205220964 : ℝ) ≤
+      (-2 * log (7/5) - log (257/100) - log (187/100)) * log (47/46) := by
+    have h1 : (-2.242788803016054 : ℝ) * (0.021506205220964 : ℝ) ≤ (-2.242788803016054 : ℝ) * log (47/46) :=
+      mul_le_mul_of_nonpos_left hL.2 (by norm_num)
+    have h2 : (-2.242788803016054 : ℝ) * log (47/46) ≤
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * log (47/46) :=
+      mul_le_mul_of_nonneg_right hK0 (le_trans (by linarith [hL.1]) (Real.log_nonneg (by norm_num)))
+    linarith [h1, h2]
+  have t4 : (0.002961863491869 : ℝ) - (0.002723346551241 : ℝ) ≤
+      (∫ u in (111/100 : ℝ)..(29/25 : ℝ), log u / (u + 1)) -
+        (∫ u in (111/100 : ℝ)..(29/25 : ℝ), log u / (173/50 - u)) := by
+    linarith [P1_lo_left, P2_hi_left]
+  have hfin : (6348192937/500000000000 : ℝ) ≤ (1/5) * ((3.447414413513769 : ℝ) * (0.002356630944901 : ℝ) + 4 * (0.025838271138714 : ℝ) + (-2.242788803016054 : ℝ) * (0.021506205220964 : ℝ) + (0.002961863491869 : ℝ) - (0.002723346551241 : ℝ)) := by norm_num
+  linarith [t1, t2, t3, t4, hfin]
 
 /-- LEAF: Wu 2004 display 7.1, kernel Xi2 of display 3.22, page 15, right half panel `[47/20, 12/5]` of `a_{3,3}`:
 quadrature value 0.012777931758, stated bound leaves 1.76e-08. MEDIUM. -/
 theorem leaf_right :
     (12777914127/1000000000000 : ℝ) ≤ ∫ t in (47/20 : ℝ)..(12/5 : ℝ), tableKernel 2 t := by
-  exact panel_right
+
+  have htk : (∫ t in (47/20 : ℝ)..(12/5 : ℝ), tableKernel 2 t) =
+      ∫ t in (47/20 : ℝ)..(12/5 : ℝ), Wu04Functional.Xi2 (Wu04Functional.tableParams 2) t := by
+    simp only [Wu04Table.tableKernel]
+    norm_num
+  rw [htk]
+  rw [intervalIntegral.integral_congr_uIoo
+    (f := fun t => Wu04Functional.Xi2 (Wu04Functional.tableParams 2) t)
+    (g := fun t => (1/5) * (log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t) +
+      4 * (log (t + 1) / t) + (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t) +
+      log (173/50 - t) / (223/50 - t) - log (173/50 - t) / t))
+    (fun t ht => by
+      have hu : Set.uIoo (47/20 : ℝ) (12/5) = Set.Ioo (47/20 : ℝ) (12/5) :=
+        Set.uIoo_of_le (by norm_num)
+      rw [hu] at ht
+      exact xi2_panel_eq ⟨by linarith [ht.1], by linarith [ht.2]⟩)]
+  rw [intervalIntegral.integral_const_mul]
+  have hinner :
+      (∫ t in (47/20 : ℝ)..(12/5 : ℝ),
+        log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t) + 4 * (log (t + 1) / t) +
+          (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t) +
+          log (173/50 - t) / (223/50 - t) - log (173/50 - t) / t) =
+      log (12800000000 / 407396143) *
+          (∫ t in (47/20 : ℝ)..(12/5 : ℝ), Wu04Integral.sigma0 t / t) +
+        4 * (∫ t in (47/20 : ℝ)..(12/5 : ℝ), log (t + 1) / t) +
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * log ((12/5) / (47/20)) +
+        (∫ u in (53/50 : ℝ)..(111/100 : ℝ), log u / (u + 1)) -
+        (∫ u in (53/50 : ℝ)..(111/100 : ℝ), log u / (173/50 - u)) := by
+    have i1 : IntervalIntegrable (fun t : ℝ => log (12800000000 / 407396143) *
+        (Wu04Integral.sigma0 t / t)) volume (47/20 : ℝ) (12/5) :=
+      (sigma0_div_integrable (a := (47/20 : ℝ)) (b := (12/5)) (by norm_num) (by norm_num)).const_mul _
+    have i2 : IntervalIntegrable (fun t : ℝ => 4 * (log (t + 1) / t)) volume
+        (47/20 : ℝ) (12/5) :=
+      (log_succ_div_integrable_exp (a := (47/20 : ℝ)) (b := (12/5)) (by norm_num) (by norm_num)).const_mul _
+    have i3 : IntervalIntegrable (fun t : ℝ =>
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t)) volume
+        (47/20 : ℝ) (12/5) :=
+      (inv_integrable_exp (a := (47/20 : ℝ)) (b := (12/5)) (by norm_num) (by norm_num)).const_mul _
+    have i4 : IntervalIntegrable (fun t : ℝ => log (173/50 - t) / (223/50 - t)) volume
+        (47/20 : ℝ) (12/5) := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le (by norm_num)]
+      refine ContinuousOn.div ?_ ?_ ?_
+      · refine Real.continuousOn_log.comp (continuousOn_const.sub continuousOn_id) ?_
+        intro t ht
+        exact ne_of_gt (by linarith [ht.2] : (0 : ℝ) < 173/50 - t)
+      · exact continuousOn_const.sub continuousOn_id
+      · intro t ht
+        exact ne_of_gt (by linarith [ht.2] : (0 : ℝ) < 223/50 - t)
+    have i5 : IntervalIntegrable (fun t : ℝ => log (173/50 - t) / t) volume
+        (47/20 : ℝ) (12/5) := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le (by norm_num)]
+      refine ContinuousOn.div ?_ continuousOn_id ?_
+      · refine Real.continuousOn_log.comp (continuousOn_const.sub continuousOn_id) ?_
+        intro t ht
+        exact ne_of_gt (by linarith [ht.2] : (0 : ℝ) < 173/50 - t)
+      · intro t ht
+        exact ne_of_gt (by linarith [ht.1] : (0 : ℝ) < t)
+    rw [integral_five (fun t => log (12800000000 / 407396143) * (Wu04Integral.sigma0 t / t))
+      (fun t => 4 * (log (t + 1) / t))
+      (fun t => (-2 * log (7/5) - log (257/100) - log (187/100)) * (1 / t))
+      (fun t => log (173/50 - t) / (223/50 - t))
+      (fun t => log (173/50 - t) / t) i1 i2 i3 i4 i5]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul]
+    rw [integral_one_div_exp (by norm_num) (by norm_num)]
+    rw [int_log_ssub_one_add, int_log_ssub]
+    norm_num
+  rw [hinner]
+  have hA : (3.447414413513769 : ℝ) ≤ log (12800000000 / 407396143) := A_lower
+  have hK0 : (-2.242788803016054 : ℝ) ≤ -2 * log (7/5) - log (257/100) - log (187/100) := K0_lower
+  have hK0np : -2 * log (7/5) - log (257/100) - log (187/100) ≤ 0 := K0_nonpos
+  have hL := log_48_47
+  simp only [show ((12/5) / (47/20) : ℝ) = (48/47) by norm_num]
+  have t1 : (3.447414413513769 : ℝ) * (0.002447963579487 : ℝ) ≤
+      log (12800000000 / 407396143) *
+        (∫ t in (47/20 : ℝ)..(12/5 : ℝ), Wu04Integral.sigma0 t / t) :=
+    mul_le_mul hA Isig_lo_right (by norm_num) (by linarith [hA])
+  have t2 : 4 * (0.025608528748855 : ℝ) ≤ 4 * (∫ t in (47/20 : ℝ)..(12/5 : ℝ), log (t + 1) / t) :=
+    mul_le_mul_of_nonneg_left IL_lo_right (by norm_num)
+  have t3 : (-2.242788803016054 : ℝ) * (0.021053409197833 : ℝ) ≤
+      (-2 * log (7/5) - log (257/100) - log (187/100)) * log (48/47) := by
+    have h1 : (-2.242788803016054 : ℝ) * (0.021053409197833 : ℝ) ≤ (-2.242788803016054 : ℝ) * log (48/47) :=
+      mul_le_mul_of_nonpos_left hL.2 (by norm_num)
+    have h2 : (-2.242788803016054 : ℝ) * log (48/47) ≤
+        (-2 * log (7/5) - log (257/100) - log (187/100)) * log (48/47) :=
+      mul_le_mul_of_nonneg_right hK0 (le_trans (by linarith [hL.1]) (Real.log_nonneg (by norm_num)))
+    linarith [h1, h2]
+  have t4 : (0.001952117033617 : ℝ) - (0.001717375929249 : ℝ) ≤
+      (∫ u in (53/50 : ℝ)..(111/100 : ℝ), log u / (u + 1)) -
+        (∫ u in (53/50 : ℝ)..(111/100 : ℝ), log u / (173/50 - u)) := by
+    linarith [P1_lo_right, P2_hi_right]
+  have hfin : (12777914127/1000000000000 : ℝ) ≤ (1/5) * ((3.447414413513769 : ℝ) * (0.002447963579487 : ℝ) + 4 * (0.025608528748855 : ℝ) + (-2.242788803016054 : ℝ) * (0.021053409197833 : ℝ) + (0.001952117033617 : ℝ) - (0.001717375929249 : ℝ)) := by norm_num
+  linarith [t1, t2, t3, t4, hfin]
 
 /-- `Burst9Matrix.entry_2_2` from the three leaves: additivity of the integral at `47/20`. -/
 theorem entry_2_2_of_leaves : (candidateMatrixQ 2 2 : ℝ) ≤ integralMatrix 2 2 := by
@@ -3119,4 +2484,3 @@ theorem entry_2_2_of_leaves : (candidateMatrixQ 2 2 : ℝ) ≤ integralMatrix 2 
   linarith
 
 end LeanLab.ChenDoubleSieve.Feed1122_Burst9Matrix_entry_2_2
-
