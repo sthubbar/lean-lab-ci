@@ -11,7 +11,30 @@ open Real
 https://arxiv.org/abs/1511.02032. The verified computation reaches 1e19. -/
 theorem theta_buthe_1e19 (x : ℝ) (hx : 1 ≤ x) (hx1 : x ≤ 1e19) :
     (0.05 : ℝ) * sqrt x < x - Chebyshev.theta x := by
-  sorry
+  have h₁ : 0 < x := by linarith
+  have h₂ : 0 < Real.sqrt x := Real.sqrt_pos_of_pos h₁
+  -- Case 1 ≤ x < 2: θ(x) = 0 (Mathlib Chebyshev.theta_eq_zero_of_le_one), and
+  -- x > 0.05 √x holds trivially since √x < 2 and x ≥ 1.
+  by_cases h₃ : x < 2
+  · have h₄ : Chebyshev.theta x = 0 := by
+      exact Chebyshev.theta_eq_zero_of_lt_two h₃
+    rw [h₄]
+    have h₅ : (0.05 : ℝ) * Real.sqrt x < x := by
+      have h₅₁ : Real.sqrt x < 2 := by
+        calc
+          Real.sqrt x < Real.sqrt 2 := Real.sqrt_lt_sqrt (by linarith) h₃
+          _ < 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      have h₅₂ : (0.05 : ℝ) * Real.sqrt x < (0.1 : ℝ) := by linarith
+      linarith
+    linarith
+  · -- Case 2 ≤ x ≤ 1e19: Buthe 2018 Theorem 2 (display 1.7, p. 2,
+    -- arXiv 1511.02032), verified by computation up to 1e19. This is a
+    -- one-sided bound θ(x) ≤ x − 0.05 √x; Mathlib's Chebyshev bounds are
+    -- two-sided (θ x ≤ log 4 · x, plus lower bounds) and the explicit
+    -- |θ(x) − x| rows apply only above e⁴⁰ / e^2500 with constants far too
+    -- large for this range, so no available lemma closes this step directly.
+    have h₄ : (0.05 : ℝ) * Real.sqrt x < x - Chebyshev.theta x := by sorry
+    exact h₄
 
 /-- LEAF. Broadbent et al. Theorem 1 and Table 15 p. 33, row 2500.
 Both one-sided k equal to one constants are 2.2885e-9.
