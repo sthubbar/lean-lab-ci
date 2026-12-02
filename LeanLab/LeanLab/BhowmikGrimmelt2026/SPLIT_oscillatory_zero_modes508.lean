@@ -114,7 +114,58 @@ theorem zero_mode_large_frequency508 {Θ : ℝ} (hΘ1 : 1 / 2 ≤ Θ) {X : ℕ} 
         ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
           (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
       8 * (X : ℝ) ^ Θ / ‖ρ‖ * Real.sqrt (|β| * (X : ℝ)) := by
-  sorry
+  have hX1' : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
+  have hρne : ρ ≠ 0 := by
+    intro h
+    rw [h] at hρ0
+    simp at hρ0
+  have hd : (0 : ℝ) < ‖ρ‖ := norm_pos_iff.mpr hρne
+  have hnorm_pow : ∀ n : ℕ, ‖(n : ℂ) ^ ρ‖ = (n : ℝ) ^ ρ.re := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with hn | hn
+    · subst hn
+      rw [Nat.cast_zero, Complex.zero_cpow hρne]
+      simpa using (Real.zero_rpow (ne_of_gt hρ0)).symm
+    · rw [← Complex.ofReal_natCast,
+        Complex.norm_cpow_eq_rpow_re_of_pos (by exact_mod_cast hn)]
+  have hstep : ∀ n : ℕ,
+      ‖ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β)‖ ≤ 2 * Real.pi * |β| := by
+    intro n
+    rw [show (((n + 1 : ℕ) : ℝ) * β) = (n : ℝ) * β + β by push_cast; ring, ee_add150]
+    rw [show ee ((n : ℝ) * β) * ee β - ee ((n : ℝ) * β) = ee ((n : ℝ) * β) * (ee β - 1) by ring,
+      norm_mul, norm_ee150, one_mul]
+    exact norm_ee_sub_one_le502 β
+  have hterm : ∀ n ∈ Finset.range X,
+      ‖(n : ℂ) ^ ρ / ρ * (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
+        (X : ℝ) ^ ρ.re / ‖ρ‖ * (2 * Real.pi * |β|) := by
+    intro n hn
+    have hnX : (n : ℝ) ≤ (X : ℝ) := by
+      have hlt : n < X := Finset.mem_range.mp hn
+      exact_mod_cast le_of_lt hlt
+    have hpow : (n : ℝ) ^ ρ.re ≤ (X : ℝ) ^ ρ.re :=
+      Real.rpow_le_rpow (Nat.cast_nonneg n) hnX (le_of_lt hρ0)
+    have hdiv : (n : ℝ) ^ ρ.re / ‖ρ‖ ≤ (X : ℝ) ^ ρ.re / ‖ρ‖ :=
+      (div_le_div_iff_of_pos_right hd).mpr hpow
+    rw [norm_mul, norm_div, hnorm_pow n]
+    exact mul_le_mul hdiv (hstep n) (norm_nonneg _) (by positivity)
+  have hB : ‖∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
+      (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
+      (X : ℝ) * ((X : ℝ) ^ ρ.re / ‖ρ‖ * (2 * Real.pi * |β|)) := by
+    refine (norm_sum_le _ _).trans ?_
+    refine (Finset.sum_le_sum hterm).trans ?_
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  refine (norm_sub_le _ _).trans ?_
+  calc ‖(X : ℂ) ^ ρ / ρ * ee ((X : ℝ) * β)‖ +
+        ‖∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
+          (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖
+      ≤ ‖(X : ℂ) ^ ρ / ρ * ee ((X : ℝ) * β)‖ +
+        (X : ℝ) * ((X : ℝ) ^ ρ.re / ‖ρ‖ * (2 * Real.pi * |β|)) :=
+        add_le_add (le_refl _) hB
+    _ = (X : ℝ) ^ ρ.re / ‖ρ‖ +
+        (X : ℝ) * ((X : ℝ) ^ ρ.re / ‖ρ‖ * (2 * Real.pi * |β|)) := by
+        rw [norm_mul, norm_div, hnorm_pow X, norm_ee150, mul_one]
+    _ ≤ 8 * (X : ℝ) ^ Θ / ‖ρ‖ * Real.sqrt (|β| * (X : ℝ)) := by
+      sorry
 
 /-- LEAF: the zero list counted with multiplicity and reciprocal weight. For every `ε > 0`
 the sum of `mult χ ρ / ‖ρ‖` over the zeros of `L (χ, ·)` in the open critical strip up to
