@@ -13,7 +13,7 @@ if `c₁, c₂, c₆` are large. The two analytic steps are LEAFs; the last chai
 import LeanLab.Zhan1991.SPLIT_eq311_1122d
 
 namespace LeanLab.Zhan1991
-open Finset Real
+open Finset Real MeasureTheory
 
 noncomputable section
 
@@ -22,6 +22,42 @@ noncomputable section
 def FJ311 {q : ℕ} (Nv : Fin 20 → ℝ) (J : Finset (Fin 20)) (χ : DirichletCharacter ℂ q)
     (s : ℂ) : ℂ :=
   ∏ j ∈ J, fj (j.val + 1) (Nv j) χ s
+
+/-- `F_J(1/2 + it, χ)` of page 268 is continuous in `t`. -/
+theorem FJ311_continuous_S9 {q : ℕ} (Nv : Fin 20 → ℝ) (J : Finset (Fin 20))
+    (χ : DirichletCharacter ℂ q) :
+    Continuous (fun t : ℝ => FJ311 Nv J χ (1 / 2 + t * Complex.I)) := by
+  unfold FJ311 fj
+  apply continuous_finsetProd
+  intro j _
+  apply continuous_finsetSum
+  intro n hn
+  have hn1 : 1 ≤ n := by
+    simp only [dyad, Finset.mem_filter, Finset.mem_Icc] at hn
+    exact hn.1.1
+  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+  exact continuous_const.mul (Continuous.const_cpow (by fun_prop) (Or.inl hn0))
+
+/-- Cauchy's inequality for integrals over `(a, b]` of continuous nonnegative functions. -/
+theorem integral_cauchy_Ioc_S9 (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g)
+    (hf0 : ∀ t, 0 ≤ f t) (hg0 : ∀ t, 0 ≤ g t) (a b : ℝ) :
+    ∫ t in Set.Ioc a b, f t * g t ≤
+      Real.sqrt (∫ t in Set.Ioc a b, f t ^ 2) * Real.sqrt (∫ t in Set.Ioc a b, g t ^ 2) := by
+  have hpq : (2 : ℝ).HolderConjugate 2 := Real.HolderConjugate.two_two
+  have h2 : ENNReal.ofReal 2 = 2 := by norm_num
+  have hfm : MemLp f (ENNReal.ofReal 2) (volume.restrict (Set.Ioc a b)) := by
+    rw [h2]
+    exact (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2
+      ((hf.pow 2).integrableOn_Ioc)
+  have hgm : MemLp g (ENNReal.ofReal 2) (volume.restrict (Set.Ioc a b)) := by
+    rw [h2]
+    exact (memLp_two_iff_integrable_sq hg.aestronglyMeasurable).2
+      ((hg.pow 2).integrableOn_Ioc)
+  have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := volume.restrict (Set.Ioc a b)) hpq
+    (Filter.Eventually.of_forall hf0) (Filter.Eventually.of_forall hg0) hfm hgm
+  simp only [Real.rpow_two] at h
+  rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
+  exact h
 
 /-- LEAF: page 268, first inequality of the proof of Proposition 3: Cauchy's inequality over
 `χ ≠ χ₀` and `t ∈ (T₁, T₁ + H]` with `F = F₁ F₂`, `F₁ = Π_{J₁} f_j`, `F₂ = Π_{J \ J₁} f_j`.
@@ -34,7 +70,27 @@ theorem cauchy_311_leaf_S9 (Nv : Fin 20 → ℝ) (q : ℕ) [NeZero q] (J1 : Fins
           ∫ t in Set.Ioc T1 (T1 + H), ‖FJ311 Nv J1 χ (1 / 2 + t * Complex.I)‖ ^ 2) *
         Real.sqrt (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in Set.Ioc T1 (T1 + H), ‖FJ311 Nv J1ᶜ χ (1 / 2 + t * Complex.I)‖ ^ 2) := by
-  sorry
+  have hsplit : ∀ (χ : DirichletCharacter ℂ q) (t : ℝ),
+      ‖Fprod Nv χ (1 / 2 + t * Complex.I)‖ =
+        ‖FJ311 Nv J1 χ (1 / 2 + t * Complex.I)‖ * ‖FJ311 Nv J1ᶜ χ (1 / 2 + t * Complex.I)‖ := by
+    intro χ t
+    rw [← norm_mul]
+    unfold Fprod FJ311
+    rw [Finset.prod_mul_prod_compl]
+  calc _ = ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
+          ∫ t in Set.Ioc T1 (T1 + H),
+            ‖FJ311 Nv J1 χ (1 / 2 + t * Complex.I)‖ * ‖FJ311 Nv J1ᶜ χ (1 / 2 + t * Complex.I)‖ := by
+        simp only [hsplit]
+    _ ≤ ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
+          Real.sqrt (∫ t in Set.Ioc T1 (T1 + H), ‖FJ311 Nv J1 χ (1 / 2 + t * Complex.I)‖ ^ 2) *
+          Real.sqrt (∫ t in Set.Ioc T1 (T1 + H), ‖FJ311 Nv J1ᶜ χ (1 / 2 + t * Complex.I)‖ ^ 2) := by
+        apply Finset.sum_le_sum
+        intro χ _
+        exact integral_cauchy_Ioc_S9 _ _ (FJ311_continuous_S9 Nv J1 χ).norm
+          (FJ311_continuous_S9 Nv J1ᶜ χ).norm (fun _ => norm_nonneg _) (fun _ => norm_nonneg _) _ _
+    _ ≤ _ := Real.sum_sqrt_mul_sqrt_le _
+          (fun χ => integral_nonneg (fun _ => by positivity))
+          (fun χ => integral_nonneg (fun _ => by positivity))
 
 /-- LEAF: page 268, second and third lines of the proof of Proposition 3: Lemma 6 with
 `T = H ≥ 1` applied to the Dirichlet polynomial `F_i = Σ_{n ≤ M_i} b_i(n) χ(n) n^{-s}`,
