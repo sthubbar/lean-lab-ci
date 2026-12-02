@@ -250,6 +250,25 @@ theorem exceptional_real_unique1129 : ExceptionalRealUnique1129 := by
     have : NeZero (m * m) := ⟨mul_ne_zero (NeZero.ne m) (NeZero.ne m)⟩
     exact hψχ (changeLevel_injective _ h).symm
 
+/-- A zero of the Euler factor `1 - p^(-s)`, `p ≥ 2`, has real part `0`.
+Private helper for `leaf_principal_zero_free1129` below; the statement and proof
+are those of `LeanLab.ExceptionalSet.UpJ200.PrincipalZeroFree1129.euler_factor_zero_re1129`,
+which cannot be imported here.
+AI wrote the Lean code. Binary Goldbach is open. -/
+private theorem euler_factor_zero_re1129 {p : ℕ} (hp : 2 ≤ p) {s : ℂ}
+    (h : (1 : ℂ) - (p : ℂ) ^ (-s) = 0) : s.re = 0 := by
+  have h1 : (p : ℂ) ^ (-s) = 1 := (sub_eq_zero.1 h).symm
+  have h2 : ‖(p : ℂ) ^ (-s)‖ = (p : ℝ) ^ (-s).re :=
+    Complex.norm_natCast_cpow_of_pos (by omega) _
+  rw [h1, norm_one, Complex.neg_re] at h2
+  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have := Real.one_lt_rpow hp1 (by linarith : 0 < -s.re)
+    linarith
+  · have := Real.rpow_lt_one_of_one_lt_of_neg hp1 (by linarith : -s.re < 0)
+    linarith
+
 /-- LEAF: the classical zero free region for the `L` function of the principal
 character mod `m ≥ 2`, that is for `ζ(s)` times the finite product of
 `1 - p^(-s)` over `p ∣ m`: every zero `ρ ≠ 1` has
@@ -263,7 +282,39 @@ theorem leaf_principal_zero_free1129 : ∃ c : ℝ, 0 < c ∧
     ∀ (m : ℕ) (_ : NeZero m), 2 ≤ m → ∀ ρ : ℂ, ρ ≠ 1 →
       (1 : DirichletCharacter ℂ m).LFunction ρ = 0 →
         ρ.re ≤ 1 - c / Real.log (m * (1 + |ρ.im|)) := by
-  sorry
+  obtain ⟨b, hb, hbox⟩ := page_zeta_box
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨min b (Real.log 2), lt_min hb hl2, ?_⟩
+  intro m hm0 hm2 ρ hρ1 hz
+  have hm2' : (2 : ℝ) ≤ m := by exact_mod_cast hm2
+  have habs : 0 ≤ |ρ.im| := abs_nonneg _
+  set X : ℝ := m * (1 + |ρ.im|) with hX
+  have hX2 : 2 ≤ X := by nlinarith
+  have hlX : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX2
+  have hlX0 : 0 < Real.log X := lt_of_lt_of_le hl2 hlX
+  have h := LFunctionTrivChar_eq_mul_riemannZeta (N := m) hρ1
+  rw [LFunctionTrivChar] at h
+  rw [h] at hz
+  rcases mul_eq_zero.1 hz with hprod | hzeta
+  · obtain ⟨p, hp, hp0⟩ := Finset.prod_eq_zero_iff.1 hprod
+    have hre : ρ.re = 0 :=
+      euler_factor_zero_re1129 (Nat.prime_of_mem_primeFactors hp).two_le hp0
+    have : min b (Real.log 2) / Real.log X ≤ 1 :=
+      (div_le_one hlX0).2 ((min_le_right _ _).trans hlX)
+    rw [hre]; linarith
+  · set T : ℝ := max 2 |ρ.im| with hT
+    have hT2 : 2 ≤ T := le_max_left _ _
+    have hTX : T ≤ X := max_le hX2 (by nlinarith)
+    have hlT0 : 0 < Real.log T := Real.log_pos (by linarith)
+    have hlTX : Real.log T ≤ Real.log X := Real.log_le_log (by linarith) hTX
+    have hlt : ρ.re < 1 - b / Real.log T := by
+      by_contra hcon
+      exact hbox hT2 ρ (not_lt.1 hcon) (le_max_right _ _) hzeta
+    have h1 : min b (Real.log 2) / Real.log X ≤ b / Real.log X :=
+      div_le_div_of_nonneg_right (min_le_left _ _) hlX0.le
+    have h2 : b / Real.log X ≤ b / Real.log T :=
+      div_le_div_of_nonneg_left hb.le hlT0 hlTX
+    linarith
 
 /-- A zero free bound `σ ≤ 1 - c / LB` with `LB ≤ K LX` gives `c / K ≤ (1 - σ) LX`.
 AI wrote the Lean code. Binary Goldbach is open. -/
