@@ -101,8 +101,5 @@ theorem pps531_third_display :
         (mul_le_mul_of_nonneg_left (one_add_log_le_three_log Q hQ) hK) (by positivity)
     _ = _ := by field_simp
 
-#print axioms sum_inv_totient_le
-#print axioms sum_multiples_inv_totient_le
-#print axioms pps531_third_display
 
 end LeanLab.Halupczok2012.Resplit398c
