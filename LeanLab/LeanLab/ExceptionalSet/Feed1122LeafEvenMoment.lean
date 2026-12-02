@@ -3,10 +3,10 @@ Split of `leaf_even_moment` of `SPLIT_lemma6`, display 29 of Brudern-Perelli 199
 P0082, section 6, p. 367-369, into the steps of its proof.
 
 The paper applies Lemma 1 with the kernel `K_e` of display 31, so that for every `n`
-whose fractional part `{F(n)}` lies in `[Δ/2, 1 - Δ/2]` the coefficient `R₁(ν_n + 1)`
-is the major arc integral of display 32; the remaining `n`, counted by Lemma 4, are
-handled by the trivial bound `|R₁(m)| ≪ X log X` in display 33; the good `n` are then
-bounded through displays 35 to 39 with Lemma 9. Display 33 loses a factor `(log X)²`
+whose fractional part `{F(n)}` lies in `[Δ/2, 1 - Δ/2]` the minor arc integral in display 32
+equals the minor coefficient. Display 28 gives the negative of `R₁(ν_n + 1)` for the odd
+frequency. Lemma 4 counts the remaining `n`. Display 33 bounds their coefficients by
+`|R₁(m)| ≪ X log X`. Displays 35 to 39 with Lemma 9 bound the good `n`. Display 33 loses a factor `(log X)²`
 against the target, which the paper calls acceptable; we absorb it by taking
 `Δ = ℰ^(-1/3) / (log X)²` in place of display 34, so the boundary count carries the
 saving and no constant has to swallow a power of `log X`.
@@ -22,6 +22,8 @@ AI wrote this Lean code, checked only by the Lean kernel. Binary Goldbach is ope
 -/
 import LeanLab.ExceptionalSet.Feed1122LeafR1TrivialBound
 import LeanLab.ExceptionalSet.Feed1122_boundary_count_of_lemma4_s134
+import LeanLab.ExceptionalSet.Lemma9EndToEnd1129
+import LeanLab.ExceptionalSet.Prep1122MainWire
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -54,16 +56,16 @@ theorem leaf_boundary_count (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
         (((Finset.Icc ((N + 1) / 2) N).filter (fun n : ℕ =>
             Int.fract (F γ n) < Δ / 2 ∨ 1 - Δ / 2 < Int.fract (F γ n))).card : ℝ)
           ≤ B * N * (Δ + calE γ κ N ^ (-(1 / 3 : ℝ)) / Real.log (F γ N) ^ 2) :=
-  -- CONDITIONAL ON `lemma4`, Lemma 4 of P0082, p. 359, itself still open in State1539.lean.
-  leaf_boundary_count_of_lemma4_s134 lemma4 γ h1 h2
+  leaf_boundary_count_of_lemma4_s134
+    (KaracubaSplit.lemma4_of_elimination KaracubaSplit.leaf_karLemma2_elimination) γ h1 h2
 
 /-- LEAF: displays 31, 32 and 35 to 39 of P0082, p. 367-369, on the good `n`. For the `n`
 of the window with `ν_n` even and `{F(n)} ∈ [Δ/2, 1 - Δ/2]`, where
 `Δ = ℰ^(-1/3) / (log X)²`, the kernel `W_e` of display 31 equals `1` at `{F(n)} - 1`, so by
-Lemma 1 the coefficient `R₁(ν_n + 1)` is the major arc integral of `S² K_e e(-αF(n))`; the
-tail beyond `|α| ≤ Y` is removed, display 35, the square is opened, display 37, and the
-two ranges of `Φ_e(β - α)` are bounded by display 38 and by Lemma 9 with Vinogradov's
-estimate, display 39. Class HARD. It bounds a sub-sum of the parent's sum only, so it is
+Lemma 1 and display 28 identify the minor arc integral of `S² K_e e(-αF(n))` with
+`-R₁(ν_n + 1)`. Display 35 removes the tail beyond `|α| ≤ Y`. Display 37 opens the
+square. Display 38 bounds the small values of `Φ_e(β - α)`. Lemma 9 and Vinogradov's
+estimate bound the large values in display 39. Class HARD. It bounds a sub-sum of the parent's sum only, so it is
 strictly weaker than `leaf_even_moment`. -/
 theorem leaf_even_good_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
@@ -76,7 +78,85 @@ theorem leaf_even_good_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
                   Int.fract (F γ n))),
             ‖R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)‖ ^ 2) ≤
               B * N * F γ N ^ 2 * calE γ κ N ^ (-(1 / 3 : ℝ)) := by
-  sorry
+  classical
+  have h4 := KaracubaSplit.lemma4_of_elimination KaracubaSplit.leaf_karLemma2_elimination
+  have h9 := KaracubaSplit.lemma9_of_elimination KaracubaSplit.leaf_karLemma2_elimination
+  have h10 := KaracubaSplit.lemma10_of_elimination KaracubaSplit.leaf_karLemma2_elimination
+  obtain ⟨δ₀, hδ₀, hm⟩ := Prep1122MainWire.parity_moment_of_inputs h4 h9 h10 γ h1 h2
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, hm⟩ := hm δ hδ hδsmall
+  refine ⟨min κ₀ 1, lt_min hκ₀ zero_lt_one, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨B, hB, Nm, hm⟩ := hm κ hκ (hκsmall.trans (min_le_left _ _))
+  obtain ⟨Nl, hl⟩ := UpJ200.Decomp467a.log_F_sq_le_calE_twelfth γ κ h1 h2 hκ
+  refine ⟨B + 4, by linarith, max Nm (max Nl 3), fun N hN => ?_⟩
+  have hNm : Nm ≤ N := by omega
+  have hNl : Nl ≤ N := by omega
+  have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast (show 3 ≤ N by omega)
+  let X := F γ N
+  let E := calE γ κ N
+  have hlogN : 1 ≤ Real.log (N : ℝ) := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    linarith [Real.exp_one_lt_d9]
+  have hX2 : 2 ≤ X := by
+    have hXexp : Real.exp 1 ≤ X :=
+      Real.exp_le_exp.mpr (Real.one_le_rpow hlogN (by linarith))
+    linarith [Real.exp_one_gt_d9]
+  have hEpos : 0 < E := Real.exp_pos _
+  have hE1 : 1 ≤ E := Real.one_le_exp (mul_nonneg hκ.le (by positivity))
+  have hE_le_N : E ≤ (N : ℝ) := by
+    calc
+      E ≤ Real.exp (Real.log N) := by
+        apply Real.exp_le_exp.mpr
+        have hκ1 := hκsmall.trans (min_le_right κ₀ 1)
+        have hp := Real.rpow_le_rpow_of_exponent_le hlogN
+          (show 3 - 2 * γ ≤ 1 by linarith)
+        rw [Real.rpow_one] at hp
+        exact (mul_le_of_le_one_left (Real.rpow_nonneg (by linarith) _) hκ1).trans hp
+      _ = N := Real.exp_log (by linarith)
+  have hlog_sq : Real.log X ^ 2 ≤ (N : ℝ) * E ^ (-(1 / 3 : ℝ)) := by
+    calc
+      _ ≤ E ^ (1 / 12 : ℝ) := hl N hNl
+      _ = E ^ (5 / 12 : ℝ) * E ^ (-(1 / 3 : ℝ)) := by
+        rw [← Real.rpow_add hEpos]
+        norm_num
+      _ ≤ (N : ℝ) * E ^ (-(1 / 3 : ℝ)) :=
+        mul_le_mul_of_nonneg_right
+          ((Real.rpow_le_rpow_of_exponent_le hE1 (by norm_num : (5 / 12 : ℝ) ≤ 1)).trans
+            (by simpa only [Real.rpow_one] using hE_le_N))
+          (Real.rpow_nonneg hEpos.le _)
+  let f (n : ℕ) := ‖R1 (X ^ (6 * δ)) X (nu γ n + 1)‖ ^ 2
+  let s := (Finset.Ioc (N / 2) N).filter (fun n => Even (nu γ n))
+  have hmoment : (∑ n ∈ s, f n) ≤ B * N * X ^ 2 * E ^ (-(1 / 3 : ℝ)) := by
+    simpa only [add_zero, sub_zero] using hm N hNm 0 (Or.inl rfl)
+  -- The closed window adds at most the index N / 2.
+  have hsub : ((Finset.Icc ((N + 1) / 2) N).filter (fun n : ℕ => Even (nu γ n))).filter
+      (fun n : ℕ => ¬ (Int.fract (F γ n) < E ^ (-(1 / 3 : ℝ)) / Real.log X ^ 2 / 2 ∨
+        1 - E ^ (-(1 / 3 : ℝ)) / Real.log X ^ 2 / 2 < Int.fract (F γ n))) ⊆
+      insert (N / 2) s := by
+    intro n hn
+    obtain ⟨hn, hEven⟩ := Finset.mem_filter.mp (Finset.mem_filter.mp hn).1
+    rcases eq_or_ne n (N / 2) with rfl | hne
+    · exact Finset.mem_insert_self _ _
+    · have ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hn
+      exact Finset.mem_insert_of_mem
+        (Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, hhi⟩, hEven⟩)
+  have hnot : N / 2 ∉ s := fun hn =>
+    (lt_irrefl _ (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1)
+  have hfirst : f (N / 2) ≤ 4 * N * X ^ 2 * E ^ (-(1 / 3 : ℝ)) := by
+    calc
+      _ ≤ (2 * X * Real.log X) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) (leaf_R1_trivial_bound (X ^ (6 * δ)) X hX2 _) 2
+      _ = 4 * X ^ 2 * Real.log X ^ 2 := by ring
+      _ ≤ 4 * X ^ 2 * ((N : ℝ) * E ^ (-(1 / 3 : ℝ))) :=
+        mul_le_mul_of_nonneg_left hlog_sq (by positivity)
+      _ = _ := by ring
+  calc
+    _ ≤ ∑ n ∈ insert (N / 2) s, f n :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => sq_nonneg _)
+    _ = f (N / 2) + ∑ n ∈ s, f n := Finset.sum_insert hnot
+    _ ≤ 4 * N * X ^ 2 * E ^ (-(1 / 3 : ℝ)) + B * N * X ^ 2 * E ^ (-(1 / 3 : ℝ)) :=
+      add_le_add hfirst hmoment
+    _ = _ := by ring
 
 /-! ### Glue, no sorry -/
 
@@ -192,6 +272,7 @@ theorem leaf_even_moment_of_leaves (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
 end LeanLab.ExceptionalSet.U1539
 
 #print axioms LeanLab.ExceptionalSet.U1539.leaf_R1_trivial_bound
+#print axioms LeanLab.ExceptionalSet.U1539.leaf_even_good_moment
 #print axioms LeanLab.ExceptionalSet.U1539.moment_good_bad_glue
 #print axioms LeanLab.ExceptionalSet.U1539.F_ge_two_and_log
 #print axioms LeanLab.ExceptionalSet.U1539.branch_moment_assemble

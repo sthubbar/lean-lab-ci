@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
+import LeanLab.ExceptionalSet.PrimeProductSelected750
 
 /-!
 Split of `leaf_prime_product_selected` of `LeanLab.ExceptionalSet.UpJ200.Decomp559b`
@@ -20,9 +21,8 @@ than the whole step.
 
 The assembly is the dichotomy itself. It reads the parity of `ν_n`, recovers the shift from
 the parity condition, takes the smaller of the two lower constants, the larger of the two
-error constants and the larger of the two thresholds. The error constants may be combined
-because the divisor envelope is nonnegative, which is proved here rather than assumed. Every
-step of the assembly is proved; only the two frequency halves are left open.
+error constants and the larger of the two thresholds. The divisor envelope is
+nonnegative. The pointwise case ii b estimate supplies both frequency halves.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
@@ -54,7 +54,18 @@ theorem leaf_prime_product_even_index_F1256 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hcase⟩ := PrimeProduct750.caseIIb_major_lower_task750 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨c, A, X₀, hc, hA, hbound⟩ := hcase δ hδ hδsmall
+  have hF : Tendsto (fun N : ℕ => F γ N) atTop atTop :=
+    Real.tendsto_exp_atTop.comp ((tendsto_rpow_atTop (by linarith : 0 < γ)).comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (hF.eventually_ge_atTop (max X₀ 2))
+  refine ⟨1, one_pos, fun _ _ _ => ⟨c, A, hc, hA, N₀, ?_⟩⟩
+  intro N hN r hr hrP hsel n hn hev hm hg hex
+  obtain ⟨hX₀, hX₂⟩ := max_le_iff.mp (hN₀ N hN)
+  exact hbound (F γ N) hX₀ (by linarith) r hr hrP hsel (nu γ n)
+    (Finset.mem_filter.mp hn).2.1 hm hev hg hex
 
 /-- LEAF. Odd frequency half of the dichotomy: on an index of the floor window whose floor
 value `ν_n` is odd, the even adjacent integer is the upper neighbour `ν_n + 1`, and the real
@@ -76,7 +87,21 @@ theorem leaf_prime_product_odd_index_F1256 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hcase⟩ := PrimeProduct750.caseIIb_major_lower_task750 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨c, A, X₀, hc, hA, hbound⟩ := hcase δ hδ hδsmall
+  have hF : Tendsto (fun N : ℕ => F γ N) atTop atTop :=
+    Real.tendsto_exp_atTop.comp ((tendsto_rpow_atTop (by linarith : 0 < γ)).comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (hF.eventually_ge_atTop (max X₀ 2))
+  refine ⟨1, one_pos, fun _ _ _ => ⟨c, A, hc, hA, N₀, ?_⟩⟩
+  intro N hN r hr hrP hsel n hn hodd hm hg hex
+  obtain ⟨hX₀, hX₂⟩ := max_le_iff.mp (hN₀ N hN)
+  have hhalf : F γ N / 2 < ((nu γ n + 1 : ℤ) : ℝ) := by
+    push_cast
+    linarith only [(Finset.mem_filter.mp hn).2.1]
+  exact hbound (F γ N) hX₀ (by linarith) r hr hrP hsel (nu γ n + 1)
+    hhalf hm (Int.even_add_one.mpr hodd) hg hex
 
 /-- Assembly. The whole step follows from the two frequency halves: the parity condition
 fixes the shift, the lower constants are minimised, the error constants are maximised and

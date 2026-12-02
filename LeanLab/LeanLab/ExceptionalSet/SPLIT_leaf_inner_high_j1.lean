@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Decomp553d
+import LeanLab.ExceptionalSet.ParityInterval745
 
 /-!
 Split of `Decomp553d.leaf_inner_high_j1`, the derived inner large phase mass
@@ -46,7 +47,27 @@ theorem leaf_high_j1_large_phase_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3
               (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <
                   ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ →
                 ∃ h : ℤ, |(b - a) - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1) := by
-  sorry
+  classical
+  obtain ⟨δ₀, hδ₀, hloc⟩ := ParityInterval745.parity_interval_localizes γ h1 h2
+  refine ⟨δ₀, hδ₀, fun δ hδ hδcap => ?_⟩
+  obtain ⟨κ₀, hκ₀, hloc⟩ := hloc δ hδ hδcap
+  refine ⟨κ₀, hκ₀, fun κ hκ hκcap => ?_⟩
+  obtain ⟨N₀, hloc⟩ := hloc κ hκ hκcap
+  refine ⟨N₀, fun N hN a ha b hb hlarge => ?_⟩
+  have ht : |b - a| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by
+    rw [abs_le]
+    constructor <;> linarith [ha.2.1, ha.2.2, hb.2.1, hb.2.2]
+  have hindices : indices_high_j1 γ N =
+      (Finset.Ioc (3 * N / 4) N).filter (fun n => Even (nu γ n + (1 : ℤ))) := by
+    ext n
+    simp only [indices_high_j1, Finset.mem_filter, Finset.mem_Ioc]
+    constructor
+    · rintro ⟨⟨hinterval, hparity⟩, hcut⟩
+      exact ⟨⟨by omega, hinterval.2⟩, hparity⟩
+    · rintro ⟨hinterval, hparity⟩
+      exact ⟨⟨⟨by omega, hinterval.2⟩, hparity⟩, by omega⟩
+  rw [blockPhase, hindices] at hlarge
+  exact hloc N hN 1 (Or.inr rfl) (3 * N / 4) N (by omega) le_rfl (b - a) ht hlarge
 
 /-- LEAF. Step 2, the prime square supremum on the truncated minor arc. There is
 an admissible width `δ` and a constant such that, eventually, every point of the
