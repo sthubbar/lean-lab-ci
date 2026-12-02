@@ -12,18 +12,17 @@ order case. The fifth is the first derivative case. The assembly below combines 
 and small cases into the derivative order theorem, then translates that theorem into the
 target class. The assembly contains no admission of its own.
 
-Burst burst-20261127, CLOUD S4: four of the five leaves are now discharged by sorry free
-theorems already on main, `W_bound_clean1122`, `leaf_small_case_repaired`,
-`karLemma2_of_leaves` of `KarLemma2Split` and `leaf_s1_case`. The one sorry left in this file
-is the CITED mean value leaf, Karacuba Lemma 1; the Weyl sum estimate also rests on the two
-LEAFs of `KarLemma2Split`.
+The mean value leaf uses `leaf_karLemma1_mvt_split`. The full Weyl estimate uses
+`karLemma2_proved753`. The large order case uses `W_bound_clean1122` and the small order case
+uses `leaf_small_case_repaired`. The singleton case uses `leaf_s1_case`.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.State1539
 import LeanLab.ExceptionalSet.KaracubaSplit
 import LeanLab.ExceptionalSet.KaracubaThm1Clean1122
-import LeanLab.ExceptionalSet.KarLemma2Split
+import LeanLab.ExceptionalSet.KarLemma2Full753
+import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt
 
 namespace LeanLab.ExceptionalSet.U1539.F2972
 
@@ -31,24 +30,19 @@ open Real Finset Filter
 open LeanLab.ExceptionalSet.U1539
 open LeanLab.ExceptionalSet.U1539.KaracubaSplit
 
-/-- LEAF. Mean value estimate for the large derivative order case. For every degree `n` at
-least twelve, every positive integer `l`, and every admissible even moment `b`, the mean
-value of the `2b`th power of a complete degree `n` Weyl sum is at most the displayed
-constant times `P` to the exponent recorded in `KarLemma1`. This is the one mean value
-estimate used by the large order argument. -/
+/-- Karacuba 1971, page 243, Lemma 1. For every degree `n` at least twelve, positive integer
+`l` and admissible integer `b`, the mean value of the `2b`th power of the complete degree
+`n` Weyl sum is strictly below the bound recorded in `KarLemma1`. -/
 theorem leaf_F2972_vinogradov_mean_value : KarLemma1 := by
-  sorry
+  exact leaf_karLemma1_mvt_split
 
 /-- Rational approximation estimate for the small derivative order case, Karacuba Lemma 2,
-p. 243-244. For a polynomial of degree at most `n+1`, a nonzero integer frequency, a reduced
+p. 243-244. For a polynomial of degree at most `n+1`, a positive integer frequency, a reduced
 rational approximation `a/q` with `1 < q < P^r`, and a suitable coefficient of order `r`
-between two and `n+1`, the Weyl sum is at most the factor in `KarLemma2`. This is the one Weyl
-sum estimate used by the small order argument. Burst burst-20261127 S4-31: no longer a leaf
-of its own; it is `karLemma2_of_leaves` of `KarLemma2Split` applied to the mean value leaf
-above, so it is CONDITIONAL ON `leaf_F2972_vinogradov_mean_value` and on the two LEAFs
-`leaf_karLemma2_small` and `leaf_karLemma2_from_mvt` of `KarLemma2Split`. -/
+between two and `n+1`, the Weyl sum is strictly below the factor in `KarLemma2`.
+The coefficient approximation uses the convention on page 241. -/
 theorem leaf_F2972_vinogradov_weyl_estimate : KarLemma2 :=
-  karLemma2_of_leaves leaf_F2972_vinogradov_mean_value
+  Small753.karLemma2_proved753
 
 /-- Auxiliary double sum estimate for the large derivative order case, Karacuba p. 245-248.
 With the five positive constants satisfying the displayed restrictions, the auxiliary sum
@@ -56,8 +50,7 @@ With the five positive constants satisfying the displayed restrictions, the auxi
 lies in the interval covered by the derivative hypotheses. The estimate is `KarWBound` with
 the same parameters. Burst burst-20261127 S4-29: PROVED by `W_bound_clean1122` of
 `KaracubaThm1Clean1122`, sorry free there, from Lemma 1, the mean value leaf above, the
-proved Lemma 3 `leaf_karLemma3` and the proved Lemma 4 `karLemma4`. CONDITIONAL ON
-`leaf_F2972_vinogradov_mean_value` only. -/
+proved Lemma 3 `leaf_karLemma3` and the proved Lemma 4 `karLemma4`. -/
 theorem leaf_F2972_large_order_W_bound :
     ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →
       c0 < 1 → c1 < 1 → c2 + c4 < c1 → KarWBound c0 c1 c2 c3 c4 :=
@@ -66,10 +59,7 @@ theorem leaf_F2972_large_order_W_bound :
 /-- Small derivative order case, Karacuba p. 248. With the five positive constants
 satisfying the displayed restrictions and with `n` below the threshold `karN0 c1 c2 c4`,
 every function in the derivative hypotheses has the exponential sum bound in `KarCase` with
-that small order predicate. This is the rational approximation route through the Weyl sum
-estimate. Burst burst-20261127 S4-30: PROVED by `leaf_small_case_repaired` of
-`SmallCaseRepair1122`, sorry free there, from the Weyl sum estimate above. CONDITIONAL ON
-`leaf_F2972_vinogradov_weyl_estimate`, hence on its inputs. -/
+that small order predicate. The block estimate uses the all degree Weyl estimate. -/
 theorem leaf_F2972_small_order_case :
     ∀ c0 c1 c2 c3 c4 : ℝ, 0 < c0 → 0 < c1 → 0 < c2 → 0 < c3 → 0 < c4 →
       c0 < 1 → c1 < 1 → c2 + c4 < c1 →

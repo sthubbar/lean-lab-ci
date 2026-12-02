@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Decomp553b
+import LeanLab.ExceptionalSet.DyadicPhase744
 
 /-!
 A split of the inner mass bound for the derived high index block.
@@ -34,7 +35,24 @@ theorem leaf_high_j0_large_phase_strip (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2
               (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <
                 ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ →
               b ∈ strips (calE γ κ N) (F γ N) δ a := by
-  sorry
+  classical
+  obtain ⟨δ₀, hδ₀, hδ⟩ := DyadicPhase744.parity_interval_large_phase_strip γ h1 h2
+  refine ⟨δ₀, hδ₀, fun δ hδpos hδlt => ?_⟩
+  obtain ⟨κ₀, hκ₀, hκ⟩ := hδ δ hδpos hδlt
+  refine ⟨κ₀, hκ₀, fun κ hκpos hκle => ?_⟩
+  obtain ⟨N₀, hN⟩ := hκ κ hκpos hκle
+  refine ⟨N₀, fun N hNle a ha b hb hlarge => ?_⟩
+  have hind : indices_high_j0 γ N =
+      (Finset.Ioc (3 * N / 4) N).filter (fun n => Even (nu γ n + (0 : ℤ))) := by
+    ext n
+    simp only [indices_high_j0, Finset.mem_filter, Finset.mem_Ioc, not_le]
+    constructor
+    · rintro ⟨⟨hn, hparity⟩, hhigh⟩
+      exact ⟨⟨hhigh, hn.2⟩, hparity⟩
+    · rintro ⟨⟨hhigh, hn⟩, hparity⟩
+      exact ⟨⟨⟨by omega, hn⟩, hparity⟩, hhigh⟩
+  exact hN N hNle (3 * N / 4) N (by omega) le_rfl 0 (Or.inl rfl) a ha b hb
+    (by simpa only [blockPhase, hind] using hlarge)
 
 /-- LEAF. Step two of the inner mass bound for the high index block: the prime
 kernel mass carried by the localized strips. Its integral over the truncated
