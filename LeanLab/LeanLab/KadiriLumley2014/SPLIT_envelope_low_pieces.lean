@@ -8,6 +8,19 @@ X^(-1/2). The budgets are the falsifier values B0, B1, B2 at point iii of
 notes/burst-20261115/scripts/actualzeros_rows/row_00.json to row_15.json, divided by sqrt X and
 rounded up at the sixth decimal; their sum is below lowRowEnvelopeBudgetS1k on every row.
 AI wrote this Lean code. Goldbach is open.
+
+PROGRESS, chat OMOS lomos 20261201T2114Z: the Sigma1 piece is proved. The other two pieces
+are open with a located obstruction. Sigma0 needs `riemannZeta (1 / 2) != 0`, since by
+`published_verified_height` every strip zero with ordinate zero is the single point `1/2`,
+whose multiplicity `analyticOrderNatAt riemannZeta (1/2)` is the only term the published
+low-zero data does not count, and the budget slack is 4.7e-4 relative (about 950 order
+units). The Euler-Maclaurin zero-free boxes in HelfgottMajor/Feed1122ZetaLowBox.lean are
+stated for `0 < im` only. Sigma2 needs the weighted L1 derivative mass
+`higherFactor m delta` of display 2.58 at its true value: the budget equals
+`2 F / ((exp (u/2) - 1) delta^m) * zeroS2 * X^(-1/2)` with `F` the numerically evaluated
+integral, about `0.860` times the in-tree Cauchy-Schwarz bound `lambdaHigher` of
+WeightHigherFactor.lean on every row, so the certified bound misses the budget by a
+uniform factor 0.860.
 -/
 import LeanLab.KadiriLumley2014.SPLIT_table_endpoint_budget_low_env
 
@@ -42,6 +55,496 @@ noncomputable def envelopeB2BudgetS1k : ℕ → ℝ
   | 54 => 0.004704 | 55 => 0.002803 | 56 => 0.001652 | 57 => 0.001003
   | _ => 0
 
+/-- `zeroSummand` is invariant under conjugation of the zero. -/
+private theorem zeroSummand_conj_S1k {m : ℕ} {δ u X : ℝ} (hδ : 0 ≤ δ)
+    (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
+    zeroSummand m δ u X (stripZeroConjS1k ρ) = zeroSummand m δ u X ρ := by
+  have hne : (ρ : ℂ) ≠ 1 := by
+    intro h
+    have hre : (ρ : ℂ).re = 1 := by rw [h]; simp
+    linarith [ρ.2.2.2]
+  simp only [stripZeroConjS1k]
+  unfold zeroSummand
+  simp only
+  rw [analyticOrderNatAt_zeta_conj_S1k hne, Complex.conj_re,
+    Task301.smoothingG_norm_conj m hδ u (ρ : ℂ)]
+
+/-- Page 8 display 2.52 in summand form: on the critical line each zero contributes at most
+`2 (1 + delta / 2) / (e ^ (u/2) + 1)` times `X ^ (-1/2)`. -/
+private theorem zeroSummand_le_critical_S1k {m : ℕ} {δ u : ℝ} (hδ : 0 ≤ δ) (hu : 0 < u)
+    {X : ℝ} (hX : 0 ≤ X) (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
+    (hre : (ρ : ℂ).re = 1 / 2) :
+    zeroSummand m δ u X ρ ≤
+      2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) *
+        ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * X ^ (-(1 / 2) : ℝ)) := by
+  have hpow : (1 / 2 : ℝ) - 1 = -(1 / 2) := by norm_num
+  have hG := smoothingG_norm_half m hδ hu (s := (ρ : ℂ)) hre
+  have hOrd : (0 : ℝ) ≤ (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) := by positivity
+  have hXp : (0 : ℝ) ≤ X ^ (-(1 / 2) : ℝ) := Real.rpow_nonneg hX _
+  unfold zeroSummand
+  rw [hre, hpow]
+  calc (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * ‖smoothingG m δ u (ρ : ℂ)‖ *
+        X ^ (-(1 / 2) : ℝ)
+      ≤ (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+          (2 * (1 + δ / 2) / (Real.exp (u / 2) + 1)) * X ^ (-(1 / 2) : ℝ) := by
+        gcongr
+    _ = 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) *
+          ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * X ^ (-(1 / 2) : ℝ)) := by ring
+
+/-- A finite set of positive-ordinate strip zeros in `(1132491, T1]` carries at most the
+Rosser count of `T1 + 1` minus the published low-zero count. -/
+private theorem count_window_le_S1k {T1 : ℝ} (hT1 : 1132491 < T1)
+    (w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
+    (hwpos : ∀ ρ ∈ w, 0 < (ρ : ℂ).im)
+    (hwlo : ∀ ρ ∈ w, 1132491 ≤ (ρ : ℂ).im)
+    (hwH : ∀ ρ ∈ w, (ρ : ℂ).im ≤ T1) :
+    ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) ≤
+      Task259.countMain (T1 + 1) + Task259.countRemainder (T1 + 1) - 2001052 := by
+  classical
+  set W : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} → ℝ := fun ρ =>
+    if 0 < (ρ : ℂ).im then
+      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+        (if 1132491 ≤ (ρ : ℂ).im ∧ (ρ : ℂ).im ≤ T1 then 1 else 0) else 0 with hWdef
+  set Inc : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} → ℝ := fun ρ =>
+    if 0 < (ρ : ℂ).im then
+      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+        (if (ρ : ℂ).im ≤ T1 then 1 else 0) else 0 with hIncdef
+  set Low : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} → ℝ := fun ρ =>
+    if 0 < (ρ : ℂ).im then
+      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+        (if (ρ : ℂ).im < 1132491 then 1 else 0) else 0 with hLowdef
+  have hWsumm : Summable W := by
+    refine Task259.summable_bounded_positive_zero_family T1
+      (fun z : ℂ => if 1132491 ≤ z.im ∧ z.im ≤ T1 then 1 else 0) ?_
+    intro ρ hρ
+    have h : ¬ ((ρ : ℂ).im ≤ T1) := not_le.mpr hρ
+    simp [h]
+  have hIncsumm : Summable Inc := by
+    refine Task259.summable_bounded_positive_zero_family (T1 + 1)
+      (fun z : ℂ => if z.im ≤ T1 then 1 else 0) ?_
+    intro ρ hρ
+    have h : ¬ ((ρ : ℂ).im ≤ T1) := by linarith
+    simp [h]
+  have hLowsumm : Summable Low := Task259.zeroCount_summable 1132491
+  have hstep1 : ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) ≤ ∑' ρ, W ρ := by
+    have h1 : ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) = ∑ ρ ∈ w, W ρ := by
+      apply Finset.sum_congr rfl
+      intro ρ hρ
+      have hp : 0 < (ρ : ℂ).im := hwpos ρ hρ
+      have hl : 1132491 ≤ (ρ : ℂ).im := hwlo ρ hρ
+      have hh : (ρ : ℂ).im ≤ T1 := hwH ρ hρ
+      simp [hWdef, hp, hl, hh]
+    rw [h1]
+    exact hWsumm.sum_le_tsum w (fun ρ _ => by
+      simp only [hWdef]
+      split_ifs <;> positivity)
+  have hscalar : ∀ γ : ℝ, (if 1132491 ≤ γ ∧ γ ≤ T1 then (1:ℝ) else 0) +
+      (if γ < 1132491 then 1 else 0) = (if γ ≤ T1 then 1 else 0) := by
+    intro γ
+    by_cases h1 : 1132491 ≤ γ
+    · by_cases h2 : γ ≤ T1
+      · have h3 : ¬ γ < 1132491 := by linarith
+        simp [h1, h2, h3]
+      · have h3 : ¬ γ < 1132491 := by linarith
+        simp [h1, h2]
+    · by_cases h2 : γ ≤ T1
+      · have h3 : γ < 1132491 := by linarith
+        simp [h1, h2, h3]
+      · exact absurd (by linarith : γ ≤ T1) h2
+  have hsplit : (∑' ρ, W ρ) + ∑' ρ, Low ρ = ∑' ρ, Inc ρ := by
+    rw [← hWsumm.tsum_add hLowsumm]
+    apply tsum_congr
+    intro ρ
+    by_cases hp : 0 < (ρ : ℂ).im
+    · simp only [hWdef, hIncdef, hLowdef, ite_eq_left hp]
+      rw [← mul_add, hscalar (ρ : ℂ).im]
+    · simp [hWdef, hIncdef, hLowdef, hp]
+  have hN0 : ∑' ρ, Low ρ = 2001052 := (Task259.published_low_zero_data).2.1
+  have hInc_le : (∑' ρ, Inc ρ) ≤
+      Task259.countMain (T1 + 1) + Task259.countRemainder (T1 + 1) := by
+    have hle : (∑' ρ, Inc ρ) ≤ Task259.zeroCount (T1 + 1) := by
+      refine hIncsumm.tsum_le_tsum (fun ρ => ?_) (Task259.zeroCount_summable (T1 + 1))
+      by_cases hp : 0 < (ρ : ℂ).im
+      · simp only [hIncdef, ite_eq_left hp]
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        split_ifs with h1 h2
+        · rfl
+        · exact absurd (by linarith) h2
+        · norm_num
+        · rfl
+      · simp [hIncdef, Task259.zeroCount, Task259.positiveZeroSum, hp]
+    have herr := (abs_le.mp (Task259.published_zero_count (T1 + 1) (by linarith))).2
+    linarith
+  have key : (∑' ρ, W ρ) + 2001052 ≤
+      Task259.countMain (T1 + 1) + Task259.countRemainder (T1 + 1) := by
+    have hL : (∑' ρ, Low ρ) = 2001052 := hN0
+    rw [← hL]
+    calc (∑' ρ, W ρ) + ∑' ρ, Low ρ = ∑' ρ, Inc ρ := hsplit
+      _ ≤ Task259.countMain (T1 + 1) + Task259.countRemainder (T1 + 1) := hInc_le
+  linarith
+
+
+/-- `π` to twenty places, from below. -/
+private lemma pi_gt_S1k : (3.14159265358979323846 : ℝ) < π := Real.pi_gt_d20
+
+/-- `exp (-1/2)` is at most the rational `0.60653065975`. -/
+private lemma exp_neg_half_le_S1k : Real.exp (-(1 / 2) : ℝ) ≤ 60653065975 / 10 ^ 11 := by
+  have hsq : (16487212706 / 10 ^ 10 : ℝ) ^ 2 ≤ Real.exp 1 := by
+    have h := Real.exp_one_gt_d9
+    norm_num at h ⊢
+    linarith
+  have hs : (16487212706 / 10 ^ 10 : ℝ) ≤ Real.exp (1 / 2) := by
+    rw [Real.exp_half]
+    exact (Real.le_sqrt (by norm_num) (Real.exp_pos 1).le).2 hsq
+  have hs0 : (0 : ℝ) < 16487212706 / 10 ^ 10 := by norm_num
+  have hinv : Real.exp (-(1 / 2) : ℝ) = (Real.exp (1 / 2 : ℝ))⁻¹ := Real.exp_neg _
+  rw [hinv]
+  exact (inv_anti₀ hs0 hs).trans (by norm_num)
+
+/-- `exp (u/2)` is at most `1 + u/2 + u^2` in the small range. -/
+private lemma exp_half_le_S1k {u : ℝ} (hu : 0 < u) (hu1 : u ≤ 1 / 10000) :
+    Real.exp (u / 2) ≤ 1 + u / 2 + u ^ 2 := by
+  set x := u / 2 with hx
+  have hx0 : 0 ≤ x := by positivity
+  have hx1 : x ≤ 1 := by rw [hx]; linarith
+  have hb := Real.exp_bound (x := x) (by rw [abs_of_nonneg hx0]; exact hx1) (n := 3) (by norm_num)
+  have h1 := (abs_le.mp hb).2
+  have hsum : (∑ m ∈ Finset.range 3, x ^ m / (m.factorial : ℝ)) = 1 + x + x ^ 2 / 2 := by
+    simp [Finset.sum_range_succ, Nat.factorial]
+  rw [hsum] at h1
+  norm_num [Nat.factorial] at h1
+  rw [abs_of_nonneg hx0] at h1
+  have hx3 : x ^ 3 * (2 / 9) ≤ x ^ 2 / 2 := by nlinarith [hx0, hx1]
+  have hu2 : u = 2 * x := by rw [hx]; ring
+  have hx2 : x ^ 2 ≤ u ^ 2 := by rw [hu2]; nlinarith [hx0]
+  linarith [h1, hx3, hx2]
+
+/-- The smoothing coefficient of display 2.52 on the critical line is at most
+`2 (1 + delta/2) / (2 + u/2)`. -/
+private lemma coef_le_S1k {δ u : ℝ} (hδ : 0 ≤ δ) (hu : 0 < u) (hu1 : u ≤ 1 / 10000) :
+    2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) ≤ 2 * (1 + δ / 2) / (2 + u / 2) := by
+  have h1 : 2 + u / 2 ≤ Real.exp (u / 2) + 1 := by
+    have := Real.add_one_le_exp (u / 2)
+    linarith
+  have h2 : (0 : ℝ) < 2 + u / 2 := by linarith
+  exact div_le_div_of_nonneg_left (by linarith) h2 h1
+
+/-- The main term plus the Rosser error at `T` is bounded by the linear form in `c`, an upper
+bound for `log (T / 2 pi)`. -/
+private theorem countMain_add_countRemainder_le_S1k {T c : ℝ} (hT : 30 ≤ T) (hc0 : 0 ≤ c)
+    (hc22 : c ≤ 22) (hlog : Real.log (T / (2 * π)) ≤ c) :
+    Task259.countMain T + Task259.countRemainder T ≤
+      T / (2 * 3.14159265358979323846) * (c - 1) + 7 / 8 + 0.137 * c + 3634 / 1000 := by
+  have hpil := pi_gt_S1k
+  have hpih : π < 3.1416 := Real.pi_lt_d4
+  have hT0 : (0 : ℝ) < T := by linarith
+  have h2pi : (0 : ℝ) < 2 * π := by positivity
+  have hlog1 : 1 ≤ Real.log (T / (2 * π)) := by
+    rw [Real.le_log_iff_exp_le (by positivity)]
+    have h1 : Real.exp 1 ≤ 2.7182818286 := Real.exp_one_lt_d9.le
+    have h2 : (2.7182818286 : ℝ) ≤ T / (2 * π) := by
+      rw [le_div_iff₀ h2pi]
+      nlinarith [hpih]
+    linarith
+  have hle1 : T / (2 * π) ≤ T / (2 * 3.14159265358979323846) :=
+    div_le_div_of_nonneg_left hT0.le (by norm_num) (by linarith)
+  have hle2 : Real.log (T / (2 * π)) - 1 ≤ c - 1 := by linarith
+  have hcM : Task259.countMain T ≤ T / (2 * 3.14159265358979323846) * (c - 1) + 7 / 8 := by
+    unfold Task259.countMain
+    have hm := mul_le_mul hle1 hle2 (by linarith) (by positivity)
+    linarith
+  have hlogT : Real.log T ≤ c + 2 := by
+    have hsplit : Real.log T = Real.log (T / (2 * π)) + Real.log (2 * π) := by
+      rw [Real.log_div hT0.ne' h2pi.ne', sub_add_cancel]
+    have h2 : Real.log (2 * π) ≤ 2 := by
+      rw [Real.log_le_iff_le_exp (by positivity)]
+      have he : Real.exp 2 = Real.exp 1 ^ 2 := by
+        rw [← Real.exp_nat_mul]; norm_num
+      have h3 : (2.7182818283 : ℝ) ^ 2 ≤ Real.exp 1 ^ 2 :=
+        pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 2
+      have h6 : 2 * π ≤ 6.2832 := by linarith
+      rw [he]
+      norm_num at h3 ⊢
+      linarith
+    linarith
+  have hlogT0 : 0 < Real.log T := Real.log_pos (by linarith)
+  have hloglog : Real.log (Real.log T) ≤ 4 := by
+    have h1 : Real.log (Real.log T) ≤ Real.log 24 := Real.log_le_log hlogT0 (by linarith)
+    have h2 : Real.log 24 ≤ 4 := by
+      rw [Real.log_le_iff_le_exp (by norm_num)]
+      have he : Real.exp 4 = Real.exp 1 ^ 4 := by
+        rw [← Real.exp_nat_mul]; norm_num
+      have h3 : (2.7182818283 : ℝ) ^ 4 ≤ Real.exp 1 ^ 4 :=
+        pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 4
+      rw [he]
+      norm_num at h3 ⊢
+      linarith
+    linarith
+  have hcR : Task259.countRemainder T ≤ 0.137 * c + 3634 / 1000 := by
+    unfold Task259.countRemainder
+    have h1 : 0.137 * Real.log T ≤ 0.137 * (c + 2) :=
+      mul_le_mul_of_nonneg_left hlogT (by norm_num)
+    have h2 : 0.443 * Real.log (Real.log T) ≤ 0.443 * 4 :=
+      mul_le_mul_of_nonneg_left hloglog (by norm_num)
+    linarith
+  linarith
+
+/-- `X ^ (-1/2)` for the endpoint threshold `X = e^L / (e^u (1+delta))` with `L = n`. -/
+private theorem endpointX_rpow_le_S1k {X L : ℝ} {n : ℕ} {δ u : ℝ}
+    (hδ : 0 < δ) (hu : 0 < u) (hu1 : u ≤ 1 / 10000)
+    (hLn : L = (n : ℝ)) (hX : X = Real.exp L / (Real.exp u * (1 + δ))) :
+    X ^ (-(1 / 2) : ℝ) ≤
+      (60653065975 / 10 ^ 11 : ℝ) ^ n * ((1 + u / 2 + u ^ 2) * (1 + δ / 2)) := by
+  have hEu : (0 : ℝ) < Real.exp L := Real.exp_pos L
+  have hA0 : (0 : ℝ) < Real.exp u * (1 + δ) := by positivity
+  have hEq : X ^ (-(1 / 2) : ℝ) =
+      Real.exp (-(L / 2)) * Real.exp (u / 2) * Real.sqrt (1 + δ) := by
+    rw [hX, Real.div_rpow hEu.le hA0.le, Real.rpow_neg hEu.le, Real.rpow_neg hA0.le]
+    have hE1 : (Real.exp L) ^ (1 / 2 : ℝ) = Real.exp (L / 2) := by
+      rw [← Real.exp_mul]; congr 1; ring
+    have hE2 : (Real.exp u) ^ (1 / 2 : ℝ) = Real.exp (u / 2) := by
+      rw [← Real.exp_mul]; congr 1; ring
+    have hA2 : (Real.exp u * (1 + δ)) ^ (1 / 2 : ℝ) =
+        Real.exp (u / 2) * Real.sqrt (1 + δ) := by
+      rw [Real.mul_rpow (Real.exp_pos u).le (by linarith), hE2, Real.sqrt_eq_rpow]
+    rw [hE1, hA2]
+    field_simp
+    rw [← Real.exp_add]
+    norm_num
+  have hq : Real.exp (-(L / 2)) ≤ (60653065975 / 10 ^ 11 : ℝ) ^ n := by
+    have h1 : Real.exp (-(L / 2)) = Real.exp (-(1 / 2) : ℝ) ^ n := by
+      rw [show -(L / 2) = (n : ℝ) * -(1 / 2) by rw [hLn]; ring, Real.exp_nat_mul]
+    rw [h1]
+    exact pow_le_pow_left₀ (Real.exp_pos _).le exp_neg_half_le_S1k n
+  have hu' : Real.exp (u / 2) ≤ 1 + u / 2 + u ^ 2 := exp_half_le_S1k hu hu1
+  have hs' : Real.sqrt (1 + δ) ≤ 1 + δ / 2 := by
+    rw [← Real.sqrt_sq (by linarith : (0:ℝ) ≤ 1 + δ / 2)]
+    apply Real.sqrt_le_sqrt
+    nlinarith [hδ]
+  rw [hEq]
+  have h3 : (0:ℝ) ≤ Real.exp (u / 2) := (Real.exp_pos _).le
+  have h4 : (0:ℝ) ≤ Real.sqrt (1 + δ) := Real.sqrt_nonneg _
+  have h5 : (0:ℝ) ≤ (60653065975 / 10 ^ 11 : ℝ) ^ n := by positivity
+  have h6 : (0:ℝ) ≤ Real.exp (-(L / 2)) := (Real.exp_pos _).le
+  calc Real.exp (-(L / 2)) * Real.exp (u / 2) * Real.sqrt (1 + δ)
+      ≤ (60653065975 / 10 ^ 11 : ℝ) ^ n * Real.exp (u / 2) * Real.sqrt (1 + δ) := by
+        gcongr
+    _ ≤ (60653065975 / 10 ^ 11 : ℝ) ^ n * (1 + u / 2 + u ^ 2) * Real.sqrt (1 + δ) := by
+        gcongr
+    _ ≤ (60653065975 / 10 ^ 11 : ℝ) ^ n * (1 + u / 2 + u ^ 2) * (1 + δ / 2) := by
+        gcongr
+    _ = (60653065975 / 10 ^ 11 : ℝ) ^ n * ((1 + u / 2 + u ^ 2) * (1 + δ / 2)) := by ring
+
+/-- `X ^ (-1/2)` for the even base `X = 4 10^18 / (e^u (1+delta))`. -/
+private theorem endpointX_evenBase_rpow_le_S1k {X u δ : ℝ}
+    (hδ : 0 < δ) (hu : 0 < u) (hu1 : u ≤ 1 / 10000)
+    (hX : X = (4 * 10 ^ 18 : ℝ) / (Real.exp u * (1 + δ))) :
+    X ^ (-(1 / 2) : ℝ) ≤
+      (1 / 2000000000 : ℝ) * ((1 + u / 2 + u ^ 2) * (1 + δ / 2)) := by
+  have hC : (0 : ℝ) < 4 * 10 ^ 18 := by norm_num
+  have hA0 : (0 : ℝ) < Real.exp u * (1 + δ) := by positivity
+  have hEq : X ^ (-(1 / 2) : ℝ) =
+      (1 / 2000000000 : ℝ) * Real.exp (u / 2) * Real.sqrt (1 + δ) := by
+    rw [hX, Real.div_rpow hC.le hA0.le, Real.rpow_neg hC.le, Real.rpow_neg hA0.le]
+    have hC1 : (4 * 10 ^ 18 : ℝ) ^ (1 / 2 : ℝ) = 2000000000 := by
+      rw [← Real.sqrt_eq_rpow, show (4 * 10 ^ 18 : ℝ) = (2000000000) ^ 2 by norm_num,
+        Real.sqrt_sq (by norm_num)]
+    have hE2 : (Real.exp u) ^ (1 / 2 : ℝ) = Real.exp (u / 2) := by
+      rw [← Real.exp_mul]; congr 1; ring
+    have hA2 : (Real.exp u * (1 + δ)) ^ (1 / 2 : ℝ) =
+        Real.exp (u / 2) * Real.sqrt (1 + δ) := by
+      rw [Real.mul_rpow (Real.exp_pos u).le (by linarith), hE2, Real.sqrt_eq_rpow]
+    rw [hC1, hA2]
+    field_simp
+  have hu' : Real.exp (u / 2) ≤ 1 + u / 2 + u ^ 2 := exp_half_le_S1k hu hu1
+  have hs' : Real.sqrt (1 + δ) ≤ 1 + δ / 2 := by
+    rw [← Real.sqrt_sq (by linarith : (0:ℝ) ≤ 1 + δ / 2)]
+    apply Real.sqrt_le_sqrt
+    nlinarith [hδ]
+  rw [hEq]
+  have h3 : (0:ℝ) ≤ Real.exp (u / 2) := (Real.exp_pos _).le
+  have h4 : (0:ℝ) ≤ Real.sqrt (1 + δ) := Real.sqrt_nonneg _
+  have h5 : (0:ℝ) ≤ (1 / 2000000000 : ℝ) := by norm_num
+  calc (1 / 2000000000 : ℝ) * Real.exp (u / 2) * Real.sqrt (1 + δ)
+      ≤ (1 / 2000000000 : ℝ) * (1 + u / 2 + u ^ 2) * Real.sqrt (1 + δ) := by gcongr
+    _ ≤ (1 / 2000000000 : ℝ) * (1 + u / 2 + u ^ 2) * (1 + δ / 2) := by gcongr
+    _ = (1 / 2000000000 : ℝ) * ((1 + u / 2 + u ^ 2) * (1 + δ / 2)) := by ring
+
+/-- The positive-ordinate part of a window carries at most `G * Xm * Cup`. -/
+private theorem sigma1_pos_part_S1k {m : ℕ} {δ u X T1 G Xm Cup : ℝ}
+    (hδ : 0 < δ) (hu : 0 < u) (hX : 0 ≤ X) (hT1 : 1132491 < T1)
+    (hT1hi : T1 < 30610000000)
+    (hG0 : 0 ≤ G) (hG : 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) ≤ G)
+    (hXm0 : 0 ≤ Xm) (hXm : X ^ (-(1 / 2) : ℝ) ≤ Xm)
+    (hCup0 : 0 ≤ Cup)
+    (hCup : Task259.countMain (T1 + 1) + Task259.countRemainder (T1 + 1) - 2001052 ≤ Cup)
+    (w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
+    (hwpos : ∀ ρ ∈ w, 0 < (ρ : ℂ).im)
+    (hwlo : ∀ ρ ∈ w, 1132491 ≤ (ρ : ℂ).im) (hwH : ∀ ρ ∈ w, (ρ : ℂ).im ≤ T1) :
+    ∑ ρ ∈ w, zeroSummand m δ u X ρ ≤ G * Xm * Cup := by
+  have hc := zeroSummand_le_critical_S1k (m := m) hδ.le hu hX
+  have hpt : ∀ ρ ∈ w, zeroSummand m δ u X ρ ≤
+      G * ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * X ^ (-(1 / 2) : ℝ)) := by
+    intro ρ hρ
+    have hre : (ρ : ℂ).re = 1 / 2 := by
+      apply verified_height_three_e12_S10
+      rw [abs_of_pos (hwpos ρ hρ)]
+      exact le_trans (le_trans (hwH ρ hρ) hT1hi.le) (by norm_num)
+    exact (hc ρ hre).trans (mul_le_mul_of_nonneg_right hG (by positivity))
+  have hsum_le : ∑ ρ ∈ w, zeroSummand m δ u X ρ ≤
+      G * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) * X ^ (-(1 / 2) : ℝ) := by
+    calc ∑ ρ ∈ w, zeroSummand m δ u X ρ
+        ≤ ∑ ρ ∈ w, G * ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * X ^ (-(1 / 2) : ℝ)) :=
+          Finset.sum_le_sum hpt
+      _ = G * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) *
+            X ^ (-(1 / 2) : ℝ) := by
+          simp only [mul_assoc]
+          rw [Finset.sum_mul, Finset.mul_sum]
+  have hcount := count_window_le_S1k hT1 w hwpos hwlo hwH
+  have hS0 : (0 : ℝ) ≤ ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) :=
+    Finset.sum_nonneg (fun ρ _ => by positivity)
+  calc ∑ ρ ∈ w, zeroSummand m δ u X ρ
+      ≤ (G * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ))) *
+          X ^ (-(1 / 2) : ℝ) := hsum_le
+    _ ≤ (G * Cup) * X ^ (-(1 / 2) : ℝ) := by
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        exact mul_le_mul_of_nonneg_left (le_trans hcount hCup) hG0
+    _ ≤ (G * Cup) * Xm :=
+        mul_le_mul_of_nonneg_left hXm (mul_nonneg hG0 hCup0)
+    _ = G * Xm * Cup := by ring
+
+/-- Both signs of a Lemma 2.6 `Sigma1` window carry at most `G * Xm * (2 Cup)`. -/
+private theorem sigma1_window_S1k {m : ℕ} {δ u X T1 G Xm Cup : ℝ}
+    (hδ : 0 < δ) (hu : 0 < u) (hX : 0 ≤ X) (hT1 : 1132491 < T1)
+    (hT1hi : T1 < 30610000000)
+    (hG0 : 0 ≤ G) (hG : 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) ≤ G)
+    (hXm0 : 0 ≤ Xm) (hXm : X ^ (-(1 / 2) : ℝ) ≤ Xm)
+    (hCup0 : 0 ≤ Cup)
+    (hCup : Task259.countMain (T1 + 1) + Task259.countRemainder (T1 + 1) - 2001052 ≤ Cup)
+    (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
+    ∑ ρ ∈ s.filter (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} =>
+        ¬ |(ρ : ℂ).im| ≤ 1132491 ∧ |(ρ : ℂ).im| ≤ T1),
+        zeroSummand m δ u X ρ ≤ G * Xm * (2 * Cup) := by
+  classical
+  have key : ∀ t : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1},
+      (∀ ρ ∈ t, ¬ |(ρ : ℂ).im| ≤ 1132491 ∧ |(ρ : ℂ).im| ≤ T1) →
+      ∑ ρ ∈ t, zeroSummand m δ u X ρ ≤ G * Xm * (2 * Cup) := by
+    intro t ht
+    rw [← Finset.sum_filter_add_sum_filter_not t (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} => 0 < (ρ : ℂ).im)]
+    have hpos : ∑ ρ ∈ t.filter (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} => 0 < (ρ : ℂ).im), zeroSummand m δ u X ρ ≤
+        G * Xm * Cup := by
+      apply sigma1_pos_part_S1k hδ hu hX hT1 hT1hi hG0 hG hXm0 hXm hCup0 hCup
+      · intro ρ hρ
+        exact (Finset.mem_filter.mp hρ).2
+      · intro ρ hρ
+        have h1 : ρ ∈ t := (Finset.mem_filter.mp hρ).1
+        have h2 := (ht ρ h1).1
+        rw [abs_of_pos (Finset.mem_filter.mp hρ).2] at h2
+        linarith
+      · intro ρ hρ
+        have h1 : ρ ∈ t := (Finset.mem_filter.mp hρ).1
+        have h2 := (ht ρ h1).2
+        rw [abs_of_pos (Finset.mem_filter.mp hρ).2] at h2
+        exact h2
+    have hneg : ∑ ρ ∈ t.filter (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} => ¬ 0 < (ρ : ℂ).im), zeroSummand m δ u X ρ ≤
+        G * Xm * Cup := by
+      have himg : ∑ ρ ∈ t.filter (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} => ¬ 0 < (ρ : ℂ).im), zeroSummand m δ u X ρ
+          = ∑ ρ ∈ (t.filter (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} => ¬ 0 < (ρ : ℂ).im)).image stripZeroConjS1k,
+              zeroSummand m δ u X ρ := by
+        rw [Finset.sum_image (f := fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} =>
+          zeroSummand m δ u X ρ) (g := stripZeroConjS1k) stripZeroConjS1k_injective.injOn]
+        exact Finset.sum_congr rfl (fun ρ _ => (zeroSummand_conj_S1k hδ.le ρ).symm)
+      rw [himg]
+      apply sigma1_pos_part_S1k hδ hu hX hT1 hT1hi hG0 hG hXm0 hXm hCup0 hCup
+      · intro x hx
+        obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hx
+        have h3 : (ρ : ℂ).im ≤ 0 := le_of_not_gt (Finset.mem_filter.mp hρ).2
+        have h6 := (ht ρ (Finset.mem_filter.mp hρ).1).1
+        rw [abs_of_nonpos h3] at h6
+        simp only [stripZeroConjS1k, Complex.conj_im]
+        linarith
+      · intro x hx
+        obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hx
+        have h3 : (ρ : ℂ).im ≤ 0 := le_of_not_gt (Finset.mem_filter.mp hρ).2
+        have h6 := (ht ρ (Finset.mem_filter.mp hρ).1).1
+        rw [abs_of_nonpos h3] at h6
+        simp only [stripZeroConjS1k, Complex.conj_im]
+        linarith
+      · intro x hx
+        obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hx
+        have h3 : (ρ : ℂ).im ≤ 0 := le_of_not_gt (Finset.mem_filter.mp hρ).2
+        have h6 := (ht ρ (Finset.mem_filter.mp hρ).1).2
+        rw [abs_of_nonpos h3] at h6
+        simp only [stripZeroConjS1k, Complex.conj_im]
+        linarith
+    linarith
+  exact key _ (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+
+
+
+/-- A rational certificate `exp c ≥ base^k (partial sum - tail)` gives `log (T/2pi) ≤ c`. -/
+private theorem log_ratio_le_S1k {T : ℝ} (hT : 0 < T) {k : ℕ} {f c : ℝ}
+    (hf0 : 0 ≤ f) (hf1 : f ≤ 1) (hc : c = (k : ℝ) + f)
+    (hcert : T / (2 * 3.14159265358979323846) ≤ (2.7182818283 : ℝ) ^ k *
+      ((∑ m ∈ Finset.range 14, f ^ m / (m.factorial : ℝ)) -
+        f ^ 14 * ((Nat.succ 14 : ℝ) / ((Nat.factorial 14 : ℝ) * (14 : ℝ))))) :
+    Real.log (T / (2 * π)) ≤ c := by
+  have hpi := pi_gt_S1k
+  have h2pi : (0 : ℝ) < 2 * π := by positivity
+  have h2pil : (0 : ℝ) < 2 * 3.14159265358979323846 := by norm_num
+  have hstep : T / (2 * π) ≤ T / (2 * 3.14159265358979323846) :=
+    div_le_div_of_nonneg_left hT.le h2pil (by linarith)
+  have hb := Real.exp_bound (x := f) (by rw [abs_of_nonneg hf0]; exact hf1) (n := 14)
+    (by norm_num)
+  have hlow := (abs_le.mp hb).1
+  rw [abs_of_nonneg hf0] at hlow
+  have herr1 : f ^ 14 * ((Nat.succ 14 : ℝ) / ((Nat.factorial 14 : ℝ) * (14 : ℝ))) ≤ 1 := by
+    have h1 : f ^ 14 ≤ 1 := pow_le_one₀ hf0 hf1
+    have h2 : (↑(Nat.succ 14) / (↑(Nat.factorial 14) * ↑(14:ℕ)) : ℝ) ≤ 1 := by
+      norm_num [Nat.factorial]
+    nlinarith [h1, h2, pow_nonneg hf0 14]
+  have hsum1 : (1 : ℝ) ≤ ∑ m ∈ Finset.range 14, f ^ m / (m.factorial : ℝ) := by
+    have h := Finset.single_le_sum (f := fun m => f ^ m / (m.factorial : ℝ))
+      (s := Finset.range 14) (fun m _ => by positivity) (a := 0) (Finset.mem_range.mpr (by norm_num))
+    simpa using h
+  have hPf : (0 : ℝ) ≤ (∑ m ∈ Finset.range 14, f ^ m / (m.factorial : ℝ)) -
+      f ^ 14 * ((Nat.succ 14 : ℝ) / ((Nat.factorial 14 : ℝ) * (14 : ℝ))) := by
+    linarith
+  have hek : (2.7182818283 : ℝ) ^ k ≤ Real.exp (k : ℝ) := by
+    rw [← Real.exp_one_pow]
+    exact pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le k
+  have hmul : (2.7182818283 : ℝ) ^ k *
+      ((∑ m ∈ Finset.range 14, f ^ m / (m.factorial : ℝ)) -
+        f ^ 14 * ((Nat.succ 14 : ℝ) / ((Nat.factorial 14 : ℝ) * (14 : ℝ)))) ≤
+      Real.exp (k : ℝ) * Real.exp f := by
+    apply mul_le_mul hek ?_ hPf (Real.exp_pos _).le
+    linarith [hlow]
+  have hexp : Real.exp (k : ℝ) * Real.exp f = Real.exp c := by
+    rw [hc, Real.exp_add]
+  rw [Real.log_le_iff_le_exp (by positivity)]
+  calc T / (2 * π) ≤ T / (2 * 3.14159265358979323846) := hstep
+    _ ≤ _ := hcert
+    _ ≤ Real.exp (k : ℝ) * Real.exp f := hmul
+    _ = Real.exp c := hexp
+
+
+/-- `rowEndpointX` at a printed row with nonzero log index. -/
+private lemma rowEndpointX_eq_exp_S1k {L m dU T sig aU gap : ℕ} (hL : L ≠ 0) :
+    rowEndpointX ⟨L, m, dU, T, sig, aU, gap⟩ =
+      Real.exp (L : ℝ) /
+        (Real.exp ((dU / 10 ^ 12 / m : ℚ) : ℝ) * (1 + ((dU / 10 ^ 12 : ℚ) : ℝ))) := by
+  unfold rowEndpointX PrintedRow.threshold PrintedRow.uQ PrintedRow.deltaQ
+  simp only [if_neg (by simpa using hL)]
+
+/-- `rowEndpointX` at the special threshold row. -/
+private lemma rowEndpointX_eq_evenBase_S1k {m dU T sig aU gap : ℕ} :
+    rowEndpointX ⟨0, m, dU, T, sig, aU, gap⟩ =
+      (4 * 10 ^ 18 : ℝ) /
+        (Real.exp ((dU / 10 ^ 12 / m : ℚ) : ℝ) * (1 + ((dU / 10 ^ 12 : ℚ) : ℝ))) := by
+  unfold rowEndpointX PrintedRow.threshold PrintedRow.uQ PrintedRow.deltaQ
+  norm_num [evenBase]
+
+
 /-- LEAF: page 8 Lemma 2.6, displays 2.50 and 2.51, Sigma0: the zeros with absolute ordinate at
 most T0 = 1132491, all on the critical line, contribute at most B0 X^(-1/2) with B0 = S02 from
 N0 = 2001052 and the sum S0 = 11.637732363 of Theorem 3.2 part b, using display 2.25. Rows of log
@@ -60,7 +563,526 @@ theorem envelope_sigma1_low_S1k {r : PrintedRow} (hr : r ∈ tableTwo) (hlow : r
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => ¬ |ρ.1.im| ≤ 1132491 ∧ |ρ.1.im| ≤ (r.height : ℝ)),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ envelopeB1BudgetS1k r.logIndex := by
-  sorry
+  classical
+  simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · -- log index 0
+    have hδ : (0 : ℝ) < ((35800/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((35800/10^12/5 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((35800/10^12/5 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ := by
+      rw [rowEndpointX_eq_evenBase_S1k]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((272519712 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((272519712 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((35800/10^12 : ℚ) : ℝ)/2) / (2 + ((35800/10^12/5 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((35800/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((35800/10^12/5 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((35800/10^12 : ℚ) : ℝ)/2) / (2 + ((35800/10^12/5 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (1/2000000000 : ℝ) * ((1 + ((35800/10^12/5 : ℚ) : ℝ)/2 + ((35800/10^12/5 : ℚ) : ℝ)^2) * (1 + ((35800/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩) ^ (-(1 / 2) : ℝ) ≤ (1/2000000000 : ℝ) * ((1 + ((35800/10^12/5 : ℚ) : ℝ)/2 + ((35800/10^12/5 : ℚ) : ℝ)^2) * (1 + ((35800/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_evenBase_S1k]
+      exact endpointX_evenBase_rpow_le_S1k hδ hu hu1 rfl
+    have hlog : Real.log ((((272519712 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (17 + 146336113/250000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((272519712 : ℕ) : ℝ) + 1)) (by norm_num) (k := 17)
+        (f := 0.58534445200000000000) (c := (17 + 146336113/250000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((272519712 : ℕ) : ℝ) + 1) + Task259.countRemainder (((272519712 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (272519712+1 : ℝ)/(2*3.14159265358979323846) * ((17 + 146336113/250000000) - 1) + 7/8 + 0.137*(17 + 146336113/250000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((272519712 : ℕ) : ℝ) + 1))
+        (c := (17 + 146336113/250000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 5) (δ := ((35800/10^12 : ℚ) : ℝ)) (u := ((35800/10^12/5 : ℚ) : ℝ)) (X := rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩)
+      (T1 := ((272519712 : ℕ) : ℝ)) (G := 2 * (1 + ((35800/10^12 : ℚ) : ℝ)/2) / (2 + ((35800/10^12/5 : ℚ) : ℝ)/2)) (Xm := (1/2000000000 : ℝ) * ((1 + ((35800/10^12/5 : ℚ) : ℝ)/2 + ((35800/10^12/5 : ℚ) : ℝ)^2) * (1 + ((35800/10^12 : ℚ) : ℝ)/2))) (Cup := (272519712+1 : ℝ)/(2*3.14159265358979323846) * ((17 + 146336113/250000000) - 1) + 7/8 + 0.137*(17 + 146336113/250000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 43
+    have hδ : (0 : ℝ) < ((33490/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((33490/10^12/5 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((33490/10^12/5 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 43) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((291316980 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((291316980 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((33490/10^12 : ℚ) : ℝ)/2) / (2 + ((33490/10^12/5 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((33490/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((33490/10^12/5 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((33490/10^12 : ℚ) : ℝ)/2) / (2 + ((33490/10^12/5 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^43 * ((1 + ((33490/10^12/5 : ℚ) : ℝ)/2 + ((33490/10^12/5 : ℚ) : ℝ)^2) * (1 + ((33490/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^43 * ((1 + ((33490/10^12/5 : ℚ) : ℝ)/2 + ((33490/10^12/5 : ℚ) : ℝ)^2) * (1 + ((33490/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 43) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 43) (L := (43 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((291316980 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (17 + 163011363/250000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((291316980 : ℕ) : ℝ) + 1)) (by norm_num) (k := 17)
+        (f := 0.65204545200000000000) (c := (17 + 163011363/250000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((291316980 : ℕ) : ℝ) + 1) + Task259.countRemainder (((291316980 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (291316980+1 : ℝ)/(2*3.14159265358979323846) * ((17 + 163011363/250000000) - 1) + 7/8 + 0.137*(17 + 163011363/250000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((291316980 : ℕ) : ℝ) + 1))
+        (c := (17 + 163011363/250000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 5) (δ := ((33490/10^12 : ℚ) : ℝ)) (u := ((33490/10^12/5 : ℚ) : ℝ)) (X := rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩)
+      (T1 := ((291316980 : ℕ) : ℝ)) (G := 2 * (1 + ((33490/10^12 : ℚ) : ℝ)/2) / (2 + ((33490/10^12/5 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^43 * ((1 + ((33490/10^12/5 : ℚ) : ℝ)/2 + ((33490/10^12/5 : ℚ) : ℝ)^2) * (1 + ((33490/10^12 : ℚ) : ℝ)/2))) (Cup := (291316980+1 : ℝ)/(2*3.14159265358979323846) * ((17 + 163011363/250000000) - 1) + 7/8 + 0.137*(17 + 163011363/250000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 44
+    have hδ : (0 : ℝ) < ((23300/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((23300/10^12/6 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((23300/10^12/6 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 44) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((488509984 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((488509984 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((23300/10^12 : ℚ) : ℝ)/2) / (2 + ((23300/10^12/6 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((23300/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((23300/10^12/6 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((23300/10^12 : ℚ) : ℝ)/2) / (2 + ((23300/10^12/6 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^44 * ((1 + ((23300/10^12/6 : ℚ) : ℝ)/2 + ((23300/10^12/6 : ℚ) : ℝ)^2) * (1 + ((23300/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^44 * ((1 + ((23300/10^12/6 : ℚ) : ℝ)/2 + ((23300/10^12/6 : ℚ) : ℝ)^2) * (1 + ((23300/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 44) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 44) (L := (44 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((488509984 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (18 + 42248353/250000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((488509984 : ℕ) : ℝ) + 1)) (by norm_num) (k := 18)
+        (f := 0.16899341200000000000) (c := (18 + 42248353/250000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((488509984 : ℕ) : ℝ) + 1) + Task259.countRemainder (((488509984 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (488509984+1 : ℝ)/(2*3.14159265358979323846) * ((18 + 42248353/250000000) - 1) + 7/8 + 0.137*(18 + 42248353/250000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((488509984 : ℕ) : ℝ) + 1))
+        (c := (18 + 42248353/250000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 6) (δ := ((23300/10^12 : ℚ) : ℝ)) (u := ((23300/10^12/6 : ℚ) : ℝ)) (X := rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩)
+      (T1 := ((488509984 : ℕ) : ℝ)) (G := 2 * (1 + ((23300/10^12 : ℚ) : ℝ)/2) / (2 + ((23300/10^12/6 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^44 * ((1 + ((23300/10^12/6 : ℚ) : ℝ)/2 + ((23300/10^12/6 : ℚ) : ℝ)^2) * (1 + ((23300/10^12 : ℚ) : ℝ)/2))) (Cup := (488509984+1 : ℝ)/(2*3.14159265358979323846) * ((18 + 42248353/250000000) - 1) + 7/8 + 0.137*(18 + 42248353/250000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 45
+    have hδ : (0 : ℝ) < ((16280/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((16280/10^12/7 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((16280/10^12/7 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 45) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((797398875 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((797398875 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((16280/10^12 : ℚ) : ℝ)/2) / (2 + ((16280/10^12/7 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((16280/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((16280/10^12/7 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((16280/10^12 : ℚ) : ℝ)/2) / (2 + ((16280/10^12/7 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^45 * ((1 + ((16280/10^12/7 : ℚ) : ℝ)/2 + ((16280/10^12/7 : ℚ) : ℝ)^2) * (1 + ((16280/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^45 * ((1 + ((16280/10^12/7 : ℚ) : ℝ)/2 + ((16280/10^12/7 : ℚ) : ℝ)^2) * (1 + ((16280/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 45) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 45) (L := (45 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((797398875 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (18 + 329494261/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((797398875 : ℕ) : ℝ) + 1)) (by norm_num) (k := 18)
+        (f := 0.65898852200000000000) (c := (18 + 329494261/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((797398875 : ℕ) : ℝ) + 1) + Task259.countRemainder (((797398875 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (797398875+1 : ℝ)/(2*3.14159265358979323846) * ((18 + 329494261/500000000) - 1) + 7/8 + 0.137*(18 + 329494261/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((797398875 : ℕ) : ℝ) + 1))
+        (c := (18 + 329494261/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 7) (δ := ((16280/10^12 : ℚ) : ℝ)) (u := ((16280/10^12/7 : ℚ) : ℝ)) (X := rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩)
+      (T1 := ((797398875 : ℕ) : ℝ)) (G := 2 * (1 + ((16280/10^12 : ℚ) : ℝ)/2) / (2 + ((16280/10^12/7 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^45 * ((1 + ((16280/10^12/7 : ℚ) : ℝ)/2 + ((16280/10^12/7 : ℚ) : ℝ)^2) * (1 + ((16280/10^12 : ℚ) : ℝ)/2))) (Cup := (797398875+1 : ℝ)/(2*3.14159265358979323846) * ((18 + 329494261/500000000) - 1) + 7/8 + 0.137*(18 + 329494261/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 46
+    have hδ : (0 : ℝ) < ((11340/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((11340/10^12/8 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((11340/10^12/8 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 46) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((1284120197 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((1284120197 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((11340/10^12 : ℚ) : ℝ)/2) / (2 + ((11340/10^12/8 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((11340/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((11340/10^12/8 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((11340/10^12 : ℚ) : ℝ)/2) / (2 + ((11340/10^12/8 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^46 * ((1 + ((11340/10^12/8 : ℚ) : ℝ)/2 + ((11340/10^12/8 : ℚ) : ℝ)^2) * (1 + ((11340/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^46 * ((1 + ((11340/10^12/8 : ℚ) : ℝ)/2 + ((11340/10^12/8 : ℚ) : ℝ)^2) * (1 + ((11340/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 46) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 46) (L := (46 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((1284120197 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (19 + 2116603/15625000 : ℝ) :=
+      log_ratio_le_S1k (T := (((1284120197 : ℕ) : ℝ) + 1)) (by norm_num) (k := 19)
+        (f := 0.13546259200000000000) (c := (19 + 2116603/15625000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((1284120197 : ℕ) : ℝ) + 1) + Task259.countRemainder (((1284120197 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (1284120197+1 : ℝ)/(2*3.14159265358979323846) * ((19 + 2116603/15625000) - 1) + 7/8 + 0.137*(19 + 2116603/15625000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((1284120197 : ℕ) : ℝ) + 1))
+        (c := (19 + 2116603/15625000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 8) (δ := ((11340/10^12 : ℚ) : ℝ)) (u := ((11340/10^12/8 : ℚ) : ℝ)) (X := rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩)
+      (T1 := ((1284120197 : ℕ) : ℝ)) (G := 2 * (1 + ((11340/10^12 : ℚ) : ℝ)/2) / (2 + ((11340/10^12/8 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^46 * ((1 + ((11340/10^12/8 : ℚ) : ℝ)/2 + ((11340/10^12/8 : ℚ) : ℝ)^2) * (1 + ((11340/10^12 : ℚ) : ℝ)/2))) (Cup := (1284120197+1 : ℝ)/(2*3.14159265358979323846) * ((19 + 2116603/15625000) - 1) + 7/8 + 0.137*(19 + 2116603/15625000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 47
+    have hδ : (0 : ℝ) < ((8080/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((8080/10^12/9 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((8080/10^12/9 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 47) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((1996029891 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((1996029891 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((8080/10^12 : ℚ) : ℝ)/2) / (2 + ((8080/10^12/9 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((8080/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((8080/10^12/9 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((8080/10^12 : ℚ) : ℝ)/2) / (2 + ((8080/10^12/9 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^47 * ((1 + ((8080/10^12/9 : ℚ) : ℝ)/2 + ((8080/10^12/9 : ℚ) : ℝ)^2) * (1 + ((8080/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^47 * ((1 + ((8080/10^12/9 : ℚ) : ℝ)/2 + ((8080/10^12/9 : ℚ) : ℝ)^2) * (1 + ((8080/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 47) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 47) (L := (47 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((1996029891 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (19 + 144137233/250000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((1996029891 : ℕ) : ℝ) + 1)) (by norm_num) (k := 19)
+        (f := 0.57654893200000000000) (c := (19 + 144137233/250000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((1996029891 : ℕ) : ℝ) + 1) + Task259.countRemainder (((1996029891 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (1996029891+1 : ℝ)/(2*3.14159265358979323846) * ((19 + 144137233/250000000) - 1) + 7/8 + 0.137*(19 + 144137233/250000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((1996029891 : ℕ) : ℝ) + 1))
+        (c := (19 + 144137233/250000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 9) (δ := ((8080/10^12 : ℚ) : ℝ)) (u := ((8080/10^12/9 : ℚ) : ℝ)) (X := rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩)
+      (T1 := ((1996029891 : ℕ) : ℝ)) (G := 2 * (1 + ((8080/10^12 : ℚ) : ℝ)/2) / (2 + ((8080/10^12/9 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^47 * ((1 + ((8080/10^12/9 : ℚ) : ℝ)/2 + ((8080/10^12/9 : ℚ) : ℝ)^2) * (1 + ((8080/10^12 : ℚ) : ℝ)/2))) (Cup := (1996029891+1 : ℝ)/(2*3.14159265358979323846) * ((19 + 144137233/250000000) - 1) + 7/8 + 0.137*(19 + 144137233/250000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 48
+    have hδ : (0 : ℝ) < ((6000/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((6000/10^12/11 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((6000/10^12/11 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 48) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((3204848430 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((3204848430 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((6000/10^12 : ℚ) : ℝ)/2) / (2 + ((6000/10^12/11 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((6000/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((6000/10^12/11 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((6000/10^12 : ℚ) : ℝ)/2) / (2 + ((6000/10^12/11 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^48 * ((1 + ((6000/10^12/11 : ℚ) : ℝ)/2 + ((6000/10^12/11 : ℚ) : ℝ)^2) * (1 + ((6000/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^48 * ((1 + ((6000/10^12/11 : ℚ) : ℝ)/2 + ((6000/10^12/11 : ℚ) : ℝ)^2) * (1 + ((6000/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 48) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 48) (L := (48 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((3204848430 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (20 + 12513393/250000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((3204848430 : ℕ) : ℝ) + 1)) (by norm_num) (k := 20)
+        (f := 0.050053572000000000000) (c := (20 + 12513393/250000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((3204848430 : ℕ) : ℝ) + 1) + Task259.countRemainder (((3204848430 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (3204848430+1 : ℝ)/(2*3.14159265358979323846) * ((20 + 12513393/250000000) - 1) + 7/8 + 0.137*(20 + 12513393/250000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((3204848430 : ℕ) : ℝ) + 1))
+        (c := (20 + 12513393/250000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 11) (δ := ((6000/10^12 : ℚ) : ℝ)) (u := ((6000/10^12/11 : ℚ) : ℝ)) (X := rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩)
+      (T1 := ((3204848430 : ℕ) : ℝ)) (G := 2 * (1 + ((6000/10^12 : ℚ) : ℝ)/2) / (2 + ((6000/10^12/11 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^48 * ((1 + ((6000/10^12/11 : ℚ) : ℝ)/2 + ((6000/10^12/11 : ℚ) : ℝ)^2) * (1 + ((6000/10^12 : ℚ) : ℝ)/2))) (Cup := (3204848430+1 : ℝ)/(2*3.14159265358979323846) * ((20 + 12513393/250000000) - 1) + 7/8 + 0.137*(20 + 12513393/250000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 49
+    have hδ : (0 : ℝ) < ((4682/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4682/10^12/15 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4682/10^12/15 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 49) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((5415123831 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((5415123831 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4682/10^12 : ℚ) : ℝ)/2) / (2 + ((4682/10^12/15 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4682/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4682/10^12/15 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4682/10^12 : ℚ) : ℝ)/2) / (2 + ((4682/10^12/15 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^49 * ((1 + ((4682/10^12/15 : ℚ) : ℝ)/2 + ((4682/10^12/15 : ℚ) : ℝ)^2) * (1 + ((4682/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^49 * ((1 + ((4682/10^12/15 : ℚ) : ℝ)/2 + ((4682/10^12/15 : ℚ) : ℝ)^2) * (1 + ((4682/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 49) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 49) (L := (49 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((5415123831 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (20 + 287292261/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((5415123831 : ℕ) : ℝ) + 1)) (by norm_num) (k := 20)
+        (f := 0.57458452200000000000) (c := (20 + 287292261/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((5415123831 : ℕ) : ℝ) + 1) + Task259.countRemainder (((5415123831 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (5415123831+1 : ℝ)/(2*3.14159265358979323846) * ((20 + 287292261/500000000) - 1) + 7/8 + 0.137*(20 + 287292261/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((5415123831 : ℕ) : ℝ) + 1))
+        (c := (20 + 287292261/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 15) (δ := ((4682/10^12 : ℚ) : ℝ)) (u := ((4682/10^12/15 : ℚ) : ℝ)) (X := rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩)
+      (T1 := ((5415123831 : ℕ) : ℝ)) (G := 2 * (1 + ((4682/10^12 : ℚ) : ℝ)/2) / (2 + ((4682/10^12/15 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^49 * ((1 + ((4682/10^12/15 : ℚ) : ℝ)/2 + ((4682/10^12/15 : ℚ) : ℝ)^2) * (1 + ((4682/10^12 : ℚ) : ℝ)/2))) (Cup := (5415123831+1 : ℝ)/(2*3.14159265358979323846) * ((20 + 287292261/500000000) - 1) + 7/8 + 0.137*(20 + 287292261/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 50
+    have hδ : (0 : ℝ) < ((3889/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((3889/10^12/20 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((3889/10^12/20 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 50) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((8466793105 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((8466793105 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((3889/10^12 : ℚ) : ℝ)/2) / (2 + ((3889/10^12/20 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((3889/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((3889/10^12/20 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((3889/10^12 : ℚ) : ℝ)/2) / (2 + ((3889/10^12/20 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^50 * ((1 + ((3889/10^12/20 : ℚ) : ℝ)/2 + ((3889/10^12/20 : ℚ) : ℝ)^2) * (1 + ((3889/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^50 * ((1 + ((3889/10^12/20 : ℚ) : ℝ)/2 + ((3889/10^12/20 : ℚ) : ℝ)^2) * (1 + ((3889/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 50) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 50) (L := (50 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((8466793105 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 1346287/62500000 : ℝ) :=
+      log_ratio_le_S1k (T := (((8466793105 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.021540592000000000000) (c := (21 + 1346287/62500000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((8466793105 : ℕ) : ℝ) + 1) + Task259.countRemainder (((8466793105 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (8466793105+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 1346287/62500000) - 1) + 7/8 + 0.137*(21 + 1346287/62500000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((8466793105 : ℕ) : ℝ) + 1))
+        (c := (21 + 1346287/62500000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 20) (δ := ((3889/10^12 : ℚ) : ℝ)) (u := ((3889/10^12/20 : ℚ) : ℝ)) (X := rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩)
+      (T1 := ((8466793105 : ℕ) : ℝ)) (G := 2 * (1 + ((3889/10^12 : ℚ) : ℝ)/2) / (2 + ((3889/10^12/20 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^50 * ((1 + ((3889/10^12/20 : ℚ) : ℝ)/2 + ((3889/10^12/20 : ℚ) : ℝ)^2) * (1 + ((3889/10^12 : ℚ) : ℝ)/2))) (Cup := (8466793105+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 1346287/62500000) - 1) + 7/8 + 0.137*(21 + 1346287/62500000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 51
+    have hδ : (0 : ℝ) < ((3625/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((3625/10^12/28 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((3625/10^12/28 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 51) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((12399463961 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((12399463961 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((3625/10^12 : ℚ) : ℝ)/2) / (2 + ((3625/10^12/28 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((3625/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((3625/10^12/28 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((3625/10^12 : ℚ) : ℝ)/2) / (2 + ((3625/10^12/28 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^51 * ((1 + ((3625/10^12/28 : ℚ) : ℝ)/2 + ((3625/10^12/28 : ℚ) : ℝ)^2) * (1 + ((3625/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^51 * ((1 + ((3625/10^12/28 : ℚ) : ℝ)/2 + ((3625/10^12/28 : ℚ) : ℝ)^2) * (1 + ((3625/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 51) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 51) (L := (51 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((12399463961 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 201521011/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((12399463961 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.40304202200000000000) (c := (21 + 201521011/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((12399463961 : ℕ) : ℝ) + 1) + Task259.countRemainder (((12399463961 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (12399463961+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 201521011/500000000) - 1) + 7/8 + 0.137*(21 + 201521011/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((12399463961 : ℕ) : ℝ) + 1))
+        (c := (21 + 201521011/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 28) (δ := ((3625/10^12 : ℚ) : ℝ)) (u := ((3625/10^12/28 : ℚ) : ℝ)) (X := rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩)
+      (T1 := ((12399463961 : ℕ) : ℝ)) (G := 2 * (1 + ((3625/10^12 : ℚ) : ℝ)/2) / (2 + ((3625/10^12/28 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^51 * ((1 + ((3625/10^12/28 : ℚ) : ℝ)/2 + ((3625/10^12/28 : ℚ) : ℝ)^2) * (1 + ((3625/10^12 : ℚ) : ℝ)/2))) (Cup := (12399463961+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 201521011/500000000) - 1) + 7/8 + 0.137*(21 + 201521011/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 52
+    have hδ : (0 : ℝ) < ((3803/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((3803/10^12/39 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((3803/10^12/39 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 52) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((16139006408 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((16139006408 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((3803/10^12 : ℚ) : ℝ)/2) / (2 + ((3803/10^12/39 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((3803/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((3803/10^12/39 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((3803/10^12 : ℚ) : ℝ)/2) / (2 + ((3803/10^12/39 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^52 * ((1 + ((3803/10^12/39 : ℚ) : ℝ)/2 + ((3803/10^12/39 : ℚ) : ℝ)^2) * (1 + ((3803/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^52 * ((1 + ((3803/10^12/39 : ℚ) : ℝ)/2 + ((3803/10^12/39 : ℚ) : ℝ)^2) * (1 + ((3803/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 52) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 52) (L := (52 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((16139006408 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 333313941/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((16139006408 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.66662788200000000000) (c := (21 + 333313941/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((16139006408 : ℕ) : ℝ) + 1) + Task259.countRemainder (((16139006408 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (16139006408+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 333313941/500000000) - 1) + 7/8 + 0.137*(21 + 333313941/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((16139006408 : ℕ) : ℝ) + 1))
+        (c := (21 + 333313941/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 39) (δ := ((3803/10^12 : ℚ) : ℝ)) (u := ((3803/10^12/39 : ℚ) : ℝ)) (X := rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩)
+      (T1 := ((16139006408 : ℕ) : ℝ)) (G := 2 * (1 + ((3803/10^12 : ℚ) : ℝ)/2) / (2 + ((3803/10^12/39 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^52 * ((1 + ((3803/10^12/39 : ℚ) : ℝ)/2 + ((3803/10^12/39 : ℚ) : ℝ)^2) * (1 + ((3803/10^12 : ℚ) : ℝ)/2))) (Cup := (16139006408+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 333313941/500000000) - 1) + 7/8 + 0.137*(21 + 333313941/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 53
+    have hδ : (0 : ℝ) < ((4088/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4088/10^12/48 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4088/10^12/48 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 53) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((18290358817 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((18290358817 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4088/10^12 : ℚ) : ℝ)/2) / (2 + ((4088/10^12/48 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4088/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4088/10^12/48 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4088/10^12 : ℚ) : ℝ)/2) / (2 + ((4088/10^12/48 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^53 * ((1 + ((4088/10^12/48 : ℚ) : ℝ)/2 + ((4088/10^12/48 : ℚ) : ℝ)^2) * (1 + ((4088/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^53 * ((1 + ((4088/10^12/48 : ℚ) : ℝ)/2 + ((4088/10^12/48 : ℚ) : ℝ)^2) * (1 + ((4088/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 53) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 53) (L := (53 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((18290358817 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 395881431/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((18290358817 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.79176286200000000000) (c := (21 + 395881431/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((18290358817 : ℕ) : ℝ) + 1) + Task259.countRemainder (((18290358817 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (18290358817+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 395881431/500000000) - 1) + 7/8 + 0.137*(21 + 395881431/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((18290358817 : ℕ) : ℝ) + 1))
+        (c := (21 + 395881431/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 48) (δ := ((4088/10^12 : ℚ) : ℝ)) (u := ((4088/10^12/48 : ℚ) : ℝ)) (X := rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩)
+      (T1 := ((18290358817 : ℕ) : ℝ)) (G := 2 * (1 + ((4088/10^12 : ℚ) : ℝ)/2) / (2 + ((4088/10^12/48 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^53 * ((1 + ((4088/10^12/48 : ℚ) : ℝ)/2 + ((4088/10^12/48 : ℚ) : ℝ)^2) * (1 + ((4088/10^12 : ℚ) : ℝ)/2))) (Cup := (18290358817+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 395881431/500000000) - 1) + 7/8 + 0.137*(21 + 395881431/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 54
+    have hδ : (0 : ℝ) < ((4311/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4311/10^12/54 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4311/10^12/54 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 54) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((19412056863 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((19412056863 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4311/10^12 : ℚ) : ℝ)/2) / (2 + ((4311/10^12/54 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4311/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4311/10^12/54 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4311/10^12 : ℚ) : ℝ)/2) / (2 + ((4311/10^12/54 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^54 * ((1 + ((4311/10^12/54 : ℚ) : ℝ)/2 + ((4311/10^12/54 : ℚ) : ℝ)^2) * (1 + ((4311/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^54 * ((1 + ((4311/10^12/54 : ℚ) : ℝ)/2 + ((4311/10^12/54 : ℚ) : ℝ)^2) * (1 + ((4311/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 54) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 54) (L := (54 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((19412056863 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 425641571/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((19412056863 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.85128314200000000000) (c := (21 + 425641571/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((19412056863 : ℕ) : ℝ) + 1) + Task259.countRemainder (((19412056863 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (19412056863+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 425641571/500000000) - 1) + 7/8 + 0.137*(21 + 425641571/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((19412056863 : ℕ) : ℝ) + 1))
+        (c := (21 + 425641571/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 54) (δ := ((4311/10^12 : ℚ) : ℝ)) (u := ((4311/10^12/54 : ℚ) : ℝ)) (X := rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩)
+      (T1 := ((19412056863 : ℕ) : ℝ)) (G := 2 * (1 + ((4311/10^12 : ℚ) : ℝ)/2) / (2 + ((4311/10^12/54 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^54 * ((1 + ((4311/10^12/54 : ℚ) : ℝ)/2 + ((4311/10^12/54 : ℚ) : ℝ)^2) * (1 + ((4311/10^12 : ℚ) : ℝ)/2))) (Cup := (19412056863+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 425641571/500000000) - 1) + 7/8 + 0.137*(21 + 425641571/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 55
+    have hδ : (0 : ℝ) < ((4386/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4386/10^12/56 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4386/10^12/56 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 55) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((19757119193 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((19757119193 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4386/10^12 : ℚ) : ℝ)/2) / (2 + ((4386/10^12/56 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4386/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4386/10^12/56 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4386/10^12 : ℚ) : ℝ)/2) / (2 + ((4386/10^12/56 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^55 * ((1 + ((4386/10^12/56 : ℚ) : ℝ)/2 + ((4386/10^12/56 : ℚ) : ℝ)^2) * (1 + ((4386/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^55 * ((1 + ((4386/10^12/56 : ℚ) : ℝ)/2 + ((4386/10^12/56 : ℚ) : ℝ)^2) * (1 + ((4386/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 55) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 55) (L := (55 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((19757119193 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 54306417/62500000 : ℝ) :=
+      log_ratio_le_S1k (T := (((19757119193 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.86890267200000000000) (c := (21 + 54306417/62500000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((19757119193 : ℕ) : ℝ) + 1) + Task259.countRemainder (((19757119193 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (19757119193+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 54306417/62500000) - 1) + 7/8 + 0.137*(21 + 54306417/62500000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((19757119193 : ℕ) : ℝ) + 1))
+        (c := (21 + 54306417/62500000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 56) (δ := ((4386/10^12 : ℚ) : ℝ)) (u := ((4386/10^12/56 : ℚ) : ℝ)) (X := rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩)
+      (T1 := ((19757119193 : ℕ) : ℝ)) (G := 2 * (1 + ((4386/10^12 : ℚ) : ℝ)/2) / (2 + ((4386/10^12/56 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^55 * ((1 + ((4386/10^12/56 : ℚ) : ℝ)/2 + ((4386/10^12/56 : ℚ) : ℝ)^2) * (1 + ((4386/10^12 : ℚ) : ℝ)/2))) (Cup := (19757119193+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 54306417/62500000) - 1) + 7/8 + 0.137*(21 + 54306417/62500000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 56
+    have hδ : (0 : ℝ) < ((4508/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4508/10^12/59 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4508/10^12/59 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 56) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((20210075547 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((20210075547 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4508/10^12 : ℚ) : ℝ)/2) / (2 + ((4508/10^12/59 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4508/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4508/10^12/59 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4508/10^12 : ℚ) : ℝ)/2) / (2 + ((4508/10^12/59 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^56 * ((1 + ((4508/10^12/59 : ℚ) : ℝ)/2 + ((4508/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4508/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^56 * ((1 + ((4508/10^12/59 : ℚ) : ℝ)/2 + ((4508/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4508/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 56) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 56) (L := (56 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((20210075547 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 222892513/250000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((20210075547 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.89157005200000000000) (c := (21 + 222892513/250000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((20210075547 : ℕ) : ℝ) + 1) + Task259.countRemainder (((20210075547 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (20210075547+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 222892513/250000000) - 1) + 7/8 + 0.137*(21 + 222892513/250000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((20210075547 : ℕ) : ℝ) + 1))
+        (c := (21 + 222892513/250000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 59) (δ := ((4508/10^12 : ℚ) : ℝ)) (u := ((4508/10^12/59 : ℚ) : ℝ)) (X := rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩)
+      (T1 := ((20210075547 : ℕ) : ℝ)) (G := 2 * (1 + ((4508/10^12 : ℚ) : ℝ)/2) / (2 + ((4508/10^12/59 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^56 * ((1 + ((4508/10^12/59 : ℚ) : ℝ)/2 + ((4508/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4508/10^12 : ℚ) : ℝ)/2))) (Cup := (20210075547+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 222892513/250000000) - 1) + 7/8 + 0.137*(21 + 222892513/250000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+
+  · -- log index 57
+    have hδ : (0 : ℝ) < ((4506/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4506/10^12/59 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4506/10^12/59 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 57) (by norm_num)]
+      positivity
+    have hT1 : (1132491 : ℝ) < ((20219045843 : ℕ) : ℝ) := by norm_num
+    have hT1hi : ((20219045843 : ℕ) : ℝ) < 30610000000 := by norm_num
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4506/10^12 : ℚ) : ℝ)/2) / (2 + ((4506/10^12/59 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4506/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4506/10^12/59 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4506/10^12 : ℚ) : ℝ)/2) / (2 + ((4506/10^12/59 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ)^57 * ((1 + ((4506/10^12/59 : ℚ) : ℝ)/2 + ((4506/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4506/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ)^57 * ((1 + ((4506/10^12/59 : ℚ) : ℝ)/2 + ((4506/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4506/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 57) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 57) (L := (57 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hlog : Real.log ((((20219045843 : ℕ) : ℝ) + 1) / (2 * π)) ≤ (21 + 446006901/500000000 : ℝ) :=
+      log_ratio_le_S1k (T := (((20219045843 : ℕ) : ℝ) + 1)) (by norm_num) (k := 21)
+        (f := 0.89201380200000000000) (c := (21 + 446006901/500000000 : ℝ))
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    have hCup : Task259.countMain (((20219045843 : ℕ) : ℝ) + 1) + Task259.countRemainder (((20219045843 : ℕ) : ℝ) + 1) - 2001052 ≤
+        (20219045843+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 446006901/500000000) - 1) + 7/8 + 0.137*(21 + 446006901/500000000) + 3634/1000 - 2001052 := by
+      have h := countMain_add_countRemainder_le_S1k (T := (((20219045843 : ℕ) : ℝ) + 1))
+        (c := (21 + 446006901/500000000 : ℝ)) (by norm_num) (by positivity)
+        (by norm_num) hlog
+      linarith [h]
+    have hmain := (sigma1_window_S1k (m := 59) (δ := ((4506/10^12 : ℚ) : ℝ)) (u := ((4506/10^12/59 : ℚ) : ℝ)) (X := rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩)
+      (T1 := ((20219045843 : ℕ) : ℝ)) (G := 2 * (1 + ((4506/10^12 : ℚ) : ℝ)/2) / (2 + ((4506/10^12/59 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ)^57 * ((1 + ((4506/10^12/59 : ℚ) : ℝ)/2 + ((4506/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4506/10^12 : ℚ) : ℝ)/2))) (Cup := (20219045843+1 : ℝ)/(2*3.14159265358979323846) * ((21 + 446006901/500000000) - 1) + 7/8 + 0.137*(21 + 446006901/500000000) + 3634/1000 - 2001052)
+      hδ hu hX0 hT1 hT1hi hG0 hG hXm0 hXm (by norm_num) hCup s)
+    refine hmain.trans ?_
+    norm_num [envelopeB1BudgetS1k]
+  · norm_num at hlow
+  · norm_num at hlow
+  · norm_num at hlow
+  · norm_num at hlow
+
 
 /-- LEAF: page 9 Lemma 2.6, displays 2.56 to 2.58, Sigma2: the zeros with absolute ordinate above
 the printed T1 of the row and at most H = 3.061e10 contribute at most B2 X^(-1/2) with B2 from S2
