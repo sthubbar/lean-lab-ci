@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_theorem18_1129
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_linnik8_1129
 
 /-!
 Split of `leaf_jutila_nonprincipal_near_one1129`, Jutila 1977, Math. Scand. 41, section 3,
@@ -46,8 +47,8 @@ theorem leaf_jutila_linnik_lemma8_1129 :
           z.2.1.IsPrimitive ∧ Lfun481 z.2.1 z.2.2 = 0 ∧ α ≤ z.2.2.re ∧ z.2.2.re ≤ 1 ∧
           |z.2.2.im - t₀| ≤ (1 - α) / 2) →
         (∑ z ∈ G, (analyticOrderNatAt (Lfun481 z.2.1) z.2.2 : ℝ)) ≤
-          C * ((1 - α) * Real.log ((c.1 : ℝ) * (|t₀| + 1)) + 1) := by
-  sorry
+          C * ((1 - α) * Real.log ((c.1 : ℝ) * (|t₀| + 1)) + 1) :=
+  leaf_jutila_linnik_lemma8_1129_proved
 
 /-- LEAF: Jutila 1977 pages 51 to 54, from the definition of `J` after display 3.1 through
 displays 3.2 to 3.6 and Huxley's form 3.7 with the weights `C(m, χ)` of page 54: for
