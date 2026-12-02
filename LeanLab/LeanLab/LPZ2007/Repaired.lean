@@ -17,6 +17,7 @@ Statements.lean, and the cited input is the repaired `eq25_twoC0`.
 AI-written Lean code, Claude. Checked only by the Lean kernel. Binary Goldbach is OPEN.
 -/
 import LeanLab.LPZ2007.Elementary
+import LeanLab.LPZ2007.Eq25Split
 
 open Finset Real Filter
 open scoped ArithmeticFunction.vonMangoldt
@@ -46,7 +47,29 @@ theorem mainJ_twoC0_iff : MainJ_twoC0 ↔ MainJC (fun k N => twoC0 * Ckn k N) :=
 
 /-- The repaired (25) p.8: `R''_𝔐(N) = 2c0 C(k, N) N L^k (1 + O(η))`, F-0038. Cited, the
 repaired reading, not the printed one. -/
-theorem eq25_twoC0 : Eq25C (fun k N => twoC0 * Ckn k N) := by sorry
+theorem eq25_twoC0 : Eq25C (fun k N => twoC0 * Ckn k N) := by
+  intro k hk
+  obtain ⟨B, η0, hη0, H⟩ := eq25_major_to_R3 k hk
+  refine ⟨B + 1, η0, hη0, fun η hη hηl => ?_⟩
+  obtain ⟨X1, H1⟩ := H η hη hηl
+  obtain ⟨X2, H2⟩ := eq25_R3_asymp k hk η hη
+  refine ⟨max X1 X2, fun X hX => ?_⟩
+  obtain ⟨P, hP, HP⟩ := H1 X ((le_max_left _ _).trans hX)
+  refine ⟨P, hP, fun N hN hJ => ?_⟩
+  set r : ℝ := ∑ ν ∈ tuples k ⌊Lp X⌋₊, ((N - pow2sum ν : ℕ) : ℝ) * sing (N - pow2sum ν)
+  have h1 := HP N hN hJ
+  have h2 := H2 X ((le_max_right _ _).trans hX) N hN hJ
+  have h3 : ‖((r : ℝ) : ℂ) - ((twoC0 * Ckn k N * N * Lg X ^ k : ℝ) : ℂ)‖ ≤ η * N * Lg X ^ k := by
+    rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]; exact h2
+  have heq : RMpp k X P N - ((twoC0 * Ckn k N : ℝ) : ℂ) * (N : ℂ) * ((Lg X : ℝ) : ℂ) ^ k =
+      (RMpp k X P N - ((r : ℝ) : ℂ)) +
+        (((r : ℝ) : ℂ) - ((twoC0 * Ckn k N * N * Lg X ^ k : ℝ) : ℂ)) := by
+    push_cast; ring
+  calc _ = ‖(RMpp k X P N - ((r : ℝ) : ℂ)) +
+        (((r : ℝ) : ℂ) - ((twoC0 * Ckn k N * N * Lg X ^ k : ℝ) : ℂ))‖ := by
+          rw [← heq]
+    _ ≤ B * η * N * Lg X ^ k + η * N * Lg X ^ k := (norm_add_le _ _).trans (add_le_add h1 h3)
+    _ = (B + 1) * η * N * Lg X ^ k := by ring
 
 theorem mainJC_of_sec5 (C : ℕ → ℕ → ℝ) (h3 : Eq3) (h7 : Eq7) (h25 : Eq25C C) : MainJC C := by
   intro k hk
