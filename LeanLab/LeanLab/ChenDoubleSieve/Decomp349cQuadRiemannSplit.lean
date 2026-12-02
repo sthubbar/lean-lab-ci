@@ -46,6 +46,23 @@ def qcOpen (a b : ℝ) (l2 h2 l3 h3 l4 h4 : ℝ → ℝ) (N : ℕ) : Finset (ℕ
       log (q.2.2.2 : ℝ) / log N ∈ Ioo (l4 (log (q.2.2.1 : ℝ) / log N))
         (h4 (log (q.2.2.1 : ℝ) / log N))
 
+/-- Membership in the closed four variable region is exactly the four prime
+conditions, the four level conditions, and the four natural number bounds. -/
+private theorem qd_mem_closed_iff {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
+    {N : ℕ} {q : ℕ × ℕ × ℕ × ℕ} :
+    q ∈ qcClosed a b l2 h2 l3 h3 l4 h4 N ↔
+      q.1 < N + 1 ∧ q.2.1 < N + 1 ∧ q.2.2.1 < N + 1 ∧ q.2.2.2 < N + 1 ∧
+      q.1.Prime ∧ q.2.1.Prime ∧ q.2.2.1.Prime ∧ q.2.2.2.Prime ∧
+      log (q.1 : ℝ) / log N ∈ Icc a b ∧
+      log (q.2.1 : ℝ) / log N ∈
+        Icc (l2 (log (q.1 : ℝ) / log N)) (h2 (log (q.1 : ℝ) / log N)) ∧
+      log (q.2.2.1 : ℝ) / log N ∈
+        Icc (l3 (log (q.2.1 : ℝ) / log N)) (h3 (log (q.2.1 : ℝ) / log N)) ∧
+      log (q.2.2.2 : ℝ) / log N ∈
+        Icc (l4 (log (q.2.2.1 : ℝ) / log N)) (h4 (log (q.2.2.1 : ℝ) / log N)) := by
+  simp only [qcClosed, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  rfl
+
 /-- LEAF: Wu 2004 page 39 equation 10.5 and page 41 equation 10.12, the four variable
 Riemann sum step over the closed region: given the one dimensional Mertens limit on every
 interval, the sum over prime quadruples of the closed region of g over p1 p2 p3 p4 tends
@@ -70,6 +87,8 @@ theorem qc_closed_riemann4 {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
         log (q.2.2.2 : ℝ) / log N) / quadProduct q) atTop
       (𝓝 (∫ t1 in a..b, (∫ t2 in l2 t1..h2 t1, (∫ t3 in l3 t2..h3 t2,
         (∫ t4 in l4 t3..h4 t3, g (t1, t2, t3, t4) / t4) / t3) / t2) / t1)) := by
+  have hmem := qd_mem_closed_iff (a := a) (b := b) (l2 := l2) (h2 := h2)
+    (l3 := l3) (h3 := h3) (l4 := l4) (h4 := h4)
   sorry
 
 /-! ## Degenerate value pass, done before proving
