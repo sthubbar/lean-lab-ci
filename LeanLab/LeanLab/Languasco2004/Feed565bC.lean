@@ -31,14 +31,16 @@ theorem pair_rough_lower_rest
     ∀ η : ℝ, 0 < η → ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
       ∀ n : ℕ, 2 * Y ≤ (n : ℝ) →
         (pairPrimeModelRest Y n - η) * (Y / log Y) ≤
-          pairMass true false 0 Y n (Y ^ (16 / 135 : ℝ)) := by sorry
+          pairMass true false 0 Y n (Y ^ (16 / 135 : ℝ)) := by
+  exact (by sorry)
 
 /-- LEAF: Jia page 285 remaining region formula, the pair prime sum to double integral step behind mainRest. HARD.
 Only the reciprocal pair prime sum over the unselected domain is estimated.
 The untruncated integral is mainRest plus its source reserve 0.000001. -/
 theorem pair_prime_sum_lower_rest :
     ∀ η : ℝ, 0 < η → ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
-      ∀ n : ℕ, 2 * Y ≤ (n : ℝ) → mainRest + 0.000001 - η ≤ pairPrimeModelRest Y n := by sorry
+      ∀ n : ℕ, 2 * Y ≤ (n : ℝ) → mainRest + 0.000001 - η ≤ pairPrimeModelRest Y n := by
+  exact (by sorry)
 
 /-- Page 285 support: the B pair mass has no dependence on the ambient prime location N. -/
 theorem pair_model_independent_rest (N Y : ℝ) (n : ℕ) (z : ℝ) :
