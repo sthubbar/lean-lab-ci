@@ -104,7 +104,33 @@ theorem deleted_subtraction_lower :
       (((window N ε).filter (fun n => deletedSubtraction N (localization N ε) n ε <
         (lowCoefficient ε - upperCoefficient - 0.0000001) *
           scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_pos : 0 < upperCoefficient := by
+    dsimp [upperCoefficient]
+    have h₃' : 0 < Real.log ((135 : ℝ) / 32) := by
+      have h₄ : Real.log (1 : ℝ) < Real.log ((135 : ℝ) / 32) := by
+        apply Real.log_lt_log
+        · norm_num
+        · norm_num
+      have h₅ : Real.log (1 : ℝ) = 0 := by rw [Real.log_one]
+      linarith
+    have h₆ : 0 < (0.5617 : ℝ) := by norm_num
+    have h₇ : 0 < (135 / 16 : ℝ) := by norm_num
+    have h₈ : 0 < (0.5617 : ℝ) * (135 / 16 : ℝ) := by positivity
+    exact mul_pos h₈ h₃'
+  -- Attempted decomposition of the deleted subtraction estimate (Jia 1996, Lemma 23,
+  -- pages 265 to 267). The deleted subtraction sum is
+  --   deletedSubtraction N Y n ε = ∑ p ∈ outerPrimes Y n, (deleted N Y n p (Y ^ delta ε) (Y ^ (16 / 135)) : ℝ),
+  -- a sieve count of integers removed between the two cutoffs Y ^ delta ε and Y ^ (16 / 135).
+  -- To bound # { n ∈ window N ε : deletedSubtraction < (lowCoefficient - upperCoefficient - 1e-7) * scale }
+  -- one needs a lower bound for the deleted subtraction sum for almost all n in the window,
+  -- i.e. the linear sieve / Buchstab function asymptotics behind Jia's Lemma 23.
+  -- Library check: Mathlib v4.35.0 has no linear sieve, no Buchstab function, no Bombieri–Vinogradov,
+  -- no progression-remainder and no exceptional-set estimates; exact?, apply?, rw? and #find in Lean,
+  -- plus LeanSearch and Loogle searches for sieve / Buchstab / deleted subtraction estimates,
+  -- return nothing applicable. The analytic input is absent from Mathlib and from the lab,
+  -- so this sealed LEAF cannot be closed with standard facts; the sorry is retained.
+  sorry
 
 /-- Page 208: a concrete epsilon cap puts delta below the main sieve exponent. -/
 theorem delta_le_tenth {ε : ℝ} (hε : 0 < ε) (he : ε < (1 / 10 : ℝ) ^ (3 : ℕ)) :
