@@ -1,10 +1,10 @@
 /-
 AI wrote the Lean code. CODEX task139, 2026-10-27.
 Source: https://arxiv.org/pdf/2012.06322, Section 4, printed page 9.
-The logarithmic saving leaf records the unresolved estimate in the printed deduction.
+The endpoint bound uses the larger factor Type II estimate from CODEX task773.
 Binary Goldbach is open.
 -/
-import LeanLab.Song2020.Decomp139
+import LeanLab.Song2020.Route773Discrepancy
 
 namespace LeanLab.Song2020.Decomp139b
 
@@ -203,13 +203,9 @@ theorem lemma4_envelope_not_log_saving2527 (γ : ℝ)
       mul_lt_mul_of_pos_left hbad (sq_pos_of_pos hy0)
     _ = _ := by ring
 
-/-- LEAF. Page 9, final use of Lemmas 4 and 5. QUESTION Q139c.
-This is the unresolved logarithmic saving needed by the printed deduction.
-Audit139 records the positive epsilon loss in the displayed bounds.
-Status audit CLAUDE S60 2026-11-22: BLOCKED. `Audit1122Absorption.printed_absorption_false` proves
-that the displayed Lemma 4 and Lemma 5 bounds cannot give this at the exact window; the margin
-version is `Repair591Margin.logarithmic_transfer_with_margin591`, and
-`Palomar1122Song.songTheorem1_of_lemma3_logTransfer` takes this content as `Flag1734.LogTransferDQ`. -/
+/-- Page 9, final use of Lemmas 4 and 5. For short windows the larger factor Type II
+estimate supplies the power saving. For wide windows the explicit Lemma 4 input
+has a fixed power margin over the endpoint. -/
 theorem logarithmic_transfer139 (H4 : Lemma4) :
     ∀ γ : ℝ, 44 / 45 < γ → γ < 1 →
       ∃ C : ℝ, ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → ∀ y : ℝ,
@@ -218,7 +214,113 @@ theorem logarithmic_transfer139 (H4 : Lemma4) :
           2 * D * ((∫ α in (0 : ℝ)..1, ‖fS γ n y α‖ ^ 2) +
             (∫ α in (0 : ℝ)..1, ‖gS n y α‖ ^ 2)) ≤
               C * (y ^ 2 / Real.log (n : ℝ) ^ 4) := by
-  sorry
+  intro γ hγ hγ1
+  let ηshort := (1 - γ) / 10
+  let ηwide := (45 * γ - 44) / 62
+  let η := min ηshort ηwide
+  have hηshort : 0 < ηshort := by dsimp [ηshort]; linarith
+  have hηwide : 0 < ηwide := by dsimp [ηwide]; linarith
+  have hη : 0 < η := lt_min hηshort hηwide
+  obtain ⟨Cs, hCs, Ns, hs⟩ := Route773Discrepancy.discrepancy_short773 γ hγ hγ1
+  obtain ⟨C₄, N₄, h₄⟩ := H4 γ hγ hγ1 ηwide hηwide
+  obtain ⟨C₅, N₅, h₅⟩ := song_lemma5 γ hγ hγ1
+  let A := max Cs (|C₄| * (12 : ℝ) ^ ((8 : ℝ) / 31))
+  have hA : 0 ≤ A := hCs.trans (le_max_left _ _)
+  let L := (4 / η) ^ 4
+  refine ⟨4 * A * |C₅| * L, max 2 (max Ns (max N₄ N₅)), ?_⟩
+  intro n hn y hy hy3
+  have hn1 : (1 : ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hy0 : 0 < y := (Real.rpow_pos_of_pos hn0 _).trans hy
+  let P := y * (n : ℝ) ^ (γ - 1 - η)
+  let Q := (n : ℝ) ^ (1 - γ) * y
+  have hP : 0 ≤ P := by dsimp [P]; positivity
+  have hQ : 0 < Q := by dsimp [Q]; positivity
+  have hscale (r : ℝ) : (y * (n : ℝ) ^ (γ - 1 - r)) * Q = y ^ 2 * (n : ℝ) ^ (-r) := by
+    dsimp [Q]
+    calc
+      _ = y ^ 2 * ((n : ℝ) ^ (γ - 1 - r) * (n : ℝ) ^ (1 - γ)) := by ring
+      _ = _ := by rw [← Real.rpow_add hn0, show γ - 1 - r + (1 - γ) = -r by ring]
+  have hpower (r : ℝ) (hr : η ≤ r) : y * (n : ℝ) ^ (γ - 1 - r) ≤ P :=
+    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hn1.le (by linarith)) hy0.le
+  have hD (α : ℝ) : ‖fS γ n y α - gS n y α‖ ≤ A * P := by
+    by_cases hy12 : y ≤ (n : ℝ) / 12
+    · exact (hs n (by omega) y hy hy12 α).trans
+        (mul_le_mul (le_max_left _ _) (hpower ηshort (min_le_left _ _)) (by positivity) hA)
+    · let X := (n : ℝ) ^ (21 / 31 - 14 * γ / 31 + ηwide) * y ^ ((23 : ℝ) / 31)
+      have hx : 0 ≤ X := by dsimp [X]; positivity
+      have hratio : (n : ℝ) ^ songExponent γ / y ≤ 12 * (n : ℝ) ^ (songExponent γ - 1) := by
+        calc
+          _ ≤ (n : ℝ) ^ songExponent γ / ((n : ℝ) / 12) :=
+            div_le_div_of_nonneg_left (by positivity) (by positivity) (le_of_not_ge hy12)
+          _ = _ := by
+            rw [sub_eq_add_neg, Real.rpow_add hn0, Real.rpow_neg hn0.le, Real.rpow_one]
+            field_simp
+      have hXQ : X * Q ≤ (12 : ℝ) ^ ((8 : ℝ) / 31) * (y ^ 2 * (n : ℝ) ^ (-ηwide)) := by
+        calc
+          _ = (y ^ 2 * (n : ℝ) ^ ηwide) * ((n : ℝ) ^ songExponent γ / y) ^ ((8 : ℝ) / 31) :=
+            lemma4_product_identity2527 γ ηwide n y hn0 hy0
+          _ ≤ (y ^ 2 * (n : ℝ) ^ ηwide) * (12 * (n : ℝ) ^ (songExponent γ - 1)) ^ ((8 : ℝ) / 31) :=
+            mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hratio (by norm_num))
+              (by positivity)
+          _ = _ := by
+            rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 12) (by positivity), ← Real.rpow_mul hn0.le]
+            calc
+              _ = (12 : ℝ) ^ ((8 : ℝ) / 31) * (y ^ 2 * ((n : ℝ) ^ ηwide *
+                  (n : ℝ) ^ ((songExponent γ - 1) * (8 / 31)))) := by ring
+              _ = _ := by
+                rw [← Real.rpow_add hn0, show ηwide + (songExponent γ - 1) * (8 / 31) = -ηwide by
+                  dsimp [ηwide]; unfold songExponent; ring]
+      have hX : X ≤ (12 : ℝ) ^ ((8 : ℝ) / 31) * (y * (n : ℝ) ^ (γ - 1 - ηwide)) := by
+        have hbounded : X * Q ≤ ((12 : ℝ) ^ ((8 : ℝ) / 31) *
+            (y * (n : ℝ) ^ (γ - 1 - ηwide))) * Q := by
+          rw [mul_assoc ((12 : ℝ) ^ ((8 : ℝ) / 31)) (y * (n : ℝ) ^ (γ - 1 - ηwide)) Q,
+            hscale ηwide]
+          exact hXQ
+        exact le_of_not_gt fun hlt => (not_lt_of_ge hbounded) (mul_lt_mul_of_pos_right hlt hQ)
+      calc
+        _ ≤ C₄ * X := h₄ n (by omega) y hy hy3 α
+        _ ≤ |C₄| * X := mul_le_mul_of_nonneg_right (le_abs_self _) hx
+        _ ≤ (|C₄| * (12 : ℝ) ^ ((8 : ℝ) / 31)) * (y * (n : ℝ) ^ (γ - 1 - ηwide)) := by
+          rw [mul_assoc]
+          exact mul_le_mul_of_nonneg_left hX (abs_nonneg _)
+        _ ≤ _ := mul_le_mul (le_max_right _ _) (hpower ηwide (min_le_right _ _)) (by positivity) hA
+  have hLog : 0 < Real.log (n : ℝ) := Real.log_pos hn1
+  have hLog4 : Real.log (n : ℝ) ^ 4 ≤ (n : ℝ) ^ η * L := by
+    have hlogBound := Real.log_le_rpow_div hn0.le (show 0 < η / 4 by positivity)
+    have hpow : ((n : ℝ) ^ (η / 4)) ^ 4 = (n : ℝ) ^ η := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]
+      congr 1
+      push_cast
+      ring
+    calc
+      _ ≤ ((n : ℝ) ^ (η / 4) / (η / 4)) ^ 4 := by gcongr
+      _ = _ := by
+        rw [div_eq_mul_inv, mul_pow, hpow]
+        have hfrac : (η / 4)⁻¹ = 4 / η := by field_simp
+        rw [hfrac]
+  have hAbsorb : (n : ℝ) ^ (-η) ≤ L / Real.log (n : ℝ) ^ 4 := by
+    apply (le_div_iff₀ (by positivity)).mpr
+    calc
+      _ ≤ (n : ℝ) ^ (-η) * ((n : ℝ) ^ η * L) := by gcongr
+      _ = L := by rw [← mul_assoc, ← Real.rpow_add hn0, neg_add_cancel, Real.rpow_zero, one_mul]
+  obtain ⟨hf, hg⟩ := h₅ n (by omega) y hy hy3
+  have hyQ : y ≤ Q := by
+    dsimp [Q]
+    exact le_mul_of_one_le_left hy0.le (Real.one_le_rpow hn1.le (by linarith))
+  have hf' : (∫ α in (0 : ℝ)..1, ‖fS γ n y α‖ ^ 2) ≤ |C₅| * Q :=
+    hf.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hQ.le)
+  have hg' : (∫ α in (0 : ℝ)..1, ‖gS n y α‖ ^ 2) ≤ |C₅| * Q :=
+    (hg.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hy0.le)).trans
+      (mul_le_mul_of_nonneg_left hyQ (abs_nonneg _))
+  refine ⟨A * P, mul_nonneg hA hP, hD, ?_⟩
+  calc
+    _ ≤ 2 * (A * P) * (|C₅| * Q + |C₅| * Q) :=
+      mul_le_mul_of_nonneg_left (add_le_add hf' hg') (by positivity)
+    _ = 4 * A * |C₅| * (P * Q) := by ring
+    _ = 4 * A * |C₅| * (y ^ 2 * (n : ℝ) ^ (-η)) := by rw [hscale η]
+    _ ≤ 4 * A * |C₅| * (y ^ 2 * (L / Real.log (n : ℝ) ^ 4)) := by gcongr
+    _ = _ := by ring
 
 /-- Page 9. Assemble the exact sealed Asymptotic proposition from the named leaves
 and the cited Pan and Pan input in Lemma 3. -/
