@@ -19,31 +19,12 @@ AI-written Lean code, Claude, 2026-10-25. Binary Goldbach is OPEN; nothing here 
 -/
 import LeanLab.AlmostPrimeSums.Decomp1527a
 import LeanLab.PNTSieve.BrunBlocksRel
+import LeanLab.AlmostPrimeSums.RosserComparison759
 
 namespace LeanLab.AlmostPrimeSums.Decomp1527b
 open Finset Real ArithmeticFunction BoundingSieve LeanLab.AlmostPrimeSums.Decomp1527a
 open LeanLab.PNTSieve.Bonferroni
 attribute [local instance] Classical.propDecidable
-
-/-- The prime factors of `d` in decreasing order `p₁ > p₂ > ⋯ > p_r`. -/
-noncomputable def decPrimes (d : ℕ) : List ℕ := d.primeFactors.sort (· ≥ ·)
-
-/-- Rosser's weights with `β = 2` and level `D`: `λ_d = μ(d)` if `d = p₁⋯p_r` is squarefree,
-`p₁ > ⋯ > p_r`, and `p₁⋯p_{m-1} p_m³ < D` for every `m` odd (upper, `upper = true`) or every
-`m` even (lower, `upper = false`); else `0`. In the code `m` is 0-indexed, so "odd `m`" is
-`m % 2 = 0`. Iwaniec-Kowalski (6.30). -/
-noncomputable def rosserWeight (D : ℝ) (upper : Bool) (d : ℕ) : ℝ :=
-  if Squarefree d ∧ ∀ m < (decPrimes d).length, (upper = true ↔ m % 2 = 0) →
-      (((decPrimes d).take m).prod : ℝ) * ((decPrimes d).getD m 0 : ℝ) ^ 3 < D
-  then (ArithmeticFunction.moebius d : ℝ) else 0
-
-/-- The linear sieve density condition `Ω₁(K)`: for `2 ≤ w < w'`,
-`∏_{p ∣ P, w ≤ p < w'} (1 - g(p))⁻¹ ≤ (log w'/log w)(1 + K/log w)`.
-Iwaniec-Kowalski (6.34) with `κ = 1`; Halberstam-Richert `(Ω₂(1))`, `(Ω₂(κ))` p. 142. -/
-def LinearDensity (s : BoundingSieve) (K : ℝ) : Prop :=
-  ∀ w w' : ℝ, 2 ≤ w → w < w' →
-    ∏ p ∈ s.prodPrimes.primeFactors.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < w'),
-      (1 - s.nu p)⁻¹ ≤ log w' / log w * (1 + K / log w)
 
 /-- The density condition bounds each local inverse factor by its limiting
 short interval bound. Derived from IK equation 6.34 and HR p. 142. -/
@@ -120,40 +101,6 @@ theorem linearDensity_zero_prodPrimes (s : BoundingSieve) (h : LinearDensity s 0
     linarith
   have hh := Nat.prod_primeFactors_of_squarefree s.prodPrimes_squarefree
   simpa only [hempty, Finset.prod_empty] using hh.symm
-
-/-- Taking logarithms of the density product bounds the sum of local densities
-on a prime interval. Derived block input from IK equation 6.34 and HR p. 142. -/
-theorem linearDensity_interval_sum (s : BoundingSieve) (K : ℝ) (hK : 0 ≤ K) (h : LinearDensity s K)
-    (w w' : ℝ) (hw : 2 ≤ w) (hww' : w < w') :
-    ∑ p ∈ s.prodPrimes.primeFactors.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < w'), s.nu p ≤
-      Real.log (Real.log w' / Real.log w) + K / Real.log w := by
-  let Q := s.prodPrimes.primeFactors.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < w')
-  have hfac : ∀ p ∈ Q, 0 < 1 - s.nu p := by
-    intro p hp
-    have hp' := (Finset.mem_filter.mp hp).1
-    exact sub_pos.mpr (s.nu_lt_one_of_prime p (Nat.prime_of_mem_primeFactors hp')
-      (Nat.dvd_of_mem_primeFactors hp'))
-  have hlw : 0 < Real.log w := Real.log_pos (by linarith)
-  have hlw' : 0 < Real.log w' := Real.log_pos (by linarith)
-  have hratio : 0 < Real.log w' / Real.log w := div_pos hlw' hlw
-  have hfactor : 0 < 1 + K / Real.log w := by positivity
-  calc
-    (∑ p ∈ Q, s.nu p) ≤ ∑ p ∈ Q, Real.log (1 - s.nu p)⁻¹ := by
-      apply Finset.sum_le_sum
-      intro p hp
-      rw [Real.log_inv]
-      have hh := Real.log_le_sub_one_of_pos (hfac p hp)
-      linarith
-    _ = Real.log (∏ p ∈ Q, (1 - s.nu p)⁻¹) :=
-      (Real.log_prod (fun p hp => inv_ne_zero (ne_of_gt (hfac p hp)))).symm
-    _ ≤ Real.log (Real.log w' / Real.log w * (1 + K / Real.log w)) := by
-      apply Real.log_le_log (Finset.prod_pos fun p hp => inv_pos.mpr (hfac p hp))
-      exact h w w' hw hww'
-    _ = Real.log (Real.log w' / Real.log w) + Real.log (1 + K / Real.log w) :=
-      Real.log_mul hratio.ne' hfactor.ne'
-    _ ≤ Real.log (Real.log w' / Real.log w) + K / Real.log w := by
-      have hh := Real.log_le_sub_one_of_pos hfactor
-      linarith
 
 /-- `|λ_d| ≤ 1` for Rosser's weights. -/
 theorem abs_rosserWeight_le_one (D : ℝ) (b : Bool) (d : ℕ) : |rosserWeight D b d| ≤ 1 := by
@@ -664,41 +611,7 @@ theorem jr_mainSum_upper (K : ℝ) (hK : 0 ≤ K) :
       (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
       s.mainSum (rosserWeight D true) ≤ (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) *
         (Fsieve (log D / log z) + C * log D ^ (-(1 / 3 : ℝ))) := by
-  -- Route: empty sifting set is elementary; nonempty needs IK Thm 11.13 Buchstab tail.
-  refine ⟨1, by norm_num, ?_⟩
-  intro s z D hz hzD hDz hP hden
-  have hzpos : 0 < z := by linarith
-  have hlz : 0 < Real.log z := Real.log_pos (by linarith)
-  have hD1 : 1 < D := by linarith
-  have hld : 0 < Real.log D := Real.log_pos hD1
-  have hspos : 0 < Real.log D / Real.log z := div_pos hld hlz
-  have hs5 : Real.log D / Real.log z ≤ 5 := by
-    apply (div_le_iff₀ hlz).mpr
-    have hh := Real.log_le_log (by linarith : 0 < D) hDz
-    rw [Real.log_pow] at hh
-    norm_num at hh
-    linarith
-  have hf := LeanLab.AlmostPrimeSums.Decomp1527a.one_lt_Fsieve _ hspos hs5
-  have herr : 0 ≤ Real.log D ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hld.le _
-  by_cases hempty : s.prodPrimes.primeFactors = ∅
-  · have hprod : s.prodPrimes = 1 := by
-      have hh := Nat.prod_primeFactors_of_squarefree s.prodPrimes_squarefree
-      simpa only [hempty, Finset.prod_empty] using hh.symm
-    have hmain : s.mainSum (rosserWeight D true) = 1 := by
-      simp [BoundingSieve.mainSum, hprod, rosserWeight, decPrimes, s.nu_mult.map_one]
-    rw [hmain]
-    simp only [hempty, Finset.prod_empty, one_mul]
-    linarith
-  · -- Nonempty P. Route 2: localize the Moebius deviation by the large divisor tail.
-    have hz0 : (0 : ℝ) ≤ z := hzpos.le
-    have htail := rosser_mainSum_error_le_tail s z D hz0 hP true
-    -- The absolute tail lacks the sharp F(s) comparison of IK Theorem 11.13.
-    -- Route 3: a fixed absolute error cannot absorb into C (log D)^{-1/3},
-    -- by fixed_error_not_log_decay. Rankin regimes in Tail586 need
-    -- log D / log z above a threshold that tends to infinity, so they miss
-    -- the sealed range z ≤ D ≤ z^5. Missing: IK Thm 11.13 Buchstab tail bound.
-    clear htail hz0 hden hP hDz hzD hz hK hempty hf herr hs5 hspos hld hD1 hlz hzpos
-    sorry
+  exact jr_mainSum_upper_of_comparison759 K hK
 
 /-- The lower main term estimate at K equal to zero follows from the empty
 prime set and the proved lower sieve function bound. Boundary case of the
@@ -743,41 +656,7 @@ theorem jr_mainSum_lower (K : ℝ) (hK : 0 ≤ K) :
       (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
       (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) *
         (fsieve (log D / log z) - C * log D ^ (-(1 / 3 : ℝ))) ≤ s.mainSum (rosserWeight D false) := by
-  -- Route: empty sifting set is elementary; nonempty needs IK Thm 11.13 Buchstab tail.
-  refine ⟨1, by norm_num, ?_⟩
-  intro s z D hz hzD hDz hP hden
-  have hzpos : 0 < z := by linarith
-  have hlz : 0 < Real.log z := Real.log_pos (by linarith)
-  have hzsq : z ≤ z ^ 2 := by nlinarith
-  have hD1 : 1 < D := by linarith
-  have hld : 0 < Real.log D := Real.log_pos hD1
-  have hspos : 0 < Real.log D / Real.log z := div_pos hld hlz
-  have hs4 : Real.log D / Real.log z ≤ 4 := by
-    apply (div_le_iff₀ hlz).mpr
-    have hh := Real.log_le_log (by linarith : 0 < D) hDz
-    rw [Real.log_pow] at hh
-    norm_num at hh
-    linarith
-  have hf := LeanLab.AlmostPrimeSums.Decomp1527a.fsieve_lt_one _ hspos hs4
-  have herr : 0 ≤ Real.log D ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hld.le _
-  by_cases hempty : s.prodPrimes.primeFactors = ∅
-  · have hprod : s.prodPrimes = 1 := by
-      have hh := Nat.prod_primeFactors_of_squarefree s.prodPrimes_squarefree
-      simpa only [hempty, Finset.prod_empty] using hh.symm
-    have hmain : s.mainSum (rosserWeight D false) = 1 := by
-      simp [BoundingSieve.mainSum, hprod, rosserWeight, decPrimes, s.nu_mult.map_one]
-    rw [hmain]
-    simp only [hempty, Finset.prod_empty, one_mul]
-    linarith
-  · -- Nonempty P. Route 2: localize the Moebius deviation by the large divisor tail.
-    have hz0 : (0 : ℝ) ≤ z := hzpos.le
-    have htail := rosser_mainSum_error_le_tail s z D hz0 hP false
-    -- The absolute tail lacks the sharp f(s) comparison of IK Theorem 11.13.
-    -- Route 3: fixed_error_not_log_decay and Tail586 Rankin threshold growth
-    -- block absorption on the sealed range z^2 ≤ D ≤ z^4.
-    -- Missing: IK Thm 11.13 lower Buchstab tail bound.
-    clear htail hz0 hden hP hDz hzD hz hK hempty hf herr hs4 hspos hld hD1 hlz hzpos hzsq
-    sorry
+  exact jr_mainSum_lower_of_comparison759 K hK
 
 /-- Exact finite Moebius weights satisfy the support condition once the full sifting
 product is below the level. This is a special case, not the uniform fundamental lemma.
@@ -930,38 +809,6 @@ theorem fundamental_lemma_zero :
     exact Real.exp_nonneg _
 
 
-
-/-- Reindex squarefree divisors by subsets of the sifting primes.
-Mathlib supplies the squarefree divisor sum identity. This is the finite bridge
-between the sieve notation on BJS p. 4 and the lab block main sums. -/
-theorem sum_divisors_primeFactors_eq_powerset (s : BoundingSieve) (F : Finset ℕ → ℝ) :
-    (∑ d ∈ s.prodPrimes.divisors, F d.primeFactors) =
-      ∑ S ∈ s.prodPrimes.primeFactors.powerset, F S := by
-  have hh := Nat.sum_divisors_filter_squarefree
-    (f := fun d => F d.primeFactors) s.prodPrimes_ne_zero
-  rw [Nat.divisors_filter_squarefree_of_squarefree s.prodPrimes_squarefree, Nat.factors_eq] at hh
-  convert hh using 1
-  apply Finset.sum_congr rfl
-  intro S hS
-  congr 1
-  symm
-  rw [Finset.prod_val]
-  exact Nat.primeFactors_prod fun p hp => Nat.prime_of_mem_primeFactors
-    ((Finset.mem_powerset.mp hS) hp)
-
-/-- Multiplicativity identifies the divisor main sum with the block main sum.
-Derived bridge between BJS p. 4 equation 3 and the lab block representation. -/
-theorem mainSum_primeFactors_eq_block_main (s : BoundingSieve) (c : Finset ℕ → ℝ) :
-    s.mainSum (fun d => c d.primeFactors) = wMain s.prodPrimes.primeFactors c s.nu := by
-  calc
-    _ = ∑ d ∈ s.prodPrimes.divisors, c d.primeFactors *
-        ∏ p ∈ d.primeFactors, s.nu p := by
-      apply Finset.sum_congr rfl
-      intro d hd
-      rw [s.prod_primeFactors_nu (Nat.mem_divisors.mp hd).1]
-    _ = _ := by
-      simpa only [wMain] using sum_divisors_primeFactors_eq_powerset s
-        (fun S => c S * ∏ p ∈ S, s.nu p)
 
 /-- Block evaluation equals the divisor sum restricted to multiples of the
 subset product. Derived finite comparison from Heath Brown pp. 30 to 32. -/
