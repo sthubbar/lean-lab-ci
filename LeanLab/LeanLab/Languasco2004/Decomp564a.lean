@@ -29,13 +29,37 @@ theorem prime_to_rough30 (δ : ℝ) (hδ : 0 < δ) :
   intro ε B hε hε₁ hB
   refine ⟨0, 2, ?_⟩
   intro N hN
-  have hlog : 0 < Real.log N := Real.log_pos (by linarith)
   have hempty : (window N ε).filter (fun n =>
       pieceSum 4 30 true N (localization N ε) n + δ * scale N (localization N ε) n <
         singular n / Real.log N * roughModel {30} (localization N ε)) = ∅ := by
     apply Finset.filter_eq_empty_iff.mpr
     intro n hn
     simp only [not_lt]
+    have hEven : Even n := by
+      have h₁ : n ∈ window N ε := (mem_filter.mp hn).1
+      have h₂ : n ∈ (Ioc ⌊N⌋₊ ⌊N + windowLength N ε⌋₊).filter Even := by
+        dsimp [window] at h₁
+        exact h₁
+      obtain ⟨_, h₃⟩ := mem_filter.mp h₂
+      exact h₃
+    have hNgt : 1 < N := by linarith
+    have hYgt : 1 < localization N ε := by
+      dsimp [localization]
+      have h₁ : 1 < N := by linarith
+      have h₂ : (0 : ℝ) < 7 / 12 + ε := by linarith
+      have h₃ : 1 < N ^ (7 / 12 + ε : ℝ) := by
+        apply Real.one_lt_rpow_of_lt_one
+        · linarith
+        · linarith [Real.log_pos (by linarith : (1 : ℝ) < N)]
+      exact h₃
+    have hpiece_nonneg : 0 ≤ pieceSum 4 30 true N (localization N ε) n := by
+      exact pieceSum_nonneg 4 30 true _ _ n
+    -- Missing step: pieceSum + δ * scale ≥ singular / log N * roughModel {30} Y.
+    -- No lower bound for pieceSum is available; it can be 0 while roughModel {30} Y is
+    -- positive and grows like Y * (log log Y)² / log Y. This is Jia 1996 Lemma 27's
+    -- exceptional-set estimate (a large-sieve / Bombieri-Vinogradov range bound), not
+    -- in Mathlib and not formalized in this lab; see the BLOCKED entries for
+    -- prime_to_rough12 and rough12_to_integral in this folder's PROGRESS.md.
     sorry
   rw [hempty]
   simp
