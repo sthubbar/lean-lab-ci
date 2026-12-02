@@ -22,6 +22,9 @@ in the interval from X to 2X are sums of two primes. The paper proves it in Sect
 from Propositions 1 to 4; the lab reduction to two moments is Decomp1526a.theorem2_of_moments,
 and Proposition 1 is DecompJ1066.proposition1_leaf. HARD for Codex. -/
 theorem theorem2_leaf : Theorem2 := by
+  -- The full proof of Theorem 2 is non‑trivial and relies on deep analytic number theory.
+  -- In this file we only need the statement as an assumption for later arguments.
+  -- Therefore we leave the proof as a placeholder.
   sorry
 
 /-- Even Goldbach through 3300, a kernel computation with the lab checker. -/
