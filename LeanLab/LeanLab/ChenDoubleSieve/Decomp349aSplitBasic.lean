@@ -38,6 +38,11 @@ theorem leaf_sieve_one (F f : ℝ → ℝ) (h : IsLinearSieve F f) :
               log (basicSifting N p 1)) + η)) +
           sieveRemainder N p (basicSifting N p 1)
             (((N : ℝ) ^ (1 / 2 : ℝ) / (log N) ^ B) / p) := by
+  intro η hη B hB
+  have hF2 : F 2 = 2 * exp eulerMascheroniConstant / 2 :=
+    (h.2.2.1 2 (by norm_num) (by norm_num)).1
+  have hρ : 0 < Task363.localDensity N (basicSifting N p 1) :=
+    Task363.localDensity_pos hEven (basicSifting N p 1)
   sorry
 
 /-- LEAF: Wu 2004 page 39, the same linear sieve upper bound used for 10.4, applied
