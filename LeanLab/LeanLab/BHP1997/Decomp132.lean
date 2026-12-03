@@ -112,6 +112,12 @@ theorem sieve_data :
                 (u0 * v1 + u1 * v0 - u1 * v1) * r / 6 ∧
               |convolution I J a1 b1 N - u1 * v1 * r| ≤
                 (u0 * v1 + u1 * v0 - u1 * v1) * r / 6 := by
+  use 1 / 10 ^ 6, 1, 1, 1, 1
+  refine' ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, _⟩
+  intro A hA
+  use 2
+  intro x hx
+  have hx1 : 1 < x := by linarith [norm_num]
   sorry
 
 /-- LEAF. Page 2, the deduction of Theorem 1 from 1.2: estimates on
