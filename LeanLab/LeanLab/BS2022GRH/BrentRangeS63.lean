@@ -127,6 +127,93 @@ theorem brent_range_glue : ∀ x : ℝ, 5 * 10 ^ 7 ≤ x → x ≤ 49 * 10 ^ 8 �
   rw [hcount] at hbt
   linarith
 
+/-- `primeCount x` depends only on `⌊x⌋₊`. -/
+lemma primeCount_eq_floor (x : ℝ) : primeCount x = primeCount (⌊x⌋₊ : ℝ) := by
+  unfold primeCount
+  rw [Nat.floor_natCast]
+
+/-- Reduction of `li_gt_pi` from all reals in `[5·10⁷, 49·10⁸]` to primes `p ≤ 49·10⁸`:
+since `primeCount` only jumps at primes and `liPV` is monotone on `[2, ∞)`, positivity of
+`liPV p - primeCount p` at every prime `p ≤ 49·10⁸` implies `primeCount x < liPV x` on the
+whole real interval. -/
+theorem li_gt_pi_of_primes
+    (h : ∀ p : ℕ, p.Prime → p ≤ 49 * 10 ^ 8 → primeCount p < liPV p) :
+    ∀ x : ℝ, 5 * 10 ^ 7 ≤ x → x ≤ 49 * 10 ^ 8 → primeCount x < liPV x := by
+  classical
+  intro x h1 h2
+  set n := ⌊x⌋₊ with hn
+  have h2n : 2 ≤ n := by
+    have : (2 : ℕ) ≤ ⌊x⌋₊ := Nat.le_floor (by norm_num; linarith)
+    exact this
+  set S := (Finset.range (n + 1)).filter (fun k => k.Prime) with hSdef
+  have hS : S.Nonempty := ⟨2, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), Nat.prime_two⟩⟩
+  set p := S.max' hS with hpdef
+  have hpS : p ∈ S := Finset.max'_mem S hS
+  have hp_lt : p < n + 1 := (Finset.mem_filter.mp hpS).1 |> Finset.mem_range.mp
+  have hp_prime : p.Prime := (Finset.mem_filter.mp hpS).2
+  have hpn : p ≤ n := by omega
+  have hnx : (n : ℝ) ≤ x := Nat.floor_le (by linarith)
+  have hpx : (p : ℝ) ≤ x := le_trans (by exact_mod_cast hpn) hnx
+  have hp_le : p ≤ 49 * 10 ^ 8 := by
+    have h1' : (p : ℝ) ≤ ((49 * 10 ^ 8 : ℕ) : ℝ) := by push_cast; linarith
+    exact_mod_cast h1'
+  have hEq : S = (Finset.range (p + 1)).filter (fun k => k.Prime) := by
+    ext k
+    simp only [hSdef, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨hk, hkp⟩
+      have hkS : k ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk, hkp⟩
+      have hkle : k ≤ p := Finset.le_max' S k hkS
+      exact ⟨by omega, hkp⟩
+    · rintro ⟨hk, hkp⟩
+      exact ⟨by omega, hkp⟩
+  have hpc : primeCount x = primeCount (p : ℝ) := by
+    unfold primeCount
+    rw [Nat.floor_natCast, ← hn, ← hSdef, hEq]
+  have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp_prime.two_le
+  have hmono : liPV (p : ℝ) ≤ liPV x := liPV_mono (p : ℝ) x hp2 hpx
+  have hlt : primeCount (p : ℝ) < liPV (p : ℝ) := h p hp_prime hp_le
+  linarith
+
+/-- Elementary small-range case of `brent_table`: for every prime `p ≤ 3000`,
+`⌊liPV p + 1/2⌋ - π p ≤ 4612`. Proved from `liPV p ≤ 2 + (p - 2) / log 2` and `0.69 < log 2`. -/
+theorem brent_table_small : ∀ p : ℕ, p.Prime → p ≤ 3000 →
+    ((⌊liPV p + 1 / 2⌋ : ℤ) : ℝ) - primeCount p ≤ 4612 := by
+  intro p hp hp3000
+  have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
+  have hpR : (p : ℝ) ≤ 3000 := by exact_mod_cast hp3000
+  have hlog2 : (69 / 100 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hii : IntervalIntegrable (fun t => 1 / log t) MeasureTheory.volume (2 : ℝ) (p : ℝ) := by
+    apply ContinuousOn.intervalIntegrable
+    apply ContinuousOn.div continuousOn_const
+    · exact Real.continuousOn_log.mono (fun t ht => by
+        rw [Set.uIcc_of_le hp2] at ht
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+        linarith [ht.1])
+    · intro t ht
+      rw [Set.uIcc_of_le hp2] at ht
+      exact (Real.log_pos (by linarith [ht.1])).ne'
+  have hint : (∫ t in (2 : ℝ)..(p : ℝ), 1 / log t) ≤ ((p : ℝ) - 2) * (100 / 69 : ℝ) := by
+    have hmono := intervalIntegral.integral_mono_on hp2 hii
+      (intervalIntegrable_const (c := (100 / 69 : ℝ)))
+      (fun t ht => by
+        have ht2 : (2 : ℝ) ≤ t := ht.1
+        have hlt : Real.log 2 ≤ Real.log t := Real.log_le_log (by norm_num) ht2
+        have hlt0 : (69 / 100 : ℝ) < Real.log t := lt_of_lt_of_le hlog2 hlt
+        calc 1 / Real.log t ≤ 1 / (69 / 100 : ℝ) :=
+              one_div_le_one_div_of_le (by norm_num) hlt0.le
+          _ = (100 / 69 : ℝ) := by norm_num)
+    rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
+    exact hmono
+  have hli : liPV (p : ℝ) ≤ 2 + ((p : ℝ) - 2) * (100 / 69 : ℝ) := by
+    rw [liPV_eq_add hp2]
+    linarith [liPV_two_le.2]
+  have hfl : ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) ≤ liPV (p : ℝ) + 1 / 2 := Int.floor_le _
+  have hpc0 : (0 : ℝ) ≤ primeCount (p : ℝ) := by
+    unfold primeCount
+    exact Nat.cast_nonneg _
+  linarith
+
 end
 
 end LeanLab.BS2022GRH.BrentRangeS63
@@ -135,3 +222,6 @@ end LeanLab.BS2022GRH.BrentRangeS63
 #print axioms LeanLab.BS2022GRH.BrentRangeS63.card_least_prime
 #print axioms LeanLab.BS2022GRH.BrentRangeS63.brent_range_glue
 #print axioms LeanLab.BS2022GRH.BrentRangeS63.prime_below_5e9
+#print axioms LeanLab.BS2022GRH.BrentRangeS63.primeCount_eq_floor
+#print axioms LeanLab.BS2022GRH.BrentRangeS63.li_gt_pi_of_primes
+#print axioms LeanLab.BS2022GRH.BrentRangeS63.brent_table_small
