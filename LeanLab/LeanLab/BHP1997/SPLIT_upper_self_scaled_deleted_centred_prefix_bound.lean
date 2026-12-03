@@ -628,6 +628,7 @@ theorem upper_self_scaled_deleted_squarefree_centred_prefix_bound
                   then 1 else 0)) : ℝ) : ℂ) -
             ((upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
   sorry
 
 /-- Proved: the power saving Y^(1-c1) beats every power of log. -/
