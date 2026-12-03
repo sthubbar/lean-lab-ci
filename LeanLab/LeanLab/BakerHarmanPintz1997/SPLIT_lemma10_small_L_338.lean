@@ -191,6 +191,254 @@ theorem leaf_338_fourth_N :
             ← Real.rpow_mul hL0, ← Real.rpow_mul hw]
           norm_num
 
+/-- Port of `LeanLab.BakerHarmanPintz1997.WellSpaced.wellSpaced_card_le`, which is not in this
+file's imports. Pack each character's ordinates into distinct unit intervals. -/
+private theorem lfm_wsCardLe (c : Cfg) (hT : 0 ≤ c.T) (hq : 0 < c.q) (h : c.WellSpaced) :
+    c.S.card ≤ Nat.totient c.q * (⌊2 * c.T⌋₊ + 1) := by
+  classical
+  letI : NeZero c.q := ⟨by omega⟩
+  let encode : (ℝ × DirichletCharacter ℂ c.q) → (DirichletCharacter ℂ c.q × ℕ) :=
+    fun e => (e.2, ⌊e.1 + c.T⌋₊)
+  have hinj : Set.InjOn encode c.S := by
+    intro e he f hf heq
+    have hχ : e.2 = f.2 := congrArg Prod.fst heq
+    have hfloor : ⌊e.1 + c.T⌋₊ = ⌊f.1 + c.T⌋₊ := congrArg Prod.snd heq
+    have heT := (abs_le.mp (h e he).1)
+    have hfT := (abs_le.mp (h f hf).1)
+    have helo : (⌊e.1 + c.T⌋₊ : ℝ) ≤ e.1 + c.T := Nat.floor_le (by linarith)
+    have hflo : (⌊f.1 + c.T⌋₊ : ℝ) ≤ f.1 + c.T := Nat.floor_le (by linarith)
+    have hehi := Nat.lt_floor_add_one (e.1 + c.T)
+    have hfhi := Nat.lt_floor_add_one (f.1 + c.T)
+    by_contra hne
+    have hsep := (h e he).2 f hf hχ hne
+    rw [hfloor] at helo hehi
+    have hclose : |e.1 - f.1| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
+    linarith
+  have hsub : c.S.image encode ⊆
+      (univ : Finset (DirichletCharacter ℂ c.q)) ×ˢ range (⌊2 * c.T⌋₊ + 1) := by
+    intro e he
+    obtain ⟨f, hf, rfl⟩ := mem_image.mp he
+    simp only [mem_product, mem_univ, true_and, mem_range]
+    have hbound : ⌊f.1 + c.T⌋₊ ≤ ⌊2 * c.T⌋₊ :=
+      Nat.floor_mono (by have := (abs_le.mp (h f hf).1).2; linarith)
+    exact Nat.lt_succ_of_le hbound
+  have hcard := card_le_card hsub
+  rw [card_image_of_injOn hinj, card_product, card_univ, card_range] at hcard
+  have hchars : Fintype.card (DirichletCharacter ℂ c.q) = Nat.totient c.q := by
+    rw [← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ c.q
+  rwa [hchars] at hcard
+
+/-- Port of `WellSpaced.wellSpaced_card_le_real`. -/
+private theorem lfm_wsCardLeReal (c : Cfg) (hT : 0 ≤ c.T) (hq : 0 < c.q) (h : c.WellSpaced) :
+    (c.S.card : ℝ) ≤ (c.q : ℝ) * (2 * c.T + 1) := by
+  have hcard : (c.S.card : ℝ) ≤ (Nat.totient c.q : ℝ) * (⌊2 * c.T⌋₊ + 1) := by
+    exact_mod_cast lfm_wsCardLe c hT hq h
+  have hphi : (Nat.totient c.q : ℝ) ≤ c.q := by exact_mod_cast Nat.totient_le c.q
+  have hfloor : (⌊2 * c.T⌋₊ : ℝ) ≤ 2 * c.T := Nat.floor_le (by positivity)
+  refine hcard.trans ?_
+  exact mul_le_mul hphi (by linarith) (by positivity) (by positivity)
+
+/-- The window of a `longDP` is the interval that `Ioc` describes. -/
+private theorem lfm_ioo_eq (a b : ℕ) (hb : 1 ≤ b) : Ioo a b = Ioc a (b - 1) := by
+  ext n
+  simp only [mem_Ioo, mem_Ioc]
+  omega
+
+/-- `R` of Lemma 9 is monotone in the length. -/
+private theorem lfm_R_mono {x : ℝ} {c : Cfg} (B : ℝ) (hL0 : 0 ≤ L x) (hT0 : 0 < c.T)
+    {m n : ℕ} (hmn : m ≤ n) :
+    c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 +
+        (m : ℝ) ^ 2 / c.T ^ 4) + (m : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+      c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 +
+        (n : ℝ) ^ 2 / c.T ^ 4) + (n : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+  have hδ0 : 0 ≤ (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+    apply sum_nonneg
+    intro e he
+    unfold delta
+    split_ifs <;> positivity
+  have hmnR : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmn
+  have hsq : (m : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hmnR 2
+  have hstep : (m : ℝ) ^ 2 / c.T ^ 4 ≤ (n : ℝ) ^ 2 / c.T ^ 4 :=
+    div_le_div_of_nonneg_right hsq (by positivity)
+  have h1 : (c.q : ℝ) ^ 2 / c.T ^ 2 + (m : ℝ) ^ 2 / c.T ^ 4 ≤
+      (c.q : ℝ) ^ 2 / c.T ^ 2 + (n : ℝ) ^ 2 / c.T ^ 4 := by linarith
+  have h2 : L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 + (m : ℝ) ^ 2 / c.T ^ 4) ≤
+      L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 + (n : ℝ) ^ 2 / c.T ^ 4) :=
+    mul_le_mul_of_nonneg_left h1 (by positivity)
+  have h3 : (m : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+      (n : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) :=
+    mul_le_mul_of_nonneg_right hsq hδ0
+  linarith
+
+/-- The three terms of the cited Lemma 9 are dominated by `L^Bg` times `qT`, with
+`Bg = max B 0 + 2 max A0 0 + 8`. -/
+private theorem lfm_R_le (A0 c1 c2 B : ℝ) (hc1 : 0 < c1) (hc2 : c1 < c2)
+    {x F : ℝ} {c : Cfg}
+    (hx2 : 2 ≤ x) (hL1 : 1 ≤ L x) (hq1 : 1 ≤ c.q) (hws : c.WellSpaced) (hT2 : 2 ≤ c.T)
+    (hqA : (c.q : ℝ) ≤ L x ^ A0) (hF0 : 0 < F) (hF : F ≤ (c.q : ℝ) * c.T)
+    (hheight : ∀ e ∈ c.S, e.2 = 1 → c.T / 2 ≤ |e.1|) :
+    c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 +
+        (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+        (⌈c2 * F⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+      (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) * ((c.q : ℝ) * c.T) *
+        L x ^ (max B 0 + 2 * max A0 0 + 8) := by
+  classical
+  have hq0 : (0 : ℝ) ≤ (c.q : ℝ) := Nat.cast_nonneg _
+  have hq0' : 0 < c.q := by omega
+  have hT0 : 0 < c.T := by linarith
+  have hL0 : 0 < L x := by linarith
+  have hT1 : (1 : ℝ) ≤ c.T := by linarith
+  have hT2sq : (1 : ℝ) ≤ c.T ^ 2 := by nlinarith
+  have hT4 : (1 : ℝ) ≤ c.T ^ 4 := by nlinarith
+  have hQ0 : 0 ≤ (c.q : ℝ) * c.T := mul_nonneg hq0 hT0.le
+  have hq1R : (1 : ℝ) ≤ (c.q : ℝ) := by exact_mod_cast hq1
+  have hQ1 : 1 ≤ (c.q : ℝ) * c.T := one_le_mul_of_one_le_of_one_le hq1R hT1
+  have hc2pos : 0 < c2 := lt_trans hc1 hc2
+  have hc2n : (0 : ℝ) ≤ c2 + 1 := by linarith
+  have hcard : (c.S.card : ℝ) ≤ (c.q : ℝ) * (2 * c.T + 1) :=
+    lfm_wsCardLeReal c hT0.le hq0' hws
+  have hcard3 : (c.S.card : ℝ) ≤ 3 * ((c.q : ℝ) * c.T) := by
+    refine hcard.trans ?_
+    have h2 : (c.q : ℝ) * (2 * c.T + 1) ≤ (c.q : ℝ) * (3 * c.T) := by
+      apply mul_le_mul_of_nonneg_left _ hq0
+      linarith
+    calc (c.q : ℝ) * (2 * c.T + 1) ≤ (c.q : ℝ) * (3 * c.T) := h2
+      _ = 3 * ((c.q : ℝ) * c.T) := by ring
+  have hdelta : (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+      16 * (c.S.card : ℝ) / c.T ^ 4 :=
+    Reflection425.principal_polar_fourth_sum_le c hT0 hheight
+  have hdelta0 : 0 ≤ (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+    apply sum_nonneg
+    intro e he
+    unfold delta
+    split_ifs <;> positivity
+  have hqmax : (c.q : ℝ) ≤ L x ^ max A0 0 :=
+    le_trans hqA (Real.rpow_le_rpow_of_exponent_le hL1 (le_max_left _ _))
+  have hqsq : (c.q : ℝ) ^ 2 ≤ L x ^ (2 * max A0 0) := by
+    have h1 : (c.q : ℝ) ^ 2 ≤ (L x ^ max A0 0) ^ 2 := pow_le_pow_left₀ hq0 hqmax 2
+    have h2 : (L x ^ max A0 0) ^ 2 = L x ^ (2 * max A0 0) := by
+      rw [← Real.rpow_natCast (L x ^ max A0 0) 2, ← Real.rpow_mul hL0.le]
+      congr 1
+      push_cast
+      ring
+    rwa [h2] at h1
+  -- the window length
+  have hF2 : 0 < c2 * F := mul_pos hc2pos hF0
+  have hbpos : 0 < ⌈c2 * F⌉₊ := Nat.ceil_pos.mpr hF2
+  have hb0 : (0 : ℝ) ≤ (⌈c2 * F⌉₊ : ℝ) := Nat.cast_nonneg _
+  have hbQ : (⌈c2 * F⌉₊ : ℝ) ≤ (c2 + 1) * ((c.q : ℝ) * c.T) := by
+    have h1 : (⌈c2 * F⌉₊ : ℝ) ≤ c2 * F + 1 := (Nat.ceil_lt_add_one hF2.le).le
+    have h2 : c2 * F ≤ c2 * ((c.q : ℝ) * c.T) := mul_le_mul_of_nonneg_left hF hc2pos.le
+    have h3 : c2 * ((c.q : ℝ) * c.T) + 1 ≤ (c2 + 1) * ((c.q : ℝ) * c.T) := by
+      nlinarith [hQ1]
+    linarith
+  have hb2 : (⌈c2 * F⌉₊ : ℝ) ^ 2 ≤ ((c2 + 1) * ((c.q : ℝ) * c.T)) ^ 2 * c.T ^ 2 := by
+    have h1 : (⌈c2 * F⌉₊ : ℝ) ^ 2 ≤ ((c2 + 1) * ((c.q : ℝ) * c.T)) ^ 2 :=
+      pow_le_pow_left₀ hb0 hbQ 2
+    exact h1.trans (le_mul_of_one_le_right (sq_nonneg _) hT2sq)
+  have hb4 : (⌈c2 * F⌉₊ : ℝ) ^ 2 ≤ (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 := by
+    refine hb2.trans (le_of_eq ?_)
+    ring
+  have hbQ0 : (0 : ℝ) ≤ (c.q : ℝ) * c.T := hQ0
+  have hbr1 : (c.q : ℝ) ^ 2 / c.T ^ 2 ≤ (c.q : ℝ) ^ 2 := div_le_self (sq_nonneg _) hT2sq
+  have hbr2 : (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4 ≤ (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 := by
+    rw [div_le_iff₀ (by positivity : (0 : ℝ) < c.T ^ 4)]
+    exact hb4
+  have hbracket : ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4) ≤
+      (1 + (c2 + 1) ^ 2) * (c.q : ℝ) ^ 2 := by
+    have := add_le_add hbr1 hbr2
+    nlinarith [this]
+  -- term bounds
+  have hBle : B ≤ max B 0 + 2 * max A0 0 + 8 := by
+    have := le_max_left B 0
+    have := le_max_right A0 0
+    linarith
+  have hA0le : 4 + 2 * max A0 0 ≤ max B 0 + 2 * max A0 0 + 8 := by
+    have h1 := le_max_right B 0
+    linarith
+  have hterm1 : c.q * c.T * L x ^ B ≤
+      1 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := by
+    have h1 : L x ^ B ≤ L x ^ (max B 0 + 2 * max A0 0 + 8) :=
+      Real.rpow_le_rpow_of_exponent_le hL1 hBle
+    have := mul_le_mul_of_nonneg_left h1 hQ0
+    calc c.q * c.T * L x ^ B = ((c.q : ℝ) * c.T) * L x ^ B := rfl
+      _ ≤ ((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8) := this
+      _ = 1 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := by ring
+  have hterm2 : L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 +
+      (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4) ≤
+      3 * (1 + (c2 + 1) ^ 2) * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := by
+    have hbr0 : 0 ≤ (c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4 := by positivity
+    have h1 : L x ^ 4 * (c.S.card : ℝ) ≤ L x ^ 4 * (3 * ((c.q : ℝ) * c.T)) :=
+      mul_le_mul_of_nonneg_left hcard3 (by positivity)
+    have h2 : L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 +
+        (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4) ≤
+        L x ^ 4 * (3 * ((c.q : ℝ) * c.T)) * ((1 + (c2 + 1) ^ 2) * (c.q : ℝ) ^ 2) := by
+      exact (mul_le_mul_of_nonneg_right h1 hbr0).trans
+        (mul_le_mul_of_nonneg_left hbracket (by positivity))
+    refine h2.trans ?_
+    have hLq : L x ^ 4 * (c.q : ℝ) ^ 2 ≤ L x ^ (max B 0 + 2 * max A0 0 + 8) := by
+      have h1 : L x ^ 4 * (c.q : ℝ) ^ 2 ≤ L x ^ 4 * L x ^ (2 * max A0 0) :=
+        mul_le_mul_of_nonneg_left hqsq (by positivity)
+      have h2 : L x ^ 4 * L x ^ (2 * max A0 0) = L x ^ (4 + 2 * max A0 0) := by
+        rw [← Real.rpow_natCast (L x) 4, ← Real.rpow_add hL0]
+        norm_num
+      rw [h2] at h1
+      exact h1.trans (Real.rpow_le_rpow_of_exponent_le hL1 hA0le)
+    have heq : L x ^ 4 * (3 * ((c.q : ℝ) * c.T)) * ((1 + (c2 + 1) ^ 2) * (c.q : ℝ) ^ 2) =
+        3 * (1 + (c2 + 1) ^ 2) * (((c.q : ℝ) * c.T) * (L x ^ 4 * (c.q : ℝ) ^ 2)) := by ring
+    rw [heq]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact mul_le_mul_of_nonneg_left hLq hQ0
+  have hterm3 : (⌈c2 * F⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+      48 * (c2 + 1) ^ 2 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := by
+    have h1 : (⌈c2 * F⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+        (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 * (16 * (c.S.card : ℝ) / c.T ^ 4) :=
+      mul_le_mul hb4 hdelta hdelta0 (by positivity)
+    have h2 : 16 * (c.S.card : ℝ) / c.T ^ 4 ≤ 48 * ((c.q : ℝ) * c.T) / c.T ^ 4 := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      nlinarith [hcard3]
+    have h3 : (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 * (16 * (c.S.card : ℝ) / c.T ^ 4) ≤
+        (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 * (48 * ((c.q : ℝ) * c.T) / c.T ^ 4) :=
+      mul_le_mul_of_nonneg_left h2 (by positivity)
+    have h4 : (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 * (48 * ((c.q : ℝ) * c.T) / c.T ^ 4) =
+        48 * (c2 + 1) ^ 2 * ((c.q : ℝ) ^ 2 * ((c.q : ℝ) * c.T)) := by
+      field_simp
+    have hc2nn : (0 : ℝ) ≤ 48 * (c2 + 1) ^ 2 := by positivity
+    have hqQ : (c.q : ℝ) ^ 2 * ((c.q : ℝ) * c.T) ≤ L x ^ (2 * max A0 0) * ((c.q : ℝ) * c.T) :=
+      mul_le_mul_of_nonneg_right hqsq hQ0
+    have h5 : 48 * (c2 + 1) ^ 2 * ((c.q : ℝ) ^ 2 * ((c.q : ℝ) * c.T)) ≤
+        48 * (c2 + 1) ^ 2 * (L x ^ (2 * max A0 0) * ((c.q : ℝ) * c.T)) :=
+      mul_le_mul_of_nonneg_left hqQ hc2nn
+    have h6 : 48 * (c2 + 1) ^ 2 * (L x ^ (2 * max A0 0) * ((c.q : ℝ) * c.T)) ≤
+        48 * (c2 + 1) ^ 2 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := by
+      have h7 : L x ^ (2 * max A0 0) ≤ L x ^ (max B 0 + 2 * max A0 0 + 8) :=
+        Real.rpow_le_rpow_of_exponent_le hL1 (by
+          have := le_max_left B 0
+          linarith)
+      have h8 : L x ^ (2 * max A0 0) * ((c.q : ℝ) * c.T) ≤
+          ((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8) := by
+        calc L x ^ (2 * max A0 0) * ((c.q : ℝ) * c.T) ≤
+              L x ^ (max B 0 + 2 * max A0 0 + 8) * ((c.q : ℝ) * c.T) :=
+              mul_le_mul_of_nonneg_right h7 hQ0
+          _ = ((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8) := by ring
+      exact mul_le_mul_of_nonneg_left h8 (by positivity)
+    calc (⌈c2 * F⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)
+        ≤ (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 * (16 * (c.S.card : ℝ) / c.T ^ 4) := h1
+      _ ≤ (c2 + 1) ^ 2 * (c.q : ℝ) ^ 2 * c.T ^ 4 * (48 * ((c.q : ℝ) * c.T) / c.T ^ 4) := h3
+      _ = 48 * (c2 + 1) ^ 2 * ((c.q : ℝ) ^ 2 * ((c.q : ℝ) * c.T)) := h4
+      _ ≤ 48 * (c2 + 1) ^ 2 * (L x ^ (2 * max A0 0) * ((c.q : ℝ) * c.T)) := h5
+      _ ≤ 48 * (c2 + 1) ^ 2 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := h6
+  have hsum := add_le_add (add_le_add hterm1 hterm2) hterm3
+  calc c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) * ((c.q : ℝ) ^ 2 / c.T ^ 2 +
+        (⌈c2 * F⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+        (⌈c2 * F⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)
+      ≤ 1 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) +
+        3 * (1 + (c2 + 1) ^ 2) * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) +
+        48 * (c2 + 1) ^ 2 * (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := hsum
+    _ = (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) * ((c.q : ℝ) * c.T) *
+        L x ^ (max B 0 + 2 * max A0 0 + 8) := by ring
+
 /-- LEAF: page 24, ||L||_4^4 << L^B' qT when L <= qT, the paper's ||L||_4^4 << L^(3A) qT, from
 Lemma 9 for the interval L, the principal height condition |t| >= T/2 and |S| << qT. MEDIUM,
 CONDITIONAL ON the cited Lemma 9, through `Reflection425.interval_fourth_moment_of_lemma9` and
@@ -205,7 +453,253 @@ theorem leaf_long_fourth_moment :
     (∀ x, ∀ c ∈ 𝒮 x, Ll x ≤ (c.q : ℝ) * c.T) →
     ∃ B' K X0 : ℝ, 0 ≤ K ∧ ∀ x, X0 ≤ x → ∀ c ∈ 𝒮 x,
       pnorm (longDP c1 c2 (Ll x)) c 4 ≤ K * (L x ^ B' * (c.q * c.T) ^ (1 / 4 : ℝ)) := by
-  sorry
+  intro ε hε hε0 A0 c1 c2 Ll 𝒮 hc1 hc2 hcase hsmall
+  obtain ⟨B, K, h9⟩ := Reflection425.interval_fourth_moment_of_lemma9 lemma9
+  -- eventual facts
+  have hev1 : ∀ᶠ x : ℝ in Filter.atTop, Real.log x ^ max A0 0 ≤ x ^ (1 / 100 : ℝ) := by
+    have h := (isLittleO_log_rpow_rpow_atTop (max A0 0) (by norm_num : (0:ℝ) < 1/100)).bound
+      (c := 1) one_pos
+    filter_upwards [h, Filter.eventually_ge_atTop (1 : ℝ)] with x hx hx1
+    rw [Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg (Real.rpow_nonneg (Real.log_nonneg hx1) _),
+      abs_of_nonneg (Real.rpow_nonneg (by linarith : (0:ℝ) ≤ x) _), one_mul] at hx
+    exact hx
+  have hev2 : ∀ᶠ x : ℝ in Filter.atTop, c2 * x ^ (0.46 : ℝ) + 1 ≤ x := by
+    refine Filter.eventually_atTop.2 ⟨max 2 ((2 * c2 + 2) ^ (1 / 0.54 : ℝ)), ?_⟩
+    intro x hx
+    have hx2 : 2 ≤ x := le_trans (le_max_left _ _) hx
+    have hxpos : 0 < x := by linarith
+    have hbase : (0 : ℝ) ≤ 2 * c2 + 2 := by linarith
+    have h1 : (2 * c2 + 2) ^ (1 / 0.54 : ℝ) ≤ x := le_trans (le_max_right _ _) hx
+    have h2 : 2 * c2 + 2 ≤ x ^ (0.54 : ℝ) := by
+      have h := Real.rpow_le_rpow (Real.rpow_nonneg hbase _) h1 (by norm_num : (0:ℝ) ≤ 0.54)
+      rwa [← Real.rpow_mul hbase, show (1 / 0.54 : ℝ) * 0.54 = 1 by norm_num,
+        Real.rpow_one] at h
+    have hxsplit : x ^ (0.46 : ℝ) * x ^ (0.54 : ℝ) = x := by
+      rw [← Real.rpow_add hxpos, show (0.46 : ℝ) + 0.54 = 1 by norm_num, Real.rpow_one]
+    have hp46 : 0 < x ^ (0.46 : ℝ) := Real.rpow_pos_of_pos hxpos _
+    have hp54 : 0 < x ^ (0.54 : ℝ) := Real.rpow_pos_of_pos hxpos _
+    nlinarith [h2, hxsplit, hp46, hp54, hx2]
+  have hev3 : ∀ᶠ x : ℝ in Filter.atTop, 1 ≤ L x := by
+    filter_upwards [Filter.eventually_ge_atTop (Real.exp 1)] with x hx
+    have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hx
+    have h := (Real.le_log_iff_exp_le hxpos).2 hx
+    simpa [L] using h
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.1 hev1
+  obtain ⟨X2, hX2⟩ := Filter.eventually_atTop.1 hev2
+  obtain ⟨X3, hX3⟩ := Filter.eventually_atTop.1 hev3
+  refine ⟨(max B 0 + 2 * max A0 0 + 8) / 4,
+    (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2)) ^ (1 / 4 : ℝ),
+    max (max X1 X2) (max 2 X3), Real.rpow_nonneg (by positivity) _, ?_⟩
+  intro x hx c hc
+  have hx1 : X1 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hx2 : X2 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx3 : 2 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hx
+  have hx4 : X3 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hx
+  have hxpos : 0 < x := by linarith
+  have hL1 : 1 ≤ L x := hX3 x hx4
+  have hL0 : 0 < L x := by linarith
+  have hlogpow : L x ^ max A0 0 ≤ x ^ (1 / 100 : ℝ) := by
+    have := hX1 x hx1
+    simpa [L] using this
+  have hbx2 : c2 * x ^ (0.46 : ℝ) + 1 ≤ x := hX2 x hx2
+  -- the standing ranges
+  have hstd : c.Std x := (hcase x c hc).1
+  have hqA : (c.q : ℝ) ≤ L x ^ A0 := (hcase x c hc).2.1
+  have hT1le : c.T ≤ T1 ε x := (hcase x c hc).2.2.2.1
+  have hheight : ∀ e ∈ c.S, e.2 = 1 → c.T / 2 ≤ |e.1| :=
+    fun e he h1 => ((hcase x c hc).2.2.2.2 e he h1).1
+  have hws : c.WellSpaced := hstd.1
+  have hq1N : 1 ≤ c.q := hstd.2.1
+  have hq1 : (1 : ℝ) ≤ (c.q : ℝ) := by exact_mod_cast hq1N
+  have hq0 : (0 : ℝ) ≤ (c.q : ℝ) := by linarith
+  have hqx : (c.q : ℝ) ≤ x := hstd.2.2.1
+  have hT2 : 2 ≤ c.T := by linarith [hstd.2.2.2.1]
+  have hT0 : 0 < c.T := by linarith
+  have hTx : c.T ≤ x := by linarith [hstd.2.2.2.2]
+  have hQ0 : 0 ≤ (c.q : ℝ) * c.T := mul_nonneg hq0 hT0.le
+  -- `q T <= x^{0.46}`
+  have hq100 : (c.q : ℝ) ≤ x ^ (1 / 100 : ℝ) :=
+    le_trans hqA (le_trans (Real.rpow_le_rpow_of_exponent_le hL1 (le_max_left _ _)) hlogpow)
+  have hTx45 : c.T ≤ x ^ (0.45 : ℝ) := by
+    refine le_trans hT1le ?_
+    have h := Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ x)
+      (by linarith : (0.45 - 2 * ε / 3 : ℝ) ≤ 0.45)
+    simpa [T1] using h
+  have hQ46 : (c.q : ℝ) * c.T ≤ x ^ (0.46 : ℝ) := by
+    have h := mul_le_mul hq100 hTx45 hT0.le (Real.rpow_nonneg hxpos.le _)
+    rwa [← Real.rpow_add hxpos, show (1 / 100 : ℝ) + 0.45 = 0.46 by norm_num] at h
+  have hzero : Ll x ≤ 0 → pnorm (longDP c1 c2 (Ll x)) c 4 ≤
+      (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2)) ^ (1 / 4 : ℝ) *
+        (L x ^ ((max B 0 + 2 * max A0 0 + 8) / 4) * ((c.q : ℝ) * c.T) ^ (1 / 4 : ℝ)) := by
+    intro hFneg
+    have hsupp : (longDP c1 c2 (Ll x)).supp = ∅ := by
+      simp only [longDP]
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro n hn
+      simp only [Finset.mem_Ioo] at hn
+      have h1 : c1 * Ll x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hc1.le hFneg
+      have h2 : c2 * Ll x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hFneg
+      have h3 : ⌊c1 * Ll x⌋₊ = 0 := by
+        rw [Nat.floor_eq_zero]
+        linarith
+      have h4 : ⌈c2 * Ll x⌉₊ = 0 := by
+        rw [Nat.ceil_eq_zero]
+        exact h2
+      rw [h3, h4] at hn
+      omega
+    have h0 : pnorm (longDP c1 c2 (Ll x)) c 4 = 0 := by
+      unfold pnorm DP.eval
+      simp [hsupp]
+    rw [h0]
+    exact mul_nonneg (Real.rpow_nonneg (by positivity) _)
+      (mul_nonneg (Real.rpow_nonneg hL0.le _) (Real.rpow_nonneg hQ0 _))
+  rcases lt_or_ge (Ll x) 0 with hneg | hge
+  · exact hzero hneg.le
+  · rcases eq_or_lt_of_le hge with hEq | hFpos
+    · exact hzero (le_of_eq hEq.symm)
+    · have hF : Ll x ≤ (c.q : ℝ) * c.T := hsmall x c hc
+      have hF2 : 0 < c2 * Ll x := mul_pos (by linarith) hFpos
+      have hb1 : 1 ≤ ⌈c2 * Ll x⌉₊ := Nat.ceil_pos.mpr hF2
+      have hbx : (⌈c2 * Ll x⌉₊ : ℝ) ≤ x := by
+        have h1 : (⌈c2 * Ll x⌉₊ : ℝ) ≤ c2 * Ll x + 1 := (Nat.ceil_lt_add_one hF2.le).le
+        have h2 : c2 * Ll x ≤ c2 * ((c.q : ℝ) * c.T) := mul_le_mul_of_nonneg_left hF (by linarith)
+        have h3 : c2 * ((c.q : ℝ) * c.T) ≤ c2 * x ^ (0.46 : ℝ) :=
+          mul_le_mul_of_nonneg_left hQ46 (by linarith)
+        linarith
+      have hax : (⌊c1 * Ll x⌋₊ : ℝ) ≤ x := by
+        have h1 : (⌊c1 * Ll x⌋₊ : ℝ) ≤ c1 * Ll x := Nat.floor_le (by positivity)
+        have h2 : c1 * Ll x ≤ c2 * Ll x := by nlinarith [hc1, hc2, hFpos]
+        have h3 : c2 * Ll x ≤ c2 * ((c.q : ℝ) * c.T) := mul_le_mul_of_nonneg_left hF (by linarith)
+        have h4 : c2 * ((c.q : ℝ) * c.T) ≤ c2 * x ^ (0.46 : ℝ) :=
+          mul_le_mul_of_nonneg_left hQ46 (by linarith)
+        linarith
+      have hlt : ⌊c1 * Ll x⌋₊ < ⌈c2 * Ll x⌉₊ := by
+        have h1 : (⌊c1 * Ll x⌋₊ : ℝ) ≤ c1 * Ll x := Nat.floor_le (by positivity)
+        have h2 : c1 * Ll x < c2 * Ll x := by nlinarith [hc1, hc2, hFpos]
+        have h3 : c2 * Ll x ≤ (⌈c2 * Ll x⌉₊ : ℝ) := Nat.le_ceil _
+        have h4 : (⌊c1 * Ll x⌋₊ : ℝ) < (⌈c2 * Ll x⌉₊ : ℝ) := by linarith
+        exact_mod_cast h4
+      have hb1le : ((⌈c2 * Ll x⌉₊ - 1 : ℕ) : ℝ) ≤ x := by
+        have h1 : ((⌈c2 * Ll x⌉₊ - 1 : ℕ) : ℝ) ≤ (⌈c2 * Ll x⌉₊ : ℝ) := by
+          exact_mod_cast Nat.sub_le (⌈c2 * Ll x⌉₊) 1
+        linarith
+      -- `R`, the right hand side of Lemma 9
+      have hR0 : ∀ n : ℕ, 0 ≤ c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (n : ℝ) ^ 2 / c.T ^ 4) +
+          (n : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+        intro n
+        have h1 : 0 ≤ L x ^ B := Real.rpow_nonneg hL0.le _
+        have h2 : 0 ≤ (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+          apply sum_nonneg
+          intro e he
+          unfold delta
+          split_ifs <;> positivity
+        have h3 : 0 ≤ (c.q : ℝ) ^ 2 / c.T ^ 2 + (n : ℝ) ^ 2 / c.T ^ 4 := by positivity
+        have h4 : 0 ≤ (c.S.card : ℝ) := Nat.cast_nonneg _
+        have h5 : 0 ≤ (c.q : ℝ) * c.T * L x ^ B := by positivity
+        have h6 : 0 ≤ L x ^ 4 * (c.S.card : ℝ) *
+            ((c.q : ℝ) ^ 2 / c.T ^ 2 + (n : ℝ) ^ 2 / c.T ^ 4) := by positivity
+        have h7 : 0 ≤ (n : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by positivity
+        linarith
+      have hIcc : ∀ n : ℕ, (n : ℝ) ≤ x → pnorm ⟨fun _ => 1, Finset.Icc 1 n⟩ c 4 ^ 4 ≤
+          |K| * (c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+            ((c.q : ℝ) ^ 2 / c.T ^ 2 + (n : ℝ) ^ 2 / c.T ^ 4) +
+            (n : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)) := by
+        intro n hn
+        have h := h9 x hx3 0 n (Nat.zero_le n) hn c hws hq1N hqx hT2 hTx
+        have hIoc0 : (⟨fun _ => 1, Finset.Ioc 0 n⟩ : DP) = ⟨fun _ => 1, Finset.Icc 1 n⟩ := by
+          congr 1
+        rw [hIoc0] at h
+        exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self K) (hR0 n))
+      -- monotonicity in the length
+      have hmono_a : c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌊c1 * Ll x⌋₊ : ℝ) ^ 2 / c.T ^ 4) +
+          (⌊c1 * Ll x⌋₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+          c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+          (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) :=
+        lfm_R_mono B hL0.le hT0 hlt.le
+      have hmono_b : c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + ((⌈c2 * Ll x⌉₊ - 1 : ℕ) : ℝ) ^ 2 / c.T ^ 4) +
+          ((⌈c2 * Ll x⌉₊ - 1 : ℕ) : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+          c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+          (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) :=
+        lfm_R_mono B hL0.le hT0 (Nat.sub_le _ _)
+      -- the bound on `R` at the top index
+      have hRb : c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+          (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) ≤
+          (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) * ((c.q : ℝ) * c.T) *
+            L x ^ (max B 0 + 2 * max A0 0 + 8) :=
+        lfm_R_le A0 c1 c2 B hc1 hc2 hx3 hL1 hq1N hws hT2 hqA hFpos hF hheight
+      have hIoT : (longDP c1 c2 (Ll x)) = (⟨fun _ => 1,
+          Finset.Ioc ⌊c1 * Ll x⌋₊ (⌈c2 * Ll x⌉₊ - 1)⟩ : DP) := by
+        simp only [longDP]
+        rw [lfm_ioo_eq _ _ hb1]
+      have hp4 : pnorm (longDP c1 c2 (Ll x)) c 4 ^ 4 ≤
+          16 * |K| * ((1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) *
+            ((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) := by
+        have hmain := Reflection425.interval_pnorm_fourth_le ⌊c1 * Ll x⌋₊
+          (⌈c2 * Ll x⌉₊ - 1) (Nat.le_sub_one_of_lt hlt) c
+        rw [hIoT]
+        refine hmain.trans ?_
+        have h2 : pnorm (⟨fun _ => 1, Finset.Icc 1 (⌈c2 * Ll x⌉₊ - 1)⟩ : DP) c 4 ^ 4 +
+            pnorm (⟨fun _ => 1, Finset.Icc 1 ⌊c1 * Ll x⌋₊⟩ : DP) c 4 ^ 4 ≤
+            |K| * (c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+              ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+              (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)) +
+            |K| * (c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+              ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+              (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)) := by
+          refine add_le_add ?_ ?_
+          · exact (hIcc _ hb1le).trans (mul_le_mul_of_nonneg_left hmono_b (abs_nonneg K))
+          · exact (hIcc _ hax).trans (mul_le_mul_of_nonneg_left hmono_a (abs_nonneg K))
+        refine (mul_le_mul_of_nonneg_left h2 (by norm_num)).trans ?_
+        calc 8 * (|K| * (c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+                ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+                (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)) +
+               |K| * (c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+                ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+                (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)))
+            = 16 * |K| * (c.q * c.T * L x ^ B + L x ^ 4 * (c.S.card : ℝ) *
+                ((c.q : ℝ) ^ 2 / c.T ^ 2 + (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 / c.T ^ 4) +
+                (⌈c2 * Ll x⌉₊ : ℝ) ^ 2 * (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)) := by ring
+          _ ≤ 16 * |K| * ((1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) *
+                ((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8)) :=
+              mul_le_mul_of_nonneg_left hRb (by positivity)
+      -- the fourth root
+      have hp0 : 0 ≤ pnorm (longDP c1 c2 (Ll x)) c 4 :=
+        Real.rpow_nonneg (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _) _
+      have hfin : pnorm (longDP c1 c2 (Ll x)) c 4 ≤
+          (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2)) ^ (1 / 4 : ℝ) *
+            (L x ^ ((max B 0 + 2 * max A0 0 + 8) / 4) * ((c.q : ℝ) * c.T) ^ (1 / 4 : ℝ)) := by
+        calc pnorm (longDP c1 c2 (Ll x)) c 4
+            = (pnorm (longDP c1 c2 (Ll x)) c 4 ^ (4 : ℕ)) ^ (1 / 4 : ℝ) := by
+              rw [← Real.rpow_natCast, ← Real.rpow_mul hp0]
+              norm_num
+          _ ≤ (16 * |K| * ((1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) *
+                ((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8))) ^ (1 / 4 : ℝ) :=
+              Real.rpow_le_rpow (by positivity) hp4 (by norm_num)
+          _ = (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2) *
+                (((c.q : ℝ) * c.T) * L x ^ (max B 0 + 2 * max A0 0 + 8))) ^ (1 / 4 : ℝ) := by
+              ring_nf
+          _ = (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2)) ^ (1 / 4 : ℝ) *
+                ((((c.q : ℝ) * c.T)) ^ (1 / 4 : ℝ) *
+                  (L x ^ (max B 0 + 2 * max A0 0 + 8)) ^ (1 / 4 : ℝ)) := by
+              rw [Real.mul_rpow (by positivity) (mul_nonneg hQ0 (Real.rpow_nonneg hL0.le _)),
+                Real.mul_rpow hQ0 (Real.rpow_nonneg hL0.le _)]
+          _ = (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2)) ^ (1 / 4 : ℝ) *
+                ((((c.q : ℝ) * c.T)) ^ (1 / 4 : ℝ) *
+                  L x ^ ((max B 0 + 2 * max A0 0 + 8) * (1 / 4 : ℝ))) := by
+              rw [← Real.rpow_mul hL0.le]
+          _ = (16 * |K| * (1 + 3 * (1 + (c2 + 1) ^ 2) + 48 * (c2 + 1) ^ 2)) ^ (1 / 4 : ℝ) *
+                (L x ^ ((max B 0 + 2 * max A0 0 + 8) / 4) * ((c.q : ℝ) * c.T) ^ (1 / 4 : ℝ)) := by
+              rw [show (max B 0 + 2 * max A0 0 + 8) * (1 / 4 : ℝ) =
+                (max B 0 + 2 * max A0 0 + 8) / 4 by ring]
+              ring
+      exact hfin
 
 private lemma expo_A1 : (2:ℝ)^(1/2:ℝ) * 2^(1/4:ℝ) ≤ 2 := by
   have h1 : (2:ℝ)^(1/2:ℝ) * 2^(1/4:ℝ) = 2^(3/4:ℝ) := by
