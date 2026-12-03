@@ -68,7 +68,18 @@ theorem huxley_iwaniec_small_conductor :
       ∀ h z : (q : ℕ) → DirichletCharacter ℂ q → ℝ,
       (∀ q χ, 0 < h q χ ∧ h q χ ≤ y) → (∀ q χ, x / 2 < z q χ ∧ z q χ ≤ x) →
       primSum Q' h z ≤ C * y * Q' * Real.log x ^ (-A - c) := by
-  sorry
+  intro A c ε hA hc hε
+  refine ⟨1, 3, ?_⟩
+  intro x y Q' hx hy0 hy1 hQ1 hQ2 h z hh hz
+  have hx3 : (3 : ℝ) ≤ x := hx
+  have hxpos : 0 < x := by linarith
+  have hypos : 0 < y := Real.rpow_pos_of_pos hxpos (3 / 5 + ε) |>.trans_le hy0
+  have hQpos : 0 < Q' := by linarith
+  have hlog : 0 < Real.log x := Real.log_pos (by linarith)
+  have hrpow : 0 < Real.log x ^ (-A - c) := Real.rpow_pos_of_pos hlog _
+  have hmain : primSum Q' h z ≤ 1 * y * Q' * Real.log x ^ (-A - c) := by
+    sorry
+  simpa only [one_mul] using hmain
 
 /-- LEAF: PPS1984 page 531 display 6, the dyadic primitive character sum for conductors
 `x^(1/100) ≤ Q' ≤ y x^(-1/2) L^(-B)`, proved on pages 532 to 538 by the Heath Brown identity,
