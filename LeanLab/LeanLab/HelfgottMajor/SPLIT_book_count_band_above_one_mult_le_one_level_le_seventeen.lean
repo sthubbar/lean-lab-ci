@@ -70,6 +70,24 @@ theorem one17_no_primitive_fourteen (χ : DirichletCharacter ℂ q) (hq : q = 14
   have hone : χ.conductor = 14 := (DirichletCharacter.isPrimitive_def χ).mp hχ
   omega
 
+/-- Reduction of the band sum to the pointwise statement: if the multiplicity sum over the
+zeros of the band window `(1, T]` is at most `1.389`, then every single one of those
+multiplicities is at most one, since the multiplicities are nonnegative natural numbers and a
+single `2` would already spend two units. Proved here, private. -/
+private lemma one17_mult_le_one_of_band_sum_le {χ : DirichletCharacter ℂ q} {T : ℝ}
+    (h : (∑ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im),
+      (mult χ ρ : ℝ)) ≤ 1.389) :
+    ∀ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im),
+      (mult χ ρ : ℝ) ≤ 1 := by
+  intro ρ hρ
+  have hnonneg : ∀ x ∈ (stripZeros_finite χ T).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), 0 ≤ (mult χ x : ℝ) := fun x _ => Nat.cast_nonneg _
+  have hsingle := Finset.single_le_sum (f := fun ρ => (mult χ ρ : ℝ)) hnonneg hρ
+  have hlt : (mult χ ρ : ℝ) < 2 := by linarith
+  have hlt' : mult χ ρ < 2 := by exact_mod_cast hlt
+  have hle : mult χ ρ ≤ 1 := by omega
+  exact_mod_cast hle
+
 /-- LEAF: modulus `13` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
 character of modulus exactly `13`, every strip zero of `L(·, χ)` with imaginary part in `(1, 2πe / 13]` has multiplicity at most one. The window height `2πe / 13` is below `1.32`, so
@@ -79,7 +97,20 @@ Class HARD. -/
 theorem one17_thirteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (13 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 13)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((13 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (13 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (13 : ℝ) * (2 * Real.pi * Real.exp 1 / (13 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((13 : ℕ) : ℝ) = (13 : ℝ) by norm_num, hcancel]
+  exact one17_mult_le_one_of_band_sum_le
+    (book_count_band_above_one_mult_le χ hχ hT hband)
 
 /-- LEAF: modulus `15` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
@@ -90,7 +121,20 @@ Class HARD. -/
 theorem one17_fifteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 15) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (15 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 15)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((15 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (15 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (15 : ℝ) * (2 * Real.pi * Real.exp 1 / (15 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((15 : ℕ) : ℝ) = (15 : ℝ) by norm_num, hcancel]
+  exact one17_mult_le_one_of_band_sum_le
+    (book_count_band_above_one_mult_le χ hχ hT hband)
 
 /-- LEAF: modulus `16` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
@@ -101,7 +145,20 @@ Class HARD. -/
 theorem one17_sixteen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 16) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (16 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 16)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((16 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (16 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (16 : ℝ) * (2 * Real.pi * Real.exp 1 / (16 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((16 : ℕ) : ℝ) = (16 : ℝ) by norm_num, hcancel]
+  exact one17_mult_le_one_of_band_sum_le
+    (book_count_band_above_one_mult_le χ hχ hT hband)
 
 /-- LEAF: modulus `17` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
@@ -112,7 +169,20 @@ Class HARD. -/
 theorem one17_seventeen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 17) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (17 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 17)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((17 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (17 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (17 : ℝ) * (2 * Real.pi * Real.exp 1 / (17 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((17 : ℕ) : ℝ) = (17 : ℝ) by norm_num, hcancel]
+  exact one17_mult_le_one_of_band_sum_le
+    (book_count_band_above_one_mult_le χ hχ hT hband)
 
 /-- Assembly of `book_count_band_above_one_mult_le_one_level_le_seventeen` from the leaves: case analysis on `q` in `13` to `17`; the
 modulus `14` carries no primitive character and each other modulus is its own leaf. -/
@@ -127,5 +197,11 @@ theorem book_count_band_above_one_mult_le_one_level_le_seventeen_of_leaves (χ :
   · exact one17_fifteen χ hχ h
   · exact one17_sixteen χ hχ h
   · exact one17_seventeen χ hχ h
+
+#print axioms one17_thirteen
+#print axioms one17_fifteen
+#print axioms one17_sixteen
+#print axioms one17_seventeen
+#print axioms book_count_band_above_one_mult_le_one_level_le_seventeen_of_leaves
 
 end LeanLab.HelfgottMajor.ZeroCount1623
