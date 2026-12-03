@@ -207,6 +207,173 @@ theorem leaf_long_fourth_moment :
       pnorm (longDP c1 c2 (Ll x)) c 4 ≤ K * (L x ^ B' * (c.q * c.T) ^ (1 / 4 : ℝ)) := by
   sorry
 
+private lemma expo_A1 : (2:ℝ)^(1/2:ℝ) * 2^(1/4:ℝ) ≤ 2 := by
+  have h1 : (2:ℝ)^(1/2:ℝ) * 2^(1/4:ℝ) = 2^(3/4:ℝ) := by
+    rw [← Real.rpow_add (by norm_num : (0:ℝ) < 2)]
+    norm_num
+  rw [h1]
+  calc (2:ℝ)^(3/4:ℝ) ≤ 2^(1:ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+    _ = 2 := Real.rpow_one 2
+
+private lemma expo_prod_bound {ε A0 : ℝ} (hε : 0 < ε)
+    {QQ MM NN SM SN Lx x : ℝ}
+    (hx1 : 1 ≤ x) (hx0 : 0 < x) (hL0 : 0 < Lx)
+    (hQ0 : 0 ≤ QQ) (hSM0 : 0 ≤ SM) (hSN0 : 0 ≤ SN)
+    (hQQ : QQ ≤ Lx ^ max A0 0 * x ^ (0.45 - 2 * ε / 3))
+    (hMM0 : 0 ≤ MM) (hNN0 : 0 ≤ NN)
+    (hMM45 : x ^ (0.45 : ℝ) ≤ MM)
+    (hNN45 : x ^ (0.45 : ℝ) ≤ NN ^ 2)
+    (hMN : MM * NN ≤ x ^ (0.775 + ε / 8))
+    (hSM : QQ + SM ≤ 2 * Lx ^ max A0 0 * MM)
+    (hSN : QQ + SN ≤ 2 * Lx ^ max A0 0 * NN ^ 2) :
+    (QQ + SM) ^ (1 / 2 : ℝ) * (QQ + SN) ^ (1 / 4 : ℝ) * QQ ^ (1 / 4 : ℝ) ≤
+      2 * Lx ^ max A0 0 * x ^ (1 / 2 - 5 * ε / 48) := by
+  have hLp : 0 ≤ Lx ^ max A0 0 := Real.rpow_nonneg hL0.le _
+  have hSM0' : 0 ≤ QQ + SM := by linarith
+  have hSN0' : 0 ≤ QQ + SN := by linarith
+  have f1 : (QQ + SM) ^ (1/2:ℝ) ≤ 2^(1/2:ℝ) * Lx ^ (max A0 0 * (1/2)) * MM ^ (1/2:ℝ) := by
+    have h := Real.rpow_le_rpow hSM0' hSM (by norm_num : (0:ℝ) ≤ 1/2)
+    refine h.trans (le_of_eq ?_)
+    rw [show 2 * Lx ^ max A0 0 * MM = 2 * (Lx ^ max A0 0 * MM) by ring]
+    rw [Real.mul_rpow (by norm_num) (mul_nonneg hLp hMM0),
+        Real.mul_rpow hLp hMM0, ← Real.rpow_mul hL0.le]
+    ring
+  have f2 : (QQ + SN) ^ (1/4:ℝ) ≤ 2^(1/4:ℝ) * Lx ^ (max A0 0 * (1/4)) * NN ^ (1/2:ℝ) := by
+    have h := Real.rpow_le_rpow hSN0' hSN (by norm_num : (0:ℝ) ≤ 1/4)
+    refine h.trans (le_of_eq ?_)
+    rw [show 2 * Lx ^ max A0 0 * NN ^ 2 = 2 * (Lx ^ max A0 0 * NN ^ 2) by ring]
+    rw [Real.mul_rpow (by norm_num) (mul_nonneg hLp (sq_nonneg NN)),
+        Real.mul_rpow hLp (sq_nonneg NN), ← Real.rpow_mul hL0.le,
+        ← Real.rpow_natCast NN 2, ← Real.rpow_mul hNN0]
+    ring
+  have f3 : QQ ^ (1/4:ℝ) ≤ Lx ^ (max A0 0 * (1/4)) * x ^ ((0.45 - 2*ε/3) * (1/4)) := by
+    have h := Real.rpow_le_rpow hQ0 hQQ (by norm_num : (0:ℝ) ≤ 1/4)
+    refine h.trans (le_of_eq ?_)
+    rw [Real.mul_rpow hLp (Real.rpow_nonneg hx0.le _), ← Real.rpow_mul hL0.le,
+      ← Real.rpow_mul hx0.le]
+  have ha1 : 0 ≤ 2^(1/2:ℝ) * Lx ^ (max A0 0 * (1/2)) * MM ^ (1/2:ℝ) :=
+    mul_nonneg (mul_nonneg (Real.rpow_nonneg (by norm_num) _) (Real.rpow_nonneg hL0.le _))
+      (Real.rpow_nonneg hMM0 _)
+  have ha2 : 0 ≤ 2^(1/4:ℝ) * Lx ^ (max A0 0 * (1/4)) * NN ^ (1/2:ℝ) :=
+    mul_nonneg (mul_nonneg (Real.rpow_nonneg (by norm_num) _) (Real.rpow_nonneg hL0.le _))
+      (Real.rpow_nonneg hNN0 _)
+  have ha3 : 0 ≤ Lx ^ (max A0 0 * (1/4)) * x ^ ((0.45 - 2*ε/3) * (1/4)) :=
+    mul_nonneg (Real.rpow_nonneg hL0.le _) (Real.rpow_nonneg hx0.le _)
+  have step1 : (QQ + SM) ^ (1 / 2 : ℝ) * (QQ + SN) ^ (1 / 4 : ℝ) * QQ ^ (1 / 4 : ℝ) ≤
+      (2^(1/2:ℝ) * Lx ^ (max A0 0 * (1/2)) * MM ^ (1/2:ℝ)) *
+      (2^(1/4:ℝ) * Lx ^ (max A0 0 * (1/4)) * NN ^ (1/2:ℝ)) *
+      (Lx ^ (max A0 0 * (1/4)) * x ^ ((0.45 - 2*ε/3) * (1/4))) :=
+    mul_le_mul (mul_le_mul f1 f2 (Real.rpow_nonneg hSN0' _) ha1) f3
+      (Real.rpow_nonneg hQ0 _) (mul_nonneg ha1 ha2)
+  have eA : (2^(1/2:ℝ) * Lx ^ (max A0 0 * (1/2)) * MM ^ (1/2:ℝ)) *
+      (2^(1/4:ℝ) * Lx ^ (max A0 0 * (1/4)) * NN ^ (1/2:ℝ)) *
+      (Lx ^ (max A0 0 * (1/4)) * x ^ ((0.45 - 2*ε/3) * (1/4))) =
+      (2^(1/2:ℝ) * 2^(1/4:ℝ)) * (Lx ^ (max A0 0 * (1/2)) * Lx ^ (max A0 0 * (1/4)) *
+        Lx ^ (max A0 0 * (1/4))) * (MM ^ (1/2:ℝ) * NN ^ (1/2:ℝ)) *
+        x ^ ((0.45 - 2*ε/3) * (1/4)) := by ring
+  have e2 : Lx ^ (max A0 0 * (1/2)) * Lx ^ (max A0 0 * (1/4)) * Lx ^ (max A0 0 * (1/4))
+      = Lx ^ (max A0 0) := by
+    rw [← Real.rpow_add hL0, ← Real.rpow_add hL0]
+    congr 1
+    ring
+  have e3 : MM ^ (1/2:ℝ) * NN ^ (1/2:ℝ) = (MM * NN) ^ (1/2:ℝ) :=
+    (Real.mul_rpow hMM0 hNN0).symm
+  have e4 : (MM * NN) ^ (1/2:ℝ) ≤ x ^ ((0.775 + ε / 8) * (1/2)) := by
+    have h := Real.rpow_le_rpow (mul_nonneg hMM0 hNN0) hMN (by norm_num : (0:ℝ) ≤ 1/2)
+    rwa [← Real.rpow_mul hx0.le] at h
+  have e5 : x ^ ((0.775 + ε / 8) * (1/2)) * x ^ ((0.45 - 2*ε/3) * (1/4))
+      = x ^ (1 / 2 - 5 * ε / 48) := by
+    rw [← Real.rpow_add hx0]
+    congr 1
+    ring
+  have hC0 : 0 ≤ (MM * NN) ^ (1/2:ℝ) := Real.rpow_nonneg (mul_nonneg hMM0 hNN0) _
+  have hC'0 : 0 ≤ x ^ ((0.775 + ε / 8) * (1/2)) := Real.rpow_nonneg hx0.le _
+  have hX0 : 0 ≤ x ^ ((0.45 - 2*ε/3) * (1/4)) := Real.rpow_nonneg hx0.le _
+  have key : (2^(1/2:ℝ) * 2^(1/4:ℝ)) * Lx ^ max A0 0 * (MM * NN) ^ (1/2:ℝ) *
+      x ^ ((0.45 - 2*ε/3) * (1/4)) ≤ 2 * Lx ^ max A0 0 * x ^ (1 / 2 - 5 * ε / 48) := by
+    have hK0 : 0 ≤ Lx ^ max A0 0 * ((MM * NN) ^ (1/2:ℝ) * x ^ ((0.45 - 2*ε/3) * (1/4))) :=
+      mul_nonneg hLp (mul_nonneg hC0 hX0)
+    have s1 : (2^(1/2:ℝ) * 2^(1/4:ℝ)) * (Lx ^ max A0 0 * ((MM * NN) ^ (1/2:ℝ) *
+        x ^ ((0.45 - 2*ε/3) * (1/4)))) ≤
+        2 * (Lx ^ max A0 0 * ((MM * NN) ^ (1/2:ℝ) * x ^ ((0.45 - 2*ε/3) * (1/4)))) :=
+      mul_le_mul_of_nonneg_right expo_A1 hK0
+    have s2 : (MM * NN) ^ (1/2:ℝ) * x ^ ((0.45 - 2*ε/3) * (1/4)) ≤
+        x ^ ((0.775 + ε / 8) * (1/2)) * x ^ ((0.45 - 2*ε/3) * (1/4)) :=
+      mul_le_mul_of_nonneg_right e4 hX0
+    have s3 : Lx ^ max A0 0 * ((MM * NN) ^ (1/2:ℝ) * x ^ ((0.45 - 2*ε/3) * (1/4))) ≤
+        Lx ^ max A0 0 * (x ^ ((0.775 + ε / 8) * (1/2)) * x ^ ((0.45 - 2*ε/3) * (1/4))) :=
+      mul_le_mul_of_nonneg_left s2 hLp
+    have s4 := mul_le_mul_of_nonneg_left s3 (by norm_num : (0:ℝ) ≤ 2)
+    have hfin : 2 * (Lx ^ max A0 0 * (x ^ ((0.775 + ε / 8) * (1/2)) *
+        x ^ ((0.45 - 2*ε/3) * (1/4)))) = 2 * Lx ^ max A0 0 * x ^ (1 / 2 - 5 * ε / 48) := by
+      rw [e5]; ring
+    calc (2^(1/2:ℝ) * 2^(1/4:ℝ)) * Lx ^ max A0 0 * (MM * NN) ^ (1/2:ℝ) *
+          x ^ ((0.45 - 2*ε/3) * (1/4))
+        = (2^(1/2:ℝ) * 2^(1/4:ℝ)) * (Lx ^ max A0 0 * ((MM * NN) ^ (1/2:ℝ) *
+            x ^ ((0.45 - 2*ε/3) * (1/4)))) := by ring
+      _ ≤ 2 * (Lx ^ max A0 0 * ((MM * NN) ^ (1/2:ℝ) * x ^ ((0.45 - 2*ε/3) * (1/4)))) := s1
+      _ ≤ 2 * (Lx ^ max A0 0 * (x ^ ((0.775 + ε / 8) * (1/2)) *
+            x ^ ((0.45 - 2*ε/3) * (1/4)))) := s4
+      _ = 2 * Lx ^ max A0 0 * x ^ (1 / 2 - 5 * ε / 48) := hfin
+  calc (QQ + SM) ^ (1 / 2 : ℝ) * (QQ + SN) ^ (1 / 4 : ℝ) * QQ ^ (1 / 4 : ℝ)
+      ≤ (2^(1/2:ℝ) * Lx ^ (max A0 0 * (1/2)) * MM ^ (1/2:ℝ)) *
+        (2^(1/4:ℝ) * Lx ^ (max A0 0 * (1/4)) * NN ^ (1/2:ℝ)) *
+        (Lx ^ (max A0 0 * (1/4)) * x ^ ((0.45 - 2*ε/3) * (1/4))) := step1
+    _ = (2^(1/2:ℝ) * 2^(1/4:ℝ)) * (Lx ^ (max A0 0 * (1/2)) * Lx ^ (max A0 0 * (1/4)) *
+        Lx ^ (max A0 0 * (1/4))) * (MM ^ (1/2:ℝ) * NN ^ (1/2:ℝ)) *
+        x ^ ((0.45 - 2*ε/3) * (1/4)) := eA
+    _ = (2^(1/2:ℝ) * 2^(1/4:ℝ)) * Lx ^ max A0 0 * (MM * NN) ^ (1/2:ℝ) *
+        x ^ ((0.45 - 2*ε/3) * (1/4)) := by rw [e2, e3]
+    _ ≤ 2 * Lx ^ max A0 0 * x ^ (1 / 2 - 5 * ε / 48) := key
+
+private lemma expo_final {B1 B2 B3 A0 A s Lx x : ℝ} (hx0 : 0 < x) (hx1 : 1 ≤ x)
+    (hL0 : 0 < Lx) (hL1 : 1 ≤ Lx)
+    (hlog : Lx ^ max (B1 + B2 + B3 + max A0 0 + A) 0 ≤ x ^ s) :
+    Lx ^ (B1 + B2 + B3) * (2 * Lx ^ max A0 0 * x ^ (1 / 2 - s)) ≤
+      2 * x ^ (1 / 2 : ℝ) / Lx ^ A := by
+  set P : ℝ := B1 + B2 + B3 + max A0 0 + A with hP
+  have hPle : Lx ^ P ≤ x ^ s :=
+    le_trans (Real.rpow_le_rpow_of_exponent_le hL1 (le_max_left P 0)) hlog
+  have h1 : Lx ^ (B1 + B2 + B3) * Lx ^ max A0 0 = Lx ^ (B1 + B2 + B3 + max A0 0) :=
+    (Real.rpow_add hL0 _ _).symm
+  have hPeq : Lx ^ (B1 + B2 + B3 + max A0 0) = Lx ^ P * Lx ^ (-A) := by
+    rw [← Real.rpow_add hL0, show P + -A = B1 + B2 + B3 + max A0 0 by rw [hP]; ring]
+  have h4 : Lx ^ (B1 + B2 + B3 + max A0 0) ≤ x ^ s * Lx ^ (-A) := by
+    rw [hPeq]
+    exact mul_le_mul_of_nonneg_right hPle (Real.rpow_pos_of_pos hL0 _).le
+  have hxhalf : x ^ s * x ^ (1 / 2 - s) = x ^ (1 / 2 : ℝ) := by
+    rw [← Real.rpow_add hx0, show s + (1 / 2 - s) = 1 / 2 by ring]
+  have h5 : Lx ^ (B1 + B2 + B3 + max A0 0) * x ^ (1 / 2 - s) ≤ Lx ^ (-A) * x ^ (1 / 2 : ℝ) := by
+    refine le_trans (mul_le_mul_of_nonneg_right h4 (Real.rpow_nonneg hx0.le _)) (le_of_eq ?_)
+    calc (x ^ s * Lx ^ (-A)) * x ^ (1 / 2 - s)
+        = Lx ^ (-A) * (x ^ s * x ^ (1 / 2 - s)) := by ring
+      _ = Lx ^ (-A) * x ^ (1 / 2 : ℝ) := by rw [hxhalf]
+  have hneg : Lx ^ (-A) = (Lx ^ A)⁻¹ := Real.rpow_neg hL0.le A
+  calc Lx ^ (B1 + B2 + B3) * (2 * Lx ^ max A0 0 * x ^ (1 / 2 - s))
+      = 2 * (Lx ^ (B1 + B2 + B3) * Lx ^ max A0 0) * x ^ (1 / 2 - s) := by ring
+    _ = 2 * Lx ^ (B1 + B2 + B3 + max A0 0) * x ^ (1 / 2 - s) := by rw [h1]
+    _ = 2 * (Lx ^ (B1 + B2 + B3 + max A0 0) * x ^ (1 / 2 - s)) := by ring
+    _ ≤ 2 * (Lx ^ (-A) * x ^ (1 / 2 : ℝ)) := by
+        exact mul_le_mul_of_nonneg_left h5 (by norm_num)
+    _ = 2 * x ^ (1 / 2 : ℝ) / Lx ^ A := by
+        rw [hneg, div_eq_mul_inv]
+        ring
+
+private lemma expo_scale {B1 B2 B3 A0 A s Lx x f1 f2 f3 : ℝ}
+    (hx0 : 0 < x) (hx1 : 1 ≤ x) (hL0 : 0 < Lx) (hL1 : 1 ≤ Lx)
+    (hlog : Lx ^ max (B1 + B2 + B3 + max A0 0 + A) 0 ≤ x ^ s)
+    (hb : f1 * f2 * f3 ≤ 2 * Lx ^ max A0 0 * x ^ (1 / 2 - s)) :
+    (Lx ^ B1 * f1) * (Lx ^ B2 * f2) * (Lx ^ B3 * f3) ≤ 2 * x ^ (1 / 2 : ℝ) / Lx ^ A := by
+  have hsum : Lx ^ B1 * Lx ^ B2 * Lx ^ B3 = Lx ^ (B1 + B2 + B3) := by
+    rw [← Real.rpow_add hL0, ← Real.rpow_add hL0]
+  calc (Lx ^ B1 * f1) * (Lx ^ B2 * f2) * (Lx ^ B3 * f3)
+      = f1 * f2 * f3 * (Lx ^ B1 * Lx ^ B2 * Lx ^ B3) := by ring
+    _ = f1 * f2 * f3 * Lx ^ (B1 + B2 + B3) := by rw [hsum]
+    _ ≤ (2 * Lx ^ max A0 0 * x ^ (1 / 2 - s)) * Lx ^ (B1 + B2 + B3) :=
+        mul_le_mul_of_nonneg_right hb (Real.rpow_nonneg hL0.le _)
+    _ = Lx ^ (B1 + B2 + B3) * (2 * Lx ^ max A0 0 * x ^ (1 / 2 - s)) := by ring
+    _ ≤ 2 * x ^ (1 / 2 : ℝ) / Lx ^ A := expo_final hx0 hx1 hL0 hL1 hlog
+
 /-- LEAF: page 24, the exponent count under (3.38). MEDIUM.
 (qT + M)^(1/2) (qT + N^2)^(1/4) << L^c max(M, x^0.45)^(1/2) max(N, x^0.225)^(1/2)
 <= L^c x^(0.3875 + eps/16) by (3.38), and (qT)^(1/4) <= L^c x^(0.1125 - eps/6) by T <= T1, so
@@ -221,7 +388,114 @@ theorem leaf_338_exponent :
       (L x ^ B1 * (c.q * c.T + max (Ml x) 0) ^ (1 / 2 : ℝ)) *
         (L x ^ B2 * (c.q * c.T + max (Nl x) 0 ^ 2) ^ (1 / 4 : ℝ)) *
         (L x ^ B3 * (c.q * c.T) ^ (1 / 4 : ℝ)) ≤ C * x ^ (1 / 2 : ℝ) / L x ^ A := by
-  sorry
+  intro ε hε hε0 A0 Ml Nl 𝒮 hcase h338 B1 B2 B3 A hA
+  have hs : 0 < 5 * ε / 48 := by linarith
+  have hlo : Asymptotics.IsLittleO Filter.atTop
+      (fun x : ℝ => Real.log x ^ max (B1 + B2 + B3 + max A0 0 + A) 0)
+      (fun x : ℝ => x ^ (5 * ε / 48)) :=
+    isLittleO_log_rpow_rpow_atTop _ hs
+  have hev : ∀ᶠ x : ℝ in Filter.atTop,
+      Real.log x ^ max (B1 + B2 + B3 + max A0 0 + A) 0 ≤ x ^ (5 * ε / 48) := by
+    have h := hlo.bound (c := 1) one_pos
+    filter_upwards [h, Filter.eventually_ge_atTop (1 : ℝ)] with x hx hx1
+    rw [Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg (Real.rpow_nonneg (Real.log_nonneg hx1) _),
+      abs_of_nonneg (Real.rpow_nonneg (by linarith : (0:ℝ) ≤ x) _), one_mul] at hx
+    exact hx
+  obtain ⟨Xlog, hXlog⟩ := Filter.eventually_atTop.1 hev
+  refine ⟨2, max Xlog (max 1 (Real.exp 1)), by norm_num, ?_⟩
+  intro x hx c hc
+  have hX0 : Xlog ≤ x := le_trans (le_max_left _ _) hx
+  have hx1 : 1 ≤ x :=
+    le_trans (le_trans (le_max_left 1 (Real.exp 1)) (le_max_right Xlog (max 1 (Real.exp 1)))) hx
+  have hxe : Real.exp 1 ≤ x :=
+    le_trans (le_trans (le_max_right 1 (Real.exp 1)) (le_max_right Xlog (max 1 (Real.exp 1)))) hx
+  have hx0 : 0 < x := by linarith
+  have hlogx : Real.log x ^ max (B1 + B2 + B3 + max A0 0 + A) 0 ≤ x ^ (5 * ε / 48) :=
+    hXlog x hX0
+  have hL1 : 1 ≤ L x := by
+    have h := (Real.le_log_iff_exp_le hx0).2 hxe
+    simpa [L] using h
+  have hL0 : 0 < L x := by linarith
+  have hLnn : 0 ≤ L x := hL0.le
+  -- standing ranges
+  have hstd := (hcase x c hc).1
+  have hqA : (c.q : ℝ) ≤ L x ^ A0 := (hcase x c hc).2.1
+  have hTa : c.T ≤ x ^ (0.45 - 2 * ε / 3) := by
+    have h := (hcase x c hc).2.2
+    simpa [T1] using h
+  have hq1 : (1 : ℝ) ≤ (c.q : ℝ) := by
+    have h := hstd.2.1
+    exact_mod_cast h
+  have hq0 : (0 : ℝ) ≤ (c.q : ℝ) := Nat.cast_nonneg _
+  have hT2 : 2 < c.T := hstd.2.2.2.1
+  have hT0 : 0 < c.T := by linarith
+  have hTnn : 0 ≤ c.T := hT0.le
+  have hQ0 : 0 ≤ (c.q : ℝ) * c.T := mul_nonneg hq0 hTnn
+  -- bound on qT
+  have hQA : (c.q : ℝ) * c.T ≤ L x ^ A0 * x ^ (0.45 - 2 * ε / 3) :=
+    mul_le_mul hqA hTa hTnn (Real.rpow_nonneg hLnn A0)
+  have hQQ : (c.q : ℝ) * c.T ≤ L x ^ max A0 0 * x ^ (0.45 - 2 * ε / 3) := by
+    have h1 : L x ^ A0 ≤ L x ^ max A0 0 :=
+      Real.rpow_le_rpow_of_exponent_le hL1 (le_max_left _ _)
+    have h2 := mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg hx0.le (0.45 - 2 * ε / 3))
+    linarith
+  -- the two lengths
+  have hp45 : 0 < x ^ (0.45 : ℝ) := Real.rpow_pos_of_pos hx0 _
+  have hp225 : 0 < x ^ (0.225 : ℝ) := Real.rpow_pos_of_pos hx0 _
+  have hMM0 : 0 ≤ max (Ml x) (x ^ (0.45 : ℝ)) := le_trans hp45.le (le_max_right _ _)
+  have hNN0 : 0 ≤ max (Nl x) (x ^ (0.225 : ℝ)) := le_trans hp225.le (le_max_right _ _)
+  have hMM45 : x ^ (0.45 : ℝ) ≤ max (Ml x) (x ^ (0.45 : ℝ)) := le_max_right _ _
+  have hsq45 : (x ^ (0.225 : ℝ)) ^ 2 = x ^ (0.45 : ℝ) := by
+    rw [← Real.rpow_natCast (x ^ (0.225 : ℝ)) 2, ← Real.rpow_mul hx0.le]
+    norm_num
+  have hNN45 : x ^ (0.45 : ℝ) ≤ (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by
+    rw [← hsq45]
+    exact pow_le_pow_left₀ hp225.le (le_max_right _ _) 2
+  have hMN : max (Ml x) (x ^ (0.45 : ℝ)) * max (Nl x) (x ^ (0.225 : ℝ)) ≤ x ^ (0.775 + ε / 8) :=
+    h338 x c hc
+  -- the (3.38) consequence for the two maxima
+  have hxshift : x ^ (0.45 - 2 * ε / 3) ≤ max (Ml x) (x ^ (0.45 : ℝ)) :=
+    le_trans (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)) hMM45
+  have hQQM : (c.q : ℝ) * c.T ≤ L x ^ max A0 0 * max (Ml x) (x ^ (0.45 : ℝ)) :=
+    le_trans hQQ (mul_le_mul_of_nonneg_left hxshift (Real.rpow_nonneg hLnn _))
+  have hSM : (c.q : ℝ) * c.T + max (Ml x) 0 ≤
+      2 * L x ^ max A0 0 * max (Ml x) (x ^ (0.45 : ℝ)) := by
+    have hmaxM : max (Ml x) 0 ≤ max (Ml x) (x ^ (0.45 : ℝ)) :=
+      max_le (le_max_left _ _) hMM0
+    have hLm1 : 1 ≤ L x ^ max A0 0 := Real.one_le_rpow hL1 (le_max_right _ _)
+    calc (c.q : ℝ) * c.T + max (Ml x) 0
+        ≤ L x ^ max A0 0 * max (Ml x) (x ^ (0.45 : ℝ)) + max (Ml x) (x ^ (0.45 : ℝ)) := by
+          linarith
+      _ = (L x ^ max A0 0 + 1) * max (Ml x) (x ^ (0.45 : ℝ)) := by ring
+      _ ≤ (2 * L x ^ max A0 0) * max (Ml x) (x ^ (0.45 : ℝ)) := by
+          apply mul_le_mul_of_nonneg_right _ hMM0
+          linarith
+      _ = 2 * L x ^ max A0 0 * max (Ml x) (x ^ (0.45 : ℝ)) := by ring
+  have hQQN : (c.q : ℝ) * c.T ≤ L x ^ max A0 0 * (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by
+    have h1 : x ^ (0.45 - 2 * ε / 3) ≤ x ^ (0.45 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+    have h2 : x ^ (0.45 : ℝ) ≤ (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := hNN45
+    exact le_trans hQQ (mul_le_mul_of_nonneg_left (le_trans h1 h2) (Real.rpow_nonneg hLnn _))
+  have hSN : (c.q : ℝ) * c.T + max (Nl x) 0 ^ 2 ≤
+      2 * L x ^ max A0 0 * (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by
+    have hmaxN : max (Nl x) 0 ^ 2 ≤ (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 :=
+      pow_le_pow_left₀ (le_max_right _ _) (max_le (le_max_left _ _) hNN0) 2
+    have hLm1 : 1 ≤ L x ^ max A0 0 := Real.one_le_rpow hL1 (le_max_right _ _)
+    calc (c.q : ℝ) * c.T + max (Nl x) 0 ^ 2
+        ≤ L x ^ max A0 0 * (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 +
+            (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by linarith
+      _ = (L x ^ max A0 0 + 1) * (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by ring
+      _ ≤ (2 * L x ^ max A0 0) * (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by
+          apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+          linarith
+      _ = 2 * L x ^ max A0 0 * (max (Nl x) (x ^ (0.225 : ℝ))) ^ 2 := by ring
+  -- the product bound
+  have hprov := expo_prod_bound (ε := ε) (A0 := A0) (QQ := (c.q : ℝ) * c.T)
+    (MM := max (Ml x) (x ^ (0.45 : ℝ))) (NN := max (Nl x) (x ^ (0.225 : ℝ)))
+    (SM := max (Ml x) 0) (SN := max (Nl x) 0 ^ 2) (Lx := L x) (x := x)
+    hε hx1 hx0 hL0 hQ0 (le_max_right _ _) (sq_nonneg _) hQQ hMM0 hNN0 hMM45 hNN45 hMN hSM hSN
+  exact expo_scale hx0 hx1 hL0 hL1 hlogx hprov
 
 /-- `lemma10_small_L_338`, verbatim. CONDITIONAL ON `leaf_338_mean_M`, `leaf_338_fourth_N`,
 `leaf_long_fourth_moment` and `leaf_338_exponent`; `leaf_338_holder` is proved. -/

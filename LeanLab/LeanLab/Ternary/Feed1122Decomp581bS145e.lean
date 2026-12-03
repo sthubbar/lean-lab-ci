@@ -84,6 +84,198 @@ noncomputable def s145e_leastPrimeMain (x : ℝ) (p : ℕ × ℕ × ℕ) : ℝ :
     Real.log x / ((tripleProduct p : ℝ) * q * Real.log q) *
       Task571.buchstabModel (Real.log (x / ((tripleProduct p : ℝ) * q)) / Real.log q)
 
+/-! CNTHELP-START ### Exact reduction of the composite rough cofactor count
+
+The weight on the cofactor is the indicator of a composite cofactor whose least
+prime factor is at least `p one`, so the counting leaf is a statement about
+`p one` rough composites in the window and nothing else. -/
+
+/-- The cofactor weight is the indicator of a composite cofactor with least prime
+factor at least `p one`: the cofactor over the least prime factor has all its
+prime factors at least the least prime factor, so the rough indicator is one. -/
+private theorem s145e_rough_weight {m p1 : ℕ} (hp1 : p1.Prime) :
+    (if m.Prime then 0 else
+        if (p1 : ℝ) ≤ (m.minFac : ℝ) then
+          Task361.roughIndicator (m / m.minFac) (m.minFac : ℝ) else 0) =
+      (if (¬ m.Prime ∧ p1 ≤ m.minFac) then 1 else 0) := by
+  classical
+  by_cases hmp : m.Prime
+  · rw [if_pos hmp]
+    simp [hmp]
+  · rw [if_neg hmp]
+    by_cases hle : (p1 : ℝ) ≤ (m.minFac : ℝ)
+    · have hle' : p1 ≤ m.minFac := by exact_mod_cast hle
+      rw [if_pos hle]
+      have hiff : (¬ m.Prime ∧ p1 ≤ m.minFac) := ⟨hmp, hle'⟩
+      rw [if_pos hiff]
+      by_cases hm1 : m = 1
+      · subst hm1
+        rw [Nat.minFac_one] at hle'
+        have h2 := hp1.two_le
+        omega
+      · have hq : m.minFac.Prime := Nat.minFac_prime hm1
+        rw [Task361.roughIndicator, if_pos]
+        intro p hpp hplt hpdvd
+        have hdm : p ∣ m := by
+          have h1 : m = m.minFac * (m / m.minFac) :=
+            (Nat.mul_div_cancel' (Nat.minFac_dvd m)).symm
+          rw [h1]
+          exact dvd_mul_of_dvd_right hpdvd m.minFac
+        have hle2 : m.minFac ≤ p := Nat.minFac_le_of_dvd hpp.two_le hdm
+        have hcast : (m.minFac : ℝ) ≤ (p : ℝ) := by exact_mod_cast hle2
+        linarith
+    · rw [if_neg hle]
+      rw [if_neg (fun h => hle (by exact_mod_cast h.2))]
+
+/-- Reindexing the window sum along the multiples of the modulus: the sum over
+the integers of the window with the divisibility test is the sum over the
+rescaled window without it. -/
+private theorem s145e_reindex {x : ℝ} (hx : 1 < x) {d : ℕ} (hd : 0 < d)
+    (a b : ℝ) (f : ℕ → ℝ) :
+    (∑ n ∈ ints x (x + Task379.referenceLength x),
+        if d ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then f (n / d) else 0) =
+      ∑ m ∈ ints (x / d) ((x + Task379.referenceLength x) / d),
+        if a < (d : ℝ) * m ∧ (d : ℝ) * m < b then f m else 0 := by
+  classical
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
+  have hx0 : 0 < x := by linarith
+  have hL : 0 ≤ Task379.referenceLength x := by
+    unfold Task379.referenceLength; positivity
+  have hmem : ∀ m : ℕ, m ∈ ints (x / d) ((x + Task379.referenceLength x) / d) ↔
+      d * m ∈ ints x (x + Task379.referenceLength x) := by
+    intro m
+    rw [s145r_mem_ints (by positivity), s145r_mem_ints (by positivity), div_le_iff₀ hdR,
+      le_div_iff₀ hdR]
+    push_cast
+    constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+  symm
+  refine Finset.sum_bij_ne_zero (fun m _ _ => d * m) ?_ ?_ ?_ ?_
+  · intro m hm _
+    exact (hmem m).mp hm
+  · intro m₁ _ _ m₂ _ _ h
+    exact Nat.eq_of_mul_eq_mul_left hd h
+  · intro n hn hne
+    have hdn : d ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b := by
+      by_contra hc
+      exact hne (if_neg hc)
+    obtain ⟨k, rfl⟩ := hdn.1
+    have hdk : ((d * k : ℕ) : ℝ) = (d : ℝ) * k := by push_cast; ring
+    have hq : a < (d : ℝ) * k ∧ (d : ℝ) * k < b := by
+      constructor
+      · rw [← hdk]; exact hdn.2.1
+      · rw [← hdk]; exact hdn.2.2
+    refine ⟨k, (hmem k).mpr hn, ?_, rfl⟩
+    intro hfk
+    refine hne ?_
+    by_cases hc2 : (d ∣ d * k ∧ a < ((d * k : ℕ) : ℝ) ∧ ((d * k : ℕ) : ℝ) < b)
+    · rw [if_pos hc2, Nat.mul_div_cancel_left k hd]
+      rw [if_pos hq] at hfk
+      exact hfk
+    · rw [if_neg hc2]
+  · intro m hm _
+    have hdm : ((d * m : ℕ) : ℝ) = (d : ℝ) * m := by push_cast; ring
+    rw [Nat.mul_div_cancel_left m hd]
+    by_cases hq : a < (d : ℝ) * m ∧ (d : ℝ) * m < b
+    · rw [if_pos hq, if_pos ⟨dvd_mul_right d m, by rw [hdm]; exact hq.1,
+        by rw [hdm]; exact hq.2⟩]
+    · rw [if_neg hq, if_neg (fun h => hq ⟨by rw [← hdm]; exact h.2.1,
+        by rw [← hdm]; exact h.2.2⟩)]
+
+/-- The window sum of the composite rough cofactor weight is the number of
+`p one` rough composite multiples of the modulus in the window. -/
+private theorem s145e_leaf_count {x : ℝ} (hx : 1 < x) {p : ℕ × ℕ × ℕ}
+    (hp : p ∈ primeTriples x) (a b : ℝ) :
+    (∑ n ∈ ints x (x + Task379.referenceLength x),
+        if tripleProduct p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+          (if (n / tripleProduct p).Prime then 0 else
+            if (p.1 : ℝ) ≤ ((n / tripleProduct p).minFac : ℝ) then
+              Task361.roughIndicator ((n / tripleProduct p) / (n / tripleProduct p).minFac)
+                ((n / tripleProduct p).minFac) else 0) else 0) =
+      (((ints (x / tripleProduct p)
+          ((x + Task379.referenceLength x) / tripleProduct p)).filter
+        (fun m : ℕ => ¬ m.Prime ∧ p.1 ≤ m.minFac ∧
+          a < (tripleProduct p : ℝ) * m ∧ (tripleProduct p : ℝ) * m < b)).card : ℝ) := by
+  classical
+  have hp1 : p.1.Prime := (mem_filter.mp hp).2.1
+  rw [s145e_reindex hx (tripleProduct_pos hp) a b
+    (fun m => if m.Prime then 0 else
+      if (p.1 : ℝ) ≤ (m.minFac : ℝ) then
+        Task361.roughIndicator (m / m.minFac) (m.minFac : ℝ) else 0)]
+  rw [Finset.card_filter, Nat.cast_sum]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  rw [s145e_rough_weight hp1]
+  by_cases hw : (¬ m.Prime ∧ p.1 ≤ m.minFac)
+  · by_cases hq : a < (tripleProduct p : ℝ) * m ∧ (tripleProduct p : ℝ) * m < b
+    · have hiff : (¬ m.Prime ∧ p.1 ≤ m.minFac ∧
+          a < (tripleProduct p : ℝ) * m ∧ (tripleProduct p : ℝ) * m < b) := by
+        refine ⟨hw.1, hw.2, ?_⟩
+        exact ⟨hq.1, hq.2⟩
+      rw [if_pos hiff, if_pos hw]
+      split_ifs <;> norm_num
+    · have hiff : ¬ (¬ m.Prime ∧ p.1 ≤ m.minFac ∧
+          a < (tripleProduct p : ℝ) * m ∧ (tripleProduct p : ℝ) * m < b) := by
+        intro h
+        exact hq ⟨h.2.2.1, h.2.2.2⟩
+      rw [if_neg hiff, if_pos hw]
+      split_ifs <;> norm_num
+  · have hiff : ¬ (¬ m.Prime ∧ p.1 ≤ m.minFac ∧
+        a < (tripleProduct p : ℝ) * m ∧ (tripleProduct p : ℝ) * m < b) := by
+      intro h
+      exact hw ⟨h.1, h.2.1⟩
+    rw [if_neg hiff, if_neg hw]
+    split_ifs <;> norm_num
+
+/-- The rough indicator is the least prime factor test at a prime level: an
+integer at least two has no prime factor below `q` exactly when its least prime
+factor is at least `q`. -/
+private theorem s145e_roughIndicator_iff {r q : ℕ} (hq : q.Prime) (hr : 2 ≤ r) :
+    Task361.roughIndicator r (q : ℝ) = 1 ↔ q ≤ r.minFac := by
+  have hrp : r.minFac.Prime := Nat.minFac_prime (by omega)
+  have hdvd : r.minFac ∣ r := Nat.minFac_dvd r
+  constructor
+  · intro h1
+    by_contra hlt
+    push_neg at hlt
+    have hcast : (r.minFac : ℝ) < (q : ℝ) := by exact_mod_cast hlt
+    have hnot : ¬ ∀ p : ℕ, p.Prime → (p : ℝ) < (q : ℝ) → ¬ p ∣ r :=
+      fun h => h r.minFac hrp hcast hdvd
+    rw [Task361.roughIndicator, if_neg hnot] at h1
+    exact zero_ne_one h1
+  · intro hle
+    rw [Task361.roughIndicator, if_pos]
+    intro p hpp hplt hpdvd
+    have hle2 : r.minFac ≤ p := Nat.minFac_le_of_dvd hpp.two_le hpdvd
+    have hcast2 : (q : ℝ) ≤ (r.minFac : ℝ) := by exact_mod_cast hle
+    have hcast3 : (r.minFac : ℝ) ≤ (p : ℝ) := by exact_mod_cast hle2
+    linarith
+
+/-- The least prime factor of a prime times a cofactor whose least prime factor is
+at least that prime is the prime itself. -/
+private theorem s145e_minFac_mul {q r : ℕ} (hq : q.Prime) (hr : 2 ≤ r) (hqr : q ≤ r.minFac) :
+    (q * r).minFac = q := by
+  have hqr1 : q * r ≠ 1 := by
+    have h1 : 1 < q := hq.one_lt
+    have h2 : 1 < r := by omega
+    nlinarith
+  refine le_antisymm (Nat.minFac_le_of_dvd hq.two_le (dvd_mul_right q r)) ?_
+  have hp : (q * r).minFac.Prime := Nat.minFac_prime hqr1
+  rcases hp.dvd_mul.mp (Nat.minFac_dvd (q * r)) with h | h
+  · have heq : q = (q * r).minFac := (hq.dvd_iff_eq hp.ne_one).mp h
+    exact le_of_eq heq
+  · have hle : r.minFac ≤ (q * r).minFac := Nat.minFac_le_of_dvd hp.two_le h
+    omega
+
+/-! CNTHELP-END -/
+
+
+
+
+
+
+
+
+
+
 /-- LEAF: MMS page 11 bottom display, after the proved least prime identity:
 for each least prime q at least p one of m equal to n over d, the count of m
 over q rough at q at modulus d q, at most x to the nine tenths, from the

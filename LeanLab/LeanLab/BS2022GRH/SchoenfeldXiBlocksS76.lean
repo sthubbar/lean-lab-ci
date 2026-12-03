@@ -1610,6 +1610,525 @@ theorem theta_1e8_S76 : 99987730.01 ≤ Chebyshev.theta (10 ^ 8) ∧
   · refine le_trans ?_ L; norm_num
   · refine le_trans U ?_; norm_num
 
+section S76li
+open MeasureTheory intervalIntegral Set
+
+/-- `1 / log t` is interval integrable on `[u, v]` when `2 ≤ u, v`. -/
+lemma iiIPP {u v : ℝ} (hu : 2 ≤ u) (hv : 2 ≤ v) :
+    IntervalIntegrable (fun t => 1 / log t) MeasureTheory.volume u v := by
+  apply ContinuousOn.intervalIntegrable
+  apply ContinuousOn.div continuousOn_const
+  · exact Real.continuousOn_log.mono (fun t ht => by
+      rw [Set.mem_uIcc] at ht
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      rcases ht with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith)
+  · intro t ht
+    rw [Set.mem_uIcc] at ht
+    have : (1 : ℝ) < t := by rcases ht with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
+    exact (Real.log_pos this).ne'
+
+/-- Change of variables `t = exp s` in `∫ dt / log t`. -/
+lemma integral_inv_log_eq_L {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (∫ t in a..b, 1 / log t) = ∫ s in log a..log b, exp s / s := by
+  have h := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg (a := log a) (b := log b)
+    (f := exp) (f' := exp) (g := fun t => 1 / log t) continuous_exp.continuousOn
+    (fun x _ => Real.hasDerivAt_exp x) (fun x _ => (Real.exp_pos x).le)
+  rw [Real.exp_log ha, Real.exp_log hb] at h
+  rw [← h]
+  refine intervalIntegral.integral_congr (fun s _ => ?_)
+  simp only [Function.comp, Real.log_exp]
+  ring
+
+lemma exp_upper_L {u : ℝ} (hu : 0 ≤ u) {n : ℕ} (hn : u / (n.succ : ℝ) ≤ 1 / 2) :
+    exp u ≤ (∑ m ∈ Finset.range n, u ^ m / m.factorial) + u ^ n / n.factorial * 2 := by
+  have h := Complex.exp_bound' (x := (u : ℂ)) (n := n)
+    (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hu]; exact hn)
+  have e : Complex.exp (u : ℂ) - ∑ m ∈ Finset.range n, (u : ℂ) ^ m / (m.factorial : ℂ)
+      = ((exp u - ∑ m ∈ Finset.range n, u ^ m / m.factorial : ℝ) : ℂ) := by
+    push_cast; rfl
+  rw [e, Complex.norm_real, Real.norm_eq_abs, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hu] at h
+  have := (abs_le.mp h).2
+  linarith
+
+lemma G_hasDerivAt_L (N : ℕ) {t : ℝ} (ht : 1 < t) :
+    HasDerivAt (fun x => log (log x) +
+        ∑ k ∈ Finset.range N, (log x) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ((∑ m ∈ Finset.range (N + 1), (log t) ^ m / m.factorial) / (t * log t)) t := by
+  have ht0 : t ≠ 0 := by linarith
+  have hl : 0 < log t := Real.log_pos ht
+  have hL : HasDerivAt log t⁻¹ t := Real.hasDerivAt_log ht0
+  have h1 : HasDerivAt (fun x => log (log x)) ((log t)⁻¹ * t⁻¹) t :=
+    (Real.hasDerivAt_log hl.ne').comp t hL
+  have h2 : HasDerivAt (fun x => ∑ k ∈ Finset.range N,
+      (log x) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      (∑ k ∈ Finset.range N, ((↑(k + 1) : ℝ) * (log t) ^ k * t⁻¹) /
+        ((k + 1) * ((k + 1).factorial : ℝ))) t := by
+    apply HasDerivAt.fun_sum
+    intro k _
+    have := (hL.pow (k + 1)).div_const ((k + 1) * ((k + 1).factorial : ℝ))
+    simpa using this
+  refine (h1.add h2).congr_deriv ?_
+  rw [Finset.sum_range_succ', add_div, Finset.sum_div]
+  have hs : ∀ k ∈ Finset.range N, ((↑(k + 1) : ℝ) * (log t) ^ k * t⁻¹) /
+        ((k + 1) * ((k + 1).factorial : ℝ)) =
+      (log t) ^ (k + 1) / ((k + 1).factorial : ℝ) / (t * log t) := by
+    intro k _
+    have hf : ((k + 1).factorial : ℝ) ≠ 0 := by positivity
+    push_cast
+    field_simp
+    ring
+  rw [Finset.sum_congr rfl hs]
+  field_simp
+  ring
+
+/-- Reusable: for `1 < a ≤ b`, `log b ≤ U`, `U / (N + 2) ≤ 1 / 2`, with
+`G x = log (log x) + ∑_{k < N} (log x)^(k+1) / ((k+1) (k+1)!)`:
+`G b - G a ≤ ∫_a^b dt / log t ≤ G b - G a + (b - a) * (2 U^N / ((N+1)! a))`. -/
+lemma li_piece_L (N : ℕ) {a b U : ℝ} (ha : 1 < a) (hab : a ≤ b) (hU : log b ≤ U)
+    (hUN : U / ((N + 1 : ℕ).succ : ℝ) ≤ 1 / 2) :
+    ((log (log b) + ∑ k ∈ Finset.range N, (log b) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (log (log a) + ∑ k ∈ Finset.range N,
+          (log a) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))))
+      ≤ ∫ t in a..b, 1 / log t ∧
+    ∫ t in a..b, 1 / log t ≤
+    ((log (log b) + ∑ k ∈ Finset.range N, (log b) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (log (log a) + ∑ k ∈ Finset.range N,
+          (log a) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))))
+      + (b - a) * (2 * U ^ N / (((N + 1).factorial : ℝ) * a)) := by
+  set g : ℝ → ℝ := fun t => (∑ m ∈ Finset.range (N + 1), (log t) ^ m / m.factorial) / (t * log t)
+    with hg
+  have hpos : ∀ t ∈ Icc a b, 1 < t := fun t ht => lt_of_lt_of_le ha ht.1
+  have hcont : ContinuousOn g (Icc a b) := by
+    apply ContinuousOn.div
+    · apply continuousOn_finsetSum
+      intro m _
+      apply ContinuousOn.div_const
+      apply ContinuousOn.pow
+      exact Real.continuousOn_log.mono (fun t ht => by
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]; linarith [hpos t ht])
+    · apply ContinuousOn.mul continuousOn_id
+      exact Real.continuousOn_log.mono (fun t ht => by
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]; linarith [hpos t ht])
+    · intro t ht
+      have h1 := hpos t ht
+      exact (mul_pos (by linarith) (Real.log_pos h1)).ne'
+  have hgi : IntervalIntegrable g volume a b :=
+    (hcont.mono (by rw [Set.uIcc_of_le hab])).intervalIntegrable
+  have hFTC : ∫ t in a..b, g t =
+      ((log (log b) + ∑ k ∈ Finset.range N,
+          (log b) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (log (log a) + ∑ k ∈ Finset.range N,
+          (log a) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))) := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt _ hgi
+    intro t ht
+    rw [Set.uIcc_of_le hab] at ht
+    exact G_hasDerivAt_L N (hpos t ht)
+  have hfi : IntervalIntegrable (fun t => 1 / log t) volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le hab]
+    apply ContinuousOn.div continuousOn_const
+    · exact Real.continuousOn_log.mono (fun t ht => by
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]; linarith [hpos t ht])
+    · intro t ht; exact (Real.log_pos (hpos t ht)).ne'
+  -- pointwise
+  have hpt : ∀ t ∈ Icc a b, g t ≤ 1 / log t ∧
+      1 / log t ≤ g t + 2 * U ^ N / (((N + 1).factorial : ℝ) * a) := by
+    intro t ht
+    have h1 := hpos t ht
+    have ht0 : 0 < t := by linarith
+    have hu : 0 < log t := Real.log_pos h1
+    have hub : log t ≤ U := (Real.log_le_log ht0 ht.2).trans hU
+    have het : exp (log t) = t := Real.exp_log ht0
+    set u := log t
+    set S := ∑ m ∈ Finset.range (N + 1), u ^ m / m.factorial
+    have hS : S ≤ t := het ▸ Real.sum_le_exp_of_nonneg hu.le (N + 1)
+    have hS2 : t ≤ S + u ^ (N + 1) / ((N + 1).factorial : ℝ) * 2 :=
+      het ▸ exp_upper_L hu.le (le_trans (by gcongr) hUN)
+    have htu : 0 < t * u := mul_pos ht0 hu
+    have hgt : g t = S / (t * u) := rfl
+    have hf : 0 < ((N + 1).factorial : ℝ) := by positivity
+    rw [hgt]
+    constructor
+    · rw [div_le_div_iff₀ htu hu]; nlinarith
+    · have hUu : u ^ N ≤ U ^ N := pow_le_pow_left₀ hu.le hub N
+      have hU0 : 0 ≤ U := hu.le.trans hub
+      have key : 1 / u ≤ S / (t * u) + 2 * u ^ N / (((N + 1).factorial : ℝ) * t) := by
+        rw [show S / (t * u) + 2 * u ^ N / (((N + 1).factorial : ℝ) * t)
+            = (S + u ^ (N + 1) / ((N + 1).factorial : ℝ) * 2) / (t * u) by
+              field_simp; ring]
+        rw [div_le_div_iff₀ hu htu]; nlinarith
+      have h3 : 2 * u ^ N / (((N + 1).factorial : ℝ) * t) ≤
+          2 * U ^ N / (((N + 1).factorial : ℝ) * a) := by
+        apply div_le_div₀ (by positivity) (by linarith) (by positivity)
+        exact mul_le_mul_of_nonneg_left ht.1 hf.le
+      linarith
+  constructor
+  · rw [← hFTC]
+    exact intervalIntegral.integral_mono_on hab hgi hfi (fun t ht => (hpt t ht).1)
+  · have hci : IntervalIntegrable (fun t => g t + 2 * U ^ N / (((N + 1).factorial : ℝ) * a))
+        volume a b := hgi.add intervalIntegrable_const
+    have := intervalIntegral.integral_mono_on hab hfi hci (fun t ht => (hpt t ht).2)
+    rw [intervalIntegral.integral_add hgi intervalIntegrable_const, hFTC,
+      intervalIntegral.integral_const, smul_eq_mul] at this
+    exact this
+
+
+/-! ## Rational enclosures of the logarithms used by the `[2, 10]` piece -/
+
+/-- From `exp c ≤ r` and `0 < r`: `c ≤ log r`. -/
+lemma le_log_of_exp_le {r c : ℝ} (hr : 0 < r) (h : exp c ≤ r) : c ≤ log r :=
+  (Real.le_log_iff_exp_le hr).2 h
+
+/-- From `r ≤ exp d` and `0 < r`: `log r ≤ d`. -/
+lemma log_le_of_le_exp {r d : ℝ} (hr : 0 < r) (h : r ≤ exp d) : log r ≤ d :=
+  (Real.log_le_iff_le_exp hr).2 h
+
+/-- `exp 2.3025850929 ≤ 10`. -/
+lemma exp_lo10 : exp (2.3025850929 : ℝ) ≤ 10 := by
+  have h := exp_upper_L (u := (2.3025850929 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have h2 : (∑ m ∈ Finset.range 26, (2.3025850929 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.3025850929 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 10 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  linarith
+
+/-- `10 ≤ exp 2.3025850931`. -/
+lemma exp_hi10 : (10 : ℝ) ≤ exp (2.3025850931 : ℝ) := by
+  have h := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.3025850931 : ℝ) by norm_num) 26
+  have h2 : (10 : ℝ) ≤ ∑ m ∈ Finset.range 26, (2.3025850931 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  linarith
+
+/-- `2.3025850929 ≤ log 10 ≤ 2.3025850931`. -/
+lemma log10_encl : (2.3025850929 : ℝ) ≤ log 10 ∧ log 10 ≤ 2.3025850931 :=
+  ⟨le_log_of_exp_le (by norm_num) exp_lo10, log_le_of_le_exp (by norm_num) exp_hi10⟩
+
+/-- `exp 0.8340324450 ≤ 2.3025850929`. -/
+lemma exp_g1 : exp (0.8340324450 : ℝ) ≤ 2.3025850929 := by
+  have h := exp_upper_L (u := (0.8340324450 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have h2 : (∑ m ∈ Finset.range 26, (0.8340324450 : ℝ) ^ m / (m.factorial : ℝ))
+      + (0.8340324450 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 2.3025850929 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  linarith
+
+/-- `2.3025850931 ≤ exp 0.8340324454`. -/
+lemma exp_g2 : (2.3025850931 : ℝ) ≤ exp (0.8340324454 : ℝ) := by
+  have h := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (0.8340324454 : ℝ) by norm_num) 26
+  have h2 : (2.3025850931 : ℝ)
+      ≤ ∑ m ∈ Finset.range 26, (0.8340324454 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  linarith
+
+/-- `0.8340324450 ≤ log (log 10) ≤ 0.8340324454`. -/
+lemma loglog10_encl :
+    (0.8340324450 : ℝ) ≤ log (log 10) ∧ log (log 10) ≤ 0.8340324454 := by
+  obtain ⟨h1, h2⟩ := log10_encl
+  have hpos : (0 : ℝ) < 2.3025850929 := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) exp_g1) (Real.log_le_log hpos h1)
+  · refine le_trans (Real.log_le_log (by linarith) h2) (log_le_of_le_exp (by norm_num) exp_g2)
+
+/-- `0.6931471803 ≤ log 2`. -/
+lemma log_2_lo : (0.6931471803 : ℝ) ≤ log 2 := by
+  have h := Real.log_two_gt_d9
+  linarith
+
+/-- `log 2 ≤ 0.6931471808`. -/
+lemma log_2_hi : log 2 ≤ (0.6931471808 : ℝ) := by
+  have h := Real.log_two_lt_d9
+  linarith
+
+/-- `exp (-0.3665129220) ≤ 0.6931471803`. -/
+lemma exp_n1 : exp (-0.3665129220 : ℝ) ≤ 0.6931471803 := by
+  have h := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (0.3665129220 : ℝ) by norm_num) 26
+  have h2 : (1 : ℝ) ≤ 0.6931471803 *
+      ∑ m ∈ Finset.range 26, (0.3665129220 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have h3 : (0.6931471803 : ℝ) *
+      (∑ m ∈ Finset.range 26, (0.3665129220 : ℝ) ^ m / (m.factorial : ℝ))
+      ≤ 0.6931471803 * exp (0.3665129220 : ℝ) :=
+    mul_le_mul_of_nonneg_left h (by norm_num)
+  rw [show (-0.3665129220 : ℝ) = -(0.3665129220) by norm_num, Real.exp_neg, ← one_div,
+    div_le_iff₀ (Real.exp_pos _)]
+  linarith
+
+/-- `0.6931471808 ≤ exp (-0.3665129198)`. -/
+lemma exp_n2 : (0.6931471808 : ℝ) ≤ exp (-0.3665129198 : ℝ) := by
+  have h := exp_upper_L (u := (0.3665129198 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have h2 : (0.6931471808 : ℝ) *
+      ((∑ m ∈ Finset.range 26, (0.3665129198 : ℝ) ^ m / (m.factorial : ℝ))
+        + (0.3665129198 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2) ≤ 1 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have h3 : (0.6931471808 : ℝ) * exp (0.3665129198 : ℝ) ≤ 1 := by linarith
+  rw [show (-0.3665129198 : ℝ) = -(0.3665129198) by norm_num, Real.exp_neg, ← one_div,
+    le_div_iff₀ (Real.exp_pos _)]
+  linarith
+
+/-- `-0.3665129220 ≤ log (log 2) ≤ -0.3665129198`. -/
+lemma loglog2_encl :
+    (-0.3665129220 : ℝ) ≤ log (log 2) ∧ log (log 2) ≤ -0.3665129198 := by
+  have h1 : (0 : ℝ) < 0.6931471803 := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) exp_n1) (Real.log_le_log h1 log_2_lo)
+  · refine le_trans (Real.log_le_log (by have h := log_2_lo; linarith) log_2_hi) (log_le_of_le_exp (by norm_num) exp_n2)
+
+/-! ## Bounding the difference of the two Taylor sums termwise -/
+
+/-- Termwise upper bound for the difference of the two Taylor sums. -/
+lemma sum_sub_le_sum (N : ℕ) {x X y Y : ℝ} (hx0 : 0 ≤ x) (hxX : x ≤ X) (hY0 : 0 ≤ Y)
+    (hYy : Y ≤ y) :
+    (∑ k ∈ Finset.range N, x ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range N, y ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ ∑ k ∈ Finset.range N,
+          (X ^ (k + 1) - Y ^ (k + 1)) / ((k + 1) * ((k + 1).factorial : ℝ)) := by
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_le_sum
+  intro k _
+  have h1 : x ^ (k + 1) ≤ X ^ (k + 1) := pow_le_pow_left₀ hx0 hxX _
+  have h2 : Y ^ (k + 1) ≤ y ^ (k + 1) := pow_le_pow_left₀ hY0 hYy _
+  have hf : (0 : ℝ) ≤ ((k + 1) * ((k + 1).factorial : ℝ)) := by positivity
+  rw [div_sub_div_same]
+  exact div_le_div_of_nonneg_right (by linarith) hf
+
+/-- Termwise lower bound for the difference of the two Taylor sums. -/
+lemma le_sum_sub_sum (N : ℕ) {x X y Y : ℝ} (hX0 : 0 ≤ X) (hXx : X ≤ x) (hy0 : 0 ≤ y)
+    (hyY : y ≤ Y) :
+    (∑ k ∈ Finset.range N,
+        (X ^ (k + 1) - Y ^ (k + 1)) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ (∑ k ∈ Finset.range N, x ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (∑ k ∈ Finset.range N, y ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_le_sum
+  intro k _
+  have h1 : X ^ (k + 1) ≤ x ^ (k + 1) := pow_le_pow_left₀ hX0 hXx _
+  have h2 : y ^ (k + 1) ≤ Y ^ (k + 1) := pow_le_pow_left₀ hy0 hyY _
+  have hf : (0 : ℝ) ≤ ((k + 1) * ((k + 1).factorial : ℝ)) := by positivity
+  rw [div_sub_div_same]
+  exact div_le_div_of_nonneg_right (by linarith) hf
+
+/-! ## The `[2, 10]` piece of `li 10⁸` -/
+
+/-- `exp 2.302585092994045 ≤ 10`. -/
+lemma exp_lo10b : exp (2.302585092994045 : ℝ) ≤ 10 := by
+  have h := exp_upper_L (u := (2.302585092994045 : ℝ)) (by norm_num) (n := 30) (by norm_num)
+  have h2 : (∑ m ∈ Finset.range 30, (2.302585092994045 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.302585092994045 : ℝ) ^ 30 / ((30).factorial : ℝ) * 2 ≤ 10 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  linarith
+
+/-- `10 ≤ exp 2.302585092994047`. -/
+lemma exp_hi10b : (10 : ℝ) ≤ exp (2.302585092994047 : ℝ) := by
+  have h := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.302585092994047 : ℝ) by norm_num) 30
+  have h2 : (10 : ℝ) ≤ ∑ m ∈ Finset.range 30, (2.302585092994047 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  linarith
+
+/-- `2.302585092994045 ≤ log 10 ≤ 2.302585092994047`, sixteen digits. -/
+lemma log10_encl17 : (2.302585092994045 : ℝ) ≤ log 10 ∧ log 10 ≤ 2.302585092994047 :=
+  ⟨le_log_of_exp_le (by norm_num) exp_lo10b, log_le_of_le_exp (by norm_num) exp_hi10b⟩
+/-- `0.8340324446 ≤ log (log (10 ^ 1)) ≤ 0.8340324459`. -/
+lemma loglogB1_encl :
+    (0.8340324446 : ℝ) ≤ log (log ((10 : ℝ) ^ 1)) ∧ log (log ((10 : ℝ) ^ 1)) ≤ 0.8340324459 := by
+  have h1 := exp_upper_L (u := (0.8340324446 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (0.8340324446 : ℝ) ^ m / (m.factorial : ℝ))
+      + (0.8340324446 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 2.30258509299404500 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (0.8340324459 : ℝ) by norm_num) 26
+  have hd2 : (2.30258509299404700 : ℝ) ≤ ∑ m ∈ Finset.range 26, (0.8340324459 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (2.30258509299404500 : ℝ) ≤ log ((10 : ℝ) ^ 1) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 1) ≤ (2.30258509299404700 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (2.30258509299404500 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `1.5271796252 ≤ log (log (10 ^ 2)) ≤ 1.5271796265`. -/
+lemma loglogB2_encl :
+    (1.5271796252 : ℝ) ≤ log (log ((10 : ℝ) ^ 2)) ∧ log (log ((10 : ℝ) ^ 2)) ≤ 1.5271796265 := by
+  have h1 := exp_upper_L (u := (1.5271796252 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (1.5271796252 : ℝ) ^ m / (m.factorial : ℝ))
+      + (1.5271796252 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 4.60517018598809000 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (1.5271796265 : ℝ) by norm_num) 26
+  have hd2 : (4.60517018598809400 : ℝ) ≤ ∑ m ∈ Finset.range 26, (1.5271796265 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (4.60517018598809000 : ℝ) ≤ log ((10 : ℝ) ^ 2) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 2) ≤ (4.60517018598809400 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (4.60517018598809000 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `1.9326447333 ≤ log (log (10 ^ 3)) ≤ 1.9326447346`. -/
+lemma loglogB3_encl :
+    (1.9326447333 : ℝ) ≤ log (log ((10 : ℝ) ^ 3)) ∧ log (log ((10 : ℝ) ^ 3)) ≤ 1.9326447346 := by
+  have h1 := exp_upper_L (u := (1.9326447333 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (1.9326447333 : ℝ) ^ m / (m.factorial : ℝ))
+      + (1.9326447333 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 6.90775527898213500 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (1.9326447346 : ℝ) by norm_num) 26
+  have hd2 : (6.90775527898214100 : ℝ) ≤ ∑ m ∈ Finset.range 26, (1.9326447346 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (6.90775527898213500 : ℝ) ≤ log ((10 : ℝ) ^ 3) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 3) ≤ (6.90775527898214100 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (6.90775527898213500 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `2.2203268057 ≤ log (log (10 ^ 4)) ≤ 2.2203268070`. -/
+lemma loglogB4_encl :
+    (2.2203268057 : ℝ) ≤ log (log ((10 : ℝ) ^ 4)) ∧ log (log ((10 : ℝ) ^ 4)) ≤ 2.2203268070 := by
+  have h1 := exp_upper_L (u := (2.2203268057 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (2.2203268057 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.2203268057 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 9.21034037197618000 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.2203268070 : ℝ) by norm_num) 26
+  have hd2 : (9.21034037197618800 : ℝ) ≤ ∑ m ∈ Finset.range 26, (2.2203268070 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (9.21034037197618000 : ℝ) ≤ log ((10 : ℝ) ^ 4) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 4) ≤ (9.21034037197618800 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (9.21034037197618000 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `2.4434703570 ≤ log (log (10 ^ 5)) ≤ 2.4434703583`. -/
+lemma loglogB5_encl :
+    (2.4434703570 : ℝ) ≤ log (log ((10 : ℝ) ^ 5)) ∧ log (log ((10 : ℝ) ^ 5)) ≤ 2.4434703583 := by
+  have h1 := exp_upper_L (u := (2.4434703570 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (2.4434703570 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.4434703570 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 11.51292546497022500 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.4434703583 : ℝ) by norm_num) 26
+  have hd2 : (11.51292546497023500 : ℝ) ≤ ∑ m ∈ Finset.range 26, (2.4434703583 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (11.51292546497022500 : ℝ) ≤ log ((10 : ℝ) ^ 5) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 5) ≤ (11.51292546497023500 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (11.51292546497022500 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `2.6257919138 ≤ log (log (10 ^ 6)) ≤ 2.6257919151`. -/
+lemma loglogB6_encl :
+    (2.6257919138 : ℝ) ≤ log (log ((10 : ℝ) ^ 6)) ∧ log (log ((10 : ℝ) ^ 6)) ≤ 2.6257919151 := by
+  have h1 := exp_upper_L (u := (2.6257919138 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (2.6257919138 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.6257919138 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 13.81551055796427000 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.6257919151 : ℝ) by norm_num) 26
+  have hd2 : (13.81551055796428200 : ℝ) ≤ ∑ m ∈ Finset.range 26, (2.6257919151 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (13.81551055796427000 : ℝ) ≤ log ((10 : ℝ) ^ 6) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 6) ≤ (13.81551055796428200 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (13.81551055796427000 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `2.7799425937 ≤ log (log (10 ^ 7)) ≤ 2.7799425950`. -/
+lemma loglogB7_encl :
+    (2.7799425937 : ℝ) ≤ log (log ((10 : ℝ) ^ 7)) ∧ log (log ((10 : ℝ) ^ 7)) ≤ 2.7799425950 := by
+  have h1 := exp_upper_L (u := (2.7799425937 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (2.7799425937 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.7799425937 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 16.11809565095831500 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.7799425950 : ℝ) by norm_num) 26
+  have hd2 : (16.11809565095832900 : ℝ) ≤ ∑ m ∈ Finset.range 26, (2.7799425950 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (16.11809565095831500 : ℝ) ≤ log ((10 : ℝ) ^ 7) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 7) ≤ (16.11809565095832900 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (16.11809565095831500 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+/-- `2.9134739863 ≤ log (log (10 ^ 8)) ≤ 2.9134739876`. -/
+lemma loglogB8_encl :
+    (2.9134739863 : ℝ) ≤ log (log ((10 : ℝ) ^ 8)) ∧ log (log ((10 : ℝ) ^ 8)) ≤ 2.9134739876 := by
+  have h1 := exp_upper_L (u := (2.9134739863 : ℝ)) (by norm_num) (n := 26) (by norm_num)
+  have hc : (∑ m ∈ Finset.range 26, (2.9134739863 : ℝ) ^ m / (m.factorial : ℝ))
+      + (2.9134739863 : ℝ) ^ 26 / ((26).factorial : ℝ) * 2 ≤ 18.42068074395236000 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hd := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ (2.9134739876 : ℝ) by norm_num) 26
+  have hd2 : (18.42068074395237600 : ℝ) ≤ ∑ m ∈ Finset.range 26, (2.9134739876 : ℝ) ^ m / (m.factorial : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hlo : (18.42068074395236000 : ℝ) ≤ log ((10 : ℝ) ^ 8) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hhi : log ((10 : ℝ) ^ 8) ≤ (18.42068074395237600 : ℝ) := by
+    rw [Real.log_pow]; push_cast; linarith
+  have hpos : (0 : ℝ) < (18.42068074395236000 : ℝ) := by norm_num
+  refine ⟨?_, ?_⟩
+  · refine le_trans (le_log_of_exp_le (by norm_num) (by linarith)) (Real.log_le_log hpos hlo)
+  · refine le_trans (Real.log_le_log (lt_of_lt_of_le (by norm_num) hlo) hhi) (log_le_of_le_exp (by norm_num) (by linarith))
+
+end S76li
+
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the start value
 li 2 = 1.045163780117 to twelve places, li the principal value of [10]. MEDIUM -/
 theorem liPV_two_encl : (1.045163 : ℝ) ≤ liPV 2 ∧ liPV 2 ≤ 1.045164 := by
@@ -1619,49 +2138,386 @@ theorem liPV_two_encl : (1.045163 : ℝ) ≤ liPV 2 ∧ liPV 2 ≤ 1.045164 := b
 ∫ dt / log t over [2, 10], value 5.120435724670 to twelve places. MEDIUM -/
 theorem liPiece_0 : (5.120435 : ℝ) ≤ ∫ t in (2 : ℝ)..10, 1 / log t ∧
     ∫ t in (2 : ℝ)..10, 1 / log t ≤ 5.120436 := by
-  sorry
+  obtain ⟨hl10, hh10⟩ := log10_encl
+  obtain ⟨hll10, hhl10⟩ := loglog10_encl
+  obtain ⟨hll2, hhl2⟩ := loglog2_encl
+  have hA0 : (0 : ℝ) ≤ log 10 := by linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 16 (a := 2) (b := 10) (U := 2.3025850931)
+    (by norm_num) (by norm_num) hh10 (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 16, (log 10) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 16, (log 2) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 3.91989036 := by
+    refine le_trans (sum_sub_le_sum 16 (x := log 10) (X := 2.3025850931) (y := log 2)
+      (Y := 0.6931471803) hA0 hh10 (by norm_num) log_2_lo) ?_
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have hSL : (3.919890357 : ℝ) ≤
+      (∑ k ∈ Finset.range 16, (log 10) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 16, (log 2) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 16 (x := log 10) (X := 2.3025850929) (y := log 2)
+      (Y := 0.6931471808) (by norm_num) hl10 (by have h := log_2_lo; linarith) log_2_hi)
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    push_cast
+    norm_num
+  have herr : (10 - 2 : ℝ) * (2 * (2.3025850931 : ℝ) ^ 16 / (((16 + 1).factorial : ℝ) * 2))
+      ≤ 1.5e-8 := by
+    norm_num [Nat.factorial]
+  constructor
+  · have hG : (5.120435 : ℝ) ≤
+        (log (log 10) + ∑ k ∈ Finset.range 16, (log 10) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log 2) + ∑ k ∈ Finset.range 16, (log 2) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log 10) + ∑ k ∈ Finset.range 16, (log 10) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log 2) + ∑ k ∈ Finset.range 16, (log 2) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 3.91989036 + 0.8340324454 + 0.3665129220 := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [10, 100], value 23.960542079292 to twelve places. MEDIUM -/
 theorem liPiece_1 : (23.960542 : ℝ) ≤ ∫ t in (10 : ℝ)..100, 1 / log t ∧
     ∫ t in (10 : ℝ)..100, 1 / log t ≤ 23.960543 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (100 : ℝ) ≤ 4.60517018598809400 := by
+    rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 23 (a := (10 : ℝ)) (b := (100 : ℝ)) (U := 4.60517018598809400)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 23, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 23, (log (10 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 23.267394898059 := by
+    refine le_trans (sum_sub_le_sum 23 (x := log (100 : ℝ)) (X := 4.60517018598809400) (y := log (10 : ℝ))
+      (Y := 2.30258509299404500) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (10 : ℝ) = (10 : ℝ) ^ 1 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (23.267394898058 : ℝ) ≤
+      (∑ k ∈ Finset.range 23, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 23, (log (10 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 23 (x := log (100 : ℝ)) (X := 4.60517018598809000) (y := log (10 : ℝ))
+      (Y := 2.30258509299404700) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (10 : ℝ) = (10 : ℝ) ^ 1 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((100 : ℝ) - 10) * (2 * (4.60517018598809400 : ℝ) ^ 23 / (((23 + 1).factorial : ℝ) * 10))
+      ≤ 0.000000052145589 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB2_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB1_encl
+  constructor
+  · have hG : (11980271/500000 : ℝ) ≤
+        (log (log (100 : ℝ)) + ∑ k ∈ Finset.range 23, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (10 : ℝ)) + ∑ k ∈ Finset.range 23, (log (10 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (100 : ℝ)) + ∑ k ∈ Finset.range 23, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (10 : ℝ)) + ∑ k ∈ Finset.range 23, (log (10 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 23.267394898059 + 1.5271796265 + (-(0.8340324446)) := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [100, 1000], value 147.483516406073 to twelve places. MEDIUM -/
 theorem liPiece_2 : (147.483516 : ℝ) ≤ ∫ t in (100 : ℝ)..1000, 1 / log t ∧
     ∫ t in (100 : ℝ)..1000, 1 / log t ≤ 147.483517 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (1000 : ℝ) ≤ 6.90775527898214100 := by
+    rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 30 (a := (100 : ℝ)) (b := (1000 : ℝ)) (U := 6.90775527898214100)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 30, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 30, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 147.078051297448 := by
+    refine le_trans (sum_sub_le_sum 30 (x := log (1000 : ℝ)) (X := 6.90775527898214100) (y := log (100 : ℝ))
+      (Y := 4.60517018598809000) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (147.078051297446 : ℝ) ≤
+      (∑ k ∈ Finset.range 30, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 30, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 30 (x := log (1000 : ℝ)) (X := 6.90775527898213500) (y := log (100 : ℝ))
+      (Y := 4.60517018598809400) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((1000 : ℝ) - 100) * (2 * (6.90775527898214100 : ℝ) ^ 30 / (((30 + 1).factorial : ℝ) * 100))
+      ≤ 0.000000033140499 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB3_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB2_encl
+  constructor
+  · have hG : (36870879/250000 : ℝ) ≤
+        (log (log (1000 : ℝ)) + ∑ k ∈ Finset.range 30, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (100 : ℝ)) + ∑ k ∈ Finset.range 30, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (1000 : ℝ)) + ∑ k ∈ Finset.range 30, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (100 : ℝ)) + ∑ k ∈ Finset.range 30, (log (100 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 147.078051297448 + 1.9326447346 + (-(1.5271796252)) := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [1000, 10000], value 1068.527557909236 to twelve places. MEDIUM -/
 theorem liPiece_3 : (1068.527557 : ℝ) ≤ ∫ t in (1000 : ℝ)..10000, 1 / log t ∧
     ∫ t in (1000 : ℝ)..10000, 1 / log t ≤ 1068.527558 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (10000 : ℝ) ≤ 9.21034037197618800 := by
+    rw [show (10000 : ℝ) = (10 : ℝ) ^ 4 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 36 (a := (1000 : ℝ)) (b := (10000 : ℝ)) (U := 9.21034037197618800)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 36, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 36, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 1068.239875835569 := by
+    refine le_trans (sum_sub_le_sum 36 (x := log (10000 : ℝ)) (X := 9.21034037197618800) (y := log (1000 : ℝ))
+      (Y := 6.90775527898213500) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (10000 : ℝ) = (10 : ℝ) ^ 4 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (1068.239875835558 : ℝ) ≤
+      (∑ k ∈ Finset.range 36, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 36, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 36 (x := log (10000 : ℝ)) (X := 9.21034037197618000) (y := log (1000 : ℝ))
+      (Y := 6.90775527898214100) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (10000 : ℝ) = (10 : ℝ) ^ 4 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((10000 : ℝ) - 1000) * (2 * (9.21034037197618800 : ℝ) ^ 36 / (((36 + 1).factorial : ℝ) * 1000))
+      ≤ 0.000000067679964 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB4_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB3_encl
+  constructor
+  · have hG : (1068527557/1000000 : ℝ) ≤
+        (log (log (10000 : ℝ)) + ∑ k ∈ Finset.range 36, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (1000 : ℝ)) + ∑ k ∈ Finset.range 36, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (10000 : ℝ)) + ∑ k ∈ Finset.range 36, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (1000 : ℝ)) + ∑ k ∈ Finset.range 36, (log (1000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 1068.239875835569 + 2.2203268070 + (-(1.9326447333)) := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [10000, 100000], value 8383.671785151410 to twelve places. MEDIUM -/
 theorem liPiece_4 : (8383.671785 : ℝ) ≤ ∫ t in (10000 : ℝ)..100000, 1 / log t ∧
     ∫ t in (10000 : ℝ)..100000, 1 / log t ≤ 8383.671786 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (100000 : ℝ) ≤ 11.51292546497023500 := by
+    rw [show (100000 : ℝ) = (10 : ℝ) ^ 5 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 43 (a := (10000 : ℝ)) (b := (100000 : ℝ)) (U := 11.51292546497023500)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 43, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 43, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 8383.448641599596 := by
+    refine le_trans (sum_sub_le_sum 43 (x := log (100000 : ℝ)) (X := 11.51292546497023500) (y := log (10000 : ℝ))
+      (Y := 9.21034037197618000) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (100000 : ℝ) = (10 : ℝ) ^ 5 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (10000 : ℝ) = (10 : ℝ) ^ 4 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (8383.448641599500 : ℝ) ≤
+      (∑ k ∈ Finset.range 43, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 43, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 43 (x := log (100000 : ℝ)) (X := 11.51292546497022500) (y := log (10000 : ℝ))
+      (Y := 9.21034037197618800) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (100000 : ℝ) = (10 : ℝ) ^ 5 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (10000 : ℝ) = (10 : ℝ) ^ 4 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((100000 : ℝ) - 10000) * (2 * (11.51292546497023500 : ℝ) ^ 43 / (((43 + 1).factorial : ℝ) * 10000))
+      ≤ 0.000000028950626 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB5_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB4_encl
+  constructor
+  · have hG : (1676734357/200000 : ℝ) ≤
+        (log (log (100000 : ℝ)) + ∑ k ∈ Finset.range 43, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (10000 : ℝ)) + ∑ k ∈ Finset.range 43, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (100000 : ℝ)) + ∑ k ∈ Finset.range 43, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (10000 : ℝ)) + ∑ k ∈ Finset.range 43, (log (10000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 8383.448641599596 + 2.4434703583 + (-(2.2203268057)) := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [100000, 1000000], value 68997.740158411384 to twelve places. MEDIUM -/
 theorem liPiece_5 : (68997.740158 : ℝ) ≤ ∫ t in (100000 : ℝ)..1000000, 1 / log t ∧
     ∫ t in (100000 : ℝ)..1000000, 1 / log t ≤ 68997.740159 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (1000000 : ℝ) ≤ 13.81551055796428200 := by
+    rw [show (1000000 : ℝ) = (10 : ℝ) ^ 6 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 49 (a := (100000 : ℝ)) (b := (1000000 : ℝ)) (U := 13.81551055796428200)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 49, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 49, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 68997.557836854260 := by
+    refine le_trans (sum_sub_le_sum 49 (x := log (1000000 : ℝ)) (X := 13.81551055796428200) (y := log (100000 : ℝ))
+      (Y := 11.51292546497022500) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (1000000 : ℝ) = (10 : ℝ) ^ 6 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (100000 : ℝ) = (10 : ℝ) ^ 5 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (68997.557836853303 : ℝ) ≤
+      (∑ k ∈ Finset.range 49, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 49, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 49 (x := log (1000000 : ℝ)) (X := 13.81551055796427000) (y := log (100000 : ℝ))
+      (Y := 11.51292546497023500) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (1000000 : ℝ) = (10 : ℝ) ^ 6 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (100000 : ℝ) = (10 : ℝ) ^ 5 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((1000000 : ℝ) - 100000) * (2 * (13.81551055796428200 : ℝ) ^ 49 / (((49 + 1).factorial : ℝ) * 100000))
+      ≤ 0.000000044686635 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB6_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB5_encl
+  constructor
+  · have hG : (34498870079/500000 : ℝ) ≤
+        (log (log (1000000 : ℝ)) + ∑ k ∈ Finset.range 49, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (100000 : ℝ)) + ∑ k ∈ Finset.range 49, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (1000000 : ℝ)) + ∑ k ∈ Finset.range 49, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (100000 : ℝ)) + ∑ k ∈ Finset.range 49, (log (100000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 68997.557836854260 + 2.6257919151 + (-(2.4434703570)) := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [1000000, 10000000], value 586290.855889106730 to twelve places. MEDIUM -/
 theorem liPiece_6 : (586290.855889 : ℝ) ≤ ∫ t in (1000000 : ℝ)..10000000, 1 / log t ∧
     ∫ t in (1000000 : ℝ)..10000000, 1 / log t ≤ 586290.855890 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (10000000 : ℝ) ≤ 16.11809565095832900 := by
+    rw [show (10000000 : ℝ) = (10 : ℝ) ^ 7 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 55 (a := (1000000 : ℝ)) (b := (10000000 : ℝ)) (U := 16.11809565095832900)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 55, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 55, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 586290.701738431504 := by
+    refine le_trans (sum_sub_le_sum 55 (x := log (10000000 : ℝ)) (X := 16.11809565095832900) (y := log (1000000 : ℝ))
+      (Y := 13.81551055796427000) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (10000000 : ℝ) = (10 : ℝ) ^ 7 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (1000000 : ℝ) = (10 : ℝ) ^ 6 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (586290.701738421949 : ℝ) ≤
+      (∑ k ∈ Finset.range 55, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 55, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 55 (x := log (10000000 : ℝ)) (X := 16.11809565095831500) (y := log (1000000 : ℝ))
+      (Y := 13.81551055796428200) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (10000000 : ℝ) = (10 : ℝ) ^ 7 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (1000000 : ℝ) = (10 : ℝ) ^ 6 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((10000000 : ℝ) - 1000000) * (2 * (16.11809565095832900 : ℝ) ^ 55 / (((55 + 1).factorial : ℝ) * 1000000))
+      ≤ 0.000000063923250 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB7_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB6_encl
+  constructor
+  · have hG : (586290855889/1000000 : ℝ) ≤
+        (log (log (10000000 : ℝ)) + ∑ k ∈ Finset.range 55, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (1000000 : ℝ)) + ∑ k ∈ Finset.range 55, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (10000000 : ℝ)) + ∑ k ∈ Finset.range 55, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (1000000 : ℝ)) + ∑ k ∈ Finset.range 55, (log (1000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 586290.701738431504 + 2.7799425950 + (-(2.6257919138)) := by
+      linarith
+    linarith
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [10000000, 100000000], value 5097290.970399462555 to twelve places. MEDIUM -/
 theorem liPiece_7 : (5097290.970399 : ℝ) ≤ ∫ t in (10000000 : ℝ)..100000000, 1 / log t ∧
     ∫ t in (10000000 : ℝ)..100000000, 1 / log t ≤ 5097290.970400 := by
-  sorry
+  obtain ⟨hLx, hHx⟩ := log10_encl17
+  have hbU : log (100000000 : ℝ) ≤ 18.42068074395237600 := by
+    rw [show (100000000 : ℝ) = (10 : ℝ) ^ 8 by norm_num, Real.log_pow]
+    push_cast
+    linarith
+  obtain ⟨hLo, hHi⟩ := li_piece_L 61 (a := (10000000 : ℝ)) (b := (100000000 : ℝ)) (U := 18.42068074395237600)
+    (by norm_num) (by norm_num) hbU (by norm_num)
+  have hSU : (∑ k ∈ Finset.range 61, (log (100000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 61, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      ≤ 5097290.836868128036 := by
+    refine le_trans (sum_sub_le_sum 61 (x := log (100000000 : ℝ)) (X := 18.42068074395237600) (y := log (10000000 : ℝ))
+      (Y := 16.11809565095831500) (Real.log_pos (by norm_num)).le ?_ (by norm_num) ?_) ?_
+    · rw [show (100000000 : ℝ) = (10 : ℝ) ^ 8 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (10000000 : ℝ) = (10 : ℝ) ^ 7 by norm_num, Real.log_pow]; push_cast; linarith
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+  have hSL : (5097290.836868032491 : ℝ) ≤
+      (∑ k ∈ Finset.range 61, (log (100000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+      - (∑ k ∈ Finset.range 61, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+    refine le_trans ?_ (le_sum_sub_sum 61 (x := log (100000000 : ℝ)) (X := 18.42068074395236000) (y := log (10000000 : ℝ))
+      (Y := 16.11809565095832900) (by norm_num) ?_ (Real.log_pos (by norm_num)).le ?_)
+    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+      push_cast
+      norm_num
+    · rw [show (100000000 : ℝ) = (10 : ℝ) ^ 8 by norm_num, Real.log_pow]; push_cast; linarith
+    · rw [show (10000000 : ℝ) = (10 : ℝ) ^ 7 by norm_num, Real.log_pow]; push_cast; linarith
+  have herr : ((100000000 : ℝ) - 10000000) * (2 * (18.42068074395237600 : ℝ) ^ 61 / (((61 + 1).factorial : ℝ) * 10000000))
+      ≤ 0.000000087301630 := by
+    norm_num [Nat.factorial]
+  obtain ⟨hb_lo, hb_hi⟩ := loglogB8_encl
+  obtain ⟨ha_lo, ha_hi⟩ := loglogB7_encl
+  constructor
+  · have hG : (5097290970399/1000000 : ℝ) ≤
+        (log (log (100000000 : ℝ)) + ∑ k ∈ Finset.range 61, (log (100000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (10000000 : ℝ)) + ∑ k ∈ Finset.range 61, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ))) := by
+      linarith
+    linarith
+  · have hG :
+        (log (log (100000000 : ℝ)) + ∑ k ∈ Finset.range 61, (log (100000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        - (log (log (10000000 : ℝ)) + ∑ k ∈ Finset.range 61, (log (10000000 : ℝ)) ^ (k + 1) / ((k + 1) * ((k + 1).factorial : ℝ)))
+        ≤ 5097290.836868128036 + 2.9134739876 + (-(2.7799425937)) := by
+      linarith
+    linarith
 
 /-- PROVED: `1 / log t` is interval integrable on any interval inside `[2, ∞)`. -/
 lemma ii (a b : ℝ) (ha : 2 ≤ a) (hb : 2 ≤ b) :
