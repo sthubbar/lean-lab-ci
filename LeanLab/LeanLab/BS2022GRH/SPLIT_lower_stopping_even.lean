@@ -20,6 +20,9 @@ three leaves follow `lower_stopping_even_band_split` verbatim, `lower_stopping_e
 extra hypothesis 0 < D, and the parent target `lower_stopping_error` verbatim.
 
 No existing statement is changed, no sorry is added to an existing file.
+The sealed numeric leaf is false for the definitions in this file:
+`bjsTau_even_sum_counterexample` proves that its partial sum at N equal to 81 exceeds 114.
+The leaf stays open. This refutes the formalized bound, not a claim about the paper.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SPLIT_lower_stopping_error
@@ -103,6 +106,142 @@ theorem bjsTable2C_display18 :
       delayTerm m s ≤ 2 * exp 2 * bjsTable2C m ^ (m - 1) * hS s := by
   sorry
 
+lemma bjsTable2C_nonneg (n : ℕ) : 0 ≤ bjsTable2C n := by
+  unfold bjsTable2C
+  positivity
+
+lemma bjsTau_table_pos (n : ℕ) : 0 < bjsTau (1 / 8349) bjsTable2C (n + 1) := by
+  induction n with
+  | zero => norm_num [bjsTau]
+  | succ n ih =>
+    have ha := pow_nonneg (bjsTable2C_nonneg (n + 1)) n
+    have hb := pow_nonneg (bjsTable2C_nonneg (n + 2)) (n + 1)
+    rw [show n.succ + 1 = n + 2 by omega, bjsTau]
+    split_ifs
+    all_goals
+      apply mul_pos ih
+      apply lt_of_lt_of_le _ (le_max_left _ _)
+      unfold bjsXi
+      positivity
+
+lemma bjsTau_table_step_lower (n : ℕ) :
+    (if (n + 2) % 2 = 0 then
+      (24 / 25 : ℝ) * bjsTau (1 / 8349) bjsTable2C (n + 1) +
+        2 * bjsTable2C (n + 1) ^ n + 2 * bjsTable2C (n + 2) ^ (n + 1)
+    else
+      (23 / 25 : ℝ) * bjsTau (1 / 8349) bjsTable2C (n + 1) +
+        6 * bjsTable2C (n + 1) ^ n + 4 * bjsTable2C (n + 2) ^ (n + 1)) ≤
+      bjsTau (1 / 8349) bjsTable2C (n + 2) := by
+  let t := bjsTau (1 / 8349) bjsTable2C (n + 1)
+  let a := bjsTable2C (n + 1) ^ n
+  let b := bjsTable2C (n + 2) ^ (n + 1)
+  have ht : 0 < t := bjsTau_table_pos n
+  have ha : 0 ≤ a := pow_nonneg (bjsTable2C_nonneg _) _
+  have hb : 0 ≤ b := pow_nonneg (bjsTable2C_nonneg _) _
+  rw [bjsTau]
+  split_ifs with he
+  · refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_max_left _ _) ht.le)
+    change 24 / 25 * t + 2 * a + 2 * b ≤
+      t * bjsXi (1 / 8349) (9607 / 10000) 1 a b t
+    have hid : t * bjsXi (1 / 8349) (9607 / 10000) 1 a b t =
+        ((9607 / 10000 : ℝ) + (1 + 9607 / 10000) / 8349) * t + 2 * a + 2 * b := by
+      unfold bjsXi
+      field_simp [ne_of_gt ht]
+    rw [hid]
+    linarith
+  · refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_max_right _ _) ht.le)
+    change 23 / 25 * t + 6 * a + 4 * b ≤
+      t * ((9214 / 10000) + (5 + 4 * (1 / 8349)) * (1 / 8349) +
+        6 * (1 + (1 / 8349)) * (a / t) + 2 * (2 + (1 / 8349)) * (b / t))
+    have hid : t * ((9214 / 10000) + (5 + 4 * (1 / 8349)) * (1 / 8349) +
+        6 * (1 + (1 / 8349)) * (a / t) + 2 * (2 + (1 / 8349)) * (b / t)) =
+        ((9214 / 10000 : ℝ) + (5 + 4 / 8349) / 8349) * t +
+          6 * (1 + 1 / 8349) * a + 2 * (2 + 1 / 8349) * b := by
+      field_simp [ne_of_gt ht]
+    rw [hid]
+    linarith
+
+lemma bjsTau_two_lower : (10 : ℝ) ≤ bjsTau (1 / 8349) bjsTable2C 2 := by
+  have he : (8 / 3 : ℝ) ≤ exp 1 := by
+    have h := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 4
+    norm_num [sum_range_succ] at h
+    exact h
+  simp only [bjsTau]
+  norm_num only [Nat.reduceAdd, Nat.reduceMod, ite_true]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left
+    (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right
+      (le_max_of_le_right (le_max_right _ _))))) (by norm_num : (0 : ℝ) ≤ 3))
+  norm_num [bjsXi, bjsTable2C]
+  linarith
+
+lemma bjsTau_four_six_lower :
+    (117 / 10 : ℝ) ≤ bjsTau (1 / 8349) bjsTable2C 4 ∧
+      (56 / 5 : ℝ) ≤ bjsTau (1 / 8349) bjsTable2C 6 := by
+  have h2 := bjsTau_two_lower
+  have h3 := bjsTau_table_step_lower 1
+  have h4 := bjsTau_table_step_lower 2
+  have h5 := bjsTau_table_step_lower 3
+  have h6 := bjsTau_table_step_lower 4
+  norm_num [bjsTable2C] at h3 h4 h5 h6
+  constructor <;> linarith
+
+/-- A rational lower bound from the first even branch and the second odd branch of display 31. -/
+lemma bjsTau_even_geometric_lower (k : ℕ) :
+    (56 / 5 : ℝ) * (552 / 625 : ℝ) ^ k ≤
+      bjsTau (1 / 8349) bjsTable2C (2 * k + 6) := by
+  have hstep (n : ℕ) :
+      (if (n + 2) % 2 = 0 then (24 / 25 : ℝ) else 23 / 25) *
+          bjsTau (1 / 8349) bjsTable2C (n + 1) ≤
+        bjsTau (1 / 8349) bjsTable2C (n + 2) := by
+    have h := bjsTau_table_step_lower n
+    have ha := pow_nonneg (bjsTable2C_nonneg (n + 1)) n
+    have hb := pow_nonneg (bjsTable2C_nonneg (n + 2)) (n + 1)
+    split_ifs at * <;> linarith
+  induction k with
+  | zero => simpa using bjsTau_four_six_lower.2
+  | succ k ih =>
+    have ho := hstep (2 * k + 5)
+    have he := hstep (2 * k + 6)
+    norm_num [Nat.add_mod, Nat.mul_mod] at ho he
+    rw [pow_succ]
+    have hind : 2 * (k + 1) + 6 = 2 * k + 6 + 2 := by omega
+    rw [hind]
+    linarith
+
+set_option maxHeartbeats 4000000 in
+/-- The sealed uniform bound fails already at N equal to 81, without any analytic input leaves. -/
+lemma bjsTau_even_sum_counterexample :
+    (114 : ℝ) <
+      ∑ n ∈ range 81, if 0 < n ∧ n % 2 = 0 then bjsTau (1 / 8349) bjsTable2C n else 0 := by
+  let f : ℕ → ℝ := fun n =>
+    if n = 2 then 10 else if n = 4 then 117 / 10
+    else if 6 ≤ n ∧ n % 2 = 0 then (56 / 5) * (552 / 625) ^ ((n - 6) / 2) else 0
+  have hle : (∑ n ∈ range 81, f n) ≤
+      ∑ n ∈ range 81, if 0 < n ∧ n % 2 = 0 then bjsTau (1 / 8349) bjsTable2C n else 0 := by
+    apply sum_le_sum
+    intro n _
+    by_cases hn : 0 < n ∧ n % 2 = 0
+    · rw [ite_eq_left hn]
+      by_cases h2 : n = 2
+      · subst n
+        simpa [f] using bjsTau_two_lower
+      by_cases h4 : n = 4
+      · subst n
+        simpa [f] using bjsTau_four_six_lower.1
+      have h6 : 6 ≤ n := by omega
+      have h6even : 6 ≤ n ∧ n % 2 = 0 := ⟨h6, hn.2⟩
+      have hid : 2 * ((n - 6) / 2) + 6 = n := by omega
+      simpa only [f, ite_eq_right h2, ite_eq_right h4, ite_eq_left h6even, hid] using
+        bjsTau_even_geometric_lower ((n - 6) / 2)
+    · rw [ite_eq_right hn]
+      have h2 : n ≠ 2 := by omega
+      have h4 : n ≠ 4 := by omega
+      have h6 : ¬ (6 ≤ n ∧ n % 2 = 0) := by omega
+      simp [f, h2, h4, h6]
+  have hnum : (114 : ℝ) < ∑ n ∈ range 81, f n := by
+    norm_num [f, sum_range_succ]
+  exact lt_of_lt_of_le hnum hle
+
 /-- LEAF: BJS Lemma 14 p. 15 display 44 with journal Table 1 p. 1218 at epsilon one over 8349:
 every partial sum of tau_{2n} over positive even indices is at most C2 of epsilon, at most 114,
 with tau_n from display 31 and c_n from Table 2 and Lemma 8. Class MEDIUM: an exact rational
@@ -110,7 +249,13 @@ iteration of display 31 over the first 500 terms plus the geometric tail bound o
 display 40 and Lemma 14. -/
 theorem bjsTau_even_sum_le (N : ℕ) :
     (∑ n ∈ range N, if 0 < n ∧ n % 2 = 0 then bjsTau (1 / 8349) bjsTable2C n else 0) ≤ 114 := by
-  sorry
+  induction N with
+  | zero => norm_num
+  | succ N ih =>
+    rw [sum_range_succ]
+    split_ifs with h
+    · sorry
+    · simpa using ih
 
 /-- The summation of BJS Proposition 13 p. 14 for the even n: the per n bound of Lemma 11 at
 every positive even n, with coefficients whose partial sums are at most 114, gives the summed
@@ -245,6 +390,7 @@ end
 end LeanLab.BS2022GRH.Decomp327c
 
 #print axioms LeanLab.BS2022GRH.Decomp327c.lower_stopping_even_sum_of_step
+#print axioms LeanLab.BS2022GRH.Decomp327c.bjsTau_even_sum_counterexample
 #print axioms LeanLab.BS2022GRH.Decomp327c.lower_stopping_even_summed
 #print axioms LeanLab.BS2022GRH.Decomp327c.lower_stopping_even_band_split
 #print axioms LeanLab.BS2022GRH.Decomp327c.lower_stopping_even_high_pos_split
