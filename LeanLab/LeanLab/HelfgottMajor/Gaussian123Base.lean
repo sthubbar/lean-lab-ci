@@ -1,3 +1,5 @@
+import LeanLab.HelfgottMajor.SPLIT_Gaussian123Base_residue_log_derivative_bound
+import LeanLab.HelfgottMajor.SPLIT_Gaussian123Base_tail_mass_of_corollary
 import LeanLab.HelfgottMajor.Decomp454c
 import LeanLab.HelfgottMajor.Decomp526a
 import LeanLab.HelfgottMajor.Decomp503a
@@ -267,7 +269,21 @@ theorem tail_mass_of_corollary (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ
       0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
       4.226 * (TailIntegral123.expTailIntegral q T +
         TailIntegral123.gaussianTailIntegral q δ T) := by
-  sorry
+  by_cases hδ : 0 ≤ δ
+  · exact (tail_mass_iff_height_windows χ δ T _).mpr
+      (tail_mass_window_nonneg_shift q χ hχ δ T hδ hT hzeros hcor)
+  have hχi : (χ⁻¹).IsPrimitive := by
+    simpa only [DirichletCharacter.IsPrimitive, DirichletCharacter.conductor_inv] using hχ
+  have hzi (s : ℂ) (hs : DirichletCharacter.LFunction χ⁻¹ s = 0)
+      (h0 : 0 < s.re) (h1 : s.re < 1) (ht : |s.im| ≤ T) : s.re = 1 / 2 := by
+    have hz := ZeroCount1623.stripZeros_conj χ⁻¹ (T := T) (ρ := s) ⟨hs, h0, h1, ht⟩
+    rw [inv_inv] at hz
+    simpa using hzeros _ hz.1 hz.2.1 hz.2.2.1 hz.2.2.2
+  have hbounds := tail_mass_window_nonneg_shift q χ⁻¹ hχi (-δ) T
+    (by linarith) (by simpa using hT) hzi (corollary_pair_neg_shift δ hcor)
+  obtain ⟨hs, hb⟩ := (tail_mass_iff_height_windows χ⁻¹ (-δ) T _).mpr hbounds
+  obtain ⟨hsym, hmass⟩ := tail_mass_conj_shift χ δ T
+  exact ⟨hsym.mpr hs, hmass.trans_le (by simpa [TailIntegral123.gaussianTailIntegral] using hb)⟩
 
 /-- PROVED from the two OPEN pieces corollary_3_2_k0 and tail_mass_of_corollary.
 P0014 Lemma 4.5, page 41, displays 4.33 to 4.35: the multiplicity weighted Mellin mass of the
@@ -329,7 +345,11 @@ theorem residue_log_derivative_bound {q : ℕ} [NeZero q] (χ : DirichletCharact
     ‖((log (2 * π / q) + Real.eulerMascheroniConstant : ℝ) : ℂ) -
       deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1‖ ≤
       3 * log q + 15.289 := by
-  sorry
+  have hχ' := Residue123.ne_one_of_isPrimitive χ hχ hq
+  have hq1 : 1 ≤ (q : ℝ) := by exact_mod_cast NeZero.pos q
+  have hb : 0 ≤ 3 * log (q:ℝ) + 15.289 := by linarith [log_nonneg hq1]
+  exact (residue_bound_iff_finite_periods χ hχ' _ hb).mpr
+    (residue_finite_period_supply χ hχ hq)
 
 /-- PROVED, CONDITIONAL ON residue_log_derivative_bound. Display 4.23, page 37, with η♥(0)
 equal to 1: the main part of R has norm at most 3 log q + 15.289, the trivial character
@@ -572,8 +592,8 @@ theorem tail_shell_count_le_quadratic {q : ℕ} [NeZero q]
   exact hc.trans (hc'.trans (by nlinarith only [hmain, hlog, hgrowth, hU2]))
 
 /-- P0014 page 41 display 4.33, convergence without a pairing assumption.
-CONDITIONAL ON hcor and the shared count ZeroCount1623.book_zero_count.
-This proves the summability half of tail_mass_of_corollary for all shifts. -/
+The fixed ray estimate and the Jensen shell count give convergence for all shifts
+and cutoffs. The proof needs only primitivity. -/
 theorem tail_mass_summable_of_corollary {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (δ T : ℝ)
     (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T)
@@ -581,20 +601,7 @@ theorem tail_mass_summable_of_corollary {q : ℕ} [NeZero q]
       ‖gaussianMellin δ s‖ + ‖gaussianMellin δ (1 - s)‖ ≤ 4.226 * corEnvelope δ s.im) :
     Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
       0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|} => mellinMassTerm χ δ ρ.val) := by
-  have hT1 : 1 ≤ T := by have := (le_max_right _ _).trans hT; linarith
-  have hs := tail_envelope_summable_of_shell_count χ δ T (2 * (q : ℝ) + 18) hT1
-    (tail_shell_count_le_quadratic χ hχ T)
-  apply (hs.mul_left 4.226).of_norm_bounded
-  intro ρ
-  rw [Real.norm_of_nonneg (by unfold mellinMassTerm; positivity)]
-  calc
-    _ ≤ _ := zero_mass_le_envelope χ δ T hT hcor ρ
-    _ ≤ _ := by
-      have he := mul_le_mul_of_nonneg_left (corEnvelope_le δ ρ.val.im)
-        (show 0 ≤ (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) * 4.226
-          by positivity)
-      convert he using 1 <;> ring
-
+  exact tail_mass_summable_all_shifts χ hχ δ T
 
 /-- A pairing free comparison for P0014 page 41 display 4.33.
 CONDITIONAL ON hcor and the explicit summability hsum.
