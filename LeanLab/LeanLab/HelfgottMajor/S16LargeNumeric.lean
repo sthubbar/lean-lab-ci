@@ -1454,6 +1454,113 @@ theorem gaussTail_lower (q : ℕ) [NeZero q] (δ T : ℝ) (hδ : δ ≠ 0)
   refine le_trans (le_of_eq ?_) hstep
   ring
 
+-- BEGIN THIS CHAT'S LEMMAS FOR `large_scalar`: the region `r >= 3/2` of the comparison
+-- `E(r) >= 0.1598` of the exponential tail, and the numeric value `E(3/2) >= 0.15981`.
+
+/-- PROVED. The alternating Taylor polynomial of `arctan` of degree 15, whose last term is
+subtracted, is a lower bound for `arctan` on `w ≥ 0`. `BookE.P17` is the matching upper bound
+(its last term is added); the derivative here is `x^16/(1 + x^2) ≥ 0` of `arctan - P15`. -/
+private theorem arctan_ge_poly15 {w : ℝ} (hw : 0 ≤ w) :
+    w - w ^ 3 / 3 + w ^ 5 / 5 - w ^ 7 / 7 + w ^ 9 / 9 - w ^ 11 / 11 + w ^ 13 / 13 - w ^ 15 / 15 ≤
+      Real.arctan w := by
+  have hd : ∀ x : ℝ, HasDerivAt (fun x : ℝ => Real.arctan x - (x - x ^ 3 / 3 + x ^ 5 / 5 -
+      x ^ 7 / 7 + x ^ 9 / 9 - x ^ 11 / 11 + x ^ 13 / 13 - x ^ 15 / 15))
+      (x ^ 16 / (1 + x ^ 2)) x := by
+    intro x
+    have h1 := hasDerivAt_arctan x
+    have h2 : HasDerivAt (fun x : ℝ => x - x ^ 3 / 3 + x ^ 5 / 5 - x ^ 7 / 7 + x ^ 9 / 9 -
+        x ^ 11 / 11 + x ^ 13 / 13 - x ^ 15 / 15)
+        (1 - x ^ 2 + x ^ 4 - x ^ 6 + x ^ 8 - x ^ 10 + x ^ 12 - x ^ 14) x := by
+      have h := (((((((hasDerivAt_id x).sub ((hasDerivAt_pow 3 x).div_const 3)).add
+        ((hasDerivAt_pow 5 x).div_const 5)).sub ((hasDerivAt_pow 7 x).div_const 7)).add
+        ((hasDerivAt_pow 9 x).div_const 9)).sub ((hasDerivAt_pow 11 x).div_const 11)).add
+        ((hasDerivAt_pow 13 x).div_const 13)).sub ((hasDerivAt_pow 15 x).div_const 15)
+      convert h using 1
+      · funext y
+        simp
+      · push_cast
+        ring
+    refine HasDerivAt.congr_deriv (h1.sub h2) ?_
+    have hx : (0 : ℝ) < 1 + x ^ 2 := by positivity
+    field_simp
+    ring
+  have hdiff : Differentiable ℝ (fun x : ℝ => Real.arctan x - (x - x ^ 3 / 3 + x ^ 5 / 5 -
+      x ^ 7 / 7 + x ^ 9 / 9 - x ^ 11 / 11 + x ^ 13 / 13 - x ^ 15 / 15)) :=
+    fun x => (hd x).differentiableAt
+  have hmono := monotone_of_deriv_nonneg hdiff (fun x => by rw [(hd x).deriv]; positivity)
+  have h0 : Real.arctan 0 - (0 - 0 ^ 3 / 3 + 0 ^ 5 / 5 - 0 ^ 7 / 7 + 0 ^ 9 / 9 - 0 ^ 11 / 11 +
+      0 ^ 13 / 13 - 0 ^ 15 / 15) = 0 := by norm_num
+  have h := hmono hw
+  simp only [h0] at h
+  linarith
+
+/-- PROVED. `arctan 0.63355174 ≥ 0.5647067`, from the degree 15 lower polynomial; value
+0.56470677, and `0.63355174` is a lower bound for `√(υ(3/2)² - 1)`. -/
+private theorem arctan_63355174_ge : (0.5647067 : ℝ) ≤ Real.arctan 0.63355174 := by
+  have ha := arctan_ge_poly15 (w := 0.63355174) (by norm_num)
+  have hp : (0.5647067 : ℝ) ≤ 0.63355174 - 0.63355174 ^ 3 / 3 + 0.63355174 ^ 5 / 5 -
+      0.63355174 ^ 7 / 7 + 0.63355174 ^ 9 / 9 - 0.63355174 ^ 11 / 11 + 0.63355174 ^ 13 / 13 -
+      0.63355174 ^ 15 / 15 := by norm_num
+  linarith
+
+/-- PROVED. `E(3/2) ≥ 0.15981`, value 0.15982779: `BookE.E_lower` with the witnesses
+`sL = 1.80277563`, `sU = 1.80277564`, `XL = 0.63355174`, `uU = 1.18380228` for
+`r = 3/2`, the arctan through `arctan_63355174_ge`. -/
+private theorem three_halves_E_ge : 0.15981 ≤ BookE.E (3 / 2) := by
+  have hE := BookE.E_lower (r := 3 / 2) (rL := 3 / 2) (rU := 3 / 2) (sL := 1.80277563)
+    (sU := 1.80277564) (XL := 0.63355174) (uU := 1.18380228)
+    (by norm_num) le_rfl le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  have ha := arctan_63355174_ge
+  linarith
+
+/-- PROVED from `three_halves_E_ge` and the tangent line `rE_tangent_hc` at `r1 = 3/2`:
+`E(r) ≥ 0.1598` for every `r ≥ 3/2`. The tangent gives
+`r E(r) ≥ (3/2) E(3/2) + c (r - 3/2)` with `c = arccos(1/υ(3/2))/2`, so
+`E(r) ≥ c + ((3/2)E(3/2) - (3/2)c)/r`, which is increasing in `r` while
+`c > E(3/2)`; its infimum on `r ≥ 3/2` is `E(3/2)`. `c` is bounded below through
+`BookE.arccos_inv` and `arctan_63355174_ge`. -/
+private theorem E_ge_of_three_halves {r : ℝ} (hr : 3 / 2 ≤ r) : 0.1598 ≤ BookE.E r := by
+  have hE15 : 0.15981 ≤ BookE.E (3 / 2) := three_halves_E_ge
+  have hr0 : (0 : ℝ) < r := by linarith
+  have htan := rE_tangent_hc (r1 := 3 / 2) (r2 := r) (by norm_num) hr
+  -- the lower bound for c = arccos(1/υ(3/2))/2
+  have hc : (0.2823533 : ℝ) ≤ arccos (1 / BookE.ups (3 / 2)) / 2 := by
+    have hups : (1 : ℝ) ≤ BookE.ups (3 / 2) := by
+      have h := ups_mono_hc (r0 := 0) (r := 3 / 2) (le_refl (0 : ℝ)) (by norm_num)
+      have h0 : BookE.ups 0 = 1 := by
+        unfold BookE.ups
+        norm_num
+      rwa [h0] at h
+    have hups2 : BookE.ups (3 / 2) ^ 2 = (1 + Real.sqrt (1 + (3 / 2 : ℝ) ^ 2)) / 2 := by
+      unfold BookE.ups
+      exact Real.sq_sqrt (by positivity)
+    have hs : (1.80277563 : ℝ) ≤ Real.sqrt (1 + (3 / 2 : ℝ) ^ 2) := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1.80277563)]
+      exact Real.sqrt_le_sqrt (by norm_num)
+    have hx2 : (0.63355174 : ℝ) ^ 2 ≤ BookE.ups (3 / 2) ^ 2 - 1 := by
+      rw [hups2]
+      nlinarith
+    have hxle : (0.63355174 : ℝ) ≤ Real.sqrt (BookE.ups (3 / 2) ^ 2 - 1) := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 0.63355174)]
+      exact Real.sqrt_le_sqrt hx2
+    have hacos := BookE.arccos_inv hups
+    rw [hacos]
+    have hmono := Real.arctan_le_arctan_iff.mpr hxle
+    have ha := arctan_63355174_ge
+    linarith
+  have h1 : (3 / 2 : ℝ) * BookE.E (3 / 2) ≥ 0.239715 := by linarith
+  have h2 : arccos (1 / BookE.ups (3 / 2)) / 2 * (r - 3 / 2) ≥ 0.2823533 * (r - 3 / 2) :=
+    mul_le_mul_of_nonneg_right hc (by linarith)
+  have h4 : r * BookE.E r ≥ 0.239715 + 0.2823533 * (r - 3 / 2) := by linarith
+  have h5 : (0.239715 + 0.2823533 * (r - 3 / 2)) / r ≥ 0.1598 := by
+    rw [ge_iff_le, le_div_iff₀ hr0]
+    nlinarith [hr]
+  have h6 : BookE.E r = r * BookE.E r / r := by
+    field_simp
+  rw [h6]
+  exact le_trans h5 (by rw [div_le_div_iff_of_pos_right hr0]; linarith)
+
 /-- LEAF: the scalar inequality behind P0014 Lemma 4.5, page 41, for q >= 3, between closed
 forms only: phi(T) (L / (2 pi R) + 1 / (4 T R1) + 2 (0.15 log(q T) + 3.389)) is at most
 4.226 - 10^(-6) times the lower bound of expTail plus 4.226 times that of gaussTail. HARD.
