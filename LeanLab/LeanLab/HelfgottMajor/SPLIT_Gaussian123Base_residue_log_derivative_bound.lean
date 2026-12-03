@@ -757,6 +757,32 @@ theorem residue_log_derivative_bound_le_twelve {q : ℕ} [NeZero q]
     norm_num [Finset.sum_range_succ, Nat.Coprime, show Nat.totient 3 = 2 by decide,
       show Nat.totient 4 = 2 by decide, show Nat.totient 12 = 4 by decide]
 
+/-- CITED. Platt, Numerical computations concerning the GRH, Math. Comp. 85
+2016, 3009 to 3027, arXiv 1305.3087, main theorem. For every primitive character
+of conductor q at most 400000, every nontrivial zero of L with imaginary part
+of absolute value at most 10^8 / q lies on the critical line. Since 10^8 / q is at
+least 250 here, this covers the height five eighths of P0014 Lemma 4.2, page 35. -/
+theorem low_zeros_on_line_of_le_platt {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (hq : q ≠ 1) (hQ : q ≤ 400000) :
+    ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
+      |s.im| ≤ 5/8 → s.re = 1/2 := by
+  sorry
+
+/-- ROUTE STEP. P0014 pages 35 to 37, Lemma 4.2 and display 4.23, in the case
+the paper does not treat. For a primitive character of conductor above
+400000 with a nontrivial zero off the critical line at height at most five
+eighths, the residue budget 3 log q + 15.289 still holds. This is the exact
+residual case of residue_finite_period_supply. No proof is known to the lab;
+a real such zero near one is a Siegel type zero. -/
+theorem residue_log_derivative_bound_above_platt_off_line {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hQ : 400000 < q)
+    (hz : ∃ s : ℂ, DirichletCharacter.LFunction χ s = 0 ∧ 0 < s.re ∧ s.re < 1 ∧
+      |s.im| ≤ 5/8 ∧ s.re ≠ 1/2) :
+    ‖((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ) -
+      deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1‖ ≤
+      3 * log q + 15.289 := by
+  sorry
+
 /-- LEAF. Class MEDIUM. P0014 page 36, display 4.18 and page 37 before
 display 4.23. At every positive relaxation of the stated budget, exhibit
 a complete period cutoff satisfying the finite residue test.
@@ -784,6 +810,11 @@ theorem residue_finite_period_supply {q : ℕ} [NeZero q] (χ : DirichletCharact
     exact hcheck (Decomp510a.residue_bound_of_log_derivative q h3 _
       (Residue123.log_derivative_norm_le_of_zeros χ hχ hq hz))
   -- P0014 Lemma 4.2 assumes the low zero check in the preceding case.
-  sorry
+  by_cases hP : q ≤ 400000
+  · exact absurd (low_zeros_on_line_of_le_platt χ hχ hq hP) hz
+  · push_neg at hz
+    obtain ⟨s, h1, h2, h3, h4, h5⟩ := hz
+    exact hcheck (residue_log_derivative_bound_above_platt_off_line χ hχ (by omega)
+      ⟨s, h1, h2, h3, h4, h5⟩)
 
 end LeanLab.HelfgottMajor
