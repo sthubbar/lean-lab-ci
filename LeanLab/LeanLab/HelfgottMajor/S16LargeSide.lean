@@ -1043,6 +1043,645 @@ theorem lemma_16_9_large_side_zeta (χ : DirichletCharacter ℂ 1)
         2 * bookEnv δ T * (0.17 * log T + 2) := by
   sorry
 
+/-! ### Tail integrals of shifted exponentials
+
+Book Part IV, pages 437 to 439: the pieces of Lemma 16.12 that are integrations only. -/
+
+private theorem integral_exp_shift (c T : ℝ) (hc : 0 < c) :
+    (∫ t in Set.Ioi T, exp (-c * (t - T))) = 1 / c := by
+  have h : (fun t : ℝ => exp (-c * (t - T))) =
+      fun t => exp (c * T) * exp ((-c) * t) := by
+    funext t
+    rw [← exp_add]
+    congr 1
+    ring
+  rw [h, integral_const_mul, integral_exp_mul_Ioi (by linarith) T]
+  have h1 : -Real.exp ((-c) * T) / (-c) = Real.exp ((-c) * T) / c := by
+    rw [neg_div_neg_eq]
+  rw [h1, ← mul_div_assoc, ← exp_add, show c * T + -c * T = 0 by ring, exp_zero]
+
+private theorem integrableOn_exp_shift (c T : ℝ) (hc : 0 < c) :
+    IntegrableOn (fun t : ℝ => exp (-c * (t - T))) (Set.Ioi T) := by
+  have h : IntegrableOn (fun t : ℝ => exp ((-c) * t)) (Set.Ioi T) :=
+    integrableOn_exp_mul_Ioi (by linarith) T
+  refine (h.const_mul (exp (c * T))).congr ?_
+  filter_upwards with t
+  rw [← exp_add]
+  congr 1
+  ring
+
+private theorem mul_exp_neg_le (c s : ℝ) (hc : 0 < c) :
+    s * exp (-c * s) ≤ 2 / (exp 1 * c) * exp (-c * s / 2) := by
+  have h := Real.mul_exp_neg_le_exp_neg_one (c * s / 2)
+  have h2 : s * exp (-c * s / 2) ≤ 2 * exp (-1) / c := by
+    have hm := mul_le_mul_of_nonneg_left h (show (0:ℝ) ≤ 2 / c by positivity)
+    calc s * exp (-c * s / 2) = (2 / c) * ((c * s / 2) * exp (-(c * s / 2))) := by
+          field_simp
+      _ ≤ (2 / c) * exp (-1) := hm
+      _ = 2 * exp (-1) / c := by ring
+  have hd : (0 : ℝ) < exp (-c * s / 2) := exp_pos _
+  have h3 : s * exp (-c * s) = (s * exp (-c * s / 2)) * exp (-c * s / 2) := by
+    rw [mul_assoc, ← exp_add]
+    congr 2
+    ring
+  have h4 : 2 / (exp 1 * c) = 2 * exp (-1) / c := by
+    rw [exp_neg, inv_eq_one_div]
+    field_simp
+  rw [h3, h4]
+  exact mul_le_mul_of_nonneg_right h2 hd.le
+
+/-- PROVED. `√(t/T) ≤ e^((t-T)/(2T))` for `0 < T ≤ t`, from `log x ≤ x - 1`. -/
+private theorem sqrt_ratio_le_exp {T t : ℝ} (hT : 0 < T) (ht : T ≤ t) :
+    √t / √T ≤ exp ((t - T) / (2 * T)) := by
+  have ht0 : (0 : ℝ) < t := lt_of_lt_of_le hT ht
+  have hq : (0 : ℝ) < t / T := div_pos ht0 hT
+  have h1 : log (t / T) ≤ (t - T) / T := by
+    have h := log_le_sub_one_of_pos hq
+    have e : t / T - 1 = (t - T) / T := by field_simp
+    linarith
+  have hs : √(t / T) = exp (log (t / T) / 2) := by
+    calc √(t / T) = exp (log (√(t / T))) := (Real.exp_log (Real.sqrt_pos.mpr hq)).symm
+      _ = exp (log (t / T) / 2) := by rw [Real.log_sqrt hq.le]
+  rw [← Real.sqrt_div ht0.le, hs]
+  apply exp_le_exp.mpr
+  have e2 : (t - T) / T / 2 = (t - T) / (2 * T) := by field_simp
+  linarith
+
+/-- PROVED. The `min 1 (√t / (2 π abs delta))` of the book's display 16.34 grows at most like
+`e^((t-T)/(2T))`, for `0 < T ≤ t` and `d > 0`. -/
+private theorem f2_ratio_le (d : ℝ) (hd : 0 < d) {T t : ℝ} (hT : 0 < T) (ht : T ≤ t) :
+    min 1 (√t / (2 * π * d)) ≤ min 1 (√T / (2 * π * d)) * exp ((t - T) / (2 * T)) := by
+  have ht0 : (0 : ℝ) < t := lt_of_lt_of_le hT ht
+  have hkey : √t / √T ≤ exp ((t - T) / (2 * T)) := sqrt_ratio_le_exp hT ht
+  have hexp : (1 : ℝ) ≤ exp ((t - T) / (2 * T)) := one_le_exp (by positivity)
+  by_cases hb : √t / (2 * π * d) ≤ 1
+  · rw [min_eq_right hb]
+    by_cases hc : √T / (2 * π * d) ≤ 1
+    · rw [min_eq_right hc]
+      have e : √t / (2 * π * d) = (√T / (2 * π * d)) * (√t / √T) := by field_simp
+      rw [e]
+      exact mul_le_mul_of_nonneg_left hkey (by positivity)
+    · rw [min_eq_left (le_of_lt (not_le.mp hc))]
+      calc √t / (2 * π * d) ≤ 1 := hb
+        _ ≤ 1 * exp ((t - T) / (2 * T)) := by rw [one_mul]; exact hexp
+  · rw [min_eq_left (le_of_lt (not_le.mp hb))]
+    by_cases hc : √T / (2 * π * d) ≤ 1
+    · rw [min_eq_right hc]
+      have hge : √t / (2 * π * d) ≤ (√T / (2 * π * d)) * exp ((t - T) / (2 * T)) := by
+        have e : (√T / (2 * π * d)) * (√t / √T) = √t / (2 * π * d) := by field_simp
+        calc √t / (2 * π * d) = (√T / (2 * π * d)) * (√t / √T) := e.symm
+          _ ≤ (√T / (2 * π * d)) * exp ((t - T) / (2 * T)) :=
+              mul_le_mul_of_nonneg_left hkey (by positivity)
+      linarith [not_le.mp hb]
+    · rw [min_eq_left (le_of_lt (not_le.mp hc))]
+      calc (1 : ℝ) = 1 * 1 := by ring
+        _ ≤ 1 * exp ((t - T) / (2 * T)) := by
+            exact mul_le_mul_of_nonneg_left hexp zero_le_one
+
+/-- PROVED. `min 1 (√u / (2 π abs delta)) = 1` for `u ≥ (2 π abs delta)²`: the decreasing clause
+of Lemma 16.14 has no effect above `(2 π abs delta)²`. -/
+private theorem min_eq_one_of_ge {δ u : ℝ} (hδ : δ ≠ 0) (hu : (2 * π * |δ|) ^ 2 ≤ u) :
+    min 1 (√u / (2 * π * |δ|)) = 1 := by
+  have hd : (0 : ℝ) < 2 * π * |δ| := by positivity
+  have h1 : 2 * π * |δ| ≤ √u := by
+    have h2 : (2 * π * |δ|) = √((2 * π * |δ|) ^ 2) := (Real.sqrt_sq (by positivity)).symm
+    rw [h2]
+    exact Real.sqrt_le_sqrt hu
+  exact min_eq_left ((one_le_div hd).mpr h1)
+
+/-- PROVED. Book Part IV, Lemma 16.14, pages 438 and 439, in the integrated form used there:
+`g(t) = E(t/(πδ)²) t` lies above its tangent line at `T`,
+`arccos(1/υ(T/(πδ)²))/2 (t - T) ≤ g(t) - g(T)`, from `rE_tangent_hc`. -/
+private theorem E_mul_tangent (δ T t : ℝ) (hδ : δ ≠ 0) (hT : 0 < T) (ht : T ≤ t) :
+    arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 * (t - T) ≤
+      BookE.E (t / (π * δ) ^ 2) * t - BookE.E (T / (π * δ) ^ 2) * T := by
+  have hp : (0 : ℝ) < (π * δ) ^ 2 := by positivity
+  have ht0 : (0 : ℝ) < t := lt_of_lt_of_le hT ht
+  have hr1 : 0 < T / (π * δ) ^ 2 := by positivity
+  have hr2 : T / (π * δ) ^ 2 ≤ t / (π * δ) ^ 2 :=
+    div_le_div_of_nonneg_right ht hp.le
+  have h := rE_tangent_hc (r1 := T / (π * δ) ^ 2) (r2 := t / (π * δ) ^ 2) hr1 hr2
+  have hm := mul_le_mul_of_nonneg_left h hp.le
+  have e1 : (π * δ) ^ 2 * (t / (π * δ) ^ 2 - T / (π * δ) ^ 2) = t - T := by field_simp
+  have e2 : (π * δ) ^ 2 * (t / (π * δ) ^ 2 * BookE.E (t / (π * δ) ^ 2) -
+      T / (π * δ) ^ 2 * BookE.E (T / (π * δ) ^ 2)) =
+      BookE.E (t / (π * δ) ^ 2) * t - BookE.E (T / (π * δ) ^ 2) * T := by
+    field_simp
+  have hm1 : (π * δ) ^ 2 * (arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 *
+      (t / (π * δ) ^ 2 - T / (π * δ) ^ 2)) =
+      arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 * (t - T) := by
+    rw [← mul_assoc, mul_comm ((π * δ) ^ 2) (arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2), mul_assoc, e1]
+  rw [hm1, e2] at hm
+  exact hm
+
+/-- PROVED. Book Part IV, Lemma 16.14, display 16.34: the majorant `phi = bookEnv δ` obeys
+`phi t ≤ phi T e^(-R (t - T))` for `t ≥ T`, with the rate `R` of Lemma 16.12,
+`R = arccos(1/υ(T/(πδ)²))/2` above `(2πδ)²` and minus `1/(2T)` below it. Above `(2πδ)²` the
+`min` is `1` on all of `[T, oo)` and the rate is the tangent line `E_mul_tangent`; below it the
+extra `√t` of the `min` is absorbed by `f2_ratio_le`, which leaves exactly `1/(2T)`. -/
+private theorem bookEnv_le_majorant (δ T R : ℝ) (hδ : δ ≠ 0) (hT : 0 < T)
+    (hR : R = arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 -
+      (if T < (2 * π * δ) ^ 2 then 1 / (2 * T) else 0))
+    {t : ℝ} (ht : T ≤ t) :
+    bookEnv δ t ≤ bookEnv δ T * exp (-R * (t - T)) := by
+  have ht0 : 0 < t := lt_of_lt_of_le hT ht
+  have hd0 : 0 < |δ| := abs_pos.mpr hδ
+  have hsq : (2 * π * δ) ^ 2 = (2 * π * |δ|) ^ 2 := by
+    have h : δ ^ 2 = |δ| ^ 2 := (sq_abs δ).symm
+    calc (2 * π * δ) ^ 2 = (2 * π) ^ 2 * δ ^ 2 := by ring
+      _ = (2 * π) ^ 2 * |δ| ^ 2 := by rw [h]
+      _ = (2 * π * |δ|) ^ 2 := by ring
+  have htan := E_mul_tangent δ T t hδ hT ht
+  have hf1 : 1 + 5.6 / t ≤ 1 + 5.6 / T := by
+    have h : 5.6 / t ≤ 5.6 / T := div_le_div_of_nonneg_left (by norm_num) hT ht
+    linarith
+  have hC : exp (-BookE.E (t / (π * δ) ^ 2) * t) ≤
+      exp (-BookE.E (T / (π * δ) ^ 2) * T) *
+        exp (-(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2) * (t - T)) := by
+    rw [← exp_add]
+    apply exp_le_exp.mpr
+    nlinarith [htan]
+  have hA1 : (0 : ℝ) ≤ 1 + 5.6 / T := by positivity
+  have hB0 : (0 : ℝ) ≤ √(2 * π) := by positivity
+  have hC0 : (0 : ℝ) ≤ exp (-BookE.E (t / (π * δ) ^ 2) * t) := (exp_pos _).le
+  by_cases hcase : T < (2 * π * δ) ^ 2
+  · have hRT : R = arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 - 1 / (2 * T) := by
+      rw [hR, if_pos hcase]
+    have hf2 : min 1 (√t / (2 * π * |δ|)) ≤
+        min 1 (√T / (2 * π * |δ|)) * exp ((t - T) / (2 * T)) := f2_ratio_le |δ| hd0 hT ht
+    have hB : √(2 * π) * min 1 (√t / (2 * π * |δ|)) ≤
+        √(2 * π) * (min 1 (√T / (2 * π * |δ|)) * exp ((t - T) / (2 * T))) :=
+      mul_le_mul_of_nonneg_left hf2 hB0
+    have hB1 : (0 : ℝ) ≤ √(2 * π) * min 1 (√t / (2 * π * |δ|)) := by positivity
+    have hR1 : (0 : ℝ) ≤ (1 + 5.6 / T) * (√(2 * π) *
+        (min 1 (√T / (2 * π * |δ|)) * exp ((t - T) / (2 * T)))) := by positivity
+    calc bookEnv δ t
+        = (1 + 5.6 / t) * (√(2 * π) * min 1 (√t / (2 * π * |δ|))) *
+            exp (-BookE.E (t / (π * δ) ^ 2) * t) := rfl
+      _ ≤ (1 + 5.6 / T) * (√(2 * π) *
+              (min 1 (√T / (2 * π * |δ|)) * exp ((t - T) / (2 * T)))) *
+            (exp (-BookE.E (T / (π * δ) ^ 2) * T) *
+              exp (-(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2) * (t - T))) :=
+          mul_le_mul (mul_le_mul hf1 hB hB1 hA1) hC hC0 hR1
+      _ = bookEnv δ T * exp ((t - T) / (2 * T)) *
+            exp (-(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2) * (t - T)) := by
+          unfold bookEnv
+          ring
+      _ = bookEnv δ T * exp (-R * (t - T)) := by
+          rw [hRT, mul_assoc (bookEnv δ T), ← exp_add]
+          rw [show (t - T) / (2 * T) +
+                -(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2) * (t - T) =
+              -(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 - 1 / (2 * T)) * (t - T) by ring]
+  · have hRT : R = arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 := by
+      rw [hR, if_neg hcase]
+      simp
+    have hτT : (2 * π * |δ|) ^ 2 ≤ T := by rw [← hsq]; exact not_lt.mp hcase
+    have hminT : min 1 (√T / (2 * π * |δ|)) = 1 := min_eq_one_of_ge hδ hτT
+    have hmint : min 1 (√t / (2 * π * |δ|)) = 1 := min_eq_one_of_ge hδ (le_trans hτT ht)
+    have hB : √(2 * π) * min 1 (√t / (2 * π * |δ|)) ≤ √(2 * π) * min 1 (√T / (2 * π * |δ|)) := by
+      rw [hmint, hminT]
+    have hB1 : (0 : ℝ) ≤ √(2 * π) * min 1 (√t / (2 * π * |δ|)) := by positivity
+    have hR1 : (0 : ℝ) ≤ (1 + 5.6 / T) * (√(2 * π) * min 1 (√T / (2 * π * |δ|))) := by positivity
+    calc bookEnv δ t
+        = (1 + 5.6 / t) * (√(2 * π) * min 1 (√t / (2 * π * |δ|))) *
+            exp (-BookE.E (t / (π * δ) ^ 2) * t) := rfl
+      _ ≤ (1 + 5.6 / T) * (√(2 * π) * min 1 (√T / (2 * π * |δ|))) *
+            (exp (-BookE.E (T / (π * δ) ^ 2) * T) *
+              exp (-(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2) * (t - T))) :=
+          mul_le_mul (mul_le_mul hf1 hB hB1 hA1) hC hC0 hR1
+      _ = bookEnv δ T * exp (-(arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2) * (t - T)) := by
+          unfold bookEnv
+          ring
+      _ = bookEnv δ T * exp (-R * (t - T)) := by
+          rw [hRT]
+
+/-- PROVED. Book Part IV, page 438: the density `log(qt/2π)/2π + 1/(4t)` of display 4.35 is at
+most its value at `T` plus the linear growth of the logarithm, for `t ≥ T > 0`. -/
+private theorem countDensity_le_majorant (q : ℕ) [NeZero q] {T t : ℝ} (hT : 0 < T) (ht : T ≤ t) :
+    TailIntegral123.countDensity q t ≤
+      (1 / (2 * π)) * (log (q * T / (2 * π)) + (t - T) / T) + 1 / (4 * T) := by
+  have ht0 : (0 : ℝ) < t := lt_of_lt_of_le hT ht
+  have hq : (0 : ℝ) < (q : ℝ) := by
+    have h := NeZero.pos q
+    exact_mod_cast h
+  have h1 : log (q * t / (2 * π)) ≤ log (q * T / (2 * π)) + (t - T) / T := by
+    have hsplit : log (q * t / (2 * π)) = log (q * T / (2 * π)) + log (t / T) := by
+      rw [← log_mul (ne_of_gt (by positivity : (0 : ℝ) < q * T / (2 * π)))
+        (ne_of_gt (by positivity : (0 : ℝ) < t / T))]
+      congr 1
+      field_simp [ne_of_gt hT]
+    rw [hsplit]
+    have h2 : log (t / T) ≤ (t - T) / T := by
+      have h3 := log_le_sub_one_of_pos (show (0 : ℝ) < t / T by positivity)
+      have e : t / T - 1 = (t - T) / T := by field_simp [ne_of_gt hT]
+      linarith
+    linarith
+  have h4 : 1 / (4 * t) ≤ 1 / (4 * T) := by
+    apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+    linarith
+  have h5 := mul_le_mul_of_nonneg_left h1 (show (0 : ℝ) ≤ 1 / (2 * π) by positivity)
+  unfold TailIntegral123.countDensity
+  linarith
+
+/-- PROVED. The majorant `phi = bookEnv δ` is positive above `0`. -/
+private theorem bookEnv_pos_s16 (δ : ℝ) (hδ : δ ≠ 0) {t : ℝ} (ht : 0 < t) :
+    0 < bookEnv δ t := by
+  unfold bookEnv
+  have h1 : (0 : ℝ) < 1 + 5.6 / t := by positivity
+  have hmin : (0 : ℝ) < min 1 (√t / (2 * π * |δ|)) :=
+    lt_min zero_lt_one
+      (div_pos (Real.sqrt_pos.mpr ht) (mul_pos (by positivity) (abs_pos.mpr hδ)))
+  have h2 : (0 : ℝ) < √(2 * π) * min 1 (√t / (2 * π * |δ|)) :=
+    mul_pos (Real.sqrt_pos.mpr (by positivity)) hmin
+  exact mul_pos (mul_pos h1 h2) (exp_pos _)
+
+/-- PROVED. Book Part IV, Lemma 16.12 as applied on pages 437 to 439: the integral of the
+majorant `phi = bookEnv δ` of display 16.34 against the zero density of display 4.35 is at most
+`phi T (log(qT/2π)/R + (4/e)/(T R²)) / (2π) + phi T/(4 T R)`, with the rate `R = rateInv` of
+Lemma 16.12. The book's `1` in place of `4/e` needs the exact `∫ s e^(-Rs) = 1/R²` over `(T, oo)`;
+`mul_exp_neg_le` gives `4/e` from `s e^(-Rs) ≤ (2/(eR)) e^(-Rs/2)` instead, which needs no
+substitution lemma over `Ioi T` and costs below `10^(-3)` of the budget of Lemma 4.5. -/
+private theorem bookEnv_tail_le_s16 (q : ℕ) [NeZero q] (δ T R : ℝ) (hδ : δ ≠ 0)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) (hR0 : 0 < R)
+    (hR : R = arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 -
+      (if T < (2 * π * δ) ^ 2 then 1 / (2 * T) else 0)) :
+    (∫ t in Set.Ioi T, bookEnv δ t * TailIntegral123.countDensity q t) ≤
+      bookEnv δ T * ((log (q * T / (2 * π)) / R + 4 / exp 1 / (T * R ^ 2)) / (2 * π) +
+        1 / (4 * T * R)) := by
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hT4 : 4 * π ^ 2 * |δ| ≤ T := (le_max_left _ _).trans hT
+  have hT0 : (0 : ℝ) < T := by linarith
+  have hpi1 : (1 : ℝ) ≤ π := le_of_lt (by linarith [pi_gt_three])
+  have h4 : 4 * π * |δ| ≤ T := by
+    have : 4 * π * |δ| ≤ 4 * π ^ 2 * |δ| := by
+      apply mul_le_mul_of_nonneg_right _ (abs_nonneg δ)
+      nlinarith
+    linarith
+  have i1 : IntegrableOn (fun t : ℝ => exp (-R * (t - T))) (Set.Ioi T) :=
+    integrableOn_exp_shift R T hR0
+  have i2 : IntegrableOn (fun t : ℝ => exp (-R * (t - T) / 2)) (Set.Ioi T) := by
+    refine (integrableOn_exp_shift (R / 2) T (by linarith)).congr ?_
+    filter_upwards with t
+    congr 1
+    ring
+  have int2 : (∫ t in Set.Ioi T, exp (-R * (t - T) / 2)) = 2 / R := by
+    have e : (∫ t in Set.Ioi T, exp (-R * (t - T) / 2)) =
+        ∫ t in Set.Ioi T, exp (-(R / 2) * (t - T)) := by
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro t _
+      congr 1
+      ring
+    rw [e, integral_exp_shift (R / 2) T (by linarith)]
+    field_simp
+  set H : ℝ → ℝ := fun t => (1 / (2 * π)) * log (q * T / (2 * π)) * exp (-R * (t - T)) +
+      (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * exp (-R * (t - T) / 2) +
+      (1 / (4 * T)) * exp (-R * (t - T)) with hH
+  have iA : IntegrableOn (fun t : ℝ => (1 / (2 * π)) * log (q * T / (2 * π)) *
+      exp (-R * (t - T))) (Set.Ioi T) := i1.const_mul _
+  have iB : IntegrableOn (fun t : ℝ => (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) *
+      exp (-R * (t - T) / 2)) (Set.Ioi T) := i2.const_mul _
+  have iC : IntegrableOn (fun t : ℝ => (1 / (4 * T)) * exp (-R * (t - T))) (Set.Ioi T) :=
+    i1.const_mul _
+  have iH : IntegrableOn H (Set.Ioi T) := by
+    rw [hH]
+    exact (iA.add iB).add iC
+  have intA : (∫ t in Set.Ioi T, (1 / (2 * π)) * log (q * T / (2 * π)) * exp (-R * (t - T))) =
+      (1 / (2 * π)) * log (q * T / (2 * π)) * (1 / R) := by
+    rw [integral_const_mul, integral_exp_shift R T hR0]
+  have intB : (∫ t in Set.Ioi T, (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) *
+      exp (-R * (t - T) / 2)) = (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * (2 / R) := by
+    rw [integral_const_mul, int2]
+  have intC : (∫ t in Set.Ioi T, (1 / (4 * T)) * exp (-R * (t - T))) =
+      (1 / (4 * T)) * (1 / R) := by
+    rw [integral_const_mul, integral_exp_shift R T hR0]
+  have intH : (∫ t in Set.Ioi T, H t) =
+      (1 / (2 * π)) * log (q * T / (2 * π)) * (1 / R) +
+        (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * (2 / R) +
+        (1 / (4 * T)) * (1 / R) := by
+    have e : H = (fun t : ℝ => (1 / (2 * π)) * log (q * T / (2 * π)) * exp (-R * (t - T))) +
+        (fun t : ℝ => (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * exp (-R * (t - T) / 2)) +
+        (fun t : ℝ => (1 / (4 * T)) * exp (-R * (t - T))) := by
+      rw [hH]
+      rfl
+    rw [e, integral_add' (iA.add iB) iC, integral_add' iA iB, intA, intB, intC]
+  have hmaj : ∀ t ∈ Set.Ioi T,
+      bookEnv δ t * TailIntegral123.countDensity q t ≤ bookEnv δ T * H t := by
+    intro t ht
+    have htT : T ≤ t := le_of_lt ht
+    have hm := bookEnv_le_majorant δ T R hδ hT0 hR htT
+    have hd := countDensity_le_majorant (q := q) hT0 htT
+    have hd0 : (0 : ℝ) ≤ TailIntegral123.countDensity q t :=
+      countDensity_nonneg_hc q (hT100.trans htT)
+    have hm0 : (0 : ℝ) ≤ bookEnv δ T * exp (-R * (t - T)) := by
+      have := bookEnv_nonneg_s16 δ hT0
+      positivity
+    have hsplit := mul_exp_neg_le R (t - T) hR0
+    have hstep : bookEnv δ t * TailIntegral123.countDensity q t ≤
+        (bookEnv δ T * exp (-R * (t - T))) *
+          ((1 / (2 * π)) * (log (q * T / (2 * π)) + (t - T) / T) + 1 / (4 * T)) :=
+      mul_le_mul hm hd hd0 hm0
+    have hkey : (bookEnv δ T * exp (-R * (t - T))) *
+          ((1 / (2 * π)) * (log (q * T / (2 * π)) + (t - T) / T) + 1 / (4 * T)) ≤
+        bookEnv δ T * ((1 / (2 * π)) * log (q * T / (2 * π)) * exp (-R * (t - T)) +
+          (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * exp (-R * (t - T) / 2) +
+          (1 / (4 * T)) * exp (-R * (t - T))) := by
+      have h1 : (0 : ℝ) < bookEnv δ T := bookEnv_pos_s16 δ hδ hT0
+      have hb : (1 / (2 * π)) * (1 / T) * ((t - T) * exp (-R * (t - T))) ≤
+          (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * exp (-R * (t - T) / 2) := by
+        have h := mul_exp_neg_le R (t - T) hR0
+        calc (1 / (2 * π)) * (1 / T) * ((t - T) * exp (-R * (t - T)))
+            ≤ (1 / (2 * π)) * (1 / T) * ((2 / (exp 1 * R)) * exp (-R * (t - T) / 2)) :=
+              mul_le_mul_of_nonneg_left h (by positivity)
+          _ = (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * exp (-R * (t - T) / 2) := by ring
+      have hb' := mul_le_mul_of_nonneg_left hb h1.le
+      have hEq : (bookEnv δ T * exp (-R * (t - T))) *
+            ((1 / (2 * π)) * (log (q * T / (2 * π)) + (t - T) / T) + 1 / (4 * T)) =
+          bookEnv δ T * ((1 / (2 * π)) * log (q * T / (2 * π)) * exp (-R * (t - T)) +
+            (1 / (2 * π)) * (1 / T) * ((t - T) * exp (-R * (t - T))) +
+            (1 / (4 * T)) * exp (-R * (t - T))) := by ring
+      rw [hEq]
+      linarith [hb']
+    rw [hH]
+    exact le_trans hstep hkey
+  have hI : IntegrableOn (fun t : ℝ => bookEnv δ t * TailIntegral123.countDensity q t)
+      (Set.Ioi T) :=
+    bookEnv_integrable_s16 q δ T hδ (max_le h4 (by linarith))
+  have hmono := setIntegral_mono_on hI (iH.const_mul (bookEnv δ T)) measurableSet_Ioi hmaj
+  have harith : (1 / (2 * π)) * log (q * T / (2 * π)) * (1 / R) +
+      (1 / (2 * π)) * (1 / T) * (2 / (exp 1 * R)) * (2 / R) +
+      (1 / (4 * T)) * (1 / R) =
+      (log (q * T / (2 * π)) / R + 4 / exp 1 / (T * R ^ 2)) / (2 * π) + 1 / (4 * T * R) := by
+    have hp : (0 : ℝ) < exp 1 := exp_pos _
+    have hT1 : (0 : ℝ) < T := hT0
+    field_simp
+    ring
+  calc (∫ t in Set.Ioi T, bookEnv δ t * TailIntegral123.countDensity q t)
+      ≤ ∫ t in Set.Ioi T, bookEnv δ T * H t := hmono
+    _ = bookEnv δ T * ∫ t in Set.Ioi T, H t := by rw [integral_const_mul]
+    _ = bookEnv δ T * ((log (q * T / (2 * π)) / R + 4 / exp 1 / (T * R ^ 2)) / (2 * π) +
+          1 / (4 * T * R)) := by rw [intH, harith]
+
+/-- PROVED. P0014 page 41, display 4.36, from below: the exponential tail integral of display
+4.35 is at least e^(-0.1598 T) log(q T / 2 pi) / (2 pi 0.1598), for T >= 100. Transplanted from
+`S16LargeNumeric.expTail_lower` (that file imports this one). The density is at
+least log(q T / 2 pi) / 2 pi on (T, oo), and the integral of e^(-0.1598 t) over (T, oo) is
+e^(-0.1598 T) / 0.1598, Mathlib `integral_exp_mul_Ioi`. -/
+theorem expTail_lower_s16 (q : ℕ) [NeZero q] (T : ℝ) (hT : 100 ≤ T) :
+    exp (-0.1598 * T) * log (q * T / (2 * π)) / (2 * π * 0.1598) ≤
+      TailIntegral123.expTailIntegral q T := by
+  have hT1 : (1 : ℝ) ≤ T := by linarith
+  have hT0 : (0 : ℝ) < T := by linarith
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.one_le
+  have hb : ∀ t, T ≤ t → |TailIntegral123.countDensity q t| ≤ ((q : ℝ) + 8) * t ^ 2 :=
+    fun t ht => Prep1121TailRepair.countDensity_bound q (hT1.trans ht)
+  have h0 := (Prep1121TailRepair.integrable_env_mul 0 hT1 _
+    (Prep1121TailRepair.continuousOn_countDensity q hT1) hb).1
+  have e0 : (fun t => Prep1121TailRepair.tailEnv 0 t * TailIntegral123.countDensity q t) =
+      fun t => exp (-0.1598 * t) * TailIntegral123.countDensity q t := by
+    funext t
+    simp [Prep1121TailRepair.tailEnv]
+  rw [e0] at h0
+  have hD : ∀ t, T ≤ t →
+      1 / (2 * π) * log (q * T / (2 * π)) ≤ TailIntegral123.countDensity q t := by
+    intro t ht
+    have ht0 : 0 < t := by linarith
+    have hmono : 1 / (2 * π) * log (q * T / (2 * π)) ≤ 1 / (2 * π) * log (q * t / (2 * π)) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply log_le_log (by positivity)
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    have h4 : 0 ≤ 1 / (4 * t) := by positivity
+    unfold TailIntegral123.countDensity
+    linarith
+  have hi := integrableOn_exp_mul_Ioi (a := -0.1598) (by norm_num) T
+  have hm := setIntegral_mono_on (hi.mul_const (1 / (2 * π) * log (q * T / (2 * π)))) h0
+    measurableSet_Ioi (fun t ht => mul_le_mul_of_nonneg_left (hD t ht.le) (exp_pos _).le)
+  rw [integral_mul_const, integral_exp_mul_Ioi (by norm_num) T] at hm
+  unfold TailIntegral123.expTailIntegral
+  refine le_trans (le_of_eq ?_) hm
+  ring
+
+/-- PROVED. The rate `R` of book Lemma 16.12 is positive under the hypotheses of Lemma 4.5:
+above `(2πδ)²` it is `arccos(1/υ)/2`, and below it the `1/(2T)` of the growing `sqrt` of the
+`min` is beaten by `arccos(1/υ)/2 ≥ r/32`, from `r T > 16 π²`. -/
+private theorem rate_pos (δ T : ℝ) (hδ : δ ≠ 0) (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    0 < arccos (1 / BookE.ups (T / (π * δ) ^ 2)) / 2 -
+      (if T < (2 * π * δ) ^ 2 then 1 / (2 * T) else 0) := by
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hT4 : 4 * π ^ 2 * |δ| ≤ T := (le_max_left _ _).trans hT
+  have hT0 : (0 : ℝ) < T := by linarith
+  have hd0 : (0 : ℝ) < |δ| := abs_pos.mpr hδ
+  have hp : (0 : ℝ) < (π * δ) ^ 2 := by positivity
+  have hr : (0 : ℝ) < T / (π * δ) ^ 2 := div_pos hT0 hp
+  have hrge : 4 / |δ| ≤ T / (π * δ) ^ 2 := by
+    rw [div_le_div_iff₀ hd0 hp]
+    have h : |δ| ^ 2 = δ ^ 2 := sq_abs δ
+    nlinarith [hT4, hd0, h, pi_pos, mul_pos pi_pos hd0]
+  have hrT : (16 : ℝ) < T / (π * δ) ^ 2 * T := by
+    have h1 : 4 / |δ| * (4 * π ^ 2 * |δ|) ≤ T / (π * δ) ^ 2 * T :=
+      mul_le_mul hrge hT4 (by positivity) (by positivity)
+    have h2 : 4 / |δ| * (4 * π ^ 2 * |δ|) = 16 * π ^ 2 := by
+      rw [div_mul_eq_mul_div, div_eq_iff (ne_of_gt hd0)]
+      ring
+    have h3 : (16 : ℝ) < 16 * π ^ 2 := by nlinarith [pi_gt_three]
+    linarith
+  by_cases hcase : T < (2 * π * δ) ^ 2
+  · rw [if_pos hcase]
+    have hr4 : T / (π * δ) ^ 2 ≤ 4 := by
+      rw [div_le_iff₀ hp]
+      have h : (2 * π * δ) ^ 2 = 4 * (π * δ) ^ 2 := by ring
+      rw [h] at hcase
+      linarith
+    have hlow := arccos_ups_lower_hc hr hr4
+    have hkey : 1 / (2 * T) < T / (π * δ) ^ 2 / 32 := by
+      rw [div_lt_div_iff₀ (by positivity : (0 : ℝ) < 2 * T) (by norm_num : (0 : ℝ) < 32)]
+      nlinarith [hrT]
+    linarith
+  · rw [if_neg hcase]
+    have hu : 1 < BookE.ups (T / (π * δ) ^ 2) := ups_gt_one_hc hr
+    have h1 : 1 / BookE.ups (T / (π * δ) ^ 2) < 1 := by
+      rw [div_lt_one (by linarith)]
+      linarith
+    have h2 : 0 < arccos (1 / BookE.ups (T / (π * δ) ^ 2)) := by
+      rw [Real.arccos_pos]
+      linarith
+    linarith
+
+/-- PROVED. Transplanted from `S16LargeNumeric` (which imports this file), originally
+`S16GaussTail.hasDerivAt_K` (a later pass in the same folder, which
+imports this file, so it cannot be imported here): the antiderivative of the Gaussian integrand,
+-K(t) with K(t) = - e^(-a t^2) (1/(2 a t) - 1/(4 a^2 t^3)), has derivative
+e^(-a x^2) (1 - 3/(4 a^2 x^4)) at x above 0. The function is written out as a lambda, since a new
+`def` is not allowed here. -/
+private theorem hasDerivAt_gaussTail {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
+    HasDerivAt (fun t : ℝ => -(exp (-a * t ^ 2) * ((2 * a * t)⁻¹ - (4 * a ^ 2 * t ^ 3)⁻¹)))
+      (exp (-a * x ^ 2) * (1 - 3 / (4 * a ^ 2 * x ^ 4))) x := by
+  have h1 := ((hasDerivAt_pow 2 x).const_mul (-a)).exp
+  have h2 := ((hasDerivAt_id' x).const_mul (2 * a)).inv (by positivity)
+  have h3 := ((hasDerivAt_pow 3 x).const_mul (4 * a ^ 2)).inv (by positivity)
+  have h := (h1.mul (h2.sub h3)).neg
+  show HasDerivAt (fun t => -(exp (-a * t ^ 2) * ((2 * a * t)⁻¹ - (4 * a ^ 2 * t ^ 3)⁻¹))) _ x
+  refine HasDerivAt.congr_deriv h ?_
+  have hx' := hx.ne'
+  have ha' := ha.ne'
+  simp only [Pi.sub_apply, Pi.inv_apply, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_one]
+  field_simp
+  ring
+
+/-- PROVED. Transplanted from `S16GaussTail.K_tendsto`: the antiderivative above tends to 0. -/
+private theorem tendsto_gaussTail {a : ℝ} (ha : 0 < a) :
+    Filter.Tendsto
+      (fun t : ℝ => -(exp (-a * t ^ 2) * ((2 * a * t)⁻¹ - (4 * a ^ 2 * t ^ 3)⁻¹)))
+      Filter.atTop (nhds 0) := by
+  have hsq : Filter.Tendsto (fun t : ℝ => a * t ^ 2) Filter.atTop Filter.atTop :=
+    (Filter.tendsto_pow_atTop (by norm_num)).const_mul_atTop ha
+  have hneg : Filter.Tendsto (fun t : ℝ => -(a * t ^ 2)) Filter.atTop Filter.atBot :=
+    Filter.tendsto_neg_atTop_atBot.comp hsq
+  have h1 : Filter.Tendsto (fun t : ℝ => exp (-a * t ^ 2)) Filter.atTop (nhds 0) := by
+    have e : (fun t : ℝ => exp (-a * t ^ 2)) = fun t => exp (-(a * t ^ 2)) := by
+      funext t
+      congr 1
+      ring
+    rw [e]
+    exact tendsto_exp_atBot.comp hneg
+  have h2a : Filter.Tendsto (fun t : ℝ => (2 * a * t)⁻¹) Filter.atTop (nhds 0) :=
+    Filter.Tendsto.comp tendsto_inv_atTop_zero (Filter.Tendsto.const_mul_atTop (by positivity) Filter.tendsto_id)
+  have h2b : Filter.Tendsto (fun t : ℝ => (4 * a ^ 2 * t ^ 3)⁻¹) Filter.atTop (nhds 0) :=
+    Filter.Tendsto.comp tendsto_inv_atTop_zero
+      ((Filter.tendsto_pow_atTop (by norm_num)).const_mul_atTop (by positivity))
+  have h := (h1.mul (h2a.sub h2b)).neg
+  have h0 : -((0 : ℝ) * (0 - 0)) = 0 := by norm_num
+  rw [h0] at h
+  exact h
+
+/-- PROVED. Transplanted from `S16GaussTail.gauss_tail_lower`: for a above 0, T above 0 and a T^2
+at least 1, the integral of e^(-a t^2) over (T, oo) is at least
+e^(-a T^2) (1 - 1/(2 a T^2)) / (2 a T), by one integration by parts. -/
+private theorem gauss_tail_lower {a T : ℝ} (ha : 0 < a) (hT : 0 < T) (haT : 1 ≤ a * T ^ 2) :
+    exp (-a * T ^ 2) * ((1 - 1 / (2 * a * T ^ 2)) / (2 * a * T)) ≤
+      ∫ t in Set.Ioi T, exp (-a * t ^ 2) := by
+  have hpos : ∀ x ∈ Set.Ioi T,
+      0 ≤ exp (-a * x ^ 2) * (1 - 3 / (4 * a ^ 2 * x ^ 4)) := by
+    intro x hx
+    have hx0 : 0 < x := hT.trans hx
+    have hTx : T ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ hT.le (le_of_lt hx) 2
+    have hax : 1 ≤ a * x ^ 2 := haT.trans (mul_le_mul_of_nonneg_left hTx ha.le)
+    have hsq : 1 ≤ (a * x ^ 2) ^ 2 := one_le_pow₀ hax
+    have h4 : 3 / (4 * a ^ 2 * x ^ 4) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      nlinarith
+    exact mul_nonneg (exp_pos _).le (by linarith)
+  have hcont : ContinuousWithinAt
+      (fun t : ℝ => -(exp (-a * t ^ 2) * ((2 * a * t)⁻¹ - (4 * a ^ 2 * t ^ 3)⁻¹)))
+      (Set.Ici T) T :=
+    (hasDerivAt_gaussTail ha hT).continuousAt.continuousWithinAt
+  have hd : ∀ x ∈ Set.Ioi T, HasDerivAt
+      (fun t : ℝ => -(exp (-a * t ^ 2) * ((2 * a * t)⁻¹ - (4 * a ^ 2 * t ^ 3)⁻¹)))
+      (exp (-a * x ^ 2) * (1 - 3 / (4 * a ^ 2 * x ^ 4))) x :=
+    fun x hx => hasDerivAt_gaussTail ha (hT.trans hx)
+  have hint := integral_Ioi_of_hasDerivAt_of_nonneg hcont hd hpos (tendsto_gaussTail ha)
+  have hi := integrableOn_Ioi_deriv_of_nonneg hcont hd hpos (tendsto_gaussTail ha)
+  have hg : IntegrableOn (fun t : ℝ => exp (-a * t ^ 2)) (Set.Ioi T) :=
+    (integrable_exp_neg_mul_sq ha).integrableOn
+  have hle : (∫ x in Set.Ioi T, exp (-a * x ^ 2) * (1 - 3 / (4 * a ^ 2 * x ^ 4))) ≤
+      ∫ t in Set.Ioi T, exp (-a * t ^ 2) := by
+    apply setIntegral_mono_on hi hg measurableSet_Ioi
+    intro x hx
+    have hx0 : 0 < x := hT.trans hx
+    have h3 : 0 ≤ 3 / (4 * a ^ 2 * x ^ 4) := by positivity
+    have he := exp_pos (-a * x ^ 2)
+    nlinarith
+  rw [hint] at hle
+  refine le_trans (le_of_eq ?_) hle
+  have hT' := hT.ne'
+  have ha' := ha.ne'
+  field_simp
+  ring
+
+/-- LEAF: P0014 page 42, display 4.40, from below: with a = 0.1065 / (pi delta)^2, the Gaussian
+tail integral is at least e^(-a T^2) log(q T / 2 pi) / (2 pi) times (1 - 1/(2 a T^2)) / (2 a T).
+MEDIUM. Route: the density is at least log(q T / 2 pi) / 2 pi, and the integral of e^(-a t^2)
+over (T, oo) is at least e^(-a T^2) (1 - 1/(2 a T^2)) / (2 a T) by one integration by parts.
+Numerics: left over right at most 0.99993. -/
+theorem gaussTail_lower_s16 (q : ℕ) [NeZero q] (δ T : ℝ) (hδ : δ ≠ 0)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    exp (-(0.1065 / (π * δ) ^ 2) * T ^ 2) * (log (q * T / (2 * π)) / (2 * π)) *
+        ((1 - 1 / (2 * (0.1065 / (π * δ) ^ 2) * T ^ 2)) / (2 * (0.1065 / (π * δ) ^ 2) * T)) ≤
+      TailIntegral123.gaussianTailIntegral q δ T := by
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hTδ : 4 * π ^ 2 * |δ| ≤ T := (le_max_left _ _).trans hT
+  have hT1 : (1 : ℝ) ≤ T := by linarith
+  have hT0 : (0 : ℝ) < T := by linarith
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.one_le
+  have hpd : 0 < (π * δ) ^ 2 := by positivity
+  set a : ℝ := 0.1065 / (π * δ) ^ 2 with ha_def
+  have ha : 0 < a := by positivity
+  have haT : 1 ≤ a * T ^ 2 := by
+    have h16 : (4 * π ^ 2 * |δ|) ^ 2 ≤ T ^ 2 := pow_le_pow_left₀ (by positivity) hTδ 2
+    have e16 : (4 * π ^ 2 * |δ|) ^ 2 = 16 * π ^ 2 * (π * δ) ^ 2 := by
+      rw [mul_pow, mul_pow, sq_abs]
+      ring
+    have hpi : (9 : ℝ) ≤ π ^ 2 := by
+      have := pi_gt_three
+      nlinarith
+    have h1 : (π * δ) ^ 2 ≤ 0.1065 * T ^ 2 := by nlinarith
+    rw [ha_def, div_mul_eq_mul_div, le_div_iff₀ hpd]
+    linarith
+  have hm0 : 0 ≤ log (q * T / (2 * π)) / (2 * π) := by
+    have h1 : (1 : ℝ) ≤ q * T / (2 * π) := by
+      rw [le_div_iff₀ (by positivity)]
+      have := pi_le_four
+      nlinarith
+    exact div_nonneg (log_nonneg h1) (by positivity)
+  have hD : ∀ t, T ≤ t →
+      log (q * T / (2 * π)) / (2 * π) ≤ TailIntegral123.countDensity q t := by
+    intro t ht
+    have ht0 : 0 < t := by linarith
+    have hmono : log (q * T / (2 * π)) ≤ log (q * t / (2 * π)) := by
+      apply log_le_log (by positivity)
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact mul_le_mul_of_nonneg_left ht (by linarith)
+    have h4 : 0 ≤ 1 / (4 * t) := by positivity
+    have e : log (q * t / (2 * π)) / (2 * π) = 1 / (2 * π) * log (q * t / (2 * π)) := by ring
+    have hdiv : log (q * T / (2 * π)) / (2 * π) ≤ log (q * t / (2 * π)) / (2 * π) :=
+      div_le_div_of_nonneg_right hmono (by positivity)
+    unfold TailIntegral123.countDensity
+    linarith
+  have hb : ∀ t, T ≤ t → |TailIntegral123.countDensity q t| ≤ ((q : ℝ) + 8) * t ^ 2 :=
+    fun t ht => Prep1121TailRepair.countDensity_bound q (hT1.trans ht)
+  have h0 := (Prep1121TailRepair.integrable_env_mul 0 hT1 _ 
+    (Prep1121TailRepair.continuousOn_countDensity q hT1) hb).1
+  have hδI := (Prep1121TailRepair.integrable_env_mul δ hT1 _ 
+    (Prep1121TailRepair.continuousOn_countDensity q hT1) hb).1
+  have hgD : IntegrableOn (fun t => exp (-0.1065 * (t / (π * |δ|)) ^ 2) *
+      TailIntegral123.countDensity q t) (Set.Ioi T) := by
+    have := hδI.sub h0
+    refine this.congr_fun (fun t _ => ?_) measurableSet_Ioi
+    simp only [Pi.sub_apply, Prep1121TailRepair.tailEnv, hδ, ite_false, ite_true]
+    ring
+  have hexp : ∀ t : ℝ, exp (-0.1065 * (t / (π * |δ|)) ^ 2) = exp (-a * t ^ 2) := by
+    intro t
+    congr 1
+    rw [ha_def, div_pow, mul_pow, sq_abs, mul_pow]
+    ring
+  have hg : IntegrableOn (fun t : ℝ => exp (-a * t ^ 2)) (Set.Ioi T) :=
+    (integrable_exp_neg_mul_sq ha).integrableOn
+  have hmono : (∫ t in Set.Ioi T, exp (-a * t ^ 2) * (log (q * T / (2 * π)) / (2 * π))) ≤
+      ∫ t in Set.Ioi T, exp (-0.1065 * (t / (π * |δ|)) ^ 2) *
+        TailIntegral123.countDensity q t := by
+    apply setIntegral_mono_on (hg.mul_const _) hgD measurableSet_Ioi
+    intro t ht
+    rw [hexp t]
+    exact mul_le_mul_of_nonneg_left (hD t ht.le) (exp_pos _).le
+  rw [integral_mul_const] at hmono
+  have hG := gauss_tail_lower ha hT0 haT
+  unfold TailIntegral123.gaussianTailIntegral
+  rw [if_neg hδ]
+  refine le_trans ?_ hmono
+  have hstep := mul_le_mul_of_nonneg_right hG hm0
+  refine le_trans (le_of_eq ?_) hstep
+  ring
+
 /-- LEAF: the numeric step of P0014 Lemma 4.5, page 41, after display 4.35, for q >= 3: the
 integral of phi against the zero density plus the kept boundary term fits the sealed budget
 4.226 (expTail + gaussTail) minus the small side allowance. HARD. No zeros, no characters.
