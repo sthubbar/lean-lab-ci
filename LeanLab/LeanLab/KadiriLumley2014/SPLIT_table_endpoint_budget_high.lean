@@ -26,10 +26,12 @@ ranges get 1e-5 each. Remaining margins 0.05427, 0.04201, 0.03787, 0.01801.
 AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.KadiriLumley2014.SPLIT_table_endpoint_budget
+import LeanLab.KadiriLumley2014.GIterated92
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory
 open Task64
+open scoped ComplexConjugate
 
 /-- Per row budget for the zeros of ordinate at most H = 3.061e10 on the four rows 58, 59, 60
 and 150 of Table 2 on page 13, display 2.20 route; data only, from the uncertified falsifier
@@ -85,6 +87,864 @@ private theorem zeroSummand_le_order_norm_S10h (m : ℕ) (δ u : ℝ) {X : ℝ} 
   unfold zeroSummand
   simpa using mul_le_mul_of_nonneg_left hr h0
 
+/-- The weight transform commutes with conjugation for nonnegative delta, private copy of the
+input in Conjugation301 so that these helpers need no new import. -/
+private theorem weightTransform_conj_S10t (m : ℕ) {δ : ℝ} (hδ : 0 ≤ δ) (s : ℂ) :
+    weightTransform m δ (conj s) = conj (weightTransform m δ s) := by
+  unfold weightTransform
+  rw [map_div₀, Complex.conj_ofReal, ← intervalIntegral.intervalIntegral_conj]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  rw [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
+  have hb : 0 < 1 + δ * t := by nlinarith [ht.1]
+  have harg : (((1 + δ * t : ℝ) : ℂ)).arg ≠ Real.pi := by
+    rw [Complex.arg_ofReal_of_nonneg hb.le]
+    exact Real.pi_ne_zero.symm
+  dsimp only
+  rw [Complex.cpow_conj _ _ harg, Complex.conj_ofReal, map_mul, Complex.conj_ofReal]
+
+/-- The smoothing transform commutes with conjugation, including at zero u. -/
+private theorem smoothingG_conj_S10t (m : ℕ) {δ : ℝ} (hδ : 0 ≤ δ) (u : ℝ) (s : ℂ) :
+    smoothingG m δ u (conj s) = conj (smoothingG m δ u s) := by
+  have he : Complex.exp (conj s * (u : ℂ)) = conj (Complex.exp (s * u)) := by
+    rw [← Complex.exp_conj]
+    congr 1
+    simp
+  unfold smoothingG
+  rw [weightTransform_conj_S10t m hδ s, he]
+  simp [-Complex.ofReal_exp]
+
+/-- The two norms of a conjugate pair of smoothing transforms agree. -/
+private theorem smoothingG_norm_conj_S10t (m : ℕ) {δ : ℝ} (hδ : 0 ≤ δ) (u : ℝ) (s : ℂ) :
+    ‖smoothingG m δ u (conj s)‖ = ‖smoothingG m δ u s‖ := by
+  rw [smoothingG_conj_S10t m hδ u s, Complex.norm_conj]
+
+/-- The higher factor of the paper's weight is nonnegative. -/
+private theorem lambdaHigher_nonneg_S10t (m : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    (0 : ℝ) ≤ lambdaHigher m δ := by
+  have h1 : (1 : ℝ) ≤ 1 + δ := by linarith
+  have h2 : (1 : ℝ) ≤ (1 + δ) ^ (2 * m + 3) := one_le_pow₀ h1
+  have hA : (0 : ℝ) ≤ ((1 + δ) ^ (2 * m + 3) - 1) / (δ * (2 * m + 3)) :=
+    div_nonneg (by linarith) (by positivity)
+  unfold lambdaHigher
+  exact div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (by positivity)) (by positivity)
+
+/-- The weight transform of the paper's polynomial weight with m + 1 integrations by parts
+decays with one extra power of the ordinate. -/
+private theorem smoothingG_decay_im_S10t (m : ℕ) {δ u : ℝ} (hδ : 0 < δ) (hu : 0 < u)
+    {s : ℂ} (hσ : 0 < s.re) (hσ1 : s.re ≤ 1) (hτ : 0 < s.im) :
+    ‖smoothingG m δ u s‖ ≤
+      lambdaHigher m δ * (Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m * s.im ^ (m + 1)) := by
+  have he : 0 < Real.exp u - 1 := sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)
+  have hF : 0 ≤ lambdaHigher m δ := lambdaHigher_nonneg_S10t m hδ
+  refine (smoothingG_norm_higher_im m hδ hu hσ hσ1 hτ).trans ?_
+  have hle1 : higherFactor m δ ≤ lambdaHigher m δ := higher_factor_bound m hδ
+  have hexp : Real.exp (u * s.re) ≤ Real.exp u := Real.exp_le_exp.mpr (by nlinarith)
+  have hnum : Real.exp (u * s.re) + 1 ≤ Real.exp u + 1 := by linarith
+  have hD : 0 ≤ (Real.exp u - 1) * δ ^ m * s.im ^ (m + 1) := by positivity
+  apply div_le_div_of_nonneg_right _ hD
+  exact mul_le_mul hle1 hnum (by positivity) (by linarith [Real.exp_pos (u * s.re)])
+
+/-- Display 2.28 with the m-fold decay at either sign of the ordinate, the trivial factor
+X ^ (beta - 1) at most one for X at least one, and the rank bounded by lambdaHigher. -/
+private theorem zeroSummand_le_top_S10t (m : ℕ) {δ u X T : ℝ} (hδ : 0 < δ) (hu : 0 < u)
+    (hX : 1 ≤ X) (hT : 1 ≤ T)
+    (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) (hγ : T ≤ |ρ.1.im|) :
+    zeroSummand m δ u X ρ ≤
+      lambdaHigher m δ * (Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m) *
+        ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1)) := by
+  have hγ0 : 0 < |ρ.1.im| := lt_of_lt_of_le (by linarith) hγ
+  have hδle : (0 : ℝ) ≤ δ := hδ.le
+  have hF : 0 ≤ lambdaHigher m δ := lambdaHigher_nonneg_S10t m hδ
+  have key : ∀ s : ℂ, 0 < s.re → s.re < 1 → 0 < s.im →
+      ‖smoothingG m δ u s‖ ≤ lambdaHigher m δ * (Real.exp u + 1) /
+        ((Real.exp u - 1) * δ ^ m * s.im ^ (m + 1)) :=
+    fun s h1 h2 h3 => smoothingG_decay_im_S10t m hδ hu h1 h2.le h3
+  have hG : ‖smoothingG m δ u (ρ : ℂ)‖ ≤ lambdaHigher m δ * (Real.exp u + 1) /
+      ((Real.exp u - 1) * δ ^ m * |ρ.1.im| ^ (m + 1)) := by
+    rcases lt_or_gt_of_ne (abs_pos.mp hγ0) with hneg | hpos
+    · have hc := key (conj (ρ : ℂ)) (by simpa using ρ.2.2.1) (by simpa using ρ.2.2.2)
+        (by simpa using hneg)
+      rw [smoothingG_norm_conj_S10t m hδle u (ρ : ℂ)] at hc
+      rw [abs_of_neg hneg]
+      simpa using hc
+    · rw [abs_of_pos hpos]
+      exact key (ρ : ℂ) ρ.2.2.1 ρ.2.2.2 hpos
+  have hXp : X ^ ((ρ : ℂ).re - 1) ≤ 1 := by
+    have h0 : (ρ : ℂ).re - 1 ≤ 0 := by linarith [ρ.2.2.2]
+    have := Real.rpow_le_rpow_of_exponent_le hX h0
+    simpa using this
+  have hmult : (0 : ℝ) ≤ (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) := by positivity
+  have hD : 0 ≤ (Real.exp u - 1) * δ ^ m * |ρ.1.im| ^ (m + 1) :=
+    mul_nonneg (mul_nonneg (sub_nonneg.mpr (Real.one_le_exp hu.le)) (pow_nonneg hδ.le _))
+      (pow_nonneg (abs_nonneg _) _)
+  have hB0 : 0 ≤ lambdaHigher m δ * (Real.exp u + 1) /
+      ((Real.exp u - 1) * δ ^ m * |ρ.1.im| ^ (m + 1)) :=
+    div_nonneg (mul_nonneg hF (by positivity)) hD
+  unfold zeroSummand
+  calc (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * ‖smoothingG m δ u (ρ : ℂ)‖ *
+        X ^ ((ρ : ℂ).re - 1)
+      ≤ (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+          (lambdaHigher m δ * (Real.exp u + 1) /
+            ((Real.exp u - 1) * δ ^ m * |ρ.1.im| ^ (m + 1))) * 1 := by
+        gcongr
+    _ = lambdaHigher m δ * (Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m) *
+          ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1)) := by
+        have hγp : |ρ.1.im| ^ (m + 1) ≠ 0 := by positivity
+        have hδm : δ ^ m ≠ 0 := by positivity
+        have he : Real.exp u - 1 ≠ 0 := (sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)).ne'
+        field_simp
+
+/-- The alternative formula of zeta written as the leading term plus an error controlled by the
+integral of u ^ (-Re s - 1), valid without the cut at one. -/
+private theorem zeta_alt_error_S10t {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
+    ‖riemannZeta s - (1 + 1 / (s - 1))‖ ≤ ‖s‖ / s.re := by
+  have domBound {x : ℝ} (hu : x ∈ Ioi 1) : |Int.fract x| * ‖(x : ℂ) ^ (-s - 1)‖
+      ≤ x ^ (-s.re - 1) := by
+    rw [mem_Ioi] at hu
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith)]
+    simp only [Complex.sub_re, Complex.neg_re, Complex.one_re, Int.abs_fract]
+    exact mul_le_of_le_one_left (Real.rpow_nonneg (by linarith) _) (Int.fract_lt_one x).le
+  have domIntegral : Integrable (fun x : ℝ => x ^ (-s.re - 1)) (volume.restrict (Set.Ioi 1)) :=
+    integrableOn_Ioi_rpow_of_lt (by linarith) zero_lt_one
+  have hnormInt : Integrable
+      (fun a : ℝ => ‖(↑(Int.fract a) : ℂ) * (a : ℂ) ^ (-s - 1)‖)
+      (volume.restrict (Set.Ioi 1)) := by
+    refine domIntegral.mono' ?_ ?_
+    · apply Measurable.aestronglyMeasurable
+      fun_prop
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+      simpa [norm_mul, Complex.norm_real] using domBound hx
+  have hint : ‖∫ (u : ℝ) in Ioi 1, (↑(Int.fract u) : ℂ) * (u : ℂ) ^ (-s - 1)‖ ≤ 1 / s.re := by
+    refine (MeasureTheory.norm_integral_le_integral_norm _).trans ?_
+    have hI := integral_Ioi_rpow_of_lt (a := -s.re - 1) (by linarith) one_pos
+    simp only [sub_add_cancel, Real.one_rpow, neg_div_neg_eq] at hI
+    rw [← hI]
+    refine integral_mono_ae hnormInt domIntegral ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    simpa [norm_mul, Complex.norm_real] using domBound hx
+  have hmul : ‖s * ∫ (u : ℝ) in Ioi 1, (↑(Int.fract u) : ℂ) * (u : ℂ) ^ (-s - 1)‖ ≤
+      ‖s‖ / s.re := by
+    rw [norm_mul, div_eq_mul_one_div]
+    exact mul_le_mul_of_nonneg_left hint (norm_nonneg _)
+  rw [ZetaAltFormula hs hs1, riemannZeta1]
+  have hsub : (1 + 1 / (s - 1) - s * ∫ (u : ℝ) in Ioi 1, (↑(Int.fract u) : ℂ) * (u : ℂ) ^ (-s - 1))
+      - (1 + 1 / (s - 1)) =
+      -(s * ∫ (u : ℝ) in Ioi 1, (↑(Int.fract u) : ℂ) * (u : ℂ) ^ (-s - 1)) := by
+    ring
+  rw [hsub, norm_neg]
+  exact hmul
+
+/-- The value at three halves is at most four. -/
+private theorem zeta_three_halves_le_S10t : ‖riemannZeta (3 / 2)‖ ≤ 4 := by
+  have hs : (0 : ℝ) < ((3 / 2 : ℂ)).re := by norm_num
+  have hs1 : (3 / 2 : ℂ) ≠ 1 := by norm_num
+  have h := zeta_alt_error_S10t hs hs1
+  have hlead : ‖1 + 1 / ((3 / 2 : ℂ) - 1)‖ ≤ 3 := by
+    have hval : (1 : ℂ) + 1 / ((3 / 2 : ℂ) - 1) = 3 := by norm_num
+    rw [hval]
+    norm_num
+  have hsecond : ‖(3 / 2 : ℂ)‖ / ((3 / 2 : ℂ)).re ≤ 1 := by
+    have h1 : ‖(3 / 2 : ℂ)‖ = 3 / 2 := by
+      rw [show (3 / 2 : ℂ) = ((3 / 2 : ℝ) : ℂ) by norm_num, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 2)]
+    have h2 : ((3 / 2 : ℂ)).re = 3 / 2 := by norm_num
+    rw [h1, h2]
+    norm_num
+  have hsplit : riemannZeta (3 / 2) =
+      (riemannZeta (3 / 2) - (1 + 1 / ((3 / 2 : ℂ) - 1))) + (1 + 1 / ((3 / 2 : ℂ) - 1)) := by
+    ring
+  rw [hsplit]
+  calc ‖(riemannZeta (3 / 2) - (1 + 1 / ((3 / 2 : ℂ) - 1))) + (1 + 1 / ((3 / 2 : ℂ) - 1))‖
+      ≤ ‖riemannZeta (3 / 2) - (1 + 1 / ((3 / 2 : ℂ) - 1))‖ + ‖1 + 1 / ((3 / 2 : ℂ) - 1)‖ :=
+        norm_add_le _ _
+    _ ≤ 1 + 3 := add_le_add (h.trans hsecond) hlead
+    _ = 4 := by norm_num
+
+/-- The value at three is at least one half. -/
+private theorem zeta_three_norm_ge_S10t : (1 / 2 : ℝ) ≤ ‖riemannZeta 3‖ := by
+  have hs : (0 : ℝ) < ((3 : ℂ)).re := by norm_num
+  have hs1 : (3 : ℂ) ≠ 1 := by norm_num
+  have h := zeta_alt_error_S10t hs hs1
+  have hlead : ‖1 + 1 / ((3 : ℂ) - 1)‖ = 3 / 2 := by
+    have hval : (1 : ℂ) + 1 / ((3 : ℂ) - 1) = 3 / 2 := by norm_num
+    rw [hval]
+    norm_num
+  have hsecond : ‖(3 : ℂ)‖ / ((3 : ℂ)).re ≤ 1 := by
+    have h1 : ‖(3 : ℂ)‖ = 3 := by
+      rw [show (3 : ℂ) = ((3 : ℝ) : ℂ) by norm_num, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+    have h2 : ((3 : ℂ)).re = 3 := by norm_num
+    rw [h1, h2]
+    norm_num
+  have hsplit : riemannZeta 3 =
+      (riemannZeta 3 - (1 + 1 / ((3 : ℂ) - 1))) + (1 + 1 / ((3 : ℂ) - 1)) := by
+    ring
+  have hge : ‖1 + 1 / ((3 : ℂ) - 1)‖ ≤
+      ‖riemannZeta 3‖ + ‖riemannZeta 3 - (1 + 1 / ((3 : ℂ) - 1))‖ := by
+    have hh := norm_sub_le (riemannZeta 3) (riemannZeta 3 - (1 + 1 / ((3 : ℂ) - 1)))
+    rwa [show riemannZeta 3 - (riemannZeta 3 - (1 + 1 / ((3 : ℂ) - 1))) =
+      1 + 1 / ((3 : ℂ) - 1) by ring] at hh
+  linarith [h.trans hsecond, hge]
+
+/-- The positive constant of the Jensen window is at least one tenth. -/
+private theorem m0_ge_S10t : (1 / 10 : ℝ) ≤ LeanLab.PNTPort.ZetaZeros.m0 := by
+  unfold LeanLab.PNTPort.ZetaZeros.m0
+  rw [norm_div]
+  have hden : (0 : ℝ) < ‖riemannZeta (3 / 2)‖ :=
+    norm_pos_iff.mpr (riemannZeta_ne_zero_of_one_lt_re (by norm_num))
+  rw [le_div_iff₀ hden]
+  nlinarith [zeta_three_norm_ge_S10t, zeta_three_halves_le_S10t,
+    norm_nonneg (riemannZeta (3 / 2))]
+
+/-- Explicit Jensen window count on the right half of the strip: the zeros of zeta with real part
+at least one half within two fifths of the height t, with multiplicity, number at most forty times
+the logarithm of the height. -/
+private theorem window_count_S10t (t : ℝ) (ht : 3 ≤ |t|) (v : Finset ℂ)
+    (hv : ∀ ρ ∈ v, ρ ∈ LeanLab.PNTPort.ZetaZeros.ZW t) :
+    ∑ ρ ∈ v, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 40 * Real.log |t| := by
+  classical
+  have hfinZ : (SetOfZeros (11 / 15) (LeanLab.PNTPort.ZetaZeros.fz t)).Finite :=
+    finiteSetOfZeros_mono (by norm_num : (11 / 15 : ℝ) < 1)
+      (LeanLab.PNTPort.ZetaZeros.fz_finite_zeros ht)
+  have hfin : (LeanLab.PNTPort.ZetaZeros.ZW t).Finite := by
+    apply (hfinZ.image (LeanLab.PNTPort.ZetaZeros.aff t)).subset
+    intro ρ hρ
+    exact ⟨LeanLab.PNTPort.ZetaZeros.affInv t ρ,
+      LeanLab.PNTPort.ZetaZeros.affInv_mem ht hρ, LeanLab.PNTPort.ZetaZeros.aff_affInv t ρ⟩
+  have hsub0 : v ⊆ hfin.toFinset := by
+    intro ρ hρ
+    rw [Set.Finite.mem_toFinset]
+    exact hv ρ hρ
+  have hinj : Set.InjOn (LeanLab.PNTPort.ZetaZeros.affInv t) (hfin.toFinset : Set ℂ) := by
+    intro a _ b _ hab
+    have h := congr_arg (LeanLab.PNTPort.ZetaZeros.aff t) hab
+    rwa [LeanLab.PNTPort.ZetaZeros.aff_affInv, LeanLab.PNTPort.ZetaZeros.aff_affInv] at h
+  have hsub1 : hfin.toFinset.image (LeanLab.PNTPort.ZetaZeros.affInv t) ⊆ hfinZ.toFinset := by
+    intro z hz
+    rw [Finset.mem_image] at hz
+    obtain ⟨ρ, hρ, rfl⟩ := hz
+    rw [Set.Finite.mem_toFinset] at hρ ⊢
+    exact LeanLab.PNTPort.ZetaZeros.affInv_mem ht hρ
+  have hsum : (∑ ρ ∈ hfin.toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ)) =
+      ∑ z ∈ hfin.toFinset.image (LeanLab.PNTPort.ZetaZeros.affInv t),
+        (analyticOrderNatAt (LeanLab.PNTPort.ZetaZeros.fz t) z : ℝ) := by
+    rw [Finset.sum_image hinj]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    rw [Set.Finite.mem_toFinset] at hρ
+    have hm := (LeanLab.PNTPort.ZetaZeros.affInv_mem ht hρ).1
+    rw [LeanLab.PNTPort.ZetaZeros.ord_fz ht (by linarith),
+      LeanLab.PNTPort.ZetaZeros.aff_affInv]
+  have hstep1 : (∑ ρ ∈ v, (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
+      ∑ ρ ∈ hfin.toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub0 (fun _ _ _ => Nat.cast_nonneg _)
+  have hstep2 : (∑ z ∈ hfin.toFinset.image (LeanLab.PNTPort.ZetaZeros.affInv t),
+      (analyticOrderNatAt (LeanLab.PNTPort.ZetaZeros.fz t) z : ℝ)) ≤
+      ∑ z ∈ hfinZ.toFinset, (analyticOrderNatAt (LeanLab.PNTPort.ZetaZeros.fz t) z : ℝ) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub1 (fun _ _ _ => Nat.cast_nonneg _)
+  have hstep3 := LeanLab.PNTPort.ZetaZeros.fz_count ht
+  have ht0 : (0 : ℝ) < |t| := by linarith
+  have hm0pos : (0 : ℝ) < LeanLab.PNTPort.ZetaZeros.m0 := LeanLab.PNTPort.ZetaZeros.m0_pos
+  have hm0 : (1 / 10 : ℝ) ≤ LeanLab.PNTPort.ZetaZeros.m0 := m0_ge_S10t
+  have hB : LeanLab.PNTPort.ZetaZeros.Bz t ≤ |t| * 410 := by
+    unfold LeanLab.PNTPort.ZetaZeros.Bz
+    rw [div_le_iff₀ hm0pos]
+    nlinarith [abs_nonneg t, ht, hm0, ht0]
+  have hB0 : (0 : ℝ) < LeanLab.PNTPort.ZetaZeros.Bz t := by
+    unfold LeanLab.PNTPort.ZetaZeros.Bz
+    positivity
+  have hlog410 : Real.log 410 ≤ 7 := by
+    rw [Real.log_le_iff_le_exp (by norm_num)]
+    have h1 : (2.7 : ℝ) ≤ Real.exp 1 := by
+      have := Real.exp_one_gt_d9
+      linarith
+    have h7 : Real.exp 7 = (Real.exp 1) ^ 7 := by
+      rw [← Real.exp_nat_mul]
+      norm_num
+    rw [h7]
+    have h27 : (410 : ℝ) ≤ (2.7 : ℝ) ^ 7 := by norm_num
+    calc (410 : ℝ) ≤ (2.7 : ℝ) ^ 7 := h27
+      _ ≤ (Real.exp 1) ^ 7 := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2.7) h1 7
+  have hlogB : Real.log (LeanLab.PNTPort.ZetaZeros.Bz t) ≤ Real.log |t| + 7 := by
+    calc Real.log (LeanLab.PNTPort.ZetaZeros.Bz t) ≤ Real.log (|t| * 410) :=
+          Real.log_le_log hB0 hB
+      _ = Real.log |t| + Real.log 410 := Real.log_mul ht0.ne' (by norm_num)
+      _ ≤ Real.log |t| + 7 := by linarith
+  have hl22 : (7 / 29 : ℝ) ≤ Real.log (29 / 22) := by
+    have h1 : Real.log (22 / 29) ≤ 22 / 29 - 1 :=
+      Real.log_le_sub_one_of_pos (by norm_num)
+    have h2 : Real.log (29 / 22) = -Real.log (22 / 29) := by
+      rw [← Real.log_inv]
+      norm_num
+    linarith
+  have hlog3 : (1 : ℝ) ≤ Real.log 3 := by
+    have h := Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9] : Real.exp 1 ≤ 3)
+    rwa [Real.log_exp] at h
+  have hlt : Real.log 3 ≤ Real.log |t| := Real.log_le_log (by norm_num) ht
+  refine hstep1.trans ?_
+  rw [hsum]
+  refine hstep2.trans ?_
+  refine hstep3.trans ?_
+  have hnonneg : (0 : ℝ) ≤ Real.log |t| + 7 := by
+    linarith [Real.log_pos (by norm_num : (1 : ℝ) < 3)]
+  have hl22pos : (0 : ℝ) < Real.log (29 / 22) := lt_of_lt_of_le (by norm_num) hl22
+  refine (div_le_div_of_nonneg_right hlogB hl22pos.le).trans ?_
+  refine (div_le_div_of_nonneg_left hnonneg (by norm_num : (0 : ℝ) < 7 / 29) hl22).trans ?_
+  rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 7 / 29)]
+  nlinarith [hlt, hlog3]
+
+/-- The zeros of zeta in the window about t, on both halves of the strip, with multiplicity,
+number at most a hundred times the logarithm of the height. -/
+private theorem window_count_all_S10t (t : ℝ) (ht : 3 ≤ |t|) (v : Finset ℂ)
+    (hv : ∀ ρ ∈ v, ρ ∈ LeanLab.PNTPort.ZetaZeros.ZA t) :
+    ∑ ρ ∈ v, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 100 * Real.log |t| := by
+  classical
+  set f : ℂ → ℝ := fun ρ => (analyticOrderNatAt riemannZeta ρ : ℝ) with hf
+  set vR := v.filter (fun ρ => ρ ∈ LeanLab.PNTPort.ZetaZeros.ZW t) with hvR
+  set vL := v.filter (fun ρ => ¬ ρ ∈ LeanLab.PNTPort.ZetaZeros.ZW t) with hvL
+  have hsplit : (∑ ρ ∈ vR, f ρ) + ∑ ρ ∈ vL, f ρ = ∑ ρ ∈ v, f ρ :=
+    Finset.sum_filter_add_sum_filter_not v (fun ρ => ρ ∈ LeanLab.PNTPort.ZetaZeros.ZW t) f
+  have hR : (∑ ρ ∈ vR, f ρ) ≤ 40 * Real.log |t| :=
+    window_count_S10t t ht vR (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+  have hLmem : ∀ ρ ∈ vL, ρ ∈ LeanLab.PNTPort.ZetaZeros.ZL t := by
+    intro ρ hρ
+    have h1 : ρ ∈ v := (Finset.mem_filter.mp hρ).1
+    have h2 : ¬ ρ ∈ LeanLab.PNTPort.ZetaZeros.ZW t := (Finset.mem_filter.mp hρ).2
+    have h3 := hv ρ h1
+    rw [LeanLab.PNTPort.ZetaZeros.ZA_eq] at h3
+    rcases h3 with h | h
+    · exact absurd h h2
+    · exact h
+  have hL : (∑ ρ ∈ vL, f ρ) ≤ 40 * Real.log |t| := by
+    have hinj : Set.InjOn (fun ρ : ℂ => 1 - ρ) (vL : Set ℂ) := by
+      intro a _ b _ hab
+      simpa using hab
+    have heq : (∑ z ∈ vL.image (fun ρ : ℂ => 1 - ρ), f z) = ∑ ρ ∈ vL, f ρ := by
+      rw [Finset.sum_image hinj]
+      apply Finset.sum_congr rfl
+      intro ρ hρ
+      have hZL := hLmem ρ hρ
+      simp only [hf]
+      rw [LeanLab.PNTPort.ZetaZeros.ord_one_sub
+        (LeanLab.PNTPort.ZetaZeros.ZL_re_pos ht hZL) (by linarith [hZL.2.1])]
+    rw [← heq]
+    have hmem2 : ∀ z ∈ vL.image (fun ρ : ℂ => 1 - ρ),
+        z ∈ LeanLab.PNTPort.ZetaZeros.ZW (-t) := by
+      intro z hz
+      rw [Finset.mem_image] at hz
+      obtain ⟨ρ, hρ, rfl⟩ := hz
+      exact LeanLab.PNTPort.ZetaZeros.ZL_map ht (hLmem ρ hρ)
+    have hres := window_count_S10t (-t) (by rwa [abs_neg]) _ hmem2
+    rwa [abs_neg] at hres
+  rw [← hsplit]
+  have hlog0 : (0 : ℝ) ≤ Real.log |t| := Real.log_nonneg (by linarith)
+  linarith
+
+/-- The same window count for the subtype of strip zeros. -/
+private theorem strip_window_count_S10t (t : ℝ) (ht : 3 ≤ |t|)
+    (w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
+    (hw : ∀ ρ ∈ w, |ρ.1.im - t| ≤ 2 / 5) :
+    ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) ≤ 100 * Real.log |t| := by
+  classical
+  have hstep : (∑ z ∈ w.image Subtype.val, (analyticOrderNatAt riemannZeta z : ℝ))
+      = ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) := by
+    refine Finset.sum_image ?_
+    intro a _ b _ h
+    exact Subtype.ext h
+  rw [← hstep]
+  refine window_count_all_S10t t ht _ (fun z hz => ?_)
+  obtain ⟨ρ, hρ, hzeq⟩ := Finset.mem_image.mp hz
+  rw [← hzeq]
+  exact ⟨ρ.2.1, hw ρ hρ⟩
+
+/-- The reciprocal power series over a shifted integer tail, by the integral test. -/
+private theorem sum_Ico_inv_pow_le_S10t (m : ℕ) (hm : 2 ≤ m) (M : ℕ) :
+    (∑ n ∈ Finset.Ico (3000000000000 - 1) (M - 1), (((n + 1 : ℕ)) : ℝ) ^ (-(m : ℝ)))
+      ≤ 1 / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1) := by
+  classical
+  set N : ℕ := 3000000000000 - 1 with hN
+  have hNR : (0 : ℝ) < (N : ℝ) := by
+    rw [hN]; norm_num
+  have hmR : (1 : ℝ) < (m : ℝ) := by
+    have : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+    linarith
+  have hanti : AntitoneOn (fun x : ℝ => x ^ (-(m : ℝ)))
+      (Icc (N : ℝ) ((M - 1 : ℕ) : ℝ)) := by
+    intro x hx y hy hxy
+    have hx0 : 0 < x := lt_of_lt_of_le hNR hx.1
+    have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+    exact Real.rpow_le_rpow_of_nonpos hx0 hxy (by linarith)
+  have hint : IntegrableOn (fun x : ℝ => x ^ (-(m : ℝ))) (Ioi (N : ℝ)) :=
+    integrableOn_Ioi_rpow_of_lt (by linarith : -(m : ℝ) < -1) hNR
+  have hnn : ∀ t ∈ Ioi (N : ℝ), 0 ≤ t ^ (-(m : ℝ)) := fun t ht =>
+    Real.rpow_nonneg (by linarith [ht.out, hNR] : (0 : ℝ) ≤ t) _
+  have hkey := hanti.sum_Ico_le_integral hint hnn
+  refine hkey.trans ?_
+  have hI := integral_Ioi_rpow_of_lt (a := -(m : ℝ)) (c := (N : ℝ))
+    (by linarith : -(m : ℝ) < -1) hNR
+  rw [hI]
+  rw [show (-(m : ℝ)) + 1 = -((m : ℝ) - 1) by ring]
+  have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
+  have hcast : (N : ℝ) ^ (-((m : ℝ) - 1)) = ((N : ℝ) ^ (m - 1))⁻¹ := by
+    rw [Real.rpow_neg hNR.le]
+    have hexp : ((m : ℝ) - 1) = ((m - 1 : ℕ) : ℝ) := by
+      have h1 : 1 ≤ m := le_trans (by norm_num) hm
+      push_cast [h1]
+      ring
+    rw [hexp, Real.rpow_natCast]
+  rw [hcast]
+  have hpos : (0 : ℝ) < ((N : ℝ) ^ (m - 1))⁻¹ := by positivity
+  rw [neg_div_neg_eq]
+  rw [div_le_iff₀ hm1]
+  rw [inv_eq_one_div]
+  have hm2 : (1 : ℝ) ≤ (m : ℝ) - 1 := by
+    have h2 : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+    linarith
+  have hpos2 : (0 : ℝ) < 1 / (N : ℝ) ^ (m - 1) := by positivity
+  nlinarith [hpos2, hm2]
+
+/-- The tail of the power weight above 3e12, by counting zeros in windows of width 4/5. Every
+strip zero of absolute ordinate at least 3e12 lies in the window of width 4/5 centred at
++-(3e12 + 2/5 + (4/5) k) for its window index k, and a window carries at most 100 log of its
+height zeros with multiplicity, so the weighted sum is at most 800 / (3e12 + (4/5) k) ^ m. -/
+private theorem top_tail_fiber_S10t (m : ℕ)
+    (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
+    (hγ : ∀ ρ ∈ s, (3000000000000 : ℝ) ≤ |ρ.1.im|) :
+    ∑ ρ ∈ s, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1) ≤
+      ∑ k ∈ s.image (fun ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} =>
+          ⌊(|ρ.1.im| - 3000000000000) * (5 / 4)⌋₊),
+        800 / ((3000000000000 : ℝ) + 4 / 5 * (k : ℝ)) ^ m := by
+  classical
+  set T : ℝ := 3000000000000 with hTdef
+  set K : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} → ℕ :=
+    fun ρ => ⌊(|ρ.1.im| - T) * (5 / 4)⌋₊ with hKdef
+  have harg : ∀ ρ ∈ s, 0 ≤ (|ρ.1.im| - T) * (5 / 4) := by
+    intro ρ hρ
+    have h1 : T ≤ |ρ.1.im| := hγ ρ hρ
+    nlinarith
+  have hKr : ∀ ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1},
+      ((K ρ : ℕ) : ℝ) = ((⌊(|ρ.1.im| - T) * (5 / 4)⌋₊ : ℕ) : ℝ) := by
+    intro ρ
+    rw [hKdef]
+  have hlower : ∀ ρ ∈ s, T + 4 / 5 * (K ρ : ℝ) ≤ |ρ.1.im| := by
+    intro ρ hρ
+    have h1 := Nat.floor_le (harg ρ hρ)
+    rw [hKr ρ]
+    nlinarith
+  have hupper : ∀ ρ ∈ s, |ρ.1.im| < T + 4 / 5 * ((K ρ : ℝ) + 1) := by
+    intro ρ hρ
+    have h1 := Nat.lt_floor_add_one ((|ρ.1.im| - T) * (5 / 4))
+    rw [hKr ρ]
+    nlinarith
+  have hne : ∀ ρ ∈ s, ρ.1.im ≠ 0 := by
+    intro ρ hρ h
+    have h1 : T ≤ |ρ.1.im| := hγ ρ hρ
+    rw [h] at h1
+    simp at h1
+    linarith
+  have hwin : ∀ ρ ∈ s, |ρ.1.im - (if 0 < ρ.1.im then (T + 2 / 5 + 4 / 5 * (K ρ : ℝ))
+      else -(T + 2 / 5 + 4 / 5 * (K ρ : ℝ)))| ≤ 2 / 5 := by
+    intro ρ hρ
+    have h1 := hlower ρ hρ
+    have h2 := hupper ρ hρ
+    by_cases hs : 0 < ρ.1.im
+    · rw [if_pos hs, abs_le]
+      constructor
+      · have := abs_of_pos hs
+        linarith
+      · have := abs_of_pos hs
+        linarith
+    · rw [if_neg hs, abs_le]
+      have hneg : ρ.1.im < 0 := lt_of_le_of_ne (le_of_not_gt hs) (hne ρ hρ)
+      constructor
+      · have := abs_of_neg hneg
+        linarith
+      · have := abs_of_neg hneg
+        linarith
+  rw [← Finset.sum_fiberwise_of_maps_to (t := s.image K) (g := K)
+    (f := fun ρ => (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1))
+    (fun ρ hρ => Finset.mem_image_of_mem K hρ)]
+  refine Finset.sum_le_sum (fun k hk => ?_)
+  obtain ⟨ρ₀, hρ₀s, hk₀⟩ := Finset.mem_image.mp hk
+  set c : ℝ := T + 2 / 5 + 4 / 5 * (k : ℝ) with hcdef
+  have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+  have hcpos : 0 ≤ c := by rw [hcdef]; linarith
+  have hc3 : (3 : ℝ) ≤ |c| := by
+    rw [abs_of_nonneg hcpos, hcdef]
+    linarith
+  set w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} :=
+    s.filter (fun ρ => K ρ = k) with hwdef
+  have hwsub : ∀ ρ ∈ w, ρ ∈ s := fun ρ hρ => (Finset.mem_filter.mp hρ).1
+  have hwK : ∀ ρ ∈ w, K ρ = k := fun ρ hρ => (Finset.mem_filter.mp hρ).2
+  set wp : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} :=
+    w.filter (fun ρ => 0 < ρ.1.im) with hwpdef
+  set wm : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} :=
+    w.filter (fun ρ => ¬ 0 < ρ.1.im) with hwmdef
+  have hsplit : (∑ ρ ∈ wp,
+        (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1)) +
+      ∑ ρ ∈ wm, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1) =
+      ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1) := by
+    rw [hwpdef, hwmdef]
+    exact Finset.sum_filter_add_sum_filter_not w (fun ρ => 0 < ρ.1.im)
+      (fun ρ => (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1))
+  have hcntp : (∑ ρ ∈ wp, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) ≤
+      100 * Real.log |c| := by
+    refine strip_window_count_S10t c hc3 wp (fun ρ hρ => ?_)
+    have h1 : ρ ∈ w := (Finset.mem_filter.mp hρ).1
+    have h2 : 0 < ρ.1.im := (Finset.mem_filter.mp hρ).2
+    have h3 := hwin ρ (hwsub ρ h1)
+    rw [if_pos h2, hwK ρ h1] at h3
+    simpa [hcdef] using h3
+  have hcntm : (∑ ρ ∈ wm, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) ≤
+      100 * Real.log |c| := by
+    suffices h : (∑ ρ ∈ wm, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) ≤
+        100 * Real.log |(-c)| by rwa [abs_neg] at h
+    refine strip_window_count_S10t (-c) (by rwa [abs_neg]) wm (fun ρ hρ => ?_)
+    have h1 : ρ ∈ w := (Finset.mem_filter.mp hρ).1
+    have h2 : ¬ 0 < ρ.1.im := (Finset.mem_filter.mp hρ).2
+    have h3 := hwin ρ (hwsub ρ h1)
+    rw [if_neg h2, hwK ρ h1] at h3
+    simpa [hcdef] using h3
+  have hA : (0 : ℝ) < T + 4 / 5 * (k : ℝ) := by
+    rw [hTdef]; linarith
+  have hwgt : ∀ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1) ≤
+      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) := by
+    intro ρ hρ
+    have h1 : T + 4 / 5 * (k : ℝ) ≤ |ρ.1.im| := by
+      have := hlower ρ (hwsub ρ hρ)
+      rwa [hwK ρ hρ] at this
+    have ho : (0 : ℝ) ≤ (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) := by positivity
+    exact div_le_div_of_nonneg_left ho (pow_pos hA _) (pow_le_pow_left₀ hA.le h1 (m + 1))
+  have hpf : (∑ ρ ∈ wp, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1)) ≤
+      100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) := by
+    refine (Finset.sum_le_sum (fun ρ hρ => hwgt ρ (Finset.mem_filter.mp hρ).1)).trans ?_
+    rw [← Finset.sum_div]
+    exact div_le_div_of_nonneg_right hcntp (by positivity)
+  have hmf : (∑ ρ ∈ wm, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1)) ≤
+      100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) := by
+    refine (Finset.sum_le_sum (fun ρ hρ => hwgt ρ (Finset.mem_filter.mp hρ).1)).trans ?_
+    rw [← Finset.sum_div]
+    exact div_le_div_of_nonneg_right hcntm (by positivity)
+  have hceq : |c| = c := abs_of_nonneg hcpos
+  have hc2 : c ≤ 2 * (T + 4 / 5 * (k : ℝ)) := by
+    rw [hcdef]; linarith
+  have hlogc : Real.log |c| ≤ 2 * (T + 4 / 5 * (k : ℝ)) := by
+    have hcp : 0 < |c| := by linarith
+    have h1 : Real.log |c| ≤ |c| - 1 := Real.log_le_sub_one_of_pos hcp
+    linarith
+  have hfin : 100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) +
+      100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) ≤
+      800 / (T + 4 / 5 * (k : ℝ)) ^ m := by
+    have h2 : 200 * Real.log |c| ≤ 400 * (T + 4 / 5 * (k : ℝ)) := by linarith
+    have h3 : (T + 4 / 5 * (k : ℝ)) ^ (m + 1) =
+        (T + 4 / 5 * (k : ℝ)) ^ m * (T + 4 / 5 * (k : ℝ)) := pow_succ _ m
+    have h4 : (200 * Real.log |c|) / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) ≤
+        400 / (T + 4 / 5 * (k : ℝ)) ^ m := by
+      rw [h3, div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [h2, hA, pow_pos hA m]
+    calc 100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) +
+        100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1)
+        = (200 * Real.log |c|) / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) := by ring
+      _ ≤ 400 / (T + 4 / 5 * (k : ℝ)) ^ m := h4
+      _ ≤ 800 / (T + 4 / 5 * (k : ℝ)) ^ m := by
+          have h5 : (0 : ℝ) < (T + 4 / 5 * (k : ℝ)) ^ m := by positivity
+          gcongr
+          norm_num
+  calc (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1))
+      = (∑ ρ ∈ wp, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1)) +
+        ∑ ρ ∈ wm, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (m + 1) :=
+        hsplit.symm
+    _ ≤ 100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) +
+        100 * Real.log |c| / (T + 4 / 5 * (k : ℝ)) ^ (m + 1) := add_le_add hpf hmf
+    _ ≤ 800 / (T + 4 / 5 * (k : ℝ)) ^ m := hfin
+
+/-- The reciprocal power over a shifted integer tail, in natural powers. -/
+private theorem sum_Ico_one_div_pow_S10t (m : ℕ) (hm : 2 ≤ m) (M : ℕ) :
+    ∑ k ∈ Finset.Ico 3000000000000 (M + 1), (1 : ℝ) / (k : ℝ) ^ m ≤
+      1 / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1) := by
+  have h := sum_Ico_inv_pow_le_S10t m hm (M + 1)
+  have h1 : ∀ n ∈ Finset.Ico (3000000000000 - 1) ((M + 1) - 1),
+      (((n + 1 : ℕ)) : ℝ) ^ (-(m : ℝ)) = (1 : ℝ) / (((n + 1 : ℕ)) : ℝ) ^ m := by
+    intro n _
+    rw [Real.rpow_neg (Nat.cast_nonneg _), ← Real.rpow_natCast, one_div]
+  rw [Finset.sum_congr rfl h1] at h
+  have himg : (Finset.Ico (3000000000000 - 1) M).image (fun n => n + 1) =
+      Finset.Ico 3000000000000 (M + 1) := by
+    ext k
+    simp only [Finset.mem_image, Finset.mem_Ico]
+    constructor
+    · rintro ⟨n, ⟨h2, h3⟩, rfl⟩
+      omega
+    · rintro ⟨h2, h3⟩
+      exact ⟨k - 1, ⟨by omega, by omega⟩, by omega⟩
+  simp only [Nat.add_sub_cancel] at h
+  rw [← himg, Finset.sum_image]
+  · exact h
+  · intro a _ b _ hab
+    exact Nat.succ_injective hab
+
+/-- The index sum of the window weights: below 3e12 there are at most 3e12 + 1 windows each
+contributing at most 800 / 3e12 ^ m, and above it the reciprocal power tail of the integer
+test bound applies. -/
+private theorem top_tail_sum_S10t (m : ℕ) (hm : 2 ≤ m) (Y : Finset ℕ) :
+    ∑ k ∈ Y, 800 / ((3000000000000 : ℝ) + 4 / 5 * (k : ℝ)) ^ m ≤
+      800 * (2 / (3000000000000 : ℝ) ^ (m - 1) +
+        (5 / 4) ^ m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1)) := by
+  classical
+  set T : ℝ := 3000000000000 with hTdef
+  set N : ℕ := 3000000000000 with hNdef
+  have hTN : (N : ℝ) = T := by rw [hNdef, hTdef]; norm_num
+  have hT0 : (0 : ℝ) < T := by rw [hTdef]; norm_num
+  have hm1 : 1 ≤ m := by omega
+  have hsplit : (∑ k ∈ Y.filter (fun k => k ≤ N),
+        800 / (T + 4 / 5 * (k : ℝ)) ^ m) +
+      ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m =
+      ∑ k ∈ Y, 800 / (T + 4 / 5 * (k : ℝ)) ^ m :=
+    Finset.sum_filter_add_sum_filter_not Y (fun k => k ≤ N)
+      (fun k => 800 / (T + 4 / 5 * (k : ℝ)) ^ m)
+  have hp1 : ∑ k ∈ Y.filter (fun k => k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m ≤
+      800 * (2 / T ^ (m - 1)) := by
+    have hterm : ∀ k ∈ Y.filter (fun k => k ≤ N),
+        800 / (T + 4 / 5 * (k : ℝ)) ^ m ≤ 800 / T ^ m := by
+      intro k hk
+      have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+      have hA : T ≤ T + 4 / 5 * (k : ℝ) := by linarith
+      exact div_le_div_of_nonneg_left (by norm_num) (by positivity)
+        (pow_le_pow_left₀ hT0.le hA m)
+    have hcard : ((Y.filter (fun k => k ≤ N)).card : ℝ) ≤ N + 1 := by
+      have hsub : Y.filter (fun k => k ≤ N) ⊆ Finset.range (N + 1) := by
+        intro k hk
+        simp only [Finset.mem_range]
+        exact Nat.lt_succ_of_le (Finset.mem_filter.mp hk).2
+      have := Finset.card_le_card hsub
+      simp only [Finset.card_range] at this
+      exact_mod_cast this
+    calc ∑ k ∈ Y.filter (fun k => k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m
+        ≤ ∑ k ∈ Y.filter (fun k => k ≤ N), 800 / T ^ m := Finset.sum_le_sum hterm
+      _ = ((Y.filter (fun k => k ≤ N)).card : ℝ) * (800 / T ^ m) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ ((N : ℝ) + 1) * (800 / T ^ m) := by
+          refine mul_le_mul_of_nonneg_right hcard (by positivity)
+      _ ≤ (2 * T) * (800 / T ^ m) := by
+          have h2T : (N : ℝ) + 1 ≤ 2 * T := by rw [hTN]; linarith
+          exact mul_le_mul_of_nonneg_right h2T (by positivity)
+      _ = 800 * (2 / T ^ (m - 1)) := by
+          have hp : T ^ m = T ^ (m - 1) * T := by
+            conv_lhs => rw [show m = (m - 1) + 1 from (Nat.sub_add_cancel hm1).symm]
+            rw [pow_succ]
+          rw [hp]
+          field_simp
+  have hp2 : ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m ≤
+      800 * ((5 / 4) ^ m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1)) := by
+    have hterm : ∀ k ∈ Y.filter (fun k => ¬ k ≤ N),
+        800 / (T + 4 / 5 * (k : ℝ)) ^ m ≤ 800 * ((5 / 4) ^ m * (1 / (k : ℝ) ^ m)) := by
+      intro k hk
+      have hk1 : 1 ≤ k := by
+        have := (Finset.mem_filter.mp hk).2
+        omega
+      have hk1R : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
+      have hk0 : (0 : ℝ) < (k : ℝ) := by linarith
+      have hq : (0 : ℝ) < 4 / 5 * (k : ℝ) := by linarith
+      have hA : 4 / 5 * (k : ℝ) ≤ T + 4 / 5 * (k : ℝ) := by linarith
+      have hstep : 1 / (T + 4 / 5 * (k : ℝ)) ^ m ≤ 1 / (4 / 5 * (k : ℝ)) ^ m :=
+        div_le_div_of_nonneg_left (by norm_num) (pow_pos hq m)
+          (pow_le_pow_left₀ hq.le hA m)
+      have hrw : 1 / (4 / 5 * (k : ℝ)) ^ m = (5 / 4) ^ m * (1 / (k : ℝ) ^ m) := by
+        rw [mul_pow]
+        field_simp
+        rw [← mul_pow]
+        norm_num
+      calc 800 / (T + 4 / 5 * (k : ℝ)) ^ m = 800 * (1 / (T + 4 / 5 * (k : ℝ)) ^ m) := by
+            ring
+        _ ≤ 800 * (1 / (4 / 5 * (k : ℝ)) ^ m) := by
+            exact mul_le_mul_of_nonneg_left hstep (by norm_num)
+        _ = 800 * ((5 / 4) ^ m * (1 / (k : ℝ) ^ m)) := by rw [hrw]
+    have hsum : ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), (1 : ℝ) / (k : ℝ) ^ m ≤
+        1 / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1) := by
+      set Mb := Y.sup id with hMb
+      have hsub : Y.filter (fun k => ¬ k ≤ N) ⊆ Finset.Ico N (Mb + 1) := by
+        intro k hk
+        have hkY : k ∈ Y := (Finset.mem_filter.mp hk).1
+        have hk2 : ¬ k ≤ N := (Finset.mem_filter.mp hk).2
+        have hle : k ≤ Mb := Finset.le_sup (f := id) hkY
+        simp only [Finset.mem_Ico]
+        omega
+      refine (Finset.sum_le_sum_of_subset_of_nonneg hsub
+        (fun k _ _ => by positivity)).trans ?_
+      exact sum_Ico_one_div_pow_S10t m hm Mb
+    calc ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m
+        ≤ ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), 800 * ((5 / 4) ^ m * (1 / (k : ℝ) ^ m)) :=
+          Finset.sum_le_sum hterm
+      _ = 800 * (5 / 4) ^ m *
+          ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), (1 : ℝ) / (k : ℝ) ^ m := by
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro k _
+          ring
+      _ ≤ 800 * (5 / 4) ^ m * (1 / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1)) :=
+          mul_le_mul_of_nonneg_left hsum (by positivity)
+      _ = 800 * ((5 / 4) ^ m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1)) := by ring
+  calc ∑ k ∈ Y, 800 / (T + 4 / 5 * (k : ℝ)) ^ m
+      = (∑ k ∈ Y.filter (fun k => k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m) +
+        ∑ k ∈ Y.filter (fun k => ¬ k ≤ N), 800 / (T + 4 / 5 * (k : ℝ)) ^ m :=
+        hsplit.symm
+    _ ≤ 800 * (2 / T ^ (m - 1)) + 800 * ((5 / 4) ^ m /
+        (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1)) := add_le_add hp1 hp2
+    _ = 800 * (2 / (3000000000000 : ℝ) ^ (m - 1) +
+        (5 / 4) ^ m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (m - 1)) := by
+        rw [hTdef]
+        ring
+
+/-- Lemma 3.1 of the paper applied to the plain `lambdaHigher` factor: the factorial bound for
+the higher divided difference, and the exponential quotient bounded by three over u. -/
+private theorem top_lambda_le_S10h (m : ℕ) {δ u q j : ℝ} (hδ : 0 < δ) (hu : 0 < u)
+    (hu2 : u ≤ 1 / 2) (hq : 0 ≤ q)
+    (hQ : ((1 + δ) ^ (2 * m + 3) - 1) / (δ * (2 * m + 3)) ≤ q ^ 2)
+    (hj : 0 < j) (hj2 : j ^ 2 ≤ 2 * m + 1) :
+    lambdaHigher m δ * (Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m) ≤
+      q * ((2 * m + 1).factorial : ℝ) / ((m.factorial : ℝ) * j) * 3 / (u * δ ^ m) := by
+  have hlam : lambdaHigher m δ ≤ q * ((2 * m + 1).factorial : ℝ) / ((m.factorial : ℝ) * j) := by
+    unfold lambdaHigher
+    have h1 : Real.sqrt (((1 + δ) ^ (2 * m + 3) - 1) / (δ * (2 * m + 3))) ≤ q :=
+      (Real.sqrt_le_sqrt hQ).trans_eq (Real.sqrt_sq hq)
+    have h2 : j ≤ Real.sqrt (2 * m + 1) := Real.le_sqrt_of_sq_le hj2
+    apply div_le_div₀ (by positivity)
+      (mul_le_mul_of_nonneg_right h1 (by positivity)) (by positivity)
+      (mul_le_mul_of_nonneg_left h2 (by positivity))
+  have he1 : Real.exp u ≤ 1 / (1 - u) :=
+    Real.exp_bound_div_one_sub_of_interval hu.le (by linarith)
+  have he2 : 1 / (1 - u) ≤ 2 := by
+    rw [div_le_iff₀ (by linarith)]
+    linarith
+  have hEu : u ≤ Real.exp u - 1 := by linarith [Real.add_one_le_exp u]
+  have hE : (Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m) ≤ 3 / (u * δ ^ m) :=
+    div_le_div₀ (by norm_num) (by linarith) (by positivity)
+      (mul_le_mul_of_nonneg_right hEu (by positivity))
+  have hE0 : 0 ≤ (Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m) := by
+    have hpos : 0 < Real.exp u - 1 := lt_of_lt_of_le hu hEu
+    positivity
+  have hB0 : 0 ≤ q * ((2 * m + 1).factorial : ℝ) / ((m.factorial : ℝ) * j) := by positivity
+  rw [mul_div_assoc]
+  calc lambdaHigher m δ * ((Real.exp u + 1) / ((Real.exp u - 1) * δ ^ m))
+      ≤ (q * ((2 * m + 1).factorial : ℝ) / ((m.factorial : ℝ) * j)) * (3 / (u * δ ^ m)) :=
+        mul_le_mul hlam hE hE0 hB0
+    _ = _ := by ring
+
+/-- Positivity and smallness of the row parameters. -/
+private theorem top_row_reals_S10h {r : PrintedRow} (hr : r ∈ tableTwo) :
+    (0 : ℝ) < r.deltaQ ∧ (0 : ℝ) < r.uQ ∧ (r.uQ : ℝ) ≤ 1 / 2 := by
+  have hs := table_small_steps r hr
+  refine ⟨by exact_mod_cast hs.1, ?_, ?_⟩
+  · have h := (Rat.cast_le (K := ℝ)).mpr hs.2.2.1
+    have h2 : (0 : ℝ) < ((1 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
+    linarith
+  · have h := (Rat.cast_le (K := ℝ)).mpr hs.2.2.2
+    have h2 : ((0.0001 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
+    linarith
+
+/-- The row endpoint exceeds one on the high rows. -/
+private theorem top_row_X_ge_one {r : PrintedRow} (hr : r ∈ tableTwo) (hhigh : 58 ≤ r.logIndex) :
+    1 ≤ rowEndpointX r := by
+  have hs := table_small_steps r hr
+  have hu : (0 : ℝ) < r.uQ := (top_row_reals_S10h hr).2.1
+  have hu1 : (r.uQ : ℝ) ≤ 1 := by
+    have h := (Rat.cast_le (K := ℝ)).mpr hs.2.2.2
+    have h2 : ((0.0001 : ℚ) : ℝ) ≤ 1 := by norm_num
+    linarith
+  have hδR : (0 : ℝ) < r.deltaQ := by exact_mod_cast hs.1
+  have hδ1 : (r.deltaQ : ℝ) ≤ 1 := by
+    have h := (Rat.cast_le (K := ℝ)).mpr hs.2.1
+    have h2 : ((0.0001 : ℚ) : ℝ) ≤ 1 := by norm_num
+    linarith
+  unfold rowEndpointX PrintedRow.threshold
+  have hne : r.logIndex ≠ 0 := by omega
+  simp only [hne, ↓reduceIte]
+  have hexpu : Real.exp (r.uQ : ℝ) ≤ 3 := by
+    have h := Real.exp_le_exp.mpr hu1
+    have h3 := Real.exp_one_lt_d9
+    linarith
+  have hden : 0 < Real.exp (r.uQ : ℝ) * (1 + (r.deltaQ : ℝ)) := by positivity
+  have hthr : (59 : ℝ) ≤ Real.exp (r.logIndex : ℝ) := by
+    have h1 := Real.add_one_le_exp (r.logIndex : ℝ)
+    have h2 : (58 : ℝ) ≤ r.logIndex := by exact_mod_cast hhigh
+    linarith
+  rw [le_div_iff₀ hden]
+  nlinarith [hthr, hexpu, hδ1, Real.exp_pos (r.uQ : ℝ)]
+
+/-- The numeric tail budget of the top range is below 1e-5 on one row, from the exact rational
+check `hnum`. -/
+private theorem top_tail_numeric_S10h {r : PrintedRow} (hr : r ∈ tableTwo) (q j : ℚ) (hq : 0 ≤ q)
+    (hj : 0 < j)
+    (hQ : ((1 + r.deltaQ) ^ (2 * r.m + 3) - 1) / (r.deltaQ * (2 * r.m + 3)) ≤ q ^ 2)
+    (hj2 : j ^ 2 ≤ 2 * r.m + 1)
+    (hnum : q * ((2 * r.m + 1).factorial : ℚ) / ((r.m.factorial : ℚ) * j) * 3 /
+        (r.uQ * r.deltaQ ^ r.m) *
+        (800 * (2 / (3000000000000 : ℚ) ^ (r.m - 1) +
+          (5 / 4) ^ r.m / (((3000000000000 - 1 : ℕ)) : ℚ) ^ (r.m - 1))) ≤ 1 / 100000) :
+    lambdaHigher r.m r.deltaQ * (Real.exp r.uQ + 1) / ((Real.exp r.uQ - 1) * (r.deltaQ : ℝ) ^ r.m) *
+        (800 * (2 / (3000000000000 : ℝ) ^ (r.m - 1) +
+          (5 / 4) ^ r.m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (r.m - 1))) ≤ 1 / 100000 := by
+  obtain ⟨hδ, hu, hu2⟩ := top_row_reals_S10h hr
+  have hC := top_lambda_le_S10h r.m (q := (q : ℝ)) (j := (j : ℝ)) hδ hu hu2
+    (by exact_mod_cast hq) (by exact_mod_cast hQ) (by exact_mod_cast hj) (by exact_mod_cast hj2)
+  have hN : ((q : ℝ) * ((2 * r.m + 1).factorial : ℝ) / ((r.m.factorial : ℝ) * (j : ℝ)) * 3 /
+      ((r.uQ : ℝ) * (r.deltaQ : ℝ) ^ r.m) *
+      (800 * (2 / (3000000000000 : ℝ) ^ (r.m - 1) +
+        (5 / 4) ^ r.m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (r.m - 1))) ≤ 1 / 100000) := by
+    have h := (Rat.cast_le (K := ℝ)).mpr hnum
+    push_cast at h ⊢
+    linarith
+  exact (mul_le_mul_of_nonneg_right hC (by positivity)).trans hN
+
+/-- Display 2.59 at H = 3e12 for one row: the zeros above the verified height contribute at most
+the window tail budget times the size of the smoothing transform. -/
+private theorem top_zero_tail_of_number {r : PrintedRow} (hr : r ∈ tableTwo) (hm : 2 ≤ r.m)
+    (hδ : (0 : ℝ) < r.deltaQ) (hu : (0 : ℝ) < r.uQ) (hX : 1 ≤ rowEndpointX r)
+    (hnum : lambdaHigher r.m r.deltaQ * (Real.exp r.uQ + 1) /
+        ((Real.exp r.uQ - 1) * (r.deltaQ : ℝ) ^ r.m) *
+        (800 * (2 / (3000000000000 : ℝ) ^ (r.m - 1) +
+          (5 / 4) ^ r.m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (r.m - 1))) ≤ 1 / 100000)
+    (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
+    ∑ ρ ∈ s.filter (fun ρ => ¬ |ρ.1.im| ≤ 3000000000000),
+        zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ 1 / 100000 := by
+  classical
+  set w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} :=
+    s.filter (fun ρ => ¬ |ρ.1.im| ≤ 3000000000000) with hwdef
+  have hγ : ∀ ρ ∈ w, (3000000000000 : ℝ) ≤ |ρ.1.im| := by
+    intro ρ hρ
+    have h := (Finset.mem_filter.mp hρ).2
+    linarith
+  have hT1 : (1 : ℝ) ≤ 3000000000000 := by norm_num
+  have hpt : ∀ ρ ∈ w, zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤
+      (lambdaHigher r.m r.deltaQ * (Real.exp (r.uQ : ℝ) + 1) /
+        ((Real.exp (r.uQ : ℝ) - 1) * (r.deltaQ : ℝ) ^ r.m)) *
+        ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1)) := by
+    intro ρ hρ
+    exact zeroSummand_le_top_S10t r.m hδ hu hX hT1 ρ (hγ ρ hρ)
+  have he : 0 < Real.exp (r.uQ : ℝ) - 1 := sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)
+  have hC : 0 ≤ lambdaHigher r.m r.deltaQ * (Real.exp (r.uQ : ℝ) + 1) /
+      ((Real.exp (r.uQ : ℝ) - 1) * (r.deltaQ : ℝ) ^ r.m) := by
+    have hF : 0 ≤ lambdaHigher r.m r.deltaQ := lambdaHigher_nonneg_S10t r.m hδ
+    positivity
+  calc ∑ ρ ∈ w, zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ
+      ≤ ∑ ρ ∈ w, (lambdaHigher r.m r.deltaQ * (Real.exp (r.uQ : ℝ) + 1) /
+          ((Real.exp (r.uQ : ℝ) - 1) * (r.deltaQ : ℝ) ^ r.m)) *
+          ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1)) :=
+        Finset.sum_le_sum hpt
+    _ = (lambdaHigher r.m r.deltaQ * (Real.exp (r.uQ : ℝ) + 1) /
+          ((Real.exp (r.uQ : ℝ) - 1) * (r.deltaQ : ℝ) ^ r.m)) *
+        ∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1) :=
+        (Finset.mul_sum _ _ _).symm
+    _ ≤ (lambdaHigher r.m r.deltaQ * (Real.exp (r.uQ : ℝ) + 1) /
+          ((Real.exp (r.uQ : ℝ) - 1) * (r.deltaQ : ℝ) ^ r.m)) *
+        (800 * (2 / (3000000000000 : ℝ) ^ (r.m - 1) +
+          (5 / 4) ^ r.m / (((3000000000000 - 1 : ℕ)) : ℝ) ^ (r.m - 1))) := by
+        refine mul_le_mul_of_nonneg_left ?_ hC
+        exact (top_tail_fiber_S10t r.m w hγ).trans (top_tail_sum_S10t r.m hm (w.image _))
+    _ ≤ 1 / 100000 := hnum
+
 /-- LEAF: page 4 display 2.20 for rows 58, 59, 60 and 150 of Table 2 on page 13, the zeros with
 ordinate at most H = 3.061e10, all on the critical line by Platt 2011, Theorem 2.4 a. Partial
 summation of the size of G of display 2.17 at one half plus i gamma against the Riemann von
@@ -120,7 +980,24 @@ theorem endpoint_top_height_zero_tail_high_S10 {r : PrintedRow} (hr : r ∈ tabl
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => ¬ |ρ.1.im| ≤ 3000000000000),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ 1 / 100000 := by
-  sorry
+  have hr' := hr
+  obtain ⟨hδ, hu, hu2⟩ := top_row_reals_S10h hr
+  have hX := top_row_X_ge_one hr hhigh
+  simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hhigh <;> try omega
+  · exact top_zero_tail_of_number hr' (by norm_num) hδ hu hX
+      (top_tail_numeric_S10h hr' (11 / 10) 11 (by norm_num) (by norm_num)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) s
+  · exact top_zero_tail_of_number hr' (by norm_num) hδ hu hX
+      (top_tail_numeric_S10h hr' (11 / 10) 11 (by norm_num) (by norm_num)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) s
+  · exact top_zero_tail_of_number hr' (by norm_num) hδ hu hX
+      (top_tail_numeric_S10h hr' (11 / 10) 11 (by norm_num) (by norm_num)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) s
+  · exact top_zero_tail_of_number hr' (by norm_num) hδ hu hX
+      (top_tail_numeric_S10h hr' (11 / 10) 11 (by norm_num) (by norm_num)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) s
 
 /-- The beta integral for nonnegative integer exponents, private copy of the input in
 WeightMass.lean so that the leaf needs no new import. -/
