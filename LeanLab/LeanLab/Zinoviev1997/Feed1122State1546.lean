@@ -237,7 +237,8 @@ non principal characters and Schoenfeld [4] for `ψ(x)`. -/
 theorem psiMod_grh_low (hG : LeanLab.DERZ1997.GRH) {q l : ℕ} (hq : 3 ≤ q)
     (hl : Nat.Coprime l q) {u : ℝ} (hu : 10 ^ 9 ≤ u) (hqu : (q : ℝ) ≤ u ^ (0.37 : ℝ)) :
     |psiMod u q l - u / (Nat.totient q : ℝ)| ≤ 0.85 * Real.sqrt u * Real.log u ^ 2 := by
-  sorry
+  have h := LeanLab.Zinoviev1997.Decomp575b.progression_endpoint hG hq hl hu hqu
+  simpa only [psiMod, LeanLab.Zinoviev1997.Decomp575b.psiMod, Finset.sum_filter] using h
 
 section S145_psiMod_orthogonality
 open MeasureTheory
@@ -514,7 +515,16 @@ theorem psiMod_orthogonality {q l : ℕ} (hq : 3 ≤ q) (hl : Nat.Coprime l q) {
 `|ψ(x) - x| ≤ √x ln² x / (8π)`. Class HARD, a cited result. RH is the case `q = 1` of GRH. -/
 theorem schoenfeld_psi (hG : LeanLab.DERZ1997.GRH) {x : ℝ} (hx : 75 < x) :
     |psiMod x 1 0 - x| ≤ Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi) := by
-  sorry
+  have hψ : psiMod x 1 0 = Chebyshev.psi x := by
+    have h1 : psiMod x 1 0 =
+        ∑ n ∈ Finset.Icc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n := by
+      unfold psiMod
+      rw [Finset.filter_true_of_mem (fun n _ => Nat.mod_one n), Finset.Iic_eq_Icc,
+        Nat.bot_eq_zero]
+    rw [h1, Chebyshev.psi_eq_sum_Icc]
+  rw [hψ]
+  refine (LeanLab.Zinoviev1997.Decomp575c.schoenfeld_psi hG hx).trans (le_of_eq ?_)
+  ring
 
 /-- The final numerics of p. 341, proved: the bounds of the orthogonality step and of
 Schoenfeld combine to `|c| ≤ 0.85`. -/
