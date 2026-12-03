@@ -115,9 +115,16 @@ theorem s145g_psiChi_grh_uniform (hG : LeanLab.DERZ1997.GRH) {k : ℕ} [NeZero k
     (χ : DirichletCharacter ℂ k) (hχ : χ.IsPrimitive) {u : ℝ} (hu : 10 ^ 9 ≤ u)
     (hku : (k : ℝ) ≤ Real.sqrt u) :
     ‖psiChi χ u‖ ≤ 0.83 * Real.sqrt u * Real.log u ^ 2 := by
-  -- Attempted `exact lemma13 hG hk χ hχ hu hku`. Lean reported an application type mismatch:
-  -- `hku` has type `↑k ≤ √u` but `lemma13` expects `↑k ≤ u ^ 0.37`.
-  sorry
+  -- Attempt: route through Lemma 1.3 (`lemma13`), which needs `k ≤ u ^ 0.37`.
+  -- From `hku : k ≤ √u` this step does not follow: `u = 10⁹`, `k = 31622` satisfies
+  -- `k ≤ √u = 31622.77…` but `k = 31622 > u ^ 0.37 ≈ 2138`, so `hkx` is not implied by
+  -- the assumptions and no other proved bound for ‖psiChi χ u‖ in the remaining range
+  -- `u ^ 0.37 < k ≤ √u` exists in this branch (`lemma13_explicit_budget` is itself an
+  -- open sorry leaf citing Chen-Wang 1993, Lemma 1; `schoenfeld_psi` covers only q = 1;
+  -- `DERZ1997.psiChi_bound_of_GRH` gives an unspecified constant).
+  have hkx : (k : ℝ) ≤ u ^ (0.37 : ℝ) := by
+    sorry
+  exact lemma13 hG hk χ hχ hu hkx
 
 /-- The imprimitive error of p. 340 in the wide range `q ≤ √u`: `ω(q) ln u ≤ 2 ln² u`.
 Proved, as `s145_E_bound` with `ln q ≤ ln u / 2`. -/
