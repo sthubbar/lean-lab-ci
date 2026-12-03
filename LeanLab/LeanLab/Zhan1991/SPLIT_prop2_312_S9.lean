@@ -22,6 +22,70 @@ open Finset Real Filter
 
 noncomputable section
 
+
+/-! ### Private helpers for the Hölder step of Proposition 2
+
+Transplanted verbatim (renamed) from `LeanLab/Zhan1991/Cauchy312Proof_S9.lean` and
+`LeanLab/Zhan1991/Holder312Proof_S9.lean` on main, where the same two steps are PROVED; kept
+here so that this file needs no extra import. -/
+
+/-- `Π_{j ∈ J} f_j(1/2 + it, χ)` is continuous in `t`. -/
+theorem prodFJ_cont_312_pS9 {q : ℕ} (Nv : Fin 20 → ℝ) (J : Finset (Fin 20))
+    (χ : DirichletCharacter ℂ q) :
+    Continuous (fun t : ℝ => ∏ j ∈ J, fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)) := by
+  unfold fj
+  apply continuous_finsetProd
+  intro j _
+  apply continuous_finsetSum
+  intro n hn
+  have hn1 : 1 ≤ n := by
+    simp only [dyad, Finset.mem_filter, Finset.mem_Icc] at hn
+    exact hn.1.1
+  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+  exact continuous_const.mul (Continuous.const_cpow (by fun_prop) (Or.inl hn0))
+
+/- Cauchy's inequality for integrals over `(a, b]` of continuous nonnegative functions. -/
+open MeasureTheory in
+theorem integral_cauchy_Ioc_312_pS9 (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g)
+    (hf0 : ∀ t, 0 ≤ f t) (hg0 : ∀ t, 0 ≤ g t) (a b : ℝ) :
+    ∫ t in Set.Ioc a b, f t * g t ≤
+      Real.sqrt (∫ t in Set.Ioc a b, f t ^ 2) * Real.sqrt (∫ t in Set.Ioc a b, g t ^ 2) := by
+  have hpq : (2 : ℝ).HolderConjugate 2 := Real.HolderConjugate.two_two
+  have h2 : ENNReal.ofReal 2 = 2 := by norm_num
+  have hfm : MemLp f (ENNReal.ofReal 2) (volume.restrict (Set.Ioc a b)) := by
+    rw [h2]
+    exact (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2
+      ((hf.pow 2).integrableOn_Ioc)
+  have hgm : MemLp g (ENNReal.ofReal 2) (volume.restrict (Set.Ioc a b)) := by
+    rw [h2]
+    exact (memLp_two_iff_integrable_sq hg.aestronglyMeasurable).2
+      ((hg.pow 2).integrableOn_Ioc)
+  have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := volume.restrict (Set.Ioc a b)) hpq
+    (Filter.Eventually.of_forall hf0) (Filter.Eventually.of_forall hg0) hfm hgm
+  simp only [Real.rpow_two] at h
+  rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
+  exact h
+
+/-- `x^{1/4} = √√x` for `x ≥ 0`. -/
+theorem rpow_quarter_312_pS9 {x : ℝ} (hx : 0 ≤ x) :
+    x ^ (1 / 4 : ℝ) = Real.sqrt (Real.sqrt x) := by
+  rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hx]; norm_num
+
+/-- Hölder with exponents `4, 4, 2` for finite sums of nonnegative reals, as two Cauchy steps. -/
+theorem sum_holder442_312_pS9 {ι : Type*} (s : Finset ι) (a b c : ι → ℝ)
+    (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (hc : ∀ i, 0 ≤ c i) :
+    ∑ i ∈ s, Real.sqrt (Real.sqrt (a i) * Real.sqrt (b i)) * Real.sqrt (c i)
+      ≤ Real.sqrt (Real.sqrt (∑ i ∈ s, a i)) * Real.sqrt (Real.sqrt (∑ i ∈ s, b i)) *
+        Real.sqrt (∑ i ∈ s, c i) := by
+  calc _ ≤ Real.sqrt (∑ i ∈ s, Real.sqrt (a i) * Real.sqrt (b i)) *
+        Real.sqrt (∑ i ∈ s, c i) :=
+        Real.sum_sqrt_mul_sqrt_le s (fun i => by positivity) hc
+    _ ≤ Real.sqrt (Real.sqrt (∑ i ∈ s, a i) * Real.sqrt (∑ i ∈ s, b i)) *
+        Real.sqrt (∑ i ∈ s, c i) := by
+        gcongr
+        exact Real.sum_sqrt_mul_sqrt_le s ha hb
+    _ = _ := by rw [Real.sqrt_mul (Real.sqrt_nonneg _)]
+
 /-- LEAF: page 267, the two applications of Hölder's inequality in the proof of Proposition 2,
 run over `[T₂, 2T₂]` as page 269 says: for `j₁ ≠ j₂`, with `G = Π_{j ≠ j₁, j₂} f_j`,
 `Σ_χ ∫ |F| ≤ (Σ_χ ∫ |f_{j₁}|⁴)^{1/4} (Σ_χ ∫ |f_{j₂}|⁴)^{1/4} (Σ_χ ∫ |G|²)^{1/2}`.
@@ -40,7 +104,69 @@ theorem holder_312_leaf_S9 (Nv : Fin 20 → ℝ) (q : ℕ) [NeZero q] (i j : Fin
           ∫ t in Set.uIoc T2 (2 * T2),
             ‖∏ k ∈ ({i, j} : Finset (Fin 20))ᶜ, fj (k.val + 1) (Nv k) χ
               (1 / 2 + t * Complex.I)‖ ^ 2) := by
-  sorry
+  -- continuity of the single factors
+  have hcont : ∀ (k : Fin 20) (χ : DirichletCharacter ℂ q),
+      Continuous (fun t : ℝ => ‖fj (k.val + 1) (Nv k) χ (1 / 2 + t * Complex.I)‖) := by
+    intro k χ
+    have h := prodFJ_cont_312_pS9 Nv {k} χ
+    simp only [Finset.prod_singleton] at h
+    exact h.norm
+  have hG : ∀ χ : DirichletCharacter ℂ q,
+      Continuous (fun t : ℝ => ‖∏ k ∈ ({i, j} : Finset (Fin 20))ᶜ, fj (k.val + 1) (Nv k) χ
+        (1 / 2 + t * Complex.I)‖) := fun χ => (prodFJ_cont_312_pS9 Nv _ χ).norm
+  set fi := fun (χ : DirichletCharacter ℂ q) (t : ℝ) =>
+    ‖fj (i.val + 1) (Nv i) χ (1 / 2 + t * Complex.I)‖ with hfi
+  set fjj := fun (χ : DirichletCharacter ℂ q) (t : ℝ) =>
+    ‖fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)‖ with hfjj
+  set g := fun (χ : DirichletCharacter ℂ q) (t : ℝ) =>
+    ‖∏ k ∈ ({i, j} : Finset (Fin 20))ᶜ, fj (k.val + 1) (Nv k) χ (1 / 2 + t * Complex.I)‖
+    with hg
+  have hsplit : ∀ (χ : DirichletCharacter ℂ q) (t : ℝ),
+      ‖Fprod Nv χ (1 / 2 + t * Complex.I)‖ = fi χ t * fjj χ t * g χ t := by
+    intro χ t
+    simp only [hfi, hfjj, hg]
+    rw [← norm_mul, ← norm_mul]
+    unfold Fprod
+    rw [← Finset.prod_mul_prod_compl ({i, j} : Finset (Fin 20)), Finset.prod_pair hij]
+  -- the pointwise step for each character
+  have hpt : ∀ χ : DirichletCharacter ℂ q,
+      ∫ t in Set.uIoc T2 (2 * T2), fi χ t * fjj χ t * g χ t ≤
+        Real.sqrt (Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), fi χ t ^ 4) *
+          Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), fjj χ t ^ 4)) *
+        Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), g χ t ^ 2) := by
+    intro χ
+    have c1 : ∫ t in Set.uIoc T2 (2 * T2), fi χ t * fjj χ t * g χ t ≤
+        Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), (fi χ t * fjj χ t) ^ 2) *
+          Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), g χ t ^ 2) :=
+      integral_cauchy_Ioc_312_pS9 (fun t => fi χ t * fjj χ t) (g χ)
+        ((hcont i χ).mul (hcont j χ)) (hG χ) (fun t => by positivity) (fun t => by positivity)
+        _ _
+    have c2 : ∫ t in Set.uIoc T2 (2 * T2), fi χ t ^ 2 * fjj χ t ^ 2 ≤
+        Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), (fi χ t ^ 2) ^ 2) *
+          Real.sqrt (∫ t in Set.uIoc T2 (2 * T2), (fjj χ t ^ 2) ^ 2) :=
+      integral_cauchy_Ioc_312_pS9 (fun t => fi χ t ^ 2) (fun t => fjj χ t ^ 2)
+        ((hcont i χ).pow 2) ((hcont j χ).pow 2) (fun t => by positivity)
+        (fun t => by positivity) _ _
+    have e1 : ∀ t, (fi χ t * fjj χ t) ^ 2 = fi χ t ^ 2 * fjj χ t ^ 2 := fun t => by ring
+    have e2 : ∀ t, (fi χ t ^ 2) ^ 2 = fi χ t ^ 4 := fun t => by ring
+    have e3 : ∀ t, (fjj χ t ^ 2) ^ 2 = fjj χ t ^ 4 := fun t => by ring
+    simp only [e1] at c1
+    simp only [e2, e3] at c2
+    calc ∫ t in Set.uIoc T2 (2 * T2), fi χ t * fjj χ t * g χ t ≤ _ := c1
+      _ ≤ _ := by gcongr
+  have hnn2 : ∀ (h : DirichletCharacter ℂ q → ℝ → ℝ) (n : ℕ) (χ : DirichletCharacter ℂ q),
+      (∀ t, 0 ≤ h χ t) → 0 ≤ ∫ t in Set.uIoc T2 (2 * T2), h χ t ^ n :=
+    fun h n χ hh => MeasureTheory.integral_nonneg (fun t => pow_nonneg (hh t) n)
+  rw [rpow_quarter_312_pS9 (Finset.sum_nonneg (fun χ _ => hnn2 fi 4 χ (fun t => by positivity))),
+    rpow_quarter_312_pS9 (Finset.sum_nonneg (fun χ _ => hnn2 fjj 4 χ (fun t => by positivity)))]
+  calc _ = ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
+          ∫ t in Set.uIoc T2 (2 * T2), fi χ t * fjj χ t * g χ t := by
+        simp only [hsplit]
+    _ ≤ _ := Finset.sum_le_sum (fun χ _ => hpt χ)
+    _ ≤ _ := sum_holder442_312_pS9 _ _ _ _
+          (fun χ => hnn2 fi 4 χ (fun t => by positivity))
+          (fun χ => hnn2 fjj 4 χ (fun t => by positivity))
+          (fun χ => hnn2 g 2 χ (fun t => by positivity))
 
 /-- LEAF: Proposition 2 for (3.12), page 269 last paragraph with page 267, displays (3.14) and
 (3.15): Perron's formula for `f_j`, the line shift with Lemma 7 and the usual fourth power
