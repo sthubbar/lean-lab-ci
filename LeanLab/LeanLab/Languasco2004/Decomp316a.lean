@@ -93,6 +93,99 @@ theorem sifted_le_add_removed (N Y : ℝ) (n : ℕ) (z Z : ℝ) :
     exact_mod_cast hc
   exact hr
 
+/-- Page 263: the strict sieve is coprimality with the product of the
+forbidden primes. The finite cap suffices because every addend is at most n. -/
+theorem sifted_eq_coprime_count (N Y : ℝ) (n d : ℕ) (z : ℝ) :
+    sifted N Y n d z =
+      ((Icc 1 n).filter (fun a => d ∣ a ∧ (n - a).Prime ∧
+        N - Y < ((n - a : ℕ) : ℝ) ∧ ((n - a : ℕ) : ℝ) ≤ N ∧
+        Nat.Coprime
+          (∏ p ∈ (range (n + 1)).filter
+            (fun p : ℕ => p.Prime ∧ (p : ℝ) < z ∧ ¬ p ∣ n), p) a)).card := by
+  unfold sifted
+  congr 1
+  apply filter_congr
+  intro a ha
+  obtain ⟨ha1, han⟩ := mem_Icc.mp ha
+  constructor
+  · rintro ⟨hd, hp, hl, hu, hs⟩
+    refine ⟨hd, hp, hl, hu, Nat.coprime_prod_left_iff.mpr ?_⟩
+    intro p hp
+    obtain ⟨_, hp, hpz, hpn⟩ := mem_filter.mp hp
+    exact hp.coprime_iff_not_dvd.mpr (hs p hp hpz hpn)
+  · rintro ⟨hd, hp, hl, hu, hc⟩
+    refine ⟨hd, hp, hl, hu, ?_⟩
+    intro p hp hpz hpn hpa
+    have hpa' : p ≤ a := Nat.le_of_dvd (by omega) hpa
+    have hpr : p ∈ (range (n + 1)).filter
+        (fun p : ℕ => p.Prime ∧ (p : ℝ) < z ∧ ¬ p ∣ n) :=
+      mem_filter.mpr ⟨mem_range.mpr (by omega), hp, hpz, hpn⟩
+    exact hp.coprime_iff_not_dvd.mp (Nat.coprime_prod_left_iff.mp hc p hpr) hpa
+
+/-- Page 263: exact finite inclusion and exclusion for the unsifted prime
+progression counts. This identity supplies no analytic error estimate. -/
+theorem sifted_one_eq_moebius_sum (N Y : ℝ) (n : ℕ) (z : ℝ) :
+    (sifted N Y n 1 z : ℝ) =
+      ∑ d ∈ (∏ p ∈ (range (n + 1)).filter
+          (fun p : ℕ => p.Prime ∧ (p : ℝ) < z ∧ ¬ p ∣ n), p).divisors,
+        (ArithmeticFunction.moebius d : ℝ) *
+          (((Icc 1 n).filter (fun a => d ∣ a ∧ (n - a).Prime ∧
+            N - Y < ((n - a : ℕ) : ℝ) ∧ ((n - a : ℕ) : ℝ) ≤ N)).card : ℝ) := by
+  let P := ∏ p ∈ (range (n + 1)).filter
+    (fun p : ℕ => p.Prime ∧ (p : ℝ) < z ∧ ¬ p ∣ n), p
+  let A := (Icc 1 n).filter (fun a => (n - a).Prime ∧
+    N - Y < ((n - a : ℕ) : ℝ) ∧ ((n - a : ℕ) : ℝ) ≤ N)
+  have hP : P ≠ 0 := by
+    apply prod_ne_zero_iff.mpr
+    intro p hp
+    exact (mem_filter.mp hp).2.1.ne_zero
+  have hc : sifted N Y n 1 z = (A.filter (fun a => Nat.Coprime P a)).card := by
+    rw [sifted_eq_coprime_count]
+    congr 1
+    ext a
+    simp [A, P, and_assoc]
+  have hmu (m : ℕ) :
+      (∑ d ∈ m.divisors, (ArithmeticFunction.moebius d : ℝ)) =
+        if m = 1 then 1 else 0 := by
+    change (∑ d ∈ m.divisors, (↑ArithmeticFunction.moebius : ArithmeticFunction ℝ) d) = _
+    rw [← ArithmeticFunction.coe_mul_zeta_apply,
+      ArithmeticFunction.coe_moebius_mul_coe_zeta]
+    exact ArithmeticFunction.one_apply
+  have hdiv (a : ℕ) :
+      P.divisors.filter (fun d => d ∣ a) = (P.gcd a).divisors := by
+    rw [← Nat.divisors_filter_dvd_of_dvd hP (Nat.gcd_dvd_left P a)]
+    apply filter_congr
+    intro d hd
+    simp [Nat.dvd_gcd_iff, (Nat.mem_divisors.mp hd).1]
+  have hcount (d : ℕ) :
+      A.filter (fun a => d ∣ a) = (Icc 1 n).filter (fun a => d ∣ a ∧
+        (n - a).Prime ∧ N - Y < ((n - a : ℕ) : ℝ) ∧ ((n - a : ℕ) : ℝ) ≤ N) := by
+    ext a
+    simp only [A, mem_filter]
+    tauto
+  calc
+    (sifted N Y n 1 z : ℝ) =
+        ∑ a ∈ A, if Nat.Coprime P a then (1 : ℝ) else 0 := by
+      rw [hc]
+      simp
+    _ = ∑ a ∈ A, ∑ d ∈ (P.gcd a).divisors, (ArithmeticFunction.moebius d : ℝ) := by
+      apply sum_congr rfl
+      intro a _
+      simp only [hmu, Nat.coprime_iff_gcd_eq_one]
+    _ = ∑ a ∈ A, ∑ d ∈ P.divisors,
+        if d ∣ a then (ArithmeticFunction.moebius d : ℝ) else 0 := by
+      apply sum_congr rfl
+      intro a _
+      rw [← sum_filter, hdiv]
+    _ = ∑ d ∈ P.divisors, (ArithmeticFunction.moebius d : ℝ) *
+        ((A.filter (fun a => d ∣ a)).card : ℝ) := by
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro d _
+      rw [← sum_filter]
+      simp [mul_comm]
+    _ = _ := by simp_rw [hcount]; rfl
+
 /-- LEAF. Page 264 display 50, from the linear sieve and Lemma 17.
 Only the small cutoff count is estimated. The fixed tolerance is one quarter
 of the numerical slack in the final printed lower bound. -/
@@ -102,7 +195,9 @@ theorem low_sieve_lower :
       (((window N ε).filter (fun n => lowSieve N (localization N ε) n ε <
         (Real.exp (-Real.eulerMascheroniConstant) / delta ε - 0.00000025) *
           scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  simp_rw [lowSieve, sifted_one_eq_moebius_sum]
+  sorry
 
 /-- LEAF. Pages 264 and 265 display 51 and Lemma 20.
 Only the removed small prime terms are estimated. The main coefficient
@@ -185,6 +280,8 @@ theorem initial_bound_from_parts :
 #print axioms singular_nonneg
 #print axioms scale_nonneg
 #print axioms sifted_le_add_removed
+#print axioms sifted_eq_coprime_count
+#print axioms sifted_one_eq_moebius_sum
 #print axioms low_sieve_lower
 #print axioms removed_upper
 #print axioms initial_bound_from_parts

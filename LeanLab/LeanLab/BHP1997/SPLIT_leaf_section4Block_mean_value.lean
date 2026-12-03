@@ -91,10 +91,10 @@ theorem leaf_section4Block_mean_value_positive_large
   sorry
 
 /-- LEAF 4 of 4. The mean value at the negative height over the large exponent region.
-As leaf 3, with the exponent `Thm4.half (-t)` in place of `Thm4.half t`. This is the last
-of the four independent faces of the claim: the other sign of the height over the wider
-exponent range. Non-vacuous: an upper bound on a norm integral, met by the family that
-vanishes identically. -/
+As leaf 3, with the exponent `Thm4.half (-t)` in place of `Thm4.half t`. This is the
+last of the four independent faces of the claim: the other sign of the height over the
+wider exponent range. Non-vacuous: an upper bound on a norm integral, met by the family
+that vanishes identically. -/
 theorem leaf_section4Block_mean_value_negative_large
     (h4 : Thm4.Theorem4Paper) (B : ℝ) (hB : 0 ≤ B) :
     ∃ η : ℝ, 0 < η ∧ ∀ ε : ℝ, 0 < ε → ε < η →

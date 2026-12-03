@@ -56,7 +56,10 @@ theorem leaf_jutila_far_range_residual1129 :
         (∀ z ∈ F, z ∈ jutilaRect481 α T Q ∧ (z.1 ≠ 1 ∨ α < 5 / 6)) →
         (∑ z ∈ F, (analyticOrderNatAt (Lfun481 z.2.1) z.2.2 : ℝ)) ≤
           C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) := by
-  sorry
+  intro ε hε
+  obtain ⟨C, hC, h⟩ := leaf_jutila_far_range1129 ε hε
+  exact ⟨C, hC, fun α T Q hα hαε hT F hF =>
+    h α T Q hα hαε hT F (fun z hz => (hF z hz).1)⟩
 
 /-- The absorption of the logarithm power: `(log x)^44 ≤ (44/ε^2)^44 x^(ε^2)` for `x ≥ 1`.
 Used to pass from Huxley 1972 display 1.10 to the shape of Jutila 1977 display 1.8. -/
