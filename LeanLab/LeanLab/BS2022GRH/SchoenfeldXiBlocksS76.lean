@@ -2129,10 +2129,1006 @@ lemma loglogB8_encl :
 
 end S76li
 
+
+section LiTwoGammaProof
+open MeasureTheory Filter
+open scoped Topology
+
+/-- `log (1 + u) ≤ u (2 + u) / (2 (1 + u))` for `u ≥ 0`. -/
+private lemma log_le_trapP {u : ℝ} (hu : 0 ≤ u) : log (1 + u) ≤ u * (2 + u) / (2 * (1 + u)) := by
+  have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) u,
+      HasDerivAt (fun s : ℝ => s * (2 + s) / (2 * (1 + s)) - log (1 + s))
+        (t ^ 2 / (2 * (1 + t) ^ 2)) t := by
+    intro t ht
+    have ht0 : 0 ≤ t := by
+      rw [Set.uIcc_of_le hu] at ht
+      exact ht.1
+    have hnum : HasDerivAt (fun s : ℝ => s * (2 + s)) (2 + 2 * t) t := by
+      have h := (hasDerivAt_id t).mul ((hasDerivAt_id t).const_add 2)
+      refine h.congr_deriv ?_
+      show 1 * (2 + t) + t * 1 = 2 + 2 * t
+      ring
+    have hden : HasDerivAt (fun s : ℝ => 2 * (1 + s)) 2 t := by
+      have h := ((hasDerivAt_id t).const_add 1).const_mul 2
+      simpa using h
+    have hden0 : (2 * (1 + t)) ≠ 0 := by positivity
+    have h1 : HasDerivAt (fun s : ℝ => s * (2 + s) / (2 * (1 + s)))
+        (((2 + 2 * t) * (2 * (1 + t)) - t * (2 + t) * 2) / (2 * (1 + t)) ^ 2) t :=
+      hnum.div hden hden0
+    have h2 : HasDerivAt (fun s : ℝ => log (1 + s)) (1 / (1 + t)) t := by
+      have hne : (1 + t) ≠ 0 := by positivity
+      have hid : HasDerivAt (fun s : ℝ => 1 + s) 1 t := by
+        simpa using (hasDerivAt_id t).const_add 1
+      have h := (Real.hasDerivAt_log hne).comp t hid
+      refine h.congr_deriv ?_
+      rw [mul_one, one_div]
+    have h3 := h1.sub h2
+    refine h3.congr_deriv ?_
+    field_simp
+    ring
+  have hii : IntervalIntegrable (fun t : ℝ => t ^ 2 / (2 * (1 + t) ^ 2)) volume 0 u := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+    intro x hx
+    rw [Set.uIcc_of_le hu] at hx
+    have h1 : (0 : ℝ) < 1 + x := by linarith [hx.1]
+    positivity
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hii
+  have hnn : 0 ≤ ∫ t in (0 : ℝ)..u, t ^ 2 / (2 * (1 + t) ^ 2) := by
+    apply intervalIntegral.integral_nonneg hu
+    intro t ht
+    positivity
+  have h0 : 0 * (2 + 0) / (2 * (1 + 0)) - log (1 + 0) = 0 := by norm_num
+  rw [h0] at hftc
+  linarith
+
+/-- `u (2 + u) / (2 (1 + u)) - u ^ 3 (2 + u) / (12 (1 + u) ^ 2) ≤ log (1 + u)` for `u ≥ 0`. -/
+private lemma trapP_sub_le_log {u : ℝ} (hu : 0 ≤ u) :
+    u * (2 + u) / (2 * (1 + u)) - u ^ 3 * (2 + u) / (12 * (1 + u) ^ 2) ≤ log (1 + u) := by
+  have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) u,
+      HasDerivAt (fun s : ℝ => log (1 + s) - s * (2 + s) / (2 * (1 + s))
+        + s ^ 3 * (2 + s) / (12 * (1 + s) ^ 2)) (t ^ 4 / (6 * (1 + t) ^ 3)) t := by
+    intro t ht
+    have ht0 : 0 ≤ t := by
+      rw [Set.uIcc_of_le hu] at ht
+      exact ht.1
+    have hne : (1 + t) ≠ 0 := by positivity
+    have hlog : HasDerivAt (fun s : ℝ => log (1 + s)) (1 / (1 + t)) t := by
+      have hid : HasDerivAt (fun s : ℝ => 1 + s) 1 t := by
+        simpa using (hasDerivAt_id t).const_add 1
+      have h := (Real.hasDerivAt_log hne).comp t hid
+      refine h.congr_deriv ?_
+      rw [mul_one, one_div]
+    have hnum1 : HasDerivAt (fun s : ℝ => s * (2 + s)) (2 + 2 * t) t := by
+      have h := (hasDerivAt_id t).mul ((hasDerivAt_id t).const_add 2)
+      refine h.congr_deriv ?_
+      show 1 * (2 + t) + t * 1 = 2 + 2 * t
+      ring
+    have hden1 : HasDerivAt (fun s : ℝ => 2 * (1 + s)) 2 t := by
+      simpa using ((hasDerivAt_id t).const_add 1).const_mul 2
+    have hden10 : (2 * (1 + t)) ≠ 0 := by positivity
+    have h1 : HasDerivAt (fun s : ℝ => s * (2 + s) / (2 * (1 + s)))
+        (((2 + 2 * t) * (2 * (1 + t)) - t * (2 + t) * 2) / (2 * (1 + t)) ^ 2) t :=
+      hnum1.div hden1 hden10
+    have hnum3 : HasDerivAt (fun s : ℝ => s ^ 3 * (2 + s)) (3 * t ^ 2 * (2 + t) + t ^ 3) t := by
+      have h := ((hasDerivAt_id t).pow 3).mul ((hasDerivAt_id t).const_add 2)
+      refine h.congr_deriv ?_
+      simp only [id, Pi.pow_apply, Nat.reduceSub, mul_one]
+      ring
+    have hden3 : HasDerivAt (fun s : ℝ => 12 * (1 + s) ^ 2) (12 * (2 * (1 + t))) t := by
+      have h : HasDerivAt (fun s : ℝ => (1 + s) ^ 2) (2 * (1 + t) ^ (2 - 1) * 1) t := by
+        have hid : HasDerivAt (fun s : ℝ => 1 + s) 1 t := by
+          simpa using (hasDerivAt_id t).const_add 1
+        exact hid.pow 2
+      have h2 := h.const_mul 12
+      refine h2.congr_deriv ?_
+      norm_num
+    have hden30 : (12 * (1 + t) ^ 2) ≠ 0 := by positivity
+    have h3 : HasDerivAt (fun s : ℝ => s ^ 3 * (2 + s) / (12 * (1 + s) ^ 2))
+        (((3 * t ^ 2 * (2 + t) + t ^ 3) * (12 * (1 + t) ^ 2)
+          - t ^ 3 * (2 + t) * (12 * (2 * (1 + t)))) / (12 * (1 + t) ^ 2) ^ 2) t :=
+      hnum3.div hden3 hden30
+    have h4 := hlog.sub h1 |>.add h3
+    refine h4.congr_deriv ?_
+    have h1' : (1 + t) ≠ 0 := hne
+    field_simp
+    ring
+  have hii : IntervalIntegrable (fun t : ℝ => t ^ 4 / (6 * (1 + t) ^ 3)) volume 0 u := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+    intro x hx
+    rw [Set.uIcc_of_le hu] at hx
+    have h1 : (0 : ℝ) < 1 + x := by linarith [hx.1]
+    positivity
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hii
+  have hnn : 0 ≤ ∫ t in (0 : ℝ)..u, t ^ 4 / (6 * (1 + t) ^ 3) := by
+    apply intervalIntegral.integral_nonneg hu
+    intro t ht
+    have h1 : (0 : ℝ) < 1 + t := by linarith [ht.1]
+    positivity
+  have h0 : log (1 + 0) - 0 * (2 + 0) / (2 * (1 + 0)) + 0 ^ 3 * (2 + 0) / (12 * (1 + 0) ^ 2) = 0 := by
+    norm_num
+  rw [h0] at hftc
+  linarith
+
+/-- The increment of `H n - log n - 1/(2n)` in terms of `u = 1/n`. -/
+private lemma A_step_eq (n : ℕ) (hn : 1 ≤ n) :
+    ((harmonic (n + 1) : ℝ) - log (n + 1) - 1 / (2 * (n + 1)))
+        - ((harmonic n : ℝ) - log n - 1 / (2 * n))
+      = (1 / n) * (2 + 1 / n) / (2 * (1 + 1 / n)) - log (1 + 1 / n) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hn1 : (0 : ℝ) < n + 1 := by linarith
+  rw [show (harmonic (n + 1) : ℝ) = (harmonic n : ℝ) + 1 / ((n : ℝ) + 1) by
+    rw [harmonic_succ]; push_cast; ring]
+  rw [show log (1 + 1 / (n : ℝ)) = log (n + 1) - log n by
+    rw [← Real.log_div (by positivity) (by positivity)]
+    congr 1
+    field_simp]
+  field_simp
+  ring
+
+/-- `H n - log n - 1/(2n)` is increasing. -/
+private lemma A_mono_step (n : ℕ) :
+    (harmonic n : ℝ) - log n - 1 / (2 * n)
+      ≤ (harmonic (n + 1) : ℝ) - log (n + 1) - 1 / (2 * (n + 1)) := by
+  rcases Nat.eq_zero_or_pos n with h0 | hn
+  · subst h0
+    simp [harmonic_zero]
+    norm_num
+  · rw [← sub_nonneg, A_step_eq n hn]
+    have h := log_le_trapP (u := 1 / (n : ℝ)) (by positivity)
+    linarith
+
+/-- The increment of `H n - log n - 1/(2n)` is at most `1/12 (1/n² - 1/(n+1)²)`. -/
+private lemma A_step_le (n : ℕ) (hn : 1 ≤ n) :
+    ((harmonic (n + 1) : ℝ) - log (n + 1) - 1 / (2 * (n + 1)))
+        - ((harmonic n : ℝ) - log n - 1 / (2 * n))
+      ≤ (1 / 12) * (1 / (n : ℝ) ^ 2 - 1 / ((n : ℝ) + 1) ^ 2) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [A_step_eq n hn]
+  have h := trapP_sub_le_log (u := 1 / (n : ℝ)) (by positivity)
+  have hid : (1 / (n : ℝ)) ^ 3 * (2 + 1 / (n : ℝ)) / (12 * (1 + 1 / (n : ℝ)) ^ 2)
+      = (1 / 12) * (1 / (n : ℝ) ^ 2 - 1 / ((n : ℝ) + 1) ^ 2) := by
+    field_simp
+    ring
+  linarith
+
+/-- The companion term `C n = H n - log n - 1/(2n) + 1/(12n²)` decreases. -/
+private lemma C_anti_step (n : ℕ) (hn : 1 ≤ n) :
+    ((harmonic (n + 1) : ℝ) - log (n + 1) - 1 / (2 * (n + 1)) + 1 / (12 * ((n : ℝ) + 1) ^ 2))
+      ≤ ((harmonic n : ℝ) - log n - 1 / (2 * n) + 1 / (12 * (n : ℝ) ^ 2)) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hsub : ((harmonic (n + 1) : ℝ) - log (n + 1) - 1 / (2 * (n + 1)) + 1 / (12 * ((n : ℝ) + 1) ^ 2))
+      - ((harmonic n : ℝ) - log n - 1 / (2 * n) + 1 / (12 * (n : ℝ) ^ 2))
+      = (((harmonic (n + 1) : ℝ) - log (n + 1) - 1 / (2 * (n + 1)))
+        - ((harmonic n : ℝ) - log n - 1 / (2 * n))) + 1 / (12 * ((n : ℝ) + 1) ^ 2)
+        - 1 / (12 * (n : ℝ) ^ 2) := by ring
+  rw [← sub_nonpos, hsub]
+  have h := A_step_le n hn
+  have e : (1 / 12) * (1 / (n : ℝ) ^ 2 - 1 / ((n : ℝ) + 1) ^ 2) + 1 / (12 * ((n : ℝ) + 1) ^ 2)
+      - 1 / (12 * (n : ℝ) ^ 2) = 0 := by
+    field_simp
+    ring
+  linarith
+
+/-- `n ↦ H n - log n - 1/(2n)` is monotone on `n ≥ 1`. -/
+private lemma A_le_of_le : ∀ {m n : ℕ}, 1 ≤ m → m ≤ n →
+    (harmonic m : ℝ) - log m - 1 / (2 * m)
+      ≤ (harmonic n : ℝ) - log n - 1 / (2 * n)
+  | m, 0, hm, hmn => by omega
+  | m, n + 1, hm, hmn => by
+    rcases Nat.lt_or_ge m (n + 1) with h | h
+    · have h1 : m ≤ n := by omega
+      have hb : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+      rw [hb]
+      exact (A_le_of_le hm h1).trans (A_mono_step n)
+    · have h1 : m = n + 1 := by omega
+      rw [h1]
+
+/-- `n ↦ H n - log n - 1/(2n) + 1/(12n²)` is antitone on `n ≥ 1`. -/
+private lemma C_le_of_le : ∀ {m n : ℕ}, 1 ≤ m → m ≤ n →
+    (harmonic n : ℝ) - log n - 1 / (2 * n) + 1 / (12 * (n : ℝ) ^ 2)
+      ≤ (harmonic m : ℝ) - log m - 1 / (2 * m) + 1 / (12 * (m : ℝ) ^ 2)
+  | m, 0, hm, hmn => by omega
+  | m, n + 1, hm, hmn => by
+    rcases Nat.lt_or_ge m (n + 1) with h | h
+    · have h1 : m ≤ n := by omega
+      have hb : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+      rw [hb]
+      exact (C_anti_step n (by omega)).trans (C_le_of_le hm h1)
+    · have h1 : m = n + 1 := by omega
+      rw [h1]
+
+/-- `H n - log n - 1/(2n) → γ`. -/
+private lemma tendsto_A :
+    Filter.Tendsto (fun n : ℕ => (harmonic n : ℝ) - log n - 1 / (2 * n)) Filter.atTop
+      (nhds Real.eulerMascheroniConstant) := by
+  have h0 : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (2 * n)) Filter.atTop (nhds 0) := by
+    have h1 := tendsto_const_div_atTop_nhds_zero_nat ((1 : ℝ) / 2)
+    refine h1.congr (fun n => ?_)
+    rcases Nat.eq_zero_or_pos n with h | h
+    · subst h; norm_num
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast h
+      field_simp
+  have h2 := Real.tendsto_harmonic_sub_log.sub h0
+  simpa [sub_sub_sub_cancel_right] using h2
+
+/-- `H n - log n - 1/(2n) + 1/(12n²) → γ`. -/
+private lemma tendsto_C :
+    Filter.Tendsto (fun n : ℕ => (harmonic n : ℝ) - log n - 1 / (2 * n) + 1 / (12 * (n : ℝ) ^ 2))
+      Filter.atTop (nhds Real.eulerMascheroniConstant) := by
+  have h0 : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (12 * (n : ℝ) ^ 2)) Filter.atTop (nhds 0) := by
+    have h1 : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) :=
+      tendsto_one_div_atTop_nhds_zero_nat
+    have h2 : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n : ℝ) * ((1 / 12) / (n : ℝ)))
+        Filter.atTop (nhds 0) := by
+      simpa using h1.mul (tendsto_const_div_atTop_nhds_zero_nat (1 / 12) : Filter.Tendsto
+        (fun n : ℕ => (1 : ℝ) / 12 / (n : ℝ)) Filter.atTop (nhds 0))
+    refine h2.congr (fun n => ?_)
+    rcases Nat.eq_zero_or_pos n with h | h
+    · subst h; norm_num
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast h
+      field_simp
+  have h3 := tendsto_A.add h0
+  simpa [add_assoc] using h3
+
+/-- **Lower γ bound**: `H N - log N - 1/(2N) ≤ γ` for `N ≥ 1`. -/
+private lemma gamma_ge (N : ℕ) (hN : 1 ≤ N) :
+    (harmonic N : ℝ) - log N - 1 / (2 * N) ≤ Real.eulerMascheroniConstant :=
+  ge_of_tendsto tendsto_A (Filter.eventually_atTop.mpr ⟨N, fun n hn => A_le_of_le hN hn⟩)
+
+/-- **Upper γ bound**: `γ ≤ H N - log N - 1/(2N) + 1/(12N²)` for `N ≥ 1`. -/
+private lemma gamma_le (N : ℕ) (hN : 1 ≤ N) :
+    Real.eulerMascheroniConstant
+      ≤ (harmonic N : ℝ) - log N - 1 / (2 * N) + 1 / (12 * (N : ℝ) ^ 2) :=
+  le_of_tendsto tendsto_C (Filter.eventually_atTop.mpr ⟨N, fun n hn => C_le_of_le hN hn⟩)
+
+/-- `t ↦ (e^t - 1)/t` is interval integrable on `[0, L]` for `L ≥ 0`. -/
+private lemma intervalIntegrable_expDiv (L : ℝ) (hL : 0 ≤ L) :
+    IntervalIntegrable (fun t : ℝ => (exp t - 1) / t) volume 0 L := by
+  have hb : ∀ t ∈ Set.Icc (0 : ℝ) L, ‖(exp t - 1) / t‖ ≤ exp L := by
+    intro t ht
+    rw [Real.norm_eq_abs]
+    rcases eq_or_lt_of_le ht.1 with h | h
+    · subst h
+      simp only [Real.exp_zero, sub_self, zero_div, norm_zero, abs_zero]
+      exact (Real.exp_pos L).le
+    · have ht0 : 0 < t := h
+      have hexp : ∫ s in (0 : ℝ)..t, exp s = exp t - 1 := by
+        rw [integral_exp, Real.exp_zero]
+      have hmono : ∫ s in (0 : ℝ)..t, exp s ≤ ∫ s in (0 : ℝ)..t, exp t := by
+        refine intervalIntegral.integral_mono_on ht0.le ?_ intervalIntegrable_const ?_
+        · exact Continuous.intervalIntegrable (Real.continuous_exp) _ _
+        · intro s hs
+          exact Real.exp_le_exp.mpr (by linarith [hs.2])
+      rw [intervalIntegral.integral_const, sub_zero, hexp, smul_eq_mul] at hmono
+      have hnn : 0 ≤ exp t - 1 := by
+        have := Real.one_le_exp ht0.le
+        linarith
+      have hdiv : (exp t - 1) / t ≤ exp t := by
+        rw [div_le_iff₀ ht0]
+        linarith
+      have hLt : exp t ≤ exp L := Real.exp_le_exp.mpr ht.2
+      rw [abs_of_nonneg (div_nonneg hnn ht0.le)]
+      linarith
+  have hmeas : AEStronglyMeasurable (fun t : ℝ => (exp t - 1) / t) volume := by
+    apply Measurable.aestronglyMeasurable
+    fun_prop
+  refine (Measure.integrableOn_of_bounded (s := Set.uIcc (0 : ℝ) L)
+    (f := fun t : ℝ => (exp t - 1) / t) (M := exp L) ?_ hmeas ?_).intervalIntegrable
+  · rw [Set.uIcc_of_le hL]
+    exact measure_Icc_lt_top.ne
+  · rw [Set.uIcc_of_le hL, ae_restrict_iff' measurableSet_Icc]
+    exact Filter.Eventually.of_forall hb
+
+/-- `F x = log (log x) + ∫₀^{log x} (e^t - 1)/t dt` has derivative `1/log x` for `x > 1`. -/
+private lemma F_hasDerivAt {x : ℝ} (hx : 1 < x) :
+    HasDerivAt (fun y : ℝ => log (log y) + ∫ t in (0 : ℝ)..log y, (exp t - 1) / t) (1 / log x) x := by
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hlogx : 0 < log x := log_pos hx
+  have h1 : HasDerivAt (fun y : ℝ => log y) (1 / x) x := by
+    simpa using Real.hasDerivAt_log hx0.ne'
+  have hg : HasDerivAt (fun y : ℝ => log (log y)) (1 / (x * log x)) x := by
+    have h2 := (Real.hasDerivAt_log hlogx.ne').comp x h1
+    refine h2.congr_deriv ?_
+    field_simp
+  have hcont : ContinuousAt (fun t : ℝ => (exp t - 1) / t) (log x) := by
+    have hlogne : log x ≠ 0 := hlogx.ne'
+    fun_prop (disch := assumption)
+  have hii := intervalIntegrable_expDiv (log x) hlogx.le
+  have hmeas : StronglyMeasurableAtFilter (fun t : ℝ => (exp t - 1) / t) (𝓝 (log x)) := by
+    refine ⟨Set.univ, Filter.univ_mem, ?_⟩
+    rw [Measure.restrict_univ]
+    exact (by fun_prop : Measurable fun t : ℝ => (exp t - 1) / t).aestronglyMeasurable
+  have hInt : HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..u, (exp t - 1) / t)
+      ((exp (log x) - 1) / log x) (log x) :=
+    intervalIntegral.integral_hasDerivAt_right hii hmeas hcont
+  have hcomp := hInt.comp x h1
+  have hsum := hg.add hcomp
+  refine hsum.congr_deriv ?_
+  rw [Real.exp_log hx0]
+  have hlx : log x ≠ 0 := hlogx.ne'
+  field_simp
+  ring
+
+/-- `1 + e → 1` along `e → 0⁺`. -/
+private lemma tendsto_one_add : Tendsto (fun e : ℝ => 1 + e) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+  have hc : ContinuousAt (fun e : ℝ => 1 + e) 0 := by fun_prop
+  simpa using hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+
+/-- `log (1 + e) → 0` along `e → 0⁺`. -/
+private lemma tendsto_log_one_add : Tendsto (fun e : ℝ => log (1 + e)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hlog : Tendsto (fun y : ℝ => log y) (𝓝 1) (𝓝 0) := by
+    have h := (Real.continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto
+    simpa using h
+  exact hlog.comp tendsto_one_add
+
+/-- `log (1+e)/e → 1` as `e → 0⁺`. -/
+private lemma tendsto_log_one_add_div :
+    Tendsto (fun e : ℝ => log (1 + e) / e) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+  have hlo : Tendsto (fun e : ℝ => 1 / (1 + e)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+    have hc : ContinuousAt (fun e : ℝ => 1 / (1 + e)) 0 := by
+      fun_prop (disch := norm_num)
+    have h := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+    simpa using h
+  have hup : Tendsto (fun _ : ℝ => (1 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 1) := tendsto_const_nhds
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hup ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with e (he : (0 : ℝ) < e)
+    have h1 : 1 - (1 + e)⁻¹ ≤ log (1 + e) := Real.one_sub_inv_le_log_of_pos (by linarith)
+    have h2 : 1 - (1 + e)⁻¹ = e / (1 + e) := by
+      field_simp
+      ring
+    rw [h2] at h1
+    rw [le_div_iff₀ he]
+    have h3 : 1 / (1 + e) * e = e / (1 + e) := by
+      field_simp
+    rw [h3]
+    linarith
+  · filter_upwards [self_mem_nhdsWithin] with e (he : (0 : ℝ) < e)
+    rw [div_le_iff₀ he]
+    have h := Real.log_le_sub_one_of_pos (x := 1 + e) (by linarith)
+    linarith
+
+/-- `log (log (1+e)/e) → 0` as `e → 0⁺`. -/
+private lemma tendsto_log_log_div :
+    Tendsto (fun e : ℝ => log (log (1 + e) / e)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hlog : Tendsto (fun y : ℝ => log y) (𝓝 1) (𝓝 0) := by
+    have h := (Real.continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto
+    simpa using h
+  exact hlog.comp tendsto_log_one_add_div
+
+/-- `∫₀^{log (1+e)} (e^t - 1)/t → 0` as `e → 0⁺`. -/
+private lemma tendsto_integral_expDiv :
+    Tendsto (fun e : ℝ => ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hup : Tendsto (fun e : ℝ => 2 * log (1 + e)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa using tendsto_log_one_add.const_mul 2
+  have hlo : Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := tendsto_const_nhds
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hup ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with e (he : (0 : ℝ) < e)
+    refine intervalIntegral.integral_nonneg (log_pos (by linarith)).le ?_
+    intro t ht
+    rcases eq_or_lt_of_le ht.1 with h | ht0
+    · rw [← h]; simp
+    · have h1 : 0 ≤ exp t - 1 := by
+        have := Real.one_le_exp ht0.le
+        linarith
+      exact div_nonneg h1 ht0.le
+  · have hlt : ∀ᶠ e : ℝ in 𝓝[>] (0 : ℝ), e < 1 :=
+      nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
+    filter_upwards [self_mem_nhdsWithin, hlt] with e (he : (0 : ℝ) < e) he1
+    have hlogpos : 0 < log (1 + e) := log_pos (by linarith)
+    have hb : ∀ t ∈ Set.uIoc (0 : ℝ) (log (1 + e)), ‖(exp t - 1) / t‖ ≤ 2 := by
+      intro t ht
+      rw [Set.uIoc_of_le hlogpos.le] at ht
+      rw [Real.norm_eq_abs]
+      rcases eq_or_lt_of_le ht.1.le with h | h
+      · subst h
+        simp
+      · have ht0 : 0 < t := h
+        have h1 : 0 ≤ exp t - 1 := by
+          have := Real.one_le_exp ht0.le
+          linarith
+        rw [abs_of_nonneg (div_nonneg h1 ht0.le)]
+        have hexp : ∫ s in (0 : ℝ)..t, exp s = exp t - 1 := by
+          rw [integral_exp, Real.exp_zero]
+        have hmono : ∫ s in (0 : ℝ)..t, exp s ≤ ∫ s in (0 : ℝ)..t, exp t := by
+          refine intervalIntegral.integral_mono_on ht0.le ?_ intervalIntegrable_const ?_
+          · exact Continuous.intervalIntegrable (Real.continuous_exp) _ _
+          · intro s hs
+            exact Real.exp_le_exp.mpr (by linarith [hs.2])
+        rw [intervalIntegral.integral_const, sub_zero, hexp, smul_eq_mul] at hmono
+        have hdiv : (exp t - 1) / t ≤ exp t := by
+          rw [div_le_iff₀ ht0]
+          linarith
+        have hlog2 : log (1 + e) ≤ log 2 := by
+          apply Real.log_le_log (by linarith)
+          linarith
+        have hexp2 : exp t ≤ 2 := by
+          have h2 : exp t ≤ exp (log 2) := Real.exp_le_exp.mpr (by linarith [ht.2])
+          rwa [Real.exp_log (by norm_num : (0:ℝ) < 2)] at h2
+        linarith
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0:ℝ)) (b := log (1 + e))
+      (C := 2) (f := fun t : ℝ => (exp t - 1) / t) hb
+    rw [Real.norm_eq_abs, sub_zero, abs_of_pos hlogpos] at h
+    have habs : ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t
+        ≤ |∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t| := le_abs_self _
+    linarith
+
+/-- `F (1+e) - log e → 0` as `e → 0⁺`, where `F x = log (log x) + ∫₀^{log x} (e^t-1)/t`. -/
+private lemma tendsto_F_sub_log :
+    Tendsto (fun e : ℝ => (log (log (1 + e)) + ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t) - log e)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hsum : Tendsto
+      (fun e : ℝ => log (log (1 + e) / e) + ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa using tendsto_log_log_div.add tendsto_integral_expDiv
+  refine Tendsto.congr' ?_ hsum
+  filter_upwards [self_mem_nhdsWithin] with e (he : (0 : ℝ) < e)
+  have hlogpos : 0 < log (1 + e) := log_pos (by linarith)
+  rw [Real.log_div hlogpos.ne' he.ne']
+  ring
+
+/-! ### `∫₀¹ gli = γ`: the Fubini computation of the middle term -/
+
+/-- `∫₀^N t^s ds = (t^N - 1)/log t` for `0 < t < 1`. -/
+private lemma int_rpow_eq (N : ℕ) {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
+    ∫ s in (0 : ℝ)..(N : ℝ), t ^ s = (t ^ N - 1) / log t := by
+  have hl : log t ≠ 0 := (log_neg ht ht1).ne
+  have hd : ∀ s ∈ Set.uIcc (0 : ℝ) (N : ℝ), HasDerivAt (fun s => t ^ s / log t) (t ^ s) s := by
+    intro s _
+    have h := ((Real.hasStrictDerivAt_const_rpow ht s).hasDerivAt).div_const (log t)
+    refine h.congr_deriv ?_
+    field_simp
+  have hc : IntervalIntegrable (fun s : ℝ => t ^ s) volume 0 (N : ℝ) := by
+    apply Continuous.intervalIntegrable
+    exact continuous_const.rpow continuous_id (fun _ => Or.inl ht.ne')
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc]
+  rw [Real.rpow_natCast, Real.rpow_zero]
+  field_simp
+
+private lemma integrableOn_rpow_rect (N : ℕ) :
+    IntegrableOn (fun p : ℝ × ℝ => p.1 ^ p.2) (Set.uIoc (0 : ℝ) 1 ×ˢ Set.uIoc (0 : ℝ) (N : ℝ)) := by
+  rw [Set.uIoc_of_le zero_le_one, Set.uIoc_of_le (Nat.cast_nonneg N)]
+  refine Measure.integrableOn_of_bounded (M := 1) ?_ ?_ ?_
+  · refine ne_of_lt (lt_of_le_of_lt (measure_mono
+      (Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioc_subset_Icc_self)) ?_)
+    exact (isCompact_Icc.prod (isCompact_Icc)).measure_lt_top
+  · exact (measurable_fst.pow measurable_snd).aestronglyMeasurable
+  · rw [ae_restrict_iff' (measurableSet_Ioc.prod measurableSet_Ioc)]
+    refine Filter.Eventually.of_forall (fun p hp => ?_)
+    obtain ⟨⟨h0, h1⟩, ⟨s0, _⟩⟩ := hp
+    rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg h0.le _)]
+    exact Real.rpow_le_one h0.le h1 s0.le
+
+private lemma inner_rpow {s : ℝ} (hs : 0 ≤ s) : ∫ t in (0 : ℝ)..1, t ^ s = (s + 1)⁻¹ := by
+  rw [integral_rpow (Or.inl (by linarith))]
+  have h : s + 1 ≠ 0 := by linarith
+  rw [Real.one_rpow, Real.zero_rpow h, sub_zero, one_div]
+
+/-- **Fubini**: `∫₀¹ ∫₀^N t^s ds dt = log (N+1)`. -/
+private lemma integral_F (N : ℕ) :
+    ∫ t in (0 : ℝ)..1, (∫ s in (0 : ℝ)..(N : ℝ), t ^ s) = log ((N : ℝ) + 1) := by
+  rw [intervalIntegral_intervalIntegral_swap (integrableOn_rpow_rect N)]
+  have hc : Set.EqOn (fun s : ℝ => ∫ t in (0 : ℝ)..1, t ^ s) (fun s => (s + 1)⁻¹)
+      (Set.uIcc 0 (N : ℝ)) := by
+    intro s hs
+    rw [Set.uIcc_of_le (Nat.cast_nonneg N)] at hs
+    exact inner_rpow hs.1
+  rw [intervalIntegral.integral_congr hc,
+    intervalIntegral.integral_comp_add_right (fun x : ℝ => x⁻¹) (a := (0:ℝ)) (b := (N:ℝ)) 1,
+    integral_inv_of_pos (by norm_num) (by positivity)]
+  norm_num
+
+/-- `∫₀¹ (1 - t^N)/log t dt = -log (N+1)`. -/
+private lemma integral_mfun (N : ℕ) :
+    ∫ t in (0 : ℝ)..1, (1 - t ^ N) / log t = -log ((N : ℝ) + 1) := by
+  have h1 : ∫ t in (0 : ℝ)..1, (1 - t ^ N) / log t
+      = ∫ t in (0 : ℝ)..1, -(∫ s in (0 : ℝ)..(N : ℝ), t ^ s) := by
+    rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+    refine setIntegral_congr_fun measurableSet_Ioo (fun t ht => ?_)
+    rw [int_rpow_eq N ht.1 ht.2]
+    field_simp
+    ring
+  rw [h1, intervalIntegral.integral_neg, integral_F]
+
+private lemma mfun_abs_le (N : ℕ) {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) :
+    |(1 - t ^ N) / log t| ≤ N := by
+  rcases eq_or_lt_of_le ht with h0 | h0
+  · subst h0
+    have : (1 : ℝ) ^ N = 1 := one_pow N
+    simp [this]
+  rcases eq_or_lt_of_le ht1 with h1 | h1
+  · subst h1
+    simp
+  have e : (1 - t ^ N) / log t = -(∫ s in (0 : ℝ)..(N : ℝ), t ^ s) := by
+    rw [int_rpow_eq N h0 h1]
+    field_simp
+    ring
+  rw [e, abs_neg]
+  have hb := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := (N : ℝ))
+    (C := 1) (f := fun s : ℝ => t ^ s) (fun s hs => by
+      rw [Set.uIoc_of_le (Nat.cast_nonneg N)] at hs
+      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg ht _)]
+      exact Real.rpow_le_one ht ht1 hs.1.le)
+  rw [Real.norm_eq_abs] at hb
+  simpa using hb
+
+/-- `(1 - t^N)/log t` is interval integrable on `[0,1]`. -/
+private lemma mfun_ii (N : ℕ) :
+    IntervalIntegrable (fun t : ℝ => (1 - t ^ N) / log t) volume 0 1 := by
+  have hmeas : AEStronglyMeasurable (fun t : ℝ => (1 - t ^ N) / log t) volume := by
+    apply Measurable.aestronglyMeasurable
+    fun_prop
+  have hb : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖(1 - t ^ N) / log t‖ ≤ (N : ℝ) := by
+    intro t ht
+    rw [Real.norm_eq_abs]
+    exact mfun_abs_le N ht.1 ht.2
+  refine (Measure.integrableOn_of_bounded (s := Set.uIcc (0 : ℝ) 1)
+    (f := fun t : ℝ => (1 - t ^ N) / log t) (M := (N : ℝ)) ?_ hmeas ?_).intervalIntegrable
+  · rw [Set.uIcc_of_le zero_le_one]
+    exact measure_Icc_lt_top.ne
+  · rw [Set.uIcc_of_le zero_le_one, ae_restrict_iff' measurableSet_Icc]
+    exact Filter.Eventually.of_forall hb
+
+/-- The geometric decomposition of `gli` on `(0,1)`. -/
+private lemma gli_decomp {N : ℕ} {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
+    gli t = (∑ k ∈ Finset.range N, t ^ k) + (1 - t ^ N) / log t + t ^ N * gli t := by
+  have hgeom : (∑ k ∈ Finset.range N, t ^ k) = (1 - t ^ N) / (1 - t) := by
+    rw [geom_sum_eq (by linarith : t ≠ 1), div_eq_div_iff (by linarith) (by linarith)]
+    ring
+  have ht0 : t ≠ 0 := ht.ne'
+  have ht1' : t - 1 ≠ 0 := by linarith
+  have h1t : 1 - t ≠ 0 := by linarith
+  have hl : log t ≠ 0 := (log_neg ht ht1).ne
+  rw [hgeom]
+  unfold gli
+  field_simp
+  ring
+
+/-- `t^N * gli t` is interval integrable on `[0,1]`. -/
+private lemma tail_ii (N : ℕ) : IntervalIntegrable (fun t : ℝ => t ^ N * gli t) volume 0 1 := by
+  have hmeas : AEStronglyMeasurable (fun t : ℝ => t ^ N * gli t) volume := by
+    apply Measurable.aestronglyMeasurable
+    unfold gli
+    fun_prop
+  have hb : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖t ^ N * gli t‖ ≤ 1 := by
+    intro t ht
+    have h1 := gli_bounds ht.1
+    have h2 : t ^ N ≤ 1 := by
+      calc t ^ N ≤ 1 ^ N := by
+            apply pow_le_pow_left₀ ht.1 ht.2
+        _ = 1 := one_pow N
+    have h3 : 0 ≤ t ^ N := pow_nonneg ht.1 N
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg h3 h1.1)]
+    nlinarith
+  refine (Measure.integrableOn_of_bounded (s := Set.uIcc (0 : ℝ) 1)
+    (f := fun t : ℝ => t ^ N * gli t) (M := 1) ?_ hmeas ?_).intervalIntegrable
+  · rw [Set.uIcc_of_le zero_le_one]
+    exact measure_Icc_lt_top.ne
+  · rw [Set.uIcc_of_le zero_le_one, ae_restrict_iff' measurableSet_Icc]
+    exact Filter.Eventually.of_forall hb
+
+/-- The harmonic sum as a real sum. -/
+private lemma harmonic_cast (N : ℕ) :
+    (harmonic N : ℝ) = ∑ k ∈ Finset.range N, 1 / ((k : ℝ) + 1) := by
+  rw [harmonic]
+  push_cast
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  rw [one_div]
+
+/-- `∫₀¹ gli = H_N - log (N+1) + ∫₀¹ t^N gli`. -/
+private lemma integral_gli_eq (N : ℕ) :
+    ∫ t in (0 : ℝ)..1, gli t
+      = ((harmonic N : ℝ) - log ((N : ℝ) + 1)) + ∫ t in (0 : ℝ)..1, t ^ N * gli t := by
+  have hcongr : ∫ t in (0 : ℝ)..1, gli t
+      = ∫ t in (0 : ℝ)..1,
+          ((∑ k ∈ Finset.range N, t ^ k) + (1 - t ^ N) / log t + t ^ N * gli t) := by
+    rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+    refine setIntegral_congr_fun measurableSet_Ioo (fun t ht => ?_)
+    exact gli_decomp ht.1 ht.2
+  rw [hcongr]
+  have hP : IntervalIntegrable (fun t : ℝ => ∑ k ∈ Finset.range N, t ^ k) volume 0 1 :=
+    (continuous_finsetSum _ (fun k _ => continuous_pow k)).intervalIntegrable 0 1
+  have hM := mfun_ii N
+  have hT := tail_ii N
+  rw [intervalIntegral.integral_add (hP.add hM) hT, intervalIntegral.integral_add hP hM]
+  have hpoly : ∫ t in (0 : ℝ)..1, (∑ k ∈ Finset.range N, t ^ k)
+      = ∑ k ∈ Finset.range N, 1 / ((k : ℝ) + 1) := by
+    rw [intervalIntegral.integral_finsetSum (fun k _ => (continuous_pow k).intervalIntegrable 0 1)]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    rw [integral_pow]
+    norm_num
+  rw [hpoly, integral_mfun, harmonic_cast N]
+  ring
+
+private lemma tail_nonneg (N : ℕ) : 0 ≤ ∫ t in (0 : ℝ)..1, t ^ N * gli t := by
+  refine intervalIntegral.integral_nonneg zero_le_one ?_
+  intro t ht
+  have h1 := gli_bounds ht.1
+  exact mul_nonneg (pow_nonneg ht.1 N) h1.1
+
+private lemma tail_le (N : ℕ) : ∫ t in (0 : ℝ)..1, t ^ N * gli t ≤ 1 / ((N : ℝ) + 1) := by
+  have h1 : ∫ t in (0 : ℝ)..1, t ^ N * gli t ≤ ∫ t in (0 : ℝ)..1, t ^ N := by
+    refine intervalIntegral.integral_mono_on zero_le_one (tail_ii N)
+      ((continuous_pow N).intervalIntegrable 0 1) ?_
+    intro t ht
+    have hg := gli_bounds ht.1
+    have hp : 0 ≤ t ^ N := pow_nonneg ht.1 N
+    calc t ^ N * gli t ≤ t ^ N * 1 := by
+          apply mul_le_mul_of_nonneg_left hg.2 hp
+      _ = t ^ N := by ring
+  have h2 : ∫ t in (0 : ℝ)..1, t ^ N = 1 / ((N : ℝ) + 1) := by
+    rw [integral_pow]
+    norm_num
+  linarith
+
+private lemma tendsto_tail :
+    Tendsto (fun N : ℕ => ∫ t in (0 : ℝ)..1, t ^ N * gli t) atTop (𝓝 0) := by
+  have hup : Tendsto (fun N : ℕ => 1 / ((N : ℝ) + 1)) atTop (𝓝 0) := by
+    have h := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+    simpa using h
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup
+    (Filter.Eventually.of_forall tail_nonneg) (Filter.Eventually.of_forall tail_le)
+
+/-- **`∫₀¹ gli = γ`**, the classical integral representation of Euler's constant. -/
+private theorem integral_gli_zero_one : ∫ t in (0 : ℝ)..1, gli t = Real.eulerMascheroniConstant := by
+  have h1 : Tendsto (fun N : ℕ => ((harmonic N : ℝ) - log ((N : ℝ) + 1)))
+      atTop (𝓝 Real.eulerMascheroniConstant) := by
+    simpa using Real.tendsto_harmonic_sub_log_add_one
+  have hlim : Tendsto
+      (fun N : ℕ => ((harmonic N : ℝ) - log ((N : ℝ) + 1)) + ∫ t in (0 : ℝ)..1, t ^ N * gli t)
+      atTop (𝓝 Real.eulerMascheroniConstant) := by
+    simpa using h1.add tendsto_tail
+  have heq : (fun N : ℕ => ((harmonic N : ℝ) - log ((N : ℝ) + 1))
+        + ∫ t in (0 : ℝ)..1, t ^ N * gli t)
+      =ᶠ[atTop] (fun _ : ℕ => ∫ t in (0 : ℝ)..1, gli t) := by
+    filter_upwards [eventually_ge_atTop 1] with N _
+    exact (integral_gli_eq N).symm
+  exact tendsto_nhds_unique tendsto_const_nhds (Tendsto.congr' heq hlim)
+
+/-- `F` is an antiderivative of `1/log t` on `(1,∞)`. -/
+private lemma integral_inv_log_eq {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
+    ∫ t in a..b, 1 / log t
+      = (log (log b) + ∫ t in (0 : ℝ)..log b, (exp t - 1) / t)
+        - (log (log a) + ∫ t in (0 : ℝ)..log a, (exp t - 1) / t) := by
+  refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun t : ℝ => log (log t) + ∫ s in (0 : ℝ)..log t, (exp s - 1) / s) ?_ ?_
+  · intro t ht
+    rw [Set.uIcc_of_le hab] at ht
+    exact F_hasDerivAt (by linarith [ht.1])
+  · refine ContinuousOn.intervalIntegrable ?_
+    refine ContinuousOn.div continuousOn_const (Real.continuousOn_log.mono ?_) ?_
+    · intro x hx
+      rw [Set.uIcc_of_le hab] at hx
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      linarith [hx.1]
+    · intro t ht
+      rw [Set.uIcc_of_le hab] at ht
+      exact (log_pos (by linarith [ht.1])).ne'
+
+/-- Splitting `li 2` at `1 + e`. -/
+private lemma liPV_two_split (e : ℝ) (he : 0 < e) (he1 : e < 1) :
+    liPV 2 = (∫ t in (0 : ℝ)..(1 + e), gli t) + ∫ t in (1 + e)..2, gli t := by
+  rw [liPV_two, ← intervalIntegral.integral_add_adjacent_intervals (a := (0 : ℝ)) (b := 1 + e)
+    (c := 2) (gli_ii (a := (0:ℝ)) (b := 1 + e) le_rfl (by linarith))
+    (gli_ii (a := 1 + e) (b := 2) (by linarith) (by norm_num))]
+
+/-- The right half `∫_{1+e}^2 gli = F 2 - F (1+e) + log e`. -/
+private lemma integral_gli_piece (e : ℝ) (he : 0 < e) (he1 : e < 1) :
+    ∫ t in (1 + e)..2, gli t
+      = ((log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t)
+        - (log (log (1 + e)) + ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t)) + log e := by
+  have hlt : 1 < 1 + e := by linarith
+  have hii1 : IntervalIntegrable (fun t : ℝ => 1 / log t) volume (1 + e) 2 := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine ContinuousOn.div continuousOn_const (Real.continuousOn_log.mono ?_) ?_
+    · intro x hx
+      rw [Set.uIcc_of_le (by linarith : (1 + e) ≤ 2)] at hx
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      linarith [hx.1]
+    · intro t ht
+      rw [Set.uIcc_of_le (by linarith : (1 + e) ≤ 2)] at ht
+      exact (log_pos (by linarith [ht.1])).ne'
+  have hii2 : IntervalIntegrable (fun t : ℝ => 1 / (t - 1)) volume (1 + e) 2 := by
+    refine inv_sub_one_ii ?_
+    rw [Set.uIcc_of_le (by linarith : (1 + e) ≤ 2)]
+    intro hmem
+    have : (1 : ℝ) < 1 + e := hlt
+    linarith [hmem.1]
+  have hsplit : ∫ t in (1 + e)..2, gli t
+      = (∫ t in (1 + e)..2, 1 / log t) - ∫ t in (1 + e)..2, 1 / (t - 1) := by
+    rw [← intervalIntegral.integral_sub hii1 hii2]
+    exact intervalIntegral.integral_congr (fun t _ => rfl)
+  rw [hsplit, integral_inv_log_eq hlt (by linarith), integral_inv_sub_one (by
+    rw [Set.uIcc_of_le (by linarith : (1 + e) ≤ 2)]
+    intro hmem
+    linarith [hmem.1])]
+  have hdiv : (2 - 1) / ((1 + e) - 1) = 1 / e := by
+    field_simp
+    ring
+  rw [hdiv, Real.log_div one_ne_zero he.ne', Real.log_one, zero_sub, sub_neg_eq_add]
+
+/-- `∫₁^{1+e} gli → 0` as `e → 0⁺`. -/
+private lemma tendsto_gli_tail_zero :
+    Tendsto (fun e : ℝ => ∫ t in (1 : ℝ)..(1 + e), gli t) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hb : ∀ e ∈ Set.Ioi (0 : ℝ), |∫ t in (1 : ℝ)..(1 + e), gli t| ≤ e := by
+    intro e he
+    have he0 : (0 : ℝ) < e := he
+    have h2 := intervalIntegral.norm_integral_le_of_norm_le_const (a := (1 : ℝ)) (b := 1 + e) (C := 1)
+      (f := gli) (fun t ht => by
+        rw [Set.uIoc_of_le (by linarith : (1:ℝ) ≤ 1 + e)] at ht
+        rw [Real.norm_eq_abs]
+        have h3 := gli_bounds (by linarith [ht.1] : (0 : ℝ) ≤ t)
+        rw [abs_of_nonneg h3.1]
+        exact h3.2)
+    rw [Real.norm_eq_abs] at h2
+    have h3 : |1 + e - 1| = e := by
+      rw [show (1 : ℝ) + e - 1 = e by ring, abs_of_pos he]
+    rw [h3, one_mul] at h2
+    exact h2
+  have hval : Tendsto (fun e : ℝ => e) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have h : ContinuousAt (fun e : ℝ => e) 0 := continuousAt_id
+    simpa using h.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun e : ℝ => -e)
+    (h := fun e : ℝ => e) ?_ hval ?_ ?_
+  · simpa using hval.neg
+  · filter_upwards [self_mem_nhdsWithin] with e he
+    exact (abs_le.mp (hb e he)).1
+  · filter_upwards [self_mem_nhdsWithin] with e he
+    exact (abs_le.mp (hb e he)).2
+
+/-- `∫₀^{1+e} gli → γ` as `e → 0⁺`. -/
+private lemma tendsto_integral_gli_prefix :
+    Tendsto (fun e : ℝ => ∫ t in (0 : ℝ)..(1 + e), gli t) (𝓝[>] (0 : ℝ))
+      (𝓝 Real.eulerMascheroniConstant) := by
+  have hlim : Tendsto
+      (fun e : ℝ => (∫ t in (0 : ℝ)..1, gli t) + (∫ t in (1 : ℝ)..(1 + e), gli t))
+      (𝓝[>] (0 : ℝ)) (𝓝 (∫ t in (0 : ℝ)..1, gli t)) := by
+    simpa using (tendsto_const_nhds (x := ∫ t in (0 : ℝ)..1, gli t)).add tendsto_gli_tail_zero
+  have hsplit : Tendsto (fun e : ℝ => ∫ t in (0 : ℝ)..(1 + e), gli t) (𝓝[>] (0 : ℝ))
+      (𝓝 (∫ t in (0 : ℝ)..1, gli t)) := by
+    refine Tendsto.congr' ?_ hlim
+    filter_upwards [self_mem_nhdsWithin] with e he
+    have he0 : (0 : ℝ) < e := he
+    exact intervalIntegral.integral_add_adjacent_intervals (a := (0:ℝ)) (b := 1) (c := 1 + e)
+      (gli_ii (a := (0:ℝ)) (b := 1) le_rfl zero_le_one)
+      (gli_ii (a := (1:ℝ)) (b := 1 + e) zero_le_one (by linarith))
+  simpa [integral_gli_zero_one] using hsplit
+
+/-- **`li 2 = γ + F 2`**, with `F x = log (log x) + ∫₀^{log x} (e^t-1)/t`. -/
+private theorem liPV_two_eq_gamma_add :
+    liPV 2 = Real.eulerMascheroniConstant
+      + (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t) := by
+  have hlim : Tendsto (fun e : ℝ => (∫ t in (0 : ℝ)..(1 + e), gli t)
+      + ((log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t)
+        - ((log (log (1 + e)) + ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t) - log e)))
+      (𝓝[>] (0 : ℝ))
+      (𝓝 (Real.eulerMascheroniConstant
+        + (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t))) := by
+    have h3 : Tendsto (fun e : ℝ => (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t)
+        - ((log (log (1 + e)) + ∫ t in (0 : ℝ)..log (1 + e), (exp t - 1) / t) - log e))
+        (𝓝[>] (0 : ℝ))
+        (𝓝 ((log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t) - 0)) :=
+      tendsto_const_nhds.sub tendsto_F_sub_log
+    have h4 := tendsto_integral_gli_prefix.add h3
+    have h5 : Real.eulerMascheroniConstant
+          + ((log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t) - 0)
+        = Real.eulerMascheroniConstant
+          + (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t) := by ring
+    rw [h5] at h4
+    exact h4
+  have htend : Tendsto (fun _ : ℝ => liPV 2) (𝓝[>] (0 : ℝ))
+      (𝓝 (Real.eulerMascheroniConstant
+        + (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t))) := by
+    have hlt : ∀ᶠ e : ℝ in 𝓝[>] (0 : ℝ), e < 1 :=
+      nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
+    refine Tendsto.congr' ?_ hlim
+    filter_upwards [self_mem_nhdsWithin, hlt] with e he he1
+    have he0 : (0 : ℝ) < e := he
+    rw [liPV_two_split e he0 he1, integral_gli_piece e he0 he1]
+    ring
+  exact tendsto_nhds_unique tendsto_const_nhds htend
+
+/-- Two-sided Taylor enclosure of `exp`: `Σ_{m<n} t^m/m! ≤ e^t ≤ Σ + 2t^n/n!` on `[0,1]`. -/
+private lemma exp_encl {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) {n : ℕ} (hn : 1 ≤ n) :
+    (∑ m ∈ Finset.range n, t ^ m / (m.factorial : ℝ)) ≤ exp t ∧
+      exp t ≤ (∑ m ∈ Finset.range n, t ^ m / (m.factorial : ℝ)) + 2 * t ^ n / (n.factorial : ℝ) := by
+  have hn0 : 0 < n := hn
+  refine ⟨Real.sum_le_exp_of_nonneg ht0 n, ?_⟩
+  have h := Real.exp_bound' ht0 ht1 (n := n) hn0
+  have hfac : (0 : ℝ) < (n.factorial : ℝ) := by positivity
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have key : t ^ n * ((n : ℝ) + 1) / ((n.factorial : ℝ) * n) ≤ 2 * t ^ n / (n.factorial : ℝ) := by
+    rw [div_le_div_iff₀ (by positivity) hfac]
+    have hpos : (0 : ℝ) ≤ t ^ n := pow_nonneg ht0 n
+    have h2 : (0 : ℝ) ≤ (n.factorial : ℝ) * ((n : ℝ) - 1) :=
+      mul_nonneg hfac.le (by linarith)
+    nlinarith [hpos, hfac, hn1, h2]
+  linarith
+
+/-- Pointwise Taylor enclosure of `(e^t - 1)/t` with `M` terms. -/
+private lemma expDiv_taylor {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) {M : ℕ} (hM : 1 ≤ M) :
+    0 ≤ (exp t - 1) / t - ∑ k ∈ Finset.range M, t ^ k / ((k + 1).factorial : ℝ) ∧
+      (exp t - 1) / t - ∑ k ∈ Finset.range M, t ^ k / ((k + 1).factorial : ℝ)
+        ≤ 2 * t ^ M / ((M + 1).factorial : ℝ) := by
+  obtain ⟨hlo, hhi⟩ := exp_encl ht0.le ht1 (n := M + 1) (by omega)
+  have hfac : (0 : ℝ) < ((M + 1).factorial : ℝ) := by positivity
+  have hsum : (∑ m ∈ Finset.range (M + 1), t ^ m / (m.factorial : ℝ))
+      = 1 + ∑ k ∈ Finset.range M, t ^ (k + 1) / ((k + 1).factorial : ℝ) := by
+    rw [Finset.sum_range_succ']
+    simp only [Nat.factorial_zero, pow_zero, div_one]
+    ring
+  have hmul : t * ∑ k ∈ Finset.range M, t ^ k / ((k + 1).factorial : ℝ)
+      = ∑ k ∈ Finset.range M, t ^ (k + 1) / ((k + 1).factorial : ℝ) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    field_simp
+    ring
+  rw [hsum] at hlo hhi
+  constructor
+  · rw [sub_nonneg, le_div_iff₀ ht0]
+    linarith
+  · rw [sub_le_iff_le_add, div_le_iff₀ ht0]
+    have h3 : (2 * t ^ M / ((M + 1).factorial : ℝ)
+          + ∑ k ∈ Finset.range M, t ^ k / ((k + 1).factorial : ℝ)) * t
+        = (∑ k ∈ Finset.range M, t ^ (k + 1) / ((k + 1).factorial : ℝ))
+          + 2 * t ^ (M + 1) / ((M + 1).factorial : ℝ) := by
+      rw [← hmul]
+      field_simp
+      ring
+    rw [h3]
+    linarith
+
+/-- Enclosure of `∫₀^L (e^t - 1)/t` by the integrated Taylor polynomial. -/
+private lemma integral_expDiv_encl {L : ℝ} (hL0 : 0 < L) (hL1 : L ≤ 1) {M : ℕ} (hM : 1 ≤ M) :
+    (∑ k ∈ Finset.range M, L ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))))
+        ≤ ∫ t in (0 : ℝ)..L, (exp t - 1) / t ∧
+      ∫ t in (0 : ℝ)..L, (exp t - 1) / t
+        ≤ (∑ k ∈ Finset.range M, L ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))))
+          + 2 * L ^ (M + 1) / (((M : ℝ) + 1) * (((M + 1).factorial : ℝ))) := by
+  set g : ℝ → ℝ := fun t => ∑ k ∈ Finset.range M, t ^ k / ((k + 1).factorial : ℝ) with hg
+  set h : ℝ → ℝ := fun t => 2 * t ^ M / ((M + 1).factorial : ℝ) with hh
+  have hgii : IntervalIntegrable g volume 0 L := by
+    apply Continuous.intervalIntegrable
+    apply continuous_finsetSum
+    intro k _
+    fun_prop
+  have hhii : IntervalIntegrable h volume 0 L := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  have hfii : IntervalIntegrable (fun t : ℝ => (exp t - 1) / t) volume 0 L :=
+    intervalIntegrable_expDiv L hL0.le
+  have hmono := intervalIntegral.integral_mono_on_of_le_Ioo hL0.le hgii hfii
+    (fun t ht => by
+      have := expDiv_taylor ht.1 (by linarith [ht.2, hL1]) hM
+      simpa [hg] using this.1)
+  have hmono2 := intervalIntegral.integral_mono_on_of_le_Ioo hL0.le hfii (hgii.add hhii)
+    (fun t ht => by
+      have h1 := expDiv_taylor ht.1 (by linarith [ht.2, hL1]) hM
+      simp only [hg, hh]
+      linarith [h1.2])
+  -- value of the integrated polynomial
+  have hgval : ∫ t in (0 : ℝ)..L, g t
+      = ∑ k ∈ Finset.range M, L ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))) := by
+    have hterm : ∀ k ∈ Finset.range M, ∫ t in (0 : ℝ)..L, t ^ k / ((k + 1).factorial : ℝ)
+        = L ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))) := by
+      intro k _
+      rw [intervalIntegral.integral_div, integral_pow]
+      have : (0 : ℝ) < ((k : ℝ) + 1) := by positivity
+      field_simp
+      ring
+    simp only [hg]
+    rw [intervalIntegral.integral_finsetSum
+      (fun k _ => (continuous_pow k).div_const _ |>.intervalIntegrable 0 L)]
+    exact Finset.sum_congr rfl hterm
+  have hhval : ∫ t in (0 : ℝ)..L, h t = 2 * L ^ (M + 1) / (((M : ℝ) + 1) * (((M + 1).factorial : ℝ))) := by
+    simp only [hh]
+    rw [show (fun t : ℝ => 2 * t ^ M / ((M + 1).factorial : ℝ))
+        = fun t : ℝ => (2 / ((M + 1).factorial : ℝ)) * t ^ M by
+      funext t; ring]
+    rw [intervalIntegral.integral_const_mul, integral_pow]
+    have hfac : (0 : ℝ) < ((M + 1).factorial : ℝ) := by positivity
+    have : (0 : ℝ) < ((M : ℝ) + 1) := by positivity
+    field_simp
+    ring
+  rw [hgval] at hmono
+  rw [intervalIntegral.integral_add hgii hhii, hgval, hhval] at hmono2
+  exact ⟨hmono, hmono2⟩
+
+/-- **`li 2 = γ + F 2`**, with `F x = log (log x) + ∫₀^{log x} (e^t-1)/t`. -/
+private theorem liPV_two_eq_gamma_add_local :
+    liPV 2 = Real.eulerMascheroniConstant
+      + (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t) :=
+  liPV_two_eq_gamma_add
+
+end LiTwoGammaProof
+
+set_option maxRecDepth 10000 in
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the start value
 li 2 = 1.045163780117 to twelve places, li the principal value of [10]. MEDIUM -/
 theorem liPV_two_encl : (1.045163 : ℝ) ≤ liPV 2 ∧ liPV 2 ≤ 1.045164 := by
-  sorry
+  have hkey : liPV 2 = Real.eulerMascheroniConstant
+      + (log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t) := liPV_two_eq_gamma_add
+  have hlog2pos : (0 : ℝ) < log 2 := log_pos (by norm_num)
+  -- gamma bounds
+  have hgam1 : (0.57721564382 : ℝ) ≤ Real.eulerMascheroniConstant := by
+    have h := gamma_ge 2000 (by norm_num)
+    have hH : (8.17836810361 : ℝ) ≤ (harmonic 2000 : ℝ) := by
+      rw [harmonic_cast]; norm_num
+    have hlog : log (2000 : ℝ) ≤ 7.60090245979 := by
+      have h2 := log_2_hi
+      have h10 := log10_encl17.2
+      have he : log (2000 : ℝ) = log 2 + 3 * log 10 := by
+        rw [show (2000 : ℝ) = 2 * 10 ^ 3 by norm_num,
+          Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+        push_cast; ring
+      rw [he]; linarith
+    linarith
+  have hgam2 : Real.eulerMascheroniConstant ≤ (0.57721566518 : ℝ) := by
+    have h := gamma_le 2000 (by norm_num)
+    have hH : (harmonic 2000 : ℝ) ≤ 8.17836810362 := by
+      rw [harmonic_cast]; norm_num
+    have hlog : (7.60090245928 : ℝ) ≤ log (2000 : ℝ) := by
+      have h2 := log_2_lo
+      have h10 := log10_encl17.1
+      have he : log (2000 : ℝ) = log 2 + 3 * log 10 := by
+        rw [show (2000 : ℝ) = 2 * 10 ^ 3 by norm_num,
+          Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+        push_cast; ring
+      rw [he]; linarith
+    linarith
+  -- the integral bracket
+  have hI1 : (0.8344610354 : ℝ) ≤ ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t := by
+    have h := (integral_expDiv_encl (L := log 2) hlog2pos (by
+      have := log_2_hi; linarith) (M := 12) (by norm_num)).1
+    have h2 : (0.8344610354 : ℝ) ≤ ∑ k ∈ Finset.range 12,
+        (0.6931471803 : ℝ) ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))) := by
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have h3 : (∑ k ∈ Finset.range 12,
+        (0.6931471803 : ℝ) ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))))
+        ≤ ∑ k ∈ Finset.range 12,
+          (log 2) ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))) := by
+      refine Finset.sum_le_sum (fun k _ => ?_)
+      have hp : (0.6931471803 : ℝ) ^ (k + 1) ≤ (log 2) ^ (k + 1) :=
+        pow_le_pow_left₀ (by norm_num) log_2_lo _
+      have hd : (0 : ℝ) < ((k : ℝ) + 1) * (((k + 1).factorial : ℝ)) := by positivity
+      gcongr
+    linarith
+  have hI2 : ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t ≤ (0.8344610362 : ℝ) := by
+    have h := (integral_expDiv_encl (L := log 2) hlog2pos (by
+      have := log_2_hi; linarith) (M := 12) (by norm_num)).2
+    have h2 : (∑ k ∈ Finset.range 12,
+          (log 2) ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))))
+        ≤ ∑ k ∈ Finset.range 12,
+          (0.6931471808 : ℝ) ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))) := by
+      refine Finset.sum_le_sum (fun k _ => ?_)
+      have hp : (log 2) ^ (k + 1) ≤ (0.6931471808 : ℝ) ^ (k + 1) :=
+        pow_le_pow_left₀ (by linarith) log_2_hi _
+      have hd : (0 : ℝ) < ((k : ℝ) + 1) * (((k + 1).factorial : ℝ)) := by positivity
+      gcongr
+    have h3 : (∑ k ∈ Finset.range 12,
+          (0.6931471808 : ℝ) ^ (k + 1) / (((k : ℝ) + 1) * (((k + 1).factorial : ℝ))))
+        + 2 * (0.6931471808 : ℝ) ^ (12 + 1) / (((12 : ℝ) + 1) * (((12 + 1).factorial : ℝ)))
+        ≤ 0.8344610362 := by
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have h4 : 2 * (log 2) ^ (12 + 1) / (((12 : ℝ) + 1) * (((12 + 1).factorial : ℝ)))
+        ≤ 2 * (0.6931471808 : ℝ) ^ (12 + 1) / (((12 : ℝ) + 1) * (((12 + 1).factorial : ℝ))) := by
+      have hp : (log 2) ^ (12 + 1) ≤ (0.6931471808 : ℝ) ^ (12 + 1) :=
+        pow_le_pow_left₀ (by linarith) log_2_hi _
+      have hd : (0 : ℝ) < ((12 : ℝ) + 1) * (((12 + 1).factorial : ℝ)) := by positivity
+      gcongr
+    linarith
+  -- assemble
+  have hF1 : (0.4679481134 : ℝ) ≤ log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t := by
+    have h := loglog2_encl.1
+    linarith
+  have hF2 : log (log 2) + ∫ t in (0 : ℝ)..log 2, (exp t - 1) / t ≤ (0.4679481164 : ℝ) := by
+    have h := loglog2_encl.2
+    linarith
+  constructor <;> linarith
+
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, li 10⁸ = 5762209.3754, the piece
 ∫ dt / log t over [2, 10], value 5.120435724670 to twelve places. MEDIUM -/
