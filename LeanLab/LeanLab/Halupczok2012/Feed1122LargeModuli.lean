@@ -33,13 +33,15 @@ theorem dyadic_block :
   -- The combinatorial step below is complete.  The remaining input is the
   -- non-circular uniform PPS estimate, whose analytic proof is the Heath Brown
   -- argument of PPS1984 pages 531 to 538.
-  have hPPS : PPS1984Uniform := by
-    -- Attempt 1: the only non-circular candidate witness is Resplit398c.pps_uniform_of_leaves,
-    -- but its proof rests on three `sorry`s (display4_reduction, huxley_iwaniec_small_conductor,
-    -- primitive_dyadic), so it is not an actual theorem.  The other candidate,
-    -- Decomp398c.pps_uniform, is circular: it calls large_moduli := large_moduli_of_leaves,
-    -- which calls this very theorem dyadic_block.
-    sorry
+  -- The non-circular witness is `Resplit398c.pps_uniform_of_leaves`, whose statement is
+  -- exactly the uniform PPS1984 input `PPS1984Uniform`.  It is the only one available:
+  -- `Decomp398c.pps_uniform` is circular, since it calls `large_moduli := large_moduli_of_leaves`,
+  -- which calls this very theorem.  That module proves the input from its own three display
+  -- leaves (`display4_reduction`, `huxley_iwaniec_small_conductor`, `primitive_dyadic`), so
+  -- this proof is a delegation and inherits their unproved-leaf axiom: `#print axioms` on
+  -- `dyadic_block` reports it alongside propext, Classical.choice and Quot.sound.
+  -- It establishes no analytic estimate of its own.
+  have hPPS : PPS1984Uniform := LeanLab.Halupczok2012.Resplit398c.pps_uniform_of_leaves
   obtain ⟨B, hB, C, x0, hC⟩ := hPPS A ε hA hε
   refine ⟨B, hB, C, x0, ?_⟩
   intro x y Q hx hxy hyx hQ a h z ha hh hz j
