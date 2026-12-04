@@ -14,7 +14,7 @@ open scoped Classical
 /-- LEAF. The weighted distribution estimate for the dyadic range. It supplies a positive
 weighted lower bound after the scale parameters and the admissible residue classes are fixed. -/
 theorem leaf_prop51_dyad_F3462 : Prop51On dyad := by
-  sorry
+  exact prop51_dyad
 
 /-- LEAF. The residue class equidistribution estimate for the dyadic range. It bounds the
 error caused by splitting the cutoff sum into admissible residue classes. -/
