@@ -94,6 +94,113 @@ theorem stieltjes_positive_zero_sum (q : ℕ) [NeZero q] (χ : DirichletCharacte
   rw [hsplit, norm_gaussianMellin_ftc δ T hT, main_term_by_parts q δ T hT]
   ring
 
+/-! ### Helpers for `zero_count_error_bound`
+
+The count of the leaf has full weight at the top height and no zero of height zero, while the
+book count `ZeroCount1623.bookCount` gives half weight at both end heights.  `bookCount_split`
+separates the two halves, `bookCount_zero` identifies the contribution of the zeros at height
+zero, which is the constant `c`, and the gap lemma `ZeroCount1623.exists_gap` moves the height
+`t` to the right, where the book count is available. -/
+
+/-- The zeros at height exactly zero do not see the height. -/
+private lemma stripZeros_zero_im_eq (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ}
+    (hT : 0 ≤ T) :
+    (ZeroCount1623.stripZeros_finite χ T).toFinset.filter (fun ρ => ρ.im = 0) =
+      (ZeroCount1623.stripZeros_finite χ 0).toFinset.filter (fun ρ => ρ.im = 0) := by
+  ext ρ
+  simp only [Finset.mem_filter, Set.Finite.mem_toFinset, ZeroCount1623.stripZeros,
+    Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩
+    exact ⟨⟨h1, h2, h3, by rw [h5]; simp⟩, h5⟩
+  · rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩
+    exact ⟨⟨h1, h2, h3, by rw [h5]; simpa using hT⟩, h5⟩
+
+/-- The book count at height zero: every zero there has height zero and is counted with weight
+one half. -/
+private lemma bookCount_zero (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) :
+    ZeroCount1623.bookCount χ 0 =
+      ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ 0).toFinset.filter (fun ρ => ρ.im = 0),
+        (1 / 2 : ℝ) * (ZeroCount1623.mult χ ρ : ℝ) := by
+  have him : ∀ ρ ∈ (ZeroCount1623.stripZeros_finite χ 0).toFinset, ρ.im = 0 := by
+    intro ρ hρ
+    have := ((ZeroCount1623.stripZeros_finite χ 0).mem_toFinset.mp hρ).2.2.2
+    simpa only [abs_nonpos_iff] using this
+  unfold ZeroCount1623.bookCount
+  rw [Finset.filter_true_of_mem (fun ρ hρ => by rw [him ρ hρ]),
+    Finset.filter_true_of_mem him]
+  refine Finset.sum_congr rfl ?_
+  intro ρ hρ
+  rw [him ρ hρ]
+  simp [ZeroCount1623.halfWeight]
+
+/-- The book count splits into the half weighted zeros at height zero and the fully weighted
+zeros of positive height, provided no zero sits exactly at the top height. -/
+private lemma bookCount_split (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ}
+    (hgap : ∀ ρ ∈ ZeroCount1623.stripZeros χ T, ρ.im ≠ T) :
+    ZeroCount1623.bookCount χ T =
+      (∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset.filter (fun ρ => ρ.im = 0),
+          (1 / 2 : ℝ) * (ZeroCount1623.mult χ ρ : ℝ)) +
+        ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset.filter (fun ρ => 0 < ρ.im),
+          (ZeroCount1623.mult χ ρ : ℝ) := by
+  unfold ZeroCount1623.bookCount
+  rw [Finset.sum_filter, Finset.sum_filter, Finset.sum_filter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro ρ hρ
+  have hne := hgap ρ ((ZeroCount1623.stripZeros_finite χ T).mem_toFinset.mp hρ)
+  rcases lt_trichotomy ρ.im 0 with hneg | hzero | hpos
+  · rw [ite_eq_right (by linarith : ¬ (0 : ℝ) ≤ ρ.im),
+      ite_eq_right (by linarith : ¬ ρ.im = 0),
+      ite_eq_right (by linarith : ¬ (0 : ℝ) < ρ.im)]
+    ring
+  · rw [ite_eq_left (le_of_eq hzero.symm), ite_eq_left hzero,
+      ite_eq_right (by linarith : ¬ (0 : ℝ) < ρ.im)]
+    simp [ZeroCount1623.halfWeight, hzero]
+  · have hnot : ¬ (ρ.im = 0 ∨ ρ.im = T) := by
+      rintro (h | h)
+      · linarith
+      · exact hne h
+    rw [ite_eq_left hpos.le, ite_eq_right (by linarith : ¬ ρ.im = 0), ite_eq_left hpos,
+      ZeroCount1623.halfWeight, ite_eq_right hnot]
+    ring
+
+/-- The sum of the leaf over its subtype index is the finite sum over the strip zeros of positive
+height. -/
+private lemma tsum_pos_strip (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ) :
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        0 < ρ.im ∧ ρ.im ≤ t},
+        (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) =
+      ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ t).toFinset.filter (fun ρ => 0 < ρ.im),
+        (ZeroCount1623.mult χ ρ : ℝ) := by
+  classical
+  have hset : ∀ ρ : ℂ,
+      (ρ ∈ (ZeroCount1623.stripZeros_finite χ t).toFinset.filter (fun ρ => 0 < ρ.im)) ↔
+        (DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t) := by
+    intro ρ
+    simp only [Finset.mem_filter, Set.Finite.mem_toFinset, ZeroCount1623.stripZeros,
+      Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩
+      exact ⟨h1, h2, h3, h5, by rw [abs_of_pos h5] at h4; exact h4⟩
+    · rintro ⟨h1, h2, h3, h5, h6⟩
+      exact ⟨⟨h1, h2, h3, by rw [abs_of_pos h5]; exact h6⟩, h5⟩
+  haveI : Finite {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      0 < ρ.im ∧ ρ.im ≤ t} := by
+    refine Finite.of_injective
+      (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+          0 < ρ.im ∧ ρ.im ≤ t} =>
+        (⟨ρ.val, ρ.2.1, ρ.2.2.1, ρ.2.2.2.1, ?_⟩ : ZeroCount1623.ZeroIdx χ t)) ?_
+    · rw [abs_of_pos ρ.2.2.2.2.1]
+      exact ρ.2.2.2.2.2
+    · intro a b hab
+      exact Subtype.ext (congrArg (fun z : ZeroCount1623.ZeroIdx χ t => z.val) hab)
+  haveI := Fintype.ofFinite {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+    ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t}
+  rw [tsum_fintype]
+  exact (Finset.sum_subtype (p := fun ρ : ℂ => DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ ρ.im ≤ t) _ hset
+    (fun ρ => (ZeroCount1623.mult χ ρ : ℝ))).symm
+
 /-- LEAF: the zero counting bound of book display 3.95, section 3.7.3.3, in the per sign form
 `N(t, χ) = (t / 2 π) log (q t / 2 π e) + O*(g_χ(t))` with `g_χ(t) = 0.15 log q t + 3.389`,
 display 16.21 page 431, used for every `t ≥ y = 1` in the proof of Lemma 16.9 and at `t = 1` in
@@ -111,7 +218,73 @@ theorem zero_count_error_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ
           (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) + c -
         t / (2 * π) * log ((q : ℝ) * t / (2 * π * exp 1))| ≤
         0.15 * log ((q : ℝ) * t) + 3.389 := by
-  sorry
+  classical
+  refine ⟨ZeroCount1623.bookCount χ 0, ?_⟩
+  intro t ht
+  rw [tsum_pos_strip q χ t]
+  change |(∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ t).toFinset.filter (fun ρ => 0 < ρ.im),
+      (ZeroCount1623.mult χ ρ : ℝ)) + ZeroCount1623.bookCount χ 0 -
+        ZeroCount1623.bookMain q t| ≤ ZeroCount1623.bookError q t
+  set S : ℝ → ℝ := fun u =>
+    ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ u).toFinset.filter (fun ρ => 0 < ρ.im),
+      (ZeroCount1623.mult χ ρ : ℝ) with hS
+  have hq0 : (q : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne q
+  obtain ⟨ε, hε, hgapset⟩ := ZeroCount1623.exists_gap χ t
+  have hmain : ContinuousAt (fun u : ℝ => ZeroCount1623.bookMain q u) t := by
+    unfold ZeroCount1623.bookMain
+    have hne : (q : ℝ) * t / (2 * Real.pi * Real.exp 1) ≠ 0 :=
+      div_ne_zero (mul_ne_zero hq0 (by linarith)) (by positivity)
+    exact ContinuousAt.mul (by fun_prop) (ContinuousAt.log (by fun_prop) hne)
+  have herror : ContinuousAt (fun u : ℝ => ZeroCount1623.bookError q u) t := by
+    unfold ZeroCount1623.bookError
+    have hne : (q : ℝ) * t ≠ 0 := mul_ne_zero hq0 (by linarith)
+    exact ContinuousAt.add
+      (ContinuousAt.mul (by fun_prop) (ContinuousAt.log (by fun_prop) hne)) (by fun_prop)
+  have hev : ∀ᶠ u in nhdsWithin t (Set.Ioi t),
+      |S t + ZeroCount1623.bookCount χ 0 - ZeroCount1623.bookMain q u| ≤
+        ZeroCount1623.bookError q u := by
+    filter_upwards [Ioo_mem_nhdsGT (show t < t + ε by linarith)] with u hu
+    have hu1 : 1 ≤ u := le_trans ht hu.1.le
+    have hstr : ZeroCount1623.stripZeros χ u = ZeroCount1623.stripZeros χ t :=
+      hgapset u hu.1 hu.2
+    have hnog : ∀ ρ ∈ ZeroCount1623.stripZeros χ u, ρ.im ≠ u := by
+      intro ρ hρ him
+      rw [hstr] at hρ
+      have hb := hρ.2.2.2
+      rw [him] at hb
+      rw [abs_of_pos (by linarith [hu.1] : (0 : ℝ) < u)] at hb
+      linarith [hu.1]
+    have hSu : S u = S t := by
+      show (∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ u).toFinset.filter (fun ρ => 0 < ρ.im),
+          (ZeroCount1623.mult χ ρ : ℝ)) =
+        ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ t).toFinset.filter (fun ρ => 0 < ρ.im),
+          (ZeroCount1623.mult χ ρ : ℝ)
+      apply Finset.sum_congr _ (fun _ _ => rfl)
+      ext ρ
+      simp [hstr]
+    have hbc : ZeroCount1623.bookCount χ u =
+        (∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ u).toFinset.filter (fun ρ => ρ.im = 0),
+            (1 / 2 : ℝ) * (ZeroCount1623.mult χ ρ : ℝ)) + S u := by
+      rw [bookCount_split q χ hnog]
+    have hconst : (∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ u).toFinset.filter
+        (fun ρ => ρ.im = 0), (1 / 2 : ℝ) * (ZeroCount1623.mult χ ρ : ℝ)) =
+        ZeroCount1623.bookCount χ 0 := by
+      rw [bookCount_zero q χ, stripZeros_zero_im_eq q χ (le_trans zero_le_one hu1)]
+    have hkey : S t + ZeroCount1623.bookCount χ 0 - ZeroCount1623.bookMain q u =
+        ZeroCount1623.bookCount χ u - ZeroCount1623.bookMain q u := by
+      rw [hbc, hconst, hSu]
+      ring
+    rw [hkey]
+    exact ZeroCount1623.book_zero_count χ hχ hu1
+  have hL : Filter.Tendsto (fun u : ℝ =>
+      |S t + ZeroCount1623.bookCount χ 0 - ZeroCount1623.bookMain q u|)
+      (nhdsWithin t (Set.Ioi t))
+      (nhds |S t + ZeroCount1623.bookCount χ 0 - ZeroCount1623.bookMain q t|) :=
+    ((continuousAt_const.sub hmain).abs).tendsto.mono_left nhdsWithin_le_nhds
+  have hR : Filter.Tendsto (fun u : ℝ => ZeroCount1623.bookError q u) (nhdsWithin t (Set.Ioi t))
+      (nhds (ZeroCount1623.bookError q t)) :=
+    herror.tendsto.mono_left nhdsWithin_le_nhds
+  exact le_of_tendsto_of_tendsto hL hR hev
 
 open MeasureTheory Filter Asymptotics Set
 open scoped Topology

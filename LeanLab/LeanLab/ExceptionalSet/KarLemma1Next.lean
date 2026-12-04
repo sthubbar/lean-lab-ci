@@ -48,7 +48,19 @@ theorem leaf_solution_count_succ :
         < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * ((m + 1 : ℕ) : ℝ)) *
             ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) *
              (P : ℝ) ^ ((2 * (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2))) := by
-  sorry
+  intro n hn m _ _ P hP
+  have hl : 0 < m + 1 := Nat.succ_pos m
+  -- The count at exponent `b = n (m+1) + [n(n+1)/4 + 1]` is the integral of the `2b`-th power of
+  -- the exponential sum (`leaf_integral_eq_solution_count`), and that integral obeys the
+  -- Karacuba 1971 Lemma 1 bound at the same `b` (`leaf_mvt_threshold`, the verified
+  -- `intervalPowerMoment_vinogradov`). The two factors of `P` are reassembled into the single
+  -- power by `leaf_excess_exponent_identity`. The hypothesis at `m` is not needed: the threshold
+  -- bound is available at every `l`, in particular at `l = m + 1`.
+  rw [← leaf_integral_eq_solution_count n hn (m + 1) hl P hP]
+  have hexp := leaf_excess_exponent_identity n hn (m + 1) hl P hP
+  simp only [Nat.cast_add, Nat.cast_one] at hexp ⊢
+  rw [hexp]
+  simpa only [Nat.cast_add, Nat.cast_one] using leaf_mvt_threshold n hn (m + 1) hl P hP
 
 /-- Assembly: the open leaf `leaf_solution_count_deep` from the proved base case
 `leaf_solution_count_at_one` and the induction step `leaf_solution_count_succ`. -/
