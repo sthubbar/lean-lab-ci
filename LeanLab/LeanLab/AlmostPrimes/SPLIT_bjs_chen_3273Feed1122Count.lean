@@ -22,6 +22,7 @@ about Chen's theorem.  AI wrote the Lean code.
 import LeanLab.AlmostPrimes.Statements
 import LeanLab.ChenExplicit.Reductions
 import LeanLab.ChenExplicit.TwinCNumeric
+import LeanLab.ChenExplicit.Assembly
 
 namespace LeanLab.AlmostPrimes
 
@@ -32,6 +33,13 @@ for even `N > exp (exp 32.7)`, `π₂(N) > 2·10⁻⁴ U_N N / log² N`.  HARD: 
 explicit weighted sieve of the paper, Theorems 44, 50, 51 and the Section 9 numerics; the lab
 has it conditionally as `LeanLab.ChenExplicit.BJS3_of_sieveBounds`.  Pure citation. -/
 theorem leaf_bjs_theorem3 : LeanLab.ChenExplicit.BJS3 := by
+  -- Attempted reduction: BJS3 follows from BJS3_of_sieveBounds (Assembly.lean:169), but that
+  -- lemma needs the paper's explicit sieve bounds as inputs: Thm44Bound cA, Thm50Bound cQ,
+  -- Thm51Bound cB and Section9Margin cA cQ cB (Assembly.lean:141-170). Git grep over the whole
+  -- lab shows those four are only defined, never instantiated: BJS 2022 Theorems 44, 50, 51
+  -- and the Section 9 numerics are not formalized anywhere (Yamada is a bare hypothesis too,
+  -- Statements.lean:33, and the LevelBV routes are conditional and qualitative). This sorry
+  -- cannot be closed from current library contents: OUT OF REACH, see PROGRESS.md.
   sorry
 
 /-- LEAF: the twin prime constant `C₂ = ∏_{p > 2} (1 - 1/(p-1)²)` of equation (2) of BJS 2022 is

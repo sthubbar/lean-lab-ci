@@ -4,6 +4,7 @@ import LeanLab.HelfgottMajor.StripBound123
 import LeanLab.HelfgottMajor.SPLIT_tail_mass_conj_shift
 import LeanLab.HelfgottMajor.Decomp503a
 import LeanLab.HelfgottMajor.TailIntegral123
+import LeanLab.HelfgottMajor.SPLIT_tail_mass_window_nonneg_shift
 
 /-!
 Finite height windows for the Gaussian tail in P0014 Lemma 4.5.
@@ -875,6 +876,119 @@ theorem tail_mass_iff_finite_enclosures {q : ℕ} [NeZero q] (χ : DirichletChar
       nlinarith only [hexp,hp]
     exact (add_le_add hl ((hh.trans hr).trans hnum)).trans hc.le
 
+open LeanLab.HardyLittlewood1923 in
+/-- PROVED. P0014 page 10 display 3.3 and page 41 displays 4.33 to 4.35.
+At positive shift the upper half-plane zero window contributes at most
+10 to the minus 6 times the exponential tail integral. -/
+theorem tail_window_same_sign_mass_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (δ T : ℝ) (hδ : 0 < δ) (hT : max (4 * π ^ 2 * δ) 100 ≤ T)
+    (S : Finset ℂ) (hS : ∀ z ∈ S, U1479.IsNTZero χ z ∧ T < |z.im| ∧ 0 ≤ z.im) :
+    ∑ z ∈ S, mellinMassTerm χ δ z ≤ (1 / 10 ^ 6 : ℝ) * TailIntegral123.expTailIntegral q T := by
+  classical
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hTd : 4 * π ^ 2 * δ ≤ T := (le_max_left _ _).trans hT
+  let L := log ((q : ℝ) * T / (2 * π))
+  let A := 10000 * exp (-3 * T / 10) * L
+  let k := fun z : ℂ => ⌊|z.im| - T⌋₊
+  let J := S.image k
+  let W := fun j : ℕ => S.filter (fun z => k z = j)
+  let m := fun z : ℂ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) z : ℝ)
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+  have hL : 0 ≤ L := by
+    apply log_nonneg
+    rw [le_div_iff₀ (by positivity), one_mul]
+    nlinarith [pi_lt_four, mul_nonneg (sub_nonneg.mpr hq) (show 0 ≤ T by linarith)]
+  have hwindow (j : ℕ) (z : ℂ) (hz : z ∈ W j) :
+      U1479.IsNTZero χ z ∧ T + j ≤ |z.im| ∧ |z.im| ≤ T + j + 1 := by
+    obtain ⟨hm, hk⟩ := Finset.mem_filter.mp hz
+    obtain ⟨hr, ht, _⟩ := hS z hm
+    have lo := Nat.floor_le (sub_nonneg.mpr ht.le)
+    have hi := Nat.lt_floor_add_one (|z.im| - T)
+    change ⌊|z.im| - T⌋₊ = j at hk
+    rw [hk] at lo hi
+    exact ⟨hr, by linarith, by linarith⟩
+  have hrate (j : ℕ) : ((j : ℝ) + 1) * exp (-3 * (j : ℝ) / 10) ≤ 10 * (5 / 6 : ℝ) ^ j := by
+    have hj := add_one_le_exp ((j : ℝ) / 10)
+    have h1 : (j : ℝ) + 1 ≤ 10 * exp ((j : ℝ) / 10) := by linarith
+    have h2 : exp (-(1 : ℝ) / 5) ≤ 5 / 6 := by
+      rw [show -(1 : ℝ) / 5 = -(1 / 5) by ring, exp_neg, inv_le_comm₀ (exp_pos _) (by norm_num)]
+      linarith [add_one_le_exp (1 / 5 : ℝ)]
+    calc
+      _ ≤ (10 * exp ((j : ℝ) / 10)) * exp (-3 * (j : ℝ) / 10) :=
+        mul_le_mul_of_nonneg_right h1 (exp_nonneg _)
+      _ = 10 * (exp (-(1 : ℝ) / 5)) ^ j := by
+        rw [mul_assoc, ← exp_add, ← exp_nat_mul]; congr 2 <;> ring
+      _ ≤ _ := by gcongr
+  have hbound (j : ℕ) : ∑ z ∈ W j, m z * exp (-3 * |z.im| / 10) ≤ A * (5 / 6 : ℝ) ^ j := by
+    have hs := tail_shifted_unit_count χ hχ T hT100 j (W j) (hwindow j)
+    change _ ≤ 1000 * ((j : ℝ) + 1) * L at hs
+    calc
+      _ ≤ ∑ z ∈ W j, m z * exp (-3 * (T + j) / 10) := by
+        apply Finset.sum_le_sum
+        intro z hz
+        obtain ⟨_, ht, _⟩ := hwindow j z hz
+        exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith)) (Nat.cast_nonneg _)
+      _ = (∑ z ∈ W j, m z) * exp (-3 * (T + j) / 10) := (Finset.sum_mul ..).symm
+      _ ≤ (1000 * ((j : ℝ) + 1) * L) * exp (-3 * (T + j) / 10) :=
+        mul_le_mul_of_nonneg_right hs (exp_nonneg _)
+      _ = 1000 * exp (-3 * T / 10) * L * (((j : ℝ) + 1) * exp (-3 * (j : ℝ) / 10)) := by
+        rw [show -3 * (T + (j : ℝ)) / 10 = -3 * T / 10 + -3 * (j : ℝ) / 10 by ring, exp_add]; ring
+      _ ≤ _ := by
+        have h := mul_le_mul_of_nonneg_left (hrate j) (show 0 ≤ 1000 * exp (-3 * T / 10) * L by positivity)
+        dsimp [A]; linarith only [h]
+  have hsum : ∑ z ∈ S, m z * exp (-3 * |z.im| / 10) ≤ 60000 * exp (-3 * T / 10) * L := by
+    rw [← Finset.sum_fiberwise_of_maps_to (t := J) (fun _ => Finset.mem_image_of_mem k)
+      (fun z => m z * exp (-3 * |z.im| / 10))]
+    apply (Finset.sum_le_sum (fun j _ => hbound j)).trans
+    rw [← Finset.mul_sum]
+    have hg := (hasSum_geometric_of_lt_one (by norm_num : 0 ≤ (5 / 6 : ℝ)) (by norm_num)).summable.sum_le_tsum J
+      (fun j _ => pow_nonneg (by norm_num : 0 ≤ (5 / 6 : ℝ)) j)
+    rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)] at hg
+    norm_num at hg
+    have h := mul_le_mul_of_nonneg_left hg (show 0 ≤ A by dsimp [A]; positivity)
+    dsimp [A] at h ⊢
+    linarith only [h]
+  have hexp : 60000 * exp (-3 * T / 10) ≤ exp (-0.1598 * T) := by
+    have he := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 5 / 2)
+      (by linarith [exp_one_gt_d9] : (5 / 2 : ℝ) ≤ exp 1) 13
+    rw [exp_one_pow] at he
+    norm_num at he
+    calc
+      _ ≤ exp 13 * exp (-3 * T / 10) := mul_le_mul_of_nonneg_right (by linarith) (exp_nonneg _)
+      _ = exp (13 - 3 * T / 10) := by rw [← exp_add]; congr 1; ring
+      _ ≤ _ := exp_le_exp.mpr (by linarith)
+  have hlower := tail_exp_integral_lower_at_cutoff q T hT100
+  change exp (-0.1598 * T) * L / (0.1598 * (2 * π)) ≤ _ at hlower
+  have hbase : ∑ z ∈ S, m z * exp (-3 * |z.im| / 10) ≤ 4.226 * TailIntegral123.expTailIntegral q T := by
+    apply (hsum.trans (mul_le_mul_of_nonneg_right hexp hL)).trans
+    apply le_trans _ (mul_le_mul_of_nonneg_left hlower (by norm_num : (0 : ℝ) ≤ 4.226))
+    rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+    have := mul_le_mul_of_nonneg_left (by linarith [pi_lt_four] : 0.1598 * (2 * π) ≤ 4.226)
+      (mul_nonneg (exp_nonneg (-0.1598 * T)) hL)
+    linarith only [this]
+  have hpt : ∑ z ∈ S, mellinMassTerm χ δ z ≤
+      (1 / 10 ^ 7 : ℝ) * ∑ z ∈ S, m z * exp (-3 * |z.im| / 10) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro z hz
+    obtain ⟨hr, ht, hnn⟩ := hS z hz
+    have him : 0 < z.im := by
+      have habs : z.im = |z.im| := (abs_of_nonneg hnn).symm
+      linarith
+    have hdec := tail_window_same_sign_pointwise δ z hr.2.1.le hr.2.2.le hδ him
+      (hT100.trans ht.le) (hTd.trans ht.le)
+    have hm := mul_le_mul_of_nonneg_left hdec (Nat.cast_nonneg (α := ℝ) (analyticOrderNatAt (DirichletCharacter.LFunction χ) z))
+    change m z * ‖gaussianMellin δ z‖ ≤ _
+    linarith only [hm]
+  have hI0 : 0 ≤ TailIntegral123.expTailIntegral q T :=
+    (div_nonneg (mul_nonneg (exp_nonneg _) hL) (by positivity)).trans hlower
+  calc
+    ∑ z ∈ S, mellinMassTerm χ δ z
+        ≤ (1 / 10 ^ 7 : ℝ) * ∑ z ∈ S, m z * exp (-3 * |z.im| / 10) := hpt
+    _ ≤ (1 / 10 ^ 7 : ℝ) * (4.226 * TailIntegral123.expTailIntegral q T) :=
+        mul_le_mul_of_nonneg_left hbase (by norm_num)
+    _ ≤ (1 / 10 ^ 6 : ℝ) * TailIntegral123.expTailIntegral q T := by nlinarith only [hI0]
+
 open Classical in
 /-- LEAF. Class MEDIUM. P0014 page 41, displays 4.33 to 4.35.
 Bound the actual Mellin mass in one finite height window at a nonnegative shift.
@@ -910,10 +1024,48 @@ theorem tail_mass_window_nonneg_shift (q : ℕ) [NeZero q] (χ : DirichletCharac
         unfold TailIntegral123.countDensity
         positivity
     exact fun n => (h n).trans (by linarith only [hG])
-  apply (tail_mass_iff_height_windows χ δ T _).mp
-  apply (tail_mass_iff_finite_enclosures χ hχ δ T _).mpr
-  intro ε hε
-  -- It remains to enclose one finite window and its explicit remainder.
-  sorry
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hδpos : 0 < δ := by
+    rcases eq_or_lt_of_le hδ with rfl | hpos
+    · exfalso; exact hd (by norm_num; linarith)
+    · exact hpos
+  have hT' : max (4 * π ^ 2 * δ) 100 ≤ T := by
+    rwa [abs_of_pos hδpos] at hT
+  intro n
+  let W := (ZeroCount1623.stripZeros_finite χ n).toFinset.filter (fun ρ => T < |ρ.im|)
+  let p := fun ρ : ℂ => 0 ≤ ρ.im
+  change (∑ ρ ∈ W, mellinMassTerm χ δ ρ) ≤ _
+  rw [← Finset.sum_filter_add_sum_filter_not W p]
+  have hpos : ∑ ρ ∈ W.filter p, mellinMassTerm χ δ ρ ≤
+      (1 / 10 ^ 6 : ℝ) * TailIntegral123.expTailIntegral q T := by
+    apply tail_window_same_sign_mass_le χ hχ δ T hδpos hT' (W.filter p)
+    intro z hz
+    obtain ⟨h1, hnn⟩ := Finset.mem_filter.mp hz
+    obtain ⟨h2, hgt⟩ := Finset.mem_filter.mp h1
+    have hs := (ZeroCount1623.stripZeros_finite χ n).mem_toFinset.mp h2
+    exact ⟨⟨hs.1, hs.2.1, hs.2.2.1⟩, hgt, hnn⟩
+  have hpair := tail_window_neg_conj_pair χ hχ δ T n
+  have hneg_sum : ∑ ρ ∈ W.filter (fun ρ => ¬ p ρ),
+      (ZeroCount1623.mult χ ρ : ℝ) *
+        (‖gaussianMellin δ ρ‖ + ‖gaussianMellin δ (1 - starRingEnd ℂ ρ)‖) ≤
+      (7 / 6) * ∑ ρ ∈ W.filter (fun ρ => ¬ p ρ),
+        (ZeroCount1623.mult χ ρ : ℝ) * windowBookEnv δ |ρ.im| := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro ρ hρ
+    obtain ⟨h1, hneg⟩ := Finset.mem_filter.mp hρ
+    obtain ⟨h2, hgt⟩ := Finset.mem_filter.mp h1
+    have hs := (ZeroCount1623.stripZeros_finite χ n).mem_toFinset.mp h2
+    have him : ρ.im < 0 := lt_of_not_ge hneg
+    have hpt := tail_window_pair_of_mellin tail_window_book_mellin_neg δ ρ
+      hs.2.1.le hs.2.2.1.le hδpos him (hT'.trans hgt.le)
+    have hm := mul_le_mul_of_nonneg_left hpt (Nat.cast_nonneg (α := ℝ) (ZeroCount1623.mult χ ρ))
+    linarith only [hm]
+  have hlow := tail_window_lower_bookEnv_sum_le q χ hχ δ T hδpos hT' n
+  have hbud := tail_window_pair_budget_le q δ T hδpos hT'
+  change 2 * (∑ ρ ∈ W.filter (fun ρ => ¬ p ρ), mellinMassTerm χ δ ρ) = _ at hpair
+  change (∑ ρ ∈ W.filter (fun ρ => ¬ p ρ),
+    (ZeroCount1623.mult χ ρ : ℝ) * windowBookEnv δ |ρ.im|) ≤ _ at hlow
+  linarith only [hpos, hpair, hneg_sum, hlow, hbud]
 
 end LeanLab.HelfgottMajor.SplitGaussian123
