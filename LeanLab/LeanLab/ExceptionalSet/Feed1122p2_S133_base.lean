@@ -45,7 +45,10 @@ theorem leaf_parity_detector_S133base :
           ‖(if Even ⌊x⌋ then (1 : ℂ) else 0) -
               ∑ h ∈ Finset.Icc (-(H : ℤ)) H, a h * eC (-((h : ℝ) / 2) * x)‖ ≤
             q₀ + (∑ k ∈ Finset.Icc (1 : ℕ) H, b k * eC ((k : ℝ) * x)).re := by
-  sorry
+  obtain ⟨C, hC, hD⟩ := LeanLab.ExceptionalSet.ParityDetector3382.detector
+  refine ⟨C, hC, fun H hH => ?_⟩
+  obtain ⟨a, q₀, b, ha, hq₀, hq, hb, hx⟩ := hD H hH
+  exact ⟨a, q₀, b, ha, hq₀, hq, hb, fun x => by simpa only [eC] using hx x⟩
 
 namespace Feed1122p2S133base
 
