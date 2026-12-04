@@ -17,6 +17,147 @@ noncomputable section
 def innerJ_ib (N : ℕ) (A lam t : ℝ) : ℂ :=
   ∫ u in ((N : ℝ) - A)..N, (u : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I - 1) * ee (lam * u)
 
+/-! ### Private helpers for step S2 (the line integral `Vline_ps` in `u`)
+
+`Vline_ps u` is `(1/2π) ∫_t F(1/2+it) ((u^s - c^s)/s) dt` with `c = N - A`; its derivative in `u`
+is `(1/2π) ∫_t F(1/2+it) u^{s-1} dt`, by differentiation under the integral sign, and it vanishes
+at `u = c`. -/
+
+private lemma Fprod_continuous_ib {q : ℕ} (Nv : Fin 20 → ℝ) (χ : DirichletCharacter ℂ q) :
+    Continuous (fun t : ℝ => Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I)) := by
+  unfold Fprod fj
+  refine continuous_finsetProd _ fun j _ => ?_
+  refine continuous_finsetSum _ fun n hn => ?_
+  have hn1 : 1 ≤ n := by
+    simp only [dyad, Finset.mem_filter, Finset.mem_Icc] at hn
+    exact hn.1.1
+  have hn0 : (n : ℂ) ≠ 0 := by
+    exact_mod_cast (show n ≠ 0 by omega)
+  exact continuous_const.mul (Continuous.const_cpow (by fun_prop) (Or.inl hn0))
+
+private lemma continuous_cpow_affine_ib (x : ℝ) (hx : x ≠ 0) :
+    Continuous (fun t : ℝ => (x : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I)) :=
+  Continuous.const_cpow (by fun_prop) (Or.inl (by exact_mod_cast hx))
+
+private lemma continuous_cpow_affine_sub_ib (x : ℝ) (hx : x ≠ 0) :
+    Continuous (fun t : ℝ => (x : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) :=
+  Continuous.const_cpow (by fun_prop) (Or.inl (by exact_mod_cast hx))
+
+private lemma cpow_half_ne_zero_ib (t : ℝ) : (((1 / 2 : ℝ) : ℂ) + t * Complex.I) ≠ 0 := by
+  intro h
+  have hre : ((((1 / 2 : ℝ) : ℂ) + t * Complex.I)).re = 1 / 2 := by simp
+  rw [h] at hre
+  norm_num at hre
+
+/-- The derivative in `u` of `(u^s - c^s)/s` with `Re s = 1/2`. -/
+private lemma cpow_quot_hasDerivAt_ib (c t x : ℝ) (hx : x ≠ 0) :
+    HasDerivAt (fun y : ℝ =>
+        (((y : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I)
+          - ((c : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I)))
+        / (((1 / 2 : ℝ) : ℂ) + t * Complex.I)))
+      ((x : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) x := by
+  have hsne := cpow_half_ne_zero_ib t
+  have h1 := ((hasDerivAt_ofReal_cpow_const hx hsne).sub_const
+    ((c : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I))).div_const
+      (((1 / 2 : ℝ) : ℂ) + t * Complex.I)
+  convert h1 using 1
+  field_simp
+
+/-- Differentiation under the integral sign: `Vline_ps · (1/2) T` has derivative
+`(1/2π) ∫_t F(1/2+it) u^{s-1} dt` at every `u ≥ N - A > 0`. -/
+private lemma vline_ps_hasDerivAt_ib {q : ℕ} (Nv : Fin 20 → ℝ) (χ : DirichletCharacter ℂ q)
+    (N : ℕ) (A T : ℝ) (hN : 2 ≤ N) (hA1 : 1 ≤ A) (hA2 : A ≤ (N : ℝ) ^ (2 / 3 : ℝ))
+    {u : ℝ} (hu : ((N : ℝ) - A) / 2 < u) :
+    HasDerivAt (fun v : ℝ => Vline_ps Nv χ N A (1 / 2) T v)
+      ((1 / (2 * π) : ℂ) * ∫ t in (-T)..T,
+        Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I) *
+          ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1))) u := by
+  classical
+  have hN1 : (1 : ℝ) < (N : ℝ) := by
+    exact_mod_cast (show (1 : ℕ) < N by omega)
+  have hA_le : A ≤ (N : ℝ) := by
+    refine le_trans hA2 ?_
+    calc (N : ℝ) ^ (2 / 3 : ℝ) ≤ (N : ℝ) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (le_of_lt hN1) (by norm_num)
+      _ = (N : ℝ) := Real.rpow_one _
+  have hlt : A < (N : ℝ) := by
+    refine lt_of_le_of_lt hA2 ?_
+    have h1 : (N : ℝ) ^ (2 / 3 : ℝ) < (N : ℝ) ^ (1 : ℝ) :=
+      Real.rpow_lt_rpow_of_exponent_lt hN1 (by norm_num)
+    rwa [Real.rpow_one] at h1
+  have hcpos : 0 < (N : ℝ) - A := by linarith
+  set c : ℝ := (N : ℝ) - A with hcdef
+  set Ft : ℝ → ℂ := fun t => Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I) with hFt
+  set F : ℝ → ℝ → ℂ := fun x t => Ft t *
+    (((x : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I)
+        - ((c : ℂ) ^ (((1 / 2 : ℝ) : ℂ) + t * Complex.I)))
+      / (((1 / 2 : ℝ) : ℂ) + t * Complex.I)) with hF
+  set F' : ℝ → ℝ → ℂ := fun x t =>
+    Ft t * ((x : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) with hF'
+  have hFt_cont : Continuous Ft := Fprod_continuous_ib Nv χ
+  have hxpos_of : ∀ x ∈ Set.Ioi (c / 2), (0 : ℝ) < x := fun x hx => lt_trans (by linarith) hx
+  have hcont_int : ∀ x ∈ Set.Ioi (c / 2), Continuous (fun t : ℝ => F x t) := by
+    intro x hx
+    have hx0 : x ≠ 0 := (hxpos_of x hx).ne'
+    have hc0 : c ≠ 0 := hcpos.ne'
+    rw [hF]
+    exact hFt_cont.mul (((continuous_cpow_affine_ib x hx0).sub
+      (continuous_cpow_affine_ib c hc0)).div (by fun_prop) (fun t => cpow_half_ne_zero_ib t))
+  have hcont_int' : ∀ x ∈ Set.Ioi (c / 2), Continuous (fun t : ℝ => F' x t) := by
+    intro x hx
+    have hx0 : x ≠ 0 := (hxpos_of x hx).ne'
+    rw [hF']
+    exact hFt_cont.mul (continuous_cpow_affine_sub_ib x hx0)
+  have hupos : (c / 2 : ℝ) < u := by rw [hcdef]; exact hu
+  have hupos_mem : u ∈ Set.Ioi (c / 2) := hupos
+  have hs_mem : Set.Ioi (c / 2) ∈ nhds u := isOpen_Ioi.mem_nhds hupos
+  have hF_meas : ∀ᶠ x in nhds u,
+      MeasureTheory.AEStronglyMeasurable (F x) (MeasureTheory.volume.restrict (Set.uIoc (-T) T)) := by
+    filter_upwards [hs_mem] with x hx
+    exact (hcont_int x hx).aestronglyMeasurable
+  have hF_int : IntervalIntegrable (F u) MeasureTheory.volume (-T) T :=
+    (hcont_int u hupos_mem).intervalIntegrable (-T) T
+  have hF'_meas : MeasureTheory.AEStronglyMeasurable (F' u)
+      (MeasureTheory.volume.restrict (Set.uIoc (-T) T)) :=
+    (hcont_int' u hupos_mem).aestronglyMeasurable
+  have hbound : ∀ᵐ t ∂(MeasureTheory.volume : MeasureTheory.Measure ℝ), t ∈ Set.uIoc (-T) T →
+      ∀ x ∈ Set.Ioi (c / 2), ‖F' x t‖ ≤ ‖Ft t‖ * (c / 2) ^ (-(1 / 2) : ℝ) := by
+    refine Filter.Eventually.of_forall fun t _ x hx => ?_
+    have hxpos : (0 : ℝ) < x := hxpos_of x hx
+    have hnorm : ‖(x : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)‖
+        = x ^ (-(1 / 2) : ℝ) := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hxpos]
+      norm_num
+    rw [hF', norm_mul, hnorm]
+    exact mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_nonpos (by linarith) (le_of_lt hx) (by norm_num))
+      (norm_nonneg _)
+  have hbound_int : IntervalIntegrable (fun t : ℝ => ‖Ft t‖ * (c / 2) ^ (-(1 / 2) : ℝ))
+      MeasureTheory.volume (-T) T :=
+    (hFt_cont.norm.mul_const _).intervalIntegrable (-T) T
+  have hdiff : ∀ᵐ t ∂(MeasureTheory.volume : MeasureTheory.Measure ℝ), t ∈ Set.uIoc (-T) T →
+      ∀ x ∈ Set.Ioi (c / 2), HasDerivAt (fun x => F x t) (F' x t) x := by
+    refine Filter.Eventually.of_forall fun t _ x hx => ?_
+    have hxpos : (0 : ℝ) < x := hxpos_of x hx
+    rw [hF, hF']
+    exact (cpow_quot_hasDerivAt_ib c t x hxpos.ne').const_mul (Ft t)
+  obtain ⟨-, hderiv⟩ := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := F) (F' := F') (x₀ := u) (s := Set.Ioi (c / 2)) (a := -T) (b := T)
+    (bound := fun t => ‖Ft t‖ * (c / 2) ^ (-(1 / 2) : ℝ))
+    hs_mem hF_meas hF_int hF'_meas hbound hbound_int hdiff
+  have hshape : (fun v : ℝ => Vline_ps Nv χ N A (1 / 2) T v)
+      = fun v : ℝ => (1 / (2 * π) : ℂ) * ∫ t in (-T)..T, F v t := by
+    funext v
+    simp only [Vline_ps, hF, hFt, hcdef]
+  rw [hshape]
+  have hfin := hderiv.const_mul (1 / (2 * π) : ℂ)
+  have hF'_apply : ∀ t : ℝ, F' u t = Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I) *
+      ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) := by
+    intro t; simp only [hF', hFt]
+  simp only [hF'_apply] at hfin
+  exact hfin
+
+
 /-- LEAF: page 264, the display after "The inner integral above can be estimated by Lemma 1":
 `∂_u Vline = (1/2π) ∫ F(s) u^{s-1} dt` on `Re s = 1/2`, and Fubini over `t ∈ [-T, T]`,
 `u ∈ [N-A, N]`, giving `∫ ∂_u Vline(u) e(λu) du = (1/2π) ∫_{-T}^{T} F(1/2+it) J(t) dt`.
