@@ -23,13 +23,11 @@ theorem leaf_lemma52_dyad_F3462 : Lemma52On dyad := by
 
 /-- LEAF. The exponential sum estimate over the admissible residue classes. It bounds the
 Fourier sum used to control the admissible classes. -/
-theorem leaf_lemma53_F3462 : Lemma53 := by
-  sorry
+theorem leaf_lemma53_F3462 : Lemma53 := lemma53
 
 /-- LEAF. The nonemptiness estimate for the admissible residue classes. It ensures that the
 average over the residue classes in the equidistribution estimate is well defined. -/
-theorem leaf_qres_nonempty_F3462 : QResNonempty := by
-  sorry
+theorem leaf_qres_nonempty_F3462 : QResNonempty := qres_nonempty
 
 /-- The sealed weighted prime input statement, assembled from the four estimates. -/
 theorem paper_weighted_prime_input_F3462 : Prop32 := by
