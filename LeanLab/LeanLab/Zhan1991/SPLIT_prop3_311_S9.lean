@@ -11,6 +11,8 @@ Page 268, proof of Proposition 3: with `F_i = Π_{j ∈ J_i} f_j`, Cauchy's ineq
 if `c₁, c₂, c₆` are large. The two analytic steps are LEAFs; the last chain is PROVED below.
 -/
 import LeanLab.Zhan1991.SPLIT_eq311_1122d
+import LeanLab.Zhan1991.SPLIT_lemma6_1122d
+import LeanLab.Perelli1996.Divisor103
 
 namespace LeanLab.Zhan1991
 open Finset Real MeasureTheory
