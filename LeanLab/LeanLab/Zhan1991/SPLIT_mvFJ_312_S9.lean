@@ -7,6 +7,7 @@ unit C-extra-3. Source: papers/P0068.pdf, journal pages 262, 266 and 268, pdf pa
 AI-written Lean code, Claude. Checked only by the Lean kernel. Binary Goldbach is OPEN.
 -/
 import LeanLab.Zhan1991.Cauchy312Proof_S9
+import LeanLab.Zhan1991.SPLIT_FJdirpoly_312_S9
 
 namespace LeanLab.Zhan1991
 open Finset Real MeasureTheory
@@ -28,7 +29,7 @@ theorem FJ_dirpoly_312_leaf_S9 : ∃ c7 : ℝ, 0 ≤ c7 ∧ ∃ K N₀ : ℝ,
         ∑ n ∈ Finset.Icc (M + 1) (M + Nn), ((q : ℝ) * T + n) * ‖b n‖ ^ 2 *
             (n : ℝ) ^ (-2 * (1 / 2 : ℝ))
           ≤ K * ((q : ℝ) * T + ∏ j ∈ J, Nv j) * Real.log N ^ c7 := by
-  sorry
+  exact FJ_dirpoly_312_of_coeff_S9
 
 /-- PROVED: `(T₂, 2T₂]` as an interval of length `|T₂|` starting at `min(T₂, 2T₂)`. -/
 theorem uIoc_eq_312_S9 (T2 : ℝ) :

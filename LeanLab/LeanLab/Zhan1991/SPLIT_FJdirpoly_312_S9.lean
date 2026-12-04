@@ -6,7 +6,7 @@ moment bound from (3.13). Burst 20261124, session S9, unit C-extra-4. Source: pa
 journal pages 266 and 268, pdf pages 8 and 10. AI-written Lean code, Claude. Checked only by
 the Lean kernel. Binary Goldbach is OPEN.
 -/
-import LeanLab.Zhan1991.SPLIT_mvFJ_312_S9
+import LeanLab.Zhan1991.SPLIT_theorem2_1122
 import LeanLab.Perelli1996.DivMeanSum
 
 namespace LeanLab.Zhan1991

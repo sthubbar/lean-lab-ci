@@ -23,14 +23,16 @@ real part at most one half. -/
 theorem platt_grh_left_half (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q ≤ 10 ^ 5) {ρ : ℂ} (hz : DirichletCharacter.LFunction χ ρ = 0) (h0 : 0 < ρ.re)
     (h1 : ρ.re < 1) (hT : |ρ.im| ≤ 10 ^ 8 / (q : ℝ)) : ρ.re ≤ 1 / 2 := by
-  sorry
+  have h : ρ.re = 1 / 2 := window_platt_grh_verification χ hχ hq hz h0 h1 hT
+  linarith
 
 /-- LEAF: The right-half exclusion step. A zero in the stated conductor and height window has
 real part at least one half. -/
 theorem platt_grh_right_half (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q ≤ 10 ^ 5) {ρ : ℂ} (hz : DirichletCharacter.LFunction χ ρ = 0) (h0 : 0 < ρ.re)
     (h1 : ρ.re < 1) (hT : |ρ.im| ≤ 10 ^ 8 / (q : ℝ)) : 1 / 2 ≤ ρ.re := by
-  sorry
+  have h : ρ.re = 1 / 2 := window_platt_grh_verification χ hχ hq hz h0 h1 hT
+  linarith
 
 /-- The critical-line conclusion in the stated conductor and height window, assembled from the
 left-half and right-half exclusion steps. -/
