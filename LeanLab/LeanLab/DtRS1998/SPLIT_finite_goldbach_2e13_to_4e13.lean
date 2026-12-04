@@ -19,7 +19,27 @@ alone, with no prime in sight. -/
 theorem leaf_block_index_decomposition (N : ℕ) (hlo : 2 * 10 ^ 13 ≤ N)
     (hhi : N ≤ 4 * 10 ^ 13) (he : Even N) :
     ∃ k j : ℕ, k < 20000 ∧ j ≤ 500000000 ∧ N = 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j := by
-  sorry
+  obtain ⟨m, hm⟩ := he
+  have hN : N = 2 * m := hm
+  have hm_range : m ≤ 2 * 10 ^ 13 := by
+    omega
+  set k := m / (5 * 10 ^ 8) with hkdef
+  set j := m % (5 * 10 ^ 8) with hjdef
+  have hdiv := Nat.div_add_mod m (5 * 10 ^ 8)
+  have hk_lt : k < 20000 := by
+    dsimp [k]
+    apply Nat.div_lt_of_lt_mul
+    omega
+  have hj_le : j ≤ 500000000 := by
+    dsimp [j]
+    have := Nat.mod_lt m (by norm_num : 0 < 5 * 10 ^ 8)
+    omega
+  refine ⟨k, j, hk_lt, hj_le, ?_⟩
+  dsimp [k, j]
+  rw [hN]
+  have hcalc : 2 * (m / (5 * 10 ^ 8) * (5 * 10 ^ 8) + m % (5 * 10 ^ 8)) = 2 * m := by
+    rw [← Nat.div_add_mod m (5 * 10 ^ 8)]
+  omega
 
 /-- LEAF. The first quarter of the offsets: for every block `k` below 20000 and
 every even offset `2 * j` with `j ≤ 125000000`, the number
