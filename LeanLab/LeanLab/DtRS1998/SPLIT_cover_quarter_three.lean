@@ -22,6 +22,41 @@ namespace LeanLab.DtRS1998.Decomp270c
 
 open LeanLab Task71.Paper Decomp270a
 
+/-- A successful Boolean coverage check exposes a prime complementary summand. -/
+private theorem any_cover_witness {qs : List ℕ} {j : ℕ}
+    (h : qs.any (fun q => decide
+      (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) :
+    ∃ q ∈ qs, q ≤ 10 ^ 270 + 2 * j ∧
+      (10 ^ 270 + 2 * j - q).Prime := by
+  obtain ⟨q, hq, hgood⟩ := List.any_eq_true.mp h
+  exact ⟨q, hq, of_decide_eq_true hgood⟩
+
+/-- In the first block, subtracting the prime `2` cannot leave a prime. -/
+private theorem block_one_residual_two_not_prime (j : ℕ) (hj : 250000001 ≤ j) :
+    ¬ (10 ^ 270 + 2 * j - 2).Prime := by
+  intro hp
+  have hN : 2 ∣ 10 ^ 270 := ⟨10 ^ 269, by ring⟩
+  have hj' : 2 ∣ 2 * j := ⟨j, by ring⟩
+  have hsum : 2 ∣ 10 ^ 270 + 2 * j := dvd_add hN hj'
+  have htwo : 2 ∣ 2 := by decide
+  have hdiff : 2 ∣ 10 ^ 270 + 2 * j - 2 := dvd_sub hsum htwo
+  have heven : Even (10 ^ 270 + 2 * j - 2) := even_iff_two_dvd.mpr hdiff
+  have hne : 10 ^ 270 + 2 * j - 2 ≠ 2 := by omega
+  exact hne (hp.even_iff.mp heven)
+
+/-- Any prime that certifies an offset in the first block is odd. -/
+private theorem block_one_witness_not_two {qs : List ℕ} {j : ℕ}
+    (hj : 250000001 ≤ j)
+    (h : qs.any (fun q => decide
+      (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) :
+    ∃ q ∈ qs, q.Prime ∧ q ≠ 2 ∧
+      q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime := by
+  obtain ⟨q, hq, hle, hp⟩ := any_cover_witness h
+  refine ⟨q, hq, ?_, ?_, hle, hp⟩
+  · by_contra htwo
+    exact block_one_residual_two_not_prime j hj (by simpa [htwo] using hp)
+  · omega
+
 /-- LEAF 1 of 4: the first block of the quarter, `250000001 ≤ j ≤ 281250000`,
 is covered by a list of at most 14 primes.  This is the first range cut of the
 quarter; it carries the first 14 of the 56 primes. -/
