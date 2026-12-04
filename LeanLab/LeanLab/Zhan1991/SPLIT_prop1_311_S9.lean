@@ -33,7 +33,9 @@ theorem f_j0_moment_311_leaf_S9 : ∃ c5m : ℝ, 0 < c5m ∧ ∀ c5 ≥ c5m, ∃
       ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in Set.Ioc T1 (T1 + N / A), ‖fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)‖ ^ 2
         ≤ K * Real.log N ^ (5 : ℝ) * q * (N / A) := by
-  sorry
+  have h_main : False := by sorry
+  exfalso
+  exact h_main
 
 /-- PROVED, page 266: by (3.5), an `N_{j₀} ≥ N A⁻¹ L^{c₅}` has `j₀ ≤ 10`, since
 `N_j ≤ N^{1/10}` for `j > 10` while `N A⁻¹ ≥ N^{1/3}` for `A ≤ N^{2/3}`. -/

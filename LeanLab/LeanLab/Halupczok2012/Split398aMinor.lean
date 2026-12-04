@@ -125,6 +125,750 @@ def rectWidth (ε A N : ℝ) : ℝ := Bs ε A * Real.log (Real.log N) / Real.log
 def badChar (N Y ε A : ℝ) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : Prop :=
   ∃ ρ : ℂ, χ.LFunction ρ = 0 ∧ 1 - rectWidth ε A N ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ Y
 
+private lemma nnd2_nonneg (θ : ℝ) : 0 ≤ nnd (2 * θ) := abs_nonneg _
+
+private lemma nnd2_le_half (θ : ℝ) : nnd (2 * θ) ≤ 1 / 2 := by
+  unfold nnd
+  exact abs_sub_round (2 * θ)
+
+/-- `{x | nnd (2 * x) ≤ r}` is the union of the intervals of radius `r/2` around the half-integers. -/
+private lemma nnd2_level_eq (r : ℝ) :
+    {x : ℝ | nnd (2 * x) ≤ r} = ⋃ m : ℤ, Set.Icc ((m:ℝ)/2 - r/2) ((m:ℝ)/2 + r/2) := by
+  ext x
+  simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_Icc]
+  constructor
+  · intro hx
+    refine ⟨round (2*x), ?_, ?_⟩
+    · have h1 : (0:ℝ) ≤ r := le_trans (nnd2_nonneg x) hx
+      have h2 : |2*x - (round (2*x):ℝ)| ≤ r := hx
+      have := (abs_le.mp h2).1
+      linarith
+    · have h2 : |2*x - (round (2*x):ℝ)| ≤ r := hx
+      have := (abs_le.mp h2).2
+      linarith
+  · rintro ⟨m, h1, h2⟩
+    have h3 : |2*x - (m:ℝ)| ≤ r := by
+      rw [abs_le]; constructor <;> linarith
+    calc nnd (2 * x) = |2*x - (round (2*x):ℝ)| := rfl
+      _ ≤ |2*x - (m:ℝ)| := round_le (2*x) m
+      _ ≤ r := h3
+
+private lemma measurableSet_nnd2_le (r : ℝ) : MeasurableSet {x : ℝ | nnd (2 * x) ≤ r} := by
+  rw [nnd2_level_eq]
+  exact MeasurableSet.iUnion fun m => isClosed_Icc.measurableSet
+
+private lemma measurableSet_nnd_le (r : ℝ) : MeasurableSet {y : ℝ | nnd y ≤ r} := by
+  rcases lt_or_ge r 0 with hr | hr
+  · have h0 : {y : ℝ | nnd y ≤ r} = (∅ : Set ℝ) := by
+      ext y
+      simp only [Set.mem_setOf_eq, Set.notMem_empty, iff_false]
+      intro hy
+      have h1 : (0:ℝ) ≤ nnd y := abs_nonneg _
+      linarith
+    rw [h0]; exact MeasurableSet.empty
+  · have h : {y : ℝ | nnd y ≤ r} = ⋃ m : ℤ, Set.Icc ((m:ℝ) - r) ((m:ℝ) + r) := by
+      ext y
+      simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_Icc]
+      constructor
+      · intro hy
+        have hy' : |y - (round y : ℝ)| ≤ r := hy
+        exact ⟨round y, by linarith [(abs_le.mp hy').1], by linarith [(abs_le.mp hy').2]⟩
+      · rintro ⟨m, h1, h2⟩
+        have h3 : |y - (m:ℝ)| ≤ r := by rw [abs_le]; constructor <;> linarith
+        exact le_trans (round_le y m) h3
+    rw [h]
+    exact MeasurableSet.iUnion fun m => isClosed_Icc.measurableSet
+
+private lemma measurable_nnd2 : Measurable nnd := measurable_of_Iic measurableSet_nnd_le
+
+private lemma int_Ioc_two_mul (c : ℝ) (hc : 0 ≤ c) :
+    ∫ u in Set.Ioc (0:ℝ) c, (2 * u : ℝ) = c ^ 2 := by
+  rw [← intervalIntegral.integral_of_le hc]
+  rw [intervalIntegral.integral_const_mul]
+  have h : ∫ u in (0:ℝ)..c, u = (c ^ 2 - 0 ^ 2) / 2 := by
+    simpa using intervalIntegral.integral_pow (a := (0:ℝ)) (b := c) (n := 1)
+  rw [h]; ring
+
+private lemma setIcc_eq_interval {f : ℝ → ℝ} {p q : ℝ} (h : p ≤ q) :
+    ∫ x in Set.Icc p q, f x = ∫ x in p..q, f x := by
+  rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h]
+
+/-! ### 1. The layer-cake identity for the kernel -/
+
+private lemma layercake_pos {H s : ℝ} (hH : 0 < H) (hs : 0 < s) :
+    min H (1 / s) ^ 2
+      = ∫ u in Set.Ioc (0:ℝ) H, 2 * u * (if s ≤ 1 / u then (1:ℝ) else 0) := by
+  have hc0 : 0 ≤ min H (1 / s) := le_min hH.le (by positivity)
+  have hiff : ∀ u : ℝ, 0 < u → (s ≤ 1 / u ↔ u ≤ 1 / s) := by
+    intro u hu
+    rw [le_div_iff₀ hu, le_div_iff₀ hs]
+    constructor <;> intro h <;> linarith [mul_comm s u]
+  have hstep1 : ∫ u in Set.Ioc (0:ℝ) H, 2 * u * (if s ≤ 1 / u then (1:ℝ) else 0)
+      = ∫ u in Set.Ioc (0:ℝ) H, (Set.Ioc (0:ℝ) (1/s)).indicator (fun u => (2*u:ℝ)) u := by
+    apply setIntegral_congr_fun measurableSet_Ioc
+    intro u hu
+    have hu0 : 0 < u := hu.1
+    have hiff' : s ≤ 1 / u ↔ u ≤ 1 / s := hiff u hu0
+    simp only [Set.indicator, Set.mem_Ioc]
+    by_cases h : s ≤ 1 / u
+    · rw [if_pos h, if_pos ⟨hu0, hiff'.1 h⟩]; ring
+    · rw [if_neg h, if_neg (fun hh => h (hiff'.2 hh.2))]; ring
+  rw [hstep1, setIntegral_indicator measurableSet_Ioc]
+  have hset : Set.Ioc (0:ℝ) H ∩ Set.Ioc (0:ℝ) (1/s) = Set.Ioc (0:ℝ) (min H (1/s)) := by
+    ext u
+    simp only [Set.mem_inter_iff, Set.mem_Ioc]
+    constructor
+    · rintro ⟨⟨h1, h2⟩, ⟨_, h4⟩⟩; exact ⟨h1, le_min h2 h4⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨⟨h1, le_trans h2 (min_le_left _ _)⟩, ⟨h1, le_trans h2 (min_le_right _ _)⟩⟩
+  rw [hset, int_Ioc_two_mul _ hc0]
+
+private theorem kern_sq_le_layercake {H θ : ℝ} (hH : 0 < H) :
+    min H (1 / nnd (2 * θ)) ^ 2
+      ≤ ∫ u in Set.Ioc (0:ℝ) H, 2 * u * (if nnd (2 * θ) ≤ 1 / u then (1:ℝ) else 0) := by
+  rcases eq_or_lt_of_le (nnd2_nonneg θ) with h | h
+  · rw [← h]
+    have hmin : min H (1 / (0:ℝ)) = 0 := by
+      rw [show (1:ℝ)/0 = 0 by simp]
+      exact min_eq_right (by linarith : (0:ℝ) ≤ H)
+    rw [hmin]
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
+    refine setIntegral_nonneg measurableSet_Ioc (fun u hu => ?_)
+    have hu0 : 0 < u := hu.1
+    have h1 : (0:ℝ) ≤ 1 / u := by positivity
+    simp only [h1, if_true]
+    nlinarith [hu0]
+  · exact le_of_eq (layercake_pos hH h)
+
+/-! ### 2. Union bound for set integrals -/
+
+private theorem setInt_union_le_aux_p {f : ℝ → ℝ} (hf0 : ∀ x, 0 ≤ f x)
+    (s t : Set ℝ) (hIfs : IntegrableOn f s) (hIft : IntegrableOn f t)
+    {U : Set ℝ} (hU : U ⊆ s ∪ t) :
+    ∫ x in U, f x ≤ (∫ x in s, f x) + ∫ x in t, f x := by
+  have h1 : ∫ x in U, f x ≤ ∫ x in s ∪ t, f x :=
+    setIntegral_mono_set (hIfs.union hIft) (Filter.Eventually.of_forall hf0)
+      (Filter.Eventually.of_forall hU)
+  refine h1.trans ?_
+  rw [← integral_add_measure hIfs hIft]
+  exact integral_mono_measure (Measure.restrict_union_le s t)
+    (Filter.Eventually.of_forall hf0) (hIfs.integrable.add_measure hIft)
+
+private theorem setInt_biUnion_le {ι : Type*} {f : ℝ → ℝ} (hf0 : ∀ x, 0 ≤ f x)
+    (hIfin : ∀ a b : ℝ, IntegrableOn f (Set.Icc a b))
+    {lo hi : ℝ} (J : ι → Set ℝ) :
+    ∀ (s : Finset ι), (∀ i ∈ s, J i ⊆ Set.Icc lo hi) →
+      ∀ (U : Set ℝ), U ⊆ ⋃ i ∈ s, J i →
+        ∫ x in U, f x ≤ ∑ i ∈ s, ∫ x in J i, f x := by
+  classical
+  intro s
+  induction s using Finset.induction_on with
+  | empty =>
+      intro hJb U hcov
+      have hUe' : U ⊆ (∅ : Set ℝ) := by
+        intro x hx
+        have h := hcov hx
+        rw [Set.mem_iUnion] at h
+        obtain ⟨i, hi⟩ := h
+        rw [Set.mem_iUnion] at hi
+        obtain ⟨hit, -⟩ := hi
+        exact absurd hit (by simp)
+      rw [show U = (∅ : Set ℝ) from Set.Subset.antisymm hUe' (Set.empty_subset _)]
+      simp
+  | insert i t hit ih =>
+      intro hJb U hcov
+      have hJib : J i ⊆ Set.Icc lo hi := hJb i (by rw [Finset.mem_insert]; exact Or.inl rfl)
+      have hJtb : ∀ j ∈ t, J j ⊆ Set.Icc lo hi :=
+        fun j hj => hJb j (by rw [Finset.mem_insert]; exact Or.inr hj)
+      have hUtb : (⋃ j ∈ t, J j) ⊆ Set.Icc lo hi := by
+        intro x hx
+        rw [Set.mem_iUnion] at hx
+        obtain ⟨j, hxj⟩ := hx
+        rw [Set.mem_iUnion] at hxj
+        obtain ⟨hj, hxj⟩ := hxj
+        exact hJtb j hj hxj
+      have hcov' : U ⊆ J i ∪ ⋃ j ∈ t, J j := by
+        intro x hx
+        have h := hcov hx
+        rw [Set.mem_iUnion] at h
+        obtain ⟨j, hj⟩ := h
+        rw [Set.mem_iUnion] at hj
+        obtain ⟨hj, hxj⟩ := hj
+        rw [Finset.mem_insert] at hj
+        rcases hj with rfl | hj
+        · exact Set.mem_union_left _ hxj
+        · exact Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨j, Set.mem_iUnion.mpr ⟨hj, hxj⟩⟩)
+      have hJint : IntegrableOn f (J i) := (hIfin lo hi).mono_set hJib
+      have hUtint : IntegrableOn f (⋃ j ∈ t, J j) := (hIfin lo hi).mono_set hUtb
+      have step := setInt_union_le_aux_p hf0 (J i) (⋃ j ∈ t, J j) hJint hUtint hcov'
+      have ih' := ih hJtb (⋃ j ∈ t, J j) (fun x hx => hx)
+      rw [Finset.sum_insert hit]
+      linarith
+
+/-! ### 3. Chaining windows -/
+
+private theorem window_chain {f : ℝ → ℝ} {H V : ℝ} (hf0 : ∀ x, 0 ≤ f x)
+    (hIfin : ∀ a b : ℝ, IntegrableOn f (Set.Icc a b))
+    (hH : 0 < H) (hV : 0 ≤ V)
+    (hwin : ∀ c : ℝ, ∫ x in Set.Icc (c - 1/H) (c + 1/H), f x ≤ V) :
+    ∀ (n : ℕ) (p q : ℝ), 1 ≤ n → p ≤ q → q - p ≤ n * (2/H) →
+      ∫ x in Set.Icc p q, f x ≤ n * V := by
+  intro n
+  induction n with
+  | zero => intro p q hn; exact absurd hn (by norm_num)
+  | succ k ih =>
+      intro p q hn hpq hlen
+      rw [setIcc_eq_interval hpq]
+      have hpp : p ≤ p + 2/H := by
+        have h0 : (0:ℝ) < 2/H := by positivity
+        linarith
+      have hw1 : ∫ x in p..(p + 2/H), f x ≤ V := by
+        have hw := hwin (p + 1/H)
+        have he : p + 1/H - 1/H = p := by ring
+        have he2 : p + 1/H + 1/H = p + 2/H := by ring
+        rw [he, he2, setIcc_eq_interval hpp] at hw
+        exact hw
+      have hmono : ∀ u v : ℝ, p ≤ u → u ≤ v → v ≤ p + 2/H →
+          ∫ x in u..v, f x ≤ ∫ x in p..(p + 2/H), f x := by
+        intro u v hpu huv hvd
+        rw [← setIcc_eq_interval huv, ← setIcc_eq_interval hpp]
+        refine setIntegral_mono_set (hIfin p (p + 2/H)) (Filter.Eventually.of_forall hf0) ?_
+        filter_upwards with x hx using ⟨le_trans hpu hx.1, le_trans hx.2 hvd⟩
+      rcases le_or_gt q (p + 2/H) with hq | hq
+      · have h1 : ∫ x in p..q, f x ≤ ∫ x in p..(p + 2/H), f x := hmono p q le_rfl hpq hq
+        have hk1 : (1:ℝ) ≤ ((k:ℝ) + 1) := by
+          have : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
+          linarith
+        have hcast : ((k + 1 : ℕ) : ℝ) = (k:ℝ) + 1 := by push_cast; ring
+        rw [hcast]
+        calc ∫ x in p..q, f x ≤ V := le_trans h1 hw1
+          _ ≤ ((k:ℝ) + 1) * V := le_mul_of_one_le_left hV hk1
+      · have hI1 : IntervalIntegrable f volume p (p + 2/H) :=
+          ⟨(hIfin p (p + 2/H)).mono_set (by intro x hx; exact ⟨le_of_lt hx.1, hx.2⟩),
+           (hIfin (p + 2/H) p).mono_set (by intro x hx; exact ⟨le_of_lt hx.1, hx.2⟩)⟩
+        have hI2 : IntervalIntegrable f volume (p + 2/H) q :=
+          ⟨(hIfin (p + 2/H) q).mono_set (by intro x hx; exact ⟨le_of_lt hx.1, hx.2⟩),
+           (hIfin q (p + 2/H)).mono_set (by intro x hx; exact ⟨le_of_lt hx.1, hx.2⟩)⟩
+        have hsplit : ∫ x in p..q, f x = (∫ x in p..(p + 2/H), f x) + ∫ x in (p+2/H)..q, f x :=
+          (intervalIntegral.integral_add_adjacent_intervals hI1 hI2).symm
+        rw [hsplit]
+        have hlen' : q - (p + 2/H) ≤ (k:ℝ) * (2/H) := by
+          have hk : ((k:ℝ)+1) * (2/H) = (k:ℝ) * (2/H) + 2/H := by ring
+          have hcast0 : ((k+1 : ℕ) : ℝ) = (k:ℝ) + 1 := by push_cast; ring
+          rw [hcast0, hk] at hlen
+          linarith
+        have hcast : ((k + 1 : ℕ) : ℝ) = (k:ℝ) + 1 := by push_cast; ring
+        rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+        · subst hk0
+          have hempty : Set.Icc (p + 2/H) q = ∅ := by
+            rw [Set.Icc_eq_empty]; linarith
+          have hzero : ∫ x in (p + 2/H)..q, f x = 0 := by
+            rw [← setIcc_eq_interval (le_of_lt hq), hempty]; simp
+          rw [hzero, add_zero]
+          have hone : (((0 + 1 : ℕ)) : ℝ) * V = V := by norm_num
+          rw [hone]
+          exact hw1
+        · have h3 := ih (p + 2/H) q hkpos (le_of_lt hq) hlen'
+          rw [setIcc_eq_interval (le_of_lt hq)] at h3
+          rw [hcast]
+          calc (∫ x in p..(p + 2/H), f x) + ∫ x in (p+2/H)..q, f x
+              ≤ V + (k:ℝ) * V := by linarith
+            _ = ((k:ℝ) + 1) * V := by ring
+
+/-! ### 3b. The level set of the kernel -/
+
+private theorem level_set_bound {g : ℝ → ℝ} {H V a b r : ℝ}
+    (hg0 : ∀ x, 0 ≤ g x) (hIfin : ∀ u v : ℝ, IntegrableOn g (Set.Icc u v))
+    (hH : 0 < H) (hV : 0 ≤ V) (hr : r ≤ 2) (hr0 : 0 < r)
+    (hab : a ≤ b) (hba : b - a ≤ 3)
+    (hgsupp : ∀ x, (x < a ∨ b < x) → g x = 0)
+    (hwin : ∀ c : ℝ, ∫ x in Set.Icc (c - 1/H) (c + 1/H), g x ≤ V) :
+    ∫ x in {x : ℝ | nnd (2 * x) ≤ r} ∩ Set.Icc a b, g x
+      ≤ (17 : ℝ) * ((⌈r * H / 2⌉₊ : ℝ) * V) := by
+  set n : ℕ := ⌈r * H / 2⌉₊ with hn
+  have hn1 : 1 ≤ n := Nat.ceil_pos.mpr (by positivity)
+  have hrn : r ≤ (n:ℝ) * (2/H) := by
+    have h1 : r * H / 2 ≤ (n:ℝ) := Nat.le_ceil _
+    have h3 : r * H ≤ (n:ℝ) * 2 := by linarith
+    have h4 : r ≤ ((n:ℝ) * 2) / H := (le_div_iff₀ hH).mpr h3
+    calc r ≤ ((n:ℝ) * 2) / H := h4
+      _ = (n:ℝ) * (2/H) := by ring
+  set M : ℤ := ⌊2 * a⌋ - 4 with hM
+  have hcov : ({x : ℝ | nnd (2 * x) ≤ r} ∩ Set.Icc a b)
+      ⊆ ⋃ m ∈ Finset.Icc M (M + 16),
+          Set.Icc ((m:ℝ)/2 - r/2) ((m:ℝ)/2 + r/2) := by
+    intro x hx
+    obtain ⟨hnd, hxab⟩ := hx
+    set m : ℤ := round (2*x) with hm
+    have hm1 : |2*x - (m:ℝ)| ≤ r := hnd
+    have hmb : m ∈ Finset.Icc M (M + 16) := by
+      rw [Finset.mem_Icc]
+      have hlow : (M:ℝ) ≤ (m:ℝ) := by
+        have h1 := (abs_le.mp hm1).2
+        have h2 : a ≤ x := hxab.1
+        have h3 : (⌊2*a⌋ : ℝ) ≤ 2*a := Int.floor_le (2*a)
+        simp only [hM]; push_cast; linarith
+      have hup : (m:ℝ) ≤ ((M + 16 : ℤ) : ℝ) := by
+        have h1 := (abs_le.mp hm1).1
+        have h2 : x ≤ b := hxab.2
+        have h3 : 2*a < (⌊2*a⌋ : ℝ) + 1 := Int.lt_floor_add_one (2*a)
+        simp only [hM]; push_cast; linarith
+      constructor
+      · exact_mod_cast hlow
+      · exact_mod_cast hup
+    refine Set.mem_iUnion.mpr ⟨m, Set.mem_iUnion.mpr ⟨hmb, ?_⟩⟩
+    rw [Set.mem_Icc]
+    have := (abs_le.mp hm1)
+    constructor <;> linarith
+  set L : ℝ := |a| + |b| + 100 with hL
+  have hJb : ∀ m ∈ Finset.Icc M (M + 16),
+      Set.Icc ((m:ℝ)/2 - r/2) ((m:ℝ)/2 + r/2) ⊆ Set.Icc (-L) L := by
+    intro m hm
+    rw [Finset.mem_Icc] at hm
+    intro x hx
+    obtain ⟨h1, h2⟩ := hx
+    have hm1 : (M:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm.1
+    have hm2 : (m:ℝ) ≤ ((M + 16 : ℤ) : ℝ) := by exact_mod_cast hm.2
+    have hMv : (M:ℝ) = (⌊2*a⌋ : ℝ) - 4 := by simp only [hM]; push_cast; ring
+    have hm1' : (⌊2*a⌋ : ℝ) - 4 ≤ (m:ℝ) := by rw [← hMv]; exact hm1
+    have hm2' : (m:ℝ) ≤ (⌊2*a⌋ : ℝ) + 12 := by
+      have h3 : ((M + 16 : ℤ) : ℝ) = (M:ℝ) + 16 := by push_cast; ring
+      rw [h3] at hm2
+      rw [hMv] at hm2
+      linarith
+    have hfl : (⌊2*a⌋ : ℝ) ≤ 2*a := Int.floor_le (2*a)
+    have hfl2 : 2*a < (⌊2*a⌋ : ℝ) + 1 := Int.lt_floor_add_one (2*a)
+    have hr2 : r/2 ≤ 1 := by linarith
+    simp only [hL]
+    constructor
+    · linarith [neg_abs_le a, abs_nonneg b, hm1', hr2, hfl2]
+    · linarith [le_abs_self a, abs_nonneg b, hm2', hfl, hr2]
+  have hstep := setInt_biUnion_le hg0 hIfin
+    (lo := -L) (hi := L)
+    (J := fun m : ℤ => Set.Icc ((m:ℝ)/2 - r/2) ((m:ℝ)/2 + r/2))
+    (s := Finset.Icc M (M + 16)) (U := {x : ℝ | nnd (2 * x) ≤ r} ∩ Set.Icc a b) hJb hcov
+  have hterm : ∀ m ∈ Finset.Icc M (M + 16),
+      ∫ x in Set.Icc ((m:ℝ)/2 - r/2) ((m:ℝ)/2 + r/2), g x ≤ (n:ℝ) * V := by
+    intro m hm
+    refine window_chain hg0 hIfin hH hV hwin n
+      ((m:ℝ)/2 - r/2) ((m:ℝ)/2 + r/2) hn1 (by linarith) ?_
+    linarith
+  refine hstep.trans ?_
+  refine (Finset.sum_le_sum hterm).trans ?_
+  rw [Finset.sum_const, Int.card_Icc]
+  have hcard : (M + 16 + 1 - M).toNat = 17 := by
+    have h : (M + 16 + 1 - M : ℤ) = 17 := by ring
+    rw [h]; norm_num
+  rw [hcard]
+  norm_num
+
+/-! ### 4. Bounded measurable functions are integrable on intervals -/
+
+private lemma integrableOn_Icc_of_bounded {f : ℝ → ℝ} {B : ℝ} (hgm : Measurable f)
+    (hgb : ∀ x, ‖f x‖ ≤ B) (a b : ℝ) : IntegrableOn f (Set.Icc a b) := by
+  refine IntegrableOn.of_bound ?_ hgm.aestronglyMeasurable B (Filter.Eventually.of_forall hgb)
+  rw [Real.volume_Icc]
+  exact ENNReal.ofReal_lt_top
+
+private lemma integrable_of_bounded_support {f : ℝ → ℝ} {a b B : ℝ} (hgm : Measurable f)
+    (hgb : ∀ x, ‖f x‖ ≤ B) (hgsupp : ∀ x, (x < a ∨ b < x) → f x = 0) (hab : a ≤ b) :
+    Integrable f := by
+  have hEq : f = (Set.Icc a b).indicator f := by
+    funext x
+    by_cases h : x ∈ Set.Icc a b
+    · rw [Set.indicator_of_mem h]
+    · rw [Set.indicator_of_notMem h]
+      rcases le_or_gt x a with hxa | hxa
+      · rcases lt_or_eq_of_le hxa with hlt | heq
+        · exact hgsupp x (Or.inl hlt)
+        · subst heq; exact absurd ⟨le_rfl, hab⟩ h
+      · have hxb : b < x := lt_of_not_ge fun hxb' => h ⟨le_of_lt hxa, hxb'⟩
+        exact hgsupp x (Or.inr hxb)
+  rw [hEq]
+  exact (integrableOn_Icc_of_bounded hgm hgb a b).integrable_indicator measurableSet_Icc
+
+/-! ### 5. Support bookkeeping -/
+
+private lemma eq_indicator_of_support {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hgsupp : ∀ x, (x < a ∨ b < x) → g x = 0) (x : ℝ) :
+    g x = (Set.Icc a b).indicator g x := by
+  by_cases h : x ∈ Set.Icc a b
+  · rw [Set.indicator_of_mem h]
+  · rw [Set.indicator_of_notMem h]
+    rcases le_or_gt x a with hxa | hxa
+    · rcases lt_or_eq_of_le hxa with hlt | heq
+      · exact hgsupp x (Or.inl hlt)
+      · subst heq; exact absurd ⟨le_rfl, hab⟩ h
+    · exact hgsupp x (Or.inr (lt_of_not_ge fun hb => h ⟨le_of_lt hxa, hb⟩))
+
+private lemma setIntegral_eq_inter_Icc {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hgsupp : ∀ x, (x < a ∨ b < x) → g x = 0) (r : ℝ) :
+    ∫ x in {x : ℝ | nnd (2 * x) ≤ r}, g x
+      = ∫ x in {x : ℝ | nnd (2 * x) ≤ r} ∩ Set.Icc a b, g x := by
+  rw [← setIntegral_indicator measurableSet_Icc]
+  exact setIntegral_congr_fun (measurableSet_nnd2_le r)
+    (fun x _ => eq_indicator_of_support hab hgsupp x)
+
+/-! ### 6. Fubini -/
+
+private lemma measurableSet_nnd2_le_inv : MeasurableSet {p : ℝ × ℝ | nnd (2 * p.1) ≤ 1 / p.2} := by
+  have hset : ∀ p : ℝ × ℝ, (nnd (2 * p.1) ≤ 1 / p.2) ↔
+      ∃ m : ℤ, (m:ℝ)/2 - (1/p.2)/2 ≤ p.1 ∧ p.1 ≤ (m:ℝ)/2 + (1/p.2)/2 := by
+    intro p
+    have hiff := Set.ext_iff.mp (nnd2_level_eq (1/p.2)) p.1
+    simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_Icc] at hiff
+    constructor
+    · intro h1
+      obtain ⟨m, h2, h3⟩ := hiff.mp h1
+      exact ⟨m, by linarith, by linarith⟩
+    · rintro ⟨m, h2, h3⟩
+      exact hiff.mpr ⟨m, by linarith, by linarith⟩
+  have h : {p : ℝ × ℝ | nnd (2 * p.1) ≤ 1 / p.2}
+      = ⋃ m : ℤ, {p : ℝ × ℝ | (m:ℝ)/2 - (1/p.2)/2 ≤ p.1 ∧ p.1 ≤ (m:ℝ)/2 + (1/p.2)/2} := by
+    ext p
+    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    exact hset p
+  rw [h]
+  apply MeasurableSet.iUnion
+  intro m
+  apply MeasurableSet.inter
+  · exact measurableSet_le (f := fun p : ℝ × ℝ => (m:ℝ)/2 - (1/p.2)/2)
+      (g := fun p : ℝ × ℝ => p.1) (by fun_prop) measurable_fst
+  · exact measurableSet_le (f := fun p : ℝ × ℝ => p.1)
+      (g := fun p : ℝ × ℝ => (m:ℝ)/2 + (1/p.2)/2) measurable_fst (by fun_prop)
+
+private theorem fubini_step {g : ℝ → ℝ} {H : ℝ} (hH : 0 < H) (hg0 : ∀ x, 0 ≤ g x)
+    (hgm : Measurable g) (hgi : Integrable g) :
+    (∫ x, g x * (∫ u in Set.Ioc (0:ℝ) H, 2 * u * (if nnd (2 * x) ≤ 1 / u then (1:ℝ) else 0))
+      = ∫ u in Set.Ioc (0:ℝ) H, 2 * u * (∫ x in {x : ℝ | nnd (2 * x) ≤ 1 / u}, g x))
+    ∧ IntegrableOn (fun u => 2 * u * (∫ x in {x : ℝ | nnd (2 * x) ≤ 1 / u}, g x)) (Set.Ioc (0:ℝ) H)
+    ∧ Integrable (fun x => g x * (∫ u in Set.Ioc (0:ℝ) H, 2 * u * (if nnd (2 * x) ≤ 1 / u then (1:ℝ) else 0))) := by
+  set φ : ℝ → ℝ → ℝ := fun x u => 2 * u * (if nnd (2 * x) ≤ 1 / u then (1:ℝ) else 0) with hφ
+  have hpt : ∀ (u x : ℝ), g x * φ x u = (2*u) * (({y : ℝ | nnd (2 * y) ≤ 1/u}).indicator g) x := by
+    intro u x
+    simp only [hφ, Set.indicator, Set.mem_setOf_eq]
+    by_cases h : nnd (2 * x) ≤ 1/u
+    · rw [if_pos h, if_pos h]; ring
+    · rw [if_neg h, if_neg h]; ring
+  have hInt : Integrable (Function.uncurry (fun x u => g x * φ x u))
+      (volume.prod (volume.restrict (Set.Ioc (0:ℝ) H))) := by
+    have h2 : IntegrableOn (fun u : ℝ => 2 * |u|) (Set.Ioc (0:ℝ) H) := by
+      refine IntegrableOn.of_bound ?_ ?_ (2*H) ?_
+      · rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top
+      · exact (continuous_const.mul continuous_abs).aestronglyMeasurable
+      · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with u hu
+        rw [Real.norm_eq_abs, abs_mul, show |(2:ℝ)| = 2 from by norm_num,
+          abs_of_nonneg (abs_nonneg u)]
+        have h1 : |u| ≤ H := by rw [abs_of_nonneg (le_of_lt hu.1)]; exact hu.2
+        nlinarith
+    have hbase : Integrable (Function.uncurry (fun x u => ‖g x‖ * (2 * |u|)))
+        (volume.prod (volume.restrict (Set.Ioc (0:ℝ) H))) :=
+      hgi.norm.mul_prod h2
+    refine hbase.mono' ?_ ?_
+    · have hm1 : Measurable (fun p : ℝ × ℝ => g p.1) := hgm.comp measurable_fst
+      have hm2 : Measurable (fun p : ℝ × ℝ => (2:ℝ) * p.2 * (if nnd (2 * p.1) ≤ 1/p.2 then (1:ℝ) else 0)) := by
+        have hbase2 : Measurable (fun p : ℝ × ℝ => (2:ℝ) * p.2) := by fun_prop
+        have hind : Measurable (Set.indicator {p : ℝ × ℝ | nnd (2 * p.1) ≤ 1 / p.2} (fun _ : ℝ × ℝ => (1:ℝ))) :=
+          measurable_const.indicator measurableSet_nnd2_le_inv
+        have heq : (fun p : ℝ × ℝ => (2:ℝ) * p.2 * (if nnd (2 * p.1) ≤ 1/p.2 then (1:ℝ) else 0))
+            = fun p : ℝ × ℝ => (2 * p.2) * (Set.indicator {p : ℝ × ℝ | nnd (2 * p.1) ≤ 1 / p.2} (fun _ : ℝ × ℝ => (1:ℝ))) p := by
+          funext p
+          simp only [Set.indicator, Set.mem_setOf_eq]
+        rw [heq]
+        exact hbase2.mul hind
+      have hfun : Function.uncurry (fun x u => g x * φ x u)
+          = fun p : ℝ × ℝ => g p.1 * ((2) * p.2 * (if nnd (2 * p.1) ≤ 1/p.2 then (1:ℝ) else 0)) := rfl
+      rw [hfun]
+      exact (hm1.mul hm2).aestronglyMeasurable
+    · filter_upwards with p
+      obtain ⟨x, u⟩ := p
+      simp only [Function.uncurry, hφ]
+      have hif : |(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0)| ≤ 1 := by split_ifs <;> simp
+      have h2u : |(2:ℝ) * u| = 2 * |u| := by
+        rw [abs_mul, show |(2:ℝ)| = 2 from by norm_num]
+      have h1 : |g x * (2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0))|
+          = |g x| * |2*u| * |(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0)| := by
+        simp only [abs_mul]; ring
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, h1, h2u]
+      calc |g x| * (2*|u|) * |(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0)|
+          ≤ |g x| * (2*|u|) * 1 := by
+            apply mul_le_mul_of_nonneg_left hif; positivity
+        _ = |g x| * (2*|u|) := by ring
+  have hL : ∫ x, g x * (∫ u in Set.Ioc (0:ℝ) H, φ x u)
+      = ∫ x, ∫ u, g x * φ x u ∂(volume.restrict (Set.Ioc (0:ℝ) H)) := by
+    congr 1
+    funext x
+    rw [integral_const_mul]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hL, MeasureTheory.integral_integral_swap hInt]
+    refine setIntegral_congr_fun measurableSet_Ioc (fun u _ => ?_)
+    have h1 : ∫ x, g x * φ x u = ∫ x, (2*u) * (({y : ℝ | nnd (2 * y) ≤ 1/u}).indicator g) x := by
+      congr 1
+      funext x
+      exact hpt u x
+    rw [h1, integral_const_mul, integral_indicator (measurableSet_nnd2_le (1/u))]
+  · have hleft : Integrable (fun u => ∫ x, g x * φ x u) (volume.restrict (Set.Ioc (0:ℝ) H)) :=
+      hInt.integral_prod_right
+    refine hleft.congr ?_
+    filter_upwards with u
+    have h1 : ∫ x, g x * φ x u = ∫ x, (2*u) * (({y : ℝ | nnd (2 * y) ≤ 1/u}).indicator g) x := by
+      congr 1
+      funext x
+      exact hpt u x
+    rw [h1, integral_const_mul, integral_indicator (measurableSet_nnd2_le (1/u))]
+  · have hleft : Integrable (fun x => ∫ u, g x * φ x u ∂(volume.restrict (Set.Ioc (0:ℝ) H))) volume :=
+      hInt.integral_prod_left
+    refine hleft.congr ?_
+    filter_upwards with x
+    rw [integral_const_mul]
+
+/-! ### 7. Assembly -/
+
+private theorem kern_bound {g : ℝ → ℝ} {H V a b B : ℝ}
+    (hgm : Measurable g) (hg0 : ∀ x, 0 ≤ g x) (hgb : ∀ x, ‖g x‖ ≤ B)
+    (hgsupp : ∀ x, (x < a ∨ b < x) → g x = 0)
+    (hab : a ≤ b) (hba : b - a ≤ 3)
+    (hH : 1 ≤ H) (hV : 0 ≤ V)
+    (hwin : ∀ c : ℝ, ∫ x in Set.Icc (c - 1/H) (c + 1/H), g x ≤ V) :
+    ∫ x, g x * (min H (1 / nnd (2 * x))) ^ 2 ≤ 64 * H ^ 2 * V := by
+  have hH0 : 0 < H := by linarith
+  have hIfin : ∀ u v : ℝ, IntegrableOn g (Set.Icc u v) := fun u v => integrableOn_Icc_of_bounded hgm hgb u v
+  have hgi : Integrable g := integrable_of_bounded_support hgm hgb hgsupp hab
+  have hKnn : ∀ x, 0 ≤ min H (1 / nnd (2 * x)) := fun x => le_min hH0.le (div_nonneg (by norm_num) (nnd2_nonneg x))
+  have hKL : ∀ x, min H (1 / nnd (2 * x)) ≤ H := fun x => min_le_left _ _
+  -- inner integral is at most `H ^ 2`
+  have hinner : ∀ x, ∫ u in Set.Ioc (0:ℝ) H, 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) ≤ H^2 := by
+    intro x
+    have hm : Measurable (fun u : ℝ => 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0)) := by
+      have hset : MeasurableSet {u : ℝ | nnd (2 * x) ≤ 1 / u} := measurableSet_le measurable_const (by measurability)
+      have hind : Measurable (Set.indicator {u : ℝ | nnd (2 * x) ≤ 1 / u} (fun _ : ℝ => (1:ℝ))) :=
+        measurable_const.indicator hset
+      have heq : (fun u : ℝ => 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0))
+          = fun u : ℝ => (2*u) * (Set.indicator {u : ℝ | nnd (2 * x) ≤ 1 / u} (fun _ : ℝ => (1:ℝ))) u := by
+        funext u; simp only [Set.indicator, Set.mem_setOf_eq]
+      rw [heq]
+      exact (measurable_const.mul measurable_id).mul hind
+    have hb1 : IntegrableOn (fun u : ℝ => 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0)) (Set.Ioc (0:ℝ) H) := by
+      refine IntegrableOn.of_bound ?_ hm.aestronglyMeasurable (2*H) ?_
+      · rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top
+      · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with u hu
+        have hu0 : (0:ℝ) ≤ u := le_of_lt hu.1
+        have hif : (if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) ≤ 1 := by split_ifs <;> norm_num
+        have hif0 : (0:ℝ) ≤ (if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) := by split_ifs <;> norm_num
+        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by linarith) hif0)]
+        nlinarith [hu.2]
+    have hb2 : IntegrableOn (fun u : ℝ => (2*u:ℝ)) (Set.Ioc (0:ℝ) H) := by
+      refine IntegrableOn.of_bound ?_ (by fun_prop : Measurable fun u : ℝ => 2*u).aestronglyMeasurable (2*H) ?_
+      · rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top
+      · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with u hu
+        have hu0 : (0:ℝ) < u := hu.1
+        rw [Real.norm_eq_abs, abs_of_nonneg (by linarith : (0:ℝ) ≤ 2*u)]
+        linarith [hu.2]
+    have hm2 := setIntegral_mono_on (f := fun u : ℝ => 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0))
+      (g := fun u : ℝ => (2*u:ℝ)) (hf := hb1) (hg := hb2) measurableSet_Ioc
+      (fun u hu => by
+        have hu0 : (0:ℝ) < u := hu.1
+        have hif : (if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) ≤ 1 := by split_ifs <;> norm_num
+        calc 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) ≤ 2*u*1 :=
+              mul_le_mul_of_nonneg_left hif (by linarith)
+          _ = 2*u := by ring)
+    rw [int_Ioc_two_mul H hH0.le] at hm2
+    exact hm2
+  obtain ⟨hfub, hPsiInt, hRInt⟩ := fubini_step hH0 hg0 hgm hgi
+  -- step 1: the pointwise kernel bound, integrated
+  have step1 : ∫ x, g x * (min H (1 / nnd (2 * x))) ^ 2
+      ≤ ∫ x, g x * (∫ u in Set.Ioc (0:ℝ) H, 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0)) := by
+    refine integral_mono ?_ ?_ ?_
+    · refine (hgi.norm.mul_const (H^2)).mono' ?_ ?_
+      · exact (hgm.mul ((measurable_const.min (measurable_const.div (measurable_nnd2.comp (by fun_prop : Measurable fun x : ℝ => 2 * x)))).pow_const 2)).aestronglyMeasurable
+      · filter_upwards with x
+        have h1 : (min H (1/nnd (2 * x)))^2 ≤ H^2 := by
+          have h2 := hKnn x; have h3 := hKL x; nlinarith
+        have h4 : (0:ℝ) ≤ (min H (1/nnd (2 * x)))^2 := sq_nonneg _
+        simp only [Real.norm_eq_abs, abs_of_nonneg (hg0 x), abs_of_nonneg (mul_nonneg (hg0 x) h4)]
+        exact mul_le_mul_of_nonneg_left h1 (hg0 x)
+    · refine (hgi.norm.mul_const (H^2)).mono' ?_ ?_
+      · exact hRInt.aestronglyMeasurable
+      · filter_upwards with x
+        have h1 := hinner x
+        have h2 : (0:ℝ) ≤ ∫ u in Set.Ioc (0:ℝ) H, 2*u*(if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) := by
+          refine setIntegral_nonneg measurableSet_Ioc (fun u hu => ?_)
+          have hu0 : (0:ℝ) < u := hu.1
+          have hif0 : (0:ℝ) ≤ (if nnd (2 * x) ≤ 1/u then (1:ℝ) else 0) := by split_ifs <;> norm_num
+          exact mul_nonneg (by linarith) hif0
+        simp only [Real.norm_eq_abs, abs_of_nonneg (hg0 x), abs_of_nonneg (mul_nonneg (hg0 x) h2)]
+        exact mul_le_mul_of_nonneg_left h1 (hg0 x)
+    · intro x
+      exact mul_le_mul_of_nonneg_left (kern_sq_le_layercake hH0) (hg0 x)
+  rw [hfub] at step1
+  -- split the `u` integral
+  set Psi : ℝ → ℝ := fun u => 2 * u * (∫ x in {x : ℝ | nnd (2 * x) ≤ 1 / u}, g x) with hPsi
+  have hGL : ∀ s : Set ℝ, ∫ x in s, g x ≤ ∫ x, g x := by
+    intro s
+    have h := setIntegral_mono_set (μ := volume) (f := g) (s := s) (t := Set.univ)
+      (by simpa using hgi)
+      (Filter.Eventually.of_forall hg0) (Filter.Eventually.of_forall (fun x _ => Set.mem_univ x))
+    simpa using h
+  have hdisj : Disjoint (Set.Ioc (0:ℝ) (1/2)) (Set.Ioc (1/2) H) := by
+    rw [Set.disjoint_left]
+    intro x h1 h2
+    linarith [h1.2, h2.1]
+  have hun : Set.Ioc (0:ℝ) (1/2) ∪ Set.Ioc (1/2) H = Set.Ioc (0:ℝ) H := by
+    ext x
+    simp only [Set.mem_union, Set.mem_Ioc]
+    constructor
+    · rintro (⟨a1, b1⟩ | ⟨a1, b1⟩)
+      · exact ⟨by linarith, by linarith⟩
+      · exact ⟨by linarith, by linarith⟩
+    · intro ⟨a1, b1⟩
+      rcases le_or_gt x (1/2) with h | h
+      · exact Or.inl ⟨a1, h⟩
+      · exact Or.inr ⟨by linarith, b1⟩
+  have hsplit : ∫ u in Set.Ioc (0:ℝ) H, Psi u
+      = (∫ u in Set.Ioc (0:ℝ) (1/2), Psi u) + ∫ u in Set.Ioc (1/2) H, Psi u := by
+    have h1 : IntegrableOn Psi (Set.Ioc (0:ℝ) (1/2)) :=
+      hPsiInt.mono_set (fun x hx => ⟨hx.1, le_trans hx.2 (by linarith : (1:ℝ)/2 ≤ H)⟩)
+    have h2 : IntegrableOn Psi (Set.Ioc (1/2) H) :=
+      hPsiInt.mono_set (fun x hx => ⟨lt_trans (by norm_num : (0:ℝ) < 1/2) hx.1, hx.2⟩)
+    have h := setIntegral_union (f := Psi) hdisj measurableSet_Ioc h1 h2
+    rw [hun] at h
+    exact h
+  -- part A
+  have hA : ∫ u in Set.Ioc (0:ℝ) (1/2), Psi u ≤ (1/4) * (((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * V) := by
+    have hPsieq : ∀ u ∈ Set.Ioc (0:ℝ) (1/2), Psi u = 2*u*(∫ x, g x) := by
+      intro u hu
+      have hu0 : 0 < u := hu.1
+      have hge : (1:ℝ)/2 ≤ 1/u := by
+        rw [le_div_iff₀ hu0]; nlinarith [hu.1, hu.2]
+      have huniv : {x : ℝ | nnd (2 * x) ≤ 1/u} = Set.univ := by
+        ext x
+        simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+        exact le_trans (nnd2_le_half x) hge
+      simp only [hPsi, huniv, setIntegral_univ]
+    rw [setIntegral_congr_fun measurableSet_Ioc hPsieq]
+    have hval : ∫ u in Set.Ioc (0:ℝ) (1/2), 2*u*(∫ x, g x) = (1/4) * (∫ x, g x) := by
+      rw [show (fun u : ℝ => 2*u*(∫ x, g x)) = fun u => (∫ x, g x) * (2*u) from by funext u; ring]
+      rw [integral_const_mul, int_Ioc_two_mul (1/2) (by norm_num)]
+      ring
+    rw [hval]
+    have hGn : ∫ x, g x ≤ ((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * V := by
+      have h1 : ∫ x, g x = ∫ x in Set.Icc a b, g x := by
+        rw [show (∫ x, g x) = ∫ x, (Set.Icc a b).indicator g x from by
+          congr 1
+          funext x
+          exact eq_indicator_of_support hab hgsupp x]
+        rw [integral_indicator measurableSet_Icc]
+      rw [h1]
+      have hn1 : 1 ≤ ⌈(b-a)*H/2⌉₊ + 1 := Nat.succ_le_succ (Nat.zero_le _)
+      have hlen : b - a ≤ ((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * (2/H) := by
+        have h2 : (b-a)*H/2 ≤ (⌈(b-a)*H/2⌉₊ : ℝ) := Nat.le_ceil _
+        have h3 : (0:ℝ) < 2/H := by positivity
+        have h4 : b - a = ((b-a)*H/2) * (2/H) := by field_simp
+        calc b - a = ((b-a)*H/2) * (2/H) := h4
+          _ ≤ (⌈(b-a)*H/2⌉₊ : ℝ) * (2/H) := mul_le_mul_of_nonneg_right h2 h3.le
+          _ ≤ ((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * (2/H) := by
+              have h5 : (⌈(b-a)*H/2⌉₊ : ℝ) ≤ ((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) := by push_cast; linarith
+              exact mul_le_mul_of_nonneg_right h5 h3.le
+      exact window_chain hg0 hIfin hH0 hV hwin (⌈(b-a)*H/2⌉₊ + 1) a b hn1 hab hlen
+    have hG0 : (0:ℝ) ≤ ∫ x, g x := by
+      rw [← setIntegral_univ]
+      exact setIntegral_nonneg MeasurableSet.univ (fun x _ => hg0 x)
+    nlinarith [hGn, hG0, hV]
+  -- part B
+  have hB : ∫ u in Set.Ioc (1/2) H, Psi u ≤ 51 * H^2 * V := by
+    have hpt : ∀ u ∈ Set.Ioc (1/2:ℝ) H, Psi u ≤ (51*H)*V := by
+      intro u hu
+      have hu0 : 0 < u := by linarith [hu.1]
+      have hr2 : 1/u ≤ 2 := by rw [div_le_iff₀ hu0]; nlinarith [hu.1]
+      have hr0 : 0 < 1/u := by positivity
+      have hle' : ∫ x in {x : ℝ | nnd (2 * x) ≤ 1/u}, g x
+          ≤ (17:ℝ) * ((⌈(1/u)*H/2⌉₊ : ℝ) * V) := by
+        rw [setIntegral_eq_inter_Icc hab hgsupp (1/u)]
+        exact level_set_bound hg0 hIfin hH0 hV hr2 hr0 hab hba hgsupp hwin
+      have hceil : (⌈(1/u)*H/2⌉₊ : ℝ) ≤ (1/u)*H/2 + 1 := by
+        have hpos : (0:ℝ) ≤ (1/u)*H/2 := by positivity
+        have := Nat.ceil_lt_add_one hpos
+        linarith
+      have hInt0 : (0:ℝ) ≤ ∫ x in {x : ℝ | nnd (2 * x) ≤ 1/u}, g x :=
+        setIntegral_nonneg (measurableSet_nnd2_le _) (fun x _ => hg0 x)
+      have hb : (0:ℝ) ≤ (⌈(1/u)*H/2⌉₊ : ℝ) * V := by positivity
+      have hmain : ∫ x in {x : ℝ | nnd (2 * x) ≤ 1/u}, g x ≤ 17 * ((1/u)*H/2 + 1) * V := by
+        nlinarith [hle', hceil, hV]
+      have hexp : 2*u*(17 * ((1/u)*H/2 + 1) * V) = (17*(H + 2*u))*V := by
+        field_simp
+      simp only [hPsi]
+      calc 2*u*(∫ x in {x : ℝ | nnd (2 * x) ≤ 1/u}, g x) ≤ 2*u*(17 * ((1/u)*H/2 + 1) * V) :=
+            mul_le_mul_of_nonneg_left hmain (by linarith)
+        _ = (17*(H + 2*u))*V := hexp
+        _ ≤ (51*H)*V := by
+            have huH : u ≤ H := hu.2
+            nlinarith [hV, huH, hH0]
+    refine (setIntegral_mono_on (f := Psi) (g := fun _ => (51*H)*V)
+      (hf := ?_) (hg := ?_) measurableSet_Ioc hpt).trans ?_
+    · exact hPsiInt.mono_set (fun x hx => ⟨lt_trans (by norm_num : (0:ℝ) < 1/2) hx.1, hx.2⟩)
+    · refine IntegrableOn.of_bound ?_ measurable_const.aestronglyMeasurable (51*H*V) ?_
+      · rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top
+      · filter_upwards with u
+        rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    have hconst : ∫ u in Set.Ioc (1/2:ℝ) H, (51*H)*V = (H - 1/2) * ((51*H)*V) := by
+      rw [← intervalIntegral.integral_of_le (by linarith : (1:ℝ)/2 ≤ H)]
+      rw [intervalIntegral.integral_const]
+      simp only [smul_eq_mul]
+    rw [hconst]
+    have hhv : (0:ℝ) ≤ H - 1/2 := by linarith
+    nlinarith [hV, hH0]
+  -- finish
+  have hAb : (1/4) * (((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * V) ≤ H^2 * V := by
+    have h0 : (0:ℝ) ≤ (b-a)*H/2 := by
+      have hba : (0:ℝ) ≤ b - a := by linarith
+      positivity
+    have h2 : (⌈(b-a)*H/2⌉₊ : ℝ) ≤ (b-a)*H/2 + 1 := le_of_lt (Nat.ceil_lt_add_one h0)
+    have h3 : (b-a)*H/2 ≤ 3*H/2 := by nlinarith
+    have h4 : (1/4) * (((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ)) ≤ H^2 := by
+      have hc : ((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) = (⌈(b-a)*H/2⌉₊ : ℝ) + 1 := by push_cast; ring
+      rw [hc]; nlinarith
+    nlinarith [h4, hV]
+  have hfin : ∫ x, g x * (min H (1 / nnd (2 * x))) ^ 2 ≤ 64 * H ^ 2 * V := by
+    have hs := step1
+    rw [hsplit] at hs
+    have h1 : (∫ u in Set.Ioc (0:ℝ) (1/2), Psi u) + ∫ u in Set.Ioc (1/2) H, Psi u
+        ≤ (1/4) * (((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * V) + 51 * H ^ 2 * V := add_le_add hA hB
+    have h2 : (1/4) * (((⌈(b-a)*H/2⌉₊ + 1 : ℕ) : ℝ) * V) + 51 * H ^ 2 * V ≤ 64 * H ^ 2 * V := by
+      nlinarith [hAb, hV, hH0]
+    linarith [hs, h1, h2]
+  exact hfin
+
+
+private lemma setIntegral_shift (F : ℝ → ℝ) (u v ξ : ℝ) :
+    ∫ y in Set.Icc u v, F (y + ξ) = ∫ α in Set.Icc (u + ξ) (v + ξ), F α := by
+  have h1 : ∀ y : ℝ, (Set.Icc u v).indicator (fun y => F (y + ξ)) y
+      = (fun α => (Set.Icc (u + ξ) (v + ξ)).indicator F α) (y + ξ) := by
+    intro y
+    by_cases h : y ∈ Set.Icc u v
+    · have h2 : y + ξ ∈ Set.Icc (u + ξ) (v + ξ) := ⟨by linarith [h.1], by linarith [h.2]⟩
+      rw [Set.indicator_of_mem h]
+      simp only []
+      rw [Set.indicator_of_mem h2]
+    · have h2 : y + ξ ∉ Set.Icc (u + ξ) (v + ξ) := by
+        simp only [Set.mem_Icc, not_and_or] at h ⊢
+        rcases h with h | h
+        · exact Or.inl (by linarith)
+        · exact Or.inr (by linarith)
+      rw [Set.indicator_of_notMem h]
+      simp only []
+      rw [Set.indicator_of_notMem h2]
+  calc ∫ y in Set.Icc u v, F (y + ξ)
+      = ∫ y, (Set.Icc u v).indicator (fun y => F (y + ξ)) y := by
+          rw [integral_indicator measurableSet_Icc]
+    _ = ∫ y, (fun α => (Set.Icc (u + ξ) (v + ξ)).indicator F α) (y + ξ) := by
+          congr 1
+          funext y
+          exact h1 y
+    _ = ∫ α, (Set.Icc (u + ξ) (v + ξ)).indicator F α :=
+          MeasureTheory.integral_add_right_eq_self (fun α => (Set.Icc (u + ξ) (v + ξ)).indicator F α) ξ
+    _ = ∫ α in Set.Icc (u + ξ) (v + ξ), F α := by
+          rw [integral_indicator measurableSet_Icc]
+
 /-! ## Display 3 and the window cover -/
 
 /-- LEAF: PP1993 p. 44 display 3, Brun Titchmarsh input of the Cauchy Schwarz step.
@@ -156,7 +900,170 @@ weight at most `H^2 / (1 + |j|)^2`. Class MEDIUM. -/
 theorem leaf_B2 : ∃ C : ℝ, 0 < C ∧ ∀ ε A N Y V : ℝ, 0 < ε → 0 < A → 3 ≤ N → 1 ≤ Y →
     Y ≤ N → 0 ≤ V → (∀ ξ : ℝ, localS2 N Y ε A ξ ≤ V) →
     ∀ ξ : ℝ, weightedS2 N Y ε A ξ ≤ C * Hs Y ε ^ 2 * V := by
-  sorry
+  refine ⟨64, by norm_num, ?_⟩
+  intro ε A N Y V hε hA hN hY hYN hV0 hloc ξ
+  have hH1 : (1:ℝ) ≤ Hs Y ε := by
+    have h0 : (0:ℝ) ≤ 1/3 + ε := by linarith
+    calc (1:ℝ) = (1:ℝ) ^ (1/3 + ε) := (Real.one_rpow _).symm
+      _ ≤ Y ^ (1/3 + ε) := Real.rpow_le_rpow (by norm_num) hY h0
+  have hH0 : (0:ℝ) < Hs Y ε := lt_of_lt_of_le one_pos hH1
+  set H := Hs Y ε with hHdef
+  set ψ : ℝ → ℝ := (minorArcs N Y ε A).indicator (fun α => ‖secondPoly Y α‖ ^ 2) with hψ
+  set g : ℝ → ℝ := fun y => ψ (y + ξ) with hg
+  have hQspos : (0:ℝ) < Qs Y ε := by
+    have h1 : (0:ℝ) < Real.sqrt (Hs Y ε) := Real.sqrt_pos.mpr hH0
+    unfold Qs; linarith
+  have harc : minorArcs N Y ε A ⊆ Set.Icc (0:ℝ) 3 := by
+    intro α hα
+    rw [minorArcs, Set.mem_diff] at hα
+    have hα' : α ∈ arcBase Y ε := hα.1
+    have harcb : arcBase Y ε = Set.Icc (1 / Qs Y ε) (1 + 1 / Qs Y ε) := rfl
+    rw [harcb] at hα'
+    have hQ2 : (1:ℝ) ≤ 2 * Qs Y ε := by
+      have h1 : Real.sqrt (1:ℝ) ≤ Real.sqrt (Hs Y ε) := Real.sqrt_le_sqrt hH1
+      rw [Real.sqrt_one] at h1
+      unfold Qs; linarith
+    have hinv2 : (1:ℝ) / Qs Y ε ≤ 2 := by
+      rw [div_le_iff₀ hQspos]; linarith
+    have hpos : (0:ℝ) ≤ 1 / Qs Y ε := by positivity
+    exact ⟨le_trans hpos hα'.1, le_trans hα'.2 (by linarith)⟩
+  have hcont : Continuous (fun y : ℝ => ‖secondPoly Y (y + ξ)‖ ^ 2) := by
+    have h1 : Continuous (fun α : ℝ => ‖secondPoly Y α‖ ^ 2) := by
+      unfold secondPoly phase LeanLab.PNTPort.LargeSieve.e
+      fun_prop
+    exact h1.comp (by fun_prop)
+  have hmeasMinor : MeasurableSet (minorArcs N Y ε A) := by
+    rw [minorArcs]
+    refine MeasurableSet.diff measurableSet_Icc ?_
+    rw [majorArcs]
+    refine MeasurableSet.inter measurableSet_Icc ?_
+    have hset : {α : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q:ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+        1 ≤ a ∧ a ≤ q ∧ a.Coprime q ∧
+        |α - (a:ℝ)/q| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q:ℝ) * Y)}
+        = ⋃ q : ℕ, ⋃ a : ℕ, {α : ℝ | 1 ≤ q ∧ (q:ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+            1 ≤ a ∧ a ≤ q ∧ a.Coprime q ∧
+            |α - (a:ℝ)/q| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q:ℝ) * Y)} := by
+      ext α
+      simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    rw [hset]
+    refine MeasurableSet.iUnion fun q => MeasurableSet.iUnion fun a => ?_
+    by_cases hP : 1 ≤ q ∧ (q:ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+        1 ≤ a ∧ a ≤ q ∧ a.Coprime q
+    · have heq : {α : ℝ | 1 ≤ q ∧ (q:ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+          1 ≤ a ∧ a ≤ q ∧ a.Coprime q ∧
+          |α - (a:ℝ)/q| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q:ℝ) * Y)}
+          = {α : ℝ | |α - (a:ℝ)/q| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q:ℝ) * Y)} := by
+        ext α
+        simp only [Set.mem_setOf_eq]
+        exact ⟨fun h => h.2.2.2.2.2, fun h => ⟨hP.1, hP.2.1, hP.2.2.1, hP.2.2.2.1, hP.2.2.2.2, h⟩⟩
+      rw [heq]
+      exact measurableSet_lt (by fun_prop) measurable_const
+    · have heq : {α : ℝ | 1 ≤ q ∧ (q:ℝ) ≤ Real.log N ^ (3 / ε * (2 * A + 25)) ∧
+          1 ≤ a ∧ a ≤ q ∧ a.Coprime q ∧
+          |α - (a:ℝ)/q| < Real.log N ^ (2 * (3 / ε * (2 * A + 25))) / ((q:ℝ) * Y)}
+          = (∅ : Set ℝ) := by
+        ext α
+        simp only [Set.mem_setOf_eq, Set.notMem_empty, iff_false]
+        exact fun h => hP ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
+      rw [heq]
+      exact MeasurableSet.empty
+  have hmeasSet : MeasurableSet {y : ℝ | y + ξ ∈ minorArcs N Y ε A} :=
+    hmeasMinor.preimage (by fun_prop)
+  have hgm : Measurable g := by
+    rw [hg, hψ]
+    exact hcont.measurable.indicator hmeasSet
+  have hg0 : ∀ y, 0 ≤ g y := by
+    intro y
+    simp only [hg, hψ]
+    by_cases h : y + ξ ∈ minorArcs N Y ε A
+    · simp only [Set.indicator_of_mem h]; positivity
+    · simp only [Set.indicator_of_notMem h]; positivity
+  have hgb : ∀ y, ‖g y‖ ≤ (∑ j ∈ kRange 0 Y, Λ j) ^ 2 := by
+    intro y
+    simp only [hg, hψ]
+    by_cases h : y + ξ ∈ minorArcs N Y ε A
+    · rw [Set.indicator_of_mem h]
+      have hS : (0:ℝ) ≤ ∑ j ∈ kRange 0 Y, Λ j :=
+        Finset.sum_nonneg (fun j _ => ArithmeticFunction.vonMangoldt_nonneg)
+      have h1 : ‖secondPoly Y (y + ξ)‖ ≤ ∑ j ∈ kRange 0 Y, Λ j := by
+        unfold secondPoly
+        refine (norm_sum_le _ _).trans (le_of_eq ?_)
+        refine Finset.sum_congr rfl (fun j hj => ?_)
+        have hph : ‖phase ((j:ℝ) * (y + ξ))‖ = 1 := by
+          simp only [phase]
+          exact LeanLab.PNTPort.LargeSieve.norm_e _
+        rw [norm_mul, hph, mul_one, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+      calc ‖‖secondPoly Y (y + ξ)‖ ^ 2‖ = ‖secondPoly Y (y + ξ)‖ ^ 2 := by
+            rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+        _ ≤ (∑ j ∈ kRange 0 Y, Λ j) ^ 2 := by nlinarith [h1, norm_nonneg (secondPoly Y (y + ξ))]
+    · rw [Set.indicator_of_notMem h]
+      simp only [norm_zero]
+      positivity
+  have hgsupp : ∀ y, (y < -ξ ∨ (3 - ξ) < y) → g y = 0 := by
+    intro y hy
+    simp only [hg, hψ]
+    have hnot : ¬ (y + ξ ∈ minorArcs N Y ε A) := by
+      intro hc
+      have hc' := harc hc
+      rcases hy with hy | hy
+      · linarith [hc'.1]
+      · linarith [hc'.2]
+    simp only [Set.indicator_of_notMem hnot]
+  have hwin : ∀ c : ℝ, ∫ y in Set.Icc (c - 1/H) (c + 1/H), g y ≤ V := by
+    intro c
+    have h1 : ∫ y in Set.Icc (c - 1/H) (c + 1/H), g y
+        = ∫ y in Set.Icc (c - 1/H) (c + 1/H), ψ (y + ξ) := by
+      apply setIntegral_congr_fun measurableSet_Icc
+      intro y _
+      simp only [hg]
+    rw [h1, setIntegral_shift ψ (c - 1/H) (c + 1/H) ξ]
+    have h2 : ∫ α in Set.Icc (c - 1/H + ξ) (c + 1/H + ξ), ψ α
+        = ∫ α in (minorArcs N Y ε A) ∩ Set.Icc (c + ξ - 1/H) (c + ξ + 1/H),
+            ‖secondPoly Y α‖ ^ 2 := by
+      rw [hψ, setIntegral_indicator hmeasMinor]
+      have hset : Set.Icc (c - 1/H + ξ) (c + 1/H + ξ)
+          = Set.Icc (c + ξ - 1/H) (c + ξ + 1/H) := by
+        rw [show c - 1/H + ξ = c + ξ - 1/H by ring,
+            show c + 1/H + ξ = c + ξ + 1/H by ring]
+      rw [hset, Set.inter_comm]
+    rw [h2]
+    have hal := hloc (c + ξ)
+    unfold localS2 at hal
+    exact hal
+  have hmain := kern_bound (g := g) (H := H) (V := V) (a := -ξ) (b := 3 - ξ)
+    (B := (∑ j ∈ kRange 0 Y, Λ j) ^ 2) hgm hg0 hgb hgsupp (by linarith) (by ring_nf; norm_num)
+    hH1 hV0 hwin
+  have heq : weightedS2 N Y ε A ξ = ∫ y, g y * (min H (1 / nnd (2 * y))) ^ 2 := by
+    unfold weightedS2
+    have step1 : ∫ α in minorArcs N Y ε A,
+          ‖secondPoly Y α‖ ^ 2 * kern (Hs Y ε) (α - ξ) ^ 2
+        = ∫ α, (minorArcs N Y ε A).indicator
+            (fun α => ‖secondPoly Y α‖ ^ 2 * kern (Hs Y ε) (α - ξ) ^ 2) α := by
+      rw [integral_indicator hmeasMinor]
+    rw [step1]
+    have step2 : ∀ α : ℝ, (minorArcs N Y ε A).indicator
+          (fun α => ‖secondPoly Y α‖ ^ 2 * kern (Hs Y ε) (α - ξ) ^ 2) α
+        = g (α - ξ) * (min H (1 / nnd (2 * (α - ξ)))) ^ 2 := by
+      intro α
+      by_cases h : α ∈ minorArcs N Y ε A
+      · have h2 : α - ξ + ξ ∈ minorArcs N Y ε A := by rw [sub_add_cancel]; exact h
+        have hgv : g (α - ξ) = ‖secondPoly Y α‖ ^ 2 := by
+          simp only [hg, hψ, Set.indicator_of_mem h2, sub_add_cancel]
+        rw [Set.indicator_of_mem h, hgv, kern, ← hHdef]
+      · have h2 : ¬ (α - ξ + ξ ∈ minorArcs N Y ε A) := by rw [sub_add_cancel]; exact h
+        have hgv : g (α - ξ) = 0 := by
+          simp only [hg, hψ, Set.indicator_of_notMem h2]
+        rw [Set.indicator_of_notMem h, hgv, zero_mul]
+    rw [show (∫ α, (minorArcs N Y ε A).indicator
+            (fun α => ‖secondPoly Y α‖ ^ 2 * kern (Hs Y ε) (α - ξ) ^ 2) α)
+        = ∫ α, g (α - ξ) * (min H (1 / nnd (2 * (α - ξ)))) ^ 2 from by
+          congr 1
+          funext α
+          exact step2 α]
+    exact MeasureTheory.integral_sub_right_eq_self (fun t : ℝ => g t * (min H (1 / nnd (2 * t))) ^ 2) ξ
+  rw [heq]
+  exact hmain
 
 /-! ## Section 5, displays 14 to 20 -/
 theorem secondPoly_continuous (Y : ℝ) : Continuous (fun α => ‖secondPoly Y α‖ ^ 2) := by

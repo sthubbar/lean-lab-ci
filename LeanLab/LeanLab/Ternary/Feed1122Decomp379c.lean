@@ -154,8 +154,8 @@ theorem edge_sieve_upper (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
       ∀ c : ℕ, Nat.Coprime c (wheel x) →
         ∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
             Task361.harmanMajorant x n * (1 - edgeCutoff ε θ x n) ≤
-          C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+          C * ε * x ^ θ / ((wheel x).totient * Real.log x) :=
+  Task420.Task704.harman_edge_sieve_upper704 θ hθ hθ1
 
 /-- Proved leaf, MMS page 12 second paragraph, replacing g by one in the main term.
 The weight one minus g lives on two intervals of length eps x to the theta, and each
