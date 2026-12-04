@@ -94,6 +94,208 @@ theorem abel_deriv_moment_of_leaves :
   rw [integral_const_mul, hI] at hle
   linarith
 
+/-! ### Auxiliary lemmas for the differentiability of eta star -/
+
+/-- Eta two is at most four log two in absolute value. -/
+private theorem etaTwo_abs_le (t : ℝ) :
+    |LeanLab.Helfgott2013.EtaTwo.etaTwo t| ≤ 4 * Real.log 2 := by
+  have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  unfold LeanLab.Helfgott2013.EtaTwo.etaTwo
+  split_ifs with h
+  · have hmax : 0 ≤ max (Real.log 2 - |Real.log (2 * t)|) 0 := le_max_right _ _
+    rw [abs_of_nonneg (by positivity)]
+    have hle : max (Real.log 2 - |Real.log (2 * t)|) 0 ≤ Real.log 2 :=
+      max_le (by linarith [abs_nonneg (Real.log (2 * t))]) h2.le
+    linarith
+  · rw [abs_zero]; positivity
+
+/-- The Gaussian smoothing profile is differentiable. -/
+private theorem differentiable_phi :
+    Differentiable ℝ LeanLab.Helfgott2013.GaussianL2.phi := by
+  unfold LeanLab.Helfgott2013.GaussianL2.phi
+  fun_prop
+
+/-- Eta star is at most a multiple of `s ^ 2` near zero, restated here because the
+differentiability leaf precedes the statement in this file. -/
+private theorem starWeight_abs_le_sq_aux {s : ℝ} (hs : 0 ≤ s) :
+    |Task580.starWeight s| ≤ 64 * Real.log 2 ^ 2 * 49 ^ 2 * s ^ 2 := by
+  have h := Task420.etaStar_gaussian_bound (w := 49 * s) (by positivity)
+  have he : Real.exp (-(49 * s) ^ 2 / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by
+    have : 0 ≤ (49 * s) ^ 2 := sq_nonneg _
+    linarith)
+  change |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.eta2 LeanLab.HelfgottArcs.etaT2
+    (49 * s)| ≤ _
+  calc _ ≤ 64 * Real.log 2 ^ 2 * (49 * s) ^ 2 * Real.exp (-(49 * s) ^ 2 / 2) := h
+    _ ≤ 64 * Real.log 2 ^ 2 * (49 * s) ^ 2 * 1 := by gcongr
+    _ = _ := by ring
+
+/-- Eta star vanishes at nonpositive arguments. -/
+private theorem starWeight_eq_zero_of_nonpos {s : ℝ} (hs : s ≤ 0) :
+    Task580.starWeight s = 0 := by
+  have hdef : Task580.starWeight s = ∫ y in Set.Ioi (0 : ℝ),
+      LeanLab.HelfgottArcs.eta2 y * LeanLab.HelfgottArcs.etaT2 (49 * s / y) / y := rfl
+  rw [hdef]
+  refine setIntegral_eq_zero_of_forall_eq_zero (fun y hy => ?_)
+  have hy0 : 0 < y := hy
+  have hz : 49 * s / y ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by nlinarith) hy0.le
+  rw [LeanLab.HelfgottArcs.etaT2, if_neg (not_lt.mpr hz)]
+  ring
+
+/-- Eta star is differentiable at zero, where it vanishes on the left and is bounded by a
+multiple of `s ^ 2` on the right. -/
+private theorem starWeight_differentiableAt_zero : DifferentiableAt ℝ Task580.starWeight 0 := by
+  set K : ℝ := 64 * Real.log 2 ^ 2 * 49 ^ 2 with hK
+  have hK0 : 0 ≤ K := by rw [hK]; positivity
+  have hzero : Task580.starWeight 0 = 0 := starWeight_eq_zero_of_nonpos le_rfl
+  have hslope : ∀ᶠ s in 𝓝[≠] (0 : ℝ), ‖slope Task580.starWeight 0 s‖ ≤ K * ‖s‖ := by
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    rw [slope_def_field]
+    rcases lt_or_ge 0 s with hspos | hsnonpos
+    · have hb := starWeight_abs_le_sq_aux hspos.le
+      rw [hzero, sub_zero, sub_zero, Real.norm_eq_abs, abs_div, Real.norm_eq_abs,
+        abs_of_pos hspos, div_le_iff₀ hspos]
+      rw [hK]
+      calc |Task580.starWeight s| ≤ 64 * Real.log 2 ^ 2 * 49 ^ 2 * s ^ 2 := hb
+        _ = 64 * Real.log 2 ^ 2 * 49 ^ 2 * s * s := by ring
+    · have hz : Task580.starWeight s = 0 := starWeight_eq_zero_of_nonpos hsnonpos
+      rw [hz, hzero, sub_self, zero_div, norm_zero]
+      exact mul_nonneg hK0 (norm_nonneg s)
+  have hlim : Tendsto (fun s : ℝ => K * ‖s‖) (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+    have h : Tendsto (fun s : ℝ => K * ‖s‖) (𝓝 (0 : ℝ)) (𝓝 (K * ‖(0 : ℝ)‖)) :=
+      (continuous_const.mul continuous_norm).tendsto 0
+    simpa using h.mono_left nhdsWithin_le_nhds
+  exact (hasDerivAt_iff_tendsto_slope.mpr (squeeze_zero_norm' hslope hlim)).differentiableAt
+
+/-- Eta star is differentiable at every positive argument, by differentiation under the
+Mellin convolution integral on the compact support of eta two. -/
+private theorem starWeight_differentiableAt_of_pos {s₀ : ℝ} (hs₀ : 0 < s₀) :
+    DifferentiableAt ℝ Task580.starWeight s₀ := by
+  set W : ℝ → ℝ → ℝ := fun s t => LeanLab.Helfgott2013.EtaTwo.etaTwo t *
+    LeanLab.Helfgott2013.GaussianL2.phi (49 * s / t) / t with hW
+  set W' : ℝ → ℝ → ℝ := fun s t => LeanLab.Helfgott2013.EtaTwo.etaTwo t *
+    (deriv LeanLab.Helfgott2013.GaussianL2.phi (49 * s / t) * (49 / t)) / t with hW'
+  have hphi_cont : Continuous LeanLab.Helfgott2013.GaussianL2.phi := by
+    unfold LeanLab.Helfgott2013.GaussianL2.phi
+    fun_prop
+  have hphi_meas : Measurable LeanLab.Helfgott2013.GaussianL2.phi := hphi_cont.measurable
+  have heta_meas : Measurable LeanLab.Helfgott2013.EtaTwo.etaTwo := by
+    have h : Measurable (fun t : ℝ => 4 * max (Real.log 2 - |Real.log (2 * t)|) 0) := by
+      fun_prop
+    exact Measurable.ite measurableSet_Ioi h measurable_const
+  have hcd : ContDiff ℝ 2 LeanLab.Helfgott2013.GaussianL2.phi := by
+    unfold LeanLab.Helfgott2013.GaussianL2.phi
+    fun_prop
+  have hderiv_cont : Continuous (deriv LeanLab.Helfgott2013.GaussianL2.phi) :=
+    hcd.continuous_deriv (by norm_num)
+  have hderiv_meas : Measurable (deriv LeanLab.Helfgott2013.GaussianL2.phi) :=
+    hderiv_cont.measurable
+  -- eta star as a parameter integral on the support of eta two
+  have hstar : ∀ x : ℝ, 0 ≤ x → Task580.starWeight x = ∫ t in (1 / 4 : ℝ)..1, W x t := by
+    intro x hx
+    rw [show Task580.starWeight x = LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.eta2
+        LeanLab.HelfgottArcs.etaT2 (49 * x) from rfl,
+      Task420.etaStar_eq_mellin (mul_nonneg (by norm_num) hx)]
+    simp only [LeanLab.Helfgott2013.MellinL2.mellin, hW]
+  -- a uniform bound for the derivative of phi on the range of `49 * s / t`
+  set M : ℝ := 392 * s₀ with hM
+  obtain ⟨C, hC⟩ := (isCompact_Icc.image_of_continuousOn hderiv_cont.continuousOn.abs).bddAbove
+  have hCbound : ∀ z ∈ Set.Icc (0 : ℝ) M,
+      |deriv LeanLab.Helfgott2013.GaussianL2.phi z| ≤ C := by
+    intro z hz
+    exact hC ⟨z, hz, rfl⟩
+  have hCnn : 0 ≤ C := (abs_nonneg _).trans (hCbound 0 ⟨le_rfl, by rw [hM]; linarith⟩)
+  have hnbhd : Set.Ioo (0 : ℝ) (2 * s₀) ∈ 𝓝 s₀ :=
+    isOpen_Ioo.mem_nhds ⟨hs₀, by linarith⟩
+  have hmain := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (a := (1 / 4 : ℝ)) (b := 1) (μ := volume) (F := W) (F' := W') (x₀ := s₀)
+    (s := Set.Ioo (0 : ℝ) (2 * s₀)) (bound := fun t : ℝ => 4 * Real.log 2 * C * 49 / t ^ 2)
+    hnbhd
+    (Eventually.of_forall fun x => by
+      refine Measurable.aestronglyMeasurable ?_
+      simp only [hW]
+      exact (heta_meas.mul (hphi_meas.comp (measurable_const.div measurable_id))).div
+        measurable_id)
+    (by
+      have hI : ContinuousOn (W s₀) (Set.Icc (1 / 4 : ℝ) 1) := by
+        have hne : ∀ t ∈ Set.Icc (1 / 4 : ℝ) 1, t ≠ 0 := by
+          intro t ht
+          have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+          exact ht0.ne'
+        have hq : ContinuousOn (fun t : ℝ => 49 * s₀ / t) (Set.Icc (1 / 4 : ℝ) 1) :=
+          (continuousOn_const (c := 49 * s₀)).div continuousOn_id hne
+        have hPhi : ContinuousOn (fun t : ℝ => LeanLab.Helfgott2013.GaussianL2.phi (49 * s₀ / t))
+            (Set.Icc (1 / 4 : ℝ) 1) := hphi_cont.comp_continuousOn hq
+        have h := (LeanLab.Helfgott2013.EtaTwo.continuousOn_etaTwo.mul hPhi).div
+          continuousOn_id hne
+        refine ContinuousOn.congr h ?_
+        intro t ht
+        simp only [hW, Pi.mul_apply, Pi.div_apply, id_eq]
+      exact hI.intervalIntegrable_of_Icc (by norm_num))
+    (by
+      refine Measurable.aestronglyMeasurable ?_
+      simp only [hW']
+      exact (heta_meas.mul ((hderiv_meas.comp (measurable_const.div measurable_id)).mul
+        (measurable_const.div measurable_id))).div measurable_id)
+    (by
+      refine Eventually.of_forall fun t ht x hx => ?_
+      have hu : t ∈ Set.uIoc (1 / 4 : ℝ) 1 := ht
+      have htI : t ∈ Set.Ioc (1 / 4 : ℝ) 1 := by
+        rwa [Set.uIoc_of_le (by norm_num)] at hu
+      have ht0 : 0 < t := by linarith [htI.1]
+      have hx0 : 0 < x := hx.1
+      have hz0 : 0 ≤ 49 * x / t := div_nonneg (by positivity) ht0.le
+      have hzM : 49 * x / t ≤ M := by
+        rw [hM, div_le_iff₀ ht0]
+        nlinarith [hx.2, htI.1]
+      have hE : |LeanLab.Helfgott2013.EtaTwo.etaTwo t| ≤ 4 * Real.log 2 := etaTwo_abs_le t
+      have hP : |deriv LeanLab.Helfgott2013.GaussianL2.phi (49 * x / t)| ≤ C :=
+        hCbound _ ⟨hz0, hzM⟩
+      have h49 : 0 < 49 / t := by positivity
+      rw [Real.norm_eq_abs, hW']
+      have hsplit : |LeanLab.Helfgott2013.EtaTwo.etaTwo t *
+          (deriv LeanLab.Helfgott2013.GaussianL2.phi (49 * x / t) * (49 / t)) / t| =
+          |LeanLab.Helfgott2013.EtaTwo.etaTwo t| *
+            (|deriv LeanLab.Helfgott2013.GaussianL2.phi (49 * x / t)| * (49 / t)) / t := by
+        rw [abs_div, abs_mul, abs_mul, abs_of_pos h49, abs_of_pos ht0]
+      rw [hsplit, div_le_iff₀ ht0]
+      have hstep : |LeanLab.Helfgott2013.EtaTwo.etaTwo t| *
+          (|deriv LeanLab.Helfgott2013.GaussianL2.phi (49 * x / t)| * (49 / t)) ≤
+          (4 * Real.log 2) * (C * (49 / t)) :=
+        mul_le_mul hE (mul_le_mul hP le_rfl h49.le hCnn) (by positivity)
+          (by have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2); linarith)
+      have hrhs : (4 * Real.log 2 * C * 49 / t ^ 2) * t =
+          (4 * Real.log 2) * (C * (49 / t)) := by
+        field_simp
+      rw [hrhs]
+      exact hstep)
+    (by
+      have hcont : ContinuousOn (fun t : ℝ => 4 * Real.log 2 * C * 49 / t ^ 2)
+          (Set.Icc (1 / 4 : ℝ) 1) := by
+        have hne : ∀ t ∈ Set.Icc (1 / 4 : ℝ) 1, t ^ 2 ≠ 0 := by
+          intro t ht
+          have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+          positivity
+        exact continuousOn_const.div (continuousOn_id.pow 2) hne
+      exact hcont.intervalIntegrable_of_Icc (by norm_num))
+    (by
+      refine Eventually.of_forall fun t ht x hx => ?_
+      have hu : t ∈ Set.uIoc (1 / 4 : ℝ) 1 := ht
+      have htI : t ∈ Set.Ioc (1 / 4 : ℝ) 1 := by
+        rwa [Set.uIoc_of_le (by norm_num)] at hu
+      have ht0 : 0 < t := by linarith [htI.1]
+      have hinner : HasDerivAt (fun s : ℝ => 49 * s / t) (49 / t) x := by
+        simpa using ((hasDerivAt_id x).const_mul (49 : ℝ)).div_const t
+      have hphi : HasDerivAt LeanLab.Helfgott2013.GaussianL2.phi
+          (deriv LeanLab.Helfgott2013.GaussianL2.phi (49 * x / t)) (49 * x / t) :=
+        (differentiable_phi (49 * x / t)).hasDerivAt
+      have hcomp := hphi.comp x hinner
+      have hfin := (hcomp.const_mul (LeanLab.Helfgott2013.EtaTwo.etaTwo t)).div_const t
+      simpa only [hW, hW', Function.comp_apply] using hfin)
+  obtain ⟨-, hderiv⟩ := hmain
+  refine hderiv.differentiableAt.congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hs₀] with x hx
+  exact hstar x (le_of_lt hx)
+
 /-- LEAF: eta star is differentiable on the closed positive axis, the partial summation
 replacing Helfgott 1312.7748v2 page 59 eq 7.16, eta star from page 60 eq 7.20. MEDIUM.
 Differentiation under the Mellin convolution integral; eta two is supported on 1/4 to 1 and
@@ -101,7 +303,11 @@ the Gaussian phi is C1 on the line with bounded derivative, and eta star vanishe
 most 0 with an order two zero at 0. -/
 theorem starWeight_differentiableAt_nonneg :
     ∀ s : ℝ, 0 ≤ s → DifferentiableAt ℝ Task580.starWeight s := by
-  sorry
+  intro s hs
+  rcases lt_or_eq_of_le hs with h | h
+  · exact starWeight_differentiableAt_of_pos h
+  · rw [← h]
+    exact starWeight_differentiableAt_zero
 
 /-- eta star at s is at most 64 log 2 squared times 49 s squared, for s nonnegative. -/
 theorem starWeight_abs_le_sq {s : ℝ} (hs : 0 ≤ s) :
