@@ -156,7 +156,7 @@ theorem case3_large_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact Eq33RouteD.SplitB.leaf_case3_large_D A hA
 
 /-- PROVED from the three case leaves. P0088 page 11, display 42 for one dyadic
 block D at least one: the three cases of pages 11 and 12 cover every D. -/
