@@ -463,9 +463,2924 @@ theorem display_52 (q a : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : 2 ≤ x) :
   rw [Real.norm_eq_abs, abs_div, abs_of_pos hd, abs_sub_comm, abs_of_nonneg h0]
   exact div_le_div_of_nonneg_right (by linarith) hd.le
 
-/-- LEAF: EP2022 pp. 45 to 46, the simplification of the assembled bound to the form of
-Theorem 1, with Lemmas 11 and 32 and the value of `li 2`. MEDIUM, an inequality between
-explicit functions of `x ≥ q ≥ 3`. -/
+-- BEGIN fc support: prose helpers, cells and the assembly of `final_combination`.
+-- Added by the OMOS lomos 20261204T0244Z session (one leaf of this file).
+-- Everything here is `private` except the reclaimed `final_combination`.
+
+private theorem log_quarter_le (v : ℝ) (hv : 0 < v) : Real.log v ≤ v / 4 + 3863 / 10000 := by
+  have hv4 : 0 < v/4 := by linarith
+  have h1 : Real.log (v/4) ≤ v/4 - 1 := Real.log_le_sub_one_of_pos hv4
+  have h2 : Real.log v = Real.log 4 + Real.log (v/4) := by
+    rw [← Real.log_mul (by norm_num) (by linarith)]; ring_nf
+  have h3 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4:ℝ) = 2^2 by norm_num, Real.log_pow]; norm_num
+  have h4 : Real.log 2 ≤ 0.6931471808 := Real.log_two_lt_d9.le
+  linarith
+
+private theorem monoB_Y (Y Y' v : ℝ) (hY : 0 ≤ Y) (h : Y ≤ Y') (hv : 0 ≤ v) :
+    ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+      + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605))
+    ≤ ((51/400 * Y' + 571/100) * v^3 + (2841/250 * Y' + 7112/25) * v^2
+      + (1262/125 * Y'^2 + 5233/20 * Y' + 4913/2) * v + (10096/125 * Y'^2 + 43829/25 * Y' + 11605)) := by
+  have h2 : Y^2 ≤ Y'^2 := by nlinarith
+  gcongr <;> nlinarith
+
+private theorem monoB_v (Y v v' : ℝ) (hY : 0 ≤ Y) (hv : 0 ≤ v) (h : v ≤ v') :
+    ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+      + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605))
+    ≤ ((51/400 * Y + 571/100) * v'^3 + (2841/250 * Y + 7112/25) * v'^2
+      + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v' + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  gcongr <;> nlinarith
+
+private theorem monoP_A (v v' Y Y' : ℝ) (hv : 0 < v) (hY : 0 < Y) (hvv : v ≤ v') (hYY : Y ≤ Y') :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000
+        + 403/800 * Y * v + 1556789/2000000 * Y)
+    ≤ (59617/250 + 1443/1000 + 1377/500 * Y' + ((1809/100) * Y' + (2059/5)) + v'/8 + 3863/20000
+        + 403/800 * Y' * v' + 1556789/2000000 * Y') := by
+  gcongr <;> nlinarith
+
+private theorem monoP_B (v v' Y Y' : ℝ) (hv : 0 < v) (hY : 0 < Y) (hvv : v ≤ v') (hYY : Y ≤ Y') :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20))
+        + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y)
+    ≤ (59617/250 + 1443/1000 + 1377/500 * Y' + ((2681/1000) * Y'^2 + (1327/250) * Y' + (3019/20))
+        + v'/8 + 3863/20000 + 403/800 * Y' * v' + 1556789/2000000 * Y') := by
+  gcongr <;> nlinarith
+
+private theorem monoP_C (v v' Y Y' : ℝ) (hv : 0 < v) (hY : 0 < Y) (hvv : v ≤ v') (hYY : Y ≤ Y') :
+    (59617/250 + 1443/1000 + 1377/500 * Y
+        + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20))
+        + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y)
+    ≤ (59617/250 + 1443/1000 + 1377/500 * Y'
+        + ((10713/100000) * Y'^3 + (2071/2000) * Y'^2 + (1327/250) * Y' + (3019/20))
+        + v'/8 + 3863/20000 + 403/800 * Y' * v' + 1556789/2000000 * Y') := by
+  gcongr <;> nlinarith
+
+private theorem exp_big (v : ℝ) (hv : 52 ≤ v) : v^6/2949120 ≤ Real.exp (v/4) := by
+  have h := Real.sum_le_exp_of_nonneg (x := v/4) (by linarith) 7
+  have h6 : ((v/4)^6 / (Nat.factorial 6 : ℝ)) ≤ ∑ i ∈ Finset.range 7, ((v/4)^i / (Nat.factorial i : ℝ)) := by
+    refine Finset.single_le_sum (f := fun i => (v/4)^i/(Nat.factorial i : ℝ)) (by intro i _; positivity) ?_
+    exact Finset.mem_range.mpr (by norm_num)
+  have e : ((v/4)^6 / (Nat.factorial 6 : ℝ)) = v^6/2949120 := by
+    norm_num; ring
+  linarith
+
+private theorem fc_tail_A (v : ℝ) (hv : 52 ≤ v) :
+    (59617/250 + 1443/1000 + 1377/500 * (1294/100) + (((1809/100) * (1294/100) + (2059/5)))
+        + v/8 + 3863/20000
+        + 403/800 * (1294/100) * v + 1556789/2000000 * (1294/100)) * v^3
+      ≤ Real.exp (v/4) * ((571/100) * v^3) := by
+  have h6 : (52:ℝ)^6 ≤ v^6 := pow_le_pow_left₀ (by norm_num) hv 6
+  have hexp := exp_big v hv
+  have hv0 : (0:ℝ) < v := by linarith
+  have hP : (59617/250 + 1443/1000 + 1377/500 * (1294/100) + (((1809/100) * (1294/100) + (2059/5)))
+      + v/8 + 3863/20000
+      + 403/800 * (1294/100) * v + 1556789/2000000 * (1294/100)) ≤ (571/100) * v^6/2949120 := by
+    have e1 : (52:ℝ)^5 * v ≤ v^6 := by nlinarith [pow_le_pow_left₀ (by norm_num) hv 5, hv0]
+    nlinarith [h6, hv0, e1]
+  have hv3 : (0:ℝ) ≤ v^3 := by positivity
+  calc (59617/250 + 1443/1000 + 1377/500 * (1294/100) + (((1809/100) * (1294/100) + (2059/5)))
+        + v/8 + 3863/20000
+        + 403/800 * (1294/100) * v + 1556789/2000000 * (1294/100)) * v^3
+      ≤ ((571/100) * v^6/2949120) * v^3 := by
+        refine mul_le_mul hP (le_refl _) hv3 (by nlinarith [h6])
+    _ = (v^6/2949120) * ((571/100) * v^3) := by ring
+    _ ≤ Real.exp (v/4) * ((571/100) * v^3) := by
+        refine mul_le_mul hexp (le_refl _) (by positivity) (Real.exp_pos _).le
+
+private theorem fc_tail_B (v : ℝ) (hv : 52 ≤ v) :
+    (59617/250 + 1443/1000 + 1377/500 * v + ((2681/1000) * v^2 + (1327/250) * v + (3019/20))
+        + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3
+      ≤ Real.exp (v/4) * ((571/100) * v^3) := by
+  have h6 : (52:ℝ)^6 ≤ v^6 := pow_le_pow_left₀ (by norm_num) hv 6
+  have hexp := exp_big v hv
+  have hv0 : (0:ℝ) < v := by linarith
+  have hP : (59617/250 + 1443/1000 + 1377/500 * v + ((2681/1000) * v^2 + (1327/250) * v + (3019/20))
+      + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) ≤ (571/100) * v^6/2949120 := by
+    have h2 : (52:ℝ)^2 ≤ v^2 := pow_le_pow_left₀ (by norm_num) hv 2
+    have e1 : (52:ℝ)^5 * v ≤ v^6 := by nlinarith [pow_le_pow_left₀ (by norm_num) hv 5, hv0]
+    have e2 : (52:ℝ)^4 * v^2 ≤ v^6 := by nlinarith [h2, pow_le_pow_left₀ (by norm_num) hv 4, hv0]
+    nlinarith [h2, h6, hv0, e1, e2]
+  have hv3 : (0:ℝ) ≤ v^3 := by positivity
+  calc (59617/250 + 1443/1000 + 1377/500 * v + ((2681/1000) * v^2 + (1327/250) * v + (3019/20))
+        + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3
+      ≤ ((571/100) * v^6/2949120) * v^3 := by
+        refine mul_le_mul hP (le_refl _) hv3 (by nlinarith [h6])
+    _ = (v^6/2949120) * ((571/100) * v^3) := by ring
+    _ ≤ Real.exp (v/4) * ((571/100) * v^3) := by
+        refine mul_le_mul hexp (le_refl _) (by positivity) (Real.exp_pos _).le
+
+private theorem fc_tail_C (v : ℝ) (hv : 52 ≤ v) :
+    (59617/250 + 1443/1000 + 1377/500 * v
+        + ((10713/100000) * v^3 + (2071/2000) * v^2 + (1327/250) * v + (3019/20))
+        + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3
+      ≤ Real.exp (v/4) * ((571/100) * v^3) := by
+  have h6 : (52:ℝ)^6 ≤ v^6 := pow_le_pow_left₀ (by norm_num) hv 6
+  have hexp := exp_big v hv
+  have hv0 : (0:ℝ) < v := by linarith
+  have hP : (59617/250 + 1443/1000 + 1377/500 * v
+      + ((10713/100000) * v^3 + (2071/2000) * v^2 + (1327/250) * v + (3019/20))
+      + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) ≤ (571/100) * v^6/2949120 := by
+    have h2 : (52:ℝ)^2 ≤ v^2 := pow_le_pow_left₀ (by norm_num) hv 2
+    have h3 : (52:ℝ)^3 ≤ v^3 := pow_le_pow_left₀ (by norm_num) hv 3
+    have e1 : (52:ℝ)^5 * v ≤ v^6 := by nlinarith [pow_le_pow_left₀ (by norm_num) hv 5, hv0]
+    have e3 : (52:ℝ)^3 * v^3 ≤ v^6 := by nlinarith [h3, hv0]
+    nlinarith [h2, h3, h6, hv0, e1, e3]
+  have hv3 : (0:ℝ) ≤ v^3 := by positivity
+  calc (59617/250 + 1443/1000 + 1377/500 * v
+        + ((10713/100000) * v^3 + (2071/2000) * v^2 + (1327/250) * v + (3019/20))
+        + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3
+      ≤ ((571/100) * v^6/2949120) * v^3 := by
+        refine mul_le_mul hP (le_refl _) hv3 (by nlinarith [h6])
+    _ = (v^6/2949120) * ((571/100) * v^3) := by ring
+    _ ≤ Real.exp (v/4) * ((571/100) * v^3) := by
+        refine mul_le_mul hexp (le_refl _) (by positivity) (Real.exp_pos _).le
+
+
+private theorem expL0 : (((26264869/20000000)):ℝ) ≤ Real.exp (((109/100))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((109/100):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((109/100))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((26264869/20000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((109/100):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL1 : (((3374647/2500000)):ℝ) ≤ Real.exp (((6/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((6/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((6/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((3374647/2500000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((6/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL2 : (((3503599/2500000)):ℝ) ≤ Real.exp (((27/20))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((27/20):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((27/20))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((3503599/2500000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((27/20):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL3 : (((145499141/100000000)):ℝ) ≤ Real.exp (((3/2))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((3/2):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((3/2))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((145499141/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((3/2):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL4 : (((152959041/100000000)):ℝ) ≤ Real.exp (((17/10))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((17/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((17/10))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((152959041/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((17/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL5 : (((160801419/100000000)):ℝ) ≤ Real.exp (((19/10))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((19/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((19/10))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((160801419/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((19/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL6 : (((42261471/25000000)):ℝ) ≤ Real.exp (((21/10))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((21/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((21/10))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((42261471/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((21/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL7 : (((4555297/2500000)):ℝ) ≤ Real.exp (((12/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((12/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((12/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((4555297/2500000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((12/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL8 : (((196403297/100000000)):ℝ) ≤ Real.exp (((27/10))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((27/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((27/10))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((196403297/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((27/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL9 : (((211700001/100000000)):ℝ) ≤ Real.exp ((3)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((3:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((3)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((211700001/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((3:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL10 : (((57047019/25000000)):ℝ) ≤ Real.exp (((33/10))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((33/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((33/10))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((57047019/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((33/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL11 : (((245960311/100000000)):ℝ) ≤ Real.exp (((18/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((18/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((18/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((245960311/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((18/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL12 : (((135914091/50000000)):ℝ) ≤ Real.exp ((4)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((4:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((4)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((135914091/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((4:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL13 : (((150208301/50000000)):ℝ) ≤ Real.exp (((22/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((22/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((22/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((150208301/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((22/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL14 : (((83002923/25000000)):ℝ) ≤ Real.exp (((24/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((24/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((24/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((83002923/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((24/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL15 : (((183464833/50000000)):ℝ) ≤ Real.exp (((26/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((26/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((26/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((183464833/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((26/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL16 : (((101379999/25000000)):ℝ) ≤ Real.exp (((28/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((28/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((28/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((101379999/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((28/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL17 : (((448168907/100000000)):ℝ) ≤ Real.exp ((6)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((6:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((6)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((448168907/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((6:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL18 : (((247651621/50000000)):ℝ) ≤ Real.exp (((32/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((32/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((32/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((247651621/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((32/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL19 : (((547394739/100000000)):ℝ) ≤ Real.exp (((34/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((34/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((34/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((547394739/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((34/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL20 : (((302482373/50000000)):ℝ) ≤ Real.exp (((36/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((36/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((36/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((302482373/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((36/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL21 : (((167147361/25000000)):ℝ) ≤ Real.exp (((38/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((38/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((38/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((167147361/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((38/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL22 : (((738905609/100000000)):ℝ) ≤ Real.exp ((8)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((8:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((8)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((738905609/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((8:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL23 : (((209322437/25000000)):ℝ) ≤ Real.exp (((17/2))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((17/2):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((17/2))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((209322437/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((17/2):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL24 : (((948773583/100000000)):ℝ) ≤ Real.exp ((9)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((9:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((9)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((948773583/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((9:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL25 : (((537550659/50000000)):ℝ) ≤ Real.exp (((19/2))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((19/2):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((19/2))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((537550659/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((19/2):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL26 : (((624544763/50000000)):ℝ) ≤ Real.exp (((101/10))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((101/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((101/10))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((624544763/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((101/10):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL27 : (((176925483/12500000)):ℝ) ≤ Real.exp (((53/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((53/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((53/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((176925483/12500000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((53/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL28 : (((1644464677/100000000)):ℝ) ≤ Real.exp (((56/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((56/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((56/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((1644464677/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((56/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL29 : (((502138423/25000000)):ℝ) ≤ Real.exp ((12)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((12:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((12)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((502138423/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((12:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL30 : (((2453253019/100000000)):ℝ) ≤ Real.exp (((64/5))/4) := by
+  have h : (∑ i ∈ Finset.range 25, ((((64/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp (((64/5))/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((2453253019/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, ((((64/5):ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL31 : (((2579033991/100000000)):ℝ) ≤ Real.exp ((13)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((13:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((13)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((2579033991/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((13:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL32 : (((662309039/20000000)):ℝ) ≤ Real.exp ((14)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((14:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((14)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((662309039/20000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((14:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL33 : (((5459815003/100000000)):ℝ) ≤ Real.exp ((16)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((16:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((16)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((5459815003/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((16:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL34 : (((9001713129/100000000)):ℝ) ≤ Real.exp ((18)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((18:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((18)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((9001713129/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((18:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL35 : (((19056626837/100000000)):ℝ) ≤ Real.exp ((21)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((21:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((21)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((19056626837/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((21:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL36 : (((40342879111/100000000)):ℝ) ≤ Real.exp ((24)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((24:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((24)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((40342879111/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((24:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL37 : (((109663304067/100000000)):ℝ) ≤ Real.exp ((28)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((28:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((28)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((109663304067/100000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((28:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL38 : (((122868812493/25000000)):ℝ) ≤ Real.exp ((34)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((34:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((34)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((122868812493/25000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((34:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem expL39 : (((1815594769699/50000000)):ℝ) ≤ Real.exp ((42)/4) := by
+  have h : (∑ i ∈ Finset.range 25, (((42:ℝ))/4) ^ i / (Nat.factorial i : ℝ)) ≤ Real.exp ((42)/4) :=
+    Real.sum_le_exp_of_nonneg (by norm_num) 25
+  have h2 : (((1815594769699/50000000)):ℝ) ≤ ∑ i ∈ Finset.range 25, (((42:ℝ))/4) ^ i / (Nat.factorial i : ℝ) := by
+    norm_num [Finset.sum_range_succ]
+  linarith
+
+private theorem cellA_0_0 (v Y : ℝ) (hv1 : (109/100) ≤ v) (hv2 : v ≤ (6/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (6/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((26264869/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL0 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (6/5) + ((1809/100) * (6/5) + (2059/5)) + (6/5)/8 + 3863/20000 + 403/800 * (6/5) * (6/5) + 1556789/2000000 * (6/5)) * (6/5)^3 ≤ ((26264869/20000000):ℝ) * ((51/400 * (109/100) + 571/100) * (109/100)^3 + (2841/250 * (109/100) + 7112/25) * (109/100)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (109/100) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (6/5) + ((1809/100) * (6/5) + (2059/5)) + (6/5)/8 + 3863/20000 + 403/800 * (6/5) * (6/5) + 1556789/2000000 * (6/5)) := monoP_A v (6/5) Y (6/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (109/100)^3 + (2841/250 * (109/100) + 7112/25) * (109/100)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (109/100) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (109/100) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (109/100) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (6/5) + ((1809/100) * (6/5) + (2059/5)) + (6/5)/8 + 3863/20000 + 403/800 * (6/5) * (6/5) + 1556789/2000000 * (6/5)) * (6/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_1_0 (v Y : ℝ) (hv1 : (6/5) ≤ v) (hv2 : v ≤ (27/20))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (27/20)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((3374647/2500000):ℝ) ≤ Real.exp (v/4) := le_trans expL1 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (27/20) + ((1809/100) * (27/20) + (2059/5)) + (27/20)/8 + 3863/20000 + 403/800 * (27/20) * (27/20) + 1556789/2000000 * (27/20)) * (27/20)^3 ≤ ((3374647/2500000):ℝ) * ((51/400 * (109/100) + 571/100) * (6/5)^3 + (2841/250 * (109/100) + 7112/25) * (6/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (6/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (27/20) + ((1809/100) * (27/20) + (2059/5)) + (27/20)/8 + 3863/20000 + 403/800 * (27/20) * (27/20) + 1556789/2000000 * (27/20)) := monoP_A v (27/20) Y (27/20) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (6/5)^3 + (2841/250 * (109/100) + 7112/25) * (6/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (6/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (6/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (6/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (27/20) + ((1809/100) * (27/20) + (2059/5)) + (27/20)/8 + 3863/20000 + 403/800 * (27/20) * (27/20) + 1556789/2000000 * (27/20)) * (27/20)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_2_0 (v Y : ℝ) (hv1 : (27/20) ≤ v) (hv2 : v ≤ (3/2))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (3/2)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((3503599/2500000):ℝ) ≤ Real.exp (v/4) := le_trans expL2 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (3/2) + ((1809/100) * (3/2) + (2059/5)) + (3/2)/8 + 3863/20000 + 403/800 * (3/2) * (3/2) + 1556789/2000000 * (3/2)) * (3/2)^3 ≤ ((3503599/2500000):ℝ) * ((51/400 * (109/100) + 571/100) * (27/20)^3 + (2841/250 * (109/100) + 7112/25) * (27/20)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/20) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (3/2) + ((1809/100) * (3/2) + (2059/5)) + (3/2)/8 + 3863/20000 + 403/800 * (3/2) * (3/2) + 1556789/2000000 * (3/2)) := monoP_A v (3/2) Y (3/2) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (27/20)^3 + (2841/250 * (109/100) + 7112/25) * (27/20)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/20) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (27/20) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (27/20) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (3/2) + ((1809/100) * (3/2) + (2059/5)) + (3/2)/8 + 3863/20000 + 403/800 * (3/2) * (3/2) + 1556789/2000000 * (3/2)) * (3/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_3_0 (v Y : ℝ) (hv1 : (3/2) ≤ v) (hv2 : v ≤ (17/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (17/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((145499141/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL3 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (17/10) + ((1809/100) * (17/10) + (2059/5)) + (17/10)/8 + 3863/20000 + 403/800 * (17/10) * (17/10) + 1556789/2000000 * (17/10)) * (17/10)^3 ≤ ((145499141/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (3/2)^3 + (2841/250 * (109/100) + 7112/25) * (3/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (3/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (17/10) + ((1809/100) * (17/10) + (2059/5)) + (17/10)/8 + 3863/20000 + 403/800 * (17/10) * (17/10) + 1556789/2000000 * (17/10)) := monoP_A v (17/10) Y (17/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (3/2)^3 + (2841/250 * (109/100) + 7112/25) * (3/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (3/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (3/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (3/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (17/10) + ((1809/100) * (17/10) + (2059/5)) + (17/10)/8 + 3863/20000 + 403/800 * (17/10) * (17/10) + 1556789/2000000 * (17/10)) * (17/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_4_0 (v Y : ℝ) (hv1 : (17/10) ≤ v) (hv2 : v ≤ (19/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (19/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((152959041/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL4 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (19/10) + ((1809/100) * (19/10) + (2059/5)) + (19/10)/8 + 3863/20000 + 403/800 * (19/10) * (19/10) + 1556789/2000000 * (19/10)) * (19/10)^3 ≤ ((152959041/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (17/10)^3 + (2841/250 * (109/100) + 7112/25) * (17/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (19/10) + ((1809/100) * (19/10) + (2059/5)) + (19/10)/8 + 3863/20000 + 403/800 * (19/10) * (19/10) + 1556789/2000000 * (19/10)) := monoP_A v (19/10) Y (19/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (17/10)^3 + (2841/250 * (109/100) + 7112/25) * (17/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (17/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (19/10) + ((1809/100) * (19/10) + (2059/5)) + (19/10)/8 + 3863/20000 + 403/800 * (19/10) * (19/10) + 1556789/2000000 * (19/10)) * (19/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_5_0 (v Y : ℝ) (hv1 : (19/10) ≤ v) (hv2 : v ≤ (21/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (21/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((160801419/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL5 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (21/10) + ((1809/100) * (21/10) + (2059/5)) + (21/10)/8 + 3863/20000 + 403/800 * (21/10) * (21/10) + 1556789/2000000 * (21/10)) * (21/10)^3 ≤ ((160801419/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (19/10)^3 + (2841/250 * (109/100) + 7112/25) * (19/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (21/10) + ((1809/100) * (21/10) + (2059/5)) + (21/10)/8 + 3863/20000 + 403/800 * (21/10) * (21/10) + 1556789/2000000 * (21/10)) := monoP_A v (21/10) Y (21/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (19/10)^3 + (2841/250 * (109/100) + 7112/25) * (19/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (19/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (21/10) + ((1809/100) * (21/10) + (2059/5)) + (21/10)/8 + 3863/20000 + 403/800 * (21/10) * (21/10) + 1556789/2000000 * (21/10)) * (21/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_6_0 (v Y : ℝ) (hv1 : (21/10) ≤ v) (hv2 : v ≤ (12/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (12/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((42261471/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL6 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (12/5) + ((1809/100) * (12/5) + (2059/5)) + (12/5)/8 + 3863/20000 + 403/800 * (12/5) * (12/5) + 1556789/2000000 * (12/5)) * (12/5)^3 ≤ ((42261471/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (21/10)^3 + (2841/250 * (109/100) + 7112/25) * (21/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (21/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (12/5) + ((1809/100) * (12/5) + (2059/5)) + (12/5)/8 + 3863/20000 + 403/800 * (12/5) * (12/5) + 1556789/2000000 * (12/5)) := monoP_A v (12/5) Y (12/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (21/10)^3 + (2841/250 * (109/100) + 7112/25) * (21/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (21/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (21/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (21/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (12/5) + ((1809/100) * (12/5) + (2059/5)) + (12/5)/8 + 3863/20000 + 403/800 * (12/5) * (12/5) + 1556789/2000000 * (12/5)) * (12/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_7_0 (v Y : ℝ) (hv1 : (12/5) ≤ v) (hv2 : v ≤ (27/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (27/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((4555297/2500000):ℝ) ≤ Real.exp (v/4) := le_trans expL7 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (27/10) + ((1809/100) * (27/10) + (2059/5)) + (27/10)/8 + 3863/20000 + 403/800 * (27/10) * (27/10) + 1556789/2000000 * (27/10)) * (27/10)^3 ≤ ((4555297/2500000):ℝ) * ((51/400 * (109/100) + 571/100) * (12/5)^3 + (2841/250 * (109/100) + 7112/25) * (12/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (12/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (27/10) + ((1809/100) * (27/10) + (2059/5)) + (27/10)/8 + 3863/20000 + 403/800 * (27/10) * (27/10) + 1556789/2000000 * (27/10)) := monoP_A v (27/10) Y (27/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (12/5)^3 + (2841/250 * (109/100) + 7112/25) * (12/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (12/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (12/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (12/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (27/10) + ((1809/100) * (27/10) + (2059/5)) + (27/10)/8 + 3863/20000 + 403/800 * (27/10) * (27/10) + 1556789/2000000 * (27/10)) * (27/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_8_0 (v Y : ℝ) (hv1 : (27/10) ≤ v) (hv2 : v ≤ 3)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 3) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((196403297/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL8 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 3 + ((1809/100) * 3 + (2059/5)) + 3/8 + 3863/20000 + 403/800 * 3 * 3 + 1556789/2000000 * 3) * 3^3 ≤ ((196403297/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (27/10)^3 + (2841/250 * (109/100) + 7112/25) * (27/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 3 + ((1809/100) * 3 + (2059/5)) + 3/8 + 3863/20000 + 403/800 * 3 * 3 + 1556789/2000000 * 3) := monoP_A v 3 Y 3 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (27/10)^3 + (2841/250 * (109/100) + 7112/25) * (27/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (27/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (27/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 3 + ((1809/100) * 3 + (2059/5)) + 3/8 + 3863/20000 + 403/800 * 3 * 3 + 1556789/2000000 * 3) * 3^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_9_0 (v Y : ℝ) (hv1 : 3 ≤ v) (hv2 : v ≤ (33/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (33/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((211700001/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL9 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (33/10) + ((1809/100) * (33/10) + (2059/5)) + (33/10)/8 + 3863/20000 + 403/800 * (33/10) * (33/10) + 1556789/2000000 * (33/10)) * (33/10)^3 ≤ ((211700001/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 3^3 + (2841/250 * (109/100) + 7112/25) * 3^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 3 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (33/10) + ((1809/100) * (33/10) + (2059/5)) + (33/10)/8 + 3863/20000 + 403/800 * (33/10) * (33/10) + 1556789/2000000 * (33/10)) := monoP_A v (33/10) Y (33/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 3^3 + (2841/250 * (109/100) + 7112/25) * 3^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 3 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 3 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 3 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (33/10) + ((1809/100) * (33/10) + (2059/5)) + (33/10)/8 + 3863/20000 + 403/800 * (33/10) * (33/10) + 1556789/2000000 * (33/10)) * (33/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_10_0 (v Y : ℝ) (hv1 : (33/10) ≤ v) (hv2 : v ≤ (18/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (18/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((57047019/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL10 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (18/5) + ((1809/100) * (18/5) + (2059/5)) + (18/5)/8 + 3863/20000 + 403/800 * (18/5) * (18/5) + 1556789/2000000 * (18/5)) * (18/5)^3 ≤ ((57047019/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (33/10)^3 + (2841/250 * (109/100) + 7112/25) * (33/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (33/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (18/5) + ((1809/100) * (18/5) + (2059/5)) + (18/5)/8 + 3863/20000 + 403/800 * (18/5) * (18/5) + 1556789/2000000 * (18/5)) := monoP_A v (18/5) Y (18/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (33/10)^3 + (2841/250 * (109/100) + 7112/25) * (33/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (33/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (33/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (33/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (18/5) + ((1809/100) * (18/5) + (2059/5)) + (18/5)/8 + 3863/20000 + 403/800 * (18/5) * (18/5) + 1556789/2000000 * (18/5)) * (18/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_11_0 (v Y : ℝ) (hv1 : (18/5) ≤ v) (hv2 : v ≤ 4)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 4) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((245960311/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL11 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 4 + ((1809/100) * 4 + (2059/5)) + 4/8 + 3863/20000 + 403/800 * 4 * 4 + 1556789/2000000 * 4) * 4^3 ≤ ((245960311/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (18/5)^3 + (2841/250 * (109/100) + 7112/25) * (18/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (18/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 4 + ((1809/100) * 4 + (2059/5)) + 4/8 + 3863/20000 + 403/800 * 4 * 4 + 1556789/2000000 * 4) := monoP_A v 4 Y 4 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (18/5)^3 + (2841/250 * (109/100) + 7112/25) * (18/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (18/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (18/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (18/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 4 + ((1809/100) * 4 + (2059/5)) + 4/8 + 3863/20000 + 403/800 * 4 * 4 + 1556789/2000000 * 4) * 4^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_12_0 (v Y : ℝ) (hv1 : 4 ≤ v) (hv2 : v ≤ (22/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (22/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((135914091/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL12 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (22/5) + ((1809/100) * (22/5) + (2059/5)) + (22/5)/8 + 3863/20000 + 403/800 * (22/5) * (22/5) + 1556789/2000000 * (22/5)) * (22/5)^3 ≤ ((135914091/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * 4^3 + (2841/250 * (109/100) + 7112/25) * 4^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 4 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (22/5) + ((1809/100) * (22/5) + (2059/5)) + (22/5)/8 + 3863/20000 + 403/800 * (22/5) * (22/5) + 1556789/2000000 * (22/5)) := monoP_A v (22/5) Y (22/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 4^3 + (2841/250 * (109/100) + 7112/25) * 4^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 4 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 4 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 4 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (22/5) + ((1809/100) * (22/5) + (2059/5)) + (22/5)/8 + 3863/20000 + 403/800 * (22/5) * (22/5) + 1556789/2000000 * (22/5)) * (22/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_13_0 (v Y : ℝ) (hv1 : (22/5) ≤ v) (hv2 : v ≤ (24/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (24/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((150208301/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL13 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (24/5) + ((1809/100) * (24/5) + (2059/5)) + (24/5)/8 + 3863/20000 + 403/800 * (24/5) * (24/5) + 1556789/2000000 * (24/5)) * (24/5)^3 ≤ ((150208301/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (22/5)^3 + (2841/250 * (109/100) + 7112/25) * (22/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (22/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (24/5) + ((1809/100) * (24/5) + (2059/5)) + (24/5)/8 + 3863/20000 + 403/800 * (24/5) * (24/5) + 1556789/2000000 * (24/5)) := monoP_A v (24/5) Y (24/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (22/5)^3 + (2841/250 * (109/100) + 7112/25) * (22/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (22/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (22/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (22/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (24/5) + ((1809/100) * (24/5) + (2059/5)) + (24/5)/8 + 3863/20000 + 403/800 * (24/5) * (24/5) + 1556789/2000000 * (24/5)) * (24/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_14_0 (v Y : ℝ) (hv1 : (24/5) ≤ v) (hv2 : v ≤ (26/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (26/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((83002923/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL14 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (26/5) + ((1809/100) * (26/5) + (2059/5)) + (26/5)/8 + 3863/20000 + 403/800 * (26/5) * (26/5) + 1556789/2000000 * (26/5)) * (26/5)^3 ≤ ((83002923/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (24/5)^3 + (2841/250 * (109/100) + 7112/25) * (24/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (24/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (26/5) + ((1809/100) * (26/5) + (2059/5)) + (26/5)/8 + 3863/20000 + 403/800 * (26/5) * (26/5) + 1556789/2000000 * (26/5)) := monoP_A v (26/5) Y (26/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (24/5)^3 + (2841/250 * (109/100) + 7112/25) * (24/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (24/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (24/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (24/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (26/5) + ((1809/100) * (26/5) + (2059/5)) + (26/5)/8 + 3863/20000 + 403/800 * (26/5) * (26/5) + 1556789/2000000 * (26/5)) * (26/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_15_0 (v Y : ℝ) (hv1 : (26/5) ≤ v) (hv2 : v ≤ (28/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (669/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((183464833/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL15 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (669/200) + ((1809/100) * (669/200) + (2059/5)) + (28/5)/8 + 3863/20000 + 403/800 * (669/200) * (28/5) + 1556789/2000000 * (669/200)) * (28/5)^3 ≤ ((183464833/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (26/5)^3 + (2841/250 * (109/100) + 7112/25) * (26/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (26/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (669/200) + ((1809/100) * (669/200) + (2059/5)) + (28/5)/8 + 3863/20000 + 403/800 * (669/200) * (28/5) + 1556789/2000000 * (669/200)) := monoP_A v (28/5) Y (669/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (26/5)^3 + (2841/250 * (109/100) + 7112/25) * (26/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (26/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (26/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (26/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (669/200) + ((1809/100) * (669/200) + (2059/5)) + (28/5)/8 + 3863/20000 + 403/800 * (669/200) * (28/5) + 1556789/2000000 * (669/200)) * (28/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_15_1 (v Y : ℝ) (hv1 : (26/5) ≤ v) (hv2 : v ≤ (28/5))
+    (hY1 : (669/200) ≤ Y) (hY2 : Y ≤ (28/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((183464833/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL15 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (28/5) + ((1809/100) * (28/5) + (2059/5)) + (28/5)/8 + 3863/20000 + 403/800 * (28/5) * (28/5) + 1556789/2000000 * (28/5)) * (28/5)^3 ≤ ((183464833/50000000):ℝ) * ((51/400 * (669/200) + 571/100) * (26/5)^3 + (2841/250 * (669/200) + 7112/25) * (26/5)^2 + (1262/125 * (669/200)^2 + 5233/20 * (669/200) + 4913/2) * (26/5) + (10096/125 * (669/200)^2 + 43829/25 * (669/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (28/5) + ((1809/100) * (28/5) + (2059/5)) + (28/5)/8 + 3863/20000 + 403/800 * (28/5) * (28/5) + 1556789/2000000 * (28/5)) := monoP_A v (28/5) Y (28/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (669/200) + 571/100) * (26/5)^3 + (2841/250 * (669/200) + 7112/25) * (26/5)^2 + (1262/125 * (669/200)^2 + 5233/20 * (669/200) + 4913/2) * (26/5) + (10096/125 * (669/200)^2 + 43829/25 * (669/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (669/200) Y (26/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (26/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (28/5) + ((1809/100) * (28/5) + (2059/5)) + (28/5)/8 + 3863/20000 + 403/800 * (28/5) * (28/5) + 1556789/2000000 * (28/5)) * (28/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_16_0 (v Y : ℝ) (hv1 : (28/5) ≤ v) (hv2 : v ≤ 6)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (927/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((101379999/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL16 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (927/400) + ((1809/100) * (927/400) + (2059/5)) + 6/8 + 3863/20000 + 403/800 * (927/400) * 6 + 1556789/2000000 * (927/400)) * 6^3 ≤ ((101379999/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (28/5)^3 + (2841/250 * (109/100) + 7112/25) * (28/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (28/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (927/400) + ((1809/100) * (927/400) + (2059/5)) + 6/8 + 3863/20000 + 403/800 * (927/400) * 6 + 1556789/2000000 * (927/400)) := monoP_A v 6 Y (927/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (28/5)^3 + (2841/250 * (109/100) + 7112/25) * (28/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (28/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (28/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (28/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (927/400) + ((1809/100) * (927/400) + (2059/5)) + 6/8 + 3863/20000 + 403/800 * (927/400) * 6 + 1556789/2000000 * (927/400)) * 6^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_16_1 (v Y : ℝ) (hv1 : (28/5) ≤ v) (hv2 : v ≤ 6)
+    (hY1 : (927/400) ≤ Y) (hY2 : Y ≤ (709/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((101379999/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL16 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (709/200) + ((1809/100) * (709/200) + (2059/5)) + 6/8 + 3863/20000 + 403/800 * (709/200) * 6 + 1556789/2000000 * (709/200)) * 6^3 ≤ ((101379999/25000000):ℝ) * ((51/400 * (927/400) + 571/100) * (28/5)^3 + (2841/250 * (927/400) + 7112/25) * (28/5)^2 + (1262/125 * (927/400)^2 + 5233/20 * (927/400) + 4913/2) * (28/5) + (10096/125 * (927/400)^2 + 43829/25 * (927/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (709/200) + ((1809/100) * (709/200) + (2059/5)) + 6/8 + 3863/20000 + 403/800 * (709/200) * 6 + 1556789/2000000 * (709/200)) := monoP_A v 6 Y (709/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (927/400) + 571/100) * (28/5)^3 + (2841/250 * (927/400) + 7112/25) * (28/5)^2 + (1262/125 * (927/400)^2 + 5233/20 * (927/400) + 4913/2) * (28/5) + (10096/125 * (927/400)^2 + 43829/25 * (927/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (927/400) Y (28/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (28/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (709/200) + ((1809/100) * (709/200) + (2059/5)) + 6/8 + 3863/20000 + 403/800 * (709/200) * 6 + 1556789/2000000 * (709/200)) * 6^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_16_2 (v Y : ℝ) (hv1 : (28/5) ≤ v) (hv2 : v ≤ 6)
+    (hY1 : (709/200) ≤ Y) (hY2 : Y ≤ 6) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((101379999/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL16 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 6 + ((1809/100) * 6 + (2059/5)) + 6/8 + 3863/20000 + 403/800 * 6 * 6 + 1556789/2000000 * 6) * 6^3 ≤ ((101379999/25000000):ℝ) * ((51/400 * (709/200) + 571/100) * (28/5)^3 + (2841/250 * (709/200) + 7112/25) * (28/5)^2 + (1262/125 * (709/200)^2 + 5233/20 * (709/200) + 4913/2) * (28/5) + (10096/125 * (709/200)^2 + 43829/25 * (709/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 6 + ((1809/100) * 6 + (2059/5)) + 6/8 + 3863/20000 + 403/800 * 6 * 6 + 1556789/2000000 * 6) := monoP_A v 6 Y 6 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (709/200) + 571/100) * (28/5)^3 + (2841/250 * (709/200) + 7112/25) * (28/5)^2 + (1262/125 * (709/200)^2 + 5233/20 * (709/200) + 4913/2) * (28/5) + (10096/125 * (709/200)^2 + 43829/25 * (709/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (709/200) Y (28/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (28/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 6 + ((1809/100) * 6 + (2059/5)) + 6/8 + 3863/20000 + 403/800 * 6 * 6 + 1556789/2000000 * 6) * 6^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_17_0 (v Y : ℝ) (hv1 : 6 ≤ v) (hv2 : v ≤ (32/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1403/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((448168907/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL17 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1403/800) + ((1809/100) * (1403/800) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (1403/800) * (32/5) + 1556789/2000000 * (1403/800)) * (32/5)^3 ≤ ((448168907/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 6^3 + (2841/250 * (109/100) + 7112/25) * 6^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 6 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1403/800) + ((1809/100) * (1403/800) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (1403/800) * (32/5) + 1556789/2000000 * (1403/800)) := monoP_A v (32/5) Y (1403/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 6^3 + (2841/250 * (109/100) + 7112/25) * 6^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 6 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 6 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 6 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1403/800) + ((1809/100) * (1403/800) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (1403/800) * (32/5) + 1556789/2000000 * (1403/800)) * (32/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_17_1 (v Y : ℝ) (hv1 : 6 ≤ v) (hv2 : v ≤ (32/5))
+    (hY1 : (1403/800) ≤ Y) (hY2 : Y ≤ (967/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((448168907/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL17 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (967/400) + ((1809/100) * (967/400) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (967/400) * (32/5) + 1556789/2000000 * (967/400)) * (32/5)^3 ≤ ((448168907/100000000):ℝ) * ((51/400 * (1403/800) + 571/100) * 6^3 + (2841/250 * (1403/800) + 7112/25) * 6^2 + (1262/125 * (1403/800)^2 + 5233/20 * (1403/800) + 4913/2) * 6 + (10096/125 * (1403/800)^2 + 43829/25 * (1403/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (967/400) + ((1809/100) * (967/400) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (967/400) * (32/5) + 1556789/2000000 * (967/400)) := monoP_A v (32/5) Y (967/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1403/800) + 571/100) * 6^3 + (2841/250 * (1403/800) + 7112/25) * 6^2 + (1262/125 * (1403/800)^2 + 5233/20 * (1403/800) + 4913/2) * 6 + (10096/125 * (1403/800)^2 + 43829/25 * (1403/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1403/800) Y 6 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 6 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (967/400) + ((1809/100) * (967/400) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (967/400) * (32/5) + 1556789/2000000 * (967/400)) * (32/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_17_2 (v Y : ℝ) (hv1 : 6 ≤ v) (hv2 : v ≤ (32/5))
+    (hY1 : (967/400) ≤ Y) (hY2 : Y ≤ (749/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((448168907/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL17 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (749/200) + ((1809/100) * (749/200) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (749/200) * (32/5) + 1556789/2000000 * (749/200)) * (32/5)^3 ≤ ((448168907/100000000):ℝ) * ((51/400 * (967/400) + 571/100) * 6^3 + (2841/250 * (967/400) + 7112/25) * 6^2 + (1262/125 * (967/400)^2 + 5233/20 * (967/400) + 4913/2) * 6 + (10096/125 * (967/400)^2 + 43829/25 * (967/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (749/200) + ((1809/100) * (749/200) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (749/200) * (32/5) + 1556789/2000000 * (749/200)) := monoP_A v (32/5) Y (749/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (967/400) + 571/100) * 6^3 + (2841/250 * (967/400) + 7112/25) * 6^2 + (1262/125 * (967/400)^2 + 5233/20 * (967/400) + 4913/2) * 6 + (10096/125 * (967/400)^2 + 43829/25 * (967/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (967/400) Y 6 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 6 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (749/200) + ((1809/100) * (749/200) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (749/200) * (32/5) + 1556789/2000000 * (749/200)) * (32/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_17_3 (v Y : ℝ) (hv1 : 6 ≤ v) (hv2 : v ≤ (32/5))
+    (hY1 : (749/200) ≤ Y) (hY2 : Y ≤ (32/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((448168907/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL17 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (32/5) + ((1809/100) * (32/5) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (32/5) * (32/5) + 1556789/2000000 * (32/5)) * (32/5)^3 ≤ ((448168907/100000000):ℝ) * ((51/400 * (749/200) + 571/100) * 6^3 + (2841/250 * (749/200) + 7112/25) * 6^2 + (1262/125 * (749/200)^2 + 5233/20 * (749/200) + 4913/2) * 6 + (10096/125 * (749/200)^2 + 43829/25 * (749/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (32/5) + ((1809/100) * (32/5) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (32/5) * (32/5) + 1556789/2000000 * (32/5)) := monoP_A v (32/5) Y (32/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (749/200) + 571/100) * 6^3 + (2841/250 * (749/200) + 7112/25) * 6^2 + (1262/125 * (749/200)^2 + 5233/20 * (749/200) + 4913/2) * 6 + (10096/125 * (749/200)^2 + 43829/25 * (749/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (749/200) Y 6 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 6 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (32/5) + ((1809/100) * (32/5) + (2059/5)) + (32/5)/8 + 3863/20000 + 403/800 * (32/5) * (32/5) + 1556789/2000000 * (32/5)) * (32/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_18_0 (v Y : ℝ) (hv1 : (32/5) ≤ v) (hv2 : v ≤ (34/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1443/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((247651621/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL18 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1443/800) + ((1809/100) * (1443/800) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (1443/800) * (34/5) + 1556789/2000000 * (1443/800)) * (34/5)^3 ≤ ((247651621/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (32/5)^3 + (2841/250 * (109/100) + 7112/25) * (32/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (32/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1443/800) + ((1809/100) * (1443/800) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (1443/800) * (34/5) + 1556789/2000000 * (1443/800)) := monoP_A v (34/5) Y (1443/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (32/5)^3 + (2841/250 * (109/100) + 7112/25) * (32/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (32/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (32/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (32/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1443/800) + ((1809/100) * (1443/800) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (1443/800) * (34/5) + 1556789/2000000 * (1443/800)) * (34/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_18_1 (v Y : ℝ) (hv1 : (32/5) ≤ v) (hv2 : v ≤ (34/5))
+    (hY1 : (1443/800) ≤ Y) (hY2 : Y ≤ (1007/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((247651621/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL18 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1007/400) + ((1809/100) * (1007/400) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (1007/400) * (34/5) + 1556789/2000000 * (1007/400)) * (34/5)^3 ≤ ((247651621/50000000):ℝ) * ((51/400 * (1443/800) + 571/100) * (32/5)^3 + (2841/250 * (1443/800) + 7112/25) * (32/5)^2 + (1262/125 * (1443/800)^2 + 5233/20 * (1443/800) + 4913/2) * (32/5) + (10096/125 * (1443/800)^2 + 43829/25 * (1443/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1007/400) + ((1809/100) * (1007/400) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (1007/400) * (34/5) + 1556789/2000000 * (1007/400)) := monoP_A v (34/5) Y (1007/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1443/800) + 571/100) * (32/5)^3 + (2841/250 * (1443/800) + 7112/25) * (32/5)^2 + (1262/125 * (1443/800)^2 + 5233/20 * (1443/800) + 4913/2) * (32/5) + (10096/125 * (1443/800)^2 + 43829/25 * (1443/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1443/800) Y (32/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (32/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1007/400) + ((1809/100) * (1007/400) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (1007/400) * (34/5) + 1556789/2000000 * (1007/400)) * (34/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_18_2 (v Y : ℝ) (hv1 : (32/5) ≤ v) (hv2 : v ≤ (34/5))
+    (hY1 : (1007/400) ≤ Y) (hY2 : Y ≤ (789/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((247651621/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL18 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (789/200) + ((1809/100) * (789/200) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (789/200) * (34/5) + 1556789/2000000 * (789/200)) * (34/5)^3 ≤ ((247651621/50000000):ℝ) * ((51/400 * (1007/400) + 571/100) * (32/5)^3 + (2841/250 * (1007/400) + 7112/25) * (32/5)^2 + (1262/125 * (1007/400)^2 + 5233/20 * (1007/400) + 4913/2) * (32/5) + (10096/125 * (1007/400)^2 + 43829/25 * (1007/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (789/200) + ((1809/100) * (789/200) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (789/200) * (34/5) + 1556789/2000000 * (789/200)) := monoP_A v (34/5) Y (789/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1007/400) + 571/100) * (32/5)^3 + (2841/250 * (1007/400) + 7112/25) * (32/5)^2 + (1262/125 * (1007/400)^2 + 5233/20 * (1007/400) + 4913/2) * (32/5) + (10096/125 * (1007/400)^2 + 43829/25 * (1007/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1007/400) Y (32/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (32/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (789/200) + ((1809/100) * (789/200) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (789/200) * (34/5) + 1556789/2000000 * (789/200)) * (34/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_18_3 (v Y : ℝ) (hv1 : (32/5) ≤ v) (hv2 : v ≤ (34/5))
+    (hY1 : (789/200) ≤ Y) (hY2 : Y ≤ (34/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((247651621/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL18 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (34/5) + ((1809/100) * (34/5) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (34/5) * (34/5) + 1556789/2000000 * (34/5)) * (34/5)^3 ≤ ((247651621/50000000):ℝ) * ((51/400 * (789/200) + 571/100) * (32/5)^3 + (2841/250 * (789/200) + 7112/25) * (32/5)^2 + (1262/125 * (789/200)^2 + 5233/20 * (789/200) + 4913/2) * (32/5) + (10096/125 * (789/200)^2 + 43829/25 * (789/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (34/5) + ((1809/100) * (34/5) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (34/5) * (34/5) + 1556789/2000000 * (34/5)) := monoP_A v (34/5) Y (34/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (789/200) + 571/100) * (32/5)^3 + (2841/250 * (789/200) + 7112/25) * (32/5)^2 + (1262/125 * (789/200)^2 + 5233/20 * (789/200) + 4913/2) * (32/5) + (10096/125 * (789/200)^2 + 43829/25 * (789/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (789/200) Y (32/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (32/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (34/5) + ((1809/100) * (34/5) + (2059/5)) + (34/5)/8 + 3863/20000 + 403/800 * (34/5) * (34/5) + 1556789/2000000 * (34/5)) * (34/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_19_0 (v Y : ℝ) (hv1 : (34/5) ≤ v) (hv2 : v ≤ (36/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (471/320)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((547394739/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL19 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (471/320) + ((1809/100) * (471/320) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (471/320) * (36/5) + 1556789/2000000 * (471/320)) * (36/5)^3 ≤ ((547394739/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (34/5)^3 + (2841/250 * (109/100) + 7112/25) * (34/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (34/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (471/320) + ((1809/100) * (471/320) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (471/320) * (36/5) + 1556789/2000000 * (471/320)) := monoP_A v (36/5) Y (471/320) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (34/5)^3 + (2841/250 * (109/100) + 7112/25) * (34/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (34/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (34/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (34/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (471/320) + ((1809/100) * (471/320) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (471/320) * (36/5) + 1556789/2000000 * (471/320)) * (36/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_19_1 (v Y : ℝ) (hv1 : (34/5) ≤ v) (hv2 : v ≤ (36/5))
+    (hY1 : (471/320) ≤ Y) (hY2 : Y ≤ (1483/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((547394739/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL19 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1483/800) + ((1809/100) * (1483/800) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (1483/800) * (36/5) + 1556789/2000000 * (1483/800)) * (36/5)^3 ≤ ((547394739/100000000):ℝ) * ((51/400 * (471/320) + 571/100) * (34/5)^3 + (2841/250 * (471/320) + 7112/25) * (34/5)^2 + (1262/125 * (471/320)^2 + 5233/20 * (471/320) + 4913/2) * (34/5) + (10096/125 * (471/320)^2 + 43829/25 * (471/320) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1483/800) + ((1809/100) * (1483/800) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (1483/800) * (36/5) + 1556789/2000000 * (1483/800)) := monoP_A v (36/5) Y (1483/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (471/320) + 571/100) * (34/5)^3 + (2841/250 * (471/320) + 7112/25) * (34/5)^2 + (1262/125 * (471/320)^2 + 5233/20 * (471/320) + 4913/2) * (34/5) + (10096/125 * (471/320)^2 + 43829/25 * (471/320) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (471/320) Y (34/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (34/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1483/800) + ((1809/100) * (1483/800) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (1483/800) * (36/5) + 1556789/2000000 * (1483/800)) * (36/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_19_2 (v Y : ℝ) (hv1 : (34/5) ≤ v) (hv2 : v ≤ (36/5))
+    (hY1 : (1483/800) ≤ Y) (hY2 : Y ≤ (1047/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((547394739/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL19 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1047/400) + ((1809/100) * (1047/400) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (1047/400) * (36/5) + 1556789/2000000 * (1047/400)) * (36/5)^3 ≤ ((547394739/100000000):ℝ) * ((51/400 * (1483/800) + 571/100) * (34/5)^3 + (2841/250 * (1483/800) + 7112/25) * (34/5)^2 + (1262/125 * (1483/800)^2 + 5233/20 * (1483/800) + 4913/2) * (34/5) + (10096/125 * (1483/800)^2 + 43829/25 * (1483/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1047/400) + ((1809/100) * (1047/400) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (1047/400) * (36/5) + 1556789/2000000 * (1047/400)) := monoP_A v (36/5) Y (1047/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1483/800) + 571/100) * (34/5)^3 + (2841/250 * (1483/800) + 7112/25) * (34/5)^2 + (1262/125 * (1483/800)^2 + 5233/20 * (1483/800) + 4913/2) * (34/5) + (10096/125 * (1483/800)^2 + 43829/25 * (1483/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1483/800) Y (34/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (34/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1047/400) + ((1809/100) * (1047/400) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (1047/400) * (36/5) + 1556789/2000000 * (1047/400)) * (36/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_19_3 (v Y : ℝ) (hv1 : (34/5) ≤ v) (hv2 : v ≤ (36/5))
+    (hY1 : (1047/400) ≤ Y) (hY2 : Y ≤ (829/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((547394739/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL19 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (829/200) + ((1809/100) * (829/200) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (829/200) * (36/5) + 1556789/2000000 * (829/200)) * (36/5)^3 ≤ ((547394739/100000000):ℝ) * ((51/400 * (1047/400) + 571/100) * (34/5)^3 + (2841/250 * (1047/400) + 7112/25) * (34/5)^2 + (1262/125 * (1047/400)^2 + 5233/20 * (1047/400) + 4913/2) * (34/5) + (10096/125 * (1047/400)^2 + 43829/25 * (1047/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (829/200) + ((1809/100) * (829/200) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (829/200) * (36/5) + 1556789/2000000 * (829/200)) := monoP_A v (36/5) Y (829/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1047/400) + 571/100) * (34/5)^3 + (2841/250 * (1047/400) + 7112/25) * (34/5)^2 + (1262/125 * (1047/400)^2 + 5233/20 * (1047/400) + 4913/2) * (34/5) + (10096/125 * (1047/400)^2 + 43829/25 * (1047/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1047/400) Y (34/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (34/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (829/200) + ((1809/100) * (829/200) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (829/200) * (36/5) + 1556789/2000000 * (829/200)) * (36/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_19_4 (v Y : ℝ) (hv1 : (34/5) ≤ v) (hv2 : v ≤ (36/5))
+    (hY1 : (829/200) ≤ Y) (hY2 : Y ≤ (36/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((547394739/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL19 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (36/5) + ((1809/100) * (36/5) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (36/5) * (36/5) + 1556789/2000000 * (36/5)) * (36/5)^3 ≤ ((547394739/100000000):ℝ) * ((51/400 * (829/200) + 571/100) * (34/5)^3 + (2841/250 * (829/200) + 7112/25) * (34/5)^2 + (1262/125 * (829/200)^2 + 5233/20 * (829/200) + 4913/2) * (34/5) + (10096/125 * (829/200)^2 + 43829/25 * (829/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (36/5) + ((1809/100) * (36/5) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (36/5) * (36/5) + 1556789/2000000 * (36/5)) := monoP_A v (36/5) Y (36/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (829/200) + 571/100) * (34/5)^3 + (2841/250 * (829/200) + 7112/25) * (34/5)^2 + (1262/125 * (829/200)^2 + 5233/20 * (829/200) + 4913/2) * (34/5) + (10096/125 * (829/200)^2 + 43829/25 * (829/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (829/200) Y (34/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (34/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (36/5) + ((1809/100) * (36/5) + (2059/5)) + (36/5)/8 + 3863/20000 + 403/800 * (36/5) * (36/5) + 1556789/2000000 * (36/5)) * (36/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_20_0 (v Y : ℝ) (hv1 : (36/5) ≤ v) (hv2 : v ≤ (38/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (479/320)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((302482373/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL20 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (479/320) + ((1809/100) * (479/320) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (479/320) * (38/5) + 1556789/2000000 * (479/320)) * (38/5)^3 ≤ ((302482373/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (36/5)^3 + (2841/250 * (109/100) + 7112/25) * (36/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (36/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (479/320) + ((1809/100) * (479/320) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (479/320) * (38/5) + 1556789/2000000 * (479/320)) := monoP_A v (38/5) Y (479/320) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (36/5)^3 + (2841/250 * (109/100) + 7112/25) * (36/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (36/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (36/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (36/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (479/320) + ((1809/100) * (479/320) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (479/320) * (38/5) + 1556789/2000000 * (479/320)) * (38/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_20_1 (v Y : ℝ) (hv1 : (36/5) ≤ v) (hv2 : v ≤ (38/5))
+    (hY1 : (479/320) ≤ Y) (hY2 : Y ≤ (1523/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((302482373/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL20 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1523/800) + ((1809/100) * (1523/800) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (1523/800) * (38/5) + 1556789/2000000 * (1523/800)) * (38/5)^3 ≤ ((302482373/50000000):ℝ) * ((51/400 * (479/320) + 571/100) * (36/5)^3 + (2841/250 * (479/320) + 7112/25) * (36/5)^2 + (1262/125 * (479/320)^2 + 5233/20 * (479/320) + 4913/2) * (36/5) + (10096/125 * (479/320)^2 + 43829/25 * (479/320) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1523/800) + ((1809/100) * (1523/800) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (1523/800) * (38/5) + 1556789/2000000 * (1523/800)) := monoP_A v (38/5) Y (1523/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (479/320) + 571/100) * (36/5)^3 + (2841/250 * (479/320) + 7112/25) * (36/5)^2 + (1262/125 * (479/320)^2 + 5233/20 * (479/320) + 4913/2) * (36/5) + (10096/125 * (479/320)^2 + 43829/25 * (479/320) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (479/320) Y (36/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (36/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1523/800) + ((1809/100) * (1523/800) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (1523/800) * (38/5) + 1556789/2000000 * (1523/800)) * (38/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_20_2 (v Y : ℝ) (hv1 : (36/5) ≤ v) (hv2 : v ≤ (38/5))
+    (hY1 : (1523/800) ≤ Y) (hY2 : Y ≤ (1087/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((302482373/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL20 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1087/400) + ((1809/100) * (1087/400) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (1087/400) * (38/5) + 1556789/2000000 * (1087/400)) * (38/5)^3 ≤ ((302482373/50000000):ℝ) * ((51/400 * (1523/800) + 571/100) * (36/5)^3 + (2841/250 * (1523/800) + 7112/25) * (36/5)^2 + (1262/125 * (1523/800)^2 + 5233/20 * (1523/800) + 4913/2) * (36/5) + (10096/125 * (1523/800)^2 + 43829/25 * (1523/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1087/400) + ((1809/100) * (1087/400) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (1087/400) * (38/5) + 1556789/2000000 * (1087/400)) := monoP_A v (38/5) Y (1087/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1523/800) + 571/100) * (36/5)^3 + (2841/250 * (1523/800) + 7112/25) * (36/5)^2 + (1262/125 * (1523/800)^2 + 5233/20 * (1523/800) + 4913/2) * (36/5) + (10096/125 * (1523/800)^2 + 43829/25 * (1523/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1523/800) Y (36/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (36/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1087/400) + ((1809/100) * (1087/400) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (1087/400) * (38/5) + 1556789/2000000 * (1087/400)) * (38/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_20_3 (v Y : ℝ) (hv1 : (36/5) ≤ v) (hv2 : v ≤ (38/5))
+    (hY1 : (1087/400) ≤ Y) (hY2 : Y ≤ (869/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((302482373/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL20 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (869/200) + ((1809/100) * (869/200) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (869/200) * (38/5) + 1556789/2000000 * (869/200)) * (38/5)^3 ≤ ((302482373/50000000):ℝ) * ((51/400 * (1087/400) + 571/100) * (36/5)^3 + (2841/250 * (1087/400) + 7112/25) * (36/5)^2 + (1262/125 * (1087/400)^2 + 5233/20 * (1087/400) + 4913/2) * (36/5) + (10096/125 * (1087/400)^2 + 43829/25 * (1087/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (869/200) + ((1809/100) * (869/200) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (869/200) * (38/5) + 1556789/2000000 * (869/200)) := monoP_A v (38/5) Y (869/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1087/400) + 571/100) * (36/5)^3 + (2841/250 * (1087/400) + 7112/25) * (36/5)^2 + (1262/125 * (1087/400)^2 + 5233/20 * (1087/400) + 4913/2) * (36/5) + (10096/125 * (1087/400)^2 + 43829/25 * (1087/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1087/400) Y (36/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (36/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (869/200) + ((1809/100) * (869/200) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (869/200) * (38/5) + 1556789/2000000 * (869/200)) * (38/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_20_4 (v Y : ℝ) (hv1 : (36/5) ≤ v) (hv2 : v ≤ (38/5))
+    (hY1 : (869/200) ≤ Y) (hY2 : Y ≤ (38/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((302482373/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL20 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (38/5) + ((1809/100) * (38/5) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (38/5) * (38/5) + 1556789/2000000 * (38/5)) * (38/5)^3 ≤ ((302482373/50000000):ℝ) * ((51/400 * (869/200) + 571/100) * (36/5)^3 + (2841/250 * (869/200) + 7112/25) * (36/5)^2 + (1262/125 * (869/200)^2 + 5233/20 * (869/200) + 4913/2) * (36/5) + (10096/125 * (869/200)^2 + 43829/25 * (869/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (38/5) + ((1809/100) * (38/5) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (38/5) * (38/5) + 1556789/2000000 * (38/5)) := monoP_A v (38/5) Y (38/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (869/200) + 571/100) * (36/5)^3 + (2841/250 * (869/200) + 7112/25) * (36/5)^2 + (1262/125 * (869/200)^2 + 5233/20 * (869/200) + 4913/2) * (36/5) + (10096/125 * (869/200)^2 + 43829/25 * (869/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (869/200) Y (36/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (36/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (38/5) + ((1809/100) * (38/5) + (2059/5)) + (38/5)/8 + 3863/20000 + 403/800 * (38/5) * (38/5) + 1556789/2000000 * (38/5)) * (38/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_21_0 (v Y : ℝ) (hv1 : (38/5) ≤ v) (hv2 : v ≤ 8)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (487/320)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((167147361/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL21 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (487/320) + ((1809/100) * (487/320) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (487/320) * 8 + 1556789/2000000 * (487/320)) * 8^3 ≤ ((167147361/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (38/5)^3 + (2841/250 * (109/100) + 7112/25) * (38/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (38/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (487/320) + ((1809/100) * (487/320) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (487/320) * 8 + 1556789/2000000 * (487/320)) := monoP_A v 8 Y (487/320) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (38/5)^3 + (2841/250 * (109/100) + 7112/25) * (38/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (38/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (38/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (38/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (487/320) + ((1809/100) * (487/320) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (487/320) * 8 + 1556789/2000000 * (487/320)) * 8^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_21_1 (v Y : ℝ) (hv1 : (38/5) ≤ v) (hv2 : v ≤ 8)
+    (hY1 : (487/320) ≤ Y) (hY2 : Y ≤ (1563/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((167147361/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL21 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1563/800) + ((1809/100) * (1563/800) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (1563/800) * 8 + 1556789/2000000 * (1563/800)) * 8^3 ≤ ((167147361/25000000):ℝ) * ((51/400 * (487/320) + 571/100) * (38/5)^3 + (2841/250 * (487/320) + 7112/25) * (38/5)^2 + (1262/125 * (487/320)^2 + 5233/20 * (487/320) + 4913/2) * (38/5) + (10096/125 * (487/320)^2 + 43829/25 * (487/320) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1563/800) + ((1809/100) * (1563/800) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (1563/800) * 8 + 1556789/2000000 * (1563/800)) := monoP_A v 8 Y (1563/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (487/320) + 571/100) * (38/5)^3 + (2841/250 * (487/320) + 7112/25) * (38/5)^2 + (1262/125 * (487/320)^2 + 5233/20 * (487/320) + 4913/2) * (38/5) + (10096/125 * (487/320)^2 + 43829/25 * (487/320) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (487/320) Y (38/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (38/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1563/800) + ((1809/100) * (1563/800) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (1563/800) * 8 + 1556789/2000000 * (1563/800)) * 8^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_21_2 (v Y : ℝ) (hv1 : (38/5) ≤ v) (hv2 : v ≤ 8)
+    (hY1 : (1563/800) ≤ Y) (hY2 : Y ≤ (1127/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((167147361/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL21 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1127/400) + ((1809/100) * (1127/400) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (1127/400) * 8 + 1556789/2000000 * (1127/400)) * 8^3 ≤ ((167147361/25000000):ℝ) * ((51/400 * (1563/800) + 571/100) * (38/5)^3 + (2841/250 * (1563/800) + 7112/25) * (38/5)^2 + (1262/125 * (1563/800)^2 + 5233/20 * (1563/800) + 4913/2) * (38/5) + (10096/125 * (1563/800)^2 + 43829/25 * (1563/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1127/400) + ((1809/100) * (1127/400) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (1127/400) * 8 + 1556789/2000000 * (1127/400)) := monoP_A v 8 Y (1127/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1563/800) + 571/100) * (38/5)^3 + (2841/250 * (1563/800) + 7112/25) * (38/5)^2 + (1262/125 * (1563/800)^2 + 5233/20 * (1563/800) + 4913/2) * (38/5) + (10096/125 * (1563/800)^2 + 43829/25 * (1563/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1563/800) Y (38/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (38/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1127/400) + ((1809/100) * (1127/400) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (1127/400) * 8 + 1556789/2000000 * (1127/400)) * 8^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_21_3 (v Y : ℝ) (hv1 : (38/5) ≤ v) (hv2 : v ≤ 8)
+    (hY1 : (1127/400) ≤ Y) (hY2 : Y ≤ (909/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((167147361/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL21 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (909/200) + ((1809/100) * (909/200) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (909/200) * 8 + 1556789/2000000 * (909/200)) * 8^3 ≤ ((167147361/25000000):ℝ) * ((51/400 * (1127/400) + 571/100) * (38/5)^3 + (2841/250 * (1127/400) + 7112/25) * (38/5)^2 + (1262/125 * (1127/400)^2 + 5233/20 * (1127/400) + 4913/2) * (38/5) + (10096/125 * (1127/400)^2 + 43829/25 * (1127/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (909/200) + ((1809/100) * (909/200) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (909/200) * 8 + 1556789/2000000 * (909/200)) := monoP_A v 8 Y (909/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1127/400) + 571/100) * (38/5)^3 + (2841/250 * (1127/400) + 7112/25) * (38/5)^2 + (1262/125 * (1127/400)^2 + 5233/20 * (1127/400) + 4913/2) * (38/5) + (10096/125 * (1127/400)^2 + 43829/25 * (1127/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1127/400) Y (38/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (38/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (909/200) + ((1809/100) * (909/200) + (2059/5)) + 8/8 + 3863/20000 + 403/800 * (909/200) * 8 + 1556789/2000000 * (909/200)) * 8^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_21_4 (v Y : ℝ) (hv1 : (38/5) ≤ v) (hv2 : v ≤ 8)
+    (hY1 : (909/200) ≤ Y) (hY2 : Y ≤ 8) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((167147361/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL21 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 8 + ((1809/100) * 8 + (2059/5)) + 8/8 + 3863/20000 + 403/800 * 8 * 8 + 1556789/2000000 * 8) * 8^3 ≤ ((167147361/25000000):ℝ) * ((51/400 * (909/200) + 571/100) * (38/5)^3 + (2841/250 * (909/200) + 7112/25) * (38/5)^2 + (1262/125 * (909/200)^2 + 5233/20 * (909/200) + 4913/2) * (38/5) + (10096/125 * (909/200)^2 + 43829/25 * (909/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 8 + ((1809/100) * 8 + (2059/5)) + 8/8 + 3863/20000 + 403/800 * 8 * 8 + 1556789/2000000 * 8) := monoP_A v 8 Y 8 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (909/200) + 571/100) * (38/5)^3 + (2841/250 * (909/200) + 7112/25) * (38/5)^2 + (1262/125 * (909/200)^2 + 5233/20 * (909/200) + 4913/2) * (38/5) + (10096/125 * (909/200)^2 + 43829/25 * (909/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (909/200) Y (38/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (38/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 8 + ((1809/100) * 8 + (2059/5)) + 8/8 + 3863/20000 + 403/800 * 8 * 8 + 1556789/2000000 * 8) * 8^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_0 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (7717/6400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (7717/6400) + ((1809/100) * (7717/6400) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (7717/6400) * (17/2) + 1556789/2000000 * (7717/6400)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 8^3 + (2841/250 * (109/100) + 7112/25) * 8^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 8 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (7717/6400) + ((1809/100) * (7717/6400) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (7717/6400) * (17/2) + 1556789/2000000 * (7717/6400)) := monoP_A v (17/2) Y (7717/6400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 8^3 + (2841/250 * (109/100) + 7112/25) * 8^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 8 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (7717/6400) + ((1809/100) * (7717/6400) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (7717/6400) * (17/2) + 1556789/2000000 * (7717/6400)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_1 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (7717/6400) ≤ Y) (hY2 : Y ≤ (4229/3200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (4229/3200) + ((1809/100) * (4229/3200) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (4229/3200) * (17/2) + 1556789/2000000 * (4229/3200)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (7717/6400) + 571/100) * 8^3 + (2841/250 * (7717/6400) + 7112/25) * 8^2 + (1262/125 * (7717/6400)^2 + 5233/20 * (7717/6400) + 4913/2) * 8 + (10096/125 * (7717/6400)^2 + 43829/25 * (7717/6400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (4229/3200) + ((1809/100) * (4229/3200) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (4229/3200) * (17/2) + 1556789/2000000 * (4229/3200)) := monoP_A v (17/2) Y (4229/3200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (7717/6400) + 571/100) * 8^3 + (2841/250 * (7717/6400) + 7112/25) * 8^2 + (1262/125 * (7717/6400)^2 + 5233/20 * (7717/6400) + 4913/2) * 8 + (10096/125 * (7717/6400)^2 + 43829/25 * (7717/6400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (7717/6400) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (4229/3200) + ((1809/100) * (4229/3200) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (4229/3200) * (17/2) + 1556789/2000000 * (4229/3200)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_2 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (4229/3200) ≤ Y) (hY2 : Y ≤ (497/320)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (497/320) + ((1809/100) * (497/320) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (497/320) * (17/2) + 1556789/2000000 * (497/320)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (4229/3200) + 571/100) * 8^3 + (2841/250 * (4229/3200) + 7112/25) * 8^2 + (1262/125 * (4229/3200)^2 + 5233/20 * (4229/3200) + 4913/2) * 8 + (10096/125 * (4229/3200)^2 + 43829/25 * (4229/3200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (497/320) + ((1809/100) * (497/320) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (497/320) * (17/2) + 1556789/2000000 * (497/320)) := monoP_A v (17/2) Y (497/320) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (4229/3200) + 571/100) * 8^3 + (2841/250 * (4229/3200) + 7112/25) * 8^2 + (1262/125 * (4229/3200)^2 + 5233/20 * (4229/3200) + 4913/2) * 8 + (10096/125 * (4229/3200)^2 + 43829/25 * (4229/3200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (4229/3200) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (497/320) + ((1809/100) * (497/320) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (497/320) * (17/2) + 1556789/2000000 * (497/320)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_3 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (497/320) ≤ Y) (hY2 : Y ≤ (1613/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1613/800) + ((1809/100) * (1613/800) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (1613/800) * (17/2) + 1556789/2000000 * (1613/800)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (497/320) + 571/100) * 8^3 + (2841/250 * (497/320) + 7112/25) * 8^2 + (1262/125 * (497/320)^2 + 5233/20 * (497/320) + 4913/2) * 8 + (10096/125 * (497/320)^2 + 43829/25 * (497/320) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1613/800) + ((1809/100) * (1613/800) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (1613/800) * (17/2) + 1556789/2000000 * (1613/800)) := monoP_A v (17/2) Y (1613/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (497/320) + 571/100) * 8^3 + (2841/250 * (497/320) + 7112/25) * 8^2 + (1262/125 * (497/320)^2 + 5233/20 * (497/320) + 4913/2) * 8 + (10096/125 * (497/320)^2 + 43829/25 * (497/320) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (497/320) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1613/800) + ((1809/100) * (1613/800) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (1613/800) * (17/2) + 1556789/2000000 * (1613/800)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_4 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (1613/800) ≤ Y) (hY2 : Y ≤ (1177/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1177/400) + ((1809/100) * (1177/400) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (1177/400) * (17/2) + 1556789/2000000 * (1177/400)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (1613/800) + 571/100) * 8^3 + (2841/250 * (1613/800) + 7112/25) * 8^2 + (1262/125 * (1613/800)^2 + 5233/20 * (1613/800) + 4913/2) * 8 + (10096/125 * (1613/800)^2 + 43829/25 * (1613/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1177/400) + ((1809/100) * (1177/400) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (1177/400) * (17/2) + 1556789/2000000 * (1177/400)) := monoP_A v (17/2) Y (1177/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1613/800) + 571/100) * 8^3 + (2841/250 * (1613/800) + 7112/25) * 8^2 + (1262/125 * (1613/800)^2 + 5233/20 * (1613/800) + 4913/2) * 8 + (10096/125 * (1613/800)^2 + 43829/25 * (1613/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1613/800) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1177/400) + ((1809/100) * (1177/400) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (1177/400) * (17/2) + 1556789/2000000 * (1177/400)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_5 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (1177/400) ≤ Y) (hY2 : Y ≤ (959/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (959/200) + ((1809/100) * (959/200) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (959/200) * (17/2) + 1556789/2000000 * (959/200)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (1177/400) + 571/100) * 8^3 + (2841/250 * (1177/400) + 7112/25) * 8^2 + (1262/125 * (1177/400)^2 + 5233/20 * (1177/400) + 4913/2) * 8 + (10096/125 * (1177/400)^2 + 43829/25 * (1177/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (959/200) + ((1809/100) * (959/200) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (959/200) * (17/2) + 1556789/2000000 * (959/200)) := monoP_A v (17/2) Y (959/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1177/400) + 571/100) * 8^3 + (2841/250 * (1177/400) + 7112/25) * 8^2 + (1262/125 * (1177/400)^2 + 5233/20 * (1177/400) + 4913/2) * 8 + (10096/125 * (1177/400)^2 + 43829/25 * (1177/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1177/400) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (959/200) + ((1809/100) * (959/200) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (959/200) * (17/2) + 1556789/2000000 * (959/200)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_22_6 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (959/200) ≤ Y) (hY2 : Y ≤ (17/2)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (17/2) + ((1809/100) * (17/2) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (17/2) * (17/2) + 1556789/2000000 * (17/2)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (959/200) + 571/100) * 8^3 + (2841/250 * (959/200) + 7112/25) * 8^2 + (1262/125 * (959/200)^2 + 5233/20 * (959/200) + 4913/2) * 8 + (10096/125 * (959/200)^2 + 43829/25 * (959/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (17/2) + ((1809/100) * (17/2) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (17/2) * (17/2) + 1556789/2000000 * (17/2)) := monoP_A v (17/2) Y (17/2) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (959/200) + 571/100) * 8^3 + (2841/250 * (959/200) + 7112/25) * 8^2 + (1262/125 * (959/200)^2 + 5233/20 * (959/200) + 4913/2) * 8 + (10096/125 * (959/200)^2 + 43829/25 * (959/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (959/200) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (17/2) + ((1809/100) * (17/2) + (2059/5)) + (17/2)/8 + 3863/20000 + 403/800 * (17/2) * (17/2) + 1556789/2000000 * (17/2)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_23_0 (v Y : ℝ) (hv1 : (17/2) ≤ v) (hv2 : v ≤ 9)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (507/320)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((209322437/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL23 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (507/320) + ((1809/100) * (507/320) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (507/320) * 9 + 1556789/2000000 * (507/320)) * 9^3 ≤ ((209322437/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (17/2)^3 + (2841/250 * (109/100) + 7112/25) * (17/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (507/320) + ((1809/100) * (507/320) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (507/320) * 9 + 1556789/2000000 * (507/320)) := monoP_A v 9 Y (507/320) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (17/2)^3 + (2841/250 * (109/100) + 7112/25) * (17/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (17/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (507/320) + ((1809/100) * (507/320) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (507/320) * 9 + 1556789/2000000 * (507/320)) * 9^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_23_1 (v Y : ℝ) (hv1 : (17/2) ≤ v) (hv2 : v ≤ 9)
+    (hY1 : (507/320) ≤ Y) (hY2 : Y ≤ (1663/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((209322437/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL23 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1663/800) + ((1809/100) * (1663/800) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1663/800) * 9 + 1556789/2000000 * (1663/800)) * 9^3 ≤ ((209322437/25000000):ℝ) * ((51/400 * (507/320) + 571/100) * (17/2)^3 + (2841/250 * (507/320) + 7112/25) * (17/2)^2 + (1262/125 * (507/320)^2 + 5233/20 * (507/320) + 4913/2) * (17/2) + (10096/125 * (507/320)^2 + 43829/25 * (507/320) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1663/800) + ((1809/100) * (1663/800) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1663/800) * 9 + 1556789/2000000 * (1663/800)) := monoP_A v 9 Y (1663/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (507/320) + 571/100) * (17/2)^3 + (2841/250 * (507/320) + 7112/25) * (17/2)^2 + (1262/125 * (507/320)^2 + 5233/20 * (507/320) + 4913/2) * (17/2) + (10096/125 * (507/320)^2 + 43829/25 * (507/320) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (507/320) Y (17/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1663/800) + ((1809/100) * (1663/800) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1663/800) * 9 + 1556789/2000000 * (1663/800)) * 9^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_23_2 (v Y : ℝ) (hv1 : (17/2) ≤ v) (hv2 : v ≤ 9)
+    (hY1 : (1663/800) ≤ Y) (hY2 : Y ≤ (1227/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((209322437/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL23 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1227/400) + ((1809/100) * (1227/400) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1227/400) * 9 + 1556789/2000000 * (1227/400)) * 9^3 ≤ ((209322437/25000000):ℝ) * ((51/400 * (1663/800) + 571/100) * (17/2)^3 + (2841/250 * (1663/800) + 7112/25) * (17/2)^2 + (1262/125 * (1663/800)^2 + 5233/20 * (1663/800) + 4913/2) * (17/2) + (10096/125 * (1663/800)^2 + 43829/25 * (1663/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1227/400) + ((1809/100) * (1227/400) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1227/400) * 9 + 1556789/2000000 * (1227/400)) := monoP_A v 9 Y (1227/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1663/800) + 571/100) * (17/2)^3 + (2841/250 * (1663/800) + 7112/25) * (17/2)^2 + (1262/125 * (1663/800)^2 + 5233/20 * (1663/800) + 4913/2) * (17/2) + (10096/125 * (1663/800)^2 + 43829/25 * (1663/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1663/800) Y (17/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1227/400) + ((1809/100) * (1227/400) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1227/400) * 9 + 1556789/2000000 * (1227/400)) * 9^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_23_3 (v Y : ℝ) (hv1 : (17/2) ≤ v) (hv2 : v ≤ 9)
+    (hY1 : (1227/400) ≤ Y) (hY2 : Y ≤ (1009/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((209322437/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL23 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1009/200) + ((1809/100) * (1009/200) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1009/200) * 9 + 1556789/2000000 * (1009/200)) * 9^3 ≤ ((209322437/25000000):ℝ) * ((51/400 * (1227/400) + 571/100) * (17/2)^3 + (2841/250 * (1227/400) + 7112/25) * (17/2)^2 + (1262/125 * (1227/400)^2 + 5233/20 * (1227/400) + 4913/2) * (17/2) + (10096/125 * (1227/400)^2 + 43829/25 * (1227/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1009/200) + ((1809/100) * (1009/200) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1009/200) * 9 + 1556789/2000000 * (1009/200)) := monoP_A v 9 Y (1009/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1227/400) + 571/100) * (17/2)^3 + (2841/250 * (1227/400) + 7112/25) * (17/2)^2 + (1262/125 * (1227/400)^2 + 5233/20 * (1227/400) + 4913/2) * (17/2) + (10096/125 * (1227/400)^2 + 43829/25 * (1227/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1227/400) Y (17/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1009/200) + ((1809/100) * (1009/200) + (2059/5)) + 9/8 + 3863/20000 + 403/800 * (1009/200) * 9 + 1556789/2000000 * (1009/200)) * 9^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_23_4 (v Y : ℝ) (hv1 : (17/2) ≤ v) (hv2 : v ≤ 9)
+    (hY1 : (1009/200) ≤ Y) (hY2 : Y ≤ 9) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((209322437/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL23 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 9 + ((1809/100) * 9 + (2059/5)) + 9/8 + 3863/20000 + 403/800 * 9 * 9 + 1556789/2000000 * 9) * 9^3 ≤ ((209322437/25000000):ℝ) * ((51/400 * (1009/200) + 571/100) * (17/2)^3 + (2841/250 * (1009/200) + 7112/25) * (17/2)^2 + (1262/125 * (1009/200)^2 + 5233/20 * (1009/200) + 4913/2) * (17/2) + (10096/125 * (1009/200)^2 + 43829/25 * (1009/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 9 + ((1809/100) * 9 + (2059/5)) + 9/8 + 3863/20000 + 403/800 * 9 * 9 + 1556789/2000000 * 9) := monoP_A v 9 Y 9 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1009/200) + 571/100) * (17/2)^3 + (2841/250 * (1009/200) + 7112/25) * (17/2)^2 + (1262/125 * (1009/200)^2 + 5233/20 * (1009/200) + 4913/2) * (17/2) + (10096/125 * (1009/200)^2 + 43829/25 * (1009/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1009/200) Y (17/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 9 + ((1809/100) * 9 + (2059/5)) + 9/8 + 3863/20000 + 403/800 * 9 * 9 + 1556789/2000000 * 9) * 9^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_24_0 (v Y : ℝ) (hv1 : 9 ≤ v) (hv2 : v ≤ (19/2))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1713/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((948773583/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL24 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1713/800) + ((1809/100) * (1713/800) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1713/800) * (19/2) + 1556789/2000000 * (1713/800)) * (19/2)^3 ≤ ((948773583/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 9^3 + (2841/250 * (109/100) + 7112/25) * 9^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 9 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1713/800) + ((1809/100) * (1713/800) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1713/800) * (19/2) + 1556789/2000000 * (1713/800)) := monoP_A v (19/2) Y (1713/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 9^3 + (2841/250 * (109/100) + 7112/25) * 9^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 9 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 9 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 9 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1713/800) + ((1809/100) * (1713/800) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1713/800) * (19/2) + 1556789/2000000 * (1713/800)) * (19/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_24_1 (v Y : ℝ) (hv1 : 9 ≤ v) (hv2 : v ≤ (19/2))
+    (hY1 : (1713/800) ≤ Y) (hY2 : Y ≤ (1277/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((948773583/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL24 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1277/400) + ((1809/100) * (1277/400) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1277/400) * (19/2) + 1556789/2000000 * (1277/400)) * (19/2)^3 ≤ ((948773583/100000000):ℝ) * ((51/400 * (1713/800) + 571/100) * 9^3 + (2841/250 * (1713/800) + 7112/25) * 9^2 + (1262/125 * (1713/800)^2 + 5233/20 * (1713/800) + 4913/2) * 9 + (10096/125 * (1713/800)^2 + 43829/25 * (1713/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1277/400) + ((1809/100) * (1277/400) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1277/400) * (19/2) + 1556789/2000000 * (1277/400)) := monoP_A v (19/2) Y (1277/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1713/800) + 571/100) * 9^3 + (2841/250 * (1713/800) + 7112/25) * 9^2 + (1262/125 * (1713/800)^2 + 5233/20 * (1713/800) + 4913/2) * 9 + (10096/125 * (1713/800)^2 + 43829/25 * (1713/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1713/800) Y 9 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 9 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1277/400) + ((1809/100) * (1277/400) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1277/400) * (19/2) + 1556789/2000000 * (1277/400)) * (19/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_24_2 (v Y : ℝ) (hv1 : 9 ≤ v) (hv2 : v ≤ (19/2))
+    (hY1 : (1277/400) ≤ Y) (hY2 : Y ≤ (1059/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((948773583/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL24 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1059/200) + ((1809/100) * (1059/200) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1059/200) * (19/2) + 1556789/2000000 * (1059/200)) * (19/2)^3 ≤ ((948773583/100000000):ℝ) * ((51/400 * (1277/400) + 571/100) * 9^3 + (2841/250 * (1277/400) + 7112/25) * 9^2 + (1262/125 * (1277/400)^2 + 5233/20 * (1277/400) + 4913/2) * 9 + (10096/125 * (1277/400)^2 + 43829/25 * (1277/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1059/200) + ((1809/100) * (1059/200) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1059/200) * (19/2) + 1556789/2000000 * (1059/200)) := monoP_A v (19/2) Y (1059/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1277/400) + 571/100) * 9^3 + (2841/250 * (1277/400) + 7112/25) * 9^2 + (1262/125 * (1277/400)^2 + 5233/20 * (1277/400) + 4913/2) * 9 + (10096/125 * (1277/400)^2 + 43829/25 * (1277/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1277/400) Y 9 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 9 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1059/200) + ((1809/100) * (1059/200) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (1059/200) * (19/2) + 1556789/2000000 * (1059/200)) * (19/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_24_3 (v Y : ℝ) (hv1 : 9 ≤ v) (hv2 : v ≤ (19/2))
+    (hY1 : (1059/200) ≤ Y) (hY2 : Y ≤ (19/2)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((948773583/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL24 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (19/2) + ((1809/100) * (19/2) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (19/2) * (19/2) + 1556789/2000000 * (19/2)) * (19/2)^3 ≤ ((948773583/100000000):ℝ) * ((51/400 * (1059/200) + 571/100) * 9^3 + (2841/250 * (1059/200) + 7112/25) * 9^2 + (1262/125 * (1059/200)^2 + 5233/20 * (1059/200) + 4913/2) * 9 + (10096/125 * (1059/200)^2 + 43829/25 * (1059/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (19/2) + ((1809/100) * (19/2) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (19/2) * (19/2) + 1556789/2000000 * (19/2)) := monoP_A v (19/2) Y (19/2) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1059/200) + 571/100) * 9^3 + (2841/250 * (1059/200) + 7112/25) * 9^2 + (1262/125 * (1059/200)^2 + 5233/20 * (1059/200) + 4913/2) * 9 + (10096/125 * (1059/200)^2 + 43829/25 * (1059/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1059/200) Y 9 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 9 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (19/2) + ((1809/100) * (19/2) + (2059/5)) + (19/2)/8 + 3863/20000 + 403/800 * (19/2) * (19/2) + 1556789/2000000 * (19/2)) * (19/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_25_0 (v Y : ℝ) (hv1 : (19/2) ≤ v) (hv2 : v ≤ (101/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1773/800)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((537550659/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL25 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1773/800) + ((1809/100) * (1773/800) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1773/800) * (101/10) + 1556789/2000000 * (1773/800)) * (101/10)^3 ≤ ((537550659/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (19/2)^3 + (2841/250 * (109/100) + 7112/25) * (19/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1773/800) + ((1809/100) * (1773/800) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1773/800) * (101/10) + 1556789/2000000 * (1773/800)) := monoP_A v (101/10) Y (1773/800) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (19/2)^3 + (2841/250 * (109/100) + 7112/25) * (19/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (19/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1773/800) + ((1809/100) * (1773/800) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1773/800) * (101/10) + 1556789/2000000 * (1773/800)) * (101/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_25_1 (v Y : ℝ) (hv1 : (19/2) ≤ v) (hv2 : v ≤ (101/10))
+    (hY1 : (1773/800) ≤ Y) (hY2 : Y ≤ (1337/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((537550659/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL25 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1337/400) + ((1809/100) * (1337/400) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1337/400) * (101/10) + 1556789/2000000 * (1337/400)) * (101/10)^3 ≤ ((537550659/50000000):ℝ) * ((51/400 * (1773/800) + 571/100) * (19/2)^3 + (2841/250 * (1773/800) + 7112/25) * (19/2)^2 + (1262/125 * (1773/800)^2 + 5233/20 * (1773/800) + 4913/2) * (19/2) + (10096/125 * (1773/800)^2 + 43829/25 * (1773/800) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1337/400) + ((1809/100) * (1337/400) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1337/400) * (101/10) + 1556789/2000000 * (1337/400)) := monoP_A v (101/10) Y (1337/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1773/800) + 571/100) * (19/2)^3 + (2841/250 * (1773/800) + 7112/25) * (19/2)^2 + (1262/125 * (1773/800)^2 + 5233/20 * (1773/800) + 4913/2) * (19/2) + (10096/125 * (1773/800)^2 + 43829/25 * (1773/800) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1773/800) Y (19/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1337/400) + ((1809/100) * (1337/400) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1337/400) * (101/10) + 1556789/2000000 * (1337/400)) * (101/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_25_2 (v Y : ℝ) (hv1 : (19/2) ≤ v) (hv2 : v ≤ (101/10))
+    (hY1 : (1337/400) ≤ Y) (hY2 : Y ≤ (1119/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((537550659/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL25 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1119/200) + ((1809/100) * (1119/200) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1119/200) * (101/10) + 1556789/2000000 * (1119/200)) * (101/10)^3 ≤ ((537550659/50000000):ℝ) * ((51/400 * (1337/400) + 571/100) * (19/2)^3 + (2841/250 * (1337/400) + 7112/25) * (19/2)^2 + (1262/125 * (1337/400)^2 + 5233/20 * (1337/400) + 4913/2) * (19/2) + (10096/125 * (1337/400)^2 + 43829/25 * (1337/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1119/200) + ((1809/100) * (1119/200) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1119/200) * (101/10) + 1556789/2000000 * (1119/200)) := monoP_A v (101/10) Y (1119/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1337/400) + 571/100) * (19/2)^3 + (2841/250 * (1337/400) + 7112/25) * (19/2)^2 + (1262/125 * (1337/400)^2 + 5233/20 * (1337/400) + 4913/2) * (19/2) + (10096/125 * (1337/400)^2 + 43829/25 * (1337/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1337/400) Y (19/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1119/200) + ((1809/100) * (1119/200) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (1119/200) * (101/10) + 1556789/2000000 * (1119/200)) * (101/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_25_3 (v Y : ℝ) (hv1 : (19/2) ≤ v) (hv2 : v ≤ (101/10))
+    (hY1 : (1119/200) ≤ Y) (hY2 : Y ≤ (101/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((537550659/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL25 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (101/10) + ((1809/100) * (101/10) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (101/10) * (101/10) + 1556789/2000000 * (101/10)) * (101/10)^3 ≤ ((537550659/50000000):ℝ) * ((51/400 * (1119/200) + 571/100) * (19/2)^3 + (2841/250 * (1119/200) + 7112/25) * (19/2)^2 + (1262/125 * (1119/200)^2 + 5233/20 * (1119/200) + 4913/2) * (19/2) + (10096/125 * (1119/200)^2 + 43829/25 * (1119/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (101/10) + ((1809/100) * (101/10) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (101/10) * (101/10) + 1556789/2000000 * (101/10)) := monoP_A v (101/10) Y (101/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1119/200) + 571/100) * (19/2)^3 + (2841/250 * (1119/200) + 7112/25) * (19/2)^2 + (1262/125 * (1119/200)^2 + 5233/20 * (1119/200) + 4913/2) * (19/2) + (10096/125 * (1119/200)^2 + 43829/25 * (1119/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1119/200) Y (19/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (101/10) + ((1809/100) * (101/10) + (2059/5)) + (101/10)/8 + 3863/20000 + 403/800 * (101/10) * (101/10) + 1556789/2000000 * (101/10)) * (101/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_26_0 (v Y : ℝ) (hv1 : (101/10) ≤ v) (hv2 : v ≤ (53/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1387/400)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((624544763/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL26 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1387/400) + ((1809/100) * (1387/400) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (1387/400) * (53/5) + 1556789/2000000 * (1387/400)) * (53/5)^3 ≤ ((624544763/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (101/10)^3 + (2841/250 * (109/100) + 7112/25) * (101/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (101/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1387/400) + ((1809/100) * (1387/400) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (1387/400) * (53/5) + 1556789/2000000 * (1387/400)) := monoP_A v (53/5) Y (1387/400) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (101/10)^3 + (2841/250 * (109/100) + 7112/25) * (101/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (101/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (101/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (101/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1387/400) + ((1809/100) * (1387/400) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (1387/400) * (53/5) + 1556789/2000000 * (1387/400)) * (53/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_26_1 (v Y : ℝ) (hv1 : (101/10) ≤ v) (hv2 : v ≤ (53/5))
+    (hY1 : (1387/400) ≤ Y) (hY2 : Y ≤ (1169/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((624544763/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL26 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1169/200) + ((1809/100) * (1169/200) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (1169/200) * (53/5) + 1556789/2000000 * (1169/200)) * (53/5)^3 ≤ ((624544763/50000000):ℝ) * ((51/400 * (1387/400) + 571/100) * (101/10)^3 + (2841/250 * (1387/400) + 7112/25) * (101/10)^2 + (1262/125 * (1387/400)^2 + 5233/20 * (1387/400) + 4913/2) * (101/10) + (10096/125 * (1387/400)^2 + 43829/25 * (1387/400) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1169/200) + ((1809/100) * (1169/200) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (1169/200) * (53/5) + 1556789/2000000 * (1169/200)) := monoP_A v (53/5) Y (1169/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1387/400) + 571/100) * (101/10)^3 + (2841/250 * (1387/400) + 7112/25) * (101/10)^2 + (1262/125 * (1387/400)^2 + 5233/20 * (1387/400) + 4913/2) * (101/10) + (10096/125 * (1387/400)^2 + 43829/25 * (1387/400) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1387/400) Y (101/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (101/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1169/200) + ((1809/100) * (1169/200) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (1169/200) * (53/5) + 1556789/2000000 * (1169/200)) * (53/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_26_2 (v Y : ℝ) (hv1 : (101/10) ≤ v) (hv2 : v ≤ (53/5))
+    (hY1 : (1169/200) ≤ Y) (hY2 : Y ≤ (53/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((624544763/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL26 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (53/5) + ((1809/100) * (53/5) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (53/5) * (53/5) + 1556789/2000000 * (53/5)) * (53/5)^3 ≤ ((624544763/50000000):ℝ) * ((51/400 * (1169/200) + 571/100) * (101/10)^3 + (2841/250 * (1169/200) + 7112/25) * (101/10)^2 + (1262/125 * (1169/200)^2 + 5233/20 * (1169/200) + 4913/2) * (101/10) + (10096/125 * (1169/200)^2 + 43829/25 * (1169/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (53/5) + ((1809/100) * (53/5) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (53/5) * (53/5) + 1556789/2000000 * (53/5)) := monoP_A v (53/5) Y (53/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1169/200) + 571/100) * (101/10)^3 + (2841/250 * (1169/200) + 7112/25) * (101/10)^2 + (1262/125 * (1169/200)^2 + 5233/20 * (1169/200) + 4913/2) * (101/10) + (10096/125 * (1169/200)^2 + 43829/25 * (1169/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1169/200) Y (101/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (101/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (53/5) + ((1809/100) * (53/5) + (2059/5)) + (53/5)/8 + 3863/20000 + 403/800 * (53/5) * (53/5) + 1556789/2000000 * (53/5)) * (53/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_27_0 (v Y : ℝ) (hv1 : (53/5) ≤ v) (hv2 : v ≤ (56/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1229/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((176925483/12500000):ℝ) ≤ Real.exp (v/4) := le_trans expL27 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1229/200) + ((1809/100) * (1229/200) + (2059/5)) + (56/5)/8 + 3863/20000 + 403/800 * (1229/200) * (56/5) + 1556789/2000000 * (1229/200)) * (56/5)^3 ≤ ((176925483/12500000):ℝ) * ((51/400 * (109/100) + 571/100) * (53/5)^3 + (2841/250 * (109/100) + 7112/25) * (53/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (53/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1229/200) + ((1809/100) * (1229/200) + (2059/5)) + (56/5)/8 + 3863/20000 + 403/800 * (1229/200) * (56/5) + 1556789/2000000 * (1229/200)) := monoP_A v (56/5) Y (1229/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (53/5)^3 + (2841/250 * (109/100) + 7112/25) * (53/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (53/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (53/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (53/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1229/200) + ((1809/100) * (1229/200) + (2059/5)) + (56/5)/8 + 3863/20000 + 403/800 * (1229/200) * (56/5) + 1556789/2000000 * (1229/200)) * (56/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_27_1 (v Y : ℝ) (hv1 : (53/5) ≤ v) (hv2 : v ≤ (56/5))
+    (hY1 : (1229/200) ≤ Y) (hY2 : Y ≤ (56/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((176925483/12500000):ℝ) ≤ Real.exp (v/4) := le_trans expL27 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (56/5) + ((1809/100) * (56/5) + (2059/5)) + (56/5)/8 + 3863/20000 + 403/800 * (56/5) * (56/5) + 1556789/2000000 * (56/5)) * (56/5)^3 ≤ ((176925483/12500000):ℝ) * ((51/400 * (1229/200) + 571/100) * (53/5)^3 + (2841/250 * (1229/200) + 7112/25) * (53/5)^2 + (1262/125 * (1229/200)^2 + 5233/20 * (1229/200) + 4913/2) * (53/5) + (10096/125 * (1229/200)^2 + 43829/25 * (1229/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (56/5) + ((1809/100) * (56/5) + (2059/5)) + (56/5)/8 + 3863/20000 + 403/800 * (56/5) * (56/5) + 1556789/2000000 * (56/5)) := monoP_A v (56/5) Y (56/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1229/200) + 571/100) * (53/5)^3 + (2841/250 * (1229/200) + 7112/25) * (53/5)^2 + (1262/125 * (1229/200)^2 + 5233/20 * (1229/200) + 4913/2) * (53/5) + (10096/125 * (1229/200)^2 + 43829/25 * (1229/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1229/200) Y (53/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (53/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (56/5) + ((1809/100) * (56/5) + (2059/5)) + (56/5)/8 + 3863/20000 + 403/800 * (56/5) * (56/5) + 1556789/2000000 * (56/5)) * (56/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_28_0 (v Y : ℝ) (hv1 : (56/5) ≤ v) (hv2 : v ≤ 12)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1309/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1644464677/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL28 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1309/200) + ((1809/100) * (1309/200) + (2059/5)) + 12/8 + 3863/20000 + 403/800 * (1309/200) * 12 + 1556789/2000000 * (1309/200)) * 12^3 ≤ ((1644464677/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (56/5)^3 + (2841/250 * (109/100) + 7112/25) * (56/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (56/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1309/200) + ((1809/100) * (1309/200) + (2059/5)) + 12/8 + 3863/20000 + 403/800 * (1309/200) * 12 + 1556789/2000000 * (1309/200)) := monoP_A v 12 Y (1309/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (56/5)^3 + (2841/250 * (109/100) + 7112/25) * (56/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (56/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (56/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (56/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1309/200) + ((1809/100) * (1309/200) + (2059/5)) + 12/8 + 3863/20000 + 403/800 * (1309/200) * 12 + 1556789/2000000 * (1309/200)) * 12^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_28_1 (v Y : ℝ) (hv1 : (56/5) ≤ v) (hv2 : v ≤ 12)
+    (hY1 : (1309/200) ≤ Y) (hY2 : Y ≤ 12) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1644464677/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL28 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 12 + ((1809/100) * 12 + (2059/5)) + 12/8 + 3863/20000 + 403/800 * 12 * 12 + 1556789/2000000 * 12) * 12^3 ≤ ((1644464677/100000000):ℝ) * ((51/400 * (1309/200) + 571/100) * (56/5)^3 + (2841/250 * (1309/200) + 7112/25) * (56/5)^2 + (1262/125 * (1309/200)^2 + 5233/20 * (1309/200) + 4913/2) * (56/5) + (10096/125 * (1309/200)^2 + 43829/25 * (1309/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 12 + ((1809/100) * 12 + (2059/5)) + 12/8 + 3863/20000 + 403/800 * 12 * 12 + 1556789/2000000 * 12) := monoP_A v 12 Y 12 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1309/200) + 571/100) * (56/5)^3 + (2841/250 * (1309/200) + 7112/25) * (56/5)^2 + (1262/125 * (1309/200)^2 + 5233/20 * (1309/200) + 4913/2) * (56/5) + (10096/125 * (1309/200)^2 + 43829/25 * (1309/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1309/200) Y (56/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (56/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 12 + ((1809/100) * 12 + (2059/5)) + 12/8 + 3863/20000 + 403/800 * 12 * 12 + 1556789/2000000 * 12) * 12^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_29_0 (v Y : ℝ) (hv1 : 12 ≤ v) (hv2 : v ≤ 13)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1403/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((502138423/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL29 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1403/200) + ((1809/100) * (1403/200) + (2059/5)) + 13/8 + 3863/20000 + 403/800 * (1403/200) * 13 + 1556789/2000000 * (1403/200)) * 13^3 ≤ ((502138423/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * 12^3 + (2841/250 * (109/100) + 7112/25) * 12^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 12 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1403/200) + ((1809/100) * (1403/200) + (2059/5)) + 13/8 + 3863/20000 + 403/800 * (1403/200) * 13 + 1556789/2000000 * (1403/200)) := monoP_A v 13 Y (1403/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 12^3 + (2841/250 * (109/100) + 7112/25) * 12^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 12 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 12 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 12 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1403/200) + ((1809/100) * (1403/200) + (2059/5)) + 13/8 + 3863/20000 + 403/800 * (1403/200) * 13 + 1556789/2000000 * (1403/200)) * 13^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_29_1 (v Y : ℝ) (hv1 : 12 ≤ v) (hv2 : v ≤ 13)
+    (hY1 : (1403/200) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((502138423/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL29 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 13/8 + 3863/20000 + 403/800 * (647/50) * 13 + 1556789/2000000 * (647/50)) * 13^3 ≤ ((502138423/25000000):ℝ) * ((51/400 * (1403/200) + 571/100) * 12^3 + (2841/250 * (1403/200) + 7112/25) * 12^2 + (1262/125 * (1403/200)^2 + 5233/20 * (1403/200) + 4913/2) * 12 + (10096/125 * (1403/200)^2 + 43829/25 * (1403/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 13/8 + 3863/20000 + 403/800 * (647/50) * 13 + 1556789/2000000 * (647/50)) := monoP_A v 13 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1403/200) + 571/100) * 12^3 + (2841/250 * (1403/200) + 7112/25) * 12^2 + (1262/125 * (1403/200)^2 + 5233/20 * (1403/200) + 4913/2) * 12 + (10096/125 * (1403/200)^2 + 43829/25 * (1403/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1403/200) Y 12 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 12 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 13/8 + 3863/20000 + 403/800 * (647/50) * 13 + 1556789/2000000 * (647/50)) * 13^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_30_0 (v Y : ℝ) (hv1 : 13 ≤ v) (hv2 : v ≤ 14)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((2579033991/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL31 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 14/8 + 3863/20000 + 403/800 * (647/50) * 14 + 1556789/2000000 * (647/50)) * 14^3 ≤ ((2579033991/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 13^3 + (2841/250 * (109/100) + 7112/25) * 13^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 13 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 14/8 + 3863/20000 + 403/800 * (647/50) * 14 + 1556789/2000000 * (647/50)) := monoP_A v 14 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 13^3 + (2841/250 * (109/100) + 7112/25) * 13^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 13 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 13 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 13 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 14/8 + 3863/20000 + 403/800 * (647/50) * 14 + 1556789/2000000 * (647/50)) * 14^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_31_0 (v Y : ℝ) (hv1 : 14 ≤ v) (hv2 : v ≤ 16)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1403/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((662309039/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL32 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1403/200) + ((1809/100) * (1403/200) + (2059/5)) + 16/8 + 3863/20000 + 403/800 * (1403/200) * 16 + 1556789/2000000 * (1403/200)) * 16^3 ≤ ((662309039/20000000):ℝ) * ((51/400 * (109/100) + 571/100) * 14^3 + (2841/250 * (109/100) + 7112/25) * 14^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 14 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1403/200) + ((1809/100) * (1403/200) + (2059/5)) + 16/8 + 3863/20000 + 403/800 * (1403/200) * 16 + 1556789/2000000 * (1403/200)) := monoP_A v 16 Y (1403/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 14^3 + (2841/250 * (109/100) + 7112/25) * 14^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 14 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 14 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 14 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1403/200) + ((1809/100) * (1403/200) + (2059/5)) + 16/8 + 3863/20000 + 403/800 * (1403/200) * 16 + 1556789/2000000 * (1403/200)) * 16^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_31_1 (v Y : ℝ) (hv1 : 14 ≤ v) (hv2 : v ≤ 16)
+    (hY1 : (1403/200) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((662309039/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL32 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 16/8 + 3863/20000 + 403/800 * (647/50) * 16 + 1556789/2000000 * (647/50)) * 16^3 ≤ ((662309039/20000000):ℝ) * ((51/400 * (1403/200) + 571/100) * 14^3 + (2841/250 * (1403/200) + 7112/25) * 14^2 + (1262/125 * (1403/200)^2 + 5233/20 * (1403/200) + 4913/2) * 14 + (10096/125 * (1403/200)^2 + 43829/25 * (1403/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 16/8 + 3863/20000 + 403/800 * (647/50) * 16 + 1556789/2000000 * (647/50)) := monoP_A v 16 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1403/200) + 571/100) * 14^3 + (2841/250 * (1403/200) + 7112/25) * 14^2 + (1262/125 * (1403/200)^2 + 5233/20 * (1403/200) + 4913/2) * 14 + (10096/125 * (1403/200)^2 + 43829/25 * (1403/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1403/200) Y 14 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 14 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 16/8 + 3863/20000 + 403/800 * (647/50) * 16 + 1556789/2000000 * (647/50)) * 16^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_32_0 (v Y : ℝ) (hv1 : 16 ≤ v) (hv2 : v ≤ 18)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((5459815003/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL33 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 18/8 + 3863/20000 + 403/800 * (647/50) * 18 + 1556789/2000000 * (647/50)) * 18^3 ≤ ((5459815003/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 16^3 + (2841/250 * (109/100) + 7112/25) * 16^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 16 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 18/8 + 3863/20000 + 403/800 * (647/50) * 18 + 1556789/2000000 * (647/50)) := monoP_A v 18 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 16^3 + (2841/250 * (109/100) + 7112/25) * 16^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 16 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 16 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 16 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 18/8 + 3863/20000 + 403/800 * (647/50) * 18 + 1556789/2000000 * (647/50)) * 18^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_33_0 (v Y : ℝ) (hv1 : 18 ≤ v) (hv2 : v ≤ 21)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((9001713129/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL34 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 21/8 + 3863/20000 + 403/800 * (647/50) * 21 + 1556789/2000000 * (647/50)) * 21^3 ≤ ((9001713129/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 18^3 + (2841/250 * (109/100) + 7112/25) * 18^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 18 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 21/8 + 3863/20000 + 403/800 * (647/50) * 21 + 1556789/2000000 * (647/50)) := monoP_A v 21 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 18^3 + (2841/250 * (109/100) + 7112/25) * 18^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 18 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 18 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 18 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 21/8 + 3863/20000 + 403/800 * (647/50) * 21 + 1556789/2000000 * (647/50)) * 21^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_34_0 (v Y : ℝ) (hv1 : 21 ≤ v) (hv2 : v ≤ 24)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((19056626837/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL35 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 24/8 + 3863/20000 + 403/800 * (647/50) * 24 + 1556789/2000000 * (647/50)) * 24^3 ≤ ((19056626837/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 21^3 + (2841/250 * (109/100) + 7112/25) * 21^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 21 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 24/8 + 3863/20000 + 403/800 * (647/50) * 24 + 1556789/2000000 * (647/50)) := monoP_A v 24 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 21^3 + (2841/250 * (109/100) + 7112/25) * 21^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 21 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 21 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 21 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 24/8 + 3863/20000 + 403/800 * (647/50) * 24 + 1556789/2000000 * (647/50)) * 24^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_35_0 (v Y : ℝ) (hv1 : 24 ≤ v) (hv2 : v ≤ 28)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((40342879111/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL36 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 28/8 + 3863/20000 + 403/800 * (647/50) * 28 + 1556789/2000000 * (647/50)) * 28^3 ≤ ((40342879111/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 24^3 + (2841/250 * (109/100) + 7112/25) * 24^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 24 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 28/8 + 3863/20000 + 403/800 * (647/50) * 28 + 1556789/2000000 * (647/50)) := monoP_A v 28 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 24^3 + (2841/250 * (109/100) + 7112/25) * 24^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 24 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 24 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 24 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 28/8 + 3863/20000 + 403/800 * (647/50) * 28 + 1556789/2000000 * (647/50)) * 28^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_36_0 (v Y : ℝ) (hv1 : 28 ≤ v) (hv2 : v ≤ 34)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((109663304067/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL37 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 34/8 + 3863/20000 + 403/800 * (647/50) * 34 + 1556789/2000000 * (647/50)) * 34^3 ≤ ((109663304067/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 28^3 + (2841/250 * (109/100) + 7112/25) * 28^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 28 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 34/8 + 3863/20000 + 403/800 * (647/50) * 34 + 1556789/2000000 * (647/50)) := monoP_A v 34 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 28^3 + (2841/250 * (109/100) + 7112/25) * 28^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 28 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 28 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 28 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 34/8 + 3863/20000 + 403/800 * (647/50) * 34 + 1556789/2000000 * (647/50)) * 34^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_37_0 (v Y : ℝ) (hv1 : 34 ≤ v) (hv2 : v ≤ 42)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((122868812493/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL38 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 42/8 + 3863/20000 + 403/800 * (647/50) * 42 + 1556789/2000000 * (647/50)) * 42^3 ≤ ((122868812493/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * 34^3 + (2841/250 * (109/100) + 7112/25) * 34^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 34 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 42/8 + 3863/20000 + 403/800 * (647/50) * 42 + 1556789/2000000 * (647/50)) := monoP_A v 42 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 34^3 + (2841/250 * (109/100) + 7112/25) * 34^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 34 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 34 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 34 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 42/8 + 3863/20000 + 403/800 * (647/50) * 42 + 1556789/2000000 * (647/50)) * 42^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellA_38_0 (v Y : ℝ) (hv1 : 42 ≤ v) (hv2 : v ≤ 52)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (647/50)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1815594769699/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL39 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 52/8 + 3863/20000 + 403/800 * (647/50) * 52 + 1556789/2000000 * (647/50)) * 52^3 ≤ ((1815594769699/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * 42^3 + (2841/250 * (109/100) + 7112/25) * 42^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 42 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 52/8 + 3863/20000 + 403/800 * (647/50) * 52 + 1556789/2000000 * (647/50)) := monoP_A v 52 Y (647/50) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 42^3 + (2841/250 * (109/100) + 7112/25) * 42^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 42 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 42 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 42 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (647/50) + ((1809/100) * (647/50) + (2059/5)) + 52/8 + 3863/20000 + 403/800 * (647/50) * 52 + 1556789/2000000 * (647/50)) * 52^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_0_0 (v Y : ℝ) (hv1 : (64/5) ≤ v) (hv2 : v ≤ 13)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 13) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((2453253019/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL30 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 13 + ((2681/1000) * 13^2 + (1327/250) * 13 + (3019/20)) + 13/8 + 3863/20000 + 403/800 * 13 * 13 + 1556789/2000000 * 13) * 13^3 ≤ ((2453253019/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * (64/5)^3 + (2841/250 * (64/5) + 7112/25) * (64/5)^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * (64/5) + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 13 + ((2681/1000) * 13^2 + (1327/250) * 13 + (3019/20)) + 13/8 + 3863/20000 + 403/800 * 13 * 13 + 1556789/2000000 * 13) := monoP_B v 13 Y 13 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * (64/5)^3 + (2841/250 * (64/5) + 7112/25) * (64/5)^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * (64/5) + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y (64/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (64/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 13 + ((2681/1000) * 13^2 + (1327/250) * 13 + (3019/20)) + 13/8 + 3863/20000 + 403/800 * 13 * 13 + 1556789/2000000 * 13) * 13^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_1_0 (v Y : ℝ) (hv1 : 13 ≤ v) (hv2 : v ≤ 14)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 14) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((2579033991/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL31 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 14 + ((2681/1000) * 14^2 + (1327/250) * 14 + (3019/20)) + 14/8 + 3863/20000 + 403/800 * 14 * 14 + 1556789/2000000 * 14) * 14^3 ≤ ((2579033991/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * 13^3 + (2841/250 * (64/5) + 7112/25) * 13^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 13 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 14 + ((2681/1000) * 14^2 + (1327/250) * 14 + (3019/20)) + 14/8 + 3863/20000 + 403/800 * 14 * 14 + 1556789/2000000 * 14) := monoP_B v 14 Y 14 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 13^3 + (2841/250 * (64/5) + 7112/25) * 13^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 13 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 13 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 13 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 14 + ((2681/1000) * 14^2 + (1327/250) * 14 + (3019/20)) + 14/8 + 3863/20000 + 403/800 * 14 * 14 + 1556789/2000000 * 14) * 14^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_2_0 (v Y : ℝ) (hv1 : 14 ≤ v) (hv2 : v ≤ 16)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 16) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((662309039/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL32 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 16 + ((2681/1000) * 16^2 + (1327/250) * 16 + (3019/20)) + 16/8 + 3863/20000 + 403/800 * 16 * 16 + 1556789/2000000 * 16) * 16^3 ≤ ((662309039/20000000):ℝ) * ((51/400 * (64/5) + 571/100) * 14^3 + (2841/250 * (64/5) + 7112/25) * 14^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 14 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 16 + ((2681/1000) * 16^2 + (1327/250) * 16 + (3019/20)) + 16/8 + 3863/20000 + 403/800 * 16 * 16 + 1556789/2000000 * 16) := monoP_B v 16 Y 16 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 14^3 + (2841/250 * (64/5) + 7112/25) * 14^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 14 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 14 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 14 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 16 + ((2681/1000) * 16^2 + (1327/250) * 16 + (3019/20)) + 16/8 + 3863/20000 + 403/800 * 16 * 16 + 1556789/2000000 * 16) * 16^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_3_0 (v Y : ℝ) (hv1 : 16 ≤ v) (hv2 : v ≤ 18)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 18) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((5459815003/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL33 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 18 + ((2681/1000) * 18^2 + (1327/250) * 18 + (3019/20)) + 18/8 + 3863/20000 + 403/800 * 18 * 18 + 1556789/2000000 * 18) * 18^3 ≤ ((5459815003/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * 16^3 + (2841/250 * (64/5) + 7112/25) * 16^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 16 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 18 + ((2681/1000) * 18^2 + (1327/250) * 18 + (3019/20)) + 18/8 + 3863/20000 + 403/800 * 18 * 18 + 1556789/2000000 * 18) := monoP_B v 18 Y 18 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 16^3 + (2841/250 * (64/5) + 7112/25) * 16^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 16 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 16 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 16 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 18 + ((2681/1000) * 18^2 + (1327/250) * 18 + (3019/20)) + 18/8 + 3863/20000 + 403/800 * 18 * 18 + 1556789/2000000 * 18) * 18^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_4_0 (v Y : ℝ) (hv1 : 18 ≤ v) (hv2 : v ≤ 21)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 21) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((9001713129/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL34 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 21 + ((2681/1000) * 21^2 + (1327/250) * 21 + (3019/20)) + 21/8 + 3863/20000 + 403/800 * 21 * 21 + 1556789/2000000 * 21) * 21^3 ≤ ((9001713129/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * 18^3 + (2841/250 * (64/5) + 7112/25) * 18^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 18 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 21 + ((2681/1000) * 21^2 + (1327/250) * 21 + (3019/20)) + 21/8 + 3863/20000 + 403/800 * 21 * 21 + 1556789/2000000 * 21) := monoP_B v 21 Y 21 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 18^3 + (2841/250 * (64/5) + 7112/25) * 18^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 18 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 18 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 18 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 21 + ((2681/1000) * 21^2 + (1327/250) * 21 + (3019/20)) + 21/8 + 3863/20000 + 403/800 * 21 * 21 + 1556789/2000000 * 21) * 21^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_5_0 (v Y : ℝ) (hv1 : 21 ≤ v) (hv2 : v ≤ 24)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 24) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((19056626837/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL35 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 24 + ((2681/1000) * 24^2 + (1327/250) * 24 + (3019/20)) + 24/8 + 3863/20000 + 403/800 * 24 * 24 + 1556789/2000000 * 24) * 24^3 ≤ ((19056626837/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * 21^3 + (2841/250 * (64/5) + 7112/25) * 21^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 21 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 24 + ((2681/1000) * 24^2 + (1327/250) * 24 + (3019/20)) + 24/8 + 3863/20000 + 403/800 * 24 * 24 + 1556789/2000000 * 24) := monoP_B v 24 Y 24 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 21^3 + (2841/250 * (64/5) + 7112/25) * 21^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 21 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 21 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 21 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 24 + ((2681/1000) * 24^2 + (1327/250) * 24 + (3019/20)) + 24/8 + 3863/20000 + 403/800 * 24 * 24 + 1556789/2000000 * 24) * 24^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_6_0 (v Y : ℝ) (hv1 : 24 ≤ v) (hv2 : v ≤ 28)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 28) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((40342879111/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL36 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 28 + ((2681/1000) * 28^2 + (1327/250) * 28 + (3019/20)) + 28/8 + 3863/20000 + 403/800 * 28 * 28 + 1556789/2000000 * 28) * 28^3 ≤ ((40342879111/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * 24^3 + (2841/250 * (64/5) + 7112/25) * 24^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 24 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 28 + ((2681/1000) * 28^2 + (1327/250) * 28 + (3019/20)) + 28/8 + 3863/20000 + 403/800 * 28 * 28 + 1556789/2000000 * 28) := monoP_B v 28 Y 28 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 24^3 + (2841/250 * (64/5) + 7112/25) * 24^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 24 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 24 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 24 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 28 + ((2681/1000) * 28^2 + (1327/250) * 28 + (3019/20)) + 28/8 + 3863/20000 + 403/800 * 28 * 28 + 1556789/2000000 * 28) * 28^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_7_0 (v Y : ℝ) (hv1 : 28 ≤ v) (hv2 : v ≤ 34)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 34) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((109663304067/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL37 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 34 + ((2681/1000) * 34^2 + (1327/250) * 34 + (3019/20)) + 34/8 + 3863/20000 + 403/800 * 34 * 34 + 1556789/2000000 * 34) * 34^3 ≤ ((109663304067/100000000):ℝ) * ((51/400 * (64/5) + 571/100) * 28^3 + (2841/250 * (64/5) + 7112/25) * 28^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 28 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 34 + ((2681/1000) * 34^2 + (1327/250) * 34 + (3019/20)) + 34/8 + 3863/20000 + 403/800 * 34 * 34 + 1556789/2000000 * 34) := monoP_B v 34 Y 34 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 28^3 + (2841/250 * (64/5) + 7112/25) * 28^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 28 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 28 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 28 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 34 + ((2681/1000) * 34^2 + (1327/250) * 34 + (3019/20)) + 34/8 + 3863/20000 + 403/800 * 34 * 34 + 1556789/2000000 * 34) * 34^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_8_0 (v Y : ℝ) (hv1 : 34 ≤ v) (hv2 : v ≤ 42)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 42) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((122868812493/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL38 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 42 + ((2681/1000) * 42^2 + (1327/250) * 42 + (3019/20)) + 42/8 + 3863/20000 + 403/800 * 42 * 42 + 1556789/2000000 * 42) * 42^3 ≤ ((122868812493/25000000):ℝ) * ((51/400 * (64/5) + 571/100) * 34^3 + (2841/250 * (64/5) + 7112/25) * 34^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 34 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 42 + ((2681/1000) * 42^2 + (1327/250) * 42 + (3019/20)) + 42/8 + 3863/20000 + 403/800 * 42 * 42 + 1556789/2000000 * 42) := monoP_B v 42 Y 42 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 34^3 + (2841/250 * (64/5) + 7112/25) * 34^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 34 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 34 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 34 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 42 + ((2681/1000) * 42^2 + (1327/250) * 42 + (3019/20)) + 42/8 + 3863/20000 + 403/800 * 42 * 42 + 1556789/2000000 * 42) * 42^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellB_9_0 (v Y : ℝ) (hv1 : 42 ≤ v) (hv2 : v ≤ 52)
+    (hY1 : (64/5) ≤ Y) (hY2 : Y ≤ 52) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1815594769699/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL39 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 52 + ((2681/1000) * 52^2 + (1327/250) * 52 + (3019/20)) + 52/8 + 3863/20000 + 403/800 * 52 * 52 + 1556789/2000000 * 52) * 52^3 ≤ ((1815594769699/50000000):ℝ) * ((51/400 * (64/5) + 571/100) * 42^3 + (2841/250 * (64/5) + 7112/25) * 42^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 42 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 52 + ((2681/1000) * 52^2 + (1327/250) * 52 + (3019/20)) + 52/8 + 3863/20000 + 403/800 * 52 * 52 + 1556789/2000000 * 52) := monoP_B v 52 Y 52 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (64/5) + 571/100) * 42^3 + (2841/250 * (64/5) + 7112/25) * 42^2 + (1262/125 * (64/5)^2 + 5233/20 * (64/5) + 4913/2) * 42 + (10096/125 * (64/5)^2 + 43829/25 * (64/5) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (64/5) Y 42 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 42 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 52 + ((2681/1000) * 52^2 + (1327/250) * 52 + (3019/20)) + 52/8 + 3863/20000 + 403/800 * 52 * 52 + 1556789/2000000 * 52) * 52^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_0_0 (v Y : ℝ) (hv1 : (109/100) ≤ v) (hv2 : v ≤ (6/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (6/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((26264869/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL0 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (6/5) + ((10713/100000) * (6/5)^3 + (2071/2000) * (6/5)^2 + (1327/250) * (6/5) + (3019/20)) + (6/5)/8 + 3863/20000 + 403/800 * (6/5) * (6/5) + 1556789/2000000 * (6/5)) * (6/5)^3 ≤ ((26264869/20000000):ℝ) * ((51/400 * (109/100) + 571/100) * (109/100)^3 + (2841/250 * (109/100) + 7112/25) * (109/100)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (109/100) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (6/5) + ((10713/100000) * (6/5)^3 + (2071/2000) * (6/5)^2 + (1327/250) * (6/5) + (3019/20)) + (6/5)/8 + 3863/20000 + 403/800 * (6/5) * (6/5) + 1556789/2000000 * (6/5)) := monoP_C v (6/5) Y (6/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (109/100)^3 + (2841/250 * (109/100) + 7112/25) * (109/100)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (109/100) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (109/100) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (109/100) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (6/5) + ((10713/100000) * (6/5)^3 + (2071/2000) * (6/5)^2 + (1327/250) * (6/5) + (3019/20)) + (6/5)/8 + 3863/20000 + 403/800 * (6/5) * (6/5) + 1556789/2000000 * (6/5)) * (6/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_1_0 (v Y : ℝ) (hv1 : (6/5) ≤ v) (hv2 : v ≤ (27/20))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (27/20)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((3374647/2500000):ℝ) ≤ Real.exp (v/4) := le_trans expL1 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (27/20) + ((10713/100000) * (27/20)^3 + (2071/2000) * (27/20)^2 + (1327/250) * (27/20) + (3019/20)) + (27/20)/8 + 3863/20000 + 403/800 * (27/20) * (27/20) + 1556789/2000000 * (27/20)) * (27/20)^3 ≤ ((3374647/2500000):ℝ) * ((51/400 * (109/100) + 571/100) * (6/5)^3 + (2841/250 * (109/100) + 7112/25) * (6/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (6/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (27/20) + ((10713/100000) * (27/20)^3 + (2071/2000) * (27/20)^2 + (1327/250) * (27/20) + (3019/20)) + (27/20)/8 + 3863/20000 + 403/800 * (27/20) * (27/20) + 1556789/2000000 * (27/20)) := monoP_C v (27/20) Y (27/20) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (6/5)^3 + (2841/250 * (109/100) + 7112/25) * (6/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (6/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (6/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (6/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (27/20) + ((10713/100000) * (27/20)^3 + (2071/2000) * (27/20)^2 + (1327/250) * (27/20) + (3019/20)) + (27/20)/8 + 3863/20000 + 403/800 * (27/20) * (27/20) + 1556789/2000000 * (27/20)) * (27/20)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_2_0 (v Y : ℝ) (hv1 : (27/20) ≤ v) (hv2 : v ≤ (3/2))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (3/2)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((3503599/2500000):ℝ) ≤ Real.exp (v/4) := le_trans expL2 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (3/2) + ((10713/100000) * (3/2)^3 + (2071/2000) * (3/2)^2 + (1327/250) * (3/2) + (3019/20)) + (3/2)/8 + 3863/20000 + 403/800 * (3/2) * (3/2) + 1556789/2000000 * (3/2)) * (3/2)^3 ≤ ((3503599/2500000):ℝ) * ((51/400 * (109/100) + 571/100) * (27/20)^3 + (2841/250 * (109/100) + 7112/25) * (27/20)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/20) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (3/2) + ((10713/100000) * (3/2)^3 + (2071/2000) * (3/2)^2 + (1327/250) * (3/2) + (3019/20)) + (3/2)/8 + 3863/20000 + 403/800 * (3/2) * (3/2) + 1556789/2000000 * (3/2)) := monoP_C v (3/2) Y (3/2) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (27/20)^3 + (2841/250 * (109/100) + 7112/25) * (27/20)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/20) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (27/20) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (27/20) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (3/2) + ((10713/100000) * (3/2)^3 + (2071/2000) * (3/2)^2 + (1327/250) * (3/2) + (3019/20)) + (3/2)/8 + 3863/20000 + 403/800 * (3/2) * (3/2) + 1556789/2000000 * (3/2)) * (3/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_3_0 (v Y : ℝ) (hv1 : (3/2) ≤ v) (hv2 : v ≤ (17/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (17/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((145499141/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL3 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (17/10) + ((10713/100000) * (17/10)^3 + (2071/2000) * (17/10)^2 + (1327/250) * (17/10) + (3019/20)) + (17/10)/8 + 3863/20000 + 403/800 * (17/10) * (17/10) + 1556789/2000000 * (17/10)) * (17/10)^3 ≤ ((145499141/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (3/2)^3 + (2841/250 * (109/100) + 7112/25) * (3/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (3/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (17/10) + ((10713/100000) * (17/10)^3 + (2071/2000) * (17/10)^2 + (1327/250) * (17/10) + (3019/20)) + (17/10)/8 + 3863/20000 + 403/800 * (17/10) * (17/10) + 1556789/2000000 * (17/10)) := monoP_C v (17/10) Y (17/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (3/2)^3 + (2841/250 * (109/100) + 7112/25) * (3/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (3/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (3/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (3/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (17/10) + ((10713/100000) * (17/10)^3 + (2071/2000) * (17/10)^2 + (1327/250) * (17/10) + (3019/20)) + (17/10)/8 + 3863/20000 + 403/800 * (17/10) * (17/10) + 1556789/2000000 * (17/10)) * (17/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_4_0 (v Y : ℝ) (hv1 : (17/10) ≤ v) (hv2 : v ≤ (19/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (19/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((152959041/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL4 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (19/10) + ((10713/100000) * (19/10)^3 + (2071/2000) * (19/10)^2 + (1327/250) * (19/10) + (3019/20)) + (19/10)/8 + 3863/20000 + 403/800 * (19/10) * (19/10) + 1556789/2000000 * (19/10)) * (19/10)^3 ≤ ((152959041/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (17/10)^3 + (2841/250 * (109/100) + 7112/25) * (17/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (19/10) + ((10713/100000) * (19/10)^3 + (2071/2000) * (19/10)^2 + (1327/250) * (19/10) + (3019/20)) + (19/10)/8 + 3863/20000 + 403/800 * (19/10) * (19/10) + 1556789/2000000 * (19/10)) := monoP_C v (19/10) Y (19/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (17/10)^3 + (2841/250 * (109/100) + 7112/25) * (17/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (17/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (19/10) + ((10713/100000) * (19/10)^3 + (2071/2000) * (19/10)^2 + (1327/250) * (19/10) + (3019/20)) + (19/10)/8 + 3863/20000 + 403/800 * (19/10) * (19/10) + 1556789/2000000 * (19/10)) * (19/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_5_0 (v Y : ℝ) (hv1 : (19/10) ≤ v) (hv2 : v ≤ (21/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (21/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((160801419/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL5 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (21/10) + ((10713/100000) * (21/10)^3 + (2071/2000) * (21/10)^2 + (1327/250) * (21/10) + (3019/20)) + (21/10)/8 + 3863/20000 + 403/800 * (21/10) * (21/10) + 1556789/2000000 * (21/10)) * (21/10)^3 ≤ ((160801419/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (19/10)^3 + (2841/250 * (109/100) + 7112/25) * (19/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (21/10) + ((10713/100000) * (21/10)^3 + (2071/2000) * (21/10)^2 + (1327/250) * (21/10) + (3019/20)) + (21/10)/8 + 3863/20000 + 403/800 * (21/10) * (21/10) + 1556789/2000000 * (21/10)) := monoP_C v (21/10) Y (21/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (19/10)^3 + (2841/250 * (109/100) + 7112/25) * (19/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (19/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (21/10) + ((10713/100000) * (21/10)^3 + (2071/2000) * (21/10)^2 + (1327/250) * (21/10) + (3019/20)) + (21/10)/8 + 3863/20000 + 403/800 * (21/10) * (21/10) + 1556789/2000000 * (21/10)) * (21/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_6_0 (v Y : ℝ) (hv1 : (21/10) ≤ v) (hv2 : v ≤ (12/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (12/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((42261471/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL6 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (12/5) + ((10713/100000) * (12/5)^3 + (2071/2000) * (12/5)^2 + (1327/250) * (12/5) + (3019/20)) + (12/5)/8 + 3863/20000 + 403/800 * (12/5) * (12/5) + 1556789/2000000 * (12/5)) * (12/5)^3 ≤ ((42261471/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (21/10)^3 + (2841/250 * (109/100) + 7112/25) * (21/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (21/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (12/5) + ((10713/100000) * (12/5)^3 + (2071/2000) * (12/5)^2 + (1327/250) * (12/5) + (3019/20)) + (12/5)/8 + 3863/20000 + 403/800 * (12/5) * (12/5) + 1556789/2000000 * (12/5)) := monoP_C v (12/5) Y (12/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (21/10)^3 + (2841/250 * (109/100) + 7112/25) * (21/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (21/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (21/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (21/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (12/5) + ((10713/100000) * (12/5)^3 + (2071/2000) * (12/5)^2 + (1327/250) * (12/5) + (3019/20)) + (12/5)/8 + 3863/20000 + 403/800 * (12/5) * (12/5) + 1556789/2000000 * (12/5)) * (12/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_7_0 (v Y : ℝ) (hv1 : (12/5) ≤ v) (hv2 : v ≤ (27/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (27/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((4555297/2500000):ℝ) ≤ Real.exp (v/4) := le_trans expL7 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (27/10) + ((10713/100000) * (27/10)^3 + (2071/2000) * (27/10)^2 + (1327/250) * (27/10) + (3019/20)) + (27/10)/8 + 3863/20000 + 403/800 * (27/10) * (27/10) + 1556789/2000000 * (27/10)) * (27/10)^3 ≤ ((4555297/2500000):ℝ) * ((51/400 * (109/100) + 571/100) * (12/5)^3 + (2841/250 * (109/100) + 7112/25) * (12/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (12/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (27/10) + ((10713/100000) * (27/10)^3 + (2071/2000) * (27/10)^2 + (1327/250) * (27/10) + (3019/20)) + (27/10)/8 + 3863/20000 + 403/800 * (27/10) * (27/10) + 1556789/2000000 * (27/10)) := monoP_C v (27/10) Y (27/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (12/5)^3 + (2841/250 * (109/100) + 7112/25) * (12/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (12/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (12/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (12/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (27/10) + ((10713/100000) * (27/10)^3 + (2071/2000) * (27/10)^2 + (1327/250) * (27/10) + (3019/20)) + (27/10)/8 + 3863/20000 + 403/800 * (27/10) * (27/10) + 1556789/2000000 * (27/10)) * (27/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_8_0 (v Y : ℝ) (hv1 : (27/10) ≤ v) (hv2 : v ≤ 3)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 3) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((196403297/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL8 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 3 + ((10713/100000) * 3^3 + (2071/2000) * 3^2 + (1327/250) * 3 + (3019/20)) + 3/8 + 3863/20000 + 403/800 * 3 * 3 + 1556789/2000000 * 3) * 3^3 ≤ ((196403297/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (27/10)^3 + (2841/250 * (109/100) + 7112/25) * (27/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 3 + ((10713/100000) * 3^3 + (2071/2000) * 3^2 + (1327/250) * 3 + (3019/20)) + 3/8 + 3863/20000 + 403/800 * 3 * 3 + 1556789/2000000 * 3) := monoP_C v 3 Y 3 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (27/10)^3 + (2841/250 * (109/100) + 7112/25) * (27/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (27/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (27/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (27/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 3 + ((10713/100000) * 3^3 + (2071/2000) * 3^2 + (1327/250) * 3 + (3019/20)) + 3/8 + 3863/20000 + 403/800 * 3 * 3 + 1556789/2000000 * 3) * 3^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_9_0 (v Y : ℝ) (hv1 : 3 ≤ v) (hv2 : v ≤ (33/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (33/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((211700001/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL9 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (33/10) + ((10713/100000) * (33/10)^3 + (2071/2000) * (33/10)^2 + (1327/250) * (33/10) + (3019/20)) + (33/10)/8 + 3863/20000 + 403/800 * (33/10) * (33/10) + 1556789/2000000 * (33/10)) * (33/10)^3 ≤ ((211700001/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 3^3 + (2841/250 * (109/100) + 7112/25) * 3^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 3 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (33/10) + ((10713/100000) * (33/10)^3 + (2071/2000) * (33/10)^2 + (1327/250) * (33/10) + (3019/20)) + (33/10)/8 + 3863/20000 + 403/800 * (33/10) * (33/10) + 1556789/2000000 * (33/10)) := monoP_C v (33/10) Y (33/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 3^3 + (2841/250 * (109/100) + 7112/25) * 3^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 3 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 3 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 3 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (33/10) + ((10713/100000) * (33/10)^3 + (2071/2000) * (33/10)^2 + (1327/250) * (33/10) + (3019/20)) + (33/10)/8 + 3863/20000 + 403/800 * (33/10) * (33/10) + 1556789/2000000 * (33/10)) * (33/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_10_0 (v Y : ℝ) (hv1 : (33/10) ≤ v) (hv2 : v ≤ (18/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (18/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((57047019/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL10 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (18/5) + ((10713/100000) * (18/5)^3 + (2071/2000) * (18/5)^2 + (1327/250) * (18/5) + (3019/20)) + (18/5)/8 + 3863/20000 + 403/800 * (18/5) * (18/5) + 1556789/2000000 * (18/5)) * (18/5)^3 ≤ ((57047019/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (33/10)^3 + (2841/250 * (109/100) + 7112/25) * (33/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (33/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (18/5) + ((10713/100000) * (18/5)^3 + (2071/2000) * (18/5)^2 + (1327/250) * (18/5) + (3019/20)) + (18/5)/8 + 3863/20000 + 403/800 * (18/5) * (18/5) + 1556789/2000000 * (18/5)) := monoP_C v (18/5) Y (18/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (33/10)^3 + (2841/250 * (109/100) + 7112/25) * (33/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (33/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (33/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (33/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (18/5) + ((10713/100000) * (18/5)^3 + (2071/2000) * (18/5)^2 + (1327/250) * (18/5) + (3019/20)) + (18/5)/8 + 3863/20000 + 403/800 * (18/5) * (18/5) + 1556789/2000000 * (18/5)) * (18/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_11_0 (v Y : ℝ) (hv1 : (18/5) ≤ v) (hv2 : v ≤ 4)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 4) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((245960311/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL11 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 4 + ((10713/100000) * 4^3 + (2071/2000) * 4^2 + (1327/250) * 4 + (3019/20)) + 4/8 + 3863/20000 + 403/800 * 4 * 4 + 1556789/2000000 * 4) * 4^3 ≤ ((245960311/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (18/5)^3 + (2841/250 * (109/100) + 7112/25) * (18/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (18/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 4 + ((10713/100000) * 4^3 + (2071/2000) * 4^2 + (1327/250) * 4 + (3019/20)) + 4/8 + 3863/20000 + 403/800 * 4 * 4 + 1556789/2000000 * 4) := monoP_C v 4 Y 4 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (18/5)^3 + (2841/250 * (109/100) + 7112/25) * (18/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (18/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (18/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (18/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 4 + ((10713/100000) * 4^3 + (2071/2000) * 4^2 + (1327/250) * 4 + (3019/20)) + 4/8 + 3863/20000 + 403/800 * 4 * 4 + 1556789/2000000 * 4) * 4^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_12_0 (v Y : ℝ) (hv1 : 4 ≤ v) (hv2 : v ≤ (22/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (22/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((135914091/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL12 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (22/5) + ((10713/100000) * (22/5)^3 + (2071/2000) * (22/5)^2 + (1327/250) * (22/5) + (3019/20)) + (22/5)/8 + 3863/20000 + 403/800 * (22/5) * (22/5) + 1556789/2000000 * (22/5)) * (22/5)^3 ≤ ((135914091/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * 4^3 + (2841/250 * (109/100) + 7112/25) * 4^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 4 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (22/5) + ((10713/100000) * (22/5)^3 + (2071/2000) * (22/5)^2 + (1327/250) * (22/5) + (3019/20)) + (22/5)/8 + 3863/20000 + 403/800 * (22/5) * (22/5) + 1556789/2000000 * (22/5)) := monoP_C v (22/5) Y (22/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 4^3 + (2841/250 * (109/100) + 7112/25) * 4^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 4 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 4 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 4 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (22/5) + ((10713/100000) * (22/5)^3 + (2071/2000) * (22/5)^2 + (1327/250) * (22/5) + (3019/20)) + (22/5)/8 + 3863/20000 + 403/800 * (22/5) * (22/5) + 1556789/2000000 * (22/5)) * (22/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_13_0 (v Y : ℝ) (hv1 : (22/5) ≤ v) (hv2 : v ≤ (24/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (24/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((150208301/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL13 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (24/5) + ((10713/100000) * (24/5)^3 + (2071/2000) * (24/5)^2 + (1327/250) * (24/5) + (3019/20)) + (24/5)/8 + 3863/20000 + 403/800 * (24/5) * (24/5) + 1556789/2000000 * (24/5)) * (24/5)^3 ≤ ((150208301/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (22/5)^3 + (2841/250 * (109/100) + 7112/25) * (22/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (22/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (24/5) + ((10713/100000) * (24/5)^3 + (2071/2000) * (24/5)^2 + (1327/250) * (24/5) + (3019/20)) + (24/5)/8 + 3863/20000 + 403/800 * (24/5) * (24/5) + 1556789/2000000 * (24/5)) := monoP_C v (24/5) Y (24/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (22/5)^3 + (2841/250 * (109/100) + 7112/25) * (22/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (22/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (22/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (22/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (24/5) + ((10713/100000) * (24/5)^3 + (2071/2000) * (24/5)^2 + (1327/250) * (24/5) + (3019/20)) + (24/5)/8 + 3863/20000 + 403/800 * (24/5) * (24/5) + 1556789/2000000 * (24/5)) * (24/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_14_0 (v Y : ℝ) (hv1 : (24/5) ≤ v) (hv2 : v ≤ (26/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (26/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((83002923/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL14 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (26/5) + ((10713/100000) * (26/5)^3 + (2071/2000) * (26/5)^2 + (1327/250) * (26/5) + (3019/20)) + (26/5)/8 + 3863/20000 + 403/800 * (26/5) * (26/5) + 1556789/2000000 * (26/5)) * (26/5)^3 ≤ ((83002923/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (24/5)^3 + (2841/250 * (109/100) + 7112/25) * (24/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (24/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (26/5) + ((10713/100000) * (26/5)^3 + (2071/2000) * (26/5)^2 + (1327/250) * (26/5) + (3019/20)) + (26/5)/8 + 3863/20000 + 403/800 * (26/5) * (26/5) + 1556789/2000000 * (26/5)) := monoP_C v (26/5) Y (26/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (24/5)^3 + (2841/250 * (109/100) + 7112/25) * (24/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (24/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (24/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (24/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (26/5) + ((10713/100000) * (26/5)^3 + (2071/2000) * (26/5)^2 + (1327/250) * (26/5) + (3019/20)) + (26/5)/8 + 3863/20000 + 403/800 * (26/5) * (26/5) + 1556789/2000000 * (26/5)) * (26/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_15_0 (v Y : ℝ) (hv1 : (26/5) ≤ v) (hv2 : v ≤ (28/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (28/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((183464833/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL15 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (28/5) + ((10713/100000) * (28/5)^3 + (2071/2000) * (28/5)^2 + (1327/250) * (28/5) + (3019/20)) + (28/5)/8 + 3863/20000 + 403/800 * (28/5) * (28/5) + 1556789/2000000 * (28/5)) * (28/5)^3 ≤ ((183464833/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (26/5)^3 + (2841/250 * (109/100) + 7112/25) * (26/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (26/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (28/5) + ((10713/100000) * (28/5)^3 + (2071/2000) * (28/5)^2 + (1327/250) * (28/5) + (3019/20)) + (28/5)/8 + 3863/20000 + 403/800 * (28/5) * (28/5) + 1556789/2000000 * (28/5)) := monoP_C v (28/5) Y (28/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (26/5)^3 + (2841/250 * (109/100) + 7112/25) * (26/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (26/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (26/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (26/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (28/5) + ((10713/100000) * (28/5)^3 + (2071/2000) * (28/5)^2 + (1327/250) * (28/5) + (3019/20)) + (28/5)/8 + 3863/20000 + 403/800 * (28/5) * (28/5) + 1556789/2000000 * (28/5)) * (28/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_16_0 (v Y : ℝ) (hv1 : (28/5) ≤ v) (hv2 : v ≤ 6)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 6) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((101379999/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL16 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 6 + ((10713/100000) * 6^3 + (2071/2000) * 6^2 + (1327/250) * 6 + (3019/20)) + 6/8 + 3863/20000 + 403/800 * 6 * 6 + 1556789/2000000 * 6) * 6^3 ≤ ((101379999/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (28/5)^3 + (2841/250 * (109/100) + 7112/25) * (28/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (28/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 6 + ((10713/100000) * 6^3 + (2071/2000) * 6^2 + (1327/250) * 6 + (3019/20)) + 6/8 + 3863/20000 + 403/800 * 6 * 6 + 1556789/2000000 * 6) := monoP_C v 6 Y 6 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (28/5)^3 + (2841/250 * (109/100) + 7112/25) * (28/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (28/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (28/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (28/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 6 + ((10713/100000) * 6^3 + (2071/2000) * 6^2 + (1327/250) * 6 + (3019/20)) + 6/8 + 3863/20000 + 403/800 * 6 * 6 + 1556789/2000000 * 6) * 6^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_17_0 (v Y : ℝ) (hv1 : 6 ≤ v) (hv2 : v ≤ (32/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (32/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((448168907/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL17 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (32/5) + ((10713/100000) * (32/5)^3 + (2071/2000) * (32/5)^2 + (1327/250) * (32/5) + (3019/20)) + (32/5)/8 + 3863/20000 + 403/800 * (32/5) * (32/5) + 1556789/2000000 * (32/5)) * (32/5)^3 ≤ ((448168907/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 6^3 + (2841/250 * (109/100) + 7112/25) * 6^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 6 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (32/5) + ((10713/100000) * (32/5)^3 + (2071/2000) * (32/5)^2 + (1327/250) * (32/5) + (3019/20)) + (32/5)/8 + 3863/20000 + 403/800 * (32/5) * (32/5) + 1556789/2000000 * (32/5)) := monoP_C v (32/5) Y (32/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 6^3 + (2841/250 * (109/100) + 7112/25) * 6^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 6 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 6 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 6 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (32/5) + ((10713/100000) * (32/5)^3 + (2071/2000) * (32/5)^2 + (1327/250) * (32/5) + (3019/20)) + (32/5)/8 + 3863/20000 + 403/800 * (32/5) * (32/5) + 1556789/2000000 * (32/5)) * (32/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_18_0 (v Y : ℝ) (hv1 : (32/5) ≤ v) (hv2 : v ≤ (34/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (34/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((247651621/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL18 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (34/5) + ((10713/100000) * (34/5)^3 + (2071/2000) * (34/5)^2 + (1327/250) * (34/5) + (3019/20)) + (34/5)/8 + 3863/20000 + 403/800 * (34/5) * (34/5) + 1556789/2000000 * (34/5)) * (34/5)^3 ≤ ((247651621/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (32/5)^3 + (2841/250 * (109/100) + 7112/25) * (32/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (32/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (34/5) + ((10713/100000) * (34/5)^3 + (2071/2000) * (34/5)^2 + (1327/250) * (34/5) + (3019/20)) + (34/5)/8 + 3863/20000 + 403/800 * (34/5) * (34/5) + 1556789/2000000 * (34/5)) := monoP_C v (34/5) Y (34/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (32/5)^3 + (2841/250 * (109/100) + 7112/25) * (32/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (32/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (32/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (32/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (34/5) + ((10713/100000) * (34/5)^3 + (2071/2000) * (34/5)^2 + (1327/250) * (34/5) + (3019/20)) + (34/5)/8 + 3863/20000 + 403/800 * (34/5) * (34/5) + 1556789/2000000 * (34/5)) * (34/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_19_0 (v Y : ℝ) (hv1 : (34/5) ≤ v) (hv2 : v ≤ (36/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (36/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((547394739/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL19 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (36/5) + ((10713/100000) * (36/5)^3 + (2071/2000) * (36/5)^2 + (1327/250) * (36/5) + (3019/20)) + (36/5)/8 + 3863/20000 + 403/800 * (36/5) * (36/5) + 1556789/2000000 * (36/5)) * (36/5)^3 ≤ ((547394739/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (34/5)^3 + (2841/250 * (109/100) + 7112/25) * (34/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (34/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (36/5) + ((10713/100000) * (36/5)^3 + (2071/2000) * (36/5)^2 + (1327/250) * (36/5) + (3019/20)) + (36/5)/8 + 3863/20000 + 403/800 * (36/5) * (36/5) + 1556789/2000000 * (36/5)) := monoP_C v (36/5) Y (36/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (34/5)^3 + (2841/250 * (109/100) + 7112/25) * (34/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (34/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (34/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (34/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (36/5) + ((10713/100000) * (36/5)^3 + (2071/2000) * (36/5)^2 + (1327/250) * (36/5) + (3019/20)) + (36/5)/8 + 3863/20000 + 403/800 * (36/5) * (36/5) + 1556789/2000000 * (36/5)) * (36/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_20_0 (v Y : ℝ) (hv1 : (36/5) ≤ v) (hv2 : v ≤ (38/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (38/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((302482373/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL20 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (38/5) + ((10713/100000) * (38/5)^3 + (2071/2000) * (38/5)^2 + (1327/250) * (38/5) + (3019/20)) + (38/5)/8 + 3863/20000 + 403/800 * (38/5) * (38/5) + 1556789/2000000 * (38/5)) * (38/5)^3 ≤ ((302482373/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (36/5)^3 + (2841/250 * (109/100) + 7112/25) * (36/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (36/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (38/5) + ((10713/100000) * (38/5)^3 + (2071/2000) * (38/5)^2 + (1327/250) * (38/5) + (3019/20)) + (38/5)/8 + 3863/20000 + 403/800 * (38/5) * (38/5) + 1556789/2000000 * (38/5)) := monoP_C v (38/5) Y (38/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (36/5)^3 + (2841/250 * (109/100) + 7112/25) * (36/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (36/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (36/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (36/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (38/5) + ((10713/100000) * (38/5)^3 + (2071/2000) * (38/5)^2 + (1327/250) * (38/5) + (3019/20)) + (38/5)/8 + 3863/20000 + 403/800 * (38/5) * (38/5) + 1556789/2000000 * (38/5)) * (38/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_21_0 (v Y : ℝ) (hv1 : (38/5) ≤ v) (hv2 : v ≤ 8)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 8) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((167147361/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL21 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 8 + ((10713/100000) * 8^3 + (2071/2000) * 8^2 + (1327/250) * 8 + (3019/20)) + 8/8 + 3863/20000 + 403/800 * 8 * 8 + 1556789/2000000 * 8) * 8^3 ≤ ((167147361/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (38/5)^3 + (2841/250 * (109/100) + 7112/25) * (38/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (38/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 8 + ((10713/100000) * 8^3 + (2071/2000) * 8^2 + (1327/250) * 8 + (3019/20)) + 8/8 + 3863/20000 + 403/800 * 8 * 8 + 1556789/2000000 * 8) := monoP_C v 8 Y 8 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (38/5)^3 + (2841/250 * (109/100) + 7112/25) * (38/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (38/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (38/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (38/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 8 + ((10713/100000) * 8^3 + (2071/2000) * 8^2 + (1327/250) * 8 + (3019/20)) + 8/8 + 3863/20000 + 403/800 * 8 * 8 + 1556789/2000000 * 8) * 8^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_22_0 (v Y : ℝ) (hv1 : 8 ≤ v) (hv2 : v ≤ (17/2))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (17/2)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((738905609/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL22 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (17/2) + ((10713/100000) * (17/2)^3 + (2071/2000) * (17/2)^2 + (1327/250) * (17/2) + (3019/20)) + (17/2)/8 + 3863/20000 + 403/800 * (17/2) * (17/2) + 1556789/2000000 * (17/2)) * (17/2)^3 ≤ ((738905609/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 8^3 + (2841/250 * (109/100) + 7112/25) * 8^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 8 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (17/2) + ((10713/100000) * (17/2)^3 + (2071/2000) * (17/2)^2 + (1327/250) * (17/2) + (3019/20)) + (17/2)/8 + 3863/20000 + 403/800 * (17/2) * (17/2) + 1556789/2000000 * (17/2)) := monoP_C v (17/2) Y (17/2) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 8^3 + (2841/250 * (109/100) + 7112/25) * 8^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 8 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 8 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 8 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (17/2) + ((10713/100000) * (17/2)^3 + (2071/2000) * (17/2)^2 + (1327/250) * (17/2) + (3019/20)) + (17/2)/8 + 3863/20000 + 403/800 * (17/2) * (17/2) + 1556789/2000000 * (17/2)) * (17/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_23_0 (v Y : ℝ) (hv1 : (17/2) ≤ v) (hv2 : v ≤ 9)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 9) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((209322437/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL23 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 9 + ((10713/100000) * 9^3 + (2071/2000) * 9^2 + (1327/250) * 9 + (3019/20)) + 9/8 + 3863/20000 + 403/800 * 9 * 9 + 1556789/2000000 * 9) * 9^3 ≤ ((209322437/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * (17/2)^3 + (2841/250 * (109/100) + 7112/25) * (17/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 9 + ((10713/100000) * 9^3 + (2071/2000) * 9^2 + (1327/250) * 9 + (3019/20)) + 9/8 + 3863/20000 + 403/800 * 9 * 9 + 1556789/2000000 * 9) := monoP_C v 9 Y 9 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (17/2)^3 + (2841/250 * (109/100) + 7112/25) * (17/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (17/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (17/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (17/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 9 + ((10713/100000) * 9^3 + (2071/2000) * 9^2 + (1327/250) * 9 + (3019/20)) + 9/8 + 3863/20000 + 403/800 * 9 * 9 + 1556789/2000000 * 9) * 9^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_24_0 (v Y : ℝ) (hv1 : 9 ≤ v) (hv2 : v ≤ (19/2))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (19/2)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((948773583/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL24 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (19/2) + ((10713/100000) * (19/2)^3 + (2071/2000) * (19/2)^2 + (1327/250) * (19/2) + (3019/20)) + (19/2)/8 + 3863/20000 + 403/800 * (19/2) * (19/2) + 1556789/2000000 * (19/2)) * (19/2)^3 ≤ ((948773583/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 9^3 + (2841/250 * (109/100) + 7112/25) * 9^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 9 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (19/2) + ((10713/100000) * (19/2)^3 + (2071/2000) * (19/2)^2 + (1327/250) * (19/2) + (3019/20)) + (19/2)/8 + 3863/20000 + 403/800 * (19/2) * (19/2) + 1556789/2000000 * (19/2)) := monoP_C v (19/2) Y (19/2) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 9^3 + (2841/250 * (109/100) + 7112/25) * 9^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 9 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 9 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 9 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (19/2) + ((10713/100000) * (19/2)^3 + (2071/2000) * (19/2)^2 + (1327/250) * (19/2) + (3019/20)) + (19/2)/8 + 3863/20000 + 403/800 * (19/2) * (19/2) + 1556789/2000000 * (19/2)) * (19/2)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_25_0 (v Y : ℝ) (hv1 : (19/2) ≤ v) (hv2 : v ≤ (101/10))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1119/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((537550659/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL25 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1119/200) + ((10713/100000) * (1119/200)^3 + (2071/2000) * (1119/200)^2 + (1327/250) * (1119/200) + (3019/20)) + (101/10)/8 + 3863/20000 + 403/800 * (1119/200) * (101/10) + 1556789/2000000 * (1119/200)) * (101/10)^3 ≤ ((537550659/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (19/2)^3 + (2841/250 * (109/100) + 7112/25) * (19/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1119/200) + ((10713/100000) * (1119/200)^3 + (2071/2000) * (1119/200)^2 + (1327/250) * (1119/200) + (3019/20)) + (101/10)/8 + 3863/20000 + 403/800 * (1119/200) * (101/10) + 1556789/2000000 * (1119/200)) := monoP_C v (101/10) Y (1119/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (19/2)^3 + (2841/250 * (109/100) + 7112/25) * (19/2)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (19/2) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (19/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1119/200) + ((10713/100000) * (1119/200)^3 + (2071/2000) * (1119/200)^2 + (1327/250) * (1119/200) + (3019/20)) + (101/10)/8 + 3863/20000 + 403/800 * (1119/200) * (101/10) + 1556789/2000000 * (1119/200)) * (101/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_25_1 (v Y : ℝ) (hv1 : (19/2) ≤ v) (hv2 : v ≤ (101/10))
+    (hY1 : (1119/200) ≤ Y) (hY2 : Y ≤ (101/10)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((537550659/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL25 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (101/10) + ((10713/100000) * (101/10)^3 + (2071/2000) * (101/10)^2 + (1327/250) * (101/10) + (3019/20)) + (101/10)/8 + 3863/20000 + 403/800 * (101/10) * (101/10) + 1556789/2000000 * (101/10)) * (101/10)^3 ≤ ((537550659/50000000):ℝ) * ((51/400 * (1119/200) + 571/100) * (19/2)^3 + (2841/250 * (1119/200) + 7112/25) * (19/2)^2 + (1262/125 * (1119/200)^2 + 5233/20 * (1119/200) + 4913/2) * (19/2) + (10096/125 * (1119/200)^2 + 43829/25 * (1119/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (101/10) + ((10713/100000) * (101/10)^3 + (2071/2000) * (101/10)^2 + (1327/250) * (101/10) + (3019/20)) + (101/10)/8 + 3863/20000 + 403/800 * (101/10) * (101/10) + 1556789/2000000 * (101/10)) := monoP_C v (101/10) Y (101/10) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1119/200) + 571/100) * (19/2)^3 + (2841/250 * (1119/200) + 7112/25) * (19/2)^2 + (1262/125 * (1119/200)^2 + 5233/20 * (1119/200) + 4913/2) * (19/2) + (10096/125 * (1119/200)^2 + 43829/25 * (1119/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1119/200) Y (19/2) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (19/2) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (101/10) + ((10713/100000) * (101/10)^3 + (2071/2000) * (101/10)^2 + (1327/250) * (101/10) + (3019/20)) + (101/10)/8 + 3863/20000 + 403/800 * (101/10) * (101/10) + 1556789/2000000 * (101/10)) * (101/10)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_26_0 (v Y : ℝ) (hv1 : (101/10) ≤ v) (hv2 : v ≤ (53/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (53/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((624544763/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL26 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (53/5) + ((10713/100000) * (53/5)^3 + (2071/2000) * (53/5)^2 + (1327/250) * (53/5) + (3019/20)) + (53/5)/8 + 3863/20000 + 403/800 * (53/5) * (53/5) + 1556789/2000000 * (53/5)) * (53/5)^3 ≤ ((624544763/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * (101/10)^3 + (2841/250 * (109/100) + 7112/25) * (101/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (101/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (53/5) + ((10713/100000) * (53/5)^3 + (2071/2000) * (53/5)^2 + (1327/250) * (53/5) + (3019/20)) + (53/5)/8 + 3863/20000 + 403/800 * (53/5) * (53/5) + 1556789/2000000 * (53/5)) := monoP_C v (53/5) Y (53/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (101/10)^3 + (2841/250 * (109/100) + 7112/25) * (101/10)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (101/10) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (101/10) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (101/10) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (53/5) + ((10713/100000) * (53/5)^3 + (2071/2000) * (53/5)^2 + (1327/250) * (53/5) + (3019/20)) + (53/5)/8 + 3863/20000 + 403/800 * (53/5) * (53/5) + 1556789/2000000 * (53/5)) * (53/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_27_0 (v Y : ℝ) (hv1 : (53/5) ≤ v) (hv2 : v ≤ (56/5))
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1229/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((176925483/12500000):ℝ) ≤ Real.exp (v/4) := le_trans expL27 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1229/200) + ((10713/100000) * (1229/200)^3 + (2071/2000) * (1229/200)^2 + (1327/250) * (1229/200) + (3019/20)) + (56/5)/8 + 3863/20000 + 403/800 * (1229/200) * (56/5) + 1556789/2000000 * (1229/200)) * (56/5)^3 ≤ ((176925483/12500000):ℝ) * ((51/400 * (109/100) + 571/100) * (53/5)^3 + (2841/250 * (109/100) + 7112/25) * (53/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (53/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1229/200) + ((10713/100000) * (1229/200)^3 + (2071/2000) * (1229/200)^2 + (1327/250) * (1229/200) + (3019/20)) + (56/5)/8 + 3863/20000 + 403/800 * (1229/200) * (56/5) + 1556789/2000000 * (1229/200)) := monoP_C v (56/5) Y (1229/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (53/5)^3 + (2841/250 * (109/100) + 7112/25) * (53/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (53/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (53/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (53/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1229/200) + ((10713/100000) * (1229/200)^3 + (2071/2000) * (1229/200)^2 + (1327/250) * (1229/200) + (3019/20)) + (56/5)/8 + 3863/20000 + 403/800 * (1229/200) * (56/5) + 1556789/2000000 * (1229/200)) * (56/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_27_1 (v Y : ℝ) (hv1 : (53/5) ≤ v) (hv2 : v ≤ (56/5))
+    (hY1 : (1229/200) ≤ Y) (hY2 : Y ≤ (56/5)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((176925483/12500000):ℝ) ≤ Real.exp (v/4) := le_trans expL27 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (56/5) + ((10713/100000) * (56/5)^3 + (2071/2000) * (56/5)^2 + (1327/250) * (56/5) + (3019/20)) + (56/5)/8 + 3863/20000 + 403/800 * (56/5) * (56/5) + 1556789/2000000 * (56/5)) * (56/5)^3 ≤ ((176925483/12500000):ℝ) * ((51/400 * (1229/200) + 571/100) * (53/5)^3 + (2841/250 * (1229/200) + 7112/25) * (53/5)^2 + (1262/125 * (1229/200)^2 + 5233/20 * (1229/200) + 4913/2) * (53/5) + (10096/125 * (1229/200)^2 + 43829/25 * (1229/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (56/5) + ((10713/100000) * (56/5)^3 + (2071/2000) * (56/5)^2 + (1327/250) * (56/5) + (3019/20)) + (56/5)/8 + 3863/20000 + 403/800 * (56/5) * (56/5) + 1556789/2000000 * (56/5)) := monoP_C v (56/5) Y (56/5) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1229/200) + 571/100) * (53/5)^3 + (2841/250 * (1229/200) + 7112/25) * (53/5)^2 + (1262/125 * (1229/200)^2 + 5233/20 * (1229/200) + 4913/2) * (53/5) + (10096/125 * (1229/200)^2 + 43829/25 * (1229/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1229/200) Y (53/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (53/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (56/5) + ((10713/100000) * (56/5)^3 + (2071/2000) * (56/5)^2 + (1327/250) * (56/5) + (3019/20)) + (56/5)/8 + 3863/20000 + 403/800 * (56/5) * (56/5) + 1556789/2000000 * (56/5)) * (56/5)^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_28_0 (v Y : ℝ) (hv1 : (56/5) ≤ v) (hv2 : v ≤ 12)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1309/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1644464677/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL28 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1309/200) + ((10713/100000) * (1309/200)^3 + (2071/2000) * (1309/200)^2 + (1327/250) * (1309/200) + (3019/20)) + 12/8 + 3863/20000 + 403/800 * (1309/200) * 12 + 1556789/2000000 * (1309/200)) * 12^3 ≤ ((1644464677/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * (56/5)^3 + (2841/250 * (109/100) + 7112/25) * (56/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (56/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1309/200) + ((10713/100000) * (1309/200)^3 + (2071/2000) * (1309/200)^2 + (1327/250) * (1309/200) + (3019/20)) + 12/8 + 3863/20000 + 403/800 * (1309/200) * 12 + 1556789/2000000 * (1309/200)) := monoP_C v 12 Y (1309/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * (56/5)^3 + (2841/250 * (109/100) + 7112/25) * (56/5)^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * (56/5) + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y (56/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (56/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1309/200) + ((10713/100000) * (1309/200)^3 + (2071/2000) * (1309/200)^2 + (1327/250) * (1309/200) + (3019/20)) + 12/8 + 3863/20000 + 403/800 * (1309/200) * 12 + 1556789/2000000 * (1309/200)) * 12^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_28_1 (v Y : ℝ) (hv1 : (56/5) ≤ v) (hv2 : v ≤ 12)
+    (hY1 : (1309/200) ≤ Y) (hY2 : Y ≤ 12) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1644464677/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL28 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 12 + ((10713/100000) * 12^3 + (2071/2000) * 12^2 + (1327/250) * 12 + (3019/20)) + 12/8 + 3863/20000 + 403/800 * 12 * 12 + 1556789/2000000 * 12) * 12^3 ≤ ((1644464677/100000000):ℝ) * ((51/400 * (1309/200) + 571/100) * (56/5)^3 + (2841/250 * (1309/200) + 7112/25) * (56/5)^2 + (1262/125 * (1309/200)^2 + 5233/20 * (1309/200) + 4913/2) * (56/5) + (10096/125 * (1309/200)^2 + 43829/25 * (1309/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 12 + ((10713/100000) * 12^3 + (2071/2000) * 12^2 + (1327/250) * 12 + (3019/20)) + 12/8 + 3863/20000 + 403/800 * 12 * 12 + 1556789/2000000 * 12) := monoP_C v 12 Y 12 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1309/200) + 571/100) * (56/5)^3 + (2841/250 * (1309/200) + 7112/25) * (56/5)^2 + (1262/125 * (1309/200)^2 + 5233/20 * (1309/200) + 4913/2) * (56/5) + (10096/125 * (1309/200)^2 + 43829/25 * (1309/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1309/200) Y (56/5) (by linarith) (by linarith) (by linarith))
+      (monoB_v Y (56/5) v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 12 + ((10713/100000) * 12^3 + (2071/2000) * 12^2 + (1327/250) * 12 + (3019/20)) + 12/8 + 3863/20000 + 403/800 * 12 * 12 + 1556789/2000000 * 12) * 12^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_29_0 (v Y : ℝ) (hv1 : 12 ≤ v) (hv2 : v ≤ 13)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1409/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((502138423/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL29 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1409/200) + ((10713/100000) * (1409/200)^3 + (2071/2000) * (1409/200)^2 + (1327/250) * (1409/200) + (3019/20)) + 13/8 + 3863/20000 + 403/800 * (1409/200) * 13 + 1556789/2000000 * (1409/200)) * 13^3 ≤ ((502138423/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * 12^3 + (2841/250 * (109/100) + 7112/25) * 12^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 12 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1409/200) + ((10713/100000) * (1409/200)^3 + (2071/2000) * (1409/200)^2 + (1327/250) * (1409/200) + (3019/20)) + 13/8 + 3863/20000 + 403/800 * (1409/200) * 13 + 1556789/2000000 * (1409/200)) := monoP_C v 13 Y (1409/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 12^3 + (2841/250 * (109/100) + 7112/25) * 12^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 12 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 12 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 12 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1409/200) + ((10713/100000) * (1409/200)^3 + (2071/2000) * (1409/200)^2 + (1327/250) * (1409/200) + (3019/20)) + 13/8 + 3863/20000 + 403/800 * (1409/200) * 13 + 1556789/2000000 * (1409/200)) * 13^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_29_1 (v Y : ℝ) (hv1 : 12 ≤ v) (hv2 : v ≤ 13)
+    (hY1 : (1409/200) ≤ Y) (hY2 : Y ≤ 13) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((502138423/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL29 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 13 + ((10713/100000) * 13^3 + (2071/2000) * 13^2 + (1327/250) * 13 + (3019/20)) + 13/8 + 3863/20000 + 403/800 * 13 * 13 + 1556789/2000000 * 13) * 13^3 ≤ ((502138423/25000000):ℝ) * ((51/400 * (1409/200) + 571/100) * 12^3 + (2841/250 * (1409/200) + 7112/25) * 12^2 + (1262/125 * (1409/200)^2 + 5233/20 * (1409/200) + 4913/2) * 12 + (10096/125 * (1409/200)^2 + 43829/25 * (1409/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 13 + ((10713/100000) * 13^3 + (2071/2000) * 13^2 + (1327/250) * 13 + (3019/20)) + 13/8 + 3863/20000 + 403/800 * 13 * 13 + 1556789/2000000 * 13) := monoP_C v 13 Y 13 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1409/200) + 571/100) * 12^3 + (2841/250 * (1409/200) + 7112/25) * 12^2 + (1262/125 * (1409/200)^2 + 5233/20 * (1409/200) + 4913/2) * 12 + (10096/125 * (1409/200)^2 + 43829/25 * (1409/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1409/200) Y 12 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 12 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 13 + ((10713/100000) * 13^3 + (2071/2000) * 13^2 + (1327/250) * 13 + (3019/20)) + 13/8 + 3863/20000 + 403/800 * 13 * 13 + 1556789/2000000 * 13) * 13^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_30_0 (v Y : ℝ) (hv1 : 13 ≤ v) (hv2 : v ≤ 14)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1509/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((2579033991/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL31 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1509/200) + ((10713/100000) * (1509/200)^3 + (2071/2000) * (1509/200)^2 + (1327/250) * (1509/200) + (3019/20)) + 14/8 + 3863/20000 + 403/800 * (1509/200) * 14 + 1556789/2000000 * (1509/200)) * 14^3 ≤ ((2579033991/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 13^3 + (2841/250 * (109/100) + 7112/25) * 13^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 13 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1509/200) + ((10713/100000) * (1509/200)^3 + (2071/2000) * (1509/200)^2 + (1327/250) * (1509/200) + (3019/20)) + 14/8 + 3863/20000 + 403/800 * (1509/200) * 14 + 1556789/2000000 * (1509/200)) := monoP_C v 14 Y (1509/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 13^3 + (2841/250 * (109/100) + 7112/25) * 13^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 13 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 13 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 13 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1509/200) + ((10713/100000) * (1509/200)^3 + (2071/2000) * (1509/200)^2 + (1327/250) * (1509/200) + (3019/20)) + 14/8 + 3863/20000 + 403/800 * (1509/200) * 14 + 1556789/2000000 * (1509/200)) * 14^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_30_1 (v Y : ℝ) (hv1 : 13 ≤ v) (hv2 : v ≤ 14)
+    (hY1 : (1509/200) ≤ Y) (hY2 : Y ≤ 14) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((2579033991/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL31 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 14 + ((10713/100000) * 14^3 + (2071/2000) * 14^2 + (1327/250) * 14 + (3019/20)) + 14/8 + 3863/20000 + 403/800 * 14 * 14 + 1556789/2000000 * 14) * 14^3 ≤ ((2579033991/100000000):ℝ) * ((51/400 * (1509/200) + 571/100) * 13^3 + (2841/250 * (1509/200) + 7112/25) * 13^2 + (1262/125 * (1509/200)^2 + 5233/20 * (1509/200) + 4913/2) * 13 + (10096/125 * (1509/200)^2 + 43829/25 * (1509/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 14 + ((10713/100000) * 14^3 + (2071/2000) * 14^2 + (1327/250) * 14 + (3019/20)) + 14/8 + 3863/20000 + 403/800 * 14 * 14 + 1556789/2000000 * 14) := monoP_C v 14 Y 14 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1509/200) + 571/100) * 13^3 + (2841/250 * (1509/200) + 7112/25) * 13^2 + (1262/125 * (1509/200)^2 + 5233/20 * (1509/200) + 4913/2) * 13 + (10096/125 * (1509/200)^2 + 43829/25 * (1509/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1509/200) Y 13 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 13 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 14 + ((10713/100000) * 14^3 + (2071/2000) * 14^2 + (1327/250) * 14 + (3019/20)) + 14/8 + 3863/20000 + 403/800 * 14 * 14 + 1556789/2000000 * 14) * 14^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_31_0 (v Y : ℝ) (hv1 : 14 ≤ v) (hv2 : v ≤ 16)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1709/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((662309039/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL32 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1709/200) + ((10713/100000) * (1709/200)^3 + (2071/2000) * (1709/200)^2 + (1327/250) * (1709/200) + (3019/20)) + 16/8 + 3863/20000 + 403/800 * (1709/200) * 16 + 1556789/2000000 * (1709/200)) * 16^3 ≤ ((662309039/20000000):ℝ) * ((51/400 * (109/100) + 571/100) * 14^3 + (2841/250 * (109/100) + 7112/25) * 14^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 14 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1709/200) + ((10713/100000) * (1709/200)^3 + (2071/2000) * (1709/200)^2 + (1327/250) * (1709/200) + (3019/20)) + 16/8 + 3863/20000 + 403/800 * (1709/200) * 16 + 1556789/2000000 * (1709/200)) := monoP_C v 16 Y (1709/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 14^3 + (2841/250 * (109/100) + 7112/25) * 14^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 14 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 14 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 14 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1709/200) + ((10713/100000) * (1709/200)^3 + (2071/2000) * (1709/200)^2 + (1327/250) * (1709/200) + (3019/20)) + 16/8 + 3863/20000 + 403/800 * (1709/200) * 16 + 1556789/2000000 * (1709/200)) * 16^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_31_1 (v Y : ℝ) (hv1 : 14 ≤ v) (hv2 : v ≤ 16)
+    (hY1 : (1709/200) ≤ Y) (hY2 : Y ≤ 16) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((662309039/20000000):ℝ) ≤ Real.exp (v/4) := le_trans expL32 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 16 + ((10713/100000) * 16^3 + (2071/2000) * 16^2 + (1327/250) * 16 + (3019/20)) + 16/8 + 3863/20000 + 403/800 * 16 * 16 + 1556789/2000000 * 16) * 16^3 ≤ ((662309039/20000000):ℝ) * ((51/400 * (1709/200) + 571/100) * 14^3 + (2841/250 * (1709/200) + 7112/25) * 14^2 + (1262/125 * (1709/200)^2 + 5233/20 * (1709/200) + 4913/2) * 14 + (10096/125 * (1709/200)^2 + 43829/25 * (1709/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 16 + ((10713/100000) * 16^3 + (2071/2000) * 16^2 + (1327/250) * 16 + (3019/20)) + 16/8 + 3863/20000 + 403/800 * 16 * 16 + 1556789/2000000 * 16) := monoP_C v 16 Y 16 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1709/200) + 571/100) * 14^3 + (2841/250 * (1709/200) + 7112/25) * 14^2 + (1262/125 * (1709/200)^2 + 5233/20 * (1709/200) + 4913/2) * 14 + (10096/125 * (1709/200)^2 + 43829/25 * (1709/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1709/200) Y 14 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 14 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 16 + ((10713/100000) * 16^3 + (2071/2000) * 16^2 + (1327/250) * 16 + (3019/20)) + 16/8 + 3863/20000 + 403/800 * 16 * 16 + 1556789/2000000 * 16) * 16^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_32_0 (v Y : ℝ) (hv1 : 16 ≤ v) (hv2 : v ≤ 18)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (1909/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((5459815003/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL33 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (1909/200) + ((10713/100000) * (1909/200)^3 + (2071/2000) * (1909/200)^2 + (1327/250) * (1909/200) + (3019/20)) + 18/8 + 3863/20000 + 403/800 * (1909/200) * 18 + 1556789/2000000 * (1909/200)) * 18^3 ≤ ((5459815003/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 16^3 + (2841/250 * (109/100) + 7112/25) * 16^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 16 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (1909/200) + ((10713/100000) * (1909/200)^3 + (2071/2000) * (1909/200)^2 + (1327/250) * (1909/200) + (3019/20)) + 18/8 + 3863/20000 + 403/800 * (1909/200) * 18 + 1556789/2000000 * (1909/200)) := monoP_C v 18 Y (1909/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 16^3 + (2841/250 * (109/100) + 7112/25) * 16^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 16 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 16 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 16 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1909/200) + ((10713/100000) * (1909/200)^3 + (2071/2000) * (1909/200)^2 + (1327/250) * (1909/200) + (3019/20)) + 18/8 + 3863/20000 + 403/800 * (1909/200) * 18 + 1556789/2000000 * (1909/200)) * 18^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_32_1 (v Y : ℝ) (hv1 : 16 ≤ v) (hv2 : v ≤ 18)
+    (hY1 : (1909/200) ≤ Y) (hY2 : Y ≤ 18) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((5459815003/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL33 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 18 + ((10713/100000) * 18^3 + (2071/2000) * 18^2 + (1327/250) * 18 + (3019/20)) + 18/8 + 3863/20000 + 403/800 * 18 * 18 + 1556789/2000000 * 18) * 18^3 ≤ ((5459815003/100000000):ℝ) * ((51/400 * (1909/200) + 571/100) * 16^3 + (2841/250 * (1909/200) + 7112/25) * 16^2 + (1262/125 * (1909/200)^2 + 5233/20 * (1909/200) + 4913/2) * 16 + (10096/125 * (1909/200)^2 + 43829/25 * (1909/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 18 + ((10713/100000) * 18^3 + (2071/2000) * 18^2 + (1327/250) * 18 + (3019/20)) + 18/8 + 3863/20000 + 403/800 * 18 * 18 + 1556789/2000000 * 18) := monoP_C v 18 Y 18 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (1909/200) + 571/100) * 16^3 + (2841/250 * (1909/200) + 7112/25) * 16^2 + (1262/125 * (1909/200)^2 + 5233/20 * (1909/200) + 4913/2) * 16 + (10096/125 * (1909/200)^2 + 43829/25 * (1909/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (1909/200) Y 16 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 16 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 18 + ((10713/100000) * 18^3 + (2071/2000) * 18^2 + (1327/250) * 18 + (3019/20)) + 18/8 + 3863/20000 + 403/800 * 18 * 18 + 1556789/2000000 * 18) * 18^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_33_0 (v Y : ℝ) (hv1 : 18 ≤ v) (hv2 : v ≤ 21)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ (2209/200)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((9001713129/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL34 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * (2209/200) + ((10713/100000) * (2209/200)^3 + (2071/2000) * (2209/200)^2 + (1327/250) * (2209/200) + (3019/20)) + 21/8 + 3863/20000 + 403/800 * (2209/200) * 21 + 1556789/2000000 * (2209/200)) * 21^3 ≤ ((9001713129/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 18^3 + (2841/250 * (109/100) + 7112/25) * 18^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 18 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * (2209/200) + ((10713/100000) * (2209/200)^3 + (2071/2000) * (2209/200)^2 + (1327/250) * (2209/200) + (3019/20)) + 21/8 + 3863/20000 + 403/800 * (2209/200) * 21 + 1556789/2000000 * (2209/200)) := monoP_C v 21 Y (2209/200) (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 18^3 + (2841/250 * (109/100) + 7112/25) * 18^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 18 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 18 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 18 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (2209/200) + ((10713/100000) * (2209/200)^3 + (2071/2000) * (2209/200)^2 + (1327/250) * (2209/200) + (3019/20)) + 21/8 + 3863/20000 + 403/800 * (2209/200) * 21 + 1556789/2000000 * (2209/200)) * 21^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_33_1 (v Y : ℝ) (hv1 : 18 ≤ v) (hv2 : v ≤ 21)
+    (hY1 : (2209/200) ≤ Y) (hY2 : Y ≤ 21) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((9001713129/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL34 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 21 + ((10713/100000) * 21^3 + (2071/2000) * 21^2 + (1327/250) * 21 + (3019/20)) + 21/8 + 3863/20000 + 403/800 * 21 * 21 + 1556789/2000000 * 21) * 21^3 ≤ ((9001713129/100000000):ℝ) * ((51/400 * (2209/200) + 571/100) * 18^3 + (2841/250 * (2209/200) + 7112/25) * 18^2 + (1262/125 * (2209/200)^2 + 5233/20 * (2209/200) + 4913/2) * 18 + (10096/125 * (2209/200)^2 + 43829/25 * (2209/200) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 21 + ((10713/100000) * 21^3 + (2071/2000) * 21^2 + (1327/250) * 21 + (3019/20)) + 21/8 + 3863/20000 + 403/800 * 21 * 21 + 1556789/2000000 * 21) := monoP_C v 21 Y 21 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (2209/200) + 571/100) * 18^3 + (2841/250 * (2209/200) + 7112/25) * 18^2 + (1262/125 * (2209/200)^2 + 5233/20 * (2209/200) + 4913/2) * 18 + (10096/125 * (2209/200)^2 + 43829/25 * (2209/200) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (2209/200) Y 18 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 18 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 21 + ((10713/100000) * 21^3 + (2071/2000) * 21^2 + (1327/250) * 21 + (3019/20)) + 21/8 + 3863/20000 + 403/800 * 21 * 21 + 1556789/2000000 * 21) * 21^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_34_0 (v Y : ℝ) (hv1 : 21 ≤ v) (hv2 : v ≤ 24)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 24) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((19056626837/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL35 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 24 + ((10713/100000) * 24^3 + (2071/2000) * 24^2 + (1327/250) * 24 + (3019/20)) + 24/8 + 3863/20000 + 403/800 * 24 * 24 + 1556789/2000000 * 24) * 24^3 ≤ ((19056626837/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 21^3 + (2841/250 * (109/100) + 7112/25) * 21^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 21 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 24 + ((10713/100000) * 24^3 + (2071/2000) * 24^2 + (1327/250) * 24 + (3019/20)) + 24/8 + 3863/20000 + 403/800 * 24 * 24 + 1556789/2000000 * 24) := monoP_C v 24 Y 24 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 21^3 + (2841/250 * (109/100) + 7112/25) * 21^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 21 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 21 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 21 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 24 + ((10713/100000) * 24^3 + (2071/2000) * 24^2 + (1327/250) * 24 + (3019/20)) + 24/8 + 3863/20000 + 403/800 * 24 * 24 + 1556789/2000000 * 24) * 24^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_35_0 (v Y : ℝ) (hv1 : 24 ≤ v) (hv2 : v ≤ 28)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 28) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((40342879111/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL36 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 28 + ((10713/100000) * 28^3 + (2071/2000) * 28^2 + (1327/250) * 28 + (3019/20)) + 28/8 + 3863/20000 + 403/800 * 28 * 28 + 1556789/2000000 * 28) * 28^3 ≤ ((40342879111/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 24^3 + (2841/250 * (109/100) + 7112/25) * 24^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 24 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 28 + ((10713/100000) * 28^3 + (2071/2000) * 28^2 + (1327/250) * 28 + (3019/20)) + 28/8 + 3863/20000 + 403/800 * 28 * 28 + 1556789/2000000 * 28) := monoP_C v 28 Y 28 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 24^3 + (2841/250 * (109/100) + 7112/25) * 24^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 24 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 24 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 24 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 28 + ((10713/100000) * 28^3 + (2071/2000) * 28^2 + (1327/250) * 28 + (3019/20)) + 28/8 + 3863/20000 + 403/800 * 28 * 28 + 1556789/2000000 * 28) * 28^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_36_0 (v Y : ℝ) (hv1 : 28 ≤ v) (hv2 : v ≤ 34)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 34) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((109663304067/100000000):ℝ) ≤ Real.exp (v/4) := le_trans expL37 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 34 + ((10713/100000) * 34^3 + (2071/2000) * 34^2 + (1327/250) * 34 + (3019/20)) + 34/8 + 3863/20000 + 403/800 * 34 * 34 + 1556789/2000000 * 34) * 34^3 ≤ ((109663304067/100000000):ℝ) * ((51/400 * (109/100) + 571/100) * 28^3 + (2841/250 * (109/100) + 7112/25) * 28^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 28 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 34 + ((10713/100000) * 34^3 + (2071/2000) * 34^2 + (1327/250) * 34 + (3019/20)) + 34/8 + 3863/20000 + 403/800 * 34 * 34 + 1556789/2000000 * 34) := monoP_C v 34 Y 34 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 28^3 + (2841/250 * (109/100) + 7112/25) * 28^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 28 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 28 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 28 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 34 + ((10713/100000) * 34^3 + (2071/2000) * 34^2 + (1327/250) * 34 + (3019/20)) + 34/8 + 3863/20000 + 403/800 * 34 * 34 + 1556789/2000000 * 34) * 34^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_37_0 (v Y : ℝ) (hv1 : 34 ≤ v) (hv2 : v ≤ 42)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 42) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((122868812493/25000000):ℝ) ≤ Real.exp (v/4) := le_trans expL38 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 42 + ((10713/100000) * 42^3 + (2071/2000) * 42^2 + (1327/250) * 42 + (3019/20)) + 42/8 + 3863/20000 + 403/800 * 42 * 42 + 1556789/2000000 * 42) * 42^3 ≤ ((122868812493/25000000):ℝ) * ((51/400 * (109/100) + 571/100) * 34^3 + (2841/250 * (109/100) + 7112/25) * 34^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 34 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 42 + ((10713/100000) * 42^3 + (2071/2000) * 42^2 + (1327/250) * 42 + (3019/20)) + 42/8 + 3863/20000 + 403/800 * 42 * 42 + 1556789/2000000 * 42) := monoP_C v 42 Y 42 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 34^3 + (2841/250 * (109/100) + 7112/25) * 34^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 34 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 34 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 34 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 42 + ((10713/100000) * 42^3 + (2071/2000) * 42^2 + (1327/250) * 42 + (3019/20)) + 42/8 + 3863/20000 + 403/800 * 42 * 42 + 1556789/2000000 * 42) * 42^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+private theorem cellC_38_0 (v Y : ℝ) (hv1 : 42 ≤ v) (hv2 : v ≤ 52)
+    (hY1 : (109/100) ≤ Y) (hY2 : Y ≤ 52) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  have hE : ((1815594769699/50000000):ℝ) ≤ Real.exp (v/4) := le_trans expL39 (Real.exp_le_exp.2 (by linarith))
+  have c1 : (59617/250 + 1443/1000 + 1377/500 * 52 + ((10713/100000) * 52^3 + (2071/2000) * 52^2 + (1327/250) * 52 + (3019/20)) + 52/8 + 3863/20000 + 403/800 * 52 * 52 + 1556789/2000000 * 52) * 52^3 ≤ ((1815594769699/50000000):ℝ) * ((51/400 * (109/100) + 571/100) * 42^3 + (2841/250 * (109/100) + 7112/25) * 42^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 42 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) := by norm_num
+  have c2 : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) ≤ (59617/250 + 1443/1000 + 1377/500 * 52 + ((10713/100000) * 52^3 + (2071/2000) * 52^2 + (1327/250) * 52 + (3019/20)) + 52/8 + 3863/20000 + 403/800 * 52 * 52 + 1556789/2000000 * 52) := monoP_C v 52 Y 52 (by linarith) (by linarith) (by linarith) (by linarith)
+  have c3 : ((51/400 * (109/100) + 571/100) * 42^3 + (2841/250 * (109/100) + 7112/25) * 42^2 + (1262/125 * (109/100)^2 + 5233/20 * (109/100) + 4913/2) * 42 + (10096/125 * (109/100)^2 + 43829/25 * (109/100) + 11605)) ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) :=
+    le_trans (monoB_Y (109/100) Y 42 (by linarith) (by linarith) (by linarith))
+      (monoB_v Y 42 v (by linarith) (by linarith) (by linarith))
+  have step : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * 52 + ((10713/100000) * 52^3 + (2071/2000) * 52^2 + (1327/250) * 52 + (3019/20)) + 52/8 + 3863/20000 + 403/800 * 52 * 52 + 1556789/2000000 * 52) * 52^3 := by
+    refine mul_le_mul c2 (by nlinarith) (by positivity) (by norm_num)
+  exact le_trans step (le_trans c1 (mul_le_mul hE c3 (by norm_num) (Real.exp_pos (v/4)).le))
+
+set_option maxHeartbeats 1000000 in
+private theorem fc_core_A (v Y : ℝ) (hv : 109/100 ≤ v) (hY : 109/100 ≤ Y) (hYv : Y ≤ v) (hYm : Y ≤ (1294/100)) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  rcases lt_or_ge v (6/5) with hvlt0 | hvge0
+  · have hv1 : (109/100) ≤ v := by linarith
+    have hv2 : v ≤ (6/5) := by linarith
+    exact cellA_0_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (27/20) with hvlt1 | hvge1
+  · have hv1 : (6/5) ≤ v := by linarith
+    have hv2 : v ≤ (27/20) := by linarith
+    exact cellA_1_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (3/2) with hvlt2 | hvge2
+  · have hv1 : (27/20) ≤ v := by linarith
+    have hv2 : v ≤ (3/2) := by linarith
+    exact cellA_2_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (17/10) with hvlt3 | hvge3
+  · have hv1 : (3/2) ≤ v := by linarith
+    have hv2 : v ≤ (17/10) := by linarith
+    exact cellA_3_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (19/10) with hvlt4 | hvge4
+  · have hv1 : (17/10) ≤ v := by linarith
+    have hv2 : v ≤ (19/10) := by linarith
+    exact cellA_4_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (21/10) with hvlt5 | hvge5
+  · have hv1 : (19/10) ≤ v := by linarith
+    have hv2 : v ≤ (21/10) := by linarith
+    exact cellA_5_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (12/5) with hvlt6 | hvge6
+  · have hv1 : (21/10) ≤ v := by linarith
+    have hv2 : v ≤ (12/5) := by linarith
+    exact cellA_6_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (27/10) with hvlt7 | hvge7
+  · have hv1 : (12/5) ≤ v := by linarith
+    have hv2 : v ≤ (27/10) := by linarith
+    exact cellA_7_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 3 with hvlt8 | hvge8
+  · have hv1 : (27/10) ≤ v := by linarith
+    have hv2 : v ≤ 3 := by linarith
+    exact cellA_8_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (33/10) with hvlt9 | hvge9
+  · have hv1 : 3 ≤ v := by linarith
+    have hv2 : v ≤ (33/10) := by linarith
+    exact cellA_9_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (18/5) with hvlt10 | hvge10
+  · have hv1 : (33/10) ≤ v := by linarith
+    have hv2 : v ≤ (18/5) := by linarith
+    exact cellA_10_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 4 with hvlt11 | hvge11
+  · have hv1 : (18/5) ≤ v := by linarith
+    have hv2 : v ≤ 4 := by linarith
+    exact cellA_11_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (22/5) with hvlt12 | hvge12
+  · have hv1 : 4 ≤ v := by linarith
+    have hv2 : v ≤ (22/5) := by linarith
+    exact cellA_12_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (24/5) with hvlt13 | hvge13
+  · have hv1 : (22/5) ≤ v := by linarith
+    have hv2 : v ≤ (24/5) := by linarith
+    exact cellA_13_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (26/5) with hvlt14 | hvge14
+  · have hv1 : (24/5) ≤ v := by linarith
+    have hv2 : v ≤ (26/5) := by linarith
+    exact cellA_14_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (28/5) with hvlt15 | hvge15
+  · have hv1 : (26/5) ≤ v := by linarith
+    have hv2 : v ≤ (28/5) := by linarith
+    rcases lt_or_ge Y (669/200) with hYlt0 | hYge0
+    · exact cellA_15_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (669/200) ≤ Y := by linarith
+    exact cellA_15_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 6 with hvlt16 | hvge16
+  · have hv1 : (28/5) ≤ v := by linarith
+    have hv2 : v ≤ 6 := by linarith
+    rcases lt_or_ge Y (927/400) with hYlt0 | hYge0
+    · exact cellA_16_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (927/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (709/200) with hYlt1 | hYge1
+    · exact cellA_16_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (709/200) ≤ Y := by linarith
+    exact cellA_16_2 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (32/5) with hvlt17 | hvge17
+  · have hv1 : 6 ≤ v := by linarith
+    have hv2 : v ≤ (32/5) := by linarith
+    rcases lt_or_ge Y (1403/800) with hYlt0 | hYge0
+    · exact cellA_17_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1403/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (967/400) with hYlt1 | hYge1
+    · exact cellA_17_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (967/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (749/200) with hYlt2 | hYge2
+    · exact cellA_17_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (749/200) ≤ Y := by linarith
+    exact cellA_17_3 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (34/5) with hvlt18 | hvge18
+  · have hv1 : (32/5) ≤ v := by linarith
+    have hv2 : v ≤ (34/5) := by linarith
+    rcases lt_or_ge Y (1443/800) with hYlt0 | hYge0
+    · exact cellA_18_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1443/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1007/400) with hYlt1 | hYge1
+    · exact cellA_18_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1007/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (789/200) with hYlt2 | hYge2
+    · exact cellA_18_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (789/200) ≤ Y := by linarith
+    exact cellA_18_3 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (36/5) with hvlt19 | hvge19
+  · have hv1 : (34/5) ≤ v := by linarith
+    have hv2 : v ≤ (36/5) := by linarith
+    rcases lt_or_ge Y (471/320) with hYlt0 | hYge0
+    · exact cellA_19_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (471/320) ≤ Y := by linarith
+    rcases lt_or_ge Y (1483/800) with hYlt1 | hYge1
+    · exact cellA_19_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1483/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1047/400) with hYlt2 | hYge2
+    · exact cellA_19_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1047/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (829/200) with hYlt3 | hYge3
+    · exact cellA_19_3 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (829/200) ≤ Y := by linarith
+    exact cellA_19_4 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (38/5) with hvlt20 | hvge20
+  · have hv1 : (36/5) ≤ v := by linarith
+    have hv2 : v ≤ (38/5) := by linarith
+    rcases lt_or_ge Y (479/320) with hYlt0 | hYge0
+    · exact cellA_20_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (479/320) ≤ Y := by linarith
+    rcases lt_or_ge Y (1523/800) with hYlt1 | hYge1
+    · exact cellA_20_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1523/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1087/400) with hYlt2 | hYge2
+    · exact cellA_20_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1087/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (869/200) with hYlt3 | hYge3
+    · exact cellA_20_3 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (869/200) ≤ Y := by linarith
+    exact cellA_20_4 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 8 with hvlt21 | hvge21
+  · have hv1 : (38/5) ≤ v := by linarith
+    have hv2 : v ≤ 8 := by linarith
+    rcases lt_or_ge Y (487/320) with hYlt0 | hYge0
+    · exact cellA_21_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (487/320) ≤ Y := by linarith
+    rcases lt_or_ge Y (1563/800) with hYlt1 | hYge1
+    · exact cellA_21_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1563/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1127/400) with hYlt2 | hYge2
+    · exact cellA_21_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1127/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (909/200) with hYlt3 | hYge3
+    · exact cellA_21_3 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (909/200) ≤ Y := by linarith
+    exact cellA_21_4 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (17/2) with hvlt22 | hvge22
+  · have hv1 : 8 ≤ v := by linarith
+    have hv2 : v ≤ (17/2) := by linarith
+    rcases lt_or_ge Y (7717/6400) with hYlt0 | hYge0
+    · exact cellA_22_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (7717/6400) ≤ Y := by linarith
+    rcases lt_or_ge Y (4229/3200) with hYlt1 | hYge1
+    · exact cellA_22_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (4229/3200) ≤ Y := by linarith
+    rcases lt_or_ge Y (497/320) with hYlt2 | hYge2
+    · exact cellA_22_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (497/320) ≤ Y := by linarith
+    rcases lt_or_ge Y (1613/800) with hYlt3 | hYge3
+    · exact cellA_22_3 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1613/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1177/400) with hYlt4 | hYge4
+    · exact cellA_22_4 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1177/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (959/200) with hYlt5 | hYge5
+    · exact cellA_22_5 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (959/200) ≤ Y := by linarith
+    exact cellA_22_6 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 9 with hvlt23 | hvge23
+  · have hv1 : (17/2) ≤ v := by linarith
+    have hv2 : v ≤ 9 := by linarith
+    rcases lt_or_ge Y (507/320) with hYlt0 | hYge0
+    · exact cellA_23_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (507/320) ≤ Y := by linarith
+    rcases lt_or_ge Y (1663/800) with hYlt1 | hYge1
+    · exact cellA_23_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1663/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1227/400) with hYlt2 | hYge2
+    · exact cellA_23_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1227/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (1009/200) with hYlt3 | hYge3
+    · exact cellA_23_3 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1009/200) ≤ Y := by linarith
+    exact cellA_23_4 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (19/2) with hvlt24 | hvge24
+  · have hv1 : 9 ≤ v := by linarith
+    have hv2 : v ≤ (19/2) := by linarith
+    rcases lt_or_ge Y (1713/800) with hYlt0 | hYge0
+    · exact cellA_24_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1713/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1277/400) with hYlt1 | hYge1
+    · exact cellA_24_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1277/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (1059/200) with hYlt2 | hYge2
+    · exact cellA_24_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1059/200) ≤ Y := by linarith
+    exact cellA_24_3 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (101/10) with hvlt25 | hvge25
+  · have hv1 : (19/2) ≤ v := by linarith
+    have hv2 : v ≤ (101/10) := by linarith
+    rcases lt_or_ge Y (1773/800) with hYlt0 | hYge0
+    · exact cellA_25_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1773/800) ≤ Y := by linarith
+    rcases lt_or_ge Y (1337/400) with hYlt1 | hYge1
+    · exact cellA_25_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1337/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (1119/200) with hYlt2 | hYge2
+    · exact cellA_25_2 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1119/200) ≤ Y := by linarith
+    exact cellA_25_3 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (53/5) with hvlt26 | hvge26
+  · have hv1 : (101/10) ≤ v := by linarith
+    have hv2 : v ≤ (53/5) := by linarith
+    rcases lt_or_ge Y (1387/400) with hYlt0 | hYge0
+    · exact cellA_26_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1387/400) ≤ Y := by linarith
+    rcases lt_or_ge Y (1169/200) with hYlt1 | hYge1
+    · exact cellA_26_1 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1169/200) ≤ Y := by linarith
+    exact cellA_26_2 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (56/5) with hvlt27 | hvge27
+  · have hv1 : (53/5) ≤ v := by linarith
+    have hv2 : v ≤ (56/5) := by linarith
+    rcases lt_or_ge Y (1229/200) with hYlt0 | hYge0
+    · exact cellA_27_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1229/200) ≤ Y := by linarith
+    exact cellA_27_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 12 with hvlt28 | hvge28
+  · have hv1 : (56/5) ≤ v := by linarith
+    have hv2 : v ≤ 12 := by linarith
+    rcases lt_or_ge Y (1309/200) with hYlt0 | hYge0
+    · exact cellA_28_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1309/200) ≤ Y := by linarith
+    exact cellA_28_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 13 with hvlt29 | hvge29
+  · have hv1 : 12 ≤ v := by linarith
+    have hv2 : v ≤ 13 := by linarith
+    rcases lt_or_ge Y (1403/200) with hYlt0 | hYge0
+    · exact cellA_29_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1403/200) ≤ Y := by linarith
+    exact cellA_29_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 14 with hvlt30 | hvge30
+  · have hv1 : 13 ≤ v := by linarith
+    have hv2 : v ≤ 14 := by linarith
+    exact cellA_30_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 16 with hvlt31 | hvge31
+  · have hv1 : 14 ≤ v := by linarith
+    have hv2 : v ≤ 16 := by linarith
+    rcases lt_or_ge Y (1403/200) with hYlt0 | hYge0
+    · exact cellA_31_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1403/200) ≤ Y := by linarith
+    exact cellA_31_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 18 with hvlt32 | hvge32
+  · have hv1 : 16 ≤ v := by linarith
+    have hv2 : v ≤ 18 := by linarith
+    exact cellA_32_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 21 with hvlt33 | hvge33
+  · have hv1 : 18 ≤ v := by linarith
+    have hv2 : v ≤ 21 := by linarith
+    exact cellA_33_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 24 with hvlt34 | hvge34
+  · have hv1 : 21 ≤ v := by linarith
+    have hv2 : v ≤ 24 := by linarith
+    exact cellA_34_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 28 with hvlt35 | hvge35
+  · have hv1 : 24 ≤ v := by linarith
+    have hv2 : v ≤ 28 := by linarith
+    exact cellA_35_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 34 with hvlt36 | hvge36
+  · have hv1 : 28 ≤ v := by linarith
+    have hv2 : v ≤ 34 := by linarith
+    exact cellA_36_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 42 with hvlt37 | hvge37
+  · have hv1 : 34 ≤ v := by linarith
+    have hv2 : v ≤ 42 := by linarith
+    exact cellA_37_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 52 with hvlt38 | hvge38
+  · have hv1 : 42 ≤ v := by linarith
+    have hv2 : v ≤ 52 := by linarith
+    exact cellA_38_0 v Y hv1 hv2 (by linarith) (by linarith)
+  · have hv1 : 52 ≤ v := by linarith
+    have hP : (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1294/100) + ((1809/100) * (1294/100) + (2059/5)) + v/8 + 3863/20000 + 403/800 * (1294/100) * v + 1556789/2000000 * (1294/100)) * v^3 := by
+      refine mul_le_mul (monoP_A v v Y (1294/100) (by linarith) (by linarith) (le_refl v) hYm) (le_refl _) (by positivity) (by positivity)
+    have hB1 : (571/100) * v^3 ≤ ((51/400 * 0 + 571/100) * v^3 + (2841/250 * 0 + 7112/25) * v^2 + (1262/125 * 0^2 + 5233/20 * 0 + 4913/2) * v + (10096/125 * 0^2 + 43829/25 * 0 + 11605)) := by nlinarith
+    have hB : (571/100) * v^3 ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := le_trans hB1 (monoB_Y 0 Y v (by linarith) (by linarith) (by linarith))
+    have htail : (59617/250 + 1443/1000 + 1377/500 * (1294/100) + ((1809/100) * (1294/100) + (2059/5)) + v/8 + 3863/20000 + 403/800 * (1294/100) * v + 1556789/2000000 * (1294/100)) * v^3 ≤ Real.exp (v/4) * ((571/100) * v^3) := fc_tail_A v hv1
+    calc (59617/250 + 1443/1000 + 1377/500 * Y + ((1809/100) * Y + (2059/5)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * (1294/100) + ((1809/100) * (1294/100) + (2059/5)) + v/8 + 3863/20000 + 403/800 * (1294/100) * v + 1556789/2000000 * (1294/100)) * v^3 := hP
+      _ ≤ Real.exp (v/4) * ((571/100) * v^3) := htail
+      _ ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+          refine mul_le_mul (le_refl _) hB (by positivity) (Real.exp_pos _).le
+
+set_option maxHeartbeats 1000000 in
+private theorem fc_core_B (v Y : ℝ) (hv : 109/100 ≤ v) (hY : 109/100 ≤ Y) (hYv : Y ≤ v) (hYm : 12.8 ≤ Y) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  rcases lt_or_ge v 12.8 with hvt | hvt
+  · exfalso; linarith
+  have hvstart : (12.8:ℝ) ≤ v := hvt
+  rcases lt_or_ge v 13 with hvlt0 | hvge0
+  · have hv1 : (64/5) ≤ v := by linarith
+    have hv2 : v ≤ 13 := by linarith
+    exact cellB_0_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 14 with hvlt1 | hvge1
+  · have hv1 : 13 ≤ v := by linarith
+    have hv2 : v ≤ 14 := by linarith
+    exact cellB_1_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 16 with hvlt2 | hvge2
+  · have hv1 : 14 ≤ v := by linarith
+    have hv2 : v ≤ 16 := by linarith
+    exact cellB_2_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 18 with hvlt3 | hvge3
+  · have hv1 : 16 ≤ v := by linarith
+    have hv2 : v ≤ 18 := by linarith
+    exact cellB_3_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 21 with hvlt4 | hvge4
+  · have hv1 : 18 ≤ v := by linarith
+    have hv2 : v ≤ 21 := by linarith
+    exact cellB_4_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 24 with hvlt5 | hvge5
+  · have hv1 : 21 ≤ v := by linarith
+    have hv2 : v ≤ 24 := by linarith
+    exact cellB_5_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 28 with hvlt6 | hvge6
+  · have hv1 : 24 ≤ v := by linarith
+    have hv2 : v ≤ 28 := by linarith
+    exact cellB_6_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 34 with hvlt7 | hvge7
+  · have hv1 : 28 ≤ v := by linarith
+    have hv2 : v ≤ 34 := by linarith
+    exact cellB_7_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 42 with hvlt8 | hvge8
+  · have hv1 : 34 ≤ v := by linarith
+    have hv2 : v ≤ 42 := by linarith
+    exact cellB_8_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 52 with hvlt9 | hvge9
+  · have hv1 : 42 ≤ v := by linarith
+    have hv2 : v ≤ 52 := by linarith
+    exact cellB_9_0 v Y hv1 hv2 (by linarith) (by linarith)
+  · have hv1 : 52 ≤ v := by linarith
+    have hP : (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * v + ((2681/1000) * v^2 + (1327/250) * v + (3019/20)) + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3 := by
+      refine mul_le_mul (monoP_B v v Y v (by linarith) (by linarith) (le_refl v) hYv) (le_refl _) (by positivity) (by positivity)
+    have hB1 : (571/100) * v^3 ≤ ((51/400 * 0 + 571/100) * v^3 + (2841/250 * 0 + 7112/25) * v^2 + (1262/125 * 0^2 + 5233/20 * 0 + 4913/2) * v + (10096/125 * 0^2 + 43829/25 * 0 + 11605)) := by nlinarith
+    have hB : (571/100) * v^3 ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := le_trans hB1 (monoB_Y 0 Y v (by linarith) (by linarith) (by linarith))
+    have htail : (59617/250 + 1443/1000 + 1377/500 * v + ((2681/1000) * v^2 + (1327/250) * v + (3019/20)) + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3 ≤ Real.exp (v/4) * ((571/100) * v^3) := fc_tail_B v hv1
+    calc (59617/250 + 1443/1000 + 1377/500 * Y + ((2681/1000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * v + ((2681/1000) * v^2 + (1327/250) * v + (3019/20)) + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3 := hP
+      _ ≤ Real.exp (v/4) * ((571/100) * v^3) := htail
+      _ ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+          refine mul_le_mul (le_refl _) hB (by positivity) (Real.exp_pos _).le
+
+set_option maxHeartbeats 1000000 in
+private theorem fc_core_C (v Y : ℝ) (hv : 109/100 ≤ v) (hY : 109/100 ≤ Y) (hYv : Y ≤ v) :
+    (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+  rcases lt_or_ge v (6/5) with hvlt0 | hvge0
+  · have hv1 : (109/100) ≤ v := by linarith
+    have hv2 : v ≤ (6/5) := by linarith
+    exact cellC_0_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (27/20) with hvlt1 | hvge1
+  · have hv1 : (6/5) ≤ v := by linarith
+    have hv2 : v ≤ (27/20) := by linarith
+    exact cellC_1_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (3/2) with hvlt2 | hvge2
+  · have hv1 : (27/20) ≤ v := by linarith
+    have hv2 : v ≤ (3/2) := by linarith
+    exact cellC_2_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (17/10) with hvlt3 | hvge3
+  · have hv1 : (3/2) ≤ v := by linarith
+    have hv2 : v ≤ (17/10) := by linarith
+    exact cellC_3_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (19/10) with hvlt4 | hvge4
+  · have hv1 : (17/10) ≤ v := by linarith
+    have hv2 : v ≤ (19/10) := by linarith
+    exact cellC_4_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (21/10) with hvlt5 | hvge5
+  · have hv1 : (19/10) ≤ v := by linarith
+    have hv2 : v ≤ (21/10) := by linarith
+    exact cellC_5_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (12/5) with hvlt6 | hvge6
+  · have hv1 : (21/10) ≤ v := by linarith
+    have hv2 : v ≤ (12/5) := by linarith
+    exact cellC_6_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (27/10) with hvlt7 | hvge7
+  · have hv1 : (12/5) ≤ v := by linarith
+    have hv2 : v ≤ (27/10) := by linarith
+    exact cellC_7_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 3 with hvlt8 | hvge8
+  · have hv1 : (27/10) ≤ v := by linarith
+    have hv2 : v ≤ 3 := by linarith
+    exact cellC_8_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (33/10) with hvlt9 | hvge9
+  · have hv1 : 3 ≤ v := by linarith
+    have hv2 : v ≤ (33/10) := by linarith
+    exact cellC_9_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (18/5) with hvlt10 | hvge10
+  · have hv1 : (33/10) ≤ v := by linarith
+    have hv2 : v ≤ (18/5) := by linarith
+    exact cellC_10_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 4 with hvlt11 | hvge11
+  · have hv1 : (18/5) ≤ v := by linarith
+    have hv2 : v ≤ 4 := by linarith
+    exact cellC_11_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (22/5) with hvlt12 | hvge12
+  · have hv1 : 4 ≤ v := by linarith
+    have hv2 : v ≤ (22/5) := by linarith
+    exact cellC_12_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (24/5) with hvlt13 | hvge13
+  · have hv1 : (22/5) ≤ v := by linarith
+    have hv2 : v ≤ (24/5) := by linarith
+    exact cellC_13_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (26/5) with hvlt14 | hvge14
+  · have hv1 : (24/5) ≤ v := by linarith
+    have hv2 : v ≤ (26/5) := by linarith
+    exact cellC_14_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (28/5) with hvlt15 | hvge15
+  · have hv1 : (26/5) ≤ v := by linarith
+    have hv2 : v ≤ (28/5) := by linarith
+    exact cellC_15_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 6 with hvlt16 | hvge16
+  · have hv1 : (28/5) ≤ v := by linarith
+    have hv2 : v ≤ 6 := by linarith
+    exact cellC_16_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (32/5) with hvlt17 | hvge17
+  · have hv1 : 6 ≤ v := by linarith
+    have hv2 : v ≤ (32/5) := by linarith
+    exact cellC_17_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (34/5) with hvlt18 | hvge18
+  · have hv1 : (32/5) ≤ v := by linarith
+    have hv2 : v ≤ (34/5) := by linarith
+    exact cellC_18_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (36/5) with hvlt19 | hvge19
+  · have hv1 : (34/5) ≤ v := by linarith
+    have hv2 : v ≤ (36/5) := by linarith
+    exact cellC_19_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (38/5) with hvlt20 | hvge20
+  · have hv1 : (36/5) ≤ v := by linarith
+    have hv2 : v ≤ (38/5) := by linarith
+    exact cellC_20_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 8 with hvlt21 | hvge21
+  · have hv1 : (38/5) ≤ v := by linarith
+    have hv2 : v ≤ 8 := by linarith
+    exact cellC_21_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (17/2) with hvlt22 | hvge22
+  · have hv1 : 8 ≤ v := by linarith
+    have hv2 : v ≤ (17/2) := by linarith
+    exact cellC_22_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 9 with hvlt23 | hvge23
+  · have hv1 : (17/2) ≤ v := by linarith
+    have hv2 : v ≤ 9 := by linarith
+    exact cellC_23_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (19/2) with hvlt24 | hvge24
+  · have hv1 : 9 ≤ v := by linarith
+    have hv2 : v ≤ (19/2) := by linarith
+    exact cellC_24_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (101/10) with hvlt25 | hvge25
+  · have hv1 : (19/2) ≤ v := by linarith
+    have hv2 : v ≤ (101/10) := by linarith
+    rcases lt_or_ge Y (1119/200) with hYlt0 | hYge0
+    · exact cellC_25_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1119/200) ≤ Y := by linarith
+    exact cellC_25_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (53/5) with hvlt26 | hvge26
+  · have hv1 : (101/10) ≤ v := by linarith
+    have hv2 : v ≤ (53/5) := by linarith
+    exact cellC_26_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v (56/5) with hvlt27 | hvge27
+  · have hv1 : (53/5) ≤ v := by linarith
+    have hv2 : v ≤ (56/5) := by linarith
+    rcases lt_or_ge Y (1229/200) with hYlt0 | hYge0
+    · exact cellC_27_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1229/200) ≤ Y := by linarith
+    exact cellC_27_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 12 with hvlt28 | hvge28
+  · have hv1 : (56/5) ≤ v := by linarith
+    have hv2 : v ≤ 12 := by linarith
+    rcases lt_or_ge Y (1309/200) with hYlt0 | hYge0
+    · exact cellC_28_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1309/200) ≤ Y := by linarith
+    exact cellC_28_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 13 with hvlt29 | hvge29
+  · have hv1 : 12 ≤ v := by linarith
+    have hv2 : v ≤ 13 := by linarith
+    rcases lt_or_ge Y (1409/200) with hYlt0 | hYge0
+    · exact cellC_29_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1409/200) ≤ Y := by linarith
+    exact cellC_29_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 14 with hvlt30 | hvge30
+  · have hv1 : 13 ≤ v := by linarith
+    have hv2 : v ≤ 14 := by linarith
+    rcases lt_or_ge Y (1509/200) with hYlt0 | hYge0
+    · exact cellC_30_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1509/200) ≤ Y := by linarith
+    exact cellC_30_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 16 with hvlt31 | hvge31
+  · have hv1 : 14 ≤ v := by linarith
+    have hv2 : v ≤ 16 := by linarith
+    rcases lt_or_ge Y (1709/200) with hYlt0 | hYge0
+    · exact cellC_31_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1709/200) ≤ Y := by linarith
+    exact cellC_31_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 18 with hvlt32 | hvge32
+  · have hv1 : 16 ≤ v := by linarith
+    have hv2 : v ≤ 18 := by linarith
+    rcases lt_or_ge Y (1909/200) with hYlt0 | hYge0
+    · exact cellC_32_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (1909/200) ≤ Y := by linarith
+    exact cellC_32_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 21 with hvlt33 | hvge33
+  · have hv1 : 18 ≤ v := by linarith
+    have hv2 : v ≤ 21 := by linarith
+    rcases lt_or_ge Y (2209/200) with hYlt0 | hYge0
+    · exact cellC_33_0 v Y hv1 hv2 (by linarith) (by linarith)
+    have hY1 : (2209/200) ≤ Y := by linarith
+    exact cellC_33_1 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 24 with hvlt34 | hvge34
+  · have hv1 : 21 ≤ v := by linarith
+    have hv2 : v ≤ 24 := by linarith
+    exact cellC_34_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 28 with hvlt35 | hvge35
+  · have hv1 : 24 ≤ v := by linarith
+    have hv2 : v ≤ 28 := by linarith
+    exact cellC_35_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 34 with hvlt36 | hvge36
+  · have hv1 : 28 ≤ v := by linarith
+    have hv2 : v ≤ 34 := by linarith
+    exact cellC_36_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 42 with hvlt37 | hvge37
+  · have hv1 : 34 ≤ v := by linarith
+    have hv2 : v ≤ 42 := by linarith
+    exact cellC_37_0 v Y hv1 hv2 (by linarith) (by linarith)
+  rcases lt_or_ge v 52 with hvlt38 | hvge38
+  · have hv1 : 42 ≤ v := by linarith
+    have hv2 : v ≤ 52 := by linarith
+    exact cellC_38_0 v Y hv1 hv2 (by linarith) (by linarith)
+  · have hv1 : 52 ≤ v := by linarith
+    have hP : (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * v + ((10713/100000) * v^3 + (2071/2000) * v^2 + (1327/250) * v + (3019/20)) + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3 := by
+      refine mul_le_mul (monoP_C v v Y v (by linarith) (by linarith) (le_refl v) hYv) (le_refl _) (by positivity) (by positivity)
+    have hB1 : (571/100) * v^3 ≤ ((51/400 * 0 + 571/100) * v^3 + (2841/250 * 0 + 7112/25) * v^2 + (1262/125 * 0^2 + 5233/20 * 0 + 4913/2) * v + (10096/125 * 0^2 + 43829/25 * 0 + 11605)) := by nlinarith
+    have hB : (571/100) * v^3 ≤ ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := le_trans hB1 (monoB_Y 0 Y v (by linarith) (by linarith) (by linarith))
+    have htail : (59617/250 + 1443/1000 + 1377/500 * v + ((10713/100000) * v^3 + (2071/2000) * v^2 + (1327/250) * v + (3019/20)) + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3 ≤ Real.exp (v/4) * ((571/100) * v^3) := fc_tail_C v hv1
+    calc (59617/250 + 1443/1000 + 1377/500 * Y + ((10713/100000) * Y^3 + (2071/2000) * Y^2 + (1327/250) * Y + (3019/20)) + v/8 + 3863/20000 + 403/800 * Y * v + 1556789/2000000 * Y) * v^3 ≤ (59617/250 + 1443/1000 + 1377/500 * v + ((10713/100000) * v^3 + (2071/2000) * v^2 + (1327/250) * v + (3019/20)) + v/8 + 3863/20000 + 403/800 * v * v + 1556789/2000000 * v) * v^3 := hP
+      _ ≤ Real.exp (v/4) * ((571/100) * v^3) := htail
+      _ ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2 + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v + (10096/125 * Y^2 + 43829/25 * Y + 11605)) := by
+          refine mul_le_mul (le_refl _) hB (by positivity) (Real.exp_pos _).le
+
+set_option maxHeartbeats 4000000 in
+/-- PROVED HELPER (this chat, OMOS 20261203T2029Z): the exact algebraic content of
+`final_combination`.  After cancelling the common `√x log x`, `√x`, `√x/log x`,
+`5.048 log q² + 152.085 log q` blocks, the `x^(1/4) log (log x)` block, the `li` constant and
+`R1 q / log 2`, the deficit of the two sides of `final_combination` is
+`(bounded positive part) - (four x^(1/4) blocks) - (two tiny √x blocks)`, using
+`x^(1/4) * x^(1/4) = √x` and `log (log √x) = log (log x) - log 2`.
+So `final_combination` reduces to the single inequality `fc_residual ≤ 0` below. -/
+theorem fc_deficit (q : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : (q : ℝ) ≤ x) :
+    lemma31RHS q x + 1.4262 * √x / log x + display52RHS x
+        + |- liPV 2 + 2 / log 2| / (q.totient : ℝ)
+        - ((1 / (8 * π * (q.totient : ℝ)) + 1 / (6 * π)) * √x * log x
+          + (0.184 * log q + 8.396) * √x
+          + (6.05 * log q + 158.745) * √x / log x
+          + (5.048 * log q ^ 2 + 152.085 * log q + 1731.270) * √x / log x ^ 2
+          + (0.184 * log q + 8.250) * x ^ ((1 : ℝ) / 4) * log (log x)
+          + (5.254 * log q ^ 2 + 121.765 * log q + 939.260) * x ^ ((1 : ℝ) / 4)
+          + (80.768 * log q ^ 2 + 1753.168 * log q + 11605.056) * √x / log x ^ 3
+          - 237.934)
+      = 59617 / 250 + log (log x) / 2 + 1377 * log q / 500
+        + 403 * log q * log (log x) / 200
+        + |- liPV 2 + 2 / log 2| / (q.totient : ℝ) + R1 q / log 2
+        - x ^ ((1 : ℝ) / 4) * (23 * log 2 * log q / 125 + 33 * log 2 / 4 + 1029 / 500
+            - 7131 / (5000 * log 2))
+        - x ^ ((1 : ℝ) / 4) / log x * (2841 * log q / 250 + 711221 / 2500)
+        - x ^ ((1 : ℝ) / 4) / log x ^ 2
+            * (1262 * log q ^ 2 / 125 + 130829 * log q / 500 + 1535366 / 625)
+        - x ^ ((1 : ℝ) / 4) / log x ^ 3
+            * (10096 * log q ^ 2 / 125 + 219146 * log q / 125 + 1450632 / 125)
+        - √x / log x / 1250 - √x / log x ^ 2 / 2500 := by
+  have h3 : (3 : ℝ) ≤ x := le_trans (by exact_mod_cast hq) hx
+  have hx3 : (0 : ℝ) < x := by linarith
+  have hlx : 0 < log x := log_pos (by linarith)
+  have h2 : (0 : ℝ) < log 2 := log_pos (by norm_num)
+  have hPpos : (0 : ℝ) < (q.totient : ℝ) :=
+    by exact_mod_cast Nat.totient_pos.mpr (by omega)
+  have hsq : √x = x ^ ((1 : ℝ) / 4) * x ^ ((1 : ℝ) / 4) := by
+    rw [rpow_quarter x hx3.le, mul_self_sqrt (sqrt_nonneg x)]
+  have hloglog : log (log √x) = log (log x) - log 2 := by
+    rw [log_sqrt hx3.le, Real.log_div (ne_of_gt hlx) (by norm_num)]
+  unfold lemma31RHS display52RHS
+  rw [hloglog]
+  rw [hsq]
+  field_simp
+  all_goals first
+    | ring
+    | positivity
+    | linarith [hPpos, h2, hlx]
+
+private theorem log_fourE5_le : Real.log (4 * 10^5) ≤ 1294/100 := by
+  have h5 : Real.log 5 ≤ 7/3 * Real.log 2 := by
+    have h : Real.log ((5:ℝ)^3) ≤ Real.log ((2:ℝ)^7) :=
+      Real.log_le_log (by norm_num) (by norm_num)
+    rw [Real.log_pow, Real.log_pow] at h
+    push_cast at h
+    linarith
+  have e : (4 * (10:ℝ)^5) = 2^7 * 5^5 := by norm_num
+  rw [e, Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+  push_cast
+  have h2 := Real.log_two_lt_d9
+  have h2p : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  nlinarith
+
+private theorem log_fourE5_ge : (12.8:ℝ) ≤ Real.log (4 * 10^5) := by
+  have h5 : 23/10 * Real.log 2 ≤ Real.log 5 := by
+    have h : Real.log ((2:ℝ)^23) ≤ Real.log ((5:ℝ)^10) :=
+      Real.log_le_log (by norm_num) (by norm_num)
+    rw [Real.log_pow, Real.log_pow] at h
+    push_cast at h
+    linarith
+  have e : (4 * (10:ℝ)^5) = 2^7 * 5^5 := by norm_num
+  rw [e, Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+  push_cast
+  have h2 := Real.log_two_gt_d9
+  nlinarith
+
+private theorem inv_log_two_le : 1 / Real.log 2 ≤ 14428 / 10000 := by
+  have h2 := Real.log_two_gt_d9
+  have h2p : 0 < Real.log 2 := by linarith
+  rw [div_le_iff₀ h2p]
+  nlinarith
+
+set_option maxHeartbeats 1000000 in
+private theorem fc_assemble (v Y w R1q phit M : ℝ) (hv19 : 109/100 ≤ v) (hY19 : 109/100 ≤ Y)
+    (hv0 : 0 < v) (hphit : 2 ≤ phit) (hl2 : 0 < Real.log 2)
+    (hli : |- liPV 2 + 2 / Real.log 2| ≤ 28855 / 10000)
+    (hlogv : Real.log v ≤ v / 4 + 3863 / 10000)
+    (hw : w = Real.exp (v/4))
+    (hR1 : R1q / Real.log 2 ≤ M)
+    (hkey : (59617/250 + 1443/1000 + 1377/500 * Y + M + v/8 + 3863/20000
+        + 403/800 * Y * v + 1556789/2000000 * Y) * v^3
+        ≤ Real.exp (v/4) * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+          + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v
+          + (10096/125 * Y^2 + 43829/25 * Y + 11605)))
+    (hbracket : ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+          + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v
+          + (10096/125 * Y^2 + 43829/25 * Y + 11605))
+        ≤ (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+          + (2841 * Y / 250 + 711221 / 2500) / v
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3) * v ^ 3) :
+    59617/250 + Real.log v / 2 + 1377 * Y / 500 + 403 * Y * Real.log v / 200
+      + |- liPV 2 + 2 / Real.log 2| / phit + R1q / Real.log 2
+      - w * (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+          + (2841 * Y / 250 + 711221 / 2500) / v
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3) ≤ 0 := by
+  have hv3 : (0:ℝ) < v^3 := by positivity
+  have hY0 : (0:ℝ) ≤ Y := by linarith
+  have hw0 : (0:ℝ) ≤ w := by rw [hw]; positivity
+  -- the three single-term bounds
+  have e1 : Real.log v / 2 ≤ v / 8 + 3863 / 20000 := by linarith
+  have e2 : 403 * Y * Real.log v / 200 ≤ 403 / 800 * Y * v + 1556789 / 2000000 * Y := by
+    nlinarith [hlogv, hY0]
+  have e3 : |- liPV 2 + 2 / Real.log 2| / phit ≤ 1443 / 1000 := by
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith [hli, hphit]
+  -- the bracket bound, divided
+  have e4 : w * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+          + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v
+          + (10096/125 * Y^2 + 43829/25 * Y + 11605)) / v^3
+      ≤ w * (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+          + (2841 * Y / 250 + 711221 / 2500) / v
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3) := by
+    rw [div_le_iff₀ hv3]
+    nlinarith [hbracket, hw0]
+  -- the core, divided
+  have e5 : (59617/250 + 1443/1000 + 1377/500 * Y + M + v/8 + 3863/20000
+        + 403/800 * Y * v + 1556789/2000000 * Y)
+      ≤ w * ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+          + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v
+          + (10096/125 * Y^2 + 43829/25 * Y + 11605)) / v^3 := by
+    rw [le_div_iff₀ hv3, hw]
+    exact hkey
+  linarith [e1, e2, e3, e4, e5, hR1]
+
+-- END fc support
+
+set_option maxHeartbeats 4000000 in
+/-- EP2022 pp. 45 to 46, the simplification of the assembled bound to the form of
+Theorem 1, with Lemmas 11 and 32 and the value of `li 2`. Was a LEAF `MEDIUM`; PROVED here by
+the exact deficit identity `fc_deficit`, the four `x^(1/4)` blocks bounded below by a rational
+bracket in `log q` and `log x`, the positive part by a linear form in `log x`
+(`log v <= v/4 + 3863/10000`), and the resulting one-variable inequality
+`P * v^3 <= exp (v/4) * B` discharged on the intervals of `log x` below 52 and, below
+`log x = 12.94`, on cells of `log q`; every cell is a rational check with `exp` replaced by a
+25-term Taylor lower bound. -/
 theorem final_combination (q : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : (q : ℝ) ≤ x) :
     lemma31RHS q x + 1.4262 * √x / log x + display52RHS x
         + |-liPV 2 + 2 / log 2| / (q.totient : ℝ) ≤
@@ -477,7 +3392,203 @@ theorem final_combination (q : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : (q : ℝ) ≤
       + (5.254 * log q ^ 2 + 121.765 * log q + 939.260) * x ^ ((1 : ℝ) / 4)
       + (80.768 * log q ^ 2 + 1753.168 * log q + 11605.056) * √x / log x ^ 3
       - 237.934 := by
-  sorry
+  have hq3 : (3:ℝ) ≤ (q:ℝ) := by exact_mod_cast hq
+  have hx3 : (3:ℝ) ≤ x := le_trans hq3 hx
+  have hx0 : (0:ℝ) < x := by linarith
+  have hq0 : (0:ℝ) < (q:ℝ) := by linarith
+  have hlx : 0 < Real.log x := Real.log_pos (by linarith)
+  have hlq : 0 < Real.log q := Real.log_pos (by linarith)
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hphit : (2:ℝ) ≤ (q.totient : ℝ) := by
+    have hpos : 0 < q.totient := Nat.totient_pos.2 (by omega)
+    obtain ⟨k, hk⟩ := Nat.totient_even (by omega : 2 < q)
+    have hk1 : 1 ≤ k := by
+      rcases Nat.eq_zero_or_pos k with h | h
+      · rw [h] at hk; simp at hk; omega
+      · exact h
+    have h2 : 2 ≤ q.totient := by rw [hk]; omega
+    exact_mod_cast h2
+  have hd := fc_deficit q x hq hx
+  suffices hres :
+      59617 / 250 + log (log x) / 2 + 1377 * log q / 500
+        + 403 * log q * log (log x) / 200
+        + |- liPV 2 + 2 / log 2| / (q.totient : ℝ) + R1 q / log 2
+        - x ^ ((1 : ℝ) / 4) * (23 * log 2 * log q / 125 + 33 * log 2 / 4 + 1029 / 500
+            - 7131 / (5000 * log 2))
+        - x ^ ((1 : ℝ) / 4) / log x * (2841 * log q / 250 + 711221 / 2500)
+        - x ^ ((1 : ℝ) / 4) / log x ^ 2
+            * (1262 * log q ^ 2 / 125 + 130829 * log q / 500 + 1535366 / 625)
+        - x ^ ((1 : ℝ) / 4) / log x ^ 3
+            * (10096 * log q ^ 2 / 125 + 219146 * log q / 125 + 1450632 / 125)
+        - √x / log x / 1250 - √x / log x ^ 2 / 2500 ≤ 0 by linarith [hd]
+  set v : ℝ := Real.log x with hvdef
+  set Y : ℝ := Real.log q with hYdef
+  set w : ℝ := x ^ ((1 : ℝ) / 4) with hwdef
+  have hv19 : (109/100:ℝ) ≤ v := by
+    rw [hvdef]
+    have h1 : Real.log 3 ≤ Real.log x := Real.log_le_log (by norm_num) hx3
+    have h2 := Real.log_three_gt_d9
+    linarith
+  have hY19 : (109/100:ℝ) ≤ Y := by
+    rw [hYdef]
+    have h1 : Real.log 3 ≤ Real.log q := Real.log_le_log (by norm_num) hq3
+    have h2 := Real.log_three_gt_d9
+    linarith
+  have hYv : Y ≤ v := by
+    rw [hvdef, hYdef]
+    exact Real.log_le_log hq0 hx
+  have hv0 : (0:ℝ) < v := by rw [hvdef]; exact hlx
+  have hw_eq : w = Real.exp (v/4) := by
+    rw [hwdef, Real.rpow_def_of_pos hx0, ← hvdef]
+    congr 1
+    ring
+  have hlogv : Real.log v ≤ v / 4 + 3863 / 10000 := log_quarter_le v hv0
+  have hli : |- liPV 2 + 2 / Real.log 2| ≤ 28855 / 10000 := by
+    have hlo : (0:ℝ) ≤ liPV 2 := liPV_two_le.1
+    have hhi : liPV 2 ≤ 2 := liPV_two_le.2
+    have h2u : 2 / Real.log 2 ≤ 2.8855 := by
+      rw [div_le_iff₀ hl2]
+      nlinarith [Real.log_two_gt_d9]
+    have h2l : 2.8853 ≤ 2 / Real.log 2 := by
+      rw [le_div_iff₀ hl2]
+      nlinarith [Real.log_two_lt_d9]
+    rw [abs_le]
+    constructor <;> linarith
+  have hbr : ((51/400 * Y + 571/100) * v^3 + (2841/250 * Y + 7112/25) * v^2
+          + (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v
+          + (10096/125 * Y^2 + 43829/25 * Y + 11605))
+        ≤ (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+          + (2841 * Y / 250 + 711221 / 2500) / v
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3) * v ^ 3 := by
+    have hv3 : (0:ℝ) < v^3 := by positivity
+    have k0 : 23 * Real.log 2 * Y / 125 ≥ 51/400 * Y := by nlinarith [Real.log_two_gt_d9, hY19]
+    have k1 : 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2) ≥ 571/100 := by
+      have hd1 : 7131 / (5000 * Real.log 2) ≤ 7131 / (5000 * 0.6931471803) := by
+        apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+        nlinarith [Real.log_two_gt_d9]
+      have h2 := Real.log_two_gt_d9
+      nlinarith [hd1, h2]
+    have k2 : 2841 * Y / 250 + 711221 / 2500 ≥ 2841/250 * Y + 7112/25 := by
+      have h : (711221:ℝ)/2500 ≥ 7112/25 := by norm_num
+      linarith
+    have k3 : 1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625
+        ≥ 1262/125 * Y^2 + 5233/20 * Y + 4913/2 := by
+      have h1 : (130829:ℝ)/500 ≥ 5233/20 := by norm_num
+      have h2 : (1535366:ℝ)/625 ≥ 4913/2 := by norm_num
+      linarith
+    have k4 : 10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125
+        ≥ 10096/125 * Y^2 + 43829/25 * Y + 11605 := by
+      have h1 : (219146:ℝ)/125 ≥ 43829/25 := by norm_num
+      have h2 : (1450632:ℝ)/125 ≥ 11605 := by norm_num
+      linarith
+    have m1 : (51/400 * Y + 571/100) * v^3 ≤ (23 * Real.log 2 * Y / 125
+        + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)) * v^3 := by
+      have h : (51/400 * Y + 571/100) ≤ 23 * Real.log 2 * Y / 125
+          + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2) := by linarith
+      exact mul_le_mul_of_nonneg_right h hv3.le
+    have m2 : (2841/250 * Y + 7112/25) * v^2 ≤ (2841 * Y / 250 + 711221 / 2500) * v^2 :=
+      mul_le_mul_of_nonneg_right k2 (by positivity)
+    have m3 : (1262/125 * Y^2 + 5233/20 * Y + 4913/2) * v
+        ≤ (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) * v :=
+      mul_le_mul_of_nonneg_right k3 hv0.le
+    have m4 : (10096/125 * Y^2 + 43829/25 * Y + 11605)
+        ≤ (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) := k4
+    have hid : (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+          + (2841 * Y / 250 + 711221 / 2500) / v
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3) * v^3
+        = (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)) * v^3
+          + (2841 * Y / 250 + 711221 / 2500) * v^2
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) * v
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) := by
+      first | (field_simp; ring) | field_simp
+    rw [hid]
+    linarith [m1, m2, m3, m4]
+  have hAsm : 59617/250 + Real.log v / 2 + 1377 * Y / 500 + 403 * Y * Real.log v / 200
+      + |- liPV 2 + 2 / Real.log 2| / (q.totient : ℝ) + R1 q / Real.log 2
+      - w * (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+          + (2841 * Y / 250 + 711221 / 2500) / v
+          + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+          + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3) ≤ 0 := by
+    rcases lt_or_ge ((q:ℝ)) (4*10^5) with hA | hA
+    · have hYmax : Y ≤ (1294/100) := by
+        rw [hYdef]
+        exact le_trans (Real.log_le_log hq0 hA.le) log_fourE5_le
+      have hcore := fc_core_A v Y hv19 hY19 hYv hYmax
+      have hsq : Real.sqrt (q:ℝ) ≤ 632.46 := by
+        have h2 : Real.sqrt (4*10^5) ≤ 632.46 := by
+          rw [show (632.46:ℝ) = Real.sqrt (632.46^2) by rw [Real.sqrt_sq (by norm_num)]]
+          exact Real.sqrt_le_sqrt (by norm_num)
+        exact le_trans (Real.sqrt_le_sqrt hA.le) h2
+      have hR1 : R1 q / Real.log 2 ≤ 1809/100 * Y + 2059/5 := by
+        have hR1v : R1 q = 0.014 * Real.sqrt (q:ℝ) * Real.log q + 0.034 * Real.sqrt (q:ℝ)
+            + 3.679 * Real.log q + 263.886 := by
+          unfold R1
+          rw [if_pos hA]
+        rw [hR1v, div_le_iff₀ hl2]
+        have hb : 0.014 * Real.sqrt (q:ℝ) * Real.log q + 0.034 * Real.sqrt (q:ℝ)
+            + 3.679 * Real.log q + 263.886 ≤ 12534/1000 * Y + 28539/100 := by
+          nlinarith [hsq, hY19]
+        have hp : (1809/100 * Y + 2059/5) * Real.log 2 ≥ (1809/100 * Y + 2059/5) * 0.6931471803 :=
+          mul_le_mul_of_nonneg_left Real.log_two_gt_d9.le (by linarith)
+        nlinarith [hb, hp]
+      exact fc_assemble v Y w (R1 q) (q.totient : ℝ) (1809/100 * Y + 2059/5)
+        hv19 hY19 hv0 hphit hl2 hli hlogv hw_eq hR1 hcore hbr
+    rcases lt_or_ge ((q:ℝ)) (10^29) with hB | hB
+    · have hYmin : (12.8:ℝ) ≤ Y := by
+        rw [hYdef]
+        exact le_trans log_fourE5_ge (Real.log_le_log (by norm_num) hA)
+      have hcore := fc_core_B v Y hv19 hY19 hYv hYmin
+      have hR1 : R1 q / Real.log 2 ≤ 2681/1000 * Y^2 + 1327/250 * Y + 3019/20 := by
+        have hR1v : R1 q = 1.858 * Real.log q ^ 2 + 3.679 * Real.log q + 104.626 := by
+          unfold R1
+          rw [if_neg (not_lt.mpr hA), if_pos hB]
+        rw [hR1v, div_le_iff₀ hl2]
+        have hp : (2681/1000 * Y^2 + 1327/250 * Y + 3019/20) * Real.log 2
+            ≥ (2681/1000 * Y^2 + 1327/250 * Y + 3019/20) * 0.6931471803 :=
+          mul_le_mul_of_nonneg_left Real.log_two_gt_d9.le (by nlinarith [sq_nonneg Y])
+        nlinarith [hp, sq_nonneg Y, hY19]
+      exact fc_assemble v Y w (R1 q) (q.totient : ℝ) (2681/1000 * Y^2 + 1327/250 * Y + 3019/20)
+        hv19 hY19 hv0 hphit hl2 hli hlogv hw_eq hR1 hcore hbr
+    · have hll : Real.log Y ≤ Y / 4 + 3863 / 10000 := by
+        have h := log_quarter_le (Real.log q) hlq
+        rw [← hYdef] at h
+        exact h
+      have hcore := fc_core_C v Y hv19 hY19 hYv
+      have hR1 : R1 q / Real.log 2
+          ≤ 10713/100000 * Y^3 + 2071/2000 * Y^2 + 1327/250 * Y + 3019/20 := by
+        have hR1v : R1 q = (0.297 * Real.log (Real.log q) + 0.603) * Real.log q ^ 2
+            + 3.679 * Real.log q + 104.626 := by
+          unfold R1
+          rw [if_neg (not_lt.mpr hA), if_neg (not_lt.mpr hB)]
+        rw [hR1v, div_le_iff₀ hl2]
+        have hp : (10713/100000 * Y^3 + 2071/2000 * Y^2 + 1327/250 * Y + 3019/20) * Real.log 2
+            ≥ (10713/100000 * Y^3 + 2071/2000 * Y^2 + 1327/250 * Y + 3019/20) * 0.6931471803 :=
+          mul_le_mul_of_nonneg_left Real.log_two_gt_d9.le (by nlinarith [sq_nonneg Y, hY19])
+        nlinarith [hp, hll, sq_nonneg Y, hY19, pow_nonneg (by linarith : (0:ℝ) ≤ Y) 2]
+      exact fc_assemble v Y w (R1 q) (q.totient : ℝ)
+        (10713/100000 * Y^3 + 2071/2000 * Y^2 + 1327/250 * Y + 3019/20)
+        hv19 hY19 hv0 hphit hl2 hli hlogv hw_eq hR1 hcore hbr
+  have h1 : (0:ℝ) ≤ √x / Real.log x / 1250 := by positivity
+  have h2 : (0:ℝ) ≤ √x / Real.log x ^ 2 / 2500 := by positivity
+  have hsplit :
+      59617 / 250 + Real.log v / 2 + 1377 * Y / 500 + 403 * Y * Real.log v / 200
+        + |- liPV 2 + 2 / Real.log 2| / (q.totient : ℝ) + R1 q / Real.log 2
+        - w * (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2))
+        - w / v * (2841 * Y / 250 + 711221 / 2500)
+        - w / v ^ 2 * (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625)
+        - w / v ^ 3 * (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125)
+        - √x / Real.log x / 1250 - √x / Real.log x ^ 2 / 2500
+      = (59617 / 250 + Real.log v / 2 + 1377 * Y / 500 + 403 * Y * Real.log v / 200
+        + |- liPV 2 + 2 / Real.log 2| / (q.totient : ℝ) + R1 q / Real.log 2
+        - w * (23 * Real.log 2 * Y / 125 + 33 * Real.log 2 / 4 + 1029 / 500 - 7131 / (5000 * Real.log 2)
+            + (2841 * Y / 250 + 711221 / 2500) / v
+            + (1262 * Y ^ 2 / 125 + 130829 * Y / 500 + 1535366 / 625) / v ^ 2
+            + (10096 * Y ^ 2 / 125 + 219146 * Y / 125 + 1450632 / 125) / v ^ 3))
+        - √x / Real.log x / 1250 - √x / Real.log x ^ 2 / 2500 := by
+    first | (field_simp; ring) | field_simp
+  linarith [hAsm, h1, h2, hsplit]
 
 /-- PROVED from the LEAFs above: EP2022 Theorem 1 p. 2, in the exact form of
 `ProgressionS63.ep2022_theorem1`. -/
