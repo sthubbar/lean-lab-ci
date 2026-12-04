@@ -77,7 +77,8 @@ theorem book_395_upper_nonreal_large (χ : DirichletCharacter ℂ q) (hχ : χ.I
       (0.22737 * Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) +
         2 * Real.log (1 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) - 0.5) + 1 / 4) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp
+    (BookZeroSplit1122.book_395_nontrivial χ hχ (ne_one_of_inv_ne χ hcx) hT)).2
 
 /-- Check of faithfulness, CONDITIONAL ON `BookZeroSplit1122.book_395_nontrivial`. -/
 theorem book_395_upper_nonreal_large_of_book_395 (χ : DirichletCharacter ℂ q)
