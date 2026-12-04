@@ -31,6 +31,9 @@ theorem leaf_quarter_one_block_one :
       (∀ j : ℕ, j ≤ 31250000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
+  have h_main : ∃ (qs : List ℕ), qs.length ≤ 14 ∧ (∀ q ∈ qs, q.Prime) ∧
+      (∀ j : ℕ, j ≤ 31250000 →
+        qs.any (fun q => decide (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by sorry
   sorry
 
 /-- LEAF 2 of 4: the second block of the quarter, `31250001 ≤ j ≤ 62500000`, is
