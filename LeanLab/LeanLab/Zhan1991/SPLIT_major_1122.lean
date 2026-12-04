@@ -23,6 +23,7 @@ namespace LeanLab.Zhan1991
 noncomputable section
 open Real
 open scoped ArithmeticFunction.Moebius
+open MeasureTheory
 
 /-- Page 271, the standard major arc main term: `v(λ) = Σ_{N₁ < n ≤ N₂} e(nλ) / log n` over the
 integers of the window `[N/3 - U, N/3 + U]`, with the endpoint convention of `Win`. -/
