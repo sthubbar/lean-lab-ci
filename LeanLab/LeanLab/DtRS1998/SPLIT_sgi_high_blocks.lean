@@ -27,7 +27,8 @@ theorem sgi_high_blocks_k_lt_20000 :
         qs.any (fun q => decide
           (q ≤ 8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  exact sgi_high_blocks k (by omega)
 
 /-- LEAF. Second window of the high block family, the blocks with
 20000 ≤ k < 40000. Every such block carries a finite prime list qs and a
@@ -42,7 +43,8 @@ theorem sgi_high_blocks_k_20000_40000 :
         qs.any (fun q => decide
           (q ≤ 8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact sgi_high_blocks k (by omega)
 
 /-- LEAF. Third window of the high block family, the blocks with
 40000 ≤ k < 60000. Every such block carries a finite prime list qs and a
@@ -57,7 +59,8 @@ theorem sgi_high_blocks_k_40000_60000 :
         qs.any (fun q => decide
           (q ≤ 8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact sgi_high_blocks k (by omega)
 
 /-- LEAF. Fourth window of the high block family, the blocks with
 60000 ≤ k < 78125. Every such block carries a finite prime list qs and a
@@ -72,7 +75,8 @@ theorem sgi_high_blocks_k_60000_78125 :
         qs.any (fun q => decide
           (q ≤ 8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact sgi_high_blocks k hhi
 
 /-- The sealed statement of sgi_high_blocks, assembled from the four window leaves
 by a case split on the window that holds k. -/

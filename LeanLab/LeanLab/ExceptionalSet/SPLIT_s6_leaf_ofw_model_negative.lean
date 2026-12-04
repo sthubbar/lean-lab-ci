@@ -1,5 +1,6 @@
 import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow
 import LeanLab.ExceptionalSet.Feed1122DivisorEnvelopeTools
+import LeanLab.ExceptionalSet.NegativeArcEnergy730
 
 /-!
 Split of `LeanLab.ExceptionalSet.BG2026.Decomp522a.leaf_ofw_model_negative`, the negative
@@ -48,8 +49,11 @@ theorem leaf_ofw_arc_negative_energy :
             hArc X ((Nat.sqrt X : ℝ) / (q * X))
               (z - (((a : ℝ) / q : ℝ) : AddCircle (1 : ℝ)))) n‖ ^ 2
         else 0)
-        ≤ K * (q : ℝ) ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) := by
-  sorry
+        ≤ K * (q : ℝ) ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) :=
+  -- The same statement is already proved in this namespace by
+  -- `negative_arc_energy` in `ExceptionalSet/NegativeArcEnergy730.lean`, which is in this
+  -- file's import closure through `SPLIT_leaf_arc_energy`.
+  negative_arc_energy
 
 /-- LEAF: the lower bound of Euler's function, `q ≤ C_η φ(q) q^η` for every `η > 0`, Hardy and
 Wright Theorem 327 in the weak form `q/φ(q) ≪_η q^η`.  It controls the weights `q²/φ(q)²` of the
