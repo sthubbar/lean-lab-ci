@@ -23,6 +23,7 @@ Binary Goldbach is open.
 -/
 import LeanLab.Song2020.Route1127EndpointSaw
 import LeanLab.Song2020.Route1127EndpointPS
+import LeanLab.Song2020.Route773Discrepancy
 
 namespace LeanLab.Song2020.Route1127EndpointS1
 
@@ -63,7 +64,144 @@ theorem endpoint_lambda_sum139 :
           ∑ k ∈ Finset.Icc 1 ⌈(n : ℝ) ^ (2 - 2 * γ) * Real.log (n : ℝ) ^ 4⌉₊,
               (B k + B (-(k : ℤ))) ≤
             C * (y * (n : ℝ) ^ (γ - 1) / Real.log (n : ℝ) ^ 4) := by
-  sorry
+  intro γ hγ hγ1
+  obtain ⟨C, hC, NL, hU⟩ := Route773Discrepancy.lambda_uniform773 γ hγ hγ1
+  have hθ := songExponent_mem hγ hγ1
+  let δ : ℝ := (1 - songExponent γ) / 2
+  have hδ : 0 < δ := by dsimp [δ]; linarith [hθ.2]
+  have hη : 0 < (1 - γ) / 10 := by linarith
+  have h959 : 0 < (1 - γ) * 9 / 100 := by linarith
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp
+    (((_root_.tendsto_rpow_atTop hδ).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop
+      (12 : ℝ))
+  obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp
+    (((_root_.tendsto_rpow_atTop h959).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop
+      ((400 / (1 - γ)) ^ 4))
+  refine ⟨δ, hδ, 4 * |C|, max 3 (max N₁ (max N₂ NL)), ?_⟩
+  intro n hn y hy hyδ hy3 α
+  have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast (le_trans (le_max_left _ _) hn)
+  have hn1 : (1 : ℝ) < n := by linarith
+  have hn0 : (0 : ℝ) < n := by linarith
+  obtain ⟨hN1n, hN2n, hNLn⟩ : N₁ ≤ n ∧ N₂ ≤ n ∧ NL ≤ n := by
+    have hA : max N₁ (max N₂ NL) ≤ n := le_trans (le_max_right _ _) hn
+    have hB : max N₂ NL ≤ n := le_trans (le_max_right _ _) hA
+    exact ⟨le_trans (le_max_left _ _) hA, le_trans (le_max_left _ _) hB,
+      le_trans (le_max_right _ _) hB⟩
+  have hlog1 : 1 ≤ Real.log (n : ℝ) := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1)
+      ((le_of_lt Real.exp_one_lt_d9).trans (by linarith : (2.7182818286 : ℝ) ≤ n))
+  have hlog0 : 0 < Real.log (n : ℝ) := by linarith
+  have hlog4 : Real.log (n : ℝ) ^ 4 ≤ (n : ℝ) ^ ((1 - γ) / 10) := by
+    have habs := Repair591Margin.log_power_absorption591 (n : ℝ) ((1 - γ) / 100) hn1
+      (by linarith)
+    have hconst : (4 / ((1 - γ) / 100)) = 400 / (1 - γ) := by field_simp; ring
+    rw [hconst] at habs
+    have hlogpos : 0 < Real.log (n : ℝ) ^ 4 := pow_pos hlog0 4
+    have hstep := (le_div_iff₀ hlogpos).mp habs
+    have hnη : 0 < (n : ℝ) ^ ((1 - γ) / 100) := Real.rpow_pos_of_pos hn0 _
+    have hmul := mul_le_mul_of_nonneg_right hstep hnη.le
+    have hcancel : (n : ℝ) ^ (-((1 - γ) / 100)) * (n : ℝ) ^ ((1 - γ) / 100) = 1 := by
+      rw [← Real.rpow_add hn0]
+      norm_num
+    calc Real.log (n : ℝ) ^ 4
+        = ((n : ℝ) ^ (-((1 - γ) / 100)) * (n : ℝ) ^ ((1 - γ) / 100)) *
+            Real.log (n : ℝ) ^ 4 := by rw [hcancel, one_mul]
+      _ = ((n : ℝ) ^ (-((1 - γ) / 100)) * Real.log (n : ℝ) ^ 4) *
+            (n : ℝ) ^ ((1 - γ) / 100) := by ring
+      _ ≤ (400 / (1 - γ)) ^ 4 * (n : ℝ) ^ ((1 - γ) / 100) := hmul
+      _ ≤ (n : ℝ) ^ ((1 - γ) * 9 / 100) * (n : ℝ) ^ ((1 - γ) / 100) :=
+          mul_le_mul_of_nonneg_right (hN₂ n hN2n) (by positivity)
+      _ = (n : ℝ) ^ ((1 - γ) / 10) := by
+          rw [← Real.rpow_add hn0]; congr 1; ring
+  have hlog8 : Real.log (n : ℝ) ^ 8 ≤ (n : ℝ) ^ ((1 - γ) / 3) := by
+    have hsq : Real.log (n : ℝ) ^ 8 = (Real.log (n : ℝ) ^ 4) ^ 2 := by ring
+    rw [hsq]
+    calc (Real.log (n : ℝ) ^ 4) ^ 2 ≤ ((n : ℝ) ^ ((1 - γ) / 10)) ^ 2 :=
+          pow_le_pow_left₀ (le_of_lt (pow_pos hlog0 4)) hlog4 2
+      _ = (n : ℝ) ^ ((1 - γ) / 5) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]
+          congr 1
+          push_cast
+          ring
+      _ ≤ (n : ℝ) ^ ((1 - γ) / 3) :=
+          Real.rpow_le_rpow_of_exponent_le hn1.le (by linarith)
+  have hy0 : 0 < y := (Real.rpow_pos_of_pos hn0 _).trans hy
+  have hy12 : y ≤ (n : ℝ) / 12 := by
+    have hbig : (12 : ℝ) ≤ (n : ℝ) ^ δ := hN₁ n hN1n
+    have h12 : (n : ℝ) ^ (songExponent γ + δ) ≤ (n : ℝ) / 12 := by
+      rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 12)]
+      have hmono := mul_le_mul_of_nonneg_left hbig
+        (Real.rpow_nonneg hn0.le (songExponent γ + δ))
+      calc (n : ℝ) ^ (songExponent γ + δ) * 12
+          = 12 * (n : ℝ) ^ (songExponent γ + δ) := by ring
+        _ ≤ (n : ℝ) ^ δ * (n : ℝ) ^ (songExponent γ + δ) := by
+            simpa only [mul_comm] using hmono
+        _ = n := by
+            rw [← Real.rpow_add hn0,
+              show δ + (songExponent γ + δ) = 1 by dsimp [δ]; ring, Real.rpow_one]
+    linarith [hyδ]
+  set L := Real.log (n : ℝ) with hL
+  have hL1 : 1 ≤ L := by rw [hL]; exact hlog1
+  have hLne : L ≠ 0 := by linarith
+  set X : ℝ := (n : ℝ) ^ (2 - 2 * γ) * L ^ 4 with hX
+  have hX0 : 0 ≤ X := by rw [hX]; positivity
+  have hX1 : 1 ≤ X := by
+    rw [hX]
+    exact one_le_mul_of_one_le_of_one_le (Real.one_le_rpow hn1.le (by linarith))
+      (one_le_pow₀ hL1)
+  have hXn : X ≤ (n : ℝ) ^ (21 / 10 * (1 - γ)) := by
+    rw [hX, hL]
+    calc (n : ℝ) ^ (2 - 2 * γ) * Real.log (n : ℝ) ^ 4
+        ≤ (n : ℝ) ^ (2 - 2 * γ) * (n : ℝ) ^ ((1 - γ) / 10) :=
+          mul_le_mul_of_nonneg_left hlog4 (by positivity)
+      _ = (n : ℝ) ^ (21 / 10 * (1 - γ)) := by
+          rw [← Real.rpow_add hn0]; congr 1; ring
+  have hH : (⌈X⌉₊ : ℝ) ≤ 2 * X := by
+    have := Nat.ceil_lt_add_one hX0
+    linarith
+  have hceil : (⌈X⌉₊ : ℝ) ≤ 2 * (n : ℝ) ^ (21 / 10 * (1 - γ)) :=
+    hH.trans (mul_le_mul_of_nonneg_left hXn (by norm_num))
+  set H : ℕ := ⌈X⌉₊ with hHdef
+  set B : ℝ := |C| * (y * (n : ℝ) ^ (3 * γ - 3) / Real.log (n : ℝ) ^ 8) with hBdef
+  have hB0 : 0 ≤ B := by rw [hBdef]; positivity
+  refine ⟨fun _ => B, fun h hh hfreq t => ?_, ?_⟩
+  · have hfreqR : |(h : ℝ)| ≤ (⌈X⌉₊ : ℝ) := by
+      rw [hX]
+      exact_mod_cast hfreq
+    refine (hU n hNLn y hy hy12 α h hh (hfreqR.trans hceil) t).trans ?_
+    have hstep : (n : ℝ) ^ (-(10 / 3) * (1 - γ)) ≤
+        (n : ℝ) ^ (3 * γ - 3) / Real.log (n : ℝ) ^ 8 := by
+      rw [le_div_iff₀ (pow_pos hlog0 8)]
+      calc (n : ℝ) ^ (-(10 / 3) * (1 - γ)) * Real.log (n : ℝ) ^ 8
+          ≤ (n : ℝ) ^ (-(10 / 3) * (1 - γ)) * (n : ℝ) ^ ((1 - γ) / 3) :=
+            mul_le_mul_of_nonneg_left hlog8 (by positivity)
+        _ = (n : ℝ) ^ (3 * γ - 3) := by
+            rw [← Real.rpow_add hn0]; congr 1; ring
+    have hA : y * (n : ℝ) ^ (-(10 / 3) * (1 - γ)) ≤
+        y * ((n : ℝ) ^ (3 * γ - 3) / Real.log (n : ℝ) ^ 8) :=
+      mul_le_mul_of_nonneg_left hstep hy0.le
+    calc C * (y * (n : ℝ) ^ (-(10 / 3) * (1 - γ)))
+        ≤ |C| * (y * (n : ℝ) ^ (-(10 / 3) * (1 - γ))) :=
+          mul_le_mul_of_nonneg_right (le_abs_self C)
+            (mul_nonneg hy0.le (Real.rpow_nonneg hn0.le _))
+      _ ≤ |C| * (y * ((n : ℝ) ^ (3 * γ - 3) / Real.log (n : ℝ) ^ 8)) :=
+          mul_le_mul_of_nonneg_left hA (abs_nonneg C)
+      _ = B := by rw [hBdef]; ring
+  · change (∑ _k ∈ Finset.Icc 1 H, (B + B)) ≤
+      4 * |C| * (y * (n : ℝ) ^ (γ - 1) / Real.log (n : ℝ) ^ 4)
+    have hlog4ne : Real.log (n : ℝ) ^ 4 ≠ 0 := (pow_pos hlog0 4).ne'
+    have hlog8ne : Real.log (n : ℝ) ^ 8 ≠ 0 := (pow_pos hlog0 8).ne'
+    rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+    calc (H : ℝ) * (B + B) ≤ (2 * X) * (B + B) :=
+          mul_le_mul_of_nonneg_right (by rw [hHdef]; exact hH) (add_nonneg hB0 hB0)
+      _ = 4 * |C| * (y * ((n : ℝ) ^ (2 - 2 * γ) * (n : ℝ) ^ (3 * γ - 3)) /
+            Real.log (n : ℝ) ^ 4) := by
+          rw [hBdef, hX, hL]
+          field_simp
+          ring
+      _ = _ := by
+          rw [← Real.rpow_add hn0, show 2 - 2 * γ + (3 * γ - 3) = γ - 1 by ring]
 
 /-- PROVED. At H = ⌈n^(2-2γ) log^4 n⌉ the endpoint error H n^(1/2) of the page 5 partial
 summation is below the target on the whole window, by the margin (24 - 21γ)/8 of
