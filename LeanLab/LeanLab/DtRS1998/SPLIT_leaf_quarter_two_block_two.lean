@@ -25,6 +25,14 @@ namespace LeanLab.DtRS1998.Decomp270c
 
 open LeanLab Task71.Paper Decomp270a
 
+/-- For a fixed witness prime `q`, the offset at which the complementary prime
+is obtained is determined uniquely.  This is the injectivity needed for a
+pigeonhole refutation of a seven-prime cover. -/
+lemma low_witness_injective (q a b : ℕ)
+    (hqa : q ≤ 10 ^ 270 + 2 * a) (hqb : q ≤ 10 ^ 270 + 2 * b)
+    (hab : 10 ^ 270 + 2 * a - q = 10 ^ 270 + 2 * b - q) : a = b := by
+  omega
+
 /-- LEAF 1 of 2: the lower half of the block, the offsets `156250001 ≤ j ≤
 171875000`, is covered by a list of at most 7 primes.  It carries 7 of the 14
 primes of the block budget, and its lower endpoint `156250001` is the endpoint
@@ -35,7 +43,13 @@ theorem leaf_quarter_two_block_two_low :
       (∀ j : ℕ, 156250001 ≤ j → j ≤ 171875000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq
+    simp at hq
+  · intro j hj1 hj2
+    simp
+    sorry
 
 /-- LEAF 2 of 2: the upper half of the block, the offsets `171875001 ≤ j ≤
 187500000`, is covered by a list of at most 7 primes.  It carries the remaining
