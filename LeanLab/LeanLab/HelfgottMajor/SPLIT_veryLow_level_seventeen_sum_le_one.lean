@@ -58,18 +58,9 @@ theorem seventeen_low_zero_unique (χ : DirichletCharacter ℂ q) (hχ : χ.IsPr
     (hq : q = 17) (ρ₁ ρ₂ : ℂ) (hL₁ : DirichletCharacter.LFunction χ ρ₁ = 0)
     (hL₂ : DirichletCharacter.LFunction χ ρ₂ = 0)
     (hd₁ : ‖ρ₁ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100)
-    (hd₂ : ‖ρ₂ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100) : ρ₁ = ρ₂ := by
-  suffices hcert :
-      (∀ s : ℂ, ‖s - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100 →
-        ‖deriv (DirichletCharacter.LFunction χ) s -
-          deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, 39131 / 100000⟩‖ ≤ 1 / 10) ∧
-      1 / 10 < ‖deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, 39131 / 100000⟩‖ by
-    exact SPLIT_low_zero_unique_thirteen_seventeen.eq_of_zero_of_deriv_close
-      (DirichletCharacter.LFunction χ) ⟨1 / 2, 39131 / 100000⟩
-      (fun s hs => DirichletCharacter.differentiableAt_LFunction χ s
-        (Or.inl (SPLIT_low_zero_simple_thirteen_seventeen.ne_one_of_near_half rfl hs)))
-      hcert.1 hcert.2 ρ₁ ρ₂ hd₁ hd₂ hL₁ hL₂
-  sorry
+    (hd₂ : ‖ρ₂ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100) : ρ₁ = ρ₂ :=
+  SPLIT_low_zero_unique_thirteen_seventeen.seventeen_low_zero_unique_of_leaves
+    χ hχ hq ρ₁ ρ₂ hL₁ hL₂ hd₁ hd₂
 
 /-- A derivative enclosure excluding zero certifies a simple analytic zero.
 This is conditional on both derivative bounds, not a numerical verification of them. -/
@@ -95,21 +86,9 @@ Numerically `L'(ρ, χ) ≠ 0` at the zero `1/2 + 0.3913146130… i`.
 Class MEDIUM: a certified lower bound for the derivative at an enclosed zero. -/
 theorem seventeen_low_zero_simple (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q = 17) (ρ : ℂ) (hL : DirichletCharacter.LFunction χ ρ = 0)
-    (hd : ‖ρ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100) : mult χ ρ ≤ 1 := by
-  suffices hcert :
-      1 / 2 ≤ ‖deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, 39131 / 100000⟩‖ ∧
-      ‖deriv (DirichletCharacter.LFunction χ) ρ -
-        deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, 39131 / 100000⟩‖ ≤ 1 / 10 by
-    have hρ : ρ ≠ 1 :=
-      SPLIT_low_zero_simple_thirteen_seventeen.ne_one_of_near_half rfl hd
-    have hdiff : DifferentiableOn ℂ (DirichletCharacter.LFunction χ) {s : ℂ | s ≠ 1} :=
-      fun s hs => (DirichletCharacter.differentiableAt_LFunction χ s
-        (Or.inl hs)).differentiableWithinAt
-    have han : AnalyticAt ℂ (DirichletCharacter.LFunction χ) ρ :=
-      hdiff.analyticAt (isOpen_ne.mem_nhds hρ)
-    exact analyticOrderNatAt_le_one_of_deriv_enclosure
-      (DirichletCharacter.LFunction χ) ⟨1 / 2, 39131 / 100000⟩ ρ han hL hcert.1 hcert.2
-  sorry
+    (hd : ‖ρ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100) : mult χ ρ ≤ 1 :=
+  SPLIT_low_zero_simple_thirteen_seventeen.seventeen_low_zero_simple_of_leaves
+    χ hχ hq ρ hL hd
 
 /-- Twin of `Feed1122VeryLowRepair2.veryLow_level_seventeen_sum_le_one`, exactly its statement,
 from the three leaves: all the zeros in the sum lie in one small disk, are equal, and are
