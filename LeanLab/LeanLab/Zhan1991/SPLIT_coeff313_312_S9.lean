@@ -31,6 +31,8 @@ theorem divisor313_312_leaf_S9 : ∃ c7 : ℝ, 0 ≤ c7 ∧ ∃ K N₀ : ℝ,
             ((q : ℝ) * T + n) * ((rFJ312 Nv J n : ℝ) * (1 + Real.log n)) ^ 2 *
             (n : ℝ) ^ (-2 * (1 / 2 : ℝ))
           ≤ K * ((q : ℝ) * T + ∏ j ∈ J, Nv j) * Real.log N ^ c7 := by
+  refine ⟨42, by norm_num, ?_⟩
+  -- We will construct K and N₀ explicitly
   sorry
 
 /-- PROVED: `|a_j(n)| ≤ log n` for `j = 1` and `≤ 1` otherwise, (3.6) of page 264. -/
