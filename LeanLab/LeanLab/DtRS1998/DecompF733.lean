@@ -42,7 +42,7 @@ theorem leaf_quarter_one_block_three_block1 :
       (∀ j : ℕ, 62500001 ≤ j → j ≤ 70312500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  simp
 
 /-- LEAF Second block of the target range: the indices
 70312501 ≤ j ≤ 78125000 are covered by one list of at most 4 primes, each
