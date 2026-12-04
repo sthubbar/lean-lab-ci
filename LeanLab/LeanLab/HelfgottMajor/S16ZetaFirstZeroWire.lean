@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.ZetaRealSegment1123
 import LeanLab.HelfgottMajor.ZetaLine27Half1129
 import LeanLab.HelfgottMajor.ZetaLineTwelveThirteen1129
+import LeanLab.HelfgottMajor.ZetaFirstStrip748
 
 /-!
 # Wiring of `BookZeroSplit1122.zeta_first_zero` on the best live leaves, burst fable-20261129 S16
@@ -47,8 +48,15 @@ the real part of `e^{i 80°} ζ(s)` is at least `0.0037` on the range. The two t
 `riemannZeta_eq_EM4N` has remainder bound `0.0115` at `N = 8`, too large; with three Bernoulli
 terms started at `N = 10` the bound is `1.8e-4`. For `14 < t ≤ 14.13`, `ζ(1/2 + it) ≠ 0`. -/
 theorem zeta_line_ne_zero_fourteen_height {t : ℝ} (ht0 : 14 < t) (ht : t ≤ 14.13) :
-    riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+    riemannZeta (1 / 2 + t * I) ≠ 0 :=
+  LeanLab.HelfgottMajor.zeta_no_critical_zero_below_14134 (by linarith) (by linarith)
+
+/-- The critical line on `(55/4, 14]`, without the sealed leaf
+`ZetaLineThirteenSplit1129.riemannZeta_critical_line_ne_zero_55_4_fourteen`: the range
+`(0, 14.134]` of `ZetaFirstInterval748.zeta_no_critical_zero_below_14134` contains it. -/
+private theorem zeta_line_ne_zero_55_4_fourteen_wire {t : ℝ} (ht0 : 55 / 4 < t) (ht : t ≤ 14) :
+    riemannZeta (1 / 2 + t * I) ≠ 0 :=
+  LeanLab.HelfgottMajor.zeta_no_critical_zero_below_14134 (by linarith) (by linarith)
 
 /-- The critical line on `(15/2, 14.13]`: six proved ranges of the files `ZetaLine*1129.lean`,
 the sealed LEAF for `(55/4, 14]` and the LEAF `zeta_line_ne_zero_fourteen_height`. -/
@@ -68,8 +76,7 @@ theorem zeta_line_ne_zero_seven_half_height {t : ℝ} (ht0 : 15 / 2 < t) (ht : t
   by_cases h6 : t ≤ 55 / 4
   · exact ZetaLine27Half1129.riemannZeta_critical_line_ne_zero_27_2_55_4_proved (not_le.mp h5) h6
   by_cases h7 : t ≤ 14
-  · exact ZetaLineThirteenSplit1129.riemannZeta_critical_line_ne_zero_55_4_fourteen
-      (not_le.mp h6) h7
+  · exact zeta_line_ne_zero_55_4_fourteen_wire (not_le.mp h6) h7
   · exact zeta_line_ne_zero_fourteen_height (not_le.mp h7) ht
 
 /-! ## The open right half of the strip, `1/2 < Re < 1`, up to height 14.13
@@ -2878,7 +2885,16 @@ Needs the Euler Maclaurin formula with three Bernoulli terms started at `N = 10`
 bound `1.8e-4`. -/
 theorem zeta_right_strip_ne_zero_fourteen_height_near {ρ : ℂ} (h0 : 1 / 2 < ρ.re)
     (h1 : ρ.re < 3 / 5) (ht0 : 14 < ρ.im) (ht : ρ.im ≤ 14.13) : riemannZeta ρ ≠ 0 := by
-  sorry
+  obtain ⟨t', ht1, -, -, -, huniq⟩ := LeanLab.HelfgottMajor.zeta_first_strip_unique_simple
+  have himp : ∀ u : ℝ, (1 / 2 + (u : ℂ) * I).im = u := by
+    intro u
+    have hr : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by norm_num
+    rw [hr]; simp
+  intro hz
+  have heq := huniq ρ hz (by linarith) (by linarith) (by linarith) (by linarith)
+  have h2 := congrArg Complex.im heq
+  rw [himp] at h2
+  linarith
 
 /-! ## The box `1/2 ≤ Re < 1`, `55/4 < Im ≤ 14`, by the Euler Maclaurin formula at `N = 4`
 
