@@ -101,6 +101,182 @@ theorem transfer_budget_of_scaled_error (x E : ℝ) (hx : 100000 ≤ x)
     nlinarith
 
 
+/-! ### Ramare page 120, the printed scalar form lies below the retained integral
+
+`Audit391b.not_printed_auxiliary_integral_bound` shows that the closed form
+`(1 + 2 sqrt a) / (2 pi) * exp (-2 sqrt a)` printed on page 120 is not an upper
+bound for the auxiliary integral. Since `correctedTail` retains the integral, the
+repair needs the opposite comparison: the printed closed form has to be dominated
+by the integral. That is what the private result below proves, so what is left of
+the leaf is exactly the zero estimate.
+
+The comparison is a saddle-point lower bound. With `a = log x / 5.69693` and
+`s = sqrt a`, the exponent satisfies `a / u + u = 2 s + (u - s) ^ 2 / u`
+exactly, so on `[s, s + sqrt (s / 2)]` the integrand is at least
+`s * exp (-2 s) * exp (-(u - s) ^ 2 / s)`, and `exp (-t) >= 1 - t` there turns
+the lower bound into the quadratic `1 - (u - s) ^ 2 / s`, whose integral is
+`(1 / 2) * sqrt (s / 2)`. The transition hypothesis gives `s >= 39`. -/
+
+/-- The transition logarithm is at least 28. -/
+private theorem log_transition_lower : 28 ≤ Real.log (2.44 * 10 ^ 12 : ℝ) := by
+  rw [Real.le_log_iff_exp_le (by norm_num)]
+  calc
+    Real.exp 28 = Real.exp 1 ^ (28 : ℕ) := by rw [← Real.exp_nat_mul]; norm_num
+    _ ≤ (2.72 : ℝ) ^ 28 := by gcongr; linarith [Real.exp_one_lt_d9]
+    _ ≤ 2.44 * 10 ^ 12 := by norm_num
+
+/-- The transition logarithm is at most 30. -/
+private theorem log_transition_upper : Real.log (2.44 * 10 ^ 12 : ℝ) ≤ 30 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  calc
+    (2.44 * 10 ^ 12 : ℝ) ≤ (2.7 : ℝ) ^ 30 := by norm_num
+    _ ≤ Real.exp 1 ^ 30 := by gcongr; linarith [Real.exp_one_gt_d9]
+    _ = Real.exp 30 := by rw [← Real.exp_nat_mul]; norm_num
+
+/-- Ramare page 120, the printed scalar form lies below the retained integral. -/
+private theorem zero_tail_le_auxiliary_integral (x : ℝ) (hx : 100000 ≤ x)
+    (hsmall : ¬ (Real.log x < 2 * 5.69693 * Real.log (2.44 * 10 ^ 12) ^ 2)) :
+    Decomp429e.zeroTailError x ≤
+      ∫ u in Ioi (Real.log (2.44 * 10 ^ 12 : ℝ)),
+        u * Real.exp (-(Real.log x / 5.69693) / u - u) / (2 * Real.pi) := by
+  have hx0 : 0 < x := by linarith
+  have hlog : 0 < Real.log x := Real.log_pos (by linarith)
+  have hL0 : 0 < Real.log (2.44 * 10 ^ 12 : ℝ) := by linarith [log_transition_lower]
+  set L : ℝ := Real.log (2.44 * 10 ^ 12 : ℝ) with hL
+  set a : ℝ := Real.log x / 5.69693 with ha
+  set s : ℝ := Real.sqrt a with hs
+  have ha0 : 0 < a := by rw [ha]; positivity
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg a
+  have hspos : 0 < s := Real.sqrt_pos.mpr ha0
+  have hs2 : s ^ 2 = a := Real.sq_sqrt ha0.le
+  have hge : 2 * 5.69693 * L ^ 2 ≤ Real.log x := le_of_not_gt hsmall
+  have h2 : 2 * L ^ 2 ≤ a := by
+    rw [ha, le_div_iff₀ (by norm_num : (0 : ℝ) < 5.69693)]
+    nlinarith
+  have ha_ge : 1568 ≤ a := by
+    have hLsq : (784 : ℝ) ≤ L ^ 2 := by nlinarith [log_transition_lower, hL]
+    nlinarith
+  have hs39 : 39 ≤ s := by
+    rw [hs]
+    apply Real.le_sqrt_of_sq_le
+    nlinarith
+  set d : ℝ := Real.sqrt (s / 2) with hd
+  have hd0 : 0 ≤ d := Real.sqrt_nonneg _
+  have hd44 : 4.4 ≤ d := by
+    rw [hd]
+    apply Real.le_sqrt_of_sq_le
+    nlinarith
+  have hd2 : d ^ 2 = s / 2 := Real.sq_sqrt (by linarith)
+  set g : ℝ → ℝ := fun u => u * Real.exp (-a / u - u) / (2 * Real.pi) with hgdef
+  have hspos2 : 0 < 2 * Real.pi := by positivity
+  have hgnonneg : ∀ u ∈ Ioi L, 0 ≤ g u := by
+    intro u hu
+    have hu0 : 0 < u := lt_trans hL0 hu
+    rw [hgdef]
+    have he : 0 < Real.exp (-a / u - u) := Real.exp_pos _
+    positivity
+  have hgint : IntegrableOn g (Ioi L) := by
+    have h := (IntegralRepair391c.auxiliary_integral_bound a L ha0.le hL0).1
+    simpa only [hgdef] using h
+  have hsub : Icc s (s + d) ⊆ Ioi L := by
+    intro u hu
+    have hL30 : L ≤ 30 := by rw [hL]; exact log_transition_upper
+    have : L < s := by linarith
+    exact lt_of_lt_of_le this hu.1
+  have hstep1 : ∫ u in Icc s (s + d), g u ≤ ∫ u in Ioi L, g u := by
+    refine setIntegral_mono_set hgint ?_ ?_
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+      exact hgnonneg u hu
+    · filter_upwards [] with u hu
+      exact hsub hu
+  have hpt : ∀ u ∈ Icc s (s + d),
+      (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) ≤ g u := by
+    intro u hu
+    obtain ⟨hus, hud⟩ := hu
+    have hu0 : 0 < u := lt_of_lt_of_le hspos hus
+    have hkey : a / u + u - 2 * s = (u - s) ^ 2 / u := by
+      rw [← hs2]
+      field_simp
+      ring
+    have hle : (u - s) ^ 2 / u ≤ (u - s) ^ 2 / s :=
+      div_le_div_of_nonneg_left (sq_nonneg _) hspos hus
+    have harg : -2 * s + -((u - s) ^ 2 / s) ≤ -a / u - u := by
+      have h1 : a / u + u ≤ 2 * s + (u - s) ^ 2 / s := by linarith
+      rw [neg_div]
+      linarith
+    have hexp : Real.exp (-2 * s) * Real.exp (-((u - s) ^ 2 / s)) ≤
+        Real.exp (-a / u - u) := by
+      rw [← Real.exp_add]
+      exact Real.exp_le_exp.mpr harg
+    have htle : (u - s) ^ 2 / s ≤ 1 / 2 := by
+      have h1 : (u - s) ^ 2 ≤ d ^ 2 := by nlinarith
+      rw [hd2] at h1
+      rw [div_le_iff₀ hspos]
+      linarith
+    have hlin : 1 / 2 ≤ Real.exp (-((u - s) ^ 2 / s)) := by
+      have h2 : 1 - (u - s) ^ 2 / s ≤ Real.exp (-((u - s) ^ 2 / s)) := by
+        have := Real.add_one_le_exp (-((u - s) ^ 2 / s))
+        linarith
+      linarith
+    have hB : (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) ≤
+        (s / (2 * Real.pi)) * Real.exp (-a / u - u) := by
+      calc
+        (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2)
+            = (s / (2 * Real.pi)) * (Real.exp (-2 * s) * (1 / 2)) := by ring
+        _ ≤ (s / (2 * Real.pi)) *
+              (Real.exp (-2 * s) * Real.exp (-((u - s) ^ 2 / s))) := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            exact mul_le_mul_of_nonneg_left hlin (Real.exp_pos _).le
+        _ ≤ (s / (2 * Real.pi)) * Real.exp (-a / u - u) :=
+            mul_le_mul_of_nonneg_left hexp (by positivity)
+    have hsu : s / (2 * Real.pi) ≤ u / (2 * Real.pi) :=
+      div_le_div_of_nonneg_right hus (by positivity)
+    have he0 : 0 ≤ Real.exp (-a / u - u) := (Real.exp_pos _).le
+    have hC : (s / (2 * Real.pi)) * Real.exp (-a / u - u) ≤
+        u * Real.exp (-a / u - u) / (2 * Real.pi) := by
+      rw [div_mul_eq_mul_div]
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hus he0) (by positivity)
+    rw [hgdef]
+    exact hB.trans hC
+  have hminor_int : ∫ u in Icc s (s + d),
+      (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) =
+      (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) * d := by
+    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
+      intervalIntegral.integral_const]
+    simp only [smul_eq_mul]
+    ring
+  have hminor_intble : IntegrableOn
+      (fun _ : ℝ => (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2))
+      (Icc s (s + d)) :=
+    (by fun_prop : Continuous fun _ : ℝ =>
+      (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2)).integrableOn_Icc
+  have hgintIcc : IntegrableOn g (Icc s (s + d)) := hgint.mono_set hsub
+  have hnum : (1 + 2 * s) / (2 * Real.pi) * Real.exp (-2 * s) ≤
+      (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) * d := by
+    have hcoef : 2 + 1 / 39 ≤ (1 / 2) * d := by nlinarith
+    have hmul : (1 + 2 * s) ≤ s * ((1 / 2) * d) := by
+      have h1 : (1 : ℝ) ≤ s / 39 := by nlinarith
+      have h3 := mul_le_mul_of_nonneg_right hcoef hs0
+      nlinarith
+    have hstep : (1 + 2 * s) / (2 * Real.pi) * Real.exp (-2 * s) ≤
+        (s * ((1 / 2) * d)) / (2 * Real.pi) * Real.exp (-2 * s) := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+      exact div_le_div_of_nonneg_right hmul hspos2.le
+    refine hstep.trans_eq ?_
+    field_simp
+  have hchain : (1 + 2 * s) / (2 * Real.pi) * Real.exp (-2 * s) ≤ ∫ u in Ioi L, g u := by
+    calc
+      (1 + 2 * s) / (2 * Real.pi) * Real.exp (-2 * s)
+          ≤ (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) * d := hnum
+      _ = ∫ u in Icc s (s + d),
+            (s / (2 * Real.pi)) * Real.exp (-2 * s) * (1 / 2) := hminor_int.symm
+      _ ≤ ∫ u in Icc s (s + d), g u :=
+          setIntegral_mono_on hminor_intble hgintIcc measurableSet_Icc hpt
+      _ ≤ ∫ u in Ioi L, g u := hstep1
+  unfold Decomp429e.zeroTailError
+  rw [if_neg hsmall]
+  simpa only [ha, hs, hgdef, hL] using hchain
+
 /-- LEAF. Ramare page 118 equation 5.1 and page 119 last upper bound on J.
 This isolates the zero input before the audited scalar integration on page 120.
 It contains neither a Mangoldt sum nor a psi estimate. -/
@@ -116,7 +292,7 @@ theorem zero_sum_reduction (x : ℝ) (hx : 100000 ≤ x) :
   · have he : Decomp429e.zeroTailError x ≤
         ∫ u in Ioi (Real.log (2.44 * 10 ^ 12 : ℝ)),
           u * Real.exp (-(Real.log x / 5.69693) / u - u) / (2 * Real.pi) := by
-      sorry
+      exact zero_tail_le_auxiliary_integral x hx hsmall
     rw [show Decomp429e.zeroTailError x =
         (1 + 2 * Real.sqrt (Real.log x / 5.69693)) / (2 * Real.pi) *
           Real.exp (-2 * Real.sqrt (Real.log x / 5.69693)) by
