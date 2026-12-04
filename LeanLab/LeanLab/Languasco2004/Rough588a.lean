@@ -29,6 +29,181 @@ theorem rough_initial_asymptotic :
         |((Sieve565.sieved (Ioc 0 ⌊x⌋₊) 1 z).card : ℝ) -
             w (log x / log z) * (x / log z)| ≤ η * (x / log z) := by sorry
 
+/- ---------- helpers for buchstab_lipschitz: the Buchstab solution is Lipschitz with constant two -/
+
+/-- Uniform magnitude bound: the constructed solution lies in the unit interval. -/
+private lemma buchstab_abs_le_one_aux : ∀ n : ℕ, ∀ u : ℝ, 1 ≤ u → u ≤ (n : ℝ) + 2 →
+    |Buchstab578.buchstab u| ≤ 1 := by
+  intro n
+  induction n with
+  | zero =>
+    intro u hu1 hu2
+    rw [Buchstab578.buchstab_initial u hu1 (by simpa using hu2), abs_of_pos (by positivity)]
+    exact (div_le_one (by linarith : (0 : ℝ) < u)).mpr hu1
+  | succ n ih =>
+    intro u hu1 huK
+    by_cases hsmall : u ≤ (n : ℝ) + 2
+    · exact ih u hu1 hsmall
+    · push Not at hsmall
+      have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+      have huK' : u ≤ (n : ℝ) + 3 := by
+        push_cast at huK
+        linarith
+      have hu2 : 2 ≤ u := by linarith
+      have hu0 : 0 < u := by linarith
+      have hrec := Buchstab578.buchstab_recurrence u hu2
+      have hInt : |∫ s in (1 : ℝ)..(u - 1), Buchstab578.buchstab s| ≤ u - 2 := by
+        have hb : ∀ x ∈ Set.uIoc (1 : ℝ) (u - 1), ‖Buchstab578.buchstab x‖ ≤ 1 := by
+          intro x hx
+          rw [Set.uIoc_of_le (by linarith : (1 : ℝ) ≤ u - 1)] at hx
+          have hx1 : 1 ≤ x := le_of_lt hx.1
+          have hxn : x ≤ (n : ℝ) + 2 := by linarith [hx.2, huK']
+          simpa [Real.norm_eq_abs] using ih x hx1 hxn
+        have h := intervalIntegral.norm_integral_le_of_norm_le_const
+          (a := (1 : ℝ)) (b := u - 1) (f := Buchstab578.buchstab) (C := 1) hb
+        rw [Real.norm_eq_abs, show (u - 1) - 1 = u - 2 from by ring,
+          abs_of_nonneg (by linarith : (0 : ℝ) ≤ u - 2), one_mul] at h
+        exact h
+      have hkey : Buchstab578.buchstab u
+          = (1 + ∫ s in (1 : ℝ)..(u - 1), Buchstab578.buchstab s) / u := by
+        rw [eq_div_iff (ne_of_gt hu0), mul_comm]
+        exact hrec
+      rw [hkey, abs_div, abs_of_pos hu0, div_le_one hu0]
+      have h1 : |1 + ∫ s in (1 : ℝ)..(u - 1), Buchstab578.buchstab s|
+          ≤ 1 + |∫ s in (1 : ℝ)..(u - 1), Buchstab578.buchstab s| := by
+        simpa using abs_add_le (1 : ℝ) (∫ s in (1 : ℝ)..(u - 1), Buchstab578.buchstab s)
+      linarith
+
+/-- The constructed solution is bounded by one on the whole half line. -/
+private lemma buchstab_abs_le_one (u : ℝ) (hu : 1 ≤ u) : |Buchstab578.buchstab u| ≤ 1 := by
+  obtain ⟨n, hn⟩ := exists_nat_gt (u - 2)
+  exact buchstab_abs_le_one_aux n u hu (by linarith)
+
+/-- On the initial segment one to two the two reciprocal values differ by at most the gap. -/
+private lemma buchstab_lip_le_two {u v : ℝ} (hu : 1 ≤ u) (huv : u ≤ v) (hv : v ≤ 2) :
+    |Buchstab578.buchstab v - Buchstab578.buchstab u| ≤ v - u := by
+  have h1 : Buchstab578.buchstab u = 1 / u := Buchstab578.buchstab_initial u hu (by linarith)
+  have h2 : Buchstab578.buchstab v = 1 / v := Buchstab578.buchstab_initial v (by linarith) hv
+  have hu0 : 0 < u := by linarith
+  have hv0 : 0 < v := by linarith
+  have huv1 : (1 : ℝ) ≤ u * v := by nlinarith
+  have heq : (1 : ℝ) / v - 1 / u = (u - v) / (u * v) := by
+    field_simp
+  rw [h1, h2, heq, abs_div, abs_of_pos (by positivity : (0 : ℝ) < u * v),
+    abs_of_nonpos (by linarith : u - v ≤ 0), div_le_iff₀ (by positivity : (0 : ℝ) < u * v)]
+  nlinarith
+
+/-- Above two the integrated recurrence controls the increment by the interval length. -/
+private lemma buchstab_lip_ge_two {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) :
+    |Buchstab578.buchstab v - Buchstab578.buchstab u| ≤ v - u := by
+  rcases eq_or_lt_of_le huv with h | hlt
+  · rw [h, sub_self, sub_self, abs_zero]
+  have hu0 : 0 < u := by linarith
+  have hv0 : 0 < v := by linarith
+  have hIu : IntervalIntegrable Buchstab578.buchstab MeasureTheory.volume (1 : ℝ) (u - 1) :=
+    Buchstab578.buchstab_continuous.intervalIntegrable (1 : ℝ) (u - 1)
+  have hIv : IntervalIntegrable Buchstab578.buchstab MeasureTheory.volume (u - 1) (v - 1) :=
+    Buchstab578.buchstab_continuous.intervalIntegrable (u - 1) (v - 1)
+  have hrec_u := Buchstab578.buchstab_recurrence u hu
+  have hrec_v := Buchstab578.buchstab_recurrence v (by linarith)
+  have hsplit : (∫ s in (1 : ℝ)..(v - 1), Buchstab578.buchstab s)
+      = (∫ s in (1 : ℝ)..(u - 1), Buchstab578.buchstab s)
+        + ∫ s in (u - 1)..(v - 1), Buchstab578.buchstab s :=
+    (intervalIntegral.integral_add_adjacent_intervals hIu hIv).symm
+  have hconst : (∫ s in (u - 1)..(v - 1), Buchstab578.buchstab u)
+      = (v - u) * Buchstab578.buchstab u := by
+    rw [intervalIntegral.integral_const]
+    simp only [smul_eq_mul]
+    ring
+  have hkey : v * (Buchstab578.buchstab v - Buchstab578.buchstab u)
+      = ∫ s in (u - 1)..(v - 1), (Buchstab578.buchstab s - Buchstab578.buchstab u) := by
+    have hc : IntervalIntegrable (fun _ : ℝ => Buchstab578.buchstab u) MeasureTheory.volume
+        (u - 1) (v - 1) :=
+      continuous_const.intervalIntegrable _ _
+    rw [intervalIntegral.integral_sub hIv hc, hconst]
+    linarith
+  have hvupos : (0 : ℝ) < v - u := by linarith
+  have hbound : |∫ s in (u - 1)..(v - 1),
+      (Buchstab578.buchstab s - Buchstab578.buchstab u)| ≤ 2 * (v - u) := by
+    have hb : ∀ x ∈ Set.uIoc (u - 1) (v - 1),
+        ‖Buchstab578.buchstab x - Buchstab578.buchstab u‖ ≤ 2 := by
+      intro x hx
+      rw [Set.uIoc_of_le (by linarith : u - 1 ≤ v - 1)] at hx
+      have hx1 : 1 ≤ x := by linarith [hx.1]
+      have h1 := buchstab_abs_le_one x hx1
+      have h2 := buchstab_abs_le_one u (by linarith)
+      rw [Real.norm_eq_abs, abs_sub_le_iff]
+      obtain ⟨hx', hx''⟩ := abs_le.mp h1
+      obtain ⟨hu', hu''⟩ := abs_le.mp h2
+      constructor <;> linarith
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := u - 1) (b := v - 1) (f := fun s => Buchstab578.buchstab s - Buchstab578.buchstab u)
+      (C := 2) hb
+    rw [Real.norm_eq_abs, show (v - 1) - (u - 1) = v - u from by ring,
+      abs_of_nonneg (by linarith : (0 : ℝ) ≤ v - u)] at h
+    exact h
+  have hstep : v * |Buchstab578.buchstab v - Buchstab578.buchstab u| ≤ 2 * (v - u) := by
+    have habs : |v * (Buchstab578.buchstab v - Buchstab578.buchstab u)|
+        = v * |Buchstab578.buchstab v - Buchstab578.buchstab u| := by
+      rw [abs_mul, abs_of_pos hv0]
+    rw [← habs, hkey]
+    exact hbound
+  have hfin : |Buchstab578.buchstab v - Buchstab578.buchstab u| ≤ 2 * (v - u) / v := by
+    rw [le_div_iff₀ hv0, mul_comm]
+    exact hstep
+  refine hfin.trans ?_
+  rw [div_le_iff₀ hv0]
+  nlinarith
+
+/-- The constructed solution is two-Lipschitz on the half line. -/
+private lemma buchstab_abs_sub_le (u v : ℝ) (hu : 1 ≤ u) (hv : 1 ≤ v) :
+    |Buchstab578.buchstab u - Buchstab578.buchstab v| ≤ 2 * |u - v| := by
+  rcases le_total u v with huv | hvu
+  · have hmain : |Buchstab578.buchstab v - Buchstab578.buchstab u| ≤ v - u := by
+      by_cases hv2 : v ≤ 2
+      · exact buchstab_lip_le_two hu huv hv2
+      · push Not at hv2
+        by_cases hu2 : 2 ≤ u
+        · exact buchstab_lip_ge_two hu2 huv
+        · push Not at hu2
+          have h1 := buchstab_lip_le_two hu hu2.le le_rfl
+          have h2 := buchstab_lip_ge_two le_rfl hv2.le
+          calc |Buchstab578.buchstab v - Buchstab578.buchstab u|
+              = |(Buchstab578.buchstab v - Buchstab578.buchstab 2)
+                  + (Buchstab578.buchstab 2 - Buchstab578.buchstab u)| := by
+                congr 1
+                ring
+            _ ≤ |Buchstab578.buchstab v - Buchstab578.buchstab 2|
+                  + |Buchstab578.buchstab 2 - Buchstab578.buchstab u| := abs_add_le _ _
+            _ ≤ (v - 2) + (2 - u) := by linarith
+            _ = v - u := by ring
+    have hnv : |u - v| = v - u := by
+      rw [abs_of_nonpos (by linarith : u - v ≤ 0)]
+      ring
+    rw [hnv, abs_sub_comm]
+    linarith
+  · have hmain : |Buchstab578.buchstab u - Buchstab578.buchstab v| ≤ u - v := by
+      by_cases hu2 : u ≤ 2
+      · exact buchstab_lip_le_two hv hvu hu2
+      · push Not at hu2
+        by_cases hv2 : 2 ≤ v
+        · exact buchstab_lip_ge_two hv2 hvu
+        · push Not at hv2
+          have h1 := buchstab_lip_le_two hv hv2.le le_rfl
+          have h2 := buchstab_lip_ge_two le_rfl hu2.le
+          calc |Buchstab578.buchstab u - Buchstab578.buchstab v|
+              = |(Buchstab578.buchstab u - Buchstab578.buchstab 2)
+                  + (Buchstab578.buchstab 2 - Buchstab578.buchstab v)| := by
+                congr 1
+                ring
+            _ ≤ |Buchstab578.buchstab u - Buchstab578.buchstab 2|
+                  + |Buchstab578.buchstab 2 - Buchstab578.buchstab v| := abs_add_le _ _
+            _ ≤ (u - 2) + (2 - v) := by linarith
+            _ = u - v := by ring
+    have hnp : |u - v| = u - v := abs_of_nonneg (by linarith : (0 : ℝ) ≤ u - v)
+    rw [hnp]
+    linarith
+
 /-- LEAF: Jia page 261 displays 40 and 41, Lipschitz regularity of the Buchstab function. MEDIUM.
 On the segment one to two w is 1 over u with derivative bounded by one, and beyond two
 display 41 gives the derivative as w of u minus one minus w of u, all over u, which is bounded
@@ -37,7 +212,14 @@ theorem buchstab_lipschitz :
     ∀ w : ℝ → ℝ, ContinuousOn w (Set.Ici 1) →
       (∀ u : ℝ, 1 ≤ u → u ≤ 2 → w u = 1 / u) →
       (∀ u : ℝ, 2 ≤ u → u * w u = 1 + ∫ s in (1 : ℝ)..(u - 1), w s) →
-    ∃ L : ℝ, 0 ≤ L ∧ ∀ u v : ℝ, 1 ≤ u → 1 ≤ v → |w u - w v| ≤ L * |u - v| := by sorry
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ u v : ℝ, 1 ≤ u → 1 ≤ v → |w u - w v| ≤ L * |u - v| := by
+  intro w hw hi hr
+  refine ⟨2, by norm_num, ?_⟩
+  intro u v hu hv
+  have hbu : w u = Buchstab578.buchstab u := Buchstab578.solution_eq_buchstab w hi hr u hu
+  have hbv : w v = Buchstab578.buchstab v := Buchstab578.solution_eq_buchstab w hi hr v hv
+  rw [hbu, hbv]
+  exact buchstab_abs_sub_le u v hu hv
 
 /-- Page 262 Lemma 21 support: the dyadic rough count is a difference of two initial counts. -/
 theorem dyadic_card_sub {t : ℝ} (ht : 0 ≤ t) (z : ℝ) :
