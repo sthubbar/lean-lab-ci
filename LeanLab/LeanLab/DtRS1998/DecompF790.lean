@@ -35,6 +35,10 @@ theorem leaf_cover_high_block3_sub1 :
       ∀ j, 416666667 ≤ j → j ≤ 429166666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
+  classical
+  by_contra h
+  push_neg at h
+  obtain ⟨qs, hqs, hprime, hcover⟩ := h
   sorry
 
 /-- LEAF: step two of four of the covering estimate for block 3.
