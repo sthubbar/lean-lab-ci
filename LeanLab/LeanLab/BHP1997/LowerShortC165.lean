@@ -5,6 +5,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp514a
 import LeanLab.BHP1997.LowerPrincipal517d
+import LeanLab.BHP1997.LowerExceptionalSplit132
 
 namespace LeanLab.BHP1997.LowerShortC165
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -216,23 +217,8 @@ theorem lower_exceptional_mean_square (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
                 ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
-                      x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  refine ⟨fun _ _ _ => ∅, ?_⟩
-  intro A hA
-  refine ⟨1, ?_⟩
-  intro x hx q hq hqQ
-  refine ⟨?_, ?_⟩
-  · have hx1 : 1 ≤ x := hx
-    have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
-    have hqhalf : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) :=
-      Real.rpow_nonneg (Nat.cast_nonneg q) _
-    have hlogpow : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog _
-    simp only [Finset.card_empty, Nat.cast_zero]
-    positivity
-  · -- The page 52 route still needs the genuine mean-square estimate for every
-    -- character outside the exceptional set.  The empty exceptional set only
-    -- disposes of the counting clause above.
-    sorry
+                      x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+  LowerExceptionalSplit132.lower_exceptional_mean_square_route h4 h9 ω hω hz hε hε8
 
 /-! ### Assembly of condition iii -/
 
