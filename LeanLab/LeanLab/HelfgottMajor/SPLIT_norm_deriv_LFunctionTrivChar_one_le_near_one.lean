@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_near_one
+import LeanLab.HelfgottMajor.SPLIT_norm_LFunctionTrivChar_one_box_sides
 
 /-!
 # Split of `norm_deriv_LFunctionTrivChar₁_one_le_near_one` (`HelfgottMajor/SPLIT_border_principal_logDeriv_le_near_one`)
@@ -34,7 +35,48 @@ in norm by elementary estimates.  mpmath gives the maximum `1.8286`. -/
 theorem norm_LFunctionTrivChar₁_one_le_box (w : ℂ) (h1 : 1 / 2 ≤ w.re) (h2 : w.re ≤ 17 / 10)
     (h3 : 1 ≤ |w.im|) (h4 : |w.im| ≤ 2) :
     ‖DirichletCharacter.LFunctionTrivChar₁ 1 w‖ ≤ 5 / 2 := by
-  sorry
+  -- The upper box from its four sides by the maximum modulus principle, with the four sides
+  -- supplied by `SPLIT_norm_LFunctionTrivChar_one_box_sides` (grid plus Lipschitz on the Euler
+  -- Maclaurin formula for `ζ`).
+  have upper : ∀ z : ℂ, 1 / 2 ≤ z.re → z.re ≤ 17 / 10 → 1 ≤ z.im → z.im ≤ 2 →
+      ‖DirichletCharacter.LFunctionTrivChar₁ 1 z‖ ≤ 5 / 2 := by
+    intro z hz1 hz2 hz3 hz4
+    have hU : Bornology.IsBounded (Set.Ioo (1 / 2 : ℝ) (17 / 10) ×ℂ Set.Ioo (1 : ℝ) 2) := by
+      refine (isBounded_closedBall (x := (0 : ℂ)) (r := 4)).subset ?_
+      intro y hy
+      rw [Complex.mem_reProdIm] at hy
+      obtain ⟨⟨a, b⟩, c, d⟩ := hy
+      rw [mem_closedBall, dist_zero_right]
+      calc ‖y‖ ≤ |y.re| + |y.im| := Complex.norm_le_abs_re_add_abs_im y
+        _ ≤ 4 := by
+          rw [abs_of_pos (by linarith), abs_of_pos (by linarith)]; linarith
+    have hzmem : z ∈ closure (Set.Ioo (1 / 2 : ℝ) (17 / 10) ×ℂ Set.Ioo (1 : ℝ) 2) := by
+      rw [Complex.closure_reProdIm, closure_Ioo (by norm_num), closure_Ioo (by norm_num)]
+      exact Complex.mem_reProdIm.mpr ⟨⟨hz1, hz2⟩, hz3, hz4⟩
+    refine Complex.norm_le_of_forall_mem_frontier_norm_le hU
+      (DirichletCharacter.differentiable_LFunctionTrivChar₁ 1).diffContOnCl ?_ hzmem
+    intro y hy
+    rw [Complex.frontier_reProdIm, closure_Ioo (by norm_num), closure_Ioo (by norm_num),
+      frontier_Ioo (by norm_num), frontier_Ioo (by norm_num)] at hy
+    rcases hy with hy | hy
+    · rw [Complex.mem_reProdIm] at hy
+      obtain ⟨⟨a, b⟩, c⟩ := hy
+      rcases c with c | c
+      · exact LeanLab.HelfgottMajor.B1129S3_boxsides.norm_box_bottom_of_leaves y a b c
+      · exact LeanLab.HelfgottMajor.B1129S3_boxsides.norm_box_top_of_leaves y a b
+          (Set.mem_singleton_iff.mp c)
+    · rw [Complex.mem_reProdIm] at hy
+      obtain ⟨a, ⟨c, d⟩⟩ := hy
+      rcases a with a | a
+      · exact LeanLab.HelfgottMajor.B1129S3_boxsides.norm_box_left_of_leaves y a c d
+      · exact LeanLab.HelfgottMajor.B1129S3_boxsides.norm_box_right_of_leaves y
+          (Set.mem_singleton_iff.mp a) c d
+  rcases le_or_gt 0 w.im with h0 | h0
+  · rw [abs_of_nonneg h0] at h3 h4
+    exact upper w h1 h2 h3 h4
+  · rw [abs_of_neg h0] at h3 h4
+    rw [← LeanLab.HelfgottMajor.B1129S3_box.norm_LFunctionTrivChar₁_one_conj w]
+    exact upper _ (by simpa using h1) (by simpa using h2) (by simpa using h3) (by simpa using h4)
 
 /-- Points of the circle of radius `1/2` about a point of the two short pieces lie in the two
 boxes of the leaf.  Proved. -/
