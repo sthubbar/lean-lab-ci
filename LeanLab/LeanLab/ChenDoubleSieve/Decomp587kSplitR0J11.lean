@@ -1,5 +1,6 @@
 import LeanLab.ChenDoubleSieve.Decomp587k
 import LeanLab.ChenDoubleSieve.Task587CapChain1122
+import LeanLab.ChenDoubleSieve.Decomp587kMidSplit1122
 
 /-!
 Split of `r0j11_short` from `LeanLab.ChenDoubleSieve.Decomp587k`.
@@ -33,11 +34,13 @@ theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne �
   sorry
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,11, Table 1 row 1 page 30, numerical maximisation of the Buchstab
-integral, middle window phi between 11 / 5 and 12 / 5. Class HARD. -/
+integral, middle window phi between 11 / 5 and 12 / 5. Class HARD.
+PROVED from `MidSplit1122.R0J11.window_mid_of_leaves`, which carries the per cell
+supremum certificate of `Decomp587kMidSplit1122`. -/
 theorem window_mid {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : (11 / 5 : ℝ) ≤ φ) (hφtop : φ ≤ (12 / 5 : ℝ)) :
-    buchstabIntegral ω 1 (fun j => (r0j11_lo j : ℝ)) (fun j => (r0j11_hi j : ℝ)) φ ≤ ((2272569 / 500000000) : ℝ) := by
-  sorry
+    buchstabIntegral ω 1 (fun j => (r0j11_lo j : ℝ)) (fun j => (r0j11_hi j : ℝ)) φ ≤ ((2272569 / 500000000) : ℝ) :=
+  MidSplit1122.R0J11.window_mid_of_leaves hω hz hφ hφtop
 
 /-- A corner bound puts the kernel argument above `A` on the whole box.
 Wu 2004 page 26, derived corner arithmetic. -/
