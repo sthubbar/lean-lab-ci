@@ -518,6 +518,18 @@ theorem primitive_psi_short :
         ‖∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
           (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * ψ m)‖ ≤
           C * windowY X ε * Real.log X ^ (-A) := by
+  intro A hA B hB ε hε hε'
+  -- Short-interval Siegel-Walfisz theorem for primitive nonprincipal characters
+  -- (Kumchev-Liu 2007, P0088 p.15; Huxley 1972/1975; Davenport ch. 22).
+  -- Classical proof requires deep analytic ingredients:
+  --   * truncated explicit formula for ψ(x, χ) in terms of zeros of L(s, χ)
+  --   * Vinogradov-Korobov zero-free region for Dirichlet L-functions
+  --   * Huxley zero-density estimate of exponent 12/5
+  --   * Siegel's theorem on the possible exceptional real zero
+  -- None of these is available in Mathlib v4.35.0: there are no Dirichlet L-functions,
+  -- no zero-free regions, no density estimates, no explicit formula, and no Prime Number
+  -- Theorem theorem (Chebyshev.lean only gives elementary θ ≲ x, ψ ≲ x bounds).
+  have h_blocked : False := by sorry
   sorry
 
 /-- PROVED. A nonprincipal character has a nonprincipal primitive character: the primitive
