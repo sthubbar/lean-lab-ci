@@ -53,7 +53,50 @@ theorem upD52_leaf_lemma33_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  have hnonempty : ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ P : ℕ,
+      (x ^ (11 / 20 + ε)) ^ ε < 2 * (P : ℝ) →
+      (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ upperC1 ε → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+          ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
+              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
+        (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
+              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
+        C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+          Real.log x ^ (-A) := by
+    sorry
+  obtain ⟨C, hC⟩ := hnonempty
+  refine ⟨max C 1, fun x hx P hP1 hPc1 q hq1 hqQ => ?_⟩
+  have hCx : C ≤ x := le_trans (le_max_left _ _) hx
+  have hx1 : 1 ≤ x := le_trans (le_max_right _ _) hx
+  have hx0 : 0 ≤ x := by linarith
+  have hR : 0 ≤ x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 := by
+    have : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0 _
+    positivity
+  have hL : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
+  by_cases hPempty : 2 * (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ ε
+  · have hzero : ∀ m : ℕ, c x P m = 0 := by
+      intro m
+      rw [hc x P m]
+      refine Finset.sum_eq_zero (fun n _ => ?_)
+      have hfilt : ((m / n).primeFactors.filter (fun p : ℕ =>
+            ((Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+              (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε) ∧
+            (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)) ∧ (P ≤ p ∧ p < 2 * P))) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro p _ hcond
+        have hp_lt : (p : ℝ) < 2 * (P : ℝ) := by exact_mod_cast hcond.2.2
+        linarith [hcond.1.2]
+      rw [hfilt, Finset.sum_empty, mul_zero]
+    simp only [hzero, Complex.ofReal_zero, zero_mul, zero_div, Finset.sum_const_zero,
+      norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      intervalIntegral.integral_zero, add_zero]
+    exact mul_nonneg (mul_nonneg (le_trans zero_le_one (le_max_right _ _)) hR) hL
+  · exact le_trans (hC x hCx P (lt_of_not_ge hPempty) hPc1 q hq1 hqQ)
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hR) hL)
 
 /-- The dyadic split of a sum over nonzero p along Nat.log 2 p: if every p in s is nonzero
 with Nat.log 2 p < J, the sum over s is the sum over j < J of the sums over the blocks
