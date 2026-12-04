@@ -936,12 +936,53 @@ theorem major_arc_reduction_of_leaves (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ
     _ = _ := one_mul _
 
 
-/-- LEAF: MMS page 12 second paragraph, the simple sieve upper bound: on any subinterval
+/-- A number with no prime factor below a threshold is coprime to the product of any set of
+primes at a smaller threshold. Derived for the short interval upper sieve. -/
+private theorem coprime_prod_of_not_dvd_below {n W : ℕ} {z z' : ℝ} (hz0 : 0 ≤ z) (hzz : z < z')
+    (hn : ∀ p : ℕ, p.Prime → (p : ℝ) < z' → ¬ p ∣ n) :
+    Nat.Coprime (∏ p ∈ LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes W z, p) n := by
+  classical
+  refine Nat.Coprime.prod_left (fun p hp => ?_)
+  have hpp : p.Prime := LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes_prime hp
+  have hpz : (p : ℝ) ≤ z := by
+    have hle : p ≤ ⌊z⌋₊ := Nat.lt_succ_iff.mp (mem_range.mp (mem_filter.mp hp).1)
+    exact (Nat.cast_le.mpr hle).trans (Nat.floor_le hz0)
+  exact (hpp.coprime_iff_not_dvd).mpr (hn p hpp (lt_of_le_of_lt hpz hzz))
+
+/-- The rough indicator at one threshold is dominated by the coprimality indicator for the
+sifted primes at a smaller threshold. Derived for the short interval upper sieve. -/
+private theorem roughIndicator_le_coprime_indicator {n W : ℕ} {z z' : ℝ} (hz0 : 0 ≤ z) (hzz : z < z') :
+    Task361.roughIndicator n z' ≤
+      (if Nat.Coprime (∏ p ∈ LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes W z, p) n then (1 : ℝ) else 0) := by
+  classical
+  by_cases hco : Nat.Coprime (∏ p ∈ LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes W z, p) n
+  · rw [if_pos hco]
+    exact Task704.roughIndicator_le_one704 n z'
+  · rw [if_neg hco]
+    have hne : Task361.roughIndicator n z' ≠ 1 := by
+      intro h1
+      refine hco (coprime_prod_of_not_dvd_below hz0 hzz (fun p hp hplt hdvd => ?_))
+      have hzero : Task361.roughIndicator n z' = 0 := by
+        unfold Task361.roughIndicator
+        rw [if_neg]
+        intro hall
+        exact hall p hp hplt hdvd
+      rw [hzero] at h1
+      exact absurd h1 (by norm_num)
+    have hzero : Task361.roughIndicator n z' = 0 := by
+      unfold Task361.roughIndicator
+      split_ifs with h
+      · exact absurd (if_pos h) hne
+      · rfl
+    rw [hzero]
+
+/-- PROVED: MMS page 12 second paragraph, the simple sieve upper bound: on any subinterval
 of length eps x to the theta inside x minus x to the theta over three to x plus x to the
 theta, and in one class modulo W coprime to W, the Harman majorant of equation 5.1 sums to
-O of eps x to the theta over phi W log x, with the constant independent of eps. It needs an
-upper bound sieve of Brun or Selberg type for x to the quarter rough numbers and for the
-ordered prime triple term, in short intervals and in classes modulo W. Class MEDIUM. -/
+O of eps x to the theta over phi W log x, with the constant independent of eps. The Harman
+majorant is replaced by 1001 times the tenth-root rough indicator, the rough numbers in one
+class are counted by the AP Selberg sieve at level x to the one twentieth, and the sieve
+error is absorbed by the fifth power of log against x to the theta minus one twentieth. -/
 theorem short_interval_sieve_upper (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       ∀ c : ℕ, Nat.Coprime c (wheel x) → ∀ y : ℝ, x - x ^ θ / 3 ≤ y →
@@ -949,7 +990,139 @@ theorem short_interval_sieve_upper (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 
         ∑ n ∈ (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
             Task361.harmanMajorant x n ≤
           C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+  classical
+  refine ⟨41041, by norm_num, fun ε hε hε1 => ?_⟩
+  have hgap : (0 : ℝ) < θ - 1 / 20 := by linarith
+  have hs : ∀ᶠ x : ℝ in Filter.atTop,
+      ‖Real.log x ^ (5 : ℝ)‖ ≤ ε / 24 * ‖x ^ (θ - 1 / 20)‖ :=
+    (isLittleO_log_rpow_rpow_atTop (5 : ℝ) hgap).bound (div_pos hε (by norm_num))
+  obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp
+    (hs.and (Filter.eventually_ge_atTop (Real.exp 100)))
+  refine ⟨X, fun x hx c hc y hy1 hy2 => ?_⟩
+  obtain ⟨hh, hxe⟩ := hX x hx
+  have hx0 : 0 < x := (Real.exp_pos 100).trans_le hxe
+  have hx1 : (1 : ℝ) ≤ x := by linarith [Real.add_one_le_exp (100 : ℝ)]
+  have hx1' : (1 : ℝ) < x := by linarith [Real.add_one_le_exp (100 : ℝ)]
+  have hlog : 0 < Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos 100) hxe
+    have : (100 : ℝ) ≤ Real.log x := by simpa only [Real.log_exp] using h
+    linarith
+  have hφ : (0 : ℝ) < ((wheel x).totient : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr (wheel_pos x)
+  have hφL : 0 < ((wheel x).totient : ℝ) * Real.log x := mul_pos hφ hlog
+  have hφb : ((wheel x).totient : ℝ) ≤ Real.log x := by
+    have h1 : ((wheel x).totient : ℝ) ≤ (wheel x : ℝ) := by
+      exact_mod_cast Nat.totient_le (wheel x)
+    have h2 : (wheel x : ℝ) ≤ Real.log x :=
+      wheel_le_log ((Real.exp_le_exp.mpr (by norm_num : (1 : ℝ) ≤ 100)).trans hxe)
+    linarith
+  have hxθ : 0 < x ^ θ := Real.rpow_pos_of_pos hx0 θ
+  have hxθx : x ^ θ ≤ x := Real.rpow_le_self_of_one_le hx1 hθ1.le
+  have hy0 : 0 < y := by linarith
+  set z : ℝ := x ^ (1 / 20 : ℝ) with hzdef
+  have hz0 : 0 ≤ z := by rw [hzdef]; exact Real.rpow_nonneg hx0.le _
+  have hz1 : 1 < z := by rw [hzdef]; exact Real.one_lt_rpow hx1' (by norm_num)
+  have hzz : z < x ^ (1 / 10 : ℝ) := by
+    rw [hzdef]; exact Real.rpow_lt_rpow_of_exponent_lt hx1' (by norm_num)
+  have hzlog : Real.log z = (1 / 20 : ℝ) * Real.log x := by
+    rw [hzdef, Real.log_rpow hx0]
+  set S : Finset ℕ := (ints y (y + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]) with hS
+  set P : ℕ := ∏ p ∈ LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes (wheel x) z, p with hPdef
+  have hmem : ∀ n ∈ S, y ≤ (n : ℝ) ∧ (n : ℝ) ≤ y + ε * x ^ θ := by
+    intro n hn
+    rw [hS] at hn
+    obtain ⟨hnI, _⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hnI
+    refine ⟨(Nat.le_ceil y).trans (by exact_mod_cast hlo), ?_⟩
+    exact (show (n : ℝ) ≤ (⌊y + ε * x ^ θ⌋₊ : ℝ) by exact_mod_cast hhi).trans
+      (Nat.floor_le (by positivity))
+  have hstep1 : (∑ n ∈ S, Task361.harmanMajorant x n) ≤
+      1001 * ∑ n ∈ S, Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum (fun n hn => ?_)
+    obtain ⟨hnlo, hnhi⟩ := hmem n hn
+    have hn0 : 0 < n := by
+      have : (0 : ℝ) < (n : ℝ) := by linarith
+      exact_mod_cast this
+    exact Task704.harmanMajorant_le_rough704 hxe hn0 (by linarith)
+  have hstep2 : (∑ n ∈ S, Task361.roughIndicator n (x ^ (1 / 10 : ℝ))) ≤
+      ((S.filter (fun n => Nat.Coprime P n)).card : ℝ) := by
+    refine (Finset.sum_le_sum (fun n _ =>
+      roughIndicator_le_coprime_indicator hz0 hzz (n := n) (W := wheel x))).trans ?_
+    rw [Finset.card_eq_sum_ones]
+    push_cast
+    conv_rhs => rw [Finset.sum_filter]
+  have hset : S.filter (fun n => Nat.Coprime P n) =
+      (Icc ⌈y⌉₊ ⌊y + ε * x ^ θ⌋₊).filter
+        (fun n => Nat.Coprime P n ∧ n % wheel x = c % wheel x) := by
+    rw [hS, Finset.filter_filter]
+    refine Finset.filter_congr (fun n _ => ?_)
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨h2, h1⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨h2, h1⟩
+  have hsift := Task704.ap_sifted_card_upper704 y (ε * x ^ θ) z (wheel x) c hy0
+    (mul_pos hε hxθ) hz1 (wheel_pos x)
+  have hcard : ((S.filter (fun n => Nat.Coprime P n)).card : ℝ) ≤
+      2 * (ε * x ^ θ) / ((wheel x).totient * Real.log z) + 3 * z * (1 + Real.log z) ^ 3 := by
+    rw [hset, hPdef]
+    exact hsift
+  have hmain : 2 * (ε * x ^ θ) / ((wheel x).totient * Real.log z) =
+      40 * (ε * x ^ θ / ((wheel x).totient * Real.log x)) := by
+    rw [hzlog]
+    field_simp
+    ring
+  have herr : 3 * z * (1 + Real.log z) ^ 3 ≤
+      ε * x ^ θ / ((wheel x).totient * Real.log x) := by
+    have hh5 : Real.log x ^ (5 : ℕ) ≤ ε / 24 * x ^ (θ - 1 / 20) := by
+      rw [Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_nonneg (le_of_lt (Real.rpow_pos_of_pos hlog (5 : ℝ))),
+        abs_of_nonneg (le_of_lt (Real.rpow_pos_of_pos hx0 (θ - 1 / 20)))] at hh
+      simpa only [Real.rpow_ofNat] using hh
+    have hlx : (100 : ℝ) ≤ Real.log x := by
+      have h := Real.log_le_log (Real.exp_pos 100) hxe
+      simpa only [Real.log_exp] using h
+    have hcoef : (1 + (1 / 20 : ℝ) * Real.log x) ^ 3 ≤ (2 * Real.log x) ^ 3 := by
+      apply pow_le_pow_left₀ (by linarith)
+      linarith
+    have hxpow : z * x ^ (θ - 1 / 20) = x ^ θ := by
+      rw [hzdef, ← Real.rpow_add hx0]
+      congr 1
+      ring
+    rw [hzlog, le_div_iff₀ hφL]
+    have h1 : (3 * z * (1 + (1 / 20 : ℝ) * Real.log x) ^ 3) *
+        (((wheel x).totient : ℝ) * Real.log x) ≤
+        (3 * z * (2 * Real.log x) ^ 3) * (Real.log x * Real.log x) := by
+      refine mul_le_mul (mul_le_mul_of_nonneg_left hcoef (by positivity)) ?_ (by positivity)
+        (by positivity)
+      nlinarith
+    have h2 : 3 * z * (2 * Real.log x) ^ 3 * (Real.log x * Real.log x) =
+        24 * (z * Real.log x ^ (5 : ℕ)) := by ring
+    have h3 : 24 * (z * Real.log x ^ (5 : ℕ)) ≤ ε * x ^ θ := by
+      have hz5 : z * Real.log x ^ (5 : ℕ) ≤ z * (ε / 24 * x ^ (θ - 1 / 20)) :=
+        mul_le_mul_of_nonneg_left hh5 hz0
+      calc 24 * (z * Real.log x ^ (5 : ℕ))
+          ≤ 24 * (z * (ε / 24 * x ^ (θ - 1 / 20))) := by linarith
+        _ = (24 * (ε / 24)) * (z * x ^ (θ - 1 / 20)) := by ring
+        _ = ε * x ^ θ := by rw [hxpow]; ring
+    calc (3 * z * (1 + (1 / 20) * Real.log x) ^ 3) *
+          (((wheel x).totient : ℝ) * Real.log x)
+        ≤ (3 * z * (2 * Real.log x) ^ 3) * (Real.log x * Real.log x) := h1
+      _ = 24 * (z * Real.log x ^ (5 : ℕ)) := h2
+      _ ≤ ε * x ^ θ := h3
+  calc (∑ n ∈ S, Task361.harmanMajorant x n)
+      ≤ 1001 * ∑ n ∈ S, Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) := hstep1
+    _ ≤ 1001 * (2 * (ε * x ^ θ) / ((wheel x).totient * Real.log z) +
+          3 * z * (1 + Real.log z) ^ 3) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+        exact hstep2.trans hcard
+    _ ≤ 1001 * (40 * (ε * x ^ θ / ((wheel x).totient * Real.log x)) +
+          (ε * x ^ θ / ((wheel x).totient * Real.log x))) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+        rw [hmain]
+        linarith
+    _ = 41041 * ε * x ^ θ / ((wheel x).totient * Real.log x) := by ring
 
 /-- The statement of edge_sieve_upper from short_interval_sieve_upper, MMS page 12 second
 paragraph: the weight one minus g lives on the two edge pieces of length eps x to the theta.

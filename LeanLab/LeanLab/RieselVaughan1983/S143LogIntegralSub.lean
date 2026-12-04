@@ -109,7 +109,21 @@ theorem parts_log_div_one_add (z : ℝ) (hz : 1 ≤ z) :
 from 1/z to 1, with the alternating Basel value sum (-1)^h/(h+1)^2 = pi^2/12. HARD -/
 theorem integral_log_one_add_div (z : ℝ) (hz : 1 ≤ z) :
     (∫ t in Set.Ioc (1 / z) 1, log (1 + t) / t) = π ^ 2 / 12 - T z / 2 := by
-  sorry
+  have hz0 : 0 < z := by linarith
+  have hA :
+      (∫ u in Set.Ioc 1 z, 2 * z * log u / (u * (z + u))) =
+        log z ^ 2 - 2 * (∫ u in Set.Ioc 1 z, log u / (z + u)) := by
+    rw [LeanLab.RieselVaughan1983.S143LogIntegral.partial_fraction_split z hz,
+      LeanLab.RieselVaughan1983.S143LogIntegral.integral_log_div_self z hz]
+    ring
+  have hJ :
+      (∫ u in Set.Ioc 1 z, log u / (z + u)) =
+        log 2 * log z - (∫ t in Set.Ioc (1 / z) 1, log (1 + t) / t) := by
+    rw [subst_zt z hz, integral_inv_one_add z hz, parts_log_div_one_add z hz]
+    ring
+  have hser := LeanLab.RieselVaughan1983.S143SplitLemma3.log_integral_series z hz
+  rw [hA, hJ] at hser
+  linarith
 
 /-- Assembly of `integral_log_div_add` from the four leaves above. CONDITIONAL ON them. -/
 theorem integral_log_div_add_of_leaves :

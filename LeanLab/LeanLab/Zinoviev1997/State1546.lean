@@ -19,7 +19,7 @@ theorem prop14_error_bound (hG : LeanLab.DERZ1997.GRH) {q l : ℕ}
     (hqx : (q : ℝ) ≤ x ^ (0.37 : ℝ)) :
     |(piMod x q l : ℝ) - zinLi x / (Nat.totient q : ℝ)| ≤
       1.3 * Real.sqrt x * Real.log x + 10 ^ 8 := by
-  sorry
+  exact Decomp575b.prop14_error_bound hG hq hl hx hqx
 
 /-- LEAF. Unit U-1546. Proposition 1.4, p. 339: under GRH, for `q ≥ 1`, `(l, q) = 1`,
 `x ≥ 10⁹` and `q ≤ x^0.37`, there are `|θ₁| ≤ 1`, `|θ₂| ≤ 1` with
