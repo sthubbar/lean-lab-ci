@@ -68,8 +68,25 @@ log 2 log z - pi^2/12 + T z / 2. HARD -/
 theorem integral_log_div_add (z : ℝ) (hz : 1 ≤ z) :
     (∫ u in Set.Ioc 1 z, log u / (z + u)) = log 2 * log z - π ^ 2 / 12 + T z / 2 := by
   have hz0 : 0 < z := by linarith
-  rw [← intervalIntegral.integral_of_le hz]
-  sorry
+  -- The integral of the partial fraction split against the proved series
+  -- `S143SplitLemma3.log_integral_series` gives the value by elementary algebra.
+  have hA :
+      (∫ u in Set.Ioc 1 z, 2 * z * log u / (u * (z + u))) =
+        log z ^ 2 - 2 * (∫ u in Set.Ioc 1 z, log u / (z + u)) := by
+    rw [partial_fraction_split z hz, integral_log_div_self z hz]
+    ring
+  have hser := LeanLab.RieselVaughan1983.S143SplitLemma3.log_integral_series z hz
+  rw [hA] at hser
+  have h2 :
+      2 * (∫ u in Set.Ioc 1 z, log u / (z + u)) =
+        2 * (log 2 * log z) - π ^ 2 / 6 + T z := by
+    linarith
+  have h3 :
+      (∫ u in Set.Ioc 1 z, log u / (z + u)) =
+        (2 * (log 2 * log z) - π ^ 2 / 6 + T z) / 2 := by
+    linarith
+  rw [h3]
+  ring
 
 /-- Assembly of `log_integral_series` from the three leaves above. CONDITIONAL ON them. -/
 theorem log_integral_series_of_leaves :
