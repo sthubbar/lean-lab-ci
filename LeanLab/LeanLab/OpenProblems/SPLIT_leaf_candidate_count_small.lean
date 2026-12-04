@@ -759,6 +759,12 @@ theorem leaf_candidate_count_band_1e5 (L : ℕ) (hL1 : 100000 ≤ L) (hL : L < 1
 finite set of numbers `p - 1`, `p ≥ 5` prime, all dividing such an `L`, has fewer than `100` members.
 Class HARD: this band holds the sharp case, `L = 1663200` with `99` such divisors by the lab count,
 so no slack is left and the count must be exact on the `L` with many even divisors. -/
+set_option maxRecDepth 400000 in
+set_option maxHeartbeats 0 in
+private theorem leaf_candidate_count_band_1e6_seg_1000000 : ∀ L ∈ Finset.Ico 1000000 1001000,
+    ((Nat.divisors L).filter (fun d => 4 ≤ d ∧ (d + 1).Prime)).card ≤ 99 := by
+  decide +kernel
+
 theorem leaf_candidate_count_band_1e6 (L : ℕ) (hL1 : 1000000 ≤ L) (hL : L < 1965600) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
     T.card < 100 := by
