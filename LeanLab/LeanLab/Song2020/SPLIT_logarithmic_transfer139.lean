@@ -24,6 +24,30 @@ open LeanLab.Song2020 LeanLab.Song2020.State1562
 
 noncomputable section
 
+/-- PROVED: the fourth power of `log n` is eventually at most `n ^ r`, for every `r > 0`. -/
+private theorem log_pow_four_le_rpow139 (r : ℝ) (hr : 0 < r) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Real.log (n : ℝ) ^ 4 ≤ (n : ℝ) ^ r := by
+  have ho := (isLittleO_log_rpow_atTop (show (0 : ℝ) < r / 4 by positivity)).bound
+    (by norm_num : (0 : ℝ) < 1)
+  have hn := tendsto_natCast_atTop_atTop.eventually (ho.and (Filter.eventually_ge_atTop 1))
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hn
+  refine ⟨N, fun n hn' => ?_⟩
+  obtain ⟨hb, h1⟩ := hN n hn'
+  have hn0 : (0 : ℝ) ≤ n := by positivity
+  have hl0 : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg h1
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hl0,
+    abs_of_nonneg (Real.rpow_nonneg hn0 _), one_mul] at hb
+  calc Real.log (n : ℝ) ^ 4 ≤ ((n : ℝ) ^ (r / 4)) ^ 4 := pow_le_pow_left₀ hl0 hb 4
+    _ = (n : ℝ) ^ r := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hn0]; norm_num
+
+/-- PROVED: for `s > 0` the power `n ^ s` eventually exceeds any fixed bound. -/
+private theorem rpow_eventually_ge139 (s B : ℝ) (hs : 0 < s) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → B ≤ (n : ℝ) ^ s := by
+  have ht : Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ s) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop hs).comp tendsto_natCast_atTop_atTop
+  exact Filter.eventually_atTop.mp (ht.eventually_ge_atTop B)
+
 /-- LEAF: page 4 Lemma 4 at the window endpoint, as used on page 9. HARD.
 For y between n^songExponent and n^(songExponent + δ), f - g is at most
 C y n^(γ-1) / log^4 n, uniformly in α. At y = n^songExponent the printed Lemma 4 bound is
@@ -36,7 +60,56 @@ theorem endpoint_discrepancy139 :
         y ≤ (n : ℝ) / 3 → ∀ α : ℝ,
           ‖fS γ n y α - gS n y α‖ ≤
             C * (y * (n : ℝ) ^ (γ - 1) / Real.log (n : ℝ) ^ 4) := by
-  sorry
+  intro γ hγ hγ1
+  -- `Route773Discrepancy.discrepancy_short773` is in this file's import closure (through
+  -- `Decomp139b`), and its power saving `n ^ (-(1 - γ) / 10)` beats the logarithmic
+  -- saving wanted here; what remains is to shrink the window to `y ≤ n / 12`.
+  obtain ⟨C, hC0, N₁, hD⟩ := Route773Discrepancy.discrepancy_short773 γ hγ hγ1
+  have hθ1 : songExponent γ < 1 := by unfold songExponent; linarith
+  have h1θ : 0 < 1 - songExponent γ := by linarith
+  obtain ⟨N₂, hN₂⟩ := rpow_eventually_ge139 ((1 - songExponent γ) / 2) 12 (by positivity)
+  obtain ⟨N₃, hN₃⟩ := log_pow_four_le_rpow139 ((1 - γ) / 10) (by linarith)
+  refine ⟨(1 - songExponent γ) / 2, by positivity, |C|, 2 + N₁ + N₂ + N₃, ?_⟩
+  intro n hn y hy hyδ hy3 α
+  have hn2 : 2 ≤ n := by omega
+  have hN1 : N₁ ≤ n := by omega
+  have hN2 : N₂ ≤ n := by omega
+  have hN3 : N₃ ≤ n := by omega
+  have hn1 : (1 : ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hy0 : 0 < y := (Real.rpow_pos_of_pos hn0 _).trans hy
+  -- the upper end of the `δ` window is below `n / 12`
+  have h12 : 12 ≤ (n : ℝ) ^ ((1 - songExponent γ) / 2) := hN₂ n hN2
+  have hinv : (n : ℝ) ^ (-((1 - songExponent γ) / 2)) ≤ 1 / 12 := by
+    rw [Real.rpow_neg hn0.le, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num) h12
+  have hpow : (n : ℝ) ^ (songExponent γ + (1 - songExponent γ) / 2) =
+      (n : ℝ) * (n : ℝ) ^ (-((1 - songExponent γ) / 2)) := by
+    rw [show songExponent γ + (1 - songExponent γ) / 2 =
+        1 + (-((1 - songExponent γ) / 2)) by ring, Real.rpow_add hn0, Real.rpow_one]
+  have hy12 : y ≤ (n : ℝ) / 12 := by
+    have hlt := hyδ
+    rw [hpow] at hlt
+    have hmul : (n : ℝ) * (n : ℝ) ^ (-((1 - songExponent γ) / 2)) ≤ (n : ℝ) * (1 / 12) :=
+      mul_le_mul_of_nonneg_left hinv hn0.le
+    linarith
+  have hmain := hD n hN1 y hy hy12 α
+  -- the power saving is stronger than the wanted logarithmic saving
+  have hlogpos : 0 < Real.log (n : ℝ) := Real.log_pos hn1
+  have hlog4pos : 0 < Real.log (n : ℝ) ^ 4 := by positivity
+  have hden : Real.log (n : ℝ) ^ 4 ≤ (n : ℝ) ^ ((1 - γ) / 10) := hN₃ n hN3
+  have hEpos : 0 ≤ (n : ℝ) ^ (γ - 1) := Real.rpow_nonneg hn0.le _
+  have hAT : y * (n : ℝ) ^ (γ - 1 - (1 - γ) / 10) ≤
+      y * (n : ℝ) ^ (γ - 1) / Real.log (n : ℝ) ^ 4 := by
+    rw [Real.rpow_sub hn0, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hEpos hlog4pos hden) hy0.le
+  calc ‖fS γ n y α - gS n y α‖
+      ≤ C * (y * (n : ℝ) ^ (γ - 1 - (1 - γ) / 10)) := hmain
+    _ ≤ |C| * (y * (n : ℝ) ^ (γ - 1 - (1 - γ) / 10)) :=
+        mul_le_mul_of_nonneg_right (le_abs_self C)
+          (mul_nonneg hy0.le (Real.rpow_nonneg hn0.le _))
+    _ ≤ |C| * (y * (n : ℝ) ^ (γ - 1) / Real.log (n : ℝ) ^ 4) :=
+        mul_le_mul_of_nonneg_left hAT (abs_nonneg C)
 
 /-- PROVED from the LEAF and Lemma 5. Page 9 Cauchy step on the endpoint range: the endpoint
 discrepancy times the two Lemma 5 mean squares is O of y squared over log to the fourth n. -/
