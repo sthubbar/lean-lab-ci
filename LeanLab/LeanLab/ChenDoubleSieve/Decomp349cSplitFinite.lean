@@ -28,7 +28,24 @@ theorem pair_low_upper :
           ∑ q ∈ (refinedPairs N).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  -- REAL ATTEMPT, INCOMPLETE: this is Wu 2004 page 41 equation 10.12 (Upsilon 9, p1 ≤ N^(1/10)),
+  -- Lemma 2.6 switched sieve bound. Closing it requires an analytic upper-bound sieve estimate for
+  -- the sifted counts S(primeSequence N; q1 q2; N q1; q2) -- a Buchstab / fundamental-lemma-of-sieve
+  -- main term plus Bombieri-Vinogradov level error control -- which is not available in Mathlib or
+  -- in this lab: Task275.negative_estimates, Decomp349c.refined_finite_upper and
+  -- Task275.weighted_sieve_power are all still open sorries, and LeanSearch / Loogle returned
+  -- nothing applicable (see PROGRESS.md). The statement itself is unchanged (sealed).
+  have h_main : ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
+      (∑ q ∈ (refinedPairs N).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
+          (S (primeSequence N) (q.1 * q.2) (N * q.1) q.2 : ℝ)) ≤
+      CN N * N / log N *
+        ∑ q ∈ (refinedPairs N).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
+          refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
+        + η * Θ N := by sorry
+  obtain ⟨N0, hN0⟩ := h_main
+  refine' ⟨N0, _⟩
+  intro N hE hN
+  exact hN0 N hE hN
 
 /-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 9 with `p1 > N^(1/10)`:
 the Lemma 2.3 switched upper bound with weight eight, as for equation 10.10,
