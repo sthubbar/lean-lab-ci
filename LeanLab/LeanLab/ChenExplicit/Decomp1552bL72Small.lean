@@ -97,13 +97,349 @@ theorem omega_le_log (d : ℕ) (hd : d ≠ 0) :
   have := log_le_log (by positivity) hr
   rwa [log_pow] at this
 
+/-! ### Auxiliary lemmas for `recip_totient_sum_le`
+
+Yamada page 24: `Σ_{m < D} 1/φ(m) ≤ 3(log D + 1)`. From `φ(d) φ(m/d) ≤ φ(m)` one gets
+`1/φ(m) ≤ (1/m) Σ_{d ∣ m} 1/φ(d)`; swapping the summation and using `Σ_{k ≤ K} 1/k ≤ 1 + log K`
+reduces the claim to `Σ_{d < M} 1/(d φ(d)) ≤ (π²/6)² < 2.71`, which is the same per-element
+bound iterated once together with `Σ 1/k² ≤ ζ(2)`. -/
+
+/-- `∑_{d ∣ m} φ(m / d) = m`: the map `d ↦ m / d` is an involution of the divisors of `m`. -/
+private lemma sum_divisors_totient_div (m : ℕ) (hm : 0 < m) :
+    ∑ d ∈ m.divisors, (m / d).totient = m := by
+  have hkey : ∑ d ∈ m.divisors, (m / d).totient = ∑ d ∈ m.divisors, d.totient := by
+    refine Finset.sum_nbij' (fun d => m / d) (fun e => m / e) ?_ ?_ ?_ ?_ (fun d _ => rfl)
+    · intro d hd
+      obtain ⟨hdvd, -⟩ := Nat.mem_divisors.mp hd
+      exact Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hdvd, hm.ne'⟩
+    · intro e he
+      obtain ⟨hevd, -⟩ := Nat.mem_divisors.mp he
+      exact Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hevd, hm.ne'⟩
+    · intro d hd
+      exact Nat.div_div_self (Nat.dvd_of_mem_divisors hd) hm.ne'
+    · intro e he
+      exact Nat.div_div_self (Nat.dvd_of_mem_divisors he) hm.ne'
+  rw [hkey, Nat.sum_totient]
+
+/-- `1/φ(m) ≤ (1/m) ∑_{d ∣ m} 1/φ(d)`, from `φ(d) φ(m/d) ≤ φ(m)` termwise. -/
+private lemma inv_totient_le_inv_mul_sum (m : ℕ) (hm : 0 < m) :
+    1 / (m.totient : ℝ) ≤ (1 / (m : ℝ)) * ∑ d ∈ m.divisors, 1 / (d.totient : ℝ) := by
+  have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
+  have hφm : (0 : ℝ) < (m.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hm
+  have hcast : ((∑ d ∈ m.divisors, (m / d).totient : ℕ) : ℝ) = (m : ℝ) := by
+    rw [sum_divisors_totient_div m hm]
+  have hle : (m : ℝ) ≤ (m.totient : ℝ) * ∑ d ∈ m.divisors, 1 / (d.totient : ℝ) := by
+    calc (m : ℝ) = ∑ d ∈ m.divisors, ((m / d).totient : ℝ) := by
+          rw [← hcast]; push_cast; ring
+      _ ≤ ∑ d ∈ m.divisors, (m.totient : ℝ) / (d.totient : ℝ) := by
+          refine Finset.sum_le_sum fun d hd => ?_
+          have hdvd : d ∣ m := Nat.dvd_of_mem_divisors hd
+          have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hdvd hm
+          have hφd : (0 : ℝ) < (d.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hd0
+          have hsup : (d.totient : ℝ) * ((m / d).totient : ℝ) ≤ (m.totient : ℝ) := by
+            have h := Nat.totient_super_multiplicative d (m / d)
+            rw [Nat.mul_div_cancel' hdvd] at h
+            exact_mod_cast h
+          rw [le_div_iff₀ hφd]
+          linarith
+      _ = (m.totient : ℝ) * ∑ d ∈ m.divisors, 1 / (d.totient : ℝ) := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun d _ => by ring
+  rw [div_le_iff₀ hφm]
+  rw [show ((1 / (m : ℝ)) * ∑ d ∈ m.divisors, 1 / (d.totient : ℝ)) * (m.totient : ℝ)
+      = ((∑ d ∈ m.divisors, 1 / (d.totient : ℝ)) * (m.totient : ℝ)) / (m : ℝ) by
+    field_simp]
+  rw [le_div_iff₀ hmR, one_mul]
+  linarith [hle]
+
+/-- Interchange the sum over `m < M` with the sum over the divisors of `m`. -/
+private lemma sum_Ico_divisors_swap (M : ℕ) (F : ℕ → ℕ → ℝ) :
+    ∑ m ∈ Finset.Ico 1 M, ∑ d ∈ m.divisors, F m d
+      = ∑ d ∈ Finset.Ico 1 M, ∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m), F m d := by
+  have inner : ∀ m ∈ Finset.Ico 1 M, ∑ d ∈ m.divisors, F m d
+      = ∑ d ∈ Finset.Ico 1 M, if d ∣ m then F m d else 0 := by
+    intro m hm
+    obtain ⟨hm1, hmM⟩ := Finset.mem_Ico.mp hm
+    have hset : m.divisors = (Finset.Ico 1 M).filter (fun d => d ∣ m) := by
+      ext d
+      simp only [Finset.mem_filter, Finset.mem_Ico, Nat.mem_divisors]
+      constructor
+      · rintro ⟨hdvd, -⟩
+        exact ⟨⟨Nat.pos_of_dvd_of_pos hdvd hm1,
+          lt_of_le_of_lt (Nat.le_of_dvd hm1 hdvd) hmM⟩, hdvd⟩
+      · rintro ⟨⟨-, -⟩, hdvd⟩
+        exact ⟨hdvd, by omega⟩
+    rw [hset, Finset.sum_filter]
+  calc ∑ m ∈ Finset.Ico 1 M, ∑ d ∈ m.divisors, F m d
+      = ∑ m ∈ Finset.Ico 1 M, ∑ d ∈ Finset.Ico 1 M, if d ∣ m then F m d else 0 :=
+        Finset.sum_congr rfl inner
+    _ = ∑ d ∈ Finset.Ico 1 M, ∑ m ∈ Finset.Ico 1 M, if d ∣ m then F m d else 0 :=
+        Finset.sum_comm
+    _ = ∑ d ∈ Finset.Ico 1 M, ∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m), F m d := by
+        refine Finset.sum_congr rfl fun d _ => ?_
+        rw [Finset.sum_filter]
+
+/-- The multiples of `d` below `M` are `d * k` for `1 ≤ k ≤ (M-1)/d`. -/
+private lemma filter_dvd_Ico_eq_image (M d : ℕ) (hd : 0 < d) :
+    (Finset.Ico 1 M).filter (fun m => d ∣ m)
+      = (Finset.Ico 1 ((M - 1) / d + 1)).image (fun k => d * k) := by
+  ext m
+  simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_image]
+  constructor
+  · rintro ⟨⟨hm1, hmM⟩, hdvd⟩
+    have hle : m / d ≤ (M - 1) / d := by
+      rw [Nat.le_div_iff_mul_le hd]
+      have hm : m / d * d = m := Nat.div_mul_cancel hdvd
+      omega
+    exact ⟨m / d, ⟨Nat.div_pos (Nat.le_of_dvd (by omega : 0 < m) hdvd) hd, by omega⟩,
+      Nat.mul_div_cancel' hdvd⟩
+  · rintro ⟨k, ⟨hk1, hkK⟩, rfl⟩
+    have hk0 : k ≤ (M - 1) / d := by omega
+    have hk : d * k ≤ M - 1 := by
+      rw [Nat.le_div_iff_mul_le hd] at hk0
+      rwa [Nat.mul_comm] at hk0
+    have hkpos : 0 < k := by omega
+    have hprod : 0 < d * k := Nat.mul_pos hd hkpos
+    exact ⟨⟨by omega, by omega⟩, ⟨k, rfl⟩⟩
+
+/-- `∑_{k ∈ Ico 1 N} (1/k)² ≤ ζ(2) ≤ 329/200`. -/
+private lemma sum_Ico_inv_sq_le (N : ℕ) :
+    ∑ k ∈ Finset.Ico 1 N, (1 / (k : ℝ)) ^ 2 ≤ 329 / 200 := by
+  have heq : ∑ k ∈ Finset.Ico 1 N, (1 : ℝ) / (k : ℝ) ^ 2
+      = ∑ k ∈ Finset.Ico 1 N, (1 / (k : ℝ)) ^ 2 :=
+    Finset.sum_congr rfl fun k _ => by ring
+  rw [← heq]
+  have hnn : ∀ k ∉ Finset.Ico 1 N, (0 : ℝ) ≤ (1 : ℝ) / (k : ℝ) ^ 2 :=
+    fun k _ => div_nonneg zero_le_one (sq_nonneg (k : ℝ))
+  refine (Summable.sum_le_tsum (Finset.Ico 1 N) hnn hasSum_zeta_two.summable).trans ?_
+  rw [hasSum_zeta_two.tsum_eq]
+  have hpi : π < 3.1416 := Real.pi_lt_d4
+  have hpos := Real.pi_pos
+  nlinarith
+
+/-- `∑_{m < M, d ∣ m} 1/m ≤ (1/d)(1 + log (M/d))` for `0 < d < M`. -/
+private lemma sum_multiples_inv_le (M d : ℕ) (hd : 0 < d) (hdM : d < M) :
+    ∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m), (1 : ℝ) / (m : ℝ)
+      ≤ (1 / (d : ℝ)) * (1 + Real.log ((M : ℝ) / d)) := by
+  rw [filter_dvd_Ico_eq_image M d hd,
+    Finset.sum_image (fun a _ b _ hab => Nat.mul_left_cancel hd hab)]
+  have hstep : ∑ k ∈ Finset.Ico 1 ((M - 1) / d + 1), (1 : ℝ) / ((d * k : ℕ) : ℝ)
+      = (1 / (d : ℝ)) * ∑ k ∈ Finset.Ico 1 ((M - 1) / d + 1), (1 : ℝ) / (k : ℝ) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    push_cast
+    field_simp
+  rw [hstep]
+  have hM2 : (2 : ℕ) ≤ M := by omega
+  have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+  have hMR : (2 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM2
+  have hdM1 : (d : ℝ) + 1 ≤ (M : ℝ) := by
+    exact_mod_cast (by omega : d + 1 ≤ M)
+  have hy1 : 1 ≤ ((M : ℝ) - 1) / d := by
+    rw [le_div_iff₀ hdR, one_mul]
+    linarith
+  have h1 : ∑ k ∈ Finset.Ico 1 ((M - 1) / d + 1), (1 : ℝ) / (k : ℝ)
+      = ((harmonic ((M - 1) / d) : ℚ) : ℝ) := by
+    rw [Finset.Ico_add_one_right_eq_Icc, harmonic_eq_sum_Icc]
+    push_cast
+    refine Finset.sum_congr rfl fun k _ => by simp [one_div]
+  rw [h1]
+  have hfloor : ⌊((M : ℝ) - 1) / d⌋₊ = (M - 1) / d := by
+    have hcast1 : ((M : ℝ) - 1) = ((M - 1 : ℕ) : ℝ) := by
+      rw [Nat.cast_sub (by omega : 1 ≤ M)]
+      norm_num
+    rw [hcast1, Nat.floor_div_natCast, Nat.floor_natCast]
+  rw [← hfloor]
+  refine (mul_le_mul_of_nonneg_left (harmonic_floor_le_one_add_log _ hy1) (by positivity)).trans ?_
+  have hypos : (0 : ℝ) < ((M : ℝ) - 1) / d := lt_of_lt_of_le one_pos hy1
+  have hlogle : Real.log (((M : ℝ) - 1) / d) ≤ Real.log ((M : ℝ) / d) := by
+    apply Real.log_le_log hypos
+    rw [div_le_div_iff₀ hdR hdR]
+    nlinarith
+  exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+
+/-- `∑_{m < M, d ∣ m} 1/m² ≤ ζ(2)/d²`. -/
+private lemma sum_multiples_inv_sq_le (M d : ℕ) (hd : 0 < d) :
+    ∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m), (1 / (m : ℝ)) ^ 2
+      ≤ (1 / (d : ℝ)) ^ 2 * (329 / 200) := by
+  rw [filter_dvd_Ico_eq_image M d hd,
+    Finset.sum_image (fun a _ b _ hab => Nat.mul_left_cancel hd hab)]
+  have hstep : ∑ k ∈ Finset.Ico 1 ((M - 1) / d + 1), (1 / ((d * k : ℕ) : ℝ)) ^ 2
+      = (1 / (d : ℝ)) ^ 2 * ∑ k ∈ Finset.Ico 1 ((M - 1) / d + 1), (1 / (k : ℝ)) ^ 2 := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    push_cast
+    field_simp
+  rw [hstep]
+  exact mul_le_mul_of_nonneg_left (sum_Ico_inv_sq_le _) (by positivity)
+
+/-- `∑_{d < M} 1/(d φ(d)) ≤ (π²/6)²`, by iterating `1/φ(d) ≤ (1/d)∑_{e∣d}1/φ(e)`. -/
+private lemma inv_mul_totient_sum_le (M : ℕ) :
+    ∑ d ∈ Finset.Ico 1 M, 1 / ((d : ℝ) * (d.totient : ℝ)) ≤ 108241 / 40000 := by
+  have step1 : ∑ d ∈ Finset.Ico 1 M, 1 / ((d : ℝ) * (d.totient : ℝ))
+      ≤ ∑ d ∈ Finset.Ico 1 M, ∑ e ∈ d.divisors, (1 / (d : ℝ)) ^ 2 * (1 / (e.totient : ℝ)) := by
+    refine Finset.sum_le_sum fun d hd => ?_
+    obtain ⟨hd1, -⟩ := Finset.mem_Ico.mp hd
+    calc 1 / ((d : ℝ) * (d.totient : ℝ)) = (1 / (d : ℝ)) * (1 / (d.totient : ℝ)) := by
+          field_simp
+      _ ≤ (1 / (d : ℝ)) * ((1 / (d : ℝ)) * ∑ e ∈ d.divisors, 1 / (e.totient : ℝ)) :=
+          mul_le_mul_of_nonneg_left (inv_totient_le_inv_mul_sum d hd1) (by positivity)
+      _ = ∑ e ∈ d.divisors, (1 / (d : ℝ)) ^ 2 * (1 / (e.totient : ℝ)) := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun e _ => by ring
+  rw [sum_Ico_divisors_swap M (fun m e => (1 / (m : ℝ)) ^ 2 * (1 / (e.totient : ℝ)))] at step1
+  have step2 : ∑ e ∈ Finset.Ico 1 M, ∑ m ∈ (Finset.Ico 1 M).filter (fun m => e ∣ m),
+        (1 / (m : ℝ)) ^ 2 * (1 / (e.totient : ℝ))
+      = ∑ e ∈ Finset.Ico 1 M, (1 / (e.totient : ℝ)) *
+          ∑ m ∈ (Finset.Ico 1 M).filter (fun m => e ∣ m), (1 / (m : ℝ)) ^ 2 := by
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun m _ => by ring
+  rw [step2] at step1
+  have step3 : ∑ e ∈ Finset.Ico 1 M, (1 / (e.totient : ℝ)) *
+        ∑ m ∈ (Finset.Ico 1 M).filter (fun m => e ∣ m), (1 / (m : ℝ)) ^ 2
+      ≤ ∑ e ∈ Finset.Ico 1 M, (1 / (e.totient : ℝ)) * ((1 / (e : ℝ)) ^ 2 * (329 / 200)) := by
+    refine Finset.sum_le_sum fun e he => ?_
+    obtain ⟨he1, -⟩ := Finset.mem_Ico.mp he
+    exact mul_le_mul_of_nonneg_left (sum_multiples_inv_sq_le M e he1) (by positivity)
+  have step4 : ∑ e ∈ Finset.Ico 1 M, (1 / (e.totient : ℝ)) * ((1 / (e : ℝ)) ^ 2 * (329 / 200))
+      = (329 / 200) * ∑ e ∈ Finset.Ico 1 M, (1 / (e : ℝ)) ^ 2 * (1 / (e.totient : ℝ)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    field_simp
+  have step5 : ∑ e ∈ Finset.Ico 1 M, (1 / (e : ℝ)) ^ 2 * (1 / (e.totient : ℝ))
+      ≤ ∑ e ∈ Finset.Ico 1 M, (1 / (e : ℝ)) ^ 2 := by
+    refine Finset.sum_le_sum fun e he => ?_
+    obtain ⟨he1, -⟩ := Finset.mem_Ico.mp he
+    have hφ : (1 : ℝ) ≤ (e.totient : ℝ) := by
+      have h0 : 0 < e.totient := Nat.totient_pos.mpr (by omega)
+      exact_mod_cast h0
+    have hinv : (1 / (e.totient : ℝ)) ≤ 1 := by
+      rw [div_le_one (by linarith)]
+      exact hφ
+    have hnn : (0 : ℝ) ≤ (1 / (e : ℝ)) ^ 2 := by positivity
+    calc (1 / (e : ℝ)) ^ 2 * (1 / (e.totient : ℝ)) ≤ (1 / (e : ℝ)) ^ 2 * 1 :=
+          mul_le_mul_of_nonneg_left hinv hnn
+      _ = (1 / (e : ℝ)) ^ 2 := by ring
+  have step6 : ∑ e ∈ Finset.Ico 1 M, (1 / (e : ℝ)) ^ 2 ≤ 329 / 200 := sum_Ico_inv_sq_le M
+  have hA : ∑ d ∈ Finset.Ico 1 M, 1 / ((d : ℝ) * (d.totient : ℝ))
+      ≤ (329 / 200) * ∑ e ∈ Finset.Ico 1 M, (1 / (e : ℝ)) ^ 2 * (1 / (e.totient : ℝ)) := by
+    rw [← step4]
+    exact step1.trans step3
+  refine hA.trans ?_
+  calc (329 / 200) * ∑ e ∈ Finset.Ico 1 M, (1 / (e : ℝ)) ^ 2 * (1 / (e.totient : ℝ))
+      ≤ (329 / 200) * (329 / 200) :=
+        mul_le_mul_of_nonneg_left (step5.trans step6) (by norm_num)
+    _ = 108241 / 40000 := by norm_num
+
+/-- `Σ_{m < M} 1/φ(m) ≤ 2.71 (1 + log M)`. -/
+private lemma sum_recip_totient_le (M : ℕ) (hM : 1 ≤ M) :
+    ∑ m ∈ Finset.Ico 1 M, 1 / (m.totient : ℝ) ≤ (1 + Real.log M) * (108241 / 40000) := by
+  have step1 : ∑ m ∈ Finset.Ico 1 M, 1 / (m.totient : ℝ)
+      ≤ ∑ m ∈ Finset.Ico 1 M, ∑ d ∈ m.divisors, (1 / (m : ℝ)) * (1 / (d.totient : ℝ)) := by
+    refine Finset.sum_le_sum fun m hm => ?_
+    obtain ⟨hm1, -⟩ := Finset.mem_Ico.mp hm
+    have h := inv_totient_le_inv_mul_sum m hm1
+    rwa [Finset.mul_sum] at h
+  rw [sum_Ico_divisors_swap M (fun m d => (1 / (m : ℝ)) * (1 / (d.totient : ℝ)))] at step1
+  have step2 : ∑ d ∈ Finset.Ico 1 M, ∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m),
+        (1 / (m : ℝ)) * (1 / (d.totient : ℝ))
+      ≤ ∑ d ∈ Finset.Ico 1 M,
+          (1 / (d : ℝ)) * (1 / (d.totient : ℝ)) * (1 + Real.log ((M : ℝ) / d)) := by
+    refine Finset.sum_le_sum fun d hd => ?_
+    obtain ⟨hd1, hdM⟩ := Finset.mem_Ico.mp hd
+    have hφ : (0 : ℝ) ≤ 1 / (d.totient : ℝ) := by positivity
+    calc ∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m), (1 / (m : ℝ)) * (1 / (d.totient : ℝ))
+        = (∑ m ∈ (Finset.Ico 1 M).filter (fun m => d ∣ m), (1 : ℝ) / (m : ℝ)) *
+            (1 / (d.totient : ℝ)) := by rw [Finset.sum_mul]
+      _ ≤ ((1 / (d : ℝ)) * (1 + Real.log ((M : ℝ) / d))) * (1 / (d.totient : ℝ)) :=
+          mul_le_mul_of_nonneg_right (sum_multiples_inv_le M d hd1 hdM) hφ
+      _ = _ := by ring
+  have step3 : ∑ d ∈ Finset.Ico 1 M,
+        (1 / (d : ℝ)) * (1 / (d.totient : ℝ)) * (1 + Real.log ((M : ℝ) / d))
+      ≤ (1 + Real.log M) * ∑ d ∈ Finset.Ico 1 M, 1 / ((d : ℝ) * (d.totient : ℝ)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun d hd => ?_
+    obtain ⟨hd1, hdM⟩ := Finset.mem_Ico.mp hd
+    have hdR : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd1
+    have hdpos : (0 : ℝ) < (d : ℝ) := by linarith
+    have hdM' : (d : ℝ) ≤ (M : ℝ) := by exact_mod_cast hdM.le
+    have hlog : Real.log ((M : ℝ) / d) ≤ Real.log M := by
+      apply Real.log_le_log (by positivity)
+      rw [div_le_iff₀ hdpos]
+      nlinarith
+    have heq : (1 / (d : ℝ)) * (1 / (d.totient : ℝ)) = 1 / ((d : ℝ) * (d.totient : ℝ)) := by
+      field_simp
+    rw [heq]
+    have hnn : (0 : ℝ) ≤ 1 / ((d : ℝ) * (d.totient : ℝ)) := by positivity
+    calc 1 / ((d : ℝ) * (d.totient : ℝ)) * (1 + Real.log ((M : ℝ) / d))
+        ≤ 1 / ((d : ℝ) * (d.totient : ℝ)) * (1 + Real.log M) :=
+          mul_le_mul_of_nonneg_left (by linarith) hnn
+      _ = (1 + Real.log M) * (1 / ((d : ℝ) * (d.totient : ℝ))) := by ring
+  calc ∑ m ∈ Finset.Ico 1 M, 1 / (m.totient : ℝ)
+      ≤ ∑ d ∈ Finset.Ico 1 M,
+          (1 / (d : ℝ)) * (1 / (d.totient : ℝ)) * (1 + Real.log ((M : ℝ) / d)) :=
+        step1.trans step2
+    _ ≤ (1 + Real.log M) * ∑ d ∈ Finset.Ico 1 M, 1 / ((d : ℝ) * (d.totient : ℝ)) := step3
+    _ ≤ (1 + Real.log M) * (108241 / 40000) :=
+        mul_le_mul_of_nonneg_left (inv_mul_totient_sum_le M) (by positivity)
+
 /-- LEAF: Yamada 2015, Lemma 7.2 proof, the reciprocal totient sum before eq 103, page 24:
 `Σ_{m < D} 1/φ(m) ≤ 3(log D + 1)` for `D ≥ 1`. Route: `m/φ(m) = Σ_{k ∣ m} μ²(k)/φ(k)`, swap,
 harmonic bound, and `Σ_k μ²(k)/(k φ(k)) = ∏_p (1 + 1/(p(p-1))) < 1.95`. Numerically the margin
 is at least 2 for all integer cutoffs below 2·10⁶. Class MEDIUM. -/
 theorem recip_totient_sum_le (D : ℝ) (hD : 1 ≤ D) :
-    ∑ m ∈ Ico 1 ⌈D⌉₊, (1 / (m.totient : ℝ)) ≤ 3 * (log D + 1) := by
-  sorry
+    ∑ m ∈ Ico 1 ⌈D⌉₊, (1 / (m.totient : ℝ)) ≤ 3 * (log D + 1)  := by
+  have hD0 : (0 : ℝ) < D := by linarith
+  have hM1 : 1 ≤ ⌈D⌉₊ := Nat.ceil_pos.mpr hD0
+  have hMlt : (⌈D⌉₊ : ℝ) < D + 1 := Nat.ceil_lt_add_one hD0.le
+  have hlogD : 0 ≤ log D := log_nonneg hD
+  rcases le_total D 4 with hD4 | hD4
+  · have hM4 : ⌈D⌉₊ ≤ 4 := Nat.ceil_le.mpr hD4
+    have hsub : Ico 1 ⌈D⌉₊ ⊆ Ico 1 5 := fun m hm => by
+      simp only [mem_Ico] at hm ⊢
+      omega
+    have hφ3 : (3 : ℕ).totient = 2 := Nat.totient_prime (by norm_num)
+    have hφ4 : (4 : ℕ).totient = 2 := by
+      have h := Nat.totient_prime_pow (p := 2) Nat.prime_two (n := 2) (by norm_num : 0 < 2)
+      norm_num at h
+      exact h
+    have h5 : ∑ m ∈ Ico 1 5, (1 / (m.totient : ℝ)) = 3 := by
+      rw [show Ico 1 5 = ({1, 2, 3, 4} : Finset ℕ) by decide]
+      norm_num [Finset.sum_insert, Nat.totient_one, Nat.totient_two, hφ3, hφ4]
+    have hsmall : ∑ m ∈ Ico 1 ⌈D⌉₊, (1 / (m.totient : ℝ)) ≤ 3 := by
+      refine (sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => by positivity)).trans ?_
+      rw [h5]
+    nlinarith
+  · have hlog4 : (1.38 : ℝ) ≤ log D := by
+      have h2 : 0.6931471803 < log 2 := Real.log_two_gt_d9
+      have h4 : log (4 : ℝ) = 2 * log 2 := by
+        rw [show (4 : ℝ) = 2 * 2 by norm_num, log_mul (by norm_num) (by norm_num)]
+        ring
+      have hmono : log (4 : ℝ) ≤ log D := Real.log_le_log (by norm_num) hD4
+      linarith
+    have hlogM : log ((⌈D⌉₊ : ℕ) : ℝ) ≤ log D + 1 / D := by
+      have h1 : log ((⌈D⌉₊ : ℕ) : ℝ) ≤ log (D + 1) := Real.log_le_log (by positivity) hMlt.le
+      have h2 : log (D + 1) = log D + log (1 + 1 / D) := by
+        rw [← log_mul (by linarith : D ≠ 0) (by positivity : (1 + 1 / D) ≠ 0)]
+        congr 1
+        field_simp
+      have h3 : log (1 + 1 / D) ≤ 1 / D := by
+        have h := log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 1 + 1 / D)
+        linarith
+      linarith
+    have hinv : 1 / D ≤ 1 / 4 := by
+      rw [div_le_div_iff₀ (by linarith : (0:ℝ) < D) (by norm_num : (0:ℝ) < 4)]
+      linarith
+    have hmain := sum_recip_totient_le ⌈D⌉₊ hM1
+    have hc0 : (0 : ℝ) ≤ 108241 / 40000 := by norm_num
+    refine hmain.trans ?_
+    have hstep : (1 + log ((⌈D⌉₊ : ℕ) : ℝ)) * (108241 / 40000)
+        ≤ (1 + (log D + 1 / 4)) * (108241 / 40000) := by
+      apply mul_le_mul_of_nonneg_right _ hc0
+      linarith
+    refine hstep.trans ?_
+    nlinarith
 
 /-- Yamada page 24, before eq 103: `Σ_{d < D, r ∣ d} 1/φ(d) ≤ 3(log D + 1)/φ(r)`, from
 `φ(r)φ(m) ≤ φ(rm)` and `recip_totient_sum_le`. -/
