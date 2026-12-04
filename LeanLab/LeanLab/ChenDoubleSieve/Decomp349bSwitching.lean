@@ -116,7 +116,23 @@ theorem leaf_switch_exceptions :
         ∑ q ∈ switchedPairs N i, (((primeSequence N).filter (fun a => q.1 * q.2 ∣ a ∧
           (a = q.1 * q.2 ∨ q.1 * (q.1 * q.2) ∣ a ∨ ¬ Nat.Coprime a N))).card : ℝ) ≤
           η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := exceptions_sum η hη
+  refine ⟨max N0 1, fun N hEven hN i hi => ?_⟩
+  have hN1 : 1 ≤ N := le_trans (le_max_right _ _) hN
+  have hbound : ∀ q ∈ switchedPairs N i,
+      (((primeSequence N).filter (fun a => q.1 * q.2 ∣ a ∧
+        (a = q.1 * q.2 ∨ q.1 * (q.1 * q.2) ∣ a ∨ ¬ Nat.Coprime a N))).card : ℝ) ≤
+        2 + Real.log N / Real.log 2 + (N : ℝ) / ((q.1 : ℝ) * (q.1 * q.2)) := by
+    intro q hq
+    obtain ⟨hp, hq', _⟩ := switchedPairs_properties hq
+    exact pair_exc_le N q.1 q.2 hp hq' hN1
+  calc ∑ q ∈ switchedPairs N i, (((primeSequence N).filter (fun a => q.1 * q.2 ∣ a ∧
+          (a = q.1 * q.2 ∨ q.1 * (q.1 * q.2) ∣ a ∨ ¬ Nat.Coprime a N))).card : ℝ)
+      ≤ ∑ q ∈ switchedPairs N i,
+          (2 + Real.log N / Real.log 2 + (N : ℝ) / ((q.1 : ℝ) * (q.1 * q.2))) :=
+        Finset.sum_le_sum hbound
+    _ ≤ η * Θ N := hN0 N hEven (le_of_max_le_left hN) i hi
 
 /-- Wu 2004 page 40: membership in the switched pairs gives prime coordinates and the
 defining bounds. -/
