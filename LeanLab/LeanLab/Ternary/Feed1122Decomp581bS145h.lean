@@ -99,7 +99,67 @@ theorem s145h_quadrature_main :
       |(tripleProduct p : ℝ) * s145e_leastPrimeMain x p -
             (∫ s in s145f_alpha x p..s145f_theta x p / 2,
               Task571.buchstabModel ((s145f_theta x p - s) / s) / s ^ 2)| ≤ ε := by
-  sorry
+  classical
+  intro ε hε
+  obtain ⟨X, hX⟩ := s145e_buchstab_prime_sum ε hε
+  refine ⟨max X 2, fun x hx p hp h2 => ?_⟩
+  have hxX : X ≤ x := (le_max_left X 2).trans hx
+  have hx2 : (2 : ℝ) ≤ x := (le_max_right X 2).trans hx
+  have hx1 : 1 < x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hlx : 0 < Real.log x := Real.log_pos hx1
+  have hpmem : p ∈ primeTriples x := hp
+  unfold primeTriples at hp
+  simp only [Finset.mem_filter] at hp
+  obtain ⟨-, hp1, -, -, hgt, -, -, -⟩ := hp
+  have hp1pos : (0 : ℝ) < (p.1 : ℝ) := by exact_mod_cast hp1.pos
+  have hd : 0 < tripleProduct p := tripleProduct_pos hpmem
+  have hdR : (0 : ℝ) < (tripleProduct p : ℝ) := by exact_mod_cast hd
+  have hd1 : (1 : ℝ) ≤ (tripleProduct p : ℝ) := by exact_mod_cast hd
+  set α := s145f_alpha x p with hαdef
+  set θ := s145f_theta x p with hθdef
+  have hα10 : 1 / 10 ≤ α := by
+    rw [hαdef, s145f_alpha, le_div_iff₀ hlx]
+    have h := Real.log_lt_log (Real.rpow_pos_of_pos hx0 (1 / 10 : ℝ)) hgt
+    rw [Real.log_rpow hx0] at h
+    linarith
+  have hαpos : 0 < α := by linarith
+  have hθ1 : θ ≤ 1 := by
+    rw [hθdef, s145f_theta, div_le_one hlx]
+    apply Real.log_le_log (by positivity)
+    rw [div_le_iff₀ hdR]
+    nlinarith [hd1, hx0]
+  have hb := hX x hxX p hpmem
+  have hlp : Real.log (p.1 : ℝ) = α * Real.log x := by
+    rw [hαdef, s145f_alpha]; field_simp
+  have hL : Real.log (x / (tripleProduct p : ℝ)) = θ * Real.log x := by
+    rw [hθdef, s145f_theta]; field_simp
+  have hu : Real.log (x / tripleProduct p) / Real.log (p.1 : ℝ) = θ / α := by
+    rw [hL, hlp]; field_simp
+  have hI : Task571.buchstabModel (θ / α) / α - 1 / θ =
+      (∫ s in α..θ / 2, Task571.buchstabModel ((θ - s) / s) / s ^ 2) := by
+    have h2' : 2 * α ≤ θ := h2
+    exact (s145f_buchstab_integral_identity α θ hα10 h2' hθ1).symm
+  have hT : (tripleProduct p : ℝ) * (cofactorModel x p - Real.log x /
+      ((tripleProduct p : ℝ) * Real.log (x / tripleProduct p))) =
+      Task571.buchstabModel (θ / α) / α - 1 / θ := by
+    unfold cofactorModel
+    rw [hu, hL, hlp]
+    field_simp
+  have hmul : |(tripleProduct p : ℝ) * s145e_leastPrimeMain x p -
+      (tripleProduct p : ℝ) * (cofactorModel x p - Real.log x /
+        ((tripleProduct p : ℝ) * Real.log (x / tripleProduct p)))| ≤ ε := by
+    have h1 : (tripleProduct p : ℝ) * (s145e_leastPrimeMain x p -
+        (cofactorModel x p - Real.log x / ((tripleProduct p : ℝ) *
+          Real.log (x / tripleProduct p)))) =
+        (tripleProduct p : ℝ) * s145e_leastPrimeMain x p -
+          (tripleProduct p : ℝ) * (cofactorModel x p - Real.log x /
+            ((tripleProduct p : ℝ) * Real.log (x / tripleProduct p))) := by ring
+    rw [← h1, abs_mul, abs_of_pos hdR]
+    refine (mul_le_mul_of_nonneg_left hb hdR.le).trans ?_
+    rw [mul_div_cancel₀ ε hdR.ne']
+  rw [hT, hI] at hmul
+  exact hmul
 
 theorem s145h_quadrature_core :
     ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ p ∈ primeTriples x,
