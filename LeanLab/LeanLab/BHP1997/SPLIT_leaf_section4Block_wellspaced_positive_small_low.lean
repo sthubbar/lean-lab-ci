@@ -54,7 +54,14 @@ theorem leaf_section4Block_wellspaced_positive_small_low_shell
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖ ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨η, hη, H⟩ := leaf_section4Block_wellspaced_positive_small_low h4 B hB
+  refine ⟨η, hη, ?_⟩
+  intro ε hε hεη m n hm0 hn0 hmn a b ha hb A hA
+  obtain ⟨C, X, hC⟩ := H ε hε hεη m n hm0 hn0 hmn a b ha hb A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hlog χ T S hS hsp
+  exact hC x hx q hq hlog χ S
+    (fun t ht => ⟨(hS t ht).1, (hS t ht).2.1⟩) hsp
 
 /-- Glue, PROVED from the dyadic glue of the sibling split. Shell bounds at exponent `A + 1`
 give the bound at exponent `A` for a set of heights in `[lo, hi]` with `1 ≤ lo` and
