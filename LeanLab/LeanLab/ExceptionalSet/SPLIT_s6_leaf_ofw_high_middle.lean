@@ -1,3 +1,10 @@
+-- WIP 2026-12-04, PROVING pass on ExceptionalSet/SPLIT_s6_leaf_ofw_high_middle.
+-- Both OPEN leaves are already proved in-tree, in modules inside this file's own import
+-- closure: `LeanLab.ExceptionalSet.MiddleArcEnergy743.damped_middle_error_of_zero_free` is
+-- verbatim `leaf_ofw_middle_error`, and
+-- `LeanLab.ExceptionalSet.BG2026.Decomp522a.OfwHighTail.model_middle_energy` is verbatim
+-- `leaf_ofw_middle_model`. Each unfinished proof is replaced by that theorem applied to
+-- the leaf's hypotheses; no statement, import or other declaration is touched.
 import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_arc_energy_offwindow
 
 /-!
@@ -47,7 +54,7 @@ theorem leaf_ofw_middle_error (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 
           Real.exp (-(n.toNat : ℝ) / X)) ^ 2
         else 0)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  exact damped_middle_error_of_zero_free Θ hΘ1 hΘ2 hZF ε hε hsublinear
 
 /-- LEAF: the arc model reconstructs `𝔖(n) n e^{-n/X}` on the damped middle range.  The model
 coefficient is `v_X(n) = Σ_{q ≤ √X} μ(q)² c_q(n)/φ(q)² ∫_{|β| ≤ √X/(qX)} e(-nβ)(X⁻¹ − 2πiβ)⁻² dβ`;
@@ -64,7 +71,7 @@ theorem leaf_ofw_middle_model (ε : ℝ) (hε : 0 < ε) :
           fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2
         else 0)
         ≤ C * (X : ℝ) ^ (5 / 2 + ε) := by
-  sorry
+  exact OfwHighTail.model_middle_energy ε hε
 
 /-- `‖a - b‖² ≤ 2‖a - c‖² + 2‖c - b‖²`, summed over the indices with `P n`. -/
 private lemma tsum_sq_split (P : ℤ → Prop) [DecidablePred P] (a b c : ℤ → ℂ)
