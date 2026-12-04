@@ -26,8 +26,12 @@ theorem endpoint_power_window_S1k {r : PrintedRow} (hr : r ∈ tableTwo)
     (hlow : r.logIndex ≤ 57) {H : ℝ} (hH : H = 30610000000 ∨ H = 3000000000000)
     {V : ℝ} (hV : H ≤ V) :
     positiveZeroSum (fun z => if H ≤ z.im ∧ z.im < V then 1 / z.im ^ (r.m + 1) else 0) ≤
-      1 / H ^ r.m := by
-  sorry
+      1 / H ^ r.m :=
+  -- PROVED, not open: the identical statement, under the same name suffix, is
+  -- endpoint_power_window_low4364_S1k of PROVE_endpoint_power_window_low4364.lean, which is
+  -- already in this file's import closure through SPLIT_endpoint_power_tail_low and
+  -- PROVE_endpoint_power_tail_pos_low4364.
+  endpoint_power_window_low4364_S1k hr hlow hH hV
 
 /-- Assembly: the exact statement of endpoint_power_tail_pos_S1k from the window leaf, by the
 finite cutoff positiveZerosBelow at a height above every zero of the given finite set. -/
