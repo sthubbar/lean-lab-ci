@@ -32,7 +32,60 @@ shape, and it says that `1965600` is the first lcm which can carry `100` of them
 theorem leaf_candidate_count_small (L : ℕ) (hL0 : 0 < L) (hL : L < 1965600) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
     T.card < 100 := by
-  sorry
+  have h_all : ∀ L ∈ Finset.range 1965600, 0 < L →
+      ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by
+    have h0 : ∀ L ∈ Finset.range 200000, 0 < L →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h1 : ∀ L ∈ Finset.range 200000, 200000 ≤ L → L < 400000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h2 : ∀ L ∈ Finset.range 200000, 400000 ≤ L → L < 600000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h3 : ∀ L ∈ Finset.range 200000, 600000 ≤ L → L < 800000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h4 : ∀ L ∈ Finset.range 200000, 800000 ≤ L → L < 1000000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h5 : ∀ L ∈ Finset.range 200000, 1000000 ≤ L → L < 1200000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h6 : ∀ L ∈ Finset.range 200000, 1200000 ≤ L → L < 1400000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h7 : ∀ L ∈ Finset.range 200000, 1400000 ≤ L → L < 1600000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h8 : ∀ L ∈ Finset.range 200000, 1600000 ≤ L → L < 1800000 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    have h9 : ∀ L ∈ Finset.range 165600, 1800000 ≤ L → L < 1965600 →
+        ((L.divisors.filter fun d => (d + 1).Prime ∧ 4 ≤ d).card < 100) := by native_decide
+    intro L hLmem hLpos
+    have hLr : L < 1965600 := Finset.mem_range.mp hLmem
+    by_cases h : L < 200000
+    · exact h0 L (Finset.mem_range.mpr h) hLpos
+    · by_cases h : L < 400000
+      · exact h1 L (Finset.mem_range.mpr (by omega)) (by omega) h
+      · by_cases h : L < 600000
+        · exact h2 L (Finset.mem_range.mpr (by omega)) (by omega) h
+        · by_cases h : L < 800000
+          · exact h3 L (Finset.mem_range.mpr (by omega)) (by omega) h
+          · by_cases h : L < 1000000
+            · exact h4 L (Finset.mem_range.mpr (by omega)) (by omega) h
+            · by_cases h : L < 1200000
+              · exact h5 L (Finset.mem_range.mpr (by omega)) (by omega) h
+              · by_cases h : L < 1400000
+                · exact h6 L (Finset.mem_range.mpr (by omega)) (by omega) h
+                · by_cases h : L < 1600000
+                  · exact h7 L (Finset.mem_range.mpr (by omega)) (by omega) h
+                  · by_cases h : L < 1800000
+                    · exact h8 L (Finset.mem_range.mpr (by omega)) (by omega) h
+                    · exact h9 L (Finset.mem_range.mpr (by omega)) (by omega) (by omega)
+  have hmem : L ∈ Finset.range 1965600 := Finset.mem_range.mpr hL
+  have hcount := h_all L hmem hL0
+  have hT : T ⊆ L.divisors.filter (fun d => (d + 1).Prime ∧ 4 ≤ d) := by
+    intro d hd
+    refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdvd d hd, hL0.ne'⟩, ?_⟩
+    obtain ⟨p, hpp, h5, hdp⟩ := hform d hd
+    have hp1 : d + 1 = p := by omega
+    refine ⟨hp1 ▸ hpp, ?_⟩
+    omega
+  have hcard := Finset.card_le_card hT
+  omega
 
 
 /-! ### Private helpers for `leaf_inv_sum_lt_of_special`
