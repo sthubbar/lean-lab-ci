@@ -133,8 +133,8 @@ segments.  mpmath gives a maximum of `0.5364` for `‖g'/g‖` there. -/
 theorem border_principal_logDeriv_le_near_one :
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       1 ≤ u.re → u.re ≤ 6 / 5 →
-      ‖logDeriv (DirichletCharacter.LFunctionTrivChar₁ 1) u‖ ≤ 11.7 := by
-  sorry
+      ‖logDeriv (DirichletCharacter.LFunctionTrivChar₁ 1) u‖ ≤ 11.7 :=
+  LeanLab.HelfgottMajor.SplitPrincipalNearOneInlinedFile.border_principal_logDeriv_le_near_one_of_leaves
 
 /-- The parent leaf `border_principal_logDeriv_le_of_one_le_re`, verbatim, from the leaf above
 and the proved bound on `6/5 ≤ Re u`, which rests on the Rosser and Schoenfeld leaf. -/

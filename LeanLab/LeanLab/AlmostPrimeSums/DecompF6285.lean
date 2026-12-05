@@ -54,7 +54,10 @@ theorem target_subset_rankin (K : ℝ) (hK : 0 ≤ K) :
         (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
         (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1)))) ⊆
       s.prodPrimes.divisors.filter (fun n : ℕ => z ^ (log D / log z - 1) < n) := by
-  sorry
+  intro s z D hz hBz hD hP hden hL
+  intro n hn
+  obtain ⟨hn', hn''⟩ := Finset.mem_filter.mp hn
+  exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hn').1, not_le.mp hn''⟩
 
 /-- LEAF. Nonnegative summands allow bounding a sum over a subset by the sum
 over the superset. Combined with the subset relation from `target_subset_rankin`
@@ -70,7 +73,27 @@ theorem sum_subset_bound (K : ℝ) (hK : 0 ≤ K) :
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1))),
         s.selbergTerms n * rosserDefect D true n) ≤ exp (-(log D / log z)) := by
-  sorry
+  intro s z D hz hBz hD hP hden hL hmass
+  have hrank := rosser_large_divisor_mass_exp586 s D z (log D / log z)
+    (by linarith) hP hmass true
+  have hsub : ∀ n ∈ ((s.prodPrimes.divisors.filter
+        (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
+        (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1)))),
+      n ∈ s.prodPrimes.divisors.filter
+        (fun n : ℕ => z ^ (log D / log z - 1) < n) := by
+    intro n hn
+    obtain ⟨hn', hn''⟩ := Finset.mem_filter.mp hn
+    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hn').1, not_le.mp hn''⟩
+  have hnonneg : ∀ n ∈ s.prodPrimes.divisors.filter
+        (fun n : ℕ => z ^ (log D / log z - 1) < n),
+      n ∉ ((s.prodPrimes.divisors.filter
+        (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
+        (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1)))) →
+      0 ≤ s.selbergTerms n * rosserDefect D true n := by
+    intro n hn _
+    have hdvd : n ∣ s.prodPrimes := (Nat.mem_divisors.mp (Finset.mem_filter.mp hn).1).1
+    exact mul_nonneg (s.selbergTerms_pos hdvd).le (rosserDefect_nonneg D true n)
+  exact (Finset.sum_le_sum_of_subset_of_nonneg hsub hnonneg).trans (by simpa using hrank)
 
 /-- Assembly theorem: the deep large-n upper defect moment with exponential decay.
 Proved by combining the Buchstab mass condition (LEAF 1), the subset relation (LEAF 2),

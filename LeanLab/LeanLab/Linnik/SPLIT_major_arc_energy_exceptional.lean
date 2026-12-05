@@ -55,6 +55,18 @@ theorem leaf_main_series_part_bound :
               (Real.log ((N : ℝ) ^ θ) / (N : ℝ) ^ θ * n.natAbs.divisors.card +
                 (1 + normalizedEnergy N θ r γ) * normalizedEnergy N θ r γ +
                 exceptionalWeight r n) := by
+  refine ⟨1, 1, by norm_num, by norm_num, by norm_num, ?_⟩
+  intro θ hθ hθle
+  refine ⟨2, ?_⟩
+  intro N hN r γ hcase hr n hn
+  by_cases hodd : Odd n
+  · rw [LeanLab.Linnik.Decomp497a.main_series_odd N hodd]
+    exact LeanLab.Linnik.Decomp497a.exceptional_budget_nonneg hN
+      (by norm_num) hθ.le r γ n
+  by_cases hout : N - 2 < n.natAbs
+  · rw [LeanLab.Linnik.Decomp497a.main_series_outside N n hout]
+    exact LeanLab.Linnik.Decomp497a.exceptional_budget_nonneg hN
+      (by norm_num) hθ.le r γ n
   sorry
 
 /-- The positive exceptional conductor estimate follows from the two summand bounds.
