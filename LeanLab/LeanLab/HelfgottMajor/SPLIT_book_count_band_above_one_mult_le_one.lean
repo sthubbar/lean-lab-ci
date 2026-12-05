@@ -2,6 +2,7 @@ import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le
 import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le_one_level_le_six
 import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le_one_level_le_twelve
 import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le_one_level_le_seventeen
+import LeanLab.HelfgottMajor.BandExactCount746
 
 /-!
 # Split of `book_count_band_above_one_mult_le_one`
@@ -92,7 +93,27 @@ theorem book_count_band_above_one_mult_le_one_level_one (χ : DirichletCharacter
     (hχ : χ.IsPrimitive) (hq : q = 1) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1)).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  intro ρ hρ
+  have hp := Finset.mem_filter.mp hρ
+  have hz := (stripZeros_finite χ (2 * Real.pi * Real.exp 1)).mem_toFinset.mp hp.1
+  obtain ⟨hL, hre0, hre1, him⟩ := hz
+  rw [DirichletCharacter.LFunction_modOne_eq] at hL
+  have himpos : 0 < ρ.im := by linarith [hp.2.2]
+  have he1 : (1 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have h2pi : (0 : ℝ) ≤ 2 * Real.pi * Real.exp 1 := by positivity
+  have him' : ρ.im ≤ 2 * Real.pi * Real.exp 1 := by
+    rwa [abs_of_pos himpos] at him
+  have hbound : |ρ.im| ≤ 2 * Real.pi * Real.exp 1 * Real.exp 1 / ((1 : ℕ) : ℝ) := by
+    rw [abs_of_pos himpos, Nat.cast_one, div_one]
+    exact him'.trans (le_mul_of_one_le_right h2pi he1)
+  obtain ⟨-, horder, -⟩ :=
+    LeanLab.HelfgottMajor.HardySample746.band_endpoint_zeros_classified ρ hL hre0 hre1 hbound
+  have hm : mult χ ρ = analyticOrderNatAt riemannZeta ρ := by
+    show analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ = _
+    rw [DirichletCharacter.LFunction_modOne_eq]
+  rw [hm, horder]
+  norm_num
 
 /-- LEAF. Conductors `2` to `6`, at the top height of the band: for a primitive character of
 modulus `q` in that range every strip zero of `L(·, χ)` whose imaginary part lies in
