@@ -34,7 +34,39 @@ theorem leaf_F6383_rem_capped (x : ℝ) (hx : 4.9e26 ≤ x) :
       R ≤ Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (3.5776e-4 * x) ∧
       (∫ α in minorDomain x, starNorm x α * ‖primeSeries x α‖ ^ 2) ≤
         Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (0.77962 * x) + R := by
-  sorry
+  -- Choose the Section 7.3 T budget as the secondary remainder.
+  have hx0 : (0 : ℝ) ≤ x := le_trans (by norm_num : (0 : ℝ) ≤ 4.9e26) hx
+  have hκ : (0 : ℝ) < LeanLab.Helfgott2013.κ := by
+    unfold LeanLab.Helfgott2013.κ; norm_num
+  have hfac0 : (0 : ℝ) ≤ Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) :=
+    mul_nonneg (Real.sqrt_nonneg _) (div_nonneg hx0 hκ.le)
+  let R : ℝ :=
+    Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (3.5776e-4 * x)
+  refine ⟨R, ?_, le_rfl, ?_⟩
+  · exact mul_nonneg hfac0 (mul_nonneg (by norm_num) hx0)
+  -- Remains: Prop 6.2 radial transfer with Cor 5.7 cumulative input and
+  -- pointwise envelope (6.16), then Section 7 M and T budgets.
+  -- Equivalent target after expanding R:
+  -- ∫ ≤ √(π/2) · (x/κ) · (0.77962 + 3.5776e-4) · x
+  have hNeed :
+      (∫ α in minorDomain x, starNorm x α * ‖primeSeries x α‖ ^ 2) ≤
+        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) *
+          ((0.77962 + 3.5776e-4) * x) := by
+    -- Missing proved inputs in this lab snapshot:
+    -- * Task580.prime_supported_large_sieve_finset / prop52_finset / prop56
+    --   (Corollary 5.7 cumulative major-arc L2 bound, still sorry)
+    -- * pointwise minor-arc envelope (6.16) for the eta-star series
+    --   (no lab theorem states (6.16) for starNorm / S η*)
+    -- Prop 6.2 itself is proved as U1538.prop62_real_mass / charSeries_radial,
+    -- and Section 7 numeric T_final / repaired_M are proved, but the two
+    -- analytic hypotheses of Prop 6.2 for this coefficient sequence are open.
+    sorry
+  have hR :
+      Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) *
+          ((0.77962 + 3.5776e-4) * x) =
+        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (0.77962 * x) + R := by
+    dsimp [R]; ring
+  exact hNeed.trans_eq hR
 
 /-- LEAF: Step three of the split of prime_moment_upper. Nonnegative M and T
 bounded by 0.77962 x and 3.5776e-4 x sum to at most the combined coefficient
