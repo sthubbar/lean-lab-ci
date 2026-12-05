@@ -64,11 +64,12 @@ theorem karLemma2_large_m_s5_03b :
         apply mul_le_mul_of_nonneg_right _ hB.le
         exact mul_le_mul_of_nonneg_left hM (by linarith)
 
-/-- LEAF: Karacuba Lemma 2 p. 243 to 244, Vinogradov [2], for n ≥ 12, CONDITIONAL ON `KarLemma1`, in the range
-`P ≥ (8 n)^(13 n^3)` and `m < P^(τ/2)`, the only range where neither the trivial bound nor the
-factor `m^(2ρ/τ)` gives the claim. HARD. This is the Weyl sum estimate proper: shifts
-`x ↦ x + yz`, Holder as in Lemma 4, the mean value count, Lemma 3 for `α_r`. The statement is
-`leaf_karLemma2_from_mvt_large` with `m < P^(τ/2)` added. -/
+/-- PROVED. Karacuba Lemma 2 p. 243 to 244, Vinogradov [2], for n ≥ 12, CONDITIONAL ON `KarLemma1`, in the range
+`P ≥ (8 n)^(13 n^3)` and `m < P^(τ/2)`. The Weyl sum estimate proper -- shifts `x ↦ x + yz`,
+Holder as in Lemma 4, the mean value count, Lemma 3 for `α_r` -- is carried by the parent module
+`SPLIT_s5_S5_03_mvt_range`: `s5_03_shifted_average_bound_of_leaves` supplies the witnesses
+`Y`, `Z` and the bound on the shifted average, and `s5_03_weyl_shift_average` converts it into
+the bound on the original sum, exactly as that module's own `hs` branch. -/
 theorem leaf_karLemma2_from_mvt_large_small_m (h1 : KarLemma1) :
     ∀ n m P : ℕ, 12 ≤ n → 0 < m → 0 < P → ∀ α : ℕ → ℝ, ∀ r : ℕ, 2 ≤ r → r ≤ n + 1 →
     ∀ (a : ℤ) (q : ℕ) (θ : ℝ), Int.gcd a q = 1 → 1 < q → (q : ℝ) < (P : ℝ) ^ r → |θ| ≤ 1 →
@@ -80,7 +81,11 @@ theorem leaf_karLemma2_from_mvt_large_small_m (h1 : KarLemma1) :
       let ρ := τ / (3 * (n : ℝ) ^ 2 * l)
       ‖∑ x ∈ Finset.Icc 1 P, eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * (x : ℝ) ^ j)‖ <
         (8 * n : ℝ) ^ (0.5 * n * l) * (m : ℝ) ^ (2 * ρ / τ) * (P : ℝ) ^ (1 - ρ) := by
-  sorry
+  intro n m P hn hm hP α r hr2 hr a q θ hg hq hqP hθ hα hlarge hs
+  obtain ⟨Y, Z, hY, hZ, hb⟩ :=
+    s5_03_shifted_average_bound_of_leaves h1 n m P hn hm hP α r hr2 hr a q θ hg hq hqP hθ hα
+      hlarge hs
+  exact lt_of_le_of_lt (s5_03_weyl_shift_average n m P α Y Z hY hZ) hb
 
 /-- PROVED from the leaves: the statement of `leaf_karLemma2_from_mvt_large` verbatim. -/
 theorem leaf_karLemma2_from_mvt_large_of_leaves (h1 : KarLemma1) :
