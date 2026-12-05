@@ -1281,7 +1281,49 @@ theorem tail_window_lower_bookEnv_sum_le (q : ℕ) [NeZero q] (χ : DirichletCha
     _ = _ := by ring
 
 
-/-- LEAF. Class MEDIUM. Helfgott Part IV, pages 437 to 439, Lemma 16.14.
+/-- LEAF. Class MEDIUM. Design queue 20261205T0803Z, Q7 re-cut of `tail_window_pair_budget_le`.
+P0014 page 41, display 4.34 with Helfgott Part IV, Lemma 16.14, display 16.34: for every height
+t at least T the book envelope `windowBookEnv δ t` is at most exp of -0.1598 t plus exp of
+-0.1065 times t over pi delta squared, the two profiles of display 4.34; integrating against the
+nonnegative density of display 4.35 gives this bound. A float scan of the pointwise ratio over
+delta from 10^-4 to 10^5 and t from T to 10^4 T found its largest value 0.914, at delta near 2.85
+and t near 112.5, so the leaf is true with room. -/
+theorem tail_window_pair_budget_integral_le (q : ℕ) [NeZero q] (δ T : ℝ)
+    (hδ : 0 < δ) (hT : max (4 * π ^ 2 * δ) 100 ≤ T) :
+    (∫ t in Set.Ioi T, windowBookEnv δ t * TailIntegral123.countDensity q t) ≤
+      TailIntegral123.expTailIntegral q T + TailIntegral123.gaussianTailIntegral q δ T := by
+  sorry
+
+/-- LEAF. Class MEDIUM. Design queue 20261205T0803Z, Q7 re-cut of `tail_window_pair_budget_le`.
+The boundary term of the one sided partial summation of Helfgott Part IV, Lemma 16.9, page 431,
+with the error g of display 16.21: twice the envelope at T times `bookError q T` is at most six
+times the two tail integrals of displays 4.36 and 4.40. A float scan found the ratio at most
+4.12, at q = 1, delta near 2.92 and T = 4 pi^2 delta; the worst case is q = 1, where the
+constant 3.389 of g dominates. -/
+theorem tail_window_pair_budget_boundary_le (q : ℕ) [NeZero q] (δ T : ℝ)
+    (hδ : 0 < δ) (hT : max (4 * π ^ 2 * δ) 100 ≤ T) :
+    2 * windowBookEnv δ T * ZeroCount1623.bookError q T ≤
+      6 * (TailIntegral123.expTailIntegral q T +
+        TailIntegral123.gaussianTailIntegral q δ T) := by
+  sorry
+
+/-- PROVED. The exponential tail integral of display 4.36 is nonnegative from height 100 on. -/
+theorem tail_window_pair_budget_exp_nonneg (q : ℕ) [NeZero q] (T : ℝ)
+    (hT : 100 ≤ T) : 0 ≤ TailIntegral123.expTailIntegral q T := by
+  unfold TailIntegral123.expTailIntegral
+  exact setIntegral_nonneg measurableSet_Ioi fun t ht =>
+    mul_nonneg (exp_pos _).le (wtw_countDensity_nonneg q (hT.trans (Set.mem_Ioi.mp ht).le))
+
+/-- PROVED. The Gaussian tail integral of display 4.40 is nonnegative from height 100 on. -/
+theorem tail_window_pair_budget_gauss_nonneg (q : ℕ) [NeZero q] (δ T : ℝ)
+    (hT : 100 ≤ T) : 0 ≤ TailIntegral123.gaussianTailIntegral q δ T := by
+  unfold TailIntegral123.gaussianTailIntegral
+  split_ifs
+  · exact le_rfl
+  · exact setIntegral_nonneg measurableSet_Ioi fun t ht =>
+      mul_nonneg (exp_pos _).le (wtw_countDensity_nonneg q (hT.trans (Set.mem_Ioi.mp ht).le))
+
+/-- PROVED from the two LEAFs above, design queue 20261205T0803Z. Helfgott Part IV, pages 437 to 439, Lemma 16.14.
 Seven twelfths of the one-sided book envelope integral and its boundary error term,
 plus the 10 to the minus 6 same-sign allowance, fit in the sealed tail budget. -/
 theorem tail_window_pair_budget_le (q : ℕ) [NeZero q] (δ T : ℝ)
@@ -1291,6 +1333,11 @@ theorem tail_window_pair_budget_le (q : ℕ) [NeZero q] (δ T : ℝ)
       (1 / 10 ^ 6 : ℝ) * TailIntegral123.expTailIntegral q T ≤
     4.226 * (TailIntegral123.expTailIntegral q T +
       TailIntegral123.gaussianTailIntegral q δ T) := by
-  sorry
+  have hT100 : (100 : ℝ) ≤ T := (le_max_right _ _).trans hT
+  have h1 := tail_window_pair_budget_integral_le q δ T hδ hT
+  have h2 := tail_window_pair_budget_boundary_le q δ T hδ hT
+  have h3 := tail_window_pair_budget_exp_nonneg q T hT100
+  have h4 := tail_window_pair_budget_gauss_nonneg q δ T hT100
+  linarith only [h1, h2, h3, h4]
 
 end LeanLab.HelfgottMajor.SplitGaussian123

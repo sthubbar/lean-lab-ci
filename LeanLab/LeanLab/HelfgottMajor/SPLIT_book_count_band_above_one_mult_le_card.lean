@@ -976,6 +976,31 @@ theorem book_count_band_above_one_mult_le_card_level_le_twelve (χ : DirichletCh
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
   exact book_count_band_above_one_mult_le_card_level_le_twelve_of_leaves χ hχ hq7 hq12
 
+/-- Every zero of the `L`-function of a non-principal character has multiplicity at least one:
+`L(·, χ)` is entire and not identically zero at `2`, so the vanishing order at a zero is a
+positive natural number. Proved, no input. -/
+private lemma one_le_mult_LFunction {χ : DirichletCharacter ℂ q} (hχne : χ ≠ 1) {ρ : ℂ}
+    (hρ : DirichletCharacter.LFunction χ ρ = 0) :
+    1 ≤ analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ := by
+  set f := DirichletCharacter.LFunction χ with hfdef
+  have hf : AnalyticOnNhd ℂ f Set.univ := fun z _ =>
+    (DirichletCharacter.differentiable_LFunction hχne).analyticAt z
+  have hana : AnalyticAt ℂ f ρ := hf ρ (Set.mem_univ ρ)
+  have hne : f 2 ≠ 0 :=
+    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχne) (by norm_num)
+  have htop : analyticOrderAt f ρ ≠ ⊤ := by
+    intro h
+    have hzero : f =ᶠ[𝓝 ρ] 0 := analyticOrderAt_eq_top.mp h
+    have hall := hf.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+      (Set.mem_univ ρ) hzero (Set.mem_univ (2 : ℂ))
+    exact hne hall
+  have h0 : analyticOrderAt f ρ ≠ 0 := hana.analyticOrderAt_ne_zero.mpr hρ
+  rw [Nat.one_le_iff_ne_zero]
+  intro hc
+  apply h0
+  rw [← Nat.cast_analyticOrderNatAt htop, hc]
+  simp
+
 /-- LEAF. Conductors `13` to `17`, at the top height of the band: for a primitive character of
 modulus `q` in that range the strip zeros of `L(·, χ)` with imaginary part in
 `(1, 2πe / q]` number at most one, counted without multiplicity. The band height is at most
@@ -985,7 +1010,39 @@ theorem book_count_band_above_one_mult_le_card_level_le_seventeen (χ : Dirichle
     (hχ : χ.IsPrimitive) (hq13 : 13 ≤ q) (hq17 : q ≤ 17) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have hqpos : (0 : ℝ) < (q : ℝ) := by
+    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have hq13R : (13 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq13
+  have hq17R : (q : ℝ) ≤ 17 := by exact_mod_cast hq17
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+    rw [le_div_iff₀ hqpos, one_mul]
+    nlinarith [Real.pi_gt_d4, Real.exp_one_gt_d9, hq17R]
+  have hband : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) ≤ 2 * Real.pi * Real.exp 1 := by
+    have hcancel : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) = 2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [hcancel]
+  have hsum := book_count_band_above_one_mult_le χ hχ hT hband
+  have hχne : χ ≠ 1 := by
+    intro h1
+    have hone : χ.conductor = 1 := (DirichletCharacter.eq_one_iff_conductor_eq_one).mp h1
+    have hcond : χ.conductor = q := (DirichletCharacter.isPrimitive_def χ).mp hχ
+    omega
+  have hcard_le : (((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card : ℝ) ≤
+      ∑ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+        (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) := by
+    rw [Finset.card_eq_sum_ones]
+    push_cast
+    refine Finset.sum_le_sum fun ρ hρ => ?_
+    obtain ⟨hmem, -, -⟩ := Finset.mem_filter.mp hρ
+    obtain ⟨hz, -, -, -⟩ := (stripZeros_finite χ _).mem_toFinset.mp hmem
+    have hone := one_le_mult_LFunction hχne hz
+    exact_mod_cast hone
+  have hlt : (((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card : ℝ) < 2 := by linarith
+  have hlt' : ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card < 2 := by exact_mod_cast hlt
+  omega
 
 /-- Assembly: the counting half of the band bound follows from the four conductor blocks and
 the two arithmetic facts about the band. The band caps the height at `2πe / q`, the window is

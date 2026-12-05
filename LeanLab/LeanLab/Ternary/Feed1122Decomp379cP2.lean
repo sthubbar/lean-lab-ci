@@ -8,6 +8,7 @@ x to the 1/10 rough numbers, and those are counted in short intervals and classe
 modulo W by an upper bound sieve. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Feed1122Decomp379c
+import LeanLab.PNTSieve.BrunTitchmarshAP
 
 namespace LeanLab.Ternary.MMS.Task379
 open Finset
@@ -173,6 +174,388 @@ theorem harmanMajorant_le_rough :
     have := edge_rough_le_one n (x ^ (1 / 4 : ℝ))
     linarith
 
+/-! ### Sieve input for `edge_rough_sieve`
+
+The leaf is a Selberg upper bound sieve in a progression.  The sieve is the lab's
+`selberg_bound_simple` (`LeanLab.PNTSieve.SelbergSieve`), applied to the sifted set of
+integers of the interval lying in the class `c mod W`, sifted by the primes below
+`x ^ (1/10) / 2`.  A `x ^ (1/10)`-rough integer has no prime factor below `x ^ (1/10)`,
+in particular none below `x ^ (1/10) / 2`, so the rough numbers form a subset of the
+sifted set. -/
+
+open scoped ArithmeticFunction.zeta ArithmeticFunction.omega
+
+private lemma wheel_pos (x : ℝ) : 0 < wheel x := by
+  unfold wheel
+  exact Finset.prod_pos (fun p hp => (Finset.mem_filter.mp hp).2.pos)
+
+/-- The wheel modulus is at most `log x`: it is the primorial of `0.1 log log x`. -/
+private lemma wheel_le_log {x : ℝ} (hx1 : 1 ≤ x) (hlog2 : 2 ≤ Real.log x) :
+    (wheel x : ℝ) ≤ Real.log x := by
+  have hx0 : 0 < x := by linarith
+  have hlog1 : 1 ≤ Real.log x := by linarith
+  have hll : 0 ≤ Real.log (Real.log x) := Real.log_nonneg hlog1
+  have hW : (wheel x : ℝ) = (primorial ⌊(0.1 : ℝ) * Real.log (Real.log x)⌋₊ : ℝ) := rfl
+  rw [hW]
+  have hstep1 : (primorial ⌊(0.1 : ℝ) * Real.log (Real.log x)⌋₊ : ℝ)
+      ≤ (4 : ℝ) ^ ((⌊(0.1 : ℝ) * Real.log (Real.log x)⌋₊ : ℕ) : ℝ) := by
+    rw [Real.rpow_natCast]
+    exact_mod_cast primorial_le_four_pow ⌊(0.1 : ℝ) * Real.log (Real.log x)⌋₊
+  refine hstep1.trans ?_
+  have hfl : ((⌊(0.1 : ℝ) * Real.log (Real.log x)⌋₊ : ℕ) : ℝ)
+      ≤ (0.1 : ℝ) * Real.log (Real.log x) := Nat.floor_le (mul_nonneg (by norm_num) hll)
+  have hstep2 : (4 : ℝ) ^ ((⌊(0.1 : ℝ) * Real.log (Real.log x)⌋₊ : ℕ) : ℝ)
+      ≤ (4 : ℝ) ^ ((0.1 : ℝ) * Real.log (Real.log x)) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) hfl
+  refine hstep2.trans ?_
+  have hexp : (4 : ℝ) ^ ((0.1 : ℝ) * Real.log (Real.log x))
+      = (Real.log x) ^ ((0.1 : ℝ) * Real.log 4) := by
+    rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 4),
+      Real.rpow_def_of_pos (by linarith : (0 : ℝ) < Real.log x)]
+    congr 1
+    ring
+  rw [hexp]
+  have hlog4 : (0.1 : ℝ) * Real.log 4 ≤ 1 / 2 := by
+    have h2 : Real.log 2 ≤ 1 := by
+      have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
+      linarith
+    have h4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
+      norm_num
+    linarith
+  refine (Real.rpow_le_rpow_of_exponent_le hlog1 hlog4).trans ?_
+  rw [← Real.sqrt_eq_rpow]
+  refine Real.sqrt_le_iff.mpr ⟨Real.log_nonneg hx1, ?_⟩
+  nlinarith [hlog1, sq_nonneg (Real.log x - 1)]
+
+/-- Polynomial growth beats the fifth power of the logarithm. -/
+private lemma log_pow_five_le {θ ε x : ℝ} (hθ : 11 / 20 < θ) (hε : 0 < ε) (hx1 : 1 ≤ x)
+    (hx : (1280000 / ε) ^ (5 : ℕ) ≤ x) :
+    (Real.log x) ^ 5 ≤ (5 / 2) * ε * x ^ (θ - 1 / 10) := by
+  have hx0 : 0 < x := by linarith
+  have hpos : (0 : ℝ) < 1280000 / ε := by positivity
+  have hkey : 1280000 / ε ≤ x ^ (1 / 5 : ℝ) := by
+    have h1 : ((1280000 / ε) ^ (5 : ℕ) : ℝ) ^ (1 / 5 : ℝ) ≤ x ^ (1 / 5 : ℝ) :=
+      Real.rpow_le_rpow (by positivity : (0:ℝ) ≤ (1280000 / ε) ^ (5:ℕ)) hx (by norm_num)
+    have h2 : ((1280000 / ε) ^ (5 : ℕ) : ℝ) ^ (1 / 5 : ℝ) = 1280000 / ε := by
+      rw [← Real.rpow_natCast (1280000 / ε) 5, ← Real.rpow_mul hpos.le]
+      have he : (↑(5 : ℕ) : ℝ) * (1 / 5 : ℝ) = 1 := by norm_num
+      rw [he, Real.rpow_one]
+    linarith [h1, h2]
+  have hlog : Real.log x ≤ 20 * x ^ (1 / 20 : ℝ) := by
+    have h := Real.log_le_rpow_div (x := x) (ε := (1 / 20 : ℝ)) hx0.le (by norm_num)
+    calc Real.log x ≤ x ^ (1 / 20 : ℝ) / (1 / 20) := h
+      _ = 20 * x ^ (1 / 20 : ℝ) := by ring
+  have hlognn : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have h5 : (Real.log x) ^ 5 ≤ (20 * x ^ (1 / 20 : ℝ)) ^ 5 := pow_le_pow_left₀ hlognn hlog 5
+  have h20 : (20 * x ^ (1 / 20 : ℝ)) ^ 5 = 3200000 * x ^ (1 / 4 : ℝ) := by
+    rw [mul_pow]
+    have hc : (x ^ (1 / 20 : ℝ)) ^ 5 = x ^ (1 / 4 : ℝ) := by
+      rw [← Real.rpow_natCast (x ^ (1 / 20 : ℝ)) 5, ← Real.rpow_mul hx0.le]
+      have he : (1 / 20 : ℝ) * (↑(5 : ℕ) : ℝ) = 1 / 4 := by norm_num
+      rw [he]
+    rw [hc]
+    norm_num
+  have hmid : 3200000 * x ^ (1 / 4 : ℝ)
+      ≤ ((5 / 2) * ε * x ^ (1 / 5 : ℝ)) * x ^ (1 / 4 : ℝ) := by
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    calc (3200000 : ℝ) = (5 / 2) * ε * (1280000 / ε) := by field_simp; ring
+      _ ≤ (5 / 2) * ε * x ^ (1 / 5 : ℝ) :=
+          mul_le_mul_of_nonneg_left hkey (by positivity)
+  calc (Real.log x) ^ 5 ≤ 3200000 * x ^ (1 / 4 : ℝ) := h5.trans_eq h20
+    _ ≤ ((5 / 2) * ε * x ^ (1 / 5 : ℝ)) * x ^ (1 / 4 : ℝ) := hmid
+    _ = (5 / 2) * ε * (x ^ (1 / 5 : ℝ) * x ^ (1 / 4 : ℝ)) := by ring
+    _ = (5 / 2) * ε * x ^ (1 / 5 + 1 / 4 : ℝ) := by
+        rw [Real.rpow_add hx0]
+    _ ≤ (5 / 2) * ε * x ^ (θ - 1 / 10) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        refine Real.rpow_le_rpow_of_exponent_le hx1 ?_
+        linarith
+
+/-- Selberg upper bound sieve for the rough numbers of a short interval in one class
+modulo the wheel: the count is at most a constant times `ε x^θ / (φ(W) log x)`. -/
+private lemma rough_sieve_core (θ ε x : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1)
+    (hε : 0 < ε) (hε1 : ε < 1) (hx : 1048576 ≤ x) (hlog2 : 2 ≤ Real.log x)
+    (hlog20 : 20 * Real.log 2 ≤ Real.log x)
+    (hbig : (Real.log x) ^ 5 ≤ (5 / 2) * ε * x ^ (θ - 1 / 10)) :
+    ∀ c : ℕ, Nat.Coprime c (wheel x) → ∀ a : ℝ, x - x ^ θ / 3 ≤ a →
+      a + ε * x ^ θ ≤ x + x ^ θ →
+      ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) ≤
+        100 * (ε * x ^ θ / ((wheel x).totient * Real.log x)) := by
+  intro c hc a ha ha'
+  classical
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hxθ0 : 0 < x ^ θ := Real.rpow_pos_of_pos hx0 θ
+  have hxθx : x ^ θ ≤ x := by
+    calc x ^ θ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 hθ1.le
+      _ = x := Real.rpow_one x
+  set y : ℝ := x ^ (1 / 10 : ℝ) with hy
+  have hy0 : 0 < y := Real.rpow_pos_of_pos hx0 _
+  have hyx : y ≤ x := by
+    rw [hy]
+    calc x ^ (1 / 10 : ℝ) ≤ x ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
+      _ = x := Real.rpow_one x
+  have hy2 : 2 ≤ y := by
+    have h1024 : (1024 : ℝ) ≤ x := by linarith
+    have h1 : (1024 : ℝ) ^ (1 / 10 : ℝ) ≤ y :=
+      Real.rpow_le_rpow (by norm_num) h1024 (by norm_num)
+    have h2 : (1024 : ℝ) ^ (1 / 10 : ℝ) = 2 := by
+      rw [show (1024 : ℝ) = (2 : ℝ) ^ (10 : ℕ) by norm_num, ← Real.rpow_natCast,
+        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      have he : (↑(10 : ℕ) : ℝ) * (1 / 10 : ℝ) = 1 := by norm_num
+      rw [he, Real.rpow_one]
+    linarith
+  set z : ℝ := y / 2 with hzdef
+  have hz1 : 1 ≤ z := by rw [hzdef]; linarith
+  have hz0 : 0 < z := by linarith
+  have hzy : z < y := by rw [hzdef]; linarith
+  set W : ℕ := wheel x with hW
+  have hW0 : 0 < W := by rw [hW]; exact wheel_pos x
+  have hWtot0 : (0 : ℝ) < (W.totient : ℝ) := by
+    have h : 0 < W.totient := by rw [Nat.totient_pos]; exact hW0
+    exact_mod_cast h
+  have hWLtot : (W.totient : ℝ) ≤ Real.log x := by
+    have h1 : (W.totient : ℝ) ≤ (W : ℝ) := by exact_mod_cast Nat.totient_le W
+    have h2 : (W : ℝ) ≤ Real.log x := by rw [hW]; exact wheel_le_log hx1 hlog2
+    linarith
+  have hlogx1 : 1 ≤ Real.log x := by linarith
+  have hlogx0 : 0 < Real.log x := by linarith
+  have hlogz : Real.log x / 20 ≤ Real.log z := by
+    have hylog : Real.log y = (1 / 10) * Real.log x := by
+      rw [hy, Real.log_rpow hx0]
+    have hzlog : Real.log z = Real.log y - Real.log 2 := by
+      rw [hzdef, Real.log_div (ne_of_gt hy0) (by norm_num : (2 : ℝ) ≠ 0)]
+    rw [hzlog, hylog]
+    linarith
+  have hlogzpos : 0 < Real.log z := by linarith
+  have hL0 : 0 < ε * x ^ θ := mul_pos hε hxθ0
+  have ha0 : 0 < a := by
+    have h1 : x / 2 ≤ a := by nlinarith [hxθx, hx0]
+    linarith
+  -- the sieve problem
+  set s : SelbergSieve := LeanLab.PNTSieve.BrunTitchmarshAP.apSieve a (ε * x ^ θ) z W c hz1 with hs
+  set P : ℕ := ∏ p ∈ LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes W z, p with hPdef
+  have hsupp : s.support = ints a (a + ε * x ^ θ) := by rw [hs]; rfl
+  have hsift : BoundingSieve.siftedSum (s := s.toBoundingSieve) =
+      ((s.support.filter (fun n => Nat.Coprime P n ∧ n % W = c % W)).card : ℝ) := by
+    unfold BoundingSieve.siftedSum
+    rw [Finset.card_eq_sum_ones, Nat.cast_sum, Finset.sum_filter]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    simp only [hs, P, LeanLab.PNTSieve.BrunTitchmarshAP.apSieve]
+    by_cases h1 : Nat.Coprime P n <;> by_cases h2 : n % W = c % W <;> simp_all
+  -- rough numbers of the class survive the sieve
+  have hle : ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD W]),
+      Task361.roughIndicator n y ≤ BoundingSieve.siftedSum (s := s.toBoundingSieve) := by
+    rw [hsift]
+    have h01 : ∀ n : ℕ,
+        Task361.roughIndicator n y = if Task361.roughIndicator n y = 1 then (1 : ℝ) else 0 := by
+      intro n
+      rcases edge_rough_eq_zero_or_one n y with h | h <;> simp [h]
+    have hsum_eq : ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD W]),
+          Task361.roughIndicator n y
+        = ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD W]),
+          (if Task361.roughIndicator n y = 1 then (1 : ℝ) else 0) :=
+      Finset.sum_congr rfl (fun n _ => h01 n)
+    rw [hsum_eq, Finset.sum_boole]
+    have hsub : (((ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD W])).filter
+          (fun n => Task361.roughIndicator n y = 1))
+        ⊆ s.support.filter (fun n => Nat.Coprime P n ∧ n % W = c % W) := by
+      intro n hn
+      rw [Finset.mem_filter] at hn
+      obtain ⟨hn1, hn2⟩ := hn
+      rw [Finset.mem_filter] at hn1
+      obtain ⟨hnmem, hnmod⟩ := hn1
+      refine Finset.mem_filter.mpr ⟨?_, ?_, ?_⟩
+      · rw [hsupp]; exact hnmem
+      · refine Nat.Coprime.prod_left (fun p hp => ?_)
+        have hpp : p.Prime := LeanLab.PNTSieve.BrunTitchmarshAP.coprimePrimes_prime hp
+        refine hpp.coprime_iff_not_dvd.mpr (fun hpn => ?_)
+        have hpz : p ≤ ⌊z⌋₊ := by
+          have h := (Finset.mem_filter.mp hp).1
+          rw [Finset.mem_range] at h
+          omega
+        have hply : (p : ℝ) < y := by
+          have h1 : (p : ℝ) ≤ (⌊z⌋₊ : ℝ) := by exact_mod_cast hpz
+          have h2 : (⌊z⌋₊ : ℝ) ≤ z := Nat.floor_le hz0.le
+          linarith
+        have hz0' : Task361.roughIndicator n y = 0 := edge_rough_zero_of hpp hply hpn
+        rw [hz0'] at hn2
+        exact absurd hn2 (by norm_num)
+      · exact hnmod
+    exact_mod_cast Finset.card_le_card hsub
+  -- the Selberg bound
+  have hsel := LeanLab.PNTSieve.SelbergSieve.selberg_bound_simple s
+  have hnu : s.nu = (ArithmeticFunction.zeta : ArithmeticFunction ℝ).pdiv ArithmeticFunction.id := rfl
+  have hbs := LeanLab.PNTSieve.Sieve.boundingSum_ge_sum_filter s
+    (fun m => 1 ≤ m ∧ Nat.Coprime m W ∧ m ≤ ⌊Real.sqrt z⌋₊)
+    (by
+      intro m hm p hp hpm
+      have hm1 : 1 ≤ m := hm.1
+      replace hm := hm.2
+      have hpm' : p ≤ m := Nat.le_of_dvd hm1 hpm
+      have hmz : (m : ℝ) ≤ z := by
+        have h : (m : ℝ) ≤ ⌊Real.sqrt z⌋₊ := by exact_mod_cast hm.2
+        exact h.trans ((Nat.floor_le (Real.sqrt_nonneg z)).trans
+          (LeanLab.PNTSieve.Sieve.sqrt_le_self z hz1))
+      have hpz : p ≤ ⌊z⌋₊ := Nat.le_floor (by exact_mod_cast (show (p : ℝ) ≤ z by
+        exact (by exact_mod_cast hpm' : (p : ℝ) ≤ m).trans hmz))
+      have hpq : ¬ p ∣ W := by
+        intro h
+        exact (Nat.Prime.coprime_iff_not_dvd hp).mp
+          (Nat.Coprime.coprime_dvd_left hpm hm.1) h
+      exact Finset.dvd_prod_of_mem _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hp, hpq⟩))
+    (by rw [hnu]
+        exact LeanLab.PNTSieve.Sieve.CompletelyMultiplicative.pdiv
+          LeanLab.PNTSieve.Sieve.CompletelyMultiplicative.zeta
+          LeanLab.PNTSieve.Sieve.CompletelyMultiplicative.id)
+    (by
+      intro n
+      rw [hnu]
+      apply div_nonneg
+      · by_cases h : n = 0 <;> simp [h]
+      · simp)
+    (by
+      intro p hpp _
+      rw [hnu]
+      simp only [ArithmeticFunction.pdiv_apply, ArithmeticFunction.natCoe_apply,
+        ArithmeticFunction.zeta_apply, Nat.cast_ite, CharP.cast_eq_zero, Nat.cast_one,
+        ArithmeticFunction.id_apply]
+      rw [ite_eq_right, one_div]
+      · apply inv_lt_one_of_one_lt₀
+        norm_cast
+        exact hpp.one_lt
+      · exact hpp.ne_zero)
+  have hfilt : ∑ m ∈ (Icc 1 ⌊Real.sqrt z⌋₊).filter
+        (fun m => 1 ≤ m ∧ Nat.Coprime m W ∧ m ≤ ⌊Real.sqrt z⌋₊), s.nu m =
+      ∑ m ∈ (Icc 1 ⌊Real.sqrt z⌋₊).filter (fun m => Nat.Coprime m W), (1 : ℝ) / m := by
+    apply Finset.sum_congr
+    · ext m
+      simp only [Finset.mem_filter, Finset.mem_Icc]
+      constructor
+      · rintro ⟨⟨h1, h2⟩, _, h3, _⟩; exact ⟨⟨h1, h2⟩, h3⟩
+      · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨⟨h1, h2⟩, h1, h3, h2⟩
+    · intro m hm
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hm
+      rw [hnu]
+      simp only [one_div, ArithmeticFunction.pdiv_apply, ArithmeticFunction.natCoe_apply,
+        ArithmeticFunction.zeta_apply_ne (show m ≠ 0 by omega), Nat.cast_one,
+        ArithmeticFunction.id_apply]
+  have hharm := LeanLab.PNTPort.BVMax.coprime_harm_ge W ⌊Real.sqrt z⌋₊ hW0
+  have hlogsq : Real.log z / 2 ≤ Real.log ((⌊Real.sqrt z⌋₊ : ℝ) + 1) := by
+    rw [← Real.log_sqrt hz0.le]
+    exact Real.log_le_log (Real.sqrt_pos.mpr hz0) (Nat.lt_floor_add_one _).le
+  have hS : (W.totient : ℝ) / W * (Real.log z / 2) ≤
+      LeanLab.PNTSieve.SelbergSieve.selbergBoundingSum s := by
+    have h1 : (W.totient : ℝ) / W * (Real.log z / 2) ≤
+        (W.totient : ℝ) / W * Real.log ((⌊Real.sqrt z⌋₊ : ℝ) + 1) :=
+      mul_le_mul_of_nonneg_left hlogsq (by positivity)
+    have h2 : ∑ m ∈ (Icc 1 ⌊Real.sqrt z⌋₊).filter (fun m => Nat.Coprime m W), (1 : ℝ) / m ≤
+        LeanLab.PNTSieve.SelbergSieve.selbergBoundingSum s := by
+      have h := hbs
+      rw [ge_iff_le] at h
+      rw [show s.level = z from rfl, Finset.sum_filter] at h
+      refine le_trans ?_ h
+      rw [Finset.sum_filter]
+      refine Finset.sum_le_sum (fun m hm => ?_)
+      rw [Finset.mem_Icc] at hm
+      obtain ⟨hm1, hm2⟩ := hm
+      have hnu1 : s.nu m = 1 / (m : ℝ) := by
+        rw [hnu]
+        simp only [ArithmeticFunction.pdiv_apply, ArithmeticFunction.natCoe_apply,
+          ArithmeticFunction.zeta_apply_ne (by omega : m ≠ 0), ArithmeticFunction.id_apply]
+        norm_num
+      by_cases hc1 : Nat.Coprime m W
+      · rw [if_pos hc1,
+          if_pos (show 1 ≤ m ∧ Nat.Coprime m W ∧ m ≤ ⌊Real.sqrt z⌋₊ from ⟨hm1, hc1, hm2⟩), hnu1]
+      · rw [if_neg hc1]
+        by_cases hc2 : 1 ≤ m ∧ Nat.Coprime m W ∧ m ≤ ⌊Real.sqrt z⌋₊
+        · rw [if_pos hc2]
+          exact absurd hc2.2.1 hc1
+        · rw [if_neg hc2]
+    linarith
+  have hSpos : 0 < (W.totient : ℝ) / W * (Real.log z / 2) := by
+    have hWle : (0 : ℝ) < (W : ℝ) := by exact_mod_cast hW0
+    positivity
+  have hmain : s.totalMass / LeanLab.PNTSieve.SelbergSieve.selbergBoundingSum s ≤
+      2 * (ε * x ^ θ) / ((W.totient : ℝ) * Real.log z) := by
+    have hX : s.totalMass = (ε * x ^ θ) / W := rfl
+    rw [hX]
+    calc (ε * x ^ θ) / W / LeanLab.PNTSieve.SelbergSieve.selbergBoundingSum s
+        ≤ (ε * x ^ θ) / W / ((W.totient : ℝ) / W * (Real.log z / 2)) :=
+          div_le_div_of_nonneg_left (by positivity : (0 : ℝ) ≤ (ε * x ^ θ) / W) hSpos hS
+      _ = 2 * (ε * x ^ θ) / ((W.totient : ℝ) * Real.log z) := by
+          field_simp
+  -- the remainders
+  have herr := LeanLab.PNTSieve.Sieve.rem_sum_le_of_const_dvd s 3
+    (fun d hd => LeanLab.PNTSieve.BrunTitchmarshAP.abs_rem_le a (ε * x ^ θ) z W c ha0 hL0 hz1 hW0 hd)
+  have hl : s.level = z := rfl
+  rw [hl] at herr
+  have hsel' : BoundingSieve.siftedSum (s := s.toBoundingSieve) ≤
+      s.totalMass / LeanLab.PNTSieve.SelbergSieve.selbergBoundingSum s +
+        3 * z * (1 + Real.log z) ^ 3 := hsel.trans (add_le_add le_rfl herr)
+  -- arithmetic
+  have hden1 : 0 < (W.totient : ℝ) * Real.log z := mul_pos hWtot0 hlogzpos
+  have hden2 : 0 < (W.totient : ℝ) * Real.log x := mul_pos hWtot0 hlogx0
+  have hstep1 : 2 * (ε * x ^ θ) / ((W.totient : ℝ) * Real.log z) ≤
+      40 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x)) := by
+    have hle' : Real.log x ≤ 20 * Real.log z := by linarith
+    rw [show 40 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x))
+        = (40 * (ε * x ^ θ)) / ((W.totient : ℝ) * Real.log x) by ring,
+      div_le_div_iff₀ hden1 hden2]
+    have hmul := mul_le_mul_of_nonneg_left hle'
+      (by positivity : (0 : ℝ) ≤ 2 * (ε * x ^ θ) * (W.totient : ℝ))
+    nlinarith [hmul]
+  have hstep2 : 3 * z * (1 + Real.log z) ^ 3 ≤
+      60 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x)) := by
+    have hzle : z ≤ x ^ (1 / 10 : ℝ) := by rw [hzdef]; linarith
+    have hzx : z ≤ x := hzle.trans hyx
+    have hlogzle : Real.log z ≤ Real.log x := Real.log_le_log hz0 hzx
+    have h1 : (1 + Real.log z) ^ 3 ≤ (2 * Real.log x) ^ 3 := by
+      refine pow_le_pow_left₀ (by positivity) ?_ 3
+      linarith
+    have hmul : 3 * z * (1 + Real.log z) ^ 3 ≤
+        3 * x ^ (1 / 10 : ℝ) * (2 * Real.log x) ^ 3 :=
+      mul_le_mul (by linarith) h1 (by positivity) (by positivity)
+    have h24 : 3 * x ^ (1 / 10 : ℝ) * (2 * Real.log x) ^ 3 =
+        24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 3 := by ring
+    rw [h24] at hmul
+    refine hmul.trans ?_
+    rw [show 60 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x))
+        = (60 * (ε * x ^ θ)) / ((W.totient : ℝ) * Real.log x) by ring,
+      le_div_iff₀ hden2]
+    have key1 : 24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 3 * ((W.totient : ℝ) * Real.log x)
+        ≤ 24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 5 := by
+      have h1' : (W.totient : ℝ) * Real.log x ≤ Real.log x * Real.log x :=
+        mul_le_mul_of_nonneg_right hWLtot hlogx0.le
+      calc 24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 3 * ((W.totient : ℝ) * Real.log x)
+          ≤ (24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 3) * (Real.log x * Real.log x) :=
+            mul_le_mul_of_nonneg_left h1' (by positivity)
+        _ = 24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 5 := by ring
+    have hxpow : x ^ (θ - 1 / 10) * x ^ (1 / 10 : ℝ) = x ^ θ := by
+      rw [← Real.rpow_add hx0]
+      ring_nf
+    have key2 : 24 * x ^ (1 / 10 : ℝ) * (Real.log x) ^ 5 ≤ 60 * (ε * x ^ θ) := by
+      have hmul2 := mul_le_mul_of_nonneg_left hbig
+        (by positivity : (0 : ℝ) ≤ 24 * x ^ (1 / 10 : ℝ))
+      refine hmul2.trans ?_
+      rw [← hxpow]
+      refine le_of_eq ?_
+      ring
+    exact key1.trans key2
+  calc ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD W]),
+        Task361.roughIndicator n y
+      ≤ BoundingSieve.siftedSum (s := s.toBoundingSieve) := hle
+    _ ≤ s.totalMass / LeanLab.PNTSieve.SelbergSieve.selbergBoundingSum s +
+          3 * z * (1 + Real.log z) ^ 3 := hsel'
+    _ ≤ 2 * (ε * x ^ θ) / ((W.totient : ℝ) * Real.log z) +
+          3 * z * (1 + Real.log z) ^ 3 := by linarith
+    _ ≤ 40 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x)) +
+          60 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x)) := by linarith
+    _ = 100 * (ε * x ^ θ / ((W.totient : ℝ) * Real.log x)) := by ring
+
 /-- LEAF: MMS page 12 second paragraph, the simple sieve upper bound itself, HARD.
 Integers in a subinterval of length eps x to the theta of x minus x to the theta over 3,
 x plus x to the theta, in a class c modulo W coprime to W, and free of primes below
@@ -186,7 +569,28 @@ theorem edge_rough_sieve (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
         ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
             Task361.roughIndicator n (x ^ (1 / 10 : ℝ)) ≤
           C * ε * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+  refine ⟨100, by norm_num, fun ε hε hε1 => ?_⟩
+  refine ⟨max (max 1048576 ((1280000 / ε) ^ (5 : ℕ))) 4, fun x hx => ?_⟩
+  intro c hc a ha ha'
+  have hx1 : (1048576 : ℝ) ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hx2 : ((1280000 / ε) ^ (5 : ℕ) : ℝ) ≤ x :=
+    le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx3 : (1 : ℝ) ≤ x := by linarith
+  have hlog20 : 20 * Real.log 2 ≤ Real.log x := by
+    have h1048576 : Real.log (1048576 : ℝ) = 20 * Real.log 2 := by
+      rw [show (1048576 : ℝ) = (2 : ℝ) ^ (20 : ℕ) by norm_num, Real.log_pow]
+      norm_num
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 1048576) hx1
+    rwa [h1048576] at h
+  have hlog2 : 2 ≤ Real.log x := by
+    have h2 : (2 : ℝ) ≤ 20 * Real.log 2 := by nlinarith [Real.log_two_gt_d9]
+    linarith
+  have hbig := log_pow_five_le (θ := θ) (ε := ε) (x := x) hθ hε hx3 hx2
+  have hcore := rough_sieve_core θ ε x hθ hθ1 hε hε1 hx1 hlog2 hlog20 hbig c hc a ha ha'
+  calc ∑ n ∈ (ints a (a + ε * x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+        Task361.roughIndicator n (x ^ (1 / 10 : ℝ))
+      ≤ 100 * (ε * x ^ θ / ((wheel x).totient * Real.log x)) := hcore
+    _ = 100 * ε * x ^ θ / ((wheel x).totient * Real.log x) := by ring
 
 /-- The edge sieve bound of MMS page 12 from the LEAF above and the proved pointwise bound.
 CONDITIONAL ON edge_rough_sieve. -/
