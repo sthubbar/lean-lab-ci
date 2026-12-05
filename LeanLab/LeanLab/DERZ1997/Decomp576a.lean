@@ -151,7 +151,32 @@ theorem horizontal_of_jensen576 {q : ℕ} [NeZero q]
       atTop (𝓝 1))
     {B : ℝ} (hB : ∀ ε > 0, ∀ᶠ k in atTop, jensenMass576 χ T (N k) ≤ B + ε) :
     |horizontal576 χ T| ≤ B + 1.5 := by
-  sorry
+  apply le_of_forall_pos_le_add
+  intro ε hε
+  have hmass := hB (ε / 2) (by linarith)
+  have hNt : Tendsto (fun k => (N k : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp hN.tendsto_atTop
+  have hlarge : ∀ᶠ k in atTop,
+      1 ≤ N k ∧ 2 / (N k : ℝ) ≤ ε / 2 := by
+    filter_upwards [hNt.eventually_ge_atTop (2 / (ε / 2) + 1)] with k hk
+    have hpos : 0 < (N k : ℝ) := lt_of_lt_of_le (by positivity) hk
+    refine ⟨?_, ?_⟩
+    · have h1 : (1 : ℝ) ≤ N k := le_trans (by linarith [div_pos two_pos hε]) hk
+      exact_mod_cast h1
+    · rw [div_le_iff₀ hpos]
+      have h2 : 2 / (ε / 2) * (ε / 2) = 2 := by field_simp
+      nlinarith
+  have hcentre0 : ∀ᶠ k in atTop,
+      (DirichletCharacter.LFunction χ ((5 / 4 : ℂ) + (T : ℂ) * I) ^ N k).re ≠ 0 := by
+    have hev := hcentre.eventually (lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))
+    filter_upwards [hev] with k hk h0
+    rw [h0, zero_div] at hk
+    norm_num at hk
+  obtain ⟨k, hk1, ⟨hk2, hk3⟩, hk4⟩ := (hmass.and (hlarge.and hcentre0)).exists
+  have hleaf :
+      |horizontal576 χ T| ≤ jensenMass576 χ T (N k) + 1.5 + 2 / (N k : ℝ) := by
+    sorry
+  linarith
 
 /-! ### The Jensen mass bound
 The mean of `log ‖realPartPower576‖` over the circle of centre `5/4` and radius
