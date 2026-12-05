@@ -30,7 +30,8 @@ for N at least 2, since it is the singular series constant times N divided by
 log N squared and both factors are nonnegative. One estimate. -/
 theorem leaf_F6308_theta_nonneg :
     ∀ N : ℕ, 2 ≤ N → 0 ≤ Θ N := by
-  sorry
+  intro N hN
+  exact (Θ_pos hN).le
 
 /-- LEAF: step three of the split of `leaf_switched_sieve`. For positive eta and
 nonnegative Theta N, half of eta times Theta N is at most eta times Theta N.
