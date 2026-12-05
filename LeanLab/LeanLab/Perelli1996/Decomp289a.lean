@@ -2455,33 +2455,15 @@ theorem leaf_remainder_mean (F : ℤ[X]) (hF : Admissible F)
       N ^ (1 / (6 * (F.natDegree : ℝ)) + ε) ≤ H →
       H ≤ N ^ (1 / (F.natDegree : ℝ) - ε) →
       remainderMass F c N H B ≤ C * N * Real.log N ^ (-2 * A - 1) := by
-  -- ATTEMPT 1 of 3: use the published character remainder input of this paper,
-  -- which is Decomp88.leaf_character of pages 484 and 485 equations 18 to 25.
-  -- The Lean error of our own attempt was
-  --   Application type mismatch: The argument hH has type
-  --     N ^ (1 / (6 * ↑F.natDegree) + ε) ≤ H
-  --   but is expected to have type
-  --     N ^ (1 / (3 * ↑F.natDegree) + ε / 2) ≤ H
-  --   in the application hrem N H hNN' hH
-  -- The same input also uses the radius 1 / (q * fareyOrder F N H B) and an
-  -- interval integral, while this leaf uses the radius 1 / (q * meanOrder F N H B)
-  -- and a set integral over Set.Icc, so it cannot be applied term by term.
-  -- ATTEMPT 2 of 3: bound the character remainder pointwise. From
-  -- ArithmeticFunction.vonMangoldt_le_log and Kernel.norm_T_le one gets
-  --   norm (characterRemainder M q a η) ≤ (M + 1) log (M + 1) + (M + 1)
-  -- and summing the arc lengths gives a mass of order
-  --   N ^ 2 (log N) ^ 2 (log N) ^ (2 B) / H ^ k
-  -- which is larger than the target N log ^ (-2 A - 1) N by a factor of N.
-  -- ATTEMPT 3 of 3: use Parseval over a full period. The period mass is
-  -- sum over n ≤ M of (Λ n - 1) ^ 2, and Mathlib has no lower bound of the
-  -- needed size for it, while the arc interval is much shorter than the period.
-  -- BLOCKED: OUT OF REACH. Missing result: a uniform bound of
-  --   (integral over |η| ≤ 1 / (q * meanOrder F N H B)) of
-  --     norm (characterRemainder ⌊c * N⌋₊ q a η) ^ 2
-  --   by C N log ^ (-B) N for every q ≤ log N ^ B and every a coprime to q,
-  -- which is the input of Perelli 1996 pages 484 and 485 equations 18 to 25.
-  -- That input is Decomp88.leaf_character and it is open in this repository.
-  sorry
+  -- Proved from the in-file reduction `remainder_mean_of_character` (pages 485 to 487,
+  -- equations 25, 29 and 32) applied to the character estimate
+  -- `Good1122.leaf_character_of_split3`. That assembly is sorry-free, but its closure still
+  -- carries the open display-25 leaf `Good1122.leaf_good_short_variance`, so this leaf holds
+  -- CONDITIONALLY on that input and its axiom line names `sorryAx`.
+  obtain ⟨C, N₀, hC, hN₀, hb⟩ :=
+    remainder_mean_of_character F hF c hc
+      (Good1122.leaf_character_of_split3 F hF c hc) B A ε hB hA hε
+  exact ⟨C, N₀, hC, hN₀, fun N H hN hH _ => hb N H hN hH⟩
 
 /-- The exact existing prime mean target from the three smaller leaves.
 CONDITIONAL ON weighted mean, leading term and character remainder leaves. -/

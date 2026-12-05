@@ -23,7 +23,7 @@ divisor bound tau(u)^c as tau(u)^κ for a natural number κ.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_lemma34_first_sum
+import LeanLab.KumchevLiu2007.Eq33RouteD
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
