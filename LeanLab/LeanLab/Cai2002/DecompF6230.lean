@@ -49,7 +49,12 @@ theorem leaf6230_weighted_upper_divisor_bound
             bjsF306 n (log D / log z)) +
       (∏ p ∈ LeanLab.ChenExplicit.primesBelowIn P z, (1 - g p)) *
         (ε * C₁ * exp 2 * LeanLab.ChenExplicit.hSieve (log D / log z)) := by
-  sorry
+  obtain ⟨F', f', hF', -, -⟩ := leaf306_series_solve8
+  have hid := leaf6230_rosser_upper_identity P hP z g hg D
+  rw [hid]
+  have h := leaf306_F3475_error_budget F' f' hF' k C₁ C₂ hrow ε hε hεk
+    P hP z hz g hg hgp K hK1 hKε h29 D hD
+  linarith
 
 /-- The finite odd Rosser error budget, assembled from the exact Rosser identity and the
 weighted upper divisor-sum comparison. -/
