@@ -70,7 +70,62 @@ theorem leaf_complement_split_F6237 (B T : ℝ) (r : ℕ) [NeZero r]
         (mult χ ρ : ℂ) * mellinR Ψ ρ) +
       (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ ρ.re ≤ -B ∧ |ρ.im| ≤ T},
         (mult χ ρ : ℂ) * mellinR Ψ ρ) := by
-  sorry
+  classical
+  /- Work on the zero subtype with the pointwise indicators of the window complement,
+  the high zeros and the left zeros; the complement is their disjoint union. -/
+  let Z := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0}
+  let f : Z → ℂ := fun z => (mult χ (z : ℂ) : ℂ) * mellinR Ψ (z : ℂ)
+  let S : Set Z := {z | -B < (z : ℂ).re ∧ |(z : ℂ).im| ≤ T}
+  let H : Set Z := {z | T < |(z : ℂ).im|}
+  let L : Set Z := {z | (z : ℂ).re ≤ -B ∧ |(z : ℂ).im| ≤ T}
+  have hf : Summable f := hs
+  have hind : ∀ z : Z, Sᶜ.indicator f z = H.indicator f z + L.indicator f z := by
+    intro z
+    simp only [Set.indicator_apply, Set.mem_compl_iff, Set.mem_ofPred_eq, S, H, L]
+    by_cases h1 : -B < (z : ℂ).re
+    · by_cases h2 : |(z : ℂ).im| ≤ T
+      · have hH : ¬ T < |(z : ℂ).im| := not_lt.mpr h2
+        simp [h1, h2, hH]
+      · have hH : T < |(z : ℂ).im| := lt_of_not_ge h2
+        simp [h1, h2, hH]
+    · have h1' : (z : ℂ).re ≤ -B := le_of_not_gt h1
+      by_cases h2 : |(z : ℂ).im| ≤ T
+      · have hH : ¬ T < |(z : ℂ).im| := not_lt.mpr h2
+        simp [h1, h2, hH, h1']
+      · have hH : T < |(z : ℂ).im| := lt_of_not_ge h2
+        simp [h1, h2, hH]
+  have key : (∑' z : Z, Sᶜ.indicator f z) =
+      (∑' z : Z, H.indicator f z) + (∑' z : Z, L.indicator f z) := by
+    have hfun : (fun z : Z => H.indicator f z + L.indicator f z)
+        = fun z : Z => Sᶜ.indicator f z := funext fun z => (hind z).symm
+    rw [← hfun]
+    exact (hf.indicator H).tsum_add (hf.indicator L)
+  have eA : (∑' z : Z, Sᶜ.indicator f z) =
+      ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ ¬ (-B < ρ.re ∧ |ρ.im| ≤ T)},
+        (mult χ ρ : ℂ) * mellinR Ψ ρ := by
+    rw [← tsum_subtype Sᶜ f]
+    exact (Equiv.subtypeSubtypeEquivSubtypeInter
+      (p := fun ρ : ℂ => DirichletCharacter.LFunction χ ρ = 0)
+      (q := fun ρ : ℂ => ¬ (-B < ρ.re ∧ |ρ.im| ≤ T))).tsum_eq
+      (fun ρ => (mult χ (ρ : ℂ) : ℂ) * mellinR Ψ (ρ : ℂ))
+  have eB : (∑' z : Z, H.indicator f z) =
+      ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ |ρ.im| > T},
+        (mult χ ρ : ℂ) * mellinR Ψ ρ := by
+    rw [← tsum_subtype H f]
+    exact (Equiv.subtypeSubtypeEquivSubtypeInter
+      (p := fun ρ : ℂ => DirichletCharacter.LFunction χ ρ = 0)
+      (q := fun ρ : ℂ => T < |ρ.im|)).tsum_eq
+      (fun ρ => (mult χ (ρ : ℂ) : ℂ) * mellinR Ψ (ρ : ℂ))
+  have eC : (∑' z : Z, L.indicator f z) =
+      ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ ρ.re ≤ -B ∧ |ρ.im| ≤ T},
+        (mult χ ρ : ℂ) * mellinR Ψ ρ := by
+    rw [← tsum_subtype L f]
+    exact (Equiv.subtypeSubtypeEquivSubtypeInter
+      (p := fun ρ : ℂ => DirichletCharacter.LFunction χ ρ = 0)
+      (q := fun ρ : ℂ => ρ.re ≤ -B ∧ |ρ.im| ≤ T)).tsum_eq
+      (fun ρ => (mult χ (ρ : ℂ) : ℂ) * mellinR Ψ (ρ : ℂ))
+  rw [eA, eB, eC] at key
+  exact key
 
 /-- LEAF. The high-zero tail bound. Step: the tsum of `mult chi rho * mellinR Psi rho`
 over the zeros with `|im rho| > T` has norm at most a constant (depending only on
