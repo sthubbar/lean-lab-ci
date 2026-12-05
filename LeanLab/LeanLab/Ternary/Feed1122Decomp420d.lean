@@ -60,24 +60,6 @@ theorem one_sub_edgeCutoff_mem_Icc (ε θ x t : ℝ) :
   ⟨sub_nonneg.mpr (edgeCutoff_le_one ε θ x t),
     sub_le_self _ (edgeCutoff_nonneg ε θ x t)⟩
 
-/-- LEAF: MMS page 12 second paragraph, the smoothed display obtained from
-Proposition 5.1 of page 11 with d equal to W, together with the two cases q at least
-log to the 5A and q below it, applied before unsmoothing. Class HARD for Codex.
-Proposition 5.1 itself is proved in sections 5.1 to 5.3, pages 13 to 27.
-The normalized long mean on the right is the paper ratio of the g1 weighted sum to
-the zero Fourier coefficient of g1, multiplied by log x, so no limit is taken here. -/
-theorem smoothed_fourier_reference (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1)
-    (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1) :
-    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      ∀ c : ℕ, Nat.Coprime c (wheel x) → ∀ γ : ℝ,
-        ‖∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
-            ((Task361.harmanMajorant x n * edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ) -
-          ((Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient) : ℝ) : ℂ) *
-          ∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
-            ((edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ ≤
-          η * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
-
 /-- LEAF: MMS page 12 second paragraph, the simple sieve upper bound showing that
 the two edge pieces of length eps x to the theta contribute
 O of eps x to the theta over phi W log x, uniformly in eps. Class MEDIUM for Open Math OS.
@@ -240,73 +222,6 @@ theorem unsmoothing_norm_bound {s : Finset ℕ} (ρp g : ℕ → ℝ) (f : ℕ �
       linarith [norm_add_le
         (∑ n ∈ s, ((ρp n * g n : ℝ) : ℂ) * f n - (m : ℂ) * ∑ n ∈ s, ((g n : ℝ) : ℂ) * f n)
         (∑ n ∈ s, ((ρp n * (1 - g n) : ℝ) : ℂ) * f n)]
-
-/-- The exact statement of harman_fourier_reference_input from the page 12 leaves.
-MMS page 11 Proposition 5.1 and page 12 unsmoothing displays.
-CONDITIONAL ON smoothed_fourier_reference, edge_sieve_upper, edge_count_bound,
-Task571.roughReferenceMean_limit and Task571.correctionReferenceMean_limit. -/
-theorem harman_fourier_reference_input_of_leaves (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
-    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      Hyp1 θ x (Task379.referenceMean x) η (Task361.harmanMajorant x) := by
-  intro η hη
-  obtain ⟨C, hC, hE⟩ := edge_sieve_upper θ hθ hθ1
-  obtain ⟨M, hM, XM, hXM⟩ := referenceMean_eventually_bounded
-  set ε : ℝ := min (1 / 2) (η / (3 * (C + 8 * M + 1))) with hεdef
-  have hden : 0 < 3 * (C + 8 * M + 1) := by positivity
-  have hε : 0 < ε := lt_min (by norm_num) (div_pos hη hden)
-  have hε1 : ε < 1 := (min_le_left _ _).trans_lt (by norm_num)
-  have hεη : ε * (3 * (C + 8 * M + 1)) ≤ η :=
-    (le_div_iff₀ hden).mp (min_le_right _ _)
-  obtain ⟨X₁, hX₁⟩ := smoothed_fourier_reference θ hθ hθ1 ε hε hε1 (η / 3) (by linarith)
-  obtain ⟨X₂, hX₂⟩ := hE ε hε hε1
-  obtain ⟨X₃, hX₃⟩ := edge_count_bound θ (by linarith) ε hε hε1
-  refine ⟨max (max X₁ X₂) (max X₃ (max XM 2)), fun x hx => ?_⟩
-  have hx₁ : X₁ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
-  have hx₂ : X₂ ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
-  have hx₃ : X₃ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hx
-  have hxM : XM ≤ x := le_trans (le_trans (le_trans (le_max_left _ _) (le_max_right _ _))
-    (le_max_right _ _)) hx
-  have hx2 : (2 : ℝ) ≤ x := le_trans (le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
-    (le_max_right _ _)) hx
-  intro c hc γ
-  have hφ : (0 : ℝ) < (wheel x).totient := by
-    exact_mod_cast Nat.totient_pos.mpr (wheel_pos x)
-  have hL : 0 < Real.log x := Real.log_pos (by linarith)
-  have hD : 0 < ((wheel x).totient : ℝ) * Real.log x := mul_pos hφ hL
-  have hW : (0 : ℝ) < wheel x := by exact_mod_cast wheel_pos x
-  have hxθ : 0 < x ^ θ := Real.rpow_pos_of_pos (by linarith) _
-  have hmain := unsmoothing_norm_bound
-    (s := (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]))
-    (Task361.harmanMajorant x) (fun n => edgeCutoff ε θ x n) (fun n => e (n * γ))
-    (Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient))
-    (fun n _ => Task361.harmanMajorant_nonneg x n) (fun n _ => edgeCutoff_nonneg _ _ _ _)
-    (fun n _ => edgeCutoff_le_one _ _ _ _) (fun n _ => norm_e _)
-  have h1 := hX₁ x hx₁ c hc γ
-  have h2 := hX₂ x hx₂ c hc
-  have h3 := hX₃ x hx₃ c γ
-  have hm := hXM x hxM
-  set N := ‖∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
-          ((1 - edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ with hN
-  have hmabs : |Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient)| * N =
-      |Task379.referenceMean x| * ((wheel x : ℝ) * N) /
-        (((wheel x).totient : ℝ) * Real.log x) := by
-    rw [abs_mul, abs_div, abs_div, abs_of_pos hL, abs_of_pos hW, abs_of_pos hφ]
-    field_simp
-  have h3' : |Task379.referenceMean x| * ((wheel x : ℝ) * N) ≤ M * (8 * ε * x ^ θ) :=
-    mul_le_mul hm h3 (by positivity) hM
-  have hfin : η / 3 * x ^ θ + C * ε * x ^ θ + M * (8 * ε * x ^ θ) ≤ η * x ^ θ := by
-    have : C * ε + 8 * M * ε ≤ 2 * η / 3 := by nlinarith
-    nlinarith
-  calc
-    _ ≤ _ := hmain
-    _ ≤ η / 3 * x ^ θ / (((wheel x).totient : ℝ) * Real.log x) +
-          C * ε * x ^ θ / (((wheel x).totient : ℝ) * Real.log x) +
-          M * (8 * ε * x ^ θ) / (((wheel x).totient : ℝ) * Real.log x) := by
-      rw [hmabs]
-      gcongr
-    _ = (η / 3 * x ^ θ + C * ε * x ^ θ + M * (8 * ε * x ^ θ)) /
-          (((wheel x).totient : ℝ) * Real.log x) := by ring
-    _ ≤ η * x ^ θ / (((wheel x).totient : ℝ) * Real.log x) := by gcongr
 
 /-! Pass 3 split of smoothed_fourier_reference, MMS pages 11 to 13 and 25. -/
 
@@ -577,5 +492,89 @@ theorem smoothed_fourier_reference_of_leaves (θ : ℝ) (hθ : 11 / 20 < θ) (h�
     have a4 := h₄ x hx₄ c hc γ q hq0 hsmall
     rw [← hsum]
     exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add a3 a4)
+
+/-- LEAF: MMS page 12 second paragraph, the smoothed display obtained from
+Proposition 5.1 of page 11 with d equal to W, together with the two cases q at least
+log to the 5A and q below it, applied before unsmoothing. Class HARD for Codex.
+Proposition 5.1 itself is proved in sections 5.1 to 5.3, pages 13 to 27.
+The normalized long mean on the right is the paper ratio of the g1 weighted sum to
+the zero Fourier coefficient of g1, multiplied by log x, so no limit is taken here. -/
+theorem smoothed_fourier_reference (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1)
+    (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1) :
+    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      ∀ c : ℕ, Nat.Coprime c (wheel x) → ∀ γ : ℝ,
+        ‖∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            ((Task361.harmanMajorant x n * edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ) -
+          ((Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient) : ℝ) : ℂ) *
+          ∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            ((edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ ≤
+          η * x ^ θ / ((wheel x).totient * Real.log x) := smoothed_fourier_reference_of_leaves θ hθ hθ1 ε hε hε1
+
+/-- The exact statement of harman_fourier_reference_input from the page 12 leaves.
+MMS page 11 Proposition 5.1 and page 12 unsmoothing displays.
+CONDITIONAL ON smoothed_fourier_reference, edge_sieve_upper, edge_count_bound,
+Task571.roughReferenceMean_limit and Task571.correctionReferenceMean_limit. -/
+theorem harman_fourier_reference_input_of_leaves (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
+    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      Hyp1 θ x (Task379.referenceMean x) η (Task361.harmanMajorant x) := by
+  intro η hη
+  obtain ⟨C, hC, hE⟩ := edge_sieve_upper θ hθ hθ1
+  obtain ⟨M, hM, XM, hXM⟩ := referenceMean_eventually_bounded
+  set ε : ℝ := min (1 / 2) (η / (3 * (C + 8 * M + 1))) with hεdef
+  have hden : 0 < 3 * (C + 8 * M + 1) := by positivity
+  have hε : 0 < ε := lt_min (by norm_num) (div_pos hη hden)
+  have hε1 : ε < 1 := (min_le_left _ _).trans_lt (by norm_num)
+  have hεη : ε * (3 * (C + 8 * M + 1)) ≤ η :=
+    (le_div_iff₀ hden).mp (min_le_right _ _)
+  obtain ⟨X₁, hX₁⟩ := smoothed_fourier_reference θ hθ hθ1 ε hε hε1 (η / 3) (by linarith)
+  obtain ⟨X₂, hX₂⟩ := hE ε hε hε1
+  obtain ⟨X₃, hX₃⟩ := edge_count_bound θ (by linarith) ε hε hε1
+  refine ⟨max (max X₁ X₂) (max X₃ (max XM 2)), fun x hx => ?_⟩
+  have hx₁ : X₁ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hx₂ : X₂ ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx₃ : X₃ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hx
+  have hxM : XM ≤ x := le_trans (le_trans (le_trans (le_max_left _ _) (le_max_right _ _))
+    (le_max_right _ _)) hx
+  have hx2 : (2 : ℝ) ≤ x := le_trans (le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
+    (le_max_right _ _)) hx
+  intro c hc γ
+  have hφ : (0 : ℝ) < (wheel x).totient := by
+    exact_mod_cast Nat.totient_pos.mpr (wheel_pos x)
+  have hL : 0 < Real.log x := Real.log_pos (by linarith)
+  have hD : 0 < ((wheel x).totient : ℝ) * Real.log x := mul_pos hφ hL
+  have hW : (0 : ℝ) < wheel x := by exact_mod_cast wheel_pos x
+  have hxθ : 0 < x ^ θ := Real.rpow_pos_of_pos (by linarith) _
+  have hmain := unsmoothing_norm_bound
+    (s := (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]))
+    (Task361.harmanMajorant x) (fun n => edgeCutoff ε θ x n) (fun n => e (n * γ))
+    (Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient))
+    (fun n _ => Task361.harmanMajorant_nonneg x n) (fun n _ => edgeCutoff_nonneg _ _ _ _)
+    (fun n _ => edgeCutoff_le_one _ _ _ _) (fun n _ => norm_e _)
+  have h1 := hX₁ x hx₁ c hc γ
+  have h2 := hX₂ x hx₂ c hc
+  have h3 := hX₃ x hx₃ c γ
+  have hm := hXM x hxM
+  set N := ‖∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+          ((1 - edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ with hN
+  have hmabs : |Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient)| * N =
+      |Task379.referenceMean x| * ((wheel x : ℝ) * N) /
+        (((wheel x).totient : ℝ) * Real.log x) := by
+    rw [abs_mul, abs_div, abs_div, abs_of_pos hL, abs_of_pos hW, abs_of_pos hφ]
+    field_simp
+  have h3' : |Task379.referenceMean x| * ((wheel x : ℝ) * N) ≤ M * (8 * ε * x ^ θ) :=
+    mul_le_mul hm h3 (by positivity) hM
+  have hfin : η / 3 * x ^ θ + C * ε * x ^ θ + M * (8 * ε * x ^ θ) ≤ η * x ^ θ := by
+    have : C * ε + 8 * M * ε ≤ 2 * η / 3 := by nlinarith
+    nlinarith
+  calc
+    _ ≤ _ := hmain
+    _ ≤ η / 3 * x ^ θ / (((wheel x).totient : ℝ) * Real.log x) +
+          C * ε * x ^ θ / (((wheel x).totient : ℝ) * Real.log x) +
+          M * (8 * ε * x ^ θ) / (((wheel x).totient : ℝ) * Real.log x) := by
+      rw [hmabs]
+      gcongr
+    _ = (η / 3 * x ^ θ + C * ε * x ^ θ + M * (8 * ε * x ^ θ)) /
+          (((wheel x).totient : ℝ) * Real.log x) := by ring
+    _ ≤ η * x ^ θ / (((wheel x).totient : ℝ) * Real.log x) := by gcongr
 
 end LeanLab.Ternary.MMS.Task420
