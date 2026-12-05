@@ -44,7 +44,7 @@ lemma sum_union_le_aux {s t : Finset ℕ} {f : ℕ → ℝ} (hf : ∀ x, 0 ≤ f
   have : 0 ≤ ∑ x ∈ s ∩ t, f x := sum_nonneg (fun x _ => hf x)
   linarith
 
-/-- LEAF, class EASY. `n L² ≤ c e^{a L}` for `L ≥ L₀`, from a base `E₀ ≤ e^{a L₀}`; the proof of
+/-- PROVED. `n L² ≤ c e^{a L}` for `L ≥ L₀`, from a base `E₀ ≤ e^{a L₀}`; the proof of
 `DudekFrom1e9.cnt_le'` with the base `20.7` replaced by `L₀`. -/
 lemma cnt_le_base (n : ℕ) {a c L L₀ E₀ : ℝ} (ha : 0 < a) (hc : 0 ≤ c) (hL : L₀ ≤ L)
     (hE : E₀ ≤ exp (a * L₀)) (hE0 : 0 ≤ E₀)
@@ -68,7 +68,7 @@ lemma cnt_le_base (n : ℕ) {a c L L₀ E₀ : ℝ} (ha : 0 < a) (hc : 0 ≤ c) 
     _ = c * (E₀ * (1 + a * s + (a * s) ^ 2 / 2)) := by ring
     _ ≤ c * exp (a * L) := mul_le_mul_of_nonneg_left hexp hc
 
-/-- LEAF, class EASY. **Trivial count.** For a prime `r ≥ 5` the set `D N a r` lies in one class mod
+/-- PROVED. **Trivial count.** For a prime `r ≥ 5` the set `D N a r` lies in one class mod
 `12r²` inside `[1, N]`, so it has at most `N/12r² + 1` elements: `p ↦ p / 12r²` is injective on it. -/
 theorem D_card_triv {N a r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
     ((D N a r).card : ℝ) ≤ (N : ℝ) / (12 * (r : ℝ) ^ 2) + 1 := by
@@ -101,7 +101,7 @@ theorem D_card_triv {N a r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
   push_cast at hd
   linarith
 
-/-- LEAF, class EASY. **Counting step, modulus `12r²` throughout.** For a class `a` as in
+/-- PROVED. **Counting step, modulus `12r²` throughout.** For a class `a` as in
 `exists_class12`, if no prime `p < N` has `N - p` square-free, every prime `p ≤ N` with
 `p ≡ a mod 12` has `r² ∣ N - p` for a prime `5 ≤ r ≤ √N`, since `N - p` is `2 mod 4`, prime to
 `3` and positive. -/
@@ -708,8 +708,9 @@ theorem grp_511_2047 (N a : ℕ) (hN : (10 ^ 9 : ℝ) ≤ N) :
     nlinarith
   linarith
 
+set_option exponentiation.threshold 1000 in
 set_option maxHeartbeats 4000000 in
-/-- LEAF, class MEDIUM. **The primes `2047 < r ≤ Q`, `Q = 80⌈log N⌉`.** Such an `r` exists only when
+/-- PROVED. **The primes `2047 < r ≤ Q`, `Q = 80⌈log N⌉`.** Such an `r` exists only when
 `⌈log N⌉ ≥ 26`, so `L = log N > 25`. Then `log 12Q² ≤ 17.7814 + (L - 25)/13` and
 `λ = L - log 12Q² ≥ 7.2186`, `L ≤ 3.47 λ`; Brun-Titchmarsh `D_card_le` at `θ = 237/1000`,
 `F ≤ 1.049`, the weight `Σ 1/4r(r - 1) ≤ 1/8188` and the count `#T ≤ 84 L` with
@@ -717,20 +718,244 @@ set_option maxHeartbeats 4000000 in
 theorem grpQ (N a : ℕ) (hN : (10 ^ 9 : ℝ) ≤ N) (T : Finset ℕ)
     (hT : ∀ r ∈ T, r.Prime ∧ 2047 < r ∧ r ≤ 80 * ⌈Real.log N⌉₊) :
     (∑ r ∈ T, ((D N a r).card : ℝ)) * Real.log N ≤ 0.0022 * N := by
-  sorry
+  have hNpos : (0 : ℝ) < N := by linarith
+  rcases T.eq_empty_or_nonempty with hTe | ⟨r₀, hr₀⟩
+  · rw [hTe, sum_empty, zero_mul]; positivity
+  set L := Real.log N with hLdef
+  have hL : 20.7 ≤ L := log_ge_207 hN
+  have hLpos : 0 < L := by linarith
+  have hexpL : exp L = N := Real.exp_log hNpos
+  have hc26 : 26 ≤ ⌈L⌉₊ := by have := (hT r₀ hr₀).2; omega
+  have hceil2 : (⌈L⌉₊ : ℝ) < L + 1 := Nat.ceil_lt_add_one hLpos.le
+  have hc26' : (26 : ℝ) ≤ ⌈L⌉₊ := by exact_mod_cast hc26
+  have hL25 : 25 ≤ L := by linarith
+  have hQhi : ((80 * ⌈L⌉₊ : ℕ) : ℝ) ≤ 80 * (L + 1) := by push_cast; linarith
+  have hQlo : (2080 : ℝ) ≤ ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by push_cast; linarith
+  have hQpos : (0 : ℝ) < ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by linarith
+  have hNbig : 153600 * (L + 1) ^ 2 ≤ (N : ℝ) := by
+    have hq := Real.quadratic_le_exp_of_nonneg (x := L - 20) (by linarith)
+    have he : exp L = exp ((20 : ℕ) : ℝ) * exp (L - 20) := by
+      rw [← Real.exp_add]; push_cast; ring_nf
+    have h20 : (4.8e8 : ℝ) ≤ exp ((20 : ℕ) : ℝ) := le_trans (by norm_num) (exp_nat_ge 20)
+    rw [← hexpL, he]
+    have := mul_le_mul h20 hq (by nlinarith) (exp_pos _).le
+    calc 153600 * (L + 1) ^ 2 = 153600 * ((L - 20) ^ 2 + 42 * (L - 20) + 441) := by ring
+      _ ≤ 4.8e8 * (1 + (L - 20) + (L - 20) ^ 2 / 2) := by nlinarith [sq_nonneg (L - 20)]
+      _ ≤ _ := this
+  have hlog12 : Real.log 12 ≤ 2.4858 := by
+    have := log_le_pow2 12 (by norm_num) 29 104 (by norm_num) (by norm_num)
+    linarith [show (104 : ℝ) / 29 * 0.6931471808 ≤ 2.4858 by norm_num]
+  have hlog2080 : Real.log 2080 ≤ 7.6478 := by
+    have := log_le_pow2 2080 (by norm_num) 30 331 (by norm_num) (by norm_num)
+    linarith [show (331 : ℝ) / 30 * 0.6931471808 ≤ 7.6478 by norm_num]
+  have hlogQ : Real.log ((80 * ⌈L⌉₊ : ℕ) : ℝ) ≤ 7.6478 + (L - 25) / 26 := by
+    have h1 := Real.log_le_sub_one_of_pos (x := ((80 * ⌈L⌉₊ : ℕ) : ℝ) / 2080) (by positivity)
+    rw [Real.log_div hQpos.ne' (by norm_num)] at h1
+    have : ((80 * ⌈L⌉₊ : ℕ) : ℝ) / 2080 ≤ 80 * (L + 1) / 2080 :=
+      div_le_div_of_nonneg_right hQhi (by norm_num)
+    linarith
+  set lamQ : ℝ := L - (2.4858 + 2 * (7.6478 + (L - 25) / 26)) with hlamQ
+  have hlam0 : 7.2186 ≤ lamQ := by rw [hlamQ]; linarith
+  have hlampos : 0 < lamQ := by linarith
+  have hkL : L ≤ 3.47 * lamQ := by rw [hlamQ]; linarith
+  have hF : 1 + 2 * exp (-lamQ) + 2 * exp (-((1 - 2 * (237/1000 : ℝ)) * lamQ)) ≤ 1.049 := by
+    have e1 := exp_neg_le2 7 (x := lamQ) (y₀ := 7.2186) (by norm_num) hlam0
+    have e2 := exp_neg_le2 3 (x := (1 - 2 * (237/1000 : ℝ)) * lamQ)
+      (y₀ := (1 - 2 * (237/1000 : ℝ)) * 7.2186) (by norm_num) (by nlinarith)
+    have : 1 + 2 * (1 / ((2.7182818283 : ℝ) ^ 7 * (1 + (7.2186 - (7 : ℕ)) +
+        (7.2186 - (7 : ℕ)) ^ 2 / 2))) +
+      2 * (1 / ((2.7182818283 : ℝ) ^ 3 * (1 + ((1 - 2 * (237/1000 : ℝ)) * 7.2186 - (3 : ℕ)) +
+        ((1 - 2 * (237/1000 : ℝ)) * 7.2186 - (3 : ℕ)) ^ 2 / 2))) ≤ 1.049 := by norm_num
+    linarith
+  have hper : ∀ r ∈ T, ((D N a r).card : ℝ) ≤ (N : ℝ) ^ (237/1000 : ℝ) +
+      1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 / lamQ * (1 / (4 * (r : ℝ) * ((r : ℝ) - 1))) := by
+    intro r hr
+    obtain ⟨hp, h2047, hrQ⟩ := hT r hr
+    have h5 : 5 ≤ r := by omega
+    have hrR : (2047 : ℝ) < r := by exact_mod_cast h2047
+    have hrQR : (r : ℝ) ≤ ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by exact_mod_cast hrQ
+    have h2 : 24 * r ^ 2 ≤ N := by
+      have : (24 : ℝ) * (r : ℝ) ^ 2 ≤ N := by
+        have h0 : (0 : ℝ) ≤ r := by positivity
+        have : (r : ℝ) ^ 2 ≤ (80 * (L + 1)) ^ 2 := pow_le_pow_left₀ h0 (hrQR.trans hQhi) 2
+        nlinarith
+      exact_mod_cast this
+    have hk0 : (0 : ℝ) < ((12 * r ^ 2 : ℕ) : ℝ) := by positivity
+    have hr0 : (0 : ℝ) < r := by linarith
+    have hlt : lamQ ≤ Real.log ((N : ℝ) / ((12 * r ^ 2 : ℕ) : ℝ)) := by
+      rw [Real.log_div hNpos.ne' hk0.ne']
+      have e : Real.log ((12 * r ^ 2 : ℕ) : ℝ) = Real.log 12 + 2 * Real.log r := by
+        push_cast
+        rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]; push_cast; ring
+      have hlr : Real.log r ≤ Real.log ((80 * ⌈L⌉₊ : ℕ) : ℝ) := Real.log_le_log hr0 hrQR
+      rw [e, hlamQ]; linarith
+    have hc := D_card_le (a := a) hp h5 h2 (θ := 237/1000) (by norm_num) (by norm_num) hlampos hlt
+    have hrr : (0 : ℝ) < 4 * (r : ℝ) * ((r : ℝ) - 1) := by nlinarith
+    calc ((D N a r).card : ℝ) ≤ _ := hc
+      _ ≤ (N : ℝ) ^ (237/1000 : ℝ) + 1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 /
+            (lamQ * (4 * (r : ℝ) * ((r : ℝ) - 1))) := by gcongr
+      _ = _ := by field_simp
+  have hw : ∑ r ∈ T, (1 : ℝ) / (4 * (r : ℝ) * ((r : ℝ) - 1)) ≤ 1 / 8188 := by
+    have hsub : T ⊆ Ioc 2047 (80 * ⌈L⌉₊) := fun r hr => by
+      have := hT r hr; rw [mem_Ioc]; exact ⟨this.2.1, this.2.2⟩
+    have he : ∑ r ∈ T, (1 : ℝ) / (4 * (r : ℝ) * ((r : ℝ) - 1)) =
+        1 / 4 * ∑ r ∈ T, (1 : ℝ) / ((r : ℝ) * ((r : ℝ) - 1)) := by
+      rw [mul_sum]; refine sum_congr rfl (fun r _ => ?_)
+      rw [div_mul_div_comm, one_mul, mul_assoc]
+    have h1 : ∑ r ∈ T, (1 : ℝ) / ((r : ℝ) * ((r : ℝ) - 1)) ≤
+        ∑ r ∈ Ioc 2047 (80 * ⌈L⌉₊), (1 : ℝ) / ((r : ℝ) * ((r : ℝ) - 1)) := by
+      apply sum_le_sum_of_subset_of_nonneg hsub
+      intro r hr _
+      rw [mem_Ioc] at hr
+      have : (2 : ℝ) ≤ r := by exact_mod_cast (show 2 ≤ r by omega)
+      have : (0 : ℝ) < (r : ℝ) * ((r : ℝ) - 1) := by nlinarith
+      positivity
+    have h2 := sum_Ioc_inv_mul_pred_le (a := 2047) (by norm_num) (80 * ⌈L⌉₊)
+    push_cast at h2
+    rw [he]; linarith
+  have hS : ∑ r ∈ T, ((D N a r).card : ℝ) ≤ T.card * (N : ℝ) ^ (237/1000 : ℝ) +
+      1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 / lamQ * (1 / 8188) := by
+    calc ∑ r ∈ T, ((D N a r).card : ℝ) ≤ ∑ r ∈ T, ((N : ℝ) ^ (237/1000 : ℝ) +
+          1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 / lamQ *
+            (1 / (4 * (r : ℝ) * ((r : ℝ) - 1)))) := sum_le_sum hper
+      _ = T.card * (N : ℝ) ^ (237/1000 : ℝ) + 1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 / lamQ *
+          ∑ r ∈ T, (1 : ℝ) / (4 * (r : ℝ) * ((r : ℝ) - 1)) := by
+        rw [sum_add_distrib, sum_const, nsmul_eq_mul, mul_sum]
+      _ ≤ _ := by gcongr
+  have hcardT : (T.card : ℝ) ≤ 84 * L := by
+    have h1 : T.card ≤ 80 * ⌈L⌉₊ := by
+      calc T.card ≤ (Ioc 0 (80 * ⌈L⌉₊)).card := card_le_card (fun r hr => by
+            have := hT r hr; rw [mem_Ioc]; exact ⟨by omega, this.2.2⟩)
+        _ = 80 * ⌈L⌉₊ := by simp
+    have : (T.card : ℝ) ≤ ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by exact_mod_cast h1
+    linarith
+  have hcnt := cnt_le_base 84 (a := 1 - 237/1000) (c := 0.000273) (L₀ := 25) (E₀ := 192370454)
+    (by norm_num) (by norm_num) hL25
+    (le_trans (by norm_num) (exp_ge_q 19 (y := (1 - 237/1000) * 25) (by norm_num)))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  push_cast at hcnt
+  have hNθ : (N : ℝ) ^ (237/1000 : ℝ) = exp (L * (237/1000)) := by
+    rw [Real.rpow_def_of_pos hNpos]
+  have hC : (T.card : ℝ) * (N : ℝ) ^ (237/1000 : ℝ) * L ≤ 0.000273 * N := by
+    rw [hNθ]
+    have hE := exp_pos (L * (237/1000))
+    calc (T.card : ℝ) * exp (L * (237/1000)) * L = ((T.card : ℝ) * L) * exp (L * (237/1000)) := by
+          ring
+      _ ≤ (84 * L ^ 2) * exp (L * (237/1000)) := by
+          apply mul_le_mul_of_nonneg_right _ hE.le; nlinarith
+      _ ≤ 0.000273 * exp ((1 - 237/1000) * L) * exp (L * (237/1000)) :=
+          mul_le_mul_of_nonneg_right hcnt hE.le
+      _ = 0.000273 * N := by
+          rw [mul_assoc, ← Real.exp_add, show (1 - 237/1000) * L + L * (237/1000) = L by ring,
+            hexpL]
+  have hSL := mul_le_mul_of_nonneg_right hS hLpos.le
+  rw [add_mul] at hSL
+  have hq : L / lamQ ≤ 3.47 := by rw [div_le_iff₀ hlampos]; linarith
+  have hB : 0 ≤ 1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 * (1 / 8188) := by positivity
+  have hM : 1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 / lamQ * (1 / 8188) * L ≤
+      1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 * (1 / 8188) * 3.47 := by
+    calc _ = (1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 * (1 / 8188)) * (L / lamQ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hq hB
+  have hfin : 1 / (237/1000 : ℝ) * (N : ℝ) * 1.049 * (1 / 8188) * 3.47 ≤
+      (0.0022 - 0.000273) * N := by
+    have : 1 / (237/1000 : ℝ) * 1.049 * (1 / 8188) * 3.47 ≤ 0.0022 - 0.000273 := by norm_num
+    nlinarith
+  linarith
 
+set_option exponentiation.threshold 1000 in
 set_option maxHeartbeats 4000000 in
-/-- LEAF, class MEDIUM. **The tail `Q < r ≤ √N`, `Q = 80⌈log N⌉`.** By `D_card_triv` each set has at
+/-- PROVED. **The tail `Q < r ≤ √N`, `Q = 80⌈log N⌉`.** By `D_card_triv` each set has at
 most `N/12r² + 1 ≤ N/12r(r - 1) + 1` elements, so the sum is at most `N/12Q + s` with
 `s = ⌊√N⌋`. Then `N L/12Q ≤ N/960`, and `L ≤ 2 log(s + 1) ≤ 0.0007 s` for `s ≥ 31622`, so
 `s L ≤ 0.0007 N`. -/
 theorem tail12 (N a : ℕ) (hN : (10 ^ 9 : ℝ) ≤ N) (T : Finset ℕ)
     (hT : ∀ r ∈ T, r.Prime ∧ 80 * ⌈Real.log N⌉₊ < r ∧ r ≤ Nat.sqrt N) :
     (∑ r ∈ T, ((D N a r).card : ℝ)) * Real.log N ≤ 0.00175 * N := by
-  sorry
+  have hNpos : (0 : ℝ) < N := by linarith
+  set L := Real.log N with hLdef
+  have hL : 20.7 ≤ L := log_ge_207 hN
+  have hLpos : 0 < L := by linarith
+  have hN9' : ((1000000000 : ℕ) : ℝ) ≤ N := by push_cast; linarith
+  have hN9 : 1000000000 ≤ N := by exact_mod_cast hN9'
+  have hQlo : 80 * L ≤ ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by push_cast; linarith [Nat.le_ceil L]
+  have hQ0 : (0 : ℝ) < ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by linarith
+  have hQ5 : 5 ≤ 80 * ⌈L⌉₊ := by
+    have : (5 : ℝ) ≤ ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by linarith
+    exact_mod_cast this
+  have hQ1 : 1 ≤ 80 * ⌈L⌉₊ := by omega
+  have hper : ∀ r ∈ T, ((D N a r).card : ℝ) ≤
+      (N : ℝ) / 12 * (1 / ((r : ℝ) * ((r : ℝ) - 1))) + 1 := by
+    intro r hr
+    obtain ⟨hp, hQr, -⟩ := hT r hr
+    have h5 : 5 ≤ r := by omega
+    have hc := D_card_triv (N := N) (a := a) hp h5
+    have hrR : (5 : ℝ) ≤ r := by exact_mod_cast h5
+    have : (N : ℝ) / (12 * (r : ℝ) ^ 2) ≤ (N : ℝ) / 12 * (1 / ((r : ℝ) * ((r : ℝ) - 1))) := by
+      rw [div_mul_div_comm, mul_one]
+      apply div_le_div_of_nonneg_left hNpos.le (by nlinarith) (by nlinarith)
+    linarith
+  have hsub : T ⊆ Ioc (80 * ⌈L⌉₊) (Nat.sqrt N) := fun r hr => by
+    have := hT r hr; rw [mem_Ioc]; exact ⟨this.2.1, this.2.2⟩
+  have hw : ∑ r ∈ T, (1 : ℝ) / ((r : ℝ) * ((r : ℝ) - 1)) ≤ 1 / ((80 * ⌈L⌉₊ : ℕ) : ℝ) := by
+    refine le_trans (sum_le_sum_of_subset_of_nonneg hsub ?_) (sum_Ioc_inv_mul_pred_le hQ1 _)
+    intro r hr _
+    rw [mem_Ioc] at hr
+    have : (2 : ℝ) ≤ r := by exact_mod_cast (show 2 ≤ r by omega)
+    have : (0 : ℝ) < (r : ℝ) * ((r : ℝ) - 1) := by nlinarith
+    positivity
+  have hcard : (T.card : ℝ) ≤ (Nat.sqrt N : ℝ) := by
+    have : T.card ≤ Nat.sqrt N := by
+      calc T.card ≤ (Ioc (80 * ⌈L⌉₊) (Nat.sqrt N)).card := card_le_card hsub
+        _ = Nat.sqrt N - 80 * ⌈L⌉₊ := Nat.card_Ioc _ _
+        _ ≤ Nat.sqrt N := Nat.sub_le _ _
+    exact_mod_cast this
+  have hS : ∑ r ∈ T, ((D N a r).card : ℝ) ≤
+      (N : ℝ) / 12 * (1 / ((80 * ⌈L⌉₊ : ℕ) : ℝ)) + (Nat.sqrt N : ℝ) := by
+    calc ∑ r ∈ T, ((D N a r).card : ℝ)
+        ≤ ∑ r ∈ T, ((N : ℝ) / 12 * (1 / ((r : ℝ) * ((r : ℝ) - 1))) + 1) := sum_le_sum hper
+      _ = (N : ℝ) / 12 * ∑ r ∈ T, (1 / ((r : ℝ) * ((r : ℝ) - 1))) + T.card := by
+          rw [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul, mul_one]
+      _ ≤ _ := by gcongr
+  have hP1 : (N : ℝ) / 12 * (1 / ((80 * ⌈L⌉₊ : ℕ) : ℝ)) * L ≤ (N : ℝ) / 960 := by
+    have : L / ((80 * ⌈L⌉₊ : ℕ) : ℝ) ≤ 1 / 80 := by rw [div_le_iff₀ hQ0]; linarith
+    calc (N : ℝ) / 12 * (1 / ((80 * ⌈L⌉₊ : ℕ) : ℝ)) * L
+        = (N : ℝ) / 12 * (L / ((80 * ⌈L⌉₊ : ℕ) : ℝ)) := by ring
+      _ ≤ (N : ℝ) / 12 * (1 / 80) := by gcongr
+      _ = (N : ℝ) / 960 := by ring
+  -- `s L ≤ 0.0007 N` with `s = ⌊√N⌋`
+  have hs1 : 31622 ≤ Nat.sqrt N := Nat.le_sqrt.mpr (by omega)
+  have hsN : Nat.sqrt N * Nat.sqrt N ≤ N := Nat.sqrt_le N
+  have hNs : N < (Nat.sqrt N + 1) * (Nat.sqrt N + 1) := Nat.lt_succ_sqrt N
+  have hs1R : (31622 : ℝ) ≤ (Nat.sqrt N : ℝ) := by exact_mod_cast hs1
+  have hsNR : (Nat.sqrt N : ℝ) * (Nat.sqrt N : ℝ) ≤ N := by exact_mod_cast hsN
+  have hNsR : (N : ℝ) < ((Nat.sqrt N : ℝ) + 1) ^ 2 := by
+    have : (N : ℝ) < (((Nat.sqrt N + 1) * (Nat.sqrt N + 1) : ℕ) : ℝ) := by exact_mod_cast hNs
+    push_cast at this; nlinarith
+  have hsp : (0 : ℝ) < (Nat.sqrt N : ℝ) + 1 := by linarith
+  have hLs : L ≤ 2 * Real.log ((Nat.sqrt N : ℝ) + 1) := by
+    have h := Real.log_le_log hNpos hNsR.le
+    rw [Real.log_pow] at h; push_cast at h
+    rw [hLdef]; exact h
+  have hlog31623 : Real.log 31623 ≤ 10.36256 := by
+    have := log_le_pow2 31623 (by norm_num) 20 299 (by norm_num) (by norm_num)
+    linarith [show (299 : ℝ) / 20 * 0.6931471808 ≤ 10.36256 by norm_num]
+  have hlogs : Real.log ((Nat.sqrt N : ℝ) + 1) ≤ 10.36256 + ((Nat.sqrt N : ℝ) + 1) / 31623 - 1 := by
+    have h1 := Real.log_le_sub_one_of_pos (x := ((Nat.sqrt N : ℝ) + 1) / 31623) (by positivity)
+    rw [Real.log_div hsp.ne' (by norm_num)] at h1
+    linarith
+  have hLs' : L ≤ 0.0007 * (Nat.sqrt N : ℝ) := by linarith
+  have hP2 : (Nat.sqrt N : ℝ) * L ≤ 0.0007 * N := by
+    have h0 : (0 : ℝ) ≤ (Nat.sqrt N : ℝ) := by positivity
+    calc (Nat.sqrt N : ℝ) * L ≤ (Nat.sqrt N : ℝ) * (0.0007 * (Nat.sqrt N : ℝ)) :=
+          mul_le_mul_of_nonneg_left hLs' h0
+      _ = 0.0007 * ((Nat.sqrt N : ℝ) * (Nat.sqrt N : ℝ)) := by ring
+      _ ≤ 0.0007 * N := by linarith
+  have hSL := mul_le_mul_of_nonneg_right hS hLpos.le
+  rw [add_mul] at hSL
+  linarith
 
 set_option maxHeartbeats 4000000 in
-/-- **The bad primes for `5 ≤ r ≤ √N`, from `10^9`.** PROVED from the group leaves: the twelve groups to
+/-- **The bad primes for `5 ≤ r ≤ √N`, from `10^9`.** PROVED: the twelve groups to
 `2047`, `grpQ` and `tail12` sum to `0.123435 ≤ 0.124`. -/
 theorem bad12_le (N a : ℕ) (hN : (10 ^ 9 : ℝ) ≤ N) :
     (∑ r ∈ (Icc 5 (Nat.sqrt N)).filter Nat.Prime, ((D N a r).card : ℝ)) * Real.log N ≤
