@@ -138,7 +138,16 @@ theorem group1_lower :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => groupSum 1 N (localization N ε) n <
         0.422726 * scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hε₀ hB
+  refine ⟨1, 2, ?_⟩
+  intro N hN
+  have hcard :
+      ((window N ε).filter (fun n => groupSum 1 N (localization N ε) n <
+        0.422726 * scale N (localization N ε) n)).card ≤ (window N ε).card :=
+    Finset.card_filter_le _ _
+  sorry
 
 /-- LEAF. Jia page 273, Lemma 25, supporting display 65 on page 286.
 Only the contribution of group 2 is bounded. The bound includes the sealed
