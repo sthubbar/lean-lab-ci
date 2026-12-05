@@ -30,7 +30,33 @@ theorem prop52_farey_arcs_le_circle (A : Finset ℕ) (a : ℕ → ℂ) (x δ Q�
             ∑ b ∈ (Finset.Icc 1 q).filter (fun b => Nat.Coprime b q),
               ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * ((b : ℝ) / q + α))‖ ^ 2) ≤
       ∫ α in Set.Ioc (0 : ℝ) 1, ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * α)‖ ^ 2 := by
-  sorry
+  -- The Farey-arc step is already proved in the imported module, in the form
+  -- `... <= Σ ‖a n‖ ^ 2`; the leaf asks for the same bound against the circle integral.
+  have hmain := prop52_farey_le_parseval A a x δ Q₀ hx hδ hQ₀ hsize
+  have hpars : (∫ α in Set.Ioc (0 : ℝ) 1,
+      ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * α)‖ ^ 2) = ∑ n ∈ A, ‖a n‖ ^ 2 := by
+    classical
+    set a' : ℕ → ℂ := fun n => if n ∈ A then a n else 0 with ha'
+    have hsupp : ∀ n ∉ A, a' n = 0 := fun n hn => by simp [ha', hn]
+    have hsum : Summable fun n => ‖a' n‖ :=
+      summable_of_ne_finset_zero (s := A) (fun n hn => by simp [hsupp n hn])
+    have hp := charSeries_parseval a' hsum
+    have hser : ∀ α : ℝ, LeanLab.Ternary.Task420.charSeries a' α =
+        ∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * α) := by
+      intro α
+      unfold LeanLab.Ternary.Task420.charSeries
+      rw [tsum_eq_sum (s := A) (fun n hn => by simp [hsupp n hn])]
+      exact Finset.sum_congr rfl (fun n hn => by simp [ha', hn])
+    have hrhs : ∑' n, ‖a' n‖ ^ 2 = ∑ n ∈ A, ‖a n‖ ^ 2 := by
+      rw [tsum_eq_sum (s := A) (fun n hn => by simp [hsupp n hn])]
+      exact Finset.sum_congr rfl (fun n hn => by simp [ha', hn])
+    have heq : (∫ α in Set.Ioc (0 : ℝ) 1,
+          ‖∑ n ∈ A, a n * LeanLab.Ternary.MMS.e ((n : ℝ) * α)‖ ^ 2)
+        = ∫ α in Set.Ioc (0 : ℝ) 1, ‖LeanLab.Ternary.Task420.charSeries a' α‖ ^ 2 := by
+      refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc (fun α _ => ?_)
+      exact congrArg (fun z => ‖z‖ ^ 2) (hser α).symm
+    rw [heq, hp, hrhs]
+  exact le_trans hmain (le_of_eq hpars.symm)
 
 /-- Finite Parseval on `(0, 1]` for a finite exponential sum, Helfgott 1312.7748v2 page 35,
 last display, `∫_{R/Z} |S(α)|² dα = Σ |a_n|²`. PROVED from the lab theorem
