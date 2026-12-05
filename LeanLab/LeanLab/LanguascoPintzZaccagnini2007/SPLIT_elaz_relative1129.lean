@@ -1,4 +1,7 @@
 import LeanLab.LanguascoPintzZaccagnini2007.ElazRelative1129
+import LeanLab.RieselVaughan1983.GaussImprim
+import LeanLab.Perelli1996.TotientRatio320
+import LeanLab.BhowmikGrimmelt2026.Decomp443a
 
 /-!
 S18 elaz_split, 2026-11-29. First split of `ElazTheorem10Relative1129` along the printed proof.
@@ -866,6 +869,1811 @@ private theorem cterm_one_summable1129 (n : ℕ) (hn : 1 ≤ n) :
   exact prod_primesBelow_le_exp1129 _ _
     (by positivity) (fun q => norm_nonneg _) (fun hp => cterm_one_prime_bound1129 n hn hp) N
 
+/-! ### Transplants for displays 1.20 and 1.21
+
+The five in-tree modules that prove `pintz_sing_bound758` and `pintz_sing_decay758` cannot be
+imported: their import closure runs through this file (`PintzGauss758` imports
+`SPLIT_elaz_sing_series1129`, which imports `SPLIT_elaz_sing_pole1129`, which imports this
+file). Their proofs are copied here verbatim as private helpers, with the definitions the lab
+rules forbid (`def residuePairCount758`) written out inline. The new imports are the
+Mathlib-only, fully proved modules `LeanLab.RieselVaughan1983.GaussImprim` (for `crt` and
+`changeLevel_apply_split`), `LeanLab.Perelli1996.TotientRatio320` (for `ratio_le_log`) and
+`LeanLab.BhowmikGrimmelt2026.Decomp443a` (for `cChi`, `tauConj` and the twisted-fiber bound).
+-/
+
+open DirichletCharacter
+open LeanLab.RieselVaughan1983.GaussImprim
+open LeanLab.BhowmikGrimmelt2026
+open LeanLab.ChenExplicit
+
+
+open Finset ZMod DirichletCharacter
+
+variable {q r : ℕ} [NeZero q]
+
+/-- A nonzero additive period of the character forces its primitive additive Gauss sum to zero. -/
+theorem gauss_zero_of_period (χ : DirichletCharacter ℂ q) {d : ZMod q} (hd : d ≠ 0)
+    (hperiod : ∀ a : ZMod q, χ (a + d) = χ a) :
+    gaussSum χ stdAddChar = 0 := by
+  have hs : (∑ a : ZMod q, χ (a + d) * stdAddChar (a + d)) =
+      ∑ a : ZMod q, χ a * stdAddChar a :=
+    Fintype.sum_equiv (Equiv.addRight d) _ _ (fun a => rfl)
+  have hmul : gaussSum χ stdAddChar * stdAddChar d = gaussSum χ stdAddChar := by
+    unfold gaussSum
+    rw [sum_mul]
+    calc (∑ a : ZMod q, χ a * stdAddChar a * stdAddChar d)
+        = ∑ a : ZMod q, χ (a + d) * stdAddChar (a + d) := by
+          apply sum_congr rfl
+          intro a _
+          rw [hperiod, AddChar.map_add_eq_mul]
+          ring
+      _ = _ := hs
+  have hne : stdAddChar d ≠ 1 := by
+    intro he
+    apply hd
+    apply injective_stdAddChar
+    simpa using he
+  have hz : gaussSum χ stdAddChar * (stdAddChar d - 1) = 0 := by
+    linear_combination hmul
+  exact (mul_eq_zero.mp hz).resolve_right (sub_ne_zero.mpr hne)
+
+omit [NeZero q] in
+/-- Nilpotent shifts do not change unit status. -/
+theorem isUnit_add_nilpotent (a : ZMod q) {d : ZMod q} (hd : IsNilpotent d) :
+    IsUnit (a + d) ↔ IsUnit a := by
+  constructor
+  · intro ha
+    have ht := hd.neg.isUnit_add_left_of_commute ha (Commute.all _ _)
+    simpa using ht
+  · intro ha
+    exact hd.isUnit_add_left_of_commute ha (Commute.all _ _)
+
+/-- A nilpotent shift that vanishes at the inducing level is a period of the induced character. -/
+theorem induced_period (hrq : r ∣ q) (χ : DirichletCharacter ℂ r) {d : ZMod q}
+    (hnil : IsNilpotent d) (hcast : ZMod.castHom hrq (ZMod r) d = 0) (a : ZMod q) :
+    changeLevel hrq χ (a + d) = changeLevel hrq χ a := by
+  by_cases ha : IsUnit a
+  · have had : IsUnit (a + d) := (isUnit_add_nilpotent a hnil).mpr ha
+    have h1 := changeLevel_eq_cast_of_dvd χ hrq ha.unit
+    have h2 := changeLevel_eq_cast_of_dvd χ hrq had.unit
+    rw [ha.unit_spec] at h1
+    rw [had.unit_spec] at h2
+    rw [h1, h2]
+    change χ (ZMod.castHom hrq (ZMod r) (a + d)) = χ (ZMod.castHom hrq (ZMod r) a)
+    rw [map_add, hcast, add_zero]
+  · have had : ¬ IsUnit (a + d) := fun h => ha ((isUnit_add_nilpotent a hnil).mp h)
+    rw [MulChar.map_nonunit _ ha, MulChar.map_nonunit _ had]
+
+/-- The induced Gauss sum vanishes in the presence of such a nonzero shift. -/
+theorem induced_gauss_zero (hrq : r ∣ q) (χ : DirichletCharacter ℂ r) {d : ZMod q}
+    (hd : d ≠ 0) (hnil : IsNilpotent d) (hcast : ZMod.castHom hrq (ZMod r) d = 0) :
+    gaussSum (changeLevel hrq χ) stdAddChar = 0 :=
+  gauss_zero_of_period _ hd (induced_period hrq χ hnil hcast)
+
+/-- A shared prime of the inducing level and quotient gives a vanishing Gauss sum. -/
+theorem induced_gauss_zero_of_shared_prime (hrq : r ∣ q) (χ : DirichletCharacter ℂ r)
+    {p k : ℕ} (hp : 1 < p) (hpr : p ∣ r) (hk : 0 < k) (hq : q = r * p * k) :
+    gaussSum (changeLevel hrq χ) stdAddChar = 0 := by
+  have hr0 : 0 < r := Nat.pos_of_dvd_of_pos hrq (NeZero.pos q)
+  have hd0 : 0 < r * k := Nat.mul_pos hr0 hk
+  have hdq : r * k < q := by rw [hq]; nlinarith
+  have hne : ((r * k : ℕ) : ZMod q) ≠ 0 := by
+    intro he
+    have hdiv := (ZMod.natCast_eq_zero_iff (r * k) q).mp he
+    have := Nat.le_of_dvd hd0 hdiv
+    omega
+  have hnil : IsNilpotent (((r * k : ℕ) : ZMod q)) := by
+    refine ⟨2, ?_⟩
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+    obtain ⟨t, ht⟩ := hpr
+    refine ⟨t * k, ?_⟩
+    rw [hq, ht]
+    ring
+  apply induced_gauss_zero hrq χ hne hnil
+  rw [map_natCast, ZMod.natCast_eq_zero_iff]
+  exact dvd_mul_right r k
+
+/-- No coprimality between the conductor and quotient is needed for the vanishing direction. -/
+theorem induced_gauss_zero_of_not_coprime (hrq : r ∣ q) (χ : DirichletCharacter ℂ r)
+    (hcop : ¬ r.Coprime (q / r)) :
+    gaussSum (changeLevel hrq χ) stdAddChar = 0 := by
+  obtain ⟨p, hp, hpr, hpm⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+  obtain ⟨k, hk⟩ := hpm
+  have hq : q = r * p * k := by
+    have hmul := Nat.mul_div_cancel' hrq
+    rw [hk] at hmul
+    nlinarith
+  have hk0 : 0 < k := by
+    by_contra h
+    have hkz : k = 0 := by omega
+    rw [hkz, mul_zero] at hq
+    exact NeZero.ne q hq
+  exact induced_gauss_zero_of_shared_prime hrq χ hp.one_lt hpr hk0 hq
+
+/-- A nonzero nilpotent shift kills the principal Gauss sum. -/
+theorem principal_gauss_zero_of_nilpotent {d : ZMod q} (hd : d ≠ 0) (hnil : IsNilpotent d) :
+    gaussSum (1 : DirichletCharacter ℂ q) stdAddChar = 0 := by
+  have h := induced_gauss_zero (r := 1) (Nat.one_dvd q) (1 : DirichletCharacter ℂ 1)
+    hd hnil (by exact Subsingleton.elim _ _)
+  simpa using h
+
+/-- A repeated prime factor gives an explicit nonzero nilpotent shift. -/
+theorem principal_gauss_zero_of_prime_square {p : ℕ} (hp : p.Prime) (hdiv : p * p ∣ q) :
+    gaussSum (1 : DirichletCharacter ℂ q) stdAddChar = 0 := by
+  obtain ⟨k, hk⟩ := hdiv
+  have hk0 : 0 < k := by
+    by_contra h
+    have hkz : k = 0 := by omega
+    rw [hkz, mul_zero] at hk
+    exact NeZero.ne q hk
+  have hd0 : 0 < p * k := Nat.mul_pos hp.pos hk0
+  have hdq : p * k < q := by rw [hk]; nlinarith [hp.one_lt]
+  have hne : ((p * k : ℕ) : ZMod q) ≠ 0 := by
+    intro he
+    have hdiv := (ZMod.natCast_eq_zero_iff (p * k) q).mp he
+    have := Nat.le_of_dvd hd0 hdiv
+    omega
+  have hnil : IsNilpotent (((p * k : ℕ) : ZMod q)) := by
+    refine ⟨2, ?_⟩
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+    refine ⟨k, ?_⟩
+    rw [hk]
+    ring
+  exact principal_gauss_zero_of_nilpotent hne hnil
+
+/-- The principal Gauss sum vanishes at every nonsquarefree nonzero modulus. -/
+theorem principal_gauss_zero_of_not_squarefree (hsq : ¬ Squarefree q) :
+    gaussSum (1 : DirichletCharacter ℂ q) stdAddChar = 0 := by
+  have h := mt Nat.squarefree_iff_prime_squarefree.mpr hsq
+  push Not at h
+  obtain ⟨p, hp, hdiv⟩ := h
+  exact principal_gauss_zero_of_prime_square hp hdiv
+
+/-- The shift 3 modulo 9 is nonzero and square zero, and the induced principal sum vanishes. -/
+theorem instance_mod_nine :
+    (3 : ZMod 9) ≠ 0 ∧ (3 : ZMod 9) ^ 2 = 0 ∧
+      gaussSum (changeLevel (show 3 ∣ 9 by norm_num) (1 : DirichletCharacter ℂ 3)) stdAddChar = 0 := by
+  refine ⟨by decide, by decide, ?_⟩
+  exact induced_gauss_zero_of_shared_prime (by norm_num) _
+    (p := 3) (k := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+
+/-- Pintz, arXiv 1804.05561 version 1, page 7, display 2.1 at the principal character mod q:
+c_{chi_0}(m) is the Ramanujan sum, the sum over h in [1, q] coprime to q of e(h m / q). -/
+theorem pintzCsum_principal1129 (q : ℕ) (m : ℤ) :
+    pintzCsum1129 (1 : DirichletCharacter ℂ q) m =
+      ∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+        phase131 ((h : ℝ) * (m : ℝ) / (q : ℝ)) := by
+  unfold pintzCsum1129
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl (fun h _ => ?_)
+  by_cases hc : Nat.Coprime h q
+  · have hu : IsUnit ((h : ℕ) : ZMod q) := (ZMod.isUnit_iff_coprime h q).mpr hc
+    rw [if_pos hc, MulChar.one_apply hu, one_mul]
+  · have hu : ¬ IsUnit ((h : ℕ) : ZMod q) := fun hu => hc ((ZMod.isUnit_iff_coprime h q).mp hu)
+    rw [if_neg hc, MulChar.map_nonunit _ hu, zero_mul]
+
+/-- Pintz, arXiv 1804.05561 version 1, page 7, display 2.2 at the pole pair chi_1 = chi_2 = the
+character mod 1: the q-th term of the series of display 2.3 is c_q(-m) c_q(1)^2 / phi(q)^2 with
+c_q the Ramanujan sum. Holds for every q; at q = 0 both sides are 0. -/
+theorem pintzCterm_pole_ramanujan1129 (q : ℕ) (m : ℤ) :
+    pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) q m =
+      ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((-m : ℤ) : ℝ) / (q : ℝ))) *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) := by
+  unfold pintzCterm1129
+  rw [dif_pos ⟨one_dvd q, one_dvd q⟩]
+  simp only [inv_one, DirichletCharacter.changeLevel_one, mul_one, pintzCsum_principal1129]
+
+private lemma phase_zero : phase131 0 = 1 := by simp [phase131]
+
+private lemma phase_add (x y : ℝ) : phase131 (x + y) = phase131 x * phase131 y := by
+  unfold phase131
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+private lemma phase_nat_mul (x : ℝ) (n : ℕ) : phase131 (n * x) = phase131 x ^ n := by
+  unfold phase131
+  rw [show ((2 : ℂ) * Real.pi * Complex.I * ((n : ℝ) * x : ℝ)) =
+    (n : ℂ) * (2 * Real.pi * Complex.I * (x : ℝ)) by push_cast; ring]
+  rw [Complex.exp_nat_mul]
+
+private lemma phase_int (n : ℤ) : phase131 (n : ℝ) = 1 := by
+  unfold phase131
+  rw [show ((2 : ℂ) * Real.pi * Complex.I * ((n : ℝ) : ℂ)) =
+    (n : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
+  exact Complex.exp_int_mul_two_pi_mul_I n
+
+private lemma phase_eq_one_iff {x : ℝ} : phase131 x = 1 ↔ ∃ n : ℤ, x = n := by
+  unfold phase131
+  rw [Complex.exp_eq_one_iff]
+  constructor
+  · rintro ⟨n, hn⟩
+    refine ⟨n, ?_⟩
+    have hne : ((2 : ℂ) * Real.pi * Complex.I) ≠ 0 := by
+      simp [Complex.ext_iff, Real.pi_ne_zero]
+    have h2 : ((2 : ℂ) * Real.pi * Complex.I) * (x : ℂ) =
+        ((2 : ℂ) * Real.pi * Complex.I) * (n : ℂ) := by
+      rw [hn]
+      push_cast
+      ring
+    have := mul_left_cancel₀ hne h2
+    push_cast at this ⊢
+    exact_mod_cast this
+  · rintro ⟨n, rfl⟩
+    refine ⟨n, ?_⟩
+    push_cast
+    ring
+
+private lemma phase_div_eq_one_iff_dvd (k : ℤ) {q : ℕ} (hq : 0 < q) :
+    phase131 ((k : ℝ) / q) = 1 ↔ (q : ℤ) ∣ k := by
+  rw [phase_eq_one_iff]
+  constructor
+  · rintro ⟨n, hn⟩
+    have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+    rw [div_eq_iff hq'] at hn
+    refine ⟨n, ?_⟩
+    have h2 : (k : ℝ) = (q : ℝ) * (n : ℝ) := by rw [mul_comm]; exact hn
+    exact_mod_cast h2
+  · rintro ⟨t, rfl⟩
+    refine ⟨t, ?_⟩
+    push_cast
+    field_simp
+
+/-! ### Orthogonality of the exponential over a full residue system -/
+
+private lemma sum_phase_mul_div (k : ℤ) {q : ℕ} (hq : 0 < q) :
+    ∑ c ∈ Finset.range q, phase131 ((k : ℝ) * (c : ℝ) / q) =
+      if (q : ℤ) ∣ k then (q : ℂ) else 0 := by
+  split_ifs with hdvd
+  · obtain ⟨t, rfl⟩ := hdvd
+    have h1 : ∀ c ∈ Finset.range q, phase131 ((((q : ℤ) * t : ℤ) : ℝ) * (c : ℝ) / q) = 1 := by
+      intro c _
+      have : (((q : ℤ) * t : ℤ) : ℝ) * (c : ℝ) / q = ((t * c : ℤ) : ℝ) := by
+        have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+        push_cast
+        field_simp
+      rw [this]
+      exact phase_int _
+    rw [Finset.sum_congr rfl h1, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+  · have hne : phase131 ((k : ℝ) / q) ≠ 1 := fun h => hdvd ((phase_div_eq_one_iff_dvd k hq).mp h)
+    have hpow : ∀ c ∈ Finset.range q, phase131 ((k : ℝ) * (c : ℝ) / q) = phase131 ((k : ℝ) / q) ^ c := by
+      intro c _
+      rw [← phase_nat_mul]
+      congr 1
+      have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+      push_cast
+      field_simp
+    rw [Finset.sum_congr rfl hpow]
+    have hqpow : phase131 ((k : ℝ) / q) ^ q = 1 := by
+      rw [← phase_nat_mul]
+      have : ((q : ℝ)) * ((k : ℝ) / q) = ((k : ℝ)) := by
+        have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+        field_simp
+      rw [this]
+      exact phase_int k
+    have hg := geom_sum_eq hne q
+    rw [hqpow, sub_self, zero_div] at hg
+    exact hg
+
+/-! ### Möbius inversion over the divisors -/
+
+private lemma sum_moebius_divisors (n : ℕ) :
+    ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℂ) = if n = 1 then 1 else 0 := by
+  have h := congrArg (fun f : ArithmeticFunction ℂ => f n)
+    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
+  simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at h
+  rw [← h]
+  simp [ArithmeticFunction.intCoe_apply]
+
+/-! ### The divisor formula for the Ramanujan sum -/
+
+private lemma ramanujan_range_eq_divisor_sum {q : ℕ} (hq : 1 ≤ q) (n : ℤ) :
+    ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
+        phase131 ((a : ℝ) * (n : ℝ) / (q : ℝ)) = ∑ d ∈ (Nat.gcd q n.natAbs).divisors,
+      (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := by
+  rw [Nat.gcd_comm q n.natAbs]
+  rw [Finset.sum_filter]
+  have step1 : ∀ r ∈ Finset.range q,
+      (if Nat.Coprime r q then phase131 ((r : ℝ) * (n : ℝ) / q) else 0) =
+      ∑ d ∈ (Nat.gcd r q).divisors, (((ArithmeticFunction.moebius d : ℤ) : ℂ) * phase131 ((r : ℝ) * (n : ℝ) / q)) := by
+    intro r _
+    rw [← Finset.sum_mul, sum_moebius_divisors]
+    simp only [Nat.Coprime]
+    split_ifs <;> simp
+  rw [Finset.sum_congr rfl step1]
+  rw [Finset.sum_comm' (t' := q.divisors)
+    (s' := fun d => (Finset.range q).filter (fun r => d ∣ r))]
+  · have step2 : ∀ d ∈ q.divisors, ∑ r ∈ (Finset.range q).filter (fun r => d ∣ r),
+        (((ArithmeticFunction.moebius d : ℤ) : ℂ) * phase131 ((r : ℝ) * (n : ℝ) / q)) =
+        ((ArithmeticFunction.moebius d : ℤ) : ℂ) * (if (((q / d : ℕ) : ℤ)) ∣ n then ((q / d : ℕ) : ℂ) else 0) := by
+      intro d hd
+      have hdq : d ∣ q := Nat.dvd_of_mem_divisors hd
+      have hd0 : 0 < d := Nat.pos_of_mem_divisors hd
+      have hqd : 0 < q / d := Nat.div_pos (Nat.le_of_dvd (by omega) hdq) hd0
+      rw [← Finset.mul_sum, ← sum_phase_mul_div n hqd]
+      congr 1
+      refine Finset.sum_nbij' (fun r => r / d) (fun s => d * s) ?_ ?_ ?_ ?_ ?_
+      · intro r hr
+        rw [Finset.mem_filter, Finset.mem_range] at hr
+        rw [Finset.mem_range]
+        exact Nat.div_lt_div_of_lt_of_dvd hdq hr.1
+      · intro s hs
+        rw [Finset.mem_range] at hs
+        rw [Finset.mem_filter, Finset.mem_range]
+        refine ⟨?_, dvd_mul_right d s⟩
+        have := Nat.mul_lt_mul_of_pos_left hs hd0
+        rwa [Nat.mul_div_cancel' hdq] at this
+      · intro r hr
+        rw [Finset.mem_filter] at hr
+        exact Nat.mul_div_cancel' hr.2
+      · intro s _; exact Nat.mul_div_cancel_left s hd0
+      · intro r hr
+        rw [Finset.mem_filter] at hr
+        obtain ⟨s, rfl⟩ := hr.2
+        rw [Nat.mul_div_cancel_left s hd0, Nat.cast_div hdq (by exact_mod_cast hd0.ne')]
+        congr 1
+        push_cast
+        field_simp
+    rw [Finset.sum_congr rfl step2]
+    rw [← Finset.sum_filter_add_sum_filter_not q.divisors (fun d => (((q / d : ℕ) : ℤ)) ∣ n)]
+    rw [Finset.sum_eq_zero (s := q.divisors.filter (fun d => ¬ (((q / d : ℕ) : ℤ)) ∣ n))
+      (fun d hd => by rw [Finset.mem_filter] at hd; rw [if_neg hd.2, mul_zero]), add_zero]
+    refine Finset.sum_nbij' (fun d => q / d) (fun e => q / e) ?_ ?_ ?_ ?_ ?_
+    · intro d hd
+      rw [Finset.mem_filter, Nat.mem_divisors] at hd
+      rw [Nat.mem_divisors]
+      refine ⟨Nat.dvd_gcd (Int.natCast_dvd.mp hd.2) (Nat.div_dvd_of_dvd hd.1.1), ?_⟩
+      exact (Nat.gcd_pos_of_pos_right n.natAbs (by omega)).ne'
+    · intro e he
+      rw [Nat.mem_divisors] at he
+      have heq : e ∣ q := (Nat.dvd_gcd_iff.1 he.1).2
+      have hen : e ∣ n.natAbs := (Nat.dvd_gcd_iff.1 he.1).1
+      have he0 : 0 < e := Nat.pos_of_dvd_of_pos heq (by omega)
+      rw [Finset.mem_filter, Nat.mem_divisors]
+      refine ⟨⟨Nat.div_dvd_of_dvd heq, by omega⟩, ?_⟩
+      rw [Nat.div_div_self heq (by omega)]; exact Int.natCast_dvd.mpr hen
+    · intro d hd
+      rw [Finset.mem_filter, Nat.mem_divisors] at hd
+      exact Nat.div_div_self hd.1.1 (by omega)
+    · intro e he
+      rw [Nat.mem_divisors] at he
+      exact Nat.div_div_self (Nat.dvd_gcd_iff.1 he.1).2 (by omega)
+    · intro d hd
+      rw [Finset.mem_filter, Nat.mem_divisors] at hd
+      rw [if_pos hd.2, Nat.div_div_self hd.1.1 (by omega)]
+      ring
+  · intro r d
+    simp only [Finset.mem_range, Nat.mem_divisors, Finset.mem_filter, Nat.dvd_gcd_iff, ne_eq,
+      Nat.gcd_eq_zero_iff]
+    constructor
+    · rintro ⟨h1, ⟨h2, h3⟩, h4⟩; exact ⟨⟨h1, h2⟩, h3, by omega⟩
+    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨h1, ⟨h2, h3⟩, by omega⟩
+
+
+/-- The Ramanujan sum over h in [1, q] equals the one over residues in [0, q): the terms at
+h = q and h = 0 agree. Davenport, chapter 26, page 149, the definition above display (6). -/
+private lemma ramanujan_Icc_eq_range (q : ℕ) (m : ℤ) :
+    ∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+        phase131 ((h : ℝ) * (m : ℝ) / (q : ℝ)) =
+      ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
+        phase131 ((a : ℝ) * (m : ℝ) / (q : ℝ)) := by
+  rw [Finset.sum_filter, Finset.sum_filter]
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · simp
+  have hI : Icc 1 q = Finset.Ico 1 (q + 1) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  rw [hI, Finset.sum_Ico_succ_top hq, Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot hq,
+    add_comm]
+  congr 1
+  by_cases h1 : q = 1
+  · subst h1
+    have e1 : ((0 : ℕ) : ℝ) * (m : ℝ) / ((1 : ℕ) : ℝ) = ((0 : ℤ) : ℝ) := by simp
+    have e2 : ((1 : ℕ) : ℝ) * (m : ℝ) / ((1 : ℕ) : ℝ) = ((m : ℤ) : ℝ) := by simp
+    rw [e1, e2, phase_int, phase_int]
+    simp
+  · rw [if_neg (fun h => h1 ((Nat.coprime_self q).mp h)),
+      if_neg (fun h => h1 ((Nat.coprime_zero_left q).mp h))]
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, display (7), in Kluyver's
+form: the Ramanujan sum c_q(m) over h in [1, q] coprime to q is the sum over d dividing
+gcd(q, |m|) of d mu(q/d). -/
+theorem ramanujan_kluyver1129 {q : ℕ} (hq : 1 ≤ q) (m : ℤ) :
+    ∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+        phase131 ((h : ℝ) * (m : ℝ) / (q : ℝ)) =
+      ∑ d ∈ (Nat.gcd q m.natAbs).divisors,
+        (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := by
+  rw [ramanujan_Icc_eq_range, ramanujan_range_eq_divisor_sum hq m]
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, display (6) at m = 1:
+c_q(1) = mu(q). -/
+theorem ramanujan_one_eq_moebius1129 {q : ℕ} (hq : 1 ≤ q) :
+    ∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+        phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ)) =
+      ((ArithmeticFunction.moebius q : ℤ) : ℂ) := by
+  rw [ramanujan_kluyver1129 hq 1, Int.natAbs_one, Nat.gcd_one_right, Nat.divisors_one,
+    Finset.sum_singleton, Nat.div_one, Nat.cast_one, one_mul]
+
+/-- Pintz, arXiv 1804.05561 version 1, page 8, display 2.3 at the pole pair, after Davenport
+chapter 26 page 149 displays (6) and (7): the q-th term c_q(-n) c_q(1)^2 / phi(q)^2 equals
+mu(q)^2 c_q(n) / phi(q)^2 with c_q(n) in divisor form. Holds for every q; at q = 0 both sides
+are 0. -/
+theorem pintz_pole_term_moebius1129 (q n : ℕ) :
+    ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((-(n : ℤ) : ℤ) : ℝ) / (q : ℝ))) *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) =
+      ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := by
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · simp
+  rw [ramanujan_kluyver1129 hq (-(n : ℤ)), ramanujan_one_eq_moebius1129 hq, Int.natAbs_neg,
+    Int.natAbs_natCast]
+  ring
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, display (7) at a prime
+modulus: c_p(n) is p - 1 when p divides n and -1 otherwise. -/
+theorem kluyver_prime_val1129 {p : ℕ} (hp : p.Prime) (n : ℕ) :
+    ∑ d ∈ (Nat.gcd p n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (p / d) : ℤ) : ℂ) =
+      if p ∣ n then (p : ℂ) - 1 else -1 := by
+  by_cases h : p ∣ n
+  · rw [if_pos h, Nat.gcd_eq_left h, hp.divisors, Finset.sum_pair hp.one_lt.ne,
+      Nat.div_one, Nat.div_self hp.pos, ArithmeticFunction.moebius_apply_prime hp,
+      ArithmeticFunction.moebius_apply_one]
+    push_cast
+    ring
+  · have hc : Nat.Coprime p n := hp.coprime_iff_not_dvd.mpr h
+    rw [if_neg h, Nat.coprime_iff_gcd_eq_one.mp hc, Nat.divisors_one, Finset.sum_singleton,
+      Nat.div_one, ArithmeticFunction.moebius_apply_prime hp]
+    push_cast
+    ring
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, display (6): since
+c_q(1) = mu(q), the q-th term of the pole series vanishes at every non squarefree q. -/
+theorem pintz_pole_term_not_squarefree1129 (q n : ℕ) (hq : ¬ Squarefree q) :
+    ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) = 0 := by
+  rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hq]
+  simp
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, displays (6) and (7) at a
+prime modulus: the local factor 1 + mu(p)^2 c_p(n) / phi(p)^2 of the pole series is the factor
+of the lab's `Sing` at p, namely p/(p - 1) when p divides n and 1 - 1/(p - 1)^2 otherwise. -/
+theorem pintz_pole_factor_prime1129 {p : ℕ} (hp : p.Prime) (n : ℕ) :
+    1 + ((ArithmeticFunction.moebius p : ℤ) : ℂ) ^ 2 * ((Nat.totient p : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd p n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (p / d) : ℤ) : ℂ) =
+      ((if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2 : ℝ) : ℂ) := by
+  have hne : (p : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.cast_ne_one.mpr hp.ne_one)
+  rw [kluyver_prime_val1129 hp n, ArithmeticFunction.moebius_apply_prime hp,
+    Nat.totient_prime hp, Nat.cast_pred hp.pos]
+  by_cases h : p ∣ n
+  · rw [if_pos h, if_pos h]
+    push_cast
+    field_simp
+    try ring
+  · rw [if_neg h, if_neg h]
+    push_cast
+    field_simp
+    try ring
+
+/-- The term of the pole series at q = 1 is 1. Davenport, chapter 26, page 149, display (6). -/
+theorem pintz_pole_term_one1129 (n : ℕ) :
+    ((ArithmeticFunction.moebius 1 : ℤ) : ℂ) ^ 2 * ((Nat.totient 1 : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd 1 n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (1 / d) : ℤ) : ℂ) = 1 := by
+  simp
+
+private lemma divisors_filter_dvd_gcd {q N : ℕ} (hq : 1 ≤ q) :
+    q.divisors.filter (fun d => d ∣ N) = (Nat.gcd q N).divisors := by
+  ext d
+  simp only [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    exact ⟨⟨h1, h3⟩, (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left q N) (by omega)).ne'⟩
+  · rintro ⟨⟨h1, h2⟩, _⟩
+    exact ⟨⟨h1, by omega⟩, h2⟩
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, display (7): c_q(n) in
+Kluyver's divisor form is multiplicative in q, being the Dirichlet convolution of mu with the
+multiplicative function d times the indicator of d dividing n. -/
+theorem kluyver_mul1129 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : Nat.Coprime a b) (n : ℕ) :
+    ∑ d ∈ (Nat.gcd (a * b) n).divisors,
+        (d : ℂ) * ((ArithmeticFunction.moebius (a * b / d) : ℤ) : ℂ) =
+      (∑ d ∈ (Nat.gcd a n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (a / d) : ℤ) : ℂ)) *
+        ∑ d ∈ (Nat.gcd b n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (b / d) : ℤ) : ℂ) := by
+  obtain ⟨h, hh⟩ : ∃ h : ArithmeticFunction ℂ, ∀ d, h d = if d ∣ n then (d : ℂ) else 0 :=
+    ⟨⟨fun d => if d ∣ n then (d : ℂ) else 0, by simp⟩, fun d => rfl⟩
+  have hmul : h.IsMultiplicative := by
+    refine ⟨by rw [hh]; simp, ?_⟩
+    intro x y hxy
+    rw [hh, hh, hh]
+    by_cases hx : x ∣ n
+    · by_cases hy : y ∣ n
+      · rw [if_pos hx, if_pos hy, if_pos (hxy.mul_dvd_of_dvd_of_dvd hx hy)]
+        push_cast
+        ring
+      · rw [if_neg hy, if_neg (fun hd => hy (dvd_trans (dvd_mul_left y x) hd)), mul_zero]
+    · rw [if_neg hx, if_neg (fun hd => hx (dvd_trans (dvd_mul_right x y) hd)), zero_mul]
+  have key : ∀ q : ℕ, 1 ≤ q →
+      ∑ d ∈ (Nat.gcd q n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) =
+        (h * (ArithmeticFunction.moebius : ArithmeticFunction ℂ)) q := by
+    intro q hq
+    rw [ArithmeticFunction.mul_apply,
+      Nat.sum_divisorsAntidiagonal
+        (fun i j => h i * (ArithmeticFunction.moebius : ArithmeticFunction ℂ) j),
+      ← divisors_filter_dvd_gcd hq, Finset.sum_filter]
+    refine Finset.sum_congr rfl (fun d _ => ?_)
+    rw [hh]
+    split_ifs <;> simp [ArithmeticFunction.intCoe_apply]
+  have hab1 : 1 ≤ a * b := Nat.mul_pos ha hb
+  rw [key _ hab1, key a ha, key b hb]
+  exact (hmul.mul ArithmeticFunction.isMultiplicative_moebius.intCast).map_mul_of_coprime hab
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, displays (6) and (7): the
+q-th term mu(q)^2 c_q(n) / phi(q)^2 of the pole series is multiplicative in q. Holds for
+every coprime pair, including a zero entry, where both sides are 0. -/
+theorem pintz_pole_term_mul1129 {a b : ℕ} (hab : Nat.Coprime a b) (n : ℕ) :
+    ((ArithmeticFunction.moebius (a * b) : ℤ) : ℂ) ^ 2 * ((Nat.totient (a * b) : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd (a * b) n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (a * b / d) : ℤ) : ℂ) =
+      (((ArithmeticFunction.moebius a : ℤ) : ℂ) ^ 2 * ((Nat.totient a : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd a n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (a / d) : ℤ) : ℂ)) *
+      (((ArithmeticFunction.moebius b : ℤ) : ℂ) ^ 2 * ((Nat.totient b : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd b n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (b / d) : ℤ) : ℂ)) := by
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · simp
+  rcases Nat.eq_zero_or_pos b with rfl | hb
+  · simp
+  rw [kluyver_mul1129 ha hb hab n, ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hab,
+    Nat.totient_mul hab]
+  push_cast
+  ring
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, the passage from the series
+to the Euler product: if the series over q of mu(q)^2 c_q(n) / phi(q)^2 converges absolutely,
+then its sum is the Euler product S(n), the lab's `Sing`. Uses Mathlib's
+`EulerProduct.eulerProduct_hasProd`, multiplicativity and the local factor at primes. -/
+theorem sing_series_of_summable1129 (n : ℕ)
+    (hs : Summable (fun q : ℕ => ‖((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ)‖)) :
+    ∑' q : ℕ, ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) = (Sing n : ℂ) := by
+  obtain ⟨f, hf⟩ : ∃ f : ℕ → ℂ, ∀ q, f q = ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := ⟨_, fun _ => rfl⟩
+  have hs' : Summable (fun q => ‖f q‖) := by
+    simp only [hf]
+    exact hs
+  have f0 : f 0 = 0 := by rw [hf]; simp
+  have f1 : f 1 = 1 := by rw [hf]; exact pintz_pole_term_one1129 n
+  have fm : ∀ {a b : ℕ}, Nat.Coprime a b → f (a * b) = f a * f b := by
+    intro a b hab
+    rw [hf, hf, hf]
+    exact pintz_pole_term_mul1129 hab n
+  have hp := EulerProduct.eulerProduct_hasProd f1 fm hs' f0
+  have hloc : ∀ p : Nat.Primes, ∑' e : ℕ, f ((p : ℕ) ^ e) = (((if (p : ℕ) ∣ n then ((p : ℕ) : ℝ) / (((p : ℕ) : ℝ) - 1) else 1 - 1 / (((p : ℕ) : ℝ) - 1) ^ 2 : ℝ) : ℝ) : ℂ) := by
+    intro p
+    rw [tsum_eq_sum (s := {0, 1}) ?_, Finset.sum_pair (by norm_num : (0 : ℕ) ≠ 1), pow_zero,
+      pow_one, f1, hf, pintz_pole_factor_prime1129 p.2 n]
+    intro e he
+    have he2 : 2 ≤ e := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he
+      omega
+    rw [hf, ArithmeticFunction.moebius_apply_prime_pow p.2 (by omega), if_neg (by omega)]
+    simp
+  simp only [hloc] at hp
+  have hS : (∑' q : ℕ, ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ)) = ∑' q, f q := tsum_congr (fun q => (hf q).symm)
+  rw [hS]
+  have hre : HasProd (fun p : Nat.Primes => (if (p : ℕ) ∣ n then ((p : ℕ) : ℝ) / (((p : ℕ) : ℝ) - 1) else 1 - 1 / (((p : ℕ) : ℝ) - 1) ^ 2 : ℝ)) (∑' q, f q).re := by
+    have h1 := (Complex.continuous_re.tendsto (∑' q, f q)).comp hp
+    unfold HasProd
+    refine h1.congr (fun s => ?_)
+    simp only [Function.comp_apply, ← Complex.ofReal_prod, Complex.ofReal_re]
+  have hc := hre.map Complex.ofRealHom Complex.continuous_ofReal
+  have hSre : (∑' q, f q) = (((∑' q, f q).re : ℝ) : ℂ) := hp.unique hc
+  have hSing : Sing n = (∑' q, f q).re := hre.tprod_eq
+  rw [hSre, hSing]
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, displays (6) and (7) and the
+absolute convergence step below them, in the binary case used by Pintz, arXiv 1804.05561
+version 1, page 19, the Remark after the Corollary to Main-Lemma-1: for n >= 1 the series over
+q of mu(q)^2 c_q(n) / phi(q)^2, with c_q(n) in Kluyver's divisor form, converges absolutely.
+Proof: the term is multiplicative and vanishes at prime powers p^e with e >= 2, its modulus at
+a prime p is 1/(p - 1) when p divides n and 1/(p - 1)^2 otherwise, so by Mathlib's
+`EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_tsum` every sum over smooth q
+is at most exp(n + 1 + 4 zeta(2)). False at n = 0, where the term is mu(q)^2 / phi(q). -/
+theorem pintz_pole_series_summable1129 (n : ℕ) (hn : 1 ≤ n) :
+    Summable (fun q : ℕ => ‖((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ)‖) := by
+  obtain ⟨f, hf⟩ : ∃ f : ℕ → ℂ, ∀ q, f q = ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := ⟨_, fun _ => rfl⟩
+  have f0 : f 0 = 0 := by rw [hf]; simp
+  have f1 : f 1 = 1 := by rw [hf]; exact pintz_pole_term_one1129 n
+  have fm : ∀ {a b : ℕ}, Nat.Coprime a b → f (a * b) = f a * f b := by
+    intro a b hab
+    rw [hf, hf, hf]
+    exact pintz_pole_term_mul1129 hab n
+  suffices h : Summable (fun q => ‖f q‖) by
+    simp only [hf] at h
+    exact h
+  have hprime : ∀ p : ℕ, p.Prime →
+      ‖f p‖ ≤ (if p ∣ n then (1 : ℝ) else 0) + 4 / (p : ℝ) ^ 2 := by
+    intro p hp
+    have h1 := pintz_pole_factor_prime1129 hp n
+    rw [← hf p] at h1
+    have hfp : f p = (((if p ∣ n then (p : ℝ) / ((p : ℝ) - 1)
+        else 1 - 1 / ((p : ℝ) - 1) ^ 2) - 1 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sub, ← h1, Complex.ofReal_one]
+      ring
+    have hx : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
+    have hne : (p : ℝ) - 1 ≠ 0 := by linarith
+    rw [hfp, Complex.norm_real, Real.norm_eq_abs]
+    by_cases h : p ∣ n
+    · rw [if_pos h, if_pos h]
+      have e : (p : ℝ) / ((p : ℝ) - 1) - 1 = 1 / ((p : ℝ) - 1) := by
+        rw [div_sub_one hne]
+        ring
+      rw [e, abs_of_nonneg (div_nonneg zero_le_one (by linarith))]
+      have h2 : 1 / ((p : ℝ) - 1) ≤ 1 := by
+        rw [div_le_one (by linarith)]
+        linarith
+      have h3 : (0 : ℝ) ≤ 4 / (p : ℝ) ^ 2 := by positivity
+      linarith
+    · rw [if_neg h, if_neg h, zero_add]
+      have e : (1 - 1 / ((p : ℝ) - 1) ^ 2 - 1) = -(1 / ((p : ℝ) - 1) ^ 2) := by ring
+      rw [e, abs_neg, abs_of_nonneg (by positivity),
+        div_le_div_iff₀ (pow_pos (by linarith) 2) (by positivity)]
+      nlinarith
+  have hpow : ∀ p : ℕ, p.Prime → ∀ e : ℕ, 2 ≤ e → f (p ^ e) = 0 := by
+    intro p hp e he2
+    rw [hf, ArithmeticFunction.moebius_apply_prime_pow hp (by omega), if_neg (by omega)]
+    simp
+  have hmem : ∀ e : ℕ, e ∉ ({0, 1} : Finset ℕ) → 2 ≤ e := by
+    intro e he
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he
+    omega
+  have hloc : ∀ p : ℕ, p.Prime → ∑' e : ℕ, ‖f (p ^ e)‖ = 1 + ‖f p‖ := by
+    intro p hp
+    rw [tsum_eq_sum (s := {0, 1}) ?_, Finset.sum_pair (by norm_num : (0 : ℕ) ≠ 1), pow_zero,
+      pow_one, f1, norm_one]
+    intro e he
+    rw [hpow p hp e (hmem e he), norm_zero]
+  have hsumm : ∀ p : ℕ, p.Prime → Summable (fun e : ℕ => ‖‖f (p ^ e)‖‖) := by
+    intro p hp
+    refine summable_of_ne_finset_zero (s := {0, 1}) (fun e he => ?_)
+    rw [hpow p hp e (hmem e he)]
+    simp
+  have key : ∀ N : ℕ, HasSum (fun m : N.smoothNumbers => ‖f m‖)
+      (∏ p ∈ N.primesBelow, ∑' e : ℕ, ‖f (p ^ e)‖) := fun N =>
+    (EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_tsum
+      (f := fun q : ℕ => ‖f q‖) (by simp [f1])
+      (fun {a b} hab => by
+        show ‖f (a * b)‖ = ‖f a‖ * ‖f b‖
+        rw [fm hab, norm_mul])
+      (fun {p} hp => hsumm p hp) N).2
+  have hsum2 : Summable (fun k : ℕ => 1 / (k : ℝ) ^ 2) :=
+    Real.summable_one_div_nat_pow.mpr (by norm_num)
+  obtain ⟨B, hB⟩ : ∃ B : ℝ, B = Real.exp ((n + 1 : ℝ) + 4 * ∑' k : ℕ, 1 / (k : ℝ) ^ 2) :=
+    ⟨_, rfl⟩
+  have hprod : ∀ N : ℕ, ∏ p ∈ N.primesBelow, ∑' e : ℕ, ‖f (p ^ e)‖ ≤ B := by
+    intro N
+    calc ∏ p ∈ N.primesBelow, ∑' e : ℕ, ‖f (p ^ e)‖
+        = ∏ p ∈ N.primesBelow, (1 + ‖f p‖) :=
+          Finset.prod_congr rfl (fun p hp => hloc p (Nat.prime_of_mem_primesBelow hp))
+      _ ≤ ∏ p ∈ N.primesBelow, Real.exp (‖f p‖) := by
+          gcongr with p hp
+          rw [add_comm]
+          exact Real.add_one_le_exp _
+      _ = Real.exp (∑ p ∈ N.primesBelow, ‖f p‖) := (Real.exp_sum _ _).symm
+      _ ≤ B := by
+        rw [hB]
+        apply Real.exp_le_exp.mpr
+        calc ∑ p ∈ N.primesBelow, ‖f p‖
+            ≤ ∑ p ∈ N.primesBelow, ((if p ∣ n then (1 : ℝ) else 0) + 4 / (p : ℝ) ^ 2) :=
+              Finset.sum_le_sum (fun p hp => hprime p (Nat.prime_of_mem_primesBelow hp))
+          _ = (∑ p ∈ N.primesBelow, (if p ∣ n then (1 : ℝ) else 0)) +
+                4 * ∑ p ∈ N.primesBelow, 1 / (p : ℝ) ^ 2 := by
+              rw [Finset.sum_add_distrib, Finset.mul_sum]
+              congr 1
+              exact Finset.sum_congr rfl (fun p _ => by ring)
+          _ ≤ (n + 1 : ℝ) + 4 * ∑' k : ℕ, 1 / (k : ℝ) ^ 2 := by
+              refine add_le_add ?_ (mul_le_mul_of_nonneg_left
+                (hsum2.sum_le_tsum _ (fun k _ => by positivity)) (by norm_num))
+              rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
+              have hsub : N.primesBelow.filter (fun p => p ∣ n) ⊆ Finset.range (n + 1) := by
+                intro p hp
+                rw [Finset.mem_filter] at hp
+                rw [Finset.mem_range]
+                exact Nat.lt_succ_of_le (Nat.le_of_dvd hn hp.2)
+              have hc := Finset.card_le_card hsub
+              rw [Finset.card_range] at hc
+              exact_mod_cast hc
+  refine summable_of_sum_le (c := B) (fun q => norm_nonneg _) (fun u => ?_)
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ m ∈ u, m < N :=
+    ⟨u.sup id + 1, fun m hm => Nat.lt_succ_of_le (Finset.le_sup (f := id) hm)⟩
+  have hind := (hasSum_subtype_iff_indicator (s := (N.smoothNumbers : Set ℕ))
+    (f := fun q : ℕ => ‖f q‖)).mp (key N)
+  calc ∑ m ∈ u, ‖f m‖
+      ≤ ∑ m ∈ u, (N.smoothNumbers : Set ℕ).indicator (fun q : ℕ => ‖f q‖) m := by
+        refine Finset.sum_le_sum (fun m hm => ?_)
+        by_cases hm0 : m = 0
+        · subst hm0
+          rw [f0, norm_zero]
+          exact Set.indicator_nonneg (fun _ _ => norm_nonneg _) _
+        · rw [Set.indicator_of_mem
+            (Nat.mem_smoothNumbers_of_lt (Nat.pos_of_ne_zero hm0) (hN m hm))]
+    _ ≤ ∏ p ∈ N.primesBelow, ∑' e : ℕ, ‖f (p ^ e)‖ :=
+        sum_le_hasSum u (fun i _ => Set.indicator_nonneg (fun _ _ => norm_nonneg _) i) hind
+    _ ≤ B := hprod N
+
+/-- Davenport, Multiplicative Number Theory, chapter 26, page 149, displays (6) and (7), the
+same argument as for the ternary series there: for n >= 1 the series over q of
+mu(q)^2 c_q(n) / phi(q)^2, with c_q(n) in Kluyver's divisor form, is the Euler product S(n),
+the lab's `Sing`. Proved from the Euler product step and the one statement of absolute
+convergence `pintz_pole_series_summable1129`. -/
+theorem sing_series_moebius1129 (n : ℕ) (hn : 1 ≤ n) :
+    ∑' q : ℕ, ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd q n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) = (Sing n : ℂ) :=
+  sing_series_of_summable1129 n (pintz_pole_series_summable1129 n hn)
+
+/-- Pintz, arXiv 1804.05561 version 1, page 19, the Remark after the Corollary to Main-Lemma-1,
+in Ramanujan sum form: for even n >= 1 the series over q of c_q(-n) c_q(1)^2 / phi(q)^2 is the
+Euler product S(n). Same statement as the cited `pintz_sing_pole_series1129`, proved in full
+from the Kluyver formula, c_q(1) = mu(q), absolute convergence and the Euler product
+step. The evenness hypothesis is kept to match the cited statement and is not used. -/
+theorem pintz_sing_pole_series1129_proved (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
+    ∑' q : ℕ, ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((-(n : ℤ) : ℤ) : ℝ) / (q : ℝ))) *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) *
+        (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+          phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) = (Sing n : ℂ) := by
+  have _ := hev
+  rw [← sing_series_moebius1129 n hn]
+  exact tsum_congr (fun q => pintz_pole_term_moebius1129 q n)
+
+/-- Pintz, arXiv 1804.05561 version 1, page 19, the Remark after the Corollary to Main-Lemma-1:
+S(chi_0, chi_0, n) = S(n) for even n >= 1. Same statement as the cited `pintz_sing_pole1129` of
+SPLIT_elaz_relative1129.lean, now proved in full. -/
+theorem pintz_sing_pole1129_closed (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
+    pintzSing1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) n = (Sing n : ℂ) := by
+  unfold pintzSing1129
+  rw [← pintz_sing_pole_series1129_proved n hev hn]
+  exact tsum_congr (fun q => pintzCterm_pole_ramanujan1129 q (n : ℤ))
+
+
+
+/-- The Chinese remainder theorem factors the unit pair count. -/
+theorem residuePairCount_mul758 {a b : ℕ} [NeZero a] [NeZero b] [NeZero (a * b)]
+    (hcop : a.Coprime b) (n : ℕ) :
+    (∑ x : ZMod (a * b), if IsUnit x ∧ IsUnit ((n : ZMod (a * b)) - x) then (1 : ℝ) else 0) = (∑ x : ZMod a, if IsUnit x ∧ IsUnit ((n : ZMod a) - x) then (1 : ℝ) else 0) * (∑ x : ZMod b, if IsUnit x ∧ IsUnit ((n : ZMod b) - x) then (1 : ℝ) else 0) := by
+  classical
+  let e := ZMod.chineseRemainder hcop
+  let f (x : ZMod a) : ℝ := if IsUnit x ∧ IsUnit ((n : ZMod a) - x) then 1 else 0
+  let g (x : ZMod b) : ℝ := if IsUnit x ∧ IsUnit ((n : ZMod b) - x) then 1 else 0
+  have hmap (x : ZMod (a * b)) : IsUnit (e x) ↔ IsUnit x :=
+    ⟨fun h => by
+        have hm := h.map e.symm.toRingHom
+        change IsUnit (e.symm (e x)) at hm
+        rwa [RingEquiv.symm_apply_apply] at hm,
+      fun h => h.map e.toRingHom⟩
+  change _ = (∑ x, f x) * ∑ y, g y
+  calc
+    _ = ∑ z : ZMod a × ZMod b, f z.1 * g z.2 := by
+      refine Fintype.sum_equiv e.toEquiv _ _ fun x => ?_
+      have hx : IsUnit x ↔ IsUnit (e x).1 ∧ IsUnit (e x).2 :=
+        (hmap x).symm.trans Prod.isUnit_iff
+      have hy : IsUnit ((n : ZMod (a * b)) - x) ↔
+          IsUnit ((n : ZMod a) - (e x).1) ∧ IsUnit ((n : ZMod b) - (e x).2) := by
+        rw [← hmap, map_sub, map_natCast, Prod.isUnit_iff]
+        rfl
+      change (if IsUnit x ∧ IsUnit ((n : ZMod (a * b)) - x) then (1 : ℝ) else 0) =
+        f (e x).1 * g (e x).2
+      simp only [f, g, hx, hy]
+      split_ifs <;> simp_all
+    _ = _ := by rw [Fintype.sum_prod_type, sum_mul_sum]
+
+/-- A prime modulus forbids zero and the target residue. -/
+theorem residuePairCount_prime758 {p : ℕ} (hp : p.Prime) [NeZero p] (n : ℕ) :
+    (∑ x : ZMod p, if IsUnit x ∧ IsUnit ((n : ZMod p) - x) then (1 : ℝ) else 0) = (p : ℝ) - if p ∣ n then 1 else 2 := by
+  classical
+  have : Fact p.Prime := ⟨hp⟩
+  have hs : ((univ : Finset (ZMod p)).filter
+        (fun x => IsUnit x ∧ IsUnit ((n : ZMod p) - x))) =
+      ((univ : Finset (ZMod p)).erase 0).erase (n : ZMod p) := by
+    ext x
+    simp only [mem_filter, mem_univ, true_and, mem_erase, isUnit_iff_ne_zero, sub_ne_zero]
+    tauto
+  rw [← sum_filter, hs, sum_const, nsmul_eq_mul, mul_one]
+  by_cases hn : p ∣ n
+  · have hzero := (ZMod.natCast_eq_zero_iff n p).mpr hn
+    rw [hzero, erase_idem, card_erase_of_mem (mem_univ _), card_univ, ZMod.card,
+      ite_eq_left hn, Nat.cast_sub hp.pos]
+    norm_num
+  · have hzero := not_congr (ZMod.natCast_eq_zero_iff n p) |>.mpr hn
+    have hm : (n : ZMod p) ∈ (univ : Finset (ZMod p)).erase 0 := mem_erase.mpr ⟨hzero, mem_univ _⟩
+    rw [card_erase_of_mem hm, card_erase_of_mem (mem_univ _), card_univ, ZMod.card,
+      ite_eq_right hn, Nat.cast_sub (by have := hp.two_le; omega : 1 ≤ p - 1), Nat.cast_sub hp.pos]
+    norm_num
+    ring
+
+/-- Each admissible pair at a prime has exactly one lift for every choice of the
+first residue above it. The sum determines the second residue. -/
+theorem residuePairCount_prime_pow758 {p : ℕ} (hp : p.Prime) (k n : ℕ)
+    [NeZero p] [NeZero (p ^ (k + 1))] :
+    (∑ x : ZMod (p ^ (k + 1)), if IsUnit x ∧ IsUnit ((n : ZMod (p ^ (k + 1))) - x) then (1 : ℝ) else 0) = (p : ℝ) ^ k * (∑ x : ZMod p, if IsUnit x ∧ IsUnit ((n : ZMod p) - x) then (1 : ℝ) else 0) := by
+  classical
+  let d := p ^ (k + 1)
+  let red := ZMod.castHom (dvd_pow_self p (Nat.succ_ne_zero k)) (ZMod p)
+  have hunit (x : ZMod d) : IsUnit x ↔ IsUnit (red x) := by
+    have : Fact p.Prime := ⟨hp⟩
+    rw [← ZMod.natCast_zmod_val x, ZMod.isUnit_natCast_iff_not_dvd_pow hp (Nat.succ_pos k),
+      map_natCast, isUnit_iff_ne_zero]
+    exact (not_congr (ZMod.natCast_eq_zero_iff x.val p)).symm
+  let e : Fin (p ^ k) × Fin p ≃ ZMod d :=
+    finProdFinEquiv.trans ((finCongr (pow_succ p k).symm).trans (ZMod.finEquiv d).toEquiv)
+  have hred (z : Fin (p ^ k) × Fin p) : red (e z) = ZMod.finEquiv p z.2 := by
+    have cast_eq {m : ℕ} [NeZero m] (t : Fin m) (hm : 0 < m) : ZMod.finEquiv m t = (t.val : ZMod m) := by
+      rw [← ZMod.natCast_zmod_val (ZMod.finEquiv m t)]
+      congr 1
+      cases m with
+      | zero => exact (Nat.not_lt_zero _ hm).elim
+      | succ m => rfl
+    have hd : 0 < d := pow_pos hp.pos _
+    change red (ZMod.finEquiv d _) = _
+    rw [cast_eq _ hd, cast_eq _ hp.pos, map_natCast]
+    simp [finProdFinEquiv_apply_val]
+  have hf (z : Fin (p ^ k) × Fin p) :
+      (if IsUnit (e z) ∧ IsUnit ((n : ZMod d) - e z) then (1 : ℝ) else 0) =
+        if IsUnit (ZMod.finEquiv p z.2) ∧ IsUnit ((n : ZMod p) - ZMod.finEquiv p z.2)
+          then 1 else 0 := by
+    simp only [hunit (e z), hunit ((n : ZMod d) - e z), map_sub, map_natCast, hred]
+  change (∑ x : ZMod d, if IsUnit x ∧ IsUnit ((n : ZMod d) - x) then (1 : ℝ) else 0) = _
+  let f (t : ZMod p) : ℝ := if IsUnit t ∧ IsUnit ((n : ZMod p) - t) then 1 else 0
+  have hf' : (∑ y : Fin p, f (ZMod.finEquiv p y)) = (∑ x : ZMod p, if IsUnit x ∧ IsUnit ((n : ZMod p) - x) then (1 : ℝ) else 0) :=
+    Fintype.sum_equiv (ZMod.finEquiv p).toEquiv
+      (fun y => f (ZMod.finEquiv p y)) f fun _ => rfl
+  calc
+    _ = ∑ z : Fin (p ^ k) × Fin p,
+        if IsUnit (ZMod.finEquiv p z.2) ∧ IsUnit ((n : ZMod p) - ZMod.finEquiv p z.2)
+        then (1 : ℝ) else 0 := by
+      symm
+      exact Fintype.sum_equiv e _ _ fun z => (hf z).symm
+    _ = _ := by
+      change (∑ z : Fin (p ^ k) × Fin p, f (ZMod.finEquiv p z.2)) = _
+      rw [Fintype.sum_prod_type]
+      simp_rw [hf']
+      simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
+
+/-- The classical local factors in Pintz page 21, displays 7.16 through 7.18
+form the totient normalized count of two units with fixed sum at any modulus. -/
+theorem pintz_residue_density758 (q n : ℕ) [NeZero q] :
+    (q : ℝ) * (∑ x : ZMod q, if IsUnit x ∧ IsUnit ((n : ZMod q) - x) then (1 : ℝ) else 0) /
+        (q.totient : ℝ) ^ 2 =
+      ∏ p ∈ q.primeFactors,
+        if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2 := by
+  classical
+  let localFactor (p : ℕ) : ℝ :=
+    if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2
+  have claim : ∀ q : ℕ, ∀ [NeZero q],
+      (q : ℝ) * (∑ x : ZMod q, if IsUnit x ∧ IsUnit ((n : ZMod q) - x) then (1 : ℝ) else 0) / (q.totient : ℝ) ^ 2 =
+        ∏ p ∈ q.primeFactors, localFactor p := by
+    intro q
+    induction q using Nat.recOnPosPrimePosCoprime with
+    | zero =>
+      intro h
+      exact (h.out rfl).elim
+    | one =>
+      intro _
+      have hunit (x : ZMod 1) : IsUnit x := by
+        rw [Subsingleton.elim x 1]
+        exact isUnit_one
+      have h1 : ∀ x : ZMod 1, (if IsUnit x ∧ IsUnit ((n : ZMod 1) - x) then (1:ℝ) else 0) = 1 :=
+        fun x => if_pos ⟨hunit x, hunit _⟩
+      have hc : (∑ x : ZMod 1, if IsUnit x ∧ IsUnit ((n : ZMod 1) - x) then (1 : ℝ) else 0) = 1 := by
+        rw [Finset.sum_congr rfl (fun x _ => h1 x), Finset.sum_const, Finset.card_univ, ZMod.card]
+        norm_num
+      rw [hc, Nat.primeFactors_one, Finset.prod_empty, Nat.totient_one]
+      norm_num
+    | prime_pow p k hp hk =>
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+      intro _
+      have : NeZero p := ⟨hp.ne_zero⟩
+      rw [residuePairCount_prime_pow758 hp, residuePairCount_prime758 hp,
+        Nat.primeFactors_prime_pow (Nat.succ_ne_zero k) hp,
+        prod_singleton, Nat.totient_prime_pow_succ hp, Nat.cast_mul, Nat.cast_pow,
+        Nat.cast_sub hp.pos, Nat.cast_one, pow_succ]
+      have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
+      have hp0 : (p : ℝ) ^ k ≠ 0 := pow_ne_zero _ hpR.ne'
+      have hp1 : (p : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.cast_ne_one.mpr hp.ne_one)
+      dsimp only [localFactor]
+      push_cast
+      split_ifs
+      · field_simp
+      · field_simp
+        ring
+    | coprime a b ha hb hab ih₁ ih₂ =>
+      intro _
+      have : NeZero a := ⟨by omega⟩
+      have : NeZero b := ⟨by omega⟩
+      rw [residuePairCount_mul758 hab, Nat.totient_mul hab, hab.primeFactors_mul,
+        Finset.prod_union hab.disjoint_primeFactors, ← ih₁, ← ih₂]
+      push_cast
+      ring
+  exact claim q
+
+/-- Pintz page 7, display 2.1. The complete character sum agrees with the Gauss sum
+for the standard additive character shifted by the integer argument. -/
+theorem pintzCsum_eq_gaussSum758 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (m : ℤ) :
+    pintzCsum1129 χ m = gaussSum χ (ZMod.stdAddChar.mulShift (m : ZMod q)) := by
+  have hq := NeZero.pos q
+  let f (n : ℕ) := χ (n : ZMod q) * phase131 ((n : ℝ) * (m : ℝ) / (q : ℝ))
+  have heq : f q = f 0 := by
+    have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
+    have he : (q : ℝ) * (m : ℝ) / (q : ℝ) = (m : ℝ) := by field_simp
+    have h0 : phase131 0 = 1 := by simpa using phase_int131 0
+    simp only [f, he, ZMod.natCast_self, Nat.cast_zero, zero_mul, zero_div, phase_int131, h0]
+  have hI : Icc 1 q = Ico 1 (q + 1) := by ext x; simp
+  have hsum : (∑ n ∈ Icc 1 q, f n) = ∑ n ∈ range q, f n := by
+    rw [hI, sum_Ico_succ_top hq, range_eq_Ico, sum_eq_sum_Ico_succ_bot hq, heq, add_comm]
+  change (∑ n ∈ Icc 1 q, f n) = _
+  rw [hsum, ← Fin.sum_univ_eq_sum_range, gaussSum]
+  refine Fintype.sum_equiv (ZMod.finEquiv q).toEquiv _ _ (fun n => ?_)
+  have hval : (ZMod.finEquiv q n).val = n.val := by
+    cases q with
+    | zero => exact (Nat.not_lt_zero 0 hq).elim
+    | succ q => rfl
+  have hcast : ZMod.finEquiv q n = (n.val : ZMod q) := by
+    rw [← hval, ZMod.natCast_zmod_val]
+  change f n.val = χ (ZMod.finEquiv q n) *
+    (ZMod.stdAddChar.mulShift (m : ZMod q)) (ZMod.finEquiv q n)
+  simp only [f, hcast, AddChar.mulShift_apply]
+  have hchar := ZMod.stdAddChar_coe (N := q) (m * (n.val : ℤ))
+  rw [Int.cast_mul, Int.cast_natCast] at hchar
+  rw [hchar]
+  congr 1
+  unfold phase131
+  congr 1
+  push_cast
+  ring
+
+/-- Pintz page 19, display 7.9 and the deduction of coprimality in display 7.10.
+At a multiple of the conductor lcm with a cofactor sharing a prime with that lcm,
+one of the induced Gauss factors vanishes. -/
+theorem pintzCterm_zero_of_shared_lcm_prime758 {r₁ r₂ t : ℕ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    (ht : 0 < t) (hcop : ¬ (Nat.lcm r₁ r₂).Coprime t) (m : ℤ) :
+    pintzCterm1129 χ₁ χ₂ (Nat.lcm r₁ r₂ * t) m = 0 := by
+  let L := Nat.lcm r₁ r₂
+  have : NeZero (L * t) := ⟨(Nat.mul_pos (Nat.lcm_pos hr₁ hr₂) ht).ne'⟩
+  have hl : L ∣ L * t := dvd_mul_right _ _
+  have h₁ : r₁ ∣ L := Nat.dvd_lcm_left _ _
+  have h₂ : r₂ ∣ L := Nat.dvd_lcm_right _ _
+  obtain ⟨p, hp, hpL, hpt⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+  have hzero {r : ℕ} (χ : DirichletCharacter ℂ r) (hr : 0 < r) (hd : r ∣ L)
+      (hpr : p ∣ r) :
+      pintzCsum1129 (changeLevel (hd.trans hl) χ) 1 = 0 := by
+    have hqr := hd.trans hl
+    obtain ⟨k, hk⟩ := hd
+    have hdiv : L * t / r = k * t := by
+      rw [hk, Nat.mul_assoc, Nat.mul_div_cancel_left _ hr]
+    have hnc : ¬ r.Coprime (L * t / r) := Nat.Prime.not_coprime_iff_dvd.mpr
+      ⟨p, hp, hpr, by rw [hdiv]; exact dvd_mul_of_dvd_right hpt k⟩
+    rw [pintzCsum_eq_gaussSum758, Int.cast_one, AddChar.mulShift_one]
+    exact induced_gauss_zero_of_not_coprime hqr χ hnc
+  change pintzCterm1129 χ₁ χ₂ (L * t) m = 0
+  unfold pintzCterm1129
+  rw [dite_eq_left ⟨h₁.trans hl, h₂.trans hl⟩]
+  rcases hp.dvd_lcm.mp hpL with hp₁ | hp₂
+  · rw [hzero χ₁⁻¹ hr₁ h₁ hp₁, mul_zero, zero_mul]
+  · rw [hzero χ₂⁻¹ hr₂ h₂ hp₂, mul_zero]
+
+/-- For coprime factors q and t, Pintz page 20, displays 7.13 and 7.14 use the
+factorization of the induced complete character sum. The second factor is the
+principal complete sum at the new coprime part of the modulus. -/
+theorem pintzCsum_changeLevel_coprime758 {q t : ℕ} [NeZero q] [NeZero t]
+    [NeZero (q * t)] (hcop : q.Coprime t) (χ : DirichletCharacter ℂ q) (m : ℤ) :
+    pintzCsum1129 (changeLevel (dvd_mul_right q t) χ) m =
+      χ (t : ZMod q) * pintzCsum1129 χ m * pintzCsum1129 (1 : DirichletCharacter ℂ t) m := by
+  have hsplit (x : ZMod q) (y : ZMod t) :
+      ZMod.stdAddChar ((m : ZMod (q * t)) * crt q t (x, y)) =
+        ZMod.stdAddChar ((m : ZMod q) * x) * ZMod.stdAddChar ((m : ZMod t) * y) := by
+    have h₀ : (m : ZMod (q * t)) * crt q t (x, y) =
+        ((m * ((x.val * t + y.val * q : ℕ) : ℤ) : ℤ) : ZMod (q * t)) := by
+      simp only [crt, Int.cast_mul, Int.cast_natCast]
+    have h₁ : (m : ZMod q) * x = ((m * (x.val : ℤ) : ℤ) : ZMod q) := by
+      rw [Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val]
+    have h₂ : (m : ZMod t) * y = ((m * (y.val : ℤ) : ℤ) : ZMod t) := by
+      rw [Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val]
+    rw [h₀, h₁, h₂, ZMod.stdAddChar_coe, ZMod.stdAddChar_coe, ZMod.stdAddChar_coe]
+    push_cast
+    rw [← Complex.exp_add]
+    congr 1
+    have hq : (q : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne q
+    have ht : (t : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne t
+    field_simp
+  have hunit : IsUnit (q : ZMod t) := (ZMod.isUnit_iff_coprime q t).mpr hcop
+  simp only [pintzCsum_eq_gaussSum758, gaussSum, AddChar.mulShift_apply]
+  rw [← Fintype.sum_bijective _ (crt_bijective hcop) _ _ (fun _ => rfl), Fintype.sum_prod_type,
+    mul_assoc, sum_mul_sum, mul_sum]
+  refine sum_congr rfl fun x _ => ?_
+  rw [mul_sum]
+  refine sum_congr rfl fun y _ => ?_
+  rw [changeLevel_apply_split, cast_crt_left, cast_crt_right, hsplit, map_mul, map_mul,
+    MulChar.one_apply hunit, mul_one]
+  ring
+
+/-- The coprime part of a generalized series term in Pintz page 20, display 7.14
+factors as the classical pole series term. This is the identity before
+evaluating the latter term by the Ramanujan sum. -/
+theorem pintzCterm_coprime_factor758 {r₁ r₂ q t : ℕ} [NeZero q] [NeZero t]
+    [NeZero (q * t)] (hcop : q.Coprime t)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    (h₁ : r₁ ∣ q) (h₂ : r₂ ∣ q) (m : ℤ) :
+    pintzCterm1129 χ₁ χ₂ (q * t) m =
+      pintzCterm1129 χ₁ χ₂ q m *
+        pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) t m := by
+  let χ := changeLevel h₁ χ₁
+  let ψ := changeLevel h₂ χ₂
+  have ht : q ∣ q * t := dvd_mul_right _ _
+  have hu : IsUnit (t : ZMod q) := (ZMod.isUnit_iff_coprime t q).mpr hcop.symm
+  have ha : χ (t : ZMod q) * χ⁻¹ (t : ZMod q) = 1 := by
+    rw [← MulChar.mul_apply, mul_inv_cancel, MulChar.one_apply hu]
+  have hb : ψ (t : ZMod q) * ψ⁻¹ (t : ZMod q) = 1 := by
+    rw [← MulChar.mul_apply, mul_inv_cancel, MulChar.one_apply hu]
+  have hprod : changeLevel (h₁.trans ht) χ₁ * changeLevel (h₂.trans ht) χ₂ =
+      changeLevel ht (χ * ψ) := by
+    rw [map_mul, ← changeLevel_trans χ₁ h₁ ht, ← changeLevel_trans χ₂ h₂ ht]
+  have hχ : changeLevel (h₁.trans ht) χ₁⁻¹ = changeLevel ht χ⁻¹ := by
+    simp only [map_inv, χ, changeLevel_trans χ₁ h₁ ht]
+  have hψ : changeLevel (h₂.trans ht) χ₂⁻¹ = changeLevel ht ψ⁻¹ := by
+    simp only [map_inv, ψ, changeLevel_trans χ₂ h₂ ht]
+  unfold pintzCterm1129
+  rw [dite_eq_left ⟨h₁.trans ht, h₂.trans ht⟩, dite_eq_left ⟨h₁, h₂⟩,
+    dite_eq_left ⟨one_dvd t, one_dvd t⟩, hprod, hχ, hψ]
+  simp only [pintzCsum_changeLevel_coprime758 hcop, changeLevel_one, inv_one, mul_one,
+    MulChar.mul_apply, Nat.totient_mul hcop, Nat.cast_mul, mul_pow, mul_inv_rev]
+  simp only [map_inv]
+  have hfactor : χ (t : ZMod q) * ψ (t : ZMod q) * χ⁻¹ (t : ZMod q) * ψ⁻¹ (t : ZMod q) = 1 := by
+    calc _ = (χ (t : ZMod q) * χ⁻¹ (t : ZMod q)) *
+        (ψ (t : ZMod q) * ψ⁻¹ (t : ZMod q)) := by ring
+      _ = 1 := by rw [ha, hb, one_mul]
+  -- Group the unit multipliers before applying their cancellation.
+  linear_combination (pintzCsum1129 (χ * ψ) (-m) *
+    pintzCsum1129 (1 : DirichletCharacter ℂ t) (-m) *
+    pintzCsum1129 χ⁻¹ 1 * pintzCsum1129 ψ⁻¹ 1 *
+    pintzCsum1129 (1 : DirichletCharacter ℂ t) 1 ^ 2 *
+    ((Nat.totient q : ℂ) ^ 2)⁻¹ * ((Nat.totient t : ℂ) ^ 2)⁻¹) * hfactor
+
+/-- At the least common multiple of the two conductors, the product of the
+shifted Gauss sums is supported on the units. This gives the additive orthogonality
+step for the base term in Pintz page 19, display 7.9. -/
+theorem pintz_gauss_pair_nonunit_zero758 {q : ℕ} [NeZero q]
+    (χ ψ : DirichletCharacter ℂ q) (hq : Nat.lcm χ.conductor ψ.conductor = q)
+    {a : ZMod q} (ha : ¬ IsUnit a) :
+    gaussSum χ (ZMod.stdAddChar.mulShift a) * gaussSum ψ (ZMod.stdAddChar.mulShift a) = 0 := by
+  let e := ZMod.stdAddChar.mulShift a
+  have he : ¬ e.IsPrimitive := AddChar.not_isPrimitive_mulShift _ ha
+  obtain ⟨d, hd, hdq, hde⟩ := e.exists_divisor_of_not_isPrimitive he
+  by_contra hn
+  have hc := factorsThrough_of_gaussSum_ne_zero e hd hde (left_ne_zero_of_mul hn)
+  have hp := factorsThrough_of_gaussSum_ne_zero e hd hde (right_ne_zero_of_mul hn)
+  have hcd := conductor_dvd_of_mem_conductorSet χ hc
+  have hpd := conductor_dvd_of_mem_conductorSet ψ hp
+  have hqd : q ∣ d := hq ▸ Nat.lcm_dvd hcd hpd
+  have hdpos := Nat.pos_of_dvd_of_pos hd (NeZero.pos q)
+  exact (not_le_of_gt hdq) (Nat.le_of_dvd hdpos hqd)
+
+/-- Orthogonality for the base coefficient of Pintz display 7.9 on page 19.
+At the least common multiple of the conductors the complete sum of the two
+Gauss factors is the convolution of the inverse characters. -/
+theorem pintz_base_coefficient_convolution758 {q : ℕ} [NeZero q]
+    (χ ψ : DirichletCharacter ℂ q) (hq : Nat.lcm χ.conductor ψ.conductor = q) (m : ℤ) :
+    pintzCsum1129 (χ * ψ) (-m) * pintzCsum1129 χ⁻¹ 1 * pintzCsum1129 ψ⁻¹ 1 =
+      (q : ℂ) * ∑ x : ZMod q, χ⁻¹ x * ψ⁻¹ ((m : ZMod q) - x) := by
+  let e : AddChar (ZMod q) ℂ := ZMod.stdAddChar
+  let m₀ : ZMod q := m
+  have hs (a : ZMod q) :
+      ((χ * ψ) a * e (a * -m₀)) * gaussSum χ⁻¹ e * gaussSum ψ⁻¹ e =
+        gaussSum χ⁻¹ (e.mulShift a) * gaussSum ψ⁻¹ (e.mulShift a) * e (a * -m₀) := by
+    by_cases ha : IsUnit a
+    · obtain ⟨u, rfl⟩ := ha
+      rw [gaussSum_mulShift_eq, gaussSum_mulShift_eq, inv_inv, inv_inv, MulChar.mul_apply]
+      ring
+    · have hc : Nat.lcm χ⁻¹.conductor ψ⁻¹.conductor = q := by
+        rwa [conductor_inv, conductor_inv]
+      have hz : gaussSum χ⁻¹ (e.mulShift a) * gaussSum ψ⁻¹ (e.mulShift a) = 0 :=
+        pintz_gauss_pair_nonunit_zero758 χ⁻¹ ψ⁻¹ hc ha
+      rw [MulChar.map_nonunit _ ha, zero_mul, zero_mul, zero_mul, hz, zero_mul]
+  have hexpand (a : ZMod q) :
+      gaussSum χ⁻¹ (e.mulShift a) * gaussSum ψ⁻¹ (e.mulShift a) * e (a * -m₀) =
+        ∑ x : ZMod q, ∑ y : ZMod q, (χ⁻¹ x * ψ⁻¹ y) * e (a * (x + y - m₀)) := by
+    rw [gaussSum, gaussSum, sum_mul_sum]
+    simp_rw [sum_mul, AddChar.mulShift_apply]
+    refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => ?_
+    have he : a * (x + y - m₀) = a * x + a * y + a * -m₀ := by ring
+    rw [he, AddChar.map_add_eq_mul, AddChar.map_add_eq_mul]
+    ring
+  have hortho (x : ZMod q) :
+      (∑ y : ZMod q, (χ⁻¹ x * ψ⁻¹ y) * ∑ a : ZMod q, e (a * (x + y - m₀))) =
+        (q : ℂ) * (χ⁻¹ x * ψ⁻¹ (m₀ - x)) := by
+    simp_rw [e, AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar q), ZMod.card]
+    refine (sum_eq_single (m₀ - x) (fun y _ hy => ?_) (by simp)).trans ?_
+    · have hne : x + y - m₀ ≠ 0 := by
+        intro h
+        apply hy
+        linear_combination h
+      rw [ite_eq_right hne, Nat.cast_zero, mul_zero]
+    · have hzero : x + (m₀ - x) - m₀ = 0 := by ring
+      rw [hzero, ite_eq_left rfl, mul_comm]
+  calc
+    _ = ∑ a : ZMod q, ((χ * ψ) a * e (a * -m₀)) * gaussSum χ⁻¹ e * gaussSum ψ⁻¹ e := by
+      simp only [pintzCsum_eq_gaussSum758, Int.cast_one, Int.cast_neg, AddChar.mulShift_one,
+        gaussSum, AddChar.mulShift_apply, e, m₀, mul_comm (-(m : ZMod q)), sum_mul]
+    _ = ∑ a : ZMod q, ∑ x : ZMod q, ∑ y : ZMod q,
+          (χ⁻¹ x * ψ⁻¹ y) * e (a * (x + y - m₀)) := sum_congr rfl fun a _ => (hs a).trans (hexpand a)
+    _ = ∑ x : ZMod q, ∑ y : ZMod q,
+          (χ⁻¹ x * ψ⁻¹ y) * ∑ a : ZMod q, e (a * (x + y - m₀)) := by
+      rw [sum_comm]
+      refine sum_congr rfl fun x _ => ?_
+      rw [sum_comm]
+      simp_rw [mul_sum]
+    _ = _ := by rw [mul_sum]; exact sum_congr rfl fun x _ => hortho x
+
+/-- The absolute series in Pintz page 18, display 7.2 converges at every positive
+index. The terms on multiples of the conductor lcm reduce to a constant times
+a restricted subseries of the absolutely convergent pole series. -/
+theorem pintz_cTerm_absolutely_summable758 {r₁ r₂ : ℕ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    {n : ℕ} (hn : 1 ≤ n) :
+    Summable (fun q : ℕ => ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖) := by
+  let L := Nat.lcm r₁ r₂
+  have hL : 0 < L := Nat.lcm_pos hr₁ hr₂
+  have : NeZero L := ⟨hL.ne'⟩
+  let f (q : ℕ) := ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖
+  let pole (t : ℕ) :=
+    pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) t (n : ℤ)
+  have hpole : Summable (fun t : ℕ => ‖pole t‖) := by
+    simpa only [pole, pintzCterm_pole_ramanujan1129, pintz_pole_term_moebius1129]
+      using pintz_pole_series_summable1129 n hn
+  have hm (t : ℕ) : f (L * t) ≤ f L * ‖pole t‖ := by
+    rcases Nat.eq_zero_or_pos t with rfl | ht
+    · simp [f, pole, pintzCterm1129, pintzCsum1129]
+    by_cases hcop : L.Coprime t
+    · have : NeZero t := ⟨ht.ne'⟩
+      have : NeZero (L * t) := ⟨(Nat.mul_pos hL ht).ne'⟩
+      have he := pintzCterm_coprime_factor758 hcop χ₁ χ₂
+        (Nat.dvd_lcm_left r₁ r₂) (Nat.dvd_lcm_right r₁ r₂) (n : ℤ)
+      simp only [f, pole, he, norm_mul, le_refl]
+    · have he := pintzCterm_zero_of_shared_lcm_prime758 hr₁ hr₂ χ₁ χ₂ ht hcop (n : ℤ)
+      simp only [f, L, he, norm_zero]
+      positivity
+  have hcomp : Summable (fun t => f (L * t)) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hm (hpole.mul_left (f L))
+  have hinj : Function.Injective (fun t : ℕ => L * t) := mul_right_injective₀ hL.ne'
+  have hzero (q : ℕ) (hq : q ∉ Set.range (fun t : ℕ => L * t)) : f q = 0 := by
+    have hdiv : ¬ (r₁ ∣ q ∧ r₂ ∣ q) := by
+      rintro ⟨h₁, h₂⟩
+      obtain ⟨t, ht⟩ := Nat.lcm_dvd h₁ h₂
+      exact hq ⟨t, ht.symm⟩
+    simp [f, pintzCterm1129, hdiv]
+  exact (Function.Injective.summable_iff hinj hzero).mp hcomp
+
+/-- Pintz displays 7.2 and 7.14. The generalized series is the base term at the
+conductor lcm times the classical pole series restricted to coprime moduli. -/
+theorem pintz_sing_factor758 {r₁ r₂ : ℕ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂) (n : ℕ) :
+    let L := Nat.lcm r₁ r₂
+    pintzSing1129 χ₁ χ₂ n =
+      pintzCterm1129 χ₁ χ₂ L (n : ℤ) *
+        ∑' t : ℕ, if L.Coprime t then
+          pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) t (n : ℤ)
+        else 0 := by
+  dsimp only
+  let L := Nat.lcm r₁ r₂
+  have hL : 0 < L := Nat.lcm_pos hr₁ hr₂
+  have : NeZero L := ⟨hL.ne'⟩
+  let term (q : ℕ) := pintzCterm1129 χ₁ χ₂ q (n : ℤ)
+  have hinj : Function.Injective (fun t : ℕ => L * t) := mul_right_injective₀ hL.ne'
+  have hsupport : Function.support term ⊆ Set.range (fun t : ℕ => L * t) := by
+    intro q hq
+    by_contra h
+    have hdiv : ¬ (r₁ ∣ q ∧ r₂ ∣ q) := by
+      rintro ⟨h₁, h₂⟩
+      obtain ⟨t, ht⟩ := Nat.lcm_dvd h₁ h₂
+      exact h ⟨t, ht.symm⟩
+    exact hq (by simp [term, pintzCterm1129, hdiv])
+  change (∑' q : ℕ, term q) = _
+  rw [← hinj.tsum_eq hsupport, ← tsum_mul_left]
+  refine tsum_congr fun t => ?_
+  rcases Nat.eq_zero_or_pos t with rfl | ht
+  · simp [term, pintzCterm1129, pintzCsum1129]
+  by_cases hcop : L.Coprime t
+  · have : NeZero t := ⟨ht.ne'⟩
+    have : NeZero (L * t) := ⟨(Nat.mul_pos hL ht).ne'⟩
+    rw [ite_eq_left hcop]
+    exact pintzCterm_coprime_factor758 hcop χ₁ χ₂
+      (Nat.dvd_lcm_left _ _) (Nat.dvd_lcm_right _ _) _
+  · rw [ite_eq_right hcop, mul_zero]
+    exact pintzCterm_zero_of_shared_lcm_prime758 hr₁ hr₂ χ₁ χ₂ ht hcop _
+
+/-- Pintz page 21, displays 7.16 to 7.18. The norm of the base term is at most
+the product of the local classical singular factors at primes dividing its modulus. -/
+theorem pintz_base_coefficient_le758 {r₁ r₂ : ℕ}
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive)
+    [NeZero (Nat.lcm r₁ r₂)] (n : ℕ) :
+    ‖pintzCterm1129 χ₁ χ₂ (Nat.lcm r₁ r₂) (n : ℤ)‖ ≤
+      ∏ p ∈ (Nat.lcm r₁ r₂).primeFactors,
+        if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2 := by
+  let q := Nat.lcm r₁ r₂
+  let χ := changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁
+  let ψ := changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂
+  have hc : Nat.lcm χ.conductor ψ.conductor = q := by
+    simp only [χ, ψ, conductor_changeLevel, show χ₁.conductor = r₁ from h₁,
+      show χ₂.conductor = r₂ from h₂, q]
+  have hz := pintz_base_coefficient_convolution758 χ ψ hc (n : ℤ)
+  have hb : pintzCterm1129 χ₁ χ₂ q (n : ℤ) =
+      ((q.totient : ℂ) ^ 2)⁻¹ * ((q : ℂ) *
+        ∑ x : ZMod q, χ⁻¹ x * ψ⁻¹ ((n : ZMod q) - x)) := by
+    unfold pintzCterm1129
+    rw [dite_eq_left ⟨Nat.dvd_lcm_left _ _, Nat.dvd_lcm_right _ _⟩]
+    simp only [← mul_assoc, map_inv]
+    have he : ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+          (pintzCsum1129 (χ * ψ) (-(n : ℤ)) * pintzCsum1129 χ⁻¹ 1 * pintzCsum1129 ψ⁻¹ 1) =
+        ((Nat.totient q : ℂ) ^ 2)⁻¹ * ((q : ℂ) *
+          ∑ x : ZMod q, χ⁻¹ x * ψ⁻¹ ((n : ZMod q) - x)) := by
+      rw [hz, Int.cast_natCast]
+    simpa only [χ, ψ, mul_assoc] using he
+  have hnorm (x : ZMod q) :
+      ‖χ⁻¹ x * ψ⁻¹ ((n : ZMod q) - x)‖ =
+        if IsUnit x ∧ IsUnit ((n : ZMod q) - x) then (1 : ℝ) else 0 := by
+    by_cases hx : IsUnit x
+    · by_cases hy : IsUnit ((n : ZMod q) - x)
+      · have hu : ‖χ⁻¹ x‖ = 1 := by
+          simpa only [hx.unit_spec] using DirichletCharacter.unit_norm_eq_one χ⁻¹ hx.unit
+        have hv : ‖ψ⁻¹ ((n : ZMod q) - x)‖ = 1 := by
+          simpa only [hy.unit_spec] using DirichletCharacter.unit_norm_eq_one ψ⁻¹ hy.unit
+        rw [ite_eq_left ⟨hx, hy⟩, norm_mul, hu, hv, one_mul]
+      · rw [ite_eq_right (not_and_of_not_right _ hy), MulChar.map_nonunit _ hy, mul_zero, norm_zero]
+    · rw [ite_eq_right (not_and_of_not_left _ hx), MulChar.map_nonunit _ hx, zero_mul, norm_zero]
+  change ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖ ≤ _
+  rw [hb, ← pintz_residue_density758 q n, norm_mul, norm_inv, norm_pow, Complex.norm_natCast,
+    norm_mul, Complex.norm_natCast]
+  calc
+    _ ≤ ((q.totient : ℝ) ^ 2)⁻¹ *
+        ((q : ℝ) * ∑ x : ZMod q, ‖χ⁻¹ x * ψ⁻¹ ((n : ZMod q) - x)‖) := by
+      gcongr
+      exact norm_sum_le _ _
+    _ = _ := by simp_rw [hnorm]; ring
+
+theorem pintz_pole_coprime_factor758 (L n : ℕ) (hL : 0 < L) (hn : 1 ≤ n) :
+    let a (p : ℕ) : ℝ := if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2
+    (∏ p ∈ L.primeFactors, a p) *
+      ‖∑' t : ℕ, if L.Coprime t then
+          pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) t (n : ℤ)
+        else 0‖ = Sing n := by
+  dsimp only
+  let a (p : ℕ) : ℝ := if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2
+  let f (q : ℕ) := ((ArithmeticFunction.moebius q : ℤ) : ℂ) ^ 2 * ((Nat.totient q : ℂ) ^ 2)⁻¹ *
+    ∑ d ∈ (Nat.gcd q n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ)
+  let g (q : ℕ) := if L.Coprime q then f q else 0
+  have hg0 : g 0 = 0 := by simp [g, f]
+  have hg1 : g 1 = 1 := by simpa only [g, f, ite_eq_left (Nat.coprime_one_right L)] using pintz_pole_term_one1129 n
+  have hgm {b c : ℕ} (hbc : b.Coprime c) : g (b * c) = g b * g c := by
+    unfold g
+    simp only [Nat.coprime_mul_iff_right]
+    split_ifs <;> simp_all [f, pintz_pole_term_mul1129 hbc n]
+  have hgs : Summable (fun q => ‖g q‖) := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun q => ?_)
+      (pintz_pole_series_summable1129 n hn)
+    change ‖g q‖ ≤ ‖f q‖
+    unfold g
+    split_ifs <;> simp
+  have hloc (p : Nat.Primes) : (∑' e : ℕ, g ((p : ℕ) ^ e)) =
+      (if (p : ℕ) ∣ L then (1 : ℝ) else a p : ℝ) := by
+    rw [tsum_eq_sum (s := {0, 1}) ?_, sum_pair (by decide : (0 : ℕ) ≠ 1), pow_zero, pow_one, hg1]
+    · by_cases h : (p : ℕ) ∣ L
+      · have hncp : ¬ L.Coprime (p : ℕ) := fun hc => (p.2.coprime_iff_not_dvd.mp hc.symm) h
+        simp [g, h, hncp]
+      · have hcp : L.Coprime (p : ℕ) := (p.2.coprime_iff_not_dvd.mpr h).symm
+        simpa only [g, ite_eq_right h, ite_eq_left hcp, f, a] using pintz_pole_factor_prime1129 p.2 n
+    · intro e he
+      have he2 : 2 ≤ e := by simp only [mem_insert, mem_singleton] at he; omega
+      have hv : ArithmeticFunction.moebius ((p : ℕ) ^ e) = 0 := by
+        rw [ArithmeticFunction.moebius_apply_prime_pow p.2 (by omega), ite_eq_right (by omega)]
+      simp [g, f, hv]
+  have hP := EulerProduct.eulerProduct_hasProd hg1 hgm hgs hg0
+  simp only [hloc] at hP
+  have hN := hP.map (normHom.toMonoidHom : ℂ →* ℝ) (by exact continuous_norm)
+  have ha (p : Nat.Primes) : 0 ≤ a p := by
+    have hp : (2 : ℝ) ≤ (p : ℕ) := by exact_mod_cast p.2.two_le
+    dsimp [a]
+    split_ifs
+    · exact div_nonneg (by positivity) (by linarith)
+    · apply sub_nonneg.mpr
+      rw [div_le_one (pow_pos (by linarith : 0 < ((p : ℕ) : ℝ) - 1) 2)]
+      nlinarith
+  have hN' : HasProd (fun p : Nat.Primes => if (p : ℕ) ∣ L then 1 else a p)
+      ‖∑' q, g q‖ := by
+    refine hN.congr_fun fun p => ?_
+    change (if (p : ℕ) ∣ L then 1 else a p) =
+      ‖((if (p : ℕ) ∣ L then 1 else a p : ℝ) : ℂ)‖
+    by_cases h : (p : ℕ) ∣ L
+    · simp [h]
+    · simp [h, Complex.norm_real, Real.norm_of_nonneg (ha p)]
+  let s := L.primeFactors.subtype Nat.Prime
+  have hs (p : Nat.Primes) : p ∈ s ↔ (p : ℕ) ∣ L := by
+    have hmem : p ∈ s ↔ (p : ℕ) ∈ L.primeFactors :=
+      @Finset.mem_subtype ℕ Nat.Prime _ L.primeFactors p
+    exact hmem.trans ⟨fun h => Nat.dvd_of_mem_primeFactors h,
+      fun h => p.2.mem_primeFactors h hL.ne'⟩
+  have hA : HasProd (fun p : Nat.Primes => if (p : ℕ) ∣ L then a p else 1)
+      (∏ p ∈ L.primeFactors, a p) := by
+    have hprod : (∏ p ∈ s, if (p : ℕ) ∣ L then a p else 1) = ∏ p ∈ L.primeFactors, a p := by
+      calc
+        _ = ∏ p ∈ s, a p := prod_congr rfl fun p hp => ite_eq_left ((hs p).mp hp)
+        _ = _ := Finset.prod_subtype_of_mem a fun _ hp => Nat.prime_of_mem_primeFactors hp
+    rw [← hprod]
+    exact hasProd_prod_of_ne_finset_one (fun p hp => ite_eq_right ((hs p).not.mp hp))
+  have hfull : HasProd (fun p : Nat.Primes => a p)
+      ((∏ p ∈ L.primeFactors, a p) * ‖∑' q, g q‖) := by
+    apply (hA.mul hN').congr_fun
+    intro p
+    by_cases h : (p : ℕ) ∣ L <;> simp [h]
+  have hge (t : ℕ) : g t = if L.Coprime t then
+      pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) t (n : ℤ)
+    else 0 := by
+    simp only [g, f, pintzCterm_pole_ramanujan1129, pintz_pole_term_moebius1129]
+  rw [← tsum_congr hge]
+  exact hfull.tprod_eq.symm
+
+/-- The sharp generalized singular series comparison of Pintz page 5 display 1.20
+and page 19 display 7.7. Its Lean statement agrees with the existing cited input. -/
+theorem pintz_sing_bound758 (r₁ r₂ : ℕ) (χ₁ : DirichletCharacter ℂ r₁)
+    (χ₂ : DirichletCharacter ℂ r₂) (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
+    (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive) (n : ℕ) (_hev : Even n) (hn : 1 ≤ n) :
+    ‖pintzSing1129 χ₁ χ₂ n‖ ≤ Sing n := by
+  let L := Nat.lcm r₁ r₂
+  have hL : 0 < L := Nat.lcm_pos hr₁ hr₂
+  have : NeZero L := ⟨hL.ne'⟩
+  rw [pintz_sing_factor758 hr₁ hr₂, norm_mul, ← pintz_pole_coprime_factor758 L n hL hn]
+  exact mul_le_mul_of_nonneg_right (pintz_base_coefficient_le758 χ₁ χ₂ h₁ h₂ n) (norm_nonneg _)
+
+/-- Pintz page 7 display 2.1. The two lab definitions of the complete
+character sum agree through the standard Gauss representation. -/
+theorem pintzCsum_eq_cChi758 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (m : ℤ) : pintzCsum1129 χ m = cChi χ m := by
+  rw [pintzCsum_eq_gaussSum758, cChi_int_gauss436]
+
+/-- Pintz page 20 display 7.13. At the least common multiple of two
+positive levels, a nonzero term satisfies the product conductor condition.
+The norm is bounded by the square roots of the three conductors at the
+corresponding totient scale. -/
+theorem pintz_base_term_gauss_bound758 {r₁ r₂ : ℕ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    (n : ℕ) :
+    let q := Nat.lcm r₁ r₂
+    let Q := q / Nat.gcd q n
+    let χ := changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁ *
+      changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂
+    (¬ χ.conductor ∣ Q → pintzCterm1129 χ₁ χ₂ q (n : ℤ) = 0) ∧
+      ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖ ≤
+        Real.sqrt r₁ * Real.sqrt r₂ * Real.sqrt χ.conductor /
+          ((q.totient : ℝ) * (Q.totient : ℝ)) := by
+  dsimp only
+  let q := Nat.lcm r₁ r₂
+  let Q := q / Nat.gcd q n
+  let χ := changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁ *
+    changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂
+  have hq : 0 < q := Nat.lcm_pos hr₁ hr₂
+  have hq' : 0 < Q := Nat.div_pos (Nat.gcd_le_left _ hq) (Nat.gcd_pos_of_pos_left _ hq)
+  have : NeZero r₁ := ⟨hr₁.ne'⟩
+  have : NeZero r₂ := ⟨hr₂.ne'⟩
+  have : NeZero q := ⟨hq.ne'⟩
+  have hc : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  have hvanish (h : ¬ χ.conductor ∣ Q) : cChi χ (-(n : ℤ)) = 0 := by
+    have hz := twisted_fiber_vanish436 χ.primitiveCharacter χ.primitiveCharacter_isPrimitive
+      χ.conductor_dvd_level (-(n : ℤ)) (by simpa only [Int.natAbs_neg, Int.natAbs_natCast] using h)
+    simpa only [changeLevel_primitiveCharacter] using hz
+  have hid : pintzCterm1129 χ₁ χ₂ q (n : ℤ) =
+      ((q.totient : ℂ) ^ 2)⁻¹ * cChi χ (-(n : ℤ)) *
+        tauConj (changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁) *
+        tauConj (changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂) := by
+    unfold pintzCterm1129
+    rw [dite_eq_left ⟨Nat.dvd_lcm_left _ _, Nat.dvd_lcm_right _ _⟩]
+    simp only [pintzCsum_eq_cChi758, tauConj_eq_cChi_inv436, map_inv, χ]
+  refine ⟨fun h => by rw [hid, hvanish h, mul_zero, zero_mul, zero_mul], ?_⟩
+  by_cases hd : χ.conductor ∣ Q
+  · have hbound := twisted_fiber_bound_supply443 χ.primitiveCharacter
+      χ.primitiveCharacter_isPrimitive χ.conductor_dvd_level (-(n : ℤ))
+      (by simpa only [Int.natAbs_neg, Int.natAbs_natCast] using hd)
+    rw [changeLevel_primitiveCharacter, Int.natAbs_neg, Int.natAbs_natCast] at hbound
+    have htot : (0 : ℝ) < Nat.totient q := by exact_mod_cast Nat.totient_pos.mpr hq
+    have htot' : (0 : ℝ) < Nat.totient Q := by exact_mod_cast Nat.totient_pos.mpr hq'
+    change ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖ ≤
+      Real.sqrt r₁ * Real.sqrt r₂ * Real.sqrt χ.conductor / ((q.totient : ℝ) * (Q.totient : ℝ))
+    rw [hid]
+    simp only [norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
+    calc
+      _ ≤ (((q.totient : ℝ) ^ 2)⁻¹ *
+          ((q.totient : ℝ) / Q.totient * Real.sqrt χ.conductor)) *
+          Real.sqrt r₁ * Real.sqrt r₂ := by
+        gcongr
+        · exact tau_lift_bound443 χ₁ (Nat.dvd_lcm_left _ _)
+        · exact tau_lift_bound443 χ₂ (Nat.dvd_lcm_right _ _)
+      _ = _ := by
+        field_simp [htot.ne', htot'.ne']
+  · rw [hid, hvanish hd, mul_zero, zero_mul, zero_mul, norm_zero]
+    positivity
+
+/-- Every finite product of the odd twin prime factors is at least one half.
+This bounds the part of the local factor comparison in Pintz display 7.16. -/
+theorem twin_factor_product_ge_half758 (s : Finset ℕ)
+    (hs : ∀ p ∈ s, p.Prime ∧ 2 < p) :
+    (1 / 2 : ℝ) ≤ ∏ p ∈ s, (1 - 1 / ((p : ℝ) - 1) ^ 2) := by
+  let f (p : ℕ) : ℝ := 1 - 1 / ((p : ℝ) - 1) ^ 2
+  let t := s.subtype (fun p => p.Prime ∧ 2 < p)
+  have hprod : (∏ p ∈ t, f p) = ∏ p ∈ s, f p := Finset.prod_subtype_of_mem f hs
+  have hle : twinC ≤ ∏ p ∈ t, f p := by
+    change (∏' p : {p : ℕ // p.Prime ∧ 2 < p}, f p) ≤ _
+    have hp := twinC_multipliable.hasProd
+    refine le_of_tendsto hp ((Filter.eventually_ge_atTop t).mono fun v hv => ?_)
+    apply prod_le_prod_of_subset_of_le_one₀ hv
+    · intro p _
+      have hp₃ : (3 : ℝ) ≤ (p : ℕ) := by exact_mod_cast p.2.2
+      apply sub_nonneg.mpr
+      rw [div_le_one (pow_pos (by linarith) 2)]
+      nlinarith
+    · intro p _ _
+      exact sub_le_self _ (by positivity)
+  exact (show (1 / 2 : ℝ) ≤ twinC by linarith [twinC_ge_065]).trans (hprod ▸ hle)
+
+/-- The local product in the comparison of Pintz displays 7.16 to 7.18
+is bounded below by one half times q over its totient times the totient
+ratio of the reduced modulus. The index is even. -/
+theorem pintz_local_product_lower758 {q n : ℕ} (hq : 0 < q) (hn : Even n) :
+    let Q := q / Nat.gcd q n
+    (1 / 2 : ℝ) * (q : ℝ) / q.totient * ((Q.totient : ℝ) / Q) ≤
+      ∏ p ∈ q.primeFactors,
+        if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2 := by
+  dsimp only
+  let Q := q / Nat.gcd q n
+  have hQ : 0 < Q := Nat.div_pos (Nat.gcd_le_left _ hq) (Nat.gcd_pos_of_pos_left _ hq)
+  let u (p : ℕ) : ℝ := 1 - (p : ℝ)⁻¹
+  let a (p : ℕ) : ℝ :=
+    if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2
+  let s := q.primeFactors.filter (fun p => ¬ p ∣ n)
+  have hs (p : ℕ) (hp : p ∈ s) : p.Prime ∧ 2 < p := by
+    obtain ⟨hpq, hpn⟩ := mem_filter.mp hp
+    have hprime := Nat.prime_of_mem_primeFactors hpq
+    refine ⟨hprime, lt_of_le_of_ne hprime.two_le ?_⟩
+    intro hp
+    exact hpn (hp ▸ even_iff_two_dvd.mp hn)
+  have hsubset : s ⊆ Q.primeFactors := by
+    intro p hp
+    obtain ⟨hpq, hpn⟩ := mem_filter.mp hp
+    have hp' := (hs p hp).1
+    have he : Q * Nat.gcd q n = q := Nat.div_mul_cancel (Nat.gcd_dvd_left q n)
+    have hdiv : p ∣ Q * Nat.gcd q n := he.symm ▸ Nat.dvd_of_mem_primeFactors hpq
+    exact hp'.mem_primeFactors
+      ((hp'.dvd_mul.mp hdiv).resolve_right (fun h => hpn (h.trans (Nat.gcd_dvd_right _ _)))) hQ.ne'
+  have hφ (m : ℕ) (hm : 0 < m) :
+      (m.totient : ℝ) / m = ∏ p ∈ m.primeFactors, u p := by
+    have h := congrArg (fun x : ℚ => (x : ℝ)) (Nat.totient_eq_mul_prod_factors m)
+    push_cast at h
+    change (m.totient : ℝ) = (m : ℝ) * _ at h
+    rw [h, mul_div_cancel_left₀ _ (show (m : ℝ) ≠ 0 by exact_mod_cast hm.ne')]
+  have hbase : (Q.totient : ℝ) / Q ≤ ∏ p ∈ s, u p := by
+    rw [hφ Q hQ]
+    apply prod_le_prod_of_subset_of_le_one₀ hsubset
+    · intro p hp
+      have h : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      dsimp [u]
+      apply sub_nonneg.mpr
+      exact inv_le_one_of_one_le₀ (by linarith)
+    · intro p _ _
+      exact sub_le_self _ (by positivity)
+  have hident :
+      (∏ p ∈ q.primeFactors, a p) * ((q.totient : ℝ) / q) =
+        (∏ p ∈ s, (1 - 1 / ((p : ℝ) - 1) ^ 2)) * ∏ p ∈ s, u p := by
+    rw [hφ q hq, ← prod_mul_distrib, ← prod_mul_distrib]
+    dsimp only [s]
+    rw [prod_filter]
+    refine prod_congr rfl fun p hp => ?_
+    have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    dsimp only [a, u]
+    by_cases h : p ∣ n
+    · simp only [ite_eq_left h, ite_eq_right (not_not_intro h)]
+      have hp₀ : (p : ℝ) ≠ 0 := by linarith
+      have hp₁ : (p : ℝ) - 1 ≠ 0 := by linarith
+      field_simp
+    · simp [h]
+  have hφpos : (0 : ℝ) < (q.totient : ℝ) / q := div_pos
+    (by exact_mod_cast Nat.totient_pos.mpr hq) (by exact_mod_cast hq)
+  have hmul : (1 / 2 : ℝ) * ((Q.totient : ℝ) / Q) ≤
+      (∏ p ∈ q.primeFactors, a p) * ((q.totient : ℝ) / q) := by
+    rw [hident]
+    exact mul_le_mul (twin_factor_product_ge_half758 s hs) hbase (by positivity)
+      ((show (0 : ℝ) ≤ 1 / 2 by norm_num).trans (twin_factor_product_ge_half758 s hs))
+  change (1 / 2 : ℝ) * (q : ℝ) / q.totient * ((Q.totient : ℝ) / Q) ≤ _
+  apply (le_of_mul_le_mul_right _ hφpos)
+  convert hmul using 1
+  have hqR : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hφR : (q.totient : ℝ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hq).ne'
+  field_simp
+
+/-- Canceling the gcd isolates the divisor in a product divisibility. -/
+theorem div_gcd_dvd_right758 {a b x : ℕ} (ha : 0 < a) (h : a ∣ x * b) :
+    a / Nat.gcd a b ∣ x := by
+  have hg : 0 < Nat.gcd a b := Nat.gcd_pos_of_pos_left _ ha
+  apply (Nat.coprime_div_gcd_div_gcd hg).dvd_of_dvd_mul_right
+  apply Nat.dvd_of_mul_dvd_mul_left hg
+  rw [mul_comm (Nat.gcd a b) (a / Nat.gcd a b), Nat.div_mul_cancel (Nat.gcd_dvd_left _ _),
+    mul_left_comm, mul_comm (Nat.gcd a b) (b / Nat.gcd a b),
+    Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)]
+  exact h
+
+/-- The first three comparisons of conductors used for Pintz page 5,
+display 1.22. The reduced lcm is bounded by the product of the two reduced
+levels, and each reduced level divides it. -/
+theorem pintz_reduced_lcm_bounds758 {r₁ r₂ n : ℕ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
+    let q := Nat.lcm r₁ r₂
+    let Q := q / Nat.gcd q n
+    let d₁ := r₁ / Nat.gcd r₁ n
+    let d₂ := r₂ / Nat.gcd r₂ n
+    d₁ ∣ Q ∧ d₂ ∣ Q ∧ Q ∣ d₁ * d₂ := by
+  dsimp only
+  let q := Nat.lcm r₁ r₂
+  let Q := q / Nat.gcd q n
+  let d₁ := r₁ / Nat.gcd r₁ n
+  let d₂ := r₂ / Nat.gcd r₂ n
+  have hqpos : 0 < q := Nat.lcm_pos hr₁ hr₂
+  have exact_mul {a : ℕ} : (a / Nat.gcd a n) * Nat.gcd a n = a :=
+    Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+  have hd₁ : r₁ ∣ d₁ * n := by
+    rw [← exact_mul (a := r₁)]
+    exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_right _ _)
+  have hd₂ : r₂ ∣ d₂ * n := by
+    rw [← exact_mul (a := r₂)]
+    exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_right _ _)
+  have hQ : q ∣ Q * n := by
+    rw [← exact_mul (a := q)]
+    exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_right _ _)
+  refine ⟨div_gcd_dvd_right758 hr₁ ((Nat.dvd_lcm_left _ _).trans hQ),
+    div_gcd_dvd_right758 hr₂ ((Nat.dvd_lcm_right _ _).trans hQ), ?_⟩
+  apply div_gcd_dvd_right758 hqpos
+  apply Nat.lcm_dvd
+  · exact hd₁.trans (by simpa only [mul_assoc, mul_left_comm, mul_comm] using dvd_mul_right (d₁ * n) d₂)
+  · exact hd₂.trans (by simpa only [mul_assoc, mul_left_comm, mul_comm] using dvd_mul_right (d₂ * n) d₁)
+
+/-- The two conductor quotients in display 1.22 divide the product conductor
+by the conductor of a product bound and cancellation of the common gcd. -/
+theorem pintz_conductor_quotients_dvd758 {r₁ r₂ : ℕ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive) :
+    let χ := DirichletCharacter.changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁
+    let ψ := DirichletCharacter.changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂
+    r₁ / Nat.gcd r₁ r₂ ∣ (χ * ψ).conductor ∧ r₂ / Nat.gcd r₁ r₂ ∣ (χ * ψ).conductor := by
+  let q := Nat.lcm r₁ r₂
+  have : NeZero q := ⟨(Nat.lcm_pos hr₁ hr₂).ne'⟩
+  let χ := DirichletCharacter.changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁
+  let ψ := DirichletCharacter.changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂
+  have hc : χ.conductor = r₁ := (DirichletCharacter.conductor_changeLevel χ₁ _).trans h₁
+  have hp : ψ.conductor = r₂ := (DirichletCharacter.conductor_changeLevel χ₂ _).trans h₂
+  have hχ := DirichletCharacter.conductor_mul_dvd_lcm_conductor (χ * ψ) ψ⁻¹
+  have hψ := DirichletCharacter.conductor_mul_dvd_lcm_conductor (χ * ψ) χ⁻¹
+  rw [mul_assoc, mul_inv_cancel, mul_one, DirichletCharacter.conductor_inv, hc, hp] at hχ
+  rw [mul_comm χ ψ, mul_assoc, mul_inv_cancel, mul_one, DirichletCharacter.conductor_inv, hp, hc] at hψ
+  refine ⟨div_gcd_dvd_right758 hr₁ (hχ.trans (Nat.lcm_dvd_mul _ _)), ?_⟩
+  rw [mul_comm ψ χ] at hψ
+  rw [Nat.gcd_comm r₁ r₂]
+  exact div_gcd_dvd_right758 hr₂ (hψ.trans (Nat.lcm_dvd_mul _ _))
+
+/-- The five entries of Pintz's conductor parameter in display 1.22 are
+controlled by the reduced modulus and the two conductor quotients. -/
+theorem pintz_conductor_scale758 {r₁ r₂ : ℕ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
+    (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
+    (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive) (n : ℕ) :
+    let q := Nat.lcm r₁ r₂
+    let Q := q / Nat.gcd q n
+    let e₁ := r₁ / Nat.gcd r₁ r₂
+    let e₂ := r₂ / Nat.gcd r₁ r₂
+    let c := (changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁ *
+      changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂).conductor
+    let U := pintzU1129 χ₁ χ₂ n
+    c ∣ Q → U ≤ (Q : ℝ) * e₁ * e₂ ∧ (Q : ℝ) ≤ U ^ 2 := by
+  dsimp only
+  intro hc
+  let q := Nat.lcm r₁ r₂
+  let Q := q / Nat.gcd q n
+  let G := Nat.gcd r₁ r₂
+  let e₁ := r₁ / G
+  let e₂ := r₂ / G
+  let d₁ := r₁ / Nat.gcd r₁ n
+  let d₂ := r₂ / Nat.gcd r₂ n
+  let c := (changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁ *
+      changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂).conductor
+  have hq : 0 < q := Nat.lcm_pos hr₁ hr₂
+  have hQ : 0 < Q := Nat.div_pos (Nat.gcd_le_left _ hq) (Nat.gcd_pos_of_pos_left _ hq)
+  have hG : 0 < G := Nat.gcd_pos_of_pos_left _ hr₁
+  have h₁₀ : 0 < e₁ := Nat.div_pos (Nat.gcd_le_left _ hr₁) hG
+  have h₂₀ : 0 < e₂ := Nat.div_pos (Nat.gcd_le_right _ hr₂) hG
+  obtain ⟨he₁, he₂⟩ := pintz_conductor_quotients_dvd758 hr₁ hr₂ χ₁ χ₂ h₁ h₂
+  obtain ⟨hd₁, hd₂, hd₁₂⟩ := pintz_reduced_lcm_bounds758 (n := n) hr₁ hr₂
+  have e₁Q : (e₁ : ℝ) ≤ Q := by exact_mod_cast Nat.le_of_dvd hQ (he₁.trans hc)
+  have e₂Q : (e₂ : ℝ) ≤ Q := by exact_mod_cast Nat.le_of_dvd hQ (he₂.trans hc)
+  have e₁one : (1 : ℝ) ≤ e₁ := by exact_mod_cast h₁₀
+  have e₂one : (1 : ℝ) ≤ e₂ := by exact_mod_cast h₂₀
+  have d₁Q : (d₁ : ℝ) ≤ Q := by exact_mod_cast Nat.le_of_dvd hQ hd₁
+  have d₂Q : (d₂ : ℝ) ≤ Q := by exact_mod_cast Nat.le_of_dvd hQ hd₂
+  have cQ : (c : ℝ) ≤ Q := by exact_mod_cast Nat.le_of_dvd hQ hc
+  have hM : (Q : ℝ) ≤ (d₁ : ℝ) * d₂ := by
+    exact_mod_cast Nat.le_of_dvd (Nat.mul_pos
+      (Nat.div_pos (Nat.gcd_le_left _ hr₁) (Nat.gcd_pos_of_pos_left _ hr₁))
+      (Nat.div_pos (Nat.gcd_le_left _ hr₂) (Nat.gcd_pos_of_pos_left _ hr₂))) hd₁₂
+  have cast_ratio {a b : ℕ} (ha : 0 < a) :
+      ((a / Nat.gcd a b : ℕ) : ℝ) = (a : ℝ) / Nat.gcd a b := by
+    apply (eq_div_iff (by exact_mod_cast (Nat.gcd_pos_of_pos_left b ha).ne')).mpr
+    exact_mod_cast Nat.div_mul_cancel (Nat.gcd_dvd_left a b)
+  have hU : pintzU1129 χ₁ χ₂ n =
+      max ((e₁ : ℝ) ^ 2) (max ((e₂ : ℝ) ^ 2) (max (d₁ : ℝ) (max (d₂ : ℝ) (c : ℝ)))) := by
+    have he₂' : (r₂ : ℝ) / (Nat.gcd r₁ r₂ : ℝ) = (e₂ : ℝ) := by
+      simpa only [e₂, G, Nat.gcd_comm r₂ r₁] using (cast_ratio (b := r₁) hr₂).symm
+    unfold pintzU1129
+    rw [← div_pow, ← div_pow, Nat.gcd_comm n r₁, Nat.gcd_comm n r₂,
+      ← cast_ratio (b := r₂) hr₁, he₂', ← cast_ratio (b := n) hr₁,
+      ← cast_ratio (b := n) hr₂]
+  rw [hU]
+  constructor
+  · have hQR : (0 : ℝ) ≤ Q := by positivity
+    have h₀ : (Q : ℝ) ≤ (Q : ℝ) * e₁ * e₂ := by
+      calc
+        _ ≤ (Q : ℝ) * e₁ := le_mul_of_one_le_right hQR e₁one
+        _ ≤ _ := le_mul_of_one_le_right (by positivity) e₂one
+    refine max_le ?_ (max_le ?_ (max_le (d₁Q.trans h₀) (max_le (d₂Q.trans h₀) (cQ.trans h₀))))
+    · calc
+        (e₁ : ℝ) ^ 2 ≤ (Q : ℝ) * e₁ := by
+          rw [sq]
+          exact mul_le_mul_of_nonneg_right e₁Q (by positivity)
+        _ ≤ _ := le_mul_of_one_le_right (by positivity) e₂one
+    · calc
+        (e₂ : ℝ) ^ 2 ≤ (Q : ℝ) * e₂ := by
+          rw [sq]
+          exact mul_le_mul_of_nonneg_right e₂Q (by positivity)
+        _ = (Q : ℝ) * 1 * e₂ := by ring
+        _ ≤ _ := by gcongr
+  · rw [sq]
+    exact hM.trans (mul_le_mul (by exact le_max_of_le_right (le_max_of_le_right (le_max_left _ _)))
+      (by exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_left _ _))))
+      (by positivity) (by positivity))
+
+/-- The decay comparison of Pintz page 5 display 1.21 with an explicit constant
+and threshold. This supplies the sealed form of the existing cited input. -/
+theorem pintz_sing_decay758 :
+    ∃ C U₁ : ℝ, 0 ≤ C ∧
+      ∀ (r₁ r₂ : ℕ) (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂),
+        1 ≤ r₁ → 1 ≤ r₂ → χ₁.IsPrimitive → χ₂.IsPrimitive →
+        ∀ n : ℕ, Even n → 1 ≤ n → U₁ ≤ pintzU1129 χ₁ χ₂ n →
+          ‖pintzSing1129 χ₁ χ₂ n‖ ≤
+            C * Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
+              Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
+  refine ⟨72, Real.exp 1, by norm_num, ?_⟩
+  intro r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn hU
+  let q := Nat.lcm r₁ r₂
+  let Q := q / Nat.gcd q n
+  let G := Nat.gcd r₁ r₂
+  let e₁ := r₁ / G
+  let e₂ := r₂ / G
+  let c := (changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁ *
+      changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂).conductor
+  let U := pintzU1129 χ₁ χ₂ n
+  have hq : 0 < q := Nat.lcm_pos hr₁ hr₂
+  have hQ : 0 < Q := Nat.div_pos (Nat.gcd_le_left _ hq) (Nat.gcd_pos_of_pos_left _ hq)
+  have hUR : 0 < U := (Real.exp_pos 1).trans_le hU
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
+  have hqφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr hq
+  have hQφ : (0 : ℝ) < Q.totient := by exact_mod_cast Nat.totient_pos.mpr hQ
+  have hsU : 0 < Real.sqrt U := Real.sqrt_pos.mpr hUR
+  obtain ⟨hvanish, hbound⟩ := pintz_base_term_gauss_bound758 hr₁ hr₂ χ₁ χ₂ n
+  rw [pintz_sing_factor758 hr₁ hr₂, norm_mul]
+  let R := ‖∑' t : ℕ, if q.Coprime t then
+    pintzCterm1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) t (n : ℤ) else 0‖
+  change ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖ * R ≤ 72 * Sing n * Real.log U ^ 2 / Real.sqrt U
+  by_cases hc : c ∣ Q
+  · obtain ⟨hupper, hlower⟩ := pintz_conductor_scale758 hr₁ hr₂ χ₁ χ₂ h₁ h₂ n hc
+    have hcQ : (c : ℝ) ≤ Q := by exact_mod_cast Nat.le_of_dvd hQ hc
+    have hlogU : 1 ≤ Real.log U := by
+      simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hU
+    have hlogQ : Real.log Q ≤ 2 * Real.log U := by
+      have h := Real.log_le_log hQR hlower
+      simpa only [Real.log_pow, Nat.cast_ofNat] using h
+    have hratiolog : (Q : ℝ) / Q.totient ≤ 6 * Real.log U := by
+      have h := LeanLab.Perelli1996.TotientRatio320.ratio_le_log Q hQ
+      linarith
+    have hG : 0 < G := Nat.gcd_pos_of_pos_left _ hr₁
+    have hfactor₁ : (e₁ : ℝ) * G = r₁ := by exact_mod_cast Nat.div_mul_cancel (Nat.gcd_dvd_left r₁ r₂)
+    have hfactor₂ : (e₂ : ℝ) * G = r₂ := by exact_mod_cast Nat.div_mul_cancel (Nat.gcd_dvd_right r₁ r₂)
+    have hfactor₃ : (G : ℝ) * q = (r₁ : ℝ) * r₂ := by exact_mod_cast Nat.gcd_mul_lcm r₁ r₂
+    have hfactor₄ : (G : ℝ) ≠ 0 := by exact_mod_cast hG.ne'
+    have hqq : (r₁ : ℝ) * r₂ * e₁ * e₂ = (q : ℝ) ^ 2 := by
+      have h₀ : (q : ℝ) = (e₁ : ℝ) * e₂ * G := by
+        apply mul_left_cancel₀ hfactor₄
+        calc
+          (G : ℝ) * q = (r₁ : ℝ) * r₂ := hfactor₃
+          _ = ((e₁ : ℝ) * G) * ((e₂ : ℝ) * G) := by rw [hfactor₁, hfactor₂]
+          _ = _ := by ring
+      rw [← hfactor₁, ← hfactor₂, h₀]
+      ring
+    have harith : (r₁ : ℝ) * r₂ * c * U ≤ ((q : ℝ) * Q) ^ 2 := by
+      calc
+        _ ≤ (r₁ : ℝ) * r₂ * Q * (Q * e₁ * e₂) := by gcongr
+        _ = ((r₁ : ℝ) * r₂ * e₁ * e₂) * Q ^ 2 := by ring
+        _ = _ := by rw [hqq]; ring
+    have hsize : Real.sqrt r₁ * Real.sqrt r₂ * Real.sqrt c /
+        ((q : ℝ) * Q) ≤ 1 / Real.sqrt U := by
+      apply (div_le_div_iff₀ (mul_pos hqR hQR) hsU).mpr
+      rw [one_mul]
+      have hsq : (Real.sqrt r₁ * Real.sqrt r₂ * Real.sqrt c * Real.sqrt U) ^ 2 ≤
+          ((q : ℝ) * Q) ^ 2 := by
+        rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+          Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), Real.sq_sqrt hUR.le]
+        exact harith
+      exact le_of_sq_le_sq hsq (mul_nonneg hqR.le hQR.le)
+    let L := ∏ p ∈ q.primeFactors,
+      if p ∣ n then (p : ℝ) / ((p : ℝ) - 1) else 1 - 1 / ((p : ℝ) - 1) ^ 2
+    have hlowerL : (1 / 2 : ℝ) * (q : ℝ) / q.totient * ((Q.totient : ℝ) / Q) ≤ L :=
+      pintz_local_product_lower758 hq hev
+    have hL : 0 ≤ L := (by positivity : 0 ≤ (1 / 2 : ℝ) * (q : ℝ) / q.totient * ((Q.totient : ℝ) / Q)).trans hlowerL
+    have hterm : ‖pintzCterm1129 χ₁ χ₂ q (n : ℤ)‖ ≤
+        (72 * L * Real.log U ^ 2) / Real.sqrt U := by
+      calc
+        _ ≤ Real.sqrt r₁ * Real.sqrt r₂ * Real.sqrt c /
+            ((q.totient : ℝ) * (Q.totient : ℝ)) := hbound
+        _ = ((1 / 2 : ℝ) * (q : ℝ) / q.totient * ((Q.totient : ℝ) / Q)) *
+            (2 * ((Q : ℝ) / Q.totient) ^ 2) *
+            (Real.sqrt r₁ * Real.sqrt r₂ * Real.sqrt c / ((q : ℝ) * Q)) := by
+          field_simp
+        _ ≤ L * (2 * (6 * Real.log U) ^ 2) * (1 / Real.sqrt U) := by gcongr
+        _ = _ := by ring
+    have hfull : L * R = Sing n := pintz_pole_coprime_factor758 q n hq hn
+    calc
+      _ ≤ (72 * L * Real.log U ^ 2 / Real.sqrt U) * R :=
+        mul_le_mul_of_nonneg_right hterm (norm_nonneg _)
+      _ = _ := by rw [← hfull]; ring
+  · rw [hvanish hc, norm_zero, zero_mul]
+    exact div_nonneg (by positivity [Sing_nonneg131 n]) (Real.sqrt_nonneg _)
+
 /-! ### The four leaves -/
 
 /-- LEAF: Pintz, arXiv 1804.05561 version 1, page 19, the Remark after the Corollary to
@@ -942,8 +2750,8 @@ WAITING COPY: Pintz, arXiv 1804.05561 v1, read from arXiv, not yet in papers. -/
 theorem pintz_sing_bound1129 (r₁ r₂ : ℕ) (χ₁ : DirichletCharacter ℂ r₁)
     (χ₂ : DirichletCharacter ℂ r₂) (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
     (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive) (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
-    ‖pintzSing1129 χ₁ χ₂ n‖ ≤ Sing n := by
-  sorry
+    ‖pintzSing1129 χ₁ χ₂ n‖ ≤ Sing n :=
+  pintz_sing_bound758 r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn
 
 /-- LEAF: Pintz, arXiv 1804.05561 version 1, page 5 display 1.21 with display 1.22, the Corollary
 to Main-Lemma-1 on page 19: |S(chi_1, chi_2, m)| <= S(m) (log_2 U)^2 / sqrt U.
@@ -962,17 +2770,7 @@ theorem pintz_sing_decay1129 :
           ‖pintzSing1129 χ₁ χ₂ n‖ ≤
             C * Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
               Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
-  refine ⟨1, Real.exp 4, zero_le_one, ?_⟩
-  intro r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn hU
-  have hbound := pintz_sing_bound1129 r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn
-  have hS : 0 ≤ Sing n := Sing_nonneg131 n
-  have hUpos : 0 < pintzU1129 χ₁ χ₂ n :=
-    lt_of_lt_of_le (Real.exp_pos 4) hU
-  have hfactor : Sing n ≤
-      Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
-        Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
-    sorry
-  simpa only [one_mul] using hbound.trans hfactor
+  exact pintz_sing_decay758
 
 /-! Reading notes for the LEAF `pintz_explicit_formula_truncated1129` below. The printed formula:
 R_1(m) = sum over nu, mu in [0, K] with |gamma| <= T_0 and [r_nu, r_mu] <= P of
