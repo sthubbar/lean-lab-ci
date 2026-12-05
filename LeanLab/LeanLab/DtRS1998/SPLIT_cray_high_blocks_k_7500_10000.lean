@@ -13,6 +13,18 @@ namespace LeanLab.DtRS1998.Decomp270e
 
 open LeanLab
 
+/-- P0037 Section 4.1 pages 209 and 210. A finite interval certificate gives the
+prime pair at every even offset of the block. This is the exact remaining
+obligation of the five sub-window leaves below: the Boolean list check and the
+interval form carry the same content, and the conversion is symbolic. -/
+theorem isGoldbachSum_of_intervalSum {B L : ℕ} (hB : 2 ∣ B)
+    (h : ∀ e, B ≤ e → e ≤ B + L → Even e → IsGoldbachSum e) :
+    ∀ j < L / 2 + 1, IsGoldbachSum (B + 2 * j) := by
+  intro j hj
+  have hjL : 2 * j ≤ L := by omega
+  apply h (B + 2 * j) (by omega) (by omega)
+  exact even_iff_two_dvd.mpr (dvd_add hB (dvd_mul_of_dvd_left (by norm_num) j))
+
 /-- P0037 Section 4.1 pages 209 and 210. With no bound on the prime list length,
 the finite certificate is equivalent to prime pairs at every offset.
 The proof converts the Booleans symbolically, without evaluating the range. -/
@@ -65,7 +77,9 @@ theorem cray_high_blocks_k_7500_8000 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
-  sorry
+  apply isGoldbachSum_of_intervalSum
+  · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
+  · sorry
 
 /-- LEAF. Second sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 8000 ≤ k < 8500. Every such block carries a finite prime list qs and a
@@ -82,7 +96,9 @@ theorem cray_high_blocks_k_8000_8500 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
-  sorry
+  apply isGoldbachSum_of_intervalSum
+  · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
+  · sorry
 
 /-- LEAF. Third sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 8500 ≤ k < 9000. Every such block carries a finite prime list qs and a
@@ -99,7 +115,9 @@ theorem cray_high_blocks_k_8500_9000 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
-  sorry
+  apply isGoldbachSum_of_intervalSum
+  · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
+  · sorry
 
 /-- LEAF. Fourth sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 9000 ≤ k < 9500. Every such block carries a finite prime list qs and a
@@ -116,7 +134,9 @@ theorem cray_high_blocks_k_9000_9500 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
-  sorry
+  apply isGoldbachSum_of_intervalSum
+  · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
+  · sorry
 
 /-- LEAF. Fifth sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 9500 ≤ k < 10000. Every such block carries a finite prime list qs and a
@@ -133,7 +153,9 @@ theorem cray_high_blocks_k_9500_10000 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
-  sorry
+  apply isGoldbachSum_of_intervalSum
+  · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
+  · sorry
 
 /-- The statement of cray_high_blocks_k_7500_10000, assembled from the five sub-window
 leaves by a case split on the sub-window that holds k. -/
