@@ -8,12 +8,229 @@ for the same reason: the edge stretch needs a divisor moment bound the paper
 does not state. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Split1122SecondDyadicBlock
+import LeanLab.KumchevLiu2007.SPLIT_block_prime_cofactor_dyadic
 
 namespace LeanLab.KumchevLiu2007.SecondDyadicCase3Split1122
 
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Eq33RouteD
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
+
+set_option maxHeartbeats 1600000 in
+private theorem case3_interior_aux (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε < 1 / 6 →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+        H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ M : ℝ, 1 ≤ M →
+        M < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) →
+        windowY X ε ^ (1 / 6 + ε / 2) < 2 * M →
+        ∀ D : ℝ, H / (Real.sqrt (windowY X ε) * Real.log X ^ B) < D →
+        (∫ t in windowY X ε / 4..windowY X ε - 2 * H,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+                windowY X ε ^ (1 / 6 + ε / 2) ≤ (p : ℝ) ∧
+                (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
+                p ∣ m)).filter
+                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+              ∑ d ∈ ((m / p).divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
+                  (r : ℝ) < windowY X ε ^ (1 / 6 + ε / 2))).filter
+                  (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
+                ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  have hA12 : 0 < A + 12 := by linarith
+  obtain ⟨B2, _, t2⟩ := BlockSplit628.cofactor_typeII628 (A + 12) hA12
+  let B0 : ℝ := max B2 2
+  refine ⟨2 * B0, by
+    have h1 : (0 : ℝ) < B0 := lt_of_lt_of_le (by norm_num) (le_max_right B2 2)
+    linarith, ?_⟩
+  intro B hB ε hε hε6
+  have hB02 : (2 : ℝ) ≤ B0 := le_max_right B2 2
+  have hb : B0 ≤ B / 2 := by linarith
+  have hB2 : 2 ≤ B := by linarith
+  have hε18 : ε ≤ 7 / 18 := by linarith
+  have hb2 : B2 ≤ B / 2 := (le_max_left B2 2).trans hb
+  obtain ⟨C2, x2, hC2, hx2, k2⟩ := t2 (B / 2) hb2
+  obtain ⟨T, hT3, hbulk⟩ := BlockSplit628.cofactor_bulk_parameters B ε hB2 hε hε18
+  let T1 : ℝ := Real.exp (12 * Real.log 4 + 4)
+  let K2 : ℝ := 2 * (2 : ℝ) ^ (A + 12) * C2
+  let K3 : ℝ := (9 * 5 ^ (8 : ℕ)) * K2
+  have hK3 : 0 < K3 := by dsimp [K3, K2]; positivity
+  have hmid1 : (2 : ℝ) ≤ max T1 3 := le_trans (by norm_num) (le_max_right T1 3)
+  have hX0ge : (2 : ℝ) ≤ max T (max (x2 ^ 2) (max T1 3)) :=
+    le_trans hmid1 (le_trans (le_max_right (x2 ^ 2) (max T1 3))
+      (le_max_right T (max (x2 ^ 2) (max T1 3))))
+  refine ⟨K3, max T (max (x2 ^ 2) (max T1 3)), hK3, by linarith, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose M hM1 hMhigh hMlow D hD
+  have hXT : T ≤ X := (le_max_left _ _).trans hX
+  have hX3 : 3 ≤ X := hT3.trans hXT
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 < X := by linarith
+  have hT1X : T1 ≤ X :=
+    le_trans (le_max_left T1 3) (le_trans (le_max_right (x2 ^ 2) (max T1 3))
+      (le_trans (le_max_right T (max (x2 ^ 2) (max T1 3))) hX))
+  have hx2X : x2 ^ 2 ≤ X :=
+    le_trans (le_max_left (x2 ^ 2) (max T1 3))
+      (le_trans (le_max_right T (max (x2 ^ 2) (max T1 3))) hX)
+  have hx20 : 0 ≤ x2 := by linarith
+  have hx2s : x2 ≤ Real.sqrt X := (Real.le_sqrt hx20 hX0.le).2 hx2X
+  obtain ⟨hH, hH4, hcut⟩ := hbulk X H hXT hlo hhi
+  let Y : ℝ := windowY X ε
+  let z : ℝ := Y ^ (1 / 6 + ε / 2)
+  let P : ℝ := Real.log X ^ B
+  let P' : ℝ := Real.log X ^ (B / 2)
+  let Z : ℝ := Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  let V : ℝ := H / (Real.sqrt Y * P)
+  let EII : ℝ := K2 * H ^ 2 / Real.log X ^ (A + 12)
+  have hL : 0 < Real.log X := Real.log_pos hX1
+  have hexp4 : Real.exp 4 ≤ T1 := by
+    dsimp only [T1]
+    exact Real.exp_le_exp.mpr (by nlinarith [Real.log_pos (by norm_num : (1 : ℝ) < 4)])
+  have hL4 : 4 ≤ Real.log X := (Real.le_log_iff_exp_le hX0).2 (hexp4.trans hT1X)
+  have hL1 : 1 ≤ Real.log X := by linarith
+  have hP'4 : 4 ≤ P' := by
+    refine hL4.trans ?_
+    rw [← Real.rpow_one (Real.log X)]
+    exact Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+  have hP'0 : 0 < P' := by linarith
+  have hP0 : 0 < P := Real.rpow_pos_of_pos hL _
+  have hPmargin : 2 * P' ≤ P := by
+    have hP2 : P' ^ 2 = P := by
+      dsimp [P', P]
+      rw [← Real.rpow_two, ← Real.rpow_mul hL.le, show (B / 2) * 2 = B by ring]
+    rw [← hP2, pow_two]
+    exact mul_le_mul_of_nonneg_right (by linarith) hP'0.le
+  have hPP' : P' ≤ P := by linarith
+  have hY1 : 1 ≤ Y := by
+    dsimp only [Y, windowY]
+    exact Real.one_le_rpow hX1.le (by linarith)
+  have hY0 : 0 < Y := lt_of_lt_of_le zero_lt_one hY1
+  have hab : Y / 4 ≤ Y - H := by linarith
+  have hYX : Y ≤ X := by
+    dsimp only [Y, windowY]
+    calc X ^ (7 / 12 + ε / 2) ≤ X ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hX1.le (by linarith)
+      _ = X := Real.rpow_one X
+  have hz1 : 1 ≤ z := Real.one_le_rpow hY1 (by linarith)
+  have hz0 : 0 < z := lt_of_lt_of_le zero_lt_one hz1
+  have hZ0 : 0 ≤ Z := by dsimp [Z]; positivity
+  have hs : 0 < Real.sqrt Y := Real.sqrt_pos.2 hY0
+  have hhcut : z * Real.sqrt Y * P ^ 2 ≤ H := hcut
+  have hPz : P * z ≤ V := by
+    refine (le_div_iff₀ (mul_pos hs hP0)).2 ?_
+    refine le_trans (le_of_eq ?_) hhcut
+    ring
+  have hV1 : 1 < V := by
+    have hP2 : 2 ≤ P := by linarith
+    have hh : 2 * 1 ≤ P * z := mul_le_mul hP2 hz1 zero_le_one hP0.le
+    linarith
+  have hsH : Real.sqrt Y ≤ H := by
+    have hsq : 1 ≤ P ^ 2 := one_le_pow₀ (show 1 ≤ P by linarith)
+    refine le_trans ?_ hhcut
+    calc Real.sqrt Y = 1 * Real.sqrt Y * 1 := by ring
+      _ ≤ z * Real.sqrt Y * P ^ 2 :=
+          mul_le_mul (mul_le_mul_of_nonneg_right hz1 hs.le) hsq (by positivity) (by positivity)
+  have hq0 : 0 < q := by exact_mod_cast (hP0.trans hqP)
+  have happ := display41_of_minor hq0 hqQ hclose
+  have hEII : 0 ≤ EII := by dsimp [EII]; positivity
+  have hbase (x : ℝ) (hxl : Y / 4 ≤ x) (hxu : x ≤ Y) :
+      0 < x ∧ x2 ≤ x ∧ Real.sqrt x ≤ H ∧ H ≤ x ∧ Real.log X / 2 ≤ Real.log x ∧
+        0 < Real.log x ^ (B / 2) ∧ Real.log x ^ (B / 2) ≤ P' ∧
+        Real.log x ^ (B / 2) ≤ (q : ℝ) ∧ (q : ℝ) ≤ H / Real.log x ^ (B / 2) := by
+    obtain ⟨hx, hxX, hlog1, hlog2⟩ :=
+      BlockSplit628.cofactor_half_logs hX3 hT1X hε.le hε18 hxl hxu
+    have hlog : 0 < Real.log x := lt_of_lt_of_le (by linarith) hlog1
+    have hp : 0 < Real.log x ^ (B / 2) := Real.rpow_pos_of_pos hlog _
+    have hp' : Real.log x ^ (B / 2) ≤ P' := Real.rpow_le_rpow hlog.le hlog2 (by linarith)
+    have hqQ' := hqQ.trans (div_le_div_of_nonneg_left hH.le hp (hp'.trans hPP'))
+    exact ⟨hx, hx2s.trans hxX, (Real.sqrt_le_sqrt hxu).trans hsH, hH4.trans hxl, hlog1, hp, hp',
+      hp'.trans (hPP'.trans hqP.le), hqQ'⟩
+  have hhalfII (x R : ℝ) (hxl : Y / 4 ≤ x) (hxu : x ≤ Y) (hRP : P' ≤ R) (hRV : R ≤ V)
+      (c d : ℕ → ℂ) (hc : ∀ n : ℕ, ‖c n‖ ≤ (n.divisors.card : ℝ) ^ 2)
+      (hd : ∀ n : ℕ, ‖d n‖ ≤ (n.divisors.card : ℝ) ^ 2) :
+      BlockSplit628.quadraticEnergy (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)) H α x (2 * x)
+        (fun n => ∑ m ∈ n.divisors.filter (fun m : ℕ => R ≤ (m : ℝ) ∧ (m : ℝ) < 2 * R),
+          c m * d (n / m)) ≤ (2 : ℝ) ^ (A + 12) * C2 * H ^ 2 / Real.log X ^ (A + 12) := by
+    obtain ⟨hx, hx2x, hsh, hHx, hlog, hp0, hp', hq1, hq2⟩ := hbase x hxl hxu
+    have hsx : 0 < Real.sqrt x := Real.sqrt_pos.2 hx
+    have hR0 : 0 ≤ R := (hP'0.trans_le hRP).le
+    have hr : R ≤ H / Real.sqrt x / Real.log x ^ (B / 2) := by
+      rw [le_div_iff₀ hp0, le_div_iff₀ hsx]
+      calc _ ≤ (R * P) * Real.sqrt Y :=
+            mul_le_mul (mul_le_mul_of_nonneg_left (hp'.trans hPP') hR0)
+              (Real.sqrt_le_sqrt hxu) hsx.le (by positivity)
+        _ ≤ (V * P) * Real.sqrt Y :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hRV hP0.le) hs.le
+        _ = H := by dsimp [V]; field_simp
+    exact (k2 x H hx2x hsh hHx α q a hcop hq1 hq2 happ R (hp'.trans hRP) hr c d hc hd).trans
+      (BlockSplit628.cofactor_log_bound hX1 (by linarith) hC2.le hlog)
+  have hTypeII (R : ℝ) (hRP : P' ≤ R) (hRV : R ≤ V) (c d : ℕ → ℂ)
+      (hc : ∀ n : ℕ, ‖c n‖ ≤ (n.divisors.card : ℝ) ^ 2)
+      (hd : ∀ n : ℕ, ‖d n‖ ≤ (n.divisors.card : ℝ) ^ 2) :
+      BlockSplit628.cofactorEnergy Y H α (Y / 4) (Y - H)
+        (fun n => ∑ m ∈ n.divisors.filter (fun m : ℕ => R ≤ (m : ℝ) ∧ (m : ℝ) < 2 * R),
+          c m * d (n / m)) ≤ EII := by
+    refine (BlockSplit628.cofactorEnergy_of_halves _ hY0 hH.le hH4
+      (hhalfII (Y / 4) R le_rfl (by linarith) hRP hRV c d hc hd)
+      (hhalfII (Y / 2) R (by linarith) (by linarith) hRP hRV c d hc hd)).trans_eq ?_
+    dsimp [EII, K2]
+    ring
+  have hcase3 (D : ℝ) (hVD : V ≤ D) :
+      BlockSplit628.cofactorEnergy Y H α (Y / 4) (Y - H) (BlockSplit628.cofactorMoebiusWeight z Z M D) ≤
+        K3 * H ^ 2 / Real.log X ^ (A + 2) := by
+    have hc := BlockSplit628.cofactor_large_divisor628 (α := α) (Z := Z) (M := M) hX3 hY1 hab hYX
+      hz0 hV1 hVD hPz hPmargin hEII
+    refine (hc ?_).trans_eq ?_
+    · intro R hRP hRV c d hc0 hc hd
+      have hc' (n : ℕ) : ‖c n‖ ≤ (n.divisors.card : ℝ) ^ 2 := by
+        by_cases hn : n = 0
+        · simp [hn, hc0]
+        · have hn1 : (1 : ℝ) ≤ n.divisors.card := by
+            exact_mod_cast Finset.card_pos.mpr (Nat.nonempty_divisors.mpr hn)
+          exact (hc n).trans (by nlinarith)
+      exact hTypeII R hRP.le hRV c d hc' hd
+    · dsimp [EII, K3]
+      rw [show A + 12 = (A + 2) + (↑(10 : ℕ) : ℝ) by norm_num; ring,
+        Real.rpow_add hL, Real.rpow_natCast]
+      have hn := (Real.rpow_pos_of_pos hL (A + 2)).ne'
+      field_simp
+  have hVD : V ≤ D := by
+    have h1 : H / (Real.sqrt (windowY X ε) * Real.log X ^ B) ≤ D := hD.le
+    dsimp only [V, Y, P] at h1 ⊢
+    exact h1
+  have hcase := hcase3 D hVD
+  have hfin : K3 * H ^ 2 / Real.log X ^ (A + 2) ≤ K3 * H ^ 2 / Real.log X ^ A :=
+    div_le_div_of_nonneg_left (by positivity) (Real.rpow_pos_of_pos hL A)
+      (Real.rpow_le_rpow_of_exponent_le hL1 (by linarith))
+  let F : ℝ → ℝ := fun t => ‖∑ m ∈ (squareWindow Y).filter
+      (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      BlockSplit628.cofactorMoebiusWeight z Z M D m *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hstep : (∫ t in Y / 4..Y - 2 * H, F t) ≤ ∫ t in Y / 4..Y - H, F t :=
+    intervalIntegral.integral_mono_interval (le_refl (Y / 4)) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall fun t => sq_nonneg _)
+      (short_sum_sq_intervalIntegrable _ _ _ _ _)
+  have hF : (∫ t in windowY X ε / 4..windowY X ε - 2 * H,
+        ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+            (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+              windowY X ε ^ (1 / 6 + ε / 2) ≤ (p : ℝ) ∧
+              (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
+              p ∣ m)).filter
+              (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+            ∑ d ∈ ((m / p).divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
+                (r : ℝ) < windowY X ε ^ (1 / 6 + ε / 2))).filter
+                (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
+              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+            fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) =
+      ∫ t in Y / 4..Y - 2 * H, F t := rfl
+  rw [hF]
+  exact hstep.trans (hcase.trans hfin)
 
 /-- LEAF: P0088 page 12, Case 3 of the proof of Lemma 3.4 on the interior stretch
 t in [Y/4, Y - 2H], D above V = H Y^(-1/2) L^(-B). Class HARD. On this stretch the
@@ -49,7 +266,7 @@ theorem case3_interior (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact case3_interior_aux A hA
 
 
 private lemma card_multiples_Ioc_le (d a b : ℕ) (hd : 1 ≤ d) :

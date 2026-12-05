@@ -21,6 +21,8 @@ namespace LeanLab.BakerHarmanPintz1997
 open Finset
 open scoped Real
 
+set_option maxHeartbeats 2400000
+
 /-- Proved helper: a polynomial supported on n < 1, that is on n = 0 only, vanishes at
 1/2 + it, since 0^(-1/2-it) = 0. -/
 theorem split_large_eval_zero (P : DP) {q : ℕ} (χ : DirichletCharacter ℂ q) (t : ℝ)
@@ -120,6 +122,168 @@ theorem leaf_large_mean_square :
         rw [Real.rpow_add hLpos]
         ring
 
+/-! ### Private helpers for `leaf_large_exponent`
+
+The exponent count is pure real analysis: with `L = log x`, `T0 = exp(L^(1/3))`, `M N Ll = x`,
+`q ≤ L^A0`, `T0 ≤ T ≤ x^(0.45 - 2ε/3)` and `qT < Ll`, every degenerate case of the product
+`(L^B + 2 Ll^(1/2)/T) L^B' ((qT+M)^(1/2) (qT+N)^(1/2))` is controlled by `x^(1/2)/T0^(1/2)`,
+and `T0^(1/2) = exp(L^(1/3)/2)` beats every fixed power of `L`. -/
+
+/-- Proved helper: `(a + b)^(1/2) ≤ a^(1/2) + b^(1/2)` for nonnegative `a`, `b`. -/
+private theorem rpow_half_add_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    (a + b) ^ (1 / 2 : ℝ) ≤ a ^ (1 / 2 : ℝ) + b ^ (1 / 2 : ℝ) := by
+  have hnn : 0 ≤ Real.sqrt a + Real.sqrt b := by positivity
+  have hsq : a + b ≤ (Real.sqrt a + Real.sqrt b) ^ 2 := by
+    rw [add_sq, Real.sq_sqrt ha, Real.sq_sqrt hb]
+    have hc : 0 ≤ Real.sqrt a * Real.sqrt b :=
+      mul_nonneg (Real.sqrt_nonneg a) (Real.sqrt_nonneg b)
+    linarith
+  have h : Real.sqrt (a + b) ≤ Real.sqrt a + Real.sqrt b := by
+    calc Real.sqrt (a + b) ≤ Real.sqrt ((Real.sqrt a + Real.sqrt b) ^ 2) := Real.sqrt_le_sqrt hsq
+      _ = Real.sqrt a + Real.sqrt b := Real.sqrt_sq hnn
+  simpa only [Real.sqrt_eq_rpow] using h
+
+/-- Proved helper: `t^(1/2) / t = 1 / t^(1/2)` for `t > 0`. -/
+private theorem rpow_half_div_self {t : ℝ} (ht : 0 < t) :
+    t ^ (1 / 2 : ℝ) / t = 1 / t ^ (1 / 2 : ℝ) := by
+  have hsq : t ^ (1 / 2 : ℝ) * t ^ (1 / 2 : ℝ) = t := by
+    rw [← Real.rpow_add ht, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, Real.rpow_one]
+  rw [div_eq_div_iff ht.ne' (ne_of_gt (Real.rpow_pos_of_pos ht _)), one_mul]
+  exact hsq
+
+/-- Proved helper: `exp(L^(1/3)/2) = T0^(1/2)`. -/
+private theorem T0_rpow_half (x : ℝ) :
+    T0 x ^ (1 / 2 : ℝ) = Real.exp (L x ^ (1 / 3 : ℝ) / 2) := by
+  rw [T0, ← Real.exp_mul]
+  congr 1
+  ring
+
+/-- Proved helper: every fixed power of `L`, times any fixed constant, is dominated by
+`T0^(1/2) = exp(L^(1/3)/2)` — this is where `T0` beats all powers of `L`. -/
+private theorem eventually_const_mul_L_pow_le_T0_half (P C : ℝ) (hC : 0 < C) :
+    ∃ X : ℝ, ∀ x : ℝ, X ≤ x → C * L x ^ P ≤ T0 x ^ (1 / 2 : ℝ) := by
+  set m : ℕ := ⌈3 * P⌉₊ + 1 with hm
+  have hm3P1 : 3 * P + 1 ≤ (m : ℝ) := by
+    have h1 : 3 * P ≤ ((⌈3 * P⌉₊ : ℕ) : ℝ) := Nat.le_ceil (3 * P)
+    have h2 : ((⌈3 * P⌉₊ : ℕ) : ℝ) + 1 = (m : ℝ) := by rw [hm]; push_cast; ring
+    linarith
+  have hm3P : 3 * P ≤ (m : ℝ) := by
+    have h1 : 3 * P ≤ ((⌈3 * P⌉₊ : ℕ) : ℝ) := Nat.le_ceil (3 * P)
+    have h2 : ((⌈3 * P⌉₊ : ℕ) : ℝ) ≤ (m : ℝ) := by rw [hm]; push_cast; linarith
+    linarith
+  have hmfact : (0 : ℝ) < (m.factorial : ℝ) := by positivity
+  refine ⟨Real.exp ((2 * (C * 2 ^ (3 * P) * (m.factorial : ℝ) + 1)) ^ 3), ?_⟩
+  intro x hx
+  set R : ℝ := C * 2 ^ (3 * P) * (m.factorial : ℝ) + 1 with hR
+  have hRc : 0 ≤ C * 2 ^ (3 * P) * (m.factorial : ℝ) := by positivity
+  have hR1 : 1 ≤ R := by rw [hR]; linarith
+  have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos _) hx
+  have hLbig : (2 * R) ^ 3 ≤ L x := by
+    rw [L, ← Real.log_exp ((2 * R) ^ 3)]
+    exact Real.log_le_log (Real.exp_pos _) hx
+  have hLbig' : (2 * R) ^ ((3 : ℕ) : ℝ) ≤ L x := by rw [Real.rpow_natCast]; exact hLbig
+  have hL0 : 0 ≤ L x := by
+    have : (0 : ℝ) ≤ (2 * R) ^ 3 := by positivity
+    linarith
+  have h2R1 : (1 : ℝ) ≤ 2 * R := by linarith
+  have h2R3 : (1 : ℝ) ≤ (2 * R) ^ 3 := by
+    have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) h2R1 3
+    simpa using h
+  have hL1 : 1 ≤ L x := by linarith
+  set u : ℝ := L x ^ (1 / 3 : ℝ) / 2 with hu
+  have h2R : 0 ≤ 2 * R := by linarith
+  have hroot : 2 * R ≤ L x ^ (1 / 3 : ℝ) := by
+    have h2 := Real.rpow_le_rpow (show (0 : ℝ) ≤ (2 * R) ^ ((3 : ℕ) : ℝ) by positivity) hLbig'
+      (show (0 : ℝ) ≤ 1 / 3 by norm_num)
+    have heq : ((2 * R) ^ ((3 : ℕ) : ℝ)) ^ (1 / 3 : ℝ) = 2 * R := by
+      rw [← Real.rpow_mul h2R, show ((3 : ℕ) : ℝ) * (1 / 3) = 1 by norm_num, Real.rpow_one]
+    rwa [heq] at h2
+  have hu_ge : R ≤ u := by have := hroot; rw [hu]; linarith
+  have hu1 : 1 ≤ u := le_trans hR1 hu_ge
+  have hu0 : 0 ≤ u := by linarith
+  have hupos : 0 < u := by linarith
+  have h2u : 2 * u = L x ^ (1 / 3 : ℝ) := by rw [hu]; ring
+  have hLcube : L x = (2 * u) ^ (3 : ℝ) := by
+    rw [h2u, ← Real.rpow_mul hL0, show (1 / 3 : ℝ) * 3 = 1 by norm_num, Real.rpow_one]
+  have hstep1 : C * L x ^ P = C * 2 ^ (3 * P) * u ^ (3 * P) := by
+    have h1 : ((2 * u) ^ (3 : ℝ)) ^ P = (2 * u) ^ (3 * P) :=
+      (Real.rpow_mul (by positivity : (0 : ℝ) ≤ 2 * u) 3 P).symm
+    have h2 : (2 * u) ^ (3 * P) = 2 ^ (3 * P) * u ^ (3 * P) := Real.mul_rpow (by norm_num) hu0
+    rw [hLcube, h1, h2]
+    ring
+  have huconst : C * 2 ^ (3 * P) * (m.factorial : ℝ) ≤ u := by
+    have hle : C * 2 ^ (3 * P) * (m.factorial : ℝ) ≤ R := by rw [hR]; linarith
+    linarith
+  have hkey : C * 2 ^ (3 * P) * u ^ (3 * P) ≤ u ^ m / (m.factorial : ℝ) := by
+    have h3P : 0 ≤ u ^ (3 * P) := Real.rpow_nonneg hu0 _
+    have hA : u ^ (3 * P) * (C * 2 ^ (3 * P) * (m.factorial : ℝ)) ≤ u ^ (3 * P) * u :=
+      mul_le_mul_of_nonneg_left huconst h3P
+    have hpu : u ^ (3 * P) * u = u ^ (3 * P + 1) := by
+      calc u ^ (3 * P) * u = u ^ (3 * P) * u ^ (1 : ℝ) := by rw [Real.rpow_one u]
+        _ = u ^ (3 * P + 1) := (Real.rpow_add hupos (3 * P) 1).symm
+    have hB : u ^ (3 * P) * u ≤ u ^ (m : ℝ) := by
+      rw [hpu]
+      exact Real.rpow_le_rpow_of_exponent_le hu1 hm3P1
+    have hC1 : u ^ (3 * P) * u ≤ u ^ (m : ℝ) := hB
+    have hrm : u ^ (m : ℝ) = u ^ m := Real.rpow_natCast u m
+    have hfin : C * 2 ^ (3 * P) * u ^ (3 * P) = u ^ (3 * P) * (C * 2 ^ (3 * P) * (m.factorial : ℝ))
+        / (m.factorial : ℝ) := by
+      field_simp
+    rw [hfin]
+    calc u ^ (3 * P) * (C * 2 ^ (3 * P) * (m.factorial : ℝ)) / (m.factorial : ℝ)
+        ≤ u ^ (3 * P) * u / (m.factorial : ℝ) := by
+          apply div_le_div_of_nonneg_right hA hmfact.le
+      _ ≤ u ^ (m : ℝ) / (m.factorial : ℝ) := by
+          apply div_le_div_of_nonneg_right hC1 hmfact.le
+      _ = u ^ m / (m.factorial : ℝ) := by rw [hrm]
+  calc C * L x ^ P = C * 2 ^ (3 * P) * u ^ (3 * P) := hstep1
+    _ ≤ u ^ m / (m.factorial : ℝ) := hkey
+    _ ≤ Real.exp u := Real.pow_div_factorial_le_exp u hu0 m
+    _ = T0 x ^ (1 / 2 : ℝ) := (T0_rpow_half x).symm
+
+/-- Proved helper: `T0^(1/2) = exp(L^(1/3)/2)` is eventually below `x^(ε/4)`. -/
+private theorem eventually_T0_half_le_rpow (ε : ℝ) (hε : 0 < ε) :
+    ∃ X : ℝ, ∀ x : ℝ, X ≤ x → T0 x ^ (1 / 2 : ℝ) ≤ x ^ (ε / 4) := by
+  refine ⟨Real.exp ((2 / ε) ^ (3 / 2 : ℝ)) + 1, ?_⟩
+  intro x hx
+  have hXpos : 0 < Real.exp ((2 / ε) ^ (3 / 2 : ℝ)) + 1 := by positivity
+  have hxpos : 0 < x := lt_of_lt_of_le hXpos hx
+  have hpos2ε : 0 < 2 / ε := by positivity
+  have h1e : Real.exp ((2 / ε) ^ (3 / 2 : ℝ)) ≤ x := by linarith
+  have hLge : (2 / ε) ^ (3 / 2 : ℝ) ≤ L x := by
+    rw [L, ← Real.log_exp ((2 / ε) ^ (3 / 2 : ℝ))]
+    exact Real.log_le_log (Real.exp_pos _) h1e
+  have hL0 : 0 ≤ L x := le_trans (Real.rpow_nonneg hpos2ε.le _) hLge
+  rw [T0_rpow_half, Real.rpow_def_of_pos hxpos]
+  apply Real.exp_le_exp.mpr
+  set v : ℝ := L x ^ (1 / 3 : ℝ) with hv
+  have hvpos : 0 < v := by
+    have h2 : (0 : ℝ) < L x := lt_of_lt_of_le (Real.rpow_pos_of_pos hpos2ε _) hLge
+    rw [hv]
+    exact Real.rpow_pos_of_pos h2 _
+  have hv2ε : (2 / ε) ^ (1 / 2 : ℝ) ≤ v := by
+    have h2 := Real.rpow_le_rpow (Real.rpow_nonneg hpos2ε.le _) hLge (show (0 : ℝ) ≤ 1 / 3 by norm_num)
+    have heq : ((2 / ε) ^ (3 / 2 : ℝ)) ^ (1 / 3 : ℝ) = (2 / ε) ^ (1 / 2 : ℝ) := by
+      rw [← Real.rpow_mul hpos2ε.le, show (3 / 2 : ℝ) * (1 / 3) = 1 / 2 by norm_num]
+    rw [heq] at h2
+    rw [hv]
+    exact h2
+  have hsq : (2 / ε) ^ (1 / 2 : ℝ) * (2 / ε) ^ (1 / 2 : ℝ) = 2 / ε := by
+    rw [← Real.rpow_add hpos2ε, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, Real.rpow_one]
+  have hkey : 2 ≤ ε * (v * v) := by
+    have h := mul_le_mul hv2ε hv2ε (Real.rpow_nonneg hpos2ε.le _) (le_trans (Real.rpow_nonneg hpos2ε.le _) hv2ε)
+    rw [hsq] at h
+    have h2 : ε * (2 / ε) ≤ ε * (v * v) := mul_le_mul_of_nonneg_left h hε.le
+    have h3 : ε * (2 / ε) = 2 := by field_simp
+    linarith [h3 ▸ h2]
+  have hv3 : v ^ 3 = L x := by
+    rw [hv, ← Real.rpow_natCast, ← Real.rpow_mul hL0]
+    norm_num
+  have hgoal : v / 2 ≤ ε / 4 * v ^ 3 := by nlinarith [hkey, hvpos]
+  calc v / 2 ≤ ε / 4 * v ^ 3 := hgoal
+    _ = ε / 4 * L x := by rw [hv3]
+    _ = Real.log x * (ε / 4) := by rw [L]; ring
+
 /-- LEAF: page 24, the exponent count of the case L > qT. MEDIUM.
 With MN = x/L, T0 <= T <= T1 = x^(0.45 - 2 eps/3), q <= L^A0, qT < L, M N >= T0 eventually and
 (3.38) or (3.39): each of (qT)^2, qT M, qT N is at most L^c x^(1 - eps/2), MN < x/T0, and the
@@ -139,7 +303,537 @@ theorem leaf_large_exponent :
       (L x ^ B + 2 * Ll x ^ (1 / 2 : ℝ) / c.T) *
         (L x ^ B' * ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) ≤
         C * x ^ (1 / 2 : ℝ) / L x ^ A := by
-  sorry
+  intro ε hε hε100 A0 c2 Ml Nl Ll 𝒮 hc2 hprod hstd hlarge hor hMN B B' A hA
+  obtain ⟨X1, hX1⟩ := hMN
+  set A1 : ℝ := max A0 0 with hA1def
+  have hA1nn : 0 ≤ A1 := by rw [hA1def]; exact le_max_right _ _
+  have hA0A1 : A0 ≤ A1 := by rw [hA1def]; exact le_max_left _ _
+  set K : ℝ := |B| + |B'| + A1 + 1 with hKdef
+  have hKnn : 0 ≤ K := by
+    rw [hKdef]
+    have h1 := abs_nonneg B
+    have h2 := abs_nonneg B'
+    linarith
+  have hsumK : B + B' + A1 ≤ K := by
+    have h1 : B ≤ |B| := le_abs_self B
+    have h2 : B' ≤ |B'| := le_abs_self B'
+    rw [hKdef]; linarith
+  have hB'K : B' + A1 ≤ K := by
+    have h1 : B' ≤ |B'| := le_abs_self B'
+    have h2 : 0 ≤ |B| := abs_nonneg B
+    rw [hKdef]; linarith
+  set C1 : ℝ := 8 + 4 * Real.sqrt c2 with hC1def
+  have hC1pos : 0 < C1 := by rw [hC1def]; positivity
+  obtain ⟨Xg, hXg⟩ := eventually_const_mul_L_pow_le_T0_half (K + A) C1 hC1pos
+  obtain ⟨Xe, hXe⟩ := eventually_T0_half_le_rpow ε hε
+  refine ⟨1, max X1 (max 3 (max Xg (max Xe 1))), by norm_num, ?_⟩
+  intro x hx c hc hm hn
+  have hxX1 : X1 ≤ x := le_trans (le_max_left _ _) hx
+  have hxa : max 3 (max Xg (max Xe 1)) ≤ x := le_trans (le_max_right _ _) hx
+  have hx3 : 3 ≤ x := le_trans (le_max_left _ _) hxa
+  have hxb : max Xg (max Xe 1) ≤ x := le_trans (le_max_right _ _) hxa
+  have hxXg : Xg ≤ x := le_trans (le_max_left _ _) hxb
+  have hxc : max Xe 1 ≤ x := le_trans (le_max_right _ _) hxb
+  have hxXe : Xe ≤ x := le_trans (le_max_left _ _) hxc
+  have hx1 : 1 ≤ x := le_trans (le_max_right _ _) hxc
+  have hx0 : 0 < x := by linarith
+  have hLpos : 0 < L x := by rw [L]; exact Real.log_pos (by linarith)
+  have hLnn : 0 ≤ L x := hLpos.le
+  have hL1 : 1 ≤ L x := by
+    rw [L, ← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_three])
+  obtain ⟨hstdx, hQle0, hTge0, hTle0⟩ := hstd x c hc
+  obtain ⟨-, hq1n, -, hTn, -⟩ := hstdx
+  have hq1 : (1 : ℝ) ≤ (c.q : ℝ) := by exact_mod_cast hq1n
+  have hTpos : 0 < c.T := by linarith
+  have hTle : c.T ≤ x ^ (0.45 - 2 * ε / 3) := by
+    have h := hTle0
+    rw [T1] at h
+    exact h
+  have hQpos : 0 < (c.q : ℝ) := by linarith
+  have hMpos : 0 < Ml x :=
+    pos_of_mul_pos_right (by linarith : (0 : ℝ) < c2 * Ml x) hc2.le
+  have hNpos : 0 < Nl x :=
+    pos_of_mul_pos_right (by linarith : (0 : ℝ) < c2 * Nl x) hc2.le
+  have hMNpos : 0 < Ml x * Nl x := mul_pos hMpos hNpos
+  obtain hxMN : Ml x * Nl x * Ll x = x := hprod x
+  have hLgpos : 0 < Ll x := by
+    by_contra h
+    push_neg at h
+    have hle : Ml x * Nl x * Ll x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hMNpos.le h
+    linarith
+  have hT0pos : 0 < T0 x := Real.exp_pos _
+  have hT0ge1 : 1 ≤ T0 x := Real.one_le_exp (Real.rpow_nonneg hLnn _)
+  have hTleLg : c.T ≤ Ll x := by
+    have h1 : c.T ≤ (c.q : ℝ) * c.T := by nlinarith
+    linarith [hlarge x c hc]
+  have hT0Lg : T0 x ≤ Ll x := le_trans hTge0 hTleLg
+  have hMNle : Ml x * Nl x ≤ x / T0 x := by
+    have h1 : Ml x * Nl x = x / Ll x := by
+      rw [eq_div_iff (ne_of_gt hLgpos)]
+      exact hxMN
+    rw [h1]
+    exact div_le_div_of_nonneg_left hx0.le hT0pos hT0Lg
+  have hLgle : Ll x ≤ x / T0 x := by
+    have h1 : Ll x = x / (Ml x * Nl x) := by
+      rw [eq_div_iff (ne_of_gt hMNpos), mul_comm]
+      exact hxMN
+    rw [h1]
+    exact div_le_div_of_nonneg_left hx0.le hT0pos (hX1 x hxX1)
+  have hMle : Ml x ≤ x ^ (0.55 + ε / 8) := by
+    rcases hor x with hcase | hcase
+    · have h1 : Ml x * x ^ (0.225 : ℝ) ≤ x ^ (0.775 + ε / 8) := by
+        have h2 : Ml x * x ^ (0.225 : ℝ) ≤
+            max (Ml x) (x ^ (0.45 : ℝ)) * max (Nl x) (x ^ (0.225 : ℝ)) :=
+          mul_le_mul (le_max_left _ _) (le_max_right _ _) (Real.rpow_nonneg hx0.le _)
+            (le_trans hMpos.le (le_max_left _ _))
+        linarith
+      have h3 : Ml x ≤ x ^ (0.775 + ε / 8) / x ^ (0.225 : ℝ) :=
+        (le_div_iff₀ (Real.rpow_pos_of_pos hx0 _)).mpr h1
+      have h4 : x ^ (0.775 + ε / 8) / x ^ (0.225 : ℝ) = x ^ (0.775 + ε / 8 - 0.225) := by
+        rw [← Real.rpow_sub hx0]
+      have h5 : x ^ (0.775 + ε / 8 - 0.225) ≤ x ^ (0.55 + ε / 8) :=
+        Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+      linarith
+    · have h1 : Ml x ≤ x ^ (0.46 + ε / 8) := le_trans (le_max_left _ _) hcase
+      exact le_trans h1 (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith))
+  have hNle : Nl x ≤ x ^ (0.55 + ε / 8) := by
+    rcases hor x with hcase | hcase
+    · have h1 : Nl x * x ^ (0.45 : ℝ) ≤ x ^ (0.775 + ε / 8) := by
+        have h3 : Nl x * x ^ (0.45 : ℝ) ≤
+            max (Nl x) (x ^ (0.225 : ℝ)) * max (Ml x) (x ^ (0.45 : ℝ)) :=
+          mul_le_mul (le_max_left _ _) (le_max_right _ _) (Real.rpow_nonneg hx0.le _)
+            (le_trans hNpos.le (le_max_left _ _))
+        rw [mul_comm (max (Nl x) (x ^ (0.225 : ℝ)))] at h3
+        linarith
+      have h3 : Nl x ≤ x ^ (0.775 + ε / 8) / x ^ (0.45 : ℝ) :=
+        (le_div_iff₀ (Real.rpow_pos_of_pos hx0 _)).mpr h1
+      have h4 : x ^ (0.775 + ε / 8) / x ^ (0.45 : ℝ) = x ^ (0.775 + ε / 8 - 0.45) := by
+        rw [← Real.rpow_sub hx0]
+      have h5 : x ^ (0.775 + ε / 8 - 0.45) ≤ x ^ (0.55 + ε / 8) :=
+        Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+      linarith
+    · have h1 : Nl x ≤ x ^ (0.46 + ε / 8) := le_trans (le_max_right _ _) hcase
+      exact le_trans h1 (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith))
+  have hQle : (c.q : ℝ) ≤ L x ^ A1 :=
+    le_trans hQle0 (Real.rpow_le_rpow_of_exponent_le hL1 hA0A1)
+  have hQTle : (c.q : ℝ) * c.T ≤ L x ^ A1 * x ^ (0.45 - 2 * ε / 3) := by
+    have h1 : (c.q : ℝ) * c.T ≤ L x ^ A0 * x ^ (0.45 - 2 * ε / 3) :=
+      mul_le_mul hQle0 hTle hTpos.le (Real.rpow_pos_of_pos hLpos A0).le
+    have h2 : L x ^ A0 * x ^ (0.45 - 2 * ε / 3) ≤ L x ^ A1 * x ^ (0.45 - 2 * ε / 3) :=
+      mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hL1 hA0A1)
+        (Real.rpow_nonneg hx0.le _)
+    linarith
+  have hQTMle : (c.q : ℝ) * c.T * Ml x ≤ L x ^ A1 * x ^ (1 - ε / 2) := by
+    have h1 : (c.q : ℝ) * c.T * Ml x ≤
+        (L x ^ A1 * x ^ (0.45 - 2 * ε / 3)) * x ^ (0.55 + ε / 8) :=
+      mul_le_mul hQTle hMle hMpos.le (by positivity)
+    have h2 : (L x ^ A1 * x ^ (0.45 - 2 * ε / 3)) * x ^ (0.55 + ε / 8)
+        = L x ^ A1 * x ^ (1 - 13 * ε / 24) := by
+      rw [mul_assoc, ← Real.rpow_add hx0,
+        show 0.45 - 2 * ε / 3 + (0.55 + ε / 8) = 1 - 13 * ε / 24 by ring]
+    have h3 : L x ^ A1 * x ^ (1 - 13 * ε / 24) ≤ L x ^ A1 * x ^ (1 - ε / 2) :=
+      mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)) (Real.rpow_nonneg hLnn A1)
+    linarith
+  have hQTNle : (c.q : ℝ) * c.T * Nl x ≤ L x ^ A1 * x ^ (1 - ε / 2) := by
+    have h1 : (c.q : ℝ) * c.T * Nl x ≤
+        (L x ^ A1 * x ^ (0.45 - 2 * ε / 3)) * x ^ (0.55 + ε / 8) :=
+      mul_le_mul hQTle hNle hNpos.le (by positivity)
+    have h2 : (L x ^ A1 * x ^ (0.45 - 2 * ε / 3)) * x ^ (0.55 + ε / 8)
+        = L x ^ A1 * x ^ (1 - 13 * ε / 24) := by
+      rw [mul_assoc, ← Real.rpow_add hx0,
+        show 0.45 - 2 * ε / 3 + (0.55 + ε / 8) = 1 - 13 * ε / 24 by ring]
+    have h3 : L x ^ A1 * x ^ (1 - 13 * ε / 24) ≤ L x ^ A1 * x ^ (1 - ε / 2) :=
+      mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)) (Real.rpow_nonneg hLnn A1)
+    linarith
+  set BB : ℝ := L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) with hBB
+  have hT0hpos : 0 < T0 x ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hT0pos _
+  have hBB0 : 0 ≤ BB := by rw [hBB]; positivity
+  have hAAsq : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)
+      = (c.q : ℝ) * c.T := by
+    rw [← Real.rpow_add (by positivity : (0 : ℝ) < (c.q : ℝ) * c.T),
+      show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, Real.rpow_one]
+  have hxsplit0 : x ^ (0.45 - 2 * ε / 3) ≤ x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by
+    have h3 : T0 x ^ (1 / 2 : ℝ) ≤ x ^ (ε / 4) := hXe x hxXe
+    have h4 : x ^ (0.45 - 2 * ε / 3) * T0 x ^ (1 / 2 : ℝ) ≤ x ^ (1 / 2 : ℝ) := by
+      have h5 : x ^ (0.45 - 2 * ε / 3) * T0 x ^ (1 / 2 : ℝ) ≤
+          x ^ (0.45 - 2 * ε / 3) * x ^ (ε / 4) :=
+        mul_le_mul_of_nonneg_left h3 (Real.rpow_nonneg hx0.le _)
+      have h6 : x ^ (0.45 - 2 * ε / 3) * x ^ (ε / 4) = x ^ (0.45 - 2 * ε / 3 + ε / 4) :=
+        (Real.rpow_add hx0 _ _).symm
+      have h7 : x ^ (0.45 - 2 * ε / 3 + ε / 4) ≤ x ^ (1 / 2 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+      linarith
+    exact (le_div_iff₀ hT0hpos).mpr h4
+  have hAC : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) ≤ BB := by
+    rw [hAAsq, hBB]
+    calc (c.q : ℝ) * c.T ≤ L x ^ A1 * x ^ (0.45 - 2 * ε / 3) := hQTle
+      _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hxsplit0 (Real.rpow_nonneg hLnn A1)
+      _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hhalf_le : x ^ (1 / 2 - ε / 4) ≤ x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by
+    have h3 : T0 x ^ (1 / 2 : ℝ) ≤ x ^ (ε / 4) := hXe x hxXe
+    have h4 : x ^ (1 / 2 - ε / 4) * T0 x ^ (1 / 2 : ℝ) ≤ x ^ (1 / 2 : ℝ) := by
+      have h5 : x ^ (1 / 2 - ε / 4) * T0 x ^ (1 / 2 : ℝ) ≤ x ^ (1 / 2 - ε / 4) * x ^ (ε / 4) :=
+        mul_le_mul_of_nonneg_left h3 (Real.rpow_nonneg hx0.le _)
+      have h6 : x ^ (1 / 2 - ε / 4) * x ^ (ε / 4) = x ^ (1 / 2 - ε / 4 + ε / 4) :=
+        (Real.rpow_add hx0 _ _).symm
+      have h7 : x ^ (1 / 2 - ε / 4 + ε / 4) = x ^ (1 / 2 : ℝ) := by
+        rw [show (1 : ℝ) / 2 - ε / 4 + ε / 4 = 1 / 2 by ring]
+      linarith
+    exact (le_div_iff₀ hT0hpos).mpr h4
+  have hQTMh : ((c.q : ℝ) * c.T * Ml x) ^ (1 / 2 : ℝ) ≤ BB := by
+    rw [hBB]
+    have h2 : ((c.q : ℝ) * c.T * Ml x) ^ (1 / 2 : ℝ) ≤
+        (L x ^ A1 * x ^ (1 - ε / 2)) ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hQTMle (by norm_num)
+    have h3 : (L x ^ A1 * x ^ (1 - ε / 2)) ^ (1 / 2 : ℝ)
+        = L x ^ (A1 / 2) * x ^ (1 / 2 - ε / 4) := by
+      rw [Real.mul_rpow (Real.rpow_nonneg hLnn A1) (Real.rpow_nonneg hx0.le _),
+        ← Real.rpow_mul hLnn, ← Real.rpow_mul hx0.le,
+        show A1 * (1 / 2) = A1 / 2 by ring,
+        show (1 - ε / 2) * (1 / 2) = 1 / 2 - ε / 4 by ring]
+    calc ((c.q : ℝ) * c.T * Ml x) ^ (1 / 2 : ℝ)
+        ≤ (L x ^ A1 * x ^ (1 - ε / 2)) ^ (1 / 2 : ℝ) := h2
+      _ = L x ^ (A1 / 2) * x ^ (1 / 2 - ε / 4) := h3
+      _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul (Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)) hhalf_le
+            (Real.rpow_nonneg hx0.le _) (Real.rpow_nonneg hLnn A1)
+      _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hQTNh : ((c.q : ℝ) * c.T * Nl x) ^ (1 / 2 : ℝ) ≤ BB := by
+    rw [hBB]
+    have h2 : ((c.q : ℝ) * c.T * Nl x) ^ (1 / 2 : ℝ) ≤
+        (L x ^ A1 * x ^ (1 - ε / 2)) ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hQTNle (by norm_num)
+    have h3 : (L x ^ A1 * x ^ (1 - ε / 2)) ^ (1 / 2 : ℝ)
+        = L x ^ (A1 / 2) * x ^ (1 / 2 - ε / 4) := by
+      rw [Real.mul_rpow (Real.rpow_nonneg hLnn A1) (Real.rpow_nonneg hx0.le _),
+        ← Real.rpow_mul hLnn, ← Real.rpow_mul hx0.le,
+        show A1 * (1 / 2) = A1 / 2 by ring,
+        show (1 - ε / 2) * (1 / 2) = 1 / 2 - ε / 4 by ring]
+    calc ((c.q : ℝ) * c.T * Nl x) ^ (1 / 2 : ℝ)
+        ≤ (L x ^ A1 * x ^ (1 - ε / 2)) ^ (1 / 2 : ℝ) := h2
+      _ = L x ^ (A1 / 2) * x ^ (1 / 2 - ε / 4) := h3
+      _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul (Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)) hhalf_le
+            (Real.rpow_nonneg hx0.le _) (Real.rpow_nonneg hLnn A1)
+      _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hAD : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) ≤ BB := by
+    have h1 : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)
+        = ((c.q : ℝ) * c.T * Nl x) ^ (1 / 2 : ℝ) := by
+      rw [Real.mul_rpow (by positivity) hNpos.le]
+    rw [h1]; exact hQTNh
+  have hBC : (Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) ≤ BB := by
+    have h1 : (Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)
+        = ((c.q : ℝ) * c.T * Ml x) ^ (1 / 2 : ℝ) := by
+      rw [mul_comm, Real.mul_rpow (by positivity) hMpos.le]
+    rw [h1]; exact hQTMh
+  have hBD : (Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) ≤ BB := by
+    have h1 : (Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)
+        = (Ml x * Nl x) ^ (1 / 2 : ℝ) := (Real.mul_rpow hMpos.le hNpos.le).symm
+    rw [h1, hBB]
+    have h2 : (Ml x * Nl x) ^ (1 / 2 : ℝ) ≤ (x / T0 x) ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow hMNpos.le hMNle (by norm_num)
+    have h3 : (x / T0 x) ^ (1 / 2 : ℝ) = x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) :=
+      Real.div_rpow hx0.le hT0pos.le _
+    calc (Ml x * Nl x) ^ (1 / 2 : ℝ) ≤ (x / T0 x) ^ (1 / 2 : ℝ) := h2
+      _ = x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := h3
+      _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by
+          have h4 : 1 ≤ L x ^ A1 := Real.one_le_rpow hL1 hA1nn
+          calc x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)
+              = 1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by ring
+            _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+                mul_le_mul_of_nonneg_right h4 (by positivity)
+      _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hQTdivhalf : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) / c.T ≤
+      L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ) := by
+    have hT1 : c.T ^ (1 / 2 : ℝ) / c.T = 1 / c.T ^ (1 / 2 : ℝ) := rpow_half_div_self hTpos
+    have h1 : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) / c.T
+        = (c.q : ℝ) ^ (1 / 2 : ℝ) / c.T ^ (1 / 2 : ℝ) := by
+      have hmr : ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)
+          = (c.q : ℝ) ^ (1 / 2 : ℝ) * c.T ^ (1 / 2 : ℝ) :=
+        Real.mul_rpow (by positivity : (0 : ℝ) ≤ (c.q : ℝ)) hTpos.le
+      rw [hmr]
+      calc (c.q : ℝ) ^ (1 / 2 : ℝ) * c.T ^ (1 / 2 : ℝ) / c.T
+          = (c.q : ℝ) ^ (1 / 2 : ℝ) * (c.T ^ (1 / 2 : ℝ) / c.T) := by ring
+        _ = (c.q : ℝ) ^ (1 / 2 : ℝ) * (1 / c.T ^ (1 / 2 : ℝ)) := by rw [hT1]
+        _ = (c.q : ℝ) ^ (1 / 2 : ℝ) / c.T ^ (1 / 2 : ℝ) := by ring
+    have h2 : (c.q : ℝ) ^ (1 / 2 : ℝ) ≤ L x ^ (A1 / 2) := by
+      have h := Real.rpow_le_rpow (by positivity : (0 : ℝ) ≤ (c.q : ℝ)) hQle (show (0:ℝ) ≤ 1/2 by norm_num)
+      rwa [← Real.rpow_mul hLnn, show A1 * (1 / 2) = A1 / 2 by ring] at h
+    have h3 : 1 / c.T ^ (1 / 2 : ℝ) ≤ 1 / T0 x ^ (1 / 2 : ℝ) := by
+      apply one_div_le_one_div_of_le hT0hpos
+      exact Real.rpow_le_rpow hT0pos.le hTge0 (by norm_num)
+    rw [h1]
+    calc (c.q : ℝ) ^ (1 / 2 : ℝ) / c.T ^ (1 / 2 : ℝ)
+        = (c.q : ℝ) ^ (1 / 2 : ℝ) * (1 / c.T ^ (1 / 2 : ℝ)) := by ring
+      _ ≤ L x ^ (A1 / 2) * (1 / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul h2 h3 (by positivity) (Real.rpow_nonneg hLnn (A1 / 2))
+      _ = L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hLM : (Ll x) ^ (1 / 2 : ℝ) * (Ml x) ^ (1 / 2 : ℝ) ≤
+      x ^ (1 / 2 : ℝ) / (Nl x) ^ (1 / 2 : ℝ) := by
+    have h1 : (Ll x) ^ (1 / 2 : ℝ) * (Ml x) ^ (1 / 2 : ℝ) = (Ll x * Ml x) ^ (1 / 2 : ℝ) :=
+      (Real.mul_rpow hLgpos.le hMpos.le).symm
+    have h2 : Ll x * Ml x = x / Nl x := by
+      rw [eq_div_iff (ne_of_gt hNpos)]
+      linarith [hxMN]
+    rw [h1, h2, Real.div_rpow hx0.le hNpos.le]
+  have hLN : (Ll x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) ≤
+      x ^ (1 / 2 : ℝ) / (Ml x) ^ (1 / 2 : ℝ) := by
+    have h1 : (Ll x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) = (Ll x * Nl x) ^ (1 / 2 : ℝ) :=
+      (Real.mul_rpow hLgpos.le hNpos.le).symm
+    have h2 : Ll x * Nl x = x / Ml x := by
+      rw [eq_div_iff (ne_of_gt hMpos)]
+      linarith [hxMN]
+    rw [h1, h2, Real.div_rpow hx0.le hMpos.le]
+  have hNrecip : 1 / (Nl x) ^ (1 / 2 : ℝ) ≤ Real.sqrt c2 := by
+    have h1 : 1 / Nl x ≤ c2 := by rw [div_le_iff₀ hNpos]; linarith
+    have h2 : (1 / Nl x) ^ (1 / 2 : ℝ) ≤ c2 ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) h1 (by norm_num)
+    have h3 : (1 / Nl x) ^ (1 / 2 : ℝ) = 1 / (Nl x) ^ (1 / 2 : ℝ) := by
+      rw [Real.div_rpow (by norm_num) hNpos.le]; norm_num
+    have h4 : c2 ^ (1 / 2 : ℝ) = Real.sqrt c2 := (Real.sqrt_eq_rpow c2).symm
+    linarith
+  have hMrecip : 1 / (Ml x) ^ (1 / 2 : ℝ) ≤ Real.sqrt c2 := by
+    have h1 : 1 / Ml x ≤ c2 := by rw [div_le_iff₀ hMpos]; linarith
+    have h2 : (1 / Ml x) ^ (1 / 2 : ℝ) ≤ c2 ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) h1 (by norm_num)
+    have h3 : (1 / Ml x) ^ (1 / 2 : ℝ) = 1 / (Ml x) ^ (1 / 2 : ℝ) := by
+      rw [Real.div_rpow (by norm_num) hMpos.le]; norm_num
+    have h4 : c2 ^ (1 / 2 : ℝ) = Real.sqrt c2 := (Real.sqrt_eq_rpow c2).symm
+    linarith
+  have hIIa : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+      (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)) ≤ BB := by
+    have h1 : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+        (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ))
+        = (c.q : ℝ) * (Ll x) ^ (1 / 2 : ℝ) := by
+      rw [hAAsq]
+      field_simp
+    rw [h1, hBB]
+    have h2 : (Ll x) ^ (1 / 2 : ℝ) ≤ (x / T0 x) ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow hLgpos.le hLgle (by norm_num)
+    have h3 : (x / T0 x) ^ (1 / 2 : ℝ) = x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) :=
+      Real.div_rpow hx0.le hT0pos.le _
+    calc (c.q : ℝ) * (Ll x) ^ (1 / 2 : ℝ)
+        ≤ L x ^ A1 * (x / T0 x) ^ (1 / 2 : ℝ) :=
+          mul_le_mul hQle h2 (by positivity) (Real.rpow_nonneg hLnn A1)
+      _ = L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by rw [h3]
+      _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hIIb : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+      ((Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)) ≤ Real.sqrt c2 * BB := by
+    have heq : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+        ((Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ))
+        = ((Ll x) ^ (1 / 2 : ℝ) * (Ml x) ^ (1 / 2 : ℝ)) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) / c.T) := by ring
+    rw [heq]
+    have hAB : 0 ≤ x ^ (1 / 2 : ℝ) / (Nl x) ^ (1 / 2 : ℝ) := by positivity
+    calc ((Ll x) ^ (1 / 2 : ℝ) * (Ml x) ^ (1 / 2 : ℝ)) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) / c.T)
+        ≤ (x ^ (1 / 2 : ℝ) / (Nl x) ^ (1 / 2 : ℝ)) *
+          (L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul hLM hQTdivhalf (by positivity) hAB
+      _ = (1 / (Nl x) ^ (1 / 2 : ℝ)) *
+          (x ^ (1 / 2 : ℝ) * L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)) := by ring
+      _ ≤ Real.sqrt c2 * (x ^ (1 / 2 : ℝ) * L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul_of_nonneg_right hNrecip (by positivity)
+      _ ≤ Real.sqrt c2 * BB := by
+          apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg c2)
+          rw [hBB]
+          have hA1h : L x ^ (A1 / 2) ≤ L x ^ A1 :=
+            Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+          calc x ^ (1 / 2 : ℝ) * L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)
+              = L x ^ (A1 / 2) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by ring
+            _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+                mul_le_mul_of_nonneg_right hA1h (by positivity)
+            _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hIIc : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+      ((Nl x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)) ≤ Real.sqrt c2 * BB := by
+    have heq : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+        ((Nl x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ))
+        = ((Ll x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) / c.T) := by ring
+    rw [heq]
+    have hAB : 0 ≤ x ^ (1 / 2 : ℝ) / (Ml x) ^ (1 / 2 : ℝ) := by positivity
+    calc ((Ll x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) / c.T)
+        ≤ (x ^ (1 / 2 : ℝ) / (Ml x) ^ (1 / 2 : ℝ)) *
+          (L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul hLN hQTdivhalf (by positivity) hAB
+      _ = (1 / (Ml x) ^ (1 / 2 : ℝ)) *
+          (x ^ (1 / 2 : ℝ) * L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)) := by ring
+      _ ≤ Real.sqrt c2 * (x ^ (1 / 2 : ℝ) * L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)) :=
+          mul_le_mul_of_nonneg_right hMrecip (by positivity)
+      _ ≤ Real.sqrt c2 * BB := by
+          apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg c2)
+          rw [hBB]
+          have hA1h : L x ^ (A1 / 2) ≤ L x ^ A1 :=
+            Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+          calc x ^ (1 / 2 : ℝ) * L x ^ (A1 / 2) / T0 x ^ (1 / 2 : ℝ)
+              = L x ^ (A1 / 2) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by ring
+            _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+                mul_le_mul_of_nonneg_right hA1h (by positivity)
+            _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hT0halfle : T0 x ^ (1 / 2 : ℝ) ≤ T0 x := by
+    have h := Real.rpow_le_rpow_of_exponent_le hT0ge1 (show (1 / 2 : ℝ) ≤ 1 by norm_num)
+    rwa [Real.rpow_one] at h
+  have hIId : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+      ((Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)) ≤ BB := by
+    have h1 : ((Ll x) ^ (1 / 2 : ℝ) / c.T) * ((Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ))
+        = ((Ll x) ^ (1 / 2 : ℝ) * ((Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ))) / c.T := by ring
+    have h2 : (Ll x) ^ (1 / 2 : ℝ) * ((Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ))
+        = x ^ (1 / 2 : ℝ) := by
+      rw [← Real.mul_rpow hMpos.le hNpos.le,
+        ← Real.mul_rpow hLgpos.le (mul_nonneg hMpos.le hNpos.le),
+        show Ll x * (Ml x * Nl x) = x from by rw [mul_comm]; exact hxMN]
+    rw [h1, h2]
+    calc x ^ (1 / 2 : ℝ) / c.T ≤ x ^ (1 / 2 : ℝ) / T0 x :=
+          div_le_div_of_nonneg_left (Real.rpow_nonneg hx0.le _) hT0pos hTge0
+      _ ≤ x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) :=
+          div_le_div_of_nonneg_left (Real.rpow_nonneg hx0.le _) hT0hpos hT0halfle
+      _ ≤ BB := by
+          rw [hBB]
+          have h4 : 1 ≤ L x ^ A1 := Real.one_le_rpow hL1 hA1nn
+          calc x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)
+              = 1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by ring
+            _ ≤ L x ^ A1 * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) :=
+                mul_le_mul_of_nonneg_right h4 (by positivity)
+            _ = L x ^ A1 * x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by ring
+  have hPexp : (c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ) ≤
+      ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) +
+      ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) +
+      (Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) +
+      (Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) := by
+    have h1 : (c.q * c.T + Ml x) ^ (1 / 2 : ℝ) ≤
+        ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Ml x) ^ (1 / 2 : ℝ) :=
+      rpow_half_add_le (by positivity) hMpos.le
+    have h2 : (c.q * c.T + Nl x) ^ (1 / 2 : ℝ) ≤
+        ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Nl x) ^ (1 / 2 : ℝ) :=
+      rpow_half_add_le (by positivity) hNpos.le
+    have hpos2 : 0 ≤ ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Nl x) ^ (1 / 2 : ℝ) := by positivity
+    have h3 : (c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ) ≤
+        (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Ml x) ^ (1 / 2 : ℝ)) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Nl x) ^ (1 / 2 : ℝ)) :=
+      mul_le_mul h1 h2 (by positivity) (by positivity)
+    have hexp : (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Ml x) ^ (1 / 2 : ℝ)) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) + (Nl x) ^ (1 / 2 : ℝ)) =
+        ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) +
+        ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) +
+        (Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) +
+        (Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) := by ring
+    rw [hexp] at h3
+    exact h3
+  have hP4 : (c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ) ≤ 4 * BB := by
+    linarith [hPexp, hAC, hAD, hBC, hBD]
+  have hII : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)) ≤
+      (2 + 2 * Real.sqrt c2) * BB := by
+    have hmul := mul_le_mul_of_nonneg_left hPexp
+      (by positivity : (0 : ℝ) ≤ (Ll x) ^ (1 / 2 : ℝ) / c.T)
+    have hexp2 : ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+        (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) +
+        ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ) +
+        (Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) +
+        (Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)) =
+        ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+          (((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)) +
+        ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+          ((Ml x) ^ (1 / 2 : ℝ) * (Nl x) ^ (1 / 2 : ℝ)) +
+        ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+          ((Nl x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)) +
+        ((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+          ((Ml x) ^ (1 / 2 : ℝ) * ((c.q : ℝ) * c.T) ^ (1 / 2 : ℝ)) := by ring
+    rw [hexp2] at hmul
+    linarith [hmul, hIIa, hIId, hIIc, hIIb]
+  have eBB1 : L x ^ (B + B') * BB = L x ^ (B + B' + A1) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by
+    have hp : L x ^ (B + B' + A1) = L x ^ (B + B') * L x ^ A1 := by
+      rw [Real.rpow_add hLpos]
+    rw [hBB, hp]
+    ring
+  have eBB2 : L x ^ B' * BB = L x ^ (B' + A1) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by
+    have hp : L x ^ (B' + A1) = L x ^ B' * L x ^ A1 := Real.rpow_add hLpos B' A1
+    rw [hBB, hp]
+    ring
+  have e1 : L x ^ B * (L x ^ B' *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) ≤
+      4 * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by
+    have hcomb : L x ^ B * (L x ^ B' *
+        ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)))
+        = L x ^ (B + B') *
+          ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)) := by
+      rw [Real.rpow_add hLpos]; ring
+    rw [hcomb]
+    calc L x ^ (B + B') * ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))
+        ≤ L x ^ (B + B') * (4 * BB) := mul_le_mul_of_nonneg_left hP4 (Real.rpow_nonneg hLnn _)
+      _ = 4 * (L x ^ (B + B') * BB) := by ring
+      _ = 4 * (L x ^ (B + B' + A1) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by rw [eBB1]
+      _ ≤ 4 * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by
+          apply mul_le_mul_of_nonneg_left _ (by norm_num)
+          exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hL1 hsumK) (by positivity)
+  have e2 : 2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T) * (L x ^ B' *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) ≤
+      (4 + 4 * Real.sqrt c2) * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by
+    have hcomm : 2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T) * (L x ^ B' *
+        ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)))
+        = 2 * L x ^ B' * (((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+          ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) := by ring
+    rw [hcomm]
+    calc 2 * L x ^ B' * (((Ll x) ^ (1 / 2 : ℝ) / c.T) *
+          ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)))
+        ≤ 2 * L x ^ B' * ((2 + 2 * Real.sqrt c2) * BB) :=
+          mul_le_mul_of_nonneg_left hII (by positivity)
+      _ = (4 + 4 * Real.sqrt c2) * (L x ^ B' * BB) := by ring
+      _ = (4 + 4 * Real.sqrt c2) * (L x ^ (B' + A1) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by
+          rw [eBB2]
+      _ ≤ (4 + 4 * Real.sqrt c2) * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hL1 hB'K) (by positivity)
+  have hEfin : (L x ^ B + 2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T)) * (L x ^ B' *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) ≤
+      C1 * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := by
+    have hsplit : (L x ^ B + 2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T)) * (L x ^ B' *
+        ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)))
+        = L x ^ B * (L x ^ B' *
+          ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) +
+          2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T) * (L x ^ B' *
+          ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) := by ring
+    rw [hsplit, hC1def]
+    linarith [e1, e2]
+  have hfin : C1 * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) ≤ x ^ (1 / 2 : ℝ) / L x ^ A := by
+    have hg := hXg x hxXg
+    have hTA : C1 * L x ^ (K + A) = C1 * L x ^ K * L x ^ A := by
+      rw [Real.rpow_add hLpos]
+      ring
+    have hsplit : C1 * L x ^ K = C1 * L x ^ (K + A) / L x ^ A := by
+      rw [hTA]
+      field_simp
+    have hLA : 0 < L x ^ A := Real.rpow_pos_of_pos hLpos A
+    have h1 : C1 * L x ^ (K + A) / L x ^ A ≤ T0 x ^ (1 / 2 : ℝ) / L x ^ A :=
+      div_le_div_of_nonneg_right hg hLA.le
+    have h2 : 0 ≤ x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ) := by positivity
+    have h3 : (C1 * L x ^ K) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) ≤
+        (T0 x ^ (1 / 2 : ℝ) / L x ^ A) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by
+      rw [hsplit]
+      exact mul_le_mul_of_nonneg_right h1 h2
+    have h4 : T0 x ^ (1 / 2 : ℝ) / L x ^ A * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))
+        = x ^ (1 / 2 : ℝ) / L x ^ A := by
+      field_simp
+    calc C1 * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)))
+        = (C1 * L x ^ K) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := by ring
+      _ ≤ (T0 x ^ (1 / 2 : ℝ) / L x ^ A) * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ)) := h3
+      _ = x ^ (1 / 2 : ℝ) / L x ^ A := h4
+  have hid : (L x ^ B + 2 * Ll x ^ (1 / 2 : ℝ) / c.T) * (L x ^ B' *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)))
+      = (L x ^ B + 2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T)) * (L x ^ B' *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ))) := by ring
+  rw [hid]
+  calc (L x ^ B + 2 * ((Ll x) ^ (1 / 2 : ℝ) / c.T)) * (L x ^ B' *
+      ((c.q * c.T + Ml x) ^ (1 / 2 : ℝ) * (c.q * c.T + Nl x) ^ (1 / 2 : ℝ)))
+      ≤ C1 * (L x ^ K * (x ^ (1 / 2 : ℝ) / T0 x ^ (1 / 2 : ℝ))) := hEfin
+    _ ≤ x ^ (1 / 2 : ℝ) / L x ^ A := hfin
+    _ = 1 * x ^ (1 / 2 : ℝ) / L x ^ A := by ring
+
 
 /-- `lemma10_large_L`, verbatim. CONDITIONAL ON `leaf_large_mean_square` and `leaf_large_exponent`, and on the proved
 `leaf_large_degenerate` and `Reflection425.longSup_product_bound`. -/
