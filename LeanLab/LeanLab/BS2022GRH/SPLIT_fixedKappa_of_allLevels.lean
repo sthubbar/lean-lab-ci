@@ -50,6 +50,13 @@ theorem lifted_bound_of_allLevels {εF ε C₁ C₂ : ℝ} (h : LinearSieveAllLe
     (z ^ (2 * (1 + εF)) < D * (1 - δ) → log D / log z / (1 + εF) ≤ 4 →
       (2 * exp eulerMascheroniConstant * log (sδ - 1) / sδ - ε * C₂ * exp 2 * hS sδ) * X - Rκ
         ≤ S) := by
+  -- BLOCKED: the reduction steps 1-7 require Mertens' product theorem for primes in a range
+  -- (∏_{p∈P, u≤p<w} (1-g p)⁻¹ ≤ C log w / log u), which is not available in Mathlib.
+  -- Searched: LeanSearch for "Mertens product theorem primes range", Loogle for
+  -- "Finset.prod (fun p => (1 - g p)⁻¹) ≤ C * log", Mathlib docs on Mertens.
+  -- The level sδ = log(D*(1-δ))/log z/(1+εF) cannot be obtained from LinearSieveAllLevels
+  -- (which uses s = log D / log z) without the M-lift construction z' = z^(M(1+εF)),
+  -- D' = (D(1-δ))^M, whose premise transfer needs the missing Mertens bound.
   sorry
 
 /-- LEAF: step 8, upper half. F(s) = 2e^γ/s and h(s) are continuous at s₀ > 0, `hS` agrees at the
