@@ -121,8 +121,8 @@ theorem leaf_karLemma2_shifted_average_bound (h1 : KarLemma1) :
           ‖∑ x ∈ Finset.Icc 1 P,
             eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * ((x : ℝ) + y * z) ^ j)‖
         + 2 * (Y : ℝ) * Z <
-        (8 * n : ℝ) ^ (0.5 * n * l) * (m : ℝ) ^ (2 * ρ / τ) * (P : ℝ) ^ (1 - ρ) := by
-  sorry
+        (8 * n : ℝ) ^ (0.5 * n * l) * (m : ℝ) ^ (2 * ρ / τ) * (P : ℝ) ^ (1 - ρ) :=
+  s5_03_shifted_average_bound_of_leaves h1
 
 /-- PROVED from the leaves: the statement of `leaf_karLemma2_from_mvt_large_small_m` verbatim. -/
 theorem leaf_karLemma2_from_mvt_large_small_m_of_leaves (h1 : KarLemma1) :
