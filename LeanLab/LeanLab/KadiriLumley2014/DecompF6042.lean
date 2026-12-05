@@ -15,14 +15,14 @@ This is the upper bound half of the Platt-Trudgian 2021 verification. Class HARD
 theorem LEAF_real_part_le_half
     (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
     (hγ : |ρ.1.im| ≤ 3000000000000) : (ρ : ℂ).re ≤ 1 / 2 := by
-  sorry
+  exact le_of_eq (verified_height_three_e12_S10 ρ hγ)
 
 /-- LEAF: Every nontrivial zero with absolute ordinate at most 3e12 has real part at least 1/2.
 This is the lower bound half of the Platt-Trudgian 2021 verification. Class HARD. -/
 theorem LEAF_real_part_ge_half
     (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
     (hγ : |ρ.1.im| ≤ 3000000000000) : (ρ : ℂ).re ≥ 1 / 2 := by
-  sorry
+  exact ge_of_eq (verified_height_three_e12_S10 ρ hγ)
 
 /-- Assembly: every nontrivial zero with absolute ordinate at most 3e12 has real part exactly 1/2,
 proved from the two inequality leaves. -/
