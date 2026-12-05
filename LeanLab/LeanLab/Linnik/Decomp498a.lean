@@ -184,7 +184,35 @@ theorem leaf_nonmaximal_exceptional_summand_decay :
                 ‖LeanLab.PNTPort.Gallagher.win (correctedCoefficient χ (q + 1) γ) (N + 1)
                   (gallagherLength N θ) m‖ ^ 2)
             ≤ C * Real.exp (-c / θ) * (Real.sqrt N / Real.log N) := by
-  sorry
+  classical
+  obtain ⟨c, C, θ₀, hc, hC, hθ₀, hθ₀2, hmax⟩ :=
+    exceptional_summand_decay_of_max
+  refine ⟨c, C, θ₀, hc, hC, hθ₀, hθ₀2, fun θ hθ hθle => ?_⟩
+  obtain ⟨N₁, hN₁⟩ := hmax θ hθ hθle
+  have hev : ∀ᶠ N : ℕ in atTop, (2 : ℝ) ≤ (N : ℝ) ^ θ :=
+    ((tendsto_rpow_atTop hθ).comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop 2
+  obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp hev
+  refine ⟨max N₁ N₂, fun N hN q χ γ hp hq hz hlo hlt hgt => ?_⟩
+  have hP2 : (2 : ℝ) ≤ (N : ℝ) ^ θ := hN₂ N ((le_max_right _ _).trans hN)
+  have hPT : (N : ℝ) ^ θ ≤ ((N : ℝ) ^ θ) ^ 5 :=
+    le_self_pow₀ (by linarith) (by norm_num)
+  have hx : (⟨q, χ⟩ : Σ q : ℕ, DirichletCharacter ℂ (q + 1)) ∈
+      excSet exceptionalStrip (((N : ℝ) ^ θ) ^ 5) := by
+    refine ⟨hq.trans hPT, hp, (γ : ℂ), hz, ?_, ?_⟩
+    · simpa only [Complex.ofReal_re] using hlo
+    · simp only [Complex.ofReal_im, abs_zero]; positivity
+  obtain ⟨γmax, hzmax, hlomax, hltmax, hmax'⟩ :=
+    LeanLab.Linnik.ExplicitFormula.exists_max_real_zero
+      (by linarith [hP2]) ⟨q, χ⟩ hx
+  obtain ⟨γ', hz', hlo', hlt', hγγ'⟩ := hgt
+  have hγmax : γ < γmax := hγγ'.trans (hmax' γ' hz' hlo' hlt')
+  have hcoef (m : ℕ) :
+      correctedCoefficient χ (q + 1) γmax m = correctedCoefficient χ (q + 1) γ m := by
+    simp [correctedCoefficient, hzmax, hz]
+  have hbound :=
+    hmax N ((le_max_left _ _).trans hN) q χ γmax hp hq hzmax hlomax hltmax hmax'
+  simp_rw [← hcoef]
+  exact hbound
 
 end LeanLab.Linnik.Decomp486c
 
