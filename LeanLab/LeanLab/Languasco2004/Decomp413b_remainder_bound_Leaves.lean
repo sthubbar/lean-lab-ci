@@ -1054,6 +1054,64 @@ theorem second_cross_bound :
             firstRemainder N (localization N η) q a t)‖ ^ 2 ≤
         C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by sorry
 
+/-- The `S1` short sum has at most `Y + 1` terms, each of size at most `log N`. -/
+private lemma firstSum_norm_le_aux {N Y : ℝ} (hN : 0 ≤ N) (hY : 0 ≤ Y)
+    (hlog : 0 ≤ Real.log N) (α : ℝ) :
+    ‖firstSum N Y α‖ ≤ (Y + 1) * Real.log N := by
+  unfold firstSum
+  refine (norm_sum_le _ _).trans ?_
+  have hterm : ∀ h ∈ Ioc ⌊N - Y⌋₊ ⌊N⌋₊, ‖((ArithmeticFunction.vonMangoldt h : ℝ) : ℂ) * phase (h * α)‖ ≤ Real.log N := by
+    intro h hh
+    have hle : (h : ℝ) ≤ N := by
+      have h2 := (Finset.mem_Ioc.mp hh).2
+      exact le_trans (by exact_mod_cast h2) (Nat.floor_le hN)
+    have hLam : ‖((ArithmeticFunction.vonMangoldt h : ℝ) : ℂ)‖ =
+        ArithmeticFunction.vonMangoldt h := by
+      rw [Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+    rw [norm_mul, hLam, norm_phase', mul_one]
+    refine ArithmeticFunction.vonMangoldt_le_log.trans ?_
+    rcases Nat.eq_zero_or_pos h with h0 | hpos
+    · subst h0
+      simpa using hlog
+    · have h1 : (1:ℝ) ≤ (h:ℝ) := by exact_mod_cast hpos
+      exact Real.log_le_log (by linarith) hle
+  calc ∑ h ∈ Ioc ⌊N - Y⌋₊ ⌊N⌋₊, ‖((ArithmeticFunction.vonMangoldt h : ℝ) : ℂ) * phase (h * α)‖
+      ≤ ∑ _h ∈ Ioc ⌊N - Y⌋₊ ⌊N⌋₊, Real.log N := Finset.sum_le_sum hterm
+    _ = ((Ioc ⌊N - Y⌋₊ ⌊N⌋₊).card : ℝ) * Real.log N := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (Y + 1) * Real.log N := by
+        have hcard : ((Ioc ⌊N - Y⌋₊ ⌊N⌋₊).card : ℝ) ≤ Y + 1 := by
+          by_cases hba : ⌊N - Y⌋₊ ≤ ⌊N⌋₊
+          · rw [Nat.card_Ioc, Nat.cast_sub hba]
+            have hu : ((⌊N⌋₊ : ℝ)) ≤ N := Nat.floor_le hN
+            have hl : N - Y - 1 < ((⌊N - Y⌋₊ : ℝ)) := by
+              have h3 := Nat.lt_floor_add_one (N - Y)
+              linarith
+            linarith
+          · have hemp : Ioc ⌊N - Y⌋₊ ⌊N⌋₊ = ∅ :=
+              Finset.Ioc_eq_empty_of_le (by omega)
+            rw [hemp, Finset.card_empty, Nat.cast_zero]
+            linarith
+        exact mul_le_mul_of_nonneg_right hcard hlog
+
+/-- The `S1` short interval remainder is bounded trivially by twice the length. -/
+private lemma firstRemainder_norm_le_aux {N Y : ℝ} (hN : 0 ≤ N) (hY : 0 ≤ Y)
+    (hL1 : 1 ≤ Real.log N) {q : ℕ} (hq : 1 ≤ q) (a : ℕ) (t : ℝ) :
+    ‖firstRemainder N Y q a t‖ ≤ 2 * (Y + 1) * Real.log N := by
+  have h1 : ‖firstSum N Y ((a : ℝ) / q + t)‖ ≤ (Y + 1) * Real.log N :=
+    firstSum_norm_le_aux hN hY (by linarith) _
+  have h2 : ‖rationalWeight q‖ ≤ 1 := norm_rationalWeight_le_one' q hq
+  have h3 : ‖firstModel N Y t‖ ≤ Y + 1 := firstModel_norm_le' hN hY t
+  have h4 : ‖rationalWeight q * firstModel N Y t‖ ≤ Y + 1 := by
+    rw [norm_mul]
+    calc ‖rationalWeight q‖ * ‖firstModel N Y t‖ ≤ 1 * (Y + 1) :=
+          mul_le_mul h2 h3 (norm_nonneg _) zero_le_one
+      _ = Y + 1 := by ring
+  unfold firstRemainder
+  refine (norm_sub_le _ _).trans ?_
+  nlinarith [h1, h4, hL1, hY]
+
 /-- LEAF: page 46 displays 9 to 13, the mean square of the product of the
 S1 remainder and the S2 remainder, controlled by both Siegel Walfisz estimates.
 Class HARD. -/
@@ -1064,7 +1122,710 @@ theorem double_remainder_bound :
         ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
           (fun q a t => firstRemainder N (localization N η) q a t *
             secondRemainder (localization N η) q a t)‖ ^ 2 ≤
-        C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by sorry
+        C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by
+  refine ⟨1/100, by norm_num, fun η A hη hη1 hA => ?_⟩
+  set B := arcExponent η A with hBdef
+  have hB0 : 0 < B := by rw [hBdef]; unfold arcExponent; positivity
+  have hB1 : (1:ℝ) ≤ B := by
+    rw [hBdef]; unfold arcExponent
+    have h1 : (3:ℝ) / η ≥ 300 := by
+      rw [ge_iff_le, le_div_iff₀ hη]
+      nlinarith [hη1]
+    have h2 : (2*A + 25 : ℝ) ≥ 25 := by linarith
+    nlinarith [h1, h2, hη]
+  have hyexp0 : (0:ℝ) < 7/12 + η := by linarith
+  have hyexp1 : 7/12 + η ≤ 1 := by linarith
+  obtain ⟨c, hc, K, hK0, hmaj0⟩ := major_arc (4*B) (by positivity)
+  obtain ⟨N1, hN1⟩ := log_pow_le_rpow (5*B + A/2 + 4) ((7/12+η)/2)
+    (by positivity) (by positivity)
+  obtain ⟨N2, hN2⟩ := exp_decay_le_rpow (c/4) K (6*B + A/2 + 2) (by positivity) hK0
+  refine ⟨2, max (max N1 N2) (Real.exp (Real.exp 10)), fun N hN => ?_⟩
+  have h12 : max N1 N2 ≤ N := (le_max_left _ _).trans hN
+  have hNA : N1 ≤ N := (le_max_left _ _).trans h12
+  have hNB : N2 ≤ N := (le_max_right _ _).trans h12
+  have hNC : Real.exp (Real.exp 10) ≤ N := (le_max_right _ _).trans hN
+  have hexp1 : (1:ℝ) ≤ Real.exp (Real.exp 10) := Real.one_le_exp (by positivity)
+  have hNge1 : (1:ℝ) ≤ N := hexp1.trans hNC
+  have hNpos : (0:ℝ) < N := lt_of_lt_of_le one_pos hNge1
+  set L := Real.log N with hLdef
+  have hL10 : Real.exp 10 ≤ L := by
+    have h := Real.log_le_log (Real.exp_pos _) hNC
+    rwa [Real.log_exp] at h
+  have hL1 : (1:ℝ) ≤ L := by have := Real.one_le_exp (by norm_num : (0:ℝ) ≤ 10); linarith
+  have hL4 : (4:ℝ) ≤ L := by
+    have h : (4:ℝ) ≤ Real.exp 10 := by linarith [Real.add_one_le_exp 10]
+    linarith
+  have hL0 : (0:ℝ) < L := by linarith
+  have he27 : (2.7:ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have hexp_pow : (Real.exp 1)^(10:ℕ) = Real.exp 10 := by
+    rw [← Real.exp_nat_mul]; norm_num
+  have hexp10big : (10000:ℝ) ≤ Real.exp 10 := by
+    rw [← hexp_pow]
+    calc (10000:ℝ) ≤ (2.7:ℝ)^(10:ℕ) := by norm_num
+      _ ≤ (Real.exp 1)^(10:ℕ) := pow_le_pow_left₀ (by norm_num) he27 10
+  have hL100 : (100:ℝ) ≤ L := by linarith
+  have hN1e4 : (10000:ℝ) ≤ N := by
+    have h1 : (10:ℝ) ≤ Real.exp 10 := by linarith [Real.add_one_le_exp 10]
+    have h2 : Real.exp 10 ≤ Real.exp (Real.exp 10) := Real.exp_le_exp.mpr h1
+    linarith
+  -- localization, window length, and the integer `X`
+  have hY0pos : (0:ℝ) < localization N η := Real.rpow_pos_of_pos hNpos _
+  have hHpos : (0:ℝ) < windowLength N η := Real.rpow_pos_of_pos hNpos _
+  have hY01 : (1:ℝ) ≤ localization N η := Real.one_le_rpow hNge1 hyexp0.le
+  have hH1 : (1:ℝ) ≤ windowLength N η := by
+    unfold windowLength
+    apply Real.one_le_rpow hNge1
+    show (0:ℝ) ≤ lengthExponent η
+    unfold lengthExponent
+    have h1 : (0:ℝ) < 7/12 + η := by linarith
+    have h2 : (0:ℝ) < 1/3 + η := by linarith
+    exact (mul_pos h1 h2).le
+  have hY0leN : localization N η ≤ N := by
+    have h := Real.rpow_le_rpow_of_exponent_le hNge1 hyexp1
+    rwa [Real.rpow_one] at h
+  have hlogY : Real.log (localization N η) = (7/12 + η) * L := by
+    unfold localization
+    rw [Real.log_rpow hNpos]
+  have hY0big : (100:ℝ) ≤ localization N η := by
+    have hN1e4' : ((10:ℝ)^(4:ℕ)) ≤ N := by
+      have h2 : (10:ℝ)^(4:ℕ) = 10000 := by norm_num
+      rw [h2]; exact hN1e4
+    have hstep : ((10:ℝ)^(4:ℕ)) ^ ((7:ℝ)/12) ≤ N ^ ((7:ℝ)/12) :=
+      Real.rpow_le_rpow (by positivity) hN1e4' (by norm_num)
+    have hval : ((10:ℝ)^(4:ℕ)) ^ ((7:ℝ)/12) = (10:ℝ)^((4:ℝ)*(7/12)) := by
+      rw [← Real.rpow_natCast (10:ℝ) 4, ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 10)]
+      norm_num
+    have hge : (100:ℝ) ≤ (10:ℝ)^((4:ℝ)*(7/12)) := by
+      have h43 : ((4:ℝ)*(7/12)) = 7/3 := by norm_num
+      rw [h43]
+      calc (100:ℝ) = (10:ℝ)^(2:ℝ) := by
+            rw [show (2:ℝ) = ((2:ℕ):ℝ) from rfl, Real.rpow_natCast]; norm_num
+        _ ≤ (10:ℝ)^(7/3:ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+    have h8 : N ^ ((7:ℝ)/12) ≤ localization N η := by
+      unfold localization
+      exact Real.rpow_le_rpow_of_exponent_le hNge1 (by linarith)
+    rw [hval] at hstep
+    linarith [hstep, hge, h8]
+  let X : ℕ := ⌊localization N η⌋₊
+  have hXle : (X : ℝ) ≤ localization N η := Nat.floor_le (le_of_lt hY0pos)
+  have hXgt : localization N η - 1 < (X : ℝ) := by
+    have := Nat.lt_floor_add_one (localization N η)
+    linarith
+  have hXpos : (0:ℝ) < (X : ℝ) := by linarith [hY0big]
+  have hexp4 : Real.exp 4 ≤ 55 := by
+    have h1 : Real.exp 4 = (Real.exp 1)^(4:ℕ) := by rw [← Real.exp_nat_mul]; norm_num
+    have h2 : Real.exp 1 ≤ 2.7182818286 := Real.exp_one_lt_d9.le
+    have h3 : (Real.exp 1)^(4:ℕ) ≤ (2.7182818286:ℝ)^(4:ℕ) :=
+      pow_le_pow_left₀ (Real.exp_pos 1).le h2 4
+    rw [h1]; nlinarith [h3]
+  have hXgte : Real.exp 4 ≤ (X : ℝ) := by linarith [hexp4, hXgt, hY0big]
+  have hlogX : L/8 ≤ Real.log (X:ℝ) := by
+    have hXge : (localization N η)/2 ≤ (X:ℝ) := by linarith [hXle, hXgt, hY0big]
+    have h1 : Real.log ((localization N η)/2) ≤ Real.log (X:ℝ) :=
+      Real.log_le_log (by linarith) hXge
+    rw [Real.log_div (ne_of_gt hY0pos) (by norm_num : (2:ℝ) ≠ 0), hlogY] at h1
+    have h2 : Real.log 2 ≤ (11/24 + η) * L := by
+      have h3 : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
+      nlinarith [hL100, hη]
+    nlinarith [h1, h2]
+  have hlogXle : Real.log (X:ℝ) ≤ L := by
+    have h1 : (X : ℝ) ≤ N := le_trans hXle hY0leN
+    have := Real.log_le_log hXpos h1
+    exact this
+  -- the analytic smallness inputs
+  have hS1 : L ^ (5*B + A/2 + 4) ≤ Real.sqrt (localization N η) := by
+    have h := hN1 N hNA
+    have h2 : Real.sqrt (localization N η) = N ^ ((7/12+η)/2) := by
+      unfold localization
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hNpos.le]
+      congr 1
+      ring
+    rw [h2, hLdef]
+    exact h
+  have hdec : K * Real.exp (-c * Real.sqrt (Real.log (X:ℝ) / 2)) ≤
+      L ^ (-(6*B + A/2 + 2)) := by
+    have h := hN2 N hNB
+    have h8 : Real.sqrt (Real.log N / 16) = Real.sqrt (Real.log N)/4 := by
+      rw [show (Real.log N / 16) = Real.log N / 4^2 by norm_num,
+        Real.sqrt_div' (Real.log N) (by norm_num)]
+      norm_num
+    have h5 : Real.exp (-(c/4) * Real.sqrt (Real.log N)) =
+        Real.exp (-c * Real.sqrt (Real.log N / 16)) := by
+      rw [h8]; ring_nf
+    rw [h5] at h
+    refine (mul_le_mul_of_nonneg_left ?_ hK0).trans h
+    apply Real.exp_le_exp.mpr
+    have h2 : Real.log N / 16 ≤ Real.log (X:ℝ) / 2 := by linarith [hlogX]
+    have h3 := Real.sqrt_le_sqrt h2
+    nlinarith [h3, hc]
+  -- the two integer bounds
+  set Q : ℕ := ⌊L ^ B⌋₊ with hQdef
+  have hQL : (Q : ℝ) ≤ L ^ B := Nat.floor_le (le_of_lt (Real.rpow_pos_of_pos hL0 B))
+  have hQB0 : (0:ℝ) ≤ (Q : ℝ) := Nat.cast_nonneg Q
+  let Edec : ℝ := Real.exp (-c * Real.sqrt (Real.log (X:ℝ) / 2))
+  have hEdec0 : (0:ℝ) ≤ Edec := (Real.exp_pos _).le
+  let Ebig : ℝ := (7*Real.sqrt (X:ℝ) + (Q:ℝ)*K*(X:ℝ)*Edec + (B*L/Real.log 2)*L) *
+    (1 + 2*π*L ^ (2*B))
+  have hEbig0 : (0:ℝ) ≤ Ebig := by
+    have h1 : (0:ℝ) ≤ 7*Real.sqrt (X:ℝ) := by positivity
+    have h2 : (0:ℝ) ≤ (Q:ℝ)*K*(X:ℝ)*Edec := by positivity
+    have h3 : (0:ℝ) ≤ (B*L/Real.log 2)*L := by positivity
+    have h4 : (0:ℝ) ≤ 1 + 2*π*L ^ (2*B) := by positivity
+    exact mul_nonneg (by linarith) h4
+  let Mbig : ℝ := 8 * L ^ (3*B+1) * Ebig
+  have hMbg0 : (0:ℝ) ≤ Mbig := by
+    have h1 : (0:ℝ) ≤ 8 * L ^ (3*B+1) := by positivity
+    exact mul_nonneg h1 hEbig0
+  -- density: the major arc hypotheses from `q <= Q`
+  have hdens : ∀ q : ℕ, 1 ≤ q → (q:ℝ) ≤ L ^ B → (q:ℝ) ≤ Real.log (X:ℝ) ^ (4*B) ∧
+      Real.log q ≤ B * L := by
+    intro q hq1 hqQ
+    constructor
+    · have h2 : (L/8) ^ (4*B) ≤ (Real.log (X:ℝ)) ^ (4*B) :=
+        Real.rpow_le_rpow (by positivity) hlogX (by positivity)
+      have h3 : (8:ℝ) ^ (4*B) ≤ L ^ (3*B) := by
+        have h4 : (8:ℝ) ^ (4*B) = ((8:ℝ)^(4:ℝ))^B := by
+          rw [← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 8)]
+        rw [h4]
+        have h5 : (8:ℝ)^(4:ℝ) = 4096 := by
+          rw [show (4:ℝ) = ((4:ℕ):ℝ) from rfl, Real.rpow_natCast]; norm_num
+        rw [h5]
+        have h6 : (4096:ℝ) ≤ L := by nlinarith
+        calc (4096:ℝ) ^ B ≤ L ^ B := Real.rpow_le_rpow (by norm_num) h6 hB0.le
+          _ ≤ L ^ (3*B) := Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+      have h7 : L ^ B ≤ (L/8) ^ (4*B) := by
+        rw [Real.div_rpow hL0.le (by norm_num : (0:ℝ) ≤ 8)]
+        rw [le_div_iff₀ (by positivity)]
+        calc L ^ B * (8:ℝ) ^ (4*B) ≤ L ^ B * L ^ (3*B) := by
+              apply mul_le_mul_of_nonneg_left h3 (by positivity)
+          _ = L ^ (4*B) := by
+              rw [← Real.rpow_add hL0]; congr 1; ring
+      exact le_trans (le_trans hqQ h7) h2
+    · have hq0 : (0:ℝ) < (q:ℝ) := by exact_mod_cast hq1
+      have h1 : Real.log q ≤ Real.log (L ^ B) := Real.log_le_log hq0 hqQ
+      have h2 : Real.log (L ^ B) = B * Real.log L := Real.log_rpow hL0 B
+      have h3 : Real.log L ≤ L := by have := Real.log_le_sub_one_of_pos hL0; linarith
+      have h4 : B * Real.log L ≤ B * L := mul_le_mul_of_nonneg_left h3 hB0.le
+      linarith [h1, h2, h4]
+  -- the second remainder at the arc, uniformly in the outer variable
+  have hsec_all : ∀ (q a : ℕ) (t : ℝ), 1 ≤ q → Nat.Coprime a q → (q:ℝ) ≤ (Q:ℝ) →
+      |t| < L ^ (2*B) / ((q:ℝ) * localization N η) →
+      ‖secondRemainder (localization N η) q a t‖ ≤ Ebig := by
+    intro q a t hq1 hcop hqQ ht
+    have hqL : (q:ℝ) ≤ L ^ B := le_trans hqQ hQL
+    obtain ⟨hq4B, hlogq⟩ := hdens q hq1 hqL
+    have hq1' : (1:ℝ) ≤ (q:ℝ) := by exact_mod_cast hq1
+    have hqpos : (0:ℝ) < (q:ℝ) := by linarith
+    have hmaj := hmaj0 X hXgte q hq1 hq4B ((a:ℤ)) (by exact hcop.isCoprime) t
+    have hrem := secondRemainder_le' (X := X) (Y := localization N η)
+      (q := q) (a := a) (t := t) rfl hmaj
+    have htX : |t| * (X:ℝ) ≤ L ^ (2*B) := by
+      have hden : (0:ℝ) < (q:ℝ) * localization N η := by positivity
+      have h3 : |t| * ((q:ℝ) * localization N η) < L ^ (2*B) := by
+        have h := (lt_div_iff₀ hden).mp ht
+        linarith [h]
+      have h4 : |t| * localization N η ≤ |t| * ((q:ℝ) * localization N η) := by
+        apply mul_le_mul_of_nonneg_left _ (abs_nonneg t)
+        nlinarith [hqpos, hY0pos]
+      have h5 : |t| * (X:ℝ) ≤ |t| * localization N η :=
+        mul_le_mul_of_nonneg_left hXle (abs_nonneg t)
+      linarith
+    have hfac : 1 + 2 * π * |t| * (X:ℝ) ≤ 1 + 2 * π * L ^ (2*B) := by
+      have hpi : (0:ℝ) ≤ Real.pi := Real.pi_pos.le
+      have hpos : (0:ℝ) < L ^ (2*B) := Real.rpow_pos_of_pos hL0 _
+      nlinarith [htX, hpi, hpos, abs_nonneg t]
+    have hnnA : (0:ℝ) ≤ 7 * Real.sqrt (X:ℝ) + (Q:ℝ) * K * (X:ℝ) * Edec +
+        B * L / Real.log 2 * L := by
+      have h1 : (0:ℝ) ≤ 7 * Real.sqrt (X:ℝ) := by positivity
+      have h2 : (0:ℝ) ≤ (Q:ℝ) * K * (X:ℝ) * Edec :=
+        mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hK0) (le_of_lt hXpos)) hEdec0
+      have h3 : (0:ℝ) ≤ B * L / Real.log 2 * L :=
+        mul_nonneg (div_nonneg (by positivity) (Real.log_pos (by norm_num)).le) hL0.le
+      linarith
+    have hsec : ‖secondRemainder (localization N η) q a t‖ ≤
+        (7 * Real.sqrt (X:ℝ) + (Q:ℝ) * K * (X:ℝ) * Edec +
+          B * L / Real.log 2 * L) * (1 + 2 * π * L ^ (2*B)) := by
+      refine hrem.trans ?_
+      have hsum1 : 7 * Real.sqrt (X:ℝ) + (q:ℝ) * K * (X:ℝ) * Edec +
+          Real.log q / Real.log 2 * Real.log (X:ℝ) ≤
+          7 * Real.sqrt (X:ℝ) + (Q:ℝ) * K * (X:ℝ) * Edec + B * L / Real.log 2 * L := by
+        have hb2 : (q:ℝ) * K * (X:ℝ) ≤ (Q:ℝ) * K * (X:ℝ) := by
+          have h0 : (0:ℝ) ≤ K * (X:ℝ) := mul_nonneg hK0 (le_of_lt hXpos)
+          calc (q:ℝ) * K * (X:ℝ) = (q:ℝ) * (K * (X:ℝ)) := by ring
+            _ ≤ (Q:ℝ) * (K * (X:ℝ)) := mul_le_mul_of_nonneg_right hqQ h0
+            _ = (Q:ℝ) * K * (X:ℝ) := by ring
+        have hb2' := mul_le_mul_of_nonneg_right hb2 hEdec0
+        have hb3 : Real.log q / Real.log 2 * Real.log (X:ℝ) ≤ B * L / Real.log 2 * L := by
+          have hl2 : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+          have h3 : Real.log q / Real.log 2 ≤ B * L / Real.log 2 :=
+            div_le_div_of_nonneg_right hlogq hl2.le
+          have h4 : (0:ℝ) ≤ B * L / Real.log 2 :=
+            div_nonneg (by positivity) hl2.le
+          exact mul_le_mul h3 hlogXle (Real.log_nonneg (by linarith : (1:ℝ) ≤ (X:ℝ))) h4
+        linarith [hb2', hb3]
+      have hnn : (0:ℝ) ≤ 7 * Real.sqrt (X:ℝ) + (q:ℝ) * K * (X:ℝ) * Edec +
+          Real.log q / Real.log 2 * Real.log (X:ℝ) := by
+        have h1 : (0:ℝ) ≤ 7 * Real.sqrt (X:ℝ) := by positivity
+        have h2 : (0:ℝ) ≤ (q:ℝ) * K * (X:ℝ) * Edec :=
+          mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hK0) (le_of_lt hXpos)) hEdec0
+        have h3 : (0:ℝ) ≤ Real.log q / Real.log 2 * Real.log (X:ℝ) :=
+          mul_nonneg (div_nonneg (by positivity) (Real.log_pos (by norm_num)).le)
+            (Real.log_nonneg (by linarith : (1:ℝ) ≤ (X:ℝ)))
+        linarith
+      exact mul_le_mul hsum1 hfac (by positivity) hnnA
+    have hEbig_eq : Ebig = (7 * Real.sqrt (X:ℝ) + (Q:ℝ) * K * (X:ℝ) * Edec +
+        B * L / Real.log 2 * L) * (1 + 2 * π * L ^ (2*B)) := rfl
+    rw [hEbig_eq]
+    exact hsec
+  -- the trivial bound on the first remainder
+  have hftr : ∀ (q a : ℕ) (t : ℝ), 1 ≤ q →
+      ‖firstRemainder N (localization N η) q a t‖ ≤ 2 * (localization N η + 1) * L := by
+    intro q a t hq1
+    have h := firstRemainder_norm_le_aux (N := N) (Y := localization N η)
+      (le_of_lt hNpos) (le_of_lt hY0pos) (by rw [← hLdef]; exact hL1) hq1 a t
+    rwa [← hLdef] at h
+  -- the pointwise bound on the integrand
+  have hpt : ∀ (q a : ℕ) (t : ℝ) (mm : ℕ), 1 ≤ q → Nat.Coprime a q → (q:ℝ) ≤ (Q:ℝ) →
+      |t| < L ^ (2*B) / ((q:ℝ) * localization N η) →
+      ‖(firstRemainder N (localization N η) q a t *
+        secondRemainder (localization N η) q a t) *
+        phase (-(mm:ℝ) * ((a:ℝ)/q + t))‖ ≤
+      (2 * (localization N η + 1) * L) * Ebig := by
+    intro q a t mm hq1 hcop hqQ ht
+    have h1 : ‖firstRemainder N (localization N η) q a t‖ ≤ 2 * (localization N η + 1) * L :=
+      hftr q a t hq1
+    have h3 : ‖secondRemainder (localization N η) q a t‖ ≤ Ebig :=
+      hsec_all q a t hq1 hcop hqQ ht
+    have h0 : (0:ℝ) ≤ 2 * (localization N η + 1) * L := by positivity
+    rw [norm_mul, norm_mul, norm_phase', mul_one]
+    exact mul_le_mul h1 h3 (norm_nonneg _) h0
+  -- the per-(q,a) integral bound
+  have hpera : ∀ (mm q a : ℕ), 1 ≤ q → Nat.Coprime a q → (q:ℝ) ≤ (Q:ℝ) →
+      ‖∫ t in {t : ℝ | |t| < L ^ (2 * B) / ((q : ℝ) * localization N η) ∧
+          (a : ℝ) / q + t ∈ period (windowLength N η)},
+        (firstRemainder N (localization N η) q a t *
+          secondRemainder (localization N η) q a t) *
+          phase (-(mm : ℝ) * ((a : ℝ) / q + t))‖ ≤
+      (2 * (localization N η + 1) * L) * Ebig *
+        (2 * (L ^ (2*B) / ((q : ℝ) * localization N η))) := by
+    intro mm q a hq1 hcop hqQ
+    set d : ℝ := L ^ (2*B) / ((q : ℝ) * localization N η) with hddef
+    have hd0 : (0:ℝ) ≤ d := by rw [hddef]; positivity
+    have hdpos : (0:ℝ) < d := by
+      rw [hddef]
+      apply div_pos (Real.rpow_pos_of_pos hL0 _)
+      have : (0:ℝ) < (q:ℝ) := by exact_mod_cast hq1
+      positivity
+    have hsub : {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period (windowLength N η)} ⊆
+        Set.Ioo (-d) d := by
+      intro t ht
+      obtain ⟨h1, -⟩ := ht
+      have h1' := abs_lt.mp h1
+      exact ⟨by linarith [h1'.1], h1'.2⟩
+    have hmeas : volume.real {t : ℝ | |t| < d ∧
+        (a : ℝ) / q + t ∈ period (windowLength N η)} ≤ 2 * d := by
+      have h2 : volume.real (Set.Ioo (-d) d) = 2 * d := by
+        rw [MeasureTheory.measureReal_def, Real.volume_Ioo]
+        rw [ENNReal.toReal_ofReal (by linarith : (0:ℝ) ≤ d - -d)]
+        ring
+      calc volume.real {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period (windowLength N η)}
+          ≤ volume.real (Set.Ioo (-d) d) := measureReal_mono hsub (by simp)
+        _ = 2 * d := h2
+    have hint := MeasureTheory.norm_setIntegral_le_of_norm_le_const (μ := volume)
+      (s := {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period (windowLength N η)})
+      (f := fun t => (firstRemainder N (localization N η) q a t *
+          secondRemainder (localization N η) q a t) *
+          phase (-(mm : ℝ) * ((a : ℝ) / q + t)))
+      (C := (2 * (localization N η + 1) * L) * Ebig)
+      (by
+        have hb : volume {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period (windowLength N η)} ≤
+            volume (Set.Ioo (-d) d) := measure_mono hsub
+        rw [Real.volume_Ioo] at hb
+        exact lt_of_le_of_lt hb ENNReal.ofReal_lt_top)
+      (fun t ht => hpt q a t mm hq1 hcop hqQ ht.1)
+    have hint0 : (0:ℝ) ≤ (2 * (localization N η + 1) * L) * Ebig := by positivity
+    calc ‖∫ t in {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period (windowLength N η)},
+          (firstRemainder N (localization N η) q a t *
+            secondRemainder (localization N η) q a t) *
+            phase (-(mm : ℝ) * ((a : ℝ) / q + t))‖
+        ≤ ((2 * (localization N η + 1) * L) * Ebig) *
+            volume.real {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period (windowLength N η)} :=
+          hint
+      _ ≤ ((2 * (localization N η + 1) * L) * Ebig) * (2 * d) :=
+          mul_le_mul_of_nonneg_left hmeas hint0
+      _ = (2 * (localization N η + 1) * L) * Ebig *
+            (2 * (L ^ (2*B) / ((q : ℝ) * localization N η))) := by rw [hddef]
+  -- the per-q bound
+  have hperq : ∀ (mm q : ℕ), 1 ≤ q → (q:ℝ) ≤ (Q:ℝ) →
+      ‖∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∫ t in {t : ℝ | |t| < L ^ (2 * B) / ((q : ℝ) * localization N η) ∧
+            (a : ℝ) / q + t ∈ period (windowLength N η)},
+          (firstRemainder N (localization N η) q a t *
+            secondRemainder (localization N η) q a t) *
+            phase (-(mm : ℝ) * ((a : ℝ) / q + t))‖ ≤
+        8 * L ^ (2*B+1) * Ebig := by
+    intro mm q hq1 hqQ
+    refine (norm_sum_le _ _).trans ?_
+    have hstep : ∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ‖∫ t in {t : ℝ | |t| < L ^ (2 * B) / ((q : ℝ) * localization N η) ∧
+            (a : ℝ) / q + t ∈ period (windowLength N η)},
+          (firstRemainder N (localization N η) q a t *
+            secondRemainder (localization N η) q a t) *
+            phase (-(mm : ℝ) * ((a : ℝ) / q + t))‖ ≤
+        ∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+          ((2 * (localization N η + 1) * L) * Ebig *
+            (2 * (L ^ (2*B) / ((q : ℝ) * localization N η)))) := by
+      apply Finset.sum_le_sum
+      intro a ha
+      exact hpera mm q a hq1 (Finset.mem_filter.mp ha).2 hqQ
+    refine hstep.trans ?_
+    rw [Finset.sum_const, nsmul_eq_mul]
+    have hqpos : (0:ℝ) < (q:ℝ) := by exact_mod_cast hq1
+    have hcard : (((Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) ≤ (q:ℝ) := by
+      have h1 := Finset.card_filter_le (Icc 1 q) (fun a => Nat.Coprime a q)
+      have h2 : (Icc 1 q).card = q := by rw [Nat.card_Icc]; omega
+      calc (((Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ)
+          ≤ ((Icc 1 q).card : ℝ) := by exact_mod_cast h1
+        _ = (q:ℝ) := by rw [h2]
+    have hC0 : (0:ℝ) ≤ (2 * (localization N η + 1) * L) * Ebig *
+        (2 * (L ^ (2*B) / ((q : ℝ) * localization N η))) := by positivity
+    have hqne : (q:ℝ) ≠ 0 := ne_of_gt hqpos
+    have hYne : localization N η ≠ 0 := ne_of_gt hY0pos
+    have hY2 : (localization N η + 1) / localization N η ≤ 2 := by
+      rw [div_le_iff₀ hY0pos]
+      linarith
+    calc (((Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) *
+          ((2 * (localization N η + 1) * L) * Ebig *
+            (2 * (L ^ (2*B) / ((q : ℝ) * localization N η))))
+        ≤ (q:ℝ) * ((2 * (localization N η + 1) * L) * Ebig *
+            (2 * (L ^ (2*B) / ((q : ℝ) * localization N η)))) :=
+          mul_le_mul_of_nonneg_right hcard hC0
+      _ = 4 * (L ^ (2*B) * L * Ebig) * ((localization N η + 1) / localization N η) := by
+          field_simp
+          ring
+      _ ≤ 4 * (L ^ (2*B) * L * Ebig) * 2 := by
+          have h0 : (0:ℝ) ≤ 4 * (L ^ (2*B) * L * Ebig) := by positivity
+          exact mul_le_mul_of_nonneg_left hY2 h0
+      _ = 8 * L ^ (2*B+1) * Ebig := by
+          rw [show (2*B+1 : ℝ) = 2*B + 1 by ring, Real.rpow_add hL0, Real.rpow_one]
+          ring
+  -- the outer sum over the rationals
+  have htot : ∀ mm : ℕ,
+      ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) mm
+        (fun q a t => firstRemainder N (localization N η) q a t *
+          secondRemainder (localization N η) q a t)‖ ≤ Mbig := by
+    intro mm
+    unfold rationalIntegral
+    refine (norm_sum_le _ _).trans ?_
+    have hstep : ∑ q ∈ Icc 1 Q,
+        ‖∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+          ∫ t in {t : ℝ | |t| < L ^ (2 * B) / ((q : ℝ) * localization N η) ∧
+              (a : ℝ) / q + t ∈ period (windowLength N η)},
+            (firstRemainder N (localization N η) q a t *
+              secondRemainder (localization N η) q a t) *
+              phase (-(mm : ℝ) * ((a : ℝ) / q + t))‖ ≤
+        ∑ q ∈ Icc 1 Q, (8 * L ^ (2*B+1) * Ebig) := by
+      apply Finset.sum_le_sum
+      intro q hq
+      obtain ⟨hq1, hqQ⟩ := Finset.mem_Icc.mp hq
+      exact hperq mm q hq1 (by exact_mod_cast hqQ)
+    refine hstep.trans ?_
+    rw [Finset.sum_const, nsmul_eq_mul]
+    have hcardQ : ((Icc 1 Q).card : ℝ) = (Q:ℝ) := by
+      rw [Nat.card_Icc]; push_cast; ring
+    have h0 : (0:ℝ) ≤ 8 * L ^ (2*B+1) * Ebig := by positivity
+    have hmain : (Q:ℝ) * (8 * L ^ (2*B+1) * Ebig) ≤ 8 * L ^ (3*B+1) * Ebig := by
+      have h1 : (Q:ℝ) * (8 * L ^ (2*B+1) * Ebig) ≤
+          L^B * (8 * L ^ (2*B+1) * Ebig) := mul_le_mul_of_nonneg_right hQL h0
+      calc (Q:ℝ) * (8 * L ^ (2*B+1) * Ebig) ≤ L^B * (8 * L ^ (2*B+1) * Ebig) := h1
+        _ = 8 * L ^ (3*B+1) * Ebig := by
+            have hE : L ^ (3*B+1) = L ^ (2*B+1) * L^B := by
+              rw [← Real.rpow_add hL0]; congr 1; ring
+            rw [hE]; ring
+    rw [hcardQ]
+    exact hmain
+  -- the three terms of the crude bound are each below a third of the target
+  have hYA : localization N η = Real.sqrt (localization N η) * Real.sqrt (localization N η) :=
+    (Real.mul_self_sqrt (le_of_lt hY0pos)).symm
+  have hY0pos' : (0:ℝ) < Real.sqrt (localization N η) := Real.sqrt_pos.mpr hY0pos
+  have hY0sq : L ^ (10*B + A + 8) ≤ localization N η := by
+    have h2 : L ^ (5*B + A/2 + 4) * L ^ (5*B + A/2 + 4) ≤
+        Real.sqrt (localization N η) * Real.sqrt (localization N η) :=
+      mul_le_mul hS1 hS1 (by positivity) (by positivity)
+    rw [← hYA] at h2
+    calc L ^ (10*B + A + 8) = L ^ ((5*B + A/2 + 4) + (5*B + A/2 + 4)) := by congr 1; ring
+      _ = L ^ (5*B + A/2 + 4) * L ^ (5*B + A/2 + 4) := Real.rpow_add hL0 _ _
+      _ ≤ localization N η := h2
+  have hlogL4 : (4:ℝ) ≤ Real.log L := by
+    have h := Real.log_le_log (Real.exp_pos 10) hL10
+    rw [Real.log_exp] at h
+    linarith
+  have hBL : B ≤ L ^ (5*B) := by
+    have h2 : Real.log L * (5*B) ≥ 20*B := by
+      have h7 : 20*B = 5*B*4 := by ring
+      rw [h7]
+      have h8 : 5*B*4 ≤ 5*B*Real.log L := mul_le_mul_of_nonneg_left hlogL4 (by linarith)
+      linarith [h8]
+    have h3 : L ^ (5*B) = Real.exp (Real.log L * (5*B)) := Real.rpow_def_of_pos hL0 _
+    rw [h3]
+    have h4 : Real.exp (20*B) ≤ Real.exp (Real.log L * (5*B)) := Real.exp_le_exp.mpr h2
+    have h5 : B ≤ Real.exp (20*B) := by
+      have h6 : 20*B + 1 ≤ Real.exp (20*B) := Real.add_one_le_exp _
+      linarith
+    linarith
+  have jt1 : 392 * L ^ (5*B+1) * Real.sqrt (localization N η) ≤
+      (1/3) * (localization N η * L ^ (-(A/2))) := by
+    have hs : (0:ℝ) < L ^ (5*B+1) := Real.rpow_pos_of_pos hL0 _
+    have hlow : L ^ (5*B + 4) ≤ Real.sqrt (localization N η) * L ^ (-(A/2)) := by
+      have h2 : L ^ (5*B + 4) = L ^ (5*B + A/2 + 4) * L ^ (-(A/2)) := by
+        rw [← Real.rpow_add hL0]; congr 1; ring
+      rw [h2]
+      exact mul_le_mul_of_nonneg_right hS1 (by positivity)
+    have h4 : (1176:ℝ) ≤ L ^ (3:ℝ) := by
+      have h5 : (100:ℝ)^3 ≤ L^3 := pow_le_pow_left₀ (by norm_num) hL100 3
+      have h6 : L ^ (3:ℝ) = L^3 := by
+        rw [show (3:ℝ) = ((3:ℕ):ℝ) from rfl, Real.rpow_natCast]
+      rw [h6]; nlinarith [h5]
+    have h3 : (1176:ℝ) * L ^ (5*B+1) ≤ L ^ (5*B + 4) := by
+      have h6 : L ^ (5*B + 4) = L ^ (5*B+1) * L ^ (3:ℝ) := by
+        rw [← Real.rpow_add hL0]; congr 1; ring
+      rw [h6]
+      calc (1176:ℝ) * L ^ (5*B+1) = L ^ (5*B+1) * 1176 := by ring
+        _ ≤ L ^ (5*B+1) * L ^ (3:ℝ) := mul_le_mul_of_nonneg_left h4 hs.le
+    have h8 : (1176:ℝ) * L ^ (5*B+1) ≤ Real.sqrt (localization N η) * L ^ (-(A/2)) :=
+      le_trans h3 hlow
+    calc 392 * L ^ (5*B+1) * Real.sqrt (localization N η)
+        = (1/3) * Real.sqrt (localization N η) * ((1176:ℝ) * L ^ (5*B+1)) := by ring
+      _ ≤ (1/3) * Real.sqrt (localization N η) *
+            (Real.sqrt (localization N η) * L ^ (-(A/2))) :=
+          mul_le_mul_of_nonneg_left h8 (by positivity)
+      _ = (1/3) * (Real.sqrt (localization N η) * Real.sqrt (localization N η) *
+            L ^ (-(A/2))) := algC (Real.sqrt (localization N η)) (L ^ (-(A/2)))
+      _ = (1/3) * (localization N η * L ^ (-(A/2))) := by rw [← hYA]
+  have jt2 : 56 * L ^ (6*B+1) * K * localization N η * Edec ≤
+      (1/3) * (localization N η * L ^ (-(A/2))) := by
+    have h2 : (168:ℝ) * (L ^ (6*B+1) * (K * Edec)) ≤
+        168 * (L ^ (6*B+1) * L ^ (-(6*B + A/2 + 2))) := by
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      exact mul_le_mul_of_nonneg_left hdec (by positivity)
+    have h4 : L ^ (6*B+1) * L ^ (-(6*B + A/2 + 2)) = L ^ (-(A/2 + 1)) := by
+      rw [← Real.rpow_add hL0]; congr 1; ring
+    rw [h4] at h2
+    have h5 : 168 * L ^ (-(A/2 + 1):ℝ) ≤ L ^ (-(A/2)) := by
+      have h6 : L ^ (-(A/2)) = L ^ (-(A/2+1)) * L ^ (1:ℝ) := by
+        rw [← Real.rpow_add hL0]; congr 1; ring
+      rw [h6]
+      have h7 : L ^ (1:ℝ) = L := Real.rpow_one L
+      have h8 : (168:ℝ) ≤ L := by linarith
+      have h9 : (0:ℝ) < L ^ (-(A/2+1):ℝ) := Real.rpow_pos_of_pos hL0 _
+      rw [h7]
+      calc 168 * L ^ (-(A/2+1):ℝ) = L ^ (-(A/2+1):ℝ) * 168 := by ring
+        _ ≤ L ^ (-(A/2+1):ℝ) * L := mul_le_mul_of_nonneg_left h8 h9.le
+    calc 56 * L ^ (6*B+1) * K * localization N η * Edec
+        = (1/3) * localization N η * (168 * (L ^ (6*B+1) * (K * Edec))) := by ring
+      _ ≤ (1/3) * localization N η * L ^ (-(A/2)) :=
+          mul_le_mul_of_nonneg_left (le_trans h2 h5) (by positivity)
+      _ = (1/3) * (localization N η * L ^ (-(A/2))) := by ring
+  have jt3 : 56 * (B / Real.log 2) * L ^ (5*B+3) ≤
+      (1/3) * (localization N η * L ^ (-(A/2))) := by
+    have hl2 : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+    have hprod : L ^ (5*B) * L ^ (5*B) = L ^ (10*B) := by
+      rw [← Real.rpow_add hL0]; congr 1; ring
+    have h2 : B * L ^ (5*B) ≤ L ^ (10*B) := by
+      rw [← hprod]
+      exact mul_le_mul_of_nonneg_right hBL (by positivity)
+    have h3 : 56 * (B / Real.log 2) * L ^ (5*B+3) ≤ (56 / Real.log 2) * L ^ (10*B+3) := by
+      calc 56 * (B / Real.log 2) * L ^ (5*B+3)
+          = (56 / Real.log 2) * (B * L ^ (5*B)) * L ^ (3:ℝ) := by
+              rw [show (5*B+3 : ℝ) = 5*B + 3 by ring, Real.rpow_add hL0]; ring
+        _ ≤ (56 / Real.log 2) * L ^ (10*B) * L ^ (3:ℝ) := by
+              apply mul_le_mul_of_nonneg_right _ (by positivity)
+              exact mul_le_mul_of_nonneg_left h2 (by positivity)
+        _ = 56 / Real.log 2 * L ^ (10*B+3) := by
+              have hs : L ^ (10*B) * L ^ (3:ℝ) = L ^ (10*B+3) := by
+                rw [← Real.rpow_add hL0]
+              calc (56 / Real.log 2) * L ^ (10*B) * L ^ (3:ℝ)
+                  = (56 / Real.log 2) * (L ^ (10*B) * L ^ (3:ℝ)) := by ring
+                _ = (56 / Real.log 2) * L ^ (10*B+3) := by rw [hs]
+    have h8 : L ^ (10*B + A/2 + 8) ≤ localization N η * L ^ (-(A/2)) := by
+      have h9 : L ^ (10*B + A + 8) * L ^ (-(A/2)) ≤ localization N η * L ^ (-(A/2)) :=
+        mul_le_mul_of_nonneg_right hY0sq (by positivity)
+      have h10 : L ^ (10*B + A + 8) * L ^ (-(A/2)) = L ^ (10*B + A/2 + 8) := by
+        rw [← Real.rpow_add hL0]; congr 1; ring
+      rw [h10] at h9
+      exact h9
+    have h11 : (56 / Real.log 2) * L ^ (10*B+3) ≤ (1/3) * L ^ (10*B + A/2 + 8) := by
+      have h13 : (168 / Real.log 2 : ℝ) ≤ L ^ (A/2 + 5) := by
+        have h14 : (243:ℝ) ≤ L ^ (A/2 + 5) := by
+          have h15 : (5:ℝ) ≤ A/2 + 5 := by linarith
+          have h16 : L ^ (5:ℝ) ≤ L ^ (A/2+5) := Real.rpow_le_rpow_of_exponent_le hL1 h15
+          have h18' : (243:ℝ) ≤ L ^ (5:ℝ) := by
+            rw [show (5:ℝ) = ((5:ℕ):ℝ) from rfl, Real.rpow_natCast]
+            have h5 : (100:ℝ)^5 ≤ L^5 := pow_le_pow_left₀ (by norm_num) hL100 5
+            have h7 : (243:ℝ) ≤ (100:ℝ)^5 := by norm_num
+            linarith [h5, h7]
+          linarith [h16, h18']
+        have h19 : (168:ℝ) / Real.log 2 ≤ 243 := by
+          rw [div_le_iff₀ hl2]
+          nlinarith [Real.log_two_gt_d9]
+        linarith [h14, h19]
+      calc (56/Real.log 2) * L ^ (10*B+3)
+          = (1/3) * L ^ (10*B+3) * (168/Real.log 2) := by ring
+        _ ≤ (1/3) * L ^ (10*B+3) * L ^ (A/2+5) :=
+            mul_le_mul_of_nonneg_left h13 (by positivity)
+        _ = (1/3) * (L ^ (10*B+3) * L ^ (A/2+5)) := by ring
+        _ = (1/3) * L ^ (10*B+A/2+8) := by
+            rw [← Real.rpow_add hL0]; congr 1; ring
+    calc 56 * (B / Real.log 2) * L ^ (5*B+3)
+        ≤ (56 / Real.log 2) * L ^ (10*B+3) := h3
+      _ ≤ (1/3) * L ^ (10*B + A/2 + 8) := h11
+      _ ≤ (1/3) * (localization N η * L ^ (-(A/2))) := by linarith [h8]
+  -- combine
+  have hA'0 : (0:ℝ) ≤ 7*Real.sqrt (X:ℝ) + (Q:ℝ)*K*(X:ℝ)*Edec + (B*L/Real.log 2)*L := by
+    have h1 : (0:ℝ) ≤ 7*Real.sqrt (X:ℝ) := by positivity
+    have h2 : (0:ℝ) ≤ (Q:ℝ) * K * (X:ℝ) * Edec :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hK0) (le_of_lt hXpos)) hEdec0
+    have h3 : (0:ℝ) ≤ B * L / Real.log 2 * L :=
+      mul_nonneg (div_nonneg (by positivity) (Real.log_pos (by norm_num)).le) hL0.le
+    linarith
+  have hA'0' : (0:ℝ) ≤ 7*Real.sqrt (localization N η) + L^B*K*localization N η*Edec +
+      (B*L/Real.log 2)*L := by
+    have h1 : (0:ℝ) ≤ 7*Real.sqrt (localization N η) := by positivity
+    have h2 : (0:ℝ) ≤ L^B*K*localization N η*Edec :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hK0) (le_of_lt hY0pos)) hEdec0
+    have h3 : (0:ℝ) ≤ (B*L/Real.log 2)*L :=
+      mul_nonneg (div_nonneg (by positivity) (Real.log_pos (by norm_num)).le) hL0.le
+    linarith
+  have hA' : Ebig ≤ 7 * L ^ (2*B) * (7*Real.sqrt (localization N η) +
+      L^B * K * localization N η * Edec + (B*L/Real.log 2)*L) := by
+    have h1 : Real.sqrt (X:ℝ) ≤ Real.sqrt (localization N η) := Real.sqrt_le_sqrt hXle
+    have h2 : (Q:ℝ) * K * (X:ℝ) * Edec ≤ L^B * K * localization N η * Edec := by
+      have h3 : (Q:ℝ) * K * (X:ℝ) ≤ L^B * K * localization N η := by
+        have hLK : (0:ℝ) ≤ L^B := (Real.rpow_pos_of_pos hL0 B).le
+        have hX0 : (0:ℝ) ≤ (X:ℝ) := le_of_lt hXpos
+        have h4 : (Q:ℝ) * K ≤ L^B * K := mul_le_mul_of_nonneg_right hQL hK0
+        have h5 : (Q:ℝ) * K * (X:ℝ) ≤ (L^B * K) * (X:ℝ) :=
+          mul_le_mul_of_nonneg_right h4 hX0
+        have h6 : (L^B * K) * (X:ℝ) ≤ (L^B * K) * localization N η :=
+          mul_le_mul_of_nonneg_left hXle (mul_nonneg hLK hK0)
+        linarith [h5, h6]
+      exact mul_le_mul_of_nonneg_right h3 hEdec0
+    have hsumle : 7*Real.sqrt (X:ℝ) + (Q:ℝ)*K*(X:ℝ)*Edec + (B*L/Real.log 2)*L ≤
+        7*Real.sqrt (localization N η) + L^B*K*localization N η*Edec +
+          (B*L/Real.log 2)*L := by linarith [h1, h2]
+    have hfac7 : (1:ℝ) + 2*π*L^(2*B) ≤ 7 * L^(2*B) := by
+      have hpos := Real.rpow_pos_of_pos hL0 (2*B)
+      have h2B1 : (1:ℝ) ≤ L ^ (2*B) := Real.one_le_rpow hL1 (by positivity)
+      have hpi : 2*Real.pi ≤ 6.3 := by linarith [Real.pi_lt_d2]
+      have h1 : 2 * Real.pi * L ^ (2*B) ≤ 6.3 * L ^ (2*B) :=
+        mul_le_mul_of_nonneg_right hpi hpos.le
+      have h2B2 : (2:ℝ) ≤ L ^ (2*B) := by
+        have h4 : L ^ (1:ℝ) ≤ L ^ (2*B) := Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+        have h5 : L ^ (1:ℝ) = L := Real.rpow_one L
+        rw [h5] at h4
+        linarith [h4, hL100]
+      have h7 : (1:ℝ) ≤ 0.7 * L ^ (2*B) := by linarith [h2B2]
+      linarith [h1, h7]
+    calc Ebig = (7*Real.sqrt (X:ℝ) + (Q:ℝ)*K*(X:ℝ)*Edec + (B*L/Real.log 2)*L) *
+          (1 + 2*π*L^(2*B)) := rfl
+      _ ≤ (7*Real.sqrt (localization N η) + L^B*K*localization N η*Edec +
+            (B*L/Real.log 2)*L) * (7 * L^(2*B)) :=
+          mul_le_mul hsumle hfac7 (by positivity) hA'0'
+      _ = 7 * L ^ (2*B) * (7*Real.sqrt (localization N η) +
+            L^B * K * localization N η * Edec + (B*L/Real.log 2)*L) := by ring
+  have hA1 : L ^ (5*B+1) = L ^ (3*B+1) * L ^ (2*B) := by
+    rw [← Real.rpow_add hL0]; congr 1; ring
+  have hA2 : L ^ (6*B+1) = L ^ (5*B+1) * L^B := by
+    rw [← Real.rpow_add hL0]; congr 1; ring
+  have hA3 : L ^ (5*B+3) = L ^ (5*B+1) * L * L := by
+    have h2 : L ^ (5*B+3) = L ^ (5*B+1) * L ^ (2:ℝ) := by
+      rw [← Real.rpow_add hL0]; congr 1; ring
+    have h3 : L ^ (2:ℝ) = L * L := by
+      rw [show (2:ℝ) = ((2:ℕ):ℝ) from rfl, Real.rpow_natCast]; ring
+    rw [h2, h3]
+    ring
+  have hconst : ∀ X : ℝ, 8 * L ^ (3*B+1) * (7 * L ^ (2*B) * X) =
+      56 * L ^ (5*B+1) * X := by
+    intro X
+    rw [hA1]
+    ring
+  have hmb : Mbig ≤ 392 * L ^ (5*B+1) * Real.sqrt (localization N η) +
+      56 * L ^ (6*B+1) * K * localization N η * Edec +
+        56 * (B / Real.log 2) * L ^ (5*B+3) := by
+    have hstep : 8 * L ^ (3*B+1) * Ebig ≤
+        8 * L ^ (3*B+1) * (7 * L ^ (2*B) * (7*Real.sqrt (localization N η) +
+            L^B * K * localization N η * Edec + (B*L/Real.log 2)*L)) :=
+      mul_le_mul_of_nonneg_left hA' (by positivity)
+    rw [hconst] at hstep
+    refine hstep.trans (le_of_eq ?_)
+    rw [hA2, hA3]
+    ring
+  have hM : Mbig ≤ localization N η * L ^ (-(A/2)) := by
+    have hsum3 : 392 * L ^ (5*B+1) * Real.sqrt (localization N η) +
+        56 * L ^ (6*B+1) * K * localization N η * Edec +
+          56 * (B / Real.log 2) * L ^ (5*B+3) ≤
+        (1/3) * (localization N η * L ^ (-(A/2))) +
+          (1/3) * (localization N η * L ^ (-(A/2))) +
+            (1/3) * (localization N η * L ^ (-(A/2))) := by linarith [jt1, jt2, jt3]
+    calc Mbig ≤ _ := hmb
+      _ ≤ _ := hsum3
+      _ = localization N η * L ^ (-(A/2)) := by ring
+  -- the window is a short interval of even integers
+  have hcard : ((window N η).card : ℝ) ≤ 2 * windowLength N η := by
+    unfold window
+    have h1 : (((Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊).filter Even).card : ℝ) ≤
+        ((Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊).card : ℝ) := by
+      exact_mod_cast Finset.card_filter_le (Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊) Even
+    have h2 : ((Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊).card : ℝ) ≤ windowLength N η + 1 := by
+      rw [Nat.card_Ioc]
+      have hle : ⌊N⌋₊ ≤ ⌊N + windowLength N η⌋₊ := Nat.floor_mono (by linarith [hHpos.le])
+      rw [Nat.cast_sub hle]
+      have hu : ((⌊N + windowLength N η⌋₊ : ℝ)) ≤ N + windowLength N η :=
+        Nat.floor_le (by linarith [hHpos.le])
+      have hl : N < (⌊N⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one N
+      linarith
+    linarith
+  -- assemble
+  have hsumstep : ∑ m ∈ window N η,
+      ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
+        (fun q a t => firstRemainder N (localization N η) q a t *
+          secondRemainder (localization N η) q a t)‖ ^ 2 ≤ ((window N η).card : ℝ) * Mbig ^ 2 := by
+    have h1 : ∀ m ∈ window N η,
+        ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
+          (fun q a t => firstRemainder N (localization N η) q a t *
+            secondRemainder (localization N η) q a t)‖ ^ 2 ≤ Mbig ^ 2 := by
+      intro m _
+      have h2 := htot m
+      have h3 : (0:ℝ) ≤ ‖rationalIntegral N (localization N η) (windowLength N η)
+          (arcExponent η A) m
+          (fun q a t => firstRemainder N (localization N η) q a t *
+            secondRemainder (localization N η) q a t)‖ := norm_nonneg _
+      exact pow_le_pow_left₀ h3 h2 2
+    calc ∑ m ∈ window N η,
+        ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
+          (fun q a t => firstRemainder N (localization N η) q a t *
+            secondRemainder (localization N η) q a t)‖ ^ 2
+        ≤ ∑ _m ∈ window N η, Mbig ^ 2 := Finset.sum_le_sum h1
+      _ = ((window N η).card : ℝ) * Mbig ^ 2 := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+  calc ∑ m ∈ window N η,
+      ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
+        (fun q a t => firstRemainder N (localization N η) q a t *
+          secondRemainder (localization N η) q a t)‖ ^ 2
+      ≤ ((window N η).card : ℝ) * Mbig ^ 2 := hsumstep
+    _ ≤ (2 * windowLength N η) * Mbig ^ 2 :=
+        mul_le_mul_of_nonneg_right hcard (sq_nonneg Mbig)
+    _ ≤ (2 * windowLength N η) * (localization N η * L ^ (-(A/2))) ^ 2 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hMbg0 hM 2) (by positivity)
+    _ = 2 * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by
+        have h1 : (L ^ (-(A/2))) ^ 2 = L ^ (-A) := by
+          rw [sq, ← Real.rpow_add hL0]; congr 1; ring
+        have h3 : L ^ (-A) = (Real.log N ^ A)⁻¹ := by
+          rw [show L = Real.log N from rfl, Real.rpow_neg (Real.log_nonneg hNge1)]
+        rw [mul_pow, h1, h3, div_eq_mul_inv]
+        ring
+
+
 
 /-- Elementary inequality for three complex numbers. -/
 private lemma norm_add3_sq (x y z : ℂ) :
