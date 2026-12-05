@@ -4,6 +4,7 @@ BJS arXiv 2207.09452 Section 2.4, current version pp. 10 and 14.
 https://arxiv.org/abs/2207.09452v6 -/
 import LeanLab.BS2022GRH.DecompC169d
 import LeanLab.BS2022GRH.Envelope327
+import LeanLab.BS2022GRH.Delay327a
 
 namespace LeanLab.BS2022GRH.Decomp327a
 open Real Finset Classical ChenThresholdGRH Decomp148f DecompC169d
@@ -121,7 +122,8 @@ theorem delay_partial_sums (s : ℝ) (N : ℕ) :
     (2 ≤ s → s ≤ 4 →
       (∑ n ∈ range N, if 0 < n ∧ n % 2 = 0 then delayTerm n s else 0) ≤
         1 - 2 * exp eulerMascheroniConstant * log (s - 1) / s) := by
-  sorry
+  exact Delay327a.delay_partial_sums_of_rec delayTerm
+    (fun _ => rfl) (fun _ => rfl) (fun _ _ => rfl) s N
 
 /-! ## The descending list of a prime set -/
 
