@@ -10,6 +10,7 @@ the truncated Perron formula with an optimally chosen twist.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Lemma33MeanSquare1123
+import LeanLab.KumchevLiu2007.PerronUniform628
 
 namespace LeanLab.KumchevLiu2007.DecompF6211
 
@@ -83,7 +84,10 @@ theorem large_case_F6211 : ∃ C : ℝ, 0 ≤ C ∧ ∀ (X : ℝ) (M K : ℕ) (a
       ∑ i ∈ s, w i * ‖bilinB a b (F i) M K‖ ^ 2 ≤
         (C * Real.log (2 * M * K * X)) ^ 2 * ∑ i ∈ s, w i * ‖bilinFull a' b' (F i) M K‖ ^ 2 +
           (∑ i ∈ s, w i) * ((X * M * K)⁻¹) ^ 2 := by
-  sorry
+  obtain ⟨C, hC0, hC⟩ := LeanLab.KumchevLiu2007.BlockSplit628.lemma33_mean_square_clean
+  refine ⟨C, hC0, ?_⟩
+  intro X M K a b s w F hX hF hM hK ha hb hw hBig
+  exact hC X M K a b s w F hX hF hM hK ha hb hw
 
 /-- Assembly of the SPLIT: `lemma33_mean_square` from the two case leaves.
 The small case gives C = 1; the large case gives some C ≥ 0. Take the maximum
