@@ -267,6 +267,249 @@ private theorem s145e_minFac_mul {q r : ℕ} (hq : q.Prime) (hr : 2 ≤ r) (hqr 
 
 /-! CNTHELP-END -/
 
+/-! ### The first Buchstab step for the least prime recursion
+
+The counting leaf is the count of `p one` rough composites in the window. The exact
+combinatorial content of the recursion is the identity proved here: such a composite
+`m` is `q * r` with `q` its least prime factor and `r` a `q` rough integer at least
+two, and the map `m` to `(q, r)` is a bijection. The right hand side is again the
+count of a rough window, at modulus `d * q`, so the identity can be iterated; it is
+stated in generic form so that it applies at every level. -/
+
+/-- The first Buchstab step in generic form: the composite integers with least
+prime factor at least `p1` in a window are the disjoint union, over the primes `q`
+from `p1` up, of the `q` rough integers `r` at least two whose multiple `q * r`
+falls in the window. -/
+private theorem s145e_leastPrime_step_generic {d u v a b : ℝ} (hd : 0 < d) (hu : 0 < u)
+    (hv : 0 ≤ v) {p1 : ℕ} (hp1 : p1.Prime) :
+    ((((ints u v).filter (fun m : ℕ => ¬ m.Prime ∧ p1 ≤ m.minFac ∧
+        a < d * m ∧ d * m < b)).card) : ℝ) =
+      ∑ q ∈ (Finset.range (⌊v⌋₊ + 1)).filter (fun q : ℕ => q.Prime ∧ p1 ≤ q),
+        ((((ints (u / q) (v / q)).filter (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧
+          a < (d * q) * r ∧ (d * q) * r < b)).card) : ℝ) := by
+  classical
+  have hvq : ∀ q : ℕ, 0 ≤ v / q := fun q => div_nonneg hv (Nat.cast_nonneg q)
+  set S : Finset ℕ := (ints u v).filter (fun m : ℕ => ¬ m.Prime ∧ p1 ≤ m.minFac ∧
+    a < d * m ∧ d * m < b) with hS
+  set T : ℕ → Finset ℕ := fun q : ℕ => (ints (u / q) (v / q)).filter (fun r : ℕ => 2 ≤ r ∧
+    q ≤ r.minFac ∧ a < (d * q) * r ∧ (d * q) * r < b) with hT
+  set Q : Finset ℕ := (Finset.range (⌊v⌋₊ + 1)).filter (fun q : ℕ => q.Prime ∧ p1 ≤ q) with hQ
+  have hTq : ∀ q : ℕ, T q = (ints (u / q) (v / q)).filter (fun r : ℕ => 2 ≤ r ∧
+      q ≤ r.minFac ∧ a < (d * q) * r ∧ (d * q) * r < b) := fun q => by rw [hT]
+  have hmem : ∀ m : ℕ, m ∈ S ↔ m ∈ ints u v ∧ ¬ m.Prime ∧ p1 ≤ m.minFac ∧
+      a < d * m ∧ d * m < b := by
+    intro m; rw [hS, mem_filter]
+  have hmin : ∀ m ∈ S, m.minFac ∈ Q := by
+    intro m hm
+    obtain ⟨hmints, hnp, hle, -, -⟩ := (hmem m).mp hm
+    obtain ⟨hum, hmv⟩ := (s145r_mem_ints hv m).mp hmints
+    have h2 : 2 ≤ m.minFac := le_trans hp1.two_le hle
+    have hm1 : m ≠ 1 := by rintro rfl; rw [Nat.minFac_one] at h2; omega
+    have hmpos : (0 : ℝ) < (m : ℝ) := lt_of_lt_of_le hu hum
+    have hm0 : 0 < m := by exact_mod_cast hmpos
+    have : (m.minFac : ℝ) ≤ v :=
+      le_trans (by exact_mod_cast Nat.minFac_le hm0) hmv
+    rw [hQ, mem_filter, mem_range]
+    exact ⟨Nat.lt_succ_of_le (Nat.le_floor this), Nat.minFac_prime hm1, hle⟩
+  have hone : ∀ m ∈ S, (1 : ℝ) = ∑ q ∈ Q, (if m.minFac = q then (1 : ℝ) else 0) := by
+    intro m hm
+    have hQm := hmin m hm
+    rw [Finset.sum_eq_single m.minFac]
+    · simp
+    · intro q _ hne
+      exact if_neg (fun h => hne h.symm)
+    · intro hnot
+      exact absurd hQm hnot
+  have hfiber : ∀ q ∈ Q, (((S.filter (fun m : ℕ => m.minFac = q)).card) : ℝ) = ((T q).card : ℝ) := by
+    intro q hq
+    rw [hQ, mem_filter] at hq
+    obtain ⟨-, hp1q⟩ := hq
+    have hqP : q.Prime := hp1q.1
+    have hp1q' : p1 ≤ q := hp1q.2
+    have hq2 : 2 ≤ q := hqP.two_le
+    have hq0 : 0 < q := hqP.pos
+    have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq0
+    have hdiv : ∀ m : ℕ, m.minFac = q → q * (m / q) = m := by
+      intro m hqme
+      exact Nat.mul_div_cancel' (by rw [← hqme]; exact Nat.minFac_dvd m)
+    have hcast : ∀ m : ℕ, m.minFac = q → ((m / q : ℕ) : ℝ) = (m : ℝ) / (q : ℝ) := by
+      intro m hqme
+      have h2 : ((q * (m / q) : ℕ) : ℝ) = (q : ℝ) * ((m / q : ℕ) : ℝ) := by push_cast; ring
+      rw [hdiv m hqme] at h2
+      rw [h2]
+      field_simp
+    congr 1
+    refine Finset.card_bij (fun m _ => m / q) ?_ ?_ ?_
+    · intro m hm
+      obtain ⟨hmS, hmq⟩ := mem_filter.mp hm
+      obtain ⟨hmints, hnp, hle, ha, hb⟩ := (hmem m).mp hmS
+      obtain ⟨hum, hmv⟩ := (s145r_mem_ints hv m).mp hmints
+      have hdvd : q ∣ m := by rw [← hmq]; exact Nat.minFac_dvd m
+      have hmul : q * (m / q) = m := Nat.mul_div_cancel' hdvd
+      have hcancel : ((m / q : ℕ) : ℝ) = (m : ℝ) / (q : ℝ) := hcast m hmq
+      have hm0 : 0 < m := by
+        have : (0 : ℝ) < (m : ℝ) := lt_of_lt_of_le hu hum
+        exact_mod_cast this
+      have hmq0 : 0 < m / q := Nat.div_pos (Nat.le_of_dvd hm0 hdvd) hq0
+      have hmq2 : 2 ≤ m / q := by
+        have hmq1 : m / q ≠ 1 := by
+          intro h1
+          have hmq1' : m = q := by rw [← hmul, h1, mul_one]
+          exact hnp (hmq1' ▸ hqP)
+        omega
+      have hrough : q ≤ (m / q).minFac := by
+        have hmq1 : m / q ≠ 1 := by omega
+        have hp : (m / q).minFac.Prime := Nat.minFac_prime hmq1
+        have hstep : m / q ∣ m := ⟨q, by rw [mul_comm]; exact hmul.symm⟩
+        have hdvd2 : (m / q).minFac ∣ m := (Nat.minFac_dvd (m / q)).trans hstep
+        have h2 := Nat.minFac_le_of_dvd hp.two_le hdvd2
+        rw [hmq] at h2
+        exact h2
+      have hbounds : d * (q:ℝ) * ((m / q : ℕ) : ℝ) = d * (m : ℝ) := by
+        rw [hcancel]; field_simp
+      rw [hTq, mem_filter]
+      refine ⟨?_, hmq2, hrough, ?_, ?_⟩
+      · exact (s145r_mem_ints (hvq q) (m / q)).mpr
+          ⟨by rw [hcancel]; exact div_le_div_of_nonneg_right hum hqR.le,
+           by rw [hcancel]; exact div_le_div_of_nonneg_right hmv hqR.le⟩
+      · rw [hbounds]; exact ha
+      · rw [hbounds]; exact hb
+    · intro m₁ hm₁ m₂ hm₂ heq
+      have h1 := hdiv m₁ (mem_filter.mp hm₁).2
+      have h2 := hdiv m₂ (mem_filter.mp hm₂).2
+      rw [← h1, ← h2, heq]
+    · intro r hr
+      obtain ⟨hrints, hr2, hrq, ha, hb⟩ := by
+        rw [hTq, mem_filter] at hr
+        exact hr
+      obtain ⟨hur, hrv⟩ := (s145r_mem_ints (hvq q) r).mp hrints
+      have hur' : u ≤ ((q * r : ℕ) : ℝ) := by
+        rw [div_le_iff₀ hqR] at hur
+        rw [Nat.cast_mul]
+        linarith
+      have hrv' : ((q * r : ℕ) : ℝ) ≤ v := by
+        rw [le_div_iff₀ hqR] at hrv
+        rw [Nat.cast_mul]
+        linarith
+      have hminq : (q * r).minFac = q := s145e_minFac_mul hqP hr2 hrq
+      have hnp : ¬ (q * r).Prime := by
+        intro hp
+        have hdvd : q ∣ q * r := dvd_mul_right q r
+        have hqeq : q * r = q := (hp.dvd_iff_eq (by omega : q ≠ 1)).mp hdvd
+        have hr1 : r = 1 := by
+          have h2 : q * r = q * 1 := by rw [mul_one]; exact hqeq
+          exact Nat.eq_of_mul_eq_mul_left hq0 h2
+        omega
+      have hcast2 : ((q * r : ℕ) : ℝ) = (q : ℝ) * (r : ℝ) := by push_cast; ring
+      refine ⟨q * r, ?_, ?_⟩
+      · rw [mem_filter]
+        refine ⟨?_, hminq⟩
+        rw [hmem]
+        refine ⟨(s145r_mem_ints hv (q * r)).mpr ⟨hur', hrv'⟩, hnp, ?_, ?_, ?_⟩
+        · rw [hminq]; exact hp1q'
+        · rw [hcast2]; ring_nf; exact ha
+        · rw [hcast2]; ring_nf; exact hb
+      · exact Nat.mul_div_cancel_left r hq0
+  calc (((S.card : ℝ)))
+      = ∑ m ∈ S, (1 : ℝ) := by rw [Finset.card_eq_sum_ones, Nat.cast_sum]; simp
+    _ = ∑ m ∈ S, ∑ q ∈ Q, (if m.minFac = q then (1 : ℝ) else 0) :=
+        Finset.sum_congr rfl (fun m hm => hone m hm)
+    _ = ∑ q ∈ Q, ∑ m ∈ S, (if m.minFac = q then (1 : ℝ) else 0) := Finset.sum_comm
+    _ = ∑ q ∈ Q, (((S.filter (fun m : ℕ => m.minFac = q)).card) : ℝ) := by
+        refine Finset.sum_congr rfl (fun q _ => ?_)
+        have h1 : ((S.filter (fun m : ℕ => m.minFac = q)).card : ℝ)
+            = ∑ m ∈ S, ((if m.minFac = q then 1 else 0 : ℕ) : ℝ) := by
+          rw [← Nat.cast_sum, ← Finset.card_filter]
+        rw [h1]
+        refine Finset.sum_congr rfl (fun m _ => ?_)
+        split_ifs <;> simp
+    _ = ∑ q ∈ Q, ((T q).card : ℝ) := Finset.sum_congr rfl hfiber
+
+/-- The least prime recursion on the counted window itself: the left side of
+`s145e_leastPrime_count` is, exactly, the sum over the least prime `q` of the
+`q` rough count at modulus `d * q` in the rescaled window. Iterating this identity
+at most nine times, since every prime factor exceeds `x` to the one tenth, leaves
+only prime counts, which the short interval hypothesis supplies. -/
+private theorem s145e_leastPrime_recursion {x : ℝ} (hx : 1 < x) {p : ℕ × ℕ × ℕ}
+    (hp : p ∈ primeTriples x) (a b : ℝ) :
+    (∑ n ∈ ints x (x + Task379.referenceLength x),
+        if tripleProduct p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+          (if (n / tripleProduct p).Prime then 0 else
+            if (p.1 : ℝ) ≤ ((n / tripleProduct p).minFac : ℝ) then
+              Task361.roughIndicator ((n / tripleProduct p) / (n / tripleProduct p).minFac)
+                ((n / tripleProduct p).minFac) else 0) else 0) =
+      ∑ q ∈ (Finset.range (⌊(x + Task379.referenceLength x) /
+            (tripleProduct p : ℝ)⌋₊ + 1)).filter (fun q : ℕ => q.Prime ∧ p.1 ≤ q),
+          ((((ints (x / ((tripleProduct p : ℝ) * q))
+            ((x + Task379.referenceLength x) / ((tripleProduct p : ℝ) * q))).filter
+            (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧
+              a < ((tripleProduct p : ℝ) * q) * r ∧
+              ((tripleProduct p : ℝ) * q) * r < b)).card) : ℝ) := by
+  classical
+  have hd : (0 : ℝ) < (tripleProduct p : ℝ) := by exact_mod_cast tripleProduct_pos hp
+  have hx0 : 0 < x := by linarith
+  have hu : 0 < x / (tripleProduct p : ℝ) := div_pos hx0 hd
+  have hv : 0 ≤ (x + Task379.referenceLength x) / (tripleProduct p : ℝ) := by
+    have : 0 ≤ Task379.referenceLength x := by unfold Task379.referenceLength; positivity
+    positivity
+  have hp1 : p.1.Prime := (mem_filter.mp hp).2.1
+  rw [s145e_leaf_count hx hp a b]
+  have h := s145e_leastPrime_step_generic (d := (tripleProduct p : ℝ))
+    (u := x / (tripleProduct p : ℝ))
+    (v := (x + Task379.referenceLength x) / (tripleProduct p : ℝ)) (a := a) (b := b)
+    hd hu hv hp1
+  simpa only [div_div] using h
+
+/-- The least prime factor of a prime is itself, so the rough test at a prime level
+is the size test. -/
+private theorem s145e_minFac_prime {q : ℕ} (hq : q.Prime) : q.minFac = q := by
+  have hq1 : q ≠ 1 := hq.ne_one
+  have hp : q.minFac.Prime := Nat.minFac_prime hq1
+  refine le_antisymm (Nat.minFac_le_of_dvd hq.two_le (dvd_refl q)) ?_
+  exact (hq.dvd_iff_eq hp.ne_one).mp (Nat.minFac_dvd q) |> le_of_eq
+
+/-- The induction step of the recursion: the rough integers at least two in a
+window are the primes at least `q` plus the composite ones least prime factor at
+least `q`, and the latter are the sum over `q'` of the `q'` rough windows. -/
+private theorem s145e_rough_split {D u v a b : ℝ} (hD : 0 < D) (hu : 0 < u) (hv : 0 ≤ v)
+    {q : ℕ} (hq : q.Prime) :
+    ((((ints u v).filter (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧
+        a < D * r ∧ D * r < b)).card) : ℝ) =
+      ((((ints u v).filter (fun r : ℕ => r.Prime ∧ q ≤ r ∧
+        a < D * r ∧ D * r < b)).card) : ℝ) +
+      ∑ q' ∈ (Finset.range (⌊v⌋₊ + 1)).filter (fun q' : ℕ => q'.Prime ∧ q ≤ q'),
+        ((((ints (u / q') (v / q')).filter (fun r : ℕ => 2 ≤ r ∧ q' ≤ r.minFac ∧
+          a < (D * q') * r ∧ (D * q') * r < b)).card) : ℝ) := by
+  classical
+  have hstep := s145e_leastPrime_step_generic (d := D) (u := u) (v := v) (a := a) (b := b) hD hu hv hq
+  have hq2 : 2 ≤ q := hq.two_le
+  have hsplit : (ints u v).filter (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < D * r ∧ D * r < b)
+      = ((ints u v).filter (fun r : ℕ => r.Prime ∧ q ≤ r ∧ a < D * r ∧ D * r < b)) ∪
+        ((ints u v).filter (fun r : ℕ => ¬ r.Prime ∧ q ≤ r.minFac ∧
+          a < D * r ∧ D * r < b)) := by
+    ext r
+    simp only [mem_filter, mem_union]
+    constructor
+    · rintro ⟨hr, h2, hqr, ha, hb⟩
+      by_cases hp : r.Prime
+      · exact Or.inl ⟨hr, hp, le_trans hqr (Nat.minFac_le (by omega)), ha, hb⟩
+      · exact Or.inr ⟨hr, hp, hqr, ha, hb⟩
+    · rintro (⟨hr, hp, hqr, ha, hb⟩ | ⟨hr, hnp, hqr, ha, hb⟩)
+      · exact ⟨hr, hp.two_le, by rw [s145e_minFac_prime hp]; exact hqr, ha, hb⟩
+      · have hr0 : 0 < r := by
+          have h1 : (0 : ℝ) < (r : ℝ) := lt_of_lt_of_le hu ((s145r_mem_ints hv r).mp hr).1
+          exact_mod_cast h1
+        have hne1 : r ≠ 1 := by
+          intro h1; rw [h1, Nat.minFac_one] at hqr; omega
+        exact ⟨hr, by omega, hqr, ha, hb⟩
+  have hdisj : Disjoint ((ints u v).filter (fun r : ℕ => r.Prime ∧ q ≤ r ∧
+        a < D * r ∧ D * r < b))
+      ((ints u v).filter (fun r : ℕ => ¬ r.Prime ∧ q ≤ r.minFac ∧
+        a < D * r ∧ D * r < b)) := by
+    rw [Finset.disjoint_left]
+    intro r hr hr'
+    exact (mem_filter.mp hr').2.1 (mem_filter.mp hr).2.1
+  rw [hsplit, Finset.card_union_of_disjoint hdisj, Nat.cast_add, hstep]
 
 
 
@@ -276,23 +519,9 @@ private theorem s145e_minFac_mul {q r : ℕ} (hq : q.Prime) (hr : 2 ≤ r) (hqr 
 
 
 
-/-- LEAF: MMS page 11 bottom display, after the proved least prime identity:
-for each least prime q at least p one of m equal to n over d, the count of m
-over q rough at q at modulus d q, at most x to the nine tenths, from the
-hypothesis by a bounded depth recursion, summed over q; q squared above x over
-d and prime powers are negligible. Class HARD. -/
-theorem s145e_leastPrime_count (hPNT : s145r_PNTHyp) :
-    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ p ∈ primeTriples x,
-      ∀ a b : ℝ, x ≤ a → a ≤ b → b ≤ x + Task379.referenceLength x →
-      |Real.log x * (∑ n ∈ ints x (x + Task379.referenceLength x),
-          if tripleProduct p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
-            (if (n / tripleProduct p).Prime then 0 else
-              if (p.1 : ℝ) ≤ ((n / tripleProduct p).minFac : ℝ) then
-                Task361.roughIndicator (n / tripleProduct p / (n / tripleProduct p).minFac)
-                  (n / tripleProduct p).minFac else 0) else 0) -
-          (b - a) * s145e_leastPrimeMain x p| ≤
-        ε * Task379.referenceLength x / tripleProduct p := by
-  sorry
+
+
+
 
 /-! ### Helpers for the Buchstab prime sum leaf
 
@@ -1258,6 +1487,1754 @@ theorem s145e_buchstab_prime_sum :
       ring
     rw [hL0, hC0]
     simpa using div_nonneg hε.le hdR.le
+
+/-- The prime part of a level. From the cited short interval prime number theorem
+at modulus `D`, the number of primes of the rescaled window above the level `z`,
+multiplied by `log x`, is the prime density `log x` over `D log (x / D)` of the
+level model, uniformly in the modulus and in the level, provided the level
+satisfies `D z squared` at most the window top. -/
+private theorem s145e_level_prime (hPNT : s145r_PNTHyp) :
+    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ (D z : ℕ), 1 ≤ D →
+      (D : ℝ) ≤ x ^ (9 / 10 : ℝ) → z.Prime →
+      (D : ℝ) * z * z ≤ x + Task379.referenceLength x →
+      ∀ a b : ℝ, x ≤ a → a ≤ b → b ≤ x + Task379.referenceLength x →
+      |Real.log x * ((((ints (x / (D : ℝ))
+            ((x + Task379.referenceLength x) / (D : ℝ))).filter
+          (fun r : ℕ => r.Prime ∧ z ≤ r ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ)) -
+        (b - a) * (Real.log x / ((D : ℝ) * Real.log (x / (D : ℝ))))| ≤
+        ε * Task379.referenceLength x / (D : ℝ) := by
+  intro ε hε
+  have hε20 : 0 < ε / 20 := by linarith
+  obtain ⟨X, hX⟩ := hPNT (ε / 20) hε20
+  refine ⟨max X 4, fun x hx D z hD hDx hz hDzz a b ha hab hb => ?_⟩
+  have hx4 : (4 : ℝ) ≤ x := le_trans (le_max_right X 4) hx
+  have hx1 : 1 < x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hlx : 0 < Real.log x := Real.log_pos hx1
+  have hXx : X ≤ x := (le_max_left X 4).trans hx
+  have hDpos : 0 < D := hD
+  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hz0 : (0 : ℝ) < (z : ℝ) := by exact_mod_cast hz.pos
+  have hz2 : 2 ≤ z := hz.two_le
+  have hL0 : 0 ≤ Task379.referenceLength x := by
+    unfold Task379.referenceLength; positivity
+  have hLx : Task379.referenceLength x ≤ x := by
+    unfold Task379.referenceLength
+    have h : Real.exp (-Real.sqrt (Real.log x)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by linarith [Real.sqrt_nonneg (Real.log x)])
+    calc x * Real.exp (-Real.sqrt (Real.log x)) ≤ x * 1 :=
+          mul_le_mul_of_nonneg_left h hx0.le
+      _ = x := by ring
+  have hDz : (D : ℝ) * z ≤ a := by
+    have hz2R : (2 : ℝ) ≤ (z : ℝ) := by exact_mod_cast hz2
+    have h1 : (D : ℝ) * z * z ≤ 2 * x := by linarith
+    have h2 : (D : ℝ) * z ≤ 2 * x / z := by
+      rw [le_div_iff₀ hz0]; linarith
+    have h3 : 2 * x / z ≤ x := by
+      rw [div_le_iff₀ hz0]; nlinarith
+    linarith
+  have hfilt : (ints (x / (D : ℝ)) ((x + Task379.referenceLength x) / (D : ℝ))).filter
+        (fun r : ℕ => r.Prime ∧ z ≤ r ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b)
+      = (ints (x / (D : ℝ)) ((x + Task379.referenceLength x) / (D : ℝ))).filter
+        (fun r : ℕ => r.Prime ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b) := by
+    apply Finset.filter_congr
+    intro r _
+    constructor
+    · intro h; exact ⟨h.1, h.2.2.1, h.2.2.2⟩
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨h1, ?_, h2, h3⟩
+      by_contra hlt
+      push_neg at hlt
+      have hzr : (r : ℝ) < (z : ℝ) := by exact_mod_cast hlt
+      have : (D : ℝ) * r < (D : ℝ) * z := by nlinarith
+      linarith
+  rw [hfilt]
+  have hN := hX x hXx D hD hDx a b ha hab hb
+  set N : ℝ := (((ints (x / (D : ℝ))
+      ((x + Task379.referenceLength x) / (D : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ) with hNdef
+  have hlD : Real.log (D : ℝ) ≤ 9 / 10 * Real.log x := by
+    rw [Real.rpow_def_of_pos hx0] at hDx
+    have h := Real.log_le_log hDR hDx
+    rw [Real.log_exp, mul_comm] at h
+    exact h
+  have hlq : Real.log x / 10 ≤ Real.log (x / (D : ℝ)) := by
+    rw [Real.log_div hx0.ne' hDR.ne']; linarith
+  have hlq0 : 0 < Real.log (x / (D : ℝ)) := by linarith
+  set r := Real.log x / Real.log (x / (D : ℝ)) with hr
+  have hr0 : 0 ≤ r := by positivity
+  have hr10 : r ≤ 10 := by
+    rw [hr, div_le_iff₀ hlq0]; linarith
+  have heq : Real.log x * N - (b - a) * (Real.log x / ((D : ℝ) * Real.log (x / (D : ℝ)))) =
+      r * (Real.log (x / (D : ℝ)) * N - (b - a) / (D : ℝ)) := by
+    rw [hr]; field_simp
+  rw [heq, abs_mul, abs_of_nonneg hr0]
+  calc r * |Real.log (x / (D : ℝ)) * N - (b - a) / (D : ℝ)|
+      ≤ 10 * (ε / 20 * Task379.referenceLength x / (D : ℝ)) :=
+        mul_le_mul hr10 hN (abs_nonneg _) (by norm_num)
+    _ ≤ ε * Task379.referenceLength x / (D : ℝ) := by
+        have h1 : 0 < Task379.referenceLength x / (D : ℝ) := by
+          apply div_pos _ hDR
+          unfold Task379.referenceLength; positivity
+        have e1 : 10 * (ε / 20 * Task379.referenceLength x / (D : ℝ)) =
+            ε / 2 * (Task379.referenceLength x / (D : ℝ)) := by ring
+        have e2 : ε / 2 * (Task379.referenceLength x / (D : ℝ)) ≤
+            ε * (Task379.referenceLength x / (D : ℝ)) := by
+          apply mul_le_mul_of_nonneg_right _ h1.le
+          linarith
+        have e3 : ε * (Task379.referenceLength x / (D : ℝ)) =
+            ε * Task379.referenceLength x / (D : ℝ) := by ring
+        rw [e1]
+        linarith [e2, e3.le, e3.ge]
+
+/-- The prime mass of an exponent window: the sum of the reciprocals of the primes
+between `y` and `W` is at most seventeen as long as `log y` is at least a tenth of
+`log x` and `log W` at most `log x`. Partial summation on the Mertens block bound
+`s145e_block_error`. This is the convergence factor of the bounded depth recursion:
+the weight `17` per level dominates `sum 1 / q` over the primes of the level. -/
+private theorem s145e_prime_mass {x : ℝ} {y W : ℕ} (hx : 23 ≤ Real.log x) (hyW : y ≤ W)
+    (hly : Real.log x / 10 ≤ Real.log y) (hlW : Real.log W ≤ Real.log x) :
+    (∑ p ∈ (Ioc y W).filter Nat.Prime, 1 / (p : ℝ)) ≤ 17 := by
+  have hly0 : 0 < Real.log y := by linarith
+  have hy1 : 1 ≤ y := by
+    rcases Nat.eq_zero_or_pos y with h | h
+    · rw [h, Nat.cast_zero, Real.log_zero] at hly0
+      exact absurd hly0 (lt_irrefl 0)
+    · exact h
+  have hblock := s145e_block_error y W hy1 hyW
+  have hmono : ∀ p ∈ (Ioc y W).filter Nat.Prime,
+      1 / (p : ℝ) ≤ (Real.log p / p) / Real.log y := by
+    intro p hp
+    obtain ⟨hI, hpr⟩ := mem_filter.mp hp
+    obtain ⟨hp1, hp2⟩ := mem_Ioc.mp hI
+    have hpy : (y : ℝ) ≤ (p : ℝ) := by
+      have : y ≤ p := le_of_lt hp1
+      exact_mod_cast this
+    have hp0 : (0 : ℝ) < (p : ℝ) := by
+      have : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (by omega : 1 ≤ p)
+      linarith
+    have hlp : Real.log y ≤ Real.log p := Real.log_le_log (by positivity) hpy
+    have hstep : (1 : ℝ) / (p : ℝ) = (1 / Real.log y) * (Real.log y / (p : ℝ)) := by
+      field_simp
+    rw [hstep]
+    have hmono2 : Real.log y / (p : ℝ) ≤ Real.log p / (p : ℝ) :=
+      div_le_div_of_nonneg_right hlp hp0.le
+    calc (1 / Real.log y) * (Real.log y / (p : ℝ))
+        ≤ (1 / Real.log y) * (Real.log p / (p : ℝ)) :=
+          mul_le_mul_of_nonneg_left hmono2 (by positivity)
+      _ = (Real.log p / p) / Real.log y := by ring
+  refine (Finset.sum_le_sum hmono).trans ?_
+  rw [← Finset.sum_div]
+  have hupper : (∑ p ∈ (Ioc y W).filter Nat.Prime, Real.log p / p) ≤
+      Real.log W - Real.log y + 14 := by
+    have := (abs_le.mp hblock).2
+    linarith
+  have hdiv : (∑ p ∈ (Ioc y W).filter Nat.Prime, Real.log p / p) / Real.log y ≤
+      (Real.log W - Real.log y + 14) / Real.log y :=
+    div_le_div_of_nonneg_right hupper hly0.le
+  refine hdiv.trans ?_
+  rw [div_le_iff₀ hly0]
+  nlinarith [hly, hlW, hx]
+
+/-- No composite cofactor above the level model's range. If the window top is at most
+`D q q`, a composite `r` whose least prime factor is at least `q` is at least `q q`
+(the cofactor of its least prime factor is at least that prime factor again), so it
+cannot satisfy `D r < b`: the counted cofactors at such a level are primes. -/
+private theorem s145e_composite_free {D : ℝ} (hD : 0 < D) {q : ℕ} (hq : 2 ≤ q)
+    {u v a b : ℝ} (ha : 0 ≤ a) (hfree : b ≤ D * q * q) :
+    ((ints u v).filter (fun r : ℕ =>
+      ¬ r.Prime ∧ q ≤ r.minFac ∧ a < D * r ∧ D * r < b)).card = 0 := by
+  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  intro r hr
+  obtain ⟨-, hnp, hqr, hlt, hrb⟩ := mem_filter.mp hr
+  have hr0 : 0 < r := by
+    rcases Nat.eq_zero_or_pos r with h | h
+    · exfalso
+      rw [h, Nat.cast_zero, mul_zero] at hlt
+      linarith
+    · exact h
+  have hdvd : r.minFac ∣ r := Nat.minFac_dvd r
+  have hle : r.minFac ≤ r / r.minFac := Nat.minFac_le_div hr0 hnp
+  have hk : r.minFac * (r / r.minFac) = r := Nat.mul_div_cancel' hdvd
+  have hsq : q * q ≤ r := by
+    have h1 : r.minFac * r.minFac ≤ r.minFac * (r / r.minFac) := Nat.mul_le_mul_left _ hle
+    have h3 : q * q ≤ r.minFac * r.minFac := Nat.mul_le_mul hqr hqr
+    rw [hk] at h1
+    exact le_trans h3 h1
+  have hcast : ((q : ℝ) * q) ≤ (r : ℝ) := by exact_mod_cast hsq
+  have hposq : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
+  have hreal : D * q * q ≤ D * r := by nlinarith
+  linarith
+
+
+
+/-- The level model recursion. For a modulus `D` and a prime `z` above `x` to the
+one tenth, the discrete sum of the level model `M (D q) q` over the primes `q` from
+`z` up to the square root of `x` over `D` equals the level model `M D z` minus the
+prime density term, uniformly in `D` and in `z`. This is the Buchstab prime sum of
+the leaf `s145e_buchstab_prime_sum` at an arbitrary level of the bounded depth
+recursion which `s145e_leastPrime_count` unfolds. -/
+private theorem s145e_level_model :
+    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ (D z : ℕ),
+      1 ≤ D → z.Prime → x ^ (1 / 10 : ℝ) < z →
+      |(∑ q ∈ (range (⌊x⌋₊ + 1)).filter
+            (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x),
+          Real.log x / ((D : ℝ) * q * Real.log q) *
+            Task571.buchstabModel (Real.log (x / ((D : ℝ) * q)) / Real.log q)) -
+        (Real.log x / ((D : ℝ) * Real.log z) *
+            Task571.buchstabModel (Real.log (x / (D : ℝ)) / Real.log z)
+          - Real.log x / ((D : ℝ) * Real.log (x / (D : ℝ))))| ≤ ε / (D : ℝ) := by
+  classical
+  intro ε hε
+  have hε2 : 0 < ε / 2 := by linarith
+  set f : ℝ → ℝ → ℝ := fun t s => Task571.buchstabStage 8 (max 1 ((t - s) / s)) / s ^ 2 with hf
+  have hfcont : ContinuousOn (fun p : ℝ × ℝ => f p.1 p.2)
+      (Set.Icc (1 / 5 : ℝ) 1 ×ˢ Set.Icc (1 / 10 : ℝ) (1 / 2)) := by
+    rw [hf]
+    exact s145e_kernel_continuousOn
+  obtain ⟨X₁, hX₁⟩ := s145e_quadrature s145e_window_limit_uniform f hfcont (ε / 2) hε2
+  obtain ⟨X₂, hX₂⟩ := Filter.eventually_atTop.1
+    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 10)).eventually_ge_atTop (max (20 / ε) 2))
+  refine ⟨max X₁ (max X₂ 2), fun x hx D z hD hz hzgt => ?_⟩
+  have hx1 : 1 < x := by
+    have h2 : (2 : ℝ) ≤ x :=
+      le_trans (le_max_right X₂ 2) (le_trans (le_max_right X₁ (max X₂ 2)) hx)
+    linarith
+  have hx0 : 0 < x := by linarith
+  have hlx : 0 < Real.log x := Real.log_pos hx1
+  have hxX1 : X₁ ≤ x := (le_max_left _ _).trans hx
+  have hxX2 : X₂ ≤ x := (le_max_left X₂ 2).trans ((le_max_right X₁ (max X₂ 2)).trans hx)
+  have hxrpow : 20 / ε ≤ x ^ (1 / 10 : ℝ) := le_trans (le_max_left _ _) (hX₂ x hxX2)
+  have hDpos : 0 < D := hD
+  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hD1 : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+  have hzpos : (0 : ℝ) < (z : ℝ) := by exact_mod_cast hz.pos
+  have hzone : (1 : ℝ) < (z : ℝ) := by exact_mod_cast hz.one_lt
+  have hzge2 : 2 ≤ z := hz.two_le
+  set A : ℝ := Real.log (z : ℝ) / Real.log x with hA
+  set T : ℝ := Real.log (x / (D : ℝ)) / Real.log x with hT
+  have hAlog : A * Real.log x = Real.log (z : ℝ) := by
+    rw [hA]; field_simp
+  have hTlog : T * Real.log x = Real.log (x / (D : ℝ)) := by
+    rw [hT]; field_simp
+  have hA10 : 1 / 10 ≤ A := by
+    rw [hA, le_div_iff₀ hlx]
+    have h := Real.log_lt_log (Real.rpow_pos_of_pos hx0 _) hzgt
+    rw [Real.log_rpow hx0] at h
+    linarith
+  have hTle : T ≤ 1 := by
+    rw [hT, div_le_one hlx]
+    apply Real.log_le_log (by positivity)
+    rw [div_le_iff₀ hDR]
+    nlinarith
+  set W : ℕ := ⌊Real.sqrt (x / (D : ℝ))⌋₊ with hWdef
+  have hWiff : ∀ q : ℕ, q ≤ W ↔ (D : ℝ) * q * q ≤ x := by
+    intro q
+    have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
+    have hxd : (0 : ℝ) ≤ x / (D : ℝ) := by positivity
+    rw [hWdef, Nat.le_floor_iff (Real.sqrt_nonneg _), Real.le_sqrt hq0 hxd]
+    constructor
+    · intro h2
+      rw [le_div_iff₀ hDR] at h2
+      nlinarith
+    · intro h2
+      rw [le_div_iff₀ hDR]
+      nlinarith
+  have hxpowA : x ^ A = (z : ℝ) := by
+    rw [hA, Real.rpow_def_of_pos hx0]
+    have h1 : Real.log x * (Real.log (z : ℝ) / Real.log x) = Real.log (z : ℝ) := by
+      field_simp
+    rw [h1, Real.exp_log hzpos]
+  have hxpowT : x ^ (T / 2) = Real.sqrt (x / (D : ℝ)) := by
+    rw [hT, Real.rpow_def_of_pos hx0, Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by positivity)]
+    have h1 : Real.log x * (Real.log (x / (D : ℝ)) / Real.log x / 2) =
+        Real.log (x / (D : ℝ)) * (1 / 2) := by
+      field_simp
+    rw [h1]
+  set g : ℕ → ℝ := fun q => Task571.buchstabStage 8 (max 1 ((T - Real.log q / Real.log x) /
+    (Real.log q / Real.log x))) / (Real.log q / Real.log x) ^ 2 *
+    ((Real.log q / q) / Real.log x) with hg
+  by_cases hbig : 2 * A ≤ T
+  · have hzsq : (z : ℝ) ^ 2 ≤ x / (D : ℝ) := by
+      have h2 : 2 * Real.log (z : ℝ) ≤ Real.log (x / (D : ℝ)) := by
+        nlinarith [hbig, hAlog, hTlog, hlx]
+      have hlog : Real.log ((z : ℝ) ^ 2) ≤ Real.log (x / (D : ℝ)) := by
+        rw [Real.log_pow]
+        linarith
+      exact (Real.log_le_log_iff (by positivity) (by positivity)).mp hlog
+    have hzW : z ≤ W := by
+      apply Nat.le_floor
+      rw [Real.le_sqrt (by positivity) (by positivity)]
+      exact hzsq
+    have hq := hX₁ x hxX1 T A (T / 2) (by linarith only [hbig, hA10]) hTle hA10
+      (by linarith only [hbig]) (by linarith only [hTle])
+    have hflA : ⌊x ^ A⌋₊ = z := by rw [hxpowA, Nat.floor_natCast]
+    have hflT : ⌊x ^ (T / 2)⌋₊ = W := by rw [hxpowT, ← hWdef]
+    rw [hflA, hflT] at hq
+    have hquad : |(∑ q ∈ (Ioc z W).filter Nat.Prime, g q) - (∫ s in A..(T / 2), f T s)| ≤ ε / 2 := by
+      simpa only [hg, hf] using hq
+    have hid : (∫ s in A..(T / 2), f T s) =
+        Task571.buchstabModel (T / A) / A - 1 / T := by
+      have hcongr : (∫ s in A..(T / 2), f T s) =
+          ∫ s in A..(T / 2), Task571.buchstabModel ((T - s) / s) / s ^ 2 := by
+        apply intervalIntegral.integral_congr
+        intro s hs
+        have hle2 : A ≤ T / 2 := by
+          rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 2)]
+          linarith only [hbig]
+        rw [Set.uIcc_of_le hle2] at hs
+        have hs0 : (0 : ℝ) < s := by linarith [hs.1, hA10]
+        have hmax : max 1 ((T - s) / s) = (T - s) / s := by
+          rw [max_eq_right]
+          rw [le_div_iff₀ hs0]
+          linarith [hs.2]
+        simp only [hf, hmax, Task571.buchstabModel]
+      exact hcongr.trans (s145e_buchstab_identity A T hA10 hbig hTle)
+    have hIoc : (Ioc (z - 1) W).filter Nat.Prime
+        = insert z ((Ioc z W).filter Nat.Prime) := by
+      ext q
+      simp only [mem_filter, mem_insert]
+      constructor
+      · intro h
+        obtain ⟨hqI, hqp⟩ := h
+        obtain ⟨h1, h2⟩ := mem_Ioc.mp hqI
+        rcases eq_or_lt_of_le (by omega : z ≤ q) with he | hl
+        · exact Or.inl he.symm
+        · exact Or.inr ⟨mem_Ioc.mpr ⟨hl, h2⟩, hqp⟩
+      · intro h
+        rcases h with he | h
+        · subst he
+          exact ⟨mem_Ioc.mpr ⟨by omega, hzW⟩, hz⟩
+        · obtain ⟨hqI, hqp⟩ := h
+          obtain ⟨h1, h2⟩ := mem_Ioc.mp hqI
+          exact ⟨mem_Ioc.mpr ⟨by omega, h2⟩, hqp⟩
+    have hterm : ∀ q ∈ (Ioc (z - 1) W).filter Nat.Prime,
+        Real.log x / ((D : ℝ) * q * Real.log q) *
+            Task571.buchstabModel (Real.log (x / ((D : ℝ) * q)) / Real.log q)
+          = g q / (D : ℝ) := by
+      intro q hq
+      obtain ⟨hqI, hqp⟩ := mem_filter.mp hq
+      obtain ⟨hq1, hq2⟩ := mem_Ioc.mp hqI
+      have hq2' : 2 ≤ q := by omega
+      have hqone : (1 : ℝ) < q := by
+        have : (1 : ℕ) < q := by omega
+        exact_mod_cast this
+      have hdq : (D : ℝ) * q * q ≤ x := (hWiff q).mp hq2
+      have harg : (T - Real.log q / Real.log x) / (Real.log q / Real.log x) =
+          Real.log (x / ((D : ℝ) * q)) / Real.log q := by
+        have h1 : Real.log (x / ((D : ℝ) * q)) =
+            Real.log (x / (D : ℝ)) - Real.log q := by
+          rw [show x / ((D : ℝ) * q) = (x / (D : ℝ)) / q by field_simp]
+          rw [Real.log_div (by positivity) (by positivity)]
+        rw [h1, hT]
+        field_simp
+      have hbig1 : 1 ≤ (T - Real.log q / Real.log x) / (Real.log q / Real.log x) := by
+        rw [harg, le_div_iff₀ (Real.log_pos hqone)]
+        have hle : (q : ℝ) ≤ x / ((D : ℝ) * q) := by
+          rw [le_div_iff₀ (by positivity)]
+          nlinarith
+        have h := Real.log_le_log (by positivity) hle
+        linarith
+      have hstep := s145e_term_eq (x := x) (d := (D : ℝ)) (t := T) hlx hDR
+        hq2' harg hbig1
+      simp only [hg]
+      rw [← hstep]
+      have hq0 : (0 : ℝ) < q := by linarith
+      have hlq : 0 < Real.log q := Real.log_pos hqone
+      field_simp
+    have hsum2 : (∑ q ∈ (range (⌊x⌋₊ + 1)).filter
+            (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x),
+          Real.log x / ((D : ℝ) * q * Real.log q) *
+            Task571.buchstabModel (Real.log (x / ((D : ℝ) * q)) / Real.log q)) =
+        (g z + ∑ q ∈ (Ioc z W).filter Nat.Prime, g q) / (D : ℝ) := by
+      rw [s145e_sum_reindex hx1 hDpos hzge2 hWiff]
+      rw [show (∑ q ∈ (Ioc (z - 1) W).filter Nat.Prime,
+          Real.log x / ((D : ℝ) * q * Real.log q) *
+            Task571.buchstabModel (Real.log (x / ((D : ℝ) * q)) / Real.log q))
+          = ∑ q ∈ (Ioc (z - 1) W).filter Nat.Prime, g q / (D : ℝ) from
+        Finset.sum_congr rfl hterm]
+      rw [hIoc, sum_insert (by simp), ← Finset.sum_div, ← add_div]
+    have hgz : |g z| ≤ 10 / (z : ℝ) := by
+      have hval : g z = Task571.buchstabStage 8 (max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+          (Real.log (z : ℝ) / Real.log x))) / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+          ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x) := by
+        simp only [hg]
+      rw [hval]
+      have hS0 : 0 < Real.log (z : ℝ) / Real.log x := div_pos (Real.log_pos hzone) hlx
+      have hu : 1 ≤ max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+          (Real.log (z : ℝ) / Real.log x)) := le_max_left 1 _
+      have hb1 : Task571.buchstabStage 8 (max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+          (Real.log (z : ℝ) / Real.log x))) ≤ 1 := s145e_buchstabModel_le_one hu
+      have hb0 : 0 ≤ Task571.buchstabStage 8 (max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+          (Real.log (z : ℝ) / Real.log x))) := Task571.buchstabStage_nonneg 8 hu
+      have hnon : 0 ≤ Task571.buchstabStage 8 (max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+          (Real.log (z : ℝ) / Real.log x))) / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+          ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x) := by
+        apply mul_nonneg
+        · exact div_nonneg hb0 (by positivity)
+        · positivity
+      rw [abs_of_nonneg hnon]
+      have hstep1 : Task571.buchstabStage 8 (max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+          (Real.log (z : ℝ) / Real.log x))) / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+          ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x) ≤
+          1 / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+            ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x) := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        exact div_le_div_of_nonneg_right hb1 (by positivity)
+      have hstep2 : (1 : ℝ) / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+          ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x) =
+          1 / ((Real.log (z : ℝ) / Real.log x) * (z : ℝ)) := by
+        field_simp
+      have hstep3 : (1 : ℝ) / ((Real.log (z : ℝ) / Real.log x) * (z : ℝ)) =
+          Real.log x / Real.log (z : ℝ) / (z : ℝ) := by
+        field_simp
+      have hratio : Real.log x / Real.log (z : ℝ) ≤ 10 := by
+        rw [div_le_iff₀ (Real.log_pos hzone)]
+        have h := hA10
+        rw [hA, le_div_iff₀ hlx] at h
+        linarith
+      calc Task571.buchstabStage 8 (max 1 ((T - Real.log (z : ℝ) / Real.log x) /
+            (Real.log (z : ℝ) / Real.log x))) / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+            ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x)
+          ≤ 1 / (Real.log (z : ℝ) / Real.log x) ^ 2 *
+            ((Real.log (z : ℝ) / (z : ℝ)) / Real.log x) := hstep1
+        _ = 1 / ((Real.log (z : ℝ) / Real.log x) * (z : ℝ)) := hstep2
+        _ = Real.log x / Real.log (z : ℝ) / (z : ℝ) := hstep3
+        _ ≤ 10 / (z : ℝ) := div_le_div_of_nonneg_right hratio hzpos.le
+    have hgz' : |g z| ≤ ε / 2 := by
+      refine hgz.trans ?_
+      have h1 : (20 : ℝ) / ε < (z : ℝ) := lt_of_le_of_lt hxrpow hzgt
+      have h2 : 20 < ε * (z : ℝ) := by
+        have h3 := (div_lt_iff₀ hε).mp h1
+        linarith
+      rw [div_le_iff₀ hzpos]
+      nlinarith
+    have hmodel : Real.log x / ((D : ℝ) * Real.log z) *
+        Task571.buchstabModel (Real.log (x / (D : ℝ)) / Real.log z) - Real.log x /
+        ((D : ℝ) * Real.log (x / (D : ℝ))) =
+        (Task571.buchstabModel (T / A) / A - 1 / T) / (D : ℝ) := by
+      have harg : Real.log (x / (D : ℝ)) / Real.log (z : ℝ) = T / A := by
+        rw [hT, hA]
+        field_simp
+      have hfirst : Real.log x / ((D : ℝ) * Real.log (z : ℝ)) =
+          (1 / A) / (D : ℝ) := by
+        rw [hA]
+        field_simp
+      have hlast : Real.log x / ((D : ℝ) *
+          Real.log (x / (D : ℝ))) = (1 / T) / (D : ℝ) := by
+        rw [hT]
+        field_simp
+      rw [harg, hfirst, hlast]
+      ring
+    have hkey : |(g z + ∑ q ∈ (Ioc z W).filter Nat.Prime, g q) -
+        (Task571.buchstabModel (T / A) / A - 1 / T)| ≤ ε := by
+      have hb : |(∑ q ∈ (Ioc z W).filter Nat.Prime, g q) -
+          (Task571.buchstabModel (T / A) / A - 1 / T)| ≤ ε / 2 := by
+        have e1 := hquad
+        rw [hid] at e1
+        exact e1
+      have e : (g z + ∑ q ∈ (Ioc z W).filter Nat.Prime, g q) -
+          (Task571.buchstabModel (T / A) / A - 1 / T) =
+          g z + ((∑ q ∈ (Ioc z W).filter Nat.Prime, g q) -
+            (Task571.buchstabModel (T / A) / A - 1 / T)) := by ring
+      rw [e]
+      calc |g z + ((∑ q ∈ (Ioc z W).filter Nat.Prime, g q) -
+            (Task571.buchstabModel (T / A) / A - 1 / T))|
+          ≤ |g z| + |(∑ q ∈ (Ioc z W).filter Nat.Prime, g q) -
+            (Task571.buchstabModel (T / A) / A - 1 / T)| := abs_add_le _ _
+        _ ≤ ε / 2 + ε / 2 := add_le_add hgz' hb
+        _ = ε := by ring
+    rw [hsum2, hmodel, div_sub_div_same, abs_div, abs_of_pos hDR]
+    exact div_le_div_of_nonneg_right hkey hDR.le
+  · have hTA : T / A ≤ 2 := by
+      rw [div_le_iff₀ (by linarith : (0:ℝ) < A)]
+      linarith
+    have hzsqx : x < (D : ℝ) * z * z := by
+      have h2 : Real.log (x / (D : ℝ)) < 2 * Real.log (z : ℝ) := by
+        nlinarith [hAlog, hTlog, hlx, not_le.mp hbig]
+      have hl2 : Real.log ((z : ℝ) * z) = 2 * Real.log (z : ℝ) := by
+        rw [Real.log_mul hzpos.ne' hzpos.ne'] ; ring
+      have hmono := Real.exp_lt_exp.mpr h2
+      rw [Real.exp_log (by positivity : (0:ℝ) < x / (D:ℝ)), ← hl2,
+        Real.exp_log (by positivity : (0:ℝ) < (z:ℝ) * z)] at hmono
+      rw [div_lt_iff₀ hDR] at hmono
+      nlinarith
+    have hL0 : (∑ q ∈ (range (⌊x⌋₊ + 1)).filter
+            (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x),
+          Real.log x / ((D : ℝ) * q * Real.log q) *
+            Task571.buchstabModel (Real.log (x / ((D : ℝ) * q)) / Real.log q)) = 0 := by
+      have hempty : (range (⌊x⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro q hq
+        rintro ⟨hqp, hqge, hqd⟩
+        exfalso
+        have hzq : (z : ℝ) ≤ (q : ℝ) := by exact_mod_cast hqge
+        have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
+        have hsq : (z : ℝ) * z ≤ (q : ℝ) * q := by nlinarith
+        have hDq : (D : ℝ) * z * z ≤ (D : ℝ) * q * q := by nlinarith
+        linarith
+      rw [hempty, Finset.sum_empty]
+    have hC0 : Real.log x / ((D : ℝ) * Real.log z) *
+        Task571.buchstabModel (Real.log (x / (D : ℝ)) / Real.log z) - Real.log x /
+        ((D : ℝ) * Real.log (x / (D : ℝ))) = 0 := by
+      have harg : Real.log (x / (D : ℝ)) / Real.log (z : ℝ) = T / A := by
+        rw [hT, hA]
+        field_simp
+      have hfirst : Real.log x / ((D : ℝ) * Real.log (z : ℝ)) = (1 / A) / (D : ℝ) := by
+        rw [hA]
+        field_simp
+      have hlast : Real.log x / ((D : ℝ) * Real.log (x / (D : ℝ))) = (1 / T) / (D : ℝ) := by
+        rw [hT]
+        field_simp
+      have hbm : Task571.buchstabModel (T / A) = 1 / (T / A) :=
+        Task571.buchstabStage_initial 8 hTA
+      rw [harg, hbm]
+      rcases eq_or_ne (Real.log (x / (D : ℝ))) 0 with h0 | hne
+      · have hT0 : T = 0 := by rw [hT, h0, zero_div]
+        rw [hT0, h0]
+        simp
+      · have hTne : T ≠ 0 := by
+          intro h
+          apply hne
+          rw [← hTlog, h]
+          ring
+        have hAne : A ≠ 0 := by linarith
+        have hzlog : Real.log (z : ℝ) ≠ 0 := (Real.log_pos hzone).ne'
+        have hlxne : Real.log x ≠ 0 := hlx.ne'
+        have hDne : (D : ℝ) ≠ 0 := hDR.ne'
+        rw [one_div_div]
+        rw [show Real.log (z : ℝ) = A * Real.log x from hAlog.symm]
+        rw [show Real.log (x / (D : ℝ)) = T * Real.log x from hTlog.symm]
+        field_simp
+        try ring
+    rw [hL0, hC0, sub_zero, abs_zero]
+    positivity
+
+
+end LeanLab.Ternary.MMS.Task581.Feed1122
+
+namespace LeanLab.Ternary.MMS.Task581.Feed1122
+open Finset MeasureTheory
+
+/-! ### A level prime count with the filter vacuity read off `D z ≤ x`
+
+`s145e_level_prime` assumes `D z squared` at most the window top to see that the
+level filter is vacuous. In the recursion the level hypothesis is `D z ≤ x`, which
+already forces it, since the window bottom `x / D` is at least `z`. The statement
+below is the same asymptotic prime count with that weaker hypothesis, which is what
+the level recursion needs in the regime where `D z squared` exceeds the window. -/
+
+/-- The prime part of a level, with the level filter vacuous by `D z ≤ x`: every
+`r` of the rescaled window satisfies `r ≥ x / D ≥ z`. -/
+private theorem s145e_level_prime' (hPNT : s145r_PNTHyp) :
+    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ (D z : ℕ), 1 ≤ D →
+      z.Prime → x ^ (1 / 10 : ℝ) < z → (D : ℝ) * z ≤ x →
+      ∀ a b : ℝ, x ≤ a → a ≤ b → b ≤ x + Task379.referenceLength x →
+      |Real.log x * ((((ints (x / (D : ℝ))
+            ((x + Task379.referenceLength x) / (D : ℝ))).filter
+          (fun r : ℕ => r.Prime ∧ z ≤ r ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ)) -
+        (b - a) * (Real.log x / ((D : ℝ) * Real.log (x / (D : ℝ))))| ≤
+        ε * Task379.referenceLength x / (D : ℝ) := by
+  intro ε hε
+  have hε20 : 0 < ε / 20 := by linarith
+  obtain ⟨X, hX⟩ := hPNT (ε / 20) hε20
+  refine ⟨max X 1024, fun x hx D z hD hz hzx hDz a b ha hab hb => ?_⟩
+  have hx1 : 1 < x := by linarith [le_trans (le_max_right X 1024) hx]
+  have hx0 : 0 < x := by linarith
+  have hlx : 0 < Real.log x := Real.log_pos hx1
+  have hXx : X ≤ x := (le_max_left X 1024).trans hx
+  have h1024 : (1024 : ℝ) ≤ x := le_trans (le_max_right X 1024) hx
+  have hDpos : 0 < D := hD
+  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hz0 : (0 : ℝ) < (z : ℝ) := by exact_mod_cast hz.pos
+  have hz2 : 2 ≤ z := hz.two_le
+  have hL0 : 0 ≤ Task379.referenceLength x := by
+    unfold Task379.referenceLength; positivity
+  have hLx : Task379.referenceLength x ≤ x := by
+    unfold Task379.referenceLength
+    have h : Real.exp (-Real.sqrt (Real.log x)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by linarith [Real.sqrt_nonneg (Real.log x)])
+    calc x * Real.exp (-Real.sqrt (Real.log x)) ≤ x * 1 :=
+          mul_le_mul_of_nonneg_left h hx0.le
+      _ = x := by ring
+  have hDza : (D : ℝ) * z ≤ a := le_trans hDz ha
+  have hDx : (D : ℝ) ≤ x ^ (9 / 10 : ℝ) := by
+    have hlogz : Real.log x / 10 < Real.log (z : ℝ) := by
+      have h := Real.log_lt_log (Real.rpow_pos_of_pos hx0 _) hzx
+      rw [Real.log_rpow hx0] at h
+      linarith
+    refine (Real.log_le_log_iff hDR (Real.rpow_pos_of_pos hx0 _)).mp ?_
+    rw [Real.log_rpow hx0]
+    have h1 : Real.log ((D : ℝ)) ≤ Real.log x - Real.log (z : ℝ) := by
+      have hDle' : (D : ℝ) ≤ x / (z : ℝ) := (le_div_iff₀ hz0).mpr hDz
+      have h := Real.log_le_log hDR hDle'
+      rw [Real.log_div hx0.ne' hz0.ne'] at h
+      linarith
+    linarith
+  have hfilt : (ints (x / (D : ℝ)) ((x + Task379.referenceLength x) / (D : ℝ))).filter
+        (fun r : ℕ => r.Prime ∧ z ≤ r ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b)
+      = (ints (x / (D : ℝ)) ((x + Task379.referenceLength x) / (D : ℝ))).filter
+        (fun r : ℕ => r.Prime ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b) := by
+    apply Finset.filter_congr
+    intro r _
+    constructor
+    · intro h; exact ⟨h.1, h.2.2.1, h.2.2.2⟩
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨h1, ?_, h2, h3⟩
+      by_contra hlt
+      push_neg at hlt
+      have hzr : (r : ℝ) < (z : ℝ) := by exact_mod_cast hlt
+      have hDr : (D : ℝ) * r < (D : ℝ) * z := by nlinarith
+      linarith
+  rw [hfilt]
+  have hN := hX x hXx D hD hDx a b ha hab hb
+  set N : ℝ := (((ints (x / (D : ℝ))
+      ((x + Task379.referenceLength x) / (D : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ) with hNdef
+  have hlD : Real.log (D : ℝ) ≤ 9 / 10 * Real.log x := by
+    rw [Real.rpow_def_of_pos hx0] at hDx
+    have h := Real.log_le_log hDR hDx
+    rw [Real.log_exp, mul_comm] at h
+    exact h
+  have hlq : Real.log x / 10 ≤ Real.log (x / (D : ℝ)) := by
+    rw [Real.log_div hx0.ne' hDR.ne']; linarith
+  have hlq0 : 0 < Real.log (x / (D : ℝ)) := by linarith
+  set r := Real.log x / Real.log (x / (D : ℝ)) with hr
+  have hr0 : 0 ≤ r := by positivity
+  have hr10 : r ≤ 10 := by
+    rw [hr, div_le_iff₀ hlq0]; linarith
+  have heq : Real.log x * N - (b - a) * (Real.log x / ((D : ℝ) * Real.log (x / (D : ℝ)))) =
+      r * (Real.log (x / (D : ℝ)) * N - (b - a) / (D : ℝ)) := by
+    rw [hr]; field_simp
+  rw [heq, abs_mul, abs_of_nonneg hr0]
+  calc r * |Real.log (x / (D : ℝ)) * N - (b - a) / (D : ℝ)|
+      ≤ 10 * (ε / 20 * Task379.referenceLength x / (D : ℝ)) :=
+        mul_le_mul hr10 hN (abs_nonneg _) (by norm_num)
+    _ ≤ ε * Task379.referenceLength x / (D : ℝ) := by
+        have h1 : 0 < Task379.referenceLength x / (D : ℝ) := by
+          apply div_pos _ hDR
+          unfold Task379.referenceLength; positivity
+        have e1 : 10 * (ε / 20 * Task379.referenceLength x / (D : ℝ)) =
+            ε / 2 * (Task379.referenceLength x / (D : ℝ)) := by ring
+        have e2 : ε / 2 * (Task379.referenceLength x / (D : ℝ)) ≤
+            ε * (Task379.referenceLength x / (D : ℝ)) := by
+          apply mul_le_mul_of_nonneg_right _ h1.le
+          linarith
+        have e3 : ε * (Task379.referenceLength x / (D : ℝ)) =
+            ε * Task379.referenceLength x / (D : ℝ) := by ring
+        rw [e1]
+        linarith [e2, e3.le, e3.ge]
+
+/-! ### Elementary size bounds for the level recursion
+
+The recursion's budget is `epsilon * L / D` with `L` the reference length
+`x * exp (-sqrt (log x))`, so every level needs the elementary facts that a small
+power of `x` beats `log x` and that `exp (sqrt (log x))` is bounded by a small power
+of `x`. They are collected here once, with explicit thresholds. -/
+
+/-- `log` is dominated by the power `x ^ (1 / 40)`: `log x ≤ c * x ^ (1 / 40)` once
+`x ≥ (80 / c) ^ 80`. From `log y ≤ y - 1` applied at `x ^ (1 / 80)`. -/
+private theorem s145e_log_le_rpow {c x : ℝ} (hc : 0 < c) (hx : (80 / c) ^ (80 : ℕ) ≤ x) :
+    Real.log x ≤ c * x ^ (1 / 40 : ℝ) := by
+  have hbase : (0 : ℝ) < 80 / c := by positivity
+  have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
+  set s : ℝ := x ^ (1 / 80 : ℝ) with hs
+  have hs0 : 0 < s := Real.rpow_pos_of_pos hx0 _
+  have hsc : 80 / c ≤ s := by
+    have hbase0 : (0 : ℝ) ≤ (80 / c) ^ (80 : ℕ) := by positivity
+    have h1 : ((80 / c) ^ (80 : ℕ) : ℝ) ^ (1 / 80 : ℝ) ≤ x ^ (1 / 80 : ℝ) :=
+      Real.rpow_le_rpow hbase0 hx (by norm_num : (0 : ℝ) ≤ 1 / 80)
+    have h2 : ((80 / c) ^ (80 : ℕ) : ℝ) ^ (1 / 80 : ℝ) = 80 / c := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hbase.le]
+      norm_num
+    rw [h2] at h1
+    rw [← hs] at h1
+    exact h1
+  have hlog : Real.log x = 80 * Real.log s := by
+    rw [hs, Real.log_rpow hx0]
+    norm_num
+    ring
+  have hle : Real.log s ≤ s - 1 := Real.log_le_sub_one_of_pos hs0
+  have hsplit : x ^ (1 / 40 : ℝ) = s * s := by
+    rw [hs, ← Real.rpow_add hx0]
+    norm_num
+  have h2 : 80 ≤ c * s := by
+    have h := mul_le_mul_of_nonneg_left hsc hc.le
+    have hc1 : c * (80 / c) = 80 := by field_simp
+    linarith
+  rw [hsplit]
+  nlinarith [hlog, hle, h2, hs0]
+
+/-- The exponential of the square root of the logarithm is dominated by the power
+`x ^ c` once `log x ≥ 1 / c squared`. -/
+private theorem s145e_exp_sqrt_le_rpow {c x : ℝ} (hc : 0 < c) (hx : 0 < x)
+    (ht : 1 / c ^ 2 ≤ Real.log x) : Real.exp (Real.sqrt (Real.log x)) ≤ x ^ c := by
+  have ht0 : 0 < Real.log x := lt_of_lt_of_le (by positivity) ht
+  have hct : 1 ≤ c ^ 2 * Real.log x := by
+    rw [div_le_iff₀ (by positivity : (0 : ℝ) < c ^ 2)] at ht
+    linarith
+  have hsqrt : Real.sqrt (Real.log x) ≤ c * Real.log x := by
+    rw [Real.sqrt_le_iff]
+    refine ⟨le_of_lt (mul_pos hc ht0), ?_⟩
+    nlinarith [ht0, hct]
+  calc Real.exp (Real.sqrt (Real.log x)) ≤ Real.exp (c * Real.log x) :=
+        Real.exp_le_exp.mpr hsqrt
+    _ = x ^ c := by rw [Real.rpow_def_of_pos hx, mul_comm]
+
+/-- The reference length is at least `x ^ (19 / 20)` once `log x ≥ 400`. -/
+private theorem s145e_rl_ge {x : ℝ} (hx0 : 0 < x) (ht : 400 ≤ Real.log x) :
+    x ^ (19 / 20 : ℝ) ≤ Task379.referenceLength x := by
+  have hsqrt : Real.sqrt (Real.log x) ≤ Real.log x / 20 := by
+    rw [Real.sqrt_le_iff]
+    refine ⟨by linarith, ?_⟩
+    nlinarith
+  have h1 : x ^ (19 / 20 : ℝ) = x * x ^ (-(1 / 20) : ℝ) := by
+    have h19 : (19 / 20 : ℝ) = 1 + -(1 / 20) := by norm_num
+    rw [h19, Real.rpow_add hx0, Real.rpow_one]
+  rw [h1]
+  have h2 : x ^ (-(1 / 20) : ℝ) = Real.exp (-(Real.log x) / 20) := by
+    rw [Real.rpow_def_of_pos hx0]
+    congr 1
+    ring
+  rw [h2]
+  unfold Task379.referenceLength
+  refine mul_le_mul_of_nonneg_left ?_ hx0.le
+  exact Real.exp_le_exp.mpr (by linarith)
+
+/-- The modulus of a level is at most `x ^ (9 / 10)`: it is at most `x / z` and the
+level is above `x ^ (1 / 10)`. -/
+private theorem s145e_D_le_rpow {x : ℝ} {D z : ℕ} (hx0 : 0 < x) (hD : 0 < D)
+    (hz : 0 < z) (hzx : x ^ (1 / 10 : ℝ) < z) (hDz : (D : ℝ) * z ≤ x) :
+    (D : ℝ) ≤ x ^ (9 / 10 : ℝ) := by
+  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hz0 : (0 : ℝ) < (z : ℝ) := by exact_mod_cast hz
+  have hlogz : Real.log x / 10 < Real.log (z : ℝ) := by
+    have h := Real.log_lt_log (Real.rpow_pos_of_pos hx0 _) hzx
+    rw [Real.log_rpow hx0] at h
+    linarith
+  refine (Real.log_le_log_iff hDR (Real.rpow_pos_of_pos hx0 _)).mp ?_
+  rw [Real.log_rpow hx0]
+  have h1 : Real.log ((D : ℝ)) ≤ Real.log x - Real.log (z : ℝ) := by
+    have hDle' : (D : ℝ) ≤ x / (z : ℝ) := (le_div_iff₀ hz0).mpr hDz
+    have h := Real.log_le_log hDR hDle'
+    rw [Real.log_div hx0.ne' hz0.ne'] at h
+    linarith
+  linarith
+
+/-- `log x` times `exp (-sqrt (log x))` is at most `27 / sqrt (log x)`, from
+`exp s ≥ s ^ 3 / 27`. -/
+private theorem s145e_log_exp_neg_le {x : ℝ} (ht : 0 < Real.log x) :
+    Real.log x * Real.exp (-Real.sqrt (Real.log x)) ≤ 27 / Real.sqrt (Real.log x) := by
+  set t : ℝ := Real.log x with hdef
+  set s : ℝ := Real.sqrt t with hs
+  have hs0 : 0 < s := by rw [hs]; exact Real.sqrt_pos.mpr ht
+  have hsq : s * s = t := by simpa [hs, pow_two] using Real.sq_sqrt ht.le
+  have hexp3 : (s / 3) ^ 3 ≤ Real.exp s := by
+    have h := Real.add_one_le_exp (s / 3)
+    have h3 : (s / 3) ^ 3 ≤ (Real.exp (s / 3)) ^ 3 := by
+      apply pow_le_pow_left₀ (by positivity)
+      linarith
+    calc (s / 3) ^ 3 ≤ (Real.exp (s / 3)) ^ 3 := h3
+      _ = Real.exp s := by
+          rw [← Real.exp_nat_mul]
+          norm_num
+          ring
+  have hmain : t / Real.exp s ≤ 27 / s := by
+    rw [div_le_div_iff₀ (Real.exp_pos s) hs0]
+    nlinarith [hexp3, hs0]
+  have hgoal : Real.log x * Real.exp (-Real.sqrt (Real.log x)) = t / Real.exp s := by
+    rw [Real.exp_neg]
+    have : Real.sqrt (Real.log x) = s := by rw [hs, hdef]
+    rw [this, hdef]
+    ring
+  rw [hgoal]
+  exact hmain
+
+/-- The square root difference bound `sqrt u - sqrt v ≤ (u - v) / (2 sqrt v)`. -/
+private theorem s145e_sqrt_diff_le {u v : ℝ} (hv : 0 < v) (huv : v ≤ u) :
+    Real.sqrt u - Real.sqrt v ≤ (u - v) / (2 * Real.sqrt v) := by
+  have hsu : 0 < Real.sqrt u := Real.sqrt_pos.mpr (lt_of_lt_of_le hv huv)
+  have hsv : 0 < Real.sqrt v := Real.sqrt_pos.mpr hv
+  have hsvu : Real.sqrt v ≤ Real.sqrt u := Real.sqrt_le_sqrt huv
+  have h1 : (Real.sqrt u - Real.sqrt v) * (Real.sqrt u + Real.sqrt v) = u - v := by
+    nlinarith [Real.sq_sqrt (le_of_lt hv),
+      Real.sq_sqrt (le_of_lt (lt_of_lt_of_le hv huv))]
+  rw [le_div_iff₀ (by linarith : (0 : ℝ) < 2 * Real.sqrt v)]
+  nlinarith [h1, hsvu, hsv, hsu]
+
+set_option maxHeartbeats 1600000 in
+/-- The tail of a level, the primes `q` above the level whose `D q squared` lies beyond
+the window: a child there counts only cofactors of size at least `q`, so it is empty
+unless `D q squared` is itself inside the window, and each surviving child counts at
+most `1 + L / (D sqrt (x / D))`. The whole tail is then negligible against the level
+budget. -/
+private theorem s145e_tail_sum {x a b : ℝ} (hx : 1 < x) (ha : x ≤ a) (hab : a ≤ b)
+    (hb : b ≤ x + Task379.referenceLength x)
+    {D : ℝ} (hD1 : 1 ≤ D) {z : ℕ} (hz : z.Prime)
+    (hzx : x ^ (1 / 10 : ℝ) < z) (hDz : D * z ≤ x)
+    {ε : ℝ} (hε : 0 < ε)
+    (hL19 : x ^ (19 / 20 : ℝ) ≤ Task379.referenceLength x)
+    (hDg : D ≤ x ^ (9 / 10 : ℝ))
+    (hlog40 : Real.log x ≤ ε * x ^ (1 / 40 : ℝ) / 8)
+    (hexpn : Real.log x * Real.exp (-Real.sqrt (Real.log x)) ≤ ε / 2) :
+    Real.log x *
+      (∑ q ∈ (((Finset.range (⌊(x + Task379.referenceLength x) / D⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ z ≤ q)).filter (fun q : ℕ => ¬ (D * q * q ≤ x))),
+        (((ints (x / D / q) ((x + Task379.referenceLength x) / D / q)).filter
+          (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)).card : ℝ))
+      ≤ ε * Task379.referenceLength x / D := by
+  classical
+  set L : ℝ := Task379.referenceLength x with hL
+  have hx0 : 0 < x := by linarith
+  have hL0 : 0 ≤ L := by rw [hL]; unfold Task379.referenceLength; positivity
+  have hD0 : 0 < D := lt_of_lt_of_le zero_lt_one hD1
+  set s : ℝ := Real.sqrt (x / D) with hsdef
+  have hs0 : 0 < s := by
+    rw [hsdef]
+    exact Real.sqrt_pos.mpr (by positivity)
+  have hxs : s * s = x / D := by
+    rw [hsdef]
+    exact Real.mul_self_sqrt (by positivity)
+  let F : ℕ → ℝ := fun q =>
+    (((ints (x / D / q) ((x + L) / D / q)).filter
+      (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)).card : ℝ)
+  let TF : Finset ℕ := ((Finset.range (⌊(x + L) / D⌋₊ + 1)).filter
+      (fun q : ℕ => q.Prime ∧ z ≤ q)).filter (fun q : ℕ => ¬ (D * q * q ≤ x))
+  let T : Finset ℕ := TF.filter (fun q : ℕ => (D * q) * q < b)
+  change Real.log x * (∑ q ∈ TF, F q) ≤ ε * L / D
+  have hb'0 : 0 ≤ L / (D * s) := by positivity
+  -- (1) a child whose `D q squared` is at least the window top has no cofactor
+  have hsub : T ⊆ TF := fun q hq => Finset.mem_of_mem_filter q hq
+  have hzero : ∀ q ∈ TF, q ∉ T → F q = 0 := by
+    intro q hqTF hqT
+    have hltb : ¬ ((D * q) * q < b) := fun h =>
+      hqT (Finset.mem_filter.mpr ⟨hqTF, h⟩)
+    have hble : b ≤ (D * q) * q := le_of_not_gt hltb
+    have hempty : (ints (x / D / q) ((x + L) / D / q)).filter
+        (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b) = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro r hr
+      obtain ⟨-, h2, hmf, -, hlt2⟩ := Finset.mem_filter.mp hr
+      have hqr : q ≤ r := le_trans hmf (Nat.minFac_le (by omega))
+      have hcast : (q : ℝ) ≤ (r : ℝ) := by exact_mod_cast hqr
+      have hDq : 0 ≤ D * q := by positivity
+      have hle : (D * q) * q ≤ (D * q) * r := mul_le_mul_of_nonneg_left hcast hDq
+      linarith
+    show (((ints (x / D / q) ((x + L) / D / q)).filter
+      (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)).card : ℝ) = 0
+    rw [hempty]
+    simp
+  have hstep1 : (∑ q ∈ T, F q) = ∑ q ∈ TF, F q := Finset.sum_subset hsub hzero
+  -- (2) a surviving child counts at most one plus the cofactor window
+  have hcard : ∀ q ∈ T, F q ≤ 1 + L / (D * s) := by
+    intro q hq
+    obtain ⟨hqTF, hltb⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hqinner, hnotle⟩ := Finset.mem_filter.mp hqTF
+    obtain ⟨hqrange, hqP⟩ := Finset.mem_filter.mp hqinner
+    have hq2 : 2 ≤ q := hqP.1.two_le
+    have hgt : x < (D * q) * q := not_le.mp hnotle
+    have hDq : 0 < D * q := by positivity
+    have hq0 : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
+    have hsub2 : (ints (x / D / q) ((x + L) / D / q)).filter
+        (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)
+        ⊆ Finset.Icc q ⌊(x + L) / (D * q)⌋₊ := by
+      intro r hr
+      obtain ⟨-, h2r, hmf, -, hlt2⟩ := Finset.mem_filter.mp hr
+      rw [Finset.mem_Icc]
+      refine ⟨le_trans hmf (Nat.minFac_le (by omega)), ?_⟩
+      apply Nat.le_floor
+      rw [le_div_iff₀ hDq]
+      have h4 : ((D * q) * r) < x + L := by linarith
+      nlinarith
+    have hMI : ((ints (x / D / q) ((x + L) / D / q)).filter
+        (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)).card
+        ≤ ⌊(x + L) / (D * q)⌋₊ + 1 - q := by
+      have h1 := Finset.card_le_card hsub2
+      rwa [Nat.card_Icc] at h1
+    have hMreal : (⌊(x + L) / (D * q)⌋₊ : ℝ) ≤ (x + L) / (D * q) :=
+      Nat.floor_le (by positivity)
+    by_cases hne : (ints (x / D / q) ((x + L) / D / q)).filter
+        (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b) = ∅
+    · have hF0 : F q = 0 := by
+        show (((ints (x / D / q) ((x + L) / D / q)).filter
+          (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)).card : ℝ) = 0
+        rw [hne]
+        simp
+      rw [hF0]
+      have : (0 : ℝ) ≤ L / (D * s) := by positivity
+      linarith
+    · obtain ⟨r, hr⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+      have hr' := Finset.mem_filter.mp hr
+      have hqr : q ≤ r := le_trans hr'.2.2.1 (Nat.minFac_le (by omega))
+      have hrM : r ≤ ⌊(x + L) / (D * q)⌋₊ := (Finset.mem_Icc.mp (hsub2 hr)).2
+      have hqM : q ≤ ⌊(x + L) / (D * q)⌋₊ + 1 := by omega
+      have hcast : ((⌊(x + L) / (D * q)⌋₊ + 1 - q : ℕ) : ℝ)
+          = (⌊(x + L) / (D * q)⌋₊ : ℝ) + 1 - q := by
+        push_cast [hqM]
+        ring
+      have h3 : F q ≤ ((⌊(x + L) / (D * q)⌋₊ + 1 - q : ℕ) : ℝ) := by
+        show (((ints (x / D / q) ((x + L) / D / q)).filter
+          (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < (D * q) * r ∧ (D * q) * r < b)).card : ℝ) ≤ _
+        exact_mod_cast hMI
+      rw [hcast] at h3
+      have hstep : 1 + ((x + L) / (D * q) - q) ≤ 1 + L / (D * s) := by
+        have hnum : (x + L) / (D * q) - q = ((x + L) - (D * q) * q) / (D * q) := by
+          field_simp
+          try ring
+        have hlt : ((x + L) - (D * q) * q) / (D * q) < L / (D * q) := by
+          apply div_lt_div_of_pos_right _ hDq
+          linarith
+        have hle : L / (D * q) ≤ L / (D * s) := by
+          have hsq : s ≤ (q : ℝ) := by
+            rw [hsdef]
+            rw [Real.sqrt_le_iff]
+            refine ⟨le_of_lt hq0, ?_⟩
+            rw [div_le_iff₀ hD0]
+            nlinarith
+          have hpos : 0 < D * s := by positivity
+          rw [div_le_div_iff₀ (by positivity : (0 : ℝ) < D * q) hpos]
+          exact mul_le_mul_of_nonneg_left (by nlinarith [hsq, hD0, hs0]) hL0
+        rw [hnum]
+        linarith
+      linarith
+  -- (3) the number of surviving tail primes
+  have hTcard : (T.card : ℝ) ≤ 1 + L / (D * s) := by
+    set m : ℕ := ⌊Real.sqrt (x / D)⌋₊ with hm
+    set M : ℕ := ⌊Real.sqrt (b / D)⌋₊ with hM
+    have hsub3 : T ⊆ Finset.Icc (m + 1) M := by
+      intro q hq
+      obtain ⟨hqTF, hltb⟩ := Finset.mem_filter.mp hq
+      obtain ⟨hqinner, hnotle⟩ := Finset.mem_filter.mp hqTF
+      obtain ⟨-, hqP⟩ := Finset.mem_filter.mp hqinner
+      have hgt : x < (D * q) * q := not_le.mp hnotle
+      have hq0 : (0 : ℝ) < (q : ℝ) := by
+        exact_mod_cast (Nat.Prime.pos hqP.1)
+      rw [Finset.mem_Icc]
+      constructor
+      · have hlt : Real.sqrt (x / D) < (q : ℝ) := by
+          rw [Real.sqrt_lt' hq0]
+          rw [div_lt_iff₀ hD0]
+          nlinarith
+        have hmle : (m : ℝ) ≤ Real.sqrt (x / D) := by
+          rw [hm]
+          exact Nat.floor_le (Real.sqrt_nonneg _)
+        have h2 : (m : ℝ) < (q : ℝ) := lt_of_le_of_lt hmle hlt
+        have h3 : m < q := by exact_mod_cast h2
+        omega
+      · have hle : (q : ℝ) ≤ Real.sqrt (b / D) := by
+          rw [Real.le_sqrt (le_of_lt hq0) (le_of_lt (div_pos (by linarith : (0:ℝ) < b) hD0))]
+          rw [le_div_iff₀ hD0]
+          nlinarith
+        rw [hM]
+        exact Nat.le_floor hle
+    have hcardT : T.card ≤ M - m := by
+      have h1 := Finset.card_le_card hsub3
+      rw [Nat.card_Icc] at h1
+      omega
+    have hMle : (M : ℝ) ≤ Real.sqrt (b / D) := by
+      rw [hM]
+      exact Nat.floor_le (Real.sqrt_nonneg _)
+    have hmgt : Real.sqrt (x / D) - 1 < (m : ℝ) := by
+      have h := Nat.lt_floor_add_one (Real.sqrt (x / D))
+      rw [hm]
+      linarith
+    have hdiff : Real.sqrt (b / D) - Real.sqrt (x / D) ≤ L / (D * s) / 2 := by
+      have hxD0 : 0 < x / D := by positivity
+      have hle : x / D ≤ b / D := by
+        exact div_le_div_of_nonneg_right (by linarith) hD0.le
+      have h1 := s145e_sqrt_diff_le hxD0 hle
+      have hnum : b / D - x / D ≤ L / D := by
+        have he : b / D - x / D = (b - x) / D := by field_simp
+        rw [he, div_le_div_iff₀ hD0 hD0]
+        nlinarith
+      have hs' : Real.sqrt (x / D) = s := by rw [hsdef]
+      have h2 : (b / D - x / D) / (2 * Real.sqrt (x / D)) ≤ L / (D * s) / 2 := by
+        rw [hs']
+        have h3 : (b / D - x / D) / (2 * s) ≤ (L / D) / (2 * s) :=
+          div_le_div_of_nonneg_right hnum (by positivity)
+        have h4 : (L / D) / (2 * s) = L / (D * s) / 2 := by
+          field_simp
+          try ring
+        rw [← h4]
+        exact h3
+      linarith
+    by_cases hmM : m ≤ M
+    · have hcastM : ((M - m : ℕ) : ℝ) = (M : ℝ) - m := by
+        push_cast [hmM]
+        ring
+      have h2 : (T.card : ℝ) ≤ ((M - m : ℕ) : ℝ) := by exact_mod_cast hcardT
+      rw [hcastM] at h2
+      linarith
+    · have hzeroT : T.card = 0 := by
+        have h1 : M - m = 0 := by omega
+        omega
+      rw [hzeroT, Nat.cast_zero]
+      have hble : Real.sqrt (x / D) ≤ Real.sqrt (b / D) := by
+        apply Real.sqrt_le_sqrt
+        exact div_le_div_of_nonneg_right (by linarith) hD0.le
+      linarith
+  -- (4) assembling
+  have hsum : (∑ q ∈ TF, F q) ≤ (1 + L / (D * s)) * (1 + L / (D * s)) := by
+    rw [← hstep1]
+    have h1 : (∑ q ∈ T, F q) ≤ ∑ q ∈ T, (1 + L / (D * s)) := Finset.sum_le_sum hcard
+    have h2 : (∑ q ∈ T, (1 + L / (D * s))) = (T.card : ℝ) * (1 + L / (D * s)) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    have h3 : (0 : ℝ) ≤ 1 + L / (D * s) := by linarith
+    have h4 : (T.card : ℝ) * (1 + L / (D * s)) ≤ (1 + L / (D * s)) * (1 + L / (D * s)) :=
+      mul_le_mul_of_nonneg_right hTcard h3
+    linarith [h1, h4]
+  -- (5) the arithmetic of the budget
+  have hfin : Real.log x * ((1 + L / (D * s)) * (1 + L / (D * s))) ≤ ε * L / D := by
+    have hlx : 0 < Real.log x := Real.log_pos hx
+    have hx1 : 1 ≤ x := le_of_lt hx
+    have hspos : (0 : ℝ) < D * s := by positivity
+    have hxpow : x ^ (1 / 10 : ℝ) * x ^ (9 / 10 : ℝ) = x := by
+      rw [← Real.rpow_add hx0]
+      norm_num
+    have hs_low : x ^ (1 / 20 : ℝ) ≤ s := by
+      have h2 : x ^ (1 / 10 : ℝ) ≤ x / D := by
+        rw [le_div_iff₀ hD0]
+        calc x ^ (1 / 10 : ℝ) * D ≤ x ^ (1 / 10 : ℝ) * x ^ (9 / 10 : ℝ) :=
+              mul_le_mul_of_nonneg_left hDg (Real.rpow_nonneg (le_of_lt hx0) _)
+          _ = x := hxpow
+      have h3 : x ^ (1 / 20 : ℝ) * x ^ (1 / 20 : ℝ) = x ^ (1 / 10 : ℝ) := by
+        rw [← Real.rpow_add hx0]
+        norm_num
+      have h4 : (0 : ℝ) ≤ x ^ (1 / 20 : ℝ) := Real.rpow_nonneg (le_of_lt hx0) _
+      nlinarith [h2, h3, h4, hs0, hxs]
+    -- (a) the constant term
+    have ha : Real.log x ≤ ε * L / D / 4 := by
+      have h1 : x ^ (1 / 40 : ℝ) * D ≤ 2 * L := by
+        have h2 : x ^ (1 / 40 : ℝ) * D ≤ x ^ (1 / 40 : ℝ) * x ^ (9 / 10 : ℝ) :=
+          mul_le_mul_of_nonneg_left hDg (Real.rpow_nonneg (le_of_lt hx0) _)
+        have h3 : x ^ (1 / 40 : ℝ) * x ^ (9 / 10 : ℝ) = x ^ (37 / 40 : ℝ) := by
+          rw [← Real.rpow_add hx0]
+          norm_num
+        have h4 : x ^ (37 / 40 : ℝ) ≤ x ^ (19 / 20 : ℝ) := by
+          apply Real.rpow_le_rpow_of_exponent_le hx1
+          norm_num
+        rw [h3] at h2
+        linarith
+      calc Real.log x ≤ ε * x ^ (1 / 40 : ℝ) / 8 := hlog40
+        _ ≤ ε * L / D / 4 := by
+            field_simp
+            nlinarith [h1, hε, hD0]
+    -- (b) the linear term
+    have hb1 : Real.log x * (L / (D * s)) ≤ ε * L / D / 8 := by
+      have hlog_s : Real.log x / s ≤ ε / 8 := by
+        rw [div_le_div_iff₀ hs0 (by norm_num : (0 : ℝ) < 8)]
+        have h2 : 8 * Real.log x ≤ ε * x ^ (1 / 40 : ℝ) := by nlinarith [hlog40]
+        have h3 : x ^ (1 / 40 : ℝ) ≤ s :=
+          le_trans (by
+            apply Real.rpow_le_rpow_of_exponent_le hx1
+            norm_num) hs_low
+        nlinarith [h2, h3, hε]
+      calc Real.log x * (L / (D * s)) = (Real.log x / s) * (L / D) := by
+            ring_nf
+        _ ≤ (ε / 8) * (L / D) := mul_le_mul_of_nonneg_right hlog_s (by positivity)
+        _ = ε * L / D / 8 := by ring
+    -- (c) the quadratic term
+    have hc1 : Real.log x * ((L / (D * s)) * (L / (D * s))) ≤ ε * L / D / 2 := by
+      have hbsq : (L / (D * s)) * (L / (D * s)) = L * L / (D * x) := by
+        have hDx : (D * s) * (D * s) = D * x := by
+          have h1 : (D * s) * (D * s) = D * (D * (s * s)) := by ring
+          rw [h1, hxs]
+          field_simp
+        rw [div_mul_div_comm, hDx]
+      rw [hbsq]
+      have hlogL : Real.log x * (L / x) ≤ ε / 2 := by
+        have hLdef : L = x * Real.exp (-Real.sqrt (Real.log x)) := by
+          rw [hL]
+          unfold Task379.referenceLength
+          rfl
+        rw [hLdef]
+        have h5 : x * Real.exp (-Real.sqrt (Real.log x)) / x =
+            Real.exp (-Real.sqrt (Real.log x)) := by
+          rw [div_eq_iff hx0.ne']
+          ring
+        rw [h5]
+        exact hexpn
+      calc Real.log x * (L * L / (D * x)) = (Real.log x * (L / x)) * (L / D) := by
+            ring_nf
+        _ ≤ (ε / 2) * (L / D) := mul_le_mul_of_nonneg_right hlogL (by positivity)
+        _ = ε * L / D / 2 := by ring
+    have hexpand : (1 + L / (D * s)) * (1 + L / (D * s)) =
+        1 + 2 * (L / (D * s)) + (L / (D * s)) * (L / (D * s)) := by ring
+    rw [hexpand]
+    have hexpand2 : Real.log x * (1 + 2 * (L / (D * s)) + (L / (D * s)) * (L / (D * s))) =
+        Real.log x + 2 * (Real.log x * (L / (D * s))) +
+          Real.log x * ((L / (D * s)) * (L / (D * s))) := by ring
+    rw [hexpand2]
+    linarith [ha, hb1, hc1]
+  calc Real.log x * (∑ q ∈ TF, F q) ≤ Real.log x * ((1 + L / (D * s)) * (1 + L / (D * s))) :=
+        mul_le_mul_of_nonneg_left hsum (Real.log_pos hx).le
+    _ ≤ ε * L / D := hfin
+
+/-- The truncation of the model sum is the same at the ambient range `x` and at the
+window top: both filters already force `q ≤ x` because `D ≥ 1`. -/
+private theorem s145e_model_range {x : ℝ} (hx0 : 0 < x) {D : ℕ} (hD : 1 ≤ D) {z : ℕ} :
+    ∀ f : ℕ → ℝ,
+      (∑ q ∈ (Finset.range (⌊x⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x), f q) =
+        ∑ q ∈ (Finset.range (⌊(x + Task379.referenceLength x) / (D : ℝ)⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x), f q := by
+  intro f
+  have hL0 : 0 ≤ Task379.referenceLength x := by
+    unfold Task379.referenceLength; positivity
+  have hDpos : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hset : (Finset.range (⌊x⌋₊ + 1)).filter
+        (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x)
+      = (Finset.range (⌊(x + Task379.referenceLength x) / (D : ℝ)⌋₊ + 1)).filter
+        (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x) := by
+    ext q
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨-, h2, h3, h4⟩
+      refine ⟨?_, h2, h3, h4⟩
+      have hD1 : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+      have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+      have hq1 : (1 : ℝ) ≤ (q : ℝ) := by
+        exact_mod_cast (Nat.Prime.one_lt h2).le
+      have hsq : (q : ℝ) * (q : ℝ) ≤ x := by nlinarith [h4, hq0, hD1, hDpos]
+      have hqD : (q : ℝ) ≤ x / (D : ℝ) := by
+        rw [le_div_iff₀ hDpos]
+        nlinarith [h4, hq0, hq1, hDpos]
+      have hle : x / (D : ℝ) ≤ (x + Task379.referenceLength x) / (D : ℝ) :=
+        div_le_div_of_nonneg_right (by linarith) hDpos.le
+      exact Nat.lt_succ_of_le (Nat.le_floor (le_trans hqD hle))
+    · rintro ⟨-, h2, h3, h4⟩
+      refine ⟨?_, h2, h3, h4⟩
+      have hD1 : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+      have hq1 : (1 : ℝ) ≤ (q : ℝ) := by
+        exact_mod_cast Nat.Prime.one_le h2
+      have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+      have hsq : (q : ℝ) * (q : ℝ) ≤ x := by nlinarith [h4, hq0, hD1, hDpos]
+      have hqx : (q : ℝ) ≤ x := by nlinarith
+      exact Nat.lt_succ_of_le (Nat.le_floor hqx)
+  rw [hset]
+
+/-- The explicit largeness of `x` which every level of the recursion uses. -/
+private theorem s145e_level_xbig {ε : ℝ} (hε : 0 < ε) :
+    ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      (1024 : ℝ) ≤ x ∧ 400 ≤ Real.log x ∧
+      x ^ (19 / 20 : ℝ) ≤ Task379.referenceLength x ∧
+      Real.log x ≤ ε * x ^ (1 / 40 : ℝ) / 8 ∧
+      Real.log x * Real.exp (-Real.sqrt (Real.log x)) ≤ ε / 2 := by
+  have hc : 0 < ε / 8 := by linarith
+  refine ⟨max ((640 / ε) ^ (80 : ℕ))
+    (max 1024 (Real.exp (max 400 ((54 / ε) ^ 2)))), ?_⟩
+  intro x hx
+  set M : ℝ := max 400 ((54 / ε) ^ 2) with hMdef
+  have hA : ((640 / ε) ^ (80 : ℕ)) ≤ x := (le_max_left _ _).trans hx
+  have hB2 : max 1024 (Real.exp M) ≤ x := (le_max_right _ _).trans hx
+  have h1024 : (1024 : ℝ) ≤ x := (le_max_left _ _).trans hB2
+  have hexpM : Real.exp M ≤ x := (le_max_right _ _).trans hB2
+  have hlogM : M ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos M) hexpM
+    rwa [Real.log_exp] at h
+  have hlog400 : 400 ≤ Real.log x := le_trans (le_max_left _ _) hlogM
+  have hx0 : 0 < x := by linarith
+  refine ⟨h1024, hlog400, s145e_rl_ge hx0 hlog400, ?_, ?_⟩
+  · have h80 : (80 / (ε / 8)) ^ (80 : ℕ) ≤ x := by
+      have he : 80 / (ε / 8) = 640 / ε := by
+        field_simp
+        try ring
+      rw [he]
+      exact hA
+    have h1 := s145e_log_le_rpow hc h80
+    calc Real.log x ≤ ε / 8 * x ^ (1 / 40 : ℝ) := h1
+      _ = ε * x ^ (1 / 40 : ℝ) / 8 := by ring
+  · have h54 : (54 / ε) ^ 2 ≤ Real.log x := le_trans (le_max_right _ _) hlogM
+    have ht0 : 0 < Real.log x := by linarith
+    have hle := s145e_log_exp_neg_le ht0
+    have hsqrt : 54 / ε ≤ Real.sqrt (Real.log x) := by
+      rw [← Real.sqrt_sq (le_of_lt (by positivity : (0 : ℝ) < 54 / ε))]
+      exact Real.sqrt_le_sqrt h54
+    have hpos : (0 : ℝ) < 54 / ε := by positivity
+    have h27 : 27 / Real.sqrt (Real.log x) ≤ 27 / (54 / ε) := by
+      have h1 : (Real.sqrt (Real.log x))⁻¹ ≤ (54 / ε)⁻¹ := by
+        rw [← one_div, ← one_div]
+        exact one_div_le_one_div_of_le hpos hsqrt
+      calc 27 / Real.sqrt (Real.log x) = 27 * (Real.sqrt (Real.log x))⁻¹ := by
+            rw [div_eq_mul_inv]
+        _ ≤ 27 * (54 / ε)⁻¹ := mul_le_mul_of_nonneg_left h1 (by norm_num)
+        _ = 27 / (54 / ε) := by ring_nf
+    calc Real.log x * Real.exp (-Real.sqrt (Real.log x))
+        ≤ 27 / Real.sqrt (Real.log x) := hle
+      _ ≤ 27 / (54 / ε) := h27
+      _ = ε / 2 := by field_simp; ring
+
+set_option maxHeartbeats 1600000 in
+/-- The level recursion of the least prime count, by induction on the number of
+Buchstab steps `k`. One step replaces the level count by the prime count of the window
+plus the counts of the `q` rough children, replaces the level model by the prime
+density plus the truncated sum of the child models, and pays for the sum of the
+reciprocals of the level's primes with the weight `17`. -/
+private theorem s145e_level_count_all (hPNT : s145r_PNTHyp) :
+    ∀ k : ℕ, ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ (D z : ℕ), 1 ≤ D →
+      z.Prime → x ^ (1 / 10 : ℝ) < z → (D : ℝ) * z ≤ x →
+      ⌊Real.log (x / (D : ℝ)) / Real.log (z : ℝ)⌋₊ ≤ k →
+      ∀ a b : ℝ, x ≤ a → a ≤ b → b ≤ x + Task379.referenceLength x →
+      |Real.log x * ((((ints (x / (D : ℝ))
+            ((x + Task379.referenceLength x) / (D : ℝ))).filter
+          (fun r : ℕ => 2 ≤ r ∧ z ≤ r.minFac ∧
+            a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ)) -
+        (b - a) * (Real.log x / ((D : ℝ) * Real.log (z : ℝ)) *
+          Task571.buchstabModel (Real.log (x / (D : ℝ)) / Real.log (z : ℝ)))| ≤
+        ε * Task379.referenceLength x / ((D : ℝ) * 17 ^ k) := by
+  intro k
+  induction k with
+  | zero =>
+    intro ε hε
+    refine ⟨1, fun x hx D z hD hz hzx hDz hfl a b ha hab hb => ?_⟩
+    exfalso
+    have hx0 : 0 < x := by linarith
+    have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
+    have hz1 : (1 : ℝ) < (z : ℝ) := by exact_mod_cast hz.one_lt
+    have hzlog : 0 < Real.log (z : ℝ) := Real.log_pos hz1
+    have hu1 : Real.log (x / (D : ℝ)) / Real.log (z : ℝ) < 1 := by
+      have h0 : ⌊Real.log (x / (D : ℝ)) / Real.log (z : ℝ)⌋₊ = 0 := Nat.le_zero.mp hfl
+      have h := Nat.lt_floor_add_one (Real.log (x / (D : ℝ)) / Real.log (z : ℝ))
+      rw [h0] at h
+      simpa using h
+    have hlog : Real.log (x / (D : ℝ)) < Real.log (z : ℝ) := by
+      rw [div_lt_one hzlog] at hu1
+      exact hu1
+    have hlt : x / (D : ℝ) < (z : ℝ) := by
+      by_contra hcon
+      push_neg at hcon
+      have h := Real.log_le_log (by positivity) hcon
+      linarith
+    rw [div_lt_iff₀ hDR] at hlt
+    linarith
+  | succ k ih =>
+    intro ε hε
+    have hεa : (0 : ℝ) < ε / 2000 := by linarith
+    have hεb : (0 : ℝ) < ε / (4 * 17 ^ (k + 1)) := by positivity
+    obtain ⟨X1, hX1⟩ := ih (ε / 2000) hεa
+    obtain ⟨X2, hX2⟩ := s145e_level_prime' hPNT (ε / (4 * 17 ^ (k + 1))) hεb
+    obtain ⟨X3, hX3⟩ := s145e_level_model (ε / (4 * 17 ^ (k + 1))) hεb
+    obtain ⟨X4, hX4⟩ := s145e_level_xbig (ε := ε / (4 * 17 ^ (k + 1))) hεb
+    refine ⟨max (max X1 X2) (max X3 X4), ?_⟩
+    intro x hx D z hD hz hzx hDz hfl a b ha hab hb
+    have hxX1 : X1 ≤ x := (le_max_left X1 X2).trans ((le_max_left _ _).trans hx)
+    have hxX2 : X2 ≤ x := (le_max_right X1 X2).trans ((le_max_left _ _).trans hx)
+    have hxX3 : X3 ≤ x := (le_max_left X3 X4).trans ((le_max_right _ _).trans hx)
+    have hxX4 : X4 ≤ x := (le_max_right X3 X4).trans ((le_max_right _ _).trans hx)
+    obtain ⟨hx1024, hlog400, hL19, hlog40, hexpn⟩ := hX4 x hxX4
+    have hx0 : 0 < x := by linarith
+    have hx1 : 1 < x := by linarith
+    have hlx : 0 < Real.log x := Real.log_pos hx1
+    have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
+    have hD1R : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+    have hz1 : (1 : ℝ) < (z : ℝ) := by exact_mod_cast hz.one_lt
+    have hz0 : (0 : ℝ) < (z : ℝ) := lt_trans zero_lt_one hz1
+    have hzlog : 0 < Real.log (z : ℝ) := Real.log_pos hz1
+    have hDg : (D : ℝ) ≤ x ^ (9 / 10 : ℝ) :=
+      s145e_D_le_rpow hx0 (by omega : 0 < D) hz.pos hzx hDz
+    set L : ℝ := Task379.referenceLength x with hL
+    have hL0 : 0 ≤ L := by rw [hL]; unfold Task379.referenceLength; positivity
+    have hba : b - a ≤ L := by rw [hL]; linarith
+    have hba0 : 0 ≤ b - a := by linarith
+    set u : ℝ := x / (D : ℝ) with hu
+    set v : ℝ := (x + L) / (D : ℝ) with hv
+    have hu0 : 0 < u := by rw [hu]; positivity
+    have hv0 : 0 ≤ v := by rw [hv]; positivity
+    set T : ℝ := ε * L / ((D : ℝ) * 17 ^ (k + 1)) with hT
+    set CZ : ℝ := (((ints u v).filter (fun r : ℕ => 2 ≤ r ∧ z ≤ r.minFac ∧
+      a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ) with hCZ
+    set PZ : ℝ := (((ints u v).filter (fun r : ℕ => r.Prime ∧ z ≤ r ∧
+      a < (D : ℝ) * r ∧ (D : ℝ) * r < b)).card : ℝ) with hPZ
+    set pterm : ℝ := Real.log x / ((D : ℝ) * Real.log u) with hpterm
+    set MZ : ℝ := Real.log x / ((D : ℝ) * Real.log (z : ℝ)) *
+      Task571.buchstabModel (Real.log u / Real.log (z : ℝ)) with hMZ
+    set Cq : ℕ → ℝ := fun q => (((ints (u / q) (v / q)).filter
+      (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧ a < ((D : ℝ) * q) * r ∧
+        ((D : ℝ) * q) * r < b)).card : ℝ) with hCq
+    set mq : ℕ → ℝ := fun q => Real.log x / ((D : ℝ) * q * Real.log q) *
+      Task571.buchstabModel (Real.log (x / ((D : ℝ) * q)) / Real.log q) with hmq
+    set Q : Finset ℕ := (Finset.range (⌊v⌋₊ + 1)).filter
+      (fun q : ℕ => q.Prime ∧ z ≤ q) with hQ
+    set QA : Finset ℕ := Q.filter (fun q : ℕ => (D : ℝ) * q * q ≤ x) with hQA
+    set QB : Finset ℕ := Q.filter (fun q : ℕ => ¬ ((D : ℝ) * q * q ≤ x)) with hQB
+    -- the prime part
+    have hP : |Real.log x * PZ - (b - a) * pterm| ≤ T / 4 := by
+      have h := hX2 x hxX2 D z hD hz hzx hDz a b ha hab hb
+      have h1 : |Real.log x * PZ - (b - a) * pterm| ≤
+          ε / (4 * 17 ^ (k + 1)) * Task379.referenceLength x / (D : ℝ) := by
+        simpa [hPZ, hpterm, hu, hv] using h
+      have h2 : ε / (4 * 17 ^ (k + 1)) * Task379.referenceLength x / (D : ℝ) = T / 4 := by
+        rw [hT, hL]
+        field_simp
+        try ring
+      rw [h2] at h1
+      exact h1
+    -- the children inside the model range
+    have hchild : ∀ q ∈ QA,
+        |Real.log x * Cq q - (b - a) * mq q| ≤
+          ε / 2000 * L / ((D : ℝ) * q * 17 ^ k) := by
+      intro q hq
+      obtain ⟨hqQ, hqA⟩ := Finset.mem_filter.mp hq
+      obtain ⟨-, hqP⟩ := Finset.mem_filter.mp hqQ
+      have hqprime : q.Prime := hqP.1
+      have hzq : z ≤ q := hqP.2
+      have hq2 : 2 ≤ q := hqprime.two_le
+      have hq0 : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
+      have hDq1 : 1 ≤ D * q :=
+        Nat.one_le_iff_ne_zero.mpr (by positivity : D * q ≠ 0)
+      have hqx : x ^ (1 / 10 : ℝ) < (q : ℝ) :=
+        lt_of_lt_of_le hzx (by exact_mod_cast hzq)
+      have hDqq : ((D * q : ℕ) : ℝ) * q ≤ x := by
+        rw [Nat.cast_mul]
+        push_cast
+        exact hqA
+      have hflq : ⌊Real.log (x / ((D * q : ℕ) : ℝ)) / Real.log (q : ℝ)⌋₊ ≤ k := by
+        have hDq0 : (0 : ℝ) < ((D * q : ℕ) : ℝ) := by
+          rw [Nat.cast_mul]
+          positivity
+        have hqlog : 0 < Real.log (q : ℝ) := Real.log_pos (by exact_mod_cast hqprime.one_lt)
+        have hxqlog : Real.log (x / ((D * q : ℕ) : ℝ)) =
+            Real.log (x / (D : ℝ)) - Real.log (q : ℝ) := by
+          rw [Nat.cast_mul, Real.log_div hx0.ne' (by positivity),
+            Real.log_div hx0.ne' hDR.ne', Real.log_mul hDR.ne' hq0.ne']
+          ring
+        have hU0 : 0 ≤ Real.log (x / (D : ℝ)) := by
+          apply Real.log_nonneg
+          rw [le_div_iff₀ hDR]
+          have hz1re : (1 : ℝ) ≤ (z : ℝ) := by exact_mod_cast hz.one_le
+          nlinarith [hDz, hz1re, hDR]
+        have hzlog' : Real.log (z : ℝ) ≤ Real.log (q : ℝ) :=
+          Real.log_le_log hz0 (by exact_mod_cast hzq)
+        have hmono : Real.log (x / ((D * q : ℕ) : ℝ)) / Real.log (q : ℝ) ≤
+            Real.log (x / (D : ℝ)) / Real.log (z : ℝ) - 1 := by
+          rw [hxqlog, sub_div, div_self hqlog.ne']
+          have h1 : Real.log (x / (D : ℝ)) / Real.log (q : ℝ) ≤
+              Real.log (x / (D : ℝ)) / Real.log (z : ℝ) :=
+            div_le_div_of_nonneg_left hU0 hzlog hzlog'
+          linarith
+        have hu2 : Real.log (x / (D : ℝ)) / Real.log (z : ℝ) < (k : ℝ) + 2 := by
+          have h := Nat.lt_floor_add_one (Real.log (x / (D : ℝ)) / Real.log (z : ℝ))
+          have h2 : ((⌊Real.log (x / (D : ℝ)) / Real.log (z : ℝ)⌋₊ : ℕ) : ℝ) ≤ (k : ℝ) + 1 := by
+            exact_mod_cast hfl
+          linarith
+        have hflt : ⌊Real.log (x / ((D * q : ℕ) : ℝ)) / Real.log (q : ℝ)⌋₊ < k + 1 := by
+          rcases lt_or_ge (Real.log (x / ((D * q : ℕ) : ℝ)) / Real.log (q : ℝ)) 1 with h1 | h1
+          · rw [Nat.floor_eq_zero.mpr (by linarith : Real.log (x / ((D * q : ℕ) : ℝ)) /
+              Real.log (q : ℝ) < 1)]
+            omega
+          · have h2 : Real.log (x / ((D * q : ℕ) : ℝ)) / Real.log (q : ℝ) <
+                ((k + 1 : ℕ) : ℝ) := by
+              have hk1 : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
+              rw [hk1]
+              linarith [hmono, hu2]
+            exact (Nat.floor_lt (by linarith)).mpr h2
+        omega
+      have h := hX1 x hxX1 (D * q) q hDq1 hqprime hqx hDqq hflq a b ha hab hb
+      have h5 : ε / 2000 * Task379.referenceLength x / (((D * q : ℕ) : ℝ) * 17 ^ k) =
+          ε / 2000 * L / ((D : ℝ) * q * 17 ^ k) := by
+        rw [hL, Nat.cast_mul]
+        try field_simp
+      rw [h5] at h
+      simpa [hCq, hmq, hu, hv, Nat.cast_mul, div_div] using h
+    have h2sum : (∑ q ∈ QA, |Real.log x * Cq q - (b - a) * mq q|) ≤ T / 4 := by
+      have h1 : (∑ q ∈ QA, |Real.log x * Cq q - (b - a) * mq q|) ≤
+          ∑ q ∈ QA, ε / 2000 * L / ((D : ℝ) * q * 17 ^ k) := Finset.sum_le_sum hchild
+      have h2 : (∑ q ∈ QA, ε / 2000 * L / ((D : ℝ) * q * 17 ^ k)) =
+          ε / 2000 * L / 17 ^ k / (D : ℝ) * (∑ q ∈ QA, 1 / (q : ℝ)) := by
+        have hsplit : ∀ q : ℕ, ε / 2000 * L / ((D : ℝ) * q * 17 ^ k) =
+            (ε / 2000 * L / 17 ^ k / (D : ℝ)) * (1 / (q : ℝ)) := by
+          intro q
+          field_simp
+          try ring
+        simp only [hsplit]
+        rw [Finset.mul_sum]
+      have h3 : (∑ q ∈ QA, 1 / (q : ℝ)) ≤ 18 := by
+        have hsub : QA ⊆ insert z ((Finset.Ioc z ⌊x⌋₊).filter Nat.Prime) := by
+          intro q hq
+          obtain ⟨hqQ, hqA⟩ := Finset.mem_filter.mp hq
+          obtain ⟨hqrange, hqP⟩ := Finset.mem_filter.mp hqQ
+          have hqprime : q.Prime := hqP.1
+          have hzq : z ≤ q := hqP.2
+          have hqx : (q : ℝ) ≤ x := by
+            have hsq : ((q : ℝ)) * ((q : ℝ)) ≤ x := by nlinarith
+            have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hqprime.one_le
+            nlinarith
+          have hqx' : q ≤ ⌊x⌋₊ := Nat.le_floor hqx
+          rcases eq_or_lt_of_le hzq with h | h
+          · rw [← h]
+            exact Finset.mem_insert_self _ _
+          · exact Finset.mem_insert_of_mem
+              (Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨h, hqx'⟩, hqprime⟩)
+        have hle1 : (∑ q ∈ QA, 1 / (q : ℝ)) ≤
+            ∑ q ∈ insert z ((Finset.Ioc z ⌊x⌋₊).filter Nat.Prime), 1 / (q : ℝ) := by
+          apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+          intro q _ _
+          have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+          exact div_nonneg (by norm_num) hq0
+        have hsplit : (∑ q ∈ insert z ((Finset.Ioc z ⌊x⌋₊).filter Nat.Prime), 1 / (q : ℝ))
+            = 1 / (z : ℝ) + ∑ q ∈ (Finset.Ioc z ⌊x⌋₊).filter Nat.Prime, 1 / (q : ℝ) := by
+          rw [Finset.sum_insert]
+          simp
+        have hzW : z ≤ ⌊x⌋₊ := by
+          apply Nat.le_floor
+          have hzR : (0 : ℝ) ≤ (z : ℝ) := Nat.cast_nonneg z
+          nlinarith [hDz, hD1R, hzR]
+        have hpm : (∑ q ∈ (Finset.Ioc z ⌊x⌋₊).filter Nat.Prime, 1 / (q : ℝ)) ≤ 17 := by
+          apply s145e_prime_mass (x := x) (by linarith) (y := z) (W := ⌊x⌋₊) hzW
+          · have h := Real.log_lt_log (Real.rpow_pos_of_pos hx0 _) hzx
+            rw [Real.log_rpow hx0] at h
+            linarith
+          · have hle : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (le_of_lt hx0)
+            have h1 : (0 : ℝ) < (⌊x⌋₊ : ℝ) := by
+              have h2 : 1 ≤ ⌊x⌋₊ := Nat.le_floor (by
+                have h3 : (1 : ℝ) ≤ x := le_of_lt hx1
+                simpa using h3)
+              exact_mod_cast (by omega : 0 < ⌊x⌋₊)
+            exact Real.log_le_log h1 hle
+        have hz1' : 1 / (z : ℝ) ≤ 1 := by
+          rw [div_le_one hz0]
+          exact_mod_cast hz.one_le
+        rw [hsplit] at hle1
+        linarith [hle1, hpm, hz1']
+      rw [h2] at h1
+      have h4 : ε / 2000 * L / 17 ^ k / (D : ℝ) * (∑ q ∈ QA, 1 / (q : ℝ)) ≤ T / 4 := by
+        have h17k : (0 : ℝ) < 17 ^ k := by positivity
+        have hc0 : (0 : ℝ) ≤ ε / 2000 * L / 17 ^ k / (D : ℝ) := by positivity
+        have hstep : ε / 2000 * L / 17 ^ k / (D : ℝ) * (∑ q ∈ QA, 1 / (q : ℝ)) ≤
+            ε / 2000 * L / 17 ^ k / (D : ℝ) * 18 :=
+          mul_le_mul_of_nonneg_left h3 hc0
+        have hpow : (17 : ℝ) ^ (k + 1) = 17 ^ k * 17 := pow_succ 17 k
+        have hEq : ε / 2000 * L / 17 ^ k / (D : ℝ) * 18 =
+            ε * L / ((D : ℝ) * (17 ^ k * 17)) / 4 * (18 * 68 / 2000) := by
+          field_simp
+          try ring
+        have hfac : 18 * 68 / 2000 ≤ (1 : ℝ) := by norm_num
+        have hpos : (0 : ℝ) ≤ ε * L / ((D : ℝ) * (17 ^ k * 17)) / 4 := by positivity
+        have hfin : ε / 2000 * L / 17 ^ k / (D : ℝ) * 18 ≤
+            ε * L / ((D : ℝ) * (17 ^ k * 17)) / 4 := by
+          rw [hEq]
+          calc ε * L / ((D : ℝ) * (17 ^ k * 17)) / 4 * (18 * 68 / 2000)
+              ≤ ε * L / ((D : ℝ) * (17 ^ k * 17)) / 4 * 1 :=
+                mul_le_mul_of_nonneg_left hfac hpos
+            _ = ε * L / ((D : ℝ) * (17 ^ k * 17)) / 4 := by ring
+        rw [hT, hpow]
+        linarith
+      linarith [h1, h4]
+    -- the model part: the truncated sum of the child models is the level model
+    have hM : |(b - a) * (∑ q ∈ QA, mq q) - (b - a) * (MZ - pterm)| ≤ T / 4 := by
+      have hMform : (b - a) * (∑ q ∈ QA, mq q) - (b - a) * (MZ - pterm)
+          = (b - a) * ((∑ q ∈ QA, mq q) - (MZ - pterm)) := by ring
+      rw [hMform]
+      have hm := hX3 x hxX3 D z hD hz hzx
+      have hrange := s145e_model_range (D := D) (z := z) hx0 hD mq
+      have hQAeq : (∑ q ∈ (Finset.range (⌊v⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x), mq q) =
+          ∑ q ∈ QA, mq q := by
+        rw [hQA, hQ, Finset.filter_filter]
+        congr 1
+        ext q
+        simp only [Finset.mem_filter]
+        tauto
+      have hsum_eq : (∑ q ∈ QA, mq q) = (∑ q ∈ (Finset.range (⌊x⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ z ≤ q ∧ (D : ℝ) * q * q ≤ x), mq q) := by
+        rw [← hQAeq, ← hrange]
+      have h1 : |(∑ q ∈ QA, mq q) - (MZ - pterm)| ≤
+          ε / (4 * 17 ^ (k + 1)) / (D : ℝ) := by
+        rw [hsum_eq]
+        simpa [hMZ, hpterm, hu] using hm
+      have h2 : |(b - a) * ((∑ q ∈ QA, mq q) - (MZ - pterm))| =
+          (b - a) * |(∑ q ∈ QA, mq q) - (MZ - pterm)| := by
+        rw [abs_mul, abs_of_nonneg hba0]
+      rw [h2]
+      calc (b - a) * |(∑ q ∈ QA, mq q) - (MZ - pterm)|
+          ≤ L * (ε / (4 * 17 ^ (k + 1)) / (D : ℝ)) :=
+            mul_le_mul hba h1 (abs_nonneg _) hL0
+        _ = T / 4 := by rw [hT]; field_simp; try ring
+    -- the tail
+    have hB : |Real.log x * (∑ q ∈ QB, Cq q)| ≤ T / 4 := by
+      have hsum_nonneg : 0 ≤ ∑ q ∈ QB, Cq q :=
+        Finset.sum_nonneg (fun q _ => by rw [hCq]; positivity)
+      have h := s145e_tail_sum (x := x) (a := a) (b := b) hx1 ha hab hb hD1R hz hzx hDz hεb
+        hL19 hDg hlog40 hexpn
+      have h1 : Real.log x * (∑ q ∈ QB, Cq q) ≤
+          ε / (4 * 17 ^ (k + 1)) * Task379.referenceLength x / (D : ℝ) := by
+        simpa [hQB, hQ, hv, hL, hCq, hu] using h
+      rw [abs_of_nonneg (mul_nonneg hlx.le hsum_nonneg)]
+      calc Real.log x * (∑ q ∈ QB, Cq q)
+          ≤ ε / (4 * 17 ^ (k + 1)) * Task379.referenceLength x / (D : ℝ) := h1
+        _ = T / 4 := by rw [hT, hL]; field_simp; try ring
+    -- the assembly
+    have hrough := s145e_rough_split (D := (D : ℝ)) (a := a) (b := b) hDR hu0 hv0 (q := z) hz
+    have hCsplit : CZ = PZ + ((∑ q ∈ QA, Cq q) + ∑ q ∈ QB, Cq q) := by
+      have hsplit : (∑ q ∈ QA, Cq q) + ∑ q ∈ QB, Cq q = ∑ q ∈ Q, Cq q := by
+        rw [hQA, hQB]
+        exact Finset.sum_filter_add_sum_filter_not Q
+          (fun q : ℕ => (D : ℝ) * q * q ≤ x) Cq
+      rw [hsplit]
+      exact hrough
+    have hid : Real.log x * CZ - (b - a) * MZ =
+        (Real.log x * PZ - (b - a) * pterm)
+        + (∑ q ∈ QA, (Real.log x * Cq q - (b - a) * mq q))
+        + ((b - a) * (∑ q ∈ QA, mq q) - (b - a) * (MZ - pterm))
+        + Real.log x * (∑ q ∈ QB, Cq q) := by
+      rw [hCsplit]
+      have e1 : Real.log x * (PZ + ((∑ q ∈ QA, Cq q) + ∑ q ∈ QB, Cq q)) =
+          Real.log x * PZ + (∑ q ∈ QA, Real.log x * Cq q)
+            + Real.log x * (∑ q ∈ QB, Cq q) := by
+        rw [mul_add, mul_add, Finset.mul_sum]
+        ring
+      have e2 : (∑ q ∈ QA, (Real.log x * Cq q - (b - a) * mq q)) =
+          (∑ q ∈ QA, Real.log x * Cq q) - (b - a) * (∑ q ∈ QA, mq q) := by
+        rw [Finset.sum_sub_distrib, Finset.mul_sum]
+      rw [e1, e2]
+      ring
+    have habs : |Real.log x * CZ - (b - a) * MZ| ≤
+        |Real.log x * PZ - (b - a) * pterm|
+        + (∑ q ∈ QA, |Real.log x * Cq q - (b - a) * mq q|)
+        + |(b - a) * (∑ q ∈ QA, mq q) - (b - a) * (MZ - pterm)|
+        + |Real.log x * (∑ q ∈ QB, Cq q)| := by
+      have h4 := Finset.abs_sum_le_sum_abs
+        (fun q => Real.log x * Cq q - (b - a) * mq q) QA
+      have t1 := abs_add_le (Real.log x * PZ - (b - a) * pterm
+        + (∑ q ∈ QA, (Real.log x * Cq q - (b - a) * mq q))
+        + ((b - a) * (∑ q ∈ QA, mq q) - (b - a) * (MZ - pterm)))
+        (Real.log x * (∑ q ∈ QB, Cq q))
+      have t2 := abs_add_le (Real.log x * PZ - (b - a) * pterm
+        + (∑ q ∈ QA, (Real.log x * Cq q - (b - a) * mq q)))
+        ((b - a) * (∑ q ∈ QA, mq q) - (b - a) * (MZ - pterm))
+      have t3 := abs_add_le (Real.log x * PZ - (b - a) * pterm)
+        (∑ q ∈ QA, (Real.log x * Cq q - (b - a) * mq q))
+      rw [hid]
+      linarith
+    have hT4 : T / 4 + T / 4 + T / 4 + T / 4 = T := by ring
+    linarith [habs, hP, h2sum, hM, hB, hT4]
+
+/-- LEAF: MMS page 11 bottom display, after the proved least prime identity:
+for each least prime q at least p one of m equal to n over d, the count of m
+over q rough at q at modulus d q, at most x to the nine tenths, from the
+hypothesis by a bounded depth recursion, summed over q; q squared above x over
+d and prime powers are negligible. Class HARD. -/
+theorem s145e_leastPrime_count (hPNT : s145r_PNTHyp) :
+    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ p ∈ primeTriples x,
+      ∀ a b : ℝ, x ≤ a → a ≤ b → b ≤ x + Task379.referenceLength x →
+      |Real.log x * (∑ n ∈ ints x (x + Task379.referenceLength x),
+          if tripleProduct p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+            (if (n / tripleProduct p).Prime then 0 else
+              if (p.1 : ℝ) ≤ ((n / tripleProduct p).minFac : ℝ) then
+                Task361.roughIndicator (n / tripleProduct p / (n / tripleProduct p).minFac)
+                  (n / tripleProduct p).minFac else 0) else 0) -
+          (b - a) * s145e_leastPrimeMain x p| ≤
+        ε * Task379.referenceLength x / tripleProduct p := by
+  intro ε hε
+  have hε4 : (0 : ℝ) < ε / 4 := by linarith
+  obtain ⟨X1, hX1⟩ := s145e_level_count_all hPNT 9 (ε / 4) hε4
+  obtain ⟨X2, hX2⟩ := s145e_level_model (ε / 4) hε4
+  obtain ⟨X3, hX3⟩ := s145e_level_prime' hPNT (ε / 4) hε4
+  refine ⟨max (max X1 X2) (max X3 1024), fun x hx p hp a b ha hab hb => ?_⟩
+  have hxX1 : X1 ≤ x := (le_max_left X1 X2).trans ((le_max_left _ _).trans hx)
+  have hxX2 : X2 ≤ x := (le_max_right X1 X2).trans ((le_max_left _ _).trans hx)
+  have hxX3 : X3 ≤ x := (le_max_left X3 1024).trans ((le_max_right _ _).trans hx)
+  have hx1024 : (1024 : ℝ) ≤ x := (le_max_right X3 1024).trans ((le_max_right _ _).trans hx)
+  have hx1 : 1 < x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hlx : 0 < Real.log x := Real.log_pos hx1
+  have hp1 : p.1.Prime := (mem_filter.mp hp).2.1
+  have hp1gt : x ^ (1 / 10 : ℝ) < (p.1 : ℝ) := (mem_filter.mp hp).2.2.2.2.1
+  have hp1pos : (0 : ℝ) < (p.1 : ℝ) := by exact_mod_cast hp1.pos
+  have hp1log : 0 < Real.log (p.1 : ℝ) := Real.log_pos (by exact_mod_cast hp1.one_lt)
+  have hdpos : 0 < tripleProduct p := tripleProduct_pos hp
+  have hdR : (0 : ℝ) < (tripleProduct p : ℝ) := by exact_mod_cast hdpos
+  have hL0 : 0 ≤ Task379.referenceLength x := by
+    unfold Task379.referenceLength; positivity
+  have hdp : (tripleProduct p : ℝ) * p.1 ≤ x :=
+    (Real.log_le_log_iff (by positivity) hx0).mp (s145r_triple_logs hx1 hp).2
+  have hba : b - a ≤ Task379.referenceLength x := by linarith
+  have hba0 : 0 ≤ b - a := by linarith
+  -- the depth is at most nine
+  have hfl : ⌊Real.log (x / (tripleProduct p : ℝ)) / Real.log (p.1 : ℝ)⌋₊ ≤ 9 := by
+    have hd1 : (1 : ℝ) ≤ (tripleProduct p : ℝ) := by
+      exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hdpos.ne')
+    have h1 : Real.log (x / (tripleProduct p : ℝ)) ≤ Real.log x := by
+      apply Real.log_le_log (by positivity)
+      rw [div_le_iff₀ hdR]
+      nlinarith [hd1, hx0, hdR]
+    have h2 : Real.log x / 10 < Real.log (p.1 : ℝ) := by
+      have h := Real.log_lt_log (Real.rpow_pos_of_pos hx0 _) hp1gt
+      rw [Real.log_rpow hx0] at h
+      linarith
+    have h3 : Real.log (x / (tripleProduct p : ℝ)) / Real.log (p.1 : ℝ) < 10 := by
+      rw [div_lt_iff₀ hp1log]
+      linarith
+    have hp1one : (1 : ℝ) ≤ (p.1 : ℝ) := by exact_mod_cast hp1.one_le
+    have hnonneg : (0 : ℝ) ≤ Real.log (x / (tripleProduct p : ℝ)) / Real.log (p.1 : ℝ) := by
+      apply div_nonneg _ hp1log.le
+      apply Real.log_nonneg
+      rw [le_div_iff₀ hdR]
+      nlinarith [hdp, hp1one, hdR]
+    have h4 : ⌊Real.log (x / (tripleProduct p : ℝ)) / Real.log (p.1 : ℝ)⌋₊ < 10 :=
+      (Nat.floor_lt hnonneg).mpr h3
+    omega
+  -- the level objects
+  set C : ℝ := (((ints (x / (tripleProduct p : ℝ))
+      ((x + Task379.referenceLength x) / (tripleProduct p : ℝ))).filter
+      (fun r : ℕ => 2 ≤ r ∧ p.1 ≤ r.minFac ∧ a < (tripleProduct p : ℝ) * r ∧
+        (tripleProduct p : ℝ) * r < b)).card : ℝ) with hC
+  set P : ℝ := (((ints (x / (tripleProduct p : ℝ))
+      ((x + Task379.referenceLength x) / (tripleProduct p : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ p.1 ≤ r ∧ a < (tripleProduct p : ℝ) * r ∧
+        (tripleProduct p : ℝ) * r < b)).card : ℝ) with hP
+  set Mz : ℝ := Real.log x / ((tripleProduct p : ℝ) * Real.log (p.1 : ℝ)) *
+      Task571.buchstabModel (Real.log (x / (tripleProduct p : ℝ)) / Real.log (p.1 : ℝ)) with hMz
+  set qterm : ℝ := Real.log x /
+      ((tripleProduct p : ℝ) * Real.log (x / (tripleProduct p : ℝ))) with hqterm
+  set S : ℝ := ∑ q ∈ (Finset.range (⌊x⌋₊ + 1)).filter
+      (fun q : ℕ => q.Prime ∧ p.1 ≤ q ∧ (tripleProduct p : ℝ) * q * q ≤ x),
+      Real.log x / ((tripleProduct p : ℝ) * q * Real.log q) *
+        Task571.buchstabModel (Real.log (x / ((tripleProduct p : ℝ) * q)) / Real.log q) with hS
+  have hM : s145e_leastPrimeMain x p = S := by
+    rw [hS]
+    rfl
+  -- the three estimates
+  have hlev : |Real.log x * C - (b - a) * Mz| ≤
+      ε / 4 * Task379.referenceLength x / ((tripleProduct p : ℝ) * 17 ^ 9) := by
+    have h := hX1 x hxX1 (tripleProduct p) p.1 (by omega) hp1 hp1gt hdp hfl a b ha hab hb
+    simpa [hC, hMz] using h
+  have hlev' : |Real.log x * C - (b - a) * Mz| ≤
+      ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+    refine le_trans hlev ?_
+    have h17 : (1 : ℝ) ≤ 17 ^ 9 := by norm_num
+    have hEL : (0 : ℝ) ≤ ε / 4 * Task379.referenceLength x := by positivity
+    have hstep : (tripleProduct p : ℝ) ≤ (tripleProduct p : ℝ) * 17 ^ 9 := by
+      nlinarith [hdR, h17]
+    exact div_le_div_of_nonneg_left hEL hdR hstep
+  have hmod : |S - (Mz - qterm)| ≤ ε / 4 / (tripleProduct p : ℝ) := by
+    have h := hX2 x hxX2 (tripleProduct p) p.1 (by omega) hp1 hp1gt
+    simpa [hS, hMz, hqterm] using h
+  have hPvacf : (ints (x / (tripleProduct p : ℝ))
+      ((x + Task379.referenceLength x) / (tripleProduct p : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ p.1 ≤ r ∧ a < (tripleProduct p : ℝ) * r ∧
+        (tripleProduct p : ℝ) * r < b) =
+      (ints (x / (tripleProduct p : ℝ))
+      ((x + Task379.referenceLength x) / (tripleProduct p : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ a < (tripleProduct p : ℝ) * r ∧
+        (tripleProduct p : ℝ) * r < b) := by
+    apply Finset.filter_congr
+    intro r _
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, h3.1, h3.2⟩
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨h1, ?_, h2, h3⟩
+      by_contra hlt
+      push_neg at hlt
+      have h2' : (r : ℝ) < (p.1 : ℝ) := by exact_mod_cast hlt
+      have h3' : (tripleProduct p : ℝ) * r < (tripleProduct p : ℝ) * p.1 := by nlinarith
+      linarith [hdp, ha]
+  have hPvac : (((ints (x / (tripleProduct p : ℝ))
+      ((x + Task379.referenceLength x) / (tripleProduct p : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ p.1 ≤ r ∧ a < (tripleProduct p : ℝ) * r ∧
+        (tripleProduct p : ℝ) * r < b)).card : ℝ) =
+      (((ints (x / (tripleProduct p : ℝ))
+      ((x + Task379.referenceLength x) / (tripleProduct p : ℝ))).filter
+      (fun r : ℕ => r.Prime ∧ a < (tripleProduct p : ℝ) * r ∧
+        (tripleProduct p : ℝ) * r < b)).card : ℝ) := by
+    rw [hPvacf]
+  have hpr : |(b - a) * qterm - Real.log x * P| ≤
+      ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+    have h := hX3 x hxX3 (tripleProduct p) p.1 (by omega) hp1 hp1gt hdp a b ha hab hb
+    have h1 : |Real.log x * P - (b - a) * qterm| ≤
+        ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+      simpa [hP, hqterm, hPvac] using h
+    rwa [abs_sub_comm]
+  -- the split of the leaf count
+  have hSLCP :
+      (∑ n ∈ ints x (x + Task379.referenceLength x),
+        if tripleProduct p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+          (if (n / tripleProduct p).Prime then 0 else
+            if (p.1 : ℝ) ≤ ((n / tripleProduct p).minFac : ℝ) then
+              Task361.roughIndicator (n / tripleProduct p / (n / tripleProduct p).minFac)
+                (n / tripleProduct p).minFac else 0) else 0) = C - P := by
+    have hrec := s145e_leastPrime_recursion hx1 hp a b
+    have hrough := s145e_rough_split (D := (tripleProduct p : ℝ))
+      (u := x / (tripleProduct p : ℝ))
+      (v := (x + Task379.referenceLength x) / (tripleProduct p : ℝ))
+      (a := a) (b := b) hdR (by positivity) (by positivity) (q := p.1) hp1
+    have h2 : C = P + ((∑ q ∈ (Finset.range
+        (⌊(x + Task379.referenceLength x) / (tripleProduct p : ℝ)⌋₊ + 1)).filter
+          (fun q : ℕ => q.Prime ∧ p.1 ≤ q),
+          (((ints ((x / (tripleProduct p : ℝ)) / q)
+            (((x + Task379.referenceLength x) / (tripleProduct p : ℝ)) / q)).filter
+            (fun r : ℕ => 2 ≤ r ∧ q ≤ r.minFac ∧
+              a < ((tripleProduct p : ℝ) * q) * r ∧
+              ((tripleProduct p : ℝ) * q) * r < b)).card : ℝ))) := by
+      rw [hC, hP]
+      exact hrough
+    rw [hrec, h2]
+    simp only [div_div]
+    ring
+  -- assembling
+  have hid : Real.log x *
+      (∑ n ∈ ints x (x + Task379.referenceLength x),
+        if tripleProduct p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+          (if (n / tripleProduct p).Prime then 0 else
+            if (p.1 : ℝ) ≤ ((n / tripleProduct p).minFac : ℝ) then
+              Task361.roughIndicator (n / tripleProduct p / (n / tripleProduct p).minFac)
+                (n / tripleProduct p).minFac else 0) else 0) -
+      (b - a) * s145e_leastPrimeMain x p =
+      (Real.log x * C - (b - a) * Mz) + ((b - a) * qterm - Real.log x * P)
+        - (b - a) * (S - (Mz - qterm)) := by
+    rw [hSLCP, hM]
+    ring
+  have h3 : |(b - a) * (S - (Mz - qterm))| ≤
+      ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+    rw [abs_mul, abs_of_nonneg hba0]
+    calc (b - a) * |S - (Mz - qterm)|
+        ≤ Task379.referenceLength x * (ε / 4 / (tripleProduct p : ℝ)) :=
+          mul_le_mul hba hmod (abs_nonneg _) hL0
+      _ = ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by ring
+  rw [hid]
+  have t1 := abs_add_le (Real.log x * C - (b - a) * Mz)
+    ((b - a) * qterm - Real.log x * P)
+  have t2 := abs_add_le ((Real.log x * C - (b - a) * Mz) + ((b - a) * qterm - Real.log x * P))
+    (-((b - a) * (S - (Mz - qterm))))
+  have t3 : abs (-((b - a) * (S - (Mz - qterm)))) = abs ((b - a) * (S - (Mz - qterm))) :=
+    abs_neg _
+  rw [t3] at t2
+  have hsum3 : |Real.log x * C - (b - a) * Mz| + |(b - a) * qterm - Real.log x * P|
+      + |(b - a) * (S - (Mz - qterm))| ≤
+      ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ)
+        + ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ)
+        + ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+    linarith [hlev', hpr, h3]
+  have hfin : ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ)
+        + ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ)
+        + ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ)
+      ≤ ε * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+    have heq : ε * Task379.referenceLength x / (tripleProduct p : ℝ)
+        = 4 * (ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ)) := by ring
+    rw [heq]
+    have hnon : (0 : ℝ) ≤ ε / 4 * Task379.referenceLength x / (tripleProduct p : ℝ) := by
+      positivity
+    linarith
+  have hconv : |Real.log x * C - (b - a) * Mz + ((b - a) * qterm - Real.log x * P)
+      - (b - a) * (S - (Mz - qterm))|
+      = |(Real.log x * C - (b - a) * Mz + ((b - a) * qterm - Real.log x * P))
+          + (-((b - a) * (S - (Mz - qterm))))| := by rw [sub_eq_add_neg]
+  rw [hconv]
+  have hstep1 :
+      |(Real.log x * C - (b - a) * Mz + ((b - a) * qterm - Real.log x * P))
+          + (-((b - a) * (S - (Mz - qterm))))|
+      ≤ |Real.log x * C - (b - a) * Mz| + |(b - a) * qterm - Real.log x * P|
+        + |(b - a) * (S - (Mz - qterm))| := by
+    have h1 := abs_add_le
+      (Real.log x * C - (b - a) * Mz + ((b - a) * qterm - Real.log x * P))
+      (-((b - a) * (S - (Mz - qterm))))
+    rw [abs_neg] at h1
+    have h2 := abs_add_le (Real.log x * C - (b - a) * Mz)
+      ((b - a) * qterm - Real.log x * P)
+    linarith [h1, h2]
+  exact le_trans hstep1 (le_trans hsum3 hfin)
 
 /-- s145r_compositeCofactor_count from the two leaves. Glue proved. -/
 theorem s145r_compositeCofactor_count_of_s145e_leaves (hPNT : s145r_PNTHyp) :
