@@ -6,6 +6,7 @@ so that the P0059 route rests on the same named statement as P0099 Lemma 5.
 Session S59 burst-20261122. AI wrote this Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.RamareSaouter2003.Theorem4Parts
+import LeanLab.RamareSaouter2003.Decomp290a
 
 namespace LeanLab.KadiriLumley2014.MVInput
 open LeanLab.RamareSaouter2003.Thm4Parts
@@ -15,6 +16,6 @@ open LeanLab.RamareSaouter2003.Thm4Parts
 the LEAF `RamareSaouter2003.Decomp290a.brun_titchmarsh`; the two should be merged into one shared
 leaf. Class HARD, cited wall: the large sieve with the sharp constant. -/
 theorem mv_brun_titchmarsh : MVBrunTitchmarsh := by
-  sorry
+  exact LeanLab.RamareSaouter2003.Decomp290a.brun_titchmarsh
 
 end LeanLab.KadiriLumley2014.MVInput
