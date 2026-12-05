@@ -100,7 +100,47 @@ theorem leaf_montgomery_thm12_3_corner_zeta1129 :
           C * (A * M * Real.log T ^ (5 : ℕ)) ^
               (2 * (1 - σ) * (3 * σ - 1 - 2 * α) / ((2 * σ - 1 - α) * (σ - α))) *
             Real.log T ^ (8 : ℕ) := by
-  sorry
+  -- The corner range is a restriction of the imported leaf `leaf_montgomery_thm12_3_zeta1129`,
+  -- which has the same exponent and the same logarithm power over the whole range
+  -- `(1 + α)/2 < σ`; the extra `σ < 1` and the disjunctive hypothesis are discarded, and the
+  -- constant `A` may only be enlarged, the exponent being nonnegative.
+  obtain ⟨Ap, Cp, hAp, hCp, hmain⟩ := leaf_montgomery_thm12_3_zeta1129
+  refine ⟨Ap, Cp, hAp, hCp, ?_⟩
+  intro A α σ T M hA hα hα1 hσ hσ1 hT hM _hdeg S hS
+  have hL0 : 0 < Real.log T := Real.log_pos (by linarith)
+  have hM0 : 0 ≤ M := by
+    refine le_trans (norm_nonneg (riemannZeta 2)) (hM 2 ?_ ?_ ?_)
+    · simp; linarith
+    · simp; linarith
+    · norm_num
+  have ha : 0 < 2 * σ - 1 - α := by linarith
+  have hb : 0 < σ - α := by linarith
+  have hE : 0 ≤ 2 * (1 - σ) * (3 * σ - 1 - 2 * α) / ((2 * σ - 1 - α) * (σ - α)) := by
+    have h1 : 0 < 1 - σ := by linarith
+    have h2 : 0 < 3 * σ - 1 - 2 * α := by linarith
+    have h3 : 0 < (2 * σ - 1 - α) * (σ - α) := mul_pos ha hb
+    positivity
+  have hbase0 : 0 ≤ Ap * M * Real.log T ^ (5 : ℕ) := by positivity
+  have hbase : Ap * M * Real.log T ^ (5 : ℕ) ≤ A * M * Real.log T ^ (5 : ℕ) := by
+    have h1 : Ap * M ≤ A * M := mul_le_mul_of_nonneg_right hA hM0
+    have h2 : Ap * M * Real.log T ^ (5 : ℕ) = (Ap * M) * Real.log T ^ (5 : ℕ) := by ring
+    have h3 : A * M * Real.log T ^ (5 : ℕ) = (A * M) * Real.log T ^ (5 : ℕ) := by ring
+    rw [h2, h3]
+    exact mul_le_mul_of_nonneg_right h1 (pow_nonneg hL0.le 5)
+  have hpow : (Ap * M * Real.log T ^ (5 : ℕ)) ^
+        (2 * (1 - σ) * (3 * σ - 1 - 2 * α) / ((2 * σ - 1 - α) * (σ - α))) ≤
+      (A * M * Real.log T ^ (5 : ℕ)) ^
+        (2 * (1 - σ) * (3 * σ - 1 - 2 * α) / ((2 * σ - 1 - α) * (σ - α))) :=
+    Real.rpow_le_rpow hbase0 hbase hE
+  have hL8 : 0 ≤ Real.log T ^ (8 : ℕ) := pow_nonneg hL0.le 8
+  calc (∑ ρ ∈ S, (analyticOrderNatAt riemannZeta ρ : ℝ))
+      ≤ Cp * (Ap * M * Real.log T ^ (5 : ℕ)) ^
+            (2 * (1 - σ) * (3 * σ - 1 - 2 * α) / ((2 * σ - 1 - α) * (σ - α))) *
+          Real.log T ^ (8 : ℕ) := hmain α σ T M hα hα1 hσ hT hM S hS
+    _ ≤ Cp * (A * M * Real.log T ^ (5 : ℕ)) ^
+            (2 * (1 - σ) * (3 * σ - 1 - 2 * α) / ((2 * σ - 1 - α) * (σ - α))) *
+          Real.log T ^ (8 : ℕ) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hCp) hL8
 
 /-- Montgomery, LNM 227, printed page 112: "We take X so equality holds in (12.40) and Y so
 equality holds in (12.42)". With `P` in the place of `A M (log T)^5`, `X = P^(1/(2σ-1-α))` and
