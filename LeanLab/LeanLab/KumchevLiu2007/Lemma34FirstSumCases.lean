@@ -33,7 +33,7 @@ Lemmas 3.1 and 3.2.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_lemma34_first_sum
+import LeanLab.KumchevLiu2007.Eq33RouteD
 import LeanLab.KumchevLiu2007.Lemma34MoebiusOpen
 import LeanLab.KumchevLiu2007.Lemma34Case3Split
 

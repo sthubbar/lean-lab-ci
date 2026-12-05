@@ -23,6 +23,7 @@ each leaf: every leaf keeps the whole written range of H.
 import LeanLab.KumchevLiu2007.Eq33RouteD
 import LeanLab.KumchevLiu2007.SmallCutoff674
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_large_right
+import LeanLab.KumchevLiu2007.Lemma34FirstSumCases
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -105,7 +106,7 @@ theorem leaf_large_cutoff_left_half (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact large_cutoff_left_half_of_cases A hA
 
 /-- LEAF: the genuinely rough case on the right half of the window. The same
 cut-off range as the previous leaf, on [Y / 2, Y], the half where the short sum
