@@ -164,7 +164,7 @@ private theorem zeta_half_ne_zero_S1k : riemannZeta (((1 : ℝ) / 2 : ℝ) : ℂ
 
 /-- The strip zeros in the ordinate decomposition of Lemma 2.6 have nonzero ordinate: the verified
 height sends such a zero to `s = 1/2`, where `zeta_half_ne_zero_S1k` forbids it. -/
-theorem stripZero_im_ne_zero
+theorem stripZero_im_ne_zero_lowEnv
     (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) : (ρ : ℂ).im ≠ 0 := by
   intro h
   have hre : (ρ : ℂ).re = 1 / 2 := verified_height_three_e12_S10 ρ (by rw [h]; norm_num)
@@ -175,7 +175,7 @@ theorem stripZero_im_ne_zero
   exact zeta_half_ne_zero_S1k (by rw [← hval]; exact ρ.2.1)
 
 /-- Pairing the signs in the finite ordinate decomposition of Lemma 2.6. -/
-theorem sum_abs_ordinate_le (p : ℝ → Prop) [DecidablePred p]
+theorem sum_abs_ordinate_le_lowEnv (p : ℝ → Prop) [DecidablePred p]
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
     (f : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1} → ℝ)
     (hconj : ∀ ρ, f (stripZeroConjS1k ρ) = f ρ) {B : ℝ}
@@ -196,7 +196,7 @@ theorem sum_abs_ordinate_le (p : ℝ → Prop) [DecidablePred p]
       intro z hz
       obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hz
       obtain ⟨ht, hp⟩ := Finset.mem_filter.mp hρ
-      have hlt : (ρ : ℂ).im < 0 := lt_of_le_of_ne (le_of_not_gt hp) (stripZero_im_ne_zero ρ)
+      have hlt : (ρ : ℂ).im < 0 := lt_of_le_of_ne (le_of_not_gt hp) (stripZero_im_ne_zero_lowEnv ρ)
       have hT := (Finset.mem_filter.mp ht).2
       rw [abs_of_neg hlt] at hT
       simpa [stripZeroConjS1k] using And.intro (neg_pos.mpr hlt) hT)
@@ -205,7 +205,7 @@ theorem sum_abs_ordinate_le (p : ℝ → Prop) [DecidablePred p]
   linarith
 
 /-- Both conjugate zeros have the same summand in display 2.19. -/
-theorem zeroSummand_conj {m : ℕ} {δ u X : ℝ} (hδ : 0 ≤ δ)
+theorem zeroSummand_conj_lowEnv {m : ℕ} {δ u X : ℝ} (hδ : 0 ≤ δ)
     (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     zeroSummand m δ u X (stripZeroConjS1k ρ) = zeroSummand m δ u X ρ := by
   have hne : (ρ : ℂ) ≠ 1 := fun h => (ne_of_lt ρ.2.2.2) (by rw [h]; simp)
@@ -217,7 +217,7 @@ theorem zeroSummand_conj {m : ℕ} {δ u X : ℝ} (hδ : 0 ≤ δ)
 
 /-- The count-only bound for the first band, display 2.53 with the second choice in 2.52.
 CONDITIONAL ON the verified height and an upper zero count. -/
-theorem low_height_smoothing_sum_le {m : ℕ} {δ u X N : ℝ}
+theorem low_height_smoothing_sum_le_lowEnv {m : ℕ} {δ u X N : ℝ}
     (hδ : 0 ≤ δ) (hu : 0 < u) (hX : 0 ≤ X)
     (hRH : VerifiedHeight 1132491) (hN : Task399.inclusiveCount 1132491 ≤ N)
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
@@ -252,7 +252,7 @@ theorem low_height_smoothing_sum_le {m : ℕ} {δ u X N : ℝ}
       _ = c * ∑ ρ ∈ w, F ρ := by rw [Finset.mul_sum]
       _ ≤ c * N := mul_le_mul_of_nonneg_left hsum hc
   calc
-    _ ≤ 2 * (c * N) := sum_abs_ordinate_le (· ≤ 1132491) s _ (zeroSummand_conj hδ) hcount
+    _ ≤ 2 * (c * N) := sum_abs_ordinate_le_lowEnv (· ≤ 1132491) s _ (zeroSummand_conj_lowEnv hδ) hcount
     _ = _ := by dsimp only [c]; ring
 
 /-- A rational upper bound for the inverse square root of Euler's number. -/
@@ -265,7 +265,7 @@ private theorem exp_neg_half_le : Real.exp (-(1 / 2 : ℝ)) ≤ 0.60653065975 :=
   exact inv_le_comm₀ (Real.sqrt_pos.2 (Real.exp_pos 1)) (by norm_num) |>.mpr h
 
 /-- A rational upper bound for the endpoint inverse square root on the Table 2 rows. -/
-theorem endpoint_inverse_sqrt_le {r : PrintedRow} (hr : r ∈ tableTwo) :
+theorem endpoint_inverse_sqrt_le_lowEnv {r : PrintedRow} (hr : r ∈ tableTwo) :
     rowEndpointX r ^ (-(1 / 2) : ℝ) ≤
       ((1 + (r.deltaQ : ℝ) / 2) / (1 - (r.uQ : ℝ) / 2)) *
         (if r.logIndex = 0 then 1 / 2000000000 else (0.60653065975 : ℝ) ^ r.logIndex) := by
@@ -329,11 +329,11 @@ private theorem endpoint_count_factor_le {r : PrintedRow} (hr : r ∈ tableTwo) 
     _ ≤ 2 * (1 + (r.deltaQ : ℝ) / 2) *
         (((1 + (r.deltaQ : ℝ) / 2) / (1 - (r.uQ : ℝ) / 2)) *
           (if r.logIndex = 0 then 1 / 2000000000 else (0.60653065975 : ℝ) ^ r.logIndex)) :=
-      mul_le_mul_of_nonneg_left (endpoint_inverse_sqrt_le hr) (by positivity)
+      mul_le_mul_of_nonneg_left (endpoint_inverse_sqrt_le_lowEnv hr) (by positivity)
     _ = _ := by ring
 
 /-- Exponential certificates bound the logarithm in the Rosser main term for the middle band. -/
-theorem log_ratio_le_of_exp_series {T f : ℝ} {k : ℕ} (hT : 0 < T) (hf : 0 ≤ f)
+theorem log_ratio_le_of_exp_series_lowEnv {T f : ℝ} {k : ℕ} (hT : 0 < T) (hf : 0 ≤ f)
     (hcert : T / (2 * 3.14159265358979323846) ≤ (2.7182818283 : ℝ) ^ k *
       (∑ j ∈ Finset.range 12, f ^ j / (j.factorial : ℝ))) :
     Real.log (T / (2 * π)) ≤ (k : ℝ) + f := by
@@ -374,7 +374,7 @@ private theorem countMain_add_remainder_le_of_log {T c : ℝ} (hT : 2 ≤ T)
 
 set_option maxHeartbeats 1500000 in
 /-- The count-based first-band upper bound fits the recorded budget on every Table 2 row. -/
-theorem low_height_count_bound_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
+theorem low_height_count_bound_le_budget_lowEnv {r : PrintedRow} (hr : r ∈ tableTwo)
     (hlow : r.logIndex ≤ 57) :
     4 * (1 + (r.deltaQ : ℝ) / 2) / (Real.exp ((r.uQ : ℝ) / 2) + 1) * 2001100 *
         rowEndpointX r ^ (-(1 / 2) : ℝ) ≤
@@ -390,13 +390,13 @@ theorem low_height_count_bound_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
 /-- Rosser's upper count at T0, with rational room for the first-band row budgets. -/
 private theorem countMain_add_remainder_at_T0_le :
     countMain 1132491 + countRemainder 1132491 ≤ 2001100 := by
-  have hlog := log_ratio_le_of_exp_series (T := 1132491) (k := 12) (f := 0.1021)
+  have hlog := log_ratio_le_of_exp_series_lowEnv (T := 1132491) (k := 12) (f := 0.1021)
     (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
   exact (countMain_add_remainder_le_of_log (by norm_num) (by norm_num) (by norm_num) hlog).trans (by norm_num)
 
 /-- The two first-band leaves from the same count bound on all twenty rows.
 CONDITIONAL ON the verified height and Rosser count in Theorem 3.2. -/
-theorem endpoint_sigma0_le_budget {r : PrintedRow} (hr : r ∈ tableTwo) (hlow : r.logIndex ≤ 57)
+theorem endpoint_sigma0_le_budget_lowEnv {r : PrintedRow} (hr : r ∈ tableTwo) (hlow : r.logIndex ≤ 57)
     (hRH : VerifiedHeight 1132491) (hCount : RosserCountBound)
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 1132491),
@@ -412,11 +412,11 @@ theorem endpoint_sigma0_le_budget {r : PrintedRow} (hr : r ∈ tableTwo) (hlow :
   have hN := (abs_le.mp (Task399.inclusive_rosser_bound hCount (T := 1132491) (by norm_num))).2
   have hc : Task399.inclusiveCount 1132491 ≤ 2001100 := by
     linarith [countMain_add_remainder_at_T0_le]
-  exact (low_height_smoothing_sum_le hδ.le hu hX hRH hc s).trans (low_height_count_bound_le_budget hr hlow)
+  exact (low_height_smoothing_sum_le_lowEnv hδ.le hu hX hRH hc s).trans (low_height_count_bound_le_budget_lowEnv hr hlow)
 
 /-- The third band bound of displays 2.57 and 2.58, with the actual derivative factor.
 CONDITIONAL ON the verified height and Rosser count in Theorem 3.2. -/
-theorem sigma2_smoothing_sum_le {m : ℕ} {δ u X T : ℝ}
+theorem sigma2_smoothing_sum_le_lowEnv {m : ℕ} {δ u X T : ℝ}
     (hm : 2 ≤ m) (hδ : 0 < δ) (hu : 0 < u) (hX : 0 ≤ X)
     (hT : 1132491 ≤ T) (hTH : T ≤ 30610000000)
     (hRH : VerifiedHeight 30610000000) (hCount : RosserCountBound)
@@ -473,8 +473,8 @@ theorem sigma2_smoothing_sum_le {m : ℕ} {δ u X T : ℝ}
       _ = c * ∑ ρ ∈ w, F ρ := by rw [Finset.mul_sum]
       _ ≤ c * zeroS2 m T := mul_le_mul_of_nonneg_left hsum hc
   calc
-    _ ≤ 2 * (c * zeroS2 m T) := sum_abs_ordinate_le (fun y => T < y ∧ y ≤ 30610000000) s _
-      (zeroSummand_conj hδ.le) hcount
+    _ ≤ 2 * (c * zeroS2 m T) := sum_abs_ordinate_le_lowEnv (fun y => T < y ∧ y ≤ 30610000000) s _
+      (zeroSummand_conj_lowEnv hδ.le) hcount
     _ = _ := by dsimp only [c]; ring
 
 /-- A quadratic discount for the sine quotient in the transform of display 2.17. -/
@@ -501,7 +501,7 @@ private theorem norm_exp_phase_le {y : ℝ} (hy : 0 ≤ y) (hy2 : y ≤ 2) :
   ring
 
 /-- A phase-sensitive version of the critical-line smoothing bound in display 2.25. -/
-theorem smoothingG_norm_half_phase (m : ℕ) {δ u : ℝ} (hδ : 0 ≤ δ) (hu : 0 < u)
+theorem smoothingG_norm_half_phase_lowEnv (m : ℕ) {δ u : ℝ} (hδ : 0 ≤ δ) (hu : 0 < u)
     (hu₁ : u ≤ 0.00000001) {s : ℂ} (hσ : s.re = 1 / 2)
     (hγ : 1132491 ≤ s.im) (hy : u * s.im ≤ 2) :
     ‖smoothingG m δ u s‖ ≤ (1 + δ / 2) * (1.000001 - (u * s.im) ^ 2 / 26) := by
@@ -564,7 +564,7 @@ theorem smoothingG_norm_half_phase (m : ℕ) {δ u : ℝ} (hδ : 0 ≤ δ) (hu :
 open Set MeasureTheory intervalIntegral
 
 /-- The phase discount lowers the Rosser integral in the middle band of display 2.54. -/
-theorem middle_phase_integral_le {V u c : ℝ} (hV : 272519712 ≤ V)
+theorem middle_phase_integral_le_lowEnv {V u c : ℝ} (hV : 272519712 ≤ V)
     (hc : Real.log (V / (2 * π)) ≤ c) :
     (∫ t in (1132491 : ℝ)..V, Real.log (t / (2 * π)) * (1.000001 - (u * t) ^ 2 / 26)) ≤
       1.000001 * V * (c - 1) - u ^ 2 / 26 * (7 * V ^ 3 / 24 * 16) := by
@@ -648,7 +648,7 @@ open Finset Task64 Task259 Task399
 
 /-- The phase discount and Rosser partial summation give a tighter middle-band bound.
 CONDITIONAL ON the verified height and Rosser count. -/
-theorem middle_phase_sum_le {m : ℕ} {δ u X V c : ℝ} (hδ : 0 ≤ δ) (hu : 0 < u)
+theorem middle_phase_sum_le_lowEnv {m : ℕ} {δ u X V c : ℝ} (hδ : 0 ≤ δ) (hu : 0 < u)
     (hu₁ : u ≤ 0.00000001) (hX : 0 ≤ X) (hV : 272519712 ≤ V) (hy : u * V ≤ 2)
     (hlog : Real.log (V / (2 * π)) ≤ c) (hRH : VerifiedHeight V) (hCount : RosserCountBound)
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
@@ -696,7 +696,7 @@ theorem middle_phase_sum_le {m : ℕ} {δ u X V c : ℝ} (hδ : 0 ≤ δ) (hu : 
       linarith [Real.pi_lt_four]
     unfold countQ
     positivity
-  have hi := middle_phase_integral_le hV hlog (u := u)
+  have hi := middle_phase_integral_le_lowEnv hV hlog (u := u)
   have hcount' : positiveZeroSum g ≤ B := hcount.trans
     (add_le_add (mul_le_mul_of_nonneg_left hi (by positivity)) le_rfl)
   have hB (w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
@@ -720,7 +720,7 @@ theorem middle_phase_sum_le {m : ℕ} {δ u X V c : ℝ} (hδ : 0 ≤ δ) (hu : 
         intro ρ hρ
         obtain ⟨hγ, hUρ, hVρ⟩ := hw ρ hρ
         have hre := hRH ρ ρ.2.1 ρ.2.2.1.le ρ.2.2.2.le hγ.le hVρ
-        have hpoint := smoothingG_norm_half_phase m hδ hu hu₁ hre hUρ.le
+        have hpoint := smoothingG_norm_half_phase_lowEnv m hδ hu hu₁ hre hUρ.le
           ((mul_le_mul_of_nonneg_left hVρ hu.le).trans hy)
         have hexp : (1 / 2 : ℝ) - 1 = -(1 / 2) := by norm_num
         simp only [F, g, hγ, hUρ, hVρ, true_and, ite_true, zeroSummand, hre, hexp]
@@ -731,7 +731,7 @@ theorem middle_phase_sum_le {m : ℕ} {δ u X V c : ℝ} (hδ : 0 ≤ δ) (hu : 
       _ = C * ∑ ρ ∈ w, F ρ := by rw [Finset.mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left hsum hC
   calc
-    _ ≤ 2 * (C * B) := sum_abs_ordinate_le (fun t => U < t ∧ t ≤ V) s _ (zeroSummand_conj hδ) hB
+    _ ≤ 2 * (C * B) := sum_abs_ordinate_le_lowEnv (fun t => U < t ∧ t ≤ V) s _ (zeroSummand_conj_lowEnv hδ) hB
     _ = _ := by dsimp only [C, B, φ, U]; ring
 
 /-- Upper bounds for the Rosser error and its derivative factor over the zero bands. -/
@@ -797,7 +797,7 @@ set_option maxHeartbeats 8000000 in
 /-- The joint middle and third band budget fits every Table 2 endpoint.
 The middle band uses the phase of display 2.17. The third uses Lemma 3.1.
 CONDITIONAL ON the verified height and Rosser count. -/
-theorem endpoint_sigma12_phase_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
+theorem endpoint_sigma12_phase_le_budget_lowEnv {r : PrintedRow} (hr : r ∈ tableTwo)
     (hlow : r.logIndex ≤ 57)
     (hRH : VerifiedHeight 30610000000) (hCount : RosserCountBound)
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
@@ -840,7 +840,7 @@ theorem endpoint_sigma12_phase_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
       positivity
     · positivity
   have hXp : 0 ≤ rowEndpointX r ^ (-(1 / 2) : ℝ) := Real.rpow_nonneg hx _
-  have hK := endpoint_inverse_sqrt_le hr
+  have hK := endpoint_inverse_sqrt_le_lowEnv hr
   suffices ∃ c j : ℝ, 17 ≤ c ∧ 0 < j ∧ j ^ 2 ≤ 2 * (r.m : ℝ) + 1 ∧
       Real.log (T / (2 * π)) ≤ c ∧
       ((1 + δ) ^ (2 * r.m + 3) - 1) / (δ * (2 * (r.m : ℝ) + 3)) ≤ η ^ 2 ∧
@@ -862,7 +862,7 @@ theorem endpoint_sigma12_phase_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
       have : 0 ≤ c := by linarith
       dsimp [S, A]
       positivity
-    have hPhase := middle_phase_sum_le (m := r.m) hδ'.le hu' hu₁ hx hT hy hlog hRhT hCount s
+    have hPhase := middle_phase_sum_le_lowEnv (m := r.m) hδ'.le hu' hu₁ hx hT hy hlog hRhT hCount s
     have ⟨_, hQ₀, hR₀, hR₁⟩ := count_corrections_bounds (T := 1132491) (by norm_num) (by norm_num)
     have hQ : 1 / (2 * π) + countQ 1132491 ≤ A := by
       dsimp [A]
@@ -905,7 +905,7 @@ theorem endpoint_sigma12_phase_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
       positivity
     have hBound2 : (∑ ρ ∈ s.filter (fun ρ => (r.height : ℝ) < |ρ.1.im| ∧ |ρ.1.im| ≤ 30610000000),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ) ≤ (4 * F j / (u * δ ^ r.m)) * S c * K := by
-      refine (sigma2_smoothing_sum_le hm hδ' hu' hx hL hH hRH hCount s).trans ?_
+      refine (sigma2_smoothing_sum_le_lowEnv hm hδ' hu' hx hL hH hRH hCount s).trans ?_
       have hS2 : zeroS2 r.m T ≤ S c := zeroS2_le_of_log hL hH (by linarith) hlog
       have hf := (mul_le_mul_of_nonneg_left hS2 hFact₀).trans (mul_le_mul_of_nonneg_right hFact hS)
       exact (mul_le_mul_of_nonneg_right hf hXp).trans (mul_le_mul_of_nonneg_left hK (by positivity))
@@ -915,82 +915,82 @@ theorem endpoint_sigma12_phase_le_budget {r : PrintedRow} (hr : r ∈ tableTwo)
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hlow <;> try omega
   · refine ⟨17 + 0.585344446, 33166 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 17) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 17) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨17 + 0.652045450, 33166 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 17) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 17) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨18 + 0.168993406, 36055 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 18) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 18) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨18 + 0.658988521, 38729 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 18) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 18) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨19 + 0.135462588, 41231 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 19) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 19) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨19 + 0.576548929, 43588 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 19) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 19) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨20 + 0.050053574, 47958 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 20) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 20) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨20 + 0.574584524, 55677 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 20) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 20) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.021540595, 64031 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.403042019, 75498 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.666627876, 88881 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.791762856, 98488 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.851283137, 104403 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.868902668, 106301 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.891570046, 109087 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
   · refine ⟨21 + 0.892013800, 109087 / 10000, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_⟩
-    · exact log_ratio_le_of_exp_series (k := 21) (by norm_num) (by norm_num)
+    · exact log_ratio_le_of_exp_series_lowEnv (k := 21) (by norm_num) (by norm_num)
         (by norm_num [T, Finset.sum_range_succ, Nat.factorial])
     · norm_num [δ, η, PrintedRow.deltaQ]
     · norm_num [A, I, S, F, K, T, δ, u, η, PrintedRow.deltaQ, PrintedRow.uQ, Nat.factorial]
@@ -1014,8 +1014,8 @@ theorem endpoint_low_height_envelope_low_S1k {r : PrintedRow} (hr : r ∈ tableT
   have hCount : Task259.RosserCountBound := Task259.published_zero_count
   have hlo : Task259.VerifiedHeight 1132491 :=
     fun z hz ha hb hc hd => hRH z hz ha hb hc (hd.trans (by norm_num))
-  have h₀ := endpoint_sigma0_le_budget hr hlow hlo hCount s
-  have h₁₂ := endpoint_sigma12_phase_le_budget hr hlow hRH hCount s
+  have h₀ := endpoint_sigma0_le_budget_lowEnv hr hlow hlo hCount s
+  have h₁₂ := endpoint_sigma12_phase_le_budget_lowEnv hr hlow hRH hCount s
   have hp := tableTwo_parameters r hr
   have ht0 : (1132491 : ℝ) ≤ r.height := by exact_mod_cast hp.2.2.2.2.2.2.1.le
   have ht1 : (r.height : ℝ) ≤ 30610000000 := by exact_mod_cast hp.2.2.2.2.2.2.2.1.le

@@ -853,7 +853,828 @@ private theorem abel_mass_integrable_aux (x : ℝ) (hx : 0 < x) :
 
 #print axioms abel_mass_integrable_aux
 
+/-! ### Elementary two-sided Taylor bounds for `Real.exp (-x)` on `x ≥ 0` -/
 
+private theorem hasDerivAt_exp_neg (y : ℝ) :
+    HasDerivAt (fun y : ℝ => Real.exp (-y)) (-Real.exp (-y)) y := by
+  have h1 : HasDerivAt (fun y : ℝ => -y) (-1 : ℝ) y := (hasDerivAt_id y).neg
+  have h2 : HasDerivAt (fun y : ℝ => Real.exp (-y)) (Real.exp (-y) * (-1)) y :=
+    (Real.hasDerivAt_exp (-y)).comp y h1
+  simpa using h2
+
+private theorem one_sub_le_exp_neg (x : ℝ) : 1 - x ≤ Real.exp (-x) := by
+  have h := Real.add_one_le_exp (-x)
+  linarith
+
+/-- `e ^ (-x) ≤ 1 - x + x ^ 2 / 2` for `x ≥ 0`. -/
+private theorem exp_neg_le_one_sub_add_sq {x : ℝ} (hx : 0 ≤ x) :
+    Real.exp (-x) ≤ 1 - x + x ^ 2 / 2 := by
+  have hderiv : ∀ y : ℝ,
+      HasDerivAt (fun y : ℝ => 1 - y + y ^ 2 / 2 - Real.exp (-y)) (-1 + y + Real.exp (-y)) y := by
+    intro y
+    have hc : HasDerivAt (fun _ : ℝ => (1 : ℝ)) (0 : ℝ) y := hasDerivAt_const y 1
+    have hi : HasDerivAt (fun y : ℝ => y) (1 : ℝ) y := hasDerivAt_id y
+    have h2 : HasDerivAt (fun y : ℝ => y ^ 2 / 2) y y := by
+      have h := (hasDerivAt_pow 2 y).div_const 2
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have hp : HasDerivAt (fun y : ℝ => 1 - y + y ^ 2 / 2) (-1 + y) y := by
+      have h := (hc.sub hi).add h2
+      convert h using 1
+      ring
+    have h := hp.sub (hasDerivAt_exp_neg y)
+    convert h using 1
+    ring
+  have hmono : Monotone (fun y : ℝ => 1 - y + y ^ 2 / 2 - Real.exp (-y)) :=
+    monotone_of_deriv_nonneg (fun y => (hderiv y).differentiableAt) (fun y => by
+      rw [(hderiv y).deriv]
+      linarith [one_sub_le_exp_neg y])
+  have hge := hmono hx
+  have h0 : (1 : ℝ) - 0 + 0 ^ 2 / 2 - Real.exp (-(0 : ℝ)) = 0 := by norm_num
+  linarith
+
+/-- `1 - x + x ^ 2 / 2 - x ^ 3 / 6 ≤ e ^ (-x)` for `x ≥ 0`. -/
+private theorem exp_neg_ge_one_sub_add_sq_sub_cube {x : ℝ} (hx : 0 ≤ x) :
+    1 - x + x ^ 2 / 2 - x ^ 3 / 6 ≤ Real.exp (-x) := by
+  have hderiv : ∀ y : ℝ,
+      HasDerivAt (fun y : ℝ => 1 - y + y ^ 2 / 2 - y ^ 3 / 6 - Real.exp (-y))
+        (-1 + y - y ^ 2 / 2 + Real.exp (-y)) y := by
+    intro y
+    have hc : HasDerivAt (fun _ : ℝ => (1 : ℝ)) (0 : ℝ) y := hasDerivAt_const y 1
+    have hi : HasDerivAt (fun y : ℝ => y) (1 : ℝ) y := hasDerivAt_id y
+    have h2 : HasDerivAt (fun y : ℝ => y ^ 2 / 2) y y := by
+      have h := (hasDerivAt_pow 2 y).div_const 2
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h3 : HasDerivAt (fun y : ℝ => y ^ 3 / 6) (y ^ 2 / 2) y := by
+      have h := (hasDerivAt_pow 3 y).div_const 6
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have hp : HasDerivAt (fun y : ℝ => 1 - y + y ^ 2 / 2 - y ^ 3 / 6) (-1 + y - y ^ 2 / 2) y := by
+      have h := ((hc.sub hi).add h2).sub h3
+      convert h using 1
+      ring
+    have h := hp.sub (hasDerivAt_exp_neg y)
+    convert h using 1
+    ring
+  have hanti : AntitoneOn (fun y : ℝ => 1 - y + y ^ 2 / 2 - y ^ 3 / 6 - Real.exp (-y))
+      (Set.Ici (0 : ℝ)) :=
+    antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun y _ => (hderiv y).continuousAt.continuousWithinAt)
+      (fun y _ => (hderiv y).differentiableAt.differentiableWithinAt)
+      (fun y hy => by
+        have hy0 : (0 : ℝ) ≤ y := interior_subset hy
+        rw [(hderiv y).deriv]
+        linarith [exp_neg_le_one_sub_add_sq hy0])
+  have hle := hanti (Set.mem_Ici.mpr le_rfl) hx hx
+  have h0 : (1 : ℝ) - 0 + 0 ^ 2 / 2 - 0 ^ 3 / 6 - Real.exp (-(0 : ℝ)) = 0 := by norm_num
+  linarith
+
+/-- `e ^ (-x) ≤ 1 - x + x ^ 2 / 2 - x ^ 3 / 6 + x ^ 4 / 24` for `x ≥ 0`. -/
+private theorem exp_neg_le_one_sub_add_sq_sub_cube_add {x : ℝ} (hx : 0 ≤ x) :
+    Real.exp (-x) ≤ 1 - x + x ^ 2 / 2 - x ^ 3 / 6 + x ^ 4 / 24 := by
+  have hp : ∀ y : ℝ, HasDerivAt (fun y : ℝ => 1 - y + y ^ 2 / 2 - y ^ 3 / 6 + y ^ 4 / 24)
+      (-1 + y - y ^ 2 / 2 + y ^ 3 / 6) y := by
+    intro y
+    have hc : HasDerivAt (fun _ : ℝ => (1 : ℝ)) (0 : ℝ) y := hasDerivAt_const y 1
+    have hi : HasDerivAt (fun y : ℝ => y) (1 : ℝ) y := hasDerivAt_id y
+    have h2 : HasDerivAt (fun y : ℝ => y ^ 2 / 2) y y := by
+      have h := (hasDerivAt_pow 2 y).div_const 2
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h3 : HasDerivAt (fun y : ℝ => y ^ 3 / 6) (y ^ 2 / 2) y := by
+      have h := (hasDerivAt_pow 3 y).div_const 6
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h4 : HasDerivAt (fun y : ℝ => y ^ 4 / 24) (y ^ 3 / 6) y := by
+      have h := (hasDerivAt_pow 4 y).div_const 24
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h' := (((hc.sub hi).add h2).sub h3).add h4
+    convert h' using 1
+    ring
+  have hderiv : ∀ y : ℝ,
+      HasDerivAt (fun y : ℝ => Real.exp (-y) - (1 - y + y ^ 2 / 2 - y ^ 3 / 6 + y ^ 4 / 24))
+        (-Real.exp (-y) + (1 - y + y ^ 2 / 2 - y ^ 3 / 6)) y := by
+    intro y
+    have h := (hasDerivAt_exp_neg y).sub (hp y)
+    convert h using 1
+    ring
+  have hmono : AntitoneOn
+      (fun y : ℝ => Real.exp (-y) - (1 - y + y ^ 2 / 2 - y ^ 3 / 6 + y ^ 4 / 24)) (Set.Ici (0 : ℝ)) :=
+    antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun y _ => (hderiv y).continuousAt.continuousWithinAt)
+      (fun y _ => (hderiv y).differentiableAt.differentiableWithinAt)
+      (fun y hy => by
+        have hy0 : (0 : ℝ) ≤ y := interior_subset hy
+        rw [(hderiv y).deriv]
+        linarith [exp_neg_ge_one_sub_add_sq_sub_cube hy0])
+  have hge := hmono (Set.mem_Ici.mpr le_rfl) hx hx
+  have h0 : Real.exp (-(0 : ℝ)) - (1 - 0 + 0 ^ 2 / 2 - 0 ^ 3 / 6 + 0 ^ 4 / 24) = 0 := by norm_num
+  linarith
+
+/-- `1 - x + x ^ 2 / 2 - x ^ 3 / 6 + x ^ 4 / 24 - x ^ 5 / 120 ≤ e ^ (-x)` for `x ≥ 0`. -/
+private theorem exp_neg_ge_quintic {x : ℝ} (hx : 0 ≤ x) :
+    1 - x + x ^ 2 / 2 - x ^ 3 / 6 + x ^ 4 / 24 - x ^ 5 / 120 ≤ Real.exp (-x) := by
+  have hp : ∀ y : ℝ,
+      HasDerivAt (fun y : ℝ => 1 - y + y ^ 2 / 2 - y ^ 3 / 6 + y ^ 4 / 24 - y ^ 5 / 120)
+        (-1 + y - y ^ 2 / 2 + y ^ 3 / 6 - y ^ 4 / 24) y := by
+    intro y
+    have hc : HasDerivAt (fun _ : ℝ => (1 : ℝ)) (0 : ℝ) y := hasDerivAt_const y 1
+    have hi : HasDerivAt (fun y : ℝ => y) (1 : ℝ) y := hasDerivAt_id y
+    have h2 : HasDerivAt (fun y : ℝ => y ^ 2 / 2) y y := by
+      have h := (hasDerivAt_pow 2 y).div_const 2
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h3 : HasDerivAt (fun y : ℝ => y ^ 3 / 6) (y ^ 2 / 2) y := by
+      have h := (hasDerivAt_pow 3 y).div_const 6
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h4 : HasDerivAt (fun y : ℝ => y ^ 4 / 24) (y ^ 3 / 6) y := by
+      have h := (hasDerivAt_pow 4 y).div_const 24
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h5 : HasDerivAt (fun y : ℝ => y ^ 5 / 120) (y ^ 4 / 24) y := by
+      have h := (hasDerivAt_pow 5 y).div_const 120
+      refine h.congr_deriv ?_
+      push_cast
+      ring
+    have h1 := (((hc.sub hi).add h2).sub h3).add h4
+    have h' := h1.sub h5
+    convert h' using 1
+    ring
+  have hderiv : ∀ y : ℝ,
+      HasDerivAt (fun y : ℝ => (1 - y + y ^ 2 / 2 - y ^ 3 / 6 + y ^ 4 / 24 - y ^ 5 / 120)
+        - Real.exp (-y)) ((-1 + y - y ^ 2 / 2 + y ^ 3 / 6 - y ^ 4 / 24) + Real.exp (-y)) y := by
+    intro y
+    have h := (hp y).sub (hasDerivAt_exp_neg y)
+    convert h using 1
+    ring
+  have hanti : AntitoneOn
+      (fun y : ℝ => (1 - y + y ^ 2 / 2 - y ^ 3 / 6 + y ^ 4 / 24 - y ^ 5 / 120) - Real.exp (-y))
+      (Set.Ici (0 : ℝ)) :=
+    antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun y _ => (hderiv y).continuousAt.continuousWithinAt)
+      (fun y _ => (hderiv y).differentiableAt.differentiableWithinAt)
+      (fun y hy => by
+        have hy0 : (0 : ℝ) ≤ y := interior_subset hy
+        rw [(hderiv y).deriv]
+        linarith [exp_neg_le_one_sub_add_sq_sub_cube_add hy0])
+  have hle := hanti (Set.mem_Ici.mpr le_rfl) hx hx
+  have h0 : (1 : ℝ) - 0 + 0 ^ 2 / 2 - 0 ^ 3 / 6 + 0 ^ 4 / 24 - 0 ^ 5 / 120 - Real.exp (-(0 : ℝ)) = 0 := by
+    norm_num
+  linarith
+
+
+
+
+
+
+/-- The cubic-quintic polynomial `9/2 x - 207/8 x^3 + 1125/16 x^5` is increasing. -/
+private theorem hasDerivAt_Q (t : ℝ) :
+    HasDerivAt (fun t : ℝ => (9:ℝ)/2 * t - (207:ℝ)/8 * t ^ 3 + (1125:ℝ)/16 * t ^ 5)
+      (9/2 - 621/8 * t ^ 2 + 5625/16 * t ^ 4) t := by
+  have h2 : HasDerivAt (fun t : ℝ => ((9:ℝ)/2) * t) ((9:ℝ)/2) t := by
+    have h := (hasDerivAt_id t).const_mul ((9:ℝ)/2)
+    simpa using h
+  have h3 : HasDerivAt (fun t : ℝ => ((207:ℝ)/8) * t ^ 3) ((207:ℝ)/8 * (3 * t ^ 2)) t := by
+    have h := (hasDerivAt_pow 3 t).const_mul ((207:ℝ)/8)
+    refine h.congr_deriv ?_
+    push_cast
+    ring
+  have h5 : HasDerivAt (fun t : ℝ => ((1125:ℝ)/16) * t ^ 5) ((1125:ℝ)/16 * (5 * t ^ 4)) t := by
+    have h := (hasDerivAt_pow 5 t).const_mul ((1125:ℝ)/16)
+    refine h.congr_deriv ?_
+    push_cast
+    ring
+  have h := (h2.sub h3).add h5
+  convert h using 1
+  ring
+
+private theorem monotone_cubic_quintic :
+    Monotone (fun t : ℝ => (9:ℝ)/2 * t - (207:ℝ)/8 * t ^ 3 + (1125:ℝ)/16 * t ^ 5) := by
+  refine monotone_of_deriv_nonneg (fun t => (hasDerivAt_Q t).differentiableAt) (fun t => ?_)
+  rw [(hasDerivAt_Q t).deriv]
+  nlinarith [sq_nonneg (t ^ 2 - 0.1104), sq_nonneg t]
+
+/-- Upper bound: `2 e ^ (-3A^2/2) - e ^ (-15A^2/2) - 1 ≤ A` for `A ≥ 0`. -/
+private theorem core_upper {A : ℝ} (hA : 0 ≤ A) :
+    2 * Real.exp (-(3 * A ^ 2 / 2)) - Real.exp (-(15 * A ^ 2 / 2)) - 1 ≤ A := by
+  by_cases h1 : A ≤ 2/5
+  · -- A ≤ 2/5 : two-sided Taylor, cubic in `z = 3A^2/2`
+    have hz : (0:ℝ) ≤ 3 * A ^ 2 / 2 := by positivity
+    have hz5 : (0:ℝ) ≤ 15 * A ^ 2 / 2 := by positivity
+    have hU := exp_neg_le_one_sub_add_sq hz
+    have hL := exp_neg_ge_one_sub_add_sq_sub_cube hz5
+    have hF : 2 * Real.exp (-(3 * A ^ 2 / 2)) - Real.exp (-(15 * A ^ 2 / 2)) - 1
+        ≤ (9:ℝ)/2 * A ^ 2 - (207:ℝ)/8 * A ^ 4 + (1125:ℝ)/16 * A ^ 6 := by
+      nlinarith [hU, hL]
+    have hQ := monotone_cubic_quintic h1
+    have hQ2 : (9:ℝ)/2 * (2/5) - (207:ℝ)/8 * (2/5) ^ 3 + (1125:ℝ)/16 * (2/5) ^ 5 = 0.864 := by
+      norm_num
+    have hfac : (9:ℝ)/2 * A ^ 2 - (207:ℝ)/8 * A ^ 4 + (1125:ℝ)/16 * A ^ 6
+        = A * ((9:ℝ)/2 * A - (207:ℝ)/8 * A ^ 3 + (1125:ℝ)/16 * A ^ 5) := by ring
+    nlinarith [hF, hQ, hQ2, hfac, hA]
+  · push_neg at h1
+    by_cases h2 : A ≤ 9/20
+    · -- 2/5 ≤ A ≤ 9/20
+      have hz2 : 15 * A ^ 2 / 2 ≤ (243:ℝ)/160 := by nlinarith
+      have hA1 : 2 * Real.exp (-(3 * A ^ 2 / 2)) ≤ 2 * Real.exp (-(6/25)) := by
+        have h := Real.exp_le_exp.mpr (show -(3 * A ^ 2 / 2) ≤ -(6:ℝ)/25 by nlinarith)
+        linarith
+      have hA2 : Real.exp (-(243/160)) ≤ Real.exp (-(15 * A ^ 2 / 2)) :=
+        Real.exp_le_exp.mpr (by linarith)
+      have h3 : Real.exp (-(6/25)) ≤ 1 - 6/25 + (6/25) ^ 2 / 2 :=
+        exp_neg_le_one_sub_add_sq (x := 6/25) (by norm_num)
+      have h4 : 1 - 243/160 + (243/160) ^ 2 / 2 - (243/160) ^ 3 / 6
+          + (243/160) ^ 4 / 24 - (243/160) ^ 5 / 120
+          ≤ Real.exp (-(243/160)) := exp_neg_ge_quintic (x := 243/160) (by norm_num)
+      nlinarith [hA1, hA2, h3, h4, h1.le]
+    · push_neg at h2
+      by_cases h3 : A ≤ 1/2
+      · -- 9/20 ≤ A ≤ 1/2
+        have hz2 : 15 * A ^ 2 / 2 ≤ (15:ℝ)/8 := by nlinarith
+        have hA1 : 2 * Real.exp (-(3 * A ^ 2 / 2)) ≤ 2 * Real.exp (-(243/800)) := by
+          have h := Real.exp_le_exp.mpr (show -(3 * A ^ 2 / 2) ≤ -(243:ℝ)/800 by nlinarith)
+          linarith
+        have hA2 : Real.exp (-(15/8)) ≤ Real.exp (-(15 * A ^ 2 / 2)) :=
+          Real.exp_le_exp.mpr (by linarith)
+        have h3' : Real.exp (-(243/800)) ≤ 1 - 243/800 + (243/800) ^ 2 / 2 :=
+          exp_neg_le_one_sub_add_sq (x := 243/800) (by norm_num)
+        have h4 : 1 - 15/8 + (15/8) ^ 2 / 2 - (15/8) ^ 3 / 6
+            + (15/8) ^ 4 / 24 - (15/8) ^ 5 / 120
+            ≤ Real.exp (-(15/8)) := exp_neg_ge_quintic (x := 15/8) (by norm_num)
+        nlinarith [hA1, hA2, h3', h4, h2.le]
+      · -- A ≥ 1/2
+        push_neg at h3
+        have hA1 : Real.exp (-(3 * A ^ 2 / 2)) ≤ Real.exp (-(3/8)) :=
+          Real.exp_le_exp.mpr (by nlinarith)
+        have hA1' : Real.exp (-(3/8)) ≤ 1 - 3/8 + (3/8) ^ 2 / 2 :=
+          exp_neg_le_one_sub_add_sq (x := 3/8) (by norm_num)
+        have hnn : 0 ≤ Real.exp (-(15 * A ^ 2 / 2)) := (Real.exp_pos _).le
+        nlinarith [hA1, hA1', hnn, h3.le]
+
+/-- Lower bound: `-(2 e ^ (-3A^2/2) - e ^ (-15A^2/2) - 1) ≤ A` for `A ≥ 0`. -/
+private theorem core_lower {A : ℝ} (hA : 0 ≤ A) :
+    -(2 * Real.exp (-(3 * A ^ 2 / 2)) - Real.exp (-(15 * A ^ 2 / 2)) - 1) ≤ A := by
+  have h5 : Real.exp (-(15 * A ^ 2 / 2)) = (Real.exp (-(3 * A ^ 2 / 2))) ^ 5 := by
+    rw [show (Real.exp (-(3 * A ^ 2 / 2))) ^ 5 = Real.exp (5 * (-(3 * A ^ 2 / 2))) by
+      rw [← Real.exp_nat_mul]; ring_nf]
+    congr 1
+    ring
+  rw [h5]
+  set u : ℝ := Real.exp (-(3 * A ^ 2 / 2)) with hu
+  have hu0 : 0 < u := by rw [hu]; exact Real.exp_pos _
+  have hu1 : u ≤ 1 := by rw [hu]; exact Real.exp_le_one_iff.mpr (by nlinarith)
+  have h1 : 1 - u ≤ 3 * A ^ 2 / 2 := by
+    rw [hu]
+    linarith [one_sub_le_exp_neg (3 * A ^ 2 / 2)]
+  have hid : 1 - 2 * u + u ^ 5 = (1 - u) ^ 2 - u ^ 2 * (1 - u ^ 3) := by ring
+  by_cases hA2 : A ≤ 2/3
+  · have hsquare : (1 - u) ^ 2 ≤ 1 - u := by nlinarith
+    have hu3le : u ^ 3 ≤ 1 := pow_le_one₀ hu0.le hu1
+    have hb : 0 ≤ u ^ 2 * (1 - u ^ 3) := by nlinarith [pow_pos hu0 2]
+    nlinarith [h1, hsquare, hb, hid, hA2]
+  · push_neg at hA2
+    by_cases hA1 : A ≤ 1
+    · -- 2/3 ≤ A ≤ 1
+      have hu4 : (21:ℝ)/100 ≤ u := by
+        have h9 : Real.exp (-(3:ℝ)/2) ≤ u := by
+          rw [hu]
+          exact Real.exp_le_exp.mpr (by nlinarith)
+        have h10 : (21:ℝ)/100 ≤ 1 - 3/2 + ((3:ℝ)/2) ^ 2 / 2 - ((3:ℝ)/2) ^ 3 / 6
+            + ((3:ℝ)/2) ^ 4 / 24 - ((3:ℝ)/2) ^ 5 / 120 := by norm_num
+        have h11 := exp_neg_ge_quintic (x := (3:ℝ)/2) (by norm_num)
+        linarith
+      have hu3 : u ^ 3 ≤ 1/4 := by
+        have h12 : u ^ 3 = Real.exp (-(9 * A ^ 2 / 2)) := by
+          rw [hu, show Real.exp (-(3 * A ^ 2 / 2)) ^ 3 = Real.exp (3 * (-(3 * A ^ 2 / 2))) by
+            rw [← Real.exp_nat_mul]; ring_nf]
+          congr 1
+          ring
+        have h13 : Real.exp (-(2:ℝ)) ≤ 1/4 := by
+          have h14 : Real.exp (-(1:ℝ)) ≤ 1/2 := by
+            have h15 := exp_neg_le_one_sub_add_sq (x := (1:ℝ)) (by norm_num)
+            norm_num at h15 ⊢
+            linarith
+          have h16 : Real.exp (-(2:ℝ)) = Real.exp (-(1:ℝ)) * Real.exp (-(1:ℝ)) := by
+            rw [← Real.exp_add]; norm_num
+          rw [h16]
+          nlinarith [Real.exp_pos (-(1:ℝ))]
+        rw [h12]
+        exact le_trans (Real.exp_le_exp.mpr (by nlinarith)) h13
+      have hb2 : (3:ℝ)/4 * u ^ 2 ≤ u ^ 2 * (1 - u ^ 3) := by nlinarith [pow_pos hu0 2]
+      have hkey : 1 - 2 * u + u ^ 2 * (1:ℝ)/4 ≤ 1 - 2 * (21/100) + (21/100:ℝ) ^ 2 / 4 := by
+        nlinarith [hu4, hu1]
+      nlinarith [hid, hb2, hkey, hA2.le]
+    · -- A ≥ 1
+      push_neg at hA1
+      have hu3le : u ^ 3 ≤ 1 := pow_le_one₀ hu0.le hu1
+      have hb3 : 0 ≤ u ^ 2 * (1 - u ^ 3) := by nlinarith [pow_pos hu0 2]
+      have hsquare : (1 - u) ^ 2 ≤ 1 := by nlinarith
+      nlinarith [hid, hb3, hsquare, hA1.le]
+
+/-- The core Gaussian inequality: `|2 e^{-2A^2} - e^{-8A^2} - e^{-A^2/2}| ≤ A e^{-A^2/2}`. -/
+private theorem gauss_core {A : ℝ} (hA : 0 ≤ A) :
+    |2 * Real.exp (-(2 * A ^ 2)) - Real.exp (-(8 * A ^ 2)) - Real.exp (-(A ^ 2) / 2)|
+      ≤ A * Real.exp (-(A ^ 2) / 2) := by
+  set u : ℝ := Real.exp (-(A ^ 2) / 2) with hu
+  have hu0 : 0 < u := by rw [hu]; exact Real.exp_pos _
+  have e1 : Real.exp (-(2 * A ^ 2)) = u * Real.exp (-(3 * A ^ 2 / 2)) := by
+    rw [hu, ← Real.exp_add]
+    congr 1
+    ring
+  have e2 : Real.exp (-(8 * A ^ 2)) = u * Real.exp (-(15 * A ^ 2 / 2)) := by
+    rw [hu, ← Real.exp_add]
+    congr 1
+    ring
+  have hsplit : 2 * Real.exp (-(2 * A ^ 2)) - Real.exp (-(8 * A ^ 2)) - Real.exp (-(A ^ 2) / 2)
+      = u * (2 * Real.exp (-(3 * A ^ 2 / 2)) - Real.exp (-(15 * A ^ 2 / 2)) - 1) := by
+    rw [e1, e2]
+    ring
+  have hab : |2 * Real.exp (-(3 * A ^ 2 / 2)) - Real.exp (-(15 * A ^ 2 / 2)) - 1| ≤ A := by
+    rw [abs_le]
+    exact ⟨by linarith [core_lower hA], core_upper hA⟩
+  rw [hsplit, abs_mul, abs_of_pos hu0]
+  calc u * |2 * Real.exp (-(3 * A ^ 2 / 2)) - Real.exp (-(15 * A ^ 2 / 2)) - 1|
+      ≤ u * A := mul_le_mul_of_nonneg_left hab hu0.le
+    _ = A * Real.exp (-(A ^ 2) / 2) := by rw [hu]; ring
+
+
+
+
+
+
+/-! ### The derivative of the weight at zero -/
+
+private theorem hasDerivAt_starWeight_zero : HasDerivAt Task580.starWeight 0 0 := by
+  have hzero : Task580.starWeight 0 = 0 := starWeight_of_nonpos le_rfl
+  have hslope : ∀ᶠ t in 𝓝[≠] (0 : ℝ), ‖slope Task580.starWeight 0 t‖ ≤ 400000 * ‖t‖ := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht0 : 0 < |t| := abs_pos.mpr ht
+    have hb : |Task580.starWeight t| ≤ 400000 * |t| ^ 2 := by
+      rw [sq_abs]
+      exact starWeight_abs_le_sq (t := t)
+    rw [slope_def_field, hzero, sub_zero, sub_zero]
+    rw [Real.norm_eq_abs, abs_div, Real.norm_eq_abs]
+    rw [div_le_iff₀ ht0]
+    calc |Task580.starWeight t| ≤ 400000 * |t| ^ 2 := hb
+      _ = 400000 * |t| * |t| := by ring
+  refine hasDerivAt_iff_tendsto_slope.mpr (squeeze_zero_norm' hslope ?_)
+  have h : Tendsto (fun t : ℝ => (400000 : ℝ) * ‖t‖) (𝓝 (0 : ℝ)) (𝓝 ((400000 : ℝ) * ‖(0:ℝ)‖)) :=
+    (continuous_const.mul continuous_norm).tendsto 0
+  simpa using h.mono_left nhdsWithin_le_nhds
+
+/-- The pointwise Gaussian bound on `s` times the derivative of the weight. -/
+private theorem deriv_starWeight_moment_bound {s : ℝ} (hs : 0 < s) :
+    s * |deriv Task580.starWeight s| ≤
+      196 * (s * Real.exp (-((2401/2 : ℝ) * s ^ 2))) := by
+  have hA : (0 : ℝ) ≤ 49 * s := by positivity
+  have hcore := gauss_core hA
+  have hexp : Real.exp (-((49 * s) ^ 2) / 2) = Real.exp (-((2401/2 : ℝ) * s ^ 2)) := by
+    congr 1
+    ring
+  have hh : |2 * Real.exp (-(2 * (49 * s) ^ 2)) - Real.exp (-(8 * (49 * s) ^ 2))
+      - Real.exp (-((2401/2 : ℝ) * s ^ 2))| ≤ (49 * s) * Real.exp (-((2401/2 : ℝ) * s ^ 2)) := by
+    rw [hexp] at hcore
+    exact hcore
+  rw [starWeight_deriv_closed hs, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 4 / s), hexp]
+  have hstep : s * ((4 / s) * |2 * Real.exp (-(2 * (49 * s) ^ 2))
+        - Real.exp (-(8 * (49 * s) ^ 2)) - Real.exp (-((2401/2 : ℝ) * s ^ 2))|)
+      ≤ s * ((4 / s) * ((49 * s) * Real.exp (-((2401/2 : ℝ) * s ^ 2)))) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hh (by positivity)) hs.le
+  refine hstep.trans (le_of_eq ?_)
+  field_simp
+  norm_num
+
+/-- `s ↦ s * exp (-(2401/2) s^2)` is integrable on the positive axis. -/
+private theorem integrableOn_mul_exp_neg_sq_gauss :
+    IntegrableOn (fun s : ℝ => s * Real.exp (-((2401/2 : ℝ) * s ^ 2))) (Set.Ioi 0) := by
+  have h := integrableOn_rpow_mul_exp_neg_mul_sq (b := (2401/2 : ℝ)) (by norm_num) (s := (1:ℝ))
+    (by norm_num)
+  refine h.congr_fun ?_ measurableSet_Ioi
+  intro s hs
+  simp only [Real.rpow_one]
+  congr 1
+  ring
+
+/-- The exact value of the first Gaussian moment. -/
+private theorem integral_mul_exp_neg_sq_gauss :
+    (∫ s in Set.Ioi (0 : ℝ), s * Real.exp (-((2401/2 : ℝ) * s ^ 2))) = 1 / 2401 := by
+  have hFd : ∀ s ∈ Set.Ici (0 : ℝ),
+      HasDerivAt (fun s : ℝ => -Real.exp (-((2401/2 : ℝ) * s ^ 2)) / (2 * (2401/2 : ℝ)))
+        (s * Real.exp (-((2401/2 : ℝ) * s ^ 2))) s := by
+    intro s hs
+    have h2 : HasDerivAt (fun s : ℝ => s ^ 2) (2 * s) s := by
+      simpa using hasDerivAt_pow 2 s
+    have h3 : HasDerivAt (fun s : ℝ => -((2401/2 : ℝ) * s ^ 2)) (-((2401/2 : ℝ) * (2 * s))) s := by
+      have h := (h2.const_mul ((2401/2 : ℝ))).neg
+      convert h using 1
+    have h5 := h3.exp
+    have h6 := h5.neg.div_const (2 * (2401/2 : ℝ))
+    convert h6 using 1 <;> try ring
+  have hlim : Tendsto (fun s : ℝ => -Real.exp (-((2401/2 : ℝ) * s ^ 2)) / (2 * (2401/2 : ℝ)))
+      atTop (𝓝 0) := by
+    have hsq : Tendsto (fun s : ℝ => (2401/2 : ℝ) * s ^ 2) atTop atTop := by
+      refine tendsto_atTop_mono' atTop ?_ tendsto_id
+      filter_upwards [eventually_ge_atTop (2 : ℝ)] with s hs
+      have h2 : (0 : ℝ) ≤ s := by linarith
+      have h3 : 0 ≤ s * (s - 2) := mul_nonneg h2 (by linarith)
+      show s ≤ (2401/2 : ℝ) * s ^ 2
+      nlinarith
+    have hexp : Tendsto (fun s : ℝ => Real.exp (-((2401/2 : ℝ) * s ^ 2))) atTop (𝓝 0) :=
+      Real.tendsto_exp_neg_atTop_nhds_zero.comp hsq
+    have h := (hexp.neg).div_const (2 * (2401/2 : ℝ))
+    simpa using h
+  have h := integral_Ioi_of_hasDerivAt_of_tendsto' (a := (0 : ℝ)) hFd
+    integrableOn_mul_exp_neg_sq_gauss hlim
+  have hval : -Real.exp (-((2401/2 : ℝ) * (0 : ℝ) ^ 2)) / (2 * (2401/2 : ℝ)) = -(1 / 2401) := by
+    rw [show -((2401/2 : ℝ) * (0 : ℝ) ^ 2) = 0 by ring, Real.exp_zero]
+    ring
+  rw [hval] at h
+  linarith [h]
+
+/-- The first-moment integrand of the weight is integrable. -/
+private theorem integrableOn_mul_deriv_starWeight :
+    IntegrableOn (fun s => s * |deriv Task580.starWeight s|) (Set.Ioi 0) := by
+  have hg : IntegrableOn (fun s : ℝ => 196 * (s * Real.exp (-((2401/2 : ℝ) * s ^ 2))))
+      (Set.Ioi 0) := integrableOn_mul_exp_neg_sq_gauss.const_mul 196
+  refine Integrable.mono' hg (measurable_id.mul (measurable_deriv Task580.starWeight).abs).aestronglyMeasurable ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+  have hs0 : 0 < s := hs
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  exact deriv_starWeight_moment_bound hs0
+
+/-- The derivative of the weight is bounded by `200`. -/
+private theorem deriv_starWeight_abs_le_sup (s : ℝ) :
+    |deriv Task580.starWeight s| ≤ 200 := by
+  rcases lt_trichotomy s 0 with h | h | h
+  · rw [deriv_starWeight_of_neg h]
+    norm_num
+  · subst h
+    rw [hasDerivAt_starWeight_zero.deriv]
+    norm_num
+  · have hm := deriv_starWeight_moment_bound h
+    have hs0 : 0 < s := h
+    have hm2 : s * |deriv Task580.starWeight s| ≤ 196 * s := by
+      refine hm.trans ?_
+      have : Real.exp (-((2401/2 : ℝ) * s ^ 2)) ≤ 1 := by
+        rw [Real.exp_le_one_iff]
+        nlinarith [sq_nonneg s]
+      nlinarith [hs0.le]
+    nlinarith [hs0, hm2]
+
+
+
+
+/-! ### Gaussian decay of the weight, boundary terms, and integration by parts -/
+
+private theorem starWeight_abs_le_exp {s : ℝ} (hs : 1 ≤ s) :
+    |Task580.starWeight s| ≤ 64 * Real.log 2 ^ 2 * 49 ^ 2 * (s ^ 2 * Real.exp (-s)) := by
+  have h := Task420.etaStar_gaussian_bound (w := 49 * s) (by positivity)
+  have he : Real.exp (-(49 * s) ^ 2 / 2) ≤ Real.exp (-s) := Real.exp_le_exp.mpr (by nlinarith)
+  change |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.eta2 LeanLab.HelfgottArcs.etaT2
+    (49 * s)| ≤ _
+  calc _ ≤ 64 * Real.log 2 ^ 2 * (49 * s) ^ 2 * Real.exp (-(49 * s) ^ 2 / 2) := h
+    _ ≤ 64 * Real.log 2 ^ 2 * (49 * s) ^ 2 * Real.exp (-s) := by gcongr
+    _ = 64 * Real.log 2 ^ 2 * 49 ^ 2 * (s ^ 2 * Real.exp (-s)) := by ring
+
+private theorem starWeight_mul_tendsto_zero :
+    Tendsto (fun s => s * Task580.starWeight s) (𝓝[>] 0) (𝓝 0) := by
+  set K : ℝ := 400000 with hK
+  have hlim : Tendsto (fun s : ℝ => K * s ^ 3) (𝓝[>] 0) (𝓝 0) := by
+    have h : Tendsto (fun s : ℝ => K * s ^ 3) (𝓝 (0 : ℝ)) (𝓝 (K * (0:ℝ) ^ 3)) :=
+      (continuous_const.mul (continuous_pow 3)).tendsto 0
+    simpa using h.mono_left nhdsWithin_le_nhds
+  refine squeeze_zero_norm' ?_ hlim
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  have hs0 : 0 < s := hs
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos hs0]
+  have hb := starWeight_abs_le_sq (t := s)
+  have : s * |Task580.starWeight s| ≤ s * (K * s ^ 2) := by
+    rw [hK]
+    exact mul_le_mul_of_nonneg_left hb hs0.le
+  calc s * |Task580.starWeight s| ≤ s * (K * s ^ 2) := this
+    _ = K * s ^ 3 := by ring
+
+private theorem starWeight_mul_tendsto_top :
+    Tendsto (fun s => s * Task580.starWeight s) atTop (𝓝 0) := by
+  set K : ℝ := 64 * Real.log 2 ^ 2 * 49 ^ 2 with hK
+  have hlim : Tendsto (fun s : ℝ => K * (s ^ 3 * Real.exp (-s))) atTop (𝓝 0) := by
+    simpa using (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 3).const_mul K
+  refine squeeze_zero_norm' ?_ hlim
+  filter_upwards [eventually_ge_atTop 1] with s hs
+  have hs0 : 0 < s := by linarith
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos hs0]
+  have hb := starWeight_abs_le_exp hs
+  have : s * |Task580.starWeight s| ≤ s * (K * (s ^ 2 * Real.exp (-s))) := by
+    rw [hK]
+    exact mul_le_mul_of_nonneg_left hb hs0.le
+  calc s * |Task580.starWeight s| ≤ s * (K * (s ^ 2 * Real.exp (-s))) := this
+    _ = K * (s ^ 3 * Real.exp (-s)) := by ring
+
+private theorem starWeight_integrableOn : IntegrableOn Task580.starWeight (Set.Ioi 0) := by
+  apply Integrable.of_integral_ne_zero
+  rw [Task580.starWeight_integral]
+  have h1 : (0 : ℝ) < Real.sqrt (Real.pi / 2) := Real.sqrt_pos.mpr (by positivity)
+  have hk : LeanLab.Helfgott2013.κ = 49 := rfl
+  rw [hk]
+  positivity
+
+/-- The mass of the weight is minus the first moment of its derivative (integration by parts). -/
+private theorem starWeight_mass_by_parts :
+    (∫ s in Set.Ioi (0 : ℝ), s * deriv Task580.starWeight s) =
+      -∫ s in Set.Ioi (0 : ℝ), Task580.starWeight s := by
+  have hint : IntegrableOn (fun s => s * deriv Task580.starWeight s) (Set.Ioi 0) := by
+    refine Integrable.mono' integrableOn_mul_deriv_starWeight
+      (measurable_id.mul (measurable_deriv Task580.starWeight)).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+    have hs0 : 0 < s := hs
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos hs0]
+  have h := integral_Ioi_mul_deriv_eq_deriv_mul (a := 0) (a' := 0) (b' := 0)
+    (u := fun s : ℝ => s) (u' := fun _ => 1) (v := Task580.starWeight)
+    (v' := deriv Task580.starWeight)
+    (fun s _ => hasDerivAt_id s)
+    (fun s hs => (hasDerivAt_starWeight hs).differentiableAt.hasDerivAt)
+    hint (starWeight_integrableOn.congr_fun (fun s _ => by simp) measurableSet_Ioi)
+    starWeight_mul_tendsto_zero starWeight_mul_tendsto_top
+  simpa using h
+
+/-! ### The Abel summation identity -/
+
+/-- psi of t is at most t times t plus 1, for t nonnegative. -/
+private theorem psiSum_le (t : ℝ) (ht : 0 ≤ t) :
+    (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) ≤ (t + 1) * t := by
+  have hb : ∀ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ) ≤ t := by
+    intro n hn
+    have hn' : n ≤ ⌊t⌋₊ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
+    have h1 : (n : ℝ) ≤ t := (Nat.cast_le.mpr hn').trans (Nat.floor_le ht)
+    calc (ArithmeticFunction.vonMangoldt n : ℝ) ≤ Real.log n :=
+          ArithmeticFunction.vonMangoldt_le_log
+      _ ≤ n := Real.log_le_self (Nat.cast_nonneg n)
+      _ ≤ t := h1
+  have := Finset.sum_le_card_nsmul _ _ _ hb
+  rw [Finset.card_range, nsmul_eq_mul] at this
+  have h2 : ((⌊t⌋₊ + 1 : ℕ) : ℝ) ≤ t + 1 := by
+    push_cast
+    linarith [Nat.floor_le ht]
+  nlinarith
+
+private theorem integrableOn_pow_mul_exp_neg_sq (k : ℕ) {b : ℝ} (hb : 0 < b) :
+    IntegrableOn (fun t : ℝ => t ^ k * Real.exp (-(b * t ^ 2))) (Set.Ioi 0) := by
+  have h := integrableOn_rpow_mul_exp_neg_mul_sq (b := b) hb (s := (k : ℝ))
+    (by have : (0:ℝ) ≤ k := Nat.cast_nonneg k; linarith)
+  refine h.congr_fun ?_ measurableSet_Ioi
+  intro t ht
+  show t ^ (k : ℝ) * Real.exp (-b * t ^ 2) = t ^ k * Real.exp (-(b * t ^ 2))
+  rw [Real.rpow_natCast]
+  congr 1
+  ring
+
+/-- Absolute value of the weight derivative is a Gaussian. -/
+private theorem deriv_starWeight_abs_le_gauss (s : ℝ) :
+    |deriv Task580.starWeight s| ≤ 196 * Real.exp (-((2401/2 : ℝ) * s ^ 2)) := by
+  rcases lt_trichotomy s 0 with h | h | h
+  · rw [deriv_starWeight_of_neg h]
+    have := (Real.exp_pos (-((2401/2 : ℝ) * s ^ 2))).le
+    rw [abs_zero]
+    linarith
+  · subst h
+    rw [hasDerivAt_starWeight_zero.deriv, abs_zero]
+    have := (Real.exp_pos (-((2401/2 : ℝ) * (0:ℝ) ^ 2))).le
+    linarith
+  · have hs : 0 < s := h
+    have hm := deriv_starWeight_moment_bound hs
+    have hm' : s * |deriv Task580.starWeight s|
+        ≤ s * (196 * Real.exp (-((2401/2 : ℝ) * s ^ 2))) := by
+      calc s * |deriv Task580.starWeight s| ≤ 196 * (s * Real.exp (-((2401/2 : ℝ) * s ^ 2))) := hm
+        _ = s * (196 * Real.exp (-((2401/2 : ℝ) * s ^ 2))) := by ring
+    exact le_of_mul_le_mul_left hm' hs
+
+private theorem abel_psi_integrable (x : ℝ) (hx : 0 < x) :
+    IntegrableOn (fun t => (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) *
+          deriv Task580.starWeight (t / x) / x) (Set.Ioi 0) := by
+  have hb : 0 < (2401/2 : ℝ) / x ^ 2 := by positivity
+  have hg : IntegrableOn (fun t : ℝ => 196 / x * (t ^ 2 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) +
+      t ^ 1 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)))) (Set.Ioi 0) :=
+    ((integrableOn_pow_mul_exp_neg_sq 2 hb).add
+      (integrableOn_pow_mul_exp_neg_sq 1 hb)).const_mul _
+  have hm : Measurable (fun t : ℝ =>
+      (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ))) :=
+    (measurable_from_top (f := fun k : ℕ =>
+      ∑ n ∈ Finset.range (k + 1), (ArithmeticFunction.vonMangoldt n : ℝ))).comp
+      Nat.measurable_floor
+  refine Integrable.mono' hg ?_ ?_
+  · exact ((hm.mul ((measurable_deriv Task580.starWeight).comp
+      (measurable_id.div_const x))).div_const x).aestronglyMeasurable
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have ht0 : 0 < t := ht
+    have hP0 : 0 ≤ ∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ) :=
+      Finset.sum_nonneg (fun n _ => ArithmeticFunction.vonMangoldt_nonneg)
+    have hP := psiSum_le t ht0.le
+    have h := deriv_starWeight_abs_le_gauss (t / x)
+    have hexp : Real.exp (-((2401/2 : ℝ) * (t / x) ^ 2))
+        = Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) := by
+      congr 1
+      field_simp
+      try ring
+    rw [hexp] at h
+    have hE : (0:ℝ) < Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) := Real.exp_pos _
+    rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hP0, abs_of_pos hx, div_le_iff₀ hx]
+    have hprod : (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) *
+        |deriv Task580.starWeight (t / x)|
+        ≤ (t ^ 2 + t ^ 1) * (196 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2))) := by
+      have h1 : (t + 1) * t = t ^ 2 + t ^ 1 := by ring
+      calc _ ≤ ((t + 1) * t) * (196 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2))) := by
+            refine mul_le_mul hP h (abs_nonneg _) ?_
+            linarith
+        _ = (t ^ 2 + t ^ 1) * (196 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2))) := by
+            rw [h1]
+    have hrhs : 196 / x * (t ^ 2 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) +
+        t ^ 1 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2))) * x
+        = (t ^ 2 + t ^ 1) * (196 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2))) := by
+      field_simp
+      try ring
+    rw [hrhs]
+    exact hprod
+
+
+
+
+private theorem differentiableAt_starWeight_nonneg {s : ℝ} (hs : 0 ≤ s) :
+    DifferentiableAt ℝ Task580.starWeight s := by
+  rcases lt_or_eq_of_le hs with h | h
+  · exact (hasDerivAt_starWeight h).differentiableAt
+  · rw [← h]
+    exact hasDerivAt_starWeight_zero.differentiableAt
+
+private theorem hasDerivAt_starWeight_nonneg {s : ℝ} (hs : 0 ≤ s) :
+    HasDerivAt Task580.starWeight (deriv Task580.starWeight s) s :=
+  (differentiableAt_starWeight_nonneg hs).hasDerivAt
+
+private theorem integrableOn_exp_neg_mul_sq {b : ℝ} (hb : 0 < b) :
+    IntegrableOn (fun t : ℝ => Real.exp (-(b * t ^ 2))) (Set.Ioi 0) := by
+  have h0 : Integrable (fun t : ℝ => Real.exp (-b * t ^ 2)) := integrable_exp_neg_mul_sq hb
+  have h : IntegrableOn (fun t : ℝ => Real.exp (-b * t ^ 2)) (Set.Ioi 0) := h0.integrableOn
+  refine h.congr_fun ?_ measurableSet_Ioi
+  intro t ht
+  show Real.exp (-b * t ^ 2) = Real.exp (-(b * t ^ 2))
+  congr 1
+  ring
+
+/-- The boundary term of Abel summation vanishes at infinity. -/
+private theorem abel_boundary_tendsto (x : ℝ) (hx : 0 < x) :
+    Tendsto (fun n : ℕ => Task580.starWeight (n / x) *
+      ∑ k ∈ Finset.Icc 0 n, (ArithmeticFunction.vonMangoldt k : ℝ)) atTop (𝓝 0) := by
+  set K : ℝ := 64 * Real.log 2 ^ 2 * 49 ^ 2 with hK
+  have hK0 : 0 ≤ K := by positivity
+  have hu : Tendsto (fun n : ℕ => (n : ℝ) / x) atTop atTop :=
+    tendsto_natCast_atTop_atTop.atTop_div_const hx
+  have hlim : Tendsto (fun n : ℕ => K * (x + 1) ^ 2 * (((n : ℝ) / x) ^ 4 *
+      Real.exp (-((n : ℝ) / x)))) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 4).comp hu).const_mul
+      (K * (x + 1) ^ 2)
+  refine squeeze_zero_norm' ?_ hlim
+  filter_upwards [hu.eventually (eventually_ge_atTop 1)] with n hn
+  set u : ℝ := (n : ℝ) / x with hudef
+  have hnx : (n : ℝ) = x * u := by rw [hudef]; field_simp
+  have hP0 : 0 ≤ ∑ k ∈ Finset.Icc 0 n, (ArithmeticFunction.vonMangoldt k : ℝ) :=
+    Finset.sum_nonneg (fun k _ => ArithmeticFunction.vonMangoldt_nonneg)
+  have hP : ∑ k ∈ Finset.Icc 0 n, (ArithmeticFunction.vonMangoldt k : ℝ) ≤
+      ((n : ℝ) + 1) * n := by
+    have := psiSum_le (n : ℝ) (Nat.cast_nonneg n)
+    rwa [Nat.floor_natCast, Nat.range_succ_eq_Icc_zero] at this
+  have hW := starWeight_abs_le_exp hn
+  have hE : 0 ≤ Real.exp (-u) := (Real.exp_pos _).le
+  have hpoly : ((n : ℝ) + 1) * n ≤ (x + 1) ^ 2 * u ^ 2 := by
+    rw [hnx]
+    have h1 : x * u + 1 ≤ (x + 1) * u := by nlinarith
+    have h2 : x * u ≤ (x + 1) * u := by nlinarith
+    have h3 : 0 ≤ x * u := by nlinarith
+    nlinarith
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hP0]
+  calc |Task580.starWeight u| * ∑ k ∈ Finset.Icc 0 n, (ArithmeticFunction.vonMangoldt k : ℝ)
+      ≤ (K * (u ^ 2 * Real.exp (-u))) * ((x + 1) ^ 2 * u ^ 2) := by
+        rw [hK]
+        exact mul_le_mul hW (hP.trans hpoly) hP0 (by positivity)
+    _ = K * (x + 1) ^ 2 * (u ^ 4 * Real.exp (-u)) := by ring
+
+/-- The mass identity: `x` times the mass of the weight is minus the first moment of the
+derivative of the rescaled weight. -/
+private theorem abel_mass_identity_aux (x : ℝ) (hx : 0 < x) :
+    x * (∫ t in Set.Ioi (0 : ℝ), Task580.starWeight t) =
+      -∫ t in Set.Ioi (0 : ℝ), t * deriv Task580.starWeight (t / x) / x := by
+  have h := integral_comp_mul_left_Ioi
+    (fun s => s * deriv Task580.starWeight s) 0 (inv_pos.mpr hx)
+  simp only [mul_zero, smul_eq_mul, inv_inv] at h
+  have heq : (∫ t in Set.Ioi (0 : ℝ), t * deriv Task580.starWeight (t / x) / x) =
+      ∫ t in Set.Ioi (0 : ℝ), x⁻¹ * t * deriv Task580.starWeight (x⁻¹ * t) := by
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro t _
+    simp only
+    rw [show x⁻¹ * t = t / x by ring]
+    ring
+  rw [heq, h, starWeight_mass_by_parts]
+  ring
+
+
+
+
+
+
+/-- The Abel summation identity for the prime sum against the weight. -/
+private theorem abel_sum_identity_aux (x : ℝ) (hx : 0 < x) :
+    (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) * Task580.starWeight (n / x)) =
+      -∫ t in Set.Ioi (0 : ℝ),
+        (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) *
+          deriv Task580.starWeight (t / x) / x := by
+  set f : ℝ → ℝ := fun t => Task580.starWeight (t / x) with hf
+  set c : ℕ → ℝ := fun n => (ArithmeticFunction.vonMangoldt n : ℝ) with hc
+  have hhd : ∀ t, 0 ≤ t → HasDerivAt f (deriv Task580.starWeight (t / x) * (1 / x)) t := by
+    intro t ht
+    have hW : HasDerivAt Task580.starWeight (deriv Task580.starWeight (t / x)) (t / x) :=
+      hasDerivAt_starWeight_nonneg (div_nonneg ht hx.le)
+    have hg : HasDerivAt (fun y : ℝ => y / x) (1 / x) t := by
+      simpa using (hasDerivAt_id t).div_const x
+    have key : HasDerivAt (Task580.starWeight ∘ fun y : ℝ => y / x)
+        (deriv Task580.starWeight (t / x) * (1 / x)) t := HasDerivAt.comp t hW hg
+    exact key
+  have hderiv : ∀ t, 0 ≤ t → deriv f t = deriv Task580.starWeight (t / x) / x := by
+    intro t ht
+    rw [(hhd t ht).deriv]
+    ring
+  have hdiff : ∀ t ∈ Set.Ici (0 : ℝ), DifferentiableAt ℝ f t :=
+    fun t ht => (hhd t ht).differentiableAt
+  have hb : 0 < (2401/2 : ℝ) / x ^ 2 := by positivity
+  have hfint : IntegrableOn (deriv f) (Set.Ici 0) := by
+    rw [integrableOn_Ici_iff_integrableOn_Ioi]
+    have hg : IntegrableOn
+        (fun t : ℝ => 196 / x * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2))) (Set.Ioi 0) :=
+      (integrableOn_exp_neg_mul_sq hb).const_mul _
+    refine Integrable.mono' hg (measurable_deriv f).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have ht0 : 0 < t := ht
+    have hm := deriv_starWeight_abs_le_gauss (t / x)
+    have hexp : Real.exp (-((2401/2 : ℝ) * (t / x) ^ 2))
+        = Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) := by
+      congr 1
+      field_simp
+      try ring
+    rw [hexp] at hm
+    rw [hderiv t ht0.le, Real.norm_eq_abs, abs_div, abs_of_pos hx, div_le_iff₀ hx]
+    have hrhs : 196 / x * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) * x
+        = 196 * Real.exp (-((2401/2 : ℝ) / x ^ 2 * t ^ 2)) := by
+      field_simp
+    rw [hrhs]
+    exact hm
+  have hP := abel_psi_integrable x hx
+  have heqon : ∀ t ∈ Set.Ioi (0 : ℝ), deriv f t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k =
+      (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) *
+          deriv Task580.starWeight (t / x) / x := by
+    intro t ht
+    rw [hderiv t (le_of_lt ht), ← Nat.range_succ_eq_Icc_zero]
+    simp only [hc]
+    ring
+  have hdom : (fun t => deriv f t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k) =O[atTop]
+      (fun t => (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) *
+          deriv Task580.starWeight (t / x) / x) := by
+    refine EventuallyEq.isBigO ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact heqon t ht
+  have hgi : IntegrableAtFilter (fun t => (∑ n ∈ Finset.range (⌊t⌋₊ + 1),
+      (ArithmeticFunction.vonMangoldt n : ℝ)) * deriv Task580.starWeight (t / x) / x) atTop :=
+    ⟨Set.Ioi 0, Ioi_mem_atTop 0, hP⟩
+  have hT := tendsto_sum_mul_atTop_nhds_one_sub_integral (f := f) (c := c) hdiff
+    hfint.locallyIntegrableOn (abel_boundary_tendsto x hx) hdom hgi
+  have hI : (∫ t in Set.Ioi 0, deriv f t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k) =
+      ∫ t in Set.Ioi (0 : ℝ), (∑ n ∈ Finset.range (⌊t⌋₊ + 1),
+        (ArithmeticFunction.vonMangoldt n : ℝ)) * deriv Task580.starWeight (t / x) / x :=
+    setIntegral_congr_fun measurableSet_Ioi heqon
+  rw [hI, zero_sub] at hT
+  have hsum : Summable fun n : ℕ =>
+      (ArithmeticFunction.vonMangoldt n : ℝ) * Task580.starWeight (n / x) := by
+    refine Summable.of_norm ?_
+    refine (Task420.etaStar_coefficients_summable hx).congr (fun n => ?_)
+    rw [← Complex.ofReal_mul, Complex.norm_real]
+    rfl
+  have hS := hsum.hasSum.tendsto_sum_nat
+  have hS' : Tendsto (fun n : ℕ => ∑ k ∈ Finset.Icc 0 n, f k * c k) atTop
+      (𝓝 (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) * Task580.starWeight (n / x))) := by
+    have := hS.comp (tendsto_add_atTop_nat 1)
+    refine this.congr (fun n => ?_)
+    simp only [Function.comp, ← Nat.range_succ_eq_Icc_zero, hf, hc]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    ring
+  exact tendsto_nhds_unique hS' hT
 
 /-- LEAF: Abel summation, step 1 of the partial summation replacing Helfgott 1312.7748v2
 page 59 eq 7.16. MEDIUM. With psi of t the sum of Lambda of n for n at most t, the weighted
@@ -863,8 +1684,8 @@ theorem abel_sum_identity (x : ℝ) (hx : 0 < x) :
     (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) * Task580.starWeight (n / x)) =
       -∫ t in Set.Ioi (0 : ℝ),
         (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) *
-          deriv Task580.starWeight (t / x) / x := by
-  sorry
+          deriv Task580.starWeight (t / x) / x :=
+  abel_sum_identity_aux x hx
 
 /-- LEAF: integration by parts for the main term, step 2 of the partial summation replacing
 Helfgott 1312.7748v2 page 59 eq 7.16. MEDIUM. x times the mass of eta star equals minus the
@@ -872,8 +1693,8 @@ integral of t against the derivative of eta star at t over x, divided by x; the 
 vanish since eta star is 0 at 0 and decays like a Gaussian. -/
 theorem abel_mass_identity (x : ℝ) (hx : 0 < x) :
     x * (∫ t in Set.Ioi (0 : ℝ), Task580.starWeight t) =
-      -∫ t in Set.Ioi (0 : ℝ), t * deriv Task580.starWeight (t / x) / x := by
-  sorry
+      -∫ t in Set.Ioi (0 : ℝ), t * deriv Task580.starWeight (t / x) / x :=
+  abel_mass_identity_aux x hx
 
 /-- LEAF: integrability of the main term integrand, step 2 of the partial summation replacing
 Helfgott 1312.7748v2 page 59 eq 7.16. EASY. t times the derivative of eta star at t over x is
@@ -935,13 +1756,19 @@ and at most 0.1; a Python trapezoid run gives 0.04082. -/
 theorem abel_deriv_moment :
     IntegrableOn (fun s => s * |deriv Task580.starWeight s|) (Set.Ioi 0) ∧
     (∫ s in Set.Ioi (0 : ℝ), s * |deriv Task580.starWeight s|) ≤ 0.1 := by
-  sorry
+  refine ⟨integrableOn_mul_deriv_starWeight, ?_⟩
+  have hgi : IntegrableOn (fun s : ℝ => 196 * (s * Real.exp (-((2401/2 : ℝ) * s ^ 2))))
+      (Set.Ioi 0) := integrableOn_mul_exp_neg_sq_gauss.const_mul 196
+  have hle := setIntegral_mono_on integrableOn_mul_deriv_starWeight hgi measurableSet_Ioi
+    (fun s hs => deriv_starWeight_moment_bound hs)
+  rw [integral_const_mul, integral_mul_exp_neg_sq_gauss] at hle
+  linarith
 
 /-- LEAF: sup norm of the eta star derivative, numerics step of the partial summation
 replacing Helfgott 1312.7748v2 page 59 eq 7.16, eta star from page 60 eq 7.20. MEDIUM.
 The derivative of eta star is at most 200 in absolute value; a Python grid gives 149.89. -/
-theorem abel_deriv_sup : ∀ s : ℝ, |deriv Task580.starWeight s| ≤ 200 := by
-  sorry
+theorem abel_deriv_sup : ∀ s : ℝ, |deriv Task580.starWeight s| ≤ 200 :=
+  deriv_starWeight_abs_le_sup
 
 /-- e to the 50 lies between 1e19 and 5.2e21, from the nine digit bounds on e. -/
 theorem exp50_bounds : (1e19 : ℝ) < Real.exp 50 ∧ Real.exp 50 ≤ 5.2e21 := by
