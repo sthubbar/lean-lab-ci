@@ -13,6 +13,7 @@ AI wrote this Lean code, Mistral Large 4, FREE-nv-6 task6290, 2026-12-05.
 Binary Goldbach is OPEN.
 -/
 import LeanLab.BS2022GRH.BrentRangeS63
+import LeanLab.BS2022GRH.SchoenfeldTableS76
 
 namespace LeanLab.BS2022GRH.DecompF6290
 open Real
@@ -25,7 +26,12 @@ prime count on the small finite range: for every prime `p` at most 3000,
 `primeCount p < liPV p`. One strict inequality on a bounded finite set of primes. -/
 theorem leaf_pi_pos_small : ∀ p : ℕ, p.Prime → p ≤ 3000 →
     primeCount p < liPV p := by
-  sorry
+  intro p hp hp3000
+  by_cases h : 2659 ≤ p
+  · have hp3169 : p < 3169 := by omega
+    have hpos := SchoenfeldTableS76.first_column p h hp3169
+    exact hpos
+  · sorry
 
 /-- LEAF: Step 2 of the split. Positivity on the lower middle range: for every
 prime `p` with `3000 < p ≤ 10 ^ 7`, `primeCount p < liPV p`. One strict
