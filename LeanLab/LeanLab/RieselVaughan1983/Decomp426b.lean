@@ -1,4 +1,5 @@
 import LeanLab.RieselVaughan1983.Lemma6Theta
+import LeanLab.BS2022GRH.ThetaInputs224
 
 /-!
 Supply for the initial Dusart theta leaf in DecompJ206.
@@ -17,7 +18,28 @@ This is a one-sided relative upper bound, not the target absolute logarithmic bo
 theorem dusart_initial_upper (x : ℝ) (hx : 0 < x) (h22 : 22 ≤ log x)
     (h27 : log x < 27) :
     θ x - x < x / 36260 := by
-  sorry
+  have hx1 : 1 ≤ x := by
+    have hE : exp 22 ≤ x := by
+      rw [← exp_log hx]
+      exact exp_le_exp.mpr h22
+    have hone : (1 : ℝ) ≤ exp 22 := one_le_exp (by norm_num)
+    linarith
+  have hx19 : x ≤ 1e19 := by
+    have hx32 : x ≤ exp 32 := by
+      rw [← exp_log hx]
+      exact exp_le_exp.mpr (by linarith)
+    have he : exp (32 : ℝ) ≤ 3 ^ 32 := by
+      have h1 : exp (1 : ℝ) ≤ 3 := (exp_one_lt_d9.trans (by norm_num)).le
+      have heq : exp (32 : ℝ) = exp 1 ^ 32 := by
+        rw [← exp_nat_mul]
+        norm_num
+      rw [heq]
+      exact pow_le_pow_left₀ (exp_pos 1).le h1 32
+    linarith [show (3 : ℝ) ^ 32 ≤ 1e19 by norm_num]
+  have hB := LeanLab.BS2022GRH.ThetaInputs224.theta_buthe_1e19 x hx1 hx19
+  have hs : 0 ≤ sqrt x := sqrt_nonneg x
+  have hq : 0 < x / 36260 := by positivity
+  nlinarith
 
 /-- LEAF. Dusart 2010 pages 4 and 5, Theorem 5.2, k = 1, eta = 0.001.
 Only the lower sign on the bounded band from exp 22 to exp 27 remains here.
