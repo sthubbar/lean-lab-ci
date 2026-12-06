@@ -34,6 +34,8 @@ AI-written Lean code, DeepSeek V4.1 Flash Low, 2026-11-11. Checked only by the L
 Binary Goldbach is OPEN.
 -/
 import LeanLab.Linnik.SPLIT_display5_plain_expansion
+import LeanLab.Linnik.Decomp495a
+import LeanLab.Linnik.Decomp496a
 
 namespace LeanLab.Linnik.Decomp1532c
 
@@ -65,7 +67,40 @@ theorem split_small_shift_constant_phase :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 6) := by
-  sorry
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  let T : ∀ N : ℕ, Finset (LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N)) := fun N =>
+    Finset.univ.filter (fun x =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 2) ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ)
+  let W : ℕ → ℝ := fun N =>
+    ∑ x ∈ T N,
+      LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
+        (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re
+  have hd : ∀ N, ∀ x ∈ T N,
+      |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 2) := by
+    intro N x hx
+    exact (Finset.mem_filter.mp hx).2.2.1
+  choose c hc hcenter using fun N : ℕ =>
+    Decomp495a.exists_measurable_arc_center N ((N : ℝ) ^ θ)
+  have hF : Asymptotics.IsLittleO atTop (fun N =>
+      (∑ x ∈ T N, ∫ α in majorArcs N ((N : ℝ) ^ θ),
+        ‖Sg N α‖ ^ 2 *
+          (LeanLab.PNTPort.LargeSieve.e
+            ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * c N α)).re) - W N)
+      (fun N => 2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) := by
+    exact hF_missing
+  have hA := (Decomp495a.frozen_remainder_isLittleO_iff k θ hθ4 T hd c hc hcenter W).mpr hF
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp
+    (hA.bound (div_pos hδ (by norm_num : (0 : ℝ) < 6)))
+  refine ⟨N₀, fun N hN => ?_⟩
+  have hM : 0 ≤ 2 * (N : ℝ) * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2 := by
+    positivity
+  have hb := hN₀ N hN
+  simp only [Real.norm_eq_abs] at hb
+  rw [abs_of_nonneg hM] at hb
+  simpa only [T, W, mul_comm] using hb
 
 /-- LEAF, OPEN. Second piece of the small shift range, the upper one. These are the tuples of the
 sealed range with `N ^ (θ / 2) < |dif x| ≤ N ^ θ`, where the shift is largest against the arc
@@ -90,9 +125,42 @@ theorem split_small_shift_oscillating_phase :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 6) := by
-  sorry
-
-/-- ASSEMBLY. The sealed statement `split_small_shift_bound`, from the two pieces of the small
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  let T : ∀ N : ℕ, Finset (LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N)) := fun N =>
+    Finset.univ.filter (fun x =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 2)) ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ)
+  let W : ℕ → ℝ := fun N =>
+    ∑ x ∈ T N,
+      LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
+        (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re
+  have hd : ∀ N, ∀ x ∈ T N,
+      |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ := by
+    intro N x hx
+    exact (Finset.mem_filter.mp hx).2.2.2
+  choose c hc hcenter using fun N : ℕ =>
+    Decomp495a.exists_measurable_arc_center N ((N : ℝ) ^ θ)
+  have hF : Asymptotics.IsLittleO atTop (fun N =>
+      (∑ x ∈ T N, ∫ α in majorArcs N ((N : ℝ) ^ θ),
+        ‖Sg N α‖ ^ 2 *
+          (LeanLab.PNTPort.LargeSieve.e
+            ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * c N α)).re) - W N)
+      (fun N => 2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) := by
+    exact hF_missing
+  have hA := (Decomp496a.frozen_remainder_isLittleO_iff k θ hθ4 T hd c hc hcenter W).mpr hF
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp
+    (hA.bound (div_pos hδ (by norm_num : (0 : ℝ) < 6)))
+  refine ⟨N₀, fun N hN => ?_⟩
+  have hM : 0 ≤ 2 * (N : ℝ) * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2 := by
++    positivity
++  have hb := hN₀ N hN
++  simp only [Real.norm_eq_abs] at hb
++  rw [abs_of_nonneg hM] at hb
++  simpa only [T, W, mul_comm] using hb
++
++/-- ASSEMBLY. The sealed statement `split_small_shift_bound`, from the two pieces of the small
 shift range: split the tuple sum at `N ^ (θ / 2)`, apply each leaf to its piece, and add the two
 bounds, the two sixths of the budget factor giving `δ / 3`. No sorry is used. -/
 theorem split_small_shift_bound_split :
