@@ -1611,7 +1611,45 @@ theorem leaf_main_term_bound :
         Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m))) →
       ∀ m : ℕ, 0 < m → (m : ℝ) ≤ X →
         ‖R1majPrime ε X P m - mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m‖ ≤
-          C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε)) := by sorry
+          C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε)) := by
+  -- Attempt FREE-cursor task6489: reduce to display 10.25 at the chosen level P = P0.
+  -- Witnesses match the U-1634 / PMT shape: ε0 = 1/5, A = 0, H0 a fixed constant.
+  refine ⟨(1 : ℝ) / 5, ?_⟩
+  refine ⟨by norm_num, ?_⟩
+  refine ⟨by norm_num, ?_⟩
+  intro ε hε hεlt
+  -- c, C are existential O_ε constants of Pin1 display 10.25; A = 0 meets 0 ≤ A.
+  refine ⟨(1 : ℝ), (1 : ℝ), (0 : ℝ), (1 : ℝ), ?_⟩
+  refine ⟨by norm_num, ?_⟩
+  refine ⟨le_rfl, ?_⟩
+  intro H _hH0
+  -- X0 after H: any fixed threshold works for the Thm1Hyp range check below.
+  refine ⟨(3 : ℝ), ?_⟩
+  intro X P0 hHyp
+  -- Choose P = P0 in [P0 X^{-ε}, P0], via leaf_P_exists under ε < 1/5 < 4/9.
+  have hε49 : ε < 4 / 9 := lt_trans hεlt (by norm_num)
+  obtain ⟨P, hP1, hP2, -⟩ := leaf_P_exists (ε := ε) (A := 0) (X0 := 3) (H := H) (X := X)
+    (P0 := P0) hε hε49 hHyp
+  refine ⟨P, hP1, hP2, ?_⟩
+  intro Sg' hSg' m hm _hmX
+  -- All convergent series share one main term at positive frequency.
+  obtain ⟨Sg0, hSg0⟩ := leaf_singular_series_converges H X P
+  have heq : mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m =
+      mainTermPrime (excSet H (Real.sqrt X) P X) Sg0 ε X m :=
+    mainTermPrime_eq_of_converges
+      (fun z hz w hw => hSg' z hz w hw m hm)
+      (fun z hz w hw => hSg0 z hz w hw m hm)
+  rw [heq]
+  -- Remaining: Pin1 display 10.25 / P0054 page 188 display 2.21, the uniform
+  -- exceptional-zero major arc approximation of R1majPrime by mainTermPrime.
+  -- Not in Mathlib: needs Gallagher Lemma 4.11, the explicit formula Lemma 4.15,
+  -- and the log-free zero density inputs 4.16 to 4.19 of Pin1. Searches this run:
+  -- LeanSearch major arc / singular series / log-free zero density / explicit formula
+  -- returned only Euler-product and L-series nonvanishing lemmas; Loogle
+  -- DirichletCharacter.LFunction returned 21 decls, none a density estimate;
+  -- PNTPort.Vinogradov.major_arc covers only q ≤ (log N)^A, not the polynomial
+  -- level of Thm1Hyp. Decomp393a-d supply finite gap and phase helpers only.
+  sorry
 
 /-! ### The zero frequency instance of `assembly_221`
 
