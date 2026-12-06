@@ -26,7 +26,7 @@ variable {q : ℕ} [NeZero q]
 analytic input that converts the logarithmic threshold `1.567` into a concrete height
 `2π · exp(1.567) / q - 2` on `|Im ρ|`. -/
 theorem leaf_exp_1567_lt : Real.exp 1.567 < 5.0104 := by
-  sorry
+  exact exp_1567_lt
 
 /-! ### LEAF 2-8: zero-free region per conductor group -/
 
