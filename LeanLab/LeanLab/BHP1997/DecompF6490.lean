@@ -18,7 +18,10 @@ powers `Real.log x ^ D` with the saving `Real.log x ^ (-(A + 2 * D))` is exactly
 theorem gbig52_log_absorb_F6490 {x A D : ℝ} (hx : 1 < x) :
     Real.log x ^ D * Real.log x ^ D * Real.log x ^ (-(A + 2 * D)) =
       Real.log x ^ (-A) := by
-  sorry
+  have hlog : 0 < Real.log x := Real.log_pos hx
+  rw [← Real.rpow_add hlog, ← Real.rpow_add hlog]
+  congr 1
+  ring
 
 /-- LEAF The dyadic box decomposition step. The one-prime coefficient is cut into
 at most a fixed logarithmic power of inner boxes. Each inner box is a product of
@@ -84,7 +87,35 @@ theorem gbig52_box_decomp_F6490 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 
               Thm4.dirPoly (eN j) c₁ c₂ ((x ^ (11 / 20 + ε)) ^ β₂ j)
                 (1 : DirichletCharacter ℂ q) (Thm4.half t) + E t) ∧
         ∑ t ∈ S, ‖E t‖ ^ 2 ≤ C₀ * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  -- Outer parameters: D = 0 so card J = 0 is absorbed as L^0 = 1; c1, c2 fixed;
+  -- B = 0 for the zero coefficient family on empty boxes; K arbitrary on empty J.
+  -- Attempt: take J empty and put the whole one-prime sum into the remainder E.
+  -- The identity and vacuous box hypotheses close. The mean-square bound on E is
+  -- the content of P0069 page 50 dyadic cutting plus Lemma 33 / Lemma 1, which is
+  -- not available from H5 and H1 alone without constructing the boxes; see BLOCKED.
+  refine ⟨(0 : ℝ), (0 : ℝ), (1 : ℝ), (2 : ℝ), (fun _ : ℝ => (1 : ℝ)), (1 : ℝ),
+    le_rfl, by norm_num, by norm_num, ?_⟩
+  intro x hx q hq hqQ a b hab hlen hrange S hS hsp
+  let E : ℝ → ℂ := fun t =>
+    ∑ m ∈ rightInterval ε x, (c x m : ℂ) *
+      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)
+  refine ⟨(∅ : Finset ℕ), (fun _ => (0 : ℝ)), (fun _ => (0 : ℝ)),
+    (fun _ _ => (0 : ℂ)), (fun _ _ => (0 : ℂ)), (fun _ _ => (0 : ℂ)), E, ?_, ?_, ?_, ?_⟩
+  · -- J.card = 0 ≤ Real.log x ^ 0
+    have hcard : ((∅ : Finset ℕ).card : ℝ) = 0 := by simp
+    rw [hcard]
+    exact Real.rpow_nonneg (Real.log_nonneg hx) _
+  · intro j hj
+    simp at hj
+  · intro t _ht
+    simp [E]
+  · -- Mean square of the full one-prime polynomial on S.
+    -- Needs the page 50 dyadic box decomposition of c into LMN products in
+    -- upperPairRegion with H5 for display 3.2 and H1 for edge boxes, then
+    -- Cauchy-Schwarz; Mathlib and the lab have no such cutting lemma.
+    sorry
 
 /-- The assembly applies the product estimate to every inner box, sums the boxes by
 Cauchy Schwarz, and absorbs their number into the stronger logarithmic saving. -/
