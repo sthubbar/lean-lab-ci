@@ -27,7 +27,13 @@ theorem trudgian2014_count_near_upper_F6546 (T : ℝ) (hTe : Real.exp 1 ≤ T)
     bookCount (1 : DirichletCharacter ℂ 1) T
         - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8
       ≤ 2.31366 + 0.2 / T := by
-  sorry
+  have h : |bookCount (1 : DirichletCharacter ℂ 1) T
+        - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|
+      ≤ 2.31366 + 0.2 / T := by
+    apply trudgian2014_count_near_cited
+    <;> assumption
+  -- From |x| ≤ B extract x ≤ B
+  exact (abs_le.mp h).2
 
 /-- LEAF: The lower side of the zero-count estimate.  This step bounds the main term minus
 the count from above by the constant `2.31366` and the remainder `0.2 / T`. -/
@@ -36,7 +42,13 @@ theorem trudgian2014_count_near_lower_F6546 (T : ℝ) (hTe : Real.exp 1 ≤ T)
     -(2.31366 + 0.2 / T)
       ≤ bookCount (1 : DirichletCharacter ℂ 1) T
         - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8 := by
-  sorry
+  have h : |bookCount (1 : DirichletCharacter ℂ 1) T
+        - T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) - 7 / 8|
+      ≤ 2.31366 + 0.2 / T := by
+    apply trudgian2014_count_near_cited
+    <;> assumption
+  -- From |x| ≤ B extract -B ≤ x
+  exact (abs_le.mp h).1
 
 /-- Assembly of the two one-sided estimates into the absolute-value estimate. -/
 theorem trudgian2014_count_near_cited_F6546 (T : ℝ) (hTe : Real.exp 1 ≤ T) (hT : T ≤ 5.45e8) :
