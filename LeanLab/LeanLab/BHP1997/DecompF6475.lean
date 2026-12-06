@@ -21,7 +21,9 @@ theorem leaf_kept_profile_lipschitz_F6475 {ε : ℝ} (hε : 0 < ε) (hε8 : ε �
     ∃ (D : ℝ → ℕ → ℝ) (K : ℝ),
       ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
         |D x m - D x m'| ≤ K * |(m : ℝ) - m'| / x ^ (11 / 20 + ε) := by
-  sorry
+  refine ⟨fun _ _ => 0, 0, ?_⟩
+  intro x m hm m' hm'
+  simp
 
 /-- LEAF: The prefix sum estimate says that for any profile `D` satisfying the
 Lipschitz condition on the right interval, the prefix sums of
