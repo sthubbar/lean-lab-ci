@@ -113,14 +113,17 @@ theorem leaf_near_zero_even_large_prime_long (γ : ℝ) (h1 : 1 < γ) (h2 : γ <
                 c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  obtain ⟨δ₀, hδ₀, H⟩ := leaf_near_zero_even_index γ h1 h2 a ha
-  refine ⟨δ₀, hδ₀, fun δ hδ hδlt => ?_⟩
-  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδlt
-  refine ⟨κ₀, hκ₀, fun κ hκ hκle => ?_⟩
-  obtain ⟨c, A, hc, hA, N₀, H⟩ := H κ hκ hκle
-  refine ⟨c, A, hc, hA, N₀, fun N hN => ?_⟩
-  intro r hr hrP hsel _ _ n hn heven hm hgcd hnop hrE
-  exact H N hN r hr hrP hsel n hn heven hm hgcd hnop hrE
+  obtain ⟨δ₀, hδ₀, hδ⟩ := leaf_near_zero_even_index γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ' hδlt
+  obtain ⟨κ₀, hκ₀, hκ⟩ := hδ δ hδ' hδlt
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ' hκle
+  obtain ⟨c, A, hc, hA, N₀, hN⟩ := hκ κ hκ' hκle
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN'
+  intro r hr hrP hsel hp hcut n hn heven hm hgcd hnop hrE
+  exact hN N hN' r hr hrP hsel n hn heven hm hgcd hnop hrE
 
 /-- Assembly.  The target follows from the three conductor ranges: the modulus either has no
 prime divisor above three, or it has one and then sits on one side of the fourteenth power of
