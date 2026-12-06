@@ -102,6 +102,23 @@ theorem cCoefPrime_pole (q m : ℕ) :
   simp only [cCoefPrime, cCoef, Audit168.lift_pole, inv_one, mul_one, ht, map_intCast]
 
 
+/-- The lower endpoint in the U-1634 range already forces the arc level to be at least one. -/
+theorem one_le_level_F6492 {ε A X0 X P0 P : ℝ} (hA : 0 ≤ A)
+    (hHyp : Thm1Hyp ε A X0 X P0) (hP : P0 * X ^ (-ε) ≤ P) :
+    1 ≤ P := by
+  have hX : 0 < X := lt_of_lt_of_le (by norm_num) hHyp.2.1
+  have hlog : 1 ≤ Real.log X := by
+    have hthree : 1 ≤ Real.log 3 := by linarith [Real.log_three_gt_d9]
+    exact hthree.trans (Real.log_le_log (by norm_num) hHyp.2.1)
+  calc
+    1 ≤ Real.log X ^ A := Real.one_le_rpow hlog hA
+    _ = (X ^ ε * Real.log X ^ A) * X ^ (-ε) := by
+      rw [mul_right_comm, ← Real.rpow_add hX]
+      simp
+    _ ≤ P0 * X ^ (-ε) :=
+      mul_le_mul_of_nonneg_right hHyp.2.2.1 (Real.rpow_nonneg hX.le _)
+    _ ≤ P := hP
+
 /-- LEAF P0054 page 8 display 2.21: Theorem 1 display 2.21 is cited as a leaf.
 DECISION 2026-10-31 architect PC 20261031T2333Z-383: convergence asked only at `0 < m`;
 LeafAudit168.untruncated_leaf_false refuted the old clause at `m = 0`.
@@ -128,7 +145,77 @@ theorem leaf_221 :
             Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m))) ∧
           ∀ m : ℕ, (m : ℝ) ≤ X →
             ‖R1majPrime ε X P m - mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m‖ ≤
-              C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by sorry
+              C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by
+  suffices hmain :
+      ∃ ε0 : ℝ, 0 < ε0 ∧ ∀ ε : ℝ, 0 < ε → ε < ε0 →
+        ∃ c C A H0 : ℝ, 0 < c ∧ 0 ≤ A ∧ ∀ H : ℝ, H0 ≤ H → ∃ X0 : ℝ, ∀ X P0 : ℝ,
+          Thm1Hyp ε A X0 X P0 →
+          ∃ P : ℝ, P0 * X ^ (-ε) ≤ P ∧ P ≤ P0 ∧
+            (excSet H (Real.sqrt X) P X).Finite ∧
+            ∃ Sg' : ExcPair → ExcPair → ℕ → ℂ,
+              (∀ z ∈ excSet H (Real.sqrt X) P X, ∀ w ∈ excSet H (Real.sqrt X) P X, ∀ m : ℕ, 0 < m →
+                Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m))) ∧
+              ∀ m : ℕ, (m : ℝ) ≤ X →
+                ‖R1majPrime ε X P m - mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m‖ ≤
+                  C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε)) by
+    obtain ⟨ε0, hε0, hmain⟩ := hmain
+    refine ⟨ε0, hε0, ?_⟩
+    intro ε hε hεlt
+    obtain ⟨c, C, A, H0, hc, hA, hmain⟩ := hmain ε hε hεlt
+    let K : ℝ := (2 * C0)⁻¹
+    let Cnew : ℝ := max C 0 * (1 + K)
+    have hC0 : 0 < 2 * C0 := mul_pos (by norm_num) Applications.C0_pos
+    have hK : 0 ≤ K := inv_nonneg.mpr hC0.le
+    have hCnew : 0 ≤ Cnew := mul_nonneg (le_max_right _ _) (by positivity)
+    refine ⟨c, Cnew, A, H0, hc, hA, ?_⟩
+    intro H hH
+    obtain ⟨X0, hmain⟩ := hmain H hH
+    refine ⟨max X0 (Real.exp (c * H / ε)), ?_⟩
+    intro X P0 hHyp
+    have hHyp' : Thm1Hyp ε A X0 X P0 :=
+      ⟨(le_max_left _ _).trans hHyp.1, hHyp.2⟩
+    obtain ⟨P, hlo, hhi, hfin, Sg', hconv, hbound⟩ := hmain X P0 hHyp'
+    refine ⟨P, one_le_level_F6492 hA hHyp' hlo, hlo, hhi, hfin, Sg', hconv, ?_⟩
+    have hX : 0 < X := lt_of_lt_of_le (by norm_num) hHyp.2.1
+    have hexp : Real.exp (c * H / ε) ≤ X := (le_max_right _ _).trans hHyp.1
+    have hlog : c * H ≤ ε * Real.log X := by
+      have h := Real.log_le_log (Real.exp_pos _) hexp
+      rw [Real.log_exp] at h
+      nlinarith [(div_le_iff₀ hε).mp h]
+    -- X0 follows H, so the printed power error can be absorbed into the exponential error.
+    have hsmall : X ^ (1 - ε) ≤ X * Real.exp (-(c * H)) := by
+      rw [Real.rpow_def_of_pos hX]
+      calc
+        Real.exp (Real.log X * (1 - ε)) ≤ Real.exp (Real.log X - c * H) :=
+          Real.exp_le_exp.mpr (by nlinarith)
+        _ = X * Real.exp (-(c * H)) := by
+          rw [Real.exp_sub, Real.exp_log hX, Real.exp_neg, div_eq_mul_inv]
+    intro m hm
+    have hKS : 1 ≤ K * Sing m := by
+      calc
+        1 = K * (2 * C0) := (inv_mul_cancel₀ hC0.ne').symm
+        _ ≤ K * Sing m := mul_le_mul_of_nonneg_left (Applications.two_C0_le_Sing' m) hK
+    have hpow : X ^ (1 - ε) ≤ K * (Sing m * X * Real.exp (-(c * H))) := by
+      calc
+        _ ≤ X * Real.exp (-(c * H)) := hsmall
+        _ ≤ (K * Sing m) * (X * Real.exp (-(c * H))) := by
+          simpa only [one_mul] using mul_le_mul_of_nonneg_right hKS
+            (mul_nonneg hX.le (Real.exp_pos _).le)
+        _ = _ := by ring
+    calc
+      _ ≤ C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε)) := hbound m hm
+      _ ≤ max C 0 * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε)) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (add_nonneg (mul_nonneg (mul_nonneg (Applications.Sing_pos m).le hX.le)
+            (Real.exp_pos _).le) (Real.rpow_nonneg hX.le _))
+      _ ≤ max C 0 * (Sing m * X * Real.exp (-(c * H)) +
+          K * (Sing m * X * Real.exp (-(c * H)))) :=
+        mul_le_mul_of_nonneg_left (add_le_add le_rfl hpow) (le_max_right _ _)
+      _ = Cnew * (Sing m * X * Real.exp (-(c * H))) := by dsimp [Cnew]; ring
+      _ ≤ Cnew * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) :=
+        mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (Real.rpow_nonneg hX.le _)) hCnew
+  -- The printed uniform exceptional-zero approximation remains the analytic input.
+  sorry
 
 
 /-- LEAF P0054 page 8 display 2.22: The difference between the full and truncated main terms is
@@ -274,3 +361,11 @@ end LeanLab.Pintz2021.DecompJ281
 #print axioms LeanLab.Pintz2021.DecompJ281.leaf_triangle_inequality
 
 #print axioms LeanLab.Pintz2021.DecompJ281.assembly_222
+
+#print axioms LeanLab.Pintz2021.DecompJ281.one_le_level_F6492
+
+#print axioms LeanLab.Pintz2021.DecompJ281.pole_mem_truncated
+
+#print axioms LeanLab.Pintz2021.DecompJ281.leaf_221
+
+#print axioms LeanLab.Pintz2021.DecompJ281.leaf_truncation_error
