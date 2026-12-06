@@ -52,7 +52,45 @@ theorem leaf_F6518_conj_zero_sum (r : ℕ) [NeZero r] (ψ : DirichletCharacter �
       (ZeroCount1623.mult ψ ρ.val : ℝ) *
         (Real.exp (0.1598 * ρ.val.im) +
           if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
-  sorry
+  have hTpos : 0 < T := by
+    have : 100 ≤ T := le_trans (le_max_right _ _) hT
+    linarith
+  have hne1 : ∀ {z : ℂ}, 0 < z.re → z.re < 1 → z ≠ 1 := by
+    intro z _ h1 h; rw [h] at h1; simp at h1
+  let e : {ρ : ℂ // DirichletCharacter.LFunction ψ⁻¹ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} ≃
+      {ρ : ℂ // DirichletCharacter.LFunction ψ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < -T} :=
+    { toFun := fun y => ⟨conj y.1, by
+          have h := ZeroCount1623.LFunction_inv_conj ψ⁻¹ (hne1 y.2.2.1 y.2.2.2.1)
+          rw [inv_inv] at h
+          rw [h, y.2.1, map_zero], by simpa using y.2.2.1, by simpa using y.2.2.2.1,
+          by
+            rw [Complex.conj_im]
+            have hy : T < y.1.im := y.2.2.2.2.2
+            linarith⟩
+      invFun := fun x => ⟨conj x.1, by
+          rw [ZeroCount1623.LFunction_inv_conj ψ (hne1 x.2.2.1 x.2.2.2.1), x.2.1, map_zero],
+          by simpa using x.2.2.1, by simpa using x.2.2.2.1,
+          by
+            rw [Complex.conj_im]
+            have hx : x.1.im < -T := x.2.2.2.2
+            linarith⟩
+      left_inv := fun y => by simp
+      right_inv := fun x => by simp }
+  rw [← e.tsum_eq]
+  refine tsum_congr fun y => ?_
+  have hm : (ZeroCount1623.mult ψ (conj y.1) : ℝ) = (ZeroCount1623.mult ψ⁻¹ y.1 : ℝ) := by
+    have h := ZeroCount1623.mult_inv_conj ψ⁻¹ (hne1 y.2.2.1 y.2.2.2.1)
+    rw [inv_inv] at h
+    rw [h]
+  rw [hm, Complex.conj_im]
+  congr 1
+  · ring
+  · by_cases hδ : δ = 0
+    · simp [hδ]
+    · simp [hδ]
+      ring
 
 /-- LEAF. Step 4 of the split: the lower-half `ψ` envelope sum (zeros with imaginary part below
 `-T`, reflected weight) is at most 3.226 times the positive-half `ψ` envelope sum above `T`.
