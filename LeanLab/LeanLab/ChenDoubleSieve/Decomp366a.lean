@@ -1,6 +1,7 @@
 import LeanLab.ChenDoubleSieve.Decomp366h
 import LeanLab.ChenDoubleSieve.Decomp363b
 import LeanLab.ChenDoubleSieve.Decomp348b
+import LeanLab.ChenDoubleSieve.PairSieveLinearWeights1122
 
 /-!
 Supply split for the finite F4 lower bound.
@@ -14,6 +15,7 @@ open scoped Classical Topology
 namespace LeanLab.ChenDoubleSieve.Task366
 open Task275 Task348
 open Wu04Functional (IsLinearSieve)
+open Wu41 (S Sifted)
 
 /-- The absolute pair discrepancy is nonnegative. -/
 theorem rawRemainder4_nonneg (B : ℝ) (N : ℕ) : 0 ≤ rawRemainder4 B N := by
