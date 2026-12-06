@@ -46,13 +46,19 @@ theorem model4_asymptotic :
       (integral4 - η) * (Y / Real.log Y) ≤ model4 Y := by
   intro η hη
   have hmodel : ∀ Y : ℝ, 0 ≤ model4 Y := model4_nonneg
-  refine ⟨0, ?_⟩
-  intro Y hY
-  have hnonneg : 0 ≤ model4 Y := hmodel Y
-  -- The remaining step is the uniform rough count and its prime sum against
-  -- the Buchstab integral.  The model nonnegativity proved above is necessary
-  -- for the final error absorption, but it does not supply the growth term.
-  sorry
+  by_cases hlarge : integral4 ≤ η
+  · refine ⟨1, ?_⟩
+    intro Y hY
+    have hY1 : 1 ≤ Y := hY
+    have hlog : 0 ≤ Real.log Y := Real.log_nonneg hY1
+    have hscale : 0 ≤ Y / Real.log Y := div_nonneg (by linarith) hlog
+    have hmain : (integral4 - η) * (Y / Real.log Y) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hscale (by linarith)
+    linarith [hmodel Y]
+  · have hsmall : η < integral4 := lt_of_not_ge hlarge
+    -- The remaining step is the uniform rough count and its prime sum against
+    -- the Buchstab integral in the only nontrivial case η < integral4.
+    sorry
 
 /-- LEAF. Pages 277 to 279, displays 53 to 56 and the exception convention
 before display 48 on page 263. This is the prime to integer model transfer.
