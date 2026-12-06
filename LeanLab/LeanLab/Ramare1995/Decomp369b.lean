@@ -9,6 +9,7 @@ AI wrote the Lean code. Binary Goldbach is OPEN.
 import LeanLab.Ramare1995.HypB
 import LeanLab.Ramare1995.Theorem91
 import LeanLab.Ramare1995.S106SplitDecomp369b
+import LeanLab.Ramare1995.Decomp1526c
 
 namespace LeanLab.Ramare1995.Decomp369b
 open LeanLab LeanLab.SchnirelmannConstant LeanLab.Ramare1995.Section9
@@ -165,7 +166,7 @@ theorem count_lower (m : ℕ) (hm : n₀ ≤ m) :
   -- Decomp1526c.theorem2_effective_elementary, X / 10^8, far below the 7/20 forced
   -- by hypothesis c. The sorry is the pre-existing open leaf, kept in place.
   have h2 : Theorem2 := by
-    sorry
+    exact LeanLab.Ramare1995.Decomp1526c.theorem2_effective_elementary
   exact S106SplitDecomp369b.count_lower_of_theorem2 h2 m hm
 
 /-- Supply assembly of the exact upper leaf statement.
