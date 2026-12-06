@@ -46,6 +46,35 @@ theorem leaf_section4Block_mean_value_positive_small
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
   sorry
 
+/-- Complex conjugation turns the negative-height Dirichlet polynomial for `χ` into the
+positive-height Dirichlet polynomial for `χ⁻¹` without changing the norm, since the
+coefficients `c k` are real and every index `k` in `(⌊x / 2⌋₊, ⌊2 * x⌋₊]` is positive. -/
+private theorem norm_sum_half_neg (x : ℝ) (c : ℕ → ℝ) {q : ℕ} (hq : 1 ≤ q)
+    (χ : DirichletCharacter ℂ q) (t : ℝ) :
+    ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+      (c k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖ =
+    ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+      (c k : ℂ) * (χ⁻¹) (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖ := by
+  have : NeZero q := ⟨by omega⟩
+  rw [← Complex.norm_conj]
+  congr 1
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkarg : ((k : ℂ)).arg ≠ Real.pi := by
+    rw [show (k : ℂ) = ((k : ℝ) : ℂ) by norm_cast, Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg k)]
+    exact Real.pi_pos.ne
+  have hcpow : (starRingEnd ℂ) ((k : ℂ) ^ Thm4.half (-t)) = (k : ℂ) ^ Thm4.half t := by
+    have h1 := Complex.conj_cpow (k : ℂ) (Thm4.half t) hkarg
+    rw [map_natCast] at h1
+    have h2 : (starRingEnd ℂ) (Thm4.half t) = Thm4.half (-t) := by
+      simp [Thm4.half, map_ofNat]
+    rw [h2] at h1
+    exact h1.symm
+  rw [map_div₀, map_mul, Complex.conj_ofReal, hcpow]
+  congr 2
+  exact MulChar.star_apply' χ (k : ZMod q)
+
 /-- LEAF 2 of 4. The mean value at the negative height over the small exponent region.
 As leaf 1, with the exponent `Thm4.half (-t)` in place of `Thm4.half t`. This is the
 conjugate half of the contour on page 25 and it is a separate integral, so it is not
@@ -65,7 +94,19 @@ theorem leaf_section4Block_mean_value_negative_small
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨η, hη, H⟩ := leaf_section4Block_mean_value_positive_small h4 B hB
+  refine ⟨η, hη, ?_⟩
+  intro ε hε hεη m n hm0 hn0 hsm a b ha hb A hA
+  obtain ⟨C, X, hCX⟩ := H ε hε hεη m n hm0 hn0 hsm a b ha hb A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hlog χ
+  have heq : (fun t => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖) =
+      (fun t => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * (χ⁻¹) (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖) :=
+    funext fun t => norm_sum_half_neg x (section4Block ε m n a b x) hq χ t
+  rw [heq]
+  exact hCX x hx q hq hlog χ⁻¹
 
 /-- LEAF 3 of 4. The mean value at the positive height over the large exponent region.
 The first alternative `max 0.45 m + max 0.225 n ≤ 0.775` of the exponent region replaces
@@ -110,7 +151,19 @@ theorem leaf_section4Block_mean_value_negative_large
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨η, hη, H⟩ := leaf_section4Block_mean_value_positive_large h4 B hB
+  refine ⟨η, hη, ?_⟩
+  intro ε hε hεη m n hm0 hn0 hlg a b ha hb A hA
+  obtain ⟨C, X, hCX⟩ := H ε hε hεη m n hm0 hn0 hlg a b ha hb A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hlog χ
+  have heq : (fun t => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖) =
+      (fun t => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * (χ⁻¹) (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖) :=
+    funext fun t => norm_sum_half_neg x (section4Block ε m n a b x) hq χ t
+  rw [heq]
+  exact hCX x hx q hq hlog χ⁻¹
 
 /-- The two heights combined for one fixed block, with a full proof. Given the estimate
 at the positive height and the estimate at the negative height for the same block, the
