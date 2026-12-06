@@ -2,6 +2,7 @@ import LeanLab.Halupczok2012.Decomp398a
 import LeanLab.Halupczok2012.U1510Final
 import LeanLab.Halupczok2012.Feed1122SmallModuli
 import LeanLab.Halupczok2012.Feed1122LargeModuli
+import LeanLab.Halupczok2012.Assembly398c
 
 /-!
 Supply decomposition for the sealed theorem_2.
@@ -48,8 +49,10 @@ theorem large_moduli :
         ppsTerm (z q) (h q) q (a q) ≤ C * y * Real.log x ^ (-A) :=
   Feed1122LargeModuli.large_moduli_of_leaves
 
-/-- The two disjoint modulus ranges give the existing uniform PPS input. -/
-theorem pps_uniform : PPS1984Uniform := by
+/-- The two disjoint modulus ranges give the existing uniform PPS input.
+Off the route since the re-cut of lean 20261205T1625Z: the S91 modulus cut at x to the 1/100
+is not the paper's cut, see notes/burst-20261122/Halupczok398-reread.md. -/
+theorem pps_uniform_of_moduli_cut : PPS1984Uniform := by
   intro A ε hA hε
   obtain ⟨Cs, xs, hs⟩ := small_moduli A ε hA hε
   obtain ⟨B, hB, Cl, xl, hl⟩ := large_moduli A ε hA hε
@@ -62,6 +65,11 @@ theorem pps_uniform : PPS1984Uniform := by
   simp only [not_le] at he
   rw [← he]
   nlinarith
+
+/-- The uniform PPS input on the paper's cut, PPS1984 page 531 displays 4, 5 and 6,
+display 4 proved in Display4Proof398c, displays 5 and 6 the LEAFs of Resplit398c. -/
+theorem pps_uniform : PPS1984Uniform :=
+  Assembly398c.pps_uniform
 
 /-- Exact statement of the sealed theorem_2.
 The proof reuses U1495 and U1496 and has no new reduction gap. -/

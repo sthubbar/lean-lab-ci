@@ -131,11 +131,23 @@ lemma all_conductors {A c ε : ℝ} (hA : 0 < A) (hc : 0 < c) (hε : 0 < ε) :
       h z hh hz).trans (key Cc ((le_max_right _ _).trans (le_max_left _ _)))
 
 /-- PPS1984 page 531, displays 4, 5 and 6 give the uniform theorem `PPS1984Uniform`,
-the input of Decomp398c. The term `Q L³` of display 4 is absorbed since
+the input of Decomp398c, with display 4 taken as a hypothesis `hd4` in the exact form of
+the LEAF `display4_reduction`, so a file downstream of its proof
+`Display4Proof398c.display4_reduction_proved` can supply it.
+The term `Q L³` of display 4 is absorbed since
 `Q ≤ y x^(-1/2) L^(-B)` and `L^(3 - B + A) ≤ x^(1/2)` for large `x`. -/
-theorem pps_uniform_of_leaves : PPS1984Uniform := by
+theorem pps_uniform_of_display4
+    (hd4 :
+      ∃ c : ℝ, 0 < c ∧ ∃ C x0 : ℝ, ∀ x y Q : ℝ, x0 ≤ x → 0 < y → y ≤ x → 1 ≤ Q → Q ≤ x →
+        ∀ (a : ℕ → ℤ) (h z : ℕ → ℝ), (∀ q, Int.gcd (a q) q = 1) →
+        (∀ q, 0 < h q ∧ h q ≤ y) → (∀ q, x / 2 < z q ∧ z q ≤ x) →
+        ∃ Q' : ℝ, 1 ≤ Q' ∧ Q' ≤ Q ∧ ∃ h' z' : (q : ℕ) → DirichletCharacter ℂ q → ℝ,
+          (∀ q χ, 0 < h' q χ ∧ h' q χ ≤ y) ∧ (∀ q χ, x / 2 < z' q χ ∧ z' q χ ≤ x) ∧
+          ∑ q ∈ Icc 1 ⌊Q⌋₊, ppsTerm (z q) (h q) q (a q) ≤
+            C * (Real.log x ^ c / Q' * primSum Q' h' z') + C * Q * Real.log x ^ 3) :
+    PPS1984Uniform := by
   intro A ε hA hε
-  obtain ⟨c, hc, Ca, xa, ha⟩ := display4_reduction
+  obtain ⟨c, hc, Ca, xa, ha⟩ := hd4
   obtain ⟨B, hB, K, xk, hK0, hK⟩ := all_conductors hA hc hε
   obtain ⟨x1, hx1⟩ := eventually_log_rpow_le (3 - B + A) (by norm_num : (0 : ℝ) < 1 / 2)
   refine ⟨B, hB, max Ca 0 * K + max Ca 0, max (max xa xk) (max x1 3), ?_⟩
@@ -213,5 +225,9 @@ theorem pps_uniform_of_leaves : PPS1984Uniform := by
         rw [mul_assoc (max Ca 0) Q]
         exact add_le_add (mul_le_mul_of_nonneg_left hmain hCa) (mul_le_mul_of_nonneg_left htail hCa)
     _ = (max Ca 0 * K + max Ca 0) * y * Real.log x ^ (-A) := by ring
+
+/-- PPS1984 page 531, displays 4, 5 and 6 with display 4 from the LEAF `display4_reduction`. -/
+theorem pps_uniform_of_leaves : PPS1984Uniform :=
+  pps_uniform_of_display4 display4_reduction
 
 end LeanLab.Halupczok2012.Resplit398c
