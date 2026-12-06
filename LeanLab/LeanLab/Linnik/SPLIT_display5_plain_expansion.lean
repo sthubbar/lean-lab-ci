@@ -307,6 +307,41 @@ theorem large_shift_main_sum_eq_zero (k N : ℕ) (θ : ℝ) :
     lt_of_not_ge (mem_filter.mp hx).2.2.2
   rw [Jn_eq_zero_of_large_shift N _ hn, zero_mul]
 
+/-- Support reduction for the long shift range.  Since `θ ≤ 1`, the major arc
+scale `N ^ θ` does not exceed `N`, so the three range conditions reduce to a
+nonzero shift larger than `N`. -/
+theorem task6621_large_shift_filter_iff (k N : ℕ) (hN : 1 ≤ N) (θ : ℝ)
+    (hθ : 0 < θ) (hθ1 : θ ≤ 1)
+    (x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N)) :
+    (LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ) ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ))) ↔
+      (LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|) := by
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hle : (N : ℝ) ^ θ ≤ (N : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hN1 hθ1
+  constructor
+  · rintro ⟨h0, _h1, h2⟩
+    exact ⟨h0, not_le.mp h2⟩
+  · rintro ⟨h0, hlt⟩
+    exact ⟨h0, not_le.mpr (lt_of_le_of_lt hle hlt), not_le.mpr hlt⟩
+
+/-- Support reduction for one long shift.  The full unit interval
+correlation vanishes, so the major arc correlation is the negative of the
+correlation over the complement. -/
+theorem task6621_large_shift_major_eq_neg_minor (k N : ℕ) (θ : ℝ)
+    (x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N))
+    (hx : (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|) :
+    (∫ α in majorArcs N ((N : ℝ) ^ θ),
+        ‖Sg N α‖ ^ 2 *
+          (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re) =
+      -(∫ α in Set.Icc (0 : ℝ) 1 \ majorArcs N ((N : ℝ) ^ θ),
+        ‖Sg N α‖ ^ 2 *
+          (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re) :=
+  major_correlation_eq_neg_minor_of_large_shift N ((N : ℝ) ^ θ)
+    (LeanLab.Linnik.Decomp1532a.dif x) hx
+
 /-- LEAF, OPEN. First range only. Tuple differences no larger than the major arc scale
 `P = N ^ θ`, so `|dif x| ≤ N ^ θ`. The averaged correlation error with both sums restricted to
 those tuples is at most a third of the target budget once `N` is large. This is one step of the
