@@ -26,7 +26,36 @@ open LeanLab LeanLab.DtRS1998.DQ3
 632499998 has some d in offsets with x + d prime. This is the first quarter
 of chunk 63, five kernel windows of width 500000. -/
 theorem leaf_chunk63_a : ∀ x : ℕ, 630000000 ≤ x → x ≤ 632499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have hklo : 1260 ≤ k := by omega
+  have khi : k ≤ 1264 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 630000000) (x1 := 630499998)
+      (lo := 630000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by norm_num) (by decide +kernel) hlo hhi (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 630500000) (x1 := 630999998)
+      (lo := 630500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by norm_num) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 631000000) (x1 := 631499998)
+      (lo := 631000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by norm_num) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 631500000) (x1 := 631999998)
+      (lo := 631500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by norm_num) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 632000000) (x1 := 632499998)
+      (lo := 632000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by norm_num) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
 
 /-- LEAF. Sub-chunk B of the split: every even x with 632500000 <= x <=
 634999998 has some d in offsets with x + d prime. This is the second quarter
