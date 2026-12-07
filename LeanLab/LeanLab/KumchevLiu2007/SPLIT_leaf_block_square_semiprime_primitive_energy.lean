@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_model
+import LeanLab.KumchevLiu2007.SPLIT_block_square_semiprime_additive_energy
 
 /-!
 Kumchev and Liu 2007, P0088. AI wrote the Lean code. Goldbach is open.
@@ -24,7 +24,8 @@ theorem leaf_block_square_semiprime_primitive_energy (B ε : ℝ)
         relativeSquareEnergy (windowY X ε) δ
           (squareCharacterCoefficient χ (blockSquareSemiprimeWeight X B ε)
             (fun m => ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
-                1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+                1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) :=
+  -- Split: fixed window semiprime leaf plus relativeSquareEnergy_le_additive.
+  block_square_semiprime_primitive_energy_of_additive B ε hB hε hε'
 
 end LeanLab.KumchevLiu2007.BlockSplit628
