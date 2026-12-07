@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_block_square_additive_transfer
+import LeanLab.KumchevLiu2007.SPLIT_block_square_prime_vonMangoldt_energy
 
 /-!
 Kumchev and Liu 2007, P0088. AI wrote the Lean code. Goldbach is open.
@@ -22,7 +22,8 @@ theorem leaf_block_square_prime_primitive_energy (B ε : ℝ)
       ∀ u : ℝ, windowY X ε ^ (3 / 5 : ℝ) ≤ u → u ≤ 3 * W →
         additiveSquareEnergy (windowY X ε) u
           (squareCharacterCoefficient χ (blockSquarePrimeWeight X B ε)
-            (fun m => ((1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+            (fun m => ((1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) :=
+  -- Split: Liu and Zhan Lemma 5.1 leaf plus removal of the von Mangoldt weight.
+  block_square_prime_primitive_energy_of_parts B ε hB hε hε'
 
 end LeanLab.KumchevLiu2007.BlockSplit628
