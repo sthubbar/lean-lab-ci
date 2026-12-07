@@ -20,7 +20,35 @@ prime. This is one quarter of the target range. -/
 theorem leaf_cover_chunk32_q1 :
     ∀ x : ℕ, 320000000 ≤ x → x ≤ 322499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 640 ≤ k := by omega
+  have h2 : k ≤ 644 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 320000000) (x1 := 320499998)
+      (lo := 320000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) hlo hhi (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 320500000) (x1 := 320999998)
+      (lo := 320500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 321000000) (x1 := 321499998)
+      (lo := 321000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 321500000) (x1 := 321999998)
+      (lo := 321500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 322000000) (x1 := 322499998)
+      (lo := 322000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      (Nat.dvd_sub he (by decide))
 
 /-- LEAF. Second quarter of the even x range. Every even x from 322499999
 through 324999998 has an offset d from the banded list such that x + d is
