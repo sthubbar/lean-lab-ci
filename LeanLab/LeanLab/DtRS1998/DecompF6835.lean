@@ -20,7 +20,12 @@ open LeanLab LeanLab.DtRS1998.DQ3 LeanLab.DtRS1998.Table2Band200
 through 950499998 has a prime small complement in the banded list. This is
 one twentieth of the target range, one kernel check. -/
 theorem leaf_w1900 : ∀ x : ℕ, 950000000 ≤ x → x ≤ 950499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact LeanLab.DtRS1998.Certificate294.offset_window
+    (x0 := 950000000) (x1 := 950499998) (lo := 950000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF. Window 1901 of the split range: every even offset from 950500000
 through 950999998 has a prime small complement in the banded list. -/
