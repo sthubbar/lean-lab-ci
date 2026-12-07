@@ -341,8 +341,71 @@ theorem dyadic_block_prim :
       have := primBound_le_two_psi_add_abs_h (z q) (h q) q (hmem q hq)
       simpa [vonMangoldt_Ioc_eq_psi] using this
     refine (sum_le_sum hterm).trans ?_
-    -- Remaining goal: the Chebyshev block sum is O(Q x), while the target is
-    -- O(y (log x)^{-A}). The factor x^{1/2} gap is PPS1984 pages 532 to 538.
+    -- Approach 1, elementary Chebyshev triangle bound.
+    set K : ℝ := 3 * (Real.log 4 + 4) + 1
+    have hψ : ∀ q ∈ S,
+        Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q| ≤ K * x := by
+      intro q hq
+      have hz1 := (hz q).1
+      have hz2 := (hz q).2
+      have hh1 := (hh q).1
+      have hh2 := (hh q).2
+      have hz0 : 0 ≤ z q := le_of_lt (lt_trans (half_pos hxpos) hz1)
+      have hzh0 : 0 ≤ z q + h q := add_nonneg hz0 hh1.le
+      have hψ1 := Chebyshev.psi_le_const_mul_self hzh0
+      have hψ2 := Chebyshev.psi_le_const_mul_self hz0
+      have habs : |h q| ≤ x := by
+        rw [abs_of_pos hh1]; exact hh2.trans hyx
+      have hzhx : z q + h q ≤ 2 * x := by linarith
+      have hψ1' : Chebyshev.psi (z q + h q) ≤ (Real.log 4 + 4) * (2 * x) :=
+        hψ1.trans (mul_le_mul_of_nonneg_left hzhx (by positivity))
+      have hψ2' : Chebyshev.psi (z q) ≤ (Real.log 4 + 4) * x :=
+        hψ2.trans (mul_le_mul_of_nonneg_left hz2 (by positivity))
+      calc Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q|
+          ≤ (Real.log 4 + 4) * (2 * x) + (Real.log 4 + 4) * x + x := by gcongr
+        _ = K * x := by unfold K; ring
+    have hsumψ : ∑ q ∈ S, (Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q|) ≤
+        (S.card : ℝ) * (K * x) := by
+      calc ∑ q ∈ S, (Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q|)
+          ≤ ∑ q ∈ S, K * x := sum_le_sum hψ
+        _ = (S.card : ℝ) * (K * x) := by rw [sum_const, nsmul_eq_mul]
+    have hcardS : (S.card : ℝ) ≤ Q := by
+      have h1 : S.card ≤ ⌊Q⌋₊ := by
+        calc S.card ≤ (Icc 1 ⌊Q⌋₊).card := card_filter_le _ _
+          _ = ⌊Q⌋₊ := by simp
+      rcases Nat.eq_zero_or_pos ⌊Q⌋₊ with h0 | hpos
+      · have ⟨q, hq⟩ := ‹S.Nonempty›
+        simp only [h0, S, mem_filter, mem_Icc] at hq
+        omega
+      · have hQ0 : 0 ≤ Q := by
+          by_contra hneg
+          push_neg at hneg
+          have : ⌊Q⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt hneg)
+          omega
+        exact (Nat.cast_le.mpr h1).trans (Nat.floor_le hQ0)
+    have hxmul : x * x ^ (-(1 / 2) : ℝ) = x ^ (1 / 2 : ℝ) := by
+      calc x * x ^ (-(1 / 2) : ℝ)
+          = x ^ (1 : ℝ) * x ^ (-(1 / 2) : ℝ) := by rw [Real.rpow_one]
+        _ = x ^ ((1 : ℝ) + -(1 / 2)) := (Real.rpow_add hxpos _ _).symm
+        _ = x ^ (1 / 2 : ℝ) := by norm_num
+    have hQx : (S.card : ℝ) * (K * x) ≤
+        K * y * x ^ (1 / 2 : ℝ) * Real.log x ^ (-(A + 1)) := by
+      have hstep : (S.card : ℝ) * (K * x) ≤
+          (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) * (K * x) := by
+        gcongr
+        exact hcardS.trans hQ
+      have heq : (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) * (K * x) =
+          K * y * x ^ (1 / 2 : ℝ) * Real.log x ^ (-(A + 1)) := by
+        calc (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) * (K * x)
+            = K * y * (x * x ^ (-(1 / 2) : ℝ)) * Real.log x ^ (-(A + 1)) := by ring
+          _ = K * y * x ^ (1 / 2 : ℝ) * Real.log x ^ (-(A + 1)) := by rw [hxmul]
+      exact hstep.trans heq.le
+    -- Remaining: K y x^{1/2} (log x)^{-(A+1)} ≤ 1 * y * (log x)^{-A}.
+    -- Needs K x^{1/2} ≤ log x after cancelling y, false for large x.
+    -- Missing: Heath Brown Type I and Type II means, PPS1984 pages 532 to 538.
+    -- Approach 2: Pólya-Vinogradov after Heath Brown identity still needs Type II.
+    -- Approach 3: lab Zhan1991 heathBrown_identity is the identity only, not the estimate.
+    refine hsumψ.trans (hQx.trans ?_)
     sorry
 
 /-- One modulus: `charBound ≤ primBound + c L²`, from `prim_diff`. -/
