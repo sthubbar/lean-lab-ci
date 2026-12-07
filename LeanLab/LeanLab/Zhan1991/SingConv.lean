@@ -188,4 +188,3 @@ theorem solvable_of_theorem1' (h1 : Theorem1) :
   solvable_of_theorem1 h1 singGtHalf
 
 end LeanLab.Zhan1991
-
