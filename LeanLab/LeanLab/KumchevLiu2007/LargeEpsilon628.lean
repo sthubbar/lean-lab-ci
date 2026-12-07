@@ -8,6 +8,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.KumchevLiu2007.EndpointThreshold768
 import LeanLab.KumchevLiu2007.Block628
 import LeanLab.KumchevLiu2007.SPLIT_low_H_large_eps_of_shorter_residue
+import LeanLab.KumchevLiu2007.SPLIT_low_H_shorter_residue_by_theta
 
 namespace LeanLab.KumchevLiu2007.Task628
 
@@ -188,7 +189,9 @@ theorem low_H_large_eps (A : ℝ) (hA : 0 < A) :
       simpa only [Real.rpow_one] using hbound X ((le_max_left _ _).trans hX) H hH
     · apply Task768.low_H_large_eps_of_shorter_residue weighted_block_mean_square A hA
       -- P0088 page 16 leaves this shorter count unwritten for A greater than one.
-      sorry
+      -- Split by theta2 into cited display 53 and the unwritten residue.
+      exact Task768.low_H_shorter_residue_of_theta_split A
+        (lt_of_le_of_ne (not_lt.mp hs) (Ne.symm ha))
 
 /-- Page 2 display 5, support bookkeeping for page 16 display 53.
 Every exception lies below X plus Y. This supplies an upstream support
