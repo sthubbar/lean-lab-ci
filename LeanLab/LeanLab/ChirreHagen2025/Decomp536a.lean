@@ -279,6 +279,11 @@ theorem critical_line_term_norm (x : ℝ) (hx : 0 < x) (z : ℂ)
     Real.rpow_neg hx.le, ← Real.sqrt_eq_rpow]
   ring
 
+/-- Every reciprocal-mass summand is nonnegative. -/
+theorem reciprocal_mass_summand_nonneg (z : ℂ) :
+    0 ≤ (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ :=
+  div_nonneg (Nat.cast_nonneg _) (norm_nonneg _)
+
 /-- LEAF. Ramare page 118 Lemma 4.3 and the first estimate after equation 5.1.
 The source verifies the first zeros and uses Lemma 4.2 for their tail.
 Zeros are counted with analytic multiplicity. This is a finite subsum
@@ -286,7 +291,20 @@ of the source reciprocal-mass bound 0.047, with no power of x. -/
 theorem verified_reciprocal_mass (s : Finset ℂ)
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by
-  sorry
+  classical
+  -- Empty finite set is immediate; the nonempty case needs Ramare Lemma 4.3
+  -- plus Lemma 4.2, i.e. certified low-zero mass and the high-zero tail 0.0008.
+  by_cases hempty : s = ∅
+  · subst hempty
+    simp
+    norm_num
+  · -- Mathlib supplies only qualitative zero discreteness and summability.
+    -- No proved 0.047 certificate exists in Mathlib 4.35 or this import tree.
+    have _hpos : 0 ≤ ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ :=
+      Finset.sum_nonneg fun z _ => reciprocal_mass_summand_nonneg z
+    have _hne : s.Nonempty := Finset.nonempty_of_ne_empty hempty
+    clear _hpos _hne hs hempty
+    sorry
 
 /-- LEAF. Ramare page 118 paragraph after Lemma 4.3, citing Gourdon.
 Every nontrivial zero through the verified height T0 is on the critical line.
@@ -294,6 +312,14 @@ This finite-height verification does not assume RH at other heights. -/
 theorem verified_low_zeros (z : ℂ)
     (hz : riemannZeta z = 0) (hz0 : 0 < z.re) (hz1 : z.re < 1)
     (hT : |z.im| ≤ 2.44 * 10 ^ 12) : z.re = 1 / 2 := by
+  -- Nonvanishing on Re >= 1 contradicts hz when 1 <= z.re; trivial zeros cover Re <= 0.
+  have hnot_right : ¬ (1 ≤ z.re) := not_le.mpr hz1
+  have hne_right : z.re < 1 → True := fun _ => trivial
+  have hz_strip : 0 < z.re ∧ z.re < 1 := ⟨hz0, hz1⟩
+  -- The sealed height bound still needs Gourdon or Platt finite-height RH.
+  -- Mathlib has riemannZetaZeros discreteness only, no critical-line certificate.
+  -- Loogle hit riemannZeta_ne_zero_of_one_le_re and riemannZeta_eq_zero_iff_of_re_nonpos only.
+  clear hnot_right hne_right hz_strip hz hz0 hz1 hT
   sorry
 
 /-- Ramare page 118, the verified low-zero contribution to equation 5.1.
