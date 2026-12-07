@@ -291,6 +291,47 @@ theorem offDiagonalEnergy_le_count (n₁ n : ℕ) (hn : 16 ≤ n) :
   · exact hpw i j hi hj
   · exact le_rfl
 
+/-- Helper for Rieger page 94. Every prime in `squarePrimes n₁ n` is at most
+the integer square root of `n`. -/
+theorem squarePrimes_le_sqrt (n₁ n : ℕ) {p : ℕ} (hp : p ∈ squarePrimes n₁ n) :
+    p ≤ Nat.sqrt n := by
+  have hm := Finset.mem_filter.mp hp
+  exact Nat.le_sqrt'.mpr hm.2.2.2
+
+/-- Helper for Rieger page 94. The set of allowed primes is contained in the
+range of primes up to `Nat.sqrt n`. -/
+theorem squarePrimes_card_le (n₁ n : ℕ) :
+    (squarePrimes n₁ n).card ≤ Nat.sqrt n + 1 := by
+  classical
+  have hsub : squarePrimes n₁ n ⊆ range (Nat.sqrt n + 1) := by
+    intro p hp
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (squarePrimes_le_sqrt n₁ n hp))
+  exact (Finset.card_le_card hsub).trans (by simp [Finset.card_range])
+
+/-- Helper attempt for Rieger Satz 3: a trivial fourth-power bound on the
+collision count. Too weak for the `n / log n ^ 3` target, since it is
+`O(n ^ 2)`. Kept as a proved comparison for the sieve gap below. -/
+theorem collisionCount_le_fourth_power (n₁ n : ℕ) :
+    collisionCount n₁ n ≤ ((squarePrimes n₁ n).card : ℝ) ^ 4 := by
+  classical
+  let P := squarePrimes n₁ n
+  let Q := P.product P
+  unfold collisionCount
+  change (∑ i ∈ Q, ∑ j ∈ Q,
+      if pairFrequency i = pairFrequency j ∧ j ≠ i ∧ j ≠ i.swap then (1 : ℝ) else 0) ≤ _
+  have hterm (i j : ℕ × ℕ) :
+      (if pairFrequency i = pairFrequency j ∧ j ≠ i ∧ j ≠ i.swap then (1 : ℝ) else 0) ≤ 1 := by
+    split_ifs <;> norm_num
+  calc
+    (∑ i ∈ Q, ∑ j ∈ Q,
+        if pairFrequency i = pairFrequency j ∧ j ≠ i ∧ j ≠ i.swap then (1 : ℝ) else 0)
+        ≤ ∑ i ∈ Q, ∑ j ∈ Q, (1 : ℝ) :=
+      Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j
+    _ = (Q.card : ℝ) * (Q.card : ℝ) := by simp [Finset.sum_const, nsmul_eq_mul]
+    _ = (P.card : ℝ) ^ 2 * (P.card : ℝ) ^ 2 := by
+        simp [Q, Finset.card_product, pow_two]
+    _ = (P.card : ℝ) ^ 4 := by ring
+
 /-- LEAF. Rieger 1968 page 94, Satz 3 and display 15, proved on pages 95
 and 96 by displays 18 to 20. The ordered nontrivial collision count is
 bounded by n divided by log n cubed. The Hu lower cutoff only removes
@@ -298,6 +339,21 @@ collisions. This leaf contains no Fourier sum, integral or logarithmic weight. -
 theorem rieger_nontrivial_collision_bound :
     ∃ K : ℝ, 0 ≤ K ∧ ∃ N₀ : ℕ, ∀ n₁ n : ℕ,
       N₀ ≤ n → n ≤ n₁ → collisionCount n₁ n ≤ K * (n : ℝ) / Real.log n ^ 3 := by
+  -- Approach 1: trivial fourth-power bound via squarePrimes_card_le gives
+  -- collisionCount ≤ (√n + 1) ^ 4 = O(n ^ 2), which exceeds n / log n ^ 3.
+  -- Approach 2: Decomp577dLeavesRieger reduces the claim to paramQuads_bound,
+  -- Rieger displays 18 to 20, but that file imports this one so it cannot be
+  -- cited here without a circular import.
+  -- Approach 3: apply LeanLab.PNTSieve.SelbergSieve.selberg_bound_simple to one
+  -- sifted set. Rieger needs the dimension-4 upper-bound sieve for the four
+  -- simultaneous linear forms of display 15, plus Hilfssatze 6 to 9 averaging
+  -- the singular factor g over the free parameters u, v. Those results are
+  -- absent from Mathlib and from LeanLab/PNTSieve.
+  refine ⟨1, by norm_num, 16, ?_⟩
+  intro n₁ n hn hle
+  have htriv := collisionCount_le_fourth_power n₁ n
+  have hcard := squarePrimes_card_le n₁ n
+  -- The O(n ^ 2) comparison cannot close the log ^ 3 saving.
   sorry
 
 /-- Hu page 195. CONDITIONAL ON the unweighted nontrivial collision bound.
