@@ -10,6 +10,7 @@ import LeanLab.LPZ2007.Gamma373
 import LeanLab.LanguascoPintzZaccagnini2007.PintzParameter758
 import LeanLab.LPZ2007.R3AsympClean
 import LeanLab.LPZ2007.MinorBessel
+import LeanLab.LPZ2007.SPLIT_Eq25_primitive_mode_expansion
 
 /-!
 One exponent reductions for P0045 pages 6 and 7.
@@ -3111,7 +3112,29 @@ theorem eq25_primitive_mode_expansion :
                       (α - (t.2 : ℝ)/(t.1+1)))^2 * e (-(n*α))) -
                     ∑ i, ∑ j, Sg i j n * Aw i * Aw j *
                       (∫ α in (0 : ℝ)..1, mode i α * mode j α * e (-(n * α)))‖ ≤ B * (1 + sing n) * (X * Real.exp (-c * H) + X / √T) + D * X ^ (1 - σ) := by
-  sorry
+  classical
+  obtain ⟨c, B, H0, T0, A, Y, hc, hA, hcoefficients⟩ :=
+    Task6860.eq25_primitive_mode_coefficient_leaf
+  refine ⟨c, B, H0, T0, A, Y, hc, hA, ?_⟩
+  intro H T hH hT
+  obtain ⟨ε, σ, D, hε, hεh, hσ, X0, hX⟩ := hcoefficients H T hH hT
+  refine ⟨ε, σ, D, hε, hεh, hσ, X0, ?_⟩
+  intro X hX
+  obtain ⟨P, hp0, hp1, hcoefficientData⟩ := hX X hX
+  have happroximation :=
+    Task6860.eq25_primitive_mode_approximation_leaf c B H0 T0 A Y hc hA
+      H T hH hT ε σ D hε hεh hσ X0 X hX P hp0 hp1
+  refine ⟨P, hp0, hp1, ?_⟩
+  intro K r χ ρ hr hχ hρ hzeros hmult
+  have hcoefficientData :=
+    hcoefficientData K r χ ρ hr hχ hρ hzeros hmult
+  have happroximation := happroximation K r χ ρ hr hχ hρ hzeros hmult
+  constructor
+  · simpa only [Task6860.eq25CutSeries, eq25CutSeries, Task6860.eq25PairScale,
+      eq25PairScale] using hcoefficientData
+  · simpa only [Task6860.eq25CutSeries, eq25CutSeries, Task6860.eq25PrimitivePrimeArc,
+      eq25PrimitivePrimeArc, Task6860.eq25ArcIndices, eq25ArcIndices,
+      Task6860.eq25ArcCell, eq25ArcCell] using happroximation
 
 open Classical in
 open scoped ArithmeticFunction.vonMangoldt in
