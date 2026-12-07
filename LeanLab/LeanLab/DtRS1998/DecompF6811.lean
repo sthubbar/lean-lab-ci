@@ -25,24 +25,28 @@ set_option Elab.async false
 720000000 through 722499998 has a prime small complement in the banded list. -/
 theorem leaf_cover_chunk72_first : ∀ x : ℕ, 720000000 ≤ x → x ≤ 722499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
   sorry
 
 /-- LEAF: The second quarter of the coverage interval. Every even offset from
 722500000 through 724999998 has a prime small complement in the banded list. -/
 theorem leaf_cover_chunk72_second : ∀ x : ℕ, 722500000 ≤ x → x ≤ 724999998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
   sorry
 
 /-- LEAF: The third quarter of the coverage interval. Every even offset from
 725000000 through 727499998 has a prime small complement in the banded list. -/
 theorem leaf_cover_chunk72_third : ∀ x : ℕ, 725000000 ≤ x → x ≤ 727499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
   sorry
 
 /-- LEAF: The fourth quarter of the coverage interval. Every even offset from
 727500000 through 729999998 has a prime small complement in the banded list. -/
 theorem leaf_cover_chunk72_fourth : ∀ x : ℕ, 727500000 ≤ x → x ≤ 729999998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
   sorry
 
 /-- The four quarter leaves cover the whole interval. Division by 2500000
