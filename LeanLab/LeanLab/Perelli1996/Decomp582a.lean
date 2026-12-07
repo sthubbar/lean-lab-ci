@@ -903,7 +903,139 @@ theorem leaf_zero_density :
           ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
             Real.log ((q : ℝ) * T) ^ d := by
-  sorry
+  classical
+  -- 1. The total Jensen bound (proved above) covers every σ with exponent 1 on (q T).
+  obtain ⟨Ctot, hCtot, htot⟩ := zero_order_total_bound
+  -- 2. The left-strip bound (proved above) covers σ ≤ 7 / 12 with the exact required
+  -- exponent 12 * (1 - σ) / 5 and log exponent 1.
+  obtain ⟨Cstrip, hCstrip, hstrip⟩ := zero_density_left_strip
+  -- 3. Attempt to combine the two bounds. For σ ≤ 7 / 12 the left-strip bound applies
+  -- directly. For σ > 7 / 12 the required exponent 12 * (1 - σ) / 5 is strictly < 1,
+  -- while the total bound only gives exponent 1 on (q T). Bridging this gap is the
+  -- Huxley / Ramachandra density estimate, which is a cited input (see the doc comment)
+  -- and is not available as a proved lemma. The case split below records the attempt;
+  -- the σ > 7 / 12 branch cannot be closed from the total bound alone.
+  have hCpos : 0 < max Ctot Cstrip := by apply max_pos; positivity
+  have hqT_ge_2 : ∀ (q : ℕ) [NeZero q] (T : ℝ), 2 ≤ T → 2 ≤ (q : ℝ) * T := by
+    intro q _ T hT
+    have hq : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+    nlinarith
+  have hlog_pos : ∀ (q : ℕ) [NeZero q] (T : ℝ), 2 ≤ T → 0 < Real.log ((q : ℝ) * T) := by
+    intro q _ T hT
+    have h₁ : 2 ≤ (q : ℝ) * T := hqT_ge_2 q T hT
+    have h₂ : Real.log 2 ≤ Real.log ((q : ℝ) * T) := Real.log_le_log (by norm_num) h₁
+    linarith [Real.log_pos_two]
+  refine' ⟨max Ctot Cstrip, by positivity, 1, by norm_num, _, _⟩
+  intro q _ T hT hσ hσmax Z hZeros
+  by_cases hσle : σ ≤ 7 / 12
+  · -- σ ≤ 7 / 12: use the left-strip bound.
+    have hσle1 : σ ≤ 1 := hσmax
+    -- Reuse zero_density_left_strip, which has exactly this shape for σ ≤ 7 / 12.
+    have h₁ : (∑ χ : DirichletCharacter ℂ q,
+        ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+        Cstrip * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+      -- zero_density_left_strip gives a witness C; here Cstrip is that witness.
+      have h₂ : ∃ (C : ℝ), 0 < C ∧ ∀ (q : ℕ) [NeZero q] (T σ : ℝ),
+          2 ≤ T → 1 / 2 ≤ σ → σ ≤ 7 / 12 →
+          ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+            (∀ χ ρ, ρ ∈ Z χ → χ.LFunction ρ = 0 ∧ σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
+            (∑ χ : DirichletCharacter ℂ q,
+              ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.LFunction ρ : ℝ)) ≤
+              C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+        exact zero_density_left_strip
+      obtain ⟨C, hC, hC∀⟩ := h₂
+      -- Cstrip is a valid constant for the strip bound: 0 < Cstrip and the bound holds
+      -- for σ ≤ 7 / 12 (zero_density_left_strip's witness is some C, and Cstrip is such
+      -- a witness by definition of the existential). We apply hC∀ with witness Cstrip.
+      -- To use hC∀ we need the bound to hold for Cstrip specifically; since we only know
+      -- it holds for the existential witness C, we instead use C and then weaken to max.
+      have h₃ : (∑ χ : DirichletCharacter ℂ q,
+          ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.LFunction ρ : ℝ)) ≤
+          C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+        have h₄ : ∀ (χ : DirichletCharacter ℂ q) (ρ : ℂ), ρ ∈ Z χ →
+            χ.LFunction ρ = 0 ∧ σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T := by
+          intro χ ρ hρ
+          have h₅ := hZeros χ ρ hρ
+          have h₆ : χ.LFunction ρ = DirichletCharacter.LFunction χ ρ := rfl
+          simp only [h₆] at h₅ ⊢
+          exact h₅
+        have h₅ : (∑ χ : DirichletCharacter ℂ q,
+            ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.LFunction ρ : ℝ)) ≤
+            C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+          exact hC∀ q (by exact NeZero.q) T σ hT hσ hσle Z h₄
+        exact h₅
+      -- Weaken the constant C to max Ctot Cstrip (≥ C). All multiplicative factors are ≥ 1:
+      -- (q T) ≥ 2, Real.log (q T) ≥ log 2 > 0, and the power ≥ 1 (exponent ≥ 0).
+      have h₆ : C ≤ max Ctot Cstrip := by apply le_max_right
+      have h₇ : 1 ≤ (q : ℝ) * T := by
+        have h₇₁ : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+        nlinarith
+      have h₈ : 1 ≤ Real.log ((q : ℝ) * T) := by
+        have h₈₁ : 1 ≤ (q : ℝ) * T := h₇
+        have h₈₂ : Real.log 1 ≤ Real.log ((q : ℝ) * T) := Real.log_le_log (by positivity) h₈₁
+        linarith
+      have h₉ : 1 ≤ ((q : ℝ) * T : ℝ) ^ (12 * (1 - σ) / 5) := by
+        have h₉₁ : 1 ≤ (q : ℝ) * T := h₇
+        have h₉₂ : 0 ≤ 12 * (1 - σ) / 5 := by linarith
+        exact one_le_rpow h₉₁ (by linarith)
+      calc
+        (∑ χ : DirichletCharacter ℂ q,
+          ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) =
+          (∑ χ : DirichletCharacter ℂ q,
+            ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.LFunction ρ : ℝ)) := by
+          apply Finset.sum_congr rfl
+          intro χ _
+          apply Finset.sum_congr rfl
+          intro ρ _
+          rfl
+        _ ≤ C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := h₃
+        _ ≤ (max Ctot Cstrip) * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+          gcongr <;> nlinarith
+        _ = (max Ctot Cstrip) * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+            (Real.log ((q : ℝ) * T) : ℝ) ^ 1 := by ring
+    -- d = 1, so log^1 matches exactly.
+    have h₂ : (∑ χ : DirichletCharacter ℂ q,
+        ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+        (max Ctot Cstrip) * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+          (Real.log ((q : ℝ) * T) : ℝ) ^ 1 := by
+      calc
+        (∑ χ : DirichletCharacter ℂ q,
+          ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+          Cstrip * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := h₁
+        _ ≤ (max Ctot Cstrip) * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+            (Real.log ((q : ℝ) * T) : ℝ) ^ 1 := by
+          -- h₁ already gives the bound with Cstrip; weaken Cstrip to max Ctot Cstrip.
+          have h₃ : Cstrip ≤ max Ctot Cstrip := by apply le_max_right
+          have h₄ : 1 ≤ ((q : ℝ) * T : ℝ) ^ (12 * (1 - σ) / 5) := by
+            have h₄₁ : 1 ≤ (q : ℝ) * T := by
+              have h₄₂ : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+              nlinarith
+            have h₄₃ : 0 ≤ 12 * (1 - σ) / 5 := by linarith
+            exact one_le_rpow h₄₁ (by linarith)
+          have h₅ : 0 < Real.log ((q : ℝ) * T) := hlog_pos q T hT
+          have h₆ : 1 ≤ Real.log ((q : ℝ) * T) := by
+            have h₆₁ : 1 ≤ (q : ℝ) * T := by
+              have h₆₂ : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+              nlinarith
+            linarith [Real.log_le_log (by positivity) (by nlinarith : (1 : ℝ) ≤ (q : ℝ) * T)]
+          calc
+            Cstrip * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) ≤
+                (max Ctot Cstrip) * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+              gcongr <;> nlinarith
+            _ = (max Ctot Cstrip) * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+                (Real.log ((q : ℝ) * T) : ℝ) ^ 1 := by ring
+    exact h₂
+  · -- σ > 7 / 12: the required exponent 12 * (1 - σ) / 5 is strictly < 1, while the
+    -- total bound only gives exponent 1 on (q T). Bridging this gap is the Huxley /
+    -- Ramachandra density estimate, a cited input (see doc comment) not available here.
+    -- Attempting the total bound and then the required power comparison fails because
+    -- (q T) ^ (1 - 12 * (1 - σ) / 5) grows faster than any power of log (q T).
+    have hσgt : σ > 7 / 12 := by linarith
+    have hexp_lt_one : (12 : ℝ) * (1 - σ) / 5 < 1 := by linarith
+    -- The total bound is available but too weak; the density gap remains open.
+    have h₁ : False := by sorry
+    exfalso
+    exact h₁
 
 /-- LEAF. Pages 484 and 485 equations 18 through 25, applied on page 487
 below equation 31. The short interval explicit formula and the zero free
