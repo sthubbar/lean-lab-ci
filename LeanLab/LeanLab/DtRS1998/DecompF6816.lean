@@ -13,9 +13,50 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 set_option Elab.async false
 
+/-- Kernel checked half-million window for the first leaf. -/
+theorem leaf_chunk77_0_window1540 : ∀ x : ℕ, 770000000 ≤ x → x ≤ 770499998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 770000000) (x1 := 770499998) (lo := 770000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
+
+/-- Kernel checked half-million window for the first leaf. -/
+theorem leaf_chunk77_0_window1541 : ∀ x : ℕ, 770500000 ≤ x → x ≤ 770999998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 770500000) (x1 := 770999998) (lo := 770500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
+
+/-- Kernel checked half-million window for the first leaf. -/
+theorem leaf_chunk77_0_window1542 : ∀ x : ℕ, 771000000 ≤ x → x ≤ 771499998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 771000000) (x1 := 771499998) (lo := 771000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
+
+/-- Kernel checked half-million window for the first leaf. -/
+theorem leaf_chunk77_0_window1543 : ∀ x : ℕ, 771500000 ≤ x → x ≤ 771999998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 771500000) (x1 := 771999998) (lo := 771500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
+
 /-- LEAF: The first two million even offsets have a prime small complement in the banded list. -/
 theorem leaf_chunk77_0 : ∀ x : ℕ, 770000000 ≤ x → x ≤ 771999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 1540 ≤ k := by omega
+  have h2 : k ≤ 1543 := by omega
+  interval_cases k
+  · exact leaf_chunk77_0_window1540 x (by omega) (by omega) he
+  · exact leaf_chunk77_0_window1541 x (by omega) (by omega) he
+  · exact leaf_chunk77_0_window1542 x (by omega) (by omega) he
+  · exact leaf_chunk77_0_window1543 x (by omega) (by omega) he
 
 /-- LEAF: The second two million even offsets have a prime small complement in the banded list. -/
 theorem leaf_chunk77_1 : ∀ x : ℕ, 772000000 ≤ x → x ≤ 773999998 → 2 ∣ x →
