@@ -45,6 +45,417 @@ namespace LeanLab.ExceptionalSet.UpJ200.KnapowskiTuran1129
 
 open Real Finset DirichletCharacter
 open LeanLab.ExceptionalSet.UpJ200.KnapowskiSplit1129
+open Polynomial Metric Complex
+
+/-- Radius choice on a short interval: for every `δ > 0` the product gap is at
+least `(δ/2)^n / 2^(n-1)` somewhere in `[ρ, ρ+δ]`. Chebyshev step of Vaughan
+Vol.3 p.351 applied on the interval `[ρ, ρ+δ]` instead of `[1/2, 1]`. -/
+private theorem exists_radius_gap_short {n : ℕ} (a : Fin n → ℝ) {ρ δ : ℝ} (hδ : 0 < δ) :
+    ∃ r ∈ Set.Icc ρ (ρ + δ), (δ / 2) ^ n / 2 ^ (n - 1) ≤ ∏ i, |r - a i| := by
+  classical
+  let p : ℝ[X] := ∏ i, (X - C (a i))
+  let l : ℝ[X] := C (δ / 2) * X + C (ρ + δ / 2)
+  let q : ℝ[X] := p.comp l
+  have hp : p.Monic := monic_prod_X_sub_C a univ
+  have hpn : p.natDegree = n := by
+    dsimp [p]
+    rw [natDegree_prod _ _ (fun i _ => (monic_X_sub_C (a i)).ne_zero)]
+    simp
+  have hcδ : (δ / 2) ≠ 0 := by positivity
+  have hln : l.natDegree = 1 := natDegree_linear hcδ
+  have hqn : q.natDegree = n := by simp only [q, natDegree_comp, hpn, hln, mul_one]
+  have hqc : q.coeff n = (δ / 2) ^ n := by
+    calc q.coeff n = q.leadingCoeff := by rw [leadingCoeff, hqn]
+      _ = (δ / 2) ^ n := by
+        dsimp [q]
+        rw [leadingCoeff_comp (by rw [hln]; omega), hp.leadingCoeff, one_mul, hpn]
+        rw [show l.leadingCoeff = (δ / 2 : ℝ) from leadingCoeff_linear hcδ]
+  obtain ⟨x, hx, hval⟩ := LeanLab.Linnik.Decomp1532b2.exists_large_polynomial_value q n
+    (degree_le_of_natDegree_le (by omega)) (by rw [hqc]; positivity)
+  refine ⟨δ / 2 * x + (ρ + δ / 2), ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩, ?_⟩
+  have he : |q.eval x| = ∏ i, |δ / 2 * x + (ρ + δ / 2) - a i| := by
+    simp only [q, p, l, eval_comp, eval_add, eval_mul, eval_C, eval_X, eval_prod,
+      eval_sub, abs_prod]
+  rw [hqc, he] at hval
+  exact hval
+
+/-- Vaughan Vol.3 p.352 denominator estimate, with the radius only assumed in
+`[0, 1]` instead of `[1/2, 1]`. -/
+private theorem prefix_circle_norm_ge_short (z : ℕ → ℂ) (n k : ℕ) {r D : ℝ}
+    (hr : r ∈ Set.Icc (0 : ℝ) 1) (hz : ∀ j < n, ‖z j‖ ≤ 1)
+    (hgap : D ≤ ∏ j ∈ range n, |r - ‖z j‖|) (hk : k ≤ n)
+    (u : ℂ) (hu : ‖u‖ = r) :
+    D ≤ ‖(LeanLab.Linnik.Decomp1532b2.rootPrefix z k).eval u‖ := by
+  simp only [LeanLab.Linnik.Decomp1532b2.rootPrefix, eval_prod, eval_sub, eval_X, eval_C,
+    norm_prod]
+  calc D ≤ ∏ j ∈ range k, |r - ‖z j‖| := by
+        apply hgap.trans
+        exact prod_le_prod_of_subset_of_le_one₀ (range_mono hk) (fun j _ => abs_nonneg _)
+          (fun j hj _ => abs_le.mpr
+            ⟨by linarith [hz j (mem_range.mp hj), hr.1],
+             by linarith [norm_nonneg (z j), hr.2]⟩)
+    _ ≤ _ := prod_le_prod₀ (fun j _ => abs_nonneg _) (fun j _ => by
+        rw [← hu]; exact abs_norm_sub_norm_le u (z j))
+
+/-- Vaughan Vol.3 p.352 coefficient estimate with the radius kept: `(1/r)^M / D`
+instead of `2^M / D`. -/
+private theorem circleNewtonCoeff_norm_le_short (z : ℕ → ℂ) (M k : ℕ) {r D : ℝ}
+    (hr : 0 < r) (hD : 0 < D)
+    (hgap : ∀ u : ℂ, ‖u‖ = r →
+      D ≤ ‖(LeanLab.Linnik.Decomp1532b2.rootPrefix z (k + 1)).eval u‖) :
+    ‖LeanLab.Linnik.Decomp1532b2.circleNewtonCoefficient z M r k‖ ≤ (1 / r) ^ M / D := by
+  have hb : ∀ u ∈ sphere (0 : ℂ) r,
+      ‖(u ^ (M + 1) * (LeanLab.Linnik.Decomp1532b2.rootPrefix z (k + 1)).eval u)⁻¹‖ ≤
+        1 / (r ^ (M + 1) * D) := by
+    intro u hu
+    have hun : ‖u‖ = r := by simpa using hu
+    rw [norm_inv, norm_mul, norm_pow, hun]
+    rw [one_div]
+    exact inv_anti₀ (by positivity) (mul_le_mul_of_nonneg_left (hgap u hun) (by positivity))
+  have hc := circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hr.le hb
+  have he : ‖LeanLab.Linnik.Decomp1532b2.circleNewtonCoefficient z M r k‖ ≤
+      r * (1 / (r ^ (M + 1) * D)) := by
+    simpa only [LeanLab.Linnik.Decomp1532b2.circleNewtonCoefficient, neg_mul, norm_neg,
+      smul_eq_mul] using hc
+  refine he.trans (le_of_eq ?_)
+  rw [pow_succ, div_pow, one_pow]
+  field_simp
+
+/-- Sos-Turan form of Turan's second main theorem, interpolant stage: for `n`
+points in the unit disc, one of unit norm, a shift `M + 1` and a radius
+interval `[ρ, ρ + δ]`, the power sums at the `n` consecutive exponents
+`M + 1 + j` are bounded below by `ρ^M δ^n / 2^(3n-1)` at the best `j`.
+Radius choice and coefficient bound of Vaughan Vol.3 pp.351 to 353, with the
+radius kept as a free parameter. -/
+private theorem turan_shift_core {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ)
+    (hz : ∀ i, ‖z i‖ ≤ 1) (hunit : ∃ i, ‖z i‖ = 1)
+    {ρ δ : ℝ} (hρ : 0 < ρ) (hδ : 0 < δ) (hρδ : ρ + δ ≤ 1) (M : ℕ) :
+    ∃ j : Fin n, ρ ^ M * δ ^ n / 2 ^ (3 * n - 1) ≤ ‖∑ i, z i ^ (M + 1 + j.val)‖ := by
+  classical
+  obtain ⟨r, hr, hgap⟩ := exists_radius_gap_short (fun i => ‖z i‖) (ρ := ρ) (δ := δ) hδ
+  have hr0 : 0 < r := lt_of_lt_of_le hρ hr.1
+  have hr1 : r ≤ 1 := le_trans hr.2 hρδ
+  have hDpos : 0 < (δ / 2) ^ n / 2 ^ (n - 1) := by
+    have h1 : (0 : ℝ) < (δ / 2) ^ n := by positivity
+    have h2 : (0 : ℝ) < 2 ^ (n - 1) := by positivity
+    exact div_pos h1 h2
+  let w : ℕ → ℂ := fun j => if hj : j < n then z ⟨j, hj⟩ else 0
+  have hw (j : ℕ) (hj : j < n) : w j = z ⟨j, hj⟩ := dite_eq_left hj
+  have hwz : ∀ j < n, ‖w j‖ ≤ 1 := fun j hj => by rw [hw j hj]; exact hz _
+  have hgap' : (δ / 2) ^ n / 2 ^ (n - 1) ≤ ∏ j ∈ range n, |r - ‖w j‖| := by
+    rw [prod_range]
+    simpa only [w, Fin.isLt, dite_true] using hgap
+  have hwcircle : ∀ j < n, ‖w j‖ ≠ r := by
+    intro j hj he
+    have he0 : (∏ i ∈ range n, |r - ‖w i‖|) = 0 :=
+      prod_eq_zero (mem_range.mpr hj) (by rw [he]; simp)
+    rw [he0] at hgap'
+    exact (not_le_of_gt hDpos) hgap'
+  let c : ℕ → ℂ := LeanLab.Linnik.Decomp1532b2.circleNewtonCoefficient w M r
+  let P : ℂ[X] := ∑ k ∈ range n, C (c k) * LeanLab.Linnik.Decomp1532b2.rootPrefix w k
+  have hPn : P.natDegree < n := LeanLab.Linnik.Decomp1532b2.newton_sum_natDegree_lt w c hn
+  have hcp : ∀ k < n, ‖c k‖ ≤ (1 / ρ) ^ M / ((δ / 2) ^ n / 2 ^ (n - 1)) := by
+    intro k hk
+    have hgapk : ∀ u : ℂ, ‖u‖ = r →
+        (δ / 2) ^ n / 2 ^ (n - 1) ≤
+          ‖(LeanLab.Linnik.Decomp1532b2.rootPrefix w (k + 1)).eval u‖ :=
+      fun u hu => prefix_circle_norm_ge_short w n (k + 1) ⟨hr0.le, hr1⟩ hwz hgap' (by omega) u hu
+    refine (circleNewtonCoeff_norm_le_short w M k hr0 hDpos hgapk).trans ?_
+    gcongr
+    exact hr.1
+  let J : Finset (Fin n) := univ.filter (fun i => r < ‖z i‖)
+  have hJne : J.Nonempty :=
+    LeanLab.Linnik.Decomp1532b2.radius_outer_nonempty z hunit hr1 hDpos hgap
+  have hident : ∀ i : Fin n, z i ^ (M + 1) * (∑ j : Fin n, P.coeff j.val * z i ^ j.val) =
+      if i ∈ J then 1 else 0 := by
+    intro i
+    have hp : (∑ j : Fin n, P.coeff j.val * z i ^ j.val) = P.eval (z i) := by
+      rw [← sum_range (fun j : ℕ => P.coeff j * z i ^ j)]
+      exact (eval_eq_sum_range' hPn (z i)).symm
+    rw [hp]
+    have hi := LeanLab.Linnik.Decomp1532b2.circle_newton_interpolates w M n hr0 hwcircle i.val i.isLt
+    rw [hw i.val i.isLt] at hi
+    simpa only [J, mem_filter, mem_univ, true_and, P, eval_finsetSum, eval_mul, eval_C, c]
+      using hi
+  have hB : 0 < 2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n) := by
+    have h1 : (0 : ℝ) < ρ ^ M := by positivity
+    have h2 : (0 : ℝ) < δ ^ n := by positivity
+    positivity
+  have hcoeff : (∑ j : Fin n, ‖P.coeff j.val‖) ≤ 2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n) := by
+    have hb := LeanLab.Linnik.Decomp1532b2.newton_sum_coeff_norm w c n (by positivity :
+      (0 : ℝ) ≤ (1 / ρ) ^ M / ((δ / 2) ^ n / 2 ^ (n - 1))) hwz hcp
+    have h2 : (∑ j : Fin n, ‖P.coeff j.val‖) ≤
+        (1 / ρ) ^ M / ((δ / 2) ^ n / 2 ^ (n - 1)) * 2 ^ n := by
+      rw [← sum_range (fun j : ℕ => ‖P.coeff j‖)]
+      exact hb
+    refine h2.trans (le_of_eq ?_)
+    have h3 : (2 : ℝ) ^ (3 * n - 1) = 2 ^ (2 * n - 1) * 2 ^ n := by
+      rw [← pow_add]
+      congr 1
+      omega
+    have hd : (δ / 2) ^ n = δ ^ n / 2 ^ n := by rw [div_pow]
+    have hρ : (1 / ρ) ^ M = 1 / ρ ^ M := by rw [div_pow, one_pow]
+    rw [hd, hρ, h3]
+    field_simp
+    rw [← pow_add]
+    congr 1
+    omega
+  have hJeq : ‖∑ i : Fin n, (1 : ℂ) * z i ^ (M + 1) * ∑ j : Fin n, P.coeff j.val * z i ^ j.val‖
+      = (J.card : ℝ) := by
+    have h1 : (∑ i : Fin n, (1 : ℂ) * z i ^ (M + 1) * ∑ j : Fin n, P.coeff j.val * z i ^ j.val)
+        = (J.card : ℂ) := by
+      simp_rw [one_mul, hident]
+      simp only [sum_ite_mem, sum_const, nsmul_eq_mul, mul_one]
+      simp [univ_inter]
+    rw [h1, Complex.norm_natCast]
+  have hcard : (1 : ℝ) ≤ (J.card : ℝ) := by
+    exact_mod_cast Nat.succ_le_iff.mpr hJne.card_pos
+  obtain ⟨j, hj⟩ := LeanLab.Linnik.Decomp1532b.power_sum_lower_bound_of_interpolant hn z
+    (fun _ => 1) (fun j => P.coeff j.val) M hB hcoeff (le_of_eq hJeq.symm)
+  have hj' : (J.card : ℝ) / (2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n)) ≤
+      ‖∑ i, z i ^ (M + 1 + j.val)‖ := by
+    simpa using hj
+  have hBpos : 0 < 2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n) := hB
+  have h2 : (1 : ℝ) / (2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n)) ≤
+      (J.card : ℝ) / (2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n)) := by
+    gcongr
+  have h3 : (1 : ℝ) / (2 ^ (3 * n - 1) / (ρ ^ M * δ ^ n)) = ρ ^ M * δ ^ n / 2 ^ (3 * n - 1) := by
+    field_simp
+  refine ⟨j, ?_⟩
+  rw [← h3]
+  exact h2.trans hj'
+
+/-- The Turan allowance `x log (23 (c + x) / x)` is monotone in `x > 0`: the
+extra factor `M / N` in the leaf's exponent is what pays for the window. -/
+private theorem arith_allow_mono {c a b : ℝ} (hc : 0 ≤ c) (ha : 0 < a) (hab : a ≤ b) :
+    a * Real.log (23 * (c + a) / a) ≤ b * Real.log (23 * (c + b) / b) := by
+  have hderiv : ∀ x : ℝ, 0 < x → HasDerivAt (fun y : ℝ => y * Real.log (23 * (c + y) / y))
+      (Real.log (23 * (c + x) / x) - c / (c + x)) x := by
+    intro x hx
+    have hx' : x ≠ 0 := hx.ne'
+    have hnum : HasDerivAt (fun y : ℝ => 23 * (c + y)) 23 x := by
+      have h2 : HasDerivAt (fun y : ℝ => c + y) 1 x := by
+        simpa using (hasDerivAt_id x).const_add c
+      simpa using h2.const_mul (23 : ℝ)
+    have hq : HasDerivAt (fun y : ℝ => 23 * (c + y) / y) (23 / x - 23 * (c + x) / x ^ 2) x := by
+      have h3 := hnum.div (hasDerivAt_id x) hx'
+      simp only [id] at h3
+      have hfun : ((fun y : ℝ => 23 * (c + y)) / id) = fun y => 23 * (c + y) / y := by
+        funext y; rfl
+      rw [hfun] at h3
+      convert h3 using 1
+      field_simp
+    have h4 := hq.log (by positivity : 23 * (c + x) / x ≠ 0)
+    have hval : (23 / x - 23 * (c + x) / x ^ 2) / (23 * (c + x) / x)
+        = 1 / (c + x) - 1 / x := by
+      have h1 : (0:ℝ) < 23 * (c + x) / x := by positivity
+      field_simp
+    rw [hval] at h4
+    have h5 := (hasDerivAt_id x).mul h4
+    have hfun : id * (fun y : ℝ => Real.log (23 * (c + y) / y))
+        = fun y => y * Real.log (23 * (c + y) / y) := by
+      funext y; rfl
+    rw [hfun] at h5
+    have hval2 : 1 * Real.log (23 * (c + x) / x) + id x * (1 / (c + x) - 1 / x)
+        = Real.log (23 * (c + x) / x) - c / (c + x) := by
+      simp only [id]
+      field_simp
+      ring
+    rw [hval2] at h5
+    exact h5
+  have hcont : ContinuousOn (fun y : ℝ => y * Real.log (23 * (c + y) / y)) (Set.Ioi 0) := by
+    apply ContinuousOn.mul continuousOn_id
+    refine ContinuousOn.log ?_ (fun x hx => ?_)
+    · exact (continuousOn_const.mul (continuousOn_const.add continuousOn_id)).div continuousOn_id
+        (fun x hx => hx.ne')
+    · have hx0 : (0:ℝ) < x := hx
+      positivity
+  have hmono : MonotoneOn (fun y : ℝ => y * Real.log (23 * (c + y) / y)) (Set.Ioi 0) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi 0) hcont
+      (f' := fun x => Real.log (23 * (c + x) / x) - c / (c + x)) ?_ ?_
+    · intro x hx
+      exact (hderiv x (by simpa using hx)).hasDerivWithinAt
+    · intro x hx
+      have hx0 : 0 < x := by simpa using hx
+      have hlog : (1:ℝ) ≤ Real.log (23 * (c + x) / x) := by
+        rw [Real.le_log_iff_exp_le (by positivity)]
+        have h2 : (3:ℝ) ≤ 23 * (c + x) / x := by
+          rw [le_div_iff₀ hx0]
+          nlinarith [mul_nonneg hc hx0.le]
+        linarith [Real.exp_one_lt_three]
+      have hc1 : c / (c + x) ≤ 1 := by
+        rw [div_le_one (by linarith)]; linarith
+      linarith
+  exact hmono (Set.mem_Ioi.mpr ha) (Set.mem_Ioi.mpr (lt_of_lt_of_le ha hab)) hab
+
+/-- The exponent comparison at natural arguments: the cost of the `N` power
+sums at the shift `s` and the `N`-point radius gap is below the allowance
+`N log (23 (s + N - 1) / N)` with the constant 23. Split at `s + N = 19`. -/
+private theorem log_arith_core {s N : ℕ} (hs : 0 < s) (hN : 0 < N) :
+    ((s : ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s : ℝ))
+      + (N : ℝ) * Real.log (((s + N : ℕ) : ℝ) / (N : ℝ))
+      + (3 * (N : ℝ) - 1) * Real.log 2
+      ≤ (N : ℝ) * Real.log (23 * ((s + N - 1 : ℕ) : ℝ) / (N : ℝ)) := by
+  have hs1 : (1:ℝ) ≤ (s:ℝ) := by exact_mod_cast hs
+  have hN1 : (1:ℝ) ≤ (N:ℝ) := by exact_mod_cast hN
+  have hsR : (0:ℝ) < (s:ℝ) := by linarith
+  have hNR : (0:ℝ) < (N:ℝ) := by linarith
+  have hWs : ((s + N : ℕ) : ℝ) = (s:ℝ) + (N:ℝ) := by push_cast; ring
+  have hWs1 : ((s + N - 1 : ℕ) : ℝ) = (s:ℝ) + (N:ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega : 1 ≤ s + N)]; push_cast; ring
+  by_cases h19 : 19 ≤ s + N
+  · have hlog1 : Real.log (((s + N : ℕ) : ℝ) / (s:ℝ)) ≤ (N:ℝ) / (s:ℝ) := by
+      have h := Real.log_le_sub_one_of_pos (x := ((s + N : ℕ) : ℝ) / (s:ℝ)) (by positivity)
+      rw [hWs] at h ⊢
+      have he : ((s:ℝ) + N) / (s:ℝ) - 1 = (N:ℝ) / (s:ℝ) := by
+        field_simp
+        ring
+      linarith
+    have hstep1 : ((s:ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s:ℝ))
+        ≤ (N:ℝ) - (N:ℝ) / (s:ℝ) := by
+      have h0 : (0:ℝ) ≤ (s:ℝ) - 1 := by linarith
+      calc ((s:ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s:ℝ))
+          ≤ ((s:ℝ) - 1) * ((N:ℝ) / (s:ℝ)) := mul_le_mul_of_nonneg_left hlog1 h0
+        _ = (N:ℝ) - (N:ℝ) / (s:ℝ) := by field_simp
+    have h8e : Real.log (((s + N : ℕ) : ℝ) / (N:ℝ)) + 1 + 3 * Real.log 2
+        = Real.log (8 * Real.exp 1 * (((s + N : ℕ) : ℝ) / (N:ℝ))) := by
+      have hW : (0:ℝ) < ((s + N : ℕ) : ℝ) / (N:ℝ) := by positivity
+      rw [show (8 * Real.exp 1 * (((s + N : ℕ) : ℝ) / (N:ℝ)))
+            = 8 * (Real.exp 1 * (((s + N : ℕ) : ℝ) / (N:ℝ))) by ring]
+      rw [Real.log_mul (by norm_num) (by positivity),
+        Real.log_mul (Real.exp_pos 1).ne' hW.ne', Real.log_exp 1]
+      have h3 : Real.log 8 = 3 * Real.log 2 := by
+        rw [show (8:ℝ) = 2 ^ 3 by norm_num, Real.log_pow]; norm_num
+      linarith
+    have hmul : (N:ℝ) * (Real.log (((s + N : ℕ) : ℝ) / (N:ℝ)) + 1 + 3 * Real.log 2)
+        ≤ (N:ℝ) * Real.log (23 * ((s + N - 1 : ℕ) : ℝ) / (N:ℝ)) := by
+      rw [h8e]
+      apply mul_le_mul_of_nonneg_left _ hNR.le
+      apply Real.log_le_log (by positivity)
+      rw [hWs, hWs1]
+      have hW19 : (19:ℝ) ≤ (s:ℝ) + (N:ℝ) := by exact_mod_cast h19
+      have hmain : (8:ℝ) * Real.exp 1 * ((s:ℝ) + N) ≤ 23 * ((s:ℝ) + N - 1) := by
+        nlinarith [Real.exp_one_lt_d9, hW19]
+      have h2 : (8:ℝ) * Real.exp 1 * ((s:ℝ) + N) / (N:ℝ)
+          ≤ 23 * ((s:ℝ) + N - 1) / (N:ℝ) := by
+        gcongr
+      simpa only [mul_div_assoc] using h2
+    have hlog2 : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+    calc ((s:ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s:ℝ))
+          + (N:ℝ) * Real.log (((s + N : ℕ) : ℝ) / (N:ℝ)) + (3 * (N:ℝ) - 1) * Real.log 2
+        ≤ ((N:ℝ) - (N:ℝ) / (s:ℝ)) + (N:ℝ) * Real.log (((s + N : ℕ) : ℝ) / (N:ℝ))
+            + (3 * (N:ℝ) - 1) * Real.log 2 := by linarith
+      _ ≤ (N:ℝ) * (Real.log (((s + N : ℕ) : ℝ) / (N:ℝ)) + 1 + 3 * Real.log 2)
+            - (N:ℝ) / (s:ℝ) := by nlinarith [hlog2]
+      _ ≤ (N:ℝ) * Real.log (23 * ((s + N - 1 : ℕ) : ℝ) / (N:ℝ)) - (N:ℝ) / (s:ℝ) := by
+          linarith [hmul]
+      _ ≤ (N:ℝ) * Real.log (23 * ((s + N - 1 : ℕ) : ℝ) / (N:ℝ)) := by
+          have h0 : (0:ℝ) ≤ (N:ℝ) / (s:ℝ) := by positivity
+          linarith
+  · have h18 : s + N ≤ 18 := by omega
+    have hs17 : s ≤ 17 := by omega
+    have hN17 : N ≤ 17 := by omega
+    have hpos1 : (0:ℝ) < (s:ℝ) + (N:ℝ) - 1 := by linarith
+    have e1 : ((s : ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s : ℝ))
+        = Real.log ((((s + N : ℕ) : ℝ) / (s : ℝ)) ^ (s - 1)) := by
+      rw [Real.log_pow, Nat.cast_sub hs]; ring
+    have e2 : (N : ℝ) * Real.log (((s + N : ℕ) : ℝ) / (N : ℝ))
+        = Real.log ((((s + N : ℕ) : ℝ) / (N : ℝ)) ^ N) := by
+      rw [Real.log_pow]
+    have e3 : (3 * (N : ℝ) - 1) * Real.log 2 = Real.log (2 ^ (3 * N - 1)) := by
+      rw [Real.log_pow, Nat.cast_sub (by omega : 1 ≤ 3 * N)]
+      push_cast
+      ring
+    have e4 : Real.log ((23 * ((s + N - 1 : ℕ) : ℝ) / (N : ℝ)) ^ N)
+        = (N : ℝ) * Real.log (23 * ((s + N - 1 : ℕ) : ℝ) / (N : ℝ)) := by
+      rw [Real.log_pow]
+    have hAB : (((s + N : ℕ) : ℝ) / (s : ℝ)) ^ (s - 1)
+          * ((((s + N : ℕ) : ℝ) / (N : ℝ)) ^ N) * 2 ^ (3 * N - 1)
+        ≤ (23 * ((s + N - 1 : ℕ) : ℝ) / (N : ℝ)) ^ N := by
+      rw [hWs, hWs1]
+      interval_cases s <;> interval_cases N <;> norm_num
+    have hL : ((s : ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s : ℝ))
+        + (N : ℝ) * Real.log (((s + N : ℕ) : ℝ) / (N : ℝ))
+        + (3 * (N : ℝ) - 1) * Real.log 2
+        = Real.log ((((s + N : ℕ) : ℝ) / (s : ℝ)) ^ (s - 1)
+            * ((((s + N : ℕ) : ℝ) / (N : ℝ)) ^ N) * 2 ^ (3 * N - 1)) := by
+      rw [e1, e2, e3, Real.log_mul (by positivity) (by positivity),
+        Real.log_mul (by positivity) (by positivity)]
+      try ring
+    rw [hL]
+    exact (Real.log_le_log (by positivity) hAB).trans (le_of_eq e4)
+
+/-- The exponent comparison in the form the leaf needs: at `s = ⌈g⌉` and a real
+window length `M ≥ N` the leaf's bound is below the interpolation output. -/
+private theorem arith_main {N : ℕ} (hN : 0 < N) {g M : ℝ} (hg : 0 < g) (hNM : (N : ℝ) ≤ M) :
+    (M / (23 * (g + M))) ^ M ≤
+      ((Nat.ceil g : ℝ) / ((Nat.ceil g : ℝ) + (N : ℝ))) ^ (Nat.ceil g - 1)
+        * (((N : ℝ) / ((Nat.ceil g : ℝ) + (N : ℝ))) ^ N / 2 ^ (3 * N - 1)) := by
+  set s : ℕ := Nat.ceil g with hsdef
+  have hs : 0 < s := Nat.ceil_pos.mpr hg
+  have hsR : (0:ℝ) < (s:ℝ) := by exact_mod_cast hs
+  have hNR : (0:ℝ) < (N:ℝ) := by exact_mod_cast hN
+  have hM1 : (0:ℝ) < M := lt_of_lt_of_le hNR hNM
+  have hgs : (s:ℝ) - 1 ≤ g := by
+    have h := Nat.ceil_lt_add_one (a := g) hg.le
+    have h3 : (s:ℝ) < g + 1 := by
+      rw [hsdef]
+      exact_mod_cast h
+    linarith
+  have hmono1 : (N:ℝ) * Real.log (23 * (g + N) / (N:ℝ)) ≤ M * Real.log (23 * (g + M) / M) := by
+    have h := arith_allow_mono (c := g) (a := (N:ℝ)) (b := M) hg.le hNR hNM
+    simpa only using h
+  have hmono2 : (N:ℝ) * Real.log (23 * ((s + N - 1 : ℕ) : ℝ) / (N:ℝ))
+      ≤ (N:ℝ) * Real.log (23 * (g + N) / (N:ℝ)) := by
+    apply mul_le_mul_of_nonneg_left _ hNR.le
+    have hc : ((s + N - 1 : ℕ) : ℝ) = (s:ℝ) + N - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ s + N)]; push_cast; ring
+    rw [hc]
+    have hpos1 : (0:ℝ) < (s:ℝ) + (N:ℝ) - 1 := by
+      have h2 : (1:ℝ) ≤ (N:ℝ) := by exact_mod_cast hN
+      have h3 : (1:ℝ) ≤ (s:ℝ) := by exact_mod_cast hs
+      linarith
+    apply Real.log_le_log (by positivity)
+    gcongr
+    linarith
+  have hcore := log_arith_core hs hN
+  have hkey : ((s:ℝ) - 1) * Real.log (((s + N : ℕ) : ℝ) / (s:ℝ))
+      + (N:ℝ) * Real.log (((s + N : ℕ) : ℝ) / (N:ℝ))
+      + (3 * (N:ℝ) - 1) * Real.log 2 ≤ M * Real.log (23 * (g + M) / M) := by
+    linarith
+  have hLpos : (0:ℝ) < M / (23 * (g + M)) := by positivity
+  have hRpos : (0:ℝ) < ((s:ℝ) / ((s:ℝ) + (N:ℝ))) ^ (s - 1)
+      * (((N:ℝ) / ((s:ℝ) + (N:ℝ))) ^ N / 2 ^ (3 * N - 1)) := by positivity
+  have hlogL : Real.log (M / (23 * (g + M))) = - Real.log (23 * (g + M) / M) := by
+    rw [Real.log_div hM1.ne' (by positivity), Real.log_div (by positivity) hM1.ne']
+    ring
+  have hlogR : Real.log (((s:ℝ) / ((s:ℝ) + (N:ℝ))) ^ (s - 1)
+        * (((N:ℝ) / ((s:ℝ) + (N:ℝ))) ^ N / 2 ^ (3 * N - 1)))
+      = - (((s:ℝ) - 1) * Real.log (((s:ℝ) + (N:ℝ)) / (s:ℝ))
+          + (N:ℝ) * Real.log (((s:ℝ) + (N:ℝ)) / (N:ℝ))
+          + (3 * (N:ℝ) - 1) * Real.log 2) := by
+    have hP : (0:ℝ) < (s:ℝ) / ((s:ℝ) + (N:ℝ)) := by positivity
+    have hQ : (0:ℝ) < (N:ℝ) / ((s:ℝ) + (N:ℝ)) := by positivity
+    have hZ : (0:ℝ) < 2 ^ (3 * N - 1) := by positivity
+    have hSN : (0:ℝ) < (s:ℝ) + (N:ℝ) := by positivity
+    have hQN : (0:ℝ) < ((N:ℝ) / ((s:ℝ) + (N:ℝ))) ^ N / 2 ^ (3 * N - 1) := by positivity
+    rw [Real.log_mul (pow_ne_zero _ hP.ne') hQN.ne']
+    rw [Real.log_div (pow_ne_zero _ hQ.ne') hZ.ne']
+    rw [Real.log_pow, Real.log_pow, Real.log_pow]
+    rw [Real.log_div hsR.ne' hSN.ne', Real.log_div hNR.ne' hSN.ne',
+      Real.log_div hSN.ne' hsR.ne', Real.log_div hSN.ne' hNR.ne']
+    rw [Nat.cast_sub hs]
+    have hN31 : ((3 * N - 1 : ℕ) : ℝ) = 3 * (N:ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ 3 * N)]
+      push_cast
+      ring
+    rw [hN31]
+    ring
+  have hsN : ((s + N : ℕ) : ℝ) = (s:ℝ) + (N:ℝ) := by push_cast; ring
+  rw [hsN] at hkey
+  rw [← Real.log_le_log_iff (Real.rpow_pos_of_pos hLpos M) hRpos, Real.log_rpow hLpos]
+  rw [hlogL, hlogR]
+  linarith
 
 /-- LEAF: Knapowski 1962 page 169, displays (1.5) and (1.6), Turan's second
 main theorem in the improved form cited there to Sos and Turan, reference [6],
@@ -59,7 +470,94 @@ theorem leaf_turan_second_main1129 {N : ℕ} (hN : 0 < N) (z : Fin N → ℂ)
     (hz : Antitone fun i => ‖z i‖) (g M : ℝ) (hg : 0 < g) (hNM : (N : ℝ) ≤ M) :
     ∃ κ : ℕ, g ≤ κ ∧ (κ : ℝ) ≤ g + M ∧
       (M / (23 * (g + M))) ^ M * ‖z ⟨0, hN⟩‖ ^ κ ≤ ‖∑ i, z i ^ κ‖ := by
-  sorry
+  classical
+  have hNe : NeZero N := ⟨hN.ne'⟩
+  haveI := hNe
+  by_cases hR : ‖z ⟨0, hN⟩‖ = 0
+  · have hzero : ∀ i : Fin N, z i = 0 := by
+      intro i
+      have h1 : ‖z i‖ ≤ ‖z ⟨0, hN⟩‖ := hz (Fin.zero_le i)
+      rw [hR] at h1
+      exact norm_eq_zero.mp (le_antisymm h1 (norm_nonneg _))
+    have hκ : 0 < Nat.ceil g := Nat.ceil_pos.mpr hg
+    refine ⟨Nat.ceil g, Nat.le_ceil g, ?_, ?_⟩
+    · have h2 : ((Nat.ceil g : ℕ) : ℝ) < g + 1 := Nat.ceil_lt_add_one hg.le
+      have h3 : (1:ℝ) ≤ M := le_trans (by exact_mod_cast hN) hNM
+      linarith
+    · have hsum : (∑ i, z i ^ Nat.ceil g) = 0 := by
+        apply Finset.sum_eq_zero
+        intro i _
+        rw [hzero i]
+        exact zero_pow hκ.ne'
+      rw [hsum, norm_zero, hR, zero_pow hκ.ne', mul_zero]
+  · have hRpos : 0 < ‖z ⟨0, hN⟩‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hR)
+    have hNR : (0:ℝ) < (N:ℝ) := by exact_mod_cast hN
+    set s : ℕ := Nat.ceil g with hsdef
+    have hs : 0 < s := Nat.ceil_pos.mpr hg
+    have hsR : (0:ℝ) < (s:ℝ) := by exact_mod_cast hs
+    set w : Fin N → ℂ := fun i => z i / ((‖z ⟨0, hN⟩‖ : ℝ) : ℂ) with hwdef
+    have hwz : ∀ i, ‖w i‖ ≤ 1 := by
+      intro i
+      have h1 : ‖z i‖ ≤ ‖z ⟨0, hN⟩‖ := hz (Fin.zero_le i)
+      rw [hwdef]
+      simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hRpos]
+      rw [div_le_one hRpos]
+      exact h1
+    have hw1 : ∃ i, ‖w i‖ = 1 := by
+      refine ⟨⟨0, hN⟩, ?_⟩
+      rw [hwdef]
+      simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hRpos]
+      exact div_self hRpos.ne'
+    have hρ : 0 < (s:ℝ) / ((s:ℝ) + (N:ℝ)) := by positivity
+    have hδ : 0 < (N:ℝ) / ((s:ℝ) + (N:ℝ)) := by positivity
+    have hρδ : (s:ℝ) / ((s:ℝ) + (N:ℝ)) + (N:ℝ) / ((s:ℝ) + (N:ℝ)) ≤ 1 := by
+      rw [← add_div, div_le_one (by positivity)]
+    obtain ⟨j, hj⟩ := turan_shift_core hN w hwz hw1 hρ hδ hρδ (s - 1)
+    have hexp : s - 1 + 1 + j.val = s + j.val := by omega
+    rw [hexp] at hj
+    refine ⟨s + j.val, ?_, ?_, ?_⟩
+    · have h1 := Nat.le_ceil g
+      have h2 : ((s:ℕ):ℝ) ≤ ((s + j.val : ℕ) : ℝ) := by
+        exact_mod_cast Nat.le_add_right s j.val
+      linarith
+    · have h2g : (s:ℝ) - 1 ≤ g := by
+        have h := Nat.ceil_lt_add_one (a := g) hg.le
+        have h3 : (s:ℝ) < g + 1 := by rw [hsdef]; exact_mod_cast h
+        linarith
+      have h3j : ((j.val : ℕ) : ℝ) ≤ (N:ℝ) - 1 := by
+        have h4 : j.val < N := j.isLt
+        have h5 : (j.val : ℝ) + 1 ≤ (N:ℝ) := by exact_mod_cast Nat.succ_le_of_lt h4
+        linarith
+      have h4 : ((s + j.val : ℕ) : ℝ) = (s:ℝ) + (j.val : ℝ) := by push_cast; try ring
+      rw [h4]
+      linarith
+    · have hsum : (∑ i, w i ^ (s + j.val))
+          = (∑ i, z i ^ (s + j.val)) / ((‖z ⟨0, hN⟩‖ : ℝ) : ℂ) ^ (s + j.val) := by
+        rw [hwdef]
+        simp only [div_pow]
+        rw [Finset.sum_div]
+      have hnorm : ‖∑ i, w i ^ (s + j.val)‖
+          = ‖∑ i, z i ^ (s + j.val)‖ / ‖z ⟨0, hN⟩‖ ^ (s + j.val) := by
+        rw [hsum, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hRpos]
+      rw [hnorm] at hj
+      have hRk : 0 < ‖z ⟨0, hN⟩‖ ^ (s + j.val) := pow_pos hRpos _
+      have harith := arith_main hN hg hNM
+      have harith' : (M / (23 * (g + M))) ^ M
+          ≤ ((s:ℝ) / ((s:ℝ) + (N:ℝ))) ^ (s - 1)
+              * (((N:ℝ) / ((s:ℝ) + (N:ℝ))) ^ N) / 2 ^ (3 * N - 1) := by
+        refine harith.trans (le_of_eq ?_)
+        ring
+      have h2 : ((s:ℝ) / ((s:ℝ) + (N:ℝ))) ^ (s - 1)
+          * (((N:ℝ) / ((s:ℝ) + (N:ℝ))) ^ N) / 2 ^ (3 * N - 1) * ‖z ⟨0, hN⟩‖ ^ (s + j.val)
+          ≤ ‖∑ i, z i ^ (s + j.val)‖ := by
+        have h5 := (le_div_iff₀ hRk).mp hj
+        linarith
+      calc (M / (23 * (g + M))) ^ M * ‖z ⟨0, hN⟩‖ ^ (s + j.val)
+          ≤ ((s:ℝ) / ((s:ℝ) + (N:ℝ))) ^ (s - 1)
+              * (((N:ℝ) / ((s:ℝ) + (N:ℝ))) ^ N) / 2 ^ (3 * N - 1) * ‖z ⟨0, hN⟩‖ ^ (s + j.val) := by
+            apply mul_le_mul_of_nonneg_right harith' (by positivity)
+        _ ≤ ‖∑ i, z i ^ (s + j.val)‖ := h2
+
 
 /-- Knapowski 1962 page 175, display (6.1): the parameter choice
 `g = c₁₂ λ'`, `M = c₉ λ'` in (1.6) gives the base `c₉ / (23 c₁₃)` with
