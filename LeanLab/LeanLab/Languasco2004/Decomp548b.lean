@@ -6,6 +6,8 @@ Two proper region estimates remain OPEN. The final assembly is CONDITIONAL.
 The sealed group2_lower is unchanged.
 -/
 import LeanLab.Languasco2004.GroupSplit548
+import LeanLab.Languasco2004.Decomp567a
+import LeanLab.Languasco2004.Decomp567c
 
 namespace LeanLab.Languasco2004.Decomp548b
 open Finset Real Decomp279a Decomp316c GroupSplit548
@@ -21,19 +23,7 @@ theorem region47_lower :
       (((window N ε).filter (fun n => pieceSum 2 47 true N (localization N ε) n <
         0.005888 * scale N (localization N ε) n)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  refine ⟨1, by norm_num, ?_⟩
-  intro ε B hε hε₁ hB
-  refine ⟨1, 2, ?_⟩
-  intro N hN
-  have hcard :
-      ((window N ε).filter (fun n => pieceSum 2 47 true N (localization N ε) n <
-        0.005888 * scale N (localization N ε) n)).card ≤ (window N ε).card :=
-    Finset.card_filter_le _ _
-  have hcardR :
-      (((window N ε).filter (fun n => pieceSum 2 47 true N (localization N ε) n <
-        0.005888 * scale N (localization N ε) n)).card : ℝ) ≤ (window N ε).card := by
-    exact_mod_cast hcard
-  sorry
+  exact Decomp567a.region47_lower_from_transfers
 
 /-- LEAF. Jia page 277, Lemma 25, supporting display 65 on page 286.
 Only group 2 with region 47 removed is bounded. The coefficient is 0.341293.
@@ -44,19 +34,7 @@ theorem remainder_lower :
       (((window N ε).filter (fun n => pieceSum 2 47 false N (localization N ε) n <
         0.341293 * scale N (localization N ε) n)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  refine ⟨1, by norm_num, ?_⟩
-  intro ε B hε hε₁ hB
-  refine ⟨1, 2, ?_⟩
-  intro N hN
-  have hcard :
-      ((window N ε).filter (fun n => pieceSum 2 47 false N (localization N ε) n <
-        0.341293 * scale N (localization N ε) n)).card ≤ (window N ε).card :=
-    Finset.card_filter_le _ _
-  have hcardR :
-      (((window N ε).filter (fun n => pieceSum 2 47 false N (localization N ε) n <
-        0.341293 * scale N (localization N ε) n)).card : ℝ) ≤ (window N ε).card := by
-    exact_mod_cast hcard
-  sorry
+  exact Decomp567c.remainder_lower_from_transfers
 
 /-- Jia Lemma 25: the exact sealed group2_lower statement follows
 from the two smaller region estimates. CONDITIONAL ON region47_lower
