@@ -21,7 +21,11 @@ set_option Elab.async false
 520499998 has a prime small complement in the banded list. One kernel window
 of width 500000, strictly inside the target range. -/
 theorem leaf_window1040 : ∀ x : ℕ, 520000000 ≤ x → x ≤ 520499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 520000000) (x1 := 520499998) (lo := 520000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF. Step two of the split: every even offset from 520500000 through
 520999998 has a prime small complement in the banded list. One kernel window
