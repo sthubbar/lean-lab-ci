@@ -29,6 +29,15 @@ theorem verified_rh_low (z : ℂ)
     z.re = 1 / 2 := by
   sorry
 
+/-- Proved helper: on the critical line `2 * (1 / z).re = 1 / (1 / 4 + z.im ^ 2)`.
+This is the critical-line form of Ramare 2013 page 118, Lemma 4.3. -/
+theorem two_re_inv_of_re_half (z : ℂ) (h : z.re = 1 / 2) :
+    2 * (1 / z).re = 1 / (1 / 4 + z.im ^ 2) := by
+  rw [one_div, Complex.inv_re, Complex.normSq_apply, h]
+  have hp : (0 : ℝ) < 1 / 4 + z.im ^ 2 := by positivity
+  field_simp
+  ring
+
 /-- LEAF: Ramare 2013 page 118 Lemma 4.3 on the critical line: the sum over all
 nontrivial zeros of 1/(rho (1 - rho)) equals 2 + gamma - log 4 pi, about 0.046191,
 with positive terms, which on the critical line are 1/(1/4 + gamma ^ 2); hence every
@@ -42,6 +51,16 @@ theorem critical_line_mass (s : Finset ℂ)
     Finset.sum_nonneg fun z hz => critical_line_summand_nonneg z
   have hglobal : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) /
       (1 / 4 + z.im ^ 2)) ≤ 0.0462 := by
+    -- Ramare 2013 page 118, Lemma 4.3: rewrite each critical-line summand as
+    -- `ord * (2 * (1 / z).re)` and bound the finite subsum by the global zero sum
+    -- `∑_ρ ord(ρ) * (2 * (1/ρ).re) = 2 + γ - log 4π < 0.0462`.
+    have heq : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) /
+        (1 / 4 + z.im ^ 2)) =
+        ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (2 * (1 / z).re) := by
+      apply Finset.sum_congr rfl
+      intro z hz
+      rw [two_re_inv_of_re_half z (hs z hz).2, div_eq_mul_one_div]
+    rw [heq]
     sorry
   exact hglobal
 
