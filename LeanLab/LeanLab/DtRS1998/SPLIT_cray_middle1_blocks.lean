@@ -5,6 +5,7 @@ Each quarter carries its own prime list, and the four lists are concatenated.
 Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Decomp270e
+import LeanLab.DtRS1998.Task303Middle1Block
 
 namespace LeanLab.DtRS1998.Decomp270e
 
@@ -16,7 +17,7 @@ conjecture, computationally verified up to 4*10^18 but not available in Mathlib.
 Binary Goldbach is open; this helper is the missing computational certificate. -/
 private theorem finite_goldbach_2e13_to_4e13 (N : ℕ) (hlo : 2 * 10 ^ 13 ≤ N) (hhi : N ≤ 4 * 10 ^ 13)
     (he : Even N) : ∃ p : ℕ, p.Prime ∧ p ≤ N ∧ (N - p).Prime := by
-  sorry
+  exact Task303.Middle1.certificate
 
 /-- LEAF. Step one of the proof: the first quarter of the offsets.
 
