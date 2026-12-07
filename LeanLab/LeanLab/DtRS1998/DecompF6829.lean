@@ -16,7 +16,27 @@ set_option Elab.async false
 /-- LEAF: covers the first quarter of chunk 90, even offsets 900000000 through 902499998.
 This is 5 kernel-checked windows of 500000 each. -/
 theorem cover_chunk90_leaf0 : ∀ x : ℕ, 900000000 ≤ x → x ≤ 902499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 1800 ≤ k := by omega
+  have h2 : k ≤ 1804 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 900000000) (x1 := 900499998) (lo := 900000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 900500000) (x1 := 900999998) (lo := 900500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 901000000) (x1 := 901499998) (lo := 901000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 901500000) (x1 := 901999998) (lo := 901500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 902000000) (x1 := 902499998) (lo := 902000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: covers the second quarter of chunk 90, even offsets 902500000 through 904999998.
 This is 5 kernel-checked windows of 500000 each. -/
