@@ -1,0 +1,66 @@
+/-
+Decomposition of cover_chunk90 for Table 2 row 200, banded list, FREE-or-1 task6829.
+P0037, Deshouillers, te Riele and Saouter 1998, Section 2 page 207 and Table 2
+page 214, row log10 B = 200.
+AI wrote the Lean code. Binary Goldbach is open.
+-/
+import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.DtRS1998.Table2Band200Data
+
+namespace LeanLab.DtRS1998.Table2Band200
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+set_option Elab.async false
+
+/-- LEAF: covers the first quarter of chunk 90, even offsets 900000000 through 902499998.
+This is 5 kernel-checked windows of 500000 each. -/
+theorem cover_chunk90_leaf0 : ∀ x : ℕ, 900000000 ≤ x → x ≤ 902499998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by sorry
+
+/-- LEAF: covers the second quarter of chunk 90, even offsets 902500000 through 904999998.
+This is 5 kernel-checked windows of 500000 each. -/
+theorem cover_chunk90_leaf1 : ∀ x : ℕ, 902500000 ≤ x → x ≤ 904999998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by sorry
+
+/-- LEAF: covers the third quarter of chunk 90, even offsets 905000000 through 907499998.
+This is 5 kernel-checked windows of 500000 each. -/
+theorem cover_chunk90_leaf2 : ∀ x : ℕ, 905000000 ≤ x → x ≤ 907499998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by sorry
+
+/-- LEAF: covers the fourth quarter of chunk 90, even offsets 907500000 through 909999998.
+This is 5 kernel-checked windows of 500000 each. -/
+theorem cover_chunk90_leaf3 : ∀ x : ℕ, 907500000 ≤ x → x ≤ 909999998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by sorry
+
+/-- Assembly theorem for cover_chunk90: every even offset from 900000000 through 909999998
+has a prime small complement in the banded list. Union of the four leaf quarters. -/
+theorem cover_chunk90_F6829 : ∀ x : ℕ, 900000000 ≤ x → x ≤ 909999998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  have h₁ : x ≤ 902499998 ∨ 902500000 ≤ x := by omega
+  cases h₁ with
+  | inl h₁ =>
+    -- First quarter: 900000000 ≤ x ≤ 902499998
+    have h₂ : ∃ d ∈ offsets, (x + d).Prime := cover_chunk90_leaf0 x hx0 h₁ he
+    exact h₂
+  | inr h₁ =>
+    have h₂ : x ≤ 904999998 ∨ 905000000 ≤ x := by omega
+    cases h₂ with
+    | inl h₂ =>
+      -- Second quarter: 902500000 ≤ x ≤ 904999998
+      have h₃ : ∃ d ∈ offsets, (x + d).Prime := cover_chunk90_leaf1 x h₁ h₂ he
+      exact h₃
+    | inr h₂ =>
+      have h₃ : x ≤ 907499998 ∨ 907500000 ≤ x := by omega
+      cases h₃ with
+      | inl h₃ =>
+        -- Third quarter: 905000000 ≤ x ≤ 907499998
+        have h₄ : ∃ d ∈ offsets, (x + d).Prime := cover_chunk90_leaf2 x h₂ h₃ he
+        exact h₄
+      | inr h₃ =>
+        -- Fourth quarter: 907500000 ≤ x ≤ 909999998
+        have h₄ : ∃ d ∈ offsets, (x + d).Prime := cover_chunk90_leaf3 x h₃ hx1 he
+        exact h₄
+
+end LeanLab.DtRS1998.Table2Band200

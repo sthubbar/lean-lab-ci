@@ -265,3 +265,4 @@ theorem cases_vacuity : ∃ (n : ℕ) (R T : ℕ → ℝ), (∀ i, 0 ≤ R i) �
   · left; intro i; simp only [hd]; split_ifs <;> norm_num
 
 end LeanLab.Zhao2025.U6837
+

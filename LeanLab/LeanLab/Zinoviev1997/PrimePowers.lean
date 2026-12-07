@@ -193,3 +193,4 @@ theorem T3_le {N : ℕ} (hN : 0 < N) (hT : ¬ IsTernarySum N) (M : ℕ) :
   nlinarith
 
 end LeanLab.Zinoviev1997
+
