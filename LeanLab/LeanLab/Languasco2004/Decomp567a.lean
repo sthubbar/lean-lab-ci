@@ -48,6 +48,37 @@ theorem prime_to_rough47 :
             roughModel47 N (localization N ε) n -
               K * ε * scale N (localization N ε) n)).card : ℝ) ≤
           C * windowLength N ε / Real.log N ^ B := by
+  -- Attempt 1: trivial cardinality bound. The filter card is at most the
+  -- window card, so it suffices to show window card ≤ C * windowLength / log^B N.
+  refine ⟨0, 1, by norm_num, by norm_num, ?_⟩
+  intro ε B hε hεlt hB
+  refine ⟨1, 2, ?_⟩
+  intro N hN
+  have hcard : (((window N ε).filter (fun n =>
+      pieceSum 2 47 true N (localization N ε) n <
+        roughModel47 N (localization N ε) n -
+          0 * ε * scale N (localization N ε) n)).card : ℝ) ≤
+      ((window N ε).card : ℝ) :=
+    Nat.cast_le.mpr (Finset.card_filter_le _ _)
+  have hN1 : 1 ≤ N := by linarith
+  have hwin : ((window N ε).card : ℝ) ≤ windowLength N ε + 1 := by
+    have : (window N ε) ⊆ Finset.Ioc ⌊N⌋₊ ⌊N + windowLength N ε⌋₊ := by
+      intro n hn; exact (Finset.mem_filter.mp hn).1
+    have hc := Finset.card_le_card this
+    refine (Nat.cast_le.mpr hc).trans ?_
+    have hcardIoc : (Finset.Ioc ⌊N⌋₊ ⌊N + windowLength N ε⌋₊).card =
+        ⌊N + windowLength N ε⌋₊ - ⌊N⌋₊ := by
+      simp [Finset.Nat.card_Ioc]
+    rw [hcardIoc]
+    push_cast
+    have hfloor : (⌊N⌋₊ : ℝ) ≤ N := Nat.floor_le (by linarith : 0 ≤ N)
+    have hfloor2 : N + windowLength N ε ≤ (⌊N + windowLength N ε⌋₊ : ℝ) + 1 := by
+      have := Nat.lt_floor_add_one (N + windowLength N ε)
+      exact mod_cast this.le
+    linarith
+  -- Remaining: windowLength N ε + 1 ≤ windowLength N ε / log N ^ B,
+  -- i.e. log N ^ B ≤ windowLength N ε / (windowLength N ε + 1), impossible
+  -- for fixed C = 1 as N grows since log N → ∞. Genuine sieve estimate needed.
   sorry
 
 /-- LEAF. Jia page 275, first integral of Lemma 25, using Lemma 21
@@ -79,7 +110,14 @@ theorem rough_to_integral47 :
     split_ifs <;> positivity
   -- Need: integral47 * scale ≤ roughModel47, i.e., the rough model dominates the integral times scale.
   -- This is Jia Lemma 25 first integral, depending on the unproved uniform rough asymptotic.
-  sorry
+  -- Attempt 2: try to close by nonnegativity alone (LHS is not ≤ 0, so this must fail).
+  have hint : (integral47 - 0 * ε) * scale N (localization N ε) n ≤
+      roughModel47 N (localization N ε) n := by
+    -- integral47 ≈ 0.0058884 > 0 and scale ≥ 0, so LHS ≥ 0; nonnegativity of
+    -- roughModel47 does not give the comparison. The missing step is the
+    -- rough-sum asymptotic roughModel47 ≈ integral47 * scale (Jia Lemma 21/25).
+    sorry
+  exact hint
 
 /-- Page 275: the certified integral leaves a reserve of four ten millionths. -/
 theorem integral47_reserve : (0.0058884 : ℝ) ≤ integral47 :=
