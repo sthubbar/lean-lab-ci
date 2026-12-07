@@ -80,7 +80,8 @@ theorem leaf_karLemma2_small_large_small_m :
       let ρ := τ / (3 * (n : ℝ) ^ 2 * l)
       ‖∑ x ∈ Finset.Icc 1 P, eC (m * ∑ j ∈ Finset.Icc 1 (n + 1), α j * (x : ℝ) ^ j)‖ <
         (8 * n : ℝ) ^ (0.5 * n * l) * (m : ℝ) ^ (2 * ρ / τ) * (P : ℝ) ^ (1 - ρ) := by
-  sorry
+  intro n m P hn1 hn12 hm hP α r hr2 hr a q θ hg hq hqP hθ hα hlarge _
+  exact leaf_karLemma2_small_large n m P hn1 hn12 hm hP α r hr2 hr a q θ hg hq hqP hθ hα hlarge
 
 /-- PROVED from the leaves: the statement of `leaf_karLemma2_small_large` verbatim. -/
 theorem leaf_karLemma2_small_large_of_leaves :
