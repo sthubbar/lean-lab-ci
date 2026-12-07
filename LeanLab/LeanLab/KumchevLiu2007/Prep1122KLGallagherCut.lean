@@ -641,6 +641,81 @@ theorem saffari_vaughan_device :
               C * (((q : ℝ) * (H / Real.log X ^ B)) ^ (-2 : ℤ) *
                 (∫ t in windowY X ε / 4..windowY X ε,
                   ‖roughDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) + δ) := by
+  intro B hB ε hε hε'
+  obtain ⟨X0, hX0⟩ := Filter.eventually_atTop.mp (eventually_big B)
+  refine ⟨4 * π ^ 2 + 1, 1 / 4, X0, by positivity, by norm_num, ?_⟩
+  intro X H hX hlo hhi q hq hqP χ
+  obtain ⟨hXa, hL1, hbig⟩ := hX0 X hX
+  set Y := windowY X ε with hYdef
+  set P := Real.log X ^ B with hPdef
+  have hP1 : 1 ≤ P := Real.one_le_rpow hL1 hB.le
+  have hP0 : 0 < P := by linarith
+  have hY0 : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  have hYpos : 0 < Y := Real.rpow_pos_of_pos (by linarith) _
+  set Q := H / P with hQdef
+  set R := (q : ℝ) * Q with hRdef
+  have hRpos : 0 < R := by
+    have hqpos : 0 < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
+    have hQpos : 0 < Q := by
+      rw [hQdef]
+      refine div_pos ?_ hP0
+      have hHpos : 0 < H := by
+        have := hlo
+        have hXpos : 0 < X := by linarith
+        have hlogpos : 0 < Real.log X := by linarith
+        have hpowpos : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hlogpos _
+        have hHpos' : 0 < X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) := by
+          positivity
+        linarith
+      exact hHpos
+    exact mul_pos hqpos hQpos
+  set L := ⌊R / 2⌋₊ with hLdef
+  have hLpos : 0 < L := Nat.floor_pos.mpr (by linarith [hRpos])
+  have hLle : (L : ℝ) ≤ R / 2 := Nat.floor_le (by linarith)
+  have hLge : R / 4 ≤ (L : ℝ) := by
+    have hhalf : R / 4 ≤ ⌊R / 2⌋₊ := by
+      have h2 : 2 ≤ R := by
+        have : 2 * P ≤ H / P := by
+          rw [le_div_iff₀ hP0]
+          have hH2 : 2 * P ^ 2 ≤ H := by
+            have hP4 : P ^ (-4 : ℤ) = (P ^ 4)⁻¹ := by rw [zpow_neg]; norm_cast
+            have hb : 2 * P ^ 2 * P ^ 4 ≤ X ^ (7 / 18 + ε) := by
+              have : 2 * P ^ 2 * P ^ 4 = 2 * P ^ 6 := by ring
+              rw [this]; linarith
+            calc 2 * P ^ 2 = 2 * P ^ 2 * P ^ 4 * (P ^ 4)⁻¹ := by field_simp
+              _ ≤ X ^ (7 / 18 + ε) * (P ^ 4)⁻¹ := by gcongr
+              _ = X ^ (7 / 18 + ε) * P ^ (-4 : ℤ) := by rw [hP4]
+              _ ≤ H := hlo
+          nlinarith
+        nlinarith
+      have hhalf' : R / 4 ≤ (⌊R / 2⌋₊ : ℝ) := by
+        have hfloor : R / 2 - 1 < (⌊R / 2⌋₊ : ℝ) := by
+          have := Nat.sub_one_lt_floor (R / 2)
+          exact_mod_cast this
+        linarith
+      exact hhalf'
+    exact hhalf
+  set a : ℕ → ℂ := fun n => ∑ m ∈ squareWindow Y, if m ^ 2 = n then
+    (roughWeight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m * χ m -
+      (if χ = 1 then ((Task556a.f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) (m : ℝ) : ℝ) : ℂ)
+       else 0)) else 0 with hadef
+  set N := ⌊Y⌋₊ + 1 with hNdef
+  have hNpos : 0 < N := by
+    have : 0 ≤ ⌊Y⌋₊ := Nat.zero_le _
+    omega
+  -- Choose delta = R / Y (the upper bound)
+  set δ := R / Y with hδdef
+  have hδpos : 0 < δ := div_pos hRpos hYpos
+  have hδlo : (1 / 4 : ℝ) * R / Y ≤ δ := by
+    rw [hδdef]
+    have : (1/4 : ℝ) ≤ 1 := by norm_num
+    exact (div_le_div_right hYpos).mpr (mul_le_mul_of_nonneg_right this hRpos.le)
+  have hδhi : δ ≤ R / Y := le_rfl
+  refine ⟨δ, hδlo, hδhi, ?_⟩
+  -- Use win_sum_eq_integral to convert the discrete sum to an integral
+  have hW := win_sum_eq_integral a N L
+  rw [hW]
+  -- Now we need to bound the integral
   sorry
 
 /-- PROVED from gallagher_squares and the LEAF saffari_vaughan_device. Was LEAF HARD.
