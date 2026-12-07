@@ -2072,6 +2072,530 @@ theorem theorem6_of_leaves306 : LeanLab.ChenExplicit.Theorem6Stmt := by
 #print axioms leaf306_lemma11
 #print axioms theorem6_of_leaves306
 
+/-! Task781 checks of the stated Rosser comparison. AI wrote the Lean code. -/
+
+/-- The printed geometric tail in BJS Lemma 14 diverges at both cutoffs used for
+the row with reciprocal epsilon 100000. Pages 15 to 16, displays 43 and 44. -/
+theorem bjs_printed_tail_diverges781 (ε γ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 100000)
+    (hγ0 : 1 ≤ γ) (hγ : γ ≤ 1.23) (k : ℕ) (hk0 : 2 ≤ k) (hk : k ≤ 502) :
+    let κ : ℝ := 0.9607
+    let b := κ + (γ + κ) * ε
+    let J := b + 8 * exp 1 / 6 * (κ / b) ^ (k - 2) +
+      2 * (2 + ε) / 3 * (κ ^ (k - 1) / b ^ (k - 2))
+    5.7 < J ∧ ¬ Summable (fun n : ℕ => J ^ (2 * n + 1)) := by
+  let κ : ℝ := 0.9607
+  let b := κ + (γ + κ) * ε
+  let J := b + 8 * exp 1 / 6 * (κ / b) ^ (k - 2) +
+    2 * (2 + ε) / 3 * (κ ^ (k - 1) / b ^ (k - 2))
+  change 5.7 < J ∧ ¬ Summable (fun n : ℕ => J ^ (2 * n + 1))
+  have hb0 : κ ≤ b := by
+    dsimp [b, κ]
+    linarith [mul_nonneg (show 0 ≤ γ + 0.9607 by linarith) hε0]
+  have hb : 0 < b := lt_of_lt_of_le (by norm_num [κ]) hb0
+  have hb1 : b ≤ 0.960722 := by
+    have hprod : (γ + κ) * ε ≤ (1.23 + κ) * (1 / 100000) :=
+      mul_le_mul (by linarith) hε hε0 (by norm_num [κ])
+    dsimp [b, κ] at hprod ⊢
+    linarith
+  have hr : (0.99997 : ℝ) ≤ κ / b := by
+    rw [le_div_iff₀ hb]
+    norm_num [κ]
+    linarith
+  have hm : ((k - 2 : ℕ) : ℝ) ≤ 500 := by exact_mod_cast (show k - 2 ≤ 500 by omega)
+  have hrpow : (0.985 : ℝ) ≤ (κ / b) ^ (k - 2) := by
+    have hBernoulli := one_add_mul_le_pow (show (-2 : ℝ) ≤ -0.00003 by norm_num) (k - 2)
+    have hbase : (1 : ℝ) + -0.00003 = 0.99997 := by norm_num
+    rw [hbase] at hBernoulli
+    exact (show 0.985 ≤ 1 + ((k - 2 : ℕ) : ℝ) * (-0.00003) by linarith).trans
+      (hBernoulli.trans (pow_le_pow_left₀ (by norm_num) hr _))
+  have hterm : κ ^ (k - 1) / b ^ (k - 2) = κ * (κ / b) ^ (k - 2) := by
+    rw [show k - 1 = (k - 2) + 1 by omega, pow_succ, div_pow, mul_comm (κ ^ (k - 2)), mul_div_assoc]
+  have hexp : (2.7 : ℝ) < exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+  have ht1 : (8 * 2.7 / 6 : ℝ) * 0.985 ≤ 8 * exp 1 / 6 * (κ / b) ^ (k - 2) :=
+    mul_le_mul (by linarith) hrpow (by norm_num) (by positivity)
+  have ht2 : (4 / 3 : ℝ) * (κ * 0.985) ≤ 2 * (2 + ε) / 3 * (κ * (κ / b) ^ (k - 2)) :=
+    mul_le_mul (by linarith) (mul_le_mul_of_nonneg_left hrpow (by norm_num [κ]))
+      (by norm_num [κ]) (by linarith)
+  have hJ : 5.7 < J := by
+    dsimp only [J]
+    rw [hterm]
+    dsimp [κ] at ht2 hb0
+    linarith
+  refine ⟨hJ, fun hs => ?_⟩
+  have hs' := hs.of_nonneg_of_le (g := fun _ => (1 : ℝ)) (fun _ => zero_le_one)
+    (fun n => one_le_pow₀ (by linarith : 1 ≤ J))
+  have hgeom : Summable (fun n : ℕ => (1 : ℝ) ^ n) := by simpa only [one_pow] using hs'
+  simpa using summable_geometric_iff_norm_lt_one.mp hgeom
+
+/-- A cutoff dilation leaves the stopped sums of BJS display 28 unchanged and
+absorbs the dimension constant of display 29 into `log z`. Pages 10 to 11. -/
+theorem rosser_dilate_cutoff781
+    (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime) (z : ℝ) (hz : 2 ≤ z)
+    (g : ArithmeticFunction ℝ) (K : ℝ) (hK : 1 ≤ K)
+    (hdimension : ∀ u : ℝ, 1 < u → u < z →
+      ∏ p ∈ (LeanLab.ChenExplicit.primesBelowIn P z).filter (fun p : ℕ => u ≤ (p : ℝ)),
+        (1 - g p)⁻¹ ≤ K * (log z / log u)) :
+    let P' := P ∩ {p : ℕ | (p : ℝ) < z}
+    let z' := z ^ K
+    z ≤ z' ∧ log z' = K * log z ∧
+    LeanLab.ChenExplicit.primesBelowIn P' z' = LeanLab.ChenExplicit.primesBelowIn P z ∧
+    (∀ D n, rosserT306 P' g z' D n = rosserT306 P g z D n) ∧
+    (∀ u : ℝ, 1 < u → u < z' →
+      ∏ p ∈ (LeanLab.ChenExplicit.primesBelowIn P' z').filter (fun p : ℕ => u ≤ (p : ℝ)),
+        (1 - g p)⁻¹ ≤ log z' / log u) := by
+  classical
+  let P' := P ∩ {p : ℕ | (p : ℝ) < z}
+  let z' := z ^ K
+  change z ≤ z' ∧ log z' = K * log z ∧ _
+  have hzz : z ≤ z' :=
+    (Real.rpow_one z).symm.trans_le (Real.rpow_le_rpow_of_exponent_le (by linarith) hK)
+  have hlog : log z' = K * log z := Real.log_rpow (by linarith) K
+  have hcut (w : ℝ) :
+      LeanLab.ChenExplicit.primesBelowIn P' w = LeanLab.ChenExplicit.primesBelowIn P (min w z) := by
+    ext p
+    simp only [LeanLab.ChenExplicit.primesBelowIn, Finset.mem_filter, Finset.mem_range,
+      Nat.lt_ceil, P', Set.mem_inter_iff, Set.mem_ofPred_eq, lt_min_iff]
+    tauto
+  have htop : LeanLab.ChenExplicit.primesBelowIn P' z' = LeanLab.ChenExplicit.primesBelowIn P z := by
+    rw [hcut, min_eq_right hzz]
+  refine ⟨hzz, hlog, htop, ?_, ?_⟩
+  · intro D n
+    unfold rosserT306
+    rw [htop]
+    refine Finset.sum_congr rfl fun d hd => ?_
+    rw [hcut, min_eq_left ?_]
+    have hdiv := Finset.mem_of_mem_filter d hd
+    by_cases hd1 : d = 1
+    · subst d
+      norm_num
+      linarith
+    have hd0 : d ≠ 0 := (Nat.pos_of_mem_divisors hdiv).ne'
+    exact (primeFactor_lt_of_dvd306 hP hdiv d.minFac (Nat.mem_primeFactors.mpr
+      ⟨Nat.minFac_prime hd1, Nat.minFac_dvd d, hd0⟩)).le
+  · intro u hu huz'
+    change _ ≤ log z' / log u
+    rw [htop]
+    rcases lt_or_ge u z with huz | hzu
+    · simpa only [hlog, mul_div_assoc] using hdimension u hu huz
+    · have hfail (p : ℕ) (hp : p ∈ LeanLab.ChenExplicit.primesBelowIn P z) :
+          ¬ u ≤ (p : ℝ) := not_le.mpr ((mem_primesBelowIn306 hP hp).2.trans_le hzu)
+      rw [Finset.filter_eq_empty_iff.mpr hfail, Finset.prod_empty, one_le_div (Real.log_pos hu)]
+      exact Real.log_le_log (by linarith) huz'.le
+
+/-- Above the first odd stopping threshold the only extra terms come from
+stopping at the first prime. BJS display 28 and the cutoff in display 39,
+pages 10 and 12. -/
+theorem rosser_odd_first_threshold781 (D : ℝ) (g : ℕ → ℝ) (S : Finset ℕ) :
+    let R := S.filter (fun p : ℕ => (p : ℝ) ^ 3 < D)
+    T_iu306 D g 1 1 S = T_iu306 D g 1 1 R +
+      (∏ p ∈ R, (1 - g p)) - ∏ p ∈ S, (1 - g p) := by
+  classical
+  dsimp only
+  induction S using Finset.induction_on_max with
+  | empty => simp
+  | insert p S hS ih =>
+    by_cases hp : (p : ℝ) ^ 3 < D
+    · have hall : ∀ q ∈ S, (q : ℝ) ^ 3 < D := by
+        intro q hq
+        have hqp : (q : ℝ) ≤ p := by exact_mod_cast (hS q hq).le
+        exact (pow_le_pow_left₀ (Nat.cast_nonneg _) hqp _).trans_lt hp
+      rw [Finset.filter_true_of_mem (fun q hq => by
+        rcases Finset.mem_insert.mp hq with rfl | hq
+        · exact hp
+        · exact hall q hq)]
+      ring
+    · have hpS : p ∉ S := fun h => lt_irrefl _ (hS p h)
+      rw [Finset.filter_insert, ite_eq_right_of_eq_false _ _ (eq_false hp),
+        T_insert_iu306 D g 1 1 p S hS, Finset.prod_insert hpS]
+      simp only [one_mul, Nat.one_mod, true_and, true_implies,
+        ite_eq_left_of_eq_true _ _ (eq_true (le_of_not_gt hp)),
+        ite_eq_right_of_eq_false _ _ (eq_false hp), mul_zero, add_zero]
+      rw [ih]
+      ring
+
+/-- The finite product in BJS display 29 is bounded by testing the supported
+points. Derived from the tail product in display 29, page 10. -/
+theorem rosser_dimension_of_support781 (S : Finset ℕ) (w : ℕ → ℝ) (z K : ℝ)
+    (hK : 1 ≤ K)
+    (hS : ∀ p ∈ S, 1 < (p : ℝ) ∧ (p : ℝ) < z)
+    (h : ∀ p ∈ S, (∏ q ∈ S.filter (fun q => p ≤ q), w q) * log p ≤ K * log z) :
+    ∀ u : ℝ, 1 < u → u < z →
+      ∏ q ∈ S.filter (fun q : ℕ => u ≤ (q : ℝ)), w q ≤ K * (log z / log u) := by
+  intro u hu huz
+  let T := S.filter (fun q : ℕ => u ≤ (q : ℝ))
+  have hlu := Real.log_pos hu
+  have hluz := Real.log_lt_log (by positivity : 0 < u) huz
+  change (∏ q ∈ T, w q) ≤ _
+  rcases T.eq_empty_or_nonempty with he | hn
+  · rw [he, Finset.prod_empty, ← mul_div_assoc, le_div_iff₀ hlu, one_mul]
+    calc
+      log u ≤ log z := hluz.le
+      _ ≤ K * log z := le_mul_of_one_le_left (hlu.le.trans hluz.le) hK
+  · let p := T.min' hn
+    have hp : p ∈ T := Finset.min'_mem T hn
+    have hpu := (Finset.mem_filter.mp hp).2
+    have hpS := (Finset.mem_filter.mp hp).1
+    have hT : T = S.filter (fun q => p ≤ q) := by
+      ext q
+      simp only [T, Finset.mem_filter]
+      refine ⟨fun hq => ⟨hq.1, Finset.min'_le T q (Finset.mem_filter.mpr hq)⟩, ?_⟩
+      exact fun hq => ⟨hq.1, hpu.trans (by exact_mod_cast hq.2)⟩
+    have hlp := Real.log_pos (hS p hpS).1
+    rw [hT, ← mul_div_assoc]
+    refine ((le_div_iff₀ hlp).mpr (h p hpS)).trans ?_
+    exact div_le_div_of_nonneg_left (mul_nonneg (zero_le_one.trans hK) (hlu.le.trans hluz.le)) hlu
+      (Real.log_le_log (by positivity) hpu)
+
+/-- Moving an inverse local factor to a larger point increases the tail products
+of BJS display 29 if the factor is at least one. Page 10. -/
+theorem rosser_tail_move_up781 (S : Finset ℕ) (a b : ℕ) (w : ℕ → ℝ)
+    (ha : a ∉ S) (hb : b ∉ S) (hab : a ≤ b) (heq : w a = w b)
+    (hb1 : 1 ≤ w b) (hw : ∀ p ∈ S, 0 ≤ w p) (u : ℝ) :
+    ∏ p ∈ (insert a S).filter (fun p : ℕ => u ≤ (p : ℝ)), w p ≤
+      ∏ p ∈ (insert b S).filter (fun p : ℕ => u ≤ (p : ℝ)), w p := by
+  rw [Finset.filter_insert, Finset.filter_insert]
+  have hab' : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab
+  by_cases hua : u ≤ (a : ℝ)
+  · rw [ite_eq_left hua, ite_eq_left (hua.trans hab'),
+      Finset.prod_insert (fun h => ha (Finset.mem_filter.mp h).1),
+      Finset.prod_insert (fun h => hb (Finset.mem_filter.mp h).1), heq]
+  · rw [ite_eq_right hua]
+    by_cases hub : u ≤ (b : ℝ)
+    · rw [ite_eq_left hub, Finset.prod_insert (fun h => hb (Finset.mem_filter.mp h).1)]
+      exact le_mul_of_one_le_left (Finset.prod_nonneg fun p hp => hw p (Finset.mem_filter.mp hp).1)
+        hb1
+    · rw [ite_eq_right hub]
+
+/-- Pointwise ordering of the dimension products does not order the odd
+stopped sums, even when both products satisfy display 29 with K equal to one.
+A finite comparison for BJS displays 28 and 29, pages 10 to 11. -/
+theorem rosser_odd_transport_failure781 :
+    let g : ℕ → ℝ := fun p => if p = 3 ∨ p = 17 then 3 / 5 else 1 / 10
+    let w : ℕ → ℝ := fun p => (1 - g p)⁻¹
+    let A : Finset ℕ := {3, 17, 19}
+    let B : Finset ℕ := {3, 17, 23}
+    (∀ p ∈ A ∪ B, p.Prime ∧ 0 ≤ g p ∧ g p < 1) ∧
+    (∏ p ∈ A, (1 - g p)) = (∏ p ∈ B, (1 - g p)) ∧
+    (∀ u : ℝ, 1 < u → u < 8192 →
+      (∏ p ∈ A.filter (fun p : ℕ => u ≤ (p : ℝ)), w p) ≤
+        ∏ p ∈ B.filter (fun p : ℕ => u ≤ (p : ℝ)), w p) ∧
+    (∀ u : ℝ, 1 < u → u < 8192 →
+      ∏ p ∈ B.filter (fun p : ℕ => u ≤ (p : ℝ)), w p ≤ log 8192 / log u) ∧
+    T_iu306 8192 g 1 1 B < T_iu306 8192 g 1 1 A := by
+  let g : ℕ → ℝ := fun p => if p = 3 ∨ p = 17 then 3 / 5 else 1 / 10
+  let w : ℕ → ℝ := fun p => (1 - g p)⁻¹
+  let A : Finset ℕ := {3, 17, 19}
+  let B : Finset ℕ := {3, 17, 23}
+  change (∀ p ∈ A ∪ B, p.Prime ∧ 0 ≤ g p ∧ g p < 1) ∧
+    (∏ p ∈ A, (1 - g p)) = (∏ p ∈ B, (1 - g p)) ∧ _ ∧ _ ∧
+    T_iu306 8192 g 1 1 B < T_iu306 8192 g 1 1 A
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro p hp
+    simp only [A, B, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with (rfl | rfl | rfl) | (rfl | rfl | rfl) <;> norm_num [g]
+  · norm_num [A, B, g, Finset.prod_insert]
+  · intro u _ _
+    have hA : A = insert 19 ({3, 17} : Finset ℕ) := by decide
+    have hB : B = insert 23 ({3, 17} : Finset ℕ) := by decide
+    change (∏ p ∈ A.filter (fun p : ℕ => u ≤ (p : ℝ)), w p) ≤
+      ∏ p ∈ B.filter (fun p : ℕ => u ≤ (p : ℝ)), w p
+    rw [hA, hB]
+    refine rosser_tail_move_up781 _ _ _ w (by decide) (by decide) (by decide)
+      (by norm_num [w, g]) (by norm_num [w, g]) ?_ u
+    intro p hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl <;> norm_num [w, g]
+  · intro u hu huz
+    rw [← one_mul (log 8192 / log u)]
+    refine rosser_dimension_of_support781 B w 8192 1 le_rfl ?_ ?_ u hu huz
+    · intro p hp
+      simp only [B, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl <;> norm_num
+    · intro p hp
+      have hlog2 : 0 < log 2 := log_pos (by norm_num)
+      have hlogz : log 8192 = 13 * log 2 := by
+        rw [show (8192 : ℝ) = 2 ^ (13 : ℕ) by norm_num, log_pow]
+        norm_num
+      simp only [B, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl
+      · have hlog : 5 * log 3 ≤ 8 * log 2 := by
+          rw [← show log ((3 : ℝ) ^ (5 : ℕ)) = 5 * log 3 by rw [log_pow]; norm_num,
+            ← show log ((2 : ℝ) ^ (8 : ℕ)) = 8 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by positivity) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+      · have hlog : 2 * log 17 ≤ 9 * log 2 := by
+          rw [← show log ((17 : ℝ) ^ (2 : ℕ)) = 2 * log 17 by rw [log_pow]; norm_num,
+            ← show log ((2 : ℝ) ^ (9 : ℕ)) = 9 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by positivity) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+      · have hlog : log 23 ≤ 5 * log 2 := by
+          rw [← show log ((2 : ℝ) ^ (5 : ℕ)) = 5 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by norm_num) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+  · have hSums : T_iu306 8192 g 1 1 {3, 17, 19} = 9 / 250 ∧
+      T_iu306 8192 g 1 1 {3, 17, 23} = 2 / 125 := by
+      let g : ℕ → ℝ := fun p => if p = 3 ∨ p = 17 then 3 / 5 else 1 / 10
+      change T_iu306 8192 g 1 1 {3, 17, 19} = 9 / 250 ∧
+        T_iu306 8192 g 1 1 {3, 17, 23} = 2 / 125
+      have e (c : ℝ) (j : ℕ) : T_iu306 8192 g c j ∅ = 0 := by
+        simp [T_iu306, Tc_iu306]
+      have h19 : ∀ p ∈ (insert 17 (insert 3 ∅) : Finset ℕ), p < 19 := by simp
+      have h23 : ∀ p ∈ (insert 17 (insert 3 ∅) : Finset ℕ), p < 23 := by simp
+      have h17 : ∀ p ∈ (insert 3 ∅ : Finset ℕ), p < 17 := by simp
+      have h3 : ∀ p ∈ (∅ : Finset ℕ), p < 3 := by simp
+      have r17 (c : ℝ) (j : ℕ) := T_insert_iu306 8192 g c j 17 _ h17
+      have r3 (c : ℝ) (j : ℕ) := T_insert_iu306 8192 g c j 3 _ h3
+      constructor
+      · rw [show ({3, 17, 19} : Finset ℕ) = insert 19 (insert 17 (insert 3 ∅)) by decide]
+        rw [T_insert_iu306 _ _ _ _ _ _ h19]
+        simp only [r17, r3, e]
+        norm_num [g, Finset.prod_insert]
+      · rw [show ({3, 17, 23} : Finset ℕ) = insert 23 (insert 17 (insert 3 ∅)) by decide]
+        rw [T_insert_iu306 _ _ _ _ _ _ h23]
+        simp only [r17, r3, e]
+        norm_num [g, Finset.prod_insert]
+    rcases hSums with ⟨hA, hB⟩
+    rw [hA, hB]
+    norm_num
+
+/-- Pointwise ordering of the dimension products does not order the even
+stopped sums, even when both products satisfy display 29 with K equal to one.
+A finite comparison for BJS displays 28 and 29, pages 10 to 11. -/
+theorem rosser_even_transport_failure781 :
+    let g : ℕ → ℝ := fun p => if p = 3 then 3 / 5 else if p = 17 then 1 / 2
+      else if p = 19 then 1 / 10 else 1 / 20
+    let w : ℕ → ℝ := fun p => (1 - g p)⁻¹
+    let A : Finset ℕ := {3, 17, 19, 157}
+    let B : Finset ℕ := {3, 17, 19, 163}
+    (∀ p ∈ A ∪ B, p.Prime ∧ 0 ≤ g p ∧ g p < 1) ∧
+    (∏ p ∈ A, (1 - g p)) = (∏ p ∈ B, (1 - g p)) ∧
+    (∀ u : ℝ, 1 < u → u < 1024 →
+      (∏ p ∈ A.filter (fun p : ℕ => u ≤ (p : ℝ)), w p) ≤
+        ∏ p ∈ B.filter (fun p : ℕ => u ≤ (p : ℝ)), w p) ∧
+    (∀ u : ℝ, 1 < u → u < 1024 →
+      ∏ p ∈ B.filter (fun p : ℕ => u ≤ (p : ℝ)), w p ≤ log 1024 / log u) ∧
+    T_iu306 1097440 g 1 0 B < T_iu306 1097440 g 1 0 A := by
+  let g : ℕ → ℝ := fun p => if p = 3 then 3 / 5 else if p = 17 then 1 / 2
+    else if p = 19 then 1 / 10 else 1 / 20
+  let w : ℕ → ℝ := fun p => (1 - g p)⁻¹
+  let A : Finset ℕ := {3, 17, 19, 157}
+  let B : Finset ℕ := {3, 17, 19, 163}
+  change (∀ p ∈ A ∪ B, p.Prime ∧ 0 ≤ g p ∧ g p < 1) ∧
+    (∏ p ∈ A, (1 - g p)) = (∏ p ∈ B, (1 - g p)) ∧ _ ∧ _ ∧
+    T_iu306 1097440 g 1 0 B < T_iu306 1097440 g 1 0 A
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro p hp
+    simp only [A, B, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with (rfl | rfl | rfl | rfl) | (rfl | rfl | rfl | rfl) <;> norm_num [g]
+  · norm_num [A, B, g, Finset.prod_insert]
+  · intro u _ _
+    have hA : A = insert 157 ({3, 17, 19} : Finset ℕ) := by decide
+    have hB : B = insert 163 ({3, 17, 19} : Finset ℕ) := by decide
+    change (∏ p ∈ A.filter (fun p : ℕ => u ≤ (p : ℝ)), w p) ≤
+      ∏ p ∈ B.filter (fun p : ℕ => u ≤ (p : ℝ)), w p
+    rw [hA, hB]
+    refine rosser_tail_move_up781 _ _ _ w (by decide) (by decide) (by decide)
+      (by norm_num [w, g]) (by norm_num [w, g]) ?_ u
+    intro p hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl <;> norm_num [w, g]
+  · intro u hu huz
+    rw [← one_mul (log 1024 / log u)]
+    refine rosser_dimension_of_support781 B w 1024 1 le_rfl ?_ ?_ u hu huz
+    · intro p hp
+      simp only [B, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl | rfl <;> norm_num
+    · intro p hp
+      have hlog2 : 0 < log 2 := log_pos (by norm_num)
+      have hlogz : log 1024 = 10 * log 2 := by
+        rw [show (1024 : ℝ) = 2 ^ (10 : ℕ) by norm_num, log_pow]
+        norm_num
+      simp only [B, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl | rfl
+      · have hlog : 5 * log 3 ≤ 8 * log 2 := by
+          rw [← show log ((3 : ℝ) ^ (5 : ℕ)) = 5 * log 3 by rw [log_pow]; norm_num,
+            ← show log ((2 : ℝ) ^ (8 : ℕ)) = 8 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by positivity) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+      · have hlog : 4 * log 17 ≤ 17 * log 2 := by
+          rw [← show log ((17 : ℝ) ^ (4 : ℕ)) = 4 * log 17 by rw [log_pow]; norm_num,
+            ← show log ((2 : ℝ) ^ (17 : ℕ)) = 17 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by positivity) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+      · have hlog : log 19 ≤ 5 * log 2 := by
+          rw [← show log ((2 : ℝ) ^ (5 : ℕ)) = 5 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by norm_num) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+      · have hlog : log 163 ≤ 8 * log 2 := by
+          rw [← show log ((2 : ℝ) ^ (8 : ℕ)) = 8 * log 2 by rw [log_pow]; norm_num]
+          exact log_le_log (by norm_num) (by norm_num)
+        norm_num [B, w, g, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert, hlogz]
+        linarith
+  · have hSums : T_iu306 1097440 g 1 0 {3, 17, 19, 157} = 3 / 2000 ∧
+      T_iu306 1097440 g 1 0 {3, 17, 19, 163} = 1 / 1000 := by
+      let g : ℕ → ℝ := fun p => if p = 3 then 3 / 5 else if p = 17 then 1 / 2
+        else if p = 19 then 1 / 10 else 1 / 20
+      change T_iu306 1097440 g 1 0 {3, 17, 19, 157} = 3 / 2000 ∧
+        T_iu306 1097440 g 1 0 {3, 17, 19, 163} = 1 / 1000
+      have e (c : ℝ) (j : ℕ) : T_iu306 1097440 g c j ∅ = 0 := by
+        simp [T_iu306, Tc_iu306]
+      have h157 : ∀ p ∈ (insert 19 (insert 17 (insert 3 ∅)) : Finset ℕ), p < 157 := by simp
+      have h163 : ∀ p ∈ (insert 19 (insert 17 (insert 3 ∅)) : Finset ℕ), p < 163 := by simp
+      have h19 : ∀ p ∈ (insert 17 (insert 3 ∅) : Finset ℕ), p < 19 := by simp
+      have h17 : ∀ p ∈ (insert 3 ∅ : Finset ℕ), p < 17 := by simp
+      have h3 : ∀ p ∈ (∅ : Finset ℕ), p < 3 := by simp
+      have r19 (c : ℝ) (j : ℕ) := T_insert_iu306 1097440 g c j 19 _ h19
+      have r17 (c : ℝ) (j : ℕ) := T_insert_iu306 1097440 g c j 17 _ h17
+      have r3 (c : ℝ) (j : ℕ) := T_insert_iu306 1097440 g c j 3 _ h3
+      constructor
+      · rw [show ({3, 17, 19, 157} : Finset ℕ) = insert 157 (insert 19 (insert 17 (insert 3 ∅))) by decide]
+        rw [T_insert_iu306 _ _ _ _ _ _ h157]
+        simp only [r19, r17, r3, e]
+        norm_num [g, Finset.prod_insert]
+      · rw [show ({3, 17, 19, 163} : Finset ℕ) = insert 163 (insert 19 (insert 17 (insert 3 ∅))) by decide]
+        rw [T_insert_iu306 _ _ _ _ _ _ h163]
+        simp only [r19, r17, r3, e]
+        norm_num [g, Finset.prod_insert]
+    rcases hSums with ⟨hA, hB⟩
+    rw [hA, hB]
+    norm_num
+
+/-- The full odd stopped sum is bounded at the first stopping threshold
+when at most two support points lie below it. Derived from BJS page 10
+displays 28 and 29 and page 12 display 39. -/
+theorem rosser_odd_two_below_threshold781
+    (D z K : ℝ) (hz : 2 ≤ z) (hD : z ≤ D) (hDz : D < z ^ 3)
+    (g : ℕ → ℝ) (S : Finset ℕ) (hg : ∀ p ∈ S, g p < 1)
+    (h29 : ∀ u : ℝ, 1 < u → u < z →
+      ∏ p ∈ S.filter (fun p : ℕ => u ≤ (p : ℝ)), (1 - g p)⁻¹ ≤ K * (log z / log u))
+    (hcard : (S.filter (fun p : ℕ => (p : ℝ) ^ 3 < D)).card ≤ 2) :
+    T_iu306 D g 1 1 S ≤
+      (∏ p ∈ S, (1 - g p)) * (3 * K / (log D / log z) - 1) := by
+  classical
+  let w := exp (log D / 3)
+  let R := S.filter (fun p : ℕ => (p : ℝ) ^ 3 < D)
+  let V := ∏ p ∈ S, (1 - g p)
+  have hlogD : 0 < log D := log_pos (by linarith)
+  have hlogz : 0 < log z := log_pos (by linarith)
+  have hw : 1 < w := one_lt_exp_iff.mpr (by positivity)
+  have hw3 : w ^ 3 = D := by
+    rw [show w = exp (log D / 3) by rfl, ← exp_nat_mul]
+    simp only [Nat.cast_ofNat]
+    rw [show (3 : ℝ) * (log D / 3) = log D by ring, exp_log (by linarith)]
+  have hwz : w < z := by
+    by_contra! hh
+    exact not_le.mpr hDz ((pow_le_pow_left₀ (by linarith) hh 3).trans_eq hw3)
+  have hR : R = S.filter (fun p : ℕ => (p : ℝ) < w) := by
+    apply filter_congr
+    intro p _
+    rw [← hw3, pow_lt_pow_iff_left₀ (Nat.cast_nonneg _) (by linarith) (by norm_num)]
+  have hzero : T_iu306 D g 1 1 R = 0 := by
+    unfold T_iu306
+    apply sum_eq_zero
+    intro A hA
+    rw [ite_eq_right]
+    intro hT
+    have hsub := mem_powerset.mp hA
+    have hle := (card_le_card hsub).trans hcard
+    have hodd := hT.1
+    have h1 : A.card = 1 := by omega
+    obtain ⟨m, hm, _, _⟩ := hT.2.1
+    have hsingle : A = {m} :=
+      (eq_of_subset_of_card_le (singleton_subset_iff.mpr hm) (by simp [h1])).symm
+    rw [hsingle, Tc_single_iu306] at hT
+    exact (not_le.mpr (mem_filter.mp (hsub hm)).2) (by simpa using hT.2)
+  let B := ∏ p ∈ S.filter (fun p : ℕ => w ≤ (p : ℝ)), (1 - g p)
+  have hB : 0 < B := prod_pos fun p hp => sub_pos.mpr (hg p (mem_filter.mp hp).1)
+  have hV : 0 ≤ V := prod_nonneg fun p hp => (sub_pos.mpr (hg p hp)).le
+  have hBV : B * ∏ p ∈ R, (1 - g p) = V := by
+    dsimp only [B, V]
+    rw [hR, ← prod_filter_mul_prod_filter_not S (fun p : ℕ => w ≤ (p : ℝ))]
+    congr 1
+    exact prod_congr (filter_congr fun _ _ => not_le.symm) (fun _ _ => rfl)
+  have hdim := h29 w hw hwz
+  rw [prod_inv_distrib] at hdim
+  change B⁻¹ ≤ K * (log z / log w) at hdim
+  have hratio : K * (log z / log w) = 3 * K / (log D / log z) := by
+    dsimp [w]
+    rw [log_exp]
+    field_simp
+  rw [hratio] at hdim
+  have heq : (∏ p ∈ R, (1 - g p)) = V * B⁻¹ := by
+    rw [← hBV]
+    field_simp
+  have hsplit := rosser_odd_first_threshold781 D g S
+  change T_iu306 D g 1 1 S = T_iu306 D g 1 1 R + (∏ p ∈ R, (1 - g p)) - V at hsplit
+  rw [hsplit, hzero, zero_add, heq]
+  calc
+    _ ≤ V * (3 * K / (log D / log z)) - V :=
+      sub_le_sub_right (mul_le_mul_of_nonneg_left hdim hV) V
+    _ = _ := by ring
+
+/-- Both sums of the divisor-indexed BJS terms equal the corresponding
+subset-indexed stopped sum. BJS page 10 display 28 and page 14
+Proposition 13, with Nathanson Lemma 9.3. -/
+theorem rosser_sum_eq_stopping781 (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (g : ArithmeticFunction ℝ) (hg : g.IsMultiplicative) (z D : ℝ)
+    (j : ℕ) (hj : j ≤ 1) :
+    let S := LeanLab.ChenExplicit.primesBelowIn P z
+    ∑ n ∈ (Finset.Icc 1 S.card).filter (fun n => n % 2 = j),
+      rosserT306 P g z D n = T_iu306 D g 1 j S := by
+  classical
+  let S := LeanLab.ChenExplicit.primesBelowIn P z
+  have hSp : ∀ p ∈ S, p.Prime := fun p hp => (mem_primesBelowIn306 hP hp).1
+  have hG : ∑ d ∈ (∏ p ∈ S, p).divisors, rosserWeight306 D j d * g d =
+      G_iu306 D g 1 j S := by
+    rw [sum_divisors_prod_iu306 _ hSp, G_iu306]
+    apply sum_congr rfl
+    intro A hA
+    have hAp : ∀ p ∈ A, p.Prime := fun p hp => hSp p (mem_powerset.mp hA hp)
+    have hpf := Nat.primeFactors_prod hAp
+    have hsq : Squarefree (∏ p ∈ A, p) := by
+      refine Finset.squarefree_prod_of_pairwise_isCoprime (fun p hp q hq hpq => ?_)
+        fun p hp => (hAp p hp).squarefree
+      simp only [Function.onFun, ← Nat.coprime_iff_isRelPrime]
+      exact (Nat.coprime_primes (hAp p hp) (hAp q hq)).mpr hpq
+    have hmu : ((ArithmeticFunction.moebius (∏ a ∈ A, a) : ℤ) : ℝ) = (-1) ^ A.card := by
+      rw [ArithmeticFunction.isMultiplicative_moebius.map_prod_of_prime A hAp]
+      push_cast
+      rw [prod_congr rfl (fun p hp => by
+        rw [ArithmeticFunction.moebius_apply_prime (hAp p hp)])]
+      simp
+    unfold rosserWeight306
+    rw [hpf, hg.map_prod_of_prime A hAp]
+    by_cases hW : W_iu306 D 1 j A
+    · rw [ite_eq_left ⟨hsq, fun p hp hpar => by simpa using hW p hp hpar⟩,
+        ite_eq_left hW, hmu]
+    · rw [ite_eq_right (fun h => hW (fun p hp hpar => by simpa using h.2 p hp hpar)),
+        ite_eq_right hW, zero_mul]
+  have hs := main_iu306 D g S 1 j
+  interval_cases j
+  · have h := leaf306_rosser_identity_lower P hP g hg z D
+    change ∑ d ∈ (∏ p ∈ S, p).divisors, rosserWeight306 D 0 d * g d =
+      (∏ p ∈ S, (1 - g p)) -
+        ∑ n ∈ (Finset.Icc 1 S.card).filter Even, rosserT306 P g z D n at h
+    rw [hG, hs] at h
+    simp only [Nat.zero_mod, zero_ne_one, ite_false, neg_one_mul] at h
+    change ∑ n ∈ (Finset.Icc 1 S.card).filter (fun n => n % 2 = 0),
+      rosserT306 P g z D n = T_iu306 D g 1 0 S
+    simp only [Nat.even_iff] at h
+    linarith only [h]
+  · have h := leaf306_rosser_identity_upper P hP g hg z D
+    change ∑ d ∈ (∏ p ∈ S, p).divisors, rosserWeight306 D 1 d * g d =
+      (∏ p ∈ S, (1 - g p)) +
+        ∑ n ∈ (Finset.Icc 1 S.card).filter Odd, rosserT306 P g z D n at h
+    rw [hG, hs] at h
+    simp only [Nat.one_mod, ite_true, one_mul, Nat.odd_iff] at h
+    change ∑ n ∈ (Finset.Icc 1 S.card).filter (fun n => n % 2 = 1),
+      rosserT306 P g z D n = T_iu306 D g 1 1 S
+    linarith only [h]
+
 end LeanLab.Cai2002
 
 #print axioms LeanLab.Cai2002.leaf306_series_solve8
