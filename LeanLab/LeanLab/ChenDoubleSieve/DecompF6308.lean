@@ -23,7 +23,9 @@ theorem leaf_F6308_sieve_main_rem :
     ∀ η : ℝ, 0 < η → ∀ B : ℝ, 0 < B → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       ∀ i : Fin 12, i ∈ ({6, 7, 9} : Finset (Fin 12)) →
         switchedCount N i ≤ switchedMain N i + switchedRemainder N i B + (η / 2) * Θ N := by
-  sorry
+  intro η hη B hB
+  obtain ⟨N0, hN0⟩ := leaf_switched_sieve (η / 2) (by positivity) B hB
+  exact ⟨N0, fun N hEven hN i hi => by linarith [hN0 N hEven hN i hi]⟩
 
 /-- LEAF: step two of the split of `leaf_switched_sieve`. Theta N is nonnegative
 for N at least 2, since it is the singular series constant times N divided by
@@ -38,7 +40,8 @@ nonnegative Theta N, half of eta times Theta N is at most eta times Theta N.
 One inequality. -/
 theorem leaf_F6308_half_eta :
     ∀ η : ℝ, 0 < η → ∀ N : ℕ, 0 ≤ Θ N → (η / 2) * Θ N ≤ η * Θ N := by
-  sorry
+  intro η hη N hN
+  exact mul_le_mul_of_nonneg_right (by linarith : η / 2 ≤ η) hN
 
 /-- Assembly of `leaf_switched_sieve` for FREE-nv-8 task6308, statement copied
 character for character from Decomp349bSplitFinite.lean, proved from the three
