@@ -7,6 +7,7 @@ Every epsilon below 11/24 lies wholly in the cited range.
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_low_H_large_eps_of_shorter_residue
+import LeanLab.KumchevLiu2007.SPLIT_display53_theta_low_blocks
 
 namespace LeanLab.KumchevLiu2007.Task768
 
@@ -21,7 +22,10 @@ least 7/12 plus epsilon over 2 and theta2 at least 2/3 plus epsilon. The
 window margin is eps and the H margin is eta; the paper's epsilon is the
 smaller one. The count form is display 33 plus the Chebyshev step, as in
 Task516a.eq53_prop1. Same body as the named hypothesis
-DQLowHLargeEps.Display53Theta for one A. -/
+DQLowHLargeEps.Display53Theta for one A.
+Split burst-20261208: proved as Task768b.display53_theta_of_blocks from
+Task628.weighted_block_mean_square and the new low theta2 block LEAF
+Task768b.leaf_block_mean_square_low_theta. -/
 theorem leaf_display53_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -29,8 +33,8 @@ theorem leaf_display53_theta (A : ℝ) (hA : 0 < A) :
           X0 ≤ X → windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε →
           (cntIoc (fun n => InH2 n ∧
             Real.sqrt (windowY X ε) * Real.log X ^ (-A) < err53 X ε B n) X H : ℝ) ≤
-            C * H / Real.log X ^ A := by
-  sorry
+            C * H / Real.log X ^ A :=
+  Task768b.display53_theta_of_blocks A hA
 
 /-- LEAF: P0088 page 16 display 53 below the written theta2 range. Class HARD.
 UNWRITTEN RESIDUE, OPEN, not a cited result. Epsilon from 11/24 to 5/6 and
