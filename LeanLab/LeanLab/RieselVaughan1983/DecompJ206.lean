@@ -450,6 +450,14 @@ theorem psi_double_average_quarter_leaf (a h z : ℝ) (ha : 1 ≤ a) (hh : 0 < h
     |BoxTransfer.doubleBoxAverage psi a h - (a + h)| ≤
       2 + 192 * z ^ (9 / 8 : ℝ) / h ^ (1 / 4 : ℝ) +
         512 * z ^ (3 / 2 : ℝ) / h ^ 2 := by
+  have hz0 : 0 < z := by linarith
+  have hhne : h ≠ 0 := ne_of_gt hh
+  -- Attempt 2026-12-07 task7061: unfolding the two box averages reduces the
+  -- goal to a uniform bound for the double integral of psi minus its linear
+  -- main term.  Lean reported `unsolved goals` with the remaining goal
+  -- `|(∫ t in 0..h, (∫ t in 0..h, psi (a + t + t)) / h) / h - (a + h)| ≤ ...`.
+  -- The elementary Chebyshev bounds only give a linear error and do not
+  -- dominate the displayed z^(7/8)-scale budget for large z.
   sorry
 
 
