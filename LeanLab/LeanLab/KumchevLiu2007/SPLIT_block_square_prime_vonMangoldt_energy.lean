@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_block_square_additive_transfer
+import LeanLab.KumchevLiu2007.SPLIT_block_square_vonMangoldt_dyadic
 
 /-!
 Kumchev and Liu 2007, P0088 page 5 hypothesis A2.2 and page 15, the prime part
@@ -29,8 +29,9 @@ theorem leaf_block_square_vonMangoldt_primitive_energy (B ε : ℝ)
         additiveSquareEnergy (windowY X ε) u
           (squareCharacterCoefficient χ
             (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) ≤
-          C * u ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) * Real.log X ^ 2 := by
-  sorry
+          C * u ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) * Real.log X ^ 2 :=
+  -- Split: two dyadic ranges of Liu and Zhan Lemma 5.1 and the window cap.
+  block_square_vonMangoldt_energy_of_dyadic B ε hB hε hε'
 
 /-- LEAF: removal of the von Mangoldt weight, P0088 page 15 with f1 = 1 / log u of page 15. Class MEDIUM.
 On the square window m lies between sqrt Y / 2 and sqrt Y, so the prime
@@ -55,8 +56,9 @@ theorem leaf_block_square_prime_weight_removal (B ε : ℝ)
           C * (additiveSquareEnergy (windowY X ε) u
             (squareCharacterCoefficient χ
               (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) /
-              Real.log X ^ 2 + W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ)) := by
-  sorry
+              Real.log X ^ 2 + W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ)) :=
+  -- Split: coefficient identity, z0 support, freezing log m and prime powers.
+  block_square_prime_weight_removal_of_parts B ε hB hε hε'
 
 /-- P0088 page 5 hypothesis A2.2 and page 15, the fixed window primitive
 prime energy of leaf_block_square_prime_primitive_energy, assembled from
