@@ -255,7 +255,42 @@ theorem vdq_y_collapse {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {q : �
                 envelopingH w a * envelopingH w b *
                   ∏ p ∈ (Nat.gcd a b).primeFactors, (1 - 1 / envelopingH w p)
               else 0) := by
-  sorry
+  -- The Selberg coefficient rho_d is the y variable form mu of d times Y_d over g_d over
+  -- G_1, by the lcm reparametrization sel_gG of SelbergIdentity, since g_d is nonzero.
+  have key : ∀ d ∈ (envelopingPrimeProduct w z).divisors,
+      (ArithmeticFunction.moebius d : ℝ) * (vdqY w z d / envelopingDensity w d) /
+        envelopingG w 1 z = envelopingRho w d z := by
+    intro d hd
+    have hdP : d ∣ envelopingPrimeProduct w z := Nat.dvd_of_mem_divisors hd
+    have hg : envelopingDensity w d ≠ 0 := sel_g_ne w z hdP
+    have h0 : vdqY w z d = envelopingDensity w d * envelopingG w d z := by
+      unfold vdqY
+      rw [Finset.sum_filter]
+      exact (sel_gG w hw z hz hd).symm
+    have hc : envelopingDensity w d * envelopingG w d z / envelopingDensity w d
+        = envelopingG w d z := by
+      simp [hg]
+    unfold envelopingRho
+    rw [h0, hc]
+  have hsum : (∑ d1 ∈ (envelopingPrimeProduct w z).divisors,
+      ∑ d2 ∈ (envelopingPrimeProduct w z).divisors,
+        (if q ∣ Nat.lcm d1 d2 then
+          ((ArithmeticFunction.moebius d1 : ℝ) * (vdqY w z d1 / envelopingDensity w d1) /
+              envelopingG w 1 z) *
+            ((ArithmeticFunction.moebius d2 : ℝ) * (vdqY w z d2 / envelopingDensity w d2) /
+              envelopingG w 1 z) *
+            envelopingDensity w (Nat.lcm d1 d2 / q)
+        else 0)) =
+      ∑ d1 ∈ (envelopingPrimeProduct w z).divisors,
+        ∑ d2 ∈ (envelopingPrimeProduct w z).divisors,
+        (if q ∣ Nat.lcm d1 d2 then
+          envelopingRho w d1 z * envelopingRho w d2 z *
+            envelopingDensity w (Nat.lcm d1 d2 / q)
+        else 0) := by
+    refine Finset.sum_congr rfl fun d1 hd1 => Finset.sum_congr rfl fun d2 hd2 => ?_
+    rw [key d1 hd1, key d2 hd2]
+  rw [hsum]
+  exact vdq_selberg_diagonal hw hz hq
 
 /-- Page 16: the density g is multiplicative across lcm and gcd, g of lcm times g of gcd is
 g d1 times g d2, for nonzero d1, d2, since the prime factors of lcm and gcd are the union and
