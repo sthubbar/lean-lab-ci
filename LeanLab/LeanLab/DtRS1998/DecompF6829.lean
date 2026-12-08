@@ -41,17 +41,77 @@ theorem cover_chunk90_leaf0 : ∀ x : ℕ, 900000000 ≤ x → x ≤ 902499998 �
 /-- LEAF: covers the second quarter of chunk 90, even offsets 902500000 through 904999998.
 This is 5 kernel-checked windows of 500000 each. -/
 theorem cover_chunk90_leaf1 : ∀ x : ℕ, 902500000 ≤ x → x ≤ 904999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 1805 ≤ k := by omega
+  have h2 : k ≤ 1809 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 902500000) (x1 := 902999998) (lo := 902500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 903000000) (x1 := 903499998) (lo := 903000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 903500000) (x1 := 903999998) (lo := 903500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 904000000) (x1 := 904499998) (lo := 904000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 904500000) (x1 := 904999998) (lo := 904500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: covers the third quarter of chunk 90, even offsets 905000000 through 907499998.
 This is 5 kernel-checked windows of 500000 each. -/
 theorem cover_chunk90_leaf2 : ∀ x : ℕ, 905000000 ≤ x → x ≤ 907499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 1810 ≤ k := by omega
+  have h2 : k ≤ 1814 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 905000000) (x1 := 905499998) (lo := 905000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 905500000) (x1 := 905999998) (lo := 905500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 906000000) (x1 := 906499998) (lo := 906000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 906500000) (x1 := 906999998) (lo := 906500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 907000000) (x1 := 907499998) (lo := 907000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: covers the fourth quarter of chunk 90, even offsets 907500000 through 909999998.
 This is 5 kernel-checked windows of 500000 each. -/
 theorem cover_chunk90_leaf3 : ∀ x : ℕ, 907500000 ≤ x → x ≤ 909999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 1815 ≤ k := by omega
+  have h2 : k ≤ 1819 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 907500000) (x1 := 907999998) (lo := 907500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 908000000) (x1 := 908499998) (lo := 908000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 908500000) (x1 := 908999998) (lo := 908500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 909000000) (x1 := 909499998) (lo := 909000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 909500000) (x1 := 909999998) (lo := 909500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- Assembly theorem for cover_chunk90: every even offset from 900000000 through 909999998
 has a prime small complement in the banded list. Union of the four leaf quarters. -/
