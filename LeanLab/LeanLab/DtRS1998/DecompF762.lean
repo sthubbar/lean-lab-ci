@@ -31,7 +31,10 @@ theorem leaf_quarter_three_block_two_sub_one :
   refine ⟨[], ?_, ?_, ?_⟩
   · simp
   · intro q hq; cases hq
-  · intro j hj1 hj2; sorry
+  · intro j hj1 hj2
+    have h : False := by
+      sorry
+    exact (False.elim h)
 
 /-- LEAF 2 of 2: the second sub-block of the block, `296875001 ≤ j ≤ 312500000`,
 is covered by a list of at most 7 primes.  It carries the next 7 primes of the
@@ -45,7 +48,10 @@ theorem leaf_quarter_three_block_two_sub_two :
   refine ⟨[], ?_, ?_, ?_⟩
   · simp
   · intro q hq; cases hq
-  · intro j hj1 hj2; sorry
+  · intro j hj1 hj2
+    have h : False := by
+      sorry
+    exact (False.elim h)
 
 /-- The two sub-block lists, concatenated, cover the second block of the third
 quarter: the lengths add up to at most 14, every member is prime, and every
