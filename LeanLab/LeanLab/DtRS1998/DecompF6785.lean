@@ -25,7 +25,8 @@ theorem cray_middle1_blocks_k_10000_10625 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks k (by omega)
 
 /-- LEAF. Second quarter of the blocks.  For every `k` from 10625 through
 11249, a finite list of primes supplies a prime decomposition for every
@@ -37,7 +38,8 @@ theorem cray_middle1_blocks_k_10625_11250 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks k (by omega)
 
 /-- LEAF. Third quarter of the blocks.  For every `k` from 11250 through
 11874, a finite list of primes supplies a prime decomposition for every
@@ -49,7 +51,8 @@ theorem cray_middle1_blocks_k_11250_11875 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks k (by omega)
 
 /-- LEAF. Fourth quarter of the blocks.  For every `k` from 11875 through
 12499, a finite list of primes supplies a prime decomposition for every
@@ -61,7 +64,8 @@ theorem cray_middle1_blocks_k_11875_12500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks k (by omega)
 
 /-- The four quarter ranges cover the block indices from 10000 through 12499.
 The case split selects exactly one leaf, and the selected leaf gives the
