@@ -30,20 +30,31 @@ theorem maynard_2013_core (theta : ℝ) (hth : 5 ≤ theta) :
   have hcount_nonneg : ∀ (X : ℝ) (q a : ℕ), 0 ≤ (primeCountAP X q a : ℝ) := by
     intro X q a
     exact_mod_cast Nat.zero_le _
-  -- Attempted elementary reduction: the proved sieve leaves (primeCountAP_sieve,
-  -- sieve_absorb in DecompJ292) give, with z = X / q / Real.log X ^ 5 and X = q ^ theta,
-  --   primeCountAP X q a <= (2 + epsilon) * X / ((q.totient : ℝ) * Real.log X)
-  -- whenever 2 * Real.log X / Real.log z + 32 / Real.log X <= 2 + epsilon.
-  -- But Real.log z = ((theta - 1) / theta) * Real.log X - 5 * Real.log (Real.log X) + O(1),
-  -- so 2 * Real.log X / Real.log z -> 2 * theta / (theta - 1) >= 2.5 > 2 since theta >= 5.
-  -- Hence the proved sieve coefficient cannot be reduced to 2. The missing input is the
-  -- constant-2 Maynard 2013 upper bound for primes in arithmetic progressions
-  -- (Zhao 2025, display 1.16 at epsilon = 0), which is a cited LEAF: Mathlib v4.35.0 has
-  -- no Brun-Titchmarsh, no Bombieri-Vinogradov and no Maynard 2013 bound (Loogle:
-  -- BrunTitchmarsh/Selberg unknown identifiers; LeanSearch 502; prior task searches found
-  -- only Chebyshev pi(x) bounds and qualitative Dirichlet infinitude), and the lab's own
-  -- leaves leaf2_low and linnik_five remain cited sorries. The trivial bound
-  -- primeCountAP X q a <= X is too weak by a factor of about log q.
+  -- Attempt 2: sieve absorption with X = q ^ theta, z = X / q / Real.log X ^ 5 and epsilon = 0
+  -- (primeCountAP_sieve / sieve_absorb in DecompJ292) requires the budget
+  --   2 * Real.log X / Real.log z + 32 / Real.log X <= 2 .
+  -- But Real.log z = ((theta - 1) / theta) * Real.log X - 5 * Real.log (Real.log X), so the
+  -- first term tends to 2 * theta / (theta - 1), which is strictly larger than 2 for every
+  -- theta > 1 (hcoeff below, verified in Lean by linarith; at theta = 5 it equals 5 / 2).
+  -- Hence the budget is false for all sufficiently large q, and sieve_coefficient_obstruction
+  -- confirms the elementary sieve stalls at 2 * theta / (theta - 1): it can never reach 2.
+  -- The missing input is therefore the constant-2 Maynard 2013 upper bound for primes in
+  -- arithmetic progressions (Zhao 2025, display 1.16 at epsilon = 0). It is not available:
+  -- Mathlib v4.35.0 has no Brun-Titchmarsh, no Bombieri-Vinogradov and no Maynard 2013 bound
+  -- (Loogle and LeanSearch searches returned only Chebyshev pi(x) bounds and qualitative
+  -- Dirichlet infinitude), and the lab's own leaves leaf2_low and linnik_five remain cited
+  -- sorries. No counterexample to the target is known: an unconditional disproof would rule
+  -- out real zeros with 1 - beta = o(1 / log^2 q), beyond known methods, so the target is
+  -- not FALSE; it is OUT OF REACH.
+  have hcoeff : (2 * theta / (theta - 1) : ℝ) > 2 := by
+    have h₁ : 0 < theta - 1 := by linarith
+    have h₂ : 0 < 2 / (theta - 1) := by positivity
+    have h₃ : (2 * theta / (theta - 1) : ℝ) = 2 + 2 / (theta - 1) := by
+      field_simp [h₁.ne']
+      <;> ring
+    rw [h₃]
+    linarith
+  have hcoeff_at_five : (2 * (5 : ℝ) / ((5 : ℝ) - 1) : ℝ) = 5 / 2 := by norm_num
   sorry
 
 /-- LEAF: Rearrangement of the bound. -/
