@@ -11,15 +11,39 @@ import LeanLab.BhowmikGrimmelt2026.SPLIT_oscillatory_zero_modes508
 
 namespace LeanLab.BhowmikGrimmelt2026
 
+/-- Helper: the norm of `n^ρ` for `ρ` in the open right half plane, including `n = 0`. -/
+private theorem norm_natCast_cpow_F6238 {ρ : ℂ} (hρ0 : 0 < ρ.re) (n : ℕ) :
+    ‖(n : ℂ) ^ ρ‖ = (n : ℝ) ^ ρ.re := by
+  have hρne : ρ ≠ 0 := by
+    intro h
+    rw [h] at hρ0
+    simp at hρ0
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    rw [Nat.cast_zero, Complex.zero_cpow hρne]
+    simpa using (Real.zero_rpow (ne_of_gt hρ0)).symm
+  · rw [← Complex.ofReal_natCast,
+      Complex.norm_cpow_eq_rpow_re_of_pos (by exact_mod_cast hn)]
+
+/-- Helper: `‖ρ‖ > 0` for `ρ` in the open right half plane. -/
+private theorem norm_pos_of_re_pos_F6238 {ρ : ℂ} (hρ0 : 0 < ρ.re) : (0 : ℝ) < ‖ρ‖ := by
+  refine norm_pos_iff.mpr ?_
+  intro h
+  rw [h] at hρ0
+  simp at hρ0
+
 /-- LEAF: the norm of the endpoint term `(X:ℂ)^ρ / ρ * ee(X*β)` equals `X^ρ.re / ‖ρ‖`. -/
 theorem leaf_norm_endpoint_F6238 {ρ : ℂ} (hρ0 : 0 < ρ.re) (X : ℕ) (β : ℝ) :
     ‖(X : ℂ) ^ ρ / ρ * ee ((X : ℝ) * β)‖ = (X : ℝ) ^ ρ.re / ‖ρ‖ := by
-  sorry
+  rw [norm_mul, norm_div, norm_natCast_cpow_F6238 hρ0, norm_ee150, mul_one]
 
 /-- LEAF: each phase increment `ee((n+1)β) - ee(nβ)` has norm at most `2π|β|`. -/
 theorem leaf_phase_increment_F6238 (n : ℕ) (β : ℝ) :
     ‖ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β)‖ ≤ 2 * Real.pi * |β| := by
-  sorry
+  rw [show (((n + 1 : ℕ) : ℝ) * β) = (n : ℝ) * β + β by push_cast; ring, ee_add150]
+  rw [show ee ((n : ℝ) * β) * ee β - ee ((n : ℝ) * β) = ee ((n : ℝ) * β) * (ee β - 1) by ring,
+    norm_mul, norm_ee150, one_mul]
+  exact norm_ee_sub_one_le502 β
 
 /-- LEAF: each summand `n^ρ/ρ * (ee((n+1)β) - ee(nβ))` has norm at most
 `X^ρ.re / ‖ρ‖ * (2π|β|)` for `n < X`. -/
@@ -27,14 +51,25 @@ theorem leaf_term_bound_F6238 {ρ : ℂ} (hρ0 : 0 < ρ.re) {X : ℕ} (hX : 1 �
     (n : ℕ) (hn : n ∈ Finset.range X) (β : ℝ) :
     ‖(n : ℂ) ^ ρ / ρ * (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
       (X : ℝ) ^ ρ.re / ‖ρ‖ * (2 * Real.pi * |β|) := by
-  sorry
+  have hd : (0 : ℝ) < ‖ρ‖ := norm_pos_of_re_pos_F6238 hρ0
+  have hnX : (n : ℝ) ≤ (X : ℝ) := by
+    have hlt : n < X := Finset.mem_range.mp hn
+    exact_mod_cast le_of_lt hlt
+  have hpow : (n : ℝ) ^ ρ.re ≤ (X : ℝ) ^ ρ.re :=
+    Real.rpow_le_rpow (Nat.cast_nonneg n) hnX (le_of_lt hρ0)
+  have hdiv : (n : ℝ) ^ ρ.re / ‖ρ‖ ≤ (X : ℝ) ^ ρ.re / ‖ρ‖ :=
+    (div_le_div_iff_of_pos_right hd).mpr hpow
+  rw [norm_mul, norm_div, norm_natCast_cpow_F6238 hρ0]
+  exact mul_le_mul hdiv (leaf_phase_increment_F6238 n β) (norm_nonneg _) (by positivity)
 
 /-- LEAF: the norm of the full sum is at most `X * (X^ρ.re / ‖ρ‖ * (2π|β|))`. -/
 theorem leaf_sum_bound_F6238 {ρ : ℂ} (hρ0 : 0 < ρ.re) {X : ℕ} (hX : 1 ≤ X) (β : ℝ) :
     ‖∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
       (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
       (X : ℝ) * ((X : ℝ) ^ ρ.re / ‖ρ‖ * (2 * Real.pi * |β|)) := by
-  sorry
+  refine (norm_sum_le _ _).trans ?_
+  refine (Finset.sum_le_sum (fun n hn => leaf_term_bound_F6238 hρ0 hX n hn β)).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
 /-- LEAF: the key final inequality. Under `1 ≤ |β|X` and `ρ.re ≤ Θ`, the combined
 bound `X^ρ.re/‖ρ‖ + X * (X^ρ.re/‖ρ‖ * (2π|β|))` is at most
