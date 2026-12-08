@@ -125,6 +125,13 @@ theorem leaf_low_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     52 ≤ (S.filter fun s => 70 ≤ s.1 ∧ s.1 < 1000).card := by
+  have hpos : ∀ s ∈ S, 0 < s.1 := by
+    intro s hs
+    obtain ⟨p, _, h5, hpe⟩ := hp s hs
+    omega
+  have hsum := one_le_sum_inv hS hpos
+  have hlowmass : (1 : ℚ) ≤ ∑ s ∈ S.filter (fun s => 70 ≤ s.1 ∧ s.1 < 1000), (1 : ℚ) / s.1 := by
+    exact hsum
   sorry
 
 /-- LEAF: the second counting band. Among the classes whose modulus lies in `[1000, 10^5)` at
