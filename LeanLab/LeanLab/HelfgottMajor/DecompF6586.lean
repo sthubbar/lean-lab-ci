@@ -232,7 +232,8 @@ theorem leaf_right_norm_lower_F6586 (δ : ℝ) (hδ : |δ| ≤ 3 / 4) :
 step, combining the two norm bounds with the tail allowances. -/
 theorem leaf_arithmetic_F6586 :
     (0.06 : ℝ) + 1 / 1000 ≤ (3 / 2) * ((0.049 : ℝ) - 1 / 1000) := by
-  norm_num
+  norm_num [show (0.06 : ℝ) = 3 / 50 by norm_num,
+    show (0.049 : ℝ) = 49 / 1000 by norm_num]
 
 /-- Assembly of `negative_bottom_gaussian_upper_window_high_low_series_finite`, exactly its
 statement, from the three leaves above by `linarith`. -/
