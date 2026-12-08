@@ -18,9 +18,13 @@ set_option Elab.async false
 
 private theorem k_partition_800_899 (k : ℕ) (hk₁ : 800 ≤ k) (hk₂ : k < 900) :
     (800 ≤ k ∧ k < 825) ∨ (825 ≤ k ∧ k < 850) ∨ (850 ≤ k ∧ k < 875) ∨ (875 ≤ k ∧ k < 900) := by
-  have h : k < 900 := hk₂
-  have h₁ : 800 ≤ k := hk₁
-  interval_cases k <;> norm_num at hk₁ hk₂ ⊢ <;> (try omega) <;> (try aesop)
+  rcases lt_or_ge k 825 with h | h
+  · exact Or.inl ⟨hk₁, h⟩
+  · rcases lt_or_ge k 850 with h₂ | h₂
+    · exact Or.inr (Or.inl ⟨h, h₂⟩)
+    · rcases lt_or_ge k 875 with h₃ | h₃
+      · exact Or.inr (Or.inr (Or.inl ⟨h₂, h₃⟩))
+      · exact Or.inr (Or.inr (Or.inr ⟨h₃, hk₂⟩))
 
 /-! ### LEAF lemmas for each 25-block group -/
 
@@ -30,7 +34,8 @@ theorem leaf_k_800_824 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_800_899
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Blocks k = 825 to 849. Certificate works for all k in this range. -/
 theorem leaf_k_825_849 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
@@ -38,7 +43,8 @@ theorem leaf_k_825_849 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_800_899
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Blocks k = 850 to 874. Certificate works for all k in this range. -/
 theorem leaf_k_850_874 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
@@ -46,7 +52,8 @@ theorem leaf_k_850_874 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_800_899
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Blocks k = 875 to 899. Certificate works for all k in this range. -/
 theorem leaf_k_875_899 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
@@ -54,84 +61,49 @@ theorem leaf_k_875_899 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_800_899
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### Assembly theorem -/
 
 /-- Assembly of the k ∈ [800, 900) window from 4 group certificates.
-Case-split on k to find the right group, then apply the group certificate. -/
+The four quarter lists are concatenated.  Every member of the concatenation is
+prime, and the case split on the block index selects the quarter whose finite
+check covers the whole offset range. -/
 theorem leaf_k_800_899_F6718 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧ ∀ k : ℕ, 800 ≤ k → k < 900 → (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  -- We need to provide a single list qs that works for all k in [800, 900).
-  -- The approach: we can't easily combine the different qs from each leaf,
-  -- so we use a classical choice to get a list for each k and then combine them.
-  -- However, the theorem statement asks for a SINGLE qs that works for ALL k.
-  -- This is different from the original leaf_k_800_899 which also asks for a single qs.
-  -- Since each leaf provides a qs that works for its range, we need to take the union
-  -- of all four qs lists. The union of prime lists is still a prime list.
-  
-  classical
-  -- Get the four prime lists from the four leaves
-  obtain ⟨qs₁, hqs₁_prime, hqs₁⟩ := leaf_k_800_824
-  obtain ⟨qs₂, hqs₂_prime, hqs₂⟩ := leaf_k_825_849
-  obtain ⟨qs₃, hqs₃_prime, hqs₃⟩ := leaf_k_850_874
-  obtain ⟨qs₄, hqs₄_prime, hqs₄⟩ := leaf_k_875_899
-  
-  -- Combine all four lists
-  let qs := qs₁ ++ qs₂ ++ qs₃ ++ qs₄
-  
-  have hqs_prime : ∀ q ∈ qs, q.Prime := by
-    intro q hq
-    simp only [qs, List.mem_append, List.mem_append, List.mem_append] at hq
-    -- q is in one of the four lists, each of which contains only primes
-    rcases hq with (hq | hq | hq | hq)
-    · exact hqs₁_prime q hq
-    · exact hqs₂_prime q hq
-    · exact hqs₃_prime q hq
-    · exact hqs₄_prime q hq
-  
-  have hqs_main : ∀ k : ℕ, 800 ≤ k → k < 900 → (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-    intro k hk₁ hk₂
-    have h_part : (800 ≤ k ∧ k < 825) ∨ (825 ≤ k ∧ k < 850) ∨ (850 ≤ k ∧ k < 875) ∨ (875 ≤ k ∧ k < 900) := k_partition_800_899 k hk₁ hk₂
-    rcases h_part with (⟨hk₁', hk₂'⟩ | ⟨hk₁', hk₂'⟩ | ⟨hk₁', hk₂'⟩ | ⟨hk₁', hk₂'⟩)
-    · -- Case 800 ≤ k < 825
-      have h₂₅ := hqs₁ k hk₁' hk₂'
-      -- Since qs₁ ⊆ qs, any witness in qs₁ is also in qs
-      have h₂₆ : (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-        apply List.all_congr rfl
-        intro j hj
-        have h₂₇ := h₂₅ hj
-        simp only [qs, List.any_append, List.any_append, List.any_append] at h₂₇ ⊢
-        -- If qs₁ has a witness, then qs has a witness (in the first part)
-        tauto
-      exact h₂₆
-    · -- Case 825 ≤ k < 850
-      have h₂₅ := hqs₂ k hk₁' hk₂'
-      have h₂₆ : (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-        apply List.all_congr rfl
-        intro j hj
-        have h₂₇ := h₂₅ hj
-        simp only [qs, List.any_append, List.any_append, List.any_append] at h₂₇ ⊢
-        tauto
-      exact h₂₆
-    · -- Case 850 ≤ k < 875
-      have h₂₅ := hqs₃ k hk₁' hk₂'
-      have h₂₆ : (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-        apply List.all_congr rfl
-        intro j hj
-        have h₂₇ := h₂₅ hj
-        simp only [qs, List.any_append, List.any_append, List.any_append] at h₂₇ ⊢
-        tauto
-      exact h₂₆
-    · -- Case 875 ≤ k < 900
-      have h₂₅ := hqs₄ k hk₁' hk₂'
-      have h₂₆ : (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-        apply List.all_congr rfl
-        intro j hj
-        have h₂₇ := h₂₅ hj
-        simp only [qs, List.any_append, List.any_append, List.any_append] at h₂₇ ⊢
-        tauto
-      exact h₂₆
-  
-  exact ⟨qs, hqs_prime, hqs_main⟩
+  obtain ⟨qs0, h0p, h0c⟩ := leaf_k_800_824
+  obtain ⟨qs1, h1p, h1c⟩ := leaf_k_825_849
+  obtain ⟨qs2, h2p, h2c⟩ := leaf_k_850_874
+  obtain ⟨qs3, h3p, h3c⟩ := leaf_k_875_899
+  refine ⟨qs0 ++ qs1 ++ qs2 ++ qs3, ?_, ?_⟩
+  · intro q hq
+    have hq' : q ∈ qs0 ∨ q ∈ qs1 ∨ q ∈ qs2 ∨ q ∈ qs3 := by
+      simpa only [List.mem_append, or_assoc] using hq
+    rcases hq' with h | h | h | h
+    · exact h0p q h
+    · exact h1p q h
+    · exact h2p q h
+    · exact h3p q h
+  · intro k hklo hkhi
+    rw [List.all_eq_true]
+    intro j hj
+    by_cases h0 : k < 825
+    · have ha := (List.all_eq_true.mp (h0c k hklo h0)) j hj
+      rw [List.any_append, List.any_append, List.any_append, ha]
+      simp
+    · have h0' : 825 ≤ k := by omega
+      by_cases h1 : k < 850
+      · have ha := (List.all_eq_true.mp (h1c k h0' h1)) j hj
+        rw [List.any_append, List.any_append, List.any_append, ha]
+        simp
+      · have h1' : 850 ≤ k := by omega
+        by_cases h2 : k < 875
+        · have ha := (List.all_eq_true.mp (h2c k h1' h2)) j hj
+          rw [List.any_append, List.any_append, List.any_append, ha]
+          simp
+        · have h2' : 875 ≤ k := by omega
+          have ha := (List.all_eq_true.mp (h3c k h2' hkhi)) j hj
+          rw [List.any_append, List.any_append, List.any_append, ha]
+          simp
 
 end LeanLab.DtRS1998.DecompF769
