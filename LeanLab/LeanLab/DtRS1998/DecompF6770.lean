@@ -4,7 +4,7 @@ consecutive coverage leaves for FREE-nv-7 task6770.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.DtRS1998.Table2Band200Data
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -17,7 +17,26 @@ set_option Elab.async false
 /-- LEAF: The first fifth of the target range uses five consecutive half-million windows to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk51_first_fifth : ∀ x : ℕ, 510000000 ≤ x → x ≤ 512499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  generalize hk : x / 500000 = k
+  have h1 : 1020 ≤ k := by omega
+  have h2 : k ≤ 1024 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 510000000) (x1 := 510499998) (lo := 510000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 510500000) (x1 := 510999998) (lo := 510500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 511000000) (x1 := 511499998) (lo := 511000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 511500000) (x1 := 511999998) (lo := 511500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 512000000) (x1 := 512499998) (lo := 512000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The second fifth of the target range uses five consecutive half-million windows to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk51_second_fifth : ∀ x : ℕ, 512500000 ≤ x → x ≤ 514999998 → 2 ∣ x →
