@@ -17,6 +17,7 @@ A smaller saving only enlarges the comparison power. AI wrote the Lean code.
 Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.S1CaseSupply672
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -98,7 +99,26 @@ theorem leaf_F7064_order_one_large (θ Θ Θ₀ δ : ℝ) (hδ0 : 0 < δ) (hδ1 
             (N : ℝ) ^ (-(Θ * (1 : ℕ)))) →
         ‖∑ n ∈ Finset.Ioc N (2 * N), eC (f n)‖ ≤
           B * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-  sorry
+  obtain ⟨B, c, hB, hc, hbound⟩ :=
+    KaracubaSplit.S1CaseSupply672.firstDerivativeCase672 θ Θ Θ₀ δ hδ0 hδ1 hΘ0 hΘθ hθΘ₀ hΘ₀1
+  refine ⟨B, min c 1, 1, hB, lt_min hc one_pos, min_le_right _ _, one_pos, ?_⟩
+  intro N hN f k hK hδk hf'
+  have hN1 : 1 ≤ N := by exact_mod_cast hN
+  obtain ⟨hk3, ⟨U, hU, hsub, hcont⟩, hkder, -⟩ := hK
+  have hbase : ‖∑ n ∈ Finset.Ioc N (2 * N), eC (f n)‖ ≤
+      B * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) :=
+    hbound N hN1 f k hk3 ⟨U, hU, hsub, hcont⟩ hkder hδk hf'
+  refine hbase.trans ?_
+  have hNr : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN1
+  have hkpos : (0 : ℝ) < (k : ℝ) := by
+    have : (0 : ℕ) < k := by omega
+    exact_mod_cast this
+  have hk2 : (0 : ℝ) < (k : ℝ) ^ 2 := by positivity
+  refine mul_le_mul_of_nonneg_left ?_ hB.le
+  refine Real.rpow_le_rpow_of_exponent_le hNr ?_
+  have hdiv : min c 1 / (k : ℝ) ^ 2 ≤ c / (k : ℝ) ^ 2 :=
+    div_le_div_of_nonneg_right (min_le_left _ _) hk2.le
+  linarith
 
 /-- LEAF. Short length absorption.
 Below the threshold the length bound is at most the threshold, and a nonnegative exponent
