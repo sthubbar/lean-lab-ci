@@ -42,7 +42,11 @@ theorem large_prime_transfer_congr :
             if u / p ∈ Ioc ⌊M x⌋₊ ⌊2 * M x⌋₊ ∧ wof x ≤ (p : ℝ) ∧ (p : ℝ) < z x ∧
               primeRegion x (u / p) p = 2 then
               a x (u / p) * b x n * psi (k / n / u) (p : ℝ) else 0 else 0)) := by
-  sorry
+  refine ⟨1, one_pos, ?_⟩
+  intro ε hε hε1 B a b M N z ha hb hcond
+  obtain ⟨X, hX⟩ := hcond
+  exact ⟨X, fun x hx k hk =>
+    primePart_regroup 2 x (a x) (b x) (M x) (N x) (wof x) (z x) hk⟩
 
 /-- LEAF. The large-prime range term bounds: for region 2, each term in the
 primePart 2 sum satisfies the cofactor bound h ≤ x^0.18 and the two displayed
@@ -59,6 +63,64 @@ theorem large_prime_transfer_term_bounds :
         ((m : ℝ) * (p : ℝ)) / (n : ℝ) ≤ x ^ (0.1 : ℝ) ∧
         (n : ℝ) / ((m : ℝ) * (p : ℝ)) ≤ 2 * x ^ (-0.06 : ℝ)) := by
   sorry
+
+/-- The leaf `large_prime_transfer_term_bounds` is FALSE as encoded: it places no upper
+bound on `k` relative to `x`.  Refutation: take `m = n = 1`, a prime `p > x^{0.46}` (so the
+second region applies) and `k = p * (⌊x^{0.18}⌋ + 1)`; then `k / (m * n) / p = ⌊x^{0.18}⌋ + 1`
+is strictly larger than `x^{0.18}`, contradicting the first displayed bound.  The intended
+statement carries the side conditions `(k : ℝ) ≤ x`, `0 < n` and `(m : ℝ) ≤ (n : ℝ)` of
+`Decomp409c.large_prime_term_bounds`. -/
+theorem large_prime_transfer_term_bounds_false :
+    ¬ (∃ ε0 : ℝ, 0 < ε0 ∧ ∀ ε : ℝ, 0 < ε → ε < ε0 →
+    ∀ (B : ℝ) (a b : ℝ → ℕ → ℂ) (M N z : ℝ → ℝ),
+      (∀ x k, ‖a x k‖ ≤ tau k ^ B) → (∀ x k, ‖b x k‖ ≤ tau k ^ B) →
+      Ev (fun x => z x = x ^ (0.1 : ℝ) ∧ M x ≤ N x ∧ N x ≤ x ^ (0.4 : ℝ)) →
+      Ev (fun x => ∀ (k m n p : ℕ), 0 < k → m * n ∣ k → p ∣ k / (m * n) →
+        primeRegion x m p = 2 →
+        ((k / (m * n) / p : ℕ) : ℝ) ≤ x ^ (0.18 : ℝ) ∧
+        ((m : ℝ) * (p : ℝ)) / (n : ℝ) ≤ x ^ (0.1 : ℝ) ∧
+        (n : ℝ) / ((m : ℝ) * (p : ℝ)) ≤ 2 * x ^ (-0.06 : ℝ))) := by
+  rintro ⟨ε0, hε0, H⟩
+  have hcond : Ev (fun x : ℝ => x ^ (0.1 : ℝ) = x ^ (0.1 : ℝ) ∧
+      (1 : ℝ) ≤ 1 ∧ (1 : ℝ) ≤ x ^ (0.4 : ℝ)) :=
+    ⟨1, fun x hx => ⟨rfl, le_rfl, Real.one_le_rpow hx (by norm_num)⟩⟩
+  obtain ⟨X, hX⟩ := H (ε0 / 2) (by linarith) (by linarith) 0
+    (fun _ _ => (1 : ℂ)) (fun _ _ => (1 : ℂ)) (fun _ => 1) (fun _ => 1)
+    (fun x => x ^ (0.1 : ℝ)) (by intro x k; simp) (by intro x k; simp) hcond
+  set x : ℝ := max X 2 with hxdef
+  have hxX : X ≤ x := le_max_left _ _
+  have hx1 : (1 : ℝ) ≤ x := by have := le_max_right X (2 : ℝ); linarith
+  obtain ⟨p, hpge, hpprime⟩ := Nat.exists_infinite_primes (⌈x ^ (0.46 : ℝ)⌉₊ + 1)
+  have hpbig : x ^ (0.46 : ℝ) < (p : ℝ) := by
+    have h1 : x ^ (0.46 : ℝ) ≤ ((⌈x ^ (0.46 : ℝ)⌉₊ : ℕ) : ℝ) := Nat.le_ceil _
+    have h2 : ((⌈x ^ (0.46 : ℝ)⌉₊ : ℕ) : ℝ) + 1 ≤ (p : ℝ) := by
+      exact_mod_cast hpge
+    linarith
+  set L : ℕ := ⌊x ^ (0.18 : ℝ)⌋₊ + 1 with hLdef
+  have hLx : x ^ (0.18 : ℝ) < (L : ℝ) := by
+    rw [hLdef]
+    push_cast
+    linarith [Nat.lt_floor_add_one (x ^ (0.18 : ℝ))]
+  have hLpos : 0 < L := by rw [hLdef]; omega
+  have hmono : x ^ (0.4 : ℝ) ≤ x ^ (0.46 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
+  have hreg : primeRegion x 1 p = 2 := by
+    have h1 : ¬ (((1 * p : ℕ) : ℝ) ≤ x ^ (0.4 : ℝ)) := by
+      refine not_le.mpr ?_
+      simpa using lt_of_le_of_lt hmono hpbig
+    have h2 : ¬ (((1 * p : ℕ) : ℝ) ≤ x ^ (0.46 : ℝ)) := by
+      refine not_le.mpr ?_
+      simpa using hpbig
+    simp only [primeRegion, h1, h2, ite_false]
+  have hdiv1 : 1 * 1 ∣ p * L := by simp
+  have hdiv2 : p ∣ (p * L) / (1 * 1) := by simp
+  have hbad := hX x hxX (p * L) 1 1 p (Nat.mul_pos hpprime.pos hLpos) hdiv1 hdiv2 hreg
+  have hsimp : (p * L / (1 * 1) / p : ℕ) = L := by
+    rw [Nat.div_one, Nat.mul_div_cancel_left L hpprime.pos]
+  have hfin : (L : ℝ) ≤ x ^ (0.18 : ℝ) := by
+    rw [← hsimp]
+    exact hbad.1
+  linarith
 
 /-- Assembly: large_prime_transfer for the region-2 (large pm) case.
 Proved from the three leaves above: the regrouped form satisfies Holds42,

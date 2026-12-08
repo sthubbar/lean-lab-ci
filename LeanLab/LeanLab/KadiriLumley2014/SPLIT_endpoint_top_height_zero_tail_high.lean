@@ -17,6 +17,7 @@ import LeanLab.KadiriLumley2014.SPLIT_table_endpoint_budget_high
 import LeanLab.KadiriLumley2014.GIterated92
 import LeanLab.KadiriLumley2014.Conjugation301
 import LeanLab.KadiriLumley2014.SPLIT_endpoint_top_height_zero_tail_high_numeric
+import LeanLab.KadiriLumley2014.PROOF_power_tail_generic_task4515
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory
@@ -78,6 +79,121 @@ theorem zeroSummand_le_top_S10 (m : ℕ) {δ u X : ℝ} (hδ : 0 < δ) (hu : 0 <
         rw [mul_one]
         field_simp
 
+/-- The m of the four rows of log index at least 58 of Table 2 lies between 60 and 65. -/
+private theorem row_m_bounds_top_S10 : ∀ r ∈ tableTwo, 58 ≤ r.logIndex → 60 ≤ r.m ∧ r.m ≤ 65 := by
+  decide +kernel
+
+/-- Numeric core of display 2.47 at the verified height 3e12 for m between 60 and 65: for any
+height U in [3e12 - 1, 3e12] the Rosser window bound at U, evaluated at the endpoint height
+3e12, is below the half budget 1 / (2 * 3e12^m), so that the two signs of the ordinate together
+stay below 1 / 3e12^m. Uses log U below 29, countQ U at most 5 / U and countRemainder U at most
+18, in the same shape as window_numeric_S1k for the sixteen low rows. -/
+private theorem window_numeric_top_S10 {m : ℕ} {U : ℝ} (hm60 : 60 ≤ m) (hm65 : m ≤ 65)
+    (hU0 : 0 < U) (hUlo : (3000000000000 : ℝ) - 1 ≤ U) (hUhi : U ≤ 3000000000000) :
+    (1 / (2 * π) + Task259.countQ U) *
+        ((1 + (m : ℝ) * Real.log (U / (2 * π))) / ((m : ℝ) ^ 2 * U ^ m)) +
+      2 * Task259.countRemainder U * (1 / U ^ (m + 1)) ≤
+      1 / (2 * 3000000000000 ^ m) := by
+  have hUbig : (1000000000000 : ℝ) ≤ U := by linarith
+  have h2pi : 0 < 2 * π := by positivity
+  have hexp : (3000000000000 : ℝ) < Real.exp 29 := by
+    have h1 : (2.7182818283 : ℝ) ^ 29 ≤ Real.exp 1 ^ 29 :=
+      pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 29
+    rw [Real.exp_one_pow] at h1
+    have h2 : (3000000000000 : ℝ) < (2.7182818283 : ℝ) ^ 29 := by norm_num
+    linarith
+  have hlogU : Real.log U < 29 := by
+    rw [Real.log_lt_iff_lt_exp hU0]
+    linarith
+  have hlogU1 : 1 ≤ Real.log U := by
+    rw [Real.le_log_iff_exp_le hU0]
+    nlinarith [Real.exp_one_lt_d9, hUlo]
+  have hl1 : 1 ≤ Real.log (U / (2 * π)) := by
+    have hq : 0 < U / (2 * π) := by positivity
+    rw [Real.le_log_iff_exp_le hq, le_div_iff₀ h2pi]
+    nlinarith [Real.exp_one_lt_d9, Real.pi_lt_four, hUlo]
+  have hl29 : Real.log (U / (2 * π)) ≤ 29 := by
+    have hd : U / (2 * π) ≤ U := div_le_self hU0.le (by nlinarith [Real.pi_gt_d2])
+    have := Real.log_le_log (by positivity) hd
+    linarith
+  have hQ : Task259.countQ U ≤ 5 / U := by
+    unfold Task259.countQ
+    rw [div_le_div_iff₀ (by positivity) hU0]
+    have h1 : 0.137 * Real.log U + 0.443 ≤ 5 := by linarith
+    have h2 : U ≤ U * Real.log U * Real.log (U / (2 * π)) := by
+      have h3 : 1 ≤ Real.log U * Real.log (U / (2 * π)) := by nlinarith
+      nlinarith
+    have h4 : 0 ≤ 0.137 * Real.log U + 0.443 := by linarith
+    nlinarith
+  have hloglog : Real.log (Real.log U) ≤ 28 := by
+    have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < Real.log U)
+    linarith
+  have hloglog0 : 0 ≤ Real.log (Real.log U) := Real.log_nonneg hlogU1
+  have hR : Task259.countRemainder U ≤ 18 := by
+    unfold Task259.countRemainder
+    nlinarith
+  have hinvpi : 1 / (2 * π) ≤ 15916 / 100000 := by
+    rw [div_le_div_iff₀ h2pi (by norm_num)]
+    have := Real.pi_gt_d4
+    nlinarith
+  have hmR : (60 : ℝ) ≤ m := by exact_mod_cast hm60
+  have hm65R : (m : ℝ) ≤ 65 := by exact_mod_cast hm65
+  have hprod : ((m : ℝ) - 60) * ((m : ℝ) - 65) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+  have hfac : (1 + (m : ℝ) * Real.log (U / (2 * π))) / ((m : ℝ) ^ 2) ≤ 1888 / 3600 := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have hP0 : (0 : ℝ) < U ^ m := by positivity
+  have hHU : 3000000000000 ^ m * (93 / 100) ≤ U ^ m := by
+    have h1 : ((3000000000000 : ℝ) / U) ^ m ≤ ((3000000000000 : ℝ) / U) ^ 65 :=
+      pow_le_pow_right₀ (by rw [le_div_iff₀ hU0]; linarith) hm65
+    have h2 : ((3000000000000 : ℝ) / U) ^ 65 ≤
+        ((3000000000000 : ℝ) / (3000000000000 - 1)) ^ 65 := by
+      apply pow_le_pow_left₀ (by positivity)
+      rw [div_le_div_iff₀ hU0 (by norm_num)]
+      linarith
+    have h3 : ((3000000000000 : ℝ) / (3000000000000 - 1)) ^ 65 ≤ 101 / 100 := by
+      norm_num
+    have h4 : ((3000000000000 : ℝ) / U) ^ m = 3000000000000 ^ m / U ^ m := div_pow ..
+    rw [h4, div_le_iff₀ hP0] at h1
+    have h5 : (3000000000000 : ℝ) ^ m ≤ (101 / 100) * U ^ m := by
+      have h6 : ((3000000000000 : ℝ) / U) ^ 65 * U ^ m ≤ (101 / 100) * U ^ m :=
+        mul_le_mul_of_nonneg_right (h2.trans h3) hP0.le
+      linarith
+    nlinarith
+  have hA : (1 / (2 * π) + Task259.countQ U) *
+      ((1 + (m : ℝ) * Real.log (U / (2 * π))) / ((m : ℝ) ^ 2 * U ^ m))
+      ≤ (15916 / 100000 + 5 / U) * (1888 / 3600) / U ^ m := by
+    rw [show (1 + (m : ℝ) * Real.log (U / (2 * π))) / ((m : ℝ) ^ 2 * U ^ m) =
+      ((1 + (m : ℝ) * Real.log (U / (2 * π))) / ((m : ℝ) ^ 2)) / U ^ m by field_simp]
+    rw [mul_div_assoc']
+    apply div_le_div_of_nonneg_right _ hP0.le
+    apply mul_le_mul (by linarith) hfac _ (by positivity)
+    apply div_nonneg _ (by positivity)
+    nlinarith
+  have hB : 2 * Task259.countRemainder U * (1 / U ^ (m + 1)) ≤ 36 / U / U ^ m := by
+    rw [pow_succ]
+    rw [show 2 * Task259.countRemainder U * (1 / (U ^ m * U)) = 2 * Task259.countRemainder U / U / U ^ m by
+      field_simp]
+    apply div_le_div_of_nonneg_right _ hP0.le
+    apply div_le_div_of_nonneg_right _ hU0.le
+    linarith
+  have hsmall : (15916 / 100000 + 5 / U) * (1888 / 3600) + 36 / U ≤ 93 / 200 := by
+    have h1 : 5 / U ≤ 5 / (3000000000000 - 1 : ℝ) :=
+      div_le_div_of_nonneg_left (by norm_num) (by norm_num) hUlo
+    have h2 : 36 / U ≤ 36 / (3000000000000 - 1 : ℝ) :=
+      div_le_div_of_nonneg_left (by norm_num) (by norm_num) hUlo
+    norm_num at h1 h2 ⊢
+    linarith
+  have hfin : (15916 / 100000 + 5 / U) * (1888 / 3600) / U ^ m + 36 / U / U ^ m ≤
+      1 / (2 * 3000000000000 ^ m) := by
+    have hHm : (0 : ℝ) < 3000000000000 ^ m := by positivity
+    have hsum : (15916 / 100000 + 5 / U) * (1888 / 3600) / U ^ m + 36 / U / U ^ m =
+        ((15916 / 100000 + 5 / U) * (1888 / 3600) + 36 / U) / U ^ m := by field_simp
+    rw [hsum, div_le_div_iff₀ hP0 (by positivity)]
+    nlinarith
+  linarith
+
 /-- LEAF: page 7 display 2.47 at the verified height H = 3e12 of Platt and Trudgian 2021, for
 both signs of the ordinate, from the Riemann von Mangoldt count with Rosser's error, input b of
 Theorem 2.4 on page 6, for the parameter m of rows 58, 59, 60 and 150 of Table 2 on page 13,
@@ -89,7 +205,28 @@ theorem endpoint_top_power_tail_S10 {r : PrintedRow} (hr : r ∈ tableTwo)
     ∑ ρ ∈ s.filter (fun ρ => ¬ |ρ.1.im| ≤ 3000000000000),
         (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1) ≤
       1 / (3000000000000 : ℝ) ^ r.m := by
-  sorry
+  obtain ⟨hm60, hm65⟩ := row_m_bounds_top_S10 r hr hhigh
+  have hm0 : 0 < r.m := by omega
+  have hwin : ∀ V : ℝ, (3000000000000 : ℝ) ≤ V →
+      Task259.positiveZeroSum (fun z : ℂ => if (3000000000000 : ℝ) ≤ z.im ∧
+          z.im < V then 1 / z.im ^ (r.m + 1) else 0) ≤
+        1 / (2 * 3000000000000 ^ r.m) := by
+    intro V hV
+    exact power_window_generic_S1k (m := r.m) hm0 (Or.inr rfl) hV
+      (window_numeric_top_S10 hm60 hm65 (by norm_num) (le_refl _) (by norm_num))
+  have hone : ∀ t : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1},
+      ∑ ρ ∈ t.filter (fun ρ => (3000000000000 : ℝ) < ρ.1.im),
+        (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) / |ρ.1.im| ^ (r.m + 1) ≤
+        1 / (2 * 3000000000000 ^ r.m) := by
+    intro t
+    exact power_tail_pos_generic_S1k (Or.inr rfl) hwin t
+  have h := power_tail_both_generic_S1k (m := r.m) (C := 1 / (2 * 3000000000000 ^ r.m))
+    (Or.inr rfl) hone s
+  have e : 2 * (1 / (2 * 3000000000000 ^ r.m)) = 1 / (3000000000000 : ℝ) ^ r.m := by
+    have : ((3000000000000 : ℝ) ^ r.m) ≠ 0 := by positivity
+    field_simp
+  rw [e] at h
+  exact h
 
 /-- LEAF: page 9 display 2.60 with sigma = 1 at H = 3e12, the numeric size of the top range for
 rows 58, 59, 60 and 150 of Table 2 on page 13: F_{m,m,delta} of display 2.24 times
@@ -164,6 +301,7 @@ theorem endpoint_top_height_zero_tail_high_split_S10 {r : PrintedRow} (hr : r �
     _ ≤ 1 / 100000 := endpoint_top_numeric_S10 hr hhigh
 
 #print axioms zeroSummand_le_top_S10
+#print axioms endpoint_top_power_tail_S10
 #print axioms endpoint_top_height_zero_tail_high_split_S10
 
 end LeanLab.KadiriLumley2014.Task92
