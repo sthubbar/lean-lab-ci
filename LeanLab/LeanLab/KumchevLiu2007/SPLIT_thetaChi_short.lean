@@ -25,6 +25,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Split1122A12Corr
 import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
+import LeanLab.task5823.PrimitivePsiShortLeaf
 
 namespace LeanLab.KumchevLiu2007.Split1122A12Corr
 
@@ -518,7 +519,7 @@ theorem primitive_psi_short :
         ‖∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
           (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * ψ m)‖ ≤
           C * windowY X ε * Real.log X ^ (-A) := by
-  sorry
+  exact _root_.LeanLab.Task5823.primitive_psi_short_leaf
 
 /-- PROVED. A nonprincipal character has a nonprincipal primitive character: the primitive
 character changes level back to chi, and the change of level of 1 is 1. -/
