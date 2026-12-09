@@ -253,6 +253,44 @@ theorem perH_not_uniform_endpoint_target139 (γ δ C : ℝ) (N₀ : ℕ)
         mul_lt_mul_of_pos_right hratio (Real.rpow_pos_of_pos hn0 _)
     exact hlt.trans_le hcrit
 
+/-- Arithmetic input for the endpoint leaf: the fourth power of the logarithm is eventually
+below any fixed positive power of n. -/
+private theorem log_pow_four_le_rpow139 (η : ℝ) (hη : 0 < η) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Real.log (n : ℝ) ^ 4 ≤ (n : ℝ) ^ η := by
+  have ho := (isLittleO_log_rpow_atTop (by positivity : (0 : ℝ) < η / 4)).bound
+    (by norm_num : (0 : ℝ) < 1)
+  have hn := tendsto_natCast_atTop_atTop.eventually (ho.and (Filter.eventually_ge_atTop 1))
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hn
+  refine ⟨N, fun n hn' => ?_⟩
+  obtain ⟨hb, h1⟩ := hN n hn'
+  have hn0 : (0 : ℝ) ≤ n := by positivity
+  have hl0 : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg h1
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hl0,
+    abs_of_nonneg (Real.rpow_nonneg hn0 _), one_mul] at hb
+  calc Real.log (n : ℝ) ^ 4 ≤ ((n : ℝ) ^ (η / 4)) ^ 4 := by gcongr
+    _ = (n : ℝ) ^ η := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hn0]; norm_num
+
+/-- The endpoint window is short: on the target width range the window is at most n over 12. -/
+private theorem endpoint_width139 (γ : ℝ) (hγ : 44 / 45 < γ) (hγ1 : γ < 1) :
+    ∃ δ : ℝ, 0 < δ ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (n : ℝ) ^ (songExponent γ + δ) ≤ (n : ℝ) / 12 := by
+  have hs1 : songExponent γ < 1 := (songExponent_mem hγ hγ1).2
+  refine ⟨(1 - songExponent γ) / 2, by linarith, ?_⟩
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
+    (((_root_.tendsto_rpow_atTop (show (0 : ℝ) < (1 - songExponent γ) / 2 by linarith)).comp
+      tendsto_natCast_atTop_atTop).eventually_ge_atTop (12 : ℝ))
+  refine ⟨max 1 N, fun n hn => ?_⟩
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hprod : (n : ℝ) ^ (songExponent γ + (1 - songExponent γ) / 2) *
+      (n : ℝ) ^ ((1 - songExponent γ) / 2) = n := by
+    rw [← Real.rpow_add hn0,
+      show songExponent γ + (1 - songExponent γ) / 2 + (1 - songExponent γ) / 2 = 1 by ring,
+      Real.rpow_one]
+  have hbig : (12 : ℝ) ≤ (n : ℝ) ^ ((1 - songExponent γ) / 2) := hN n (by omega)
+  linarith [mul_le_mul_of_nonneg_left hbig
+    (Real.rpow_nonneg hn0.le (songExponent γ + (1 - songExponent γ) / 2))]
+
 /-- LEAF: Song 2020 page 8, first display, the per h bound for the von Mangoldt sums of
 pages 5 to 7, on the endpoint range, uniformly for 1 ≤ |h| ≤ ⌈n^(2-2γ) log^4 n⌉ and every
 initial segment, of size y n^(3γ-3) / log^8 n. Class HARD. The printed per h bound carries
@@ -267,27 +305,49 @@ theorem endpoint_lambda_uniform139 :
             ‖lambdaSum γ n y α h t‖ ≤
               C * (y * (n : ℝ) ^ (3 * γ - 3) / Real.log (n : ℝ) ^ 8) := by
   intro γ hγ hγ1
-  obtain ⟨Cs, hCs, Ns, hsmall⟩ := endpoint_lambda_small_h139 γ hγ hγ1
-  suffices hlarge :
-      ∃ δ : ℝ, 0 < δ ∧ ∃ Cl : ℝ, ∃ Nl : ℕ, ∀ n : ℕ, Nl ≤ n → ∀ y : ℝ,
-        (n : ℝ) ^ songExponent γ < y → y < (n : ℝ) ^ (songExponent γ + δ) →
-        y ≤ (n : ℝ) / 3 → ∀ α : ℝ, ∀ h : ℤ, h ≠ 0 →
-          |h| ≤ (⌈(n : ℝ) ^ (2 - 2 * γ) * Real.log (n : ℝ) ^ 4⌉₊ : ℤ) →
-          (n : ℝ) ^ (1 - γ) < |(h : ℝ)| → ∀ t : ℝ,
-            ‖lambdaSum γ n y α h t‖ ≤
-              Cl * (y * (n : ℝ) ^ (3 * γ - 3) / Real.log (n : ℝ) ^ 8) by
-    obtain ⟨δ, hδ, Cl, Nl, hlarge⟩ := hlarge
-    refine ⟨δ, hδ, max Cs Cl, max 3 (max Ns Nl), ?_⟩
-    intro n hn y hy hyδ hy3 α h hh hH t
-    have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast (show 3 ≤ n by omega)
-    have hy0 : 0 < y := (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < n) _).trans hy
-    by_cases hk : |(h : ℝ)| ≤ (n : ℝ) ^ (1 - γ)
-    · exact (hsmall n (by omega) y hy hy3 α h hh hk t).trans
-        (mul_le_mul_of_nonneg_right (le_max_left Cs Cl) (by positivity))
-    · exact (hlarge n (by omega) y hy hyδ hy3 α h hh hH (lt_of_not_ge hk) t).trans
-        (mul_le_mul_of_nonneg_right (le_max_right Cs Cl) (by positivity))
-  -- The available perH estimate cannot supply this high frequency saving.
-  sorry
+  obtain ⟨δ, hδ, Nw, hw⟩ := endpoint_width139 γ hγ hγ1
+  obtain ⟨C, hC, N, hLambda⟩ :=
+    LeanLab.Song2020.Route773Discrepancy.lambda_uniform773 γ hγ hγ1
+  obtain ⟨NL, hL⟩ := log_pow_four_le_rpow139 ((1 - γ) / 10) (by linarith)
+  refine ⟨δ, hδ, C, max 2 (max Nw (max N NL)), ?_⟩
+  intro n hn y hy hyδ hy3 α h hh hfreq t
+  have hn1 : (1 : ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hy12 : y ≤ (n : ℝ) / 12 := hyδ.le.trans (hw n (by omega))
+  let X : ℝ := (n : ℝ) ^ (2 - 2 * γ) * Real.log (n : ℝ) ^ 4
+  have hlog4 : Real.log (n : ℝ) ^ 4 ≤ (n : ℝ) ^ ((1 - γ) / 10) := hL n (by omega)
+  have hX : X ≤ (n : ℝ) ^ (21 / 10 * (1 - γ)) := by
+    calc X ≤ (n : ℝ) ^ (2 - 2 * γ) * (n : ℝ) ^ ((1 - γ) / 10) :=
+          mul_le_mul_of_nonneg_left hlog4 (by positivity)
+      _ = (n : ℝ) ^ (21 / 10 * (1 - γ)) := by
+          rw [← Real.rpow_add hn0,
+            show 2 - 2 * γ + (1 - γ) / 10 = 21 / 10 * (1 - γ) by ring]
+  have hceil : (⌈X⌉₊ : ℝ) ≤ 2 * (n : ℝ) ^ (21 / 10 * (1 - γ)) := by
+    have := Nat.ceil_lt_add_one (show 0 ≤ X by dsimp [X]; positivity)
+    have := Real.one_le_rpow hn1.le (show 0 ≤ 21 / 10 * (1 - γ) by linarith)
+    linarith
+  have hfreqR : |(h : ℝ)| ≤ (⌈X⌉₊ : ℝ) := by
+    dsimp [X]
+    exact_mod_cast hfreq
+  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos hn1
+  have hlog8 : Real.log (n : ℝ) ^ 8 ≤ (n : ℝ) ^ ((1 - γ) / 3) := by
+    calc Real.log (n : ℝ) ^ 8 = (Real.log (n : ℝ) ^ 4) ^ 2 := by ring
+      _ ≤ ((n : ℝ) ^ ((1 - γ) / 10)) ^ 2 := by gcongr
+      _ = (n : ℝ) ^ ((1 - γ) / 10 * 2) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]; norm_num
+      _ ≤ (n : ℝ) ^ ((1 - γ) / 3) :=
+          Real.rpow_le_rpow_of_exponent_le hn1.le (by linarith)
+  have hy0 : 0 < y := (Real.rpow_pos_of_pos hn0 _).trans hy
+  refine (hLambda n (by omega) y hy hy12 α h hh (hfreqR.trans hceil) t).trans ?_
+  apply mul_le_mul_of_nonneg_left _ hC
+  apply (le_div_iff₀ (pow_pos hlog 8)).mpr
+  calc y * (n : ℝ) ^ (-(10 / 3) * (1 - γ)) * Real.log (n : ℝ) ^ 8
+      = (y * (n : ℝ) ^ (-(10 / 3) * (1 - γ))) * Real.log (n : ℝ) ^ 8 := by ring
+    _ ≤ (y * (n : ℝ) ^ (-(10 / 3) * (1 - γ))) * (n : ℝ) ^ ((1 - γ) / 3) :=
+        mul_le_mul_of_nonneg_left hlog8 (mul_nonneg hy0.le (Real.rpow_nonneg hn0.le _))
+    _ = y * (n : ℝ) ^ (3 * γ - 3) := by
+        rw [mul_assoc, ← Real.rpow_add hn0,
+          show -(10 / 3 : ℝ) * (1 - γ) + (1 - γ) / 3 = 3 * γ - 3 by ring]
 
 /-- CONDITIONAL ON `endpoint_lambda_uniform139`. The exact statement of
 `Route1127EndpointS1.endpoint_lambda_sum139`: the constant bound summed over the 2H
