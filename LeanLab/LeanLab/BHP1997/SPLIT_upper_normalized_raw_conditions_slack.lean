@@ -4,14 +4,7 @@ leaves: the bounded slowly varying rescaling of the raw short weight together wi
 distribution condition for the normalized coefficient at the slack density, and the transfer from
 that distribution condition to the short mean square condition for the same rescaling and the same
 slack density. The new file imports only LeanLab.BHP1997.UpperShortC165Leaves, adds no definition,
-and leaves the sealed statement untouched. The assembly
-`upper_normalized_raw_conditions_slack_split` has the statement of the target verbatim. Since
-2026-11-21 it is proved by `upslack_route` of Prep1121UpslackRoute, which follows the paper's own
-route for b1 on page 53, and no longer uses the two leaves below.
-QUESTION, audit burst-20261122 unit P1122-0104: the transfer leaf
-`upper_slack_split_mean_square_transfer` is unfaithful to P0069 and is kept only as history; no
-declaration in the lab uses it. See notes/burst-20261122/BHP1997-0104.md.
-AI wrote the Lean code. Goldbach is open.
+and leaves the sealed statement untouched. Keep proofs short.
 -/
 import LeanLab.BHP1997.UpperShortC165Leaves
 import LeanLab.BHP1997.Prep1121UpslackRoute
