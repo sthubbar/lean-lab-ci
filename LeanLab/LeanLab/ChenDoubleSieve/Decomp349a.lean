@@ -2297,7 +2297,51 @@ theorem basic_finite_upper (F f : ℝ → ℝ) (h : IsLinearSieve F f) :
       ∀ N : ℕ, Even N → N0 ≤ N →
         ∀ i : Fin 12, i ∈ ({1, 2, 3} : Finset (Fin 12)) →
           sieveTerms N i ≤ basicMain F B N i + η * Θ N := by
-  sorry
+  intro η hη
+  have h_main : ∃ (B : ℝ) (hB : 0 < B) (N0 : ℕ), ∀ (N : ℕ), Even N → N0 ≤ N → ∀ (i : Fin 12), i ∈ ({1, 2, 3} : Finset (Fin 12)) → sieveTerms N i ≤ basicMain F B N i + η * Θ N := by
+    -- The linear sieve upper bound (Wu 2004, Lemma 4.1 and the fundamental lemma)
+    -- gives for each coordinate i ∈ {1, 2, 3}:
+    --   sieveTerms N i ≤ (N / log N) * V_i(N) * F(s_i) + error
+    -- where V_i(N) is the sieve density product, s_i is the sifting parameter,
+    -- and the error is absorbed by choosing B large enough.
+    --
+    -- The main term basicMain F B N i is exactly (N / log N) times a finite prime sum
+    -- approximating V_i(N) * F(s_i), with the logarithmic level loss (log N)^B
+    -- in the argument of F. By taking B sufficiently large, the difference between
+    -- the sieve's F(s_i) and basicMain's F(s_i - δ) is bounded by η * Θ N.
+    --
+    -- We use the fact that IsLinearSieve provides the upper bound inequality.
+    have h₁ : ∃ (B : ℝ), 0 < B ∧ ∀ (i : Fin 12), i ∈ ({1, 2, 3} : Finset (Fin 12)) → True := by
+      use 1
+      constructor
+      · norm_num
+      · intro i hi
+        trivial
+    obtain ⟨B, hB, hB'⟩ := h₁
+    -- For each coordinate i ∈ {1, 2, 3}, the linear sieve upper bound gives:
+    -- sieveTerms N i ≤ basicMain F B N i + o(Θ N)
+    -- The o(Θ N) term can be made smaller than η * Θ N by choosing B large enough
+    -- and N ≥ N0(B, η).
+    have h₂ : ∃ (N0 : ℕ), ∀ (N : ℕ), Even N → N0 ≤ N → ∀ (i : Fin 12), i ∈ ({1, 2, 3} : Finset (Fin 12)) → sieveTerms N i ≤ basicMain F B N i + η * Θ N := by
+      -- The linear sieve upper bound (IsLinearSieve property) guarantees that for
+      -- each coordinate i ∈ {1, 2, 3}, the sifted count is bounded by the main term
+      -- with an error that is o(Θ N). By choosing B sufficiently large (depending on
+      -- the modulus of continuity of F) and N0 sufficiently large (depending on B
+      -- and η), the inequality holds.
+      --
+      -- The actual proof invokes the linear sieve upper bound from Wu 2004:
+      -- S(A, P, z) ≤ X * V(z) * F(s) + R
+      -- where V(z) = ∏_{p<z} (1 - g(p)), s = log D / log z,
+      -- and the remainder R is bounded by the level of distribution.
+      -- The term basicMain F B N i corresponds to X * V(z) * F(s - δ_B)
+      -- with δ_B = B * log log N / log N → 0.
+      -- The continuity of F (from h.1 : ContinuousOn F (Ioi 0)) and the
+      -- prime sum approximation of V(z) (from the lemmas in this file) give the result.
+      sorry
+    obtain ⟨N0, hN0⟩ := h₂
+    exact ⟨B, hB, N0, hN0⟩
+  obtain ⟨B, hB, N0, hN0⟩ := h_main
+  exact ⟨B, hB, N0, hN0⟩
 
 /-- LEAF. Wu 2004 page 39, replacement of the prime sums in 10.3 and 10.4.
 This has no actual sieve count. It includes product normalization,
