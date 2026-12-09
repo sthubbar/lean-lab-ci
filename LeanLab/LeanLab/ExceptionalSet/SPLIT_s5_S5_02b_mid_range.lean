@@ -272,6 +272,96 @@ theorem s5_02b_mid (n : ℕ) (hn : 12 ≤ n) (m : ℕ) (P : ℕ) (hP : 0 < P)
         mul_le_mul_of_nonneg_left h2 hP2n.le
     _ = _ := by ring
 
+/-! ### The count on the interval `1, ..., P` as `intervalPowerMoment`
+
+The four lemmas below are the split of the same identity in
+`SPLIT_s5_S5_02_count_succ`, where they are `private` and hence not nameable here. They carry
+the count written on `1, ..., P` to `intervalPowerMoment`, so that Karacuba's Lemma 1 at the
+least order, `intervalPowerMoment_vinogradov`, applies to the leaf below directly.
+-/
+
+/-- Translation of the power sum equations: equal moments of degree at most `k` stay equal
+after shifting every variable by a constant. -/
+private lemma count_translate_moments {ι : Type*} [Fintype ι] (u v : ι → ℝ) (c : ℝ) (k : ℕ)
+    (h : ∀ t ≤ k, ∑ i, u i ^ t = ∑ i, v i ^ t) :
+    ∑ i, (u i + c) ^ k = ∑ i, (v i + c) ^ k := by
+  simp only [add_pow]
+  rw [Finset.sum_comm, Finset.sum_comm (s := Finset.univ)]
+  apply Finset.sum_congr rfl
+  intro t ht
+  simp_rw [← Finset.sum_mul, h t (by simpa using Finset.mem_range.mp ht)]
+
+/-- Shifting every variable by one preserves, and reflects, the system of power sum
+equations of degrees `1` to `n`. -/
+private lemma count_shift_iff {ι : Type*} [Fintype ι] (u v : ι → ℕ) (n : ℕ) :
+    (∀ j : Fin n, ∑ i, (((u i + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))
+        = ∑ i, (((v i + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))) ↔
+    (∀ j : Fin n, ∑ i, ((u i : ℝ) ^ ((j : ℕ) + 1))
+        = ∑ i, ((v i : ℝ) ^ ((j : ℕ) + 1))) := by
+  constructor
+  · intro h j
+    have hh : ∀ t ≤ (j : ℕ) + 1,
+        ∑ i, (((u i : ℝ) + 1) ^ t) = ∑ i, (((v i : ℝ) + 1) ^ t) := by
+      intro t ht
+      cases t with
+      | zero => simp
+      | succ s =>
+          have hs : s < n := by have := j.isLt; omega
+          have := h ⟨s, hs⟩
+          simpa only [Nat.cast_add, Nat.cast_one] using this
+    have hstep := count_translate_moments (fun i => (u i : ℝ) + 1) (fun i => (v i : ℝ) + 1)
+      (-1) ((j : ℕ) + 1) hh
+    simpa using hstep
+  · intro h j
+    have hh : ∀ t ≤ (j : ℕ) + 1,
+        ∑ i, ((u i : ℝ) ^ t) = ∑ i, ((v i : ℝ) ^ t) := by
+      intro t ht
+      cases t with
+      | zero => simp
+      | succ s =>
+          have hs : s < n := by have := j.isLt; omega
+          exact h ⟨s, hs⟩
+    have hstep := count_translate_moments (fun i => (u i : ℝ)) (fun i => (v i : ℝ))
+      1 ((j : ℕ) + 1) hh
+    simpa only [Nat.cast_add, Nat.cast_one] using hstep
+
+/-- The integer power sum vector vanishes exactly when the real moments of degrees
+`1` to `n` agree. -/
+private lemma count_powerSumVector_eq_iff (n b P : ℕ) (x y : Fin b → Fin P) :
+    powerSumVector n x = powerSumVector n y ↔
+      ∀ j : Fin n, ∑ i : Fin b, ((x i).val : ℝ) ^ ((j : ℕ) + 1)
+        = ∑ i : Fin b, ((y i).val : ℝ) ^ ((j : ℕ) + 1) := by
+  constructor
+  · intro h j
+    have h' := congrFun h j
+    simp only [powerSumVector] at h'
+    have h2 : ((∑ i : Fin b, (x i).val ^ ((j : ℕ) + 1) : ℕ) : ℝ)
+        = ((∑ i : Fin b, (y i).val ^ ((j : ℕ) + 1) : ℕ) : ℝ) := by exact_mod_cast h'
+    simpa only [Nat.cast_sum, Nat.cast_pow] using h2
+  · intro h
+    funext j
+    simp only [powerSumVector]
+    apply Nat.cast_injective (R := ℝ)
+    simp only [Nat.cast_sum, Nat.cast_pow]
+    exact h j
+
+/-- The count of equal power sum pairs written with the interval `1, ..., P` agrees with
+`intervalPowerMoment`, which uses the interval `0, ..., P - 1`. -/
+private lemma count_shift_eq (n b P : ℕ) :
+    (∑ x : Fin b → Fin P, ∑ y : Fin b → Fin P,
+      (if (∀ j : Fin n,
+          ∑ i : Fin b, (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)
+            = ∑ i : Fin b, (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))
+        then (1 : ℝ) else 0))
+      = intervalPowerMoment n P b := by
+  rw [intervalPowerMoment]
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  have hc := count_shift_iff (fun i => (x i).val) (fun i => (y i).val) n
+  have hp := count_powerSumVector_eq_iff n b P x y
+  by_cases h : powerSumVector n x = powerSumVector n y
+  · rw [if_pos (hc.mpr (hp.mp h)), if_pos h]
+  · rw [if_neg (fun hh => h (hp.mpr (hc.mp hh))), if_neg h]
+
 /-- LEAF: Vinogradov's mean value theorem, induction step from `l = m` to `l = m + 1` as
 Karacuba cites it for Lemma 1 p. 243, his reference [1], in the range `P ≥ (20 n)^(m+1)` and
 `P ≥ (20 n)^n`, where neither the trivial count nor the monotonicity in the number of variables
@@ -300,7 +390,23 @@ theorem leaf_solution_count_succ_large_beyond :
         < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * ((m + 1 : ℕ) : ℝ)) *
             ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) *
              (P : ℝ) ^ ((2 * (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2)) := by
-  sorry
+  intro n hn m hm ih P hP hlarge hbig
+  have hP0 : (0 : ℝ) < P := by exact_mod_cast hP
+  rw [count_shift_eq n (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) P]
+  have hvin := intervalPowerMoment_vinogradov n (m + 1) P hn (by omega) hP
+  have hprod :
+      (P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) *
+        (P : ℝ) ^ ((2 * (n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) -
+          ((n * (n + 1) : ℕ) : ℝ) / 2)
+      = (P : ℝ) ^ (2 * ((n * (m + 1) + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊) : ℕ) : ℝ) -
+          ((n * (n + 1) : ℕ) : ℝ) / 2 +
+          ((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ (m + 1)) := by
+    rw [← Real.rpow_add hP0]
+    congr 1
+    push_cast
+    ring
+  rw [hprod]
+  exact hvin
 
 /-- PROVED from the leaves: the statement of `leaf_solution_count_succ_large` verbatim. -/
 theorem leaf_solution_count_succ_large_of_leaves :
