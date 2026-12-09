@@ -29,7 +29,7 @@ summand is the constant one, and the character sum reduces to the plain sum of t
 coefficient minus its density. -/
 theorem upper_self_scaled_principal_trivial_character (q m : ℕ) :
     (1 : DirichletCharacter ℂ q) (m : ZMod q) = 1 := by
-  sorry
+  simpa
 
 /-- LEAF: the initial segment is empty below the level. Second step, the easy end of the truncation:
 rightInterval is the interval from the floor of the level Y to the floor of 2Y, so every index in it
@@ -112,11 +112,11 @@ theorem upper_self_scaled_principal_distribution_split
   · have htge : x ^ (11 / 20 + ε) ≤ t := le_of_lt (not_le.mp htY)
     have hcore : ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((b1 x m : ℂ) - ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
-          C0 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := hC0 x hx0 t htge ht
+          C0 * x ^ (11 / 20 + ε) * Real.log (x ^ (11 / 20 + ε)) ^ (-A) := hC0 x hx0 t htge ht
     have hsum : ∀ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
         ((b1 x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) -
           ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε))) =
-        ((b1 x m : ℂ) - ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε))) := by
+        ((b1 x m : ℂ) - ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)) := by
       intro m hm
       rw [upper_self_scaled_principal_trivial_character q m, mul_one]
     rw [Finset.sum_congr rfl hsum]
