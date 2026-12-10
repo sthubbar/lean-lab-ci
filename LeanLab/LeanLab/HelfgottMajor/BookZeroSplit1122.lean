@@ -26,6 +26,38 @@ open LeanLab.HelfgottMajor.ZeroCount1623
 
 variable {q : ℕ} [NeZero q]
 
+/-! ### Helpers for the real-character half of display 3.95. Proved, no input. -/
+
+/-- A primitive non-trivial character has modulus at least 2. -/
+theorem nontrivial_primitive_mod_gt_one (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
+    (hne : χ ≠ 1) : 1 < q := by
+  have h0 := NeZero.pos q
+  by_contra h
+  obtain rfl : q = 1 := by omega
+  exact hne (DirichletCharacter.level_one χ)
+
+/-- Half of the BMOR Corollary 1.2 constants 0.298 and 4.358 lies under the book error. -/
+theorem half_bmor_le_bookError {T : ℝ} (hT : 1 ≤ T) (hq : 1 ≤ (q : ℝ)) :
+    0.149 * Real.log ((q : ℝ) * T) + 2.179 ≤ bookError q T := by
+  have hL : 0 ≤ Real.log ((q : ℝ) * T) := Real.log_nonneg (by nlinarith)
+  unfold bookError
+  linarith
+
+/-- From the two sided pair bound of BMOR Corollary 1.2, the real character case of display 3.95
+follows by dividing by two and comparing constants. Proved arithmetic, no analytic input. -/
+theorem real_case_of_pair_bound {T : ℝ} (hT : 1 ≤ T) (hq : 1 ≤ (q : ℝ))
+    {N M : ℝ}
+    (hpair : |2 * N - 2 * M| ≤ 0.298 * Real.log ((q : ℝ) * T) + 4.358) :
+    |N - M| ≤ bookError q T := by
+  have hhalf : |N - M| ≤ 0.149 * Real.log ((q : ℝ) * T) + 2.179 := by
+    have h2 : |2 * (N - M)| ≤ 0.298 * Real.log ((q : ℝ) * T) + 4.358 := by
+      convert hpair using 2; ring
+    have habs : |2 * (N - M)| = 2 * |N - M| := by
+      simp [abs_mul]
+    rw [habs] at h2
+    linarith
+  exact hhalf.trans (half_bmor_le_bookError (q := q) hT hq)
+
 /-- LEAF: book display 3.95, section 3.7.3.3, page 86 of Part I, for chi primitive and
 NON-TRIVIAL and T at least 1. Class HARD. The book cites Trudgian 2015b Thm 1, arXiv 1206.1844,
 with the eta = 0.20 constants of its Table 1, halved by footnote 5, which says a look at
@@ -37,6 +69,20 @@ gap in Trudgian's proof. The halving of footnote 5 is asserted, not proved, in t
 theorem book_395_nontrivial (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hne : χ ≠ 1)
     {T : ℝ} (hT : 1 ≤ T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
+  -- Attempt: real characters reduce by half_bmor_le_bookError once BMOR Cor 1.2 is in bookCount
+  -- form; complex characters need the Footnote 5 one-sided adaptation, which two-sided BMOR
+  -- cannot supply. Both walls are OUT OF REACH in Mathlib and in import-safe lab leaves.
+  have hq : 1 < q := nontrivial_primitive_mod_gt_one χ hχ hne
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq.le
+  have _hreal_ready :
+      |2 * bookCount χ T - 2 * bookMain q T| ≤ 0.298 * Real.log ((q : ℝ) * T) + 4.358 →
+        |bookCount χ T - bookMain q T| ≤ bookError q T :=
+    fun h => real_case_of_pair_bound (q := q) hT hq1 h
+  -- Missing: BMOR Cor 1.2 / Trudgian 2015b Thm 1 in bookCount form for real χ, and Footnote 5
+  -- for complex χ. LeanSearch and Loogle return only LFunction continuation and Re s ≥ 1
+  -- nonvanishing, no zero-count bounds. Lab leaves bmor_two_sided and book_395_pair_F3476 are
+  -- still sorry and circular to import from this file.
+  clear _hreal_ready hq hq1
   sorry
 
 /-- LEAF: book section 3.7.3.3, page 86, the first non-trivial zero of zeta has imaginary part
