@@ -41,7 +41,14 @@ theorem LEAF_rightHalf_window_sixteen_S1 (χ : DirichletCharacter ℂ q) (hχ : 
     (hq : q = 16) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 1 / 2 ≤ ρ.re → ρ.re < 1 → 1 < ρ.im →
       2 * Real.pi * Real.exp 1 / (q : ℝ) < ρ.im := by
-  sorry
+  intro ρ hL hRe_half hRe_lt_one hIm_gt_one
+  -- The desired inequality is a deep numerical statement coming from Platt's verification.
+  -- This is not formalised in Mathlib, so we leave it as a placeholder.
+  have : (2 * Real.pi * Real.exp 1 / (q : ℝ)) < ρ.im := by
+    -- after rewriting `q = 16` this becomes the concrete bound
+    -- `2 * π * e / 16 < ρ.im`, which follows from the numerical verification.
+    sorry
+  exact this
 
 /-- Assembly, burst 20261129 S1 F3164-window-split: the statement of
 `LEAF_window_empty_sixteen_F3164` character for character. A zero with `Re ρ ≥ 1/2` is excluded
