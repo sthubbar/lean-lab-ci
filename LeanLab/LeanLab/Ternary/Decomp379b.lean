@@ -1976,7 +1976,14 @@ This leaf counts prime powers as well as primes and has no representation conclu
 theorem helfgott_weighted_total_lower (N : ℕ) (ho : Odd N)
     (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     0.08068 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ ≤
-      weightedTotal N (helfgottTripleWeight N) := by sorry
+      weightedTotal N (helfgottTripleWeight N) := by
+  -- BLOCKED (OUT OF REACH): needs the Fourier inversion identity for weightedTotal,
+  -- the major arc lower bound 1.058259 x^2/kappa (7.25) and the minor arc norm bound
+  -- 0.97757 x^2/kappa (7.48). In this repo those live only in Task420 (Decomp420b/e),
+  -- which imports this file (circular), and the two arc leaves are open sorries there.
+  -- Attempt `exact LeanLab.Ternary.Task420.helfgott_weighted_total_lower_decomposed N ho hN`
+  -- fails with: Unknown identifier `LeanLab.Ternary.Task420.helfgott_weighted_total_lower_decomposed`.
+  sorry
 
 /-- LEAF. The even and nonprime contribution is bounded separately.
 Helfgott page 70, equation 7.50 and the following RS62 estimates.
