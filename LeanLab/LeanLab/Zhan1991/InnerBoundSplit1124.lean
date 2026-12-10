@@ -158,6 +158,88 @@ private lemma vline_ps_hasDerivAt_ib {q : ℕ} (Nv : Fin 20 → ℝ) (χ : Diric
   exact hfin
 
 
+private lemma continuous_ee_ib (lam : ℝ) : Continuous (fun u : ℝ => ee (lam * u)) := by
+  unfold ee
+  fun_prop
+
+/-- Pointwise form of the differentiated line integral, on the whole interval `[N-A, N]`. -/
+private lemma deriv_vline_formula_ib {q : ℕ} (Nv : Fin 20 → ℝ) (χ : DirichletCharacter ℂ q)
+    (N : ℕ) (A T : ℝ) (hN : 2 ≤ N) (hA1 : 1 ≤ A) (hA2 : A ≤ (N : ℝ) ^ (2 / 3 : ℝ))
+    {u : ℝ} (hu : u ∈ Set.uIcc ((N : ℝ) - A) N) :
+    deriv (fun v : ℝ => Vline_ps Nv χ N A (1 / 2) T v) u
+      = (1 / (2 * π) : ℂ) * ∫ t in (-T)..T,
+          Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I) *
+            ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) := by
+  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hlt : A < (N : ℝ) := by
+    refine lt_of_le_of_lt hA2 ?_
+    have h1 : (N : ℝ) ^ (2 / 3 : ℝ) < (N : ℝ) ^ (1 : ℝ) :=
+      Real.rpow_lt_rpow_of_exponent_lt hN1 (by norm_num)
+    rwa [Real.rpow_one] at h1
+  have hcN : ((N : ℝ) - A) ≤ (N : ℝ) := by linarith
+  rw [Set.uIcc_of_le hcN] at hu
+  have huc : ((N : ℝ) - A) / 2 < u := by linarith [hu.1]
+  exact (vline_ps_hasDerivAt_ib Nv χ N A T hN hA1 hA2 huc).deriv
+
+/-- Fubini over the rectangle `[M-A, M] × [-T, T]`, with the factor `G t` pulled out of the
+`u` integral. -/
+private lemma fubini_exchange_ib {G : ℝ → ℂ} (hG : Continuous G) {M A lam T : ℝ}
+    (hc : 0 < M - A) (hA : 0 ≤ A) (hTN : -T ≤ T) :
+    ∫ u in (M - A)..M,
+        (∫ t in (-T)..T, G t * ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1))) *
+          ee (lam * u)
+      = ∫ t in (-T)..T, G t *
+          (∫ u in (M - A)..M,
+            ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) * ee (lam * u)) := by
+  classical
+  have hMN : M - A ≤ M := by linarith
+  have hcont : ContinuousOn
+      (Function.uncurry fun (u : ℝ) (t : ℝ) =>
+        G t * ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) * ee (lam * u))
+      (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) := by
+    change ContinuousOn (fun p : ℝ × ℝ =>
+      G p.2 * ((p.1 : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + p.2 * Complex.I) - 1)) * ee (lam * p.1))
+      (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T)
+    have hG' : ContinuousOn (fun p : ℝ × ℝ => G p.2)
+        (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) :=
+      hG.comp_continuousOn continuous_snd.continuousOn
+    have hbase : ContinuousOn (fun p : ℝ × ℝ => ((p.1 : ℝ) : ℂ))
+        (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) :=
+      Complex.continuous_ofReal.comp_continuousOn continuous_fst.continuousOn
+    have hexp : ContinuousOn (fun p : ℝ × ℝ => ((((1 / 2 : ℝ) : ℂ) + p.2 * Complex.I) - 1))
+        (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) := by fun_prop
+    have hcp : ContinuousOn (fun p : ℝ × ℝ =>
+        ((p.1 : ℝ) : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + p.2 * Complex.I) - 1))
+        (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) := by
+      refine hbase.cpow hexp (fun p hp => ?_)
+      exact Complex.ofReal_mem_slitPlane.2 (lt_of_lt_of_le hc hp.1.1)
+    have hee : ContinuousOn (fun p : ℝ × ℝ => ee (lam * p.1))
+        (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) :=
+      (continuous_ee_ib lam).comp_continuousOn continuous_fst.continuousOn
+    exact (hG'.mul hcp).mul hee
+  have hIntBox : MeasureTheory.IntegrableOn
+      (Function.uncurry fun (u : ℝ) (t : ℝ) =>
+        G t * ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) * ee (lam * u))
+      (Set.Icc (M - A) M ×ˢ Set.Icc (-T) T) :=
+    hcont.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+  have hInt : MeasureTheory.IntegrableOn
+      (Function.uncurry fun (u : ℝ) (t : ℝ) =>
+        G t * ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) * ee (lam * u))
+      (Set.uIoc (M - A) M ×ˢ Set.uIoc (-T) T) :=
+    hIntBox.mono_set (Set.prod_mono
+      (by rw [Set.uIoc_of_le hMN]; exact Set.Ioc_subset_Icc_self)
+      (by rw [Set.uIoc_of_le hTN]; exact Set.Ioc_subset_Icc_self))
+  trans ∫ u in (M - A)..M, ∫ t in (-T)..T,
+      G t * ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) * ee (lam * u)
+  · refine intervalIntegral.integral_congr (fun u _ => ?_)
+    rw [intervalIntegral.integral_mul_const]
+  · rw [MeasureTheory.intervalIntegral_intervalIntegral_swap
+      (F := fun (u : ℝ) (t : ℝ) =>
+        G t * ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1)) * ee (lam * u)) hInt]
+    refine intervalIntegral.integral_congr (fun t _ => ?_)
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_congr (fun u _ => mul_assoc _ _ _)
+
 /-- LEAF: page 264, the display after "The inner integral above can be estimated by Lemma 1":
 `∂_u Vline = (1/2π) ∫ F(s) u^{s-1} dt` on `Re s = 1/2`, and Fubini over `t ∈ [-T, T]`,
 `u ∈ [N-A, N]`, giving `∫ ∂_u Vline(u) e(λu) du = (1/2π) ∫_{-T}^{T} F(1/2+it) J(t) dt`.
@@ -168,7 +250,31 @@ theorem fubini_leaf_ib : ∃ N₀ : ℝ, ∀ (N : ℕ) (A lam T : ℝ) (q : ℕ)
     ∫ u in ((N : ℝ) - A)..N, deriv (fun v => Vline_ps Nv χ N A (1 / 2) T v) u * ee (lam * u)
       = (1 / (2 * π) : ℂ) * ∫ t in (-T)..T,
           Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I) * innerJ_ib N A lam t := by
-  sorry
+  refine ⟨2, ?_⟩
+  intro N A lam T q χ Nv hN hA1 hA2 hT
+  have hN2 : 2 ≤ N := by exact_mod_cast hN
+  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hlt : A < (N : ℝ) := by
+    refine lt_of_le_of_lt hA2 ?_
+    have h1 : (N : ℝ) ^ (2 / 3 : ℝ) < (N : ℝ) ^ (1 : ℝ) :=
+      Real.rpow_lt_rpow_of_exponent_lt hN1 (by norm_num)
+    rwa [Real.rpow_one] at h1
+  have hcpos : 0 < (N : ℝ) - A := by linarith
+  have hTT : -T ≤ T := by linarith
+  trans (1 / (2 * π) : ℂ) * ∫ u in ((N : ℝ) - A)..N,
+      (∫ t in (-T)..T, Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I) *
+        ((u : ℂ) ^ ((((1 / 2 : ℝ) : ℂ) + t * Complex.I) - 1))) * ee (lam * u)
+  · rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr (fun u hu => ?_)
+    rw [deriv_vline_formula_ib Nv χ N A T hN2 hA1 hA2 hu]
+    ring
+  · have hex := fubini_exchange_ib (G := fun t => Fprod Nv χ (((1 / 2 : ℝ) : ℂ) + t * Complex.I))
+      (Fprod_continuous_ib Nv χ) (M := (N : ℝ)) (A := A) (lam := lam) (T := T) hcpos
+      (by linarith) hTT
+    rw [hex]
+    refine congrArg (fun z => (1 / (2 * π) : ℂ) * z) ?_
+    refine intervalIntegral.integral_congr (fun t _ => ?_)
+    simp only [innerJ_ib]
 
 /-- LEAF: page 264 to page 265 first display, Lemma 1 applied to
 `∫_{N-A}^N u^{-1/2} e(t log u / 2π + λu) du` with `G = u^{-1/2} ≤ 2 N^{-1/2}` and
