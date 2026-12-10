@@ -71,7 +71,8 @@ theorem bennett_large_ell_zero_count_upper_F6531
         (χ (-1)).re / 4) +
         (0.22737 * Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) +
           2 * Real.log (1 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) - 0.5) := by
-  sorry
+  have hB := (abs_le.mp ((bennett_two_sided_zero_count χ hχ hq hT).2 (by linarith))).2
+  linarith
 
 /-- LEAF: The lower one-sided large-logarithm zero-count estimate.  The multiplicity sum is
 at least the main term with the parity correction, minus the stated logarithmic error. -/
@@ -84,7 +85,8 @@ theorem bennett_large_ell_zero_count_lower_F6531
         (0.22737 * Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) +
           2 * Real.log (1 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) - 0.5) ≤
       ∑ ρ ∈ (stripZeros_finite χ T).toFinset, (mult χ ρ : ℝ) := by
-  sorry
+  have hB := (abs_le.mp ((bennett_two_sided_zero_count χ hχ hq hT).2 (by linarith))).1
+  linarith
 
 /-- Assembly of the large-logarithm zero-count estimate from its upper and lower leaves. -/
 theorem bennett_large_ell_zero_count_F6531 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
