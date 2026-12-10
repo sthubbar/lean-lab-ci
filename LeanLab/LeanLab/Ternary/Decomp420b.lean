@@ -156,6 +156,15 @@ theorem helfgott_minor_norm_integral_upper (N : ℕ)
     (∫ α in Set.Ioc (0 : ℝ) 1 \ helfgottMajorArcs (LeanLab.Helfgott2013.xOf N),
       ‖helfgottIntegrand N α‖) ≤
         0.97757 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ := by
+  -- BLOCKED 2026-12-09 FREE-nv-3 task7883 helfgott_minor_norm_integral_upper:
+  -- OUT OF REACH. The required analytic minor-arc integral estimate is Helfgott
+  -- Theorem 6.3 / equation 7.48 (arXiv 1312.7748v2 page 69), a cited published
+  -- input. The codebase acknowledges this: Feed1122Decomp420b.helfgott_theorem63_minor_inputs
+  -- is a sorry marked "cited published input". The helper
+  -- helfgott_minor_norm_integral_upper_of_repaired_inputs reduces the goal to
+  -- exactly that missing integral bound. Searches run: grep for "theorem63",
+  -- "minor_total", "helfgottIntegrand.*norm.*integral", "S.*norm.*L2" across
+  -- all .lean files; no proved lemma supplying the integral bound exists.
   sorry
 
 /-- The exact existing weighted total lower bound follows from the three smaller leaves.
