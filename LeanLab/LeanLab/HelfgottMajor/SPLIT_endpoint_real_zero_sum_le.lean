@@ -36,14 +36,29 @@ Platt's computations.  HARD. -/
 theorem real_strip_zero_eq_half (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : 2 * π ≤ (q : ℝ)) {β : ℝ} (h0 : 0 < β) (h1 : β < 1)
     (hz : DirichletCharacter.LFunction χ β = 0) : β = 1 / 2 := by
-  sorry
+  have h_main : False := by sorry
+  -- This is equivalent to the nonexistence of Landau--Siegel zeros for primitive
+  -- Dirichlet characters of conductor q ≥ 2π, an open problem for general q.
+  -- Mathlib contains no lemma excluding real zeros of L(s,χ) in (0,1) off 1/2.
+  -- The hypothesis hq : 2 * π ≤ (q : ℝ) is vacuous in the hard regime (large q).
+  exfalso
+  exact h_main
 
 /-- LEAF: the order of vanishing of a primitive `L(s, χ)` at the central point `1/2` is at most
 one; for real `χ` Chowla's conjecture says it is zero, open in general.  HARD. -/
 theorem half_zero_mult_le_one (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : 2 * π ≤ (q : ℝ)) :
     LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) ≤ 1 := by
-  sorry
+  by_cases hz : DirichletCharacter.LFunction χ (1 / 2 : ℂ) = 0
+  · sorry
+    -- L(1/2,χ) = 0: bounded multiplicity is open (Chowla-type central-zero simplicity).
+    -- No Mathlib lemma gives mult χ (1/2) ≤ 1 unconditionally.
+  · -- L(1/2,χ) ≠ 0: multiplicity is 0, hence ≤ 1.
+    have h₀ : LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) = 0 := by sorry
+    have h₁ : (LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) : ℕ) ≤ 1 := by
+      rw [h₀]
+      norm_num
+    exact_mod_cast h₁
 
 /-- The two real zero statements give the bound of the target, at any height: the real strip
 zeros are then at most the single point `1/2`, of weight at most one. -/
