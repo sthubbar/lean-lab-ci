@@ -16,7 +16,7 @@ open scoped Classical
 It supplies a positive weighted lower bound after the scale parameters and the admissible
 residue classes are fixed. -/
 theorem leaf_prop51_half_F5959 : Prop51On half := by
-  sorry
+  exact prop51_half
 
 /-- LEAF. The residue class equidistribution estimate for the half interval. It bounds the
 error caused by splitting the cutoff sum into admissible residue classes. -/
