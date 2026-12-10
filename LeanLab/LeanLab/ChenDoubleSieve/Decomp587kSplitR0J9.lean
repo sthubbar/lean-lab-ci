@@ -2328,6 +2328,93 @@ private theorem mid_r0j9 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {φ : ℝ} (h�
       = (∫ x in domain (fun _ : Fin 3 => (100 / 353 : ℝ)) (fun _ : Fin 3 => (25 / 61 : ℝ)), ω ((φ - ∑ j, x j) / x 1) / ((∏ j, x j) * x 1)) from rfl]
   exact le_trans hkey (by norm_num)
 
+/-! ## Calculus base for the low window `φ ≤ 9 / 4`
+
+Two exact one dimensional masses.  The cell certificate for `window_low` needs the ordered
+triple masses `∫_p^q log (q/x)/x^2`, `∫_p^q log (x/p)/x^2` (already `n9_log_integral`) and
+`∫_p^q log (x/p) log (q/x)/x^2`, which is a combination of the two below.  Proved here so that
+the low window development starts from a compiled base. -/
+
+/-- `∫ log (q/x)/x^2 = 1/q - (1 - log (q/p))/p`. -/
+private theorem r0j9_int_log_hi {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≤ q) :
+    (∫ x in p..q, Real.log (q / x) / x ^ 2) = 1 / q - (1 - Real.log (q / p)) / p := by
+  have hne : ∀ v ∈ Set.uIcc p q, v ≠ 0 := by
+    intro v hv
+    rw [Set.uIcc_of_le hpq] at hv
+    exact (lt_of_lt_of_le hp hv.1).ne'
+  have hderiv : ∀ v ∈ Set.uIcc p q,
+      HasDerivAt (fun v : ℝ => (1 - Real.log (q / v)) / v) (Real.log (q / v) / v ^ 2) v := by
+    intro v hv
+    rw [Set.uIcc_of_le hpq] at hv
+    have hv0 : 0 < v := lt_of_lt_of_le hp hv.1
+    have hin : HasDerivAt ((fun _ : ℝ => q) / id) (-(q / v ^ 2)) v := by
+      have h := (hasDerivAt_const (x := v) (c := q)).div (hasDerivAt_id v) hv0.ne'
+      exact h.congr_deriv (by simp only [id_eq, Pi.sub_apply]; field_simp; ring)
+    have hlog : HasDerivAt (fun w : ℝ => Real.log (q / w)) (-(1 / v)) v := by
+      have h := (Real.hasDerivAt_log (div_ne_zero hq.ne' hv0.ne')).comp v hin
+      have h3 : (q / v)⁻¹ * -(q / v ^ 2) = -(1 / v) := by
+        field_simp
+      rw [h3] at h
+      simpa [Function.comp_def] using h
+    have hnum : HasDerivAt ((fun _ : ℝ => (1 : ℝ)) - fun w => Real.log (q / w))
+        (0 - -(1 / v)) v :=
+      (hasDerivAt_const (x := v) (c := (1 : ℝ))).sub hlog
+    have h := hnum.div (hasDerivAt_id v) hv0.ne'
+    exact h.congr_deriv (by simp only [id_eq, Pi.sub_apply]; field_simp; ring)
+  have hcont : ContinuousOn (fun v : ℝ => Real.log (q / v) / v ^ 2) (Set.uIcc p q) := by
+    have hc1 : ContinuousOn (fun v : ℝ => Real.log (q / v)) (Set.uIcc p q) :=
+      Real.continuousOn_log.comp (by fun_prop) (fun v hv => div_ne_zero hq.ne' (hne v hv))
+    exact hc1.div (by fun_prop) (fun v hv => pow_ne_zero 2 (hne v hv))
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+  have hqq : Real.log (q / q) = 0 := by rw [div_self hq.ne', Real.log_one]
+  rw [h, hqq]
+  ring
+
+/-- `∫ log (x/p)^2/x^2 = 2/p - (log (q/p)^2 + 2 log (q/p) + 2)/q`. -/
+private theorem r0j9_int_log_sq {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) :
+    (∫ x in p..q, Real.log (x / p) * Real.log (x / p) / x ^ 2)
+      = 2 / p - (Real.log (q / p) * Real.log (q / p) + 2 * Real.log (q / p) + 2) / q := by
+  have hq : 0 < q := lt_of_lt_of_le hp hpq
+  have hne : ∀ v ∈ Set.uIcc p q, v ≠ 0 := by
+    intro v hv
+    rw [Set.uIcc_of_le hpq] at hv
+    exact (lt_of_lt_of_le hp hv.1).ne'
+  have hderiv : ∀ v ∈ Set.uIcc p q,
+      HasDerivAt
+        (fun v : ℝ => -((Real.log (v / p) * Real.log (v / p) + 2 * Real.log (v / p) + 2) / v))
+        (Real.log (v / p) * Real.log (v / p) / v ^ 2) v := by
+    intro v hv
+    rw [Set.uIcc_of_le hpq] at hv
+    have hv0 : 0 < v := lt_of_lt_of_le hp hv.1
+    have hin : HasDerivAt (fun w : ℝ => w / p) (1 / p) v := by
+      simpa using (hasDerivAt_id v).div_const p
+    have hlog : HasDerivAt (fun w : ℝ => Real.log (w / p)) (1 / v) v := by
+      have h := (Real.hasDerivAt_log (div_ne_zero hv0.ne' hp.ne')).comp v hin
+      have h3 : (v / p)⁻¹ * (1 / p) = 1 / v := by field_simp
+      rw [h3] at h
+      simpa [Function.comp_def] using h
+    have hsq : HasDerivAt (fun w : ℝ => Real.log (w / p) * Real.log (w / p))
+        ((1 / v) * Real.log (v / p) + Real.log (v / p) * (1 / v)) v := hlog.mul hlog
+    have hlin : HasDerivAt (fun w : ℝ => 2 * Real.log (w / p)) (2 * (1 / v)) v :=
+      hlog.const_mul 2
+    have hpoly : HasDerivAt
+        (fun w : ℝ => Real.log (w / p) * Real.log (w / p) + 2 * Real.log (w / p) + 2)
+        ((1 / v) * Real.log (v / p) + Real.log (v / p) * (1 / v) + 2 * (1 / v) + 0) v := by
+      have h1 := hsq.add hlin
+      simpa using h1.add_const 2
+    have h := (hpoly.div (hasDerivAt_id v) hv0.ne').neg
+    exact h.congr_deriv (by simp only [id_eq]; field_simp; ring)
+  have hcont : ContinuousOn (fun v : ℝ => Real.log (v / p) * Real.log (v / p) / v ^ 2)
+      (Set.uIcc p q) := by
+    have hc1 : ContinuousOn (fun v : ℝ => Real.log (v / p)) (Set.uIcc p q) :=
+      Real.continuousOn_log.comp (by fun_prop) (fun v hv => div_ne_zero (hne v hv) hp.ne')
+    exact (hc1.mul hc1).div (by fun_prop) (fun v hv => pow_ne_zero 2 (hne v hv))
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+  have hpp : Real.log (p / p) = 0 := by rw [div_self hp.ne', Real.log_one]
+  rw [h, hpp]
+  norm_num
+  ring
+
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,9, Table 1 row 1 page 30, numerical maximisation of the Buchstab
 integral, low window phi between 2 and 9 / 4. Class HARD. -/
 theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
