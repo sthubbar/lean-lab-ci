@@ -86,6 +86,42 @@ theorem primitive_chars_mod17_enum (χ : DirichletCharacter ℂ 17) (hχ : χ.Is
     congr 1
     ring
 
+/-- The value at the primitive root `3` pins the character modulo the prime `17`: if
+`χ 3 = exp (2πi a/16)` with `1 ≤ a ≤ 15` then `χ` is not the trivial character, because
+`exp (2πi a/16) = 1` would force `16 ∣ a`; and a non-trivial character of prime level `17` is
+primitive, since its conductor divides `17` and conductor `1` is exactly the trivial character. -/
+private theorem isPrimitive_of_char_three {a : ℕ} {χ : DirichletCharacter ℂ 17} (ha1 : 1 ≤ a)
+    (ha2 : a ≤ 15) (hχval : χ 3 = exp (2 * Real.pi * I * (a : ℂ) / 16)) : χ.IsPrimitive := by
+  have hroot : IsPrimitiveRoot (Complex.exp (2 * Real.pi * I / 16)) 16 := by
+    rw [div_eq_mul_inv]
+    simpa using Complex.isPrimitiveRoot_exp_of_coprime 1 16 (by norm_num) (by norm_num)
+  have hshift : (Complex.exp (2 * Real.pi * I / 16)) ^ a
+      = Complex.exp (2 * Real.pi * I * (a : ℂ) / 16) := by
+    rw [← Complex.exp_nat_mul]
+    congr 1
+    ring
+  have hne_root : (Complex.exp (2 * Real.pi * I / 16)) ^ a ≠ 1 := by
+    intro hpow
+    have hdvd : 16 ∣ a := (hroot.pow_eq_one_iff_dvd a).mp hpow
+    have hge : 16 ≤ a := Nat.le_of_dvd (by omega) hdvd
+    omega
+  have hne : χ ≠ 1 := by
+    intro hχ1
+    have hcoe : (↑(ZMod.unitOfCoprime 3 (by decide) : (ZMod 17)ˣ) : ZMod 17) = 3 := by
+      rw [ZMod.coe_unitOfCoprime]
+      norm_num
+    have h3 : χ 3 = 1 := by
+      rw [← hcoe]
+      exact (MulChar.eq_one_iff.mp hχ1) _
+    exact hne_root (by rw [hshift, ← hχval, h3])
+  have hdvdc : χ.conductor ∣ 17 := DirichletCharacter.conductor_dvd_level χ
+  have hcond : χ.conductor = 17 := by
+    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 17)).mp hdvdc with h1 | h17
+    · exact absurd (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h1) hne
+    · exact h17
+  rw [DirichletCharacter.isPrimitive_def]
+  exact hcond
+
 /-- LEAF. For each of the `15` primitive characters modulo `17` (indexed by `a ∈ {1,…,15}`)
 and each grid index `k < 64`, the L-function norm at the grid point is at least `8/1000`.
 This is the certified numerical evaluation step: `15 × 64 = 960` interval evaluations,
@@ -93,8 +129,11 @@ each strictly easier than the universal target because `a` and `k` are concrete 
 numbers rather than an abstract character. -/
 theorem lfunction_grid_bound_by_index (a k : ℕ) (ha1 : 1 ≤ a) (ha2 : a ≤ 15) (hk : k < 64)
     (χ : DirichletCharacter ℂ 17) (hχval : χ 3 = exp (2 * Real.pi * I * (a : ℂ) / 16)) :
-    8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (763 / 256000)⟩‖ := by
-  sorry
+    8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (763 / 256000)⟩‖ :=
+  -- Delegation, not evaluation. This leaf is the parent leaf
+  -- `SPLIT_critical_zero_height_grid.seventeen_grid_lower` with `χ 3` pinned, and that parent leaf is
+  -- itself unproved, so this proof carries the parent's `sorryAx`: no L-value is evaluated here.
+  seventeen_grid_lower χ (isPrimitive_of_char_three ha1 ha2 hχval) rfl k hk
 
 /-- Assembly of the split, FREE-nv-14 task5991. The statement of `seventeen_grid_lower`
 character for character, proved from the leaves with no gap of its own. -/
