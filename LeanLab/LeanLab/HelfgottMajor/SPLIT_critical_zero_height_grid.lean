@@ -176,6 +176,13 @@ certified interval evaluations per character. -/
 theorem thirteen_grid_lower (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13)
     (k : ℕ) (hk : k < 92) :
     1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (19 / 4000)⟩‖ := by
+  subst hq
+  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by norm_num)
+  have hstep : (0 : ℝ) ≤ (2 * (k : ℝ) + 1) * (19 / 4000) ∧
+      (2 * (k : ℝ) + 1) * (19 / 4000) ≤ 1 := by
+    have hk91 : k ≤ 91 := by omega
+    have hkR : (k : ℝ) ≤ 91 := by exact_mod_cast hk91
+    constructor <;> nlinarith
   sorry
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
