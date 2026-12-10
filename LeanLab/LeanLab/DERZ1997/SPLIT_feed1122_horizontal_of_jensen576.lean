@@ -36,6 +36,19 @@ namespace LeanLab.DERZ1997.Decomp576a
 open Complex Filter Topology MeasureTheory Set Decomp1529a
 open scoped ComplexConjugate
 
+/-- The nonzero real part at the centre makes the analytic real-part power nonzero there. -/
+theorem leaf_centre_ne_zero576 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (T : ℝ) (N : ℕ)
+    (hc : (DirichletCharacter.LFunction χ ((5 / 4 : ℂ) + (T : ℂ) * I) ^ N).re ≠ 0) :
+    realPartPower576 χ T N (5 / 4 : ℂ) ≠ 0 := by
+  have hr := realPartPower_real576 χ T (5 / 4 : ℝ) N
+  have hcast : (((5 / 4 : ℝ) : ℂ)) = (5 / 4 : ℂ) := by norm_num
+  rw [hcast] at hr
+  intro h0
+  rw [h0] at hr
+  have hre := congrArg Complex.re hr
+  simpa using hre.symm
+
 /-- LEAF: Trudgian arXiv 1206.1844v4 page 4 the zero count before display 2.8, pages 4 and 5
 Lemma 2 Backlund's trick, page 6 display 3.9, page 7 display 4.3, at one fixed power `N`.
 For a primitive nonprincipal character at a height `|T| ≥ 1` with no zero of `L` on the
