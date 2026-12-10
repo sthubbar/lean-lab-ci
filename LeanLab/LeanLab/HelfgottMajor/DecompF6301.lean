@@ -105,8 +105,11 @@ theorem twelve_chars_lower_F6301 :
   -- of the 11 primitive characters and 92 grid heights. Python interval checks
   -- exist in the task5996 handoff notes, but no Lean interval certificate or
   -- Mathlib lemma supplies ‖thirteenApprox_F5996 χ ⟨1/2, t⟩‖ ≥ 3/250.
-  intro χ _hχmem k _hk
-  sorry
+  -- The finite numerical evaluation is not reproved here: it is exactly the in-tree
+  -- leaf `thirteen_finite_lower_F5996` of `LeanLab/HelfgottMajor/DecompF5996.lean`,
+  -- which is still `sorry` on main.  This leaf therefore carries `sorryAx`.
+  intro χ hχmem k hk
+  exact thirteen_finite_lower_F5996 χ (hprim χ hχmem) k hk
 
 /-- Assembly: the finite conductor thirteen lower bound follows from the twelve character
 bound. Every primitive character modulo 13 is in the enumerating list, and the bound holds
