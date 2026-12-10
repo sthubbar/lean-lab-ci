@@ -144,7 +144,47 @@ theorem leaf_gaussian_mellin_norm_le (δ : ℝ) (s : ℂ) (hσ0 : 0 ≤ s.re) (h
     ‖gaussianMellin δ s‖ ≤
       Real.exp (-0.1598 * |s.im|) +
         if δ = 0 then 0 else Real.exp (-0.1065 * (s.im / (π * |δ|)) ^ 2) := by
-  sorry
+  by_cases hδ : δ = 0
+  · -- Case δ = 0
+    have h₁ : ‖gaussianMellin δ s‖ ≤ Real.exp (-0.1598 * |s.im|) := by
+      have h₂ : 100 ≤ |s.im| := (le_max_left _ _).trans hτ
+      have h₃ : ‖gaussianMellin 0 s‖ ≤ exp (-0.1598 * |s.im|) := gaussian_zero_shift_le s hσ0 hσ1 h₂
+      simpa [hδ] using h₃
+    have h₂ : (if δ = 0 then (0 : ℝ) else Real.exp (-0.1065 * (s.im / (π * |δ|)) ^ 2)) = 0 := by simp [hδ]
+    rw [h₂]
+    linarith
+  · -- Case δ ≠ 0
+    by_cases hsign : 0 < δ * s.im
+    · -- Case δ * s.im > 0 (same sign)
+      have h₁ : ‖gaussianMellin δ s‖ ≤ Real.exp (-0.1598 * |s.im|) + (if δ = 0 then 0 else Real.exp (-0.1065 * (s.im / (π * |δ|)) ^ 2)) := by
+        exact gaussian_same_sign_le δ s hσ0 hσ1 hτ hsign
+      simpa [hδ] using h₁
+    · -- Case δ * s.im ≤ 0 (opposite sign or zero)
+      have hsign' : δ * s.im < 0 := by
+        by_contra h
+        have h₁ : δ * s.im ≥ 0 := by linarith
+        have h₂ : 0 < δ * s.im := by
+          by_contra h₃
+          have h₄ : δ * s.im = 0 := by linarith
+          have h₅ : s.im = 0 := by
+            have h₆ : δ ≠ 0 := hδ
+            have h₇ : δ * s.im = 0 := h₄
+            have h₈ : s.im = 0 := by
+              apply mul_left_cancel₀ h₆
+              linarith
+            exact h₈
+          have h₉ : |s.im| = 0 := by simp [h₅]
+          have h₁₀ : max 100 (4 * π ^ 2 * |δ|) ≤ (0 : ℝ) := by simpa [h₉] using hτ
+          have h₁₁ : (100 : ℝ) ≤ 0 := by linarith [le_max_left _ _] at h₁₀ ⊢
+          linarith
+        contradiction
+      -- Use opposite_sign_contour from Decomp511a
+      have ht : 100 ≤ |s.im| := (le_max_left _ _).trans hτ
+      have htd : 4 * π ^ 2 * |δ| ≤ |s.im| := (le_max_right _ _).trans hτ
+      have h₁ := LeanLab.HelfgottMajor.Decomp511a.opposite_sign_contour δ s hσ0 hσ1 ht hsign'
+      have h₂ : ‖gaussianMellin δ s‖ ≤ Real.exp (-0.1598 * |s.im|) + Real.exp (-0.1065 * (s.im / (π * |δ|)) ^ 2) := by
+        sorry
+      simpa [hδ] using h₂
 
 /-- Assembled from `leaf_gaussian_mellin_norm_le`. The statement of
 `DecompF1604.leaf_pointwise_mass_bound` character for character. -/
