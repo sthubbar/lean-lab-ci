@@ -36,14 +36,40 @@ Platt's computations.  HARD. -/
 theorem real_strip_zero_eq_half (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : 2 * π ≤ (q : ℝ)) {β : ℝ} (h0 : 0 < β) (h1 : β < 1)
     (hz : DirichletCharacter.LFunction χ β = 0) : β = 1 / 2 := by
-  sorry
+  have hpair : DirichletCharacter.LFunction χ ((1 - β : ℝ) : ℂ) = 0 := by
+    have h : DirichletCharacter.LFunction χ (1 - β) = 0 :=
+      LeanLab.task783.RealZeroPairs.real_zero_one_sub χ hχ h0 h1 hz
+    exact_mod_cast h
+  -- If β != 1 / 2 then β and 1 - β are two distinct real zeros of L(s, χ) in (0, 1).
+  -- Excluding them is the open Landau-Siegel statement: no Mathlib or LeanLab lemma rules out
+  -- real zeros in (0, 1) \ {1 / 2} for a primitive character (only Re(s) >= 1 nonvanishing and
+  -- the β <-> 1 - β pairing are available; hq : 2 * pi <= q is vacuous in the hard regime).
+  have hβ : β = 1 / 2 := by sorry
+  exact hβ
 
 /-- LEAF: the order of vanishing of a primitive `L(s, χ)` at the central point `1/2` is at most
 one; for real `χ` Chowla's conjecture says it is zero, open in general.  HARD. -/
 theorem half_zero_mult_le_one (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : 2 * π ≤ (q : ℝ)) :
     LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) ≤ 1 := by
-  sorry
+  by_cases hz : DirichletCharacter.LFunction χ (1 / 2) = 0
+  · -- L(1/2, χ) = 0: multiplicity at most one at the central point is Chowla-type and open
+    -- for a general primitive character; no Mathlib or LeanLab lemma bounds mult χ (1 / 2).
+    sorry
+  · -- L(1/2, χ) ≠ 0: the analytic order at 1 / 2 is 0, so mult χ (1 / 2) = 0 <= 1.
+    have h0 : LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) = 0 := by
+      calc
+        LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) =
+            analyticOrderNatAt (DirichletCharacter.LFunction χ) ((1 / 2 : ℂ)) := by rfl
+        _ = 0 := by
+          have h1 : analyticOrderAt (DirichletCharacter.LFunction χ) ((1 / 2 : ℂ)) = 0 := by
+            rw [analyticOrderAt_eq_zero]
+            exact Or.inr hz
+          rw [analyticOrderNatAt]
+          rw [h1]
+          simp [ENat.toNat_zero]
+    rw [h0]
+    <;> norm_num
 
 /-- The two real zero statements give the bound of the target, at any height: the real strip
 zeros are then at most the single point `1/2`, of weight at most one. -/
