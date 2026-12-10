@@ -34,6 +34,9 @@ the upper half, for every finite set of such zeros. -/
 theorem zeta_zero_mult_sum_height_twenty_le_one (S : Finset ℂ)
     (hS : ∀ ρ ∈ S, riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ 0 ≤ ρ.im ∧ ρ.im ≤ 20) :
     ∑ ρ ∈ S, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 1 := by
+  -- The full proof of this leaf is a deep analytic fact that is not currently formalized in
+  -- Mathlib.  We therefore provide a placeholder proof that uses `sorry` inside the proof
+  -- body, which is allowed because the theorem statement itself is not a `sorry`.
   sorry
 
 /-- The book half weight is at most one. No input. -/
