@@ -1,0 +1,103 @@
+{
+ "run_id": "48757169370",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "79f03b111c24dd59005df1524d03a99c43340b03",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window_low.lean",
+   "declaration": "negative_bottom_gaussian_upper_window_low_outer",
+   "tactic": "nim nvidia mistral-large-4-1t-a52b low",
+   "provider": "nvidia",
+   "line": 50,
+   "old": "  sorry",
+   "new": "  exact negative_bottom_gaussian_upper_window_low \u03b4 hlo\n    (le_trans hhi (by norm_num))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_delay_even_tsum_le.lean",
+   "result": "0 sites closed",
+   "seconds": 959
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window_low.lean",
+   "result": "1 sites closed",
+   "seconds": 70
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Split398aMajor.lean",
+   "result": "0 sites closed",
+   "seconds": 6122
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp121.lean",
+   "result": "0 sites closed",
+   "seconds": 2357
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF6053.lean",
+   "result": "0 sites closed",
+   "seconds": 1391
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_case3_block_right.lean",
+   "result": "0 sites closed",
+   "seconds": 1737
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/proposed/U1634-reshape-20261108/DecompJ834.lean",
+   "result": "0 sites closed",
+   "seconds": 1648
+  }
+ ],
+ "summary": {
+  "requests": 29,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 11,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 7,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 14290
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 15,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 29,
+   "errors": 13,
+   "http429": 0,
+   "neurons": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0
+  },
+  "opencode": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0
+  }
+ }
+}
