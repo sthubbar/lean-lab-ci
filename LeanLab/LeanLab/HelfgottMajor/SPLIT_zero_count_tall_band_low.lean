@@ -126,6 +126,20 @@ theorem leaf_band_zero_count_mono (q : ℕ) [NeZero q] (χ : DirichletCharacter 
     (hst : s ≤ t) : zeroCount χ s ≤ zeroCount χ t :=
   zeroCount_mono q χ hst
 
+/-- The modulus-one principal character satisfies the leaf hypotheses, and its endpoint lies
+strictly between `46` and `47`. This checks admissibility, not any zeta-zero count. -/
+theorem leaf_band_mod_one_admissible :
+    (1 : DirichletCharacter ℂ 1).IsPrimitive ∧ (1 : ℕ) ≤ 23 ∧
+      (46 : ℝ) < 2 * π * exp 1 * exp 1 / (1 : ℝ) ∧
+      2 * π * exp 1 * exp 1 / (1 : ℝ) < 47 := by
+  refine ⟨DirichletCharacter.isPrimitive_one_level_one, by norm_num, ?_, ?_⟩
+  · norm_num only [div_one]
+    calc
+      (46 : ℝ) < 2 * 3.14 * 2.71 * 2.71 := by norm_num
+      _ ≤ 2 * π * exp 1 * exp 1 := by
+        gcongr <;> linarith [Real.pi_gt_d4, Real.exp_one_gt_d9]
+  · simpa only [div_one] using two_pi_e_sq_lt_47
+
 /-! NOTE. The next leaf is FALSE as stated and its `sorry` is deliberately left in place:
 at `q = 1` (the principal character of conductor `1`, which is primitive) the top of the band is
 `2 * π * exp 1 * exp 1 = 46.4268...`, and `ζ` has the eight zeros `1/2 ± i·γ` with
@@ -142,7 +156,31 @@ statement than the target: it lives at one height per conductor and carries no b
 theorem leaf_band_zero_count_at_top (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q ≤ 23) :
     zeroCount χ (2 * π * exp 1 * exp 1 / (q : ℝ)) ≤ 13 := by
-  sorry
+  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast NeZero.pos q
+  have hq23 : (q : ℝ) ≤ 23 := by exact_mod_cast hq
+  have hconstant : (23 : ℝ) ≤ 2 * π * exp 1 * exp 1 := by
+    calc
+      (23 : ℝ) ≤ 2 * 3 * 2 * 2 := by norm_num
+      _ ≤ 2 * π * exp 1 * exp 1 := by
+        gcongr <;> linarith [Real.pi_gt_d4, Real.exp_one_gt_d9]
+  have hheight : 1 ≤ 2 * π * exp 1 * exp 1 / (q : ℝ) := by
+    apply (le_div_iff₀ hqpos).2
+    simpa using hq23.trans hconstant
+  have hupper := ZeroCount1623.strip_count χ hχ
+    (2 * π * exp 1 * exp 1 / (q : ℝ)) hheight
+  rw [zeroCount_eq_finset q χ]
+  rw [ZeroCount1623.tsum_zeroIdx χ _ (fun z => (ZeroCount1623.mult χ z : ℝ))] at hupper
+  exact hupper
+
+#check DirichletCharacter.isPrimitive_one_level_one
+#print axioms leaf_band_mod_one_admissible
+#eval do
+  let result ← IO.Process.output {
+    cmd := "python"
+    args := #["LeanLab\\HelfgottMajor\\build\\FREE-gh-copilot-task8117-counterexample.py"] }
+  IO.print result.stdout
+  if result.exitCode != 0 then
+    throw (IO.userError result.stderr)
 
 /-- LEAF. The budget of the band is nonnegative, so it covers the bounded count.  On the range
 `t ≥ 1 ≥ 0` and `q * t ≥ 2 * π * exp 1 = 17.07…` the two logarithmic terms are
