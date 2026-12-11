@@ -7026,7 +7026,50 @@ theorem upper_self_scaled_principal_distribution
               upperDeletedIntegral ω ε : ℝ) : ℂ) /
               Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  -- Analytic content, not closed in this run: the centred prefix bound on segments above
+  -- the level for the trivial character (Buchstab asymptotic for the rough part plus the
+  -- deleted part by PNT and partial summation).
+  have hcentre : ∃ C : ℝ, ∀ x : ℝ, 4 ≤ x → ∀ q : ℕ, 1 ≤ q →
+      ∀ t : ℝ, x ^ (11 / 20 + ε) ≤ t → t ≤ 2 * x ^ (11 / 20 + ε) →
+      ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        ((b1 x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) -
+          ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
+            upperDeletedIntegral ω ε : ℝ) : ℂ) /
+            Real.log (x ^ (11 / 20 + ε)))‖ ≤
+        C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+    sorry
+  obtain ⟨C0, hC0⟩ := hcentre
+  refine ⟨max (max C0 4) 1, fun x hx q hq hqA t ht => ?_⟩
+  have hx4 : 4 ≤ x := le_trans (le_max_right C0 4) (le_trans (le_max_left (max C0 4) 1) hx)
+  have hx0 : C0 ≤ x := le_trans (le_max_left C0 4) (le_trans (le_max_left (max C0 4) 1) hx)
+  have hC0le : C0 ≤ max (max C0 4) 1 :=
+    le_trans (le_max_left C0 4) (le_max_left (max C0 4) 1)
+  have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have hLnn : (0 : ℝ) ≤ Real.log x ^ (-A) :=
+    Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
+  have hscale : (0 : ℝ) ≤ x ^ (11 / 20 + ε) * Real.log x ^ (-A) := mul_nonneg hYpos.le hLnn
+  by_cases htY : t ≤ x ^ (11 / 20 + ε)
+  · have hemp : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      intro m hmem hle
+      rw [rightInterval, Finset.mem_Ioc] at hmem
+      have hfloor : ((⌊x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) + 1 ≤ (m : ℝ) := by
+        exact_mod_cast hmem.1
+      have hgap := Nat.lt_floor_add_one (x ^ (11 / 20 + ε))
+      have hmY : x ^ (11 / 20 + ε) < (m : ℝ) := by linarith
+      exact absurd hle (not_le.mpr (lt_of_le_of_lt htY hmY))
+    rw [hemp, Finset.sum_empty, norm_zero]
+    exact mul_nonneg
+      (mul_nonneg (le_trans zero_le_one (le_max_right (max C0 4) 1)) hYpos.le) hLnn
+  · have htge : x ^ (11 / 20 + ε) ≤ t := le_of_lt (not_le.mp htY)
+    have hcore := hC0 x hx4 q hq t htge ht
+    refine le_trans hcore ?_
+    calc C0 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)
+        = C0 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+      _ ≤ max (max C0 4) 1 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
+          mul_le_mul_of_nonneg_right hC0le hscale
+      _ = max (max C0 4) 1 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
 
 /-- PROVED here: condition iii, non-principal characters. The delta factor vanishes off the
 principal character, so the claim is only that the short character sums of the self scaled
@@ -7069,6 +7112,11 @@ theorem upper_self_scaled_mean_square_of_distribution
     Task308.ShortMeanSquare ε
       (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
         upperDeletedIntegral ω ε) b1 := by
+  -- The empty exceptional set discharges the cardinality ledger; the averaged square bound
+  -- over the whole character group is the analytic content (single-character and
+  -- many-character moment leaves of the split), not closed in this run.
+  refine ⟨fun _ _ _ => ∅, ?_⟩
+  intro A hA
   sorry
 
 /-- The target `upper_self_scaled_conditions` of Upper312RouteSelfScaled, verbatim, assembled from
