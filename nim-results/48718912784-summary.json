@@ -1,0 +1,19 @@
+{
+ "run_id": "48718912784",
+ "lane": "nim-sweep",
+ "shards_reported": 2,
+ "closed": [],
+ "requests": 40,
+ "http429": 0,
+ "http_other": 0,
+ "empty": 16,
+ "tried": 20,
+ "compiled": 0,
+ "closed_sites": 0,
+ "closed_decls": 0,
+ "files": 17,
+ "declarations_closed": 0,
+ "sites": 0,
+ "skipped": 1,
+ "seconds": 22053
+}
