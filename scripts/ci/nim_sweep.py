@@ -21,7 +21,12 @@ A provider whose key env is empty prints a SKIP line and the rest go on. Items c
 sweepnim/ for NVIDIA, sweepcf/ for Cloudflare and sweepoc/ for OpenCode.
 FOURTH PROVIDER, lrefresh 20261211T1150Z: Cohere command-a-reasoning-08-2025 through its OpenAI compatible endpoint, secret
 COHERE_API_KEY. The trial key allows 1,000 calls a month, so NIM_CO_CALLS caps requests at 2 per shard: 8 cron runs and 2 shards
-make at most 32 a day, 992 in a 31 day month; hand dispatches count too. Cohere items go to sweepco/."""
+make at most 32 a day, 992 in a 31 day month; hand dispatches count too. Cohere items go to sweepco/.
+lrefresh 20261211T1830Z, Steve live: Cohere now on its native v2 chat API, message.content items, text only, thinking dropped.
+FIFTH PROVIDER, Poe, OpenAI shaped at api.poe.com, secret POE_API_KEY. Free plan 300 points a day: before each call the balance is read
+from usage/current_balance and a model is used only when the balance covers its expected cost, which starts at NIM_POE_EXPECT and becomes
+the points the last call of that model used. Model order kimi-k3.1-pro, deepseek-v4-pro-t, gpt-oss-120b-t. Poe items go to sweeppo/.
+Declarations an earlier nim-sweep run already closed are skipped too, so a closed site is not sent again before the gate judges it."""
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep as SW
@@ -33,16 +38,19 @@ DEADLINE = int(os.environ.get("NIM_DEADLINE", "13800"))  # no new site after 230
 CTX_CHARS = 40000  # about 12k tokens of file context
 BAD = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|exact\?|apply\?|\bset_option\b")
 STATS = {"requests": 0, "http429": 0, "http_other": 0, "empty": 0, "tried": 0, "compiled": 0, "closed_sites": 0, "closed_decls": 0}
-PROVS = ("nvidia", "cloudflare", "opencode", "cohere")
-PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0} for k in PROVS}
+PROVS = ("nvidia", "cloudflare", "opencode", "cohere", "poe")
+PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0, "points": 0} for k in PROVS}
 CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "562"))
 OC_MODEL = "opencode/deepseek-v4.1-flash-free"; OC_SITES = int(os.environ.get("NIM_OC_SITES", "10")); OC_BIN = os.environ.get("OPENCODE_BIN", "opencode")
-CO_API = "https://api.cohere.ai/compatibility/v1/chat/completions"; CO_MODEL = "command-a-reasoning-08-2025"; CO_CALLS = int(os.environ.get("NIM_CO_CALLS", "2"))
+CO_API = "https://api.cohere.com/v2/chat"; CO_MODEL = "command-a-reasoning-08-2025"; CO_CALLS = int(os.environ.get("NIM_CO_CALLS", "2"))
+POE_API = "https://api.poe.com/v1/chat/completions"; POE_BAL = "https://api.poe.com/usage/current_balance"
+POE_MODELS = [m for m in os.environ.get("NIM_POE_MODELS", "kimi-k3.1-pro,deepseek-v4-pro-t,gpt-oss-120b-t").split(",") if m]
+POE_COST = {m: float(os.environ.get("NIM_POE_EXPECT", "30")) for m in POE_MODELS}; POE_LAST = [None]
 SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
 def live():
     """providers with a key and budget left; a missing key gives one SKIP line per provider"""
     out = []
-    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",))):
+    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",)), ("poe", ("POE_API_KEY",))):
         miss = [e for e in env if not os.environ.get(e)]
         if miss:
             if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
@@ -50,6 +58,7 @@ def live():
         if k == "cloudflare" and PS[k]["neurons"] >= CF_NEURONS: continue
         if k == "opencode" and PS[k]["sites"] >= OC_SITES: continue
         if k == "cohere" and PS[k]["requests"] >= CO_CALLS: continue
+        if k == "poe" and POE_LAST[0] is not None and POE_LAST[0] < min(POE_COST.values()): continue
         out.append(k)
     return out
 SKIPPED = set()
@@ -137,11 +146,10 @@ def ask_co(prompt):
         req = urllib.request.Request(CO_API, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "LeanLab nim-sweep"})
         try:
             with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
-            ch = (j.get("choices") or [{}])[0]; msg = ch.get("message") or {}
-            c = msg.get("content")
-            if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict) and x.get("type", "text") == "text")
+            c = (j.get("message") or {}).get("content")  # v2: a list of items, type thinking or text; only text is the answer
+            if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict) and x.get("type") == "text")
             txt = (c or "").strip()
-            if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}"
+            if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {j.get('finish_reason') or 'none'}"
             return txt, None
         except urllib.error.HTTPError as e:
             m = e.read().decode("utf-8", "replace")[:160].replace(key, "KEY")
@@ -149,6 +157,43 @@ def ask_co(prompt):
             STATS["http_other"] += 1; return "", f"HTTP {e.code} {m}"
         except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(key, "KEY")
     return "", "429 twice"
+def poe_balance():
+    key = os.environ.get("POE_API_KEY", "")
+    try:
+        req = urllib.request.Request(POE_BAL, headers={"Authorization": "Bearer " + key, "User-Agent": "LeanLab nim-sweep"})
+        with urllib.request.urlopen(req, timeout=60) as r: b = json.loads(r.read()).get("current_point_balance")
+        POE_LAST[0] = float(b); return POE_LAST[0]
+    except Exception as e: say(f"NIM POE balance read failed: {type(e).__name__} {str(e)[:100]}".replace(key, "KEY")); return None
+def ask_poe(model, prompt):
+    """one Poe request, OpenAI shaped, not streamed; the first model in order from model whose expected cost the balance covers"""
+    key = os.environ.get("POE_API_KEY", "")
+    bal = poe_balance()
+    if bal is None: return "", "poe balance unreadable, no call", model
+    order = POE_MODELS[POE_MODELS.index(model):] if model in POE_MODELS else POE_MODELS
+    pick = next((m for m in order if POE_COST[m] <= bal), None)
+    if not pick: return "", f"poe balance {bal:.0f} under the expected cost of every model", model
+    body = {"model": pick, "messages": [{"role": "user", "content": prompt}], "max_tokens": 8000}
+    pace("poe"); STATS["requests"] += 1; PS["poe"]["requests"] += 1
+    req = urllib.request.Request(POE_API, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "LeanLab nim-sweep"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
+        err = None
+    except urllib.error.HTTPError as e:
+        j = {}; err = f"HTTP {e.code} {e.read().decode('utf-8', 'replace')[:160]}".replace(key, "KEY")
+        if e.code == 429: STATS["http429"] += 1; PS["poe"]["http429"] += 1
+        else: STATS["http_other"] += 1
+    except Exception as e: j = {}; err = f"{type(e).__name__} {str(e)[:120]}".replace(key, "KEY")
+    after = poe_balance()
+    if after is not None:
+        used = max(0.0, bal - after); PS["poe"]["points"] += used
+        if not err: POE_COST[pick] = max(1.0, used)
+        summary_line(f"NIM POE {pick} used {used:.0f} points, balance {after:.0f}")
+    if err: return "", err, pick
+    ch = (j.get("choices") or [{}])[0]; c = (ch.get("message") or {}).get("content")
+    if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict) and x.get("type", "text") == "text")
+    txt = (c or "").strip()
+    if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}", pick
+    return txt, None, pick
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 def ask_oc(prompt):
     """one OpenCode Zen free model answer through the opencode CLI in an empty temp dir, 300 s cap, small model set to the same free model"""
@@ -202,8 +247,10 @@ def tactic_closed():
     """declarations the tactic sweep already closed, read from its results on sweep-results, so this lane does not redo them"""
     got = set()
     if SW.git("fetch", "-q", "--depth", "1", "origin", "+refs/heads/sweep-results:refs/remotes/origin/sweep-results")[0]: return got
-    for nm in SW.git("ls-tree", "--name-only", "refs/remotes/origin/sweep-results", "results/")[1].split():
-        if not re.match(r"results/\d+-\d+\.json$", nm): continue
+    names = SW.git("ls-tree", "--name-only", "refs/remotes/origin/sweep-results", "results/")[1].split()
+    names += SW.git("ls-tree", "--name-only", "refs/remotes/origin/sweep-results", "nim-results/")[1].split()  # earlier nim closes too
+    for nm in names:
+        if not re.match(r"(nim-)?results/\d+-\d+\.json$", nm): continue
         try: j = json.loads(SW.git("show", f"refs/remotes/origin/sweep-results:{nm}")[1])
         except ValueError: continue
         got |= {(x["file"], x["declaration"]) for x in j.get("items", [])}
@@ -211,13 +258,15 @@ def tactic_closed():
 def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
     """nvidia gets the top rung, then the next rung once; cloudflare, opencode and cohere get one request, then one more with the Lean error"""
     col, kind, d = site; lo, hi = SW.dec_range(ds, d, len(lines)); prev = None
-    tries = [(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [({"cloudflare": CF_MODEL, "cohere": CO_MODEL}.get(prov, OC_MODEL), "")] * 2
+    tries = ([(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [(m, "") for m in POE_MODELS[:2]] if prov == "poe"
+             else [({"cloudflare": CF_MODEL, "cohere": CO_MODEL}.get(prov, OC_MODEL), "")] * 2)
     PS[prov]["sites"] += 1
     for r, (model, effort) in enumerate(tries):
         if prov == "cloudflare" and r and PS[prov]["neurons"] >= CF_NEURONS: break
         if prov == "cohere" and PS[prov]["requests"] >= CO_CALLS: break
         pr = prompt_for(path, lines, lo, hi, i, kind, prev)
-        txt, err = ask(model, effort, pr) if prov == "nvidia" else ask_cf(pr) if prov == "cloudflare" else ask_co(pr) if prov == "cohere" else ask_oc(pr)
+        if prov == "poe": txt, err, model = ask_poe(model, pr)
+        else: txt, err = ask(model, effort, pr) if prov == "nvidia" else ask_cf(pr) if prov == "cloudflare" else ask_co(pr) if prov == "cohere" else ask_oc(pr)
         tag = f"{prov} {model.split('/')[-1]}" + (f" {effort}" if effort else "")
         if err: PS[prov]["errors"] += 1
         if err: prev = None; summary_line(f"NIM SITE {path} {d[2]} line {i + 1}: rung {r + 1} {tag} no answer, {err}"); continue

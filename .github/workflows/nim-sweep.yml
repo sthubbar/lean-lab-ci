@@ -8,7 +8,9 @@
 # THREE PROVIDERS, lrefresh 20261210 later: sites round robin over NVIDIA NIM, Cloudflare Workers AI gpt-oss-120b, 562 neurons per shard,
 # and OpenCode Zen deepseek-v4.1-flash-free through the opencode CLI, 10 sites per shard; a provider with an empty secret logs SKIP.
 # FOURTH PROVIDER, lrefresh 20261211T1150Z: Cohere command-a-reasoning-08-2025, NIM_CO_CALLS 2 requests per shard, at most 32 a day under the trial 1,000 a month.
-# Secrets NVIDIA_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, OPENCODE_API_KEY and COHERE_API_KEY on lean-lab-ci. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
+# Secrets NVIDIA_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, OPENCODE_API_KEY, COHERE_API_KEY and POE_API_KEY on lean-lab-ci.
+# FIFTH PROVIDER, lrefresh 20261211T1830Z: Poe, kimi-k3.1-pro then deepseek-v4-pro-t then gpt-oss-120b-t, each call only when the point balance covers it.
+# SCHEDULE BACKSTOP: GitHub fires this repo's crons hours late or not at all, so sweep_import.py on the PC dispatches a run when none started in 3 h. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
 name: nim-sweep
 on:
   schedule:
@@ -110,6 +112,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          POE_API_KEY: ${{ secrets.POE_API_KEY }}
+          NIM_POE_EXPECT: '30'
           NIM_CF_NEURONS: '562'
           NIM_OC_SITES: '10'
           NIM_CO_CALLS: '2'
