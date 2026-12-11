@@ -12,8 +12,14 @@ more request on the next rung. Pacing is hard: at most NIM_RPM requests a minute
 peaks near its 40 a minute limit from the PC lanes. Results use the tactic sweep item format, on branch sweep-results under
 nim-results/, which sweep_import.py turns into sweepnim/ branches that the gate judges as lane SWEEP.
 Its shard function hashes with a NIM salt and it skips declarations the tactic sweep already closed, so the two lanes
-do not split the same files the same way or redo each other's finds."""
-import hashlib, json, os, re, sys, time, urllib.error, urllib.request
+do not split the same files the same way or redo each other's finds.
+THREE PROVIDERS, lrefresh 20261210 later the same night, Steve live: sites go round robin to NVIDIA NIM, Cloudflare Workers AI
+gpt-oss-120b and OpenCode Zen deepseek-v4.1-flash-free through the opencode CLI, each paced at 6 requests a minute or less.
+Cloudflare free tier is 10,000 neurons a day: 9000 a day over 8 cron runs and 2 shards gives NIM_CF_NEURONS 562 per shard, read
+from usage.neurons. OpenCode Zen free models answer only through the CLI, at most 20 sites a run, NIM_OC_SITES 10 per shard.
+A provider whose key env is empty prints a SKIP line and the rest go on. Items carry provider, and sweep_import.py labels branches
+sweepnim/ for NVIDIA, sweepcf/ for Cloudflare and sweepoc/ for OpenCode."""
+import hashlib, json, os, re, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep as SW
 API = "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -24,15 +30,33 @@ DEADLINE = int(os.environ.get("NIM_DEADLINE", "13800"))  # no new site after 230
 CTX_CHARS = 40000  # about 12k tokens of file context
 BAD = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|exact\?|apply\?|\bset_option\b")
 STATS = {"requests": 0, "http429": 0, "http_other": 0, "empty": 0, "tried": 0, "compiled": 0, "closed_sites": 0, "closed_decls": 0}
-SENT = []
+PROVS = ("nvidia", "cloudflare", "opencode")
+PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0} for k in PROVS}
+CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "562"))
+OC_MODEL = "opencode/deepseek-v4.1-flash-free"; OC_SITES = int(os.environ.get("NIM_OC_SITES", "10")); OC_BIN = os.environ.get("OPENCODE_BIN", "opencode")
+SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
+def live():
+    """providers with a key and budget left; a missing key gives one SKIP line per provider"""
+    out = []
+    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",))):
+        miss = [e for e in env if not os.environ.get(e)]
+        if miss:
+            if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
+            continue
+        if k == "cloudflare" and PS[k]["neurons"] >= CF_NEURONS: continue
+        if k == "opencode" and PS[k]["sites"] >= OC_SITES: continue
+        out.append(k)
+    return out
+SKIPPED = set()
 def say(s): print(s, flush=True)
 def summary_line(s):
     say(s); f = os.environ.get("GITHUB_STEP_SUMMARY")
     if f:
         with open(f, "a", encoding="utf-8") as fh: fh.write(s + "\n\n")
 def nim_shard(p, n): return int(hashlib.sha1(("nim-sweep:" + p).encode()).hexdigest(), 16) % n
-def pace():
-    """hard cap: never more than RPM request starts in any 60 s, and at least 60/RPM s apart"""
+def pace(prov="nvidia"):
+    """hard cap per provider: never more than RPM request starts in any 60 s, and at least 60/RPM s apart"""
+    SENT = SENTS[prov]
     while True:
         t = time.time(); recent = [x for x in SENT if t - x < 60]
         gap = (SENT[-1] + 60.0 / RPM - t) if SENT else 0
@@ -46,7 +70,7 @@ def ask(model, effort, prompt):
     body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 32768, "stream": True}
     if effort and effort != "none": body["reasoning_effort"] = effort
     for tries in range(2):
-        pace(); STATS["requests"] += 1
+        pace("nvidia"); STATS["requests"] += 1; PS["nvidia"]["requests"] += 1
         req = urllib.request.Request(API, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + key,
                                      "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 LeanLab nim-sweep"})
         try:
@@ -70,10 +94,52 @@ def ask(model, effort, prompt):
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:160].replace(key, "KEY")
             if e.code == 429:
-                STATS["http429"] += 1; say(f"NIM 429 on {model}, wait 60 s"); time.sleep(60); continue
+                STATS["http429"] += 1; PS["nvidia"]["http429"] += 1; say(f"NIM 429 on {model}, wait 60 s"); time.sleep(60); continue
             STATS["http_other"] += 1; return "", f"HTTP {e.code} {msg}"
         except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(key, "KEY")
     return "", "429 twice"
+def ask_cf(prompt):
+    """one Cloudflare Workers AI request, OpenAI shaped, not streamed; usage.neurons counts against the run budget"""
+    tok, acct = os.environ.get("CLOUDFLARE_API_TOKEN", ""), os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/v1/chat/completions"
+    body = {"model": CF_MODEL, "messages": [{"role": "user", "content": prompt}], "max_tokens": 8000}
+    for tries in range(2):
+        pace("cloudflare"); STATS["requests"] += 1; PS["cloudflare"]["requests"] += 1
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json", "User-Agent": "LeanLab nim-sweep"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
+            us = j.get("usage") or {}; PS["cloudflare"]["neurons"] += float(us.get("neurons") or 0)
+            ch = (j.get("choices") or [{}])[0]; msg = ch.get("message") or {}
+            c = msg.get("content")
+            if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict))
+            txt = (c or "").strip()
+            if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}"
+            return txt, None
+        except urllib.error.HTTPError as e:
+            m = e.read().decode("utf-8", "replace")[:160].replace(tok, "KEY").replace(acct, "ACCT")
+            if e.code == 429: STATS["http429"] += 1; PS["cloudflare"]["http429"] += 1; time.sleep(60); continue
+            STATS["http_other"] += 1; return "", f"HTTP {e.code} {m}"
+        except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(tok, "KEY").replace(acct, "ACCT")
+    return "", "429 twice"
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+def ask_oc(prompt):
+    """one OpenCode Zen free model answer through the opencode CLI in an empty temp dir, 300 s cap, small model set to the same free model"""
+    key = os.environ.get("OPENCODE_API_KEY", "")
+    pace("opencode"); STATS["requests"] += 1; PS["opencode"]["requests"] += 1
+    d = tempfile.mkdtemp(prefix="oc-")
+    json.dump({"$schema": "https://opencode.ai/config.json", "model": OC_MODEL, "small_model": OC_MODEL}, open(os.path.join(d, "opencode.json"), "w"))
+    try: p = subprocess.Popen([OC_BIN, "run", "-m", OC_MODEL, prompt], cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    except OSError as e: return "", f"opencode did not start: {e}"
+    try: so, se = p.communicate(timeout=300)
+    except subprocess.TimeoutExpired:
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except OSError: pass
+        p.communicate(); return "", "opencode over 300 s"
+    out = ANSI.sub("", so.decode("utf-8", "replace")); err = ANSI.sub("", se.decode("utf-8", "replace"))
+    if key: out, err = out.replace(key, "KEY"), err.replace(key, "KEY")
+    if "```" not in out and not out.strip():
+        return "", f"opencode rc {p.returncode} no answer: {' '.join(err.split())[-160:]}"
+    return out.strip(), None
 def context(lines, lo, hi, site):
     head = "\n".join(lines[:lo]); dec = list(lines[lo:hi + 1]); dec[site - lo] = dec[site - lo] + "  -- <<< PROVE THIS sorry"
     if len(head) > CTX_CHARS: head = "\n".join(lines[:40])[:6000] + "\n-- ... file text cut ...\n" + head[-(CTX_CHARS - 6000):]
@@ -114,11 +180,17 @@ def tactic_closed():
         except ValueError: continue
         got |= {(x["file"], x["declaration"]) for x in j.get("items", [])}
     return got
-def try_site(path, lines, ds, base_ok, i, site, tmp):
+def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
+    """nvidia gets the top rung, then the next rung once; cloudflare and opencode get one request, then one more with the Lean error"""
     col, kind, d = site; lo, hi = SW.dec_range(ds, d, len(lines)); prev = None
-    for r, (model, effort) in enumerate(RUNGS[:2]):
-        txt, err = ask(model, effort, prompt_for(path, lines, lo, hi, i, kind, prev))
-        tag = f"{model.split('/')[-1]} {effort}"
+    tries = [(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [(CF_MODEL if prov == "cloudflare" else OC_MODEL, "")] * 2
+    PS[prov]["sites"] += 1
+    for r, (model, effort) in enumerate(tries):
+        if prov == "cloudflare" and r and PS[prov]["neurons"] >= CF_NEURONS: break
+        pr = prompt_for(path, lines, lo, hi, i, kind, prev)
+        txt, err = ask(model, effort, pr) if prov == "nvidia" else ask_cf(pr) if prov == "cloudflare" else ask_oc(pr)
+        tag = f"{prov} {model.split('/')[-1]}" + (f" {effort}" if effort else "")
+        if err: PS[prov]["errors"] += 1
         if err: prev = None; summary_line(f"NIM SITE {path} {d[2]} line {i + 1}: rung {r + 1} {tag} no answer, {err}"); continue
         tac = extract(txt)
         if not tac or any(BAD.search(t) for t in tac):
@@ -133,17 +205,17 @@ def try_site(path, lines, ds, base_ok, i, site, tmp):
         errs = [tx for ln, sv, tx in m if sv == "error"]
         if errs:
             prev = " ".join(errs[0].split()); summary_line(f"NIM SITE {path} {d[2]} line {i + 1}: rung {r + 1} {tag} error, {prev[:160]}"); continue
-        STATS["compiled"] += 1
+        STATS["compiled"] += 1; PS[prov]["compiled"] += 1
         nds = SW.decls(SW.mask("\n".join(trial).split("\n")))
         closed = not any(ln - 1 == d[0] or (SW.owner(nds, ln - 1) or (None,))[0] == d[0] for ln, sv, tx in m if sv == "warning" and SW.SORRY.search(tx))
         summary_line(f"NIM SITE {path} {d[2]} line {i + 1}: rung {r + 1} {tag} COMPILED, site closed, declaration {'closed' if closed else 'still has other sorry'}")
-        return {"folder": path.split("/")[2], "file": path, "declaration": d[2], "tactic": f"nim {tag}", "line": i + 1,
+        return {"folder": path.split("/")[2], "file": path, "declaration": d[2], "tactic": f"nim {tag}", "provider": prov, "line": i + 1,
                 "old": lines[i], "new": new, "lane": "nim-sweep", "declaration_closed": closed, "rung": r + 1}
     return None
 def shard(i, n, outdir, run):
     os.makedirs(outdir, exist_ok=True); sha = SW.git("rev-parse", "HEAD")[1]; T0 = time.time()
-    if not os.environ.get("NVIDIA_API_KEY"):
-        summary_line(f"NIM SWEEP NO KEY shard {i}: secret NVIDIA_API_KEY is not set on this repo, nothing tried"); return None
+    if not live():
+        summary_line(f"NIM SWEEP NO KEY shard {i}: no provider has its secret set on this repo, nothing tried"); return None
     done_by_tactic = tactic_closed()
     files = [p for p in SW.lean_files() if nim_shard(p, n) == i]
     files = [p for p in files if "sorry" in open(p, encoding="utf-8", errors="replace").read()]
@@ -154,7 +226,7 @@ def shard(i, n, outdir, run):
     def write():
         res = {"run_id": run, "shard": i, "shards": n, "mirror_sha": sha, "lane": "nim-sweep", "items": items, "files": per,
                "summary": dict(STATS, files=len(per), declarations_closed=len({(x["file"], x["declaration"]) for x in items if x["declaration_closed"]}),
-                               sites=len(items), skipped=sum(1 for x in per if x["result"].startswith("SKIP")), seconds=int(time.time() - T0))}
+                               sites=len(items), skipped=sum(1 for x in per if x["result"].startswith("SKIP")), seconds=int(time.time() - T0)), "providers": PS}
         f = os.path.join(outdir, f"{run}-{i}.json"); json.dump(res, open(f, "w"), indent=1); return f
     for p in files:
         if STATS["tried"] >= MAX_SITES or time.time() - T0 > DEADLINE: break
@@ -171,11 +243,13 @@ def shard(i, n, outdir, run):
         W0 = SW.warned(base, ds); S = {k: v for k, v in S.items() if v[2][0] in W0}; got = 0
         for k, site in sorted(S.items()):
             if STATS["tried"] >= MAX_SITES or time.time() - T0 > DEADLINE: break
-            STATS["tried"] += 1
-            try: x = try_site(p, lines, ds, True, k, site, os.path.join(outdir, "tmp"))
+            L = live()
+            if not L: break
+            prov = L[STATS["tried"] % len(L)]; STATS["tried"] += 1
+            try: x = try_site(p, lines, ds, True, k, site, os.path.join(outdir, "tmp"), prov)
             except Exception as e: x = None; summary_line(f"NIM SITE {p} line {k + 1}: ERROR {type(e).__name__} {str(e)[:160]}")
             if x:
-                items.append(x); got += 1; STATS["closed_sites"] += 1
+                items.append(x); got += 1; STATS["closed_sites"] += 1; PS[x["provider"]]["closed"] += 1
                 break  # one closed site per file per run: a second edit would need the first in place
         per.append({"file": p, "result": f"{got} sites closed", "seconds": int(time.time() - s0)}); write()
     STATS["closed_decls"] = len({(x["file"], x["declaration"]) for x in items if x["declaration_closed"]})
@@ -183,6 +257,7 @@ def shard(i, n, outdir, run):
     summary_line(f"NIM RESULT shard {i}: tried {STATS['tried']} sites, compiled {STATS['compiled']}, closed {STATS['closed_sites']} sites and "
                  f"{STATS['closed_decls']} declarations, {STATS['requests']} requests, {STATS['http429']} 429s, {STATS['http_other']} other HTTP errors, "
                  f"{STATS['empty']} empty, {int(time.time() - T0)} s")
+    for k, v in PS.items(): summary_line(f"NIM PROVIDER {k} shard {i}: " + ", ".join(f"{a} {int(b)}" for a, b in v.items()))
     return f
 def summary(run, outdir):
     os.makedirs(outdir, exist_ok=True)
@@ -195,6 +270,8 @@ def summary(run, outdir):
         tot["shards_reported"] += 1
         for k, v in j["summary"].items():
             if isinstance(v, int): tot[k] = tot.get(k, 0) + v
+        for pv, d in (j.get("providers") or {}).items():
+            for k, v in d.items(): tot[f"{pv}_{k}"] = tot.get(f"{pv}_{k}", 0) + int(v)
         tot["closed"] += [f"{x['file']} {x['declaration']} line {x['line']} by {x['tactic']}" for x in j["items"]]
     f = os.path.join(outdir, f"{run}-summary.json"); json.dump(tot, open(f, "w"), indent=1)
     say(f"NIM RUN {run}: " + ", ".join(f"{k} {v}" for k, v in tot.items() if isinstance(v, int)))

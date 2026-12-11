@@ -5,7 +5,9 @@
 # nim-results/<run_id>-<shard>.json to branch sweep-results; sweep_import.py on the PC turns them into sweepnim/ branches for the gate.
 # PACING: at most 6 requests a minute per job, 12 for the run; the NIM account averages 3.9 of its 40 a minute but peaks at 41.
 # PRIORITY: the gate runs first. A shard that sees a lean-gate run QUEUED exits early with success, as the tactic sweep does.
-# Secret NVIDIA_API_KEY on lean-lab-ci. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
+# THREE PROVIDERS, lrefresh 20261210 later: sites round robin over NVIDIA NIM, Cloudflare Workers AI gpt-oss-120b, 562 neurons per shard,
+# and OpenCode Zen deepseek-v4.1-flash-free through the opencode CLI, 10 sites per shard; a provider with an empty secret logs SKIP.
+# Secrets NVIDIA_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and OPENCODE_API_KEY on lean-lab-ci. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
 name: nim-sweep
 on:
   schedule:
@@ -23,7 +25,7 @@ on:
       sites:
         description: 'Sites to try per shard'
         required: false
-        default: '10'
+        default: '15'
 permissions:
   contents: write
   actions: read
@@ -83,16 +85,38 @@ jobs:
             echo "toolchain missing after try $i"; sleep $((i * 40))
           done
           (cd LeanLab && lake --version) >/dev/null 2>&1 || { echo "CI: INFRA toolchain download failed"; exit 1; }
+      - name: Node for the opencode CLI
+        if: steps.prio.outputs.skip != 'true'
+        id: node
+        run: if command -v node >/dev/null && command -v npm >/dev/null; then node --version; echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.prio.outputs.skip != 'true' && steps.node.outputs.have != 'true'
+        with:
+          node-version: '22'
+      - name: Install the opencode CLI
+        if: steps.prio.outputs.skip != 'true'
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          if [ -z "$OPENCODE_API_KEY" ]; then echo "NIM PROVIDER SKIP opencode: secret OPENCODE_API_KEY empty, CLI not installed"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/oc" && cd "$RUNNER_TEMP/oc" && timeout 300 npm install --no-audit --no-fund opencode-ai > npm.log 2>&1 || { tail -5 npm.log; echo "opencode install failed"; }
+          ls -la "$RUNNER_TEMP/oc/node_modules/.bin/opencode" && "$RUNNER_TEMP/oc/node_modules/.bin/opencode" --version || true
       - name: NIM sweep this shard
         if: steps.prio.outputs.skip != 'true'
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          NIM_CF_NEURONS: '562'
+          NIM_OC_SITES: '10'
           NIM_RPM: '6'
-          NIM_SITES: ${{ inputs.sites || '10' }}
+          NIM_SITES: ${{ inputs.sites || '15' }}
           NIM_RUNGS: 'mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high'
           NIM_DEADLINE: '13800'
         run: |
           export PATH="$HOME/.elan/bin:$PATH"
+          export OPENCODE_BIN="$RUNNER_TEMP/oc/node_modules/.bin/opencode"
           python3 scripts/ci/nim_sweep.py shard ${{ matrix.shard }} 2 "$RUNNER_TEMP/nim" "${{ github.run_id }}" | tee -a "$RUNNER_TEMP/nim.log"
       - name: Commit the result to branch sweep-results
         if: always() && steps.prio.outputs.skip != 'true'
