@@ -18,7 +18,10 @@ gpt-oss-120b and OpenCode Zen deepseek-v4.1-flash-free through the opencode CLI,
 Cloudflare free tier is 10,000 neurons a day: 9000 a day over 8 cron runs and 2 shards gives NIM_CF_NEURONS 562 per shard, read
 from usage.neurons. OpenCode Zen free models answer only through the CLI, at most 20 sites a run, NIM_OC_SITES 10 per shard.
 A provider whose key env is empty prints a SKIP line and the rest go on. Items carry provider, and sweep_import.py labels branches
-sweepnim/ for NVIDIA, sweepcf/ for Cloudflare and sweepoc/ for OpenCode."""
+sweepnim/ for NVIDIA, sweepcf/ for Cloudflare and sweepoc/ for OpenCode.
+FOURTH PROVIDER, lrefresh 20261211T1150Z: Cohere command-a-reasoning-08-2025 through its OpenAI compatible endpoint, secret
+COHERE_API_KEY. The trial key allows 1,000 calls a month, so NIM_CO_CALLS caps requests at 2 per shard: 8 cron runs and 2 shards
+make at most 32 a day, 992 in a 31 day month; hand dispatches count too. Cohere items go to sweepco/."""
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep as SW
@@ -30,21 +33,23 @@ DEADLINE = int(os.environ.get("NIM_DEADLINE", "13800"))  # no new site after 230
 CTX_CHARS = 40000  # about 12k tokens of file context
 BAD = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|exact\?|apply\?|\bset_option\b")
 STATS = {"requests": 0, "http429": 0, "http_other": 0, "empty": 0, "tried": 0, "compiled": 0, "closed_sites": 0, "closed_decls": 0}
-PROVS = ("nvidia", "cloudflare", "opencode")
+PROVS = ("nvidia", "cloudflare", "opencode", "cohere")
 PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0} for k in PROVS}
 CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "562"))
 OC_MODEL = "opencode/deepseek-v4.1-flash-free"; OC_SITES = int(os.environ.get("NIM_OC_SITES", "10")); OC_BIN = os.environ.get("OPENCODE_BIN", "opencode")
+CO_API = "https://api.cohere.ai/compatibility/v1/chat/completions"; CO_MODEL = "command-a-reasoning-08-2025"; CO_CALLS = int(os.environ.get("NIM_CO_CALLS", "2"))
 SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
 def live():
     """providers with a key and budget left; a missing key gives one SKIP line per provider"""
     out = []
-    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",))):
+    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",))):
         miss = [e for e in env if not os.environ.get(e)]
         if miss:
             if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
             continue
         if k == "cloudflare" and PS[k]["neurons"] >= CF_NEURONS: continue
         if k == "opencode" and PS[k]["sites"] >= OC_SITES: continue
+        if k == "cohere" and PS[k]["requests"] >= CO_CALLS: continue
         out.append(k)
     return out
 SKIPPED = set()
@@ -121,6 +126,29 @@ def ask_cf(prompt):
             STATS["http_other"] += 1; return "", f"HTTP {e.code} {m}"
         except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(tok, "KEY").replace(acct, "ACCT")
     return "", "429 twice"
+def ask_co(prompt):
+    """one Cohere request on the OpenAI compatible endpoint, not streamed; every request counts against NIM_CO_CALLS, trial 1,000 a month"""
+    key = os.environ.get("COHERE_API_KEY", "")
+    if not key: return "", "no COHERE_API_KEY"
+    body = {"model": CO_MODEL, "messages": [{"role": "user", "content": prompt}], "max_tokens": 8000}
+    for tries in range(2):
+        if PS["cohere"]["requests"] >= CO_CALLS: return "", f"cohere call cap {CO_CALLS} reached"
+        pace("cohere"); STATS["requests"] += 1; PS["cohere"]["requests"] += 1
+        req = urllib.request.Request(CO_API, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "LeanLab nim-sweep"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
+            ch = (j.get("choices") or [{}])[0]; msg = ch.get("message") or {}
+            c = msg.get("content")
+            if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict) and x.get("type", "text") == "text")
+            txt = (c or "").strip()
+            if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}"
+            return txt, None
+        except urllib.error.HTTPError as e:
+            m = e.read().decode("utf-8", "replace")[:160].replace(key, "KEY")
+            if e.code == 429: STATS["http429"] += 1; PS["cohere"]["http429"] += 1; time.sleep(60); continue
+            STATS["http_other"] += 1; return "", f"HTTP {e.code} {m}"
+        except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(key, "KEY")
+    return "", "429 twice"
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 def ask_oc(prompt):
     """one OpenCode Zen free model answer through the opencode CLI in an empty temp dir, 300 s cap, small model set to the same free model"""
@@ -181,14 +209,15 @@ def tactic_closed():
         got |= {(x["file"], x["declaration"]) for x in j.get("items", [])}
     return got
 def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
-    """nvidia gets the top rung, then the next rung once; cloudflare and opencode get one request, then one more with the Lean error"""
+    """nvidia gets the top rung, then the next rung once; cloudflare, opencode and cohere get one request, then one more with the Lean error"""
     col, kind, d = site; lo, hi = SW.dec_range(ds, d, len(lines)); prev = None
-    tries = [(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [(CF_MODEL if prov == "cloudflare" else OC_MODEL, "")] * 2
+    tries = [(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [({"cloudflare": CF_MODEL, "cohere": CO_MODEL}.get(prov, OC_MODEL), "")] * 2
     PS[prov]["sites"] += 1
     for r, (model, effort) in enumerate(tries):
         if prov == "cloudflare" and r and PS[prov]["neurons"] >= CF_NEURONS: break
+        if prov == "cohere" and PS[prov]["requests"] >= CO_CALLS: break
         pr = prompt_for(path, lines, lo, hi, i, kind, prev)
-        txt, err = ask(model, effort, pr) if prov == "nvidia" else ask_cf(pr) if prov == "cloudflare" else ask_oc(pr)
+        txt, err = ask(model, effort, pr) if prov == "nvidia" else ask_cf(pr) if prov == "cloudflare" else ask_co(pr) if prov == "cohere" else ask_oc(pr)
         tag = f"{prov} {model.split('/')[-1]}" + (f" {effort}" if effort else "")
         if err: PS[prov]["errors"] += 1
         if err: prev = None; summary_line(f"NIM SITE {path} {d[2]} line {i + 1}: rung {r + 1} {tag} no answer, {err}"); continue
