@@ -1,0 +1,65 @@
+{
+ "run_id": "48718912784",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "f5413b2779874a06b8061d4b7a08ad299fe0108c",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/PerelliPintz1992/Decomp97.lean",
+   "result": "0 sites closed",
+   "seconds": 886
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/Decomp243a.lean",
+   "result": "0 sites closed",
+   "seconds": 993
+  },
+  {
+   "file": "LeanLab/LeanLab/DensityGoldbach/Decomp408b.lean",
+   "result": "0 sites closed",
+   "seconds": 1654
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp435b.lean",
+   "result": "0 sites closed",
+   "seconds": 965
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF1253.lean",
+   "result": "0 sites closed",
+   "seconds": 1927
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp376c.lean",
+   "result": "0 sites closed",
+   "seconds": 233
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_odd_kernel_truncation.lean",
+   "result": "0 sites closed",
+   "seconds": 1557
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrownPuchta/DecompJ417LeavesC2.lean",
+   "result": "0 sites closed",
+   "seconds": 709
+  }
+ ],
+ "summary": {
+  "requests": 20,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 7,
+  "tried": 10,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 8,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 8930
+ }
+}
