@@ -1,0 +1,139 @@
+/-
+F8034: Split of leaf_k_100_199 from DecompF769.lean.
+Target: for every k ∈ [100, 200), there exists a finite prime list qs such that
+for every even offset j < (10^9)/2 + 1, some q in qs satisfies
+q ≤ B + 2*j and B + 2*j - q is prime, where B = 4*10^11 + 10^9*k.
+
+This file splits the 100 blocks into 5 groups of 20 consecutive blocks.
+Each group has its own certificate (open computation).
+The assembly combines them by concatenating the prime lists.
+-/
+import LeanLab.DtRS1998.DecompF769
+
+namespace LeanLab.DtRS1998.DecompF8034
+
+open LeanLab Task71.Paper Decomp270a
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+set_option Elab.async false
+
+/-! ### Helper lemma: any on a component implies any on the full concatenation -/
+
+/-- If `sub.any pred = true` and `sub` appears as one of the five lists
+in the concatenation, then the full concatenation's `any` is also true. -/
+private theorem any_concat_of_any {α : Type} (pred : α → Bool) (qs₁ qs₂ qs₃ qs₄ qs₅ : List α)
+    (h : qs₁.any pred = true ∨ qs₂.any pred = true ∨ qs₃.any pred = true ∨
+         qs₄.any pred = true ∨ qs₅.any pred = true) :
+    (qs₁ ++ qs₂ ++ qs₃ ++ qs₄ ++ qs₅).any pred = true := by
+  simp only [List.any_append]
+  rcases h with (h | h | h | h | h)
+  · simp [h]
+  · simp [h]
+  · simp [h]
+  · simp [h]
+  · simp [h]
+
+/-! ### LEAF 1: Blocks k = 100 to 119 -/
+
+/-- LEAF. Blocks k = 100 to 119. Certificate works for all k in this range. -/
+theorem leaf_k_100_119 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
+    ∀ k : ℕ, 100 ≤ k → k < 120 →
+    (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+      qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  sorry
+
+/-! ### LEAF 2: Blocks k = 120 to 139 -/
+
+/-- LEAF. Blocks k = 120 to 139. Certificate works for all k in this range. -/
+theorem leaf_k_120_139 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
+    ∀ k : ℕ, 120 ≤ k → k < 140 →
+    (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+      qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  sorry
+
+/-! ### LEAF 3: Blocks k = 140 to 159 -/
+
+/-- LEAF. Blocks k = 140 to 159. Certificate works for all k in this range. -/
+theorem leaf_k_140_159 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
+    ∀ k : ℕ, 140 ≤ k → k < 160 →
+    (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+      qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  sorry
+
+/-! ### LEAF 4: Blocks k = 160 to 179 -/
+
+/-- LEAF. Blocks k = 160 to 179. Certificate works for all k in this range. -/
+theorem leaf_k_160_179 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
+    ∀ k : ℕ, 160 ≤ k → k < 180 →
+    (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+      qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  sorry
+
+/-! ### LEAF 5: Blocks k = 180 to 199 -/
+
+/-- LEAF. Blocks k = 180 to 199. Certificate works for all k in this range. -/
+theorem leaf_k_180_199 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
+    ∀ k : ℕ, 180 ≤ k → k < 200 →
+    (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+      qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  sorry
+
+/-! ### Assembly -/
+
+/-- Assembly of leaf_k_100_199 from 5 group certificates.
+Concatenates the five prime lists; for any k ∈ [100, 200) the relevant
+sub-list provides the required prime. -/
+theorem leaf_k_100_199_F8034 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧ ∀ k : ℕ, 100 ≤ k → k < 200 → (List.range ((10 ^ 9) / 2 + 1)).all (fun j => qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧ (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  obtain ⟨qs₁, hq₁, hc₁⟩ := leaf_k_100_119
+  obtain ⟨qs₂, hq₂, hc₂⟩ := leaf_k_120_139
+  obtain ⟨qs₃, hq₃, hc₃⟩ := leaf_k_140_159
+  obtain ⟨qs₄, hq₄, hc₄⟩ := leaf_k_160_179
+  obtain ⟨qs₅, hq₅, hc₅⟩ := leaf_k_180_199
+  let qs := qs₁ ++ qs₂ ++ qs₃ ++ qs₄ ++ qs₅
+  have hqs_prime : ∀ q ∈ qs, q.Prime := by
+    intro q hq
+    simp [qs, List.mem_append] at hq
+    rcases hq with (hq | hq | hq | hq | hq)
+    · exact hq₁ q hq
+    · exact hq₂ q hq
+    · exact hq₃ q hq
+    · exact hq₄ q hq
+    · exact hq₅ q hq
+  refine ⟨qs, hqs_prime, ?_⟩
+  intro k hk₁ hk₂
+  have h_cases : k < 120 ∨ (120 ≤ k ∧ k < 140) ∨ (140 ≤ k ∧ k < 160) ∨ (160 ≤ k ∧ k < 180) ∨ (180 ≤ k ∧ k < 200) := by
+    omega
+  rcases h_cases with (h | h | h | h | h)
+  · -- 100 ≤ k < 120: use qs₁
+    have hall := hc₁ k hk₁ h
+    rw [List.all_eq_true] at hall ⊢
+    intro j hj
+    exact any_concat_of_any _ qs₁ qs₂ qs₃ qs₄ qs₅ (Or.inl (hall j hj))
+  · -- 120 ≤ k < 140: use qs₂
+    have hall := hc₂ k h.1 h.2
+    rw [List.all_eq_true] at hall ⊢
+    intro j hj
+    exact any_concat_of_any _ qs₁ qs₂ qs₃ qs₄ qs₅ (Or.inr (Or.inl (hall j hj)))
+  · -- 140 ≤ k < 160: use qs₃
+    have hall := hc₃ k h.1 h.2
+    rw [List.all_eq_true] at hall ⊢
+    intro j hj
+    exact any_concat_of_any _ qs₁ qs₂ qs₃ qs₄ qs₅ (Or.inr (Or.inr (Or.inl (hall j hj))))
+  · -- 160 ≤ k < 180: use qs₄
+    have hall := hc₄ k h.1 h.2
+    rw [List.all_eq_true] at hall ⊢
+    intro j hj
+    exact any_concat_of_any _ qs₁ qs₂ qs₃ qs₄ qs₅ (Or.inr (Or.inr (Or.inr (Or.inl (hall j hj)))))
+  · -- 180 ≤ k < 200: use qs₅
+    have hall := hc₅ k h.1 h.2
+    rw [List.all_eq_true] at hall ⊢
+    intro j hj
+    exact any_concat_of_any _ qs₁ qs₂ qs₃ qs₄ qs₅ (Or.inr (Or.inr (Or.inr (Or.inr (hall j hj)))))
+
+end LeanLab.DtRS1998.DecompF8034
