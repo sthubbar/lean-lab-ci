@@ -1,0 +1,64 @@
+{
+ "run_id": "48732204833",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "e0696d0f8fc005d831f71dbe1832f9f3d72452d5",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1122KLGallagherCut.lean",
+   "result": "0 sites closed",
+   "seconds": 322
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp359g.lean",
+   "result": "0 sites closed",
+   "seconds": 1208
+  }
+ ],
+ "summary": {
+  "requests": 9,
+  "http429": 6,
+  "http_other": 0,
+  "empty": 0,
+  "tried": 3,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 2,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 1538
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 9,
+   "errors": 3,
+   "http429": 6,
+   "neurons": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0
+  },
+  "opencode": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0
+  }
+ }
+}
