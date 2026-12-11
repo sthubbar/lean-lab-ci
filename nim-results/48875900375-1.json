@@ -1,0 +1,177 @@
+{
+ "run_id": "48875900375",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "ee41ee5786a153cec7628916140c22e19542c599",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF767.lean",
+   "declaration": "cray_low_4800_7200_quarter_one",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 30,
+   "old": "  sorry",
+   "new": "  intro k hklo hkhi\n  obtain \u27e8qs, hqp, hqc\u27e9 := cray_low_blocks_k_4800_7200 k hklo hkhi\n  refine \u27e8qs, hqp, ?_\u27e9\n  intro j hj\n  have hjlt : j < (10 ^ 9) / 2 + 1 := by\n    norm_num\n    omega\n  exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "PlattTrudgian2014",
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp380c.lean",
+   "declaration": "dyadic_branch_max380",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 29,
+   "old": "  sorry",
+   "new": "  have hphase_mul : \u2200 u v : \u211d, phase u * phase v = phase (u + v) := by\n    intro u v\n    unfold phase\n    rw [\u2190 Complex.exp_add]\n    congr 1\n    push_cast\n    ring\n  have hphase_star : \u2200 u : \u211d, star (phase u) = phase (-u) := by\n    intro u\n    change (starRingEnd \u2102) (phase u) = phase (-u)\n    unfold phase\n    rw [\u2190 Complex.exp_conj]\n    congr 1\n    rw [map_mul, Complex.conj_ofReal, Complex.conj_I]\n    push_cast\n    ring\n  have hphase_prod_fin : \u2200 (a : \u2115) (v : Fin a \u2192 \u211d),\n      (\u220f i : Fin a, phase (v i)) = phase (\u2211 i : Fin a, v i) := by\n    intro a v\n    induction a with\n    | zero => simp [phase]\n    | succ a ih =>\n      rw [Fin.prod_univ_succ, Fin.sum_univ_succ, ih (fun i => v i.succ), hphase_mul]\n  have hphase_nat_mul : \u2200 (u : \u211d) (n : \u2115), phase (u * n) = phase u ^ n := by\n    intro u n\n    unfold phase\n    rw [\u2190 Complex.exp_nat_mul]\n    congr 1\n    push_cast\n    ring\n  have hphase_grid_max : \u2200 (k : \u2124) (q : \u2115), 0 < q \u2192 \u2200 \u03b2 : \u211d,\n      (\u2211 r \u2208 Finset.range q, (phase ((k : \u211d) * ((\u03b2 + r) / (q : \u211d)))).re) \u2264\n        \u2211 r \u2208 Finset.range q, (phase ((k : \u211d) * ((r : \u211d) / (q : \u211d)))).re := by\n    intro k q hq \u03b2\n    let z : \u2102 := phase ((k : \u211d) / q)\n    have hqr : (q : \u211d) \u2260 0 := by exact_mod_cast hq.ne'\n    have hzq : z ^ q = 1 := by\n      dsimp only [z]\n      rw [\u2190 hphase_nat_mul]\n      have he : (k : \u211d) / q * q = k := by field_simp [hqr]\n      rw [he]\n      unfold phase\n      rw [Complex.exp_eq_one_iff]\n      exact \u27e8k, by push_cast; ring\u27e9\n    have he (\u03b3 : \u211d) :\n        (\u2211 r \u2208 Finset.range q, phase ((k : \u211d) * ((\u03b3 + r) / (q : \u211d)))) =\n          phase ((k : \u211d) * \u03b3 / q) * \u2211 r \u2208 Finset.range q, z ^ r := by\n      rw [Finset.mul_sum]\n      apply Finset.sum_congr rfl\n      intro r hr\n      dsimp only [z]\n      rw [\u2190 hphase_nat_mul, hphase_mul]\n      congr 1\n      ring\n    have he0 : (\u2211 r \u2208 Finset.range q, phase ((k : \u211d) * ((r : \u211d) / (q : \u211d)))) =\n        \u2211 r \u2208 Finset.range q, z ^ r := by\n      simpa [phase] using he 0\n    rw [\u2190 Complex.re_sum, \u2190 Complex.re_sum, he, he0]\n    by_cases hz : z = 1\n    \u00b7 have hs : (\u2211 r \u2208 Finset.range q, z ^ r) = (q : \u2102) := by simp [hz]\n      rw [hs]\n      simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, mul_zero, sub_zero]\n      have hb : (phase ((k : \u211d) * \u03b2 / q)).re \u2264 1 :=\n        (Complex.re_le_norm _).trans_eq (norm_phase _)\n      simpa only [one_mul] using mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg q)\n    \u00b7 have hs : (\u2211 r \u2208 Finset.range q, z ^ r) = 0 := by\n        have hh := geom_sum_mul z q\n        rw [hzq, sub_self] at hh\n        exact (mul_eq_zero.mp hh).resolve_right (sub_ne_zero.mpr hz)\n      simp [hs]\n  have hG_power_tuples : \u2200 (L a : \u2115) (x : \u211d),\n      (G L x) ^ a = \u2211 u : Fin a \u2192 Fin L,\n        phase (((\u2211 i : Fin a, (2 : \u2115) ^ (u i : \u2115)) : \u211d) * x) := by\n    intro L a x\n    have hg : G L x = \u2211 j : Fin L, phase ((2 : \u211d) ^ (j : \u2115) * x) := by\n      rw [G_eq_sum_phase]\n      exact (Fin.sum_univ_eq_sum_range _ _).symm\n    rw [hg, Fintype.sum_pow]\n    apply Finset.sum_congr rfl\n    intro u hu\n    rw [hphase_prod_fin a (fun i => (2 : \u211d) ^ (u i : \u2115) * x)]\n    congr 1\n    push_cast\n    rw [Finset.sum_mul]\n  have hG_mixed_tuples : \u2200 (L a b : \u2115) (x : \u211d),\n      (G L x) ^ a * (star (G L x)) ^ b =\n        \u2211 u : Fin a \u2192 Fin L, \u2211 v : Fin b \u2192 Fin L,\n          phase (((\u2211 i : Fin a, (2 : \u2115) ^ (u i : \u2115) : \u2124) -\n            (\u2211 i : Fin b, (2 : \u2115) ^ (v i : \u2115) : \u2124) : \u211d) * x) := by\n    intro L a b x\n    rw [show (star (G L x)) ^ b = star ((G L x) ^ b) by simp]\n    rw [hG_power_tuples L a x, hG_power_tuples L b x]\n    simp_rw [star_sum, hphase_star]\n    rw [Finset.sum_mul]\n    apply Finset.sum_congr rfl\n    intro u hu\n    rw [Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro v hv\n    rw [hphase_mul]\n    congr 1\n    push_cast\n    ring\n  have hmixed_grid_max : \u2200 (L a b q : \u2115), 0 < q \u2192 \u2200 \u03b2 : \u211d,\n      (\u2211 r \u2208 Finset.range q,\n        ((G L ((\u03b2 + r) / (q : \u211d))) ^ a * (star (G L ((\u03b2 + r) / (q : \u211d)))) ^ b).re) \u2264\n        \u2211 r \u2208 Finset.range q,\n          ((G L ((r : \u211d) / (q : \u211d))) ^ a * (star (G L ((r : \u211d) / (q : \u211d)))) ^ b).re := by\n    intro L a b q hq \u03b2\n    have hswap (f : \u2115 \u2192 (Fin a \u2192 Fin L) \u2192 (Fin b \u2192 Fin L) \u2192 \u211d) :\n        (\u2211 r \u2208 Finset.range q, \u2211 u : Fin a \u2192 Fin L, \u2211 v : Fin b \u2192 Fin L, f r u v) =\n          \u2211 u : Fin a \u2192 Fin L, \u2211 v : Fin b \u2192 Fin L, \u2211 r \u2208 Finset.range q, f r u v := by\n      rw [Finset.sum_comm]\n      apply Finset.sum_congr rfl\n      intro u hu\n      rw [Finset.sum_comm]\n    simp_rw [hG_mixed_tuples, Complex.re_sum]\n    rw [hswap, hswap]\n    apply Finset.sum_le_sum\n    intro u hu\n    apply Finset.sum_le_sum\n    intro v hv\n    simp only [\u2190 Int.cast_sub]\n    exact hphase_grid_max _ q hq \u03b2\n  have hreal_power_binomial : \u2200 (z : \u2102) (n : \u2115),\n      (2 : \u211d) ^ n * z.re ^ n =\n        \u2211 k \u2208 Finset.range (n + 1), (n.choose k : \u211d) * (z ^ k * (star z) ^ (n - k)).re := by\n    intro z n\n    have hz : z + star z = ((2 * z.re : \u211d) : \u2102) := by\n      apply Complex.ext <;> simp <;> ring\n    have h := congrArg Complex.re (add_pow z (star z) n)\n    rw [hz] at h\n    rw [\u2190 Complex.ofReal_pow, Complex.ofReal_re, mul_pow, Complex.re_sum] at h\n    simpa only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,\n      mul_zero, zero_mul, sub_zero, mul_comm] using h\n  have hdyadic_power_sum : \u2200 (M n : \u2115), 0 < M \u2192 \u2200 \u03b2 : \u211d, \u03b2 \u2208 Set.Icc (0 : \u211d) 1 \u2192\n      (\u2211 r \u2208 Finset.range (2 ^ M), (G M ((\u03b2 + r) / (2 : \u211d) ^ M)).re ^ n) \u2264\n        \u2211 r \u2208 Finset.range (2 ^ M), (G M ((r : \u211d) / (2 : \u211d) ^ M)).re ^ n := by\n    intro M n hM \u03b2 h\u03b2\n    let q : \u2115 := 2 ^ M\n    have hq : 0 < q := by positivity\n    have he (\u03b3 : \u211d) :\n        (2 : \u211d) ^ n * (\u2211 r \u2208 Finset.range q, (G M ((\u03b3 + r) / (q : \u211d))).re ^ n) =\n          \u2211 k \u2208 Finset.range (n + 1), (n.choose k : \u211d) *\n            \u2211 r \u2208 Finset.range q, ((G M ((\u03b3 + r) / (q : \u211d))) ^ k *\n              (star (G M ((\u03b3 + r) / (q : \u211d)))) ^ (n - k)).re := by\n      rw [Finset.mul_sum]\n      simp_rw [hreal_power_binomial]\n      rw [Finset.sum_comm]\n      apply Finset.sum_congr rfl\n      intro k hk\n      rw [Finset.mul_sum]\n    have hm : (2 : \u211d) ^ n * (\u2211 r \u2208 Finset.range q, (G M ((\u03b2 + r) / (q : \u211d))).re ^ n) \u2264\n        (2 : \u211d) ^ n * (\u2211 r \u2208 Finset.range q, (G M ((0 + r) / (q : \u211d))).re ^ n) := by\n      rw [he, he]\n      apply Finset.sum_le_sum\n      intro k hk\n      apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)\n      simpa only [zero_add] using hmixed_grid_max M k (n - k) q hq \u03b2\n    have hh : (\u2211 r \u2208 Finset.range q, (G M ((\u03b2 + r) / (q : \u211d))).re ^ n) \u2264\n        \u2211 r \u2208 Finset.range q, (G M ((0 + r) / (q : \u211d))).re ^ n :=\n      (mul_le_mul_iff_right\u2080 (by positivity : (0 : \u211d) < 2 ^ n)).mp\n      (by simpa only [mul_comm] using hm)\n    simpa only [q, zero_add, Nat.cast_pow, Nat.cast_ofNat] using hh\n  have hexp_series : \u2200 (s : Finset \u2115) (u : \u2115 \u2192 \u211d),\n      HasSum (fun n : \u2115 => \u2211 r \u2208 s, (u r) ^ n / n.factorial)\n        (\u2211 r \u2208 s, Real.exp (u r)) := by\n    intro s u\n    classical\n    induction s using Finset.induction_on with\n    | empty => simpa using (hasSum_zero : HasSum (fun _ : \u2115 => (0 : \u211d)) 0)\n    | @insert a s ha ih =>\n      have he : HasSum (fun n : \u2115 => (u a) ^ n / n.factorial) (Real.exp (u a)) := by\n        rw [Real.exp_eq_exp_\u211d]\n        exact NormedSpace.expSeries_div_hasSum_exp _\n      simpa only [Finset.sum_insert ha] using he.add ih\n  have hb := hexp_series (Finset.range (2 ^ M))\n    (fun (r : \u2115) => t * (G M ((\u03b2 + r) / (2 : \u211d) ^ M)).re)\n  have hz := hexp_series (Finset.range (2 ^ M))\n    (fun (r : \u2115) => t * (G M ((r : \u211d) / (2 : \u211d) ^ M)).re)\n  have hs : (\u2211 r \u2208 Finset.range (2 ^ M), Real.exp (t * (G M ((\u03b2 + r) / (2 : \u211d) ^ M)).re)) \u2264\n      \u2211 r \u2208 Finset.range (2 ^ M), Real.exp (t * (G M ((r : \u211d) / (2 : \u211d) ^ M)).re) := by\n    apply hasSum_le _ hb hz\n    intro n\n    simp_rw [mul_pow, mul_div_assoc, \u2190 Finset.mul_sum, \u2190 Finset.sum_div]\n    exact mul_le_mul_of_nonneg_left\n      (div_le_div_of_nonneg_right (hdyadic_power_sum M n hM \u03b2 h\u03b2)\n        (Nat.cast_nonneg n.factorial)) (pow_nonneg ht n)\n  unfold blockAverage dyadicMoment281\n  simp only [momentIntegrand, one_mul]\n  simpa only [zpow_neg, zpow_natCast, one_div] using\n    mul_le_mul_of_nonneg_left hs (show 0 \u2264 (1 : \u211d) / 2 ^ M by positivity)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_sup_le.lean",
+   "declaration": "negative_bottom_gaussian_upper_window",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 47,
+   "old": "  sorry",
+   "new": "  exact negative_bottom_gaussian_sup_le \u03b4 (by linarith) hhi",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_one.lean",
+   "result": "0 sites closed",
+   "seconds": 522
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF767.lean",
+   "result": "1 sites closed",
+   "seconds": 232
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zero_count_endpoint_short.lean",
+   "result": "0 sites closed",
+   "seconds": 84
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_prop1_311_S9.lean",
+   "result": "0 sites closed",
+   "seconds": 509
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_interior_left_half.lean",
+   "result": "0 sites closed",
+   "seconds": 467
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp380c.lean",
+   "result": "1 sites closed",
+   "seconds": 1425
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/BSPOmega.lean",
+   "result": "0 sites closed",
+   "seconds": 770
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/DecompJ521LeavesProp48.lean",
+   "result": "0 sites closed",
+   "seconds": 360
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/KnapowskiTuran1129.lean",
+   "result": "0 sites closed",
+   "seconds": 2413
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF1255.lean",
+   "result": "0 sites closed",
+   "seconds": 1309
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_sup_le.lean",
+   "result": "1 sites closed",
+   "seconds": 57
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Burst8Lemma4.lean",
+   "result": "0 sites closed",
+   "seconds": 333
+  }
+ ],
+ "summary": {
+  "requests": 28,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 12,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 8489
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 1066.907958984375,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 10,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
