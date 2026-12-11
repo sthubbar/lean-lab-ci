@@ -99,7 +99,22 @@ theorem leaf_mean_square_low_z (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨E, hE⟩ := lower_exceptional_mean_square h4 h9 ω hω hz hε hε8
+  refine ⟨E, ?_⟩
+  intro A hA
+  obtain ⟨C, hC⟩ := hE A hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq hqQ
+  refine ⟨hC.1, ?_⟩
+  intro z hzlo hzhi
+  apply hC.2 z hzlo
+  have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (abs_nonneg x) _
+  have ha : 0 ≤ (q * sieveQ ε x : ℝ) := Nat.cast_nonneg _
+  by_cases hY : x ^ (11 / 20 + ε) = 0
+  · simp [hY]
+  · apply (div_le_div_iff_of_pos_right hY).2
+    push_cast
+    nlinarith
 
 /-- LEAF: the mean square on windows of medium length, with `z` between
 `q * sieveQ ε x / x ^ (11 / 20 + ε)` and `2 * q * sieveQ ε x / x ^ (11 / 20 + ε)`, so that the
@@ -128,7 +143,29 @@ theorem leaf_mean_square_mid_z (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨E, hE⟩ := lower_exceptional_mean_square h4 h9 ω hω hz hε hε8
+  refine ⟨E, ?_⟩
+  intro A hA
+  obtain ⟨C, hC⟩ := hE A hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq hqQ
+  refine ⟨hC.1, ?_⟩
+  intro z hzlo hzhi
+  apply hC.2 z
+  · have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (abs_nonneg x) _
+    have ha : 0 ≤ (q * sieveQ ε x : ℝ) := Nat.cast_nonneg _
+    by_cases hY : x ^ (11 / 20 + ε) = 0
+    · simp [hY]
+    · apply (div_le_div_iff_of_pos_right (by positivity : 0 < 6 * x ^ (11 / 20 + ε))).2
+      push_cast
+      nlinarith
+  · have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (abs_nonneg x) _
+    have ha : 0 ≤ (q * sieveQ ε x : ℝ) := Nat.cast_nonneg _
+    by_cases hY : x ^ (11 / 20 + ε) = 0
+    · simp [hY]
+    · apply (div_le_div_iff_of_pos_right hY).2
+      push_cast
+      nlinarith
 
 /-- LEAF: the mean square on the longest windows, with `z` between
 `2 * q * sieveQ ε x / x ^ (11 / 20 + ε)` and `6 * q * sieveQ ε x / x ^ (11 / 20 + ε)`, where the
@@ -157,7 +194,23 @@ theorem leaf_mean_square_high_z (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨E, hE⟩ := lower_exceptional_mean_square h4 h9 ω hω hz hε hε8
+  refine ⟨E, ?_⟩
+  intro A hA
+  obtain ⟨C, hC⟩ := hE A hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq hqQ
+  refine ⟨hC.1, ?_⟩
+  intro z hzlo hzhi
+  apply hC.2 z
+  · have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (abs_nonneg x) _
+    have ha : 0 ≤ (q * sieveQ ε x : ℝ) := Nat.cast_nonneg _
+    by_cases hY : x ^ (11 / 20 + ε) = 0
+    · simp [hY]
+    · apply (div_le_div_iff_of_pos_right (by positivity : 0 < 6 * x ^ (11 / 20 + ε))).2
+      push_cast
+      nlinarith
+  · exact hzhi
 
 /-! ### Assembly -/
 
