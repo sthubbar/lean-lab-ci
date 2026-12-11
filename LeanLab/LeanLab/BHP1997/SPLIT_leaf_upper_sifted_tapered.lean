@@ -47,7 +47,79 @@ theorem leaf_upper_sieve_majorant_tapered (h4 : Thm4.Theorem4Paper) (B0 : ℝ)
       ReferenceDensity u1 (section4SiftedFamily c1) ∧
       (∀ᶠ x : ℝ in atTop, ∀ k ∈ leftInterval ε x,
         primeWeight k ≤ section4SiftedFamily c1 x k) := by
-  sorry
+  obtain ⟨v, D, hv0, hv1, hD0, ⟨C, hC⟩, hDd, hm⟩ :=
+    t131_leaf_upper_discarded_excess h4 ε hε hε10
+  set c1 : ℝ → ℕ → ℝ := fun x k => primeWeight k + D x k with hc1
+  have hdiv : ∀ x k, |section4SiftedFamily c1 x k| ≤
+      (1 + |C|) * ((k.divisors.card : ℕ) : ℝ) ^ B0 := by
+    intro x k
+    have hsw := t131_siftedWeight_mem k ⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊
+    have hp : 0 ≤ primeWeight k ∧ primeWeight k ≤ 1 := by
+      unfold primeWeight; split_ifs <;> norm_num
+    have hc : 0 ≤ primeWeight k + D x k := add_nonneg hp.1 (hD0 x k)
+    have habs : |section4SiftedFamily c1 x k| ≤ primeWeight k + D x k := by
+      simp only [hc1, section4SiftedFamily]
+      rw [abs_mul, abs_of_nonneg hc, abs_of_nonneg hsw.1]
+      calc _ ≤ (primeWeight k + D x k) * 1 := mul_le_mul_of_nonneg_left hsw.2 hc
+        _ = _ := mul_one _
+    by_cases hk : k = 0
+    · subst hk
+      have hD : D x 0 = 0 := by
+        have := hC x 0
+        simp only [Nat.divisors_zero, Finset.card_empty, Nat.cast_zero, mul_zero] at this
+        exact abs_nonpos_iff.mp this
+      have hp0 : primeWeight 0 = 0 := by unfold primeWeight; simp [Nat.not_prime_zero]
+      rw [hD, hp0, add_zero] at habs
+      have h0 : (0 : ℝ) ≤ (1 + |C|) * (((0 : ℕ).divisors.card : ℕ) : ℝ) ^ B0 := by
+        apply mul_nonneg (by positivity)
+        exact Real.rpow_nonneg (by positivity) _
+      exact habs.trans h0
+    · have hd1 : (1 : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) := by
+        exact_mod_cast Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hk⟩
+      have hdB : ((k.divisors.card : ℕ) : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) ^ B0 := by
+        calc ((k.divisors.card : ℕ) : ℝ) = ((k.divisors.card : ℕ) : ℝ) ^ (1 : ℝ) :=
+              (Real.rpow_one _).symm
+          _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hd1 hB0
+      have hDk : D x k ≤ |C| * ((k.divisors.card : ℕ) : ℝ) :=
+        (le_abs_self _).trans ((hC x k).trans
+          (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)))
+      calc _ ≤ primeWeight k + D x k := habs
+        _ ≤ 1 * ((k.divisors.card : ℕ) : ℝ) + |C| * ((k.divisors.card : ℕ) : ℝ) := by
+            linarith [hp.2]
+        _ = (1 + |C|) * ((k.divisors.card : ℕ) : ℝ) := by ring
+        _ ≤ (1 + |C|) * ((k.divisors.card : ℕ) : ℝ) ^ B0 :=
+            mul_le_mul_of_nonneg_left hdB (by positivity)
+  have hmean : MeanValue41 ε (fun x k => upperTaperBump ((k : ℝ) / x) * section4SiftedFamily c1 x k) := by
+    simpa [upperTaperBump] using hm
+  have hdens : ReferenceDensity (1 + v) (section4SiftedFamily c1) := by
+    have h := t131_referenceDensity_add t131_leaf_prime_reference_density hDd
+    have hfun : (fun x k => section4SiftedFamily (fun _ k => primeWeight k) x k +
+        section4SiftedFamily D x k) = section4SiftedFamily c1 := by
+      funext x k
+      exact (t131_section4SiftedFamily_add (fun _ k => primeWeight k) D x k).symm
+    rw [hfun] at h
+    exact h
+  have hdom : ∀ᶠ x : ℝ in atTop, ∀ k ∈ leftInterval ε x,
+      primeWeight k ≤ section4SiftedFamily c1 x k := by
+    filter_upwards [t131_eventually_left_end_I ε hε10, t131_eventually_cutoff_le,
+      eventually_gt_atTop (0 : ℝ)] with x hI hz hx0
+    intro k hk
+    have hsw := t131_siftedWeight_mem k ⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊
+    simp only [hc1, section4SiftedFamily]
+    by_cases hkp : k.Prime
+    · have hlow : x - 2 * x ^ (11 / 20 + ε) < (k : ℝ) := by
+        unfold leftInterval at hk
+        exact Nat.lt_of_floor_lt (Finset.mem_Ioc.mp hk).1
+      have hzk : ⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊ ≤ k := by
+        have : (⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊ : ℝ) ≤ k := by linarith
+        exact_mod_cast this
+      rw [t131_siftedWeight_prime hkp hzk, mul_one]
+      have : primeWeight k = 1 := by unfold primeWeight; simp [hkp]
+      linarith [hD0 x k]
+    · have : primeWeight k = 0 := by unfold primeWeight; simp [hkp]
+      rw [this]
+      exact mul_nonneg (by linarith [hD0 x k]) hsw.1
+  exact ⟨1 + v, c1, by linarith, by linarith, ⟨1 + |C|, hdiv⟩, hmean, hdens, hdom⟩
 
 /-- The taper takes values in [0, 1]. PROVED. -/
 theorem upperTaper_abs_le_one (r : ℝ) : |upperTaperBump r| ≤ 1 := by

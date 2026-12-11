@@ -70,26 +70,6 @@ theorem t131_eventually_left_end_I (ε : ℝ) (hε10 : ε ≤ 1 / 10) :
       _ = x := by rw [mul_comm]; exact hsplit.symm
   linarith
 
-/-- For large `x` the left end of I1 is at least 3x/4. PROVED. -/
-theorem t131_eventually_left_end_I1 :
-    ∀ᶠ x : ℝ in atTop, 3 / 4 * x ≤ x - referenceWidth x := by
-  filter_upwards [eventually_ge_atTop (Real.exp 1)] with x hx
-  have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hx
-  have hL : 1 ≤ Real.log x := by
-    rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hx
-  have hL3 : 1 ≤ Real.log x ^ (1 / 3 : ℝ) := Real.one_le_rpow hL (by norm_num)
-  have he : Real.exp (-3 * Real.log x ^ (1 / 3 : ℝ)) ≤ Real.exp (-3) :=
-    Real.exp_le_exp.mpr (by linarith)
-  have h3 : (4 : ℝ) ≤ Real.exp 3 := by
-    have := Real.add_one_le_exp (3 : ℝ); linarith
-  have hm3 : Real.exp (-3) ≤ 1 / 4 := by
-    rw [Real.exp_neg, inv_eq_one_div]
-    exact one_div_le_one_div_of_le (by norm_num) h3
-  have hw : referenceWidth x ≤ x * (1 / 4) := by
-    unfold referenceWidth
-    exact mul_le_mul_of_nonneg_left (he.trans hm3) hx0.le
-  linarith
-
 /-- The sifted family is additive in the coefficient family. PROVED. -/
 theorem t131_section4SiftedFamily_add (a b : ℝ → ℕ → ℝ) (x : ℝ) (k : ℕ) :
     section4SiftedFamily (fun x k => a x k + b x k) x k =
@@ -131,42 +111,6 @@ theorem t131_referenceDensity_add {u v : ℝ} {a b : ℝ → ℕ → ℝ}
 theorem t131_siftedWeight_mem (n z : ℕ) : 0 ≤ siftedWeight n z ∧ siftedWeight n z ≤ 1 := by
   unfold siftedWeight
   split_ifs <;> norm_num
-
-/-- A prime at least the cutoff passes the basic sieve. PROVED. -/
-theorem t131_siftedWeight_prime {k z : ℕ} (hk : k.Prime) (hz : z ≤ k) :
-    siftedWeight k z = 1 := by
-  unfold siftedWeight
-  exact if_pos (Or.inr (by rw [hk.minFac_eq]; exact hz))
-
-/-- For large `x` the sieve cutoff exp(log^(9/10) x), rounded up, is below 3x/4. PROVED. -/
-theorem t131_eventually_cutoff_le :
-    ∀ᶠ x : ℝ in atTop, (⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊ : ℝ) < 3 / 4 * x := by
-  filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop (1024 : ℝ),
-    eventually_ge_atTop (4 : ℝ)] with x hL hx4
-  have hx0 : 0 < x := by linarith
-  set L := Real.log x with hLdef
-  have hL1 : 1 ≤ L := by linarith
-  have h10 : (2 : ℝ) ≤ L ^ (1 / 10 : ℝ) := by
-    have : (1024 : ℝ) ^ (1 / 10 : ℝ) = 2 := by
-      rw [show (1024 : ℝ) = 2 ^ (10 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
-      norm_num
-    rw [← this]
-    exact Real.rpow_le_rpow (by norm_num) hL (by norm_num)
-  have h9 : 1 ≤ L ^ (9 / 10 : ℝ) := Real.one_le_rpow hL1 (by norm_num)
-  have hsplit : L = L ^ (9 / 10 : ℝ) * L ^ (1 / 10 : ℝ) := by
-    rw [← Real.rpow_add (by linarith)]; norm_num
-  have hgap : L ^ (9 / 10 : ℝ) ≤ L - 1 := by
-    have : L ^ (9 / 10 : ℝ) * 2 ≤ L ^ (9 / 10 : ℝ) * L ^ (1 / 10 : ℝ) :=
-      mul_le_mul_of_nonneg_left h10 (by linarith)
-    linarith
-  have hexp : Real.exp (L ^ (9 / 10 : ℝ)) ≤ x / 2 := by
-    calc Real.exp (L ^ (9 / 10 : ℝ)) ≤ Real.exp (L - 1) := Real.exp_le_exp.mpr hgap
-      _ = x / Real.exp 1 := by rw [Real.exp_sub, hLdef, Real.exp_log hx0]
-      _ ≤ x / 2 := by
-          apply div_le_div_of_nonneg_left hx0.le (by norm_num)
-          have := Real.add_one_le_exp (1 : ℝ); linarith
-  have hc := Nat.ceil_lt_add_one (Real.exp_pos (L ^ (9 / 10 : ℝ))).le
-  linarith
 
 /-- LEAF: P0069 pages 41 and 42, the upper seven-step Buchstab construction with
 Lemma 28, the final density computation, and the page 42 taper. For a fixed
