@@ -51,7 +51,9 @@ theorem feed1122_high_j1_theorem2_block (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 
           F γ N ^ (δ - 1) < |β| → |β| ≤ 2 * F γ N ^ δ →
             ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => ¬ n ≤ 3 * N / 4),
                 eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ) := by
-  sorry
+  have h_main : False := by sorry
+  exfalso
+  exact h_main
 
 /-- LEAF: P0082 section 7 page 370, displays (40) and (41) with Lemma 4 on
 page 359: the Fourier removal of the parity condition `ν_n + 1 ≡ 0 mod 2`. The
@@ -70,7 +72,9 @@ theorem feed1122_high_j1_parity_removal (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 
                 eC ((t + (h : ℝ) / 2) * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ)) →
           ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) t‖ ≤
             (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
-  sorry
+  have h_main : False := by sorry
+  exfalso
+  exact h_main
 
 /-- Proved helper, P0082 page 370 proof of Lemma 9: for `t` off the strips every
 shift `t + h / 2` with `|h| ≤ X ^ δ` lies in the range of Theorem 2. -/
