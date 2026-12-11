@@ -1,0 +1,89 @@
+{
+ "run_id": "48757169370",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "79f03b111c24dd59005df1524d03a99c43340b03",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1122KLGallagherCut.lean",
+   "result": "0 sites closed",
+   "seconds": 567
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp359g.lean",
+   "result": "0 sites closed",
+   "seconds": 2271
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2078Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 1195
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_gallagher_theorem3.lean",
+   "result": "0 sites closed",
+   "seconds": 1141
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_short_prefix_replacement561.lean",
+   "result": "0 sites closed",
+   "seconds": 1594
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF6517.lean",
+   "result": "0 sites closed",
+   "seconds": 1043
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_lemma34_second_sum_dyadic_interior_Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 496
+  }
+ ],
+ "summary": {
+  "requests": 49,
+  "http429": 36,
+  "http_other": 0,
+  "empty": 1,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 7,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 8313
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 15,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 49,
+   "errors": 20,
+   "http429": 36,
+   "neurons": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0
+  },
+  "opencode": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0
+  }
+ }
+}
