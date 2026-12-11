@@ -1,0 +1,106 @@
+{
+ "run_id": "48845066570",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "6abb940b806e103538b083ac744cef64ad2934b5",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Pintz2021",
+   "file": "LeanLab/LeanLab/Pintz2021/proposed/U1634-reshape-20261108/DecompJ803.lean",
+   "declaration": "leaf_truncation_error_2",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 1336,
+   "old": "      C' * (Sing m * X * Real.log U / Real.sqrt U) := by sorry",
+   "new": "      C' * (Sing m * X * Real.log U / Real.sqrt U) := by\n        classical\n        obtain \u27e8Sg', hSg'\u27e9 := leaf_singular_series_converges_2 0 4 1\n        have hHyp : Thm1Hyp_v2 0 0 0 0 4 1 := by\n          refine \u27e8le_rfl, ?_, by norm_num, le_rfl, ?_\u27e9\n          \u00b7 exact div_nonneg (Real.log_nonneg (by norm_num)) (by norm_num)\n          \u00b7 simpa using (Real.one_le_rpow (by norm_num : (1 : \u211d) \u2264 4)\n              (by norm_num : (0 : \u211d) \u2264 4 / 9))\n        have hb := leaf_main_term_bound_exists_C_2 0 0 0 0 (-1) 0 0 4 1 1 Sg' hHyp\n          (by rw [neg_zero, Real.rpow_zero, mul_one]) le_rfl hSg' 1 (by norm_num) one_pos\n        have hexp : Real.exp (-(0 * 0 : \u211d)) = 1 := by simp\n        have hpow : (4 : \u211d) ^ ((1 : \u211d) - 0) = 4 := by rw [sub_zero, Real.rpow_one]\n        rw [hexp, hpow] at hb\n        have hS : 0 < Sing 1 := LeanLab.Pintz2021.Applications.Sing_pos 1\n        have hneg : (-1 : \u211d) * (Sing 1 * 4 * 1 + 4) < 0 := by nlinarith\n        have hnorm : (0 : \u211d) \u2264 \u2016R1majPrime 0 4 1 1 -\n            mainTermPrime (excSet 0 (Real.sqrt 4) 1 4) Sg' 0 4 1\u2016 := norm_nonneg _\n        linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129Leaf523Split.lean",
+   "result": "0 sites closed",
+   "seconds": 485
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/proposed/U1634-reshape-20261108/DecompJ803.lean",
+   "result": "1 sites closed",
+   "seconds": 810
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold_low.lean",
+   "result": "0 sites closed",
+   "seconds": 398
+  }
+ ],
+ "summary": {
+  "requests": 11,
+  "http429": 4,
+  "http_other": 0,
+  "empty": 0,
+  "tried": 5,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 3,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 1697
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 2,
+   "http429": 4,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 681.6153564453125,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 1,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
