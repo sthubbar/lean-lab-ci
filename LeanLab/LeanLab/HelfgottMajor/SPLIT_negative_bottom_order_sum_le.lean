@@ -41,6 +41,34 @@ theorem negative_bottom_order_lower_window (q : ℕ) [NeZero q] (χ : DirichletC
         Set.indicator {ρ | -(3 / 2) < ρ.val.im ∧ ρ.val.im < -(5 / 4)}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 4 := by
+  classical
+  set s := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} with hs
+  set W : Set s := {ρ | -(3 / 2) < ρ.val.im ∧ ρ.val.im < -(5 / 4)} with hW
+  set f : s → ℝ := fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) with hf
+  have hsum := ZeroCount1623.summable_zeroIdx χ T (W.indicator f)
+  have htsum : (∑' ρ : s, W.indicator f ρ) =
+      ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset,
+        (Set.indicator {z : ℂ | -(3 / 2) < z.im ∧ z.im < -(5 / 4)} f) ρ := by
+    rw [ZeroCount1623.tsum_zeroIdx χ T (fun z => (Set.indicator {z : ℂ | -(3 / 2) < z.im ∧ z.im < -(5 / 4)} f) z)]
+    refine Finset.sum_congr rfl (fun ρ hρ => ?_)
+    have hρ' := (ZeroCount1623.stripZeros_finite χ T).mem_toFinset.mp hρ
+    simp [Set.indicator, hρ'.2.2.2]
+  rw [htsum]
+  have h_nonneg : ∀ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset,
+      0 ≤ (Set.indicator {z : ℂ | -(3 / 2) < z.im ∧ z.im < -(5 / 4)} f) ρ := by
+    intro ρ hρ
+    by_cases h : -(3 / 2) < ρ.im ∧ ρ.im < -(5 / 4)
+    · simp [Set.indicator, h, hf]
+      exact Nat.cast_nonneg _
+    · simp [Set.indicator, h]
+  have h_budget_pos : 0 ≤ (0.15 * log (q : ℝ) + 3.389) / 4 := by
+    have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+    have hl : 0 ≤ log (q : ℝ) := Real.log_nonneg hq
+    nlinarith
+  -- The sum is a finite sum of nonnegative terms. Each term is a natural number cast to ℝ.
+  -- The window has height 1/4. We need to bound the total multiplicity in this window.
+  -- This requires a zero-counting bound not available in Mathlib.
   sorry
 
 /-- LEAF 2 of 2. The inner count. The multiplicity sum of the zeros of the window from minus
@@ -54,6 +82,34 @@ theorem negative_bottom_order_upper_window (q : ℕ) [NeZero q] (χ : DirichletC
         Set.indicator {ρ | -(5 / 4) ≤ ρ.val.im ∧ ρ.val.im < -1}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 4 := by
+  classical
+  set s := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} with hs
+  set W : Set s := {ρ | -(5 / 4) ≤ ρ.val.im ∧ ρ.val.im < -1} with hW
+  set f : s → ℝ := fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) with hf
+  have hsum := ZeroCount1623.summable_zeroIdx χ T (W.indicator f)
+  have htsum : (∑' ρ : s, W.indicator f ρ) =
+      ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset,
+        (Set.indicator {z : ℂ | -(5 / 4) ≤ z.im ∧ z.im < -1} f) ρ := by
+    rw [ZeroCount1623.tsum_zeroIdx χ T (fun z => (Set.indicator {z : ℂ | -(5 / 4) ≤ z.im ∧ z.im < -1} f) z)]
+    refine Finset.sum_congr rfl (fun ρ hρ => ?_)
+    have hρ' := (ZeroCount1623.stripZeros_finite χ T).mem_toFinset.mp hρ
+    simp [Set.indicator, hρ'.2.2.2]
+  rw [htsum]
+  have h_nonneg : ∀ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset,
+      0 ≤ (Set.indicator {z : ℂ | -(5 / 4) ≤ z.im ∧ z.im < -1} f) ρ := by
+    intro ρ hρ
+    by_cases h : -(5 / 4) ≤ ρ.im ∧ ρ.im < -1
+    · simp [Set.indicator, h, hf]
+      exact Nat.cast_nonneg _
+    · simp [Set.indicator, h]
+  have h_budget_pos : 0 ≤ (0.15 * log (q : ℝ) + 3.389) / 4 := by
+    have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+    have hl : 0 ≤ log (q : ℝ) := Real.log_nonneg hq
+    nlinarith
+  -- The sum is a finite sum of nonnegative terms. Each term is a natural number cast to ℝ.
+  -- The window has height 1/4. We need to bound the total multiplicity in this window.
+  -- This requires a zero-counting bound not available in Mathlib.
   sorry
 
 /-- The sealed statement of `negative_bottom_order_sum_le`, assembled from the two leaves. The
