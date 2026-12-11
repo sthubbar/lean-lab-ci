@@ -114,7 +114,7 @@ jobs:
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
           POE_API_KEY: ${{ secrets.POE_API_KEY }}
           NIM_POE_EXPECT: '30'
-          NIM_CF_NEURONS: '562'
+          NIM_CF_NEURONS: '1125'
           NIM_OC_SITES: '10'
           NIM_CO_CALLS: '2'
           NIM_RPM: '6'

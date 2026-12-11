@@ -40,7 +40,11 @@ BAD = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|exact\?|apply\?|\
 STATS = {"requests": 0, "http429": 0, "http_other": 0, "empty": 0, "tried": 0, "compiled": 0, "closed_sites": 0, "closed_decls": 0}
 PROVS = ("nvidia", "cloudflare", "opencode", "cohere", "poe")
 PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0, "points": 0} for k in PROVS}
-CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "562"))
+CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "1125")); CF_LAST = [0.0]
+# CF BUDGET PER RUN, lrefresh 20261211T1900Z: test run 48845066570 spent 681 neurons on ONE call against 562 a shard, so 16 shards a day
+# would pass the 10,000 free. Now 9000 / 8 runs = 1125 a run goes to ONE shard, run id parity, and a call is made only when the neurons
+# spent plus the last call's cost stay inside it.
+def cf_ok(): return CF_NEURONS > 0 and PS["cloudflare"]["neurons"] + CF_LAST[0] <= CF_NEURONS
 OC_MODEL = "opencode/deepseek-v4.1-flash-free"; OC_SITES = int(os.environ.get("NIM_OC_SITES", "10")); OC_BIN = os.environ.get("OPENCODE_BIN", "opencode")
 CO_API = "https://api.cohere.com/v2/chat"; CO_MODEL = "command-a-reasoning-08-2025"; CO_CALLS = int(os.environ.get("NIM_CO_CALLS", "2"))
 POE_API = "https://api.poe.com/v1/chat/completions"; POE_BAL = "https://api.poe.com/usage/current_balance"
@@ -55,7 +59,7 @@ def live():
         if miss:
             if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
             continue
-        if k == "cloudflare" and PS[k]["neurons"] >= CF_NEURONS: continue
+        if k == "cloudflare" and not cf_ok(): continue
         if k == "opencode" and PS[k]["sites"] >= OC_SITES: continue
         if k == "cohere" and PS[k]["requests"] >= CO_CALLS: continue
         if k == "poe" and POE_LAST[0] is not None and POE_LAST[0] < min(POE_COST.values()): continue
@@ -122,7 +126,7 @@ def ask_cf(prompt):
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json", "User-Agent": "LeanLab nim-sweep"})
         try:
             with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
-            us = j.get("usage") or {}; PS["cloudflare"]["neurons"] += float(us.get("neurons") or 0)
+            us = j.get("usage") or {}; CF_LAST[0] = float(us.get("neurons") or 0); PS["cloudflare"]["neurons"] += CF_LAST[0]
             ch = (j.get("choices") or [{}])[0]; msg = ch.get("message") or {}
             c = msg.get("content")
             if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict))
@@ -262,7 +266,7 @@ def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
              else [({"cloudflare": CF_MODEL, "cohere": CO_MODEL}.get(prov, OC_MODEL), "")] * 2)
     PS[prov]["sites"] += 1
     for r, (model, effort) in enumerate(tries):
-        if prov == "cloudflare" and r and PS[prov]["neurons"] >= CF_NEURONS: break
+        if prov == "cloudflare" and not cf_ok(): break
         if prov == "cohere" and PS[prov]["requests"] >= CO_CALLS: break
         pr = prompt_for(path, lines, lo, hi, i, kind, prev)
         if prov == "poe": txt, err, model = ask_poe(model, pr)
@@ -292,6 +296,8 @@ def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
     return None
 def shard(i, n, outdir, run):
     os.makedirs(outdir, exist_ok=True); sha = SW.git("rev-parse", "HEAD")[1]; T0 = time.time()
+    global CF_NEURONS
+    if run.isdigit() and int(run) % n != i: CF_NEURONS = 0; say(f"NIM CF budget goes to shard {int(run) % n} this run")
     if not live():
         summary_line(f"NIM SWEEP NO KEY shard {i}: no provider has its secret set on this repo, nothing tried"); return None
     done_by_tactic = tactic_closed()
