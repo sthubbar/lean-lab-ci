@@ -22,6 +22,7 @@ Steps 1 and 4 and the case analysis are proved here; the three LEAF theorems car
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Linnik.Decomp498a
+import LeanLab.ExceptionalSet.PrimeProductZeroStrip751
 
 set_option maxHeartbeats 800000
 
@@ -31,6 +32,29 @@ open Finset MeasureTheory Filter
 open scoped Classical
 open LeanLab.Linnik.Decomp466a LeanLab.Linnik.Decomp482a LeanLab.Linnik.Decomp482b
 open LeanLab.Linnik.Decomp1532b (excSet)
+
+/-- Narrowing a selected real zero keeps the selection valid. -/
+private lemma nmx_selected_real_zero_mono
+    {a b P : ℝ} {r : ℕ} (hab : b ≤ a) (hlog : 0 < Real.log P)
+    (hsel : LeanLab.ExceptionalSet.UpJ200.Decomp559b.SelectedRealZero a P r) :
+    LeanLab.ExceptionalSet.UpJ200.Decomp559b.SelectedRealZero b P r := by
+  rcases hsel with habs | ⟨hr, χ, β, hp, hreal, hne, hβ0, hβa, hβ1, hz, huniq⟩
+  · unfold LeanLab.ExceptionalSet.UpJ200.Decomp559b.SelectedRealZero
+    exact Or.inl ⟨habs.1, fun q hq χ hq1 hqP hp σ hσ hσ1 hσz => by
+      apply habs.2 q hq χ hq1 hqP hp
+      · exact (le_div_iff₀ hlog).2 (by linarith)
+      · exact hσ1
+      · exact hσz⟩
+  · unfold LeanLab.ExceptionalSet.UpJ200.Decomp559b.SelectedRealZero
+    refine Or.inr ⟨hr, χ, β, hp, hreal, hne, hβ0, ?_, hβ1, hz, ?_⟩
+    · have hba : b / Real.log P ≤ a / Real.log P :=
+        div_le_div_of_nonneg_right hab hlog.le
+      linarith
+    · intro q hq ψ hq1 hqP hp σ hσ hσ1 hσz
+      have hba : b / Real.log P ≤ a / Real.log P :=
+        div_le_div_of_nonneg_right hab hlog.le
+      have hσa : 1 - a / Real.log P ≤ σ := by linarith
+      exact huniq q hq ψ hq1 hqP hp σ hσa hσ1 hσz
 
 /-- LEAF: Deuring-Heilbronn repulsion, Gallagher 1970 Invent. Math. 11 p.336 to 337 display 27.
 Class: HARD.
@@ -48,7 +72,132 @@ theorem leaf_deuring_heilbronn_other_zero :
         ∀ ρ₁ ρ₂ : ℂ, χ.LFunction ρ₁ = 0 → χ.LFunction ρ₂ = 0 → ρ₁ ≠ ρ₂ →
           |ρ₁.im| ≤ T → |ρ₂.im| ≤ T → 1 - exceptionalStrip / Real.log T ≤ ρ₂.re →
           ρ₁.re < 1 - δ / Real.log T := by
-  sorry
+  classical
+  obtain ⟨a, ha, hselect⟩ :=
+    LeanLab.ExceptionalSet.UpJ200.Decomp559b.leaf_selected_real_zero
+  obtain ⟨b₀, hb₀, hstrip⟩ :=
+    LeanLab.ExceptionalSet.PrimeProduct751.selected_simple_and_strip
+  let b := min a b₀
+  have hb : 0 < b := lt_min ha hb₀
+  let T₀ := Real.exp (exceptionalStrip / a + a + 1) + 2
+  refine ⟨b / 2, by positivity, T₀, ?_⟩
+  intro T hT q χ hp hq ρ₁ ρ₂ hρ₁ hρ₂ hne hρ₁im hρ₂im hρ₂re
+  have hT2 : 2 ≤ T := by
+    have hTexp : Real.exp (exceptionalStrip / a + a + 1) + 2 ≤ T := hT
+    linarith
+  have hlogT : 0 < Real.log T := Real.log_pos (by linarith)
+  have hlogT0 : exceptionalStrip / a + a + 1 ≤ Real.log T := by
+    have hpos : 0 < Real.exp (exceptionalStrip / a + a + 1) := Real.exp_pos _
+    have hmono := Real.log_le_log hpos (by linarith)
+    rw [Real.log_exp] at hmono
+    exact hmono
+  have haT : exceptionalStrip ≤ a * Real.log T := by
+    have hmul := mul_le_mul_of_nonneg_left hlogT0 ha.le
+    field_simp at hmul
+    linarith
+  have hexcA : exceptionalStrip / Real.log T ≤ a := by
+    rw [le_div_iff₀ hlogT]
+    exact haT
+  have haTsmall : a / Real.log T < 1 := by
+    have hmul : a ≤ Real.log T := by linarith
+    exact (div_lt_one hlogT).2 hmul
+  have hρ₂pos : 0 < ρ₂.re := by
+    have hlow : 1 - a / Real.log T < ρ₂.re := by linarith
+    linarith
+  -- The zero in the fixed strip is real by the proved Page reality theorem.
+  let br := Classical.choose LeanLab.Linnik.Decomp1532b.page_real
+  have hbr : 0 < br := (Classical.choose_spec LeanLab.Linnik.Decomp1532b.page_real).1
+  have hpr := (Classical.choose_spec LeanLab.Linnik.Decomp1532b.page_real).2
+  have hlebr : exceptionalStrip ≤ br := by
+    dsimp [br, exceptionalStrip]
+    exact (min_le_right _ _).trans (min_le_left _ _)
+  let x : Σ q : ℕ, DirichletCharacter ℂ (q + 1) := ⟨q, χ⟩
+  have hxbr : x ∈ excSet br T := by
+    refine ⟨hq, hp, ρ₂, hρ₂, ?_, hρ₂im⟩
+    have hdiv := div_le_div_of_nonneg_right hlebr hlogT.le
+    linarith
+  have hρ₂im : ρ₂.im = 0 := by
+    have hβbr : 1 - br / Real.log T ≤ ρ₂.re := by
+      have hdiv := div_le_div_of_nonneg_right hlebr hlogT.le
+      linarith
+    exact (hpr T hT2 x hxbr).2 ρ₂ hρ₂ hβbr hρ₂im
+  have hρ₂real : ρ₂ = (ρ₂.re : ℂ) := by
+    apply Complex.ext <;> simp [hρ₂im]
+  have hρ₂lt : ρ₂.re < 1 := by
+    by_contra hbad
+    have hge : 1 ≤ ρ₂.re := le_of_not_gt hbad
+    by_cases hχ : χ = 1
+    · have hqzero : q = 0 := by
+        have hc := hp
+        rw [DirichletCharacter.IsPrimitive, hχ, DirichletCharacter.conductor_one] at hc
+        omega
+      subst q
+      rw [DirichletCharacter.LFunction_modOne_eq] at hρ₂
+      exact (riemannZeta_ne_zero_of_one_le_re hge) hρ₂
+    · exact (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) hge) hρ₂
+  have hχne : χ ≠ 1 := by
+    intro hχ
+    have hqzero : q = 0 := by
+      have hc := hp
+      rw [DirichletCharacter.IsPrimitive, hχ, DirichletCharacter.conductor_one] at hc
+      omega
+    subst q
+    rw [DirichletCharacter.LFunction_modOne_eq] at hρ₂
+    exact (riemannZeta_ne_zero_of_one_le_re (by linarith)) hρ₂
+  have hρ₂a : 1 - a / Real.log T ≤ ρ₂.re := by linarith
+  have hρ₂zero : χ.LFunction (ρ₂.re : ℂ) = 0 := by
+    rw [← hρ₂real]
+    exact hρ₂
+  obtain ⟨r, hr1, hrP, hsel⟩ := hselect T hT2
+  rcases hsel with habs | ⟨hrz, χs, β, hχs, hχsreal, hχsne, hβ0, hβa, hβ1, hβz, huniq⟩
+  · have hcontra := habs.2 (q + 1) (Nat.succ_ne_zero q) χ (by omega) hq hp
+      ρ₂.re hρ₂a hρ₂lt hρ₂zero
+    exact absurd hcontra hρ₂zero
+  · have hmod : q + 1 = r := by
+      have hu := huniq (q + 1) (Nat.succ_ne_zero q) χ (by omega) hq hp
+        ρ₂.re hρ₂a hρ₂lt hρ₂zero
+      exact hu.1
+    have hHE : HEq χs χ := by
+      have hu := huniq (q + 1) (Nat.succ_ne_zero q) χ (by omega) hq hp
+        ρ₂.re hρ₂a hρ₂lt hρ₂zero
+      exact hu.2.1
+    have hρ₁β : ρ₁ ≠ (β : ℂ) := by
+      intro hρ₁β
+      have hρ₂β : ρ₂ = (β : ℂ) := by
+        apply Complex.ext <;> simp [hρ₂im]
+      exact hne (hρ₁β.trans hρ₂β.symm)
+    have hselb : LeanLab.ExceptionalSet.UpJ200.Decomp559b.SelectedRealZero b T r := by
+      have hba : b ≤ a := min_le_left _ _
+      exact nmx_selected_real_zero_mono hba hlogT hsel
+    letI : NeZero r := hrz
+    have hrne : r ≠ 1 := by
+      intro hr1'
+      subst r
+      have hc := hχs
+      rw [DirichletCharacter.IsPrimitive, hχsne, DirichletCharacter.conductor_one] at hc
+      exact hc.symm
+    obtain ⟨hmult, hbound⟩ := hstrip b (by positivity) (min_le_right _ _) T hT2 hT2
+      r χs β hrP hχs hrne (by
+        have hba : b / Real.log T ≤ a / Real.log T :=
+          div_le_div_of_nonneg_right (min_le_left _ _) hlogT.le
+        linarith) hβ1 hβz hselb
+    have hqlevel : (q + 1 : ℝ) ≤ T := by
+      simpa using hq
+    letI : NeZero (q + 1) := Nat.succ_ne_zero q
+    have hother := hbound (q + 1) (Nat.succ_ne_zero q) χ hqlevel hp ρ₁ hρ₁ hρ₁im
+      (by
+        rintro ⟨hqr, hheq, hρβ⟩
+        have : q + 1 = r := hmod.trans hqr.symm
+        subst r
+        exact hρ₁β hρβ)
+    have hstrict : ρ₁.re < 1 - (b / 2) / Real.log T := by
+      have hbpos : 0 < b / 2 := by positivity
+      have hlt : b / 2 / Real.log T < b / Real.log T := by
+        apply div_lt_div_of_pos_right
+        · linarith
+        · exact hlogT
+      linarith
+    simpa only [b] using hstrict
 
 private lemma nmx_sigma_fst {k q : ℕ} {ψ : DirichletCharacter ℂ (k + 1)}
     {χ : DirichletCharacter ℂ (q + 1)}
