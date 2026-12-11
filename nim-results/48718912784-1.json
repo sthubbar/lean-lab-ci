@@ -1,0 +1,69 @@
+{
+ "run_id": "48718912784",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "f5413b2779874a06b8061d4b7a08ad299fe0108c",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_negative_large_lower_t.lean",
+   "result": "0 sites closed",
+   "seconds": 858
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompC164c.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp429b.lean",
+   "result": "0 sites closed",
+   "seconds": 694
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_schur_kernel_comparison561.lean",
+   "result": "0 sites closed",
+   "seconds": 1391
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/DecompF2085.lean",
+   "result": "0 sites closed",
+   "seconds": 1119
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_endpoint_strip_sum_le.lean",
+   "result": "0 sites closed",
+   "seconds": 1505
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Novelty1620.lean",
+   "result": "0 sites closed",
+   "seconds": 730
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPerelli1996/B/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 1729
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/KnapowskiSections78_1129.lean",
+   "result": "0 sites closed",
+   "seconds": 1492
+  }
+ ],
+ "summary": {
+  "requests": 20,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 9,
+  "tried": 10,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 9,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 1,
+  "seconds": 13123
+ }
+}
