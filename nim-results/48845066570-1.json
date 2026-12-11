@@ -1,0 +1,87 @@
+{
+ "run_id": "48845066570",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "6abb940b806e103538b083ac744cef64ad2934b5",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SchoenfeldCor1S63.lean",
+   "result": "0 sites closed",
+   "seconds": 601
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/StatementsA.lean",
+   "result": "0 sites closed",
+   "seconds": 1447
+  }
+ ],
+ "summary": {
+  "requests": 12,
+  "http429": 4,
+  "http_other": 0,
+  "empty": 1,
+  "tried": 5,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 2,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 2053
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 2,
+   "http429": 4,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 719.0536041259766,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
