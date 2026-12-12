@@ -71,7 +71,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_near_threshold
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT7 : T ≤ 10 ^ 7)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Middle of the tall range, `10 ^ 7 ≤ T ≤ 10 ^ 13`, at level one `q = 1`. The step is
 the uniform estimate on the same rectangle at heights where the logarithmic charge is the
@@ -85,7 +85,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT7 : 10 ^ 7 ≤ T) (hT13 : T ≤ 10 ^ 13)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Top of the tall range, `10 ^ 13 ≤ T`, at level one `q = 1`. The step is the uniform
 bound past the last cut: the fixed `3.389` is negligible against the mean, so the estimate
@@ -98,7 +98,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_far_scale
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT13 : 10 ^ 13 ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- Assembly: the level one tall range is the union of the three height scales. Either
 `T ≤ 10 ^ 7`, which is the first leaf, or `10 ^ 7 ≤ T`, and then either `T ≤ 10 ^ 13` or not,
