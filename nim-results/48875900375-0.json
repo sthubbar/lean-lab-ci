@@ -1,0 +1,131 @@
+{
+ "run_id": "48875900375",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "ee41ee5786a153cec7628916140c22e19542c599",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_coprime_selected.lean",
+   "result": "0 sites closed",
+   "seconds": 1703
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window_high_low.lean",
+   "result": "0 sites closed",
+   "seconds": 190
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_moment_low_mass_le.lean",
+   "result": "0 sites closed",
+   "seconds": 1577
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_S3_psi_le_large_range.lean",
+   "result": "0 sites closed",
+   "seconds": 372
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/SPLIT_table_endpoint_budget_low.lean",
+   "result": "0 sites closed",
+   "seconds": 742
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrownPuchta/DecompJ417LeavesC2.lean",
+   "result": "0 sites closed",
+   "seconds": 637
+  },
+  {
+   "file": "LeanLab/LeanLab/Routes/U1554LinnikGRH.lean",
+   "result": "0 sites closed",
+   "seconds": 1212
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1CutSteps.lean",
+   "result": "0 sites closed",
+   "seconds": 1862
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_high_j1_large_phase_localizes.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_odd_sharp_bound_small_half_nine.lean",
+   "result": "0 sites closed",
+   "seconds": 2068
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_lower_window_high_small_delta.lean",
+   "result": "0 sites closed",
+   "seconds": 631
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 7,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 11,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 1,
+  "seconds": 11430
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 13,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
