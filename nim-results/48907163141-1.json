@@ -1,0 +1,156 @@
+{
+ "run_id": "48907163141",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "ee41ee5786a153cec7628916140c22e19542c599",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6805.lean",
+   "declaration": "cover_chunk68_leaf2",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 26,
+   "old": "    \u2203 d \u2208 offsets, (x + d).Prime := by sorry",
+   "new": "    \u2203 d \u2208 offsets, (x + d).Prime := by\n      intro x hx0 hx1 he\n      have h1 : \u2200 y : \u2115, 684000000 \u2264 y \u2192 y \u2264 684499998 \u2192 2 \u2223 y \u2192\n          \u2203 d \u2208 offsets, (y + d).Prime := by\n        intro y hy0 hy1 hye\n        exact Certificate294.offset_window (x0 := 684000000) (x1 := 684499998) (lo := 684000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))\n      have h2 : \u2200 y : \u2115, 684500000 \u2264 y \u2192 y \u2264 684999998 \u2192 2 \u2223 y \u2192\n          \u2203 d \u2208 offsets, (y + d).Prime := by\n        intro y hy0 hy1 hye\n        exact Certificate294.offset_window (x0 := 684500000) (x1 := 684999998) (lo := 684500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))\n      have h3 : \u2200 y : \u2115, 685000000 \u2264 y \u2192 y \u2264 685499998 \u2192 2 \u2223 y \u2192\n          \u2203 d \u2208 offsets, (y + d).Prime := by\n        intro y hy0 hy1 hye\n        exact Certificate294.offset_window (x0 := 685000000) (x1 := 685499998) (lo := 685000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))\n      have h4 : \u2200 y : \u2115, 685500000 \u2264 y \u2192 y \u2264 685999998 \u2192 2 \u2223 y \u2192\n          \u2203 d \u2208 offsets, (y + d).Prime := by\n        intro y hy0 hy1 hye\n        exact Certificate294.offset_window (x0 := 685500000) (x1 := 685999998) (lo := 685500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))\n      by_cases hb1 : x \u2264 684499998\n      \u00b7 exact h1 x hx0 hb1 he\n      \u00b7 by_cases hb2 : x \u2264 684999998\n        \u00b7 exact h2 x (by omega) hb2 he\n        \u00b7 by_cases hb3 : x \u2264 685499998\n          \u00b7 exact h3 x (by omega) hb3 he\n          \u00b7 exact h4 x (by omega) hx1 he",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "LanguascoPintzZaccagnini2007",
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_leaf_strip_extension131.lean",
+   "declaration": "leaf_strip_small_P131",
+   "tactic": "nim cloudflare gpt-oss-120b",
+   "provider": "cloudflare",
+   "line": 84,
+   "old": "  sorry",
+   "new": "  obtain \u27e8X\u2080, hX\u2080\u27e9 := leaf_strip_extension131 \u03b7 h\u03b7\n  refine \u27e8X\u2080, ?_\u27e9\n  intro X hXge P E Cstar hP hPcut hJ n hn hlt hnone\n  exact hX\u2080 X hXge P E Cstar hP hJ n hn hlt hnone",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/S10_prop75merged.lean",
+   "declaration": "leaf_pole_pole_S10",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 165,
+   "old": "  sorry",
+   "new": "  exfalso\n  have intervalMax_nonneg_dq4 (N : \u2115) {R : \u211d} (hR : 0 \u2264 R) (f : \u2115 \u2192 \u2102) :\n      0 \u2264 intervalMax N R f := by\n    unfold intervalMax\n    exact Real.iSup_nonneg fun x => Real.iSup_nonneg fun y => Real.iSup_nonneg fun h =>\n      div_nonneg (norm_nonneg _)\n        (add_nonneg (by linarith [h.2.1]) (div_nonneg (Nat.cast_nonneg _) hR))\n  have intervalMax_ge_point_dq4 {N p : \u2115} (hp1 : 1 \u2264 p) (hpN : p \u2264 N) (f : \u2115 \u2192 \u2102) :\n      \u2016f p\u2016 \u2264 intervalMax N (N : \u211d) f := by\n    have hN : (0 : \u211d) < N := by exact_mod_cast (show 0 < N by omega)\n    have hNR : (N : \u211d) / (N : \u211d) = 1 := div_self hN.ne'\n    set S : \u211d := \u2211 n \u2208 Finset.range (N + 1), \u2016f n\u2016 with hSdef\n    have hS : 0 \u2264 S := Finset.sum_nonneg (fun _ _ => norm_nonneg _)\n    have hg : \u2200 x y : \u211d, (1 \u2264 x \u2227 x \u2264 y \u2227 y \u2264 N) \u2192\n        \u2016\u2211 n \u2208 Finset.Icc \u2308x\u2309\u208a \u230ay\u230b\u208a, f n\u2016 / ((y - x) + (N : \u211d) / N) \u2264 S := by\n      rintro x y \u27e8hx, hxy, hy\u27e9\n      rw [hNR]\n      have hden : 1 \u2264 (y - x) + 1 := by linarith\n      have hfl : \u230ay\u230b\u208a \u2264 N := Nat.floor_le_of_le hy\n      calc _ \u2264 \u2016\u2211 n \u2208 Finset.Icc \u2308x\u2309\u208a \u230ay\u230b\u208a, f n\u2016 := div_le_self (norm_nonneg _) hden\n        _ \u2264 \u2211 n \u2208 Finset.Icc \u2308x\u2309\u208a \u230ay\u230b\u208a, \u2016f n\u2016 := norm_sum_le _ _\n        _ \u2264 S := Finset.sum_le_sum_of_subset_of_nonneg (by\n            intro n hn\n            rw [Finset.mem_Icc] at hn\n            rw [Finset.mem_range]\n            omega) (fun _ _ _ => norm_nonneg _)\n    have hval : \u2016f p\u2016 = \u2016\u2211 n \u2208 Finset.Icc \u2308(p : \u211d)\u2309\u208a \u230a(p : \u211d)\u230b\u208a, f n\u2016 /\n        (((p : \u211d) - p) + (N : \u211d) / N) := by\n      rw [Nat.ceil_natCast, Nat.floor_natCast, Finset.Icc_self, Finset.sum_singleton, hNR,\n        sub_self, zero_add, div_one]\n    have hP : (1 \u2264 (p : \u211d) \u2227 (p : \u211d) \u2264 p \u2227 (p : \u211d) \u2264 N) :=\n      \u27e8by exact_mod_cast hp1, le_rfl, by exact_mod_cast hpN\u27e9\n    rw [hval]\n    unfold intervalMax\n    refine le_ciSup_of_le ?_ (p : \u211d) ?_\n    \u00b7 exact \u27e8S, Set.forall_mem_range.2 fun x =>\n        Real.iSup_le (fun y => Real.iSup_le (fun h => hg _ _ h) hS) hS\u27e9\n    refine le_ciSup_of_le ?_ (p : \u211d) ?_\n    \u00b7 exact \u27e8S, Set.forall_mem_range.2 fun y => Real.iSup_le (fun h => hg _ _ h) hS\u27e9\n    refine le_ciSup_of_le ?_ hP le_rfl\n    exact \u27e8_, Set.forall_mem_range.2 fun _ => le_rfl\u27e9\n  have primSum_ge_modOne_dq4 {R : \u211d} (hR : 1 \u2264 R)\n      (F : \u2200 r : \u2115, [NeZero r] \u2192 DirichletCharacter \u2102 r \u2192 \u211d)\n      (hF : \u2200 (r : \u2115) [NeZero r] (\u03c7 : DirichletCharacter \u2102 r), 0 \u2264 F r \u03c7) :\n      F (0 + 1) (1 : DirichletCharacter \u2102 (0 + 1)) \u2264 primSum R F := by\n    unfold primSum\n    have h0 : 0 \u2208 Finset.range \u230aR\u230b\u208a := Finset.mem_range.mpr (Nat.floor_pos.mpr hR)\n    have hterm : \u2200 (r : \u2115) (\u03c7 : DirichletCharacter \u2102 (r + 1)),\n        0 \u2264 (if \u03c7.IsPrimitive then F (r + 1) \u03c7 else 0) := by\n      intro r \u03c7\n      split_ifs\n      \u00b7 exact hF _ _\n      \u00b7 exact le_rfl\n    refine le_trans ?_ (Finset.single_le_sum\n      (f := fun r => \u2211 \u03c7 : DirichletCharacter \u2102 (r + 1),\n        if \u03c7.IsPrimitive then F (r + 1) \u03c7 else 0)\n      (fun r _ => Finset.sum_nonneg fun \u03c7 _ => hterm r \u03c7) h0)\n    refine le_trans ?_ (Finset.single_le_sum\n      (f := fun \u03c7 : DirichletCharacter \u2102 (0 + 1) => if \u03c7.IsPrimitive then F (0 + 1) \u03c7 else 0)\n      (fun \u03c7 _ => hterm 0 \u03c7) (Finset.mem_univ (1 : DirichletCharacter \u2102 (0 + 1))))\n    rw [ite_eq_left DirichletCharacter.isPrimitive_one_level_one]\n  have modOne_char_apply_dq4 (\u03c7 : DirichletCharacter \u2102 (0 + 1)) (n : \u2115) :\n      \u03c7 (n : ZMod (0 + 1)) = 1 := by\n    have : Subsingleton (ZMod (0 + 1)) := (inferInstance : Subsingleton (Fin 1))\n    have h : (n : ZMod (0 + 1)) = 1 := Subsingleton.elim _ _\n    rw [h, map_one]\n  have point_value_ge_dq4 {p : \u2115} (hp : p.Prime) {u : \u2102} (hu : u = 1) (a b : \u2102)\n      (ha : \u2016a\u2016 \u2264 1) (hb : \u2016b\u2016 \u2264 1) :\n      Real.log p - 2 \u2264 \u2016(vonMangoldt p : \u2102) * u - a + b\u2016 := by\n    subst hu\n    have h\u039b : \u2016(vonMangoldt p : \u2102) * 1\u2016 = Real.log p := by\n      rw [mul_one, vonMangoldt_apply_prime hp, Complex.norm_real, Real.norm_eq_abs,\n        abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hp.one_lt.le))]\n    have htri : \u2016(vonMangoldt p : \u2102) * 1\u2016 \u2264 \u2016(vonMangoldt p : \u2102) * 1 - a + b\u2016 + \u2016a\u2016 + \u2016b\u2016 := by\n      have he : (vonMangoldt p : \u2102) * 1 = ((vonMangoldt p : \u2102) * 1 - a + b) + a - b := by ring\n      calc \u2016(vonMangoldt p : \u2102) * 1\u2016 = \u2016((vonMangoldt p : \u2102) * 1 - a + b) + a - b\u2016 := by\n            rw [\u2190 he]\n        _ \u2264 \u2016((vonMangoldt p : \u2102) * 1 - a + b) + a\u2016 + \u2016b\u2016 := norm_sub_le _ _\n        _ \u2264 _ := by linarith [norm_add_le ((vonMangoldt p : \u2102) * 1 - a + b) a]\n    linarith\n  have point_value_ge'_dq4 {p : \u2115} (hp : p.Prime) {u : \u2102} (hu : u = 1) (a : \u2102)\n      (ha : \u2016a\u2016 \u2264 1) :\n      Real.log p - 2 \u2264 \u2016(vonMangoldt p : \u2102) * u - a\u2016 := by\n    have h := point_value_ge_dq4 hp hu a 0 ha (by simp)\n    rwa [add_zero] at h\n  obtain \u27e8c, hc, C, hC\u27e9 := prop52\n  obtain \u27e8p, hpge, hp\u27e9 := Nat.exists_infinite_primes (\u2308Real.exp (|C| + 3)\u2309\u208a)\n  have hp0 : (0 : \u211d) < p := by exact_mod_cast hp.pos\n  have hpR : Real.exp (|C| + 3) \u2264 (p : \u211d) :=\n    (Nat.le_ceil _).trans (by exact_mod_cast hpge)\n  have hlogp : |C| + 3 \u2264 Real.log p := by\n    have h := Real.log_le_log (Real.exp_pos _) hpR\n    rwa [Real.log_exp] at h\n  have hC0 := abs_nonneg C\n  have hlog1 : 1 \u2264 Real.log p := by linarith\n  have hlogpos : 0 < Real.log p := by linarith\n  have hsq1 : 1 \u2264 Real.sqrt (Real.log p) := Real.le_sqrt_of_sq_le (by nlinarith)\n  have hsqle : Real.sqrt (Real.log p) \u2264 Real.log p :=\n    Real.sqrt_le_iff.mpr \u27e8by linarith, by nlinarith\u27e9\n  have hcond1 : 2 \u2264 Real.exp (Real.sqrt (Real.log p)) := by\n    have h1 := Real.add_one_le_exp (1 : \u211d)\n    have h2 := Real.exp_le_exp.mpr hsq1\n    linarith\n  have hcond2 : Real.exp (Real.sqrt (Real.log p)) \u2264 (p : \u211d) := by\n    calc Real.exp (Real.sqrt (Real.log p)) \u2264 Real.exp (Real.log p) := Real.exp_le_exp.mpr hsqle\n      _ = p := Real.exp_log hp0\n  obtain \u27e8h1, h2\u27e9 := hC p (p : \u211d) hcond1 hcond2 le_rfl\n  have hR1 : (1 : \u211d) \u2264 p := by exact_mod_cast hp.one_lt.le\n  have hexp : Real.exp (-c * Real.log p / Real.log p) \u2264 1 := by\n    rw [mul_div_assoc, div_self hlogpos.ne', mul_one, Real.exp_le_one_iff]\n    linarith\n  have hexp0 := Real.exp_pos (-c * Real.log p / Real.log p)\n  by_cases hs : \u2203 (r : \u2115) (_ : NeZero r) (\u03c7 : DirichletCharacter \u2102 r) (\u03b2 : \u211d),\n      SiegelZero (p : \u211d) r \u03c7 \u03b2\n  \u00b7 obtain \u27e8r\u2080, hr\u2080, \u03c7\u2080, \u03b2, hsz\u27e9 := hs\n    have hup := h2 r\u2080 \u03c7\u2080 \u03b2 hsz\n    obtain \u27e8_, _, _, h\u03b2lo, h\u03b2hi, _\u27e9 := hsz\n    have hb1 : (1 - \u03b2) * Real.log p \u2264 1 := by\n      have h := mul_lt_mul_of_pos_right (show 1 - \u03b2 < 1 / Real.log p by linarith) hlogpos\n      rw [one_div_mul_cancel hlogpos.ne'] at h\n      linarith\n    have hb0 : 0 \u2264 (1 - \u03b2) * Real.log p := mul_nonneg (by linarith) hlogpos.le\n    have hrhs : C * (1 - \u03b2) * Real.log p * Real.exp (-c * Real.log p / Real.log p) \u2264 |C| := by\n      have hk0 : 0 \u2264 (1 - \u03b2) * Real.log p * Real.exp (-c * Real.log p / Real.log p) :=\n        mul_nonneg hb0 hexp0.le\n      have hk1 : (1 - \u03b2) * Real.log p * Real.exp (-c * Real.log p / Real.log p) \u2264 1 := by\n        nlinarith\n      calc C * (1 - \u03b2) * Real.log p * Real.exp (-c * Real.log p / Real.log p)\n          = C * ((1 - \u03b2) * Real.log p * Real.exp (-c * Real.log p / Real.log p)) := by ring\n        _ \u2264 |C| * ((1 - \u03b2) * Real.log p * Real.exp (-c * Real.log p / Real.log p)) :=\n          mul_le_mul_of_nonneg_right (le_abs_self C) hk0\n        _ \u2264 |C| * 1 := mul_le_mul_of_nonneg_left hk1 hC0\n        _ = |C| := mul_one _\n    have hlow := primSum_ge_modOne_dq4 hR1 (hF := fun r _ \u03c7 => intervalMax_nonneg_dq4 p hp0.le _)\n      (F := fun r _ \u03c7 => intervalMax p (p : \u211d)\n        (fun n => (vonMangoldt n : \u2102) * \u03c7 n - (if \u03c7 = 1 then 1 else 0) +\n          (if r = r\u2080 \u2227 HEq \u03c7 \u03c7\u2080 then (n : \u2102) ^ ((\u03b2 : \u2102) - 1) else 0)))\n    have hpt := intervalMax_ge_point_dq4 (N := p) (p := p) hp.one_lt.le le_rfl\n      (fun n => (vonMangoldt n : \u2102) * (1 : DirichletCharacter \u2102 (0 + 1)) n -\n        (if (1 : DirichletCharacter \u2102 (0 + 1)) = 1 then 1 else 0) +\n          (if 0 + 1 = r\u2080 \u2227 HEq (1 : DirichletCharacter \u2102 (0 + 1)) \u03c7\u2080 then\n            (n : \u2102) ^ ((\u03b2 : \u2102) - 1) else 0))\n    have hval := point_value_ge_dq4 hp (modOne_char_apply_dq4 1 p)\n      (if (1 : DirichletCharacter \u2102 (0 + 1)) = 1 then (1 : \u2102) else 0)\n      (if 0 + 1 = r\u2080 \u2227 HEq (1 : DirichletCharacter \u2102 (0 + 1)) \u03c7\u2080 then\n        (p : \u2102) ^ ((\u03b2 : \u2102) - 1) else 0)\n      (by split_ifs <;> simp)\n      (by\n        split_ifs\n        \u00b7 rw [Complex.norm_natCast_cpow_of_pos hp.pos]\n          apply Real.rpow_le_one_of_one_le_of_nonpos hR1\n          simp only [Complex.sub_re, Complex.ofReal_re, Complex.one_re]\n          linarith\n        \u00b7 simp)\n    have hchain := hval.trans (hpt.trans (hlow.trans hup))\n    linarith\n  \u00b7 have hup := h1 hs\n    have hrhs : C * Real.exp (-c * Real.log p / Real.log p) \u2264 |C| := by\n      calc C * Real.exp (-c * Real.log p / Real.log p)\n          \u2264 |C| * Real.exp (-c * Real.log p / Real.log p) :=\n            mul_le_mul_of_nonneg_right (le_abs_self C) hexp0.le\n        _ \u2264 |C| * 1 := mul_le_mul_of_nonneg_left hexp hC0\n        _ = |C| := mul_one _\n    have hlow := primSum_ge_modOne_dq4 hR1 (hF := fun r _ \u03c7 => intervalMax_nonneg_dq4 p hp0.le _)\n      (F := fun _ _ \u03c7 => intervalMax p (p : \u211d)\n        (fun n => (vonMangoldt n : \u2102) * \u03c7 n - if \u03c7 = 1 then 1 else 0))\n    have hpt := intervalMax_ge_point_dq4 (N := p) (p := p) hp.one_lt.le le_rfl\n      (fun n => (vonMangoldt n : \u2102) * (1 : DirichletCharacter \u2102 (0 + 1)) n -\n        if (1 : DirichletCharacter \u2102 (0 + 1)) = 1 then 1 else 0)\n    have hval := point_value_ge'_dq4 hp (modOne_char_apply_dq4 1 p)\n      (if (1 : DirichletCharacter \u2102 (0 + 1)) = 1 then (1 : \u2102) else 0)\n      (by split_ifs <;> simp)\n    have hchain := hval.trans (hpt.trans (hlow.trans hup))\n    linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6805.lean",
+   "result": "1 sites closed",
+   "seconds": 960
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/DQCaseIIdSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 184
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_leaf_strip_extension131.lean",
+   "result": "1 sites closed",
+   "seconds": 171
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 2797
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split1122bGridCert.lean",
+   "result": "0 sites closed",
+   "seconds": 1040
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/S10_prop75merged.lean",
+   "result": "1 sites closed",
+   "seconds": 928
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_bennett_lemma_6_1_b.lean",
+   "result": "0 sites closed",
+   "seconds": 624
+  }
+ ],
+ "summary": {
+  "requests": 27,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 8,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 7045
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1053.1615371704102,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 8,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
