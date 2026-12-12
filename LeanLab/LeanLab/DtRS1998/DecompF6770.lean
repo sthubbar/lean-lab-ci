@@ -41,17 +41,74 @@ theorem leaf_chunk51_first_fifth : ∀ x : ℕ, 510000000 ≤ x → x ≤ 512499
 /-- LEAF: The second fifth of the target range uses five consecutive half-million windows to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk51_second_fifth : ∀ x : ℕ, 512500000 ≤ x → x ≤ 514999998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  generalize hk : x / 500000 = k
+  have h1 : 1025 ≤ k := by omega
+  have h2 : k ≤ 1029 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 512500000) (x1 := 512999998) (lo := 512500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 513000000) (x1 := 513499998) (lo := 513000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 513500000) (x1 := 513999998) (lo := 513500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 514000000) (x1 := 514499998) (lo := 514000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 514500000) (x1 := 514999998) (lo := 514500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The third fifth of the target range uses five consecutive half-million windows to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk51_third_fifth : ∀ x : ℕ, 515000000 ≤ x → x ≤ 517499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  generalize hk : x / 500000 = k
+  have h1 : 1030 ≤ k := by omega
+  have h2 : k ≤ 1034 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 515000000) (x1 := 515499998) (lo := 515000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 515500000) (x1 := 515999998) (lo := 515500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 516000000) (x1 := 516499998) (lo := 516000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 516500000) (x1 := 516999998) (lo := 516500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 517000000) (x1 := 517499998) (lo := 517000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The fourth fifth of the target range uses five consecutive half-million windows to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk51_fourth_fifth : ∀ x : ℕ, 517500000 ≤ x → x ≤ 519999998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  generalize hk : x / 500000 = k
+  have h1 : 1035 ≤ k := by omega
+  have h2 : k ≤ 1039 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 517500000) (x1 := 517999998) (lo := 517500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 518000000) (x1 := 518499998) (lo := 518000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 518500000) (x1 := 518999998) (lo := 518500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 519000000) (x1 := 519499998) (lo := 519000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 519500000) (x1 := 519999998) (lo := 519500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- Assembly of the split of `cover_chunk51`: the four fifth-range leaves cover the whole interval by three consecutive range comparisons. -/
 theorem cover_chunk51_F6770 : ∀ x : ℕ, 510000000 ≤ x → x ≤ 519999998 → 2 ∣ x →
