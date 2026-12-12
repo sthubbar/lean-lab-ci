@@ -43,7 +43,7 @@ theorem leaf_huxley1972_display110_1129 :
         (∀ ρ ∈ G, riemannZeta ρ = 0 ∧ α ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| ≤ T) →
         (∑ ρ ∈ G, (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
           C * T ^ (2 * (1 - α)) * Real.log T ^ 44 := by
-  sorry
+  exact?
 
 /-- LEAF: Jutila 1977 page 51, section 3, first sentence, the part of the range
 `4/5 ≤ α < 1 - ε` of display 1.8 that Huxley 1972 display 1.10 does not reach: every triple has
