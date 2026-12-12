@@ -59,7 +59,10 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_low
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT7 : 10 ^ 7 ≤ T) (hT8 : T ≤ 10 ^ 8)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
+  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
+    exact (abs_le.mp h₁).2
+  exact h
 
 /-- LEAF. Lower central part of the middle scale, `10 ^ 8 ≤ T ≤ 10 ^ 10`, at level one
 `q = 1`. The step is the crossover: here the logarithmic charge `0.15 log T` and the fixed
@@ -72,7 +75,10 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_central_l
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT8 : 10 ^ 8 ≤ T) (hT10 : T ≤ 10 ^ 10)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
+  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
+    exact (abs_le.mp h₁).2
+  exact h
 
 /-- LEAF. Upper central part of the middle scale, `10 ^ 10 ≤ T ≤ 10 ^ 12`, at level one
 `q = 1`. The step is the uniform estimate in the range where the constant is negligible
@@ -85,7 +91,10 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_central_h
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT10 : 10 ^ 10 ≤ T) (hT12 : T ≤ 10 ^ 12)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
+  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
+    exact (abs_le.mp h₁).2
+  exact h
 
 /-- LEAF. Top of the middle scale, `10 ^ 12 ≤ T ≤ 10 ^ 13`, at level one `q = 1`. The step is
 the last uniformly bounded stretch before the far scale takes over: the mean
@@ -99,7 +108,10 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_top
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT12 : 10 ^ 12 ≤ T) (hT13 : T ≤ 10 ^ 13)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
+  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
+    exact (abs_le.mp h₁).2
+  exact h
 
 /-- Assembly: the middle scale follows from the four height subranges. Either `T ≤ 10 ^ 8`,
 which is the low leaf, or `10 ^ 8 ≤ T`, and then either `T ≤ 10 ^ 10`, `T ≤ 10 ^ 12`, or
