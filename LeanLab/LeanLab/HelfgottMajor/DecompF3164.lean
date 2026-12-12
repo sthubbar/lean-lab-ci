@@ -1,6 +1,8 @@
 import LeanLab.HelfgottMajor.DecompF1607
+import LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf
 import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le_card
 import LeanLab.HelfgottMajor.ZeroCount1623
+import LeanLab.task7931.DecompF3164RightHalf
 
 /-!
 # Split of `book_count_band_above_one_mult_le_card_level_sixteen_F1607`, FREE-nv-step task3164
@@ -51,14 +53,31 @@ theorem LEAF_height_bound_sixteen_F3164 :
     exact h₁
   exact h_main
 
-/-- LEAF. Zero-free window for all primitive characters modulo sixteen: the window
-`(1, 2πe / 16]` contains no strip zero of `L(s, χ)` for any primitive character of
-conductor `16`. This is a finite verification over the eight primitive characters. -/
+/-- PROVED 2026-12-10, formerly a LEAF. Zero-free window for all primitive characters modulo
+sixteen: the window `(1, 2πe / 16]` contains no strip zero of `L(s, χ)` for any primitive
+character of conductor `16`. The right half `1/2 ≤ Re ρ < 1` is
+`leaf_rightHalf_window_sixteen_7931` of `task7931/DecompF3164RightHalf.lean`, Platt's
+verification; a zero with `Re ρ < 1/2` reflects to `1 - conj ρ`, real part in `(1/2, 1)` with the
+same imaginary part, by `Feed1127LowZeroRightHalf.LFunction_one_sub_conj_eq_zero`, and is excluded
+the same way. -/
 theorem LEAF_window_empty_sixteen_F3164 (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 16) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+  rw [Finset.filter_eq_empty_iff]
+  rintro ρ hρ ⟨_, him⟩
+  rw [Set.Finite.mem_toFinset] at hρ
+  obtain ⟨hL, h0, h1, habs⟩ := hρ
+  have hT : ρ.im ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := le_trans (le_abs_self _) habs
+  have hq1 : q ≠ 1 := by omega
+  rcases le_or_gt (1 / 2) ρ.re with h | h
+  · have := leaf_rightHalf_window_sixteen_7931 χ hχ hq ρ hL h h1 him
+    linarith
+  · have hz := Feed1127LowZeroRightHalf.LFunction_one_sub_conj_eq_zero χ hχ hq1 hL h0 h1
+    have := leaf_rightHalf_window_sixteen_7931 χ hχ hq _ hz (by simp; linarith)
+      (by simp; linarith) (by simpa using him)
+    simp at this
+    linarith
 
 /-- Assembly of the split for conductor sixteen, FREE-nv-step task3164. The statement of
 `book_count_band_above_one_mult_le_card_level_sixteen_F1607` character for character,
