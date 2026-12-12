@@ -162,7 +162,30 @@ def Theorem2 : Prop :=
     ∑ q ∈ (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => Int.gcd a (q : ℤ) = 1),
       |ternSum n X1 Y1 X2 Y2 q a - T n q a * Y1 * Y2| ≤ C * Y1 * Y2 * Real.log Y2 ^ (-A)
 
-/-- Theorem 2, cited. -/
+/- A trivial but useful sign fact: `ternSum` is a sum of nonnegative terms, since every summand is a product of logs of primes. -/
+theorem ternSum_nonneg (n : ℕ) (X1 Y1 X2 Y2 : ℝ) (q : ℕ) (a : ℤ) : 0 ≤ ternSum n X1 Y1 X2 Y2 q a := by
+  apply Finset.sum_nonneg
+  intro x hx
+  rw [Finset.mem_filter] at hx
+  obtain ⟨_, h₁, h₂, _, h₃, _, _, _, _, _⟩ := hx
+  have hlog1 : 0 < Real.log (x.1 : ℝ) :=
+    Real.log_pos (by
+      have h := Nat.Prime.two_le h₁
+      have : (1 : ℝ) < (x.1 : ℝ) := by exact_mod_cast (by omega : 1 < x.1)
+      exact this)
+  have hlog2 : 0 < Real.log (x.2 : ℝ) :=
+    Real.log_pos (by
+      have h := Nat.Prime.two_le h₂
+      have : (1 : ℝ) < (x.2 : ℝ) := by exact_mod_cast (by omega : 1 < x.2)
+      exact this)
+  have hlog3 : 0 < Real.log ((n - x.1 - x.2 : ℕ) : ℝ) :=
+    Real.log_pos (by
+      have h := Nat.Prime.two_le h₃
+      have : (1 : ℝ) < ((n - x.1 - x.2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 < n - x.1 - x.2)
+      exact this)
+  positivity
+
+-- Theorem 2, cited.
 theorem theorem_2 : Theorem2 := by sorry
 
 /-- Theorem 2, supplement: with `Q ≪ Y1^{1/2}` instead of `Q ≪ Y1^{3/2}(n - X1)^{-1/2}`, the
