@@ -1,0 +1,116 @@
+{
+ "run_id": "48998685197",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "25bdbc2cbe7f5a649d40c03e72f2fc0b25d47cd6",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_cover_mid.lean",
+   "result": "0 sites closed",
+   "seconds": 2755
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp91.lean",
+   "result": "0 sites closed",
+   "seconds": 328
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_nonprime_defect_log5_525.lean",
+   "result": "0 sites closed",
+   "seconds": 707
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Feed1122_Burst9Matrix_entry_1_0.lean",
+   "result": "0 sites closed",
+   "seconds": 1159
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Feed1122Decomp581a.lean",
+   "result": "0 sites closed",
+   "seconds": 1396
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_veryLow_level_thirteen_sum_le_one.lean",
+   "result": "0 sites closed",
+   "seconds": 1709
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF946.lean",
+   "result": "0 sites closed",
+   "seconds": 1403
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 8,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 1,
+  "seconds": 10382
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1085.0477905273438,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
