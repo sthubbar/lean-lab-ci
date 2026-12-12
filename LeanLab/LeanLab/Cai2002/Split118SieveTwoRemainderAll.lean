@@ -2,9 +2,9 @@
 P0044, Cai 2002, page 603, displays 4.10 to 4.12: the exact statement of leaf118Two_remainder of
 Split118SieveTwo.lean, assembled from the proved pieces of this burst. R1 by Lemma 4 through
 split118_three_wu_uniform, with the p dividing N gap closed by the PROVED leaf118TwoR_R3_split118S3;
-R2 by leaf118TwoR_R2_split118S3; R3 PROVED. So leaf118Two_remainder holds CONDITIONAL ON only one
-LEAF: leaf_split118_wu_theorem2_bdd, Wu 1993 Theoreme 2, already in the lab; the second LEAF,
-leaf118TwoR_R2_totient_recip_S3R2, is PROVED in burst-20261210 S4.
+R2 by leaf118TwoR_R2_split118S3; R3 PROVED. So leaf118Two_remainder holds CONDITIONAL ON only two
+LEAFs: leaf_split118_wu_theorem2_bdd, Wu 1993 Theoreme 2, already in the lab, and
+leaf118TwoR_R2_totient_recip_S3R2, the sum of 1/φ(m) up to n is O(1 + log n).
 AI wrote the Lean code, Claude, burst-20261209, session S3. Binary Goldbach is open.
 -/
 import Mathlib
@@ -73,7 +73,7 @@ theorem leaf118TwoR_R1_closed118S3 :
 
 /-- Page 603 displays 4.10 to 4.12, the exact statement of leaf118Two_remainder, from
 leaf118TwoR_decomp and the closed R1, R2 and R3 above. CONDITIONAL ON
-leaf_split118_wu_theorem2_bdd only, since the 1/φ sum LEAF is PROVED in Split118SieveTwoR2Phi. -/
+leaf_split118_wu_theorem2_bdd and leaf118TwoR_R2_totient_recip_S3R2. -/
 theorem leaf118Two_remainder_closed118S3 :
     ∃ B : ℝ, 0 < B ∧ ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       caiRem118Two N 0.95 (caiD118Two N 0.95 B) ≤
