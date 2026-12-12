@@ -6,6 +6,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp379c
 import LeanLab.Helfgott2013.SectionSeven
+import LeanLab.Ternary.Decomp571b
 
 namespace LeanLab.Ternary.MMS.Task420
 open MeasureTheory
@@ -366,7 +367,9 @@ theorem harman_reference_mean_enveloped :
     ∃ αp : ℝ, 0 < αp ∧ αp ≤ 4 * buchstabEnvelope 4 + buchstabEnvelopeIntegral ∧
       ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
         |Task379.referenceMean x - αp| ≤ δ := by
-  sorry
+  rw [show buchstabEnvelope = Task571.referenceEnvelope by rfl,
+    show buchstabEnvelopeIntegral = Task571.profileIntegral Task571.referenceEnvelope by rfl]
+  exact Task571.harman_reference_mean_enveloped_supply
 
 /-- The explicit envelope is strictly below the required density ceiling.
 MMS page 12 first paragraph, using the proved integral enclosure. -/

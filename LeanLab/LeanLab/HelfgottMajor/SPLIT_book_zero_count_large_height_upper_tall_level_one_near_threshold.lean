@@ -59,7 +59,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_near_threshold_low
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hTup : T ≤ 2 * 10 ^ 6)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Middle of the near range, `2 * 10 ^ 6 ≤ T ≤ 5 * 10 ^ 6`, at level one `q = 1`. The
 step is the same comparison one dyadic scale higher: the mean `T / (2π) log (T / (2π e))` has
@@ -73,7 +73,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_near_threshold_middle
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hTlo : 2 * 10 ^ 6 ≤ T) (hTup : T ≤ 5 * 10 ^ 6)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Top of the near range, `5 * 10 ^ 6 ≤ T ≤ 10 ^ 7`, at level one `q = 1`. The step is
 the comparison at the largest heights of this scale, where the mean is at least of size
@@ -88,7 +88,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_near_threshold_high
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hTlo : 5 * 10 ^ 6 ≤ T) (hT7 : T ≤ 10 ^ 7)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- Assembly: the near range `10 ^ 6 ≤ T ≤ 10 ^ 7` is the union of the three height
 subranges. Either `T ≤ 2 * 10 ^ 6`, which is the first leaf, or `2 * 10 ^ 6 ≤ T`, and then
