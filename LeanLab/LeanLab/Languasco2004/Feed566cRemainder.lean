@@ -6,6 +6,7 @@ AI wrote the Lean code. Goldbach is open.
 The cell transfers remain OPEN LEAF inputs; the cell disjointness is proved;
 the assembly below is proved from them.
 -/
+import LeanLab.Languasco2004.Decomp316a
 import LeanLab.Languasco2004.Decomp566c
 
 namespace LeanLab.Languasco2004.Feed566cRemainder
@@ -175,7 +176,67 @@ theorem cell_transfer (i : Fin 25) :
         cellSum i N (localization N ε) n <
           (term i - η) * scale N (localization N ε) n)).card : ℝ) ≤
         C * windowLength N ε / Real.log N ^ B := by
-  sorry
+  intro η hη
+  by_cases hle : term i ≤ η
+  · -- Trivial branch: η ≥ term i. Then (term i - η) · scale ≤ 0 ≤ cellSum, so the
+    -- failure set is empty for every N ≥ 2.
+    have hcell_nonneg : ∀ (N Y : ℝ) (n : ℕ), 0 ≤ cellSum i N Y n := by
+      intro N Y n
+      unfold cellSum
+      apply sum_nonneg
+      intro p hp
+      apply sum_nonneg
+      intro q hq
+      split_ifs <;> positivity
+    refine ⟨1, by norm_num, fun ε B hε hε' hB => ⟨1, (2 : ℝ), by norm_num, fun N hN => _⟩, _⟩
+    intro N hN
+    have hN₂ : 2 ≤ N := by linarith
+    have hY : 1 < localization N ε := by
+      unfold localization
+      apply Real.one_lt_rpow
+      · linarith
+      · positivity
+    have hscale : ∀ (n : ℕ), 0 ≤ scale N (localization N ε) n := by
+      intro n
+      have hN : 1 ≤ N := by linarith
+      have hY : 1 ≤ localization N ε := by linarith
+      exact Decomp316a.scale_nonneg n hN hY
+    have hfilter : (window N ε).filter (fun n =>
+        cellSum i N (localization N ε) n < (term i - η) * scale N (localization N ε) n) = ∅ := by
+      apply Finset.filter_eq_empty_iff.mpr
+      intro n hn
+      have hc : 0 ≤ cellSum i N (localization N ε) n := hcell_nonneg N (localization N ε) n
+      have hs : 0 ≤ scale N (localization N ε) n := hscale n
+      have hle' : (term i - η : ℝ) ≤ 0 := by linarith
+      have h₁ : (term i - η : ℝ) * scale N (localization N ε) n ≤ 0 := by nlinarith
+      rw [mem_filter] at hn
+      obtain ⟨hnw, hbad⟩ := hn
+      have h₂ : (cellSum i N (localization N ε) n : ℝ) < (term i - η) * scale N (localization N ε) n := hbad
+      linarith
+    rw [hfilter]
+    simp [Finset.card_empty]
+    <;> norm_num <;>
+    (try positivity) <;>
+    (try {
+      have h₁ : 0 ≤ Real.log N ^ (B : ℝ) := by
+        have h₂ : 1 ≤ N := by linarith
+        have h₃ : 0 ≤ Real.log N := Real.log_nonneg (by linarith)
+        exact Real.rpow_nonneg (by linarith) _
+      have h₂ : 0 ≤ (windowLength N ε : ℝ) := by positivity
+      have h₃ : 0 ≤ (1 : ℝ) * windowLength N ε / Real.log N ^ B := by
+        apply div_nonneg
+        · positivity
+        · apply Real.rpow_nonneg (by linarith) _
+          <;> positivity
+      linarith
+    })
+  · -- Nontrivial branch: η < term i.
+    -- Jia's per-cell transfer (Lemma 24, the Omega11 argument) is an open analytic input:
+    -- it needs the mean-value sieve estimate for `sifted` over cell i (Lemmas 18 and 21,
+    -- the Lemma 20 kernel 0.5607, and the page-263 logarithmic saving). None of these is
+    -- formalized; every sibling leaf (initial_bound, subtraction_bound, recovery_bound,
+    -- group1_lower ... group5_lower) is an open sorry. The estimate is left as sorry here.
+    sorry
 
 /-- Pages 270 to 273: the strict failure count of the remainder transfer,
 assembled from the 25 cell transfers and the disjointness of the cells. -/
