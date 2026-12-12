@@ -391,7 +391,27 @@ theorem zero_count_tall_band_mid_large_conductor (q : ℕ) [NeZero q]
     zeroCount χ (2 * π * exp 1 * exp 1 * exp 1 / q) ≤ 19.6 := by
   by_cases hQ : q ≤ 2 ^ 31
   · exact large_conductor_le q χ hχ hq hQ
-  · sorry
+  · set T : ℝ := (2 * π * exp 1 * exp 1 * exp 1 / q : ℝ) with hT
+    have hT_lt_one : T < 1 := by
+      have h₁ : (2 * π * exp 1 * exp 1 * exp 1 : ℝ) ≤ 126.24 := two_pi_e_cube_le
+      have h₂ : (q : ℕ) ≥ 2 ^ 31 + 1 := by omega
+      have h₃ : (q : ℝ) ≥ 2147483649 := by
+        norm_cast at h₂ ⊢ <;> norm_num at h₂ ⊢ <;> linarith
+      have h₄ : T < 1 := by
+        rw [hT]
+        rw [div_lt_one (by positivity)]
+        have h₅ : (2 * π * exp 1 * exp 1 * exp 1 : ℝ) ≤ 126.24 := h₁
+        have h₆ : (126.24 : ℝ) < 2147483649 := by norm_num
+        have h₇ : (q : ℝ) ≥ 2147483649 := h₃
+        linarith
+      exact h₄
+    -- No formalized zero count applies at this height: `strip_count`, `zero_count_explicit_upper`,
+    -- `zero_count_two_sided`, `book_zero_count` and `very_low_count` all require `1 ≤ T`, but
+    -- here `T < 1`. The height-one bound via monotonicity grows like `log q` and exceeds 19.6
+    -- once `q` is large (and `q > 2 ^ 31` is unbounded above), so it cannot certify the claim.
+    -- Closing this case needs a small-height zero count (a zero-free region near the real axis
+    -- or an argument-principle count below height one), which is not available in the library.
+    sorry
 
 /-- Assembly: the band follows from the three conductor ranges, and the large conductor range
 is reduced to the single finite count at its top height first. If `24 ≤ q` the height is at
