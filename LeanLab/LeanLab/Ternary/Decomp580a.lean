@@ -60,7 +60,8 @@ theorem prime_supported_large_sieve_finset (A : Finset ℕ) (a : ℕ → ℂ) (x
       ((Real.log (2 * Q₀) + 1.36) /
         (Real.log (2 * Real.sqrt (x / (2 * δ))) + sieveConstant)) *
           ∑ n ∈ A, ‖a n‖ ^ 2 := by
-  sorry
+  exact LeanLab.Ternary.Task580.prime_supported_large_sieve_finset_of_leaves
+    A a x δ Q₀ hx hδ hQ hsize hpower hsupport
 
 /-- The prime supported large sieve on the circle arcs.
 Helfgott page 44 Corollary 5.7 second bound, with Q equal to sqrt x over
