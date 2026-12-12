@@ -28,6 +28,7 @@ for `Δ = ℰ^(-1/2)`.
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_full_sum_minor_arc
+import LeanLab.ExceptionalSet.SPLIT_feed1122_leaf_signed_fourier_task8134
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -50,7 +51,7 @@ theorem leaf_signed_fourier_large_translate (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ
         ∃ h : ℤ, |(h : ℝ)| ≤ calE γ κ N ∧
           N * calE γ κ N ^ (-1 : ℝ)
             < ‖∑ n ∈ Finset.Ioc (N / 2) N, eC ((α + h / 2) * F γ n)‖ := by
-  sorry
+  exact task8134_leaf_signed_fourier_large_translate γ δ hγ₁ hγ₂ hδ₀ hδ₁
 
 /-- The top of the translate range of Lemma 9, p. 370, lies eventually below a larger power of
 `F(N)`: for `0 < δ < δ''` and `κ ≤ δ`, eventually `F γ N ^ δ + ℰ ≤ F γ N ^ δ''`, because
