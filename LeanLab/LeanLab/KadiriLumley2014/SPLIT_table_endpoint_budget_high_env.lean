@@ -28,6 +28,72 @@ noncomputable def highRowEnvelopeBudgetS10 : ℕ → ℝ
   | 58 => 0.03530 | 59 => 0.02142 | 60 => 0.01300 | 150 => 0.00002
   | _ => 0
 
+/-- Reduction of the envelope leaf to the two inputs of Lemma 2.6 that the zeros supply: the
+band lies on the critical line, and the weighted count of the band. Then every summand is the
+multiplicity times the size of G times X^(-1/2), and the sum is at most K M X^(-1/2) for a sup
+bound K of G on the band and a weighted count M. True for any finite set of strip zeros; no
+zero data used. -/
+private theorem envelope_high_of_sup_and_count {r : PrintedRow} (hr : r ∈ tableTwo)
+    (t : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
+    (honline : ∀ ρ ∈ t, (ρ : ℂ).re = 1 / 2)
+    {K M : ℝ} (hK : 0 ≤ K)
+    (hsup : ∀ ρ ∈ t, ‖smoothingG r.m r.deltaQ r.uQ ρ‖ ≤ K)
+    (hcount : ∑ ρ ∈ t, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) ≤ M) :
+    ∑ ρ ∈ t, zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤
+      K * M * rowEndpointX r ^ ((-1 : ℝ) / 2) := by
+  have hδ : (0 : ℝ) < r.deltaQ := by exact_mod_cast (table_small_steps r hr).1
+  have hX0 : 0 ≤ rowEndpointX r := by
+    unfold rowEndpointX
+    have := Real.exp_pos (r.uQ : ℝ)
+    have hth : 0 < r.threshold := by
+      unfold PrintedRow.threshold
+      split_ifs
+      · norm_num [evenBase]
+      · exact Real.exp_pos _
+    positivity
+  have hXh : 0 ≤ rowEndpointX r ^ ((-1 : ℝ) / 2) := Real.rpow_nonneg hX0 _
+  calc ∑ ρ ∈ t, zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ
+      = ∑ ρ ∈ t, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+          ‖smoothingG r.m r.deltaQ r.uQ ρ‖ * rowEndpointX r ^ ((-1 : ℝ) / 2) := by
+        refine Finset.sum_congr rfl (fun ρ hρ => ?_)
+        unfold zeroSummand
+        rw [honline ρ hρ, show (1 : ℝ) / 2 - 1 = (-1 : ℝ) / 2 by norm_num]
+    _ = rowEndpointX r ^ ((-1 : ℝ) / 2) *
+          ∑ ρ ∈ t, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) *
+            ‖smoothingG r.m r.deltaQ r.uQ ρ‖ := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun ρ _ => by ring)
+    _ ≤ rowEndpointX r ^ ((-1 : ℝ) / 2) *
+          ∑ ρ ∈ t, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * K := by
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ρ hρ => ?_) hXh
+        exact mul_le_mul_of_nonneg_left (hsup ρ hρ) (by positivity)
+    _ = rowEndpointX r ^ ((-1 : ℝ) / 2) * K *
+          ∑ ρ ∈ t, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) := by
+        rw [← Finset.sum_mul]
+        ring
+    _ ≤ rowEndpointX r ^ ((-1 : ℝ) / 2) * K * M := by
+        exact mul_le_mul_of_nonneg_left hcount (by positivity)
+    _ = K * M * rowEndpointX r ^ ((-1 : ℝ) / 2) := by ring
+
+/-- The envelope leaf from the inputs of Lemma 2.6 that the zeros supply and the budget
+comparison: the zeros of the band on the critical line (Platt 2011, Theorem 2.4 a at
+H = 3.061e10), a sup bound K on the size of G along the line, a weighted count M of the band.
+The leaf endpoint_low_height_envelope_high_S10 is the case of a caller that supplies K, M and
+K M X^(-1/2) at most the budget. -/
+private theorem envelope_high_of_inputs {r : PrintedRow} (hr : r ∈ tableTwo)
+    (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) {K M : ℝ} (hK : 0 ≤ K)
+    (honline : ∀ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000), (ρ : ℂ).re = 1 / 2)
+    (hsup : ∀ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
+      ‖smoothingG r.m r.deltaQ r.uQ ρ‖ ≤ K)
+    (hcount : ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
+      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) ≤ M)
+    (hnum : K * M * rowEndpointX r ^ ((-1 : ℝ) / 2) ≤ highRowEnvelopeBudgetS10 r.logIndex) :
+    ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
+        zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤
+      highRowEnvelopeBudgetS10 r.logIndex :=
+  (envelope_high_of_sup_and_count hr (s.filter (fun ρ => |ρ.1.im| ≤ 30610000000))
+    honline hK hsup hcount).trans hnum
+
 /-- LEAF: pages 8 and 9 Lemma 2.6, displays 2.50 to 2.58, for rows 58, 59, 60 and 150 of Table 2
 on page 13: the zeros with ordinate at most H = 3.061e10 contribute at most
 (B0 + B1 + B2) X^(-1/2), with B0 = S02 of display 2.51 from N0 = 2001052, B1 = S12 of display
@@ -391,6 +457,8 @@ theorem table_endpoint_budget_high_env_split_S10 {r : PrintedRow} (hr : r ∈ ta
   apply mul_le_mul_of_nonneg_left _ hP.le
   linarith
 
+#print axioms envelope_high_of_sup_and_count
+#print axioms envelope_high_of_inputs
 #print axioms endpoint_budget_numeric_env_high_S10
 #print axioms table_endpoint_budget_high_env_split_S10
 
