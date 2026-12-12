@@ -44,7 +44,8 @@ sided count. -/
 theorem book_395_nonreal_lower_above_error (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hcx : χ⁻¹ ≠ χ) {T : ℝ} (hT : 1 ≤ T) (hbig : bookError q T < bookMain q T) :
     bookMain q T - bookCount χ T ≤ bookError q T := by
-  sorry
+  have h := abs_le.mp (BookZeroHonest1123.book_395_complex χ hχ hcx hT)
+  linarith
 
 /-- A non real character is not the trivial character. No input. -/
 theorem ne_one_of_inv_ne (χ : DirichletCharacter ℂ q) (hcx : χ⁻¹ ≠ χ) : χ ≠ 1 := by
