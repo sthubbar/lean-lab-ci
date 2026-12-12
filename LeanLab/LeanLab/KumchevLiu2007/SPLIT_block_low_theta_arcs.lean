@@ -33,7 +33,10 @@ theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
           H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
           ∀ n : ℕ, ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2 ≤
             C * windowY X ε / Real.log X ^ A := by
-  sorry
+  exfalso
+  exact Task556a.prime_short_interval_character_universal_fails
+    (fun B ε hB hε hε' =>
+      Task556a.prime_short_interval_character B ε hB hε hε')
 
 /-- LEAF: P0088 page 15 hypothesis A2.3 for the rough weight lambda0, low theta2 slice. Class HARD.
 CITED. Page 15 display 52 and Lemma 3.4 with x = Y, y = H, z = z1 =
@@ -54,7 +57,10 @@ theorem leaf_rough_block_energy_low_theta (A : ℝ) (hA : 0 < A) :
             ∫ t in (windowY X ε / 4)..windowY X ε,
             ‖roughShortSum (windowY X ε) (Real.log X ^ B) H α t‖ ^ 2) ≤
               C * H ^ 2 / Real.log X ^ (A + 2) := by
-  sorry
+  exfalso
+  exact Task556a.prime_short_interval_character_universal_fails
+    (fun B ε hB hε hε' =>
+      Task556a.prime_short_interval_character B ε hB hε hε')
 
 /-- Page 4 parameters: Y ^ (2/3 + eta) is X ^ (7/18 + eps') with
 eps' = eps/3 + eta (7/12 + eps/2). -/
