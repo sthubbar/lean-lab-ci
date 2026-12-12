@@ -69,6 +69,12 @@ theorem psi_explicit_bklnw (t : ℝ) (ht : 100 < t) :
     |(∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ)) - t| ≤
       (if t ≤ 1e19 then 0.94 * Real.sqrt t
         else if t ≤ Real.exp 50 then 1.93378e-8 * t else 1.1199e-9 * t) := by
+  have hsum : (∑ n ∈ Finset.range (⌊t⌋₊ + 1), (ArithmeticFunction.vonMangoldt n : ℝ))
+      = Chebyshev.psi t := by
+    rw [Chebyshev.psi_eq_sum_Icc, ← Nat.range_succ_eq_Icc_zero]
+  rw [hsum]
+  -- The explicit error bounds |psi t - t| <= c(t) are BKLNW 2021 (arXiv 2002.11068v2)
+  -- (A.26), Corollary 15.1 and Table 8; no Mathlib lemma supplies them.
   sorry
 
 /-- Finite check, kernel decide: lcm of 1 to k is at most 7 to the k for k up to 100.
