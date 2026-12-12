@@ -11,6 +11,7 @@ block length bounds of the low slice.
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Block628
+import LeanLab.KumchevLiu2007.SPLIT_block_low_theta_arcs_leaves
 
 namespace LeanLab.KumchevLiu2007.Task768c
 
@@ -18,11 +19,11 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d Task628
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
-/-- LEAF: P0088 page 7 display 28 on short blocks, low theta2 slice. Class HARD.
-CITED. Major arc term of Proposition 1 with the page 15 weights; A2.1 and
-A2.2 hold for theta2 above 1/2, page 15. Same body as Task628.major_arc_block
-with the block length from Y ^ (2/3 + eta) P ^ (-4) to below
-X ^ (7/18 + eps) P ^ (-4) and at most Y P ^ (-4). -/
+/-- LEAF. P0088 page 7 display 28 on the low theta2 block. Class HARD.
+The short interval character inputs A1.2 and A2.2 are cited on page 15
+with theta1 and theta2 above seven twelfths. The conditional major arc
+reduction in Task800 uses the square mean square before display 20 and
+the prime correction in display 26. -/
 theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -35,11 +36,9 @@ theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
             C * windowY X ε / Real.log X ^ A := by
   sorry
 
-/-- LEAF: P0088 page 15 hypothesis A2.3 for the rough weight lambda0, low theta2 slice. Class HARD.
-CITED. Page 15 display 52 and Lemma 3.4 with x = Y, y = H, z = z1 =
-Y ^ (1/6 + eps/2), valid as z1 is at most H Y ^ (-1/2) L ^ (-2B) when theta2
-is at least 2/3 plus epsilon. Same body as Task628.rough_block_energy with the
-block length of the low slice. -/
+/-- P0088 pages 7, 8 and 15, hypothesis A2.3 and display 52.
+The independent auxiliary cutoff satisfies the power margin in Lemma 3.4.
+The two rough energies and the initial interval give the sealed estimate. -/
 theorem leaf_rough_block_energy_low_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -54,7 +53,7 @@ theorem leaf_rough_block_energy_low_theta (A : ℝ) (hA : 0 < A) :
             ∫ t in (windowY X ε / 4)..windowY X ε,
             ‖roughShortSum (windowY X ε) (Real.log X ^ B) H α t‖ ^ 2) ≤
               C * H ^ 2 / Real.log X ^ (A + 2) := by
-  sorry
+  exact Task800.rough_block_energy_low_theta_from_display52 A hA
 
 /-- Page 4 parameters: Y ^ (2/3 + eta) is X ^ (7/18 + eps') with
 eps' = eps/3 + eta (7/12 + eps/2). -/

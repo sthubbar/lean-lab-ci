@@ -15,6 +15,278 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.Decomp312bFeed1122T131Leaves
+import LeanLab.BHP1997.SPLIT_Decomp312bFeed1122UpperSupply_leaf_upper_sifted_tapered
+
+
+namespace LeanLab.BHP1997.Task792UpperSupply
+
+open Classical Complex Decomp312c Decomp529a Filter
+open scoped BigOperators
+
+/-- LEAF. P0069 pages 33 and 42, the prime sum in the innermost
+variable after fixing the other five primes. The lower endpoint may include
+an ordering cutoff. Class MEDIUM. -/
+theorem c5_nonprincipal_prime_window (A : ℝ) (hA : 0 < A) :
+    ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ m n : ℕ, 2 ≤ m → m ≤ n →
+      ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 →
+        (q : ℝ) ≤ Real.log m ^ A →
+        ‖∑ p ∈ (Finset.Ioc m n).filter Nat.Prime, χ (p : ZMod q)‖ ≤
+          (2 * K * n * Real.exp (-c * Real.sqrt (Real.log m)) +
+            4 * Real.sqrt n * Real.log n) / Real.log (m + 1) := by
+  obtain ⟨c, K, hc, hK, htheta⟩ := Decomp312bFeed1122.t131_thetaChi_delta_bound A hA
+  refine ⟨c, K, hc, hK, ?_⟩
+  intro m n hm hmn q hq0 χ hχ hq
+  let b (p : ℕ) : ℂ := if p.Prime then (Real.log p : ℂ) * χ (p : ZMod q) else 0
+  let E : ℝ := K * n * Real.exp (-c * Real.sqrt (Real.log m)) + 2 * Real.sqrt n * Real.log n
+  have hmR : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hm.trans hmn
+  have hE : 0 ≤ E := by
+    dsimp [E]
+    positivity
+  have hpre (k : ℕ) (hmk : m ≤ k) (hkn : k ≤ n) :
+      ‖∑ p ∈ Finset.Ioc 0 k, b p‖ ≤ E := by
+    have hkR : (2 : ℝ) ≤ k := by exact_mod_cast hm.trans hmk
+    have hmkR : (m : ℝ) ≤ k := by exact_mod_cast hmk
+    have hknR : (k : ℝ) ≤ n := by exact_mod_cast hkn
+    have hlog := Real.log_le_log (by positivity : (0 : ℝ) < m) hmkR
+    have hqk := hq.trans (Real.rpow_le_rpow (Real.log_nonneg (by linarith : (1 : ℝ) ≤ m)) hlog hA.le)
+    have hδ : Thm2.delta χ = 0 := by simp [Thm2.delta, hχ]
+    have h := htheta (k : ℝ) hkR q χ hqk
+    rw [hδ, zero_mul, sub_zero, Nat.floor_natCast, Finset.sum_filter] at h
+    refine h.trans (add_le_add ?_ ?_)
+    · have he : Real.exp (-c * Real.sqrt (Real.log k)) ≤
+          Real.exp (-c * Real.sqrt (Real.log m)) := by
+        apply Real.exp_le_exp.mpr
+        have hs := Real.sqrt_le_sqrt hlog
+        nlinarith only [mul_nonneg hc.le (sub_nonneg.mpr hs)]
+      exact mul_le_mul (mul_le_mul_of_nonneg_left hknR hK.le) he (Real.exp_pos _).le (by positivity)
+    · gcongr
+  have hbound (k : ℕ) (hmk : m ≤ k) (hkn : k ≤ n) :
+      ‖∑ p ∈ Finset.Ioc m k, b p‖ ≤ 2 * E := by
+    rw [show (∑ p ∈ Finset.Ioc m k, b p) =
+        (∑ p ∈ Finset.Ioc 0 k, b p) - ∑ p ∈ Finset.Ioc 0 m, b p by
+      rw [eq_sub_iff_add_eq, add_comm]
+      exact Finset.sum_Ioc_consecutive b (Nat.zero_le m) hmk]
+    calc _ ≤ ‖∑ p ∈ Finset.Ioc 0 k, b p‖ + ‖∑ p ∈ Finset.Ioc 0 m, b p‖ := norm_sub_le _ _
+         _ ≤ E + E := add_le_add (hpre k hmk hkn) (hpre m le_rfl hmn)
+         _ = 2 * E := by ring
+  have hlogpos (k : ℕ) (hk : m < k) : 0 < Real.log k := by
+    apply Real.log_pos
+    exact_mod_cast show 1 < k by omega
+  have habel := Decomp312bFeed1122.t131_abel_bound (b := b) (w := fun k => (Real.log k)⁻¹) hmn
+    (by positivity : 0 ≤ 2 * E) hbound
+    (fun k hk _ => inv_pos.mpr (hlogpos k hk)) (fun k hk _ => by
+      apply inv_anti₀ (hlogpos k hk)
+      exact Real.log_le_log (by exact_mod_cast show 0 < k by omega)
+        (by exact_mod_cast Nat.le_succ k))
+  have hsum : (∑ p ∈ Finset.Ioc m n, b p * ((Real.log p)⁻¹ : ℝ)) =
+      ∑ p ∈ (Finset.Ioc m n).filter Nat.Prime, χ (p : ZMod q) := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro p hp
+    by_cases hpr : p.Prime
+    · simp only [b, ite_eq_left hpr, Complex.ofReal_inv]
+      have hlog : (Real.log p : ℂ) ≠ 0 := by
+        exact_mod_cast (hlogpos p (Finset.mem_Ioc.mp hp).1).ne'
+      rw [mul_comm (Real.log p : ℂ), mul_assoc, mul_inv_cancel₀ hlog, mul_one]
+    · simp [b, hpr]
+  rw [hsum] at habel
+  push_cast at habel
+  refine habel.trans_eq ?_
+  simp only [E, div_eq_mul_inv]
+  ring
+
+set_option maxHeartbeats 800000 in
+/-- LEAF. P0069 page 42 with display 4.2 on page 24. The nonprincipal
+six prime count has arbitrary logarithmic saving. Class MEDIUM. -/
+theorem c5_nonprincipal_from_windows : type_of% T131SixPrimeChar1208.leaf_sixPrime_nonprincipal := by
+  intro D hD A hA
+  obtain ⟨c, K, hc, hK, hprime⟩ := c5_nonprincipal_prime_window (2 * A) (by positivity)
+  let C : ℝ := 2 * K + 4 * Real.exp (c ^ 2 / 2)
+  have hC : 0 < C := by dsimp [C]; positivity
+  have hdec := Decomp312bFeed1122.t131_eventually_log_rpow_mul_exp_neg (c / 10)
+    (by positivity) (1 / 2) (by norm_num) (A + 6) 1 one_pos
+  have hfar : ∀ᶠ x : ℝ in atTop,
+      (30 / c) ^ (6 : ℕ) ≤ Real.log x ∧ 400 ≤ Real.log x ∧ 4 ≤ x ∧ 4 ≤ x ^ (1 / 20 : ℝ) := by
+    filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop ((30 / c) ^ (6 : ℕ)),
+      Real.tendsto_log_atTop.eventually_ge_atTop (400 : ℝ), eventually_ge_atTop (4 : ℝ),
+      (tendsto_rpow_atTop (by norm_num : 0 < (1 / 20 : ℝ))).eventually_ge_atTop 4] with x h1 h2 h3 h4
+    exact ⟨h1, h2, h3, h4⟩
+  obtain ⟨X, hX⟩ := eventually_atTop.mp (hdec.and (hfar.and Decomp312bFeed1122.t131_eventually_left_end_I1))
+  refine ⟨32 * C, X, fun x hx q hq hqx χ hχ => ?_⟩
+  obtain ⟨hdecX, ⟨hlogbig, hlog400, hx4, hxPow⟩, hleft⟩ := hX x hx
+  let ℓ := Real.log x
+  let L := ⌊x - referenceWidth x⌋₊
+  let U := ⌊x⌋₊
+  have hx0 : 0 < x := by linarith
+  have hℓ : 0 < ℓ := by dsimp [ℓ]; linarith
+  have hℓ1 : 1 ≤ ℓ := by dsimp [ℓ]; linarith
+  have hL : x / 2 ≤ (L : ℝ) := by
+    have h := Nat.lt_floor_add_one (x - referenceWidth x)
+    change x - referenceWidth x < (L : ℝ) + 1 at h
+    linarith
+  have hU : (U : ℝ) ≤ x := Nat.floor_le hx0.le
+  let R := (Fintype.piFinset fun _ : Fin 5 => Finset.Icc 1 U).filter
+    (fun a => D (fun i => Real.log (a i : ℝ) / Real.log x) ∧ ∀ i, (a i).Prime)
+  let f (a : Fin 5 → ℕ) : ℂ := χ ((∏ i, a i : ℕ) : ZMod q) *
+    ∑ p ∈ (Finset.Ioc (max (L / ∏ i, a i) (a 4 - 1)) (U / ∏ i, a i)).filter Nat.Prime,
+      χ (p : ZMod q)
+  let E := Real.exp (-(c / 5) * Real.sqrt ℓ)
+  have hE : 0 < E := Real.exp_pos _
+  have hterm (a : Fin 5 → ℕ) (ha : a ∈ R) : ‖f a‖ ≤ C * x * ℓ * E * (∏ i, (a i : ℝ))⁻¹ := by
+    obtain ⟨_, hD', haPrime⟩ := Finset.mem_filter.mp ha
+    let P := ∏ i, a i
+    let m := max (L / P) (a 4 - 1)
+    let n := U / P
+    have hP : 0 < P := Finset.prod_pos (fun i _ => (haPrime i).pos)
+    have hPr : 0 < (P : ℝ) := by exact_mod_cast hP
+    have hPone : 1 ≤ (P : ℝ) := by exact_mod_cast hP
+    have hPcast : (P : ℝ) = ∏ i, (a i : ℝ) := by simp only [P, Nat.cast_prod]
+    have hprodLarge : (P : ℝ) ≤ x ^ (9 / 10 : ℝ) := by
+      have hg := (upper_five_geometry (hD _ hD')).2.2.2
+      rw [← Finset.sum_div] at hg
+      have hs : ∑ i, Real.log (a i : ℝ) ≤ (9 / 10 : ℝ) * ℓ := by
+        have hdiv : (∑ i, Real.log (a i : ℝ)) / ℓ ≤ 9 / 10 := by linarith
+        exact (div_le_iff₀ hℓ).mp hdiv
+      have hlogP : Real.log (P : ℝ) = ∑ i, Real.log (a i : ℝ) := by
+        rw [hPcast, Real.log_prod]
+        intro i _
+        exact_mod_cast (haPrime i).ne_zero
+      rw [← Real.exp_log hPr, Real.rpow_def_of_pos hx0, hlogP]
+      exact Real.exp_le_exp.mpr (by nlinarith only [hs])
+    have hmBig : x ^ (1 / 20 : ℝ) ≤ (m : ℝ) := by
+      have hm : L < (m + 1) * P := (Nat.div_lt_iff_lt_mul hP).mp
+        (Nat.lt_succ_of_le (le_max_left _ _))
+      have hmr : (L : ℝ) < ((m : ℝ) + 1) * P := by exact_mod_cast hm
+      have hm' := (hL.trans_lt hmr).trans_le (mul_le_mul_of_nonneg_left hprodLarge (by positivity))
+      have hPowPos : 0 < x ^ (9 / 10 : ℝ) := Real.rpow_pos_of_pos hx0 _
+      have hxEq : x ^ (9 / 10 : ℝ) * (x ^ (1 / 20 : ℝ)) ^ (2 : ℕ) = x := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hx0.le, ← Real.rpow_add hx0]
+        norm_num
+      have hh : (x ^ (1 / 20 : ℝ)) ^ 2 / 2 < (m : ℝ) + 1 := by
+        apply lt_of_mul_lt_mul_right _ hPowPos.le
+        calc
+          _ = x / 2 := by linear_combination hxEq / 2
+          _ < _ := hm'
+      nlinarith only [hh, mul_nonneg (sub_nonneg.mpr hxPow)
+        (show 0 ≤ x ^ (1 / 20 : ℝ) by positivity)]
+    by_cases hmn : m ≤ n
+    · have hm2 : 2 ≤ m := by exact_mod_cast (le_trans (by linarith : (2 : ℝ) ≤ x ^ (1 / 20 : ℝ)) hmBig)
+      have hmR : (2 : ℝ) ≤ m := by exact_mod_cast hm2
+      have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hm2.trans hmn
+      have hnXP : (n : ℝ) ≤ x / P := by
+        apply (le_div_iff₀ hPr).mpr
+        have hb : (n : ℝ) * P ≤ U := by exact_mod_cast Nat.div_mul_le_self U P
+        exact hb.trans hU
+      have hnX : (n : ℝ) ≤ x := hnXP.trans (div_le_self hx0.le hPone)
+      have hlm : ℓ / 20 ≤ Real.log m := by
+        have h := Real.log_le_log (Real.rpow_pos_of_pos hx0 _) hmBig
+        rw [Real.log_rpow hx0] at h
+        dsimp [ℓ]
+        linarith
+      have hqm : (q : ℝ) ≤ Real.log m ^ (2 * A) := by
+        have hlog : ℓ ≤ (Real.log m) ^ (2 : ℝ) := by
+          rw [Real.rpow_two]
+          nlinarith only [hlog400, hlm, hℓ, mul_nonneg (by linarith :
+            0 ≤ Real.log m - ℓ / 20) (by linarith : 0 ≤ Real.log m + ℓ / 20),
+            mul_nonneg (by linarith : 0 ≤ ℓ - 400) hℓ.le]
+        rw [Real.rpow_mul (Real.log_nonneg (by linarith : (1 : ℝ) ≤ m))]
+        exact hqx.trans (Real.rpow_le_rpow hℓ.le hlog hA.le)
+      have hSqrt : Real.sqrt ℓ / 5 ≤ Real.sqrt (Real.log m) := by
+        have h := Real.sqrt_le_sqrt (show ℓ / 25 ≤ Real.log m by linarith)
+        rwa [Real.sqrt_div hℓ.le, show Real.sqrt 25 = 5 by norm_num] at h
+      have hExp : Real.exp (-c * Real.sqrt (Real.log m)) ≤ E := by
+        apply Real.exp_le_exp.mpr
+        nlinarith only [mul_nonneg hc.le (sub_nonneg.mpr hSqrt)]
+      have hExpN : Real.exp (-c * Real.sqrt (Real.log n)) ≤ E := by
+        refine (Real.exp_le_exp.mpr ?_).trans hExp
+        have hnLog := Real.log_le_log (by positivity : (0 : ℝ) < m) (by exact_mod_cast hmn : (m : ℝ) ≤ n)
+        nlinarith only [mul_nonneg hc.le (sub_nonneg.mpr (Real.sqrt_le_sqrt hnLog))]
+      have hLogN : Real.log n ≤ ℓ := Real.log_le_log (by positivity) hnX
+      have hSqrtN : Real.sqrt n ≤ Real.exp (c ^ 2 / 2) * ((n : ℝ) * E) := by
+        refine (LeanLab.PNTPort.PsiChi.sqrt_le_exp_sqrt_log (c := c) (by linarith : (1 : ℝ) ≤ n)).trans ?_
+        gcongr
+      have hmLog : 1 ≤ Real.log (m + 1) := by
+        have h := Real.log_le_log (by positivity : (0 : ℝ) < m)
+          (by linarith : (m : ℝ) ≤ m + 1)
+        linarith
+      have : NeZero q := ⟨by omega⟩
+      have hinner := hprime m n hm2 hmn q χ hχ hqm
+      have hnn : 0 ≤ 2 * K * n * Real.exp (-c * Real.sqrt (Real.log m)) + 4 * Real.sqrt n * Real.log n := by positivity
+      have hnum : 2 * K * n * Real.exp (-c * Real.sqrt (Real.log m)) + 4 * Real.sqrt n * Real.log n ≤
+          C * n * ℓ * E := by
+        calc
+          _ ≤ 2 * K * n * E + 4 * (Real.exp (c ^ 2 / 2) * ((n : ℝ) * E)) * ℓ := by gcongr
+          _ ≤ 2 * K * n * E * ℓ + 4 * (Real.exp (c ^ 2 / 2) * ((n : ℝ) * E)) * ℓ := by
+            refine add_le_add ?_ le_rfl
+            simpa only [mul_one] using
+              mul_le_mul_of_nonneg_left hℓ1 (show 0 ≤ 2 * K * n * E by positivity)
+          _ = _ := by dsimp [C]; ring
+      change ‖χ (P : ZMod q) * ∑ p ∈ (Finset.Ioc m n).filter Nat.Prime, χ (p : ZMod q)‖ ≤ _
+      rw [norm_mul]
+      refine (mul_le_mul_of_nonneg_right (DirichletCharacter.norm_le_one χ _) (norm_nonneg _)).trans ?_
+      rw [one_mul]
+      refine (hinner.trans ((div_le_self hnn hmLog).trans hnum)).trans ?_
+      rw [← hPcast, ← div_eq_mul_inv]
+      calc
+        _ ≤ C * (x / P) * ℓ * E := by gcongr
+        _ = _ := by ring
+    · have he : Finset.Ioc m n = ∅ := Finset.Ioc_eq_empty (by omega)
+      change ‖χ (P : ZMod q) * ∑ p ∈ (Finset.Ioc m n).filter Nat.Prime, χ (p : ZMod q)‖ ≤ _
+      simp only [he, Finset.filter_empty, Finset.sum_empty, mul_zero, norm_zero]
+      positivity
+  have htotal : ‖∑ a ∈ R, f a‖ ≤ C * x * ℓ * E * (1 + ℓ) ^ (5 : ℕ) := by
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans ?_)
+    rw [← Finset.mul_sum]
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    have hU1 : (1 : ℝ) ≤ U := by exact_mod_cast Nat.floor_pos.mpr (show 1 ≤ x by linarith)
+    have hlogU : Real.log U ≤ ℓ := Real.log_le_log (by linarith) hU
+    exact (c5_reciprocal_product_sum_le U R (Finset.filter_subset _ _)).trans
+      (pow_le_pow_left₀ (by positivity) (show 1 + Real.log U ≤ 1 + ℓ by linarith) 5)
+  have hscale : ℓ ^ (6 : ℕ) * E ≤ Real.exp (-3 * ℓ ^ (1 / 3 : ℝ)) * ℓ ^ (-A) := by
+    have hroot := Decomp312bFeed1122.t131_rpow_inv_nat_ge (n := 6) (by decide)
+      (by positivity : 0 ≤ 30 / c) hlogbig
+    have hroot' : 3 ≤ c / 10 * ℓ ^ (1 / 6 : ℝ) := by
+      norm_num at hroot
+      have hm := mul_le_mul_of_nonneg_left hroot hc.le
+      rw [mul_div_cancel₀ _ hc.ne'] at hm
+      linarith
+    have hcube : 3 * ℓ ^ (1 / 3 : ℝ) ≤ c / 10 * Real.sqrt ℓ := by
+      have hm := mul_le_mul_of_nonneg_right hroot' (Real.rpow_nonneg hℓ.le (1 / 3 : ℝ))
+      rw [mul_assoc, ← Real.rpow_add hℓ] at hm
+      rw [Real.sqrt_eq_rpow]
+      convert hm using 2
+      norm_num
+    have he : E ≤ Real.exp (-3 * ℓ ^ (1 / 3 : ℝ)) * Real.exp (-(c / 10) * Real.sqrt ℓ) := by
+      rw [← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by linarith)
+    have hdec' : ℓ ^ (6 : ℕ) * Real.exp (-(c / 10) * Real.sqrt ℓ) ≤ ℓ ^ (-A) := by
+      rw [Real.rpow_neg hℓ.le, ← one_div]
+      apply (le_div_iff₀ (Real.rpow_pos_of_pos hℓ _)).mpr
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, mul_right_comm, ← Real.rpow_add hℓ]
+      simpa [ℓ, add_comm] using hdecX
+    calc
+      _ ≤ ℓ ^ (6 : ℕ) * (Real.exp (-3 * ℓ ^ (1 / 3 : ℝ)) * Real.exp (-(c / 10) * Real.sqrt ℓ)) :=
+        mul_le_mul_of_nonneg_left he (by positivity)
+      _ = Real.exp (-3 * ℓ ^ (1 / 3 : ℝ)) * (ℓ ^ (6 : ℕ) * Real.exp (-(c / 10) * Real.sqrt ℓ)) := by ring
+      _ ≤ _ := by gcongr
+  have hraw : ‖∑ a ∈ R, f a‖ ≤ (32 * C) * referenceWidth x * ℓ ^ (-A) := by
+    have hp : (1 + ℓ) ^ (5 : ℕ) ≤ (2 * ℓ) ^ (5 : ℕ) := by gcongr; linarith
+    calc
+      _ ≤ C * x * ℓ * E * (2 * ℓ) ^ (5 : ℕ) := htotal.trans (by gcongr)
+      _ = (32 * C) * x * (ℓ ^ (6 : ℕ) * E) := by ring
+      _ ≤ _ := by
+        unfold referenceWidth
+        rw [show (32 * C) * (x * Real.exp (-3 * Real.log x ^ (1 / 3 : ℝ))) * ℓ ^ (-A) =
+          (32 * C) * x * (Real.exp (-3 * ℓ ^ (1 / 3 : ℝ)) * ℓ ^ (-A)) by dsimp [ℓ]; ring]
+        gcongr
+  unfold referenceAverage
+  rw [c5_sum_eq_prime_windows D x L U q χ, norm_div, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos (referenceWidth_pos hx0)]
+  change ‖∑ a ∈ R, f a‖ / referenceWidth x ≤ 32 * C * ℓ ^ (-A)
+  exact (div_le_iff₀ (referenceWidth_pos hx0)).mpr (by simpa only [mul_right_comm] using hraw)
+
+end LeanLab.BHP1997.Task792UpperSupply
 
 namespace LeanLab.BHP1997.Decomp312bFeed1122
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -27,9 +299,9 @@ theorem leaf_constants :
     ∃ B0 η : ℝ, 1 ≤ B0 ∧ 0 < η ∧ η ≤ 1 / 10 := by
   exact ⟨1, 1 / 10, le_rfl, by norm_num, le_rfl⟩
 
-/-! AGY task131 route step. The two LEAF statements are in Decomp312bFeed1122T131Leaves.lean.
-The page 42 taper is the inline Mathlib `ContDiffBump` centred at 9/8 with inner radius 3/8
-and outer radius 1/2. All helpers below are PROVED. -/
+/-! The route uses the prime reference density from Decomp312bFeed1122T131Leaves and the
+C5 bounds from the assigned split. The lab taper is the Mathlib `ContDiffBump`
+centred at 9/8 with inner radius 3/8 and outer radius 1/2. -/
 
 /-- The bump takes values in [0, 1]. PROVED. -/
 theorem t131_taper_abs_le_one (r : ℝ) :
@@ -68,26 +340,6 @@ theorem t131_eventually_left_end_I (ε : ℝ) (hε10 : ε ≤ 1 / 10) :
     calc 8 * x ^ (13 / 20 : ℝ) ≤ x ^ (7 / 20 : ℝ) * x ^ (13 / 20 : ℝ) :=
           mul_le_mul_of_nonneg_right h8 hpos
       _ = x := by rw [mul_comm]; exact hsplit.symm
-  linarith
-
-/-- For large `x` the left end of I1 is at least 3x/4. PROVED. -/
-theorem t131_eventually_left_end_I1 :
-    ∀ᶠ x : ℝ in atTop, 3 / 4 * x ≤ x - referenceWidth x := by
-  filter_upwards [eventually_ge_atTop (Real.exp 1)] with x hx
-  have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hx
-  have hL : 1 ≤ Real.log x := by
-    rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hx
-  have hL3 : 1 ≤ Real.log x ^ (1 / 3 : ℝ) := Real.one_le_rpow hL (by norm_num)
-  have he : Real.exp (-3 * Real.log x ^ (1 / 3 : ℝ)) ≤ Real.exp (-3) :=
-    Real.exp_le_exp.mpr (by linarith)
-  have h3 : (4 : ℝ) ≤ Real.exp 3 := by
-    have := Real.add_one_le_exp (3 : ℝ); linarith
-  have hm3 : Real.exp (-3) ≤ 1 / 4 := by
-    rw [Real.exp_neg, inv_eq_one_div]
-    exact one_div_le_one_div_of_le (by norm_num) h3
-  have hw : referenceWidth x ≤ x * (1 / 4) := by
-    unfold referenceWidth
-    exact mul_le_mul_of_nonneg_left (he.trans hm3) hx0.le
   linarith
 
 /-- The sifted family is additive in the coefficient family. PROVED. -/
@@ -132,51 +384,14 @@ theorem t131_siftedWeight_mem (n z : ℕ) : 0 ≤ siftedWeight n z ∧ siftedWei
   unfold siftedWeight
   split_ifs <;> norm_num
 
-/-- A prime at least the cutoff passes the basic sieve. PROVED. -/
-theorem t131_siftedWeight_prime {k z : ℕ} (hk : k.Prime) (hz : z ≤ k) :
-    siftedWeight k z = 1 := by
-  unfold siftedWeight
-  exact if_pos (Or.inr (by rw [hk.minFac_eq]; exact hz))
-
-/-- For large `x` the sieve cutoff exp(log^(9/10) x), rounded up, is below 3x/4. PROVED. -/
-theorem t131_eventually_cutoff_le :
-    ∀ᶠ x : ℝ in atTop, (⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊ : ℝ) < 3 / 4 * x := by
-  filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop (1024 : ℝ),
-    eventually_ge_atTop (4 : ℝ)] with x hL hx4
-  have hx0 : 0 < x := by linarith
-  set L := Real.log x with hLdef
-  have hL1 : 1 ≤ L := by linarith
-  have h10 : (2 : ℝ) ≤ L ^ (1 / 10 : ℝ) := by
-    have : (1024 : ℝ) ^ (1 / 10 : ℝ) = 2 := by
-      rw [show (1024 : ℝ) = 2 ^ (10 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
-      norm_num
-    rw [← this]
-    exact Real.rpow_le_rpow (by norm_num) hL (by norm_num)
-  have h9 : 1 ≤ L ^ (9 / 10 : ℝ) := Real.one_le_rpow hL1 (by norm_num)
-  have hsplit : L = L ^ (9 / 10 : ℝ) * L ^ (1 / 10 : ℝ) := by
-    rw [← Real.rpow_add (by linarith)]; norm_num
-  have hgap : L ^ (9 / 10 : ℝ) ≤ L - 1 := by
-    have : L ^ (9 / 10 : ℝ) * 2 ≤ L ^ (9 / 10 : ℝ) * L ^ (1 / 10 : ℝ) :=
-      mul_le_mul_of_nonneg_left h10 (by linarith)
-    linarith
-  have hexp : Real.exp (L ^ (9 / 10 : ℝ)) ≤ x / 2 := by
-    calc Real.exp (L ^ (9 / 10 : ℝ)) ≤ Real.exp (L - 1) := Real.exp_le_exp.mpr hgap
-      _ = x / Real.exp 1 := by rw [Real.exp_sub, hLdef, Real.exp_log hx0]
-      _ ≤ x / 2 := by
-          apply div_le_div_of_nonneg_left hx0.le (by norm_num)
-          have := Real.add_one_le_exp (1 : ℝ); linarith
-  have hc := Nat.ceil_lt_add_one (Real.exp_pos (L ^ (9 / 10 : ℝ))).le
-  linarith
-
 /-- LEAF: P0069 pages 41 and 42, the upper seven-step Buchstab construction with
 Lemma 28, the final density computation, and the page 42 taper. For a fixed
 `ε ∈ (0, 1/10]` it supplies the density constant `u1 ∈ [1, 1.0001)`, the sifted
 coefficient family `c1` with its divisor bound and the eventual domination of the
 prime indicator on I, the I1 density of the sifted family, and a tapered family `b`
 with its divisor bound and the mean value 4.1 that agrees with the sifted family on
-I and on I1 for all large `x`. Class HARD. Unlike the false unrestricted smoothing
-leaf of SPLIT_upper_mean_value_supply, the family `b` is constructed together with
-`c1`, so the counterexample there does not apply. -/
+I and on I1 for all large `x`. Class HARD. The construction supplies both families
+together. CONDITIONAL ON Theorem 4, the principal C5 density and the retained construction. -/
 theorem leaf_upper_sifted_tapered (h4 : Thm4.Theorem4Paper) (B0 : ℝ) (hB0 : 1 ≤ B0)
     (ε : ℝ) (hε : 0 < ε) (hε10 : ε ≤ 1 / 10) :
     ∃ (u1 : ℝ) (c1 b : ℝ → ℕ → ℝ),
@@ -192,7 +407,8 @@ theorem leaf_upper_sifted_tapered (h4 : Thm4.Theorem4Paper) (B0 : ℝ) (hB0 : 1 
       (∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
         b x k = section4SiftedFamily c1 x k) := by
   obtain ⟨v, D, hv0, hv1, hD0, ⟨C, hC⟩, hDd, hm⟩ :=
-    t131_leaf_upper_discarded_excess h4 ε hε hε10
+    Task792UpperSupply.discarded_excess_of_checked_leaves
+      Task792UpperSupply.c5_nonprincipal_from_windows h4 ε hε hε10
   set φ : ContDiffBump (9 / 8 : ℝ) := ⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ with hφ
   set c1 : ℝ → ℕ → ℝ := fun x k => primeWeight k + D x k with hc1
   -- divisor bound of the sifted family
@@ -316,7 +532,7 @@ theorem referenceDensity_of_eventually_eq {u : ℝ} {a b : ℝ → ℕ → ℝ}
   exact hC x (le_trans (le_max_right _ _) hx) q hq hqA χ
 
 /-- The statement of `upper_mean_value_supply` in Decomp312b, assembled from the
-leaves above with no sorry. CONDITIONAL ON `leaf_upper_sifted_tapered`. -/
+leaves above. CONDITIONAL ON Theorem 4, the C5 density and the retained construction. -/
 theorem upper_mean_value_supply_of_leaves (h4 : Thm4.Theorem4Paper) :
     ∃ B0 η : ℝ, 0 < B0 ∧ 0 < η ∧ ∀ ε : ℝ, 0 < ε → ε < η →
       ∃ (u1 : ℝ) (c1 b : ℝ → ℕ → ℝ),
