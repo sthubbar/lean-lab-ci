@@ -44,6 +44,9 @@ sided count. -/
 theorem book_395_nonreal_lower_above_error (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hcx : χ⁻¹ ≠ χ) {T : ℝ} (hT : 1 ≤ T) (hbig : bookError q T < bookMain q T) :
     bookMain q T - bookCount χ T ≤ bookError q T := by
+  -- Delegation: this is the same statement, for complex `χ`, as
+  -- `BookZeroHonest1123.book_395_complex`, the footnote 5 halving LEAF, so the proof rests on
+  -- that LEAF's axiom and adds no mathematics beyond it.
   have h := abs_le.mp (BookZeroHonest1123.book_395_complex χ hχ hcx hT)
   linarith
 
