@@ -47,7 +47,8 @@ theorem negative_bottom_gaussian_upper_window_low_outer (δ : ℝ) {t : ℝ}
     (hlo : -(5 / 4) ≤ t) (hhi : t ≤ -(39 / 32)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  have hhi' : t ≤ -(9 / 8 : ℝ) := le_trans hhi (by norm_num)
+  exact negative_bottom_gaussian_upper_window_low δ hlo hhi'
 
 /-- LEAF 2 of 3. The middle piece of the interval, from minus thirtynine thirtyseconds to minus
 nineteen sixteenths. On that piece the modulus is at most three halves of its modulus at ordinate
