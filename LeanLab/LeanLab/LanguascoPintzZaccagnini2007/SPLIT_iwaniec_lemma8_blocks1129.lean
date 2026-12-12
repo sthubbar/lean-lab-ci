@@ -198,7 +198,8 @@ theorem iwaniec_lemma8_block16_1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletChar
     (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNd : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < N)
     (hNM : N < M) (hM2 : M ≤ 2 * N) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 χ.primitiveCharacter s N M‖ ≤ 1 / (3 * l) := by
-  sorry
+  exact iwaniec_block_of_lemma7_1129 q hq χ s (by positivity) N M hNd hNM hM2
+    (1 / (3 * l)) (by positivity) le_rfl
 
 /-- LEAF: Iwaniec 1974 page 102, proof of Lemma 8, the per block display from Lemmata 6 and 7,
 as page 103 uses Lemma 8 for display (17), with the factor `2` that page 103 puts into `2M`:
