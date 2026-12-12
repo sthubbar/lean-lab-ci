@@ -19,17 +19,22 @@ a = 3/2, 1.9327 at a*. Numerics: Routes/numerics/U1556/.
 * `weightedJθa_of_explicit`: `WeightedJθa (3/2) 1.0099 (10^13) (10^-13)`, from leaves.
 * `goldbach_of_weighted_a`, `goldbach_219_of_weighted_a`: the pairing with `U_a`, real
   proofs from leaves, gives `(x, x + 2.19 log² x]` for `x ≥ 10^18`.
-* `goldbach_219_all`: every `x ≥ 4`, CONDITIONAL ON the named inputs and the leaves.
+* `goldbach_219_all`: every `x ≥ 4`, CONDITIONAL ON `ZetaZeroFamily`, `hT` and `hEv`.
 -/
 /-
-CODEX task204, 2026-11-01. AI wrote the new Lean proofs.
-Five of the six task leaves are proved. The quantitative dqt_Wa_le bound is open.
-Its integrability component is proved by dqt_Wa_elementary.
-The headline Goldbach conclusion remains CONDITIONAL. Binary Goldbach is open.
-Build and axiom evidence is in Routes/build/codex-task204.log.
+Status 2026-12-11, lean-papers, Claude. The task204 leaf `dqt_Wa_le` was closed at 474f35d5 on
+2026-11-20, so every leaf of this file and of U-1522 is proved. The headline `goldbach_219_all`
+now takes one named zero hypothesis `ZetaZeroFamily γ Z`, which states RH, that `γ` lists the
+ordinates of the zeros of ζ with multiplicity, that `Z n` are the symmetric truncations
+`|γ| ≤ T n` with `T n → ∞`, and the cited inputs ExplicitA, `HadamardKa (3/2)`, BPTN and
+Ordinates14. The diagonal bound is `U6806.diag_u6806`, so BPTN and Ordinates14 replace the old
+`hD`. The other named inputs are `hT`, Schoenfeld 1976 Theorem 10, and `hEv`, Oliveira e Silva,
+Herzog and Pardi 2014. The unbundled form is `goldbach_219_all_of`. Axioms of the headline: only
+propext, Classical.choice, Quot.sound; evidence in Routes/build/gb219-axioms.txt.
 -/
 import Mathlib
 import LeanLab.Routes.U1556Sweep
+import LeanLab.ChirreHagen2025.U6806DiagCSp
 
 namespace LeanLab.Routes.U1556B
 
@@ -2704,12 +2709,11 @@ theorem goldbach_219_of_weighted_a (hW : WeightedJθa (3 / 2) 1.0099 (10 ^ 13) (
     (by linarith) (by linarith) hδ hδ13 hδ1 hbig
   rwa [hδx] at h
 
-/-- HEADLINE, CONDITIONAL ON ExplicitA, `HadamardKa (3/2)`, the diagonal bound 1.0068 (the
-conclusion of `U6806.diag_u6806`), the θ bound `|θ u - u| ≤ u/10^6` for `u ≥ 10^16`, the
-4·10^18 even check, and the open leaves of this file and U-1522 `goldbach_of_pair_ne`,
-`delta_small`: for every `x ≥ 4` a sum of two odd primes lies in `(x, x + 2.19 log² x]`, against
-2.62 with `W = W_2`. Real proof. Unit U-1556. -/
-theorem goldbach_219_all {γ : ι → ℝ} {Z : ℕ → Finset ι}
+/-- Unbundled form of the headline, CONDITIONAL ON ExplicitA, `HadamardKa (3/2)`, the diagonal
+bound 1.0068 (the conclusion of `U6806.diag_u6806`), the θ bound `|θ u - u| ≤ u/10^6` for
+`u ≥ 10^16` and the 4·10^18 even check: for every `x ≥ 4` a sum of two odd primes lies in
+`(x, x + 2.19 log² x]`. Real proof. Unit U-1556. -/
+theorem goldbach_219_all_of {γ : ι → ℝ} {Z : ℕ → Finset ι}
     (hE : ∀ δ, 0 < δ → δ ≤ 1 / 10 ^ 13 → ExplicitA γ Z δ) (hH : HadamardKa (3 / 2) γ)
     (hD : ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 10 ^ 13 → ∀ s : Finset ι,
       ∑ i ∈ s, ‖cδ γ δ i‖ ^ 2 * Real.log |γ i| ≤ 1.0068 * δ * Real.log (2.0001 / δ) ^ 2)
@@ -2728,5 +2732,35 @@ theorem goldbach_219_all {γ : ι → ℝ} {Z : ℕ → Finset ι}
     · rw [hpq]; exact h1
     · rw [hpq]; nlinarith
   · exact goldbach_219_of_weighted_a (weightedJθa_of_explicit hE hH hD) hT (by linarith)
+
+
+/-- CONDITIONAL INPUT, named, the zero family under RH, J009521 and J009523: RH holds; `γ` lists the
+ordinates of the nontrivial zeros of ζ with multiplicity, both signs, the fibre over `t` having
+exactly the analytic order of ζ at `1/2 + it` many indices; `Z n` is the symmetric truncation
+`|γ| ≤ T n` with `T n → ∞`; and the cited consequences for this family: the explicit formula
+ExplicitA (MV 12.1 via Theorem 12.5), `HadamardKa (3/2)` (Hadamard product), BPTN
+(Brent, Platt and Trudgian, JNT 238 (2022) Lemma 1) and Ordinates14 (the first zero is at
+14.13). -/
+def ZetaZeroFamily (γ : ι → ℝ) (Z : ℕ → Finset ι) : Prop :=
+  RiemannHypothesis ∧
+  (∀ t : ℝ, {i : ι | γ i = t}.encard =
+    analyticOrderAt riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)) ∧
+  (∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧ ∀ n i, i ∈ Z n ↔ |γ i| ≤ T n) ∧
+  (∀ δ, 0 < δ → δ ≤ 1 / 10 ^ 13 → ExplicitA γ Z δ) ∧
+  HadamardKa (3 / 2) γ ∧
+  LeanLab.ChirreHagen2025.Lemma26B.BPTN γ ∧
+  Ordinates14 γ
+
+/-- HEADLINE, under RH through `ZetaZeroFamily`, CONDITIONAL ON `hT`, Schoenfeld 1976 Theorem 10
+in the form `|θ u - u| ≤ u/10^6` for `u ≥ 10^16`, and `hEv`, the even Goldbach check to 4·10^18
+of Oliveira e Silva, Herzog and Pardi 2014: for every `x ≥ 4` a sum of two odd primes lies in
+`(x, x + 2.19 log² x]`. The diagonal is `U6806.diag_u6806`. Real proof. -/
+theorem goldbach_219_all {γ : ι → ℝ} {Z : ℕ → Finset ι} (hZ : ZetaZeroFamily γ Z)
+    (hT : ∀ u : ℝ, 10 ^ 16 ≤ u → |θ u - u| ≤ u / 10 ^ 6)
+    (hEv : LeanLab.EvenGoldbachUpTo (4 * 10 ^ 18)) {x : ℝ} (hx : 4 ≤ x) :
+    U1522.GoldbachIn x (x + 2.19 * Real.log x ^ 2) := by
+  obtain ⟨-, -, -, hE, hH, hN, h14⟩ := hZ
+  exact goldbach_219_all_of hE hH
+    (fun δ h0 h1 s => LeanLab.ChirreHagen2025.U6806.diag_u6806 hN h14 h0 h1 s) hT hEv hx
 
 end LeanLab.Routes.U1556B
