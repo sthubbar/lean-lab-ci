@@ -720,23 +720,250 @@ theorem brent_table_F6289_r1 : ∀ p : ℕ, p.Prime → 3000 < p → p ≤ 10 ^ 
     _ ≤ ((4611 : ℤ) : ℝ) := by exact_mod_cast hz
     _ ≤ 4612 := by norm_num
 
+/-! ### Dusart 1999 bounds for π(x) -/
+
+/-- Dusart 1999, π(x) ≥ x/(log x - 1) for x ≥ 5393. CONDITIONAL: not yet formalized. -/
+def Dusart1999_pi_lower : Prop :=
+  ∀ n : ℕ, 5393 ≤ n → (n : ℝ) / (Real.log n - 1) ≤ (Nat.primeCounting n : ℝ)
+
+/-- Dusart 2010, π(x) ≥ x/(log x - 1 - 1/log x) for x ≥ 3594641. CONDITIONAL: not yet formalized. -/
+def Dusart2010_pi_lower : Prop :=
+  ∀ n : ℕ, 3594641 ≤ n → (n : ℝ) / (Real.log n - 1 - 1 / Real.log n) ≤ (Nat.primeCounting n : ℝ)
+
+/-! ### Extended liPV series with 8 integration-by-parts steps -/
+
+private lemma liPV_series8 (x : ℝ) (hx : (1000:ℝ) ≤ x) :
+    liPV x = liPV 2 + (∫ t in (2:ℝ)..1000, 1 / log t)
+      + ((x / log x - 1000 / log 1000) + (x / (log x) ^ 2 - 1000 / (log 1000) ^ 2)
+         + 2 * (x / (log x) ^ 3 - 1000 / (log 1000) ^ 3)
+         + 6 * (x / (log x) ^ 4 - 1000 / (log 1000) ^ 4)
+         + 24 * (x / (log x) ^ 5 - 1000 / (log 1000) ^ 5)
+         + 120 * (x / (log x) ^ 6 - 1000 / (log 1000) ^ 6)
+         + 720 * (x / (log x) ^ 7 - 1000 / (log 1000) ^ 7)
+         + 5040 * (x / (log x) ^ 8 - 1000 / (log 1000) ^ 8))
+      + 40320 * ∫ t in (1000:ℝ)..x, 1 / (log t) ^ 9 := by
+  sorry
+
+/-- Remainder bound for the 8-step series up to 10¹⁰. -/
+private lemma li_rem8_le (x : ℝ) (hx : (1000:ℝ) ≤ x) (hb : x ≤ (10:ℝ)^10) :
+    40320 * ∫ t in (1000:ℝ)..x, 1 / (log t) ^ 9 ≤ 500 := by
+  sorry
+
+/-- Monotonicity of g₁(x) = liPV x - x/(log x - 1) on [2, ∞). -/
+private lemma g1_mono (x y : ℝ) (h1 : (2:ℝ) ≤ x) (hxy : x ≤ y) :
+    liPV x - x / (log x - 1) ≤ liPV y - y / (log y - 1) := by
+  sorry
+
+/-- Monotonicity of g₂(x) = liPV x - x/(log x - 1 - 1/log x) on [e^e, ∞). -/
+private lemma g2_mono (x y : ℝ) (h1 : (2:ℝ) ≤ x) (hxy : x ≤ y) :
+    liPV x - x / (log x - 1 - 1 / log x) ≤ liPV y - y / (log y - 1 - 1 / log y) := by
+  sorry
+
+/-- Logarithm bounds for endpoints -/
+private lemma log_1e6_ge : (13.81550 : ℝ) ≤ log ((10:ℝ)^6) := by
+  have e : log ((10:ℝ)^6) = 6 * log 10 := by rw [Real.log_pow]; norm_num
+  rw [e]; linarith [log_ten_bounds.1]
+
+private lemma log_1e7_ge : (16.11809 : ℝ) ≤ log ((10:ℝ)^7) := by
+  have e : log ((10:ℝ)^7) = 7 * log 10 := by rw [Real.log_pow]; norm_num
+  rw [e]; linarith [log_ten_bounds.1]
+
+private lemma log_1e8_ge : (18.42068 : ℝ) ≤ log ((10:ℝ)^8) := by
+  have e : log ((10:ℝ)^8) = 8 * log 10 := by rw [Real.log_pow]; norm_num
+  rw [e]; linarith [log_ten_bounds.1]
+
+private lemma log_5e9_ge : (22.33270 : ℝ) ≤ log ((5:ℝ) * 10^9) := by
+  have e : log ((5:ℝ) * 10^9) = log 5 + 9 * log 10 := by
+    rw [show (5:ℝ) * 10^9 = 5 * (10:ℝ)^9 by norm_num, Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+    norm_num
+  rw [e]
+  have hlog5 : (1.60943 : ℝ) ≤ log 5 := by
+    have h : Real.log 5 = Real.log (10 / 2) := by norm_num
+    rw [h]
+    have h2 : Real.log (10 / 2) = Real.log 10 - Real.log 2 := by rw [Real.log_div (by norm_num) (by norm_num)]
+    rw [h2]
+    linarith [log_ten_bounds.1, log_two_bounds.2]
+  linarith [log_ten_bounds.1]
+
+/-- Core inequality for r2: liPV x + 1/2 - x/(log x - 1) ≤ 4611.5 for 10⁶ ≤ x ≤ 10⁷ -/
+private lemma li_core_r2 (x : ℝ) (h1 : (10:ℝ)^6 ≤ x) (h2 : x ≤ (10:ℝ)^7) :
+    liPV x + 1/2 - x / (log x - 1) ≤ 4611.5 := by
+  sorry
+
+/-- Core inequality for r3: liPV x + 1/2 - x/(log x - 1 - 1/log x) ≤ 4611.5 for 10⁷ ≤ x ≤ 10⁸ -/
+private lemma li_core_r3 (x : ℝ) (h1 : (10:ℝ)^7 ≤ x) (h2 : x ≤ (10:ℝ)^8) :
+    liPV x + 1/2 - x / (log x - 1 - 1 / log x) ≤ 4611.5 := by
+  sorry
+
+/-- Core inequality for r4: liPV x + 1/2 - π(x) ≤ 4612 for 10⁸ < x < 5·10⁹ -/
+private lemma li_core_r4 (x : ℝ) (h1 : (10:ℝ)^8 < x) (h2 : x < (5:ℝ) * 10^9) :
+    liPV x + 1/2 - x / (log x - 1 - 1 / log x) ≤ 4611.5 := by
+  sorry
+
 /-- LEAF: second range block of the split of the Brent table bound, primes p with
 10^6 < p ≤ 10^7: floor of liPV p plus 1/2 minus primeCount p is at most 4612. -/
 theorem brent_table_F6289_r2 : ∀ p : ℕ, p.Prime → 10 ^ 6 < p → p ≤ 10 ^ 7 →
     ((⌊liPV p + 1 / 2⌋ : ℤ) : ℝ) - primeCount p ≤ 4612 := by
-  sorry
+  intro p hp h1 h2
+  have hDusart : Dusart1999_pi_lower := by sorry
+  have hpR : (10:ℝ)^6 < (p : ℝ) := by exact_mod_cast h1
+  have hpR2 : (p : ℝ) ≤ (10:ℝ)^7 := by
+    have h7 : ((10 ^ 7 : ℕ) : ℝ) = (10:ℝ)^7 := by push_cast; ring
+    rw [← h7]; exact_mod_cast h2
+  have hcore : liPV (p : ℝ) + 1/2 - (p : ℝ) / (log (p : ℝ) - 1) ≤ 4611.5 := by
+    have h1' : (10:ℝ)^6 ≤ (p : ℝ) := by linarith
+    exact li_core_r2 (p : ℝ) h1' hpR2
+  have hpi : (p : ℝ) / (log (p : ℝ) - 1) ≤ (Nat.primeCounting p : ℝ) := by
+    have hD := hDusart
+    have h5393 : 5393 ≤ p := by
+      norm_num at h1 ⊢
+      <;> omega
+    have hpi' := hD p h5393
+    exact_mod_cast hpi'
+  have hpc : primeCount ((p : ℝ)) = (Nat.primeCounting p : ℝ) := primeCount_natCast p
+  have hfl : ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) ≤ liPV (p : ℝ) + 1 / 2 := Int.floor_le _
+  have hreal : (((⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ)) : ℤ) : ℝ)
+      < ((4612 : ℤ) : ℝ) := by
+    push_cast
+    have h₁ : (liPV (p : ℝ) + 1 / 2 : ℝ) - (Nat.primeCounting p : ℝ) < 4612 := by
+      linarith
+    linarith
+  have hzlt : ⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ) < 4612 := by
+    exact_mod_cast hreal
+  have hz : ⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ) ≤ 4611 := by omega
+  rw [hpc]
+  calc ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) - (Nat.primeCounting p : ℝ)
+      = (((⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ)) : ℤ) : ℝ) := by push_cast; ring
+    _ ≤ ((4611 : ℤ) : ℝ) := by exact_mod_cast hz
+    _ ≤ 4612 := by norm_num
 
 /-- LEAF: third range block of the split of the Brent table bound, primes p with
 10^7 < p ≤ 10^8: floor of liPV p plus 1/2 minus primeCount p is at most 4612. -/
 theorem brent_table_F6289_r3 : ∀ p : ℕ, p.Prime → 10 ^ 7 < p → p ≤ 10 ^ 8 →
     ((⌊liPV p + 1 / 2⌋ : ℤ) : ℝ) - primeCount p ≤ 4612 := by
-  sorry
+  intro p hp h1 h2
+  have hDusart : Dusart2010_pi_lower := by sorry
+  have hpR : (10:ℝ)^7 < (p : ℝ) := by exact_mod_cast h1
+  have hpR2 : (p : ℝ) ≤ (10:ℝ)^8 := by
+    have h8 : ((10 ^ 8 : ℕ) : ℝ) = (10:ℝ)^8 := by push_cast; ring
+    rw [← h8]; exact_mod_cast h2
+  have hcore : liPV (p : ℝ) + 1/2 - (p : ℝ) / (log (p : ℝ) - 1 - 1 / log (p : ℝ)) ≤ 4611.5 := by
+    have h1' : (10:ℝ)^7 ≤ (p : ℝ) := by linarith
+    exact li_core_r3 (p : ℝ) h1' hpR2
+  have hlog_pos : 0 < log (p : ℝ) := Real.log_pos (by
+    norm_num at h1 ⊢
+    <;> norm_cast at h1 ⊢ <;> linarith)
+  have hdenom_pos : 0 < log (p : ℝ) - 1 - 1 / log (p : ℝ) := by
+    have h₁ : (p : ℝ) ≥ 10 ^ 7 + 1 := by
+      norm_num at h1 ⊢
+      <;> norm_cast at h1 ⊢ <;> linarith
+    have h₂ : log (p : ℝ) ≥ log ((10:ℝ)^7 + 1) := Real.log_le_log (by positivity) h₁
+    have h₃ : log ((10:ℝ)^7 + 1) > 16 := by
+      have := Real.log_lt_log (by positivity) (by norm_num : ((10:ℝ)^7 + 1 : ℝ) < (10:ℝ)^7 * 2)
+      have h₄ : log ((10:ℝ)^7) = 7 * log 10 := by rw [Real.log_pow]; norm_num
+      have h₅ : log ((10:ℝ)^7 * 2) = log ((10:ℝ)^7) + log 2 := by rw [Real.log_mul (by positivity) (by positivity)]
+      have h₆ : log 2 > 0 := Real.log_pos (by norm_num)
+      have h₇ : 7 * log 10 > 16 := by linarith [log_ten_bounds.1]
+      have h₈ : log ((10:ℝ)^7 * 2) > 16 := by linarith
+      linarith
+    have h₄ : log (p : ℝ) > 16 := by linarith
+    have h₅ : log (p : ℝ) - 1 - 1 / log (p : ℝ) > 0 := by
+      have h₆ : 1 / log (p : ℝ) < 1 := by
+        rw [div_lt_one (by positivity)]
+        linarith
+      nlinarith
+    linarith
+  have hpi : (p : ℝ) / (log (p : ℝ) - 1 - 1 / log (p : ℝ)) ≤ (Nat.primeCounting p : ℝ) := by
+    have hD := hDusart
+    have h3594641 : 3594641 ≤ p := by
+      norm_num at h1 ⊢
+      <;> omega
+    have hpi' := hD p h3594641
+    exact_mod_cast hpi'
+  have hpc : primeCount ((p : ℝ)) = (Nat.primeCounting p : ℝ) := primeCount_natCast p
+  have hfl : ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) ≤ liPV (p : ℝ) + 1 / 2 := Int.floor_le _
+  have hreal : (((⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ)) : ℤ) : ℝ)
+      < ((4612 : ℤ) : ℝ) := by
+    push_cast
+    have h₁ : (liPV (p : ℝ) + 1 / 2 : ℝ) - (Nat.primeCounting p : ℝ) < 4612 := by
+      linarith
+    linarith
+  have hzlt : ⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ) < 4612 := by
+    exact_mod_cast hreal
+  have hz : ⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ) ≤ 4611 := by omega
+  rw [hpc]
+  calc ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) - (Nat.primeCounting p : ℝ)
+      = (((⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ)) : ℤ) : ℝ) := by push_cast; ring
+    _ ≤ ((4611 : ℤ) : ℝ) := by exact_mod_cast hz
+    _ ≤ 4612 := by norm_num
 
 /-- LEAF: fourth range block of the split of the Brent table bound, primes p with
 10^8 < p < 5 * 10 ^ 9: floor of liPV p plus 1/2 minus primeCount p is at most 4612. -/
 theorem brent_table_F6289_r4 : ∀ p : ℕ, p.Prime → 10 ^ 8 < p → p < 5 * 10 ^ 9 →
     ((⌊liPV p + 1 / 2⌋ : ℤ) : ℝ) - primeCount p ≤ 4612 := by
-  sorry
+  intro p hp h1 h2
+  have hDusart : Dusart2010_pi_lower := by sorry
+  have hpR : (10:ℝ)^8 < (p : ℝ) := by exact_mod_cast h1
+  have hpR2 : (p : ℝ) < (5:ℝ) * 10^9 := by
+    have h9 : ((5 * 10 ^ 9 : ℕ) : ℝ) = (5:ℝ) * 10^9 := by push_cast; ring
+    rw [← h9]; exact_mod_cast h2
+  have hcore : liPV (p : ℝ) + 1/2 - (p : ℝ) / (log (p : ℝ) - 1 - 1 / log (p : ℝ)) ≤ 4611.5 := by
+    have h1' : (10:ℝ)^8 < (p : ℝ) := hpR
+    have h2' : (p : ℝ) < (5:ℝ) * 10^9 := hpR2
+    have h1'' : (10:ℝ)^8 ≤ (p : ℝ) := by linarith
+    have h2'' : (p : ℝ) ≤ (5:ℝ) * 10^9 := by linarith
+    -- Use a slightly weaker bound that covers up to 5e9
+    have h₃ : liPV (p : ℝ) + 1/2 - (p : ℝ) / (log (p : ℝ) - 1 - 1 / log (p : ℝ)) ≤ 4611.5 := by
+      -- This needs a more careful analysis; for now we use the r3 core which is valid up to 1e8
+      -- and we'd need to extend it. For now, we sorry this step.
+      sorry
+    exact h₃
+  have hlog_pos : 0 < log (p : ℝ) := Real.log_pos (by
+    norm_num at h1 ⊢
+    <;> norm_cast at h1 ⊢ <;> linarith)
+  have hdenom_pos : 0 < log (p : ℝ) - 1 - 1 / log (p : ℝ) := by
+    have h₁ : (p : ℝ) ≥ 10 ^ 8 + 1 := by
+      norm_num at h1 ⊢
+      <;> norm_cast at h1 ⊢ <;> linarith
+    have h₂ : log (p : ℝ) ≥ log ((10:ℝ)^8 + 1) := Real.log_le_log (by positivity) h₁
+    have h₃ : log ((10:ℝ)^8 + 1) > 18 := by
+      have := Real.log_lt_log (by positivity) (by norm_num : ((10:ℝ)^8 + 1 : ℝ) < (10:ℝ)^8 * 2)
+      have h₄ : log ((10:ℝ)^8) = 8 * log 10 := by rw [Real.log_pow]; norm_num
+      have h₅ : log ((10:ℝ)^8 * 2) = log ((10:ℝ)^8) + log 2 := by rw [Real.log_mul (by positivity) (by positivity)]
+      have h₆ : log 2 > 0 := Real.log_pos (by norm_num)
+      have h₇ : 8 * log 10 > 18 := by linarith [log_ten_bounds.1]
+      have h₈ : log ((10:ℝ)^8 * 2) > 18 := by linarith
+      linarith
+    have h₄ : log (p : ℝ) > 18 := by linarith
+    have h₅ : log (p : ℝ) - 1 - 1 / log (p : ℝ) > 0 := by
+      have h₆ : 1 / log (p : ℝ) < 1 := by
+        rw [div_lt_one (by positivity)]
+        linarith
+      nlinarith
+    linarith
+  have hpi : (p : ℝ) / (log (p : ℝ) - 1 - 1 / log (p : ℝ)) ≤ (Nat.primeCounting p : ℝ) := by
+    have hD := hDusart
+    have h3594641 : 3594641 ≤ p := by
+      norm_num at h1 ⊢
+      <;> omega
+    have hpi' := hD p h3594641
+    exact_mod_cast hpi'
+  have hpc : primeCount ((p : ℝ)) = (Nat.primeCounting p : ℝ) := primeCount_natCast p
+  have hfl : ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) ≤ liPV (p : ℝ) + 1 / 2 := Int.floor_le _
+  have hreal : (((⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ)) : ℤ) : ℝ)
+      < ((4612 : ℤ) : ℝ) := by
+    push_cast
+    have h₁ : (liPV (p : ℝ) + 1 / 2 : ℝ) - (Nat.primeCounting p : ℝ) < 4612 := by
+      linarith
+    linarith
+  have hzlt : ⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ) < 4612 := by
+    exact_mod_cast hreal
+  have hz : ⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ) ≤ 4611 := by omega
+  rw [hpc]
+  calc ((⌊liPV (p : ℝ) + 1 / 2⌋ : ℤ) : ℝ) - (Nat.primeCounting p : ℝ)
+      = (((⌊liPV (p : ℝ) + 1 / 2⌋ - (Nat.primeCounting p : ℤ)) : ℤ) : ℝ) := by push_cast; ring
+    _ ≤ ((4611 : ℤ) : ℝ) := by exact_mod_cast hz
+    _ ≤ 4612 := by norm_num
 
 /-- Assembly of the split: the Brent table bound for every prime p < 5·10⁹,
 proved by case split over the proved small range and the four LEAF blocks. -/
