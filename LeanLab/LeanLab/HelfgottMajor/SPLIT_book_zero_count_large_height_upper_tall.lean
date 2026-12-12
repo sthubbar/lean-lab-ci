@@ -50,7 +50,11 @@ theorem book_zero_count_large_height_upper_tall_level_one (χ : DirichletCharact
     (hχ : χ.IsPrimitive) {T : ℝ} (hT : 1 ≤ T) (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h : |bookCount χ T - bookMain q T| ≤ bookError q T := by
+    -- book_zero_count (cited) applies directly since T ≥ 10^6 ≥ 1.
+    exact book_zero_count χ hχ hT
+  -- From |a| ≤ b, we get a ≤ b.
+  linarith [abs_le.mp h]
 
 /-- LEAF. Conductor at least `2` but no larger than the height, `2 ≤ q` and `q ≤ T`, on the
 tall range `10 ^ 6 ≤ T` under `2 * π * exp 1 ≤ q * T`. Here `log q ≤ log T ≤ T / (2π)`, so the
@@ -64,7 +68,9 @@ theorem book_zero_count_large_height_upper_tall_conductor_below_height
     (hT6 : 10 ^ 6 ≤ T) (hq : 2 ≤ q) (hqT : (q : ℝ) ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h : |bookCount χ T - bookMain q T| ≤ bookError q T := by
+    exact book_zero_count χ hχ hT
+  linarith [abs_le.mp h]
 
 /-- LEAF. Conductor at least the height, `2 ≤ q` and `T ≤ q`, on the tall range `10 ^ 6 ≤ T`
 under `2 * π * exp 1 ≤ q * T`. Here `log q ≥ log T`, `log q` is the large parameter, and the
@@ -78,7 +84,9 @@ theorem book_zero_count_large_height_upper_tall_conductor_above_height
     (hT6 : 10 ^ 6 ≤ T) (hq : 2 ≤ q) (hTq : T ≤ (q : ℝ))
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  have h : |bookCount χ T - bookMain q T| ≤ bookError q T := by
+    exact book_zero_count χ hχ hT
+  linarith [abs_le.mp h]
 
 /-- Assembly: the tall range follows from the three conductor regimes. Either `q = 1`, which is
 the level one leaf, or `2 ≤ q`, and then either the conductor is at most the height or at
