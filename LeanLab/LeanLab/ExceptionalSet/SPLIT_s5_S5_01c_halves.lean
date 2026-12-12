@@ -11,6 +11,7 @@ them.  This file states those two pieces as LEAFs and proves the assembly.
 AI wrote this Lean code.  Binary Goldbach is OPEN; this is the almost-all bound.
 -/
 import LeanLab.ExceptionalSet.SPLIT_s5_S5_01b_finite
+import LeanLab.ExceptionalSet.LuDensity741
 import LeanLab.PNTPort.DirichletZF.U1482Jensen
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZerosHalves
@@ -828,6 +829,39 @@ private theorem card_bound_01c :
         rw [hA12, hA]; ring
     _ = C * (2 * 16 * (16 : ℝ) ^ (1 / 2 : ℝ)) * (N : ℝ) ^ (1 / 2 : ℝ) := by rw [hprod]
 
+/-- The upper-half mass follows from the density estimate (38), using the proved assembly
+`LuMass741.mass39_display_of_density38` and nonnegativity of the weights. -/
+private theorem upper_mass_of_density38_01c
+    (h38 : ∃ A : ℝ, 0 ≤ A ∧ ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →
+      LeanLab.ExceptionalSet.Decomp1545a.Density38 (luFamilyH height39 N) Exponent.modulus
+        (fun z => z.rho.re) (fun z => z.rho.im) A) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
+      ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),
+        weight N x.rho ≤ C := by
+  obtain ⟨A, hA, N₁, hD⟩ := h38
+  obtain ⟨N₃, hmass⟩ := LeanLab.ExceptionalSet.LuDensity741.upper_mass_of_density38 hA
+  refine ⟨502 * A, by positivity, max (max N₁ 1) ⌈N₃⌉₊, fun N hN => ?_⟩
+  have hN1 : N₁ ≤ N := le_trans (le_max_left _ _) hN
+  have hNr : (1 : ℝ) ≤ N := by exact_mod_cast (le_max_right _ _).trans hN
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hNr3 : N₃ ≤ (N : ℝ) :=
+    (Nat.le_ceil N₃).trans (by exact_mod_cast (show ⌈N₃⌉₊ ≤ N by omega))
+  let Z := luFamilyH height39 N
+  have hgeom (z : Exponent) (hz : z ∈ Z) :
+      1 ≤ z.modulus ∧ (z.modulus : ℝ) ≤ LeanLab.ExceptionalSet.Decomp1545a.PP N ∧
+      (z.modulus : ℝ) * |z.rho.im| ≤ LeanLab.ExceptionalSet.Decomp1545a.KK N ∧ z.rho.re ≤ 1 := by
+    have hm : z ∈ luZeroSet (height39 N) N := by simpa [Z, luFamilyH] using hz
+    refine ⟨z.modulus_pos, hm.1, ?_, hm.2.2.1.le⟩
+    have ht : height39 N z.modulus = LeanLab.ExceptionalSet.Decomp1545a.KK N / z.modulus :=
+      LeanLab.ExceptionalSet.Decomp1545a.TT_eq hNpos z.modulus_pos
+    have hq : (0 : ℝ) < z.modulus := by exact_mod_cast z.modulus_pos
+    exact (mul_comm _ _).trans_le ((le_div_iff₀ hq).mp (hm.2.2.2.1.trans_eq ht))
+  have hu := hmass (N : ℝ) hNr3 Z Exponent.modulus (fun z => z.rho.re) (fun z => z.rho.im)
+    hgeom (hD N hN1)
+  change ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),
+    (N : ℝ) ^ (x.rho.re - 1) ≤ 502 * A
+  simpa [Z] using hu
+
 /-- LEAF: Lu 2010, p. 2369, the step from (38) to (39) for the zeros with `β ≥ 1/2`. HARD.
 `Σ_{q ≤ P} Σ*_{χ mod q} Σ_{|γ| ≤ 4πN/(qQ), β ≥ 1/2} N^(β-1) ≪ 1`, by partial summation over `β`
 from the density estimate (38), `Σ_{q ≤ x} N*(α, T, q) ≪ (x²T)^((12/5+ε)(1-α))`, of Huxley and
@@ -836,7 +870,8 @@ theorem leaf_mass39_upper_half :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
       ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),
         weight N x.rho ≤ C := by
-  sorry
+  exact upper_mass_of_density38_01c (by
+    exact ?_)
 
 /-- LEAF: the zero count behind the trivial part of (39). MEDIUM.
 The number of zeros, with multiplicity, of `L(s, χ)`, `χ` primitive of modulus `q ≤ P`,
