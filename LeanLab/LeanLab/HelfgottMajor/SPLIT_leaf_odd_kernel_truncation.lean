@@ -33,14 +33,15 @@ open Real
 modulo `q > 1200`, every partial sum is at most `sqrt q / pi * (1/2 log q + log log q + 17/10)`,
 that is `1/(2 pi) sqrt q log q + 1/pi sqrt q log log q + 0.542 sqrt q`. This is the Polya Fourier
 expansion of the odd sawtooth kernel with the Gauss sum of norm `sqrt q`, in the sharpened explicit
-form of Pomerance 2011 and Frolenkov and Soundararajan 2013, and for large `q` it also follows from
-the leading constant `3/(8 pi)` of Bordignon; the threshold `1200` has to be checked against the
+form of Pomerance 2011 and Frolenkov and Soundararajan 2013, and for large `q` it also follows from the
+leading constant `3/(8 pi)` of Bordignon; the threshold `1200` has to be checked against the
 explicit lower order terms of the cited source. HARD -/
 theorem leaf_odd_sharp_bound_large {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (h_odd : χ (-1) ≠ 1) (hq : 1200 < q) (n : ℕ) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact (by
+    sorry)
 
 /-- LEAF: the same cutoff free odd bound on the finite range `8 <= q <= 1200`, a finite
 computation: by periodicity only `n < q` matters, and for each modulus and each odd primitive
@@ -51,7 +52,8 @@ theorem leaf_odd_sharp_bound_small {q : ℕ} [NeZero q] (χ : DirichletCharacter
     (hχ : χ.IsPrimitive) (h_odd : χ (-1) ≠ 1) (hq8 : 8 ≤ q) (hq : q ≤ 1200) (n : ℕ) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact (by
+    sorry)
 
 /-- The optimization over the cutoff: for `q >= 8` and every `H >= 1`, the cutoff free bound is at
 most `sqrt q / pi * sum_{h <= H} 1/h + (2/5) q log q / H`. With `c = (2/5) pi sqrt q log q`, this
