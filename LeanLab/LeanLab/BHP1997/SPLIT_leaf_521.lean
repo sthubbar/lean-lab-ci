@@ -13,8 +13,6 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp514a
 import LeanLab.BHP1997.Route512MajorMoment
-import LeanLab.BHP1997.SPLIT_leaf_521_mvt
-import LeanLab.BHP1997.Fable1129DirichletMvtWeak
 
 namespace LeanLab.BHP1997.SPLITLeaf521
 open Classical Complex DecompC165b LowerShortC165
@@ -23,14 +21,12 @@ open scoped BigOperators
 /-- LEAF: the mean value theorem for Dirichlet polynomials used for `G` in display 5.21.
 CITED-LEFT: Montgomery and Vaughan 1974, Hilbert's inequality, J. London Math. Soc. 8,
 Corollary 3: `∫_0^T |Σ a_n n^(-it)|^2 dt = Σ |a_n|^2 (T + O(n))`; here on `[-T, T]` as an
-upper bound with an absolute constant `C`. Since burst-20261122 unit P1122-0103 it is proved, with
-`C = 6π`, in SPLIT_leaf_521_mvt from the one cited leaf `mv_hilbert_inequality`, Montgomery and
-Vaughan 1974 Theorem 1, as in their proof of Corollary 3. -/
+upper bound with an absolute constant `C`. Not in the lab. -/
 theorem leaf521_dirichlet_mvt :
     ∃ C : ℝ, ∀ (S : Finset ℕ) (a : ℕ → ℂ) (T : ℝ), 0 ≤ T → (∀ n ∈ S, 1 ≤ n) →
       ∫ t in (-T)..T, ‖∑ n ∈ S, a n * (n : ℂ) ^ (-((t : ℂ) * I))‖ ^ 2 ≤
-        ∑ n ∈ S, (2 * T + C * n) * ‖a n‖ ^ 2 :=
-  LeanLab.BHP1997.SPLITLeaf521MVT.leaf521_dirichlet_mvt_of_leaves
+        ∑ n ∈ S, (2 * T + C * n) * ‖a n‖ ^ 2 := by
+  sorry
 
 /-- P0069 page 3 condition ii with page 7 display 2.5, the divisor moment over J: the
 squares of b0 on J sum to `O(Y L^c)`. PROVED from `lowerShortWeight_divisor_bound` and
@@ -87,9 +83,9 @@ theorem lowerG_mean_square (ω : ℝ → ℝ) {ε : ℝ} (hε : 0 < ε) :
           (lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) /
             (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
         C * x ^ (11 / 20 + ε) * Real.log x ^ c := by
-  obtain ⟨K, hK0, hK⟩ := LeanLab.BHP1997.Fable1129DirichletMvtWeak.dirichlet_mvt_weak
+  obtain ⟨K, hK⟩ := leaf521_dirichlet_mvt
   obtain ⟨c, C1, hC1⟩ := lowerShortWeight_sq_sum ω hε
-  refine ⟨c, max (max C1 1) ((2 * K) * C1), fun x hx q χ T hT0 hTY => ?_⟩
+  refine ⟨c, max (max C1 1) ((2 + |K|) * C1), fun x hx q χ T hT0 hTY => ?_⟩
   have hx1 : 1 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
   have hxC : C1 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
   set Y : ℝ := x ^ (11 / 20 + ε) with hY
@@ -126,8 +122,8 @@ theorem lowerG_mean_square (ω : ℝ → ℝ) {ε : ℝ} (hε : 0 < ε) :
     rw [hrw t]
   rw [hint]
   have hmv := hK (rightInterval ε x) a T hT0 (fun m hm => (hJ m hm).2)
-  have hterm : ∀ m ∈ rightInterval ε x, (T + m) * ‖a m‖ ^ 2 ≤
-      2 * (lowerShortWeight ω ε x m) ^ 2 := by
+  have hterm : ∀ m ∈ rightInterval ε x, (2 * T + K * m) * ‖a m‖ ^ 2 ≤
+      (2 + |K|) * (lowerShortWeight ω ε x m) ^ 2 := by
     intro m hm
     obtain ⟨hYm, hm1⟩ := hJ m hm
     have hmpos : (0 : ℝ) < m := by exact_mod_cast hm1
@@ -149,25 +145,27 @@ theorem lowerG_mean_square (ω : ℝ → ℝ) {ε : ℝ} (hε : 0 < ε) :
         have h0 := norm_nonneg (χ (m : ZMod q))
         nlinarith
       nlinarith [sq_nonneg (|lowerShortWeight ω ε x m|)]
-    have hlin : T + m ≤ 2 * m := by linarith
+    have hlin : 2 * T + K * m ≤ (2 + |K|) * m := by
+      have := le_abs_self K
+      nlinarith
     have ha0 : 0 ≤ ‖a m‖ ^ 2 := sq_nonneg _
-    calc (T + m) * ‖a m‖ ^ 2 ≤ (2 * m) * ‖a m‖ ^ 2 :=
+    calc (2 * T + K * m) * ‖a m‖ ^ 2 ≤ ((2 + |K|) * m) * ‖a m‖ ^ 2 :=
           mul_le_mul_of_nonneg_right hlin ha0
-      _ ≤ (2 * m) * ((lowerShortWeight ω ε x m) ^ 2 / m) :=
+      _ ≤ ((2 + |K|) * m) * ((lowerShortWeight ω ε x m) ^ 2 / m) :=
           mul_le_mul_of_nonneg_left hnorm (by positivity)
-      _ = 2 * (lowerShortWeight ω ε x m) ^ 2 := by field_simp
+      _ = (2 + |K|) * (lowerShortWeight ω ε x m) ^ 2 := by field_simp
   have hL : 0 ≤ Y * Real.log x ^ c :=
     mul_nonneg hY0 (Real.rpow_nonneg (Real.log_nonneg hx1) _)
-  calc _ ≤ K * ∑ m ∈ rightInterval ε x, (T + m) * ‖a m‖ ^ 2 := hmv
-    _ ≤ K * ∑ m ∈ rightInterval ε x, 2 * (lowerShortWeight ω ε x m) ^ 2 :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum hterm) hK0
-    _ = (2 * K) * ∑ m ∈ rightInterval ε x, (lowerShortWeight ω ε x m) ^ 2 := by
-        rw [← Finset.mul_sum]; ring
-    _ ≤ (2 * K) * (C1 * Y * Real.log x ^ c) :=
+  calc _ ≤ ∑ m ∈ rightInterval ε x, (2 * T + K * m) * ‖a m‖ ^ 2 := hmv
+    _ ≤ ∑ m ∈ rightInterval ε x, (2 + |K|) * (lowerShortWeight ω ε x m) ^ 2 :=
+        Finset.sum_le_sum hterm
+    _ = (2 + |K|) * ∑ m ∈ rightInterval ε x, (lowerShortWeight ω ε x m) ^ 2 := by
+        rw [Finset.mul_sum]
+    _ ≤ (2 + |K|) * (C1 * Y * Real.log x ^ c) :=
         mul_le_mul_of_nonneg_left (hC1 x hxC) (by positivity)
-    _ = ((2 * K) * C1) * (Y * Real.log x ^ c) := by ring
-    _ ≤ max (max C1 1) ((2 * K) * C1) * (Y * Real.log x ^ c) :=
+    _ = ((2 + |K|) * C1) * (Y * Real.log x ^ c) := by ring
+    _ ≤ max (max C1 1) ((2 + |K|) * C1) * (Y * Real.log x ^ c) :=
         mul_le_mul_of_nonneg_right (le_max_right _ _) hL
-    _ = max (max C1 1) ((2 * K) * C1) * Y * Real.log x ^ c := by ring
+    _ = max (max C1 1) ((2 + |K|) * C1) * Y * Real.log x ^ c := by ring
 
 end LeanLab.BHP1997.SPLITLeaf521
