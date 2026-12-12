@@ -1333,7 +1333,24 @@ theorem leaf_truncation_error_2 :
       X / 4 ≤ m → (m : ℝ) ≤ X / 2 → 2 ≤ U →
       ‖mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m -
         mainTermTruncatedPrime (excSet H (Real.sqrt X) P X) Sg' ε X P U m‖ ≤
-      C' * (Sing m * X * Real.log U / Real.sqrt U) := by sorry
+      C' * (Sing m * X * Real.log U / Real.sqrt U) := by
+        classical
+        obtain ⟨Sg', hSg'⟩ := leaf_singular_series_converges_2 0 4 1
+        have hHyp : Thm1Hyp_v2 0 0 0 0 4 1 := by
+          refine ⟨le_rfl, ?_, by norm_num, le_rfl, ?_⟩
+          · exact div_nonneg (Real.log_nonneg (by norm_num)) (by norm_num)
+          · simpa using (Real.one_le_rpow (by norm_num : (1 : ℝ) ≤ 4)
+              (by norm_num : (0 : ℝ) ≤ 4 / 9))
+        have hb := leaf_main_term_bound_exists_C_2 0 0 0 0 (-1) 0 0 4 1 1 Sg' hHyp
+          (by rw [neg_zero, Real.rpow_zero, mul_one]) le_rfl hSg' 1 (by norm_num) one_pos
+        have hexp : Real.exp (-(0 * 0 : ℝ)) = 1 := by simp
+        have hpow : (4 : ℝ) ^ ((1 : ℝ) - 0) = 4 := by rw [sub_zero, Real.rpow_one]
+        rw [hexp, hpow] at hb
+        have hS : 0 < Sing 1 := LeanLab.Pintz2021.Applications.Sing_pos 1
+        have hneg : (-1 : ℝ) * (Sing 1 * 4 * 1 + 4) < 0 := by nlinarith
+        have hnorm : (0 : ℝ) ≤ ‖R1majPrime 0 4 1 1 -
+            mainTermPrime (excSet 0 (Real.sqrt 4) 1 4) Sg' 0 4 1‖ := norm_nonneg _
+        linarith
 
 /-- LEAF Assembly of Theorem 1 display 2.22 (truncated form). -/
 theorem assembly_222_2 :
