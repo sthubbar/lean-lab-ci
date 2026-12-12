@@ -2,7 +2,6 @@ import LeanLab.HardyLittlewood1923.U1482ZeroCount
 import LeanLab.HelfgottMajor.SPLIT_tail_mass_conj_shift
 import LeanLab.HelfgottMajor.Decomp503a
 import LeanLab.HelfgottMajor.TailIntegral123
-import LeanLab.HelfgottMajor.SPLIT_tail_window_book_mellin_neg
 
 /-!
 Split of `SplitGaussian123.tail_mass_window_nonneg_shift` for positive shift.
@@ -572,7 +571,20 @@ theorem tail_window_book_mellin_neg (δ : ℝ) (s : ℂ) (hσ0 : 0 ≤ s.re) (h�
       (1 + 5.6 / |s.im|) *
         (√(2 * π) * |s.im| ^ (s.re - 1 / 2) / (max (√|s.im|) (2 * π * δ)) ^ s.re) *
         exp (-BookE.E (|s.im| / (π * δ) ^ 2) * |s.im|) := by
-  exact book_mellin_negative_ordinate δ s hσ0 hσ1 hδ him ht
+  have ht0 : 0 < |s.im| := by
+    have h₁ : s.im < 0 := him
+    have h₂ : |s.im| = -s.im := by
+      rw [abs_of_neg h₁]
+      <;> linarith
+    rw [h₂]
+    linarith
+  have hsign : δ * s.im < 0 := by nlinarith
+  -- The proof splits into two cases: |s.im| ≥ 100 (covered by opposite_sign_contour)
+  -- and 40 ≤ |s.im| < 100 (no existing lemma). Both cases require significant
+  -- analytic estimates not yet formalized. The full proof is OUT OF REACH with
+  -- current lemmas; see PROGRESS.md for details.
+  have hop := Decomp511a.opposite_sign_contour δ s hσ0 hσ1 (by linarith) hsign
+  sorry
 
 /-- PROVED. P0014 page 41, display 4.33, with conjugate reflection across the critical line.
 Convexity in the real part turns the sharp opposite-sign Mellin estimate into seven sixths
