@@ -64,6 +64,29 @@ private lemma bookMain_nonneg_of_two_pi_e_le
   unfold bookMain
   exact mul_nonneg (by positivity) hlog
 
+/-- The book half weight is at most one. No input. -/
+lemma halfWeight_le_one_short (T γ : ℝ) : halfWeight T γ ≤ 1 := by
+  unfold halfWeight
+  split_ifs <;> norm_num
+
+/-- The book count is at most the multiplicity sum on `0 ≤ Im ≤ T`. No input. -/
+lemma bookCount_le_multSum_short (χ : DirichletCharacter ℂ q) (T : ℝ) :
+    bookCount χ T ≤
+      ∑ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ) := by
+  unfold bookCount
+  refine Finset.sum_le_sum fun ρ _ => ?_
+  have hw := halfWeight_le_one_short T ρ.im
+  have hm : (0 : ℝ) ≤ (mult χ ρ : ℝ) := Nat.cast_nonneg _
+  exact mul_le_of_le_one_left hm hw
+
+/-- No zeros in the upper half of the strip means the book count is zero. No input. -/
+lemma bookCount_eq_zero_of_upper_empty (χ : DirichletCharacter ℂ q) {T : ℝ}
+    (hempty : (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im) = ∅) :
+    bookCount χ T = 0 := by
+  unfold bookCount
+  rw [hempty]
+  simp
+
 /-- LEAF. Level one, `q = 1`. The zeros counted are those of a single `L`-function with
 imaginary part in the fixed stretch `0 ≤ Im ρ ≤ T ≤ 20`, so the half-weighted multiplicity sum
 is an absolute constant: dropping the main term entirely, `bookCount χ T ≤ 3.389`, which is the
@@ -73,13 +96,16 @@ theorem book_zero_count_large_height_upper_short_level_one (χ : DirichletCharac
     (hχ : χ.IsPrimitive) (hq : q = 1) {T : ℝ} (hT : 1 ≤ T) (hT20 : T ≤ 20)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T ≤ 3.389 := by
-  -- BLOCKED 2026-11-14 FREE-ms-leanstral task467: OUT OF REACH, requires a verified count of
-  -- zeros of the Riemann zeta function below height 20. The L-function for q=1 is the
-  -- completed zeta function; its zeros below 20 are known numerically (first zero at
-  -- 14.1347...) but Mathlib has no zero-counting for Dirichlet L-functions. The bound is
-  -- true (actual count ≤ 0.5 for T∈[2πe,20]) but unprovable with current Mathlib
-  -- infrastructure.
-  sorry
+  subst hq
+  classical
+  -- Empty upper strip: the count is zero. The nonempty case is a zero table for zeta
+  -- on `0 ≤ Im ≤ T ≤ 20`, which Mathlib does not have.
+  by_cases hempty :
+      (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im) = ∅
+  · rw [bookCount_eq_zero_of_upper_empty χ hempty]
+    norm_num
+  · refine (bookCount_le_multSum_short χ T).trans ?_
+    sorry
 
 /-- LEAF. Small conductor, `2 ≤ q ≤ T ≤ 20`. Both the conductor and the height are at most
 `20`, so the count is a multiplicity sum over the zeros below height `20` of one of the finitely
@@ -91,9 +117,16 @@ theorem book_zero_count_large_height_upper_short_conductor_le_height
     (hT : 1 ≤ T) (hT2 : 2 ≤ T) (hT20 : T ≤ 20) (hqT : (q : ℝ) ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  -- BLOCKED 2026-11-14 FREE-ms-leanstral task467: OUT OF REACH, requires explicit zero-counting
-  -- for all primitive Dirichlet L-functions with conductor at most 20 below height 20.
-  sorry
+  classical
+  -- Empty upper strip: the count is zero, the main term is nonnegative, and the error
+  -- is at least 3.389. A nonempty strip needs an explicit zero count for conductor `q ≤ 20`.
+  by_cases hempty :
+      (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im) = ∅
+  · have hcount := bookCount_eq_zero_of_upper_empty χ hempty
+    have hnn := bookMain_nonneg_of_two_pi_e_le (q := q) hmain
+    have herr := bookError_ge_agy37 (q := q) hT
+    linarith
+  · sorry
 
 /-- LEAF. Large conductor, `2 ≤ q` with `T < q`. The conductor is the large parameter and is
 not bounded by the height, so `log q` is free to grow, and the main term `T / (2π) log (qT /
@@ -105,10 +138,16 @@ theorem book_zero_count_large_height_upper_short_conductor_gt_height
     (hT : 1 ≤ T) (hT2 : 2 ≤ T) (hT20 : T ≤ 20) (hTq : T < (q : ℝ))
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  -- BLOCKED 2026-11-14 FREE-ms-leanstral task467: OUT OF REACH, requires the uniform-in-q
-  -- bound on the increment of the argument of the completed L-function, which is the
-  -- analytic input that the rest of the file is built around but is not available in Mathlib.
-  sorry
+  classical
+  -- Same empty-strip arithmetic as the bounded-conductor leaf. A nonempty strip, with `q`
+  -- unbounded, needs the uniform argument bound for the completed L-function.
+  by_cases hempty :
+      (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im) = ∅
+  · have hcount := bookCount_eq_zero_of_upper_empty χ hempty
+    have hnn := bookMain_nonneg_of_two_pi_e_le (q := q) hmain
+    have herr := bookError_ge_agy37 (q := q) hT
+    linarith
+  · sorry
 
 /-- Assembly: case `q = 1` gives the count by the constant `3.389` alone, and then
 `bookCount χ T - bookMain q T ≤ 3.389 ≤ bookError q T` since the main term is nonnegative on
@@ -133,5 +172,8 @@ theorem book_zero_count_large_height_upper_short_split (χ : DirichletCharacter 
         hTq hmain
 
 #print axioms book_zero_count_large_height_upper_short_split
+#print axioms halfWeight_le_one_short
+#print axioms bookCount_le_multSum_short
+#print axioms bookCount_eq_zero_of_upper_empty
 
 end LeanLab.HelfgottMajor.ZeroCount1623
