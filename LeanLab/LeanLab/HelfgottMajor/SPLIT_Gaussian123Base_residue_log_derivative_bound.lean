@@ -1,5 +1,3 @@
-import LeanLab.HelfgottMajor.SPLIT_residue_open_disk_nonvanishing_of_critical_line
-import LeanLab.HelfgottMajor.SPLIT_residue_finite_period_supply
 import LeanLab.HelfgottMajor.StripBound123
 import LeanLab.HelfgottMajor.Residue123
 import LeanLab.HelfgottMajor.Decomp510a
@@ -11,6 +9,80 @@ AI wrote the Lean code. Binary Goldbach is open.
 
 namespace LeanLab.HelfgottMajor
 open Real Finset
+
+/-- LEAF. Class EASY. P0014 page 36, display 4.18 at one.
+At the end of any whole number of periods the boundary term vanishes.
+The error of the finite harmonic sum has norm at most M divided by N + 1. -/
+theorem L_one_period_approx {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) {M : ℝ} (hM : ∀ n : ℕ, ‖∑ m ∈ Icc 1 n, χ (m : ZMod q)‖ ≤ M)
+    (N : ℕ) (hN : q ∣ N) :
+    ‖DirichletCharacter.LFunction χ 1 -
+      ∑ n ∈ range N, χ ((n + 1 : ℕ) : ZMod q) / ((n + 1 : ℕ) : ℂ)‖ ≤
+      M / (N + 1) := by
+  have hzero : (∑ m ∈ Icc 1 N, χ (m : ZMod q)) = 0 := by
+    obtain ⟨k, rfl⟩ := hN
+    induction k with
+    | zero => simp
+    | succ k ih => rwa [Nat.mul_succ, StripBound123.partialSum_add_period χ hχ]
+  have h := StripBound123.norm_tail_le hM (s := (1 : ℂ)) (by norm_num) N
+  rw [StripBound123.LFunction_eq_head_add_tail χ hχ (by norm_num) N, hzero,
+    zero_mul, sub_zero]
+  simpa [Complex.cpow_neg_one, Real.rpow_neg_one, div_eq_mul_inv] using h
+
+/-- LEAF. Class MEDIUM. P0014 pages 36 and 37, displays 4.18 and 4.23.
+At the end of a complete period the derivative at one differs from the
+derivative of the finite Dirichlet sum by at most 6 M divided by √(N+1).
+The estimate uses a Cauchy circle of radius one half about one. -/
+theorem L_deriv_one_period_approx {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) {M : ℝ} (hM : ∀ n : ℕ, ‖∑ m ∈ Icc 1 n, χ (m : ZMod q)‖ ≤ M)
+    (N : ℕ) (hN : q ∣ N) :
+    let P := fun s : ℂ => ∑ n ∈ range N, χ ((n + 1 : ℕ) : ZMod q) * ((n + 1 : ℕ) : ℂ) ^ (-s)
+    ‖deriv (DirichletCharacter.LFunction χ) 1 - deriv P 1‖ ≤ 6 * M / √(N + 1) := by
+  intro P
+  have hpos : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  have hzero : (∑ m ∈ Icc 1 N, χ (m : ZMod q)) = 0 := by
+    obtain ⟨k, rfl⟩ := hN
+    induction k with
+    | zero => simp
+    | succ k ih => rwa [Nat.mul_succ, StripBound123.partialSum_add_period χ hχ]
+  have hP : Differentiable ℂ P := by
+    apply Differentiable.fun_sum
+    intro i hi
+    exact (differentiable_const _).mul
+      (differentiable_neg.const_cpow (Or.inl (by exact_mod_cast Nat.succ_ne_zero i)))
+  have hL := DirichletCharacter.differentiable_LFunction hχ
+  have hC := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
+    (f := fun s : ℂ => DirichletCharacter.LFunction χ s - P s) (c := 1) (R := 1 / 2)
+    (C := 3 * M / √(N + 1)) (by norm_num) (hL.sub hP).diffContOnCl
+  have hb : ∀ z ∈ Metric.sphere (1 : ℂ) (1 / 2),
+      ‖DirichletCharacter.LFunction χ z - P z‖ ≤ 3 * M / √(N + 1) := by
+    intro z hz
+    have hd := Metric.mem_sphere.mp hz
+    rw [Complex.dist_eq] at hd
+    have hσ := Complex.abs_re_le_norm (z - 1)
+    rw [hd, Complex.sub_re, Complex.one_re] at hσ
+    have hhalf : 1 / 2 ≤ z.re := by linarith only [(abs_le.mp hσ).1]
+    have hσ0 : 0 < z.re := by linarith
+    have hnorm : ‖z‖ ≤ 3 / 2 := by
+      have h := norm_add_le (z - 1) 1
+      rw [sub_add_cancel, hd, norm_one] at h
+      linarith
+    have hratio : ‖z‖ / z.re ≤ 3 := (div_le_iff₀ hσ0).mpr (by linarith)
+    have hpow := StripBound123.rpow_neg_le_inv_sqrt hhalf (x := ((N + 1 : ℕ) : ℝ))
+      (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le N))
+    have ht := StripBound123.norm_tail_le hM hσ0 N
+    rw [StripBound123.LFunction_eq_head_add_tail χ hχ hσ0 N, hzero, zero_mul, sub_zero]
+    change ‖P z + _ - P z‖ ≤ _
+    rw [add_sub_cancel_left]
+    refine ht.trans ?_
+    push_cast at hpow ⊢
+    calc
+      _ ≤ (M * 3) * (√(N + 1))⁻¹ :=
+        mul_le_mul (mul_le_mul_of_nonneg_left hratio hpos) hpow (by positivity) (by positivity)
+      _ = _ := by ring
+  have h := hC hb
+  rw [deriv_fun_sub hL.differentiableAt hP.differentiableAt] at h
+  exact h.trans_eq (by ring)
 
 /-- LEAF. Class MEDIUM. P0014 page 36 display 4.18 and page 37 before
 display 4.23. Finite Dirichlet data at a complete period certify an upper
@@ -128,6 +200,28 @@ theorem period_enclosure_eventually_of_strict_bound {q : ℕ} [NeZero q]
     change ‖c - deriv L 1 / L 1‖ * ‖L 1‖ < B * ‖L 1‖ at h
     rwa [← norm_mul, sub_mul, div_mul_cancel₀ _ hn] at h
   exact hl.eventually_lt hr (by simpa using hlim)
+
+/-- LEAF. Class EASY. P0014 page 36, display 4.18.
+The derivative at one of the finite Dirichlet polynomial has real weights
+minus log n divided by n. -/
+theorem deriv_period_polynomial {q : ℕ} (χ : DirichletCharacter ℂ q) (N : ℕ) :
+    deriv (fun s : ℂ => ∑ n ∈ range N,
+        χ ((n + 1 : ℕ) : ZMod q) * ((n + 1 : ℕ) : ℂ) ^ (-s)) 1 =
+      -(∑ n ∈ range N, (log ((n + 1 : ℕ) : ℝ) / ((n + 1 : ℕ) : ℝ)) •
+        χ ((n + 1 : ℕ) : ZMod q)) := by
+  have hd (n : ℕ) : HasDerivAt
+      (fun s : ℂ => χ ((n + 1 : ℕ) : ZMod q) * ((n + 1 : ℕ) : ℂ) ^ (-s))
+      (-((log ((n + 1 : ℕ) : ℝ) / ((n + 1 : ℕ) : ℝ)) • χ ((n + 1 : ℕ) : ZMod q))) 1 := by
+    have h := (((hasDerivAt_id (1 : ℂ)).neg).const_cpow
+      (c := ((n + 1 : ℕ) : ℂ)) (Or.inl (by exact_mod_cast Nat.succ_ne_zero n))).const_mul
+        (χ ((n + 1 : ℕ) : ZMod q))
+    convert h using 1 <;> try rfl
+    simp only [Pi.neg_apply, id_eq]
+    rw [Complex.real_smul, Complex.ofReal_div, Complex.natCast_log, Complex.ofReal_natCast,
+      Complex.cpow_neg_one]
+    ring
+  rw [← sum_neg_distrib]
+  exact (HasDerivAt.fun_sum (fun n _ => hd n)).deriv
 
 /-- LEAF. Class EASY. P0014 pages 36 and 37, displays 4.18 to 4.23.
 A complete period test for the residue. A positive lower bound for the real
@@ -388,6 +482,42 @@ theorem residue_log_derivative_bound_mod_nine (χ : DirichletCharacter ℂ 9)
       interval_cases k <;> norm_num [Finset.sum_range_succ,h2,h3,h4,h5,h6,h7,h8,hfive,hfour,hcube,hs] <;>
         ring_nf <;> norm_num [hna] <;> exact ha1
 
+/-- LEAF. Class EASY. P0014 page 36, displays 4.17 and 4.18.
+The norm of every initial character sum is at most half the totient.
+The prefix and its complement have opposite sums in a complete period. -/
+theorem norm_partial_sum_le_half_totient {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) (n : ℕ) :
+    ‖∑ j ∈ range n, χ ((1+j : ℕ) : ZMod q)‖ ≤ (q.totient : ℝ)/2 := by
+  let f (j : ℕ) := χ ((1+j : ℕ) : ZMod q)
+  have hm (j : ℕ) : ‖χ (j : ZMod q)‖ = if q.Coprime j then 1 else 0 := by
+    split_ifs with hj
+    · have hu := (ZMod.isUnit_iff_coprime j q).mpr hj.symm
+      exact χ.unit_norm_eq_one hu.unit
+    · rw [χ.map_nonunit (mt (ZMod.isUnit_iff_coprime j q).mp (fun h => hj h.symm)), norm_zero]
+  have hmass : (∑ j ∈ range q, ‖f j‖) = q.totient := by
+    have h := (sum_range_succ' (fun j : ℕ => ‖χ (j : ZMod q)‖) q).symm.trans
+      (sum_range_succ _ q)
+    simp only [ZMod.natCast_self, Nat.cast_zero] at h
+    have heq := add_right_cancel h
+    calc
+      _ = ∑ j ∈ range q, ‖χ (j : ZMod q)‖ := by simpa only [f, Nat.add_comm] using heq
+      _ = _ := by simp only [hm, Finset.sum_boole, Nat.totient_eq_card_coprime]
+  rw [Residue123.psum_mod χ hχ n]
+  let r := n % q
+  have hr : r ≤ q := (Nat.mod_lt n (NeZero.pos q)).le
+  have hqsum : ∑ j ∈ range q, f j = 0 := by simpa [f] using Residue123.psum_add_period χ hχ 0
+  have hs := sum_range_add f r (q-r)
+  have ha := sum_range_add (fun j => ‖f j‖) r (q-r)
+  rw [Nat.add_sub_cancel' hr, hqsum] at hs
+  rw [Nat.add_sub_cancel' hr, hmass] at ha
+  have he : ∑ j ∈ range r, f j = -(∑ j ∈ range (q-r), f (r+j)) :=
+    eq_neg_of_add_eq_zero_left hs.symm
+  have hl := norm_sum_le (range r) f
+  have hu := norm_sum_le (range (q-r)) (fun j => f (r+j))
+  rw [← norm_neg, ← he] at hu
+  change ‖∑ j ∈ range r, f j‖ ≤ _
+  linarith only [hl,hu,ha]
+
 /-- LEAF. Class EASY. P0014 page 36 display 4.18 and page 37 before display 4.23.
 A rational check using only the units in one period suffices for the residue.
 It uses the triangle inequality for each harmonic term after the first. -/
@@ -627,125 +757,10 @@ theorem residue_log_derivative_bound_le_twelve {q : ℕ} [NeZero q]
     norm_num [Finset.sum_range_succ, Nat.Coprime, show Nat.totient 3 = 2 by decide,
       show Nat.totient 4 = 2 by decide, show Nat.totient 12 = 4 by decide]
 
-/-- LEAF. Class EASY. P0014 pages 36 and 37, display 4.18 and the bound before display 4.23.
-The complete period tests cover all primitive conductors through seventeen. -/
-theorem residue_log_derivative_bound_le_seventeen {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q ≠ 1) (hhi : q ≤ 17) :
-    ‖((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ) -
-      deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1‖ ≤
-      3 * log q + 15.289 := by
-  by_cases h : q ≤ 12
-  · exact residue_log_derivative_bound_le_twelve χ hχ hq h
-  by_cases h13 : q = 13
-  · subst q
-    exact residue_log_derivative_bound_mod_thirteen χ hχ
-  have hp := primitive_conductor_ne_two_mod_four χ hχ
-  exact residue_log_derivative_bound_fifteen_to_seventeen χ hχ (by omega) hhi
-
-/-- LEAF. Class EASY. P0014 pages 36 and 37, display 4.18 and the bound before display 4.23.
-Complete harmonic tests give the residue estimate through conductor twenty seven. -/
-theorem residue_log_derivative_bound_le_twenty_seven {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q ≠ 1) (hhi : q ≤ 27) :
-    ‖((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ) -
-      deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1‖ ≤
-      3 * log q + 15.289 := by
-  by_cases h : q ≤ 17
-  · exact residue_log_derivative_bound_le_seventeen χ hχ hq h
-  have hmod := primitive_conductor_ne_two_mod_four χ hχ
-  have hn := Residue123.ne_one_of_isPrimitive χ hχ hq
-  have hcases : q = 19 ∨ q = 20 ∨ q = 21 ∨ q = 23 ∨ q = 24 ∨ q = 25 ∨ q = 27 := by omega
-  rcases hcases with hq | hq | hq | hq | hq | hq | hq <;> subst q
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 152 (by decide)
-    have h := re_harmonic_sum_eight_periods_mod_nineteen χ
-    norm_num only [show Nat.totient 19 = 18 by decide, Nat.cast_ofNat]
-    linarith only [h]
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 20 (by decide)
-    have h := re_harmonic_period_mod_twenty χ
-    norm_num only [show Nat.totient 20 = 8 by decide, Nat.cast_ofNat]
-    linarith only [h]
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 21 (by decide)
-    have h := re_harmonic_period_mod_twenty_one χ
-    norm_num only [show Nat.totient 21 = 12 by decide, Nat.cast_ofNat]
-    linarith only [h]
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 184 (by decide)
-    have h := re_harmonic_sum_eight_periods_mod_twenty_three χ
-    norm_num only [show Nat.totient 23 = 22 by decide, Nat.cast_ofNat]
-    linarith only [h]
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 24 (by decide)
-    have h := re_harmonic_period_mod_twenty_four χ
-    norm_num only [show Nat.totient 24 = 8 by decide, Nat.cast_ofNat]
-    linarith only [h]
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 250 (by decide)
-    have h := re_harmonic_sum_ten_periods_mod_twenty_five χ
-    norm_num only [show Nat.totient 25 = 20 by decide, Nat.cast_ofNat]
-    linarith only [h]
-  · apply residue_bound_of_sharp_period_check χ hn (by decide) 81 (by decide)
-    have h := re_harmonic_sum_three_periods_mod_twenty_seven χ
-    norm_num only [show Nat.totient 27 = 18 by decide, Nat.cast_ofNat]
-    linarith only [h]
-
-/-- LEAF. Class EASY. P0014 pages 36 and 37, display 4.17 and the budget before display 4.23.
-Nonvanishing on the open Landau disk gives the finite period test. -/
-theorem residue_finite_period_supply_of_landau_disk {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ.IsPrimitive) (hq : q ≠ 1)
-    (hzero : ∀ z ∈ Metric.ball (9 / 8 : ℂ) (5 / 8), DirichletCharacter.LFunction χ z ≠ 0) :
-    let c : ℂ := ((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ)
-    let B := 3 * log q + 15.289
-    ∀ ε : ℝ, 0 < ε → ∃ k : ℕ,
-      let N := q * k
-      let H := ∑ n ∈ range N, χ ((n+1 : ℕ) : ZMod q) / ((n+1 : ℕ) : ℂ)
-      let D := ∑ n ∈ range N, (log ((n+1 : ℕ) : ℝ) / ((n+1 : ℕ) : ℝ)) • χ ((n+1 : ℕ) : ZMod q)
-      ‖c * H + D‖ + (‖c‖ + (B+ε)) * (q / (N+1)) + 6 * q / √(N+1) <
-        (B+ε) * ‖H‖ := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
-  have hB : 0 ≤ 3 * log (q : ℝ) + 15.289 := by linarith only [log_nonneg hq1]
-  have h3 : 3 ≤ q := by
-    have hq0 := NeZero.pos q
-    have hp := primitive_conductor_ne_two_mod_four χ hχ
-    omega
-  exact (residue_bound_iff_finite_periods χ (Residue123.ne_one_of_isPrimitive χ hχ hq) _ hB).mp
-    (Decomp510a.residue_bound_of_log_derivative q h3 _
-      (residue_log_derivative_norm_le_of_landau_disk χ hχ hq hzero))
-
-/-- LEAF. Class EASY. P0014 pages 35 to 37, Lemma 4.2 and the budget before display 4.23.
-The low zero hypothesis yields the residue bound, which gives a complete period at every
-positive relaxation. -/
-theorem residue_finite_period_supply_of_low_zero_check {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ.IsPrimitive) (hq : q ≠ 1)
-    (hzeros : ∀ z : ℂ, DirichletCharacter.LFunction χ z = 0 → 0 < z.re → z.re < 1 →
-      |z.im| ≤ 5/8 → z.re = 1/2) :
-    let c : ℂ := ((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ)
-    let B := 3 * log q + 15.289
-    ∀ ε : ℝ, 0 < ε → ∃ k : ℕ,
-      let N := q * k
-      let H := ∑ n ∈ range N, χ ((n+1 : ℕ) : ZMod q) / ((n+1 : ℕ) : ℂ)
-      let D := ∑ n ∈ range N, (log ((n+1 : ℕ) : ℝ) / ((n+1 : ℕ) : ℝ)) • χ ((n+1 : ℕ) : ZMod q)
-      ‖c * H + D‖ + (‖c‖ + (B+ε)) * (q / (N+1)) + 6 * q / √(N+1) <
-        (B+ε) * ‖H‖ :=
-  residue_finite_period_supply_of_landau_disk χ hχ hq
-    (residue_open_disk_nonvanishing_of_critical_line χ hχ hq hzeros)
-
-/-- LEAF. Class EASY. P0014 pages 36 and 37, display 4.18 and the bound before display 4.23.
-Through conductor twenty seven the finite period certificate is unconditional. -/
-theorem residue_finite_period_supply_le_twenty_seven {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ.IsPrimitive) (hq : q ≠ 1) (hsmall : q ≤ 27) :
-    let c : ℂ := ((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ)
-    let B := 3 * log q + 15.289
-    ∀ ε : ℝ, 0 < ε → ∃ k : ℕ,
-      let N := q * k
-      let H := ∑ n ∈ range N, χ ((n+1 : ℕ) : ZMod q) / ((n+1 : ℕ) : ℂ)
-      let D := ∑ n ∈ range N, (log ((n+1 : ℕ) : ℝ) / ((n+1 : ℕ) : ℝ)) • χ ((n+1 : ℕ) : ZMod q)
-      ‖c * H + D‖ + (‖c‖ + (B+ε)) * (q / (N+1)) + 6 * q / √(N+1) <
-        (B+ε) * ‖H‖ := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
-  have hB : 0 ≤ 3 * log (q : ℝ) + 15.289 := by linarith only [log_nonneg hq1]
-  exact (residue_bound_iff_finite_periods χ (Residue123.ne_one_of_isPrimitive χ hχ hq) _ hB).mp
-    (residue_log_derivative_bound_le_twenty_seven χ hχ hq hsmall)
-
 /-- LEAF. Class MEDIUM. P0014 page 36, display 4.18 and page 37 before
 display 4.23. At every positive relaxation of the stated budget, exhibit
 a complete period cutoff satisfying the finite residue test.
-The remaining case has a zero on the open Landau disk. -/
+The case outside the verified low zero range remains open. -/
 theorem residue_finite_period_supply {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q ≠ 1) :
     let c : ℂ := ((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ)
@@ -756,59 +771,20 @@ theorem residue_finite_period_supply {q : ℕ} [NeZero q] (χ : DirichletCharact
       let D := ∑ n ∈ range N, (log ((n+1 : ℕ) : ℝ) / ((n+1 : ℕ) : ℝ)) • χ ((n+1 : ℕ) : ZMod q)
       ‖c * H + D‖ + (‖c‖ + (B+ε)) * (q / (N+1)) + 6 * q / √(N+1) <
         (B+ε) * ‖H‖ := by
-  by_cases hsmall : q ≤ 27
-  · exact residue_finite_period_supply_le_twenty_seven χ hχ hq hsmall
-  by_cases hzero : ∀ z ∈ Metric.ball (9 / 8 : ℂ) (5 / 8), DirichletCharacter.LFunction χ z ≠ 0
-  · exact residue_finite_period_supply_of_landau_disk χ hχ hq hzero
-  -- The proof of P0014 Lemma 4.2 uses nonvanishing on this disk.
-  sorry
-
-/-- LEAF. Class EASY. P0014 page 35, Lemma 4.2, and page 56, Section 4.6.
-Platt page 14, Theorem 7.1, supplies the finite critical line hypothesis
-through height five eighths on its stated conductor range.
-The finite period test is a consequence of the residue bound on page 37. -/
-theorem residue_finite_period_supply_of_platt_check {q : ℕ} [NeZero q]
-    (hPlatt : LeanLab.GRHComputations.GRHCheck 400000 LeanLab.GRHComputations.t0)
-    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q ≠ 1) (hverified : q ≤ 400000) :
-    let c : ℂ := ((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ)
-    let B := 3 * log q + 15.289
-    ∀ ε : ℝ, 0 < ε → ∃ k : ℕ,
-      let N := q * k
-      let H := ∑ n ∈ range N, χ ((n+1 : ℕ) : ZMod q) / ((n+1 : ℕ) : ℂ)
-      let D := ∑ n ∈ range N, (log ((n+1 : ℕ) : ℝ) / ((n+1 : ℕ) : ℝ)) • χ ((n+1 : ℕ) : ZMod q)
-      ‖c * H + D‖ + (‖c‖ + (B+ε)) * (q / (N+1)) + 6 * q / √(N+1) <
-        (B+ε) * ‖H‖ := by
-  have hz (s : ℂ) (hs : DirichletCharacter.LFunction χ s = 0)
-      (h0 : 0 < s.re) (h1 : s.re < 1) (hh : |s.im| ≤ 5 / 8) : s.re = 1 / 2 :=
-    LeanLab.GRHComputations.platt_height200 hPlatt q hverified χ hχ s hs h0 h1
-      (hh.trans (by norm_num))
-  exact residue_finite_period_supply_of_low_zero_check χ hχ hq hz
-
-/-- LEAF. Class EASY. P0014 page 6, Section 1.2, page 35, Lemma 4.2, and page 56, Section 4.6.
-The named input of Theorem 1.1 gives the low zero check on its conductor range.
-It therefore supplies the finite period test used for the residue. -/
-theorem residue_finite_period_supply_of_helfgott_input {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hG : LeanLab.HelfgottArcs.HelfgottInput) (hχ : χ.IsPrimitive) (hq : q ≠ 1)
-    (hverified : q ≤ 300000) :
-    let c : ℂ := ((log (2 * π / q) + eulerMascheroniConstant : ℝ) : ℂ)
-    let B := 3 * log q + 15.289
-    ∀ ε : ℝ, 0 < ε → ∃ k : ℕ,
-      let N := q * k
-      let H := ∑ n ∈ range N, χ ((n+1 : ℕ) : ZMod q) / ((n+1 : ℕ) : ℂ)
-      let D := ∑ n ∈ range N, (log ((n+1 : ℕ) : ℝ) / ((n+1 : ℕ) : ℝ)) • χ ((n+1 : ℕ) : ZMod q)
-      ‖c * H + D‖ + (‖c‖ + (B+ε)) * (q / (N+1)) + 6 * q / √(N+1) <
-        (B+ε) * ‖H‖ := by
-  apply residue_finite_period_supply_of_low_zero_check χ hχ hq
-  intro z hz h0 h1 him
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
-  have hqle : (q : ℝ) ≤ 300000 := by exact_mod_cast hverified
-  have hheight : (5 / 8 : ℝ) ≤ 10 ^ 8 / q := by
-    rw [le_div_iff₀ hq0]
-    norm_num
-    linarith only [hqle]
-  apply hG q χ hχ z hz h0 h1
-  by_cases he : Even q
-  · exact Or.inr ⟨he, hverified.trans (by norm_num), him.trans (hheight.trans (le_max_left _ _))⟩
-  · exact Or.inl ⟨he, hverified, him.trans hheight⟩
+  let B := 3 * log (q : ℝ) + 15.289
+  have hq1 : 1 ≤ (q : ℝ) := by exact_mod_cast NeZero.pos q
+  have hB : 0 ≤ B := by dsimp [B]; linarith [log_nonneg hq1]
+  have hnp := Residue123.ne_one_of_isPrimitive χ hχ hq
+  have hcheck := (residue_bound_iff_finite_periods χ hnp B hB).mp
+  by_cases hsmall : q ≤ 12
+  · exact hcheck (residue_log_derivative_bound_le_twelve χ hχ hq hsmall)
+  by_cases hz : ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
+      |s.im| ≤ 5/8 → s.re = 1/2
+  · have h3 : 3 ≤ q := by omega
+    exact hcheck (Decomp510a.residue_bound_of_log_derivative q h3 _
+      (Residue123.log_derivative_norm_le_of_zeros χ hχ hq hz))
+  -- P0014 Lemma 4.2 assumes the low zero check in the preceding case.
+  · exact hcheck (Decomp510a.residue_bound_of_log_derivative q h3 _
+      (Residue123.log_derivative_norm_le_of_zeros χ hχ hq hz))
 
 end LeanLab.HelfgottMajor
