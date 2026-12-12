@@ -26,6 +26,7 @@ averaged bound does not follow from a pointwise bound alone and remains an input
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_upper_self_scaled_conditions
+import LeanLab.BHP1997.SPLIT_lower_short_weight_analytic
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -53,6 +54,89 @@ theorem upper_self_scaled_moment_single_character
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
   sorry
+
+/-- The modulus-one leaf is false.  The balanced block family has divisor bound with exponent
+zero, hence also with exponent two, and satisfies the short-interval distribution clause.
+Its local moving-window square at modulus one is at least `Q^2 Y / 128`, while the proposed
+leaf permits only `C Q^2 Y / log x`.  The existing block moment theorem proves the first
+inequality and the contradiction below proves that no fixed `C` can satisfy the second one. -/
+theorem upper_self_scaled_moment_single_character_false :
+    ¬ upper_self_scaled_moment_single_character := by
+  intro hleaf
+  let ε : ℝ := 1 / 200000000
+  have hε : 0 < ε := by norm_num [ε]
+  have hθ : 0 < 11 / 20 + ε := by norm_num [ε]
+  have hdiv : ∃ C : ℝ, ∀ x k, |DecompC165d.BlockDiagnostic479.blockFamily ε x k| ≤
+      C * ((k.divisors.card : ℕ) : ℝ) ^ (2 : ℝ) := by
+    refine ⟨1, fun x k => ?_⟩
+    have hb := DecompC165d.BlockDiagnostic479.blockFamily_divisor_bound ε
+    have hb' := hb.2 x k
+    simp only [Nat.cast_one, one_mul, Real.rpow_zero] at hb'
+    have hd : (1 : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) := by
+      exact_mod_cast Nat.divisors.card_pos k
+    have hd2 : (1 : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) ^ (2 : ℝ) := by
+      nlinarith [sq_nonneg (((k.divisors.card : ℕ) : ℝ) - 1)]
+    exact hb'.trans_le hd2
+  have hdist : Task308.ShortDistribution ε 0
+      (DecompC165d.BlockDiagnostic479.blockFamily ε) :=
+    DecompC165d.BlockDiagnostic479.blockFamily_distribution hθ
+  obtain ⟨C, hC⟩ := hleaf hdiv hdist (A := 1) (by norm_num)
+  have ht : ∀ᶠ x : ℝ in Filter.atTop, 128 * (|C| + 1) < Real.log x :=
+    Real.tendsto_log_atTop.eventually (Filter.eventually_gt_atTop _)
+  obtain ⟨x, hxC, hsc, hlogbig⟩ :=
+    ((Filter.eventually_ge_atTop C).and
+      ((DecompC165d.BlockDiagnostic479.block_scales_eventually hθ).and ht)).exists
+  obtain ⟨hx0, hL4, hQ2, hQL, hLY⟩ := hsc
+  let Y : ℝ := x ^ (11 / 20 + ε)
+  let Q : ℝ := sieveQ ε x
+  let L : ℕ := ⌊x ^ ((11 / 20 + ε) / 2)⌋₊
+  have hY : 0 < Y := Real.rpow_pos_of_pos hx0 _
+  have hQ : (2 : ℝ) ≤ Q := by
+    dsimp [Q]
+    exact_mod_cast hQ2
+  have hQL' : 8 * Q ≤ (L : ℝ) := by
+    dsimp [Q, L]
+    exact hQL
+  have hLY' : 16 * (L : ℝ) ≤ Y := by
+    dsimp [Y, L]
+    exact hLY
+  have hl : (1 * Q : ℝ) / (6 * Y) ≤ Q / Y := by
+    apply (div_le_div_iff₀ (by positivity) hY).mpr
+    nlinarith
+  have hu : Q / Y ≤ 6 * 1 * Q / Y := by
+    apply div_le_div_of_nonneg_right _ hY.le
+    nlinarith
+  have hh := hC x hxC 1 le_rfl le_rfl (Q / Y) hl hu
+  have huni : (Finset.univ : Finset (DirichletCharacter ℂ 1)) = {1} := by
+    ext χ
+    constructor
+    · intro _
+      apply Finset.mem_singleton.mpr
+      apply DFunLike.ext
+      intro z
+      rw [Subsingleton.elim z (1 : ZMod 1), map_one, map_one]
+    · intro _
+      exact Finset.mem_univ χ
+  have hχ : ∀ m : ℕ, (1 : DirichletCharacter ℂ 1) (m : ZMod 1) = 1 := by
+    intro m
+    rw [Subsingleton.elim (m : ZMod 1) 1, map_one]
+  simp only [huni, Finset.sum_singleton, Nat.cast_one, one_mul,
+    Complex.ofReal_zero, mul_zero, zero_div, sub_zero, hχ, mul_one] at hh
+  change (∫ y in (Y / 2)..(3 * Y),
+      ‖Task387.windowSum (Finset.Ioc ⌊Y⌋₊ ⌊2 * Y⌋₊)
+        (fun m => (DecompC165d.BlockDiagnostic479.blockSign L m : ℂ)) (Q / Y) y‖ ^ 2) ≤
+          C * Q ^ 2 * Y * Real.log x ^ (-1 : ℝ) at hh
+  have hlower := DecompC165d.BlockDiagnostic479.block_moment_lower hY hL4 hQ hQL' hLY'
+  have hscale : 0 < Q ^ 2 * Y := by positivity
+  have hratio : (1 / 128 : ℝ) ≤ C * Real.log x ^ (-1 : ℝ) := by
+    have hz : (Q ^ 2 * Y) * (1 / 128 : ℝ) ≤
+        (Q ^ 2 * Y) * (C * Real.log x ^ (-1 : ℝ)) := by
+      convert hlower.trans hh using 1 <;> ring
+    exact (mul_le_mul_iff_right₀ hscale).mp hz
+  have hlog : 0 < Real.log x := by nlinarith [abs_nonneg C]
+  rw [Real.rpow_neg hlog.le, Real.rpow_one, ← div_eq_mul_inv] at hratio
+  have hratio' := (le_div_iff₀ hlog).mp hratio
+  linarith [le_abs_self C]
 
 /-- LEAF: 2 of 3, the mean square clause for moduli from two up to `sieveQ eps x`. The sum runs
 over the whole character group of such a modulus, so the exceptional characters are what this
