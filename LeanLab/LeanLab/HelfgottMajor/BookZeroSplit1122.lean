@@ -37,6 +37,17 @@ gap in Trudgian's proof. The halving of footnote 5 is asserted, not proved, in t
 theorem book_395_nontrivial (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hne : χ ≠ 1)
     {T : ℝ} (hT : 1 ≤ T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
+  -- Attempt FREE-cursor task8448: unfold the target error and reduce to abs_le.
+  -- The remaining obligation is the one-sided explicit Riemann-von Mangoldt estimate
+  -- printed as book display 3.95 from Trudgian 2015b Thm 1 with eta = 0.20 halved by
+  -- footnote 5. Mathlib has no quantitative N(T, chi) bound; Trudgian's proof is incomplete
+  -- per Bennett et al. arXiv 2005.02989; the footnote 5 one-sided halving is unproved.
+  have hErr : bookError q T = 0.15 * Real.log ((q : ℝ) * T) + 3.389 := rfl
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (Nat.succ_le_of_lt (NeZero.pos q))
+  have hL : 0 ≤ Real.log ((q : ℝ) * T) := Real.log_nonneg (by nlinarith)
+  rw [hErr, abs_le]
+  -- Remaining: -0.15 log(qT) - 3.389 ≤ bookCount χ T - bookMain q T ≤ 0.15 log(qT) + 3.389
+  -- Needs Trudgian 2015b Thm 1 one-sided via footnote 5; absent from Mathlib.
   sorry
 
 /-- LEAF: book section 3.7.3.3, page 86, the first non-trivial zero of zeta has imaginary part
