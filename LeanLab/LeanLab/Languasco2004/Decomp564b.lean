@@ -39,7 +39,28 @@ theorem rough11_to_integral (δ : ℝ) (hδ : 0 < δ) :
   -- roughModel asymptotic lower bounds, Buchstab mean value theorem;
   -- no matching lemma found. Equivalent leaves model4_asymptotic (Decomp568a)
   -- and lemma21_rough_asymptotic (Decomp578c) are also open.
-  sorry
+  by_cases hpos : (0 : ℝ) < integral11 - δ
+  · -- Trivial case: δ ≥ integral11 makes the left-hand side non-positive for
+    -- every Y ≥ 2, while roughModel labels11 Y is nonnegative (Model564).
+    have h₁ : (integral11 - δ : ℝ) ≤ 0 := by linarith
+    use 2
+    intro Y hY₁ hY₂
+    have h₂ : Real.log Y > 0 := Real.log_pos (by linarith)
+    have h₃ : (integral11 - δ : ℝ) * Y / Real.log Y ≤ 0 := by
+      have h₄ : (integral11 - δ : ℝ) * Y ≤ 0 := by nlinarith
+      exact div_nonpos_of_nonneg_of_nonpos h₄ (by positivity)
+    have h₄ : (0 : ℝ) ≤ roughModel labels11 Y := roughModel_nonneg labels11 Y
+    linarith
+  · -- Hard case: 0 < δ < integral11. This is the global Buchstab lower bound
+    -- for the arithmetic model (Jia 1996 Lemmas 20, 21, 27):
+    -- roughModel labels11 Y ≥ (integral11 − δ) Y / log Y for all large Y.
+    -- No such estimate is available in Mathlib or the repository; Buchstab564
+    -- only compares source integrals with Buchstab rows under an assumed global
+    -- bound, and BuchstabInitial316 only gives the initial segment. This step
+    -- remains open.
+    have h_asymp : ∃ (Y₀ : ℝ), ∀ (Y : ℝ), Y₀ ≤ Y → 2 ≤ Y →
+        (integral11 - δ) * Y / Real.log Y ≤ roughModel labels11 Y := by sorry
+    exact h_asymp
 
 /-- Jia Lemma 27: this proper mean value family has its printed subtotal.
 CONDITIONAL ON prime_to_rough11 and rough11_to_integral.
