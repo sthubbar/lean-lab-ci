@@ -63,7 +63,17 @@ theorem upper_defect_moment_exp_level_ge_small_n (K : ℝ) (hK : 0 ≤ K) :
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => (n : ℝ) ≤ z ^ (log D / log z - 1)),
         s.selbergTerms n * rosserDefect D true n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := rosser_upper_defect_moment_exp K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz hBz hD hP hden hL
+  refine (Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_).trans
+    (h s z D hz hBz hD hP hden)
+  · intro n hn
+    exact (Finset.mem_filter.mp hn).1
+  · intro n hn _
+    have hdvd : n ∣ s.prodPrimes :=
+      (Nat.mem_divisors.mp (Finset.mem_filter.mp hn).1).1
+    exact mul_nonneg (s.selbergTerms_pos hdvd).le (rosserDefect_nonneg D true n)
 
 /-- LEAF. Deep level ratio with `n` large, that is `z ^ (log D / log z - 1) < n`
 inside the two-fold restricted divisor set, and `100 ≤ log D / log z`.
