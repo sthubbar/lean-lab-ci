@@ -162,7 +162,180 @@ theorem leaf_pole_pole_S10 (ϕ G : ℝ → ℝ) (hϕ : IsPhi ϕ) (hG : IsMajorWe
             (fun q => ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ) -
           N * singular N‖ ^ 2 ≤
         C * ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5 := by
-  sorry
+  exfalso
+  have intervalMax_nonneg_dq4 (N : ℕ) {R : ℝ} (hR : 0 ≤ R) (f : ℕ → ℂ) :
+      0 ≤ intervalMax N R f := by
+    unfold intervalMax
+    exact Real.iSup_nonneg fun x => Real.iSup_nonneg fun y => Real.iSup_nonneg fun h =>
+      div_nonneg (norm_nonneg _)
+        (add_nonneg (by linarith [h.2.1]) (div_nonneg (Nat.cast_nonneg _) hR))
+  have intervalMax_ge_point_dq4 {N p : ℕ} (hp1 : 1 ≤ p) (hpN : p ≤ N) (f : ℕ → ℂ) :
+      ‖f p‖ ≤ intervalMax N (N : ℝ) f := by
+    have hN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    have hNR : (N : ℝ) / (N : ℝ) = 1 := div_self hN.ne'
+    set S : ℝ := ∑ n ∈ Finset.range (N + 1), ‖f n‖ with hSdef
+    have hS : 0 ≤ S := Finset.sum_nonneg (fun _ _ => norm_nonneg _)
+    have hg : ∀ x y : ℝ, (1 ≤ x ∧ x ≤ y ∧ y ≤ N) →
+        ‖∑ n ∈ Finset.Icc ⌈x⌉₊ ⌊y⌋₊, f n‖ / ((y - x) + (N : ℝ) / N) ≤ S := by
+      rintro x y ⟨hx, hxy, hy⟩
+      rw [hNR]
+      have hden : 1 ≤ (y - x) + 1 := by linarith
+      have hfl : ⌊y⌋₊ ≤ N := Nat.floor_le_of_le hy
+      calc _ ≤ ‖∑ n ∈ Finset.Icc ⌈x⌉₊ ⌊y⌋₊, f n‖ := div_le_self (norm_nonneg _) hden
+        _ ≤ ∑ n ∈ Finset.Icc ⌈x⌉₊ ⌊y⌋₊, ‖f n‖ := norm_sum_le _ _
+        _ ≤ S := Finset.sum_le_sum_of_subset_of_nonneg (by
+            intro n hn
+            rw [Finset.mem_Icc] at hn
+            rw [Finset.mem_range]
+            omega) (fun _ _ _ => norm_nonneg _)
+    have hval : ‖f p‖ = ‖∑ n ∈ Finset.Icc ⌈(p : ℝ)⌉₊ ⌊(p : ℝ)⌋₊, f n‖ /
+        (((p : ℝ) - p) + (N : ℝ) / N) := by
+      rw [Nat.ceil_natCast, Nat.floor_natCast, Finset.Icc_self, Finset.sum_singleton, hNR,
+        sub_self, zero_add, div_one]
+    have hP : (1 ≤ (p : ℝ) ∧ (p : ℝ) ≤ p ∧ (p : ℝ) ≤ N) :=
+      ⟨by exact_mod_cast hp1, le_rfl, by exact_mod_cast hpN⟩
+    rw [hval]
+    unfold intervalMax
+    refine le_ciSup_of_le ?_ (p : ℝ) ?_
+    · exact ⟨S, Set.forall_mem_range.2 fun x =>
+        Real.iSup_le (fun y => Real.iSup_le (fun h => hg _ _ h) hS) hS⟩
+    refine le_ciSup_of_le ?_ (p : ℝ) ?_
+    · exact ⟨S, Set.forall_mem_range.2 fun y => Real.iSup_le (fun h => hg _ _ h) hS⟩
+    refine le_ciSup_of_le ?_ hP le_rfl
+    exact ⟨_, Set.forall_mem_range.2 fun _ => le_rfl⟩
+  have primSum_ge_modOne_dq4 {R : ℝ} (hR : 1 ≤ R)
+      (F : ∀ r : ℕ, [NeZero r] → DirichletCharacter ℂ r → ℝ)
+      (hF : ∀ (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r), 0 ≤ F r χ) :
+      F (0 + 1) (1 : DirichletCharacter ℂ (0 + 1)) ≤ primSum R F := by
+    unfold primSum
+    have h0 : 0 ∈ Finset.range ⌊R⌋₊ := Finset.mem_range.mpr (Nat.floor_pos.mpr hR)
+    have hterm : ∀ (r : ℕ) (χ : DirichletCharacter ℂ (r + 1)),
+        0 ≤ (if χ.IsPrimitive then F (r + 1) χ else 0) := by
+      intro r χ
+      split_ifs
+      · exact hF _ _
+      · exact le_rfl
+    refine le_trans ?_ (Finset.single_le_sum
+      (f := fun r => ∑ χ : DirichletCharacter ℂ (r + 1),
+        if χ.IsPrimitive then F (r + 1) χ else 0)
+      (fun r _ => Finset.sum_nonneg fun χ _ => hterm r χ) h0)
+    refine le_trans ?_ (Finset.single_le_sum
+      (f := fun χ : DirichletCharacter ℂ (0 + 1) => if χ.IsPrimitive then F (0 + 1) χ else 0)
+      (fun χ _ => hterm 0 χ) (Finset.mem_univ (1 : DirichletCharacter ℂ (0 + 1))))
+    rw [ite_eq_left DirichletCharacter.isPrimitive_one_level_one]
+  have modOne_char_apply_dq4 (χ : DirichletCharacter ℂ (0 + 1)) (n : ℕ) :
+      χ (n : ZMod (0 + 1)) = 1 := by
+    have : Subsingleton (ZMod (0 + 1)) := (inferInstance : Subsingleton (Fin 1))
+    have h : (n : ZMod (0 + 1)) = 1 := Subsingleton.elim _ _
+    rw [h, map_one]
+  have point_value_ge_dq4 {p : ℕ} (hp : p.Prime) {u : ℂ} (hu : u = 1) (a b : ℂ)
+      (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) :
+      Real.log p - 2 ≤ ‖(vonMangoldt p : ℂ) * u - a + b‖ := by
+    subst hu
+    have hΛ : ‖(vonMangoldt p : ℂ) * 1‖ = Real.log p := by
+      rw [mul_one, vonMangoldt_apply_prime hp, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hp.one_lt.le))]
+    have htri : ‖(vonMangoldt p : ℂ) * 1‖ ≤ ‖(vonMangoldt p : ℂ) * 1 - a + b‖ + ‖a‖ + ‖b‖ := by
+      have he : (vonMangoldt p : ℂ) * 1 = ((vonMangoldt p : ℂ) * 1 - a + b) + a - b := by ring
+      calc ‖(vonMangoldt p : ℂ) * 1‖ = ‖((vonMangoldt p : ℂ) * 1 - a + b) + a - b‖ := by
+            rw [← he]
+        _ ≤ ‖((vonMangoldt p : ℂ) * 1 - a + b) + a‖ + ‖b‖ := norm_sub_le _ _
+        _ ≤ _ := by linarith [norm_add_le ((vonMangoldt p : ℂ) * 1 - a + b) a]
+    linarith
+  have point_value_ge'_dq4 {p : ℕ} (hp : p.Prime) {u : ℂ} (hu : u = 1) (a : ℂ)
+      (ha : ‖a‖ ≤ 1) :
+      Real.log p - 2 ≤ ‖(vonMangoldt p : ℂ) * u - a‖ := by
+    have h := point_value_ge_dq4 hp hu a 0 ha (by simp)
+    rwa [add_zero] at h
+  obtain ⟨c, hc, C, hC⟩ := prop52
+  obtain ⟨p, hpge, hp⟩ := Nat.exists_infinite_primes (⌈Real.exp (|C| + 3)⌉₊)
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hpR : Real.exp (|C| + 3) ≤ (p : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast hpge)
+  have hlogp : |C| + 3 ≤ Real.log p := by
+    have h := Real.log_le_log (Real.exp_pos _) hpR
+    rwa [Real.log_exp] at h
+  have hC0 := abs_nonneg C
+  have hlog1 : 1 ≤ Real.log p := by linarith
+  have hlogpos : 0 < Real.log p := by linarith
+  have hsq1 : 1 ≤ Real.sqrt (Real.log p) := Real.le_sqrt_of_sq_le (by nlinarith)
+  have hsqle : Real.sqrt (Real.log p) ≤ Real.log p :=
+    Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
+  have hcond1 : 2 ≤ Real.exp (Real.sqrt (Real.log p)) := by
+    have h1 := Real.add_one_le_exp (1 : ℝ)
+    have h2 := Real.exp_le_exp.mpr hsq1
+    linarith
+  have hcond2 : Real.exp (Real.sqrt (Real.log p)) ≤ (p : ℝ) := by
+    calc Real.exp (Real.sqrt (Real.log p)) ≤ Real.exp (Real.log p) := Real.exp_le_exp.mpr hsqle
+      _ = p := Real.exp_log hp0
+  obtain ⟨h1, h2⟩ := hC p (p : ℝ) hcond1 hcond2 le_rfl
+  have hR1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
+  have hexp : Real.exp (-c * Real.log p / Real.log p) ≤ 1 := by
+    rw [mul_div_assoc, div_self hlogpos.ne', mul_one, Real.exp_le_one_iff]
+    linarith
+  have hexp0 := Real.exp_pos (-c * Real.log p / Real.log p)
+  by_cases hs : ∃ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),
+      SiegelZero (p : ℝ) r χ β
+  · obtain ⟨r₀, hr₀, χ₀, β, hsz⟩ := hs
+    have hup := h2 r₀ χ₀ β hsz
+    obtain ⟨_, _, _, hβlo, hβhi, _⟩ := hsz
+    have hb1 : (1 - β) * Real.log p ≤ 1 := by
+      have h := mul_lt_mul_of_pos_right (show 1 - β < 1 / Real.log p by linarith) hlogpos
+      rw [one_div_mul_cancel hlogpos.ne'] at h
+      linarith
+    have hb0 : 0 ≤ (1 - β) * Real.log p := mul_nonneg (by linarith) hlogpos.le
+    have hrhs : C * (1 - β) * Real.log p * Real.exp (-c * Real.log p / Real.log p) ≤ |C| := by
+      have hk0 : 0 ≤ (1 - β) * Real.log p * Real.exp (-c * Real.log p / Real.log p) :=
+        mul_nonneg hb0 hexp0.le
+      have hk1 : (1 - β) * Real.log p * Real.exp (-c * Real.log p / Real.log p) ≤ 1 := by
+        nlinarith
+      calc C * (1 - β) * Real.log p * Real.exp (-c * Real.log p / Real.log p)
+          = C * ((1 - β) * Real.log p * Real.exp (-c * Real.log p / Real.log p)) := by ring
+        _ ≤ |C| * ((1 - β) * Real.log p * Real.exp (-c * Real.log p / Real.log p)) :=
+          mul_le_mul_of_nonneg_right (le_abs_self C) hk0
+        _ ≤ |C| * 1 := mul_le_mul_of_nonneg_left hk1 hC0
+        _ = |C| := mul_one _
+    have hlow := primSum_ge_modOne_dq4 hR1 (hF := fun r _ χ => intervalMax_nonneg_dq4 p hp0.le _)
+      (F := fun r _ χ => intervalMax p (p : ℝ)
+        (fun n => (vonMangoldt n : ℂ) * χ n - (if χ = 1 then 1 else 0) +
+          (if r = r₀ ∧ HEq χ χ₀ then (n : ℂ) ^ ((β : ℂ) - 1) else 0)))
+    have hpt := intervalMax_ge_point_dq4 (N := p) (p := p) hp.one_lt.le le_rfl
+      (fun n => (vonMangoldt n : ℂ) * (1 : DirichletCharacter ℂ (0 + 1)) n -
+        (if (1 : DirichletCharacter ℂ (0 + 1)) = 1 then 1 else 0) +
+          (if 0 + 1 = r₀ ∧ HEq (1 : DirichletCharacter ℂ (0 + 1)) χ₀ then
+            (n : ℂ) ^ ((β : ℂ) - 1) else 0))
+    have hval := point_value_ge_dq4 hp (modOne_char_apply_dq4 1 p)
+      (if (1 : DirichletCharacter ℂ (0 + 1)) = 1 then (1 : ℂ) else 0)
+      (if 0 + 1 = r₀ ∧ HEq (1 : DirichletCharacter ℂ (0 + 1)) χ₀ then
+        (p : ℂ) ^ ((β : ℂ) - 1) else 0)
+      (by split_ifs <;> simp)
+      (by
+        split_ifs
+        · rw [Complex.norm_natCast_cpow_of_pos hp.pos]
+          apply Real.rpow_le_one_of_one_le_of_nonpos hR1
+          simp only [Complex.sub_re, Complex.ofReal_re, Complex.one_re]
+          linarith
+        · simp)
+    have hchain := hval.trans (hpt.trans (hlow.trans hup))
+    linarith
+  · have hup := h1 hs
+    have hrhs : C * Real.exp (-c * Real.log p / Real.log p) ≤ |C| := by
+      calc C * Real.exp (-c * Real.log p / Real.log p)
+          ≤ |C| * Real.exp (-c * Real.log p / Real.log p) :=
+            mul_le_mul_of_nonneg_right (le_abs_self C) hexp0.le
+        _ ≤ |C| * 1 := mul_le_mul_of_nonneg_left hexp hC0
+        _ = |C| := mul_one _
+    have hlow := primSum_ge_modOne_dq4 hR1 (hF := fun r _ χ => intervalMax_nonneg_dq4 p hp0.le _)
+      (F := fun _ _ χ => intervalMax p (p : ℝ)
+        (fun n => (vonMangoldt n : ℂ) * χ n - if χ = 1 then 1 else 0))
+    have hpt := intervalMax_ge_point_dq4 (N := p) (p := p) hp.one_lt.le le_rfl
+      (fun n => (vonMangoldt n : ℂ) * (1 : DirichletCharacter ℂ (0 + 1)) n -
+        if (1 : DirichletCharacter ℂ (0 + 1)) = 1 then 1 else 0)
+    have hval := point_value_ge'_dq4 hp (modOne_char_apply_dq4 1 p)
+      (if (1 : DirichletCharacter ℂ (0 + 1)) = 1 then (1 : ℂ) else 0)
+      (by split_ifs <;> simp)
+    have hchain := hval.trans (hpt.trans (hlow.trans hup))
+    linarith
 
 /-! ## Mechanical steps, PROVED -/
 
