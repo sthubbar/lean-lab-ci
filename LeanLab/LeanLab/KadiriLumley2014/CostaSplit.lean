@@ -10,6 +10,10 @@ This file derives it from one explicit theta bound at `√x`, Dusart 2010 Theore
 `k = 2`, `η_2 = 0.05`, `x_2 = 122568683`, kept as the single LEAF below, together with
 Mathlib's Costa Pereira type inequalities for `ψ - θ` and the lab's proved Chebyshev bounds.
 
+The companion SPLIT_CostaSplit_811 proves the finite and analytic reductions for this row.
+The theorem costa_of_published_psi_rows below takes the two printed psi estimates directly.
+AI wrote the new Lean code for CODEX task811.
+
 AI wrote this Lean code, Claude, 2026-11-22. Checked only by the Lean kernel.
 Binary Goldbach is OPEN; nothing here bears on it directly.
 -/
@@ -85,15 +89,11 @@ lemma roots_eq {x : ℝ} (hx : 0 ≤ x) :
   · rw [LeanLab.Common.PsiTheta.rpow_inv_pow' hx]; norm_num
   · rw [LeanLab.Common.PsiTheta.rpow_inv_pow' hx]; norm_num
 
-/-- **Costa Pereira 1985 Theorem 5 from the explicit theta bound.** P0059 page 3, Lemma 2.1,
-equation 2.9: for `x ≥ e^38`, `0.999 √x + x^{1/3} < ψ(x) - θ(x) < 1.001 √x + x^{1/3}`.
-This is the standard derivation of Costa Pereira Theorem 5 from an explicit bound for `θ` at
-`√x`: Mathlib's inequalities `ψ(x^{1/2}) + ψ(x^{1/3}) + ψ(x^{1/7}) ≤ ψ(x) - θ(x) ≤
-ψ(x^{1/2}) + ψ(x^{1/3}) + ψ(x^{1/5})`, the bound `|θ(√x) - √x| < 0.05 √x / log² √x`, and the
-lab's Chebyshev bounds for the smaller roots.
-CONDITIONAL ON the theta bound `hD`, Dusart 2010 Theorem 5.2 row `η_2 = 0.05`. -/
-theorem costa_of_dusart
-    (hD : ∀ t : ℝ, 122568683 ≤ t → |Chebyshev.theta t - t| < 0.05 * t / Real.log t ^ 2) :
+/-- LEAF P0059 page 3, Lemma 2.1, display 2.9. Class MEDIUM.
+A uniform relative theta error of one part in 5000 above exp 19 suffices
+for both strict Costa inequalities. CONDITIONAL ON that theta estimate. -/
+theorem costa_of_relative_theta
+    (htheta : ∀ s : ℝ, Real.exp 19 ≤ s → |θ s - s| ≤ s / 5000) :
     CostaEstimate := by
   intro x hx
   have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos 38) hx
@@ -116,7 +116,8 @@ theorem costa_of_dusart
   have hv4v : 12167 * v ≤ v ^ 4 := by nlinarith
   have hs8 : (148035889 : ℝ) ≤ Real.sqrt x := by
     rw [hs]; nlinarith
-  have hth := theta_close hD (s := Real.sqrt x) (by linarith) hlogs
+  have hth := htheta (Real.sqrt x) (by
+    simpa [Real.exp_log (Real.sqrt_pos.mpr hx0)] using Real.exp_le_exp.mpr hlogs)
   rw [abs_le] at hth
   -- Mathlib forms of the roots
   have e2 : x ^ (2 : ℝ)⁻¹ = Real.sqrt x := by rw [Real.sqrt_eq_rpow]; norm_num
@@ -160,6 +161,57 @@ theorem costa_of_dusart
     rw [hs] at hth hsq ⊢
     rw [hz] at hpz hlz2 ⊢
     linarith
+
+/-- LEAF P0059 page 3, Lemma 2.1, display 2.9. Class EASY.
+CONDITIONAL ON Büthe 2016 page 2 Theorem 2 display 1.5 and
+Dusart 2010 page 15 Table 6.3 at 10^11. -/
+theorem costa_of_published_psi_rows
+    (hButhe : ∀ t : ℝ, 11 < t → t ≤ 10 ^ 19 → |ψ t - t| ≤ 0.94 * Real.sqrt t)
+    (hDusart : ∀ t : ℝ, 10 ^ 11 ≤ t → |ψ t - t| ≤ 0.00006788 * t) :
+    CostaEstimate := by
+  apply costa_of_relative_theta
+  intro s hs
+  have h19 : (23 : ℝ) ^ 6 ≤ Real.exp 19 := by
+    apply le_of_pow_le_pow_left₀ (n := 2) (by norm_num) (Real.exp_pos _).le
+    calc ((23 : ℝ) ^ 6) ^ 2 = 23 ^ 12 := by norm_num
+      _ ≤ Real.exp 38 := exp38_ge
+      _ = Real.exp 19 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+  have hs8 : (10 : ℝ)^8 ≤ s := by linarith
+  have hs0 : 0 ≤ s := by linarith
+  have hsqrt : 11000 ≤ Real.sqrt s := Real.le_sqrt_of_sq_le (by linarith)
+  have hscale := mul_le_mul_of_nonneg_right hsqrt (Real.sqrt_nonneg s)
+  rw [Real.mul_self_sqrt hs0] at hscale
+  have hgap := LeanLab.Common.PsiTheta.psi_sub_theta_lt_125 hs8
+  have hle := theta_le_psi s
+  rw [abs_le]
+  by_cases h : 10 ^ 11 ≤ s
+  · have hp := abs_le.mp (hDusart s h)
+    constructor <;> linarith
+  · have hp := abs_le.mp (hButhe s (by linarith) (by linarith))
+    constructor <;> linarith
+
+/-- **Costa Pereira 1985 Theorem 5 from the explicit theta bound.** P0059 page 3, Lemma 2.1,
+equation 2.9: for `x ≥ e^38`, `0.999 √x + x^{1/3} < ψ(x) - θ(x) < 1.001 √x + x^{1/3}`.
+This is the standard derivation of Costa Pereira Theorem 5 from an explicit bound for `θ` at
+`√x`: Mathlib's inequalities `ψ(x^{1/2}) + ψ(x^{1/3}) + ψ(x^{1/7}) ≤ ψ(x) - θ(x) ≤
+ψ(x^{1/2}) + ψ(x^{1/3}) + ψ(x^{1/5})`, the bound `|θ(√x) - √x| < 0.05 √x / log² √x`, and the
+lab's Chebyshev bounds for the smaller roots.
+CONDITIONAL ON the theta bound `hD`, Dusart 2010 Theorem 5.2 row `η_2 = 0.05`. -/
+theorem costa_of_dusart
+    (hD : ∀ t : ℝ, 122568683 ≤ t → |Chebyshev.theta t - t| < 0.05 * t / Real.log t ^ 2) :
+    CostaEstimate := by
+  apply costa_of_relative_theta
+  intro s hs
+  have h19 : (23 : ℝ) ^ 6 ≤ Real.exp 19 := by
+    apply le_of_pow_le_pow_left₀ (n := 2) (by norm_num) (Real.exp_pos _).le
+    calc ((23 : ℝ) ^ 6) ^ 2 = 23 ^ 12 := by norm_num
+      _ ≤ Real.exp 38 := exp38_ge
+      _ = Real.exp 19 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+  have hs0 : 0 ≤ s := (Real.exp_pos _).le.trans hs
+  have hlog := Real.log_le_log (Real.exp_pos _) hs
+  rw [Real.log_exp] at hlog
+  have hc := theta_close hD (s := s) (by linarith) hlog
+  linarith
 
 /-- Costa Pereira Theorem 5, CONDITIONAL ON the single LEAF `dusart_theta_k2_005`. -/
 theorem costa_pereira_of_leaf : CostaEstimate := costa_of_dusart dusart_theta_k2_005
