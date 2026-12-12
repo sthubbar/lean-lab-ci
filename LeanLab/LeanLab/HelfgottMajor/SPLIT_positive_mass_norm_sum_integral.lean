@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_positive_sampling_raw
+import LeanLab.HelfgottMajor.MeanWeightObstructions683
 
 /-!
 Split of `positive_mass_norm_sum_integral` in
@@ -27,6 +28,21 @@ own. All four leaves are OPEN.
 
 namespace LeanLab.HelfgottMajor.Decomp431a
 open Real LeanLab.HelfgottArcs Decomp269a Decomp269b Decomp389b
+
+/-- The second leaf is false as stated.  At modulus one, twist zero, and height two, its
+left side is a sum of norms and is nonnegative, while its right side is one half of the
+strictly negative mean weight integral.  This checked refutation prevents treating the
+sealed leaf as a proved upper bound. -/
+private theorem positive_mass_window_two_le_refutation :
+    ¬ (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ), 1 ≤ T →
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 3 / 2 < ρ.val.im ∧ ρ.val.im ≤ 2}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (1 / 2) * ((1 / (2 * π)) * (∫ t in (1 : ℝ)..T,
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          log ((q : ℝ) * t / (2 * π))))) := by
+  exact MeanWeightObstructions683.positive_mass_window_two_le_false
 
 /-- LEAF 1 of 4, the lowest window. The multiplicity weighted sum of the Gaussian Mellin norms
 over the zeros whose ordinate lies above one and at most three halves is at most half of the mean
