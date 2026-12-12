@@ -27,12 +27,6 @@ proved from three LEAFs in DQLeaf518Split.lean and `leaf_521` from one cited LEA
 SPLIT_leaf_521.lean. `leaf_520` keeps its sorry here; DQLowerExceptional520Split.lean proves
 its exact type from two LEAFs, `leaf_520_of_subleaves`. See notes/burst-20261120b/.
 AI wrote the Lean code. Goldbach is open.
-
-NOTE U-1745, 2026-11-22: P0069 pages 20 and 43 print `[29], Lemma 3.19`, but [29] is Saffari and
-Vaughan 1977, which has no Lemma 3.19. The result used is Titchmarsh [30], second edition 1986,
-Lemma 3.19, book p. 70, the finite Perron formula with error, which follows from Lemma 3.12,
-book p. 60, display 3.12.1. Page 22 of P0069 calls it Theorem 3.19 of [30]. Read from
-copies/Titchmarsh1986-chIII.pdf, page images. Below, [30] Lemma 3.19 replaces the printed label.
 -/
 import LeanLab.BHP1997.LowerShortMeanSquare
 import LeanLab.BHP1997.DecompC165d
@@ -81,7 +75,7 @@ noncomputable def perronH (ω : ℝ → ℝ) (ε x : ℝ) (q : ℕ) (y : ℝ) : 
 
 /-- LEAF: page 52 display 5.18. P0069 Baker Harman Pintz 1997, "Lemma 29 yields (5.18)":
 Lemmas 33 to 35 and the decomposition 5.15 give 5.1 and 5.2 for b0, and Lemma 29 on page 43,
-via [30] Lemma 3.19, bounds the mean square of the J window sum of `b0 χ` minus `δχ W(y, z)`
+via [29] Lemma 3.19, bounds the mean square of the J window sum of `b0 χ` minus `δχ W(y, z)`
 outside an exceptional set of `O(q^(1/2) L^(-2A))` characters, page 3. Integrability included.
 CONDITIONAL on the cited Theorem 4 and Lemma 9 as in the sealed leaf. -/
 theorem leaf_518 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) (ω : ℝ → ℝ)
@@ -1479,39 +1473,6 @@ private lemma intervalIntegrable_norm_sq_of_bounded {f : ℝ → ℂ} {a b C : �
     have h1 := hbdd y hy
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     exact pow_le_pow_left₀ (norm_nonneg (f y)) h1 2
-
-/-- Helper for `leaf_regularity`: `t ↦ G(1/2 + it, χ0)` is continuous, a finite sum of
-`b_m m^(-s)` with `s = 1/2 + it ≠ 0`. -/
-theorem lowerG_line_continuous (ω : ℝ → ℝ) (ε x : ℝ) (q : ℕ) :
-    Continuous fun t : ℝ =>
-      lowerG ω ε x (1 : DirichletCharacter ℂ q) ((1 / 2 : ℂ) + (t : ℂ) * I) := by
-  have hs : Continuous fun t : ℝ => -((1 / 2 : ℂ) + (t : ℂ) * I) := by fun_prop
-  have hne : ∀ t : ℝ, -((1 / 2 : ℂ) + (t : ℂ) * I) ≠ 0 := by
-    intro t h
-    have := congrArg Complex.re h
-    simp at this
-  unfold lowerG
-  simp_rw [div_eq_mul_inv, ← Complex.cpow_neg]
-  exact continuous_finset_sum _ fun m _ =>
-    continuous_const.mul (hs.const_cpow (Or.inr hne))
-
-/-- Helper for `leaf_regularity`: the window count is a measurable function of `y`. -/
-theorem windowCount_measurable (J : Finset ℕ) (z : ℝ) (κ : ℂ) :
-    Measurable fun y : ℝ =>
-      ∑ m ∈ J.filter (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z), κ := by
-  simp_rw [Finset.sum_filter]
-  refine Finset.measurable_sum _ fun m _ => ?_
-  refine Measurable.ite ?_ measurable_const measurable_const
-  exact (measurableSet_le measurable_id measurable_const).inter
-    (measurableSet_le measurable_const (measurable_id.add (measurable_id.mul_const z)))
-
-/-- Helper for `leaf_regularity`: the window count is bounded by the full sum over `J`. -/
-theorem windowCount_norm_le (J : Finset ℕ) (z : ℝ) (κ : ℂ) (y : ℝ) :
-    ‖∑ m ∈ J.filter (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z), κ‖ ≤
-      ∑ _m ∈ J, ‖κ‖ :=
-  (norm_sum_le _ _).trans
-    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      (fun _ _ _ => norm_nonneg _))
 
 /-- LEAF: the definitions of `W` on page 43 and `H` on page 52, regularity in `y`. P0069
 Baker Harman Pintz 1997: for `y > 0` both are integrals over the compact segment
