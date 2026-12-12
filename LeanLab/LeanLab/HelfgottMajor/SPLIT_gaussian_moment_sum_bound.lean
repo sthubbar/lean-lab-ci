@@ -44,11 +44,20 @@ sum.  This is the analytic content of the bound. -/
 theorem leaf_moment_plancherel_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (δ T : ℝ) (hT : 1 ≤ T) :
     gaussianMomentSum χ δ T ≤ (Sec45.nTwo + Sec45.nLog) * T := by
-  -- BLOCKED OUT OF REACH. The missing result is a discrete sampling inequality for
-  -- Dirichlet L function zeros that converts the continuous Gaussian Mellin energies
-  -- into the weighted zero sum in this statement. Mathlib has no such inequality.
-  -- Own attempt error: linarith failed to find a contradiction at the missing bound
-  -- from multiplicity times squared Mellin norm to Sec45.nTwo plus Sec45.nLog.
+  -- BLOCKED OUT OF REACH 2026-12-11 FREE-nv-4 task8420. Missing result: a discrete
+  -- sampling inequality converting the continuous Gaussian Mellin energies into the
+  -- weighted zero sum without the log (q * T) factor. The lab's corrected statements
+  -- (DecompF1606.leaf_gaussian_moment_sum_le, Feed1122DecompJ1153) carry the factor
+  -- log (q * T); without it the statement is false for large q per the header.
+  -- Mathlib has no such inequality; searches run 2026-12-11: LeanSearch queries
+  -- "sum over zeros of L-function bounded by integral of Mellin transform, explicit
+  -- formula Gaussian moment bound Dirichlet character" and "zeros of Dirichlet
+  -- L-function counted with multiplicity bounded by T log(qT) in critical strip",
+  -- Loogle query "tsum, le, Real.log"; results were L-function definitions and
+  -- asymptotics only. Own attempt errors quoted: attempt 1 `unfold
+  -- gaussianMomentSum; linarith` gave "linarith failed to find a contradiction" at
+  -- line 50; attempt 2 tsum_le_tsum gave "Unknown identifier `tsum_le_tsum`" and
+  -- unsolved goals at lines 49 to 52.
   sorry
 
 /-- LEAF. Elementary square root step: for nonnegative `a`, `b` and `T`, the square root of
