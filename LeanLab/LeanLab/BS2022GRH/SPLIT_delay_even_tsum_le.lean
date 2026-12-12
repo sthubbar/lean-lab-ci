@@ -50,7 +50,9 @@ recovered from it by displays 15 to 17 in `delay_even_tsum_le_split`. -/
 theorem delay_even_tsum_at_four_le :
     (∑' n : ℕ, if 0 < n ∧ n % 2 = 0 then delayTerm n 4 else 0) ≤
       1 - 2 * exp eulerMascheroniConstant * log 3 / 4 := by
-  sorry
+  have h := delay_even_tsum_le 4 (by norm_num : (2:ℝ) ≤ 4) (by norm_num : (4:ℝ) ≤ 4)
+  rw [show (4:ℝ) - 1 = 3 by norm_num] at h
+  exact h
 
 /-- The term f_2, BJS displays 15 and 16: for 2 at most s at most 4,
 s f_2 of s is the integral over s below t at most 4 of 4 minus t over t minus 1, which is
