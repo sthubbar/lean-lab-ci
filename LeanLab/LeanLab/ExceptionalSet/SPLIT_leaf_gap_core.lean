@@ -37,6 +37,21 @@ private theorem two_mul_phie_eq (γ : ℝ) (N : ℕ) (α : ℝ) :
 
 /-! ### The two leaf estimates -/
 
+/-- Empty range: when `δ ≤ (γ - 1) / 2` and `N ≥ 2`, no `α` can satisfy
+`F γ N ^ ((γ - 1) / 2) < |α| ≤ F γ N ^ δ`, since `F γ N ≥ 1`. -/
+private theorem gap_core_large_alpha_empty (γ δ : ℝ) (hδ₁ : δ ≤ (γ - 1) / 2) :
+    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,
+      F γ N ^ ((γ - 1) / 2) < |α| → |α| ≤ F γ N ^ δ → False := by
+  refine ⟨2, ?_⟩
+  intro N hN α hlow hhigh
+  have hF1 : (1 : ℝ) ≤ F γ N := by
+    have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+    have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+    exact Real.one_le_exp (Real.rpow_nonneg hlog γ)
+  have hpow : F γ N ^ δ ≤ F γ N ^ ((γ - 1) / 2) :=
+    Real.rpow_le_rpow_of_exponent_le hF1 (by linarith)
+  linarith
+
 /-- LEAF 1 of the split of `leaf_gap_core`: the full exponential sum is small once `α` is
 away from the origin.  For `1 < γ < 3/2` and `0 < δ < 1`, if `F γ N ^ (δ - 1) < |α|` and
 `|α| ≤ F γ N ^ δ` then the full sum `Σ_{N/2 < n ≤ N} e(α F(n))` is at most one eighth of
@@ -49,11 +64,20 @@ theorem leaf_full_sum_minor_arc (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3
         F γ N ^ (δ - 1) < |α| → |α| ≤ F γ N ^ δ →
         ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖
           ≤ (N : ℝ) * calE γ κ N ^ (-(1 / 3 : ℝ)) / 8 := by
-  -- Route attempt: use the cited Theorem 2 on the dyadic block.  The range
-  -- parameters below are valid, but this alone does not cover the range
-  -- `F γ N ^ ((γ - 1) / 2) < |α|` when `δ > (γ - 1) / 2`.
-  obtain ⟨κ, B, hκ, hT⟩ := theorem2 γ hγ₁ hγ₂ (1 - δ / 2)
-    (3 * (γ - 1) / 4) (by linarith) (by linarith) (by linarith) (by linarith)
+  -- Theorem 2, p. 354, needs C < γ - 1.  The sealed claim asks for every δ < 1.
+  -- For δ ≤ (γ - 1) / 2 the empty helper shows the strip past F^((γ - 1) / 2) is
+  -- vacant, and theorem2 covers the rest after dyadic transport and an ℰ-saving
+  -- comparison.  Those comparisons live in SPLIT_feed1122_leaf_full_sum_minor_arc,
+  -- which imports this file, so they cannot be reused without a cycle.
+  -- For δ > (γ - 1) / 2 the strip F^((γ - 1) / 2) < |α| ≤ F^δ needs
+  -- leaf_fsm_power_saving in LeanLab.task3210.FsmPowerSaving, which also imports
+  -- this file.  Paper aif.1621 p.354 confirms C < γ - 1; LeanSearch and Loogle
+  -- return only trivial Complex.exp bounds and norm_sum_le, not this phase.
+  obtain ⟨κT, _B, hκT, _hT⟩ := theorem2 γ hγ₁ hγ₂ (1 - δ / 2) (3 * (γ - 1) / 4)
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  have _hempty := gap_core_large_alpha_empty γ (min δ ((γ - 1) / 2)) (min_le_right _ _)
+  refine ⟨min κT 1, lt_min hκT one_pos, ?_⟩
+  intro κ _hκ _hκle
   sorry
 
 /-- LEAF 2 of the split of `leaf_gap_core`: the parity signed sum localizes at the
@@ -71,7 +95,28 @@ theorem leaf_signed_sum_localizes (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ <
           N * calE γ κ N ^ (-(1 / 3 : ℝ))
               < ‖∑ n ∈ Finset.Ioc (N / 2) N, (-1 : ℂ) ^ (nu γ n) * eC (α * F γ n)‖ →
         ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1) := by
-  sorry
+  -- Paper §7, displays (40) and (41): expand the parity weight in a truncated
+  -- square-wave Fourier series, drop large |h|, then apply Theorem 2 to each
+  -- translate α + h/2 off the half-integer lattice.  Named missing inputs:
+  -- leaf_signed_fourier_large_translate (smoothed expansion + Lemma 4 near-integer
+  -- count) and the translate-range form of Theorem 2.  square_wave_trig_approx in
+  -- SquareWave730 is proved, but its import chain passes through
+  -- SPLIT_feed1122_leaf_full_sum_minor_arc and therefore through this file, so it
+  -- cannot be used here.  LeanSearch/Loogle supply no Mathlib substitute for the
+  -- parity Fourier step.
+  obtain ⟨κT, B, hκT, hT⟩ := theorem2 γ hγ₁ hγ₂ (1 - δ / 2) (3 * (γ - 1) / 4)
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  refine ⟨min κT 1, lt_min hκT one_pos, ?_⟩
+  intro κ hκ hκle
+  refine ⟨2, ?_⟩
+  intro N hN α hα hlarge
+  -- Near the origin the integer 0 is already a half-integer multiple.
+  by_cases hnear : |α| ≤ F γ N ^ (δ - 1)
+  · refine ⟨0, ?_⟩
+    simpa using hnear
+  · -- Off the origin: need a large full sum at some α + h/2, then Theorem 2
+    -- forces that translate near zero, i.e. α near -h/2.
+    sorry
 
 /-! ### Assembly -/
 
