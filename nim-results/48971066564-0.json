@@ -1,0 +1,107 @@
+{
+ "run_id": "48971066564",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "d6c158a5f74dbc06fd73407300ef12b41dd85f48",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp148b.lean",
+   "result": "0 sites closed",
+   "seconds": 571
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Burst1129Lemma33BlockSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 653
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/InnerBoundSplit1124.lean",
+   "result": "0 sites closed",
+   "seconds": 130
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ProgressionThm3S76.lean",
+   "result": "0 sites closed",
+   "seconds": 6206
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_coprime_even_index.lean",
+   "result": "0 sites closed",
+   "seconds": 626
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/Lemma3MVSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 156
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 6,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 8346
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 964.9751739501953,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 12,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
