@@ -124,11 +124,40 @@ theorem weighted_rough_split {x : ℝ} (hx : 1 ≤ x) :
   unfold primeMean compositeMean
   ring
 
+/-- Normalizing a square root exponential error by the reference length spends
+one unit of its coefficient. MMS page 11 reference interval h1. -/
+theorem reference_error_ratio_eq {x : ℝ} (hx : 0 < x) (c : ℝ) :
+    (x * Real.exp (-c * Real.sqrt (Real.log x))) / Task379.referenceLength x =
+      Real.exp ((1 - c) * Real.sqrt (Real.log x)) := by
+  unfold Task379.referenceLength
+  rw [mul_div_mul_left _ _ hx.ne', ← Real.exp_sub]
+  congr 1
+  ring
+
+/-- A square root exponential envelope with coefficient below one grows relative
+to h1. This is a rate comparison, not a lower bound on the actual prime error.
+MMS page 11 reference interval h1. -/
+theorem reference_error_ratio_tendsto_atTop {c : ℝ} (hc : c < 1) :
+    Filter.Tendsto (fun x : ℝ =>
+      (x * Real.exp (-c * Real.sqrt (Real.log x))) / Task379.referenceLength x)
+      Filter.atTop Filter.atTop := by
+  have ht : Filter.Tendsto (fun x : ℝ => (1 - c) * Real.sqrt (Real.log x))
+      Filter.atTop Filter.atTop :=
+    (Real.tendsto_sqrt_atTop.comp Real.tendsto_log_atTop).const_mul_atTop (by linarith)
+  apply (Real.tendsto_exp_atTop.comp ht).congr'
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
+  exact (reference_error_ratio_eq hx c).symm
+
 /-- LEAF. The weighted prime contribution has normalized limit one.
 MMS page 11 bottom display, the prime number theorem in the reference interval.
 This is only the prime term and contains no composite rough numbers. -/
 theorem primeMean_limit :
     ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → |primeMean x - 1| ≤ δ := by
+  suffices hlimit : Filter.Tendsto primeMean Filter.atTop (nhds 1) by
+    intro δ hδ
+    have he := (Metric.tendsto_nhds.mp hlimit) δ hδ
+    obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp he
+    exact ⟨X, fun x hx => (by simpa only [Real.dist_eq] using (hX x hx).le)⟩
   sorry
 
 /-- LEAF. The composite least prime factor buckets give the Buchstab integral.
@@ -139,6 +168,12 @@ and no ordered triple correction from equation 5.1. -/
 theorem compositeMean_limit :
     ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       |compositeMean x - (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)| ≤ δ := by
+  suffices hlimit : Filter.Tendsto compositeMean Filter.atTop
+      (nhds (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)) by
+    intro δ hδ
+    have he := (Metric.tendsto_nhds.mp hlimit) δ hδ
+    obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp he
+    exact ⟨X, fun x hx => (by simpa only [Real.dist_eq] using (hX x hx).le)⟩
   sorry
 
 /-- The Buchstab recursion identifies the sum of the two limiting coefficients.
@@ -990,5 +1025,27 @@ theorem compositePrimeModel_sum_tendsto :
   simp only [compositeQuadratureProfile, hln]
   rw [heq]
   field_simp
+
+/-- The scalar prime model supplies the composite limit once its arithmetic
+replacement error tends to zero. MMS page 11 bottom Buchstab display.
+CONDITIONAL ON the displayed actual composite minus model error. -/
+theorem compositeMean_limit_of_model_error
+    (herror : Tendsto (fun x : ℝ =>
+      compositeMean x -
+        ∑ p ∈ (Ioc ⌊x ^ (1 / 4 : ℝ)⌋₊ ⌊x ^ (1 / 2 : ℝ)⌋₊).filter Nat.Prime,
+          Real.log x / ((p : ℝ) * Real.log p) *
+            Task571.buchstabModel (Real.log (x / p) / Real.log p))
+      atTop (𝓝 0)) :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      |compositeMean x - (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)| ≤ δ := by
+  have hlimit := herror.add compositePrimeModel_sum_tendsto
+  simp only [sub_add_cancel, zero_add] at hlimit
+  intro δ hδ
+  obtain ⟨X, hX⟩ := eventually_atTop.mp ((Metric.tendsto_nhds.mp hlimit) δ hδ)
+  exact ⟨X, fun x hx => (by simpa only [Real.dist_eq] using (hX x hx).le)⟩
+
+#print axioms reference_error_ratio_eq
+#print axioms reference_error_ratio_tendsto_atTop
+#print axioms compositeMean_limit_of_model_error
 
 end LeanLab.Ternary.MMS.Task581
