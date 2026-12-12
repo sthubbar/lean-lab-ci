@@ -150,4 +150,29 @@ theorem not_main_term_le_of_one_le_six_mul (γ : ℝ) (N : ℕ) (m : ℤ) (δ : 
   have hpos : 0 < c * F γ N := mul_pos hc hFpos
   linarith
 
+/-- For `6 * δ ≥ 1`, the conclusion of `leaf_F7835_main_term` forces the hypotheses to be
+unsatisfiable beyond a threshold: there is `N₀` such that for every `N ≥ N₀` no coprime selected
+conductor `r ≠ 1` with an odd window index exists. So at such `δ` the leaf is equivalent to the
+non-existence of an exceptional real zero configuration, which is an open input, not a
+counterexample. -/
+theorem main_term_large_delta_forces_no_config (γ : ℝ) (a δ : ℝ) (hδ : 1 ≤ 6 * δ)
+    (hmain : ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+      ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
+        SelectedRealZero a (F γ N ^ (6 * δ)) r →
+        ∀ n ∈ window γ N, ¬ Even (nu γ n) →
+          ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →
+          r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →
+            c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re) :
+    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+      ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
+        SelectedRealZero a (F γ N ^ (6 * δ)) r →
+        ∀ n ∈ window γ N, ¬ Even (nu γ n) →
+          ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →
+          r ≠ 1 → Int.gcd (nu γ n + 1) r ≠ 1 := by
+  obtain ⟨c, A, hc, hA, N₀, h⟩ := hmain
+  refine ⟨N₀, fun N hN r hr hrP hs n hn hodd hm hr1 => ?_⟩
+  intro hg
+  exact not_main_term_le_of_one_le_six_mul γ N (nu γ n + 1) δ hδ c hc
+    (h N hN r hr hrP hs n hn hodd hm hr1 hg)
+
 end LeanLab.ExceptionalSet.UpJ200.Decomp559b
