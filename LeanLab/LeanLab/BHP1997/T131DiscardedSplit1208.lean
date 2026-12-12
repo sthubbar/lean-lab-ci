@@ -18,6 +18,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.Decomp312aSupplyAdd
+import LeanLab.BHP1997.T131C5DivisorBound1208
 
 namespace LeanLab.BHP1997.T131DiscardedSplit1208
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -72,8 +73,8 @@ ordered, so the term is fixed by the divisor of k that is the product of n1 to n
 term has absolute value at most 1, so the sum is at most the number of divisors of k. -/
 theorem leaf_discarded_c5_divisor_bound (D : (Fin 5 → ℝ) → Prop)
     (hD : ∀ α, D α → α ∈ Region42) (x : ℝ) (k : ℕ) :
-    |buchstabSum 5 D c5Cut x k| ≤ ((k.divisors.card : ℕ) : ℝ) := by
-  sorry
+    |buchstabSum 5 D c5Cut x k| ≤ ((k.divisors.card : ℕ) : ℝ) :=
+  T131C5DivisorBound1208.c5_divisor_bound D hD x k
 
 /-- LEAF: P0069 pages 41 and 42, the construction of c1: the final identity for rho of k on
 page 41, Lemma 17 c to reach C5, Lemma 28 for the discarded C5, at most a dozen of them in
