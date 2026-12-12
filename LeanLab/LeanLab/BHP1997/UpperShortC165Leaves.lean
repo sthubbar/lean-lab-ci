@@ -7,11 +7,10 @@ bound for the raw weight on J, its nonnegativity on J, and the assembly.
 The analytic input, display 5.17 from the prime number theorem with the Buchstab integrals and
 the mean square 1.9 via Lemma 29, Theorem 4 and Lemma 9, is one LEAF, CITED-LEFT.
 The assembly `upper_short_coefficient_of_leaf` has exactly the statement of
-`upper_short_coefficient`; the open step in the parent module is untouched, since this file
-imports DecompC165dBase312.
+`upper_short_coefficient`. The slack supply uses the imported split.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.DecompC165dBase312
+import LeanLab.BHP1997.SPLIT_UpperShortC165Leaves_upper_normalized_raw_conditions_slack
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -131,14 +130,6 @@ theorem upper_raw_abs_le {ε Y : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (hY : 2 ≤ Y)
   push_cast at hH hJ hK
   rw [abs_le]
   constructor <;> nlinarith [hH.1, hH.2, hJ.1, hJ.2, hK.1, hK.2]
-
-/-- P0069, page 53 with Audit1624 and U-1624. The coefficient used for b1 in the lab: the raw
-page 53 weight times a normalizing factor lam, on J, for Y = x^(11/20+eps) >= 2, and zero
-elsewhere. -/
-noncomputable def upperNormCoeff (ε : ℝ) (lam : ℝ → ℕ → ℝ) (x : ℝ) (m : ℕ) : ℝ :=
-  if 2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x then
-    lam x m * upperRawWeight ε (x ^ (11 / 20 + ε)) m
-  else 0
 
 /-- The trivial character modulo one is one at every residue. -/
 theorem upper_norm_coeff_trivial_char (m : ℕ) :
@@ -277,14 +268,10 @@ theorem upper_short_coefficient_of_leaf
   simp only [hY, hm, and_self, ↓reduceIte]
   nlinarith
 
-/-- LEAF: OPEN, CITED-LEFT. P0069 Baker Harman Pintz 1997, Section 5, page 53, display 5.17 on
-page 51 and displays 5.18 to 5.23 on page 52, with an arbitrarily small loss delta in the density.
-The same cited inputs as `upper_normalized_raw_conditions`: Lemma 34 for g, h, j, Lemma 33 for the
-kept part of k, the prime number estimate with the Buchstab integrals for v1 = w(1/c4)/c4 plus the
-integral over E, and the repeat of 5.18 to 5.23 through Lemma 29, Theorem 4 and Lemma 9. Citation
-wall, not split. This is the proposed fix of the QUESTION on the exact leaf: the paper only uses
-v1 < 2.2, so a density v1 + delta suffices, and lam = (v1 + delta) over the true local density is
-at least one eventually once that density tends to v1 uniformly on J. -/
+/-- P0069 pages 3 and 51 to 53. The slack normalization follows from the
+positive local density profile and the separate prefix and moving window estimates.
+CONDITIONAL on Theorem 4, Lemma 9, the deleted density estimate and
+the moving window estimate for the chosen profile. -/
 theorem upper_normalized_raw_conditions_slack
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
@@ -299,7 +286,7 @@ theorem upper_normalized_raw_conditions_slack
       Task308.ShortMeanSquare ε
         (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
           upperDeletedIntegral ω ε + δ) (upperNormCoeff ε lam) := by
-  sorry
+  exact upper_slack_conditions_of_profile h4 h9 hω hz hε hε8 hδ
 
 /-- P0069, page 53. Domination on J: for x >= 4 the prime weight is at most the
 normalized coefficient, through rho(m) <= psi(m, Y^c4) = g - h + j - k <= b1 <= lam b1. PROVED. -/
