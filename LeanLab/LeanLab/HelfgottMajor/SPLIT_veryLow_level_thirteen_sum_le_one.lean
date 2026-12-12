@@ -60,7 +60,50 @@ Class MEDIUM: a certified lower bound for the derivative at an enclosed zero. -/
 theorem thirteen_low_zero_simple (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q = 13) (ρ : ℂ) (hL : DirichletCharacter.LFunction χ ρ = 0)
     (hd : ‖ρ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) : mult χ ρ ≤ 1 := by
-  sorry
+  have hρne : ρ ≠ 1 := by
+    by_contra h
+    rw [h] at hd
+    have h₁ : ‖(1 : ℂ) - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100 := hd
+    have h₂ : ‖(1 : ℂ) - ⟨1 / 2, 88396 / 100000⟩‖ ≥ 1 / 2 := by
+      have h₃ : |((1 : ℂ) - ⟨1 / 2, 88396 / 100000⟩).re| = 1 / 2 := by
+        norm_num [Complex.sub_re, Complex.sub_im]
+      have h₄ : |((1 : ℂ) - ⟨1 / 2, 88396 / 100000⟩).re| ≤ ‖(1 : ℂ) - ⟨1 / 2, 88396 / 100000⟩‖ := by
+        apply abs_re_le_norm
+      linarith
+    linarith
+  
+  have h₁ : AnalyticAt ℂ (DirichletCharacter.LFunction χ) ρ := by
+    apply DifferentiableOn.analyticAt (s := ({1}ᶜ : Set ℂ))
+    · intro s hs
+      exact (DirichletCharacter.differentiableAt_LFunction χ s (Or.inl hs)).differentiableWithinAt
+    · exact isOpen_compl_singleton.mem_nhds hρne
+  
+  have h₂ : DirichletCharacter.LFunction χ ρ = 0 := hL
+  
+  -- The multiplicity is one exactly when the derivative at ρ does not vanish.
+  -- This is Platt's numeric simplicity check: a certified lower bound |L'(ρ, χ)| > 0.
+  -- No such numeric bound for Dirichlet L-functions is available in Mathlib.
+  have h₃ : deriv (DirichletCharacter.LFunction χ) ρ ≠ 0 := by sorry
+  
+  have h₄ : analyticOrderAt (DirichletCharacter.LFunction χ) ρ = 1 := by
+    apply AnalyticAt.analyticOrderAt_eq_one_of_zero_deriv_ne_zero h₁ h₂ h₃
+  
+  have h₅ : mult χ ρ = 1 := by
+    rw [mult]
+    -- analyticOrderNatAt f z = (analyticOrderAt f z).toNat, and 1.toNat = 1
+    have h₅₁ : analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ = 1 := by
+      have h₅₁₁ : analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ = (analyticOrderAt (DirichletCharacter.LFunction χ) ρ).toNat := rfl
+      rw [h₅₁₁]
+      rw [h₄]
+      norm_num [ENat.toNat_one]
+    rw [h₅₁]
+    <;> norm_num
+  
+  have h₆ : mult χ ρ ≤ 1 := by
+    rw [h₅]
+    <;> norm_num
+  
+  exact h₆
 
 /-- Twin of `Feed1122VeryLowRepair.veryLow_level_thirteen_sum_le_one`, exactly its statement,
 from the three leaves: all the zeros in the sum lie in one small disk, are equal, and are
