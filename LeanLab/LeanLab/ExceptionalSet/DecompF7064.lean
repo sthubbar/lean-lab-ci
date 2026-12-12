@@ -18,7 +18,6 @@ Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.State1539
 import LeanLab.ExceptionalSet.S1CaseSupply672
-import LeanLab.ExceptionalSet.SmallCasePad1129
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -65,150 +64,6 @@ theorem leaf_F7064_exponent_mono (N k : ℕ) (c c' : ℝ) (hN : 1 ≤ N) (hk : 1
   have _ : 0 ≤ c / (k : ℝ) ^ 2 := div_nonneg hc hk2.le
   linarith
 
-set_option maxHeartbeats 1000000
-
-/-- Karacuba 1971 Theorem 1, p. 244 (the input cited by Brudern-Perelli P0082 Lemma 10),
-implies the large length half of the orders at least 2. The witnessing order `s ≥ 2` of the
-leaf is added to the derivative set `T` of the theorem: `T` stays inside `Icc 2 n` with
-`n = k - 1`, the count `c0 n ≤ #T` survives with the smaller `c0 = δ / 4`, and the two sided
-bounds hold on `T`. The theorem is applied with `P = P₁ = N`, so its sum runs over
-`Ico N (N + N)` and is converted to the leaf's `Ioc N (2 * N)` by `sum_Ioc_eq`, whose two
-endpoint terms contribute the `2` of `A + 2`. -/
-private theorem leaf_F7064_high_order_of_thm1 (hK : KaracubaSplit.KaracubaTheorem1)
-    (θ Θ Θ₀ δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (hΘ0 : 0 < Θ) (hΘθ : Θ < θ)
-    (hθΘ₀ : θ < Θ₀) (hΘ₀1 : Θ₀ < 1) :
-    ∃ B c N₀ : ℝ, 0 < B ∧ 0 < c ∧ c ≤ 1 ∧ 0 < N₀ ∧
-      ∀ N : ℕ, N₀ ≤ (N : ℝ) → ∀ (f : ℝ → ℝ) (k : ℕ),
-        KClass N θ Θ Θ₀ δ f k →
-        (∃ s : ℕ, 2 ≤ s ∧ s ≤ k - 1 ∧
-          ∀ x ∈ Set.Icc (N : ℝ) (2 * N),
-            (N : ℝ) ^ (-(θ * s)) ≤ |iteratedDeriv s f x / s.factorial| ∧
-            |iteratedDeriv s f x / s.factorial| ≤ (N : ℝ) ^ (-(Θ * s))) →
-        ‖∑ n ∈ Finset.Ioc N (2 * N), eC (f n)‖ ≤
-          B * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-  obtain ⟨A, γ, hA, hγ, hKb⟩ := hK (δ / 4) Θ₀ θ Θ ((Θ₀ - θ) / 2) (by positivity)
-    (by linarith) (by linarith) hΘ0 (by linarith) (by linarith) hΘ₀1 (by linarith)
-  refine ⟨A + 2, min γ 1, 1, by positivity, lt_min hγ one_pos, min_le_right _ _, one_pos, ?_⟩
-  intro N hN f k hf hs
-  obtain ⟨hk3, hsm, hder, S, hSsub, hScard, hSb⟩ := hf
-  obtain ⟨s₀, hs₂, hs₃, hs₄⟩ := hs
-  have hNr : (1 : ℝ) ≤ (N : ℝ) := hN
-  have hNpos : (0 : ℝ) < (N : ℝ) := by linarith
-  have hN1 : 0 < N := by exact_mod_cast hNr
-  -- saving and exponent bookkeeping
-  set c : ℝ := min γ 1 with hcdef
-  have hcγ : c ≤ γ := min_le_left _ _
-  have hc1 : c ≤ 1 := min_le_right _ _
-  have hc0 : 0 < c := lt_min hγ one_pos
-  set n : ℕ := k - 1 with hndef
-  have hnk : n + 1 = k := by omega
-  have hn2 : 2 ≤ n := by omega
-  have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
-  have hk0' : (0 : ℝ) < (k : ℝ) ^ 2 := by
-    have : (0 : ℝ) < (k : ℝ) := by
-      have : 0 < k := by omega
-      exact_mod_cast this
-    positivity
-  have hI : Set.Icc (N : ℝ) (N + N) = Set.Icc (N : ℝ) (2 * N) := by rw [two_mul]
-  have hScard' : δ * ((n : ℝ) + 1) ≤ (S.card : ℝ) := by
-    have hcast : (((n + 1 : ℕ)) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-    rw [← hnk] at hScard
-    rw [hcast] at hScard
-    exact hScard
-  -- the witnessing set of Theorem 1
-  set T : Finset ℕ := (S.filter (fun s => 2 ≤ s)) ∪ {s₀} with hTdef
-  have hTsub : T ⊆ Finset.Icc 2 n := by
-    intro s hs'
-    rcases Finset.mem_union.1 hs' with h1 | h1
-    · obtain ⟨hsS, hs2⟩ := Finset.mem_filter.1 h1
-      obtain ⟨-, hsle⟩ := Finset.mem_Icc.1 (hSsub hsS)
-      exact Finset.mem_Icc.2 ⟨hs2, by omega⟩
-    · have h1' : s = s₀ := Finset.mem_singleton.1 h1
-      exact Finset.mem_Icc.2 ⟨by omega, by omega⟩
-  have hcardT : δ / 4 * (n : ℝ) ≤ (T.card : ℝ) := by
-    have hsplit := Finset.card_filter_add_card_filter_not (s := S) (p := fun s => 2 ≤ s)
-    have hneg : (S.filter (fun s => ¬ 2 ≤ s)).card ≤ 1 := by
-      apply Finset.card_le_one.2
-      intro a ha b hb
-      simp only [Finset.mem_filter] at ha hb
-      have ha1 := (Finset.mem_Icc.1 (hSsub ha.1)).1
-      have hb1 := (Finset.mem_Icc.1 (hSsub hb.1)).1
-      have ha2 : a < 2 := not_le.1 ha.2
-      have hb2 : b < 2 := not_le.1 hb.2
-      omega
-    have hsub : S.filter (fun s => 2 ≤ s) ⊆ T := fun s hs' => Finset.mem_union_left _ hs'
-    have hcardle : (S.filter (fun s => 2 ≤ s)).card ≤ T.card := Finset.card_le_card hsub
-    have hle : (S.card : ℝ) ≤ (T.card : ℝ) + 1 := by
-      have h1 : ((S.filter (fun s => 2 ≤ s)).card : ℝ) ≤ (T.card : ℝ) := by
-        exact_mod_cast hcardle
-      have h2 : ((S.filter (fun s => ¬ 2 ≤ s)).card : ℝ) ≤ 1 := by exact_mod_cast hneg
-      have h3 : (S.card : ℝ) =
-          ((S.filter (fun s => 2 ≤ s)).card : ℝ) +
-            ((S.filter (fun s => ¬ 2 ≤ s)).card : ℝ) := by
-        rw [← hsplit]; push_cast; ring
-      linarith
-    have hT1 : (1 : ℝ) ≤ (T.card : ℝ) := by
-      have hmem : s₀ ∈ T := Finset.mem_union_right _ (Finset.mem_singleton_self s₀)
-      have hpos : 0 < T.card := Finset.card_pos.2 ⟨s₀, hmem⟩
-      exact_mod_cast hpos
-    by_cases hbig : 2 ≤ δ * ((n : ℝ) + 1)
-    · nlinarith
-    · push Not at hbig
-      nlinarith
-  have hKH : KaracubaSplit.KarHyp (δ / 4) Θ₀ θ Θ N N n f T := by
-    refine ⟨?_, ?_, hTsub, hcardT, ?_⟩
-    · obtain ⟨U, hUo, hUsub, hUc⟩ := hsm
-      exact ⟨U, hUo, by rw [hI]; exact hUsub, by rw [hnk]; exact hUc⟩
-    · rw [hI, hnk]; exact hder
-    · intro s hs' x hx
-      rcases Finset.mem_union.1 hs' with h1 | h1
-      · obtain ⟨hsS, -⟩ := Finset.mem_filter.1 h1
-        rw [hI] at hx
-        exact hSb s hsS x hx
-      · have h1' : s = s₀ := Finset.mem_singleton.1 h1
-        rw [hI] at hx
-        rw [h1']
-        exact hs₄ x hx
-  have hb := hKb N N n hN1 hn2 f T hKH N hN1 le_rfl
-  -- exponent comparison and the trivial final term
-  have hexp : (N : ℝ) ^ (1 - γ / (n : ℝ) ^ 2) ≤ (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-    apply Real.rpow_le_rpow_of_exponent_le hNr
-    have hn2pos : (0 : ℝ) < (n : ℝ) ^ 2 := by
-      have : (0 : ℝ) < (n : ℝ) := by
-        have : 0 < n := by omega
-        exact_mod_cast this
-      positivity
-    have h1 : c / (k : ℝ) ^ 2 ≤ γ / (k : ℝ) ^ 2 := div_le_div_of_nonneg_right hcγ hk0'.le
-    have h2 : γ / (k : ℝ) ^ 2 ≤ γ / (n : ℝ) ^ 2 := by
-      apply div_le_div_of_nonneg_left hγ.le hn2pos
-      rw [← hnk]; push_cast; nlinarith
-    linarith
-  have hexp0 : 0 ≤ 1 - c / (k : ℝ) ^ 2 := by
-    rw [sub_nonneg, div_le_one hk0']
-    have h9 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by
-      have hk3R : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk3
-      nlinarith
-    linarith
-  have hone : (1 : ℝ) ≤ (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := Real.one_le_rpow hNr hexp0
-  have hpow0 : (0 : ℝ) ≤ (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) :=
-    Real.rpow_nonneg (Nat.cast_nonneg N) _
-  rw [KaracubaSplit.sum_Ioc_eq N (fun x : ℕ => eC (f x))]
-  have h1n : ‖eC (f ((2 * N : ℕ) : ℝ))‖ = 1 := norm_eC _
-  have h2n : ‖eC (f ((N : ℕ) : ℝ))‖ = 1 := norm_eC _
-  calc ‖∑ x ∈ Finset.Ico N (N + N), eC (f x) + eC (f ((2 * N : ℕ) : ℝ)) -
-        eC (f ((N : ℕ) : ℝ))‖
-      ≤ ‖∑ x ∈ Finset.Ico N (N + N), eC (f x)‖ +
-          ‖eC (f ((2 * N : ℕ) : ℝ))‖ + ‖eC (f ((N : ℕ) : ℝ))‖ := by
-        refine (norm_sub_le _ _).trans ?_
-        gcongr
-        exact norm_add_le _ _
-    _ ≤ A * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) + 2 := by
-        rw [h1n, h2n]
-        have hstep := mul_le_mul_of_nonneg_left hexp hA.le
-        linarith
-    _ ≤ (A + 2) * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-        nlinarith [hone, hA.le, hpow0]
-
 /-- LEAF. Large length half of the orders at least 2.
 The parameters are the same as the target. The bound is asked only for `N` at least some
 positive threshold, and only when some derivative of order at least 2 and at most `k - 1`
@@ -225,11 +80,7 @@ theorem leaf_F7064_high_order_large (θ Θ Θ₀ δ : ℝ) (hδ0 : 0 < δ) (hδ1
             |iteratedDeriv s f x / s.factorial| ≤ (N : ℝ) ^ (-(Θ * s))) →
         ‖∑ n ∈ Finset.Ioc N (2 * N), eC (f n)‖ ≤
           B * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-  refine leaf_F7064_high_order_of_thm1 ?_ θ Θ Θ₀ δ hδ0 hδ1 hΘ0 hΘθ hθΘ₀ hΘ₀1
-  exact DQLemma10.karacubaThm1Named_iff.mpr
-    (KaracubaSplit.karacubaThm1Named_of_vinogradov
-      KaracubaSplit.leaf_karLemma1_mvt_split
-      (KaracubaSplit.karLemma2_of_leaves KaracubaSplit.leaf_karLemma1_mvt_split))
+  sorry
 
 /-- LEAF. Large length half of the order 1 set.
 The parameters are the same as the target. The bound is asked only for `N` at least some
