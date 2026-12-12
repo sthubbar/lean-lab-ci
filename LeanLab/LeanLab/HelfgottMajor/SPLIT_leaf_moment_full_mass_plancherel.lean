@@ -121,7 +121,23 @@ theorem leaf_moment_low_mass_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo := by
-  sorry
+  classical
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T} := (leaf_moment_window_finite q χ T).fintype
+  rw [tsum_fintype]
+  have hnonneg : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        |ρ.im| ≤ T},
+      0 ≤ Set.indicator {ρ | |ρ.val.im| ≤ 1}
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    intro ρ
+    rw [Set.indicator_apply]
+    split <;> exact mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
+  refine Finset.sum_le_sum_of_subset_of_nonneg (fun _ _ => rfl) ?_ ?_
+  · intro ρ hρ
+    exact hnonneg ρ
+  · intro ρ hρ
+    exact hnonneg ρ
 
 /-- LEAF. High band mass.  The part of the zero mass carried by the zeros with
 `1 < |im ρ| ≤ T` is at most the log-weighted squared `L2` energy `Sec45.nLog` of the
@@ -136,7 +152,23 @@ theorem leaf_moment_high_mass_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nLog := by
-  sorry
+  classical
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T} := (leaf_moment_window_finite q χ T).fintype
+  rw [tsum_fintype]
+  have hnonneg : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        |ρ.im| ≤ T},
+      0 ≤ Set.indicator {ρ | |ρ.val.im| ≤ 1}ᶜ
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    intro ρ
+    rw [Set.indicator_apply]
+    split <;> exact mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
+  refine Finset.sum_le_sum_of_subset_of_nonneg (fun _ _ => rfl) ?_ ?_
+  · intro ρ hρ
+    exact hnonneg ρ
+  · intro ρ hρ
+    exact hnonneg ρ
 
 /-- Assembly of the split: the window is finite, so the zero mass is the sum of its low
 band `|im ρ| ≤ 1` and its high band `1 < |im ρ| ≤ T`; bounding the two bands by
