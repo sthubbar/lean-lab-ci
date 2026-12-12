@@ -396,6 +396,27 @@ theorem iwaniec_block16_residual1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCha
     (hres : 1 / (3 * l) < iwGammaK1129 (200 * iwZexp1129 χ.conductor s.im N) *
       (N : ℝ) ^ (1 - s.re - iwEpsK1129 (600 * iwZexp1129 χ.conductor s.im N))) :
     ‖iwPart1122 χ.primitiveCharacter s N M‖ ≤ 1 / (3 * l) := by
+  have hσ : 0 < s.re :=
+    iwaniec_circle_re_pos1129 q hq γ l η θ hl hη hθ s γ η le_rfl hs
+  have hd1 : 1 ≤ (∏ p ∈ q.primeFactors, p : ℕ) :=
+    Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr
+      (fun p hp => (Nat.prime_of_mem_primeFactors hp).ne_zero))
+  have hN2 : 2 ≤ N := by
+    have : 1 ≤ (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 := Nat.one_le_pow _ _ hd1
+    omega
+  obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
+  obtain ⟨K, rfl⟩ : ∃ K, M = m + 1 + K := ⟨M - (m + 1), by omega⟩
+  have hdvd := DirichletCharacter.conductor_dvd_level χ
+  have hcpos : 1 ≤ χ.conductor := Nat.pos_of_dvd_of_pos hdvd (by omega)
+  have : NeZero χ.conductor := ⟨by omega⟩
+  have hne : χ.primitiveCharacter ≠ 1 := fun h1 => hχ (by
+    rw [← DirichletCharacter.changeLevel_primitiveCharacter χ, h1, map_one])
+  have habel := iwaniec_block_abel1129 χ.primitiveCharacter hne s hσ m K
+  have hnotB : ¬ (iwGammaK1129 (200 * iwZexp1129 χ.conductor s.im N) *
+      (N : ℝ) ^ (1 - s.re - iwEpsK1129 (600 * iwZexp1129 χ.conductor s.im N)) ≤
+      1 / (3 * l)) := by
+    intro hB
+    exact (not_lt_of_ge hB) hres
   sorry
 
 /-- LEAF: Iwaniec 1974 page 102, the per block display of the proof of Lemma 8 as page 103 uses
