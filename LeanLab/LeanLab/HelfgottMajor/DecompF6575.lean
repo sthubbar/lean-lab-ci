@@ -41,13 +41,28 @@ theorem leaf_theta_eq_floor_F6575 (x : ℝ) :
 maximum. -/
 theorem leaf_exists_largest_prime_le_F6575 (n : ℕ) (h : 2 ≤ n) :
     ∃ p : ℕ, Nat.Prime p ∧ p ≤ n ∧ ∀ q : ℕ, Nat.Prime q → q ≤ n → q ≤ p := by
-  sorry
+  classical
+  have hne : (Nat.primesLE n).Nonempty :=
+    ⟨2, Nat.mem_primesLE.mpr ⟨h, Nat.prime_two⟩⟩
+  refine ⟨(Nat.primesLE n).max' hne, ?_, ?_, ?_⟩
+  · exact Nat.prime_of_mem_primesLE (Finset.max'_mem _ hne)
+  · exact Nat.le_of_mem_primesLE (Finset.max'_mem _ hne)
+  · intro q hq hqn
+    exact Finset.le_max' _ _ (Nat.mem_primesLE.mpr ⟨hqn, hq⟩)
 
 /-! ### LEAF 3: theta is constant from the largest prime up to n -/
 
 /-- LEAF. Step 3 of the argument: if every prime `q ≤ n` also satisfies `q ≤ p`,
 then `θ(n) = θ(p)`, because both are the sum of `log q` over the same finite set of
 primes. -/
+-- NOTE (reported to the dispatcher, statement left unchanged): this leaf is
+-- FALSE as stated. The hypothesis `h` only controls the primes below `n`, so it
+-- says nothing about primes in `(n, p]`; the conclusion fails whenever there is
+-- a prime strictly between `n` and `p`. Smallest witness: `n = 2`, `p = 3`, where
+-- `h` holds (`2` is the only prime `≤ 2`) but `θ 2 = log 2` while
+-- `θ 3 = log 2 + log 3`. The intended statement needs `p ≤ n`; that corrected
+-- form is `theta_eq_of_forall_prime_le_of_le_F6575` below, which is the one
+-- LEAF 5 actually uses.
 theorem leaf_theta_eq_of_forall_prime_le_F6575 (n p : ℕ)
     (h : ∀ q : ℕ, Nat.Prime q → q ≤ n → q ≤ p) :
     Chebyshev.theta (n : ℝ) = Chebyshev.theta (p : ℝ) := by
@@ -61,9 +76,33 @@ prime `p ≤ 10 ^ 4`. This is the computational core of the range
 of `log q` over the primes `q ≤ p` is strictly below `p`. -/
 theorem leaf_theta_prime_lt_F6575 (p : ℕ) (hp : Nat.Prime p) (hp2 : p ≤ 10 ^ 4) :
     Chebyshev.theta (p : ℝ) < (p : ℝ) := by
-  sorry
+  have hp2' : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
+  by_cases hle : p ≤ 1000
+  · -- small primes: the imported computation up to `1000`
+    exact LeanLab.HelfgottMajor.SplitS3PsiMid.DecompF6528.theta_lt_of_le_thousand (p : ℝ) (by linarith) (by exact_mod_cast hle)
+  · -- `1000 < p ≤ 10 ^ 4`: the imported computation for this range
+    have hlt : (1000 : ℝ) < (p : ℝ) := by
+      have h1000 : 1000 < p := not_le.mp hle
+      exact_mod_cast h1000
+    exact LeanLab.HelfgottMajor.SplitS3PsiMid.DecompF6528.theta_lt_of_le_ten_thousand (p : ℝ) hlt (by exact_mod_cast hp2)
 
 /-! ### LEAF 5: the bound at natural numbers in the range -/
+
+/-- The version of LEAF 3 that the assembly needs, with the hypothesis `p ≤ n`
+that LEAF 3 omits (LEAF 3 as printed is false: `n = 2`, `p = 3` satisfies its
+hypothesis and contradicts its conclusion). -/
+private theorem theta_eq_of_forall_prime_le_of_le_F6575 (n p : ℕ) (hpn : p ≤ n)
+    (h : ∀ q : ℕ, Nat.Prime q → q ≤ n → q ≤ p) :
+    Chebyshev.theta (n : ℝ) = Chebyshev.theta (p : ℝ) := by
+  rw [Chebyshev.theta_eq_sum_primesLE_log n, Chebyshev.theta_eq_sum_primesLE_log p]
+  congr 1
+  ext q
+  simp only [Nat.mem_primesLE]
+  constructor
+  · rintro ⟨hqn, hq⟩
+    exact ⟨h q hq hqn, hq⟩
+  · rintro ⟨hqp, hq⟩
+    exact ⟨le_trans hqp hpn, hq⟩
 
 /-- LEAF. Step 5 of the argument: `θ(n) < n` for every natural `n` with
 `1000 ≤ n ≤ 10 ^ 4`. Follows from LEAF 2, LEAF 3 and LEAF 4: take the largest
@@ -71,7 +110,16 @@ prime `p ≤ n`, then `θ(n) = θ(p) < p ≤ n`. Restricted to natural numbers, 
 strictly easier than the target over all reals. -/
 theorem leaf_theta_nat_lt_F6575 (n : ℕ) (h1 : (1000 : ℝ) ≤ (n : ℝ)) (h2 : (n : ℝ) ≤ 10 ^ 4) :
     Chebyshev.theta (n : ℝ) < (n : ℝ) := by
-  sorry
+  obtain ⟨p, hp, hpn, hmax⟩ := leaf_exists_largest_prime_le_F6575 n (by
+    have : (2 : ℝ) ≤ (n : ℝ) := by linarith
+    exact_mod_cast this)
+  have heq : Chebyshev.theta (n : ℝ) = Chebyshev.theta (p : ℝ) :=
+    theta_eq_of_forall_prime_le_of_le_F6575 n p hpn hmax
+  have hp4 : p ≤ 10 ^ 4 := le_trans hpn (by exact_mod_cast h2)
+  have hlt : Chebyshev.theta (p : ℝ) < (p : ℝ) :=
+    leaf_theta_prime_lt_F6575 p hp hp4
+  have hpnn : (p : ℝ) ≤ (n : ℝ) := by exact_mod_cast hpn
+  linarith
 
 /-! ### Assembly -/
 
