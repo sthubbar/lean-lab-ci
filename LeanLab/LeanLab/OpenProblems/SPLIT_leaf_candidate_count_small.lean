@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.OpenProblems.LeafCandidateCountCertificate
 
 /-!
 # SPLIT of `leaf_candidate_count_small`, folder OpenProblems, module SPLIT_leaf_card_lt_of_lcm_lt
@@ -753,7 +754,17 @@ the reciprocal-test helpers of `SPLIT_leaf_card_lt_of_lcm_lt`, for the `L` with 
 theorem leaf_candidate_count_band_1e5 (L : ℕ) (hL1 : 100000 ≤ L) (hL : L < 1000000) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
     T.card < 100 := by
-  sorry
+  have hbound := candidate_card_le_sieve L (by omega) T hdvd hform
+  by_cases hsmall : L / 2 < 50100
+  · have hmem : L / 2 ∈ List.range' 50000 100 := by
+      simp only [List.mem_range'_1]
+      omega
+    have hcheck := List.all_eq_true.mp candidateSieve_50000_50100 _ hmem
+    exact lt_of_le_of_lt hbound (of_decide_eq_true hcheck)
+  have hcount : (candidateDivisorList (L / 2).primeFactorsList).countP
+      candidateSieve < 100 := by
+    sorry
+  exact lt_of_le_of_lt hbound hcount
 
 /-- LEAF: counting step of `leaf_candidate_count_small` on the top band `1000000 ≤ L < 1965600`. A
 finite set of numbers `p - 1`, `p ≥ 5` prime, all dividing such an `L`, has fewer than `100` members.
