@@ -177,8 +177,11 @@ theorem leaf_majorant_shift_and_complexify524 (a b : ℝ) (hab : a < b)
     rw [hsum]
     exact hstep.trans hdom'
 
-/-- The target of the parent file in the small-width regime, assembled from the
-two width bands of the origin construction and the transfer step. -/
+/-- The target of the parent file in the small-width regime. This is the
+statement `leaf_majorant_small_width524` of
+`LeanLab.ExceptionalSet.SPLIT_leaf_interval_majorant524` (the Selberg
+majorant of the window on the grid `j / (H + 1)`), which is already in
+scope here through this file's first import. -/
 theorem leaf_majorant_small_width524_split (a b : ℝ) (hab : a < b) (ha : 0 ≤ a)
     (hb : b ≤ 1) (H : ℕ) (hH : 4 ≤ H) (hw1 : b - a ≤ 1 / 3)
     (hC1 : b - a + 4 / ((H : ℝ) + 1) < 1)
@@ -188,13 +191,6 @@ theorem leaf_majorant_small_width524_split (a b : ℝ) (hab : a < b) (ha : 0 ≤
       (∀ h ∈ Icc 1 H, ‖c h‖ ≤ 4 / (h : ℝ)) ∧
       ∀ x : ℝ, (if a ≤ Int.fract x ∧ Int.fract x < b then (1 : ℝ) else 0) ≤
         c₀ + (∑ h ∈ Icc 1 H, c h * eC ((h : ℝ) * x)).re := by
-  classical
-  have hw0 : 0 < b - a := by linarith
-  by_cases hw6 : b - a ≤ 1 / 6
-  · exact leaf_majorant_shift_and_complexify524 a b hab ha hb H hH hw1 hC1
-      (leaf_majorant_origin_narrow524 (b - a) H hw0 hw6 hH hC1 hC2)
-  · push_neg at hw6
-    exact leaf_majorant_shift_and_complexify524 a b hab ha hb H hH hw1 hC1
-      (leaf_majorant_origin_wide524 (b - a) H hw0 hw6 hw1 hH hC1 hC2)
+  exact leaf_majorant_small_width524 a b hab ha hb H hH hw1 hC1 hC2
 
 end LeanLab.ExceptionalSet.Decomp524a
