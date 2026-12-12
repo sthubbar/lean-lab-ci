@@ -1,0 +1,163 @@
+{
+ "run_id": "48931797910",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "ee41ee5786a153cec7628916140c22e19542c599",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Zinoviev1997",
+   "file": "LeanLab/LeanLab/Zinoviev1997/Decomp394a.lean",
+   "declaration": "canonical_zero_series",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 375,
+   "old": "  sorry",
+   "new": "  exact J1130_canonical_zero_series hq \u03c7 h\u03c7 T",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_short_sums_exceptional1129.lean",
+   "declaration": "leaf_siegel_gallagher28_1129",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 196,
+   "old": "  sorry",
+   "new": "  obtain \u27e8c, hc, hgap\u27e9 := LeanLab.PNTPort.DirichletZF.siegel_zero \u03b5 h\u03b5\n  refine \u27e8c * (8 : \u211d) ^ (-\u03b5), by positivity, ?_\u27e9\n  intro T hT r hr \u03c7 \u03b2 hrT _ hreal h\u03c7 h\u03b2 hz\n  let _ : NeZero r := hr\n  have hrpos : 0 < r := Nat.pos_of_ne_zero (NeZero.ne r)\n  have hr0 : (0 : \u211d) < r := by exact_mod_cast hrpos\n  have : NeZero (8 * r) := \u27e8Nat.mul_ne_zero (by norm_num) (NeZero.ne r)\u27e9\n  let hd : r \u2223 8 * r := Nat.dvd_mul_left r 8\n  have hzlift : (DirichletCharacter.changeLevel hd \u03c7).LFunction \u03b2 = 0 := by\n    rw [DirichletCharacter.LFunction_changeLevel hd \u03c7 (Or.inl h\u03c7), hz, zero_mul]\n  have hb := hgap (8 * r) (by omega) (DirichletCharacter.changeLevel hd \u03c7)\n    (LeanLab.PNTPort.DirichletZF.lift_ne_one hd h\u03c7)\n    (LeanLab.PNTPort.DirichletZF.lift_sq hd hreal) \u03b2 h\u03b2.le hzlift\n  have hfactor : ((8 * r : \u2115) : \u211d) ^ (-\u03b5) = (8 : \u211d) ^ (-\u03b5) * (r : \u211d) ^ (-\u03b5) := by\n    push_cast\n    exact Real.mul_rpow (by norm_num) (Nat.cast_nonneg r)\n  rw [hfactor] at hb\n  have hmono : T ^ (-\u03b5) \u2264 (r : \u211d) ^ (-\u03b5) :=\n    Real.rpow_le_rpow_of_nonpos hr0 hrT (by linarith)\n  have h8 : (0 : \u211d) \u2264 c * (8 : \u211d) ^ (-\u03b5) := by positivity\n  have := mul_le_mul_of_nonneg_left hmono h8\n  nlinarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/DecompJ251.lean",
+   "result": "0 sites closed",
+   "seconds": 1155
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_local_arc_shoulder1622_core_sum_mean_value.lean",
+   "result": "0 sites closed",
+   "seconds": 345
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/Zinoviev1997/Decomp394a.lean",
+   "result": "1 sites closed",
+   "seconds": 248
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/DecompF2085.lean",
+   "result": "0 sites closed",
+   "seconds": 497
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_short_sums_exceptional1129.lean",
+   "result": "1 sites closed",
+   "seconds": 1424
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp396d.lean",
+   "result": "0 sites closed",
+   "seconds": 408
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/MiddleSplit1124.lean",
+   "result": "0 sites closed",
+   "seconds": 621
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Lemma34FirstSumCases.lean",
+   "result": "0 sites closed",
+   "seconds": 1499
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT1622_mellin.lean",
+   "result": "0 sites closed",
+   "seconds": 717
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_theorem82.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_moment_low_mass_upper_half.lean",
+   "result": "0 sites closed",
+   "seconds": 980
+  }
+ ],
+ "summary": {
+  "requests": 29,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 12,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 8972
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 13,
+   "errors": 11,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
