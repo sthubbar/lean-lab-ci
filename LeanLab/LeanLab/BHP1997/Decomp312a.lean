@@ -7,6 +7,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.BHP1997.Sifted312
 import LeanLab.BHP1997.Decomp132
 import LeanLab.BHP1997.Decomp312c
+import LeanLab.BHP1997.SPLIT_Decomp312a_lower_mean_value_supply
 
 namespace LeanLab.BHP1997.Decomp312a
 open Classical Complex DecompC165b Decomp312c Decomp132
@@ -786,7 +787,7 @@ theorem lower_mean_value_supply (h4 : Thm4.Theorem4Paper) :
         ShortApproximation ε (section4SiftedFamily c0) b ∧
         ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
           ∀ k ∈ leftInterval ε x, section4SiftedFamily c0 x k ≤ Decomp132.primeWeight k := by
-  sorry
+  exact LowerSupply795.lower_mean_value_supply_split h4
 
 /-- Pages 24 to 41. The exact sealed lower leaf follows from the two
 smaller supply and Perron inputs. CONDITIONAL on those OPEN inputs.

@@ -9,12 +9,17 @@ separate leaves. The book 1501.05438 page 274 correction turns 0.77671 into 0.77
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Feed1122Decomp420b
+import LeanLab.Ternary.SPLIT_Feed1122Decomp420bP2_leaves
 
 set_option maxHeartbeats 1000000
 
 namespace LeanLab.Ternary.Task420
 open Finset MeasureTheory
-open LeanLab.Ternary.MMS (e e_add)
+open LeanLab.Ternary.MMS (e_add)
+
+/-- The complex additive character in the Fourier sums. The PNT import also
+defines a bounded continuous character. -/
+private noncomputable abbrev e : ℝ → ℂ := LeanLab.Ternary.MMS.e
 
 /-- Conjugation of the additive character. -/
 private theorem p2_conj_e (t : ℝ) : (starRingEnd ℂ) (e t) = e (-t) := by
@@ -85,6 +90,7 @@ private theorem p2_mul_conj_expansion (a : ℕ → ℂ) (ha : Summable fun n : �
             (p.1 : ℝ) * α + (((-(p.2 : ℤ) : ℤ) : ℝ) * α) := by
           push_cast
           ring
+        simp only [e]
         rw [hX, e_add]
         ring
 
@@ -1591,14 +1597,15 @@ theorem helfgott_E_bound (N : ℕ) (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     _ ≤ 8.4031e-12 * LeanLab.Helfgott2013.xOf N := hmain
 
 /-- LEAF: Helfgott 1312.7748v2 page 63, the display before 7.27, from 7.16 and 7.20:
-S eta star at zero is at most root pi over 2 plus 1.9075e-8, times x over kappa, MEDIUM. -/
+S eta star at zero is at most root pi over 2 plus 1.9075e-8, times x over kappa, MEDIUM.
+CONDITIONAL ON Feed1122Decomp580b.psi_explicit_bklnw. -/
 theorem helfgott_Sstar_zero_upper (N : ℕ) (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
         LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.eta2 LeanLab.HelfgottArcs.etaT2
           (49 * (n / LeanLab.Helfgott2013.xOf N))) ≤
       (Real.sqrt (Real.pi / 2) + 1.9075e-8) * LeanLab.Helfgott2013.xOf N /
         LeanLab.Helfgott2013.κ := by
-  sorry
+  exact helfgott_Sstar_zero_upper_of_psi N hN Feed1122Decomp580b.psi_explicit_bklnw
 
 /-- LEAF: Helfgott 1312.7748v2 pages 51 and 52, Proposition 6.2 applied with
 Corollary 5.7 and the minor arc bound 6.16, giving 6.19, so that the weighted
