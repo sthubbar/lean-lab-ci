@@ -475,3 +475,4 @@ theorem I_le_r3 : ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤
     _ ≤ (1 + ε) * LeanLab.PNTPort.Vinogradov.r3 N N + ε * (N : ℝ) ^ 2 := by linarith
 
 end LeanLab.VanDerCorput1939
+

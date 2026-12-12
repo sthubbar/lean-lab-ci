@@ -290,3 +290,4 @@ theorem fS_sum_tendsto_KP : ∀ ε : ℝ, 0 < ε → ∃ P₀ : ℕ, ∀ Q N : �
   linarith
 
 end LeanLab.VanDerCorput1939
+
