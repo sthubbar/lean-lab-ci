@@ -107,7 +107,7 @@ theorem leaf_ofw_model_negative (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 
       (∑' n : ℤ, if n < 0 then
         ‖fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2 else 0)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  exact OfwModelNegative.offwindow_negative_model_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
 
 
 /-- The squared generating function has no negative frequency: `F_{X,M}²` is a trigonometric
@@ -192,7 +192,7 @@ theorem leaf_ofw_short (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)
           fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2
         else 0)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  exact offwindow_odd_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
 
 /-- LEAF: the damped middle frequencies `X < n ≤ X ^ 2`, where the truncation of `F_X` at `X ^ 2`
 plays no role and the coefficient of the squared generating function is exactly
@@ -210,7 +210,7 @@ theorem leaf_ofw_high_middle (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4
           fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2
         else 0)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  exact damped_middle_arc_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
 
 /-- LEAF: the frequencies beyond the truncation, `n > X ^ 2`.  There the coefficient of
 `F_{X,X²}²` is a partial convolution damped by `e^{-n/X} ≤ e^{-X}`, and the model coefficient is
@@ -226,7 +226,7 @@ theorem leaf_ofw_high_tail (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)
         ‖fourierCoeff (fun t => FX X (X ^ 2) t ^ 2 - Vfun X (Nat.sqrt X) (Nat.sqrt X) t) n‖ ^ 2
         else 0)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  sorry
+  exact offwindow_high_tail_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
 
 /-- At a frequency `0 ≤ n ≤ X ^ 2` the coefficient of the difference is
 `R_Λ(n) e^{-n/X}` minus the model coefficient. -/

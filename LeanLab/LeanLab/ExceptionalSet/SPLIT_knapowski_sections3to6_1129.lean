@@ -1,3 +1,4 @@
+import LeanLab.ExceptionalSet.SPLIT_SPLIT_knapowski_sections3to6_1129_824
 import LeanLab.ExceptionalSet.KnapowskiTuran1129
 
 /-!
@@ -38,6 +39,10 @@ assembly `knapowski_sections3to6_of_split1129` whose conclusion is
 `type_of% @leaf_knapowski_sections3to6_1129`. The assembly also uses lemma
 (ii) through the existing LEAF `leaf_principal_zero_free1129`.
 
+The four display proofs use the companion split for task824. The local
+theorems at the end discharge the assembly inputs and give displays 6.3
+and 6.4, and lemma iii for all widths up to one.
+
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 
@@ -46,72 +51,6 @@ namespace LeanLab.ExceptionalSet.UpJ200.KnapowskiSec36Split1129
 open Real Finset DirichletCharacter
 open LeanLab.ExceptionalSet.UpJ200.KnapowskiSplit1129
 open LeanLab.ExceptionalSet.UpJ200.KnapowskiTuran1129
-
-/-- Knapowski 1962 page 169, section 2: `f(s, χ) = L(s, χ) L(s + δ₁, χ χ₁)`.
-At `s = β₁` the Lean value is not the printed one when `χ = χ₁`, see the
-note in `KnapowskiTuran1129`; every statement below excludes `s = β₁`.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def fKnap1129 {m : ℕ} [NeZero m] (χ₁ χ : DirichletCharacter ℂ m) (δ₁ : ℝ) (s : ℂ) : ℂ :=
-  χ.LFunction s * (χ * χ₁).LFunction (s + (δ₁ : ℂ))
-
-/-- Knapowski 1962 page 170, after lemma (i): `λ' = δ' log kU'` with
-`δ' = 1 - β'`, `U' = 1 + |γ'|`, for the zero `ρ' = β' + i γ'`.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def lamKnap1129 (m : ℕ) (ρ : ℂ) : ℝ :=
-  (1 - ρ.re) * Real.log (m * (1 + |ρ.im|))
-
-/-- Knapowski 1962 page 172, the kernel in braces in `J_r`:
-`e^(Aw) (e^(Bw) - e^(-Bw)) / (2Bw)`.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def kerKnap1129 (A B : ℝ) (w : ℂ) : ℂ :=
-  Complex.exp (A * w) * ((Complex.exp (B * w) - Complex.exp (-(B * w))) / (2 * B * w))
-
-/-- Knapowski 1962 page 172, first display:
-`J_r(ρ') = -(1/2πi) ∫_(2) {e^(Aw) (e^(Bw) - e^(-Bw)) / (2Bw)}^r f'/f(ρ' + w) dw`
-with `A = 2α/δ'`, `B = α/δ'`, page 171, `δ' = 1 - Re ρ'`. On the line
-`w = 2 + it`, `dw = i dt`, so the factor is `-(1/2π)`.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def JrKnap1129 {m : ℕ} [NeZero m] (χ₁ χ : DirichletCharacter ℂ m) (δ₁ α : ℝ) (ρ : ℂ)
-    (r : ℕ) : ℂ :=
-  -(((2 * Real.pi)⁻¹ : ℝ) : ℂ) * ∫ t : ℝ,
-    kerKnap1129 (2 * α / (1 - ρ.re)) (α / (1 - ρ.re)) (2 + t * Complex.I) ^ r *
-      logDeriv (fKnap1129 χ₁ χ δ₁) (ρ + (2 + t * Complex.I))
-
-/-- Knapowski 1962 page 173, after (4.2):
-`a_ρ = e^(A(ρ-ρ')) (e^(B(ρ-ρ')) - e^(-B(ρ-ρ'))) / (2B(ρ-ρ'))` for `ρ ≠ ρ'`
-and `a_ρ' = 1`.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def aKnap1129 (α : ℝ) (ρ z : ℂ) : ℂ :=
-  if z = ρ then 1 else kerKnap1129 (2 * α / (1 - ρ.re)) (α / (1 - ρ.re)) (z - ρ)
-
-/-- Knapowski 1962 page 172, (4.1): the zeros `ρ` of `f(s)` over which the
-residue sum runs, those right of the line `σ = -1/2` to which the contour is
-moved, with `s = β₁` excluded.
-AI wrote the Lean code. Binary Goldbach is open. -/
-def zerosKnap1129 {m : ℕ} [NeZero m] (χ₁ χ : DirichletCharacter ℂ m) (β₁ : ℝ) : Set ℂ :=
-  {z | z ≠ (β₁ : ℂ) ∧ -1 / 2 < z.re ∧ fKnap1129 χ₁ χ (1 - β₁) z = 0}
-
-/-- Knapowski 1962 page 171 lemma (iii) and page 173: the square
-`Q(γ', δ')`: `γ' - δ' ≤ t ≤ γ' + δ'`, `1 - 2δ' ≤ σ ≤ 1`.
-AI wrote the Lean code. Binary Goldbach is open. -/
-def nearQKnap1129 (ρ : ℂ) : Set ℂ :=
-  {z | |z.im - ρ.im| ≤ 1 - ρ.re ∧ 1 - 2 * (1 - ρ.re) ≤ z.re ∧ z.re ≤ 1}
-
-/-- Knapowski 1962 (4.2), (5.1), (6.1): `Σ_{ρ ∈ S} a_ρ^r`, each zero counted
-with its multiplicity, the order of `f` there.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def zeroSumKnap1129 {m : ℕ} [NeZero m] (χ₁ χ : DirichletCharacter ℂ m) (β₁ α : ℝ)
-    (ρ : ℂ) (S : Set ℂ) (r : ℕ) : ℂ :=
-  ∑' z : ℂ, S.indicator
-    (fun z => (analyticOrderNatAt (fKnap1129 χ₁ χ (1 - β₁)) z : ℂ) * aKnap1129 α ρ z ^ r) z
-
-/-- Knapowski 1962 page 173, section 5: `I = Σ_{ρ ∈ S} |a_ρ|^r`, each zero
-counted with its multiplicity.
-AI wrote the Lean code. Binary Goldbach is open. -/
-noncomputable def absZeroSumKnap1129 {m : ℕ} [NeZero m] (χ₁ χ : DirichletCharacter ℂ m) (β₁ α : ℝ)
-    (ρ : ℂ) (S : Set ℂ) (r : ℕ) : ℝ :=
-  ∑' z : ℂ, S.indicator
-    (fun z => (analyticOrderNatAt (fKnap1129 χ₁ χ (1 - β₁)) z : ℝ) * ‖aKnap1129 α ρ z‖ ^ r) z
 
 /-- LEAF: Knapowski 1962 page 172, displays (3.3), (3.4), (3.5), (3.6). Class MEDIUM.
 Term by term integration of the Dirichlet series of `f'/f`, the vanishing of
@@ -130,7 +69,70 @@ theorem leaf_knapowski_display36_1129 : ∀ c₁₂ c₁₃ α : ℝ, 0 < c₁�
         ‖JrKnap1129 χ₁ χ (1 - β₁) α ρ r‖ ≤
           3 * c₁₃ * Real.exp ((3 * α * c₁₃ + 1) * lamKnap1129 m ρ) *
             primePowSum1129 χ₁ (1 - β₁) (α * c₁₂) (3 * α * c₁₃) (m * (1 + |ρ.im|)) := by
-  sorry
+  intro c₁₂ c₁₃ α h12 h13 hα m hm χ₁ χ β₁ hβ hχ₁ _ ρ hρ hρ' r hr hr₁ hr₂
+  let X : ℝ := m * (1 + |ρ.im|)
+  let gap := 1 - ρ.re
+  let B := α / gap
+  have hmpos : (1 : ℝ) ≤ m := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne m)
+  have hX : 1 ≤ X := by
+    dsimp [X]
+    nlinarith [mul_nonneg (zero_le_one.trans hmpos) (abs_nonneg ρ.im)]
+  have hδ : 0 < gap := sub_pos.mpr hρ'
+  have hB : 0 < B := div_pos (by linarith) hδ
+  let W := (Finset.Icc ⌈X ^ (α * c₁₂)⌉₊ ⌊X ^ (3 * α * c₁₃)⌋₊).filter IsPrimePow
+  let b := charFactor824 χ₁ χ (1 - β₁)
+  let lambdaValue := lamKnap1129 m ρ
+  let C := 3 * c₁₃ * Real.exp ((3 * α * c₁₃ + 1) * lambdaValue)
+  let a := fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ) * b n / (n : ℂ) ^ ρ
+  have hsum : JrKnap1129 χ₁ χ (1 - β₁) α ρ r = ∑ n ∈ W, a n * lineWeight824 B r n := by
+    rw [leaf_knapowski_integrate_series_824 χ₁ χ (sub_pos.mpr hβ) (by linarith) hρ hρ' hr]
+    apply tsum_eq_sum
+    intro n hn
+    by_cases hp : IsPrimePow n
+    · have hn0 := hp.one_lt.trans' Nat.zero_lt_one
+      rw [leaf_knapowski_weight_line_shift_824 hB hr hn0]
+      apply mul_eq_zero_of_right
+      apply leaf_knapowski_weight_support_824 hB hr
+      by_contra! hu
+      exact hn (Finset.mem_filter.mpr
+        ⟨leaf_knapowski_window_indices_824 (zero_lt_one.trans_le hX) (by linarith) hδ hn0
+          hr₁ hr₂ hu, hp⟩)
+    · simp [ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hp]
+  rw [hsum]
+  change _ ≤ C * ∑ n ∈ W, (1 + (χ₁ (n : ZMod m)).re * (n : ℝ) ^ (-(1 - β₁))) / n
+  rw [Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum ?_)
+  intro n hn
+  obtain ⟨hnW, hp⟩ := Finset.mem_filter.mp hn
+  have hn1 := hp.one_lt.le
+  have hn0 := Nat.zero_lt_one.trans_le hn1
+  let v := 1 + (χ₁ (n : ZMod m)).re * (n : ℝ) ^ (-(1 - β₁))
+  have hb : ‖b n‖ ≤ v := leaf_knapowski_coefficient_norm_824 χ₁ χ hχ₁ (by linarith) hn1
+  have hv : 0 ≤ v := (norm_nonneg _).trans hb
+  have hnX := (Nat.le_floor_iff (Real.rpow_nonneg (zero_le_one.trans hX) _)).mp
+    (Finset.mem_Icc.mp hnW).2
+  have hw := leaf_knapowski_window_weight_824 hX (by exact_mod_cast hn1 : (1:ℝ) ≤ n)
+    (show 0 < α by linarith) (show 0 ≤ c₁₃ by linarith) hδ hnX
+  have hR : ‖lineWeight824 B r n‖ ≤ gap / α := by
+    rw [leaf_knapowski_weight_line_shift_824 hB hr hn0]
+    have h := leaf_knapowski_display35_824 (u := 2 * B * r - Real.log n) hB hr
+    change ‖fourierWeight824 B _ r‖ ≤ _ at h
+    refine h.trans ?_
+    calc
+      2 / (B * Real.pi) ≤ 1 / B := by
+        rw [div_le_div_iff₀ (by positivity) hB]
+        nlinarith [mul_le_mul_of_nonneg_left Real.pi_gt_three.le hB.le]
+      _ = _ := by dsimp [B]; field_simp
+  have hΛ : ‖(ArithmeticFunction.vonMangoldt n : ℂ)‖ ≤ Real.log n := by
+    simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+      using (ArithmeticFunction.vonMangoldt_le_log (n := n))
+  dsimp only [a]
+  rw [norm_mul, norm_div, norm_mul, Complex.norm_natCast_cpow_of_pos hn0]
+  calc
+    _ ≤ (Real.log n * v / (n : ℝ) ^ ρ.re) * (gap / α) := by gcongr
+    _ = (gap / α * Real.log n / (n : ℝ) ^ (1 - gap)) * v := by dsimp [gap]; ring_nf
+    _ ≤ (C / n) * v := mul_le_mul_of_nonneg_right hw hv
+    _ = _ := by dsimp [v]; ring
 
 /-- LEAF: Knapowski 1962 pages 172 to 173, displays (4.1) and (4.2). Class HARD.
 The theorem of residues moves the line of `J_r` to `Re w = -1/2 - β'`; the
@@ -153,7 +155,41 @@ theorem leaf_knapowski_display41_42_1129 : ∀ c₁₂ α : ℝ, 12 ≤ c₁₂ 
             ‖aKnap1129 α ρ z‖ ^ r) z) ∧
         ‖zeroSumKnap1129 χ₁ χ β₁ α ρ (zerosKnap1129 χ₁ χ β₁) r‖ - 1 / α ^ r ≤
           ‖JrKnap1129 χ₁ χ (1 - β₁) α ρ r‖ := by
-  sorry
+  intro c α hc hα
+  obtain ⟨b,hb,hregular⟩ := leaf_knapowski_exceptional_order_824
+  obtain ⟨K,hsmall⟩ := leaf_knapowski_left_small_824
+  refine ⟨min b 1,max K (Real.exp 4),lt_min hb one_pos,?_⟩
+  intro q hq χ₁ χ β hK hβ hβ' hχ₁ hquad hz hχ ρ _ _ hρ hρ' r hr hrc
+  have he := (le_max_right K (Real.exp 4)).trans hK
+  have hqpos : (0:ℝ) < q := (Real.exp_pos _).trans_le he
+  have hlog : 4 ≤ Real.log q := (Real.le_log_iff_exp_le hqpos).mpr he
+  have hq2 : 2 ≤ q := by
+    have H := Real.add_one_le_exp 4
+    exact_mod_cast (by linarith : (2:ℝ) ≤ q)
+  have hden : 0 < Real.log q := by linarith
+  have h1 := div_le_div_of_nonneg_right (min_le_left b 1) hden.le
+  have h2 := div_le_div_of_nonneg_right (min_le_right b 1) hden.le
+  have hrec : 1/Real.log q ≤ 1/4 := by apply one_div_le_one_div_of_le <;> linarith
+  have hb' : 3/4 ≤ β := by linarith
+  have hX : (1:ℝ) ≤ q*(1+|ρ.im|) := by
+    apply one_le_mul_of_one_le_of_one_le
+    · exact_mod_cast (by omega : 1 ≤ q)
+    · linarith [abs_nonneg ρ.im]
+  have hl : 0 ≤ lamKnap1129 q ρ := mul_nonneg (sub_nonneg.mpr hρ'.le) (Real.log_nonneg hX)
+  obtain ⟨hint,hnorm⟩ := hsmall q χ₁ χ β α ρ r ((le_max_left _ _).trans hK) hb' hβ' hα hρ hρ' hr
+    ((mul_le_mul_of_nonneg_right hc hl).trans hrc)
+  have H := leaf_knapowski_shift_identity_824 χ₁ χ hq2 hχ hb' hβ' hα hρ hρ' hr
+    (hregular q χ₁ χ β hq2 (by linarith) hβ' hχ₁ hquad hz hχ) hint
+  refine ⟨leaf_knapowski_residue_summable_824 χ₁ χ hq2 hχ hβ' hα hρ hρ' hr,?_⟩
+  let S := zeroSumKnap1129 χ₁ χ β α ρ (zerosKnap1129 χ₁ χ β) r
+  let J := JrKnap1129 χ₁ χ (1-β) α ρ r
+  let Ileft := leftIntegral824 χ₁ χ β α ρ r
+  change J = -S-Ileft at H
+  change ‖S‖-1/α^r ≤ ‖J‖
+  have hh : -S = J+Ileft := by rw [H]; ring
+  have hh' := norm_add_le J Ileft
+  rw [← hh,norm_neg] at hh'
+  linarith
 
 /-- LEAF: Knapowski 1962 pages 173 to 175, section 5 up to the bound
 `I < c₂₃ λ'/α^r` before (5.1). Class HARD. The zeros outside `Q(γ', δ')`
@@ -183,7 +219,75 @@ theorem leaf_knapowski_display51_far_1129 : ∀ c₁₂ c₁₃ : ℝ, 12 ≤ c�
               absZeroSumKnap1129 χ₁ χ β₁ α ρ'
                   (zerosKnap1129 χ₁ χ β₁ \ nearQKnap1129 ρ') r ≤
                 c₂₃ * lamKnap1129 m ρ' / α ^ r := by
-  sorry
+  classical
+  intro c₁₂ c₁₃ hc₁₂ hc₁₃
+  obtain ⟨C, hC, hmass⟩ := leaf_knapowski_box_mass_824
+  obtain ⟨c₀, c₈, hc₀, hc₈, hgap⟩ := lemma_ii_of_principal1129
+    LeanLab.ExceptionalSet.UpJ200.PrincipalZeroFree1129.principal_zero_free1129
+  let G := ∑' p : Bool × ℕ × ℕ, ((p.2.1 : ℝ)+2) * Real.exp (-(p.2.1 : ℝ)) *
+    (((p.2.2 : ℝ)+2) / max 1 (p.2.2 : ℝ)^3)
+  have hG : 0 ≤ G := tsum_nonneg fun _ => by positivity
+  refine ⟨(C+1) * (1+1/c₈) * Real.exp (7*c₁₃) * (G+1), by positivity, ?_⟩
+  intro α hα
+  let E := Real.exp (5*α)
+  refine ⟨c₀, max 2 ((1+2*E)^2), hc₀, ?_⟩
+  intro m hm χ₁ χ β hK hβ hβ1 hχ₁ hquad hzero hχ ρ₀ hlo hne0 hz0 ρ hne hz hle hhi hheight hfree r hr _ hrupper
+  have hm2 : (2 : ℝ) ≤ m := (le_max_left _ _).trans hK
+  have hρ := hlo.trans hle
+  let U := 1 + |ρ₀.im|
+  let V := 1 + |ρ.im|
+  let δ := 1 - ρ.re
+  let X : ℝ := m * U
+  let Y : ℝ := m * V
+  let v := lamKnap1129 m ρ
+  have hU : 1 ≤ U := by dsimp [U]; linarith [abs_nonneg ρ₀.im]
+  have hV : 1 ≤ V := by dsimp [V]; linarith [abs_nonneg ρ.im]
+  have hX : 1 < X := by dsimp [X]; nlinarith [mul_nonneg (show (0 : ℝ) ≤ m by positivity) (sub_nonneg.mpr hU)]
+  have hx := Real.log_pos hX
+  have hδ : 0 < δ := sub_pos.mpr hhi
+  have hv : c₈ ≤ v := hgap m hm χ₁ χ β hβ hβ1 hχ₁ hquad hzero hχ ρ hρ hne hz
+  have hvpos := hc₈.trans_le hv
+  have hcmp : Real.log Y ≤ 2 * Real.log X := by
+    apply (log_compare1129 (E := E) (Real.exp_pos _).le ((le_max_right _ _).trans hK) hU hV ?_).1
+    have habs : |V-U| ≤ |ρ.im-ρ₀.im| := by simpa [V,U] using abs_abs_sub_abs_le_abs_sub ρ.im ρ₀.im
+    apply habs.trans (hheight.trans ?_)
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by linarith) hx.le) (Real.exp_pos _).le
+  let Z := zerosKnap1129 χ₁ χ β \ nearQKnap1129 ρ
+  let M := fun z => (analyticOrderNatAt (fKnap1129 χ₁ χ (1-β)) z : ℝ)
+  let K := fun z => ‖aKnap1129 α ρ z‖ ^ r
+  let P := Real.exp (7*c₁₃)
+  let A := C * (1+v)
+  let B := P / α^r
+  have ha : 0 < α := by linarith
+  have hP : 0 < P := Real.exp_pos _
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hB : 0 ≤ B := by dsimp [B]; positivity
+  have hsum := leaf_knapowski_sum_boxes_824 (Z := Z) (farBoxIndex824 ρ) M K
+    (fun _ => Nat.cast_nonneg _) (fun _ => by dsimp [K]; positivity) hA hB (by
+      intro s i j T hT
+      have H := hmass m χ₁ χ β ρ (by exact_mod_cast hm2) hχ hβ1 hρ hhi s i j T
+        (fun z h => ⟨(hT z h).1.1,(hT z h).2⟩)
+      dsimp only [A,v,M]
+      nlinarith only [H]) (by
+      intro z hzZ
+      have hz' := leaf_knapowski_zero_re_824 χ₁ χ hβ1 hχ hzZ.1
+      apply leaf_knapowski_far_coefficient_824 hα (by linarith : 0 ≤ 7*c₁₃) hρ hhi hz'.le hzZ.2 hr
+      intro hright hheight'
+      have hh : z.re < ρ.re + 1 / (α * Real.log X) := by
+        by_contra! hh
+        exact hfree z hh (by linarith) hheight' hzZ.1.1 hzZ.1.2.2
+      exact leaf_knapowski_height_exponent_824 ha hδ hx (by linarith : 0 ≤ c₁₃) (Nat.cast_nonneg r)
+        (by linarith) hcmp hrupper)
+  refine hsum.2.trans ?_
+  change C*(1+v)*(P/α^r)*G ≤ (C+1)*(1+1/c₈)*P*(G+1)*v/α^r
+  rw [le_div_iff₀ (pow_pos ha _)]
+  have hcancel : C*(1+v)*(P/α^r)*G*α^r = C*(1+v)*P*G := by field_simp
+  rw [hcancel]
+  have h1 : 1 ≤ (1/c₈)*v := by rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hc₈]; linarith
+  have hbound : 1+v ≤ (1+1/c₈)*v := by nlinarith
+  calc
+    _ ≤ (C+1)*((1+1/c₈)*v)*P*(G+1) := by gcongr <;> linarith
+    _ = _ := by ring
 
 /-- LEAF: Knapowski 1962 page 175, the use of lemma (iii), display (2.5) page
 171, in (6.1): `N ≤ M`. Class HARD. With `ω = δ' ≤ 1/2`, `t₀ = γ'`, the
@@ -204,7 +308,28 @@ theorem leaf_knapowski_lemma_iii_near_1129 : ∃ c₉ c₀ K : ℝ, 0 < c₉ ∧
         ∑ᶠ z ∈ zerosKnap1129 χ₁ χ β₁ ∩ nearQKnap1129 ρ,
             (analyticOrderNatAt (fKnap1129 χ₁ χ (1 - β₁)) z : ℝ) ≤
           c₉ * lamKnap1129 m ρ := by
-  sorry
+  classical
+  obtain ⟨C, hC, hcount⟩ := leaf_knapowski_product_square_824
+  obtain ⟨c₀, c₈, hc₀, hc₈, hgap⟩ := lemma_ii_of_principal1129
+    LeanLab.ExceptionalSet.UpJ200.PrincipalZeroFree1129.principal_zero_free1129
+  refine ⟨(C + 1) * (1 + 1 / c₈), c₀, 2, by positivity, hc₀, ?_⟩
+  intro m hm χ₁ χ β hm2 hβ hβ1 hχ₁ hquad hzero hχ ρ hne hz hlo hup
+  have hfin := leaf_knapowski_near_finite_824 χ₁ χ hχ hβ1 ρ
+  refine ⟨hfin, leaf_knapowski_zero_order_824 χ₁ χ hχ hβ1 hne hz, ?_⟩
+  rw [finsum_mem_eq_finite_toFinset_sum _ hfin]
+  have hbound := hcount m χ₁ χ β ρ.im (1 - ρ.re) (by exact_mod_cast hm2) hχ hβ1
+    (sub_pos.mpr hup) hfin.toFinset (by
+      intro z h
+      obtain ⟨⟨hb, hre, _⟩, hi, hr, _⟩ := (Set.Finite.mem_toFinset hfin).mp h
+      exact ⟨hb, max_le hre.le hr, le_min hi (by linarith)⟩)
+  let v := lamKnap1129 m ρ
+  have hv : c₈ ≤ v := hgap m hm χ₁ χ β hβ hβ1 hχ₁ hquad hzero hχ ρ hlo hne hz
+  change _ ≤ (C + 1) * (1 + 1 / c₈) * v
+  refine hbound.trans ?_
+  change C * (1 + v) ≤ _
+  have hone : 1 ≤ (1 / c₈) * v := by rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hc₈]; linarith
+  have hvpos : 0 < v := hc₈.trans_le hv
+  nlinarith [mul_nonneg hC (sub_nonneg.mpr hone)]
 
 /-- Knapowski 1962 page 175, (5.1) from (4.2) and the bound on `I`: the sum
 over all zeros splits into the sum over `Q(γ', δ')` and the rest, and the
@@ -574,5 +699,76 @@ theorem knapowski_sections3to6_of_split1129
   have hE23 : 0 < E2 * E3 := by positivity
   have := lt_of_mul_lt_mul_right hfinal hE23.le
   exact this
+
+/-- Knapowski pages 171 to 175 through display 6.3. Discharge all six inputs of the sealed assembly. -/
+theorem knapowski_sections3to6_824 : type_of% @leaf_knapowski_sections3to6_1129 := by
+  exact knapowski_sections3to6_of_split1129
+    LeanLab.ExceptionalSet.UpJ200.PrincipalZeroFree1129.principal_zero_free1129
+    leaf_turan_second_main1129 leaf_knapowski_display36_1129 leaf_knapowski_display41_42_1129
+    leaf_knapowski_display51_far_1129 leaf_knapowski_lemma_iii_near_1129
+
+/-- Knapowski page 175 display 6.3. Select the zero by lemma i. -/
+theorem knapowski_display63_824 : Display63_1129 := by
+  exact display63_of_pieces1129 leaf_knapowski_lemma_i_1129 knapowski_sections3to6_824
+
+/-- Knapowski page 175 display 6.4. Enlarge the interval to recover the original height. -/
+theorem knapowski_display64_824 : type_of% @leaf_knapowski_display64_1129 := by
+  exact knapowski_display64_of_pieces1129 knapowski_display63_824
+
+/-- Knapowski page 171 display 2.5. Use lemma ii when the square contains a zero to absorb the additive constant. -/
+theorem knapowski_lemma_iii_824 : type_of% @leaf_knapowski_lemma_iii_1129 := by
+  classical
+  obtain ⟨C,hC,hcount⟩ := leaf_knapowski_distinct_square_824
+  obtain ⟨b,c,hb,hc,hgap⟩ := lemma_ii_of_principal1129
+    LeanLab.ExceptionalSet.UpJ200.PrincipalZeroFree1129.principal_zero_free1129
+  let D := 4+4/c
+  have hD : 0 < D := by dsimp [D]; positivity
+  refine ⟨min b 1,(C+1)*(D+1),Real.exp 4,lt_min hb one_pos,by positivity,?_⟩
+  intro q hq χ₁ χ β hK hβ hβ' hχ₁ hquad hzero hχ ω t hω hω' S hS
+  have hqpos := (Real.exp_pos _).trans_le hK
+  have hlog : 4 ≤ Real.log q := (Real.le_log_iff_exp_le hqpos).mpr hK
+  have hq2 : 2 ≤ q := by
+    have h := Real.add_one_le_exp 4
+    exact_mod_cast (by linarith : (2:ℝ) ≤ q)
+  have hβh : 3/4 ≤ β := by
+    have h1 := div_le_div_of_nonneg_right (min_le_right b 1) (by linarith : 0 ≤ Real.log q)
+    have h2 : 1 / Real.log q ≤ 1/4 := one_div_le_one_div_of_le (by norm_num) hlog
+    linarith
+  have hb' : 1-b/Real.log q < β := by
+    have := div_le_div_of_nonneg_right (min_le_left b 1) (by linarith : 0 ≤ Real.log q)
+    linarith
+  let X : ℝ := q*(1+|t|)
+  have hqx : (q:ℝ) ≤ X := le_mul_of_one_le_right hqpos.le (by linarith [abs_nonneg t])
+  have hX : 4 ≤ Real.log X := hlog.trans (Real.log_le_log hqpos hqx)
+  let v := ω*Real.log X
+  have hv : 0 ≤ v := mul_nonneg hω.le (by linarith)
+  rw [add_comm (abs t) 1,mul_assoc ((C+1)*(D+1))]
+  change (S.card:ℝ) ≤ (C+1)*(D+1)*v
+  obtain hSe | hSe := S.eq_empty_or_nonempty
+  · subst S; simp; positivity
+  obtain ⟨z,hz⟩ := hSe
+  obtain ⟨hne,hz0,hyt,hzlo,hzhi⟩ := hS z hz
+  have hlow : 1 ≤ D*v := by
+    by_cases hw : 1/4 ≤ ω
+    · have h1 : 1 ≤ v := by dsimp [v]; nlinarith [mul_le_mul_of_nonneg_left hX hω.le]
+      have hD1 : 1 ≤ D := by dsimp [D]; linarith [div_pos (by norm_num : (0:ℝ)<4) hc]
+      exact one_le_mul_of_one_le_of_one_le hD1 h1
+    · have hgap' := hgap q hq χ₁ χ β hb' hβ' hχ₁ hquad hzero hχ z (by linarith : 1/2 ≤ z.re) hne hz0
+      have hcomp := leaf_knapowski_adjacent_log_824 hq2 (hyt.trans hω')
+      change _ ≤ 2*Real.log X at hcomp
+      change c ≤ (1-z.re)*Real.log (q*(1+|z.im|)) at hgap'
+      have hcv : c ≤ 4*v := by
+        refine hgap'.trans ?_
+        calc
+          _ ≤ (1-z.re)*(2*Real.log X) := mul_le_mul_of_nonneg_left hcomp (by linarith)
+          _ ≤ 4*v := by dsimp [v]; nlinarith [mul_le_mul_of_nonneg_right hzlo (by linarith : 0 ≤ Real.log X)]
+      have h1 : 1 ≤ 4/c*v := by rw [div_mul_eq_mul_div,le_div_iff₀ hc]; linarith
+      dsimp only [D]; nlinarith
+  have H := hcount q χ₁ χ β t ω hq2 hχ hβh hβ' hω hω' S (by
+    intro u hu
+    obtain ⟨a,b,c,d,_⟩ := hS u hu
+    exact ⟨a,b,c,d⟩)
+  change (S.card:ℝ) ≤ C*(1+v) at H
+  nlinarith [mul_le_mul_of_nonneg_left hlow hC, mul_nonneg hD.le hv]
 
 end LeanLab.ExceptionalSet.UpJ200.KnapowskiSec36Split1129

@@ -1,3 +1,4 @@
+import LeanLab.ExceptionalSet.SPLIT_SPLIT_short_sums_exceptional1129_825
 import LeanLab.ExceptionalSet.SPLIT_leaf_prime_product_mv_short731
 import LeanLab.ExceptionalSet.SPLIT_leaf_absent_log_weight
 import LeanLab.ExceptionalSet.SPLIT_leaf_absent_window_partition
@@ -14,9 +15,9 @@ Contents.
 * `exceptional_prime_window1129`, PROVED: the window bound per character with
   one real zero removed.
 * `leaf_deuring_heilbronn_gallagher27_1129`, LEAF HARD: Gallagher display 27.
-* `leaf_zero_sum_width_gallagher30_1129`, LEAF MEDIUM: the density display after
+* `leaf_zero_sum_width_gallagher30_1129`, PROVED: the density display after
   display 30 with explicit width.
-* `leaf_siegel_gallagher28_1129`, LEAF HARD: Siegel's estimate, display 28.
+* `leaf_siegel_gallagher28_1129`, PROVED: Siegel's estimate, display 28.
 * `exceptional_zero_mass_of1129`, PROVED, CONDITIONAL ON the three displays:
   the zero mass with the exceptional factor, Gallagher page 338 last display.
 * `prime_product_mv_short_sums_of_zero_mass1129`, PROVED assembly,
@@ -161,6 +162,10 @@ theorem leaf_deuring_heilbronn_gallagher27_1129 : ∃ c₁ c₂ : ℝ, 0 < c₁ 
             ¬ (q = r ∧ HEq ψ χ ∧ ρ = (β : ℂ)) →
             ρ.re ≤ 1 - c₂ / Real.log T *
               Real.log (Real.exp 1 * c₁ / ((1 - β) * Real.log T)) := by
+  apply ShortSumsSplit825.leaf_repulsion_of_single_modulus825
+  apply ShortSumsSplit825.leaf_height_of_knapowski_region825
+  apply ShortSumsSplit825.leaf_native_region_of_display21825
+  -- Knapowski 1962 page 169 display 2.1 for the zeros of the product f.
   sorry
 
 /-- LEAF: Gallagher 1970 page 338, the display after display 30. Class MEDIUM.
@@ -181,7 +186,61 @@ theorem leaf_zero_sum_width_gallagher30_1129 :
           ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive),
             ∑ ρ ∈ S k χ, (mult χ ρ : ℝ) * ((N : ℝ) / ((N : ℝ) ^ θ) ^ 8) ^ (ρ.re - 1)
           ≤ C * Real.exp (-c * η * Real.log N) := by
-  sorry
+  classical
+  obtain ⟨K, D, hK, hD, hdens⟩ := ShortSumsSplit825.leaf_family_density825
+  refine ⟨1 / 4, 3 * D, min (1 / 16) (1 / (40 * K)), by norm_num, by positivity,
+    lt_min (by norm_num) (by positivity), ?_⟩
+  intro θ hθ hθ₀
+  obtain ⟨hθ₁, hθ₂⟩ := le_min_iff.mp hθ₀
+  have hKθ : 40 * K * θ ≤ 1 := by
+    simpa only [mul_comm θ] using (le_div_iff₀ (by positivity : 0 < 40 * K)).mp hθ₂
+  refine ⟨max 2 ⌈(Real.exp 8) ^ (1 / θ)⌉₊, ?_⟩
+  intro N hN η hη S hS
+  obtain ⟨hN₂, hNθ⟩ := max_le_iff.mp hN
+  have hn : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
+  have hn0 : (0 : ℝ) < N := by linarith
+  let P := (N : ℝ) ^ θ
+  let T := P ^ 10
+  let x := (N : ℝ) / P ^ 8
+  have hP : Real.exp 8 ≤ P := by
+    have hbase := (Nat.le_ceil ((Real.exp 8) ^ (1 / θ))).trans (Nat.cast_le.mpr hNθ)
+    have h := Real.rpow_le_rpow (Real.rpow_nonneg (Real.exp_pos _).le _) hbase hθ.le
+    rwa [← Real.rpow_mul (Real.exp_pos _).le, one_div_mul_cancel hθ.ne', Real.rpow_one] at h
+  have hP1 : 1 ≤ P := by linarith [Real.add_one_le_exp (8 : ℝ)]
+  have hPT : P ≤ T := le_self_pow₀ hP1 (by norm_num)
+  have hT : Real.exp 8 ≤ T := hP.trans hPT
+  have hT0 : 0 < T := (Real.exp_pos _).trans_le hT
+  obtain ⟨hx, hYx, hsave⟩ := ShortSumsSplit825.leaf_density_scale825 hn hθ₁ hKθ
+  by_cases hη₁ : η ≤ 1
+  · let J := (range ⌊T⌋₊).sigma fun k => ((univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive)).sigma (fun χ => S k χ)
+    let β (z : Σ k : ℕ, Σ _ : DirichletCharacter ℂ (k + 1), ℂ) := z.2.2.re
+    let m (z : Σ k : ℕ, Σ _ : DirichletCharacter ℂ (k + 1), ℂ) := mult z.2.1 z.2.2
+    have hplain := hdens T hT S (fun k χ ρ hρ => by
+      obtain ⟨hz, h₀, h₁, ht, _⟩ := hS k χ ρ hρ
+      exact ⟨hz, h₀, h₁, ht⟩)
+    have hb (z) (hz : z ∈ J) : 0 ≤ β z ∧ β z ≤ 1 - η := by
+      have h := hS _ _ _ (mem_sigma.mp (mem_sigma.mp hz).2).2
+      exact ⟨h.2.1.le, h.2.2.2.2⟩
+    have hcnt (σ : ℝ) (hσ : σ ∈ Set.Icc (0 : ℝ) 1) :
+        (∑ z ∈ J.filter (fun z => σ ≤ β z), (m z : ℝ)) ≤ D * (T ^ K) ^ (1 - σ) := by
+      simpa only [J, β, m, filter_sigma, sum_sigma, ← Real.rpow_mul hT0.le] using hplain σ hσ
+    have h := ShortSumsSplit825.leaf_weighted_layer825 J β m hx (Real.rpow_pos_of_pos hT0 _) hYx
+      hD.le hη.le hη₁ hb hcnt
+    have hfull : (∑ k ∈ range ⌊T⌋₊, ∑ χ ∈ ((univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive)), ∑ ρ ∈ S k χ,
+        (mult χ ρ : ℝ) * x ^ (ρ.re - 1)) ≤ 3 * D * x ^ (-η / 2) := by
+      simpa only [J, β, m, sum_sigma] using h
+    apply le_trans _ (hfull.trans (mul_le_mul_of_nonneg_left (hsave η hη.le) (by positivity)))
+    apply sum_le_sum_of_subset_of_nonneg (range_mono (Nat.floor_le_floor hPT))
+    intro k _ _
+    exact sum_nonneg fun χ _ => sum_nonneg fun ρ _ =>
+      mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (by linarith : 0 ≤ x) _)
+  · have he (k χ) : S k χ = ∅ := by
+      apply eq_empty_iff_forall_notMem.mpr
+      intro ρ hρ
+      obtain ⟨_, h₀, _, _, hgap⟩ := hS k χ ρ hρ
+      linarith
+    simp only [he, sum_empty, sum_const_zero]
+    positivity
 
 /-- LEAF: Gallagher 1970 page 337, display 28, Siegel's estimate, quoted there
 from Davenport, Multiplicative number theory, section 21. Class HARD.
@@ -193,7 +252,11 @@ theorem leaf_siegel_gallagher28_1129 (ε : ℝ) (hε : 0 < ε) :
       ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),
         (r : ℝ) ≤ T → χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → β < 1 →
         χ.LFunction (β : ℂ) = 0 → c * T ^ (-ε) ≤ 1 - β := by
-  sorry
+  obtain ⟨c, hc, h⟩ := LeanLab.Linnik.Decomp1532b.siegel ε hε
+  refine ⟨c, hc, ?_⟩
+  intro T _ r hr χ β hrT hp hχ _ _ hz
+  let : NeZero r := hr
+  exact ShortSumsSplit825.leaf_siegel_transfer825 hε hc.le h χ β hrT hp hχ hz
 
 /-- Gallagher 1970 page 338, last display: the step from
 `exp (-c₄ (log x / log Q) log (c₅ / (δ log Q)))` to `δ log Q` times

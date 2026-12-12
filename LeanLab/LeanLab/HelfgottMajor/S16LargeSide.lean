@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.S11TailFinal
+import LeanLab.HelfgottMajor.SPLIT_S16LargeSide_820
 
 /-!
 S16 large side unit, split of the HARD LEAF `S11TailSplit.large_side_mass_le`, the large half
@@ -58,7 +59,23 @@ theorem book_theorem_15_1 (δ : ℝ) (s : ℂ) (hσ0 : 0 ≤ s.re) (hσ1 : s.re 
       (1 + 5.6 / |s.im|) *
         (sqrt (2 * π) * |s.im| ^ (s.re - 1 / 2) / (max (sqrt |s.im|) (2 * π * |δ|)) ^ s.re) *
         exp (-BookE.E (|s.im| / (π * δ) ^ 2) * |s.im|) := by
-  sorry
+  rcases lt_or_gt_of_ne hδ with hneg | hpos
+  · have hi : 0 < s.im := by
+      by_contra! h
+      exact hsgn.not_ge (mul_nonneg_of_nonpos_of_nonpos hneg.le h)
+    rw [abs_of_pos hi] at ht ⊢
+    exact S16Split820.opposite_mellin_positive δ s hσ0 hσ1 hneg ht
+  · have hi : s.im < 0 := by
+      by_contra! h
+      exact hsgn.not_ge (mul_nonneg hpos.le h)
+    have hc : max (4 * π * |-δ|) 40 ≤ (starRingEnd ℂ s).im := by
+      simpa only [abs_neg, Complex.conj_im, abs_of_neg hi] using ht
+    have h := S16Split820.opposite_mellin_positive (-δ) (starRingEnd ℂ s) (by simpa using hσ0) (by simpa using hσ1)
+      (neg_neg_of_pos hpos) hc
+    have hn := congrArg norm (Decomp511b.twisted_mellin_conjugate δ s)
+    rw [Complex.norm_conj] at hn
+    simpa only [← hn, Complex.conj_re, Complex.conj_im, abs_neg, abs_of_neg hi,
+      mul_neg, neg_sq] using h
 
 /-! ### Private helpers for `lemma_16_9_large_side`, transplanted into this file
 
@@ -1041,7 +1058,36 @@ theorem lemma_16_9_large_side_zeta (χ : DirichletCharacter ℂ 1)
       (fun ρ => (ZeroCount1623.mult χ ρ.val : ℝ) * bookEnv δ |ρ.val.im|) ρ) ≤
       (∫ t in Set.Ioi T, bookEnv δ t * TailIntegral123.countDensity ((1 : ℕ) : ℝ) t) +
         2 * bookEnv δ T * (0.17 * log T + 2) := by
-  sorry
+  have hT100 : 100 ≤ T := (le_max_right _ _).trans hT
+  have hT0 : 0 ≤ T := by linarith
+  have hcut : max (4 * π * |δ|) 40 ≤ T := by
+    apply max_le _ (by linarith)
+    have hπ : 1 ≤ π := by linarith [pi_gt_three]
+    calc 4 * π * |δ| ≤ 4 * π ^ 2 * |δ| := by
+           gcongr
+           nlinarith [mul_nonneg pi_pos.le (sub_nonneg.mpr hπ)]
+         _ ≤ T := (le_max_left _ _).trans hT
+  have hnn : ∀ t, T ≤ t → 0 ≤ bookEnv δ t :=
+    fun t ht => bookEnv_nonneg_s16 δ (by linarith)
+  obtain ⟨hs, hb⟩ := S16Split820.zeta_weighted_endpoint χ hT100
+    (fun t ht => BookZeroSplit1122.zeta_362_363_first χ (by linarith))
+    (bookEnv δ) (bookEnv_antitone_s16 δ T hδ hcut) hnn
+    (bookEnv_integrable_s16 1 δ T hδ hcut)
+  have hsum : HasSum (fun ρ : TailIdx χ T => Set.indicator (largeSide χ δ T)
+      (fun ρ => (mult χ ρ.val : ℝ) * bookEnv δ |ρ.val.im|) ρ)
+      (∑' ρ : UpIdx χ T, (mult χ ρ.val : ℝ) * bookEnv δ ρ.val.im) := by
+    rcases lt_or_gt_of_ne hδ with hn | hp
+    · exact large_hasSum_of_neg_s16 χ hn hT0 _ _ hs.hasSum
+    · apply large_hasSum_of_pos_s16 χ hp hT0
+      have hsame (ψ : DirichletCharacter ℂ 1) (he : ψ = χ) :
+          HasSum (fun ρ : UpIdx ψ T => (mult ψ ρ.val : ℝ) * bookEnv δ ρ.val.im)
+            (∑' ρ : UpIdx χ T, (mult χ ρ.val : ℝ) * bookEnv δ ρ.val.im) := by
+        subst ψ
+        exact hs.hasSum
+      exact hsame _ (Subsingleton.elim _ _)
+  refine ⟨hsum.summable, hsum.tsum_eq.le.trans (hb.trans ?_)⟩
+  apply add_le_add_right
+  exact mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (by norm_num) (hnn T le_rfl))
 
 /-! ### Tail integrals of shifted exponentials
 
