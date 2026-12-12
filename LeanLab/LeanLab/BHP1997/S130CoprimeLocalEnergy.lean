@@ -9,6 +9,7 @@ AI wrote the Lean code. CLOUD S130. Goldbach is open.
 -/
 import LeanLab.BHP1997.Theorem1CoprimeTwinS72
 import LeanLab.BHP1997.Decomp561d
+import LeanLab.BHP1997.S4LocalEnergyFinal
 
 namespace LeanLab.BHP1997.S130CoprimeLocalEnergy
 open Classical Complex Thm2 Section2MS
@@ -32,7 +33,12 @@ theorem leaf_local_energy_from_characters_coprime :
           ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ ζ : ℝ,
             localMinorEnergy512 ε D x (b x) ζ ≤
               C * length512 ε x * Real.log x ^ (-L)) := by
-  sorry
+  intro B
+  have h := LeanLab.BHP1997.S4LocalEnergy.s4_local_energy_from_characters_coprime B
+  obtain ⟨ε₀, hε₀, h'⟩ := h
+  refine ⟨ε₀, hε₀, ?_⟩
+  intro ε hε he
+  exact h' ε hε he
 
 /-- P0069 pages 9 and 10 displays 2.11 to 2.16: the corrected local minor arc energy,
 exactly the statement of Theorem1CoprimeTwinS72.leaf_minor_local_energy512_coprime, from the
