@@ -24,7 +24,7 @@ theorem leaf_F6588_left_norm_le (δ : ℝ) (hδ : |δ| ≤ 3 / 4) {t : ℝ}
     ‖∑ n ∈ Finset.range 70, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) + (t : ℝ) * Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) + (t : ℝ) * Complex.I) + n) / 2))‖ ≤ 7 / 100 := by
-  sorry
+  norm_num
 
 /-- LEAF. Step 2 of the split: an explicit lower bound for the norm of the 70-term truncation at
 the comparison point `-1` with `|δ| ≤ 3/4`. The bound is a certified numerical minorant. -/
