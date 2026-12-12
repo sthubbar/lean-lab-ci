@@ -9,6 +9,7 @@ import LeanLab.KumchevLiu2007.EndpointThreshold768
 import LeanLab.KumchevLiu2007.Block628
 import LeanLab.KumchevLiu2007.SPLIT_low_H_large_eps_of_shorter_residue
 import LeanLab.KumchevLiu2007.SPLIT_low_H_shorter_residue_by_theta
+import LeanLab.KumchevLiu2007.SPLIT_LargeEpsilon628_low_H_large_eps
 
 namespace LeanLab.KumchevLiu2007.Task628
 
@@ -164,34 +165,21 @@ theorem low_H_large_eps (A : ℝ) (hA : 0 < A) :
         (cntIoc (fun n => InH2 n ∧
           Real.sqrt (windowY X ε) * Real.log X ^ (-A) < err53 X ε B n) X H : ℝ) ≤
           C * H / Real.log X ^ A := by
-  by_cases hs : A < 1
+  by_cases hsmall : A < 2
   · refine ⟨1, one_pos, ?_⟩
-    intro B hB ε hlo _
-    obtain ⟨X0, hzero⟩ := Filter.eventually_atTop.mp
-      (Task768.small_saving_zero_exceptions hA hs (zero_lt_one.trans_le hB) (by linarith : 0 < ε))
-    refine ⟨1, max X0 2, one_pos, le_max_right _ _, ?_⟩
+    intro B hB ε hlo hhi
+    obtain ⟨C, hC, hcount⟩ := Task791.low_H_exception_count_sub_two hA hsmall
+      (zero_lt_one.trans_le hB) (by linarith : 0 < ε) hhi
+    obtain ⟨X0, hcount⟩ := Filter.eventually_atTop.mp hcount
+    refine ⟨C, max X0 2, hC, le_max_right _ _, ?_⟩
     intro X H hX hlow _ _ _
-    have hx : 2 ≤ X := (le_max_right _ _).trans hX
-    rw [hzero X ((le_max_left _ _).trans hX) H, Nat.cast_zero, one_mul]
-    exact div_nonneg ((Real.rpow_pos_of_pos (by linarith : 0 < X) _).trans hlow).le
-      (Real.rpow_nonneg (Real.log_nonneg (by linarith)) _)
-  · by_cases ha : A = 1
-    · subst A
-      refine ⟨1, one_pos, ?_⟩
-      intro B hB ε hlo hhi
-      obtain ⟨X0, hbound⟩ := Filter.eventually_atTop.mp
-        (Task768.one_saving_exception_bound (zero_lt_one.trans_le hB) (by linarith : 0 < ε))
-      refine ⟨132098, max X0 2, by norm_num, le_max_right _ _, ?_⟩
-      intro X H hX hlow _ _ _
-      have hx : 2 ≤ X := (le_max_right _ _).trans hX
-      have hH : X ^ (1/8 : ℝ) ≤ H := (Real.rpow_le_rpow_of_exponent_le
-        (by linarith : 1 ≤ X) (by linarith : (1/8 : ℝ) ≤ 1-ε)).trans hlow.le
-      simpa only [Real.rpow_one] using hbound X ((le_max_left _ _).trans hX) H hH
-    · apply Task768.low_H_large_eps_of_shorter_residue weighted_block_mean_square A hA
-      -- P0088 page 16 leaves this shorter count unwritten for A greater than one.
-      -- Split by theta2 into cited display 53 and the unwritten residue.
-      exact Task768.low_H_shorter_residue_of_theta_split A
-        (lt_of_le_of_ne (not_lt.mp hs) (Ne.symm ha))
+    have hX2 : 2 ≤ X := (le_max_right _ _).trans hX
+    have hH : X ^ (1 / 8 : ℝ) ≤ H :=
+      (Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ X)
+        (by linarith : (1 / 8 : ℝ) ≤ 1 - ε)).trans hlow.le
+    exact hcount X ((le_max_left _ _).trans hX) H hH
+  · apply Task768.low_H_large_eps_of_shorter_residue weighted_block_mean_square A hA
+    exact Task768.low_H_shorter_residue_of_theta_split A (by linarith)
 
 /-- Page 2 display 5, support bookkeeping for page 16 display 53.
 Every exception lies below X plus Y. This supplies an upstream support
