@@ -4,6 +4,8 @@ The unresolved analytic leaves remain CONDITIONAL. Elementary deductions are pro
 No leaf is certified by its cited source or by compilation with sorryAx.
 AI wrote this Lean code. Goldbach is open.
 -/
+import LeanLab.Teravainen2016.SelbergRestrictionProof
+import LeanLab.Teravainen2016.TernaryFourier
 import LeanLab.Teravainen2016.BinaryBridge
 import LeanLab.Teravainen2016.ProgressionLifting
 import LeanLab.Teravainen2016.DyadicApproximation
@@ -1761,6 +1763,15 @@ example : (1 : ℝ) ≤ ∑ n ∈ half 12, (1 : ℝ) := by
     (by norm_num : (0 : ℝ) ≤ 0) (fun _ => by norm_num) (fun _ => by norm_num)
     fourierComplexity_one hψ htail hmass (by simpa using hlower)
 
+/-- A Fejér test for the fixed width version of the rotation problem on
+pages 44 and 45. The finite Fourier expansion has an explicit diagonal. -/
+theorem fejer_test_data {m : ℕ} (hm : 1 ≤ m) :
+    ∃ F : ℝ → ℝ, (∀ x, 0 ≤ F x) ∧
+      (∀ x, (F x : ℂ) = (1/(m:ℂ))*∑ p : Fin m × Fin m,
+        eC (((p.2:ℝ)-(p.1:ℝ))*x)) ∧
+      ∀ {x ε : ℝ}, 0 < ε → ε ≤ distInt x → F x ≤ 1/((m:ℝ)*(2*ε)^2) := by
+  exact ⟨_,Kf_nonneg m,Kf_expand m,fun hε h => Kf_le_of_away m hm hε h⟩
+
 end Teravainen2016_chiExists
 
 /-- LEAF. Page 6, the cutoff existence quoted from Matomaki and Shao Lemma 3.1.
@@ -1776,22 +1787,142 @@ CONDITIONAL ON this weighted prime distribution refinement.
 This refinement is not the printed dyadic Proposition 3.2. -/
 theorem paper_half_interval_input : Prop32Half := by sorry
 
-/-- LEAF. Page 9, Proposition 3.3, and pages 13 to 17, its restriction argument.
-CONDITIONAL ON the reconstructed bounded shift and changed scale restriction input.
-This avoids assuming unrestricted uniformity in all integer shifts. -/
-theorem paper_cross_scale_restriction_input : Prop33Cross := by
-  obtain ⟨c, hc, hdom⟩ := paper_enveloping_domination_input
-  obtain ⟨κ, hκ, hmean⟩ := paper_enveloping_mean_input
-  obtain ⟨A, D, hAD, hfourier⟩ := paper_enveloping_fourier_input
-  apply cross_scale_of_enveloping c κ hc hκ hdom hmean
-  intro r hr
-  obtain ⟨C, hC, H⟩ := paper_enveloping_restriction_input A D hAD r hr
-  exact ⟨C, hC, fun J w hJ hw b hb hbW hamen M hM =>
-    H J w hJ hw b hb hbW hamen M hM (hfourier J w hJ hw b hb hbW hamen M hM)⟩
+/-- Page 9, Proposition 3.3, and pages 13 to 17. The capped Selberg restriction estimate applies on comparable scales. -/
+theorem paper_cross_scale_restriction_input : Prop33Cross := cross_scale_prime_restriction
 
-/-- LEAF. Pages 9 to 12, the ternary deduction in Remark 3.6.
-CONDITIONAL ON the cited Matomaki and Shao Theorem 2.3. -/
-theorem paper_ternary_transference_input : MSThm23 := by sorry
+open Finset in
+/-- Pages 9 to 12, Remark 3.6. Matomäki and Shao Theorem 2.3 follows
+from the dense count and the normalized Fourier smoothing bound. -/
+theorem paper_ternary_transference_input : MSThm23 := by
+  classical
+  intro K δ hK hδ
+  let q := (5 : ℝ) / 2
+  let t := δ ^ 3 / (1000 * K)
+  let η := min (1 / 40 : ℝ) (t / (60 * K))
+  have hK0 : 0 < K := by linarith
+  have ht : 0 < t := by dsimp [t]; positivity
+  have hη : 0 < η := by dsimp [η]; positivity
+  have hη' : η < 1 / 20 := (min_le_left _ _).trans_lt (by norm_num)
+  have hpar : 60 * η * K ≤ t := by
+    have h : η * (60 * K) ≤ t := (le_div_iff₀ (by positivity : 0 < 60 * K)).mp (min_le_right (1 / 40 : ℝ) _)
+    linarith
+  let B := ⌈K / ((t ^ 2) ^ q)⌉₊ + 1
+  obtain ⟨Cc, hcut⟩ := paper_smooth_cutoff_input B η hη (by linarith)
+  refine ⟨η, hη, hη', B, Cc, 200, ?_⟩
+  intro N hN f₁ hf₁
+  have hN0 : 0 < N := by omega
+  let : NeZero N := ⟨hN0.ne'⟩
+  let A := fun ξ => ‖fhat N f₁ ξ‖
+  let S := (range N).filter (fun ξ => t ^ 2 ≤ A ξ)
+  by_cases h₁ : ∑ ξ ∈ range N, A ξ ^ q ≤ K
+  · let Ω := insert (1 % N) S
+    have hΩ : Ω ⊆ range N :=
+      insert_subset (mem_range.mpr (Nat.mod_lt _ hN0)) (filter_subset _ _)
+    have hc : S.card ≤ ⌈K / ((t ^ 2) ^ q)⌉₊ := by
+      have hc' : (S.card : ℝ) * (t ^ 2) ^ q ≤ K := calc
+        _ = ∑ ξ ∈ S, (t ^ 2) ^ q := by simp
+        _ ≤ ∑ ξ ∈ S, A ξ ^ q := sum_le_sum fun ξ hξ =>
+          Real.rpow_le_rpow (sq_nonneg _) (mem_filter.mp hξ).2 (by norm_num [q])
+        _ ≤ ∑ ξ ∈ range N, A ξ ^ q := sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+          (fun ξ _ _ => Real.rpow_nonneg (norm_nonneg _) _)
+        _ ≤ K := h₁
+      exact_mod_cast ((le_div_iff₀ (Real.rpow_pos_of_pos (sq_pos_of_pos ht) _)).mpr hc').trans
+        (Nat.le_ceil _)
+    have hcard : Ω.card ≤ B := (card_insert_le _ _).trans (Nat.add_le_add_right hc 1)
+    obtain ⟨χ,hχ,hcomp⟩ := hcut N hN0 Ω hΩ hcard
+    refine ⟨Ω,hΩ,mem_insert_self _ _,hcard,χ,hχ,hcomp,?_⟩
+    intro f₂ f₃ hf₂ hf₃ hlocal hmass hmom
+    let g (f : ℕ → ℝ) := fun n => (chiNorm N χ)⁻¹ * conv N f (fun k => χ k) n
+    let u := fun ξ => fhat N (fun k => χ k) ξ / (chiNorm N χ : ℂ)
+    have hm := chiNorm_pos hη hχ
+    have hg (f : ℕ → ℝ) (hf : ∀ n, 0 ≤ f n) (n : ℕ) : 0 ≤ g f n :=
+      mul_nonneg (inv_nonneg.mpr hm.le) (conv_nonneg _ _ _ hf (fun k => hχ.1 k) n)
+    have hl (n : ℕ) (hn₁ : N ≤ 4*n) (hn₂ : 2*n < N) : δ ≤ g f₂ n ∧ δ ≤ g f₃ n := by
+      have e₁ : (N : ℝ) ≤ 4 * n := by exact_mod_cast hn₁
+      have e₂ : (2:ℝ)*n < N := by exact_mod_cast hn₂
+      have H := hlocal (n : ℤ) (by push_cast; linarith) (by push_cast; linarith)
+      dsimp [g]
+      simp only [conv_cutoff_eq N hN0 _ χ hχ.2.2.1, inv_mul_eq_div, le_div_iff₀ hm]
+      exact H
+    have hset : (range (N+1)).filter (fun n : ℕ => (N : ℝ)/10 ≤ n ∧ (n : ℝ) ≤ 2*N/5) =
+        (range N).filter (fun n : ℕ => N ≤ 10*n ∧ 5*n ≤ 2*N) := by
+      ext n
+      simp only [mem_filter, mem_range]
+      constructor
+      · rintro ⟨_,h,j⟩
+        have hn : 5*n ≤ 2*N := by exact_mod_cast (show (5:ℝ)*n ≤ 2*N by linarith)
+        exact ⟨by omega, by exact_mod_cast (show (N:ℝ) ≤ 10*n by linarith), hn⟩
+      · rintro ⟨hn,h,j⟩
+        have e₁ : (N:ℝ) ≤ 10*n := by exact_mod_cast h
+        have e₂ : (5:ℝ)*n ≤ 2*N := by exact_mod_cast j
+        exact ⟨by omega, by linarith, by linarith⟩
+    rw [hset] at hmass
+    have hdense := ternary_dense_lower N hN f₁ (g f₂) (g f₃) hδ.le hf₁ (hg _ hf₂) (hg _ hf₃)
+      (fun n a b => (hl n a b).1) (fun n a b => (hl n a b).2) hmass
+    have hgf (f : ℕ → ℝ) (ξ : ℕ) : fhat N (g f) ξ = fhat N f ξ * u ξ := by
+      dsimp [g,u]
+      rw [fhat_real_smul, fhat_conv]
+      push_cast
+      ring
+    let b := fun ξ => ‖fhat N f₂ ξ‖
+    let c := fun ξ => ‖fhat N f₃ ξ‖
+    have hu (ξ : ℕ) : ‖u ξ‖ ≤ 1 := chi_fourier_norm_le hη hχ ξ
+    have hscale (ξ : ℕ) (hξ : ξ ∈ range N) :
+        Real.sqrt (A ξ) * ‖1 - (u ξ)^2‖ ≤ 2*t := by
+      by_cases hlarge : t ^ 2 ≤ A ξ
+      · have hA : A ξ ^ q ≤ K := (single_le_sum
+            (f := fun i => A i ^ q) (fun i _ => Real.rpow_nonneg (norm_nonneg _) _) hξ).trans h₁
+        have hs : Real.sqrt (A ξ) ≤ K := by
+          by_cases h1 : 1 ≤ A ξ
+          · rw [Real.sqrt_eq_rpow]
+            exact (Real.rpow_le_rpow_of_exponent_le h1 (by norm_num [q])).trans hA
+          · exact (Real.sqrt_le_one.mpr (by linarith)).trans hK
+        have hin : ξ ∈ Ω := mem_insert_of_mem (mem_filter.mpr ⟨hξ,hlarge⟩)
+        have he := chi_fourier_defect hN0 hη (by linarith) hχ hin
+        have hp : ‖1 + u ξ‖ ≤ 2 := (norm_add_le _ _).trans (by rw [norm_one]; linarith [hu ξ])
+        rw [show (1 : ℂ) - u ξ ^ 2 = (1-u ξ)*(1+u ξ) by ring, norm_mul]
+        calc
+          _ ≤ K * ((30*η) * 2) := by gcongr
+          _ ≤ 2*t := by linarith
+      · have hs : Real.sqrt (A ξ) ≤ t := (Real.sqrt_le_iff).mpr ⟨ht.le, by linarith⟩
+        have hv : ‖(u ξ)^2‖ ≤ 1 := by rw [norm_pow]; exact (pow_le_pow_left₀ (norm_nonneg _) (hu ξ) 2).trans (by norm_num)
+        have hd : ‖1-(u ξ)^2‖ ≤ 2 := (norm_sub_le _ _).trans (by rw [norm_one]; linarith)
+        nlinarith [mul_le_mul hs hd (norm_nonneg _) ht.le]
+    let P := fun ξ => fhat N f₁ ξ * fhat N f₂ ξ * fhat N f₃ ξ
+    have herr : ‖∑ ξ ∈ range N, P ξ * (1 - (u ξ)^2)‖ ≤ 2*t*(K+K+K) := calc
+      _ ≤ ∑ ξ ∈ range N, ‖P ξ * (1-(u ξ)^2)‖ := norm_sum_le _ _
+      _ ≤ ∑ ξ ∈ range N, 2*t*(A ξ^q + b ξ^q + c ξ^q) := by
+        apply sum_le_sum
+        intro ξ hξ
+        simp only [P, norm_mul]
+        change A ξ * b ξ * c ξ * _ ≤ _
+        calc
+          _ = (Real.sqrt (A ξ) * ‖1-u ξ^2‖) * (Real.sqrt (A ξ)*b ξ*c ξ) := by
+            conv_lhs => rw [← Real.sq_sqrt (show 0 ≤ A ξ from norm_nonneg _)]
+            ring
+          _ ≤ _ := mul_le_mul (hscale ξ hξ)
+            (ternary_moment_product _ _ _ (norm_nonneg _) (norm_nonneg _) (norm_nonneg _))
+            (by positivity) (by positivity)
+      _ = 2*t*((∑ ξ ∈ range N, A ξ^q) + (∑ ξ ∈ range N, b ξ^q) + ∑ ξ ∈ range N, c ξ^q) := by
+        simp only [mul_add, sum_add_distrib, mul_sum]
+      _ ≤ _ := by gcongr <;> first | exact hmom.2.1 | exact hmom.2.2
+    have heq : ((conv3 N f₁ f₂ f₃ N - conv3 N f₁ (g f₂) (g f₃) N : ℝ) : ℂ) =
+        ∑ ξ ∈ range N, P ξ * (1-u ξ^2) := by
+      rw [Complex.ofReal_sub, conv3_at_modulus_fourier, conv3_at_modulus_fourier, ← sum_sub_distrib]
+      apply sum_congr rfl
+      intro ξ _
+      simp only [hgf, P]
+      ring
+    rw [← heq, Complex.norm_real, Real.norm_eq_abs] at herr
+    have hparam : 2*t*(K+K+K) = 6 * δ^3/1000 := by dsimp [t]; field_simp; ring
+    rw [hparam] at herr
+    linarith [(abs_le.mp herr).1, pow_pos hδ 3]
+  · have hsub : {1 % N} ⊆ range N := singleton_subset_iff.mpr (mem_range.mpr (Nat.mod_lt _ hN0))
+    have hc : ({1 % N} : Finset ℕ).card ≤ B := by simp [B]
+    obtain ⟨χ,hχ,hcomp⟩ := hcut N hN0 _ hsub hc
+    refine ⟨_, hsub, mem_singleton_self _, hc, χ, hχ, hcomp, ?_⟩
+    intro _ _ _ _ _ _ H
+    exact (h₁ H.1).elim
 
 /-- LEAF. Page 17, the Section 4 dense model and Green Tao transference argument.
 CONDITIONAL ON that analytic modular progression output.
