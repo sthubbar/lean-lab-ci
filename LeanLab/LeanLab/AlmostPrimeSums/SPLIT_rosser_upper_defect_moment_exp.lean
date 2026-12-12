@@ -1,4 +1,5 @@
 import LeanLab.AlmostPrimeSums.RosserAnalytic
+import LeanLab.AlmostPrimeSums.RosserConsequences759
 import LeanLab.AlmostPrimeSums.Tail586Deep
 
 /-!
@@ -42,7 +43,10 @@ theorem upper_defect_moment_exp_level_le (K : ℝ) (hK : 0 ≤ K) :
       (∑ n ∈ s.prodPrimes.divisors.filter
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card),
         s.selbergTerms n * rosserDefect D true n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz hBz hD hP hden hL
+  exact h s z D hz hD hP hden true _ (Finset.filter_subset _ _)
 
 /-- LEAF. Deep level ratio with `n` small, that is `n ≤ z ^ (log D / log z - 1)`
 inside the two-fold restricted divisor set, and `100 ≤ log D / log z`.
@@ -63,7 +67,11 @@ theorem upper_defect_moment_exp_level_ge_small_n (K : ℝ) (hK : 0 ≤ K) :
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => (n : ℝ) ≤ z ^ (log D / log z - 1)),
         s.selbergTerms n * rosserDefect D true n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz hBz hD hP hden hL
+  exact h s z D hz hD hP hden true _
+    ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
 
 /-- LEAF. Deep level ratio with `n` large, that is `z ^ (log D / log z - 1) < n`
 inside the two-fold restricted divisor set, and `100 ≤ log D / log z`.
@@ -91,7 +99,11 @@ theorem upper_defect_moment_exp_level_ge_large_n (K : ℝ) (hK : 0 ≤ K) :
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1))),
         s.selbergTerms n * rosserDefect D true n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz hBz hD hP hden hL
+  exact h s z D hz hD hP hden true _
+    ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
 
 /-- The repaired form of the leaf above, and the reason the leaf is not
 disposable: under the one extra hypothesis that the level ratio dominates the
