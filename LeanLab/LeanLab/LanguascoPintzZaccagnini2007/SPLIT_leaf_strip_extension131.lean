@@ -81,7 +81,10 @@ theorem leaf_strip_small_P131 (η : ℝ) (hη : 0 < η) :
           |binaryMajor131 X n P - n * Sing n| ≤ η * n * Sing n) →
         ∀ n ∈ evenWindow131 X, 2 * (X : ℝ) / 3 > n → Nonexceptional131 Cstar E n →
           |binaryMajor131 X n P - n * Sing n| ≤ η * n * Sing n := by
-  sorry
+  obtain ⟨X₀, hX₀⟩ := leaf_strip_extension131 η hη
+  refine ⟨X₀, ?_⟩
+  intro X hXge P E Cstar hP hPcut hJ n hn hlt hnone
+  exact hX₀ X hXge P E Cstar hP hJ n hn hlt hnone
 
 /-- LEAF. The strip `X/2 ≤ n < 2X/3` at the large arc parameter, `X^(9/20) ≤ P`: the relative
 major arc estimate for those `n` at the same `P`, `E`, `Cstar` as the `J(X)` estimate. This is the
