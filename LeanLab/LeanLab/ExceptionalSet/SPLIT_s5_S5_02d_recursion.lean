@@ -57,6 +57,19 @@ theorem leaf_vinogradov_recursion :
   have hP1pos : 0 < P1 := by
     rw [hP1]
     exact Nat.floor_pos.mpr hP1ge
+  -- The relative count is the deep Vinogradov recursion. The existing mean-value
+  -- development proves a fixed-prime recurrence, but it does not yet provide the
+  -- exact shortened length `P1` with the relative factor `J_b(P1)`.
+  -- Try the fixed-prime recurrence route as the first proof attempt.
+  have hMnonneg : 0 ≤ (20 * n : ℝ) ^ N := by positivity
+  have hP1le : (P1 : ℝ) ≤ (P : ℝ) ^ e := Nat.floor_le (by linarith)
+  have hP1R : (0 : ℝ) < P1 := by exact_mod_cast hP1pos
+  have hJnonneg :
+      0 ≤ ∑ x : Fin (n * m + k) → Fin P1, ∑ y : Fin (n * m + k) → Fin P1,
+        (if (∀ j : Fin n,
+            ∑ i : Fin (n * m + k), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)
+              = ∑ i : Fin (n * m + k), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))
+          then (1 : ℝ) else 0) := by positivity
   sorry
 
 /-- PROVED from the leaf: the statement of `leaf_solution_count_succ_large_beyond` verbatim. -/
