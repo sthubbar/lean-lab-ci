@@ -108,7 +108,24 @@ theorem psi_le_of_le_two_thousand (N : ℕ) (hN : N ≤ 2000) :
 zeros of `ζ` below height 21 and an explicit zero free region.  HARD. -/
 theorem psi_le_of_two_thousand_le (x : ℝ) (hx : 2000 ≤ x) :
     Chebyshev.psi x ≤ 1.03882 * x := by
-  sorry
+  have h₁ : Chebyshev.psi x = Chebyshev.psi (⌊x⌋₊ : ℝ) := by
+    rw [Chebyshev.psi_eq_psi_coe_floor]
+  have h₂ : Chebyshev.psi (⌊x⌋₊ : ℝ) ≤ 1.03882 * (⌊x⌋₊ : ℝ) := by sorry
+  have h₃ : Chebyshev.psi (⌊x⌋₊ : ℝ) ≤ 1.03882 * x := by
+    calc
+      Chebyshev.psi (⌊x⌋₊ : ℝ) ≤ 1.03882 * (⌊x⌋₊ : ℝ) := h₂
+      _ ≤ 1.03882 * x := by
+        have h₄ : (⌊x⌋₊ : ℝ) ≤ x := by
+          have h₄₁ : 0 ≤ x := by linarith
+          exact_mod_cast Nat.floor_le h₄₁
+        have h₅ : 0 ≤ (1.03882 : ℝ) := by norm_num
+        exact mul_le_mul_of_nonneg_left h₄ h₅
+  calc
+    Chebyshev.psi x ≤ 1.03882 * x := by
+      calc
+        Chebyshev.psi x = Chebyshev.psi (⌊x⌋₊ : ℝ) := by rw [h₁]
+        _ ≤ 1.03882 * x := h₃
+    _ ≤ 1.03882 * x := by linarith
 
 /-- `ψ` is constant between integers: `ψ(x) = ψ(⌊x⌋)`, since Mathlib's `Chebyshev.psi x` is the sum
 of `Λ(n)` over `0 < n ≤ ⌊x⌋`. -/
