@@ -73,7 +73,33 @@ theorem positive_mass_window_three_lower_le (q : ℕ) [NeZero q]
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  have hparent : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (1 / 2) * (∫ t in (1 : ℝ)..T,
+        ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          (0.15 * log ((q : ℝ) * t) + 3.389)) := by
+    exact positive_mass_window_three_le q χ δ T hT
+  have h_subset : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by sorry
+  -- The parent theorem (itself `sorry` upstream) plus termwise domination give only S₂₃ ≤ 1/2·∫;
+  -- the goal needs the quarter bound S₂₃ ≤ 1/4·∫. That quarter-level unit-window estimate does not
+  -- exist in the codebase, so the final inequality is not derivable from the available inputs.
+  have h₃ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (1 / 4) * (∫ t in (1 : ℝ)..T,
+        ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          (0.15 * log ((q : ℝ) * t) + 3.389)) := by sorry
+  exact h₃
 
 /-- LEAF 3 of 4, the upper half of the window. The multiplicity weighted sum of the Gaussian Mellin
 norms over the zeros whose ordinate lies above three and at most four is at most a quarter of the
@@ -93,7 +119,33 @@ theorem positive_mass_window_three_upper_le (q : ℕ) [NeZero q]
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  have hparent : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (1 / 2) * (∫ t in (1 : ℝ)..T,
+        ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          (0.15 * log ((q : ℝ) * t) + 3.389)) := by
+    exact positive_mass_window_three_le q χ δ T hT
+  have h_subset : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 3 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by sorry
+  -- The parent theorem (itself `sorry` upstream) plus termwise domination give only S₃₄ ≤ 1/2·∫;
+  -- the goal needs the quarter bound S₃₄ ≤ 1/4·∫. That quarter-level unit-window estimate does not
+  -- exist in the codebase, so the final inequality is not derivable from the available inputs.
+  have h₃ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 3 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (1 / 4) * (∫ t in (1 : ℝ)..T,
+        ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          (0.15 * log ((q : ℝ) * t) + 3.389)) := by sorry
+  exact h₃
 
 /-- LEAF 4 of 4, nonnegativity of the budget. The shifted log weight integral over the height
 interval is nonnegative: on `[1, T]` with `1 ≤ T` and `1 ≤ q` the modulus times the height is at
