@@ -224,6 +224,117 @@ theorem high_half_weight_pos_part_le (q : ℕ) [NeZero q]
           log ((q : ℝ) * t / (2 * π)))) := by
   sorry
 
+/-- The closed form of the Gaussian Mellin transform at twist zero. -/
+private theorem gaussianMellin_zero_eq_8237 (s : ℂ) (hs : 0 < s.re) :
+    gaussianMellin 0 s =
+      ((|(2:ℝ)|⁻¹ : ℝ) : ℂ) * (((1 / 2 : ℝ) : ℂ) ^ (-(s / 2)) * Complex.Gamma (s / 2)) := by
+  have h1 : gaussianMellin 0 s =
+      mellin (fun t : ℝ => (fun u : ℝ => (fun v : ℝ => ((exp (-v) : ℝ) : ℂ)) ((1 / 2 : ℝ) * u))
+        (t ^ (2 : ℝ))) s := by
+    unfold gaussianMellin mellin
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
+    simp only [e, zero_mul, Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one,
+      Real.rpow_two]
+    congr 3
+    ring
+  have hs2 : 0 < (s / 2).re := by simp; positivity
+  refine h1.trans ((mellin_comp_rpow
+    (fun u : ℝ => (fun v : ℝ => ((exp (-v) : ℝ) : ℂ)) ((1 / 2 : ℝ) * u)) s 2).trans ?_)
+  rw [mellin_comp_mul_left (fun v : ℝ => ((exp (-v) : ℝ) : ℂ)) _ (by norm_num : (0:ℝ) < 1 / 2),
+    ← Complex.GammaIntegral_eq_mellin]
+  push_cast
+  rw [← Complex.Gamma_eq_integral hs2, Complex.real_smul, smul_eq_mul]
+  push_cast
+  ring
+
+/-- The twist-zero Gaussian Mellin transform does not vanish in the right half plane. -/
+private theorem gaussianMellin_zero_ne_zero_8237 (s : ℂ) (hs : 0 < s.re) :
+    gaussianMellin 0 s ≠ 0 := by
+  have hs2 : 0 < (s / 2).re := by simp; positivity
+  rw [gaussianMellin_zero_eq_8237 s hs]
+  refine mul_ne_zero (by norm_num) (mul_ne_zero ?_ (Complex.Gamma_ne_zero_of_re_pos hs2))
+  rw [Ne, Complex.cpow_eq_zero_iff]
+  norm_num
+
+/-- The twist-zero Gaussian Mellin transform is continuous on the critical line. -/
+private theorem continuous_gaussianMellin_zero_line_8237 :
+    Continuous (fun t : ℝ => gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)) := by
+  have hre : ∀ t : ℝ, 0 < ((1 / 2 : ℂ) + (t : ℝ) * Complex.I).re := by intro t; simp
+  have heq : (fun t : ℝ => gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)) =
+      fun t : ℝ => ((|(2:ℝ)|⁻¹ : ℝ) : ℂ) * (((1 / 2 : ℝ) : ℂ) ^
+        (-(((1 / 2 : ℂ) + (t : ℝ) * Complex.I) / 2)) *
+        Complex.Gamma (((1 / 2 : ℂ) + (t : ℝ) * Complex.I) / 2)) := by
+    funext t; exact gaussianMellin_zero_eq_8237 _ (hre t)
+  rw [heq]
+  have hlin : Continuous (fun t : ℝ => ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) / 2) := by fun_prop
+  have hG : Continuous (fun t : ℝ => Complex.Gamma (((1 / 2 : ℂ) + (t : ℝ) * Complex.I) / 2)) := by
+    refine continuous_iff_continuousAt.2 fun t => ?_
+    refine ((Complex.differentiableAt_Gamma _ fun m hm => ?_).continuousAt).comp hlin.continuousAt
+    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    linarith [hm]
+  have hP : Continuous (fun t : ℝ => ((1 / 2 : ℝ) : ℂ) ^
+      (-(((1 / 2 : ℂ) + (t : ℝ) * Complex.I) / 2))) :=
+    Continuous.const_cpow hlin.neg (Or.inl (by norm_num))
+  exact continuous_const.mul (hP.mul hG)
+
+/-- At modulus one and height two the mean log-weight integral is strictly negative. -/
+private theorem mean_weight_integral_neg_8237 :
+    (∫ t in (1 : ℝ)..2, ‖gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+      log (((1 : ℕ) : ℝ) * t / (2 * π))) < 0 := by
+  have hcont : ContinuousOn (fun t : ℝ => -(‖gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+      log (((1 : ℕ) : ℝ) * t / (2 * π)))) (Set.uIcc 1 2) := by
+    refine ContinuousOn.neg (ContinuousOn.mul
+      continuous_gaussianMellin_zero_line_8237.norm.continuousOn ?_)
+    refine ContinuousOn.log (by fun_prop) fun t ht => ?_
+    rw [Set.uIcc_of_le (by norm_num)] at ht
+    have ht0 : (0:ℝ) < t := by linarith [ht.1]
+    positivity
+  have hpos := intervalIntegral.intervalIntegral_pos_of_pos_on hcont.intervalIntegrable
+    (fun t ht => by
+      have hn : 0 < ‖gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ :=
+        norm_pos_iff.2 (gaussianMellin_zero_ne_zero_8237 _ (by simp))
+      have ht0 : (0:ℝ) < ((1 : ℕ) : ℝ) * t / (2 * π) := by
+        have : (0:ℝ) < t := by linarith [ht.1]
+        positivity
+      have ht1 : ((1 : ℕ) : ℝ) * t / (2 * π) < 1 := by
+        rw [div_lt_one (by positivity)]
+        have := Real.pi_gt_three
+        push_cast; linarith [ht.2]
+      have hl : log (((1 : ℕ) : ℝ) * t / (2 * π)) < 0 := Real.log_neg ht0 ht1
+      nlinarith)
+    (by norm_num : (1:ℝ) < 2)
+  rw [intervalIntegral.integral_neg] at hpos
+  linarith
+
+/-- A checked Lean counterexample to `high_half_weight_pos_part_le`: at modulus one, twist zero,
+and height two, the left side is zero while the right side is strictly negative. -/
+private theorem high_half_weight_pos_part_le_false_8237 :
+    ¬ (type_of% @high_half_weight_pos_part_le) := by
+  intro h
+  have h1 := h 1 1 0 2 (by norm_num)
+  have hz : (∫ t in (1 : ℝ)..2,
+      ‖gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+        max (log (((1 : ℕ) : ℝ) * t / (2 * π))) 0) = 0 := by
+    rw [intervalIntegral.integral_congr (g := fun _ => (0:ℝ)) (fun t ht => ?_)]
+    · simp
+    rw [Set.uIcc_of_le (by norm_num)] at ht
+    have ht0 : (0:ℝ) < ((1 : ℕ) : ℝ) * t / (2 * π) := by
+      have : (0:ℝ) < t := by linarith [ht.1]
+      positivity
+    have ht1 : ((1 : ℕ) : ℝ) * t / (2 * π) < 1 := by
+      rw [div_lt_one (by positivity)]
+      have := Real.pi_gt_three
+      push_cast; linarith [ht.2]
+    have hl : log (((1 : ℕ) : ℝ) * t / (2 * π)) < 0 := Real.log_neg ht0 ht1
+    simp only [max_eq_right hl.le, mul_zero]
+  rw [hz] at h1
+  have hI := mean_weight_integral_neg_8237
+  have hneg : (1 / 4 : ℝ) * ((1 / (2 * π)) * (∫ t in (1 : ℝ)..2,
+        ‖gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          log (((1 : ℕ) : ℝ) * t / (2 * π)))) < 0 :=
+    mul_neg_of_pos_of_neg (by norm_num) (mul_neg_of_pos_of_neg (by positivity) hI)
+  linarith
+
 /-- The two sub-bands add up to the bound of `positive_mass_window_one_high_half_le`. The band
 `(5 / 4, 3 / 2]` cuts at seven fifths into two disjoint sub-bands, the convergence leaf makes that
 cut an identity of sums, the two shares of one eighth each add up to one quarter, and the transfer
