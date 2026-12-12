@@ -1,0 +1,149 @@
+{
+ "run_id": "49023373659",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "33a17b435c978e2d4ce3a09f2e4f1e0b9dc1dcd0",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1122KLRoughLemma34.lean",
+   "declaration": "lemma34_unit",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 47,
+   "old": "  sorry",
+   "new": "  exact LeanLab.KumchevLiu2007.BlockSplit628.upper_half_lemma34_unit_corrected A hA",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p2_S133_hj0.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/Zinoviev1997/Decomp575b.lean",
+   "result": "0 sites closed",
+   "seconds": 1396
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Upper312RouteSelfScaled.lean",
+   "result": "0 sites closed",
+   "seconds": 270
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1122KLRoughLemma34.lean",
+   "result": "1 sites closed",
+   "seconds": 965
+  },
+  {
+   "file": "LeanLab/LeanLab/Ramare1995/DecompJ1133.lean",
+   "result": "0 sites closed",
+   "seconds": 65
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122LeafOddMoment.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/Decomp82.lean",
+   "result": "0 sites closed",
+   "seconds": 1525
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp598Theorem6LeavesKawada.lean",
+   "result": "0 sites closed",
+   "seconds": 1176
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/AUDIT_local_arc_core_unit1129.lean",
+   "result": "0 sites closed",
+   "seconds": 489
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp349c.lean",
+   "result": "0 sites closed",
+   "seconds": 1637
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/MassInputs236.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp561d.lean",
+   "result": "0 sites closed",
+   "seconds": 1400
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 12,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 2,
+  "seconds": 10529
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1049.401050567627,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 10,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
