@@ -32,20 +32,13 @@ variable {q : ℕ} [NeZero q]
 argument principle step for conductor `17`: on the box `(0,1) × (0,1]` every zero of `L(s, χ)`,
 `χ` primitive modulo `17`, lies in the disk of radius `1/100` about `1/2 + 0.39131 i`.
 Numerically fourteen of the fifteen primitive characters have no zero there, winding number
-`0`, and
+0, and
 the character with `χ(3) = exp(-5πi/8)` has exactly the zero `1/2 + 0.3913146130… i`.
 Class HARD: a certified argument principle computation with interval arithmetic. -/
 theorem seventeen_low_zero_localized (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q = 17) (ρ : ℂ) (hL : DirichletCharacter.LFunction χ ρ = 0) (h0 : 0 < ρ.re)
     (h1 : ρ.re < 1) (hi0 : 0 < ρ.im) (hi1 : ρ.im ≤ 1) :
     ‖ρ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100 := by
-  suffices hcert :
-      (ρ.re - 1 / 2) ^ 2 + (ρ.im - 39131 / 100000) ^ 2 < 1 / 10000 by
-    have hs : ‖ρ - ⟨1 / 2, 39131 / 100000⟩‖ ^ 2 =
-        (ρ.re - 1 / 2) ^ 2 + (ρ.im - 39131 / 100000) ^ 2 := by
-      rw [Complex.sq_norm]
-      simp [Complex.normSq_apply, pow_two]
-    nlinarith [norm_nonneg (ρ - ⟨1 / 2, 39131 / 100000⟩)]
   sorry
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],

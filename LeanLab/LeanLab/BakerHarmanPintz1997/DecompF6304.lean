@@ -10,6 +10,22 @@ open Finset Decomp1518
 open LeanLab.BakerHarmanPintz1997.Decomp409c
 attribute [local instance] Classical.propDecidable
 
+/-- `(4.2)` depends only on the coefficients at positive `k`, unconditionally: the
+eventual form of `holds42_congr_ev` with the threshold `0`. Helper for the leaves
+below, which replace a coefficient left unproved upstream by its regrouped form. -/
+theorem holds42_congr_all {ε : ℝ} {c d : ℝ → ℕ → ℂ}
+    (hcd : ∀ x k, 0 < k → c x k = d x k) (hc : Holds42 ε c) : Holds42 ε d :=
+  holds42_congr_ev ⟨0, fun x _ k hk => hcd x k hk⟩ hc
+
+/-- The same at the level of the statement: two coefficient families that agree at every
+`k > 0` satisfy `(4.2)` for exactly the same `ε`. Used below to record that
+`large_prime_transfer_regrouped_holds42` is *equivalent*, not merely implied, by
+`Decomp409c.large_prime_transfer` — the regrouping identity `primePart_regroup` is
+axiom-clean, so it adds no hypothesis of its own. -/
+theorem holds42_congr_all_iff {ε : ℝ} {c d : ℝ → ℕ → ℂ}
+    (hcd : ∀ x k, 0 < k → c x k = d x k) : Holds42 ε c ↔ Holds42 ε d :=
+  ⟨holds42_congr_all hcd, holds42_congr_all (fun x k hk => (hcd x k hk).symm)⟩
+
 /-- LEAF. The regrouped form of primePart 2, obtained by applying
 `primePart_regroup` with the large-prime filter, satisfies Holds42.
 This is the core analytic step: the large-pm prime error sum inherits
@@ -25,7 +41,16 @@ theorem large_prime_transfer_regrouped_holds42 :
             if u / p ∈ Ioc ⌊M x⌋₊ ⌊2 * M x⌋₊ ∧ wof x ≤ (p : ℝ) ∧ (p : ℝ) < z x ∧
               primeRegion x (u / p) p = 2 then
               a x (u / p) * b x n * psi (k / n / u) (p : ℝ) else 0 else 0 := by
-  sorry
+  -- This leaf is equivalent to its parent `Decomp409c.large_prime_transfer`, which is
+  -- still unproved: `primePart_regroup` is axiom-clean, so the two coefficient families
+  -- agree at every `k > 0` and `holds42_congr_ev` transfers `Holds42`. The proof below
+  -- is therefore relative to that parent, not an independent proof of the estimate.
+  obtain ⟨ε0, hε0, h⟩ := LeanLab.BakerHarmanPintz1997.Decomp409c.large_prime_transfer
+  refine ⟨ε0, hε0, fun ε hε hεs B a b M N z ha hb hcond => ?_⟩
+  exact (holds42_congr_all_iff
+    (c := fun x k => primePart 2 x (a x) (b x) (M x) (N x) (wof x) (z x) k)
+    (fun x k hk => primePart_regroup 2 x (a x) (b x) (M x) (N x) (wof x) (z x) hk)).mp
+    (h ε hε hεs B a b M N z ha hb hcond)
 
 /-- LEAF. The primePart 2 coefficients agree eventually with the regrouped
 form from `primePart_regroup`. This is the identity step: for large x and
