@@ -106,6 +106,8 @@ theorem line_grid_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (
     ∀ k : ℕ, 1 + k * (1 / 5 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) →
       (1 / 2 : ℝ) ≤
         ‖DirichletCharacter.LFunction χ (1 / 2 + ((1 + k * (1 / 5 : ℝ) : ℝ) : ℂ) * I)‖ := by
+  intro k hk
+  have hq' : q = 3 := hq
   sorry
 
 /-- LEAF: derivative step of the grid plus Lipschitz reduction for the window line of
