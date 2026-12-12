@@ -11,6 +11,7 @@ them.  This file states those two pieces as LEAFs and proves the assembly.
 AI wrote this Lean code.  Binary Goldbach is OPEN; this is the almost-all bound.
 -/
 import LeanLab.ExceptionalSet.SPLIT_s5_S5_01b_finite
+import LeanLab.ExceptionalSet.LuMass741
 import LeanLab.PNTPort.DirichletZF.U1482Jensen
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZerosHalves
@@ -836,7 +837,22 @@ theorem leaf_mass39_upper_half :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
       ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),
         weight N x.rho ≤ C := by
-  sorry
+  classical
+  have h38 : ∃ A : ℝ, 0 ≤ A ∧ ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →
+      Decomp1545a.Density38 (luFamilyH height39 N) Exponent.modulus
+        (fun z => z.rho.re) (fun z => z.rho.im) A := by
+    exact ?_
+  obtain ⟨C, hC, N0, hmass⟩ := LuMass741.mass39_display_of_density38 h38
+  refine ⟨C, hC, N0, ?_⟩
+  intro N hN
+  have hfull := hmass N hN
+  calc
+    ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),
+        weight N x.rho ≤ ∑ x ∈ luFamilyH height39 N, weight N x.rho :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (fun x hx => (Finset.mem_filter.mp hx).1)
+        (fun x _ _ => by unfold weight; positivity)
+    _ ≤ C := hfull.2
 
 /-- LEAF: the zero count behind the trivial part of (39). MEDIUM.
 The number of zeros, with multiplicity, of `L(s, χ)`, `χ` primitive of modulus `q ≤ P`,
