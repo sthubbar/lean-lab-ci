@@ -1,0 +1,176 @@
+{
+ "run_id": "48907163141",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "ee41ee5786a153cec7628916140c22e19542c599",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Linnik1951",
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mellin_transfer1622.lean",
+   "declaration": "lineBound_lnL1622",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 25,
+   "old": "  sorry",
+   "new": "  exact Task519.line_bound_lnL519 hG",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "AlmostPrimeSums",
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/SPLIT_rosser_upper_defect_moment_exp.lean",
+   "declaration": "upper_defect_moment_exp_level_ge_small_n",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 66,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C, hC, h\u27e9 := rosser_upper_defect_moment_exp K hK\n  refine \u27e8C, hC, ?_\u27e9\n  intro s z D hz hBz hD hP hden hL\n  refine (Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_).trans\n    (h s z D hz hBz hD hP hden)\n  \u00b7 intro n hn\n    exact (Finset.mem_filter.mp hn).1\n  \u00b7 intro n hn _\n    have hdvd : n \u2223 s.prodPrimes :=\n      (Nat.mem_divisors.mp (Finset.mem_filter.mp hn).1).1\n    exact mul_nonneg (s.selbergTerms_pos hdvd).le (rosserDefect_nonneg D true n)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp150b.lean",
+   "declaration": "mv_no_siegel150",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 22,
+   "old": "  sorry",
+   "new": "  classical\n  obtain \u27e8\u03b4, h\u03b4, C, hC\u27e9 := theorem51\n  refine \u27e8min (1 / 5) (2 * \u03b4), ?_, ?_\u27e9\n  \u00b7 exact lt_min (by norm_num) (by linarith)\n  intro \u03d1 h\u03d1 h\u03d10 h\u03d15\n  have h\u03d1\u03b4 : \u03d1 / 2 < \u03b4 := by\n    have hlt : \u03d1 < 2 * \u03b4 := lt_of_lt_of_le h\u03d10 (min_le_right _ _)\n    linarith\n  refine \u27e8max C 0, 7, ?_\u27e9\n  intro X hX hX7 _\n  have hXpos : 0 < X := by linarith\n  have hfloor1 : 1 \u2264 \u230aX\u230b\u208a := by\n    exact Nat.le_floor (by exact_mod_cast (by linarith : (1 : \u211d) \u2264 X))\n  have hEdy : Edy X \u2264 LeanLab.ExceptionalSet.E \u230aX\u230b\u208a := by\n    unfold Edy LeanLab.LanguascoPerelli1996.EH LeanLab.ExceptionalSet.E\n    rw [show X / 2 + X / 2 = X by ring]\n    refine Finset.card_le_card ?_\n    intro n hn\n    rw [Finset.mem_filter, Finset.mem_Icc] at hn \u22a2\n    refine \u27e8\u27e8?_, hn.1.2\u27e9, hn.2\u27e9\n    have hceil : 4 \u2264 \u2308X / 2\u2309\u208a := by\n      have h3 : (3 : \u211d) < X / 2 := by linarith\n      have h4 : (3 : \u2115) < \u2308X / 2\u2309\u208a := Nat.lt_ceil.mpr h3\n      omega\n    omega\n  have hEdyR : (Edy X : \u211d) \u2264 (LeanLab.ExceptionalSet.E \u230aX\u230b\u208a : \u211d) := by\n    exact_mod_cast hEdy\n  have hfloorpos : (0 : \u211d) < (\u230aX\u230b\u208a : \u211d) := by\n    exact_mod_cast (by omega : 0 < \u230aX\u230b\u208a)\n  have hfloorle : (\u230aX\u230b\u208a : \u211d) \u2264 X := Nat.floor_le hXpos.le\n  have hfloor1r : (1 : \u211d) \u2264 (\u230aX\u230b\u208a : \u211d) := by\n    exact_mod_cast hfloor1\n  have hbound := hC \u230aX\u230b\u208a hfloor1\n  have hbound' : (LeanLab.ExceptionalSet.E \u230aX\u230b\u208a : \u211d) \u2264\n      max C 0 * (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03b4) := by\n    calc (LeanLab.ExceptionalSet.E \u230aX\u230b\u208a : \u211d)\n        \u2264 C * (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03b4) := hbound\n      _ \u2264 max C 0 * (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03b4) :=\n          mul_le_mul_of_nonneg_right (le_max_left C 0) (Real.rpow_nonneg (by linarith) _)\n  have hexp_le : 1 - \u03b4 \u2264 1 - \u03d1 / 2 := by linarith\n  have hpow1 : (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03b4) \u2264 (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03d1 / 2) :=\n    Real.rpow_le_rpow_of_exponent_le hfloor1r hexp_le\n  have hexp_nonneg : 0 \u2264 1 - \u03d1 / 2 := by linarith\n  have hpow2 : (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03d1 / 2) \u2264 X ^ (1 - \u03d1 / 2) :=\n    Real.rpow_le_rpow (by linarith) hfloorle hexp_nonneg\n  have hpow : (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03b4) \u2264 X ^ (1 - \u03d1 / 2) := hpow1.trans hpow2\n  have hmaxnonneg : (0 : \u211d) \u2264 max C 0 := le_max_right _ _\n  calc (Edy X : \u211d)\n      \u2264 (LeanLab.ExceptionalSet.E \u230aX\u230b\u208a : \u211d) := hEdyR\n    _ \u2264 max C 0 * (\u230aX\u230b\u208a : \u211d) ^ (1 - \u03b4) := hbound'\n    _ \u2264 max C 0 * X ^ (1 - \u03d1 / 2) := mul_le_mul_of_nonneg_left hpow hmaxnonneg",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129Leaf523Split.lean",
+   "result": "0 sites closed",
+   "seconds": 743
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S130Lemma30Block.lean",
+   "result": "0 sites closed",
+   "seconds": 781
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_high_j1_large_phase_localizes.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mellin_transfer1622.lean",
+   "result": "1 sites closed",
+   "seconds": 242
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp415a.lean",
+   "result": "0 sites closed",
+   "seconds": 1205
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp435b.lean",
+   "result": "0 sites closed",
+   "seconds": 708
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/SPLIT_rosser_upper_defect_moment_exp.lean",
+   "result": "1 sites closed",
+   "seconds": 1487
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SchoenfeldD611S76.lean",
+   "result": "0 sites closed",
+   "seconds": 667
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp150b.lean",
+   "result": "1 sites closed",
+   "seconds": 555
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/DecompF728.lean",
+   "result": "0 sites closed",
+   "seconds": 983
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp587iSplitR1J9.lean",
+   "result": "0 sites closed",
+   "seconds": 1880
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1CutSteps.lean",
+   "result": "0 sites closed",
+   "seconds": 1541
+  }
+ ],
+ "summary": {
+  "requests": 29,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 7,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 12,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 11637
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 13,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
