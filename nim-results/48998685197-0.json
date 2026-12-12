@@ -1,0 +1,107 @@
+{
+ "run_id": "48998685197",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "25bdbc2cbe7f5a649d40c03e72f2fc0b25d47cd6",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp379b.lean",
+   "result": "0 sites closed",
+   "seconds": 1218
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122ZetaAboveFourCard.lean",
+   "result": "0 sites closed",
+   "seconds": 607
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DQSub519Split.lean",
+   "result": "0 sites closed",
+   "seconds": 1242
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1KeptFull.lean",
+   "result": "0 sites closed",
+   "seconds": 6490
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window_high_near_series_compare.lean",
+   "result": "0 sites closed",
+   "seconds": 1099
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118SieveTwoLinear.lean",
+   "result": "0 sites closed",
+   "seconds": 761
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 6,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 11422
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
