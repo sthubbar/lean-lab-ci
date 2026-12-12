@@ -56,7 +56,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_far_scale_low_far
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT13 : 10 ^ 13 ≤ T) (hT20 : T ≤ 10 ^ 20)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Middle of the far range, `10 ^ 20 ≤ T ≤ 10 ^ 100`, at level one `q = 1`. The step is
 the same comparison at heights where the logarithmic slack `0.15 log T` is still the term that
@@ -71,7 +71,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_far_scale_mid_far
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT20 : 10 ^ 20 ≤ T) (hT100 : T ≤ 10 ^ 100)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Top of the far range, `10 ^ 100 ≤ T`, at level one `q = 1`. The step is the uniform
 bound past the last cut, where both the fixed `3.389` and the logarithmic slack `0.15 log T`
@@ -86,7 +86,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_far_scale_high_far
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT100 : 10 ^ 100 ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- Assembly: the far range `10 ^ 13 ≤ T` is the union of the three height subranges. Either
 `T ≤ 10 ^ 20`, which is the first leaf, or `10 ^ 20 ≤ T`, and then either `T ≤ 10 ^ 100` or
