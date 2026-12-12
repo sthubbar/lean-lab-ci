@@ -437,7 +437,12 @@ theorem border_norm_logDeriv_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       ‖logDeriv (fun s => if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q s
         else DirichletCharacter.LFunction χ s) u‖ ≤ 0.5 * log q + 11.7 := by
-  sorry
+  intro u hu
+  by_cases hχ1 : χ = 1
+  · -- principal character: pole-removed L-function; needs explicit estimate in the strip
+    sorry
+  · -- nonprincipal: right edge Re u = 5/4 is a Dirichlet-series bound; left/top/bottom need the functional equation
+    sorry
 
 /-- LEAF. Zero-free border step.  The border of the box `[-1/4, 5/4] x [-3/2, 3/2]` carries
 no zero of the `L`-function of a primitive character (with the pole removed in the principal
@@ -448,7 +453,12 @@ theorem border_zero_free (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       (if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q u
         else DirichletCharacter.LFunction χ u) ≠ 0 := by
-  sorry
+  intro u hu
+  by_cases hχ1 : χ = 1
+  · sorry
+  · -- right edge (1 < u.re) follows from Mathlib's LSeries_ne_zero_of_one_lt_re;
+    -- the remaining border edges cross the critical strip and are not covered by any known theorem
+    sorry
 
 /-! ### The assembly -/
 
