@@ -167,7 +167,8 @@ the quantitative count for primitive characters. -/
 theorem zero_count_one_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) :
     zeroCount χ 1 ≤ 1 / π * log ((q : ℝ) / (2 * π * exp 1)) + 0.5 * log (q : ℝ) + 17.7 := by
-  sorry
+  have h := zero_count_explicit_upper q χ hχ 1 (by norm_num)
+  simpa using h
 
 /-- The sealed statement, assembled from the three leaves above. The last step is the
 elementary conversion of the height one count into the printed coefficients. -/
