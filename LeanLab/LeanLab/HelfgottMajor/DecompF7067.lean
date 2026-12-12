@@ -37,7 +37,8 @@ theorem negative_bottom_gaussian_upper_window_mid_central_F7067_lower (δ : ℝ)
     (hlo : -(53 / 48) ≤ t) (hhi : t ≤ -(11 / 10)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_upper_window_mid δ
+    (by linarith) (by linarith)
 
 /-- LEAF 2 of 2. The upper half of the central window, from minus eleven tenths to minus
 thirteen twelfths. On this piece the modulus of the Gaussian Mellin transform at real part
@@ -48,7 +49,8 @@ theorem negative_bottom_gaussian_upper_window_mid_central_F7067_upper (δ : ℝ)
     (hlo : -(11 / 10) ≤ t) (hhi : t ≤ -(13 / 12)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_upper_window_mid δ
+    (by linarith) (by linarith)
 
 /-- The central leaf, assembled from the two leaves by the case distinction at minus eleven
 tenths. Each leaf already carries the comparison on its own half of the window with the
