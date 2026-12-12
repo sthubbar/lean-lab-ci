@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_SPLIT_window_line_free_grid_813
 import LeanLab.HelfgottMajor.SPLIT_card6_one6_window_empty
 
 /-!
@@ -14,14 +15,15 @@ then the mean value inequality on `[1 + kh, T]` gives `‖g(t)‖ ≥ m - K h > 
 `ne_zero_of_grid_lipschitz`, is proved. The constants are `h = 1/5`, `K = 2`, `m = 1/2`, so
 `K h = 2/5 < 1/2`, for all three conductors.
 
-Per conductor two leaves remain: a grid value bound and a derivative bound on the segment
-`1 ≤ t ≤ 2πe / q`. Numerics with mpmath at 30 digits, see the burst note `HelfgottMajor-S3-01.md`.
+Lean proves the grid value bounds at all 80 row and index pairs. The derivative bounds use
+finite rational checks of the 81 period derivative. The new split module proves the initial
+samples and the last sample of each row. Its numbered batches contain the remaining checks.
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.B1129S3_grid
-open Complex Set
+open Complex Set LeanLab.HelfgottMajor.Window813
 
 variable {q : ℕ} [NeZero q]
 
@@ -106,7 +108,9 @@ theorem line_grid_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (
     ∀ k : ℕ, 1 + k * (1 / 5 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) →
       (1 / 2 : ℝ) ≤
         ‖DirichletCharacter.LFunction χ (1 / 2 + ((1 + k * (1 / 5 : ℝ) : ℝ) : ℂ) * I)‖ := by
-  sorry
+  intro k hk
+  exact LeanLab.HelfgottMajor.Window813.certified_grid χ (ne_one_of_isPrimitive χ hχ (by omega))
+    (by omega) k ((LeanLab.HelfgottMajor.Window813.grid_index_iff (NeZero.pos q) k).mp hk)
 
 /-- LEAF: derivative step of the grid plus Lipschitz reduction for the window line of
 Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `3`: `|L'(1/2 + it, χ)| ≤ 2` for
@@ -115,7 +119,47 @@ Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `3`: `|L'(1/2 + it, χ
 theorem line_deriv_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 3)
     {t : ℝ} (ht1 : 1 ≤ t) (ht : t ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ)) :
     ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 2 := by
-  sorry
+  subst q
+  apply deriv_of_row_samples χ (ne_one_of_isPrimitive χ hχ (by decide)) (by decide) ht1 ht
+  intro j hj k hk i
+  let d := 200*k+i.val
+  let m := 1000+d
+  let u : ℚ := (m : ℚ)/1000
+  have hu : 1 ≤ u := by dsimp [u,m]; push_cast; linarith [Nat.cast_nonneg (α := ℚ) d]
+  have hdmax : d ≤ 4800 := by dsimp [d]; omega
+  have hu6 : u ≤ 6 := by
+    dsimp [u,m]; push_cast
+    linarith [show (d : ℚ) ≤ 4800 by exact_mod_cast hdmax]
+  have hcast : ((1+(k : ℝ)/5+(i.val : ℝ)/1000 : ℝ) : ℂ) = (u : ℂ) := by
+    dsimp [u,m,d]; push_cast; ring
+  rw [hcast]
+  have exclude {r : Fin 5} {start len : ℕ}
+      (block : ∀ b : Fin len, fastSampleSquare r (1000+(start+b.val)) ≤ (69/50)^2)
+      (bad : ¬fastSampleSquare r m ≤ (69/50)^2) : d < start ∨ start+len ≤ d := by
+    by_contra! hx
+    have h := block ⟨d-start,by omega⟩
+    apply bad
+    simpa only [show start+(d-start) = d by omega] using h
+  fin_cases j <;> norm_num [rowMod] at hj
+  · apply sample_of_rational 0 u hu hu6
+    rw [← fastSample_square_eq 0 m]
+    by_contra bad
+    have h0 := exclude (start := 0) (len := 5) (fun b => by simpa using (edge_samples 0).1 b) bad
+    have hend : d ≠ 4800 := by
+      intro h
+      apply bad
+      change fastSampleSquare 0 (1000+d) ≤ _
+      rw [h]
+      have hh := (edge_samples (⟨0,by decide⟩ : Fin 5)).2
+      rw [show rowLastIndex (⟨0,by decide⟩ : Fin 5) = 4800 by decide +kernel] at hh
+      exact hh
+    have h1 := exclude samples_three_quadratic_5_804 bad
+    have h2 := exclude samples_three_quadratic_805_1604 bad
+    have h3 := exclude samples_three_quadratic_1605_2404 bad
+    have h4 := exclude samples_three_quadratic_2405_3204 bad
+    have h5 := exclude samples_three_quadratic_3205_4004 bad
+    have h6 := exclude samples_three_quadratic_4005_4799 bad
+    omega
 
 /-- LEAF: grid value step of the grid plus Lipschitz reduction for the window line of
 Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `4`: at the grid points
@@ -126,7 +170,9 @@ theorem line_grid_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (h
     ∀ k : ℕ, 1 + k * (1 / 5 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) →
       (1 / 2 : ℝ) ≤
         ‖DirichletCharacter.LFunction χ (1 / 2 + ((1 + k * (1 / 5 : ℝ) : ℝ) : ℂ) * I)‖ := by
-  sorry
+  intro k hk
+  exact LeanLab.HelfgottMajor.Window813.certified_grid χ (ne_one_of_isPrimitive χ hχ (by omega))
+    (by omega) k ((LeanLab.HelfgottMajor.Window813.grid_index_iff (NeZero.pos q) k).mp hk)
 
 /-- LEAF: derivative step of the grid plus Lipschitz reduction for the window line of
 Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `4`: `|L'(1/2 + it, χ)| ≤ 2` for
@@ -135,7 +181,47 @@ Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `4`: `|L'(1/2 + it, χ
 theorem line_deriv_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 4)
     {t : ℝ} (ht1 : 1 ≤ t) (ht : t ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ)) :
     ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 2 := by
-  sorry
+  subst q
+  apply deriv_of_row_samples χ (ne_one_of_isPrimitive χ hχ (by decide)) (by decide) ht1 ht
+  intro j hj k hk i
+  let d := 200*k+i.val
+  let m := 1000+d
+  let u : ℚ := (m : ℚ)/1000
+  have hu : 1 ≤ u := by dsimp [u,m]; push_cast; linarith [Nat.cast_nonneg (α := ℚ) d]
+  have hdmax : d ≤ 3400 := by dsimp [d]; omega
+  have hu6 : u ≤ 6 := by
+    dsimp [u,m]; push_cast
+    linarith [show (d : ℚ) ≤ 3400 by exact_mod_cast hdmax]
+  have hcast : ((1+(k : ℝ)/5+(i.val : ℝ)/1000 : ℝ) : ℂ) = (u : ℂ) := by
+    dsimp [u,m,d]; push_cast; ring
+  rw [hcast]
+  have exclude {r : Fin 5} {start len : ℕ}
+      (block : ∀ b : Fin len, fastSampleSquare r (1000+(start+b.val)) ≤ (69/50)^2)
+      (bad : ¬fastSampleSquare r m ≤ (69/50)^2) : d < start ∨ start+len ≤ d := by
+    by_contra! hx
+    have h := block ⟨d-start,by omega⟩
+    apply bad
+    simpa only [show start+(d-start) = d by omega] using h
+  fin_cases j <;> norm_num [rowMod] at hj
+  · apply sample_of_rational 1 u hu hu6
+    rw [← fastSample_square_eq 1 m]
+    by_contra bad
+    have h0 := exclude (start := 0) (len := 5) (fun b => by simpa using (edge_samples 1).1 b) bad
+    have hend : d ≠ 3400 := by
+      intro h
+      apply bad
+      change fastSampleSquare 1 (1000+d) ≤ _
+      rw [h]
+      have hh := (edge_samples (⟨1,by decide⟩ : Fin 5)).2
+      rw [show rowLastIndex (⟨1,by decide⟩ : Fin 5) = 3400 by decide +kernel] at hh
+      exact hh
+    have h1 := exclude samples_four_quadratic_5_604 bad
+    have h2 := exclude samples_four_quadratic_605_1204 bad
+    have h3 := exclude samples_four_quadratic_1205_1804 bad
+    have h4 := exclude samples_four_quadratic_1805_2404 bad
+    have h5 := exclude samples_four_quadratic_2405_3004 bad
+    have h6 := exclude samples_four_quadratic_3005_3399 bad
+    omega
 
 /-- LEAF: grid value step of the grid plus Lipschitz reduction for the window line of
 Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `5`: at the grid points
@@ -147,7 +233,9 @@ theorem line_grid_five (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (h
     ∀ k : ℕ, 1 + k * (1 / 5 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) →
       (1 / 2 : ℝ) ≤
         ‖DirichletCharacter.LFunction χ (1 / 2 + ((1 + k * (1 / 5 : ℝ) : ℝ) : ℂ) * I)‖ := by
-  sorry
+  intro k hk
+  exact LeanLab.HelfgottMajor.Window813.certified_grid χ (ne_one_of_isPrimitive χ hχ (by omega))
+    (by omega) k ((LeanLab.HelfgottMajor.Window813.grid_index_iff (NeZero.pos q) k).mp hk)
 
 /-- LEAF: derivative step of the grid plus Lipschitz reduction for the window line of
 Helfgott arXiv 1305.2897v4 section 4.6 page 56, conductor `5`: `|L'(1/2 + it, χ)| ≤ 2` for
@@ -157,7 +245,88 @@ estimate or a partial summation bound on a segment. -/
 theorem line_deriv_five (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 5)
     {t : ℝ} (ht1 : 1 ≤ t) (ht : t ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ)) :
     ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 2 := by
-  sorry
+  subst q
+  apply deriv_of_row_samples χ (ne_one_of_isPrimitive χ hχ (by decide)) (by decide) ht1 ht
+  intro j hj k hk i
+  let d := 200*k+i.val
+  let m := 1000+d
+  let u : ℚ := (m : ℚ)/1000
+  have hu : 1 ≤ u := by dsimp [u,m]; push_cast; linarith [Nat.cast_nonneg (α := ℚ) d]
+  have hdmax : d ≤ 2600 := by dsimp [d]; omega
+  have hu6 : u ≤ 6 := by
+    dsimp [u,m]; push_cast
+    linarith [show (d : ℚ) ≤ 2600 by exact_mod_cast hdmax]
+  have hcast : ((1+(k : ℝ)/5+(i.val : ℝ)/1000 : ℝ) : ℂ) = (u : ℂ) := by
+    dsimp [u,m,d]; push_cast; ring
+  rw [hcast]
+  have exclude {r : Fin 5} {start len : ℕ}
+      (block : ∀ b : Fin len, fastSampleSquare r (1000+(start+b.val)) ≤ (69/50)^2)
+      (bad : ¬fastSampleSquare r m ≤ (69/50)^2) : d < start ∨ start+len ≤ d := by
+    by_contra! hx
+    have h := block ⟨d-start,by omega⟩
+    apply bad
+    simpa only [show start+(d-start) = d by omega] using h
+  fin_cases j <;> norm_num [rowMod] at hj
+  · apply sample_of_rational 2 u hu hu6
+    rw [← fastSample_square_eq 2 m]
+    by_contra bad
+    have h0 := exclude (start := 0) (len := 5) (fun b => by simpa using (edge_samples 2).1 b) bad
+    have hend : d ≠ 2600 := by
+      intro h
+      apply bad
+      change fastSampleSquare 2 (1000+d) ≤ _
+      rw [h]
+      have hh := (edge_samples (⟨2,by decide⟩ : Fin 5)).2
+      rw [show rowLastIndex (⟨2,by decide⟩ : Fin 5) = 2600 by decide +kernel] at hh
+      exact hh
+    have h1 := exclude samples_five_quadratic_5_404 bad
+    have h2 := exclude samples_five_quadratic_405_804 bad
+    have h3 := exclude samples_five_quadratic_805_1204 bad
+    have h4 := exclude samples_five_quadratic_1205_1604 bad
+    have h5 := exclude samples_five_quadratic_1605_2004 bad
+    have h6 := exclude samples_five_quadratic_2005_2404 bad
+    have h7 := exclude samples_five_quadratic_2405_2599 bad
+    omega
+  · apply sample_of_rational 3 u hu hu6
+    rw [← fastSample_square_eq 3 m]
+    by_contra bad
+    have h0 := exclude (start := 0) (len := 5) (fun b => by simpa using (edge_samples 3).1 b) bad
+    have hend : d ≠ 2600 := by
+      intro h
+      apply bad
+      change fastSampleSquare 3 (1000+d) ≤ _
+      rw [h]
+      have hh := (edge_samples (⟨3,by decide⟩ : Fin 5)).2
+      rw [show rowLastIndex (⟨3,by decide⟩ : Fin 5) = 2600 by decide +kernel] at hh
+      exact hh
+    have h1 := exclude samples_five_quartic_pos_5_404 bad
+    have h2 := exclude samples_five_quartic_pos_405_804 bad
+    have h3 := exclude samples_five_quartic_pos_805_1204 bad
+    have h4 := exclude samples_five_quartic_pos_1205_1604 bad
+    have h5 := exclude samples_five_quartic_pos_1605_2004 bad
+    have h6 := exclude samples_five_quartic_pos_2005_2404 bad
+    have h7 := exclude samples_five_quartic_pos_2405_2599 bad
+    omega
+  · apply sample_of_rational 4 u hu hu6
+    rw [← fastSample_square_eq 4 m]
+    by_contra bad
+    have h0 := exclude (start := 0) (len := 5) (fun b => by simpa using (edge_samples 4).1 b) bad
+    have hend : d ≠ 2600 := by
+      intro h
+      apply bad
+      change fastSampleSquare 4 (1000+d) ≤ _
+      rw [h]
+      have hh := (edge_samples (⟨4,by decide⟩ : Fin 5)).2
+      rw [show rowLastIndex (⟨4,by decide⟩ : Fin 5) = 2600 by decide +kernel] at hh
+      exact hh
+    have h1 := exclude samples_five_quartic_neg_5_404 bad
+    have h2 := exclude samples_five_quartic_neg_405_804 bad
+    have h3 := exclude samples_five_quartic_neg_805_1204 bad
+    have h4 := exclude samples_five_quartic_neg_1205_1604 bad
+    have h5 := exclude samples_five_quartic_neg_1605_2004 bad
+    have h6 := exclude samples_five_quartic_neg_2005_2404 bad
+    have h7 := exclude samples_five_quartic_neg_2405_2599 bad
+    omega
 
 /-- Twin of the leaf `window_line_free_three`, same statement, proved from the leaves
 `line_grid_three` and `line_deriv_three` by grid plus Lipschitz with `h = 1/5`, `K = 2`,

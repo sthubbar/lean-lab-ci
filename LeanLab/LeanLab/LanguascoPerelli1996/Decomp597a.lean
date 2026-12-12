@@ -1,5 +1,4 @@
-import LeanLab.LanguascoPerelli1996.Theorem2Data597
-import LeanLab.LanguascoPerelli1996.Arithmetic597
+import LeanLab.LanguascoPerelli1996.SPLIT_Decomp597a_828
 
 /-!
 P0071 pages 353 and 354, Theorem 2, and page 359, corrected log fourth power.
@@ -10,80 +9,6 @@ AI wrote the Lean code. Goldbach is open.
 -/
 namespace LeanLab.LanguascoPerelli1996.Decomp597a
 open Real Filter Topology ArithmeticFunction MeasureTheory Finset
-
-/-- P0071 page 353, P equals Q times log to minus ten of X. -/
-noncomputable def cutoff (X Q : ℝ) : ℝ := Q / Real.log X ^ 10
-
-/-- P0071 page 353, the even integers in the short interval. -/
-noncomputable def evenInterval (X H : ℝ) : Finset ℕ :=
-  (Finset.Icc ⌈X⌉₊ ⌊X + H⌋₊).filter Even
-
-/-- KPP1993 page 277, translated reduced Farey fractions of bounded denominator. -/
-noncomputable def fareyPoints (N : ℕ) : Finset ℚ :=
-  (Finset.Icc 1 N).biUnion fun q =>
-    ((Finset.Icc (-(q : ℤ)) (2 * q)).filter fun a => a.natAbs.Coprime q).image
-      fun a : ℤ => (a : ℚ) / q
-
-/-- KPP1993 page 277, predecessor in the translated Farey sequence. -/
-noncomputable def fareyPrev (N : ℕ) (r : ℚ) : ℚ :=
-  let s := (fareyPoints N).filter fun t => t < r
-  if h : s.Nonempty then s.max' h else r - 1
-
-/-- KPP1993 page 277, successor in the translated Farey sequence. -/
-noncomputable def fareyNext (N : ℕ) (r : ℚ) : ℚ :=
-  let s := (fareyPoints N).filter fun t => r < t
-  if h : s.Nonempty then s.min' h else r + 1
-
-/-- KPP1993 page 277, the mediant endpoint between adjacent reduced fractions. -/
-def mediant (r s : ℚ) : ℚ :=
-  (r.num + s.num : ℤ) / ((r.den + s.den : ℕ) : ℚ)
-
-/-- P0071 page 353, one actual Farey arc coefficient of the stopped S squared. -/
-noncomputable def arcCoefficient (X Q : ℝ) (m : ℕ) (r : ℚ) : ℂ :=
-  ∫ α in (mediant (fareyPrev ⌊Q⌋₊ r) r : ℝ)..(mediant r (fareyNext ⌊Q⌋₊ r) : ℝ),
-    S X α ^ 2 * e (-(m : ℝ) * α)
-
-/-- P0071 page 353, the major arc coefficient over reduced centers from zero inclusive to one exclusive. -/
-noncomputable def majorCoefficient (X Q : ℝ) (m : ℕ) : ℂ :=
-  ∑ r ∈ (fareyPoints ⌊Q⌋₊).filter (fun r => 0 ≤ r ∧ r < 1 ∧ (r.den : ℝ) ≤ cutoff X Q),
-    arcCoefficient X Q m r
-
-/-- P0071 page 353, the full Fourier coefficient of the actual stopped S squared. -/
-noncomputable def fullCoefficient (X : ℝ) (m : ℕ) : ℂ :=
-  ∫ α in (0 : ℝ)..1, S X α ^ 2 * e (-(m : ℝ) * α)
-
-/-- P0071 page 353, complementary minor arc coefficient after one period is dissected. -/
-noncomputable def minorCoefficient (X Q : ℝ) (m : ℕ) : ℂ :=
-  fullCoefficient X m - majorCoefficient X Q m
-
-/-- P0071 page 353, the actual stopped integer representation count I of m. -/
-noncomputable def representationCount (X : ℝ) (m : ℕ) : ℕ :=
-  (((Finset.Icc ⌈X / 4⌉₊ ⌊2 * X⌋₊) ×ˢ (Finset.Icc ⌈X / 4⌉₊ ⌊2 * X⌋₊)).filter
-    fun p => p.1 + p.2 = m).card
-
-/-- KPP1993 page 277 display 3, Ramanujan sum at minus m. -/
-noncomputable def ramanujan (q m : ℕ) : ℂ :=
-  ∑ a ∈ (Finset.range q).filter (fun a => a.Coprime q), e (-(m : ℝ) * a / q)
-
-/-- KPP1993 page 279 display 11, actual Ramanujan singular series tail. -/
-noncomputable def tail (P : ℝ) (m : ℕ) : ℂ :=
-  ∑' q : ℕ, if P < (q : ℝ) then (muPhi q : ℂ) ^ 2 * ramanujan q m else 0
-
-/-- P0071 page 353, the stopped representation count times the full Ramanujan series. -/
-noncomputable def mainTerm (X : ℝ) (m : ℕ) : ℂ :=
-  (representationCount X m : ℂ) * ∑' q : ℕ, (muPhi q : ℂ) ^ 2 * ramanujan q m
-
-/-- KPP1993 page 279 display 11 and P0071 page 353 display 8, the exact major arc error. -/
-noncomputable def majorError (X Q : ℝ) (m : ℕ) : ℂ :=
-  mainTerm X m - (representationCount X m : ℂ) * tail (cutoff X Q) m - majorCoefficient X Q m
-
-/-- KPP1993 page 280 display 14, the large divisor envelope. -/
-noncomputable def largeDivisor (P : ℝ) (m : ℕ) : ℝ :=
-  ∑ d ∈ m.divisors.filter (fun d : ℕ => Squarefree d ∧ P < (d : ℝ)), 1 / (Nat.totient d : ℝ)
-
-/-- KPP1993 page 280 display 14, the small divisor envelope including its inverse P factor. -/
-noncomputable def smallDivisor (P : ℝ) (m : ℕ) : ℝ :=
-  (1 / P) * ∑ d ∈ m.divisors.filter (fun d : ℕ => Squarefree d ∧ (d : ℝ) ≤ P), (d : ℝ) / Nat.totient d
 
 /-- P0071 page 353 display 7, exact coefficient identity behind KPP1993 display 13. -/
 theorem coefficient_split (X Q : ℝ) (m : ℕ) :
@@ -105,7 +30,22 @@ The absolute convergence and squarefree Ramanujan identity remain cited. -/
 theorem ramanujan_divisor_envelope :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ P : ℝ, Real.exp 1 ≤ P → ∀ m : ℕ, 0 < m →
       ‖tail P m‖ ≤ C * (largeDivisor P m + smallDivisor P m) := by
-  sorry
+  obtain ⟨K, hK, hrecip⟩ := LeanLab.Perelli1996.InverseTotient320.inverse_totient_sq_tail
+  refine ⟨2 * K, by positivity, ?_⟩
+  intro P hP m hm
+  have hPpos := (Real.exp_pos 1).trans_le hP
+  let f := fun q : ℕ => if P < (q : ℝ) then (muPhi q : ℂ) ^ 2 * ramanujan q m else 0
+  have hf (s : Finset ℕ) : ∑ q ∈ s, ‖f q‖ ≤ K * (2 * largeDivisor P m + smallDivisor P m) :=
+    leaf_finite_ramanujan_envelope P hPpos m hm K hK.le hrecip s
+  have hn : 0 ≤ smallDivisor P m := by
+    unfold smallDivisor
+    exact mul_nonneg (by positivity) (sum_nonneg (fun _ _ => by positivity))
+  change ‖∑' q, f q‖ ≤ _
+  calc
+    _ ≤ ∑' q, ‖f q‖ := norm_tsum_le_tsum_norm (summable_of_sum_le (fun _ => norm_nonneg _) hf)
+    _ ≤ K * (2 * largeDivisor P m + smallDivisor P m) :=
+      Real.tsum_le_of_sum_le (fun _ => norm_nonneg _) hf
+    _ ≤ _ := by nlinarith [mul_nonneg hK.le hn]
 
 /-- LEAF KPP1993 page 280 display 15, large divisor second moment after dyadic summation. -/
 theorem large_divisor_moment :
@@ -113,7 +53,91 @@ theorem large_divisor_moment :
       Real.exp 1 ≤ P → P ^ 2 ≤ H →
       ∑ m ∈ evenInterval X H, largeDivisor P m ^ 2 ≤
         C * (H * Real.log P / P ^ 2 + Real.log X ^ 2) := by
-  sorry
+  obtain ⟨A, hA, hkernel⟩ := leaf_large_gcd_moment
+  obtain ⟨B, hB, hsum⟩ := LeanLab.PNTPort.BV.sum_inv_totient_le
+  refine ⟨A + 18 * B ^ 2, by positivity, ?_⟩
+  intro X H P hX hH hHX hP hPH
+  let N := ⌊2 * X⌋₊
+  let D := (Icc 1 N).filter (fun d : ℕ => P < (d : ℝ))
+  let f : ℕ → ℝ := fun d => 1 / (d.totient : ℝ)
+  have hX₀ : 0 ≤ X := by linarith
+  have hL : 1 ≤ Real.log X := by
+    have h := Real.log_le_log (Real.exp_pos 1)
+      (Real.exp_one_lt_three.le.trans (show (3 : ℝ) ≤ X by linarith))
+    simpa only [Real.log_exp] using h
+  have hsumD : ∑ k ∈ D, f k ≤ 3 * B * Real.log X := by
+    have hN : (0 : ℝ) < N := by
+      have : (1 : ℕ) ≤ N := Nat.le_floor (show ((1 : ℕ) : ℝ) ≤ 2 * X by push_cast; linarith)
+      exact_mod_cast this
+    have hlog : Real.log (N : ℝ) ≤ Real.log 2 + Real.log X := by
+      have hh := Real.log_le_log hN (Nat.floor_le (show 0 ≤ 2 * X by positivity))
+      rwa [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by linarith : X ≠ 0)] at hh
+    have hlog2 : Real.log 2 ≤ 1 := by
+      have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2) Real.exp_one_gt_two.le
+      simpa only [Real.log_exp] using hh
+    calc
+      _ ≤ ∑ k ∈ Icc 1 N, f k :=
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => by positivity)
+      _ ≤ B * (1 + Real.log (N : ℝ)) := hsum _
+      _ ≤ B * (3 * Real.log X) := mul_le_mul_of_nonneg_left (by linarith) hB.le
+      _ = _ := by ring
+  have hM (m : ℕ) (hm : m ∈ evenInterval X H) :
+      largeDivisor P m ≤ ∑ k ∈ D with k ∣ m, f k := by
+    unfold largeDivisor
+    apply sum_le_sum_of_subset_of_nonneg
+    · intro k hk
+      obtain ⟨hkm, _, hkP⟩ := mem_filter.mp hk
+      have hd := Nat.dvd_of_mem_divisors hkm
+      have hmp : 0 < m := Nat.pos_of_ne_zero (Nat.mem_divisors.mp hkm).2
+      have hmU : m ≤ N := by
+        have htop : (m : ℝ) ≤ X + H := (Nat.cast_le.mpr (mem_Icc.mp (mem_filter.mp hm).1).2).trans
+          (Nat.floor_le (by linarith : 0 ≤ X + H))
+        exact Nat.le_floor (by linarith)
+      exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hkm,
+        (Nat.le_of_dvd hmp hd).trans hmU⟩, hkP⟩, hd⟩
+    · intro k _ _
+      positivity
+  have hm₀ (m : ℕ) : 0 ≤ largeDivisor P m := by
+    unfold largeDivisor
+    exact sum_nonneg (fun _ _ => by positivity)
+  have hDpos (k : ℕ) (hk : k ∈ D) : 0 < k := (mem_Icc.mp (mem_filter.mp hk).1).1
+  have hbound := leaf_evenInterval_divisor_moment X H (by linarith) D f hDpos
+    (fun _ _ => by positivity)
+  calc
+    _ ≤ ∑ m ∈ evenInterval X H, (∑ k ∈ D with k ∣ m, f k) ^ 2 :=
+      sum_le_sum (fun m hm => pow_le_pow_left₀ (hm₀ m) (hM m hm) 2)
+    _ ≤ ∑ k ∈ D, ∑ l ∈ D, f k * f l * (H / Nat.lcm k l + 2) := hbound
+    _ = H * (∑ k ∈ D, ∑ l ∈ D, (k.gcd l : ℝ) * (1 / ((k : ℝ) * k.totient)) *
+          (1 / ((l : ℝ) * l.totient))) + 2 * (∑ k ∈ D, f k) ^ 2 := by
+      calc
+        _ = ∑ k ∈ D, ∑ l ∈ D, (H * (f k * f l / Nat.lcm k l) + 2 * (f k * f l)) := by
+          apply sum_congr rfl
+          intro k hk
+          apply sum_congr rfl
+          intro l hl
+          ring
+        _ = _ := by
+          simp only [sum_add_distrib, ← mul_sum]
+          congr 1
+          · congr 1
+            apply sum_congr rfl
+            intro k hk
+            apply sum_congr rfl
+            intro l hl
+            exact leaf_large_lcm_kernel k l (hDpos k hk) (hDpos l hl)
+          · rw [← sum_mul, ← sq]
+    _ ≤ H * (A * Real.log P / P ^ 2) + 2 * (3 * B * Real.log X) ^ 2 := by
+      apply add_le_add (mul_le_mul_of_nonneg_left (hkernel P N hP) (by linarith))
+      exact mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (sum_nonneg (fun _ _ => by positivity)) hsumD 2) (by norm_num)
+    _ ≤ _ := by
+      have hv : 0 ≤ H * Real.log P / P ^ 2 := by
+        have : 0 ≤ Real.log P := Real.log_nonneg (by linarith [Real.exp_one_gt_two])
+        positivity
+      have h₁ := mul_nonneg hA (sq_nonneg (Real.log X))
+      have h₂ := mul_nonneg (sq_nonneg B) hv
+      ring_nf at h₁ h₂ ⊢
+      linarith
 
 /-- LEAF KPP1993 page 280 display 16, small divisor second moment after the lcm sum. -/
 theorem small_divisor_moment :
@@ -121,7 +145,81 @@ theorem small_divisor_moment :
       Real.exp 1 ≤ P → P ^ 2 ≤ H →
       ∑ m ∈ evenInterval X H, smallDivisor P m ^ 2 ≤
         C * H * Real.log P ^ 3 / P ^ 2 := by
-  sorry
+  obtain ⟨C, hC, hsmall⟩ := leaf_small_gcd_moment
+  refine ⟨24 * C, by positivity, ?_⟩
+  intro X H P hX hH hHX hP hPH
+  have hPpos : 0 < P := (Real.exp_pos 1).trans_le hP
+  have hlogP : 1 ≤ Real.log P := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hP
+  let N := ⌊P⌋₊
+  let D := Finset.Icc 1 N
+  let f : ℕ → ℝ := fun k => (k : ℝ) / k.totient
+  have hN₀ : 0 < N := by
+    exact Nat.le_floor (show ((1 : ℕ) : ℝ) ≤ P by push_cast; linarith [Real.exp_one_gt_two])
+  have hlog : 1 + Real.log (N : ℝ) ≤ 2 * Real.log P := by
+    have h := Real.log_le_log (show (0 : ℝ) < N by exact_mod_cast hN₀)
+      (Nat.floor_le hPpos.le)
+    linarith
+  have hL₀ : 0 ≤ 1 + Real.log (N : ℝ) := by
+    have h := Real.log_nonneg (show (1 : ℝ) ≤ N by exact_mod_cast hN₀)
+    linarith
+  have hM (m : ℕ) : smallDivisor P m ≤ (1 / P) * ∑ k ∈ D with k ∣ m, f k := by
+    unfold smallDivisor
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply sum_le_sum_of_subset_of_nonneg
+    · intro k hk
+      obtain ⟨hkm, _, hkP⟩ := mem_filter.mp hk
+      exact mem_filter.mpr ⟨mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hkm, Nat.le_floor hkP⟩,
+        Nat.dvd_of_mem_divisors hkm⟩
+    · intro k _ _
+      positivity
+  have hm₀ (m : ℕ) : 0 ≤ smallDivisor P m := by
+    unfold smallDivisor
+    exact mul_nonneg (by positivity) (sum_nonneg (fun _ _ => by positivity))
+  have hmoment := leaf_evenInterval_divisor_moment X H (by linarith) D f
+    (fun k hk => (mem_Icc.mp hk).1) (fun k _ => by positivity)
+  calc
+    _ ≤ ∑ m ∈ evenInterval X H, ((1 / P) * ∑ k ∈ D with k ∣ m, f k) ^ 2 :=
+      sum_le_sum (fun m _ => pow_le_pow_left₀ (hm₀ m) (hM m) 2)
+    _ = (1 / P) ^ 2 * ∑ m ∈ evenInterval X H, (∑ k ∈ D with k ∣ m, f k) ^ 2 := by
+      rw [mul_sum]
+      exact sum_congr rfl (fun _ _ => mul_pow ..)
+    _ ≤ (1 / P) ^ 2 * (∑ k ∈ D, ∑ l ∈ D, f k * f l * (H / Nat.lcm k l + 2)) :=
+      mul_le_mul_of_nonneg_left hmoment (sq_nonneg _)
+    _ ≤ (1 / P) ^ 2 * (∑ k ∈ D, ∑ l ∈ D,
+          3 * H * ((k.gcd l : ℝ) * (1 / (k.totient : ℝ)) * (1 / (l.totient : ℝ)))) := by
+      apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+      apply sum_le_sum
+      intro k hk
+      apply sum_le_sum
+      intro l hl
+      have hkp : (k : ℝ) ≤ P := (Nat.cast_le.mpr (mem_Icc.mp hk).2).trans
+        (Nat.floor_le hPpos.le)
+      have hlp : (l : ℝ) ≤ P := (Nat.cast_le.mpr (mem_Icc.mp hl).2).trans
+        (Nat.floor_le hPpos.le)
+      have hlcm : (Nat.lcm k l : ℝ) ≤ H := by
+        have hkl : (Nat.lcm k l : ℝ) ≤ (k : ℝ) * (l : ℝ) := by
+          exact_mod_cast Nat.le_of_dvd (Nat.mul_pos (mem_Icc.mp hk).1 (mem_Icc.mp hl).1)
+            (Nat.lcm_dvd_mul k l)
+        grw [hkl, hkp, hlp]
+        simpa only [sq] using hPH
+      have hpos : (0 : ℝ) < Nat.lcm k l := by
+        exact_mod_cast Nat.lcm_pos (mem_Icc.mp hk).1 (mem_Icc.mp hl).1
+      have hcount : H / Nat.lcm k l + 2 ≤ 3 * (H / Nat.lcm k l) := by
+        linarith [(le_div_iff₀ hpos).mpr (by simpa using hlcm : (1 : ℝ) * Nat.lcm k l ≤ H)]
+      calc
+        _ ≤ f k * f l * (3 * (H / Nat.lcm k l)) :=
+          mul_le_mul_of_nonneg_left hcount (by dsimp [f]; positivity)
+        _ = 3 * H * (f k * f l / Nat.lcm k l) := by ring
+        _ = _ := by rw [leaf_small_lcm_kernel k l (mem_Icc.mp hk).1 (mem_Icc.mp hl).1]
+    _ = (1 / P) ^ 2 * (3 * H) * (∑ k ∈ D, ∑ l ∈ D,
+          (k.gcd l : ℝ) * (1 / (k.totient : ℝ)) * (1 / (l.totient : ℝ))) := by
+      simp only [mul_sum, mul_assoc]
+    _ ≤ (1 / P) ^ 2 * (3 * H) * (C * (1 + Real.log (N : ℝ)) ^ 3) :=
+      mul_le_mul_of_nonneg_left (hsmall N) (by positivity)
+    _ ≤ (1 / P) ^ 2 * (3 * H) * (C * (2 * Real.log P) ^ 3) := by
+      gcongr
+    _ = _ := by ring
 
 /-- KPP1993 pages 279 and 280 Lemma 2, conditional only on its three named arithmetic leaves. -/
 theorem lemma2 :
@@ -254,7 +352,27 @@ theorem corrected_major_arc_raw :
       Real.exp 1 ≤ cutoff X Q → Q ≤ X ^ (1 / 2 : ℝ) / 2 →
       ∀ m ∈ evenInterval X (4 * Q ^ 2), ‖majorError X Q m‖ ≤
         A * Real.sqrt (cutoff X Q / Q * Real.log X ^ 4) * X + B * cutoff X Q * Q := by
-  sorry
+  intro hGRH
+  obtain ⟨A, X0, hA, hR⟩ := leaf_major_model_remainder hGRH
+  obtain ⟨B, hB, hM⟩ := leaf_major_model_completion
+  refine ⟨A, B, X0, hA, hB, ?_⟩
+  intro X Q hX0 hX hP hQ m hm
+  have hmX : X ≤ (m : ℝ) := Nat.ceil_le.mp (mem_Icc.mp (mem_filter.mp hm).1).1
+  have hmpos : 0 < m := by exact_mod_cast (show (0 : ℝ) < m by linarith)
+  have hP₀ := (Real.exp_pos 1).le.trans hP
+  let main : ℂ := (representationCount X m : ℂ) *
+    (∑ q ∈ range (⌊cutoff X Q⌋₊ + 1), (muPhi q : ℂ) ^ 2 * ramanujan q m)
+  have heq : majorError X Q m = main - majorCoefficient X Q m := by
+    unfold majorError mainTerm
+    rw [← mul_sub, leaf_truncated_singular_series _ hP₀ m hmpos]
+  rw [heq]
+  calc
+    _ ≤ ‖main - majorModelCoefficient X Q m‖ + ‖majorModelCoefficient X Q m - majorCoefficient X Q m‖ :=
+      norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ B * cutoff X Q * Q + A * Real.sqrt (cutoff X Q / Q * Real.log X ^ 4) * X := by
+      rw [norm_sub_rev (majorModelCoefficient X Q m)]
+      exact add_le_add (hM X Q hX hP hQ m hm) (hR X Q hX0 hX hP hQ m hm)
+    _ = _ := add_comm _ _
 
 /-- P0071 page 353 display 8, parameter arithmetic using the corrected log fourth power input. -/
 theorem corrected_major_arc :
@@ -297,7 +415,79 @@ theorem corrected_display18 :
         ∀ a : ℕ, a.Coprime q → Ival X Q q a ≤ M) →
       ∑ m ∈ evenInterval X (4 * Q ^ 2), ‖minorCoefficient X Q m‖ ^ 2 ≤
         C * (4 * Q ^ 2 * X * Real.log X * M + X ^ (2 + δ)) := by
-  sorry
+  intro _ δ hδ
+  obtain ⟨D, hD, hminor⟩ := leaf_corrected_minor_region_mass
+  let A := 24 * D
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  let K := 10 * (2 / Real.log 2) ^ 2
+  have hK : 0 ≤ K := by dsimp [K]; positivity
+  obtain ⟨X0, hlogpow⟩ := eventually_atTop.mp
+    (Arithmetic597.eventually_log_pow_le_rpow 23 hδ)
+  refine ⟨A * (2 + 4 * K), X0, by positivity, ?_⟩
+  intro X Q M hX0 hX hP hQ hM hI
+  have hXpos : 0 < X := by linarith
+  have hL : 1 ≤ Real.log X := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1)
+      (Real.exp_one_lt_three.le.trans (show (3 : ℝ) ≤ X by linarith))
+  have hLpos : 0 < Real.log X := by linarith
+  have hPpos : 0 < cutoff X Q := (Real.exp_pos 1).trans_le hP
+  have hQpos : 0 < Q := (div_pos_iff_of_pos_right (by positivity : 0 < Real.log X ^ 10)).mp hPpos
+  have hPQ : cutoff X Q ≤ Q := div_le_self hQpos.le (one_le_pow₀ hL)
+  have hQ1 : 1 ≤ Q := (show (1 : ℝ) ≤ Real.exp 1 by linarith [Real.exp_one_gt_two]).trans
+    (hP.trans hPQ)
+  have hQX : Q ≤ X := by
+    have hroot : X ^ (1 / 2 : ℝ) ≤ X := by
+      simpa using Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ X)
+        (by norm_num : (1 / 2 : ℝ) ≤ 1)
+    linarith
+  let U := 2 * M + K * X * Real.log X ^ 2 / cutoff X Q ^ 2
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hmass (q : ℕ) (hPq : cutoff X Q < (q : ℝ)) (hq : (q : ℝ) ≤ Q)
+      (a : ℕ) (ha : a.Coprime q) :
+      (∫ η in (-(1 / (q * Q)))..(1 / (q * Q)), ‖S X ((a : ℝ) / q + η)‖ ^ 2) ≤ U := by
+    have hq2 : (2 : ℝ) ≤ q := by linarith [Real.exp_one_gt_two]
+    have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith)
+    let _ : NeZero q := ⟨hq0.ne'⟩
+    have hqQ : (2 : ℝ) ≤ q * Q :=
+      hq2.trans (le_mul_of_one_le_right (by positivity) hQ1)
+    have hweight := leaf_minor_totient_weight X (cutoff X Q) q hP hPq (hq.trans hQX)
+    calc
+      _ ≤ 2 * Ival X Q q a + 10 * X * muPhi q ^ 2 := leaf_local_S_mass_le X Q q a hqQ hX
+      _ ≤ 2 * M + 10 * X * ((2 / Real.log 2) ^ 2 * Real.log X ^ 2 / cutoff X Q ^ 2) := by
+        gcongr
+        exact hI q hPq hq a ha
+      _ = _ := by dsimp [U, K]; ring
+  have henergy :
+      ∑ m ∈ evenInterval X (4 * Q ^ 2), ‖minorCoefficient X Q m‖ ^ 2 ≤
+        A * (4 * Q ^ 2 * X * Real.log X * U) := by
+    simp_rw [leaf_minorCoefficient_integral X Q _ hQ1]
+    calc
+      _ ≤ D * (4 * Q ^ 2 * (∫ η in (0 : ℝ)..1, ‖S X η‖ ^ 2) * U) :=
+        hminor X Q U hX hP hQ hU hmass
+      _ ≤ D * (4 * Q ^ 2 * (24 * X * Real.log X) * U) := by
+        gcongr
+        exact leaf_S_squared_mass X hX
+      _ = _ := by dsimp [A]; ring
+  have halg : 4 * Q ^ 2 * X * Real.log X * U =
+      2 * (4 * Q ^ 2 * X * Real.log X * M) + 4 * K * (X ^ 2 * Real.log X ^ 23) := by
+    dsimp [U, cutoff]
+    field_simp [hQpos.ne', hLpos.ne']
+  have herr : X ^ 2 * Real.log X ^ 23 ≤ X ^ (2 + δ) := by
+    calc
+      _ ≤ X ^ 2 * X ^ δ := mul_le_mul_of_nonneg_left (hlogpow X hX0) (sq_nonneg _)
+      _ = _ := by rw [Real.rpow_add hXpos, Real.rpow_two]
+  calc
+    _ ≤ A * (4 * Q ^ 2 * X * Real.log X * U) := henergy
+    _ = A * (2 * (4 * Q ^ 2 * X * Real.log X * M) + 4 * K * (X ^ 2 * Real.log X ^ 23)) := by rw [halg]
+    _ ≤ A * (2 + 4 * K) * (4 * Q ^ 2 * X * Real.log X * M + X ^ (2 + δ)) := by
+      calc
+        _ ≤ A * (2 * (4 * Q ^ 2 * X * Real.log X * M) + 4 * K * X ^ (2 + δ)) := by
+          gcongr
+        _ ≤ _ := by
+          have h1 : 0 ≤ A * 4 * K * (4 * Q ^ 2 * X * Real.log X * M) := by positivity
+          have h2 : 0 ≤ A * 2 * X ^ (2 + δ) := by positivity
+          ring_nf at h1 h2 ⊢
+          linarith
 
 /-- LEAF P0071 page 354 after display 10, the standard exceptional integer argument.
 This includes the singular series lower bound and removal of proper prime power representations.
@@ -308,7 +498,65 @@ theorem exceptional_energy_lower :
       (∀ m ∈ evenInterval X H, ‖f m‖ ≤ B * X / Real.log X ^ 3) →
       (EH X H : ℝ) * X ^ 2 ≤ C *
         ∑ m ∈ evenInterval X H, ‖fullCoefficient X m - mainTerm X m + f m‖ ^ 2 := by
-  sorry
+  intro B hB
+  obtain ⟨m₀, hm₀⟩ := leaf_exceptional_r2_eventually_small (1 / 64) (by norm_num)
+  obtain ⟨Y, hY⟩ := eventually_atTop.mp
+    (Real.tendsto_log_atTop.eventually_ge_atTop (max (1 : ℝ) (32 * B)))
+  refine ⟨256, max Y m₀, by norm_num, ?_⟩
+  intro X H hX0 hX hH hHX f hf
+  have hlog := hY X ((le_max_left _ _).trans hX0)
+  have hL : 1 ≤ Real.log X := (le_max_left _ _).trans hlog
+  have hBlog : 32 * B ≤ Real.log X ^ 3 := by
+    apply ((le_max_right _ _).trans hlog).trans
+    simpa using pow_le_pow_right₀ hL (by norm_num : 1 ≤ 3)
+  have hf' (m : ℕ) (hm : m ∈ evenInterval X H) : ‖f m‖ ≤ X / 32 := by
+    apply (hf m hm).trans
+    have hh := mul_le_mul_of_nonneg_right hBlog (show 0 ≤ X by linarith)
+    apply (div_le_iff₀ (by positivity : 0 < Real.log X ^ 3)).2
+    linarith
+  classical
+  let bad := (evenInterval X H).filter (fun m => ¬ IsGoldbachSum m)
+  have hcard : EH X H = bad.card := by
+    unfold EH bad evenInterval
+    rw [filter_filter]
+  have hlower (m : ℕ) (hm : m ∈ bad) :
+      X / 16 ≤ ‖fullCoefficient X m - mainTerm X m + f m‖ := by
+    obtain ⟨hmI, hbad⟩ := mem_filter.mp hm
+    obtain ⟨hmJ, hEven⟩ := mem_filter.mp hmI
+    have hmX : X ≤ (m : ℝ) := Nat.ceil_le.mp (mem_Icc.mp hmJ).1
+    have hmUpper : (m : ℝ) ≤ 2 * X := by
+      have h0 : 0 ≤ X + H := by linarith
+      have hmF := (Nat.cast_le.mpr (mem_Icc.mp hmJ).2).trans (Nat.floor_le h0)
+      linarith
+    have hmm₀ : m₀ ≤ m := by
+      exact_mod_cast ((le_max_right Y (m₀ : ℝ)).trans hX0).trans hmX
+    have hmpos : 0 < m := by
+      exact_mod_cast (show (0 : ℝ) < m by linarith)
+    have hσ := leaf_positive_even_series m hmpos hEven
+    have hcount := representationCount_lower hX hmX hmUpper
+    have hmain : X / 8 ≤ (mainTerm X m).re := by
+      unfold mainTerm
+      rw [← Complex.ofReal_natCast, Complex.re_ofReal_mul]
+      have hh := mul_le_mul hcount hσ (by norm_num : (0 : ℝ) ≤ 1 / 2)
+        (Nat.cast_nonneg _)
+      linarith
+    have hfull : ‖fullCoefficient X m‖ ≤ X / 32 := by
+      have hr := (leaf_fullCoefficient_le_r2 X m).trans (hm₀ m hmm₀ hbad)
+      linarith
+    have hnorm := Complex.re_le_norm (-(fullCoefficient X m - mainTerm X m + f m))
+    rw [norm_neg, Complex.neg_re, Complex.add_re, Complex.sub_re] at hnorm
+    linarith [Complex.re_le_norm (fullCoefficient X m), Complex.re_le_norm (f m), hf' m hmI]
+  have henergy :
+      (bad.card : ℝ) * (X / 16) ^ 2 ≤
+        ∑ m ∈ evenInterval X H, ‖fullCoefficient X m - mainTerm X m + f m‖ ^ 2 := by
+    calc
+      _ = ∑ _m ∈ bad, (X / 16) ^ 2 := by simp [sum_const, nsmul_eq_mul]
+      _ ≤ ∑ m ∈ bad, ‖fullCoefficient X m - mainTerm X m + f m‖ ^ 2 :=
+        sum_le_sum (fun m hm => pow_le_pow_left₀ (by linarith) (hlower m hm) 2)
+      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => sq_nonneg _)
+  rw [hcard]
+  linarith only [mul_le_mul_of_nonneg_left henergy (show (0 : ℝ) ≤ 256 by norm_num),
+    show 256 * ((bad.card : ℝ) * (X / 16) ^ 2) = (bad.card : ℝ) * X ^ 2 by ring]
 
 /-- P0071 page 353, the cutoff tends past exp of one uniformly in the allowed Q range. -/
 theorem eventual_cutoff {ε0 : ℝ} (hε0 : 0 < ε0) (Q : ℝ → ℝ)
