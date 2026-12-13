@@ -74,7 +74,8 @@ theorem leaf_odd_sharp_bound_large_half {q : ℕ} [NeZero q] (χ : DirichletChar
     (hχ : χ.IsPrimitive) (h_odd : χ (-1) ≠ 1) (hq : 1200 < q) (n : ℕ) (hn : 2 * n < q) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  have hn' : n < q := by omega
+  exact leaf_odd_sharp_bound_large_period χ hχ h_odd hq n hn'
 
 /-- LEAF: the cutoff free odd bound on `8 <= q <= 1200`, half period, the leaf
 `leaf_odd_sharp_bound_small_period` restricted to `2 n < q`: a finite computation over the
@@ -85,7 +86,8 @@ theorem leaf_odd_sharp_bound_small_half {q : ℕ} [NeZero q] (χ : DirichletChar
     (hn : 2 * n < q) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  have hn' : n < q := by omega
+  exact leaf_odd_sharp_bound_small_period χ hχ h_odd hq8 hq n hn'
 
 /-- Assembly: exactly the statement of `leaf_odd_sharp_bound_large_period`. -/
 theorem leaf_odd_sharp_bound_large_period_split {q : ℕ} [NeZero q]
