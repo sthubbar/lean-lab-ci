@@ -1,0 +1,263 @@
+/-
+Split of the MEDIUM LEAF `leaf_wuE0_large_pointwise`, Split118WuR1Large.lean:
+J. Wu, Theoremes generalises de Bombieri-Vinogradov dans les petits intervalles,
+Quart. J. Math. Oxford 44 (1993), 109 to 128, display 3.3, page 117, the pointwise bound for
+E(z, h, l; chi_0) at the moduli with h at least y / log^(A+3) x. ROUTE BURST burst-20261210,
+session S3, KEEP GOING on target Cai2002, part p3 of claude/Cai2002-S3-b1210.
+
+E(z, h, l; chi_0) is the von Mangoldt sum over z < l n <= z + h minus h/l, minus the part with
+(n, q) > 1. The split separates the short interval prime number theorem step from the
+elementary rest:
+
+* PROVED `wuE0_eq_full_sub_noncoprime`: E(z, h, l; chi_0) = (full sum - h/l) - the sum over the
+  n not coprime to q, by splitting the filter on coprimality.
+* PROVED `wuR1_card_primeFactors_le`: omega(q) <= 2 log q for q >= 1, from 2^omega(q) <= q.
+* LEAF `leaf_wuE0_large_full`, class MEDIUM: |full sum - h/l| <= K (h/l) / log^(A+2) x, the
+  two halves argument with `leaf_wuE0_psi_identity` and `leaf_wu_huxley_psi_short`.
+* PROVED `wuE0_large_pointwise_of_full`: the exact statement of `leaf_wuE0_large_pointwise` from
+  `leaf_wuE0_large_full` and `leaf_wuE0_noncoprime_le`, with K + 4.
+* PROVED `wuE0_psi_identity_proved` and `wuE0_noncoprime_le_proved`, with the exact types of the
+  EASY LEAFs `leaf_wuE0_psi_identity` and `leaf_wuE0_noncoprime_le` of Split118WuR1Large.lean;
+  both proofs were written by workflow subagents and checked by the Lean kernel here.
+
+No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
+-/
+import LeanLab.Cai2002.Split118WuR1Large
+
+open Filter Finset Real
+noncomputable section
+namespace LeanLab.Cai2002
+
+/-- Proof of leaf_wuE0_psi_identity: the n with z < l n <= z + h are the n with floor (z/l) < n <= floor ((z+h)/l). -/
+theorem wuE0_psi_identity_proved (z h : ℝ) (l : ℕ) (hz : 0 ≤ z) (hh : 0 ≤ h) (hl : 1 ≤ l) :
+    ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+      (ArithmeticFunction.vonMangoldt n : ℝ) =
+      Chebyshev.psi ((z + h) / l) - Chebyshev.psi (z / l) := by
+  have hl0 : (0 : ℝ) < l := by exact_mod_cast hl
+  have hl1 : (1 : ℝ) ≤ l := by exact_mod_cast hl
+  have hzl : 0 ≤ z / l := div_nonneg hz hl0.le
+  have hzhl : 0 ≤ (z + h) / l := div_nonneg (by linarith) hl0.le
+  have hset : (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) = Ioc ⌊z / l⌋₊ ⌊(z + h) / l⌋₊ := by
+    ext n
+    simp only [mem_filter, mem_range, mem_Ioc, Nat.cast_mul]
+    rw [Nat.floor_lt hzl, Nat.le_floor_iff hzhl, div_lt_iff₀ hl0, le_div_iff₀ hl0]
+    constructor
+    · rintro ⟨_, h1, h2⟩
+      exact ⟨by linarith, by linarith⟩
+    · rintro ⟨h1, h2⟩
+      refine ⟨?_, by linarith, by linarith⟩
+      have hn : (n : ℝ) ≤ z + h := by
+        have : (0:ℝ) ≤ n := n.cast_nonneg
+        nlinarith
+      have := (Nat.le_floor_iff (by linarith : (0:ℝ) ≤ z + h)).2 hn
+      omega
+  rw [hset]
+  unfold Chebyshev.psi
+  have hmono : ⌊z / l⌋₊ ≤ ⌊(z + h) / l⌋₊ :=
+    Nat.floor_le_floor (div_le_div_of_nonneg_right (by linarith) hl0.le)
+  rw [← Finset.sum_Ioc_consecutive _ (Nat.zero_le _) hmono]
+  ring
+
+/-- `leaf_wuE0_psi_identity` of Split118WuR1Large.lean, exact type. -/
+theorem wuE0_psi_identity_leaf_proved : type_of% @leaf_wuE0_psi_identity :=
+  wuE0_psi_identity_proved
+
+/-- A sum over a biUnion of nonnegative terms is at most the sum of the sums over the pieces. -/
+theorem wuR1e_sum_biUnion_le (s : Finset ℕ) (t : ℕ → Finset ℕ) (f : ℕ → ℝ)
+    (hf : ∀ n, 0 ≤ f n) :
+    ∑ n ∈ s.biUnion t, f n ≤ ∑ p ∈ s, ∑ n ∈ t p, f n := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.biUnion_insert, Finset.sum_insert ha]
+    have h1 := Finset.sum_union_inter (s₁ := t a) (s₂ := s.biUnion t) (f := f)
+    have h2 : 0 ≤ ∑ n ∈ t a ∩ s.biUnion t, f n := Finset.sum_nonneg (fun n _ => hf n)
+    linarith
+
+/-- Proof of leaf_wuE0_noncoprime_le: the n with (n, q) > 1 and Lambda(n) nonzero are p^k with p | q, and for each such p the k with p^k <= z + h contribute at most log (z + h). -/
+theorem wuE0_noncoprime_le_proved (z h : ℝ) (q l : ℕ) (hz : 1 ≤ z) (hh : 0 ≤ h) (hq : 1 ≤ q)
+    (hl : 1 ≤ l) :
+    ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q),
+      (ArithmeticFunction.vonMangoldt n : ℝ) ≤ q.primeFactors.card * Real.log (z + h) := by
+  set N := ⌊z + h⌋₊ with hN
+  have hN1 : 1 ≤ N := Nat.le_floor (by push_cast; linarith)
+  have hNle : (N : ℝ) ≤ z + h := Nat.floor_le (by linarith)
+  set S := (range (N + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q)
+  set U := q.primeFactors.biUnion (fun p => (p ^ Nat.log p N).divisors)
+  have h1 : ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℝ)
+      = ∑ n ∈ S.filter (fun n => (ArithmeticFunction.vonMangoldt n : ℝ) ≠ 0),
+          (ArithmeticFunction.vonMangoldt n : ℝ) := (Finset.sum_filter_ne_zero _).symm
+  have hsub : S.filter (fun n => (ArithmeticFunction.vonMangoldt n : ℝ) ≠ 0) ⊆ U := by
+    intro n hn
+    simp only [S, mem_filter, mem_range] at hn
+    obtain ⟨⟨hnN, -, -, hnc⟩, hΛ⟩ := hn
+    have hpp : IsPrimePow n := by
+      by_contra hc
+      exact hΛ (by simp [ArithmeticFunction.vonMangoldt_apply, hc])
+    have hn1 : n ≠ 1 := hpp.ne_one
+    have hn0 : n ≠ 0 := hpp.ne_zero
+    set p := n.minFac
+    have hp : p.Prime := Nat.minFac_prime hn1
+    set k := n.factorization p
+    have hk : p ^ k = n := hpp.minFac_pow_factorization_eq
+    have hpq : p ∣ q := by
+      by_contra hc
+      apply hnc
+      rw [← hk]
+      exact Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hc)
+    have hkle : k ≤ Nat.log p N := by
+      apply Nat.le_log_of_pow_le hp.one_lt
+      rw [hk]; omega
+    simp only [U, mem_biUnion, Nat.mem_primeFactors, Nat.mem_divisors]
+    refine ⟨p, ⟨hp, hpq, by omega⟩, ?_, pow_ne_zero _ hp.ne_zero⟩
+    rw [← hk]
+    exact pow_dvd_pow p hkle
+  rw [h1]
+  calc _ ≤ ∑ n ∈ U, (ArithmeticFunction.vonMangoldt n : ℝ) :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub
+          (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+    _ ≤ ∑ p ∈ q.primeFactors, ∑ d ∈ (p ^ Nat.log p N).divisors,
+          (ArithmeticFunction.vonMangoldt d : ℝ) :=
+        wuR1e_sum_biUnion_le _ _ _ (fun _ => ArithmeticFunction.vonMangoldt_nonneg)
+    _ ≤ ∑ p ∈ q.primeFactors, Real.log (z + h) := by
+        apply Finset.sum_le_sum
+        intro p hp
+        have hpr : p.Prime := Nat.prime_of_mem_primeFactors hp
+        rw [ArithmeticFunction.vonMangoldt_sum]
+        have hpos : (0 : ℝ) < ((p ^ Nat.log p N : ℕ) : ℝ) := by
+          exact_mod_cast pow_pos hpr.pos _
+        have hle : ((p ^ Nat.log p N : ℕ) : ℝ) ≤ N := by
+          exact_mod_cast Nat.pow_log_le_self p (by omega)
+        exact Real.log_le_log hpos (hle.trans hNle)
+    _ = _ := by simp
+
+/-- `leaf_wuE0_noncoprime_le` of Split118WuR1Large.lean, exact type. -/
+theorem wuE0_noncoprime_le_leaf_proved : type_of% @leaf_wuE0_noncoprime_le :=
+  wuE0_noncoprime_le_proved
+
+/-- Wu 1993 page 116: E(z, h, l; chi_0) is the full von Mangoldt sum over z < l n <= z + h
+minus h/l, minus the sum over the n of that window not coprime to q. -/
+theorem wuE0_eq_full_sub_noncoprime (z h : ℝ) (q l : ℕ) :
+    wuE0 z h q l =
+      ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+        (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l) -
+      ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q),
+        (ArithmeticFunction.vonMangoldt n : ℝ) := by
+  unfold wuE0
+  rw [← Finset.sum_filter_add_sum_filter_not
+    ((range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)) (fun n => n.Coprime q),
+    Finset.filter_filter, Finset.filter_filter]
+  have e1 : (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      (z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) ∧ n.Coprime q) =
+      (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q) :=
+    Finset.filter_congr (fun n _ => and_assoc)
+  have e2 : (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      (z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) ∧ ¬ n.Coprime q) =
+      (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q) :=
+    Finset.filter_congr (fun n _ => and_assoc)
+  rw [e1, e2]
+  ring
+
+/-- omega(q) is at most 2 log q for q at least 1: the product of the prime factors divides q
+and each is at least 2, so 2^omega(q) <= q, and log 2 > 1/2. -/
+theorem wuR1_card_primeFactors_le (q : ℕ) (hq : 1 ≤ q) :
+    (q.primeFactors.card : ℝ) ≤ 2 * Real.log q := by
+  have hprod : 2 ^ q.primeFactors.card ≤ ∏ p ∈ q.primeFactors, p :=
+    Finset.pow_card_le_prod _ _ _ (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
+  have hdvd : ∏ p ∈ q.primeFactors, p ≤ q :=
+    Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd q)
+  have h2 : ((2 : ℝ)) ^ q.primeFactors.card ≤ q := by exact_mod_cast hprod.trans hdvd
+  have hlog := Real.log_le_log (by positivity) h2
+  rw [Real.log_pow] at hlog
+  have hl2 : (1 : ℝ) / 2 < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hc0 : (0 : ℝ) ≤ q.primeFactors.card := Nat.cast_nonneg _
+  nlinarith
+
+/-- LEAF: Wu 1993 display 3.3, page 117, the short interval prime number theorem step for the
+moduli with h at least y / log^(A+3) x, y = x^theta: the full von Mangoldt sum over
+z < l n <= z + h differs from h/l by at most K (h/l) / log^(A+2) x. By `leaf_wuE0_psi_identity`
+the sum is psi((z + h)/l) - psi(z/l); split at (z + h/2)/l into two windows of length h/(2l),
+each at most its left end since h <= x^theta <= x < 2 z, and at least the 7/12 + eta power of
+its right end for eta = epsilon / 30 when l <= L = x^((5 theta - 3)/2 - epsilon); apply
+`leaf_wu_huxley_psi_short` with C = A + 2 to each, and log (z/l) >= epsilon log x / 2.
+Class MEDIUM. -/
+theorem leaf_wuE0_large_full :
+    ∀ θ ε A : ℝ, 0 < ε → 3 / 5 + ε ≤ θ → θ ≤ 1 → 0 < A →
+      ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
+      ∀ (z h : ℝ) (l : ℕ), x / 2 < z → z ≤ x →
+        x ^ θ / Real.log x ^ (A + 3) ≤ h → h ≤ x ^ θ → 1 ≤ l →
+        (l : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) →
+        |(∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+            z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+          (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l| ≤
+          K * (h / l) / Real.log x ^ (A + 2) := by
+  sorry
+
+/-- The exact statement of `leaf_wuE0_large_pointwise` from `leaf_wuE0_large_full` and
+`leaf_wuE0_noncoprime_le`: the coprimality correction is at most
+omega(q) log (z + h) <= 2 log x * 2 log x for q <= x and z + h <= 2 x. -/
+theorem wuE0_large_pointwise_of_full : type_of% leaf_wuE0_large_pointwise := by
+  intro θ ε A hε hθ hθ1 hA
+  obtain ⟨K, hK, x1, H⟩ := leaf_wuE0_large_full θ ε A hε hθ hθ1 hA
+  refine ⟨K + 4, by positivity, max x1 2, fun x hx z h q l hz1 hz2 hh1 hh2 hq1 hqx hl1 hlL => ?_⟩
+  have hx1 : x1 ≤ x := (le_max_left _ _).trans hx
+  have hx2 : (2 : ℝ) ≤ x := (le_max_right _ _).trans hx
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hxθ : x ^ θ ≤ x := by
+    calc x ^ θ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hθ1
+      _ = x := Real.rpow_one x
+  have hlx0 : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+  have hh0 : 0 ≤ h :=
+    le_trans (div_nonneg (Real.rpow_nonneg hx0.le _) (Real.rpow_nonneg hlx0 _)) hh1
+  have hz1' : 1 ≤ z := by linarith
+  have hl2x : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx2
+  have hc : Real.log (z + h) ≤ 2 * Real.log x := by
+    have := Real.log_le_log (by linarith) (show z + h ≤ 2 * x by linarith)
+    rw [Real.log_mul (by norm_num) hx0.ne'] at this
+    linarith
+  have hw : (q.primeFactors.card : ℝ) ≤ 2 * Real.log x :=
+    (wuR1_card_primeFactors_le q hq1).trans
+      (by linarith [Real.log_le_log (by exact_mod_cast hq1) hqx])
+  have hF := H x hx1 z h l hz1 hz2 hh1 hh2 hl1 hlL
+  have hN := leaf_wuE0_noncoprime_le z h q l hz1' hh0 hq1 hl1
+  have hN0 : 0 ≤ ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q),
+      (ArithmeticFunction.vonMangoldt n : ℝ) :=
+    sum_nonneg (fun n _ => ArithmeticFunction.vonMangoldt_nonneg)
+  have hc0 : 0 ≤ Real.log (z + h) := Real.log_nonneg (by linarith)
+  have hNb : (q.primeFactors.card : ℝ) * Real.log (z + h) ≤ 4 * Real.log x ^ 2 := by
+    nlinarith [Nat.cast_nonneg (α := ℝ) q.primeFactors.card]
+  have hpos : 0 ≤ (K + 4) * (h / l) / Real.log x ^ (A + 2) - K * (h / l) / Real.log x ^ (A + 2) := by
+    have : (K + 4) * (h / l) / Real.log x ^ (A + 2) - K * (h / l) / Real.log x ^ (A + 2) =
+        4 * (h / l) / Real.log x ^ (A + 2) := by ring
+    rw [this]
+    exact div_nonneg (mul_nonneg (by norm_num) (div_nonneg hh0 (Nat.cast_nonneg _)))
+      (Real.rpow_nonneg hlx0 _)
+  rw [wuE0_eq_full_sub_noncoprime]
+  calc _ ≤ |(∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+            z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+          (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l| +
+        |∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q),
+          (ArithmeticFunction.vonMangoldt n : ℝ)| := abs_sub _ _
+    _ ≤ K * (h / l) / Real.log x ^ (A + 2) + 4 * Real.log x ^ 2 := by
+        rw [abs_of_nonneg hN0]; linarith
+    _ ≤ (K + 4) * (h / l) / Real.log x ^ (A + 2) + (K + 4) * Real.log x ^ 2 := by
+        nlinarith [sq_nonneg (Real.log x)]
+
+#print axioms wuE0_psi_identity_leaf_proved
+#print axioms wuE0_noncoprime_le_leaf_proved
+#print axioms wuE0_eq_full_sub_noncoprime
+#print axioms wuR1_card_primeFactors_le
+#print axioms wuE0_large_pointwise_of_full
+
+end LeanLab.Cai2002
