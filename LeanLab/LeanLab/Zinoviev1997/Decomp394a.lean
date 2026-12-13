@@ -372,7 +372,7 @@ theorem canonical_zero_series {q : ℕ} [NeZero q] (hq : 3 ≤ q)
         (m ρ : ℝ) * (1 / ((2 : ℂ) + T*I - ρ)).re) =
         (logDeriv (DirichletCharacter.completedLFunction χ) ((2 : ℂ) + T*I)).re +
           1/2 * Real.log q := by
-  sorry
+  exact J1130_canonical_zero_series hq χ hχ T
 
 /-- The first sealed target's exact statement, supplied from two smaller analytic leaves.
 CONDITIONAL ON canonical_zero_series. -/

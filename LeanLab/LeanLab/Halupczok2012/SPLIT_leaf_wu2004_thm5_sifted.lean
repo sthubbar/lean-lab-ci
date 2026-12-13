@@ -36,7 +36,11 @@ hypothesis. This is the passage between the sifting condition of the sieve and t
 the sealed statement. -/
 theorem split_sifted_iff_no_small_divisor (n : ℕ) (Z : ℝ) :
     ((∀ r : ℕ, r.Prime → r ∣ n → Z ≤ r) ↔ (∀ r : ℕ, r.Prime → r < Z → ¬ r ∣ n)) := by
-  sorry
+  constructor
+  · intro h r hp hr hdvd
+    exact absurd (h r hp hdvd) (not_le.mpr hr)
+  · intro h r hp hdvd
+    exact not_lt.mp fun hr => h r hp hr hdvd
 
 /-- LEAF: step two, the analytic input. There are `δ > 0`, `c > 0` and `x0 > 0` such that for
 every `x ≥ x0` the number of primes `p` in the upper half `(x + x ^ 0.971 / 2, x + x ^ 0.971]` of
@@ -64,7 +68,17 @@ theorem split_bound_of_upper_half {δ x : ℝ} (c : ℝ) :
       c * x ^ (0.971 : ℝ) / Real.log x ^ 2 ≤
         ((kRange x (x ^ (0.971 : ℝ))).filter (fun p : ℕ => p.Prime ∧ IsP 2 (p + 2) ∧
           ∀ r : ℕ, r.Prime → r ∣ p + 2 → x ^ δ ≤ r)).card := by
-  sorry
+  intro h
+  have hsub : ((kRange x (x ^ (0.971 : ℝ))).filter (fun p : ℕ =>
+      p.Prime ∧ IsP 2 (p + 2) ∧ (∀ r : ℕ, r.Prime → r ∣ p + 2 → x ^ δ ≤ r) ∧
+        x + x ^ (0.971 : ℝ) / 2 < (p : ℝ)))
+      ⊆ ((kRange x (x ^ (0.971 : ℝ))).filter (fun p : ℕ => p.Prime ∧ IsP 2 (p + 2) ∧
+        ∀ r : ℕ, r.Prime → r ∣ p + 2 → x ^ δ ≤ r)) := by
+    intro p hp
+    simp only [mem_filter] at hp ⊢
+    exact ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1⟩
+  have hcard := Finset.card_le_card hsub
+  exact le_trans h (by exact_mod_cast hcard)
 
 /-- Assembly, with the sealed statement of `leaf_wu2004_thm5_sifted`, from the three steps above
 and without using that theorem: the analytic input on the upper half of the window, its sifting

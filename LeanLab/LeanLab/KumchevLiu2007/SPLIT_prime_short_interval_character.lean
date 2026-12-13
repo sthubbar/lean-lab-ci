@@ -554,4 +554,78 @@ theorem principal_prime_count_level_exceeding_one_fails (B ε : ℝ) (hB : 1 / 5
     mul_pos (show (0 : ℝ) < windowY X ε by linarith)
       (show (0 : ℝ) < Real.log X ^ (5 * B - 1) - 24 * C by linarith)]
 
+/-- Page 6 display 21 for the first smooth weight on page 15.
+The constants 2 and 8 work throughout its domain starting at 2. -/
+theorem reciprocal_log_smooth_weight_bounds {x : ℝ} (hx : 2 ≤ x) :
+    |(Real.log x)⁻¹| ≤ 2 ∧
+    |deriv (fun t : ℝ => (Real.log t)⁻¹) x| ≤ 8 / (1 + |x|) := by
+  have hlog : 1 / 2 ≤ Real.log x := by
+    linarith [Real.log_two_gt_d9, Real.log_le_log (by norm_num : 0 < (2 : ℝ)) hx]
+  have hxpos : 0 < x := by linarith
+  have hpos : 0 < Real.log x := by linarith
+  constructor
+  · rw [abs_of_pos (inv_pos.mpr hpos), ← one_div, div_le_iff₀ hpos]
+    linarith
+  · rw [Real.deriv_inv_log_apply, abs_div, abs_neg, abs_of_pos (inv_pos.mpr hxpos),
+      abs_of_pos (sq_pos_of_pos hpos), abs_of_pos hxpos, ← one_div,
+      div_div, div_le_div_iff₀ (mul_pos hxpos (sq_pos_of_pos hpos)) (by positivity)]
+    have hs : 1 / 4 ≤ Real.log x ^ 2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hlog) (show 0 ≤ Real.log x + 1 / 2 by linarith)]
+    nlinarith [mul_le_mul_of_nonneg_left hs hxpos.le]
+
+/-- Page 5 hypothesis A1.2 with the weight on page 15. When the window starts
+above the modulus, changing the principal character from level one to level q
+adds the reciprocal logarithm at exactly the integers not coprime to q. -/
+theorem principal_defect_sub_level_one {q : ℕ} (hq : 0 < q)
+    {X Y : ℝ} (hleft : (q : ℝ) < X - Y) (u v : ℝ) :
+    primeCharacterDefect (1 : DirichletCharacter ℂ q) X Y u v -
+      primeCharacterDefect (1 : DirichletCharacter ℂ 1) X Y u v =
+    ∑ m ∈ (primeWindow X Y).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+      if m.Coprime q then 0 else ((1 / Real.log (m : ℝ) : ℝ) : ℂ) := by
+  unfold primeCharacterDefect
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  have hwindow := (Finset.mem_filter.mp hm).1
+  have hqm : q < m := by
+    have hleft' := (Finset.mem_filter.mp hwindow).2.1
+    exact_mod_cast hleft.trans_le hleft'
+  have hunit : (1 : DirichletCharacter ℂ 1) (m : ZMod 1) = 1 :=
+    MulChar.one_apply (isUnit_of_subsingleton _)
+  by_cases hc : m.Coprime q
+  · have hprincipal : (1 : DirichletCharacter ℂ q) (m : ZMod q) = 1 :=
+      MulChar.one_apply ((ZMod.isUnit_iff_coprime m q).mpr hc)
+    simp [hc, hunit, hprincipal]
+  · have hprincipal : (1 : DirichletCharacter ℂ q) (m : ZMod q) = 0 :=
+      MulChar.map_nonunit _ (fun hu => hc ((ZMod.isUnit_iff_coprime m q).mp hu))
+    have hcomposite : ¬ m.Prime := fun hp => hc (Nat.coprime_of_lt_prime hq.ne' hqm hp)
+    simp [hc, hcomposite, hunit, hprincipal]
+
+/-- Finite obstruction to page 5 hypothesis A1.2 with the page 15 prime
+weight. On every full window of length at least twelve above three, one of
+levels two and six has absolute defect at least Y divided by 24 log X. -/
+theorem principal_prime_count_two_or_six_lower_bound {X Y : ℝ}
+    (hY : 12 ≤ Y) (hleft : 3 < X - Y) :
+    ∃ q ∈ ({2, 6} : Finset ℕ), Y / (24 * Real.log X) ≤
+      ‖∑ m ∈ (primeWindow X Y).filter
+          (fun m : ℕ => (X - Y ≤ (m : ℝ) ∧ (m : ℝ) < X) ∧ m.Coprime q),
+          ((if m.Prime then (1 : ℂ) else 0) - ((1 / Real.log (m : ℝ) : ℝ) : ℂ))‖ := by
+  let D (q : ℕ) : ℂ := ∑ m ∈ (primeWindow X Y).filter
+      (fun m : ℕ => (X - Y ≤ (m : ℝ) ∧ (m : ℝ) < X) ∧ m.Coprime q),
+      ((if m.Prime then (1 : ℂ) else 0) - ((1 / Real.log (m : ℝ) : ℝ) : ℂ))
+  have hdiff := congrArg (fun z : ℂ => ‖z‖) (principal_two_six_sum_diff X Y hleft)
+  change ‖D 2 - D 6‖ = _ at hdiff
+  simp only [norm_neg, ← Complex.ofReal_sum, Complex.norm_real, Real.norm_eq_abs] at hdiff
+  have hsum := (odd_multiple_three_weight_sum_ge X Y (by linarith) hleft).trans (le_abs_self _)
+  rw [← hdiff] at hsum
+  have h := hsum.trans (norm_sub_le (D 2) (D 6))
+  have hlog : 0 < Real.log X := Real.log_pos (by linarith)
+  have hscale : 2 * (Y / (24 * Real.log X)) ≤ (Y / 6 - 1) / Real.log X := by
+    field_simp
+    linarith
+  by_cases h2 : Y / (24 * Real.log X) ≤ ‖D 2‖
+  · exact ⟨2, by simp, h2⟩
+  · refine ⟨6, by simp, ?_⟩
+    change _ ≤ ‖D 6‖
+    linarith
+
 end LeanLab.KumchevLiu2007.Task556a

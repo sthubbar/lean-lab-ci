@@ -5,6 +5,7 @@ The final assembly is CONDITIONAL on the named leaves.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp530a
+import LeanLab.BHP1997.SPLIT_Decomp488a_830
 import LeanLab.BHP1997.Decomp132b
 import LeanLab.BHP1997.KernelC165
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -25,7 +26,7 @@ noncomputable def weightedMoment {q : ℕ} [NeZero q] (T : ℝ)
 /-- LEAF. Page 22, Lemma 7, first display. Ramachandra reference 26
 supplies the fourth moment for all characters. CITED and OPEN. -/
 theorem all_character_fourth_moment : MeanValue132.Lemma7 := by
-  sorry
+  exact SplitDecomp488a830.all_character_fourth_moment_of_split
 
 /-- LEAF. Page 22, the convexity input behind Rademacher reference 28.
 The conductor and height exponent is half of one minus sigma, plus epsilon.
