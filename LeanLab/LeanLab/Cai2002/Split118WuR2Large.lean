@@ -1,390 +1,386 @@
 /-
-Split of the HARD LEAF `leaf_wu_R2_large_conductor`, Split118WuR2.lean, J. Wu, Quart. J. Math.
-Oxford 44 (1993), 109 to 128, pages 118 to 128, relations 3.7 to 3.17. ROUTE BURST
-burst-20261211, session S2, KEEP GOING on target Cai2002, part p2 of claude/Cai2002-S2-b1211.
+Split of the HARD LEAF `leaf_wu_R2_large_conductor`, Split118WuR2.lean, J. Wu,
+Quart. J. Math. Oxford 44 (1993), 109 to 128, page 119. ROUTE BURST burst-20261211, session S1,
+KEEP GOING on target Cai2002, part p2 of claude/Cai2002-S1-b1211.
 
-Wu cuts the conductors f above F = log x ^ r into O(log x) dyadic ranges (Q', 2Q'] with
-F at most Q' at most Q, uses phi(f) >> f / log^3 f, relation 3.7, and proves the dyadic bound
-3.8 in two cases by the size of L, page 119: L at most x^(1/2 + epsilon) by the method of
-Perelli, Pintz and Salerno with Heath-Brown's identity, and L above it by the method of Ricci.
+Wu page 119, relation 3.7: the range (F, Q] of conductors is cut into O(log x) dyadic intervals
+(Q', 2Q'], and phi(f) is at least a constant times f / log^3 f, so it suffices to prove relation
+3.8 for each Q' with F at most Q' at most Q: the sum over Q' < f at most 2Q' of the sum over
+primitive chi mod f of max |E_m(z, h, chi)| is O(Q' y L^(-A-5)), y = x^theta, L = log x.
+Wu proves 3.8 in two cases by the size of L = x^((5 theta - 3)/2 - epsilon):
+case I, L at most x^(1/2 + epsilon), that is theta at most 4/5 + 4 epsilon/5, by Perelli, Pintz
+and Salerno, pages 119 to 121; case II, relation 3.17, 4/5 + 4 epsilon/5 < theta at most 1, by
+Ricci, pages 121 to 128. Wu takes epsilon small: for epsilon above about 1/9 the removal of
+(n, m) = 1 by relation 3.5 in case I no longer gives O(Q' y L^(-A-5)). So case I is stated for
+epsilon at most 1/100, and a larger epsilon is reduced to epsilon' = 1/100 by `wuEm_trunc`:
+L for epsilon is at most L for epsilon', and the l sum up to the smaller L is the l sum up to
+the larger one with g set to 0 beyond the smaller L.
 
-* PROVED `wu_totient_lower`: phi(f) at least f / log^3 f for f at least 8, with c = 1, from
-  phi(n) / n at least 1 / (omega(n) + 1) and 2^omega(n) at most n. Wu writes this as
-  phi(f) >> f / log^3 f.
-* LEAF `leaf_wu_R2_large_dyadic_pps`, class HARD, relation 3.8 in case I, L at most x^(1/2 + eps),
-  pages 119 to 124, Perelli Pintz Salerno and Heath-Brown, cited wall.
-* LEAF `leaf_wu_R2_large_dyadic_ricci`, class HARD, relation 3.8 in case II, L above x^(1/2 + eps),
-  pages 124 to 128, Ricci, cited wall.
-* PROVED `wu_R2_large_dyadic_of_cases`: relation 3.8 for every theta, by the case split, which
-  depends on theta and epsilon only.
-* PROVED `wu_R2_large_conductor_of_parts`: the exact statement of `leaf_wu_R2_large_conductor`
-  from relation 3.8 and the totient bound, by the dyadic covering of relation 3.7.
+* PROVED `wu_totient_lower`: q at most phi(q) (1 + log_2 q), the argument of
+  `s145g_totient_lower` of Zinoviev1997, sharper than the f / log^3 f of page 119.
+* PROVED `wuEm_trunc`: wuEm with l at most L1 is wuEm with l at most L2, L1 at most L2, and g
+  set to 0 above L1.
+* LEAF `leaf_wu_R2_block_case_one`, class HARD: relation 3.8 in case I, epsilon at most 1/100.
+* LEAF `leaf_wu_R2_block_case_two`, class HARD: relation 3.8 in case II, relation 3.17.
+* PROVED `wu_R2_large_conductor_of_parts`: the exact statement of `leaf_wu_R2_large_conductor`,
+  relation 3.7, from the two LEAFs, with epsilon' = min epsilon 1/100.
 
-QUESTION, as in notes/burst-20261210/Cai2002-S1-b1210-p6.md: Wu proves 3.8 for fixed m with the
-maxima over h and z inside the sum over chi; here m, h and z depend on (f, chi), the honest form
-of the top display of page 118, so the two LEAFs carry the repair of that step. They are not
-claimed to follow from Wu's printed 3.8.
+QUESTION, carried from part p6 of burst-20261210: in both LEAFs, as in the parent, m, h, z may
+depend on chi; Wu proves 3.8 uniformly for each fixed m only.
 
 No definitions added. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.Split118WuR2
 
 open Filter Finset Real
-open scoped ComplexConjugate
 noncomputable section
 namespace LeanLab.Cai2002
 
-theorem wuL_prod_primes_lower (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
-    1 / ((S.card : ℝ) + 1) ≤ ∏ p ∈ S, (1 - (p : ℝ)⁻¹) := by
-  induction S using Finset.induction_on_max with
+/-- For distinct integers p at least 2, the product of p is at most (#s + 1) times the product of
+p - 1, by induction on the maximum; the lemma `s145g_prod_le` of Zinoviev1997. -/
+theorem wu_prod_le (s : Finset ℕ) (hs : ∀ p ∈ s, 2 ≤ p) :
+    ∏ p ∈ s, p ≤ (s.card + 1) * ∏ p ∈ s, (p - 1) := by
+  induction s using Finset.induction_on_max with
   | empty => simp
-  | insert a s hlt ih =>
-    have has : a ∉ s := fun h => lt_irrefl _ (hlt a h)
-    have hs : ∀ p ∈ s, p.Prime := fun p hp => hS p (mem_insert_of_mem hp)
-    have ha : a.Prime := hS a (mem_insert_self _ _)
-    have ih' := ih hs
-    have hsub : s ⊆ Ico 2 a := fun x hx =>
-      mem_Ico.mpr ⟨(hs x hx).two_le, hlt x hx⟩
-    have hcard : s.card ≤ a - 2 := by
-      have := card_le_card hsub
-      simpa using this
-    have ha2 : 2 ≤ a := ha.two_le
-    have hk : (s.card : ℝ) + 2 ≤ a := by
-      have : s.card + 2 ≤ a := by omega
-      exact_mod_cast this
-    rw [prod_insert has, card_insert_of_notMem has]
-    push_cast
-    set k : ℝ := (s.card : ℝ) with hkdef
-    have hk0 : 0 ≤ k := by positivity
-    have haR : (0:ℝ) < a := by linarith
-    have h1 : 1 - (a : ℝ)⁻¹ ≥ 1 - ((k + 2))⁻¹ := by
-      have : ((a:ℝ))⁻¹ ≤ (k + 2)⁻¹ := inv_anti₀ (by linarith) hk
-      linarith
-    have h2 : 1 - ((k + 2))⁻¹ = (k+1)/(k+2) := by field_simp; ring
-    have hP : 0 ≤ ∏ p ∈ s, (1 - (p : ℝ)⁻¹) := by
-      apply prod_nonneg
+  | insert a s ha ih =>
+    have has : a ∉ s := fun h => lt_irrefl a (ha a h)
+    have ha2 : 2 ≤ a := hs a (Finset.mem_insert_self a s)
+    have ih' := ih (fun p hp => hs p (Finset.mem_insert_of_mem hp))
+    have hsub : s ⊆ Finset.Ico 2 a := by
       intro p hp
-      have : (1:ℝ) ≤ p := by exact_mod_cast (hs p hp).one_lt.le
-      have : (p:ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ this
-      linarith
-    calc 1 / (k + 1 + 1) = (k+1)/(k+2) * (1 / (k+1)) := by field_simp; ring
-      _ ≤ (1 - (a : ℝ)⁻¹) * ∏ p ∈ s, (1 - (p : ℝ)⁻¹) := by
-        apply mul_le_mul (by linarith) ih' (by positivity) (by linarith [h1, h2, show 0 ≤ (k+1)/(k+2) by positivity])
-
-theorem wuL_totient_ge_div (n : ℕ) (hn : 0 < n) :
-    (n : ℝ) / ((n.primeFactors.card : ℝ) + 1) ≤ (n.totient : ℝ) := by
-  have h := Nat.totient_eq_mul_prod_factors n
-  have h' : (n.totient : ℝ) = n * ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹) := by
-    have := congrArg (Rat.cast : ℚ → ℝ) h
-    push_cast at this
-    exact this
-  rw [h']
-  have := wuL_prod_primes_lower n.primeFactors (fun p hp => Nat.prime_of_mem_primeFactors hp)
-  have hn' : (0:ℝ) ≤ n := by positivity
-  calc (n : ℝ) / ((n.primeFactors.card : ℝ) + 1) = n * (1 / ((n.primeFactors.card : ℝ) + 1)) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left this hn'
-
-theorem wuL_two_pow_card_le (n : ℕ) (hn : 0 < n) : 2 ^ n.primeFactors.card ≤ n := by
-  calc 2 ^ n.primeFactors.card = ∏ p ∈ n.primeFactors, 2 := by simp
-    _ ≤ ∏ p ∈ n.primeFactors, p :=
-      prod_le_prod (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
-    _ ≤ n := Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd n)
-
-theorem wu_totient_lower :
-    ∃ c : ℝ, 0 < c ∧ ∃ f0 : ℕ, ∀ f : ℕ, f0 ≤ f → c * f / Real.log f ^ 3 ≤ (f.totient : ℝ) := by
-  refine ⟨1, one_pos, 8, fun f hf => ?_⟩
-  have hf0 : 0 < f := by omega
-  have hfR : (8:ℝ) ≤ f := by exact_mod_cast hf
-  have hL : 2 ≤ Real.log f := by
-    have h8 : Real.log 8 ≤ Real.log f := Real.log_le_log (by norm_num) hfR
-    have : Real.log 8 = 3 * Real.log 2 := by
-      rw [show (8:ℝ) = 2 ^ 3 by norm_num, Real.log_pow]; norm_num
-    have := Real.log_two_gt_d9
-    linarith
-  have hlog2 := Real.log_two_gt_d9
-  have hcard : (f.primeFactors.card : ℝ) * Real.log 2 ≤ Real.log f := by
-    have h := wuL_two_pow_card_le f hf0
-    have h' : ((2:ℝ) ^ f.primeFactors.card) ≤ f := by exact_mod_cast h
-    have := Real.log_le_log (by positivity) h'
-    rwa [Real.log_pow] at this
-  have hc2 : (f.primeFactors.card : ℝ) ≤ 2 * Real.log f := by nlinarith [Nat.cast_nonneg (α := ℝ) f.primeFactors.card]
-  have hpos : 0 < (f.primeFactors.card : ℝ) + 1 := by positivity
-  have hL3 : (f.primeFactors.card : ℝ) + 1 ≤ Real.log f ^ 3 := by
-    nlinarith [sq_nonneg (Real.log f)]
-  refine le_trans ?_ (wuL_totient_ge_div f hf0)
-  rw [one_mul]
-  apply div_le_div_of_nonneg_left (by positivity) hpos hL3
-
-
-open Classical in
-/-- LEAF: Wu 1993 pages 119 to 124, relation 3.8, case I, L at most x^(1/2 + epsilon), L = x^((5 theta - 3)/2 - epsilon): for F = log x ^ r at most Q' at most Q, the sum over Q' < f at most 2 Q' and primitive chi mod f of the maxima of |E_m(z, h, chi)| is at most K Q' y log x ^ (-A - 5). By the method of Perelli, Pintz and Salerno: remove (n, m) = 1 by relation 3.5 at cost Q' y log x ^ (-A - 5), split l into O(log x) ranges [L', 2L'), Heath-Brown's identity with k = 4 and X = (2x/L')^(1/4), the sums S_j in the hybrid large sieve. Here m, h, z are chosen for each (f, chi), the repair of the QUESTION above. Restricted to the dyadic ranges with 2 Q' at most Q so that the covering of relation 3.7 applies. Class HARD, a CITED wall. -/
-theorem leaf_wu_R2_large_dyadic_pps :
-    ∀ θ ε A : ℝ, 0 < ε → 3 / 5 + ε ≤ θ → θ ≤ 1 → 0 < A → (5 * θ - 3) / 2 - ε ≤ 1 / 2 + ε →
-      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
-      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
-      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
-        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
-          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
-      ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
-        ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
-            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
-                ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
-          K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
-
-open Classical in
-/-- LEAF: Wu 1993 pages 124 to 128, relation 3.8, case II, L above x^(1/2 + epsilon), same statement as the first case, by the method of Ricci. Here m, h, z are chosen for each (f, chi), the repair of the QUESTION above. Class HARD, a CITED wall. -/
-theorem leaf_wu_R2_large_dyadic_ricci :
-    ∀ θ ε A : ℝ, 0 < ε → 3 / 5 + ε ≤ θ → θ ≤ 1 → 0 < A → 1 / 2 + ε < (5 * θ - 3) / 2 - ε →
-      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
-      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
-      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
-        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
-          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
-      ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
-        ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
-            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
-                ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
-          K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
-
-open Classical in
-/-- Relation 3.8 for every theta, from the two cases of Wu 1993 page 119, split on the constant
-condition (5 theta - 3)/2 - epsilon at most 1/2 + epsilon. -/
-theorem wu_R2_large_dyadic_of_cases :
-    ∀ θ ε A : ℝ, 0 < ε → 3 / 5 + ε ≤ θ → θ ≤ 1 → 0 < A →
-      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
-      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
-      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
-        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
-          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
-      ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
-        ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
-            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
-                ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
-          K * Q' * x ^ θ / log x ^ (A + 5) := by
-  intro θ ε A hε hθ hθ1 hA
-  by_cases hc : (5 * θ - 3) / 2 - ε ≤ 1 / 2 + ε
-  · exact leaf_wu_R2_large_dyadic_pps θ ε A hε hθ hθ1 hA hc
-  · exact leaf_wu_R2_large_dyadic_ricci θ ε A hε hθ hθ1 hA (not_le.mp hc)
-
-theorem wuL_sum_biUnion_le_aux {ι α : Type*} [DecidableEq α] (w : α → ℝ) (hw : ∀ a, 0 ≤ w a)
-    (T : ι → Finset α) (s : Finset ι) :
-    ∑ a ∈ s.biUnion T, w a ≤ ∑ j ∈ s, ∑ a ∈ T j, w a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih =>
-    rw [Finset.biUnion_insert, Finset.sum_insert hj]
-    have h1 := Finset.sum_union_inter (s₁ := T j) (s₂ := s.biUnion T) (f := w)
-    have h2 : 0 ≤ ∑ a ∈ T j ∩ s.biUnion T, w a := Finset.sum_nonneg (fun a _ => hw a)
-    linarith
-
-theorem wuL_cover_aux (F Qm : ℝ) (hF : 1 ≤ F) (J : ℕ) (hJ : ∀ j : ℕ, F * 2 ^ j < Qm → j < J)
-    (w : ℕ → ℝ) (hw : ∀ a, 0 ≤ w a) :
-    ∑ f ∈ (Icc 2 ⌊Qm⌋₊).filter (fun (f : ℕ) => F < (f : ℝ)), w f ≤
-      ∑ j ∈ (range J).filter (fun j : ℕ => F * 2 ^ j ≤ Qm),
-        ∑ f ∈ (Icc 2 ⌊2 * (F * 2 ^ j)⌋₊).filter (fun (f : ℕ) => F * 2 ^ j < (f : ℝ)), w f := by
-  classical
-  refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun a _ _ => hw a))
-    (wuL_sum_biUnion_le_aux w hw _ _)
-  intro f hf
-  simp only [Finset.mem_filter, Finset.mem_Icc] at hf
-  obtain ⟨⟨hf2, hfQ⟩, hFf⟩ := hf
-  have hfQ' : (f : ℝ) ≤ Qm := by
-    have hQ0 : 0 ≤ Qm := by
-      by_contra h
-      push Not at h
-      rw [Nat.floor_of_nonpos h.le] at hfQ
+      rw [Finset.mem_Ico]
+      exact ⟨hs p (Finset.mem_insert_of_mem hp), ha p hp⟩
+    have hc : s.card + 2 ≤ a := by
+      have := Finset.card_le_card hsub
+      rw [Nat.card_Ico] at this
       omega
-    exact (Nat.le_floor_iff hQ0).1 hfQ
-  have hex : ∃ j : ℕ, (f : ℝ) ≤ F * 2 ^ j := by
-    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((f : ℝ) / F) (by norm_num : (1 : ℝ) < 2)
-    refine ⟨n, ?_⟩
-    have hF0 : 0 < F := by linarith
-    rw [div_lt_iff₀ hF0] at hn
-    linarith
-  classical
-  let j0 := Nat.find hex
-  have hj0 : (f : ℝ) ≤ F * 2 ^ j0 := Nat.find_spec hex
-  have hj0pos : j0 ≠ 0 := by
-    intro h
-    have : (f : ℝ) ≤ F * 2 ^ j0 := hj0
-    rw [h] at this
-    simp at this
-    linarith
-  obtain ⟨j, hj⟩ : ∃ j, j0 = j + 1 := ⟨j0 - 1, by omega⟩
-  have hjmin : ¬ (f : ℝ) ≤ F * 2 ^ j := Nat.find_min hex (by omega)
-  push Not at hjmin
-  have hjQ : F * 2 ^ j < Qm := lt_of_lt_of_le hjmin hfQ'
-  rw [Finset.mem_biUnion]
-  refine ⟨j, ?_, ?_⟩
-  · rw [Finset.mem_filter, Finset.mem_range]
-    exact ⟨hJ j hjQ, hjQ.le⟩
-  · rw [Finset.mem_filter, Finset.mem_Icc]
-    refine ⟨⟨hf2, ?_⟩, hjmin⟩
-    apply Nat.le_floor
-    have : (f : ℝ) ≤ F * 2 ^ (j + 1) := by rw [hj] at hj0; exact hj0
-    rw [pow_succ] at this
-    linarith
+    rw [Finset.prod_insert has, Finset.prod_insert has, Finset.card_insert_of_notMem has]
+    obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
+    simp only [Nat.add_sub_cancel]
+    set P := ∏ p ∈ s, p
+    set R := ∏ p ∈ s, (p - 1)
+    have h1 : (b + 1) * P ≤ (b + 1) * ((s.card + 1) * R) := Nat.mul_le_mul_left _ ih'
+    have h2 : (b + 1) * ((s.card + 1) * R) ≤ (s.card + 1 + 1) * (b * R) := by
+      have : (b + 1) * (s.card + 1) ≤ (s.card + 1 + 1) * b := by nlinarith
+      calc (b + 1) * ((s.card + 1) * R) = ((b + 1) * (s.card + 1)) * R := by ring
+        _ ≤ ((s.card + 1 + 1) * b) * R := Nat.mul_le_mul_right _ this
+        _ = (s.card + 1 + 1) * (b * R) := by ring
+    exact h1.trans h2
 
+/-- An elementary lower bound for Euler's function, the argument of `s145g_totient_lower` of
+Zinoviev1997: q / phi(q) is the product of p/(p - 1) over p | q, at most omega(q) + 1, at most
+1 + log_2 q. It replaces phi(f) at least a constant times f / log^3 f of Wu 1993 page 119. -/
+theorem wu_totient_lower {q : ℕ} (hq : 1 ≤ q) :
+    (q : ℝ) ≤ (Nat.totient q : ℝ) * (1 + Real.logb 2 q) := by
+  have hT := Nat.totient_mul_prod_primeFactors q
+  have hP := wu_prod_le q.primeFactors (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
+  have hQ : 0 < ∏ p ∈ q.primeFactors, (p - 1) := Finset.prod_pos fun p hp => by
+    have := (Nat.prime_of_mem_primeFactors hp).two_le; omega
+  set c := q.primeFactors.card
+  have h1 : q ≤ Nat.totient q * (c + 1) := by
+    have : q * ∏ p ∈ q.primeFactors, (p - 1) ≤
+        (Nat.totient q * (c + 1)) * ∏ p ∈ q.primeFactors, (p - 1) := by
+      rw [← hT]; calc Nat.totient q * ∏ p ∈ q.primeFactors, p
+          ≤ Nat.totient q * ((c + 1) * ∏ p ∈ q.primeFactors, (p - 1)) :=
+            Nat.mul_le_mul_left _ hP
+        _ = _ := by ring
+    exact Nat.le_of_mul_le_mul_right this hQ
+  have h2 : 2 ^ c ≤ q := by
+    calc 2 ^ c ≤ ∏ p ∈ q.primeFactors, p := Finset.pow_card_le_prod _ _ _
+          (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
+      _ ≤ q := Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd q)
+  have h3 : (c : ℝ) ≤ Real.logb 2 q := by
+    rw [Real.le_logb_iff_rpow_le (by norm_num) (by exact_mod_cast hq)]
+    rw [Real.rpow_natCast]; exact_mod_cast h2
+  have h1' : (q : ℝ) ≤ (Nat.totient q : ℝ) * ((c : ℝ) + 1) := by exact_mod_cast h1
+  have hφ : (0 : ℝ) ≤ Nat.totient q := Nat.cast_nonneg _
+  nlinarith
+
+/-- The l sum of `wuEm` up to L1 is the l sum up to L2, L1 at most L2, with g set to 0 above
+L1; used to pass from epsilon to a smaller epsilon', for which L is larger. -/
+theorem wuEm_trunc (g : ℕ → ℝ) (L1 L2 m : ℕ) (hL : L1 ≤ L2) {f : ℕ} (χ : DirichletCharacter ℂ f)
+    (z h : ℝ) :
+    wuEm g L1 m χ z h = wuEm (fun l => if l ≤ L1 then g l else 0) L2 m χ z h := by
+  unfold wuEm
+  have hsub : (Icc 1 L1).filter (fun l => l.Coprime m) ⊆
+      (Icc 1 L2).filter (fun l => l.Coprime m) := by
+    intro l hl
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hl ⊢
+    exact ⟨⟨hl.1.1, hl.1.2.trans hL⟩, hl.2⟩
+  rw [← Finset.sum_subset hsub ?_]
+  · refine Finset.sum_congr rfl (fun l hl => ?_)
+    have : l ≤ L1 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hl).1).2
+    simp [this]
+  · intro l hl2 hl1
+    have : ¬ l ≤ L1 := by
+      intro hle
+      apply hl1
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hl2 ⊢
+      exact ⟨⟨hl2.1.1, hle⟩, hl2.2⟩
+    simp [this]
 
 open Classical in
-/-- Target assembled from the two leaves. -/
-theorem wu_R2_large_conductor_of_parts : type_of% leaf_wu_R2_large_conductor := by
-  intro θ ε A hε hθ1 hθ2 hA
-  obtain ⟨B, hB, r, hr, K1, hK1, x1, hx1⟩ := wu_R2_large_dyadic_of_cases θ ε A hε hθ1 hθ2 hA
-  obtain ⟨c, hc, f0, hf0⟩ := wu_totient_lower
-  refine ⟨B, hB, r, hr, 3 * K1 / c + 1, by positivity,
-    max (max x1 4) (Real.exp (max 2 ((max (f0 : ℝ) 1) ^ (1 / r)))), ?_⟩
-  intro x hx g hg M H Z hMHZ
-  have hx1' : x1 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
-  have hx4 : 4 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
-  have hxe : Real.exp (max 2 ((max (f0 : ℝ) 1) ^ (1 / r))) ≤ x := le_trans (le_max_right _ _) hx
-  have hx0 : 0 < x := by linarith
-  have hLge : max 2 ((max (f0 : ℝ) 1) ^ (1 / r)) ≤ Real.log x :=
-    (Real.le_log_iff_exp_le hx0).2 hxe
-  have hL2 : 2 ≤ Real.log x := le_trans (le_max_left _ _) hLge
-  have hLr : max (f0 : ℝ) 1 ≤ Real.log x ^ r := by
-    calc max (f0 : ℝ) 1 = ((max (f0 : ℝ) 1) ^ (1 / r)) ^ r := by
-          rw [← Real.rpow_mul (by positivity)]
-          rw [one_div, inv_mul_cancel₀ hr.ne', Real.rpow_one]
-      _ ≤ Real.log x ^ r :=
-          Real.rpow_le_rpow (by positivity) (le_trans (le_max_right _ _) hLge) hr.le
-  have hf0F : (f0 : ℝ) ≤ Real.log x ^ r := le_trans (le_max_left _ _) hLr
-  have hF1 : 1 ≤ Real.log x ^ r := le_trans (le_max_right _ _) hLr
-  have hLpos : 0 < Real.log x := by linarith
-  have hLB1 : 1 ≤ Real.log x ^ B := Real.one_le_rpow (by linarith) hB.le
-  set L := Real.log x with hL
-  set F := L ^ r with hFdef
-  set Qm := x ^ (θ - 1 / 2) / L ^ B with hQm
-  set y := x ^ θ with hy
-  -- size of Qm
-  have hsq : ∃ s : ℝ, 0 ≤ s ∧ s * s = x ∧ 2 ≤ s ∧ x ^ (θ - 1 / 2) ≤ s := by
-    refine ⟨x ^ (1 / 2 : ℝ), by positivity, ?_, ?_, ?_⟩
-    · rw [← Real.rpow_add hx0]; norm_num
-    · have h0 : 0 ≤ x ^ (1 / 2 : ℝ) := by positivity
-      have h1 : x ^ (1 / 2 : ℝ) * x ^ (1 / 2 : ℝ) = x := by
-        rw [← Real.rpow_add hx0]; norm_num
-      by_contra h
-      push Not at h
-      nlinarith
-    · exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-  obtain ⟨s, hs0, hss, hs2, hxs⟩ := hsq
-  have hQm_nonneg : 0 ≤ Qm := by positivity
-  have hQms : Qm ≤ s := by
-    refine le_trans ?_ hxs
-    rw [hQm]
-    exact div_le_self (by positivity) hLB1
-  have hQm_x : 2 * Qm ≤ x := by nlinarith
-  have he_nonneg : ∀ f : ℕ, 0 ≤ ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter
-      (fun χ => χ.IsPrimitive),
-      ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ :=
-    fun f => Finset.sum_nonneg (fun _ _ => norm_nonneg _)
-  set e : ℕ → ℝ := fun f => ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter
-      (fun χ => χ.IsPrimitive),
-      ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ with he
-  have he0 : ∀ f, 0 ≤ e f := he_nonneg
-  -- number of blocks
-  set J : ℕ := ⌈Real.logb 2 x⌉₊ with hJdef
-  have hJ : ∀ j : ℕ, F * 2 ^ j < Qm → j < J := by
-    intro j hj
-    have h2j : (2 : ℝ) ^ j < x := by
-      have h1 : (2 : ℝ) ^ j ≤ F * 2 ^ j := le_mul_of_one_le_left (by positivity) hF1
-      linarith
-    rw [hJdef, Nat.lt_ceil, Real.lt_logb_iff_rpow_lt (by norm_num) hx0, Real.rpow_natCast]
-    exact h2j
-  have hJle : (J : ℝ) ≤ 3 * L := by
-    have h1 : (J : ℝ) < Real.logb 2 x + 1 := Nat.ceil_lt_add_one (Real.logb_nonneg (by norm_num) (by linarith))
-    have h2 : Real.logb 2 x = L / Real.log 2 := rfl
-    have h3 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
-    have h4 : L / Real.log 2 ≤ 2 * L := by
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith
-    linarith
-  -- block bound
-  have hL5 : L ^ (A + 5) = L ^ (A + 2) * L ^ 3 := by
-    rw [show A + 5 = (A + 2) + 3 by ring, Real.rpow_add hLpos]
-    norm_num
-  have hL2' : L ^ (A + 2) = L ^ (A + 1) * L := by
-    rw [show A + 2 = (A + 1) + 1 by ring, Real.rpow_add hLpos, Real.rpow_one]
-  have hLA2 : 0 < L ^ (A + 2) := Real.rpow_pos_of_pos hLpos _
-  have hLA1 : 0 < L ^ (A + 1) := Real.rpow_pos_of_pos hLpos _
-  have hblock : ∀ j ∈ (range J).filter (fun j : ℕ => F * 2 ^ j ≤ Qm),
-      ∑ f ∈ (Icc 2 ⌊2 * (F * 2 ^ j)⌋₊).filter (fun (f : ℕ) => F * 2 ^ j < (f : ℝ)),
-        1 / (f.totient : ℝ) * e f ≤ K1 * y / (c * L ^ (A + 2)) := by
-    intro j hj
-    have hjQ : F * 2 ^ j ≤ Qm := (Finset.mem_filter.1 hj).2
-    have hQF : F ≤ F * 2 ^ j := le_mul_of_one_le_right (by linarith) (one_le_pow₀ (by norm_num))
-    set Q := F * 2 ^ j with hQdef
-    have hQ1 : 1 ≤ Q := le_trans hF1 hQF
-    have hQpos : 0 < Q := by linarith
-    have hdy := hx1 x hx1' g hg M H Z hMHZ Q (le_trans (le_refl _) hQF) hjQ
-    have hpt : ∀ f ∈ (Icc 2 ⌊2 * Q⌋₊).filter (fun (f : ℕ) => Q < (f : ℝ)),
-        1 / (f.totient : ℝ) * e f ≤ L ^ 3 / (c * Q) * e f := by
-      intro f hf
-      rw [Finset.mem_filter, Finset.mem_Icc] at hf
-      obtain ⟨⟨hf2, hfQ⟩, hQf⟩ := hf
-      have hfle : (f : ℝ) ≤ 2 * Q := (Nat.le_floor_iff (by positivity)).1 hfQ
-      have hf2' : (2 : ℝ) ≤ f := by exact_mod_cast hf2
-      have hfx : (f : ℝ) ≤ x := by linarith
-      have hf0' : f0 ≤ f := by
-        have : (f0 : ℝ) ≤ f := by linarith
-        exact_mod_cast this
-      have hlogf : Real.log f ≤ L := Real.log_le_log (by linarith) hfx
-      have hlogpos : 0 < Real.log f := Real.log_pos (by linarith)
-      have htot := hf0 f hf0'
-      have h1 : c * f / L ^ 3 ≤ c * f / Real.log f ^ 3 :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity)
-          (pow_le_pow_left₀ hlogpos.le hlogf 3)
-      have h2 : c * Q / L ^ 3 ≤ c * f / L ^ 3 := by
-        apply div_le_div_of_nonneg_right _ (by positivity)
-        exact mul_le_mul_of_nonneg_left hQf.le hc.le
-      have h3 : c * Q / L ^ 3 ≤ (f.totient : ℝ) := by linarith
-      have h4 : 0 < c * Q / L ^ 3 := by positivity
-      have h5 : 1 / (f.totient : ℝ) ≤ L ^ 3 / (c * Q) := by
-        have := one_div_le_one_div_of_le h4 h3
-        rwa [one_div_div] at this
-      exact mul_le_mul_of_nonneg_right h5 (he0 f)
-    calc ∑ f ∈ (Icc 2 ⌊2 * Q⌋₊).filter (fun (f : ℕ) => Q < (f : ℝ)), 1 / (f.totient : ℝ) * e f
-        ≤ ∑ f ∈ (Icc 2 ⌊2 * Q⌋₊).filter (fun (f : ℕ) => Q < (f : ℝ)), L ^ 3 / (c * Q) * e f :=
-          Finset.sum_le_sum hpt
-      _ = L ^ 3 / (c * Q) * ∑ f ∈ (Icc 2 ⌊2 * Q⌋₊).filter (fun (f : ℕ) => Q < (f : ℝ)), e f := by
-          rw [Finset.mul_sum]
-      _ ≤ L ^ 3 / (c * Q) * (K1 * Q * y / L ^ (A + 5)) :=
-          mul_le_mul_of_nonneg_left hdy (by positivity)
-      _ = K1 * y / (c * L ^ (A + 2)) := by
-          rw [hL5]
-          field_simp
-  have hcover := wuL_cover_aux F Qm hF1 J hJ (fun f => 1 / (f.totient : ℝ) * e f)
-    (fun f => mul_nonneg (by positivity) (he0 f))
-  refine le_trans hcover ?_
-  have hsum : ∑ j ∈ (range J).filter (fun j : ℕ => F * 2 ^ j ≤ Qm),
-      ∑ f ∈ (Icc 2 ⌊2 * (F * 2 ^ j)⌋₊).filter (fun (f : ℕ) => F * 2 ^ j < (f : ℝ)),
-        1 / (f.totient : ℝ) * e f ≤ (J : ℝ) * (K1 * y / (c * L ^ (A + 2))) := by
-    refine le_trans (Finset.sum_le_sum hblock) ?_
-    rw [Finset.sum_const, nsmul_eq_mul]
-    have hcard : (((range J).filter (fun j : ℕ => F * 2 ^ j ≤ Qm)).card : ℝ) ≤ J := by
-      have := Finset.card_filter_le (range J) (fun j : ℕ => F * 2 ^ j ≤ Qm)
-      rw [Finset.card_range] at this
-      exact_mod_cast this
-    have hy0 : 0 ≤ y := by positivity
-    exact mul_le_mul_of_nonneg_right hcard (by positivity)
-  refine le_trans hsum ?_
-  have hfin : (J : ℝ) * (K1 * y / (c * L ^ (A + 2))) ≤ 3 * L * (K1 * y / (c * L ^ (A + 2))) :=
-    mul_le_mul_of_nonneg_right hJle (by positivity)
-  refine le_trans hfin ?_
-  have heq : 3 * L * (K1 * y / (c * L ^ (A + 2))) = (3 * K1 / c) * (y / L ^ (A + 1)) := by
-    rw [hL2']
-    field_simp
-  rw [heq]
-  have hy1 : 0 ≤ y / L ^ (A + 1) := by positivity
-  calc (3 * K1 / c) * (y / L ^ (A + 1)) ≤ (3 * K1 / c) * (y / L ^ (A + 1)) + y / L ^ (A + 1) :=
-        le_add_of_nonneg_right hy1
-    _ = (3 * K1 / c + 1) * y / L ^ (A + 1) := by ring
+/-- LEAF: Wu 1993 page 119, relation 3.8 in case I, L at most x^(1/2 + epsilon), here theta at
+most 4/5 + 4 epsilon/5 for L = x^((5 theta - 3)/2 - epsilon), theta at most 1 and epsilon at
+most 1/100, Wu's epsilon being small: for F = log x ^ r at most Q' at most
+Q = x^(theta - 1/2) / log x ^ B, the sum over Q' < f at most 2Q', f at most Q, of the sum over
+primitive chi mod f of |E_m(z, h, chi)| is O(Q' y L^(-A-5)), y = x^theta. Wu's proof, pages 119
+to 121, by Perelli, Pintz and Salerno: remove (n, m) = 1 by relation 3.5, cut l into [L', 2L'),
+relation 3.9, apply Heath-Brown's identity 3.10 with k = 4, and bound the pieces S_j, relation
+3.11, by the hybrid large sieve. Here m, h, z may depend on chi, the QUESTION of the file header.
+Class HARD. -/
+theorem leaf_wu_R2_block_case_one :
+    ∀ θ ε A : ℝ, 0 < ε → ε ≤ 1 / 100 → 3 / 5 + ε ≤ θ → θ ≤ 4 / 5 + 4 * ε / 5 → θ ≤ 1 → 0 < A →
+      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+        ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
+        ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+              (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          K * Q' * x ^ θ / log x ^ (A + 5) := by
+  sorry
 
+open Classical in
+/-- LEAF: Wu 1993 pages 121 to 128, relation 3.8 in case II, relation 3.17,
+4/5 + 4 epsilon/5 < theta at most 1, so L = x^((5 theta - 3)/2 - epsilon) exceeds
+x^(1/2 + epsilon): for F = log x ^ r at most Q' at most Q = x^(theta - 1/2) / log x ^ B, the sum
+over Q' < f at most 2Q', f at most Q, of the sum over primitive chi mod f of |E_m(z, h, chi)| is
+O(Q' y L^(-A-5)), y = x^theta, by the method of Ricci. Here m, h, z may depend on chi, the
+QUESTION of the file header. Class HARD. -/
+theorem leaf_wu_R2_block_case_two :
+    ∀ θ ε A : ℝ, 0 < ε → 4 / 5 + 4 * ε / 5 < θ → θ ≤ 1 → 0 < A →
+      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+        ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
+        ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+              (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          K * Q' * x ^ θ / log x ^ (A + 5) := by
+  sorry
+
+open Classical in
+/-- Wu 1993 page 119, relation 3.7: the exact statement of `leaf_wu_R2_large_conductor` from the
+two LEAFs of this file. The conductors f in (F, Q] are cut into the dyadic blocks
+(F 2^k, F 2^(k+1)], k < N = floor(log x / log 2) + 1; on a block 1/phi(f) is at most
+(1 + 1/log 2) log x / (F 2^k) by `wu_totient_lower`, and relation 3.8 bounds the block. -/
+theorem wu_R2_large_conductor_of_parts : type_of% leaf_wu_R2_large_conductor := by
+  intro θ ε A hε hθ hθ1 hA
+  set ε' : ℝ := min ε (1 / 100) with hε'def
+  have hε'0 : 0 < ε' := lt_min hε (by norm_num)
+  have hε'1 : ε' ≤ 1 / 100 := min_le_right _ _
+  have hε'ε : ε' ≤ ε := min_le_left _ _
+  have hθ' : 3 / 5 + ε' ≤ θ := by linarith
+  obtain ⟨B, hB, r, hr, K, hK, x0, Hb⟩ : ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧
+      ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+        ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
+        ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+              (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε')⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          K * Q' * x ^ θ / log x ^ (A + 5) := by
+    rcases le_or_gt θ (4 / 5 + 4 * ε' / 5) with hc | hc
+    · exact leaf_wu_R2_block_case_one θ ε' A hε'0 hε'1 hθ' hc hθ1 hA
+    · exact leaf_wu_R2_block_case_two θ ε' A hε'0 hc hθ1 hA
+  set c : ℝ := 1 + 1 / Real.log 2 with hc
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hc0 : 0 < c := by positivity
+  refine ⟨B, hB, r, hr, c ^ 2 * K, by positivity, max x0 (Real.exp 1), ?_⟩
+  intro x hx g hg M H Z hMHZ
+  have hx0 : x0 ≤ x := (le_max_left _ _).trans hx
+  have hxe : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+  have hxpos : 0 < x := (Real.exp_pos 1).trans_le hxe
+  set L := Real.log x with hLdef
+  have hL1 : 1 ≤ L := by
+    rw [hLdef, ← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hxe
+  have hLpos : 0 < L := by linarith
+  have hx1 : 1 ≤ x := by
+    have := Real.add_one_le_exp (1 : ℝ); linarith
+  set Q : ℝ := x ^ (θ - 1 / 2) / L ^ B with hQdef
+  set F : ℝ := L ^ r with hFdef
+  have hF1 : 1 ≤ F := Real.one_le_rpow hL1 hr.le
+  have hLB : 1 ≤ L ^ B := Real.one_le_rpow hL1 hB.le
+  have hQx : Q ≤ x := by
+    have h1 : Q ≤ x ^ (θ - 1 / 2) :=
+      div_le_self (Real.rpow_nonneg hxpos.le _) hLB
+    have h2 : x ^ (θ - 1 / 2) ≤ x ^ (1 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+    rw [Real.rpow_one] at h2
+    exact h1.trans h2
+  set T : ℕ → ℝ := fun f =>
+    ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+      ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ with hTdef
+  have hT0 : ∀ f, 0 ≤ T f := fun f => Finset.sum_nonneg (fun _ _ => norm_nonneg _)
+  set S := (Icc 2 ⌊Q⌋₊).filter (fun (f : ℕ) => F < (f : ℝ)) with hSdef
+  set t : ℕ → ℝ := fun f => 1 / (f.totient : ℝ) * T f with htdef
+  have ht0 : ∀ f, 0 ≤ t f := fun f => mul_nonneg (by positivity) (hT0 f)
+  set N : ℕ := ⌊L / Real.log 2⌋₊ + 1 with hNdef
+  set blk : ℕ → ℕ → Prop := fun k f => F * 2 ^ k < (f : ℝ) ∧ (f : ℝ) ≤ 2 * (F * 2 ^ k)
+    with hblk
+  -- every f in S lies in a block k < N
+  have hcover : ∀ f ∈ S, ∃ k < N, blk k f := by
+    intro f hf
+    rw [hSdef, Finset.mem_filter, Finset.mem_Icc] at hf
+    have hfQ : (f : ℝ) ≤ Q := (Nat.cast_le.mpr hf.1.2).trans (Nat.floor_le
+      (div_nonneg (Real.rpow_nonneg hxpos.le _) (by linarith)))
+    have hfx : (f : ℝ) ≤ x := hfQ.trans hQx
+    have h2N : x < (2 : ℝ) ^ N := by
+      have hN : L / Real.log 2 < (N : ℝ) := by
+        rw [hNdef]; push_cast; exact Nat.lt_floor_add_one _
+      have : L < N * Real.log 2 := by
+        rwa [div_lt_iff₀ hlog2] at hN
+      calc x = Real.exp L := (Real.exp_log hxpos).symm
+        _ < Real.exp (N * Real.log 2) := Real.exp_lt_exp.mpr this
+        _ = (2 : ℝ) ^ N := by rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
+    have hex : ∃ k, (f : ℝ) ≤ F * 2 ^ (k + 1) := by
+      refine ⟨N - 1, ?_⟩
+      have : N - 1 + 1 = N := by omega
+      rw [this]
+      have : (2 : ℝ) ^ N ≤ F * 2 ^ N := le_mul_of_one_le_left (by positivity) hF1
+      linarith
+    refine ⟨Nat.find hex, ?_, ?_, ?_⟩
+    · by_contra hge
+      push_neg at hge
+      have := Nat.find_min' hex (show (f : ℝ) ≤ F * 2 ^ (N - 1 + 1) by
+        have : N - 1 + 1 = N := by omega
+        rw [this]
+        have : (2 : ℝ) ^ N ≤ F * 2 ^ N := le_mul_of_one_le_left (by positivity) hF1
+        linarith)
+      omega
+    · rcases Nat.eq_zero_or_eq_succ_pred (Nat.find hex) with h0 | hs
+      · rw [h0, pow_zero, mul_one]; exact hf.2
+      · have hlt : Nat.find hex - 1 < Nat.find hex := by omega
+        have := Nat.find_min hex hlt
+        push_neg at this
+        have e : Nat.find hex - 1 + 1 = Nat.find hex := by omega
+        rw [e] at this
+        exact this
+    · have := Nat.find_spec hex
+      rw [pow_succ] at this
+      linarith
+  -- step 1: the sum over S is at most the sum of the block sums
+  have hstep1 : ∑ f ∈ S, t f ≤ ∑ k ∈ range N, ∑ f ∈ S.filter (blk k), t f := by
+    simp_rw [Finset.sum_filter]
+    rw [Finset.sum_comm]
+    refine Finset.sum_le_sum (fun f hf => ?_)
+    obtain ⟨k, hkN, hk⟩ := hcover f hf
+    have := Finset.single_le_sum (f := fun k => if blk k f then t f else 0)
+      (fun j _ => by split_ifs <;> simp [ht0 f]) (Finset.mem_range.mpr hkN)
+    simpa [hk] using this
+  -- step 2: each block sum is at most c K x^theta L / L^(A + 5)
+  have hstep2 : ∀ k, ∑ f ∈ S.filter (blk k), t f ≤
+      c * K * x ^ θ * L / L ^ (A + 5) := by
+    intro k
+    set Q' : ℝ := F * 2 ^ k with hQ'
+    have hQ'pos : 0 < Q' := by positivity
+    have hFQ' : F ≤ Q' := le_mul_of_one_le_right (by linarith) (one_le_pow₀ (by norm_num))
+    have hper : ∀ f ∈ S.filter (blk k), t f ≤ c * L / Q' * T f := by
+      intro f hf
+      rw [Finset.mem_filter, hSdef, Finset.mem_filter, Finset.mem_Icc] at hf
+      have hf2 : 2 ≤ f := hf.1.1.1
+      have hfQ' : Q' < (f : ℝ) := hf.2.1
+      have hfpos : (0 : ℝ) < f := by positivity
+      have hfQ : (f : ℝ) ≤ Q := (Nat.cast_le.mpr hf.1.1.2).trans (Nat.floor_le
+        (div_nonneg (Real.rpow_nonneg hxpos.le _) (by linarith)))
+      have hfx : (f : ℝ) ≤ x := hfQ.trans hQx
+      have hφpos : (0 : ℝ) < f.totient := by
+        exact_mod_cast Nat.totient_pos.mpr (by omega)
+      have htot := wu_totient_lower (q := f) (by omega)
+      have hlogb : 1 + Real.logb 2 f ≤ c * L := by
+        have : Real.logb 2 f ≤ L / Real.log 2 := by
+          rw [Real.logb]
+          exact div_le_div_of_nonneg_right (Real.log_le_log hfpos hfx) hlog2.le
+        have : L / Real.log 2 = 1 / Real.log 2 * L := by ring
+        rw [hc]; nlinarith
+      have h1 : 1 / (f.totient : ℝ) ≤ (1 + Real.logb 2 f) / f := by
+        rw [div_le_div_iff₀ hφpos hfpos]; linarith
+      have h2 : (1 + Real.logb 2 f) / f ≤ c * L / Q' :=
+        div_le_div₀ (by positivity) hlogb hQ'pos hfQ'.le
+      exact mul_le_mul_of_nonneg_right (h1.trans h2) (hT0 f)
+    have hsub : ∑ f ∈ S.filter (blk k), T f ≤
+        ∑ f ∈ (Icc 2 ⌊Q⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'), T f := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun f _ _ => hT0 f)
+      intro f hf
+      rw [Finset.mem_filter, hSdef, Finset.mem_filter] at hf
+      rw [Finset.mem_filter]
+      exact ⟨hf.1.1, hf.2⟩
+    have hblock : ∑ f ∈ (Icc 2 ⌊Q⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+        T f ≤ K * Q' * x ^ θ / L ^ (A + 5) := by
+      by_cases hQQ : Q' ≤ Q
+      · have hLL : ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε')⌋₊ :=
+          Nat.floor_le_floor (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith))
+        have hg' : ∀ n, |(fun l => if l ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ then g l else 0) n| ≤ 1 := by
+          intro n
+          simp only
+          split_ifs
+          · exact hg n
+          · simp
+        have e : ∑ f ∈ (Icc 2 ⌊Q⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+            T f = ∑ f ∈ (Icc 2 ⌊Q⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖wuEm (fun l => if l ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ then g l else 0)
+                ⌊x ^ ((5 * θ - 3) / 2 - ε')⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ := by
+          refine Finset.sum_congr rfl (fun f _ => Finset.sum_congr rfl (fun χ _ => ?_))
+          rw [wuEm_trunc g _ _ _ hLL]
+        rw [e]
+        exact Hb x hx0 _ hg' M H Z hMHZ Q' hFQ' hQQ
+      · push_neg at hQQ
+        rw [Finset.sum_eq_zero]
+        · positivity
+        · intro f hf
+          rw [Finset.mem_filter, Finset.mem_Icc] at hf
+          have hfQ : (f : ℝ) ≤ Q := (Nat.cast_le.mpr hf.1.2).trans (Nat.floor_le
+            (div_nonneg (Real.rpow_nonneg hxpos.le _) (by linarith)))
+          linarith [hf.2.1]
+    calc ∑ f ∈ S.filter (blk k), t f ≤ ∑ f ∈ S.filter (blk k), c * L / Q' * T f :=
+          Finset.sum_le_sum hper
+      _ = c * L / Q' * ∑ f ∈ S.filter (blk k), T f := by rw [Finset.mul_sum]
+      _ ≤ c * L / Q' * (K * Q' * x ^ θ / L ^ (A + 5)) :=
+          mul_le_mul_of_nonneg_left (hsub.trans hblock) (by positivity)
+      _ = c * K * x ^ θ * L / L ^ (A + 5) := by
+          field_simp
+  -- step 3: N blocks, N at most c L, and L^2 / L^(A + 5) at most 1 / L^(A + 1)
+  have hNle : (N : ℝ) ≤ c * L := by
+    rw [hNdef]; push_cast
+    have : (⌊L / Real.log 2⌋₊ : ℝ) ≤ L / Real.log 2 :=
+      Nat.floor_le (div_nonneg hLpos.le hlog2.le)
+    have : L / Real.log 2 = 1 / Real.log 2 * L := by ring
+    rw [hc]; nlinarith
+  have hpow : L ^ (A + 5) = L ^ (A + 1) * L ^ 4 := by
+    rw [show A + 5 = (A + 1) + ((4 : ℕ) : ℝ) by push_cast; ring, Real.rpow_add hLpos,
+      Real.rpow_natCast]
+  have hP : 0 < L ^ (A + 1) := Real.rpow_pos_of_pos hLpos _
+  have hxθ : 0 ≤ x ^ θ := Real.rpow_nonneg hxpos.le _
+  have hB0 : 0 ≤ c * K * x ^ θ * L / L ^ (A + 5) := by positivity
+  calc ∑ f ∈ S, 1 / (f.totient : ℝ) * T f = ∑ f ∈ S, t f := rfl
+    _ ≤ ∑ k ∈ range N, ∑ f ∈ S.filter (blk k), t f := hstep1
+    _ ≤ ∑ k ∈ range N, c * K * x ^ θ * L / L ^ (A + 5) := Finset.sum_le_sum (fun k _ => hstep2 k)
+    _ = N * (c * K * x ^ θ * L / L ^ (A + 5)) := by rw [Finset.sum_const, Finset.card_range,
+          nsmul_eq_mul]
+    _ ≤ c * L * (c * K * x ^ θ * L / L ^ (A + 5)) := mul_le_mul_of_nonneg_right hNle hB0
+    _ = c ^ 2 * K * x ^ θ / L ^ (A + 1) * (L ^ 2 / L ^ 4) := by
+          rw [hpow]; field_simp
+    _ ≤ c ^ 2 * K * x ^ θ / L ^ (A + 1) := by
+          refine mul_le_of_le_one_right (by positivity) ?_
+          rw [div_le_one (by positivity)]
+          exact pow_le_pow_right₀ hL1 (by norm_num)
+
+#print axioms wu_prod_le
+#print axioms wuEm_trunc
 #print axioms wu_totient_lower
-#print axioms wu_R2_large_dyadic_of_cases
+#print axioms leaf_wu_R2_block_case_one
+#print axioms leaf_wu_R2_block_case_two
 #print axioms wu_R2_large_conductor_of_parts
 
 end LeanLab.Cai2002
