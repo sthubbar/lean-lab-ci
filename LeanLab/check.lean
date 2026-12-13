@@ -1,3 +1,13 @@
-import Mathlib.NumberTheory.Primorial
-
-#check primorial (4 : ℕ)
+import Mathlib
+#check Nat.divisors
+#check Nat.divisors.card_pos
+#check Nat.one_le_iff_ne_zero
+#check Nat.divisors_pos
+#check Nat.divisors_nonempty
+#check Nat.card_pos
+#check Finset.card_pos
+#check Nat.divisors.card_eq_one
+#check Nat.divisors.card_ne_zero
+#check Nat.divisors_one
+#check Nat.one_div
+#check Nat.divisors_card_pos
