@@ -30,7 +30,7 @@ Declarations an earlier nim-sweep run already closed are skipped too, so a close
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep as SW
-API = "https://integrate.api.nvidia.com/v1/chat/completions"
+API = os.environ.get("NIM_API") or "https://integrate.api.nvidia.com/v1/chat/completions"  # NIM_API: kaggle lane points this at its local vLLM server
 # Rungs of RUNS/model_ladder.json, PC side, with the leading nvidia/ dropped; ultra is an OpenClaw name, the API gets high.
 RUNGS = [tuple(r.split(":")) for r in os.environ.get("NIM_RUNGS", "mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high").split(",") if r]
 RPM = int(os.environ.get("NIM_RPM", "6")); MAX_SITES = int(os.environ.get("NIM_SITES", "10"))
