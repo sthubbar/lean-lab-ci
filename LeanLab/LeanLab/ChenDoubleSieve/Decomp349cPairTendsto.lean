@@ -44,7 +44,7 @@ statement of this file:
 AI wrote the Lean code. Binary Goldbach is open. -/
 
 /-- Coordinate lemma: N to the sigma at most p iff sigma at most log p / log N. -/
-theorem pt_prc_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+private theorem pt_prc_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (N : ℝ) ^ σ ≤ p ↔ σ ≤ log (p : ℝ) / log N := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
@@ -52,7 +52,7 @@ theorem pt_prc_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
   rw [le_div_iff₀ hL, rpow_def_of_pos hN0, ← le_log_iff_exp_le hp0, mul_comm]
 
 /-- Coordinate lemma: p at most N to the sigma iff log p / log N at most sigma. -/
-theorem pt_prc_le_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+private theorem pt_prc_le_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (p : ℝ) ≤ (N : ℝ) ^ σ ↔ log (p : ℝ) / log N ≤ σ := by
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
@@ -65,7 +65,7 @@ log p / log N in the interval a to b tends to log b minus log a, the mass of dt/
 Proved from the lab's explicit Mertens `LeanLab.AlmostPrimes.Decomp1528b.mertens2_block`
 with y equal N to the a and x equal N to the b, error 4 / log y, plus the single possible
 endpoint prime p equal N to the a. -/
-theorem pt_prc_mertens_interval {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1) :
+private theorem pt_prc_mertens_interval {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1) :
     Tendsto (fun N : ℕ => (∑ p ∈ (Finset.range (N + 1)).filter (fun p : ℕ => p.Prime ∧ log (p : ℝ) / log N ∈ Icc a b), 1 / (p : ℝ))) atTop (𝓝 (log b - log a)) := by
   have hLt : Tendsto (fun N : ℕ => log (N : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
