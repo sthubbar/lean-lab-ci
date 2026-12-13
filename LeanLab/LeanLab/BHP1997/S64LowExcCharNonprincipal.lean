@@ -18,22 +18,22 @@ tacit triangle step of page 44.
 
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.S64PerronBase
 import LeanLab.BHP1997.Prep1121LowExcLemma29
 import LeanLab.ExceptionalSet.WindowParseval264
-import LeanLab.DERZ1997.Perron136
+import LeanLab.DERZ1997.Kernel136
 
 namespace LeanLab.BHP1997.S64LowExcCharNP
 open Classical Complex DecompC165b LowerShortC165
 open scoped BigOperators
 open MeasureTheory
-open LeanLab.DERZ1997.Decomp1529b LeanLab.DERZ1997.Perron136
+open LeanLab.DERZ1997.Decomp1529b
 
 /-! ### The truncated Perron kernel at abscissa `1/2`, and the divisor bound
 
 Private helpers for `leaf_perron_window`, P0069 page 43 to 44, [29] Titchmarsh Lemma 3.19.
-The Perron kernel `perronI` and its three estimates are the proved lab port
-`LeanLab.DERZ1997.Perron136` (Davenport chapter 17, page 105). -/
+The Perron kernel `perronI` is the lab definition `LeanLab.DERZ1997.Kernel136` (Davenport
+chapter 17, page 105); its three estimates are re-derived below from the rectangle residue
+theorem already in this file's import closure, so no further import is added. -/
 
 /-- Quotients of complex powers of positive reals. -/
 private theorem cpow_div_cpow_pos {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (s : ℂ) :
@@ -229,6 +229,546 @@ private theorem perron_sum_identity (J : Finset ℕ) (hJ : ∀ m ∈ J, 1 ≤ m)
             perronI (w2 / m) (1 / 2) T) := by ring
     _ = a m * (perronI (w1 / m) (1 / 2) T - perronI (w2 / m) (1 / 2) T) := by
         rw [hc2]; ring
+
+/-! ### The truncated Perron kernel at every positive abscissa
+
+Private helpers for `leaf_perron_window`, P0069 page 43 to 44, [29] Titchmarsh Lemma 3.19:
+for `y > 0`, `y ≠ 1` and `c, T > 0`,
+`|(1/2π) ∫_{-T}^{T} y^{c+it}/(c+it) dt - 1_{y>1}| ≤ y^c/(π T |log y|)`,
+together with the two `T log y ≤ 1` bounds.
+
+Derivation is Davenport, Multiplicative Number Theory, chapter 17, page 105, re-derived from the
+rectangle residue theorem already available in this file's import closure
+(`LeanLab.PNTPort.StrongPNT.ResidueCalcOnRectangles`: `RectangleIntegral'`,
+`ResidueTheoremOnRectangleWithSimplePole'`). The porting source is the lab's own proved
+`LeanLab.Zhan1991.PerronTrunc1122d` private helpers, transcribed here as private theorems of this
+file so that no import beyond `LeanLab.DERZ1997.Kernel136` (the `perronI` definition, whose
+closure is Mathlib alone) is added. -/
+
+/-- `y ↦ (y:ℂ)^s` is analytic at every `s` for a positive real base. -/
+private theorem analyticAt_cpow_ofReal {y : ℝ} (hy : 0 < y) (s : ℂ) :
+    AnalyticAt ℂ (fun z : ℂ => (y : ℂ) ^ z) s := by
+  have hyc : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
+  have he : (fun z : ℂ => (y : ℂ) ^ z)
+      = fun z : ℂ => Complex.exp (z * Complex.log (y : ℂ)) := by
+    funext z
+    rw [Complex.cpow_def_of_ne_zero hyc]
+    ring
+  rw [he]
+  exact AnalyticAt.cexp (analyticAt_id.mul analyticAt_const)
+
+open Filter Topology Set in
+private theorem perron_bound_two (y : ℝ) (hy : 0 < y) (hy1 : y ≠ 1) (T : ℝ) (hT : 0 < T) :
+    ‖perronI y 2 T - (if 1 < y then 1 else 0)‖ ≤ y ^ 2 / (Real.pi * T * |Real.log y|) := by
+  let F : ℂ → ℂ := fun s => (y : ℂ) ^ s / s
+  let H : ℝ → ℝ → ℝ → ℂ := fun a b v => ∫ σ in a..b, F ((σ : ℂ) + v * I)
+  let V : ℝ → ℂ := fun a => ∫ t in (-T)..T, F ((a : ℂ) + t * I)
+  have hF : ∀ s : ℂ, s ≠ 0 → AnalyticAt ℂ F s := by
+    intro s hs
+    exact (analyticAt_cpow_ofReal hy s).div analyticAt_id hs
+  have hn : ∀ σ v : ℝ, |v| = T → ‖F ((σ : ℂ) + v * I)‖ ≤ y ^ σ / T := by
+    intro σ v hv
+    dsimp [F]
+    rw [norm_div, Complex.norm_cpow_eq_rpow_re_of_pos hy]
+    have hd : T ≤ ‖(σ : ℂ) + v * I‖ := by
+      have hh := Complex.abs_im_le_norm ((σ : ℂ) + v * I)
+      simpa [hv] using hh
+    simp only [add_re, ofReal_re, mul_re, ofReal_im, I_re, I_im, mul_zero, zero_mul, sub_zero, add_zero]
+    exact div_le_div_of_nonneg_left (Real.rpow_nonneg hy.le _) hT hd
+  have hnear : (F - fun s : ℂ => 1 / (s - 0)) =O[𝓝[≠] (0 : ℂ)] (1 : ℂ → ℂ) := by
+    have hd := (hasDerivAt_id (0 : ℂ)).const_cpow (Or.inl (ofReal_ne_zero.mpr hy.ne'))
+    have hh := hd.tendsto_slope_zero
+    simp only [id_eq, zero_add, cpow_zero, mul_one, one_mul, smul_eq_mul] at hh
+    have he : (F - fun s : ℂ => 1 / (s - 0)) =ᶠ[𝓝[≠] (0 : ℂ)]
+        fun s => s⁻¹ * ((y : ℂ) ^ s - 1) := by
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      dsimp [F]
+      field_simp
+      ring
+    exact (hh.congr' he.symm).isBigO_one ℂ
+  have hrectL : ∀ a : ℝ, a < 0 → RectangleIntegral' F ⟨a, -T⟩ ⟨2, T⟩ = 1 := by
+    intro a ha
+    apply ResidueTheoremOnRectangleWithSimplePole' (p := 0) (A := 1)
+    · simp; linarith
+    · simp; linarith
+    · rw [rectangle_mem_nhds_iff]
+      simp only [mem_reProdIm, zero_re, zero_im, uIoo_of_le (by linarith : a ≤ 2),
+        uIoo_of_le (by linarith : -T ≤ T), Set.mem_Ioo]
+      exact ⟨⟨ha, by norm_num⟩, by linarith, hT⟩
+    · intro s hs
+      exact (hF s hs.2).differentiableAt.differentiableWithinAt
+    · exact hnear
+  have hrectR : ∀ b : ℝ, 2 ≤ b → RectangleIntegral' F ⟨2, -T⟩ ⟨b, T⟩ = 0 := by
+    intro b hb
+    have hf : HolomorphicOn F (Rectangle (⟨2, -T⟩ : ℂ) ⟨b, T⟩) := by
+      intro s hs
+      apply (hF s ?_).differentiableAt.differentiableWithinAt
+      intro hz
+      simp only [Rectangle, mem_reProdIm, uIcc_of_le (by linarith : (2 : ℝ) ≤ b)] at hs
+      have hh := hs.1.1
+      rw [hz] at hh
+      norm_num at hh
+    simp only [RectangleIntegral', hf.vanishesOnRectangle (by rfl), smul_zero]
+  have hhl : ∀ a : ℝ, a ≤ 2 → 1 < y → ∀ v : ℝ, |v| = T →
+      ‖H a 2 v‖ ≤ y ^ 2 / (T * Real.log y) := by
+    intro a ha hyy v hv
+    have hdom : IntegrableOn (fun σ : ℝ => y ^ σ / T) (Iic 2) := by
+      have hh := (integrableOn_exp_mul_Iic (Real.log_pos hyy) 2).div_const T
+      simpa [IntegrableOn, Real.rpow_def_of_pos hy, mul_comm] using hh
+    have hsub : Ioc a (2 : ℝ) ⊆ Iic 2 := fun _ h => h.2
+    have hh := norm_integral_le_of_norm_le (hdom.mono_set hsub) (by
+      filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with σ hσ
+      exact hn σ v hv)
+    have hh' := setIntegral_mono_set hdom (Filter.Eventually.of_forall (fun σ => by dsimp; positivity))
+      (Filter.Eventually.of_forall hsub)
+    have he : (∫ σ in Iic (2 : ℝ), y ^ σ / T) = y ^ 2 / (T * Real.log y) := by
+      simp_rw [Real.rpow_def_of_pos hy]
+      simp_rw [div_eq_mul_inv]
+      rw [integral_mul_const]
+      have he : (fun σ : ℝ => Real.exp (Real.log y * σ)) = (fun σ : ℝ => Real.exp (σ * Real.log y)) := by funext σ; rw [mul_comm]
+      rw [integral_exp_mul_Iic (Real.log_pos hyy)]
+      rw [← Real.rpow_def_of_pos hy, Real.rpow_two]
+      ring
+    have hh0 : ‖H a 2 v‖ ≤ ∫ σ in Ioc a 2, y ^ σ / T := by simpa [H, intervalIntegral.integral_of_le ha] using hh
+    exact hh0.trans (hh'.trans_eq he)
+  have hhr : ∀ b : ℝ, 2 ≤ b → y < 1 → ∀ v : ℝ, |v| = T →
+      ‖H 2 b v‖ ≤ y ^ 2 / (T * -Real.log y) := by
+    intro b hb hyy v hv
+    have hl : Real.log y < 0 := Real.log_neg hy hyy
+    have hdom : IntegrableOn (fun σ : ℝ => y ^ σ / T) (Ioi 2) := by
+      have hh := (integrableOn_exp_mul_Ioi hl 2).div_const T
+      simpa [IntegrableOn, Real.rpow_def_of_pos hy, mul_comm] using hh
+    have hsub : Ioc (2 : ℝ) b ⊆ Ioi 2 := fun _ h => h.1
+    have hh := norm_integral_le_of_norm_le (hdom.mono_set hsub) (by
+      filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with σ hσ
+      exact hn σ v hv)
+    have hh' := setIntegral_mono_set hdom (Filter.Eventually.of_forall (fun σ => by dsimp; positivity))
+      (Filter.Eventually.of_forall hsub)
+    have he : (∫ σ in Ioi (2 : ℝ), y ^ σ / T) = y ^ 2 / (T * -Real.log y) := by
+      simp_rw [Real.rpow_def_of_pos hy]
+      simp_rw [div_eq_mul_inv]
+      rw [integral_mul_const]
+      have he : (fun σ : ℝ => Real.exp (Real.log y * σ)) = (fun σ : ℝ => Real.exp (σ * Real.log y)) := by funext σ; rw [mul_comm]
+      rw [integral_exp_mul_Ioi hl]
+      rw [← Real.rpow_def_of_pos hy, Real.rpow_two]
+      ring
+    have hh0 : ‖H 2 b v‖ ≤ ∫ σ in Ioc 2 b, y ^ σ / T := by simpa [H, intervalIntegral.integral_of_le hb] using hh
+    exact hh0.trans (hh'.trans_eq he)
+  have hV : ∀ a : ℝ, 1 ≤ |a| → ‖V a‖ ≤ 2 * T * y ^ a := by
+    intro a ha
+    have hh : ∀ t ∈ Set.uIoc (-T) T, ‖F ((a : ℂ) + t * I)‖ ≤ y ^ a := by
+      intro t _
+      have hd : 1 ≤ ‖(a : ℂ) + t * I‖ := by
+        have h := Complex.abs_re_le_norm ((a : ℂ) + t * I)
+        have hre : ((a : ℂ) + t * I).re = a := by simp
+        rw [hre] at h
+        exact ha.trans h
+      dsimp [F]
+      rw [norm_div, Complex.norm_cpow_eq_rpow_re_of_pos hy]
+      simp only [add_re, ofReal_re, mul_re, ofReal_im, I_re, I_im, mul_zero, zero_mul, sub_zero, add_zero]
+      exact div_le_self (Real.rpow_nonneg hy.le _) hd
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const hh
+    have he : |T - -T| = 2 * T := by rw [sub_neg_eq_add, ← two_mul, abs_of_pos (by linarith)]
+    rw [he] at h
+    exact h.trans_eq (by ring)
+  let c : ℂ := (2 * (Real.pi : ℂ) * I)⁻¹
+  have hcI : c * I = ((2 * Real.pi : ℝ) : ℂ)⁻¹ := by
+    have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+    dsimp [c]
+    push_cast
+    field_simp
+  have hcn : ‖c‖ = 1 / (2 * Real.pi) := by
+    simp [c, Real.norm_eq_abs, abs_of_pos Real.pi_pos, one_div]
+  have hpK : perronI y 2 T = c * I * V 2 := by
+    have hX : (∫ t in (-T)..T, (y : ℂ) ^ (((2 : ℝ) : ℂ) + t * I) /
+        (((2 : ℝ) : ℂ) + t * I)) = V 2 := by
+      simp only [V]
+      apply intervalIntegral.integral_congr
+      intro t _
+      simp only [F]
+    rw [hcI, perronI, hX, one_div]
+    push_cast
+    try ring
+  let D : ℝ := y ^ 2 / (T * |Real.log y|)
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  rcases lt_or_gt_of_ne hy1 with hyy | hyy
+  · simp only [not_lt.mpr hyy.le, ↓reduceIte, sub_zero]
+    have hl : Real.log y < 0 := Real.log_neg hy hyy
+    have hhs : ∀ b : ℝ, 2 ≤ b → ∀ v : ℝ, |v| = T → ‖H 2 b v‖ ≤ D := by
+      intro b hb v hv
+      simpa [D, abs_of_neg hl] using hhr b hb hyy v hv
+    have hbound : ∀ n : ℕ, ‖perronI y 2 T‖ ≤ (2 * T * y ^ ((n : ℝ) + 3) + 2 * D) / (2 * Real.pi) := by
+      intro n
+      let b : ℝ := n + 3
+      have hb : 2 ≤ b := by dsimp [b]; have := Nat.cast_nonneg (α := ℝ) n; linarith
+      have hId := hrectR b hb
+      have hId : c * (H 2 b (-T) - H 2 b T + I * V b - I * V 2) = 0 := by
+        simpa only [RectangleIntegral', RectangleIntegral, HIntegral, VIntegral,
+          smul_eq_mul, one_div, c, H, V] using hId
+      have he : perronI y 2 T = c * (H 2 b (-T) - H 2 b T + I * V b) := by
+        rw [hpK]
+        linear_combination -hId
+      have hnorm : ‖H 2 b (-T) - H 2 b T + I * V b‖ ≤ ‖H 2 b (-T)‖ + ‖H 2 b T‖ + ‖V b‖ := by
+        exact (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) (by simp))
+      have hv := hV b (by rw [abs_of_nonneg (by linarith)]; linarith)
+      have hh1 := hhs b hb (-T) (by rw [abs_neg, abs_of_pos hT])
+      have hh2 := hhs b hb T (abs_of_pos hT)
+      rw [he, norm_mul, hcn]
+      calc
+        _ ≤ (1 / (2 * Real.pi)) * (D + D + 2 * T * y ^ b) := by gcongr; linarith
+        _ = _ := by dsimp [b]; ring
+    have hp : Tendsto (fun n : ℕ => y ^ ((n : ℝ) + 3)) atTop (𝓝 0) := by
+      have he : ∀ n : ℕ, y ^ ((n : ℝ) + 3) = y ^ n * y ^ (3 : ℕ) := by
+        intro n
+        rw [Real.rpow_add hy, Real.rpow_natCast]
+        norm_cast
+      simp_rw [he]
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hy.le hyy).mul_const (y ^ 3)
+    have hh := ((hp.const_mul (2 * T)).add_const (2 * D)).div_const (2 * Real.pi)
+    have hfinal : (0 + 2 * D) / (2 * Real.pi) = y ^ 2 / (Real.pi * T * |Real.log y|) := by
+      dsimp [D]
+      field_simp
+      ring
+    simp only [mul_zero] at hh
+    rw [hfinal] at hh
+    exact ge_of_tendsto' hh hbound
+  · simp only [hyy, ↓reduceIte]
+    have hl : 0 < Real.log y := Real.log_pos hyy
+    have hhs : ∀ a : ℝ, a ≤ 2 → ∀ v : ℝ, |v| = T → ‖H a 2 v‖ ≤ D := by
+      intro a ha v hv
+      simpa [D, abs_of_pos hl] using hhl a ha hyy v hv
+    have hbound : ∀ n : ℕ, ‖perronI y 2 T - 1‖ ≤ (2 * T * y ^ (-((n : ℝ) + 1)) + 2 * D) / (2 * Real.pi) := by
+      intro n
+      let a : ℝ := -((n : ℝ) + 1)
+      have ha : a < 0 := by dsimp [a]; have := Nat.cast_nonneg (α := ℝ) n; linarith
+      have hId := hrectL a ha
+      have hId : c * (H a 2 (-T) - H a 2 T + I * V 2 - I * V a) = 1 := by
+        simpa only [RectangleIntegral', RectangleIntegral, HIntegral, VIntegral,
+          smul_eq_mul, one_div, c, H, V] using hId
+      have he : perronI y 2 T - 1 = c * (I * V a - H a 2 (-T) + H a 2 T) := by
+        rw [hpK]
+        linear_combination hId
+      have hnorm : ‖I * V a - H a 2 (-T) + H a 2 T‖ ≤ ‖V a‖ + ‖H a 2 (-T)‖ + ‖H a 2 T‖ := by
+        exact (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (by simp)) le_rfl)
+      have hv := hV a (by rw [abs_of_neg ha]; dsimp [a]; have := Nat.cast_nonneg (α := ℝ) n; linarith)
+      have hh1 := hhs a (by linarith) (-T) (by rw [abs_neg, abs_of_pos hT])
+      have hh2 := hhs a (by linarith) T (abs_of_pos hT)
+      rw [he, norm_mul, hcn]
+      calc
+        _ ≤ (1 / (2 * Real.pi)) * (2 * T * y ^ a + D + D) := by gcongr; linarith
+        _ = _ := by dsimp [a]; ring
+    have hp : Tendsto (fun n : ℕ => y ^ (-((n : ℝ) + 1))) atTop (𝓝 0) := by
+      have he : ∀ n : ℕ, y ^ (-((n : ℝ) + 1)) = (y⁻¹) ^ n * y⁻¹ := by
+        intro n
+        rw [Real.rpow_neg hy.le, Real.rpow_add hy, Real.rpow_natCast, Real.rpow_one,
+          mul_inv, inv_pow]
+      simp_rw [he]
+      have hiy : y⁻¹ < 1 := (inv_lt_one₀ hy).mpr hyy
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr hy.le) hiy).mul_const y⁻¹
+    have hh := ((hp.const_mul (2 * T)).add_const (2 * D)).div_const (2 * Real.pi)
+    have hfinal : (0 + 2 * D) / (2 * Real.pi) = y ^ 2 / (Real.pi * T * |Real.log y|) := by
+      dsimp [D]
+      field_simp
+      ring
+    simp only [mul_zero] at hh
+    rw [hfinal] at hh
+    exact ge_of_tendsto' hh hbound
+
+private theorem perron_rescale {y c T : ℝ} (hy : 0 < y) (hc : 0 < c) :
+    perronI y c T = perronI (y ^ (c / 2)) 2 (T / (c / 2)) := by
+  let a : ℝ := c / 2
+  let z : ℝ := y ^ a
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hz : 0 < z := Real.rpow_pos_of_pos hy a
+  have hpower (u : ℝ) :
+      (y : ℂ) ^ ((c : ℂ) + ((a * u : ℝ) : ℂ) * I) =
+        (z : ℂ) ^ ((2 : ℂ) + u * I) := by
+    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hy.ne'),
+      Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hz.ne')]
+    rw [← Complex.ofReal_log hy.le, ← Complex.ofReal_log hz.le]
+    dsimp [z]
+    rw [Real.log_rpow hy]
+    push_cast
+    congr 1
+    dsimp [a]
+    push_cast
+    ring
+  have hden (u : ℝ) : (c : ℂ) + ((a * u : ℝ) : ℂ) * I =
+      (a : ℂ) * ((2 : ℂ) + u * I) := by
+    dsimp [a]
+    push_cast
+    ring
+  have hterm (u : ℝ) : (a : ℂ) *
+      ((y : ℂ) ^ ((c : ℂ) + ((a * u : ℝ) : ℂ) * I) /
+        ((c : ℂ) + ((a * u : ℝ) : ℂ) * I)) =
+      (z : ℂ) ^ ((2 : ℂ) + u * I) / ((2 : ℂ) + u * I) := by
+    rw [hpower, hden, ← mul_div_assoc]
+    exact mul_div_mul_left _ _ (Complex.ofReal_ne_zero.mpr ha.ne')
+  let f : ℝ → ℂ := fun t => (y : ℂ) ^ ((c : ℂ) + t * I) / ((c : ℂ) + t * I)
+  have hs := intervalIntegral.smul_integral_comp_mul_left (a := -T / a) (b := T / a) f a
+  have hl : a * (-T / a) = -T := by field_simp
+  have hr : a * (T / a) = T := by field_simp
+  rw [hl, hr] at hs
+  have heq : (∫ u : ℝ in (-T / a)..(T / a),
+      (z : ℂ) ^ ((2 : ℂ) + u * I) / ((2 : ℂ) + u * I)) =
+      ∫ t : ℝ in (-T)..T, f t := by
+    calc
+      _ = ∫ u : ℝ in (-T / a)..(T / a), (a : ℂ) * f (a * u) := by
+        apply intervalIntegral.integral_congr
+        intro u _
+        exact (hterm u).symm
+      _ = (a : ℂ) * ∫ u : ℝ in (-T / a)..(T / a), f (a * u) := by
+        rw [intervalIntegral.integral_const_mul]
+      _ = _ := by rw [← Complex.real_smul]; exact hs
+  unfold perronI
+  change (1 / (2 * Real.pi) : ℂ) * (∫ t in (-T)..T, f t) =
+    (1 / (2 * Real.pi) : ℂ) * ∫ u : ℝ in (-(T / a))..(T / a),
+      (z : ℂ) ^ ((2 : ℂ) + u * I) / ((2 : ℂ) + u * I)
+  have hb : -(T / a) = -T / a := by ring
+  rw [hb, heq]
+
+private theorem perron_remainder_bound {y c T : ℝ} (hy : 0 < y) (hy1 : y ≠ 1) (hc : 0 < c)
+    (hT : 0 < T) :
+    ‖perronI y c T - (if 1 < y then 1 else 0)‖ ≤
+      y ^ c / (Real.pi * T * |Real.log y|) := by
+  have hscale : perronI y c T = perronI (y ^ (c / 2)) 2 (T / (c / 2)) := perron_rescale hy hc
+  let a : ℝ := c / 2
+  let z : ℝ := y ^ a
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hz : 0 < z := Real.rpow_pos_of_pos hy a
+  have hlog : Real.log z = a * Real.log y := Real.log_rpow hy a
+  have hbranch : (1 < z) ↔ (1 < y) := by
+    rw [Real.one_lt_rpow_iff_of_pos hy]
+    simp [ha, ha.not_gt]
+  have hz1 : z ≠ 1 := by
+    intro h
+    have hh := congrArg Real.log h
+    rw [hlog, Real.log_one] at hh
+    exact (mul_ne_zero ha.ne' (Real.log_ne_zero_of_pos_of_ne_one hy hy1)) hh
+  have h := perron_bound_two z hz hz1 (T / a) (div_pos hT ha)
+  rw [hscale]
+  have hpow : z ^ 2 = y ^ c := by
+    dsimp [z]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hy.le]
+    congr 1
+    dsimp [a]
+    ring
+  simp only [hbranch, hpow, hlog, abs_mul, abs_of_pos ha] at h
+  have hden : Real.pi * (T / a) * (a * |Real.log y|) = Real.pi * T * |Real.log y| := by
+    field_simp
+  rw [hden] at h
+  exact h
+
+
+private theorem perron_norm_small {y c T : ℝ} (hy : 0 < y) (hc : 0 < c) (hT : 0 < T)
+    (hsmall : T * |Real.log y| ≤ 1) : ‖perronI y c T‖ ≤ y ^ c := by
+  let f : ℝ → ℂ := fun t => (y : ℂ) ^ ((c : ℂ) + t * I) / ((c : ℂ) + t * I)
+  let A : ℝ → ℝ := fun t => (c * Real.cos (t * Real.log y) + t * Real.sin (t * Real.log y)) / (c ^ 2 + t ^ 2)
+  let B : ℝ → ℝ := fun t => (c * Real.sin (t * Real.log y) - t * Real.cos (t * Real.log y)) / (c ^ 2 + t ^ 2)
+  have hyp : 0 < y ^ c := Real.rpow_pos_of_pos hy c
+  have hden (t : ℝ) : 0 < c ^ 2 + t ^ 2 := by nlinarith [sq_nonneg t]
+  have hpow (t : ℝ) : (y : ℂ) ^ ((c : ℂ) + t * I) =
+      ((y ^ c : ℝ) : ℂ) * ((Real.cos (t * Real.log y) : ℂ) + (Real.sin (t * Real.log y) : ℂ) * I) := by
+    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hy.ne'), ← Complex.ofReal_log hy.le]
+    have he : ((Real.log y : ℝ) : ℂ) * ((c : ℂ) + t * I) =
+        ((Real.log y * c : ℝ) : ℂ) + ((t * Real.log y : ℝ) : ℂ) * I := by push_cast; ring
+    rw [he, Complex.exp_add, Complex.exp_mul_I, ← Complex.ofReal_exp,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.rpow_def_of_pos hy]
+  have hre (t : ℝ) : (f t).re = y ^ c * A t := by
+    dsimp [f, A]
+    rw [hpow]
+    simp only [Complex.div_re, Complex.mul_re, Complex.mul_im, Complex.add_re,
+      Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      Complex.normSq_apply, mul_zero, zero_mul, mul_one, one_mul, add_zero, zero_add,
+      sub_zero, zero_sub, pow_two]
+    ring
+  have him (t : ℝ) : (f t).im = y ^ c * B t := by
+    dsimp [f, B]
+    rw [hpow]
+    simp only [Complex.div_im, Complex.mul_re, Complex.mul_im, Complex.add_re,
+      Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      Complex.normSq_apply, mul_zero, zero_mul, mul_one, one_mul, add_zero, zero_add,
+      sub_zero, zero_sub, pow_two]
+    ring
+  have hodd (t : ℝ) : (f (-t)).im = -(f t).im := by
+    rw [him, him]
+    dsimp [B]
+    simp only [neg_mul, Real.sin_neg, Real.cos_neg, neg_sq]
+    ring
+  have hi0 : (∫ t : ℝ in (-T)..T, (f t).im) = 0 := by
+    have h := intervalIntegral.integral_comp_neg (a := -T) (b := T) (fun t => (f t).im)
+    simp only [hodd, neg_neg, intervalIntegral.integral_neg] at h
+    linarith
+  have hn (t : ℝ) : (c : ℂ) + t * I ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith
+  have hcont : Continuous f := by
+    dsimp [f]
+    apply Continuous.div ?_ (by fun_prop) hn
+    simp_rw [hpow]
+    fun_prop
+  have hint : IntervalIntegrable f MeasureTheory.volume (-T) T :=
+    hcont.intervalIntegrable (-T) T
+  have hJI : (∫ t in (-T)..T, f t).im = 0 := by
+    calc
+      _ = ∫ t : ℝ in (-T)..T, (f t).im := (Complex.imCLM.intervalIntegral_comp_comm hint).symm
+      _ = 0 := hi0
+  have hpoint (t : ℝ) : |(f t).re| ≤ y ^ c * (c / (c ^ 2 + t ^ 2) + |Real.log y|) := by
+    rw [hre, abs_mul, abs_of_pos hyp]
+    apply mul_le_mul_of_nonneg_left _ hyp.le
+    dsimp [A]
+    rw [abs_div, abs_of_pos (hden t), div_le_iff₀ (hden t)]
+    have hcos : |c * Real.cos (t * Real.log y)| ≤ c := by
+      rw [abs_mul, abs_of_pos hc]
+      exact (mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) hc.le).trans_eq (mul_one c)
+    have hsin : |t * Real.sin (t * Real.log y)| ≤ t ^ 2 * |Real.log y| := by
+      rw [abs_mul]
+      have h := mul_le_mul_of_nonneg_left (Real.abs_sin_le_abs (x := t * Real.log y)) (abs_nonneg t)
+      rw [abs_mul] at h
+      nlinarith [sq_abs t]
+    have htri := abs_add_le (c * Real.cos (t * Real.log y)) (t * Real.sin (t * Real.log y))
+    have hcancel : c / (c ^ 2 + t ^ 2) * (c ^ 2 + t ^ 2) = c := div_mul_cancel₀ _ (hden t).ne'
+    nlinarith [mul_nonneg (sq_nonneg c) (abs_nonneg (Real.log y))]
+  have hquot : Continuous (fun t : ℝ => c / (c ^ 2 + t ^ 2)) :=
+    continuous_const.div (by fun_prop) (fun t => (hden t).ne')
+  have hg : Continuous (fun t : ℝ => y ^ c * (c / (c ^ 2 + t ^ 2) + |Real.log y|)) :=
+    continuous_const.mul (hquot.add continuous_const)
+  have hbound : |∫ t in (-T)..T, (f t).re| ≤
+      ∫ t in (-T)..T, y ^ c * (c / (c ^ 2 + t ^ 2) + |Real.log y|) := by
+    calc
+      _ ≤ ∫ t in (-T)..T, |(f t).re| := by
+        simpa only [Real.norm_eq_abs] using
+          intervalIntegral.norm_integral_le_integral_norm (f := fun t => (f t).re) (by linarith : -T ≤ T)
+      _ ≤ _ := intervalIntegral.integral_mono_on (by linarith)
+        ((Complex.continuous_re.comp hcont).abs.intervalIntegrable _ _) (hg.intervalIntegrable _ _)
+        (fun t _ => hpoint t)
+  have heval : (∫ t in (-T)..T, y ^ c * (c / (c ^ 2 + t ^ 2) + |Real.log y|)) =
+      y ^ c * (2 * Real.arctan (T / c) + 2 * T * |Real.log y|) := by
+    rw [intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_add (hquot.intervalIntegrable _ _) intervalIntegrable_const,
+      integral_div_sq_add_sq]
+    simp only [neg_div, Real.arctan_neg, intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [heval] at hbound
+  have hR : |∫ t in (-T)..T, (f t).re| ≤ y ^ c * (Real.pi + 2) := by
+    refine hbound.trans (mul_le_mul_of_nonneg_left ?_ hyp.le)
+    linarith [Real.arctan_lt_pi_div_two (T / c)]
+  have hJ : (∫ t in (-T)..T, f t) = ((∫ t in (-T)..T, (f t).re : ℝ) : ℂ) := by
+    apply Complex.ext
+    · exact (Complex.reCLM.intervalIntegral_comp_comm hint).symm
+    · simpa only [Complex.ofReal_im] using hJI
+  have hfac : (1 / (2 * Real.pi) : ℂ) = ((1 / (2 * Real.pi) : ℝ) : ℂ) := by push_cast; rfl
+  unfold perronI
+  change ‖(1 / (2 * Real.pi) : ℂ) * ∫ t in (-T)..T, f t‖ ≤ _
+  rw [hJ, hfac, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul,
+    abs_of_pos (show 0 < (1 / (2 * Real.pi) : ℝ) by positivity)]
+  rw [one_div, ← div_eq_inv_mul, div_le_iff₀ (by positivity)]
+  exact hR.trans (mul_le_mul_of_nonneg_left (by linarith [Real.pi_gt_three]) hyp.le)
+
+private theorem perron_gt_one_small {y c T : ℝ} (hy : 1 < y) (hc : 0 < c) (hT : 0 < T)
+    (hsmall : T * Real.log y ≤ 1) : ‖perronI y c T - 1‖ ≤ y ^ c := by
+  have hy0 : 0 < y := by linarith
+  let f : ℝ → ℂ := fun t => (y : ℂ) ^ ((c : ℂ) + t * I) / ((c : ℂ) + t * I)
+  let A : ℝ → ℝ := fun t => (c * Real.cos (t * Real.log y) + t * Real.sin (t * Real.log y)) / (c ^ 2 + t ^ 2)
+  let B : ℝ → ℝ := fun t => (c * Real.sin (t * Real.log y) - t * Real.cos (t * Real.log y)) / (c ^ 2 + t ^ 2)
+  have hyp : 0 < y ^ c := Real.rpow_pos_of_pos hy0 c
+  have hden (t : ℝ) : 0 < c ^ 2 + t ^ 2 := by nlinarith [sq_nonneg t]
+  have hpow (t : ℝ) : (y : ℂ) ^ ((c : ℂ) + t * I) =
+      ((y ^ c : ℝ) : ℂ) * ((Real.cos (t * Real.log y) : ℂ) + (Real.sin (t * Real.log y) : ℂ) * I) := by
+    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hy0.ne'), ← Complex.ofReal_log hy0.le]
+    have he : ((Real.log y : ℝ) : ℂ) * ((c : ℂ) + t * I) =
+        ((Real.log y * c : ℝ) : ℂ) + ((t * Real.log y : ℝ) : ℂ) * I := by push_cast; ring
+    rw [he, Complex.exp_add, Complex.exp_mul_I, ← Complex.ofReal_exp,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.rpow_def_of_pos hy0]
+  have hre (t : ℝ) : (f t).re = y ^ c * A t := by
+    dsimp [f, A]
+    rw [hpow]
+    simp only [Complex.div_re, Complex.mul_re, Complex.mul_im, Complex.add_re,
+      Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      Complex.normSq_apply, mul_zero, zero_mul, mul_one, one_mul, add_zero, zero_add,
+      sub_zero, zero_sub, pow_two]
+    ring
+  have him (t : ℝ) : (f t).im = y ^ c * B t := by
+    dsimp [f, B]
+    rw [hpow]
+    simp only [Complex.div_im, Complex.mul_re, Complex.mul_im, Complex.add_re,
+      Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      Complex.normSq_apply, mul_zero, zero_mul, mul_one, one_mul, add_zero, zero_add,
+      sub_zero, zero_sub, pow_two]
+    ring
+  have hodd (t : ℝ) : (f (-t)).im = -(f t).im := by
+    rw [him, him]
+    dsimp [B]
+    simp only [neg_mul, Real.sin_neg, Real.cos_neg, neg_sq]
+    ring
+  have hi0 : (∫ t : ℝ in (-T)..T, (f t).im) = 0 := by
+    have h := intervalIntegral.integral_comp_neg (a := -T) (b := T) (fun t => (f t).im)
+    simp only [hodd, neg_neg, intervalIntegral.integral_neg] at h
+    linarith
+  have hn (t : ℝ) : (c : ℂ) + t * I ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith
+  have hcont : Continuous f := by
+    dsimp [f]
+    apply Continuous.div ?_ (by fun_prop) hn
+    simp_rw [hpow]
+    fun_prop
+  have hint : IntervalIntegrable f MeasureTheory.volume (-T) T :=
+    hcont.intervalIntegrable (-T) T
+  have hJI : (∫ t in (-T)..T, f t).im = 0 := by
+    calc
+      _ = ∫ t : ℝ in (-T)..T, (f t).im := (Complex.imCLM.intervalIntegral_comp_comm hint).symm
+      _ = 0 := hi0
+  have hlog : 0 < Real.log y := Real.log_pos hy
+  have hnonneg : 0 ≤ ∫ t in (-T)..T, (f t).re := by
+    apply intervalIntegral.integral_nonneg (by linarith)
+    intro t ht
+    have hat : |t| ≤ T := abs_le.mpr ht
+    have hphase : |t * Real.log y| ≤ 1 := by
+      rw [abs_mul, abs_of_pos hlog]
+      exact (mul_le_mul_of_nonneg_right hat hlog.le).trans hsmall
+    have hcos : 0 ≤ Real.cos (t * Real.log y) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith [(abs_le.mp hphase).1, Real.pi_gt_three],
+        by linarith [(abs_le.mp hphase).2, Real.pi_gt_three]⟩
+    have hsin : 0 ≤ t * Real.sin (t * Real.log y) := by
+      rcases le_or_gt 0 t with ht0 | ht0
+      · exact mul_nonneg ht0 (Real.sin_nonneg_of_nonneg_of_le_pi
+          (mul_nonneg ht0 hlog.le) (by linarith [(abs_le.mp hphase).2, Real.pi_gt_three]))
+      · exact mul_nonneg_of_nonpos_of_nonpos ht0.le
+          (Real.sin_nonpos_of_nonpos_of_neg_pi_le
+            (mul_nonpos_of_nonpos_of_nonneg ht0.le hlog.le)
+            (by linarith [(abs_le.mp hphase).1, Real.pi_gt_three]))
+    rw [hre]
+    apply mul_nonneg hyp.le
+    dsimp [A]
+    exact div_nonneg (add_nonneg (mul_nonneg hc.le hcos) hsin) (hden t).le
+  have hJ : (∫ t in (-T)..T, f t) = ((∫ t in (-T)..T, (f t).re : ℝ) : ℂ) := by
+    apply Complex.ext
+    · exact (Complex.reCLM.intervalIntegral_comp_comm hint).symm
+    · simpa only [Complex.ofReal_im] using hJI
+  have hfac : (1 / (2 * Real.pi) : ℂ) = ((1 / (2 * Real.pi) : ℝ) : ℂ) := by push_cast; rfl
+  have hval : perronI y c T = (((1 / (2 * Real.pi)) * ∫ t in (-T)..T, (f t).re : ℝ) : ℂ) := by
+    unfold perronI
+    change (1 / (2 * Real.pi) : ℂ) * (∫ t in (-T)..T, f t) = _
+    rw [hJ, hfac, Complex.ofReal_mul]
+  let R : ℝ := (1 / (2 * Real.pi)) * ∫ t in (-T)..T, (f t).re
+  have hR0 : 0 ≤ R := mul_nonneg (by positivity) hnonneg
+  have hnorm := perron_norm_small hy0 hc hT (by simpa only [abs_of_pos hlog] using hsmall)
+  have hR : R ≤ y ^ c := by
+    rw [hval, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hR0] at hnorm
+    exact hnorm
+  have hy1 : 1 ≤ y ^ c := Real.one_le_rpow hy.le hc.le
+  have hdiff : perronI y c T - 1 = ((R - 1 : ℝ) : ℂ) := by
+    rw [hval]
+    dsimp [R]
+    push_cast
+    rfl
+  rw [hdiff, Complex.norm_real, Real.norm_eq_abs, abs_le]
+  constructor <;> linarith
 
 /-- Davenport chapter 17, page 105, as in [29] Titchmarsh Lemma 3.19: the truncated Perron
 integral `perronI w c T = (1/2π) ∫_{-T}^{T} w^(c+it)/(c+it) dt` differs from the step
@@ -1280,6 +1820,42 @@ theorem leaf_mellin_mean_value :
   refine ⟨18 * Real.pi, by positivity, ?_⟩
   intro Y hY T hT g hg
   exact plancherel_window_y g hg hT hY
+
+/-- Page 3, the definition of Q: `Q ≤ Y^(1/16)` when `Y ≥ 1`. -/
+theorem sieveQ_le_sixteenth {ε x : ℝ} (hY : 1 ≤ x ^ (11 / 20 + ε)) :
+    (sieveQ ε x : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ) := by
+  have hY0 : 0 ≤ x ^ (11 / 20 + ε) := by linarith
+  unfold sieveQ
+  calc
+    _ ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 :=
+      Nat.floor_le (by positivity)
+    _ ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) :=
+      div_le_self (by positivity) (by norm_num)
+    _ = (x ^ (11 / 20 + ε)) ^ ((1 / 16 : ℝ) - 1 / 10 ^ 5) := by
+      rw [← Real.rpow_mul hY0]
+      congr 1
+      norm_num
+    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
+
+/-- For `Y ≥ 6^16`, `6 Y^(1/8) ≤ Y`. -/
+theorem six_mul_eighth_le {Y : ℝ} (hY : (6 : ℝ) ^ 16 ≤ Y) :
+    6 * Y ^ (1 / 8 : ℝ) ≤ Y := by
+  have hY0 : 0 ≤ Y := le_trans (by positivity) hY
+  have hY1 : 1 ≤ Y := le_trans (by norm_num) hY
+  have e : (1 / 16 : ℝ) = ((16 : ℕ) : ℝ)⁻¹ := by norm_num
+  have h1 : (6 : ℝ) ≤ Y ^ (1 / 16 : ℝ) := by
+    have := Real.rpow_le_rpow (by positivity) hY (by norm_num : (0:ℝ) ≤ 1 / 16)
+    rw [e, Real.pow_rpow_inv_natCast (by norm_num) (by norm_num)] at this
+    rw [e]; exact this
+  have h2 : Y ^ (1 / 16 : ℝ) ≤ Y ^ (7 / 8 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)
+  have h3 : Y = Y ^ (7 / 8 : ℝ) * Y ^ (1 / 8 : ℝ) := by
+    rw [← Real.rpow_add (by linarith)]; norm_num
+  have h4 : 0 ≤ Y ^ (1 / 8 : ℝ) := Real.rpow_nonneg hY0 _
+  calc 6 * Y ^ (1 / 8 : ℝ) ≤ Y ^ (7 / 8 : ℝ) * Y ^ (1 / 8 : ℝ) :=
+        mul_le_mul_of_nonneg_right (h1.trans h2) h4
+    _ = Y := h3.symm
+
 
 /-- Page 44, proof of Lemma 29, the step "the left hand side of (5.3) is
 `≪ Y^2 ∫_{-Y}^{Y} |G(1/2+it, χ)|^2 / (T2^2 + t^2) dt`, where we used
