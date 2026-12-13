@@ -229,6 +229,1106 @@ theorem card_le (P X : ℝ) (hX : 0 ≤ X) : ((Ioc ⌊P⌋₊ ⌊X⌋₊).card :
   exact le_trans (by exact_mod_cast Nat.sub_le _ _) (Nat.floor_le hX)
 
 
+/-! ### Transplanted block from the PrimeProduct*731 modules (same namespace, verbatim
+bodies with the local `def`s beta-reduced textually, since no new `def` is allowed; the
+modules cycle on this file, so the one-import exception does not apply). -/
+
+namespace PrimeProduct731
+
+open Finset DirichletCharacter
+open LeanLab.ExceptionalSet.U1539 (eC)
+open Lemma2MVSplit (ramanujan rem66_cchi mv_lemma54_case1)
+open Lemma3MV617Integral
+  (excWeight crossWeight ramanujanInd tauInd crossWeight_of_tau tauInd_of_not_dvd)
+
+open Classical in
+private theorem ramanujanInd_eq_cchi {r q : ℕ} (χ : DirichletCharacter ℂ r)
+    (hrq : r ∣ q) (m : ℕ) :
+    ramanujanInd χ q m = rem66_cchi (changeLevel hrq χ) (-(m : ℤ)) := by
+  rw [ramanujanInd, dif_pos hrq, rem66_cchi]
+  apply sum_congr rfl
+  intro k _
+  congr 2
+  push_cast
+  ring
+
+open Classical in
+/-- P0015 page 355 display 2.1 and page 358 display 5.2. The signed
+Ramanujan sum at a natural frequency agrees with the existing one. -/
+theorem ramanujan_neg_nat731 (q m : ℕ) (hq : 0 < q) :
+    ramanujan q (-(m : ℤ)) = LeanLab.Perelli1996.Ramanujan103.ramanujanSum q m := by
+  have h (n : ℤ) : ramanujan q n = LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt q n := by
+    unfold ramanujan LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt
+    apply sum_congr rfl
+    intro a _
+    unfold eC LeanLab.Perelli1996.Kernel.e
+    congr 1
+    push_cast
+    ring
+  rw [h, LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt_eq_natAbs q _ hq]
+  simp
+
+open Classical in
+/-- P0015 page 365 display 6.19. The squared exceptional Gauss
+factor and the Ramanujan bound give the majorant for one coefficient. -/
+theorem excWeight_norm_le731 {r : ℕ} [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) {q : ℕ} (hq : 0 < q) (hrq : r ∣ q) (m : ℕ) :
+    ‖excWeight χ q m‖ ≤
+      (r : ℝ) / ((q.totient : ℝ) * ((q / Int.gcd (m : ℤ) q).totient : ℝ)) := by
+  letI : NeZero q := ⟨hq.ne'⟩
+  have htau : ‖tauInd χ q‖ ^ 2 ≤ (r : ℝ) := by
+    simpa only [tauInd, dif_pos (show r ∣ q ∧ q ≠ 0 from ⟨hrq, hq.ne'⟩)] using
+      LeanLab.ExceptionalSet.Lu2010GaussBound.induced_gauss_norm_sq_le χ hχ hrq
+  have hφ : 0 < (q.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hq
+  have hg : Int.gcd (m : ℤ) q = Nat.gcd q m := by simp [Int.gcd, Nat.gcd_comm]
+  rw [excWeight, norm_mul, norm_div, norm_pow, norm_pow, Complex.norm_natCast, ramanujan_neg_nat731 q m hq, hg]
+  calc
+    _ ≤ (r : ℝ) / (q.totient : ℝ) ^ 2 *
+          ((q.totient : ℝ) / ((q / Nat.gcd q m).totient : ℝ)) := by
+        gcongr
+        exact LeanLab.Perelli1996.Ramanujan400.norm_ramanujanSum_le q m hq
+    _ = _ := by
+      have hqg : 0 < q / Nat.gcd q m := Nat.div_pos
+        (Nat.le_of_dvd hq (Nat.gcd_dvd_left _ _)) (Nat.gcd_pos_of_pos_left _ hq)
+      have hφ' : 0 < ((q / Nat.gcd q m).totient : ℝ) := by
+        exact_mod_cast Nat.totient_pos.mpr hqg
+      field_simp
+
+open Classical in
+/-- P0015 page 359 Lemma 5.4 and page 365 display 6.20. An individual mixed
+coefficient vanishes when the frequency and primitive conductor share a
+prime factor. For a squarefree modulus the prime is missing from the
+quotient in Lemma 5.4. The Möbius factor handles the other moduli. -/
+theorem crossWeight_eq_zero731 {r : ℕ} [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (m : ℕ) (hg : 1 < Int.gcd (m : ℤ) r) (q : ℕ) :
+    crossWeight χ q m = 0 := by
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · exact crossWeight_of_tau χ m (Lemma3MV617Integral.tauInd_zero χ)
+  by_cases hrq : r ∣ q
+  · by_cases hsq : Squarefree q
+    · letI : NeZero q := ⟨hq.ne'⟩
+      have hgr : 1 < Nat.gcd m r := by simpa [Int.gcd] using hg
+      obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd hgr.ne'
+      have hpm := hpg.trans (Nat.gcd_dvd_left m r)
+      have hpr := hpg.trans (Nat.gcd_dvd_right m r)
+      have hpgq : p ∣ Nat.gcd q m := Nat.dvd_gcd (hpr.trans hrq) hpm
+      have hnd : ¬ r ∣ q / Nat.gcd q m := by
+        intro h
+        have hpair := Nat.mul_dvd_mul hpgq (hpr.trans h)
+        rw [Nat.mul_div_cancel' (Nat.gcd_dvd_left q m)] at hpair
+        exact Nat.squarefree_iff_prime_squarefree.mp hsq p hp hpair
+      have hcond : (changeLevel hrq χ).conductor = r := by
+        rw [conductor_changeLevel]
+        exact hχ
+      have hz := mv_lemma54_case1 q (changeLevel hrq χ) hq (-(m : ℤ))
+        (by simpa only [hcond, Int.natAbs_neg, Int.natAbs_natCast] using hnd)
+      simp [crossWeight, ramanujanInd_eq_cchi χ hrq m, hz]
+    · simp [crossWeight, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsq]
+  · exact crossWeight_of_tau χ m (tauInd_of_not_dvd χ hrq)
+
+end PrimeProduct731
+
+namespace PrimeProduct731
+
+open Finset DirichletCharacter
+open Lemma2MVSplit (rem66_cchi rem66_group_sum)
+
+open Classical in
+/-- P0015 pages 360 and 362, Lemma 5.5 and display 6.8.
+Grouping the two induced characters by their primitive conductors bounds
+the absolute character kernel with two arbitrary nonnegative weights. -/
+theorem weighted_character_group_bound731 (h : type_of% @Lemma2MVSplit.rem66_lemma55) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (N n : ℕ), 1 ≤ n →
+      ∀ (Wf Vf : (r : ℕ) → DirichletCharacter ℂ r → ℝ),
+        (∀ r ψ, 0 ≤ Wf r ψ) → (∀ r ψ, 0 ≤ Vf r ψ) →
+        (∑ q ∈ Icc 1 N, ∑ ξ : DirichletCharacter ℂ q, ∑ ξ' : DirichletCharacter ℂ q,
+          (‖rem66_cchi (ξ * ξ') (-(n : ℤ)) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ξ'⁻¹ 1‖ /
+            (q.totient : ℝ) ^ 2) * Wf ξ.conductor ξ.primitiveCharacter *
+            Vf ξ'.conductor ξ'.primitiveCharacter) ≤
+          C * ((n : ℝ) / (n.totient : ℝ)) *
+            ((∑ r ∈ Icc 1 N, ∑ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive}, Wf r ψ.1) *
+            (∑ r ∈ Icc 1 N, ∑ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive}, Vf r ψ.1)) := by
+  obtain ⟨C, hC, h55⟩ := h
+  refine ⟨C, hC, fun N n hn Wf Vf hWf hVf => ?_⟩
+  set ρ := (n : ℝ) / (n.totient : ℝ)
+  set G : (q : ℕ) → DirichletCharacter ℂ q → DirichletCharacter ℂ q → ℝ := fun q ξ ξ' =>
+    ‖rem66_cchi (ξ * ξ') (-(n : ℤ)) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ξ'⁻¹ 1‖ /
+      (q.totient : ℝ) ^ 2 with hG
+  set E : ℕ → ℕ → ℕ → ℝ := fun q r₁ r₂ => if h : r₁ ∣ q ∧ r₂ ∣ q then
+      ∑ ψ₁ : {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive},
+        ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+          G q (changeLevel h.1 ψ₁.1) (changeLevel h.2 ψ₂.1) * Wf r₁ ψ₁.1 * Vf r₂ ψ₂.1
+      else 0 with hE
+  have step1 : ∀ q ∈ Icc 1 N, (∑ ξ : DirichletCharacter ℂ q, ∑ ξ' : DirichletCharacter ℂ q,
+      G q ξ ξ' * Wf ξ.conductor ξ.primitiveCharacter * Vf ξ'.conductor ξ'.primitiveCharacter) = ∑ r₁ ∈ Icc 1 N, ∑ r₂ ∈ Icc 1 N, E q r₁ r₂ := by
+    intro q hq
+    have hq1 : 1 ≤ q := (mem_Icc.mp hq).1
+    have hqN : q ≤ N := (mem_Icc.mp hq).2
+    simp_rw [rem66_group_sum hq1 N hqN _ Vf]
+    rw [sum_comm]
+    have e2 : ∀ r₂ ∈ Icc 1 N, (∑ χ : DirichletCharacter ℂ q, if h : r₂ ∣ q then
+        ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+          G q χ (changeLevel h ψ₂.1) * Wf χ.conductor χ.primitiveCharacter * Vf r₂ ψ₂.1
+        else 0) = ∑ r₁ ∈ Icc 1 N, E q r₁ r₂ := by
+      intro r₂ _
+      by_cases h2 : r₂ ∣ q
+      · simp only [dif_pos h2]
+        have e3 : ∀ χ : DirichletCharacter ℂ q, ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+            G q χ (changeLevel h2 ψ₂.1) * Wf χ.conductor χ.primitiveCharacter * Vf r₂ ψ₂.1 =
+            (∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+              G q χ (changeLevel h2 ψ₂.1) * Vf r₂ ψ₂.1) * Wf χ.conductor χ.primitiveCharacter := by
+          intro χ; rw [sum_mul]; refine sum_congr rfl (fun ψ₂ _ => by ring)
+        simp_rw [e3]
+        rw [rem66_group_sum hq1 N hqN _ Wf]
+        refine sum_congr rfl (fun r₁ _ => ?_)
+        by_cases h1 : r₁ ∣ q
+        · simp only [hE, dif_pos h1, dif_pos (And.intro h1 h2), sum_mul]
+          refine sum_congr rfl (fun ψ₁ _ => sum_congr rfl (fun ψ₂ _ => ?_))
+          ring
+        · simp only [hE, dif_neg h1]
+          rw [dif_neg (fun h => h1 h.1)]
+      · simp only [dif_neg h2, sum_const_zero]
+        refine (sum_eq_zero (fun r₁ _ => ?_)).symm
+        simp only [hE]; rw [dif_neg (fun h => h2 h.2)]
+    rw [sum_congr rfl e2, sum_comm]
+  rw [sum_congr rfl step1, sum_comm]
+  rw [sum_congr rfl (fun r₁ _ => sum_comm)]
+  -- now Σ_{r₁} Σ_{r₂} Σ_q E q r₁ r₂
+  set w : ℕ → ℝ := fun r => ∑ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive}, Wf r ψ.1
+    with hw
+  set v : ℕ → ℝ := fun r => ∑ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive}, Vf r ψ.1
+    with hv
+  have hbound : ∀ r₁ ∈ Icc 1 N, ∀ r₂ ∈ Icc 1 N, ∑ q ∈ Icc 1 N, E q r₁ r₂ ≤ C * ρ * (w r₁ * v r₂) := by
+    intro r₁ _ r₂ _
+    set K : ℕ → {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive} →
+        {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive} → ℝ := fun q ψ₁ ψ₂ =>
+      if h : r₁ ∣ q ∧ r₂ ∣ q then G q (changeLevel h.1 ψ₁.1) (changeLevel h.2 ψ₂.1) else 0
+      with hK
+    have eq1 : ∑ q ∈ Icc 1 N, E q r₁ r₂ =
+        ∑ ψ₁ : {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive},
+          ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+            (∑ q ∈ Icc 1 N, K q ψ₁ ψ₂) * (Wf r₁ ψ₁.1 * Vf r₂ ψ₂.1) := by
+      calc ∑ q ∈ Icc 1 N, E q r₁ r₂
+          = ∑ q ∈ Icc 1 N, ∑ ψ₁ : {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive},
+              ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+                K q ψ₁ ψ₂ * (Wf r₁ ψ₁.1 * Vf r₂ ψ₂.1) := by
+            refine sum_congr rfl (fun q _ => ?_)
+            by_cases h : r₁ ∣ q ∧ r₂ ∣ q
+            · simp only [hE, hK, dif_pos h]
+              refine sum_congr rfl (fun ψ₁ _ => sum_congr rfl (fun ψ₂ _ => by ring))
+            · simp only [hE, hK, dif_neg h, zero_mul, sum_const_zero]
+        _ = ∑ ψ₁ : {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive}, ∑ q ∈ Icc 1 N,
+              ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+                K q ψ₁ ψ₂ * (Wf r₁ ψ₁.1 * Vf r₂ ψ₂.1) := sum_comm
+        _ = ∑ ψ₁ : {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive},
+              ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive}, ∑ q ∈ Icc 1 N,
+                K q ψ₁ ψ₂ * (Wf r₁ ψ₁.1 * Vf r₂ ψ₂.1) :=
+            sum_congr rfl (fun ψ₁ _ => sum_comm)
+        _ = _ := by simp only [sum_mul]
+    rw [eq1]
+    have hw1 : w r₁ * v r₂ = ∑ ψ₁ : {ψ : DirichletCharacter ℂ r₁ // ψ.IsPrimitive},
+        ∑ ψ₂ : {ψ : DirichletCharacter ℂ r₂ // ψ.IsPrimitive},
+          Wf r₁ ψ₁.1 * Vf r₂ ψ₂.1 := by
+      simp only [hw, hv]; rw [sum_mul_sum]
+    rw [hw1, mul_sum]
+    refine sum_le_sum (fun ψ₁ _ => ?_)
+    rw [mul_sum]
+    refine sum_le_sum (fun ψ₂ _ => ?_)
+    refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (hWf _ _) (hVf _ _))
+    have h1 := h55 r₁ r₂ ψ₁.1 ψ₂.1 ψ₁.2 ψ₂.2 (-(n : ℤ)) (by omega) N
+    have hnat : (-(n : ℤ)).natAbs = n := by simp
+    rw [hnat] at h1
+    exact h1
+  calc ∑ r₁ ∈ Icc 1 N, ∑ r₂ ∈ Icc 1 N, ∑ q ∈ Icc 1 N, E q r₁ r₂
+      ≤ ∑ r₁ ∈ Icc 1 N, ∑ r₂ ∈ Icc 1 N, C * ρ * (w r₁ * v r₂) :=
+        sum_le_sum (fun r₁ h1 => sum_le_sum (fun r₂ h2 => hbound r₁ h1 r₂ h2))
+    _ = C * ρ * ((∑ r ∈ Icc 1 N, w r) * (∑ r ∈ Icc 1 N, v r)) := by
+        rw [sum_mul_sum, mul_sum]
+        refine sum_congr rfl (fun r₁ _ => ?_)
+        rw [mul_sum]
+
+end PrimeProduct731
+
+namespace PrimeProduct731
+
+open Finset MeasureTheory DirichletCharacter
+open LeanLab.ExceptionalSet.U1539 (Sp eC)
+open Lemma2MVSplit (rem66_cchi rem66_continuous_eC rem66_eC_split rem66_coprime_sum rem66_cs_complex)
+
+open Classical in
+/-- P0015 page 362 display 6.4. Integrating the product of two Gauss
+transforms and summing reduced residues gives the bilinear character kernel. -/
+theorem character_arc_integral731 (q n : ℕ) (t : ℝ)
+    (f g : DirichletCharacter ℂ q → ℝ → ℂ)
+    (hf : ∀ ξ, Continuous (f ξ)) (hg : ∀ ξ, Continuous (g ξ)) :
+    (∑ a ∈ (range q).filter (fun a => a.Coprime q), ∫ η in (-t)..t,
+      (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) * (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (g) ξ (η)) *
+        eC (-(((a : ℝ) / q + η) * n))) =
+      ∑ ξ : DirichletCharacter ℂ q, ∑ ψ : DirichletCharacter ℂ q,
+        (rem66_cchi (ξ * ψ) (-(n : ℤ)) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ψ⁻¹ 1 /
+          (q.totient : ℂ) ^ 2) * (∫ η in (-t)..t, f ξ η * g ψ η * eC (-(η * n))) := by
+  let A := (range q).filter (fun a => a.Coprime q)
+  let E (a : ℕ) := eC ((a : ℝ) * ((-(n : ℤ) : ℤ) : ℝ) / q)
+  let G (a : ℕ) (ξ ψ : DirichletCharacter ℂ q) :=
+    ((ξ * ψ) (a : ZMod q) * E a) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ψ⁻¹ 1 /
+      (q.totient : ℂ) ^ 2
+  have hpt (a : ℕ) (η : ℝ) :
+      (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) * (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (g) ξ (η)) * eC (-(((a : ℝ) / q + η) * n)) =
+        ∑ ξ : DirichletCharacter ℂ q, ∑ ψ : DirichletCharacter ℂ q,
+          G a ξ ψ * (f ξ η * g ψ η * eC (-(η * n))) := by
+    rw [rem66_eC_split]
+    have h (u v : ℂ) : ((1 / (q.totient : ℂ)) * u) * ((1 / (q.totient : ℂ)) * v) =
+        (1 / (q.totient : ℂ)) ^ 2 * (u * v) := by ring
+    rw [h, sum_mul_sum, mul_sum, sum_mul]
+    refine sum_congr rfl (fun ξ _ => ?_)
+    rw [mul_sum, sum_mul]
+    refine sum_congr rfl (fun ψ _ => ?_)
+    simp only [G, E, MulChar.mul_apply]
+    ring
+  have he := rem66_continuous_eC
+  have hint (u : ℝ → ℂ) (hu : Continuous u) : IntervalIntegrable u volume (-t) t :=
+    hu.intervalIntegrable _ _
+  have hI (a : ℕ) : (∫ η in (-t)..t, (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) * (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (g) ξ (η)) *
+        eC (-(((a : ℝ) / q + η) * n))) =
+      ∑ ξ : DirichletCharacter ℂ q, ∑ ψ : DirichletCharacter ℂ q,
+        G a ξ ψ * (∫ η in (-t)..t, f ξ η * g ψ η * eC (-(η * n))) := by
+    simp_rw [hpt]
+    rw [intervalIntegral.integral_finsetSum (fun ξ _ => hint _ (by fun_prop))]
+    refine sum_congr rfl (fun ξ _ => ?_)
+    rw [intervalIntegral.integral_finsetSum (fun ψ _ => hint _ (by fun_prop))]
+    simp_rw [intervalIntegral.integral_const_mul]
+  change (∑ a ∈ A, _) = _
+  simp_rw [hI]
+  rw [sum_comm]
+  refine sum_congr rfl (fun ξ _ => ?_)
+  rw [sum_comm]
+  refine sum_congr rfl (fun ψ _ => ?_)
+  rw [← sum_mul]
+  congr 1
+  simp only [G, div_eq_mul_inv, ← sum_mul]
+  rw [show (∑ a ∈ A, (ξ * ψ) (a : ZMod q) * E a) = rem66_cchi (ξ * ψ) (-(n : ℤ)) from
+    rem66_coprime_sum (ξ * ψ) (-(n : ℤ))]
+
+open Classical in
+/-- P0015 page 362 display 6.6. Apply Cauchy Schwarz to each entry of
+the bilinear character integral. -/
+theorem norm_character_arc_integral731 (q n : ℕ) {t : ℝ} (ht : 0 ≤ t)
+    (f g : DirichletCharacter ℂ q → ℝ → ℂ)
+    (hf : ∀ ξ, Continuous (f ξ)) (hg : ∀ ξ, Continuous (g ξ))
+    (F G : DirichletCharacter ℂ q → ℝ)
+    (hF : ∀ ξ, Real.sqrt (∫ η in (-t)..t, ‖f ξ η‖ ^ 2) ≤ F ξ)
+    (hG : ∀ ξ, Real.sqrt (∫ η in (-t)..t, ‖g ξ η‖ ^ 2) ≤ G ξ) :
+    ‖∑ a ∈ (range q).filter (fun a => a.Coprime q), ∫ η in (-t)..t,
+      (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) * (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (g) ξ (η)) * eC (-(((a : ℝ) / q + η) * n))‖ ≤
+      ∑ ξ : DirichletCharacter ℂ q, ∑ ψ : DirichletCharacter ℂ q,
+        (‖rem66_cchi (ξ * ψ) (-(n : ℤ)) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ψ⁻¹ 1‖ /
+            (q.totient : ℝ) ^ 2) * F ξ * G ψ := by
+  rw [character_arc_integral731 q n t f g hf hg]
+  refine (norm_sum_le _ _).trans (sum_le_sum (fun ξ _ => ?_))
+  refine (norm_sum_le _ _).trans (sum_le_sum (fun ψ _ => ?_))
+  rw [norm_mul, norm_div, norm_pow, Complex.norm_natCast]
+  have h := rem66_cs_complex (-t) t (by linarith) (f ξ) (g ψ) (hf ξ) (hg ψ) n
+  have hK : 0 ≤ ‖rem66_cchi (ξ * ψ) (-(n : ℤ)) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ψ⁻¹ 1‖ /
+      (q.totient : ℝ) ^ 2 := by positivity
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left (h.trans (mul_le_mul (hF ξ) (hG ψ)
+    (Real.sqrt_nonneg _) ((Real.sqrt_nonneg _).trans (hF ξ)))) hK
+
+open Lemma2MVSplit (rem66_eC_add rem66_eC_conj rem66_eC_int)
+open Lemma3MVSplit (Ttilde)
+
+open Classical in
+/-- P0015 page 363 display 6.7 tilde. Orthogonality bounds the
+exceptional model energy on an arc of radius at most one half by X. -/
+theorem norm_Ttilde_L2_arc731 (β P X : ℝ) (hβ : β ≤ 1) (hX : 0 ≤ X)
+    {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
+    (∫ η in (-t)..t, ‖Ttilde β P X η‖ ^ 2) ≤ X := by
+  let S := Ioc ⌊P⌋₊ ⌊X⌋₊
+  let a (k : ℕ) : ℂ := -(((k : ℝ) ^ (β - 1) : ℝ) : ℂ)
+  let f (η : ℝ) := ∑ k ∈ S, a k * eC (η * k)
+  have hf (η : ℝ) : Ttilde β P X η = f η := Lemma3MV617Integral.Ttilde_eq β P X η
+  have hcont : Continuous f := by
+    have he := rem66_continuous_eC
+    dsimp [f]
+    fun_prop
+  have hper : Function.Periodic (fun η => ‖f η‖ ^ 2) 1 := by
+    intro η
+    have h (k : ℕ) : eC ((η + 1) * k) = eC (η * k) := by
+      rw [add_mul, one_mul, rem66_eC_add]
+      rw [show eC (k : ℝ) = 1 from by exact_mod_cast rem66_eC_int (k : ℤ), mul_one]
+    simp only [f, h]
+  have heq (η : ℝ) : ((‖f η‖ ^ 2 : ℝ) : ℂ) =
+      ∑ j ∈ S, ∑ k ∈ S, a j * starRingEnd ℂ (a k) * eC (η * (((j : ℤ) - k : ℤ) : ℝ)) := by
+    rw [Complex.ofReal_pow, ← Complex.mul_conj']
+    simp only [f, map_sum, sum_mul_sum]
+    refine sum_congr rfl (fun j _ => sum_congr rfl (fun k _ => ?_))
+    rw [map_mul, rem66_eC_conj]
+    have he : eC (η * j) * eC (-(η * k)) = eC (η * (((j : ℤ) - k : ℤ) : ℝ)) := by
+      rw [← rem66_eC_add]
+      congr 1
+      push_cast
+      ring
+    rw [← he]
+    ring
+  have hfull : (∫ η in (0 : ℝ)..1, ‖f η‖ ^ 2) = ∑ k ∈ S, ‖a k‖ ^ 2 := by
+    have hcast : ((∫ η in (0 : ℝ)..1, ‖f η‖ ^ 2 : ℝ) : ℂ) =
+        ∑ k ∈ S, ((‖a k‖ ^ 2 : ℝ) : ℂ) := by
+      rw [← intervalIntegral.integral_ofReal]
+      simp_rw [heq]
+      have he := rem66_continuous_eC
+      have hi (u : ℝ → ℂ) (hu : Continuous u) : IntervalIntegrable u volume 0 1 :=
+        hu.intervalIntegrable _ _
+      rw [intervalIntegral.integral_finsetSum (fun j _ => hi _ (by fun_prop))]
+      refine sum_congr rfl (fun j hj => ?_)
+      rw [intervalIntegral.integral_finsetSum (fun k _ => hi _ (by fun_prop))]
+      simp_rw [intervalIntegral.integral_const_mul, Lemma3MV617Integral.int01_eC]
+      have hdiag (k : ℕ) : ((j : ℤ) - k : ℤ) = 0 ↔ j = k := by omega
+      simp only [hdiag, mul_ite, mul_zero, mul_one]
+      rw [sum_ite_eq S j]
+      simp only [hj, ite_true, Complex.mul_conj', Complex.ofReal_pow]
+    exact_mod_cast hcast
+  simp_rw [hf]
+  calc
+    _ ≤ ∫ η in (-1 / 2 : ℝ)..(1 / 2 : ℝ), ‖f η‖ ^ 2 := by
+      refine intervalIntegral.integral_mono_interval (by linarith) (by linarith) ht'
+        (Filter.Eventually.of_forall (fun _ => by positivity)) ((hcont.norm.pow _).intervalIntegrable _ _)
+    _ = ∫ η in (0 : ℝ)..1, ‖f η‖ ^ 2 := by
+      simpa only [show (-1 / 2 : ℝ) + 1 = 1 / 2 by norm_num, zero_add] using
+        hper.intervalIntegral_add_eq (-1 / 2) 0
+    _ = ∑ k ∈ S, ‖a k‖ ^ 2 := hfull
+    _ ≤ (S.card : ℝ) := by
+      calc
+        _ ≤ ∑ _k ∈ S, (1 : ℝ) := sum_le_sum fun k hk => by
+          simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg _) (Lemma3MV617Integral.coef_le β P X hβ k hk) 2
+        _ = _ := by simp
+    _ ≤ X := Lemma3MV617Integral.card_le P X hX
+
+end PrimeProduct731
+
+namespace PrimeProduct731
+
+open Real Finset MeasureTheory
+open LeanLab.PNTPort.Gallagher (win)
+open LeanLab.ExceptionalSet.U1539 (eC)
+open Lemma2MVSplit (Wchi Wnorm mvW Schi T)
+open Lemma3MVSplit (WnormTilde mvWtilde Ttilde)
+
+open Classical in
+/-- P0015 page 357 Lemma 4.2 and page 366 first display of section 7.
+A uniform bound on short sums controls the norm of the Fourier sum
+on each arc. The coefficients are arbitrary complex numbers. -/
+theorem gallagher_short_window731 {P X : ℝ} (hX : 16 ≤ X)
+    (hP : 1 ≤ P) (hPX : P ^ 2 ≤ X) (r : ℕ) (hr : 1 ≤ r)
+    (a : ℕ → ℂ) (M : ℝ) (hM : 0 ≤ M)
+    (hw : ∀ m ∈ range (⌊X⌋₊ + 1 + ⌊X / (2 * P)⌋₊),
+      ‖win a (⌊X⌋₊ + 1) ⌊X / (2 * P)⌋₊ m‖ ≤ M * ((⌊X / (2 * P)⌋₊ : ℝ) + X / P)) :
+    Real.sqrt (∫ η in (-(P / (r * X)))..(P / (r * X)),
+      ‖∑ n ∈ range (⌊X⌋₊ + 1), a n * eC (η * n)‖ ^ 2) ≤
+      10 * Real.pi * Real.sqrt X * M := by
+  have hXp : 0 < X := by linarith
+  have hPp : 0 < P := by linarith
+  have h4P : 4 * P ≤ X := by
+    by_cases h : P ≤ 4 <;> nlinarith
+  set L : ℕ := ⌊X / (2 * P)⌋₊
+  set N : ℕ := ⌊X⌋₊ + 1
+  have hratio : 2 ≤ X / (2 * P) := by rw [le_div_iff₀ (by positivity)]; linarith
+  have hL : 0 < L := Nat.floor_pos.mpr (by linarith)
+  have hL₁ : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have hLle : (L : ℝ) ≤ X / (2 * P) := Nat.floor_le (by positivity)
+  have hLlt : X / (2 * P) < (L : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hXL : X / P ≤ 4 * L := by
+    rw [show X / P = 2 * (X / (2 * P)) by field_simp]
+    linarith
+  have hLX : (L : ℝ) ≤ X := by
+    apply hLle.trans
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have hcount : ((N + L : ℕ) : ℝ) ≤ 3 * X := by
+    have hf := Nat.floor_le hXp.le
+    dsimp [N]
+    push_cast
+    linarith
+  have hnorm (m : ℕ) (hm : m ∈ range (N + L)) : ‖win a N L m‖ ≤ 5 * L * M :=
+    (hw m hm).trans (by nlinarith [mul_le_mul_of_nonneg_left hXL hM])
+  have hsum : ∑ m ∈ range (N + L), ‖win a N L m‖ ^ 2 ≤
+      ((N + L : ℕ) : ℝ) * (5 * (L : ℝ) * M) ^ 2 := by
+    calc
+      _ ≤ ∑ _m ∈ range (N + L), (5 * (L : ℝ) * M) ^ 2 :=
+        sum_le_sum fun m hm => pow_le_pow_left₀ (norm_nonneg _) (hnorm m hm) 2
+      _ = _ := by simp
+  have hradius : P / ((r : ℝ) * X) ≤ 1 / (2 * L) := by
+    have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
+    calc
+      _ ≤ P / X := div_le_div_of_nonneg_left hPp.le hXp (by nlinarith)
+      _ ≤ _ := by
+        rw [div_le_div_iff₀ hXp (by positivity)]
+        have h := (le_div_iff₀ (show 0 < 2 * P by positivity)).mp hLle
+        nlinarith
+  have hsign : 0 ≤ P / ((r : ℝ) * X) := by positivity
+  let f : ℝ → ℝ := fun η => ‖∑ n ∈ range N, a n * eC (η * n)‖ ^ 2
+  have hf : Continuous f := by dsimp [f]; unfold eC; fun_prop
+  have hf₀ (η : ℝ) : 0 ≤ f η := sq_nonneg _
+  have he (n : ℕ) (η : ℝ) : LeanLab.PNTPort.LargeSieve.e (n * η) = eC (η * n) := by
+    unfold LeanLab.PNTPort.LargeSieve.e eC
+    congr 1
+    push_cast
+    ring
+  have hg := LeanLab.PNTPort.Gallagher.gallagher a N L hL
+  simp_rw [he] at hg
+  apply Real.sqrt_le_iff.mpr
+  refine ⟨by positivity, ?_⟩
+  calc
+    _ ≤ ∫ η in (-(1 / (2 * L) : ℝ))..(1 / (2 * L)), f η :=
+      intervalIntegral.integral_mono_interval (neg_le_neg hradius) (by linarith) hradius
+        (Filter.Eventually.of_forall hf₀) (hf.intervalIntegrable _ _)
+    _ ≤ (Real.pi / (2 * L)) ^ 2 * (((N + L : ℕ) : ℝ) * (5 * (L : ℝ) * M) ^ 2) :=
+      hg.trans (mul_le_mul_of_nonneg_left hsum (sq_nonneg _))
+    _ = (25 / 4 : ℝ) * Real.pi ^ 2 * ((N + L : ℕ) : ℝ) * M ^ 2 := by
+      field_simp
+      ring
+    _ ≤ (25 / 4 : ℝ) * Real.pi ^ 2 * (3 * X) * M ^ 2 := by gcongr
+    _ ≤ _ := by
+      rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt hXp.le]
+      nlinarith [show 0 ≤ Real.pi ^ 2 * X * M ^ 2 by positivity]
+
+open Classical in
+/-- P0015 page 361. Summing the coefficients of display 4.2 against the
+Fourier phase gives the ordinary remainder plus the exceptional
+correction at the selected character only. -/
+theorem selected_short_fourier731 (P X β η : ℝ) {r : ℕ}
+    (χ : DirichletCharacter ℂ r) (q : ℕ) (ψ : DirichletCharacter ℂ q) :
+    (∑ n ∈ range (⌊X⌋₊ + 1), (  if (n) ∈ Ioc ⌊(P)⌋₊ ⌊(X)⌋₊ then
+    (if Nat.Prime (n) then (Real.log (n) : ℂ) * (ψ) ((n) : ZMod (q)) else 0) -
+    (if (ψ) = 1 then 1 else 0) +
+    (if (q) = r ∧ HEq (ψ) (χ) then ((((n) : ℝ) ^ ((β) - 1) : ℝ) : ℂ) else 0)
+  else 0) * eC (η * n)) =
+      Wchi P X ψ η - if q = r ∧ HEq ψ χ then Ttilde β P X η else 0 := by
+  classical
+  let S := Ioc ⌊P⌋₊ ⌊X⌋₊
+  have hsub : S ⊆ range (⌊X⌋₊ + 1) :=
+    fun n hn => mem_range.mpr (by have := (mem_Ioc.mp hn).2; omega)
+  have hset := sum_subset hsub
+    (f := fun n => (  if (n) ∈ Ioc ⌊(P)⌋₊ ⌊(X)⌋₊ then
+    (if Nat.Prime (n) then (Real.log (n) : ℂ) * (ψ) ((n) : ZMod (q)) else 0) -
+    (if (ψ) = 1 then 1 else 0) +
+    (if (q) = r ∧ HEq (ψ) (χ) then ((((n) : ℝ) ^ ((β) - 1) : ℝ) : ℂ) else 0)
+  else 0) * eC (η * n))
+    (fun n _ h => by
+      rw [if_neg (show n ∉ Ioc ⌊P⌋₊ ⌊X⌋₊ from h), zero_mul])
+  rw [← hset]
+  have hcut : (∑ n ∈ S, (  if (n) ∈ Ioc ⌊(P)⌋₊ ⌊(X)⌋₊ then
+    (if Nat.Prime (n) then (Real.log (n) : ℂ) * (ψ) ((n) : ZMod (q)) else 0) -
+    (if (ψ) = 1 then 1 else 0) +
+    (if (q) = r ∧ HEq (ψ) (χ) then ((((n) : ℝ) ^ ((β) - 1) : ℝ) : ℂ) else 0)
+  else 0) * eC (η * n)) =
+      ∑ n ∈ S, ((if Nat.Prime n then (Real.log n : ℂ) * ψ (n : ZMod q) else 0) -
+        (if ψ = 1 then 1 else 0) +
+        (if q = r ∧ HEq ψ χ then (((n : ℝ) ^ (β - 1) : ℝ) : ℂ) else 0)) * eC (η * n) := by
+    apply sum_congr rfl
+    intro n hn
+    simp only [if_pos (show n ∈ Ioc ⌊P⌋₊ ⌊X⌋₊ from hn)]
+  rw [hcut]
+  by_cases h : q = r ∧ HEq ψ χ
+  · simp only [if_pos h]
+    by_cases hψ : ψ = 1 <;>
+      simp [Wchi, Schi, T, Ttilde, S, hψ, sum_filter, sum_add_distrib, sum_sub_distrib,
+        sub_mul, add_mul, ite_mul]
+  · simp only [if_neg h]
+    by_cases hψ : ψ = 1 <;>
+      simp [Wchi, Schi, T, S, hψ, sum_filter, sum_add_distrib, sum_sub_distrib,
+        sub_mul, ite_mul]
+
+open Classical in
+/-- P0015 page 366. Summing the Fourier norms of the adjusted coefficients
+replaces one primitive character summand by its exceptional norm. -/
+theorem selected_remainder_sum731 {r : ℕ} [NeZero r]
+    (χ : DirichletCharacter ℂ r) (hp : χ.IsPrimitive) {P X β : ℝ} (hP : 0 ≤ P)
+    (hr : 1 ≤ r) (hrP : (r : ℝ) ≤ P) :
+    (∑ q ∈ Icc 1 ⌊P⌋₊, ∑ᶠ ψ : {ψ : DirichletCharacter ℂ q // ψ.IsPrimitive},
+      Real.sqrt (∫ η in (-(P / (q * X)))..(P / (q * X)),
+        ‖∑ n ∈ range (⌊X⌋₊ + 1), (  if (n) ∈ Ioc ⌊(P)⌋₊ ⌊(X)⌋₊ then
+    (if Nat.Prime (n) then (Real.log (n) : ℂ) * (ψ.1) ((n) : ZMod (q)) else 0) -
+    (if (ψ.1) = 1 then 1 else 0) +
+    (if (q) = r ∧ HEq (ψ.1) (χ) then ((((n) : ℝ) ^ ((β) - 1) : ℝ) : ℂ) else 0)
+  else 0) * eC (η * n)‖ ^ 2)) =
+      mvWtilde β P X χ := by
+  classical
+  have hrow (q : ℕ) (hq : q ∈ Icc 1 ⌊P⌋₊) :
+      (∑ᶠ ψ : {ψ : DirichletCharacter ℂ q // ψ.IsPrimitive},
+        Real.sqrt (∫ η in (-(P / (q * X)))..(P / (q * X)),
+          ‖∑ n ∈ range (⌊X⌋₊ + 1), (  if (n) ∈ Ioc ⌊(P)⌋₊ ⌊(X)⌋₊ then
+    (if Nat.Prime (n) then (Real.log (n) : ℂ) * (ψ.1) ((n) : ZMod (q)) else 0) -
+    (if (ψ.1) = 1 then 1 else 0) +
+    (if (q) = r ∧ HEq (ψ.1) (χ) then ((((n) : ℝ) ^ ((β) - 1) : ℝ) : ℂ) else 0)
+  else 0) * eC (η * n)‖ ^ 2)) =
+      (∑ᶠ ψ : {ψ : DirichletCharacter ℂ q // ψ.IsPrimitive}, Wnorm P X ψ.1) +
+        if q = r then WnormTilde β P X χ - Wnorm P X χ else 0 := by
+    have hq1 := (mem_Icc.mp hq).1
+    haveI : NeZero q := ⟨by omega⟩
+    simp_rw [selected_short_fourier731]
+    by_cases h : q = r
+    · subst q
+      have hu : (∑ᶠ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive},
+          if ψ = ⟨χ, hp⟩ then WnormTilde β P X χ - Wnorm P X χ else 0) =
+          WnormTilde β P X χ - Wnorm P X χ := by
+        rw [finsum_eq_single _ ⟨χ, hp⟩ (fun ψ hs => by simp [hs])]
+        simp
+      rw [if_pos rfl, ← hu, ← finsum_add_distrib (Set.toFinite _) (Set.toFinite _)]
+      apply finsum_congr
+      intro ψ
+      by_cases hψ : ψ = ⟨χ, hp⟩
+      · rcases hψ with rfl
+        simp only [true_and, heq_iff_eq, eq_self, ite_true]
+        change WnormTilde β P X χ = Wnorm P X χ + (WnormTilde β P X χ - Wnorm P X χ)
+        abel
+      · have hne : ψ.1 ≠ χ := fun h => hψ (Subtype.ext h)
+        simp [hne, hψ, Wnorm]
+    · simp [h, Wnorm]
+  rw [sum_congr rfl hrow, sum_add_distrib, sum_ite_eq']
+  have hrmem : r ∈ Icc 1 ⌊P⌋₊ := mem_Icc.mpr ⟨hr, Nat.le_floor hrP⟩
+  simp only [hrmem, if_true, mvWtilde, mvW]
+  abel
+
+end PrimeProduct731
+
+namespace PrimeProduct731
+
+open Finset MeasureTheory DirichletCharacter
+open LeanLab.ExceptionalSet.U1539 (Sp eC R1)
+open Lemma2MVSplit (T Wchi Wnorm rem66_T_L2 rem66_cchi rem66_expand_62 rem66_tau_principal
+  rem66_wchi_primitive rem66_wchi_cont rem66_T_cont rem66_arc_decomp ramanujan mainWeight arcIntegral
+  rem66_arcSum rem66_two_P_le rem66_wnorm_mono)
+open Lemma3MVSplit (Ttilde WnormTilde mvWtilde)
+open Lemma3MV617Integral (excWeight crossWeight ramanujanInd tauInd arcTt arcTTt)
+
+open Classical in
+private theorem induced_eq_iff_sigma {r q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ r)
+    (hp : χ.IsPrimitive) (ξ : DirichletCharacter ℂ q) :
+    (∃ hd : r ∣ q, ξ = changeLevel hd χ) ↔
+      (⟨ξ.conductor, ξ.primitiveCharacter⟩ : Σ s : ℕ, DirichletCharacter ℂ s) = ⟨r, χ⟩ := by
+  constructor
+  · rintro ⟨hd, rfl⟩
+    have key (s : ℕ) (ψ : DirichletCharacter ℂ s) (hs : s ∣ q) : s = r →
+        changeLevel hs ψ = changeLevel hd χ →
+          (⟨s, ψ⟩ : Σ s : ℕ, DirichletCharacter ℂ s) = ⟨r, χ⟩ := by
+      rintro rfl he
+      rw [changeLevel_injective hd he]
+    exact key _ _ _ (by rw [conductor_changeLevel]; exact hp)
+      (changeLevel hd χ).changeLevel_primitiveCharacter
+  · intro h
+    have hs := congrArg Sigma.fst h
+    change ξ.conductor = r at hs
+    have hd : r ∣ q := hs ▸ ξ.conductor_dvd_level
+    refine ⟨hd, ?_⟩
+    have key (s : ℕ) (ψ : DirichletCharacter ℂ s) (hs : s ∣ q) :
+        (⟨s, ψ⟩ : Σ s : ℕ, DirichletCharacter ℂ s) = ⟨r, χ⟩ →
+          changeLevel hs ψ = changeLevel hd χ := by
+      simp only [Sigma.mk.inj_iff]
+      rintro ⟨rfl, hψ⟩
+      rw [eq_of_heq hψ]
+    exact ξ.changeLevel_primitiveCharacter.symm.trans (key _ _ _ h)
+
+open Classical in
+open Classical in
+private theorem continuous_Ttilde_model (β P X : ℝ) : Continuous (Ttilde β P X) := by
+  unfold Ttilde eC
+  fun_prop
+
+open Classical in
+private theorem exceptional_model_quotient {r q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ r)
+    (hp : χ.IsPrimitive) (β P X : ℝ) (ξ : DirichletCharacter ℂ q) (η : ℝ) :
+    (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0) =
+      if h : r ∣ q then if ξ = changeLevel h χ then Ttilde β P X η else 0 else 0 := by
+  classical
+  by_cases h : r ∣ q
+  · by_cases hξ : ξ = changeLevel h χ
+    · have hsel := (induced_eq_iff_sigma χ hp ξ).mp ⟨h, hξ⟩
+      simp [h, hξ, hsel]
+    · have hsel : ¬ (⟨ξ.conductor, ξ.primitiveCharacter⟩ : Σ s : ℕ, DirichletCharacter ℂ s) = ⟨r, χ⟩ :=
+        fun he => let ⟨_, h'⟩ := (induced_eq_iff_sigma χ hp ξ).mpr he; hξ h'
+      simp [h, hξ, hsel]
+  · have hsel : ¬ (⟨ξ.conductor, ξ.primitiveCharacter⟩ : Σ s : ℕ, DirichletCharacter ℂ s) = ⟨r, χ⟩ :=
+      fun he => let ⟨hrq, _⟩ := (induced_eq_iff_sigma χ hp ξ).mpr he; h hrq
+    simp [h, hsel]
+
+open Classical in
+private theorem principal_model_quotient {q : ℕ} [NeZero q] (P X : ℝ)
+    (ξ : DirichletCharacter ℂ q) (η : ℝ) :
+    (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) = if ξ = 1 then T P X η else 0 := by
+  classical
+  by_cases h : ξ = 1
+  · simp [h, conductor_one]
+  · have hc : ξ.conductor ≠ 1 := fun hc => h (ξ.eq_one_iff_conductor_eq_one.mpr hc)
+    simp [h, hc]
+
+open Classical in
+private theorem rem66_eC_ramanujan_one {q : ℕ} (n : ℤ) :
+    rem66_cchi (1 : DirichletCharacter ℂ q) n = ramanujan q n := by
+  rw [← Lemma2MVSplit.rem66_coprime_sum]
+  unfold ramanujan
+  apply sum_congr rfl
+  intro a ha
+  rw [MulChar.one_apply ((ZMod.isUnit_iff_coprime a q).mpr (mem_filter.mp ha).2), one_mul]
+
+open Classical in
+private theorem quadratic_inv {q : ℕ} (ξ : DirichletCharacter ℂ q) (h : ξ ^ 2 = 1) : ξ⁻¹ = ξ := by
+  apply inv_eq_of_mul_eq_one_right
+  simpa only [pow_two] using h
+
+open Classical in
+private theorem char_model_integral {r : ℕ} (χ : DirichletCharacter ℂ r)
+    (hp : χ.IsPrimitive) (hχ : χ ^ 2 = 1) (hr : r ≠ 1) (β P X : ℝ) (q n : ℕ) (hq : 0 < q) :
+    let f := fun (ξ : DirichletCharacter ℂ q) (η : ℝ) =>
+      (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) + (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    (∑ a ∈ (range q).filter (fun a => a.Coprime q), ∫ η in (-(P / (q * X)))..(P / (q * X)),
+      (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) * (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) *
+        eC (-(((a : ℝ) / q + η) * n))) =
+      mainWeight q n * arcIntegral P X q n + excWeight χ q n * arcTt β P X q n +
+        2 * crossWeight χ q n * arcTTt β P X q n := by
+  classical
+  letI : NeZero q := ⟨hq.ne'⟩
+  dsimp only
+  set t := P / (q * X)
+  have hT := rem66_T_cont P X
+  have hE := continuous_Ttilde_model β P X
+  have hf (ξ : DirichletCharacter ℂ q) : Continuous (fun η =>
+      (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) + (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)) := by
+    simp_rw [principal_model_quotient, exceptional_model_quotient χ hp]
+    apply Continuous.add
+    · split_ifs <;> fun_prop
+    · split_ifs <;> fun_prop
+  rw [character_arc_integral731 q n t _ _ hf hf]
+  simp_rw [principal_model_quotient, exceptional_model_quotient χ hp]
+  by_cases hd : r ∣ q
+  · let ψ := changeLevel hd χ
+    have hψ : ψ ^ 2 = 1 := by dsimp [ψ]; rw [← map_pow, hχ, map_one]
+    have hψinv := quadratic_inv ψ hψ
+    have hτ : tauInd χ q = rem66_cchi ψ 1 := by
+      rw [tauInd, dif_pos (show r ∣ q ∧ q ≠ 0 from ⟨hd, hq.ne'⟩)]
+      exact (Lemma2MVSplit.rem66_cchi_one_eq_gaussSum ψ).symm
+    have hc : ramanujanInd χ q n = rem66_cchi ψ (-(n : ℤ)) := by
+      rw [ramanujanInd, dif_pos hd, rem66_cchi]
+      refine sum_congr rfl (fun a _ => ?_)
+      congr 2
+      push_cast
+      ring
+    have hne : ψ ≠ 1 := by
+      intro he
+      have hh : ψ.conductor = r := (conductor_changeLevel χ hd).trans hp
+      rw [he, conductor_one] at hh
+      exact hr hh.symm
+    have J (ξ ω : DirichletCharacter ℂ q) :
+        (∫ η in (-t)..t,
+          ((if ξ = 1 then T P X η else 0) + (if ξ = ψ then Ttilde β P X η else 0)) *
+          ((if ω = 1 then T P X η else 0) + (if ω = ψ then Ttilde β P X η else 0)) * eC (-(η * n))) =
+          (if ξ = 1 then (if ω = 1 then arcIntegral P X q n else 0) +
+            (if ω = ψ then arcTTt β P X q n else 0) else 0) +
+          (if ξ = ψ then (if ω = 1 then arcTTt β P X q n else 0) +
+            (if ω = ψ then arcTt β P X q n else 0) else 0) := by
+      by_cases hξ : ξ = 1
+      · subst ξ
+        by_cases hω : ω = 1
+        · subst ω
+          simp [hne, Ne.symm hne, arcIntegral, t, pow_two]
+        · by_cases hw : ω = ψ <;> simp [hω, hw, hne, Ne.symm hne, arcTTt, t]
+      · by_cases hξ' : ξ = ψ
+        · by_cases hω : ω = 1
+          · subst ω
+            simp [hξ, hξ', hne, Ne.symm hne, arcTTt, t, mul_comm (Ttilde β P X _)]
+          · by_cases hw : ω = ψ <;> simp [hω, hw, hξ, hξ', hne, arcTt, t, pow_two]
+        · simp [hξ, hξ']
+    simp only [dif_pos hd, show changeLevel hd χ = ψ from rfl]
+    simp_rw [J]
+    simp only [mul_add, sum_add_distrib, mul_ite, mul_zero, sum_ite_irrel, sum_const_zero, sum_ite_eq', mem_univ, ite_true]
+    simp only [hψinv, one_mul, mul_one, ← pow_two ψ, hψ, rem66_eC_ramanujan_one,
+      rem66_tau_principal q hq, mainWeight, excWeight, crossWeight, hτ, hc]
+    push_cast
+    ring
+  · simp only [dif_neg hd, add_zero]
+    rw [Lemma3MV617Integral.excWeight_of_tau χ n (Lemma3MV617Integral.tauInd_of_not_dvd χ hd),
+      Lemma3MV617Integral.crossWeight_of_tau χ n (Lemma3MV617Integral.tauInd_of_not_dvd χ hd)]
+    simp only [mul_zero, zero_mul, add_zero]
+    have J (ξ ω : DirichletCharacter ℂ q) :
+        (∫ η in (-t)..t, (if ξ = 1 then T P X η else 0) *
+          (if ω = 1 then T P X η else 0) * eC (-(η * n))) =
+          if ξ = 1 then if ω = 1 then arcIntegral P X q n else 0 else 0 := by
+      by_cases hξ : ξ = 1 <;> by_cases hω : ω = 1 <;> simp [hξ, hω, arcIntegral, t, pow_two]
+    simp_rw [J]
+    simp only [mul_ite, mul_zero, sum_ite_irrel, sum_const_zero, sum_ite_eq', mem_univ, ite_true]
+    simp only [mul_one, rem66_eC_ramanujan_one, rem66_tau_principal q hq, mainWeight]
+    push_cast
+    ring
+
+
+open Classical in
+private theorem continuous_exceptional_model {r : ℕ} (χ : DirichletCharacter ℂ r)
+    (β P X : ℝ) (s : ℕ) (ψ : DirichletCharacter ℂ s) :
+    Continuous ((fun (η : ℝ) =>   if (⟨(s), (ψ)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) η else 0)) := by
+  classical
+
+  have := continuous_Ttilde_model β P X
+  split_ifs <;> fun_prop
+
+open Classical in
+private theorem continuous_principal_model (P X : ℝ) (s : ℕ) :
+    Continuous ((fun (η : ℝ) =>   if (s) = 1 then T (P) (X) η else 0)) := by
+
+  have := rem66_T_cont P X
+  split_ifs <;> fun_prop
+
+open Classical in
+private theorem model_norm_le {r : ℕ} (χ : DirichletCharacter ℂ r)
+    (hr : r ≠ 1) {β P X : ℝ} (hβ : β ≤ 1) (hP : 0 ≤ P) (hX : 0 < X)
+    (hPX : 2 * P ≤ X) (q : ℕ) (hq : 1 ≤ q) (s : ℕ) (ψ : DirichletCharacter ℂ s) :
+    Real.sqrt (∫ η in (-(P / (q * X)))..(P / (q * X)),
+      ‖(  if (s) = 1 then T (P) (X) (η) else 0) + (  if (⟨(s), (ψ)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)‖ ^ 2) ≤
+        (  (if (s) = 1 then Real.sqrt (X) else 0) +
+    (if (⟨(s), (ψ)⟩ : Σ qloc : ℕ, DirichletCharacter ℂ qloc) = ⟨r, (χ)⟩ then Real.sqrt (X) else 0)) := by
+  classical
+  let t := P / (q * X)
+  have ht : 0 ≤ t := by dsimp [t]; positivity
+  have ht' : t ≤ 1 / 2 := by
+    dsimp [t]
+    rw [div_le_iff₀ (by positivity)]
+    have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    nlinarith [mul_le_mul_of_nonneg_right hq' hX.le]
+  by_cases hsel : (⟨s, ψ⟩ : Σ q : ℕ, DirichletCharacter ℂ q) = ⟨r, χ⟩
+  · have hs : s ≠ 1 := fun h => hr ((congrArg Sigma.fst hsel).symm.trans h)
+    simpa only [if_pos hsel, if_neg hs, zero_add]
+      using Real.sqrt_le_sqrt (norm_Ttilde_L2_arc731 β P X hβ hX.le ht ht')
+  · by_cases hs : s = 1
+    · simpa only [if_neg hsel, if_pos hs, add_zero]
+        using Real.sqrt_le_sqrt (rem66_T_L2 P X q hq hP hX hPX)
+    · simp [hsel, hs]
+
+open Classical in
+private theorem remainder_norm_le {r q : ℕ} (χ : DirichletCharacter ℂ r)
+    {β P X : ℝ} (hP : 0 ≤ P) (hX : 0 < X) (hq : 1 ≤ q) (hqP : (q : ℝ) ≤ P)
+    (ξ : DirichletCharacter ℂ q) :
+    Real.sqrt (∫ η in (-(P / (q * X)))..(P / (q * X)),
+      ‖Wchi P X ξ η - (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)‖ ^ 2) ≤
+        (  Real.sqrt (∫ η in (-((P) / ((ξ.conductor) * (X))))..((P) / ((ξ.conductor) * (X))),
+    ‖Wchi (P) (X) (ξ.primitiveCharacter) η - (  if (⟨((ξ.conductor)), ((ξ.primitiveCharacter))⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, ((χ))⟩ then Ttilde ((β)) ((P)) ((X)) (η) else 0)‖ ^ 2)) := by
+  letI : NeZero q := ⟨by omega⟩
+  have hξ0 : 0 < ξ.conductor := Nat.pos_of_ne_zero ξ.conductor_ne_zero
+  have hξq : ξ.conductor ≤ q := Nat.le_of_dvd (by omega) ξ.conductor_dvd_level
+  have hξq' : (ξ.conductor : ℝ) ≤ q := by exact_mod_cast hξq
+  have hden : 0 < (ξ.conductor : ℝ) * X := by positivity
+  have hradius : P / (q * X) ≤ P / (ξ.conductor * X) :=
+    div_le_div_of_nonneg_left hP hden (mul_le_mul_of_nonneg_right hξq' hX.le)
+  have hrad₀ : 0 ≤ P / (q * X) := by positivity
+  have hcont : Continuous (fun η =>
+      ‖Wchi P X ξ.primitiveCharacter η - (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)‖ ^ 2) :=
+    ((rem66_wchi_cont P X _).sub (continuous_exceptional_model _ _ _ _ _ _)).norm.pow _
+  apply Real.sqrt_le_sqrt
+  simp_rw [rem66_wchi_primitive P X hq hqP ξ]
+  exact intervalIntegral.integral_mono_interval (by linarith) (by linarith) hradius
+    (Filter.Eventually.of_forall (fun _ => by positivity)) (hcont.intervalIntegrable _ _)
+
+open Classical in
+private theorem model_norm_sum {r : ℕ} (χ : DirichletCharacter ℂ r) (hp : χ.IsPrimitive)
+    {P X : ℝ} (hP : 1 ≤ P) (hr : 1 ≤ r) (hrP : (r : ℝ) ≤ P) :
+    (∑ s ∈ Icc 1 ⌊P⌋₊, ∑ ψ : {ψ : DirichletCharacter ℂ s // ψ.IsPrimitive},
+      (  (if (s) = 1 then Real.sqrt (X) else 0) +
+    (if (⟨(s), (ψ.1)⟩ : Σ qloc : ℕ, DirichletCharacter ℂ qloc) = ⟨r, (χ)⟩ then Real.sqrt (X) else 0))) = 2 * Real.sqrt X := by
+  simp only [sum_add_distrib]
+  have hone : 1 ∈ Icc 1 ⌊P⌋₊ := mem_Icc.mpr ⟨le_rfl, Nat.le_floor (by simpa using hP)⟩
+  have hrmem : r ∈ Icc 1 ⌊P⌋₊ := mem_Icc.mpr ⟨hr, Nat.le_floor hrP⟩
+  have hp' (s : ℕ) : (∑ _ψ : {ψ : DirichletCharacter ℂ s // ψ.IsPrimitive},
+      if s = 1 then Real.sqrt X else 0) = if s = 1 then Real.sqrt X else 0 := by
+    by_cases hs : s = 1
+    · subst s
+      let I := {ψ : DirichletCharacter ℂ 1 // ψ.IsPrimitive}
+      letI : Inhabited I := ⟨⟨1, isPrimitive_one_level_one⟩⟩
+      letI : Unique I := Unique.mk' I
+      have hc : Fintype.card I = 1 := Fintype.card_unique
+      simp [show Fintype.card {ψ : DirichletCharacter ℂ 1 // ψ.IsPrimitive} = 1 from hc]
+    · simp [hs]
+  have he' (s : ℕ) : (∑ ψ : {ψ : DirichletCharacter ℂ s // ψ.IsPrimitive},
+      if (⟨s, ψ.1⟩ : Σ q : ℕ, DirichletCharacter ℂ q) = ⟨r, χ⟩ then Real.sqrt X else 0) =
+        if s = r then Real.sqrt X else 0 := by
+    by_cases hs : s = r
+    · subst s
+      have hσ (ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive}) :
+          (⟨r, ψ.1⟩ : Σ q : ℕ, DirichletCharacter ℂ q) = ⟨r, χ⟩ ↔ ψ = ⟨χ, hp⟩ := by
+        constructor
+        · intro he
+          exact Subtype.ext (eq_of_heq (Sigma.mk.inj_iff.mp he).2)
+        · rintro rfl
+          rfl
+      simp_rw [hσ, ite_true]
+      simpa only [mem_univ, ite_true] using
+        (sum_ite_eq' (b := fun _ => Real.sqrt X) univ (⟨χ, hp⟩ : {ψ // ψ.IsPrimitive}))
+    · simp [Sigma.mk.inj_iff, hs]
+  rw [sum_congr rfl (fun s _ => hp' s), sum_congr rfl (fun s _ => he' s), sum_ite_eq', sum_ite_eq']
+  simp [hone, hrmem, two_mul]
+
+open Classical in
+private theorem remainder_norm_sum {r : ℕ} [NeZero r] (χ : DirichletCharacter ℂ r) (hp : χ.IsPrimitive)
+    {β P X : ℝ} (hP : 0 ≤ P) (hr : 1 ≤ r) (hrP : (r : ℝ) ≤ P) :
+    (∑ s ∈ Icc 1 ⌊P⌋₊, ∑ ψ : {ψ : DirichletCharacter ℂ s // ψ.IsPrimitive},
+      (  Real.sqrt (∫ η in (-((P) / ((s) * (X))))..((P) / ((s) * (X))),
+    ‖Wchi (P) (X) (ψ.1) η - (  if (⟨((s)), ((ψ.1))⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, ((χ))⟩ then Ttilde ((β)) ((P)) ((X)) (η) else 0)‖ ^ 2))) = mvWtilde β P X χ := by
+  rw [← selected_remainder_sum731 χ hp (β := β) (X := X) hP hr hrP]
+  simp_rw [finsum_eq_sum_of_fintype, selected_short_fourier731, Sigma.mk.inj_iff]
+
+
+open Classical in
+private theorem character_arc_add (q a : ℕ) (f g : DirichletCharacter ℂ q → ℝ → ℂ) (η : ℝ) :
+    (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * ((f + g)) ξ (η)) = (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ (η)) + (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (g) ξ (η)) := by
+  classical
+  simp only [Pi.add_apply, mul_add, sum_add_distrib]
+
+open Classical in
+private theorem character_arc_cont (q a : ℕ) (f : DirichletCharacter ℂ q → ℝ → ℂ)
+    (hf : ∀ ξ, Continuous (f ξ)) : Continuous ((fun (η : ℝ) =>   (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ η)) := by
+  classical
+
+  fun_prop
+
+open Classical in
+private theorem character_arc_pair_sub (q n : ℕ) (t : ℝ)
+    (f g : DirichletCharacter ℂ q → ℝ → ℂ)
+    (hf : ∀ ξ, Continuous (f ξ)) (hg : ∀ ξ, Continuous (g ξ)) :
+    (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * (((f + g))) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * (((f + g))) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) - (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) =
+      (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) + (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) + (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) := by
+
+  rw [← sum_sub_distrib, ← sum_add_distrib, ← sum_add_distrib]
+  refine sum_congr rfl (fun a _ => ?_)
+  let E (η : ℝ) := eC (-(((a : ℝ) / q + η) * n))
+  let F := (fun (η : ℝ) =>   (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (f) ξ η)
+  let G := (fun (η : ℝ) =>   (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * (g) ξ η)
+  have hF : Continuous F := character_arc_cont q a f hf
+  have hG : Continuous G := character_arc_cont q a g hg
+  have hE : Continuous E := by dsimp [E]; unfold eC; fun_prop
+  simp_rw [character_arc_add]
+  change (∫ η in (-t)..t, (F η + G η) * (F η + G η) * E η) -
+      (∫ η in (-t)..t, F η * F η * E η) = _
+  rw [intervalIntegral.integral_congr (fun η _ => show _ =
+    (F η * F η * E η + F η * G η * E η + G η * F η * E η) + G η * G η * E η by ring)]
+  have hi (u : ℝ → ℂ) (hu : Continuous u) : IntervalIntegrable u volume (-t) t :=
+    hu.intervalIntegrable _ _
+  rw [intervalIntegral.integral_add (hi _ (by fun_prop)) (hi _ (by fun_prop)),
+    intervalIntegral.integral_add (hi _ (by fun_prop)) (hi _ (by fun_prop)),
+    intervalIntegral.integral_add (hi _ (by fun_prop)) (hi _ (by fun_prop))]
+  dsimp [E, F, G]
+  abel
+
+open Classical in
+private theorem character_arc_prime_model {r q : ℕ} (χ : DirichletCharacter ℂ r) (β P X : ℝ)
+    (hq : 1 ≤ q) (hqP : (q : ℝ) ≤ P) (a : ℕ) (ha : a.Coprime q) (η : ℝ) :
+    let f := fun (ξ : DirichletCharacter ℂ q) (η : ℝ) =>
+      (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) + (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    let g := fun (ξ : DirichletCharacter ℂ q) (η : ℝ) =>
+      Wchi P X ξ η - (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * ((f + g)) ξ (η)) = Sp P X ((a : ℝ) / q + η) := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  dsimp only
+  have hf (ξ : DirichletCharacter ℂ q) :
+      (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) + (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0) +
+        (Wchi P X ξ η - (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)) =
+          (if ξ = 1 then T P X η else 0) + Wchi P X ξ η := by
+    rw [← principal_model_quotient]
+    abel
+  rw [rem66_expand_62 P X q hq hqP a ha η, finsum_eq_sum_of_fintype]
+  simp_rw [Pi.add_apply, hf, mul_add, sum_add_distrib]
+  have h0 : (∑ ξ : DirichletCharacter ℂ q,
+      ξ (a : ZMod q) * rem66_cchi ξ⁻¹ 1 * (if ξ = 1 then T P X η else 0)) =
+      ((ArithmeticFunction.moebius q : ℤ) : ℂ) * T P X η := by
+    simp only [mul_ite, mul_zero, sum_ite_irrel, sum_const_zero, sum_ite_eq', mem_univ, ite_true]
+    rw [MulChar.one_apply ((ZMod.isUnit_iff_coprime a q).mpr ha), one_mul, rem66_tau_principal q hq]
+  rw [h0]
+  ring
+
+open Classical in
+private theorem remainder_arc_pointwise {r q : ℕ} (χ : DirichletCharacter ℂ r) (hp : χ.IsPrimitive)
+    (hχ : χ ^ 2 = 1) (hr : r ≠ 1) (β P X : ℝ) (hq : 1 ≤ q) (hqP : (q : ℝ) ≤ P) (n : ℕ) :
+    let f := fun (ξ : DirichletCharacter ℂ q) (η : ℝ) =>
+      (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) + (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    let g := fun (ξ : DirichletCharacter ℂ q) (η : ℝ) =>
+      Wchi P X ξ η - (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    let t := P / (q * X)
+    rem66_arcSum P X q n - (mainWeight q n * arcIntegral P X q n +
+      excWeight χ q n * arcTt β P X q n + 2 * crossWeight χ q n * arcTTt β P X q n) =
+      (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) + (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) + (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) := by
+  intro f g t
+  have hcF (ξ : DirichletCharacter ℂ q) : Continuous (f ξ) :=
+    (continuous_principal_model P X _).add (continuous_exceptional_model χ β P X _ _)
+  have hcG (ξ : DirichletCharacter ℂ q) : Continuous (g ξ) :=
+    (rem66_wchi_cont P X ξ).sub (continuous_exceptional_model χ β P X _ _)
+  have hmodel : (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) = _ :=
+    char_model_integral χ hp hχ hr β P X q n hq
+  have hsum : (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * (((f + g))) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * (((f + g))) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) = rem66_arcSum P X q n := by
+    unfold rem66_arcSum
+    refine sum_congr rfl (fun a ha => ?_)
+    refine intervalIntegral.integral_congr (fun η _ => ?_)
+    rw [show (  (1 / ((q).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ (q),
+    ξ ((a) : ZMod (q)) * rem66_cchi ξ⁻¹ 1 * ((f + g)) ξ (η)) = Sp P X ((a : ℝ) / q + η) from
+      character_arc_prime_model χ β P X hq hqP a (mem_filter.mp ha).2 η, pow_two]
+  rw [← hsum, ← hmodel]
+  exact character_arc_pair_sub q n t f g hcF hcG
+
+
+set_option maxHeartbeats 700000 in
+open Classical in
+/-- P0015 pages 361 to 364, display 6.8 with the exceptional polynomial.
+Separate the two model polynomials, apply Cauchy Schwarz on each arc
+and group the two remainder characters using Lemma 5.5. -/
+theorem mv_64_tilde_remainder_proved731 (h55 : type_of% @Lemma2MVSplit.rem66_lemma55) :
+    ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧
+    ∀ θ : ℝ, 0 < θ → θ < 6 / 100 → ∃ P₀ : ℝ, ∀ X : ℝ, 0 < X → P₀ ≤ X ^ θ →
+    ∀ r : ℕ, 1 ≤ r → r ≠ 1 → (r : ℝ) ≤ X ^ θ → SelectedRealZero a (X ^ θ) r →
+    ∀ (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),
+      χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 1 - a / Real.log (X ^ θ) ≤ β → β < 1 →
+      χ.LFunction β = 0 →
+      ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ X →
+        ‖R1 (X ^ θ) X (n : ℤ) - ∑ q ∈ Icc 1 ⌊X ^ θ⌋₊,
+            (mainWeight q n * arcIntegral (X ^ θ) X q n +
+              excWeight χ q n * arcTt β (X ^ θ) X q n +
+              2 * crossWeight χ q n * arcTTt β (X ^ θ) X q n)‖ ≤
+          C * ((n : ℝ) / (n.totient : ℝ)) *
+            (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2)  := by
+  classical
+  obtain ⟨C, hC, hgroup⟩ := weighted_character_group_bound731 h55
+  refine fun _ _ => ⟨4 * C, by positivity, ?_⟩
+  intro θ hθ hθ₁
+  let δ := θ / 6
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  have hδ₁ : δ < 1 / 100 := by dsimp [δ]; linarith
+  have hθδ : 6 * δ = θ := by dsimp [δ]; ring
+  obtain ⟨XA, hA⟩ := rem66_arc_decomp δ hδ hδ₁
+  rw [hθδ] at hA
+  refine ⟨(max XA 4) ^ θ, ?_⟩
+  intro X hX hPX₀ r hr hrne hrP _ hrz χ β hp hχ _ _ hβ _ n hn _
+  letI : NeZero r := hrz
+  have hXB : max XA 4 ≤ X := by
+    by_contra! h
+    exact not_lt.mpr hPX₀ (Real.rpow_lt_rpow hX.le h hθ)
+  have hXA := (le_max_left XA 4).trans hXB
+  have hX4 := (le_max_right XA 4).trans hXB
+  set P := X ^ θ
+  have hP₁ : 1 ≤ P := Real.one_le_rpow (by linarith) hθ.le
+  have hP : 0 ≤ P := zero_le_one.trans hP₁
+  have hPX : 2 * P ≤ X := by
+    have h := rem66_two_P_le δ X hδ hδ₁ hX4
+    rwa [hθδ] at h
+  set S := Icc 1 ⌊P⌋₊
+  set W := mvWtilde β P X χ
+  let ρ := (n : ℝ) / (n.totient : ℝ)
+  let M := (fun (s : ℕ) (ψ : DirichletCharacter ℂ s) =>   (if s = 1 then Real.sqrt (X) else 0) +
+    (if (⟨s, ψ⟩ : Σ qloc : ℕ, DirichletCharacter ℂ qloc) = ⟨r, (χ)⟩ then Real.sqrt (X) else 0))
+  let H := (fun (s : ℕ) (ψ : DirichletCharacter ℂ s) =>   Real.sqrt (∫ η in (-((P) / (s * (X))))..((P) / (s * (X))),
+    ‖Wchi (P) (X) ψ η - (  if (⟨(s), (ψ)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, ((χ))⟩ then Ttilde ((β)) ((P)) ((X)) (η) else 0)‖ ^ 2))
+  have hM (s : ℕ) (ψ : DirichletCharacter ℂ s) : 0 ≤ M s ψ := by
+    dsimp [M]
+    split_ifs <;> positivity
+  have hH (s : ℕ) (ψ : DirichletCharacter ℂ s) : 0 ≤ H s ψ := Real.sqrt_nonneg _
+  have hMsum : (∑ s ∈ S, ∑ ψ : {ψ : DirichletCharacter ℂ s // ψ.IsPrimitive}, M s ψ.1) =
+      2 * Real.sqrt X := model_norm_sum χ hp hP₁ hr hrP
+  have hHsum : (∑ s ∈ S, ∑ ψ : {ψ : DirichletCharacter ℂ s // ψ.IsPrimitive}, H s ψ.1) = W :=
+    remainder_norm_sum χ hp hP hr hrP
+  let K (q : ℕ) (F G : (s : ℕ) → DirichletCharacter ℂ s → ℝ) :=
+    ∑ ξ : DirichletCharacter ℂ q, ∑ ψ : DirichletCharacter ℂ q,
+      (‖rem66_cchi (ξ * ψ) (-(n : ℤ)) * rem66_cchi ξ⁻¹ 1 * rem66_cchi ψ⁻¹ 1‖ /
+      (q.totient : ℝ) ^ 2) * F ξ.conductor ξ.primitiveCharacter * G ψ.conductor ψ.primitiveCharacter
+  let A (q : ℕ) := mainWeight q n * arcIntegral P X q n +
+    excWeight χ q n * arcTt β P X q n + 2 * crossWeight χ q n * arcTTt β P X q n
+  have hterm (q : ℕ) (hq : q ∈ S) : ‖rem66_arcSum P X q n - A q‖ ≤ K q M H + K q H M + K q H H := by
+    have hq1 := (mem_Icc.mp hq).1
+    have hqP := (Nat.cast_le.mpr (mem_Icc.mp hq).2).trans (Nat.floor_le hP)
+    set t := P / (q * X)
+    have ht : 0 ≤ t := by dsimp [t]; positivity
+    let f (ξ : DirichletCharacter ℂ q) (η : ℝ) :=
+      (  if (ξ.conductor) = 1 then T (P) (X) (η) else 0) + (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    let g (ξ : DirichletCharacter ℂ q) (η : ℝ) :=
+      Wchi P X ξ η - (  if (⟨(ξ.conductor), (ξ.primitiveCharacter)⟩ : Σ sloc : ℕ, DirichletCharacter ℂ sloc) = ⟨r, (χ)⟩ then Ttilde (β) (P) (X) (η) else 0)
+    have hf (ξ : DirichletCharacter ℂ q) : Continuous (f ξ) :=
+      (continuous_principal_model P X _).add (continuous_exceptional_model χ β P X _ _)
+    have hg (ξ : DirichletCharacter ℂ q) : Continuous (g ξ) :=
+      (rem66_wchi_cont P X ξ).sub (continuous_exceptional_model χ β P X _ _)
+    have hF (ξ : DirichletCharacter ℂ q) := model_norm_le χ hrne hβ.le hP hX hPX q hq1
+      ξ.conductor ξ.primitiveCharacter
+    have hG (ξ : DirichletCharacter ℂ q) := remainder_norm_le χ (β := β) hP hX hq1 hqP ξ
+    have heq : rem66_arcSum P X q n - A q =
+        (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) + (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((f)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) + (  ∑ a ∈ (range (q)).filter (fun a => a.Coprime (q)), ∫ η in (-(t))..(t),
+    (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * (  (1 / (((q)).totient : ℂ)) * ∑ ξ : DirichletCharacter ℂ ((q)),
+    ξ ((a) : ZMod ((q))) * rem66_cchi ξ⁻¹ 1 * ((g)) ξ (η)) * eC (-(((a : ℝ) / (q) + η) * (n)))) :=
+      remainder_arc_pointwise χ hp hχ hrne β P X hq1 hqP n
+    rw [heq]
+    exact norm_add₃_le.trans (add_le_add (add_le_add
+      (norm_character_arc_integral731 q n ht f g hf hg _ _ hF hG)
+      (norm_character_arc_integral731 q n ht g f hg hf _ _ hG hF))
+      (norm_character_arc_integral731 q n ht g g hg hg _ _ hG hG))
+  have h1 := hgroup ⌊P⌋₊ n hn M H hM hH
+  have h2 := hgroup ⌊P⌋₊ n hn H M hH hM
+  have h3 := hgroup ⌊P⌋₊ n hn H H hH hH
+  rw [hMsum, hHsum] at h1 h2
+  rw [hHsum] at h3
+  change ‖R1 P X (n : ℤ) - ∑ q ∈ S, A q‖ ≤ 4 * C * ρ * (W * Real.sqrt X + W ^ 2)
+  rw [hA X hXA n, ← sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ((sum_le_sum hterm).trans ?_)
+  rw [sum_add_distrib, sum_add_distrib]
+  refine (add_le_add (add_le_add h1 h2) h3).trans ?_
+  have hρ : 0 ≤ ρ := by dsimp [ρ]; positivity
+  have h := mul_nonneg (mul_nonneg hC.le hρ) (sq_nonneg W)
+  nlinarith only [h]
+
+end PrimeProduct731
+
 /-! ### Leaves -/
 
 /-- LEAF: P0015 displays (6.1) to (6.9) with the exceptional additions (6.2̃), (6.4̃), (6.6̃) and
@@ -251,7 +1351,7 @@ theorem mv_64_tilde_remainder : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧
               2 * crossWeight χ q n * arcTTt β (X ^ θ) X q n)‖ ≤
           C * ((n : ℝ) / (n.totient : ℝ)) *
             (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2) := by
-  sorry
+  exact PrimeProduct731.mv_64_tilde_remainder_proved731 Lemma2MVSplit.lemma55_split
 
 /-- LEAF: P0015 display (6.1̃0), page 364, first integral, class MEDIUM. By partial summation
 `T̃(η) ≪ ‖η‖⁻¹`, since the coefficients `n^{β̃-1}` lie in `(0,1]` and decrease for `β̃ ≤ 1`; so
@@ -519,6 +1619,496 @@ theorem mv_619_weights : ∃ C : ℝ, 0 < C ∧
         (r : ℝ) / ((q.totient : ℝ) * (q / Int.gcd (n : ℤ) q).totient) := add_le_add hE hK
     _ = _ := by ring
 
+/-! ### Transplanted helpers from the SPLIT_near_zero_*728 cluster (private; proofs copied
+verbatim from those modules, names prefixed `t728_`; all their other dependencies already lie
+in this file's import closure). -/
+
+/-- LEAF. P0015 page 365 displays 6.16 tilde and 6.20. Class MEDIUM.
+Both exceptional LeanLab.Perelli1996.Series320.coefficient series are absolutely convergent at every
+positive integer frequency. This does not identify their Euler products. -/
+private theorem t728_summable_exc_cross (r : ℕ) [NeZero r]
+    (χ : DirichletCharacter ℂ r) (hχ : χ.IsPrimitive) (hχ2 : χ ^ 2 = 1)
+    (n : ℕ) (hn : 1 ≤ n) :
+    Summable (fun q : ℕ => ‖excWeight χ q n‖) ∧
+      Summable (fun q : ℕ => ‖crossWeight χ q n‖) := by
+  classical
+  let w : ℕ → ℝ := fun q => 1 / ((q.totient : ℝ) * (q / Nat.gcd q n).totient)
+  obtain ⟨K, hK, htail⟩ := LeanLab.Perelli1996.InverseTotient320.inverse_totient_sq_tail
+  have hw : Summable w := by
+    apply summable_of_sum_le (fun q => by dsimp [w]; positivity)
+      (c := K / (1 / 2) * ((n : ℝ) * n.divisors.card / n.totient))
+    intro s
+    have he : (∑ q ∈ s, w q) = ∑ q ∈ s.filter (fun q => 0 < q), w q := by
+      symm
+      apply Finset.sum_subset (Finset.filter_subset _ _)
+      intro q hq hnot
+      have hq0 : q = 0 := by simp only [mem_filter, hq, true_and] at hnot; omega
+      simp [hq0, w]
+    rw [he]
+    exact LeanLab.Perelli1996.Tail320.finite_totient_tail n (by omega) (1 / 2) K
+      (by norm_num) htail _ (by
+        intro q hq
+        have hp := (mem_filter.mp hq).2
+        refine ⟨hp, ?_⟩
+        have : (1 : ℝ) ≤ q := by exact_mod_cast hp
+        linarith)
+  obtain ⟨C, hC, hweight⟩ := mv_619_weights
+  have hb (q : ℕ) : ‖excWeight χ q n‖ + ‖crossWeight χ q n‖ ≤ C * r * w q := by
+    by_cases hq : q = 0
+    · subst q
+      simp [excWeight_of_tau χ n (tauInd_zero χ), crossWeight_of_tau χ n (tauInd_zero χ), w]
+    by_cases hrq : r ∣ q
+    · have h := hweight r inferInstance χ hχ hχ2 q n (by omega) hrq hn
+      simpa [w, Int.gcd_natCast_natCast, Nat.gcd_comm, mul_assoc] using h
+    · rw [excWeight_of_tau χ n (tauInd_of_not_dvd χ hrq),
+        crossWeight_of_tau χ n (tauInd_of_not_dvd χ hrq), norm_zero, zero_add]
+      dsimp [w]
+      positivity
+  have hmajor := hw.mul_left (C * (r : ℝ))
+  constructor
+  · exact hmajor.of_nonneg_of_le (fun q => norm_nonneg _) (fun q =>
+      (le_add_of_nonneg_right (norm_nonneg _)).trans (hb q))
+  · exact hmajor.of_nonneg_of_le (fun q => norm_nonneg _) (fun q =>
+      (le_add_of_nonneg_left (norm_nonneg _)).trans (hb q))
+
+
+/-- LEAF. P0015 page 358 Lemma 5.1. Class EASY.
+The Gauss square of a primitive quadratic character is chi of minus one
+ times its conductor. -/
+private theorem t728_primitive_gauss_square (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (hsq : χ ^ 2 = 1) :
+    gaussSum χ ZMod.stdAddChar ^ 2 = χ (-1) * (r : ℂ) := by
+  have hi : χ⁻¹ = χ := inv_eq_of_mul_eq_one_right (by simpa only [pow_two] using hsq)
+  simpa only [hi, pow_two] using
+    LeanLab.RieselVaughan1983.GaussImprim.gauss_mul_inv_gauss hχ
+
+
+/-- LEAF. P0015 page 358 Lemma 5.2 and page 365 display 6.16 tilde. Class EASY.
+Squaring the induced Gauss formula separates the quotient Mobius factor,
+the quotient character value and the primitive quadratic Gauss square. -/
+private theorem t728_induced_gauss_square (r q : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (hsq : χ ^ 2 = 1) (hrq : r ∣ q) (hq : 1 ≤ q) :
+    tauInd χ q ^ 2 = ((ArithmeticFunction.moebius (q / r) : ℤ) : ℂ) ^ 2 *
+      χ ((q / r : ℕ) : ZMod r) ^ 2 * (χ (-1) * (r : ℂ)) := by
+  letI : NeZero q := ⟨by omega⟩
+  have h := Lemma2MVSplit.mv_lemma52 r q χ hrq hq hχ
+  rw [Lemma2MVSplit.rem66_cchi_one_eq_gaussSum,
+    Lemma2MVSplit.rem66_cchi_one_eq_gaussSum] at h
+  unfold tauInd
+  rw [dif_pos (show r ∣ q ∧ q ≠ 0 from ⟨hrq, by omega⟩), h,
+    mul_pow, mul_pow, t728_primitive_gauss_square r χ hχ hsq]
+
+
+/-- LEAF. P0015 page 358 Lemmas 5.1 and 5.2. Class EASY.
+For a quadratic character the quotient character square is exactly the
+coprimality indicator. -/
+private theorem t728_induced_gauss_square_coprime (r q : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (hsq : χ ^ 2 = 1) (hrq : r ∣ q) (hq : 1 ≤ q) :
+    tauInd χ q ^ 2 = if Nat.Coprime (q / r) r then
+      ((ArithmeticFunction.moebius (q / r) : ℤ) : ℂ) ^ 2 * (χ (-1) * (r : ℂ)) else 0 := by
+  rw [t728_induced_gauss_square r q χ hχ hsq hrq hq]
+  by_cases hc : Nat.Coprime (q / r) r
+  · rw [if_pos hc]
+    have hu : IsUnit ((q / r : ℕ) : ZMod r) := (ZMod.isUnit_iff_coprime _ _).mpr hc
+    have hs : χ ((q / r : ℕ) : ZMod r) ^ 2 = 1 := by
+      rw [← χ.pow_apply' two_ne_zero, hsq, MulChar.one_apply hu]
+    rw [hs, mul_one]
+  · rw [if_neg hc]
+    have hz : χ ((q / r : ℕ) : ZMod r) = 0 :=
+      MulChar.map_nonunit χ (fun hu => hc ((ZMod.isUnit_iff_coprime _ _).mp hu))
+    simp [hz]
+
+
+/-- LEAF. P0015 page 358 display 5.2 and page 365 display 6.16 tilde. Class EASY.
+The signed ordinary Ramanujan sum has the existing natural frequency value. -/
+private theorem t728_ramanujan_neg_nat (q n : ℕ) (hq : 1 ≤ q) :
+    ramanujan q (-(n : ℤ)) = LeanLab.Perelli1996.Ramanujan103.ramanujanSum q n := by
+  have heq (m : ℤ) : ramanujan q m =
+      LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt q m := by
+    unfold ramanujan LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt
+    apply Finset.sum_congr rfl
+    intro a _
+    unfold U1539.eC LeanLab.Perelli1996.Kernel.e
+    congr 1
+    push_cast
+    ring
+  rw [heq, LeanLab.Perelli1996.RamanujanInt400.ramanujanSumInt_eq_natAbs q _ (by omega)]
+  simp
+
+
+/-- LEAF. P0015 page 365 display 6.16 tilde. Class MEDIUM.
+At a multiple r k the exceptional LeanLab.Perelli1996.Series320.coefficient is its conductor LeanLab.Perelli1996.Series320.coefficient
+times the ordinary LeanLab.Perelli1996.Series320.coefficient at k when k is coprime to r, and zero otherwise. -/
+private theorem t728_exc_coefficient_multiple (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (hsq : χ ^ 2 = 1) (n k : ℕ) :
+    excWeight χ (r * k) n =
+      (χ (-1) * (r : ℂ) * ramanujan r (-(n : ℤ)) / (r.totient : ℂ) ^ 2) *
+        (if Nat.Coprime k r then LeanLab.Perelli1996.Series320.coefficient n k else 0) := by
+  classical
+  have hr : 1 ≤ r := NeZero.pos r
+  by_cases hk : k = 0
+  · subst k
+    simp [excWeight_of_tau χ n (tauInd_zero χ), LeanLab.Perelli1996.Series320.coefficient_zero]
+  have hk1 : 1 ≤ k := by omega
+  have hrk : 1 ≤ r * k := Nat.mul_pos hr hk1
+  have hdiv : r ∣ r * k := dvd_mul_right r k
+  have ht := t728_induced_gauss_square_coprime r (r * k) χ hχ hsq hdiv hrk
+  rw [Nat.mul_div_cancel_left _ (NeZero.pos r)] at ht
+  by_cases hc : Nat.Coprime k r
+  · rw [if_pos hc] at ht ⊢
+    rw [excWeight, ht, Nat.totient_mul hc.symm,
+      t728_ramanujan_neg_nat (r * k) n hrk,
+      LeanLab.Perelli1996.Ramanujan103.ramanujanSum_mul r k n (by omega) (by omega) hc.symm,
+      t728_ramanujan_neg_nat r n hr]
+    unfold LeanLab.Perelli1996.Series320.coefficient
+    push_cast
+    simp only [div_eq_mul_inv, mul_inv_rev, mul_pow]
+    ring
+  · rw [if_neg hc] at ht ⊢
+    simp [excWeight, ht]
+
+
+/-- LEAF. P0015 page 365 display 6.16 tilde. Class MEDIUM.
+Removing all moduli sharing a prime with r removes precisely those prime
+factors from the absolutely convergent ordinary Ramanujan series. -/
+private theorem t728_coprime_coefficient_euler (r n : ℕ) (hn : 1 ≤ n) :
+    HasSum (fun k : ℕ => if Nat.Coprime k r then LeanLab.Perelli1996.Series320.coefficient n k else 0)
+      (((∏' p : Nat.Primes, if p.1 ∣ r then 1 else
+        DQDisplay21P0082.singFactor (n : ℤ) p.1) : ℝ) : ℂ) := by
+  classical
+  let f : ℕ → ℂ := fun k => if Nat.Coprime k r then LeanLab.Perelli1996.Series320.coefficient n k else 0
+  have hf0 : f 0 = 0 := by simp [f, LeanLab.Perelli1996.Series320.coefficient_zero]
+  have hf1 : f 1 = 1 := by simp [f, LeanLab.Perelli1996.Series320.coefficient_one]
+  have hfm : ∀ {a b : ℕ}, Nat.Coprime a b → f (a * b) = f a * f b := by
+    intro a b hab
+    dsimp only [f]
+    by_cases h : Nat.Coprime (a * b) r
+    · obtain ⟨ha, hb⟩ := Nat.coprime_mul_iff_left.mp h
+      rw [if_pos h, if_pos ha, if_pos hb]
+      exact LeanLab.Perelli1996.Series320.coefficient_mul n a b hab
+    · rw [if_neg h]
+      by_cases ha : Nat.Coprime a r
+      · have hb : ¬ Nat.Coprime b r := fun hb => h (Nat.coprime_mul_iff_left.mpr ⟨ha, hb⟩)
+        rw [if_pos ha, if_neg hb, mul_zero]
+      · rw [if_neg ha, zero_mul]
+  have hfs : Summable (fun k => ‖f k‖) :=
+    (LeanLab.Perelli1996.Series320.summable_norm_coefficient n (by omega)).of_nonneg_of_le (fun k => norm_nonneg _) (by
+      intro k
+      dsimp [f]
+      split_ifs <;> simp)
+  have heuler := EulerProduct.eulerProduct_tprod (f := f) hf1 hfm hfs hf0
+  have hfactor (p : Nat.Primes) : (∑' e : ℕ, f (p.1 ^ e)) =
+      ((if p.1 ∣ r then 1 else DQDisplay21P0082.singFactor (n : ℤ) p.1 : ℝ) : ℂ) := by
+    have hzero (e : ℕ) (he : e ∉ ({0, 1} : Finset ℕ)) : f (p.1 ^ e) = 0 := by
+      have hcoef : LeanLab.Perelli1996.Series320.coefficient n (p.1 ^ e) = 0 := by
+        apply LeanLab.Perelli1996.Series320.coefficient_nonsquarefree
+        have he2 : 2 ≤ e := by simp only [mem_insert, mem_singleton] at he; omega
+        rw [Nat.squarefree_pow_iff p.2.ne_one (by omega)]
+        simp only [not_and]
+        omega
+      simp [f, hcoef]
+    rw [tsum_eq_sum hzero, Finset.sum_pair (by decide : (0 : ℕ) ≠ 1), pow_zero, pow_one, hf1]
+    by_cases hp : p.1 ∣ r
+    · have hc : ¬ Nat.Coprime p.1 r := fun h => (p.2.coprime_iff_not_dvd.mp h) hp
+      simp [f, hp, hc]
+    · have hc : Nat.Coprime p.1 r := p.2.coprime_iff_not_dvd.mpr hp
+      change (1 + if Nat.Coprime p.1 r then LeanLab.Perelli1996.Series320.coefficient n p.1 else 0) = _
+      rw [if_pos hc, if_neg hp]
+      rw [LeanLab.Perelli1996.Series320.coefficient_prime n p.1 p.2]
+      congr 1
+      simp only [LeanLab.Perelli1996.singF, DQDisplay21P0082.singFactor]
+      norm_cast
+  have hprod : (((∏' p : Nat.Primes, if p.1 ∣ r then 1 else
+        DQDisplay21P0082.singFactor (n : ℤ) p.1) : ℝ) : ℂ) =
+      ∏' p : Nat.Primes, ((if p.1 ∣ r then 1 else
+        DQDisplay21P0082.singFactor (n : ℤ) p.1 : ℝ) : ℂ) :=
+    Complex.isometry_ofReal.isClosedEmbedding.map_tprod _ (g := Complex.ofRealHom)
+  have heq : (∑' k, f k) = (((∏' p : Nat.Primes, if p.1 ∣ r then 1 else
+        DQDisplay21P0082.singFactor (n : ℤ) p.1) : ℝ) : ℂ) := by
+    rw [← heuler, hprod]
+    exact tprod_congr hfactor
+  exact heq ▸ hfs.of_norm.hasSum
+
+
+/-- LEAF. P0015 page 365 display 6.16 tilde and P0082 page 359 display 12.
+Class MEDIUM. The conductor factor and the coprime ordinary Euler product
+give the full absolutely convergent exceptional singular series. -/
+private theorem t728_exceptional_series (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (hsq : χ ^ 2 = 1) (n : ℕ) (hn : 1 ≤ n) :
+    Summable (fun q : ℕ => ‖excWeight χ q n‖) ∧
+      HasSum (fun q : ℕ => excWeight χ q n) ((twistedSing χ (n : ℤ) : ℝ) : ℂ) := by
+  classical
+  refine ⟨(t728_summable_exc_cross r χ hχ hsq n hn).1, ?_⟩
+  let c : ℂ := χ (-1) * (r : ℂ) * ramanujan r (-(n : ℤ)) / (r.totient : ℂ) ^ 2
+  have hOrd := t728_coprime_coefficient_euler r n hn
+  have hS : HasSum ((fun q : ℕ => excWeight χ q n) ∘ fun k : ℕ => r * k)
+      (c * (((∏' p : Nat.Primes, if p.1 ∣ r then 1 else
+        DQDisplay21P0082.singFactor (n : ℤ) p.1) : ℝ) : ℂ)) := by
+    convert hOrd.mul_left c using 1
+    funext k
+    exact t728_exc_coefficient_multiple r χ hχ hsq n k
+  have hinj : Function.Injective (fun k : ℕ => r * k) := by
+    intro a b hab
+    exact Nat.eq_of_mul_eq_mul_left (NeZero.pos r) hab
+  have hsupp : ∀ q ∉ Set.range (fun k : ℕ => r * k), excWeight χ q n = 0 := by
+    intro q hq
+    apply excWeight_of_tau χ n
+    apply tauInd_of_not_dvd χ
+    rintro ⟨k, hk⟩
+    exact hq ⟨k, hk.symm⟩
+  rw [hinj.hasSum_iff hsupp] at hS
+  have hreal : (((χ (-1)).re : ℝ) : ℂ) = χ (-1) := by
+    have hQ := MulChar.isQuadratic_iff_sq_eq_one.mpr hsq
+    rcases hQ (-1) with h | h | h <;> simp [h]
+  have hphi : (r.totient : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (NeZero.pos r)).ne'
+  have hg : Nat.gcd r n = Int.gcd (n : ℤ) r := by
+    simp [Int.gcd_natCast_natCast, Nat.gcd_comm]
+  have hc : c = (((χ (-1)).re * (ArithmeticFunction.moebius (r / Int.gcd (n : ℤ) r) : ℝ) *
+      ((r : ℝ) / ((r.totient : ℝ) * (r / Int.gcd (n : ℤ) r).totient)) : ℝ) : ℂ) := by
+    dsimp [c]
+    rw [t728_ramanujan_neg_nat r n (NeZero.pos r),
+      LeanLab.Perelli1996.Ramanujan400.ramanujanSum_formula r n (NeZero.pos r), hg]
+    push_cast
+    rw [hreal]
+    field_simp [hphi]
+  have hvalue : c * (((∏' p : Nat.Primes, if p.1 ∣ r then 1 else
+      DQDisplay21P0082.singFactor (n : ℤ) p.1) : ℝ) : ℂ) =
+      ((twistedSing χ (n : ℤ) : ℝ) : ℂ) := by
+    rw [hc]
+    unfold twistedSing
+    push_cast
+    rfl
+  exact hvalue ▸ hS
+
+
+/-- LEAF. P0015 page 365 display 6.20, from Lemma 5.4 on pages 358 and 359.
+Class MEDIUM. At a frequency not coprime to the primitive conductor,
+every mixed LeanLab.Perelli1996.Series320.coefficient vanishes. -/
+private theorem t728_cross_coefficient_zero (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (n : ℕ) (hn : 1 ≤ n) (hcn : ¬ Nat.Coprime n r) (q : ℕ) :
+    crossWeight χ q n = 0 := by
+  classical
+  by_cases hq : q = 0
+  · subst q
+    exact crossWeight_of_tau χ n (tauInd_zero χ)
+  by_cases hrq : r ∣ q
+  swap
+  · exact crossWeight_of_tau χ n (tauInd_of_not_dvd χ hrq)
+  by_cases hμ : (ArithmeticFunction.moebius q : ℤ) = 0
+  · simp [crossWeight, hμ]
+  have hsq : Squarefree q := ArithmeticFunction.moebius_ne_zero_iff_squarefree.mp hμ
+  have hcop : Nat.Coprime (q / Nat.gcd q n) n :=
+    Nat.coprime_div_gcd_of_squarefree hsq (by omega)
+  have hnd : ¬ r ∣ q / Nat.gcd q n := by
+    intro hdiv
+    exact hcn (Nat.Coprime.coprime_dvd_left hdiv hcop).symm
+  letI : NeZero q := ⟨hq⟩
+  have hcond : (DirichletCharacter.changeLevel hrq χ).conductor = r := by
+    rw [DirichletCharacter.conductor_changeLevel, hχ]
+  have hz := Lemma2MVSplit.mv_lemma54_case1 q (DirichletCharacter.changeLevel hrq χ)
+    (by omega) (-(n : ℤ)) (by simpa only [hcond, Int.natAbs_neg, Int.natAbs_natCast] using hnd)
+  have heq : ramanujanInd χ q n =
+      Lemma2MVSplit.rem66_cchi (DirichletCharacter.changeLevel hrq χ) (-(n : ℤ)) := by
+    rw [ramanujanInd, dif_pos hrq]
+    unfold Lemma2MVSplit.rem66_cchi
+    apply Finset.sum_congr rfl
+    intro a _
+    congr 2
+    push_cast
+    ring
+  rw [← heq] at hz
+  simp [crossWeight, hz]
+
+
+/-- LEAF. P0015 page 365 display 6.20 and page 358 Lemma 5.4. Class MEDIUM.
+At frequencies coprime to the primitive conductor, each mixed LeanLab.Perelli1996.Series320.coefficient
+at r k is bounded by r over phi r squared times the absolute ordinary LeanLab.Perelli1996.Series320.coefficient at k. -/
+private theorem t728_cross_coefficient_norm (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r)
+    (hχ : χ.IsPrimitive) (n : ℕ) (hn : 1 ≤ n) (hcn : Nat.Coprime n r) (k : ℕ) :
+    ‖crossWeight χ (r * k) n‖ ≤ (r : ℝ) / (r.totient : ℝ) ^ 2 *
+      ‖LeanLab.Perelli1996.Series320.coefficient n k‖ := by
+  classical
+  by_cases hk : k = 0
+  · subst k
+    simp [crossWeight_of_tau χ n (tauInd_zero χ), LeanLab.Perelli1996.Series320.coefficient_zero]
+  have hr : 1 ≤ r := NeZero.pos r
+  have hk1 : 1 ≤ k := by omega
+  have hrk : 1 ≤ r * k := Nat.mul_pos hr hk1
+  letI : NeZero (r * k) := ⟨by omega⟩
+  by_cases hμ : (ArithmeticFunction.moebius (r * k) : ℤ) = 0
+  · rw [crossWeight, hμ, Int.cast_zero, zero_mul, zero_mul, zero_div, norm_zero]
+    positivity
+  have hsq : Squarefree (r * k) := ArithmeticFunction.moebius_ne_zero_iff_squarefree.mp hμ
+  have hkr : Nat.Coprime k r := (Nat.coprime_of_squarefree_mul hsq).symm
+  have hksq : Squarefree k := hsq.squarefree_of_dvd (dvd_mul_left k r)
+  have hkgmul : (k / Nat.gcd k n) * Nat.gcd k n = k := Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+  have hkg1 : 1 ≤ k / Nat.gcd k n := Nat.pos_of_ne_zero (by
+    intro hz
+    rw [hz, zero_mul] at hkgmul
+    exact hk hkgmul.symm)
+  have hkgSq : Squarefree (k / Nat.gcd k n) :=
+    hksq.squarefree_of_dvd (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left k n))
+  have hφr : (0 : ℝ) < r.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos r)
+  have hφk : (0 : ℝ) < k.totient := by exact_mod_cast Nat.totient_pos.mpr (by omega)
+  have hφg : (0 : ℝ) < (k / Nat.gcd k n).totient := by exact_mod_cast Nat.totient_pos.mpr (by omega)
+  have hcoef : ‖LeanLab.Perelli1996.Series320.coefficient n k‖ =
+      1 / ((k.totient : ℝ) * (k / Nat.gcd k n).totient) := by
+    have hμk : ((ArithmeticFunction.moebius k : ℤ) : ℂ) ^ 2 = 1 := by
+      exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hksq
+    have hμg : ‖((ArithmeticFunction.moebius (k / Nat.gcd k n) : ℤ) : ℂ)‖ = 1 := by
+      rw [Complex.norm_intCast]
+      exact_mod_cast ArithmeticFunction.abs_moebius_eq_one_of_squarefree hkgSq
+    rw [LeanLab.Perelli1996.Series320.coefficient, hμk,
+      LeanLab.Perelli1996.Ramanujan400.ramanujanSum_formula k n (by omega)]
+    simp only [norm_mul, norm_div, norm_one, norm_pow, Complex.norm_natCast, hμg]
+    field_simp [ne_of_gt hφk, ne_of_gt hφg]
+  have hq1 := Lemma2MVSplit.mv_p360_q1 r k n hkr
+  simp only [hcn.symm.gcd_eq_one, Nat.div_one] at hq1
+  have hc : ‖ramanujanInd χ (r * k) n‖ ≤
+      Real.sqrt r * ((k.totient : ℝ) / (k / Nat.gcd k n).totient) := by
+    have heq : ramanujanInd χ (r * k) n =
+        Lemma2MVSplit.rem66_cchi (DirichletCharacter.changeLevel (dvd_mul_right r k) χ) (-(n : ℤ)) := by
+      rw [ramanujanInd, dif_pos (dvd_mul_right r k)]
+      unfold Lemma2MVSplit.rem66_cchi
+      apply Finset.sum_congr rfl
+      intro a _
+      congr 2
+      push_cast
+      ring
+    rw [heq]
+    have hb := Lemma2MVSplit.mv_cchi_bound Lemma2MVSplit.mv_lemma52 (r * k)
+      (DirichletCharacter.changeLevel (dvd_mul_right r k) χ) hrk (-(n : ℤ))
+    rw [DirichletCharacter.conductor_changeLevel, hχ] at hb
+    simp only [Int.natAbs_neg, Int.natAbs_natCast] at hb
+    have hb' : ‖Lemma2MVSplit.rem66_cchi (DirichletCharacter.changeLevel (dvd_mul_right r k) χ) (-(n : ℤ))‖ ≤
+        Real.sqrt r * (((r * k).totient : ℝ) / ((r * k) / Nat.gcd (r * k) n).totient) :=
+      hb.trans (by split_ifs; exact le_rfl; positivity)
+    rw [hq1.1, Nat.totient_mul hq1.2, Nat.totient_mul hkr.symm] at hb'
+    push_cast at hb'
+    have he : ((r.totient : ℝ) * k.totient) / ((r.totient : ℝ) * (k / Nat.gcd k n).totient) =
+        (k.totient : ℝ) / (k / Nat.gcd k n).totient := by field_simp [ne_of_gt hφr]
+    rwa [he] at hb'
+  have hτsq : ‖tauInd χ (r * k)‖ ^ 2 ≤ (r : ℝ) := by
+    unfold tauInd
+    rw [dif_pos (show r ∣ r * k ∧ r * k ≠ 0 from ⟨dvd_mul_right r k, by omega⟩)]
+    exact Lu2010GaussBound.induced_gauss_norm_sq_le χ hχ (dvd_mul_right r k)
+  have hτ : ‖tauInd χ (r * k)‖ ≤ Real.sqrt r := by
+    nlinarith [Real.sq_sqrt (Nat.cast_nonneg r), Real.sqrt_nonneg (r : ℝ), norm_nonneg (tauInd χ (r * k))]
+  have hμle : ‖((ArithmeticFunction.moebius (r * k) : ℤ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_intCast]
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := r * k)
+  rw [hcoef, crossWeight, norm_div, norm_mul, norm_mul, norm_pow, Complex.norm_natCast]
+  calc _ ≤ 1 * (Real.sqrt r * ((k.totient : ℝ) / (k / Nat.gcd k n).totient)) * Real.sqrt r /
+        ((r * k).totient : ℝ) ^ 2 := by gcongr
+    _ = Real.sqrt r ^ 2 * ((k.totient : ℝ) / (k / Nat.gcd k n).totient) /
+        (((r.totient : ℝ) * k.totient) ^ 2) := by rw [Nat.totient_mul hkr.symm]; push_cast; ring
+    _ = _ := by
+      rw [Real.sq_sqrt (Nat.cast_nonneg r)]
+      field_simp [ne_of_gt hφr, ne_of_gt hφk, ne_of_gt hφg]
+
+
+/-- LEAF. P0015 page 360 Lemma 5.5 and page 365 display 6.20. Class MEDIUM.
+The sum of the absolute ordinary Ramanujan coefficients is at most an
+absolute constant times n divided by phi n, uniformly for positive n. -/
+private theorem t728_absolute_ramanujan_bound : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
+    (∑' q : ℕ, ‖LeanLab.Perelli1996.Series320.coefficient n q‖) ≤ C * ((n : ℝ) / n.totient) := by
+  classical
+  let a : Nat.Primes → ℝ := fun p => 1 / ((p.1 : ℝ) - 1) ^ 2
+  have ha : Summable a := by
+    have hs : Summable (fun p : Nat.Primes => 1 / (p.1 : ℝ) ^ 2) :=
+      (Real.summable_one_div_nat_pow.mpr one_lt_two).comp_injective Subtype.val_injective
+    refine (hs.mul_left 4).of_nonneg_of_le (fun p => by dsimp [a]; positivity) (fun p => ?_)
+    have hp : (2 : ℝ) ≤ p.1 := by exact_mod_cast p.2.two_le
+    have hp0 : 0 < (p.1 : ℝ) - 1 := by linarith
+    dsimp [a]
+    rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  have hA : Multipliable (fun p => 1 + a p) := Real.multipliable_one_add_of_summable ha
+  let A : ℝ := ∏' p : Nat.Primes, (1 + a p)
+  refine ⟨|A| + 1, by positivity, fun n hn => ?_⟩
+  let f : ℕ → ℝ := fun q => ‖LeanLab.Perelli1996.Series320.coefficient n q‖
+  have hf0 : f 0 = 0 := by simp [f, LeanLab.Perelli1996.Series320.coefficient_zero]
+  have hf1 : f 1 = 1 := by simp [f, LeanLab.Perelli1996.Series320.coefficient_one]
+  have hfm : ∀ {q k : ℕ}, Nat.Coprime q k → f (q * k) = f q * f k := by
+    intro q k hqk
+    simp only [f, LeanLab.Perelli1996.Series320.coefficient_mul n q k hqk, norm_mul]
+  have hfs : Summable (fun q => ‖f q‖) := by
+    simpa only [f, norm_norm] using LeanLab.Perelli1996.Series320.summable_norm_coefficient n (by omega)
+  have heuler := EulerProduct.eulerProduct_hasProd (f := f) hf1 hfm hfs hf0
+  have hfactor (p : Nat.Primes) : (∑' e : ℕ, f (p.1 ^ e)) = 1 + f p.1 := by
+    have hz (e : ℕ) (he : e ∉ ({0, 1} : Finset ℕ)) : f (p.1 ^ e) = 0 := by
+      have hc : LeanLab.Perelli1996.Series320.coefficient n (p.1 ^ e) = 0 := by
+        apply LeanLab.Perelli1996.Series320.coefficient_nonsquarefree
+        have he2 : 2 ≤ e := by simp only [mem_insert, mem_singleton] at he; omega
+        rw [Nat.squarefree_pow_iff p.2.ne_one (by omega)]
+        simp only [not_and]
+        omega
+      simp [f, hc]
+    rw [tsum_eq_sum hz, Finset.sum_pair (by decide : (0 : ℕ) ≠ 1), pow_zero, pow_one, hf1]
+  have hF : HasProd (fun p : Nat.Primes => 1 + f p.1) (∑' q, f q) := by
+    convert heuler using 1
+    funext p
+    exact (hfactor p).symm
+  let b : Nat.Primes → ℝ := fun p => if p.1 ∣ n then 1 + 1 / ((p.1 : ℝ) - 1) else 1
+  let s : Finset Nat.Primes := n.primeFactors.subtype Nat.Prime
+  have hout (p : Nat.Primes) (hp : p ∉ s) : ¬ p.1 ∣ n := by
+    intro hd
+    apply hp
+    exact Finset.mem_subtype.mpr (Nat.mem_primeFactors.mpr ⟨p.2, hd, by omega⟩)
+  have hB : Multipliable b := multipliable_of_ne_finset_one (s := s) (fun p hp => by simp [b, hout p hp])
+  have hbp : (∏' p : Nat.Primes, b p) = ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℝ) - 1)) := by
+    rw [tprod_eq_prod (s := s) (fun p hp => by simp [b, hout p hp])]
+    refine (Finset.prod_subtype_eq_prod_filter (s := n.primeFactors) (p := Nat.Prime)
+      (fun p => if p ∣ n then 1 + 1 / ((p : ℝ) - 1) else 1)).trans ?_
+    rw [Finset.filter_true_of_mem fun p hp => Nat.prime_of_mem_primeFactors hp]
+    exact Finset.prod_congr rfl fun p hp => by simp [Nat.dvd_of_mem_primeFactors hp]
+  have hphiProd : (∏' p : Nat.Primes, b p) = (n : ℝ) / n.totient := by
+    rw [hbp]
+    have hbase := Lemma2MVSplit.lem55_prod_combine 1 (by norm_num) (n : ℤ) (by omega)
+    have hfilter : n.primeFactors.filter (fun p => ¬ p ∣ 1) = n.primeFactors :=
+      Finset.filter_true_of_mem (fun p hp => by simp [Nat.dvd_one, (Nat.prime_of_mem_primeFactors hp).ne_one])
+    have hb' : (∏ p ∈ n.primeFactors, (1 - 1 / (p : ℝ))⁻¹) = (n : ℝ) / n.totient := by
+      simpa only [Int.natAbs_natCast, Nat.gcd_one_left, Nat.primeFactors_one,
+        Finset.prod_empty, mul_one, hfilter] using hbase
+    rw [← hb']
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    have hp0 : (p : ℝ) ≠ 0 := by linarith
+    have hp1 : (p : ℝ) - 1 ≠ 0 := by linarith
+    field_simp [hp0, hp1] <;> ring
+  have hpoint (p : Nat.Primes) : 1 + f p.1 ≤ (1 + a p) * b p := by
+    have hp2 : (2 : ℝ) ≤ p.1 := by exact_mod_cast p.2.two_le
+    have hp0 : 0 < (p.1 : ℝ) - 1 := by linarith
+    have hbound := LeanLab.Perelli1996.Ramanujan400.norm_weighted_ramanujanSum_le p.1 n p.2.pos
+    change ‖LeanLab.Perelli1996.Series320.coefficient n p.1‖ ≤ _ at hbound
+    by_cases hd : p.1 ∣ n
+    · have hg : Nat.gcd p.1 n = p.1 := Nat.gcd_eq_left_iff_dvd.mpr hd
+      rw [hg, Nat.div_self p.2.pos, Nat.totient_one, Nat.totient_prime p.2] at hbound
+      push_cast [Nat.cast_sub p.2.one_le] at hbound
+      dsimp [f, a, b]
+      rw [if_pos hd]
+      have hu : 0 ≤ 1 / ((p.1 : ℝ) - 1) := by positivity
+      have ha0 : 0 ≤ 1 / ((p.1 : ℝ) - 1) ^ 2 := by positivity
+      calc _ ≤ 1 + 1 / ((p.1 : ℝ) - 1) := by simpa only [mul_one, add_comm] using add_le_add_left hbound 1
+        _ = 1 * (1 + 1 / ((p.1 : ℝ) - 1)) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    · have hg : Nat.gcd p.1 n = 1 := (p.2.coprime_iff_not_dvd.mpr hd).gcd_eq_one
+      rw [hg, Nat.div_one, Nat.totient_prime p.2] at hbound
+      push_cast [Nat.cast_sub p.2.one_le] at hbound
+      dsimp [f, a, b]
+      rw [if_neg hd, mul_one]
+      have he : (p.1 : ℝ) - 1 ≠ 0 := by linarith
+      simpa only [pow_two, add_comm] using add_le_add_left hbound 1
+  have hbound : (∑' q, f q) ≤ A * (∏' p : Nat.Primes, b p) := by
+    apply le_of_tendsto_of_tendsto' hF (hA.hasProd.mul hB.hasProd)
+    intro t
+    exact Finset.prod_le_prod₀ (fun p hp => by positivity) (fun p hp => hpoint p)
+  rw [hphiProd] at hbound
+  exact hbound.trans (mul_le_mul_of_nonneg_right (by have := le_abs_self A; linarith) (by positivity))
+
+
 /-- LEAF: P0015 display (6.1̃6), page 365, class MEDIUM, by Lemma 5.1 and (5.2):
 `𝔖̃(n) = Σ_{q ≥ 1, r̃ ∣ q} τ(χ̃χ₀)² c_q(-n) φ(q)⁻²
   = χ̃(-1) μ(r̃/(r̃,n)) r̃ φ(r̃)⁻¹ φ(r̃/(r̃,n))⁻¹ ∏_{p∤r̃, p∤n} (1 - (p-1)⁻²) ∏_{p∤r̃, p∣n} (1 + (p-1)⁻¹)`,
@@ -527,7 +2117,9 @@ theorem mv_616_tilde : ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ
     χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → ∀ n : ℕ, 1 ≤ n →
       Summable (fun q : ℕ => ‖excWeight χ q n‖) ∧
         HasSum (fun q : ℕ => excWeight χ q n) ((twistedSing χ (n : ℤ) : ℝ) : ℂ) := by
-  sorry
+  intro r hr χ hprim hsq _ n hn
+  letI : NeZero r := hr
+  exact t728_exceptional_series r χ hprim hsq n hn
 
 /-- LEAF: P0015 display (6.20), page 365, class MEDIUM:
 `Σ_{q ≥ 1, r̃ ∣ q} μ(q) τ(χ̃χ₀) c_{χ̃χ₀}(-n) φ(q)⁻² = μ(r̃) χ̃(n) r̃ φ(r̃)⁻² ∏ ∏
@@ -538,7 +2130,51 @@ theorem mv_620 : ∃ C : ℝ, 0 < C ∧ ∀ (r : ℕ) (_ : NeZero r) (χ : Diric
         ‖∑' q : ℕ, crossWeight χ q n‖ ≤
           C * ‖χ ((n : ℤ) : ZMod r)‖ ^ 2 * (r : ℝ) / (r.totient : ℝ) ^ 2 *
             ((n : ℝ) / (n.totient : ℝ)) := by
-  sorry
+  classical
+  obtain ⟨C, hC, hB⟩ := t728_absolute_ramanujan_bound
+  refine ⟨C, hC, ?_⟩
+  intro r hr χ hχ hsq hne n hn
+  letI : NeZero r := hr
+  have hconv := (t728_summable_exc_cross r χ hχ hsq n hn).2
+  refine ⟨hconv, ?_⟩
+  by_cases hcn : Nat.Coprime n r
+  swap
+  · have hz : ∀ q : ℕ, crossWeight χ q n = 0 :=
+      t728_cross_coefficient_zero r χ hχ n hn hcn
+    simp_rw [hz]
+    simp only [tsum_zero, norm_zero]
+    positivity
+  have hu : IsUnit (n : ZMod r) := (ZMod.isUnit_iff_coprime _ _).mpr hcn
+  have hχn : ‖χ (n : ZMod r)‖ = 1 := by
+    simpa only [hu.unit_spec] using χ.unit_norm_eq_one hu.unit
+  have hinj : Function.Injective (fun k : ℕ => r * k) := by
+    intro a b hab
+    exact Nat.eq_of_mul_eq_mul_left (NeZero.pos r) hab
+  have hcomp := hconv.comp_injective hinj
+  have hsupp : ∀ q ∉ Set.range (fun k : ℕ => r * k), ‖crossWeight χ q n‖ = 0 := by
+    intro q hq
+    rw [crossWeight_of_tau χ n (tauInd_of_not_dvd χ (by
+      rintro ⟨k, hk⟩
+      exact hq ⟨k, hk.symm⟩)), norm_zero]
+  have hs : HasSum ((fun q : ℕ => ‖crossWeight χ q n‖) ∘ fun k : ℕ => r * k)
+      (∑' k : ℕ, ‖crossWeight χ (r * k) n‖) := hcomp.hasSum
+  rw [hinj.hasSum_iff hsupp] at hs
+  have hord := LeanLab.Perelli1996.Series320.summable_norm_coefficient n (by omega)
+  have hmajor := hord.mul_left ((r : ℝ) / (r.totient : ℝ) ^ 2)
+  have hle (k : ℕ) : ‖crossWeight χ (r * k) n‖ ≤ (r : ℝ) / (r.totient : ℝ) ^ 2 *
+      ‖LeanLab.Perelli1996.Series320.coefficient n k‖ :=
+    t728_cross_coefficient_norm r χ hχ n hn hcn k
+  simp only [Int.cast_natCast]
+  rw [hχn, one_pow, mul_one]
+  calc _ ≤ ∑' q : ℕ, ‖crossWeight χ q n‖ := norm_tsum_le_tsum_norm hconv
+    _ = ∑' k : ℕ, ‖crossWeight χ (r * k) n‖ := hs.tsum_eq
+    _ ≤ ∑' k : ℕ, (r : ℝ) / (r.totient : ℝ) ^ 2 *
+        ‖LeanLab.Perelli1996.Series320.coefficient n k‖ := Summable.tsum_le_tsum hle hcomp hmajor
+    _ = (r : ℝ) / (r.totient : ℝ) ^ 2 *
+        ∑' k : ℕ, ‖LeanLab.Perelli1996.Series320.coefficient n k‖ := by rw [tsum_mul_left]
+    _ ≤ (r : ℝ) / (r.totient : ℝ) ^ 2 * (C * ((n : ℝ) / n.totient)) :=
+      mul_le_mul_of_nonneg_left (hB n hn) (by positivity)
+    _ = _ := by ring
 
 /-- LEAF: the non exceptional errors (6.13) and (6.14) of P0015 page 363, `Q Σ_{q≤P} μ(q)² φ(q)⁻²
 |c_q(n)| q` and `n Σ_{q>P} μ(q)² φ(q)⁻² |c_q(n)|`, absorbed in the error envelope of (6.1̃7) as
