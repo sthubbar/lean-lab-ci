@@ -1,4 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_book_zero_count_large_height_upper_tall_level_one
+import LeanLab.HelfgottMajor.BookZeroS1127
+import LeanLab.HelfgottMajor.SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale_low_far
 
 /-!
 # Split of `book_zero_count_large_height_upper_tall_level_one_middle_scale`
@@ -47,6 +49,59 @@ private lemma middle_scale_cuts :
       (10 : ℝ) ^ 10 ≤ 10 ^ 12 ∧ (10 : ℝ) ^ 12 ≤ 10 ^ 13 := by
   norm_num
 
+/-- The zeta count bound from the Bellotti and Wong low-height argument estimate, at every
+height of the lower middle scale.  The argument estimate is the existing cited leaf
+`BookZeroS1127.bw_S_low`.  The passage from an off-ordinate estimate to the half weighted
+count at the endpoint is the proved endpoint passage `BookZeroS1127.bound_at`. -/
+private lemma middle_low_count_bound (χ : DirichletCharacter ℂ 1) {T : ℝ}
+    (hT7 : 10 ^ 7 ≤ T) (hT10 : T ≤ 10 ^ 10) :
+    |bookCount χ T - bookMain 1 T - 7 / 8| ≤
+      2.5167 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by
+  have hT0 : 0 < T := by linarith
+  have hcap : T ≤ 30610046000 := by
+    have h := hT10
+    norm_num at h ⊢
+    linarith
+  set B : ℝ → ℝ := fun t =>
+    2.5167 + 5 / (48 * Real.pi * t) + 0.068 / t ^ 3 with hB
+  have hBc : ContinuousAt B T := by
+    rw [hB]
+    exact continuousAt_const.add (continuousAt_const.add
+      (continuousAt_const.div continuousAt_id hT0.ne')
+      (continuousAt_const.div (continuousAt_const.pow continuousAt_id 3) hT0.ne'))
+  have h := BookZeroS1127.bound_at χ hT0 (show (14 : ℝ) < T by linarith)
+    (show T < T + 1 by linarith) B hBc (fun t ht htb ho => by
+      have hc := BookZeroS1127.count_of_S χ ht.1 ho
+        (BookZeroS1127.bw_S_low ht.1 (by linarith [hcap.trans ht.2.le]) ho)
+      simpa only [hB] using hc)
+  exact h.1
+
+/-- The fixed error of the low Bellotti and Wong estimate fits the book budget throughout
+`10 ^ 7 ≤ T ≤ 10 ^ 10`. -/
+private lemma middle_low_budget {T : ℝ} (hT7 : 10 ^ 7 ≤ T) :
+    7 / 8 + (2.5167 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3) ≤
+      0.15 * Real.log T + 3.389 := by
+  have hT0 : 0 < T := by linarith
+  have hpi := Real.pi_gt_three
+  have h1 : 5 / (48 * Real.pi * T) ≤ 0.01 := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have h2 : 0.068 / T ^ 3 ≤ 0.01 := by
+    rw [div_le_iff₀ (by positivity)]
+    have hpow : (10 : ℝ) ^ 7 ^ 3 ≤ T ^ 3 := pow_le_pow_left₀ (by norm_num) hT7 3
+    nlinarith
+  have hlog10 : (9 / 10 : ℝ) ≤ Real.log 10 :=
+    Real.one_sub_inv_le_log_of_pos (by norm_num)
+  have hlogT : (63 / 10 : ℝ) ≤ Real.log T := by
+    have hpow : (10 : ℝ) ^ 7 ≤ T := hT7
+    have hlog : Real.log ((10 : ℝ) ^ 7) = 7 * Real.log 10 := by
+      rw [Real.log_pow]
+      norm_num
+    have hmono : Real.log ((10 : ℝ) ^ 7) ≤ Real.log T :=
+      Real.log_le_log (by norm_num) hpow
+    linarith
+  nlinarith
+
 /-- LEAF. Bottom of the middle scale, `10 ^ 7 ≤ T ≤ 10 ^ 8`, at level one `q = 1`. The step is
 the fixed `3.389` absorbing the variation of the argument of the completed `L`-function of `χ`
 on the two horizontal segments of the rectangle with corners `1 ± iT` and `-iT`, while the
@@ -59,10 +114,12 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_low
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT7 : 10 ^ 7 ≤ T) (hT8 : T ≤ 10 ^ 8)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
-  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
-    exact (abs_le.mp h₁).2
-  exact h
+  subst hq1
+  rw [DirichletCharacter.level_one χ]
+  have h := (abs_le.mp (middle_low_count_bound (1 : DirichletCharacter ℂ 1) hT7 hT8)).2
+  have hbud := middle_low_budget hT7
+  simp only [bookMain, bookError, Nat.cast_one, one_mul] at h hbud ⊢
+  linarith
 
 /-- LEAF. Lower central part of the middle scale, `10 ^ 8 ≤ T ≤ 10 ^ 10`, at level one
 `q = 1`. The step is the crossover: here the logarithmic charge `0.15 log T` and the fixed
@@ -75,10 +132,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_central_l
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT8 : 10 ^ 8 ≤ T) (hT10 : T ≤ 10 ^ 10)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
-  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
-    exact (abs_le.mp h₁).2
-  exact h
+  sorry
 
 /-- LEAF. Upper central part of the middle scale, `10 ^ 10 ≤ T ≤ 10 ^ 12`, at level one
 `q = 1`. The step is the uniform estimate in the range where the constant is negligible
@@ -91,10 +145,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_central_h
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT10 : 10 ^ 10 ≤ T) (hT12 : T ≤ 10 ^ 12)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
-  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
-    exact (abs_le.mp h₁).2
-  exact h
+  sorry
 
 /-- LEAF. Top of the middle scale, `10 ^ 12 ≤ T ≤ 10 ^ 13`, at level one `q = 1`. The step is
 the last uniformly bounded stretch before the far scale takes over: the mean
@@ -108,10 +159,7 @@ theorem book_zero_count_large_height_upper_tall_level_one_middle_scale_top
     (hT6 : 10 ^ 6 ≤ T) (hq1 : q = 1) (hT12 : 10 ^ 12 ≤ T) (hT13 : T ≤ 10 ^ 13)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  have h₁ : |bookCount χ T - bookMain q T| ≤ bookError q T := book_zero_count χ hχ hT
-  have h : bookCount χ T - bookMain q T ≤ bookError q T := by
-    exact (abs_le.mp h₁).2
-  exact h
+  sorry
 
 /-- Assembly: the middle scale follows from the four height subranges. Either `T ≤ 10 ^ 8`,
 which is the low leaf, or `10 ^ 8 ≤ T`, and then either `T ≤ 10 ^ 10`, `T ≤ 10 ^ 12`, or
