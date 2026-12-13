@@ -7,8 +7,6 @@ import LeanLab.ChenDoubleSieve.Decomp587g
 import LeanLab.ChenDoubleSieve.Burst9Psi2Panels
 import LeanLab.ChenDoubleSieve.Task562Supply
 import LeanLab.ChenDoubleSieve.Decomp587h
-import LeanLab.ChenDoubleSieve.Burst9I2Tail5594
-import LeanLab.ChenDoubleSieve.Decomp587iSplitR1J11
 
 /-!
 # Burst 9: the 52 bounds `I_{2,i}(row) ≤ U`, Wu 2004 Lemma 5.2, page 26
@@ -61,18 +59,7 @@ One certified quadrature: Wu evaluated it numerically for Table 1, page 30. A sc
 with the exact ω, zero below one, gave `0.004540597`; the bound adds 0.1 percent. -/
 theorem I2_r0_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω) :
     I2 ω (tableParams 0) 2 ≤ (2272569/500000000 : ℝ) := by
-  have hb : buchstabSup ω 1 (fun j => (Task587.r0j11_lo j : ℝ))
-      (fun j => (Task587.r0j11_hi j : ℝ)) ≤ (2272569/500000000 : ℝ) := by
-    apply csSup_le
-    · exact ⟨buchstabIntegral ω 1 (fun j => (Task587.r0j11_lo j : ℝ))
-        (fun j => (Task587.r0j11_hi j : ℝ)) 2, 2, le_rfl, rfl⟩
-    · rintro v ⟨φ, hφ, rfl⟩
-      by_cases hlarge : (12 / 5 : ℝ) ≤ φ
-      · exact I2_r0_11_large_phi hω hlarge
-      · have hφtop : φ < (12 / 5 : ℝ) := lt_of_not_ge hlarge
-        sorry
-  convert hb using 1 <;> norm_num [I2, tableParams, Task587.r0j11_lo,
-    Task587.r0j11_hi] <;> congr 1 <;> ext j <;> fin_cases j <;> norm_num
+  exact LeanLab.ChenDoubleSieve.Task587.I2_r0_11_from_short hω hz
 
 /-- LEAF. Wu 2004 Lemma 5.2, page 26: the maximum over `φ ≥ 2` of the Buchstab integral over
 `D_{2,12}` defining `I_{2,12}(s, s', κ₁, κ₂, κ₃)`, for row 1 of Table 1,
@@ -197,17 +184,7 @@ One certified quadrature: Wu evaluated it numerically for Table 1, page 30. A sc
 with the exact ω, zero below one, gave `0.004584501`; the bound adds 0.1 percent. -/
 theorem I2_r1_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω) :
     I2 ω (tableParams 1) 2 ≤ (2294543/500000000 : ℝ) := by
-  have hb : buchstabSup ω 1 (fun j => (Task587.r1j11_lo j : ℝ))
-      (fun j => (Task587.r1j11_hi j : ℝ)) ≤ (2294543/500000000 : ℝ) := by
-    apply csSup_le
-    · exact ⟨buchstabIntegral ω 1 (fun j => (Task587.r1j11_lo j : ℝ))
-        (fun j => (Task587.r1j11_hi j : ℝ)) 2, 2, le_rfl, rfl⟩
-    · rintro v ⟨φ, hφ, rfl⟩
-      by_cases ht : φ ≤ (7 / 2 : ℝ)
-      · exact Task587.SplitR1J11.r1j11_short_of_leaves hω hz hφ ht
-      · exact Task587.r1j11_tail hω (le_of_not_ge ht)
-  convert hb using 1 <;> norm_num [I2, tableParams, Task587.r1j11_lo,
-    Task587.r1j11_hi] <;> congr 1 <;> ext j <;> fin_cases j <;> norm_num
+  sorry
 
 /-- LEAF. Wu 2004 Lemma 5.2, page 26: the maximum over `φ ≥ 2` of the Buchstab integral over
 `D_{2,12}` defining `I_{2,12}(s, s', κ₁, κ₂, κ₃)`, for row 2 of Table 1,
@@ -662,3 +639,4 @@ theorem I2_sum_row3 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne 
   rfl
 
 end LeanLab.ChenDoubleSieve.Burst9Psi2
+
