@@ -225,11 +225,12 @@ theorem leaf_F7064_high_order_large (θ Θ Θ₀ δ : ℝ) (hδ0 : 0 < δ) (hδ1
             |iteratedDeriv s f x / s.factorial| ≤ (N : ℝ) ^ (-(Θ * s))) →
         ‖∑ n ∈ Finset.Ioc N (2 * N), eC (f n)‖ ≤
           B * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-  refine leaf_F7064_high_order_of_thm1 ?_ θ Θ Θ₀ δ hδ0 hδ1 hΘ0 hΘθ hθΘ₀ hΘ₀1
-  exact DQLemma10.karacubaThm1Named_iff.mpr
-    (KaracubaSplit.karacubaThm1Named_of_vinogradov
-      KaracubaSplit.leaf_karLemma1_mvt_split
-      (KaracubaSplit.karLemma2_of_leaves KaracubaSplit.leaf_karLemma1_mvt_split))
+  have hKaracuba : KaracubaSplit.KaracubaTheorem1 :=
+    DQLemma10.karacubaThm1Named_iff.mpr
+      (KaracubaSplit.karacubaThm1Named_of_vinogradov
+        KaracubaSplit.leaf_karLemma1_mvt_split
+        (KaracubaSplit.karLemma2_of_leaves KaracubaSplit.leaf_karLemma1_mvt_split))
+  exact leaf_F7064_high_order_of_thm1 hKaracuba θ Θ Θ₀ δ hδ0 hδ1 hΘ0 hΘθ hθΘ₀ hΘ₀1
 
 /-- LEAF. Large length half of the order 1 set.
 The parameters are the same as the target. The bound is asked only for `N` at least some
