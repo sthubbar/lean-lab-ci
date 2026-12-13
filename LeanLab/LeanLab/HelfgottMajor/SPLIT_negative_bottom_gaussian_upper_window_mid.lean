@@ -37,6 +37,26 @@ theorem negative_bottom_gaussian_upper_window_mid_lower (δ : ℝ) {t : ℝ}
     (hlo : -(9 / 8) ≤ t) (hhi : t ≤ -(53 / 48)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
+  have hpos : 0 ≤ ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := norm_nonneg _
+  have h_uniform : ∀ s : ℂ, 0 < s.re → ‖gaussianMellin δ s‖ ≤
+      ∫ x in Set.Ioi (0 : ℝ), (x : ℝ) ^ (s.re - 1) * Real.exp (-x ^ 2 / 2) := by
+    intro s hs
+    rw [gaussianMellin, mellin]
+    calc
+      ‖∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) * ((Real.exp (-x ^ 2 / 2) : ℂ) * e (δ * x))‖
+          ≤ ∫ x in Set.Ioi (0 : ℝ), ‖(x : ℂ) ^ (s - 1) * ((Real.exp (-x ^ 2 / 2) : ℂ) * e (δ * x))‖ :=
+        norm_integral_le_integral_norm _ _
+      _ = ∫ x in Set.Ioi (0 : ℝ), ‖(x : ℂ) ^ (s - 1)‖ * ‖(Real.exp (-x ^ 2 / 2) : ℂ) * e (δ * x)‖ := by
+        refine setIntegral_congr_fun measurableSet_Ioi (fun x hx => ?_)
+        rw [norm_mul]
+      _ = ∫ x in Set.Ioi (0 : ℝ), (x : ℝ) ^ (s.re - 1) * Real.exp (-x ^ 2 / 2) := by
+        refine setIntegral_congr_fun measurableSet_Ioi (fun x hx => ?_)
+        have hxpos : 0 < x := hx
+        rw [Complex.norm_cpow_eq_rpow_re_of_pos hxpos (s - 1), Complex.norm_real,
+          Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), norm_mul, Complex.norm_real,
+          Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), mul_one, norm_e]
+        simp [hxpos.le]
+      _ = ∫ x in Set.Ioi (0 : ℝ), (x : ℝ) ^ (s.re - 1) * Real.exp (-x ^ 2 / 2) := rfl
   sorry
 
 /-- LEAF 2 of 3. The middle third of the window, from minus fifty three forty eighths to minus
