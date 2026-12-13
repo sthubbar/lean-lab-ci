@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_quarters
+import LeanLab.KumchevLiu2007.SPLIT_left_half_quarter_edge
 /-
 Kumchev and Liu 2007, P0088, page 11 Lemma 3.4 as applied on page 15. Reduction of
 SixthSplit.quarter_piece_bound: substitution s = t + iH/4, split of [Y/4, 2Y] at Y/2 and Y,
@@ -14,10 +15,13 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
-/-- LEAF: P0088 page 11 Lemma 3.4, Split1122KLLemma34M1.lemma34_unit_coefficient, with
-x = Y/2, y = H/4, Y/4 < H < Y, over [Y/2, Y] of the window s to s + H/4; the square
-window m^2 < Y truncates the sum when s + H/4 >= Y, so window_filter_eq does not apply
-and Lemma 3.4 must be used for the truncated sum. Class MEDIUM. -/
+set_option maxHeartbeats 1000000 in
+/-- Formerly a LEAF, class MEDIUM; PROVED in burst-20261212 S1, CONDITIONAL ON the LEAF
+quarter_piece_edge and the upstream leaves of Lemma 3.4. P0088 page 11 Lemma 3.4,
+Split1122KLLemma34M1.lemma34_unit_coefficient at B - 1, with x = Y/2, y = H/4,
+Y/4 < H < Y: on [Y/2, Y - H/4] the square window m^2 < Y adds no condition, window_filter_eq,
+off the one point Y - H/4, and the integral is at most the Lemma 3.4 integral over [Y/2, Y];
+on [Y - H/4, Y] the window is cut at m^2 < Y, the LEAF quarter_piece_edge. AI wrote the Lean code. -/
 theorem quarter_piece_upper (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -33,7 +37,127 @@ theorem quarter_piece_upper (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, hlem⟩ := Split1122KLLemma34M1.lemma34_unit_coefficient A hA
+  obtain ⟨Be, hBe, hedge⟩ := quarter_piece_edge A hA
+  refine ⟨max (B1 + 1) Be, lt_of_lt_of_le hBe (le_max_right _ _), fun B hB ε hε => ?_⟩
+  have hB1' : B1 + 1 ≤ B := (le_max_left _ _).trans hB
+  have hBe' : Be ≤ B := (le_max_right _ _).trans hB
+  have hB' : B1 ≤ B - 1 := by linarith
+  have hB'pos : 0 < B - 1 := by linarith
+  obtain ⟨Ce, Xe, hCe, hXe, ke⟩ := hedge B hBe' ε hε
+  by_cases hε' : ε ≤ 11 / 36
+  · obtain ⟨C, x0, hC, hL⟩ := hlem (B - 1) hB'
+    obtain ⟨X1, hX1, hbig⟩ := Split1122KLLemma34M1.block_large_X (B - 1) ε x0 hB'pos hε
+      (by linarith)
+    refine ⟨C * 2 ^ A + Ce, max (max X1 ((16 : ℝ) ^ 24)) Xe, by positivity,
+      le_max_of_le_right hXe, ?_⟩
+    intro X H hX hH hHU hlo hhi α q a hcop hqP hqQ hclose z hz2 hz
+    have hXe' : Xe ≤ X := (le_max_right _ _).trans hX
+    have hX' : max X1 ((16 : ℝ) ^ 24) ≤ X := (le_max_left _ _).trans hX
+    have hXa : X1 ≤ X := (le_max_left _ _).trans hX'
+    have hXb : (16 : ℝ) ^ 24 ≤ X := (le_max_right _ _).trans hX'
+    have he := ke X H hXe' hH hHU hlo hhi α q a hcop hqP hqQ hclose z hz2 hz
+    obtain ⟨hL1, hP2, hgap, hhalf, hx0⟩ := hbig X hXa
+    have hX2 : 2 ≤ X := hX1.trans hXa
+    have hX0 : 0 < X := by linarith
+    have hX1' : 1 ≤ X := by linarith
+    have h16 : 16 ≤ X ^ ((24 : ℕ)⁻¹ : ℝ) := by
+      have := Real.rpow_le_rpow (by positivity) hXb (by positivity : (0:ℝ) ≤ ((24 : ℕ)⁻¹ : ℝ))
+      rwa [Real.pow_rpow_inv_natCast (by norm_num) (by norm_num)] at this
+    have hL4 : 4 ≤ Real.log X := by
+      have h1 := Real.log_le_log (by positivity) hXb
+      rw [Real.log_pow] at h1
+      have h2 : Real.log 16 = 4 * Real.log 2 := by
+        rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num
+      have := Real.log_two_gt_d9
+      push_cast at h1
+      linarith
+    set L := Real.log X with hLdef
+    set Y := windowY X ε with hYdef
+    have hYeq : Y = X ^ (7 / 12 + ε / 2) := rfl
+    have hY0 : 0 < Y := Real.rpow_pos_of_pos hX0 _
+    have hY712 : X ^ (7 / 12 : ℝ) ≤ Y := Real.rpow_le_rpow_of_exponent_le hX1' (by linarith)
+    have hH0 : 0 < H := by linarith
+    have hH4 : X ^ (7 / 18 + ε) ≤ H / 4 := by
+      have e1 : X ^ (7 / 18 + ε) * 16 ≤ X ^ (7 / 18 + ε) * X ^ ((24 : ℕ)⁻¹ : ℝ) :=
+        mul_le_mul_of_nonneg_left h16 (Real.rpow_nonneg hX0.le _)
+      have e2 : X ^ (7 / 18 + ε) * X ^ ((24 : ℕ)⁻¹ : ℝ) ≤ Y := by
+        rw [← Real.rpow_add hX0, hYeq]
+        exact Real.rpow_le_rpow_of_exponent_le hX1' (by push_cast; linarith)
+      linarith
+    have hLB : L ^ B = L * L ^ (B - 1) := by
+      rw [← Real.rpow_one_add' (by linarith) (by linarith)]
+      · congr 1; ring
+    have hLB1 : 0 < L ^ (B - 1) := Real.rpow_pos_of_pos (by linarith) _
+    have hPB' : 4 * L ^ (B - 1) ≤ L ^ B := by rw [hLB]; nlinarith
+    have hPle : L ^ (B - 1) ≤ L ^ B := Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)
+    have hqP' : L ^ (B - 1) < (q : ℝ) := lt_of_le_of_lt hPle hqP
+    have hdiv : H / L ^ B ≤ H / 4 / L ^ (B - 1) := by
+      rw [div_div, div_le_div_iff₀ (by linarith) (by positivity)]
+      exact mul_le_mul_of_nonneg_left hPB' hH0.le
+    have hqQ' : (q : ℝ) ≤ H / 4 / L ^ (B - 1) := hqQ.trans hdiv
+    have hq0 : (0 : ℝ) < q := by linarith
+    have hclose' : |(q : ℝ) * ((a : ℝ) / q) - a| < (H / 4 / L ^ (B - 1))⁻¹ := by
+      rw [mul_div_cancel₀ _ hq0.ne', sub_self, abs_zero]
+      exact inv_pos.mpr (div_pos (by linarith) hLB1)
+    obtain ⟨hsx, hHx, hq1, hq2, -, hzz, hlx0, hlogx⟩ :=
+      block_hyps_quarter (B - 1) ε X (H / 4) (Y / 2) z ((a : ℝ) / q) q a hB'pos hε (by linarith)
+        hX2 hL1 hP2 hgap hhalf hH4 (by linarith) hqP' hqQ' hclose' hz (by linarith) (by linarith)
+    have hdir : |α - (a : ℝ) / (q : ℝ)| < 1 / (q : ℝ) ^ 2 :=
+      Split1122KLLemma34M1.dirichlet_close (L ^ B) H α q a hH0 hq0
+        (by rwa [le_div_iff₀ (by linarith)] at hqQ) hclose
+    have hmain := hL (Y / 2) (H / 4) (by linarith) hsx hHx α q a hcop hq1 hq2 hdir
+      z hz2.le hzz
+    set f : ℝ → ℝ := fun s => ‖∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => s < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ s + H / 4),
+      roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 with hf
+    set g : ℝ → ℝ := fun s => ‖∑ m ∈ (Finset.range (⌊Real.sqrt (3 * (Y / 2))⌋₊ + 1)).filter
+        (fun m : ℕ => s < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ s + H / 4),
+      roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 with hg
+    have hfi : ∀ u v : ℝ, IntervalIntegrable f volume u v := fun u v =>
+      Eq33RouteD.short_sum_sq_intervalIntegrable _ _ (H / 4) u v
+    have hgi : ∀ u v : ℝ, IntervalIntegrable g volume u v := fun u v =>
+      Eq33RouteD.short_sum_sq_intervalIntegrable _ _ (H / 4) u v
+    have hsplit : (∫ s in (Y / 2)..(2 * (Y / 2)), f s) =
+        (∫ s in (Y / 2)..(Y - H / 4), f s) + ∫ s in (Y - H / 4)..Y, f s := by
+      rw [show 2 * (Y / 2) = Y by ring,
+        intervalIntegral.integral_add_adjacent_intervals (hfi _ _) (hfi _ _)]
+    have hne : ∀ᵐ t ∂(volume : Measure ℝ), t ≠ Y - H / 4 := by
+      have h0 : (volume : Measure ℝ) {Y - H / 4} = 0 := measure_singleton _
+      rw [ae_iff]
+      simp [h0]
+    have hint : (∫ s in (Y / 2)..(Y - H / 4), f s) = ∫ s in (Y / 2)..(Y - H / 4), g s := by
+      apply intervalIntegral.integral_congr_ae
+      filter_upwards [hne] with t ht hmem
+      rw [Set.uIoc_of_le (by linarith)] at hmem
+      have htlt : t < Y - H / 4 := lt_of_le_of_ne hmem.2 ht
+      simp only [hf, hg]
+      rw [Split1122KLLemma34M1.window_filter_eq Y (Y / 2) t (H / 4) (by linarith) hmem.1.le
+        (by linarith) (by linarith) (by linarith)]
+    have hmono : (∫ s in (Y / 2)..(Y - H / 4), g s) ≤ ∫ s in (Y / 2)..(2 * (Y / 2)), g s := by
+      apply intervalIntegral.integral_mono_interval le_rfl (by linarith) (by linarith)
+      · exact Filter.Eventually.of_forall fun s => by positivity
+      · exact hgi _ _
+    have hconv := Split1122KLLemma34M1.log_saving_conv C (H / 4) _ _ A hC.le hA
+      (by linarith) hlx0 hlogx
+    have hLA : 0 < L ^ A := Real.rpow_pos_of_pos (by linarith) A
+    have hsq : (H / 4) ^ 2 ≤ H ^ 2 := by
+      have e : (H / 4) ^ 2 = H ^ 2 / 16 := by ring
+      rw [e]; linarith [sq_nonneg H]
+    have hfin : C * 2 ^ A * (H / 4) ^ 2 / L ^ A ≤ C * 2 ^ A * H ^ 2 / L ^ A := by
+      rw [div_le_div_iff_of_pos_right hLA]
+      exact mul_le_mul_of_nonneg_left hsq (by positivity)
+    have hsum : (C * 2 ^ A + Ce) * H ^ 2 / L ^ A =
+        C * 2 ^ A * H ^ 2 / L ^ A + Ce * H ^ 2 / L ^ A := by ring
+    rw [hsplit, hint, hsum]
+    have h1 := hmono.trans (hmain.trans (hconv.trans hfin))
+    linarith
+  · refine ⟨1, 2, one_pos, le_rfl, ?_⟩
+    intro X H hX hH hHU _ _ α q a hcop hqP hqQ hclose z hz hzY
+    exfalso
+    have hlt : X ^ (1 - ε) < X ^ (7 / 18 + ε) :=
+      Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by linarith)
+    linarith
 
 /-- PROVED from Split1122KLLemma34M1.lemma34_unit_coefficient at B - 1 with x = Y/4,
 y = H/4: q <= H/P gives q <= y (log X)^(-(B-1)) once log X >= 4. AI wrote the Lean code. -/
@@ -260,3 +384,4 @@ end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit
 #print axioms LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit.quarter_piece_bound_proved
 #print axioms LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit.quarter_piece_lower
 #print axioms LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit.quarter_piece_shifted
+#print axioms LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit.quarter_piece_upper
