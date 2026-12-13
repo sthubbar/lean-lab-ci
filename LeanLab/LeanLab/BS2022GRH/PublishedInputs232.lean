@@ -5,6 +5,7 @@ import LeanLab.BS2022GRH.ModelC233
 import LeanLab.BS2022GRH.Theta332
 import LeanLab.BS2022GRH.Lemma5MuCdemNat
 import LeanLab.BS2022GRH.SchoenfeldCor1S63
+import LeanLab.BS2022GRH.DecompC169c
 
 namespace LeanLab.BS2022GRH.PublishedInputs232
 open Real Finset ChenThresholdGRH
@@ -2430,6 +2431,12 @@ The lab UNfull convention is retained. This is a non-strict upper estimate. -/
 theorem density_upper (n : ℕ) (hn : exp (exp 10) ≤ (n : ℝ)) (hev : Even n) :
     DecompC169a.density n ≤ 8 * UNfull n / log n *
       (1 + 0.62 * log n / (n : ℝ) ^ (1 / 16 : ℝ)) := by
+  have hn1 : 1 < (n : ℝ) := (one_lt_exp_iff.mpr (exp_pos 10)).trans_le hn
+  have hn0 : 0 < (n : ℝ) := by linarith
+  have hz : 2 ≤ U7153.zz n := by
+    unfold U7153.zz
+    exact_mod_cast (show (2 : ℕ) ≤ n by omega)
+  have hrec := DecompC169c.reciprocal_error_le_twelve (U7153.zz n) hz
   sorry
 
 end LeanLab.BS2022GRH.PublishedInputs232
