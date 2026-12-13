@@ -22,7 +22,7 @@ theorem lineBound_lnL1622 (hG : LeanLab.DERZ1997.GRH) :
         ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
           LineBound1622 N B0
             (fun t : ℝ => Complex.log (DirichletCharacter.LFunction χ (mellinLine1622 N t))) := by
-  sorry
+  exact Task519.line_bound_lnL519 hG
 
 /-- LEAF. Prime power expansion step. The difference between the character prime
 sum and the Mellin integral of the logarithm of the L-function is exactly minus
