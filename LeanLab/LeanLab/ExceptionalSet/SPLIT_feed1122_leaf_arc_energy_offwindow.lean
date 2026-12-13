@@ -107,7 +107,7 @@ theorem leaf_ofw_model_negative (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 
       (∑' n : ℤ, if n < 0 then
         ‖fourierCoeff (Vfun X (Nat.sqrt X) (Nat.sqrt X)) n‖ ^ 2 else 0)
         ≤ C * (X : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
-  exact OfwModelNegative.offwindow_negative_model_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
+  exact offwindow_negative_model_energy Θ hΘ1 hΘ2 hZF ε hε hsublinear
 
 
 /-- The squared generating function has no negative frequency: `F_{X,M}²` is a trigonometric
