@@ -72,7 +72,7 @@ private theorem mem_primeFactors_div_chain {m p₁ p₂ p₃ : ℕ} (hm : m ≠ 
     rw [Nat.div_div_eq_div_mul]
     exact Nat.mem_primeFactors.mpr ⟨hp₃, (Nat.dvd_div_iff_mul_dvd hd₁₂).mpr hd, hm₁₂.ne'⟩
 
-/-- LEAF. Class EASY. P0069 page 53.
+/-- LEAF: Class EASY. P0069 page 53.
 After selecting the deleted prime triples, only triples whose product divides the
 integer contribute. The remaining factor is tested for roughness at the last prime. -/
 theorem upper_deleted_eq_rough_family (ε Y : ℝ) {m N : ℕ} (hm : m ≠ 0)
@@ -184,7 +184,7 @@ private theorem upper_deleted_reciprocal_sum (ε Y : ℝ) (N : ℕ) :
   push_cast
   exact LowerShortC165.four_triple_reciprocal N
 
-/-- LEAF. Class MEDIUM. P0069 pages 3 and 53, displays 1.8 and the b1 identity.
+/-- LEAF: Class MEDIUM. P0069 pages 3 and 53, displays 1.8 and the b1 identity.
 The raw upper weight saves every log power in prefix sums twisted by
 a nonprincipal character of logarithmically bounded modulus. -/
 theorem upper_raw_nonprincipal_prefix {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
@@ -430,7 +430,7 @@ private theorem upper_slack_profile_weighted_prefix {ε x c K R : ℝ}
         upper_slack_factor_diff hc (hD (i + 1)) (hD i) (by positivity) hle
     _ = _ := by dsimp [H]; ring
 
-/-- LEAF. Class EASY. P0069 pages 3 and 53, display 1.8.
+/-- LEAF: Class EASY. P0069 pages 3 and 53, display 1.8.
 The reciprocal profile preserves the nonprincipal prefix bound without
 requiring the principal density asymptotic. -/
 theorem upper_slack_nonprincipal_prefix_of_profile
@@ -553,7 +553,7 @@ private theorem upper_rough_level_eventually {ε : ℝ} (hε : 0 < ε) (hε8 : �
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hpos] at h1
   exact (le_abs_self _).trans_lt (h1.trans_lt (by linarith))
 
-/-- LEAF. Class MEDIUM. P0069 pages 3 and 51 to 53, display 1.8.
+/-- LEAF: Class MEDIUM. P0069 pages 3 and 51 to 53, display 1.8.
 A positive regular density profile with the centered raw principal prefix
 estimate gives short distribution after division by the profile.
 The nonprincipal prefix uses the proved rough family estimate. -/
@@ -635,7 +635,7 @@ theorem upper_slack_short_distribution_of_profile {ε : ℝ} (hε : 0 < ε) (hε
     _ = ((B + 2 * H) * R₀) * Y * Real.log x ^ (-A) := by ring
     _ ≤ _ := by gcongr
 
-/-- LEAF. Class MEDIUM. P0069 pages 43 to 53, Lemmas 29, 33 and 34, and displays
+/-- LEAF: Class MEDIUM. P0069 pages 43 to 53, Lemmas 29, 33 and 34, and displays
 5.18 to 5.23. For the coefficient recentered by the positive local profile,
 the moving window satisfies display 1.9 at moduli up to Q.
 CONDITIONAL on the paper inputs Theorem 4 and Lemma 9. -/
@@ -653,7 +653,7 @@ theorem upper_slack_window_of_profile
     Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D x m)) := by
   sorry
 
-/-- LEAF. Class EASY. P0069 page 53, with the lab density slack.
+/-- LEAF: Class EASY. P0069 page 53, with the lab density slack.
 If the profile eventually lies below the target density, the normalizer
 is eventually at least one at each integer of J. -/
 theorem upper_slack_factor_exists {ε v c : ℝ} {D : ℝ → ℕ → ℝ}
