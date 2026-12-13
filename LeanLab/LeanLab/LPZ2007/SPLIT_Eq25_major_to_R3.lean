@@ -3111,6 +3111,14 @@ theorem eq25_primitive_mode_expansion :
                       (α - (t.2 : ℝ)/(t.1+1)))^2 * e (-(n*α))) -
                     ∑ i, ∑ j, Sg i j n * Aw i * Aw j *
                       (∫ α in (0 : ℝ)..1, mode i α * mode j α * e (-(n * α)))‖ ≤ B * (1 + sing n) * (X * Real.exp (-c * H) + X / √T) + D * X ^ (1 - σ) := by
+  -- ROUTE HARD: eq25_primitive_mode_expansion is the major-arc primitive mode
+  -- expansion from P0045 eq 25. Its proof requires the cut-series bounds for
+  -- eq25CutSeries, the pair-scale bounds for eq25PairScale, zero-density
+  -- control on EZero X H T P, and integral estimates for
+  -- eq25PrimitivePrimeArc against the mode kernels. These analytic inputs are
+  -- not yet available in this branch (eq25_twoC0 and its Lemma 4.1 / Cor 4.2 /
+  -- Lemma 6.1 / 6.2 chain remain cited). The existential constants c B H0 T0
+  -- A Y cannot be exhibited without those bounds.
   sorry
 
 open Classical in

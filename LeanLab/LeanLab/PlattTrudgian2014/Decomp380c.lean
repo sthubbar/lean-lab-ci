@@ -26,7 +26,198 @@ The finite dyadic branch average is largest at zero. There is no length L moment
 theorem dyadic_branch_max380 (t : ℝ) (M : ℕ) (ht : 0 ≤ t) (hM : 0 < M)
     (β : ℝ) (hβ : β ∈ Set.Icc (0 : ℝ) 1) :
     blockAverage M t 1 β ≤ dyadicMoment281 t M := by
-  sorry
+  have hphase_mul : ∀ u v : ℝ, phase u * phase v = phase (u + v) := by
+    intro u v
+    unfold phase
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have hphase_star : ∀ u : ℝ, star (phase u) = phase (-u) := by
+    intro u
+    change (starRingEnd ℂ) (phase u) = phase (-u)
+    unfold phase
+    rw [← Complex.exp_conj]
+    congr 1
+    rw [map_mul, Complex.conj_ofReal, Complex.conj_I]
+    push_cast
+    ring
+  have hphase_prod_fin : ∀ (a : ℕ) (v : Fin a → ℝ),
+      (∏ i : Fin a, phase (v i)) = phase (∑ i : Fin a, v i) := by
+    intro a v
+    induction a with
+    | zero => simp [phase]
+    | succ a ih =>
+      rw [Fin.prod_univ_succ, Fin.sum_univ_succ, ih (fun i => v i.succ), hphase_mul]
+  have hphase_nat_mul : ∀ (u : ℝ) (n : ℕ), phase (u * n) = phase u ^ n := by
+    intro u n
+    unfold phase
+    rw [← Complex.exp_nat_mul]
+    congr 1
+    push_cast
+    ring
+  have hphase_grid_max : ∀ (k : ℤ) (q : ℕ), 0 < q → ∀ β : ℝ,
+      (∑ r ∈ Finset.range q, (phase ((k : ℝ) * ((β + r) / (q : ℝ)))).re) ≤
+        ∑ r ∈ Finset.range q, (phase ((k : ℝ) * ((r : ℝ) / (q : ℝ)))).re := by
+    intro k q hq β
+    let z : ℂ := phase ((k : ℝ) / q)
+    have hqr : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
+    have hzq : z ^ q = 1 := by
+      dsimp only [z]
+      rw [← hphase_nat_mul]
+      have he : (k : ℝ) / q * q = k := by field_simp [hqr]
+      rw [he]
+      unfold phase
+      rw [Complex.exp_eq_one_iff]
+      exact ⟨k, by push_cast; ring⟩
+    have he (γ : ℝ) :
+        (∑ r ∈ Finset.range q, phase ((k : ℝ) * ((γ + r) / (q : ℝ)))) =
+          phase ((k : ℝ) * γ / q) * ∑ r ∈ Finset.range q, z ^ r := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro r hr
+      dsimp only [z]
+      rw [← hphase_nat_mul, hphase_mul]
+      congr 1
+      ring
+    have he0 : (∑ r ∈ Finset.range q, phase ((k : ℝ) * ((r : ℝ) / (q : ℝ)))) =
+        ∑ r ∈ Finset.range q, z ^ r := by
+      simpa [phase] using he 0
+    rw [← Complex.re_sum, ← Complex.re_sum, he, he0]
+    by_cases hz : z = 1
+    · have hs : (∑ r ∈ Finset.range q, z ^ r) = (q : ℂ) := by simp [hz]
+      rw [hs]
+      simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, mul_zero, sub_zero]
+      have hb : (phase ((k : ℝ) * β / q)).re ≤ 1 :=
+        (Complex.re_le_norm _).trans_eq (norm_phase _)
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg q)
+    · have hs : (∑ r ∈ Finset.range q, z ^ r) = 0 := by
+        have hh := geom_sum_mul z q
+        rw [hzq, sub_self] at hh
+        exact (mul_eq_zero.mp hh).resolve_right (sub_ne_zero.mpr hz)
+      simp [hs]
+  have hG_power_tuples : ∀ (L a : ℕ) (x : ℝ),
+      (G L x) ^ a = ∑ u : Fin a → Fin L,
+        phase (((∑ i : Fin a, (2 : ℕ) ^ (u i : ℕ)) : ℝ) * x) := by
+    intro L a x
+    have hg : G L x = ∑ j : Fin L, phase ((2 : ℝ) ^ (j : ℕ) * x) := by
+      rw [G_eq_sum_phase]
+      exact (Fin.sum_univ_eq_sum_range _ _).symm
+    rw [hg, Fintype.sum_pow]
+    apply Finset.sum_congr rfl
+    intro u hu
+    rw [hphase_prod_fin a (fun i => (2 : ℝ) ^ (u i : ℕ) * x)]
+    congr 1
+    push_cast
+    rw [Finset.sum_mul]
+  have hG_mixed_tuples : ∀ (L a b : ℕ) (x : ℝ),
+      (G L x) ^ a * (star (G L x)) ^ b =
+        ∑ u : Fin a → Fin L, ∑ v : Fin b → Fin L,
+          phase (((∑ i : Fin a, (2 : ℕ) ^ (u i : ℕ) : ℤ) -
+            (∑ i : Fin b, (2 : ℕ) ^ (v i : ℕ) : ℤ) : ℝ) * x) := by
+    intro L a b x
+    rw [show (star (G L x)) ^ b = star ((G L x) ^ b) by simp]
+    rw [hG_power_tuples L a x, hG_power_tuples L b x]
+    simp_rw [star_sum, hphase_star]
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro u hu
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro v hv
+    rw [hphase_mul]
+    congr 1
+    push_cast
+    ring
+  have hmixed_grid_max : ∀ (L a b q : ℕ), 0 < q → ∀ β : ℝ,
+      (∑ r ∈ Finset.range q,
+        ((G L ((β + r) / (q : ℝ))) ^ a * (star (G L ((β + r) / (q : ℝ)))) ^ b).re) ≤
+        ∑ r ∈ Finset.range q,
+          ((G L ((r : ℝ) / (q : ℝ))) ^ a * (star (G L ((r : ℝ) / (q : ℝ)))) ^ b).re := by
+    intro L a b q hq β
+    have hswap (f : ℕ → (Fin a → Fin L) → (Fin b → Fin L) → ℝ) :
+        (∑ r ∈ Finset.range q, ∑ u : Fin a → Fin L, ∑ v : Fin b → Fin L, f r u v) =
+          ∑ u : Fin a → Fin L, ∑ v : Fin b → Fin L, ∑ r ∈ Finset.range q, f r u v := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro u hu
+      rw [Finset.sum_comm]
+    simp_rw [hG_mixed_tuples, Complex.re_sum]
+    rw [hswap, hswap]
+    apply Finset.sum_le_sum
+    intro u hu
+    apply Finset.sum_le_sum
+    intro v hv
+    simp only [← Int.cast_sub]
+    exact hphase_grid_max _ q hq β
+  have hreal_power_binomial : ∀ (z : ℂ) (n : ℕ),
+      (2 : ℝ) ^ n * z.re ^ n =
+        ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * (z ^ k * (star z) ^ (n - k)).re := by
+    intro z n
+    have hz : z + star z = ((2 * z.re : ℝ) : ℂ) := by
+      apply Complex.ext <;> simp <;> ring
+    have h := congrArg Complex.re (add_pow z (star z) n)
+    rw [hz] at h
+    rw [← Complex.ofReal_pow, Complex.ofReal_re, mul_pow, Complex.re_sum] at h
+    simpa only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
+      mul_zero, zero_mul, sub_zero, mul_comm] using h
+  have hdyadic_power_sum : ∀ (M n : ℕ), 0 < M → ∀ β : ℝ, β ∈ Set.Icc (0 : ℝ) 1 →
+      (∑ r ∈ Finset.range (2 ^ M), (G M ((β + r) / (2 : ℝ) ^ M)).re ^ n) ≤
+        ∑ r ∈ Finset.range (2 ^ M), (G M ((r : ℝ) / (2 : ℝ) ^ M)).re ^ n := by
+    intro M n hM β hβ
+    let q : ℕ := 2 ^ M
+    have hq : 0 < q := by positivity
+    have he (γ : ℝ) :
+        (2 : ℝ) ^ n * (∑ r ∈ Finset.range q, (G M ((γ + r) / (q : ℝ))).re ^ n) =
+          ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) *
+            ∑ r ∈ Finset.range q, ((G M ((γ + r) / (q : ℝ))) ^ k *
+              (star (G M ((γ + r) / (q : ℝ)))) ^ (n - k)).re := by
+      rw [Finset.mul_sum]
+      simp_rw [hreal_power_binomial]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [Finset.mul_sum]
+    have hm : (2 : ℝ) ^ n * (∑ r ∈ Finset.range q, (G M ((β + r) / (q : ℝ))).re ^ n) ≤
+        (2 : ℝ) ^ n * (∑ r ∈ Finset.range q, (G M ((0 + r) / (q : ℝ))).re ^ n) := by
+      rw [he, he]
+      apply Finset.sum_le_sum
+      intro k hk
+      apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+      simpa only [zero_add] using hmixed_grid_max M k (n - k) q hq β
+    have hh : (∑ r ∈ Finset.range q, (G M ((β + r) / (q : ℝ))).re ^ n) ≤
+        ∑ r ∈ Finset.range q, (G M ((0 + r) / (q : ℝ))).re ^ n :=
+      (mul_le_mul_iff_right₀ (by positivity : (0 : ℝ) < 2 ^ n)).mp
+      (by simpa only [mul_comm] using hm)
+    simpa only [q, zero_add, Nat.cast_pow, Nat.cast_ofNat] using hh
+  have hexp_series : ∀ (s : Finset ℕ) (u : ℕ → ℝ),
+      HasSum (fun n : ℕ => ∑ r ∈ s, (u r) ^ n / n.factorial)
+        (∑ r ∈ s, Real.exp (u r)) := by
+    intro s u
+    classical
+    induction s using Finset.induction_on with
+    | empty => simpa using (hasSum_zero : HasSum (fun _ : ℕ => (0 : ℝ)) 0)
+    | @insert a s ha ih =>
+      have he : HasSum (fun n : ℕ => (u a) ^ n / n.factorial) (Real.exp (u a)) := by
+        rw [Real.exp_eq_exp_ℝ]
+        exact NormedSpace.expSeries_div_hasSum_exp _
+      simpa only [Finset.sum_insert ha] using he.add ih
+  have hb := hexp_series (Finset.range (2 ^ M))
+    (fun (r : ℕ) => t * (G M ((β + r) / (2 : ℝ) ^ M)).re)
+  have hz := hexp_series (Finset.range (2 ^ M))
+    (fun (r : ℕ) => t * (G M ((r : ℝ) / (2 : ℝ) ^ M)).re)
+  have hs : (∑ r ∈ Finset.range (2 ^ M), Real.exp (t * (G M ((β + r) / (2 : ℝ) ^ M)).re)) ≤
+      ∑ r ∈ Finset.range (2 ^ M), Real.exp (t * (G M ((r : ℝ) / (2 : ℝ) ^ M)).re) := by
+    apply hasSum_le _ hb hz
+    intro n
+    simp_rw [mul_pow, mul_div_assoc, ← Finset.mul_sum, ← Finset.sum_div]
+    exact mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right (hdyadic_power_sum M n hM β hβ)
+        (Nat.cast_nonneg n.factorial)) (pow_nonneg ht n)
+  unfold blockAverage dyadicMoment281
+  simp only [momentIntegrand, one_mul]
+  simpa only [zpow_neg, zpow_natCast, one_div] using
+    mul_le_mul_of_nonneg_left hs (show 0 ≤ (1 : ℝ) / 2 ^ M by positivity)
 
 /-- P0026 pages 173 to 174 displays 4.5 to 4.10.
 CONDITIONAL ON the finite branch maximum, with the moment iteration proved here. -/
