@@ -27,7 +27,14 @@ theorem cray_low_4800_7200_quarter_one :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_4800_7200 k hklo hkhi
+  refine ⟨qs, hqp, ?_⟩
+  intro j hj
+  have hjlt : j < (10 ^ 9) / 2 + 1 := by
+    norm_num
+    omega
+  exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
 
 /-- LEAF. Second quarter of the offsets.  For every block with
 4800 <= k < 7200, one finite list of primes covers every offset index with
