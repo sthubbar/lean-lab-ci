@@ -466,6 +466,255 @@ theorem leaf_middle_third_density_T13 (A : Set ℕ) (hA : A ⊆ PStar)
   have hnn : (0 : ℝ) ≤ (winA (max X (3 * B + 1)) : ℝ) := Nat.cast_nonneg _
   linarith
 
+/-! ### The amenable residue class of an element of `𝒫*` (input to display (4.6))
+
+Page 17 of the paper: if `n = x² + y² + 1 ∈ (N/3, 2N/3)` is a prime with `(x, y) = 1` and
+`N ≥ 10 W`, then `(n, W) = (n - 1, s(W)) = 1` and `4 ∤ n - 1`; consequently `n` lies in
+exactly one amenable class `W n' + B` with `1 ≤ B ≤ W`.  That is the decomposition behind
+
+`∑_{1 ≤ B ≤ W, W n + B amenable} |A_B ∩ (N/3, 2N/3)| = |A ∩ (N/3, 2N/3)|`
+
+of the proof of Theorem 1.3.  Lemmas 1 to 5 below finish this step; display (4.6) itself still
+needs the lower bound for `|𝒫* ∩ (N/3, 2N/3)|` (Proposition 3.2 with `χ ≡ 1`). -/
+
+/-- `W = 2^J · 27 · ∏_{5 ≤ p ≤ w} p` is positive. -/
+private theorem dms_W_pos (J w : ℕ) : 0 < WW J w := by
+  have h2 : (0 : ℤ) < 2 ^ J := by positivity
+  have hP : (0 : ℤ) < ∏ p ∈ Sw w, (p : ℤ) :=
+    Finset.prod_pos (fun p hp => by have := (Sw_spec w p hp).2; positivity)
+  rw [WW, Wmod]
+  exact mul_pos (mul_pos h2 (by norm_num)) hP
+
+/-- `27 ∣ W`. -/
+private theorem dms_W_dvd_27 (J w : ℕ) : (27 : ℤ) ∣ WW J w :=
+  ⟨2 ^ J * ∏ p ∈ Sw w, (p : ℤ), by rw [WW, Wmod]; ring⟩
+
+/-- `3 ∣ W`. -/
+private theorem dms_W_dvd_3 (J w : ℕ) : (3 : ℤ) ∣ WW J w :=
+  (by norm_num : (3 : ℤ) ∣ 27).trans (dms_W_dvd_27 J w)
+
+/-- `J ≥ 3` splits the factor `2^J` as `8 · 2^(J-3)`. -/
+private theorem dms_two_pow_split (J : ℕ) (hJ : 3 ≤ J) :
+    ∃ c : ℤ, (2 : ℤ) ^ J = 8 * c := by
+  have h1 : (2 : ℤ) ^ J = 2 ^ (3 + (J - 3)) := by
+    congr 1
+    omega
+  refine ⟨2 ^ (J - 3), ?_⟩
+  rw [h1, pow_add]
+  norm_num
+
+/-- `8 ∣ W`. -/
+private theorem dms_W_dvd_8 (J w : ℕ) (hJ : 5 ≤ J) : (8 : ℤ) ∣ WW J w := by
+  obtain ⟨c, hc⟩ := dms_two_pow_split J (by omega)
+  exact ⟨c * 27 * ∏ p ∈ Sw w, (p : ℤ), by rw [WW, Wmod, hc]; ring⟩
+
+/-- `(6 : ℤ)^3 = 216 ∣ W`, the hypothesis (i) of amenability. -/
+private theorem dms_W_dvd_216 (J w : ℕ) (hJ : 5 ≤ J) : ((6 : ℤ) ^ 3) ∣ WW J w := by
+  obtain ⟨c, hc⟩ := dms_two_pow_split J (by omega)
+  refine ⟨c * ∏ p ∈ Sw w, (p : ℤ), ?_⟩
+  have h216 : ((6 : ℤ) ^ 3) = 8 * 27 := by norm_num
+  rw [h216, WW, Wmod, hc]
+  ring
+
+/-- `24 ∣ W`, the `2^(j+2) 3^(2t+1)` of amenability for `j = 1`, `t = 0`. -/
+private theorem dms_W_dvd_24 (J w : ℕ) (hJ : 5 ≤ J) : (24 : ℤ) ∣ WW J w := by
+  obtain ⟨c, hc⟩ := dms_two_pow_split J (by omega)
+  refine ⟨c * 9 * ∏ p ∈ Sw w, (p : ℤ), ?_⟩
+  rw [WW, Wmod, hc]
+  ring
+
+/-- A primitive sum of two squares is not divisible by `4`. -/
+private theorem dms_not_four_dvd {x y : ℤ} (hxy : Int.gcd x y = 1) :
+    ¬ (4 : ℤ) ∣ x ^ 2 + y ^ 2 := by
+  intro hd
+  have hm := Int.emod_eq_zero_of_dvd hd
+  rw [Int.add_emod, Int.sq_emod_four, Int.sq_emod_four] at hm
+  have hx : x % 2 = 0 := by omega
+  have hy : y % 2 = 0 := by omega
+  have hdg := Int.dvd_gcd (Int.dvd_of_emod_eq_zero hx) (Int.dvd_of_emod_eq_zero hy)
+  rw [hxy] at hdg
+  norm_num at hdg
+
+/-- A prime `≡ 3 (mod 4)` does not divide a primitive sum of two squares. -/
+private theorem dms_no_sq_sum_dvd {p : ℕ} (hp : p.Prime) (hp4 : p % 4 = 3)
+    {x y : ℤ} (hxy : Int.gcd x y = 1) : ¬ (p : ℤ) ∣ x ^ 2 + y ^ 2 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  intro hdvd
+  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  have hzero : ((x : ZMod p)) ^ 2 + ((y : ZMod p)) ^ 2 = 0 := by
+    have h : ((x ^ 2 + y ^ 2 : ℤ) : ZMod p) = 0 := by
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
+      exact hdvd
+    simpa using h
+  have hxsq : ((x : ZMod p)) ^ 2 = -(((y : ZMod p)) ^ 2) := by
+    linear_combination hzero
+  by_cases hy : (y : ZMod p) = 0
+  · have hpy : (p : ℤ) ∣ y := (ZMod.intCast_zmod_eq_zero_iff_dvd y p).mp hy
+    have hy2 : (p : ℤ) ∣ y ^ 2 := by
+      obtain ⟨c, hc⟩ := hpy
+      exact ⟨c * y, by rw [hc]; ring⟩
+    have hpx2 : (p : ℤ) ∣ x ^ 2 := by
+      obtain ⟨c1, h1⟩ := hdvd
+      obtain ⟨c2, h2⟩ := hy2
+      exact ⟨c1 - c2, by linear_combination h1 - h2⟩
+    have hpx : (p : ℤ) ∣ x := hpZ.dvd_of_dvd_pow hpx2
+    have hg : (p : ℤ) ∣ ((Int.gcd x y : ℕ) : ℤ) := by
+      exact_mod_cast Int.dvd_gcd hpx hpy
+    rw [hxy] at hg
+    have h1 : (p : ℤ) ∣ (1 : ℤ) := by simpa using hg
+    have hp1 : p ∣ 1 := Int.natCast_dvd_natCast.mp h1
+    exact hp.one_lt.ne' (Nat.dvd_one.mp hp1)
+  · exact (ZMod.mod_four_ne_three_of_sq_eq_neg_sq' hy hxsq) hp4
+
+/-- The predecessor of an element of `𝒫*` is not divisible by `3`. -/
+private theorem dms_pstar_three_not_dvd {n : ℕ} (hn : n ∈ PStar) :
+    ¬ (3 : ℤ) ∣ (n : ℤ) - 1 := by
+  obtain ⟨-, x, y, hxy, he⟩ := hn
+  have hpred : (n : ℤ) - 1 = x ^ 2 + y ^ 2 := by linarith
+  rw [hpred]
+  exact dms_no_sq_sum_dvd (p := 3) (by norm_num) (by norm_num) hxy
+
+/-- The predecessor of a large element of `𝒫*` is `2` mod `8`. -/
+private theorem dms_pstar_pred_mod_eight {n : ℕ} (hn : n ∈ PStar) (hn3 : 3 ≤ n) :
+    (n : ℤ) - 1 ≡ 2 [ZMOD 8] := by
+  obtain ⟨hp, x, y, hxy, he⟩ := hn
+  have hpred : (n : ℤ) - 1 = x ^ 2 + y ^ 2 := by linarith
+  have hnd4 := dms_not_four_dvd hxy
+  have hnodd : (n : ℤ) % 2 = 1 := by
+    have h2 : n % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+    omega
+  have heven : (x ^ 2 + y ^ 2) % 2 = 0 := by
+    rw [← hpred]
+    omega
+  have hfour : (x ^ 2 + y ^ 2) % 4 = 2 := by
+    have hne : (x ^ 2 + y ^ 2) % 4 ≠ 0 := fun h =>
+      hnd4 (Int.dvd_of_emod_eq_zero h)
+    omega
+  have hsum : (x % 2 + y % 2) % 4 = 2 := by
+    have h3 : (x ^ 2 + y ^ 2) % 4 = (x % 2 + y % 2) % 4 := by
+      rw [Int.add_emod, Int.sq_emod_four, Int.sq_emod_four]
+    omega
+  have hx1 : x % 2 = 1 := by
+    have := Int.emod_two_eq_zero_or_one x
+    have := Int.emod_two_eq_zero_or_one y
+    omega
+  have hy1 : y % 2 = 1 := by
+    have := Int.emod_two_eq_zero_or_one x
+    have := Int.emod_two_eq_zero_or_one y
+    omega
+  rw [hpred]
+  have h8 : (8 : ℤ) ∣ x ^ 2 + y ^ 2 - 2 := by
+    obtain ⟨a, ha⟩ := Int.eight_dvd_sq_sub_one_of_odd (Int.odd_iff.mpr hx1)
+    obtain ⟨b, hb⟩ := Int.eight_dvd_sq_sub_one_of_odd (Int.odd_iff.mpr hy1)
+    exact ⟨a + b, by linear_combination ha + hb⟩
+  have h2 : (8 : ℤ) ∣ 2 - (x ^ 2 + y ^ 2) := by
+    have := dvd_neg.mpr h8
+    simpa [neg_sub] using this
+  exact Int.modEq_iff_dvd.mpr h2
+
+/-- **The amenable class of an element of `𝒫*`.** Every `n ∈ 𝒫*` above `W = WW J w` is
+`W m + B` with `1 ≤ m`, `1 ≤ B ≤ W` and `W n' + B` amenable.  This is the decomposition behind
+`∑_{1 ≤ B ≤ W, W n + B amenable} |A_B ∩ (N/3, 2N/3)| = |A ∩ (N/3, 2N/3)|` in the proof of
+Theorem 1.3 on page 17. -/
+private theorem dms_class (J w : ℕ) (hJ : 5 ≤ J) {n : ℕ} (hn : n ∈ PStar)
+    (hnW : WW J w < n) :
+    ∃ m : ℕ, ∃ B : ℤ, 1 ≤ m ∧ 1 ≤ B ∧ B ≤ WW J w ∧ (n : ℤ) = WW J w * m + B ∧
+      Amenable (WW J w) B := by
+  obtain ⟨hnp, x, y, hxy, he⟩ := hn
+  have hPn : n ∈ PStar := ⟨hnp, x, y, hxy, he⟩
+  have hW0 : (0 : ℤ) < WW J w := dms_W_pos J w
+  have hW216 : (216 : ℤ) ≤ WW J w := Int.le_of_dvd hW0 (dms_W_dvd_216 J w hJ)
+  have hn3 : 3 ≤ n := by
+    have h1 : (3 : ℤ) < (n : ℤ) := by linarith
+    omega
+  set K : ℕ := (WW J w).toNat with hK
+  have hKW : (K : ℤ) = WW J w := by rw [hK]; exact Int.toNat_of_nonneg hW0.le
+  have hKpos : 0 < K := by
+    have h1 : (0 : ℤ) < (K : ℤ) := by rw [hKW]; exact hW0
+    omega
+  have hKn : K < n := by
+    have h1 : (K : ℤ) < (n : ℤ) := by rw [hKW]; exact hnW
+    omega
+  set B : ℕ := n % K with hB
+  have hBlt : B < K := by rw [hB]; exact Nat.mod_lt _ hKpos
+  have hBne : B ≠ 0 := by
+    intro h0
+    rw [hB] at h0
+    have hdvd : K ∣ n := Nat.dvd_of_mod_eq_zero h0
+    rcases (Nat.dvd_prime hnp).mp hdvd with h1 | h1
+    · omega
+    · omega
+  have hB1 : 1 ≤ B := by omega
+  have hBK : (B : ℤ) ≤ WW J w := by
+    have h1 : B ≤ K := by omega
+    have h2 : (B : ℤ) ≤ (K : ℤ) := by exact_mod_cast h1
+    rwa [hKW] at h2
+  have hdec : n = K * (n / K) + B := by
+    rw [hB]
+    exact (Nat.div_add_mod n K).symm
+  have hZ : (n : ℤ) = WW J w * ((n / K : ℕ) : ℤ) + (B : ℤ) := by
+    have hcast : ((n : ℕ) : ℤ) = ((K * (n / K) + B : ℕ) : ℤ) := by exact_mod_cast hdec
+    rw [Nat.cast_add, Nat.cast_mul, hKW] at hcast
+    exact hcast
+  have hdiv : ∀ q : ℕ, (q : ℤ) ∣ WW J w → (q : ℤ) ∣ (n : ℤ) - (B : ℤ) := by
+    intro q hq
+    have h1 : (WW J w) ∣ (n : ℤ) - (B : ℤ) := by
+      refine ⟨((n / K : ℕ) : ℤ), ?_⟩
+      linarith [hZ]
+    exact hq.trans h1
+  refine ⟨n / K, (B : ℤ), ?_, by exact_mod_cast hB1, hBK, hZ, (by omega : (1 : ℤ) ≤ WW J w),
+    dms_W_dvd_216 J w hJ, ?_, ?_, ?_⟩
+  · rw [Nat.one_le_div_iff hKpos]
+    omega
+  · rw [Int.isCoprime_iff_nat_coprime]
+    have h1 : ((B : ℤ)).natAbs = B := Int.natAbs_natCast B
+    have h2 : (WW J w).natAbs = K := by rw [← hKW]; simp
+    rw [h1, h2, Nat.coprime_iff_gcd_eq_one]
+    by_contra hg
+    obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd hg
+    have hqB : q ∣ B := hqd.trans (Nat.gcd_dvd_left B K)
+    have hqK : q ∣ K := hqd.trans (Nat.gcd_dvd_right B K)
+    have hqn : q ∣ n := by
+      rw [hdec]
+      exact Nat.dvd_add (hqK.mul_right (n / K)) hqB
+    have hqe : q = n := (Nat.prime_dvd_prime_iff_eq hq hnp).mp hqn
+    have hnK : n ∣ K := hqe ▸ hqK
+    have hle : n ≤ K := Nat.le_of_dvd hKpos hnK
+    omega
+  · intro q hq hq4 hq3 hqd hqB1
+    have h1 : (q : ℤ) ∣ (n : ℤ) - (B : ℤ) := hdiv q hqd
+    have h2 : (q : ℤ) ∣ ((n : ℤ) - (B : ℤ)) + ((B : ℤ) - 1) := dvd_add h1 hqB1
+    have h3 : (q : ℤ) ∣ (n : ℤ) - 1 := by
+      convert h2 using 2
+      ring
+    have hpred : (n : ℤ) - 1 = x ^ 2 + y ^ 2 := by linarith
+    rw [hpred] at h3
+    exact dms_no_sq_sum_dvd hq hq4 hxy h3
+  · have hcong8 : (B : ℤ) ≡ (n : ℤ) [ZMOD 8] :=
+      Int.modEq_iff_dvd.mpr (hdiv 8 (dms_W_dvd_8 J w hJ))
+    have hB8 : (B : ℤ) - 1 ≡ 2 [ZMOD 8] := by
+      have h1 : (B : ℤ) - 1 ≡ (n : ℤ) - 1 [ZMOD 8] := hcong8.sub (Int.ModEq.refl 1)
+      exact h1.trans (dms_pstar_pred_mod_eight hPn hn3)
+    obtain ⟨h, hh⟩ : ∃ h : ℤ, (B : ℤ) - 1 = 2 + 8 * h := by
+      have hd : (8 : ℤ) ∣ 2 - ((B : ℤ) - 1) := Int.modEq_iff_dvd.mp hB8
+      obtain ⟨c, hc⟩ := hd
+      exact ⟨-c, by linarith⟩
+    refine ⟨1, 0, h, ?_, ?_, dms_W_dvd_24 J w hJ⟩
+    · have e : ((2 : ℤ) ^ 1 * 3 ^ (2 * 0) * (4 * h + 1)) = 2 * (4 * h + 1) := by norm_num
+      rw [e]
+      linarith
+    · intro hthree
+      have hB3 : (3 : ℤ) ∣ (B : ℤ) - 1 := by
+        have hm : (3 : ℤ) ∣ 2 * (4 * h + 1) := dvd_mul_of_dvd_right hthree 2
+        have e : 2 * (4 * h + 1) = (B : ℤ) - 1 := by linarith
+        rwa [e] at hm
+      have h1 : (3 : ℤ) ∣ (n : ℤ) - (B : ℤ) := hdiv 3 (dms_W_dvd_3 J w)
+      have h2 : (3 : ℤ) ∣ ((n : ℤ) - (B : ℤ)) + ((B : ℤ) - 1) := dvd_add h1 hB3
+      have h3 : (3 : ℤ) ∣ (n : ℤ) - 1 := by
+        convert h2 using 2
+        ring
+      exact dms_pstar_three_not_dvd hPn h3
+
 /-- LEAF: page 17, proof of Theorem 1.3, display (4.6). With `W`, `w`, `J` as in (3.3) and
 `J = ⌊10/δ⌋`, the pigeonhole principle over the amenable residues `1 ≤ B ≤ W`, the lower bound
 for `|𝒫* ∩ (N/3, 2N/3)|` from Proposition 3.2 with `χ ≡ 1`, and the Chinese remainder count
