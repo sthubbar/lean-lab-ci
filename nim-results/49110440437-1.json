@@ -1,0 +1,153 @@
+{
+ "run_id": "49110440437",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "4be4320031518d0937d8a302e415d5003a96ae5b",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp328b.lean",
+   "declaration": "minor_bare_family328",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 155,
+   "old": "  sorry",
+   "new": "  classical\n  obtain \u27e8C9, hC9, h9\u27e9 := minor_bare_log9_328 h\u03d5 \u03d1 h\u03d1 h\u03d1'\n  obtain \u27e8Cm, hCm, hm\u27e9 := minor_bare_multi525 h\u03d5 \u03d1 h\u03d1 h\u03d1'\n  let B : \u211d := Real.log 2 / \u03d1\n  have hB : 0 \u2264 B := by\n    dsimp [B]\n    positivity\n  refine \u27e8max Cm (C9 * B ^ 4), ?_, ?_\u27e9\n  \u00b7 exact le_trans hCm (le_max_left _ _)\n  intro X hX\n  let P : \u211d := ((X : \u211d) ^ \u03d1)\u207b\u00b9 + (X : \u211d) ^ (-(2 / 5) : \u211d)\n  have hP : 0 \u2264 P := by dsimp [P]; positivity\n  have hX1 : (1 : \u211d) \u2264 X := by exact_mod_cast (by omega : 1 \u2264 X)\n  have hXp : (0 : \u211d) < X := by exact_mod_cast (by omega : 0 < X)\n  have hlogX0 : 0 \u2264 Real.log (X : \u211d) := Real.log_nonneg hX1\n  have hpow : ((X : \u211d) ^ 2 / (X : \u211d) ^ \u03d1 + (X : \u211d) ^ (8 / 5 : \u211d)) * (X : \u211d)\n      = P * (X : \u211d) ^ 3 := by\n    have h1 : (X : \u211d) ^ (8 / 5 : \u211d) * (X : \u211d) =\n        (X : \u211d) ^ (-(2 / 5) : \u211d) * (X : \u211d) ^ 3 := by\n      have e1 : (X : \u211d) ^ (8 / 5 : \u211d) * (X : \u211d) = (X : \u211d) ^ ((8 / 5 : \u211d) + 1) := by\n        rw [Real.rpow_add hXp, Real.rpow_one]\n      have e2 : (X : \u211d) ^ (-(2 / 5) : \u211d) * (X : \u211d) ^ 3 = (X : \u211d) ^ ((-(2 / 5) : \u211d) + 3) := by\n        rw [Real.rpow_add hXp, show (3 : \u211d) = ((3 : \u2115) : \u211d) by norm_num, Real.rpow_natCast]\n      rw [e1, e2]; norm_num\n    dsimp [P]\n    rw [add_mul, add_mul, h1]\n    ring\n  by_cases hR : 2 \u2264 (X : \u211d) ^ \u03d1\n  \u00b7 have h := hm X hX hR\n    have h' : \u2211 N \u2208 Finset.Icc 1 X, \u2016minorBare328 \u03d5 X N \u03d1\u2016 ^ 2 \u2264\n        Cm * P * (X : \u211d) ^ 3 * Real.log X ^ 5 := by\n      simpa [minorBare525, minorBare328, P] using h\n    calc\n      _ \u2264 Cm * P * (X : \u211d) ^ 3 * Real.log X ^ 5 := h'\n      _ \u2264 max Cm (C9 * B ^ 4) * P * (X : \u211d) ^ 3 * Real.log X ^ 5 := by\n        gcongr\n        exact le_max_left _ _\n  \u00b7 have hRlt : (X : \u211d) ^ \u03d1 < 2 := lt_of_not_ge hR\n    have hloglt : Real.log (X : \u211d) < B := by\n      have hpos : 0 < (X : \u211d) ^ \u03d1 := Real.rpow_pos_of_pos hXp \u03d1\n      have h1 := Real.log_lt_log hpos hRlt\n      rw [Real.log_rpow hXp \u03d1] at h1\n      dsimp [B]\n      exact (lt_div_iff\u2080 h\u03d1).mpr (by simpa [mul_comm] using h1)\n    have hlog4 : Real.log (X : \u211d) ^ 4 \u2264 B ^ 4 :=\n      pow_le_pow_left\u2080 hlogX0 hloglt.le 4\n    have hlog9 : Real.log (X : \u211d) ^ 9 \u2264 B ^ 4 * Real.log (X : \u211d) ^ 5 := by\n      have hh := mul_le_mul_of_nonneg_right hlog4 (pow_nonneg hlogX0 5)\n      calc\n        Real.log (X : \u211d) ^ 9 = Real.log (X : \u211d) ^ 4 * Real.log (X : \u211d) ^ 5 := by ring\n        _ \u2264 B ^ 4 * Real.log (X : \u211d) ^ 5 := hh\n    have h9' : \u2211 N \u2208 Finset.Icc 1 X, \u2016minorBare328 \u03d5 X N \u03d1\u2016 ^ 2 \u2264\n        C9 * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 9 := by\n      calc\n        _ \u2264 C9 * ((X : \u211d) ^ 2 / (X : \u211d) ^ \u03d1 + (X : \u211d) ^ (8 / 5 : \u211d)) *\n            (X : \u211d) * Real.log (X : \u211d) ^ 9 := h9 X hX\n        _ = C9 * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 9 := by\n          rw [mul_assoc C9 ((X : \u211d) ^ 2 / (X : \u211d) ^ \u03d1 + (X : \u211d) ^ (8 / 5 : \u211d)) (X : \u211d), hpow]\n          ring\n    have hbound : \u2211 N \u2208 Finset.Icc 1 X, \u2016minorBare328 \u03d5 X N \u03d1\u2016 ^ 2 \u2264\n        (C9 * B ^ 4) * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 5 := by\n      calc\n        _ \u2264 C9 * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 9 := h9'\n        _ \u2264 C9 * P * (X : \u211d) ^ 3 * (B ^ 4 * Real.log (X : \u211d) ^ 5) := by\n          exact mul_le_mul_of_nonneg_left hlog9 (by positivity)\n        _ = (C9 * B ^ 4) * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 5 := by ring\n    calc\n      _ \u2264 (C9 * B ^ 4) * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 5 := hbound\n      _ \u2264 max Cm (C9 * B ^ 4) * P * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 5 := by\n        gcongr\n        exact le_max_right _ _",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "LanguascoPintzZaccagnini2007",
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_no_zero_open_strip481.lean",
+   "declaration": "iwaniec_no_zero_strip_large_modulus_bounded_height481",
+   "tactic": "nim nvidia mistral-large-4-1t-a52b low",
+   "provider": "nvidia",
+   "line": 83,
+   "old": "  sorry",
+   "new": "  exact iwaniec_no_zero_open_strip481 r hr \u03c7 hprim hnonreal hlt hpos hreg",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/ZeroBounds259.lean",
+   "result": "0 sites closed",
+   "seconds": 892
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/Decomp582a.lean",
+   "result": "0 sites closed",
+   "seconds": 207
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp328b.lean",
+   "result": "1 sites closed",
+   "seconds": 631
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_no_zero_open_strip481.lean",
+   "result": "1 sites closed",
+   "seconds": 191
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_w3.lean",
+   "result": "SKIP imports failed: info: LeanLab/Song2020/State1562.lean:951:0: 'LeanLab.Song2020.State1562.gCube_error_of_arc_estimates648' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/Song2020/Characteristic139.lean:232:0: 'LeanLab.Song2020.Characteristic139.weighted_increment_error139' depends on axioms"
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp380c.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/Richstein2001/Decomp116.lean",
+   "result": "0 sites closed",
+   "seconds": 1286
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_local_arc_shoulder1622_core_sum_mean_value.lean",
+   "result": "0 sites closed",
+   "seconds": 1006
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp587iSplitR1J10.lean",
+   "result": "0 sites closed",
+   "seconds": 1747
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1127LowZeroRightHalf.lean",
+   "result": "0 sites closed",
+   "seconds": 5362
+  }
+ ],
+ "summary": {
+  "requests": 28,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 11949
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 13,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 821.3927001953125,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 12,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
