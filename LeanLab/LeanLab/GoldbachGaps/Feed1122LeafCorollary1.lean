@@ -19,6 +19,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import Mathlib
 import LeanLab.GoldbachGaps.Goldston1990Main
+import LeanLab.GoldbachGaps.DecompJ205
 
 namespace LeanLab.GoldbachGaps.Feed1122Cor1
 open Real Finset Filter Topology
@@ -113,6 +114,11 @@ theorem leaf_sum_Rg_interval_asymp (K : ℕ → ℕ)
     (hK : ∀ᶠ N : ℕ in atTop, 1 ≤ K N ∧ (K N : ℝ) ≤ N / Real.log N ^ 3)
     (hJ : Tendsto (fun N : ℕ => Jg N (K N) / ((K N : ℝ) ^ 2 * N)) atTop (nhds 0)) :
     Tendsto (fun N : ℕ => (∑ n ∈ Icc N (N + K N), Rg n) / ((K N : ℝ) * N)) atTop (nhds 1) := by
+  have hfejer : Tendsto (fun N : ℕ => fejer N (K N) / ((K N : ℝ) ^ 2 * N)) atTop (nhds 1) :=
+    LeanLab.GoldbachGaps.DecompJ205.fejer_asymp_of_variance K hK hJ
+  -- Goldston's differencing step needs uniform Fejér asymptotics at the three widths
+  -- `K N`, `K N - K N / m`, and `K N + K N / m`.  The variance hypothesis here only
+  -- supplies the first one.  Record the proved input and leave the missing bridge here.
   sorry
 
 /-- LEAF: Goldston page 292, the passage from `R` to `r` in Corollary 1: for `K` in the Theorem's
