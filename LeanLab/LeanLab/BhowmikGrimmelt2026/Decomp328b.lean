@@ -152,7 +152,77 @@ theorem minor_bare_family328 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
       ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  classical
+  obtain ⟨C9, hC9, h9⟩ := minor_bare_log9_328 hϕ ϑ hϑ hϑ'
+  obtain ⟨Cm, hCm, hm⟩ := minor_bare_multi525 hϕ ϑ hϑ hϑ'
+  let B : ℝ := Real.log 2 / ϑ
+  have hB : 0 ≤ B := by
+    dsimp [B]
+    positivity
+  refine ⟨max Cm (C9 * B ^ 4), ?_, ?_⟩
+  · exact le_trans hCm (le_max_left _ _)
+  intro X hX
+  let P : ℝ := ((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)
+  have hP : 0 ≤ P := by dsimp [P]; positivity
+  have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
+  have hXp : (0 : ℝ) < X := by exact_mod_cast (by omega : 0 < X)
+  have hlogX0 : 0 ≤ Real.log (X : ℝ) := Real.log_nonneg hX1
+  have hpow : ((X : ℝ) ^ 2 / (X : ℝ) ^ ϑ + (X : ℝ) ^ (8 / 5 : ℝ)) * (X : ℝ)
+      = P * (X : ℝ) ^ 3 := by
+    have h1 : (X : ℝ) ^ (8 / 5 : ℝ) * (X : ℝ) =
+        (X : ℝ) ^ (-(2 / 5) : ℝ) * (X : ℝ) ^ 3 := by
+      have e1 : (X : ℝ) ^ (8 / 5 : ℝ) * (X : ℝ) = (X : ℝ) ^ ((8 / 5 : ℝ) + 1) := by
+        rw [Real.rpow_add hXp, Real.rpow_one]
+      have e2 : (X : ℝ) ^ (-(2 / 5) : ℝ) * (X : ℝ) ^ 3 = (X : ℝ) ^ ((-(2 / 5) : ℝ) + 3) := by
+        rw [Real.rpow_add hXp, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      rw [e1, e2]; norm_num
+    dsimp [P]
+    rw [add_mul, add_mul, h1]
+    ring
+  by_cases hR : 2 ≤ (X : ℝ) ^ ϑ
+  · have h := hm X hX hR
+    have h' : ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2 ≤
+        Cm * P * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+      simpa [minorBare525, minorBare328, P] using h
+    calc
+      _ ≤ Cm * P * (X : ℝ) ^ 3 * Real.log X ^ 5 := h'
+      _ ≤ max Cm (C9 * B ^ 4) * P * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+        gcongr
+        exact le_max_left _ _
+  · have hRlt : (X : ℝ) ^ ϑ < 2 := lt_of_not_ge hR
+    have hloglt : Real.log (X : ℝ) < B := by
+      have hpos : 0 < (X : ℝ) ^ ϑ := Real.rpow_pos_of_pos hXp ϑ
+      have h1 := Real.log_lt_log hpos hRlt
+      rw [Real.log_rpow hXp ϑ] at h1
+      dsimp [B]
+      exact (lt_div_iff₀ hϑ).mpr (by simpa [mul_comm] using h1)
+    have hlog4 : Real.log (X : ℝ) ^ 4 ≤ B ^ 4 :=
+      pow_le_pow_left₀ hlogX0 hloglt.le 4
+    have hlog9 : Real.log (X : ℝ) ^ 9 ≤ B ^ 4 * Real.log (X : ℝ) ^ 5 := by
+      have hh := mul_le_mul_of_nonneg_right hlog4 (pow_nonneg hlogX0 5)
+      calc
+        Real.log (X : ℝ) ^ 9 = Real.log (X : ℝ) ^ 4 * Real.log (X : ℝ) ^ 5 := by ring
+        _ ≤ B ^ 4 * Real.log (X : ℝ) ^ 5 := hh
+    have h9' : ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2 ≤
+        C9 * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 9 := by
+      calc
+        _ ≤ C9 * ((X : ℝ) ^ 2 / (X : ℝ) ^ ϑ + (X : ℝ) ^ (8 / 5 : ℝ)) *
+            (X : ℝ) * Real.log (X : ℝ) ^ 9 := h9 X hX
+        _ = C9 * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 9 := by
+          rw [mul_assoc C9 ((X : ℝ) ^ 2 / (X : ℝ) ^ ϑ + (X : ℝ) ^ (8 / 5 : ℝ)) (X : ℝ), hpow]
+          ring
+    have hbound : ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2 ≤
+        (C9 * B ^ 4) * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 5 := by
+      calc
+        _ ≤ C9 * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 9 := h9'
+        _ ≤ C9 * P * (X : ℝ) ^ 3 * (B ^ 4 * Real.log (X : ℝ) ^ 5) := by
+          exact mul_le_mul_of_nonneg_left hlog9 (by positivity)
+        _ = (C9 * B ^ 4) * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 5 := by ring
+    calc
+      _ ≤ (C9 * B ^ 4) * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 5 := hbound
+      _ ≤ max Cm (C9 * B ^ 4) * P * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 5 := by
+        gcongr
+        exact le_max_right _ _
 
 /-- LEAF. Page 27, the bounded bRhat multiplier step in the minor part of 7.8.
 OPEN weighted coefficient estimate. The bare coefficient is removed.
