@@ -25,11 +25,6 @@ the one analytic input, the prime number theorem in short intervals, as a pure c
 * PROVED `wuR1_principal_proved_of_large`: the exact statement of
   `leaf_split118_wu_R1_principal` from `wuR1_small_h_proved` and the large h part.
 
-ROUTE BURST burst-20261211, session S4, branch claude/Cai2002-S4-b1211: the two EASY LEAFs
-`leaf_wuE0_noncoprime_le` and `leaf_wuE0_psi_identity` are PROVED below, statements unchanged,
-from Mathlib alone. The HARD Huxley wall `leaf_wu_huxley_psi_short` and the MEDIUM
-`leaf_wuE0_large_pointwise` stay open.
-
 No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.Split118WuR1Small
@@ -58,83 +53,7 @@ theorem leaf_wuE0_noncoprime_le (z h : ℝ) (q l : ℕ) (hz : 1 ≤ z) (hh : 0 �
     ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
         z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q),
       (ArithmeticFunction.vonMangoldt n : ℝ) ≤ q.primeFactors.card * Real.log (z + h) := by
-  set S := (range (⌊z + h⌋₊ + 1)).filter (fun n =>
-        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime q) with hS
-  have hzh : 1 ≤ z + h := by linarith
-  have hlogzh : 0 ≤ Real.log (z + h) := Real.log_nonneg hzh
-  -- the prime powers of a prime p | q up to z + h
-  set K : ℕ → ℕ := fun p => ⌊Real.log (z + h) / Real.log p⌋₊ with hK
-  set I : ℕ → Finset ℕ := fun p => (Icc 1 (K p)).image (fun k => p ^ k) with hI
-  have hmem : ∀ n ∈ S, ArithmeticFunction.vonMangoldt n ≠ 0 → ∃ p ∈ q.primeFactors, n ∈ I p := by
-    intro n hn hΛ
-    obtain ⟨hnr, h1, h2, hnc⟩ := mem_filter.mp hn
-    obtain ⟨p, hp, hpn, hpq⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnc
-    have hpp : IsPrimePow n := ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hΛ
-    obtain ⟨r, k, hr, hk, hrk⟩ := (isPrimePow_nat_iff n).mp hpp
-    have hpr : p = r := by
-      rw [← hrk] at hpn
-      exact (Nat.prime_dvd_prime_iff_eq hp hr).mp (hp.dvd_of_dvd_pow hpn)
-    subst hpr
-    refine ⟨p, Nat.mem_primeFactors.mpr ⟨hp, hpq, by omega⟩, ?_⟩
-    have hlogp : 0 < Real.log p := Real.log_pos (by exact_mod_cast hp.one_lt)
-    have hnl : (n : ℝ) ≤ z + h := by
-      have : (n : ℝ) ≤ ((l * n : ℕ) : ℝ) := by
-        exact_mod_cast Nat.le_mul_of_pos_left n (by omega)
-      linarith
-    have hpow : ((p : ℝ)) ^ k ≤ z + h := by
-      have := hnl
-      rw [← hrk] at this
-      exact_mod_cast this
-    have hklog : (k : ℝ) * Real.log p ≤ Real.log (z + h) := by
-      rw [← Real.log_pow]
-      exact Real.log_le_log (pow_pos (by exact_mod_cast hp.pos) k) hpow
-    have hkK : k ≤ K p := by
-      apply Nat.le_floor
-      rw [le_div_iff₀ hlogp]
-      exact hklog
-    exact mem_image.mpr ⟨k, mem_Icc.mpr ⟨hk, hkK⟩, hrk⟩
-  have hnn : ∀ n, 0 ≤ (ArithmeticFunction.vonMangoldt n : ℝ) := fun n =>
-    ArithmeticFunction.vonMangoldt_nonneg
-  have hper : ∀ p ∈ q.primeFactors, ∑ n ∈ I p, (ArithmeticFunction.vonMangoldt n : ℝ) ≤
-      Real.log (z + h) := by
-    intro p hp
-    have hpp : p.Prime := (Nat.mem_primeFactors.mp hp).1
-    have hlogp : 0 < Real.log p := Real.log_pos (by exact_mod_cast hpp.one_lt)
-    rw [hI]
-    simp only
-    rw [sum_image (fun a _ b _ hab => Nat.pow_right_injective hpp.two_le hab)]
-    have : ∀ k ∈ Icc 1 (K p), (ArithmeticFunction.vonMangoldt (p ^ k) : ℝ) = Real.log p := by
-      intro k hk
-      rw [ArithmeticFunction.vonMangoldt_apply_pow (by have := (mem_Icc.mp hk).1; omega),
-        ArithmeticFunction.vonMangoldt_apply_prime hpp]
-    rw [sum_congr rfl this, sum_const, Nat.card_Icc, nsmul_eq_mul]
-    simp only [add_tsub_cancel_right]
-    have hKle : (K p : ℝ) ≤ Real.log (z + h) / Real.log p :=
-      Nat.floor_le (div_nonneg hlogzh hlogp.le)
-    rwa [le_div_iff₀ hlogp] at hKle
-  calc ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℝ)
-      ≤ ∑ n ∈ S, ∑ p ∈ q.primeFactors,
-          (if n ∈ I p then (ArithmeticFunction.vonMangoldt n : ℝ) else 0) := by
-        refine sum_le_sum (fun n hn => ?_)
-        by_cases hΛ : ArithmeticFunction.vonMangoldt n = 0
-        · rw [hΛ]
-          exact sum_nonneg (fun p _ => by split_ifs <;> simp)
-        · obtain ⟨p, hp, hnp⟩ := hmem n hn hΛ
-          calc (ArithmeticFunction.vonMangoldt n : ℝ)
-              = (if n ∈ I p then (ArithmeticFunction.vonMangoldt n : ℝ) else 0) := by
-                simp [hnp]
-            _ ≤ _ := single_le_sum (f := fun p => if n ∈ I p then
-                (ArithmeticFunction.vonMangoldt n : ℝ) else 0)
-                (fun p _ => by split_ifs <;> simp) hp
-    _ = ∑ p ∈ q.primeFactors, ∑ n ∈ S,
-          (if n ∈ I p then (ArithmeticFunction.vonMangoldt n : ℝ) else 0) := sum_comm
-    _ ≤ ∑ p ∈ q.primeFactors, Real.log (z + h) := by
-        refine sum_le_sum (fun p hp => ?_)
-        rw [← sum_filter]
-        refine le_trans ?_ (hper p hp)
-        exact sum_le_sum_of_subset_of_nonneg (fun n hn => (mem_filter.mp hn).2)
-          (fun n _ _ => hnn n)
-    _ = q.primeFactors.card * Real.log (z + h) := by rw [sum_const, nsmul_eq_mul]
+  sorry
 
 /-- LEAF: Wu 1993 page 116, relation 3.1 read for the principal character: the n with
 z < l n <= z + h are the n with z/l < n <= (z + h)/l, so the von Mangoldt sum over them is
@@ -144,28 +63,7 @@ theorem leaf_wuE0_psi_identity (z h : ℝ) (l : ℕ) (hz : 0 ≤ z) (hh : 0 ≤ 
         z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
       (ArithmeticFunction.vonMangoldt n : ℝ) =
       Chebyshev.psi ((z + h) / l) - Chebyshev.psi (z / l) := by
-  have hl0 : (0 : ℝ) < l := by exact_mod_cast hl
-  have hza : 0 ≤ z / l := div_nonneg hz hl0.le
-  have hle : ⌊z / l⌋₊ ≤ ⌊(z + h) / l⌋₊ :=
-    Nat.floor_le_floor (div_le_div_of_nonneg_right (by linarith) hl0.le)
-  have hset : (range (⌊z + h⌋₊ + 1)).filter (fun n =>
-        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) =
-      Ioc ⌊z / l⌋₊ ⌊(z + h) / l⌋₊ := by
-    ext n
-    simp only [mem_filter, mem_range, mem_Ioc, Nat.cast_mul]
-    rw [Nat.floor_lt hza, Nat.le_floor_iff (div_nonneg (by linarith) hl0.le),
-      div_lt_iff₀ hl0, le_div_iff₀ hl0]
-    constructor
-    · rintro ⟨-, h1, h2⟩
-      exact ⟨by linarith [mul_comm (l : ℝ) n], by linarith [mul_comm (l : ℝ) n]⟩
-    · rintro ⟨h1, h2⟩
-      refine ⟨?_, by linarith [mul_comm (l : ℝ) n], by linarith [mul_comm (l : ℝ) n]⟩
-      have h3 : n ≤ ⌊(z + h) / l⌋₊ := Nat.le_floor ((le_div_iff₀ hl0).2 (by linarith))
-      have h4 : ⌊(z + h) / l⌋₊ ≤ ⌊z + h⌋₊ :=
-        Nat.floor_le_floor (div_le_self (by linarith) (by exact_mod_cast hl))
-      omega
-  rw [hset, Chebyshev.psi, Chebyshev.psi, eq_sub_iff_add_eq, add_comm,
-    sum_Ioc_consecutive _ (Nat.zero_le _) hle]
+  sorry
 
 /-- LEAF: Wu 1993 display 3.3, page 117, the pointwise bound for E(z, h, l; chi_0) at the moduli
 with h at least y / log^(A+3) x, y = x^theta. Split (z/l, (z + h)/l] into two halves of length
@@ -347,8 +245,6 @@ theorem wuR1_principal_proved_of_large : type_of% leaf_split118_wu_R1_principal 
   calc _ ≤ K1 * x ^ θ / log x ^ A + K2 * x ^ θ / log x ^ A := add_le_add e1 e2
     _ = (K1 + K2) * x ^ θ / log x ^ A := by ring
 
-#print axioms leaf_wuE0_noncoprime_le
-#print axioms leaf_wuE0_psi_identity
 #print axioms wuR1_large_h_of_pointwise
 #print axioms wuR1_principal_proved_of_large
 
