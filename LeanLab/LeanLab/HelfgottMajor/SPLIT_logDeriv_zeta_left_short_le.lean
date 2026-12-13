@@ -380,6 +380,5 @@ theorem logDeriv_zeta_left_short_le_of_leaves (t : ℝ) (ht : |t| ≤ 2) :
 end SqShortLeftLeaves
 end LeanLab.HelfgottMajor.Decomp457b
 
-#print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.digamma_binet_three_halves_le
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.logDeriv_zeta_left_eq
 #print axioms LeanLab.HelfgottMajor.Decomp457b.SqShortLeftLeaves.logDeriv_zeta_left_short_le_of_leaves
