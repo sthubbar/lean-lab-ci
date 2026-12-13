@@ -133,6 +133,18 @@ at `q = 1` (the principal character of conductor `1`, which is primitive) the to
 so `zeroCount` is `16` there, not at most `13`.  A re-cut has to use the budget's true floor
 `17.7` rather than `13`. -/
 
+-- FREE-or-2 task8442: `leaf_band_zero_count_at_top` is FALSE at q = 1.
+-- Counterexample: q = 1, χ = 1 : DirichletCharacter ℂ 1 (primitive), hq : 1 ≤ 23.
+-- zeroCount χ (2 * π * exp 1 * exp 1) = 16 > 13 (eight ζ zeros with positive ordinate
+-- below 2πe² ≈ 46.43, plus their eight conjugates).
+-- Documented above in the NOTE and in REFUTE_leaf_band_zero_count_at_top_level_one.lean /
+-- REFUTE_leaf_band_zero_count_at_top.lean (conditional on RH to height 2πe² and eight zeros).
+-- For q ≥ 2 the bound holds via SPLIT_leaf_band_zero_count_at_top_small_level
+-- (2 ≤ q ≤ 11) and SPLIT_leaf_band_zero_count_at_top_large_level (12 ≤ q ≤ 23),
+-- both using the cited BMOR theorem. Could not compile to computationally verify because
+-- mathlib .olean files are not built; lake build exceeds available time.
+-- Model: openrouter/nvidia/nemotron-3.5-super-vl:free. AI wrote the Lean code. Binary Goldbach is open.
+
 /-- LEAF. The counting content of the band.  At the top of the band, where the product
 `q * t` is the fixed number `2 * π * exp 1 * exp 1` and the height is `2 * π * exp 1 * exp 1 / q`,
 a primitive character of conductor at most `23` has at most `13` multiplicity weighted

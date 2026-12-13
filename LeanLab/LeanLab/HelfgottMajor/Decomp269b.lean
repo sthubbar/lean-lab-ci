@@ -1,9 +1,11 @@
 import LeanLab.HelfgottMajor.Zeros269
+import LeanLab.HelfgottMajor.Decomp526a
 
 /-!
 P0014 Lemma 4.4, pages 38 to 40, used by Proposition 4.6 on page 43.
 The written proof separates zeros below height 1 from the remaining low zeros.
-The two analytic ranges stay OPEN. The partition and arithmetic are checked separately.
+The analytic ranges reuse the existing bounds conditional on the shared cited zero count.
+The partition and arithmetic are checked separately.
 AI wrote this Lean code. Binary Goldbach is open.
 -/
 
@@ -53,20 +55,21 @@ theorem mass_split {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : 
 /-- LEAF. Page 39, the very low zero paragraph, using displays 4.25, 4.26 and 4.30.
 The Gaussian half moment bound 2.15581 is from display 4.42 on page 43.
 This counts only the zeros below height 1 and does not estimate the middle range.
+CONDITIONAL ON hzeros and the shared cited ZeroCount1623.book_zero_count.
 -/
 theorem very_low_mass_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (δ T : ℝ) (hT : 1 ≤ T)
     (hzeros : ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
       |s.im| ≤ T → s.re = 1 / 2) :
     veryLowMass χ δ T ≤ 2.15581 * (0.819 * log q + 16.8) := by
-  -- BLOCKED OUT OF REACH: requires Dirichlet L-function zero-counting bound N(1, χ) ≤ 0.819 log q + 16.8
-  -- and critical line Gaussian Mellin bound ‖gaussianMellin δ ρ‖ ≤ 2.15581 from P0014 displays 4.26 and 4.42.
-  -- Mathlib lacks zero counting functions and explicit Riemann-von Mangoldt formulas for L-functions.
-  sorry
+  simpa only [veryLowMass, mellinMassTerm, gaussianMellin, SplitGaussian123.veryLowMass,
+    SplitGaussian123.mellinMassTerm, SplitGaussian123.gaussianMellin] using
+    SplitGaussian123.very_low_mass_bound q χ hχ δ T hT hzeros
 
 /-- LEAF. Pages 39 and 40, display 4.32 and the final Cauchy-Schwarz estimate.
 The Gaussian moments are those in display 4.42 on page 43.
 This estimates only zeros with absolute imaginary part greater than 1 and at most T.
+CONDITIONAL ON hzeros and the shared cited ZeroCount1623.book_zero_count.
 -/
 theorem middle_mass_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (δ T : ℝ) (hT : 1 ≤ T)
@@ -76,13 +79,12 @@ theorem middle_mass_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
       (sqrt Sec45.nTwo + sqrt Sec45.nLog) * sqrt T * log (q * T) +
       (17.21 * sqrt Sec45.nLog - log (2 * π * sqrt (exp 1)) * sqrt Sec45.nTwo) * sqrt T +
       2.15581 * (0.5 * log q + 17.7) := by
-  -- BLOCKED OUT OF REACH: requires Cauchy-Schwarz for sums over zeros, critical line Mellin Plancherel L2
-  -- identities for nTwo and nLog from displays 4.32 and 4.42, and zero density error integrals.
-  -- Mathlib lacks Mellin Plancherel isometry and Riemann-Stieltjes summation over zero sets.
-  sorry
+  simpa only [middleMass, mellinMassTerm, gaussianMellin, SplitGaussian123.middleMass,
+    SplitGaussian123.mellinMassTerm, SplitGaussian123.gaussianMellin] using
+    Decomp526a.middle_mass_bound q χ hχ δ T hT hzeros
 
 /-- Exactly Decomp269a.low_zero_bound, assembled from the two smaller analytic ranges.
-The proof has no sorry of its own. The quantitative analytic leaves remain OPEN.
+CONDITIONAL ON hzeros and the shared cited ZeroCount1623.book_zero_count.
 -/
 theorem low_zero_bound (x : ℝ) (hx : 1 ≤ x) (q : ℕ) [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (δ T : ℝ)
