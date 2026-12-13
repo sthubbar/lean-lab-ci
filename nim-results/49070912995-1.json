@@ -1,0 +1,111 @@
+{
+ "run_id": "49070912995",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "51f2ae4ebafb5db98a127a050a0b0f456c378c8a",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_lj0.lean",
+   "result": "SKIP imports failed: info: LeanLab/Song2020/State1562.lean:951:0: 'LeanLab.Song2020.State1562.gCube_error_of_arc_estimates648' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/Song2020/Characteristic139.lean:232:0: 'LeanLab.Song2020.Characteristic139.weighted_increment_error139' depends on axioms"
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp398a.lean",
+   "result": "0 sites closed",
+   "seconds": 405
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp290a.lean",
+   "result": "0 sites closed",
+   "seconds": 1595
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_riemannZeta_zero_free_low.lean",
+   "result": "0 sites closed",
+   "seconds": 822
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp568a.lean",
+   "result": "0 sites closed",
+   "seconds": 1111
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp429eSplitTransfer.lean",
+   "result": "0 sites closed",
+   "seconds": 437
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Feed1122Decomp581a.lean",
+   "result": "0 sites closed",
+   "seconds": 512
+  }
+ ],
+ "summary": {
+  "requests": 35,
+  "http429": 10,
+  "http_other": 0,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 7,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 1,
+  "seconds": 4900
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 15,
+   "errors": 5,
+   "http429": 10,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1028.0524215698242,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
