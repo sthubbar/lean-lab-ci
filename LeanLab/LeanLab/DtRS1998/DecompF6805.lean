@@ -23,7 +23,39 @@ theorem cover_chunk68_leaf1 : ∀ x : ℕ, 682000000 ≤ x → x ≤ 683999998 �
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 684000000 through 685999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
 theorem cover_chunk68_leaf2 : ∀ x : ℕ, 684000000 ≤ x → x ≤ 685999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hx0 hx1 he
+      have h1 : ∀ y : ℕ, 684000000 ≤ y → y ≤ 684499998 → 2 ∣ y →
+          ∃ d ∈ offsets, (y + d).Prime := by
+        intro y hy0 hy1 hye
+        exact Certificate294.offset_window (x0 := 684000000) (x1 := 684499998) (lo := 684000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))
+      have h2 : ∀ y : ℕ, 684500000 ≤ y → y ≤ 684999998 → 2 ∣ y →
+          ∃ d ∈ offsets, (y + d).Prime := by
+        intro y hy0 hy1 hye
+        exact Certificate294.offset_window (x0 := 684500000) (x1 := 684999998) (lo := 684500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))
+      have h3 : ∀ y : ℕ, 685000000 ≤ y → y ≤ 685499998 → 2 ∣ y →
+          ∃ d ∈ offsets, (y + d).Prime := by
+        intro y hy0 hy1 hye
+        exact Certificate294.offset_window (x0 := 685000000) (x1 := 685499998) (lo := 685000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))
+      have h4 : ∀ y : ℕ, 685500000 ≤ y → y ≤ 685999998 → 2 ∣ y →
+          ∃ d ∈ offsets, (y + d).Prime := by
+        intro y hy0 hy1 hye
+        exact Certificate294.offset_window (x0 := 685500000) (x1 := 685999998) (lo := 685500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hy0 hy1 (Nat.dvd_sub hye (by decide))
+      by_cases hb1 : x ≤ 684499998
+      · exact h1 x hx0 hb1 he
+      · by_cases hb2 : x ≤ 684999998
+        · exact h2 x (by omega) hb2 he
+        · by_cases hb3 : x ≤ 685499998
+          · exact h3 x (by omega) hb3 he
+          · exact h4 x (by omega) hx1 he
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 686000000 through 687999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
