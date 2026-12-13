@@ -13,7 +13,6 @@ assembly into the delay differential system 8 are proved here.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Cai2002.Split306Theorem6
-import LeanLab.Cai2002.Prove2672Series8
 
 open Finset Real
 noncomputable section
@@ -60,6 +59,21 @@ private theorem term_le_maj_x8 (P : ℕ → Prop) [DecidablePred P] (s : ℝ) (h
       have h2 : 0 ≤ 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) := by positivity
       exact mul_le_mul_of_nonneg_left (hSieve_le_x8 s hs1) h2
   · simp only [norm_zero]; positivity
+
+/-- LEAF: BJS display 18 with Lemma 8, Nathanson Lemma 9.7, page 6: f_n(s) ≤ 2 e ^ 2 c_n ^ (n - 1) h(s)
+with c_n ≤ 0.9607 for n ≥ 2, so the series 13 converges for s ≥ 1 and the series 14
+for s ≥ 2. Class MEDIUM: needs the bound 18 for all n, a geometric comparison and
+nonnegativity, leaf306_fn_nonneg. -/
+theorem leaf8_summable :
+    (∀ s : ℝ, 1 ≤ s → Summable (fun n : ℕ => if Odd n then bjsF306 n s else 0)) ∧
+    (∀ s : ℝ, 2 ≤ s → Summable (fun n : ℕ => if Even n then bjsF306 n s else 0)) := by
+  constructor
+  · intro s hs
+    exact Summable.of_norm_bounded summable_maj_x8
+      (fun n => term_le_maj_x8 Odd s hs (fun _ h => Or.inl ⟨h, hs⟩) n)
+  · intro s hs
+    exact Summable.of_norm_bounded summable_maj_x8
+      (fun n => term_le_maj_x8 Even s (by linarith) (fun _ h => Or.inr ⟨h, hs⟩) n)
 
 /-! ### Continuity of the sums of the series 13 and 14 -/
 
@@ -178,6 +192,27 @@ private theorem contOn_fn_x8 (n : ℕ) :
         split_ifs with h3
         · rw [max_eq_right h3]
         · rw [max_eq_left (le_of_lt (not_le.mp h3))]
+
+/-- LEAF: continuity of the sums of the series 13 and 14 of BJS page 6, Nathanson
+Theorem 9.4: each f_n is continuous where used, displays 15 to 17, and the bound 18
+gives uniform convergence by the Weierstrass test. Class MEDIUM. -/
+theorem leaf8_continuous :
+    ContinuousOn (fun s : ℝ => ∑' n : ℕ, if Odd n then bjsF306 n s else 0) (Set.Ici 1) ∧
+    ContinuousOn (fun s : ℝ => ∑' n : ℕ, if Even n then bjsF306 n s else 0) (Set.Ici 2) := by
+  constructor
+  · refine continuousOn_tsum (u := fun n : ℕ => 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * exp (-2))
+      (fun n => ?_) summable_maj_x8
+      (fun n s hs => term_le_maj_x8 Odd s hs (fun _ h => Or.inl ⟨h, hs⟩) n)
+    by_cases h : Odd n
+    · simp only [h, ite_true]; exact (contOn_fn_x8 n).1 h
+    · simp only [h, ite_false]; exact continuousOn_const
+  · refine continuousOn_tsum (u := fun n : ℕ => 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * exp (-2))
+      (fun n => ?_) summable_maj_x8
+      (fun n s hs => term_le_maj_x8 Even s (le_trans (by norm_num) hs)
+        (fun _ h => Or.inr ⟨h, hs⟩) n)
+    by_cases h : Even n
+    · simp only [h, ite_true]; exact (contOn_fn_x8 n).2 h
+    · simp only [h, ite_false]; exact continuousOn_const
 
 /-! ### Termwise differentiation of the even series, display 16 -/
 
@@ -409,14 +444,239 @@ private theorem even_summable_x8d (s : ℝ) (hs : 2 ≤ s) :
       linarith
     · positivity
 
-/-- LEAF: the analytic core of Nathanson Theorem 9.4 as used by BJS page 6, display 13 at
-s = 3: 1 + the sum of f_n(3) over odd n equals F(3) = 2 e ^ γ / 3. With display 17 this
-gives F(s) = 2 e ^ γ / s on [1, 3], proved below. Class HARD: this is where e ^ γ enters,
-through the asymptotics F(s), f(s) → 1 and the adjoint function argument. -/
-theorem leaf8_F3 :
-    HasSum (fun n : ℕ => if Odd n then bjsF306 n 3 else 0)
-      (2 * exp eulerMascheroniConstant / 3 - 1) := by
-  exact leaf8_F3_1122c
+/-- LEAF: display 16 for even n ≥ 2 differentiated and summed, BJS page 6, Nathanson
+Theorem 9.4: (s f_n(s))' = - f_(n-1)(s - 1) for s > 2, summed over even n, which needs
+termwise differentiation justified by the bound 18. Class MEDIUM. -/
+theorem leaf8_deriv_even (s : ℝ) (hs : 2 < s) :
+    HasDerivAt (fun t : ℝ => t * ∑' n : ℕ, if Even n then bjsF306 n t else 0)
+      (-(∑' n : ℕ, if Odd n then bjsF306 n (s - 1) else 0)) s := by
+  set g : ℕ → ℝ → ℝ := fun n z => if Even n then z * bjsF306 n z else 0 with hg
+  set g' : ℕ → ℝ → ℝ := fun n y => if Even n then -bjsF306 (n - 1) (y - 1) else 0 with hg'
+  have hfun : (fun t : ℝ => t * ∑' n : ℕ, if Even n then bjsF306 n t else 0) =
+      fun z => ∑' n, g n z := by
+    funext t
+    rw [← tsum_mul_left]
+    congr 1; funext n
+    simp only [hg]
+    split_ifs <;> simp
+  have hderiv : ∀ n y, y ∈ Set.Ioi (2 : ℝ) → HasDerivAt (g n) (g' n y) y := by
+    intro n y hy
+    have hy' : (2 : ℝ) < y := hy
+    by_cases he : Even n
+    · match n, he with
+      | 0, _ =>
+        have h00 : ∀ x, bjsF306 0 x = 0 := fun _ => rfl
+        simpa [hg, hg', h00] using (hasDerivAt_const y (0 : ℝ))
+      | 1, he => exact absurd he (by decide)
+      | m + 2, he =>
+        simp only [hg, hg', if_pos he, show m + 2 - 1 = m + 1 by omega]
+        exact deriv_term_even_x8d m he y hy'
+    · simp only [hg, hg', if_neg he]
+      exact hasDerivAt_const y (0 : ℝ)
+  have hmain := hasDerivAt_tsum_of_isPreconnected bound_summable_x8d isOpen_Ioi
+    isPreconnected_Ioi hderiv (fun n y hy => deriv_bound_x8d n y hy)
+    (show s ∈ Set.Ioi (2 : ℝ) from hs) (even_summable_x8d s hs.le)
+    (show s ∈ Set.Ioi (2 : ℝ) from hs)
+  rw [hfun]
+  convert hmain using 1
+  have hsum : Summable (fun n => g' n s) :=
+    Summable.of_norm_bounded bound_summable_x8d (fun n => deriv_bound_x8d n s hs)
+  rw [hsum.tsum_eq_zero_add]
+  have h0 : g' 0 s = 0 := by simp [hg', bjsF306]
+  rw [h0, zero_add, ← tsum_neg]
+  congr 1; funext k
+  simp only [hg', Nat.even_add_one, Nat.not_even_iff_odd, Nat.add_sub_cancel]
+  split_ifs <;> simp
+
+/-- LEAF: displays 15 and 16 for odd n differentiated and summed, BJS page 6, Nathanson
+Theorem 9.4: s f_1(s) = 0 for s > 3 and (s f_n(s))' = - f_(n-1)(s - 1) for odd n ≥ 3
+and s ≥ 3, one sided at s = 3 where display 17 takes over. Class MEDIUM. -/
+theorem leaf8_deriv_odd :
+    (∀ s : ℝ, 3 < s →
+      HasDerivAt (fun t : ℝ => t * ∑' n : ℕ, if Odd n then bjsF306 n t else 0)
+        (-(∑' n : ℕ, if Even n then bjsF306 n (s - 1) else 0)) s) ∧
+    HasDerivWithinAt (fun t : ℝ => t * ∑' n : ℕ, if Odd n then bjsF306 n t else 0)
+        (-(∑' n : ℕ, if Even n then bjsF306 n 2 else 0)) (Set.Ici 3) 3 := by
+  -- each odd term on `[3, ∞)` is the restriction of a globally differentiable function
+  let phiExt : ℕ → ℝ → ℝ := fun m u => bjsF306 (m + 1) (max u 3 - 1)
+  let KExt : ℕ → ℝ → ℝ := fun m t =>
+    (∫ u in Set.Ioi (3 : ℝ), bjsF306 (m + 1) (u - 1)) - ∫ u in (3 : ℝ)..t, phiExt m u
+  let gOdd : ℕ → ℝ → ℝ := fun n t => if Odd n ∧ 2 ≤ n then KExt (n - 2) t else 0
+  let gOdd' : ℕ → ℝ → ℝ := fun n y => if Odd n ∧ 2 ≤ n then -phiExt (n - 2) y else 0
+  have fnEvenIci : ∀ k : ℕ, Even k → ContinuousOn (bjsF306 k) (Set.Ici 2) := by
+    intro k he
+    match k, he with
+    | 0, _ => simp only [bjsF306]; exact continuousOn_const
+    | 1, he => exact absurd he (by decide)
+    | j + 2, he =>
+      have hod : Odd (j + 1) := by
+        rcases Nat.even_or_odd (j + 1) with h | h
+        · exact absurd he (by rw [Nat.not_even_iff_odd]; exact h.add_one)
+        · exact h
+      have hc1 := (fn_continuous_x8d (j + 1)).1 hod
+      have hi := phi_integrable_x8d (j + 1) 2 (by norm_num)
+        (fun x hx => Or.inl ⟨hod, by linarith⟩) (by norm_num; exact hc1)
+      have hG := contG_x8d (fun u => bjsF306 (j + 1) (u - 1)) 2 hi
+      have hcomp : ContinuousOn
+          (fun s : ℝ => (∫ u in Set.Ioi s, bjsF306 (j + 1) (u - 1)) / s) (Set.Ici 2) := by
+        refine ContinuousOn.div hG continuousOn_id ?_
+        intro x hx; have : (2 : ℝ) ≤ x := hx; exact ne_of_gt (by linarith)
+      refine hcomp.congr (fun s hs => ?_)
+      have hno : ¬ (Odd (j + 2) ∧ s ≤ 3) := fun h =>
+        absurd h.1 (by rw [Nat.not_odd_iff_even]; exact he)
+      simp only [bjsF306, if_neg hno]
+  have phiExt_cont : ∀ m : ℕ, Even (m + 1) → Continuous (phiExt m) := by
+    intro m he
+    have hc := fnEvenIci (m + 1) he
+    dsimp only [phiExt]
+    refine hc.comp_continuous (by fun_prop) (fun u => ?_)
+    show (2 : ℝ) ≤ max u 3 - 1
+    have := le_max_right u 3; linarith
+  have KExt_eq : ∀ m : ℕ, Even (m + 1) → ∀ t : ℝ, 3 ≤ t →
+      KExt m t = ∫ u in Set.Ioi t, bjsF306 (m + 1) (u - 1) := by
+    intro m he t ht
+    have hc1 := fnEvenIci (m + 1) he
+    have hi := phi_integrable_x8d (m + 1) 3 (by norm_num)
+      (fun x hx => Or.inr ⟨he, by linarith⟩)
+      (hc1.mono (fun x hx => by have : (3 : ℝ) - 1 < x := hx; show (2 : ℝ) ≤ x; linarith))
+    dsimp only [KExt]
+    have h1 : ∫ u in (3 : ℝ)..t, phiExt m u =
+        ∫ u in (3 : ℝ)..t, bjsF306 (m + 1) (u - 1) := by
+      refine intervalIntegral.integral_congr (fun u hu => ?_)
+      rw [Set.uIcc_of_le ht] at hu
+      have hu1 : (3 : ℝ) ≤ u := hu.1
+      simp only [phiExt, max_eq_left hu1]
+    rw [h1, ← intervalIntegral.integral_Ioi_sub_Ioi hi ht]
+    ring
+  have KExt_deriv : ∀ m : ℕ, Even (m + 1) → ∀ y : ℝ,
+      HasDerivAt (KExt m) (-phiExt m y) y := by
+    intro m he y
+    have h := ((phiExt_cont m he).integral_hasStrictDerivAt 3 y).hasDerivAt.const_sub
+      (∫ u in Set.Ioi (3 : ℝ), bjsF306 (m + 1) (u - 1))
+    exact h
+  have evenOfOdd : ∀ m : ℕ, Odd (m + 2) → Even (m + 1) := by
+    intro m ho
+    rcases Nat.even_or_odd (m + 1) with h | h
+    · exact h
+    · exact absurd ho (by rw [Nat.not_odd_iff_even]; exact h.add_one)
+  have gOdd_eq : ∀ (n : ℕ) (t : ℝ), 3 ≤ t →
+      gOdd n t = if Odd n then t * bjsF306 n t else 0 := by
+    intro n t ht
+    have htp : t ≠ 0 := by intro h; linarith
+    match n with
+    | 0 => simp [gOdd]
+    | 1 =>
+      simp only [gOdd, show ¬ (Odd 1 ∧ 2 ≤ 1) from by omega, if_false, if_pos odd_one,
+        bjsF306]
+      split_ifs with h
+      · have : t = 3 := le_antisymm h ht
+        subst this; norm_num
+      · simp
+    | m + 2 =>
+      by_cases ho : Odd (m + 2)
+      · have he := evenOfOdd m ho
+        simp only [gOdd, if_pos (And.intro ho (by omega : 2 ≤ m + 2)), if_pos ho,
+          show m + 2 - 2 = m by omega, KExt_eq m he t ht, bjsF306]
+        split_ifs with h
+        · have : t = 3 := le_antisymm h.2 ht
+          subst this; field_simp
+        · field_simp
+      · simp [gOdd, ho]
+  have gOdd_deriv : ∀ (n : ℕ) (y : ℝ), HasDerivAt (gOdd n) (gOdd' n y) y := by
+    intro n y
+    by_cases h : Odd n ∧ 2 ≤ n
+    · have hfun : gOdd n = KExt (n - 2) := by
+        funext t; simp only [gOdd, if_pos h]
+      rw [hfun]; simp only [gOdd', if_pos h]
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+      rw [show m + 2 - 2 = m by omega]
+      exact KExt_deriv m (evenOfOdd m h.1) y
+    · have hfun : gOdd n = fun _ => 0 := by
+        funext t; simp only [gOdd, if_neg h]
+      rw [hfun]; simp only [gOdd', if_neg h]
+      exact hasDerivAt_const y (0 : ℝ)
+  have gOdd_bound : ∀ (n : ℕ) (y : ℝ), ‖gOdd' n y‖ ≤ 2 * (0.9607 : ℝ) ^ (n - 2) := by
+    intro n y
+    have hu : 0 ≤ 2 * (0.9607 : ℝ) ^ (n - 2) := by positivity
+    simp only [gOdd']
+    split_ifs with h
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+      have he := evenOfOdd m h.1
+      rw [show m + 2 - 2 = m by omega, norm_neg, Real.norm_eq_abs]
+      dsimp only [phiExt]
+      have hx : (2 : ℝ) ≤ max y 3 - 1 := by have := le_max_right y 3; linarith
+      have h1 := abs_fn_le_x8d (m + 1) (by omega) (max y 3 - 1) (Or.inr ⟨he, hx⟩)
+      rw [show m + 1 - 1 = m by omega] at h1
+      have h2 := hSieve_le_all_x8d (max y 3 - 1)
+      have h3 : exp 2 * exp (-2) = 1 := by rw [← exp_add]; norm_num
+      have h4 : 0 ≤ 2 * exp 2 * (0.9607 : ℝ) ^ m := by positivity
+      calc |bjsF306 (m + 1) (max y 3 - 1)|
+          ≤ 2 * exp 2 * (0.9607 : ℝ) ^ m * LeanLab.ChenExplicit.hSieve (max y 3 - 1) := h1
+        _ ≤ 2 * exp 2 * (0.9607 : ℝ) ^ m * exp (-2) := mul_le_mul_of_nonneg_left h2 h4
+        _ = 2 * (0.9607 : ℝ) ^ m * (exp 2 * exp (-2)) := by ring
+        _ = 2 * (0.9607 : ℝ) ^ m := by rw [h3, mul_one]
+    · simpa using hu
+  have odd_summable : ∀ s : ℝ, 1 ≤ s →
+      Summable (fun n : ℕ => if Odd n then s * bjsF306 n s else 0) := by
+    intro s hs
+    rw [← summable_nat_add_iff 1]
+    have hspos : 0 ≤ s := by linarith
+    have hh := hSieve_nonneg306 s hspos
+    set C := s * (2 * exp 2 * LeanLab.ChenExplicit.hSieve s) with hC
+    refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_)
+      ((summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 0.9607) (by norm_num)).mul_left C)
+    · split_ifs with h
+      · exact mul_nonneg hspos (leaf306_fn_nonneg _ s (Or.inl ⟨h, hs⟩))
+      · exact le_rfl
+    · split_ifs with h
+      · have := key_l8306 (k + 1) (by omega) s (Or.inl ⟨h, hs⟩)
+        rw [show k + 1 - 1 = k by omega] at this
+        rw [hC]
+        have : s * bjsF306 (k + 1) s ≤ s * (2 * exp 2 * (0.9607 : ℝ) ^ k *
+            LeanLab.ChenExplicit.hSieve s) := mul_le_mul_of_nonneg_left this hspos
+        linarith
+      · positivity
+  have gsum_deriv : ∀ y : ℝ,
+      HasDerivAt (fun z => ∑' n, gOdd n z) (∑' n, gOdd' n y) y := by
+    intro y
+    have hs3 : Summable (fun n => gOdd n 3) := by
+      have h := odd_summable 3 (by norm_num)
+      refine h.congr (fun n => ?_)
+      exact (gOdd_eq n 3 le_rfl).symm
+    exact hasDerivAt_tsum_of_isPreconnected bound_summable_x8d isOpen_univ isPreconnected_univ
+      (fun n y _ => gOdd_deriv n y) (fun n y _ => gOdd_bound n y) (Set.mem_univ 3) hs3
+      (Set.mem_univ y)
+  have gsum'_eq : ∀ y : ℝ, 3 ≤ y →
+      ∑' n, gOdd' n y = -(∑' n : ℕ, if Even n then bjsF306 n (y - 1) else 0) := by
+    intro y hy
+    have hsum : Summable (fun n => gOdd' n y) :=
+      Summable.of_norm_bounded bound_summable_x8d (fun n => gOdd_bound n y)
+    rw [hsum.tsum_eq_zero_add]
+    have h0 : gOdd' 0 y = 0 := by simp [gOdd']
+    rw [h0, zero_add, ← tsum_neg]
+    congr 1; funext k
+    rcases k with _ | k
+    · simp [gOdd', bjsF306]
+    · have hmax : max y 3 = y := max_eq_left hy
+      simp only [gOdd', phiExt, hmax, show k + 1 + 1 - 2 = k by omega,
+        show 2 ≤ k + 1 + 1 by omega, and_true, Nat.odd_add_one, Nat.not_odd_iff_even]
+      split_ifs <;> simp_all [Nat.even_add_one]
+  have hF : ∀ t : ℝ, 3 ≤ t →
+      (t * ∑' n : ℕ, if Odd n then bjsF306 n t else 0) = ∑' n, gOdd n t := by
+    intro t ht
+    rw [← tsum_mul_left]
+    congr 1; funext n
+    rw [gOdd_eq n t ht]
+    split_ifs <;> simp
+  refine ⟨fun s hs => ?_, ?_⟩
+  · have h := gsum_deriv s
+    rw [gsum'_eq s hs.le] at h
+    refine h.congr_of_eventuallyEq ?_
+    filter_upwards [Ioi_mem_nhds hs] with z hz
+    exact hF z (le_of_lt hz)
+  · have h := (gsum_deriv 3).hasDerivWithinAt (s := Set.Ici 3)
+    rw [gsum'_eq 3 le_rfl, show (3 : ℝ) - 1 = 2 by norm_num] at h
+    exact h.congr (fun t ht => hF t ht) (hF 3 le_rfl)
 
 /-! ### The boundary value f(2) = 0: E(2) = 1 -/
 
@@ -947,6 +1207,942 @@ private theorem eSum_two_value_x8f :
   rw [show (∑' n : ℕ, (if Even n then bjsF306 n 2 else 0)) = E 2 from (hE 2).symm]
   exact hE2
 
+/-! ### The adjoint function of Nathanson Theorem 9.4 (the e ^ γ input)
+
+`q(s) = ∫ over x > 0 of exp (- s x - Ein x)`, `Ein x = ∫ over [0, x] of (1 - e ^ -t) / t`,
+satisfies `s q'(s) = - q(s + 1)`, `s q(s) → 1` and `K(q) = e ^ -γ`. Everything here is about
+those two functions only, never about the series, so it lives in its own section. -/
+
+/-- `1 - e ^ (-t) ≤ t` for every real `t`. -/
+private theorem s8_one_sub_exp_neg_le (t : ℝ) : 1 - exp (-t) ≤ t := by
+  have := Real.add_one_le_exp (-t); linarith
+
+/-- `0 ≤ 1 - e ^ (-t)` for `t ≥ 0`. -/
+private theorem s8_one_sub_exp_neg_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ 1 - exp (-t) := by
+  have : exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  linarith
+
+/-- The integrand of `Ein` lies in `[0, 1]`. -/
+private theorem s8_f_bounds {t : ℝ} (ht : 0 ≤ t) :
+    0 ≤ (1 - exp (-t)) / t ∧ (1 - exp (-t)) / t ≤ 1 := by
+  refine ⟨div_nonneg (s8_one_sub_exp_neg_nonneg ht) ht, ?_⟩
+  rcases ht.eq_or_lt with h | h
+  · subst h; simp
+  · rw [div_le_one h]; exact s8_one_sub_exp_neg_le t
+
+private theorem s8_f_meas : Measurable (fun t : ℝ => (1 - exp (-t)) / t) := by fun_prop
+
+private theorem s8_f_ii {x : ℝ} (hx : 0 ≤ x) :
+    IntervalIntegrable (fun t : ℝ => (1 - exp (-t)) / t) MeasureTheory.volume 0 x := by
+  refine (intervalIntegrable_const (c := (1 : ℝ))).mono_fun' s8_f_meas.aestronglyMeasurable ?_
+  rw [Set.uIoc_of_le hx]
+  refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioc).mpr
+    (Filter.Eventually.of_forall fun t ht => ?_)
+  have := s8_f_bounds (le_of_lt ht.1)
+  show ‖(1 - exp (-t)) / t‖ ≤ 1
+  rw [Real.norm_eq_abs, abs_of_nonneg this.1]; exact this.2
+
+private theorem s8_f_cont {t : ℝ} (ht : t ≠ 0) :
+    ContinuousAt (fun t : ℝ => (1 - exp (-t)) / t) t := by
+  fun_prop (disch := exact ht)
+
+/-- `|Ein x| ≤ x` for `x ≥ 0`. -/
+private theorem s8_ein_abs_le {x : ℝ} (hx : 0 ≤ x) :
+    |∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t| ≤ x := by
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := x) (C := 1)
+    (f := fun t : ℝ => (1 - exp (-t)) / t) (fun t ht => by
+      rw [Set.uIoc_of_le hx] at ht
+      have := s8_f_bounds (le_of_lt ht.1)
+      rw [Real.norm_eq_abs, abs_of_nonneg this.1]; exact this.2)
+  simpa [abs_of_nonneg hx] using this
+
+/-- `Ein` is differentiable at `x > 0` with derivative `(1 - e ^ -x) / x`. -/
+private theorem s8_ein_hasDerivAt {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun y : ℝ => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t)
+      ((1 - exp (-x)) / x) x :=
+  intervalIntegral.integral_hasDerivAt_right (s8_f_ii hx.le)
+    s8_f_meas.stronglyMeasurable.stronglyMeasurableAtFilter (s8_f_cont hx.ne')
+
+/-- `0 ≤ Ein x` for `x ≥ 0`. -/
+private theorem s8_ein_nonneg {x : ℝ} (hx : 0 ≤ x) :
+    0 ≤ ∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t :=
+  intervalIntegral.integral_nonneg hx (fun t ht => (s8_f_bounds ht.1).1)
+
+private theorem s8_ein_contOn :
+    ContinuousOn (fun y : ℝ => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t) (Set.Ioi 0) :=
+  fun x hx => (s8_ein_hasDerivAt hx).continuousAt.continuousWithinAt
+
+/-- `Ein` is continuous from the right at `0`, with `Ein 0 = 0`. -/
+private theorem s8_ein_cwa0 :
+    ContinuousWithinAt (fun y : ℝ => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t) (Set.Ici 0) 0 := by
+  have habs : Filter.Tendsto (fun e : ℝ => |e|) (nhdsWithin (0 : ℝ) (Set.Ici 0)) (nhds 0) := by
+    have := (continuous_abs.tendsto (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Set.Ici 0))
+    simpa using this
+  have h0 : (∫ t in (0 : ℝ)..(0 : ℝ), (1 - exp (-t)) / t) = 0 := by simp
+  rw [ContinuousWithinAt, h0]
+  refine squeeze_zero_norm' ?_ habs
+  filter_upwards [self_mem_nhdsWithin] with e (he : 0 ≤ e)
+  rw [Real.norm_eq_abs, abs_of_nonneg he]; exact s8_ein_abs_le he
+
+/-- The Gamma-derivative integrand is integrable on `(0, ∞)`: otherwise `γ` would be junk. -/
+private theorem s8_g_integrableOn :
+    MeasureTheory.IntegrableOn (fun t : ℝ => log t * exp (-t)) (Set.Ioi 0) := by
+  by_contra h
+  have h1 := Real.eulerMascheroniConstant_eq_neg_integral_log
+  rw [MeasureTheory.integral_undef h] at h1
+  have := one_half_lt_eulerMascheroniConstant
+  rw [h1] at this; norm_num at this
+
+private theorem s8_g_ii {x : ℝ} (hx : 0 ≤ x) :
+    IntervalIntegrable (fun t : ℝ => log t * exp (-t)) MeasureTheory.volume 0 x := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hx]
+  exact s8_g_integrableOn.mono_set Set.Ioc_subset_Ioi_self
+
+private theorem s8_u_hasDerivAt {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun t : ℝ => (1 - exp (-t)) * log t)
+      (exp (-t) * log t + (1 - exp (-t)) * t⁻¹) t := by
+  have h1 : HasDerivAt (fun t : ℝ => 1 - exp (-t)) (exp (-t)) t := by
+    have := ((hasDerivAt_neg t).exp).const_sub 1
+    simpa using this
+  exact h1.mul (Real.hasDerivAt_log ht.ne')
+
+/-- Integration by parts: `Ein` equals `(1 - e ^ -x) log x` minus the integral of
+`log t e ^ -t`, on a difference of two points. -/
+private theorem s8_G_sub {e x : ℝ} (he : 0 < e) (hex : e ≤ x) :
+    (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) - (∫ t in (0 : ℝ)..e, (1 - exp (-t)) / t) =
+      ((1 - exp (-x)) * log x - ∫ t in (0 : ℝ)..x, log t * exp (-t)) -
+        ((1 - exp (-e)) * log e - ∫ t in (0 : ℝ)..e, log t * exp (-t)) := by
+  have hx : 0 < x := he.trans_le hex
+  have hpos : ∀ t ∈ Set.uIcc e x, 0 < t := fun t ht => by
+    rw [Set.uIcc_of_le hex] at ht; exact he.trans_le ht.1
+  have hE : (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) -
+      (∫ t in (0 : ℝ)..e, (1 - exp (-t)) / t) = ∫ t in e..x, (1 - exp (-t)) / t :=
+    intervalIntegral.integral_interval_sub_left (s8_f_ii hx.le) (s8_f_ii he.le)
+  have hgI : (∫ t in (0 : ℝ)..x, log t * exp (-t)) -
+      (∫ t in (0 : ℝ)..e, log t * exp (-t)) = ∫ t in e..x, log t * exp (-t) :=
+    intervalIntegral.integral_interval_sub_left (s8_g_ii hx.le) (s8_g_ii he.le)
+  have hcont_u' : ContinuousOn
+      (fun t : ℝ => exp (-t) * log t + (1 - exp (-t)) * t⁻¹) (Set.uIcc e x) := by
+    intro t ht
+    have := (hpos t ht).ne'
+    exact (by fun_prop (disch := exact this) :
+      ContinuousAt (fun t : ℝ => exp (-t) * log t + (1 - exp (-t)) * t⁻¹) t).continuousWithinAt
+  have hcont_g : ContinuousOn (fun t : ℝ => log t * exp (-t)) (Set.uIcc e x) := by
+    intro t ht
+    have := (hpos t ht).ne'
+    exact (by fun_prop (disch := exact this) :
+      ContinuousAt (fun t : ℝ => log t * exp (-t)) t).continuousWithinAt
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht => s8_u_hasDerivAt (hpos t ht)) hcont_u'.intervalIntegrable
+  have hcongr : ∫ t in e..x, (1 - exp (-t)) / t
+      = ∫ t in e..x, ((exp (-t) * log t + (1 - exp (-t)) * t⁻¹) - log t * exp (-t)) := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    ring
+  rw [hE, hcongr, intervalIntegral.integral_sub hcont_u'.intervalIntegrable
+    hcont_g.intervalIntegrable, hFTC, ← hgI]
+  ring
+
+/-- `(1 - e ^ -e) log e - ∫ over [0, e] of log t e ^ -t` tends to `0` as `e → 0 +`. -/
+private theorem s8_G_tendsto_zero :
+    Filter.Tendsto (fun e : ℝ => (1 - exp (-e)) * log e - ∫ t in (0 : ℝ)..e, log t * exp (-t))
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by
+  have h1 : Filter.Tendsto (fun e : ℝ => (1 - exp (-e)) * log e)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by
+    have hlim2 : Filter.Tendsto (fun e : ℝ => |log e * e|)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by
+      have := (tendsto_log_mul_rpow_nhdsGT_zero zero_lt_one).abs
+      simpa using this
+    refine squeeze_zero_norm' ?_ hlim2
+    filter_upwards [self_mem_nhdsWithin] with e (he : 0 < e)
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (s8_one_sub_exp_neg_nonneg he.le),
+      abs_of_pos he, mul_comm |log e| e]
+    exact mul_le_mul_of_nonneg_right (s8_one_sub_exp_neg_le e) (abs_nonneg _)
+  have h2 : Filter.Tendsto (fun e : ℝ => ∫ t in (0 : ℝ)..e, log t * exp (-t))
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by
+    have hint : MeasureTheory.IntegrableOn (fun t : ℝ => log t * exp (-t)) (Set.uIcc 0 1) := by
+      rw [Set.uIcc_of_le zero_le_one, integrableOn_Icc_iff_integrableOn_Ioc]
+      exact s8_g_integrableOn.mono_set Set.Ioc_subset_Ioi_self
+    have hc := intervalIntegral.continuousOn_primitive_interval hint 0 (by simp)
+    have hc' : ContinuousWithinAt (fun e : ℝ => ∫ t in (0 : ℝ)..e, log t * exp (-t))
+        (Set.Ioi 0) 0 := by
+      refine hc.mono_of_mem_nhdsWithin ?_
+      rw [Set.uIcc_of_le zero_le_one]
+      exact Filter.mem_of_superset (Ioo_mem_nhdsGT zero_lt_one) Set.Ioo_subset_Icc_self
+    simpa using hc'.tendsto
+  have := h1.sub h2
+  rw [sub_zero] at this
+  exact this
+
+/-- Integration by parts: `Ein x = (1 - e ^ -x) log x - ∫ over [0, x] of log t e ^ -t`. -/
+private theorem s8_ein_eq_G {x : ℝ} (hx : 0 < x) :
+    (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) =
+      (1 - exp (-x)) * log x - ∫ t in (0 : ℝ)..x, log t * exp (-t) := by
+  have hE : Filter.Tendsto (fun e : ℝ => ∫ t in (0 : ℝ)..e, (1 - exp (-t)) / t)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by
+    have h0 : (∫ t in (0 : ℝ)..(0 : ℝ), (1 - exp (-t)) / t) = 0 := by simp
+    have h := s8_ein_cwa0
+    rw [ContinuousWithinAt, h0] at h
+    exact h.mono_left (nhdsWithin_mono 0 Set.Ioi_subset_Ici_self)
+  have hlim : Filter.Tendsto (fun e : ℝ =>
+      (∫ t in (0 : ℝ)..e, (1 - exp (-t)) / t) -
+        ((1 - exp (-e)) * log e - ∫ t in (0 : ℝ)..e, log t * exp (-t)))
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by
+    have := hE.sub s8_G_tendsto_zero
+    rw [sub_zero] at this
+    exact this
+  have hev : (fun e : ℝ => (∫ t in (0 : ℝ)..e, (1 - exp (-t)) / t) -
+      ((1 - exp (-e)) * log e - ∫ t in (0 : ℝ)..e, log t * exp (-t)))
+      =ᶠ[nhdsWithin (0 : ℝ) (Set.Ioi 0)]
+      fun _ => (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) -
+        ((1 - exp (-x)) * log x - ∫ t in (0 : ℝ)..x, log t * exp (-t)) := by
+    filter_upwards [Ioo_mem_nhdsGT hx] with e he
+    have h := s8_G_sub he.1 he.2.le
+    linarith
+  have hconst : Filter.Tendsto (fun e : ℝ => (∫ t in (0 : ℝ)..e, (1 - exp (-t)) / t) -
+      ((1 - exp (-e)) * log e - ∫ t in (0 : ℝ)..e, log t * exp (-t)))
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds ((∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) -
+        ((1 - exp (-x)) * log x - ∫ t in (0 : ℝ)..x, log t * exp (-t)))) :=
+    tendsto_const_nhds.congr' hev.symm
+  have h0 := tendsto_nhds_unique hconst hlim
+  linarith
+
+/-- Abramowitz and Stegun 5.1.39: `Ein x - log x → γ`. -/
+private theorem s8_ein_asymp :
+    Filter.Tendsto (fun x : ℝ => (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) - log x)
+      Filter.atTop (nhds eulerMascheroniConstant) := by
+  have hA : Filter.Tendsto (fun x : ℝ => exp (-x) * log x) Filter.atTop (nhds 0) := by
+    have hlim : Filter.Tendsto (fun x : ℝ => x * exp (-x)) Filter.atTop (nhds 0) := by
+      simpa using Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
+    refine squeeze_zero' ?_ ?_ hlim
+    · filter_upwards [Filter.eventually_ge_atTop 1] with x hx
+      exact mul_nonneg (exp_pos _).le (log_nonneg hx)
+    · filter_upwards [Filter.eventually_ge_atTop 1] with x hx
+      rw [mul_comm x]
+      exact mul_le_mul_of_nonneg_left
+        ((log_le_sub_one_of_pos (by linarith)).trans (by linarith)) (exp_pos _).le
+  have hB := MeasureTheory.intervalIntegral_tendsto_integral_Ioi 0 s8_g_integrableOn Filter.tendsto_id
+  have hsub := hA.neg.sub hB
+  rw [Real.eulerMascheroniConstant_eq_neg_integral_log]
+  refine (hsub.congr' ?_).trans_eq (by simp)
+  filter_upwards [Filter.eventually_gt_atTop 0] with x hx
+  rw [s8_ein_eq_G hx]
+  simp only [id]
+  ring
+
+/-- `d/dx (x e ^ -Ein x) = e ^ (-x - Ein x)` for `x > 0`, and continuity from the right at `0`. -/
+private theorem s8_ein_deriv_twin :
+    ContinuousWithinAt (fun x : ℝ => x * exp (-(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)))
+        (Set.Ici 0) 0 ∧
+      ∀ x ∈ Set.Ioi (0 : ℝ),
+        HasDerivAt (fun x : ℝ => x * exp (-(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)))
+          (exp (-1 * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) x := by
+  constructor
+  · exact continuousWithinAt_id.mul
+      (Real.continuous_exp.continuousAt.comp_continuousWithinAt s8_ein_cwa0.neg)
+  · intro x hx
+    have hx' : (0 : ℝ) < x := hx
+    have h : HasDerivAt (fun x : ℝ => x * exp (-(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)))
+        (1 * exp (-(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)) +
+          x * (exp (-(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)) * -((1 - exp (-x)) / x))) x :=
+      (hasDerivAt_id' x).mul ((s8_ein_hasDerivAt hx').neg.exp)
+    refine h.congr_deriv ?_
+    rw [show -1 * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) =
+      -x + -(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) by ring, Real.exp_add]
+    field_simp
+    ring
+
+/-- `q(1) = e ^ -γ` for the explicit adjoint function. -/
+private theorem s8_Q_one :
+    (∫ x in Set.Ioi (0 : ℝ),
+        exp (-1 * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) =
+      exp (-eulerMascheroniConstant) := by
+  obtain ⟨hc, hd⟩ := s8_ein_deriv_twin
+  have hlim : Filter.Tendsto
+      (fun x : ℝ => x * exp (-(∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)))
+      Filter.atTop (nhds (exp (-eulerMascheroniConstant))) := by
+    have h1 : Filter.Tendsto
+        (fun x : ℝ => exp (-((∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t) - log x)))
+        Filter.atTop (nhds (exp (-eulerMascheroniConstant))) :=
+      (Real.continuous_exp.tendsto _).comp s8_ein_asymp.neg
+    refine h1.congr' ?_
+    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
+    rw [neg_sub, Real.exp_sub, Real.exp_log hx, Real.exp_neg, div_eq_mul_inv]
+  have h := MeasureTheory.integral_Ioi_of_hasDerivAt_of_nonneg hc hd
+    (fun x _ => (Real.exp_pos _).le) hlim
+  rw [h]
+  simp
+
+/-- Nathanson Theorem 9.4, adjoint pairing, as quoted by BJS page 6: for any `q` with
+`s q'(s) = - q(s + 1)` on `s > 0`, `K(q) = q(1)`. By parts on `[2, 3]` with `q(t + 1) = - t q'(t)`,
+then `t = u + 1` and the delay relation again on `[1, 2]`. -/
+private theorem s8_pairing (q : ℝ → ℝ)
+    (hq : ∀ s : ℝ, 0 < s → HasDerivAt q (-q (s + 1) / s) s) :
+    q 3 * (1 + log 2) + ∫ t in (2 : ℝ)..3, (1 + log (t - 1)) * q (t + 1) / t = q 1 := by
+  have hqc : ∀ s : ℝ, 0 < s → ContinuousAt q s := fun s hs => (hq s hs).continuousAt
+  have hA : ∫ t in (2 : ℝ)..3,
+      (1 / (t - 1) * q t + (1 + log (t - 1)) * (-q (t + 1) / t))
+      = (1 + log (3 - 1)) * q 3 - (1 + log (2 - 1)) * q 2 := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => (1 + log (t - 1)) * q t)
+    · intro t ht
+      rw [Set.uIcc_of_le (by norm_num)] at ht
+      have ht1 : 0 < t - 1 := by linarith [ht.1]
+      have hl : HasDerivAt (fun t => 1 + log (t - 1)) (1 / (t - 1)) t := by
+        have := ((hasDerivAt_id t).sub_const 1).log ht1.ne'
+        simpa using this.const_add 1
+      exact hl.mul (hq t (by linarith [ht.1]))
+    · apply ContinuousOn.intervalIntegrable
+      rw [Set.uIcc_of_le (by norm_num)]
+      intro t ht
+      have ht1 : 0 < t - 1 := by linarith [ht.1]
+      have ht0 : 0 < t := by linarith [ht.1]
+      apply ContinuousAt.continuousWithinAt
+      have c1 : ContinuousAt (fun t : ℝ => t - 1) t := continuousAt_id.sub continuousAt_const
+      have cq1 : ContinuousAt (fun t => q (t + 1)) t :=
+        ContinuousAt.comp (f := fun x : ℝ => x + 1) (g := q)
+          (hqc (t + 1) (by linarith)) (continuousAt_id.add continuousAt_const)
+      exact ((continuousAt_const.div c1 ht1.ne').mul (hqc t ht0)).add
+        ((continuousAt_const.add (c1.log ht1.ne')).mul (cq1.neg.div continuousAt_id ht0.ne'))
+  have hB : ∫ u in (1 : ℝ)..2, -q (u + 1) / u = q 2 - q 1 := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+    · intro t ht
+      rw [Set.uIcc_of_le (by norm_num)] at ht
+      exact hq t (by linarith [ht.1])
+    · apply ContinuousOn.intervalIntegrable
+      rw [Set.uIcc_of_le (by norm_num)]
+      intro t ht
+      have ht0 : 0 < t := by linarith [ht.1]
+      apply ContinuousAt.continuousWithinAt
+      have cq1 : ContinuousAt (fun t => q (t + 1)) t :=
+        ContinuousAt.comp (f := fun x : ℝ => x + 1) (g := q)
+          (hqc (t + 1) (by linarith)) (continuousAt_id.add continuousAt_const)
+      exact cq1.neg.div continuousAt_id ht0.ne'
+  have hC : ∫ t in (2 : ℝ)..3, 1 / (t - 1) * q t = ∫ u in (1 : ℝ)..2, q (u + 1) / u := by
+    have := intervalIntegral.integral_comp_add_right (fun x : ℝ => 1 / (x - 1) * q x) (1 : ℝ)
+      (a := 1) (b := 2)
+    have e : ∫ x in (1 : ℝ)..2, 1 / (x + 1 - 1) * q (x + 1) = ∫ u in (1 : ℝ)..2, q (u + 1) / u := by
+      apply intervalIntegral.integral_congr
+      intro u _
+      simp only
+      rw [add_sub_cancel_right]; ring
+    rw [← e, this]; norm_num
+  have hneg : ∫ u in (1 : ℝ)..2, q (u + 1) / u = -(q 2 - q 1) := by
+    rw [← hB, ← intervalIntegral.integral_neg]
+    apply intervalIntegral.integral_congr
+    intro u _
+    simp only
+    ring
+  have hI1 : IntervalIntegrable (fun t => 1 / (t - 1) * q t) MeasureTheory.volume 2 3 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le (by norm_num)]
+    intro t ht
+    have ht1 : 0 < t - 1 := by linarith [ht.1]
+    apply ContinuousAt.continuousWithinAt
+    have c1 : ContinuousAt (fun t : ℝ => t - 1) t := continuousAt_id.sub continuousAt_const
+    exact (continuousAt_const.div c1 ht1.ne').mul (hqc t (by linarith))
+  have hI2 : IntervalIntegrable (fun t => (1 + log (t - 1)) * (-q (t + 1) / t))
+      MeasureTheory.volume 2 3 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le (by norm_num)]
+    intro t ht
+    have ht1 : 0 < t - 1 := by linarith [ht.1]
+    have ht0 : 0 < t := by linarith [ht.1]
+    apply ContinuousAt.continuousWithinAt
+    have c1 : ContinuousAt (fun t : ℝ => t - 1) t := continuousAt_id.sub continuousAt_const
+    have cq1 : ContinuousAt (fun t => q (t + 1)) t :=
+      ContinuousAt.comp (f := fun x : ℝ => x + 1) (g := q)
+        (hqc (t + 1) (by linarith)) (continuousAt_id.add continuousAt_const)
+    exact (continuousAt_const.add (c1.log ht1.ne')).mul (cq1.neg.div continuousAt_id ht0.ne')
+  rw [intervalIntegral.integral_add hI1 hI2] at hA
+  have hD : ∫ t in (2 : ℝ)..3, (1 + log (t - 1)) * q (t + 1) / t
+      = -∫ t in (2 : ℝ)..3, (1 + log (t - 1)) * (-q (t + 1) / t) := by
+    rw [← intervalIntegral.integral_neg]
+    apply intervalIntegral.integral_congr
+    intro u _
+    simp only
+    ring
+  rw [hD]
+  rw [hC, hneg] at hA
+  norm_num at hA
+  linarith
+
+/-- `x ↦ exp (-b x - Ein x)` is continuous on `(0, ∞)`. -/
+private theorem s8_integrand_contOn (b : ℝ) :
+    ContinuousOn (fun x => exp (-b * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)))
+      (Set.Ioi 0) :=
+  Real.continuous_exp.comp_continuousOn
+    ((by fun_prop : Continuous fun x : ℝ => -b * x).continuousOn.sub s8_ein_contOn)
+
+private theorem s8_exp_bound {b x : ℝ} (hx : 0 ≤ x) :
+    exp (-b * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)) ≤ exp (-b * x) :=
+  exp_le_exp.mpr (by linarith [s8_ein_nonneg hx])
+
+private theorem s8_intA {b : ℝ} (hb : 0 < b) :
+    MeasureTheory.IntegrableOn
+      (fun x => exp (-b * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) (Set.Ioi 0) := by
+  refine MeasureTheory.Integrable.mono' (exp_neg_integrableOn_Ioi 0 hb)
+    ((s8_integrand_contOn b).aestronglyMeasurable measurableSet_Ioi) ?_
+  refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+    (Filter.Eventually.of_forall fun x hx => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
+  exact s8_exp_bound (le_of_lt hx)
+
+private theorem s8_xexp_int {b : ℝ} (hb : 0 < b) :
+    MeasureTheory.IntegrableOn (fun x : ℝ => x * exp (-b * x)) (Set.Ioi 0) := by
+  have := integrableOn_rpow_mul_exp_neg_mul_rpow (s := 1) (p := 1) (by norm_num) one_pos hb
+  refine this.congr_fun (fun x hx => ?_) measurableSet_Ioi
+  simp [Real.rpow_one]
+
+private theorem s8_intB {b : ℝ} (hb : 0 < b) :
+    MeasureTheory.IntegrableOn
+      (fun x => x * exp (-b * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) (Set.Ioi 0) := by
+  refine MeasureTheory.Integrable.mono' (s8_xexp_int hb)
+    ((continuousOn_id.mul (s8_integrand_contOn b)).aestronglyMeasurable measurableSet_Ioi) ?_
+  refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+    (Filter.Eventually.of_forall fun x hx => ?_)
+  have hx' : (0 : ℝ) < x := hx
+  rw [Real.norm_eq_abs, abs_of_pos (mul_pos hx' (exp_pos _))]
+  exact mul_le_mul_of_nonneg_left (s8_exp_bound hx'.le) hx'.le
+
+/-- Integration by parts: `q(s + 1) = s ∫ over x > 0 of x exp (- s x - Ein x)`. -/
+private theorem s8_ibp {s : ℝ} (hs : 0 < s) :
+    (∫ x in Set.Ioi (0 : ℝ),
+        exp (-(s + 1) * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) =
+      s * ∫ x in Set.Ioi (0 : ℝ),
+        x * exp (-s * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)) := by
+  set ein : ℝ → ℝ := fun y => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t with hein
+  set u : ℝ → ℝ := fun x => x * exp (-s * x - ein x) with hu
+  have hcont : ContinuousWithinAt u (Set.Ici 0) 0 := by
+    have h1 : ContinuousWithinAt (fun x : ℝ => -s * x - ein x) (Set.Ici 0) 0 :=
+      ((by fun_prop : Continuous fun x : ℝ => -s * x).continuousWithinAt).sub s8_ein_cwa0
+    exact continuousWithinAt_id.mul
+      (Real.continuous_exp.continuousAt.comp_continuousWithinAt h1)
+  have hderiv : ∀ x ∈ Set.Ioi (0 : ℝ), HasDerivAt u
+      (exp (-(s + 1) * x - ein x) - s * (x * exp (-s * x - ein x))) x := by
+    intro x hx
+    have hx' : (0 : ℝ) < x := hx
+    have h1 : HasDerivAt (fun x : ℝ => -s * x - ein x) (-s * 1 - (1 - exp (-x)) / x) x := by
+      have hE := s8_ein_hasDerivAt hx'
+      rw [← hein] at hE
+      exact ((hasDerivAt_id' x).const_mul (-s)).sub hE
+    have h : HasDerivAt u
+        (1 * exp (-s * x - ein x) + x * (exp (-s * x - ein x) *
+          (-s * 1 - (1 - exp (-x)) / x))) x :=
+      (hasDerivAt_id' x).mul h1.exp
+    refine h.congr_deriv ?_
+    rw [show -(s + 1) * x - ein x = -x + (-s * x - ein x) by ring, Real.exp_add]
+    field_simp
+    ring
+  have hint : MeasureTheory.IntegrableOn
+      (fun x => exp (-(s + 1) * x - ein x) - s * (x * exp (-s * x - ein x))) (Set.Ioi 0) := by
+    have h1 : MeasureTheory.IntegrableOn (fun x => exp (-(s + 1) * x - ein x)) (Set.Ioi 0) := by
+      have := s8_intA (b := s + 1) (by linarith); exact this
+    have h2 : MeasureTheory.IntegrableOn (fun x => s * (x * exp (-s * x - ein x))) (Set.Ioi 0) :=
+      (s8_intB hs).const_mul s
+    exact h1.sub h2
+  have hlim : Filter.Tendsto u Filter.atTop (nhds 0) := by
+    have hg : Filter.Tendsto (fun x : ℝ => (s * x) ^ 1 * exp (-(s * x)) / s) Filter.atTop (nhds 0) := by
+      have h := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
+        (Filter.tendsto_id.const_mul_atTop hs)).div_const s
+      simpa using h
+    refine squeeze_zero_norm' ?_ hg
+    filter_upwards [Filter.eventually_ge_atTop 0] with x hx
+    rw [Real.norm_eq_abs, hu, abs_of_nonneg (mul_nonneg hx (exp_pos _).le)]
+    calc x * exp (-s * x - ein x) ≤ x * exp (-s * x) := by
+          refine mul_le_mul_of_nonneg_left ?_ hx
+          rw [hein]; exact s8_exp_bound hx
+      _ = (s * x) ^ 1 * exp (-(s * x)) / s := by
+          rw [show -(s * x) = -s * x by ring]; field_simp
+  have key := MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto hcont hderiv hint hlim
+  have hA : MeasureTheory.IntegrableOn (fun x => exp (-(s + 1) * x - ein x)) (Set.Ioi 0) :=
+    s8_intA (b := s + 1) (by linarith)
+  have hB : MeasureTheory.IntegrableOn (fun x => s * (x * exp (-s * x - ein x))) (Set.Ioi 0) :=
+    (s8_intB hs).const_mul s
+  rw [MeasureTheory.integral_sub hA hB, MeasureTheory.integral_const_mul] at key
+  simp only [hu, zero_mul, sub_zero] at key
+  rw [hein] at key
+  linarith
+
+/-- Nathanson Theorem 9.4 delay relation `s q'(s) = - q(s + 1)` for the explicit adjoint
+function, by dominated differentiation under the integral and integration by parts. -/
+private theorem s8_Q_deriv (s : ℝ) (hs : 0 < s) :
+    HasDerivAt (fun t : ℝ => ∫ x in Set.Ioi (0 : ℝ),
+        exp (-t * x - (∫ u in (0 : ℝ)..x, (1 - exp (-u)) / u)))
+      (-(∫ x in Set.Ioi (0 : ℝ),
+        exp (-(s + 1) * x - (∫ u in (0 : ℝ)..x, (1 - exp (-u)) / u))) / s) s := by
+  set ein : ℝ → ℝ := fun y => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t with hein
+  have hs2 : (0 : ℝ) < s / 2 := by linarith
+  have hD := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ)))
+    (F := fun (t : ℝ) (x : ℝ) => exp (-t * x - ein x))
+    (F' := fun (t : ℝ) (x : ℝ) => exp (-t * x - ein x) * (-x))
+    (bound := fun x => x * exp (-(s / 2) * x))
+    (x₀ := s) (s := Set.Ioi (s / 2))
+    (Ioi_mem_nhds (by linarith))
+    (Filter.Eventually.of_forall fun t =>
+      (s8_integrand_contOn t).aestronglyMeasurable measurableSet_Ioi)
+    (s8_intA hs)
+    (((s8_integrand_contOn s).mul continuousOn_id.neg).aestronglyMeasurable measurableSet_Ioi)
+    (by
+      refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+        (Filter.Eventually.of_forall fun x hx t ht => ?_)
+      have hx' : (0 : ℝ) < x := hx
+      have ht' : s / 2 < t := ht
+      rw [Real.norm_eq_abs, abs_mul, abs_of_pos (exp_pos _), abs_neg, abs_of_pos hx', mul_comm]
+      refine mul_le_mul_of_nonneg_left (exp_le_exp.mpr ?_) hx'.le
+      have h2 : s / 2 * x ≤ t * x := mul_le_mul_of_nonneg_right ht'.le hx'.le
+      have h3 : 0 ≤ ein x := by rw [hein]; exact s8_ein_nonneg hx'.le
+      linarith)
+    (s8_xexp_int hs2)
+    (by
+      refine Filter.Eventually.of_forall fun x t _ => ?_
+      have h : HasDerivAt (fun t : ℝ => -t * x - ein x) (-1 * x) t := by
+        simpa using (((hasDerivAt_id' t).neg).mul_const x).sub_const (ein x)
+      simpa using h.exp)
+  have hfun : (fun t => ∫ x, exp (-t * x - ein x)
+      ∂(MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ)))) = fun t => ∫ x in Set.Ioi (0 : ℝ),
+        exp (-t * x - ein x) := rfl
+  rw [hfun] at hD
+  refine hD.2.congr_deriv ?_
+  have h1 : ∫ x in Set.Ioi (0 : ℝ), exp (-s * x - ein x) * (-x)
+      = -∫ x in Set.Ioi (0 : ℝ), x * exp (-s * x - ein x) := by
+    rw [← MeasureTheory.integral_neg]; congr 1; ext x; ring
+  have hibp : (∫ x in Set.Ioi (0 : ℝ), exp (-(s + 1) * x - ein x)) =
+      s * ∫ x in Set.Ioi (0 : ℝ), x * exp (-s * x - ein x) := by
+    rw [hein]
+    exact s8_ibp hs
+  rw [h1, hibp, neg_div, mul_div_cancel_left₀ _ hs.ne']
+
+/-- The substitution `x = y / s`: `s q(s) = ∫ over y > 0 of exp (- y - Ein (y / s))`. -/
+private theorem s8_s_adj_eq {s : ℝ} (hs : 0 < s) :
+    s * (∫ x in Set.Ioi (0 : ℝ),
+        exp (-s * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) =
+      ∫ y in Set.Ioi (0 : ℝ),
+        exp (-y - (∫ t in (0 : ℝ)..(y / s), (1 - exp (-t)) / t)) := by
+  set ein : ℝ → ℝ := fun y => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t with hein
+  have := MeasureTheory.integral_comp_mul_left_Ioi
+    (fun y => exp (-y - ein (y / s))) 0 hs
+  simp only [mul_zero, smul_eq_mul] at this
+  have h2 : (fun x : ℝ => exp (-(s * x) - ein (s * x / s))) = fun x => exp (-s * x - ein x) := by
+    funext x; rw [mul_div_cancel_left₀ x hs.ne']; ring_nf
+  rw [h2] at this
+  rw [this, ← mul_assoc, mul_inv_cancel₀ hs.ne', one_mul]
+
+/-- `s q(s) → 1`: `x = y / s` and dominated convergence with bound `e ^ -y`. -/
+private theorem s8_Q_tendsto :
+    Filter.Tendsto (fun s : ℝ => s * (∫ x in Set.Ioi (0 : ℝ),
+        exp (-s * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))))
+      Filter.atTop (nhds 1) := by
+  set ein : ℝ → ℝ := fun y => ∫ t in (0 : ℝ)..y, (1 - exp (-t)) / t with hein
+  have hint : MeasureTheory.IntegrableOn (fun y : ℝ => exp (-y)) (Set.Ioi 0) := by
+    simpa using exp_neg_integrableOn_Ioi 0 zero_lt_one
+  have hlim : Filter.Tendsto (fun s => ∫ y in Set.Ioi (0 : ℝ), exp (-y - ein (y / s)))
+      Filter.atTop (nhds (∫ y in Set.Ioi (0 : ℝ), exp (-y))) := by
+    refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun y => exp (-y))
+      ?_ ?_ hint ?_
+    · filter_upwards [Filter.eventually_gt_atTop 0] with s hs
+      refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
+      refine ContinuousOn.rexp (ContinuousOn.sub (continuous_neg.continuousOn) ?_)
+      rw [hein]
+      exact s8_ein_contOn.comp (continuous_id.div_const s).continuousOn
+        (fun y (hy : 0 < y) => div_pos hy hs)
+    · filter_upwards [Filter.eventually_gt_atTop 0] with s hs
+      refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+        (Filter.Eventually.of_forall fun y (hy : 0 < y) => ?_)
+      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
+      refine exp_le_exp.mpr ?_
+      have := s8_ein_nonneg (div_pos hy hs).le
+      linarith
+    · refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+        (Filter.Eventually.of_forall fun y (hy : 0 < y) => ?_)
+      have hE : Filter.Tendsto (fun s => ein (y / s)) Filter.atTop (nhds 0) := by
+        have hd : Filter.Tendsto (fun s => y / s) Filter.atTop (nhds 0) :=
+          tendsto_const_nhds.div_atTop Filter.tendsto_id
+        refine squeeze_zero_norm' ?_ hd
+        filter_upwards [Filter.eventually_gt_atTop 0] with s hs
+        have hp := div_pos hy hs
+        rw [Real.norm_eq_abs]
+        rw [hein]
+        exact s8_ein_abs_le hp.le
+      have := (tendsto_const_nhds (x := -y)).sub hE
+      rw [sub_zero] at this
+      exact (Real.continuous_exp.tendsto _).comp this
+  rw [integral_exp_neg_Ioi_zero] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop 0] with s hs
+  rw [hein]
+  exact (s8_s_adj_eq hs).symm
+
+/-- Nathanson Theorem 9.4, the adjoint function input: there is `q` with
+`s q'(s) = - q(s + 1)` for `s > 0`, `s q(s) → 1`, and `K(q) = e ^ -γ`. -/
+private theorem s8_adjoint_exists :
+    ∃ q : ℝ → ℝ,
+      (∀ s : ℝ, 0 < s → HasDerivAt q (-q (s + 1) / s) s) ∧
+      Filter.Tendsto (fun s => s * q s) Filter.atTop (nhds 1) ∧
+      q 3 * (1 + log 2) + ∫ t in (2 : ℝ)..3, (1 + log (t - 1)) * q (t + 1) / t =
+        exp (-eulerMascheroniConstant) := by
+  refine ⟨fun s => ∫ x in Set.Ioi (0 : ℝ),
+    exp (-s * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t)), ?_, ?_, ?_⟩
+  · intro s hs
+    exact s8_Q_deriv s hs
+  · exact s8_Q_tendsto
+  · have hpair := s8_pairing (fun s => ∫ x in Set.Ioi (0 : ℝ),
+      exp (-s * x - (∫ t in (0 : ℝ)..x, (1 - exp (-t)) / t))) (fun s hs => s8_Q_deriv s hs)
+    rw [hpair]
+    exact s8_Q_one
+
+/-! ### The invariant `J` of `(s P(s))' = P(s - 1)` with the adjoint `q` -/
+
+/-- `P(s) = 2 + O(s) - E(s)` tends to `2`. -/
+private theorem s8_pSum_tendsto (O E : ℝ → ℝ)
+    (hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0))
+    (hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0)) :
+    Filter.Tendsto (fun s => 2 + O s - E s) Filter.atTop (nhds 2) := by
+  set M := 2 * exp 2 / 0.9607 * (1 - 0.9607)⁻¹ with hM
+  have hMpos : 0 < M := by rw [hM]; positivity
+  have hle3 : ∀ s : ℝ, 3 ≤ s → LeanLab.ChenExplicit.hSieve s ≤ exp (-s) := by
+    intro s hs
+    unfold LeanLab.ChenExplicit.hSieve
+    split_ifs with h1 h2
+    · linarith [exp_pos (-s)]
+    · linarith [exp_pos (-s)]
+    · have h3 : 3 * s⁻¹ ≤ 1 := by
+        rw [← div_eq_mul_inv, div_le_one (by linarith)]; linarith
+      calc 3 * s⁻¹ * exp (-s) ≤ 1 * exp (-s) :=
+            mul_le_mul_of_nonneg_right h3 (exp_pos _).le
+        _ = exp (-s) := one_mul _
+  have hb : ∀ s : ℝ, 3 ≤ s → |(2 + O s - E s) - 2| ≤ 2 * M * exp (-s) := by
+    intro s hs
+    obtain ⟨o1, o2⟩ := parity_le_x8f Odd s (fun n h => Or.inl ⟨h, by linarith⟩) (by linarith)
+    obtain ⟨e1, e2⟩ := parity_le_x8f Even s (fun n h => Or.inr ⟨h, by linarith⟩) (by linarith)
+    rw [← hM] at o2 e2
+    have o1' : 0 ≤ O s := by rw [hO s]; exact o1
+    have o2' : O s ≤ M * LeanLab.ChenExplicit.hSieve s := by rw [hO s]; exact o2
+    have e1' : 0 ≤ E s := by rw [hE s]; exact e1
+    have e2' : E s ≤ M * LeanLab.ChenExplicit.hSieve s := by rw [hE s]; exact e2
+    have hP : (2 + O s - E s) - 2 = O s - E s := by ring
+    rw [hP]
+    have h1 : |O s - E s| ≤ O s + E s := by
+      rw [abs_le]; constructor <;> linarith
+    have h2 : O s + E s ≤ 2 * M * exp (-s) := by
+      have := hle3 s hs
+      nlinarith
+    linarith
+  have hlim : Filter.Tendsto (fun s : ℝ => 2 * M * exp (-s)) Filter.atTop (nhds 0) := by
+    have := Real.tendsto_exp_neg_atTop_nhds_zero.const_mul (2 * M)
+    simpa using this
+  have h1 : Filter.Tendsto (fun s => (2 + O s - E s) - 2) Filter.atTop (nhds 0) := by
+    refine squeeze_zero_norm' ?_ hlim
+    filter_upwards [Filter.eventually_ge_atTop (3 : ℝ)] with s hs
+    rw [Real.norm_eq_abs]; exact hb s hs
+  have := h1.add_const 2
+  simpa using this
+
+/-- `J(s) → 2`: `P(s) → 2`, `s q(s) → 1`, and the integral term is at most `6 / s`. -/
+private theorem s8_J_tendsto (O E : ℝ → ℝ)
+    (hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0))
+    (hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0))
+    (q : ℝ → ℝ) (hqt : Filter.Tendsto (fun s => s * q s) Filter.atTop (nhds 1)) :
+    Filter.Tendsto (fun s : ℝ => s * q s * (2 + O s - E s) +
+      ∫ t in (s - 1)..s, (2 + O t - E t) * q (t + 1)) Filter.atTop (nhds 2) := by
+  have hP := s8_pSum_tendsto O E hO hE
+  have hA : Filter.Tendsto (fun s => s * q s * (2 + O s - E s)) Filter.atTop (nhds 2) := by
+    have := hqt.mul hP; simpa using this
+  have hP3 : ∀ᶠ s in Filter.atTop, |2 + O s - E s| ≤ 3 := by
+    have := hP.eventually (Metric.ball_mem_nhds (2 : ℝ) (by norm_num : (0 : ℝ) < 1))
+    filter_upwards [this] with s hs
+    rw [Real.dist_eq, abs_lt] at hs
+    rw [abs_le]; constructor <;> linarith
+  have hQ : ∀ᶠ u in Filter.atTop, u * q u ∈ Set.Ioo (0 : ℝ) 2 :=
+    hqt.eventually (Ioo_mem_nhds (by norm_num) (by norm_num))
+  obtain ⟨S1, hS1⟩ := Filter.eventually_atTop.1 hP3
+  obtain ⟨S2, hS2⟩ := Filter.eventually_atTop.1 hQ
+  have hB : Filter.Tendsto (fun s => ∫ t in (s - 1)..s, (2 + O t - E t) * q (t + 1))
+      Filter.atTop (nhds 0) := by
+    have hlim : Filter.Tendsto (fun s : ℝ => 6 * s⁻¹) Filter.atTop (nhds 0) := by
+      simpa using tendsto_inv_atTop_zero.const_mul (6 : ℝ)
+    refine squeeze_zero_norm' ?_ hlim
+    filter_upwards [Filter.eventually_ge_atTop (max (S1 + 1) (max S2 1))] with s hs
+    have hs1 : S1 + 1 ≤ s := le_trans (le_max_left _ _) hs
+    have hs2 : S2 ≤ s := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hs
+    have hs3 : 1 ≤ s := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hs
+    have hspos : 0 < s := by linarith
+    have key := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := s - 1) (b := s) (C := 6 * s⁻¹) (f := fun t => (2 + O t - E t) * q (t + 1)) ?_
+    · rw [show |s - (s - 1)| = 1 by norm_num, mul_one] at key
+      exact key
+    · intro t ht
+      rw [Set.uIoc_of_le (by linarith)] at ht
+      obtain ⟨ht1, ht2⟩ := ht
+      have hp := hS1 t (by linarith)
+      have hu := hS2 (t + 1) (by linarith)
+      obtain ⟨hu1, hu2⟩ := hu
+      have htp : 0 < t + 1 := by linarith
+      have hqabs : |q (t + 1)| ≤ 2 * s⁻¹ := by
+        have hqpos : 0 < q (t + 1) := by
+          by_contra hc; rw [not_lt] at hc; nlinarith
+        rw [abs_of_pos hqpos]
+        have h2 : q (t + 1) * s ≤ q (t + 1) * (t + 1) :=
+          mul_le_mul_of_nonneg_left (by linarith) hqpos.le
+        rw [← div_eq_mul_inv, le_div_iff₀ hspos]; linarith
+      rw [Real.norm_eq_abs, abs_mul]
+      calc |2 + O t - E t| * |q (t + 1)| ≤ 3 * (2 * s⁻¹) := by
+            refine mul_le_mul hp hqabs (abs_nonneg _) (by norm_num)
+        _ = 6 * s⁻¹ := by ring
+  have := hA.add hB
+  rw [add_zero] at this
+  exact this
+
+/-- `P(s) = 2 + O(s) - E(s)` is continuous on `s ≥ 2`. -/
+private theorem s8_P_cont (O E : ℝ → ℝ)
+    (hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0))
+    (hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0)) :
+    ContinuousOn (fun t => 2 + O t - E t) (Set.Ici 2) := by
+  have hOfun : O = fun s => ∑' n : ℕ, (if Odd n then bjsF306 n s else 0) := by
+    funext t; rw [hO t]
+  have hEfun : E = fun s => ∑' n : ℕ, (if Even n then bjsF306 n s else 0) := by
+    funext t; rw [hE t]
+  have h1 : ContinuousOn O (Set.Ici 1) := by rw [hOfun]; exact leaf8_continuous.1
+  have h2 : ContinuousOn E (Set.Ici 2) := by rw [hEfun]; exact leaf8_continuous.2
+  have h3 : ContinuousOn O (Set.Ici 2) := by
+    refine h1.mono ?_
+    intro x hx
+    simp only [Set.mem_Ici] at hx ⊢
+    linarith
+  have hc : ContinuousOn (fun _ : ℝ => (2 : ℝ)) (Set.Ici 2) := continuousOn_const
+  exact (hc.add h3).sub h2
+
+/-- Displays 16 and 17: `(s P(s))' = P(s - 1)` for `s > 3`. -/
+private theorem s8_P_deriv (O E : ℝ → ℝ)
+    (hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0))
+    (hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0))
+    (x : ℝ) (hx : 3 < x) :
+    HasDerivAt (fun t => t * (2 + O t - E t)) (2 + O (x - 1) - E (x - 1)) x := by
+  have hOfun : (fun t => t * O t) = fun t => t * ∑' n : ℕ, (if Odd n then bjsF306 n t else 0) := by
+    funext t; rw [hO t]
+  have hEfun : (fun t => t * E t) = fun t => t * ∑' n : ℕ, (if Even n then bjsF306 n t else 0) := by
+    funext t; rw [hE t]
+  have h1 : HasDerivAt (fun t => t * O t) (-E (x - 1)) x := by
+    have h := leaf8_deriv_odd.1 x hx
+    rw [← hOfun, ← hE (x - 1)] at h
+    exact h
+  have h2 : HasDerivAt (fun t => t * E t) (-O (x - 1)) x := by
+    have h := leaf8_deriv_even x (by linarith)
+    rw [← hEfun, ← hO (x - 1)] at h
+    exact h
+  have h3 : HasDerivAt (fun t : ℝ => 2 * t) 2 x := by
+    simpa using (hasDerivAt_id' x).const_mul (2 : ℝ)
+  have h4 := (h3.add h1).sub h2
+  have hfun : ((fun t : ℝ => 2 * t) + (fun t => t * O t)) - (fun t => t * E t) =
+      fun t => t * (2 + O t - E t) := by
+    funext t
+    simp only [Pi.add_apply, Pi.sub_apply]
+    ring
+  rw [hfun] at h4
+  refine h4.congr_deriv ?_
+  ring
+
+/-- The invariant `J` of `(s P(s))' = P(s - 1)` with the adjoint `q` is constant on `[3, ∞)`. -/
+private theorem s8_J_const (O E : ℝ → ℝ)
+    (hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0))
+    (hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0))
+    (q : ℝ → ℝ) (hq : ∀ s : ℝ, 0 < s → HasDerivAt q (-q (s + 1) / s) s)
+    (s : ℝ) (hs : 3 ≤ s) :
+    s * q s * (2 + O s - E s) + ∫ t in (s - 1)..s, (2 + O t - E t) * q (t + 1) =
+      3 * q 3 * (2 + O 3 - E 3) + ∫ t in ((3 : ℝ) - 1)..3, (2 + O t - E t) * q (t + 1) := by
+  set P : ℝ → ℝ := fun t => 2 + O t - E t with hP
+  set g : ℝ → ℝ := fun t => P t * q (t + 1) with hg
+  have Pcont : ContinuousOn P (Set.Ici 2) := by rw [hP]; exact s8_P_cont O E hO hE
+  have qcont : ContinuousOn q (Set.Ioi 0) := fun x hx =>
+    (hq x hx).continuousAt.continuousWithinAt
+  have gcont : ContinuousOn g (Set.Ici 2) := by
+    have hq1 : ContinuousOn (fun t : ℝ => q (t + 1)) (Set.Ici 2) := by
+      intro x hx
+      have hx2 : (2 : ℝ) ≤ x := hx
+      have hq_at : ContinuousAt q (x + 1) := qcont.continuousAt (Ioi_mem_nhds (by linarith))
+      have h2 : Filter.Tendsto (fun t : ℝ => t + 1) (nhdsWithin x (Set.Ici 2)) (nhds (x + 1)) := by
+        have h3 : ContinuousAt (fun t : ℝ => t + 1) x := by fun_prop
+        exact h3.tendsto.mono_left nhdsWithin_le_nhds
+      exact hq_at.tendsto.comp h2
+    exact (Pcont.mul hq1).congr (fun t _ => by simp only [hg, Pi.mul_apply])
+  have gint : ∀ b : ℝ, 2 ≤ b → IntervalIntegrable g MeasureTheory.volume 2 b := by
+    intro b hb
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [Set.uIcc_of_le hb]
+    exact gcont.mono (fun x hx => hx.1)
+  set G : ℝ → ℝ := fun x => ∫ t in (2 : ℝ)..x, g t with hG
+  have Gcont : ∀ b : ℝ, 2 ≤ b → ContinuousOn G (Set.Icc 2 b) := by
+    intro b hb
+    have h := intervalIntegral.continuousOn_primitive_interval' (gint b hb) (Set.left_mem_uIcc)
+    rwa [Set.uIcc_of_le hb] at h
+  have gcont_open : ContinuousOn g (Set.Ioi 2) :=
+    gcont.mono (fun x hx => (show (2 : ℝ) ≤ x from le_of_lt hx))
+  have Gderiv : ∀ x : ℝ, 2 < x → HasDerivAt G (g x) x := by
+    intro x hx
+    have hmeas := gcont_open.stronglyMeasurableAtFilter (μ := MeasureTheory.volume) isOpen_Ioi x hx
+    exact intervalIntegral.integral_hasDerivAt_right (gint x hx.le) hmeas
+      (gcont_open.continuousAt (Ioi_mem_nhds hx))
+  set Phi : ℝ → ℝ := fun x => q x * (x * P x) + (G x - G (x - 1)) with hPhi
+  have hJeq : ∀ x : ℝ, 3 ≤ x →
+      x * q x * P x + ∫ t in (x - 1)..x, g t = Phi x := by
+    intro x hx
+    have h1 : ∫ t in (x - 1)..x, g t = G x - G (x - 1) := by
+      rw [hG]
+      rw [intervalIntegral.integral_interval_sub_left (gint x (by linarith))
+        (gint (x - 1) (by linarith))]
+    rw [h1, hPhi]
+    ring
+  have Phi_cont : ContinuousOn Phi (Set.Icc 3 s) := by
+    have hq1 : ContinuousOn q (Set.Icc 3 s) :=
+      qcont.mono (fun x hx => by have : (3 : ℝ) ≤ x := hx.1; show (0 : ℝ) < x; linarith)
+    have hP1 : ContinuousOn P (Set.Icc 3 s) :=
+      Pcont.mono (fun x hx => by have : (3 : ℝ) ≤ x := hx.1; show (2 : ℝ) ≤ x; linarith)
+    have hid : ContinuousOn (fun x : ℝ => x) (Set.Icc 3 s) := continuousOn_id
+    have hG1 : ContinuousOn G (Set.Icc 3 s) :=
+      (Gcont s (by linarith)).mono (fun x hx => ⟨by linarith [hx.1], hx.2⟩)
+    have hG2 : ContinuousOn (fun x => G (x - 1)) (Set.Icc 3 s) := by
+      refine (Gcont s (by linarith)).comp (continuousOn_id.sub continuousOn_const) ?_
+      intro x hx
+      exact ⟨by simp only [id]; linarith [hx.1], by simp only [id]; linarith [hx.2]⟩
+    simp only [hPhi]
+    exact (hq1.mul (hid.mul hP1)).add (hG1.sub hG2)
+  have Phi_deriv : ∀ x ∈ Set.Ioo (3 : ℝ) s, HasDerivAt Phi 0 x := by
+    intro x hx
+    have hx3 : (3 : ℝ) < x := hx.1
+    have hx0 : (0 : ℝ) < x := by linarith
+    have hPx : HasDerivAt (fun t => t * P t) (P (x - 1)) x := by
+      have h := s8_P_deriv O E hO hE x hx3
+      rw [hP]
+      exact h
+    have h1 : HasDerivAt (fun t => q t * (t * P t))
+        ((-q (x + 1) / x) * (x * P x) + q x * P (x - 1)) x :=
+      (hq x hx0).mul hPx
+    have h1' : HasDerivAt (fun t => q t * (t * P t))
+        (-q (x + 1) * P x + q x * P (x - 1)) x := by
+      refine h1.congr_deriv ?_
+      field_simp
+    have h2 : HasDerivAt (fun t => G t - G (t - 1)) (g x - g (x - 1)) x := by
+      have hb := Gderiv x (by linarith)
+      have ha : HasDerivAt (fun t => G (t - 1)) (g (x - 1)) x := by
+        have h := (Gderiv (x - 1) (by linarith)).comp x ((hasDerivAt_id' x).sub_const 1)
+        rw [mul_one] at h
+        exact h
+      exact hb.sub ha
+    have h3 := h1'.add h2
+    refine h3.congr_deriv ?_
+    simp only [hg, hP]
+    ring
+  rcases lt_or_eq_of_le hs with hlt | heq
+  · obtain ⟨c, hc, hcd⟩ := exists_hasDerivAt_eq_slope Phi (fun _ => (0 : ℝ)) hlt Phi_cont
+      (fun x hx => Phi_deriv x hx)
+    have hne : s - 3 ≠ 0 := by linarith
+    have h0 : Phi s = Phi 3 := by
+      have hh := hcd.symm
+      rw [div_eq_zero_iff] at hh
+      rcases hh with h | h
+      · linarith
+      · exact absurd h hne
+    rw [hJeq s hs, hJeq 3 le_rfl]
+    exact h0
+  · rw [heq]
+
+/-- Displays 15 to 17 on `[2, 3]`: `J(3) = A K(q)` with `A = 3 (1 + O(3))`. -/
+private theorem s8_J3 (O E : ℝ → ℝ)
+    (hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0))
+    (hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0))
+    (hE2 : E 2 = 1) (q : ℝ → ℝ) :
+    3 * q 3 * (2 + O 3 - E 3) + ∫ t in (2 : ℝ)..3, (2 + O t - E t) * q (t + 1) =
+      (3 + 3 * O 3) * (q 3 * (1 + log 2) +
+        ∫ t in (2 : ℝ)..3, (1 + log (t - 1)) * q (t + 1) / t) := by
+  set A := 3 + 3 * O 3 with hA
+  have hPform : ∀ t : ℝ, 2 ≤ t → t ≤ 3 → 2 + O t - E t = A * (1 + log (t - 1)) / t := by
+    intro t ht2 ht3
+    have ht0 : (0 : ℝ) < t := by linarith
+    have htne : t ≠ 0 := ne_of_gt ht0
+    have h1 : t * O t = A - t := by
+      have h := tO_low_x8f O hO t ht0 ht3
+      rw [hA]
+      linarith
+    have h2 : t * E t = t - A * log (t - 1) := by
+      have h := Eform_x8f O E hO hE A hA t ht2 ht3
+      rw [hE2] at h
+      linarith
+    have hkey : t * (2 + O t - E t) = A * (1 + log (t - 1)) := by
+      have h3 : t * (2 + O t - E t) = 2 * t + t * O t - t * E t := by ring
+      rw [h3, h1, h2]
+      ring
+    rw [eq_div_iff htne, mul_comm]
+    exact hkey
+  have hQg : ∫ t in (2 : ℝ)..3, (2 + O t - E t) * q (t + 1) =
+      A * ∫ t in (2 : ℝ)..3, (1 + log (t - 1)) * q (t + 1) / t := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr (fun t ht => ?_)
+    rw [Set.uIcc_of_le (by norm_num : (2 : ℝ) ≤ 3)] at ht
+    have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+    have htne : t ≠ 0 := ne_of_gt ht0
+    rw [hPform t ht.1 ht.2]
+    field_simp
+  have hP3 : 2 + O 3 - E 3 = A * (1 + log 2) / 3 := by
+    have h := hPform 3 (by norm_num) le_rfl
+    norm_num at h
+    exact h
+  rw [hQg, hP3]
+  ring
+
+/-- LEAF: the analytic core of Nathanson Theorem 9.4 as used by BJS page 6, display 13 at
+s = 3: 1 + the sum of f_n(3) over odd n equals F(3) = 2 e ^ γ / 3. With display 17 this
+gives F(s) = 2 e ^ γ / s on [1, 3], proved below. Class HARD: this is where e ^ γ enters,
+through the asymptotics F(s), f(s) → 1 and the adjoint function argument. -/
+theorem leaf8_F3 :
+    HasSum (fun n : ℕ => if Odd n then bjsF306 n 3 else 0)
+      (2 * exp eulerMascheroniConstant / 3 - 1) := by
+  obtain ⟨q, hq, hqt, hK⟩ := s8_adjoint_exists
+  let O : ℝ → ℝ := fun s => ∑' n : ℕ, (if Odd n then bjsF306 n s else 0)
+  let E : ℝ → ℝ := fun s => ∑' n : ℕ, (if Even n then bjsF306 n s else 0)
+  have hO : ∀ s, O s = ∑' n : ℕ, (if Odd n then bjsF306 n s else 0) := fun s => rfl
+  have hE : ∀ s, E s = ∑' n : ℕ, (if Even n then bjsF306 n s else 0) := fun s => rfl
+  have hE2 : E 2 = 1 := by rw [hE 2]; exact eSum_two_value_x8f
+  have hJ3 := s8_J3 O E hO hE hE2 q
+  have hJconst : ∀ s : ℝ, 3 ≤ s →
+      s * q s * (2 + O s - E s) + ∫ t in (s - 1)..s, (2 + O t - E t) * q (t + 1) =
+        3 * q 3 * (2 + O 3 - E 3) +
+          ∫ t in ((3 : ℝ) - 1)..3, (2 + O t - E t) * q (t + 1) :=
+    fun s hs => s8_J_const O E hO hE q hq s hs
+  have htend := s8_J_tendsto O E hO hE q hqt
+  have hev : (fun s : ℝ => s * q s * (2 + O s - E s) +
+        ∫ t in (s - 1)..s, (2 + O t - E t) * q (t + 1))
+      =ᶠ[Filter.atTop] fun _ => 3 * q 3 * (2 + O 3 - E 3) +
+        ∫ t in ((3 : ℝ) - 1)..3, (2 + O t - E t) * q (t + 1) :=
+    Filter.eventually_atTop.2 ⟨3, fun s hs => hJconst s hs⟩
+  have h1 : Filter.Tendsto (fun s : ℝ => s * q s * (2 + O s - E s) +
+        ∫ t in (s - 1)..s, (2 + O t - E t) * q (t + 1)) Filter.atTop
+      (nhds (3 * q 3 * (2 + O 3 - E 3) +
+        ∫ t in ((3 : ℝ) - 1)..3, (2 + O t - E t) * q (t + 1))) :=
+    tendsto_const_nhds.congr' hev.symm
+  have h2 : 3 * q 3 * (2 + O 3 - E 3) +
+      ∫ t in ((3 : ℝ) - 1)..3, (2 + O t - E t) * q (t + 1) = 2 :=
+    tendsto_nhds_unique h1 htend
+  rw [show (3 : ℝ) - 1 = 2 by norm_num] at h2
+  rw [hJ3, hK] at h2
+  have h2' : 3 * (1 + O 3) * exp (-eulerMascheroniConstant) = 2 := by
+    have h3 : 3 * (1 + O 3) = 3 + 3 * O 3 := by ring
+    rw [h3]
+    exact h2
+  have hA : 3 * (1 + O 3) = 2 * exp eulerMascheroniConstant := by
+    have hEγ : exp (-eulerMascheroniConstant) * exp eulerMascheroniConstant = 1 := by
+      rw [← exp_add]; simp
+    calc 3 * (1 + O 3)
+        = 3 * (1 + O 3) * (exp (-eulerMascheroniConstant) *
+            exp eulerMascheroniConstant) := by rw [hEγ, mul_one]
+      _ = (3 * (1 + O 3) * exp (-eulerMascheroniConstant)) *
+            exp eulerMascheroniConstant := by ring
+      _ = 2 * exp eulerMascheroniConstant := by rw [h2']
+  have hO3 : O 3 = 2 * exp eulerMascheroniConstant / 3 - 1 := by linarith
+  have hsum := (leaf8_summable.1 3 (by norm_num)).hasSum
+  rw [← hO 3] at hsum
+  rw [← hO3]
+  exact hsum
+
 /-- LEAF: Nathanson Theorem 9.4 as used by BJS page 6, display 14 at s = 2: the sum of
 f_n(2) over even n is 1, that is f(2) = 0, the continuity of f at 2 in display 8.
 Class HARD: a boundary value of the series 14, part of the analytic core with leaf8_F3. -/
@@ -955,6 +2151,33 @@ theorem leaf8_f2 :
   rw [show (1 : ℝ) = ∑' n : ℕ, (if Even n then bjsF306 n 2 else 0) from
     eSum_two_value_x8f.symm]
   exact (leaf8_summable.2 2 le_rfl).hasSum
+
+/-- Odd n ≥ 2 is at least 3. Helper. -/
+theorem three_le_of_odd_s8 (m : ℕ) (ho : Odd (m + 2)) : 3 ≤ m + 2 := by
+  rcases m with _ | m
+  · exact absurd ho (by decide)
+  · omega
+
+/-- Display 17 and 15: for 1 ≤ s ≤ 3 the odd terms are f_1(s) = (3 - s) / s plus
+3 / s times the odd terms at s = 3 with n ≥ 3. -/
+theorem odd_terms_le3_s8 (s : ℝ) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) (n : ℕ) :
+    (if Odd n then bjsF306 n s else 0) =
+      (if n = 1 then (3 - s) / s else 0) +
+        3 / s * (if Odd n ∧ 3 ≤ n then bjsF306 n 3 else 0) := by
+  have hs0 : 0 < s := by linarith
+  match n with
+  | 0 => simp
+  | 1 => simp [bjsF306, hs3]
+  | m + 2 =>
+    by_cases ho : Odd (m + 2)
+    · rw [if_pos ho, if_neg (show m + 2 ≠ 1 by omega),
+        if_pos (show Odd (m + 2) ∧ 3 ≤ m + 2 from ⟨ho, three_le_of_odd_s8 m ho⟩)]
+      simp only [bjsF306, if_pos (And.intro ho hs3), if_pos (And.intro ho (le_refl (3 : ℝ)))]
+      field_simp
+      ring
+    · rw [if_neg ho, if_neg (show m + 2 ≠ 1 by omega),
+        if_neg (show ¬(Odd (m + 2) ∧ 3 ≤ m + 2) from fun h => ho h.1)]
+      ring
 
 /-- BJS display 13 on [1, 3] from leaf8_F3 and display 17: the odd series sums to
 2 e ^ γ / s - 1. -/
@@ -980,6 +2203,140 @@ theorem hasSum_odd_le3_s8 (s : ℝ) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) :
   · field_simp
     ring
 
+/-- Assembly: from the sums O, E of the series 13 and 14 with the LEAF properties, the
+functions F = 2 e ^ γ / s on (0, 2], 1 + O on (2, ∞) and f = 0 on (0, 2], 1 - E on
+(2, ∞) solve the system 8. Proved here. -/
+theorem assembly_s8 (O E : ℝ → ℝ)
+    (hOs : ∀ s : ℝ, 1 ≤ s → HasSum (fun n : ℕ => if Odd n then bjsF306 n s else 0) (O s))
+    (hEs : ∀ s : ℝ, 2 ≤ s → HasSum (fun n : ℕ => if Even n then bjsF306 n s else 0) (E s))
+    (hO13 : ∀ s : ℝ, 1 ≤ s → s ≤ 3 → O s = 2 * exp eulerMascheroniConstant / s - 1)
+    (hE2 : E 2 = 1)
+    (hOc : ContinuousOn O (Set.Ici 1)) (hEc : ContinuousOn E (Set.Ici 2))
+    (hdE : ∀ s : ℝ, 2 < s → HasDerivAt (fun t => t * E t) (-O (s - 1)) s)
+    (hdO : ∀ s : ℝ, 3 < s → HasDerivAt (fun t => t * O t) (-E (s - 1)) s)
+    (hdO3 : HasDerivWithinAt (fun t => t * O t) (-E 2) (Set.Ici 3) 3) :
+    ∃ F' f' : ℝ → ℝ, LeanLab.ChenExplicit.IsLinearSieveFns F' f' ∧
+      (∀ s : ℝ, 1 ≤ s → HasSum (fun n : ℕ => if Odd n then bjsF306 n s else 0) (F' s - 1)) ∧
+      (∀ s : ℝ, 2 ≤ s → HasSum (fun n : ℕ => if Even n then bjsF306 n s else 0) (1 - f' s)) := by
+  set c := 2 * exp eulerMascheroniConstant with hc
+  set F' : ℝ → ℝ := fun s => if s ≤ 2 then c / s else 1 + O s with hF'
+  set f' : ℝ → ℝ := fun s => if s ≤ 2 then 0 else 1 - E s with hf'
+  have hF1 : ∀ t : ℝ, 1 ≤ t → F' t = 1 + O t := by
+    intro t ht
+    simp only [hF']
+    split_ifs with h
+    · rw [hO13 t ht (by linarith)]; ring
+    · rfl
+  have hF3 : ∀ t : ℝ, 0 < t → t ≤ 3 → F' t = c / t := by
+    intro t ht0 ht3
+    simp only [hF']
+    split_ifs with h
+    · rfl
+    · rw [hO13 t (by linarith) ht3]; ring
+  have hf2 : ∀ t : ℝ, 2 ≤ t → f' t = 1 - E t := by
+    intro t ht
+    simp only [hf']
+    split_ifs with h
+    · have : t = 2 := le_antisymm h ht
+      rw [this, hE2]; ring
+    · rfl
+  have hf0 : ∀ t : ℝ, t ≤ 2 → f' t = 0 := by
+    intro t ht; simp only [hf', if_pos ht]
+  refine ⟨F', f', ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro s hs hs2
+    exact ⟨by simp only [hF', if_pos hs2, hc], hf0 s hs2⟩
+  · intro x hx
+    have hx0 : (0 : ℝ) < x := hx
+    apply ContinuousAt.continuousWithinAt
+    by_cases hx3 : x < 3
+    · have hev : (fun t => c / t) =ᶠ[nhds x] F' := by
+        filter_upwards [Ioo_mem_nhds hx0 hx3] with t ht
+        exact (hF3 t ht.1 ht.2.le).symm
+      exact ((continuousAt_const.div continuousAt_id hx0.ne')).congr hev
+    · push_neg at hx3
+      have hev : (fun t => 1 + O t) =ᶠ[nhds x] F' := by
+        filter_upwards [Ioi_mem_nhds (show (1 : ℝ) < x by linarith)] with t ht
+        exact (hF1 t (le_of_lt ht)).symm
+      have hOx : ContinuousAt O x := hOc.continuousAt (Ici_mem_nhds (by linarith))
+      exact (continuousAt_const.add hOx).congr hev
+  · intro x hx
+    have hx0 : (0 : ℝ) < x := hx
+    apply ContinuousAt.continuousWithinAt
+    rcases lt_trichotomy x 2 with hx2 | hx2 | hx2
+    · have hev : (fun _ => (0 : ℝ)) =ᶠ[nhds x] f' := by
+        filter_upwards [Iio_mem_nhds hx2] with t ht
+        exact (hf0 t (le_of_lt ht)).symm
+      exact continuousAt_const.congr hev
+    · subst hx2
+      have h1 : ContinuousWithinAt f' (Set.Iic 2) 2 := by
+        have : ContinuousWithinAt (fun _ : ℝ => (0 : ℝ)) (Set.Iic (2 : ℝ)) 2 := continuousWithinAt_const
+        refine this.congr (fun t ht => hf0 t ht) (hf0 2 le_rfl)
+      have h2 : ContinuousWithinAt f' (Set.Ici 2) 2 := by
+        have : ContinuousWithinAt (fun t => 1 - E t) (Set.Ici 2) 2 :=
+          continuousWithinAt_const.sub (hEc 2 Set.self_mem_Ici)
+        refine this.congr (fun t ht => hf2 t ht) (hf2 2 le_rfl)
+      have := h1.union h2
+      rw [Set.Iic_union_Ici, continuousWithinAt_univ] at this
+      exact this
+    · have hev : (fun t => 1 - E t) =ᶠ[nhds x] f' := by
+        filter_upwards [Ioi_mem_nhds hx2] with t ht
+        exact (hf2 t (le_of_lt ht)).symm
+      have hEx : ContinuousAt E x := hEc.continuousAt (Ici_mem_nhds hx2)
+      exact (continuousAt_const.sub hEx).congr hev
+  · intro s hs
+    constructor
+    · -- (s F(s))' = f(s - 1)
+      rcases lt_trichotomy s 3 with hs3 | hs3 | hs3
+      · have hev : (fun _ : ℝ => c) =ᶠ[nhds s] (fun t => t * F' t) := by
+          filter_upwards [Ioo_mem_nhds (show (0 : ℝ) < s by linarith) hs3] with t ht
+          rw [hF3 t ht.1 ht.2.le]; field_simp [ht.1.ne']
+        rw [hf0 (s - 1) (by linarith)]
+        exact (hasDerivAt_const s c).congr_of_eventuallyEq hev.symm
+      · subst hs3
+        rw [show (3 : ℝ) - 1 = 2 by norm_num, hf0 2 le_rfl]
+        have h1 : HasDerivWithinAt (fun t => t * F' t) 0 (Set.Iic 3) 3 := by
+          have hc0 : HasDerivWithinAt (fun _ : ℝ => c) 0 (Set.Iic (3 : ℝ)) 3 := hasDerivWithinAt_const _ _ _
+          refine hc0.congr_of_eventuallyEq ?_ ?_
+          · filter_upwards [inter_mem_nhdsWithin (Set.Iic (3 : ℝ))
+              (Ioi_mem_nhds (show (0 : ℝ) < 3 by norm_num))] with t ht
+            rw [hF3 t ht.2 ht.1]; field_simp [(show (0 : ℝ) < t from ht.2).ne']
+          · rw [hF3 3 (by norm_num) le_rfl]; field_simp
+        have h2 : HasDerivWithinAt (fun t => t * F' t) 0 (Set.Ici 3) 3 := by
+          have hh := (hasDerivWithinAt_id (3 : ℝ) (Set.Ici 3)).add hdO3
+          rw [hE2] at hh
+          norm_num at hh
+          refine hh.congr_of_eventuallyEq ?_ ?_
+          · filter_upwards [self_mem_nhdsWithin] with t ht
+            have ht' : (3 : ℝ) ≤ t := ht
+            show t * F' t = id t + t * O t
+            rw [hF1 t (by linarith)]; simp only [id]; ring
+          · show (3 : ℝ) * F' 3 = id 3 + 3 * O 3
+            rw [hF1 3 (by norm_num)]; simp only [id]; ring
+        have := h1.union h2
+        rw [Set.Iic_union_Ici, hasDerivWithinAt_univ] at this
+        exact this
+      · have hev : (fun t => t + t * O t) =ᶠ[nhds s] (fun t => t * F' t) := by
+          filter_upwards [Ioi_mem_nhds (show (1 : ℝ) < s by linarith)] with t ht
+          rw [hF1 t ht.le]; ring
+        rw [hf2 (s - 1) (by linarith)]
+        have hh := (hasDerivAt_id s).add (hdO s hs3)
+        rw [show (1 : ℝ) + -E (s - 1) = 1 - E (s - 1) by ring] at hh
+        exact hh.congr_of_eventuallyEq hev.symm
+    · -- (s f(s))' = F(s - 1)
+      have hev : (fun t => t - t * E t) =ᶠ[nhds s] (fun t => t * f' t) := by
+        filter_upwards [Ioi_mem_nhds hs] with t ht
+        rw [hf2 t ht.le]; ring
+      rw [hF1 (s - 1) (by linarith)]
+      have hh := (hasDerivAt_id s).sub (hdE s hs)
+      rw [show (1 : ℝ) - -O (s - 1) = 1 + O (s - 1) by ring] at hh
+      exact hh.congr_of_eventuallyEq hev.symm
+  · intro s hs
+    rw [hF1 s hs, add_sub_cancel_left]
+    exact hOs s hs
+  · intro s hs
+    rw [hf2 s hs, sub_sub_cancel]
+    exact hEs s hs
+
 /-- Twin of leaf306_series_solve8, Nathanson Theorem 9.4 existence half, BJS page 6,
 displays 8, 13 and 14, proved from the LEAF lemmas above by assembly_s8. -/
 theorem leaf306_series_solve8_twin :
@@ -997,8 +2354,3 @@ theorem leaf306_series_solve8_twin :
 end LeanLab.Cai2002
 
 #print axioms LeanLab.Cai2002.leaf306_series_solve8_twin
-
-#print axioms LeanLab.Cai2002.leaf8_summable
-#print axioms LeanLab.Cai2002.leaf8_continuous
-#print axioms LeanLab.Cai2002.leaf8_deriv_even
-#print axioms LeanLab.Cai2002.leaf8_deriv_odd
