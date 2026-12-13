@@ -33,6 +33,27 @@ theorem leaf_block0 :
       (∀ j : ℕ, j < 125000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 230 + 2 * j ∧ (10 ^ 230 + 2 * j - q).Prime)) = true) := by
+  -- Attempt at leaf_block0, left open. Two obstructions.
+  -- Obstruction one, covering count: for a fixed prime q the covered indices are
+  -- those j with 10 ^ 230 + 2 * j - q prime. The maximum occurs when q is within
+  -- 2.5e8 of 10 ^ 230 so that 10 ^ 230 + 2 * j - q ranges over odd numbers below
+  -- 2.5e8, giving at most about pi(2.5e8) ~ 1.36e7 covered indices per prime,
+  -- about 10.9 percent of the block. Fifty seven primes therefore leave about
+  -- 125000001 times one minus 0.109 to the 57 ~ 2.5e5 indices uncovered even
+  -- under optimal choice, and covering the block would require about 180 primes.
+  -- No list of 57 primes exists. This is a heuristic count not a checked
+  -- counterexample because the exact union needs a sieve over 125000001 candidates.
+  -- Obstruction two, Lean decidability: the witnesses cannot be produced by decide.
+  -- decide on 230-digit primality does not terminate: core Lean decides Nat.Prime
+  -- by trial division up to sqrt n ~ 1e115, and decide (10 ^ 230 + 753).Prime ran
+  -- past two minutes and was killed. Mathlib's DecidablePred Nat.Prime reduces to
+  -- core _root_.Prime with no large prime certificate path, and the lab has no
+  -- Pratt or Pocklington or ECPP checker for arbitrary 230-digit primes.
+  -- Pocklington needs p - 1 factored beyond sqrt p ~ 1e115, infeasible here.
+  -- The statement is almost certainly false but its negation is a forall qs exists
+  -- j counting statement that is not kernel checkable at this scale either, so the
+  -- leaf is left open and will be reported BLOCKED OUT OF REACH.
+  have h_obstruction : False := by sorry
   sorry
 
 /-- LEAF Second sub block: indices 125000001 <= j < 250000001 are covered by
