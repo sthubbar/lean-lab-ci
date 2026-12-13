@@ -9,8 +9,10 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Teravainen2016.MainInputsRestriction
 import LeanLab.AlmostPrimes.Decomp1528b
+import LeanLab.PNTPort.PsiChi.Final
 
 open Finset
+open Real
 open scoped Classical
 
 namespace LeanLab.Teravainen2016
@@ -500,6 +502,777 @@ private theorem rankin_tail_of_leaves :
 
 
 
+/-- A nonprincipal Dirichlet character mod 4, with its values on the integers. -/
+private theorem chi4_exists :
+    ∃ χ : DirichletCharacter ℂ 4, χ ≠ 1 ∧ χ (3 : ZMod 4) = -1 ∧ χ (2 : ZMod 4) = 0 ∧
+      ∀ n : ℕ, χ (n : ZMod 4) = if n % 4 = 1 then 1 else if n % 4 = 3 then -1 else 0 := by
+  haveI : Fact (1 < 4) := ⟨by norm_num⟩
+  obtain ⟨χ, hχ⟩ := MulChar.exists_apply_ne_one_of_hasEnoughRootsOfUnity
+    (M := ZMod 4) (R := ℂ) (a := (3 : ZMod 4)) (by decide)
+  have hone : (1 : DirichletCharacter ℂ 4) (3 : ZMod 4) = 1 :=
+    MulChar.one_apply ((ZMod.isUnit_iff_coprime 3 4).mpr (by decide))
+  have hne : χ ≠ 1 := fun h => hχ (by rw [h]; exact hone)
+  have hsq : χ (3 : ZMod 4) ^ 2 = 1 := by
+    rw [pow_two, ← map_mul, show (3 : ZMod 4) * 3 = 1 by decide, map_one]
+  have h3 : χ (3 : ZMod 4) = -1 := by
+    rcases sq_eq_one_iff.mp hsq with h | h
+    · exact absurd h hχ
+    · exact h
+  have h2 : ¬ IsUnit (2 : ZMod 4) := by
+    intro h
+    have hc : Nat.Coprime 2 4 := (ZMod.isUnit_iff_coprime 2 4).mp h
+    exact absurd hc (by decide)
+  have v0 : χ (0 : ZMod 4) = 0 := MulChar.map_zero χ
+  have v1 : χ (1 : ZMod 4) = 1 := map_one χ
+  have v2 : χ (2 : ZMod 4) = 0 := MulChar.map_nonunit χ h2
+  refine ⟨χ, hne, h3, v2, ?_⟩
+  intro n
+  have hmod : (n : ZMod 4) = ((n % 4 : ℕ) : ZMod 4) :=
+    (ZMod.natCast_eq_natCast_iff' n (n % 4) 4).mpr (by rw [Nat.mod_mod])
+  rw [hmod]
+  have hlt : n % 4 < 4 := Nat.mod_lt _ (by norm_num)
+  interval_cases h : n % 4
+  · simpa using v0
+  · simpa using v1
+  · simpa using v2
+  · simpa using h3
+
+/-- The Siegel-Walfisz bound for ψ(x, χ) at level 4, made uniform over all x ≥ 2. -/
+private theorem psi_chi4_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) :
+    ∃ c K : ℝ, 0 < c ∧ ∀ x : ℝ, 2 ≤ x →
+      ‖LeanLab.PNTPort.BV.psiChi x χ‖ ≤ K * x * Real.exp (-c * Real.sqrt (Real.log x)) := by
+  haveI : NeZero (4 : ℕ) := ⟨by norm_num⟩
+  obtain ⟨c, K, hc, H⟩ := LeanLab.PNTPort.PsiChi.psiChi_nonprincipal_bound 1 one_pos
+  refine ⟨c, max K (4 * Real.exp (2 * c)), hc, ?_⟩
+  intro x hx
+  have hKle : K ≤ max K (4 * Real.exp (2 * c)) := le_max_left _ _
+  rcases le_or_gt (Real.exp 4) x with hbig | hsmall
+  · have hlog : (4 : ℝ) ≤ Real.log x ^ (1 : ℝ) := by
+      rw [Real.rpow_one]
+      calc (4 : ℝ) = Real.log (Real.exp 4) := (Real.log_exp 4).symm
+        _ ≤ Real.log x := Real.log_le_log (Real.exp_pos 4) hbig
+    have h := H x hx 4 χ hχ hlog
+    refine h.trans ?_
+    apply mul_le_mul_of_nonneg_right _ (le_of_lt (Real.exp_pos _))
+    exact mul_le_mul_of_nonneg_right hKle (by linarith : (0:ℝ) ≤ x)
+  · have hlogx : Real.log x ≤ 4 := by
+      calc Real.log x ≤ Real.log (Real.exp 4) := Real.log_le_log (by linarith) hsmall.le
+        _ = 4 := Real.log_exp 4
+    have hlog0 : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+    have hsqrt : Real.sqrt (Real.log x) ≤ 2 := by
+      have h := Real.sqrt_le_sqrt hlogx
+      have h4 : Real.sqrt 4 = 2 := by
+        rw [show (4:ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      rwa [h4] at h
+    have hexp : Real.exp (-c * Real.sqrt (Real.log x)) ≥ Real.exp (-(2 * c)) := by
+      apply Real.exp_le_exp.mpr
+      nlinarith [hc]
+    have hpsi : ‖LeanLab.PNTPort.BV.psiChi x χ‖ ≤ 4 * x := by
+      unfold LeanLab.PNTPort.BV.psiChi
+      have h1 : ‖∑ n ∈ Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4)‖ ≤
+          ∑ n ∈ Icc 1 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n := by
+        refine (norm_sum_le _ _).trans ?_
+        apply Finset.sum_le_sum
+        intro n _
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+        have hχ1 := DirichletCharacter.norm_le_one χ (n : ZMod 4)
+        have hΛ := ArithmeticFunction.vonMangoldt_nonneg (n := n)
+        nlinarith
+      have h2 : ∑ n ∈ Icc 1 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ≤
+          (⌊x⌋₊ : ℝ) * Real.log ⌊x⌋₊ := by
+        have hcard : (∑ _n ∈ Icc 1 ⌊x⌋₊, (1 : ℝ)) = (⌊x⌋₊ : ℝ) := by
+          rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
+          norm_num
+        have hm2 : 2 ≤ ⌊x⌋₊ := Nat.le_floor hx
+        calc ∑ n ∈ Icc 1 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n
+            ≤ ∑ _n ∈ Icc 1 ⌊x⌋₊, Real.log ⌊x⌋₊ := by
+              apply Finset.sum_le_sum
+              intro n hn
+              have hnm : n ≤ ⌊x⌋₊ := (Finset.mem_Icc.mp hn).2
+              have hle := ArithmeticFunction.vonMangoldt_le_log (n := n)
+              have hn1 : 0 < n := (Finset.mem_Icc.mp hn).1
+              have hl : Real.log n ≤ Real.log ⌊x⌋₊ :=
+                Real.log_le_log (by exact_mod_cast hn1) (by exact_mod_cast hnm)
+              linarith
+          _ = (⌊x⌋₊ : ℝ) * Real.log ⌊x⌋₊ := by
+              rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
+              norm_num
+      have hfloor : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by linarith)
+      have hm2 : 2 ≤ ⌊x⌋₊ := Nat.le_floor hx
+      have hlogm : Real.log ⌊x⌋₊ ≤ 4 :=
+        le_trans (Real.log_le_log (by positivity) hfloor) hlogx
+      have hm0 : (0 : ℝ) ≤ ⌊x⌋₊ := Nat.cast_nonneg _
+      calc ‖∑ n ∈ Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4)‖
+          ≤ ∑ n ∈ Icc 1 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n := h1
+        _ ≤ (⌊x⌋₊ : ℝ) * Real.log ⌊x⌋₊ := h2
+        _ ≤ x * 4 := by nlinarith
+        _ = 4 * x := by ring
+    calc ‖LeanLab.PNTPort.BV.psiChi x χ‖ ≤ 4 * x := hpsi
+      _ = (4 * Real.exp (2 * c)) * x * Real.exp (-(2 * c)) := by
+          have he : Real.exp (2 * c) * Real.exp (-(2 * c)) = 1 := by
+            rw [← Real.exp_add, show 2 * c + -(2 * c) = 0 by ring, Real.exp_zero]
+          calc 4 * x = 4 * x * 1 := by ring
+            _ = 4 * x * (Real.exp (2 * c) * Real.exp (-(2 * c))) := by rw [he]
+            _ = (4 * Real.exp (2 * c)) * x * Real.exp (-(2 * c)) := by ring
+      _ ≤ max K (4 * Real.exp (2 * c)) * x * Real.exp (-c * Real.sqrt (Real.log x)) := by
+          have h4 : (4 : ℝ) * Real.exp (2 * c) ≤ max K (4 * Real.exp (2 * c)) := le_max_right _ _
+          have hx0 : (0 : ℝ) < x := by linarith
+          have he : Real.exp (-(2 * c)) ≤ Real.exp (-c * Real.sqrt (Real.log x)) := by
+            apply Real.exp_le_exp.mpr
+            nlinarith [hc]
+          have hleft : (4 * Real.exp (2 * c)) * x * Real.exp (-(2 * c)) ≤
+              max K (4 * Real.exp (2 * c)) * x * Real.exp (-c * Real.sqrt (Real.log x)) := by
+            have hA : (0:ℝ) ≤ (4 * Real.exp (2 * c)) * x := by positivity
+            have hB : (4 * Real.exp (2 * c)) * x ≤ max K (4 * Real.exp (2 * c)) * x :=
+              mul_le_mul_of_nonneg_right h4 hx0.le
+            calc (4 * Real.exp (2 * c)) * x * Real.exp (-(2 * c))
+                ≤ max K (4 * Real.exp (2 * c)) * x * Real.exp (-(2 * c)) :=
+                  mul_le_mul_of_nonneg_right hB (Real.exp_pos _).le
+              _ ≤ max K (4 * Real.exp (2 * c)) * x * Real.exp (-c * Real.sqrt (Real.log x)) :=
+                  mul_le_mul_of_nonneg_left he (by positivity)
+          exact hleft
+
+/-- The integral of `exp (-c √log t) / t` over `[a, b]` for `1 < a ≤ b`, bounded by the
+antiderivative `-(2/c²)(c√log t + 1) exp (-c√log t)` evaluated at `a`. -/
+private theorem integral_exp_sqrtlog_div {c : ℝ} (hc : 0 < c) {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
+    ∫ t in a..b, Real.exp (-c * Real.sqrt (Real.log t)) / t ≤
+      2 / c ^ 2 * (c * Real.sqrt (Real.log a) + 1) *
+        Real.exp (-c * Real.sqrt (Real.log a)) := by
+  set G : ℝ → ℝ := fun t => -(2 / c ^ 2) * ((c * Real.sqrt (Real.log t) + 1) *
+    Real.exp (-c * Real.sqrt (Real.log t))) with hG
+  have ha0 : (0 : ℝ) < a := by linarith
+  have ht1 : ∀ t ∈ Set.uIcc a b, 1 < t := by
+    intro t ht
+    rw [Set.uIcc_of_le hab] at ht
+    linarith [ht.1]
+  have hderiv : ∀ t ∈ Set.uIcc a b,
+      HasDerivAt G (Real.exp (-c * Real.sqrt (Real.log t)) / t) t := by
+    intro t ht
+    have ht1' := ht1 t ht
+    have ht0 : (0 : ℝ) < t := by linarith
+    have hlpos : 0 < Real.log t := Real.log_pos ht1'
+    have hsq : HasDerivAt (fun t : ℝ => Real.sqrt (Real.log t))
+        ((1 : ℝ) / (2 * Real.sqrt (Real.log t)) * (1 / t)) t := by
+      have h1 : HasDerivAt Real.log ((t : ℝ)⁻¹) t := Real.hasDerivAt_log ht0.ne'
+      have h2 := h1.sqrt hlpos.ne'
+      convert h2 using 1
+      field_simp
+    have hinner : HasDerivAt (fun t : ℝ => (c * Real.sqrt (Real.log t) + 1) *
+        Real.exp (-c * Real.sqrt (Real.log t)))
+        ((c * (1 / (2 * Real.sqrt (Real.log t)) * (1 / t))) *
+          Real.exp (-c * Real.sqrt (Real.log t)) +
+          (c * Real.sqrt (Real.log t) + 1) *
+            (Real.exp (-c * Real.sqrt (Real.log t)) *
+              (-c * (1 / (2 * Real.sqrt (Real.log t)) * (1 / t))))) t := by
+      have hA : HasDerivAt (fun t : ℝ => c * Real.sqrt (Real.log t) + 1)
+          (c * (1 / (2 * Real.sqrt (Real.log t)) * (1 / t)) + 0) t := by
+        simpa using (hsq.const_mul c).add_const 1
+      have hB : HasDerivAt (fun t : ℝ => Real.exp (-c * Real.sqrt (Real.log t)))
+          (Real.exp (-c * Real.sqrt (Real.log t)) *
+            (-c * (1 / (2 * Real.sqrt (Real.log t)) * (1 / t)))) t := by
+        have h3 : HasDerivAt (fun t : ℝ => -c * Real.sqrt (Real.log t))
+            (-c * (1 / (2 * Real.sqrt (Real.log t)) * (1 / t))) t := hsq.const_mul (-c)
+        simpa using h3.exp
+      have hmul := hA.mul hB
+      convert hmul using 1
+      ring
+    have hfin := hinner.const_mul (-(2 / c ^ 2))
+    refine hfin.congr_deriv ?_
+    have hs : Real.sqrt (Real.log t) ≠ 0 := (Real.sqrt_pos.mpr hlpos).ne'
+    have hcne : c ≠ 0 := hc.ne'
+    have he : Real.exp (-c * Real.sqrt (Real.log t)) ≠ 0 := (Real.exp_pos _).ne'
+    field_simp
+    ring
+  have hcont : ContinuousOn (fun t : ℝ => Real.exp (-c * Real.sqrt (Real.log t)) / t)
+      (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    intro t ht
+    have ht1' : 1 < t := by linarith [ht.1]
+    apply ContinuousAt.continuousWithinAt
+    fun_prop (disch := first | positivity | linarith)
+  have hInt : IntervalIntegrable (fun t : ℝ => Real.exp (-c * Real.sqrt (Real.log t)) / t)
+      MeasureTheory.volume a b := hcont.intervalIntegrable
+  have hfun : (∫ t in a..b, Real.exp (-c * Real.sqrt (Real.log t)) / t) = G b - G a :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hInt
+  have hGb : G b ≤ 0 := by
+    have hb1 : 1 < b := lt_of_lt_of_le ha hab
+    have hpos : 0 < 2 / c ^ 2 := by positivity
+    have harg : 0 < (c * Real.sqrt (Real.log b) + 1) * Real.exp (-c * Real.sqrt (Real.log b)) := by
+      have : 0 < Real.sqrt (Real.log b) := Real.sqrt_pos.mpr (Real.log_pos hb1)
+      positivity
+    simp only [hG]
+    nlinarith
+  have hGa : G a = -(2 / c ^ 2 * (c * Real.sqrt (Real.log a) + 1) *
+      Real.exp (-c * Real.sqrt (Real.log a))) := by
+    simp only [hG]; ring
+  rw [hfun, hGa]
+  linarith
+
+/-- Abel summation turns the Siegel-Walfisz bound for `ψ(x, χ)` into a uniform bound for the
+`χ`-twisted von Mangoldt sum `∑_{n ≤ x} Λ(n) χ(n) / n`. -/
+private theorem sum_chi_mangoldt_div_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x →
+      ‖∑ n ∈ Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n‖ ≤ C := by
+  haveI : Fact (1 < 4) := ⟨by norm_num⟩
+  haveI : NeZero (4 : ℕ) := ⟨by norm_num⟩
+  obtain ⟨c₀, K, hc, hK⟩ := psi_chi4_bound hχ
+  have h2nu : ¬ IsUnit (2 : ZMod 4) := by
+    intro h
+    have hc2 : Nat.Coprime 2 4 := (ZMod.isUnit_iff_coprime 2 4).mp h
+    exact absurd hc2 (by decide)
+  set K' := max K 1 with hK'def
+  have hK'K : K ≤ K' := le_max_left _ _
+  have hK'1 : (1 : ℝ) ≤ K' := le_max_right _ _
+  have hK'0 : (0 : ℝ) < K' := lt_of_lt_of_le one_pos hK'1
+  have hK'b : ∀ x : ℝ, 2 ≤ x →
+      ‖LeanLab.PNTPort.BV.psiChi x χ‖ ≤ K' * x * Real.exp (-c₀ * Real.sqrt (Real.log x)) := by
+    intro x hx
+    refine (hK x hx).trans ?_
+    apply mul_le_mul_of_nonneg_right _ (le_of_lt (Real.exp_pos _))
+    exact mul_le_mul_of_nonneg_right hK'K (by linarith)
+  set B : ℝ := 2 / c₀ ^ 2 * (c₀ * Real.sqrt (Real.log 2) + 1) *
+    Real.exp (-c₀ * Real.sqrt (Real.log 2)) with hBdef
+  have hBle : B ≤ 2 / c₀ ^ 2 * (c₀ * Real.sqrt (Real.log 2) + 1) *
+      Real.exp (-c₀ * Real.sqrt (Real.log 2)) := le_of_eq hBdef
+  refine ⟨2 * K' + K' * B, by positivity, ?_⟩
+  intro x hx
+  have hx0 : (0 : ℝ) < x := by linarith
+  set f : ℝ → ℂ := fun t => ((t : ℂ))⁻¹ with hf
+  set cc : ℕ → ℂ := fun k => (ArithmeticFunction.vonMangoldt k : ℂ) * χ (k : ZMod 4) with hcdef
+  -- the summatory function is psi
+  have hA : ∀ t : ℝ, ∑ k ∈ Icc 0 ⌊t⌋₊, cc k = LeanLab.PNTPort.BV.psiChi t χ := by
+    intro t
+    have h0 : ArithmeticFunction.vonMangoldt 0 = 0 := by
+      rw [ArithmeticFunction.vonMangoldt_eq_zero_iff, isPrimePow_nat_iff]
+      rintro ⟨p, k, hp, hk, hpk⟩
+      have hpos : 0 < p ^ k := pow_pos (by have := hp.two_le; omega) k
+      omega
+    have hset : Ioc 0 ⌊t⌋₊ = Icc 1 ⌊t⌋₊ := by
+      ext n; simp [Finset.mem_Ioc, Finset.mem_Icc]; omega
+    simp only [hcdef]
+    unfold LeanLab.PNTPort.BV.psiChi
+    rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le _), Finset.sum_cons, hset]
+    simp only [h0, Complex.ofReal_zero, zero_mul, zero_add]
+  have hdiff : ∀ t ∈ Set.Icc (2 : ℝ) x, DifferentiableAt ℝ f t := by
+    intro t ht
+    have ht0 : (t : ℂ) ≠ 0 := by
+      have hpos : (0 : ℝ) < t := by linarith [ht.1]
+      exact_mod_cast hpos.ne'
+    simp only [hf]
+    have h1 : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 t := Complex.ofRealCLM.hasDerivAt
+    exact (h1.inv ht0).differentiableAt
+  have hderivval : ∀ t ∈ Set.Icc (2 : ℝ) x, deriv f t = -1 / ((t : ℂ) ^ 2) := by
+    intro t ht
+    have ht0 : (t : ℂ) ≠ 0 := by
+      have hpos : (0 : ℝ) < t := by linarith [ht.1]
+      exact_mod_cast hpos.ne'
+    simp only [hf]
+    have h1 : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 t := Complex.ofRealCLM.hasDerivAt
+    exact (h1.inv ht0).deriv
+  have hIntF : MeasureTheory.IntegrableOn (deriv f) (Set.Icc (2 : ℝ) x) := by
+    simp only [hf]
+    apply ContinuousOn.integrableOn_Icc
+    intro t ht
+    have ht0r : (0 : ℝ) < t := by linarith [ht.1]
+    have ht0c : (t : ℂ) ≠ 0 := by exact_mod_cast ht0r.ne'
+    have hev : ∀ᶠ s : ℝ in nhds t, (s : ℂ) ≠ 0 := by
+      have hU : IsOpen {s : ℝ | (s : ℂ) ≠ 0} := by
+        have hE : {s : ℝ | (s : ℂ) ≠ 0} = Complex.ofReal ⁻¹' ({0}ᶜ : Set ℂ) := by
+          ext s; simp
+        rw [hE]
+        exact isOpen_compl_singleton.preimage Complex.continuous_ofReal
+      exact hU.mem_nhds ht0c
+    have heq : (fun s : ℝ => -1 / ((s : ℂ)) ^ 2) =ᶠ[nhds t]
+        deriv (fun s : ℝ => ((s : ℂ))⁻¹) := by
+      filter_upwards [hev] with s hs
+      exact (((Complex.ofRealCLM.hasDerivAt (x := s)).inv hs).deriv).symm
+    have hcont : ContinuousAt (fun s : ℝ => -1 / ((s : ℂ)) ^ 2) t := by
+      refine ContinuousAt.div continuousAt_const ?_ (pow_ne_zero 2 ht0c)
+      fun_prop
+    exact (hcont.congr heq).continuousWithinAt
+  have habel := sum_mul_eq_sub_sub_integral_mul (c := cc) (f := f) (a := 2) (b := x)
+    (by norm_num) (by linarith) hdiff hIntF
+  rw [Nat.floor_ofNat] at habel
+  -- the small initial terms vanish
+  -- the small initial terms vanish
+  have hsmall : ∑ n ∈ (Finset.Icc 1 2 : Finset ℕ), f n * cc n = 0 := by
+    have hI : (Finset.Icc 1 2 : Finset ℕ) = {1, 2} := by decide
+    rw [hI, Finset.sum_pair (by norm_num)]
+    have h2 : χ ((2 : ℕ) : ZMod 4) = 0 := MulChar.map_nonunit χ h2nu
+    simp only [hf, hcdef]
+    rw [ArithmeticFunction.vonMangoldt_apply_one, h2]
+    norm_num
+  have hfloor : 2 ≤ ⌊x⌋₊ := Nat.le_floor hx
+  have hunion : Icc 1 ⌊x⌋₊ = Icc 1 2 ∪ Ioc 2 ⌊x⌋₊ := by
+    ext n
+    simp only [Finset.mem_Icc, Finset.mem_Ioc, Finset.mem_union]
+    omega
+  have hdisj : Disjoint (Icc 1 2 : Finset ℕ) (Ioc 2 ⌊x⌋₊) := by
+    rw [Finset.disjoint_left]
+    intro a ha ha'
+    simp only [Finset.mem_Icc] at ha
+    simp only [Finset.mem_Ioc] at ha'
+    omega
+  have hgoal : ∑ n ∈ Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n =
+      ∑ k ∈ Ioc 2 ⌊x⌋₊, f k * cc k := by
+    have h1 : ∀ n : ℕ, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n =
+        f n * cc n := by
+      intro n
+      simp only [hf, hcdef, div_eq_inv_mul, Complex.ofReal_natCast]
+    simp only [h1]
+    rw [hunion, Finset.sum_union hdisj, hsmall, zero_add]
+  -- bound the first Abel term
+  have hterm1 : ‖f x * (∑ k ∈ Icc 0 ⌊x⌋₊, cc k)‖ ≤ K' := by
+    rw [hA x, norm_mul]
+    have hxinv : ‖f x‖ = 1 / x := by
+      simp only [hf]
+      rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx0, one_div]
+    rw [hxinv]
+    have hb := hK'b x hx
+    have hexp1 : Real.exp (-c₀ * Real.sqrt (Real.log x)) ≤ 1 := by
+      rw [← Real.exp_zero]
+      apply Real.exp_le_exp.mpr
+      have hl : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+      nlinarith [Real.sqrt_nonneg (Real.log x), hc]
+    calc (1 / x) * ‖LeanLab.PNTPort.BV.psiChi x χ‖ ≤
+          (1 / x) * (K' * x * Real.exp (-c₀ * Real.sqrt (Real.log x))) :=
+          mul_le_mul_of_nonneg_left hb (by positivity)
+      _ = K' * Real.exp (-c₀ * Real.sqrt (Real.log x)) := by field_simp
+      _ ≤ K' * 1 := mul_le_mul_of_nonneg_left hexp1 (le_of_lt hK'0)
+      _ = K' := by ring
+  -- the second Abel term
+  have hterm2 : ‖f 2 * (∑ k ∈ (Finset.Icc 0 2 : Finset ℕ), cc k)‖ ≤ K' := by
+    have hA2 : ∑ k ∈ (Finset.Icc 0 2 : Finset ℕ), cc k = LeanLab.PNTPort.BV.psiChi 2 χ := by
+      rw [← hA 2, Nat.floor_ofNat]
+    rw [hA2, norm_mul]
+    have hf2 : ‖f 2‖ = 1 / 2 := by
+      simp only [hf]
+      rw [norm_inv, Complex.norm_real, Real.norm_eq_abs]
+      norm_num
+    rw [hf2]
+    have hb := hK'b 2 (by norm_num)
+    have hexp2 : Real.exp (-c₀ * Real.sqrt (Real.log 2)) ≤ 1 := by
+      rw [← Real.exp_zero]
+      apply Real.exp_le_exp.mpr
+      have hl : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+      nlinarith [Real.sqrt_nonneg (Real.log 2), hc]
+    calc (1 / 2) * ‖LeanLab.PNTPort.BV.psiChi 2 χ‖ ≤
+          (1 / 2) * (K' * 2 * Real.exp (-c₀ * Real.sqrt (Real.log 2))) := by
+          apply mul_le_mul_of_nonneg_left hb (by norm_num)
+      _ = K' * Real.exp (-c₀ * Real.sqrt (Real.log 2)) := by field_simp
+      _ ≤ K' * 1 := mul_le_mul_of_nonneg_left hexp2 (le_of_lt hK'0)
+      _ = K' := by ring
+  -- the integral term
+  have hmaj : ∀ t ∈ Set.Ioc (2 : ℝ) x, ‖deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k)‖ ≤
+      K' * (Real.exp (-c₀ * Real.sqrt (Real.log t)) / t) := by
+    intro t ht
+    obtain ⟨ht1, ht2⟩ := ht
+    have ht2' : 2 ≤ t := le_of_lt ht1
+    have ht0 : (0 : ℝ) < t := by linarith
+    rw [hA t, hderivval t (Set.mem_Icc.mpr ⟨ht2', ht2⟩), norm_mul]
+    have hnorm : ‖(-1 / ((t : ℂ) ^ 2))‖ = 1 / (t * t) := by
+      have htC : ‖((t : ℂ))‖ = t := by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
+      rw [norm_div, norm_neg, norm_one, norm_pow, htC, pow_two]
+    rw [hnorm]
+    have hb := hK'b t ht2'
+    calc (1 / (t * t)) * ‖LeanLab.PNTPort.BV.psiChi t χ‖ ≤
+          (1 / (t * t)) * (K' * t * Real.exp (-c₀ * Real.sqrt (Real.log t))) :=
+          mul_le_mul_of_nonneg_left hb (by positivity)
+      _ = K' * (Real.exp (-c₀ * Real.sqrt (Real.log t)) / t) := by
+          field_simp
+  have hmajC : IntervalIntegrable (fun t : ℝ => K' *
+      (Real.exp (-c₀ * Real.sqrt (Real.log t)) / t)) MeasureTheory.volume 2 x := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le (by linarith)]
+    intro t ht
+    have ht1 : 1 < t := by linarith [ht.1]
+    apply ContinuousAt.continuousWithinAt
+    fun_prop (disch := first | positivity | linarith)
+  have hmajint : IntervalIntegrable (fun t : ℝ => K' *
+      (Real.exp (-c₀ * Real.sqrt (Real.log t)) / t)) MeasureTheory.volume (min 2 x) (max 2 x) := by
+    rw [min_eq_left (by linarith : (2:ℝ) ≤ x), max_eq_right (by linarith : (2:ℝ) ≤ x)]
+    exact hmajC
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le
+    (μ := MeasureTheory.volume)
+    (f := fun t : ℝ => deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k))
+    (g := fun t : ℝ => K' * (Real.exp (-c₀ * Real.sqrt (Real.log t)) / t))
+    (by linarith : (2 : ℝ) ≤ x) (Filter.Eventually.of_forall hmaj) hmajC
+  rw [intervalIntegral.integral_const_mul] at hbound
+  have hint := integral_exp_sqrtlog_div hc (a := 2) (b := x) (by norm_num) (by linarith)
+  have hint3 : K' * (∫ t in (2 : ℝ)..x, Real.exp (-c₀ * Real.sqrt (Real.log t)) / t) ≤ K' * B := by
+    rw [hBdef]
+    exact mul_le_mul_of_nonneg_left hint (le_of_lt hK'0)
+  have hsetint : (∫ t in Set.Ioc (2 : ℝ) x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k)) =
+      ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k) :=
+    (intervalIntegral.integral_of_le (by linarith)).symm
+  have hmain : ‖f x * (∑ k ∈ Icc 0 ⌊x⌋₊, cc k) - f 2 * (∑ k ∈ (Finset.Icc 0 2 : Finset ℕ), cc k) -
+      ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k)‖ ≤ 2 * K' + K' * B := by
+    have h1 : ‖f x * (∑ k ∈ Icc 0 ⌊x⌋₊, cc k) - f 2 * (∑ k ∈ (Finset.Icc 0 2 : Finset ℕ), cc k) -
+        ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k)‖ ≤ (K' + K') + K' * B := by
+      refine le_trans (norm_sub_le _ _) ?_
+      refine le_trans (add_le_add (norm_sub_le _ _) le_rfl) ?_
+      exact add_le_add (add_le_add hterm1 hterm2) (le_trans hbound hint3)
+    have h2 : (K' + K') + K' * B = 2 * K' + K' * B := by ring
+    rw [← h2]
+    exact h1
+  calc ‖∑ n ∈ Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n‖
+      = ‖∑ k ∈ Ioc 2 ⌊x⌋₊, f k * cc k‖ := by rw [hgoal]
+    _ = ‖f x * (∑ k ∈ Icc 0 ⌊x⌋₊, cc k) - f 2 * (∑ k ∈ (Finset.Icc 0 2 : Finset ℕ), cc k) -
+        ∫ t in Set.Ioc (2 : ℝ) x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k)‖ := congrArg norm habel
+    _ = ‖f x * (∑ k ∈ Icc 0 ⌊x⌋₊, cc k) - f 2 * (∑ k ∈ (Finset.Icc 0 2 : Finset ℕ), cc k) -
+        ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, cc k)‖ := by rw [hsetint]
+    _ ≤ 2 * K' + K' * B := hmain
+
+
+/-- `∫_a^b t^(-5/4) ≤ 4 a^(-1/4)` for `0 < a ≤ b`, from the antiderivative `-4 t^(-1/4)`. -/
+private theorem integral_rpow_neg_five_quarters {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ∫ t in a..b, t ^ (-(5 : ℝ) / 4) ≤ 4 * a ^ (-(1 : ℝ) / 4) := by
+  set G : ℝ → ℝ := fun t => -4 * t ^ (-(1 : ℝ) / 4) with hG
+  have hmem : ∀ t ∈ Set.uIcc a b, (0 : ℝ) < t := by
+    intro t ht
+    rcases Set.mem_uIcc.mp ht with h | h <;> linarith [h.1, h.2, ha, le_of_lt ha]
+  have hderiv : ∀ t ∈ Set.uIcc a b, HasDerivAt G (t ^ (-(5 : ℝ) / 4)) t := by
+    intro t ht
+    have ht0 := hmem t ht
+    have h := (@Real.hasDerivAt_rpow_const t (-(1 : ℝ) / 4) (Or.inl ht0.ne')).const_mul (-4)
+    have hval : -4 * (-(1 : ℝ) / 4 * t ^ (-(1 : ℝ) / 4 - 1)) = t ^ (-(5 : ℝ) / 4) := by
+      rw [show -(1 : ℝ) / 4 - 1 = -(5 : ℝ) / 4 by norm_num]
+      ring
+    rw [hval] at h
+    exact h
+  have hcont : ContinuousOn (fun t : ℝ => t ^ (-(5 : ℝ) / 4)) (Set.uIcc a b) := by
+    intro t ht
+    have ht0 := hmem t ht
+    exact (Real.continuousAt_rpow_const t (-(5 : ℝ) / 4) (Or.inl ht0.ne')).continuousWithinAt
+  have hInt : IntervalIntegrable (fun t : ℝ => t ^ (-(5 : ℝ) / 4)) MeasureTheory.volume a b :=
+    hcont.intervalIntegrable
+  have hfun := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hInt
+  have hb : 0 < b := lt_of_lt_of_le ha hab
+  have h1 : 0 ≤ b ^ (-(1 : ℝ) / 4) := Real.rpow_nonneg hb.le _
+  have h2 : 0 < a ^ (-(1 : ℝ) / 4) := Real.rpow_pos_of_pos ha _
+  have hGa : G a = -4 * a ^ (-(1 : ℝ) / 4) := by simp only [hG]
+  have hGb : G b ≤ 0 := by
+    simp only [hG]
+    nlinarith
+  rw [hfun, hGa]
+  linarith
+
+/-- `∫_a^b 2 log t /(t √t) ≤ 32` for `1 < a ≤ b`. -/
+private theorem integral_log_div_three_halves {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
+    ∫ t in a..b, 2 * Real.log t / (t * Real.sqrt t) ≤ 32 := by
+  have ha0 : (0 : ℝ) < a := by linarith
+  have hmaj : ∀ t ∈ Set.Icc a b, 2 * Real.log t / (t * Real.sqrt t) ≤ 8 * t ^ (-(5 : ℝ) / 4) := by
+    intro t ht
+    have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+    have hlog : Real.log t ≤ 4 * t ^ ((1 : ℝ) / 4) := by
+      have h := Real.log_le_rpow_div ht0.le (by norm_num : (0 : ℝ) < 1 / 4)
+      calc Real.log t ≤ t ^ ((1 : ℝ) / 4) / (1 / 4) := h
+        _ = 4 * t ^ ((1 : ℝ) / 4) := by ring
+    have hpos : 0 < t * Real.sqrt t := by positivity
+    have heq : t ^ ((1 : ℝ) / 4) / (t * Real.sqrt t) = t ^ (-(5 : ℝ) / 4) := by
+      have hsq : (t : ℝ) * Real.sqrt t = t ^ ((3 : ℝ) / 2) := by
+        rw [Real.sqrt_eq_rpow]
+        nth_rewrite 1 [show t = t ^ (1 : ℝ) from (Real.rpow_one t).symm]
+        rw [← Real.rpow_add ht0]
+        norm_num
+      rw [hsq, ← Real.rpow_sub ht0]
+      norm_num
+    calc 2 * Real.log t / (t * Real.sqrt t)
+        ≤ 8 * t ^ ((1 : ℝ) / 4) / (t * Real.sqrt t) := by
+          rw [div_le_div_iff_of_pos_right hpos]
+          linarith
+      _ = 8 * (t ^ ((1 : ℝ) / 4) / (t * Real.sqrt t)) := by ring
+      _ = 8 * t ^ (-(5 : ℝ) / 4) := by rw [heq]
+  have hleft : IntervalIntegrable (fun t : ℝ => 2 * Real.log t / (t * Real.sqrt t))
+      MeasureTheory.volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    intro t ht
+    rcases Set.mem_uIcc.mp ht with h | h <;> (have ht0 : (0:ℝ) < t := by linarith [h.1, h.2, ha])
+    · apply ContinuousAt.continuousWithinAt
+      fun_prop (disch := first | positivity | linarith)
+    · apply ContinuousAt.continuousWithinAt
+      fun_prop (disch := first | positivity | linarith)
+  have hright : IntervalIntegrable (fun t : ℝ => 8 * t ^ (-(5 : ℝ) / 4))
+      MeasureTheory.volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    intro t ht
+    rcases Set.mem_uIcc.mp ht with h | h <;> (have ht0 : (0:ℝ) < t := by linarith [h.1, h.2, ha])
+    · exact (Real.continuousAt_rpow_const t (-(5 : ℝ) / 4) (Or.inl ht0.ne')).continuousWithinAt.const_mul 8
+    · exact (Real.continuousAt_rpow_const t (-(5 : ℝ) / 4) (Or.inl ht0.ne')).continuousWithinAt.const_mul 8
+  have hint : ∫ t in a..b, 2 * Real.log t / (t * Real.sqrt t) ≤
+      ∫ t in a..b, 8 * t ^ (-(5 : ℝ) / 4) := by
+    apply intervalIntegral.integral_mono_on hab hleft hright
+    intro t ht
+    exact hmaj t ht
+  have h8 : ∫ t in a..b, 8 * t ^ (-(5 : ℝ) / 4) = 8 * ∫ t in a..b, t ^ (-(5 : ℝ) / 4) :=
+    intervalIntegral.integral_const_mul 8 _
+  rw [h8] at hint
+  have hb := integral_rpow_neg_five_quarters ha0 hab
+  have hle1 : a ^ (-(1 : ℝ) / 4) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (le_of_lt ha) (by norm_num)
+  have hnn : 0 ≤ a ^ (-(1 : ℝ) / 4) := Real.rpow_nonneg ha0.le _
+  nlinarith [hint, hb, hle1, hnn]
+
+
+/-- `ψ - θ` is the sum of `Λ` over the non-primes. -/
+private theorem psi_sub_theta_eq_sum_nonprime (m : ℕ) :
+    Chebyshev.psi m - Chebyshev.theta m =
+      ∑ n ∈ (Finset.Icc 1 m).filter (fun n => ¬ n.Prime), ArithmeticFunction.vonMangoldt n := by
+  have h0 : ArithmeticFunction.vonMangoldt 0 = 0 := by
+    rw [ArithmeticFunction.vonMangoldt_eq_zero_iff, isPrimePow_nat_iff]
+    rintro ⟨p, k, hp, hk, hpk⟩
+    have hpos : 0 < p ^ k := pow_pos (by have := hp.two_le; omega) k
+    omega
+  have hpsi : Chebyshev.psi m = ∑ n ∈ Finset.Icc 1 m, ArithmeticFunction.vonMangoldt n := by
+    rw [Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast,
+      Finset.Icc_eq_cons_Ioc (Nat.zero_le m), Finset.sum_cons, h0, zero_add]
+    have hset : (Finset.Ioc 0 m : Finset ℕ) = Finset.Icc 1 m := by
+      ext n; simp only [Finset.mem_Ioc, Finset.mem_Icc]; omega
+    rw [hset]
+  have htheta : Chebyshev.theta m =
+      ∑ n ∈ (Finset.Icc 1 m).filter (fun n => n.Prime), ArithmeticFunction.vonMangoldt n := by
+    rw [Chebyshev.theta_eq_sum_Icc, Nat.floor_natCast]
+    have hset : (Finset.Icc 0 m).filter (fun n => n.Prime)
+        = (Finset.Icc 1 m).filter (fun n => n.Prime) := by
+      ext n
+      constructor
+      · intro h
+        simp only [Finset.mem_filter, Finset.mem_Icc] at h ⊢
+        exact ⟨⟨by have := h.2.two_le; omega, h.1.2⟩, h.2⟩
+      · intro h
+        simp only [Finset.mem_filter, Finset.mem_Icc] at h ⊢
+        exact ⟨⟨Nat.zero_le _, h.1.2⟩, h.2⟩
+    rw [hset]
+    exact Finset.sum_congr rfl (fun p hp =>
+      (ArithmeticFunction.vonMangoldt_apply_prime (Finset.mem_filter.mp hp).2).symm)
+  rw [hpsi, htheta,
+    ← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 m) (fun n => n.Prime)
+      (fun n => ArithmeticFunction.vonMangoldt n)]
+  ring
+
+/-- The non-prime part of the von Mangoldt sum with weight `1/n` is bounded uniformly. -/
+private theorem sum_nonprime_mangoldt_div_le {x : ℝ} (hx : 2 ≤ x) :
+    ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+      ArithmeticFunction.vonMangoldt n / n ≤ 40 := by
+  have hx0 : (0 : ℝ) < x := by linarith
+  set c : ℕ → ℝ := fun n => if n.Prime then 0 else ArithmeticFunction.vonMangoldt n with hc
+  have h0c : c 0 = 0 := by
+    have hΛ : ArithmeticFunction.vonMangoldt 0 = 0 := by
+      rw [ArithmeticFunction.vonMangoldt_eq_zero_iff, isPrimePow_nat_iff]
+      rintro ⟨p, k, hp, hk, hpk⟩
+      have hpos : 0 < p ^ k := pow_pos (by have := hp.two_le; omega) k
+      omega
+    simp only [hc, hΛ]
+    rw [if_neg (by decide : ¬ (0 : ℕ).Prime)]
+  have hcfilt : ∀ m : ℕ, ∑ k ∈ Icc 0 m, c k =
+      ∑ k ∈ (Finset.Icc 1 m).filter (fun n => ¬ n.Prime), ArithmeticFunction.vonMangoldt k := by
+    intro m
+    rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le m), Finset.sum_cons, h0c, zero_add]
+    have hset : (Finset.Ioc 0 m : Finset ℕ) = Finset.Icc 1 m := by
+      ext n; simp only [Finset.mem_Ioc, Finset.mem_Icc]; omega
+    rw [hset, Finset.sum_filter]
+    exact Finset.sum_congr rfl (fun n _ => by
+      simp only [hc]
+      by_cases h : n.Prime <;> simp [h])
+  have hA : ∀ t : ℝ, ∑ k ∈ Icc 0 ⌊t⌋₊, c k = Chebyshev.psi t - Chebyshev.theta t := by
+    intro t
+    rw [hcfilt ⌊t⌋₊, ← psi_sub_theta_eq_sum_nonprime ⌊t⌋₊]
+    rw [show Chebyshev.psi ⌊t⌋₊ = Chebyshev.psi t from by
+      rw [Chebyshev.psi_eq_sum_Icc, Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast],
+      show Chebyshev.theta ⌊t⌋₊ = Chebyshev.theta t from by
+      rw [Chebyshev.theta_eq_sum_Icc, Chebyshev.theta_eq_sum_Icc, Nat.floor_natCast]]
+  have hAnonneg : ∀ t : ℝ, 0 ≤ Chebyshev.psi t - Chebyshev.theta t := by
+    intro t
+    have hpsi : Chebyshev.psi t = Chebyshev.psi ⌊t⌋₊ := by
+      rw [Chebyshev.psi_eq_sum_Icc, Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast]
+    have htheta : Chebyshev.theta t = Chebyshev.theta ⌊t⌋₊ := by
+      rw [Chebyshev.theta_eq_sum_Icc, Chebyshev.theta_eq_sum_Icc, Nat.floor_natCast]
+    rw [hpsi, htheta, psi_sub_theta_eq_sum_nonprime ⌊t⌋₊]
+    exact Finset.sum_nonneg (fun n _ => ArithmeticFunction.vonMangoldt_nonneg)
+  have hA2 : ∑ k ∈ Icc 0 ⌊(2 : ℝ)⌋₊, c k = 0 := by
+    have hfl : ⌊(2 : ℝ)⌋₊ = 2 := Nat.floor_ofNat 2
+    rw [hfl]
+    have hI : (Finset.Icc 0 2 : Finset ℕ) = {0, 1, 2} := by decide
+    rw [hI]
+    have hΛ0 : ArithmeticFunction.vonMangoldt 0 = 0 := by
+      rw [ArithmeticFunction.vonMangoldt_eq_zero_iff, isPrimePow_nat_iff]
+      rintro ⟨p, k, hp, hk, hpk⟩
+      have hpos : 0 < p ^ k := pow_pos (by have := hp.two_le; omega) k
+      omega
+    have hΛ1 : ArithmeticFunction.vonMangoldt 1 = 0 := ArithmeticFunction.vonMangoldt_apply_one
+    have hc0 : c 0 = 0 := by simp only [hc, hΛ0]; rw [if_neg (by decide : ¬ (0:ℕ).Prime)]
+    have hc1 : c 1 = 0 := by simp only [hc, hΛ1]; rw [if_neg (by decide : ¬ (1:ℕ).Prime)]
+    have hc2 : c 2 = 0 := by simp only [hc]; rw [if_pos Nat.prime_two]
+    rw [show ({0, 1, 2} : Finset ℕ) = insert 0 (insert 1 {2}) from rfl,
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
+      hc0, hc1, hc2]
+    ring
+  set f : ℝ → ℝ := fun t => t⁻¹ with hf
+  have hdiff : ∀ t ∈ Set.Icc (2 : ℝ) x, DifferentiableAt ℝ f t := by
+    intro t ht
+    simp only [hf]
+    exact differentiableAt_inv (by linarith [ht.1] : (t : ℝ) ≠ 0)
+  have hderivval : ∀ t ∈ Set.Icc (2 : ℝ) x, deriv f t = -(1 / t ^ 2) := by
+    intro t ht
+    have ht0 : (t : ℝ) ≠ 0 := by linarith [ht.1]
+    simp only [hf]
+    simpa using (hasDerivAt_inv ht0).deriv
+  have hIntF : MeasureTheory.IntegrableOn (deriv f) (Set.Icc (2 : ℝ) x) := by
+    simp only [hf]
+    apply ContinuousOn.integrableOn_Icc
+    intro t ht
+    have ht0 : (t : ℝ) ≠ 0 := by linarith [ht.1]
+    have heq : (fun s : ℝ => -(1 / s ^ 2)) =ᶠ[nhds t] deriv (fun s : ℝ => s⁻¹) := by
+      filter_upwards [IsOpen.mem_nhds isOpen_ne ht0] with s hs
+      simpa using ((hasDerivAt_inv hs).deriv).symm
+    have hcont : ContinuousAt (fun s : ℝ => -(1 / s ^ 2)) t := by
+      refine ContinuousAt.neg (ContinuousAt.div continuousAt_const ?_ (pow_ne_zero 2 ht0))
+      fun_prop
+    exact (hcont.congr heq).continuousWithinAt
+  have habel := sum_mul_eq_sub_sub_integral_mul (c := c) (f := f) (a := 2) (b := x)
+    (by norm_num) (by linarith) hdiff hIntF
+  rw [Nat.floor_ofNat] at habel
+  -- bound the boundary term
+  have hterm1 : f x * (∑ k ∈ Icc 0 ⌊x⌋₊, c k) ≤ 4 := by
+    rw [hA x]
+    have hAx : Chebyshev.psi x - Chebyshev.theta x ≤ 2 * Real.sqrt x * Real.log x :=
+      Chebyshev.psi_sub_theta_le (by linarith)
+    have hfx : f x = 1 / x := by simp only [hf, one_div]
+    rw [hfx]
+    have hlog : Real.log x ≤ 2 * Real.sqrt x := by
+      have h := Real.log_le_rpow_div (le_of_lt hx0) (by norm_num : (0 : ℝ) < 1 / 2)
+      calc Real.log x ≤ x ^ ((1 : ℝ) / 2) / (1 / 2) := h
+        _ = 2 * Real.sqrt x := by rw [Real.sqrt_eq_rpow]; ring
+    have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx0
+    have h1 : (1 / x) * (Chebyshev.psi x - Chebyshev.theta x) ≤
+        (1 / x) * (2 * Real.sqrt x * Real.log x) :=
+      mul_le_mul_of_nonneg_left hAx (by positivity)
+    have h2 : (1 / x) * (2 * Real.sqrt x * Real.log x) ≤
+        (1 / x) * (2 * Real.sqrt x * (2 * Real.sqrt x)) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      nlinarith [Real.sqrt_nonneg x]
+    have h3 : (1 / x) * (2 * Real.sqrt x * (2 * Real.sqrt x)) = 4 := by
+      have hsq : Real.sqrt x * Real.sqrt x = x := by
+        rw [← pow_two, Real.sq_sqrt hx0.le]
+      rw [show (2:ℝ) * Real.sqrt x * (2 * Real.sqrt x) = 4 * (Real.sqrt x * Real.sqrt x) by ring,
+        hsq]
+      field_simp
+    exact h1.trans (h2.trans h3.le)
+  -- bound the integral term in norm
+  have hmaj : ∀ t ∈ Set.Ioc (2 : ℝ) x, ‖deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)‖ ≤
+      2 * Real.log t / (t * Real.sqrt t) := by
+    intro t ht
+    obtain ⟨ht1, ht2⟩ := ht
+    have ht2' : 2 ≤ t := le_of_lt ht1
+    have ht0 : (0 : ℝ) < t := by linarith
+    rw [hA t, hderivval t (Set.mem_Icc.mpr ⟨ht2', ht2⟩), norm_mul]
+    have hnn2 : (0:ℝ) ≤ 1 / t ^ 2 := by positivity
+    have hnorm : ‖-(1 / t ^ 2)‖ = 1 / (t * t) := by
+      rw [norm_neg, Real.norm_eq_abs, abs_of_nonneg hnn2, pow_two]
+    rw [hnorm]
+    have hnorm2 : ‖Chebyshev.psi t - Chebyshev.theta t‖ =
+        Chebyshev.psi t - Chebyshev.theta t := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (hAnonneg t)]
+    rw [hnorm2]
+    have hb : Chebyshev.psi t - Chebyshev.theta t ≤ 2 * Real.sqrt t * Real.log t :=
+      Chebyshev.psi_sub_theta_le (by linarith)
+    have hnn : 0 ≤ Chebyshev.psi t - Chebyshev.theta t := hAnonneg t
+    have h1 : (1 / (t * t)) * (Chebyshev.psi t - Chebyshev.theta t) ≤
+        (1 / (t * t)) * (2 * Real.sqrt t * Real.log t) :=
+      mul_le_mul_of_nonneg_left hb (by positivity)
+    have heq : (1 / (t * t)) * (2 * Real.sqrt t * Real.log t) =
+        2 * Real.log t / (t * Real.sqrt t) := by
+      have hsq : Real.sqrt t * Real.sqrt t = t := by
+        rw [← pow_two, Real.sq_sqrt ht0.le]
+      have h1 : (0:ℝ) < t * t := by positivity
+      have h2 : (0:ℝ) < t * Real.sqrt t := by positivity
+      rw [show (1 / (t * t)) * (2 * Real.sqrt t * Real.log t) =
+        (2 * Real.sqrt t * Real.log t) / (t * t) by ring]
+      rw [div_eq_div_iff h1.ne' h2.ne']
+      rw [show (2 * Real.sqrt t * Real.log t) * (t * Real.sqrt t)
+        = 2 * Real.log t * t * (Real.sqrt t * Real.sqrt t) by ring, hsq]
+      ring
+    rw [heq] at h1
+    exact h1
+  have hmajint : IntervalIntegrable (fun t : ℝ => 2 * Real.log t / (t * Real.sqrt t))
+      MeasureTheory.volume 2 x := by
+    apply ContinuousOn.intervalIntegrable
+    intro t ht
+    rcases Set.mem_uIcc.mp ht with h | h <;>
+      (have ht0 : (0 : ℝ) < t := by linarith [h.1, h.2])
+    · apply ContinuousAt.continuousWithinAt
+      fun_prop (disch := first | positivity | linarith)
+    · apply ContinuousAt.continuousWithinAt
+      fun_prop (disch := first | positivity | linarith)
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le
+    (μ := MeasureTheory.volume)
+    (f := fun t : ℝ => deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k))
+    (g := fun t : ℝ => 2 * Real.log t / (t * Real.sqrt t))
+    (by linarith : (2 : ℝ) ≤ x) (Filter.Eventually.of_forall hmaj) hmajint
+  have hint2 : ∫ t in (2 : ℝ)..x, 2 * Real.log t / (t * Real.sqrt t) ≤ 32 :=
+    integral_log_div_three_halves (by norm_num) (by linarith)
+  have hint3 : ‖∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)‖ ≤ 32 :=
+    le_trans hbound hint2
+  have hsetint : (∫ t in Set.Ioc (2 : ℝ) x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)) =
+      ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k) :=
+    (intervalIntegral.integral_of_le (by linarith)).symm
+  -- rewrite the target sum as the Abel left-hand side
+  have hfloor : 2 ≤ ⌊x⌋₊ := Nat.le_floor hx
+  have hunion : (Finset.Icc 1 ⌊x⌋₊ : Finset ℕ) = Finset.Icc 1 2 ∪ Ioc 2 ⌊x⌋₊ := by
+    ext n; simp only [Finset.mem_Icc, Finset.mem_Ioc, Finset.mem_union]; omega
+  have hdisj : Disjoint (Finset.Icc 1 2 : Finset ℕ) (Ioc 2 ⌊x⌋₊) := by
+    rw [Finset.disjoint_left]
+    intro a ha ha'
+    simp only [Finset.mem_Icc] at ha
+    simp only [Finset.mem_Ioc] at ha'
+    omega
+  have hsmall2 : ∑ n ∈ (Finset.Icc 1 2 : Finset ℕ),
+      (if ¬ n.Prime then ArithmeticFunction.vonMangoldt n / n else 0) = 0 := by
+    have hI : (Finset.Icc 1 2 : Finset ℕ) = {1, 2} := by decide
+    rw [hI, Finset.sum_pair (by norm_num)]
+    have h1 : ¬ (1:ℕ).Prime := by decide
+    simp [h1, Nat.prime_two, ArithmeticFunction.vonMangoldt_apply_one]
+  have hgoal : ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+        ArithmeticFunction.vonMangoldt n / n = ∑ k ∈ Ioc 2 ⌊x⌋₊, c k / k := by
+    rw [hunion, Finset.sum_filter, Finset.sum_union hdisj, hsmall2, zero_add]
+    apply Finset.sum_congr rfl
+    intro n _
+    simp only [hc]
+    by_cases h : n.Prime <;> simp [h]
+  have hbridge : ∀ k : ℕ, c k / k = f k * c k := by
+    intro k
+    simp only [hf, div_eq_inv_mul]
+  rw [hgoal]
+  simp only [hbridge]
+  rw [habel, hsetint]
+  -- assemble
+  have hmain : f x * (∑ k ∈ Icc 0 ⌊x⌋₊, c k) - f 2 * (∑ k ∈ Icc 0 2, c k) -
+      ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k) ≤ 4 + 0 + 32 := by
+    have h2 : f 2 * (∑ k ∈ Icc 0 2, c k) = 0 := by
+      have : (∑ k ∈ Icc 0 2, c k) = 0 := by
+        rw [← Nat.floor_ofNat (R := ℝ) 2]
+        exact hA2
+      rw [this, mul_zero]
+    have h3 : -(∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)) ≤ 32 := by
+      have hnv : ‖∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)‖ =
+          |∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)| :=
+        Real.norm_eq_abs _
+      have hna := neg_le_abs (∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k))
+      linarith [hint3, hnv, hna]
+    have hA1 := hterm1
+    have hI1 := h3
+    calc f x * (∑ k ∈ Icc 0 ⌊x⌋₊, c k) - f 2 * (∑ k ∈ Icc 0 2, c k) -
+          ∫ t in (2 : ℝ)..x, deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k)
+        = f x * (∑ k ∈ Icc 0 ⌊x⌋₊, c k) + (-(∫ t in (2 : ℝ)..x,
+            deriv f t * (∑ k ∈ Icc 0 ⌊t⌋₊, c k))) := by
+          rw [h2]; ring
+      _ ≤ 4 + 32 := by linarith
+      _ = 4 + 0 + 32 := by ring
+  have hnum : (4 : ℝ) + 0 + 32 ≤ 40 := by norm_num
+  exact le_trans hmain hnum
+
 /-- LEAF: page 15, first inequality of the display after display 4.3,
 G_1 of z is at least 10^-10 times the product over w < p < z of the inverse of 1 - omega p / p.
 Class HARD. It is the Selberg sieve lower bound for the truncated sum G_1 of the
@@ -532,563 +1305,114 @@ theorem leaf_G1_ge_euler_product :
   have h2 : 1 / (2 * C) * (C * Ey) = (1 / 2) * Ey := by field_simp
   linarith
 
-
-/-! ### Mertens for the character chi_4
-
-The in-tree development of Davenport, *Multiplicative Number Theory*, Chapter 4 for chi_4,
-copied here as private helpers from the downstream files MertensMod4Bias.lean and
-MertensMod4Split.lean (which import this file, so they cannot be imported here).  It gives the
-bounded bias between the classes 1 and 3 mod 4, hence the exponent 3/2 of the sieve dimension,
-hence leaf_euler_product_ge_log_ratio. -/
-
-section Chi4MertensHelpers
-
-open scoped ArithmeticFunction.vonMangoldt
-open Filter Real
-
-section Chi4MertensAux
-
-open scoped ArithmeticFunction.vonMangoldt
-open Filter
-
-/-- chi_4 on odd and even arguments. -/
-private lemma chi4_odd_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) (j : ℕ) :
-    χ (2 * j + 1) = (-1) ^ j ∧ χ (2 * j + 2) = 0 := by
-  rcases Nat.even_or_odd' j with ⟨t, rfl | rfl⟩
-  · refine ⟨?_, ?_⟩
-    · rw [hχ, if_pos (by omega), pow_mul]; simp
-    · rw [hχ, if_neg (by omega), if_neg (by omega)]
-  · refine ⟨?_, ?_⟩
-    · rw [hχ, if_neg (by omega), if_pos (by omega), pow_succ, pow_mul]; simp
-    · rw [hχ, if_neg (by omega), if_neg (by omega)]
-
-/-- the partial sums of chi_4 m / m are the Leibniz partial sums. -/
-private lemma chi4_sum_alt_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) (j : ℕ) :
-    ∑ m ∈ Ioc 0 (2 * j), χ m / m = ∑ i ∈ range j, (-1 : ℝ) ^ i * (1 / (2 * i + 1)) ∧
-    ∑ m ∈ Ioc 0 (2 * j + 1), χ m / m = ∑ i ∈ range (j + 1), (-1 : ℝ) ^ i * (1 / (2 * i + 1)) := by
-  induction j with
-  | zero =>
-    refine ⟨by simp, ?_⟩
-    rw [show 2 * 0 + 1 = 1 by rfl]
-    simp [hχ]
-  | succ j ih =>
-    have h1 : ∑ m ∈ Ioc 0 (2 * (j + 1)), χ m / m = ∑ m ∈ Ioc 0 (2 * j + 1), χ m / m := by
-      rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring, Finset.sum_Ioc_succ_top (by omega),
-        show 2 * j + 1 + 1 = 2 * j + 2 by ring, (chi4_odd_w χ hχ j).2]
-      simp
-    refine ⟨by rw [h1, ih.2], ?_⟩
-    rw [Finset.sum_Ioc_succ_top (by omega), h1, ih.2, sum_range_succ _ (j + 1),
-      show 2 * (j + 1) + 1 = 2 * (j + 1) + 1 by rfl, (chi4_odd_w χ hχ (j + 1)).1]
-    push_cast; ring
-
-/-- alternating series remainder for the Leibniz series, Real.tendsto_sum_pi_div_four. -/
-private lemma leibniz_alt_bound_w (j : ℕ) :
-    |∑ i ∈ range j, (-1 : ℝ) ^ i * (1 / (2 * i + 1)) - π / 4| ≤ 1 / (2 * j + 1) := by
-  set f : ℕ → ℝ := fun i => 1 / (2 * i + 1) with hf
-  have hfa : Antitone f := antitone_iff_forall_lt.mpr fun a b hab => by
-    simp only [hf]; gcongr
-  have hl : Tendsto (fun n => ∑ i ∈ range n, (-1 : ℝ) ^ i * f i) atTop (nhds (π / 4)) := by
-    have := Real.tendsto_sum_pi_div_four
-    refine this.congr (fun n => ?_)
-    apply sum_congr rfl; intro i _; simp [hf, div_eq_mul_inv]
-  change |∑ i ∈ range j, (-1 : ℝ) ^ i * f i - π / 4| ≤ f j
-  rcases Nat.even_or_odd' j with ⟨t, rfl | rfl⟩
-  · have a := hfa.alternating_series_le_tendsto hl t
-    have b := hfa.tendsto_le_alternating_series hl t
-    rw [sum_range_succ, pow_mul] at b
-    simp at b
-    rw [abs_le]; constructor <;> linarith
-  · have a := hfa.alternating_series_le_tendsto hl (t + 1)
-    have b := hfa.tendsto_le_alternating_series hl t
-    rw [show 2 * (t + 1) = 2 * t + 1 + 1 by ring, sum_range_succ, pow_succ, pow_mul] at a
-    simp at a
-    rw [abs_le]; constructor <;> linarith
-
-/-- Proved, formerly a LEAF: Davenport Chapter 4 input, the Leibniz series with its alternating
-tail bound: the partial sum of chi_4 m / m over 1 ≤ m ≤ k differs from L 1 chi_4 = pi / 4 by at
-most 1 / k. From Real.tendsto_sum_pi_div_four and the alternating series remainder estimate. -/
-private theorem leaf_chi4_leibniz_tail_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0)
-    (k : ℕ) (hk : 1 ≤ k) :
-    |∑ m ∈ Ioc 0 k, χ m / m - π / 4| ≤ 1 / k := by
-  rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · rw [(chi4_sum_alt_w χ hχ j).1]
-    refine (leibniz_alt_bound_w j).trans ?_
-    have : (1 : ℝ) ≤ j := by exact_mod_cast (show 1 ≤ j by omega)
-    push_cast
-    gcongr; linarith
-  · rw [(chi4_sum_alt_w χ hχ j).2]
-    refine (leibniz_alt_bound_w (j + 1)).trans ?_
-    push_cast
-    gcongr; linarith
-
-/-- chi_4 weighted partial sums are alternating sums over odd arguments. -/
-private lemma chi4_sum_weighted_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0)
-    (w : ℕ → ℝ) (j : ℕ) :
-    ∑ m ∈ Ioc 0 (2 * j), χ m * w m = ∑ i ∈ range j, (-1 : ℝ) ^ i * w (2 * i + 1) ∧
-    ∑ m ∈ Ioc 0 (2 * j + 1), χ m * w m = ∑ i ∈ range (j + 1), (-1 : ℝ) ^ i * w (2 * i + 1) := by
-  induction j with
-  | zero =>
-    refine ⟨by simp, ?_⟩
-    rw [show 2 * 0 + 1 = 1 by rfl]
-    simp [hχ]
-  | succ j ih =>
-    have h1 : ∑ m ∈ Ioc 0 (2 * (j + 1)), χ m * w m = ∑ m ∈ Ioc 0 (2 * j + 1), χ m * w m := by
-      rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring, Finset.sum_Ioc_succ_top (by omega),
-        show 2 * j + 1 + 1 = 2 * j + 2 by ring, (chi4_odd_w χ hχ j).2]
-      simp
-    refine ⟨by rw [h1, ih.2], ?_⟩
-    rw [Finset.sum_Ioc_succ_top (by omega), h1, ih.2, sum_range_succ _ (j + 1),
-      (chi4_odd_w χ hχ (j + 1)).1]
-
-/-- partial sums of an alternating series with antitone nonnegative terms lie in [0, h 0]. -/
-private lemma alt_antitone_bound_w : ∀ (n : ℕ) (h : ℕ → ℝ), Antitone h → (∀ i, 0 ≤ h i) →
-    0 ≤ ∑ i ∈ range n, (-1 : ℝ) ^ i * h i ∧ ∑ i ∈ range n, (-1 : ℝ) ^ i * h i ≤ h 0 := by
-  intro n
-  induction n with
-  | zero => intro h _ h0; simp [h0 0]
-  | succ n ih =>
-    intro h ha h0
-    have := ih (fun i => h (i + 1)) (fun a b hab => ha (by omega)) (fun i => h0 _)
-    rw [sum_range_succ']
-    simp only [pow_succ, pow_zero, one_mul, mul_neg_one, neg_mul, sum_neg_distrib] at this ⊢
-    have h10 : h 1 ≤ h 0 := ha (by omega)
-    constructor <;> linarith [this.1, this.2]
-
-/-- Proved, formerly a LEAF: Davenport Chapter 4, the bound for the sum of chi_4 n log n / n over
-n at most N: it is an alternating series in the odd n whose terms log n / n decrease for n at
-least 3, so its partial sums are bounded, here by log 3 / 3. -/
-private theorem leaf_chi4_log_sum_bounded_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℕ, |∑ n ∈ Ioc 0 N, χ n * log n / n| ≤ B := by
-  set w : ℕ → ℝ := fun n => log n / n with hw
-  set g : ℕ → ℝ := fun i => w (2 * (i + 1) + 1) with hg
-  have hga : Antitone g := by
-    intro a b hab
-    simp only [hg, hw]
-    have he : exp 1 ≤ (3 : ℝ) := by linarith [Real.exp_one_lt_d9]
-    apply Real.log_div_self_antitoneOn
-    · simp only [Set.mem_Ici]; push_cast; linarith [(Nat.cast_nonneg a : (0:ℝ) ≤ a)]
-    · simp only [Set.mem_Ici]; push_cast; linarith [(Nat.cast_nonneg b : (0:ℝ) ≤ b)]
-    · push_cast; gcongr
-  have hg0 : ∀ i, 0 ≤ g i := fun i => by
-    simp only [hg, hw]; apply div_nonneg (Real.log_nonneg (by push_cast; linarith [(Nat.cast_nonneg i : (0:ℝ) ≤ i)])) (by positivity)
-  have key : ∀ j : ℕ, |∑ i ∈ range j, (-1 : ℝ) ^ i * w (2 * i + 1)| ≤ g 0 := by
-    intro j
-    rcases j with _ | j
-    · simp [hg0 0]
-    rw [sum_range_succ']
-    have := alt_antitone_bound_w j g hga hg0
-    have hw1 : w (2 * 0 + 1) = 0 := by simp [hw]
-    rw [hw1, mul_zero, add_zero]
-    have hre : ∑ i ∈ range j, (-1 : ℝ) ^ (i + 1) * w (2 * (i + 1) + 1) =
-        -∑ i ∈ range j, (-1 : ℝ) ^ i * g i := by
-      rw [← sum_neg_distrib]; apply sum_congr rfl; intro i _; simp [hg, pow_succ]
-    rw [hre, abs_neg, abs_le]; constructor <;> linarith [this.1, this.2, hg0 0]
-  refine ⟨g 0, hg0 0, fun N => ?_⟩
-  have hcongr : ∀ M, ∑ n ∈ Ioc 0 M, χ n * log n / n = ∑ n ∈ Ioc 0 M, χ n * w n := fun M => by
-    apply sum_congr rfl; intro n _; simp [hw, mul_div_assoc]
-  rw [hcongr]
-  rcases Nat.even_or_odd' N with ⟨j, rfl | rfl⟩
-  · rw [(chi4_sum_weighted_w χ hχ w j).1]; exact key j
-  · rw [(chi4_sum_weighted_w χ hχ w j).2]; exact key (j + 1)
-
-
-/-- chi_4 is completely multiplicative. -/
-private lemma chi4_mul_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) (a b : ℕ) :
-    χ (a * b) = χ a * χ b := by
-  rw [hχ, hχ a, hχ b, Nat.mul_mod]
-  have ha := Nat.mod_lt a (show 4 > 0 by norm_num)
-  have hb := Nat.mod_lt b (show 4 > 0 by norm_num)
-  generalize a % 4 = r at *
-  generalize b % 4 = s at *
-  interval_cases r <;> interval_cases s <;> norm_num
-
-/-- Proved, formerly a LEAF: Davenport Chapter 4, the identity log n = sum over d dividing n of
-Lambda d together with complete multiplicativity of chi_4, regrouped by d with Mathlib's
-ArithmeticFunction.sum_Ioc_mul_eq_sum_sum: the sum of chi_4 n log n / n over n at most N
-equals the sum over d at most N of chi_4 d Lambda d / d times the partial sum of chi_4 m / m
-over m at most N / d. -/
-private theorem leaf_chi4_log_convolution_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) (N : ℕ) :
-    ∑ n ∈ Ioc 0 N, χ n * log n / n =
-      ∑ d ∈ Ioc 0 N, χ d * Λ d / d * ∑ m ∈ Ioc 0 (N / d), χ m / m := by
-  let f : ArithmeticFunction ℝ := ⟨fun n => χ n * Λ n / n, by simp⟩
-  let g : ArithmeticFunction ℝ := ⟨fun n => χ n / n, by simp⟩
-  have h := ArithmeticFunction.sum_Ioc_mul_eq_sum_sum f g N
-  have hf : ∀ n, f n = χ n * Λ n / n := fun n => rfl
-  have hg : ∀ n, g n = χ n / n := fun n => rfl
-  simp only [hf, hg] at h
-  rw [← h]
-  apply sum_congr rfl
-  intro n hn
-  rw [mem_Ioc] at hn
-  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b => f a * g b)]
-  simp only [hf, hg]
-  have hnr : (0 : ℝ) < n := by exact_mod_cast hn.1
-  rw [← ArithmeticFunction.vonMangoldt_sum, mul_sum, sum_div]
-  apply sum_congr rfl
-  intro i hi
-  have hdvd : i ∣ n := Nat.dvd_of_mem_divisors hi
-  have hipos : 0 < i := Nat.pos_of_dvd_of_pos hdvd hn.1
-  have hmul : i * (n / i) = n := Nat.mul_div_cancel' hdvd
-  have hcast : (i : ℝ) * ((n / i : ℕ) : ℝ) = n := by exact_mod_cast hmul
-  have hchi : χ i * χ (n / i) = χ n := by rw [← chi4_mul_w χ hχ, hmul]
-  have hir : (0 : ℝ) < i := by exact_mod_cast hipos
-  have hqr : (0 : ℝ) < ((n / i : ℕ) : ℝ) := by
-    exact_mod_cast Nat.div_pos (Nat.le_of_dvd hn.1 hdvd) hipos
-  rw [← hcast, ← hchi]
-  field_simp
-
-/-! ### Private helpers for `leaf_vonMangoldt_nonprime_bounded_w` -/
-
-/-- Partial sums of a geometric series of ratio at most `1 / 2` are at most `2`. -/
-private lemma geom_series_le_two_w {r : ℝ} (h0 : 0 ≤ r) (h1 : 2 * r ≤ 1) :
-    ∀ K : ℕ, ∑ j ∈ Finset.range K, r ^ j ≤ 2 := by
-  have key : ∀ K : ℕ, ∑ j ∈ Finset.range K, r ^ j ≤ 2 - 2 * r ^ K := by
-    intro K
-    induction K with
-    | zero => simp
-    | succ K ih =>
-      rw [Finset.sum_range_succ, pow_succ]
-      have hK : (0 : ℝ) ≤ r ^ K := pow_nonneg h0 K
-      nlinarith
-  intro K
-  have h2 := key K
-  have h3 : (0 : ℝ) ≤ 2 * r ^ K := by positivity
-  linarith
-
-/-- `∑ k ∈ Icc 2 K, f k` as a range sum of `f (j + 2)`. -/
-private lemma sum_Icc_two_eq_sum_range_w (K : ℕ) (f : ℕ → ℝ) :
-    ∑ k ∈ Finset.Icc 2 K, f k = ∑ j ∈ Finset.range (K - 1), f (j + 2) := by
-  rcases lt_or_ge K 2 with hK | hK
-  · have h1 : K = 0 ∨ K = 1 := by omega
-    rcases h1 with rfl | rfl
-    · rw [Finset.Icc_eq_empty (by omega)]
-      simp
-    · rw [Finset.Icc_eq_empty (by omega)]
-      simp
-  · have himg : Finset.Icc 2 K =
-        (Finset.range (K - 1)).map ⟨fun j => j + 2, fun a b h => Nat.add_right_cancel h⟩ := by
-      ext k
-      constructor
-      · intro hk
-        rw [Finset.mem_Icc] at hk
-        refine Finset.mem_map.2 ⟨k - 2, Finset.mem_range.2 (by omega), ?_⟩
-        show k - 2 + 2 = k
-        omega
-      · intro hk
-        rw [Finset.mem_map] at hk
-        obtain ⟨j, hj, rfl⟩ := hk
-        rw [Finset.mem_range] at hj
-        rw [Finset.mem_Icc]
-        show 2 ≤ j + 2 ∧ j + 2 ≤ K
-        omega
-    rw [himg, Finset.sum_map]
-    rfl
-
-/-- The tail `∑ k ∈ Icc 2 K, log p / p ^ k` is at most `2 log p / p ^ 2` for `p ≥ 2`. -/
-private lemma log_div_pow_tail_le_w {p : ℝ} (hp : 2 ≤ p) (K : ℕ) :
-    ∑ k ∈ Finset.Icc 2 K, Real.log p / p ^ k ≤ 2 * (Real.log p / p ^ 2) := by
-  have hp0 : (0 : ℝ) < p := by linarith
-  have hr0 : (0 : ℝ) ≤ 1 / p := by positivity
-  have hr1 : 2 * (1 / p) ≤ 1 := by
-    have h2 : 2 / p ≤ 1 := by
-      rw [div_le_one hp0]
-      linarith
-    calc 2 * (1 / p) = 2 / p := by ring
-      _ ≤ 1 := h2
-  have hstep : ∀ j : ℕ, Real.log p / p ^ (j + 2) = (Real.log p / p ^ 2) * (1 / p) ^ j := by
-    intro j
-    have hpw : p ^ (j + 2) = p ^ 2 * p ^ j := by ring
-    have hinv : (1 / p) ^ j = (p ^ j)⁻¹ := by rw [one_div, inv_pow]
-    rw [hpw, hinv]
-    field_simp
-  have hlog : (0 : ℝ) ≤ Real.log p / p ^ 2 :=
-    div_nonneg (Real.log_nonneg (by linarith)) (by positivity)
-  rw [sum_Icc_two_eq_sum_range_w]
-  rw [Finset.sum_congr rfl (fun j (_ : j ∈ Finset.range (K - 1)) => hstep j)]
-  rw [← Finset.mul_sum]
-  have hg := geom_series_le_two_w hr0 hr1 (K - 1)
-  calc (Real.log p / p ^ 2) * ∑ j ∈ Finset.range (K - 1), (1 / p) ^ j
-      ≤ (Real.log p / p ^ 2) * 2 := by gcongr
-    _ = 2 * (Real.log p / p ^ 2) := by ring
-
-/-- On a prime power `Λ d / d = log p / p ^ k`, `p = minFac d`, `k` the exponent. -/
-private lemma vonMangoldt_div_eq_w {d : ℕ} (hd : IsPrimePow d) :
-    Λ d / (d : ℝ) =
-      Real.log (d.minFac : ℝ) / (d.minFac : ℝ) ^ (d.factorization d.minFac) := by
-  have hΛ : Λ d = Real.log (d.minFac : ℝ) := by
-    rw [ArithmeticFunction.vonMangoldt_apply, if_pos hd]
-  have hd_pow : (d : ℝ) = (d.minFac : ℝ) ^ (d.factorization d.minFac) := by
-    rw [← Nat.cast_pow, hd.minFac_pow_factorization_eq]
-  rw [hΛ, hd_pow]
-
-/-- The non-prime part of the von Mangoldt sum is bounded by the box sum over primes `p` and
-exponents `k` with `2 ≤ k ≤ log 2 N`. -/
-private lemma nonprime_vonMangoldt_sum_le_w (N : ℕ) :
-    ∑ d ∈ (Finset.Ioc 0 N).filter (fun d => ¬ d.Prime), Λ d / (d : ℝ)
-      ≤ ∑ p ∈ Nat.primesLE N,
-          ∑ k ∈ Finset.Icc 2 (Nat.log 2 N), Real.log (p : ℝ) / (p : ℝ) ^ k := by
-  set S : Finset ℕ := (Finset.Ioc 0 N).filter (fun d => ¬ d.Prime) with hS
-  set Spp : Finset ℕ := S.filter IsPrimePow with hSpp
-  have hzero : ∑ d ∈ S.filter (fun d => ¬ IsPrimePow d), Λ d / (d : ℝ) = 0 := by
-    refine Finset.sum_eq_zero fun d hd => ?_
-    rw [Finset.mem_filter] at hd
-    rw [ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hd.2, zero_div]
-  have ha : ∑ d ∈ S, Λ d / (d : ℝ) = ∑ d ∈ Spp, Λ d / (d : ℝ) := by
-    have h := Finset.sum_filter_add_sum_filter_not S IsPrimePow (fun d => Λ d / (d : ℝ))
-    rw [hzero, add_zero] at h
-    exact h.symm
-  have hinj : ∀ a ∈ Spp, ∀ b ∈ Spp,
-      ((a.minFac, a.factorization a.minFac) : ℕ × ℕ)
-        = ((b.minFac, b.factorization b.minFac) : ℕ × ℕ) → a = b := by
-    intro a ha' b hb' hab
-    have haP : IsPrimePow a := (Finset.mem_filter.1 ha').2
-    have hbP : IsPrimePow b := (Finset.mem_filter.1 hb').2
-    have h1 : a.minFac = b.minFac := congrArg Prod.fst hab
-    have h2 : a.factorization a.minFac = b.factorization b.minFac := congrArg Prod.snd hab
-    rw [← haP.minFac_pow_factorization_eq, ← hbP.minFac_pow_factorization_eq, h2, h1]
-  have hstep : ∑ d ∈ Spp, Λ d / (d : ℝ)
-      = ∑ q ∈ Spp.image (fun d => ((d.minFac, d.factorization d.minFac) : ℕ × ℕ)),
-          Real.log (q.1 : ℝ) / (q.1 : ℝ) ^ q.2 := by
-    rw [Finset.sum_image hinj]
-    exact Finset.sum_congr rfl fun d hd => vonMangoldt_div_eq_w (Finset.mem_filter.1 hd).2
-  have hsub : Spp.image (fun d => ((d.minFac, d.factorization d.minFac) : ℕ × ℕ))
-      ⊆ Nat.primesLE N ×ˢ Finset.Icc 2 (Nat.log 2 N) := by
-    intro q hq
-    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.1 hq
-    obtain ⟨hdS, hdP⟩ := Finset.mem_filter.1 hd
-    obtain ⟨hdI, hdnp⟩ := Finset.mem_filter.1 hdS
-    obtain ⟨hd0, hdN⟩ := Finset.mem_Ioc.1 hdI
-    have hprime : (d.minFac).Prime := Nat.minFac_prime hdP.ne_one
-    have hk0 : d.factorization d.minFac ≠ 0 := Nat.factorization_minFac_ne_zero hdP.one_lt
-    have hk2 : 2 ≤ d.factorization d.minFac := by
-      rcases Nat.lt_or_ge (d.factorization d.minFac) 2 with h | h
-      · have hk1 : d.factorization d.minFac = 1 := by omega
-        exact absurd (by
-          rw [← hdP.minFac_pow_factorization_eq, hk1, pow_one]
-          exact hprime) hdnp
-      · exact h
-    have hpow : 2 ^ d.factorization d.minFac ≤ N := by
-      calc 2 ^ d.factorization d.minFac ≤ d.minFac ^ d.factorization d.minFac :=
-            Nat.pow_le_pow_left hprime.two_le _
-        _ = d := hdP.minFac_pow_factorization_eq
-        _ ≤ N := hdN
-    rw [Finset.mem_product, Nat.mem_primesLE, Finset.mem_Icc]
-    exact ⟨⟨le_trans (Nat.minFac_le hd0) hdN, hprime⟩, hk2,
-      Nat.le_log_of_pow_le (by norm_num) hpow⟩
-  have hnn : ∀ q ∈ Nat.primesLE N ×ˢ Finset.Icc 2 (Nat.log 2 N),
-      (0 : ℝ) ≤ Real.log (q.1 : ℝ) / (q.1 : ℝ) ^ q.2 := by
-    intro q hq
-    obtain ⟨hq1, _⟩ := Finset.mem_product.1 hq
-    have hqp : (q.1).Prime := (Nat.mem_primesLE.1 hq1).2
-    exact div_nonneg (Real.log_nonneg (by exact_mod_cast hqp.one_le)) (by positivity)
-  calc ∑ d ∈ S, Λ d / (d : ℝ)
-      = ∑ d ∈ Spp, Λ d / (d : ℝ) := ha
-    _ = ∑ q ∈ Spp.image (fun d => ((d.minFac, d.factorization d.minFac) : ℕ × ℕ)),
-          Real.log (q.1 : ℝ) / (q.1 : ℝ) ^ q.2 := hstep
-    _ ≤ ∑ q ∈ Nat.primesLE N ×ˢ Finset.Icc 2 (Nat.log 2 N),
-          Real.log (q.1 : ℝ) / (q.1 : ℝ) ^ q.2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub fun q hq _ => hnn q hq
-    _ = ∑ p ∈ Nat.primesLE N,
-          ∑ k ∈ Finset.Icc 2 (Nat.log 2 N), Real.log (p : ℝ) / (p : ℝ) ^ k :=
-        Finset.sum_product _ _ _
-
-/-- The majorant `∑ n, log n / n ^ 2` is summable. -/
-private lemma summable_log_div_sq_w :
-    Summable (fun n : ℕ => Real.log (n : ℝ) / (n : ℝ) ^ 2) := by
-  have hmaj : ∀ n : ℕ, Real.log (n : ℝ) / (n : ℝ) ^ 2 ≤ 2 / (n : ℝ) ^ ((3 : ℝ) / 2) := by
-    intro n
-    rcases Nat.eq_zero_or_pos n with h | h
-    · subst h
-      norm_num
-    have hn : (0 : ℝ) < (n : ℝ) := by exact_mod_cast h
-    have hl : Real.log (n : ℝ) ≤ 2 * (n : ℝ) ^ ((1 : ℝ) / 2) := by
-      have h1 := Real.log_le_rpow_div hn.le (show (0 : ℝ) < 1 / 2 by norm_num)
-      calc Real.log (n : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) / (1 / 2) := h1
-        _ = 2 * (n : ℝ) ^ ((1 : ℝ) / 2) := by ring
-    have hkey : (n : ℝ) ^ ((3 : ℝ) / 2) * (n : ℝ) ^ ((1 : ℝ) / 2) = (n : ℝ) ^ 2 := by
-      rw [← Real.rpow_add hn]
-      rw [show (3 : ℝ) / 2 + 1 / 2 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    have hs : (0 : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 2) := Real.rpow_pos_of_pos hn _
-    have ht : (0 : ℝ) < (n : ℝ) ^ ((3 : ℝ) / 2) := Real.rpow_pos_of_pos hn _
-    rw [← hkey]
-    rw [div_le_div_iff₀ (by positivity) ht]
-    have h2 : (0 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) := hs.le
-    nlinarith [hl, h2, hs, ht]
-  have hbase : Summable (fun n : ℕ => 2 / (n : ℝ) ^ ((3 : ℝ) / 2)) := by
-    have h := (Real.summable_one_div_nat_rpow (p := (3 : ℝ) / 2)).mpr (by norm_num)
-    simpa [div_eq_mul_inv] using h.mul_left 2
-  exact Summable.of_nonneg_of_le
-    (fun n => div_nonneg (Real.log_natCast_nonneg n) (by positivity)) hmaj hbase
-
-/-- LEAF: Davenport Chapter 4, the passage from Lambda to primes, the character free part: the
-prime powers p ^ k with k at least 2 contribute a bounded amount to the sums of Lambda d / d,
-since Lambda p ^ k = log p and the sum over p and k at least 2 of log p / p ^ k is at most the
-sum of log p / p p - 1, which converges. The d with Lambda d = 0 contribute nothing.
-Class MEDIUM. -/
-private theorem leaf_vonMangoldt_nonprime_bounded_w :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℕ, ∑ d ∈ (Ioc 0 N).filter (fun d => ¬ d.Prime), Λ d / d ≤ B := by
-  have hsumm := summable_log_div_sq_w
-  refine ⟨2 * ∑' n : ℕ, Real.log (n : ℝ) / (n : ℝ) ^ 2, ?_, fun N => ?_⟩
-  · have hnn : (0 : ℝ) ≤ ∑' n : ℕ, Real.log (n : ℝ) / (n : ℝ) ^ 2 :=
-      tsum_nonneg fun n => div_nonneg (Real.log_natCast_nonneg n) (by positivity)
-    linarith
-  · have h1 := nonprime_vonMangoldt_sum_le_w N
-    have h2 : ∑ p ∈ Nat.primesLE N,
-          ∑ k ∈ Finset.Icc 2 (Nat.log 2 N), Real.log (p : ℝ) / (p : ℝ) ^ k
-        ≤ ∑ p ∈ Nat.primesLE N, 2 * (Real.log (p : ℝ) / (p : ℝ) ^ 2) := by
-      refine Finset.sum_le_sum fun p hp => ?_
-      exact log_div_pow_tail_le_w (by exact_mod_cast (Nat.mem_primesLE.1 hp).2.two_le) _
-    have hsub2 : Nat.primesLE N ⊆ Finset.Icc 2 N := by
-      intro p hp
-      rw [Nat.mem_primesLE] at hp
-      exact Finset.mem_Icc.2 ⟨hp.2.two_le, hp.1⟩
-    have h3 : ∑ p ∈ Nat.primesLE N, 2 * (Real.log (p : ℝ) / (p : ℝ) ^ 2)
-        ≤ 2 * ∑' n : ℕ, Real.log (n : ℝ) / (n : ℝ) ^ 2 := by
-      rw [← Finset.mul_sum]
-      refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-      calc ∑ p ∈ Nat.primesLE N, Real.log (p : ℝ) / (p : ℝ) ^ 2
-          ≤ ∑ p ∈ Finset.Icc 2 N, Real.log (p : ℝ) / (p : ℝ) ^ 2 :=
-            Finset.sum_le_sum_of_subset_of_nonneg hsub2
-              (fun x _ _ => div_nonneg (Real.log_natCast_nonneg x) (by positivity))
-        _ ≤ ∑' n : ℕ, Real.log (n : ℝ) / (n : ℝ) ^ 2 :=
-            hsumm.sum_le_tsum _ (fun i _ => div_nonneg (Real.log_natCast_nonneg i) (by positivity))
-    exact le_trans h1 (le_trans h2 h3)
-
-/-- Proved from leaf_vonMangoldt_nonprime_bounded_w, formerly a LEAF: Davenport Chapter 4, the
-passage from Lambda to primes: the primes d give exactly the prime sum since Lambda p = log p,
-and the rest is bounded in absolute value by the sum of Lambda d / d over nonprime d. -/
-private theorem leaf_chi4_prime_powers_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℕ,
-      |∑ d ∈ Ioc 0 N, χ d * Λ d / d - ∑ p ∈ Nat.primesLE N, χ p * log p / p| ≤ B := by
-  obtain ⟨B, hB, HB⟩ := leaf_vonMangoldt_nonprime_bounded_w
-  refine ⟨B, hB, fun N => ?_⟩
-  have hset : (Ioc 0 N).filter Nat.Prime = Nat.primesLE N := by
-    ext p
-    simp only [mem_filter, mem_Ioc, Nat.primesLE, Nat.primesBelow, mem_range]
+/-- The log-weighted prime sum twisted by a nonprincipal character mod 4 is bounded: this is
+`leaf_mertens_chi4` of MertensMod4Bias.lean, from Siegel-Walfisz and the non-prime part of the
+von Mangoldt sum. -/
+private theorem sum_chi_log_div_prime_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ x : ℝ, 2 ≤ x →
+      ‖∑ p ∈ Nat.primesLE ⌊x⌋₊, χ (p : ZMod 4) * (Real.log p : ℂ) / p‖ ≤ B := by
+  haveI : Fact (1 < 4) := ⟨by norm_num⟩
+  haveI : NeZero (4 : ℕ) := ⟨by norm_num⟩
+  obtain ⟨C, hC0, hC⟩ := sum_chi_mangoldt_div_bound hχ
+  refine ⟨C + 40, by positivity, ?_⟩
+  intro x hx
+  have hsetP : (Nat.primesLE ⌊x⌋₊ : Finset ℕ) =
+      (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n.Prime) := by
+    ext n
+    simp only [Nat.mem_primesLE, Finset.mem_filter, Finset.mem_Icc]
     constructor
-    · rintro ⟨⟨_, h2⟩, hp⟩; exact ⟨by omega, hp⟩
-    · rintro ⟨h1, hp⟩; exact ⟨⟨hp.pos, by omega⟩, hp⟩
-  have hsplit := (sum_filter_add_sum_filter_not (Ioc 0 N) Nat.Prime (fun d => χ d * Λ d / d)).symm
-  have hprime : ∑ d ∈ (Ioc 0 N).filter Nat.Prime, χ d * Λ d / d =
-      ∑ p ∈ Nat.primesLE N, χ p * log p / p := by
-    rw [hset]; apply sum_congr rfl; intro p hp
-    have hp' : p.Prime := (Nat.mem_primesLE.1 hp).2
-    rw [ArithmeticFunction.vonMangoldt_apply_prime hp']
-  rw [hsplit, hprime, add_sub_cancel_left]
-  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun d _ => ?_).trans (HB N))
-  have hΛ : 0 ≤ Λ d := ArithmeticFunction.vonMangoldt_nonneg
-  rw [abs_div, abs_mul, abs_of_nonneg hΛ, Nat.abs_cast]
-  have hχ1 : |χ d| ≤ 1 := by rw [hχ]; split_ifs <;> simp
-  gcongr
-  calc |χ d| * Λ d ≤ 1 * Λ d := by gcongr
-    _ = Λ d := one_mul _
+    · rintro ⟨hn, hp⟩; exact ⟨⟨by have := hp.two_le; omega, hn⟩, hp⟩
+    · rintro ⟨⟨h1, h2⟩, hp⟩; exact ⟨h2, hp⟩
+  have hP : ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n.Prime),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n =
+      ∑ p ∈ Nat.primesLE ⌊x⌋₊, χ (p : ZMod 4) * (Real.log p : ℂ) / p := by
+    rw [hsetP]
+    apply Finset.sum_congr rfl
+    intro p hp
+    rw [ArithmeticFunction.vonMangoldt_apply_prime (Finset.mem_filter.mp hp).2]
+    push_cast
+    ring
+  have hN : ‖∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n‖ ≤ 40 := by
+    refine (norm_sum_le _ _).trans ?_
+    have hreal := sum_nonprime_mangoldt_div_le hx
+    refine le_trans (Finset.sum_le_sum ?_) hreal
+    intro n hn
+    have hn1 : 1 ≤ n := (Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1).1
+    have hnr : (0 : ℝ) < n := by exact_mod_cast hn1
+    have hΛ := ArithmeticFunction.vonMangoldt_nonneg (n := n)
+    have hχ1 := DirichletCharacter.norm_le_one χ (n : ZMod 4)
+    rw [norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hΛ]
+    have hnormn : ‖((n : ℂ))‖ = (n : ℝ) := by
+      rw [← Complex.ofReal_natCast, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hnr]
+    rw [hnormn]
+    apply div_le_div_of_nonneg_right _ (le_of_lt hnr)
+    calc ArithmeticFunction.vonMangoldt n * ‖χ (n : ZMod 4)‖
+        ≤ ArithmeticFunction.vonMangoldt n * 1 := mul_le_mul_of_nonneg_left hχ1 hΛ
+      _ = ArithmeticFunction.vonMangoldt n := by ring
+  have htot := hC x hx
+  have hsplit : ∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n =
+      (∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n.Prime),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n) +
+        ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n :=
+    (Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 ⌊x⌋₊) (fun n => n.Prime) _).symm
+  have hPbound : ‖∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n.Prime),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n‖ ≤ C + 40 := by
+    have h1 : ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n.Prime),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n =
+        (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n) -
+          ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod 4) / n := by
+      rw [hsplit]; ring
+    rw [h1]
+    exact le_trans (norm_sub_le _ _) (by linarith)
+  rw [← hP]
+  exact hPbound
 
-private lemma chi4_abs_le_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) (n : ℕ) :
-    |χ n| ≤ 1 := by
-  rw [hχ]; split_ifs <;> simp
 
-/-- floor bound: for 1 ≤ d ≤ N, the reciprocal of N / d is at most 2 d / N. -/
-private lemma inv_div_le_w {N d : ℕ} (hd : 0 < d) (hdN : d ≤ N) :
-    (1 : ℝ) / ((N / d : ℕ) : ℝ) ≤ 2 * d / N := by
-  have hq : 1 ≤ N / d := (Nat.one_le_div_iff hd).2 hdN
-  have hN : N < 2 * (N / d) * d := by
-    have h1 := Nat.div_add_mod N d
-    have h2 := Nat.mod_lt N hd
-    have h3 : d ≤ d * (N / d) := Nat.le_mul_of_pos_right d hq
-    nlinarith
-  have hNr : (N : ℝ) ≤ 2 * ((N / d : ℕ) : ℝ) * d := by exact_mod_cast hN.le
-  have hqpos : (0 : ℝ) < ((N / d : ℕ) : ℝ) := by exact_mod_cast hq
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (lt_of_lt_of_le hd hdN)
-  rw [div_le_div_iff₀ hqpos hNpos]
-  linarith
-
-/-- The Chebyshev step: Davenport Chapter 4 with Mathlib's Chebyshev.psi_le_const_mul_self.
-Pi / 4 times the sum of chi_4 d Lambda d / d over d at most N is bounded. -/
-private theorem chi4_vonMangoldt_bounded_w (χ : ℕ → ℝ)
-    (hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℕ, |∑ d ∈ Ioc 0 N, χ d * Λ d / d| ≤ B := by
-  obtain ⟨BU, hBU, HU⟩ := leaf_chi4_log_sum_bounded_w χ hχ
-  set C : ℝ := Real.log 4 + 4
-  have hC : 0 ≤ C := by positivity
-  refine ⟨2 * (BU + 2 * C), by positivity, ?_⟩
-  intro N
-  rcases Nat.eq_zero_or_pos N with hN0 | hNpos
-  · subst hN0; simp; positivity
-  have hNr : (0 : ℝ) < N := by exact_mod_cast hNpos
-  set T := ∑ d ∈ Ioc 0 N, χ d * Λ d / d
-  set E := ∑ d ∈ Ioc 0 N, χ d * Λ d / d * (∑ m ∈ Ioc 0 (N / d), χ m / m - π / 4)
-  have hid : π / 4 * T = ∑ n ∈ Ioc 0 N, χ n * log n / n - E := by
-    rw [leaf_chi4_log_convolution_w χ hχ N]
-    simp only [E, T]
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply sum_congr rfl; intro d _; ring
-  have hE : |E| ≤ 2 * C := by
-    calc |E| ≤ ∑ d ∈ Ioc 0 N, |χ d * Λ d / d * (∑ m ∈ Ioc 0 (N / d), χ m / m - π / 4)| :=
-          abs_sum_le_sum_abs _ _
-      _ ≤ ∑ d ∈ Ioc 0 N, 2 / (N : ℝ) * Λ d := by
-          apply sum_le_sum; intro d hd
-          rw [mem_Ioc] at hd
-          have hdpos : (0 : ℝ) < d := by exact_mod_cast hd.1
-          have hq : 1 ≤ N / d := (Nat.one_le_div_iff hd.1).2 hd.2
-          have hL := leaf_chi4_leibniz_tail_w χ hχ (N / d) hq
-          have hI := inv_div_le_w hd.1 hd.2
-          have hΛ : 0 ≤ Λ d := ArithmeticFunction.vonMangoldt_nonneg
-          rw [abs_mul, abs_div, abs_mul, abs_of_nonneg hΛ, abs_of_pos hdpos]
-          have hχ1 := chi4_abs_le_w χ hχ d
-          calc |χ d| * Λ d / d * |∑ m ∈ Ioc 0 (N / d), χ m / m - π / 4|
-              ≤ 1 * Λ d / d * (2 * d / N) := by
-                gcongr
-                exact hL.trans hI
-            _ = 2 / (N : ℝ) * Λ d := by field_simp
-      _ = 2 / (N : ℝ) * Chebyshev.psi N := by
-          rw [← mul_sum, Chebyshev.psi, Nat.floor_natCast]
-      _ ≤ 2 / (N : ℝ) * (C * N) := by
-          gcongr; exact Chebyshev.psi_le_const_mul_self hNr.le
-      _ = 2 * C := by field_simp
-  have hT : π / 4 * |T| ≤ BU + 2 * C := by
-    have h1 : |π / 4 * T| ≤ BU + 2 * C := by
-      rw [hid]
-      calc _ ≤ |∑ n ∈ Ioc 0 N, χ n * log n / n| + |E| := abs_sub _ _
-        _ ≤ _ := add_le_add (HU N) hE
-    rwa [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < π / 4)] at h1
-  have hpi : (1 : ℝ) / 2 ≤ π / 4 := by linarith [Real.pi_gt_three]
-  nlinarith [abs_nonneg T]
-
-/-- leaf_mertens_chi4 from the four LEAFs above, Davenport Chapter 4. -/
-private theorem mertens_chi4_of_leaves_w :
+/-- `leaf_mertens_chi4` of MertensMod4Bias.lean: the log-weighted prime sum with the real
+character mod 4 is bounded. -/
+private theorem chi4_real_log_prime_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1)
+    (hval : ∀ n : ℕ, χ (n : ZMod 4) =
+      if n % 4 = 1 then 1 else if n % 4 = 3 then -1 else 0) :
     ∃ B₀ : ℝ, 0 ≤ B₀ ∧ ∀ x : ℝ, 2 ≤ x →
       |∑ p ∈ Nat.primesLE ⌊x⌋₊,
-        (if p % 4 = 1 then (1 : ℝ) else if p % 4 = 3 then -1 else 0) * log p / p| ≤ B₀ := by
-  set χ : ℕ → ℝ := fun n => if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0 with hχd
-  have hχ : ∀ n, χ n = if n % 4 = 1 then (1 : ℝ) else if n % 4 = 3 then -1 else 0 :=
-    fun n => rfl
-  obtain ⟨B1, hB1, H1⟩ := chi4_vonMangoldt_bounded_w χ hχ
-  obtain ⟨B2, hB2, H2⟩ := leaf_chi4_prime_powers_w χ hχ
-  refine ⟨B1 + B2, by positivity, fun x _ => ?_⟩
-  set N := ⌊x⌋₊
-  have h := H2 N
-  have h1 := H1 N
-  change |∑ p ∈ Nat.primesLE N, χ p * log p / p| ≤ B1 + B2
-  have := abs_sub_abs_le_abs_sub (∑ p ∈ Nat.primesLE N, χ p * log p / p)
-    (∑ d ∈ Ioc 0 N, χ d * Λ d / d)
-  rw [abs_sub_comm] at this
-  linarith
+        (if p % 4 = 1 then (1 : ℝ) else if p % 4 = 3 then -1 else 0) * Real.log p / p| ≤ B₀ := by
+  obtain ⟨B, hB0, hB⟩ := sum_chi_log_div_prime_bound hχ
+  refine ⟨B, hB0, fun x hx => ?_⟩
+  have hcast : ((∑ p ∈ Nat.primesLE ⌊x⌋₊,
+      (if p % 4 = 1 then (1 : ℝ) else if p % 4 = 3 then -1 else 0) * Real.log p / p : ℝ) : ℂ) =
+      ∑ p ∈ Nat.primesLE ⌊x⌋₊, χ (p : ZMod 4) * (Real.log p : ℂ) / p := by
+    rw [Complex.ofReal_sum]
+    apply Finset.sum_congr rfl
+    intro p _
+    rw [hval p]
+    by_cases hp1 : p % 4 = 1
+    · rw [if_pos hp1, if_pos hp1]
+      push_cast
+      ring
+    · by_cases hp3 : p % 4 = 3
+      · rw [if_neg hp1, if_pos hp3, if_neg hp1, if_pos hp3]
+        push_cast
+        ring
+      · rw [if_neg hp1, if_neg hp3, if_neg hp1, if_neg hp3]
+        push_cast
+        ring
+  have hre : ∑ p ∈ Nat.primesLE ⌊x⌋₊,
+      (if p % 4 = 1 then (1 : ℝ) else if p % 4 = 3 then -1 else 0) * Real.log p / p =
+      (∑ p ∈ Nat.primesLE ⌊x⌋₊, χ (p : ZMod 4) * (Real.log p : ℂ) / p).re := by
+    have := congrArg Complex.re hcast
+    rw [Complex.ofReal_re] at this
+    exact this
+  rw [hre]
+  exact le_trans (Complex.abs_re_le_norm _) (hB x hx)
 
 
-end Chi4MertensAux
-
-/-- Abel summation for the sum of chi_4 p / p over a block of primes, for any weight chi, the weighted form of
-abel_recip in AlmostPrimes/Decomp1528b. -/
-private theorem abel_weighted_ns (χ : ℕ → ℝ) {x y : ℝ} (hy : 2 ≤ y) (hyx : y ≤ x) :
+/-- Abel summation for the sum of chi p / p over a block of primes, for any weight chi; the weighted
+form of abel_recip in AlmostPrimes/Decomp1528b. Inlined from MertensMod4Bias.lean. -/
+private theorem abel_weighted (χ : ℕ → ℝ) {x y : ℝ} (hy : 2 ≤ y) (hyx : y ≤ x) :
     ∑ p ∈ (Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime,
         χ p / p =
       (∑ p ∈ Nat.primesLE ⌊x⌋₊,
@@ -1146,25 +1470,28 @@ private theorem abel_weighted_ns (χ : ℕ → ℝ) {x y : ℝ} (hy : 2 ≤ y) (
   rw [hleft, hs, hs, hI] at h
   simpa [f, div_eq_mul_inv, mul_comm, sub_neg_eq_add] using h
 
-/-- The statement of leaf_mertens_mod4_bias, CONDITIONAL ON mertens_chi4_of_leaves_w.
-Abel summation gives a block bound 2 B_0 / log y, and log 2 is above 1/2. -/
-private theorem leaf_mertens_mod4_bias_proved :
+
+/-- The bias of the sums of 1/p between the classes 1 and 3 mod 4 is bounded, by Abel summation
+from chi4_real_log_prime_bound. Inlined from MertensMod4Bias.lean. -/
+private theorem chi4_bias_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1)
+    (hval : ∀ n : ℕ, χ (n : ZMod 4) =
+      if n % 4 = 1 then 1 else if n % 4 = 3 then -1 else 0) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ y x : ℝ, 2 ≤ y → y ≤ x →
       ∑ p ∈ ((Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime).filter (fun p => p % 4 = 1), (1 : ℝ) / p -
         ∑ p ∈ ((Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime).filter (fun p => p % 4 = 3), (1 : ℝ) / p ≤ B := by
-  obtain ⟨B₀, hB₀, H⟩ := mertens_chi4_of_leaves_w
+  obtain ⟨B₀, hB₀, H⟩ := chi4_real_log_prime_bound (χ := χ) hχ hval
   refine ⟨4 * B₀, by positivity, ?_⟩
   intro y x hy hyx
-  set χ : ℕ → ℝ := fun p => if p % 4 = 1 then (1 : ℝ) else if p % 4 = 3 then -1 else 0 with hχ
+  set ψ4 : ℕ → ℝ := fun p => if p % 4 = 1 then (1 : ℝ) else if p % 4 = 3 then -1 else 0 with hψ4
   set F := (Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime
   have heq : ∑ p ∈ F.filter (fun p => p % 4 = 1), (1 : ℝ) / p -
-      ∑ p ∈ F.filter (fun p => p % 4 = 3), (1 : ℝ) / p = ∑ p ∈ F, χ p / p := by
+      ∑ p ∈ F.filter (fun p => p % 4 = 3), (1 : ℝ) / p = ∑ p ∈ F, ψ4 p / p := by
     rw [Finset.sum_filter (s := F), Finset.sum_filter (s := F), ← sum_sub_distrib]
     apply sum_congr rfl
     intro p _
-    simp only [hχ]
+    simp only [hψ4]
     split_ifs with h1 h3 <;> first | omega | ring
-  rw [heq, abel_weighted_ns χ hy hyx]
+  rw [heq, abel_weighted ψ4 hy hyx]
   have hx2 : 2 ≤ x := hy.trans hyx
   have hl2 : (1 / 2 : ℝ) < log 2 := by
     have := Real.log_two_gt_d9; linarith
@@ -1172,7 +1499,7 @@ private theorem leaf_mertens_mod4_bias_proved :
   have hlx : 1 / 2 < log x := lt_of_lt_of_le hl2 (Real.log_le_log (by norm_num) hx2)
   have hlyp : 0 < log y := by linarith
   have hlxp : 0 < log x := by linarith
-  set Bf : ℝ → ℝ := fun t => ∑ p ∈ Nat.primesLE ⌊t⌋₊, χ p * log p / p with hBf
+  set Bf : ℝ → ℝ := fun t => ∑ p ∈ Nat.primesLE ⌊t⌋₊, ψ4 p * log p / p with hBf
   let w : ℝ → ℝ := fun t => 1 / (t * log t ^ 2)
   have hwi : IntervalIntegrable w MeasureTheory.volume y x := by
     apply ContinuousOn.intervalIntegrable
@@ -1228,23 +1555,26 @@ private theorem leaf_mertens_mod4_bias_proved :
     _ ≤ 2 * B₀ * 2 := mul_le_mul_of_nonneg_left hiy (by positivity)
     _ = 4 * B₀ := by ring
 
-/-- Each local factor of the Euler product is at least the exponential of omega p / p,
-since 1 - x is at most exp of -x. -/
-private theorem exp_le_inv_one_sub_ns {x : ℝ} (hx : x < 1) : Real.exp x ≤ (1 - x)⁻¹ := by
+
+/-- Each local factor of the Euler product is at least the exponential of omega p / p, since
+1 - x is at most exp of -x. Inlined from MertensMod4Split.lean. -/
+private theorem exp_le_inv_one_sub {x : ℝ} (hx : x < 1) : Real.exp x ≤ (1 - x)⁻¹ := by
   have h1 : 0 < 1 - x := by linarith
   have h2 : 1 - x ≤ Real.exp (-x) := by linarith [Real.add_one_le_exp (-x)]
   rw [le_inv_comm₀ (Real.exp_pos x) h1, ← Real.exp_neg]
   exact h2
 
-/-- The statement of leaf_euler_product_ge_log_ratio, CONDITIONAL ON leaf_mertens_mod4_bias_proved.
-Page 15: the product is at least exp of the sum of omega p / p, which is the sum of 1/p plus the
-sum over p = 3 mod 4 of 1/p, then mertens2_block and the bias leaf. -/
-private theorem leaf_euler_product_ge_log_ratio_proved :
+/-- Page 15: the product is at least exp of the sum of omega p / p, which is the sum of 1/p plus
+the sum over p = 3 mod 4 of 1/p, then mertens2_block and the bias bound. Inlined from
+MertensMod4Split.lean. -/
+private theorem product_ge_log_ratio_aux {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1)
+    (hval : ∀ n : ℕ, χ (n : ZMod 4) =
+      if n % 4 = 1 then 1 else if n % 4 = 3 then -1 else 0) :
     ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, wBig ≤ w → ∀ z : ℝ, 1 ≤ z →
       (Real.log z / Real.log w) ^ ((3 : ℝ) / 2) ≤
         C * ∏ p ∈ (range (⌊z⌋₊ + 1)).filter (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ z),
           (1 - (envelopingOmega w p : ℝ) / p)⁻¹ := by
-  obtain ⟨B, hB0, HB⟩ := leaf_mertens_mod4_bias_proved
+  obtain ⟨B, hB0, HB⟩ := chi4_bias_bound (χ := χ) hχ hval
   refine ⟨Real.exp (6 + B / 2), Real.exp_pos _, ?_⟩
   intro w hw z hz1
   have hwBig1 : (10 : ℝ) ≤ wBig := by
@@ -1273,12 +1603,12 @@ private theorem leaf_euler_product_ge_log_ratio_proved :
     have h0 : 0 ≤ (envelopingOmega w p : ℝ) / p := by positivity
     calc (1 : ℝ) = Real.exp 0 := Real.exp_zero.symm
       _ ≤ Real.exp ((envelopingOmega w p : ℝ) / p) := Real.exp_le_exp.mpr h0
-      _ ≤ _ := exp_le_inv_one_sub_ns (hx p hp)
+      _ ≤ _ := exp_le_inv_one_sub (hx p hp)
   have hP1 : 1 ≤ ∏ p ∈ F, (1 - (envelopingOmega w p : ℝ) / p)⁻¹ := one_le_prod₀ hfac1
   have hexpP : Real.exp (∑ p ∈ F, (envelopingOmega w p : ℝ) / p) ≤
       ∏ p ∈ F, (1 - (envelopingOmega w p : ℝ) / p)⁻¹ := by
     rw [Real.exp_sum]
-    exact prod_le_prod₀ (fun p _ => (Real.exp_pos _).le) (fun p hp => exp_le_inv_one_sub_ns (hx p hp))
+    exact prod_le_prod₀ (fun p _ => (Real.exp_pos _).le) (fun p hp => exp_le_inv_one_sub (hx p hp))
   by_cases hzw : z < w
   · -- below w the ratio is below one and the product is at least one
     have hlz : 0 ≤ Real.log z := Real.log_nonneg hz1
@@ -1362,8 +1692,6 @@ private theorem leaf_euler_product_ge_log_ratio_proved :
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hsum) (Real.exp_pos _).le
       _ ≤ _ := mul_le_mul_of_nonneg_left hexpP (Real.exp_pos _).le
 
-end Chi4MertensHelpers
-
 
 /-- LEAF: page 15, second inequality of the display after display 4.3,
 the product over w < p < z of the inverse of 1 - omega p / p is at least a constant times
@@ -1376,8 +1704,9 @@ theorem leaf_euler_product_ge_log_ratio :
     ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, wBig ≤ w → ∀ z : ℝ, 1 ≤ z →
       (Real.log z / Real.log w) ^ ((3 : ℝ) / 2) ≤
         C * ∏ p ∈ (range (⌊z⌋₊ + 1)).filter (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ z),
-          (1 - (envelopingOmega w p : ℝ) / p)⁻¹ :=
-  leaf_euler_product_ge_log_ratio_proved
+          (1 - (envelopingOmega w p : ℝ) / p)⁻¹ := by
+  obtain ⟨χ, hχ, -, -, hval⟩ := chi4_exists
+  exact product_ge_log_ratio_aux (χ := χ) hχ hval
 
 /-- Display 3.3 and display 3.4, the normalization phi W / W of the weight f
 compared with log w, as used on page 15 to match the lower bound of G_1.
@@ -1512,5 +1841,6 @@ theorem paper_enveloping_normalization_input_of_leaves :
         field_simp
     _ ≤ (10 : ℝ) ^ ((3 : ℝ) / 2) * CB / c₀ * envelopingG w 1 z :=
         mul_le_mul_of_nonneg_left hA (by positivity)
+
 
 end LeanLab.Teravainen2016
