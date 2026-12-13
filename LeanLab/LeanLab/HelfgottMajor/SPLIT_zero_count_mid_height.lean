@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_zero_count_explicit_upper
+import LeanLab.HelfgottMajor.ZeroCount1623
 
 /-!
 Split of the middle height range of the explicit upper count for the nontrivial zeros of a
@@ -84,6 +85,43 @@ lemma leaf_mid_zero_count_small_of_main_add_13_agy42 (q : ℕ) [NeZero q]
     mul_nonpos_of_nonneg_of_nonpos htp hlog
   linarith
 
+/-- The multiplicity weighted zero count below a height is the finite sum of the
+multiplicities over the zeros in the strip below that height. -/
+private lemma zeroCount_eq_strip_sum_mid (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
+    (T : ℝ) :
+    zeroCount χ T = ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset,
+      (ZeroCount1623.mult χ ρ : ℝ) := by
+  rw [zeroCount]
+  simp only [zeroWeight, ZeroCount1623.mult]
+  rw [← tsum_subtype {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T}
+    (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ))]
+  exact ZeroCount1623.tsum_zeroIdx χ T (fun z => (ZeroCount1623.mult χ z : ℝ))
+
+/-- Arithmetic of the middle range: the two sided book count has right side at most
+`13` when `2 * π ≤ q * t ≤ 2 * π * exp 1`. -/
+private lemma mid_closed_count_rhs_le_mid (q : ℕ) [NeZero q] (t : ℝ) (ht : 1 ≤ t)
+    (hlo : 2 * π ≤ q * t) (hhi : q * t ≤ 2 * π * exp 1) :
+    2 * ZeroCount1623.bookMain q t + 2 * ZeroCount1623.bookError q t ≤ 13 := by
+  have ht0 : 0 < t := by linarith
+  have hqt0 : 0 < (q : ℝ) * t := lt_of_lt_of_le (by positivity) hlo
+  have hmain : ZeroCount1623.bookMain q t ≤ 0 := by
+    unfold ZeroCount1623.bookMain
+    have hle1 : (q : ℝ) * t / (2 * π * exp 1) ≤ 1 :=
+      (div_le_one (by positivity)).mpr hhi
+    have hlog : log ((q : ℝ) * t / (2 * π * exp 1)) ≤ 0 :=
+      log_nonpos (div_pos hqt0 (by positivity)).le hle1
+    exact mul_nonpos_of_nonneg_of_nonpos (div_nonneg ht0.le (by positivity)) hlog
+  have hlogqt : log ((q : ℝ) * t) ≤ log (2 * π) + 1 := by
+    have h := log_le_log hqt0 hhi
+    rwa [log_mul (by positivity) (exp_pos 1).ne', log_exp] at h
+  have hl2pi : log (2 * π) ≤ 2 * π - 1 := log_le_sub_one_of_pos (by positivity)
+  have hpi : π < 3.1416 := pi_lt_d4
+  have herr : ZeroCount1623.bookError q t ≤ 0.15 * (2 * π) + 3.389 := by
+    unfold ZeroCount1623.bookError
+    linarith
+  linarith
+
 /-- LEAF. The count on the middle range is a small absolute number.  The middle range
 forces `t ≤ 2 * π * exp 1`, and on this bounded height the nontrivial zeros of `L χ` in
 the critical strip, counted with the analytic multiplicity, number at most `13`.  This is
@@ -93,7 +131,11 @@ theorem leaf_mid_zero_count_small (q : ℕ) [NeZero q] (χ : DirichletCharacter 
     (hχ : χ.IsPrimitive) (t : ℝ) (ht : 1 ≤ t)
     (hlo : 2 * π ≤ q * t) (hhi : q * t ≤ 2 * π * exp 1) :
     zeroCount χ t ≤ 13 := by
-  sorry
+  have h2 := ZeroCount1623.zero_count_two_sided χ hχ ht
+  have h3 := mid_closed_count_rhs_le_mid q t ht hlo hhi
+  rw [zeroCount_eq_strip_sum_mid q χ t]
+  have h4 := (abs_le.mp h2).2
+  linarith
 
 /-- LEAF. Numeric placement of the count.  If `t / π ≤ 2 * exp 1` and
 `log (2 * π) ≤ log (q * t)`, then `13 ≤ log (q * t) / 2 + 17.7 - t / π`: the half-log
