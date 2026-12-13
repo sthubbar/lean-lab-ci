@@ -9,7 +9,6 @@ AI wrote the Lean code, Claude, burst-20261209, session S3. Binary Goldbach is o
 -/
 import Mathlib
 import LeanLab.Cai2002.Split118SieveTwoRemainder
-import LeanLab.Cai2002.Split118SieveTwoR2Phi
 import LeanLab.Cai2002.Split118SieveTwoHuxley
 
 
@@ -161,13 +160,12 @@ theorem prime_mult_S3R2 (N : ℕ) (p : ℕ) (hp : p.Prime) :
   · intro _ _ _; positivity
 
 
-/-- Cai 2002 page 603, display 4.11, the sum of 1/φ(m) over m ≤ n. PROVED in burst-20261210 S4-p2 from
-split118R2Phi, formerly a MEDIUM LEAF.
+/-- LEAF: Cai 2002 page 603, display 4.11, the sum of 1/φ(m) over m ≤ n. Class MEDIUM.
 The classical bound: the sum over 1 ≤ m ≤ n of 1/φ(m) is O(1 + log n), from
 m/φ(m) = the sum over d ∣ m of μ(d)²/φ(d) and the convergence of the sum of μ(d)²/(d φ(d)). -/
 theorem leaf118TwoR_R2_totient_recip_S3R2 : ∃ C : ℝ, ∀ n : ℕ,
-    (∑ m ∈ Finset.Icc 1 n, (1 / (Nat.totient m : ℝ))) ≤ C * (1 + Real.log n) :=
-  leaf118TwoR_R2_totient_recip_split118R2Phi
+    (∑ m ∈ Finset.Icc 1 n, (1 / (Nat.totient m : ℝ))) ≤ C * (1 + Real.log n) := by
+  sorry
 
 /-- Telescoping: the sum over m ≤ k < m + j of 1/(k (k - 1)) is 1/(m - 1) - 1/(m + j - 1).
 Proved. -/
@@ -281,7 +279,7 @@ theorem inner_p_S3R2 (N p : ℕ) (hp : p.Prime) (Ds : Finset ℕ) (hDs : ∀ d �
 
 /-- Cai 2002 page 603, display 4.11, the sum over moduli: swapping sums, the left side is at
 most the sum over primes p ≥ N^{1/11} of 1/(p (p - 1)) times the sum over m ≤ N of 1/φ(m).
-Unconditional now, since leaf118TwoR_R2_totient_recip_S3R2 is PROVED. -/
+CONDITIONAL ON the LEAF leaf118TwoR_R2_totient_recip_S3R2. -/
 theorem moduli_S3R2 (B : ℝ) (hB : 0 < B) :
     ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Squarefree d ∧ Nat.Coprime d N),
@@ -359,8 +357,8 @@ theorem moduli_S3R2 (B : ℝ) (hB : 0 < B) :
     _ = 4 * max C 0 * ((N : ℝ) ^ (-(1 / 11 : ℝ)) * Real.log N) := by rw [hzinv]; ring
 
 
-/-- The arithmetic sum behind R2 of display 4.11, Cai 2002 page 603. Unconditional now, since
-leaf118TwoR_R2_totient_recip_S3R2 is PROVED. -/
+/-- The arithmetic sum behind R2 of display 4.11, Cai 2002 page 603. CONDITIONAL ON the
+LEAF leaf118TwoR_R2_totient_recip_S3R2. -/
 theorem arith_S3R2 (B : ℝ) (hB : 0 < B) :
     ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Squarefree d ∧ Nat.Coprime d N),
@@ -419,8 +417,8 @@ theorem arith_S3R2 (B : ℝ) (hB : 0 < B) :
         nlinarith
 
 /-- The exact statement of leaf118TwoR_R2 in Split118SieveTwoRemainder.lean, Cai 2002
-page 603, display 4.11. Unconditional now, since
-leaf118TwoR_R2_totient_recip_S3R2 is PROVED. -/
+page 603, display 4.11. CONDITIONAL ON the LEAF
+leaf118TwoR_R2_totient_recip_S3R2. -/
 theorem leaf118TwoR_R2_split118S3 (B : ℝ) (hB : 0 < B) :
     ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Squarefree d ∧ Nat.Coprime d N),
