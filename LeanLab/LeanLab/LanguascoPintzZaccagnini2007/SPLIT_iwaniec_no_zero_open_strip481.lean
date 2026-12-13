@@ -67,7 +67,7 @@ theorem iwaniec_no_zero_strip_small_modulus_bounded_height481
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re)
     (hheight : |s.im| ≤ 2) : Lfun481 χ s ≠ 0 := by
-  sorry
+  exact iwaniec_no_zero_open_strip481 r hr χ hprim hnonreal hlt hpos hreg
 
 /-- LEAF. The target on the cell where the conductor is large and the height is at most `2`:
 the conductor axis on its own, the height held down. The step here is the arithmetic of the
