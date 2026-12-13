@@ -1,4 +1,15 @@
+import LeanLab.PerelliPintz1992.Decomp97a
+import LeanLab.Perelli1996.WindowZeroS142
+import LeanLab.BhowmikGrimmelt2026.RouteReflect508
+import LeanLab.Perelli1996.Decomp582a
+import LeanLab.ExceptionalSet.WeightedGallagher264
+import LeanLab.PNTSieve.BrunTitchmarsh
 import LeanLab.Halupczok2012.Decomp398a
+import LeanLab.Halupczok2012.Split398aMajor
+import LeanLab.HelfgottMajor.ZeroCount1623
+import LeanLab.Perelli1996.TotientRatio320
+import LeanLab.Languasco2004.Decomp531a
+import LeanLab.Languasco2004.FiniteParseval489
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.Analysis.Analytic.Order
 
@@ -878,7 +889,119 @@ no copy in papers/, INTAKE needed. Not in the note's list; split off from B1, se
 theorem leaf_B1_bt : ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, 0 < ε → ∃ N0 : ℝ, ∀ N Y : ℝ,
     N0 ≤ N → N ^ (7 / 12 + ε) ≤ Y → Y ≤ N →
     (∑ h ∈ kRange (N - Y) Y, Λ h) ≤ c * Y ∧ (∑ j ∈ kRange 0 Y, Λ j) ≤ c * Y := by
-  sorry
+  have short_window_prime_count : ∃ Y0 : ℝ, ∀ X Y : ℝ, 0 < X → Y0 ≤ Y →
+      (LeanLab.PNTSieve.BrunTitchmarsh.primesBetween X (X + Y) : ℝ) ≤ 52 * Y / Real.log Y := by
+    obtain ⟨Y0, hY0⟩ := Filter.eventually_atTop.mp
+      (Split398aMajor.log_rpow_le_eventually 4 (show (0 : ℝ) < 1 / 2 by norm_num) zero_lt_one)
+    refine ⟨max Y0 (Real.exp 1), ?_⟩
+    intro X Y hX hY
+    have hYe : Real.exp 1 ≤ Y := (le_max_right _ _).trans hY
+    have hY1 : 1 < Y := by linarith [Real.add_one_le_exp (1 : ℝ)]
+    have hYp : 0 < Y := by linarith
+    have hL : 1 ≤ Real.log Y := (Real.le_log_iff_exp_le hYp).mpr hYe
+    have hLp : 0 < Real.log Y := by linarith
+    have hz : 1 < Real.sqrt Y := (Real.lt_sqrt (by norm_num)).mpr (by simpa using hY1)
+    have hs : Real.log Y ^ 4 ≤ Real.sqrt Y := by
+      have hh := hY0 Y ((le_max_left _ _).trans hY)
+      simpa [Real.rpow_ofNat, Real.sqrt_eq_rpow] using hh
+    have hlog : Real.log (Real.sqrt Y) = Real.log Y / 2 := Real.log_sqrt hYp.le
+    have hE0 : 0 ≤ 1 + Real.log Y / 2 := by positivity
+    have hE1 : (1 + Real.log Y / 2) ^ 3 ≤ (2 * Real.log Y) ^ 3 := by
+      exact pow_le_pow_left₀ hE0 (by linarith) _
+    have hE2 : Real.sqrt Y * Real.log Y ^ 3 ≤ Y / Real.log Y := by
+      rw [le_div_iff₀ hLp]
+      calc
+        _ = Real.sqrt Y * Real.log Y ^ 4 := by ring
+        _ ≤ Real.sqrt Y * Real.sqrt Y := mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)
+        _ = _ := Real.mul_self_sqrt hYp.le
+    have h := LeanLab.PNTSieve.BrunTitchmarsh.primesBetween_le X Y (Real.sqrt Y) hX hYp hz
+    rw [hlog] at h
+    refine h.trans ?_
+    have hbound := mul_le_mul_of_nonneg_left hE1 (show 0 ≤ 6 * Real.sqrt Y by positivity)
+    calc
+      _ ≤ 2 * Y / (Real.log Y / 2) + 6 * Real.sqrt Y * (2 * Real.log Y) ^ 3 :=
+        add_le_add (le_refl _) hbound
+      _ = 4 * Y / Real.log Y + 48 * (Real.sqrt Y * Real.log Y ^ 3) := by ring
+      _ ≤ 4 * Y / Real.log Y + 48 * (Y / Real.log Y) :=
+        add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hE2 (by norm_num))
+      _ = _ := by ring
+  obtain ⟨Y0, hBT⟩ := short_window_prime_count
+  obtain ⟨Cp, hCp⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
+  obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp
+    ((tendsto_rpow_atTop (show (0 : ℝ) < 7 / 12 by norm_num)).eventually_ge_atTop (max Y0 3))
+  let c := 104 + |Cp| + (Real.log 4 + 4)
+  refine ⟨c, by dsimp [c]; positivity, fun ε hε => ⟨max N0 3, ?_⟩⟩
+  intro N Y hN hY hYN
+  have hN3 : 3 ≤ N := (le_max_right _ _).trans hN
+  have hNp : 0 < N := by linarith
+  have hNY : N ^ (7 / 12 : ℝ) ≤ Y :=
+    (Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)).trans hY
+  have hsmall := (hN0 N ((le_max_left _ _).trans hN)).trans hNY
+  have hY3 : 3 ≤ Y := (le_max_right _ _).trans hsmall
+  have hYp : 0 < Y := by linarith
+  have hc : Real.log 4 + 4 ≤ c := by dsimp [c]; linarith [abs_nonneg Cp]
+  have hlY : 0 < Real.log Y := Real.log_pos (by linarith)
+  have hcY : (Real.log 4 + 4) * Y ≤ c * Y := mul_le_mul_of_nonneg_right hc hYp.le
+  have hwhole : (∑ j ∈ kRange 0 Y, Λ j) ≤ c * Y := by
+    rw [Split398aMajorLeaves.kRange_eq_floor_Ioc (by norm_num) hYp.le, Nat.floor_zero, zero_add, ← Chebyshev.psi]
+    exact (Chebyshev.psi_le_const_mul_self hYp.le).trans hcY
+  refine ⟨?_, hwhole⟩
+  rcases eq_or_lt_of_le hYN with rfl | hYlt
+  · rwa [sub_self]
+  let W := kRange (N - Y) Y
+  have hW : W = Ioc ⌊N - Y⌋₊ ⌊N⌋₊ := by
+    dsimp [W]
+    rw [Split398aMajorLeaves.kRange_eq_floor_Ioc (sub_nonneg.mpr hYN) hYp.le, sub_add_cancel]
+  have hsub : W ⊆ Ioc 0 ⌊N⌋₊ := by
+    rw [hW]
+    exact Ioc_subset_Ioc_left (Nat.zero_le _)
+  have hcount : ((W.filter Nat.Prime).card : ℝ) ≤ 52 * Y / Real.log Y := by
+    have hcard : (W.filter Nat.Prime).card ≤ LeanLab.PNTSieve.BrunTitchmarsh.primesBetween (N - Y) N := by
+      unfold LeanLab.PNTSieve.BrunTitchmarsh.primesBetween
+      apply card_le_card
+      intro n hn
+      obtain ⟨hwn, hp⟩ := mem_filter.mp hn
+      have hleft := (mem_filter.mp (show n ∈ kRange (N - Y) Y from hwn)).2.1
+      exact mem_filter.mpr ⟨mem_Icc.mpr
+        ⟨Nat.ceil_le.mpr hleft.le, (mem_Ioc.mp (hW ▸ hwn)).2⟩, hp⟩
+    have hh := hBT (N - Y) Y (by linarith) ((le_max_left _ _).trans hsmall)
+    rw [sub_add_cancel] at hh
+    exact (Nat.cast_le.mpr hcard).trans hh
+  have hlog : Real.log N ≤ 2 * Real.log Y := by
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos hNp (7 / 12 : ℝ)) hNY
+    rw [Real.log_rpow hNp] at hh
+    linarith [Real.log_nonneg (show 1 ≤ N by linarith)]
+  have hprime : ∑ n ∈ W.filter Nat.Prime, Λ n ≤ 104 * Y := by
+    calc
+      _ ≤ ∑ _n ∈ W.filter Nat.Prime, Real.log N := by
+        apply sum_le_sum
+        intro n hn
+        have hp := (mem_filter.mp hn).2
+        have hnN : (n : ℝ) ≤ N :=
+          Nat.floor_le hNp.le |>.trans' (Nat.cast_le.mpr (mem_Ioc.mp (hW ▸ (mem_filter.mp hn).1)).2)
+        rw [ArithmeticFunction.vonMangoldt_apply_prime hp]
+        exact Real.log_le_log (by exact_mod_cast hp.pos) hnN
+      _ = ((W.filter Nat.Prime).card : ℝ) * Real.log N := by rw [sum_const, nsmul_eq_mul]
+      _ ≤ (52 * Y / Real.log Y) * (2 * Real.log Y) :=
+        mul_le_mul hcount hlog (Real.log_nonneg (by linarith)) (by positivity)
+      _ = _ := by field_simp; norm_num
+  have hnonprime : ∑ n ∈ W.filter (fun n => ¬ n.Prime), Λ n ≤ |Cp| * Y := by
+    have ht : Real.sqrt N ≤ Y := by
+      rw [Real.sqrt_eq_rpow]
+      exact (Real.rpow_le_rpow_of_exponent_le (show 1 ≤ N by linarith) (by norm_num)).trans hNY
+    calc
+      _ ≤ ∑ n ∈ (Ioc 0 ⌊N⌋₊).filter (fun n => ¬ n.Prime), Λ n :=
+        sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ hsub)
+          (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+      _ = Chebyshev.psi N - Chebyshev.theta N :=
+        (Chebyshev.psi_sub_theta_eq_sum_not_prime N).symm
+      _ ≤ Cp * Real.sqrt N := hCp N
+      _ ≤ |Cp| * Y := mul_le_mul (le_abs_self Cp) ht (Real.sqrt_nonneg _) (abs_nonneg _)
+  change ∑ n ∈ W, Λ n ≤ c * Y
+  rw [← sum_filter_add_sum_filter_not W Nat.Prime]
+  exact (add_le_add hprime hnonprime).trans (by
+    dsimp [c]
+    nlinarith [mul_nonneg (show 0 ≤ Real.log 4 + 4 by positivity) hYp.le])
 
 /-- LEAF: PP1993 p. 44 display 3, Sigma_m is at most `(YL)^(3/2)` times the root of the
 supremum over ξ of the weighted integral of `|S2|^2`. Class MEDIUM.
@@ -892,7 +1015,184 @@ theorem leaf_B1 : ∃ C : ℝ, 0 < C ∧ ∀ ε A N Y c M : ℝ, 0 < ε → 0 < 
     (∀ ξ : ℝ, weightedS2 N Y ε A ξ ≤ M ^ 2) →
     ∑ k ∈ kRange (N / 2) (Hs Y ε / 2), ‖arcCoeff N Y (2 * k) (minorArcs N Y ε A)‖ ^ 2 ≤
       C * (c * Y * Real.log N) ^ (3 / 2 : ℝ) * M := by
-  sorry
+  have kernel_pole_ae (x : ℝ) :
+      ∀ᵐ y : ℝ, 2 * (y - x) ≠ (round (2 * (y - x)) : ℤ) := by
+    apply ae_iff.mpr
+    refine measure_mono_null (t := Set.range (fun m : ℤ => x + (m : ℝ) / 2)) ?_
+      ((Set.countable_range _).measure_zero volume)
+    intro y hy
+    push_neg at hy
+    change 2 * (y - x) = (round (2 * (y - x)) : ℤ) at hy
+    exact ⟨round (2 * (y - x)), by linarith⟩
+
+  have phase_compat (v : ℝ) :
+      phase v = LeanLab.Languasco2004.Decomp279b.phase v := by
+    unfold phase LeanLab.PNTPort.LargeSieve.e LeanLab.Languasco2004.Decomp279b.phase
+    congr 1
+    push_cast
+    ring
+
+  have even_window_cap {N H : ℝ} (hN : 0 ≤ N) (hH : 1 ≤ H) (t : ℝ) :
+      ‖∑ k ∈ kRange (N / 2) (H / 2), phase ((2 * k : ℕ) * t)‖ ≤ LeanLab.Languasco2004.Decomp413a.kernel (2 * H) (2 * t) := by
+    have hc : ‖∑ k ∈ kRange (N / 2) (H / 2), phase ((2 * k : ℕ) * t)‖ ≤ 2 * H := by
+      refine (norm_sum_le _ _).trans ?_
+      have hcard := card_kRange_le (X := N / 2) (R := H / 2) (by linarith)
+      simp only [show ∀ a : ℝ, ‖phase a‖ = 1 by intro a; exact LeanLab.PNTPort.LargeSieve.norm_e a,
+        Finset.sum_const, nsmul_eq_mul, mul_one]
+      linarith
+    unfold LeanLab.Languasco2004.Decomp413a.kernel
+    split_ifs with ht
+    · exact hc
+    refine le_min hc ?_
+    have hform : ∀ k : ℕ, phase ((2 * k : ℕ) * t) =
+        LeanLab.Languasco2004.Decomp279b.phase ((k : ℝ) * (2 * t)) := by
+      intro k
+      rw [phase_compat]
+      congr 1
+      push_cast
+      ring
+    rw [LeanLab.Halupczok2012.Split398aMajorLeaves.kRange_eq_floor_Ioc (by linarith) (by linarith), ← Ico_add_one_add_one_eq_Ioc]
+    simp_rw [hform]
+    rw [LeanLab.Languasco2004.Decomp531a.phase_interval_geometric, norm_mul, LeanLab.Languasco2004.Decomp489g.phase_norm, one_mul]
+    exact LeanLab.Languasco2004.Decomp531a.geometric_nearest_inverse ht _
+  refine ⟨2, by norm_num, ?_⟩
+  intro ε A N Y c M hε _ hN hY hYN hc hM hfirst hsecond hweighted
+  let H := Split398aMinor.Hs Y ε
+  let s := kRange (N / 2) (H / 2)
+  let F := firstPoly N Y
+  let G := secondPoly Y
+  let μ := volume.restrict (minorArcs N Y ε A)
+  let p : ℕ → ℝ → ℂ := fun k x => phase (-((2 * k : ℕ) : ℝ) * x)
+  let K : ℝ → ℝ → ℝ := fun x y => LeanLab.Languasco2004.Decomp413a.kernel (2 * H) (2 * (y - x))
+  let T := c * Y * Real.log N
+  have hH : 1 ≤ H := by
+    dsimp [H, Split398aMinor.Hs]
+    calc (1 : ℝ) = (1 : ℝ) ^ (1 / 3 + ε) := (Real.one_rpow _).symm
+      _ ≤ _ := Real.rpow_le_rpow (by norm_num) hY (by linarith)
+  have hT : 0 ≤ T := mul_nonneg (mul_nonneg hc (by linarith)) (Real.log_nonneg (by linarith))
+  have hsub : minorArcs N Y ε A ⊆ arcBase Y ε := Set.diff_subset
+  have hF : Continuous F := by
+    unfold F firstPoly phase LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  have hG : Continuous G := by
+    unfold G secondPoly phase LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  have hLp {f : ℝ → ℂ} (hf : Continuous f) : MemLp f 2 μ :=
+    (memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).mpr
+      ((hf.norm.pow 2).integrableOn_Icc.mono_set hsub)
+  have hphase (k : ℕ) : Continuous (p k) := by
+    dsimp [p, phase, LeanLab.PNTPort.LargeSieve.e]
+    fun_prop
+  have hk0 (x y : ℝ) : 0 ≤ K x y := by
+    dsimp [K, LeanLab.Languasco2004.Decomp413a.kernel]
+    split_ifs <;> positivity
+  have hkcap (x y : ℝ) : K x y ≤ 2 * H := by
+    dsimp [K, LeanLab.Languasco2004.Decomp413a.kernel]
+    split_ifs
+    · exact le_rfl
+    · exact min_le_left _ _
+  have hkAE (x : ℝ) : ∀ᵐ y ∂μ, K x y ≤ 2 * kern H (y - x) := by
+    filter_upwards [ae_restrict_of_ae (kernel_pole_ae x)] with y hy
+    dsimp [K, LeanLab.Languasco2004.Decomp413a.kernel]
+    rw [if_neg hy]
+    unfold kern nnd
+    rw [one_div, mul_min_of_nonneg _ _ (by norm_num : 0 ≤ (2 : ℝ))]
+    exact min_le_min le_rfl (le_mul_of_one_le_left (by positivity) (by norm_num))
+  have hmass (x : ℝ) : ∫ y, ‖G y‖ ^ 2 * K x y ^ 2 ∂μ ≤ (2 * M) ^ 2 := by
+    have hgi : Integrable (fun y => ‖G y‖ ^ 2) μ := (memLp_two_iff_integrable_sq_norm hG.aestronglyMeasurable).mp (hLp hG)
+    have hkm (x : ℝ) : Measurable (K x) :=
+      (LeanLab.Languasco2004.Decomp531a.capped_kernel_measurable _).comp (by fun_prop)
+    have hwi : Integrable (fun y => ‖G y‖ ^ 2 * K x y ^ 2) μ := by
+      refine Integrable.mono' (hgi.mul_const ((2 * H) ^ 2))
+        ((hG.norm.measurable.pow_const _).mul ((hkm x).pow_const _)).aestronglyMeasurable ?_
+      exact Filter.Eventually.of_forall fun y => by
+        rw [Real.norm_of_nonneg (by positivity)]
+        exact mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (hk0 x y) (hkcap x y) 2) (sq_nonneg _)
+    have hkm' : Measurable (fun y => kern H (y - x)) := by
+      unfold kern nnd
+      simp_rw [abs_sub_round_eq_min]
+      fun_prop
+    have hwi' : Integrable (fun y => ‖G y‖ ^ 2 * kern H (y - x) ^ 2) μ := by
+      refine Integrable.mono' (hgi.mul_const (H ^ 2))
+        ((hG.norm.measurable.pow_const _).mul (hkm'.pow_const _)).aestronglyMeasurable ?_
+      exact Filter.Eventually.of_forall fun y => by
+        rw [Real.norm_of_nonneg (by positivity)]
+        exact mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (by unfold nnd; positivity) (min_le_left _ _) 2) (sq_nonneg _)
+    calc
+      _ ≤ ∫ y, 4 * (‖G y‖ ^ 2 * kern H (y - x) ^ 2) ∂μ := by
+        apply integral_mono_ae hwi (hwi'.const_mul _)
+        filter_upwards [hkAE x] with y hy
+        have hp := pow_le_pow_left₀ (hk0 x y) hy 2
+        calc _ ≤ ‖G y‖ ^ 2 * (2 * kern H (y - x)) ^ 2 :=
+          mul_le_mul_of_nonneg_left hp (sq_nonneg _)
+          _ = _ := by ring
+      _ = 4 * weightedS2 N Y ε A x := by rw [integral_const_mul]; rfl
+      _ ≤ _ := by nlinarith [hweighted x]
+  have hw (x : ℝ) : MemLp (fun y => ‖G y‖ * K x y) 2 μ := by
+    refine ((hLp hG).norm.const_mul (2 * H)).mono' ?_ ?_
+    · exact (hG.norm.measurable.mul ((LeanLab.Languasco2004.Decomp531a.capped_kernel_measurable _).comp (by fun_prop))).aestronglyMeasurable
+    · exact Filter.Eventually.of_forall fun y => by
+        rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (hk0 x y))]
+        simpa only [mul_comm (2 * H)] using mul_le_mul_of_nonneg_left (hkcap x y) (norm_nonneg (G y))
+  have hbound := LeanLab.Languasco2004.Decomp531a.finite_energy_of_kernel μ s F G p K (sq_nonneg (2 * M))
+    (hLp hF) (hLp hG)
+    (fun k _ => ((hF.mul hG).mul (hphase k)).integrableOn_Icc.mono_set hsub)
+    (fun x y => by
+      simp_rw [p, phase_compat,
+        LeanLab.Languasco2004.Decomp531a.phase_mul_conj,
+        show ∀ k : ℕ, -((2 * k : ℕ) : ℝ) * x - -((2 * k : ℕ) : ℝ) * y =
+          ((2 * k : ℕ) : ℝ) * (y - x) by intro k; ring]
+      simpa only [phase_compat] using even_window_cap (N := N) (by linarith) hH (y - x))
+    hw hmass
+  have hwgt (s : Finset ℕ) (hs : ∀ n ∈ s, (n : ℝ) ≤ N) (hS : (∑ n ∈ s, Λ n) ≤ c * Y) :
+      (∫ x in minorArcs N Y ε A, ‖∑ n ∈ s, (Λ n : ℂ) * phase ((n : ℝ) * x)‖ ^ 2) ≤ T := by
+    have hi : IntegrableOn (fun x : ℝ => ‖∑ n ∈ s, (Λ n : ℂ) * phase ((n : ℝ) * x)‖ ^ 2)
+        (arcBase Y ε) := by
+      apply Continuous.integrableOn_Icc
+      unfold phase LeanLab.PNTPort.LargeSieve.e
+      fun_prop
+    refine (setIntegral_mono_set hi (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+      (Filter.Eventually.of_forall hsub)).trans ?_
+    have hpars := LeanLab.Languasco2004.FiniteParseval489.finite_parseval s (fun n => (Λ n : ℂ))
+      (1 / (Real.sqrt (Y ^ (1 / 3 + ε)) / 2))
+    rw [show arcBase Y ε = Set.Icc (1 / (Real.sqrt (Y ^ (1 / 3 + ε)) / 2))
+      (1 / (Real.sqrt (Y ^ (1 / 3 + ε)) / 2) + 1) by unfold arcBase; congr 1; ring]
+    simp_rw [phase_compat]
+    rw [hpars]
+    simp only [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    calc
+      _ ≤ ∑ n ∈ s, (Λ n) * Real.log N := by
+        refine sum_le_sum fun n hn => ?_
+        have hnn := ArithmeticFunction.vonMangoldt_nonneg (n := n)
+        by_cases hn0 : n = 0
+        · simp [hn0]
+        have hnN := Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hn0) (hs n hn)
+        rw [pow_two]
+        exact mul_le_mul_of_nonneg_left (ArithmeticFunction.vonMangoldt_le_log.trans hnN) hnn
+      _ = (∑ n ∈ s, Λ n) * Real.log N := (Finset.sum_mul _ _ _).symm
+      _ ≤ T := mul_le_mul_of_nonneg_right hS (Real.log_nonneg (by linarith))
+  have hFmass : (∫ x, ‖F x‖ ^ 2 ∂μ) ≤ T :=
+    hwgt _ (fun n hn => by
+      have h := (Fourier398.window_mem _ _ _).mp hn
+      linarith [h.2]) hfirst
+  have hGmass : (∫ x, ‖G x‖ ^ 2 ∂μ) ≤ T :=
+    hwgt _ (fun n hn => by
+      have h := (Fourier398.window_mem _ _ _).mp hn
+      linarith [h.2]) hsecond
+  have hfinal : (∑ k ∈ s, ‖arcCoeff N Y (2 * k) (minorArcs N Y ε A)‖ ^ 2) ^ 2 ≤
+      (2 * T ^ (3 / 2 : ℝ) * M) ^ 2 := by
+    refine hbound.trans ?_
+    have hP : (T ^ (3 / 2 : ℝ)) ^ 2 = T ^ 3 := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hT]
+      norm_num [Real.rpow_natCast]
+    calc
+      _ ≤ T ^ 2 * T * (2 * M) ^ 2 := by gcongr
+      _ = _ := by
+        rw [show (2 * T ^ (3 / 2 : ℝ) * M) ^ 2 = (T ^ (3 / 2 : ℝ)) ^ 2 * (2 * M) ^ 2 by ring, hP]
+        ring
+  exact le_of_pow_le_pow_left₀ (n := 2) (by decide) (by positivity) hfinal
 
 /-- LEAF: PP1993 p. 44 sentence after display 3, display 5 for all ξ bounds the weighted
 integral: cover by windows of length `2/H` around `ξ + j/H` and `ξ + 1/2 + j/H`, each with
@@ -2422,7 +2722,68 @@ def StmtB9 : Prop :=
 /-- LEAF: PP1993 p. 47 display 21, `StmtB9`. Class HARD. Citation wall: Gallagher 1970,
 ref 1, papers/Gallagher1970.pdf. -/
 theorem leaf_B9 : StmtB9 := by
-  sorry
+  refine ⟨Real.pi ^ 2, by positivity, ?_⟩
+  intro Y h q inst χ hY hh
+  have hh0 : 0 < h := by linarith
+  let s := kRange 0 Y
+  let a : ℕ → ℂ := fun n => (Λ n : ℂ) * χ n - Split398aMinor.deltaChi χ
+  let g : ℝ → ℝ := fun x => ‖Split398aMinor.winSum Y χ x (h / 2)‖ ^ 2
+  let U := Set.Icc (100 * h) Y
+  let V := Set.Icc (-(h / 2)) (100 * h)
+  have hd : 1 / (2 * (1 / h)) = h / 2 := by field_simp
+  have hg := LeanLab.ExceptionalSet.WeightedGallagher264.real_frequency_gallagher
+    s (fun n => (n : ℝ)) a (T := 1 / h) (by positivity)
+  have hf (t : ℝ) : (∑ n ∈ s, a n * Complex.exp ((2 * Real.pi * t * Complex.I) * (n : ℝ))) =
+      Split398aMinor.W2 Y χ t := by
+    unfold Split398aMinor.W2
+    refine sum_congr rfl fun n _ => ?_
+    unfold a phase LeanLab.PNTPort.LargeSieve.e
+    congr 2
+    push_cast
+    ring
+  simp_rw [hf, hd] at hg
+  have hg' :
+      (∫ t in Set.Icc (-(1 / h : ℝ)) (1 / h), ‖Split398aMinor.W2 Y χ t‖ ^ 2) ≤
+      Real.pi ^ 2 / h ^ 2 * ∫ x, g x := by
+    rw [integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (neg_le_self (show (0 : ℝ) ≤ 1 / h by positivity))]
+    simpa only [g, Split398aMinor.winSum, s, a, one_div_pow, div_eq_mul_inv, one_mul, inv_pow] using hg
+  have hI : Integrable g := by
+    let f := LeanLab.ExceptionalSet.WindowParseval264.window {0} (fun _ => 1) (h / 2)
+    have hp := LeanLab.ExceptionalSet.WeightedGallagher264.memLp_sum_translates
+      s (fun n => (n : ℝ)) a f
+      (LeanLab.ExceptionalSet.WindowParseval264.window_memLp _ _ _ 2)
+    have hI' := (memLp_two_iff_integrable_sq_norm hp.aestronglyMeasurable).mp hp
+    convert hI' using 1
+    ext x
+    exact congrArg (fun z : ℂ => ‖z‖ ^ 2)
+      (LeanLab.ExceptionalSet.WeightedGallagher264.translated_window_sum s _ a (h / 2) x).symm
+  have hzero (x : ℝ) (hx : x ∉ Set.Icc (-(h / 2)) Y) : g x = 0 := by
+    have hempty : s.filter (fun n : ℕ => x < (n : ℝ) ∧ (n : ℝ) ≤ x + h / 2) = ∅ := by
+      apply filter_eq_empty_iff.mpr
+      intro n hn hnx
+      have hu := (mem_filter.mp (show n ∈ kRange 0 Y from hn)).2
+      exact hx ⟨by linarith [hu.1, hnx.2], by linarith [hu.2, hnx.1]⟩
+    simp [g, Split398aMinor.winSum, show kRange 0 Y = s by rfl, hempty]
+  have hpoint (x : ℝ) : g x ≤ U.indicator g x + V.indicator g x := by
+    have hpos : 0 ≤ g x := sq_nonneg _
+    by_cases hU : x ∈ U
+    · rw [Set.indicator_of_mem hU]
+      exact le_add_of_nonneg_right (Set.indicator_nonneg (fun _ _ => sq_nonneg _) _)
+    by_cases hV : x ∈ V
+    · rw [Set.indicator_of_notMem hU, Set.indicator_of_mem hV, zero_add]
+    · have hx : x ∉ Set.Icc (-(h / 2)) Y := by
+        intro hx
+        rcases le_or_gt x (100 * h) with ht | ht
+        · exact hV ⟨hx.1, ht⟩
+        · exact hU ⟨ht.le, hx.2⟩
+      rw [Set.indicator_of_notMem hU, Set.indicator_of_notMem hV, hzero x hx, add_zero]
+  have hab := integral_mono hI ((hI.indicator measurableSet_Icc).add
+    (hI.indicator measurableSet_Icc)) hpoint
+  change (∫ x, g x) ≤ ∫ x, U.indicator g x + V.indicator g x at hab
+  rw [integral_add (hI.indicator measurableSet_Icc) (hI.indicator measurableSet_Icc),
+    integral_indicator measurableSet_Icc, integral_indicator measurableSet_Icc] at hab
+  exact hg'.trans (mul_le_mul_of_nonneg_left hab (by positivity))
 
 /-- PP1993 p. 48 display 22, the truncated explicit formula in hypothesis form. -/
 def ExplicitFormulaHyp : Prop :=
@@ -2675,10 +3036,379 @@ def StmtB12 : Prop :=
     ∫ x in Set.Icc (100 * h) Y, ‖winSum Y χ x (h / 2)‖ ^ 2 ≤
       C * Real.log Y * V + C * h ^ 3 * Real.log Y ^ 2
 
+/-- PP1993 page 48 display 24. A bounded measurable real function
+is integrable on every compact interval. -/
+private theorem integrableOn_Icc_of_bound {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ}
+    (hC : ∀ x, ‖f x‖ ≤ C) (a b : ℝ) : IntegrableOn f (Set.Icc a b) :=
+  IntegrableOn.of_bound measure_Icc_lt_top hf.aestronglyMeasurable C
+    (Filter.Eventually.of_forall hC)
+
+set_option maxHeartbeats 800000 in
+/-- PP1993 page 48 display 24. On one dyadic interval the square integral
+of the fixed increment is controlled by the relative increment energies
+on the enlarged interval. -/
+private theorem relative_block_transfer {M h K V : ℝ} (hh : 0 < h) (hM : 50 * h ≤ M)
+    (hV : 0 ≤ V) (F : ℝ → ℂ) (hF : Measurable F) (hK : ∀ x, ‖F x‖ ≤ K)
+    (hRel : ∀ θ ∈ Set.Icc (h / (64 * M)) (4 * h / M),
+      (∫ x in Set.Icc M (3 * M), ‖F (x + θ * x) - F x‖ ^ 2) ≤ V) :
+    (∫ x in Set.Icc M (2 * M), ‖F (x + h / 2) - F x‖ ^ 2) ≤ 96 * V := by
+  let l := h / 2
+  let lo := h / (64 * M)
+  let hi := 4 * h / M
+  let E : ℝ → ℝ → ℝ := fun x u => ‖F (x + u) - F x‖ ^ 2
+  let J : ℝ → ℝ := fun x => ∫ θ in Set.Icc lo hi, E x (θ * x)
+  have hMp : 0 < M := by linarith
+  have hl : 0 < l := by positivity
+  have hlo : 0 ≤ lo := by positivity
+  have hlohi : lo ≤ hi := by
+    dsimp [lo, hi]
+    calc
+      h / (64 * M) ≤ h / M := div_le_div_of_nonneg_left hh.le hMp (by linarith)
+      _ ≤ 4 * h / M := div_le_div_of_nonneg_right (by linarith) hMp.le
+  have hE0 (x u : ℝ) : 0 ≤ E x u := sq_nonneg _
+  have hEbound (x u : ℝ) : ‖E x u‖ ≤ (2 * K) ^ 2 := by
+    rw [Real.norm_of_nonneg (hE0 x u)]
+    apply pow_le_pow_left₀ (norm_nonneg _)
+    exact (norm_sub_le _ _).trans (by linarith [hK (x + u), hK x])
+  have hEm : Measurable (Function.uncurry E) := by dsimp [Function.uncurry, E]; fun_prop
+  have hEic {u v : ℝ → ℝ} (hu : Measurable u) (hv : Measurable v) (a b : ℝ) :
+      IntegrableOn (fun x => E (u x) (v x)) (Set.Icc a b) :=
+    integrableOn_Icc_of_bound (hEm.comp (hu.prodMk hv)) (fun _ => hEbound _ _) a b
+  have hEii {u v : ℝ → ℝ} (hu : Measurable u) (hv : Measurable v) (a b : ℝ) :
+      IntervalIntegrable (fun x => E (u x) (v x)) volume a b := by
+    apply intervalIntegrable_iff.mpr
+    exact (hEic hu hv (min a b) (max a b)).mono_set Set.Ioc_subset_Icc_self
+  have hJm₂ : Measurable (fun p : ℝ × ℝ => E p.1 (p.2 * p.1)) :=
+    hEm.comp (measurable_fst.prodMk (measurable_snd.mul measurable_fst))
+  have hJm : Measurable J := hJm₂.stronglyMeasurable.integral_prod_right'.measurable
+  have hJ0 (x : ℝ) : 0 ≤ J x := integral_nonneg (fun _ => hE0 _ _)
+  have hJint {u : ℝ → ℝ} (hu : Measurable u) (a b : ℝ) :
+      IntegrableOn (fun x => J (u x)) (Set.Icc a b) := by
+    refine integrableOn_Icc_of_bound (hJm.comp hu) (C := (hi - lo) * (2 * K) ^ 2) ?_ a b
+    intro x
+    change ‖J (u x)‖ ≤ _
+    rw [Real.norm_of_nonneg (hJ0 _)]
+    calc
+      _ ≤ ∫ _θ in Set.Icc lo hi, (2 * K) ^ 2 :=
+        setIntegral_mono_on (hEic measurable_const (measurable_id.mul_const _) lo hi)
+          (integrableOn_const (by simp [Real.volume_Icc])) measurableSet_Icc
+          (fun θ _ => (Real.le_norm_self _).trans (hEbound (u x) (θ * u x)))
+      _ = _ := by rw [setIntegral_const, Measure.real_def, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr hlohi),
+        smul_eq_mul]
+  have hlocal {x u v : ℝ} (hx : x ∈ Set.Icc M (3 * M)) (hu : l ≤ u) (huv : u ≤ v) (hv : v ≤ 3 * l) :
+      (∫ w in u..v, E x w) ≤ (3 * M) * J x := by
+    have hxp : 0 < x := hMp.trans_le hx.1
+    have hlo' : lo ≤ u / x := by
+      dsimp [lo, l] at *
+      rw [div_le_div_iff₀ (by positivity) hxp]
+      nlinarith only [mul_le_mul_of_nonneg_left hx.2 hh.le,
+        mul_le_mul_of_nonneg_right hu (show 0 ≤ 64 * M by positivity),
+        mul_nonneg hh.le hMp.le]
+    have hhi' : v / x ≤ hi := by
+      dsimp [hi, l] at *
+      rw [div_le_div_iff₀ hxp hMp]
+      nlinarith only [mul_le_mul_of_nonneg_left hx.1 (show 0 ≤ 4 * h by positivity),
+        mul_le_mul_of_nonneg_right hv hMp.le, mul_nonneg hh.le hMp.le]
+    have hchange : (∫ w in u..v, E x w) = x * (∫ θ in (u / x)..(v / x), E x (θ * x)) := by
+      have he (w : ℝ) : E x (w * x⁻¹ * x) = E x w := by
+        rw [mul_assoc, inv_mul_cancel₀ hxp.ne', mul_one]
+      have hc := intervalIntegral.integral_comp_mul_right
+        (fun θ => E x (θ * x)) (a := u) (b := v) (inv_ne_zero hxp.ne')
+      simpa only [he, inv_inv, div_eq_mul_inv, smul_eq_mul] using hc
+    rw [hchange]
+    have hs := intervalIntegral.integral_mono_interval (f := fun θ => E x (θ * x))
+      hlo' (div_le_div_of_nonneg_right huv hxp.le) hhi'
+      (Filter.Eventually.of_forall (fun θ => hE0 x (θ * x)))
+      (hEii (measurable_const (a := x)) (measurable_id.mul_const x) lo hi)
+    have hJ' : (∫ θ in lo..hi, E x (θ * x)) = J x := by
+      rw [intervalIntegral.integral_of_le hlohi, ← integral_Icc_eq_integral_Ioc]
+    exact (mul_le_mul_of_nonneg_left (hs.trans_eq hJ') hxp.le).trans
+      (mul_le_mul_of_nonneg_right hx.2 (hJ0 x))
+  have hp (x : ℝ) (hx : x ∈ Set.Icc M (2 * M)) :
+      l * E x l ≤ 6 * M * (J x + J (x + l)) := by
+    have hdiff (u : ℝ) : E x l ≤ 2 * (E x u + E (x + l) (u - l)) := by
+      have he : F (x + u) - F x - (F (x + l + (u - l)) - F (x + l)) =
+          F (x + l) - F x := by
+        rw [show x + l + (u - l) = x + u by ring]
+        abel
+      have hn := norm_sub_le (F (x + u) - F x) (F (x + l + (u - l)) - F (x + l))
+      rw [he] at hn
+      have hb := pow_le_pow_left₀ (norm_nonneg _) hn 2
+      dsimp [E]
+      nlinarith [sq_nonneg (‖F (x + u) - F x‖ - ‖F (x + l + (u - l)) - F (x + l)‖)]
+    have hu1 := hEii (measurable_const (a := x)) measurable_id (2 * l) (3 * l)
+    have hu2 := hEii (measurable_const (a := x + l)) (measurable_id.sub (measurable_const (a := l))) (2 * l) (3 * l)
+    have hc := intervalIntegral.integral_mono_on (by linarith : 2 * l ≤ 3 * l)
+      (intervalIntegrable_const (c := E x l)) ((hu1.add hu2).const_mul 2) (fun u _ => hdiff u)
+    rw [intervalIntegral.integral_const, smul_eq_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_add hu1 hu2] at hc
+    have h1 := hlocal (x := x) ⟨hx.1, by linarith [hx.2]⟩
+      (show l ≤ 2 * l by linarith) (by linarith) le_rfl
+    have h2 : (∫ u in 2 * l..3 * l, E (x + l) (u - l)) ≤ 3 * M * J (x + l) := by
+      rw [intervalIntegral.integral_comp_sub_right, show 2 * l - l = l by ring,
+        show 3 * l - l = 2 * l by ring]
+      exact hlocal ⟨by linarith [hx.1], by dsimp [l]; linarith [hx.2]⟩ le_rfl
+        (by linarith) (by linarith)
+    simp only [Pi.sub_apply, id_eq] at hc
+    nlinarith only [hc, h1, h2]
+  have hshift : (∫ x in Set.Icc M (2 * M), J (x + l)) ≤ ∫ x in Set.Icc M (3 * M), J x := by
+    rw [integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (by linarith : M ≤ 2 * M),
+      intervalIntegral.integral_comp_add_right,
+      intervalIntegral.integral_of_le (by linarith : M + l ≤ 2 * M + l),
+      ← integral_Icc_eq_integral_Ioc]
+    exact setIntegral_mono_set (hJint measurable_id M (3 * M))
+      (Filter.Eventually.of_forall hJ0) (Filter.Eventually.of_forall
+        (Set.Icc_subset_Icc (by linarith) (by dsimp [l]; linarith)))
+  have hbase : (∫ x in Set.Icc M (2 * M), J x) ≤ ∫ x in Set.Icc M (3 * M), J x :=
+    setIntegral_mono_set (hJint measurable_id _ _) (Filter.Eventually.of_forall hJ0)
+      (Filter.Eventually.of_forall (Set.Icc_subset_Icc le_rfl (by linarith)))
+  have hint := setIntegral_mono_on (μ := volume)
+    ((hEic measurable_id (measurable_const (a := l)) M (2 * M)).const_mul l)
+    (((hJint measurable_id M (2 * M)).add
+      (hJint (measurable_id.add_const l) M (2 * M))).const_mul (6 * M))
+    measurableSet_Icc hp
+  change (∫ x in Set.Icc M (2 * M), l * E x l) ≤ ∫ x in Set.Icc M (2 * M), 6 * M * (J x + J (x + l)) at hint
+  have hJi : IntegrableOn J (Set.Icc M (2 * M)) := hJint measurable_id _ _
+  have hJsi : IntegrableOn (fun x => J (x + l)) (Set.Icc M (2 * M)) :=
+    hJint (measurable_id.add_const l) _ _
+  rw [integral_const_mul, integral_const_mul, integral_add hJi hJsi] at hint
+  have hJswap : (∫ x in Set.Icc M (3 * M), J x) =
+      ∫ θ in Set.Icc lo hi, ∫ x in Set.Icc M (3 * M), E x (θ * x) := by
+    exact integral_integral_swap (Integrable.of_bound hJm₂.aestronglyMeasurable _
+      (Filter.Eventually.of_forall fun p => hEbound p.1 (p.2 * p.1)))
+  have hJV : (∫ x in Set.Icc M (3 * M), J x) ≤ (4 * h / M) * V := by
+    rw [hJswap]
+    apply le_trans (b := ∫ _θ in Set.Icc lo hi, V)
+    · have hRi : IntegrableOn (fun θ => ∫ x in Set.Icc M (3 * M), E x (θ * x)) (Set.Icc lo hi) :=
+        (Integrable.of_bound (μ := (volume.restrict (Set.Icc M (3 * M))).prod (volume.restrict (Set.Icc lo hi)))
+          hJm₂.aestronglyMeasurable _
+          (Filter.Eventually.of_forall fun p => hEbound p.1 (p.2 * p.1))).integral_prod_right
+      exact setIntegral_mono_on hRi (integrableOn_const (by simp [Real.volume_Icc]))
+        measurableSet_Icc hRel
+    · rw [setIntegral_const, Measure.real_def, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr hlohi), smul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (sub_le_self _ hlo) hV
+  have hsmall := hint.trans (mul_le_mul_of_nonneg_left (add_le_add (hbase.trans hJV) (hshift.trans hJV))
+    (by positivity : 0 ≤ 6 * M))
+  apply (mul_le_mul_iff_right₀ hl).mp
+  convert hsmall using 1
+  dsimp [l]
+  field_simp
+  ring
+
+/-- PP1993 page 48 display 24. An interval of additive windows is covered
+by at most log Y over log two eligible dyadic pieces. -/
+private theorem dyadic_window_integral {Y h V : ℝ} (hh : 2 ≤ h) (hY : 100 * h ≤ Y)
+    (hV : 0 ≤ V) (f : ℝ → ℝ) (hfn : ∀ x, 0 ≤ f x)
+    (hfI : ∀ a b : ℝ, IntegrableOn f (Set.Icc a b))
+    (hblock : ∀ M : ℝ, 50 * h ≤ M → M ≤ Y / 2 → (∫ x in Set.Icc M (2 * M), f x) ≤ V) :
+    (∫ x in Set.Icc (100 * h) Y, f x) ≤ (Real.log Y / Real.log 2) * V := by
+  let S := 100 * h
+  let K := ⌈Real.log (Y / S) / Real.log 2⌉₊
+  let M (j : ℕ) := Y / (2 : ℝ) ^ (j + 1)
+  let W (j : ℕ) := Set.Icc (M j) (2 * M j)
+  have hS : 0 < S := by dsimp [S]; positivity
+  have hYp : 0 < Y := hS.trans_le hY
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hcount : (K : ℝ) ≤ Real.log Y / Real.log 2 := by
+    have hlogS : Real.log 2 ≤ Real.log S := Real.log_le_log (by norm_num) (by dsimp [S]; linarith)
+    have h := Nat.ceil_lt_add_one (a := Real.log (Y / S) / Real.log 2)
+      (div_nonneg (Real.log_nonneg ((le_div_iff₀ hS).mpr (by simpa using hY))) hlog2.le)
+    rw [Real.log_div hYp.ne' hS.ne'] at h
+    have h1 : (Real.log Y - Real.log S) / Real.log 2 + 1 ≤ Real.log Y / Real.log 2 := by
+      apply (le_div_iff₀ hlog2).mpr
+      calc
+        _ = Real.log Y - Real.log S + Real.log 2 := by field_simp
+        _ ≤ _ := by linarith
+    simpa only [K, Real.log_div hYp.ne' hS.ne'] using h.le.trans h1
+  have hrad (j : ℕ) : 2 * M j = Y / (2 : ℝ) ^ j := by dsimp [M]; rw [pow_succ]; ring
+  have hMlow {j : ℕ} (hj : j ∈ range K) : 50 * h ≤ M j := by
+    have h := (lt_div_iff₀ hlog2).mp (Nat.lt_ceil.mp (mem_range.mp hj))
+    rw [← Real.log_pow] at h
+    have hp := (Real.log_lt_log_iff (by positivity) (by positivity)).mp h
+    calc
+      _ = S / 2 := by dsimp [S]; ring
+      _ ≤ (Y / (2 : ℝ) ^ j) / 2 :=
+        div_le_div_of_nonneg_right ((le_div_iff₀ (by positivity)).mpr
+          (by simpa only [mul_comm S] using ((lt_div_iff₀ hS).mp hp).le)) (by norm_num)
+      _ = _ := by rw [← hrad]; ring
+  have hMhi (j : ℕ) : M j ≤ Y / 2 := by
+    dsimp [M]
+    exact div_le_div_of_nonneg_left hYp.le (by norm_num) (by rw [pow_succ]; nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := j)])
+  have hcover (x : ℝ) (hx : x ∈ Set.Ioc S Y) : ∃ j ∈ range K, x ∈ W j := by
+    have hxp := hS.trans hx.1
+    have hratio : 1 ≤ Y / x := (le_div_iff₀ hxp).mpr (by simpa using hx.2)
+    obtain ⟨j, hjlo, hjhi⟩ := exists_nat_pow_near hratio (by norm_num : (1 : ℝ) < 2)
+    have hratio' : Y / x < Y / S := div_lt_div_of_pos_left hYp hS hx.1
+    have hjlog := Real.log_lt_log (by positivity) (hjlo.trans_lt hratio')
+    rw [Real.log_pow] at hjlog
+    refine ⟨j, mem_range.mpr (Nat.lt_ceil.mpr ((lt_div_iff₀ hlog2).mpr hjlog)), ?_⟩
+    change M j ≤ x ∧ x ≤ 2 * M j
+    rw [hrad]
+    constructor
+    · dsimp [M]
+      apply (div_le_iff₀ (by positivity)).mpr
+      have h := (div_lt_iff₀ hxp).mp hjhi
+      nlinarith only [h]
+    · have h := (le_div_iff₀ hxp).mp hjlo
+      exact (le_div_iff₀ (by positivity)).mpr (by linarith only [h])
+  have hpt : ∀ x : ℝ, (Set.Ioc S Y).indicator f x ≤ ∑ j ∈ range K, (W j).indicator f x := by
+    intro x
+    have hnon (j : ℕ) : 0 ≤ (W j).indicator f x := Set.indicator_nonneg (fun y _ => hfn y) _
+    by_cases hx : x ∈ Set.Ioc S Y
+    · obtain ⟨j, hj, hjW⟩ := hcover x hx
+      rw [Set.indicator_of_mem hx, ← Set.indicator_of_mem (f := f) hjW]
+      exact single_le_sum (fun i _ => hnon i) hj
+    · rw [Set.indicator_of_notMem hx]
+      exact sum_nonneg (fun i _ => hnon i)
+  have hi (j : ℕ) : Integrable ((W j).indicator f) volume :=
+    (integrable_indicator_iff measurableSet_Icc).2 (hfI _ _)
+  have hi₀ : Integrable ((Set.Ioc S Y).indicator f) volume :=
+    (integrable_indicator_iff measurableSet_Ioc).2 ((hfI S Y).mono_set Set.Ioc_subset_Icc_self)
+  rw [integral_Icc_eq_integral_Ioc, ← integral_indicator measurableSet_Ioc]
+  calc
+    _ ≤ ∫ x, ∑ j ∈ range K, (W j).indicator f x :=
+      integral_mono hi₀ (integrable_finsetSum _ fun j _ => hi j) hpt
+    _ = ∑ j ∈ range K, ∫ x in W j, f x := by
+      rw [integral_finsetSum _ (fun j _ => hi j)]
+      exact sum_congr rfl fun j _ => integral_indicator measurableSet_Icc
+    _ ≤ ∑ _j ∈ range K, V := sum_le_sum (fun j hj => hblock (M j) (hMlow hj) (hMhi j))
+    _ ≤ _ := by
+      rw [sum_const, card_range, nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right hcount hV
+
+set_option maxHeartbeats 1400000 in
 /-- LEAF: PP1993 p. 48 display 24, `StmtB12`. Class HARD. Citation wall: Saffari Vaughan
 1977, ref 10, NO COPY, INTAKE needed; PP1992 section 5, ref 5, papers/P0070.txt. -/
 theorem leaf_B12 : StmtB12 := by
-  sorry
+  refine ⟨96 / Real.log 2 + 2, by positivity [Real.log_pos (by norm_num : (1 : ℝ) < 2)], ?_⟩
+  intro Y h V q inst χ hh hY hV hRel
+  have hh0 : 0 < h := by linarith
+  have hY1 : 1 ≤ Y := by linarith
+  have hYp : 0 < Y := by linarith
+  have hL1 : 1 ≤ Real.log Y := (Real.le_log_iff_exp_le hYp).mpr (by linarith [Real.exp_one_lt_three])
+  let s := kRange 0 (2 * Y)
+  let a (n : ℕ) : ℂ := (Λ n : ℂ) * χ n - deltaChi χ
+  let F (x : ℝ) : ℂ := ∑ n ∈ s, if (n : ℝ) ≤ x then a n else 0
+  let g (x : ℝ) : ℝ := ‖F (x + h / 2) - F x‖ ^ 2
+  let w (x : ℝ) : ℝ := ‖winSum Y χ x (h / 2)‖ ^ 2
+  let K := ∑ n ∈ s, ‖a n‖
+  have hFm : Measurable F := by
+    dsimp [F]
+    exact Finset.measurable_sum _ (fun n _ => Measurable.ite measurableSet_Ici measurable_const measurable_const)
+  have hFK (x : ℝ) : ‖F x‖ ≤ K := by
+    refine (norm_sum_le _ _).trans (sum_le_sum fun n _ => ?_)
+    split_ifs
+    · rfl
+    · simp
+  have hg0 (x : ℝ) : 0 ≤ g x := sq_nonneg _
+  have hgm : Measurable g := by dsimp [g]; fun_prop
+  have hgi (u v : ℝ) : IntegrableOn g (Set.Icc u v) := by
+    refine integrableOn_Icc_of_bound hgm (C := (2 * K) ^ 2) ?_ u v
+    intro x
+    rw [Real.norm_of_nonneg (hg0 x)]
+    exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans
+      (by linarith [hFK (x + h / 2), hFK x])) 2
+  have hFwindow {x d : ℝ} (hx : 0 ≤ x) (hd : 0 ≤ d) (htop : x + d ≤ 2 * Y) :
+      F (x + d) - F x = ∑ n ∈ kRange x d, a n := by
+    have hsub : kRange x d ⊆ s := by
+      intro n hn
+      have hm := (Fourier398.window_mem x d n).mp hn
+      exact (Fourier398.window_mem 0 (2 * Y) n).mpr ⟨hx.trans_lt hm.1, by linarith [hm.2]⟩
+    rw [show kRange x d = s.filter (fun n : ℕ => x < (n : ℝ) ∧ (n : ℝ) ≤ x + d) by
+      ext n
+      simp only [mem_filter, ← Fourier398.window_mem x d n]
+      exact ⟨fun hn => ⟨hsub hn, hn⟩, And.right⟩]
+    simp only [F, ← sum_sub_distrib, sum_filter]
+    apply sum_congr rfl
+    intro n _
+    by_cases hn : (n : ℝ) ≤ x
+    · simp [hn, hn.trans (by linarith : x ≤ x + d), not_lt_of_ge hn]
+    · simp [hn, lt_of_not_ge hn]
+  have hblock (M : ℝ) (hM : 50 * h ≤ M) (hM' : M ≤ Y / 2) :
+      ∫ x in Set.Icc M (2 * M), g x ≤ 96 * V := by
+    refine relative_block_transfer hh0 hM hV F hFm hFK ?_
+    intro θ hθ
+    have hMp : 0 < M := by linarith
+    have hθ0 : 0 ≤ θ := (by positivity : 0 ≤ h / (64 * M)).trans hθ.1
+    convert hRel M θ hM hM' hθ.1 hθ.2 using 1
+    apply setIntegral_congr_fun measurableSet_Icc
+    intro x hx
+    have hx0 : 0 ≤ x := by linarith [hx.1]
+    have hθx : θ * x ≤ 12 * h := by
+      have hm : 0 < M := by linarith
+      calc
+        _ ≤ (4 * h / M) * (3 * M) := mul_le_mul hθ.2 hx.2 hx0 (by positivity)
+        _ = _ := by field_simp; ring
+    dsimp only
+    rw [hFwindow hx0 (by positivity) (by linarith [hx.2])]
+    rfl
+  have hG : (∫ x in Set.Icc (100 * h) Y, g x) ≤ (Real.log Y / Real.log 2) * (96 * V) :=
+    dyadic_window_integral hh hY (by positivity) g hg0 hgi hblock
+  let Vedge := Set.Icc (Y - h / 2) Y
+  let E := 4 * h ^ 2 * Real.log Y ^ 2
+  have hW (x : ℝ) (hx : x ∈ Set.Icc (100 * h) Y) : w x ≤ g x + Vedge.indicator (fun _ => E) x := by
+    by_cases hx' : x ≤ Y - h / 2
+    · have hsum : winSum Y χ x (h / 2) = F (x + h / 2) - F x := by
+        rw [hFwindow (by linarith [hx.1]) (by positivity) (by linarith)]
+        unfold winSum
+        refine sum_congr ?_ (fun _ _ => rfl)
+        ext n
+        simp only [mem_filter, Fourier398.window_mem, zero_add]
+        constructor
+        · exact And.right
+        · intro hn
+          exact ⟨⟨by linarith [hx.1, hn.1], by linarith [hn.2]⟩, hn⟩
+      simp only [w, g, hsum]
+      exact le_add_of_nonneg_right (Set.indicator_nonneg (fun _ _ => by positivity) _)
+    · have hmem : x ∈ Vedge := ⟨le_of_not_ge hx', hx.2⟩
+      rw [Set.indicator_of_mem hmem]
+      have hb := pow_le_pow_left₀ (norm_nonneg _) (win_norm_le Y χ x (h / 2) hY1 (by linarith)) 2
+      have h1 : (h / 2 + 1) * (Real.log Y + 1) ≤ h * (2 * Real.log Y) := by
+        exact mul_le_mul (by linarith) (by linarith) (by linarith) (by linarith)
+      have h2 := pow_le_pow_left₀ (by positivity : 0 ≤ (h / 2 + 1) * (Real.log Y + 1)) h1 2
+      dsimp [w, E]
+      nlinarith [hg0 x]
+  have hwm : Measurable w := by
+    have hχm (n : ℕ) : MeasurableSet {x : ℝ | x < (n : ℝ) ∧ (n : ℝ) ≤ x + h / 2} :=
+      (measurableSet_lt measurable_id measurable_const).inter
+        (measurableSet_le (measurable_const (a := (n : ℝ))) (measurable_id.add_const (h / 2)))
+    unfold w winSum
+    simp only [sum_filter]
+    apply Measurable.pow_const
+    apply Measurable.norm
+    exact Finset.measurable_sum _ fun n _ =>
+      Measurable.ite (hχm n) measurable_const measurable_const
+  have hwi : IntegrableOn w (Set.Icc (100 * h) Y) := by
+    refine integrableOn_Icc_of_bound hwm (C := ((h / 2 + 1) * (Real.log Y + 1)) ^ 2) ?_ _ _
+    intro x
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    exact pow_le_pow_left₀ (norm_nonneg _) (win_norm_le Y χ x (h / 2) hY1 (by linarith)) 2
+  have hEall : Integrable (Vedge.indicator (fun _ => E)) :=
+    (integrable_indicator_iff measurableSet_Icc).2 (integrableOn_const (by simp [Real.volume_Icc]))
+  have hEe : (∫ x in Set.Icc (100 * h) Y, Vedge.indicator (fun _ => E) x) ≤ 2 * h ^ 3 * Real.log Y ^ 2 := by
+    calc
+      _ ≤ ∫ x, Vedge.indicator (fun _ => E) x :=
+        integral_mono_measure Measure.restrict_le_self
+          (Filter.Eventually.of_forall (fun _ => Set.indicator_nonneg (fun _ _ => by positivity) _)) hEall
+      _ = _ := by
+        rw [integral_indicator measurableSet_Icc, setIntegral_const, Measure.real_def, Real.volume_Icc,
+          ENNReal.toReal_ofReal (by linarith : 0 ≤ Y - (Y - h / 2)), smul_eq_mul]
+        dsimp [E]
+        ring
+  have hep := setIntegral_mono_on hwi ((hgi _ _).add hEall.integrableOn) measurableSet_Icc hW
+  change (∫ x in Set.Icc (100 * h) Y, w x) ≤
+    ∫ x in Set.Icc (100 * h) Y, g x + Vedge.indicator (fun _ => E) x at hep
+  rw [integral_add (hgi _ _) hEall.integrableOn] at hep
+  refine hep.trans ((add_le_add hG hEe).trans ?_)
+  calc
+    _ = (96 / Real.log 2) * Real.log Y * V + 2 * h ^ 3 * Real.log Y ^ 2 := by ring
+    _ ≤ _ := add_le_add
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith)
+        (by linarith : 0 ≤ Real.log Y)) hV)
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (le_add_of_nonneg_left (div_nonneg (by norm_num) (Real.log_nonneg (by norm_num))))
+        (by positivity : 0 ≤ h ^ 3)) (sq_nonneg _))
 
 /-- PP1993 p. 48 display 25, the zero sum `∑_ρ M^(2β) Θ^2/(1 + Θ^2 γ^2)` over the zeros
 `ρ = β + iγ` of `L(s, χ)` with `β ≥ 1/2` and `|γ| ≤ Y`, counted with multiplicity.
@@ -2704,11 +3434,1436 @@ def StmtB13 : Prop :=
     ∫ x in Set.Icc M (3 * M), ‖shortDelta χ x Θ‖ ^ 2 ≤
       C * M * Real.log N ^ 6 * (zeroWeight χ M Θ Y + (q : ℝ) * Qs Y ε + 1)
 
+/-- PP1993 page 48 before display 25. The coefficient of a zero in the
+relative window is bounded by the squared weight used in the density step. -/
+private theorem relative_zero_coefficient {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1)
+    {ρ : ℂ} (hρ0 : 0 < ρ.re) (hρ1 : ρ.re ≤ 1) :
+    ‖((((1 + θ : ℝ) : ℂ) ^ ρ - 1) / ρ)‖ ^ 2 ≤
+      10 * (θ ^ 2 / (1 + θ ^ 2 * ρ.im ^ 2)) := by
+  have hρ : ρ ≠ 0 := by intro h; simp [h] at hρ0
+  have hx : 0 < 1 + θ := by linarith
+  have hsmall := LeanLab.Perelli1996.WindowZeroS142.window_zero_bound (1 + θ) θ hθ
+    (by linarith) ρ hρ
+  have hsmall' : ‖((((1 + θ : ℝ) : ℂ) ^ ρ - 1) / ρ)‖ ≤ θ := by
+    rw [show 1 + θ - θ = (1 : ℝ) by ring, Complex.ofReal_one, Complex.one_cpow,
+      Real.one_rpow, max_eq_right (Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by linarith))] at hsmall
+    simpa using hsmall
+  let z := ((((1 + θ : ℝ) : ℂ) ^ ρ - 1) / ρ)
+  have hnorm : ‖(((1 + θ : ℝ) : ℂ) ^ ρ)‖ ≤ 2 := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
+    calc
+      _ ≤ (1 + θ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hρ1
+      _ ≤ _ := by rw [Real.rpow_one]; linarith
+  have him : ‖z‖ * |ρ.im| ≤ 3 := by
+    calc
+      _ ≤ ‖z‖ * ‖ρ‖ := mul_le_mul_of_nonneg_left (Complex.abs_im_le_norm _) (norm_nonneg _)
+      _ = ‖(((1 + θ : ℝ) : ℂ) ^ ρ - 1)‖ := by dsimp [z]; rw [norm_div]; field_simp
+      _ ≤ ‖(((1 + θ : ℝ) : ℂ) ^ ρ)‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
+      _ ≤ _ := by rw [norm_one]; linarith [hnorm]
+  have ha := pow_le_pow_left₀ (norm_nonneg _) hsmall' 2
+  have hb := pow_le_pow_left₀ (mul_nonneg (norm_nonneg z) (abs_nonneg _)) him 2
+  rw [mul_pow, sq_abs] at hb
+  rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+  change ‖z‖ ^ 2 * (1 + θ ^ 2 * ρ.im ^ 2) ≤ 10 * θ ^ 2
+  nlinarith only [ha, mul_le_mul_of_nonneg_left hb (sq_nonneg θ)]
+
+set_option maxHeartbeats 800000 in
+/-- PP1993 page 48 before display 25. The mean square of a finite family of
+relative zero increments is controlled by the multiplicity weighted zero sum.
+The unit height count is the only input about the family. -/
+private theorem relative_zero_mean (Z : Finset ℂ) (m : ℂ → ℕ) {M θ Y B : ℝ}
+    (hM : 0 < M) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hB : 0 ≤ B)
+    (hZ : ∀ ρ ∈ Z, 0 < ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| ≤ Y)
+    (hunit : ∀ τ : ℝ, ∑ ρ ∈ Z.filter (fun ρ => |ρ.im - τ| ≤ 1 / 2), (m ρ : ℝ) ≤ B) :
+    (∫ x in Set.Icc M (3 * M), ‖∑ ρ ∈ Z, (m ρ : ℂ) *
+          (((((x + θ * x : ℝ) : ℂ) ^ ρ) - (x : ℂ) ^ ρ) / ρ)‖ ^ 2) ≤
+      3600 * M * B * (1 + Real.log (⌈2 * Y⌉₊ + 1 : ℝ)) *
+        ∑ ρ ∈ Z, (m ρ : ℝ) * M ^ (2 * ρ.re) * (θ ^ 2 / (1 + θ ^ 2 * ρ.im ^ 2)) := by
+  let b (ρ : ℂ) : ℂ := ((((1 + θ : ℝ) : ℂ) ^ ρ - 1) / ρ)
+  let a (ρ : ℂ) : ℂ := (m ρ : ℂ) * b ρ
+  let w (ρ : ℂ) : ℝ := ‖b ρ‖ * M ^ (ρ.re - 1)
+  let K := ⌈2 * Y⌉₊
+  let L := 1 + Real.log ((K : ℝ) + 1)
+  let D (x : ℝ) := ‖∑ ρ ∈ Z, a ρ * (x : ℂ) ^ (ρ - 1)‖ ^ 2
+  have hrow (ρ : ℂ) (hρ : ρ ∈ Z) :
+      (∑ z ∈ Z, (m z : ℝ) / max 1 |ρ.im - z.im|) ≤ 4 * B * L := by
+    simp_rw [abs_sub_comm ρ.im]
+    refine LeanLab.PerelliPintz1992.Section6.zero_kernel_row_bound Z (fun z => (m z : ℝ)) Complex.im ρ.im B K
+      (fun _ _ => Nat.cast_nonneg _) hB ?_ hunit
+    intro z hz
+    exact (abs_sub _ _).trans ((add_le_add (hZ z hz).2.2 (hZ ρ hρ).2.2).trans
+      (by rw [← two_mul]; exact Nat.le_ceil _))
+  have hm := LeanLab.PerelliPintz1992.Section6.finite_zero_mean_square_bound Z a hM (fun ρ hρ => ⟨(hZ ρ hρ).1.le, (hZ ρ hρ).2.1⟩)
+  have hpow (ρ z : ℂ) : M ^ (ρ.re + z.re - 2) =
+      M ^ (ρ.re - 1) * M ^ (z.re - 1) := by
+    rw [← Real.rpow_add hM]
+    congr 1
+    ring
+  have hmm (ρ z : ℂ) :
+      ‖a ρ‖ * ‖a z‖ * M ^ (ρ.re + z.re - 2) =
+        (m ρ : ℝ) * (m z : ℝ) * w ρ * w z := by
+    simp only [a, w, norm_mul, Complex.norm_natCast, hpow]
+    ring
+  simp_rw [hmm] at hm
+  have hschur := LeanLab.PerelliPintz1992.Section6.weighted_zero_pair_schur Z (fun z => (m z : ℝ)) w Complex.im (4 * B * L)
+    (fun _ _ => Nat.cast_nonneg _) hrow
+  change (1 / M) * (∫ x in M / 2..3 * M, D x) ≤ _ at hm
+  have hD : (∫ x in M / 2..3 * M, D x) ≤
+      M * (40 * B * L * ∑ ρ ∈ Z, (m ρ : ℝ) * w ρ ^ 2) := by
+    rw [one_div, ← div_eq_inv_mul] at hm
+    have h := hm.trans (mul_le_mul_of_nonneg_left hschur (by norm_num))
+    have h := (div_le_iff₀ hM).mp h
+    convert h using 1
+    ring
+  have hDc : ContinuousOn D (Set.Icc (M / 2) (3 * M)) := by
+    apply ContinuousOn.pow _ 2
+    apply ContinuousOn.norm
+    apply continuousOn_finsetSum
+    intro ρ _
+    refine ContinuousOn.const_mul ?_ _
+    intro x hx
+    exact (Complex.continuousAt_ofReal_cpow_const x _ (Or.inr (by linarith [hx.1]))).continuousWithinAt
+  have hDi : IntegrableOn D (Set.Icc (M / 2) (3 * M)) :=
+    hDc.integrableOn_Icc
+  have hpt (x : ℝ) (hx : x ∈ Set.Icc M (3 * M)) :
+      ‖∑ ρ ∈ Z, (m ρ : ℂ) *
+          (((((x + θ * x : ℝ) : ℂ) ^ ρ) - (x : ℂ) ^ ρ) / ρ)‖ ^ 2 = x ^ 2 * D x := by
+    have hx0 : 0 < x := hM.trans_le hx.1
+    have he (ρ : ℂ) : (m ρ : ℂ) * (((((x + θ * x : ℝ) : ℂ) ^ ρ) - (x : ℂ) ^ ρ) / ρ) =
+        (x : ℂ) * (a ρ * (x : ℂ) ^ (ρ - 1)) := by
+      have hpow : (x : ℂ) ^ ρ = (x : ℂ) ^ (ρ - 1) * (x : ℂ) := by
+        nth_rw 1 [show ρ = (ρ - 1) + 1 by ring]
+        rw [Complex.cpow_add _ _ (Complex.ofReal_ne_zero.mpr hx0.ne'), Complex.cpow_one]
+      rw [show x + θ * x = x * (1 + θ) by ring, Complex.ofReal_mul,
+        Complex.mul_cpow_ofReal_nonneg hx0.le (by linarith), hpow]
+      unfold a b
+      ring
+    simp_rw [he, ← Finset.mul_sum, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx0,
+      mul_pow, D]
+  have hI : (∫ x in Set.Icc M (3 * M), x ^ 2 * D x) ≤
+      (3 * M) ^ 2 * (∫ x in M / 2..3 * M, D x) := by
+    have hb : (∫ x in Set.Icc M (3 * M), D x) ≤ ∫ x in M / 2..3 * M, D x := by
+      rw [intervalIntegral.integral_of_le (by linarith : M / 2 ≤ 3 * M),
+        ← integral_Icc_eq_integral_Ioc]
+      exact setIntegral_mono_set hDi (Filter.Eventually.of_forall (fun _ => sq_nonneg _))
+        (Filter.Eventually.of_forall (Set.Icc_subset_Icc (by linarith) le_rfl))
+    have hmono := setIntegral_mono_on (μ := volume)
+      ((continuous_pow 2 |>.continuousOn.mul hDc).integrableOn_Icc.mono_set
+        (Set.Icc_subset_Icc (by linarith : M / 2 ≤ M) le_rfl))
+      ((hDi.mono_set (Set.Icc_subset_Icc (by linarith : M / 2 ≤ M) le_rfl)).const_mul ((3 * M) ^ 2))
+      measurableSet_Icc (fun x (hx : x ∈ Set.Icc M (3 * M)) =>
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith [hx.1]) hx.2 2) (sq_nonneg _))
+    rw [integral_const_mul] at hmono
+    exact hmono.trans (mul_le_mul_of_nonneg_left hb (sq_nonneg _))
+  have hW : M ^ 2 * ∑ ρ ∈ Z, (m ρ : ℝ) * w ρ ^ 2 ≤
+      10 * ∑ ρ ∈ Z, (m ρ : ℝ) * M ^ (2 * ρ.re) * (θ ^ 2 / (1 + θ ^ 2 * ρ.im ^ 2)) := by
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine sum_le_sum fun ρ hρ => ?_
+    have hp : M ^ 2 * (M ^ (ρ.re - 1)) ^ 2 = M ^ (2 * ρ.re) := by
+      rw [← Real.rpow_natCast (M ^ (ρ.re - 1)) 2, ← Real.rpow_mul hM.le,
+        ← Real.rpow_two, ← Real.rpow_add hM]
+      congr 1
+      push_cast
+      ring
+    calc
+      _ =  M ^ 2 * (M ^ (ρ.re - 1)) ^ 2 * (m ρ : ℝ) * ‖b ρ‖ ^ 2 := by dsimp [w]; ring
+      _ ≤ _ := by
+        rw [hp]
+        have hb : ‖b ρ‖ ^ 2 ≤ 10 * (θ ^ 2 / (1 + θ ^ 2 * ρ.im ^ 2)) :=
+          relative_zero_coefficient hθ hθ1 (hZ ρ hρ).1 (hZ ρ hρ).2.1
+        have hmb := mul_le_mul_of_nonneg_left hb
+          (show 0 ≤ M ^ (2 * ρ.re) * (m ρ : ℝ) by positivity)
+        nlinarith only [hmb]
+  rw [setIntegral_congr_fun measurableSet_Icc hpt]
+  refine hI.trans ((mul_le_mul_of_nonneg_left hD (sq_nonneg _)).trans ?_)
+  have hL : 0 ≤ L := by
+    have hlog := Real.log_nonneg (show 1 ≤ (K : ℝ) + 1 by linarith [Nat.cast_nonneg (α := ℝ) K])
+    dsimp [L]
+    linarith
+  calc
+    _ = 360 * M * B * L * (M ^ 2 * ∑ ρ ∈ Z, (m ρ : ℝ) * w ρ ^ 2) := by ring
+    _ ≤ _ := by
+      convert mul_le_mul_of_nonneg_left hW (show 0 ≤ 360 * M * B * L by positivity) using 1
+      dsimp [L]
+      ring
+
+/-- PP1993 page 48 display 22. Reflection of a strip zero and conjugation
+show that a good character has no strip zero near the origin. -/
+private theorem good_zero_away {N Y ε A : ℝ} {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hgood : ¬ badChar N Y ε A χ)
+    (hrect : 1 / Real.log Y ≤ rectWidth ε A N) {ρ : ℂ}
+    (hρ : χ.LFunction ρ = 0) (hre0 : 0 < ρ.re) (hre1 : ρ.re < 1)
+    (ht : |ρ.im| ≤ Y) :
+    1 / Real.log Y ≤ ‖ρ‖ := by
+  by_contra! h
+  let z := 1 - (starRingEnd ℂ) ρ
+  have hzr : z.re = 1 - ρ.re := by simp [z]
+  have hzi : z.im = ρ.im := by simp [z]
+  have hzc : (starRingEnd ℂ) z = 1 - ρ := by simp [z]
+  have hzne : z ≠ 1 := by
+    intro he
+    rw [he, Complex.one_re] at hzr
+    linarith
+  have hzeros := LeanLab.BhowmikGrimmelt2026.character_zero_reflection508 χ hρ hre0 hre1
+  have hconj := LeanLab.HelfgottMajor.ZeroCount1623.LFunction_inv_conj χ hzne
+  rw [hzc, hzeros] at hconj
+  have hz : χ.LFunction z = 0 := by
+    apply (starRingEnd ℂ).injective
+    simpa using hconj.symm
+  refine hgood ⟨z, hz, ?_, ?_, ?_⟩
+  · rw [hzr]
+    have he : ρ.re ≤ ‖ρ‖ := (le_abs_self _).trans (Complex.abs_re_le_norm _)
+    linarith
+  · rw [hzr]; linarith
+  · rwa [hzi]
+
+/-- PP1993 page 48 before display 25. The two real endpoints differ by less
+than one from their floor difference. The error in passing from the two
+explicit formulas to a single relative window is therefore bounded. -/
+private theorem short_delta_explicit (hEF : ExplicitFormulaHyp) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Y : ℝ) (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
+      (x θ : ℝ), 2 ≤ Y → (q : ℝ) ≤ Y → 4 ≤ x → 0 ≤ θ → x + θ * x ≤ 2 * Y →
+      (∀ ρ : ℂ, χ.LFunction ρ = 0 → 0 < ρ.re → ρ.re < 1 → 1 / Real.log Y ≤ ‖ρ‖) →
+      ‖shortDelta χ x θ +
+        ∑ᶠ ρ ∈ zeroSet χ 0 Y, (analyticOrderNatAt χ.LFunction ρ : ℂ) *
+          (((((x + θ * x : ℝ) : ℂ) ^ ρ) - (x : ℂ) ^ ρ) / ρ)‖ ≤ C * Real.log Y ^ 2 := by
+  obtain ⟨C, hC, hE⟩ := hEF
+  let l := Real.log 2
+  have hl : 0 < l := Real.log_pos (by norm_num)
+  refine ⟨2 * C + (l ^ 2)⁻¹, by positivity, ?_⟩
+  intro Y q inst χ x θ hY hq hx hθ hmid hz
+  let y := x + θ * x
+  let d := deltaChi χ
+  let A (u : ℝ) := ∑ n ∈ kRange 0 u, (Λ n : ℂ) * χ n
+  let Z (u : ℝ) := ∑ᶠ ρ ∈ zeroSet χ 0 Y, (analyticOrderNatAt χ.LFunction ρ : ℂ) * (u : ℂ) ^ ρ / ρ
+  have hxy : x ≤ y := by dsimp [y]; nlinarith [mul_nonneg hθ (show 0 ≤ x by linarith)]
+  have hy : 4 ≤ y := hx.trans hxy
+  have hx0 : 0 ≤ x := by linarith
+  have hy0 : 0 ≤ y := by linarith
+  have hA (u : ℝ) (hu : 0 ≤ u) :
+      kRange 0 u = Finset.Ioc 0 ⌊u⌋₊ := by rw [Split398aMajorLeaves.kRange_eq_floor_Ioc (by norm_num) hu, Nat.floor_zero, zero_add]
+  have hAadd : A y - A x = ∑ n ∈ kRange x (θ * x), (Λ n : ℂ) * χ n := by
+    dsimp [A]
+    rw [hA _ hx0, hA _ hy0, Split398aMajorLeaves.kRange_eq_floor_Ioc hx0 (by positivity)]
+    have hsum := sum_Ioc_consecutive (fun n : ℕ => (Λ n : ℂ) * χ n)
+      (Nat.zero_le ⌊x⌋₊) (Nat.floor_mono hxy)
+    exact sub_eq_of_eq_add (by simpa only [y, add_comm] using hsum.symm)
+  have hcount : ((kRange x (θ * x)).card : ℝ) = (⌊y⌋₊ : ℝ) - ⌊x⌋₊ := by
+    rw [Split398aMajorLeaves.kRange_eq_floor_Ioc hx0 (by positivity), Nat.card_Ioc, Nat.cast_sub (Nat.floor_mono hxy)]
+  have hδ : ‖d‖ ≤ 1 := by dsimp [d, deltaChi]; split_ifs <;> simp
+  have hfloor : |y - x - ((⌊y⌋₊ : ℝ) - ⌊x⌋₊)| ≤ 1 := by
+    have h1 := Nat.floor_le hy0
+    have h2 := Nat.floor_le hx0
+    have h3 := Nat.lt_floor_add_one y
+    have h4 := Nat.lt_floor_add_one x
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hS : shortDelta χ x θ = (A y - d * (y : ℂ)) -
+      (A x - d * (x : ℂ)) + d * ((y - x - ((⌊y⌋₊ : ℝ) - ⌊x⌋₊) : ℝ) : ℂ) := by
+    unfold shortDelta
+    rw [sum_sub_distrib, ← hAadd, sum_const, nsmul_eq_mul]
+    have hcountC : ((kRange x (θ * x)).card : ℂ) = (⌊y⌋₊ : ℂ) - ⌊x⌋₊ := by exact_mod_cast hcount
+    rw [hcountC]
+    push_cast
+    dsimp [d]
+    ring
+  have hfinite : (zeroSet χ 0 Y).Finite := by
+    have hZ := LeanLab.HelfgottMajor.ZeroCount1623.stripZeros_finite χ Y
+    exact hZ.subset (fun ρ hρ => ⟨hρ.1, hρ.2.2⟩)
+  have hZadd : (∑ᶠ ρ ∈ zeroSet χ 0 Y, (analyticOrderNatAt χ.LFunction ρ : ℂ) *
+      (((((x + θ * x : ℝ) : ℂ) ^ ρ) - (x : ℂ) ^ ρ) / ρ)) = Z y - Z x := by
+    dsimp [Z]
+    rw [finsum_mem_eq_finite_toFinset_sum _ hfinite, finsum_mem_eq_finite_toFinset_sum _ hfinite,
+      finsum_mem_eq_finite_toFinset_sum _ hfinite, ← sum_sub_distrib]
+    exact sum_congr rfl fun ρ _ => by dsimp [y]; ring
+  have hE1 := hE Y q χ x hY hq hx (hxy.trans hmid) hz
+  have hE2 := hE Y q χ y hY hq hy hmid hz
+  have hlog : l ≤ Real.log Y := Real.log_le_log (by norm_num) hY
+  have hone : (1 : ℝ) ≤ (l ^ 2)⁻¹ * Real.log Y ^ 2 := by
+    calc (1 : ℝ) = (l ^ 2)⁻¹ * l ^ 2 := (inv_mul_cancel₀ (by positivity)).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hl.le hlog 2) (by positivity)
+  rw [hS, hZadd, show (A y - d * (y : ℂ) - (A x - d * (x : ℂ)) +
+      d * ((y - x - ((⌊y⌋₊ : ℝ) - ⌊x⌋₊) : ℝ) : ℂ)) + (Z y - Z x) =
+    ((A y - d * (y : ℂ) + Z y) - (A x - d * (x : ℂ) + Z x)) +
+      d * ((y - x - ((⌊y⌋₊ : ℝ) - ⌊x⌋₊) : ℝ) : ℂ) by ring]
+  have hErr : ‖d * ((y - x - ((⌊y⌋₊ : ℝ) - ⌊x⌋₊) : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact (mul_le_mul hδ hfloor (abs_nonneg _) (by norm_num)).trans_eq (one_mul _)
+  have hDiff : ‖(A y - d * (y : ℂ) + Z y) - (A x - d * (x : ℂ) + Z x)‖ ≤
+      C * Real.log Y ^ 2 + C * Real.log Y ^ 2 :=
+    (norm_sub_le _ _).trans (add_le_add hE2 hE1)
+  exact (norm_add_le _ _).trans ((add_le_add hDiff hErr).trans (by linarith))
+
+/-- PP1993 page 48 before display 25. The Jensen count on the right half
+of the strip and reflection give a uniform unit height bound on the full
+strip with multiplicities. -/
+private theorem full_strip_unit_count :
+    ∃ C : ℝ, 0 < C ∧ ∀ (N Y : ℝ) (q : ℕ) [NeZero q],
+      Real.exp 1 ≤ N → Y ≤ N → (q : ℝ) ≤ N →
+      ∀ (χ : DirichletCharacter ℂ q) (τ : ℝ) (S : Finset ℂ),
+        (∀ ρ ∈ S, χ.LFunction ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+          |ρ.im| ≤ Y ∧ |ρ.im - τ| ≤ 1 / 2) →
+        (∑ ρ ∈ S, (analyticOrderNatAt χ.LFunction ρ : ℝ)) ≤ C * Real.log N := by
+  let Z := LeanLab.PNTPort.DirichletZF.Z
+  have hZ : 0 < Z := LeanLab.PNTPort.DirichletZF.Z_pos
+  let C := (|Real.log (864 * Z)| + 3) / Real.log (7 / 6)
+  have hC : 0 < C := by dsimp [C]; positivity
+  refine ⟨2 * C, by positivity, ?_⟩
+  intro N Y q inst hN hYN hqN χ τ S hS
+  have hNp : 0 < N := (Real.exp_pos 1).trans_le hN
+  have hL1 : 1 ≤ Real.log N := (Real.le_log_iff_exp_le hNp).mpr hN
+  have hN1 : 1 ≤ N := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  by_cases he : S = ∅
+  · rw [he, sum_empty]
+    positivity
+  obtain ⟨ρ, hρ⟩ := Finset.nonempty_iff_ne_empty.mpr he
+  have hτ : |τ| ≤ N + 1 := by
+    have h := hS ρ hρ
+    have h1 : |τ - ρ.im| ≤ 1 / 2 := by rw [abs_sub_comm]; exact h.2.2.2.2
+    apply abs_le.mpr
+    have h2 := abs_le.mp h1
+    have h3 := abs_le.mp h.2.2.2.1
+    constructor <;> linarith
+  have hlog :
+      Real.log (24 * Z * q * (|τ| + 4) ^ 2) / Real.log (7 / 6) ≤ C * Real.log N := by
+    have hq0 : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
+    have hl : Real.log (24 * Z * q * (|τ| + 4) ^ 2) ≤
+        Real.log (864 * Z) + 3 * Real.log N := by
+      calc
+        _ ≤ Real.log ((864 * Z) * N ^ 3) := by
+          apply Real.log_le_log (by positivity)
+          calc
+            _ ≤ 24 * Z * N * (6 * N) ^ 2 := by
+              gcongr
+              linarith
+            _ = _ := by ring
+        _ = _ := by rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]; norm_num
+    have hCl : Real.log (864 * Z) + 3 * Real.log N ≤ (|Real.log (864 * Z)| + 3) * Real.log N := by
+      nlinarith [le_abs_self (Real.log (864 * Z)),
+        mul_nonneg (abs_nonneg (Real.log (864 * Z))) (show 0 ≤ Real.log N - 1 by linarith)]
+    exact (div_le_div_of_nonneg_right (hl.trans hCl) (by positivity)).trans_eq (by dsimp [C]; ring)
+  let p : ℂ → Prop := fun z => 1 / 2 ≤ z.re
+  let R := S.filter p
+  let L := S.filter (fun z => ¬ p z)
+  let e : ℂ ↪ ℂ := ⟨fun z => 1 - z, by intro a b hab; exact sub_right_inj.mp hab⟩
+  have hR : (∑ z ∈ R, (analyticOrderNatAt χ.LFunction z : ℝ)) ≤ C * Real.log N := by
+    refine (LeanLab.Perelli1996.Decomp582a.zero_order_window_bound q χ τ R ?_).trans hlog
+    intro z hz
+    obtain ⟨hzS, hzre⟩ := mem_filter.mp hz
+    exact ⟨(hS z hzS).1, hzre, (hS z hzS).2.2.1, (hS z hzS).2.2.2.2⟩
+  have hL : (∑ z ∈ L, (analyticOrderNatAt χ.LFunction z : ℝ)) ≤ C * Real.log N := by
+    have hcount := LeanLab.Perelli1996.Decomp582a.zero_order_window_bound q χ⁻¹ (-τ) (L.map e) (by
+      intro z hz
+      obtain ⟨w, hw, rfl⟩ := mem_map.mp hz
+      obtain ⟨hwS, hwlow⟩ := mem_filter.mp hw
+      obtain ⟨hzero, hre0, hre1, _, him⟩ := hS w hwS
+      have hre : w.re < 1 / 2 := lt_of_not_ge hwlow
+      change (χ⁻¹).LFunction (1 - w) = 0 ∧ _ ∧ _ ∧ _
+      refine ⟨LeanLab.BhowmikGrimmelt2026.character_zero_reflection508 χ hzero hre0 hre1, ?_, ?_, ?_⟩
+      · change 1 / 2 ≤ (1 - w).re
+        simp only [Complex.sub_re, Complex.one_re]
+        linarith
+      · change (1 - w).re < 1
+        simp only [Complex.sub_re, Complex.one_re]
+        linarith
+      · change |(1 - w).im - -τ| ≤ 1 / 2
+        simp only [Complex.sub_im, Complex.one_im, zero_sub]
+        convert him using 1
+        rw [show -w.im - -τ = -(w.im - τ) by ring, abs_neg])
+    have heq : (∑ z ∈ L.map e, (analyticOrderNatAt (χ⁻¹).LFunction z : ℝ)) =
+        ∑ z ∈ L, (analyticOrderNatAt χ.LFunction z : ℝ) := by
+      rw [sum_map]
+      refine sum_congr rfl fun z hz => ?_
+      have hzS := (mem_filter.mp hz).1
+      have h := hS z hzS
+      exact_mod_cast LeanLab.BhowmikGrimmelt2026.character_mult_reflection508 χ h.2.1 h.2.2.1
+    rw [heq, abs_neg] at hcount
+    exact hcount.trans hlog
+  rw [← sum_filter_add_sum_filter_not S p]
+  exact (add_le_add hR hL).trans_eq (by ring)
+
+set_option maxHeartbeats 1400000 in
 /-- LEAF: PP1993 p. 48 display 25, `StmtB13`, from display 22 at `x` and `x + Θx`.
 Class HARD. Citation wall: Perelli Pintz 1992 section 5, ref 5, papers/P0070.pdf. -/
 theorem leaf_B13 (hEF : ExplicitFormulaHyp) : StmtB13 := by
-  sorry
+  obtain ⟨Ce, hCe, hExplicit⟩ := short_delta_explicit hEF
+  obtain ⟨Cz, hCz, hCount⟩ := full_strip_unit_count
+  refine ⟨36000 * Cz * (1 + 80 * Cz) + 4 * Ce ^ 2 + 1, by positivity, ?_⟩
+  intro ε A hε hA
+  let B := Bs ε A
+  have hB : 0 < B := by dsimp [B, Bs]; positivity
+  obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp
+    ((tendsto_rpow_atTop (show (0 : ℝ) < 7 / 12 by norm_num)).eventually_ge_atTop 64)
+  refine ⟨max N0 (Real.exp (Real.exp (1 + 12 / (7 * B)))), ?_⟩
+  intro N Y hN hlow hYN q inst χ hqQ hgood M θ hM hMY hθl hθu
+  have hExp : Real.exp (Real.exp (1 + 12 / (7 * B))) ≤ N := (le_max_right _ _).trans hN
+  have hNe : Real.exp 1 ≤ N := by
+    refine (Real.exp_le_exp.mpr ?_).trans hExp
+    exact Real.one_le_exp (by positivity)
+  have hNp : 0 < N := (Real.exp_pos _).trans_le hExp
+  let L := Real.log N
+  have hL1 : 1 ≤ L := (Real.le_log_iff_exp_le hNp).mpr hNe
+  have hLp : 0 < L := by linarith
+  have hN1 : 1 < N := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hYlow : N ^ (7 / 12 : ℝ) ≤ Y :=
+    (Real.rpow_le_rpow_of_exponent_le hN1.le (by linarith)).trans hlow
+  have hY64 : 64 ≤ Y := (hN0 N ((le_max_left _ _).trans hN)).trans hYlow
+  have hY2 : 2 ≤ Y := by linarith
+  have hY1 : 1 ≤ Y := by linarith
+  have hYp : 0 < Y := by linarith
+  have hLYl : (7 / 12 : ℝ) * L ≤ Real.log Y := by
+    have h := Real.log_le_log (Real.rpow_pos_of_pos hNp _) hYlow
+    rwa [Real.log_rpow hNp] at h
+  have hLYu : Real.log Y ≤ L := Real.log_le_log hYp hYN
+  have hLYp : 0 < Real.log Y := Real.log_pos (by linarith)
+  have hrect : 1 / Real.log Y ≤ rectWidth ε A N := by
+    have hA' : 1 + 12 / (7 * B) ≤ Real.log L := by
+      apply (Real.le_log_iff_exp_le hLp).mpr
+      exact (Real.le_log_iff_exp_le hNp).mpr hExp
+    calc
+      _ ≤ 1 / ((7 / 12 : ℝ) * L) := one_div_le_one_div_of_le (by positivity) hLYl
+      _ = (12 / 7) / L := by ring
+      _ ≤ rectWidth ε A N := by
+        dsimp [rectWidth, L, B] at *
+        apply div_le_div_of_nonneg_right _ (by positivity)
+        have ht := mul_le_mul_of_nonneg_left hA' hB.le
+        have hq : Bs ε A * (12 / (7 * Bs ε A)) = 12 / 7 := by field_simp
+        rw [mul_add, hq] at ht
+        linarith
+  have hnear (ρ : ℂ) (hρ : χ.LFunction ρ = 0) (hr0 : 0 < ρ.re) (hr1 : ρ.re < 1) :
+      1 / Real.log Y ≤ ‖ρ‖ := by
+    by_cases hγ : |ρ.im| ≤ Y
+    · exact good_zero_away hgood hrect hρ hr0 hr1 hγ
+    · have h2 : 1 / Real.log Y ≤ 2 := by
+        rw [div_le_iff₀ hLYp]
+        have hll := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hY2
+        linarith [Real.log_two_gt_d9]
+      exact h2.trans (hY2.trans ((le_of_lt (lt_of_not_ge hγ)).trans (Complex.abs_im_le_norm ρ)))
+  have hεmax : ε ≤ 5 / 12 := by
+    have h := (Real.rpow_le_rpow_left_iff hN1).mp (hlow.trans (hYN.trans_eq (Real.rpow_one N).symm))
+    linarith
+  let h := (q : ℝ) * Qs Y ε
+  have hQ1 : 1 ≤ Qs Y ε := by
+    have hp : 4 ≤ Split398aMinor.Hs Y ε := by
+      calc
+        4 = (64 : ℝ) ^ (1 / 3 : ℝ) := by
+          rw [show (64 : ℝ) = (4 : ℝ) ^ (3 : ℝ) by norm_num [Real.rpow_natCast],
+            ← Real.rpow_mul (by norm_num)]
+          norm_num
+        _ ≤ Y ^ (1 / 3 : ℝ) := Real.rpow_le_rpow (by norm_num) hY64 (by norm_num)
+        _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hY1 (by linarith)
+    have hs := Real.sqrt_le_sqrt hp
+    rw [show Real.sqrt 4 = 2 by norm_num] at hs
+    dsimp [Qs]
+    linarith
+  have hQY : Qs Y ε ≤ Y := by
+    have hv : Split398aMinor.Hs Y ε ≤ Y ^ 2 := by
+      dsimp [Split398aMinor.Hs]
+      rw [← Real.rpow_two]
+      exact Real.rpow_le_rpow_of_exponent_le hY1 (by linarith)
+    have hs := Real.sqrt_le_sqrt hv
+    rw [Real.sqrt_sq hYp.le] at hs
+    dsimp [Qs]
+    linarith
+  have hh1 : 1 ≤ h := by dsimp [h]; exact one_le_mul_of_one_le_of_one_le (by exact_mod_cast NeZero.pos q) hQ1
+  have hh0 : 0 < h := by linarith
+  have hM4 : 4 ≤ M := by linarith
+  have hMp : 0 < M := by linarith
+  have hθp : 0 < θ := (show 0 < h / (64 * M) by positivity).trans_le hθl
+  have hθ1 : θ ≤ 1 := hθu.trans ((div_le_one hMp).mpr (by dsimp [h] at *; linarith))
+  have hθM : θ * M ≤ 4 * h := (le_div_iff₀ hMp).mp hθu
+  have hqY := hqQ.trans hQY
+  have hZfinite : (zeroSet χ 0 Y).Finite := by
+    have hf := LeanLab.HelfgottMajor.ZeroCount1623.stripZeros_finite χ Y
+    exact hf.subset (fun ρ hρ => ⟨hρ.1, hρ.2.2⟩)
+  let Z := hZfinite.toFinset
+  let m (ρ : ℂ) := analyticOrderNatAt χ.LFunction ρ
+  let W (ρ : ℂ) := (m ρ : ℝ) * M ^ (2 * ρ.re) * (θ ^ 2 / (1 + θ ^ 2 * ρ.im ^ 2))
+  let R := Z.filter (fun ρ => (1 / 2 : ℝ) ≤ ρ.re)
+  let D := Z.filter (fun ρ => ρ.re < 1 / 2)
+  have hZ (ρ : ℂ) (hρ : ρ ∈ Z) :
+      χ.LFunction ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ Y := by
+    have h := (Set.Finite.mem_toFinset hZfinite).mp hρ
+    exact ⟨h.1, h.2.2⟩
+  have hBin (S : Finset ℂ) (hsub : S ⊆ Z) (τ : ℝ) :
+      (∑ ρ ∈ S.filter (fun ρ => |ρ.im - τ| ≤ 1 / 2), (m ρ : ℝ)) ≤ Cz * L := by
+    refine hCount N Y q hNe hYN (hqY.trans hYN) χ τ _ ?_
+    intro ρ hρ
+    obtain ⟨hmem, hdist⟩ := mem_filter.mp hρ
+    have h := hZ ρ (hsub hmem)
+    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2, hdist⟩
+  have hLog (u : ℝ) (hu : 0 ≤ u) (huY : u ≤ 2 * Y) :
+      1 + Real.log ((⌈u⌉₊ : ℝ) + 1) ≤ 5 * L := by
+    have hp : (⌈u⌉₊ : ℝ) + 1 ≤ 4 * N := by linarith [Nat.ceil_lt_add_one hu]
+    have hl := Real.log_le_log (by positivity : 0 < (⌈u⌉₊ : ℝ) + 1) hp
+    rw [Real.log_mul (by norm_num) hNp.ne'] at hl
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : 0 < (4 : ℝ))]
+  have hWeight (ρ : ℂ) : θ ^ 2 / (1 + θ ^ 2 * ρ.im ^ 2) ≤ θ / max 1 |ρ.im| := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    rcases le_or_gt |ρ.im| 1 with hh | hh
+    · rw [max_eq_left hh]
+      have hθ2 : θ ^ 2 ≤ θ := by nlinarith [mul_nonneg hθp.le (show 0 ≤ 1 - θ by linarith)]
+      calc
+        _ ≤ θ * 1 := by simpa using hθ2
+        _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity)) hθp.le
+    · rw [max_eq_right hh.le, ← sq_abs ρ.im]
+      nlinarith only [mul_nonneg hθp.le (sq_nonneg (θ * |ρ.im| - 1 / 2)), hθp.le]
+  have hDr : (∑ ρ ∈ D, (m ρ : ℝ) / max 1 |ρ.im|) ≤ 4 * (Cz * L) * (5 * L) := by
+    have hDsub : D ⊆ Z := filter_subset _ _
+    have h := LeanLab.PerelliPintz1992.Section6.zero_kernel_row_bound D (fun ρ => (m ρ : ℝ)) Complex.im 0 (Cz * L) ⌈Y⌉₊
+      (fun _ _ => Nat.cast_nonneg _) (by positivity)
+      (fun ρ hρ => by rw [sub_zero]; exact (hZ ρ (hDsub hρ)).2.2.2.trans (Nat.le_ceil _))
+      (hBin D hDsub)
+    simp only [sub_zero] at h
+    exact h.trans (mul_le_mul_of_nonneg_left (hLog Y hYp.le (by linarith)) (by positivity))
+  have hDW : (∑ ρ ∈ D, W ρ) ≤ 80 * Cz * h * L ^ 2 := by
+    calc
+      _ ≤ ∑ ρ ∈ D, M * θ * ((m ρ : ℝ) / max 1 |ρ.im|) := by
+        refine sum_le_sum fun ρ hρ => ?_
+        have hβ : ρ.re < 1 / 2 := (mem_filter.mp hρ).2
+        have hMβ : M ^ (2 * ρ.re) ≤ M := by
+          calc
+            _ ≤ M ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+            _ = M := Real.rpow_one M
+        calc
+          W ρ ≤ (m ρ : ℝ) * M * (θ / max 1 |ρ.im|) := by
+            dsimp [W]
+            exact mul_le_mul (mul_le_mul_of_nonneg_left hMβ (Nat.cast_nonneg _)) (hWeight ρ)
+              (by positivity) (by positivity)
+          _ = _ := by ring
+      _ = M * θ * (∑ ρ ∈ D, (m ρ : ℝ) / max 1 |ρ.im|) := (Finset.mul_sum _ _ _).symm
+      _ ≤ (4 * h) * (4 * (Cz * L) * (5 * L)) :=
+        mul_le_mul (by simpa only [mul_comm M θ] using hθM) hDr (sum_nonneg fun _ _ => by positivity) (by positivity)
+      _ = _ := by ring
+  have hRsum : (∑ ρ ∈ R, W ρ) = zeroWeight χ M θ Y := by
+    have he : (zeroSet χ (1 / 2) Y).Finite := hZfinite.subset (fun ρ hρ =>
+      ⟨hρ.1, (by norm_num : (0 : ℝ) ≤ 1 / 2).trans hρ.2.1, hρ.2.2⟩)
+    unfold zeroWeight
+    rw [finsum_mem_eq_finite_toFinset_sum _ he]
+    have hset : R = he.toFinset := by
+      ext ρ
+      simp only [R, Z, mem_filter, Set.Finite.mem_toFinset, zeroSet, Set.mem_ofPred_eq]
+      constructor
+      · rintro ⟨⟨hz, _, h0, h1, ht⟩, hs⟩
+        exact ⟨hz, hs, h0, h1, ht⟩
+      · rintro ⟨hz, hs, h0, h1, ht⟩
+        exact ⟨⟨hz, h0.le, h0, h1, ht⟩, hs⟩
+    rw [hset]
+  have hWsum : (∑ ρ ∈ Z, W ρ) ≤ zeroWeight χ M θ Y + 80 * Cz * h * L ^ 2 := by
+    have he := sum_filter_add_sum_filter_not Z (fun ρ => (1 / 2 : ℝ) ≤ ρ.re) W
+    simp only [not_le] at he
+    rw [← he, ← hRsum]
+    exact add_le_add (show (∑ ρ ∈ R, W ρ) ≤ ∑ ρ ∈ R, W ρ from le_rfl) hDW
+  let T (x : ℝ) : ℂ := ∑ ρ ∈ Z, (m ρ : ℂ) *
+        (((((x + θ * x : ℝ) : ℂ) ^ ρ) - (x : ℂ) ^ ρ) / ρ)
+  have hT : (∫ x in Set.Icc M (3 * M), ‖T x‖ ^ 2) ≤
+      18000 * M * Cz * L ^ 2 * (zeroWeight χ M θ Y + 80 * Cz * h * L ^ 2) := by
+    have he := relative_zero_mean Z m hMp hθp hθ1 (show 0 ≤ Cz * L by positivity)
+      (fun ρ hρ => ⟨(hZ ρ hρ).2.1, (hZ ρ hρ).2.2.1.le, (hZ ρ hρ).2.2.2⟩) (hBin Z (Finset.Subset.refl _))
+    have hh : (∑ ρ ∈ Z, W ρ) ≥ 0 := sum_nonneg (fun _ _ => by dsimp [W]; positivity)
+    calc
+      _ ≤ 3600 * M * (Cz * L) * (1 + Real.log (⌈2 * Y⌉₊ + 1 : ℝ)) * (∑ ρ ∈ Z, W ρ) := he
+      _ ≤ 3600 * M * (Cz * L) * (5 * L) * (zeroWeight χ M θ Y + 80 * Cz * h * L ^ 2) := by
+        gcongr
+        exact hLog _ (by positivity) le_rfl
+      _ = _ := by ring
+  have hEnd {x : ℝ} (hx : x ∈ Set.Icc M (3 * M)) : x + θ * x ≤ 2 * Y := by
+    have hθx : θ * x ≤ 3 * (θ * M) := by nlinarith [mul_le_mul_of_nonneg_left hx.2 hθp.le]
+    nlinarith [hx.2, hθM, hM, hMY]
+  have hErr (x : ℝ) (hx : x ∈ Set.Icc M (3 * M)) :
+      ‖shortDelta χ x θ + T x‖ ≤ Ce * L ^ 2 := by
+    have h := hExplicit Y q χ x θ hY2 hqY (hM4.trans hx.1) hθp.le (hEnd hx) hnear
+    rw [finsum_mem_eq_finite_toFinset_sum _ hZfinite] at h
+    exact h.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hLYp.le hLYu 2) hCe.le)
+  have hpt (x : ℝ) (hx : x ∈ Set.Icc M (3 * M)) :
+      ‖shortDelta χ x θ‖ ^ 2 ≤ 2 * ‖T x‖ ^ 2 + 2 * (Ce * L ^ 2) ^ 2 := by
+    have hh := norm_sub_le (shortDelta χ x θ + T x) (T x)
+    rw [add_sub_cancel_right] at hh
+    have hb := pow_le_pow_left₀ (norm_nonneg _) (hh.trans (add_le_add (hErr x hx) le_rfl)) 2
+    nlinarith [sq_nonneg (Ce * L ^ 2 - ‖T x‖)]
+  have hTc : ContinuousOn (fun x => ‖T x‖ ^ 2) (Set.Icc M (3 * M)) := by
+    apply ContinuousOn.pow _ 2
+    apply ContinuousOn.norm
+    apply continuousOn_finsetSum
+    intro ρ _
+    apply ContinuousOn.const_mul
+    apply ContinuousOn.div_const
+    apply ContinuousOn.sub
+    · intro x hx
+      have hx0 : 0 < x := hMp.trans_le hx.1
+      have hxp : 0 < x + θ * x := by positivity
+      let f : ℝ → ℂ := fun u => (u : ℂ) ^ ρ
+      let g : ℝ → ℝ := fun u => u + θ * u
+      have hf : ContinuousAt f (g x) :=
+        Complex.continuousAt_ofReal_cpow_const _ _ (Or.inr hxp.ne')
+      have hg : ContinuousAt g x := by dsimp [g]; fun_prop
+      exact (hf.comp hg).continuousWithinAt
+    · intro x hx
+      exact (Complex.continuousAt_ofReal_cpow_const x ρ
+        (Or.inr (hMp.trans_le hx.1).ne')).continuousWithinAt
+  have hSInt : IntegrableOn (fun x => ‖shortDelta χ x θ‖ ^ 2) (Set.Icc M (3 * M)) := by
+    let A := kRange 0 (2 * Y)
+    let g (x : ℝ) := ‖∑ n ∈ A, if x < (n : ℝ) ∧ (n : ℝ) ≤ x + θ * x then
+      ((Λ n : ℂ) * χ n - deltaChi χ) else 0‖ ^ 2
+    have hmeas : Measurable g := by
+      apply Measurable.pow_const
+      apply Measurable.norm
+      exact Finset.measurable_sum _ (fun n _ => Measurable.ite
+        ((measurableSet_lt measurable_id measurable_const).inter
+          (measurableSet_le measurable_const (measurable_id.add (measurable_const.mul measurable_id))))
+        measurable_const measurable_const)
+    have hgc : IntegrableOn g (Set.Icc M (3 * M)) := by
+      apply IntegrableOn.of_bound measure_Icc_lt_top hmeas.aestronglyMeasurable
+        ((∑ n ∈ A, ‖(Λ n : ℂ) * χ n - deltaChi χ‖) ^ 2)
+      exact Filter.Eventually.of_forall (fun x => by
+        rw [Real.norm_of_nonneg (sq_nonneg _)]
+        apply pow_le_pow_left₀ (norm_nonneg _)
+        refine (norm_sum_le _ _).trans (sum_le_sum fun n _ => ?_)
+        split_ifs <;> simp)
+    refine hgc.congr_fun (fun x hx => ?_) measurableSet_Icc
+    have hfilter : A.filter (fun n : ℕ => x < (n : ℝ) ∧ (n : ℝ) ≤ x + θ * x) =
+        kRange x (θ * x) := by
+      ext n
+      simp only [A, mem_filter, Fourier398.window_mem, zero_add]
+      refine ⟨And.right, fun hn => ⟨⟨?_, ?_⟩, hn⟩⟩
+      · linarith [hx.1, hn.1]
+      · exact hn.2.trans (hEnd hx)
+    dsimp [g, shortDelta]
+    rw [← sum_filter, hfilter]
+  have hmain := setIntegral_mono_on hSInt
+    ((hTc.integrableOn_Icc.const_mul 2).add (integrableOn_const (by simp [Real.volume_Icc])))
+    measurableSet_Icc hpt
+  change (∫ x in Set.Icc M (3 * M), ‖shortDelta χ x θ‖ ^ 2) ≤
+    ∫ x in Set.Icc M (3 * M), 2 * ‖T x‖ ^ 2 + 2 * (Ce * L ^ 2) ^ 2 at hmain
+  rw [integral_add (hTc.integrableOn_Icc.const_mul 2) (integrableOn_const (by simp [Real.volume_Icc])),
+    integral_const_mul, setIntegral_const, Measure.real_def, Real.volume_Icc,
+    ENNReal.toReal_ofReal (by linarith : 0 ≤ 3 * M - M), smul_eq_mul] at hmain
+  have hZW : 0 ≤ zeroWeight χ M θ Y := by rw [← hRsum]; exact sum_nonneg (fun _ _ => by dsimp [W]; positivity)
+  have hL4 : L ^ 4 ≤ L ^ 6 :=
+    pow_le_pow_right₀ hL1 (by norm_num : (4 : ℕ) ≤ 6)
+  have hL2 : L ^ 2 ≤ L ^ 6 :=
+    pow_le_pow_right₀ hL1 (by norm_num : (2 : ℕ) ≤ 6)
+  change _ ≤ (36000 * Cz * (1 + 80 * Cz) + 4 * Ce ^ 2 + 1) * M * L ^ 6 *
+    (zeroWeight χ M θ Y + h + 1)
+  calc
+    _ ≤ 2 * (18000 * M * Cz * L ^ 2 * (zeroWeight χ M θ Y + 80 * Cz * h * L ^ 2)) +
+        (3 * M - M) * (2 * (Ce * L ^ 2) ^ 2) :=
+      hmain.trans (add_le_add (mul_le_mul_of_nonneg_left hT (by norm_num)) le_rfl)
+    _ = (36000 * Cz) * M * (L ^ 2 * zeroWeight χ M θ Y + 80 * Cz * h * L ^ 4) +
+        4 * Ce ^ 2 * M * L ^ 4 := by ring
+    _ ≤ (36000 * Cz) * M * (L ^ 6 * zeroWeight χ M θ Y + 80 * Cz * h * L ^ 6) +
+        4 * Ce ^ 2 * M * L ^ 6 := by gcongr
+    _ ≤ _ := by
+      have h1 : 0 ≤ M * L ^ 6 := by positivity
+      have h2 : 0 ≤ 36000 * Cz * (1 + 80 * Cz) + 4 * Ce ^ 2 + 1 := by positivity
+      nlinarith only [mul_nonneg (mul_nonneg h1 hZW) (show 0 ≤ 36000 * Cz * (80 * Cz) + 4 * Ce ^ 2 + 1 by positivity),
+        mul_nonneg (mul_nonneg h1 hh0.le) (show 0 ≤ 36000 * Cz + 4 * Ce ^ 2 + 1 by positivity),
+        mul_nonneg h1 (show 0 ≤ 36000 * Cz * (1 + 80 * Cz) + 1 by positivity)]
 
+/-! ### The density estimate and the good character moment
+
+The proofs of the intermediate bounds follow task804. They are local to this module
+because the exact twin in MinorB14_804 imports Split398aMinor.
+-/
+
+/-- PP1993 page 48 display 26. The density power at the critical height
+gives a logarithmic saving on the narrower lab good rectangle. -/
+private theorem critical_height_power {ε A N Y σ : ℝ}
+    (hε : 0 < ε) (hε1 : ε < 1 / 3) (hA : 0 < A) (hN : Real.exp 1 ≤ N)
+    (hY : N ^ (7 / 12 + ε) ≤ Y) (hσ : 1 / 2 ≤ σ)
+    (hgood : σ ≤ 1 - rectWidth ε A N) :
+    Y ^ (2 * σ - 1) * (Y / Qs Y ε) ^ ((12 / 5 + ε / 4) * (1 - σ)) ≤
+      4 * Y * Real.log N ^ (-(2 * A + 35)) := by
+  let L := Real.log N
+  let d := 12 / 5 + ε / 4
+  let t := 1 / 6 + ε / 2
+  let v := d * (1 - σ)
+  have hNp : 0 < N := (Real.exp_pos 1).trans_le hN
+  have hL1 : 1 ≤ L := (Real.le_log_iff_exp_le hNp).mpr hN
+  have hLp : 0 < L := by linarith
+  have hll : 0 ≤ Real.log L := Real.log_nonneg hL1
+  have hB : 0 < Bs ε A := by unfold Bs; positivity
+  have hrect : 0 ≤ rectWidth ε A N := by unfold rectWidth; positivity
+  have hs1 : σ ≤ 1 := by linarith
+  have hv : 0 ≤ v := by dsimp [v, d]; positivity
+  have hv2 : v ≤ 2 := by
+    dsimp [v, d]
+    nlinarith [mul_nonneg (show 0 ≤ 1 / 3 - ε by linarith)
+      (show 0 ≤ 1 - σ by linarith), mul_nonneg hε.le (show 0 ≤ σ - 1 / 2 by linarith)]
+  have hYp : 0 < Y := (Real.rpow_pos_of_pos hNp _).trans_le hY
+  have hly : (7 / 12 : ℝ) * L ≤ Real.log Y := by
+    have hl := Real.log_le_log (Real.rpow_pos_of_pos hNp _) hY
+    rw [Real.log_rpow hNp] at hl
+    dsimp [L]
+    nlinarith [mul_nonneg hε.le (show 0 ≤ Real.log N from hLp.le)]
+  have hQ : Qs Y ε = Y ^ t / 2 := by
+    rw [Qs, Real.sqrt_eq_rpow, Split398aMinor.Hs, ← Real.rpow_mul hYp.le]
+    congr 2
+    dsimp [t]
+    ring
+  have hratio : Y / Qs Y ε = 2 * Y ^ (1 - t) := by
+    rw [hQ, Real.rpow_sub hYp, Real.rpow_one]
+    ring
+  have hd : 9 / 10 * ε ≤ 2 - d * (1 - t) := by
+    dsimp [d, t]
+    nlinarith [sq_nonneg ε]
+  have hwidth : 3 * (2 * A + 25) * Real.log L ≤ ε * (1 - σ) * L := by
+    have hw : rectWidth ε A N ≤ 1 - σ := by linarith
+    have hp := mul_le_mul_of_nonneg_right hw (mul_nonneg hε.le hLp.le)
+    convert hp using 1
+    · unfold rectWidth Bs
+      dsimp [L]
+      field_simp [hε.ne', show Real.log N ≠ 0 from hLp.ne']
+    · ring
+  have ht : (2 * A + 35) * Real.log L ≤
+      (2 - d * (1 - t)) * (1 - σ) * Real.log Y := by
+    have hy0 : 0 ≤ Real.log Y := (by positivity : 0 ≤ (7 / 12 : ℝ) * L).trans hly
+    calc
+      _ ≤ (9 / 10 * (7 / 12) * (3 * (2 * A + 25))) * Real.log L :=
+        mul_le_mul_of_nonneg_right (by linarith) hll
+      _ ≤ (9 / 10 * (7 / 12)) * (ε * (1 - σ) * L) := by
+        nlinarith only [hwidth]
+      _ = (9 / 10 * ε) * (1 - σ) * ((7 / 12) * L) := by ring
+      _ ≤ (9 / 10 * ε) * (1 - σ) * Real.log Y := by
+        exact mul_le_mul_of_nonneg_left hly
+          (mul_nonneg (by positivity) (by linarith))
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hd (by linarith)) hy0
+  have hex : 2 * σ - 1 + (1 - t) * v =
+      1 - (2 - d * (1 - t)) * (1 - σ) := by dsimp [v]; ring
+  have hp : Y ^ (-((2 - d * (1 - t)) * (1 - σ))) ≤
+      L ^ (-(2 * A + 35)) := by
+    rw [Real.rpow_def_of_pos hYp, Real.rpow_def_of_pos hLp]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have htwo : (2 : ℝ) ^ v ≤ 4 := by
+    exact (Real.rpow_le_rpow_of_exponent_le (by norm_num) hv2).trans_eq (by norm_num)
+  change Y ^ (2 * σ - 1) * (Y / Qs Y ε) ^ v ≤ 4 * Y * L ^ (-(2 * A + 35))
+  rw [hratio, Real.mul_rpow (by norm_num) (Real.rpow_nonneg hYp.le _),
+    ← Real.rpow_mul hYp.le]
+  calc
+    _ = (2 : ℝ) ^ v * Y ^ (2 * σ - 1 + (1 - t) * v) := by
+      rw [Real.rpow_add hYp]
+      ring
+    _ = (2 : ℝ) ^ v * Y * Y ^ (-((2 - d * (1 - t)) * (1 - σ))) := by
+      rw [hex, sub_eq_add_neg, Real.rpow_add hYp, Real.rpow_one]
+      ring
+    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right htwo hYp.le) hp
+      (Real.rpow_nonneg hYp.le _) (by positivity)
+
+/-- PP1993 page 48 displays 25 and 26. The dyadic height loss from the
+density bound is smaller than the reciprocal squared height saving. -/
+private theorem dyadic_height_decay {ε σ : ℝ} (hε : 0 < ε) (hε1 : ε < 1 / 3)
+    (hσ : 1 / 2 ≤ σ) (hσ1 : σ ≤ 1) (j : ℕ) :
+    (2 : ℝ) ^ ((j : ℝ) * ((12 / 5 + ε / 4) * (1 - σ) - 2)) ≤
+      (2 : ℝ) ^ (-(j : ℝ) / 2) := by
+  apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
+  have hmul : (12 / 5 + ε / 4) * (1 - σ) ≤ (3 / 2 : ℝ) := by
+    have hd : (12 / 5 + ε / 4 : ℝ) ≤ 3 := by linarith
+    calc
+      _ ≤ 3 * (1 - σ) := mul_le_mul_of_nonneg_right hd (by linarith)
+      _ ≤ _ := by linarith
+  nlinarith [mul_le_mul_of_nonneg_left hmul (Nat.cast_nonneg j)]
+
+/-- PP1993 page 48 display 25. A dyadic height index bounds the smooth
+reciprocal squared weight by the corresponding geometric weight. -/
+private theorem height_index_weight {T Y γ : ℝ} (hT : 0 < T)
+    {J : ℕ} (hJ : Y ≤ T * (2 : ℝ) ^ J) (hγ : |γ| ≤ Y) :
+    ∃ j ≤ J, |γ| ≤ min Y (T * (2 : ℝ) ^ j) ∧
+      1 / (1 + (γ / T) ^ 2) ≤ 4 / (2 : ℝ) ^ (2 * j) := by
+  let p := fun j : ℕ => |γ| ≤ T * (2 : ℝ) ^ j
+  have hp : ∃ j : ℕ, p j := ⟨J, hγ.trans hJ⟩
+  let j := Nat.find hp
+  have hj := Nat.find_spec hp
+  refine ⟨j, Nat.find_min' hp (hγ.trans hJ), le_min hγ hj, ?_⟩
+  rcases Nat.eq_zero_or_pos j with hzero | hpos
+  · rw [hzero]
+    simp only [mul_zero, pow_zero, div_one]
+    exact (one_div_le_one_div_of_le (by norm_num) (le_add_of_nonneg_right (sq_nonneg (γ / T)))).trans (by norm_num)
+  · have hprev : T * (2 : ℝ) ^ (j - 1) < |γ| :=
+      lt_of_not_ge (Nat.find_min hp (Nat.sub_lt hpos one_pos))
+    have hpow : (2 : ℝ) ^ (j - 1) ≤ |γ| / T :=
+      (le_div_iff₀ hT).mpr (by simpa only [mul_comm] using hprev.le)
+    have h2 : (2 : ℝ) ^ j = 2 * (2 : ℝ) ^ (j - 1) := by
+      nth_rw 1 [show j = (j - 1) + 1 by omega]
+      rw [pow_succ, mul_comm]
+    -- Write the dyadic square directly to avoid a real exponent coercion.
+    have hpow2 : (2 : ℝ) ^ (2 * j) ≤ 4 * (1 + (γ / T) ^ 2) := by
+      rw [Nat.mul_comm, pow_mul, h2, mul_pow, ← sq_abs (γ / T), abs_div, abs_of_pos hT]
+      have hh := pow_le_pow_left₀ (by positivity) hpow 2
+      nlinarith
+    exact (div_le_div_iff₀ (by positivity) (by positivity)).mpr (by simpa using hpow2)
+
+set_option maxHeartbeats 2000000 in
+/-- PP1993 page 48 display 26. The density count implies the uniform
+good character bound for the common smooth weight. CONDITIONAL ON the
+density estimate in page 47 display 18. -/
+private theorem good_character_zero_density (hD : DensityHyp) :
+    ∀ ε A : ℝ, 0 < ε → ε < 1 / 3 → 0 < A → ∃ K N0 : ℝ, ∀ N Y : ℝ,
+      N0 ≤ N → N ^ (7 / 12 + ε) ≤ Y → Y ≤ N →
+      ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ Qs Y ε →
+      (q : ℝ) / q.totient *
+        (∑ χ ∈ univ.filter (fun χ : DirichletCharacter ℂ q => ¬ badChar N Y ε A χ),
+          ∑ᶠ ρ ∈ zeroSet χ (1 / 2) Y, (analyticOrderNatAt χ.LFunction ρ : ℝ) *
+            (Y ^ (2 * ρ.re - 1) / (1 + (((q : ℝ) * Qs Y ε) * ρ.im / Y) ^ 2))) ≤
+        K * Y * Real.log N ^ (-(2 * A + 10)) := by
+  intro ε A hε hε' hA
+  obtain ⟨C, hC, hCount⟩ := hD (ε / 4) (by positivity)
+  obtain ⟨N0, hn⟩ := Filter.eventually_atTop.mp
+    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 7 / 12)).eventually_ge_atTop 64)
+  let B := 16 * 2 ^ 14 * Real.exp 2 * C
+  refine ⟨48 * B, max N0 (Real.exp 1), ?_⟩
+  intro N Y hN hYlo hYN q inst hqQ
+  have hNexp := (le_max_right N0 (Real.exp 1)).trans hN
+  have hNp : 0 < N := (Real.exp_pos 1).trans_le hNexp
+  have hN1 : 1 ≤ N := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  let L := Real.log N
+  have hL1 : 1 ≤ L := (Real.le_log_iff_exp_le hNp).mpr hNexp
+  have hLp : 0 < L := by linarith
+  have hY64 : 64 ≤ Y := (hn N ((le_max_left N0 _).trans hN)).trans
+    ((Real.rpow_le_rpow_of_exponent_le hN1 (show (7 / 12 : ℝ) ≤ 7 / 12 + ε by linarith)).trans hYlo)
+  have hYp : 0 < Y := by linarith
+  have hY1 : 1 ≤ Y := by linarith
+  have hLY := Real.log_le_log hYp hYN
+  let Q := Qs Y ε
+  let h := (q : ℝ) * Q
+  let T := Y / h
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+  have hq0 : (0 : ℝ) < q := by linarith
+  have hQpos : 0 < Q := by dsimp [Q, Qs, Split398aMinor.Hs]; positivity
+  have hQ1 : 1 ≤ Q := by
+    have hs := Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 64) hY64 (show (0 : ℝ) ≤ 1 / 3 by norm_num)
+    have h4 : (64 : ℝ) ^ (1 / 3 : ℝ) = 4 := by
+      rw [show (64 : ℝ) = (4 : ℝ) ^ (3 : ℝ) by norm_num [Real.rpow_natCast],
+        ← Real.rpow_mul (by norm_num)]
+      norm_num
+    rw [h4] at hs
+    have hs' := Real.sqrt_le_sqrt (hs.trans
+      (Real.rpow_le_rpow_of_exponent_le hY1 (show (1 / 3 : ℝ) ≤ 1 / 3 + ε by linarith)))
+    rw [show Real.sqrt 4 = 2 by norm_num] at hs'
+    dsimp [Q, Qs, Split398aMinor.Hs]
+    linarith
+  have hh1 : 1 ≤ h := one_le_mul_of_one_le_of_one_le hq1 hQ1
+  have hhp : 0 < h := by linarith
+  have hQ2 : Q ^ 2 ≤ Y / 4 := by
+    dsimp [Q, Qs, Split398aMinor.Hs]
+    rw [div_pow, Real.sq_sqrt (by positivity)]
+    norm_num
+    exact div_le_div_of_nonneg_right ((Real.rpow_le_rpow_of_exponent_le hY1
+      (show 1 / 3 + ε ≤ (1 : ℝ) by linarith)).trans_eq (Real.rpow_one _)) (by norm_num)
+  have hhY : h ≤ Y / 4 := (mul_le_mul_of_nonneg_right hqQ hQpos.le).trans
+    ((by ring : Q * Q = Q ^ 2).le.trans hQ2)
+  have hT2 : 2 ≤ T := (le_div_iff₀ hhp).mpr (by linarith)
+  have hTp : 0 < T := by linarith
+  have hqY : (q : ℝ) ≤ Y := by
+    have hp : (q : ℝ) ≤ h := by dsimp [h]; exact le_mul_of_one_le_right hq0.le hQ1
+    linarith
+  obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt (Y / T) (by norm_num : (1 : ℝ) < 2)
+  have hJ' : Y ≤ T * (2 : ℝ) ^ J := by
+    simpa only [mul_comm] using ((div_le_iff₀ hTp).mp hJ.le)
+  let d := 12 / 5 + ε / 4
+  let κ := fun j : ℕ => min Y (T * (2 : ℝ) ^ j)
+  let σ := fun i : ℕ => 1 / 2 + (i : ℝ) / L
+  let I := (range (⌈L⌉₊ + 1)).filter (fun i => σ i ≤ 1 - rectWidth ε A N)
+  let H := range (J + 1)
+  let Z₀ (χ : DirichletCharacter ℂ q) : (zeroSet χ (1 / 2) Y).Finite :=
+    (LeanLab.HelfgottMajor.ZeroCount1623.stripZeros_finite χ Y).subset
+      (fun ρ hρ => ⟨hρ.1, hρ.2.2⟩)
+  let S (χ : DirichletCharacter ℂ q) :=
+    if badChar N Y ε A χ then ∅ else (Z₀ χ).toFinset
+  let F (χ : DirichletCharacter ℂ q) (ρ : ℂ) : ℝ := analyticOrderNatAt χ.LFunction ρ
+  let P (i j : ℕ) (ρ : ℂ) := σ i ≤ ρ.re ∧ |ρ.im| ≤ κ j
+  let U (i j : ℕ) := Real.exp 2 * Y ^ (2 * σ i - 1) * (4 / (2 : ℝ) ^ (2 * j))
+  have hs (χ : DirichletCharacter ℂ q) (ρ : ℂ) (hρ : ρ ∈ S χ) :
+      ¬ badChar N Y ε A χ ∧ ρ ∈ zeroSet χ (1 / 2) Y := by
+    by_cases hc : ¬ badChar N Y ε A χ
+    · exact ⟨hc, (Z₀ χ).mem_toFinset.mp (by simpa [S, hc] using hρ)⟩
+    · have hc' : badChar N Y ε A χ := not_not.mp hc
+      simp [S, hc'] at hρ
+  have hσ₀ (i : ℕ) : 1 / 2 ≤ σ i := by
+    dsimp [σ]
+    exact le_add_of_nonneg_right (by positivity)
+  have hrect : 0 ≤ rectWidth ε A N := by
+    unfold rectWidth Bs
+    exact div_nonneg (mul_nonneg (by positivity) (Real.log_nonneg hL1)) hLp.le
+  have hκ (j : ℕ) : 2 ≤ κ j := le_min (by linarith)
+    (hT2.trans (le_mul_of_one_le_right hTp.le (one_le_pow₀ (by norm_num))))
+  have hpoint (χ : DirichletCharacter ℂ q) (ρ : ℂ) (hρ : ρ ∈ S χ) :
+      F χ ρ * (Y ^ (2 * ρ.re - 1) / (1 + (h * ρ.im / Y) ^ 2)) ≤
+        ∑ i ∈ I, ∑ j ∈ H, if P i j ρ then F χ ρ * U i j else 0 := by
+    obtain ⟨hgood, hzero⟩ := hs χ ρ hρ
+    obtain ⟨hz, hβ, _, hβ1, hγ⟩ := hzero
+    have hβg : ρ.re < 1 - rectWidth ε A N := by
+      exact lt_of_not_ge (fun hh => hgood ⟨ρ, hz, hh, hβ1, hγ⟩)
+    let i := ⌊(ρ.re - 1 / 2) * L⌋₊
+    have hi1 : σ i ≤ ρ.re := by
+      dsimp [σ]
+      have hf := Nat.floor_le (show 0 ≤ (ρ.re - 1 / 2) * L by nlinarith)
+      have he := (div_le_iff₀ hLp).mpr (show (i : ℝ) ≤ (ρ.re - 1 / 2) * L from hf)
+      linarith
+    have hi2 : ρ.re ≤ σ i + 1 / L := by
+      have hf := Nat.lt_floor_add_one ((ρ.re - 1 / 2) * L)
+      have he := (le_div_iff₀ hLp).mpr (show (ρ.re - 1 / 2) * L ≤ (i : ℝ) + 1 from hf.le)
+      dsimp [σ]
+      rw [add_div] at he
+      linarith
+    have hi : i ∈ I := by
+      refine mem_filter.mpr ⟨mem_range.mpr ?_, hi1.trans hβg.le⟩
+      have hiL : (i : ℝ) ≤ L := by
+        have hf := Nat.floor_le (show 0 ≤ (ρ.re - 1 / 2) * L by nlinarith)
+        have hh := mul_le_mul_of_nonneg_right (show ρ.re - 1 / 2 ≤ 1 by linarith) hLp.le
+        linarith
+      have hj : i ≤ ⌈L⌉₊ := by exact_mod_cast hiL.trans (Nat.le_ceil L)
+      omega
+    obtain ⟨j, hj, hjρ, hjw⟩ := height_index_weight hTp hJ' hγ
+    have hjH : j ∈ H := mem_range.mpr (by omega)
+    have hPow : Y ^ (2 * ρ.re - 1) ≤ Real.exp 2 * Y ^ (2 * σ i - 1) := by
+      have he : (2 * (ρ.re - σ i)) * Real.log Y ≤ 2 := by
+        calc
+          _ ≤ (2 * (ρ.re - σ i)) * L :=
+            mul_le_mul_of_nonneg_left hLY (by linarith)
+          _ ≤ _ := by
+            have hh := (le_div_iff₀ hLp).mp (show ρ.re - σ i ≤ 1 / L by linarith)
+            nlinarith
+      have ht : Y ^ (2 * (ρ.re - σ i)) ≤ Real.exp 2 := by
+        rw [Real.rpow_def_of_pos hYp]
+        exact Real.exp_le_exp.mpr (by linarith)
+      calc
+        _ = Y ^ (2 * (ρ.re - σ i)) * Y ^ (2 * σ i - 1) := by
+          rw [← Real.rpow_add hYp]
+          congr 1
+          ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right ht (by positivity)
+    have hw' : 1 / (1 + (h * ρ.im / Y) ^ 2) ≤ 4 / (2 : ℝ) ^ (2 * j) := by
+      have hratio : ρ.im / T = h * ρ.im / Y := by dsimp [T]; field_simp
+      rwa [hratio] at hjw
+    have hsingle : F χ ρ * (Y ^ (2 * ρ.re - 1) / (1 + (h * ρ.im / Y) ^ 2)) ≤ F χ ρ * U i j := by
+      rw [div_eq_mul_one_div]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul hPow hw' (by positivity) (by positivity)) (by dsimp [F]; positivity)
+    have hPP : P i j ρ := ⟨hi1, hjρ⟩
+    let f (l k : ℕ) : ℝ := if P l k ρ then F χ ρ * U l k else 0
+    have hf (l k : ℕ) : 0 ≤ f l k := by
+      dsimp [f]
+      split_ifs
+      · dsimp [F, U]
+        positivity
+      · exact le_rfl
+    refine hsingle.trans ?_
+    calc
+      _ = f i j := (ite_eq_left hPP).symm
+      _ ≤ (∑ k ∈ H, f i k) := single_le_sum (fun k _ => hf i k) hjH
+      _ ≤ (∑ l ∈ I, ∑ k ∈ H, f l k) :=
+        single_le_sum (fun l _ => sum_nonneg (fun k _ => hf l k)) hi
+  let G := univ.filter (fun χ : DirichletCharacter ℂ q => ¬ badChar N Y ε A χ)
+  have hsum1 :
+      (∑ χ ∈ G, ∑ᶠ ρ ∈ zeroSet χ (1 / 2) Y, F χ ρ *
+        (Y ^ (2 * ρ.re - 1) / (1 + (h * ρ.im / Y) ^ 2))) ≤
+      ∑ χ : DirichletCharacter ℂ q, ∑ ρ ∈ S χ,
+        ∑ i ∈ I, ∑ j ∈ H, if P i j ρ then F χ ρ * U i j else 0 := by
+    dsimp only [G]
+    rw [sum_filter]
+    refine sum_le_sum fun χ _ => ?_
+    by_cases hc : badChar N Y ε A χ
+    · simp [S, hc]
+    · rw [ite_eq_left hc, finsum_mem_eq_finite_toFinset_sum _ (Z₀ χ)]
+      have hS : S χ = (Z₀ χ).toFinset := by dsimp [S]; rw [ite_eq_right hc]
+      rw [← hS]
+      exact sum_le_sum (hpoint χ)
+  have hsum2 :
+      (∑ χ : DirichletCharacter ℂ q, ∑ ρ ∈ S χ,
+        ∑ i ∈ I, ∑ j ∈ H, if P i j ρ then F χ ρ * U i j else 0) =
+      ∑ i ∈ I, ∑ j ∈ H, U i j *
+        ∑ χ : DirichletCharacter ℂ q, ∑ ρ ∈ (S χ).filter (P i j), F χ ρ := by
+    calc
+      _ = ∑ χ : DirichletCharacter ℂ q, ∑ i ∈ I, ∑ j ∈ H,
+          ∑ ρ ∈ S χ, if P i j ρ then F χ ρ * U i j else 0 := by
+        apply sum_congr rfl
+        intro χ _
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro i _
+        rw [sum_comm]
+      _ = ∑ i ∈ I, ∑ j ∈ H, ∑ χ : DirichletCharacter ℂ q,
+          ∑ ρ ∈ S χ, if P i j ρ then F χ ρ * U i j else 0 := by
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro i _
+        rw [sum_comm]
+      _ = _ := by
+        refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+        simp only [mul_sum, sum_filter]
+        refine sum_congr rfl fun χ _ => sum_congr rfl fun ρ _ => ?_
+        split_ifs <;> simp [mul_comm]
+  have hcolumn (i : ℕ) (hi : i ∈ I) (j : ℕ) :
+      U i j * (∑ χ : DirichletCharacter ℂ q, ∑ ρ ∈ (S χ).filter (P i j), F χ ρ) ≤
+        B * Y * L ^ (-(2 * A + 21)) * (3 / 4 : ℝ) ^ j := by
+    have hi' : σ i ≤ 1 - rectWidth ε A N := (mem_filter.mp hi).2
+    have hi1 : σ i ≤ 1 := by linarith
+    let e := d * (1 - σ i)
+    have he : 0 ≤ e := by dsimp [e, d]; positivity
+    have hcap := hCount q (κ j) (σ i) (hκ j) (hσ₀ i) hi1 (fun χ => (S χ).filter (P i j)) (by
+      intro χ ρ hρ
+      obtain ⟨hρS, hp⟩ := mem_filter.mp hρ
+      have hz := (hs χ ρ hρS).2
+      exact ⟨hz.1, hp.1, hz.2.2.2.1, hp.2⟩)
+    have hqκ : (q : ℝ) * κ j ≤ (Y / Q) * (2 : ℝ) ^ j := by
+      refine (mul_le_mul_of_nonneg_left (min_le_right _ _) hq0.le).trans_eq ?_
+      dsimp [T, h]; field_simp
+    have hlog : Real.log ((q : ℝ) * κ j) ≤ 2 * L := by
+      have ht : 0 < (q : ℝ) * κ j := mul_pos hq0 (by linarith [hκ j])
+      have hv : (q : ℝ) * κ j ≤ N * N :=
+        mul_le_mul (hqY.trans hYN) ((min_le_left _ _).trans hYN) (by linarith [hκ j]) hNp.le
+      exact (Real.log_le_log ht hv).trans_eq (by rw [Real.log_mul hNp.ne' hNp.ne']; dsimp [L]; ring)
+    have hlog0 : 0 ≤ Real.log ((q : ℝ) * κ j) := Real.log_nonneg (by
+      nlinarith [mul_le_mul hq1 (hκ j) (by norm_num : (0 : ℝ) ≤ 2) hq0.le])
+    have hpower : ((q : ℝ) * κ j) ^ e ≤ (Y / Q) ^ e * ((2 : ℝ) ^ j) ^ e := by
+      rw [← Real.mul_rpow (by positivity) (by positivity)]
+      exact Real.rpow_le_rpow (by positivity [show 0 < κ j by linarith [hκ j]]) hqκ he
+    have hdecay : ((2 : ℝ) ^ j) ^ e / (2 : ℝ) ^ (2 * j) ≤ (3 / 4 : ℝ) ^ j := by
+      rw [← Real.rpow_natCast (2 : ℝ) j, ← Real.rpow_mul (by norm_num), ← Real.rpow_natCast,
+        ← Real.rpow_sub (by norm_num)]
+      push_cast
+      have hEq : (j : ℝ) * e - 2 * j = (j : ℝ) * (e - 2) := by ring
+      rw [hEq]
+      refine (dyadic_height_decay hε hε' (hσ₀ i) hi1 j).trans ?_
+      have hc : (2 : ℝ) ^ (-(1 / 2) : ℝ) ≤ 3 / 4 := by
+        rw [Real.rpow_neg (by norm_num), ← Real.sqrt_eq_rpow, inv_le_comm₀ (by positivity) (by norm_num)]
+        exact (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+      rw [show -(j : ℝ) / 2 = (-(1 / 2) : ℝ) * j by ring,
+        Real.rpow_mul (by norm_num), Real.rpow_natCast]
+      exact pow_le_pow_left₀ (by positivity) hc _
+    have hcrit := critical_height_power hε hε' hA hNexp hYlo (hσ₀ i) hi'
+    have hcrit' : Y ^ (2 * σ i - 1) * (Y / Q) ^ e ≤
+        4 * Y * L ^ (-(2 * A + 35)) := hcrit
+    have hl14 : L ^ 14 * L ^ (-(2 * A + 35)) = L ^ (-(2 * A + 21)) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_add hLp]
+      push_cast
+      congr 1
+      ring
+    have hU0 : 0 ≤ U i j := by dsimp [U]; positivity
+    calc
+      _ ≤ U i j * (C * ((q : ℝ) * κ j) ^ e * Real.log ((q : ℝ) * κ j) ^ 14) :=
+        mul_le_mul_of_nonneg_left hcap hU0
+      _ ≤ U i j * (C * ((Y / Q) ^ e * ((2 : ℝ) ^ j) ^ e) * (2 * L) ^ 14) := by
+        gcongr
+      _ = 4 * Real.exp 2 * C * (2 * L) ^ 14 *
+          (Y ^ (2 * σ i - 1) * (Y / Q) ^ e) * (((2 : ℝ) ^ j) ^ e / 2 ^ (2 * j)) := by
+        dsimp [U]; ring
+      _ ≤ 4 * Real.exp 2 * C * (2 * L) ^ 14 *
+          (4 * Y * L ^ (-(2 * A + 35))) * (3 / 4 : ℝ) ^ j := by gcongr
+      _ = _ := by rw [mul_pow]; dsimp [B]; rw [← hl14]; ring
+  have hGeom : (∑ j ∈ H, (3 / 4 : ℝ) ^ j) ≤ 4 := by
+    dsimp [H]
+    rw [geom_sum_eq (by norm_num : (3 / 4 : ℝ) ≠ 1)]
+    have hn : 0 ≤ (3 / 4 : ℝ) ^ (J + 1) := by positivity
+    apply (div_le_iff_of_neg (by norm_num : (3 / 4 : ℝ) - 1 < 0)).mpr
+    linarith
+  have hIcard : (I.card : ℝ) ≤ 3 * L := by
+    have hc := card_filter_le (range (⌈L⌉₊ + 1)) (fun i => σ i ≤ 1 - rectWidth ε A N)
+    rw [card_range] at hc
+    have hh : (I.card : ℝ) ≤ (⌈L⌉₊ : ℝ) + 1 := by exact_mod_cast hc
+    linarith [Nat.ceil_lt_add_one hLp.le]
+  have hsBound :
+      (∑ χ ∈ G, ∑ᶠ ρ ∈ zeroSet χ (1 / 2) Y, F χ ρ *
+        (Y ^ (2 * ρ.re - 1) / (1 + (h * ρ.im / Y) ^ 2))) ≤
+      B * Y * L ^ (-(2 * A + 21)) * (4 * (3 * L)) := by
+    rw [hsum2] at hsum1
+    refine hsum1.trans ?_
+    calc
+      _ ≤ ∑ i ∈ I, ∑ j ∈ H, B * Y * L ^ (-(2 * A + 21)) * (3 / 4 : ℝ) ^ j :=
+        sum_le_sum fun i hi => sum_le_sum fun j _ => hcolumn i hi j
+      _ = B * Y * L ^ (-(2 * A + 21)) * ((∑ j ∈ H, (3 / 4 : ℝ) ^ j) * I.card) := by
+        simp only [← mul_sum, sum_const, nsmul_eq_mul]
+        ring
+      _ ≤ _ := by gcongr
+  have hratio : (q : ℝ) / q.totient ≤ 4 * L :=
+    (LeanLab.Perelli1996.TotientRatio320.ratio_le_log q (NeZero.pos q)).trans
+      (by linarith [Real.log_le_log hq0 (hqY.trans hYN)])
+  have hLp2 : L ^ 2 * L ^ (-(2 * A + 21)) = L ^ (-(2 * A + 19)) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hLp]
+    push_cast
+    congr 1
+    ring
+  calc
+    _ ≤ (4 * L) * (B * Y * L ^ (-(2 * A + 21)) * (4 * (3 * L))) :=
+      mul_le_mul hratio hsBound (by
+        exact sum_nonneg fun χ _ => finsum_nonneg fun ρ => finsum_nonneg fun _ => by
+          dsimp [F]; positivity) (by positivity)
+    _ = 48 * B * Y * L ^ (-(2 * A + 19)) := by rw [← hLp2]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)) (by dsimp [B]; positivity)
+
+/-- PP1993 page 48 before display 25. After the Gallagher normalization the
+right strip zero weight has an upper bound independent of the relative
+window and of the dyadic lower endpoint. -/
+private theorem zero_weight_scaled {M Y h θ β γ : ℝ}
+    (hM : 0 < M) (hMY : M ≤ Y) (hh : 0 < h) (hθ : 0 ≤ θ)
+    (hθM : θ * M ≤ 4 * h) (hβ : 1 / 2 ≤ β) :
+    M / h ^ 2 * (M ^ (2 * β) * (θ ^ 2 / (1 + θ ^ 2 * γ ^ 2))) ≤
+      17 * (Y ^ (2 * β - 1) / (1 + (h * γ / Y) ^ 2)) := by
+  have hY : 0 < Y := hM.trans_le hMY
+  let w := (M * θ / h) ^ 2
+  let v := (h * γ / Y) ^ 2
+  let z := θ * γ
+  have hw : w ≤ 16 := by
+    have h := (div_le_iff₀ hh).mpr (show M * θ ≤ 4 * h by simpa only [mul_comm M θ] using hθM)
+    dsimp [w]
+    exact (pow_le_pow_left₀ (by positivity) h 2).trans_eq (by norm_num)
+  have hwv : w * v ≤ z ^ 2 := by
+    calc
+      _ = (M / Y) ^ 2 * z ^ 2 := by dsimp [w, v, z]; field_simp
+      _ ≤ 1 ^ 2 * z ^ 2 := mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ (by positivity) ((div_le_one hY).mpr hMY) 2) (sq_nonneg _)
+      _ = _ := by simp
+  have he : w / (1 + z ^ 2) ≤ 17 / (1 + v) := by
+    apply (div_le_div_iff₀ (by positivity) (by dsimp [v]; positivity)).mpr
+    nlinarith only [hw, hwv, sq_nonneg z]
+  have hp : M ^ (2 * β) * M = M ^ (2 * β - 1) * M ^ 2 := by
+    calc
+      _ = M ^ (2 * β) * M ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = M ^ (2 * β + 1) := (Real.rpow_add hM _ _).symm
+      _ = _ := by
+        rw [← Real.rpow_two, ← Real.rpow_add hM]
+        congr 1
+        ring
+  have hbase : M ^ (2 * β - 1) ≤ Y ^ (2 * β - 1) :=
+    Real.rpow_le_rpow hM.le hMY (by linarith)
+  calc
+    _ = M ^ (2 * β - 1) * (w / (1 + z ^ 2)) := by
+      rw [show M / h ^ 2 * (M ^ (2 * β) * (θ ^ 2 / (1 + θ ^ 2 * γ ^ 2))) =
+          (M ^ (2 * β) * M) * (θ ^ 2 / (h ^ 2 * (1 + θ ^ 2 * γ ^ 2))) by
+          field_simp]
+      rw [hp]
+      dsimp [w, z]
+      field_simp
+    _ ≤ Y ^ (2 * β - 1) * (17 / (1 + v)) :=
+      mul_le_mul hbase he (by dsimp [w]; positivity) (Real.rpow_nonneg hY.le _)
+    _ = _ := by dsimp [v]; ring
+
+/-- PP1993 page 48 displays 25 and 26. A single nonnegative sum per good
+character dominates its normalized right strip zero weights for every
+eligible window. This lets a character sum precede the density estimate. -/
+private theorem uniform_zeroWeight_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    {M Y h θ : ℝ} (hM : 0 < M) (hMY : M ≤ Y) (hh : 0 < h) (hθ : 0 ≤ θ)
+    (hθM : θ * M ≤ 4 * h) :
+    M / h ^ 2 * zeroWeight χ M θ Y ≤
+      17 * ∑ᶠ ρ ∈ zeroSet χ (1 / 2) Y,
+        (analyticOrderNatAt χ.LFunction ρ : ℝ) *
+          (Y ^ (2 * ρ.re - 1) / (1 + (h * ρ.im / Y) ^ 2)) := by
+  have hf : (zeroSet χ (1 / 2) Y).Finite :=
+    (LeanLab.HelfgottMajor.ZeroCount1623.stripZeros_finite χ Y).subset
+      (fun ρ hρ => ⟨hρ.1, hρ.2.2⟩)
+  unfold zeroWeight
+  rw [finsum_mem_eq_finite_toFinset_sum _ hf, finsum_mem_eq_finite_toFinset_sum _ hf,
+    mul_sum, mul_sum]
+  refine sum_le_sum fun ρ hρ => ?_
+  have hz := (hf.mem_toFinset.mp hρ).2.1
+  have H := mul_le_mul_of_nonneg_left (zero_weight_scaled (γ := ρ.im) hM hMY hh hθ hθM hz)
+    (show 0 ≤ (analyticOrderNatAt χ.LFunction ρ : ℝ) by positivity)
+  nlinarith only [H]
+
+set_option maxHeartbeats 1300000 in
+/-- PP1993 pages 47 and 48 displays 21 and 23 to 26. Gallagher, the window
+reduction and the weighted right strip zero estimate bound the good character energy.
+CONDITIONAL ON those inputs, the relative zero window and the short window bound. -/
+private theorem character_moment_of_relative_window
+    (h9 : StmtB9) (h11 : StmtB11) (h12 : StmtB12) (hZ : StmtB13)
+    (hW : ∀ ε A : ℝ, 0 < ε → ε < 1 / 3 → 0 < A → ∃ K N0 : ℝ, ∀ N Y : ℝ,
+      N0 ≤ N → N ^ (7 / 12 + ε) ≤ Y → Y ≤ N →
+      ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ Qs Y ε →
+      (q : ℝ) / q.totient *
+        (∑ χ ∈ univ.filter (fun χ : DirichletCharacter ℂ q => ¬ badChar N Y ε A χ),
+          ∑ᶠ ρ ∈ zeroSet χ (1 / 2) Y, (analyticOrderNatAt χ.LFunction ρ : ℝ) *
+            (Y ^ (2 * ρ.re - 1) / (1 + (((q : ℝ) * Qs Y ε) * ρ.im / Y) ^ 2))) ≤
+        K * Y * Real.log N ^ (-(2 * A + 10))) :
+    ∀ ε A : ℝ, 0 < ε → ε < 1 / 3 → 0 < A → ∃ K N0 : ℝ, ∀ N Y : ℝ,
+      N0 ≤ N → N ^ (7 / 12 + ε) ≤ Y → Y ≤ N → ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ Qs Y ε →
+      (q : ℝ) / q.totient *
+        (∑ χ ∈ univ.filter (fun χ : DirichletCharacter ℂ q => ¬ badChar N Y ε A χ),
+          ∫ η in Set.Icc (-(1 / ((q : ℝ) * Qs Y ε))) (1 / ((q : ℝ) * Qs Y ε)),
+            ‖W2 Y χ η‖ ^ 2) ≤ K * Y * Real.log N ^ (-(2 * A + 3)) := by
+  intro ε A hε hε' hA
+  obtain ⟨Cg, hCg, hg⟩ := h9
+  obtain ⟨Cw, hCw, hw⟩ := h12
+  obtain ⟨Cz, hCz, hZ⟩ := hZ
+  obtain ⟨Nz, hz⟩ := hZ ε A hε hA
+  obtain ⟨Ce, Ne, he⟩ := h11 ε A hε hε' hA
+  obtain ⟨K, Nw, hWeight⟩ := hW ε A hε hε' hA
+  let δ := (1 - 3 * ε) / 2
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  obtain ⟨N₁, h1⟩ := Filter.eventually_atTop.mp
+    (Split398aMajor.log_rpow_le_eventually (2 * A + 10) (by norm_num : (0 : ℝ) < 7 / 72)
+      (by norm_num : (0 : ℝ) < 1 / 2))
+  obtain ⟨N₂, h2⟩ := Filter.eventually_atTop.mp
+    (Split398aMajor.log_rpow_le_eventually (2 * A + 5) (show 0 < 7 / 12 * δ by positivity) one_pos)
+  obtain ⟨N₃, h3⟩ := Filter.eventually_atTop.mp
+    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 7 / 12)).eventually_ge_atTop 4096)
+  refine ⟨Cg * (Cw * Cz * (17 * |K| + 2) + Cw + |Ce|),
+    max (max (max Nz Ne) Nw) (max (max N₁ N₂) (max N₃ (Real.exp 1))), ?_⟩
+  intro N Y hN hlow hYN q inst hqQ
+  have hNwall := (le_max_left _ _).trans hN
+  have hNz := (le_max_left Nz Ne).trans ((le_max_left _ _).trans hNwall)
+  have hNe := (le_max_right Nz Ne).trans ((le_max_left _ _).trans hNwall)
+  have hNw := (le_max_right _ _).trans hNwall
+  have hNnum := (le_max_right _ _).trans hN
+  have hN1 := (le_max_left N₁ N₂).trans ((le_max_left _ _).trans hNnum)
+  have hN2 := (le_max_right N₁ N₂).trans ((le_max_left _ _).trans hNnum)
+  have hN3 := (le_max_left N₃ (Real.exp 1)).trans ((le_max_right _ _).trans hNnum)
+  have hExp := (le_max_right N₃ (Real.exp 1)).trans ((le_max_right _ _).trans hNnum)
+  let L := Real.log N
+  let Q := Qs Y ε
+  let h := (q : ℝ) * Q
+  let E := Y * L ^ (-(2 * A + 3))
+  have hNp : 0 < N := (Real.exp_pos 1).trans_le hExp
+  have hNge : 1 ≤ N := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hL1 : 1 ≤ L := (Real.le_log_iff_exp_le hNp).mpr hExp
+  have hLp : 0 < L := by linarith
+  have hYlow : N ^ (7 / 12 : ℝ) ≤ Y :=
+    (Real.rpow_le_rpow_of_exponent_le hNge (by linarith)).trans hlow
+  have hYlarge := (h3 N hN3).trans hYlow
+  have hY1 : 1 ≤ Y := by linarith
+  have hYp : 0 < Y := by linarith
+  have hLY : Real.log Y ≤ L := Real.log_le_log hYp hYN
+  have hLY0 : 0 ≤ Real.log Y := Real.log_nonneg hY1
+  have hE : 0 ≤ E := by dsimp [E]; positivity
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+  have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos q)
+  have hQ : Q = Y ^ (1 / 6 + ε / 2) / 2 := by
+    dsimp [Q, Qs]
+    rw [Split398aMinor.Hs, Real.sqrt_eq_rpow, ← Real.rpow_mul hYp.le]
+    congr 2
+    ring
+  have hQlow : Y ^ (1 / 6 : ℝ) / 2 ≤ Q := by
+    rw [hQ]
+    exact div_le_div_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hY1 (by linarith)) (by norm_num)
+  have hQ2 : 2 ≤ Q := by
+    have hx := Real.rpow_le_rpow (by norm_num) hYlarge (show (0 : ℝ) ≤ 1 / 6 by norm_num)
+    have hx' : (4096 : ℝ) ^ (1 / 6 : ℝ) = 4 := by
+      rw [show (4096 : ℝ) = (4 : ℝ) ^ (6 : ℝ) by norm_num [Real.rpow_natCast],
+        ← Real.rpow_mul (by norm_num)]
+      norm_num
+    rw [hx'] at hx
+    linarith
+  have hh2 : 2 ≤ h := by
+    dsimp [h]
+    nlinarith [mul_nonneg (show 0 ≤ (q : ℝ) - 1 by linarith) (show 0 ≤ Q by linarith)]
+  have hhp : 0 < h := by linarith
+  have hLow : L ^ (2 * A + 10) ≤ Q := by
+    have ht : N ^ (7 / 72 : ℝ) ≤ Y ^ (1 / 6 : ℝ) := by
+      rw [show (7 / 72 : ℝ) = 7 / 12 * (1 / 6) by norm_num, Real.rpow_mul hNp.le]
+      exact Real.rpow_le_rpow (by positivity) hYlow (by norm_num)
+    exact (h1 N hN1).trans ((by linarith : 1 / 2 * N ^ (7 / 72 : ℝ) ≤
+      Y ^ (1 / 6 : ℝ) / 2).trans hQlow)
+  have hEdge1 : (q : ℝ) * h ≤ Q ^ 3 := by
+    have hq2 : (q : ℝ) * q ≤ Q * Q := mul_le_mul hqQ hqQ (by linarith) (by linarith)
+    dsimp [h]
+    nlinarith [mul_le_mul_of_nonneg_right hq2 (show 0 ≤ Q by linarith)]
+  have hEdge2 : Q ^ 3 ≤ Y / Y ^ δ := by
+    rw [hQ, div_pow, ← Real.rpow_natCast, ← Real.rpow_mul hYp.le]
+    have hh : (1 / 6 + ε / 2) * (3 : ℝ) = 1 - δ := by dsimp [δ]; ring
+    push_cast
+    rw [hh, Real.rpow_sub hYp, Real.rpow_one]
+    have hy0 : 0 ≤ Y / Y ^ δ := by positivity
+    norm_num
+    linarith
+  have hEdge3 : L ^ (2 * A + 5) ≤ Y ^ δ := by
+    have hh := h2 N hN2
+    rw [one_mul, Real.rpow_mul hNp.le] at hh
+    exact hh.trans (Real.rpow_le_rpow (by positivity) hYlow hδ.le)
+  have hLowFinal : (q : ℝ) * (L ^ 7 * Y * (h + 1) / h ^ 2) ≤ 2 * E := by
+    have hL7 : L ^ 7 * L ^ (2 * A + 3) = L ^ (2 * A + 10) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_add hLp]
+      push_cast
+      congr 1
+      ring
+    have hc : L ^ 7 * (h + 1) ≤ 2 * h * Q * L ^ (-(2 * A + 3)) := by
+      rw [Real.rpow_neg hLp.le, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+      calc
+        _ = (h + 1) * L ^ (2 * A + 10) := by rw [← hL7]; ring
+        _ ≤ (2 * h) * Q := mul_le_mul (by linarith) hLow (by positivity) (by linarith)
+    calc
+      _ = (Y / (h * Q)) * (L ^ 7 * (h + 1)) := by
+        have hQp : 0 < Q := by linarith
+        dsimp [h]
+        field_simp
+      _ ≤ (Y / (h * Q)) * (2 * h * Q * L ^ (-(2 * A + 3))) :=
+        mul_le_mul_of_nonneg_left hc (by positivity [show 0 < Q by linarith])
+      _ = 2 * E := by
+        have hQp : 0 < Q := by linarith
+        dsimp [E]
+        field_simp
+  have hEdgeFinal : (q : ℝ) * (h * L ^ 2) ≤ E := by
+    have hL2 : L ^ 2 * L ^ (2 * A + 3) = L ^ (2 * A + 5) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_add hLp]
+      push_cast
+      congr 1
+      ring
+    dsimp [E]
+    rw [Real.rpow_neg hLp.le, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+    calc
+      _ = ((q : ℝ) * h) * L ^ (2 * A + 5) := by rw [← hL2]; ring
+      _ ≤ (Y / Y ^ δ) * Y ^ δ :=
+        mul_le_mul (hEdge1.trans hEdge2) hEdge3 (by positivity) (by positivity)
+      _ = Y := div_mul_cancel₀ _ (by positivity)
+  let G := univ.filter (fun χ : DirichletCharacter ℂ q => ¬ badChar N Y ε A χ)
+  let F (χ : DirichletCharacter ℂ q) := ∑ᶠ ρ ∈ zeroSet χ (1 / 2) Y,
+    (analyticOrderNatAt χ.LFunction ρ : ℝ) * (Y ^ (2 * ρ.re - 1) / (1 + (h * ρ.im / Y) ^ 2))
+  let Near (χ : DirichletCharacter ℂ q) := 1 / h ^ 2 *
+    ∫ x in Set.Icc (-(h / 2)) (100 * h), ‖winSum Y χ x (h / 2)‖ ^ 2
+  let W := (q : ℝ) / q.totient
+  have hW0 : 0 ≤ W := by dsimp [W]; positivity
+  have hF0 (χ : DirichletCharacter ℂ q) : 0 ≤ F χ := by
+    dsimp [F]
+    exact finsum_nonneg fun ρ => finsum_nonneg fun _ => by positivity
+  have hCcard : W * G.card ≤ q := by
+    have hc := card_le_univ G
+    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q] at hc
+    calc
+      _ ≤ W * q.totient := mul_le_mul_of_nonneg_left (by exact_mod_cast hc) hW0
+      _ = _ := by dsimp [W]; field_simp
+  have hNear : W * ∑ χ ∈ G, Near χ ≤ |Ce| * E := by
+    have hh := he N Y hNe hlow hYN q hqQ
+    change W * (∑ χ : DirichletCharacter ℂ q, Near χ) ≤ Ce * Y * L ^ (-(2 * A + 3)) at hh
+    have hgU : (∑ χ ∈ G, Near χ) ≤ ∑ χ : DirichletCharacter ℂ q, Near χ :=
+      sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun χ _ _ => by
+        dsimp [Near]; exact mul_nonneg (by positivity) (integral_nonneg fun _ => sq_nonneg _))
+    exact (mul_le_mul_of_nonneg_left hgU hW0).trans
+      ((by simpa only [E, mul_assoc] using hh : _ ≤ Ce * E).trans
+        (mul_le_mul_of_nonneg_right (le_abs_self _) hE))
+  have hSumF : W * ∑ χ ∈ G, F χ ≤ |K| * Y * L ^ (-(2 * A + 10)) := by
+    have hh := hWeight N Y hNw hlow hYN q hqQ
+    exact hh.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_abs_self _) hYp.le) (by positivity))
+  let V (χ : DirichletCharacter ℂ q) := Cz * L ^ 6 * (17 * h ^ 2 * F χ + Y * (h + 1))
+  have hV0 (χ : DirichletCharacter ℂ q) : 0 ≤ V χ := by dsimp [V]; positivity [hF0 χ]
+  have hLong (χ : DirichletCharacter ℂ q) (hχ : χ ∈ G) :
+      (1 / h ^ 2) * (∫ x in Set.Icc (100 * h) Y, ‖winSum Y χ x (h / 2)‖ ^ 2) ≤
+        Cw * Cz * (L ^ 7 * (17 * F χ + Y * (h + 1) / h ^ 2)) + Cw * (h * L ^ 2) := by
+    by_cases hy : 100 * h ≤ Y
+    · have hwindow := hw Y h (V χ) q χ hh2 hy (hV0 χ) (by
+        intro M θ hM hMY hlo hhi
+        have hMp : 0 < M := by linarith
+        have hθ : 0 ≤ θ := (by positivity : 0 ≤ h / (64 * M)).trans hlo
+        have hθM := (le_div_iff₀ hMp).mp hhi
+        have hvo := uniform_zeroWeight_bound χ hMp (show M ≤ Y by linarith) hhp hθ hθM
+        change M / h ^ 2 * zeroWeight χ M θ Y ≤ 17 * F χ at hvo
+        have hvo' : M * zeroWeight χ M θ Y ≤ 17 * h ^ 2 * F χ := by
+          rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity : 0 < h ^ 2)] at hvo
+          nlinarith only [hvo]
+        have hx := hz N Y hNz hlow hYN q χ hqQ (mem_filter.mp hχ).2 M θ hM hMY hlo hhi
+        refine hx.trans ?_
+        dsimp [V]
+        calc
+          _ = Cz * L ^ 6 * (M * zeroWeight χ M θ Y + M * (h + 1)) := by dsimp [L, h, Q]; ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left
+            (add_le_add hvo' (mul_le_mul_of_nonneg_right (by linarith) (by positivity)))
+            (by positivity))
+      calc
+        _ ≤ (1 / h ^ 2) * (Cw * Real.log Y * V χ + Cw * h ^ 3 * Real.log Y ^ 2) :=
+          mul_le_mul_of_nonneg_left hwindow (by positivity)
+        _ ≤ (1 / h ^ 2) * (Cw * L * V χ + Cw * h ^ 3 * L ^ 2) := by
+          gcongr
+          exact hV0 χ
+        _ = _ := by dsimp [V]; field_simp
+    · rw [Set.Icc_eq_empty_of_lt (lt_of_not_ge hy), setIntegral_empty, mul_zero]
+      positivity [hF0 χ]
+  have hpoint (χ : DirichletCharacter ℂ q) (hχ : χ ∈ G) :
+      (∫ η in Set.Icc (-(1 / h)) (1 / h), ‖W2 Y χ η‖ ^ 2) ≤
+        Cg * (Cw * Cz * (L ^ 7 * (17 * F χ + Y * (h + 1) / h ^ 2)) +
+          Cw * (h * L ^ 2) + Near χ) := by
+    have hg' := hg Y h q χ hY1 hh2
+    refine hg'.trans ?_
+    dsimp [Near]
+    have hn := hLong χ hχ
+    calc
+      _ = Cg * ((1 / h ^ 2) * (∫ x in Set.Icc (100 * h) Y, ‖winSum Y χ x (h / 2)‖ ^ 2) +
+          (1 / h ^ 2) * (∫ x in Set.Icc (-(h / 2)) (100 * h), ‖winSum Y χ x (h / 2)‖ ^ 2)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (add_le_add hn le_rfl) hCg.le
+  have hSum : W * (∑ χ ∈ G, ∫ η in Set.Icc (-(1 / h)) (1 / h), ‖W2 Y χ η‖ ^ 2) ≤
+      Cg * (Cw * Cz * ((17 * L ^ 7) * (W * ∑ χ ∈ G, F χ) +
+        (W * G.card) * (L ^ 7 * Y * (h + 1) / h ^ 2)) +
+        Cw * ((W * G.card) * (h * L ^ 2)) + W * ∑ χ ∈ G, Near χ) := by
+    refine (mul_le_mul_of_nonneg_left (sum_le_sum hpoint) hW0).trans_eq ?_
+    simp only [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul]
+    ring
+  have hFdec : (17 * L ^ 7) * (W * ∑ χ ∈ G, F χ) ≤ 17 * |K| * E := by
+    refine (mul_le_mul_of_nonneg_left hSumF (by positivity)).trans_eq ?_
+    dsimp [E]
+    rw [← Real.rpow_natCast, show (-(2 * A + 3) : ℝ) = (7 : ℕ) + -(2 * A + 10) by push_cast; ring,
+      Real.rpow_add hLp]
+    ring
+  have hLow' := (mul_le_mul_of_nonneg_right hCcard
+    (show 0 ≤ L ^ 7 * Y * (h + 1) / h ^ 2 by positivity)).trans hLowFinal
+  have hEdge' := (mul_le_mul_of_nonneg_right hCcard
+    (show 0 ≤ h * L ^ 2 by positivity)).trans hEdgeFinal
+  refine hSum.trans ?_
+  calc
+    _ ≤ Cg * (Cw * Cz * (17 * |K| * E + 2 * E) + Cw * E + |Ce| * E) :=
+      mul_le_mul_of_nonneg_left (add_le_add (add_le_add
+        (mul_le_mul_of_nonneg_left (add_le_add hFdec hLow') (by positivity))
+        (mul_le_mul_of_nonneg_left hEdge' hCw.le)) hNear) hCg.le
+    _ = _ := by dsimp [E, L]; ring
+
+/-- PP1993 pages 46 and 47 displays 14 and 15. The arc energy is at most
+twice the sum of the model energy and the remainder energy. -/
+private theorem arc_energy_split (N Y ε A : ℝ) (q a : ℕ) :
+    arcS2 N Y ε A q a ≤
+      2 * (∫ α in fareyArc Y ε q a ∩ Split398aMinor.minorArcs N Y ε A,
+        ‖((ArithmeticFunction.moebius q : ℂ) / q.totient) * T2 Y (α - (a : ℝ) / q)‖ ^ 2) +
+      2 * (∫ α in fareyArc Y ε q a ∩ Split398aMinor.minorArcs N Y ε A,
+        ‖R2 Y q a (α - (a : ℝ) / q)‖ ^ 2) := by
+  let S := fareyArc Y ε q a ∩ Split398aMinor.minorArcs N Y ε A
+  let u (α : ℝ) : ℂ := ((ArithmeticFunction.moebius q : ℂ) / q.totient) * T2 Y (α - (a : ℝ) / q)
+  let v (α : ℝ) : ℂ := R2 Y q a (α - (a : ℝ) / q)
+  have huc : Continuous u := by
+    unfold u T2 phase LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  have hvc : Continuous v := by
+    unfold v R2 T2 secondPoly phase LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  have hs : MeasurableSet S := measurableSet_Icc.inter (measurableSet_minorArcs N Y ε A)
+  have hi {f : ℝ → ℝ} (hf : Continuous f) : IntegrableOn f S :=
+    hf.integrableOn_Icc.mono_set Set.inter_subset_left
+  have hi1 := hi (secondPoly_continuous Y)
+  have hiu : IntegrableOn (fun α => 2 * ‖u α‖ ^ 2) S := (hi (huc.norm.pow 2)).const_mul 2
+  have hiv : IntegrableOn (fun α => 2 * ‖v α‖ ^ 2) S := (hi (hvc.norm.pow 2)).const_mul 2
+  have hpt (α : ℝ) : ‖secondPoly Y α‖ ^ 2 ≤ 2 * ‖u α‖ ^ 2 + 2 * ‖v α‖ ^ 2 := by
+    have he := display15_split Y q a (α - (a : ℝ) / q)
+    rw [show (a : ℝ) / q + (α - (a : ℝ) / q) = α by ring] at he
+    change secondPoly Y α = u α + v α at he
+    rw [he]
+    have hh := pow_le_pow_left₀ (norm_nonneg _) (norm_add_le (u α) (v α)) 2
+    nlinarith [sq_nonneg (‖u α‖ - ‖v α‖)]
+  have hmain := setIntegral_mono_on hi1 (hiu.add hiv) hs (fun α _ => hpt α)
+  change (∫ α in S, ‖secondPoly Y α‖ ^ 2) ≤ ∫ α in S, 2 * ‖u α‖ ^ 2 + 2 * ‖v α‖ ^ 2 at hmain
+  rw [integral_add hiu hiv, integral_const_mul, integral_const_mul] at hmain
+  exact hmain
+
+/-- PP1993 page 47 display 20. Moving a constant error inside each character
+integral gives a total at most twice that constant divided by the Farey order. -/
+private theorem nested_character_error_le {q : ℕ} [NeZero q]
+    (G : Finset (DirichletCharacter ℂ q)) {Q E : ℝ} (hQ : 0 < Q) (hE : 0 ≤ E) :
+    (q : ℝ) / q.totient * (∑ _χ ∈ G,
+      ∫ _η : ℝ in Set.Icc (-(1 / ((q : ℝ) * Q))) (1 / ((q : ℝ) * Q)), E) ≤ 2 * E / Q := by
+  have hq : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
+  have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos q)
+  have hG : (G.card : ℝ) ≤ q.totient := by
+    have h := Finset.card_le_univ G
+    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q] at h
+    exact_mod_cast h
+  let r : ℝ := 1 / ((q : ℝ) * Q)
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hi : (∫ _η : ℝ in Set.Icc (-r) r, E) = (2 * r) * E := by
+    rw [setIntegral_const, Measure.real_def, Real.volume_Icc,
+      ENNReal.toReal_ofReal (by linarith : 0 ≤ r - -r), smul_eq_mul]
+    ring
+  change (q : ℝ) / q.totient * (∑ _χ ∈ G, ∫ _η : ℝ in Set.Icc (-r) r, E) ≤ _
+  simp_rw [hi, sum_const, nsmul_eq_mul]
+  calc
+    _ ≤ (q : ℝ) / q.totient * ((q.totient : ℝ) * ((2 * r) * E)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hG (by positivity)) (by positivity)
+    _ = _ := by dsimp [r]; field_simp
+
+set_option maxHeartbeats 900000 in
 /-- LEAF: PP1993 p. 48 display 26 and the line after: the critical height is `20M/(qQ)`;
 with display 18 the right side of display 25 is at most `Y L^(-2A-3)`, and with displays 14,
 15, 20, 21, 23 and 24 this gives display 5. Stated as the implication from the earlier leaf
@@ -2716,7 +4871,89 @@ conclusions, for `ε < 1/3` as display 23 requires. Class MEDIUM, given B6 and B
 theorem leaf_B14 (hD : DensityHyp) (h3 : StmtB3) (h4 : StmtB4) (h7 : StmtB7) (h8 : StmtB8)
     (h9 : StmtB9) (h11 : StmtB11) (h12 : StmtB12) (h13 : StmtB13) :
     ∀ ε A : ℝ, 0 < ε → ε < 1 / 3 → 0 < A → Display5 ε A := by
-  sorry
+  intro ε A hε hε' hA
+  obtain ⟨N3, h3⟩ := h3 ε A hε hA
+  obtain ⟨C4, N4, h4⟩ := h4 ε A hε hA
+  obtain ⟨C8, N8, h8⟩ := h8 ε A hε hA
+  obtain ⟨K, Nm, hm⟩ := character_moment_of_relative_window h9 h11 h12 h13
+    (good_character_zero_density hD) ε A hε hε' hA
+  obtain ⟨N0, h0⟩ := Filter.eventually_atTop.mp
+    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 7 / 12)).eventually_ge_atTop 64)
+  refine ⟨4 * (C4 + |C8| * (K + 2)),
+    max (max N3 N4) (max (max N8 Nm) (max N0 (Real.exp 1))), ?_⟩
+  intro N Y hN hlo hhi ξ
+  have hN34 := (le_max_left _ _).trans hN
+  have hNtail := (le_max_right _ _).trans hN
+  have hN8m := (le_max_left _ _).trans hNtail
+  have hN0e := (le_max_right _ _).trans hNtail
+  have hN3 := (le_max_left N3 N4).trans hN34
+  have hN4 := (le_max_right N3 N4).trans hN34
+  have hN8 := (le_max_left N8 Nm).trans hN8m
+  have hNm := (le_max_right N8 Nm).trans hN8m
+  have hN0 := (le_max_left N0 (Real.exp 1)).trans hN0e
+  have hNe := (le_max_right N0 (Real.exp 1)).trans hN0e
+  have hNp : 0 < N := (Real.exp_pos _).trans_le hNe
+  have hN1 : 1 ≤ N := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hY64 : 64 ≤ Y := (h0 N hN0).trans
+    ((Real.rpow_le_rpow_of_exponent_le hN1 (show (7 / 12 : ℝ) ≤ 7 / 12 + ε by linarith)).trans hlo)
+  have hYp : 0 < Y := by linarith
+  let Q := Qs Y ε
+  have hQ : 1 ≤ Q := by
+    have hs := Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 64) hY64 (show (0 : ℝ) ≤ 1 / 3 by norm_num)
+    have h4 : (64 : ℝ) ^ (1 / 3 : ℝ) = 4 := by
+      rw [show (64 : ℝ) = (4 : ℝ) ^ (3 : ℝ) by norm_num [Real.rpow_natCast],
+        ← Real.rpow_mul (by norm_num)]
+      norm_num
+    rw [h4] at hs
+    have hs' := Real.sqrt_le_sqrt (hs.trans (Real.rpow_le_rpow_of_exponent_le
+      (show 1 ≤ Y by linarith) (show (1 / 3 : ℝ) ≤ 1 / 3 + ε by linarith)))
+    rw [show Real.sqrt 4 = 2 by norm_num] at hs'
+    dsimp [Q, Qs, Split398aMinor.Hs]
+    linarith
+  have hQp : 0 < Q := by linarith
+  let E := Y * Real.log N ^ (-(2 * A + 3))
+  have hE : 0 ≤ E := mul_nonneg hYp.le (Real.rpow_nonneg (Real.log_nonneg hN1) _)
+  have hArc (q a : ℕ) (hq : 1 ≤ q) (hqQ : (q : ℝ) ≤ Qs Y ε) (ha : a.Coprime q) :
+      arcS2 N Y ε A q a ≤ 2 * (C4 + |C8| * (K + 2)) * E := by
+    let _ : NeZero q := ⟨by omega⟩
+    let G := univ.filter (fun χ : DirichletCharacter ℂ q => ¬ badChar N Y ε A χ)
+    let J := Set.Icc (-(1 / ((q : ℝ) * Q))) (1 / ((q : ℝ) * Q))
+    let U := (q : ℝ) / q.totient * ∑ χ ∈ G, ∫ η in J, ‖W2 Y χ η‖ ^ 2
+    let D := (q : ℝ) / q.totient * ∑ _χ ∈ G, ∫ _η : ℝ in J, E
+    have hU : 0 ≤ U := mul_nonneg (by positivity)
+      (sum_nonneg fun _ _ => integral_nonneg fun _ => sq_nonneg _)
+    have hD0 : 0 ≤ D := mul_nonneg (by positivity)
+      (sum_nonneg fun _ _ => integral_nonneg fun _ => hE)
+    have hU' : U ≤ K * E := by simpa only [U, G, J, Q, E, mul_assoc] using hm N Y hNm hlo hhi q hqQ
+    have hD' : D ≤ 2 * E := (nested_character_error_le G hQp hE).trans
+      ((div_le_self (by positivity) hQ))
+    have hsplit (χ : DirichletCharacter ℂ q) :
+        (∫ η in J, ‖W2 Y χ η‖ ^ 2 + E) =
+          (∫ η in J, ‖W2 Y χ η‖ ^ 2) + ∫ _η : ℝ in J, E := by
+      have hc : Continuous (fun η => ‖W2 Y χ η‖ ^ 2) := by
+        unfold W2 phase LeanLab.PNTPort.LargeSieve.e
+        fun_prop
+      exact integral_add hc.integrableOn_Icc continuous_const.integrableOn_Icc
+    have hbound := h8 N Y hN8 hlo hhi q a hqQ ha
+    change (∫ α in fareyArc Y ε q a ∩ Split398aMinor.minorArcs N Y ε A,
+        ‖R2 Y q a (α - (a : ℝ) / q)‖ ^ 2) ≤
+      C8 * ((q : ℝ) / q.totient * ∑ χ ∈ G, ∫ η in J, ‖W2 Y χ η‖ ^ 2 + E) at hbound
+    simp_rw [hsplit] at hbound
+    rw [sum_add_distrib, mul_add] at hbound
+    change _ ≤ C8 * (U + D) at hbound
+    have hR : C8 * (U + D) ≤ |C8| * ((K + 2) * E) := by
+      calc
+        _ ≤ |C8| * (U + D) := mul_le_mul_of_nonneg_right (le_abs_self _) (add_nonneg hU hD0)
+        _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+    have h4' := h4 N Y hN4 hlo hhi q a hq hqQ ha
+    rw [mul_assoc] at h4'
+    exact (arc_energy_split N Y ε A q a).trans
+      ((add_le_add (mul_le_mul_of_nonneg_left h4' (by norm_num))
+        (mul_le_mul_of_nonneg_left (hbound.trans hR) (by norm_num))).trans_eq (by ring))
+  have hlast := h3 N Y hN3 hlo hhi _ hArc ξ
+  convert hlast using 1
+  dsimp [E]
+  ring
 
 /-- PP1993 p. 44 display 5 for `ε < 1/3`, CONDITIONAL ON the LEAF theorems B3 to B14. -/
 theorem display5_of_leaves : ∀ ε A : ℝ, 0 < ε → ε < 1 / 3 → 0 < A → Display5 ε A :=
