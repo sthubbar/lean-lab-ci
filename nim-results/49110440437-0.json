@@ -1,0 +1,121 @@
+{
+ "run_id": "49110440437",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "4be4320031518d0937d8a302e415d5003a96ae5b",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6788.lean",
+   "declaration": "leaf_k_17500_17812",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 27,
+   "old": "  sorry",
+   "new": "  intro k hk1 hk2\n  exact cray_middle1_blocks_k_17500_20000 k hk1 (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ThetaLeavesS63.lean",
+   "result": "0 sites closed",
+   "seconds": 1474
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6788.lean",
+   "result": "1 sites closed",
+   "seconds": 1521
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DQLeaf518Split.lean",
+   "result": "0 sites closed",
+   "seconds": 2089
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S130CoprimeLocalEnergy.lean",
+   "result": "0 sites closed",
+   "seconds": 3954
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_zero_count_large_height_upper_tall_level_one_middle_scale_low.lean",
+   "result": "0 sites closed",
+   "seconds": 2911
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_local_arc_shoulder1622.lean",
+   "result": "0 sites closed",
+   "seconds": 2755
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 3,
+  "tried": 13,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 6,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 14715
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 11,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
