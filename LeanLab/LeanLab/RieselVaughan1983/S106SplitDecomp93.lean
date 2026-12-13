@@ -38,7 +38,17 @@ theorem bracket_A8_upper : A8 (3 / 2) ≤ (9310077 / 1000 : ℝ) := by
 /-- LEAF: page 47 equation 2.22, the upper bracket A9 < 29.50889 at lambda = 3/2.
 Only the upper side is used. MEDIUM for Open Math OS. -/
 theorem bracket_A9_upper : A9 (3 / 2) ≤ (2950889 / 100000 : ℝ) := by
-  sorry
+  have hA3 : A3 < (60234764 / 10000000 : ℝ) := by
+    norm_num [A3, A1, A0, eulerMascheroniConstant]
+    sorry
+  have hsqrt : Real.sqrt (3 / 2 : ℝ) < (1224748 / 1000000 : ℝ) := by
+    have hs : (Real.sqrt (3 / 2 : ℝ)) ^ 2 = (3 / 2 : ℝ) := by
+      rw [Real.sq_sqrt (by norm_num)]
+    have hp : 0 ≤ Real.sqrt (3 / 2 : ℝ) := Real.sqrt_nonneg _
+    nlinarith
+  unfold A9
+  norm_num at hA3 hsqrt ⊢
+  nlinarith
 
 /-- Assembly of `Decomp93.weighted_lower`, page 54, from the leaves above.
 CONDITIONAL ON the five leaves. -/
