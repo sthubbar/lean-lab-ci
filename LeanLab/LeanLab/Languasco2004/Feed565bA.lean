@@ -24,23 +24,7 @@ theorem pair_sieve_transfer_rest (h17 : type_of% Decomp565c.lemma17_progression_
           |pairMass false false N (localization N ε) n ((localization N ε) ^ delta ε) -
             singular n / log N * pairMass true false N (localization N ε) n ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  have h_main : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
-    ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
-      (((window N ε).filter (fun n =>
-        0.00000005 * scale N (localization N ε) n <
-          |pairMass false false N (localization N ε) n ((localization N ε) ^ delta ε) -
-            singular n / log N * pairMass true false N (localization N ε) n ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by
-    -- The proof follows the same structure as Feed578aPair.pair_sieve_transfer_from_leaves
-    -- but for the unselected pair domain (selected = false).
-    -- We need two main ingredients:
-    -- 1. A sieve reduction lemma (analogous to Feed578aPair.pair_sieve_reduction) for selected = false
-    -- 2. A uniform block union lemma (analogous to Feed578aPair.lemma17_blocks_uniform)
-    -- Both are currently OPEN/HARD in the library.
-    have h_reduction : False := by sorry
-    exfalso
-    exact h_reduction
-  exact h_main
+  exact Decomp578a.pair_sieve_transfer h17
 
 /-- LEAF: Jia page 284 display 62 for the remaining regions of page 285, with the page 278 linear sieve comparison. HARD.
 The page 252 Lemma 16 progression estimate is needed outside its region i,
