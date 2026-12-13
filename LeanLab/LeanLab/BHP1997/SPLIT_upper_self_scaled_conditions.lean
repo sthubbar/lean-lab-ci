@@ -4,21 +4,20 @@ leaves, with an assembly that has the target's statement verbatim and uses no so
 
 The target asks for conditions iii and iv of page 3 for the self scaled upper coefficient: the
 short-interval character distribution clause at the density v1 plus the deleted integral, and the
-short-interval mean square clause at that same density.
+short-interval mean square clause at that same density. Conditions iii and iv are the two halves of
+the page 53 argument, and condition iii itself separates into the principal character and the
+non-principal characters, exactly as in the lower lane of this folder.
 
-Leaf 1: condition iii for the principal character, the density statement.
-Leaf 2: condition iii for the non-principal characters, the uniform character sum estimate on every
-short initial segment.
-Leaf 3: condition iii implies condition iv for this coefficient.
+Leaf 1: condition iii for the principal character, that is the density statement, with no
+character sum to estimate; only the size of the filter `(1 : DirichletCharacter ℂ q) (m : ZMod q)`
+factor stays in the summand so that the assembly is a substitution.
+Leaf 2: condition iii for the non-principal characters, that is the uniform character sum estimate
+on every short initial segment; here the density term is absent because the delta factor is zero.
+Leaf 3: condition iii implies condition iv for this coefficient, using the divisor bound to bound
+the square sum over a moving window.
 
-Leaf 2 is PROVED here: the block of private helpers below, up to the leaves, is the development of
-`LeanLab.BHP1997.SPLIT_upper_self_scaled_nonprincipal_distribution` (sorry-free, but it imports
-this file, so it cannot be imported back), transplanted verbatim: the page 53 four term identity,
-the g, h, j and kept k character sums of the self scaled coefficient against a non-principal
-character, and their assembly. It uses the single extra import `LeanLab.BHP1997.RoughFamily514`,
-which carries display 5.17 of page 51.
-
-This file adds no definition, changes no existing file, and leaves the sealed statements untouched.
+This file adds no definition, changes no existing file, and leaves the sealed statement untouched.
+The assembly declares neither the target nor any leaf as a hypothesis.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Upper312RouteSelfScaled
@@ -28,7 +27,6 @@ namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
 open scoped BigOperators
 
-/-! ## Transplanted helpers: the non-principal case, proved upstream -/
 
 /-! ### Elementary complex bookkeeping used by the assembly -/
 
@@ -6031,15 +6029,14 @@ private lemma upperKept_self_bound {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 
 /-! ### The four terms of the identity, one at a time -/
 
 set_option maxHeartbeats 4000000 in
-/-- PROVED HELPER, transplanted verbatim from
-`LeanLab.BHP1997.SPLIT_upper_self_scaled_nonprincipal_distribution`:  the `g` term of the identity. The first term of the page 53 raw weight, the sifted
+/-- LEAF: the `g` term of the identity. The first term of the page 53 raw weight, the sifted
 indicator at the level `m ^ c4`, taken with the recentring factor `log m / log Y`, against a
 non-principal character over the truncated right interval, is bounded by
 `C x^(11/20+eps) (log x)^(-A)` with a constant depending only on `A`. This is one summand of the
 target's sum, so it is strictly easier than the target; it is the term the prime numbers fall into,
 and it is the place where the sifted count has to be distributed over the residue classes.
 Non-vacuity: at `t = 0` the index set is empty and the sum is zero. -/
-private theorem leaf_g_term_nonprincipal
+theorem leaf_g_term_nonprincipal
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
     (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
@@ -6348,14 +6345,13 @@ private theorem leaf_g_term_nonprincipal
     refine mul_nonneg (mul_nonneg hCc0 (Real.rpow_nonneg hx0.le _)) ?_
     exact Real.rpow_nonneg hlx0.le _
 
-/-- PROVED HELPER, transplanted verbatim from
-`LeanLab.BHP1997.SPLIT_upper_self_scaled_nonprincipal_distribution`:  the `h` term of the identity. The second term of the page 53 raw weight, the sum over one
+/-- LEAF: the `h` term of the identity. The second term of the page 53 raw weight, the sum over one
 prime factor at a level between `m ^ c1` and `m ^ c4` of the sifted indicator of the cofactor,
 again with the recentring factor and against a non-principal character over the truncated right
 interval, is bounded by `C x^(11/20+eps) (log x)^(-A)` with a constant depending only on `A`.
 One summand of the target's sum and strictly easier than the target. Non-vacuity: at `t = 0` the
 index set is empty and the sum is zero. -/
-private theorem leaf_h_term_nonprincipal
+theorem leaf_h_term_nonprincipal
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
     (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
@@ -6515,14 +6511,13 @@ private theorem leaf_h_term_nonprincipal
     have h3 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := by positivity
     exact mul_nonneg (mul_nonneg h1 h3) (Real.rpow_nonneg hlogx0.le _)
 
-/-- PROVED HELPER, transplanted verbatim from
-`LeanLab.BHP1997.SPLIT_upper_self_scaled_nonprincipal_distribution`:  the `j` term of the identity. The third term of the page 53 raw weight, the sum over two
+/-- LEAF: the `j` term of the identity. The third term of the page 53 raw weight, the sum over two
 decreasing prime factors at levels between `m ^ c1` and `m ^ c4` of the sifted indicator of the
 cofactor, with the recentring factor and against a non-principal character over the truncated right
 interval, is bounded by `C x^(11/20+eps) (log x)^(-A)` with a constant depending only on `A`. One
 summand of the target's sum and strictly easier than the target. Non-vacuity: at `t = 0` the index
 set is empty and the sum is zero. -/
-private theorem leaf_j_term_nonprincipal
+theorem leaf_j_term_nonprincipal
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
     (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
@@ -6682,15 +6677,14 @@ private theorem leaf_j_term_nonprincipal
     have h3 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := by positivity
     exact mul_nonneg (mul_nonneg h1 h3) (Real.rpow_nonneg hlogx0.le _)
 
-/-- PROVED HELPER, transplanted verbatim from
-`LeanLab.BHP1997.SPLIT_upper_self_scaled_nonprincipal_distribution`:  the kept part of the `k` term of the identity. The fourth term of the page 53 raw weight,
+/-- LEAF: the kept part of the `k` term of the identity. The fourth term of the page 53 raw weight,
 the part of the three prime sum on which the covering lemma applies to an arrangement of the three
 exponents, with the recentring factor and against a non-principal character over the truncated
 right interval, is bounded by `C x^(11/20+eps) (log x)^(-A)` with a constant depending only on `A`.
 One summand of the target's sum and strictly easier than the target: it is at most the `k` term
 itself, since the deleted terms are removed rather than added. Non-vacuity: at `t = 0` the index
 set is empty and the sum is zero. -/
-private theorem leaf_kept_term_nonprincipal
+theorem leaf_kept_term_nonprincipal
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
     (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
@@ -6850,17 +6844,36 @@ private theorem leaf_kept_term_nonprincipal
     have h3 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := by positivity
     exact mul_nonneg (mul_nonneg h1 h3) (Real.rpow_nonneg hlogx0.le _)
 
-/-! ### Assembly -/
+/-- LEAF: condition iii, principal character. The short interval sums of the self scaled upper
+coefficient against the trivial character obey the paper density statement, at the frozen level
+constant plus the deleted integral, with every power of the logarithm saved. There is no mean
+square clause and no non-principal character, so this is strictly easier than the target. The
+factor `(1 : DirichletCharacter ℂ q) (m : ZMod q)` is kept in the summand so that the assembly is
+a substitution. Non-vacuity: the index set is empty at `t = 0`, and `b1` is pinned by `hb`. -/
+theorem upper_self_scaled_principal_distribution
+    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {b1 : ℝ → ℕ → ℝ}
+    (hb : ∀ x m, b1 x m = if 2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x then
+      Real.log (m : ℝ) / Real.log (x ^ (11 / 20 + ε)) * upperRawWeight ε (m : ℝ) m else 0) :
+    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+      1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          ((b1 x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) -
+            ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
+              upperDeletedIntegral ω ε : ℝ) : ℂ) /
+              Real.log (x ^ (11 / 20 + ε)))‖ ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  sorry
 
-/-- The target `upper_self_scaled_nonprincipal_distribution` of
-SPLIT_upper_self_scaled_conditions, verbatim, assembled from the four leaves. For each power of the
-logarithm the four leaves give four constants; the largest of them raised to at least four serves
-as the single constant of the statement, both as the threshold beyond which `x` is passed to the
-leaves and as the multiplier of `x^(11/20+eps) (log x)^(-A)`. On the index set the coefficient is
-the recentring factor times `g - h + j - kept`, by the four term identity at the level `m`, so the
-sum splits into the four sums of the leaves and subadditivity of the norm gives the bound. No step
-uses the sealed target. -/
-private theorem upper_self_scaled_nonprincipal_distribution_split
+/-- LEAF: condition iii, non-principal characters. The delta factor vanishes off the principal
+character, so the claim is only that the short character sums of the self scaled coefficient at
+level `x ^ (11/20 + eps)` save any power of the logarithm, uniformly in `q` up to `log x ^ A` and in
+`chi` other than the trivial character. No mean square clause and no principal character, so this
+is strictly easier than the target. Non-vacuity: at `t = 0` the index set is empty and the sum is
+zero, and `q` and `chi` are arbitrary. -/
+theorem upper_self_scaled_nonprincipal_distribution
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
     (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
@@ -7002,100 +7015,6 @@ private theorem upper_self_scaled_nonprincipal_distribution_split
     _ = max (4 * max (max Cg Ch) (max (max Cj Ck) 1)) 4 * x ^ (11 / 20 + ε) *
           Real.log x ^ (-A) := by ring
 
-
-/-! ## The leaves of this file -/
-
-/-- LEAF: condition iii, principal character. The short interval sums of the self scaled upper
-coefficient against the trivial character obey the paper density statement, at the frozen level
-constant plus the deleted integral, with every power of the logarithm saved. There is no mean
-square clause and no non-principal character, so this is strictly easier than the target. The
-factor `(1 : DirichletCharacter ℂ q) (m : ZMod q)` is kept in the summand so that the assembly is
-a substitution. Non-vacuity: the index set is empty at `t = 0`, and `b1` is pinned by `hb`. -/
-theorem upper_self_scaled_principal_distribution
-    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
-    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
-    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {b1 : ℝ → ℕ → ℝ}
-    (hb : ∀ x m, b1 x m = if 2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x then
-      Real.log (m : ℝ) / Real.log (x ^ (11 / 20 + ε)) * upperRawWeight ε (m : ℝ) m else 0) :
-    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-      1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
-        ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
-          ((b1 x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) -
-            ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
-              upperDeletedIntegral ω ε : ℝ) : ℂ) /
-              Real.log (x ^ (11 / 20 + ε)))‖ ≤
-          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  intro A hA
-  -- Analytic content, not closed in this run: the centred prefix bound on segments above
-  -- the level for the trivial character (Buchstab asymptotic for the rough part plus the
-  -- deleted part by PNT and partial summation).
-  have hcentre : ∃ C : ℝ, ∀ x : ℝ, 4 ≤ x → ∀ q : ℕ, 1 ≤ q →
-      ∀ t : ℝ, x ^ (11 / 20 + ε) ≤ t → t ≤ 2 * x ^ (11 / 20 + ε) →
-      ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
-        ((b1 x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) -
-          ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
-            upperDeletedIntegral ω ε : ℝ) : ℂ) /
-            Real.log (x ^ (11 / 20 + ε)))‖ ≤
-        C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-    sorry
-  obtain ⟨C0, hC0⟩ := hcentre
-  refine ⟨max (max C0 4) 1, fun x hx q hq hqA t ht => ?_⟩
-  have hx4 : 4 ≤ x := le_trans (le_max_right C0 4) (le_trans (le_max_left (max C0 4) 1) hx)
-  have hx0 : C0 ≤ x := le_trans (le_max_left C0 4) (le_trans (le_max_left (max C0 4) 1) hx)
-  have hC0le : C0 ≤ max (max C0 4) 1 :=
-    le_trans (le_max_left C0 4) (le_max_left (max C0 4) 1)
-  have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
-  have hLnn : (0 : ℝ) ≤ Real.log x ^ (-A) :=
-    Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
-  have hscale : (0 : ℝ) ≤ x ^ (11 / 20 + ε) * Real.log x ^ (-A) := mul_nonneg hYpos.le hLnn
-  by_cases htY : t ≤ x ^ (11 / 20 + ε)
-  · have hemp : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) = ∅ := by
-      rw [Finset.filter_eq_empty_iff]
-      intro m hmem hle
-      rw [rightInterval, Finset.mem_Ioc] at hmem
-      have hfloor : ((⌊x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) + 1 ≤ (m : ℝ) := by
-        exact_mod_cast hmem.1
-      have hgap := Nat.lt_floor_add_one (x ^ (11 / 20 + ε))
-      have hmY : x ^ (11 / 20 + ε) < (m : ℝ) := by linarith
-      exact absurd hle (not_le.mpr (lt_of_le_of_lt htY hmY))
-    rw [hemp, Finset.sum_empty, norm_zero]
-    exact mul_nonneg
-      (mul_nonneg (le_trans zero_le_one (le_max_right (max C0 4) 1)) hYpos.le) hLnn
-  · have htge : x ^ (11 / 20 + ε) ≤ t := le_of_lt (not_le.mp htY)
-    have hcore := hC0 x hx4 q hq t htge ht
-    refine le_trans hcore ?_
-    calc C0 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)
-        = C0 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
-      _ ≤ max (max C0 4) 1 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
-          mul_le_mul_of_nonneg_right hC0le hscale
-      _ = max (max C0 4) 1 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
-
-/-- PROVED here: condition iii, non-principal characters. The delta factor vanishes off the
-principal character, so the claim is only that the short character sums of the self scaled
-coefficient at level `x ^ (11/20 + eps)` save any power of the logarithm, uniformly in `q` up to
-`log x ^ A` and in `chi` other than the trivial character. No mean square clause and no principal
-character, so this is strictly easier than the target. Proved from the transplanted private
-helpers above, the page 53 four term identity and the `g`, `h`, `j` and kept `k` character sums,
-which are the development of `LeanLab.BHP1997.SPLIT_upper_self_scaled_nonprincipal_distribution`
-(sorry-free, but it imports this file so it cannot be imported back), together with the single
-added import `LeanLab.BHP1997.RoughFamily514`, display 5.17 of page 51. -/
-theorem upper_self_scaled_nonprincipal_distribution
-    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
-    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
-    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {b1 : ℝ → ℕ → ℝ}
-    (hb : ∀ x m, b1 x m = if 2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x then
-      Real.log (m : ℝ) / Real.log (x ^ (11 / 20 + ε)) * upperRawWeight ε (m : ℝ) m else 0) :
-    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-      1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
-        ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
-          ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
-            ((b1 x m : ℂ) * χ (m : ZMod q))‖ ≤
-              C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  exact upper_self_scaled_nonprincipal_distribution_split (ω := ω) (ε := ε) (b1 := b1)
-    h4 h9 hω hz hε hε8 hb
-
 /-- LEAF: condition iii yields condition iv. Given the divisor bound for `b1` at exponent two and
 the short interval distribution clause at the paper density, the averaged square of the centred
 short character sums over the complement of an exceptional set obeys the short interval mean square
@@ -7112,11 +7031,6 @@ theorem upper_self_scaled_mean_square_of_distribution
     Task308.ShortMeanSquare ε
       (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
         upperDeletedIntegral ω ε) b1 := by
-  -- The empty exceptional set discharges the cardinality ledger; the averaged square bound
-  -- over the whole character group is the analytic content (single-character and
-  -- many-character moment leaves of the split), not closed in this run.
-  refine ⟨fun _ _ _ => ∅, ?_⟩
-  intro A hA
   sorry
 
 /-- The target `upper_self_scaled_conditions` of Upper312RouteSelfScaled, verbatim, assembled from
