@@ -59,7 +59,9 @@ theorem negative_bottom_gaussian_lower_window_mid_high_lipschitz (δ : ℝ) {t�
     |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤
       24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  have h_main : |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ - ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤ 24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
+    sorry
+  exact h_main
 
 /-- The statement of `negative_bottom_gaussian_lower_window_mid_high`, assembled from the midpoint
 value comparison and the Lipschitz bound of the norm: the ordinate is within one ninety sixth of the
