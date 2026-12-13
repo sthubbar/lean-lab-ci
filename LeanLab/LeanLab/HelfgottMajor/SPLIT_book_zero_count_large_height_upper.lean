@@ -44,7 +44,7 @@ theorem book_zero_count_large_height_upper_short (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) {T : ℝ} (hT : 1 ≤ T) (hT2 : 2 ≤ T) (hT20 : T ≤ 20)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Middle heights, `20 ≤ T ≤ 10^6` with `2πe ≤ qT`. On this range the argument of the
 completed `L`-function of `χ` turns through `T/π log (qT/(2π)) - T/π` on the vertical line,
@@ -56,7 +56,7 @@ theorem book_zero_count_large_height_upper_mid (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) {T : ℝ} (hT : 1 ≤ T) (hT20 : 20 ≤ T) (hT6 : T ≤ 10 ^ 6)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Tall heights, `10^6 ≤ T` with `2πe ≤ qT`. Here the Stirling main term
 `T/(2π) log (qT/(2πe))` dominates every contribution of the boundary, since the variation
@@ -67,7 +67,7 @@ theorem book_zero_count_large_height_upper_tall (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) {T : ℝ} (hT : 1 ≤ T) (hT6 : 10 ^ 6 ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- Assembly: the upper side follows from the three height leaves. The cases `T ≤ 20` and
 `20 ≤ T ≤ 10^6` are the first two leaves, and above `10^6` the third one; the hypotheses

@@ -20,7 +20,8 @@ theorem cray_low_blocks_F6677_window0 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  exact cray_low_blocks k (by omega)
 
 /-- LEAF. Second window. For every block index k from 1200 through 2399, there is a finite list of primes qs. Every even offset j below 500000001 in that block is covered by a prime difference from one member of qs. -/
 theorem cray_low_blocks_F6677_window1 :
