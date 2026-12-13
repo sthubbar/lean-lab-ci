@@ -18,8 +18,6 @@ AI wrote the Lean code, Claude, burst-20261210, session S5. Binary Goldbach is o
 import Mathlib
 import LeanLab.Cai2002.Split118SieveTwoLinear
 import LeanLab.Cai2002.Split118SieveTwoA2
-import LeanLab.Cai2002.Split118SieveTwoRosser
-import LeanLab.Cai2002.Split118SieveTwoBuchstab
 
 open Finset Real
 
@@ -46,7 +44,7 @@ theorem leaf118TwoI_iwaniec_upper (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < �
           ∑ T ∈ PP.powerset.filter (fun T => (∏ p ∈ T, p) ∣ n), lam T) ∧
         ∑ T ∈ PP.powerset, lam T * ∏ p ∈ T, g p ≤
           (∏ p ∈ PP, (1 - g p)) * (Real.exp Real.eulerMascheroniConstant + ε) := by
-  exact leaf118TwoI_iwaniec_upper_split118TwoB K hK ε hε
+  sorry
 
 /-- LEAF: Cai 2002 page 598, Lemma 1, condition A2, for the density of page 603,
 ω(p)/p = 1/(p - 1) on the primes p ∤ N, in the one sided product form
