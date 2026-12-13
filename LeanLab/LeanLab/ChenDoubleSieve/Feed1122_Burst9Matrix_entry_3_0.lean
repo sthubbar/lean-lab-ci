@@ -3572,8 +3572,6 @@ private theorem sig_left_lower :
 
 
 set_option maxHeartbeats 8000000 in
-/-- LEAF: Wu 2004 display 7.1, kernel Xi2 of display 3.22, page 15, left half panel `[1, 8/5]` of `a_{4,1}`:
-quadrature value 0.028980830855, stated bound leaves 2.37e-08. HARD. -/
 theorem leaf_left :
     (28980807159/1000000000000 : ℝ) ≤ ∫ t in (1 : ℝ)..(8/5 : ℝ), tableKernel 3 t := by
   have hX : ∀ t : ℝ, tableKernel 3 t = LeanLab.ChenDoubleSieve.Wu04Functional.Xi2 (LeanLab.ChenDoubleSieve.Wu04Functional.tableParams ⟨3, by norm_num⟩) t := by
