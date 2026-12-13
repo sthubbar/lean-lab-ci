@@ -29,8 +29,6 @@ namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory Finset
 open Task64
 
-set_option maxHeartbeats 4000000
-
 /-- Budget for Sigma0 of Lemma 2.6, B0 = S02 of display 2.51 times X^(-1/2) at the row endpoint,
 rows of log index at most 57 of Table 2 on page 13; data only, uncertified falsifier values. -/
 noncomputable def envelopeB0BudgetS1k : ℕ → ℝ
@@ -548,74 +546,6 @@ private lemma rowEndpointX_eq_evenBase_S1k {m dU T sig aU gap : ℕ} :
   norm_num [evenBase]
 
 
-/-- Display 2.52 on the critical line: a zero summand is at most its order times `1 + δ / 2`
-times `X ^ (-1/2)`. -/
-private theorem zeroSummand_half_le_S1k {m : ℕ} {δ u X : ℝ} (hδ : 0 < δ) (hu : 0 < u)
-    (hX : 0 < X)
-    (ρ : {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) (hre : (ρ : ℂ).re = 1 / 2) :
-    zeroSummand m δ u X ρ ≤
-      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * (1 + δ / 2) * X ^ (-(1 / 2) : ℝ) := by
-  have hhalf := smoothingG_norm_half m hδ.le hu (s := (ρ : ℂ)) hre
-  have he1 : (1 : ℝ) ≤ Real.exp (u / 2) := Real.one_le_exp (by positivity)
-  have hCf : 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) ≤ 1 + δ / 2 := by
-    rw [div_le_iff₀ (by linarith : (0 : ℝ) < Real.exp (u / 2) + 1)]
-    nlinarith [he1, hδ]
-  have hXp : 0 ≤ X ^ (-(1 / 2) : ℝ) := Real.rpow_nonneg hX.le _
-  have hm : 0 ≤ (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) := by positivity
-  have hE : ((ρ : ℂ).re - 1 : ℝ) = -(1 / 2) := by rw [hre]; norm_num
-  unfold zeroSummand
-  rw [hE]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hhalf.trans hCf) hm) hXp
-
-/-- `X ^ (-1/2)` is at most `1 / sq` when `sq ^ 2 ≤ X`. -/
-private theorem rpow_neg_half_le_inv_S1k {X sq : ℝ} (hX : 0 < X) (hsq : 0 < sq)
-    (hsqX : sq ^ 2 ≤ X) : X ^ (-(1 / 2) : ℝ) ≤ 1 / sq := by
-  have hsqle : sq ≤ Real.sqrt X := by
-    rw [← Real.sqrt_sq hsq.le]
-    exact Real.sqrt_le_sqrt hsqX
-  have hy : X ^ (-(1 / 2) : ℝ) = (Real.sqrt X)⁻¹ := by
-    rw [Real.rpow_neg hX.le (1 / 2), Real.sqrt_eq_rpow]
-  rw [hy, one_div]
-  exact inv_anti₀ hsq hsqle
-
-/-- `e` from below at the nine-digit bound of Mathlib, as a power. -/
-private theorem exp_lower_S1k (L : ℕ) :
-    (27182818283 / 10 ^ 10 : ℝ) ^ L ≤ Real.exp (L : ℝ) := by
-  have h1 : (27182818283 / 10 ^ 10 : ℝ) ≤ Real.exp 1 := by
-    have := Real.exp_one_gt_d9
-    linarith
-  calc (27182818283 / 10 ^ 10 : ℝ) ^ L ≤ Real.exp 1 ^ L :=
-        pow_le_pow_left₀ (by norm_num) h1 L
-    _ = Real.exp (L : ℝ) := by
-        rw [← Real.exp_nat_mul]
-        norm_num
-
-/-- `1 + 2u` bounds `exp u` on the range of the rows. -/
-private theorem exp_le_one_add_two_mul_S1k {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
-    Real.exp u ≤ 1 + 2 * u := by
-  have h := Real.exp_bound_div_one_sub_of_interval hu0 (by linarith : u < 1)
-  have hpos : (0 : ℝ) < 1 - u := by linarith
-  have h2 : 1 / (1 - u) ≤ 1 + 2 * u := by
-    rw [div_le_iff₀ hpos]
-    nlinarith
-  linarith
-
-/-- The squared rational certificate against the row endpoint. -/
-private theorem sq_sq_le_rowEndpoint_S1k {L : ℕ} {δ u X sq : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2)
-    (hδ0 : 0 ≤ δ) (hX : X = Real.exp (L : ℝ) / (Real.exp u * (1 + δ)))
-    (hrat : sq ^ 2 * (1 + 2 * u) * (1 + δ) ≤ (27182818283 / 10 ^ 10 : ℝ) ^ L) :
-    sq ^ 2 ≤ X := by
-  have hq := exp_le_one_add_two_mul_S1k hu0 hu1
-  have hden : (0 : ℝ) < Real.exp u * (1 + δ) := by positivity
-  have hsq0 : (0 : ℝ) ≤ sq ^ 2 := by positivity
-  have h1 : sq ^ 2 * (Real.exp u * (1 + δ)) ≤ sq ^ 2 * ((1 + 2 * u) * (1 + δ)) := by
-    apply mul_le_mul_of_nonneg_left _ hsq0
-    nlinarith [hq, hδ0]
-  rw [hX, le_div_iff₀ hden]
-  calc sq ^ 2 * (Real.exp u * (1 + δ)) ≤ sq ^ 2 * ((1 + 2 * u) * (1 + δ)) := h1
-    _ = sq ^ 2 * (1 + 2 * u) * (1 + δ) := by ring
-    _ ≤ (27182818283 / 10 ^ 10 : ℝ) ^ L := hrat
-    _ ≤ Real.exp (L : ℝ) := exp_lower_S1k L
 
 /-- `ζ(1/2) ≠ 0`: the second order Euler–Maclaurin formula with two Bernoulli terms,
 `ζ(s) = (s+2)(s+3)/(12(s-1)) - s(s+1)/2 ∫_1^∞ B₂({u}) u^(-s-2) du` for `Re s > 0`
@@ -776,65 +706,38 @@ private theorem count_low_both_signs_le_S1k
 absolute ordinate at most `T0` lies on the critical line by the verified height, and the analytic
 orders on each side of the real axis sum to at most `N0`. -/
 private theorem sigma0_window_S1k {m : ℕ} {δ u X G Xm : ℝ}
-    (hδ : 0 < δ) (hu : 0 < u) (hX : 0 < X)
-    (hG0 : 0 ≤ G) (hG : 1 + δ / 2 ≤ G)
+    (hδ : 0 ≤ δ) (hu : 0 < u) (hX : 0 ≤ X)
+    (hG0 : 0 ≤ G) (hG : 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) ≤ G)
     (hXm0 : 0 ≤ Xm) (hXm : X ^ (-(1 / 2) : ℝ) ≤ Xm)
     (w : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1})
     (hw : ∀ ρ ∈ w, |(ρ : ℂ).im| ≤ 1132491) :
     ∑ ρ ∈ w, zeroSummand m δ u X ρ ≤ G * Xm * (2 * 2001052) := by
+  have hc := zeroSummand_le_critical_S1k (m := m) hδ hu hX
   have hpt : ∀ ρ ∈ w, zeroSummand m δ u X ρ ≤
-      (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * (1 + δ / 2) * X ^ (-(1 / 2) : ℝ) := by
+      G * ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * X ^ (-(1 / 2) : ℝ)) := by
     intro ρ hρ
     have hre : (ρ : ℂ).re = 1 / 2 :=
       verified_height_three_e12_S10 ρ (le_trans (hw ρ hρ) (by norm_num))
-    exact zeroSummand_half_le_S1k hδ hu hX ρ hre
-  have hstep : ∑ ρ ∈ w, zeroSummand m δ u X ρ ≤
-      (1 + δ / 2) * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) *
-        X ^ (-(1 / 2) : ℝ) := by
-    have h1 : ∑ ρ ∈ w, zeroSummand m δ u X ρ ≤
-        ∑ ρ ∈ w, ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * (1 + δ / 2) *
-          X ^ (-(1 / 2) : ℝ)) :=
-      Finset.sum_le_sum hpt
-    have h2 : ∑ ρ ∈ w, ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * (1 + δ / 2) *
-          X ^ (-(1 / 2) : ℝ)) =
-        (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) * (1 + δ / 2) *
-          X ^ (-(1 / 2) : ℝ) := by
-      rw [Finset.sum_mul, Finset.sum_mul]
-    rw [h2] at h1
-    refine h1.trans_eq ?_
-    ring
+    exact (hc ρ hre).trans (mul_le_mul_of_nonneg_right hG (by positivity))
+  have hsum_le : ∑ ρ ∈ w, zeroSummand m δ u X ρ ≤
+      G * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) * X ^ (-(1 / 2) : ℝ) := by
+    calc ∑ ρ ∈ w, zeroSummand m δ u X ρ
+        ≤ ∑ ρ ∈ w, G * ((analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ) * X ^ (-(1 / 2) : ℝ)) :=
+          Finset.sum_le_sum hpt
+      _ = G * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) *
+            X ^ (-(1 / 2) : ℝ) := by
+          simp only [mul_assoc]
+          rw [Finset.sum_mul, Finset.mul_sum]
   have hcount := count_low_both_signs_le_S1k w hw
-  have hG1 : (0 : ℝ) ≤ 1 + δ / 2 := by linarith
   calc ∑ ρ ∈ w, zeroSummand m δ u X ρ
-      ≤ (1 + δ / 2) * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ)) *
-          X ^ (-(1 / 2) : ℝ) := hstep
-    _ ≤ (1 + δ / 2) * (2 * 2001052) * X ^ (-(1 / 2) : ℝ) := by
-        refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hX.le _)
-        exact mul_le_mul_of_nonneg_left hcount hG1
-    _ ≤ (1 + δ / 2) * (2 * 2001052) * Xm := by
-        refine mul_le_mul_of_nonneg_left hXm ?_
-        positivity
-    _ ≤ G * (2 * 2001052) * Xm := by
-        refine mul_le_mul_of_nonneg_right ?_ hXm0
-        exact mul_le_mul_of_nonneg_right hG (by norm_num)
+      ≤ (G * (∑ ρ ∈ w, (analyticOrderNatAt riemannZeta (ρ : ℂ) : ℝ))) *
+          X ^ (-(1 / 2) : ℝ) := hsum_le
+    _ ≤ (G * (2 * 2001052)) * X ^ (-(1 / 2) : ℝ) := by
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        exact mul_le_mul_of_nonneg_left hcount hG0
+    _ ≤ (G * (2 * 2001052)) * Xm :=
+        mul_le_mul_of_nonneg_left hXm (mul_nonneg hG0 (by norm_num))
     _ = G * Xm * (2 * 2001052) := by ring
-
-/-- The squared rational certificate against the row endpoint at the even base. -/
-private theorem sq_sq_le_rowEndpoint_evenBase_S1k {δ u X sq : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2)
-    (hδ0 : 0 ≤ δ) (hX : X = (4 * 10 ^ 18 : ℝ) / (Real.exp u * (1 + δ)))
-    (hrat : sq ^ 2 * (1 + 2 * u) * (1 + δ) ≤ 4 * 10 ^ 18) :
-    sq ^ 2 ≤ X := by
-  have hq := exp_le_one_add_two_mul_S1k hu0 hu1
-  have hden : (0 : ℝ) < Real.exp u * (1 + δ) :=
-    mul_pos (Real.exp_pos u) (by linarith)
-  have hsq0 : (0 : ℝ) ≤ sq ^ 2 := by positivity
-  have h1 : sq ^ 2 * (Real.exp u * (1 + δ)) ≤ sq ^ 2 * ((1 + 2 * u) * (1 + δ)) := by
-    apply mul_le_mul_of_nonneg_left _ hsq0
-    nlinarith [hq, hδ0]
-  rw [hX, le_div_iff₀ hden]
-  calc sq ^ 2 * (Real.exp u * (1 + δ)) ≤ sq ^ 2 * ((1 + 2 * u) * (1 + δ)) := h1
-    _ = sq ^ 2 * (1 + 2 * u) * (1 + δ) := by ring
-    _ ≤ 4 * 10 ^ 18 := hrat
 
 /-- LEAF: page 8 Lemma 2.6, displays 2.50 and 2.51, Sigma0: the zeros with absolute ordinate at
 most T0 = 1132491, all on the critical line, contribute at most B0 X^(-1/2) with B0 = S02 from
@@ -849,474 +752,313 @@ theorem envelope_sigma0_low_S1k {r : PrintedRow} (hr : r ∈ tableTwo) (hlow : r
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · -- log index 0
-    have hB : envelopeB0BudgetS1k 0 = 0.002002 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((35800 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((35800 / 10 ^ 12 / 5 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((35800 / 10 ^ 12 / 5 : ℚ) : ℝ) := hu.le
-    have hu2 : ((35800 / 10 ^ 12 / 5 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((35800 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (1999999949880001 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ =
-        (4 * 10 ^ 18 : ℝ) / (Real.exp ((35800 / 10 ^ 12 / 5 : ℚ) : ℝ) * (1 + ((35800 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_evenBase_S1k
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ := by
-      rw [hXeq]
-      refine div_pos (by norm_num : (0 : ℝ) < 4 * 10 ^ 18) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (1999999949880001 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ := by
-      refine sq_sq_le_rowEndpoint_evenBase_S1k (X := rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩)
-        (δ := ((35800 / 10 ^ 12 : ℚ) : ℝ)) (u := ((35800 / 10 ^ 12 / 5 : ℚ) : ℝ))
-        (sq := (1999999949880001 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 5) (δ := ((35800 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((35800 / 10 ^ 12 / 5 : ℚ) : ℝ)) (X := rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩)
-      (G := 1 + ((35800 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (1999999949880001 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((35800/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((35800/10^12/5 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((35800/10^12/5 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ := by
+      rw [rowEndpointX_eq_evenBase_S1k]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((35800/10^12 : ℚ) : ℝ)/2) / (2 + ((35800/10^12/5 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((35800/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((35800/10^12/5 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((35800/10^12 : ℚ) : ℝ)/2) / (2 + ((35800/10^12/5 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (1/2000000000 : ℝ) * ((1 + ((35800/10^12/5 : ℚ) : ℝ)/2 + ((35800/10^12/5 : ℚ) : ℝ)^2) * (1 + ((35800/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩) ^ (-(1 / 2) : ℝ) ≤ (1/2000000000 : ℝ) * ((1 + ((35800/10^12/5 : ℚ) : ℝ)/2 + ((35800/10^12/5 : ℚ) : ℝ)^2) * (1 + ((35800/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_evenBase_S1k]
+      exact endpointX_evenBase_rpow_le_S1k hδ hu hu1 rfl
+    have hmain := (sigma0_window_S1k (m := 5) (δ := ((35800/10^12 : ℚ) : ℝ)) (u := ((35800/10^12/5 : ℚ) : ℝ)) (X := rowEndpointX ⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩)
+      (G := 2 * (1 + ((35800/10^12 : ℚ) : ℝ)/2) / (2 + ((35800/10^12/5 : ℚ) : ℝ)/2)) (Xm := (1/2000000000 : ℝ) * ((1 + ((35800/10^12/5 : ℚ) : ℝ)/2 + ((35800/10^12/5 : ℚ) : ℝ)^2) * (1 + ((35800/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 43
-    have hB : envelopeB0BudgetS1k 43 = 0.001841 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((33490 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((33490 / 10 ^ 12 / 5 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((33490 / 10 ^ 12 / 5 : ℚ) : ℝ) := hu.le
-    have hu2 : ((33490 / 10 ^ 12 / 5 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((33490 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (2174359499867735 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ =
-        Real.exp (43 : ℝ) / (Real.exp ((33490 / 10 ^ 12 / 5 : ℚ) : ℝ) * (1 + ((33490 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 43) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (2174359499867735 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 43) (X := rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩)
-        (δ := ((33490 / 10 ^ 12 : ℚ) : ℝ)) (u := ((33490 / 10 ^ 12 / 5 : ℚ) : ℝ))
-        (sq := (2174359499867735 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 5) (δ := ((33490 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((33490 / 10 ^ 12 / 5 : ℚ) : ℝ)) (X := rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩)
-      (G := 1 + ((33490 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (2174359499867735 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((33490/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((33490/10^12/5 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((33490/10^12/5 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 43) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((33490/10^12 : ℚ) : ℝ)/2) / (2 + ((33490/10^12/5 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((33490/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((33490/10^12/5 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((33490/10^12 : ℚ) : ℝ)/2) / (2 + ((33490/10^12/5 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 43 * ((1 + ((33490/10^12/5 : ℚ) : ℝ)/2 + ((33490/10^12/5 : ℚ) : ℝ)^2) * (1 + ((33490/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 43 * ((1 + ((33490/10^12/5 : ℚ) : ℝ)/2 + ((33490/10^12/5 : ℚ) : ℝ)^2) * (1 + ((33490/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 43) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 43) (L := (43 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 5) (δ := ((33490/10^12 : ℚ) : ℝ)) (u := ((33490/10^12/5 : ℚ) : ℝ)) (X := rowEndpointX ⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩)
+      (G := 2 * (1 + ((33490/10^12 : ℚ) : ℝ)/2) / (2 + ((33490/10^12/5 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 43 * ((1 + ((33490/10^12/5 : ℚ) : ℝ)/2 + ((33490/10^12/5 : ℚ) : ℝ)^2) * (1 + ((33490/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 44
-    have hB : envelopeB0BudgetS1k 44 = 0.001117 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((23300 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((23300 / 10 ^ 12 / 6 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((23300 / 10 ^ 12 / 6 : ℚ) : ℝ) := hu.le
-    have hu2 : ((23300 / 10 ^ 12 / 6 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((23300 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (3584912785831416 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ =
-        Real.exp (44 : ℝ) / (Real.exp ((23300 / 10 ^ 12 / 6 : ℚ) : ℝ) * (1 + ((23300 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 44) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (3584912785831416 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 44) (X := rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩)
-        (δ := ((23300 / 10 ^ 12 : ℚ) : ℝ)) (u := ((23300 / 10 ^ 12 / 6 : ℚ) : ℝ))
-        (sq := (3584912785831416 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 6) (δ := ((23300 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((23300 / 10 ^ 12 / 6 : ℚ) : ℝ)) (X := rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩)
-      (G := 1 + ((23300 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (3584912785831416 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((23300/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((23300/10^12/6 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((23300/10^12/6 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 44) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((23300/10^12 : ℚ) : ℝ)/2) / (2 + ((23300/10^12/6 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((23300/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((23300/10^12/6 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((23300/10^12 : ℚ) : ℝ)/2) / (2 + ((23300/10^12/6 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 44 * ((1 + ((23300/10^12/6 : ℚ) : ℝ)/2 + ((23300/10^12/6 : ℚ) : ℝ)^2) * (1 + ((23300/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 44 * ((1 + ((23300/10^12/6 : ℚ) : ℝ)/2 + ((23300/10^12/6 : ℚ) : ℝ)^2) * (1 + ((23300/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 44) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 44) (L := (44 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 6) (δ := ((23300/10^12 : ℚ) : ℝ)) (u := ((23300/10^12/6 : ℚ) : ℝ)) (X := rowEndpointX ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩)
+      (G := 2 * (1 + ((23300/10^12 : ℚ) : ℝ)/2) / (2 + ((23300/10^12/6 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 44 * ((1 + ((23300/10^12/6 : ℚ) : ℝ)/2 + ((23300/10^12/6 : ℚ) : ℝ)^2) * (1 + ((23300/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 45
-    have hB : envelopeB0BudgetS1k 45 = 0.000678 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((16280 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((16280 / 10 ^ 12 / 7 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((16280 / 10 ^ 12 / 7 : ℚ) : ℝ) := hu.le
-    have hu2 : ((16280 / 10 ^ 12 / 7 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((16280 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (5910521993384471 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ =
-        Real.exp (45 : ℝ) / (Real.exp ((16280 / 10 ^ 12 / 7 : ℚ) : ℝ) * (1 + ((16280 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 45) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (5910521993384471 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 45) (X := rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩)
-        (δ := ((16280 / 10 ^ 12 : ℚ) : ℝ)) (u := ((16280 / 10 ^ 12 / 7 : ℚ) : ℝ))
-        (sq := (5910521993384471 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 7) (δ := ((16280 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((16280 / 10 ^ 12 / 7 : ℚ) : ℝ)) (X := rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩)
-      (G := 1 + ((16280 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (5910521993384471 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((16280/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((16280/10^12/7 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((16280/10^12/7 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 45) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((16280/10^12 : ℚ) : ℝ)/2) / (2 + ((16280/10^12/7 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((16280/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((16280/10^12/7 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((16280/10^12 : ℚ) : ℝ)/2) / (2 + ((16280/10^12/7 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 45 * ((1 + ((16280/10^12/7 : ℚ) : ℝ)/2 + ((16280/10^12/7 : ℚ) : ℝ)^2) * (1 + ((16280/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 45 * ((1 + ((16280/10^12/7 : ℚ) : ℝ)/2 + ((16280/10^12/7 : ℚ) : ℝ)^2) * (1 + ((16280/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 45) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 45) (L := (45 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 7) (δ := ((16280/10^12 : ℚ) : ℝ)) (u := ((16280/10^12/7 : ℚ) : ℝ)) (X := rowEndpointX ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩)
+      (G := 2 * (1 + ((16280/10^12 : ℚ) : ℝ)/2) / (2 + ((16280/10^12/7 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 45 * ((1 + ((16280/10^12/7 : ℚ) : ℝ)/2 + ((16280/10^12/7 : ℚ) : ℝ)^2) * (1 + ((16280/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 46
-    have hB : envelopeB0BudgetS1k 46 = 0.000411 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((11340 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((11340 / 10 ^ 12 / 8 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((11340 / 10 ^ 12 / 8 : ℚ) : ℝ) := hu.le
-    have hu2 : ((11340 / 10 ^ 12 / 8 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((11340 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (9744803364068852 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ =
-        Real.exp (46 : ℝ) / (Real.exp ((11340 / 10 ^ 12 / 8 : ℚ) : ℝ) * (1 + ((11340 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 46) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (9744803364068852 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 46) (X := rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩)
-        (δ := ((11340 / 10 ^ 12 : ℚ) : ℝ)) (u := ((11340 / 10 ^ 12 / 8 : ℚ) : ℝ))
-        (sq := (9744803364068852 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 8) (δ := ((11340 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((11340 / 10 ^ 12 / 8 : ℚ) : ℝ)) (X := rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩)
-      (G := 1 + ((11340 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (9744803364068852 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((11340/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((11340/10^12/8 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((11340/10^12/8 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 46) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((11340/10^12 : ℚ) : ℝ)/2) / (2 + ((11340/10^12/8 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((11340/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((11340/10^12/8 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((11340/10^12 : ℚ) : ℝ)/2) / (2 + ((11340/10^12/8 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 46 * ((1 + ((11340/10^12/8 : ℚ) : ℝ)/2 + ((11340/10^12/8 : ℚ) : ℝ)^2) * (1 + ((11340/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 46 * ((1 + ((11340/10^12/8 : ℚ) : ℝ)/2 + ((11340/10^12/8 : ℚ) : ℝ)^2) * (1 + ((11340/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 46) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 46) (L := (46 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 8) (δ := ((11340/10^12 : ℚ) : ℝ)) (u := ((11340/10^12/8 : ℚ) : ℝ)) (X := rowEndpointX ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩)
+      (G := 2 * (1 + ((11340/10^12 : ℚ) : ℝ)/2) / (2 + ((11340/10^12/8 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 46 * ((1 + ((11340/10^12/8 : ℚ) : ℝ)/2 + ((11340/10^12/8 : ℚ) : ℝ)^2) * (1 + ((11340/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 47
-    have hB : envelopeB0BudgetS1k 47 = 0.000250 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((8080 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((8080 / 10 ^ 12 / 9 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((8080 / 10 ^ 12 / 9 : ℚ) : ℝ) := hu.le
-    have hu2 : ((8080 / 10 ^ 12 / 9 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((8080 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (16066464619198897 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ =
-        Real.exp (47 : ℝ) / (Real.exp ((8080 / 10 ^ 12 / 9 : ℚ) : ℝ) * (1 + ((8080 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 47) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (16066464619198897 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 47) (X := rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩)
-        (δ := ((8080 / 10 ^ 12 : ℚ) : ℝ)) (u := ((8080 / 10 ^ 12 / 9 : ℚ) : ℝ))
-        (sq := (16066464619198897 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 9) (δ := ((8080 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((8080 / 10 ^ 12 / 9 : ℚ) : ℝ)) (X := rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩)
-      (G := 1 + ((8080 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (16066464619198897 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((8080/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((8080/10^12/9 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((8080/10^12/9 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 47) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((8080/10^12 : ℚ) : ℝ)/2) / (2 + ((8080/10^12/9 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((8080/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((8080/10^12/9 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((8080/10^12 : ℚ) : ℝ)/2) / (2 + ((8080/10^12/9 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 47 * ((1 + ((8080/10^12/9 : ℚ) : ℝ)/2 + ((8080/10^12/9 : ℚ) : ℝ)^2) * (1 + ((8080/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 47 * ((1 + ((8080/10^12/9 : ℚ) : ℝ)/2 + ((8080/10^12/9 : ℚ) : ℝ)^2) * (1 + ((8080/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 47) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 47) (L := (47 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 9) (δ := ((8080/10^12 : ℚ) : ℝ)) (u := ((8080/10^12/9 : ℚ) : ℝ)) (X := rowEndpointX ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩)
+      (G := 2 * (1 + ((8080/10^12 : ℚ) : ℝ)/2) / (2 + ((8080/10^12/9 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 47 * ((1 + ((8080/10^12/9 : ℚ) : ℝ)/2 + ((8080/10^12/9 : ℚ) : ℝ)^2) * (1 + ((8080/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 48
-    have hB : envelopeB0BudgetS1k 48 = 0.000152 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((6000 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((6000 / 10 ^ 12 / 11 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((6000 / 10 ^ 12 / 11 : ℚ) : ℝ) := hu.le
-    have hu2 : ((6000 / 10 ^ 12 / 11 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((6000 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (26489121998730745 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ =
-        Real.exp (48 : ℝ) / (Real.exp ((6000 / 10 ^ 12 / 11 : ℚ) : ℝ) * (1 + ((6000 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 48) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (26489121998730745 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 48) (X := rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩)
-        (δ := ((6000 / 10 ^ 12 : ℚ) : ℝ)) (u := ((6000 / 10 ^ 12 / 11 : ℚ) : ℝ))
-        (sq := (26489121998730745 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 11) (δ := ((6000 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((6000 / 10 ^ 12 / 11 : ℚ) : ℝ)) (X := rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩)
-      (G := 1 + ((6000 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (26489121998730745 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((6000/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((6000/10^12/11 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((6000/10^12/11 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 48) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((6000/10^12 : ℚ) : ℝ)/2) / (2 + ((6000/10^12/11 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((6000/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((6000/10^12/11 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((6000/10^12 : ℚ) : ℝ)/2) / (2 + ((6000/10^12/11 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 48 * ((1 + ((6000/10^12/11 : ℚ) : ℝ)/2 + ((6000/10^12/11 : ℚ) : ℝ)^2) * (1 + ((6000/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 48 * ((1 + ((6000/10^12/11 : ℚ) : ℝ)/2 + ((6000/10^12/11 : ℚ) : ℝ)^2) * (1 + ((6000/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 48) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 48) (L := (48 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 11) (δ := ((6000/10^12 : ℚ) : ℝ)) (u := ((6000/10^12/11 : ℚ) : ℝ)) (X := rowEndpointX ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩)
+      (G := 2 * (1 + ((6000/10^12 : ℚ) : ℝ)/2) / (2 + ((6000/10^12/11 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 48 * ((1 + ((6000/10^12/11 : ℚ) : ℝ)/2 + ((6000/10^12/11 : ℚ) : ℝ)^2) * (1 + ((6000/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 49
-    have hB : envelopeB0BudgetS1k 49 = 0.000092 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((4682 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((4682 / 10 ^ 12 / 15 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((4682 / 10 ^ 12 / 15 : ℚ) : ℝ) := hu.le
-    have hu2 : ((4682 / 10 ^ 12 / 15 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((4682 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (43673178919170928 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ =
-        Real.exp (49 : ℝ) / (Real.exp ((4682 / 10 ^ 12 / 15 : ℚ) : ℝ) * (1 + ((4682 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 49) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (43673178919170928 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 49) (X := rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩)
-        (δ := ((4682 / 10 ^ 12 : ℚ) : ℝ)) (u := ((4682 / 10 ^ 12 / 15 : ℚ) : ℝ))
-        (sq := (43673178919170928 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 15) (δ := ((4682 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((4682 / 10 ^ 12 / 15 : ℚ) : ℝ)) (X := rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩)
-      (G := 1 + ((4682 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (43673178919170928 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((4682/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4682/10^12/15 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4682/10^12/15 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 49) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4682/10^12 : ℚ) : ℝ)/2) / (2 + ((4682/10^12/15 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4682/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4682/10^12/15 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4682/10^12 : ℚ) : ℝ)/2) / (2 + ((4682/10^12/15 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 49 * ((1 + ((4682/10^12/15 : ℚ) : ℝ)/2 + ((4682/10^12/15 : ℚ) : ℝ)^2) * (1 + ((4682/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 49 * ((1 + ((4682/10^12/15 : ℚ) : ℝ)/2 + ((4682/10^12/15 : ℚ) : ℝ)^2) * (1 + ((4682/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 49) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 49) (L := (49 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 15) (δ := ((4682/10^12 : ℚ) : ℝ)) (u := ((4682/10^12/15 : ℚ) : ℝ)) (X := rowEndpointX ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩)
+      (G := 2 * (1 + ((4682/10^12 : ℚ) : ℝ)/2) / (2 + ((4682/10^12/15 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 49 * ((1 + ((4682/10^12/15 : ℚ) : ℝ)/2 + ((4682/10^12/15 : ℚ) : ℝ)^2) * (1 + ((4682/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 50
-    have hB : envelopeB0BudgetS1k 50 = 0.000056 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((3889 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((3889 / 10 ^ 12 / 20 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((3889 / 10 ^ 12 / 20 : ℚ) : ℝ) := hu.le
-    have hu2 : ((3889 / 10 ^ 12 / 20 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((3889 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (72004899078046777 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ =
-        Real.exp (50 : ℝ) / (Real.exp ((3889 / 10 ^ 12 / 20 : ℚ) : ℝ) * (1 + ((3889 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 50) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (72004899078046777 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 50) (X := rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩)
-        (δ := ((3889 / 10 ^ 12 : ℚ) : ℝ)) (u := ((3889 / 10 ^ 12 / 20 : ℚ) : ℝ))
-        (sq := (72004899078046777 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 20) (δ := ((3889 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((3889 / 10 ^ 12 / 20 : ℚ) : ℝ)) (X := rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩)
-      (G := 1 + ((3889 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (72004899078046777 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((3889/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((3889/10^12/20 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((3889/10^12/20 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 50) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((3889/10^12 : ℚ) : ℝ)/2) / (2 + ((3889/10^12/20 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((3889/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((3889/10^12/20 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((3889/10^12 : ℚ) : ℝ)/2) / (2 + ((3889/10^12/20 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 50 * ((1 + ((3889/10^12/20 : ℚ) : ℝ)/2 + ((3889/10^12/20 : ℚ) : ℝ)^2) * (1 + ((3889/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 50 * ((1 + ((3889/10^12/20 : ℚ) : ℝ)/2 + ((3889/10^12/20 : ℚ) : ℝ)^2) * (1 + ((3889/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 50) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 50) (L := (50 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 20) (δ := ((3889/10^12 : ℚ) : ℝ)) (u := ((3889/10^12/20 : ℚ) : ℝ)) (X := rowEndpointX ⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩)
+      (G := 2 * (1 + ((3889/10^12 : ℚ) : ℝ)/2) / (2 + ((3889/10^12/20 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 50 * ((1 + ((3889/10^12/20 : ℚ) : ℝ)/2 + ((3889/10^12/20 : ℚ) : ℝ)^2) * (1 + ((3889/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 51
-    have hB : envelopeB0BudgetS1k 51 = 0.000034 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((3625 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((3625 / 10 ^ 12 / 28 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((3625 / 10 ^ 12 / 28 : ℚ) : ℝ) := hu.le
-    have hu2 : ((3625 / 10 ^ 12 / 28 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((3625 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (118716008724504120 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ =
-        Real.exp (51 : ℝ) / (Real.exp ((3625 / 10 ^ 12 / 28 : ℚ) : ℝ) * (1 + ((3625 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 51) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (118716008724504120 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 51) (X := rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩)
-        (δ := ((3625 / 10 ^ 12 : ℚ) : ℝ)) (u := ((3625 / 10 ^ 12 / 28 : ℚ) : ℝ))
-        (sq := (118716008724504120 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 28) (δ := ((3625 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((3625 / 10 ^ 12 / 28 : ℚ) : ℝ)) (X := rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩)
-      (G := 1 + ((3625 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (118716008724504120 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((3625/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((3625/10^12/28 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((3625/10^12/28 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 51) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((3625/10^12 : ℚ) : ℝ)/2) / (2 + ((3625/10^12/28 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((3625/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((3625/10^12/28 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((3625/10^12 : ℚ) : ℝ)/2) / (2 + ((3625/10^12/28 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 51 * ((1 + ((3625/10^12/28 : ℚ) : ℝ)/2 + ((3625/10^12/28 : ℚ) : ℝ)^2) * (1 + ((3625/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 51 * ((1 + ((3625/10^12/28 : ℚ) : ℝ)/2 + ((3625/10^12/28 : ℚ) : ℝ)^2) * (1 + ((3625/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 51) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 51) (L := (51 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 28) (δ := ((3625/10^12 : ℚ) : ℝ)) (u := ((3625/10^12/28 : ℚ) : ℝ)) (X := rowEndpointX ⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩)
+      (G := 2 * (1 + ((3625/10^12 : ℚ) : ℝ)/2) / (2 + ((3625/10^12/28 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 51 * ((1 + ((3625/10^12/28 : ℚ) : ℝ)/2 + ((3625/10^12/28 : ℚ) : ℝ)^2) * (1 + ((3625/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 52
-    have hB : envelopeB0BudgetS1k 52 = 0.000021 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((3803 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((3803 / 10 ^ 12 / 39 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((3803 / 10 ^ 12 / 39 : ℚ) : ℝ) := hu.le
-    have hu2 : ((3803 / 10 ^ 12 / 39 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((3803 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (195729608739819827 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ =
-        Real.exp (52 : ℝ) / (Real.exp ((3803 / 10 ^ 12 / 39 : ℚ) : ℝ) * (1 + ((3803 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 52) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (195729608739819827 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 52) (X := rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩)
-        (δ := ((3803 / 10 ^ 12 : ℚ) : ℝ)) (u := ((3803 / 10 ^ 12 / 39 : ℚ) : ℝ))
-        (sq := (195729608739819827 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 39) (δ := ((3803 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((3803 / 10 ^ 12 / 39 : ℚ) : ℝ)) (X := rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩)
-      (G := 1 + ((3803 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (195729608739819827 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((3803/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((3803/10^12/39 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((3803/10^12/39 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 52) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((3803/10^12 : ℚ) : ℝ)/2) / (2 + ((3803/10^12/39 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((3803/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((3803/10^12/39 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((3803/10^12 : ℚ) : ℝ)/2) / (2 + ((3803/10^12/39 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 52 * ((1 + ((3803/10^12/39 : ℚ) : ℝ)/2 + ((3803/10^12/39 : ℚ) : ℝ)^2) * (1 + ((3803/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 52 * ((1 + ((3803/10^12/39 : ℚ) : ℝ)/2 + ((3803/10^12/39 : ℚ) : ℝ)^2) * (1 + ((3803/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 52) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 52) (L := (52 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 39) (δ := ((3803/10^12 : ℚ) : ℝ)) (u := ((3803/10^12/39 : ℚ) : ℝ)) (X := rowEndpointX ⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩)
+      (G := 2 * (1 + ((3803/10^12 : ℚ) : ℝ)/2) / (2 + ((3803/10^12/39 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 52 * ((1 + ((3803/10^12/39 : ℚ) : ℝ)/2 + ((3803/10^12/39 : ℚ) : ℝ)^2) * (1 + ((3803/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 53
-    have hB : envelopeB0BudgetS1k 53 = 0.000013 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((4088 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((4088 / 10 ^ 12 / 48 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((4088 / 10 ^ 12 / 48 : ℚ) : ℝ) := hu.le
-    have hu2 : ((4088 / 10 ^ 12 / 48 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((4088 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (322703569183712935 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ =
-        Real.exp (53 : ℝ) / (Real.exp ((4088 / 10 ^ 12 / 48 : ℚ) : ℝ) * (1 + ((4088 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 53) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (322703569183712935 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 53) (X := rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩)
-        (δ := ((4088 / 10 ^ 12 : ℚ) : ℝ)) (u := ((4088 / 10 ^ 12 / 48 : ℚ) : ℝ))
-        (sq := (322703569183712935 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 48) (δ := ((4088 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((4088 / 10 ^ 12 / 48 : ℚ) : ℝ)) (X := rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩)
-      (G := 1 + ((4088 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (322703569183712935 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((4088/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4088/10^12/48 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4088/10^12/48 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 53) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4088/10^12 : ℚ) : ℝ)/2) / (2 + ((4088/10^12/48 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4088/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4088/10^12/48 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4088/10^12 : ℚ) : ℝ)/2) / (2 + ((4088/10^12/48 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 53 * ((1 + ((4088/10^12/48 : ℚ) : ℝ)/2 + ((4088/10^12/48 : ℚ) : ℝ)^2) * (1 + ((4088/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 53 * ((1 + ((4088/10^12/48 : ℚ) : ℝ)/2 + ((4088/10^12/48 : ℚ) : ℝ)^2) * (1 + ((4088/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 53) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 53) (L := (53 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 48) (δ := ((4088/10^12 : ℚ) : ℝ)) (u := ((4088/10^12/48 : ℚ) : ℝ)) (X := rowEndpointX ⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩)
+      (G := 2 * (1 + ((4088/10^12 : ℚ) : ℝ)/2) / (2 + ((4088/10^12/48 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 53 * ((1 + ((4088/10^12/48 : ℚ) : ℝ)/2 + ((4088/10^12/48 : ℚ) : ℝ)^2) * (1 + ((4088/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 54
-    have hB : envelopeB0BudgetS1k 54 = 0.000008 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((4311 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((4311 / 10 ^ 12 / 54 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((4311 / 10 ^ 12 / 54 : ℚ) : ℝ) := hu.le
-    have hu2 : ((4311 / 10 ^ 12 / 54 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((4311 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (532048238571987187 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ =
-        Real.exp (54 : ℝ) / (Real.exp ((4311 / 10 ^ 12 / 54 : ℚ) : ℝ) * (1 + ((4311 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 54) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (532048238571987187 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 54) (X := rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩)
-        (δ := ((4311 / 10 ^ 12 : ℚ) : ℝ)) (u := ((4311 / 10 ^ 12 / 54 : ℚ) : ℝ))
-        (sq := (532048238571987187 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 54) (δ := ((4311 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((4311 / 10 ^ 12 / 54 : ℚ) : ℝ)) (X := rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩)
-      (G := 1 + ((4311 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (532048238571987187 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((4311/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4311/10^12/54 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4311/10^12/54 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 54) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4311/10^12 : ℚ) : ℝ)/2) / (2 + ((4311/10^12/54 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4311/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4311/10^12/54 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4311/10^12 : ℚ) : ℝ)/2) / (2 + ((4311/10^12/54 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 54 * ((1 + ((4311/10^12/54 : ℚ) : ℝ)/2 + ((4311/10^12/54 : ℚ) : ℝ)^2) * (1 + ((4311/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 54 * ((1 + ((4311/10^12/54 : ℚ) : ℝ)/2 + ((4311/10^12/54 : ℚ) : ℝ)^2) * (1 + ((4311/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 54) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 54) (L := (54 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 54) (δ := ((4311/10^12 : ℚ) : ℝ)) (u := ((4311/10^12/54 : ℚ) : ℝ)) (X := rowEndpointX ⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩)
+      (G := 2 * (1 + ((4311/10^12 : ℚ) : ℝ)/2) / (2 + ((4311/10^12/54 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 54 * ((1 + ((4311/10^12/54 : ℚ) : ℝ)/2 + ((4311/10^12/54 : ℚ) : ℝ)^2) * (1 + ((4311/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 55
-    have hB : envelopeB0BudgetS1k 55 = 0.000005 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((4386 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((4386 / 10 ^ 12 / 56 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((4386 / 10 ^ 12 / 56 : ℚ) : ℝ) := hu.le
-    have hu2 : ((4386 / 10 ^ 12 / 56 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((4386 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (877199247914940686 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ =
-        Real.exp (55 : ℝ) / (Real.exp ((4386 / 10 ^ 12 / 56 : ℚ) : ℝ) * (1 + ((4386 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 55) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (877199247914940686 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 55) (X := rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩)
-        (δ := ((4386 / 10 ^ 12 : ℚ) : ℝ)) (u := ((4386 / 10 ^ 12 / 56 : ℚ) : ℝ))
-        (sq := (877199247914940686 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 56) (δ := ((4386 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((4386 / 10 ^ 12 / 56 : ℚ) : ℝ)) (X := rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩)
-      (G := 1 + ((4386 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (877199247914940686 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((4386/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4386/10^12/56 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4386/10^12/56 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 55) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4386/10^12 : ℚ) : ℝ)/2) / (2 + ((4386/10^12/56 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4386/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4386/10^12/56 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4386/10^12 : ℚ) : ℝ)/2) / (2 + ((4386/10^12/56 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 55 * ((1 + ((4386/10^12/56 : ℚ) : ℝ)/2 + ((4386/10^12/56 : ℚ) : ℝ)^2) * (1 + ((4386/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 55 * ((1 + ((4386/10^12/56 : ℚ) : ℝ)/2 + ((4386/10^12/56 : ℚ) : ℝ)^2) * (1 + ((4386/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 55) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 55) (L := (55 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 56) (δ := ((4386/10^12 : ℚ) : ℝ)) (u := ((4386/10^12/56 : ℚ) : ℝ)) (X := rowEndpointX ⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩)
+      (G := 2 * (1 + ((4386/10^12 : ℚ) : ℝ)/2) / (2 + ((4386/10^12/56 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 55 * ((1 + ((4386/10^12/56 : ℚ) : ℝ)/2 + ((4386/10^12/56 : ℚ) : ℝ)^2) * (1 + ((4386/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 56
-    have hB : envelopeB0BudgetS1k 56 = 0.000003 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((4508 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((4508 / 10 ^ 12 / 59 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((4508 / 10 ^ 12 / 59 : ℚ) : ℝ) := hu.le
-    have hu2 : ((4508 / 10 ^ 12 / 59 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((4508 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (1446257058551755270 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ =
-        Real.exp (56 : ℝ) / (Real.exp ((4508 / 10 ^ 12 / 59 : ℚ) : ℝ) * (1 + ((4508 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 56) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (1446257058551755270 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 56) (X := rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩)
-        (δ := ((4508 / 10 ^ 12 : ℚ) : ℝ)) (u := ((4508 / 10 ^ 12 / 59 : ℚ) : ℝ))
-        (sq := (1446257058551755270 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 59) (δ := ((4508 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((4508 / 10 ^ 12 / 59 : ℚ) : ℝ)) (X := rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩)
-      (G := 1 + ((4508 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (1446257058551755270 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((4508/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4508/10^12/59 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4508/10^12/59 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 56) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4508/10^12 : ℚ) : ℝ)/2) / (2 + ((4508/10^12/59 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4508/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4508/10^12/59 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4508/10^12 : ℚ) : ℝ)/2) / (2 + ((4508/10^12/59 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 56 * ((1 + ((4508/10^12/59 : ℚ) : ℝ)/2 + ((4508/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4508/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 56 * ((1 + ((4508/10^12/59 : ℚ) : ℝ)/2 + ((4508/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4508/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 56) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 56) (L := (56 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 59) (δ := ((4508/10^12 : ℚ) : ℝ)) (u := ((4508/10^12/59 : ℚ) : ℝ)) (X := rowEndpointX ⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩)
+      (G := 2 * (1 + ((4508/10^12 : ℚ) : ℝ)/2) / (2 + ((4508/10^12/59 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 56 * ((1 + ((4508/10^12/59 : ℚ) : ℝ)/2 + ((4508/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4508/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · -- log index 57
-    have hB : envelopeB0BudgetS1k 57 = 0.000002 := by norm_num [envelopeB0BudgetS1k]
-    rw [hB]
-    have hδ : (0 : ℝ) < ((4506 / 10 ^ 12 : ℚ) : ℝ) := by norm_num
-    have hu : (0 : ℝ) < ((4506 / 10 ^ 12 / 59 : ℚ) : ℝ) := by norm_num
-    have hu0 : (0 : ℝ) ≤ ((4506 / 10 ^ 12 / 59 : ℚ) : ℝ) := hu.le
-    have hu2 : ((4506 / 10 ^ 12 / 59 : ℚ) : ℝ) ≤ 1 / 2 := by norm_num
-    have hδ0 : (0 : ℝ) ≤ ((4506 / 10 ^ 12 : ℚ) : ℝ) := hδ.le
-    have hsq : (0 : ℝ) < (2384474775267187708 / 10 ^ 6 : ℝ) := by norm_num
-    have hXeq : rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ =
-        Real.exp (57 : ℝ) / (Real.exp ((4506 / 10 ^ 12 / 59 : ℚ) : ℝ) * (1 + ((4506 / 10 ^ 12 : ℚ) : ℝ))) := by
-      exact rowEndpointX_eq_exp_S1k (L := 57) (by norm_num)
-    have hXpos : (0 : ℝ) < rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ := by
-      rw [hXeq]
-      refine div_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) ?_)
-      norm_num
-    have hsqX : (2384474775267187708 / 10 ^ 6 : ℝ) ^ 2 ≤ rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ := by
-      refine sq_sq_le_rowEndpoint_S1k (L := 57) (X := rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩)
-        (δ := ((4506 / 10 ^ 12 : ℚ) : ℝ)) (u := ((4506 / 10 ^ 12 / 59 : ℚ) : ℝ))
-        (sq := (2384474775267187708 / 10 ^ 6 : ℝ)) hu0 hu2 hδ0 hXeq ?_
-      norm_num
-    have hmain := sigma0_window_S1k (m := 59) (δ := ((4506 / 10 ^ 12 : ℚ) : ℝ))
-      (u := ((4506 / 10 ^ 12 / 59 : ℚ) : ℝ)) (X := rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩)
-      (G := 1 + ((4506 / 10 ^ 12 : ℚ) : ℝ) / 2) (Xm := 1 / (2384474775267187708 / 10 ^ 6 : ℝ))
-      hδ hu hXpos (by positivity) (le_refl _) (by norm_num)
-      (rpow_neg_half_le_inv_S1k hXpos hsq hsqX)
-      (s.filter (fun ρ => |ρ.1.im| ≤ 1132491)) (fun ρ hρ => (Finset.mem_filter.mp hρ).2)
+    have hδ : (0 : ℝ) < ((4506/10^12 : ℚ) : ℝ) := by norm_num
+    have hu : (0 : ℝ) < ((4506/10^12/59 : ℚ) : ℝ) := by norm_num
+    have hu1 : ((4506/10^12/59 : ℚ) : ℝ) ≤ 1 / 10000 := by norm_num
+    have hX0 : (0 : ℝ) ≤ rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ := by
+      rw [rowEndpointX_eq_exp_S1k (L := 57) (by norm_num)]
+      positivity
+    have hG0 : (0 : ℝ) ≤ 2 * (1 + ((4506/10^12 : ℚ) : ℝ)/2) / (2 + ((4506/10^12/59 : ℚ) : ℝ)/2) := by positivity
+    have hG : 2 * (1 + ((4506/10^12 : ℚ) : ℝ) / 2) / (Real.exp (((4506/10^12/59 : ℚ) : ℝ) / 2) + 1) ≤ 2 * (1 + ((4506/10^12 : ℚ) : ℝ)/2) / (2 + ((4506/10^12/59 : ℚ) : ℝ)/2) :=
+      coef_le_S1k hδ.le hu hu1
+    have hXm0 : (0 : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 57 * ((1 + ((4506/10^12/59 : ℚ) : ℝ)/2 + ((4506/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4506/10^12 : ℚ) : ℝ)/2)) := by positivity
+    have hXm : (rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩) ^ (-(1 / 2) : ℝ) ≤ (60653065975/10^11 : ℝ) ^ 57 * ((1 + ((4506/10^12/59 : ℚ) : ℝ)/2 + ((4506/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4506/10^12 : ℚ) : ℝ)/2)) := by
+      rw [rowEndpointX_eq_exp_S1k (L := 57) (by norm_num)]
+      exact endpointX_rpow_le_S1k (n := 57) (L := (57 : ℝ)) hδ hu hu1 (by norm_num) rfl
+    have hmain := (sigma0_window_S1k (m := 59) (δ := ((4506/10^12 : ℚ) : ℝ)) (u := ((4506/10^12/59 : ℚ) : ℝ)) (X := rowEndpointX ⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩)
+      (G := 2 * (1 + ((4506/10^12 : ℚ) : ℝ)/2) / (2 + ((4506/10^12/59 : ℚ) : ℝ)/2)) (Xm := (60653065975/10^11 : ℝ) ^ 57 * ((1 + ((4506/10^12/59 : ℚ) : ℝ)/2 + ((4506/10^12/59 : ℚ) : ℝ)^2) * (1 + ((4506/10^12 : ℚ) : ℝ)/2))) hδ.le hu hX0 hG0 hG hXm0 hXm (s.filter (fun ρ => |ρ.1.im| ≤ 1132491))
+      (fun ρ hρ => (Finset.mem_filter.mp hρ).2))
     refine hmain.trans ?_
-    norm_num
+    norm_num [envelopeB0BudgetS1k]
   · norm_num at hlow
   · norm_num at hlow
   · norm_num at hlow
   · norm_num at hlow
-
 
 /-- LEAF: pages 8 and 9 Lemma 2.6, displays 2.52 to 2.55, Sigma1: the zeros with absolute
 ordinate above T0 = 1132491 and at most the printed T1 of the row contribute at most B1 X^(-1/2)
