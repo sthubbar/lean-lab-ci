@@ -22,7 +22,20 @@ set_option Elab.async false
 theorem leaf_cover_chunk80_1 :
     ∀ x : ℕ, 800000000 ≤ x → x ≤ 801249998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hlo hhi he
+  generalize hk : x / 500000 = k
+  have h1 : 1600 ≤ k := by omega
+  have h2 : k ≤ 1602 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 800000000) (x1 := 800499998) (lo := 800000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) hlo (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 800500000) (x1 := 800999998) (lo := 800500189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 801000000) (x1 := 801249998) (lo := 801000189) (W := 899349)
+      (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Step 2 of 8. Every even offset from 801250000 through 802499998 has a prime small complement in the banded list. -/
 theorem leaf_cover_chunk80_2 :
