@@ -1,6 +1,4 @@
 import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_sq_long
-import LeanLab.HelfgottMajor.SPLIT_tail_neg_digamma_stirling_five_half
-import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos
 
 /-!
 Splitting the digamma input `Decomp457b.principal_log_weight_tail_neg_digamma_envelope` of
@@ -19,11 +17,7 @@ for the digamma function is quoted:
   `‖ψ(w) - (log w - 1/(2w) - 1/(12 w^2))‖ ≤ 1/(120 (5/2)^4) = 2/9375`;
 * LEAF, the elementary envelope: for `2 ≤ |t|` the explicit main term plus `2/9375` is at most
   `log |t| + 3/2`; numerically its worst margin is `0.00040`, at `t = 2`.
-The parent follows by the triangle inequality. Source audit CODEX task726, 2026-11-28. The Binet kernel and line remainder now
-supply the Stirling leaf without an admission. Main supplies the two main term
-estimates. The exact existing assembly gives the negative digamma envelope.
-Every sealed statement and numerical constant is unchanged.
-AI wrote this Lean code. Binary Goldbach is open.
+The parent follows by the triangle inequality. AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.Decomp457b
@@ -40,7 +34,7 @@ comparisons are proved as polynomial identities with nonnegative coefficients in
 
 namespace DigEnv
 
-open Real MeasureTheory
+open Real
 
 open Complex Real
 
@@ -621,60 +615,6 @@ private theorem Z_norm_le (t : ℝ) (ht : 2 ≤ |t|) :
     _ ≤ Real.sqrt ((Real.log |t| + (3 / 2 - 2 / 9375)) ^ 2) := Real.sqrt_le_sqrt hgoal
     _ = Real.log |t| + (3 / 2 - 2 / 9375) := Real.sqrt_sq (by positivity)
 
-/-- `∫_0^∞ y^3 e^{-y} dy = Γ 4 = 6`. -/
-private theorem int_cubic_exp_neg :
-    ∫ y in Set.Ioi (0:ℝ), y ^ 3 * Real.exp (-y) = 6 := by
-  have hG := Real.Gamma_eq_integral (s := (4:ℝ)) (by norm_num)
-  have hΓ : Real.Gamma 4 = 6 := by
-    have := Real.Gamma_nat_eq_factorial 3
-    norm_num at this ⊢
-  rw [hΓ] at hG
-  have hcongr : ∫ y in Set.Ioi (0:ℝ), y ^ 3 * Real.exp (-y)
-      = ∫ x in Set.Ioi (0:ℝ), Real.exp (-x) * x ^ ((4:ℝ) - 1) := by
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro y _
-    norm_num
-    ring
-  rw [hcongr]
-  exact hG.symm
-
-/-- `∫_0^∞ x^3 e^{-(5/2)x} dx = (2/5)^4 · 6 = 96/625`. -/
-private theorem int_cubic_exp_neg_five_halves :
-    ∫ x in Set.Ioi (0:ℝ), x ^ 3 * Real.exp (-(5 / 2) * x) = 96 / 625 := by
-  have hs := integral_comp_mul_left_Ioi' (g := fun y : ℝ => (2/5:ℝ)^3 * (y ^ 3 * Real.exp (-y)))
-    (a := 0) (b := 5/2) (by norm_num)
-  simp only [mul_zero] at hs
-  have hsimp : ∀ x : ℝ, (2/5:ℝ)^3 * (((5/2)*x) ^ 3 * Real.exp (-((5/2)*x)))
-      = x ^ 3 * Real.exp (-(5 / 2) * x) := by
-    intro x
-    have e : -((5/2)*x) = -(5 / 2) * x := by ring
-    rw [e]
-    field_simp
-  simp only [hsimp] at hs
-  rw [integral_const_mul, int_cubic_exp_neg, smul_eq_mul] at hs
-  have hrhs : (2/5:ℝ)^3 * 6 = 48/125 := by norm_num
-  rw [hrhs] at hs
-  linarith
-
-/-- **The Stirling budget at `Re w = 5/2`.** The `x^3/720` integrand bound of DLMF 5.9.13
-contributes exactly `2/9375`, the constant of the leaf `tail_neg_digamma_stirling_five_half`:
-`∫_0^∞ (x^3/720) e^{-(5/2)x} dx = 2/9375`. -/
-private theorem stirling_budget_five_halves :
-    ∫ x in Set.Ioi (0:ℝ), x ^ 3 / 720 * Real.exp (-(5 / 2) * x) = 2 / 9375 := by
-  have hsplit : ∀ x : ℝ, x ^ 3 / 720 * Real.exp (-(5 / 2) * x)
-      = (1/720) * (x ^ 3 * Real.exp (-(5 / 2) * x)) := by
-    intro x; ring
-  simp only [hsplit]
-  rw [integral_const_mul, int_cubic_exp_neg_five_halves]
-  norm_num
-
-/-- The base case of the Binet main-term cancellation: `∫_0^∞ e^{-wt} dt = 1/w` for
-`0 < Re w`. -/
-private theorem integral_exp_neg_complex (w : ℂ) (hw : 0 < w.re) :
-    ∫ t in Set.Ioi (0:ℝ), Complex.exp (-w * t) = 1 / w := by
-  have h := integral_exp_mul_complex_Ioi (a := -w) (by simpa using hw) 0
-  simpa using h
-
 end DigEnv
 
 
@@ -690,7 +630,7 @@ theorem tail_neg_digamma_stirling_five_half (t : ℝ) :
     ‖Complex.digamma ((5 / 2 : ℂ) + t * I) -
         (Complex.log ((5 / 2 : ℂ) + t * I) - 1 / (2 * ((5 / 2 : ℂ) + t * I)) -
           1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2))‖ ≤ 2 / 9375 := by
-  exact tail_neg_digamma_stirling_five_half_of_leaves t
+  sorry
 
 /-- LEAF: the elementary envelope closing the gamma factor step of P0014 page 34 display
 4.10 on the line of real part minus one half. With `s = -1/2 + it` and `w = s + 3`, the
@@ -748,4 +688,3 @@ theorem principal_log_weight_tail_neg_digamma_envelope_of_leaves (t : ℝ) (ht :
     _ ≤ Real.log |t| + 3 / 2 := by linarith
 
 end LeanLab.HelfgottMajor.Decomp457b
-
