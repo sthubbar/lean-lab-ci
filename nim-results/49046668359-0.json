@@ -1,0 +1,117 @@
+{
+ "run_id": "49046668359",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "b62256a42ea68118e2fc9f82663117186e6f3ad3",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_lower_window_mid_low_lipschitz_small_delta.lean",
+   "result": "0 sites closed",
+   "seconds": 802
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_moment_full_mass_plancherel.lean",
+   "result": "0 sites closed",
+   "seconds": 679
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Split398aMajor.lean",
+   "result": "0 sites closed",
+   "seconds": 657
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Feed1122Decomp581aS145.lean",
+   "result": "0 sites closed",
+   "seconds": 306
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_odd_kernel_truncation.lean",
+   "result": "0 sites closed",
+   "seconds": 1012
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SingSeries1122.lean",
+   "result": "0 sites closed",
+   "seconds": 1227
+  },
+  {
+   "file": "LeanLab/LeanLab/Ricci1937/TheoremsCD.lean",
+   "result": "0 sites closed",
+   "seconds": 1860
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Split398aMinor.lean",
+   "result": "0 sites closed",
+   "seconds": 1951
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 6,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 8,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 8505
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
