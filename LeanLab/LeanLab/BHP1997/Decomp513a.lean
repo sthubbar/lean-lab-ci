@@ -2,14 +2,15 @@
 P0069 page 11 displays 3.3 and 3.4 and the citations on page 12.
 The two existing cited leaves move here with their sealed statements unchanged.
 The mean square estimate uses Gallagher smoothing and the proved sampling step.
-The large value estimate remains OPEN. Their constants are uniform in F.
-The elementary finite Halasz and subdivision steps already exist in Decomp492b.
+The large value estimate is conditional on the short scale leaf in the split.
+The constants are uniform in F.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.MeanSquareC165
 import LeanLab.BHP1997.Decomp513b
 import LeanLab.BHP1997.HybridWindow605
 import LeanLab.BHP1997.CriticalLine605
+import LeanLab.BHP1997.SPLIT_Decomp513a_829
 
 namespace LeanLab.BHP1997.Decomp513a
 open Finset MeasureTheory MeanSquareC165
@@ -70,6 +71,29 @@ theorem dirPoly_integral_square_sum (a : ℕ → ℂ) {c1 c2 F T : ℝ}
       (by positivity : (0 : ℝ) ≤ 2 * Real.pi ^ 3))
 
 end LeanLab.BHP1997.Decomp513a
+
+namespace LeanLab.BHP1997.SplitDecomp513a829
+
+/-- P0069 page 11 display 3.4 and page 12. The earlier short-scale
+statement follows from centered sampling and the refined short-scale leaf. -/
+theorem leaf_hybrid_short_scale :
+    ∀ B c1 c2 K : ℝ, 0 < c1 → c1 < c2 → 0 < K → ∃ C : ℝ, 0 < C ∧
+      ∀ x F T V : ℝ, ∀ q : ℕ, ∀ S : Finset (ℝ × DirichletCharacter ℂ q),
+      ∀ a : ℕ → ℂ, Thm4.CoeffBound a B →
+        2 ≤ x → 2 ≤ F → F ≤ x → 2 < T → T ≤ x / 4 → 1 ≤ q → (q : ℝ) ≤ x → 0 < V →
+        Thm4.WellSpaced S → (∀ p ∈ S, |p.1| ≤ T) →
+        (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
+        MeanSquareC165.energy a c1 c2 F ^ 2 * F * Real.log x < V ^ 4 →
+        V ^ 4 < 8 * K ^ 2 * MeanSquareC165.energy a c1 c2 F ^ 2 *
+          (q : ℝ) * Real.log x ^ 2 →
+        (S.card : ℝ) ≤ C * Real.log x ^ 2 *
+          (MeanSquareC165.energy a c1 c2 F * F / V ^ 2 +
+            MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+  refine hybrid_short_scale_of_refined ?_ leaf_hybrid_short_scale_core
+  intro q inst a c1 c2 F T hlo hT
+  exact Decomp513a.dirPoly_integral_square_sum a hlo hT
+
+end LeanLab.BHP1997.SplitDecomp513a829
 
 namespace LeanLab.BHP1997.DecompC165c
 open MeanSquareC165
@@ -157,12 +181,14 @@ theorem hybrid_mean_square : Lemma1MeanSquare := by
         (mul_le_mul hlogfactor hHbound hH (by positivity)) hE
     _ = _ := by ring
 
-/-- LEAF, CITED. Page 11, Lemma 1, display 3.4. Page 12 cites Montgomery reference 21,
-Theorem 8.3, then Huxley reference 14, Section 2, cited not proved in the lab. U-1609 decision: a
-citation wall, as for display 3.3. The weak Chebyshev consequence of 3.3 is insufficient.
-`0 < V` is required: `Audit1609.large_values_zero_V_false` refutes the form with `0 ≤ V`. -/
+/-- CITED. P0069 page 11, Lemma 1, display 3.4.
+Page 12 cites Montgomery Theorem 8.3 and Huxley Section 2.
+Conditional on the remaining short time scale.
+The positive threshold remains necessary by `Audit1609.large_values_zero_V_false`. -/
 theorem hybrid_large_values : Lemma1LargeValues := by
-  sorry
+  exact SplitDecomp513a829.hybrid_large_values_from_leaves hybrid_mean_square
+    SplitDecomp513a829.leaf_montgomery_tapered_kernel
+    SplitDecomp513a829.leaf_hybrid_short_scale
 
 end LeanLab.BHP1997.DecompC165c
 
