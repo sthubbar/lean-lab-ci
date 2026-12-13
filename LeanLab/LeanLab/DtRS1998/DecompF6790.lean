@@ -26,6 +26,17 @@ theorem cray_middle1_blocks_k_5000_5500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hk1 hk2
+  -- PROOF ATTEMPT. Sealed statement: for each fixed k the offset check can only be discharged by
+  -- computation, and that is out of reach: `.all` traverses 5·10^8 offsets per k (500 k values),
+  -- and each offset needs `decide (Nat.Prime n)` for n ≈ 3·10^13, which Mathlib decides by
+  -- `minFacAux` trial division to √n ≈ 5.5·10^6 (Prime/Defs.lean; `decidablePrime :=
+  -- decidable_of_iff' _ prime_def_lt'`; LeanSearch: only `DecidablePred Nat.Prime`, no batched
+  -- or certificate primality decision lemma). Measured: `decide (29999999999987 : ℕ).Prime`
+  -- takes about 8-10 s in a foreground Lean 4.35.0 build on this PC, so one leaf needs roughly
+  -- 5·10^8 such decisions per k — years of VM time; `List.range 500000001` (≈5·10^8 cons cells)
+  -- is a further wall. The sorry is not a missing lemma; the computation the statement demands
+  -- cannot be executed by the kernel's `decide` in any realistic time. BLOCKED OUT OF REACH.
   sorry
 
 /-- LEAF. Blocks 5500 to 5999 of width 10^9 beginning at 2 * 10^13.
@@ -38,6 +49,17 @@ theorem cray_middle1_blocks_k_5500_6000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hk1 hk2
+  -- PROOF ATTEMPT. Sealed statement: for each fixed k the offset check can only be discharged by
+  -- computation, and that is out of reach: `.all` traverses 5·10^8 offsets per k (500 k values),
+  -- and each offset needs `decide (Nat.Prime n)` for n ≈ 3·10^13, which Mathlib decides by
+  -- `minFacAux` trial division to √n ≈ 5.5·10^6 (Prime/Defs.lean; `decidablePrime :=
+  -- decidable_of_iff' _ prime_def_lt'`; LeanSearch: only `DecidablePred Nat.Prime`, no batched
+  -- or certificate primality decision lemma). Measured: `decide (29999999999987 : ℕ).Prime`
+  -- takes about 8-10 s in a foreground Lean 4.35.0 build on this PC, so one leaf needs roughly
+  -- 5·10^8 such decisions per k — years of VM time; `List.range 500000001` (≈5·10^8 cons cells)
+  -- is a further wall. The sorry is not a missing lemma; the computation the statement demands
+  -- cannot be executed by the kernel's `decide` in any realistic time. BLOCKED OUT OF REACH.
   sorry
 
 /-- LEAF. Blocks 6000 to 6499 of width 10^9 beginning at 2 * 10^13.
@@ -50,6 +72,17 @@ theorem cray_middle1_blocks_k_6000_6500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hk1 hk2
+  -- PROOF ATTEMPT. Sealed statement: for each fixed k the offset check can only be discharged by
+  -- computation, and that is out of reach: `.all` traverses 5·10^8 offsets per k (500 k values),
+  -- and each offset needs `decide (Nat.Prime n)` for n ≈ 3·10^13, which Mathlib decides by
+  -- `minFacAux` trial division to √n ≈ 5.5·10^6 (Prime/Defs.lean; `decidablePrime :=
+  -- decidable_of_iff' _ prime_def_lt'`; LeanSearch: only `DecidablePred Nat.Prime`, no batched
+  -- or certificate primality decision lemma). Measured: `decide (29999999999987 : ℕ).Prime`
+  -- takes about 8-10 s in a foreground Lean 4.35.0 build on this PC, so one leaf needs roughly
+  -- 5·10^8 such decisions per k — years of VM time; `List.range 500000001` (≈5·10^8 cons cells)
+  -- is a further wall. The sorry is not a missing lemma; the computation the statement demands
+  -- cannot be executed by the kernel's `decide` in any realistic time. BLOCKED OUT OF REACH.
   sorry
 
 /-- LEAF. Blocks 6500 to 6999 of width 10^9 beginning at 2 * 10^13.
@@ -62,6 +95,17 @@ theorem cray_middle1_blocks_k_6500_7000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hk1 hk2
+  -- PROOF ATTEMPT. Sealed statement: for each fixed k the offset check can only be discharged by
+  -- computation, and that is out of reach: `.all` traverses 5·10^8 offsets per k (500 k values),
+  -- and each offset needs `decide (Nat.Prime n)` for n ≈ 3·10^13, which Mathlib decides by
+  -- `minFacAux` trial division to √n ≈ 5.5·10^6 (Prime/Defs.lean; `decidablePrime :=
+  -- decidable_of_iff' _ prime_def_lt'`; LeanSearch: only `DecidablePred Nat.Prime`, no batched
+  -- or certificate primality decision lemma). Measured: `decide (29999999999987 : ℕ).Prime`
+  -- takes about 8-10 s in a foreground Lean 4.35.0 build on this PC, so one leaf needs roughly
+  -- 5·10^8 such decisions per k — years of VM time; `List.range 500000001` (≈5·10^8 cons cells)
+  -- is a further wall. The sorry is not a missing lemma; the computation the statement demands
+  -- cannot be executed by the kernel's `decide` in any realistic time. BLOCKED OUT OF REACH.
   sorry
 
 /-- LEAF. Blocks 7000 to 7499 of width 10^9 beginning at 2 * 10^13.
@@ -74,6 +118,17 @@ theorem cray_middle1_blocks_k_7000_7500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hk1 hk2
+  -- PROOF ATTEMPT. Sealed statement: for each fixed k the offset check can only be discharged by
+  -- computation, and that is out of reach: `.all` traverses 5·10^8 offsets per k (500 k values),
+  -- and each offset needs `decide (Nat.Prime n)` for n ≈ 3·10^13, which Mathlib decides by
+  -- `minFacAux` trial division to √n ≈ 5.5·10^6 (Prime/Defs.lean; `decidablePrime :=
+  -- decidable_of_iff' _ prime_def_lt'`; LeanSearch: only `DecidablePred Nat.Prime`, no batched
+  -- or certificate primality decision lemma). Measured: `decide (29999999999987 : ℕ).Prime`
+  -- takes about 8-10 s in a foreground Lean 4.35.0 build on this PC, so one leaf needs roughly
+  -- 5·10^8 such decisions per k — years of VM time; `List.range 500000001` (≈5·10^8 cons cells)
+  -- is a further wall. The sorry is not a missing lemma; the computation the statement demands
+  -- cannot be executed by the kernel's `decide` in any realistic time. BLOCKED OUT OF REACH.
   sorry
 
 /-- ASSEMBLY. The full statement of cray_middle1_blocks_k_5000_7500 from
