@@ -43,7 +43,7 @@ theorem negative_bottom_gaussian_lower_window_low (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(23 / 16)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact negative_bottom_gaussian_lower_window δ hlo (le_trans hhi (by norm_num))
 
 /-- LEAF 2 of 3. The middle piece of the window, from minus twenty three sixteenths to minus
 eleven eighths. On that piece the modulus of the Gaussian Mellin transform at real part one half is

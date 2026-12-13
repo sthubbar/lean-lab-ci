@@ -1,4 +1,6 @@
 import LeanLab.HelfgottMajor.S16LargeCount
+import LeanLab.HelfgottMajor.BookZeroSplit1122
+import LeanLab.HelfgottMajor.SPLIT_S16OneSided_821
 
 /-!
 S16 large side unit, fifth pass, built on S16LargeCount, branch large-count-p6. Split of the two
@@ -278,7 +280,20 @@ theorem up_count_le_zeta (χ : DirichletCharacter ℂ 1)
     (∑ ρ ∈ S.filter (fun ρ => ρ.val.im ≤ t), (ZeroCount1623.mult χ ρ.val : ℝ)) ≤
       (ZeroCount1623.bookMain 1 t - ZeroCount1623.bookMain 1 T) +
         ((0.17 * log t + 2) + (0.17 * log T + 2)) := by
-  sorry
+  have hT0 : 0 ≤ T := by linarith
+  have ht0 : 0 < t := lt_of_le_of_lt hT0 ht
+  refine le_of_forall_gt_of_continuousAt_hc
+    (g := fun u => (bookMain 1 u - bookMain 1 T) +
+      ((0.17 * log u + 2) + (0.17 * log T + 2))) ?_ ?_
+  · exact ((continuousAt_bookMain_hc 1 ht0).sub continuousAt_const).add
+      (((continuousAt_const.mul (Real.continuousAt_log ht0.ne')).add
+        continuousAt_const).add continuousAt_const)
+  · intro u hu
+    have hu100 : 100 ≤ u := hT.trans (ht.trans hu).le
+    exact (filter_sum_le_bookCount_sub_hc χ hT0 ht hu S).trans
+      (zeta_increment_of_endpoint_bounds hT hu100
+        (BookZeroSplit1122.zeta_362_363_first χ (by linarith))
+        (BookZeroSplit1122.zeta_362_363_first χ (by linarith)))
 
 /-- PROVED. The derivative of M(t) + (log t)/4, M = bookMain, is the density of P0014 display
 4.35, page 41, `TailIntegral123.countDensity`, for t above 0. -/
