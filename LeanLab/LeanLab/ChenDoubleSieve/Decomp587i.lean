@@ -24,7 +24,37 @@ smaller than the original I2_r2_16 leaf. -/
 theorem r2j16_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 2 (fun j => (r2j16_lo j : ℝ)) (fun j => (r2j16_hi j : ℝ)) φ ≤ ((42971 / 500000000) : ℝ) := by
-  sorry
+  have harg : ∀ x ∈ domain (fun j => (r2j16_lo j : ℝ)) (fun j => (r2j16_hi j : ℝ)),
+      (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x ⟨2, by omega⟩ := by
+    intro x hx
+    change (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x 2
+    have hlo2 : ((100 / 287 : ℚ) : ℝ) ≤ x 2 := (hx.2 2).1
+    have hhi2 : x 2 ≤ ((5 / 12 : ℚ) : ℝ) := (hx.2 2).2
+    have hpos : (0 : ℝ) < x 2 := by
+      have h2 : (0 : ℝ) < ((100 / 287 : ℚ) : ℝ) := by norm_num
+      linarith
+    have hsum : ∑ j, x j ≤ ((5 / 3 : ℚ) : ℝ) := by
+      rw [Fin.sum_univ_four]
+      have h0 : x 0 ≤ ((5 / 12 : ℚ) : ℝ) := (hx.2 0).2
+      have h1 : x 1 ≤ ((5 / 12 : ℚ) : ℝ) := (hx.2 1).2
+      have h2 : x 2 ≤ ((5 / 12 : ℚ) : ℝ) := (hx.2 2).2
+      have h3 : x 3 ≤ ((5 / 12 : ℚ) : ℝ) := (hx.2 3).2
+      push_cast
+      nlinarith
+    rw [le_div_iff₀ hpos]
+    push_cast at hhi2 hsum
+    have hm : (7 / 2 : ℝ) * x 2 ≤ (7 / 2 : ℝ) * (5 / 12 : ℝ) := by
+      nlinarith
+    nlinarith
+  have h := cell_integral_of_argument hω (n := 2) 4 r2j16_lo r2j16_hi
+    (by intro j; fin_cases j <;> norm_num [r2j16_lo])
+    (by intro j; fin_cases j <;> norm_num [r2j16_lo, r2j16_hi])
+    harg
+  change buchstabIntegral ω 2 (fun j => (r2j16_lo j : ℝ)) (fun j => (r2j16_hi j : ℝ)) φ ≤
+    (5618 / 10000 : ℝ) * (∫ x in domain (fun j => (r2j16_lo j : ℝ)) (fun j => (r2j16_hi j : ℝ)),
+      cellPoly 4 (2 : Fin 4) r2j16_lo r2j16_hi x) at h
+  rw [r2j16_integral] at h
+  exact h.trans (by norm_num)
 
 /-- The exact original I2_r2_16 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 3 page 30. CONDITIONAL ON r2j16_short. -/
@@ -47,7 +77,35 @@ smaller than the original I2_r1_9 leaf. -/
 theorem r1j9_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r1j9_lo j : ℝ)) (fun j => (r1j9_hi j : ℝ)) φ ≤ ((14713151 / 1000000000) : ℝ) := by
-  sorry
+  have harg : ∀ x ∈ domain (fun j => (r1j9_lo j : ℝ)) (fun j => (r1j9_hi j : ℝ)),
+      (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x ⟨1, by omega⟩ := by
+    intro x hx
+    change (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x 1
+    have hlo1 : ((50 / 177 : ℚ) : ℝ) ≤ x 1 := (hx.2 1).1
+    have hhi1 : x 1 ≤ ((100 / 243 : ℚ) : ℝ) := (hx.2 1).2
+    have hpos : (0 : ℝ) < x 1 := by
+      have h2 : (0 : ℝ) < ((50 / 177 : ℚ) : ℝ) := by norm_num
+      linarith
+    have hsum : ∑ j, x j ≤ ((100 / 243 : ℚ) : ℝ) := by
+      rw [Fin.sum_univ_three]
+      have h0 : x 0 ≤ ((100 / 243 : ℚ) : ℝ) := (hx.2 0).2
+      have h2 : x 2 ≤ ((100 / 243 : ℚ) : ℝ) := (hx.2 2).2
+      push_cast
+      nlinarith
+    rw [le_div_iff₀ hpos]
+    push_cast at hhi1 hsum
+    have hm : (7 / 2 : ℝ) * x 1 ≤ (7 / 2 : ℝ) * (100 / 243 : ℝ) := by
+      nlinarith
+    nlinarith
+  have h := cell_integral_of_argument hω (n := 1) 6 r1j9_lo r1j9_hi
+    (by intro j; fin_cases j <;> norm_num [r1j9_lo])
+    (by intro j; fin_cases j <;> norm_num [r1j9_lo, r1j9_hi])
+    harg
+  change buchstabIntegral ω 1 (fun j => (r1j9_lo j : ℝ)) (fun j => (r1j9_hi j : ℝ)) φ ≤
+    (5618 / 10000 : ℝ) * (∫ x in domain (fun j => (r1j9_lo j : ℝ)) (fun j => (r1j9_hi j : ℝ)),
+      cellPoly 6 (1 : Fin 3) r1j9_lo r1j9_hi x) at h
+  rw [r1j9_integral] at h
+  exact h.trans (by norm_num)
 
 /-- The exact original I2_r1_9 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 2 page 30. CONDITIONAL ON r1j9_short. -/
@@ -70,7 +128,35 @@ smaller than the original I2_r1_10 leaf. -/
 theorem r1j10_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r1j10_lo j : ℝ)) (fun j => (r1j10_hi j : ℝ)) φ ≤ ((8347739 / 1000000000) : ℝ) := by
-  sorry
+  have harg : ∀ x ∈ domain (fun j => (r1j10_lo j : ℝ)) (fun j => (r1j10_hi j : ℝ)),
+      (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x ⟨1, by omega⟩ := by
+    intro x hx
+    change (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x 1
+    have hlo1 : ((50 / 177 : ℚ) : ℝ) ≤ x 1 := (hx.2 1).1
+    have hhi1 : x 1 ≤ ((25 / 72 : ℚ) : ℝ) := (hx.2 1).2
+    have hpos : (0 : ℝ) < x 1 := by
+      have h2 : (0 : ℝ) < ((50 / 177 : ℚ) : ℝ) := by norm_num
+      linarith
+    have hsum : ∑ j, x j ≤ ((25 / 72 : ℚ) : ℝ) + ((25 / 72 : ℚ) : ℝ) + ((10 / 23 : ℚ) : ℝ) := by
+      rw [Fin.sum_univ_three]
+      have h0 : x 0 ≤ ((25 / 72 : ℚ) : ℝ) := (hx.2 0).2
+      have h2 : x 2 ≤ ((10 / 23 : ℚ) : ℝ) := (hx.2 2).2
+      push_cast
+      nlinarith
+    rw [le_div_iff₀ hpos]
+    push_cast at hhi1 hsum
+    have hm : (7 / 2 : ℝ) * x 1 ≤ (7 / 2 : ℝ) * (25 / 72 : ℝ) := by
+      nlinarith
+    nlinarith
+  have h := cell_integral_of_argument hω (n := 1) 4 r1j10_lo r1j10_hi
+    (by intro j; fin_cases j <;> norm_num [r1j10_lo])
+    (by intro j; fin_cases j <;> norm_num [r1j10_lo, r1j10_hi])
+    harg
+  change buchstabIntegral ω 1 (fun j => (r1j10_lo j : ℝ)) (fun j => (r1j10_hi j : ℝ)) φ ≤
+    (5618 / 10000 : ℝ) * (∫ x in domain (fun j => (r1j10_lo j : ℝ)) (fun j => (r1j10_hi j : ℝ)),
+      cellPoly 4 (1 : Fin 3) r1j10_lo r1j10_hi x) at h
+  rw [r1j10_integral] at h
+  exact h.trans (by norm_num)
 
 /-- The exact original I2_r1_10 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 2 page 30. CONDITIONAL ON r1j10_short. -/
@@ -93,7 +179,35 @@ smaller than the original I2_r1_11 leaf. -/
 theorem r1j11_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r1j11_lo j : ℝ)) (fun j => (r1j11_hi j : ℝ)) φ ≤ ((2294543 / 500000000) : ℝ) := by
-  sorry
+  have harg : ∀ x ∈ domain (fun j => (r1j11_lo j : ℝ)) (fun j => (r1j11_hi j : ℝ)),
+      (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x ⟨1, by omega⟩ := by
+    intro x hx
+    change (7 / 2 : ℝ) ≤ (φ - ∑ j, x j) / x 1
+    have hlo1 : ((50 / 177 : ℚ) : ℝ) ≤ x 1 := (hx.2 1).1
+    have hhi1 : x 1 ≤ ((25 / 72 : ℚ) : ℝ) := (hx.2 1).2
+    have hpos : (0 : ℝ) < x 1 := by
+      have h2 : (0 : ℝ) < ((50 / 177 : ℚ) : ℝ) := by norm_num
+      linarith
+    have hsum : ∑ j, x j ≤ ((25 / 72 : ℚ) : ℝ) + ((25 / 72 : ℚ) : ℝ) + ((100 / 243 : ℚ) : ℝ) := by
+      rw [Fin.sum_univ_three]
+      have h0 : x 0 ≤ ((25 / 72 : ℚ) : ℝ) := (hx.2 0).2
+      have h2 : x 2 ≤ ((100 / 243 : ℚ) : ℝ) := (hx.2 2).2
+      push_cast
+      nlinarith
+    rw [le_div_iff₀ hpos]
+    push_cast at hhi1 hsum
+    have hm : (7 / 2 : ℝ) * x 1 ≤ (7 / 2 : ℝ) * (25 / 72 : ℝ) := by
+      nlinarith
+    nlinarith
+  have h := cell_integral_of_argument hω (n := 1) 4 r1j11_lo r1j11_hi
+    (by intro j; fin_cases j <;> norm_num [r1j11_lo])
+    (by intro j; fin_cases j <;> norm_num [r1j11_lo, r1j11_hi])
+    harg
+  change buchstabIntegral ω 1 (fun j => (r1j11_lo j : ℝ)) (fun j => (r1j11_hi j : ℝ)) φ ≤
+    (5618 / 10000 : ℝ) * (∫ x in domain (fun j => (r1j11_lo j : ℝ)) (fun j => (r1j11_hi j : ℝ)),
+      cellPoly 4 (1 : Fin 3) r1j11_lo r1j11_hi x) at h
+  rw [r1j11_integral] at h
+  exact h.trans (by norm_num)
 
 /-- The exact original I2_r1_11 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 2 page 30. CONDITIONAL ON r1j11_short. -/
