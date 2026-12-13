@@ -27,21 +27,14 @@ Binet formula input `Prep1122BinetSplit.binet_formula` (sorry-free, imports Math
 import `LeanLab.HelfgottMajor.Prep1122BinetSplit` is the single import exception of the unit;
 `theta_stirling` then follows from `theta_stirling_of`. `backlund_362` is untouched and open.
 
-PROGRESS ON `backlund_362`, burst S1-04 second pass: the argument principle on a
+PROGRESS ON `backlund_362`, burst S1-04 second pass, this chat: the argument principle on a
 rectangle in the residue form `rect_logDeriv_eq_sum_mult` (proved in
 `HelfgottMajor/SPLIT_strip_count_at_one_le_explicit.lean`, its two LEAFs unused) is transplanted
 here as private lemmas, together with `analytic_xi`/`xi_eq_completed` for
 `xi = s(s-1) Lambda(s)/2`, and the logarithmic derivative of the completed gamma factor
 (`logDeriv_GammaR`). Two further imports, each with a sorry-free Mathlib-only closure:
 `LeanLab.PNTPort.StrongPNT.ResidueCalcOnRectangles` and `LeanLab.PNTPort.ZetaZeros.LogDerivZero`.
-
-PROOF OF `backlund_362`, written on branch `omos/HelfgottMajor-BookZeroS1127b-c` and carried here
-unchanged: the rectangle runs from -1 - iT to 2 + iT, the functional equation of zeta reflects its
-left edge onto its right edge, and the argument principle on `xi` gives the count with the
-multiplicity, twice `bookCount` by the conjugation pairing; the gamma factor of the reflection
-supplies theta of T and the pole of zeta at 1 supplies the constant one. The verifying chat
-compiled this file and read `#print axioms` for `backlund_362`, `theta_stirling` and
-`book_362_weak_of`: propext, Classical.choice, Quot.sound, no `sorryAx`.
+`backlund_362` itself is untouched and still open.
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/
@@ -2026,15 +2019,12 @@ private lemma zetaS_R {T : ℝ} (hT : 0 < T)
 end BookZeroS1127bHelpers
 
 
-/-- PROVED: Helfgott book Part I, page 73, the argument principle step of display 3.62: off
+/-- LEAF: Helfgott book Part I, page 73, the argument principle step of display 3.62: off
 ordinates, N of T = theta of T over pi + 1 + S of T, exact. Class HARD: argument principle on a
 rectangle, the functional equation of zeta, and the reflection symmetry that turns the book's
 contour C into the one sided path of `zetaS`. The count is the one sided `bookCount` for chi
 modulo 1, whose L function is zeta; zeta has no zero of the strip at height 0, so the half weight
-there plays no role. Checked with mpmath at T = 20: S of T = -0.3778 both ways.
-The residue sum of the rectangle from -1 - iT to 2 + iT is twice `bookCount` in this file, the
-factor two being the conjugation pairing of the strip zeros, so a zero on the real axis would be
-counted once and weighted one half, as `bookCount` does; no use of a zero free real axis is made. -/
+there plays no role. Checked with mpmath at T = 20: S of T = -0.3778 both ways. -/
 theorem backlund_362 (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     bookCount χ T = rsTheta T / Real.pi + 1 + zetaS T := by
