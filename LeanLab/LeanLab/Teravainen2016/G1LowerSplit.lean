@@ -16,7 +16,7 @@ open scoped Classical
 namespace LeanLab.Teravainen2016
 
 /-- A product of a finset of primes is squarefree. -/
-private theorem squarefree_prod_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) : Squarefree (∏ p ∈ s, p) := by
+private theorem priv_squarefree_prod_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) : Squarefree (∏ p ∈ s, p) := by
   apply Finset.squarefree_prod_of_pairwise_isCoprime
   · intro p hp q hq hpq
     exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hs p hp) (hs q hq)).mpr hpq)
@@ -26,7 +26,7 @@ private theorem squarefree_prod_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Pri
 1 - omega p / p for w < p, the Euler product at y is the sum of h d over the divisors d of the
 squarefree P of y, and the divisors at most z are terms of G_1 of z, whose other terms are
 nonnegative. -/
-private theorem G1_ge_product_sub_tail_proved :
+private theorem priv_G1_ge_product_sub_tail :
     ∀ w : ℕ, wBig ≤ w → ∀ y z : ℝ, 1 ≤ y → y ≤ z →
       (∏ p ∈ (range (⌊y⌋₊ + 1)).filter (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ y),
           (1 - (envelopingOmega w p : ℝ) / p)⁻¹) -
@@ -37,7 +37,7 @@ private theorem G1_ge_product_sub_tail_proved :
   have hFp : ∀ p ∈ F, p.Prime := fun p hp => (mem_filter.mp hp).2.1
   set P := envelopingPrimeProduct w y with hP
   have hPF : P = ∏ p ∈ F, p := rfl
-  have hPsq : Squarefree P := hPF ▸ squarefree_prod_primes F hFp
+  have hPsq : Squarefree P := hPF ▸ priv_squarefree_prod_primes F hFp
   have hPpf : P.primeFactors = F := by rw [hPF]; exact Nat.primeFactors_prod hFp
   set g : ArithmeticFunction ℝ := ArithmeticFunction.prodPrimeFactors
     (fun p => (envelopingOmega w p : ℝ) / (p - envelopingOmega w p : ℕ)) with hg
@@ -91,7 +91,7 @@ private theorem G1_ge_product_sub_tail_proved :
 
 /-- Page 15, Rankin's trick, PROVED: for s at least 0 and z positive, the sum of h d over the
 divisors d of P of y above z is at most z^-s times the sum of h d d^s over all divisors. -/
-private theorem rankin_divisor_ineq (w : ℕ) (y z s : ℝ) (hs : 0 ≤ s) (hz : 0 < z) :
+private theorem priv_rankin_divisor_ineq (w : ℕ) (y z s : ℝ) (hs : 0 ≤ s) (hz : 0 < z) :
     ∑ d ∈ (envelopingPrimeProduct w y).divisors.filter (fun d : ℕ => z < (d : ℝ)),
         envelopingH w d ≤
       z ^ (-s) * ∑ d ∈ (envelopingPrimeProduct w y).divisors,
@@ -123,7 +123,7 @@ private theorem rankin_divisor_ineq (w : ℕ) (y z s : ℝ) (hs : 0 ≤ s) (hz :
 the sum of h d d^s over the divisors d of the squarefree P of y, as for the identity behind
 display 4.3 and reference 10 Chapter 7. PROVED from Mathlib's squarefree expansion of a
 multiplicative function, since h d d^s is the product over the primes of d on squarefree d. -/
-private theorem divisor_sum_euler_product :
+private theorem priv_divisor_sum_euler_product :
     ∀ w : ℕ, ∀ y s : ℝ, 0 ≤ s →
       ∑ d ∈ (envelopingPrimeProduct w y).divisors, envelopingH w d * (d : ℝ) ^ s =
         ∏ p ∈ (range (⌊y⌋₊ + 1)).filter (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ y),
@@ -155,7 +155,7 @@ private theorem divisor_sum_euler_product :
   exact Finset.prod_congr rfl (fun p hp => by rw [hprime p (hSp p hp)])
 
 /-- Page 15, h at a prime p is omega p over p - omega p. -/
-private theorem envelopingH_prime (w p : ℕ) (hp : p.Prime) :
+private theorem priv_envelopingH_prime (w p : ℕ) (hp : p.Prime) :
     envelopingH w p = (envelopingOmega w p : ℝ) / (p - envelopingOmega w p : ℕ) := by
   unfold envelopingH
   rw [ite_eq_left_of_eq_true _ _ (eq_true hp.squarefree), hp.primeFactors, Finset.prod_singleton]
@@ -166,7 +166,7 @@ With s = 1 / log y and y > 1, p^s - 1 is at most 2 s log p for p at most y, h p 
 products is at most exp of 8 s times the sum of log p / p over p at most y, which the lab's
 clean Mertens first theorem bound mertens1_upper_nat in AlmostPrimes/Decomp1528a makes at
 most exp of 8 times 1 + log 4, using log y at least 1 whenever a prime above w lies below y. -/
-private theorem rankin_mertens_ratio :
+private theorem priv_rankin_mertens_ratio :
     ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, wBig ≤ w → ∀ y : ℝ, 1 < y →
       ∏ p ∈ (range (⌊y⌋₊ + 1)).filter (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ y),
           (1 + envelopingH w p * (p : ℝ) ^ (1 / Real.log y)) ≤
@@ -198,7 +198,7 @@ private theorem rankin_mertens_ratio :
       rw [Nat.cast_sub (by omega)]
     have hden : 0 < (p : ℝ) - envelopingOmega w p := by linarith
     have hω0 : (0 : ℝ) ≤ envelopingOmega w p := Nat.cast_nonneg _
-    have hHp := envelopingH_prime w p h.1
+    have hHp := priv_envelopingH_prime w p h.1
     rw [hcast] at hHp
     have hp0 : (0 : ℝ) < p := by linarith
     have hlogp : 0 ≤ Real.log p := Real.log_nonneg (by linarith)
@@ -295,14 +295,14 @@ private theorem rankin_mertens_ratio :
 /-- Page 15, the Rankin bound, PROVED from the Rankin divisor inequality and the two lemmas
 above, with K = max 1 of log 2C so that e^-K C is at most 1/2. Exactly the statement of
 leaf_rankin_tail in G1LowerSplit.lean. -/
-private theorem rankin_tail_of_leaves :
+private theorem priv_rankin_tail :
     ∃ K : ℝ, 1 ≤ K ∧ ∀ w : ℕ, wBig ≤ w → ∀ z : ℝ, 1 ≤ z →
       ∑ d ∈ (envelopingPrimeProduct w (z ^ (1 / K))).divisors.filter (fun d : ℕ => z < (d : ℝ)),
           envelopingH w d ≤
         (1 / 2) * ∏ p ∈ (range (⌊z ^ (1 / K)⌋₊ + 1)).filter
           (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ z ^ (1 / K)),
             (1 - (envelopingOmega w p : ℝ) / p)⁻¹ := by
-  obtain ⟨C, hC, HC⟩ := rankin_mertens_ratio
+  obtain ⟨C, hC, HC⟩ := priv_rankin_mertens_ratio
   refine ⟨max 1 (Real.log (2 * C)), le_max_left _ _, ?_⟩
   set K := max 1 (Real.log (2 * C)) with hKdef
   have hK0 : 0 < K := lt_of_lt_of_le one_pos (le_max_left _ _)
@@ -316,8 +316,8 @@ private theorem rankin_tail_of_leaves :
     have hlogy0 : 0 < Real.log y := Real.log_pos hy1
     set s := 1 / Real.log y with hsdef
     have hs0 : 0 ≤ s := by positivity
-    have hR := rankin_divisor_ineq w y z s hs0 hz0
-    rw [divisor_sum_euler_product w y s hs0] at hR
+    have hR := priv_rankin_divisor_ineq w y z s hs0 hz0
+    rw [priv_divisor_sum_euler_product w y s hs0] at hR
     have hM := HC w hw y hy1
     have hzs : z ^ (-s) = Real.exp (-K) := by
       rw [Real.rpow_def_of_pos hz0, hsdef, hlogy]
@@ -361,10 +361,6 @@ private theorem rankin_tail_of_leaves :
     rw [Finset.filter_singleton]
     norm_num
 
-
-
-
-
 /-- LEAF: page 15, the Euler product over w < p at most y in the display after display 4.3 is
 the full divisor sum of h over d dividing P of y, and the divisors at most z are among the
 terms of G_1 of z. Class MEDIUM. Since 1 + h p equals the inverse of 1 - omega p / p, the
@@ -374,8 +370,9 @@ theorem leaf_G1_ge_product_sub_tail :
       (∏ p ∈ (range (⌊y⌋₊ + 1)).filter (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ y),
           (1 - (envelopingOmega w p : ℝ) / p)⁻¹) -
         ∑ d ∈ (envelopingPrimeProduct w y).divisors.filter (fun d : ℕ => z < (d : ℝ)), envelopingH w d ≤
-          envelopingG w 1 z :=
-  G1_ge_product_sub_tail_proved
+          envelopingG w 1 z := by
+  intro w hw y z hy hyz
+  exact priv_G1_ge_product_sub_tail w hw y z hy hyz
 
 /-- LEAF: page 15, the Rankin bound for the divisors of P of y above z with y = z^(1/K),
 in the Selberg sieve lower bound for G_1, reference 10 Chapter 7. Class MEDIUM.
@@ -388,8 +385,8 @@ theorem leaf_rankin_tail :
           envelopingH w d ≤
         (1 / 2) * ∏ p ∈ (range (⌊z ^ (1 / K)⌋₊ + 1)).filter
           (fun p => p.Prime ∧ w < p ∧ (p : ℝ) ≤ z ^ (1 / K)),
-            (1 - (envelopingOmega w p : ℝ) / p)⁻¹ :=
-  rankin_tail_of_leaves
+            (1 - (envelopingOmega w p : ℝ) / p)⁻¹ := by
+  exact priv_rankin_tail
 
 /-- For 0 at most x at most 1/2 the inverse of 1 - x is at most exp 2x. -/
 theorem inv_one_sub_le_exp_two_mul {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1 / 2) :
