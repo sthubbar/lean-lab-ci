@@ -1574,7 +1574,7 @@ Row 0, fine indices 5 through 804. Each step has height one thousandth.
 Check the integer Horner evaluator on the 800 specified indices. -/
 theorem samples_three_quadratic_5_804 (u : Fin 800) :
     fastSampleSquare 0 (1000+(5+u.val)) ≤ (69/50)^2 := by
-  sorry
+  native_decide
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 0, fine indices 805 through 1604. Each step has height one thousandth.
