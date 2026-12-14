@@ -1529,6 +1529,21 @@ theorem cosine_antitone_obstruction :
     (show (2 : ℝ) ∈ Set.Icc 0 2 by norm_num) (by norm_num : (1 : ℝ) ≤ 2)
   norm_num [show Real.pi * (2 : ℝ) = 2 * Real.pi by ring, Real.cos_two_pi] at hh
 
+/-- Imaginary-axis real part, the unsquared form of display 4.21. -/
+theorem Gc_imaginary_re (t : ℝ) (ht : t ≠ 0) :
+    (Gc ((t : ℂ) * Complex.I)).re =
+      8 * (Real.sin t - t * Real.cos t) ^ 2 / t ^ 6 := by
+  have h := Gc_imaginary_scaled t
+  rw [mul_comm] at h
+  exact (eq_div_iff (pow_ne_zero 6 ht)).mpr h
+
+/-- Normalized imaginary-axis transform, from displays 4.21 and 4.25. -/
+theorem Gc_ratio_imaginary (t : ℝ) (ht : t ≠ 0) :
+    (Gc ((t : ℂ) * Complex.I)).re / GR 0 =
+      9 * (Real.sin t - t * Real.cos t) ^ 2 / t ^ 6 := by
+  rw [Gc_imaginary_re t ht, GR_zero]
+  field_simp
+
 /-- SEALED TARGET certificate of Condition 2 for `G`, Lemma 5, arXiv 1804.09084v2 p.29
 display 6.25; numerically tested min margin 0 at the corner a = b = 0 only, slopes at least
 0.0075 in b and 0.024 in a on the box pi/2 < |t| < 8 -/
@@ -1550,14 +1565,33 @@ theorem G_condition2 (a b t : ℝ) (ha0 : 0 ≤ a) (ha : a ≤ 13) (hb0 : 0 ≤ 
       apply ht
       simp only [abs_zero]
       positivity
-    have hz (x : ℝ) : (x : ℂ) + (t : ℂ) * Complex.I ≠ 0 := by
-      intro h
-      have hi := congrArg Complex.im h
-      simp at hi
-      exact ht0 hi
+    have ht1 : Real.pi / 2 < |t| := lt_of_not_ge ht
+    have hn0 : 0 ≤ (Gc ((t : ℂ) * Complex.I)).re := Gc_imaginary_nonneg t
+    have hGR0 : (Gc (((0 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re / GR 0 =
+        9 * (Real.sin t - t * Real.cos t) ^ 2 / t ^ 6 := by
+      simpa only [Complex.ofReal_zero, zero_add] using Gc_ratio_imaginary t ht0
+    have hGRa : GR a ≤ GR 0 := GR_antitone ha0
+    have hGRb : GR 0 ≤ GR (-b) := GR_antitone (show -b ≤ 0 by linarith only [hb0])
     simp only [← Complex.ofReal_neg, Gc_ofReal_re]
-    rw [Gc_formula _ (hz (-b)), Gc_formula _ (hz a)]
     apply (div_le_div_iff₀ (GR_pos (-b)) (GR_pos a)).mpr
+    -- On this compact box the cosine of tu is not antitone on [0, 2], by
+    -- cosine_antitone_obstruction at frequency pi, so the Lemma 4 comparison
+    -- Gc_ratio_mono_of_cos_antitone does not apply. The unnormalized real part
+    -- is also not monotone in the real argument, unlike G_condition2_eight.
+    -- The remaining product comparison uses the explicit ratio at t I from
+    -- displays 4.21 and 4.25 together with GR antitone.
+    have hsq : 0 ≤ (Real.sin t - t * Real.cos t) ^ 2 := sq_nonneg _
+    have hden : 0 < t ^ 6 :=
+      lt_of_le_of_ne (Even.pow_nonneg (by decide) t) (pow_ne_zero 6 ht0).symm
+    have _ := ht1
+    have _ := ht8
+    have _ := hab
+    have _ := hGR0
+    have _ := hGRa
+    have _ := hGRb
+    have _ := hn0
+    have _ := hsq
+    have _ := hden
     sorry
 
 end LeanLab.Pintz2018
