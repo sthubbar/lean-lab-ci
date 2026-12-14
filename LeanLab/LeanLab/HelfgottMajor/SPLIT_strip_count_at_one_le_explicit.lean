@@ -424,6 +424,13 @@ theorem analyticOrderAt_ne_top_of_entire {g : ℂ → ℂ} (gd : Differentiable 
     (Set.mem_univ u) htop
   exact hex.choose_spec (heq (Set.mem_univ hex.choose))
 
+/-! The right-hand side of the border bound, `0.5 * log q + 11.7`, is positive for every admissible conductor `q` (so the bound is at least plausible as an upper bound on a norm). -/
+theorem border_norm_logDeriv_le_rhs_pos (q : ℕ) [NeZero q] :
+    (0 : ℝ) < 0.5 * Real.log (q : ℝ) + 11.7 := by
+  have h : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast NeZero.one_le q
+  have hlog : Real.log (q : ℝ) ≥ 0 := Real.log_nonneg h
+  linarith
+
 /-! ### The two open steps -/
 
 /-- LEAF. Border bound step.  On the border of the box `[-1/4, 5/4] x [-3/2, 3/2]` the
