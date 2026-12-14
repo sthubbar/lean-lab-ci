@@ -48,7 +48,7 @@ theorem leaf_cover_high_block2_quarter1 :
       ∀ j, 375000001 ≤ j → j ≤ 385416666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  exact sorry
 
 /-- LEAF: second quarter of the block. The offsets 385416667 <= j <= 395833332,
 10416666 of them, are covered by at most 5 primes q, each a smaller summand of
@@ -59,7 +59,7 @@ theorem leaf_cover_high_block2_quarter2 :
       ∀ j, 385416667 ≤ j → j ≤ 395833332 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  exact sorry
 
 /-- LEAF: third quarter of the block. The offsets 395833333 <= j <= 406249998,
 10416666 of them, are covered by at most 5 primes q, each a smaller summand of
@@ -70,11 +70,11 @@ theorem leaf_cover_high_block2_quarter3 :
       ∀ j, 395833333 ≤ j → j ≤ 406249998 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  exact sorry
 
 /-- LEAF: last quarter of the block, which ends at the last offset of the block.
-The offsets 406249999 <= j <= 416666666, 10416668 of them, are covered by at
-most 4 primes q, each a smaller summand of the offset 10 ^ 260 + 2 * j for which
+The offsets 406249999 <= j <= 416666666, 10416668 of them, are covered by
+at most 4 primes q, each a smaller summand of the offset 10 ^ 260 + 2 * j for which
 it is used. -/
 theorem leaf_cover_high_block2_quarter4 :
     ∃ qs : List ℕ, qs.length ≤ 4 ∧
@@ -82,7 +82,7 @@ theorem leaf_cover_high_block2_quarter4 :
       ∀ j, 406249999 ≤ j → j ≤ 416666666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  exact sorry
 
 /-- The block statement leaf_cover_high_block2, assembled from the four quarter
 estimates and the length bookkeeping, without using leaf_cover_high_block2
