@@ -20,31 +20,51 @@ set_option Elab.async false
 theorem leaf_window1560_1 :
     ∀ x : ℕ, 780000000 ≤ x → x ≤ 780099998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 780000000) (x1 := 780099998) (lo := 780000189)
+    (W := 499349) (Ds := offsets)
+    (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Step 2 of 5. Every even offset from 780100000 through 780199998 has a prime small complement in the banded list. -/
 theorem leaf_window1560_2 :
     ∀ x : ℕ, 780100000 ≤ x → x ≤ 780199998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 780100000) (x1 := 780199998) (lo := 780100189)
+    (W := 499349) (Ds := offsets)
+    (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Step 3 of 5. Every even offset from 780200000 through 780299998 has a prime small complement in the banded list. -/
 theorem leaf_window1560_3 :
     ∀ x : ℕ, 780200000 ≤ x → x ≤ 780299998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 780200000) (x1 := 780299998) (lo := 780200189)
+    (W := 499349) (Ds := offsets)
+    (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Step 4 of 5. Every even offset from 780300000 through 780399998 has a prime small complement in the banded list. -/
 theorem leaf_window1560_4 :
     ∀ x : ℕ, 780300000 ≤ x → x ≤ 780399998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 780300000) (x1 := 780399998) (lo := 780300189)
+    (W := 499349) (Ds := offsets)
+    (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Step 5 of 5. Every even offset from 780400000 through 780499998 has a prime small complement in the banded list. -/
 theorem leaf_window1560_5 :
     ∀ x : ℕ, 780400000 ≤ x → x ≤ 780499998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 780400000) (x1 := 780499998) (lo := 780400189)
+    (W := 499349) (Ds := offsets)
+    (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- Assembly of the split of window1560. The five consecutive leaves cover every
 even offset from 780000000 through 780499998. -/

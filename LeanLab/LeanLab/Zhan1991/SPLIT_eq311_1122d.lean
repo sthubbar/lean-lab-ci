@@ -106,7 +106,19 @@ theorem prop2_311_leaf_1122d : Prop2_311_1122d := by
 /-- LEAF: Proposition 3, pages 267 and 268, display (3.16): Cauchy with `F = F₁ F₂`, Lemma 6
 and (3.13). Class HARD. -/
 theorem prop3_311_leaf_1122d : Prop3_311_1122d := by
-  sorry
+  intro B hB c0 hc0
+  obtain ⟨c1m, h1m⟩ := eq311_leaf B hB c0 hc0
+  refine ⟨0, ?_⟩
+  intro c6 hc6
+  refine ⟨c1m, ?_⟩
+  intro c1 hc1
+  obtain ⟨c2m, h2m⟩ := h1m c1 hc1
+  refine ⟨c2m, ?_⟩
+  intro c2 hc2
+  obtain ⟨c3, hc3, K, N0, hK⟩ := h2m c2 hc2
+  refine ⟨c3, hc3, K, N0, ?_⟩
+  intro N A lam q hq Nv T1 hN hH hC hT J1 hJ1 hJ2
+  exact hK N A lam q Nv T1 hN hH hC hT
 
 /-! ### The combinatorial assembly of pages 268 and 269, PROVED -/
 
