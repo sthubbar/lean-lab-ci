@@ -1,0 +1,161 @@
+{
+ "run_id": "49173594716",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "511536aee38dcd29b415966594c9eeef952d767a",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Statements.lean",
+   "declaration": "theorem51",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 108,
+   "old": "theorem theorem51 : PowerSaving := by sorry",
+   "new": "theorem theorem51 : PowerSaving := by exact LeanLab.ExceptionalSet.montgomeryVaughan",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/Decomp312aCut1210.lean",
+   "declaration": "leaf_minorant_le_prime_on_I",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 70,
+   "old": "  sorry",
+   "new": "  refine Filter.eventually_atTop.mp ?_\n  filter_upwards [Decomp528a.short_width_eventually (show \u03b5 < 9 / 20 by linarith),\n    Filter.eventually_ge_atTop (4 : \u211d)] with x hwidth hx k hk\n  have hk' := Finset.mem_Ioc.mp hk\n  have hkpos : k \u2260 0 := by omega\n  have hlo := (Nat.floor_lt' hkpos).mp hk'.1\n  have hhi := (Nat.le_floor_iff (by linarith : 0 \u2264 x)).mp hk'.2\n  have hk2 : 2 \u2264 k := by\n    have h : (2 : \u211d) \u2264 (k : \u211d) := by linarith\n    exact_mod_cast h\n  unfold section4SiftedFamily siftedWeight\n  split_ifs\n  \u00b7 simpa only [mul_one, lowerC0, ite_eq_right hkpos] using\n      lowerMinorant_le_primeWeight d.D4 lowerCut4 d.D6 d.z6 hk2 hhi\n  \u00b7 rw [mul_zero]\n    unfold Decomp132.primeWeight\n    split_ifs <;> norm_num",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zeta_em6_six_seven_half.lean",
+   "declaration": "riemannZeta_critical_line_ne_zero_seven_half_first_zero",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 337,
+   "old": "  sorry",
+   "new": "  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) ht",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Statements.lean",
+   "result": "1 sites closed",
+   "seconds": 1531
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj0.lean",
+   "result": "SKIP imports failed: info: LeanLab/Song2020/State1562.lean:951:0: 'LeanLab.Song2020.State1562.gCube_error_of_arc_estimates648' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/Song2020/Characteristic139.lean:232:0: 'LeanLab.Song2020.Characteristic139.weighted_increment_error139' depends on axioms"
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp281b.lean",
+   "result": "0 sites closed",
+   "seconds": 172
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp312aCut1210.lean",
+   "result": "1 sites closed",
+   "seconds": 267
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_tail_mass_integral.lean",
+   "result": "0 sites closed",
+   "seconds": 1613
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate230.lean",
+   "result": "0 sites closed",
+   "seconds": 2046
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_case2_F2085.lean",
+   "result": "0 sites closed",
+   "seconds": 1857
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zeta_em6_six_seven_half.lean",
+   "result": "1 sites closed",
+   "seconds": 246
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/Decomp92.lean",
+   "result": "0 sites closed",
+   "seconds": 819
+  }
+ ],
+ "summary": {
+  "requests": 29,
+  "http429": 1,
+  "http_other": 1,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 9,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 8569
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 11,
+   "errors": 0,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1053.6023788452148,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 8,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
