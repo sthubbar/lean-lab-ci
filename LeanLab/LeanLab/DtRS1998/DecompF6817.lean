@@ -83,7 +83,11 @@ every even offset from 784500000 through 784999998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1569 : ∀ x : ℕ, 784500000 ≤ x → x ≤ 784999998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 784500000) (x1 := 784999998)
+    (lo := 784500189) (W := 900000) (Ds := offsets)
+    (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF. P0037 page 207, the F recurrence, window 1570 of the banded list:
 every even offset from 785000000 through 785499998 has a prime small complement

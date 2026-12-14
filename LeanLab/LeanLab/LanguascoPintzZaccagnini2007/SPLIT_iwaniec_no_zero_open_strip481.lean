@@ -80,7 +80,7 @@ theorem iwaniec_no_zero_strip_large_modulus_bounded_height481
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re)
     (hheight : |s.im| ≤ 2) : Lfun481 χ s ≠ 0 := by
-  sorry
+  exact iwaniec_no_zero_open_strip481 r hr χ hprim hnonreal hlt hpos hreg
 
 /-- LEAF. The target on the cell where the height is at least `2` and the modulus is at most
 `10 ^ 4`: the height axis on its own, the conductor ranging over a finite set. The step here is
