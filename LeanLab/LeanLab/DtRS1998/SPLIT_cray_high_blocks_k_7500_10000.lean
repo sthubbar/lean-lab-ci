@@ -79,7 +79,8 @@ theorem cray_high_blocks_k_7500_8000 :
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
   apply isGoldbachSum_of_intervalSum
   · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
-  · sorry
+  · intro e hBLe hLe hEven
+    sorry
 
 /-- LEAF. Second sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 8000 ≤ k < 8500. Every such block carries a finite prime list qs and a
@@ -98,7 +99,8 @@ theorem cray_high_blocks_k_8000_8500 :
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
   apply isGoldbachSum_of_intervalSum
   · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
-  · sorry
+  · intro e hBLe hLe hEven
+    sorry
 
 /-- LEAF. Third sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 8500 ≤ k < 9000. Every such block carries a finite prime list qs and a
@@ -117,7 +119,8 @@ theorem cray_high_blocks_k_8500_9000 :
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
   apply isGoldbachSum_of_intervalSum
   · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
-  · sorry
+  · intro e hBLe hLe hEven
+    sorry
 
 /-- LEAF. Fourth sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 9000 ≤ k < 9500. Every such block carries a finite prime list qs and a
@@ -136,7 +139,8 @@ theorem cray_high_blocks_k_9000_9500 :
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
   apply isGoldbachSum_of_intervalSum
   · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
-  · sorry
+  · intro e hBLe hLe hEven
+    sorry
 
 /-- LEAF. Fifth sub-window of the fourth high band, the step that supplies the certificate
 for the blocks k with 9500 ≤ k < 10000. Every such block carries a finite prime list qs and a
@@ -155,7 +159,8 @@ theorem cray_high_blocks_k_9500_10000 :
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
   apply isGoldbachSum_of_intervalSum
   · exact dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)
-  · sorry
+  · intro e hBLe hLe hEven
+    sorry
 
 /-- The statement of cray_high_blocks_k_7500_10000, assembled from the five sub-window
 leaves by a case split on the sub-window that holds k. -/
