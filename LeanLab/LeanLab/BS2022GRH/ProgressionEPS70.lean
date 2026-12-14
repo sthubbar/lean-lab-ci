@@ -19,6 +19,7 @@ slack at least 154.
 Binary Goldbach is open.
 -/
 import LeanLab.BS2022GRH.ChenThresholdGRH
+import LeanLab.Common.PsiTheta.Discharge1315
 
 namespace LeanLab.BS2022GRH.ProgressionEPS70
 open Real Finset Classical ChenThresholdGRH
@@ -771,13 +772,1100 @@ theorem display_50_53 (q a : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : 2 ≤ x) :
   field_simp
   ring
 
+/-! #### Private helpers for `rs62_thm13`
+
+Rosser-Schoenfeld 1962 Theorem 13: `ψ x - θ x < 1.4262 √x`.  The difference `ψ - θ` is the sum
+of `log p` over the prime powers `p ^ k` with `k ≥ 2`, so it is a step function whose ratio to
+`√x` is largest just after the jump at `x = 361`, where it is `1.4261933`.  Three ranges:
+`x < 10^4` is the finite check of the 51 prime powers below `10^4`; `10^4 ≤ x < 10^8` uses
+Costa-Pereira and `ψ t ≤ t log 3` for `t < 10^4`; `10^8 ≤ x` uses `ψ x - θ x < 1.25 √x`. -/
+
+namespace RS62Aux
+
+open Real
+
+/-- `log p ≤ u` from a Taylor lower bound for `exp u`. -/
+private theorem log_le_of_taylor {p : ℕ} {u : ℝ} {k : ℕ} (hu : 0 ≤ u) (hp : 0 < p)
+    (h : (p : ℝ) ≤ ∑ i ∈ Finset.range k, u ^ i / (i.factorial : ℝ)) : Real.log p ≤ u := by
+  rw [Real.log_le_iff_le_exp (by exact_mod_cast hp)]
+  exact le_trans h (Real.sum_le_exp_of_nonneg hu k)
+
+private theorem log_2_le : Real.log ((2:ℕ) : ℝ) ≤ 0.6931471808 := Real.log_two_lt_d9.le
+private theorem log_3_le : Real.log ((3:ℕ) : ℝ) ≤ 1.0986122888 := Real.log_three_lt_d9.le
+private theorem log_5_le : Real.log ((5:ℕ) : ℝ) ≤ 1.6094379126 := Real.log_five_lt_d9.le
+
+private theorem log_7_le : Real.log 7 ≤ 1.945911 := by
+  refine log_le_of_taylor (p := 7) (u := 1.945911) (k := 16) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_11_le : Real.log 11 ≤ 2.397896 := by
+  refine log_le_of_taylor (p := 11) (u := 2.397896) (k := 17) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_13_le : Real.log 13 ≤ 2.564950 := by
+  refine log_le_of_taylor (p := 13) (u := 2.564950) (k := 17) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_17_le : Real.log 17 ≤ 2.833214 := by
+  refine log_le_of_taylor (p := 17) (u := 2.833214) (k := 18) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_19_le : Real.log 19 ≤ 2.944439 := by
+  refine log_le_of_taylor (p := 19) (u := 2.944439) (k := 20) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_23_le : Real.log 23 ≤ 3.1355 := by
+  refine log_le_of_taylor (p := 23) (u := 3.1355) (k := 17) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_29_le : Real.log 29 ≤ 3.3673 := by
+  refine log_le_of_taylor (p := 29) (u := 3.3673) (k := 18) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_31_le : Real.log 31 ≤ 3.4340 := by
+  refine log_le_of_taylor (p := 31) (u := 3.4340) (k := 18) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_37_le : Real.log 37 ≤ 3.6110 := by
+  refine log_le_of_taylor (p := 37) (u := 3.6110) (k := 17) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_41_le : Real.log 41 ≤ 3.7136 := by
+  refine log_le_of_taylor (p := 41) (u := 3.7136) (k := 18) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_43_le : Real.log 43 ≤ 3.7613 := by
+  refine log_le_of_taylor (p := 43) (u := 3.7613) (k := 17) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_47_le : Real.log 47 ≤ 3.8502 := by
+  refine log_le_of_taylor (p := 47) (u := 3.8502) (k := 17) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_53_le : Real.log 53 ≤ 3.9703 := by
+  refine log_le_of_taylor (p := 53) (u := 3.9703) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_59_le : Real.log 59 ≤ 4.0776 := by
+  refine log_le_of_taylor (p := 59) (u := 4.0776) (k := 18) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_61_le : Real.log 61 ≤ 4.1109 := by
+  refine log_le_of_taylor (p := 61) (u := 4.1109) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_67_le : Real.log 67 ≤ 4.2047 := by
+  refine log_le_of_taylor (p := 67) (u := 4.2047) (k := 20) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_71_le : Real.log 71 ≤ 4.2627 := by
+  refine log_le_of_taylor (p := 71) (u := 4.2627) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_73_le : Real.log 73 ≤ 4.2905 := by
+  refine log_le_of_taylor (p := 73) (u := 4.2905) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_79_le : Real.log 79 ≤ 4.3695 := by
+  refine log_le_of_taylor (p := 79) (u := 4.3695) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_83_le : Real.log 83 ≤ 4.4189 := by
+  refine log_le_of_taylor (p := 83) (u := 4.4189) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_89_le : Real.log 89 ≤ 4.4887 := by
+  refine log_le_of_taylor (p := 89) (u := 4.4887) (k := 19) (by norm_num) (by norm_num) ?_
+  norm_num
+
+private theorem log_97_le : Real.log 97 ≤ 4.5748 := by
+  refine log_le_of_taylor (p := 97) (u := 4.5748) (k := 18) (by norm_num) (by norm_num) ?_
+  norm_num
+
+/-- `Λ (p ^ k) = log p`. -/
+private theorem Lambda_pow (p k : ℕ) (hp : p.Prime) (hk : 1 ≤ k) :
+    (ArithmeticFunction.vonMangoldt (p ^ k) : ℝ) = Real.log p := by
+  rw [ArithmeticFunction.vonMangoldt_apply_pow (by omega),
+    ArithmeticFunction.vonMangoldt_apply_prime hp]
+
+/-- `ψ n - θ n` as a sum over `(0, n]`. -/
+private theorem S_eq_sum (n : ℕ) :
+    Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)
+      = ∑ k ∈ Finset.Ioc 0 n, (if k.Prime then 0 else (ArithmeticFunction.vonMangoldt k : ℝ)) := by
+  rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, Finset.sum_filter]
+  exact Finset.sum_congr rfl fun k _ => by split_ifs <;> simp_all
+
+/-- Removing `n` from the sum. -/
+private theorem S_succ {n : ℕ} (hn : 1 ≤ n) :
+    Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)
+      = Chebyshev.psi ((n - 1 : ℕ) : ℝ) - Chebyshev.theta ((n - 1 : ℕ) : ℝ)
+        + (if n.Prime then 0 else (ArithmeticFunction.vonMangoldt n : ℝ)) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [show (m + 1 - 1 : ℕ) = m from by omega]
+  rw [S_eq_sum (m + 1), S_eq_sum m,
+    Finset.sum_Ioc_succ_top (show (0:ℕ) ≤ m by omega)]
+
+/-- The step, with the predecessor spelled out. -/
+private theorem S_prev {n m : ℕ} (hn : 1 ≤ n) (hm : n - 1 = m) (hnp : ¬ n.Prime) :
+    Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)
+      = Chebyshev.psi (m : ℝ) - Chebyshev.theta (m : ℝ)
+        + (ArithmeticFunction.vonMangoldt n : ℝ) := by
+  rw [S_succ hn, if_neg hnp, hm]
+
+/-- `S 1 = 0`. -/
+private theorem S_one : Chebyshev.psi ((1:ℕ) : ℝ) - Chebyshev.theta ((1:ℕ) : ℝ) = 0 := by
+  have h : Chebyshev.psi ((1:ℕ) : ℝ) - Chebyshev.theta ((1:ℕ) : ℝ) = 0 := by
+    rw [S_eq_sum 1, show Finset.Ioc 0 1 = ({1} : Finset ℕ) from by decide, Finset.sum_singleton,
+      if_neg Nat.not_prime_one, ArithmeticFunction.vonMangoldt_apply_one]
+  simpa using h
+
+/-- A prime power `p ^ k ≤ 10000` with `k ≥ 2` has `p ≤ 100` and `k ≤ 14`. -/
+private theorem pp_bounds {p k : ℕ} (hp : p.Prime) (hk : 2 ≤ k) (h : p ^ k ≤ 10000) :
+    p ∈ Finset.Icc 2 100 ∧ k ∈ Finset.Icc 2 14 := by
+  have hp2 : 2 ≤ p := hp.two_le
+  have hle : p ≤ 100 := by
+    have h2 : p * p ≤ p ^ k := by
+      have hh := Nat.pow_le_pow_right (show 0 < p by omega) hk
+      simpa [pow_two] using hh
+    have h3 : p * p ≤ 10000 := le_trans h2 h
+    have h4 : p ≤ Nat.sqrt 10000 := (Nat.le_sqrt).mpr h3
+    rw [show Nat.sqrt 10000 = 100 from by norm_num] at h4
+    exact h4
+  have hkle : k ≤ 14 := by
+    have h1 : 2 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp2 k
+    have h2 : 2 ^ k ≤ 10000 := le_trans h1 h
+    by_contra hc
+    have hc' : 14 < k := by omega
+    have h3 : 2 ^ 14 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have h4 : (2:ℕ) ^ 14 = 16384 := by norm_num
+    omega
+  exact ⟨by simp [Finset.mem_Icc, hp2, hle], by simp [Finset.mem_Icc, hk, hkle]⟩
+
+set_option maxRecDepth 8000 in
+/-- Every prime power `p ^ k ≤ 10000` with `k ≥ 2` is one of the 51 values below. -/
+private theorem pp_mem {p k : ℕ} (hp : Nat.Prime p) (hk : 2 ≤ k) (h : p ^ k ≤ 10000) :
+    p ^ k ∈ ({4, 8, 9, 16, 25, 27, 32, 49, 64, 81, 121, 125, 128, 169, 243, 256, 289, 343, 361, 512, 529, 625, 729, 841, 961, 1024, 1331, 1369, 1681, 1849, 2048, 2187, 2197, 2209, 2401, 2809, 3125, 3481, 3721, 4096, 4489, 4913, 5041, 5329, 6241, 6561, 6859, 6889, 7921, 8192, 9409} : Finset ℕ) := by
+  obtain ⟨h1, h2⟩ := pp_bounds hp hk h
+  exact (by decide : ∀ p ∈ Finset.Icc 2 100, Nat.Prime p → ∀ k ∈ Finset.Icc 2 14,
+    p ^ k ≤ 10000 → p ^ k ∈ ({4, 8, 9, 16, 25, 27, 32, 49, 64, 81, 121, 125, 128, 169, 243, 256, 289, 343, 361, 512, 529, 625, 729, 841, 961, 1024, 1331, 1369, 1681, 1849, 2048, 2187, 2197, 2209, 2401, 2809, 3125, 3481, 3721, 4096, 4489, 4913, 5041, 5329, 6241, 6561, 6859, 6889, 7921, 8192, 9409} : Finset ℕ)) p h1 hp k h2 h
+
+/-- `ψ b - θ b = ψ a - θ a` when `(a, b]` contains no prime power with exponent `≥ 2`. -/
+private theorem S_eq_of_noPP {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 10000)
+    (h : ∀ n ∈ ({4, 8, 9, 16, 25, 27, 32, 49, 64, 81, 121, 125, 128, 169, 243, 256, 289, 343, 361, 512, 529, 625, 729, 841, 961, 1024, 1331, 1369, 1681, 1849, 2048, 2187, 2197, 2209, 2401, 2809, 3125, 3481, 3721, 4096, 4489, 4913, 5041, 5329, 6241, 6561, 6859, 6889, 7921, 8192, 9409} : Finset ℕ), ¬ (a < n ∧ n ≤ b)) :
+    Chebyshev.psi (b : ℝ) - Chebyshev.theta (b : ℝ)
+      = Chebyshev.psi (a : ℝ) - Chebyshev.theta (a : ℝ) := by
+  have hdisj : Disjoint (Finset.Ioc 0 a) (Finset.Ioc a b) := by
+    rw [Finset.disjoint_left]
+    intro x hx hx'
+    exact absurd (Finset.mem_Ioc.mp hx').1 (not_lt.mpr (Finset.mem_Ioc.mp hx).2)
+  rw [S_eq_sum b, S_eq_sum a,
+    ← Finset.Ioc_union_Ioc_eq_Ioc (show (0:ℕ) ≤ a from Nat.zero_le a) hab,
+    Finset.sum_union hdisj]
+  have hzero : ∀ k ∈ Finset.Ioc a b,
+      (if k.Prime then 0 else (ArithmeticFunction.vonMangoldt k : ℝ)) = 0 := by
+    intro k hk
+    have hk1 : a < k := (Finset.mem_Ioc.mp hk).1
+    have hk2 : k ≤ b := (Finset.mem_Ioc.mp hk).2
+    by_cases hpk : k.Prime
+    · rw [if_pos hpk]
+    · rw [if_neg hpk, ArithmeticFunction.vonMangoldt_eq_zero_iff]
+      rintro ⟨p, kk, hpp, hk0, rfl⟩
+      have hk2' : 2 ≤ kk := by
+        rcases Nat.lt_or_ge kk 2 with h1 | h1
+        · interval_cases kk
+          exact absurd (show Nat.Prime (p ^ 1) from by simpa using Nat.prime_iff.mpr hpp) hpk
+        · exact h1
+      have hmem := pp_mem (Nat.prime_iff.mpr hpp) hk2' (le_trans hk2 hb)
+      exact h _ hmem ⟨hk1, hk2⟩
+  rw [Finset.sum_eq_zero hzero, add_zero]
+
+private theorem S_4_le :
+    Chebyshev.psi (4 : ℝ) - Chebyshev.theta (4 : ℝ) ≤ 0.6931471808 := by
+  have hs := S_prev (n := 4) (m := 3) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 4 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 4 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 1) (b := 3) (by norm_num) (by norm_num) (by decide)
+  have hS1 : Chebyshev.psi (1 : ℝ) - Chebyshev.theta (1 : ℝ) = 0 := by
+    have h := S_one
+    push_cast at h
+    exact h
+  push_cast at hs hsp hb ⊢
+  linarith [hS1, hs, hsp, hb]
+private theorem S_8_le :
+    Chebyshev.psi (8 : ℝ) - Chebyshev.theta (8 : ℝ) ≤ 1.3862943616 := by
+  have hs := S_prev (n := 8) (m := 7) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 8 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 8 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 4) (b := 7) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_4_le, hs, hsp, hb]
+private theorem S_9_le :
+    Chebyshev.psi (9 : ℝ) - Chebyshev.theta (9 : ℝ) ≤ 2.4849066504 := by
+  have hs := S_prev (n := 9) (m := 8) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 9 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 9 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 8) (b := 8) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_8_le, hs, hsp, hb]
+private theorem S_16_le :
+    Chebyshev.psi (16 : ℝ) - Chebyshev.theta (16 : ℝ) ≤ 3.1780538312 := by
+  have hs := S_prev (n := 16) (m := 15) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 16 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 4 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 16 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 9) (b := 15) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_9_le, hs, hsp, hb]
+private theorem S_25_le :
+    Chebyshev.psi (25 : ℝ) - Chebyshev.theta (25 : ℝ) ≤ 4.7874917438 := by
+  have hs := S_prev (n := 25) (m := 24) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 25 : ℝ) = Real.log 5 :=
+    Lambda_pow 5 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 25 : ℝ) ≤ 1.6094379126 := by
+    rw [hl]; exact log_5_le
+  have hsp := S_eq_of_noPP (a := 16) (b := 24) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_16_le, hs, hsp, hb]
+private theorem S_27_le :
+    Chebyshev.psi (27 : ℝ) - Chebyshev.theta (27 : ℝ) ≤ 5.8861040326 := by
+  have hs := S_prev (n := 27) (m := 26) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 27 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 27 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 25) (b := 26) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_25_le, hs, hsp, hb]
+private theorem S_32_le :
+    Chebyshev.psi (32 : ℝ) - Chebyshev.theta (32 : ℝ) ≤ 6.5792512134 := by
+  have hs := S_prev (n := 32) (m := 31) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 32 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 5 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 32 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 27) (b := 31) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_27_le, hs, hsp, hb]
+private theorem S_49_le :
+    Chebyshev.psi (49 : ℝ) - Chebyshev.theta (49 : ℝ) ≤ 8.5251622134 := by
+  have hs := S_prev (n := 49) (m := 48) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 49 : ℝ) = Real.log 7 :=
+    Lambda_pow 7 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 49 : ℝ) ≤ 1.945911 := by
+    rw [hl]; exact log_7_le
+  have hsp := S_eq_of_noPP (a := 32) (b := 48) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_32_le, hs, hsp, hb]
+private theorem S_64_le :
+    Chebyshev.psi (64 : ℝ) - Chebyshev.theta (64 : ℝ) ≤ 9.2183093942 := by
+  have hs := S_prev (n := 64) (m := 63) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 64 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 6 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 64 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 49) (b := 63) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_49_le, hs, hsp, hb]
+private theorem S_81_le :
+    Chebyshev.psi (81 : ℝ) - Chebyshev.theta (81 : ℝ) ≤ 10.316921683 := by
+  have hs := S_prev (n := 81) (m := 80) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 81 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 4 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 81 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 64) (b := 80) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_64_le, hs, hsp, hb]
+private theorem S_121_le :
+    Chebyshev.psi (121 : ℝ) - Chebyshev.theta (121 : ℝ) ≤ 12.714817683 := by
+  have hs := S_prev (n := 121) (m := 120) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 121 : ℝ) = Real.log 11 :=
+    Lambda_pow 11 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 121 : ℝ) ≤ 2.397896 := by
+    rw [hl]; exact log_11_le
+  have hsp := S_eq_of_noPP (a := 81) (b := 120) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_81_le, hs, hsp, hb]
+private theorem S_125_le :
+    Chebyshev.psi (125 : ℝ) - Chebyshev.theta (125 : ℝ) ≤ 14.3242555956 := by
+  have hs := S_prev (n := 125) (m := 124) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 125 : ℝ) = Real.log 5 :=
+    Lambda_pow 5 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 125 : ℝ) ≤ 1.6094379126 := by
+    rw [hl]; exact log_5_le
+  have hsp := S_eq_of_noPP (a := 121) (b := 124) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_121_le, hs, hsp, hb]
+private theorem S_128_le :
+    Chebyshev.psi (128 : ℝ) - Chebyshev.theta (128 : ℝ) ≤ 15.0174027764 := by
+  have hs := S_prev (n := 128) (m := 127) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 128 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 7 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 128 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 125) (b := 127) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_125_le, hs, hsp, hb]
+private theorem S_169_le :
+    Chebyshev.psi (169 : ℝ) - Chebyshev.theta (169 : ℝ) ≤ 17.5823527764 := by
+  have hs := S_prev (n := 169) (m := 168) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 169 : ℝ) = Real.log 13 :=
+    Lambda_pow 13 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 169 : ℝ) ≤ 2.564950 := by
+    rw [hl]; exact log_13_le
+  have hsp := S_eq_of_noPP (a := 128) (b := 168) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_128_le, hs, hsp, hb]
+private theorem S_243_le :
+    Chebyshev.psi (243 : ℝ) - Chebyshev.theta (243 : ℝ) ≤ 18.6809650652 := by
+  have hs := S_prev (n := 243) (m := 242) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 243 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 5 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 243 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 169) (b := 242) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_169_le, hs, hsp, hb]
+private theorem S_256_le :
+    Chebyshev.psi (256 : ℝ) - Chebyshev.theta (256 : ℝ) ≤ 19.374112246 := by
+  have hs := S_prev (n := 256) (m := 255) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 256 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 8 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 256 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 243) (b := 255) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_243_le, hs, hsp, hb]
+private theorem S_289_le :
+    Chebyshev.psi (289 : ℝ) - Chebyshev.theta (289 : ℝ) ≤ 22.207326246 := by
+  have hs := S_prev (n := 289) (m := 288) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 289 : ℝ) = Real.log 17 :=
+    Lambda_pow 17 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 289 : ℝ) ≤ 2.833214 := by
+    rw [hl]; exact log_17_le
+  have hsp := S_eq_of_noPP (a := 256) (b := 288) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_256_le, hs, hsp, hb]
+private theorem S_343_le :
+    Chebyshev.psi (343 : ℝ) - Chebyshev.theta (343 : ℝ) ≤ 24.153237246 := by
+  have hs := S_prev (n := 343) (m := 342) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 343 : ℝ) = Real.log 7 :=
+    Lambda_pow 7 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 343 : ℝ) ≤ 1.945911 := by
+    rw [hl]; exact log_7_le
+  have hsp := S_eq_of_noPP (a := 289) (b := 342) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_289_le, hs, hsp, hb]
+private theorem S_361_le :
+    Chebyshev.psi (361 : ℝ) - Chebyshev.theta (361 : ℝ) ≤ 27.097676246 := by
+  have hs := S_prev (n := 361) (m := 360) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 361 : ℝ) = Real.log 19 :=
+    Lambda_pow 19 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 361 : ℝ) ≤ 2.944439 := by
+    rw [hl]; exact log_19_le
+  have hsp := S_eq_of_noPP (a := 343) (b := 360) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_343_le, hs, hsp, hb]
+private theorem S_512_le :
+    Chebyshev.psi (512 : ℝ) - Chebyshev.theta (512 : ℝ) ≤ 27.7908234268 := by
+  have hs := S_prev (n := 512) (m := 511) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 512 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 9 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 512 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 361) (b := 511) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_361_le, hs, hsp, hb]
+private theorem S_529_le :
+    Chebyshev.psi (529 : ℝ) - Chebyshev.theta (529 : ℝ) ≤ 30.9263234268 := by
+  have hs := S_prev (n := 529) (m := 528) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 529 : ℝ) = Real.log 23 :=
+    Lambda_pow 23 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 529 : ℝ) ≤ 3.1355 := by
+    rw [hl]; exact log_23_le
+  have hsp := S_eq_of_noPP (a := 512) (b := 528) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_512_le, hs, hsp, hb]
+private theorem S_625_le :
+    Chebyshev.psi (625 : ℝ) - Chebyshev.theta (625 : ℝ) ≤ 32.5357613394 := by
+  have hs := S_prev (n := 625) (m := 624) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 625 : ℝ) = Real.log 5 :=
+    Lambda_pow 5 4 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 625 : ℝ) ≤ 1.6094379126 := by
+    rw [hl]; exact log_5_le
+  have hsp := S_eq_of_noPP (a := 529) (b := 624) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_529_le, hs, hsp, hb]
+private theorem S_729_le :
+    Chebyshev.psi (729 : ℝ) - Chebyshev.theta (729 : ℝ) ≤ 33.6343736282 := by
+  have hs := S_prev (n := 729) (m := 728) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 729 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 6 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 729 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 625) (b := 728) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_625_le, hs, hsp, hb]
+private theorem S_841_le :
+    Chebyshev.psi (841 : ℝ) - Chebyshev.theta (841 : ℝ) ≤ 37.0016736282 := by
+  have hs := S_prev (n := 841) (m := 840) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 841 : ℝ) = Real.log 29 :=
+    Lambda_pow 29 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 841 : ℝ) ≤ 3.3673 := by
+    rw [hl]; exact log_29_le
+  have hsp := S_eq_of_noPP (a := 729) (b := 840) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_729_le, hs, hsp, hb]
+private theorem S_961_le :
+    Chebyshev.psi (961 : ℝ) - Chebyshev.theta (961 : ℝ) ≤ 40.4356736282 := by
+  have hs := S_prev (n := 961) (m := 960) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 961 : ℝ) = Real.log 31 :=
+    Lambda_pow 31 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 961 : ℝ) ≤ 3.4340 := by
+    rw [hl]; exact log_31_le
+  have hsp := S_eq_of_noPP (a := 841) (b := 960) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_841_le, hs, hsp, hb]
+private theorem S_1024_le :
+    Chebyshev.psi (1024 : ℝ) - Chebyshev.theta (1024 : ℝ) ≤ 41.128820809 := by
+  have hs := S_prev (n := 1024) (m := 1023) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 1024 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 10 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 1024 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 961) (b := 1023) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_961_le, hs, hsp, hb]
+private theorem S_1331_le :
+    Chebyshev.psi (1331 : ℝ) - Chebyshev.theta (1331 : ℝ) ≤ 43.526716809 := by
+  have hs := S_prev (n := 1331) (m := 1330) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 1331 : ℝ) = Real.log 11 :=
+    Lambda_pow 11 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 1331 : ℝ) ≤ 2.397896 := by
+    rw [hl]; exact log_11_le
+  have hsp := S_eq_of_noPP (a := 1024) (b := 1330) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_1024_le, hs, hsp, hb]
+private theorem S_1369_le :
+    Chebyshev.psi (1369 : ℝ) - Chebyshev.theta (1369 : ℝ) ≤ 47.137716809 := by
+  have hs := S_prev (n := 1369) (m := 1368) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 1369 : ℝ) = Real.log 37 :=
+    Lambda_pow 37 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 1369 : ℝ) ≤ 3.6110 := by
+    rw [hl]; exact log_37_le
+  have hsp := S_eq_of_noPP (a := 1331) (b := 1368) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_1331_le, hs, hsp, hb]
+private theorem S_1681_le :
+    Chebyshev.psi (1681 : ℝ) - Chebyshev.theta (1681 : ℝ) ≤ 50.851316809 := by
+  have hs := S_prev (n := 1681) (m := 1680) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 1681 : ℝ) = Real.log 41 :=
+    Lambda_pow 41 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 1681 : ℝ) ≤ 3.7136 := by
+    rw [hl]; exact log_41_le
+  have hsp := S_eq_of_noPP (a := 1369) (b := 1680) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_1369_le, hs, hsp, hb]
+private theorem S_1849_le :
+    Chebyshev.psi (1849 : ℝ) - Chebyshev.theta (1849 : ℝ) ≤ 54.612616809 := by
+  have hs := S_prev (n := 1849) (m := 1848) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 1849 : ℝ) = Real.log 43 :=
+    Lambda_pow 43 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 1849 : ℝ) ≤ 3.7613 := by
+    rw [hl]; exact log_43_le
+  have hsp := S_eq_of_noPP (a := 1681) (b := 1848) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_1681_le, hs, hsp, hb]
+private theorem S_2048_le :
+    Chebyshev.psi (2048 : ℝ) - Chebyshev.theta (2048 : ℝ) ≤ 55.3057639898 := by
+  have hs := S_prev (n := 2048) (m := 2047) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 2048 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 11 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 2048 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 1849) (b := 2047) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_1849_le, hs, hsp, hb]
+private theorem S_2187_le :
+    Chebyshev.psi (2187 : ℝ) - Chebyshev.theta (2187 : ℝ) ≤ 56.4043762786 := by
+  have hs := S_prev (n := 2187) (m := 2186) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 2187 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 7 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 2187 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 2048) (b := 2186) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_2048_le, hs, hsp, hb]
+private theorem S_2197_le :
+    Chebyshev.psi (2197 : ℝ) - Chebyshev.theta (2197 : ℝ) ≤ 58.9693262786 := by
+  have hs := S_prev (n := 2197) (m := 2196) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 2197 : ℝ) = Real.log 13 :=
+    Lambda_pow 13 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 2197 : ℝ) ≤ 2.564950 := by
+    rw [hl]; exact log_13_le
+  have hsp := S_eq_of_noPP (a := 2187) (b := 2196) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_2187_le, hs, hsp, hb]
+private theorem S_2209_le :
+    Chebyshev.psi (2209 : ℝ) - Chebyshev.theta (2209 : ℝ) ≤ 62.8195262786 := by
+  have hs := S_prev (n := 2209) (m := 2208) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 2209 : ℝ) = Real.log 47 :=
+    Lambda_pow 47 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 2209 : ℝ) ≤ 3.8502 := by
+    rw [hl]; exact log_47_le
+  have hsp := S_eq_of_noPP (a := 2197) (b := 2208) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_2197_le, hs, hsp, hb]
+private theorem S_2401_le :
+    Chebyshev.psi (2401 : ℝ) - Chebyshev.theta (2401 : ℝ) ≤ 64.7654372786 := by
+  have hs := S_prev (n := 2401) (m := 2400) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 2401 : ℝ) = Real.log 7 :=
+    Lambda_pow 7 4 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 2401 : ℝ) ≤ 1.945911 := by
+    rw [hl]; exact log_7_le
+  have hsp := S_eq_of_noPP (a := 2209) (b := 2400) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_2209_le, hs, hsp, hb]
+private theorem S_2809_le :
+    Chebyshev.psi (2809 : ℝ) - Chebyshev.theta (2809 : ℝ) ≤ 68.7357372786 := by
+  have hs := S_prev (n := 2809) (m := 2808) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 2809 : ℝ) = Real.log 53 :=
+    Lambda_pow 53 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 2809 : ℝ) ≤ 3.9703 := by
+    rw [hl]; exact log_53_le
+  have hsp := S_eq_of_noPP (a := 2401) (b := 2808) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_2401_le, hs, hsp, hb]
+private theorem S_3125_le :
+    Chebyshev.psi (3125 : ℝ) - Chebyshev.theta (3125 : ℝ) ≤ 70.3451751912 := by
+  have hs := S_prev (n := 3125) (m := 3124) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 3125 : ℝ) = Real.log 5 :=
+    Lambda_pow 5 5 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 3125 : ℝ) ≤ 1.6094379126 := by
+    rw [hl]; exact log_5_le
+  have hsp := S_eq_of_noPP (a := 2809) (b := 3124) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_2809_le, hs, hsp, hb]
+private theorem S_3481_le :
+    Chebyshev.psi (3481 : ℝ) - Chebyshev.theta (3481 : ℝ) ≤ 74.4227751912 := by
+  have hs := S_prev (n := 3481) (m := 3480) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 3481 : ℝ) = Real.log 59 :=
+    Lambda_pow 59 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 3481 : ℝ) ≤ 4.0776 := by
+    rw [hl]; exact log_59_le
+  have hsp := S_eq_of_noPP (a := 3125) (b := 3480) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_3125_le, hs, hsp, hb]
+private theorem S_3721_le :
+    Chebyshev.psi (3721 : ℝ) - Chebyshev.theta (3721 : ℝ) ≤ 78.5336751912 := by
+  have hs := S_prev (n := 3721) (m := 3720) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 3721 : ℝ) = Real.log 61 :=
+    Lambda_pow 61 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 3721 : ℝ) ≤ 4.1109 := by
+    rw [hl]; exact log_61_le
+  have hsp := S_eq_of_noPP (a := 3481) (b := 3720) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_3481_le, hs, hsp, hb]
+private theorem S_4096_le :
+    Chebyshev.psi (4096 : ℝ) - Chebyshev.theta (4096 : ℝ) ≤ 79.226822372 := by
+  have hs := S_prev (n := 4096) (m := 4095) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 4096 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 12 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 4096 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 3721) (b := 4095) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_3721_le, hs, hsp, hb]
+private theorem S_4489_le :
+    Chebyshev.psi (4489 : ℝ) - Chebyshev.theta (4489 : ℝ) ≤ 83.431522372 := by
+  have hs := S_prev (n := 4489) (m := 4488) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 4489 : ℝ) = Real.log 67 :=
+    Lambda_pow 67 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 4489 : ℝ) ≤ 4.2047 := by
+    rw [hl]; exact log_67_le
+  have hsp := S_eq_of_noPP (a := 4096) (b := 4488) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_4096_le, hs, hsp, hb]
+private theorem S_4913_le :
+    Chebyshev.psi (4913 : ℝ) - Chebyshev.theta (4913 : ℝ) ≤ 86.264736372 := by
+  have hs := S_prev (n := 4913) (m := 4912) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 4913 : ℝ) = Real.log 17 :=
+    Lambda_pow 17 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 4913 : ℝ) ≤ 2.833214 := by
+    rw [hl]; exact log_17_le
+  have hsp := S_eq_of_noPP (a := 4489) (b := 4912) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_4489_le, hs, hsp, hb]
+private theorem S_5041_le :
+    Chebyshev.psi (5041 : ℝ) - Chebyshev.theta (5041 : ℝ) ≤ 90.527436372 := by
+  have hs := S_prev (n := 5041) (m := 5040) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 5041 : ℝ) = Real.log 71 :=
+    Lambda_pow 71 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 5041 : ℝ) ≤ 4.2627 := by
+    rw [hl]; exact log_71_le
+  have hsp := S_eq_of_noPP (a := 4913) (b := 5040) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_4913_le, hs, hsp, hb]
+private theorem S_5329_le :
+    Chebyshev.psi (5329 : ℝ) - Chebyshev.theta (5329 : ℝ) ≤ 94.817936372 := by
+  have hs := S_prev (n := 5329) (m := 5328) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 5329 : ℝ) = Real.log 73 :=
+    Lambda_pow 73 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 5329 : ℝ) ≤ 4.2905 := by
+    rw [hl]; exact log_73_le
+  have hsp := S_eq_of_noPP (a := 5041) (b := 5328) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_5041_le, hs, hsp, hb]
+private theorem S_6241_le :
+    Chebyshev.psi (6241 : ℝ) - Chebyshev.theta (6241 : ℝ) ≤ 99.187436372 := by
+  have hs := S_prev (n := 6241) (m := 6240) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 6241 : ℝ) = Real.log 79 :=
+    Lambda_pow 79 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 6241 : ℝ) ≤ 4.3695 := by
+    rw [hl]; exact log_79_le
+  have hsp := S_eq_of_noPP (a := 5329) (b := 6240) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_5329_le, hs, hsp, hb]
+private theorem S_6561_le :
+    Chebyshev.psi (6561 : ℝ) - Chebyshev.theta (6561 : ℝ) ≤ 100.2860486608 := by
+  have hs := S_prev (n := 6561) (m := 6560) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 6561 : ℝ) = Real.log 3 :=
+    Lambda_pow 3 8 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 6561 : ℝ) ≤ 1.0986122888 := by
+    rw [hl]; exact log_3_le
+  have hsp := S_eq_of_noPP (a := 6241) (b := 6560) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_6241_le, hs, hsp, hb]
+private theorem S_6859_le :
+    Chebyshev.psi (6859 : ℝ) - Chebyshev.theta (6859 : ℝ) ≤ 103.2304876608 := by
+  have hs := S_prev (n := 6859) (m := 6858) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 6859 : ℝ) = Real.log 19 :=
+    Lambda_pow 19 3 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 6859 : ℝ) ≤ 2.944439 := by
+    rw [hl]; exact log_19_le
+  have hsp := S_eq_of_noPP (a := 6561) (b := 6858) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_6561_le, hs, hsp, hb]
+private theorem S_6889_le :
+    Chebyshev.psi (6889 : ℝ) - Chebyshev.theta (6889 : ℝ) ≤ 107.6493876608 := by
+  have hs := S_prev (n := 6889) (m := 6888) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 6889 : ℝ) = Real.log 83 :=
+    Lambda_pow 83 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 6889 : ℝ) ≤ 4.4189 := by
+    rw [hl]; exact log_83_le
+  have hsp := S_eq_of_noPP (a := 6859) (b := 6888) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_6859_le, hs, hsp, hb]
+private theorem S_7921_le :
+    Chebyshev.psi (7921 : ℝ) - Chebyshev.theta (7921 : ℝ) ≤ 112.1380876608 := by
+  have hs := S_prev (n := 7921) (m := 7920) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 7921 : ℝ) = Real.log 89 :=
+    Lambda_pow 89 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 7921 : ℝ) ≤ 4.4887 := by
+    rw [hl]; exact log_89_le
+  have hsp := S_eq_of_noPP (a := 6889) (b := 7920) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_6889_le, hs, hsp, hb]
+private theorem S_8192_le :
+    Chebyshev.psi (8192 : ℝ) - Chebyshev.theta (8192 : ℝ) ≤ 112.8312348416 := by
+  have hs := S_prev (n := 8192) (m := 8191) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 8192 : ℝ) = Real.log 2 :=
+    Lambda_pow 2 13 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 8192 : ℝ) ≤ 0.6931471808 := by
+    rw [hl]; exact log_2_le
+  have hsp := S_eq_of_noPP (a := 7921) (b := 8191) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_7921_le, hs, hsp, hb]
+private theorem S_9409_le :
+    Chebyshev.psi (9409 : ℝ) - Chebyshev.theta (9409 : ℝ) ≤ 117.4060348416 := by
+  have hs := S_prev (n := 9409) (m := 9408) (by norm_num) (by norm_num) (by norm_num)
+  have hl : (ArithmeticFunction.vonMangoldt 9409 : ℝ) = Real.log 97 :=
+    Lambda_pow 97 2 (by norm_num) (by norm_num)
+  have hb : (ArithmeticFunction.vonMangoldt 9409 : ℝ) ≤ 4.5748 := by
+    rw [hl]; exact log_97_le
+  have hsp := S_eq_of_noPP (a := 8192) (b := 9408) (by norm_num) (by norm_num) (by decide)
+  push_cast at hs hsp hb ⊢
+  linarith [S_8192_le, hs, hsp, hb]
+private theorem S_lt_sqrt : ∀ n : ℕ, 1 ≤ n → n ≤ 10000 →
+    Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ) < 1.4262 * √(n : ℝ) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro h1 hn
+    by_cases hL : n ∈ ({4, 8, 9, 16, 25, 27, 32, 49, 64, 81, 121, 125, 128, 169, 243, 256, 289, 343, 361, 512, 529, 625, 729, 841, 961, 1024, 1331, 1369, 1681, 1849, 2048, 2187, 2197, 2209, 2401, 2809, 3125, 3481, 3721, 4096, 4489, 4913, 5041, 5329, 6241, 6561, 6859, 6889, 7921, 8192, 9409} : Finset ℕ)
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hL
+      rcases hL with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · refine lt_of_le_of_lt S_4_le ?_
+        have hq : (2 : ℝ) ≤ √(4 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_8_le ?_
+        have hq : (2.828427 : ℝ) ≤ √(8 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_9_le ?_
+        have hq : (3 : ℝ) ≤ √(9 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_16_le ?_
+        have hq : (4 : ℝ) ≤ √(16 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_25_le ?_
+        have hq : (5 : ℝ) ≤ √(25 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_27_le ?_
+        have hq : (5.196152 : ℝ) ≤ √(27 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_32_le ?_
+        have hq : (5.656854 : ℝ) ≤ √(32 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_49_le ?_
+        have hq : (7 : ℝ) ≤ √(49 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_64_le ?_
+        have hq : (8 : ℝ) ≤ √(64 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_81_le ?_
+        have hq : (9 : ℝ) ≤ √(81 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_121_le ?_
+        have hq : (11 : ℝ) ≤ √(121 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_125_le ?_
+        have hq : (11.180339 : ℝ) ≤ √(125 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_128_le ?_
+        have hq : (11.313708 : ℝ) ≤ √(128 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_169_le ?_
+        have hq : (13 : ℝ) ≤ √(169 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_243_le ?_
+        have hq : (15.588457 : ℝ) ≤ √(243 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_256_le ?_
+        have hq : (16 : ℝ) ≤ √(256 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_289_le ?_
+        have hq : (17 : ℝ) ≤ √(289 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_343_le ?_
+        have hq : (18.520259 : ℝ) ≤ √(343 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_361_le ?_
+        have hq : (19 : ℝ) ≤ √(361 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_512_le ?_
+        have hq : (22.627416 : ℝ) ≤ √(512 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_529_le ?_
+        have hq : (23 : ℝ) ≤ √(529 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_625_le ?_
+        have hq : (25 : ℝ) ≤ √(625 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_729_le ?_
+        have hq : (27 : ℝ) ≤ √(729 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_841_le ?_
+        have hq : (29 : ℝ) ≤ √(841 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_961_le ?_
+        have hq : (31 : ℝ) ≤ √(961 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_1024_le ?_
+        have hq : (32 : ℝ) ≤ √(1024 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_1331_le ?_
+        have hq : (36.482872 : ℝ) ≤ √(1331 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_1369_le ?_
+        have hq : (37 : ℝ) ≤ √(1369 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_1681_le ?_
+        have hq : (41 : ℝ) ≤ √(1681 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_1849_le ?_
+        have hq : (43 : ℝ) ≤ √(1849 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_2048_le ?_
+        have hq : (45.254833 : ℝ) ≤ √(2048 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_2187_le ?_
+        have hq : (46.765371 : ℝ) ≤ √(2187 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_2197_le ?_
+        have hq : (46.872166 : ℝ) ≤ √(2197 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_2209_le ?_
+        have hq : (47 : ℝ) ≤ √(2209 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_2401_le ?_
+        have hq : (49 : ℝ) ≤ √(2401 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_2809_le ?_
+        have hq : (53 : ℝ) ≤ √(2809 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_3125_le ?_
+        have hq : (55.901699 : ℝ) ≤ √(3125 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_3481_le ?_
+        have hq : (59 : ℝ) ≤ √(3481 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_3721_le ?_
+        have hq : (61 : ℝ) ≤ √(3721 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_4096_le ?_
+        have hq : (64 : ℝ) ≤ √(4096 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_4489_le ?_
+        have hq : (67 : ℝ) ≤ √(4489 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_4913_le ?_
+        have hq : (70.092795 : ℝ) ≤ √(4913 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_5041_le ?_
+        have hq : (71 : ℝ) ≤ √(5041 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_5329_le ?_
+        have hq : (73 : ℝ) ≤ √(5329 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_6241_le ?_
+        have hq : (79 : ℝ) ≤ √(6241 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_6561_le ?_
+        have hq : (81 : ℝ) ≤ √(6561 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_6859_le ?_
+        have hq : (82.819079 : ℝ) ≤ √(6859 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_6889_le ?_
+        have hq : (83 : ℝ) ≤ √(6889 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_7921_le ?_
+        have hq : (89 : ℝ) ≤ √(7921 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_8192_le ?_
+        have hq : (90.509667 : ℝ) ≤ √(8192 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+      · refine lt_of_le_of_lt S_9409_le ?_
+        have hq : (97 : ℝ) ≤ √(9409 : ℝ) :=
+          (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+        linarith
+    · rcases Nat.lt_or_ge n 2 with hlt | hge
+      · have hn1 : n = 1 := by omega
+        subst hn1
+        have hS1 : Chebyshev.psi ((1:ℕ):ℝ) - Chebyshev.theta ((1:ℕ):ℝ) = 0 := S_one
+        have hq : (0:ℝ) < √((1:ℕ):ℝ) := by push_cast; rw [Real.sqrt_one]; norm_num
+        push_cast at hS1 hq ⊢
+        linarith [hS1, hq]
+      · have hstep : Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)
+            = Chebyshev.psi ((n - 1 : ℕ) : ℝ) - Chebyshev.theta ((n - 1 : ℕ) : ℝ) := by
+          rw [S_succ (n := n) (by omega)]
+          by_cases hpk : n.Prime
+          · rw [if_pos hpk, add_zero]
+          · have hlam : (ArithmeticFunction.vonMangoldt n : ℝ) = 0 := by
+              rw [ArithmeticFunction.vonMangoldt_eq_zero_iff]
+              rintro ⟨p, kk, hpp, hk0, heq⟩
+              have hk2 : 2 ≤ kk := by
+                rcases Nat.lt_or_ge kk 2 with h2 | h2
+                · interval_cases kk
+                  exact absurd (show Nat.Prime n from by rw [← heq]; simpa using Nat.prime_iff.mpr hpp) hpk
+                · exact h2
+              have hmem := pp_mem (Nat.prime_iff.mpr hpp) hk2 (by rw [heq]; exact hn)
+              exact hL (by rw [← heq]; exact hmem)
+            rw [if_neg hpk, hlam, add_zero]
+        rw [hstep]
+        have hprev := ih (n - 1) (by omega) (by omega) (by omega)
+        refine lt_of_lt_of_le hprev ?_
+        apply mul_le_mul_of_nonneg_left _ (by norm_num : (0:ℝ) ≤ 1.4262)
+        apply Real.sqrt_le_sqrt
+        push_cast
+        exact_mod_cast Nat.sub_le n 1
+
+/-- The scalar inequality of the middle range. -/
+private theorem stage2 {y : ℝ} (hy : 10000 ≤ y) :
+    1.0986122888 * (√y + y ^ ((1:ℝ)/3) + y ^ ((1:ℝ)/5)) < 1.4262 * √y := by
+  have hy0 : 0 < y := by linarith
+  have hy1 : (0:ℝ) < √y := Real.sqrt_pos.mpr hy0
+  have hpow6 : ((4.6415 : ℝ) ^ (6:ℕ)) ^ ((1:ℝ)/6) = 4.6415 := by
+    rw [← Real.rpow_natCast (4.6415) 6, ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 4.6415)]
+    norm_num
+  have hpow10 : ((15.8488 : ℝ) ^ (10:ℕ)) ^ ((1:ℝ)/10) = 15.8488 := by
+    rw [← Real.rpow_natCast (15.8488) 10, ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 15.8488)]
+    norm_num
+  have hpowy : ((y ^ (3:ℕ)) ^ ((1:ℝ)/10)) = y ^ ((3:ℝ)/10) := by
+    rw [← Real.rpow_natCast y 3, ← Real.rpow_mul (le_of_lt hy0)]
+    norm_num
+  have h6 : (4.6415 : ℝ) ≤ y ^ ((1:ℝ)/6) := by
+    have hbase : (4.6415 : ℝ) ^ (6:ℕ) ≤ y := by
+      have h2 : (4.6415 : ℝ) ^ (6:ℕ) ≤ ((10000:ℕ):ℝ) := by norm_num
+      have h3 : ((10000:ℕ):ℝ) ≤ y := by exact_mod_cast hy
+      exact le_trans h2 h3
+    have h4 := Real.rpow_le_rpow (by positivity : (0:ℝ) ≤ (4.6415:ℝ)^(6:ℕ)) hbase
+      (by norm_num : (0:ℝ) ≤ (1:ℝ)/6)
+    rw [hpow6] at h4
+    exact h4
+  have h10 : (15.8488 : ℝ) ≤ y ^ ((3:ℝ)/10) := by
+    have hbase : (15.8488 : ℝ) ^ (10:ℕ) ≤ y ^ (3:ℕ) := by
+      have h2 : (15.8488 : ℝ) ^ (10:ℕ) ≤ ((10000:ℕ):ℝ) ^ (3:ℕ) := by norm_num
+      have h3 : ((10000:ℕ):ℝ) ^ (3:ℕ) ≤ y ^ (3:ℕ) := by
+        apply pow_le_pow_left₀ (by norm_num)
+        exact_mod_cast hy
+      exact le_trans h2 h3
+    have h4 := Real.rpow_le_rpow (by positivity : (0:ℝ) ≤ (15.8488:ℝ)^(10:ℕ)) hbase
+      (by norm_num : (0:ℝ) ≤ (1:ℝ)/10)
+    rw [hpow10, hpowy] at h4
+    exact h4
+  have e3 : y ^ ((1:ℝ)/3) = √y / y ^ ((1:ℝ)/6) := by
+    rw [Real.sqrt_eq_rpow, eq_div_iff (by positivity), ← Real.rpow_add hy0]
+    norm_num
+  have e5 : y ^ ((1:ℝ)/5) = √y / y ^ ((3:ℝ)/10) := by
+    rw [Real.sqrt_eq_rpow, eq_div_iff (by positivity), ← Real.rpow_add hy0]
+    norm_num
+  have hb3 : √y / y ^ ((1:ℝ)/6) ≤ √y / 4.6415 :=
+    div_le_div_of_nonneg_left (le_of_lt hy1) (by norm_num) h6
+  have hb5 : √y / y ^ ((3:ℝ)/10) ≤ √y / 15.8488 :=
+    div_le_div_of_nonneg_left (le_of_lt hy1) (by norm_num) h10
+  have step : 1.0986122888 * (√y + y ^ ((1:ℝ)/3) + y ^ ((1:ℝ)/5))
+      ≤ 1.0986122888 * (√y + √y / 4.6415 + √y / 15.8488) := by
+    rw [e3, e5]
+    nlinarith [hb3, hb5, hy1]
+  have hfac : (1.0986122888 : ℝ) * (1 + 10000/46415 + 10000/158488) < 1.4262 := by norm_num
+  have hkey := mul_lt_mul_of_pos_right hfac hy1
+  have ecomp : (1.0986122888 : ℝ) * (√y + √y / 4.6415 + √y / 15.8488)
+      = 1.0986122888 * (1 + 10000/46415 + 10000/158488) * √y := by
+    field_simp
+    ring
+  linarith [step, hkey, ecomp]
+
+end RS62Aux
 /-- LEAF: Rosser-Schoenfeld 1962 Theorem 13, display (3.36) p. 71, cited by EP2022 p. 44 as
 [11] Theorem 13: `ψ(x) - θ(x) < 1.42620 x^{1/2}` for `0 < x`. A classical cited input,
 checked on the rendered page. EASY to state, its proof in the source is a tabulation for
 `x < 50653` and an analytic argument above. -/
 theorem rs62_thm13 (x : ℝ) (hx : 0 < x) :
     Chebyshev.psi x - Chebyshev.theta x < 1.4262 * √x := by
-  sorry
+  rcases lt_or_ge x 2 with h2 | h2
+  · rw [Chebyshev.psi_eq_zero_of_lt_two h2, Chebyshev.theta_eq_zero_of_lt_two h2]
+    have hq : 0 < √x := Real.sqrt_pos.mpr hx
+    linarith
+  rcases lt_or_ge x 10000 with h4 | h4
+  · rw [Chebyshev.psi_eq_psi_coe_floor, Chebyshev.theta_eq_theta_coe_floor]
+    have hx0 : 0 ≤ x := le_of_lt hx
+    have hfl : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx0
+    have h1 : 1 ≤ ⌊x⌋₊ := Nat.le_floor (by exact_mod_cast (by linarith : (1:ℝ) ≤ x))
+    have h2' : ⌊x⌋₊ ≤ 10000 := by
+      have hlt : (⌊x⌋₊ : ℝ) < 10000 := lt_of_le_of_lt hfl h4
+      exact_mod_cast hlt.le
+    exact lt_of_lt_of_le (RS62Aux.S_lt_sqrt ⌊x⌋₊ h1 h2')
+      (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hfl) (by norm_num))
+  rcases lt_or_ge x (10 ^ 8) with h8 | h8
+  · have hx0 : 0 ≤ x := le_of_lt hx
+    have hCP := Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x
+    have e2 : x ^ ((2:ℝ)⁻¹) = √x := by rw [Real.sqrt_eq_rpow]; norm_num
+    have e3 : x ^ ((3:ℝ)⁻¹) = x ^ ((1:ℝ)/3) := by norm_num
+    have e5 : x ^ ((5:ℝ)⁻¹) = x ^ ((1:ℝ)/5) := by norm_num
+    rw [e2, e3, e5] at hCP
+    have hsq : √x < 10001 := by
+      have hlt : √x < 10000 := by
+        rw [Real.sqrt_lt' (by norm_num)]
+        linarith
+      linarith
+    have hs1 : Chebyshev.psi (√x) ≤ Real.log 3 * √x :=
+      LeanLab.Common.PsiTheta.psi_le_log3_mul (by positivity) (by linarith)
+    have hc3 : x ^ ((1:ℝ)/3) < 10001 := by
+      have hcube : (x ^ ((1:ℝ)/3)) ^ 3 = x := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hx0]; norm_num
+      have hpos : (0:ℝ) ≤ x ^ ((1:ℝ)/3) := Real.rpow_nonneg hx0 _
+      have h465 : x ^ ((1:ℝ)/3) < 465 := by
+        by_contra hge
+        have hge' : (465:ℝ) ≤ x ^ ((1:ℝ)/3) := by linarith
+        have h1 : (465:ℝ) ^ 3 ≤ (x ^ ((1:ℝ)/3)) ^ 3 := pow_le_pow_left₀ (by norm_num) hge' 3
+        rw [hcube] at h1
+        norm_num at h1
+        linarith
+      linarith
+    have hc5 : x ^ ((1:ℝ)/5) < 10001 := by
+      have hpow : (x ^ ((1:ℝ)/5)) ^ 5 = x := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hx0]; norm_num
+      have hpos : (0:ℝ) ≤ x ^ ((1:ℝ)/5) := Real.rpow_nonneg hx0 _
+      have h41 : x ^ ((1:ℝ)/5) < 41 := by
+        by_contra hge
+        have hge' : (41:ℝ) ≤ x ^ ((1:ℝ)/5) := by linarith
+        have h1 : (41:ℝ) ^ 5 ≤ (x ^ ((1:ℝ)/5)) ^ 5 := pow_le_pow_left₀ (by norm_num) hge' 5
+        rw [hpow] at h1
+        norm_num at h1
+        linarith
+      linarith
+    have hs3 : Chebyshev.psi (x ^ ((1:ℝ)/3)) ≤ Real.log 3 * x ^ ((1:ℝ)/3) :=
+      LeanLab.Common.PsiTheta.psi_le_log3_mul (Real.rpow_nonneg hx0 _) (by linarith)
+    have hs5 : Chebyshev.psi (x ^ ((1:ℝ)/5)) ≤ Real.log 3 * x ^ ((1:ℝ)/5) :=
+      LeanLab.Common.PsiTheta.psi_le_log3_mul (Real.rpow_nonneg hx0 _) (by linarith)
+    have hkey := RS62Aux.stage2 (y := x) (by linarith)
+    have hlog3 := Real.log_three_lt_d9
+    have hspos : 0 < √x := Real.sqrt_pos.mpr hx
+    have hp3 : 0 < x ^ ((1:ℝ)/3) := Real.rpow_pos_of_pos (by linarith) _
+    have hp5 : 0 < x ^ ((1:ℝ)/5) := Real.rpow_pos_of_pos (by linarith) _
+    nlinarith [hCP, hs1, hs3, hs5, hkey, hlog3, hspos, hp3, hp5]
+  · have h125 := LeanLab.Common.PsiTheta.psi_sub_theta_lt_125 h8
+    have hq : 0 < √x := Real.sqrt_pos.mpr hx
+    linarith
+
 
 /-- PROVED: `θ(x; q, a)` is the prime part of the sum defining `ψ(x; q, a)`. -/
 theorem thetaAP_eq (q a : ℕ) (x : ℝ) : thetaAP q a x =
