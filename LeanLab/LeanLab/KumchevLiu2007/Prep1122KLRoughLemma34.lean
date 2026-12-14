@@ -44,7 +44,7 @@ theorem lemma34_unit (A : ℝ) (hA : 0 < A) :
               (fun k : ℕ => t < (k : ℝ) ^ 2 ∧ (k : ℝ) ^ 2 ≤ t + y),
             roughWeight z k * fourier ((k ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
           C * y ^ 2 / Real.log x ^ A := by
-  sorry
+  exact LeanLab.KumchevLiu2007.BlockSplit628.upper_half_lemma34_unit_corrected A hA
 
 /-- PROVED. The window edge of P0088 page 15, the step from A2.3 of page 7 to the
 square root window I2 of page 2 display 5 that Gallagher's lemma on page 8 uses.

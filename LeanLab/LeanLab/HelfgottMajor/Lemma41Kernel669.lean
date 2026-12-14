@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.Lemma41Leaf123
+import LeanLab.HelfgottMajor.Gaussian123Base
 
 /-!
 The four unchanged integral definitions for the Lemma 4.1 route.
