@@ -34,6 +34,11 @@ SEVENTH PROVIDER, lrefresh 20261214T1800Z: Alibaba DashScope Model Studio, Singa
 quota is about 1M tokens per model for 90 days and a model WITHOUT free quota bills Steve's PayPal, so models come ONLY from NIM_DS_MODELS, the
 free quota models Steve set to Stop-on-Exhaust Free Only; an empty list logs SKIP. NIM_DS_CALLS 2 per shard, the start model rotates by file hash
 so tokens spread over the list, and a quota or free tier error drops that model for the run. DashScope items go to sweepds/.
+EIGHTH PROVIDER, lrefresh 20261214T2330Z: Volcengine Ark, Beijing, OpenAI compatible /api/v3, secret VOLCENGINE_API_KEY. Ark gives free
+tokens per model on Doubao and DeepSeek models, but a call past the free tokens bills the account unless that model's free only limit
+is on, so models come ONLY from NIM_VK_MODELS, repo variable VOLC_FREE_MODELS, and there is never a default; an empty list logs SKIP.
+NIM_VK_CALLS 2 per shard, start model rotated by file hash, and a quota, overdue or limit error drops that model for the run.
+Volcengine items go to sweepvk/.
 NIM_MAX_TOKENS and NIM_CTX_CHARS, lrefresh 20261214T1800Z: a self hosted vLLM server rejects max_tokens over its context, so the Kaggle and
 Modal lanes set them; the defaults keep the old 32768 and 40000.
 Declarations an earlier nim-sweep run already closed are skipped too, so a closed site is not sent again before the gate judges it."""
@@ -49,7 +54,7 @@ CTX_CHARS = int(os.environ.get("NIM_CTX_CHARS", "40000"))  # about 12k tokens of
 MAX_TOK = int(os.environ.get("NIM_MAX_TOKENS", "32768"))
 BAD = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|exact\?|apply\?|\bset_option\b")
 STATS = {"requests": 0, "http429": 0, "http_other": 0, "empty": 0, "tried": 0, "compiled": 0, "closed_sites": 0, "closed_decls": 0}
-PROVS = ("nvidia", "cloudflare", "opencode", "cohere", "poe", "requesty", "dashscope")
+PROVS = ("nvidia", "cloudflare", "opencode", "cohere", "poe", "requesty", "dashscope", "volcengine")
 PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0, "points": 0, "tokens": 0} for k in PROVS}
 CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "1125")); CF_LAST = [0.0]
 # CF BUDGET PER RUN, lrefresh 20261211T1900Z: test run 48845066570 spent 681 neurons on ONE call against 562 a shard, so 16 shards a day
@@ -67,13 +72,18 @@ RQ_CALLS = int(os.environ.get("NIM_RQ_CALLS", "10"))
 DS_API = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
 DS_MODELS = [m.strip() for m in os.environ.get("NIM_DS_MODELS", "").split(",") if m.strip()]  # free quota models only, never a default
 DS_CALLS = int(os.environ.get("NIM_DS_CALLS", "2")); DS_DEAD = set()
-OAI = {"requesty": (RQ_API, "REQUESTY_API_KEY"), "dashscope": (DS_API, "DASHSCOPE_API_KEY")}
+VK_API = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+VK_MODELS = [m.strip() for m in os.environ.get("NIM_VK_MODELS", "").split(",") if m.strip()]  # free token models only, never a default
+VK_CALLS = int(os.environ.get("NIM_VK_CALLS", "2")); VK_DEAD = set()
+OAI = {"requesty": (RQ_API, "REQUESTY_API_KEY"), "dashscope": (DS_API, "DASHSCOPE_API_KEY"), "volcengine": (VK_API, "VOLCENGINE_API_KEY")}
+FREE_ONLY = {"dashscope": (DS_MODELS, DS_DEAD, "NIM_DS_MODELS"), "volcengine": (VK_MODELS, VK_DEAD, "NIM_VK_MODELS")}  # allowlist providers
+CAPS = {"requesty": RQ_CALLS, "dashscope": DS_CALLS, "volcengine": VK_CALLS}
 SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
 def live():
     """providers with a key and budget left; a missing key gives one SKIP line per provider"""
     out = []
     for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",)), ("poe", ("POE_API_KEY",)),
-                      ("requesty", ("REQUESTY_API_KEY",)), ("dashscope", ("DASHSCOPE_API_KEY",))):
+                      ("requesty", ("REQUESTY_API_KEY",)), ("dashscope", ("DASHSCOPE_API_KEY",)), ("volcengine", ("VOLCENGINE_API_KEY",))):
         miss = [e for e in env if not os.environ.get(e)]
         if miss:
             if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
@@ -83,11 +93,12 @@ def live():
         if k == "cohere" and PS[k]["requests"] >= CO_CALLS: continue
         if k == "poe" and POE_LAST[0] is not None and POE_LAST[0] < min(POE_COST.values()): continue
         if k == "requesty" and PS[k]["requests"] >= RQ_CALLS: continue
-        if k == "dashscope":
-            if not [m for m in DS_MODELS if m not in DS_DEAD]:
-                if "dashscope-models" not in SKIPPED: SKIPPED.add("dashscope-models"); summary_line("NIM PROVIDER SKIP dashscope: NIM_DS_MODELS lists no free quota model left")
+        if k in FREE_ONLY:
+            ml, dead, var = FREE_ONLY[k]
+            if not [m for m in ml if m not in dead]:
+                if k + "-models" not in SKIPPED: SKIPPED.add(k + "-models"); summary_line(f"NIM PROVIDER SKIP {k}: {var} lists no free quota model left")
                 continue
-            if PS[k]["requests"] >= DS_CALLS: continue
+            if PS[k]["requests"] >= CAPS[k]: continue
         out.append(k)
     return out
 SKIPPED = set()
@@ -224,11 +235,11 @@ def ask_poe(model, prompt):
     if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}", pick
     return txt, None, pick
 def ask_oai(prov, model, prompt):
-    """one OpenAI shaped request to requesty or dashscope, not streamed; text content only, reasoning_content dropped; a call cap per shard.
+    """one OpenAI shaped request to requesty, dashscope or volcengine, not streamed; text content only, reasoning_content dropped; a call cap per shard.
     A dashscope quota or free tier refusal drops that model for the run, so a paid model is never tried in its place."""
     url, env = OAI[prov]; key = os.environ.get(env, "")
     if not key: return "", f"no {env}"
-    cap = RQ_CALLS if prov == "requesty" else DS_CALLS
+    cap = CAPS[prov]
     body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 8000}
     for tries in range(2):
         if PS[prov]["requests"] >= cap: return "", f"{prov} call cap {cap} reached"
@@ -246,6 +257,7 @@ def ask_oai(prov, model, prompt):
             m = e.read().decode("utf-8", "replace")[:200].replace(key, "KEY")
             if e.code == 429 and "quota" not in m.lower(): STATS["http429"] += 1; PS[prov]["http429"] += 1; time.sleep(60); continue
             if prov == "dashscope" and re.search(r"quota|free ?tier|FreeTierOnly|Arrearage|exhaust", m, re.I): DS_DEAD.add(model)
+            if prov == "volcengine" and (e.code in (401, 402, 403, 404) or re.search(r"quota|free|Overdue|Arrearage|exhaust|SetLimitExceeded|InsufficientBalance|ModelNotOpen|NotActivated", m, re.I)): VK_DEAD.add(model)
             STATS["http_other"] += 1; return "", f"HTTP {e.code} {m}"
         except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(key, "KEY")
     return "", "429 twice"
@@ -320,8 +332,10 @@ def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
     """nvidia gets the top rung, then the next rung once; cloudflare, opencode and cohere get one request, then one more with the Lean error"""
     col, kind, d = site; lo, hi = SW.dec_range(ds, d, len(lines)); prev = None
     _ds = [m for m in DS_MODELS if m not in DS_DEAD]; _o = nim_shard(path, len(_ds)) if _ds else 0
+    _vk = [m for m in VK_MODELS if m not in VK_DEAD]; _ov = nim_shard(path, len(_vk)) if _vk else 0
     tries = ([(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [(m, "") for m in POE_MODELS[:2]] if prov == "poe"
              else [(m, "") for m in RQ_MODELS[:2]] if prov == "requesty" else [(m, "") for m in (_ds[_o:] + _ds[:_o])[:2]] if prov == "dashscope"
+             else [(m, "") for m in (_vk[_ov:] + _vk[:_ov])[:2]] if prov == "volcengine"
              else [({"cloudflare": CF_MODEL, "cohere": CO_MODEL}.get(prov, OC_MODEL), "")] * 2)
     PS[prov]["sites"] += 1
     for r, (model, effort) in enumerate(tries):
@@ -329,6 +343,7 @@ def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
         if prov == "cohere" and PS[prov]["requests"] >= CO_CALLS: break
         if prov == "requesty" and PS[prov]["requests"] >= RQ_CALLS: break
         if prov == "dashscope" and (PS[prov]["requests"] >= DS_CALLS or model in DS_DEAD): break
+        if prov == "volcengine" and (PS[prov]["requests"] >= VK_CALLS or model in VK_DEAD): break
         pr = prompt_for(path, lines, lo, hi, i, kind, prev)
         if prov == "poe": txt, err, model = ask_poe(model, pr)
         elif prov in OAI: txt, err = ask_oai(prov, model, pr)
