@@ -44,7 +44,13 @@ theorem leaf_section4Block_mean_value_positive_small
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨η, hη, H⟩ := leaf_section4Block_mean_value h4 B hB
+  refine ⟨η, hη, ?_⟩
+  intro ε hε hεη m n hm hn hsm a b ha hb A hA
+  obtain ⟨C, X, hCX⟩ := H ε hε hεη m n hm hn (Or.inr hsm) a b ha hb A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hlog χ
+  simpa using hCX x hx q hq hlog χ 1 (by simp)
 
 /-- Complex conjugation turns the negative-height Dirichlet polynomial for `χ` into the
 positive-height Dirichlet polynomial for `χ⁻¹` without changing the norm, since the
