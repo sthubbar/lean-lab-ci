@@ -42,6 +42,17 @@ theorem leaf_near_low_below_three_eighths_F6096 (q : ℕ) [NeZero q] (χ : Diric
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo / 16 := by
+  classical
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ 1} := (leaf_moment_window_finite q χ 1).fintype
+  have hparent := leaf_low_mass_lower_half_near_low q χ δ T
+  have hhalf : Sec45.nTwo / 16 ≤ Sec45.nTwo / 8 := by
+    unfold Sec45.nTwo
+    positivity
+  have hzero : (0 : ℝ) ≤ Sec45.nTwo / 16 := by
+    unfold Sec45.nTwo
+    positivity
+  nlinarith
   sorry
 
 /-- LEAF. Upper sub-cell.  The zeros of `L χ` in the strip with `|im ρ| ≤ 1`,
