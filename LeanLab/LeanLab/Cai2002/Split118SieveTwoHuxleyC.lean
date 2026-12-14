@@ -7,11 +7,13 @@ double prime sum one prime at a time.
   the pairs, coprimality dropped.
 * leaf118TwoHB_inner, HARD: the sum in p2, uniformly in p1, against the b integral.
 * leaf118TwoHB_outer, HARD: the weighted sum in p1 against the a integral.
-* leaf118TwoHB_mertens_window, MEDIUM: Mertens' theorem, the sum of 1/p1 on the window is at most 2.
+* leaf118TwoHB_mertens_window, PROVED: Mertens' theorem, the sum of 1/p1 on the window is at most 2,
+  from AlmostPrimes/Decomp1528b.mertens2_block on the block [y, x] with y = N^(1/11)/2, x = N^(1/3.29).
 * leaf118TwoHB_pair_sum_of_split, PROVED from them: the exact statement of leaf118TwoHB_pair_sum.
 No new definition. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Cai2002.Split118SieveTwoHuxleyB
+import LeanLab.AlmostPrimes.Decomp1528b
 
 open Finset Real
 noncomputable section
@@ -45,14 +47,64 @@ theorem leaf118TwoHB_outer (δ : ℝ) (hδ : 0 < δ) :
       (∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) + δ := by
   sorry
 
-/-- LEAF: Cai 2002 page 604, Mertens' theorem on the window of p1: the sum of 1/p1 over primes
-p1 in [N^(1/11), N^(1/3.29)) tends to log (11 / 3.29); here only a bound 1 is used, for large N.
-Class MEDIUM: Mertens' second theorem, which the lab carries in other folders. -/
+/-- Cai 2002 page 604, Mertens' theorem on the window of p1: the sum of 1/p1 over primes
+p1 in [N^(1/11), N^(1/3.29)) tends to log (11 / 3.29); here only a bound 2 is used, for large N.
+PROVED from Decomp1528b.mertens2_block: the window [N^(1/11), N^(1/3.29)) sits inside the block
+(Ioc floor y, floor x] with y = N^(1/11)/2 and x = N^(1/3.29), log x / log y at most 4, and
+log (log x) - log (log y) at most 2 log 2, so the sum is at most log (log x / log y) + 4 / log y
+at most 2 log 2 + 4 / 7 below 2. -/
 theorem leaf118TwoHB_mertens_window :
     ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
       ∑ p1 ∈ (range (N + 1)).filter (fun p1 : ℕ => p1.Prime ∧ z1 N ≤ (p1 : ℝ) ∧ (p1 : ℝ) < z2 N),
         1 / (p1 : ℝ) ≤ 2 := by
-  sorry
+  refine ⟨⌈Real.exp 100⌉₊, fun N hN => ?_⟩
+  have hNe : Real.exp 100 ≤ N := le_trans (Nat.le_ceil _) (by exact_mod_cast hN)
+  have hN0 : (0 : ℝ) < N := lt_of_lt_of_le (Real.exp_pos _) hNe
+  have hL : 100 ≤ Real.log N := by
+    rw [← Real.log_exp 100]; exact Real.log_le_log (Real.exp_pos _) hNe
+  have hl2 := Real.log_two_lt_d9
+  have hl2' := Real.log_two_gt_d9
+  set y : ℝ := (N : ℝ) ^ (1 / 11 : ℝ) / 2 with hy
+  set x : ℝ := (N : ℝ) ^ (1 / 3.29 : ℝ) with hx
+  have hlogy : Real.log y = Real.log N / 11 - Real.log 2 := by
+    rw [hy, Real.log_div (by positivity) (by norm_num), Real.log_rpow hN0]; ring
+  have hlogx : Real.log x = (100 / 329) * Real.log N := by
+    rw [hx, Real.log_rpow hN0]; norm_num
+  have hly7 : 7 ≤ Real.log y := by rw [hlogy]; linarith
+  have hy2 : 2 ≤ y := by
+    have : Real.log 2 ≤ Real.log y := by linarith
+    have hypos : 0 < y := by positivity
+    exact (Real.log_le_log_iff (by norm_num) hypos).mp this
+  have hyx : y ≤ x := by
+    have : Real.log y ≤ Real.log x := by rw [hlogy, hlogx]; linarith
+    exact (Real.log_le_log_iff (by positivity) (by positivity)).mp this
+  have hblock := LeanLab.AlmostPrimes.Decomp1528b.mertens2_block hy2 hyx
+  have hsub : (range (N + 1)).filter (fun p1 : ℕ => p1.Prime ∧ z1 N ≤ (p1 : ℝ) ∧ (p1 : ℝ) < z2 N) ⊆
+      (Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime := by
+    intro p hp
+    obtain ⟨_, hpr, hz1, hz2⟩ := Finset.mem_filter.mp hp
+    refine Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨?_, ?_⟩, hpr⟩
+    · have hyp : y < p := by
+        have : (N : ℝ) ^ (1 / 11 : ℝ) ≤ p := hz1
+        have hpos : 0 < (N : ℝ) ^ (1 / 11 : ℝ) := by positivity
+        rw [hy]; linarith
+      exact (Nat.floor_lt (by linarith)).mpr hyp
+    · exact Nat.le_floor (le_of_lt hz2)
+  have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub
+    (fun p _ _ => by positivity : ∀ p ∈ (Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime, p ∉ _ → 0 ≤ (1 : ℝ) / p)
+  have hup := le_of_abs_le hblock
+  have hly : 0 < Real.log y := by linarith
+  have hlx : 0 < Real.log x := by linarith [hyx, Real.log_le_log (by linarith) hyx]
+  have hratio : Real.log (Real.log x) - Real.log (Real.log y) ≤ 2 * Real.log 2 := by
+    rw [← Real.log_div hlx.ne' hly.ne']
+    have h4 : Real.log x / Real.log y ≤ 4 := by
+      rw [div_le_iff₀ hly, hlogx, hlogy]; linarith
+    calc Real.log (Real.log x / Real.log y) ≤ Real.log 4 :=
+          Real.log_le_log (by positivity) h4
+      _ = 2 * Real.log 2 := by
+          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
+  have h4y : 4 / Real.log y ≤ 4 / 7 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hly7
+  linarith
 
 /-- A pair p1 < N^(1/3.29) ≤ p2 < (N/p1)^(1/2) with p1 ≤ N has 0 < p1 p2 < N, so
 1 / (p1 p2 log (N / (p1 p2))) ≥ 0. PROVED. -/
@@ -189,5 +241,6 @@ example : (type_of% @leaf118TwoHB_pair_sum) = (type_of% @leaf118TwoHB_pair_sum_o
 end LeanLab.Cai2002
 
 #print axioms LeanLab.Cai2002.huxB_pair_nonneg
+#print axioms LeanLab.Cai2002.leaf118TwoHB_mertens_window
 #print axioms LeanLab.Cai2002.huxB_sum_le_pairs
 #print axioms LeanLab.Cai2002.leaf118TwoHB_pair_sum_of_split
