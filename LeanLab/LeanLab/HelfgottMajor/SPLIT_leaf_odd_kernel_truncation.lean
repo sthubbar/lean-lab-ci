@@ -40,8 +40,7 @@ theorem leaf_odd_sharp_bound_large {q : ℕ} [NeZero q] (χ : DirichletCharacter
     (hχ : χ.IsPrimitive) (h_odd : χ (-1) ≠ 1) (hq : 1200 < q) (n : ℕ) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  exact (by
-    sorry)
+  sorry
 
 /-- LEAF: the same cutoff free odd bound on the finite range `8 <= q <= 1200`, a finite
 computation: by periodicity only `n < q` matters, and for each modulus and each odd primitive
@@ -52,8 +51,7 @@ theorem leaf_odd_sharp_bound_small {q : ℕ} [NeZero q] (χ : DirichletCharacter
     (hχ : χ.IsPrimitive) (h_odd : χ (-1) ≠ 1) (hq8 : 8 ≤ q) (hq : q ≤ 1200) (n : ℕ) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  exact (by
-    sorry)
+  sorry
 
 /-- The optimization over the cutoff: for `q >= 8` and every `H >= 1`, the cutoff free bound is at
 most `sqrt q / pi * sum_{h <= H} 1/h + (2/5) q log q / H`. With `c = (2/5) pi sqrt q log q`, this
