@@ -475,6 +475,202 @@ theorem bjsTau306_succ_ge_xi3_tp306 (c : ℕ → ℝ) (hc : ∀ n, 0 < c n) (ε 
   split_ifs with he
   · exact mul_le_mul_of_nonneg_left ((le_max_right _ _).trans (le_max_right _ _)) ht
   · exact mul_le_mul_of_nonneg_left (le_max_left _ _) ht
+open Set MeasureTheory
+
+/-- h of BJS display 7 is decreasing on [1, ∞), as used in Section 2.2, page 8. -/
+theorem hSieve_antitone1122 : AntitoneOn LeanLab.ChenExplicit.hSieve (Set.Ici 1) := by
+  intro a ha b hb hab
+  simp only [Set.mem_Ici] at ha hb
+  have key : ∀ c : ℝ, 3 < b → exp (-b) ≤ c → 3 * b⁻¹ * exp (-b) ≤ c := by
+    intro c hb3 hc
+    have h3 : 3 * b⁻¹ ≤ 1 := by
+      rw [mul_inv_le_iff₀ (by linarith)]; linarith
+    nlinarith [exp_pos (-b)]
+  unfold LeanLab.ChenExplicit.hSieve
+  split_ifs with h1 h2 h3 h4 h5 h6 h7 h8 <;>
+    first
+    | exact le_rfl
+    | (exfalso; linarith)
+    | exact exp_le_exp.mpr (by linarith)
+    | exact key _ (by linarith) (exp_le_exp.mpr (by linarith))
+    | (apply mul_le_mul (mul_le_mul_of_nonneg_left (inv_anti₀ (by linarith) hab) (by norm_num))
+        (exp_le_exp.mpr (by linarith)) (exp_pos _).le
+       have : 0 < a := by linarith
+       positivity)
+
+/-- Integrability of t ↦ f_m(t - 1) on (σ, ∞), given that f_m is decreasing, from the
+bounds of display 18 with c_1 = 1 and of Lemma 8, both proved in Split306Theorem6. -/
+theorem integrableOn_shift1122 (m : ℕ) (hm : 1 ≤ m) (σ : ℝ) (hσ : 1 ≤ σ)
+    (hdom : ∀ t, σ < t → (Odd m ∧ 1 ≤ t - 1) ∨ (Even m ∧ 2 ≤ t - 1))
+    (hanti : ∀ a b : ℝ, ((Odd m ∧ 1 ≤ a) ∨ (Even m ∧ 2 ≤ a)) → a ≤ b →
+      bjsF306 m b ≤ bjsF306 m a) :
+    MeasureTheory.IntegrableOn (fun t => bjsF306 m (t - 1)) (Set.Ioi σ) := by
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, ∀ t, σ < t →
+      bjsF306 m (t - 1) ≤ K * LeanLab.ChenExplicit.hSieve (t - 1) := by
+    rcases Nat.lt_or_ge m 2 with h1 | h2
+    · have : m = 1 := by omega
+      subst this
+      refine ⟨2 * exp 2 * bjsC306 1 ^ (1 - 1), fun t ht => ?_⟩
+      exact display18_one306 (t - 1) (by rcases hdom t ht with h | h <;> linarith [h.2])
+    · exact ⟨_, fun t ht => leaf306_lemma8 m h2 (t - 1) (hdom t ht)⟩
+  have hmeas : AntitoneOn (fun t => bjsF306 m (t - 1)) (Set.Ioi σ) := by
+    intro a ha b hb hab
+    exact hanti (a - 1) (b - 1) (hdom a ha) (by linarith)
+  refine ((leaf306_hshift_integrable σ hσ).const_mul K).mono'
+    (aemeasurable_restrict_of_antitoneOn measurableSet_Ioi hmeas).aestronglyMeasurable ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
+  rw [Real.norm_eq_abs, abs_of_nonneg (leaf306_fn_nonneg m (t - 1) (hdom t ht))]
+  exact hK t ht
+
+/-- The tail integral of a nonnegative integrable function decreases in the lower limit. -/
+theorem tail_mono1122 (g : ℝ → ℝ) (σ a b : ℝ) (hσa : σ ≤ a) (hab : a ≤ b)
+    (hi : MeasureTheory.IntegrableOn g (Set.Ioi σ)) (h0 : ∀ t, σ < t → 0 ≤ g t) :
+    ∫ t in Set.Ioi b, g t ≤ ∫ t in Set.Ioi a, g t := by
+  refine MeasureTheory.setIntegral_mono_set (hi.mono_set (Set.Ioi_subset_Ioi hσa)) ?_
+    (Filter.Eventually.of_forall (Set.Ioi_subset_Ioi hab))
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
+  exact h0 t (lt_of_le_of_lt hσa ht)
+
+/-- f_n is decreasing in s, n odd and s ≥ 1 or n even and s ≥ 2, as stated in BJS
+Section 2.2, page 8, before display 21. Proved by strong induction on n from displays 15
+to 17. -/
+theorem fn_antitone1122 (n : ℕ) (hn : 1 ≤ n) (a b : ℝ)
+    (ha : (Odd n ∧ 1 ≤ a) ∨ (Even n ∧ 2 ≤ a)) (hab : a ≤ b) :
+    bjsF306 n b ≤ bjsF306 n a := by
+  induction n using Nat.strong_induction_on generalizing a b with
+  | _ n ih =>
+    match n, ih, hn, ha with
+    | 0, _, h, _ => omega
+    | 1, _, _, ha =>
+      have ha1 : 1 ≤ a := by rcases ha with h | h <;> [exact h.2; exact absurd h.1 (by decide)]
+      simp only [bjsF306]
+      split_ifs with h1 h2 h2
+      · rw [div_le_div_iff₀ (by linarith : (0:ℝ) < b) (by linarith : (0:ℝ) < a)]; nlinarith
+      · exfalso; linarith
+      · exact div_nonneg (by linarith) (by linarith)
+      · exact le_rfl
+    | m + 2, ih, _, ha =>
+      have ha1 : 1 ≤ a := by rcases ha with h | h <;> linarith [h.2]
+      have anti' : ∀ x y : ℝ, ((Odd (m + 1) ∧ 1 ≤ x) ∨ (Even (m + 1) ∧ 2 ≤ x)) → x ≤ y →
+          bjsF306 (m + 1) y ≤ bjsF306 (m + 1) x :=
+        fun x y hx hxy => ih (m + 1) (by omega) (by omega) x y hx hxy
+      rcases Nat.even_or_odd (m + 2) with he | ho
+      · -- n even, a ≥ 2, the integrand is f_(m+1) at t - 1 ≥ 1 with m + 1 odd
+        have ha2 : 2 ≤ a := by
+          rcases ha with h' | h'
+          · exact absurd h'.1 (by rw [Nat.not_odd_iff_even]; exact he)
+          · exact h'.2
+        have hodd : Odd (m + 1) := by
+          rcases Nat.even_or_odd (m + 1) with he' | ho'
+          · exact absurd he (by rw [Nat.not_even_iff_odd]; exact he'.add_one)
+          · exact ho'
+        have hno : ¬ Odd (m + 2) := by rw [Nat.not_odd_iff_even]; exact he
+        have hdom : ∀ t : ℝ, a < t → (Odd (m + 1) ∧ 1 ≤ t - 1) ∨ (Even (m + 1) ∧ 2 ≤ t - 1) :=
+          fun t ht => Or.inl ⟨hodd, by linarith⟩
+        have hi := integrableOn_shift1122 (m + 1) (by omega) a ha1 hdom anti'
+        have h0 : ∀ t, a < t → 0 ≤ bjsF306 (m + 1) (t - 1) :=
+          fun t ht => leaf306_fn_nonneg _ _ (hdom t ht)
+        simp only [bjsF306, hno, false_and, ite_false]
+        have hIb := tail_mono1122 _ a a b le_rfl hab hi h0
+        have hIa : 0 ≤ ∫ t in Set.Ioi a, bjsF306 (m + 1) (t - 1) :=
+          MeasureTheory.setIntegral_nonneg measurableSet_Ioi (fun t ht => h0 t ht)
+        calc (∫ t in Set.Ioi b, bjsF306 (m + 1) (t - 1)) / b
+            ≤ (∫ t in Set.Ioi a, bjsF306 (m + 1) (t - 1)) / b :=
+              div_le_div_of_nonneg_right hIb (by linarith)
+          _ ≤ (∫ t in Set.Ioi a, bjsF306 (m + 1) (t - 1)) / a :=
+              div_le_div_of_nonneg_left hIa (by linarith) hab
+      · -- n odd, a ≥ 1, the integrand is f_(m+1) at t - 1 ≥ 2 for t > 3, m + 1 even
+        have hev : Even (m + 1) := by
+          rcases Nat.even_or_odd (m + 1) with he' | ho'
+          · exact he'
+          · exact absurd ho (by rw [Nat.not_odd_iff_even]; exact ho'.add_one)
+        have hdom : ∀ t : ℝ, 3 < t → (Odd (m + 1) ∧ 1 ≤ t - 1) ∨ (Even (m + 1) ∧ 2 ≤ t - 1) :=
+          fun t ht => Or.inr ⟨hev, by linarith⟩
+        have hi := integrableOn_shift1122 (m + 1) (by omega) 3 (by norm_num) hdom anti'
+        have h0 : ∀ t : ℝ, 3 < t → 0 ≤ bjsF306 (m + 1) (t - 1) :=
+          fun t ht => leaf306_fn_nonneg _ _ (hdom t ht)
+        have hnn : ∀ σ, 3 ≤ σ → 0 ≤ ∫ t in Set.Ioi σ, bjsF306 (m + 1) (t - 1) := by
+          intro σ hσ
+          exact MeasureTheory.setIntegral_nonneg measurableSet_Ioi
+            (fun t ht => h0 t (lt_of_le_of_lt hσ ht))
+        simp only [bjsF306, ho, true_and]
+        split_ifs with hb ha3 ha3
+        · exact div_le_div_of_nonneg_left (hnn 3 le_rfl) (by linarith) hab
+        · exfalso; linarith
+        · calc (∫ t in Set.Ioi b, bjsF306 (m + 1) (t - 1)) / b
+              ≤ (∫ t in Set.Ioi 3, bjsF306 (m + 1) (t - 1)) / b :=
+                div_le_div_of_nonneg_right (tail_mono1122 _ 3 3 b le_rfl (by linarith) hi h0)
+                  (by linarith)
+            _ ≤ (∫ t in Set.Ioi 3, bjsF306 (m + 1) (t - 1)) / a :=
+                div_le_div_of_nonneg_left (hnn 3 le_rfl) (by linarith) hab
+        · calc (∫ t in Set.Ioi b, bjsF306 (m + 1) (t - 1)) / b
+              ≤ (∫ t in Set.Ioi a, bjsF306 (m + 1) (t - 1)) / b :=
+                div_le_div_of_nonneg_right
+                  (tail_mono1122 _ 3 a b (by linarith) hab hi h0) (by linarith)
+            _ ≤ (∫ t in Set.Ioi a, bjsF306 (m + 1) (t - 1)) / a :=
+                div_le_div_of_nonneg_left (hnn a (by linarith)) (by linarith) hab
+
+/-- BJS page 11 display 34. An affine bound on the cumulative weights
+gives an integral upper bound against a decreasing nonnegative function. -/
+theorem sum_le_affine_tail816 {ι : Type*} (S : Finset ι) (x w : ι → ℝ) (f : ℝ → ℝ)
+    (s a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : ∀ i ∈ S, s ≤ x i)
+    (hw : ∀ i ∈ S, 0 ≤ w i) (hf : ∀ u : ℝ, s ≤ u → 0 ≤ f u)
+    (hanti : AntitoneOn f (Ici s)) (hI : IntegrableOn f (Ioi s))
+    (hcap : ∀ u : ℝ, s ≤ u → ∑ i ∈ S.filter (fun i => x i ≤ u), w i ≤ a + b * (u - s)) :
+    ∑ i ∈ S, w i * f (x i) ≤ a * f s + b * ∫ u in Ioi s, f u := by
+  classical
+  induction S using Finset.strongInductionOn generalizing s a with
+  | _ S ih =>
+    by_cases hn : S.Nonempty
+    · obtain ⟨j, hj, hmin⟩ := exists_min_image S x hn
+      let t := x j
+      let A := a + b * (t - s) - w j
+      have hst : s ≤ t := hs j hj
+      have hjmem (u : ℝ) (hu : t ≤ u) : j ∈ S.filter (fun i => x i ≤ u) :=
+        mem_filter.mpr ⟨hj, hu⟩
+      have hA : 0 ≤ A := by
+        have hcap' := hcap t hst
+        have hjle := single_le_sum (f := w) (fun i hi => hw i (mem_filter.mp hi).1)
+          (hjmem t le_rfl)
+        dsimp [A]
+        linarith
+      have hrem (u : ℝ) (hu : t ≤ u) :
+          ∑ i ∈ (S.erase j).filter (fun i => x i ≤ u), w i ≤ A + b * (u - t) := by
+        have hcap' := hcap u (hst.trans hu)
+        rw [← sum_erase_add _ _ (hjmem u hu)] at hcap'
+        have hfilter : (S.filter (fun i => x i ≤ u)).erase j =
+            (S.erase j).filter (fun i => x i ≤ u) := by
+          ext i
+          simp only [mem_erase, mem_filter]
+          tauto
+        rw [hfilter] at hcap'
+        dsimp [A]
+        linarith
+      have hIt : IntegrableOn f (Ioi t) := hI.mono_set (Ioi_subset_Ioi hst)
+      have hI' := ih (S.erase j) (erase_ssubset hj) t A hA
+        (fun i hi => hmin i (mem_of_mem_erase hi))
+        (fun i hi => hw i (mem_of_mem_erase hi))
+        (fun u hu => hf u (hst.trans hu))
+        (hanti.mono (Ici_subset_Ici.mpr hst)) hIt hrem
+      have hrect : (t - s) * f t ≤ ∫ u in s..t, f u := by
+        have hint : IntervalIntegrable f volume s t :=
+          (intervalIntegrable_iff_integrableOn_Ioc_of_le hst).mpr (hI.mono_set Ioc_subset_Ioi_self)
+        have h := intervalIntegral.integral_mono_on hst
+          (intervalIntegrable_const (c := f t)) hint
+          (fun u hu => hanti hu.1 hst hu.2)
+        simpa only [intervalIntegral.integral_const, smul_eq_mul] using h
+      have hsplit := intervalIntegral.integral_interval_add_Ioi hI hIt
+      have hfs := mul_le_mul_of_nonneg_left (hanti (Set.mem_Ici.mpr (le_refl s)) (show t ∈ Ici s from hst) hst) ha
+      have hr := mul_le_mul_of_nonneg_left hrect hb
+      rw [← sum_erase_add _ _ hj]
+      dsimp [A, t] at *
+      have hsplit' := congrArg (fun c : ℝ => b * c) hsplit
+      linarith only [hI', hfs, hr, hsplit']
+    · simp only [Finset.not_nonempty_iff_eq_empty] at hn
+      rw [hn, sum_empty]
+      refine add_nonneg (mul_nonneg ha (hf s le_rfl)) (mul_nonneg hb ?_)
+      exact setIntegral_nonneg measurableSet_Ioi fun u hu => hf u hu.le
+
 /-- LEAF: BJS display 34, page 11, for s at least 3: Stieltjes bound of Nathanson Theorem 9.5.
 With display 29 at every upper end w at most z, the sum over primes p below z of
 g(p) V(p) φ(s_p), s_p = log (D / p) / log p, φ = f_(n-1) + B h, is at most
@@ -498,7 +694,281 @@ theorem leaf306_stieltjes_large_tp (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime) (z 
             B * LeanLab.ChenExplicit.hSieve (log D / log z - 1)) +
           K / (log D / log z) * ∫ t in Set.Ioi (log D / log z),
             (bjsF306 (n - 1) (t - 1) + B * LeanLab.ChenExplicit.hSieve (t - 1))) := by
-  sorry
+  classical
+  let s := log D / log z
+  let S := LeanLab.ChenExplicit.primesBelowIn P z
+  let V := ∏ p ∈ S, (1 - g p)
+  let x := fun p : ℕ => log D / log (p : ℝ)
+  let w := fun p : ℕ => g p * ∏ q ∈ S.filter (fun q => q < p), (1 - g q)
+  let f := fun t : ℝ => bjsF306 (n - 1) (t - 1) + B * LeanLab.ChenExplicit.hSieve (t - 1)
+  have hSz {p : ℕ} (hp : p ∈ S) : (p : ℝ) < z ∧ p ∈ P := mem_S_tp306.mp hp
+  have hp1 {p : ℕ} (hp : p ∈ S) : (1 : ℝ) < p := by
+    exact_mod_cast (hP p (hSz hp).2).one_lt
+  have hLz : 0 < log z := log_pos (by linarith)
+  have hs0 : 0 < s := by linarith
+  have hlogD : 0 < log D := by
+    change 3 ≤ log D / log z at hs
+    have := (le_div_iff₀ hLz).mp hs
+    linarith
+  have hV : 0 < V := prod_pos fun p hp => by linarith [(hgp p (hSz hp).2).2]
+  have hbase (p : ℕ) (hp : p ∈ S) : s < x p := by
+    exact div_lt_div_of_pos_left hlogD (log_pos (hp1 hp))
+      (log_lt_log (by linarith [hp1 hp]) (hSz hp).1)
+  have hw (p : ℕ) (hp : p ∈ S) : 0 ≤ w p := by
+    apply mul_nonneg (hgp p (hSz hp).2).1
+    exact prod_nonneg fun q hq => by linarith [(hgp q (hSz (mem_filter.mp hq).1).2).2]
+  have hpar (t : ℝ) (ht : s ≤ t) :
+      (Odd (n - 1) ∧ 1 ≤ t - 1) ∨ (Even (n - 1) ∧ 2 ≤ t - 1) := by
+    rcases Nat.even_or_odd (n - 1) with he | ho
+    · exact Or.inr ⟨he, by linarith⟩
+    · exact Or.inl ⟨ho, by linarith⟩
+  have hf (t : ℝ) (ht : s ≤ t) : 0 ≤ f t := add_nonneg
+    (leaf306_fn_nonneg _ _ (hpar t ht))
+    (mul_nonneg hB (hSieve_nonneg306 _ (by linarith)))
+  have hanti : AntitoneOn f (Ici s) := by
+    intro a ha b hb hab
+    exact add_le_add (fn_antitone1122 (n - 1) (by omega) (a - 1) (b - 1)
+      (hpar a ha) (sub_le_sub_right hab _))
+      (mul_le_mul_of_nonneg_left (hSieve_antitone1122
+        (show a - 1 ∈ Ici (1 : ℝ) from by change s ≤ a at ha; change 1 ≤ a - 1; linarith)
+        (show b - 1 ∈ Ici (1 : ℝ) from by change s ≤ b at hb; change 1 ≤ b - 1; linarith)
+        (sub_le_sub_right hab _)) hB)
+  have hintF : IntegrableOn (fun t => bjsF306 (n - 1) (t - 1)) (Ioi s) := by
+    exact integrableOn_shift1122 (n - 1) (by omega) s (by linarith)
+      (fun t ht => hpar t ht.le) (fn_antitone1122 (n - 1) (by omega))
+  have hint : IntegrableOn f (Ioi s) :=
+    hintF.add ((leaf306_hshift_integrable s (by linarith)).const_mul B)
+  have hcap (u : ℝ) (hu : s ≤ u) :
+      ∑ p ∈ S.filter (fun p => x p ≤ u), w p ≤ V * (K - 1) + V * (K / s) * (u - s) := by
+    by_cases he : u = s
+    · subst u
+      have hh : S.filter (fun p => x p ≤ s) = ∅ :=
+        filter_eq_empty_iff.mpr fun p hp => not_le.mpr (hbase p hp)
+      rw [hh, sum_empty, sub_self, mul_zero, add_zero]
+      exact mul_nonneg hV.le (by linarith)
+    have hu0 : 0 < u := hs0.trans_le hu
+    let v := exp (log D / u)
+    have hv1 : 1 < v := by
+      change 1 < exp (log D / u)
+      rw [← exp_zero, exp_lt_exp]
+      exact div_pos hlogD hu0
+    have hvz : v < z := by
+      change exp (log D / u) < z
+      conv_rhs => rw [← exp_log (show 0 < z by linarith)]
+      rw [exp_lt_exp, div_lt_iff₀ hu0, mul_comm]
+      exact (div_lt_iff₀ hLz).mp (lt_of_le_of_ne hu (Ne.symm he))
+    have hwf : S.filter (fun p => x p ≤ u) = S.filter (fun p : ℕ => v ≤ (p : ℝ)) := by
+      apply filter_congr
+      intro p hp
+      change log D / log (p : ℝ) ≤ u ↔ exp (log D / u) ≤ (p : ℝ)
+      conv_rhs => rhs; rw [← exp_log (show (0 : ℝ) < p by linarith [hp1 hp])]
+      rw [div_le_iff₀ (log_pos (hp1 hp)), exp_le_exp, div_le_iff₀ hu0, mul_comm u]
+    rw [hwf]
+    change (∑ p ∈ S.filter (fun p : ℕ => v ≤ (p : ℝ)),
+      g p * ∏ q ∈ S.filter (fun q : ℕ => q < p), (1 - g q)) ≤ _
+    rw [telescope_lb306]
+    let W := ∏ p ∈ S.filter (fun p : ℕ => v ≤ (p : ℝ)), (1 - g p)
+    have hW : 0 < W := prod_pos fun p hp => by linarith [(hgp p (hSz (mem_filter.mp hp).1).2).2]
+    have hprod : W * (∏ p ∈ S.filter (fun p : ℕ => (p : ℝ) < v), (1 - g p)) = V := by
+      unfold W V
+      rw [← prod_filter_mul_prod_filter_not S (fun p : ℕ => v ≤ (p : ℝ))]
+      simp only [not_le]
+    have hi := h29 z v hv1 hvz le_rfl
+    rw [prod_inv_distrib] at hi
+    change W⁻¹ ≤ K * (log z / log v) at hi
+    have hr : log z / log v = u / s := by
+      dsimp [v, s]
+      rw [log_exp]
+      field_simp
+    rw [hr] at hi
+    have hA : (∏ p ∈ S.filter (fun p : ℕ => (p : ℝ) < v), (1 - g p)) = V * W⁻¹ := by
+      rw [← hprod]
+      field_simp
+    rw [hA]
+    have hmul := mul_le_mul_of_nonneg_left hi hV.le
+    have hEq : V * (K * (u / s)) - V = V * (K - 1) + V * (K / s) * (u - s) := by
+      field_simp [hs0.ne']
+      ring
+    rw [← hEq]
+    exact sub_le_sub_right hmul V
+  have h := sum_le_affine_tail816 S x w f s (V * (K - 1)) (V * (K / s))
+    (mul_nonneg hV.le (by linarith)) (by positivity) (fun p hp => (hbase p hp).le)
+    hw hf hanti hint hcap
+  have heq (p : ℕ) (hp : p ∈ S) :
+      S.filter (fun q => q < p) = LeanLab.ChenExplicit.primesBelowIn P (p : ℝ) := by
+    ext q
+    rw [mem_filter, mem_S_tp306, mem_S_tp306]
+    constructor
+    · rintro ⟨⟨_, hqP⟩, hqp⟩
+      exact ⟨by exact_mod_cast hqp, hqP⟩
+    · rintro ⟨hqp, hqP⟩
+      exact ⟨⟨hqp.trans (hSz hp).1, hqP⟩, by exact_mod_cast hqp⟩
+  calc
+    _ = ∑ p ∈ S, w p * f (x p) := by
+      apply sum_congr rfl
+      intro p hp
+      dsimp only [w, f, x]
+      rw [heq p hp, log_div hD0.ne' (by linarith [hp1 hp] : (p : ℝ) ≠ 0),
+        sub_div, div_self (log_pos (hp1 hp)).ne']
+    _ ≤ _ := h
+    _ = _ := by
+      change V * (K - 1) * f s + V * (K / s) * (∫ t in Ioi s, f t) =
+        V * ((K - 1) * f s + K / s * (∫ t in Ioi s, f t))
+      ring
+
+
+/-- BJS page 8, display 22. On the interval from two to three the ratio
+of the shifted h to h is exactly the exponential of s minus two. -/
+theorem bjs_h_shift_exact_small816 (s : ℝ) (hs : 2 ≤ s) (hs3 : s ≤ 3) :
+    LeanLab.ChenExplicit.hSieve (s - 1) = exp (s - 2) * LeanLab.ChenExplicit.hSieve s := by
+  have hl : s - 1 ≤ 2 := by linarith
+  unfold LeanLab.ChenExplicit.hSieve
+  rw [ite_eq_left hl]
+  rcases eq_or_lt_of_le hs with rfl | hs'
+  · norm_num
+  · rw [ite_eq_right (not_le.mpr hs'), ite_eq_left hs3, ← exp_add]
+    congr 1
+    ring
+
+/-- Display 34 with the ratio hypothesis weakened from `3 ≤` to `2 ≤ log D / log z`: the Abel
+step of `leaf306_stieltjes_large_tp` never uses the stronger bound, only `log D > 0`. Needed
+for the even case of `leaf306_stieltjes_small_tp`, where `s` lies in `[2, 3)`. -/
+theorem leaf306_stieltjes_mid_tp (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime) (z : ℝ) (hz : 2 ≤ z)
+    (g : ArithmeticFunction ℝ) (hgp : ∀ p ∈ P, 0 ≤ g p ∧ g p < 1) (K : ℝ) (hK1 : 1 < K)
+    (h29 : ∀ w u : ℝ, 1 < u → u < w → w ≤ z →
+      ∏ p ∈ (LeanLab.ChenExplicit.primesBelowIn P w).filter (fun p : ℕ => u ≤ (p : ℝ)),
+        (1 - g p)⁻¹ ≤ K * (log w / log u))
+    (n : ℕ) (hn : 2 ≤ n) (hnodd : Odd (n - 1)) (B : ℝ) (hB : 0 ≤ B) (D : ℝ) (hD0 : 0 < D)
+    (hs : 2 ≤ log D / log z) :
+    ∑ p ∈ LeanLab.ChenExplicit.primesBelowIn P z,
+      g p * (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P (p : ℝ), (1 - g q)) *
+        (bjsF306 (n - 1) (log (D / (p : ℝ)) / log (p : ℝ)) +
+          B * LeanLab.ChenExplicit.hSieve (log (D / (p : ℝ)) / log (p : ℝ))) ≤
+      (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P z, (1 - g q)) *
+        ((K - 1) * (bjsF306 (n - 1) (log D / log z - 1) +
+            B * LeanLab.ChenExplicit.hSieve (log D / log z - 1)) +
+          K / (log D / log z) * ∫ t in Set.Ioi (log D / log z),
+            (bjsF306 (n - 1) (t - 1) + B * LeanLab.ChenExplicit.hSieve (t - 1))) := by
+  classical
+  let s := log D / log z
+  let S := LeanLab.ChenExplicit.primesBelowIn P z
+  let V := ∏ p ∈ S, (1 - g p)
+  let x := fun p : ℕ => log D / log (p : ℝ)
+  let w := fun p : ℕ => g p * ∏ q ∈ S.filter (fun q => q < p), (1 - g q)
+  let f := fun t : ℝ => bjsF306 (n - 1) (t - 1) + B * LeanLab.ChenExplicit.hSieve (t - 1)
+  have hSz {p : ℕ} (hp : p ∈ S) : (p : ℝ) < z ∧ p ∈ P := mem_S_tp306.mp hp
+  have hp1 {p : ℕ} (hp : p ∈ S) : (1 : ℝ) < p := by
+    exact_mod_cast (hP p (hSz hp).2).one_lt
+  have hLz : 0 < log z := log_pos (by linarith)
+  have hs0 : 0 < s := by linarith
+  have hlogD : 0 < log D := by
+    change 2 ≤ log D / log z at hs
+    have := (le_div_iff₀ hLz).mp hs
+    linarith
+  have hV : 0 < V := prod_pos fun p hp => by linarith [(hgp p (hSz hp).2).2]
+  have hbase (p : ℕ) (hp : p ∈ S) : s < x p := by
+    exact div_lt_div_of_pos_left hlogD (log_pos (hp1 hp))
+      (log_lt_log (by linarith [hp1 hp]) (hSz hp).1)
+  have hw (p : ℕ) (hp : p ∈ S) : 0 ≤ w p := by
+    apply mul_nonneg (hgp p (hSz hp).2).1
+    exact prod_nonneg fun q hq => by linarith [(hgp q (hSz (mem_filter.mp hq).1).2).2]
+  have hpar (t : ℝ) (ht : s ≤ t) :
+      (Odd (n - 1) ∧ 1 ≤ t - 1) ∨ (Even (n - 1) ∧ 2 ≤ t - 1) :=
+    Or.inl ⟨hnodd, by linarith⟩
+  have hf (t : ℝ) (ht : s ≤ t) : 0 ≤ f t := add_nonneg
+    (leaf306_fn_nonneg _ _ (hpar t ht))
+    (mul_nonneg hB (hSieve_nonneg306 _ (by linarith)))
+  have hanti : AntitoneOn f (Ici s) := by
+    intro a ha b hb hab
+    exact add_le_add (fn_antitone1122 (n - 1) (by omega) (a - 1) (b - 1)
+      (hpar a ha) (sub_le_sub_right hab _))
+      (mul_le_mul_of_nonneg_left (hSieve_antitone1122
+        (show a - 1 ∈ Ici (1 : ℝ) from by change s ≤ a at ha; change 1 ≤ a - 1; linarith)
+        (show b - 1 ∈ Ici (1 : ℝ) from by change s ≤ b at hb; change 1 ≤ b - 1; linarith)
+        (sub_le_sub_right hab _)) hB)
+  have hintF : IntegrableOn (fun t => bjsF306 (n - 1) (t - 1)) (Ioi s) := by
+    exact integrableOn_shift1122 (n - 1) (by omega) s (by linarith)
+      (fun t ht => hpar t ht.le) (fn_antitone1122 (n - 1) (by omega))
+  have hint : IntegrableOn f (Ioi s) :=
+    hintF.add ((leaf306_hshift_integrable s (by linarith)).const_mul B)
+  have hcap (u : ℝ) (hu : s ≤ u) :
+      ∑ p ∈ S.filter (fun p => x p ≤ u), w p ≤ V * (K - 1) + V * (K / s) * (u - s) := by
+    by_cases he : u = s
+    · subst u
+      have hh : S.filter (fun p => x p ≤ s) = ∅ :=
+        filter_eq_empty_iff.mpr fun p hp => not_le.mpr (hbase p hp)
+      rw [hh, sum_empty, sub_self, mul_zero, add_zero]
+      exact mul_nonneg hV.le (by linarith)
+    have hu0 : 0 < u := hs0.trans_le hu
+    let v := exp (log D / u)
+    have hv1 : 1 < v := by
+      change 1 < exp (log D / u)
+      rw [← exp_zero, exp_lt_exp]
+      exact div_pos hlogD hu0
+    have hvz : v < z := by
+      change exp (log D / u) < z
+      conv_rhs => rw [← exp_log (show 0 < z by linarith)]
+      rw [exp_lt_exp, div_lt_iff₀ hu0, mul_comm]
+      exact (div_lt_iff₀ hLz).mp (lt_of_le_of_ne hu (Ne.symm he))
+    have hwf : S.filter (fun p => x p ≤ u) = S.filter (fun p : ℕ => v ≤ (p : ℝ)) := by
+      apply filter_congr
+      intro p hp
+      change log D / log (p : ℝ) ≤ u ↔ exp (log D / u) ≤ (p : ℝ)
+      conv_rhs => rhs; rw [← exp_log (show (0 : ℝ) < p by linarith [hp1 hp])]
+      rw [div_le_iff₀ (log_pos (hp1 hp)), exp_le_exp, div_le_iff₀ hu0, mul_comm u]
+    rw [hwf]
+    change (∑ p ∈ S.filter (fun p : ℕ => v ≤ (p : ℝ)),
+      g p * ∏ q ∈ S.filter (fun q : ℕ => q < p), (1 - g q)) ≤ _
+    rw [telescope_lb306]
+    let W := ∏ p ∈ S.filter (fun p : ℕ => v ≤ (p : ℝ)), (1 - g p)
+    have hW : 0 < W := prod_pos fun p hp => by linarith [(hgp p (hSz (mem_filter.mp hp).1).2).2]
+    have hprod : W * (∏ p ∈ S.filter (fun p : ℕ => (p : ℝ) < v), (1 - g p)) = V := by
+      unfold W V
+      rw [← prod_filter_mul_prod_filter_not S (fun p : ℕ => v ≤ (p : ℝ))]
+      simp only [not_le]
+    have hi := h29 z v hv1 hvz le_rfl
+    rw [prod_inv_distrib] at hi
+    change W⁻¹ ≤ K * (log z / log v) at hi
+    have hr : log z / log v = u / s := by
+      dsimp [v, s]
+      rw [log_exp]
+      field_simp
+    rw [hr] at hi
+    have hA : (∏ p ∈ S.filter (fun p : ℕ => (p : ℝ) < v), (1 - g p)) = V * W⁻¹ := by
+      rw [← hprod]
+      field_simp
+    rw [hA]
+    have hmul := mul_le_mul_of_nonneg_left hi hV.le
+    have hEq : V * (K * (u / s)) - V = V * (K - 1) + V * (K / s) * (u - s) := by
+      field_simp [hs0.ne']
+      ring
+    rw [← hEq]
+    exact sub_le_sub_right hmul V
+  have h := sum_le_affine_tail816 S x w f s (V * (K - 1)) (V * (K / s))
+    (mul_nonneg hV.le (by linarith)) (by positivity) (fun p hp => (hbase p hp).le)
+    hw hf hanti hint hcap
+  have heq (p : ℕ) (hp : p ∈ S) :
+      S.filter (fun q => q < p) = LeanLab.ChenExplicit.primesBelowIn P (p : ℝ) := by
+    ext q
+    rw [mem_filter, mem_S_tp306, mem_S_tp306]
+    constructor
+    · rintro ⟨⟨_, hqP⟩, hqp⟩
+      exact ⟨by exact_mod_cast hqp, hqP⟩
+    · rintro ⟨hqp, hqP⟩
+      exact ⟨⟨hqp.trans (hSz hp).1, hqP⟩, by exact_mod_cast hqp⟩
+  calc
+    _ = ∑ p ∈ S, w p * f (x p) := by
+      apply sum_congr rfl
+      intro p hp
+      dsimp only [w, f, x]
+      rw [heq p hp, log_div hD0.ne' (by linarith [hp1 hp] : (p : ℝ) ≠ 0),
+        sub_div, div_self (log_pos (hp1 hp)).ne']
+    _ ≤ _ := h
+    _ = _ := by
+      change V * (K - 1) * f s + V * (K / s) * (∫ t in Ioi s, f t) =
+        V * ((K - 1) * f s + K / s * (∫ t in Ioi s, f t))
+      ring
+
 
 /-- LEAF: BJS displays 35 to 38, pages 11 and 12, the case s at least 3: with 1 < K < 1 + ε,
 display 18 for f_(n-1) and f_n, Lemma 9 for h(s - 1) ≤ γ_3 h(s) with γ_3 = 4e/3, the identity
@@ -682,6 +1152,461 @@ theorem leaf306_stieltjes_large_arith_tp (ε : ℝ) (hε : 0 < ε) (K : ℝ) (hK
         ring
     _ ≤ f1 + ε * Tn * exp 2 * hh1 := hcomb
 
+/-- BJS pages 12 and 13, display 39. The arithmetic comparison for odd n
+and small s uses the display 18 majorant and the constant from display 26. -/
+theorem bjs_stieltjes_odd_arith816 (ε : ℝ) (hε : 0 < ε) (K : ℝ) (hK1 : 1 < K)
+    (hKε : K < 1 + ε) (c : ℕ → ℝ) (hc : ∀ n, 0 < c n)
+    (h18 : ∀ n : ℕ, 1 ≤ n → ∀ s : ℝ, (Odd n ∧ 1 ≤ s) ∨ (Even n ∧ 2 ≤ s) →
+      bjsF306 n s ≤ 2 * exp 2 * c n ^ (n - 1) * LeanLab.ChenExplicit.hSieve s)
+    (n : ℕ) (hn : 2 ≤ n) (hnodd : Odd n) (s : ℝ) (hs : 1 ≤ s) (hs3 : s ≤ 3) :
+    (3 * K / s) * ((K - 1) * (bjsF306 (n - 1) 2 +
+        (ε * bjsTau306 c ε (n - 1) * exp 2) * LeanLab.ChenExplicit.hSieve 2) +
+      K / 3 * ∫ t in Set.Ioi (3 : ℝ), (bjsF306 (n - 1) (t - 1) +
+        (ε * bjsTau306 c ε (n - 1) * exp 2) * LeanLab.ChenExplicit.hSieve (t - 1))) ≤
+    bjsF306 n s + ε * bjsTau306 c ε n * exp 2 * LeanLab.ChenExplicit.hSieve s := by
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 2 := ⟨n - 2, by omega⟩
+  simp only [show m + 2 - 1 = m + 1 by omega]
+  let h := LeanLab.ChenExplicit.hSieve
+  let t := bjsTau306 c ε (m + 1)
+  let U := ε * t * exp 2
+  let p := c (m + 1) ^ m
+  let q := c (m + 2) ^ (m + 1)
+  let ξ := (0.9214 + (5 + 4 * ε) * ε + 6 * (1 + ε) * p / t + 2 * (2 + ε) * q / t)
+  have hT : 0 < t := tau_pos_tp306 c hc ε hε.le m
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hp : 0 ≤ p := pow_nonneg (hc _).le _
+  have hq : 0 ≤ q := pow_nonneg (hc _).le _
+  have hK : 0 < K := by linarith
+  have hK0 : 0 ≤ K - 1 := by linarith
+  have hεK : K - 1 ≤ ε := by linarith
+  have hs0 : 0 < s := by linarith
+  have hh : 0 ≤ h s := hSieve_nonneg306 s hs0.le
+  have hh2 : 0 ≤ h 2 := hSieve_nonneg306 2 (by norm_num)
+  have hpar : Even (m + 1) := by obtain ⟨k, hk⟩ := hnodd; exact ⟨k, by omega⟩
+  have hpF : bjsF306 (m + 1) 2 ≤ 2 * exp 2 * p * h 2 := by
+    simpa [p, h] using h18 (m + 1) (by omega) 2 (Or.inr ⟨hpar, le_rfl⟩)
+  have hqF : bjsF306 (m + 2) s ≤ 2 * exp 2 * q * h s := by
+    simpa [q, h] using h18 (m + 2) (by omega) s (Or.inl ⟨hnodd, hs⟩)
+  have hshift : h 2 ≤ s * h s := by
+    dsimp only [h]
+    unfold LeanLab.ChenExplicit.hSieve
+    rw [ite_eq_left le_rfl]
+    by_cases h2 : s ≤ 2
+    · rw [ite_eq_left h2]
+      exact le_mul_of_one_le_left (exp_pos _).le hs
+    · rw [ite_eq_right h2, ite_eq_left hs3]
+      have he := exp_one_lt_d9
+      have hls : exp (s - 2) ≤ s := by
+        let θ := s - 2
+        have hθ0 : 0 ≤ θ := by dsimp [θ]; linarith
+        have hθ1 : θ ≤ 1 := by dsimp [θ]; linarith
+        have hec : exp θ ≤ (1 - θ) * exp 0 + θ * exp 1 := by
+          have hh := convexOn_exp.2 (by simp : (0 : ℝ) ∈ Set.univ)
+            (by simp : (1 : ℝ) ∈ Set.univ) (by linarith : 0 ≤ 1 - θ) hθ0 (by ring)
+          simpa using hh
+        rw [exp_zero] at hec
+        dsimp [θ] at *
+        nlinarith [mul_nonneg hθ0 (show 0 ≤ 3 - exp 1 by linarith)]
+      calc
+        _ = exp (s - 2) * exp (-s) := by rw [← exp_add]; congr 1; ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right hls (exp_pos _).le
+  have hstart : 3 * K * (K - 1) ≤ 3 * (1 + ε) * ε := by
+    nlinarith [mul_le_mul hKε.le hεK hK0 (by positivity : 0 ≤ 1 + ε)]
+  have hF : (3 * K / s) * (K - 1) * bjsF306 (m + 1) 2 ≤
+      6 * (1 + ε) * ε * exp 2 * p * h s := by
+    calc
+      _ ≤ (3 * K / s) * (K - 1) * (2 * exp 2 * p * h 2) :=
+        mul_le_mul_of_nonneg_left hpF (by positivity)
+      _ ≤ (3 * K / s) * (K - 1) * (2 * exp 2 * p * (s * h s)) := by gcongr
+      _ = (3 * K * (K - 1)) * (2 * exp 2 * p * h s) := by field_simp
+      _ ≤ (3 * (1 + ε) * ε) * (2 * exp 2 * p * h s) :=
+        mul_le_mul_of_nonneg_right hstart (by positivity)
+      _ = _ := by ring
+  have hH : (3 * K / s) * (K - 1) * (U * h 2) ≤ 3 * (1 + ε) * ε * (U * h s) := by
+    calc
+      _ ≤ (3 * K / s) * (K - 1) * (U * (s * h s)) := by gcongr
+      _ = (3 * K * (K - 1)) * (U * h s) := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_right hstart (by positivity)
+  have hKsq : K ^ 2 ≤ (1 + ε) ^ 2 := pow_le_pow_left₀ hK.le hKε.le 2
+  have hrec : (∫ x in Ioi (3 : ℝ), bjsF306 (m + 1) (x - 1)) / s = bjsF306 (m + 2) s := by
+    rw [bjsF306]
+    dsimp only
+    rw [ite_eq_left ⟨hnodd, hs3⟩]
+  have hintF : IntegrableOn (fun x => bjsF306 (m + 1) (x - 1)) (Ioi (3 : ℝ)) := by
+    exact integrableOn_shift1122 (m + 1) (by omega) 3 (by norm_num)
+      (fun x hx => Or.inr ⟨hpar, by linarith [hx]⟩)
+      (fn_antitone1122 (m + 1) (by omega))
+  have hintH := (leaf306_hshift_integrable 3 (by norm_num)).const_mul U
+  have hFI : K ^ 2 / s * (∫ x in Ioi (3 : ℝ), bjsF306 (m + 1) (x - 1)) ≤
+      bjsF306 (m + 2) s + 2 * (2 + ε) * ε * exp 2 * q * h s := by
+    rw [div_mul_eq_mul_div, mul_div_assoc, hrec]
+    have h1 : 0 ≤ K ^ 2 - 1 := by nlinarith
+    have h2 : K ^ 2 - 1 ≤ (2 + ε) * ε := by nlinarith only [hKsq]
+    have h := (mul_le_mul_of_nonneg_left hqF h1).trans
+      (mul_le_mul_of_nonneg_right h2 (show 0 ≤ 2 * exp 2 * q * h s by positivity))
+    linarith only [h]
+  have hHI : K ^ 2 / s * (U * ∫ x in Ioi (3 : ℝ), h (x - 1)) ≤
+      ((1 + ε) ^ 2 * 0.9214) * (U * h s) := by
+    calc
+      _ ≤ K ^ 2 / s * (U * (0.9214 * s * h s)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (leaf306_lemma10_26 s hs hs3) hU) (by positivity)
+      _ = (K ^ 2 * 0.9214) * (U * h s) := by field_simp
+      _ ≤ _ := by gcongr
+  have hτ : t * ξ ≤ bjsTau306 c ε (m + 2) := by
+    simp only [bjsTau306]
+    split_ifs with hE
+    · exact (Nat.not_even_iff_odd.mpr hnodd hE).elim
+    · exact mul_le_mul_of_nonneg_left (le_max_right _ _) hT.le
+  have hκ : 3 * (1 + ε) * ε + (1 + ε) ^ 2 * 0.9214 ≤ 0.9214 + (5 + 4 * ε) * ε := by
+    nlinarith [sq_nonneg ε]
+  have hbudget : (3 * (1 + ε) * ε + (1 + ε) ^ 2 * 0.9214) * (U * h s) ≤
+       (0.9214 + (5 + 4 * ε) * ε) * (U * h s) :=
+    mul_le_mul_of_nonneg_right hκ (by positivity)
+  have hsum : 6 * (1 + ε) * ε * exp 2 * p * h s +
+      2 * (2 + ε) * ε * exp 2 * q * h s + (0.9214 + (5 + 4 * ε) * ε) * (U * h s) =
+        ε * (t * ξ) * exp 2 * h s := by
+    dsimp only [U, ξ]
+    field_simp
+    ring
+  have hlast : ε * (t * ξ) * exp 2 * h s ≤ ε * bjsTau306 c ε (m + 2) * exp 2 * h s := by
+    gcongr
+  change (3 * K / s) * ((K - 1) * (bjsF306 (m + 1) 2 + U * h 2) +
+    K / 3 * ∫ x in Ioi (3 : ℝ), (bjsF306 (m + 1) (x - 1) + U * h (x - 1))) ≤ _
+  rw [integral_add hintF hintH, integral_const_mul]
+  calc
+    _ = ((3 * K / s) * (K - 1) * bjsF306 (m + 1) 2 +
+          (3 * K / s) * (K - 1) * (U * h 2)) +
+        (K ^ 2 / s * (∫ x in Ioi (3 : ℝ), bjsF306 (m + 1) (x - 1)) +
+          K ^ 2 / s * (U * ∫ x in Ioi (3 : ℝ), h (x - 1))) := by ring
+    _ ≤ _ := add_le_add (add_le_add hF hH) (add_le_add hFI hHI)
+    _ = bjsF306 (m + 2) s + (6 * (1 + ε) * ε * exp 2 * p * h s +
+        2 * (2 + ε) * ε * exp 2 * q * h s +
+        (3 * (1 + ε) * ε + (1 + ε) ^ 2 * 0.9214) * (U * h s)) := by ring
+    _ ≤ _ := add_le_add le_rfl ((add_le_add le_rfl hbudget).trans (hsum.le.trans hlast))
+
+open Classical in
+/-- BJS pages 12 and 13, display 39. For odd n the cube cutoff places
+the sum at ratio three. The two endpoint dimension bound returns it
+to V at the original cutoff. The display 18 majorant is a hypothesis. -/
+theorem leaf306_stieltjes_small_odd_tp816 (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime) (z : ℝ)
+    (hz : 2 ≤ z) (g : ArithmeticFunction ℝ) (hgp : ∀ p ∈ P, 0 ≤ g p ∧ g p < 1)
+    (ε : ℝ) (hε : 0 < ε) (K : ℝ) (hK1 : 1 < K) (hKε : K < 1 + ε)
+    (h29 : ∀ w u : ℝ, 1 < u → u < w → w ≤ z →
+      ∏ p ∈ (LeanLab.ChenExplicit.primesBelowIn P w).filter (fun p : ℕ => u ≤ (p : ℝ)),
+        (1 - g p)⁻¹ ≤ K * (log w / log u))
+    (c : ℕ → ℝ) (hc : ∀ n, 0 < c n)
+    (h18 : ∀ n : ℕ, 1 ≤ n → ∀ s : ℝ, (Odd n ∧ 1 ≤ s) ∨ (Even n ∧ 2 ≤ s) →
+      bjsF306 n s ≤ 2 * exp 2 * c n ^ (n - 1) * LeanLab.ChenExplicit.hSieve s)
+    (n : ℕ) (hn : 2 ≤ n) (hnodd : Odd n) (D : ℝ) (hD0 : 0 < D)
+    (hs : 1 ≤ log D / log z) (hs3 : log D / log z < 3) :
+    ∑ p ∈ (LeanLab.ChenExplicit.primesBelowIn P z).filter
+        (fun p : ℕ => Odd n → (p : ℝ) ^ 3 < D),
+      g p * (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P (p : ℝ), (1 - g q)) *
+        (bjsF306 (n - 1) (log (D / (p : ℝ)) / log (p : ℝ)) +
+          ε * bjsTau306 c ε (n - 1) * exp 2 *
+            LeanLab.ChenExplicit.hSieve (log (D / (p : ℝ)) / log (p : ℝ))) ≤
+      (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P z, (1 - g q)) *
+        (bjsF306 n (log D / log z) +
+          ε * bjsTau306 c ε n * exp 2 * LeanLab.ChenExplicit.hSieve (log D / log z)) := by
+  let s := log D / log z
+  let z' := D ^ (1 / 3 : ℝ)
+  let S (u : ℝ) := LeanLab.ChenExplicit.primesBelowIn P u
+  let V (u : ℝ) := ∏ q ∈ S u, (1 - g q)
+  let B := ε * bjsTau306 c ε (n - 1) * exp 2
+  let φ := fun x : ℝ => bjsF306 (n - 1) x + B * LeanLab.ChenExplicit.hSieve x
+  have hτ : 0 ≤ bjsTau306 c ε (n - 1) := by
+    simpa [show n - 2 + 1 = n - 1 by omega] using (tau_pos_tp306 c hc ε hε.le (n - 2)).le
+  have hB : 0 ≤ B := by dsimp [B]; positivity
+  have hLz : 0 < log z := log_pos (by linarith)
+  have hLD : 0 < log D := by
+    have h := (one_le_div hLz).mp hs
+    exact hLz.trans_le h
+  have hlog' : log z' = log D / 3 := by dsimp [z']; rw [log_rpow hD0]; ring
+  have hz'0 : 0 < z' := by dsimp [z']; positivity
+  have hLz' : 0 < log z' := by rw [hlog']; positivity
+  have hz'1 : 1 < z' := (log_pos_iff hz'0.le).mp hLz'
+  have hz' : z' < z := by
+    apply (log_lt_log_iff hz'0 (by linarith : 0 < z)).mp
+    rw [hlog']
+    have h := (div_lt_iff₀ hLz).mp hs3
+    linarith
+  have hratio : log D / log z' = 3 := by
+    rw [hlog']
+    field_simp
+  have hcube : z' ^ 3 = D := by
+    dsimp [z']
+    rw [← rpow_natCast, ← rpow_mul hD0.le]
+    norm_num
+  have hfilter : (S z).filter (fun p : ℕ => Odd n → (p : ℝ) ^ 3 < D) = S z' := by
+    ext p
+    simp only [S, mem_filter, mem_S_tp306, hnodd, true_implies]
+    have hiff : (p : ℝ) ^ 3 < D ↔ (p : ℝ) < z' := by
+      rw [← hcube]
+      exact pow_lt_pow_iff_left₀ (Nat.cast_nonneg p) hz'0.le (by norm_num)
+    rw [hiff]
+    exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨h.1.trans hz', h.2⟩, h.1⟩⟩
+  have hV (u : ℝ) : 0 < V u :=
+    prod_pos fun p hp => sub_pos.mpr (hgp p (mem_S_tp306.mp hp).2).2
+  change (∑ p ∈ (S z).filter (fun p : ℕ => Odd n → (p : ℝ) ^ 3 < D),
+    g p * V (p : ℝ) * φ (log (D / (p : ℝ)) / log (p : ℝ))) ≤
+    V z * (bjsF306 n s + ε * bjsTau306 c ε n * exp 2 * LeanLab.ChenExplicit.hSieve s)
+  rw [hfilter]
+  by_cases hz'2 : 2 ≤ z'
+  · let W := ∏ p ∈ (S z).filter (fun p : ℕ => z' ≤ (p : ℝ)), (1 - g p)
+    have hW : 0 < W := prod_pos fun p hp =>
+      sub_pos.mpr (hgp p (mem_S_tp306.mp (mem_filter.mp hp).1).2).2
+    have hsfilter : (S z).filter (fun p : ℕ => ¬ z' ≤ (p : ℝ)) = S z' := by
+      ext p
+      simp only [S, mem_filter, mem_S_tp306, not_le]
+      exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨h.1.trans hz', h.2⟩, h.1⟩⟩
+    have hsplit : W * V z' = V z := by
+      unfold W V
+      rw [← hsfilter, prod_filter_mul_prod_filter_not]
+    have hVeq : V z' = V z * W⁻¹ := by rw [← hsplit]; field_simp
+    have hdim := h29 z z' hz'1 hz' le_rfl
+    rw [prod_inv_distrib] at hdim
+    change W⁻¹ ≤ K * (log z / log z') at hdim
+    have hquot : K * (log z / log z') = 3 * K / s := by
+      rw [hlog']
+      dsimp [s]
+      field_simp
+    have hVle : V z' ≤ V z * (3 * K / s) := by
+      rw [hVeq, ← hquot]
+      exact mul_le_mul_of_nonneg_left hdim (hV z).le
+    have hsum := leaf306_stieltjes_large_tp P hP z' hz'2 g hgp K hK1
+      (fun w u hu huw hw => h29 w u hu huw (hw.trans hz'.le)) n hn B hB D hD0
+      (by rw [hratio])
+    rw [hratio, show (3 : ℝ) - 1 = 2 by norm_num] at hsum
+    let J := (K - 1) * φ 2 + K / 3 * ∫ x in Ioi (3 : ℝ), φ (x - 1)
+    have hEven : Even (n - 1) := by obtain ⟨k, hk⟩ := hnodd; exact ⟨k, by omega⟩
+    have hφ (x : ℝ) (hx : 2 ≤ x) : 0 ≤ φ x :=
+      add_nonneg (leaf306_fn_nonneg _ _ (Or.inr ⟨hEven, hx⟩))
+        (mul_nonneg hB (hSieve_nonneg306 x (by linarith)))
+    have hJ : 0 ≤ J := by
+      refine add_nonneg (mul_nonneg (by linarith) (hφ 2 le_rfl)) (mul_nonneg (by linarith) ?_)
+      exact setIntegral_nonneg measurableSet_Ioi fun x hx => hφ _ (by linarith [show 3 < x from hx])
+    have hA := bjs_stieltjes_odd_arith816 ε hε K hK1 hKε c hc h18 n hn hnodd s hs hs3.le
+    calc
+      _ ≤ V z' * J := hsum
+      _ ≤ (V z * (3 * K / s)) * J := mul_le_mul_of_nonneg_right hVle hJ
+      _ = V z * ((3 * K / s) * J) := mul_assoc _ _ _
+      _ ≤ _ := mul_le_mul_of_nonneg_left hA (hV z).le
+  · have hS : S z' = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro p hp
+      obtain ⟨hpz, hpP⟩ := mem_S_tp306.mp hp
+      have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (hP p hpP).two_le
+      linarith
+    have hτn : 0 ≤ bjsTau306 c ε n := by
+      simpa [show n - 1 + 1 = n by omega] using (tau_pos_tp306 c hc ε hε.le (n - 1)).le
+    rw [hS, sum_empty]
+    exact mul_nonneg (hV z).le
+      (add_nonneg (leaf306_fn_nonneg _ _ (Or.inl ⟨hnodd, hs⟩))
+        (mul_nonneg (by positivity) (hSieve_nonneg306 s (show 0 ≤ s by linarith [show 1 ≤ s from hs]))))
+
+open Classical in
+/-- BJS pages 12 and 13, display 39 for even `n` with `2 ≤ s ≤ 3`, the case in which the cube
+cutoff `p ^ 3 < D` is vacuous: display 34 is run at the ratio `s` itself (the Abel bound of
+`leaf306_stieltjes_mid_tp`), then displays 35 to 38 are read with Lemma 9 at `s - 1` and Lemma 10 at
+`s = 2`, whose constants are the pair `(e ^ (s - 2), 0.9607)` by `bjs_h_shift_exact_small816` and
+`leaf306_lemma10_25`. `hbudget` is display 31 at that pair; it is the only input beyond display 18.
+Note that `bjsTau306` carries the interval constants `e ^ (s0 - 2)` of Lemma 9 as printed and not the
+corrected `e ^ (s0 - 1.8)`, so for `s` strictly above a grid point `s0` the pair read at `s` is not
+dominated by `xi_(s0)` term by term. -/
+theorem leaf306_stieltjes_small_even_arith_tp (ε : ℝ) (hε : 0 < ε) (K : ℝ) (hK1 : 1 < K)
+    (hKε : K < 1 + ε) (c : ℕ → ℝ) (hc : ∀ n, 0 < c n)
+    (h18 : ∀ n : ℕ, 1 ≤ n → ∀ s : ℝ, (Odd n ∧ 1 ≤ s) ∨ (Even n ∧ 2 ≤ s) →
+      bjsF306 n s ≤ 2 * exp 2 * c n ^ (n - 1) * LeanLab.ChenExplicit.hSieve s)
+    (n : ℕ) (hn : 2 ≤ n) (hne : Even n) (s : ℝ) (hs2 : 2 ≤ s) (hs3 : s ≤ 3)
+    (hbudget :
+      0.9607 * (1 + ε) * bjsTau306 c ε (n - 1) +
+        (2 * c (n - 1) ^ (n - 2) + ε * bjsTau306 c ε (n - 1)) * exp (s - 2) +
+        2 * c n ^ (n - 1) ≤ bjsTau306 c ε n) :
+    (K - 1) * (bjsF306 (n - 1) (s - 1) +
+        (ε * bjsTau306 c ε (n - 1) * exp 2) * LeanLab.ChenExplicit.hSieve (s - 1)) +
+      K / s * ∫ t in Set.Ioi s, (bjsF306 (n - 1) (t - 1) +
+        (ε * bjsTau306 c ε (n - 1) * exp 2) * LeanLab.ChenExplicit.hSieve (t - 1)) ≤
+    bjsF306 n s + ε * bjsTau306 c ε n * exp 2 * LeanLab.ChenExplicit.hSieve s := by
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, n = m + 2 := ⟨n - 2, by omega⟩
+  subst hm
+  simp only [show m + 2 - 1 = m + 1 by omega, show m + 2 - 2 = m by omega] at *
+  set T : ℝ := bjsTau306 c ε (m + 1) with hTdef
+  set U : ℝ := ε * T * exp 2 with hUdef
+  set g : ℝ := exp (s - 2) with hgdef
+  set p : ℝ := c (m + 1) ^ m with hpdef
+  set q : ℝ := c (m + 2) ^ (m + 1) with hqdef
+  set hh0 : ℝ := LeanLab.ChenExplicit.hSieve (s - 1) with hh0def
+  set hh1 : ℝ := LeanLab.ChenExplicit.hSieve s with hh1def
+  have hs0 : (0 : ℝ) < s := by linarith
+  have hTpos : 0 < T := by
+    rw [hTdef]
+    exact tau_pos_tp306 c hc ε hε.le m
+  have hU0 : 0 ≤ U := by rw [hUdef]; exact mul_nonneg (mul_nonneg hε.le hTpos.le) (exp_pos 2).le
+  have hg0 : 0 ≤ g := by rw [hgdef]; exact (exp_pos _).le
+  have hp0 : 0 ≤ p := by rw [hpdef]; exact pow_nonneg (hc _).le _
+  have hq0 : 0 ≤ q := by rw [hqdef]; exact pow_nonneg (hc _).le _
+  have hh10 : 0 ≤ hh1 := by rw [hh1def]; exact hSieve_nonneg306 s hs0.le
+  have hh00 : 0 ≤ hh0 := by rw [hh0def]; exact hSieve_nonneg306 _ (by linarith)
+  have hshift : hh0 = g * hh1 := by
+    rw [hh0def, hh1def, hgdef]
+    exact bjs_h_shift_exact_small816 s hs2 hs3
+  have hnodd : Odd (m + 1) := by
+    rcases Nat.even_or_odd (m + 1) with he | ho
+    · exact absurd hne (by rw [Nat.not_even_iff_odd]; exact he.add_one)
+    · exact ho
+  have hf0le : bjsF306 (m + 1) (s - 1) ≤ 2 * exp 2 * p * hh0 := by
+    have h := h18 (m + 1) (by omega) (s - 1) (Or.inl ⟨hnodd, by linarith⟩)
+    rw [show m + 1 - 1 = m by omega] at h
+    rw [hpdef, hh0def]
+    exact h
+  have hf0le' : bjsF306 (m + 1) (s - 1) ≤ 2 * exp 2 * p * (g * hh1) := by
+    have h := hf0le
+    rw [hshift] at h
+    exact h
+  have hf1le : bjsF306 (m + 2) s ≤ 2 * exp 2 * q * hh1 := by
+    have h := h18 (m + 2) (by omega) s (Or.inr ⟨hne, hs2⟩)
+    rw [hqdef, hh1def]
+    exact h
+  have hH : bjsH306 s ≤ 0.9607 * s * hh1 := by
+    rw [hh1def]
+    exact leaf306_lemma10_25 s hs2
+  have hunf : bjsF306 (m + 2) s = (∫ t in Set.Ioi s, bjsF306 (m + 1) (t - 1)) / s := by
+    conv_lhs => rw [bjsF306]
+    beta_reduce
+    rw [ite_eq_right]
+    rintro ⟨ho, -⟩
+    exact (Nat.not_odd_iff_even.mpr hne) ho
+  have hrec : (∫ t in Set.Ioi s, bjsF306 (m + 1) (t - 1)) = s * bjsF306 (m + 2) s := by
+    rw [hunf]
+    field_simp
+  have hdom : ∀ t : ℝ, s < t → (Odd (m + 1) ∧ 1 ≤ t - 1) ∨ (Even (m + 1) ∧ 2 ≤ t - 1) :=
+    fun t ht => Or.inl ⟨hnodd, by linarith⟩
+  have hanti : ∀ a b : ℝ, ((Odd (m + 1) ∧ 1 ≤ a) ∨ (Even (m + 1) ∧ 2 ≤ a)) → a ≤ b →
+      bjsF306 (m + 1) b ≤ bjsF306 (m + 1) a :=
+    fun a b ha hab => fn_antitone1122 (m + 1) (by omega) a b ha hab
+  have hintF : MeasureTheory.IntegrableOn (fun t : ℝ => bjsF306 (m + 1) (t - 1))
+      (Set.Ioi s) :=
+    integrableOn_shift1122 (m + 1) (by omega) s (by linarith) hdom hanti
+  have hintH : MeasureTheory.IntegrableOn
+      (fun t : ℝ => U * LeanLab.ChenExplicit.hSieve (t - 1)) (Set.Ioi s) :=
+    (leaf306_hshift_integrable s (by linarith)).const_mul U
+  have hInt : (∫ t in Set.Ioi s, (bjsF306 (m + 1) (t - 1) +
+        U * LeanLab.ChenExplicit.hSieve (t - 1))) = s * bjsF306 (m + 2) s + U * bjsH306 s := by
+    rw [integral_add hintF hintH, integral_const_mul, hrec]
+    rfl
+  have hbudget' : 0.9607 * (1 + ε) * T + (2 * p + ε * T) * g + 2 * q ≤ bjsTau306 c ε (m + 2) := by
+    rw [hTdef, hpdef, hgdef, hqdef]
+    exact hbudget
+  have hnum : (0.9607 * (1 + ε) * T + (2 * p + ε * T) * g + 2 * q) * (ε * exp 2 * hh1)
+      ≤ bjsTau306 c ε (m + 2) * (ε * exp 2 * hh1) :=
+    mul_le_mul_of_nonneg_right hbudget'
+      (mul_nonneg (mul_nonneg hε.le (exp_pos 2).le) hh10)
+  have hA : (K - 1) * (bjsF306 (m + 1) (s - 1) + U * hh0)
+      ≤ ε * (2 * exp 2 * p * (g * hh1) + U * (g * hh1)) := by
+    have h1 : bjsF306 (m + 1) (s - 1) + U * hh0
+        ≤ 2 * exp 2 * p * (g * hh1) + U * (g * hh1) := by
+      have hUU : U * hh0 = U * (g * hh1) := by rw [hshift]
+      rw [hUU]
+      exact add_le_add hf0le' le_rfl
+    have h2 : (K - 1) * (bjsF306 (m + 1) (s - 1) + U * hh0)
+        ≤ ε * (bjsF306 (m + 1) (s - 1) + U * hh0) :=
+      mul_le_mul_of_nonneg_right (by linarith)
+        (add_nonneg (leaf306_fn_nonneg _ _ (Or.inl ⟨hnodd, by linarith⟩))
+          (mul_nonneg hU0 hh00))
+    exact h2.trans (mul_le_mul_of_nonneg_left h1 hε.le)
+  have hB : K / s * (s * bjsF306 (m + 2) s + U * bjsH306 s)
+      ≤ bjsF306 (m + 2) s + ε * (2 * exp 2 * q * hh1) + 0.9607 * (1 + ε) * (U * hh1) := by
+    have hsplit : K / s * (s * bjsF306 (m + 2) s + U * bjsH306 s)
+        = K * bjsF306 (m + 2) s + K / s * (U * bjsH306 s) := by
+      field_simp
+    rw [hsplit]
+    have hKf : K * bjsF306 (m + 2) s
+        ≤ bjsF306 (m + 2) s + ε * (2 * exp 2 * q * hh1) := by
+      have hid : K * bjsF306 (m + 2) s
+          = bjsF306 (m + 2) s + (K - 1) * bjsF306 (m + 2) s := by ring
+      rw [hid]
+      have h1 : (K - 1) * bjsF306 (m + 2) s ≤ (K - 1) * (2 * exp 2 * q * hh1) :=
+        mul_le_mul_of_nonneg_left hf1le (by linarith)
+      have h2 : (K - 1) * (2 * exp 2 * q * hh1) ≤ ε * (2 * exp 2 * q * hh1) :=
+        mul_le_mul_of_nonneg_right (by linarith)
+          (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) (exp_pos 2).le) hq0) hh10)
+      linarith
+    have hKH : K / s * (U * bjsH306 s) ≤ 0.9607 * (1 + ε) * (U * hh1) := by
+      have h1 : U * bjsH306 s ≤ U * (0.9607 * s * hh1) :=
+        mul_le_mul_of_nonneg_left hH hU0
+      have h2 : K / s * (U * bjsH306 s) ≤ K / s * (U * (0.9607 * s * hh1)) :=
+        mul_le_mul_of_nonneg_left h1 (by positivity)
+      have he : K / s * (U * (0.9607 * s * hh1)) = K * 0.9607 * U * hh1 := by
+        field_simp
+      rw [he] at h2
+      have hid : K * 0.9607 * U * hh1 = (K * 0.9607) * (U * hh1) := by ring
+      rw [hid] at h2
+      have hKU : K * 0.9607 ≤ (1 + ε) * 0.9607 := by nlinarith [hKε]
+      have h3 : (K * 0.9607) * (U * hh1) ≤ ((1 + ε) * 0.9607) * (U * hh1) :=
+        mul_le_mul_of_nonneg_right hKU (mul_nonneg hU0 hh10)
+      have h4 : ((1 + ε) * 0.9607) * (U * hh1) = 0.9607 * (1 + ε) * (U * hh1) := by ring
+      linarith [h2, h3, h4.le, h4.ge]
+    linarith [hKf, hKH]
+  have hcore : ε * (2 * exp 2 * p * (g * hh1) + U * (g * hh1)) + ε * (2 * exp 2 * q * hh1)
+      + 0.9607 * (1 + ε) * (U * hh1)
+      ≤ ε * bjsTau306 c ε (m + 2) * exp 2 * hh1 := by
+    have he : ε * (2 * exp 2 * p * (g * hh1) + U * (g * hh1)) + ε * (2 * exp 2 * q * hh1)
+        + 0.9607 * (1 + ε) * (U * hh1)
+        = (0.9607 * (1 + ε) * T + (2 * p + ε * T) * g + 2 * q) * (ε * exp 2 * hh1) := by
+      rw [hUdef]
+      ring
+    have hr : bjsTau306 c ε (m + 2) * (ε * exp 2 * hh1)
+        = ε * bjsTau306 c ε (m + 2) * exp 2 * hh1 := by ring
+    rw [he, ← hr]
+    exact hnum
+  rw [hInt]
+  linarith [hA, hB, hcore]
+
+
+open Classical in
+/-- BJS pages 12 and 13, the even case of display 39: for even `n` the cutoff `p ^ 3 < D` is
+vacuous, so the leaf reduces to display 34 at the ratio `s` itself followed by the arithmetic of
+displays 35 to 38. This is `leaf306_stieltjes_mid_tp` composed with
+`leaf306_stieltjes_small_even_arith_tp`; `hbudget` is the single remaining input. -/
+theorem leaf306_stieltjes_small_even_tp (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime) (z : ℝ) (hz : 2 ≤ z)
+    (g : ArithmeticFunction ℝ) (hgp : ∀ p ∈ P, 0 ≤ g p ∧ g p < 1)
+    (ε : ℝ) (hε : 0 < ε) (K : ℝ) (hK1 : 1 < K) (hKε : K < 1 + ε)
+    (h29 : ∀ w u : ℝ, 1 < u → u < w → w ≤ z →
+      ∏ p ∈ (LeanLab.ChenExplicit.primesBelowIn P w).filter (fun p : ℕ => u ≤ (p : ℝ)),
+        (1 - g p)⁻¹ ≤ K * (log w / log u))
+    (c : ℕ → ℝ) (hc : ∀ n, 0 < c n)
+    (h18 : ∀ n : ℕ, 1 ≤ n → ∀ s : ℝ, (Odd n ∧ 1 ≤ s) ∨ (Even n ∧ 2 ≤ s) →
+      bjsF306 n s ≤ 2 * exp 2 * c n ^ (n - 1) * LeanLab.ChenExplicit.hSieve s)
+    (n : ℕ) (hn : 2 ≤ n) (hne : Even n) (D : ℝ) (hD0 : 0 < D)
+    (hs : 2 ≤ log D / log z) (hs3 : log D / log z < 3)
+    (hbudget :
+      0.9607 * (1 + ε) * bjsTau306 c ε (n - 1) +
+        (2 * c (n - 1) ^ (n - 2) + ε * bjsTau306 c ε (n - 1)) * exp (log D / log z - 2) +
+        2 * c n ^ (n - 1) ≤ bjsTau306 c ε n) :
+    ∑ p ∈ (LeanLab.ChenExplicit.primesBelowIn P z).filter
+        (fun p : ℕ => Odd n → (p : ℝ) ^ 3 < D),
+      g p * (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P (p : ℝ), (1 - g q)) *
+        (bjsF306 (n - 1) (log (D / (p : ℝ)) / log (p : ℝ)) +
+          ε * bjsTau306 c ε (n - 1) * exp 2 *
+            LeanLab.ChenExplicit.hSieve (log (D / (p : ℝ)) / log (p : ℝ))) ≤
+      (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P z, (1 - g q)) *
+        (bjsF306 n (log D / log z) +
+          ε * bjsTau306 c ε n * exp 2 * LeanLab.ChenExplicit.hSieve (log D / log z)) := by
+  have hnodd : Odd (n - 1) := by obtain ⟨k, hk⟩ := hne; exact ⟨k - 1, by omega⟩
+  have hnotodd : ¬ Odd n := Nat.not_odd_iff_even.mpr hne
+  have hτ : 0 ≤ bjsTau306 c ε (n - 1) := by
+    simpa [show n - 2 + 1 = n - 1 by omega] using (tau_pos_tp306 c hc ε hε.le (n - 2)).le
+  have hB : 0 ≤ ε * bjsTau306 c ε (n - 1) * exp 2 :=
+    mul_nonneg (mul_nonneg hε.le hτ) (exp_pos 2).le
+  have h1 := leaf306_stieltjes_mid_tp P hP z hz g hgp K hK1 h29 n hn hnodd
+    (ε * bjsTau306 c ε (n - 1) * exp 2) hB D hD0 hs
+  have h2 := leaf306_stieltjes_small_even_arith_tp ε hε K hK1 hKε c hc h18 n hn hne
+    (log D / log z) hs (le_of_lt hs3) hbudget
+  have hV : 0 ≤ ∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P z, (1 - g q) :=
+    V_nonneg306 P z g hgp
+  simp only [hnotodd, false_implies, filter_true]
+  exact h1.trans (mul_le_mul_of_nonneg_left h2 hV)
 open Classical in
 /-- LEAF: BJS Lemma 11 step for 1 ≤ s < 3, page 12: for odd n the recursion of display 39 with
 V(D^(1/3)) and the Rosser cutoff p ^ 3 < D, and for even n the intervals s0 in 2, 2.2, 2.4, 2.6,
@@ -709,7 +1634,10 @@ theorem leaf306_stieltjes_small_tp (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime) (z 
       (∏ q ∈ LeanLab.ChenExplicit.primesBelowIn P z, (1 - g q)) *
         (bjsF306 n (log D / log z) +
           ε * bjsTau306 c ε n * exp 2 * LeanLab.ChenExplicit.hSieve (log D / log z)) := by
-  sorry
+  rcases hs with ⟨ho, h1⟩ | ⟨he, h2⟩
+  · exact leaf306_stieltjes_small_odd_tp816 P hP z hz g hgp ε hε K hK1 hKε h29 c hc h18
+      n hn ho D hD0 h1 hs3
+  · sorry
 
 open Classical in
 /-- The exact statement of leaf306_stieltjes_tp, PROVED from the three LEAFs above: for
