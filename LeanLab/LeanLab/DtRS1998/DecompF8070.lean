@@ -23,6 +23,26 @@ private theorem k_partition_700_799 (k : ℕ) (hk₁ : 700 ≤ k) (hk₂ : k < 8
       (760 ≤ k ∧ k < 780) ∨ (780 ≤ k ∧ k < 800) := by
   omega
 
+/-! ### Helper: convert bounded ∀ k to finite List.range check -/
+
+private theorem bounded_forall_to_range {a b : ℕ} (hab : a ≤ b) (P : ℕ → Bool) :
+    ((∀ k : ℕ, a ≤ k → k < b → P k = true) ↔
+      (List.range (b - a)).all (fun d => P (a + d)) = true) := by
+  constructor
+  · intro h
+    rw [List.all_eq_true]
+    intro d hd
+    rw [List.mem_range] at hd
+    have hk : a + d < b := by omega
+    exact h (a + d) (by omega) hk
+  · intro h k hk₁ hk₂
+    have hd : k - a ∈ List.range (b - a) := by
+      rw [List.mem_range]; omega
+    rw [List.all_eq_true] at h
+    have hx := h (k - a) hd
+    have heq : a + (k - a) = k := by omega
+    simpa [heq] using hx
+
 /-! ### LEAF 1: Sub-group k = 700 to 719 -/
 
 /-- LEAF. Blocks k = 700 to 719. Certificate works for all k in this range. -/

@@ -25,7 +25,7 @@ make at most 32 a day, 992 in a 31 day month; hand dispatches count too. Cohere 
 lrefresh 20261211T1830Z, Steve live: Cohere now on its native v2 chat API, message.content items, text only, thinking dropped.
 FIFTH PROVIDER, Poe, OpenAI shaped at api.poe.com, secret POE_API_KEY. Free plan 300 points a day: before each call the balance is read
 from usage/current_balance and a model is used only when the balance covers its expected cost, which starts at NIM_POE_EXPECT and becomes
-the points the last call of that model used. Model order kimi-k3.1-pro, deepseek-v4-pro-t, gpt-oss-120b-t. Poe items go to sweeppo/.
+the points the last call of that model used. Model order gemma-4-31b, gemma-4-26b-a4b-el: lexec w1a 20261214 scanned all 287 Poe ids with the free key, 282 gave 402 subscription_required and only gemma-4-31b, gemma-4-26b-a4b-el, nova-micro-1.0, nova-lite-1.0 and nova-lite-2 answered; gemma-4-31b proved the test lemma. Poe items go to sweeppo/.
 Declarations an earlier nim-sweep run already closed are skipped too, so a closed site is not sent again before the gate judges it."""
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,8 +48,8 @@ def cf_ok(): return CF_NEURONS > 0 and PS["cloudflare"]["neurons"] + CF_LAST[0] 
 OC_MODEL = "opencode/deepseek-v4.1-flash-free"; OC_SITES = int(os.environ.get("NIM_OC_SITES", "10")); OC_BIN = os.environ.get("OPENCODE_BIN", "opencode")
 CO_API = "https://api.cohere.com/v2/chat"; CO_MODEL = "command-a-reasoning-08-2025"; CO_CALLS = int(os.environ.get("NIM_CO_CALLS", "2"))
 POE_API = "https://api.poe.com/v1/chat/completions"; POE_BAL = "https://api.poe.com/usage/current_balance"
-POE_MODELS = [m for m in os.environ.get("NIM_POE_MODELS", "kimi-k3.1-pro,deepseek-v4-pro-t,gpt-oss-120b-t").split(",") if m]
-POE_COST = {m: float(os.environ.get("NIM_POE_EXPECT", "30")) for m in POE_MODELS}; POE_LAST = [None]
+POE_MODELS = [m for m in os.environ.get("NIM_POE_MODELS", "gemma-4-31b,gemma-4-26b-a4b-el").split(",") if m]
+POE_COST = {m: float(os.environ.get("NIM_POE_EXPECT", "3")) for m in POE_MODELS}; POE_LAST = [None]
 SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
 def live():
     """providers with a key and budget left; a missing key gives one SKIP line per provider"""

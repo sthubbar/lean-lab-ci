@@ -16,7 +16,11 @@ set_option maxHeartbeats 0
 set_option Elab.async false
 
 /-- LEAF: First quarter coverage estimate for leaf_chunk50_3: every even x with 506000000 <= x <= 506499998 has some banded-list offset d such that x + d is prime. A quarter of the target domain, hence strictly easier than leaf_chunk50_3. -/
-theorem leaf_chunk50_3_F7902_q1 : ∀ x : ℕ, 506000000 ≤ x → x ≤ 506499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem leaf_chunk50_3_F7902_q1 : ∀ x : ℕ, 506000000 ≤ x → x ≤ 506499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 506000000) (x1 := 506499998) (lo := 506000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Second quarter coverage estimate for leaf_chunk50_3: every even x with 506500000 ≤ x ≤ 506999998 has some banded-list offset d such that x + d is prime. A quarter of the target domain, hence strictly easier than leaf_chunk50_3. -/
 theorem leaf_chunk50_3_F7902_q2 : ∀ x : ℕ, 506500000 ≤ x → x ≤ 506999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry

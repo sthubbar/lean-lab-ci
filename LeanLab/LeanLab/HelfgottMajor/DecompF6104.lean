@@ -88,6 +88,74 @@ theorem logDeriv_zeta_left_short_main_neg_F6104 (t : ℝ) :
       hz_conj]
   rw [← hconj_eq, Complex.norm_conj]
 
+private lemma vonMangoldt_abscissa_le_one_F6104 :
+    LSeries.abscissaOfAbsConv
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)) ≤ (1 : ℝ) := by
+  apply LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable
+  intro y hy
+  exact ArithmeticFunction.LSeriesSummable_vonMangoldt (by simpa using hy)
+
+private lemma vonMangoldt_vertical_hasDerivAt_F6104 (t : ℝ) :
+    HasDerivAt
+      (fun u : ℝ => LSeries
+        (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ))
+        ((3 / 2 : ℂ) - u * I))
+      (I * LSeries (LSeries.logMul
+        (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)))
+        ((3 / 2 : ℂ) - t * I)) t := by
+  have hconv : LSeries.abscissaOfAbsConv
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ))
+      < ((3 / 2 : ℂ) - t * I).re := by
+    apply lt_of_le_of_lt vonMangoldt_abscissa_le_one_F6104
+    exact_mod_cast (show (1 : ℝ) < ((3 / 2 : ℂ) - t * I).re by norm_num)
+  have hz : HasDerivAt (fun u : ℝ => (3 / 2 : ℂ) - u * I) (-I) t := by
+    have hreal : HasDerivAt (fun u : ℝ => (u : ℂ)) 1 t :=
+      Complex.ofRealCLM.hasDerivAt
+    convert (hreal.mul_const I).const_sub (3 / 2 : ℂ) using 1
+    simp
+  have h := (LSeries_hasDerivAt hconv).scomp t hz
+  simpa only [Function.comp_def, smul_eq_mul, neg_mul_neg] using h
+
+private lemma vonMangoldt_log_term_norm_F6104 (n : ℕ) (t : ℝ) :
+    ‖LSeries.term (LSeries.logMul
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)))
+      ((3 / 2 : ℂ) - t * I) n‖ =
+      ArithmeticFunction.vonMangoldt n * Real.log n / (n : ℝ) ^ (3 / 2 : ℝ) := by
+  rw [LSeries.norm_term_eq]
+  by_cases hn : n = 0
+  · subst n
+    simp
+  · simp only [hn, ↓reduceIte, LSeries.logMul, norm_mul, ← Complex.natCast_log,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.log_natCast_nonneg n),
+      abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+    congr 1
+    · ring
+    · simp
+
+private lemma vonMangoldt_log_summable_F6104 :
+    Summable (fun n : ℕ =>
+      ArithmeticFunction.vonMangoldt n * Real.log n / (n : ℝ) ^ (3 / 2 : ℝ)) := by
+  have hconv : LSeries.abscissaOfAbsConv
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ))
+      < ((3 / 2 : ℂ) - (0 : ℝ) * I).re := by
+    apply lt_of_le_of_lt vonMangoldt_abscissa_le_one_F6104
+    exact_mod_cast (show (1 : ℝ) < ((3 / 2 : ℂ) - (0 : ℝ) * I).re by norm_num)
+  have hs := (LSeriesSummable_logMul_of_lt_re hconv).norm
+  simpa only [vonMangoldt_log_term_norm_F6104] using hs
+
+private lemma vonMangoldt_vertical_deriv_norm_le_F6104 (t : ℝ) :
+    ‖I * LSeries (LSeries.logMul
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)))
+      ((3 / 2 : ℂ) - t * I)‖ ≤
+      ∑' n : ℕ, ArithmeticFunction.vonMangoldt n * Real.log n /
+        (n : ℝ) ^ (3 / 2 : ℝ) := by
+  rw [norm_mul, Complex.norm_I, one_mul]
+  have hs : Summable (fun n : ℕ => ‖LSeries.term (LSeries.logMul
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)))
+      ((3 / 2 : ℂ) - t * I) n‖) := by
+    simpa only [vonMangoldt_log_term_norm_F6104] using vonMangoldt_log_summable_F6104
+  simpa only [LSeries, vonMangoldt_log_term_norm_F6104] using norm_tsum_le_tsum_norm hs
+
 /-- LEAF: Lipschitz bound with constant `5` for the von Mangoldt Dirichlet series along the
 vertical line `Re z = 3/2`, from the convergent derivative bound
 `∑ Λ(n) log(n) n^(-3/2) < 4 < 5`. -/
@@ -95,7 +163,22 @@ theorem logDeriv_zeta_left_short_L_lipschitz_F6104 (t₁ t₂ : ℝ) :
     ‖LSeries (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)) ((3 / 2 : ℂ) - t₁ * I)
       - LSeries (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)) ((3 / 2 : ℂ) - t₂ * I)‖
       ≤ 5 * |t₁ - t₂| := by
-  sorry
+  let f : ℕ → ℂ := fun n => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)
+  have hb : (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * Real.log n /
+      (n : ℝ) ^ (3 / 2 : ℝ)) ≤ 5 := by
+    sorry
+  have hnorm : ∀ t : ℝ,
+      ‖I * LSeries (LSeries.logMul f) ((3 / 2 : ℂ) - t * I)‖ ≤ 5 := by
+    intro t
+    exact (vonMangoldt_vertical_deriv_norm_le_F6104 t).trans hb
+  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := fun t : ℝ => LSeries f ((3 / 2 : ℂ) - t * I))
+    (f' := fun t => I * LSeries (LSeries.logMul f) ((3 / 2 : ℂ) - t * I))
+    (s := Set.univ) (C := 5)
+    (fun t _ => (vonMangoldt_vertical_hasDerivAt_F6104 t).hasDerivWithinAt)
+    (fun t _ => hnorm t)
+    convex_univ (Set.mem_univ t₂) (Set.mem_univ t₁)
+  simpa [f, Real.norm_eq_abs] using h
 
 private lemma norm_z_ge_F6104 (t : ℝ) : (3 / 2 : ℝ) ≤ ‖(3 / 2 : ℂ) - t * I‖ := by
   have h := Complex.abs_re_le_norm ((3 / 2 : ℂ) - t * I)
@@ -266,6 +349,64 @@ theorem logDeriv_zeta_left_short_elem_lipschitz_F6104 (t₁ t₂ : ℝ) :
     convex_univ (Set.mem_univ t₂) (Set.mem_univ t₁)
   simpa [g, Real.norm_eq_abs] using hlip
 
+private lemma tan_three_halves_F6104 (t : ℝ) :
+    Complex.tan ((π : ℂ) * ((3 / 2 : ℂ) - t * I) / 2) =
+      (-1 - (Real.sinh (π * t) : ℂ) * I) / (Real.cosh (π * t) : ℂ) := by
+  let v : ℝ := π * t / 2
+  let a : ℂ := (Real.sqrt 2 / 2 : ℝ)
+  let c : ℂ := Real.cosh v
+  let s : ℂ := Real.sinh v
+  have harg : (π : ℂ) * ((3 / 2 : ℂ) - t * I) / 2 =
+      ((3 * π / 4 : ℝ) : ℂ) - (v : ℂ) * I := by
+    dsimp [v]
+    push_cast
+    ring
+  have hcosx : Real.cos (3 * π / 4) = -(Real.sqrt 2 / 2) := by
+    rw [show (3 * π / 4 : ℝ) = π - π / 4 by ring, Real.cos_pi_sub,
+      Real.cos_pi_div_four]
+  have hsinx : Real.sin (3 * π / 4) = Real.sqrt 2 / 2 := by
+    rw [show (3 * π / 4 : ℝ) = π - π / 4 by ring, Real.sin_pi_sub,
+      Real.sin_pi_div_four]
+  have hsin : Complex.sin ((π : ℂ) * ((3 / 2 : ℂ) - t * I) / 2) =
+      a * c + a * s * I := by
+    rw [harg, Complex.sin_sub, Complex.cos_mul_I, Complex.sin_mul_I,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh, hcosx, hsinx]
+    dsimp [a, c, s]
+    push_cast
+    ring
+  have hcos : Complex.cos ((π : ℂ) * ((3 / 2 : ℂ) - t * I) / 2) =
+      -a * c + a * s * I := by
+    rw [harg, Complex.cos_sub, Complex.cos_mul_I, Complex.sin_mul_I,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh, hcosx, hsinx]
+    dsimp [a, c, s]
+    push_cast
+    ring
+  have hcne : -a * c + a * s * I ≠ 0 := by
+    rw [← hcos]
+    intro hzero
+    have h := norm_cos_sq_ge_half_F6104 t
+    rw [hzero, norm_zero] at h
+    norm_num at h
+  have htwo : π * t = 2 * v := by dsimp [v]; ring
+  have hc : (Real.cosh (π * t) : ℂ) = c ^ 2 + s ^ 2 := by
+    rw [htwo, Real.cosh_two_mul]
+    simp [c, s]
+  have hs : (Real.sinh (π * t) : ℂ) = 2 * s * c := by
+    rw [htwo, Real.sinh_two_mul]
+    simp [c, s]
+  have hunit : c ^ 2 - s ^ 2 = 1 := by
+    dsimp [c, s]
+    exact_mod_cast Real.cosh_sq_sub_sinh_sq v
+  have hden : c ^ 2 + s ^ 2 ≠ 0 := by
+    rw [← hc]
+    exact_mod_cast (Real.cosh_pos (π * t)).ne'
+  rw [Complex.tan_eq_sin_div_cos, hsin, hcos, hc, hs]
+  apply (div_eq_div_iff hcne hden).2
+  linear_combination (a * c - a * s * I) * hunit +
+    (2 * a * c * s ^ 2) * Complex.I_sq
+
 /-- LEAF: finite midpoint grid evaluation on `[0, 2]`, bounding the norm of the main expression
 at each of the 275 grid midpoints `(2k + 1) / 275` by `1.702`. -/
 theorem logDeriv_zeta_left_short_grid_F6104 (k : Fin 275) :
@@ -276,6 +417,11 @@ theorem logDeriv_zeta_left_short_grid_F6104 (k : Fin 275) :
       + 1 / (2 * ((3 / 2 : ℂ) - (((2 * (k : ℝ) + 1) / 275 : ℝ) : ℂ) * I))
       + (π : ℂ) / 2 * Complex.tan ((π : ℂ) * ((3 / 2 : ℂ) - (((2 * (k : ℝ) + 1) / 275 : ℝ) : ℂ) * I) / 2)‖
       ≤ 1.702 := by
+  have hs : 1 < ((3 / 2 : ℂ) -
+      (((2 * (k : ℝ) + 1) / 275 : ℝ) : ℂ) * I).re := by
+    norm_num
+  rw [ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hs]
+  rw [tan_three_halves_F6104]
   sorry
 
 private lemma exists_grid_point_F6104 (t : ℝ) (ht0 : 0 ≤ t) (ht2 : t ≤ 2) :
@@ -362,6 +508,13 @@ theorem logDeriv_zeta_left_short_main_le_F6104 (t : ℝ) (ht : |t| ≤ 2) :
       + (π : ℂ) / 2 * Complex.tan ((π : ℂ) * ((3 / 2 : ℂ) - tk * I) / 2)‖ ≤ 1.702 := by
     simpa [htk_def] using hG
   linarith
+
+#print axioms vonMangoldt_abscissa_le_one_F6104
+#print axioms vonMangoldt_vertical_hasDerivAt_F6104
+#print axioms vonMangoldt_log_term_norm_F6104
+#print axioms vonMangoldt_log_summable_F6104
+#print axioms vonMangoldt_vertical_deriv_norm_le_F6104
+#print axioms tan_three_halves_F6104
 
 end SqShortLeftLeaves
 end LeanLab.HelfgottMajor.Decomp457b

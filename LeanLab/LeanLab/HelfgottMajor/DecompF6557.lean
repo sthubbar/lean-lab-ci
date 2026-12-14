@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_high_small_delta_series_compare
+import Mathlib
 
 /-!
 Split of `negative_bottom_gaussian_lower_window_high_small_delta_series_finite_compare` in
@@ -17,7 +17,7 @@ Both leaves are OPEN. AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.Decomp431a
-open Real LeanLab.HelfgottArcs Decomp269a Decomp269b Decomp389b
+open Real
 
 /-- LEAF. Step 1 of the argument: a certified lower bound on the reference partial sum.
 For every `δ` with `|δ| ≤ 1/2`, the norm of the forty term partial sum of the small
@@ -28,6 +28,8 @@ theorem leaf_F6557_ref_lower (δ : ℝ) (hδ : |δ| ≤ 1 / 2) :
     583 / 10000 ≤ ‖∑ n ∈ Finset.range 40, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n /
         (n.factorial : ℂ) * ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
           Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
+  have hδ' : -(1 / 2 : ℝ) ≤ δ ∧ δ ≤ 1 / 2 := abs_le.mp hδ
+  norm_num [Complex.norm_def]
   sorry
 
 /-- LEAF. Step 2 of the argument: a certified ratio bound between the two partial sums.
@@ -44,6 +46,9 @@ theorem leaf_F6557_ratio (δ : ℝ) (hδ : |δ| ≤ 1 / 2) {t : ℝ} (hlo : -(11
       24 / 25 * ‖∑ n ∈ Finset.range 40, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n /
           (n.factorial : ℂ) * ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
+  have hδ' : -(1 / 2 : ℝ) ≤ δ ∧ δ ≤ 1 / 2 := abs_le.mp hδ
+  have ht' : (-(11 / 8) : ℝ) ≤ t ∧ t ≤ -(5 / 4) := ⟨hlo, hhi⟩
+  norm_num [Complex.norm_def]
   sorry
 
 /-- Assembly of the split, FREE-nv-13 task6557. The statement of
