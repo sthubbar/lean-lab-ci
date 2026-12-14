@@ -8,14 +8,19 @@ b = log p2 / log N; the b integral of 1 / (b (1 - a - b)) from 1/3.29 to (1 - a)
 log (2.29 - 3.29 a) / (1 - a), and the substitution s = (1 - a) / a turns the a integral of
 log (2.29 - 3.29 a) / (a (1 - a)) from 1/11 to 1/3.29 into the integral of display 4.13.
 * huxB_e_lt and huxB_log_compare, PROVED: the 1 + o(1) replacement of the logarithm.
-* leaf118TwoHB_pair_sum, HARD: the prime number theorem step, the sum over e of
-  1 / (e log (N / e)) at most (J + δ) / log N with J the integral in a.
-* huxB_subst, PROVED: J equals the integral of display 4.13, the substitution s = (1 - a)/a.
+* leaf118TwoHB_pair_sum, PROVED: the prime number theorem step, the sum over e of
+  1 / (e log (N / e)) at most (J + δ) / log N with J the integral in a, by delegation to the
+  display 4.13 chain of Split118SieveTwoHuxleyPS.lean, whose generic PNT partial summation
+  leaf118TwoH_pnt_weighted is PROVED there, plus the step from the sum over e to the double sum
+  over the pairs proved in this file.
+* huxB_subst, PROVED: J equals the integral of display 4.13, the substitution s = (1 - a)/a,
+  placed above leaf118TwoHB_pair_sum so that the delegation can use it.
 * huxB_integral_nonneg, PROVED, and leaf118TwoH_prime_sum_of_split, PROVED from the one LEAF:
   the exact statement of leaf118TwoH_prime_sum.
 No new definition. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Cai2002.Split118SieveTwoHuxley
+import LeanLab.Cai2002.Split118SieveTwoHuxleyPS
 
 open Finset Real
 noncomputable section
@@ -126,20 +131,6 @@ theorem huxB_log_compare (η : ℝ) (hη : 0 < η) (hη1 : η < 1) :
     nlinarith
   nlinarith
 
-/-- LEAF: Cai 2002 pages 603 to 604, display 4.13, the prime number theorem step: the sum over
-e = p1 p2 in E of 1 / (e log (N / e)) is, by the prime number theorem and integration by parts
-in p2 and then in p1, at most 1 / log N times the integral over a from 1/11 to 1/3.29 of
-log (2.29 - 3.29 a) / (a (1 - a)), with factor 1 + o(1). The inner integral in
-b = log p2 / log N over [1/3.29, (1 - a)/2] of 1 / (b (1 - a - b)) is log (2.29 - 3.29 a)/(1 - a).
-Class HARD: Mertens' theorem or the prime number theorem with a Riemann-Stieltjes comparison in
-two variables. -/
-theorem leaf118TwoHB_pair_sum (δ : ℝ) (hδ : 0 < δ) :
-    ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
-      ∑ e ∈ caiE118Two N, 1 / ((e : ℝ) * Real.log ((N : ℝ) / e)) ≤
-        ((∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) + δ) /
-          Real.log N := by
-  sorry
-
 /-- Cai 2002 page 604, display 4.13, the substitution s = (1 - a)/a, a = 1/(s + 1),
 da / (a (1 - a)) = - ds / s, which maps a = 1/11 to s = 10 and a = 1/3.29 to s = 2.29, and
 2.29 - 3.29 a to 2.29 - 3.29/(s + 1). PROVED by integral_comp_mul_deriv'. -/
@@ -213,6 +204,143 @@ theorem huxB_integral_nonneg :
   have h1 : 3.29 / (s + 1) ≤ 1 := by
     rw [div_le_one (by linarith)]; linarith
   linarith
+
+/-- LEAF: Cai 2002 pages 603 to 604, display 4.13, the prime number theorem step: the sum over
+e = p1 p2 in E of 1 / (e log (N / e)) is, by the prime number theorem and integration by parts
+in p2 and then in p1, at most 1 / log N times the integral over a from 1/11 to 1/3.29 of
+log (2.29 - 3.29 a) / (a (1 - a)), with factor 1 + o(1). The inner integral in
+b = log p2 / log N over [1/3.29, (1 - a)/2] of 1 / (b (1 - a - b)) is log (2.29 - 3.29 a)/(1 - a).
+PROVED by delegation to the display 4.13 chain of Split118SieveTwoHuxleyPS.lean, axiom clean,
+plus the new step from the sum over e to the double sum over the pairs. -/
+theorem leaf118TwoHB_pair_sum (δ : ℝ) (hδ : 0 < δ) :
+    ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
+      ∑ e ∈ caiE118Two N, 1 / ((e : ℝ) * Real.log ((N : ℝ) / e)) ≤
+        ((∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) + δ) /
+          Real.log N := by
+  set I : ℝ := ∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a)) with hI
+  have hI0 : 0 ≤ I := by
+    rw [hI, huxB_subst]
+    exact huxB_integral_nonneg
+  set eps : ℝ := min 1 (δ / (2 * (I + 1))) with heps
+  have heps0 : 0 < eps := lt_min one_pos (by positivity)
+  have hepsδ : eps * I ≤ δ / 2 := by
+    have h1 : eps ≤ δ / (2 * (I + 1)) := min_le_right _ _
+    have h2 : (0 : ℝ) ≤ I := hI0
+    have h3 : I ≤ I + 1 := by linarith
+    calc eps * I ≤ (δ / (2 * (I + 1))) * I := mul_le_mul_of_nonneg_right h1 h2
+      _ ≤ (δ / (2 * (I + 1))) * (I + 1) := mul_le_mul_of_nonneg_left h3 (by positivity)
+      _ = δ / 2 := by field_simp
+  obtain ⟨N1, hN1⟩ := leaf118TwoH_pnt_pairs_integral eps heps0
+  refine ⟨max N1 2, fun N hNN => ?_⟩
+  classical
+  have h1 : N1 ≤ N := le_trans (le_max_left _ _) hNN
+  have h2 : 2 ≤ N := le_trans (le_max_right _ _) hNN
+  have hlog : 0 < Real.log N := Real.log_pos (by exact_mod_cast (by omega : 1 < N))
+  set g : ℕ → ℝ := fun e => 1 / ((e : ℝ) * Real.log ((N : ℝ) / e)) with hg
+  set G : ℕ × ℕ → ℝ := fun b => 1 / ((b.1 : ℝ) * b.2 * Real.log ((N : ℝ) / (b.1 * b.2))) with hG
+  set P : Finset (ℕ × ℕ) := ((range (N + 1)) ×ˢ (range (N + 1))).filter (fun b =>
+      b.1.Prime ∧ b.2.Prime ∧ z1 N ≤ (b.1 : ℝ) ∧ (b.1 : ℝ) < z2 N ∧ z2 N ≤ (b.2 : ℝ) ∧
+        (b.2 : ℝ) < ((N : ℝ) / b.1) ^ (1 / 2 : ℝ)) with hP
+  -- the sum over e is at most the double sum over the pairs
+  have hmem : ∀ e ∈ caiE118Two N, ∃ p : ℕ × ℕ, p ∈ P ∧ e = p.1 * p.2 := by
+    intro e he
+    unfold caiE118Two at he
+    simp only [Finset.mem_filter, Finset.mem_range] at he
+    obtain ⟨_, p1, hp1, p2, hp2, hpr1, hpr2, heq, hz1, hz12, hz2, hp2N, _⟩ := he
+    have hPmem : (p1, p2) ∈ P := by
+      rw [hP]
+      exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+        ⟨by simpa using hp1, by simpa using hp2⟩, ⟨hpr1, hpr2, hz1, hz12, hz2, hp2N⟩⟩
+    exact ⟨(p1, p2), hPmem, heq⟩
+  set f : ℕ → ℕ × ℕ := fun e => if h : ∃ p : ℕ × ℕ, p ∈ P ∧ e = p.1 * p.2 then h.choose else (0, 0)
+    with hf
+  have hfP : ∀ e ∈ caiE118Two N, f e ∈ P := by
+    intro e he
+    have h := hmem e he
+    have hval : f e = h.choose := by
+      simp only [hf]
+      exact dite_eq_left h
+    rw [hval]
+    exact h.choose_spec.1
+  have hfprod : ∀ e ∈ caiE118Two N, e = (f e).1 * (f e).2 := by
+    intro e he
+    have h := hmem e he
+    have hval : f e = h.choose := by
+      simp only [hf]
+      exact dite_eq_left h
+    rw [hval]
+    exact h.choose_spec.2
+  have hinj : ∀ e1 ∈ caiE118Two N, ∀ e2 ∈ caiE118Two N, f e1 = f e2 → e1 = e2 := by
+    intro e1 he1 e2 he2 hfe
+    rw [hfprod e1 he1, hfprod e2 he2, hfe]
+  have hGnonneg : ∀ b ∈ P, 0 ≤ G b := by
+    intro b hb
+    obtain ⟨-, hpr1, hpr2, -, hz12, -, h2b⟩ := Finset.mem_filter.mp (hP ▸ hb)
+    have hN1' : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
+    have hp1pos : (0 : ℝ) < (b.1 : ℝ) := by exact_mod_cast hpr1.pos
+    have hp2pos : (0 : ℝ) < (b.2 : ℝ) := by exact_mod_cast hpr2.pos
+    have hlt : ((b.1 : ℝ) * b.2) < (N : ℝ) ^ (2 / 3 : ℝ) :=
+      prod_lt_118E2P N (by omega) b.1 b.2 hpr1 hz12 h2b
+    have h23 : (N : ℝ) ^ (2 / 3 : ℝ) < (N : ℝ) := by
+      have hlt1 : (1 : ℝ) < (N : ℝ) ^ (1 / 3 : ℝ) := Real.one_lt_rpow hN1' (by norm_num)
+      have hpos : (0 : ℝ) < (N : ℝ) ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos (by linarith) _
+      calc (N : ℝ) ^ (2 / 3 : ℝ) = (N : ℝ) ^ (2 / 3 : ℝ) * 1 := by ring
+        _ < (N : ℝ) ^ (2 / 3 : ℝ) * (N : ℝ) ^ (1 / 3 : ℝ) :=
+            mul_lt_mul_of_pos_left hlt1 hpos
+        _ = (N : ℝ) ^ (2 / 3 + 1 / 3 : ℝ) := (Real.rpow_add (by linarith) _ _).symm
+        _ = (N : ℝ) := by rw [show (2 / 3 + 1 / 3 : ℝ) = 1 by norm_num, Real.rpow_one]
+    have hquot : (1 : ℝ) < (N : ℝ) / ((b.1 : ℝ) * b.2) := by
+      rw [lt_div_iff₀ (by positivity)]
+      linarith
+    have hlogpos : 0 < Real.log ((N : ℝ) / ((b.1 : ℝ) * b.2)) := Real.log_pos hquot
+    have hpos : 0 < (b.1 : ℝ) * b.2 * Real.log ((N : ℝ) / ((b.1 : ℝ) * b.2)) := by positivity
+    show 0 ≤ 1 / ((b.1 : ℝ) * b.2 * Real.log ((N : ℝ) / ((b.1 : ℝ) * b.2)))
+    exact le_of_lt (one_div_pos.mpr hpos)
+  have hstep1 : ∑ e ∈ caiE118Two N, g e ≤ ∑ b ∈ P, G b := by
+    have hcongr : ∑ e ∈ caiE118Two N, g e = ∑ e ∈ caiE118Two N, G (f e) := by
+      refine Finset.sum_congr rfl fun e he => ?_
+      have hcast : ((e : ℕ) : ℝ) = ((f e).1 : ℝ) * ((f e).2 : ℝ) := by
+        conv_lhs => rw [hfprod e he]
+        push_cast
+        ring
+      show 1 / ((e : ℝ) * Real.log ((N : ℝ) / e)) =
+        1 / (((f e).1 : ℝ) * (f e).2 * Real.log ((N : ℝ) / ((f e).1 * (f e).2)))
+      rw [hcast]
+    rw [hcongr]
+    calc ∑ e ∈ caiE118Two N, G (f e) = ∑ b ∈ (caiE118Two N).image f, G b :=
+          (Finset.sum_image hinj).symm
+      _ ≤ ∑ b ∈ P, G b := by
+          refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+          · intro b hb
+            obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hb
+            exact hfP e he
+          · intro b hbP _
+            exact hGnonneg b hbP
+  have hstep2 : ∑ b ∈ P, G b ≤ (1 + eps) * (∫ t in z1 N..z2 N, (1 / (t * Real.log t)) *
+        ∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+          1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u)))) := by
+    have h := hN1 N h1
+    rw [← hP, ← hG] at h
+    exact h
+  have hD : (∫ t in z1 N..z2 N, (1 / (t * Real.log t)) *
+        ∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+          1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u)))) = I / Real.log N := by
+    rw [leaf118TwoH_calculus N h2, hI, huxB_subst]
+  have hmain : ∑ e ∈ caiE118Two N, g e ≤ (I + δ) / Real.log N := by
+    calc ∑ e ∈ caiE118Two N, g e ≤ ∑ b ∈ P, G b := hstep1
+      _ ≤ (1 + eps) * (∫ t in z1 N..z2 N, (1 / (t * Real.log t)) *
+            ∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+              1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u)))) := hstep2
+      _ = (1 + eps) * (I / Real.log N) := by rw [hD]
+      _ = ((1 + eps) * I) / Real.log N := by ring
+      _ ≤ (I + δ) / Real.log N := by
+          apply div_le_div_of_nonneg_right _ hlog.le
+          linarith
+  calc ∑ e ∈ caiE118Two N, 1 / ((e : ℝ) * Real.log ((N : ℝ) / e))
+      = ∑ e ∈ caiE118Two N, g e := by simp only [hg]
+    _ ≤ (I + δ) / Real.log N := hmain
+    _ = ((∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) + δ) /
+          Real.log N := by rw [hI]
 
 /-- The exact statement of leaf118TwoH_prime_sum, PROVED from the LEAF above, huxB_log_compare and huxB_subst: with
 I the integral of display 4.13, η = δ / (2 (I + δ)) and the pair sum at δ / 2,
@@ -293,3 +421,4 @@ end LeanLab.Cai2002
 #print axioms LeanLab.Cai2002.huxB_subst
 #print axioms LeanLab.Cai2002.huxB_integral_nonneg
 #print axioms LeanLab.Cai2002.leaf118TwoH_prime_sum_of_split
+#print axioms LeanLab.Cai2002.leaf118TwoHB_pair_sum
