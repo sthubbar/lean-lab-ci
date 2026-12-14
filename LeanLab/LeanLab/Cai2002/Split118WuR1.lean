@@ -135,8 +135,97 @@ private lemma sum_inv_Icc (a b : ℝ) (n : ℕ) :
     rw [h]
   rw [hc]; ring
 
+/-- Constant bookkeeping for `leaf_split118_wu_R1_small_h`: with `H` the harmonic sum up to `K`,
+`Cst * (C * (1 + L))` is at most `(12 C + 2) x^theta / L^A`. All the `rpow` rewriting lives here
+so that the leaf itself stays within the default elaboration budget. -/
+private lemma small_h_consts {x L H C : ℝ} {A θ ε : ℝ} {K : ℕ}
+    (hx1 : 1 ≤ x) (hL1 : 1 ≤ L) (hLpos : 0 < L) (hC : 0 < C)
+    (hθ : θ ≤ 1) (hM : Real.log (2 * x) ≤ 2 * L)
+    (hbig : (12 * C + 2) * L ^ (A + 2) ≤ x ^ ε)
+    (hKσ : (K : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε))
+    (hxθpos : 0 < x ^ θ) (hH0 : 0 ≤ H) (hH2 : H ≤ 2 * L) :
+    ((Real.log (2 * x) + 1) * H * (x ^ θ / L ^ (A + 3)) + Real.log (2 * x) * (K : ℝ)) *
+        (C * (1 + L)) ≤ (12 * C + 2) * (x ^ θ / L ^ A) := by
+  have hA1 : L ^ (A + 1) = L ^ A * L := by
+    rw [show A + 1 = A + (1 : ℝ) by ring, Real.rpow_add hLpos, Real.rpow_one]
+  have hA2 : L ^ (A + 2) = L ^ A * L ^ 2 := by
+    have e1 : L ^ (A + 2) = L ^ A * L ^ (2 : ℝ) := by
+      rw [show A + 2 = A + 2 by ring, Real.rpow_add hLpos]
+    rw [e1, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have hA3 : L ^ (A + 3) = L ^ (A + 1) * L ^ 2 := by
+    have e1 : L ^ (A + 3) = L ^ (A + 1) * L ^ (2 : ℝ) := by
+      rw [show A + 3 = (A + 1) + 2 by ring, Real.rpow_add hLpos]
+    rw [e1, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have hLH : (Real.log (2 * x) + 1) * H ≤ 6 * L ^ 2 := by
+    have ha : Real.log (2 * x) + 1 ≤ 3 * L := by linarith
+    calc (Real.log (2 * x) + 1) * H ≤ (3 * L) * (2 * L) :=
+          mul_le_mul ha hH2 hH0 (by linarith)
+      _ = 6 * L ^ 2 := by ring
+  have hSigEps : x ^ ((5 * θ - 3) / 2 - ε) * x ^ ε = x ^ ((5 * θ - 3) / 2) := by
+    rw [← Real.rpow_add (by linarith : (0 : ℝ) < x),
+      show (5 * θ - 3) / 2 - ε + ε = (5 * θ - 3) / 2 by ring]
+  have hSigLe : x ^ ((5 * θ - 3) / 2 - ε) ≤ x ^ θ / x ^ ε := by
+    have hp : (0 : ℝ) < x ^ ε := Real.rpow_pos_of_pos (by linarith) ε
+    rw [le_div_iff₀ hp, hSigEps]
+    exact Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+  have hkey : 4 * C * L ^ 2 / x ^ ε ≤ 1 / L ^ A := by
+    have hLa : (0 : ℝ) < L ^ A := Real.rpow_pos_of_pos hLpos A
+    have h1 : 4 * C * L ^ 2 / x ^ ε =
+        (4 * C / (12 * C + 2)) * ((12 * C + 2) * L ^ (A + 2) / x ^ ε) / L ^ A := by
+      rw [hA2]
+      field_simp
+    rw [h1]
+    have h2 : 4 * C / (12 * C + 2) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith
+    have h3 : (12 * C + 2) * L ^ (A + 2) / x ^ ε ≤ 1 := by
+      rw [div_le_one (by positivity)]; exact hbig
+    have h4 : (0 : ℝ) ≤ 4 * C / (12 * C + 2) := by positivity
+    have h5 : (0 : ℝ) ≤ (12 * C + 2) * L ^ (A + 2) / x ^ ε := by positivity
+    calc (4 * C / (12 * C + 2)) * ((12 * C + 2) * L ^ (A + 2) / x ^ ε) / L ^ A
+        ≤ 1 * 1 / L ^ A :=
+          div_le_div_of_nonneg_right (mul_le_mul h2 h3 h5 (by norm_num)) (le_of_lt hLa)
+      _ = 1 / L ^ A := by ring
+  have h1 : (Real.log (2 * x) + 1) * H * (x ^ θ / L ^ (A + 3)) ≤
+      6 * (x ^ θ / L ^ (A + 1)) := by
+    have h2 := mul_le_mul_of_nonneg_right hLH
+      (by positivity : (0 : ℝ) ≤ x ^ θ / L ^ (A + 3))
+    have h3 : (6 * L ^ 2) * (x ^ θ / L ^ (A + 3)) = 6 * (x ^ θ / L ^ (A + 1)) := by
+      rw [hA3]
+      field_simp
+    linarith [h2, h3]
+  have h2 : Real.log (2 * x) * (K : ℝ) ≤ 2 * L * x ^ ((5 * θ - 3) / 2 - ε) :=
+    mul_le_mul hM hKσ (Nat.cast_nonneg _) (by linarith)
+  have h3 : ((Real.log (2 * x) + 1) * H * (x ^ θ / L ^ (A + 3)) + Real.log (2 * x) * (K : ℝ))
+      ≤ 6 * (x ^ θ / L ^ (A + 1)) + 2 * L * x ^ ((5 * θ - 3) / 2 - ε) := by
+    linarith
+  have h4 : (0 : ℝ) ≤ 6 * (x ^ θ / L ^ (A + 1)) + 2 * L * x ^ ((5 * θ - 3) / 2 - ε) := by
+    positivity
+  have h5 : C * (1 + L) ≤ 2 * C * L := by nlinarith [hC, hLpos]
+  have h7 : (0 : ℝ) ≤ 4 * C * L ^ 2 := by positivity
+  have h8 : (0 : ℝ) ≤ x ^ θ := le_of_lt hxθpos
+  have h9 : (0 : ℝ) ≤ x ^ θ / L ^ A := by positivity
+  calc ((Real.log (2 * x) + 1) * H * (x ^ θ / L ^ (A + 3)) + Real.log (2 * x) * (K : ℝ)) *
+        (C * (1 + L))
+      ≤ (6 * (x ^ θ / L ^ (A + 1)) + 2 * L * x ^ ((5 * θ - 3) / 2 - ε)) * (2 * C * L) :=
+        mul_le_mul h3 h5 (by positivity) h4
+    _ = 12 * C * (x ^ θ / L ^ A) + 4 * C * L ^ 2 * x ^ ((5 * θ - 3) / 2 - ε) := by
+        rw [hA1]
+        field_simp
+        ring
+    _ ≤ 12 * C * (x ^ θ / L ^ A) + 4 * C * L ^ 2 * (x ^ θ / x ^ ε) := by
+        have hx := mul_le_mul_of_nonneg_left hSigLe h7
+        linarith [hx]
+    _ = 12 * C * (x ^ θ / L ^ A) + (4 * C * L ^ 2 / x ^ ε) * x ^ θ := by
+        field_simp
+    _ ≤ 12 * C * (x ^ θ / L ^ A) + (1 / L ^ A) * x ^ θ := by
+        have hx := mul_le_mul_of_nonneg_right hkey h8
+        linarith [hx]
+    _ = (12 * C + 1) * (x ^ θ / L ^ A) := by
+        field_simp
+    _ ≤ (12 * C + 2) * (x ^ θ / L ^ A) :=
+        mul_le_mul_of_nonneg_right (by linarith : (12 * C + 1 : ℝ) ≤ 12 * C + 2) h9
 
-set_option maxHeartbeats 1000000 in
+
 /-- LEAF: Wu 1993 display 3.3, page 117, the moduli q at which h q is below y / log^(A+3) x,
 y = x^theta. The interval z < l n <= z + h contains at most h/l + 1 integers n, each with
 Lambda(n) at most log (2 x), so |E(z, h, l; chi_0)| is at most log (2 x) (h/l + 1) + h/l; sum
@@ -320,85 +409,10 @@ theorem leaf_split118_wu_R1_small_h :
       _ = Cst * ∑ q ∈ S, (1 / (q.totient : ℝ)) := by
           rw [mul_sum]
           exact sum_congr rfl (fun q _ => by ring)
-  have hSigEps : x ^ ((5 * θ - 3) / 2 - ε) * x ^ ε = x ^ ((5 * θ - 3) / 2) := by
-    rw [← Real.rpow_add hxpos, show (5 * θ - 3) / 2 - ε + ε = (5 * θ - 3) / 2 by ring]
-  have hSigLe : x ^ ((5 * θ - 3) / 2 - ε) ≤ x ^ θ / x ^ ε := by
-    have hp : (0 : ℝ) < x ^ ε := Real.rpow_pos_of_pos hxpos ε
-    rw [le_div_iff₀ hp, hSigEps]
-    exact Real.rpow_le_rpow_of_exponent_le hx1 hσθ
-  have hpowA1 : L ^ (A + 1) = L ^ A * L := by
-    rw [show A + 1 = A + (1 : ℝ) by ring, Real.rpow_add hLpos, Real.rpow_one]
-  have hpowA2 : L ^ (A + 2) = L ^ A * L ^ 2 := by
-    have e1 : L ^ (A + 2) = L ^ A * L ^ (2 : ℝ) := by
-      rw [show A + 2 = A + 2 by ring, Real.rpow_add hLpos]
-    rw [e1, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  have hpowA3 : L ^ (A + 3) = L ^ (A + 1) * L ^ 2 := by
-    have e1 : L ^ (A + 3) = L ^ (A + 1) * L ^ (2 : ℝ) := by
-      rw [show A + 3 = (A + 1) + 2 by ring, Real.rpow_add hLpos]
-    rw [e1, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  have hLH : (Real.log (2 * x) + 1) * H ≤ 6 * L ^ 2 := by
-    have ha : Real.log (2 * x) + 1 ≤ 3 * L := by linarith
-    have hb : H ≤ 2 * L := by linarith
-    calc (Real.log (2 * x) + 1) * H ≤ (3 * L) * (2 * L) :=
-          mul_le_mul ha hb hH0 (by linarith)
-      _ = 6 * L ^ 2 := by ring
-  have hkey : 4 * C * L ^ 2 / x ^ ε ≤ 1 / L ^ A := by
-    have hLa : (0 : ℝ) < L ^ A := Real.rpow_pos_of_pos hLpos A
-    have hL2p : (0 : ℝ) < L ^ 2 := by positivity
-    have h1 : 4 * C * L ^ 2 / x ^ ε =
-        (4 * C / (12 * C + 2)) * ((12 * C + 2) * L ^ (A + 2) / x ^ ε) / L ^ A := by
-      rw [hpowA2]
-      field_simp
-    rw [h1]
-    have h2 : 4 * C / (12 * C + 2) ≤ 1 := by
-      rw [div_le_one (by positivity)]; linarith
-    have h3 : (12 * C + 2) * L ^ (A + 2) / x ^ ε ≤ 1 := by
-      rw [div_le_one (by positivity)]; exact hbig
-    have h4 : (0 : ℝ) ≤ 4 * C / (12 * C + 2) := by positivity
-    have h5 : (0 : ℝ) ≤ (12 * C + 2) * L ^ (A + 2) / x ^ ε := by positivity
-    calc (4 * C / (12 * C + 2)) * ((12 * C + 2) * L ^ (A + 2) / x ^ ε) / L ^ A
-        ≤ 1 * 1 / L ^ A :=
-          div_le_div_of_nonneg_right (mul_le_mul h2 h3 h5 (by norm_num)) (le_of_lt hLa)
-      _ = 1 / L ^ A := by ring
+  have hH2 : H ≤ 2 * L := by linarith
   have hfinal : Cst * (C * (1 + L)) ≤ (12 * C + 2) * (x ^ θ / L ^ A) := by
-    have h1 : (Real.log (2 * x) + 1) * H * (x ^ θ / L ^ (A + 3)) ≤
-        6 * (x ^ θ / L ^ (A + 1)) := by
-      have h2 := mul_le_mul_of_nonneg_right hLH
-        (by positivity : (0 : ℝ) ≤ x ^ θ / L ^ (A + 3))
-      have h3 : (6 * L ^ 2) * (x ^ θ / L ^ (A + 3)) = 6 * (x ^ θ / L ^ (A + 1)) := by
-        rw [hpowA3]
-        field_simp
-      linarith [h2, h3]
-    have h2 : Real.log (2 * x) * (L0 : ℝ) ≤ 2 * L * x ^ ((5 * θ - 3) / 2 - ε) :=
-      mul_le_mul hlog2le hL0σ (Nat.cast_nonneg _) (by linarith)
-    have h3 : Cst ≤ 6 * (x ^ θ / L ^ (A + 1)) + 2 * L * x ^ ((5 * θ - 3) / 2 - ε) := by
-      rw [hCst]; linarith
-    have h4 : (0 : ℝ) ≤ 6 * (x ^ θ / L ^ (A + 1)) + 2 * L * x ^ ((5 * θ - 3) / 2 - ε) := by
-      positivity
-    have h5 : C * (1 + L) ≤ 2 * C * L := by nlinarith [hCpos, hLpos]
-    have h6 : (0 : ℝ) ≤ 2 * C * L := by positivity
-    have h7 : (0 : ℝ) ≤ 4 * C * L ^ 2 := by positivity
-    have h8 : (0 : ℝ) ≤ x ^ θ := le_of_lt hxθpos
-    have h9 : (0 : ℝ) ≤ x ^ θ / L ^ A := by positivity
-    calc Cst * (C * (1 + L))
-        ≤ (6 * (x ^ θ / L ^ (A + 1)) + 2 * L * x ^ ((5 * θ - 3) / 2 - ε)) * (2 * C * L) :=
-          mul_le_mul h3 h5 (by positivity) h4
-      _ = 12 * C * (x ^ θ / L ^ A) + 4 * C * L ^ 2 * x ^ ((5 * θ - 3) / 2 - ε) := by
-          rw [hpowA1]
-          field_simp
-          ring
-      _ ≤ 12 * C * (x ^ θ / L ^ A) + 4 * C * L ^ 2 * (x ^ θ / x ^ ε) := by
-          have hx := mul_le_mul_of_nonneg_left hSigLe h7
-          linarith [hx]
-      _ = 12 * C * (x ^ θ / L ^ A) + (4 * C * L ^ 2 / x ^ ε) * x ^ θ := by
-          field_simp
-      _ ≤ 12 * C * (x ^ θ / L ^ A) + (1 / L ^ A) * x ^ θ := by
-          have hx := mul_le_mul_of_nonneg_right hkey h8
-          linarith [hx]
-      _ = (12 * C + 1) * (x ^ θ / L ^ A) := by
-          field_simp
-      _ ≤ (12 * C + 2) * (x ^ θ / L ^ A) :=
-          mul_le_mul_of_nonneg_right (by linarith : (12 * C + 1 : ℝ) ≤ 12 * C + 2) h9
+    rw [hCst]
+    exact small_h_consts hx1 hlog1 hLpos hCpos hθ1 hlog2le hbig hL0σ hxθpos hH0 hH2
   calc ∑ q ∈ S, (1 / (q.totient : ℝ)) *
         |∑ l ∈ (Icc 1 L0).filter (fun l => l.Coprime q), g l * wuE0 (z q) (h q) q l|
       ≤ Cst * ∑ q ∈ S, (1 / (q.totient : ℝ)) := hsum1
