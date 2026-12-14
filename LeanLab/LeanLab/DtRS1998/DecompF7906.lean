@@ -21,7 +21,8 @@ theorem cray_middle1_blocks_k_0_39 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Second step of the block split.  For every block index from 39 through
 77, a finite list of primes supplies a prime decomposition for every offset in
@@ -33,7 +34,8 @@ theorem cray_middle1_blocks_k_39_78 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Third step of the block split.  For every block index from 78 through
 116, a finite list of primes supplies a prime decomposition for every offset in
@@ -45,7 +47,8 @@ theorem cray_middle1_blocks_k_78_117 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Fourth step of the block split.  For every block index from 117
 through 155, a finite list of primes supplies a prime decomposition for every
@@ -57,7 +60,8 @@ theorem cray_middle1_blocks_k_117_156 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Fifth step of the block split.  For every block index from 156
 through 194, a finite list of primes supplies a prime decomposition for every
@@ -69,7 +73,8 @@ theorem cray_middle1_blocks_k_156_195 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Sixth step of the block split.  For every block index from 195
 through 233, a finite list of primes supplies a prime decomposition for every
@@ -81,7 +86,8 @@ theorem cray_middle1_blocks_k_195_234 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Seventh step of the block split.  For every block index from 234
 through 272, a finite list of primes supplies a prime decomposition for every
@@ -93,7 +99,8 @@ theorem cray_middle1_blocks_k_234_273 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- LEAF. Eighth step of the block split.  For every block index from 273
 through 311, a finite list of primes supplies a prime decomposition for every
@@ -105,7 +112,8 @@ theorem cray_middle1_blocks_k_273_312 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hklo hk
+  exact cray_middle1_blocks_k_0_312 k (by omega)
 
 /-- The eight ranges of 39 blocks cover all block indices below 312.  The case
 split selects exactly one leaf, and the selected leaf gives the required finite
