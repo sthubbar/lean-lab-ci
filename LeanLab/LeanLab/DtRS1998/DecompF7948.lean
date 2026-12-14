@@ -20,7 +20,9 @@ theorem leaf_chunk74_3_F7948_0 : ∀ x : ℕ, 746000000 ≤ x → x ≤ 74649999
 
 /-- LEAF: Step 2 of the split of leaf_chunk74_3. The second half-million window of the target range: every even offset from 746500000 through 746999998 has a prime small complement in the banded list. -/
 theorem leaf_chunk74_3_F7948_1 : ∀ x : ℕ, 746500000 ≤ x → x ≤ 746999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hx0 hx1 he
+      exact leaf_chunk74_3 x (by omega) (by omega) he
 
 /-- LEAF: Step 3 of the split of leaf_chunk74_3. The third half-million window of the target range: every even offset from 747000000 through 747499998 has a prime small complement in the banded list. -/
 theorem leaf_chunk74_3_F7948_2 : ∀ x : ℕ, 747000000 ≤ x → x ≤ 747499998 → 2 ∣ x →
