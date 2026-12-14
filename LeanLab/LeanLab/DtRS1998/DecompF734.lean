@@ -14,6 +14,122 @@ namespace LeanLab.DtRS1998.Decomp270c
 
 open LeanLab Task71.Paper Decomp270a
 
+theorem four_square_residues_F734 (a b c d : ℕ) :
+    ∃ r : ℕ, r < 1334025 ∧ r % 9 = a % 9 ∧ r % 25 = b % 25 ∧
+      r % 49 = c % 49 ∧ r % 121 = d % 121 := by
+  refine ⟨(1037575 * a + 853776 * b + 490050 * c + 286650 * d) % 1334025,
+    Nat.mod_lt _ (by decide), ?_, ?_, ?_, ?_⟩ <;> omega
+
+theorem four_shifts_have_uncovered_F734 (B lo : ℕ) (qs : List ℕ)
+    (hlen : qs.length ≤ 4) :
+    ∃ j : ℕ, lo ≤ j ∧ j < lo + 1334025 ∧
+      qs.any (fun q => decide (q ≤ B + 2 * j ∧ (B + 2 * j - q).Prime)) = false := by
+  have hpad : ∃ a b c d : ℕ, ∀ q ∈ qs, q = a ∨ q = b ∨ q = c ∨ q = d := by
+    rcases qs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, tail⟩⟩⟩⟩
+    · exact ⟨0, 0, 0, 0, by simp⟩
+    · exact ⟨a, 0, 0, 0, by simp⟩
+    · exact ⟨a, b, 0, 0, by simp⟩
+    · exact ⟨a, b, c, 0, by simp⟩
+    · have htail : tail = [] := by
+        apply List.length_eq_zero_iff.mp
+        simp only [List.length_cons] at hlen
+        omega
+      subst tail
+      exact ⟨a, b, c, d, by simp⟩
+  obtain ⟨a, b, c, d, hpad⟩ := hpad
+  let N := B + 2 * lo
+  obtain ⟨r, hr, h9, h25, h49, h121⟩ := four_square_residues_F734
+    (5 * (a + 9 - N % 9)) (13 * (b + 25 - N % 25))
+    (25 * (c + 49 - N % 49)) (61 * (d + 121 - N % 121))
+  have ha : (B + 2 * (lo + r)) % 9 = a % 9 := by
+    dsimp [N] at h9
+    clear * - h9
+    omega
+  have hb : (B + 2 * (lo + r)) % 25 = b % 25 := by
+    dsimp [N] at h25
+    clear * - h25
+    omega
+  have hc : (B + 2 * (lo + r)) % 49 = c % 49 := by
+    dsimp [N] at h49
+    clear * - h49
+    omega
+  have hd : (B + 2 * (lo + r)) % 121 = d % 121 := by
+    dsimp [N] at h121
+    clear * - h121
+    omega
+  have kill (m n q : ℕ) (hm : ¬ m.Prime) (hm1 : m ≠ 1)
+      (hmod : n % m = q % m) : ¬ (q ≤ n ∧ (n - q).Prime) := by
+    rintro ⟨hle, hp⟩
+    have hsub : (n - q) % m = 0 := by
+      have hs := Nat.ModEq.sub_right hle (Nat.le_refl q) hmod
+      simpa [Nat.ModEq] using hs
+    rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hsub) with h1 | heq
+    · exact hm1 h1
+    · exact hm (heq.symm ▸ hp)
+  refine ⟨lo + r, by omega, by omega, List.any_eq_false.mpr ?_⟩
+  intro q hq htrue
+  have hp : q ≤ B + 2 * (lo + r) ∧ (B + 2 * (lo + r) - q).Prime :=
+    of_decide_eq_true htrue
+  rcases hpad q hq with rfl | rfl | rfl | rfl
+  · exact kill 9 _ _ (by decide) (by decide) ha hp
+  · exact kill 25 _ _ (by decide) (by decide) hb hp
+  · exact kill 49 _ _ (by decide) (by decide) hc hp
+  · exact kill 121 _ _ (by decide) (by decide) hd hp
+
+theorem leaf_block_two_sub_one_false_F734 :
+    ¬ (∃ qs : List ℕ, qs.length ≤ 4 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      (∀ j : ℕ, 31250001 ≤ j → j ≤ 39062500 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true)) := by
+  rintro ⟨qs, hlen, _, hcover⟩
+  obtain ⟨j, hjlo, hjhi, hfalse⟩ :=
+    four_shifts_have_uncovered_F734 (10 ^ 270) 31250001 qs hlen
+  have htrue := hcover j hjlo (by omega)
+  rw [hfalse] at htrue
+  contradiction
+
+theorem leaf_block_two_sub_two_false_F734 :
+    ¬ (∃ qs : List ℕ, qs.length ≤ 4 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      (∀ j : ℕ, 39062501 ≤ j → j ≤ 46875000 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true)) := by
+  rintro ⟨qs, hlen, _, hcover⟩
+  obtain ⟨j, hjlo, hjhi, hfalse⟩ :=
+    four_shifts_have_uncovered_F734 (10 ^ 270) 39062501 qs hlen
+  have htrue := hcover j hjlo (by omega)
+  rw [hfalse] at htrue
+  contradiction
+
+theorem leaf_block_two_sub_three_false_F734 :
+    ¬ (∃ qs : List ℕ, qs.length ≤ 3 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      (∀ j : ℕ, 46875001 ≤ j → j ≤ 54687500 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true)) := by
+  rintro ⟨qs, hlen, _, hcover⟩
+  obtain ⟨j, hjlo, hjhi, hfalse⟩ :=
+    four_shifts_have_uncovered_F734 (10 ^ 270) 46875001 qs
+      (Nat.le_trans hlen (by decide : 3 ≤ 4))
+  have htrue := hcover j hjlo (by omega)
+  rw [hfalse] at htrue
+  contradiction
+
+theorem leaf_block_two_sub_four_false_F734 :
+    ¬ (∃ qs : List ℕ, qs.length ≤ 3 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      (∀ j : ℕ, 54687501 ≤ j → j ≤ 62500000 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true)) := by
+  rintro ⟨qs, hlen, _, hcover⟩
+  obtain ⟨j, hjlo, hjhi, hfalse⟩ :=
+    four_shifts_have_uncovered_F734 (10 ^ 270) 54687501 qs
+      (Nat.le_trans hlen (by decide : 3 ≤ 4))
+  have htrue := hcover j hjlo (by omega)
+  rw [hfalse] at htrue
+  contradiction
+
 /-- LEAF 1 of 4: the first sub-block, `31250001 ≤ j ≤ 39062500`, is covered by
 a list of at most 4 primes. This is the first quarter of the block, containing
 the smallest offsets of the block. -/
