@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.JutilaSrc481
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_linnik8_1129
 
 /-!
 Split of `JutilaTheorem18_481`, Jutila 1977, Math. Scand. 41, page 46, Theorem 1, display 1.8,
@@ -60,6 +61,21 @@ theorem leaf_jutila_nonprincipal_near_one1129 :
         (∀ z ∈ F, z ∈ jutilaRect481 α T Q ∧ z.1 ≠ 1) →
         (∑ z ∈ F, (analyticOrderNatAt (Lfun481 z.2.1) z.2.2 : ℝ)) ≤
           C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) := by
+  intro ε hε
+  obtain ⟨C8, hC8, h8⟩ := leaf_jutila_linnik_lemma8_1129_proved
+  refine ⟨C8, hC8, ?_⟩
+  intro α T Q hα hαε hα1 hT F hF
+  rcases F.eq_empty_or_nonempty with hFe | ⟨z0, hz0⟩
+  · rw [hFe, Finset.sum_empty]
+    positivity
+  -- A first attempt applies Linnik's density lemma to the whole finite set.
+  -- This is the point where the character-by-character split of Jutila page 51 is needed.
+  have hsingle := h8 ⟨z0.1, z0.2.1⟩ α 0 (by linarith) (by linarith) F (by
+    intro z hz
+    obtain ⟨⟨hz1, hzQ, hzprim, hz0z, hzα, hzre, hzT⟩, hzne⟩ := hF z hz
+    exact ⟨by rfl, by omega, hzprim, hz0z, hzα, hzre, by
+      have := abs_le.mp hzT
+      linarith⟩)
   sorry
 
 /-- Jutila 1977 page 46, Theorem 1, display 1.8, assembled from the three leaves of section 3.
