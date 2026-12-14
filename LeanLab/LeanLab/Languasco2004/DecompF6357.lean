@@ -17,6 +17,45 @@ def finiteSingular_F6357 (Q : ℝ) (m : ℕ) : ℂ :=
     ∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
       phase (-(m : ℝ) * ((a : ℝ) / q))
 
+/-- A crude uniform bound for the finite rational sum.  The Ramanujan
+sum has at most `q` unit phases and every rational weight has norm at
+most one. -/
+private lemma finiteSingular_norm_le_F6357 (Q : ℝ) (m : ℕ) :
+    ‖finiteSingular_F6357 Q m‖ ≤ (⌊Q⌋₊ : ℝ) ^ 2 := by
+  unfold finiteSingular_F6357
+  rw [norm_sum_le]
+  apply Finset.sum_le_sum
+  intro q hq
+  rw [norm_mul]
+  apply mul_le_mul_of_nonneg_left
+  · unfold rationalWeight
+    rw [norm_div, norm_pow]
+    have hnum : ‖((ArithmeticFunction.moebius q : ℤ) : ℂ)‖ ≤ 1 := by
+      rw [Complex.norm_intCast]
+      have h := ArithmeticFunction.abs_moebius_le_one (n := q)
+      exact_mod_cast h
+    have hden : (1 : ℝ) ≤ ‖((q.totient : ℕ) : ℂ)‖ := by
+      rw [Complex.norm_natCast]
+      have hp : 0 < q := by
+        have := (Finset.mem_Icc.mp hq).1
+        omega
+      exact_mod_cast Nat.totient_pos.mpr hp
+    have hpow : ‖((q.totient : ℕ) : ℂ)‖ ^ 2 ≥ 1 := by
+      nlinarith [sq_nonneg ‖((q.totient : ℕ) : ℂ)‖]
+    nlinarith
+  · rw [norm_sum_le]
+    refine Finset.sum_le_sum fun a _ => ?_
+    rw [Decomp413bRemainderLeaves.norm_phase']
+    have hcard : ((Icc 1 q).filter (fun a => Nat.Coprime a q)).card ≤ q := by
+      calc ((Icc 1 q).filter (fun a => Nat.Coprime a q)).card ≤ (Icc 1 q).card :=
+        Finset.card_filter_le _ _
+      _ = q := by
+        have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+        rw [Nat.card_Icc hq1]
+        omega
+    rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+    exact_mod_cast hcard
+
 /-- LEAF: Extend each finite geometric arc integral to one full period.
 After summing the rational weights, the squared completion error has
 every logarithmic saving, uniformly in the Fourier index. No infinite
@@ -28,6 +67,7 @@ theorem arc_completion_pointwise_F6357 (η A : ℝ)
         finiteSingular_F6357 (Real.log N ^ arcExponent η A) m *
           (unweightedCount N (localization N η) m : ℂ)‖ ^ 2 ≤
         C * localization N η ^ 2 / Real.log N ^ A := by
+  unfold principalCoefficient rationalIntegral
   sorry
 
 /-- LEAF: The even window has at most twice its real length.
