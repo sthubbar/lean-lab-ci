@@ -1,3 +1,7 @@
+import LeanLab.ChenDoubleSieve.P2M_Decomp587k_r0j13_short
+import LeanLab.ChenDoubleSieve.P2M_Decomp587k_r0j11_short
+import LeanLab.ChenDoubleSieve.P2M_Decomp587k_r0j10_short
+import LeanLab.ChenDoubleSieve.P2M_Decomp587k_r0j9_short
 import LeanLab.ChenDoubleSieve.Task587R0J9
 import LeanLab.ChenDoubleSieve.Task587R0J10
 import LeanLab.ChenDoubleSieve.Task587R0J11
@@ -253,7 +257,7 @@ smaller than the original I2_r0_9 leaf. -/
 theorem r0j9_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j9_lo j : ℝ)) (fun j => (r0j9_hi j : ℝ)) φ ≤ ((870161 / 62500000) : ℝ) := by
-  sorry
+  exact LeanLab.P2M.Decomp587k_r0j9.solution hω hz hφ hφtop
 
 /-- The exact original I2_r0_9 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 1 page 30. CONDITIONAL ON r0j9_short. -/
@@ -276,7 +280,7 @@ smaller than the original I2_r0_10 leaf. -/
 theorem r0j10_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j10_lo j : ℝ)) (fun j => (r0j10_hi j : ℝ)) φ ≤ ((9342453 / 1000000000) : ℝ) := by
-  sorry
+  exact LeanLab.P2M.Decomp587k_r0j10.solution hω hz hφ hφtop
 
 /-- The exact original I2_r0_10 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 1 page 30. CONDITIONAL ON r0j10_short. -/
@@ -299,7 +303,7 @@ smaller than the original I2_r0_11 leaf. -/
 theorem r0j11_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j11_lo j : ℝ)) (fun j => (r0j11_hi j : ℝ)) φ ≤ ((2272569 / 500000000) : ℝ) := by
-  sorry
+  exact LeanLab.P2M.Decomp587k_r0j11.solution hω hz hφ hφtop
 
 /-- The exact original I2_r0_11 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 1 page 30. CONDITIONAL ON r0j11_short. -/
@@ -355,7 +359,7 @@ smaller than the original I2_r0_13 leaf. -/
 theorem r0j13_short {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (7 / 2 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j13_lo j : ℝ)) (fun j => (r0j13_hi j : ℝ)) φ ≤ ((24633499 / 1000000000) : ℝ) := by
-  sorry
+  exact LeanLab.P2M.Decomp587k_r0j13.solution hω hz hφ hφtop
 
 /-- The exact original I2_r0_13 statement follows from its smaller profile certificate.
 Wu 2004 page 26, Table 1 row 1 page 30. CONDITIONAL ON r0j13_short. -/
