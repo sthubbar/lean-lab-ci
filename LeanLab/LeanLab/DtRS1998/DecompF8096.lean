@@ -28,12 +28,70 @@ set_option Elab.async false
 /-- LEAF: The first quarter of the target range, 330000000 through 332499998, uses five consecutive half-million kernel windows to show that every even number there has a prime small complement in the banded list. -/
 theorem leaf_chunk33_first_quarter : ∀ x : ℕ, 330000000 ≤ x → x ≤ 332499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  generalize hk : x / 500000 = k
+  have h0 : 660 ≤ k := by omega
+  have h1 : k ≤ 664 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 330000000) (x1 := 330499998)
+      (lo := 330000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 330500000) (x1 := 330999998)
+      (lo := 330500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 331000000) (x1 := 331499998)
+      (lo := 331000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 331500000) (x1 := 331999998)
+      (lo := 331500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 332000000) (x1 := 332499998)
+      (lo := 332000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The second quarter of the target range, 332500000 through 334999998, uses five consecutive half-million kernel windows to show that every even number there has a prime small complement in the banded list. -/
 theorem leaf_chunk33_second_quarter : ∀ x : ℕ, 332500000 ≤ x → x ≤ 334999998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  generalize hk : x / 500000 = k
+  have h0 : 665 ≤ k := by omega
+  have h1 : k ≤ 669 := by omega
+  interval_cases k
+  · exact Certificate294.offset_window (x0 := 332500000) (x1 := 332999998)
+      (lo := 332500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 333000000) (x1 := 333499998)
+      (lo := 333000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 333500000) (x1 := 333999998)
+      (lo := 333500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 334000000) (x1 := 334499998)
+      (lo := 334000189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
+  · exact Certificate294.offset_window (x0 := 334500000) (x1 := 334999998)
+      (lo := 334500189) (W := 899349) (Ds := offsets)
+      (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel)
+      (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The third quarter of the target range, 335000000 through 337499998, uses five consecutive half-million kernel windows to show that every even number there has a prime small complement in the banded list. -/
 theorem leaf_chunk33_third_quarter : ∀ x : ℕ, 335000000 ≤ x → x ≤ 337499998 → 2 ∣ x →
