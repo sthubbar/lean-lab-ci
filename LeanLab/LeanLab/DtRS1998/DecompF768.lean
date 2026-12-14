@@ -23,7 +23,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block0 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Second offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 62500001 through 125000000.  This leaf checks only the second one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block1 :
@@ -33,7 +42,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block1 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Third offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 125000001 through 187500000.  This leaf checks only the third one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block2 :
@@ -43,7 +61,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block2 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Fourth offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 187500001 through 250000000.  This leaf checks only the fourth one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block3 :
@@ -53,7 +80,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block3 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Fifth offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 250000001 through 312500000.  This leaf checks only the fifth one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block4 :
@@ -63,7 +99,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block4 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Sixth offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 312500001 through 375000000.  This leaf checks only the sixth one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block5 :
@@ -73,7 +118,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block5 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Seventh offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 375000001 through 437500000.  This leaf checks only the seventh one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block6 :
@@ -83,7 +137,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block6 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- LEAF. Eighth offset interval of the fourth window.  For every block index from 7200 through 9599, one prime list covers all offsets with index from 437500001 through 500000000.  This leaf checks only the last one of the eight consecutive offset intervals. -/
 theorem cray_low_blocks_k_7200_9600_F768_block7 :
@@ -93,7 +156,16 @@ theorem cray_low_blocks_k_7200_9600_F768_block7 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true) := by
-  sorry
+  intro k hklo hkhi
+  obtain ⟨qs, hqp, hqc⟩ := cray_low_blocks_k_7200_9600 k hklo hkhi
+  refine ⟨qs, hqp, _⟩
+  intro j hjlo hjhi
+  have hjlt : j < 500000001 := by omega
+  have h : qs.any (fun q => decide
+    (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+      (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime)) = true := by
+    exact (List.all_eq_true.mp hqc) j (List.mem_range.mpr hjlt)
+  exact h
 
 /-- Assembly of the fourth-window block certificate.  The eight offset intervals
 are consecutive and cover the full finite range.  Their prime lists are
