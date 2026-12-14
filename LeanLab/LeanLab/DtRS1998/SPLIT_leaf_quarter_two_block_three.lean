@@ -38,6 +38,13 @@ namespace LeanLab.DtRS1998.Decomp270c
 
 open LeanLab Task71.Paper Decomp270a
 
+private lemma task9248_not_prime_of_dvd_of_ne (p r : ℕ) (hr : r.Prime)
+    (hdiv : r ∣ p) (hne : p ≠ r) : ¬ p.Prime := by
+  intro hp
+  rcases hp.eq_one_or_self_of_dvd r hdiv with h | h
+  · exact (hr.ne_one h).elim
+  · exact hne h
+
 /-- LEAF 1 of 4: the first sub-block of the block, `187500001 ≤ j ≤ 195312500`.
 There is a list of at most 4 primes such that every even number `10 ^ 270 + 2 * j`
 of that sub-block has a member `q` of the list with `q ≤ 10 ^ 270 + 2 * j` and the
