@@ -1624,7 +1624,52 @@ theorem helfgott_minor_large_prime_part (N : ℕ) (hN : (10 : ℝ) ^ (27 : ℕ) 
       Real.sqrt (Real.pi / 2) * LeanLab.Helfgott2013.xOf N *
         (0.77962 * LeanLab.Helfgott2013.xOf N + 3.5776e-4 * LeanLab.Helfgott2013.xOf N) /
           LeanLab.Helfgott2013.κ := by
-  sorry
+  let x := LeanLab.Helfgott2013.xOf N
+  have hx : 4.9e26 ≤ x :=
+    (LeanLab.Helfgott2013.x_bounds (by convert hN using 1 <;> norm_num)).1
+  have h := Task573.prime_moment_upper x hx
+  have hbound (q : ℕ) : (q : ℝ) ≤ (Nat.gcd q 2 : ℝ) * 150000 ↔ q ≤ Nat.gcd q 2 * 150000 := by
+    norm_cast
+  have harcs : Task580.majorArcs x 8 150000 = helfgottMajorArcs x := by
+    ext α
+    simp only [Task580.majorArcs, helfgottMajorArcs, Set.mem_iUnion, hbound]
+  have hdom : Task573.minorDomain x = Set.Ioc (0 : ℝ) 1 \ helfgottMajorArcs x := by
+    rw [show Task573.minorDomain x = Task580.minorDomain x from rfl,
+      Task580.minorDomain_eq_majorArcs_complement, harcs]
+  rw [hdom] at h
+  have hseries : Task573.primeSeries x = fun α => ∑' n : ℕ,
+      (if n.Prime ∧ Real.sqrt x < (n : ℝ) then
+        ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) * LeanLab.HelfgottArcs.e (α * n) *
+          (LeanLab.HelfgottArcs.etaPlus (n / x) : ℂ) else 0) := by
+    funext α
+    unfold Task573.primeSeries Task420.charSeries
+    apply tsum_congr
+    intro n
+    by_cases hn : n.Prime ∧ Real.sqrt x < (n : ℝ)
+    · simp only [hn, and_self, ite_true]
+      have he : LeanLab.Ternary.MMS.e ((n : ℝ) * α) = LeanLab.HelfgottArcs.e (α * n) := by
+        unfold LeanLab.Ternary.MMS.e LeanLab.HelfgottArcs.e
+        congr 1
+        push_cast
+        ring
+      rw [he]
+      ring_nf
+    · simp [hn]
+  have hstar : Task573.starNorm x = fun α =>
+      ‖LeanLab.HelfgottArcs.S
+        (fun t => LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.eta2
+          LeanLab.HelfgottArcs.etaT2 (49 * t)) α x‖ := rfl
+  rw [hseries, hstar] at h
+  have hrhs : (Real.sqrt (Real.pi / 2) * (0.77962 + 3.5776e-4)) *
+        (x ^ 2 / LeanLab.Helfgott2013.κ) =
+      Real.sqrt (Real.pi / 2) * x *
+        (0.77962 * x + 3.5776e-4 * x) / LeanLab.Helfgott2013.κ := by
+    have hk : LeanLab.Helfgott2013.κ ≠ 0 := by
+      unfold LeanLab.Helfgott2013.κ
+      norm_num
+    field_simp [hk]
+  rw [hrhs] at h
+  exact h
 
 /-- The product of the two page 63 bounds is the 7.27 bound 1.0532e-11 x squared
 over kappa. Helfgott 1312.7748v2 page 63 equation 7.27. -/
