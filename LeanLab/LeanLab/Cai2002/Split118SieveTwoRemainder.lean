@@ -163,7 +163,7 @@ theorem leaf118TwoR_decomp (N : ℕ) (B : ℝ) :
   exact leaf118TwoR_decomp_one N d (Finset.mem_filter.mp hd).2.2
 
 
-/-! ### Auxiliary lemmas for the leaves R2 and R3 -/
+/-! ### Auxiliary lemmas for the leaves R1, R2 and R3 -/
 
 section Split118SieveTwoRemainderAux
 
@@ -655,24 +655,6 @@ private lemma sum_inv_caiE118Two_le {N : ℕ} (hN : 1 ≤ N) :
   · intro e _ _
     positivity
 
-end Split118SieveTwoRemainderAux
-
-/-- LEAF: Cai 2002 page 603, display 4.12. Class HARD, cited wall: Lemma 4 of page 599, Wu 1993,
-WuMeanValue118 in AnalyticInputs118.lean, with g(a) = #{e ∈ E : e = a} ≤ 1, x = N, θ = 0.95,
-A = 5, and the short interval h = N^θ; it gives R1 ≪ N^θ / log^5 N for B = B(5) > 0. -/
-theorem leaf118TwoR_R1 :
-    ∃ B : ℝ, 0 < B ∧ ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
-      (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Squarefree d ∧ Nat.Coprime d N),
-        |∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d),
-          ((((range (N + 1)).filter (fun p => p.Prime ∧
-              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)).card : ℝ) -
-            (li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) /
-              (Nat.totient d : ℝ))|) ≤
-        K * ((N : ℝ) ^ (0.95 : ℝ) / Real.log N ^ 5) := by
-  sorry
-
-/-! ### display 4.11: the remainder `R2` -/
-
 /-- `c ≤ N ^ (1/k)` when `c ^ k ≤ N`. -/
 private lemma le_rpow_one_div_nat {c : ℝ} (hc : 0 ≤ c) {k : ℕ} (hk : 0 < k) {N : ℝ}
     (h : c ^ k ≤ N) : c ≤ N ^ (1/(k:ℝ)) := by
@@ -689,6 +671,278 @@ private lemma four_le_rpow_one_sixth {N : ℝ} (hN : 4096 ≤ N) : (4:ℝ) ≤ N
 private lemma two_le_rpow_one_twentieth {N : ℝ} (hN : 1048576 ≤ N) : (2:ℝ) ≤ N ^ (1/20:ℝ) :=
   le_rpow_one_div_nat (c := 2) (k := 20) (by norm_num) (by norm_num)
     (by rw [show (2:ℝ)^20 = 1048576 by norm_num]; exact hN)
+
+
+end Split118SieveTwoRemainderAux
+
+/-! ### display 4.12: `R1` reduced to Wu's mean value theorem -/
+
+private lemma caiE118Two_coprime {N e : ℕ} (he : e ∈ caiE118Two N) : Nat.Coprime e N := by
+  obtain ⟨p1, p2, -, -, -, -, -, -, -, h8⟩ := mem_caiE118Two he
+  exact h8
+
+private lemma caiE118Two_four_le {N e : ℕ} (he : e ∈ caiE118Two N) : 4 ≤ e := by
+  obtain ⟨p1, p2, hp1, hp2, rfl, -⟩ := mem_caiE118Two he
+  have h1 := hp1.two_le
+  have h2 := hp2.two_le
+  nlinarith
+
+private lemma caiE118Two_mem_Icc {N e : ℕ} (he : e ∈ caiE118Two N) :
+    e ∈ Finset.Icc 1 N := by
+  have h1 := caiE118Two_pos he
+  have h2 := Finset.mem_range.mp (Finset.mem_filter.mp he).1
+  simp only [Finset.mem_Icc]
+  omega
+
+private lemma caiE118Two_mem_Icc_rpow {N : ℕ} (hN : 2 ≤ N) {e : ℕ}
+    (he : e ∈ caiE118Two N) : e ∈ Finset.Icc 1 ⌊(N : ℝ) ^ (5 / 6 : ℝ)⌋₊ := by
+  have h1 := caiE118Two_pos he
+  have h2 : (e : ℝ) ≤ (N : ℝ) ^ (5 / 6 : ℝ) := caiE118Two_le hN he
+  simp only [Finset.mem_Icc]
+  exact ⟨by omega, Nat.le_floor h2⟩
+
+/-- If `(e, N) = 1` and `e` divides `N` then `e = 1`. -/
+private lemma eq_one_of_coprime_of_dvd {e N : ℕ} (hcop : Nat.Coprime e N) (he : e ∣ N) :
+    e = 1 := by
+  have h1 : e ∣ Nat.gcd e N := Nat.dvd_gcd (dvd_refl e) he
+  rw [Nat.Coprime.gcd_eq_one hcop] at h1
+  exact Nat.dvd_one.mp h1
+
+/-- `d ∣ N - m` and `m ≡ N [MOD d]` agree when `m ≤ N`. -/
+private lemma dvd_sub_iff_modeq {d N m : ℕ} (hm : m ≤ N) : d ∣ N - m ↔ m ≡ N [MOD d] :=
+  (Nat.modEq_iff_dvd' hm).symm
+
+/-- `2 ≤ (N - N^0.95)/e` for `e` in `E` and `N ≥ 2^20`. -/
+private lemma two_le_lo_div {N : ℕ} (hN : 2 ^ 20 ≤ N) {e : ℕ} (he : e ∈ caiE118Two N) :
+    2 ≤ ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ) := by
+  have hN2 : 2 ≤ N := le_trans (by norm_num : 2 ≤ 2 ^ 20) hN
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hepos : (0 : ℝ) < (e : ℝ) := by
+    have := caiE118Two_pos he
+    exact_mod_cast this
+  have he5 : (e : ℝ) ≤ (N : ℝ) ^ (5 / 6 : ℝ) := caiE118Two_le hN2 he
+  have h4 : (4 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ) :=
+    four_le_rpow_one_sixth (by exact_mod_cast (le_trans (by norm_num : 4096 ≤ 2 ^ 20) hN))
+  have hfive : (0 : ℝ) < (N : ℝ) ^ (5 / 6 : ℝ) := Real.rpow_pos_of_pos hNpos _
+  have hprod : (N : ℝ) ^ (5 / 6 : ℝ) * (N : ℝ) ^ (1 / 6 : ℝ) = (N : ℝ) := by
+    rw [← Real.rpow_add hNpos]
+    norm_num
+  have htwo20 : (2 : ℝ) ≤ (N : ℝ) ^ (1 / 20 : ℝ) :=
+    two_le_rpow_one_twentieth
+      (by exact_mod_cast (le_trans (by norm_num : 1048576 ≤ 2 ^ 20) hN))
+  have hkey2 : 2 * (N : ℝ) ^ (0.95 : ℝ) ≤ (N : ℝ) := by
+    have hmul := mul_le_mul_of_nonneg_left htwo20
+      (show (0 : ℝ) ≤ (N : ℝ) ^ (0.95 : ℝ) by positivity)
+    have h1 : (N : ℝ) ^ (0.95 : ℝ) * (N : ℝ) ^ (1 / 20 : ℝ) = (N : ℝ) := by
+      rw [← Real.rpow_add hNpos]
+      norm_num
+    linarith [hmul, h1]
+  rw [le_div_iff₀ hepos]
+  nlinarith [he5, h4, hprod, hfive, hkey2]
+
+/-- `2 ≤ N/e` for `e` in `E` and `N ≥ 2^20`. -/
+private lemma two_le_N_div {N : ℕ} (hN : 2 ^ 20 ≤ N) {e : ℕ} (he : e ∈ caiE118Two N) :
+    2 ≤ (N : ℝ) / (e : ℝ) := by
+  have hN2 : 2 ≤ N := le_trans (by norm_num : 2 ≤ 2 ^ 20) hN
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hepos : (0 : ℝ) < (e : ℝ) := by
+    have := caiE118Two_pos he
+    exact_mod_cast this
+  have he5 : (e : ℝ) ≤ (N : ℝ) ^ (5 / 6 : ℝ) := caiE118Two_le hN2 he
+  have h4 : (4 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ) :=
+    four_le_rpow_one_sixth (by exact_mod_cast (le_trans (by norm_num : 4096 ≤ 2 ^ 20) hN))
+  have hfive : (0 : ℝ) < (N : ℝ) ^ (5 / 6 : ℝ) := Real.rpow_pos_of_pos hNpos _
+  have hprod : (N : ℝ) ^ (5 / 6 : ℝ) * (N : ℝ) ^ (1 / 6 : ℝ) = (N : ℝ) := by
+    rw [← Real.rpow_add hNpos]
+    norm_num
+  rw [le_div_iff₀ hepos]
+  nlinarith [he5, h4, hprod, hfive]
+
+/-- For `e` in `E` and any `d`, the set of primes counted by Cai at page 603 display 4.12
+coincides with the set counted by Wu's `H_1` at `z = N - N^0.95`, `h = N^0.95`: the two differ
+only in the upper endpoint (`e p < N` against `e p ≤ N`, impossible to differ since `e p = N`
+with `(e, N) = 1` forces `e = 1` while `e` in `E` has `e ≥ 4`) and in the shape of the
+congruence (`d ∣ N - e p` against `e p ≡ N (mod d)`, the same condition for `e p ≤ N`). -/
+private lemma R1set_eq_wuSet {N : ℕ} {e : ℕ} (he : e ∈ caiE118Two N) (d : ℕ) :
+    (range (N + 1)).filter (fun p => p.Prime ∧
+        (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)
+      = (range (N + 1)).filter (fun p => p.Prime ∧
+        (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+          ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d]) := by
+  classical
+  have hcop : Nat.Coprime e N := caiE118Two_coprime he
+  have he4 : 4 ≤ e := caiE118Two_four_le he
+  refine Finset.filter_congr fun p _ => ?_
+  constructor
+  · rintro ⟨hpp, hlo, hlt, hdiv⟩
+    exact ⟨hpp, hlo, by exact_mod_cast hlt.le, (dvd_sub_iff_modeq hlt.le).mp hdiv⟩
+  · rintro ⟨hpp, hlo, hle, hmod⟩
+    have hle' : e * p ≤ N := by exact_mod_cast hle
+    have hne : e * p ≠ N := by
+      intro h
+      have he1 : e = 1 := eq_one_of_coprime_of_dvd hcop (h ▸ dvd_mul_right e p)
+      omega
+    exact ⟨hpp, hlo, lt_of_le_of_ne hle' hne, (dvd_sub_iff_modeq hle').mpr hmod⟩
+
+/-- Wu 1993, Theoreme 2, display 1.7 page 111, in the form Cai uses at page 603 display 4.12:
+`theta = 0.95`, `beta = 5/6`, `z = N - N^0.95`, `h = N^0.95`, residue `a = N`, moduli up to the
+level `D = N^0.45/log^B N` of display 4.10, coefficients bounded by one with the size constant
+fixed so that `K` is independent of the coefficient sequence. The counted object is Wu's `H_1`
+with the strict lower endpoint `z < l p` and the congruence `l p ≡ N (mod d)`. This hypothesis is
+`leaf_split118_wu_theorem2_bdd` (Split118SieveThree.lean) specialised to one `theta` and `z`, and
+that leaf is a CITED wall, so it is taken here as a hypothesis rather than proved. -/
+private theorem leaf118TwoR_R1_of_wu
+    (hwu : ∃ B : ℝ, 0 < B ∧ ∃ K : ℝ, 0 < K ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+        (∑ n ∈ Finset.Icc 1 N, g n ^ 2 / (n : ℝ) ≤ 1 + Real.log N) →
+        (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Nat.Coprime d N),
+          abs (∑ e ∈ (Finset.Icc 1 ⌊(N : ℝ) ^ (5 / 6 : ℝ)⌋₊).filter (fun e => Nat.Coprime e d),
+            g e * (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)))) ≤
+          K * ((N : ℝ) ^ (0.95 : ℝ) / Real.log N ^ 5)) :
+    ∃ B : ℝ, 0 < B ∧ ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
+      (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Squarefree d ∧ Nat.Coprime d N),
+        |∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d),
+          ((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)).card : ℝ) -
+            (li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) /
+              (Nat.totient d : ℝ))|) ≤
+        K * ((N : ℝ) ^ (0.95 : ℝ) / Real.log N ^ 5) := by
+  classical
+  obtain ⟨B, hB, K, hK, N0, hN0⟩ := hwu
+  refine ⟨B, hB, K, max N0 (2 ^ 20), fun N hEven hN => ?_⟩
+  have hN0' : N0 ≤ N := (le_max_left _ _).trans hN
+  have hNb : 2 ^ 20 ≤ N := (le_max_right _ _).trans hN
+  have hN2 : 2 ≤ N := le_trans (by norm_num : 2 ≤ 2 ^ 20) hNb
+  set g : ℕ → ℝ := fun n => if n ∈ caiE118Two N then 1 else 0 with hgdef
+  have hg1 : ∀ n, |g n| ≤ 1 := by
+    intro n
+    simp only [hgdef]
+    split_ifs <;> norm_num
+  have hcoe : (∑ n ∈ Finset.Icc 1 N, g n ^ 2 / (n : ℝ)) ≤ 1 + Real.log N := by
+    have hterm : ∀ n : ℕ, g n ^ 2 / (n : ℝ) = if n ∈ caiE118Two N then 1 / (n : ℝ) else 0 := by
+      intro n
+      simp only [hgdef]
+      split_ifs with h <;> simp
+    have hfil : (Finset.Icc 1 N).filter (fun n => n ∈ caiE118Two N) = caiE118Two N := by
+      ext x
+      simp only [Finset.mem_filter]
+      exact ⟨fun h => h.2, fun h => ⟨caiE118Two_mem_Icc h, h⟩⟩
+    rw [Finset.sum_congr rfl (fun n _ => hterm n), ← Finset.sum_filter, hfil]
+    exact sum_inv_caiE118Two_le (by omega)
+  have hkey := hN0 N hN0' g hg1 hcoe
+  refine le_trans ?_ hkey
+  -- termwise: for every modulus in R1's range the two absolute values agree
+  have hinner : ∀ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter
+      (fun d => Squarefree d ∧ Nat.Coprime d N),
+      |∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d), ((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)).card : ℝ) -
+            (li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) /
+              (Nat.totient d : ℝ))| =
+      abs (∑ e ∈ (Finset.Icc 1 ⌊(N : ℝ) ^ (5 / 6 : ℝ)⌋₊).filter (fun e => Nat.Coprime e d),
+        g e * (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t))) := by
+    intro d hd
+    have hd1 : 1 ≤ d := (Finset.mem_Icc.mp (Finset.mem_filter.mp hd).1).1
+    congr 1
+    have hterm : ∀ e ∈ caiE118Two N,
+        ((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)).card : ℝ) -
+            (li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) /
+              (Nat.totient d : ℝ))
+          = (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)) := by
+      intro e he
+      have hset := R1set_eq_wuSet he d
+      have hcard : ((range (N + 1)).filter (fun p => p.Prime ∧
+            (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧
+              d ∣ N - e * p)).card
+          = ((range (N + 1)).filter (fun p => p.Prime ∧
+            (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+              ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card := by
+        rw [hset]
+      have hint : (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+            1 / Real.log t) = li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e) := by
+        rw [← li118_sub_eq (two_le_lo_div hNb he) (two_le_N_div hNb he)]
+      rw [hcard, hint]
+      ring
+    have hsupp : (∑ e ∈ (Finset.Icc 1 ⌊(N : ℝ) ^ (5 / 6 : ℝ)⌋₊).filter (fun e => Nat.Coprime e d),
+        g e * (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t))) = ∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d), (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)) := by
+      have h1 : ∀ e : ℕ, g e * (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)) = if e ∈ caiE118Two N then (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)) else 0 := by
+        intro e
+        simp only [hgdef]
+        split_ifs with h <;> simp [h]
+      rw [Finset.sum_congr rfl (fun e _ => h1 e), ← Finset.sum_filter]
+      congr 1
+      ext e
+      simp only [Finset.mem_filter]
+      constructor
+      · rintro ⟨⟨-, hcop⟩, hE⟩
+        exact ⟨hE, hcop⟩
+      · rintro ⟨hE, hcop⟩
+        exact ⟨⟨caiE118Two_mem_Icc_rpow hN2 hE, hcop⟩, hE⟩
+    calc (∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d), ((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)).card : ℝ) -
+            (li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) /
+              (Nat.totient d : ℝ)))
+        = ∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d), (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)) :=
+          Finset.sum_congr rfl (fun e he => hterm e (Finset.mem_filter.mp he).1)
+      _ = ∑ e ∈ (Finset.Icc 1 ⌊(N : ℝ) ^ (5 / 6 : ℝ)⌋₊).filter (fun e => Nat.Coprime e d),
+            g e * (((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧
+                ((e * p : ℕ) : ℝ) ≤ (N : ℝ) ∧ e * p ≡ N [MOD d])).card : ℕ) : ℝ) -
+          1 / (Nat.totient d : ℝ) * (∫ t in ((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / (e : ℝ)..(N : ℝ) / (e : ℝ),
+                1 / Real.log t)) := hsupp.symm
+  rw [Finset.sum_congr rfl hinner]
+  exact Finset.sum_le_sum_of_subset_of_nonneg
+    (fun d hd => Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hd).1, (Finset.mem_filter.mp hd).2.2⟩)
+    (fun d _ _ => abs_nonneg _)
+
+
+/-- LEAF: Cai 2002 page 603, display 4.12. Class HARD, cited wall: Lemma 4 of page 599, Wu 1993,
+WuMeanValue118 in AnalyticInputs118.lean, with g(a) = #{e ∈ E : e = a} ≤ 1, x = N, θ = 0.95,
+A = 5, and the short interval h = N^θ; it gives R1 ≪ N^θ / log^5 N for B = B(5) > 0. -/
+theorem leaf118TwoR_R1 :
+    ∃ B : ℝ, 0 < B ∧ ∃ K : ℝ, ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
+      (∑ d ∈ (Finset.Icc 1 ⌊caiD118Two N 0.95 B⌋₊).filter (fun d => Squarefree d ∧ Nat.Coprime d N),
+        |∑ e ∈ (caiE118Two N).filter (fun e => Nat.Coprime e d),
+          ((((range (N + 1)).filter (fun p => p.Prime ∧
+              (N : ℝ) - (N : ℝ) ^ (0.95 : ℝ) < ((e * p : ℕ) : ℝ) ∧ e * p < N ∧ d ∣ N - e * p)).card : ℝ) -
+            (li118 ((N : ℝ) / e) - li118 (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) /
+              (Nat.totient d : ℝ))|) ≤
+        K * ((N : ℝ) ^ (0.95 : ℝ) / Real.log N ^ 5) := by
+  sorry
+
+/-! ### display 4.11: the remainder `R2` -/
 
 /-- LEAF: Cai 2002 page 603, display 4.11. Class MEDIUM: (e, d) > 1 with e = p1 p2 forces a
 divisor m ∣ d with m ≥ N^{1/11}; with Li(E2) - Li(E1) ≤ N/e, summing 1/φ(d) over d ≤ D with
