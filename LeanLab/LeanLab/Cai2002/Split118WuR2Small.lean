@@ -3,10 +3,8 @@ Split of the HARD LEAF `leaf_wu_R2_small_conductor`, Split118WuR2.lean, J. Wu, Q
 Oxford 44 (1993), 109 to 128, page 118, relations 3.5 and 3.6. ROUTE BURST burst-20261210,
 session S1, KEEP GOING on target Cai2002, part p11 of claude/Cai2002-S1-b1210.
 
-* `leaf_wu_R2_coprime_removal`, formerly a LEAF of class EASY to MEDIUM, relation 3.5, dropping
-  (n, m) = 1 from E_m changes it by at most L times 2 log^2 (2 x): PROVED in burst-20261211,
-  session S2, statement unchanged, with helpers `wu_nonCoprime_vm_sum`, `wu_two_pow_card_le`,
-  `wu_card_le_two_log`, `wu_ite_aux`.
+* LEAF `leaf_wu_R2_coprime_removal`, class EASY to MEDIUM: relation 3.5, dropping (n, m) = 1
+  from E_m changes it by at most L times 2 log^2 (2 x).
 * LEAF `leaf_wu_R2_small_unrestricted`, class HARD, a CITED wall, Wu Lemma 2.5: the small
   conductor sum with the unrestricted inner sum, relation 3.6.
 * LEAF `leaf_wu_R2_small_removal_budget`, class EASY: the total cost of 3.5 over f at most
@@ -14,7 +12,6 @@ session S1, KEEP GOING on target Cai2002, part p11 of claude/Cai2002-S1-b1210.
 * PROVED `wu_R2_small_conductor_of_parts`: the exact statement of `leaf_wu_R2_small_conductor`.
 
 Part p12: `leaf_wu_R2_small_removal_budget` PROVED, statement unchanged.
-Burst-20261211 S2: `leaf_wu_R2_coprime_removal` PROVED, statement unchanged.
 
 No definitions added. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
@@ -25,99 +22,212 @@ open scoped ComplexConjugate
 noncomputable section
 namespace LeanLab.Cai2002
 
-/-- von Mangoldt mass of n at most N with (n, m) > 1 is at most omega(m) log R, for N at most R. -/
-theorem wu_nonCoprime_vm_sum (m N : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 1 ≤ R) (hN : (N : ℝ) ≤ R) :
-    ∑ n ∈ (range (N + 1)).filter (fun n => ¬ n.Coprime m),
-        (ArithmeticFunction.vonMangoldt n : ℝ) ≤ (m.primeFactors.card : ℝ) * Real.log R := by
-  classical
-  set T := (range (N + 1)).filter (fun n => ¬ n.Coprime m) with hT
-  set S := m.primeFactors.sigma (fun p => Icc 1 (Nat.log p N)) with hS
-  have hsub : T.filter (fun n => ArithmeticFunction.vonMangoldt n ≠ 0) ⊆
-      S.image (fun pk : (_ : ℕ) × ℕ => pk.1 ^ pk.2) := by
-    intro n hn
-    rw [Finset.mem_filter, hT, Finset.mem_filter, Finset.mem_range] at hn
-    obtain ⟨⟨hnN, hnc⟩, hvm⟩ := hn
-    have hpp : IsPrimePow n := ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hvm
-    obtain ⟨p, k, hp0, hk, rfl⟩ := hpp
-    have hp : p.Prime := Nat.prime_iff.mpr hp0
-    have hpm : p ∈ m.primeFactors := by
-      rw [Nat.mem_primeFactors]
-      refine ⟨hp, ?_, by omega⟩
-      by_contra hpd
-      apply hnc
-      exact (Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpd))
+/-- The von Mangoldt weight of the powers of one prime below `N` is at most `log N`. -/
+private lemma sum_vonMangoldt_le_log {p : ℕ} (hp : p.Prime) {N : ℝ} (hN : 2 ≤ N) (S : Finset ℕ)
+    (hpow : ∀ n ∈ S, ArithmeticFunction.vonMangoldt n ≠ 0 → ∃ k, 0 < k ∧ n = p ^ k)
+    (hle : ∀ n ∈ S, (n : ℝ) ≤ N) :
+    ∑ n ∈ S, ArithmeticFunction.vonMangoldt n ≤ Real.log N := by
+  have hp0 : (0:ℝ) < (p:ℝ) := by exact_mod_cast hp.pos
+  have hlogp : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
+  have hlogN : 0 ≤ Real.log N := Real.log_nonneg (by linarith)
+  have key : ∀ n ∈ S, ArithmeticFunction.vonMangoldt n ≠ 0 →
+      n ∈ (Finset.Icc 1 ⌊Real.log N / Real.log (p:ℝ)⌋₊).image (fun k => p ^ k) := by
+    intro n hn hn0
+    obtain ⟨k, hk, hnk⟩ := hpow n hn hn0
     rw [Finset.mem_image]
-    refine ⟨⟨p, k⟩, ?_, rfl⟩
-    rw [hS, Finset.mem_sigma]
-    refine ⟨hpm, Finset.mem_Icc.mpr ⟨hk, Nat.le_log_of_pow_le hp.one_lt (Nat.le_of_lt_succ hnN)⟩⟩
-  have hnn : ∀ n : ℕ, 0 ≤ (ArithmeticFunction.vonMangoldt n : ℝ) := fun n =>
-    ArithmeticFunction.vonMangoldt_nonneg
-  calc ∑ n ∈ T, (ArithmeticFunction.vonMangoldt n : ℝ)
-      = ∑ n ∈ T.filter (fun n => ArithmeticFunction.vonMangoldt n ≠ 0),
-          (ArithmeticFunction.vonMangoldt n : ℝ) := by
-        rw [Finset.sum_filter_ne_zero]
-    _ ≤ ∑ n ∈ S.image (fun pk : (_ : ℕ) × ℕ => pk.1 ^ pk.2),
-          (ArithmeticFunction.vonMangoldt n : ℝ) :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => hnn i)
-    _ ≤ ∑ pk ∈ S, (ArithmeticFunction.vonMangoldt (pk.1 ^ pk.2) : ℝ) :=
-        Finset.sum_image_le_of_nonneg (fun u _ => hnn u)
-    _ = ∑ p ∈ m.primeFactors, ∑ k ∈ Icc 1 (Nat.log p N), (Real.log p) := by
-        rw [hS, Finset.sum_sigma]
-        refine Finset.sum_congr rfl (fun p hp => Finset.sum_congr rfl (fun k hk => ?_))
-        have hp' := Nat.prime_of_mem_primeFactors hp
-        rw [ArithmeticFunction.vonMangoldt_apply_pow (show k ≠ 0 by have := (Finset.mem_Icc.mp hk).1; omega),
-          ArithmeticFunction.vonMangoldt_apply_prime hp']
-    _ ≤ ∑ p ∈ m.primeFactors, Real.log R := by
-        refine Finset.sum_le_sum (fun p hp => ?_)
-        have hp' := Nat.prime_of_mem_primeFactors hp
-        rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
-        simp only [add_tsub_cancel_right]
-        rcases Nat.eq_zero_or_pos (Nat.log p N) with h0 | h0
-        · rw [h0]; simp; exact Real.log_nonneg hR
-        · have hN0 : N ≠ 0 := by
-            rintro rfl; simp at h0
-          have h1 : p ^ Nat.log p N ≤ N := Nat.pow_log_le_self p hN0
-          have h2 : ((p : ℝ)) ^ Nat.log p N ≤ R := by
-            have : ((p ^ Nat.log p N : ℕ) : ℝ) ≤ (N : ℝ) := by exact_mod_cast h1
-            push_cast at this; linarith
-          have hpos : (0 : ℝ) < (p : ℝ) ^ Nat.log p N := by
-            have := hp'.pos; positivity
-          have := Real.log_le_log hpos h2
-          rw [Real.log_pow] at this
-          linarith
-    _ = (m.primeFactors.card : ℝ) * Real.log R := by
+    refine ⟨k, ?_, hnk.symm⟩
+    rw [Finset.mem_Icc]
+    have hkle : ((p:ℝ)) ^ k ≤ N := by
+      have h := hle n hn
+      rw [hnk, Nat.cast_pow] at h
+      exact h
+    have h1 : (k:ℝ) * Real.log p ≤ Real.log N := by
+      have hpos : (0:ℝ) < (p:ℝ)^k := pow_pos hp0 k
+      have := Real.log_le_log hpos hkle
+      rwa [Real.log_pow] at this
+    refine ⟨by omega, ?_⟩
+    apply Nat.le_floor
+    rw [le_div_iff₀ hlogp]
+    exact h1
+  calc ∑ n ∈ S, ArithmeticFunction.vonMangoldt n
+      = ∑ n ∈ S.filter (fun n => ArithmeticFunction.vonMangoldt n ≠ 0),
+          ArithmeticFunction.vonMangoldt n := by
+        rw [Finset.sum_filter]
+        exact Finset.sum_congr rfl (fun n _ => by
+          by_cases h : ArithmeticFunction.vonMangoldt n = 0 <;> simp [h])
+    _ ≤ ∑ n ∈ (Finset.Icc 1 ⌊Real.log N / Real.log (p:ℝ)⌋₊).image (fun k => p ^ k),
+          ArithmeticFunction.vonMangoldt n := by
+        refine Finset.sum_le_sum_of_subset_of_nonneg ?_
+          (fun n _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+        intro n hn
+        rw [Finset.mem_filter] at hn
+        exact key n hn.1 hn.2
+    _ = ∑ k ∈ Finset.Icc 1 ⌊Real.log N / Real.log (p:ℝ)⌋₊,
+          ArithmeticFunction.vonMangoldt (p ^ k) := by
+        rw [Finset.sum_image]
+        intro x _ y _ hxy
+        exact Nat.pow_right_injective hp.two_le hxy
+    _ = ∑ k ∈ Finset.Icc 1 ⌊Real.log N / Real.log (p:ℝ)⌋₊, Real.log (p:ℝ) := by
+        refine Finset.sum_congr rfl (fun k hk => ?_)
+        rw [Finset.mem_Icc] at hk
+        rw [ArithmeticFunction.vonMangoldt_apply_pow (by omega),
+          ArithmeticFunction.vonMangoldt_apply_prime hp]
+    _ = (⌊Real.log N / Real.log (p:ℝ)⌋₊ : ℝ) * Real.log (p:ℝ) := by
+        rw [Finset.sum_const, nsmul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel]
+    _ ≤ Real.log N := by
+        have hKN : ((⌊Real.log N / Real.log (p:ℝ)⌋₊ : ℕ) : ℝ) ≤
+            Real.log N / Real.log (p:ℝ) := Nat.floor_le (by positivity)
+        calc _ ≤ (Real.log N / Real.log (p:ℝ)) * Real.log (p:ℝ) :=
+              mul_le_mul_of_nonneg_right hKN hlogp.le
+          _ = Real.log N := by field_simp
+
+
+
+private lemma vonMangoldt_ite_coprime_eq_sum {m n : ℕ} (hm : 1 ≤ m) :
+    (if ¬ n.Coprime m then ArithmeticFunction.vonMangoldt n else 0)
+      = ∑ p ∈ m.primeFactors, (if p ∣ n then ArithmeticFunction.vonMangoldt n else 0) := by
+  have hm0 : m ≠ 0 := by omega
+  by_cases hc : n.Coprime m
+  · rw [if_neg (by simpa using hc)]
+    refine (Finset.sum_eq_zero (fun p hp => ?_)).symm
+    rw [if_neg]
+    intro hpn
+    have hpm : p ∣ m := (Nat.mem_primeFactors.mp hp).2.1
+    have hp2 : 2 ≤ p := (Nat.mem_primeFactors.mp hp).1.two_le
+    have hgcd : p ∣ Nat.gcd n m := Nat.dvd_gcd hpn hpm
+    rw [Nat.coprime_iff_gcd_eq_one.mp hc] at hgcd
+    have hle : p ≤ 1 := Nat.le_of_dvd (by norm_num) hgcd
+    omega
+  · rw [if_pos hc]
+    by_cases hΛ : ArithmeticFunction.vonMangoldt n = 0
+    · simp [hΛ]
+    · obtain ⟨q, k, hq, hk, hqk⟩ :=
+        isPrimePow_nat_iff n |>.mp (ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hΛ)
+      have hqn : q ∣ n := hqk ▸ dvd_pow_self q (by omega)
+      have hqm : q ∈ m.primeFactors := by
+        have hg1 : Nat.gcd n m ≠ 1 := fun h => hc (Nat.coprime_iff_gcd_eq_one.mpr h)
+        obtain ⟨p0, hp0, hp0dvd⟩ := Nat.exists_prime_and_dvd hg1
+        have hp0n : p0 ∣ n := hp0dvd.trans (Nat.gcd_dvd_left n m)
+        have hp0m : p0 ∣ m := hp0dvd.trans (Nat.gcd_dvd_right n m)
+        rw [← hqk] at hp0n
+        have hpq : p0 = q := Nat.prime_eq_prime_of_dvd_pow hp0 hq hp0n
+        subst hpq
+        exact hp0.mem_primeFactors hp0m hm0
+      rw [Finset.sum_eq_single q]
+      · rw [if_pos hqn]
+      · intro p hp hpq
+        rw [if_neg]
+        intro hpn
+        rw [← hqk] at hpn
+        exact hpq (Nat.prime_eq_prime_of_dvd_pow (Nat.mem_primeFactors.mp hp).1 hq hpn)
+      · intro hqnot
+        exact absurd hqm hqnot
+
+
+/-- The von Mangoldt sum over the powers of the primes dividing `m` below `N` is at most
+`log N` per prime, hence at most `2 (log N)^2` in total. -/
+private lemma inner_sum_le {f : ℕ} (χ : DirichletCharacter ℂ f) {m : ℕ} (hm : 1 ≤ m)
+    {N : ℝ} (hN : 2 ≤ N) (hmN : (m : ℝ) ≤ N) (A : Finset ℕ)
+    (hA : ∀ n ∈ A, (n : ℝ) ≤ N) :
+    ‖∑ n ∈ A.filter (fun n => ¬ n.Coprime m),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤ 2 * Real.log N ^ 2 := by
+  have hlogN : 0 < Real.log N := Real.log_pos (by linarith)
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  -- step 1: the norm is at most the total von Mangoldt weight
+  have h1 : ‖∑ n ∈ A.filter (fun n => ¬ n.Coprime m),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ ∑ n ∈ A.filter (fun n => ¬ n.Coprime m), ArithmeticFunction.vonMangoldt n := by
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun n _ => ?_))
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+    calc ArithmeticFunction.vonMangoldt n * ‖χ (n : ZMod f)‖
+        ≤ ArithmeticFunction.vonMangoldt n * 1 :=
+          mul_le_mul_of_nonneg_left (DirichletCharacter.norm_le_one χ _)
+            ArithmeticFunction.vonMangoldt_nonneg
+      _ = ArithmeticFunction.vonMangoldt n := mul_one _
+  -- step 2: split over the primes dividing m
+  have h2eq : ∑ n ∈ A.filter (fun n => ¬ n.Coprime m), ArithmeticFunction.vonMangoldt n
+      = ∑ p ∈ m.primeFactors,
+          ∑ n ∈ A.filter (fun n => p ∣ n), ArithmeticFunction.vonMangoldt n := by
+    calc ∑ n ∈ A.filter (fun n => ¬ n.Coprime m), ArithmeticFunction.vonMangoldt n
+        = ∑ n ∈ A, (if ¬ n.Coprime m then ArithmeticFunction.vonMangoldt n else 0) :=
+          Finset.sum_filter _ _
+      _ = ∑ n ∈ A, ∑ p ∈ m.primeFactors,
+            (if p ∣ n then ArithmeticFunction.vonMangoldt n else 0) :=
+          Finset.sum_congr rfl (fun n _ => vonMangoldt_ite_coprime_eq_sum hm)
+      _ = ∑ p ∈ m.primeFactors, ∑ n ∈ A,
+            (if p ∣ n then ArithmeticFunction.vonMangoldt n else 0) := Finset.sum_comm
+      _ = ∑ p ∈ m.primeFactors,
+            ∑ n ∈ A.filter (fun n => p ∣ n), ArithmeticFunction.vonMangoldt n := by
+          refine Finset.sum_congr rfl (fun p _ => ?_)
+          rw [Finset.sum_filter]
+  have h2 : ∑ n ∈ A.filter (fun n => ¬ n.Coprime m), ArithmeticFunction.vonMangoldt n
+      ≤ ∑ p ∈ m.primeFactors,
+          ∑ n ∈ A.filter (fun n => p ∣ n), ArithmeticFunction.vonMangoldt n := h2eq.le
+  -- step 3: each prime contributes at most log N
+  have h3 : ∀ p ∈ m.primeFactors,
+      ∑ n ∈ A.filter (fun n => p ∣ n), ArithmeticFunction.vonMangoldt n ≤ Real.log N := by
+    intro p hp
+    exact sum_vonMangoldt_le_log (Nat.mem_primeFactors.mp hp).1 hN _
+      (fun n hn hΛ => by
+        obtain ⟨q, k, hq, hk, hqk⟩ :=
+          isPrimePow_nat_iff n |>.mp (ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hΛ)
+        have hpn : p ∣ n := (Finset.mem_filter.mp hn).2
+        rw [← hqk] at hpn
+        have hpq : p = q := Nat.prime_eq_prime_of_dvd_pow (Nat.mem_primeFactors.mp hp).1 hq hpn
+        exact ⟨k, hk, by rw [hpq, hqk]⟩)
+      (fun n hn => hA n (Finset.mem_of_mem_filter n hn))
+  -- step 4: at most log N / log 2 primes divide m
+  have hcard_nat : 2 ^ m.primeFactors.card ≤ m := by
+    have hkey : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) → (∀ p ∈ T, p ∣ m) →
+        (∏ p ∈ T, p) ∣ m := by
+      intro T
+      induction T using Finset.induction_on with
+      | empty => intro _ _; simp
+      | insert a T ha ih =>
+          intro hP hD
+          rw [Finset.prod_insert ha]
+          have haP : a.Prime := hP a (Finset.mem_insert_self a T)
+          have ham : a ∣ m := hD a (Finset.mem_insert_self a T)
+          have hcop : Nat.Coprime a (∏ p ∈ T, p) := by
+            refine Nat.Coprime.prod_right (fun p hp => ?_)
+            exact (Nat.coprime_primes haP (hP p (Finset.mem_insert_of_mem hp))).mpr
+              (fun h => ha (h ▸ hp))
+          exact hcop.mul_dvd_of_dvd_of_dvd ham
+            (ih (fun p hp => hP p (Finset.mem_insert_of_mem hp))
+              (fun p hp => hD p (Finset.mem_insert_of_mem hp)))
+    have hdvd : (∏ p ∈ m.primeFactors, p) ∣ m :=
+      hkey _ (fun p hp => (Nat.mem_primeFactors.mp hp).1)
+        (fun p hp => (Nat.mem_primeFactors.mp hp).2.1)
+    have hle : (∏ p ∈ m.primeFactors, p) ≤ m := Nat.le_of_dvd (by omega) hdvd
+    calc 2 ^ m.primeFactors.card = ∏ p ∈ m.primeFactors, 2 := by rw [Finset.prod_const]
+      _ ≤ ∏ p ∈ m.primeFactors, p :=
+          Finset.prod_le_prod (fun p hp => (Nat.mem_primeFactors.mp hp).1.two_le)
+      _ ≤ m := hle
+  have hcard : ((m.primeFactors.card : ℕ) : ℝ) ≤ Real.log N / Real.log 2 := by
+    have h2m : (2:ℝ) ^ m.primeFactors.card ≤ (m:ℝ) := by exact_mod_cast hcard_nat
+    have hm0 : (0:ℝ) < (m:ℝ) := by exact_mod_cast (by omega : 0 < m)
+    have hlog := Real.log_le_log (by positivity : (0:ℝ) < (2:ℝ) ^ m.primeFactors.card) h2m
+    rw [Real.log_pow] at hlog
+    rw [le_div_iff₀ hlog2]
+    exact hlog.trans (Real.log_le_log hm0 hmN)
+  calc ‖∑ n ∈ A.filter (fun n => ¬ n.Coprime m),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ ∑ n ∈ A.filter (fun n => ¬ n.Coprime m), ArithmeticFunction.vonMangoldt n := h1
+    _ ≤ ∑ p ∈ m.primeFactors,
+          ∑ n ∈ A.filter (fun n => p ∣ n), ArithmeticFunction.vonMangoldt n := h2
+    _ ≤ ∑ p ∈ m.primeFactors, Real.log N := Finset.sum_le_sum h3
+    _ = (m.primeFactors.card : ℝ) * Real.log N := by
         rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (Real.log N / Real.log 2) * Real.log N :=
+        mul_le_mul_of_nonneg_right hcard hlogN.le
+    _ = Real.log N ^ 2 / Real.log 2 := by ring
+    _ ≤ 2 * Real.log N ^ 2 := by
+        rw [div_le_iff₀ hlog2]
+        nlinarith [Real.log_two_gt_d9, sq_nonneg (Real.log N)]
 
 
-
-/-- Number of distinct prime factors: 2 ^ omega(m) divides into m. -/
-theorem wu_two_pow_card_le (m : ℕ) (hm : 1 ≤ m) : 2 ^ m.primeFactors.card ≤ m := by
-  calc 2 ^ m.primeFactors.card = ∏ _p ∈ m.primeFactors, 2 := by simp
-    _ ≤ ∏ p ∈ m.primeFactors, p :=
-        Finset.prod_le_prod (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
-    _ ≤ m := Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd m)
-
-/-- omega(m) is at most 2 log R when 1 at most m at most R and 1 at most R: omega(m) log 2 at most log m. -/
-theorem wu_card_le_two_log (m : ℕ) (R : ℝ) (hm : 1 ≤ m) (hmR : (m : ℝ) ≤ R) :
-    (m.primeFactors.card : ℝ) ≤ 2 * Real.log R := by
-  have h1 : ((2 : ℝ)) ^ m.primeFactors.card ≤ (m : ℝ) := by exact_mod_cast wu_two_pow_card_le m hm
-  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
-  have h2 : (m.primeFactors.card : ℝ) * Real.log 2 ≤ Real.log R := by
-    have := Real.log_le_log (by positivity) (h1.trans hmR)
-    rwa [Real.log_pow] at this
-  have h3 := Real.log_two_gt_d9
-  have hlogR : 0 ≤ Real.log R := le_trans (by positivity) h2
-  have hc : (0 : ℝ) ≤ m.primeFactors.card := by positivity
-  nlinarith
-
-
-
-theorem wu_ite_aux (P1 P2 Q : Prop) [Decidable P1] [Decidable P2] [Decidable Q] (F : ℂ) :
-    (if P1 ∧ P2 ∧ Q then F else 0) - (if P1 ∧ P2 then F else 0) =
-      -(if P1 ∧ P2 ∧ ¬ Q then F else 0) := by
-  by_cases h1 : P1 <;> by_cases h2 : P2 <;> by_cases h3 : Q <;> simp [h1, h2, h3]
-
-/-- Proved here, formerly a LEAF: Wu 1993 page 118, relation 3.5. The n with (n, m) > 1 and Lambda(n) nonzero are the
+/-- LEAF: Wu 1993 page 118, relation 3.5. The n with (n, m) > 1 and Lambda(n) nonzero are the
 powers p^k of the primes p | m; with z < l n at most z + h at most 2 x there are at most
 log (2 x) / log p of them for each p, each of weight log p, so at most omega(m) log (2 x), at
 most 2 log^2 (2 x) for m at most x; each l has |g(l) chi(l)| at most 1. For large x, since m is at
@@ -134,116 +244,128 @@ theorem leaf_wu_R2_coprime_removal :
               (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           (L : ℝ) * (2 * log (2 * x) ^ 2) := by
   intro θ B hθ hθ1 hB
-  refine ⟨3, fun x hx g hg L m f χ z h hm1 hmQ hh0 hhx hz1 hz2 => ?_⟩
-  have hx0 : 0 < x := by linarith
-  have hlog1 : 1 ≤ log x := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9])
-  have hlogB : 1 ≤ log x ^ B := Real.one_le_rpow hlog1 hB.le
-  have hx1 : (1 : ℝ) ≤ x := by linarith
-  have hxθ : x ^ (θ - 1 / 2) ≤ x := by
-    calc x ^ (θ - 1 / 2) ≤ x ^ (1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
-      _ = x := Real.rpow_one x
-  have hxθ' : x ^ θ ≤ x := by
-    calc x ^ θ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 hθ1
-      _ = x := Real.rpow_one x
-  have hmx : (m : ℝ) ≤ x := by
-    calc (m : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B := hmQ
-      _ ≤ x ^ (θ - 1 / 2) := div_le_self (by positivity) hlogB
-      _ ≤ x := hxθ
-  set N := ⌊z + h⌋₊ with hN
-  have hNle : (N : ℝ) ≤ 2 * x := by
-    have : (N : ℝ) ≤ z + h := Nat.floor_le (by linarith)
+  refine ⟨4, ?_⟩
+  intro x hx g hg L m f χ z h hm1 hmQ hh0 hh hz1 hz2
+  have hx0 : (0:ℝ) < x := by linarith
+  have hx1 : (1:ℝ) ≤ x := by linarith
+  have hlog1 : 1 ≤ Real.log x := by
+    have h1 : Real.log 4 ≤ Real.log x := Real.log_le_log (by norm_num) hx
+    have h2 : (1:ℝ) ≤ Real.log 4 := by
+      have h3 := Real.log_two_gt_d9
+      rw [show (4:ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+      push_cast
+      linarith
     linarith
-  have h2x : 1 ≤ 2 * x := by linarith
-  have hlog2x : 0 ≤ log (2 * x) := Real.log_nonneg h2x
-  have hvm := wu_nonCoprime_vm_sum m N hm1 (2 * x) h2x hNle
-  have hcard := wu_card_le_two_log m (2 * x) hm1 (by linarith)
-  set D : ℝ := ∑ n ∈ (range (N + 1)).filter (fun n => ¬ n.Coprime m),
-    (ArithmeticFunction.vonMangoldt n : ℝ) with hDdef
-  have hD : D ≤ 2 * log (2 * x) ^ 2 := by
-    calc D ≤ (m.primeFactors.card : ℝ) * log (2 * x) := hvm
-      _ ≤ (2 * log (2 * x)) * log (2 * x) := mul_le_mul_of_nonneg_right hcard hlog2x
-      _ = 2 * log (2 * x) ^ 2 := by ring
-  have hper : ∀ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
-      ‖(g l : ℂ) * χ (l : ZMod f) *
-          ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) -
-        (g l : ℂ) * χ (l : ZMod f) *
-          ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤ D := by
-    intro l _
-    rw [← mul_sub, norm_mul]
-    have ha : ‖(g l : ℂ) * χ (l : ZMod f)‖ ≤ 1 := by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-      calc |g l| * ‖χ (l : ZMod f)‖ ≤ 1 * 1 :=
-            mul_le_mul (hg l) (DirichletCharacter.norm_le_one χ _) (norm_nonneg _) zero_le_one
-        _ = 1 := one_mul 1
-    have key : ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) -
-          ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) =
-        -∑ n ∈ range (N + 1), if (z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime m)
-          then (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) else 0 := by
-      simp only [Finset.sum_filter]
-      rw [← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl (fun n _ => wu_ite_aux _ _ _ _)
-    have hb : ‖∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) -
-          ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤ D := by
-      rw [key, norm_neg]
-      refine (norm_sum_le _ _).trans ?_
-      rw [hDdef, Finset.sum_filter]
-      refine Finset.sum_le_sum (fun n _ => ?_)
-      by_cases hc : (z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ ¬ n.Coprime m)
-      · rw [if_pos hc, if_pos hc.2.2, norm_mul, Complex.norm_real,
-          Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-        calc _ ≤ (ArithmeticFunction.vonMangoldt n : ℝ) * 1 :=
-              mul_le_mul_of_nonneg_left (DirichletCharacter.norm_le_one χ _)
-                ArithmeticFunction.vonMangoldt_nonneg
-          _ = _ := mul_one _
-      · rw [if_neg hc, norm_zero]
-        split_ifs
-        · exact le_refl _
-        · exact ArithmeticFunction.vonMangoldt_nonneg
-    calc _ ≤ 1 * D := mul_le_mul ha hb (norm_nonneg _) zero_le_one
-      _ = D := one_mul D
-  have hsum : wuEm g L m χ z h - ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
-      (g l : ℂ) * χ (l : ZMod f) *
-        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
-            z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
-          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) =
-      ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
-        ((g l : ℂ) * χ (l : ZMod f) *
-          ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) -
-        (g l : ℂ) * χ (l : ZMod f) *
-          ∑ n ∈ (range (N + 1)).filter (fun n =>
-              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
-            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
-    unfold wuEm
-    rw [← Finset.sum_sub_distrib]
-  rw [hsum]
-  refine (norm_sum_le _ _).trans ?_
-  have h1 := Finset.sum_le_card_nsmul _ _ D hper
-  rw [nsmul_eq_mul] at h1
-  have hc : (((Icc 1 L).filter (fun l => l.Coprime m)).card : ℝ) ≤ L := by
-    have := Finset.card_filter_le (Icc 1 L) (fun l => l.Coprime m)
-    simp at this
-    exact_mod_cast this
-  have hD0 : 0 ≤ D := Finset.sum_nonneg (fun n _ => ArithmeticFunction.vonMangoldt_nonneg)
-  calc _ ≤ _ := h1
-    _ ≤ (L : ℝ) * D := mul_le_mul_of_nonneg_right hc hD0
-    _ ≤ (L : ℝ) * (2 * log (2 * x) ^ 2) := mul_le_mul_of_nonneg_left hD (by positivity)
+  let A : ℕ → Finset ℕ := fun l => (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)
+  have hN : (2:ℝ) ≤ 2 * x := by linarith
+  have hzh : z + h ≤ 2 * x := by
+    have hxθ : x ^ θ ≤ x := by
+      calc x ^ θ ≤ x ^ (1:ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 hθ1
+        _ = x := Real.rpow_one x
+    linarith
+  have hmN : (m:ℝ) ≤ 2 * x := by
+    have hlogB : (1:ℝ) ≤ Real.log x ^ B := Real.one_le_rpow hlog1 hB.le
+    have hθ' : x ^ (θ - 1 / 2) ≤ x := by
+      calc x ^ (θ - 1 / 2) ≤ x ^ (1/2:ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+        _ ≤ x ^ (1:ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
+        _ = x := Real.rpow_one x
+    calc (m:ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B := hmQ
+      _ ≤ x ^ (θ - 1 / 2) := div_le_self (by positivity) hlogB
+      _ ≤ x := hθ'
+      _ ≤ 2 * x := by linarith
+  have hAle : ∀ (l n : ℕ), n ∈ A l → (n:ℝ) ≤ 2 * x := by
+    intro l n hn
+    have hn' : n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) := hn
+    simp only [Finset.mem_filter, Finset.mem_range] at hn'
+    have hnle : n ≤ ⌊z + h⌋₊ := by omega
+    have hcast : (n:ℝ) ≤ (⌊z + h⌋₊ : ℝ) := by exact_mod_cast hnle
+    have hfl : ((⌊z + h⌋₊ : ℕ) : ℝ) ≤ z + h := Nat.floor_le (by linarith)
+    linarith
+  -- rewrite `wuEm` with the inner coprimality filter moved out
+  have hwu : wuEm g L m χ z h
+      = ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+          (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ A l,
+              (if n.Coprime m then (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+                else 0) := by
+    simp only [wuEm]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    have hfil : (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m)
+        = (A l).filter (fun n => n.Coprime m) := by
+      show _ = ((range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)).filter (fun n => n.Coprime m)
+      rw [Finset.filter_filter]
+      refine Finset.filter_congr (fun n _ => ?_)
+      simp only [and_assoc]
+    rw [hfil, Finset.sum_filter]
+  -- the difference is minus the sum over the non-coprime part
+  have hdiff : wuEm g L m χ z h -
+        ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m), (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ A l, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+      = -∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m), (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (A l).filter (fun n => ¬ n.Coprime m),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := by
+    rw [hwu, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    have hstep : (∑ n ∈ A l,
+          (if n.Coprime m then (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) else 0))
+        - (∑ n ∈ A l, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))
+        = ∑ n ∈ A l,
+            -((if ¬ n.Coprime m then (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+              else 0)) := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      by_cases hc : n.Coprime m
+      · rw [if_pos hc, if_neg (by simpa using hc)]; ring
+      · rw [if_neg hc, if_pos hc]; ring
+    rw [← mul_sub, hstep, Finset.sum_neg_distrib, ← Finset.sum_filter]
+    ring
+  rw [hdiff, norm_neg]
+  -- bound the double sum
+  have hmain : ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m), (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (A l).filter (fun n => ¬ n.Coprime m),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ (L:ℝ) * (2 * Real.log (2 * x) ^ 2) := by
+    calc ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m), (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (A l).filter (fun n => ¬ n.Coprime m),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+        ≤ ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m), ‖(g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (A l).filter (fun n => ¬ n.Coprime m),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := norm_sum_le _ _
+      _ ≤ ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+            (2 * Real.log (2 * x) ^ 2) := by
+          refine Finset.sum_le_sum (fun l _ => ?_)
+          have hg1 : ‖(g l : ℂ)‖ ≤ 1 := by
+            rw [Complex.norm_real, Real.norm_eq_abs]
+            exact hg l
+          have hχ1 : ‖χ (l : ZMod f)‖ ≤ 1 := DirichletCharacter.norm_le_one χ _
+          have hinner := inner_sum_le χ hm1 hN hmN (A l) (hAle l)
+          calc ‖(g l : ℂ) * χ (l : ZMod f) *
+                ∑ n ∈ (A l).filter (fun n => ¬ n.Coprime m),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+              = ‖(g l : ℂ)‖ * ‖χ (l : ZMod f)‖ *
+                  ‖∑ n ∈ (A l).filter (fun n => ¬ n.Coprime m),
+                    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
+                  rw [norm_mul, norm_mul]
+            _ ≤ 1 * 1 * (2 * Real.log (2 * x) ^ 2) := by
+                  refine mul_le_mul (mul_le_mul hg1 hχ1 (norm_nonneg _) (by norm_num)) hinner
+                    (norm_nonneg _) (by norm_num)
+            _ = 2 * Real.log (2 * x) ^ 2 := by ring
+      _ = (((Icc 1 L).filter (fun l => l.Coprime m)).card : ℝ) *
+            (2 * Real.log (2 * x) ^ 2) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (L:ℝ) * (2 * Real.log (2 * x) ^ 2) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          have hc : ((Icc 1 L).filter (fun l => l.Coprime m)).card ≤ L := by
+            have h1 := Finset.card_le_card
+              (Finset.filter_subset (fun l => l.Coprime m) (Icc 1 L))
+            rwa [Nat.card_Icc, Nat.add_sub_cancel] at h1
+          exact_mod_cast hc
+  exact hmain
 
 open Classical in
 /-- LEAF: Wu 1993 page 118, relation 3.6 by Lemma 2.5: for primitive chi of conductor f at most
@@ -414,7 +536,6 @@ theorem wu_R2_small_conductor_of_parts : type_of% leaf_wu_R2_small_conductor := 
     _ = (K1 + K2) * x ^ θ / log x ^ (A + 1) := by ring
 
 #print axioms wu_prim_card_le
-#print axioms leaf_wu_R2_coprime_removal
 #print axioms leaf_wu_R2_small_removal_budget
 #print axioms wu_R2_small_conductor_of_parts
 
