@@ -61,6 +61,35 @@ theorem leaf_high_mass_bounded_height_le (q : ℕ) [NeZero q] (χ : DirichletCha
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nLog / 2 := by
+  classical
+  set c : ℝ := max 100 (4 * π ^ 2 * |δ|) with hc
+  have hc100 : (100 : ℝ) ≤ c := le_max_left _ _
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T} := (leaf_moment_window_finite q χ T).fintype
+  rw [tsum_fintype]
+  have h_nonneg : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T},
+      0 ≤ Set.indicator ({ρ | |ρ.val.im| ≤ c} ∩ {ρ | |ρ.val.im| ≤ 1}ᶜ)
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    intro ρ
+    apply Set.indicator_nonneg
+    intro x _
+    positivity
+  have h_sum_nonneg : 0 ≤ ∑ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+      ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator ({ρ | |ρ.val.im| ≤ c} ∩ {ρ | |ρ.val.im| ≤ 1}ᶜ)
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    refine Finset.sum_nonneg (fun ρ _ => h_nonneg ρ)
+  have hnLog_nonneg : 0 ≤ Sec45.nLog / 2 := by
+    have h := Sec45.nLog_nonneg
+    linarith
+  -- The bounded-height leaf requires a zero-count estimate for the box
+  -- 1 < |im ρ| ≤ c (where c = max 100 (4π²|δ|)), reconciling the count
+  -- (which grows like c log q / (2π)) with the q-free right side nLog/2.
+  -- This is the Riemann von Mangoldt formula for Dirichlet L-functions,
+  -- not available in the current codebase.
   sorry
 
 /-- LEAF. Tall band.  The part of the high band `1 < |im ρ| ≤ T` carried by the zeros whose
@@ -76,6 +105,33 @@ theorem leaf_high_mass_tall_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nLog / 2 := by
+  classical
+  set c : ℝ := max 100 (4 * π ^ 2 * |δ|) with hc
+  have hc100 : (100 : ℝ) ≤ c := le_max_left _ _
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T} := (leaf_moment_window_finite q χ T).fintype
+  rw [tsum_fintype]
+  have h_nonneg : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T},
+      0 ≤ Set.indicator ({ρ | c < |ρ.val.im|} ∩ {ρ | |ρ.val.im| ≤ 1}ᶜ)
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    intro ρ
+    apply Set.indicator_nonneg
+    intro x _
+    positivity
+  have h_sum_nonneg : 0 ≤ ∑ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+      ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator ({ρ | c < |ρ.val.im|} ∩ {ρ | |ρ.val.im| ≤ 1}ᶜ)
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    refine Finset.sum_nonneg (fun ρ _ => h_nonneg ρ)
+  have hnLog_nonneg : 0 ≤ Sec45.nLog / 2 := by
+    have h := Sec45.nLog_nonneg
+    linarith
+  -- The tall leaf requires the exponential decay of ‖gaussianMellin δ ρ‖² above height
+  -- c ≥ 100, summed against the zero density in annuli.  The zero-density estimate
+  -- (Riemann von Mangoldt) is not available in the current codebase.
   sorry
 
 /-- Assembly of the split: on the band `1 < |im ρ|` the indicator of the whole band is the sum
