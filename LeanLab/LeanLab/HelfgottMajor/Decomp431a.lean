@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.Sampling431
+import LeanLab.HelfgottMajor.Decomp526a
 
 /-!
 Separate positive and negative zero sampling on book Part IV pages 433 and 434.
@@ -74,7 +75,15 @@ theorem positive_sampling_raw (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ 
         sqrt (∫ t in (1 : ℝ)..T, (0.15 * log ((q : ℝ) * t) + 3.389) ^ 2) +
       ‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ *
         (0.15 * log (q : ℝ) + 3.389) := by
-  sorry
+  have hmass : positiveMass χ δ T = Decomp526a.signedMass χ δ T 1 := by
+    unfold positiveMass Decomp526a.signedMass
+    apply tsum_congr
+    intro ρ
+    simp [mellinMassTerm, SplitGaussian123.mellinMassTerm, one_mul]
+  rw [hmass]
+  have h := Decomp526a.one_sign_finite_sampling q χ δ T 1 hT (Or.inl rfl) hzeros
+    (fun t ht => Decomp526a.signed_count_bound χ hχ 1 t ht)
+  nlinarith
 
 /-- LEAF. Book pages 433 and 434, display 16.26 before the scalar weight estimates.
 Only the negative signed zero samples are bounded. Both scalar weight integrals remain explicit.
