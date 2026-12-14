@@ -255,6 +255,60 @@ theorem leaf_sixPrime_principal_mod_one (D : (Fin 5 → ℝ) → Prop)
         referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) :=
   t131_sixPrime_principal_mod_one D hD A hA
 
+/-- The principal `I1` average of the six prime count is the plain count over the width of `I1`:
+the trivial character is `1` at every integer. Needed to pass from the count to the average in
+`leaf_sixPrime_trivial_density`; the same identity is `t131_principal_average_eq_count` in
+T131SixPrimeChar1208.lean. -/
+private theorem t131_principal_average_eq_count (D : (Fin 5 → ℝ) → Prop) (x : ℝ) :
+    referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) =
+      ((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ) /
+        (referenceWidth x : ℂ) := by
+  classical
+  have hone : ∀ n : ℕ, (1 : DirichletCharacter ℂ 1) (n : ZMod 1) = 1 := fun n => by
+    rw [Subsingleton.elim (n : ZMod 1) 1, map_one]
+  unfold referenceAverage
+  rw [Complex.ofReal_sum]
+  simp only [hone, mul_one]
+
+/-- For real `S, w, v, L` with `w` and `L` positive, the complex expression
+`S / w - v / L` has norm `|(S - v w / L) / w|`. Stated on plain real variables so that no
+coercion push ever unfolds a term of the caller. -/
+private theorem t131_norm_div_sub_div (S w v L : ℝ) (hw : 0 < w) (hL : 0 < L) :
+    ‖(S : ℂ) / (w : ℂ) - (v : ℂ) / (L : ℂ)‖ = |(S - v * w / L) / w| := by
+  have h : (S : ℂ) / (w : ℂ) - (v : ℂ) / (L : ℂ) = (((S - v * w / L) / w : ℝ) : ℂ) := by
+    have hwC : (w : ℂ) ≠ 0 := by exact_mod_cast hw.ne'
+    have hLC : (L : ℂ) ≠ 0 := by exact_mod_cast hL.ne'
+    push_cast
+    field_simp
+  rw [h, Complex.norm_real, Real.norm_eq_abs]
+
+/-- For real `S, w, v, L`, the complex expression `S - v w / L` has norm `|S - v w / L|`. -/
+private theorem t131_norm_real_sub_div (S w v L : ℝ) :
+    ‖(S : ℂ) - (v : ℂ) * (w : ℂ) / (L : ℂ)‖ = |S - v * w / L| := by
+  have h : (S : ℂ) - (v : ℂ) * (w : ℂ) / (L : ℂ) = ((S - v * w / L : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [h, Complex.norm_real, Real.norm_eq_abs]
+
+/-- LEAF: P0069 page 42, the I1 density of the six prime count, stated as a count rather than
+an average so that no character or reference window appears in it. Class HARD. This is the
+walled content of `leaf_sixPrime_trivial_density` on its own: the count of six prime tuples
+with product in `I1` is `v` times the width over `log x`, up to every power of `log x`, where
+`v` is the integral over the page 42 region. It needs a five dimensional prime density over
+the polytope `D` with a relative error beating every power of `log x`; in the tree the only
+statements of that shape are hypotheses, for example `hp`, `h4` and `h6` of
+`Task795ReferenceDensity.lower_reference_density_of_parts`. -/
+theorem leaf_sixPrime_count_density (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42)
+    (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
+    ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+      ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
+        ‖((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ) -
+          (v : ℂ) * (referenceWidth x : ℂ) / (Real.log x : ℂ)‖ ≤
+          C * referenceWidth x / Real.log x * Real.log x ^ (-A) := by
+  sorry
+
 /-- LEAF: P0069 page 42, the I1 density of the six prime count of one discarded C5 region,
 with no character. Class HARD. By the prime number theorem with the de la Vallee Poussin
 error for p6 in I1 divided by p1 to p5, an interval of length at least x to the power 0.15
@@ -270,7 +324,51 @@ theorem leaf_sixPrime_trivial_density (D : (Fin 5 → ℝ) → Prop)
       ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
         ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) -
           (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨v, hv0, hvI, hT⟩ := leaf_sixPrime_count_density D hD hpoly
+  refine ⟨v, hv0, hvI, fun A hA => ?_⟩
+  obtain ⟨C, X0, hC⟩ := hT A hA
+  refine ⟨|C|, max X0 (Real.exp 1), fun x hx => ?_⟩
+  have hxX : X0 ≤ x := (le_max_left _ _).trans hx
+  have hxe : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hxe
+  have hL1 : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hxe
+  have hL : 0 < Real.log x := by linarith
+  have hw : 0 < referenceWidth x := by unfold referenceWidth; positivity
+  have hLp : 0 < Real.log x ^ (-A) := Real.rpow_pos_of_pos hL _
+  have hbound := hC x hxX
+  rw [t131_principal_average_eq_count]
+  rw [t131_norm_div_sub_div (w := referenceWidth x) (L := Real.log x) (v := v)
+    (S := (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ)) hw hL,
+    abs_div, abs_of_pos hw, div_le_iff₀ hw]
+  have hb : |((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) -
+      v * referenceWidth x / Real.log x)| ≤
+      C * referenceWidth x / Real.log x * Real.log x ^ (-A) := by
+    have hthis := hbound
+    rw [t131_norm_real_sub_div (v := v) (w := referenceWidth x) (L := Real.log x)
+      (S := (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ))] at hthis
+    exact hthis
+  have h1 : C * referenceWidth x / Real.log x * Real.log x ^ (-A) ≤
+      |C| * referenceWidth x / Real.log x * Real.log x ^ (-A) := by
+    have hCw : C * referenceWidth x ≤ |C| * referenceWidth x :=
+      mul_le_mul_of_nonneg_right (le_abs_self C) hw.le
+    have hstep : C * referenceWidth x / Real.log x ≤ |C| * referenceWidth x / Real.log x := by
+      rw [div_eq_mul_inv, div_eq_mul_inv]
+      exact mul_le_mul_of_nonneg_right hCw (by positivity : (0:ℝ) ≤ (Real.log x)⁻¹)
+    exact mul_le_mul_of_nonneg_right hstep hLp.le
+  have h2a : |C| * referenceWidth x / Real.log x ≤ |C| * referenceWidth x := by
+    rw [div_le_iff₀ hL]
+    calc |C| * referenceWidth x = |C| * referenceWidth x * 1 := by ring
+      _ ≤ |C| * referenceWidth x * Real.log x := by
+          apply mul_le_mul_of_nonneg_left hL1
+            (by positivity : (0:ℝ) ≤ |C| * referenceWidth x)
+  have h2 : |C| * referenceWidth x / Real.log x * Real.log x ^ (-A) ≤
+      |C| * Real.log x ^ (-A) * referenceWidth x := by
+    have hstep := mul_le_mul_of_nonneg_right h2a hLp.le
+    calc |C| * referenceWidth x / Real.log x * Real.log x ^ (-A)
+        ≤ |C| * referenceWidth x * Real.log x ^ (-A) := hstep
+      _ = |C| * Real.log x ^ (-A) * referenceWidth x := by ring_nf
+  exact hb.trans (h1.trans h2)
 
 /-- The exact statement of `T131SixPrimeChar1208.leaf_sixPrime_principal`, PROVED from the two
 LEAF pieces above. -/
