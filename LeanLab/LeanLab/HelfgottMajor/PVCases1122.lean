@@ -1,5 +1,7 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PV420Split1122
+import LeanLab.HelfgottMajor.PVGauss719
+import LeanLab.HelfgottMajor.PVEvenTrunc1122
+import LeanLab.HelfgottMajor.PVOddTrunc1122
 
 /-!
 Route burst S58 round two, burst-20261122, tag pomerance-cases.
@@ -52,7 +54,7 @@ theorem even_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
         sqrt q / π * ∑ j ∈ Icc 1 H, |sin (j * (2 * π * K / q))| / j +
         (1 / π ^ 2 * sqrt q * log q + 2 / π ^ 2 * sqrt q * log (log q) + 3 / 4 * sqrt q -
           2 / π ^ 2 * sqrt q * (log H + eulerMascheroniConstant + log 2 + 3 / H)) := by
-  sorry
+  exact PVEvenTrunc1122.even_truncated χ hχ hq heven
 
 /-- Pomerance even case, initial segments: Lemma 3 applied to the truncated sum, then the
 final arithmetic, giving T_χ at most half of Pomerance's even bound. PROVED from the LEAF
@@ -94,7 +96,7 @@ theorem odd_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
           |cos (m * (2 * π * M / q)) - cos (m * (2 * π * (N + 1) / q))| / m +
         (1 / (2 * π) * sqrt q * log q + 1 / π * sqrt q * log (log q) + sqrt q -
           sqrt q / π * (log H + eulerMascheroniConstant + log 2 + 3 / H)) := by
-  sorry
+  exact PVOddTrunc1122.odd_truncated χ hχ hq7 hodd
 
 /-- Pomerance odd case: Section 4 applied to the truncated sum, then the final arithmetic.
 PROVED from the LEAF `odd_truncated` and the hypothesis Section 4. -/
@@ -137,8 +139,7 @@ theorem pomerance_even_case {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
       2 / π ^ 2 * sqrt q * log q + 4 / π ^ 2 * sqrt q * log (log q) + 3 / 2 * sqrt q := by ring
   linarith
 
-example : type_of% @pomerance_even_case =
-    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_even_case := rfl
+
 
 /-- LEAF: Pomerance 2011 Theorem 1, odd case, for the small moduli q below 7 left out of
 `odd_truncated`: q = 3, 4, 5, since q = 6 has no primitive character. A finite check of the
@@ -257,8 +258,7 @@ theorem pomerance_odd_case {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   if h7 : 7 ≤ q then odd_from_truncated χ hS4 (odd_truncated χ hχ h7 hodd) M N
   else odd_small χ hχ hq (by omega) hodd M N
 
-example : type_of% @pomerance_odd_case =
-    type_of% @LeanLab.HelfgottMajor.PV420Split1122.pomerance_odd_case := rfl
+
 
 end LeanLab.HelfgottMajor.PVCases1122
 

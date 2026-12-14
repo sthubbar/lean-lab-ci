@@ -1,5 +1,6 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVCases1122
+import LeanLab.HelfgottMajor.PVCotBasic719
+import LeanLab.HelfgottMajor.PVOddLarge1122
 import LeanLab.HelfgottMajor.PVOddCot1122
 
 /-!
@@ -26,24 +27,7 @@ namespace LeanLab.HelfgottMajor.PVOddTrunc1122
 
 open Real Finset
 
-/-- Frolenkov display 14 ingredient, the elementary bound cot x < 1/x for 0 < x < π/2, at
-x = π h/q with 1 ≤ h and 2h < q. PROVED. -/
-theorem cot_le {q h : ℕ} (hh : 1 ≤ h) (h2 : 2 * h < q) :
-    Real.cot (π * h / q) ≤ q / (π * h) := by
-  have hq : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
-  have hhr : (1 : ℝ) ≤ h := by exact_mod_cast hh
-  have h2r : (2 : ℝ) * h < q := by exact_mod_cast h2
-  have hx0 : 0 < π * h / q := by positivity
-  have hx1 : π * h / q < π / 2 := by
-    rw [div_lt_div_iff₀ hq (by norm_num)]
-    nlinarith [pi_pos]
-  have ht := Real.lt_tan hx0 hx1
-  have htpos : 0 < tan (π * h / q) := lt_trans hx0 ht
-  have hc : Real.cot (π * h / q) = 1 / tan (π * h / q) := by
-    rw [Real.cot_eq_cos_div_sin, Real.tan_eq_sin_div_cos, one_div_div]
-  rw [hc]
-  calc 1 / tan (π * h / q) ≤ 1 / (π * h / q) := one_div_le_one_div_of_le hx0 ht.le
-    _ = q / (π * h) := by rw [one_div_div]
+
 
 /-! Private helpers for `odd_cot_bound`: the pairing h ↦ -h in the cotangent form of the Polya
 identity, and the folding of the sum over `ZMod q` onto `1 ≤ h ≤ (q-1)/2`. -/
@@ -1565,8 +1549,7 @@ theorem odd_truncated {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     linarith
   · exact odd_truncated_large χ hχ (by omega) hodd
 
-example : type_of% @odd_truncated =
-    type_of% @LeanLab.HelfgottMajor.PVCases1122.odd_truncated := rfl
+
 
 end LeanLab.HelfgottMajor.PVOddTrunc1122
 
