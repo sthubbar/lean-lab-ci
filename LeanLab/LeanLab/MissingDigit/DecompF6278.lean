@@ -5,7 +5,7 @@ finite-sum identity that exposes the two divisor sums. The assembly
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.MissingDigit.Burst8P2
+import LeanLab.MissingDigit.Burst4Split
 
 namespace LeanLab.MissingDigit.Burst8P2
 
@@ -14,17 +14,15 @@ open LeanLab.MissingDigit LeanLab.MissingDigit.Burst4Split
 
 attribute [local instance] Classical.propDecidable
 
-/-- LEAF: The short interval power saving for the difference between the divisor sum
-and its smooth divisor approximant. This is the analytic estimate used by the assembly. -/
-theorem leaf_F6278_mstt_short_interval_bound
-    (ε : ℝ) (hε : 0 < ε) (hεsmall : ε < 1 / 10) :
-    ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →
-      ∀ H : ℝ, (X : ℝ) ^ ((3 : ℝ) / 5 + ε) ≤ H → H ≤ (X : ℝ) ^ (1 - ε) →
-      ∀ α : ℝ,
-        ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
-          ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ ≤
-          C * H * (X : ℝ) ^ (-(c * ε)) := by
-  sorry
+private theorem norm_eC_w (x : ℝ) : ‖eC x‖ = 1 := by
+  unfold eC
+  have : 2 * (π : ℂ) * Complex.I * (x : ℂ) = ((2 * π * x : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [this, Complex.norm_exp_ofReal_mul_I]
+
+/-- Pointwise exponential factor has unit norm, as in Kim Section 2. -/
+private theorem leaf_F6278_exp_unit (n : ℕ) (α : ℝ) : ‖eC (n * α)‖ = 1 := by
+  simpa using norm_eC_w (n * α)
 
 /-- LEAF: The finite-sum identity that writes the difference of the two divisor sums
 as one sum whose coefficient is the difference of the two divisor functions. -/
@@ -37,6 +35,30 @@ theorem leaf_F6278_difference_identity (ε : ℝ) (X : ℕ) (H : ℝ) (α : ℝ)
   apply Finset.sum_congr rfl
   intro n hn
   ring
+
+/-- The explicit finite sum in the leaf is exactly `S₄ - S♯₄`. -/
+private theorem leaf_F6278_sum_norm_eq_S4 (ε : ℝ) (X : ℕ) (H : ℝ) (α : ℝ) :
+    ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
+        ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ =
+      ‖S4 X H α - S4sharp ε X H α‖ := by
+  rw [← leaf_F6278_difference_identity ε X H α]
+
+/-- LEAF: The short interval power saving for the difference between the divisor sum
+and its smooth divisor approximant. This is the analytic estimate used by the assembly. -/
+theorem leaf_F6278_mstt_short_interval_bound
+    (ε : ℝ) (hε : 0 < ε) (hεsmall : ε < 1 / 10) :
+    ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →
+      ∀ H : ℝ, (X : ℝ) ^ ((3 : ℝ) / 5 + ε) ≤ H → H ≤ (X : ℝ) ^ (1 - ε) →
+      ∀ α : ℝ,
+        ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
+          ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ ≤
+          C * H * (X : ℝ) ^ (-(c * ε)) := by
+  -- After `leaf_F6278_sum_norm_eq_S4`, this is Kim Proposition 2.1 at `X^{3/5+ε}`, hence
+  -- MSTT Forum Math. Pi 11 e29 Theorem 1.1 with a linear phase and `k = 4`. No such bound
+  -- exists in Mathlib or elsewhere in LeanLab; the missing input is that cited theorem.
+  have _ := hε
+  have _ := hεsmall
+  sorry
 
 /-- LEAF: The admissibility step for the short interval estimate. A positive parameter
 below the fixed small threshold satisfies the two parameter conditions. -/
