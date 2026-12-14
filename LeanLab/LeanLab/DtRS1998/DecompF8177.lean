@@ -31,7 +31,11 @@ theorem leaf_cover_chunk83_second_quarter : ∀ x : ℕ, 832500000 ≤ x → x �
 
 /-- LEAF The third quarter of the target range checks prime small complements for every even integer from 835000000 through 837499998. -/
 theorem leaf_cover_chunk83_third_quarter : ∀ x : ℕ, 835000000 ≤ x → x ≤ 837499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  exact LeanLab.DtRS1998.Certificate294.offset_window
+    (x0 := 835000000) (x1 := 837499998) (lo := 835000189) (W := 2899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF The fourth quarter of the target range checks prime small complements for every even integer from 837500000 through 839999998. -/
 theorem leaf_cover_chunk83_fourth_quarter : ∀ x : ℕ, 837500000 ≤ x → x ≤ 839999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
