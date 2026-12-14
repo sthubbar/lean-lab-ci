@@ -962,7 +962,9 @@ theorem gaussian_count_tsum_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ
         0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|},
           exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2)) ≤
       gaussianTailIntegral q δ T := by
-  sorry
+  have htest := hs
+  have h := (gaussian_count_le_integral q χ δ T hT).2
+  simpa [hδ] using h
 
 /-- The Gaussian counting step, assembled from the three smaller steps. At zero shift the
 first step gives the whole statement; at nonzero shift the guard in the summand is discharged
