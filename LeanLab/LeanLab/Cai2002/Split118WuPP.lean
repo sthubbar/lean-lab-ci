@@ -948,6 +948,646 @@ end LargeLHeartbeat
 
 #print axioms leaf_split118_wu_pp_square_large_l
 
+/-! ## Helpers for `leaf_split118_wu_pp_higher`
+
+The prime powers `p ^ k` with `k ≥ 3`: `wuPPw3` on them, the counting of `l` for each of them,
+and the two summatory bounds `∑_{p ^ k ≤ N} log p` and `∑_{Y < p ^ k ≤ N} log p / p ^ k`. -/
+
+private lemma wuPPw3_nonneg' (n : ℕ) : 0 ≤ wuPPw3 n := by
+  unfold wuPPw3
+  split_ifs <;> simp [ArithmeticFunction.vonMangoldt_nonneg]
+
+private lemma wuPPw3_apply_prime' {p : ℕ} (hp : p.Prime) : wuPPw3 p = 0 := by
+  unfold wuPPw3
+  simp [hp]
+
+private lemma wuPPw3_apply_sq' {p : ℕ} (hp : p.Prime) : wuPPw3 (p ^ 2) = 0 := by
+  unfold wuPPw3
+  have hnp : ¬ (p ^ 2).Prime := by
+    intro hs
+    have h1 : 2 = 1 := Nat.Prime.eq_one_of_pow hs
+    omega
+  rw [if_neg hnp, if_pos ⟨p, hp, rfl⟩]
+
+private lemma wuPPw3_pow' {p k : ℕ} (hp : p.Prime) (hk : 3 ≤ k) :
+    wuPPw3 (p ^ k) = Real.log p := by
+  unfold wuPPw3
+  have hnp : ¬ (p ^ k).Prime := by
+    intro hs
+    have h1 : k = 1 := Nat.Prime.eq_one_of_pow hs
+    omega
+  have hnsq : ¬ ∃ q, q.Prime ∧ p ^ k = q ^ 2 := by
+    rintro ⟨q, hq, heq⟩
+    have hdvd : q ∣ p ^ k := by
+      rw [heq]
+      exact ⟨q, by rw [pow_two]⟩
+    have h2 : q ∣ p := hq.dvd_of_dvd_pow hdvd
+    have h3 : p = q := (Nat.Prime.dvd_iff_eq hp hq.ne_one).mp h2
+    rw [← h3] at heq
+    have h4 : p ^ 2 < p ^ k := Nat.pow_lt_pow_of_lt hp.one_lt hk
+    omega
+  rw [if_neg hnp, if_neg hnsq, ArithmeticFunction.vonMangoldt_apply_pow (by omega : k ≠ 0),
+    ArithmeticFunction.vonMangoldt_apply_prime hp]
+
+/-- `wuPPw3` vanishes off the prime powers, so `Λ` does. -/
+private lemma wuPPw3_eq_zero_of_not_isPrimePow' {n : ℕ} (hn : ¬ IsPrimePow n) :
+    wuPPw3 n = 0 := by
+  unfold wuPPw3
+  have hnp : ¬ n.Prime := fun hs => hn hs.isPrimePow
+  have hnsq : ¬ ∃ q, q.Prime ∧ n = q ^ 2 := by
+    rintro ⟨q, hq, heq⟩
+    exact hn ⟨q, 2, hq.prime, by norm_num, by rw [heq]⟩
+  rw [if_neg hnp, if_neg hnsq, ArithmeticFunction.vonMangoldt_apply, if_neg hn]
+
+/-- The prime powers `p ^ k` with `k ≥ 3` in `0 < n ≤ N`, as a double sum over `k ≥ 3` and `p`.
+The terms `k = 1` and `k = 2` of the prime power decomposition vanish for a weight `f` that
+kills primes and prime squares, as `wuPPw3` does. -/
+private lemma sum_isPrimePow_eq' {f : ℕ → ℝ}
+    (h1 : ∀ p : ℕ, p.Prime → f p = 0) (h2 : ∀ p : ℕ, p.Prime → f (p ^ 2) = 0) (N : ℕ) :
+    ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => IsPrimePow n), f n
+      = ∑ k ∈ Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊,
+          ∑ p ∈ (Finset.Ioc 0 ⌊(N : ℝ) ^ (1 / (k : ℝ))⌋₊).filter
+            (fun p => p.Prime), f (p ^ k) := by
+  have hmain := Chebyshev.sum_PrimePow_eq_sum_sum (R := ℝ) (f := f) (x := (N : ℝ)) (by positivity)
+  rw [Nat.floor_natCast (R := ℝ) N] at hmain
+  rw [hmain]
+  refine (Finset.sum_subset ?_ ?_).symm
+  · intro x hx
+    simp only [Finset.mem_Icc] at hx ⊢
+    omega
+  · intro x hx hx3
+    simp only [Finset.mem_Icc] at hx hx3
+    have hxlt : ¬ (3 ≤ x) := fun h => hx3 ⟨h, hx.2⟩
+    have hxge : 1 ≤ x := hx.1
+    have hxle : x ≤ 2 := by omega
+    interval_cases x
+    · simp only [pow_one]
+      exact Finset.sum_eq_zero (fun p hp => h1 p (Finset.mem_filter.mp hp).2)
+    · exact Finset.sum_eq_zero (fun p hp => h2 p (Finset.mem_filter.mp hp).2)
+
+/-- `∑_{k ∈ [3, K]} θ (N ^ (1/k)) ≤ log 4 * (2 log (2 N)) * N ^ (1/3)`, with `K` the number of
+prime power exponents below `N`. -/
+private lemma theta_sum_le' (N : ℕ) (hN : 1 ≤ N) :
+    ∑ k ∈ Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊,
+        Chebyshev.theta ((N : ℝ) ^ (1 / (k : ℝ)))
+      ≤ Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by
+  set K : ℕ := ⌊Real.log (N : ℝ) / Real.log 2⌋₊ with hK
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hlog2pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+  have hKle : (K : ℝ) ≤ 2 * Real.log (2 * (N : ℝ)) := by
+    have h1 : (K : ℝ) ≤ Real.log (N : ℝ) / Real.log 2 := Nat.floor_le (by positivity)
+    have h2 : Real.log (N : ℝ) / Real.log 2 ≤ 2 * Real.log (N : ℝ) := by
+      rw [div_le_iff₀ hlog2pos]
+      nlinarith [Real.log_two_gt_d9, hlogN]
+    have h3 : Real.log (N : ℝ) ≤ Real.log (2 * (N : ℝ)) := by
+      rw [Real.log_mul (by norm_num) hNpos.ne']
+      have h4 : (0 : ℝ) < Real.log 2 := hlog2pos
+      linarith
+    linarith
+  have hstep1 : ∀ k ∈ Finset.Icc 3 K,
+      Chebyshev.theta ((N : ℝ) ^ (1 / (k : ℝ))) ≤ Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ) := by
+    intro k hk
+    have hk3 : 3 ≤ k := (Finset.mem_Icc.mp hk).1
+    have hexp : (N : ℝ) ^ (1 / (k : ℝ)) ≤ (N : ℝ) ^ (1 / 3 : ℝ) := by
+      refine Real.rpow_le_rpow_of_exponent_le hN1 ?_
+      rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 3)]
+      have hk3' : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk3
+      push_cast
+      linarith
+    calc Chebyshev.theta ((N : ℝ) ^ (1 / (k : ℝ)))
+        ≤ Real.log 4 * (N : ℝ) ^ (1 / (k : ℝ)) :=
+          Chebyshev.theta_le_log4_mul_x (by positivity)
+      _ ≤ Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ) := by
+          refine mul_le_mul_of_nonneg_left hexp ?_
+          have h4 : (0 : ℝ) < Real.log 4 := Real.log_pos (by norm_num)
+          linarith
+  have hcard : ((Finset.Icc 3 K).card : ℝ) ≤ (K : ℝ) := by
+    rcases Nat.lt_or_ge K 3 with h | h
+    · rw [Finset.Icc_eq_empty (by omega)]
+      simp
+    · have hc : (Finset.Icc 3 K).card = K + 1 - 3 := Nat.card_Icc 3 K
+      rw [hc]
+      have h1 : K + 1 - 3 ≤ K := by omega
+      exact_mod_cast h1
+  calc ∑ k ∈ Finset.Icc 3 K, Chebyshev.theta ((N : ℝ) ^ (1 / (k : ℝ)))
+      ≤ ∑ k ∈ Finset.Icc 3 K, Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ) := Finset.sum_le_sum hstep1
+    _ = (Finset.Icc 3 K).card * (Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (K : ℝ) * (Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ)) := by
+        have hc : (0 : ℝ) ≤ Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ) := by positivity
+        exact mul_le_mul_of_nonneg_right hcard hc
+    _ ≤ (2 * Real.log (2 * (N : ℝ))) * (Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ)) := by
+        have hc : (0 : ℝ) ≤ Real.log 4 * (N : ℝ) ^ (1 / 3 : ℝ) := by positivity
+        exact mul_le_mul_of_nonneg_right hKle hc
+    _ = Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by ring
+
+/-- `∑_{p ^ k ≤ N, k ≥ 3} log p` is `O (N ^ (1/3) log N)`. -/
+private lemma wuPPw3_sum_le' (N : ℕ) (hN : 1 ≤ N) :
+    ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => IsPrimePow n), wuPPw3 n
+      ≤ Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by
+  rw [sum_isPrimePow_eq' (f := wuPPw3) (fun p hp => wuPPw3_apply_prime' hp)
+    (fun p hp => wuPPw3_apply_sq' hp) N]
+  refine le_trans (le_of_eq ?_) (theta_sum_le' N hN)
+  refine Finset.sum_congr rfl (fun k hk => ?_)
+  have hk3 : 3 ≤ k := (Finset.mem_Icc.mp hk).1
+  rw [Chebyshev.theta.eq_1]
+  exact Finset.sum_congr rfl (fun p hp => wuPPw3_pow' (Finset.mem_filter.mp hp).2 hk3)
+
+/-- The same bound with the cut `n > Y` inserted, which can only decrease the sum. -/
+private lemma wuPPw3_sum_le_of_lt' (N : ℕ) (Y : ℝ) (hN : 1 ≤ N) :
+    ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => IsPrimePow n),
+        (if Y < (n : ℝ) then wuPPw3 n else 0)
+      ≤ Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by
+  refine (Finset.sum_le_sum (fun n _ => ?_)).trans (wuPPw3_sum_le' N hN)
+  by_cases h : Y < (n : ℝ)
+  · rw [if_pos h]
+  · rw [if_neg h]
+    exact wuPPw3_nonneg' n
+
+/-- For `N ≥ 1`, `∑_{p ≤ N} log p / p ≤ log (2N) * ∑_{m ≤ N} 1/m ≤ 2 (1 + log (2N)) ^ 2`. -/
+private lemma sum_log_div_le' (N : ℕ) (hN : 1 ≤ N) :
+    ∑ m ∈ Finset.Icc 1 N, Real.log (m : ℝ) / (m : ℝ) ≤ 2 * (1 + Real.log (2 * (N : ℝ))) ^ 2 := by
+  set t : ℝ := 1 + Real.log (2 * (N : ℝ)) with ht
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have ht1 : (1 : ℝ) ≤ t := by
+    rw [ht]
+    have : (0 : ℝ) ≤ Real.log (2 * (N : ℝ)) :=
+      Real.log_nonneg (by linarith)
+    linarith
+  have hstep : ∀ m ∈ Finset.Icc 1 N, Real.log (m : ℝ) / (m : ℝ) ≤ t * (1 / (m : ℝ)) := by
+    intro m hm
+    have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+    have hmN : m ≤ N := (Finset.mem_Icc.mp hm).2
+    have hmpos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm1
+    have hlogm : Real.log (m : ℝ) ≤ t := by
+      rw [ht]
+      have h2 : Real.log (m : ℝ) ≤ Real.log (2 * (N : ℝ)) := by
+        refine Real.log_le_log (by linarith) ?_
+        have : (m : ℝ) ≤ (N : ℝ) := by exact_mod_cast hmN
+        linarith
+      linarith
+    rw [div_le_iff₀ hmpos, one_div, mul_assoc, inv_mul_cancel₀ hmpos.ne', mul_one]
+    exact hlogm
+  calc ∑ m ∈ Finset.Icc 1 N, Real.log (m : ℝ) / (m : ℝ)
+      ≤ ∑ m ∈ Finset.Icc 1 N, t * (1 / (m : ℝ)) := Finset.sum_le_sum hstep
+    _ = t * ∑ m ∈ Finset.Icc 1 N, (1 : ℝ) / (m : ℝ) := by
+        rw [Finset.mul_sum]
+    _ ≤ t * (1 + Real.log (N : ℝ)) := by
+        refine mul_le_mul_of_nonneg_left (sum_inv_Icc_le N) (by linarith)
+    _ ≤ t * t := by
+        refine mul_le_mul_of_nonneg_left ?_ (by linarith)
+        rw [ht]
+        have : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+        have h2 : Real.log (N : ℝ) ≤ Real.log (2 * (N : ℝ)) := by
+          rw [Real.log_mul (by norm_num) hNpos.ne']
+          linarith
+        linarith
+    _ ≤ 2 * (1 + Real.log (2 * (N : ℝ))) ^ 2 := by
+        rw [← ht]
+        nlinarith [sq_nonneg t]
+
+/-- The tail `∑_{Y < p ^ k ≤ N, k ≥ 3} log p / p ^ k` with the `Y`-saving: the `k`-th term is at
+most `Y ^ (-(k-1)/k)` times `∑_{p ≤ N ^ (1/k)} log p / p`, and `(k-1)/k ≥ 2/3`. -/
+private lemma wuPPw3_div_sum_le' (N : ℕ) (Y : ℝ) (hN : 1 ≤ N) (hY1 : 1 ≤ Y) :
+    ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => IsPrimePow n),
+        (if Y < (n : ℝ) then wuPPw3 n / (n : ℝ) else 0)
+      ≤ 4 * (1 + Real.log (2 * (N : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ) := by
+  rw [sum_isPrimePow_eq' (f := fun n => if Y < (n : ℝ) then wuPPw3 n / (n : ℝ) else 0)
+    (fun p hp => by rw [wuPPw3_apply_prime' hp]; simp)
+    (fun p hp => by rw [wuPPw3_apply_sq' hp]; simp) N]
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hYpos : (0 : ℝ) < Y := by linarith
+  set t : ℝ := 1 + Real.log (2 * (N : ℝ)) with htdef
+  have ht1 : (1 : ℝ) ≤ t := by
+    rw [htdef]
+    have h2 : (0 : ℝ) ≤ Real.log (2 * (N : ℝ)) := Real.log_nonneg (by linarith)
+    linarith
+  have htpos : (0 : ℝ) < t := by linarith
+  have hstep : ∀ k ∈ Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊,
+      ∑ p ∈ (Finset.Ioc 0 ⌊(N : ℝ) ^ (1 / (k : ℝ))⌋₊).filter (fun p => p.Prime),
+          (if Y < ((p ^ k : ℕ) : ℝ) then wuPPw3 (p ^ k) / ((p ^ k : ℕ) : ℝ) else 0)
+        ≤ (1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ))) * (2 * t ^ 2) := by
+    intro k hk
+    have hk3 : 3 ≤ k := (Finset.mem_Icc.mp hk).1
+    have hk1 : 1 ≤ k := by omega
+    have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk1
+    have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+      conv_rhs => rw [show k = (k - 1) + 1 by omega]
+      push_cast
+      ring
+    have hk3' : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk3
+    have hepos : 0 < ((k - 1 : ℕ) : ℝ) / (k : ℝ) := by
+      rw [hcast]
+      apply div_pos _ hkpos
+      linarith
+    have hterm : ∀ p ∈ (Finset.Ioc 0 ⌊(N : ℝ) ^ (1 / (k : ℝ))⌋₊).filter (fun p => p.Prime),
+        (if Y < ((p ^ k : ℕ) : ℝ) then wuPPw3 (p ^ k) / ((p ^ k : ℕ) : ℝ) else 0)
+          ≤ (1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ))) * (Real.log (p : ℝ) / (p : ℝ)) := by
+      intro p hpS
+      have hpp : p.Prime := (Finset.mem_filter.mp hpS).2
+      have hppos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hpp.pos
+      have hlogp : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hpp.one_lt)
+      rw [wuPPw3_pow' hpp hk3]
+      push_cast
+      by_cases hY : Y < (p : ℝ) ^ k
+      · rw [if_pos hY]
+        have hkey : ((p : ℝ) ^ k) ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) = (p : ℝ) ^ (k - 1) := by
+          rw [← Real.rpow_natCast ((p : ℝ)) k, ← Real.rpow_mul hppos.le]
+          have hke : (k : ℝ) * (((k - 1 : ℕ) : ℝ) / (k : ℝ)) = ((k - 1 : ℕ) : ℝ) := by
+            field_simp
+          rw [hke, Real.rpow_natCast]
+        have h2 : Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) < (p : ℝ) ^ (k - 1) := by
+          rw [← hkey]
+          exact Real.rpow_lt_rpow hYpos.le hY hepos
+        have hpos1 : (0 : ℝ) < Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) := Real.rpow_pos_of_pos hYpos _
+        have hpos2 : (0 : ℝ) < (p : ℝ) ^ (k - 1) := pow_pos hppos _
+        have h3 : 1 / ((p : ℝ) ^ (k - 1)) < 1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) :=
+          one_div_lt_one_div_of_lt hpos1 h2
+        have hpk : (p : ℝ) ^ k = (p : ℝ) ^ (k - 1) * (p : ℝ) := by
+          have h1 : (p : ℝ) ^ (k - 1 + 1) = (p : ℝ) ^ (k - 1) * (p : ℝ) := pow_succ _ _
+          rwa [Nat.sub_add_cancel hk1] at h1
+        have hsplit : Real.log (p : ℝ) / (p : ℝ) ^ k
+            = (1 / (p : ℝ) ^ (k - 1)) * (Real.log (p : ℝ) / (p : ℝ)) := by
+          rw [hpk, div_eq_mul_inv, mul_inv, div_eq_mul_inv, div_eq_mul_inv, one_mul]
+          ring
+        rw [hsplit]
+        calc (1 / (p : ℝ) ^ (k - 1)) * (Real.log (p : ℝ) / (p : ℝ))
+            ≤ (1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ))) * (Real.log (p : ℝ) / (p : ℝ)) := by
+              refine mul_le_mul_of_nonneg_right h3.le ?_
+              positivity
+          _ = (1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ))) * (Real.log (p : ℝ) / (p : ℝ)) := rfl
+      · rw [if_neg hY]
+        have h1 : (0 : ℝ) ≤ Real.log (p : ℝ) / (p : ℝ) := div_nonneg hlogp.le hppos.le
+        have hpos1 : (0 : ℝ) < Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) := Real.rpow_pos_of_pos hYpos _
+        have h2 : (0 : ℝ) ≤ 1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) := by positivity
+        exact mul_nonneg h2 h1
+    refine (Finset.sum_le_sum hterm).trans ?_
+    have hSsub : (Finset.Ioc 0 ⌊(N : ℝ) ^ (1 / (k : ℝ))⌋₊).filter (fun p => p.Prime)
+        ⊆ Finset.Icc 1 N := by
+      intro p hp
+      simp only [Finset.mem_filter, Finset.mem_Ioc] at hp
+      simp only [Finset.mem_Icc]
+      refine ⟨hp.1.1, ?_⟩
+      have hb : (p : ℝ) ≤ (N : ℝ) ^ (1 / (k : ℝ)) :=
+        le_trans (by exact_mod_cast hp.1.2) (Nat.floor_le (by positivity))
+      have hle1 : (N : ℝ) ^ (1 / (k : ℝ)) ≤ (N : ℝ) := by
+        calc (N : ℝ) ^ (1 / (k : ℝ)) ≤ (N : ℝ) ^ (1 : ℝ) := by
+              refine Real.rpow_le_rpow_of_exponent_le hN1 ?_
+              rw [div_le_one hkpos]
+              exact_mod_cast hk1
+          _ = (N : ℝ) := Real.rpow_one _
+      have hpN : (p : ℝ) ≤ (N : ℝ) := le_trans hb hle1
+      exact_mod_cast hpN
+    have hSsum : ∑ p ∈ (Finset.Ioc 0 ⌊(N : ℝ) ^ (1 / (k : ℝ))⌋₊).filter (fun p => p.Prime),
+        Real.log (p : ℝ) / (p : ℝ) ≤ 2 * t ^ 2 := by
+      refine (Finset.sum_le_sum_of_subset_of_nonneg hSsub (fun x hx _ => ?_)).trans
+        (sum_log_div_le' N hN)
+      have hx1 : 1 ≤ x := (Finset.mem_Icc.mp hx).1
+      have : (0 : ℝ) ≤ Real.log (x : ℝ) := Real.log_nonneg (by exact_mod_cast hx1)
+      positivity
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left hSsum (by positivity)
+  refine (Finset.sum_le_sum hstep).trans ?_
+  have hkey : ∀ k ∈ Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊,
+      (1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ))) ≤ 1 / Y ^ (2 / 3 : ℝ) := by
+    intro k hk
+    have hk3 : 3 ≤ k := (Finset.mem_Icc.mp hk).1
+    have hk1 : 1 ≤ k := by omega
+    have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk1
+    have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+      conv_rhs => rw [show k = (k - 1) + 1 by omega]
+      push_cast
+      ring
+    have he3 : (2 / 3 : ℝ) ≤ ((k - 1 : ℕ) : ℝ) / (k : ℝ) := by
+      rw [hcast, le_div_iff₀ hkpos]
+      have hk3' : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk3
+      nlinarith
+    have hmono : Y ^ (2 / 3 : ℝ) ≤ Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le hY1 he3
+    exact one_div_le_one_div_of_le (Real.rpow_pos_of_pos hYpos _) hmono
+  have hlog2pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hKle : ((⌊Real.log (N : ℝ) / Real.log 2⌋₊ : ℕ) : ℝ) ≤ 2 * t := by
+    have h1 : ((⌊Real.log (N : ℝ) / Real.log 2⌋₊ : ℕ) : ℝ) ≤ Real.log (N : ℝ) / Real.log 2 :=
+      Nat.floor_le (by positivity)
+    have h2 : Real.log (N : ℝ) / Real.log 2 ≤ 2 * Real.log (N : ℝ) := by
+      rw [div_le_iff₀ hlog2pos]
+      have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
+      nlinarith [Real.log_two_gt_d9]
+    have h3 : Real.log (N : ℝ) ≤ t := by
+      rw [htdef]
+      have h4 : Real.log (N : ℝ) ≤ Real.log (2 * (N : ℝ)) := by
+        rw [Real.log_mul (by norm_num) hNpos.ne']
+        linarith
+      linarith
+    linarith
+  have hcard2 : ((Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊).card : ℝ) ≤ 2 * t := by
+    rcases Nat.lt_or_ge ⌊Real.log (N : ℝ) / Real.log 2⌋₊ 3 with h | h
+    · rw [Finset.Icc_eq_empty (by omega)]
+      simp
+      linarith
+    · have hc : (Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊).card
+          = ⌊Real.log (N : ℝ) / Real.log 2⌋₊ + 1 - 3 := Nat.card_Icc 3 _
+      rw [hc]
+      have h1 : ⌊Real.log (N : ℝ) / Real.log 2⌋₊ + 1 - 3 ≤ ⌊Real.log (N : ℝ) / Real.log 2⌋₊ := by
+        omega
+      exact le_trans (by exact_mod_cast h1) hKle
+  calc ∑ k ∈ Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊,
+        (1 / Y ^ (((k - 1 : ℕ) : ℝ) / (k : ℝ))) * (2 * t ^ 2)
+      ≤ ∑ k ∈ Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊,
+          (1 / Y ^ (2 / 3 : ℝ)) * (2 * t ^ 2) := by
+        refine Finset.sum_le_sum (fun k hk => ?_)
+        exact mul_le_mul_of_nonneg_right (hkey k hk) (by positivity)
+    _ = ((Finset.Icc 3 ⌊Real.log (N : ℝ) / Real.log 2⌋₊).card : ℝ)
+          * ((1 / Y ^ (2 / 3 : ℝ)) * (2 * t ^ 2)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (2 * t) * ((1 / Y ^ (2 / 3 : ℝ)) * (2 * t ^ 2)) := by
+        refine mul_le_mul_of_nonneg_right hcard2 (by positivity)
+    _ = 4 * t ^ 3 / Y ^ (2 / 3 : ℝ) := by
+        have hne : Y ^ (2 / 3 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hYpos _).ne'
+        field_simp
+        ring
+    _ = 4 * (1 + Real.log (2 * (N : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ) := by rw [htdef]
+
+private lemma wuPPw3_zero' : wuPPw3 0 = 0 := by
+  have h : ¬ IsPrimePow (0 : ℕ) := by
+    rintro ⟨p, k, hp, hk, hpk⟩
+    have h1 : 0 < p ^ k := pow_pos (Nat.pos_of_ne_zero hp.1) k
+    omega
+  exact wuPPw3_eq_zero_of_not_isPrimePow' h
+
+/-- A sum over `range (N + 1)` of a weight that vanishes at `0` and off the prime powers is a sum
+over the prime powers up to `N`. -/
+private lemma sum_range_eq' {f : ℕ → ℝ} (h0 : f 0 = 0)
+    (hIP : ∀ n, ¬ IsPrimePow n → f n = 0) (N : ℕ) :
+    ∑ n ∈ Finset.range (N + 1), f n = ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => IsPrimePow n), f n := by
+  have h1 : Finset.range (N + 1) = insert 0 (Finset.Ioc 0 N) := by
+    ext n
+    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ioc]
+    omega
+  rw [h1, Finset.sum_insert (by simp), h0, zero_add]
+  refine (Finset.sum_subset (Finset.filter_subset _ _) ?_).symm
+  intro n hn hnf
+  exact hIP n (fun h => hnf (Finset.mem_filter.mpr ⟨hn, h⟩))
+
+/-- The count of `l` for a fixed `n`: the congruence `l n = a mod q` with `a` coprime to `q` puts
+`l` in one residue class modulo `q`, so a window of length `h / n` holds at most `h / (n q) + 1`. -/
+private lemma higher_count_le' {q n : ℕ} {a : ℕ} {z h : ℝ} {Xl : ℕ}
+    (hq1 : 1 ≤ q) (hac : Nat.Coprime a q) (hn : 1 ≤ n) (hz : 0 < z) (hh : 0 ≤ h) :
+    (((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+        (fun l => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+          l * n ≡ a [MOD q])).card
+      ≤ h / ((n : ℝ) * (q : ℝ)) + 1 := by
+  classical
+  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  by_cases hcop : Nat.Coprime n q
+  · have hmem : ∀ l ∈ ((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+          (fun l => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            l * n ≡ a [MOD q]),
+        z / (n : ℝ) < (l : ℝ) ∧ (l : ℝ) ≤ z / (n : ℝ) + h / (n : ℝ) := by
+      intro l hl
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hl
+      obtain ⟨⟨hl1, hl2⟩, h1, h2, h3⟩ := hl
+      have hln : ((l * n : ℕ) : ℝ) = (l : ℝ) * (n : ℝ) := by push_cast; ring
+      constructor
+      · rw [div_lt_iff₀ hnpos]
+        linarith [hln ▸ h1]
+      · have h4 : (l : ℝ) ≤ (z + h) / (n : ℝ) := by
+          rw [le_div_iff₀ hnpos]
+          linarith [hln ▸ h2]
+        have heq : (z + h) / (n : ℝ) = z / (n : ℝ) + h / (n : ℝ) := by field_simp
+        exact heq ▸ h4
+    have hmod : ∀ l ∈ ((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+          (fun l => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            l * n ≡ a [MOD q]),
+        ∀ m ∈ ((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+          (fun l => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            l * n ≡ a [MOD q]), l ≡ m [MOD q] := by
+      intro l hl m hm
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hl hm
+      have h1 : l * n ≡ a [MOD q] := hl.2.2.2
+      have h2 : m * n ≡ a [MOD q] := hm.2.2.2
+      have hg1 : Nat.gcd q n = 1 := by rw [Nat.gcd_comm]; exact hcop.gcd_eq_one
+      exact Nat.ModEq.cancel_right_of_coprime hg1 (h1.trans h2.symm)
+    have := card_le_div_of_modEq
+      (((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+        (fun l => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+          l * n ≡ a [MOD q])) q (z / (n : ℝ)) (h / (n : ℝ))
+      (by positivity) (by positivity) hq1 hmem hmod
+    refine this.trans (le_of_eq ?_)
+    rw [div_div]
+  · have hempty : ((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+        (fun l => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+          l * n ≡ a [MOD q]) = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro l hl
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hl
+      obtain ⟨⟨hl1, hl2⟩, h1, h2, h3⟩ := hl
+      have hgcd1 : Nat.gcd n q ≠ 1 := fun h => hcop (Nat.coprime_iff_gcd_eq_one.mpr h)
+      have hgcdpos : 0 < Nat.gcd n q := Nat.gcd_pos_of_pos_left q (by omega)
+      obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (by omega : Nat.gcd n q ≠ 1)
+      have hpn : p ∣ n := hpdvd.trans (Nat.gcd_dvd_left n q)
+      have hpq : p ∣ q := hpdvd.trans (Nat.gcd_dvd_right n q)
+      have h4 : l * n ≡ a [MOD p] := h3.of_dvd hpq
+      have h5 : l * n ≡ 0 [MOD p] :=
+        Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_right hpn l)
+      have h6 : a ≡ 0 [MOD p] := h4.symm.trans h5
+      have hpa : p ∣ a := Nat.modEq_zero_iff_dvd.mp h6
+      have hg : p ∣ Nat.gcd a q := Nat.dvd_gcd hpa hpq
+      have hcop2 : Nat.gcd a q = 1 := Nat.coprime_iff_gcd_eq_one.mp hac
+      rw [hcop2] at hg
+      have hle1 : p ≤ 1 := Nat.le_of_dvd (by norm_num) hg
+      have hp2 := hp.two_le
+      omega
+    rw [hempty, Finset.card_empty, Nat.cast_zero]
+    have : (0 : ℝ) ≤ h / ((n : ℝ) * (q : ℝ)) := by positivity
+    linarith
+
+/-- The `q`-th term of the `higher` sum: the count of `l` for each prime power `p ^ k` gives a
+`h / (p ^ k q) + 1` bound, summed with the two prime power tails. -/
+private lemma higher_per_q' {θ ε x Y : ℝ} {q N Xl : ℕ} {g : ℕ → ℝ} {a : ℕ → ℕ} {h z : ℕ → ℝ}
+    (hY : Y = x ^ ε / 2) (hXl : Xl = ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊) (hN : N = ⌊z q + h q⌋₊)
+    (hε : 0 < ε) (hθ1 : θ ≤ 1) (hx1 : 1 ≤ x) (hx2 : 2 ≤ x) (hY1 : 1 ≤ Y)
+    (hq1 : 1 ≤ q) (hac : (a q).Coprime q)
+    (hg : ∀ n, |g n| ≤ 1)
+    (hh0 : 0 ≤ h q) (hh1 : h q ≤ x ^ θ)
+    (hz1 : x / 2 < z q) (hz2 : z q ≤ x) :
+    |∑ l ∈ (Finset.Icc 1 Xl).filter (fun l => l.Coprime q),
+        g l * wuWDiff wuPPw3 (z q) (h q) q (a q) l|
+      ≤ (h q / (q : ℝ)) * (4 * (1 + Real.log (2 * (N : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ))
+        + Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by
+  classical
+  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hzpos : 0 < z q := by linarith
+  have hYpos : (0 : ℝ) < Y := by rw [hY]; positivity
+  have hN1 : 1 ≤ N := by
+    rw [hN]
+    refine Nat.le_floor ?_
+    push_cast
+    linarith
+  set Lset : Finset ℕ := (Finset.Icc 1 Xl).filter (fun l => l.Coprime q) with hLset
+  have step1 : |∑ l ∈ Lset, g l * wuWDiff wuPPw3 (z q) (h q) q (a q) l|
+      ≤ ∑ l ∈ Lset, ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+          (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+            l * n ≡ a q [MOD q] then wuPPw3 n else 0) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun l hl => ?_))
+    rw [abs_mul]
+    have hl1 : 1 ≤ l := by
+      rw [hLset] at hl
+      exact (Finset.mem_Icc.mp (Finset.mem_filter.mp hl).1).1
+    have h3 := abs_wuWDiff_le wuPPw3 (z q) (h q) q (a q) l hh0 hl1
+    have h4 : ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+        (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+          l * n ≡ a q [MOD q] then |wuPPw3 n| else 0)
+        = ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+          (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+            l * n ≡ a q [MOD q] then wuPPw3 n else 0) := by
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      by_cases hc : z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+          l * n ≡ a q [MOD q]
+      · rw [if_pos hc, if_pos hc, abs_of_nonneg (wuPPw3_nonneg' n)]
+      · rw [if_neg hc, if_neg hc]
+    calc |g l| * |wuWDiff wuPPw3 (z q) (h q) q (a q) l|
+        ≤ 1 * |wuWDiff wuPPw3 (z q) (h q) q (a q) l| :=
+          mul_le_mul_of_nonneg_right (hg l) (abs_nonneg _)
+      _ = |wuWDiff wuPPw3 (z q) (h q) q (a q) l| := by ring
+      _ ≤ ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+            (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+              l * n ≡ a q [MOD q] then |wuPPw3 n| else 0) := h3
+      _ = ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+            (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+              l * n ≡ a q [MOD q] then wuPPw3 n else 0) := h4
+  have step2 : ∑ l ∈ Lset, ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+        (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+          l * n ≡ a q [MOD q] then wuPPw3 n else 0)
+      = ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1), ∑ l ∈ Lset,
+        (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+          l * n ≡ a q [MOD q] then wuPPw3 n else 0) := Finset.sum_comm
+  have step3 : ∀ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+      ∑ l ∈ Lset, (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+          l * n ≡ a q [MOD q] then wuPPw3 n else 0)
+        ≤ (if Y < (n : ℝ) then wuPPw3 n * (h q / ((n : ℝ) * (q : ℝ)) + 1) else 0) := by
+    intro n _
+    by_cases hYn : Y < (n : ℝ)
+    · rw [if_pos hYn]
+      have hkey : ∑ l ∈ Lset, (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+            l * n ≡ a q [MOD q] then wuPPw3 n else 0)
+          = ((Lset.filter (fun l => z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+              l * n ≡ a q [MOD q])).card : ℝ) * wuPPw3 n := by
+        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+      rw [hkey]
+      rcases Nat.eq_zero_or_pos n with hn0 | hnpos
+      · subst hn0
+        rw [wuPPw3_zero']
+        have h1 : (0:ℝ) ≤ h q / ((0:ℝ) * (q:ℝ)) + 1 := by positivity
+        simp only [Nat.cast_zero, mul_zero, zero_mul]
+        nlinarith [h1]
+      · have hc := higher_count_le' (q := q) (n := n) (a := a q) (z := z q) (h := h q)
+          (Xl := Xl) hq1 hac hnpos hzpos hh0
+        have hL : Lset.filter (fun l => z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+            l * n ≡ a q [MOD q])
+            = ((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+              (fun l => z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+                l * n ≡ a q [MOD q]) := by rw [hLset]
+        have hnn : (0:ℝ) ≤ wuPPw3 n := wuPPw3_nonneg' n
+        calc ((Lset.filter (fun l => z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+                l * n ≡ a q [MOD q])).card : ℝ) * wuPPw3 n
+            = ((((Finset.Icc 1 Xl).filter (fun l => l.Coprime q)).filter
+                (fun l => z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+                  l * n ≡ a q [MOD q])).card : ℝ) * wuPPw3 n := by rw [hL]
+          _ ≤ (h q / ((n : ℝ) * (q : ℝ)) + 1) * wuPPw3 n :=
+              mul_le_mul_of_nonneg_right hc hnn
+          _ = wuPPw3 n * (h q / ((n : ℝ) * (q : ℝ)) + 1) := by ring
+    · rw [if_neg hYn]
+      refine le_of_eq (Finset.sum_eq_zero (fun l hl => ?_))
+      rw [if_neg]
+      intro hc
+      obtain ⟨hc1, hc2, hc3⟩ := hc
+      have hlX : (l : ℝ) ≤ (Xl : ℝ) := by
+        rw [hLset] at hl
+        exact_mod_cast (Finset.mem_Icc.mp (Finset.mem_filter.mp hl).1).2
+      have hnY : (n : ℝ) ≤ Y := not_lt.mp hYn
+      have hln : ((l * n : ℕ) : ℝ) = (l : ℝ) * (n : ℝ) := by push_cast; ring
+      have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+      have hXY : (Xl : ℝ) * Y ≤ x / 2 := by
+        have hXl0 : (Xl : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) := by
+          rw [hXl]
+          exact Nat.floor_le (by positivity)
+        have hexp : (5 * θ - 3) / 2 - ε ≤ 1 - ε := by linarith
+        have h1 : x ^ ((5 * θ - 3) / 2 - ε) ≤ x ^ (1 - ε) :=
+          Real.rpow_le_rpow_of_exponent_le hx1 hexp
+        have h3 : x ^ (1 - ε) * x ^ ε = x := by
+          rw [← Real.rpow_add hxpos]
+          have h4 : 1 - ε + ε = 1 := by ring
+          rw [h4, Real.rpow_one]
+        have h2 : x ^ (1 - ε) * (x ^ ε / 2) = x / 2 := by
+          have h5 : x ^ (1 - ε) * (x ^ ε / 2) = (x ^ (1 - ε) * x ^ ε) / 2 := by ring
+          rw [h5, h3]
+        have h4 : (Xl : ℝ) * Y ≤ x ^ (1 - ε) * (x ^ ε / 2) := by
+          rw [hY]
+          exact mul_le_mul (le_trans hXl0 h1) le_rfl (by positivity) (by positivity)
+        rwa [h2] at h4
+      have hle : ((l * n : ℕ) : ℝ) ≤ x / 2 := by
+        rw [hln]
+        exact le_trans (mul_le_mul hlX hnY hn0 (by positivity)) hXY
+      linarith [hz1]
+  have step4 : ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+        (if Y < (n : ℝ) then wuPPw3 n * (h q / ((n : ℝ) * (q : ℝ)) + 1) else 0)
+      = (h q / (q : ℝ)) * (∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+          (if Y < (n : ℝ) then wuPPw3 n / (n : ℝ) else 0))
+        + ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1), (if Y < (n : ℝ) then wuPPw3 n else 0) := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    by_cases hYn : Y < (n : ℝ)
+    · rw [if_pos hYn, if_pos hYn, if_pos hYn]
+      rcases Nat.eq_zero_or_pos n with hn0 | hnpos
+      · subst hn0
+        simp [wuPPw3_zero']
+      · have hnpos' : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hnpos
+        rw [mul_add, mul_one, div_eq_mul_inv, mul_inv]
+        ring
+    · rw [if_neg hYn, if_neg hYn, if_neg hYn]
+      ring
+  have step5 : (∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+        (if Y < (n : ℝ) then wuPPw3 n / (n : ℝ) else 0))
+      ≤ 4 * (1 + Real.log (2 * (N : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ) := by
+    rw [sum_range_eq'
+      (f := fun n => if Y < (n : ℝ) then wuPPw3 n / (n : ℝ) else 0)
+      (by simp only [Nat.cast_zero]; exact if_neg (by linarith))
+      (fun n hn => by rw [wuPPw3_eq_zero_of_not_isPrimePow' hn]; simp)
+      (⌊z q + h q⌋₊), ← hN]
+    exact wuPPw3_div_sum_le' N Y hN1 hY1
+  have step6 : (∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+        (if Y < (n : ℝ) then wuPPw3 n else 0))
+      ≤ Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by
+    rw [sum_range_eq' (f := fun n => if Y < (n : ℝ) then wuPPw3 n else 0)
+      (by simp only [Nat.cast_zero]; exact if_neg (by linarith))
+      (fun n hn => by rw [wuPPw3_eq_zero_of_not_isPrimePow' hn]; simp)
+      (⌊z q + h q⌋₊), ← hN]
+    exact wuPPw3_sum_le_of_lt' N Y hN1
+  calc |∑ l ∈ Lset, g l * wuWDiff wuPPw3 (z q) (h q) q (a q) l|
+      ≤ ∑ l ∈ Lset, ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+          (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+            l * n ≡ a q [MOD q] then wuPPw3 n else 0) := step1
+    _ = ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1), ∑ l ∈ Lset,
+          (if z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q ∧
+            l * n ≡ a q [MOD q] then wuPPw3 n else 0) := step2
+    _ ≤ ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+          (if Y < (n : ℝ) then wuPPw3 n * (h q / ((n : ℝ) * (q : ℝ)) + 1) else 0) :=
+        Finset.sum_le_sum step3
+    _ = (h q / (q : ℝ)) * (∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1),
+          (if Y < (n : ℝ) then wuPPw3 n / (n : ℝ) else 0))
+        + ∑ n ∈ Finset.range (⌊z q + h q⌋₊ + 1), (if Y < (n : ℝ) then wuPPw3 n else 0) := step4
+    _ ≤ (h q / (q : ℝ)) * (4 * (1 + Real.log (2 * (N : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ))
+        + Real.log 4 * (2 * Real.log (2 * (N : ℝ))) * (N : ℝ) ^ (1 / 3 : ℝ) := by
+        have hq' : (0 : ℝ) ≤ h q / (q : ℝ) := by positivity
+        linarith [mul_le_mul_of_nonneg_left step5 hq', step6]
+
 /-- LEAF: the prime powers p^k with k at least 3 in the same passage, for every l. There are
 O(x^(1/3) log x) pairs (p, k) with p^k at most 2 x, the count per pair and q is at most
 h / (p^k q) + 1, and p^k at least z / L is at least x^epsilon / 2, so the sum over q at most
@@ -962,7 +1602,309 @@ theorem leaf_split118_wu_pp_higher :
         ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊,
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuWDiff wuPPw3 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  intro θ ε A B hε hθ hθ1 hA hB
+  obtain ⟨C₁, hC₁pos, xC₁, hxC₁⟩ :=
+    pow_saving_log_le 4 (θ := θ) (δ := 2 * ε / 3) (A := A) (by linarith) hA
+  obtain ⟨C₂, hC₂pos, xC₂, hxC₂⟩ :=
+    pow_saving_log_le 1 (θ := θ) (δ := 1 / 6) (A := A) (by norm_num) hA
+  refine ⟨512 * 2 ^ (2 / 3 : ℝ) * C₁ + 6 * 2 ^ (1 / 3 : ℝ) * Real.log 4 * C₂,
+    by positivity, max xC₁ (max xC₂ (max 2 (max (Real.exp 1) (2 ^ (1 / ε) + 4)))), ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hxC₁' : xC₁ ≤ x := le_trans (le_max_left _ _) hx
+  have hxC₂' : xC₂ ≤ x := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hx)
+  have hx2 : (2 : ℝ) ≤ x :=
+    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hx))
+  have hxe : Real.exp 1 ≤ x :=
+    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
+      (le_trans (le_max_right _ _) hx)))
+  have hxE : 2 ^ (1 / ε) + 4 ≤ x :=
+    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
+      (le_trans (le_max_right _ _) hx)))
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hlog1 : (1 : ℝ) ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos 1) hxe
+    rwa [Real.log_exp] at h
+  have hlogpos : (0 : ℝ) < Real.log x := by linarith
+  set Y : ℝ := x ^ ε / 2 with hYdef
+  have hYpos : (0 : ℝ) < Y := by rw [hYdef]; positivity
+  have hY1 : (1 : ℝ) ≤ Y := by
+    rw [hYdef, le_div_iff₀ (by norm_num : (0 : ℝ) < 2)]
+    have h1 : 2 ^ (1 / ε) ≤ x := by linarith
+    have h2 : (2 : ℝ) ^ ((1 / ε) * ε) ≤ x ^ ε := by
+      rw [Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      exact Real.rpow_le_rpow (by positivity) h1 hε.le
+    have h3 : (1 / ε) * ε = 1 := by
+      rw [one_div]
+      exact inv_mul_cancel₀ hε.ne'
+    rw [h3, Real.rpow_one] at h2
+    linarith
+  set Xl : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hXldef
+  set Qf : ℕ := ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ with hQfdef
+  have hper : ∀ q ∈ Finset.Icc 1 Qf,
+      |∑ l ∈ (Finset.Icc 1 Xl).filter (fun l => l.Coprime q),
+          g l * wuWDiff wuPPw3 (z q) (h q) q (a q) l|
+        ≤ (h q / (q : ℝ)) *
+            (4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ))
+          + Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+              * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ) := by
+    intro q hq
+    have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+    exact higher_per_q' (Y := Y) (N := ⌊z q + h q⌋₊) (Xl := Xl) hYdef hXldef rfl
+      hε hθ1 hx1 hx2 hY1 hq1 (ha q) hg (hh q).1 (hh q).2 (hz q).1 (hz q).2
+  have hNle : ∀ q : ℕ, ((⌊z q + h q⌋₊ : ℕ) : ℝ) ≤ 2 * x := by
+    intro q
+    have h1 : ((⌊z q + h q⌋₊ : ℕ) : ℝ) ≤ z q + h q :=
+      Nat.floor_le (by linarith [(hz q).1, (hh q).1])
+    have h2 : z q + h q ≤ x + x ^ θ := by linarith [(hz q).2, (hh q).2]
+    have h3 : x ^ θ ≤ x := by
+      have h4 := Real.rpow_le_rpow_of_exponent_le hx1 hθ1
+      rwa [Real.rpow_one] at h4
+    linarith
+  have hNq1 : ∀ q : ℕ, 1 ≤ ⌊z q + h q⌋₊ := by
+    intro q
+    refine Nat.le_floor ?_
+    push_cast
+    have h1 := (hz q).1
+    have h2 := (hh q).1
+    linarith
+  have hNqpos : ∀ q : ℕ, (0 : ℝ) < ((⌊z q + h q⌋₊ : ℕ) : ℝ) :=
+    fun q => by exact_mod_cast hNq1 q
+  have hNq2 : ∀ q : ℕ, (1 : ℝ) ≤ 2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ) := by
+    intro q
+    have h1 : (1 : ℝ) ≤ ((⌊z q + h q⌋₊ : ℕ) : ℝ) := by exact_mod_cast hNq1 q
+    linarith
+  have hlogN : ∀ q : ℕ, Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) ≤ 3 * Real.log x := by
+    intro q
+    have h2x : (2 : ℝ) * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ≤ 4 * x := by linarith [hNle q]
+    have h1 : Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) ≤ Real.log (4 * x) :=
+      Real.log_le_log (by linarith [hNqpos q]) h2x
+    have h2 : Real.log (4 * x) = Real.log 4 + Real.log x :=
+      Real.log_mul (by norm_num) hxpos.ne'
+    have h3 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+      push_cast
+      ring
+    have h4 : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx2
+    linarith
+  have hYpow : Y ^ (2 / 3 : ℝ) = x ^ (2 * ε / 3) / 2 ^ (2 / 3 : ℝ) := by
+    rw [hYdef, Real.div_rpow (by positivity) (by norm_num), ← Real.rpow_mul hxpos.le]
+    congr 1
+    ring
+  have hA1b : ∀ q : ℕ,
+      4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ)
+        ≤ 256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 / x ^ (2 * ε / 3) := by
+    intro q
+    have hp2 : (0 : ℝ) ≤ 2 ^ (2 / 3 : ℝ) := (Real.rpow_pos_of_pos (by norm_num) _).le
+    have hxp : (0 : ℝ) < x ^ (2 * ε / 3) := Real.rpow_pos_of_pos hxpos _
+    have hcube : (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 ≤ 64 * (Real.log x) ^ 3 := by
+      have hbase : (0 : ℝ) ≤ 1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) := by
+        have h5 : (0 : ℝ) ≤ Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) :=
+          Real.log_nonneg (by linarith [hNq2 q])
+        linarith
+      have hle : 1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) ≤ 4 * Real.log x := by
+        linarith [hlogN q]
+      calc (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3
+          ≤ (4 * Real.log x) ^ 3 := pow_le_pow_left₀ hbase hle 3
+        _ = 64 * (Real.log x) ^ 3 := by ring
+    have hLHS : 4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ)
+        = 4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 * 2 ^ (2 / 3 : ℝ)
+            / x ^ (2 * ε / 3) := by
+      rw [hYpow, div_div_eq_mul_div]
+    rw [hLHS]
+    refine div_le_div_of_nonneg_right ?_ hxp.le
+    nlinarith [hcube, hp2]
+  have hA2b : ∀ q : ℕ,
+      Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+          * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)
+        ≤ 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ) := by
+    intro q
+    have hN0 : (0 : ℝ) ≤ ((⌊z q + h q⌋₊ : ℕ) : ℝ) := Nat.cast_nonneg _
+    have hpow : ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ) ≤ x ^ (1 / 3 : ℝ) * 2 ^ (1 / 3 : ℝ) := by
+      calc ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ) ≤ (2 * x) ^ (1 / 3 : ℝ) :=
+            Real.rpow_le_rpow hN0 (hNle q) (by norm_num)
+        _ = x ^ (1 / 3 : ℝ) * 2 ^ (1 / 3 : ℝ) := by
+            rw [Real.mul_rpow (by norm_num) hxpos.le]
+            ring
+    have hlog4 : (0 : ℝ) ≤ Real.log 4 := (Real.log_pos (by norm_num)).le
+    have h1 : Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+        ≤ Real.log 4 * (2 * (3 * Real.log x)) := by
+      refine mul_le_mul_of_nonneg_left ?_ hlog4
+      linarith [hlogN q]
+    have h2 : (0 : ℝ) ≤ ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ) :=
+      Real.rpow_nonneg hN0 _
+    calc Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+          * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)
+        ≤ (Real.log 4 * (2 * (3 * Real.log x)))
+            * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ) := by
+          exact mul_le_mul_of_nonneg_right h1 h2
+      _ ≤ (Real.log 4 * (2 * (3 * Real.log x))) * (x ^ (1 / 3 : ℝ) * 2 ^ (1 / 3 : ℝ)) := by
+          refine mul_le_mul_of_nonneg_left hpow ?_
+          have h3 : (0 : ℝ) ≤ Real.log x := hlogpos.le
+          have h5 : (0 : ℝ) ≤ Real.log 4 := hlog4
+          positivity
+      _ = 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ) := by ring
+  have hSQ : ∑ q ∈ Finset.Icc 1 Qf, (1 : ℝ) / (q : ℝ) ≤ 2 * Real.log x := by
+    refine (sum_inv_Icc_le Qf).trans ?_
+    rcases Nat.eq_zero_or_pos Qf with h0 | hpos
+    · rw [h0, Nat.cast_zero, Real.log_zero]
+      linarith [hlog1]
+    · have hQx : (Qf : ℝ) ≤ x := by
+        rw [hQfdef]
+        refine (Nat.floor_le (by positivity)).trans ?_
+        have hlogBpos : (0 : ℝ) < Real.log x ^ B := Real.rpow_pos_of_pos hlogpos B
+        have h5 : (1 : ℝ) ≤ Real.log x ^ B := Real.one_le_rpow hlog1 hB.le
+        have h6 := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith : θ - 1 / 2 ≤ 1)
+        rw [Real.rpow_one] at h6
+        rw [div_le_iff₀ hlogBpos]
+        calc x ^ (θ - 1 / 2) ≤ x := h6
+          _ = x * 1 := by ring
+          _ ≤ x * Real.log x ^ B := mul_le_mul_of_nonneg_left h5 (by linarith)
+      have h1 : Real.log (Qf : ℝ) ≤ Real.log x := Real.log_le_log (by exact_mod_cast hpos) hQx
+      linarith
+  have hsub : x ^ θ * (x ^ (2 * ε / 3))⁻¹ = x ^ (θ - 2 * ε / 3) := by
+    rw [← div_eq_mul_inv, ← Real.rpow_sub hxpos]
+  have hCC : x ^ θ * (256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 / x ^ (2 * ε / 3))
+      = 256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 * x ^ (θ - 2 * ε / 3) := by
+    rw [div_eq_mul_inv,
+      show x ^ θ * (256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 * (x ^ (2 * ε / 3))⁻¹)
+          = 256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 * (x ^ θ * (x ^ (2 * ε / 3))⁻¹) from by ring,
+      hsub]
+  have hbig1 : ∑ q ∈ Finset.Icc 1 Qf,
+        (h q / (q : ℝ)) *
+          (4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ))
+      ≤ 512 * 2 ^ (2 / 3 : ℝ) * x ^ (θ - 2 * ε / 3) * (Real.log x) ^ 4 := by
+    have hstep : ∀ q ∈ Finset.Icc 1 Qf,
+        (h q / (q : ℝ)) *
+            (4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ))
+          ≤ (x ^ θ / (q : ℝ)) *
+              (256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 / x ^ (2 * ε / 3)) := by
+      intro q hq
+      have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+      have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
+      have hle : h q / (q : ℝ) ≤ x ^ θ / (q : ℝ) := by
+        rw [div_le_div_iff₀ hqpos hqpos]
+        nlinarith [(hh q).2]
+      have hA1q : (0 : ℝ) ≤
+          4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ) := by
+        have h7 : (0 : ℝ) ≤ Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) :=
+          Real.log_nonneg (by linarith [hNq2 q])
+        have h6 : (0 : ℝ) < Y ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hYpos _
+        have h8 : (0 : ℝ) ≤ 1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)) := by linarith
+        positivity
+      have hxq : (0 : ℝ) ≤ x ^ θ / (q : ℝ) := by
+        have h8 : (0 : ℝ) < x ^ θ := Real.rpow_pos_of_pos hxpos θ
+        positivity
+      exact (mul_le_mul_of_nonneg_right hle hA1q).trans
+        (mul_le_mul_of_nonneg_left (hA1b q) hxq)
+    have hfact : ∑ q ∈ Finset.Icc 1 Qf,
+          (x ^ θ / (q : ℝ)) * (256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 / x ^ (2 * ε / 3))
+        = (x ^ θ * (256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 / x ^ (2 * ε / 3)))
+            * ∑ q ∈ Finset.Icc 1 Qf, (1 : ℝ) / (q : ℝ) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun q _ => ?_)
+      field_simp
+    refine (Finset.sum_le_sum hstep).trans ?_
+    rw [hfact, hCC]
+    have h0 : (0 : ℝ) ≤ 256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 * x ^ (θ - 2 * ε / 3) := by
+      have h6 : (0 : ℝ) < x ^ (θ - 2 * ε / 3) := Real.rpow_pos_of_pos hxpos _
+      positivity
+    calc 256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 * x ^ (θ - 2 * ε / 3)
+          * (∑ q ∈ Finset.Icc 1 Qf, (1 : ℝ) / (q : ℝ))
+        ≤ 256 * 2 ^ (2 / 3 : ℝ) * (Real.log x) ^ 3 * x ^ (θ - 2 * ε / 3) * (2 * Real.log x) :=
+          mul_le_mul_of_nonneg_left hSQ h0
+      _ = 512 * 2 ^ (2 / 3 : ℝ) * x ^ (θ - 2 * ε / 3) * (Real.log x) ^ 4 := by ring
+  have hbig2 : ∑ q ∈ Finset.Icc 1 Qf,
+        Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+          * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)
+      ≤ 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * x ^ (θ - 1 / 6) * (Real.log x) := by
+    have hstep : ∀ q ∈ Finset.Icc 1 Qf,
+        Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+          * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)
+          ≤ 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ) :=
+        fun q _ => hA2b q
+    refine (Finset.sum_le_sum (fun q hq => hstep q hq)).trans ?_
+    have hQf_x : (Qf : ℝ) ≤ x ^ (θ - 1 / 2) := by
+      rw [hQfdef]
+      refine (Nat.floor_le (by positivity)).trans ?_
+      have hlogBpos : (0 : ℝ) < Real.log x ^ B := Real.rpow_pos_of_pos hlogpos B
+      have h5 : (1 : ℝ) ≤ Real.log x ^ B := Real.one_le_rpow hlog1 hB.le
+      have h3 : (0 : ℝ) < x ^ (θ - 1 / 2) := Real.rpow_pos_of_pos hxpos _
+      rw [div_le_iff₀ hlogBpos]
+      calc x ^ (θ - 1 / 2) = x ^ (θ - 1 / 2) * 1 := by ring
+        _ ≤ x ^ (θ - 1 / 2) * Real.log x ^ B := mul_le_mul_of_nonneg_left h5 h3.le
+    have hcard : ((Finset.Icc 1 Qf).card : ℝ) ≤ x ^ (θ - 1 / 2) := by
+      have hc : (Finset.Icc 1 Qf).card ≤ Qf := by
+        rcases Nat.lt_or_ge Qf 1 with h | h
+        · rw [Finset.Icc_eq_empty (by omega)]
+          simp
+        · have h2 : (Finset.Icc 1 Qf).card = Qf + 1 - 1 := Nat.card_Icc 1 Qf
+          rw [h2]
+          omega
+      exact le_trans (by exact_mod_cast hc) hQf_x
+    have hstep2 : ∑ q ∈ Finset.Icc 1 Qf,
+          6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ)
+        = ((Finset.Icc 1 Qf).card : ℝ) *
+            (6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ)) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    rw [hstep2]
+    have hC0 : (0 : ℝ) ≤ 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ) := by
+      have h6 : (0 : ℝ) < 2 ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos (by norm_num) _
+      have h7 : (0 : ℝ) < x ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hxpos _
+      have h8 : (0 : ℝ) ≤ Real.log 4 := (Real.log_pos (by norm_num)).le
+      positivity
+    refine (mul_le_mul_of_nonneg_right hcard hC0).trans (le_of_eq ?_)
+    have hsum' : θ - 1 / 2 + 1 / 3 = θ - 1 / 6 := by ring
+    calc x ^ (θ - 1 / 2) * (6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (1 / 3 : ℝ))
+        = 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * (x ^ (θ - 1 / 2) * x ^ (1 / 3 : ℝ)) := by
+          ring
+      _ = 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (Real.log x) * x ^ (θ - 1 / 6) := by
+          rw [← Real.rpow_add hxpos, hsum']
+      _ = 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * x ^ (θ - 1 / 6) * (Real.log x) := by ring
+  have hlast1 : 512 * 2 ^ (2 / 3 : ℝ) * x ^ (θ - 2 * ε / 3) * (Real.log x) ^ 4
+      ≤ 512 * 2 ^ (2 / 3 : ℝ) * (C₁ * (x ^ θ / Real.log x ^ A)) := by
+    have h0 : (0 : ℝ) ≤ 512 * 2 ^ (2 / 3 : ℝ) := by positivity
+    have h1 := hxC₁ x hxC₁'
+    calc 512 * 2 ^ (2 / 3 : ℝ) * x ^ (θ - 2 * ε / 3) * (Real.log x) ^ 4
+        = (512 * 2 ^ (2 / 3 : ℝ)) * (x ^ (θ - 2 * ε / 3) * (Real.log x) ^ 4) := by ring
+      _ ≤ (512 * 2 ^ (2 / 3 : ℝ)) * (C₁ * (x ^ θ / Real.log x ^ A)) :=
+          mul_le_mul_of_nonneg_left h1 h0
+  have hlast2 : 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * x ^ (θ - 1 / 6) * (Real.log x)
+      ≤ 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (C₂ * (x ^ θ / Real.log x ^ A)) := by
+    have h0 : (0 : ℝ) ≤ 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) := by positivity
+    have h1 := hxC₂ x hxC₂'
+    simp only [pow_one] at h1
+    calc 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * x ^ (θ - 1 / 6) * (Real.log x)
+        = (6 * Real.log 4 * 2 ^ (1 / 3 : ℝ)) * (x ^ (θ - 1 / 6) * (Real.log x)) := by ring
+      _ ≤ (6 * Real.log 4 * 2 ^ (1 / 3 : ℝ)) * (C₂ * (x ^ θ / Real.log x ^ A)) :=
+          mul_le_mul_of_nonneg_left h1 h0
+  have hfinal := hbig1.trans hlast1
+  have hfinal2 := hbig2.trans hlast2
+  calc ∑ q ∈ Finset.Icc 1 Qf,
+        |∑ l ∈ (Finset.Icc 1 Xl).filter (fun l => l.Coprime q),
+            g l * wuWDiff wuPPw3 (z q) (h q) q (a q) l|
+      ≤ ∑ q ∈ Finset.Icc 1 Qf,
+          ((h q / (q : ℝ)) *
+              (4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ))
+            + Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+                * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ)) := Finset.sum_le_sum hper
+    _ = (∑ q ∈ Finset.Icc 1 Qf,
+            (h q / (q : ℝ)) *
+              (4 * (1 + Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ))) ^ 3 / Y ^ (2 / 3 : ℝ)))
+          + ∑ q ∈ Finset.Icc 1 Qf,
+              Real.log 4 * (2 * Real.log (2 * ((⌊z q + h q⌋₊ : ℕ) : ℝ)))
+                * ((⌊z q + h q⌋₊ : ℕ) : ℝ) ^ (1 / 3 : ℝ) := Finset.sum_add_distrib
+    _ ≤ 512 * 2 ^ (2 / 3 : ℝ) * x ^ (θ - 2 * ε / 3) * (Real.log x) ^ 4
+          + 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * x ^ (θ - 1 / 6) * (Real.log x) := by
+        linarith [hbig1, hbig2]
+    _ ≤ 512 * 2 ^ (2 / 3 : ℝ) * (C₁ * (x ^ θ / Real.log x ^ A))
+          + 6 * Real.log 4 * 2 ^ (1 / 3 : ℝ) * (C₂ * (x ^ θ / Real.log x ^ A)) := by
+        linarith [hfinal, hfinal2]
+    _ = (512 * 2 ^ (2 / 3 : ℝ) * C₁ + 6 * 2 ^ (1 / 3 : ℝ) * Real.log 4 * C₂)
+          * x ^ θ / Real.log x ^ A := by ring
+
+#print axioms leaf_split118_wu_pp_higher
+
 
 /-- The exact statement of `leaf_split118_wu_prime_power_negligible` from the three LEAFs of
 this file. -/
