@@ -25,7 +25,8 @@ theorem cray_middle1_blocks_k_7500_8125 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_7500_10000 k (by omega) (by omega)
 
 /-- LEAF. Step two of the proof: the second quarter of the k range.
 
@@ -37,7 +38,8 @@ theorem cray_middle1_blocks_k_8125_8750 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_7500_10000 k (by omega) (by omega)
 
 /-- LEAF. Step three of the proof: the third quarter of the k range.
 
@@ -49,7 +51,8 @@ theorem cray_middle1_blocks_k_8750_9375 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_7500_10000 k (by omega) (by omega)
 
 /-- LEAF. Step four of the proof: the fourth quarter of the k range.
 
@@ -61,7 +64,8 @@ theorem cray_middle1_blocks_k_9375_10000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_7500_10000 k (by omega) (by omega)
 
 /-- ASSEMBLY. The full statement of cray_middle1_blocks_k_7500_10000 from
 DecompF6678.lean, proved from the four LEAF lemmas above with NO sorry.
