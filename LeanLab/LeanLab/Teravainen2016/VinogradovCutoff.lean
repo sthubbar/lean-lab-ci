@@ -416,3 +416,11 @@ theorem section11_affine_modulus :
   · exact fun h => (by norm_num : ¬ (6:ℤ)^3 ∣ 64) h.2.1
 
 end LeanLab.Teravainen2016
+
+namespace LeanLab.Teravainen2016.Vinogradov
+
+/-- Name used by the task782 twins for the Section 11 cutoff, page 44. -/
+theorem vinogradov_cutoff : type_of% @leaf_vinogradov_cutoff_S11 :=
+  vinogradov_cutoff_proved
+
+end LeanLab.Teravainen2016.Vinogradov
