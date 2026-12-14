@@ -26,7 +26,8 @@ theorem cray_middle1_blocks_k_0_2500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  exact cray_middle1_blocks k (by omega)
 
 /-- LEAF. P0037 Section 4.1 pages 209 and 210.
 Blocks 2500 to 4999 of width 10^9 beginning at 2 * 10^13.
