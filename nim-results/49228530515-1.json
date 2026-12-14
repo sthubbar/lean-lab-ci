@@ -1,0 +1,151 @@
+{
+ "run_id": "49228530515",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "c0df5531f22b9380aa99e59c47ddb43a7031b371",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Perelli1996",
+   "file": "LeanLab/LeanLab/Perelli1996/Char1122.lean",
+   "declaration": "leaf_bad_character_removal",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 66,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C\u2080, N\u2080, hC\u2080, hN\u2080, hchar\u27e9 :=\n    leaf_character F hF c hc \u03b5 B h\u03b5 hB\n  refine \u27e8C\u2080, N\u2080, hC\u2080, hN\u2080, ?_\u27e9\n  intro N H hN hH hHu q _ hqQ a hcop\n  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)\n  have hle := hchar N H hN hH hHu q hq hqQ a hcop\n  have hQ0 : 0 \u2264 fareyOrder F N H B := by\n    unfold fareyOrder\n    positivity\n  have hqR : (0 : \u211d) < q := by exact_mod_cast hq\n  have hg : 0 \u2264 goodEnergy B \u03b5 N \u230ac * N\u230b\u208a q (fareyOrder F N H B) := by\n    unfold goodEnergy\n    apply mul_nonneg (by positivity)\n    apply Finset.sum_nonneg\n    intro \u03c7 _\n    split_ifs\n    \u00b7 apply intervalIntegral.integral_nonneg\n      \u00b7 have hnonneg : 0 \u2264 1 / ((q : \u211d) * fareyOrder F N H B) :=\n          div_nonneg (by norm_num) (mul_nonneg hqR.le hQ0)\n        linarith\n      \u00b7 intro \u03b7 _\n        positivity\n    \u00b7 exact le_refl 0\n  have hCx : C\u2080 * (N * Real.log N ^ (-B)) \u2264\n      C\u2080 * (goodEnergy B \u03b5 N \u230ac * N\u230b\u208a q (fareyOrder F N H B) +\n        N * Real.log N ^ (-B)) := by\n    apply mul_le_mul_of_nonneg_left _ hC\u2080.le\n    linarith [hg]\n  calc\n    _ \u2264 C\u2080 * N * Real.log N ^ (-B) := hle\n    _ = C\u2080 * (N * Real.log N ^ (-B)) := by ring\n    _ \u2264 _ := hCx",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_S1_window_sixteen.lean",
+   "result": "0 sites closed",
+   "seconds": 1112
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_order_upper_window.lean",
+   "result": "0 sites closed",
+   "seconds": 619
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/Lemma3MV617Split.lean",
+   "result": "0 sites closed",
+   "seconds": 221
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp353c.lean",
+   "result": "0 sites closed",
+   "seconds": 706
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_jutila_detect1129.lean",
+   "result": "0 sites closed",
+   "seconds": 1454
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_semiprime_fixed_window.lean",
+   "result": "0 sites closed",
+   "seconds": 143
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/PV420Split1122.lean",
+   "result": "0 sites closed",
+   "seconds": 1735
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_fejer_majorant.lean",
+   "result": "0 sites closed",
+   "seconds": 146
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/Char1122.lean",
+   "result": "1 sites closed",
+   "seconds": 193
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/SPLIT_bjs_chen_3273Feed1122Count.lean",
+   "result": "0 sites closed",
+   "seconds": 386
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_lower_window_high_large_delta_low.lean",
+   "result": "0 sites closed",
+   "seconds": 62
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_continuous_tail_family405.lean",
+   "result": "0 sites closed",
+   "seconds": 1162
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 0,
+  "http_other": 1,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 12,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 7948
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1029.4797019958496,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
