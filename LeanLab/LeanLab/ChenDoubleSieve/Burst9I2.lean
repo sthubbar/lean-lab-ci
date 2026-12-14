@@ -8,6 +8,7 @@ import LeanLab.ChenDoubleSieve.Burst9Psi2Panels
 import LeanLab.ChenDoubleSieve.Task562Supply
 import LeanLab.ChenDoubleSieve.Decomp587h
 import LeanLab.ChenDoubleSieve.Burst9I2Tail5594
+import LeanLab.task5672.Burst9I2SmallPhi
 import LeanLab.ChenDoubleSieve.Decomp587iSplitR1J11
 
 /-!
@@ -58,7 +59,9 @@ theorem I2_r0_10 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
 `D_{2,11}` defining `I_{2,11}(s, s', κ₁, κ₂, κ₃)`, for row 1 of Table 1,
 `s = 2.2, s' = 4.54, κ₁ = 3.53, κ₂ = 2.90, κ₃ = 2.44`, is at most `0.004545138`.
 One certified quadrature: Wu evaluated it numerically for Table 1, page 30. A scipy recomputation
-with the exact ω, zero below one, gave `0.004540597`; the bound adds 0.1 percent. -/
+with the exact ω, zero below one, gave `0.004540597`; the bound adds 0.1 percent.
+Above `φ = 12/5` this is `I2_r0_11_large_phi`; the range below it, where the kernel argument
+can fall under three, is the leaf `I2_r0_11_small_phi` in `LeanLab.task5672.Burst9I2SmallPhi`. -/
 theorem I2_r0_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω) :
     I2 ω (tableParams 0) 2 ≤ (2272569/500000000 : ℝ) := by
   have hb : buchstabSup ω 1 (fun j => (Task587.r0j11_lo j : ℝ))
@@ -69,8 +72,7 @@ theorem I2_r0_11 {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     · rintro v ⟨φ, hφ, rfl⟩
       by_cases hlarge : (12 / 5 : ℝ) ≤ φ
       · exact I2_r0_11_large_phi hω hlarge
-      · have hφtop : φ < (12 / 5 : ℝ) := lt_of_not_ge hlarge
-        sorry
+      · exact I2_r0_11_small_phi hω hz hφ (lt_of_not_ge hlarge)
   convert hb using 1 <;> norm_num [I2, tableParams, Task587.r0j11_lo,
     Task587.r0j11_hi] <;> congr 1 <;> ext j <;> fin_cases j <;> norm_num
 

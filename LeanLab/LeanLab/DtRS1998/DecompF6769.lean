@@ -24,7 +24,30 @@ theorem leaf_chunk50_1 : ∀ x : ℕ, 502000000 ≤ x → x ≤ 503999998 → 2 
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 504000000 through 505999998 has a prime small complement in the banded list. Union of windows 10008-10011. -/
 theorem leaf_chunk50_2 : ∀ x : ℕ, 504000000 ≤ x → x ≤ 505999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hlo hhi he
+      have hsplit : x ≤ 504499998 ∨
+          (504500000 ≤ x ∧ x ≤ 504999998) ∨
+          (505000000 ≤ x ∧ x ≤ 505499998) ∨
+          (505500000 ≤ x ∧ x ≤ 505999998) := by
+        omega
+      rcases hsplit with h | h | h | h
+      · exact Certificate294.offset_window (x0 := 504000000) (x1 := 504499998)
+          (lo := 504000189) (W := 899349) (Ds := offsets) (by norm_num)
+          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hlo h (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 504500000) (x1 := 504999998)
+          (lo := 504500189) (W := 899349) (Ds := offsets) (by norm_num)
+          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) h.1 h.2 (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 505000000) (x1 := 505499998)
+          (lo := 505000189) (W := 899349) (Ds := offsets) (by norm_num)
+          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) h.1 h.2 (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 505500000) (x1 := 505999998)
+          (lo := 505500189) (W := 899349) (Ds := offsets) (by norm_num)
+          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) h.1 h.2 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 506000000 through 507999998 has a prime small complement in the banded list. Union of windows 10012-10015. -/
 theorem leaf_chunk50_3 : ∀ x : ℕ, 506000000 ≤ x → x ≤ 507999998 → 2 ∣ x →
