@@ -38,7 +38,43 @@ theorem main_at_threshold (α A u ε C₁ X₂ ε₁ : ℝ) (n : ℕ)
     (hm : mass n ε₁ ≤ massBound n ε₁) :
     mass n ε₁ * sieveCoefficient n α ε C₁ ≤
       UNfull n * n / log n ^ 2 * mainBracket α ε C₁ X₂ ε₁ := by
-  sorry
+  have h₁ : 0 ≤ sieveCoefficient n α ε C₁ := by
+    have h₁₀ : 0 < UNfull n := by linarith [two_fifths_le_UNfull n]
+    have h₁₂ : 0 < Real.log (n : ℝ) := by
+      have h₁₃ : (1 : ℝ) < n := (one_lt_exp_iff.mpr (Real.exp_pos 10)).trans_le hn
+      exact Real.log_pos h₁₃
+    have h₁₃ : 0 < (1 + 0.06 * Real.log (n : ℝ) / (n : ℝ) ^ (1 / 6 : ℝ)) := by positivity
+    have h₁₄ : 0 < 2 / (1 / 2 - α) * Real.exp eulerMascheroniConstant := by
+      have h₁₅ : 0 < 1 / 2 - α := by linarith
+      positivity
+    have h₁₅ : 0 ≤ 3 * ε * C₁ := by positivity
+    have h₁₆ : 0 ≤ 2 / (1 / 2 - α) * Real.exp eulerMascheroniConstant + 3 * ε * C₁ := by positivity
+    -- sieveCoefficient = UNfull n / log n * (1 + 0.06 * log n / n^(1/6)) * (2/(1/2-α) * exp γ + 3 ε C₁)
+    -- All factors are nonnegative
+    have h₁₇ : 0 ≤ sieveCoefficient n α ε C₁ := by
+      dsimp [sieveCoefficient, UNfull]
+      have h₁₈ : 0 < LeanLab.ChenExplicit.U n := by linarith [two_fifths_le_UNfull n]
+      have h₁₉ : 0 < Real.log (n : ℝ) := h₁₂
+      have h₂₀ : 0 < (1 + 0.06 * Real.log (n : ℝ) / (n : ℝ) ^ (1 / 6 : ℝ)) := by positivity
+      have h₂₁ : 0 ≤ 2 / (1 / 2 - α) * Real.exp eulerMascheroniConstant + 3 * ε * C₁ := by positivity
+      -- All factors positive, product is positive
+      have h₂₂ : 0 < LeanLab.ChenExplicit.U n / Real.log (n : ℝ) := div_pos h₁₈ h₁₉
+      have h₂₃ : 0 ≤ (LeanLab.ChenExplicit.U n / Real.log (n : ℝ)) * (1 + 0.06 * Real.log (n : ℝ) / (n : ℝ) ^ (1 / 6 : ℝ)) := by positivity
+      have h₂₄ : 0 ≤ (LeanLab.ChenExplicit.U n / Real.log (n : ℝ)) * (1 + 0.06 * Real.log (n : ℝ) / (n : ℝ) ^ (1 / 6 : ℝ)) * (2 / (1 / 2 - α) * Real.exp eulerMascheroniConstant + 3 * ε * C₁) := by positivity
+      exact h₂₄
+    exact h₁₇
+  
+  have h₂ : mass n ε₁ * sieveCoefficient n α ε C₁ ≤ massBound n ε₁ * sieveCoefficient n α ε C₁ := by
+    have h₂₁ : 0 ≤ sieveCoefficient n α ε C₁ := h₁
+    have h₂₂ : mass n ε₁ ≤ massBound n ε₁ := hm
+    nlinarith
+  
+  have h₃ : massBound n ε₁ * sieveCoefficient n α ε C₁ ≤ UNfull n * (n : ℝ) / Real.log (n : ℝ) ^ 2 * mainBracket α ε C₁ X₂ ε₁ := by sorry
+  have h₄ : mass n ε₁ * sieveCoefficient n α ε C₁ ≤ UNfull n * (n : ℝ) / Real.log (n : ℝ) ^ 2 * mainBracket α ε C₁ X₂ ε₁ := by
+    calc
+      mass n ε₁ * sieveCoefficient n α ε C₁ ≤ massBound n ε₁ * sieveCoefficient n α ε C₁ := h₂
+      _ ≤ UNfull n * (n : ℝ) / Real.log (n : ℝ) ^ 2 * mainBracket α ε C₁ X₂ ε₁ := h₃
+  exact h₄
 /-- LEAF. Sum the bilinear remainder, pp. 1239 to 1241 displays 31 to 33.
 Use Lemma 8 for each slice and Lemmas 4 and 5 for the coprimality correction. -/
 theorem remainder_bound (α A u X₂ ε₁ : ℝ) (n : ℕ) (hG : GRH)
