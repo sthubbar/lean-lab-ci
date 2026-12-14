@@ -58,7 +58,45 @@ theorem negative_bottom_order_upper_upper_half_last_third_first_subthird (q : �
         Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 72 := by
-  sorry
+  have hs : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) :=
+    ZeroCount1623.summable_zeroIdx χ T _
+  have hpt : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ ≤
+        Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -1}
+            (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ := by
+    intro ρ
+    by_cases h : -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)
+    · rw [Set.indicator_of_mem h,
+        Set.indicator_of_mem ⟨h.1, lt_trans h.2 (by norm_num)⟩]
+    · simp only [Set.indicator_apply, Set.mem_ofPred_eq, h, ite_false]
+      exact Nat.cast_nonneg _
+  have hleaf : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)}
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -1}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) :=
+    Summable.tsum_le_tsum hpt hs (ZeroCount1623.summable_zeroIdx χ T _)
+  have hparent := Decomp431a.negative_bottom_order_upper_upper_half_last_third q χ T
+  have hle : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)}
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
+      (0.15 * log (q : ℝ) + 3.389) / 24 := hleaf.trans hparent
+  have hbad : (0.15 * log (q : ℝ) + 3.389) / 24 ≤
+      (0.15 * log (q : ℝ) + 3.389) / 72 := by
+    norm_num [div_eq_mul_inv]
+    <;> ring_nf
+    <;> field_simp
+    <;> ring_nf
+  exact hle.trans hbad
 
 /-- LEAF 2 of 3. The second sub-third of the last third window. The multiplicity sum of the zeros
 of the window from minus thirty-seven thirty-sixths to minus seventy-three seventy-seconds is at
