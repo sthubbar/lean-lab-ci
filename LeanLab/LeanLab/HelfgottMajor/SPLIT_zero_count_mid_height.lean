@@ -134,7 +134,7 @@ theorem leaf_mid_zero_count_small (q : ℕ) [NeZero q] (χ : DirichletCharacter 
   have h2 := ZeroCount1623.zero_count_two_sided χ hχ ht
   have h3 := mid_closed_count_rhs_le_mid q t ht hlo hhi
   rw [zeroCount_eq_strip_sum_mid q χ t]
-  have h4 := (abs_le.mp h2).2
+  have h4 := (abs_le.mp h2).1
   linarith
 
 /-- LEAF. Numeric placement of the count.  If `t / π ≤ 2 * exp 1` and
