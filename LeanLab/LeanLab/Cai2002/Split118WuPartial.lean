@@ -574,6 +574,438 @@ theorem leaf_split118_wu_theta_log_weight :
   have h1m : (1 - Real.log 2) ≠ 0 := by linarith
   field_simp
 
+/-- The partial sum `wuWSum` is bounded by the sum of `|w n|` over `n` up to `⌊Z⌋₊`. -/
+private theorem wuWSum_abs_le (w : ℕ → ℝ) (Z : ℝ) (q a l : ℕ) :
+    |wuWSum w Z q a l| ≤ ∑ n ∈ range (⌊Z⌋₊ + 1), |w n| := by
+  unfold wuWSum
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun n _ _ => abs_nonneg _)
+  intro n hn
+  rw [Finset.mem_filter] at hn
+  exact hn.1
+
+/-- The theta sum over a window of length at most `T` is bounded by twice the absolute weight sum
+up to `z + T` plus `T`: the main term `(t / l) / φ(q)` is at most `T` because `t ≤ T` and `l ≥ 1`. -/
+private theorem wuThetaH_abs_le {z T t : ℝ} (ht0 : 0 ≤ t) (htT : t ≤ T) (hhT : 0 ≤ T)
+    (q a l : ℕ) (hl : 1 ≤ l) :
+    |wuThetaH z t q a l| ≤
+      2 * (∑ n ∈ range (⌊z + T⌋₊ + 1), |if n.Prime then Real.log n else 0|) + T := by
+  set Sf : ℝ := ∑ n ∈ range (⌊z + T⌋₊ + 1), |if n.Prime then Real.log n else 0| with hSf
+  have hw : ∀ Z : ℝ, Z ≤ z + T →
+      |wuWSum (fun n => if n.Prime then Real.log n else 0) Z q a l| ≤ Sf := by
+    intro Z hZ
+    refine (wuWSum_abs_le _ Z q a l).trans ?_
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun n _ _ => abs_nonneg _)
+    intro n hn
+    rw [Finset.mem_range] at hn ⊢
+    have h1 : n ≤ ⌊Z⌋₊ := by omega
+    have h2 : n ≤ ⌊z + T⌋₊ := le_trans h1 (Nat.floor_le_floor hZ)
+    omega
+  have h1 : |wuWSum (fun n => if n.Prime then Real.log n else 0) (z + t) q a l| ≤ Sf :=
+    hw (z + t) (by linarith)
+  have h2 : |wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l| ≤ Sf :=
+    hw z (by linarith)
+  have h3 : |(t / (l : ℝ)) / (q.totient : ℝ)| ≤ T := by
+    have hlpos : (0 : ℝ) < (l : ℝ) := by exact_mod_cast hl
+    have htl : t / (l : ℝ) ≤ T := by
+      rw [div_le_iff₀ hlpos]
+      calc t ≤ T := htT
+        _ = T * 1 := (mul_one T).symm
+        _ ≤ T * (l : ℝ) := mul_le_mul_of_nonneg_left (by exact_mod_cast hl) hhT
+    rcases Nat.eq_zero_or_pos q.totient with hq | hq
+    · rw [hq]
+      simp only [Nat.cast_zero, div_zero, abs_zero]
+      exact hhT
+    · have hq1 : (1 : ℝ) ≤ (q.totient : ℝ) := by exact_mod_cast hq
+      have htl0 : (0 : ℝ) ≤ t / (l : ℝ) := div_nonneg ht0 hlpos.le
+      rw [abs_of_nonneg (by positivity)]
+      calc (t / (l : ℝ)) / (q.totient : ℝ) ≤ t / (l : ℝ) := by
+            rw [div_le_iff₀ (by linarith)]
+            nlinarith [htl0, hq1]
+        _ ≤ T := htl
+  have hAB : |wuWSum (fun n => if n.Prime then Real.log n else 0) (z + t) q a l -
+      wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l| ≤ Sf + Sf := by
+    have h := abs_add_le (wuWSum (fun n => if n.Prime then Real.log n else 0) (z + t) q a l)
+      (-(wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l))
+    rw [abs_neg] at h
+    refine h.trans (add_le_add h1 h2)
+  have hAC : |wuWSum (fun n => if n.Prime then Real.log n else 0) (z + t) q a l -
+      wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l -
+      (t / (l : ℝ)) / (q.totient : ℝ)|
+      ≤ |wuWSum (fun n => if n.Prime then Real.log n else 0) (z + t) q a l -
+          wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l| +
+        |(t / (l : ℝ)) / (q.totient : ℝ)| := by
+    have h := abs_add_le
+      (wuWSum (fun n => if n.Prime then Real.log n else 0) (z + t) q a l -
+        wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l)
+      (-((t / (l : ℝ)) / (q.totient : ℝ)))
+    rw [abs_neg] at h
+    simpa [sub_eq_add_neg] using h
+  unfold wuThetaH
+  linarith
+
+/-- The algebraic split of the squared weight at one term: `G v / (L + c)^2` is
+`(G / L) (v / (L + c))` minus `c` times `(G / L) (v / (L + c)^2)`. -/
+private theorem wu_sq_split_term (G v L c : ℝ) (hL : L ≠ 0) (hLc : L + c ≠ 0) :
+    G * (v / (L + c) ^ 2) = (G / L) * (v / (L + c)) - c * ((G / L) * (v / (L + c) ^ 2)) := by
+  field_simp
+  ring
+
+/-- Pulling a constant factor `1 / W` out of the weighted kernel `v / (W * X)`: the identity holds
+for every value of the arguments, both sides being the junk zero when a denominator vanishes. -/
+private theorem wu_div_shift (G v W X : ℝ) :
+    G * (v / (W * X)) = (1 / W) * (G * (v / X)) := by
+  by_cases h1 : W = 0
+  · simp [h1]
+  · by_cases h2 : X = 0
+    · simp [h2]
+    · have hXW : (W * X)⁻¹ = X⁻¹ * W⁻¹ := mul_inv_rev W X
+      rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, hXW, one_mul]
+      ring
+
+/-- On `[0, T]` the partial sum `wuWSum w (z + t) q a l` is the sum over a fixed range of the
+indicators of `t ≥ l n - z` with the congruence condition. -/
+private theorem wuWSum_shift_eq (w : ℕ → ℝ) (z T t : ℝ) (q a l : ℕ) (hl : 1 ≤ l)
+    (ht0 : 0 ≤ t) (htT : t ≤ T) :
+    wuWSum w (z + t) q a l =
+      ∑ n ∈ range (⌊z + T⌋₊ + 1),
+        (if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then w n else 0) := by
+  unfold wuWSum
+  have hfl : (range (⌊z + t⌋₊ + 1)).filter
+        (fun n => ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q])
+      = (range (⌊z + T⌋₊ + 1)).filter
+        (fun n => ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q]) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨h1, h2⟩
+      have h3 : ⌊z + t⌋₊ ≤ ⌊z + T⌋₊ := Nat.floor_le_floor (by linarith)
+      exact ⟨by omega, h2⟩
+    · rintro ⟨h1, h2⟩
+      have h2' : l * n ≤ ⌊z + t⌋₊ := by
+        calc l * n = ⌊((l * n : ℕ) : ℝ)⌋₊ := (Nat.floor_natCast (l * n)).symm
+          _ ≤ ⌊z + t⌋₊ := Nat.floor_le_floor h2.1
+      have h3 : n ≤ l * n := Nat.le_mul_of_pos_left n hl
+      exact ⟨by omega, h2⟩
+  rw [hfl, ← Finset.sum_filter]
+
+/-- The indicator of `{t : c ≤ z + t}` times a constant is measurable. -/
+private theorem wuIci_indicator_measurable (c z v : ℝ) :
+    Measurable (fun t : ℝ => if c ≤ z + t then v else 0) := by
+  have heq : (fun t : ℝ => if c ≤ z + t then v else 0)
+      = (Set.Ici (c - z)).indicator (fun _ => v) := by
+    funext t
+    by_cases h : c ≤ z + t
+    · rw [if_pos h, Set.indicator_of_mem (Set.mem_Ici.mpr (by linarith))]
+    · rw [if_neg h, Set.indicator_of_notMem (fun hm => h (by rw [Set.mem_Ici] at hm; linarith))]
+  rw [heq]
+  exact measurable_const.indicator measurableSet_Ici
+
+/-- The fixed-range expression for the shifted partial sum is measurable in `t`. -/
+private theorem wuWSum_shift_measurable (w : ℕ → ℝ) (z T : ℝ) (q a l : ℕ) :
+    Measurable (fun t : ℝ => ∑ n ∈ range (⌊z + T⌋₊ + 1),
+        (if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then w n else 0)) := by
+  refine Finset.measurable_sum _ (fun n _ => ?_)
+  by_cases hc : l * n ≡ a [MOD q]
+  · have heq : (fun t : ℝ =>
+        if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then w n else 0)
+        = (Set.Ici (((l * n : ℕ) : ℝ) - z)).indicator (fun _ => w n) := by
+      funext t
+      by_cases h : ((l * n : ℕ) : ℝ) ≤ z + t
+      · rw [if_pos ⟨h, hc⟩, Set.indicator_of_mem (Set.mem_Ici.mpr (by linarith))]
+      · rw [if_neg (fun hh => h hh.1),
+          Set.indicator_of_notMem (fun hm => h (by rw [Set.mem_Ici] at hm; linarith))]
+    rw [heq]
+    exact measurable_const.indicator measurableSet_Ici
+  · have heq : (fun t : ℝ =>
+        if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then w n else 0)
+        = fun _ => (0 : ℝ) := by
+      funext t
+      rw [if_neg (fun hh => hc hh.2)]
+    rw [heq]
+    exact measurable_const
+
+/-- The theta kernel is interval integrable in its window variable for `l` at least one: on
+`[0, T]` it is a finite sum of indicators of half lines minus a constant minus a linear function,
+each of which is interval integrable. -/
+private theorem wuThetaH_intervalIntegrable (z T : ℝ) (hT : 0 ≤ T) (q a l : ℕ) (hl : 1 ≤ l) :
+    IntervalIntegrable (fun t : ℝ => wuThetaH z t q a l) volume 0 T := by
+  have hone : ∀ n ∈ range (⌊z + T⌋₊ + 1), IntervalIntegrable (fun t : ℝ =>
+      (if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then
+        (if n.Prime then Real.log n else 0) else 0)) volume 0 T := by
+    intro n _
+    rw [intervalIntegrable_iff]
+    refine MeasureTheory.IntegrableOn.of_bound ?_ ?_ |if n.Prime then Real.log n else 0| ?_
+    · rw [Set.uIoc_of_le hT, Real.volume_Ioc]
+      exact ENNReal.ofReal_lt_top
+    · by_cases hc : l * n ≡ a [MOD q]
+      · have heq : (fun t : ℝ =>
+            if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then
+              (if n.Prime then Real.log n else 0) else 0)
+            = (fun t : ℝ => if ((l * n : ℕ) : ℝ) ≤ z + t then
+                (if n.Prime then Real.log n else 0) else 0) := by
+          funext t
+          by_cases h : ((l * n : ℕ) : ℝ) ≤ z + t
+          · rw [if_pos ⟨h, hc⟩, if_pos h]
+          · rw [if_neg (fun hh => h hh.1), if_neg h]
+        rw [heq]
+        exact (wuIci_indicator_measurable _ _ _).aestronglyMeasurable
+      · have heq : (fun t : ℝ =>
+            if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then
+              (if n.Prime then Real.log n else 0) else 0) = fun _ => (0 : ℝ) := by
+          funext t
+          rw [if_neg (fun hh => hc hh.2)]
+        rw [heq]
+        exact aestronglyMeasurable_const
+    · filter_upwards with t
+      rw [Real.norm_eq_abs]
+      by_cases h : ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q]
+      · rw [if_pos h]
+      · rw [if_neg h, abs_zero]
+        exact abs_nonneg _
+  have hstep : IntervalIntegrable (fun t : ℝ => ∑ n ∈ range (⌊z + T⌋₊ + 1),
+      (if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then
+        (if n.Prime then Real.log n else 0) else 0)) volume 0 T := by
+    have h := IntervalIntegrable.sum (range (⌊z + T⌋₊ + 1)) hone
+    have h2 : (∑ i ∈ range (⌊z + T⌋₊ + 1), fun t : ℝ =>
+        (if ((l * i : ℕ) : ℝ) ≤ z + t ∧ l * i ≡ a [MOD q] then
+          (if i.Prime then Real.log i else 0) else 0))
+        = fun t : ℝ => ∑ i ∈ range (⌊z + T⌋₊ + 1),
+          (if ((l * i : ℕ) : ℝ) ≤ z + t ∧ l * i ≡ a [MOD q] then
+            (if i.Prime then Real.log i else 0) else 0) := by
+      funext t
+      rw [Finset.sum_apply]
+    rw [h2] at h
+    exact h
+  have hconst : IntervalIntegrable
+      (fun _ : ℝ => wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l) volume 0 T :=
+    intervalIntegrable_const
+  have hlin : IntervalIntegrable (fun t : ℝ => (t / (l : ℝ)) / (q.totient : ℝ)) volume 0 T :=
+    (by fun_prop : Continuous fun t : ℝ => (t / (l : ℝ)) / (q.totient : ℝ)).intervalIntegrable 0 T
+  have hgoal : IntervalIntegrable (fun t : ℝ => (∑ n ∈ range (⌊z + T⌋₊ + 1),
+      (if ((l * n : ℕ) : ℝ) ≤ z + t ∧ l * n ≡ a [MOD q] then
+        (if n.Prime then Real.log n else 0) else 0))
+      - wuWSum (fun n => if n.Prime then Real.log n else 0) z q a l
+      - (t / (l : ℝ)) / (q.totient : ℝ)) volume 0 T := (hstep.sub hconst).sub hlin
+  refine (intervalIntegrable_congr (f := fun t : ℝ => wuThetaH z t q a l) ?_).mpr hgoal
+  intro t ht
+  rw [Set.uIoc_of_le hT] at ht
+  simp only
+  unfold wuThetaH
+  rw [wuWSum_shift_eq (fun n => if n.Prime then Real.log n else 0) z T t q a l hl ht.1.le ht.2]
+
+/-- The weighted theta kernel of the integral term is interval integrable, the weight being
+continuous and `log ((z + t) / l)` at least one on the interval. -/
+private theorem wuKernel_intervalIntegrable {z T : ℝ} (hz : 0 < z) (hT : 0 ≤ T) (q a l : ℕ)
+    (hl : 1 ≤ l) (hlog : ∀ t ∈ Set.Icc (0 : ℝ) T, Real.log ((z + t) / (l : ℝ)) ≠ 0) :
+    IntervalIntegrable (fun t : ℝ =>
+      wuThetaH z t q a l / ((z + t) * Real.log ((z + t) / l) ^ 2)) volume 0 T := by
+  have hmem : ∀ t ∈ Set.uIcc (0 : ℝ) T, (0 : ℝ) ≤ t := by
+    intro t ht
+    rw [Set.uIcc_of_le hT] at ht
+    exact ht.1
+  have hcont : ContinuousOn (fun t : ℝ =>
+      1 / ((z + t) * Real.log ((z + t) / l) ^ 2)) (Set.uIcc 0 T) := by
+    have hlogc : ContinuousOn (fun t : ℝ => Real.log ((z + t) / (l : ℝ)))
+        (Set.uIcc (0 : ℝ) T) := by
+      refine ContinuousOn.log (by fun_prop) (fun t ht => ?_)
+      exact div_ne_zero (by have := hmem t ht; linarith) (by exact_mod_cast (show l ≠ 0 by omega))
+    have hden : ∀ t ∈ Set.uIcc (0 : ℝ) T, (z + t) * Real.log ((z + t) / (l : ℝ)) ^ 2 ≠ 0 := by
+      intro t ht
+      have h2 := hlog t (by rw [Set.uIcc_of_le hT] at ht; exact ht)
+      have h3 : (0 : ℝ) < z + t := by have := hmem t ht; linarith
+      have hp : (0 : ℝ) < Real.log ((z + t) / (l : ℝ)) ^ 2 := by
+        rw [← sq_abs]
+        exact pow_pos (abs_pos.mpr h2) 2
+      exact (mul_pos h3 hp).ne'
+    exact continuousOn_const.div
+      ((by fun_prop : ContinuousOn (fun t : ℝ => z + t) _).mul (hlogc.pow 2)) hden
+  have h := (wuThetaH_intervalIntegrable z T hT q a l hl).mul_continuousOn hcont
+  have hfun : (fun t : ℝ => wuThetaH z t q a l / ((z + t) * Real.log ((z + t) / l) ^ 2))
+      = fun t : ℝ => wuThetaH z t q a l * (1 / ((z + t) * Real.log ((z + t) / l) ^ 2)) := by
+    funext t
+    rw [div_eq_mul_one_div]
+  rw [hfun]
+  exact h
+
+/-- Bootstrap for the squared log weight: if the theta sum with the weight `1 / log ((z + tq) / l)`
+is bounded by `Kd`, then the same sum with the squared weight is bounded by `Kd / (1 - log 2)`, by
+the exact identity `1 / (L + c)^2 = 1 / (L (L + c)) - c / (L (L + c)^2)` with `L = log (x / l)`
+independent of `q` and `|c| = |log ((z + tq q) / x)|` at most `log 2`. -/
+private theorem wu_sq_weight_bootstrap {θ ε x : ℝ} (hε : 0 < ε) (hθ1 : θ ≤ 1) (hx3 : 3 ≤ x)
+    (hxe : Real.exp (1 / ε) ≤ x) (Q : ℕ) (z tq : ℕ → ℝ) (a : ℕ → ℕ) (Kd : ℝ)
+    (hz : ∀ q, x / 2 < z q ∧ z q ≤ x) (htq : ∀ q, 0 ≤ tq q ∧ tq q ≤ x ^ θ)
+    (hKb : ∀ g' : ℕ → ℝ, (∀ n, |g' n| ≤ 1) →
+      ∑ q ∈ Icc 1 Q, |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+        g' l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))| ≤ Kd)
+    (g : ℕ → ℝ) (hg : ∀ n, |g n| ≤ 1) :
+    ∑ q ∈ Icc 1 Q, |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      g l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)| ≤
+      Kd / (1 - Real.log 2) := by
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hlog2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+  have hlog2pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlrange := wu_range_log_ge (θ := θ) (ε := ε) (x := x) hε hθ1 hx3 hxe
+  have hcbd : ∀ q, |Real.log ((z q + tq q) / x)| ≤ Real.log 2 :=
+    fun q => wu_shift_log_le hθ1 hx3 (hz q) (htq q)
+  set Lset : ℕ → Finset ℕ := fun q =>
+    (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q) with hLset
+  set S : Set ℝ := {y : ℝ | ∃ g' : ℕ → ℝ, (∀ n, |g' n| ≤ 1) ∧
+    (∑ q ∈ Icc 1 Q, |∑ l ∈ Lset q,
+      g' l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|) = y} with hS
+  have hSne : S.Nonempty := by
+    rw [hS]
+    exact ⟨0, 0, fun n => by simp, by simp⟩
+  have hSbdd : BddAbove S := by
+    rw [hS]
+    refine ⟨∑ q ∈ Icc 1 Q, ∑ l ∈ Lset q,
+      |wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2|, ?_⟩
+    rintro y ⟨g', hg', rfl⟩
+    refine Finset.sum_le_sum (fun q _ => ?_)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun l _ => ?_))
+    rw [abs_mul]
+    exact mul_le_of_le_one_left (abs_nonneg _) (hg' l)
+  have hstep : ∀ g' : ℕ → ℝ, (∀ n, |g' n| ≤ 1) →
+      (∑ q ∈ Icc 1 Q, |∑ l ∈ Lset q,
+        g' l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|)
+      ≤ Kd + Real.log 2 * sSup S := by
+    intro g' hg'
+    set gm : ℕ → ℝ := fun n => g' n / max (Real.log (x / n)) 1 with hgm
+    have hgm_bd : ∀ n, |gm n| ≤ 1 := by
+      intro n
+      have h4 : (0 : ℝ) < max (Real.log (x / n)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+      have hv : gm n = g' n / max (Real.log (x / n)) 1 := by rw [hgm]
+      rw [hv, abs_div, abs_of_pos h4, div_le_iff₀ h4]
+      nlinarith [hg' n, le_max_right (Real.log (x / n)) 1]
+    have hH := hKb gm hgm_bd
+    have hgml : ∀ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊),
+        gm l = g' l / Real.log (x / (l : ℝ)) := by
+      intro l hl
+      have h1 : 1 ≤ Real.log (x / (l : ℝ)) := hlrange l hl
+      have hv : gm l = g' l / max (Real.log (x / l)) 1 := by rw [hgm]
+      rw [hv, max_eq_left h1]
+    have hq : ∀ q ∈ Icc 1 Q,
+        |∑ l ∈ Lset q, g' l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|
+        ≤ |∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))|
+          + Real.log 2 * |∑ l ∈ Lset q,
+              gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)| := by
+      intro q _
+      have hc : |Real.log ((z q + tq q) / x)| ≤ Real.log 2 := hcbd q
+      have hid : ∑ l ∈ Lset q,
+            g' l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)
+          = ∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))
+            - Real.log ((z q + tq q) / x) * ∑ l ∈ Lset q,
+                gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2) := by
+        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl (fun l hl => ?_)
+        have hlin := hl
+        rw [hLset, Finset.mem_filter, Finset.mem_Icc] at hl
+        obtain ⟨⟨hl1, hl2⟩, _⟩ := hl
+        have hlpos : (0 : ℝ) < (l : ℝ) := by exact_mod_cast hl1
+        have hLl : 1 ≤ Real.log (x / (l : ℝ)) :=
+          hlrange l (by rw [Finset.mem_Icc]; exact ⟨hl1, hl2⟩)
+        have hLlpos : (0 : ℝ) < Real.log (x / (l : ℝ)) := by linarith
+        have hzh : (0 : ℝ) < z q + tq q := by
+          have h1 := (hz q).1
+          have h2 := (htq q).1
+          linarith
+        have hW : Real.log ((z q + tq q) / (l : ℝ)) =
+            Real.log (x / (l : ℝ)) + Real.log ((z q + tq q) / x) := by
+          have h1 : (0 : ℝ) < x / (l : ℝ) := div_pos hxpos hlpos
+          have h2 : (0 : ℝ) < (z q + tq q) / x := div_pos hzh hxpos
+          rw [← Real.log_mul h1.ne' h2.ne']
+          congr 1
+          field_simp
+        have hgl := hgml l (by rw [Finset.mem_Icc]; exact ⟨hl1, hl2⟩)
+        rw [hW, hgl]
+        refine wu_sq_split_term (g' l) (wuThetaH (z q) (tq q) q (a q) l)
+          (Real.log (x / (l : ℝ))) (Real.log ((z q + tq q) / x)) (ne_of_gt hLlpos) ?_
+        have hc' := abs_le.mp hc
+        linarith [hc'.1, hLl, hlog2]
+      rw [hid]
+      have hB : (0 : ℝ) ≤ |∑ l ∈ Lset q,
+          gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)| := abs_nonneg _
+      have h1 : |∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))
+              - Real.log ((z q + tq q) / x) * ∑ l ∈ Lset q,
+                  gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|
+          ≤ |∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))|
+              + |Real.log ((z q + tq q) / x)| * |∑ l ∈ Lset q,
+                  gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)| := by
+        have hab := abs_add_le
+          (∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l)))
+          (-(Real.log ((z q + tq q) / x) * ∑ l ∈ Lset q,
+            gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)))
+        rw [abs_neg, abs_mul] at hab
+        calc |∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))
+              - Real.log ((z q + tq q) / x) * ∑ l ∈ Lset q,
+                  gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|
+            = |∑ l ∈ Lset q, gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))
+                + -(Real.log ((z q + tq q) / x) * ∑ l ∈ Lset q,
+                  gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2))| := by
+              ring_nf
+          _ ≤ _ := hab
+      have h2 : |Real.log ((z q + tq q) / x)| * |∑ l ∈ Lset q,
+            gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|
+          ≤ Real.log 2 * |∑ l ∈ Lset q,
+            gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)| :=
+        mul_le_mul_of_nonneg_right hc hB
+      linarith
+    calc (∑ q ∈ Icc 1 Q, |∑ l ∈ Lset q,
+          g' l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|)
+        ≤ ∑ q ∈ Icc 1 Q, (|∑ l ∈ Lset q,
+              gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))|
+            + Real.log 2 * |∑ l ∈ Lset q,
+                gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|) :=
+          Finset.sum_le_sum (fun i hi => hq i hi)
+      _ = (∑ q ∈ Icc 1 Q, |∑ l ∈ Lset q,
+              gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l))|)
+            + Real.log 2 * (∑ q ∈ Icc 1 Q, |∑ l ∈ Lset q,
+                gm l * (wuThetaH (z q) (tq q) q (a q) l / Real.log ((z q + tq q) / l) ^ 2)|) := by
+          rw [Finset.sum_add_distrib, Finset.mul_sum]
+      _ ≤ Kd + Real.log 2 * sSup S := by
+          refine add_le_add hH ?_
+          refine mul_le_mul_of_nonneg_left ?_ hlog2pos.le
+          refine le_csSup hSbdd ?_
+          rw [hS]
+          exact ⟨gm, hgm_bd, rfl⟩
+  have hSbound : sSup S ≤ Kd + Real.log 2 * sSup S := by
+    refine csSup_le hSne ?_
+    rintro y hy
+    rw [hS] at hy
+    obtain ⟨g', hg', rfl⟩ := hy
+    exact hstep g' hg'
+  have hfin : sSup S ≤ Kd / (1 - Real.log 2) := by
+    rw [le_div_iff₀ (by linarith : (0 : ℝ) < 1 - Real.log 2)]
+    linarith
+  refine le_trans (le_csSup hSbdd ?_) hfin
+  rw [hS]
+  exact ⟨g, hg, rfl⟩
+
+/-- Inside a window of length at most `x ^ θ` starting above `x / 2`, the weight
+`log ((z + t) / l)` is positive on the Wu range of `l`. -/
+private theorem wu_window_log_pos {θ ε x zq t : ℝ} (hε : 0 < ε) (hθ1 : θ ≤ 1) (hx3 : 3 ≤ x)
+    (hxe : Real.exp (1 / ε) ≤ x) (hzq : x / 2 < zq) (hzq2 : zq ≤ x) (ht0 : 0 ≤ t)
+    (htT : t ≤ x ^ θ) {l : ℕ} (hl1 : 1 ≤ l)
+    (hl2 : l ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊) :
+    0 < Real.log ((zq + t) / (l : ℝ)) := by
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hlog2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+  have hlpos : (0 : ℝ) < (l : ℝ) := by exact_mod_cast hl1
+  have hLl : 1 ≤ Real.log (x / (l : ℝ)) :=
+    wu_range_log_ge hε hθ1 hx3 hxe l (by rw [Finset.mem_Icc]; exact ⟨hl1, hl2⟩)
+  have hc : |Real.log ((zq + t) / x)| ≤ Real.log 2 :=
+    wu_shift_log_le hθ1 hx3 ⟨hzq, hzq2⟩ ⟨ht0, htT⟩
+  have hzh : (0 : ℝ) < zq + t := by linarith
+  have h1 : (0 : ℝ) < x / (l : ℝ) := div_pos hxpos hlpos
+  have h2 : (0 : ℝ) < (zq + t) / x := div_pos hzh hxpos
+  have hW : Real.log ((zq + t) / (l : ℝ)) =
+      Real.log (x / (l : ℝ)) + Real.log ((zq + t) / x) := by
+    rw [← Real.log_mul h1.ne' h2.ne']
+    congr 1
+    field_simp
+  rw [hW]
+  linarith [abs_le.mp hc, hLl, hlog2]
+
 /-- LEAF: the integral term of the partial summation, Wu 1993 page 111, same B. Expand the weight
 as in the log weight LEAF, the shift c(t) depending on t but not l; at each q replace the supremum
 over t in [0, h q] by a nearly maximising t_q, an admissible choice of h at q; the t integral costs
@@ -583,7 +1015,283 @@ theorem leaf_split118_wu_theta_integral_kernel :
     WuSumBound wuThetaH →
       WuSumBound (fun z h q a l =>
         ∫ t in (0 : ℝ)..h, wuThetaH z t q a l / ((z + t) * Real.log ((z + t) / l) ^ 2)) := by
-  sorry
+  intro h0 θ ε A hε hθ hθ1 hA
+  obtain ⟨B, hB, K, hK, x0, H⟩ := h0 θ ε A hε hθ hθ1 hA
+  have hlog2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+  have h1m : (0 : ℝ) < 1 - Real.log 2 := by linarith
+  have h1m2 : (0 : ℝ) < (1 - Real.log 2) ^ 2 := pow_pos h1m 2
+  refine ⟨B, hB, 2 * K / (1 - Real.log 2) ^ 2, div_pos (by linarith) h1m2,
+    max x0 (max 3 (Real.exp (1 / ε))), ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hx0 : x0 ≤ x := (le_max_left _ _).trans hx
+  have hx3 : 3 ≤ x := ((le_max_left _ (Real.exp (1 / ε))).trans (le_max_right x0 _)).trans hx
+  have hxe : Real.exp (1 / ε) ≤ x := ((le_max_right _ _).trans (le_max_right x0 _)).trans hx
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hT : (0 : ℝ) ≤ x ^ θ := Real.rpow_nonneg hxpos.le θ
+  set Lset : ℕ → Finset ℕ := fun q =>
+    (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q) with hLset
+  have hlr : ∀ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊), 1 ≤ Real.log (x / (l : ℝ)) :=
+    wu_range_log_ge hε hθ1 hx3 hxe
+  have hlogx : (0 : ℝ) < Real.log x := by
+    have h3 : 1 ≤ Real.log x := by
+      rw [Real.le_log_iff_exp_le hxpos]
+      linarith [Real.exp_one_lt_d9]
+    linarith
+  have hlogA : (0 : ℝ) < Real.log x ^ A := Real.rpow_pos_of_pos hlogx A
+  have halpha : ∀ tq : ℕ → ℝ, (∀ q, 0 ≤ tq q ∧ tq q ≤ x ^ θ) →
+      ∀ g' : ℕ → ℝ, (∀ n, |g' n| ≤ 1) →
+      ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊,
+        |∑ l ∈ Lset q, g' l * (wuThetaH (z q) (tq q) q (a q) l /
+          Real.log ((z q + tq q) / l))| ≤ K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) := by
+    intro tq htq g' hg'
+    have h := wu_log_weight_bootstrap hε hθ1 hx3 hxe ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ z tq a
+      (K * x ^ θ / Real.log x ^ A) hz htq (fun g'' hg'' => H x hx0 g'' hg'' a tq z ha htq hz) g' hg'
+    simpa [hLset] using h
+  have hsq : ∀ tq : ℕ → ℝ, (∀ q, 0 ≤ tq q ∧ tq q ≤ x ^ θ) →
+      ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊,
+        |∑ l ∈ Lset q, g l * (wuThetaH (z q) (tq q) q (a q) l /
+          Real.log ((z q + tq q) / l) ^ 2)| ≤
+      K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) / (1 - Real.log 2) := by
+    intro tq htq
+    have h := wu_sq_weight_bootstrap hε hθ1 hx3 hxe ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ z tq a
+      (K * x ^ θ / Real.log x ^ A / (1 - Real.log 2)) hz htq (halpha tq htq) g hg
+    simpa [hLset] using h
+  set Gf : ℕ → ℝ → ℝ := fun q t => ∑ l ∈ Lset q,
+    g l * (wuThetaH (z q) t q (a q) l / Real.log ((z q + t) / l) ^ 2) with hGf
+  set CE : ℕ → ℝ := fun q => ∑ l ∈ Lset q,
+      (2 * (∑ n ∈ range (⌊z q + x ^ θ⌋₊ + 1), |if n.Prime then Real.log n else 0|) + x ^ θ)
+        / (1 - Real.log 2) ^ 2 with hCE
+  have hCEbound : ∀ q, ∀ t ∈ Set.Icc (0 : ℝ) (h q), |Gf q t| ≤ CE q := by
+    intro q t ht
+    have ht0 : 0 ≤ t := ht.1
+    have htT : t ≤ x ^ θ := le_trans ht.2 (hh q).2
+    rw [hGf, hCE]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun l hl => ?_))
+    have hl1 : 1 ≤ l := by
+      rw [hLset, Finset.mem_filter, Finset.mem_Icc] at hl
+      exact hl.1.1
+    have hl2 : l ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ := by
+      rw [hLset, Finset.mem_filter, Finset.mem_Icc] at hl
+      exact hl.1.2
+    have hWpos : 0 < Real.log ((z q + t) / (l : ℝ)) :=
+      wu_window_log_pos hε hθ1 hx3 hxe (hz q).1 (hz q).2 ht0 htT hl1 hl2
+    have hWge : 1 - Real.log 2 ≤ Real.log ((z q + t) / (l : ℝ)) := by
+      have hc : |Real.log ((z q + t) / x)| ≤ Real.log 2 :=
+        wu_shift_log_le hθ1 hx3 (hz q) ⟨ht0, htT⟩
+      have hLl : 1 ≤ Real.log (x / (l : ℝ)) :=
+        hlr l (by rw [Finset.mem_Icc]; exact ⟨hl1, hl2⟩)
+      have hzh : (0 : ℝ) < z q + t := by have := (hz q).1; linarith
+      have h1 : (0 : ℝ) < x / (l : ℝ) := div_pos hxpos (by exact_mod_cast hl1)
+      have h2 : (0 : ℝ) < (z q + t) / x := div_pos hzh hxpos
+      have hW : Real.log ((z q + t) / (l : ℝ)) =
+          Real.log (x / (l : ℝ)) + Real.log ((z q + t) / x) := by
+        rw [← Real.log_mul h1.ne' h2.ne']
+        congr 1
+        field_simp
+      rw [hW]
+      linarith [abs_le.mp hc]
+    have hth : |wuThetaH (z q) t q (a q) l| ≤
+        2 * (∑ n ∈ range (⌊z q + x ^ θ⌋₊ + 1), |if n.Prime then Real.log n else 0|) + x ^ θ :=
+      wuThetaH_abs_le ht0 htT hT q (a q) l hl1
+    have hwt : |1 / Real.log ((z q + t) / (l : ℝ)) ^ 2| ≤ 1 / (1 - Real.log 2) ^ 2 := by
+      rw [abs_of_pos (by positivity), div_le_div_iff₀ (pow_pos hWpos 2) h1m2]
+      nlinarith [hWge]
+    calc |g l * (wuThetaH (z q) t q (a q) l / Real.log ((z q + t) / (l : ℝ)) ^ 2)|
+        = |g l| * |wuThetaH (z q) t q (a q) l| *
+            |1 / Real.log ((z q + t) / (l : ℝ)) ^ 2| := by
+          rw [div_eq_mul_one_div, abs_mul, abs_mul]
+          ring
+      _ ≤ 1 * (2 * (∑ n ∈ range (⌊z q + x ^ θ⌋₊ + 1),
+              |if n.Prime then Real.log n else 0|) + x ^ θ) * (1 / (1 - Real.log 2) ^ 2) := by
+          refine mul_le_mul (mul_le_mul (hg l) hth (abs_nonneg _) (by norm_num)) hwt
+            (abs_nonneg _) (by positivity)
+      _ = (2 * (∑ n ∈ range (⌊z q + x ^ θ⌋₊ + 1),
+              |if n.Prime then Real.log n else 0|) + x ^ θ) / (1 - Real.log 2) ^ 2 := by
+          have h1m' : (1 - Real.log 2) ≠ 0 := h1m.ne'
+          field_simp
+  have hsne : ∀ q, {y : ℝ | ∃ t ∈ Set.Icc (0 : ℝ) (h q), |Gf q t| = y}.Nonempty :=
+    fun q => ⟨_, 0, ⟨le_rfl, (hh q).1⟩, rfl⟩
+  have hsbdd : ∀ q, BddAbove {y : ℝ | ∃ t ∈ Set.Icc (0 : ℝ) (h q), |Gf q t| = y} :=
+    fun q => ⟨CE q, by rintro y ⟨t, ht, rfl⟩; exact hCEbound q t ht⟩
+  set s : ℕ → ℝ := fun q => sSup {y : ℝ | ∃ t ∈ Set.Icc (0 : ℝ) (h q), |Gf q t| = y} with hsdef
+  have hsval : ∀ q, ∀ t ∈ Set.Icc (0 : ℝ) (h q), |Gf q t| ≤ s q := by
+    intro q t ht
+    exact le_csSup (hsbdd q) ⟨t, ht, rfl⟩
+  have hsnonneg : ∀ q, 0 ≤ s q :=
+    fun q => le_trans (abs_nonneg _) (hsval q 0 ⟨le_rfl, (hh q).1⟩)
+  have hsum_s : ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, s q ≤
+      K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) / (1 - Real.log 2) := by
+    refine le_of_forall_pos_le_add ?_
+    intro η hη
+    have hQ1 : (0 : ℝ) < (⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1 := by positivity
+    have hex : ∀ q, ∃ t ∈ Set.Icc (0 : ℝ) (h q),
+        s q - η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1) < |Gf q t| := by
+      intro q
+      by_cases hlt : s q - η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1) < s q
+      · obtain ⟨y, hy, hlt2⟩ := (lt_csSup_iff (hsbdd q) (hsne q)).mp hlt
+        obtain ⟨t, ht, rfl⟩ := hy
+        exact ⟨t, ht, hlt2⟩
+      · exfalso
+        have hpos : (0 : ℝ) < η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1) :=
+          div_pos hη hQ1
+        linarith
+    choose tq htq htqlt using hex
+    have htq' : ∀ q, 0 ≤ tq q ∧ tq q ≤ x ^ θ :=
+      fun q => ⟨(htq q).1, le_trans (htq q).2 (hh q).2⟩
+    have hfam : ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, |Gf q (tq q)| ≤
+        K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) / (1 - Real.log 2) := by
+      have h := hsq tq htq'
+      simpa [hGf] using h
+    calc ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, s q
+        ≤ ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊,
+            (|Gf q (tq q)| + η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1)) :=
+          Finset.sum_le_sum (fun q _ => by linarith [htqlt q])
+      _ = (∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, |Gf q (tq q)|)
+            + ((Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊).card : ℝ) *
+              (η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1)) := by
+          rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, |Gf q (tq q)|) + η := by
+          have hcard : ((Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊).card : ℝ) ≤
+              (⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1 := by
+            have hsub : Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ ⊆
+                Finset.range (⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ + 1) := by
+              intro m hm
+              rw [Finset.mem_Icc] at hm
+              rw [Finset.mem_range]
+              omega
+            have h1 : (Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊).card ≤
+                ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ + 1 := by
+              calc (Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊).card
+                  ≤ (Finset.range (⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ + 1)).card :=
+                    Finset.card_le_card hsub
+                _ = ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ + 1 := Finset.card_range _
+            exact_mod_cast h1
+          have hpos : (0 : ℝ) ≤ η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1) :=
+            (div_pos hη hQ1).le
+          have hstep2 : ((Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊).card : ℝ) *
+                (η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1))
+              ≤ ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1) *
+                (η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1)) :=
+            mul_le_mul_of_nonneg_right hcard hpos
+          have hstep3 : ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1) *
+                (η / ((⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊ : ℝ) + 1)) = η := by
+            field_simp
+          linarith [hstep2, hstep3]
+      _ ≤ _ + η := by linarith [hfam]
+  have hint : ∀ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊,
+      |∑ l ∈ Lset q, g l * (∫ t in (0 : ℝ)..(h q),
+          wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2))|
+      ≤ s q * (2 / x) * x ^ θ := by
+    intro q _
+    have hq0 : (0 : ℝ) ≤ h q := (hh q).1
+    have hqT : h q ≤ x ^ θ := (hh q).2
+    have hInt : ∀ l ∈ Lset q, IntervalIntegrable (fun t : ℝ =>
+        g l * (wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2)))
+        volume 0 (h q) := by
+      intro l hl
+      have hl1 : 1 ≤ l := by
+        rw [hLset, Finset.mem_filter, Finset.mem_Icc] at hl
+        exact hl.1.1
+      have hl2 : l ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ := by
+        rw [hLset, Finset.mem_filter, Finset.mem_Icc] at hl
+        exact hl.1.2
+      have hlog : ∀ t ∈ Set.Icc (0 : ℝ) (h q), Real.log ((z q + t) / (l : ℝ)) ≠ 0 :=
+        fun t ht => (wu_window_log_pos hε hθ1 hx3 hxe (hz q).1 (hz q).2 ht.1
+          (le_trans ht.2 hqT) hl1 hl2).ne'
+      exact (wuKernel_intervalIntegrable (z := z q) (T := h q)
+        (by linarith [(hz q).1]) hq0 q (a q) l hl1 hlog).const_mul (g l)
+    have hpull : ∀ l ∈ Lset q, g l * (∫ t in (0 : ℝ)..(h q),
+          wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2))
+        = ∫ t in (0 : ℝ)..(h q),
+          g l * (wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2)) := by
+      intro l hl
+      exact (intervalIntegral.integral_const_mul (g l) (fun t : ℝ =>
+        wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2))).symm
+    have hexch : ∑ l ∈ Lset q, g l * (∫ t in (0 : ℝ)..(h q),
+          wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2))
+        = ∫ t in (0 : ℝ)..(h q), (1 / (z q + t)) * Gf q t := by
+      rw [Finset.sum_congr rfl hpull, ← intervalIntegral.integral_finsetSum hInt]
+      congr 1
+      funext t
+      rw [hGf, Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun l hl => ?_)
+      exact wu_div_shift (g l) (wuThetaH (z q) t q (a q) l) (z q + t)
+        (Real.log ((z q + t) / (l : ℝ)) ^ 2)
+    rw [hexch]
+    have hmain : |∫ t in (0 : ℝ)..(h q), (1 / (z q + t)) * Gf q t|
+        ≤ ∫ t in (0 : ℝ)..(h q), s q * (2 / x) := by
+      have h1 : ‖∫ t in (0 : ℝ)..(h q), (1 / (z q + t)) * Gf q t‖
+          ≤ ∫ t in (0 : ℝ)..(h q), ‖(1 / (z q + t)) * Gf q t‖ :=
+        intervalIntegral.norm_integral_le_integral_norm hq0
+      rw [Real.norm_eq_abs] at h1
+      rw [intervalIntegral.integral_of_le hq0, intervalIntegral.integral_of_le hq0] at h1
+      rw [intervalIntegral.integral_of_le hq0, intervalIntegral.integral_of_le hq0]
+      refine h1.trans ?_
+      have hmem : ∀ᵐ t ∂(volume.restrict (Set.Ioc (0 : ℝ) (h q))), t ∈ Set.Ioc 0 (h q) :=
+        MeasureTheory.ae_restrict_mem measurableSet_Ioc
+      refine integral_mono_of_nonneg (μ := volume.restrict (Set.Ioc (0 : ℝ) (h q)))
+        (f := fun t : ℝ => ‖(1 / (z q + t)) * Gf q t‖) (g := fun _ : ℝ => s q * (2 / x))
+        (Filter.Eventually.of_forall (fun t => norm_nonneg _)) ?_ ?_
+      · refine MeasureTheory.IntegrableOn.of_bound (s := Set.Ioc (0 : ℝ) (h q))
+          (f := fun _ : ℝ => s q * (2 / x)) ?_ aestronglyMeasurable_const |s q * (2 / x)| ?_
+        · rw [Real.volume_Ioc]
+          exact ENNReal.ofReal_lt_top
+        · filter_upwards with t
+          exact le_rfl
+      filter_upwards [hmem] with t ht
+      rw [Real.norm_eq_abs]
+      have h2 : |Gf q t| ≤ s q := hsval q t ⟨ht.1.le, ht.2⟩
+      have hzt : (0 : ℝ) < z q + t := by
+        have h1 : x / 2 < z q := (hz q).1
+        linarith [ht.1, hxpos]
+      have h3 : |1 / (z q + t)| ≤ 2 / x := by
+        rw [abs_of_pos (by positivity), div_le_div_iff₀ hzt hxpos]
+        have h1 : x / 2 < z q := (hz q).1
+        linarith [h1, hxpos, ht.1]
+      have h4 : (0 : ℝ) < 2 / x := by positivity
+      rw [abs_mul]
+      calc |1 / (z q + t)| * |Gf q t| ≤ (2 / x) * s q :=
+            mul_le_mul h3 h2 (abs_nonneg _) h4.le
+        _ = s q * (2 / x) := by ring
+    calc |∫ t in (0 : ℝ)..(h q), (1 / (z q + t)) * Gf q t|
+        ≤ ∫ t in (0 : ℝ)..(h q), s q * (2 / x) := hmain
+      _ = s q * (2 / x) * h q := by
+          rw [intervalIntegral.integral_const]
+          simp only [smul_eq_mul, sub_zero]
+          ring
+      _ ≤ s q * (2 / x) * x ^ θ := by
+          have h1 : (0 : ℝ) ≤ s q * (2 / x) := by
+            have h2 : (0 : ℝ) ≤ 2 / x := by positivity
+            exact mul_nonneg (hsnonneg q) h2
+          exact mul_le_mul_of_nonneg_left hqT h1
+  calc ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊,
+        |∑ l ∈ Lset q, g l * (∫ t in (0 : ℝ)..(h q),
+          wuThetaH (z q) t q (a q) l / ((z q + t) * Real.log ((z q + t) / l) ^ 2))|
+      ≤ ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, s q * (2 / x) * x ^ θ :=
+        Finset.sum_le_sum hint
+    _ = (∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊, s q) * ((2 / x) * x ^ θ) := by
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl (fun q _ => by ring)
+    _ ≤ (K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) / (1 - Real.log 2)) *
+          ((2 / x) * x ^ θ) := by
+        refine mul_le_mul_of_nonneg_right hsum_s ?_
+        positivity
+    _ ≤ (K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) / (1 - Real.log 2)) * 2 := by
+        have h2 : (2 / x) * x ^ θ ≤ 2 := by
+          rw [div_mul_eq_mul_div, div_le_iff₀ hxpos]
+          have hle := Real.rpow_le_rpow_of_exponent_le hx1 hθ1
+          rw [Real.rpow_one] at hle
+          nlinarith [hle, Real.rpow_pos_of_pos hxpos θ]
+        have hA : (0 : ℝ) ≤ K * x ^ θ / Real.log x ^ A / (1 - Real.log 2) / (1 - Real.log 2) := by
+          have h2' : (0 : ℝ) < x ^ θ := Real.rpow_pos_of_pos hxpos θ
+          positivity
+        exact mul_le_mul_of_nonneg_left h2 hA
+    _ = 2 * K / (1 - Real.log 2) ^ 2 * x ^ θ / Real.log x ^ A := by
+        have hlogA' : Real.log x ^ A ≠ 0 := hlogA.ne'
+        have h1m' : (1 - Real.log 2) ≠ 0 := h1m.ne'
+        have hx' : x ≠ 0 := hxpos.ne'
+        field_simp
 
 /-- The truncated geometric series for the weight 1 / (log (x / l) + c) of the log weight LEAF, exactly: 1 / (L + c) is the sum over k below m of (-c)^k / L^(k + 1) plus (-c)^m / (L^m (L + c)). -/
 theorem wu_geom_inv_trunc (L c : ℝ) (hL : L ≠ 0) (hLc : L + c ≠ 0) (m : ℕ) :
