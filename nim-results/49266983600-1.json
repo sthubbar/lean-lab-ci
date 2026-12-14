@@ -1,0 +1,158 @@
+{
+ "run_id": "49266983600",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "4b52a0db6a962dd44f4301842a4a3300d505ecb8",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Leaves.lean",
+   "declaration": "cover_chunk22",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 137,
+   "old": "    \u2203 d \u2208 offsets, (x + d).Prime := by sorry",
+   "new": "    \u2203 d \u2208 offsets, (x + d).Prime := by\n      intro x hlo hhi he\n      generalize hk : x / 500000 = k\n      have h1 : 440 \u2264 k := by omega\n      have h2 : k \u2264 459 := by omega\n      interval_cases k\n      \u00b7 exact Certificate294.offset_window (x0 := 220000000) (x1 := 220499998) (lo := 220000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 220500000) (x1 := 220999998) (lo := 220500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 221000000) (x1 := 221499998) (lo := 221000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 221500000) (x1 := 221999998) (lo := 221500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 222000000) (x1 := 222499998) (lo := 222000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 222500000) (x1 := 222999998) (lo := 222500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 223000000) (x1 := 223499998) (lo := 223000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 223500000) (x1 := 223999998) (lo := 223500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 224000000) (x1 := 224499998) (lo := 224000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 224500000) (x1 := 224999998) (lo := 224500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 225000000) (x1 := 225499998) (lo := 225000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 225500000) (x1 := 225999998) (lo := 225500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 226000000) (x1 := 226499998) (lo := 226000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 226500000) (x1 := 226999998) (lo := 226500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 227000000) (x1 := 227499998) (lo := 227000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 227500000) (x1 := 227999998) (lo := 227500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 228000000) (x1 := 228499998) (lo := 228000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 228500000) (x1 := 228999998) (lo := 228500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 229000000) (x1 := 229499998) (lo := 229000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 229500000) (x1 := 229999998) (lo := 229500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/DQSub519PrincipalSplit.lean",
+   "declaration": "leaf_harman_mean_z0",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 104,
+   "old": "  sorry",
+   "new": "  have cpow_shift : \u2200 {y : \u2102}, y \u2260 0 \u2192 \u2200 c u : \u211d,\n      y ^ ((1 / 2 : \u2102) + ((u + c : \u211d) : \u2102) * I) =\n        y ^ ((c : \u2102) * I) * y ^ ((1 / 2 : \u2102) + (u : \u2102) * I) := by\n    intro y hy0 c u\n    rw [\u2190 Complex.cpow_add _ _ hy0]\n    congr 1\n    push_cast\n    ring\n  obtain \u27e8K, hK, hMV\u27e9 : \u2203 K : \u211d, 0 \u2264 K \u2227 \u2200 Y : \u211d, 0 < Y \u2192 \u2200 lo hi : \u211d, lo \u2264 hi \u2192\n      \u2200 g : \u211d \u2192 \u2102, Continuous g \u2192\n      \u222b y in (Y / 2)..(3 * Y),\n          \u2016\u222b t in lo..hi, g t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2 \u2264\n        K * Y ^ 2 * \u222b t in lo..hi, \u2016g t\u2016 ^ 2 := by\n    obtain \u27e8K, hK, h\u27e9 := S72MellinMV.mellin_mean_value_of_leaves\n    refine \u27e8K, hK, fun Y hY lo hi hle g hg => ?_\u27e9\n    have hT : 0 \u2264 (hi - lo) / 2 := by linarith\n    have hlo : -((hi - lo) / 2) + (lo + hi) / 2 = lo := by ring\n    have hhi : (hi - lo) / 2 + (lo + hi) / 2 = hi := by ring\n    have hg' : Continuous fun u => g (u + (lo + hi) / 2) := by fun_prop\n    have h1 := h Y hY ((hi - lo) / 2) hT (fun u => g (u + (lo + hi) / 2)) hg'\n    have hR : (\u222b u in (-((hi - lo) / 2))..((hi - lo) / 2), \u2016g (u + (lo + hi) / 2)\u2016 ^ 2) =\n        \u222b t in lo..hi, \u2016g t\u2016 ^ 2 := by\n      rw [intervalIntegral.integral_comp_add_right (fun t => \u2016g t\u2016 ^ 2) ((lo + hi) / 2), hlo, hhi]\n    have hL : (\u222b y in (Y / 2)..(3 * Y),\n          \u2016\u222b t in lo..hi, g t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2) =\n        \u222b y in (Y / 2)..(3 * Y), \u2016\u222b u in (-((hi - lo) / 2))..((hi - lo) / 2),\n          g (u + (lo + hi) / 2) * (y : \u2102) ^ ((1 / 2 : \u2102) + (u : \u2102) * I)\u2016 ^ 2 := by\n      refine intervalIntegral.integral_congr (fun y hy => ?_)\n      rw [Set.uIcc_of_le (by linarith)] at hy\n      have hy0 : 0 < y := by linarith [hy.1]\n      have hyc : (y : \u2102) \u2260 0 := by exact_mod_cast hy0.ne'\n      have key : (\u222b t in lo..hi, g t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) =\n          \u222b u in (-((hi - lo) / 2))..((hi - lo) / 2), g (u + (lo + hi) / 2) *\n            (y : \u2102) ^ ((1 / 2 : \u2102) + ((u + (lo + hi) / 2 : \u211d) : \u2102) * I) := by\n        rw [intervalIntegral.integral_comp_add_right\n          (fun t : \u211d => g t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) ((lo + hi) / 2), hlo, hhi]\n      have hfac : \u2200 u : \u211d, g (u + (lo + hi) / 2) *\n            (y : \u2102) ^ ((1 / 2 : \u2102) + ((u + (lo + hi) / 2 : \u211d) : \u2102) * I) =\n          (y : \u2102) ^ ((((lo + hi) / 2 : \u211d) : \u2102) * I) *\n            (g (u + (lo + hi) / 2) * (y : \u2102) ^ ((1 / 2 : \u2102) + (u : \u2102) * I)) := fun u => by\n        rw [cpow_shift hyc]; ring\n      show \u2016_\u2016 ^ 2 = \u2016_\u2016 ^ 2\n      rw [key]\n      simp only [hfac]\n      rw [intervalIntegral.integral_const_mul, norm_mul,\n        Complex.norm_cpow_eq_rpow_re_of_pos hy0]\n      simp\n    rw [hL, \u2190 hR]\n    exact h1\n  have mellin_interval_contOn : \u2200 (H : \u211d \u2192 \u2102), Continuous H \u2192 \u2200 lo hi a : \u211d, 0 < a \u2192\n      ContinuousOn (fun y : \u211d => \u222b t in lo..hi, H t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I))\n        (Set.Ici a) := by\n    intro H hH lo hi a ha\n    have hF : Continuous (Function.uncurry fun (y : \u211d) (t : \u211d) =>\n        H t * ((max y a : \u211d) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) := by\n      show Continuous fun p : \u211d \u00d7 \u211d =>\n        H p.2 * ((max p.1 a : \u211d) : \u2102) ^ ((1 / 2 : \u2102) + (p.2 : \u2102) * I)\n      refine (hH.comp continuous_snd).mul (Continuous.cpow (by fun_prop) (by fun_prop) ?_)\n      intro p\n      exact Complex.ofReal_mem_slitPlane.2 (lt_of_lt_of_le ha (le_max_right _ _))\n    have hcont := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous\n        (a\u2080 := lo) (\u03bc := volume) hF (continuous_const (y := hi))\n    refine hcont.continuousOn.congr (fun y hy => ?_)\n    have : max y a = y := max_eq_left hy\n    simp only [this]\n  have htail : \u2200 (J : Finset \u2115) (c1 : \u2115 \u2192 \u2102) {Y T z : \u211d}, 0 < Y \u2192 1 \u2264 T \u2192 T \u2264 Y \u2192\n      z = 1 / T ^ 2 \u2192\n      \u222b y in (Y / 2)..(3 * Y),\n        \u2016((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9 *\n            ((\u222b t in (-Y)..(-T), (\u2211 m \u2208 J, c1 m / (m : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) *\n                ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                  (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)) +\n             (\u222b t in T..Y, (\u2211 m \u2208 J, c1 m / (m : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) *\n                ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                  (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)))\u2016 ^ 2 \u2264\n        648 * K * Y ^ 2 *\n          ((\u222b t in (-Y)..(-T), \u2016\u2211 m \u2208 J, c1 m / (m : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2)) +\n            (\u222b t in T..Y, \u2016\u2211 m \u2208 J, c1 m / (m : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2))) := by\n    intro J c1 Y T z hY hT1 hTY hzdef\n    have hT0 : 0 < T := by linarith\n    have hT2 : 0 < T ^ 2 := by positivity\n    have hT21 : 1 \u2264 T ^ 2 := by nlinarith\n    have hz : 0 \u2264 z := by rw [hzdef]; positivity\n    have hzle1 : z \u2264 1 := by rw [hzdef, div_le_one hT2]; exact hT21\n    have hzT : z \u2264 6 / T ^ 2 := by\n      rw [hzdef]; exact div_le_div_of_nonneg_right (by norm_num) hT2.le\n    have hs0 : \u2200 t : \u211d, (1 / 2 : \u2102) + (t : \u2102) * I \u2260 0 := by\n      intro t h\n      have := congrArg Complex.re h\n      simp at this\n    set G : \u211d \u2192 \u2102 := fun t => \u2211 m \u2208 J, c1 m / (m : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) with hGdef\n    have hG : Continuous G := DQLeaf518Split.dirichlet_poly_continuous J c1\n    set Hf : \u211d \u2192 \u2102 := fun t => G t *\n        ((Complex.exp ((1 / 2 + t * I) * (Real.log (1 + z) : \u211d)) - 1) /\n          ((1 / 2 : \u2102) + (t : \u2102) * I)) with hHf\n    have hHc : Continuous Hf :=\n      hG.mul (Continuous.div (by fun_prop) (by fun_prop) hs0)\n    have hab : Y / 2 \u2264 3 * Y := by linarith\n    have hint : \u2200 y : \u211d, 0 < y \u2192 \u2200 lo hi : \u211d,\n        (\u222b t in lo..hi, G t *\n            ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n              (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)) =\n          \u222b t in lo..hi, Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) := by\n      intro y hy lo hi\n      have hy0 : (y : \u2102) \u2260 0 := by exact_mod_cast hy.ne'\n      refine intervalIntegral.integral_congr (fun t _ => ?_)\n      simp only [hHf]\n      rw [DQLeaf518HarmanLemma2S129.diff_factor (t := t) hy hz, Complex.cpow_add _ _ hy0]\n      ring\n    have hpt : \u2200 y : \u211d, y \u2208 Set.Icc (Y / 2) (3 * Y) \u2192\n        \u2016((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9 *\n              ((\u222b t in (-Y)..(-T), G t *\n                  ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                    (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)) +\n               (\u222b t in T..Y, G t *\n                  ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                    (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)))\u2016 ^ 2 \u2264\n          2 * \u2016\u222b t in (-Y)..(-T), Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2 +\n            2 * \u2016\u222b t in T..Y, Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2 := by\n      intro y hy\n      have hy0 : 0 < y := by linarith [hy.1]\n      rw [hint y hy0, hint y hy0, norm_mul, mul_pow]\n      have hc : \u2016(((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9)\u2016 \u2264 1 := by\n        rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]\n        exact inv_le_one_of_one_le\u2080 (by nlinarith [Real.pi_gt_three])\n      have hc2 : \u2016(((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9)\u2016 ^ 2 \u2264 1 := by\n        nlinarith [norm_nonneg (((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9)]\n      set A := \u222b t in (-Y)..(-T), Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\n      set B := \u222b t in T..Y, Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\n      have hAB : \u2016A + B\u2016 ^ 2 \u2264 2 * \u2016A\u2016 ^ 2 + 2 * \u2016B\u2016 ^ 2 := by\n        nlinarith [norm_nonneg (A + B), norm_nonneg A, norm_nonneg B, sq_nonneg (\u2016A\u2016 - \u2016B\u2016),\n          norm_add_le A B]\n      calc \u2016(((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9)\u2016 ^ 2 * \u2016A + B\u2016 ^ 2 \u2264 1 * \u2016A + B\u2016 ^ 2 :=\n            mul_le_mul_of_nonneg_right hc2 (by positivity)\n        _ \u2264 _ := by linarith\n    have hcA : \u2200 lo hi : \u211d, ContinuousOn (fun y : \u211d =>\n        2 * \u2016\u222b t in lo..hi, Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2)\n        (Set.uIcc (Y / 2) (3 * Y)) := by\n      intro lo hi\n      rw [Set.uIcc_of_le hab]\n      have h1 := ((mellin_interval_contOn Hf hHc lo hi (Y / 2) (by positivity)).mono\n        (show Set.Icc (Y / 2) (3 * Y) \u2286 Set.Ici (Y / 2) from fun y hy => hy.1)).norm\n      exact continuousOn_const.mul (h1.pow 2)\n    have hiA := (hcA (-Y) (-T)).intervalIntegrable (\u03bc := volume)\n    have hiB := (hcA T Y).intervalIntegrable (\u03bc := volume)\n    have hstep : (\u222b y in (Y / 2)..(3 * Y),\n          \u2016((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9 *\n              ((\u222b t in (-Y)..(-T), G t *\n                  ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                    (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)) +\n               (\u222b t in T..Y, G t *\n                  ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                    (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)))\u2016 ^ 2) \u2264\n        2 * (\u222b y in (Y / 2)..(3 * Y),\n            \u2016\u222b t in (-Y)..(-T), Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2) +\n          2 * (\u222b y in (Y / 2)..(3 * Y),\n            \u2016\u222b t in T..Y, Hf t * (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)\u2016 ^ 2) := by\n      rw [\u2190 intervalIntegral.integral_const_mul, \u2190 intervalIntegral.integral_const_mul,\n        \u2190 intervalIntegral.integral_add hiA hiB]\n      by_cases hi : IntervalIntegrable (fun y : \u211d =>\n          \u2016((2 * Real.pi : \u211d) : \u2102)\u207b\u00b9 *\n              ((\u222b t in (-Y)..(-T), G t *\n                  ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                    (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)) +\n               (\u222b t in T..Y, G t *\n                  ((((y + y * z : \u211d)) : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I) -\n                    (y : \u2102) ^ ((1 / 2 : \u2102) + (t : \u2102) * I)) / ((1 / 2 : \u2102) + (t : \u2102) * I)))\u2016 ^ 2)\n          volume (Y / 2) (3 * Y)\n      \u00b7 exact intervalIntegral.integral_mono_on hab hi (hiA.add hiB) (fun y hy => hpt y hy)\n      \u00b7 rw [intervalIntegral.integral_undef hi]\n        exact intervalIntegral.integral_nonneg hab (fun y _ => by positivity)\n    have hn0 : \u2200 t : \u211d, \u2016(1 / 2 + t * I : \u2102)\u2016 ^ 2 \u2260 0 := fun t => by\n      have := hs0 t\n      positivity\n    have hden : \u2200 t : \u211d, 0 < (T ^ 2) ^ 2 + t ^ 2 := fun t => by positivity\n    have hr : Continuous fun t : \u211d => \u2016G t\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2) :=\n      Continuous.div (by fun_prop) (by fun_prop) (fun t => (hden t).ne')\n    have hl : Continuous fun t : \u211d => \u2016Hf t\u2016 ^ 2 := by fun_prop\n    have hker : \u2200 lo hi : \u211d, lo \u2264 hi \u2192 (\u222b t in lo..hi, \u2016Hf t\u2016 ^ 2) \u2264\n        324 * \u222b t in lo..hi, \u2016G t\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2) := by\n      intro lo hi hle\n      rw [\u2190 intervalIntegral.integral_const_mul]\n      refine intervalIntegral.integral_mono_on hle (hl.intervalIntegrable _ _)\n        ((hr.const_mul 324).intervalIntegrable _ _) (fun t _ => ?_)\n      have hk := LeanLab.BHP1997.DQLeaf518Split.lemma29_ineq_six (t := t) hz hzle1 hT2 hzT\n      have hGn : 0 \u2264 \u2016G t\u2016 ^ 2 := by positivity\n      have hnorm : \u2016Hf t\u2016 ^ 2 = \u2016G t\u2016 ^ 2 *\n          (\u2016Complex.exp ((1 / 2 + t * I) * (Real.log (1 + z) : \u211d)) - 1\u2016 ^ 2 /\n            \u2016(1 / 2 + t * I : \u2102)\u2016 ^ 2) := by\n        simp only [hHf, norm_mul, norm_div, mul_pow, div_pow]\n      rw [hnorm]\n      calc \u2016G t\u2016 ^ 2 * (\u2016Complex.exp ((1 / 2 + t * I) * (Real.log (1 + z) : \u211d)) - 1\u2016 ^ 2 /\n            \u2016(1 / 2 + t * I : \u2102)\u2016 ^ 2) \u2264 \u2016G t\u2016 ^ 2 * (324 / ((T ^ 2) ^ 2 + t ^ 2)) :=\n            mul_le_mul_of_nonneg_left hk hGn\n        _ = 324 * (\u2016G t\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2)) := by ring\n    have hKY : 0 \u2264 K * Y ^ 2 := by positivity\n    have e1 := (hMV Y hY (-Y) (-T) (by linarith) Hf hHc).trans\n      (mul_le_mul_of_nonneg_left (hker (-Y) (-T) (by linarith)) hKY)\n    have e2 := (hMV Y hY T Y hTY Hf hHc).trans\n      (mul_le_mul_of_nonneg_left (hker T Y hTY) hKY)\n    refine hstep.trans ?_\n    calc _ \u2264 2 * (K * Y ^ 2 * (324 * \u222b t in (-Y)..(-T), \u2016G t\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2))) +\n          2 * (K * Y ^ 2 * (324 * \u222b t in T..Y, \u2016G t\u2016 ^ 2 / ((T ^ 2) ^ 2 + t ^ 2))) := by\n          linarith\n      _ = _ := by ring\n  refine \u27e8648 * K, by positivity, Real.exp 729, ?_\u27e9\n  intro x hx q hq1 hqQ\n  have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos _) hx\n  have hx1 : 1 \u2264 x := le_trans (Real.one_le_exp (by norm_num)) hx\n  have hY : 0 < x ^ (11 / 20 + \u03b5) := Real.rpow_pos_of_pos hxpos _\n  have hT1 : 1 \u2264 perronT0 x := Sub519.one_le_perronT0 hx1\n  have hL : 729 \u2264 Real.log x := by\n    rw [\u2190 Real.log_exp 729]; exact Real.log_le_log (Real.exp_pos _) hx\n  have hT4 := Sub519.perronT0_pow4_le hxpos hL\n  have hTT : perronT0 x \u2264 perronT0 x ^ 4 := by\n    calc perronT0 x = perronT0 x ^ 1 := (pow_one _).symm\n      _ \u2264 perronT0 x ^ 4 := pow_le_pow_right\u2080 hT1 (by norm_num)\n  have hxY : x ^ (1 / 20 : \u211d) \u2264 x ^ (11 / 20 + \u03b5) :=\n    Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)\n  have hTY : perronT0 x \u2264 x ^ (11 / 20 + \u03b5) := by linarith\n  exact htail (J := rightInterval \u03b5 x)\n    (c1 := fun m => (b x m : \u2102) * (1 : DirichletCharacter \u2102 q) (m : ZMod q))\n    (Y := x ^ (11 / 20 + \u03b5)) (T := perronT0 x) (z := perronZ0 x)\n    hY hT1 hTY rfl",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuPartial.lean",
+   "result": "0 sites closed",
+   "seconds": 2147
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_schur_kernel_comparison561.lean",
+   "result": "0 sites closed",
+   "seconds": 625
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Leaves.lean",
+   "result": "1 sites closed",
+   "seconds": 270
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129ConditionIvSpecific.lean",
+   "result": "0 sites closed",
+   "seconds": 971
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_S3_leaf_right_half_lemma34_instance.lean",
+   "result": "0 sites closed",
+   "seconds": 1654
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_psi_le_rosser_schoenfeld.lean",
+   "result": "0 sites closed",
+   "seconds": 609
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_base.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DQSub519PrincipalSplit.lean",
+   "result": "1 sites closed",
+   "seconds": 3253
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_coefficient_energies561.lean",
+   "result": "0 sites closed",
+   "seconds": 2067
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/Decomp409a.lean",
+   "result": "0 sites closed",
+   "seconds": 927
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_delay_even_summable.lean",
+   "result": "0 sites closed",
+   "seconds": 1590
+  }
+ ],
+ "summary": {
+  "requests": 28,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 11,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 14480
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 12,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
