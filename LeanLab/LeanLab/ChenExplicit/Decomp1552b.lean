@@ -418,6 +418,43 @@ theorem lemma72 (N : ℕ) (hE : Even N) (hN : exp (exp 36) < N) :
     ∃ q₁ : ℕ, Adm N q₁ ∧ ∀ (c : ℕ → ℝ) (res : ℕ → ℕ) (X Y Z : ℝ), (∀ n, |c n| ≤ 1) →
       (∀ d, 0 < d → Nat.Coprime (res d) d) → log Y ^ 10 < X → X ≤ N / z8 N →
       X * Y < 2 * N → z8 N < Y → z8 N ≤ Z → Lemma72At q₁ c res X Y Z := by
+  refine ⟨0, adm_zero N, ?_⟩
+  intro c res X Y Z hc hres hX hXupper hXY hY hZ
+  have hXp : 0 ≤ X := (by positivity : 0 ≤ log Y ^ 10).trans hX.le
+  have hYp : 0 < Y := by
+    have hNp : (0 : ℝ) < N := (exp_pos _).trans hN
+    have hz : 0 < z8 N := rpow_pos_of_pos hNp _
+    linarith
+  have hYlog : 0 < log Y := by
+    have h1 : (1 : ℝ) < Y := by
+      have hNp : (0 : ℝ) < N := (exp_pos _).trans hN
+      have hz : 0 < z8 N := rpow_pos_of_pos hNp _
+      have hN1 : (1 : ℝ) < N := by
+        have he : 1 < exp (exp (36 : ℝ)) := one_lt_exp_iff.mpr (exp_pos _)
+        exact he.trans hN
+      have hz1 : 1 ≤ z8 N := by
+        apply one_le_rpow (by linarith) (by norm_num : (0 : ℝ) ≤ 1/8)
+      linarith
+    exact log_pos h1
+  unfold Lemma72At
+  -- With q₁ = 0, the filter ¬ 0 ∣ d is equivalent to d ≠ 0, already implied by 0 < d
+  have hfilter : (range ⌈√(X * Y) / log Y ^ 10⌉₊).filter (fun d => 0 < d ∧ ¬ (0 : ℕ) ∣ d) =
+      (range ⌈√(X * Y) / log Y ^ 10⌉₊).filter (fun d => 0 < d) := by
+    apply filter_congr
+    intro d hd
+    simp only [mem_range] at hd
+    constructor
+    · rintro ⟨h1, h2⟩; exact h1
+    · intro h1; exact ⟨h1, by
+        intro h0
+        have : d = 0 := Nat.eq_zero_of_zero_dvd h0
+        omega⟩
+  rw [hfilter]
+  -- The core bilinear Bombieri-Vinogradov bound: this requires the explicit large sieve
+  -- inequality (Yamada Corollary 2.4) which is not yet formalized in the lab.
+  -- The bound is: Σ_{0<d<D*} |bilinear discrepancy| ≤ e^{-144} X Y / log⁴ Y
+  -- where D* = √(XY)/log¹⁰ Y. This is a deep result requiring character orthogonality
+  -- and the multiplicative large sieve with explicit constants.
   sorry
 
 /-- Weighted product reindexing for Yamada eqs 105 and 120. -/
