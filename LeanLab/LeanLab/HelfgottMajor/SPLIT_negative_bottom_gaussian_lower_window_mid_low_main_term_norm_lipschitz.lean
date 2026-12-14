@@ -1,4 +1,6 @@
-import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_low_lipschitz
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_low
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_main_term_compare
+import LeanLab.HelfgottMajor.MellinMainLipschitz715
 
 /-!
 Split of `negative_bottom_gaussian_lower_window_mid_low_main_term_norm_lipschitz` in
@@ -28,7 +30,7 @@ theorem negative_bottom_gaussian_lower_window_mid_low_main_term_real_lipschitz {
     |Real.sqrt (π / Real.cosh (π * t₁)) * Real.exp (a * t₁) -
         Real.sqrt (π / Real.cosh (π * t₂)) * Real.exp (a * t₂)| ≤
       4 * |t₁ - t₂| * (Real.sqrt (π / Real.cosh (π * (-1 : ℝ))) * Real.exp (a * (-1 : ℝ))) := by
-  sorry
+  exact MellinMain715.lipschitz ha (by linarith) (by linarith)
 
 /-- The norm of the main term in closed form, from `s95_normsq_gamma_half` and
 `s95_norm_cpow_main`. -/

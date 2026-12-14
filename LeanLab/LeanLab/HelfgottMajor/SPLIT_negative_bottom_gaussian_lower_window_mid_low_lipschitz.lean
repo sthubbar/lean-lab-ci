@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_low_main_term_norm_lipschitz
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_low
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_main_term_compare
 
@@ -93,7 +94,7 @@ theorem negative_bottom_gaussian_lower_window_mid_low_main_term_norm_lipschitz (
           (-(2 * (π : ℂ) * (δ : ℂ) * Complex.I)) ^ (-((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I))‖| ≤
       4 * |t₁ - t₂| * ‖Complex.Gamma ((1 / 2 : ℂ) + ((-1 : ℝ) : ℂ) * Complex.I) *
           (-(2 * (π : ℂ) * (δ : ℂ) * Complex.I)) ^ (-((1 / 2 : ℂ) + ((-1 : ℝ) : ℂ) * Complex.I))‖ := by
-  sorry
+  exact negative_bottom_gaussian_lower_window_mid_low_main_term_norm_lipschitz_split δ hδ0 h₁lo h₁hi h₂lo h₂hi
 
 /-- Factorization through the quotient by an approximating term, valid also when the term is zero:
 then the approximated value is zero too. Supporting algebra for the assembly below. -/

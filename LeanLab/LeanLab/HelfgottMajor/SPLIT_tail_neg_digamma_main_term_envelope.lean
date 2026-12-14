@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_digamma_envelope
 import Mathlib
 import LeanLab.HelfgottMajor.DigammaCompact684
 import LeanLab.HelfgottMajor.DigammaEnvelope684

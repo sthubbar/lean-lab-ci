@@ -1,4 +1,5 @@
-import LeanLab.HelfgottMajor.ZeroCount1623
+import LeanLab.HelfgottMajor.DQTailUnpaired
+import Batteries.Tactic.OpenPrivate
 
 /-!
 Split of `DQTailCountSplit.envelope_sum_le_stieltjes_count`, burst-20261124 S1,
@@ -14,6 +15,8 @@ AI wrote the Lean code. Binary Goldbach is open.
 
 namespace LeanLab.HelfgottMajor.DQTailLayerCake
 open Real LeanLab.HelfgottMajor
+open DQTailUnpaired
+open private envelope_sum_eq_integral count_indicator_eq_band from LeanLab.HelfgottMajor.DQTailUnpaired
 
 /-- LEAF: P0014 page 38, the Stieltjes summation after display 4.28, as used on page 41 for
 display 4.35, without pairing. Class HARD. For the decreasing envelope f with minus f prime
@@ -36,6 +39,32 @@ theorem envelope_sum_le_layer_cake
             (ZeroCount1623.mult χ ρ : ℝ)) -
           ∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ T).toFinset,
             (ZeroCount1623.mult χ ρ : ℝ)) := by
-  sorry
+  classical
+  have hT' : 100 ≤ T := (le_max_right _ _).trans hT
+  let Z := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}
+  let A (ρ : Z) : ℝ := (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+    (exp (-0.1598 * |ρ.val.im|) + if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|))^2))
+  change (∑' ρ, A ρ) ≤ _
+  by_cases hs : Summable A
+  · have he := envelope_sum_eq_integral χ δ T hT' hs
+    have ha : (∑' ρ, A ρ) = _ := he
+    rw [ha]
+    apply le_of_eq
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+    intro t ht
+    dsimp only
+    rw [count_indicator_eq_band χ ht.le]
+    split_ifs <;> ring
+  · rw [tsum_eq_zero_of_not_summable hs]
+    apply MeasureTheory.setIntegral_nonneg measurableSet_Ioi
+    intro t ht
+    have ht' : T < t := ht
+    have ht0 : 0 ≤ t := by linarith
+    rw [← count_indicator_eq_band χ ht.le]
+    apply mul_nonneg
+    · split_ifs <;> positivity
+    · apply tsum_nonneg
+      intro ρ
+      split_ifs <;> positivity
 
 end LeanLab.HelfgottMajor.DQTailLayerCake

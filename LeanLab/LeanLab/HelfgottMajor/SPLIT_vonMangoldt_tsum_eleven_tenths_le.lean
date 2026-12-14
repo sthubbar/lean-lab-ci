@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.VonMangoldt715
 import Mathlib
 
 /-!
@@ -145,16 +146,7 @@ theorem tsum_one_div_rpow_eleven_tenths_le :
 `∑ Λ(n) n^{-11/10} ≤ 1.03883 ζ(11/10) ≤ 1.03883 · 11 ≤ 11.7`. -/
 theorem vonMangoldt_tsum_eleven_tenths_le_split :
     ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (11 / 10 : ℝ) ≤ 11.7 := by
-  have hA : ∀ N : ℕ, ∑ n ∈ Ioc 0 N, (ArithmeticFunction.vonMangoldt n : ℝ) ≤
-      1.03883 * (N : ℝ) := by
-    intro N
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simp
-    · have h := psi_le_rosser_schoenfeld N (by exact_mod_cast hN)
-      rwa [Chebyshev.psi, Nat.floor_natCast] at h
-  have h1 := tsum_div_rpow_le_of_partial_sums_le _
-    (fun n => ArithmeticFunction.vonMangoldt_nonneg) 1.03883 (11 / 10) (by norm_num) hA
-  have h2 := tsum_one_div_rpow_eleven_tenths_le
-  linarith
+  have h := SplitPrincipalBorder.vonMangoldt_real_pole_bound (x := 11/10) (by norm_num) (by norm_num)
+  exact h.trans (by norm_num)
 
 end LeanLab.HelfgottMajor.SplitVonMangoldtTsum

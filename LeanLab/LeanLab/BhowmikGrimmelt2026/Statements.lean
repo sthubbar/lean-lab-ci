@@ -105,7 +105,7 @@ def theorem43_stmt : Prop := LogPowerSaving
 /-! ## Section 5: power saving -/
 
 /-- Theorem 5.1, Montgomery-Vaughan, p. 17: `|𝓔(X)| ≪ X^{1−δ}` for some `δ > 0`. -/
-theorem theorem51 : PowerSaving := by sorry
+theorem theorem51 : PowerSaving := by exact LeanLab.ExceptionalSet.montgomeryVaughan
 
 /-- A primitive character, packaged with its modulus `r + 1`. -/
 abbrev PChar := Σ r : ℕ, DirichletCharacter ℂ (r + 1)

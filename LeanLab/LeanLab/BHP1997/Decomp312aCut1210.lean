@@ -67,7 +67,23 @@ theorem leaf_minorant_le_prime_on_I (d : LowerData1210) (ε : ℝ) (hε : 0 < ε
     ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       ∀ k ∈ leftInterval ε x,
         section4SiftedFamily (lowerC0 d) x k ≤ Decomp132.primeWeight k := by
-  sorry
+  refine Filter.eventually_atTop.mp ?_
+  filter_upwards [Decomp528a.short_width_eventually (show ε < 9 / 20 by linarith),
+    Filter.eventually_ge_atTop (4 : ℝ)] with x hwidth hx k hk
+  have hk' := Finset.mem_Ioc.mp hk
+  have hkpos : k ≠ 0 := by omega
+  have hlo := (Nat.floor_lt' hkpos).mp hk'.1
+  have hhi := (Nat.le_floor_iff (by linarith : 0 ≤ x)).mp hk'.2
+  have hk2 : 2 ≤ k := by
+    have h : (2 : ℝ) ≤ (k : ℝ) := by linarith
+    exact_mod_cast h
+  unfold section4SiftedFamily siftedWeight
+  split_ifs
+  · simpa only [mul_one, lowerC0, ite_eq_right hkpos] using
+      lowerMinorant_le_primeWeight d.D4 lowerCut4 d.D6 d.z6 hk2 hhi
+  · rw [mul_zero]
+    unfold Decomp132.primeWeight
+    split_ifs <;> norm_num
 
 /-- LEAF 2. P0069 page 32 display 4.25 and page 26, the divisor bounds with exponent 8
 for the sifted minorant and for the tapered truncated family, for every discard data.

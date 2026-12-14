@@ -334,7 +334,7 @@ computation of the Hardy function on `[15/2, 14.134]`: for `15/2 < t < 14.134`,
 theorem riemannZeta_critical_line_ne_zero_seven_half_first_zero {t : ℝ} (ht0 : 15 / 2 < t)
     (ht : t < 14.134) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) ht
 
 /-- `SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero`, exactly its
 statement, from the proved range `(6, 15/2]` and the line leaf above `15/2`. -/

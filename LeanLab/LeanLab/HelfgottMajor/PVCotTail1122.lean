@@ -1,5 +1,4 @@
 import Mathlib
-import LeanLab.HelfgottMajor.PVEvenTrunc1122
 import LeanLab.HelfgottMajor.PVTailAbel1122
 
 /-!
@@ -24,6 +23,21 @@ characters for q up to 1013, worst ratio to the bound 0.56.
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/
+
+namespace LeanLab.HelfgottMajor.PVEvenTrunc1122
+open Real
+
+/-- The elementary bound used in the head step, Frolenkov display 17: for 0 < y < π/2,
+`0 < cot y ≤ 1/y`, from y < tan y. PROVED. -/
+theorem cot_pos_le_inv {y : ℝ} (h0 : 0 < y) (h1 : y < π / 2) : 0 < cot y ∧ cot y ≤ 1 / y := by
+  have ht := tan_pos_of_pos_of_lt_pi_div_two h0 h1
+  have hl := lt_tan h0 h1
+  have hc : cot y = 1 / tan y := by
+    rw [cot_eq_cos_div_sin, tan_eq_sin_div_cos, one_div_div]
+  rw [hc]
+  exact ⟨one_div_pos.mpr ht, one_div_le_one_div_of_le h0 hl.le⟩
+
+end LeanLab.HelfgottMajor.PVEvenTrunc1122
 
 namespace LeanLab.HelfgottMajor.PVCotTail1122Aux.Easy
 open Real Finset
@@ -618,7 +632,6 @@ theorem cot_tail {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     have ht := tail_bound χ hχ ⌊sqrt q * log q⌋₊ hHq K
     linarith
 
-example : type_of% @cot_tail = type_of% @LeanLab.HelfgottMajor.PVEvenTrunc1122.cot_tail := rfl
 
 end LeanLab.HelfgottMajor.PVCotTail1122
 

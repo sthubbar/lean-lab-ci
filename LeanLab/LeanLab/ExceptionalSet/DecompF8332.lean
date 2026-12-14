@@ -35,7 +35,15 @@ theorem leaf_prime_product_even_F8332 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, h⟩ := leaf_prime_product_selected γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, h⟩ := h δ hδ hδsmall
+  refine ⟨κ₀, hκ₀, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, h⟩ := h κ hκ hκsmall
+  refine ⟨c, A, hc, hA, N₀, fun N hN r hr hrP hs n hn hν hm hg hp => ?_⟩
+  simpa only [add_zero] using h N hN r hr hrP hs 0 (Or.inl rfl) n hn
+    (by simpa only [add_zero] using hν) (by simpa only [add_zero] using hm)
+    (by simpa only [add_zero] using hg) (by simpa only [add_zero] using hp)
 
 /-- LEAF. Odd floor case of the major arc estimate. The even adjacent integer is
 `nu γ n + 1`. The selected conductor shares a factor with it and has a prime factor above
@@ -55,7 +63,14 @@ theorem leaf_prime_product_odd_F8332 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, h⟩ := leaf_prime_product_selected γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, h⟩ := h δ hδ hδsmall
+  refine ⟨κ₀, hκ₀, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, h⟩ := h κ hκ hκsmall
+  refine ⟨c, A, hc, hA, N₀, fun N hN r hr hrP hs n hn hν hm hg hp => ?_⟩
+  have hev : Even (nu γ n + 1) := (Int.not_even_iff_odd.mp hν).add_one
+  exact h N hN r hr hrP hs 1 (Or.inr rfl) n hn hev hm hg hp
 
 /-- Assembly of the even and odd floor estimates. -/
 theorem leaf_prime_product_selected_F8332 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) (a : ℝ) (ha : 0 < a) : ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ → ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) → SelectedRealZero a (F γ N ^ (6 * δ)) r → ∀ j : ℤ, (j = 0 ∨ j = 1) → ∀ n ∈ window γ N, Even (nu γ n + j) → ((nu γ n + j : ℤ) : ℝ) ≤ F γ N → 1 < Int.gcd (nu γ n + j) r → (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ nu γ n + j) → c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re + A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j) := by

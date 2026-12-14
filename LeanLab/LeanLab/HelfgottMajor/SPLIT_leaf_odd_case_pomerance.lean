@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.PVLemmas1122
 import LeanLab.HelfgottMajor.SPLIT_leaf_odd_polya_expansion
 import LeanLab.HelfgottMajor.PVTailWire1122
+import LeanLab.HelfgottMajor.PolyaVinogradov123
 
 /-!
 Split of the odd branch `leaf_odd_case` of P0014 Helfgott, Major arcs, page 36, display 4.20,
