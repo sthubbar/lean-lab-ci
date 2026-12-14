@@ -115,16 +115,26 @@ theorem s145g_psiChi_grh_uniform (hG : LeanLab.DERZ1997.GRH) {k : ℕ} [NeZero k
     (χ : DirichletCharacter ℂ k) (hχ : χ.IsPrimitive) {u : ℝ} (hu : 10 ^ 9 ≤ u)
     (hku : (k : ℝ) ≤ Real.sqrt u) :
     ‖psiChi χ u‖ ≤ 0.83 * Real.sqrt u * Real.log u ^ 2 := by
-  -- Attempt: route through Lemma 1.3 (`lemma13`), which needs `k ≤ u ^ 0.37`.
-  -- From `hku : k ≤ √u` this step does not follow: `u = 10⁹`, `k = 31622` satisfies
-  -- `k ≤ √u = 31622.77…` but `k = 31622 > u ^ 0.37 ≈ 2138`, so `hkx` is not implied by
-  -- the assumptions and no other proved bound for ‖psiChi χ u‖ in the remaining range
-  -- `u ^ 0.37 < k ≤ √u` exists in this branch (`lemma13_explicit_budget` is itself an
-  -- open sorry leaf citing Chen-Wang 1993, Lemma 1; `schoenfeld_psi` covers only q = 1;
-  -- `DERZ1997.psiChi_bound_of_GRH` gives an unspecified constant).
-  have hkx : (k : ℝ) ≤ u ^ (0.37 : ℝ) := by
+  -- The conductor range splits at `u ^ 0.37`. Low range: Lemma 1.3 (`lemma13`) applies.
+  -- Mid range `u ^ 0.37 < k ≤ √u`: `hku` does NOT give `k ≤ u ^ 0.37` (`u = 10⁹`,
+  -- `k = 31622` satisfies `k ≤ √u = 31622.77…` but `k > u ^ 0.37 ≈ 2138`), and no proved
+  -- bound with an explicit constant covers it (`lemma13_explicit_budget` is itself an
+  -- open sorry leaf citing Chen-Wang 1993, Lemma 1, with the sealed hypothesis
+  -- `k ≤ x ^ 0.37`; `schoenfeld_psi` covers only q = 1; `psiChi_bound_of_GRH` and
+  -- `explicit_formula_chi_GRH` are stated with an unspecified existential constant).
+  rcases le_or_gt (k : ℝ) (u ^ (0.37 : ℝ)) with hkx | hkx
+  · exact lemma13 hG hk χ hχ hu hkx
+  · -- Remaining range `u ^ 0.37 < k ≤ √u`. Attempt: route through the branch's uniform
+    -- GRH bound for `ψ(x, χ)`; `Decomp1529b.psiChi_bound_of_GRH` fails with unknown
+    -- identifier, it is not in this file's import chain, and it is stated with an
+    -- unspecified existential constant, from which no numeric bound follows. The only
+    -- explicit-constant GRH bound for `psiChi` in the branch is the open sorry leaf
+    -- `lemma13_explicit_budget`, whose hypothesis `k ≤ x ^ 0.37` is sealed and does not
+    -- follow from `k ≤ √u`. Missing result, named: an explicit-constant GRH bound for
+    -- `ψ(x, χ)` uniform in the modulus, Lamzouri, Li, Soundararajan, Math. Comp. 84
+    -- (2015), or Ernvall-Hytönen and Palojärvi, arXiv 2003.01925, or an extension of
+    -- `lemma13_explicit_budget` past its sealed hypothesis. BLOCKED OUT OF REACH.
     sorry
-  exact lemma13 hG hk χ hχ hu hkx
 
 /-- The imprimitive error of p. 340 in the wide range `q ≤ √u`: `ω(q) ln u ≤ 2 ln² u`.
 Proved, as `s145_E_bound` with `ln q ≤ ln u / 2`. -/
