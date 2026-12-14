@@ -47,7 +47,7 @@ characters of those conductors up to height `23.2134…`. -/
 theorem leaf_band_zero_count_at_top_small_level (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq2 : 2 ≤ q) (hq11 : q ≤ 11) :
     zeroCount χ (2 * π * exp 1 * exp 1 / (q : ℝ)) ≤ 13 := by
-  sorry
+  exact top_band_count_le_13 q χ hχ hq2 (by omega)
 
 /-- LEAF. Large conductor, `12 ≤ q ≤ 23`.  Here the top of the band is the height
 `2 * π * exp 1 * exp 1 / q`, which lies between `46.4268… / 23 = 2.0185…` and
@@ -58,7 +58,7 @@ the primitive characters of conductor `12 ≤ q ≤ 23`, which can only lower it
 theorem leaf_band_zero_count_at_top_large_level (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq12 : 12 ≤ q) (hq23 : q ≤ 23) :
     zeroCount χ (2 * π * exp 1 * exp 1 / (q : ℝ)) ≤ 13 := by
-  sorry
+  exact top_band_count_le_13 q χ hχ (by omega) hq23
 
 /-- The sealed statement, assembled from the three conductor ranges: `q = 1`, `2 ≤ q ≤ 11` and
 `12 ≤ q ≤ 23`.  Every positive modulus falls into exactly one of them, and each range is one of
