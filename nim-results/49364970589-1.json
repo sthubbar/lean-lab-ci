@@ -1,0 +1,131 @@
+{
+ "run_id": "49364970589",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "1e3d5a16a9bdc6fc8155a7e30bc451729015ae12",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6769.lean",
+   "declaration": "leaf_chunk50_2",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 27,
+   "old": "    \u2203 d \u2208 offsets, (x + d).Prime := by sorry",
+   "new": "    \u2203 d \u2208 offsets, (x + d).Prime := by\n      intro x hlo hhi he\n      have hsplit : x \u2264 504499998 \u2228\n          (504500000 \u2264 x \u2227 x \u2264 504999998) \u2228\n          (505000000 \u2264 x \u2227 x \u2264 505499998) \u2228\n          (505500000 \u2264 x \u2227 x \u2264 505999998) := by\n        omega\n      rcases hsplit with h | h | h | h\n      \u00b7 exact Certificate294.offset_window (x0 := 504000000) (x1 := 504499998)\n          (lo := 504000189) (W := 899349) (Ds := offsets) (by norm_num)\n          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) hlo h (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 504500000) (x1 := 504999998)\n          (lo := 504500189) (W := 899349) (Ds := offsets) (by norm_num)\n          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) h.1 h.2 (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 505000000) (x1 := 505499998)\n          (lo := 505000189) (W := 899349) (Ds := offsets) (by norm_num)\n          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) h.1 h.2 (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 505500000) (x1 := 505999998)\n          (lo := 505500189) (W := 899349) (Ds := offsets) (by norm_num)\n          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) h.1 h.2 (Nat.dvd_sub he (by decide))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6769.lean",
+   "result": "1 sites closed",
+   "seconds": 771
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp396d.lean",
+   "result": "0 sites closed",
+   "seconds": 120
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF6096.lean",
+   "result": "0 sites closed",
+   "seconds": 1083
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/BSPOmega.lean",
+   "result": "0 sites closed",
+   "seconds": 616
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_sampling_raw.lean",
+   "result": "0 sites closed",
+   "seconds": 734
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_l34s_g_small_iterate.lean",
+   "result": "0 sites closed",
+   "seconds": 780
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_exceptional_pair_unique.lean",
+   "result": "0 sites closed",
+   "seconds": 1082
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF547.lean",
+   "result": "0 sites closed",
+   "seconds": 137
+  }
+ ],
+ "summary": {
+  "requests": 32,
+  "http429": 8,
+  "http_other": 1,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 8,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 5328
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 5,
+   "http429": 8,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1082.4207153320312,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 131.0
+  }
+ }
+}
