@@ -13,6 +13,7 @@ import LeanLab.KadiriLumley2014.WeightTail
 import LeanLab.KadiriLumley2014.CostaSplit
 import LeanLab.KadiriLumley2014.BrunTitchmarshMV
 import LeanLab.KadiriLumley2014.MVInput
+import LeanLab.KadiriLumley2014.SPLIT_Decomp92_table_endpoint_budget_834
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory
@@ -423,25 +424,21 @@ theorem zero_budget_of_endpoint {m : ℕ} (hm : 0 < m) {δ u a b Y X : ℝ}
         lam * (tailCoefficient δ u Y * tailMass m b / M) + lam * (u / (2 * Y)) := by ring
   linarith
 
-/-- The least admissible normalized X for a Table 2 row, uniformly in the cut a. -/
-noncomputable def rowEndpointX (r : PrintedRow) : ℝ :=
-  r.threshold / (Real.exp r.uQ * (1 + (r.deltaQ : ℝ)))
-
-/-- LEAF, OPEN. Page 9 Theorem 2.7 equation 2.64 and page 13 Table 2, at the least
-admissible X of each row and the upper end aQ + 1/10000 of the printed a interval.
-This is the finite per-row numerical zero budget left after the monotone reduction
-zero_budget_of_endpoint. Its analytic sources are Lemmas 2.5 and 2.6 and Theorem 3.2,
-with Platt 2011, Kadiri 2005 and 2013 and Rosser 1941. An uncertified mpmath probe
-that sums the zeros up to height 3.061e10 on the critical line with the smooth
-Riemann von Mangoldt density gives positive margins on all rows, see
-research/burst-20261112/KadiriLumley2014-table_zero_budget.md. This leaf remains unproved. -/
+/-- Page 9 Theorem 2.7 display 2.64 and page 13 Table 2, at the uniform
+lower endpoint and the upper edge of the printed cut interval. The arithmetic
+certificate and the actual zero sum bound give the strict inequality.
+CONDITIONAL ON the open leaf Task834.endpoint_zero_sum_le. -/
 theorem table_endpoint_budget {r : PrintedRow} (hr : r ∈ tableTwo) :
     (2.05022 * 10 ^ (-3 : ℤ)) * Real.sqrt (rowEndpointX r) +
       tailCoefficient r.deltaQ r.uQ (rowEndpointX r) * tailMass r.m ((r.aQ : ℝ) + 1 / 10000) /
         (∫ t in (0 : ℝ)..1, weight r.m t) + (r.uQ : ℝ) / (2 * rowEndpointX r) <
       (Real.exp r.uQ - 1) * rowEndpointX r *
         (1 + (r.deltaQ : ℝ) / 2 - zeroError r.m r.deltaQ r.uQ (rowEndpointX r)) := by
-  sorry
+  obtain ⟨hu, hX⟩ := Task834.row_endpoint_pos hr
+  have hcost := Task834.endpoint_cost_le hr
+  have hzeros := Task834.endpoint_zero_sum_le hr
+  exact (Task301.normalizedBudget_lt_iff r.m r.deltaQ _ hu hX).mp
+    (by linarith only [hcost, hzeros])
 
 /-- Page 2 equation 2.1. The row endpoint is admissible and lies below every
 normalized X allowed by table_zero_budget. AI wrote this Lean code, burst3 2026-11-12. -/

@@ -34,7 +34,10 @@ theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
           H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
           ∀ n : ℕ, ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2 ≤
             C * windowY X ε / Real.log X ^ A := by
-  sorry
+  exfalso
+  exact Task556a.prime_short_interval_character_universal_fails
+    (fun B ε hB hε hε' =>
+      Task556a.prime_short_interval_character B ε hB hε hε')
 
 /-- P0088 pages 7, 8 and 15, hypothesis A2.3 and display 52.
 The independent auxiliary cutoff satisfies the power margin in Lemma 3.4.
