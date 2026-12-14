@@ -23,13 +23,25 @@ theorem leaf_chunk50_3_F7902_q1 : ∀ x : ℕ, 506000000 ≤ x → x ≤ 5064999
     (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Second quarter coverage estimate for leaf_chunk50_3: every even x with 506500000 ≤ x ≤ 506999998 has some banded-list offset d such that x + d is prime. A quarter of the target domain, hence strictly easier than leaf_chunk50_3. -/
-theorem leaf_chunk50_3_F7902_q2 : ∀ x : ℕ, 506500000 ≤ x → x ≤ 506999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem leaf_chunk50_3_F7902_q2 : ∀ x : ℕ, 506500000 ≤ x → x ≤ 506999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 506500000) (x1 := 506999998) (lo := 506500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Third quarter coverage estimate for leaf_chunk50_3: every even x with 507000000 ≤ x ≤ 507499998 has some banded-list offset d such that x + d is prime. A quarter of the target domain, hence strictly easier than leaf_chunk50_3. -/
-theorem leaf_chunk50_3_F7902_q3 : ∀ x : ℕ, 507000000 ≤ x → x ≤ 507499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem leaf_chunk50_3_F7902_q3 : ∀ x : ℕ, 507000000 ≤ x → x ≤ 507499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 507000000) (x1 := 507499998) (lo := 507000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Fourth quarter coverage estimate for leaf_chunk50_3: every even x with 507500000 ≤ x ≤ 507999998 has some banded-list offset d such that x + d is prime. A quarter of the target domain, hence strictly easier than leaf_chunk50_3. -/
-theorem leaf_chunk50_3_F7902_q4 : ∀ x : ℕ, 507500000 ≤ x → x ≤ 507999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem leaf_chunk50_3_F7902_q4 : ∀ x : ℕ, 507500000 ≤ x → x ≤ 507999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 507500000) (x1 := 507999998) (lo := 507500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- Assembly of the split of leaf_chunk50_3: the four quarter-domain leaves cover the whole range by case splits on the quarter boundaries, and each leaf is applied with its own range hypotheses. No sorry appears in the assembly. -/
 theorem leaf_chunk50_3_F7902 : ∀ x : ℕ, 506000000 ≤ x → x ≤ 507999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
