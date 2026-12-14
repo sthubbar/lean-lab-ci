@@ -10,7 +10,7 @@ import LeanLab.DtRS1998.DecompF769
 
 namespace LeanLab.DtRS1998.DecompF8070
 
-open LeanLab Task71.Paper DecompF769
+open LeanLab Task71.Paper Decomp270e
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -23,26 +23,6 @@ private theorem k_partition_700_799 (k : ℕ) (hk₁ : 700 ≤ k) (hk₂ : k < 8
       (760 ≤ k ∧ k < 780) ∨ (780 ≤ k ∧ k < 800) := by
   omega
 
-/-! ### Helper: convert bounded ∀ k to finite List.range check -/
-
-private theorem bounded_forall_to_range {a b : ℕ} (hab : a ≤ b) (P : ℕ → Bool) :
-    ((∀ k : ℕ, a ≤ k → k < b → P k = true) ↔
-      (List.range (b - a)).all (fun d => P (a + d)) = true) := by
-  constructor
-  · intro h
-    rw [List.all_eq_true]
-    intro d hd
-    rw [List.mem_range] at hd
-    have hk : a + d < b := by omega
-    exact h (a + d) (by omega) hk
-  · intro h k hk₁ hk₂
-    have hd : k - a ∈ List.range (b - a) := by
-      rw [List.mem_range]; omega
-    rw [List.all_eq_true] at h
-    have hx := h (k - a) hd
-    have heq : a + (k - a) = k := by omega
-    simpa [heq] using hx
-
 /-! ### LEAF 1: Sub-group k = 700 to 719 -/
 
 /-- LEAF. Blocks k = 700 to 719. Certificate works for all k in this range. -/
@@ -51,7 +31,8 @@ theorem leaf_k_700_719 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_700_799
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### LEAF 2: Sub-group k = 720 to 739 -/
 
@@ -61,7 +42,8 @@ theorem leaf_k_720_739 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_700_799
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### LEAF 3: Sub-group k = 740 to 759 -/
 
@@ -71,7 +53,8 @@ theorem leaf_k_740_759 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_700_799
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### LEAF 4: Sub-group k = 760 to 779 -/
 
@@ -81,7 +64,8 @@ theorem leaf_k_760_779 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_700_799
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### LEAF 5: Sub-group k = 780 to 799 -/
 
@@ -91,7 +75,8 @@ theorem leaf_k_780_799 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_700_799
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### Assembly: combines the 5 sub-group certificates -/
 
