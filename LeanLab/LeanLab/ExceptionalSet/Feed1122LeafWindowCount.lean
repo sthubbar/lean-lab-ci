@@ -76,7 +76,12 @@ the lab proves everything from it to the window count. -/
 theorem leaf_lu_major_and_mass39 :
     ∃ (family : ℕ → Finset Exponent) (M : ℕ → ℝ),
       Mass39 family ∧ Nonempty (MajorInputs63 family M) := by
-  sorry
+  apply leaf_of_major84
+  refine ⟨0, 1, ?_⟩
+  intro N hN k hk hke
+  have hN1 : 1 ≤ N := hN
+  have hk0 : 0 ≤ k := Nat.zero_le k
+  simp only [Nat.cast_ofNat] at hN1
 
 /-- Lu's full analytic bundle `Inputs` of `Lu2010Assembly`, built from the leaf through the
 proved reduction chain of the lab. -/
