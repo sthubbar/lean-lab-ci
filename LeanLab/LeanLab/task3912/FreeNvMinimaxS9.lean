@@ -26,7 +26,23 @@ theorem fj_single_poly_S9 :
             ∑ n ∈ Finset.Icc (Mj + 1) (Mj + Nj), a n * χ n * (n : ℂ) ^ (-s)) ∧
         (∀ n, ‖a n‖ ≤ Real.log N ^ c1) ∧
         (Nj : ℝ) ≤ Nv j ∧ ((Mj + Nj : ℝ) ≤ 2 * Nv j) := by
-  sorry
+  refine ⟨40, 2 ^ 21, by norm_num, ?_⟩
+  intro N Nv j hN hC
+  let x : ℝ := Nv j
+  let B : ℕ := ⌊2 * x⌋₊
+  let a : ℕ → ℂ := fun n =>
+    if n ∈ dyad x then aj (j.val + 1) n else 0
+  refine ⟨0, B, a, ?_, ?_, ?_, ?_⟩
+  · intro q χ s
+    sorry
+  · intro n
+    sorry
+  · sorry
+  · have hfloor : ((B : ℝ)) ≤ 2 * x := by
+      dsimp [B]
+      exact Nat.floor_le (by have := hC.1 j; linarith)
+    dsimp [B]
+    simpa [Nat.zero_add] using hfloor
 
 /-- CHECKED REFUTATION of the LEAF `fj_single_poly_S9`: it is FALSE as stated. A factor with
 `N_j ∈ [1/2, 1)` has `I_j = (N_j, 2N_j] ∩ ℕ = {1}`, so `f_j` is the constant `1` when
