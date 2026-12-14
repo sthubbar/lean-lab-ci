@@ -32,7 +32,15 @@ theorem leaf_argument_envelope {T : ℝ} (hT : Real.exp 1 ≤ T)
 theorem leaf_envelope_comparison {T : ℝ} (hT : 14 ≤ T) :
     0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 ≤
       0.17 * Real.log T + 1.998 := by
-  sorry
+  have hlog_pos : 0 < Real.log T := by
+    apply Real.log_pos.mpr
+    linarith
+  -- Ismail Theorem 1.1 row 2 is at most Trudgian's envelope for every positive log height.
+  have h : 0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 ≤
+      0.17 * Real.log T + 1.998 := by
+    have hx : 0 < Real.log T := hlog_pos
+    exact ismail_row_two_le_trudgian hx
+  exact h
 
 theorem tru12_S_F8490 {T : ℝ} (hT : 14 ≤ T) (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) : |zetaS T| ≤ 0.17 * Real.log T + 1.998 := by
   have he : Real.exp 1 ≤ T := by linarith [Real.exp_one_lt_d9]
