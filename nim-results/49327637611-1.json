@@ -1,0 +1,154 @@
+{
+ "run_id": "49327637611",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "e3372f3d98852b6ae1f62b0904ef1ab45ae4c8af",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Zhan1991",
+   "file": "LeanLab/LeanLab/Zhan1991/SingIntegral1122.lean",
+   "declaration": "fullPeriodIdentity_leaf",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 92,
+   "old": "  sorry",
+   "new": "  intro N U\n  have hhalf : \u2200 k : \u2124,\n      (\u222b lam in (-(1 / 2 : \u211d))..(1 / 2), ee ((k : \u211d) * lam)) = if k = 0 then 1 else 0 := by\n    intro k\n    split_ifs with hk\n    \u00b7 subst hk; simp [ee]; norm_num\n    \u00b7 have hz : (2 * (Real.pi : \u2102) * Complex.I * (k : \u2102)) \u2260 0 := by\n        exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num)\n          (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero) (by exact_mod_cast hk)\n      have he : \u2200 \u03b1 : \u211d, ee ((k : \u211d) * \u03b1) =\n          Complex.exp ((2 * (Real.pi : \u2102) * Complex.I * (k : \u2102)) * (\u03b1 : \u2102)) := by\n        intro \u03b1; simp only [ee, Complex.ofReal_mul, Complex.ofReal_intCast]; congr 1; ring\n      simp_rw [he]\n      rw [integral_exp_mul_complex hz]\n      have h1 : Complex.exp (2 * (Real.pi : \u2102) * Complex.I * (k : \u2102) * ((1 / 2 : \u211d) : \u2102)) =\n          Complex.exp (2 * (Real.pi : \u2102) * Complex.I * (k : \u2102) * ((-(1 / 2 : \u211d)) : \u2102)) := by\n        rw [Complex.exp_eq_exp_iff_exists_int]\n        exact \u27e8k, by push_cast; ring\u27e9\n      rw [h1]; push_cast; simp\n  have hexp : \u2200 (N : \u2115) (U lam : \u211d),\n      singIntegrand N U lam =\n        \u2211 n\u2081 \u2208 Finset.Icc \u2308(N : \u211d) / 3 - U\u2309\u208a \u230a(N : \u211d) / 3 + U\u230b\u208a,\n          \u2211 n\u2082 \u2208 Finset.Icc \u2308(N : \u211d) / 3 - U\u2309\u208a \u230a(N : \u211d) / 3 + U\u230b\u208a,\n            \u2211 n\u2083 \u2208 Finset.Icc \u2308(N : \u211d) / 3 - U\u2309\u208a \u230a(N : \u211d) / 3 + U\u230b\u208a,\n              ((1 / (Real.log n\u2081 * Real.log n\u2082 * Real.log n\u2083) : \u211d) : \u2102) *\n                ee ((((n\u2081 + n\u2082 + n\u2083 : \u2124) - N : \u2124) : \u211d) * lam) := by\n    intro N U lam\n    unfold singIntegrand vSum\n    simp only [pow_three, Finset.sum_mul, Finset.mul_sum]\n    apply Finset.sum_congr rfl; intro n\u2081 _\n    apply Finset.sum_congr rfl; intro n\u2082 _\n    apply Finset.sum_congr rfl; intro n\u2083 _\n    have hE : ee ((((n\u2081 + n\u2082 + n\u2083 : \u2124) - N : \u2124) : \u211d) * lam) =\n        ee ((n\u2081 : \u211d) * lam) * ee ((n\u2082 : \u211d) * lam) * ee ((n\u2083 : \u211d) * lam) * ee (-(N : \u211d) * lam) := by\n      rw [\u2190 ee_add110, \u2190 ee_add110, \u2190 ee_add110]; congr 1; push_cast; ring\n    rw [hE]\n    push_cast\n    ring\n  have hc : \u2200 (k : \u2124) (c : \u211d), IntervalIntegrable (fun lam : \u211d => (c : \u2102) * ee ((k : \u211d) * lam))\n      MeasureTheory.volume (-(1 / 2 : \u211d)) (1 / 2) := by\n    intro k c\n    apply Continuous.intervalIntegrable\n    unfold ee; fun_prop\n  have hterm : \u2200 n\u2081 n\u2082 n\u2083 : \u2115,\n      (\u222b lam in (-(1 / 2 : \u211d))..(1 / 2),\n        ((1 / (Real.log n\u2081 * Real.log n\u2082 * Real.log n\u2083) : \u211d) : \u2102) *\n          ee ((((n\u2081 + n\u2082 + n\u2083 : \u2124) - N : \u2124) : \u211d) * lam)).re =\n      if n\u2081 + n\u2082 + n\u2083 = N then 1 / (Real.log n\u2081 * Real.log n\u2082 * Real.log n\u2083) else 0 := by\n    intro n\u2081 n\u2082 n\u2083\n    rw [intervalIntegral.integral_const_mul, hhalf]\n    by_cases h : n\u2081 + n\u2082 + n\u2083 = N\n    \u00b7 have h0 : ((n\u2081 + n\u2082 + n\u2083 : \u2124) - N : \u2124) = 0 := by omega\n      rw [if_pos h0, if_pos h, mul_one, Complex.ofReal_re]\n    \u00b7 have h0 : ((n\u2081 + n\u2082 + n\u2083 : \u2124) - N : \u2124) \u2260 0 := by omega\n      rw [if_neg h0, if_neg h, mul_zero, Complex.zero_re]\n  simp_rw [hexp N U]\n  rw [intervalIntegral.integral_finsetSum (fun n\u2081 _ => ?_)]\n  \u00b7 rw [Complex.re_sum]\n    unfold weightedTriples\n    apply Finset.sum_congr rfl; intro n\u2081 _\n    rw [intervalIntegral.integral_finsetSum (fun n\u2082 _ => ?_), Complex.re_sum]\n    \u00b7 apply Finset.sum_congr rfl; intro n\u2082 _\n      rw [intervalIntegral.integral_finsetSum (fun n\u2083 _ => hc _ _), Complex.re_sum]\n      apply Finset.sum_congr rfl; intro n\u2083 _\n      exact hterm n\u2081 n\u2082 n\u2083\n    \u00b7 apply Continuous.intervalIntegrable; unfold ee; fun_prop\n  \u00b7 apply Continuous.intervalIntegrable; unfold ee; fun_prop",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6678.lean",
+   "declaration": "cray_middle1_blocks_k_0_2500",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 29,
+   "old": "  sorry",
+   "new": "  intro k hk\n  exact cray_middle1_blocks k (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mixed_pair_bound491.lean",
+   "result": "0 sites closed",
+   "seconds": 1067
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_one.lean",
+   "result": "0 sites closed",
+   "seconds": 1917
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenExplicit/Decomp1552a.lean",
+   "result": "0 sites closed",
+   "seconds": 438
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_mv_no_siegel150.lean",
+   "result": "0 sites closed",
+   "seconds": 89
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SingIntegral1122.lean",
+   "result": "1 sites closed",
+   "seconds": 122
+  },
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 4685
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_block_square_prime_vonMangoldt_energy.lean",
+   "result": "0 sites closed",
+   "seconds": 678
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp448d.lean",
+   "result": "0 sites closed",
+   "seconds": 350
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6678.lean",
+   "result": "1 sites closed",
+   "seconds": 29
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/MiddleSplit1124.lean",
+   "result": "0 sites closed",
+   "seconds": 772
+  }
+ ],
+ "summary": {
+  "requests": 27,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 10160
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1282.1968612670898,
+   "points": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0
+  }
+ }
+}
