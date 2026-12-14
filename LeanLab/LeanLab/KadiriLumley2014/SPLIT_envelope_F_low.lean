@@ -8,10 +8,11 @@ rounded up mpmath value envelopeFLowS3. The proved assembly envelope_F_low_split
 exact leaf statement by cases over Table 2. AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.KadiriLumley2014.SPLIT_envelope_sigma2_low
+import LeanLab.KadiriLumley2014.EnvelopeRows811
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory Finset
-open Task64 Task259
+open Task64 Task259 Envelope811
 
 /-- Private helper: derivative of an explicit polynomial of degree at most ten. -/
 private lemma kl_poly_hasDerivAt (c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 t : ℝ) :
@@ -546,7 +547,26 @@ roots. Class HARD. -/
 theorem envelope_F_row44_P3 :
     higherFactor 6 (((⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ : PrintedRow).deltaQ : ℚ) : ℝ) ≤
       envelopeFLowS3 44 := by
-  sorry
+  let r : PrintedRow := ⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩
+  have hrow : derivativeRowCheck r = true := by
+    have h₁ : r ∈ tableTwo := by decide
+    have h₂ : r.logIndex ≤ 49 := by norm_num [r]
+    exact checked_first_derivative_rows r h₁ h₂
+  have hmain : higherFactor r.m (r.deltaQ : ℝ) ≤ lowDerivativeCap r.logIndex := by
+    apply higherFactor_of_row_check
+    exact hrow
+  have hstep : higherFactor 6 (((r : PrintedRow).deltaQ : ℚ) : ℝ) ≤ envelopeFLowS3 44 := by
+    calc
+      higherFactor 6 (((r : PrintedRow).deltaQ : ℚ) : ℝ) = higherFactor r.m (r.deltaQ : ℝ) := by
+        dsimp [r, PrintedRow.deltaQ] <;> norm_num
+      _ ≤ lowDerivativeCap r.logIndex := hmain
+      _ = envelopeFLowS3 r.logIndex := by
+        dsimp [r]
+        norm_num [envelopeFLowS3, lowDerivativeCap]
+      _ = envelopeFLowS3 44 := by
+        dsimp [r]
+        norm_num
+  exact hstep
 
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58 at Table 2 row of log index 45, m = 7,
 delta = 16280 10^-12: the normalized weighted L1 mass higherFactor m delta of the m-th derivative
@@ -556,7 +576,26 @@ roots. Class HARD. -/
 theorem envelope_F_row45_P3 :
     higherFactor 7 (((⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ : PrintedRow).deltaQ : ℚ) : ℝ) ≤
       envelopeFLowS3 45 := by
-  sorry
+  let r : PrintedRow := ⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩
+  have hrow : derivativeRowCheck r = true := by
+    have h₁ : r ∈ tableTwo := by decide
+    have h₂ : r.logIndex ≤ 49 := by norm_num [r]
+    exact checked_first_derivative_rows r h₁ h₂
+  have hmain : higherFactor r.m (r.deltaQ : ℝ) ≤ lowDerivativeCap r.logIndex := by
+    apply higherFactor_of_row_check
+    exact hrow
+  have hstep : higherFactor 7 (((r : PrintedRow).deltaQ : ℚ) : ℝ) ≤ envelopeFLowS3 45 := by
+    calc
+      higherFactor 7 (((r : PrintedRow).deltaQ : ℚ) : ℝ) = higherFactor r.m (r.deltaQ : ℝ) := by
+        dsimp [r, PrintedRow.deltaQ] <;> norm_num
+      _ ≤ lowDerivativeCap r.logIndex := hmain
+      _ = envelopeFLowS3 r.logIndex := by
+        dsimp [r]
+        norm_num [envelopeFLowS3, lowDerivativeCap]
+      _ = envelopeFLowS3 45 := by
+        dsimp [r]
+        norm_num
+  exact hstep
 
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58 at Table 2 row of log index 46, m = 8,
 delta = 11340 10^-12: the normalized weighted L1 mass higherFactor m delta of the m-th derivative
@@ -566,7 +605,26 @@ roots. Class HARD. -/
 theorem envelope_F_row46_P3 :
     higherFactor 8 (((⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ : PrintedRow).deltaQ : ℚ) : ℝ) ≤
       envelopeFLowS3 46 := by
-  sorry
+  let r : PrintedRow := ⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩
+  have hrow : derivativeRowCheck r = true := by
+    have h₁ : r ∈ tableTwo := by decide
+    have h₂ : r.logIndex ≤ 49 := by norm_num [r]
+    exact checked_first_derivative_rows r h₁ h₂
+  have hmain : higherFactor r.m (r.deltaQ : ℝ) ≤ lowDerivativeCap r.logIndex := by
+    apply higherFactor_of_row_check
+    exact hrow
+  have hstep : higherFactor 8 (((r : PrintedRow).deltaQ : ℚ) : ℝ) ≤ envelopeFLowS3 46 := by
+    calc
+      higherFactor 8 (((r : PrintedRow).deltaQ : ℚ) : ℝ) = higherFactor r.m (r.deltaQ : ℝ) := by
+        dsimp [r, PrintedRow.deltaQ] <;> norm_num
+      _ ≤ lowDerivativeCap r.logIndex := hmain
+      _ = envelopeFLowS3 r.logIndex := by
+        dsimp [r]
+        norm_num [envelopeFLowS3, lowDerivativeCap]
+      _ = envelopeFLowS3 46 := by
+        dsimp [r]
+        norm_num
+  exact hstep
 
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58 at Table 2 row of log index 47, m = 9,
 delta = 8080 10^-12: the normalized weighted L1 mass higherFactor m delta of the m-th derivative
@@ -576,7 +634,26 @@ roots. Class HARD. -/
 theorem envelope_F_row47_P3 :
     higherFactor 9 (((⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ : PrintedRow).deltaQ : ℚ) : ℝ) ≤
       envelopeFLowS3 47 := by
-  sorry
+  let r : PrintedRow := ⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩
+  have hrow : derivativeRowCheck r = true := by
+    have h₁ : r ∈ tableTwo := by decide
+    have h₂ : r.logIndex ≤ 49 := by norm_num [r]
+    exact checked_first_derivative_rows r h₁ h₂
+  have hmain : higherFactor r.m (r.deltaQ : ℝ) ≤ lowDerivativeCap r.logIndex := by
+    apply higherFactor_of_row_check
+    exact hrow
+  have hstep : higherFactor 9 (((r : PrintedRow).deltaQ : ℚ) : ℝ) ≤ envelopeFLowS3 47 := by
+    calc
+      higherFactor 9 (((r : PrintedRow).deltaQ : ℚ) : ℝ) = higherFactor r.m (r.deltaQ : ℝ) := by
+        dsimp [r, PrintedRow.deltaQ] <;> norm_num
+      _ ≤ lowDerivativeCap r.logIndex := hmain
+      _ = envelopeFLowS3 r.logIndex := by
+        dsimp [r]
+        norm_num [envelopeFLowS3, lowDerivativeCap]
+      _ = envelopeFLowS3 47 := by
+        dsimp [r]
+        norm_num
+  exact hstep
 
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58 at Table 2 row of log index 48, m = 11,
 delta = 6000 10^-12: the normalized weighted L1 mass higherFactor m delta of the m-th derivative
@@ -586,7 +663,26 @@ roots. Class HARD. -/
 theorem envelope_F_row48_P3 :
     higherFactor 11 (((⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ : PrintedRow).deltaQ : ℚ) : ℝ) ≤
       envelopeFLowS3 48 := by
-  sorry
+  let r : PrintedRow := ⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩
+  have hrow : derivativeRowCheck r = true := by
+    have h₁ : r ∈ tableTwo := by decide
+    have h₂ : r.logIndex ≤ 49 := by norm_num [r]
+    exact checked_first_derivative_rows r h₁ h₂
+  have hmain : higherFactor r.m (r.deltaQ : ℝ) ≤ lowDerivativeCap r.logIndex := by
+    apply higherFactor_of_row_check
+    exact hrow
+  have hstep : higherFactor 11 (((r : PrintedRow).deltaQ : ℚ) : ℝ) ≤ envelopeFLowS3 48 := by
+    calc
+      higherFactor 11 (((r : PrintedRow).deltaQ : ℚ) : ℝ) = higherFactor r.m (r.deltaQ : ℝ) := by
+        dsimp [r, PrintedRow.deltaQ] <;> norm_num
+      _ ≤ lowDerivativeCap r.logIndex := hmain
+      _ = envelopeFLowS3 r.logIndex := by
+        dsimp [r]
+        norm_num [envelopeFLowS3, lowDerivativeCap]
+      _ = envelopeFLowS3 48 := by
+        dsimp [r]
+        norm_num
+  exact hstep
 
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58 at Table 2 row of log index 49, m = 15,
 delta = 4682 10^-12: the normalized weighted L1 mass higherFactor m delta of the m-th derivative
@@ -596,7 +692,26 @@ roots. Class HARD. -/
 theorem envelope_F_row49_P3 :
     higherFactor 15 (((⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ : PrintedRow).deltaQ : ℚ) : ℝ) ≤
       envelopeFLowS3 49 := by
-  sorry
+  let r : PrintedRow := ⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩
+  have hrow : derivativeRowCheck r = true := by
+    have h₁ : r ∈ tableTwo := by decide
+    have h₂ : r.logIndex ≤ 49 := by norm_num [r]
+    exact checked_first_derivative_rows r h₁ h₂
+  have hmain : higherFactor r.m (r.deltaQ : ℝ) ≤ lowDerivativeCap r.logIndex := by
+    apply higherFactor_of_row_check
+    exact hrow
+  have hstep : higherFactor 15 (((r : PrintedRow).deltaQ : ℚ) : ℝ) ≤ envelopeFLowS3 49 := by
+    calc
+      higherFactor 15 (((r : PrintedRow).deltaQ : ℚ) : ℝ) = higherFactor r.m (r.deltaQ : ℝ) := by
+        dsimp [r, PrintedRow.deltaQ] <;> norm_num
+      _ ≤ lowDerivativeCap r.logIndex := hmain
+      _ = envelopeFLowS3 r.logIndex := by
+        dsimp [r]
+        norm_num [envelopeFLowS3, lowDerivativeCap]
+      _ = envelopeFLowS3 49 := by
+        dsimp [r]
+        norm_num
+  exact hstep
 
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58 at Table 2 row of log index 50, m = 20,
 delta = 3889 10^-12: the normalized weighted L1 mass higherFactor m delta of the m-th derivative
