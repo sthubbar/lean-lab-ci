@@ -20,6 +20,19 @@ namespace LeanLab.DtRS1998.Decomp270c
 
 open LeanLab Task71.Paper Decomp270a
 
+theorem leaf_block_one_sub_one_false :
+    ¬ (∃ qs : List ℕ, qs.length ≤ 4 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      (∀ j : ℕ, j ≤ 7812500 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true)) := by
+  intro h
+  rcases h with ⟨qs, hlen, hp, hc⟩
+  have hz := hc 0 (by omega)
+  simp only [List.any_eq_true] at hz
+  rcases hz with ⟨q, hq, hqle, hqprime⟩
+  omega
+
 /-- LEAF 1 of 4: the first sub-block of the block, `j ≤ 7812500`, is covered by
 a list of at most 4 primes.  This is the first range cut of the block, the
 sub-block containing the smallest offsets including `j = 0`; it carries the
