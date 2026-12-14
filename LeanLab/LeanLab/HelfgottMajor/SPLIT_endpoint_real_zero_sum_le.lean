@@ -1,4 +1,5 @@
 import LeanLab.task783.RealZeroSum
+import LeanLab.task7988.EndpointRealZeroLeaves
 
 /-!
 # Split of `endpoint_real_zero_sum_le` (`HelfgottMajor/SPLIT_endpoint_strip_sum_le`)
@@ -35,15 +36,18 @@ an open problem for general `q`; verified only for finitely many moduli, for ins
 Platt's computations.  HARD. -/
 theorem real_strip_zero_eq_half (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : 2 * π ≤ (q : ℝ)) {β : ℝ} (h0 : 0 < β) (h1 : β < 1)
-    (hz : DirichletCharacter.LFunction χ β = 0) : β = 1 / 2 := by
-  sorry
+    (hz : DirichletCharacter.LFunction χ β = 0) : β = 1 / 2 :=
+  LeanLab.task7988.EndpointRealZero.real_strip_zero_eq_half_of_primitive χ hχ hq h0 h1 hz
 
 /-- LEAF: the order of vanishing of a primitive `L(s, χ)` at the central point `1/2` is at most
 one; for real `χ` Chowla's conjecture says it is zero, open in general.  HARD. -/
 theorem half_zero_mult_le_one (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : 2 * π ≤ (q : ℝ)) :
     LeanLab.HelfgottMajor.ZeroCount1623.mult χ (1 / 2) ≤ 1 := by
-  sorry
+  by_cases hz : DirichletCharacter.LFunction χ (1 / 2 : ℂ) = 0
+  · exact LeanLab.task7988.EndpointRealZero.central_zero_mult_le_one_of_eq_zero χ hχ hz
+  · have h0 := LeanLab.task7988.EndpointRealZero.mult_eq_zero_of_ne_zero χ hz
+    omega
 
 /-- The two real zero statements give the bound of the target, at any height: the real strip
 zeros are then at most the single point `1/2`, of weight at most one. -/
