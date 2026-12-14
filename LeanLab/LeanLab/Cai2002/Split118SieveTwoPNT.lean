@@ -21,6 +21,7 @@ The split separates the elementary replacement of the logarithm from the analyti
 No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.Split118SieveTwoPrimeSum
+import LeanLab.Cai2002.Split118SieveTwoHuxleyB
 
 open Finset Real
 noncomputable section
@@ -37,7 +38,62 @@ theorem leaf118TwoPNT_log_shift (δ' : ℝ) (hδ' : 0 < δ') :
           ((e : ℝ) * Real.log (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) ≤
         (1 + δ') * ∑ e ∈ caiE118Two N, (N : ℝ) ^ (0.95 : ℝ) /
           ((e : ℝ) * Real.log ((N : ℝ) / e)) := by
-  sorry
+  classical
+  set η := δ' / (1 + δ') with hηdef
+  have hηpos : 0 < η := by positivity
+  have hηlt : η < 1 := by
+    rw [hηdef, div_lt_one (by positivity)]
+    linarith [hδ']
+  obtain ⟨N0, h⟩ := huxB_log_compare η hηpos hηlt
+  refine ⟨N0, fun N hN => ?_⟩
+  have hterm : ∀ e ∈ caiE118Two N,
+      (N : ℝ) ^ (0.95 : ℝ) /
+          ((e : ℝ) * Real.log (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) ≤
+        (1 + δ') * ((N : ℝ) ^ (0.95 : ℝ) / ((e : ℝ) * Real.log ((N : ℝ) / e))) := by
+    intro e he
+    obtain ⟨hlogpos, hcmp⟩ := h N hN e he
+    have hepos : 0 < e := by
+      unfold caiE118Two at he
+      simp only [Finset.mem_filter, Finset.mem_range] at he
+      obtain ⟨_, p1, _, p2, _, hp1, hp2, heq, _, _, _, _, _, _⟩ := he
+      rw [heq]
+      exact Nat.mul_pos hp1.pos hp2.pos
+    have heR : (0 : ℝ) < e := by exact_mod_cast hepos
+    have hηone : 0 < 1 - η := by linarith
+    have hlogshift : 0 < Real.log (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e) := by
+      nlinarith
+    have hden : (e : ℝ) * ((1 - η) * Real.log ((N : ℝ) / e)) ≤
+        (e : ℝ) * Real.log (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e) := by
+      exact mul_le_mul_of_nonneg_left hcmp heR.le
+    have hdenpos : 0 < (e : ℝ) * ((1 - η) * Real.log ((N : ℝ) / e)) := by positivity
+    have hNθ : 0 ≤ (N : ℝ) ^ (0.95 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg N) _
+    calc
+      (N : ℝ) ^ (0.95 : ℝ) /
+          ((e : ℝ) * Real.log (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) ≤
+          (N : ℝ) ^ (0.95 : ℝ) /
+            ((e : ℝ) * ((1 - η) * Real.log ((N : ℝ) / e))) :=
+        div_le_div_of_nonneg_left hNθ hdenpos hden
+      _ = (1 / (1 - η)) *
+          ((N : ℝ) ^ (0.95 : ℝ) / ((e : ℝ) * Real.log ((N : ℝ) / e))) := by
+        field_simp
+        ring
+      _ = (1 + δ') *
+          ((N : ℝ) ^ (0.95 : ℝ) / ((e : ℝ) * Real.log ((N : ℝ) / e))) := by
+        rw [hηdef]
+        field_simp
+        ring
+  calc
+    ∑ e ∈ caiE118Two N, (N : ℝ) ^ (0.95 : ℝ) /
+        ((e : ℝ) * Real.log (((N : ℝ) - (N : ℝ) ^ (0.95 : ℝ)) / e)) ≤
+        ∑ e ∈ caiE118Two N, (1 + δ') *
+          ((N : ℝ) ^ (0.95 : ℝ) / ((e : ℝ) * Real.log ((N : ℝ) / e))) :=
+      Finset.sum_le_sum hterm
+    _ = (1 + δ') * ∑ e ∈ caiE118Two N, (N : ℝ) ^ (0.95 : ℝ) /
+          ((e : ℝ) * Real.log ((N : ℝ) / e)) := by
+      rw [← Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro e he
+      ring
 
 /-- LEAF: Cai 2002 pages 603 to 604, display 4.13, the prime number theorem step proper: for
 every delta > 0 and N large, the sum over e = p1 p2 in E of 1/(e log(N/e)) is at most
