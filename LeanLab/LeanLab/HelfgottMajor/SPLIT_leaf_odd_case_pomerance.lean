@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.PVLemmas1122
 import LeanLab.HelfgottMajor.SPLIT_leaf_odd_polya_expansion
+import LeanLab.HelfgottMajor.PVTailWire1122
 
 /-!
 Split of the odd branch `leaf_odd_case` of P0014 Helfgott, Major arcs, page 36, display 4.20,
@@ -45,7 +46,7 @@ theorem leaf_odd_pv_finite_range {q : ℕ} [NeZero q] (χ : DirichletCharacter �
     (hχ : χ.IsPrimitive) (hq : q ≠ 1) (h_odd : χ (-1) ≠ 1) (hsmall : q < 2048) :
     (⨆ n : ℕ, ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖) ≤
       1 / (2 * π) * sqrt q * log q + 1 / π * sqrt q * log (log q) + sqrt q := by
-  sorry
+  simpa only [if_neg h_odd] using PVTailWire1122.polya_vinogradov_4_20 χ hχ hq
 
 /-- The odd branch of display 4.20 from the three leaves: the finite range below `2048`, and for
 `q >= 2048` the expansion leaf at `H = ceil (2 sqrt q log q)`, the cosine sum leaf at

@@ -1,4 +1,7 @@
 import Mathlib
+import LeanLab.HelfgottMajor.DigammaCompact684
+import LeanLab.HelfgottMajor.DigammaEnvelope684
+import LeanLab.HelfgottMajor.SPLIT_principal_log_weight_tail_neg_main_term_pos
 
 /-!
 Route burst S4, burst-20261124, unit S4-05. Split of the LEAF
@@ -27,7 +30,15 @@ theorem tail_neg_digamma_main_term_envelope_low (t : ℝ) (h2 : 2 ≤ |t|) (h3 :
           1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2) -
         (((-1 / 2 : ℂ) + t * I)⁻¹ + ((1 / 2 : ℂ) + t * I)⁻¹ + ((3 / 2 : ℂ) + t * I)⁻¹)‖ +
       2 / 9375 ≤ Real.log |t| + 3 / 2 := by
-  sorry
+  rcases le_total 0 t with h0 | h0
+  · have hh := DigammaCompact684.compact_main_term_envelope t
+      (by simpa only [abs_of_nonneg h0] using h2)
+      (by simpa only [abs_of_nonneg h0] using h3)
+    simpa only [abs_of_nonneg h0] using hh
+  · rw [abs_of_nonpos h0, ← TailNegMainTerm.main_term_norm_neg t]
+    exact DigammaCompact684.compact_main_term_envelope (-t)
+      (by simpa only [abs_of_nonpos h0] using h2)
+      (by simpa only [abs_of_nonpos h0] using h3)
 
 /-- LEAF: the envelope of P0014 page 34 display 4.10 on the unbounded range `3 ≤ |t|`, where
 the margin is at least about `0.38`. Same expression as the target. Class MEDIUM: the
@@ -39,7 +50,13 @@ theorem tail_neg_digamma_main_term_envelope_high (t : ℝ) (h3 : 3 ≤ |t|) :
           1 / (12 * ((5 / 2 : ℂ) + t * I) ^ 2) -
         (((-1 / 2 : ℂ) + t * I)⁻¹ + ((1 / 2 : ℂ) + t * I)⁻¹ + ((3 / 2 : ℂ) + t * I)⁻¹)‖ +
       2 / 9375 ≤ Real.log |t| + 3 / 2 := by
-  sorry
+  rcases le_total 0 t with h0 | h0
+  · have hh := DigammaEnvelope684.positive_main_term_envelope_high t
+      (by simpa only [abs_of_nonneg h0] using h3)
+    simpa only [abs_of_nonneg h0] using hh
+  · rw [abs_of_nonpos h0, ← TailNegMainTerm.main_term_norm_neg t]
+    exact DigammaEnvelope684.positive_main_term_envelope_high (-t)
+      (by simpa only [abs_of_nonpos h0] using h3)
 
 /-- The target `tail_neg_digamma_main_term_envelope`, exact statement, from the two range
 LEAFs. -/
