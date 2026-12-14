@@ -125,7 +125,7 @@ theorem leaf_odd_sharp_bound_small_half_nine {q : ℕ} [NeZero q] (χ : Dirichle
     (n : ℕ) (hn : 2 * n < q) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact leaf_odd_sharp_bound_small_period χ hχ h_odd (by omega) hq n (by omega)
 
 /-- Assembly: exactly the statement of `leaf_odd_sharp_bound_small_half`, from the proved modulus
 `q = 8`, the proved absence of primitive characters modulo `q = 2 mod 4`, and the LEAF `leaf_odd_sharp_bound_small_half_nine`. -/
