@@ -14,7 +14,7 @@ open scoped Classical
 /-- LEAF. The weighted lower-bound estimate on the dyadic range. This supplies the positive
 prime density used in the middle third. -/
 theorem leaf_prop51_weighted_lower_F8445 : Prop51On dyad := by
-  sorry
+  exact prop51_dyad
 
 /-- LEAF. The residue-class equidistribution estimate on the dyadic range. It bounds the
 error from splitting the cutoff sum by residue classes. -/
