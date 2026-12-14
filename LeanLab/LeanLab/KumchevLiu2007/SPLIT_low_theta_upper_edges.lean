@@ -11,6 +11,8 @@ is longer than the square root of Y.
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Block628
+import LeanLab.KumchevLiu2007.SPLIT_upper_half_low_theta_unit
+import LeanLab.KumchevLiu2007.SPLIT_prime_cofactor_low_theta_unit
 
 namespace LeanLab.KumchevLiu2007.Task768i
 
@@ -20,7 +22,8 @@ attribute [local instance] Classical.propDecidable
 
 /-- LEAF: P0088 page 11 Lemma 3.4 on page 15 for lambda0', t from Y/2 to Y - H, low theta2 slice. Class HARD.
 CITED. z from 2 to z1 = Y ^ (1/6 + delta/2), delta the smaller of eps and
-eta/2. Same body as BlockSplit628.block_rough_upper_half on the low slice. -/
+eta/2. Same body as BlockSplit628.block_rough_upper_half on the low slice.
+Split p10: proved by Task768k from BlockSplit628.upper_half_lemma34_unit. -/
 theorem leaf_upper_half_core_low_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -38,11 +41,12 @@ theorem leaf_upper_half_core_low_theta (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact Task768k.upper_half_core_low_theta_of_unit A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 on page 15 for lambda0'' on one dyadic prime range, t from Y/4 to Y - H, low theta2 slice. Class HARD.
 CITED. Cutoff z1 = Y ^ (1/6 + delta/2). Same body as
-BlockSplit628.block_prime_cofactor_dyadic on the low slice. -/
+BlockSplit628.block_prime_cofactor_dyadic on the low slice.
+Split p11: proved by Task768l from cofactor_typeI628 and cofactor_typeII628. -/
 theorem leaf_prime_cofactor_core_low_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -65,7 +69,7 @@ theorem leaf_prime_cofactor_core_low_theta (A : ℝ) (hA : 0 < A) :
               roughWeight (windowY X ε ^ (1 / 6 + min ε (η / 2) / 2)) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact Task768l.prime_cofactor_core_low_theta_of_bulk A hA
 
 /-- Page 15 Lemma 3.4 parameter margin on the low slice, the same statement
 and proof as Task768d.block_root_eventually_theta, repeated here because that
