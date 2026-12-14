@@ -63,7 +63,38 @@ theorem leaf_bad_character_removal (F : ℤ[X]) (hF : Admissible F)
         ‖characterRemainder ⌊c * N⌋₊ q a η‖ ^ 2) ≤
         C' * (goodEnergy B ε N ⌊c * N⌋₊ q (fareyOrder F N H B) +
           N * Real.log N ^ (-B)) := by
-  sorry
+  obtain ⟨C₀, N₀, hC₀, hN₀, hchar⟩ :=
+    leaf_character F hF c hc ε B hε hB
+  refine ⟨C₀, N₀, hC₀, hN₀, ?_⟩
+  intro N H hN hH hHu q _ hqQ a hcop
+  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
+  have hle := hchar N H hN hH hHu q hq hqQ a hcop
+  have hQ0 : 0 ≤ fareyOrder F N H B := by
+    unfold fareyOrder
+    positivity
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  have hg : 0 ≤ goodEnergy B ε N ⌊c * N⌋₊ q (fareyOrder F N H B) := by
+    unfold goodEnergy
+    apply mul_nonneg (by positivity)
+    apply Finset.sum_nonneg
+    intro χ _
+    split_ifs
+    · apply intervalIntegral.integral_nonneg
+      · have hnonneg : 0 ≤ 1 / ((q : ℝ) * fareyOrder F N H B) :=
+          div_nonneg (by norm_num) (mul_nonneg hqR.le hQ0)
+        linarith
+      · intro η _
+        positivity
+    · exact le_refl 0
+  have hCx : C₀ * (N * Real.log N ^ (-B)) ≤
+      C₀ * (goodEnergy B ε N ⌊c * N⌋₊ q (fareyOrder F N H B) +
+        N * Real.log N ^ (-B)) := by
+    apply mul_le_mul_of_nonneg_left _ hC₀.le
+    linarith [hg]
+  calc
+    _ ≤ C₀ * N * Real.log N ^ (-B) := hle
+    _ = C₀ * (N * Real.log N ^ (-B)) := by ring
+    _ ≤ _ := hCx
 
 /-- LEAF: Page 485 display 25, arguing as in Perelli and Pintz 1993 Section 5
 equations 21 through 26: the truncated explicit formula and the short interval

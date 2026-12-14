@@ -40,7 +40,8 @@ theorem leaf_k_2025_2049 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_2000_2099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Third quarter of the blocks.  One finite list of primes covers every
 offset in every block with 2050 at most k and k below 2075.  Some member q of

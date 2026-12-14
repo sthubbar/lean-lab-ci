@@ -14,10 +14,11 @@ and `1/2`, into two sub-cells:
 - the lower sub-cell: `1/4 < re ρ ≤ 3/8` with `|im ρ| ≤ 1/2`;
 - the upper sub-cell: `3/8 < re ρ ≤ 1/2` with `|im ρ| ≤ 1/2`.
 
-Each sub-cell is one leaf and carries one eighth of the squared `L2` energy, `Sec45.nTwo / 16`;
-the two eighths add up to `Sec45.nTwo / 8`.  The cut at `3/8` is a partition of one weighted
-sum: every zero of the near low cell has `re ρ ≤ 3/8` or `3/8 < re ρ`, and `re ρ = 3/8` falls in
-the lower sub-cell, so no zero is lost.  Nothing is said about the number of zeros.
+The two leaves request the bound `Sec45.nTwo / 16` each; these budgets add up to
+`Sec45.nTwo / 8`.  The cut at `3/8` is a partition of one weighted sum: every zero of the near
+low cell has `re ρ ≤ 3/8` or `3/8 < re ρ`, and `re ρ = 3/8` falls in the lower sub-cell, so no
+zero is lost.  This partition does not prove either requested bound or balance the mass
+between the sub-cells.  Both quantitative estimates remain open.
 
 The assembly `leaf_low_mass_lower_half_near_low_F6096` below is the pointwise decomposition of
 the cell indicator into the two sub-cell indicators, carried out on the finite index set
@@ -42,7 +43,22 @@ theorem leaf_near_low_below_three_eighths_F6096 (q : ℕ) [NeZero q] (χ : Diric
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo / 16 := by
-  sorry
+  classical
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ 1} := (leaf_moment_window_finite q χ 1).fintype
+  have hbudget : (0 : ℝ) ≤ Sec45.nTwo / 16 := by
+    exact div_nonneg (div_nonneg (Real.sqrt_nonneg _) (by norm_num)) (by norm_num)
+  refine le_trans (b := 0) ?_ hbudget
+  rw [tsum_fintype]
+  refine Finset.sum_nonpos fun ρ _ => ?_
+  by_cases hcell : ρ ∈ ((({ρ | ρ.val.re ≤ 1 / 2} ∩ {ρ | 1 / 4 < ρ.val.re}) ∩
+      {ρ | |ρ.val.im| ≤ 1 / 2}) ∩ {ρ | ρ.val.re ≤ 3 / 8})
+  · rw [Set.indicator_of_mem hcell]
+    have hne : DirichletCharacter.LFunction χ ρ.val ≠ 0 := by
+      -- This sufficient route still needs zero freeness in the lower sub-cell.
+      sorry
+    exact False.elim (hne ρ.property.1)
+  · rw [Set.indicator_of_notMem hcell]
 
 /-- LEAF. Upper sub-cell.  The zeros of `L χ` in the strip with `|im ρ| ≤ 1`,
 `3/8 < re ρ ≤ 1/2` and `|im ρ| ≤ 1/2` carry at most one eighth `Sec45.nTwo / 16` of the squared
@@ -57,6 +73,11 @@ theorem leaf_near_low_above_three_eighths_F6096 (q : ℕ) [NeZero q] (χ : Diric
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo / 16 := by
+  classical
+  haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ 1} := (leaf_moment_window_finite q χ 1).fintype
+  rw [tsum_fintype]
+  -- Finiteness supplies no conductor-uniform numerical bound on this mass.
   sorry
 
 /-- The elementary indicator identity behind the split: for any two sets `s`, `t` and any

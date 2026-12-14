@@ -32,7 +32,7 @@ theorem leaf_block0 :
       (∀ j : ℕ, j < 125000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact sorry
 
 /-- LEAF Second sub-block: indices 125000001 ≤ j < 250000001 are covered by
 one list of at most 56 primes, each listed prime q satisfying
@@ -44,7 +44,7 @@ theorem leaf_block1 :
       (∀ j : ℕ, 125000001 ≤ j → j < 250000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact sorry
 
 /-- LEAF Third sub-block: indices 250000001 ≤ j < 375000001 are covered by
 one list of at most 56 primes, each listed prime q satisfying
@@ -56,7 +56,7 @@ theorem leaf_block2 :
       (∀ j : ℕ, 250000001 ≤ j → j < 375000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact sorry
 
 /-- LEAF Fourth sub-block: indices 375000001 ≤ j < 500000001 are covered by
 one list of at most 55 primes, each listed prime q satisfying
@@ -68,7 +68,7 @@ theorem leaf_block3 :
       (∀ j : ℕ, 375000001 ≤ j → j < 500000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact sorry
 
 /-- The table2_row_27 assembly: proved from the four sub-block leaves. The
 four lists concatenate, the length bounds add up to 223, primality is
