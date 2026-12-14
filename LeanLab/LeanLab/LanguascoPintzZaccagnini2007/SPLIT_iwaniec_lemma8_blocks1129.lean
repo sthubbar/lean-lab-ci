@@ -188,6 +188,27 @@ height `γ`, in the circle of display (16). Rests on Vinogradov's Lemmas 4 and 5
 QUESTION: the printed easy computation fails in floating point for `23.1 < log l < 226.35`; see
 the notes file blocks of fable-20261129. 
 WAITING COPY: Vinogradov, Izv. Akad. Nauk SSSR Ser. Mat. 15, 1951, Iwaniec reference 4. -/
+private lemma blk_partial_summation {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) (γ l η θ : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
+    (hη : η = (Real.sqrt l * Real.log (2 * l) ^ (3 / 4 : ℝ))⁻¹)
+    (hθ : θ = 1 / (4 * 10 ^ 4 * (Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) +
+      (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
+    (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η)
+    (N M : ℕ) (hNM : N < M) :
+    ‖iwPart1122 χ.primitiveCharacter s N M‖ ≤
+      (q : ℝ) * (N : ℝ) ^ (-(s.re)) * (1 + ‖s‖ / s.re) := by
+  sorry
+
+private lemma blk_N_ge_Y {q : ℕ} (hq : 3 ≤ q) (γ l η θ : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
+    (hη : η = (Real.sqrt l * Real.log (2 * l) ^ (3 / 4 : ℝ))⁻¹)
+    (hθ : θ = 1 / (4 * 10 ^ 4 * (Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) +
+      (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
+    (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNM : N < M) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
+    30 ≤ l := by
+  sorry
+
 theorem iwaniec_lemma8_block16_1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ ≠ 1) (γ l η θ : ℝ)
     (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
