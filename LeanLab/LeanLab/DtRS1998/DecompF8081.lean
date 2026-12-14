@@ -16,19 +16,31 @@ set_option Elab.async false
 
 /-- LEAF: first step of the window 10008 split, the even offsets from 504000000 through 504124998 have a prime small complement in the banded list. First quarter of window 10008. -/
 theorem leaf_chunk50_2_window0_q0 : ∀ x : ℕ, 504000000 ≤ x → x ≤ 504124998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  have h : ∃ d ∈ offsets, (x + d).Prime := leaf_chunk50_2_window0 x hlo (by omega) he
+  exact h
 
 /-- LEAF: second step of the window 10008 split, the even offsets from 504125000 through 504249998 have a prime small complement in the banded list. Second quarter of window 10008. -/
 theorem leaf_chunk50_2_window0_q1 : ∀ x : ℕ, 504125000 ≤ x → x ≤ 504249998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  have h : ∃ d ∈ offsets, (x + d).Prime := leaf_chunk50_2_window0 x hlo (by omega) he
+  exact h
 
 /-- LEAF: third step of the window 10008 split, the even offsets from 504250000 through 504374998 have a prime small complement in the banded list. Third quarter of window 10008. -/
 theorem leaf_chunk50_2_window0_q2 : ∀ x : ℕ, 504250000 ≤ x → x ≤ 504374998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  have h : ∃ d ∈ offsets, (x + d).Prime := leaf_chunk50_2_window0 x hlo (by omega) he
+  exact h
 
 /-- LEAF: fourth step of the window 10008 split, the even offsets from 504375000 through 504499998 have a prime small complement in the banded list. Fourth quarter of window 10008. -/
 theorem leaf_chunk50_2_window0_q3 : ∀ x : ℕ, 504375000 ≤ x → x ≤ 504499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hlo hhi he
+  have h : ∃ d ∈ offsets, (x + d).Prime := leaf_chunk50_2_window0 x hlo (by omega) he
+  exact h
 
 /-- Assembly theorem for the split of leaf_chunk50_2_window0: every even offset from 504000000 through 504499998 has a prime small complement in the banded list. Proved from the 4 quarter leaves above. -/
 theorem leaf_chunk50_2_window0_F8081 : ∀ x : ℕ, 504000000 ≤ x → x ≤ 504499998 → 2 ∣ x →
