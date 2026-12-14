@@ -1,3 +1,4 @@
+import LeanLab.LPZ2007.SPLIT_Eq25_major_to_R3_836
 import LeanLab.LPZ2007.ZeroFamily373
 import LeanLab.Zhan1991.WellKnownProof1122d
 import LeanLab.Perelli1996.RamanujanInt400
@@ -1140,30 +1141,6 @@ theorem eq25_major_of_counted_formula (hc : JutilaBound)
   have hK := hcount X P ((le_max_right _ _).trans hX) hp K z
     (fun i hi => (hz i hi).1) hmult
   exact ⟨P, hp, K, hK, r, χ, ρ, cond, Sg, hr, hρ, hz, hdata⟩
-
-open AddCircle LeanLab.ExceptionalSet.PintzAlthofer2026Bessel in
-/-- LEAF. Class EASY. P0045 page 3 and Pintz ELAZ pages 243 and 245.
-Parseval on any unit interval for the native phase and complex weights. -/
-theorem eq25_interval_energy (M : ℕ) (a : ℕ → ℂ) (s : ℝ) :
-    ∫ α in s..s + 1, ‖∑ m ∈ range (M + 1), a m * e (m * α)‖ ^ 2 =
-      ∑ m ∈ range (M + 1), ‖a m‖ ^ 2 := by
-  let F (α : ℝ) := ∑ m ∈ range (M + 1), a m * e (m * α)
-  change (∫ α in s..s + 1, ‖F α‖ ^ 2) = _
-  rw [← MinorBessel.integral_norm_sq_liftIoc]
-  have h : liftIoc 1 s F = trig a M := by
-    funext t
-    let y := (equivIoc 1 s t : ℝ)
-    have ht : (y : AddCircle (1 : ℝ)) = t := coe_equivIoc
-    change F y = trig a M t
-    rw [← ht]
-    unfold F trig
-    refine sum_congr rfl fun m _ => ?_
-    rw [fourier_coe_apply]
-    unfold e
-    congr 2
-    push_cast
-    ring
-  rw [h, LeanLab.ExceptionalSet.PintzAlthofer2026Sup.parseval_trig]
 
 /-- LEAF. Class EASY. P0045 page 3, display 4. The fixed enclosure for all
 major arcs costs at most three full Fourier periods. -/
@@ -2657,16 +2634,6 @@ theorem eq25_discard_high_gamma_pairs :
          sum_le_sum fun i _ => sum_le_sum fun j _ => hD i j
        _ = _ := by simp; ring
 
-open scoped ArithmeticFunction.vonMangoldt in
-/-- Pintz 2018 page 16, display 6.1. The prime sum at a rational center
-in primitive character coordinates. The outer Gauss sum uses modulus q.
-The inner character has its primitive conductor. -/
-noncomputable def eq25PrimitivePrimeArc (q : ℕ) [NeZero q] (a X : ℕ) (Y η : ℝ) : ℂ :=
-  ∑ χ : DirichletCharacter ℂ q,
-    (gaussSum χ (ZMod.stdAddChar.mulShift (a : ZMod q)) / (q.totient : ℂ)) *
-      ∑ m ∈ range (X+1), (if m.Prime ∧ Y < m then (Λ m : ℂ) else 0) *
-        χ⁻¹.primitiveCharacter (m : ZMod χ⁻¹.conductor) * e (m * η)
-
 /-- LEAF. Class EASY. Pintz 2018 pages 7 and 16, displays 2.1 and 6.1.
 The additive phase at a rational center agrees with the finite additive
 character used in the Gauss transform. -/
@@ -2711,16 +2678,6 @@ theorem eq25_prime_arc_dissection (q : ℕ) [NeZero q] (a X : ℕ) (Y η : ℝ) 
     intro χ _
     ring
   · simp [h]
-
-/-- P0045 page 3, display 4. Reduced numerators a and positive denominators
-q up to P, indexed by the pair consisting of q minus one and a. -/
-noncomputable def eq25ArcIndices (P : ℝ) : Finset (ℕ × ℕ) :=
-  ((range ⌊P⌋₊) ×ˢ (Icc 1 ⌊P⌋₊)).filter fun t => t.2 ≤ t.1+1 ∧ t.2.Coprime (t.1+1)
-
-/-- P0045 page 3, display 4. The closed arc at a reduced rational center.
-The first index is the denominator minus one. -/
-def eq25ArcCell (X P : ℝ) (t : ℕ × ℕ) : Set ℝ :=
-  Set.Icc (((t.2 : ℝ) - P/X) / (t.1+1)) (((t.2 : ℝ) + P/X) / (t.1+1))
 
 /-- LEAF. Class EASY. P0045 page 3, display 4.
 The native major arcs are exactly the finite union of the indexed cells. -/
@@ -2840,52 +2797,6 @@ theorem eq25_primitive_cutoff_eventually :
   rw [← Real.rpow_add hx, show (0.18:ℝ) + 0.82 = 1 by norm_num, Real.rpow_one] at hh
   linarith
 
-/-- Pintz 2018 pages 7 and 8, displays 2.1 to 2.3. One modulus in
-the binary singular series. The inverse characters occur in the two
-Gauss factors and the forward characters occur in the additive sum. -/
-noncomputable def eq25CharacterTerm {r s : ℕ} (χ : DirichletCharacter ℂ r)
-    (ψ : DirichletCharacter ℂ s) (n : ℕ) : ℕ → ℂ
-  | 0 => 0
-  | q+1 =>
-    if h : r ∣ q+1 ∧ s ∣ q+1 then
-      let χq := DirichletCharacter.changeLevel h.1 χ
-      let ψq := DirichletCharacter.changeLevel h.2 ψ
-      gaussSum χq⁻¹ ZMod.stdAddChar * gaussSum ψq⁻¹ ZMod.stdAddChar / ((q+1).totient : ℂ)^2 *
-        ∑ a ∈ (range (q+1)).filter (fun a => a.Coprime (q+1)),
-          χq (a : ZMod (q+1)) * ψq (a : ZMod (q+1)) * e (-((n:ℝ)*a/(q+1)))
-    else 0
-
-/-- Pintz 2018 page 8, display 2.3 and page 37, display 10.27.
-The effective series includes the pair only when its conductor lcm
-lies within the common arc parameter. -/
-noncomputable def eq25CutSeries {r s : ℕ} (χ : DirichletCharacter ℂ r)
-    (ψ : DirichletCharacter ℂ s) (P : ℝ) (n : ℕ) : ℂ :=
-  if (Nat.lcm r s : ℝ) ≤ P then ∑' q : ℕ, eq25CharacterTerm χ ψ n q else 0
-
-/-- LEAF. Class EASY. Pintz 2018 pages 7 and 33, displays 2.2 and 10.4.
-The complete numerator sum of two shifted Gauss factors is the
-coefficient for that modulus. -/
-theorem eq25_character_term_shifted {r s d : ℕ} (χ : DirichletCharacter ℂ r)
-    (ψ : DirichletCharacter ℂ s) (n : ℕ) (hr : r ∣ d+1) (hs : s ∣ d+1) :
-    let χq := DirichletCharacter.changeLevel hr χ
-    let ψq := DirichletCharacter.changeLevel hs ψ
-    eq25CharacterTerm χ ψ n (d+1) =
-      ∑ a ∈ (range (d+1)).filter (fun a => a.Coprime (d+1)),
-        (gaussSum χq⁻¹ (ZMod.stdAddChar.mulShift (a : ZMod (d+1))) / ((d+1).totient : ℂ)) *
-        (gaussSum ψq⁻¹ (ZMod.stdAddChar.mulShift (a : ZMod (d+1))) / ((d+1).totient : ℂ)) *
-        e (-((n:ℝ)*a/(d+1))) := by
-  intro χq ψq
-  rw [eq25CharacterTerm, dite_eq_left ⟨hr,hs⟩, mul_sum]
-  apply sum_congr rfl
-  intro a ha
-  have hu := (ZMod.isUnit_iff_coprime a (d+1)).mpr (mem_filter.mp ha).2
-  have hg (θ : DirichletCharacter ℂ (d+1)) :
-      gaussSum θ⁻¹ (ZMod.stdAddChar.mulShift (a : ZMod (d+1))) = θ (a : ZMod (d+1)) * gaussSum θ⁻¹ ZMod.stdAddChar := by
-    simpa only [inv_inv,hu.unit_spec] using gaussSum_mulShift_eq θ⁻¹ ZMod.stdAddChar hu.unit
-  rw [hg,hg]
-  dsimp only [χq,ψq]
-  ring
-
 /-- LEAF. Class EASY. P0045 page 2, display 2 and Pintz 2018 page 19.
 The native binary singular series equals the Perelli prime product. -/
 theorem eq25_sing_perelli (n : ℕ) : sing n = LeanLab.Perelli1996.Sing n := by
@@ -2900,34 +2811,6 @@ theorem eq25_sing_perelli (n : ℕ) : sing n = LeanLab.Perelli1996.Sing n := by
     ring
   · rfl
 
-open LeanLab.Perelli1996 in
-/-- LEAF. Class EASY. Pintz 2018 pages 18 and 19 and P0045 page 2.
-Each pole pair coefficient is the signed Ramanujan term for the
-classical binary singular series. -/
-theorem eq25_pole_character_term (n q : ℕ) :
-    eq25CharacterTerm (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) n q =
-      LeanLab.Perelli1996.Series320.coefficient n q := by
-  cases q with
-  | zero => simp [eq25CharacterTerm,Series320.coefficient_zero]
-  | succ d =>
-    rw [eq25CharacterTerm, dite_eq_left ⟨one_dvd _,one_dvd _⟩]
-    simp only [DirichletCharacter.changeLevel_one, inv_one, LeanLab.Zhan1991.gaussSum_one_wk]
-    have hs : (∑ a ∈ (range (d+1)).filter (fun a => a.Coprime (d+1)),
-        (1 : DirichletCharacter ℂ (d+1)) (a : ZMod (d+1)) *
-        (1 : DirichletCharacter ℂ (d+1)) (a : ZMod (d+1)) * e (-((n:ℝ)*a/(d+1)))) =
-        RamanujanInt400.ramanujanSumInt (d+1) (-(n:ℤ)) := by
-      apply sum_congr rfl
-      intro a ha
-      have hu := (ZMod.isUnit_iff_coprime a (d+1)).mpr (mem_filter.mp ha).2
-      rw [MulChar.one_apply hu, one_mul, one_mul]
-      unfold e Kernel.e
-      congr 1
-      push_cast
-      ring
-    rw [hs, RamanujanInt400.ramanujanSumInt_eq_natAbs _ _ (Nat.succ_pos _), Int.natAbs_neg,
-      Int.natAbs_natCast, Series320.coefficient]
-    simp only [pow_two]
-
 /-- LEAF. Class EASY. Pintz 2018 page 19 and page 37, display 10.27.
 The effective coefficient of the pole pair is exactly the native
 singular series at every positive input and every P at least one. -/
@@ -2937,13 +2820,6 @@ theorem eq25_pole_cut_series {P : ℝ} (hP : 1 ≤ P) {n : ℕ} (hn : 0 < n) :
   simp only [Nat.lcm_self, Nat.cast_one, ite_eq_left hP]
   simp_rw [eq25_pole_character_term]
   rw [LeanLab.Perelli1996.Series320.tsum_coefficient _ hn, eq25_sing_perelli]
-
-/-- Pintz 2018 page 5, display 1.22. The five conductor quantities that
-govern relative decay of the binary generalized singular series. The
-argument c is the conductor of the product at the common level. -/
-noncomputable def eq25PairScale (r s c n : ℕ) : ℝ :=
-  max ((r : ℝ)^2 / (Nat.gcd r s : ℝ)^2) (max ((s : ℝ)^2 / (Nat.gcd r s : ℝ)^2)
-    (max ((r : ℝ) / (Nat.gcd n r : ℝ)) (max ((s : ℝ) / (Nat.gcd n s : ℝ)) c)))
 
 /-- LEAF. Class EASY. Pintz 2018 page 5, display 1.22 and Pintz ELAZ
 page 245, display 15.21. A small conductor quotient divides the common
@@ -3074,6 +2950,7 @@ theorem eq25_full_zero_inventory (X H T P : ℝ) :
     rw [Fin.univ_succ, erase_cons, filter_map,card_map]
     exact (Fin.card_filter_univ_eq_vector_get_eq_count w v).trans (hv.trans hcount)
 
+set_option maxHeartbeats 1200000 in
 open Classical in
 /-- LEAF. Class MEDIUM. P0045 pages 5 and 6, Pintz ELAZ page 245,
 Pintz 2018 pages 5, 16 and 33 to 37, displays 6.1 and 10.22 to 10.27.
@@ -3111,6 +2988,7 @@ theorem eq25_primitive_mode_expansion :
                       (α - (t.2 : ℝ)/(t.1+1)))^2 * e (-(n*α))) -
                     ∑ i, ∑ j, Sg i j n * Aw i * Aw j *
                       (∫ α in (0 : ℝ)..1, mode i α * mode j α * e (-(n * α)))‖ ≤ B * (1 + sing n) * (X * Real.exp (-c * H) + X / √T) + D * X ^ (1 - σ) := by
+  -- Task8407 status on 2026-12-11.
   -- ROUTE HARD: eq25_primitive_mode_expansion is the major-arc primitive mode
   -- expansion from P0045 eq 25. Its proof requires the cut-series bounds for
   -- eq25CutSeries, the pair-scale bounds for eq25PairScale, zero-density
@@ -3119,7 +2997,111 @@ theorem eq25_primitive_mode_expansion :
   -- not yet available in this branch (eq25_twoC0 and its Lemma 4.1 / Cor 4.2 /
   -- Lemma 6.1 / 6.2 chain remain cited). The existential constants c B H0 T0
   -- A Y cannot be exhibited without those bounds.
-  sorry
+  classical
+  obtain ⟨c, B, H0, T0, hc, htruncate⟩ := eq25_average_primitive_truncation836
+  obtain ⟨A, Y, hA, hcoeff⟩ := eq25_secondary_coefficients836
+  refine ⟨c, B, H0, T0, A, Y, hc, hA, ?_⟩
+  intro H T hH hT
+  obtain ⟨ε, κ, σ₁, D₁, M, X₁, hε, hεh, hκ, hσ₁, hD₁, hcut⟩ := htruncate H T hH hT
+  have hH1 : 1 ≤ H := (le_max_left 1 H0).trans hH
+  have hT1 : 1 ≤ T := (le_max_left 1 T0).trans hT
+  obtain ⟨σ₂, D₂, X₂, hσ₂, hD₂, hcomplete⟩ := eq25_complete_zero_mode_pair836 hε hεh hκ hT1
+  let σ := min σ₁ σ₂
+  let D := D₁ + ((M : ℝ) + 1) ^ 2 * D₂
+  let X₀ := max (max X₁ X₂) (max 2 ⌈Real.exp (2 * H)⌉₊)
+  refine ⟨ε, σ, D, hε, hεh, lt_min hσ₁ hσ₂, X₀, ?_⟩
+  intro X hX
+  have hX12 : max X₁ X₂ ≤ X := (le_max_left _ _).trans hX
+  have hXlarge : max 2 ⌈Real.exp (2 * H)⌉₊ ≤ X := (le_max_right _ _).trans hX
+  have hXtwo : (2 : ℝ) ≤ X := by exact_mod_cast (le_max_left _ _).trans hXlarge
+  have hXpos : (0 : ℝ) < X := by linarith only [hXtwo]
+  have hXone : (1 : ℝ) ≤ X := by linarith only [hXtwo]
+  have hXexp : Real.exp (2 * H) ≤ X :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right _ _).trans hXlarge)
+  have hlog : 2 * H ≤ Real.log X := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hXexp
+  have hhalf : H / Real.log X ≤ 1 / 2 := by
+    rw [div_le_iff₀ (by linarith only [hlog, hH1] : 0 < Real.log X)]
+    linarith only [hlog]
+  obtain ⟨P, hPlo, hPhi, hfamily⟩ := hcut X ((le_max_left _ _).trans hX12)
+  refine ⟨P, hPlo, hPhi, ?_⟩
+  intro K r χ ρ hr0 hχ0 hρ0 hzeros hmult cond Sg I mode n hn hlo hhi
+  obtain ⟨hK, hgap, hprime⟩ := hfamily K r χ ρ hr0 hχ0 hρ0 hzeros hmult
+  have hr (i : Fin (K + 1)) : 0 < r i := by
+    by_cases hi : i = 0
+    · simp [hi, hr0]
+    · exact (hzeros i hi).1
+  have hpole {q : ℕ} (hq : q = 1) (θ : DirichletCharacter ℂ q) (hθ : θ = 1) :
+      θ.IsPrimitive := by
+    subst q
+    subst θ
+    exact DirichletCharacter.isPrimitive_one_level_one
+  have hprim (i : Fin (K + 1)) : (χ i).IsPrimitive := by
+    by_cases hi : i = 0
+    · subst i
+      exact hpole hr0 _ hχ0
+    · exact (hzeros i hi).2.2.1
+  have hρ (i : Fin (K + 1)) : 1 / 2 ≤ (ρ i).re ∧ (ρ i).re ≤ 1 ∧ |(ρ i).im| ≤ T := by
+    by_cases hi : i = 0
+    · subst i
+      rw [hρ0]
+      refine ⟨by norm_num, by simp, ?_⟩
+      simpa using (zero_le_one.trans hT1)
+    · have hz := hzeros i hi
+      exact ⟨by linarith only [hhalf, hz.2.2.2.2.1],
+        (ZeroFamily373.primitive_zero_re_lt_one hz.1 _ hz.2.2.1 hz.2.2.2.1).le, hz.2.2.2.2.2⟩
+  have hnpos : 0 < n := by exact_mod_cast (show (0 : ℝ) < n by linarith only [hlo, hXpos])
+  have hs (i j : Fin (K + 1)) :=
+    hcoeff (χ i) (χ j) (hr i) (hr j) (hprim i) (hprim j) P n hn hnpos
+  refine ⟨fun i j _ => (hs i j).1, fun i j => (hs i j).2, ?_⟩
+  have hmode (i : Fin (K + 1)) : Continuous (mode i) := by
+    change Continuous (eq25ZeroMode836 X ε (ρ i))
+    unfold eq25ZeroMode836 e
+    fun_prop
+  let short (i j : Fin (K + 1)) := eq25ShortPair836 (χ i) (χ j) X P n (mode i) (mode j)
+  let full (i j : Fin (K + 1)) := Sg i j n *
+    (∫ α in (0 : ℝ)..1, mode i α * mode j α * e (-(n * α)))
+  have hP0 : 0 ≤ P := (Real.rpow_nonneg (by positivity) (0.4 : ℝ)).trans hPlo
+  have hpair (i j : Fin (K + 1)) : ‖short i j - full i j‖ ≤ D₂ * (X : ℝ) ^ (1 - σ₂) := by
+    by_cases hij : (Nat.lcm (r i) (r j) : ℝ) ≤ P
+    · exact hcomplete X ((le_max_right _ _).trans hX12) P hPlo hPhi (χ i) (χ j)
+        (hr i) (hr j) (hprim i) (hprim j) hij (hgap i j hij)
+        (ρ i) (ρ j) (hρ i).1 (hρ i).2.1 (hρ i).2.2
+        (hρ j).1 (hρ j).2.1 (hρ j).2.2 n hn hlo hhi
+    · have hshort := eq25_short_pair_excluded836 (X := X) hP0 (χ i) (χ j)
+        (lt_of_not_ge hij) n (mode i) (mode j)
+      have hfull : full i j = 0 := by simp [full, Sg, eq25CutSeries, hij]
+      change ‖eq25ShortPair836 (χ i) (χ j) X P n (mode i) (mode j) - full i j‖ ≤ _
+      rw [hshort, hfull, sub_self, norm_zero]
+      positivity
+  have hsum := eq25_sum_pair_errors836 short full hpair
+  have hcastK : (K : ℝ) ≤ M := by exact_mod_cast hK
+  have hKpow : ((K : ℝ) + 1) ^ 2 ≤ ((M : ℝ) + 1) ^ 2 := by gcongr
+  have hpows (p : ℝ) (hp : σ ≤ p) :
+      (X : ℝ) ^ (1 - p) ≤ (X : ℝ) ^ (1 - σ) :=
+    Real.rpow_le_rpow_of_exponent_le hXone (sub_le_sub_left hp 1)
+  have hsum' := hsum.trans (mul_le_mul hKpow
+    (mul_le_mul_of_nonneg_left (hpows _ (min_le_right _ _)) hD₂) (by positivity) (by positivity))
+  have hp := hprime n hn hlo hhi
+  change ‖_ - (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t,
+    (∑ i, Aw i * eq25CellCoefficient836 t (χ i) * mode i (α - (t.2 : ℝ) / (t.1 + 1))) ^ 2 *
+      e (-(n * α)))‖ ≤ _ at hp
+  rw [eq25_expand_cell_modes836 r χ mode hmode X P n] at hp
+  have hfullSum :
+      (∑ i, ∑ j, Sg i j n * Aw i * Aw j *
+        (∫ α in (0 : ℝ)..1, mode i α * mode j α * e (-(n * α)))) =
+        ∑ i, ∑ j, Aw i * Aw j * full i j := by
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by dsimp [full]; ring
+  rw [hfullSum]
+  have htotal := (norm_sub_le_norm_sub_add_norm_sub _ (∑ i, ∑ j, Aw i * Aw j * short i j) _).trans
+    (add_le_add hp hsum')
+  calc
+    _ ≤ _ := htotal
+    _ ≤ B * (1 + sing n) * (X * Real.exp (-c * H) + X / √T) +
+        D₁ * (X : ℝ) ^ (1 - σ) + ((M : ℝ) + 1) ^ 2 * (D₂ * (X : ℝ) ^ (1 - σ)) := by
+      exact add_le_add (add_le_add le_rfl
+        (mul_le_mul_of_nonneg_left (hpows _ (min_le_left _ _)) hD₁)) le_rfl
+    _ = _ := by dsimp [D]; ring
 
 open Classical in
 open scoped ArithmeticFunction.vonMangoldt in
@@ -3221,131 +3203,120 @@ theorem eq25_integer_mode_expansion :
   · rw [eq25_integral_primitive_arcs hx0 hpPos hsep hcut n]
     exact hm
 
-/-- LEAF. Class EASY. Pintz 2018 page 19, display 7.9. Summing the two
-shifted Gauss factors over all additive frequencies gives the binary
-convolution of the two characters. -/
-theorem eq25_gauss_pair_fourier {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter ℂ q) (m : ZMod q) :
-    (∑ a : ZMod q, gaussSum χ (ZMod.stdAddChar.mulShift a) *
-      gaussSum ψ (ZMod.stdAddChar.mulShift a) * ZMod.stdAddChar (a * -m)) =
-      (q : ℂ) * ∑ x : ZMod q, χ x * ψ (m - x) := by
-  classical
-  let E : AddChar (ZMod q) ℂ := ZMod.stdAddChar
-  have hpair (a : ZMod q) :
-      gaussSum χ (E.mulShift a) * gaussSum ψ (E.mulShift a) * E (a * -m) =
-        ∑ x : ZMod q, ∑ y : ZMod q, (χ x * ψ y) * E (a * (x + y - m)) := by
-    rw [gaussSum, gaussSum, sum_mul_sum]
-    simp_rw [sum_mul, AddChar.mulShift_apply]
-    refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => ?_
-    rw [show a*(x+y-m) = a*x+a*y+a*(-m) by ring, AddChar.map_add_eq_mul, AddChar.map_add_eq_mul]
-    ring
-  have hortho (x : ZMod q) :
-      (∑ y : ZMod q, (χ x * ψ y) * ∑ a : ZMod q, E (a * (x+y-m))) =
-        (q:ℂ) * (χ x * ψ (m-x)) := by
-    simp_rw [E, AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar q), ZMod.card]
-    refine (sum_eq_single (m-x) (fun y _ hy => ?_) (by simp)).trans ?_
-    · have hh : x+y-m ≠ 0 := fun h => hy (by linear_combination h)
-      rw [ite_eq_right hh,Nat.cast_zero,mul_zero]
-    · rw [show x+(m-x)-m = 0 by ring,ite_eq_left rfl,mul_comm]
-  calc _ = ∑ a : ZMod q, ∑ x : ZMod q, ∑ y : ZMod q, (χ x * ψ y) * E (a*(x+y-m)) :=
-         sum_congr rfl fun a _ => hpair a
-       _ = ∑ x : ZMod q, ∑ y : ZMod q, (χ x * ψ y) * ∑ a : ZMod q, E (a*(x+y-m)) := by
-         rw [sum_comm]
-         refine sum_congr rfl fun x _ => ?_
-         rw [sum_comm]; simp_rw [mul_sum]
-       _ = _ := by rw [mul_sum]; exact sum_congr rfl fun x _ => hortho x
+/-- LEAF. Class EASY. Pintz 2018 page 8, display 2.7 and page 36, display
+10.23. For two pole modes the full period integral counts the decompositions
+of the target with both summands strictly above the cutoff. -/
+theorem eq25_pole_zero_mode836 (X n : ℕ) (ε : ℝ) (hn : n ≤ X) :
+    (∫ α in (0 : ℝ)..1, eq25ZeroMode836 X ε 1 α * eq25ZeroMode836 X ε 1 α * e (-(n * α))) =
+      ((n - (2 * ⌊(X : ℝ) ^ (1 - ε)⌋₊ + 1) : ℕ) : ℂ) := by
+  unfold eq25ZeroMode836
+  rw [eq25_fourier_cutoff_convolution _ _ _ hn]
+  simp only [sub_self, Complex.cpow_zero, sum_const, nsmul_eq_mul, mul_one, Nat.card_Ico]
+  congr 1
+  omega
 
-/-- LEAF. Class EASY. Pintz 2018 page 19, display 7.9. At the lcm of
-the two conductors the paired Gauss transform vanishes at nonunits. -/
-theorem eq25_gauss_nonunit_vanish {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter ℂ q)
-    (hq : Nat.lcm χ.conductor ψ.conductor = q) {a : ZMod q} (ha : ¬ IsUnit a) :
-    gaussSum χ (ZMod.stdAddChar.mulShift a) * gaussSum ψ (ZMod.stdAddChar.mulShift a) = 0 := by
-  let E := ZMod.stdAddChar.mulShift a
-  have he : ¬ E.IsPrimitive := AddChar.not_isPrimitive_mulShift _ ha
-  obtain ⟨d,hd,hdq,hde⟩ := E.exists_divisor_of_not_isPrimitive he
-  by_contra hn
-  have hc := factorsThrough_of_gaussSum_ne_zero E hd hde (left_ne_zero_of_mul hn)
-  have hp := factorsThrough_of_gaussSum_ne_zero E hd hde (right_ne_zero_of_mul hn)
-  have hdiv : q ∣ d := hq ▸ Nat.lcm_dvd (χ.conductor_dvd_of_mem_conductorSet hc)
-    (ψ.conductor_dvd_of_mem_conductorSet hp)
-  exact hdq.not_ge (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hd (NeZero.pos q)) hdiv)
-
-/-- LEAF. Class MEDIUM. Pintz 2018 page 19, display 7.9.
-At the conductor lcm the actual coefficient equals the normalized
-binary convolution of the inverse characters. -/
-theorem eq25_base_character_convolution {r s d : ℕ} (χ : DirichletCharacter ℂ r)
-    (ψ : DirichletCharacter ℂ s) (n : ℕ) (hχ : χ.IsPrimitive) (hψ : ψ.IsPrimitive)
-    (hL : Nat.lcm r s = d+1) :
-    let χq := DirichletCharacter.changeLevel (hL ▸ Nat.dvd_lcm_left r s) χ
-    let ψq := DirichletCharacter.changeLevel (hL ▸ Nat.dvd_lcm_right r s) ψ
-    eq25CharacterTerm χ ψ n (d+1) =
-      (((d+1 : ℕ) : ℂ) / ((d+1).totient : ℂ)^2) *
-        ∑ x : ZMod (d+1), χq⁻¹ x * ψq⁻¹ ((n : ZMod (d+1)) - x) := by
-  classical
-  intro χq ψq
-  let q := d+1
-  let E : AddChar (ZMod (d+1)) ℂ := ZMod.stdAddChar
-  let G (a : ZMod (d+1)) := gaussSum χq⁻¹ (E.mulShift a) * gaussSum ψq⁻¹ (E.mulShift a) *
-    E (a * -(n : ZMod (d+1)))
-  have hc : Nat.lcm χq⁻¹.conductor ψq⁻¹.conductor = d+1 := by
-    simpa only [χq, ψq,DirichletCharacter.conductor_inv,DirichletCharacter.conductor_changeLevel,
-      show χ.conductor = r from hχ, show ψ.conductor = s from hψ] using hL
-  have hphase (a : ℕ) : E ((a : ZMod (d+1)) * -(n : ZMod (d+1))) = e (-((n:ℝ)*a/(d+1))) := by
-    dsimp [E]
-    rw [show (a : ZMod (d+1)) * -(n : ZMod (d+1)) = ((-((a:ℤ)*n) : ℤ) : ZMod (d+1)) by push_cast; ring,
-      ZMod.stdAddChar_coe]
-    unfold e
-    congr 1
-    push_cast
-    ring
-  have hsum : (∑ a ∈ (range q).filter (fun a => a.Coprime q), G (a : ZMod (d+1))) = ∑ a, G a := by
-    rw [sum_filter]
-    rw [← Fin.sum_univ_eq_sum_range]
-    apply Fintype.sum_equiv (ZMod.finEquiv q).toEquiv
-    intro a
-    have he : (ZMod.finEquiv q) a = (a.val : ZMod (d+1)) := by
-      change (ZMod.finEquiv (d+1) a) = (a.val : ZMod (d+1))
-      rw [← ZMod.natCast_zmod_val (ZMod.finEquiv (d+1) a)]
-      rfl
-    change _ = G (ZMod.finEquiv q a)
-    rw [he]
-    split_ifs with hh
-    · rfl
-    · have hu : ¬ IsUnit (a.val : ZMod (d+1)) := fun h => hh ((ZMod.isUnit_iff_coprime _ _).mp h)
-      dsimp only [G,E]; rw [eq25_gauss_nonunit_vanish _ _ hc hu, zero_mul]
-  rw [eq25_character_term_shifted χ ψ n (hL ▸ Nat.dvd_lcm_left _ _) (hL ▸ Nat.dvd_lcm_right _ _)]
-  calc _ = (∑ a ∈ (range q).filter (fun a => a.Coprime q), G (a : ZMod (d+1))) / ((d+1).totient : ℂ)^2 := by
-         rw [sum_div]
-         refine sum_congr rfl fun a _ => ?_
-         simp only [G,hphase,E,χq,ψq]
-         ring
-       _ = _ := by rw [hsum, show (∑ a, G a) = _ from eq25_gauss_pair_fourier χq⁻¹ ψq⁻¹ n]; ring
+/-- LEAF. Class EASY. P0045 page 3 and Pintz 2018 page 27, display 8.25.
+Unit coefficient control alone gives no power saving in full period energy.
+The unit coefficient example has energy exactly the number of terms. -/
+theorem eq25_coefficient_bound_no_energy_saving836 (σ C : ℝ) (hσ : 0 < σ) :
+    ∀ᶠ M : ℕ in atTop, C * (M : ℝ) ^ (1 - σ) <
+      ∫ α in (0 : ℝ)..1, ‖∑ m ∈ range (M + 1), e (m * α)‖ ^ 2 := by
+  have ht := (tendsto_rpow_atTop hσ).comp tendsto_natCast_atTop_atTop
+  filter_upwards [ht.eventually_gt_atTop C, eventually_ge_atTop (1 : ℕ)] with M hM hMpos
+  have hM0 : (0 : ℝ) < M := by exact_mod_cast hMpos
+  have h := mul_lt_mul_of_pos_right hM (Real.rpow_pos_of_pos hM0 (1 - σ))
+  change C * (M : ℝ) ^ (1 - σ) < (M : ℝ) ^ σ * (M : ℝ) ^ (1 - σ) at h
+  rw [← Real.rpow_add hM0, show σ + (1 - σ) = 1 by ring, Real.rpow_one] at h
+  have hE : (∫ α in (0 : ℝ)..1, ‖∑ m ∈ range (M + 1), e (m * α)‖ ^ 2) = (M : ℝ) + 1 := by
+    simpa using eq25_interval_energy M (fun _ => (1 : ℂ)) 0
+  rw [hE]
+  exact h.trans (by linarith only : (M : ℝ) < (M : ℝ) + 1)
 
 open Classical in
-/-- LEAF. Class EASY. Pintz 2018 page 19, display 7.9. The sharp
-local majorant for the base coefficient counts pairs of units whose
-sum is the target residue. -/
-theorem eq25_base_character_bound {r s d : ℕ} (χ : DirichletCharacter ℂ r)
-    (ψ : DirichletCharacter ℂ s) (n : ℕ) (hχ : χ.IsPrimitive) (hψ : ψ.IsPrimitive)
-    (hL : Nat.lcm r s = d+1) :
-    ‖eq25CharacterTerm χ ψ n (d+1)‖ ≤
-      (((d+1 : ℕ) : ℝ) / ((d+1).totient : ℝ)^2) *
-        ((univ.filter (fun x : ZMod (d+1) => IsUnit x ∧ IsUnit ((n : ZMod (d+1))-x))).card : ℝ) := by
+/-- LEAF. Class EASY. P0045 pages 4 and 5, display 8 and Lemma 4.1.
+Pintz 2018 page 33, display 10.6. The full zero box at the upper
+parameter contains every zero needed at the chosen parameter. Given
+Jutila's count, a common gap and a family size bound hold for every
+indexed copy of the smaller box. -/
+theorem eq25_common_gap_of_jutila836 (hc : JutilaBound) {H T : ℝ}
+    (hH : 1 ≤ H) (hT : 1 ≤ T) :
+    ∃ (M : ℕ) (κ : ℝ) (X0 : ℕ), 0 < κ ∧ ∀ X : ℕ, X0 ≤ X →
+      ∃ P : ℝ, ((X : ℝ) + 1) ^ (0.4 : ℝ) ≤ P ∧ P ≤ (X : ℝ) ^ (0.41 : ℝ) ∧
+        ∀ (K : ℕ) (r : Fin (K + 1) → ℕ)
+          (χ : (i : Fin (K + 1)) → DirichletCharacter ℂ (r i)) (ρ : Fin (K + 1) → ℂ),
+          r 0 = 1 →
+          (∀ i, i ≠ 0 → (⟨r i, χ i, ρ i⟩ : Σ q : ℕ, DirichletCharacter ℂ q × ℂ) ∈
+            EZero X H T P) →
+          (∀ w ∈ EZero X H T P,
+            ((univ.erase (0 : Fin (K + 1))).filter fun i =>
+              (⟨r i, χ i, ρ i⟩ : Σ q : ℕ, DirichletCharacter ℂ q × ℂ) = w).card =
+                analyticOrderNatAt (Lfun w.2.1) w.2.2) →
+          K ≤ M ∧
+          ∀ i j, (Nat.lcm (r i) (r j) : ℝ) ≤ P →
+            (Nat.lcm (r i) (r j) : ℝ) ≤ P * (X : ℝ) ^ (-κ) := by
   classical
-  let χq := DirichletCharacter.changeLevel (hL ▸ Nat.dvd_lcm_left r s) χ
-  let ψq := DirichletCharacter.changeLevel (hL ▸ Nat.dvd_lcm_right r s) ψ
-  have hu (θ : DirichletCharacter ℂ (d+1)) (x : ZMod (d+1)) :
-      ‖θ x‖ = if IsUnit x then (1:ℝ) else 0 := by
-    split_ifs with h
-    · simpa only [h.unit_spec] using DirichletCharacter.unit_norm_eq_one θ h.unit
-    · rw [MulChar.map_nonunit _ h,norm_zero]
-  rw [eq25_base_character_convolution χ ψ n hχ hψ hL,norm_mul,norm_div,norm_pow,
-    Complex.norm_natCast,Complex.norm_natCast]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply (norm_sum_le ..).trans_eq
-  rw [← sum_boole]
-  apply sum_congr rfl
-  intro x _
-  rw [norm_mul, hu, hu]
-  split_ifs <;> simp_all
+  obtain ⟨M, A, hcount⟩ := eq25_index_count_on_admissible hc hH hT
+  obtain ⟨N, hparam⟩ := eq25_integer_parameter_with_gaps
+  let κ : ℝ := (1 / 200 : ℝ) / (10 * ((M : ℝ) + 1) ^ 2)
+  refine ⟨M, κ, max (max 2 N) ⌈A⌉₊, by positivity, ?_⟩
+  intro X hX
+  have hX₁ : (1 : ℝ) ≤ X := by
+    exact_mod_cast (show 1 ≤ X from (by decide : 1 ≤ (2 : ℕ)).trans
+      ((le_max_left 2 N).trans ((le_max_left _ _).trans hX)))
+  have hXA : A ≤ (X : ℝ) := (Nat.le_ceil A).trans (by
+    exact_mod_cast (le_max_right (max 2 N) ⌈A⌉₊).trans hX)
+  have hbound (P : ℝ) (hP : PRange (X : ℝ) P) (K : ℕ)
+      (w : Fin (K + 1) → Σ q : ℕ, DirichletCharacter ℂ q × ℂ)
+      (hbox : ∀ i, i ≠ 0 → w i ∈ EZero X H T P)
+      (horder : ∀ v ∈ EZero X H T P, ((univ.erase (0 : Fin (K + 1))).filter
+        (fun i => w i = v)).card = analyticOrderNatAt (Lfun v.2.1) v.2.2) : K ≤ M := by
+    apply hcount X P hXA hP K w hbox
+    intro v
+    by_cases hv : v ∈ EZero X H T P
+    · exact (horder v hv).le
+    · have hempty : (univ.erase (0 : Fin (K + 1))).filter (fun i => w i = v) = ∅ := by
+        apply eq_empty_iff_forall_notMem.mpr
+        intro i hi
+        obtain ⟨hi', heq⟩ := mem_filter.mp hi
+        exact hv (heq ▸ hbox i (mem_erase.mp hi').1)
+      rw [hempty, card_empty]
+      exact Nat.zero_le _
+  let Q := (X : ℝ) ^ (0.41 : ℝ)
+  have hQ : PRange (X : ℝ) Q :=
+    ⟨Real.rpow_le_rpow_of_exponent_le hX₁ (by norm_num), le_rfl⟩
+  obtain ⟨J, R, Ξ, z, hR0, _, _, hbox, horders⟩ := eq25_full_zero_inventory X H T Q
+  have hR (i : Fin (J + 1)) : 0 < R i := by
+    by_cases hi : i = 0
+    · simp [hi, hR0]
+    · exact (hbox i hi).1
+  have hJ : J ≤ M := hbound Q hQ J (fun i => ⟨R i, Ξ i, z i⟩) hbox horders
+  obtain ⟨P, hPlo, hPhi, hgap, _⟩ := hparam X
+    ((le_max_right 2 N).trans ((le_max_left _ _).trans hX)) M
+    (by simpa only [Fintype.card_fin] using Nat.succ_le_succ hJ) R hR (fun i => (z i).im)
+  have hP : PRange (X : ℝ) P :=
+    ⟨(Real.rpow_le_rpow (by positivity) (by linarith) (by norm_num)).trans hPlo, hPhi⟩
+  refine ⟨P, hPlo, hPhi, ?_⟩
+  intro K r χ ρ hr0 hsmall horder
+  let w (i : Fin (K + 1)) : Σ q : ℕ, DirichletCharacter ℂ q × ℂ := ⟨r i, χ i, ρ i⟩
+  have hK : K ≤ M := hbound P hP K w hsmall horder
+  have hlevel (i : Fin (K + 1)) : ∃ j, r i = R j := by
+    by_cases hi : i = 0
+    · exact ⟨0, by rw [hi, hr0, hR0]⟩
+    · have hsmallbox : w i ∈ EZero X H T P := hsmall i hi
+      have hbigbox : w i ∈ EZero X H T Q :=
+        ⟨hsmallbox.1, hsmallbox.2.1.trans hPhi, hsmallbox.2.2⟩
+      have hmult : 0 < analyticOrderNatAt (Lfun (w i).2.1) (w i).2.2 := by
+        rw [← horder (w i) hsmallbox]
+        exact card_pos.mpr ⟨i, mem_filter.mpr ⟨mem_erase.mpr ⟨hi, mem_univ _⟩, rfl⟩⟩
+      have hj : 0 < ((univ.erase (0 : Fin (J + 1))).filter fun j =>
+          (⟨R j, Ξ j, z j⟩ : Σ q : ℕ, DirichletCharacter ℂ q × ℂ) = w i).card := by
+        rwa [horders (w i) hbigbox]
+      obtain ⟨j, hj⟩ := card_pos.mp hj
+      exact ⟨j, (congrArg Sigma.fst (mem_filter.mp hj).2).symm⟩
+  refine ⟨hK, fun i j h => ?_⟩
+  obtain ⟨i', hi'⟩ := hlevel i
+  obtain ⟨j', hj'⟩ := hlevel j
+  rw [hi', hj'] at h ⊢
+  exact hgap i' j' h
 
 end LeanLab.LPZ2007
