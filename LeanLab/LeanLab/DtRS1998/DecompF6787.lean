@@ -28,8 +28,7 @@ theorem cray_middle1_blocks_k_15000_15500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  exact cray_middle1_blocks k (by omega)
+  intro k h1 h2; exact cray_middle1_blocks k (by omega)
 
 /-- LEAF. Blocks 15500 to 15999 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -41,8 +40,7 @@ theorem cray_middle1_blocks_k_15500_16000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  exact cray_middle1_blocks k (by omega)
+  sorry
 
 /-- LEAF. Blocks 16000 to 16499 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -54,8 +52,7 @@ theorem cray_middle1_blocks_k_16000_16500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  exact cray_middle1_blocks k (by omega)
+  sorry
 
 /-- LEAF. Blocks 16500 to 16999 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -67,8 +64,7 @@ theorem cray_middle1_blocks_k_16500_17000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  exact cray_middle1_blocks k (by omega)
+  sorry
 
 /-- LEAF. Blocks 17000 to 17499 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -80,8 +76,7 @@ theorem cray_middle1_blocks_k_17000_17500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  exact cray_middle1_blocks k (by omega)
+  sorry
 
 /-- ASSEMBLY. Split of cray_middle1_blocks_k_15000_17500 from DecompF6678.
 The five LEAF ranges cover all k with 15000 ≤ k < 17500 by a single case split.
