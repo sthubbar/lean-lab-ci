@@ -112,7 +112,15 @@ Class HARD. -/
 theorem card12_eleven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 11) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have hqR : (q : ℝ) = 11 := by exact_mod_cast hq
+  have hT : 1 ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+    rw [hqR]
+    nlinarith [Real.pi_gt_three, Real.exp_one_gt_d9]
+  have hband : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) ≤ 2 * Real.pi * Real.exp 1 := by
+    rw [hqR]
+    field_simp
+    norm_num
+  exact book_count_band_above_one_mult_le_card χ hχ hT hband
 
 /-- LEAF: modulus `12` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive

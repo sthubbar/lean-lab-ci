@@ -32,7 +32,8 @@ theorem cray_middle1_blocks_k_351_390_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Third small range of block indices. For each block from 390 through 428,
 there is a prime list and every half block offset is certified. -/
@@ -43,7 +44,8 @@ theorem cray_middle1_blocks_k_390_429_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Fourth small range of block indices. For each block from 429 through 467,
 there is a prime list and every half block offset is certified. -/
@@ -54,7 +56,8 @@ theorem cray_middle1_blocks_k_429_468_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Fifth small range of block indices. For each block from 468 through 506,
 there is a prime list and every half block offset is certified. -/
@@ -65,7 +68,8 @@ theorem cray_middle1_blocks_k_468_507_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Sixth small range of block indices. For each block from 507 through 545,
 there is a prime list and every half block offset is certified. -/
@@ -76,7 +80,8 @@ theorem cray_middle1_blocks_k_507_546_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Seventh small range of block indices. For each block from 546 through 584,
 there is a prime list and every half block offset is certified. -/
@@ -87,7 +92,8 @@ theorem cray_middle1_blocks_k_546_585_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Eighth small range of block indices. For each block from 585 through 623,
 there is a prime list and every half block offset is certified. -/
@@ -98,7 +104,8 @@ theorem cray_middle1_blocks_k_585_624_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- ASSEMBLY. The complete range of block indices from 312 through 623 is
 obtained by the eight adjacent small ranges above. -/

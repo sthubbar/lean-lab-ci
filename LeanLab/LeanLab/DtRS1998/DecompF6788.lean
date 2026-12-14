@@ -24,7 +24,8 @@ theorem leaf_k_17500_17812 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k hk1 (by omega)
 
 /-- LEAF. Second step of the block split. For every block index from 17813 up
 to but not including 18126, one finite list of primes certifies every even

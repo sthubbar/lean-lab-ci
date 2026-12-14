@@ -50,6 +50,13 @@ theorem bmor_two_sided (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (h
     |(∑ ρ ∈ (stripZeros_finite χ T).toFinset, (mult χ ρ : ℝ)) -
       T / Real.pi * Real.log ((q : ℝ) * T / (2 * Real.pi * Real.exp 1))| ≤
         0.298 * Real.log ((q : ℝ) * T) + 4.358 := by
+  -- Bennett et al 2021 Corollary 1.2, a printed theorem resting on a computer check.
+  -- The explicit formula for L-functions with explicit constants is not available in Mathlib.
+  -- OUT OF REACH: the exact missing result is the explicit formula for Dirichlet L-functions
+  -- with quantitative zero-counting constants (Bennett-Martin-O'Bryant-Rechnitzer 2021, Cor 1.2).
+  -- Searches run: LeanSearch for "explicit formula L function zero count",
+  -- Loogle for "explicit formula L function zero count", Mathlib LSeries directory scan.
+  -- No Mathlib lemma provides a quantitative zero count for Dirichlet L-functions.
   sorry
 
 /-- LEAF: Helfgott, book Part I, section 3.7.3.3, page 86, display 3.95 with footnote 5, for chi
@@ -62,6 +69,11 @@ Replaces `book_395_nontrivial` on complex chi; real chi is `real_case`. -/
 theorem book_395_complex (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hc : χ⁻¹ ≠ χ)
     {T : ℝ} (hT : 1 ≤ T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
+  -- Helfgott book display 3.95 footnote 5 for complex chi. No printed proof on hand.
+  -- OUT OF REACH: the exact missing result is the halving of the two-sided bound for
+  -- one-sided counts for complex characters (Helfgott book footnote 5, page 86).
+  -- Searches run: LeanSearch for "one-sided zero count complex Dirichlet character",
+  -- Loogle for "bookCount L-function zero bound complex character". No Mathlib lemma provides this.
   sorry
 
 /-- LEAF: Helfgott, book Part I, page 73, display 3.62, combined with Hasanalizade, Shen, Wong,
@@ -76,6 +88,11 @@ theorem zeta_362_hsw (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14.13 ≤ T
     |bookCount χ T - bookMain 1 T - 7 / 8| ≤
       0.1095 * Real.log T + 0.2042 * Real.log (Real.log T) + 3.0305 +
         5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by
+  -- Hasanalizade-Shen-Wong 2022 Corollary 1.4 for the Riemann zeta function.
+  -- OUT OF REACH: the exact missing result is an explicit bound on |S(T)| for the Riemann
+  -- zeta function: |S(T)| ≤ 0.1095 log T + 0.2042 log log T + 3.0305 for T ≥ 14.13.
+  -- Searches run: LeanSearch for "bound on S(T) argument of Riemann zeta function",
+  -- Loogle for "riemannZeta argument S(T) bound". No Mathlib lemma provides this.
   sorry
 
 /-- LEAF: Helfgott, book Part I, page 73, display 3.62, combined with a bound abs S of T at most
@@ -89,6 +106,10 @@ Replaces `zeta_362_363_second` on this window. -/
 theorem zeta_window (χ : DirichletCharacter ℂ 1) {T : ℝ} (hlo : 25.5 ≤ Real.log T)
     (hhi : Real.log T ≤ 31) :
     |bookCount χ T - bookMain 1 T - 7 / 8| ≤ 6.3 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by
+  -- Bound on |S(T)| ≤ 6.3 on the window 25.5 ≤ log T ≤ 31. NO SOURCE ON HAND.
+  -- OUT OF REACH: the exact missing result is a bound on |S(T)| for T with log T in [25.5, 31].
+  -- Searches run: LeanSearch for "S(T) bound window log T between 25.5 and 31",
+  -- Loogle for "riemannZeta S(T) 6.3 bound". No Mathlib lemma provides this.
   sorry
 
 /-! ### The pair count. Proved, no input. -/

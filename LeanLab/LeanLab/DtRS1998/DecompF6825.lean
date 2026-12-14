@@ -35,7 +35,29 @@ in the banded list. This is the second of five sub-ranges covering chunk 86. -/
 theorem leaf_chunk86_block_two :
     ∀ x : ℕ, 862000000 ≤ x → x ≤ 863999998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx0 hx1 he
+  by_cases h1 : x ≤ 862499998
+  · exact LeanLab.DtRS1998.Certificate294.offset_window (x0 := 862000000) (x1 := 862499998)
+      (lo := 862000189) (W := 899349) (Ds := offsets) (by norm_num)
+      (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+      (by decide +kernel) (by decide +kernel) hx0 h1 (Nat.dvd_sub he (by decide))
+  · have hx0' : 862500000 ≤ x := by omega
+    by_cases h2 : x ≤ 862999998
+    · exact LeanLab.DtRS1998.Certificate294.offset_window (x0 := 862500000) (x1 := 862999998)
+        (lo := 862500189) (W := 899349) (Ds := offsets) (by norm_num)
+        (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+        (by decide +kernel) (by decide +kernel) hx0' h2 (Nat.dvd_sub he (by decide))
+    · have hx0'' : 863000000 ≤ x := by omega
+      by_cases h3 : x ≤ 863499998
+      · exact LeanLab.DtRS1998.Certificate294.offset_window (x0 := 863000000) (x1 := 863499998)
+          (lo := 863000189) (W := 899349) (Ds := offsets) (by norm_num)
+          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hx0'' h3 (Nat.dvd_sub he (by decide))
+      · have hx0''' : 863500000 ≤ x := by omega
+        exact LeanLab.DtRS1998.Certificate294.offset_window (x0 := 863500000) (x1 := 863999998)
+          (lo := 863500189) (W := 899349) (Ds := offsets) (by norm_num)
+          (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) hx0''' hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF 3 of 5: P0037 page 207, the F recurrence, for Table 2 page 214 row 200:
 every even offset from 864000000 through 865999998 has a prime small complement

@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.SPLIT_very_low_zero_count
 import LeanLab.PNTPort.StrongPNT.ResidueCalcOnRectangles
 import LeanLab.PNTPort.ZetaZeros.LogDerivZero
+import LeanLab.task8099.SPLIT_strip_count_at_one_le_explicit_leaves
 
 /-!
 # Split of `strip_count_at_one_le_explicit` (`HelfgottMajor/SPLIT_very_low_zero_count`)
@@ -437,7 +438,20 @@ theorem border_norm_logDeriv_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       ‖logDeriv (fun s => if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q s
         else DirichletCharacter.LFunction χ s) u‖ ≤ 0.5 * log q + 11.7 := by
-  sorry
+  intro u hu
+  by_cases hχ1 : χ = 1
+  · have hfun : (fun s : ℂ => if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q s
+        else DirichletCharacter.LFunction χ s) = DirichletCharacter.LFunctionTrivChar₁ q := by
+      funext s
+      rw [if_pos hχ1]
+    rw [hfun]
+    exact LeanLab.task8099.SplitStripCount.border_norm_logDeriv_le_principal q u hu
+  · have hfun : (fun s : ℂ => if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q s
+        else DirichletCharacter.LFunction χ s) = DirichletCharacter.LFunction χ := by
+      funext s
+      rw [if_neg hχ1]
+    rw [hfun]
+    exact LeanLab.task8099.SplitStripCount.border_norm_logDeriv_le_nonprincipal q χ hχ hχ1 u hu
 
 /-- LEAF. Zero-free border step.  The border of the box `[-1/4, 5/4] x [-3/2, 3/2]` carries
 no zero of the `L`-function of a primitive character (with the pole removed in the principal
@@ -448,7 +462,12 @@ theorem border_zero_free (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
       (if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q u
         else DirichletCharacter.LFunction χ u) ≠ 0 := by
-  sorry
+  intro u hu
+  by_cases hχ1 : χ = 1
+  · rw [if_pos hχ1]
+    exact LeanLab.task8099.SplitStripCount.border_zero_free_principal q u hu
+  · rw [if_neg hχ1]
+    exact LeanLab.task8099.SplitStripCount.border_zero_free_nonprincipal q χ hχ hχ1 u hu
 
 /-! ### The assembly -/
 

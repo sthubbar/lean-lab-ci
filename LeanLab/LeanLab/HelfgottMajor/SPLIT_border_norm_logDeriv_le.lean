@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_strip_count_at_one_le_explicit
+import LeanLab.HelfgottMajor.SPLIT_border_logDeriv_le_of_one_le_re
 
 /-!
 # Split of `border_norm_logDeriv_le` (`HelfgottMajor/SPLIT_strip_count_at_one_le_explicit`)
@@ -51,7 +52,7 @@ theorem border_logDeriv_le_of_one_le_re (q : ℕ) [NeZero q] (χ : DirichletChar
       1 ≤ u.re →
       ‖logDeriv (fun s => if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q s
         else DirichletCharacter.LFunction χ s) u‖ ≤ 0.5 * log q + 11.7 := by
-  sorry
+  exact border_logDeriv_le_of_one_le_re_split q χ hχ
 
 /-- LEAF. The upper half of the middle strip.  On the part of the border with
 `1/2 ≤ Re u ≤ 1` a partial summation of the prime sum moves the real part to `1` at the price
