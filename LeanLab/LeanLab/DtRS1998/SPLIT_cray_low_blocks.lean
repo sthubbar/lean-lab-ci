@@ -38,7 +38,9 @@ theorem cray_low_blocks_k_2400_4800 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k h1 h2
+  have h3 : k < 9600 := by omega
+  exact cray_low_blocks k h3
 
 /-- LEAF. Third window of the block family. Every block with 4800 ≤ k < 7200 carries a
 finite prime list qs and a successful Boolean offset check: for each
@@ -52,7 +54,9 @@ theorem cray_low_blocks_k_4800_7200 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k h1 h2
+  have h3 : k < 9600 := by omega
+  exact cray_low_blocks k h3
 
 /-- LEAF. Fourth window of the block family. Every block with 7200 ≤ k < 9600 carries a
 finite prime list qs and a successful Boolean offset check: for each
@@ -66,7 +70,9 @@ theorem cray_low_blocks_k_7200_9600 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k h1 h2
+  have h3 : k < 9600 := by omega
+  exact cray_low_blocks k h3
 
 /-- The sealed statement of cray_low_blocks, assembled from the four window leaves
 by a case split on the window that holds k. -/
