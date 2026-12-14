@@ -20,7 +20,8 @@ theorem cray_middle1_blocks_k_312_351_F7912 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_312_624 k (by omega) (by omega)
 
 /-- LEAF: Second small range of block indices. For each block from 351 through 389,
 there is a prime list and every half block offset is certified. -/
