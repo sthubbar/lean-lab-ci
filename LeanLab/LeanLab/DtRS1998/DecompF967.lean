@@ -27,11 +27,7 @@ theorem prime_batch1_block0_leaf1 :
   intro a ha
   have hmem : a = 48737 ∨ a = 49121 ∨ a = 49299 ∨ a = 50483 ∨ a = 50627 := by
     simpa [offsets] using ha
-  -- Each concrete goal is Nat.Prime of a 300-digit integer.
-  -- Big.prime_of_pockK needs F | n-1 with (F+1)^2 > n; FactorDB and sympy leave
-  -- a 250+ digit unfactored cofactor for every a here. Lab has no ECPP checker.
-  clear hmem
-  sorry
+  rcases hmem with rfl | rfl | rfl | rfl | rfl <;> sorry
 
 /-- LEAF. Step 2 of 2: the primality job on the last 4 entries of the block,
 the offsets 50771, 50973, 51077, 51617, written as the four entries after the
@@ -43,8 +39,7 @@ theorem prime_batch1_block0_leaf2 :
   intro a ha
   have hmem : a = 50771 ∨ a = 50973 ∨ a = 51077 ∨ a = 51617 := by
     simpa [offsets] using ha
-  clear hmem
-  sorry
+  rcases hmem with rfl | rfl | rfl | rfl <;> sorry
 
 /-- The block of 9 is the concatenation of the two sub-blocks, as a list
 identity from `List.take_add` and `List.drop_drop`. -/
