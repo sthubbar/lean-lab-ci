@@ -226,6 +226,38 @@ theorem leaf_right_norm_lower_F6586 (δ : ℝ) (hδ : |δ| ≤ 3 / 4) :
     (0.049 : ℝ) ≤ ‖∑ n ∈ Finset.range 70, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n /
         (n.factorial : ℂ) * ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
           Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
+  -- ATTEMPT: reverse triangle inequality, n = 0 term against the tail.
+  have hG := Gamma_quarter_lower_F6586 (-(1 / 2)) (by
+    rw [abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]; norm_num)
+  have h0 : (π / 32 : ℝ) ≤ ‖(2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + ((0 : ℕ) : ℂ)) / 2 - 1) *
+      Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + ((0 : ℕ) : ℂ)) / 2)‖ := by
+    have hs : (((1 / 2 : ℂ) - Complex.I) + ((0 : ℕ) : ℂ)) / 2
+        = (1 / 4 : ℂ) + (-(1 / 2) : ℝ) * Complex.I := by
+      push_cast; ring
+    have hre : (((1 / 4 : ℂ) + (-(1 / 2) : ℝ) * Complex.I) - 1).re = -(3 / 4) := by
+      have h1 : ((1 / 4 : ℂ) + (-(1 / 2) : ℝ) * Complex.I).re = 1 / 4 := by simp
+      rw [Complex.sub_re, h1]; norm_num
+    rw [hs, norm_mul]
+    have h2 : ‖(2 : ℂ) ^ (((1 / 4 : ℂ) + (-(1 / 2) : ℝ) * Complex.I) - 1)‖
+        = (2 : ℝ) ^ (-(3 / 4) : ℝ) := by
+      have hh := Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num : (0 : ℝ) < 2)
+        (((1 / 4 : ℂ) + (-(1 / 2) : ℝ) * Complex.I) - 1)
+      rw [hre] at hh
+      simpa using hh
+    rw [h2]
+    have hrpow : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-(3 / 4) : ℝ) := by
+      have h : (2 : ℝ) ^ (-1 : ℝ) ≤ (2 : ℝ) ^ (-(3 / 4) : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      rwa [Real.rpow_neg_one, show ((2 : ℝ))⁻¹ = 1 / 2 by norm_num] at h
+    have hpos : (0 : ℝ) < 2 ^ (-(3 / 4) : ℝ) := Real.rpow_pos_of_pos (by norm_num) _
+    have hA : (1 / 2 : ℝ) * (π / 16) ≤ (2 : ℝ) ^ (-(3 / 4) : ℝ) * (π / 16) :=
+      mul_le_mul_of_nonneg_right hrpow (by positivity)
+    have hB : (2 : ℝ) ^ (-(3 / 4) : ℝ) * (π / 16) ≤
+        (2 : ℝ) ^ (-(3 / 4) : ℝ) * ‖Complex.Gamma ((1 / 4 : ℂ) + (-(1 / 2) : ℝ) * Complex.I)‖ :=
+      mul_le_mul_of_nonneg_left hG (by positivity)
+    linarith [Real.pi_pos]
+  -- The tail is NOT small: individual terms reach order 10^3 near |δ| = 3/4,
+  -- so the lower bound needs the cancellation of the full sum, not termwise bounds.
   sorry
 
 /-- LEAF Pure arithmetic: `0.06 + 1/1000 ≤ (3/2) * (0.049 - 1/1000)`. This is the third
