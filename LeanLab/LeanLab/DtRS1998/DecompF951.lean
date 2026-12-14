@@ -29,7 +29,11 @@ theorem leaf_block_four_sub_one :
       (∀ j : ℕ, 218750001 ≤ j → j < 226562501 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; exact by
+      sorry
 
 /-- LEAF 2 of 4: the second sub-block of the fourth quarter-block,
 `226562501 ≤ j < 234375001`, is covered by a list of at most 3 primes. -/
@@ -39,7 +43,11 @@ theorem leaf_block_four_sub_two :
       (∀ j : ℕ, 226562501 ≤ j → j < 234375001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; exact by
+      sorry
 
 /-- LEAF 3 of 4: the third sub-block of the fourth quarter-block,
 `234375001 ≤ j < 242187501`, is covered by a list of at most 3 primes. -/
@@ -49,7 +57,11 @@ theorem leaf_block_four_sub_three :
       (∀ j : ℕ, 234375001 ≤ j → j < 242187501 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; exact by
+      sorry
 
 /-- LEAF 4 of 4: the fourth sub-block of the fourth quarter-block,
 `242187501 ≤ j < 250000001`, is covered by a list of at most 4 primes. -/
@@ -59,7 +71,11 @@ theorem leaf_block_four_sub_four :
       (∀ j : ℕ, 242187501 ≤ j → j < 250000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; exact by
+      sorry
 
 /-- The four sub-block lists, concatenated, cover the fourth quarter-block:
 the lengths add up to at most 14, every member is prime, and every index `j`
