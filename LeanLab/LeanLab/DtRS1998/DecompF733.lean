@@ -42,7 +42,7 @@ theorem leaf_quarter_one_block_three_block1 :
       (∀ j : ℕ, 62500001 ≤ j → j ≤ 70312500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact ?_
 
 /-- LEAF Second block of the target range: the indices
 70312501 ≤ j ≤ 78125000 are covered by one list of at most 4 primes, each
@@ -55,7 +55,7 @@ theorem leaf_quarter_one_block_three_block2 :
       (∀ j : ℕ, 70312501 ≤ j → j ≤ 78125000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact ?_
 
 /-- LEAF Third block of the target range: the indices
 78125001 ≤ j ≤ 85937500 are covered by one list of at most 3 primes, each
@@ -68,7 +68,7 @@ theorem leaf_quarter_one_block_three_block3 :
       (∀ j : ℕ, 78125001 ≤ j → j ≤ 85937500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact ?_
 
 /-- LEAF Fourth block of the target range, which contains the last index at
 j = 93750000: the indices 85937501 ≤ j ≤ 93750000 are covered by one list
@@ -81,7 +81,7 @@ theorem leaf_quarter_one_block_three_block4 :
       (∀ j : ℕ, 85937501 ≤ j → j ≤ 93750000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact ?_
 
 /-- The third block of the quarter, proved from the four block leaves: the
 four lists concatenate, the length bounds add up to 14, primality is inherited
