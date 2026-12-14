@@ -13,6 +13,14 @@ namespace LeanLab.DtRS1998.DecompF8177
 
 open LeanLab LeanLab.DtRS1998.Table2Band200
 
+/-- Kernel checked window for the first half million of the target range. -/
+theorem chunk83_window0 : ∀ x : ℕ, 830000000 ≤ x → x ≤ 830499998 → 2 ∣ x →
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 830000000) (x1 := 830499998) (lo := 830000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
+
 /-- LEAF The first quarter of the target range checks prime small complements for every even integer from 830000000 through 832499998. -/
 theorem leaf_cover_chunk83_first_quarter : ∀ x : ℕ, 830000000 ≤ x → x ≤ 832499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
   sorry
