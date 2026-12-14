@@ -3,6 +3,7 @@ Johnston and Starichkova, P0019, arXiv 2208.01229v3, page 3, the factor e^(-γ) 
 SPLIT of exp_neg_euler_gt, ROUTE BURST S98 burst-20261122.
 AI wrote this Lean code.
 -/
+import LeanLab.JohnstonStarichkova.P2M_euler_lt_057722
 import LeanLab.JohnstonStarichkova.SPLIT_sifted_count_lower_v3
 
 namespace LeanLab.JohnstonStarichkova
@@ -15,8 +16,8 @@ Then e^0.57722 = 1.7810801 < 1/0.56145 = 1.7811025.
 /-- LEAF: P0019 v3 page 3 uses the Euler constant γ = 0.5772156649; the upper
 bound γ < 0.57722, e.g. from H_n - log n - 1/(2n) + 1/(12n^2) decreasing to γ,
 an Euler Maclaurin bound at moderate n. Class MEDIUM. -/
-theorem euler_lt_057722 : Real.eulerMascheroniConstant < (0.57722 : ℝ) := by
-  sorry
+theorem euler_lt_057722 : Real.eulerMascheroniConstant < (0.57722 : ℝ) :=
+  LeanLab.P2M.EulerLt057722.solution
 
 /-- Exp step: e^0.57722 < 1/0.56145, by the degree 12 Taylor bound. -/
 theorem exp_057722_lt : Real.exp (0.57722 : ℝ) < 1 / 0.56145 := by

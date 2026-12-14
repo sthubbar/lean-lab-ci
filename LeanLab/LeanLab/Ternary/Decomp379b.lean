@@ -1976,7 +1976,18 @@ This leaf counts prime powers as well as primes and has no representation conclu
 theorem helfgott_weighted_total_lower (N : ℕ) (ho : Odd N)
     (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     0.08068 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ ≤
-      weightedTotal N (helfgottTripleWeight N) := by sorry
+      weightedTotal N (helfgottTripleWeight N) := by
+  -- BLOCKED (OUT OF REACH), recorded by FREE-nv-6 task7980 and re-verified by the OMOS-fix
+  -- repair on 2026-12-12. The analytic inputs are the Fourier inversion identity (7.49), the
+  -- major arc lower bound 1.058259 x^2/kappa (7.25) and the minor arc norm bound
+  -- 0.97757 x^2/kappa (7.48). Their only in-tree statements are in Decomp420b.lean, as
+  -- helfgott_fourier_identity, helfgott_major_integral_lower and
+  -- helfgott_minor_norm_integral_upper; the two arc ones are sorry there. Decomp420b cannot
+  -- be imported into this file, because its import closure is
+  -- Decomp420b -> Decomp420e -> Decomp420a -> Decomp379b, a cycle. The leaf also cannot move
+  -- to a smaller new module, because weightedTotal, discardedTotal and helfgottTripleWeight
+  -- are defined in this file itself. So the block is a missing upstream input, not a gap here.
+  sorry
 
 /-- LEAF. The even and nonprime contribution is bounded separately.
 Helfgott page 70, equation 7.50 and the following RS62 estimates.

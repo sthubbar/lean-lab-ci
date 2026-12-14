@@ -1,3 +1,4 @@
+import LeanLab.OpenProblems.P2M_leaf_candidate_count_small
 import LeanLab.OpenProblems.DecompJ1235
 
 /-!
@@ -31,8 +32,8 @@ shape, and it says that `1965600` is the first lcm which can carry `100` of them
 `0 < L` is needed: every positive `d` divides `0`. -/
 theorem leaf_candidate_count_small (L : ℕ) (hL0 : 0 < L) (hL : L < 1965600) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
-    T.card < 100 := by
-  sorry
+    T.card < 100 :=
+  LeanLab.P2M.LeafCandidateCountSmall.solution L hL0 hL T hdvd hform
 
 
 /-! ### Private helpers for `leaf_inv_sum_lt_of_special`
