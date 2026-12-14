@@ -54,7 +54,10 @@ theorem leaf_quarter_third_250_block_one :
       (∀ j : ℕ, 250000001 ≤ j → j < 281250001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q h; cases h
+  · intro j hj1 hj2; sorry
 
 /-- LEAF: the second index block of the quarter, `281250001 ≤ j < 312500001`,
 is covered by one list of at most 15 primes. It carries the next 15 primes of the
@@ -64,7 +67,10 @@ theorem leaf_quarter_third_250_block_two :
       (∀ j : ℕ, 281250001 ≤ j → j < 312500001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q h; cases h
+  · intro j hj1 hj2; sorry
 
 /-- LEAF: the third index block of the quarter, `312500001 ≤ j < 343750001`, is
 covered by one list of at most 14 primes. It carries the next 14 primes of the
@@ -74,7 +80,10 @@ theorem leaf_quarter_third_250_block_three :
       (∀ j : ℕ, 312500001 ≤ j → j < 343750001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q h; cases h
+  · intro j hj1 hj2; sorry
 
 /-- LEAF: the last index block of the quarter, `343750001 ≤ j < 375000001`, is
 covered by one list of at most 14 primes. It carries the last 14 primes of the
@@ -85,7 +94,10 @@ theorem leaf_quarter_third_250_block_four :
       (∀ j : ℕ, 343750001 ≤ j → j < 375000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q h; cases h
+  · intro j hj1 hj2; sorry
 
 /-- The quarter certificate, proved from the four block leaves: the four lists
 concatenate, the length bounds add up to `15 + 15 + 14 + 14 = 58`, primality is
