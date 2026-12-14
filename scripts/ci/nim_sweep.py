@@ -26,6 +26,16 @@ lrefresh 20261211T1830Z, Steve live: Cohere now on its native v2 chat API, messa
 FIFTH PROVIDER, Poe, OpenAI shaped at api.poe.com, secret POE_API_KEY. Free plan 300 points a day: before each call the balance is read
 from usage/current_balance and a model is used only when the balance covers its expected cost, which starts at NIM_POE_EXPECT and becomes
 the points the last call of that model used. Model order gemma-4-31b, gemma-4-26b-a4b-el: lexec w1a 20261214 scanned all 287 Poe ids with the free key, 282 gave 402 subscription_required and only gemma-4-31b, gemma-4-26b-a4b-el, nova-micro-1.0, nova-lite-1.0 and nova-lite-2 answered; gemma-4-31b proved the test lemma. Poe items go to sweeppo/.
+SIXTH PROVIDER, lrefresh 20261214T1800Z: Requesty router.requesty.ai, OpenAI shaped, secret REQUESTY_API_KEY. Only the price 0 models, 200
+requests a day per key and 20 a minute: NIM_RQ_CALLS 10 per shard, 8 cron runs and 2 shards make at most 160 a day, room left for hand runs.
+Model order NIM_RQ_MODELS, gemma-4-31b-it then nemotron-3-ultra-550b-a55b: in the 12-14 test gemma gave the bare tactic exact pow_two_nonneg (a + b)
+in 8 s, nemotron ultra in 17 s gave a whole file with imports and the theorem line, which fails at a sorry site, so it is the retry rung. Requesty items go to sweeprq/.
+SEVENTH PROVIDER, lrefresh 20261214T1800Z: Alibaba DashScope Model Studio, Singapore, OpenAI compatible mode, secret DASHSCOPE_API_KEY. The free
+quota is about 1M tokens per model for 90 days and a model WITHOUT free quota bills Steve's PayPal, so models come ONLY from NIM_DS_MODELS, the
+free quota models Steve set to Stop-on-Exhaust Free Only; an empty list logs SKIP. NIM_DS_CALLS 2 per shard, the start model rotates by file hash
+so tokens spread over the list, and a quota or free tier error drops that model for the run. DashScope items go to sweepds/.
+NIM_MAX_TOKENS and NIM_CTX_CHARS, lrefresh 20261214T1800Z: a self hosted vLLM server rejects max_tokens over its context, so the Kaggle and
+Modal lanes set them; the defaults keep the old 32768 and 40000.
 Declarations an earlier nim-sweep run already closed are skipped too, so a closed site is not sent again before the gate judges it."""
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,11 +45,12 @@ API = os.environ.get("NIM_API") or "https://integrate.api.nvidia.com/v1/chat/com
 RUNGS = [tuple(r.split(":")) for r in os.environ.get("NIM_RUNGS", "mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high").split(",") if r]
 RPM = int(os.environ.get("NIM_RPM", "6")); MAX_SITES = int(os.environ.get("NIM_SITES", "10"))
 DEADLINE = int(os.environ.get("NIM_DEADLINE", "13800"))  # no new site after 230 min of the 300 min job
-CTX_CHARS = 40000  # about 12k tokens of file context
+CTX_CHARS = int(os.environ.get("NIM_CTX_CHARS", "40000"))  # about 12k tokens of file context
+MAX_TOK = int(os.environ.get("NIM_MAX_TOKENS", "32768"))
 BAD = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|exact\?|apply\?|\bset_option\b")
 STATS = {"requests": 0, "http429": 0, "http_other": 0, "empty": 0, "tried": 0, "compiled": 0, "closed_sites": 0, "closed_decls": 0}
-PROVS = ("nvidia", "cloudflare", "opencode", "cohere", "poe")
-PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0, "points": 0} for k in PROVS}
+PROVS = ("nvidia", "cloudflare", "opencode", "cohere", "poe", "requesty", "dashscope")
+PS = {k: {"sites": 0, "compiled": 0, "closed": 0, "requests": 0, "errors": 0, "http429": 0, "neurons": 0, "points": 0, "tokens": 0} for k in PROVS}
 CF_MODEL = "@cf/openai/gpt-oss-120b"; CF_NEURONS = int(os.environ.get("NIM_CF_NEURONS", "1125")); CF_LAST = [0.0]
 # CF BUDGET PER RUN, lrefresh 20261211T1900Z: test run 48845066570 spent 681 neurons on ONE call against 562 a shard, so 16 shards a day
 # would pass the 10,000 free. Now 9000 / 8 runs = 1125 a run goes to ONE shard, run id parity, and a call is made only when the neurons
@@ -50,11 +61,19 @@ CO_API = "https://api.cohere.com/v2/chat"; CO_MODEL = "command-a-reasoning-08-20
 POE_API = "https://api.poe.com/v1/chat/completions"; POE_BAL = "https://api.poe.com/usage/current_balance"
 POE_MODELS = [m for m in os.environ.get("NIM_POE_MODELS", "gemma-4-31b,gemma-4-26b-a4b-el").split(",") if m]
 POE_COST = {m: float(os.environ.get("NIM_POE_EXPECT", "3")) for m in POE_MODELS}; POE_LAST = [None]
+RQ_API = "https://router.requesty.ai/v1/chat/completions"
+RQ_MODELS = [m for m in os.environ.get("NIM_RQ_MODELS", "google/gemma-4-31b-it,nvidia/nemotron-3-ultra-550b-a55b").split(",") if m]
+RQ_CALLS = int(os.environ.get("NIM_RQ_CALLS", "10"))
+DS_API = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
+DS_MODELS = [m.strip() for m in os.environ.get("NIM_DS_MODELS", "").split(",") if m.strip()]  # free quota models only, never a default
+DS_CALLS = int(os.environ.get("NIM_DS_CALLS", "2")); DS_DEAD = set()
+OAI = {"requesty": (RQ_API, "REQUESTY_API_KEY"), "dashscope": (DS_API, "DASHSCOPE_API_KEY")}
 SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
 def live():
     """providers with a key and budget left; a missing key gives one SKIP line per provider"""
     out = []
-    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",)), ("poe", ("POE_API_KEY",))):
+    for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",)), ("poe", ("POE_API_KEY",)),
+                      ("requesty", ("REQUESTY_API_KEY",)), ("dashscope", ("DASHSCOPE_API_KEY",))):
         miss = [e for e in env if not os.environ.get(e)]
         if miss:
             if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
@@ -63,6 +82,12 @@ def live():
         if k == "opencode" and PS[k]["sites"] >= OC_SITES: continue
         if k == "cohere" and PS[k]["requests"] >= CO_CALLS: continue
         if k == "poe" and POE_LAST[0] is not None and POE_LAST[0] < min(POE_COST.values()): continue
+        if k == "requesty" and PS[k]["requests"] >= RQ_CALLS: continue
+        if k == "dashscope":
+            if not [m for m in DS_MODELS if m not in DS_DEAD]:
+                if "dashscope-models" not in SKIPPED: SKIPPED.add("dashscope-models"); summary_line("NIM PROVIDER SKIP dashscope: NIM_DS_MODELS lists no free quota model left")
+                continue
+            if PS[k]["requests"] >= DS_CALLS: continue
         out.append(k)
     return out
 SKIPPED = set()
@@ -85,7 +110,7 @@ def ask(model, effort, prompt):
     """one streamed chat request, read the way free_think.py reads NIM: text deltas, or Mistral content chunk lists. Returns text, error"""
     key = os.environ.get("NVIDIA_API_KEY", "")
     if not key: return "", "no NVIDIA_API_KEY"
-    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 32768, "stream": True}
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": MAX_TOK, "stream": True}
     if effort and effort != "none": body["reasoning_effort"] = effort
     for tries in range(2):
         pace("nvidia"); STATS["requests"] += 1; PS["nvidia"]["requests"] += 1
@@ -198,6 +223,32 @@ def ask_poe(model, prompt):
     txt = (c or "").strip()
     if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}", pick
     return txt, None, pick
+def ask_oai(prov, model, prompt):
+    """one OpenAI shaped request to requesty or dashscope, not streamed; text content only, reasoning_content dropped; a call cap per shard.
+    A dashscope quota or free tier refusal drops that model for the run, so a paid model is never tried in its place."""
+    url, env = OAI[prov]; key = os.environ.get(env, "")
+    if not key: return "", f"no {env}"
+    cap = RQ_CALLS if prov == "requesty" else DS_CALLS
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 8000}
+    for tries in range(2):
+        if PS[prov]["requests"] >= cap: return "", f"{prov} call cap {cap} reached"
+        pace(prov); STATS["requests"] += 1; PS[prov]["requests"] += 1
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "LeanLab nim-sweep"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
+            us = j.get("usage") or {}; PS[prov]["tokens"] += int(us.get("total_tokens") or 0)
+            ch = (j.get("choices") or [{}])[0]; c = (ch.get("message") or {}).get("content")
+            if isinstance(c, list): c = "".join(x.get("text") or "" for x in c if isinstance(x, dict) and x.get("type", "text") == "text")
+            txt = (c or "").strip()
+            if not txt: STATS["empty"] += 1; return "", f"empty answer, finish {ch.get('finish_reason') or 'none'}"
+            return txt, None
+        except urllib.error.HTTPError as e:
+            m = e.read().decode("utf-8", "replace")[:200].replace(key, "KEY")
+            if e.code == 429 and "quota" not in m.lower(): STATS["http429"] += 1; PS[prov]["http429"] += 1; time.sleep(60); continue
+            if prov == "dashscope" and re.search(r"quota|free ?tier|FreeTierOnly|Arrearage|exhaust", m, re.I): DS_DEAD.add(model)
+            STATS["http_other"] += 1; return "", f"HTTP {e.code} {m}"
+        except Exception as e: return "", f"{type(e).__name__} {str(e)[:120]}".replace(key, "KEY")
+    return "", "429 twice"
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 def ask_oc(prompt):
     """one OpenCode Zen free model answer through the opencode CLI in an empty temp dir, 300 s cap, small model set to the same free model"""
@@ -233,6 +284,12 @@ def prompt_for(path, lines, lo, hi, site, kind, prev):
 def extract(txt):
     m = re.findall(r"```(?:lean4?|)\s*\n(.*?)```", txt, re.S)
     t = (m[-1] if m else txt).strip("\n")
+    # PROVER FORMAT, lrefresh 20261214T1800Z: prover models, DeepSeek-Prover on Kaggle, Goedel on Modal, nemotron ultra on Requesty, answer with
+    # imports and the whole theorem; keep only the proof after the first := by of the first theorem, lemma or example line
+    _ls = t.split("\n"); _k = next((j for j, l in enumerate(_ls) if re.match(r"\s*(?:theorem|lemma|example)\b", l)), None)
+    if _k is not None:
+        _rest = "\n".join(_ls[_k:]); _mm = re.search(r":=\s*by\b", _rest)
+        if _mm: t = _rest[_mm.end():].strip("\n") if _rest[_mm.end():].strip() else t
     t = re.sub(r"^\s*by\s*\n", "", t); t = re.sub(r"^\s*by\s+", "", t) if "\n" not in t.strip() else t
     ls = [l.rstrip() for l in t.split("\n") if l.strip()]
     if not ls: return None
@@ -262,14 +319,19 @@ def tactic_closed():
 def try_site(path, lines, ds, base_ok, i, site, tmp, prov="nvidia"):
     """nvidia gets the top rung, then the next rung once; cloudflare, opencode and cohere get one request, then one more with the Lean error"""
     col, kind, d = site; lo, hi = SW.dec_range(ds, d, len(lines)); prev = None
+    _ds = [m for m in DS_MODELS if m not in DS_DEAD]; _o = nim_shard(path, len(_ds)) if _ds else 0
     tries = ([(m, e) for m, e in RUNGS[:2]] if prov == "nvidia" else [(m, "") for m in POE_MODELS[:2]] if prov == "poe"
+             else [(m, "") for m in RQ_MODELS[:2]] if prov == "requesty" else [(m, "") for m in (_ds[_o:] + _ds[:_o])[:2]] if prov == "dashscope"
              else [({"cloudflare": CF_MODEL, "cohere": CO_MODEL}.get(prov, OC_MODEL), "")] * 2)
     PS[prov]["sites"] += 1
     for r, (model, effort) in enumerate(tries):
         if prov == "cloudflare" and not cf_ok(): break
         if prov == "cohere" and PS[prov]["requests"] >= CO_CALLS: break
+        if prov == "requesty" and PS[prov]["requests"] >= RQ_CALLS: break
+        if prov == "dashscope" and (PS[prov]["requests"] >= DS_CALLS or model in DS_DEAD): break
         pr = prompt_for(path, lines, lo, hi, i, kind, prev)
         if prov == "poe": txt, err, model = ask_poe(model, pr)
+        elif prov in OAI: txt, err = ask_oai(prov, model, pr)
         else: txt, err = ask(model, effort, pr) if prov == "nvidia" else ask_cf(pr) if prov == "cloudflare" else ask_co(pr) if prov == "cohere" else ask_oc(pr)
         tag = f"{prov} {model.split('/')[-1]}" + (f" {effort}" if effort else "")
         if err: PS[prov]["errors"] += 1

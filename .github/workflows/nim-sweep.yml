@@ -10,6 +10,8 @@
 # FOURTH PROVIDER, lrefresh 20261211T1150Z: Cohere command-a-reasoning-08-2025, NIM_CO_CALLS 2 requests per shard, at most 32 a day under the trial 1,000 a month.
 # Secrets NVIDIA_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, OPENCODE_API_KEY, COHERE_API_KEY and POE_API_KEY on lean-lab-ci.
 # FIFTH PROVIDER, lrefresh 20261211T1830Z: Poe, kimi-k3.1-pro then deepseek-v4-pro-t then gpt-oss-120b-t, each call only when the point balance covers it.
+# SIXTH AND SEVENTH PROVIDERS, lrefresh 20261214T1800Z: Requesty free models, NIM_RQ_CALLS 10 per shard, at most 160 a day under its 200; DashScope Qwen
+# free quota models listed in repo variable DASHSCOPE_FREE_MODELS only, NIM_DS_CALLS 2 per shard; empty list or secret logs SKIP. Secrets REQUESTY_API_KEY, DASHSCOPE_API_KEY.
 # SCHEDULE BACKSTOP: GitHub fires this repo's crons hours late or not at all, so sweep_import.py on the PC dispatches a run when none started in 3 h. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
 name: nim-sweep
 on:
@@ -113,6 +115,11 @@ jobs:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
           POE_API_KEY: ${{ secrets.POE_API_KEY }}
+          REQUESTY_API_KEY: ${{ secrets.REQUESTY_API_KEY }}
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          NIM_DS_MODELS: ${{ vars.DASHSCOPE_FREE_MODELS }}
+          NIM_RQ_CALLS: '10'
+          NIM_DS_CALLS: '2'
           NIM_POE_EXPECT: '3'
           NIM_CF_NEURONS: '1125'
           NIM_OC_SITES: '10'
