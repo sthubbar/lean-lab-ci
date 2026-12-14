@@ -75,6 +75,19 @@ theorem leaf_ap_mass_lower (L C : ℝ) (hL : 6 ≤ L) (hC : 1 ≤ C)
     (∑ n ∈ (Finset.Icc 1 (Nat.floor (C * (q : ℝ) ^ L))).filter (fun n => n % q = a % q),
         vonMangoldt n)
       ≥ (1 / 100) * (Nat.floor (C * (q : ℝ) ^ L) : ℝ) / (q : ℝ) := by
+  classical
+  set X : ℕ := Nat.floor (C * (q : ℝ) ^ L) with hX
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hpow : (q : ℝ) ^ (6 : ℝ) ≤ (q : ℝ) ^ L :=
+    Real.rpow_le_rpow_of_exponent_le hq1 hL
+  have hpow' : ((q ^ 6 : ℕ) : ℝ) ≤ (q : ℝ) ^ L := by
+    simpa only [Nat.cast_pow, Real.rpow_natCast] using hpow
+  have hrpow0 : 0 ≤ (q : ℝ) ^ L := Real.rpow_nonneg (Nat.cast_nonneg q) L
+  have hscale : ((q ^ 6 : ℕ) : ℝ) ≤ C * (q : ℝ) ^ L := by
+    exact (hpow'.trans (mul_le_mul_of_nonneg_right hC hrpow0))
+  have hscale' : q ^ 6 ≤ X := by
+    rw [hX]
+    exact le_floor hscale
   sorry
 
 /-! ### Leaf 3: the scale at which the two bounds meet -/
