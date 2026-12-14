@@ -1,3 +1,4 @@
+import LeanLab.ExceptionalSet.SPLIT_leaf_coprime_selected
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
 
 /-!
@@ -45,7 +46,7 @@ theorem leaf_coprime_F1253_even (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               ((nu γ n : ℤ) : ℝ) ≤ F γ N →
               r ≠ 1 → Int.gcd (nu γ n) r = 1 →
                 c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re := by
-  sorry
+  exact leaf_coprime_even_index γ h1 h2 a ha
 
 /-- LEAF. Odd frequency half of the parity dichotomy, coprime conductor. On an index of the
 floor window whose floor value `ν_n` is odd, the even adjacent integer is the upper neighbour
@@ -64,7 +65,7 @@ theorem leaf_coprime_F1253_odd (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
               ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →
               r ≠ 1 → Int.gcd (nu γ n + 1) r = 1 →
                 c * F γ N ≤ (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re := by
-  sorry
+  exact leaf_coprime_odd_index γ h1 h2 a ha
 
 /-- LEAF. The divisor envelope of the split statement is nonnegative, so the additive error
 term it contributes can only raise the right hand side. The claim is made for every conductor,

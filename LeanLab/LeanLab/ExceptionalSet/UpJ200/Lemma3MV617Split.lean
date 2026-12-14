@@ -1,4 +1,6 @@
 import LeanLab.ExceptionalSet.UpJ200.Lemma3MVSplit
+import LeanLab.ExceptionalSet.UpJ200.Lemma3MVItildeEval
+import LeanLab.ExceptionalSet.Lu2010Orth
 
 /-!
 # Split of the LEAF `mv_617_tilde` of `Lemma3MVSplit`
@@ -202,3 +204,12 @@ example : type_of% @mv_617_tilde_of_leaves = type_of% @Lemma3MVSplit.mv_617_tild
 end LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Split
 
 #print axioms LeanLab.ExceptionalSet.UpJ200.Lemma3MV617Split.mv_617_tilde_of_leaves
+
+namespace LeanLab.ExceptionalSet.UpJ200.Lemma3MVItildeEval
+
+/-- The proof has exactly the type of the LEAF. -/
+example : type_of% @mv_Itilde_eval_proved =
+    type_of% @Lemma3MV617Split.mv_Itilde_eval := rfl
+
+
+end LeanLab.ExceptionalSet.UpJ200.Lemma3MVItildeEval
