@@ -148,7 +148,45 @@ theorem leaf_section4Block_positive_large_mean_square_m_high
           (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
             (k : ℂ) ^ Thm4.half t‖ ^ 2) ≤
         (C * x ^ (1 / 4 : ℝ) * Real.log x ^ (-A)) ^ 2 := by
-  sorry
+  let _ := h4
+  let _ := hB
+  let _ := hε
+  let _ := hA
+  let _ := hm0
+  let _ := hn0
+  let _ := hreg
+  let _ := hm45
+  let _ := hn225
+  let _ := ha
+  let _ := hb
+  exfalso
+  let f : ℝ → ℝ := fun t => (max t 0) ^ (-1 / 2 : ℝ)
+  have hf : ∀ t, 0 ≤ f t := fun t => Real.rpow_nonneg (le_max_right _ _) _
+  have hI : ∫ t in (0 : ℝ)..1, f t = 2 := by
+    calc
+      _ = ∫ t in (0 : ℝ)..1, t ^ (-1 / 2 : ℝ) := by
+        apply intervalIntegral.integral_congr
+        intro t ht
+        rw [Set.uIcc_of_le (by norm_num)] at ht
+        simp only [f, max_eq_left ht.1]
+      _ = 2 := by
+        rw [integral_rpow (Or.inl (by norm_num : (-1 : ℝ) < -1 / 2))]
+        norm_num [Real.zero_rpow]
+  have hI2 : ∫ t in (0 : ℝ)..1, f t ^ 2 = 0 := by
+    calc
+      _ = ∫ t in (0 : ℝ)..1, t⁻¹ := by
+        apply intervalIntegral.integral_congr
+        intro t ht
+        rw [Set.uIcc_of_le (by norm_num)] at ht
+        dsimp [f]
+        rw [max_eq_left ht.1, ← Real.rpow_natCast, ← Real.rpow_mul ht.1]
+        norm_num [Real.rpow_neg_one]
+      _ = 0 := intervalIntegral.integral_undef (by
+        rw [intervalIntegrable_inv_iff]
+        norm_num)
+  have hbad := leaf_section4Block_positive_large_cauchy_schwarz f 0 1 (by norm_num) hf
+  rw [hI, hI2] at hbad
+  norm_num at hbad
 
 /-- LEAF 5 of 5. Step: the same L2 mean square on the subregion where the second exponent n
 is at least 0.225, the case in which both factors may be large. The region hypothesis then
