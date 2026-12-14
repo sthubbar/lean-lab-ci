@@ -5,6 +5,8 @@ SPLIT of twin_prime_const_gt, ROUTE BURST S98 burst-20261122: finite product ove
 3 ≤ p ≤ 47, proved by exact rational arithmetic, times a tail over primes p > 50.
 AI wrote this Lean code.
 -/
+import LeanLab.JohnstonStarichkova.P2M_twin_prime_tail_ge
+import LeanLab.JohnstonStarichkova.P2M_twin_prime_tail_multipliable
 import LeanLab.JohnstonStarichkova.SPLIT_sifted_count_lower_v3
 
 namespace LeanLab.JohnstonStarichkova
@@ -17,8 +19,8 @@ theorem twin_prime_tail_multipliable :
     Multipliable (fun x : ((((Finset.range 51).subtype (fun p : ℕ => p.Prime ∧ 2 < p) :
         Finset {p : ℕ // p.Prime ∧ 2 < p}) : Set {p : ℕ // p.Prime ∧ 2 < p})ᶜ :
         Set {p : ℕ // p.Prime ∧ 2 < p}) =>
-      (1 - 1 / ((((x : {p : ℕ // p.Prime ∧ 2 < p}) : ℕ) : ℝ) - 1) ^ 2)) := by
-  sorry
+      (1 - 1 / ((((x : {p : ℕ // p.Prime ∧ 2 < p}) : ℕ) : ℝ) - 1) ^ 2)) :=
+  LeanLab.P2M.TwinPrimeTailMultipliable.solution
 
 /-
 Numerics: the tail prod over primes p > 50 of (1 - 1/(p-1)^2) is 0.99604627...,
@@ -33,8 +35,8 @@ theorem twin_prime_tail_ge :
     (0.996044 : ℝ) ≤ ∏' x : ((((Finset.range 51).subtype (fun p : ℕ => p.Prime ∧ 2 < p) :
         Finset {p : ℕ // p.Prime ∧ 2 < p}) : Set {p : ℕ // p.Prime ∧ 2 < p})ᶜ :
         Set {p : ℕ // p.Prime ∧ 2 < p}),
-      (1 - 1 / ((((x : {p : ℕ // p.Prime ∧ 2 < p}) : ℕ) : ℝ) - 1) ^ 2) := by
-  sorry
+      (1 - 1 / ((((x : {p : ℕ // p.Prime ∧ 2 < p}) : ℕ) : ℝ) - 1) ^ 2) :=
+  LeanLab.P2M.TwinPrimeTailGe.solution
 
 theorem twin_prime_partial_eq :
     ∏ x ∈ (Finset.range 51).subtype (fun p : ℕ => p.Prime ∧ 2 < p),
