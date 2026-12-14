@@ -27,6 +27,21 @@ noncomputable section
 namespace LeanLab.Cai2002
 
 open Classical in
+/-- There is no primitive Dirichlet character of modulus `2`. The unit group of `ZMod 2` is
+trivial, so its only character is the principal character, whose conductor is `1`. -/
+theorem wu25_no_primitive_mod_two :
+    ((univ : Finset (DirichletCharacter ℂ 2)).filter (fun χ => χ.IsPrimitive)).card = 0 := by
+  apply Finset.card_eq_zero.mpr
+  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  intro χ hχ
+  have hχeq : χ = 1 := by
+    ext y
+    have hy : y = 1 := Subsingleton.elim _ _
+    rw [hy]
+    simp
+  subst χ
+  simp [DirichletCharacter.IsPrimitive]
+
 /-- LEAF: Wu 1993 page 113, Lemma 2.5, in the form used at page 118: for every r, epsilon, A, a
 single choice of h at most y and z in (X/2, X] for each conductor f from 2 to log X ^ r and each
 primitive chi mod f gives a total of |psi(z + h, chi) - psi(z, chi)| at most K y / log X ^ A,
