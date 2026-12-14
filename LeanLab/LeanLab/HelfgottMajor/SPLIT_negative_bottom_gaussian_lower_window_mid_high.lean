@@ -46,6 +46,83 @@ theorem negative_bottom_gaussian_lower_window_mid_high_value (δ : ℝ) :
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
   sorry
 
+/-- Ordinate differentiation on the critical line. The derivative is multiplied by i. -/
+theorem negative_bottom_gaussian_mid_high_hasDerivAt (δ t : ℝ) :
+    HasDerivAt (fun u : ℝ => gaussianMellin δ ((1 / 2 : ℂ) + (u : ℝ) * Complex.I))
+      (deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) * Complex.I) t := by
+  have hz : HasDerivAt (fun u : ℝ => (1 / 2 : ℂ) + (u : ℂ) * Complex.I)
+      Complex.I t := by
+    simpa using
+      ((hasDerivAt_id t).ofReal_comp.mul_const Complex.I).const_add (1 / 2 : ℂ)
+  exact (gaussian_mellin_analyticAt δ _ (by norm_num) (by norm_num)).differentiableAt.hasDerivAt.comp t hz
+
+/-- The squared norm has a derivative even at zeros of the Mellin transform. -/
+theorem negative_bottom_gaussian_mid_high_norm_sq_hasDerivAt (δ t : ℝ) :
+    HasDerivAt (fun u : ℝ => ‖gaussianMellin δ ((1 / 2 : ℂ) + (u : ℝ) * Complex.I)‖ ^ 2)
+      (2 * inner ℝ (gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I))
+        (deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) * Complex.I)) t := by
+  exact (negative_bottom_gaussian_mid_high_hasDerivAt δ t).norm_sq
+
+/-- CONDITIONAL on the radial derivative bound. Smoothing the norm avoids a nonvanishing
+assumption and removes the tangential part of the complex derivative from the required estimate. -/
+theorem negative_bottom_gaussian_mid_high_lipschitz_of_radial_bound
+    (F D : ℝ → ℂ) (C : ℝ) (hC : 0 ≤ C) (hder : ∀ t, HasDerivAt F (D t) t)
+    (hbound : ∀ t ∈ Set.Icc (-(67 / 48) : ℝ) (-(11 / 8)),
+      |inner ℝ (F t) (D t)| ≤ C * ‖F t‖)
+    {t₁ t₂ : ℝ}
+    (h₁lo : -(67 / 48) ≤ t₁) (h₁hi : t₁ ≤ -(11 / 8))
+    (h₂lo : -(67 / 48) ≤ t₂) (h₂hi : t₂ ≤ -(11 / 8)) :
+    |‖F t₁‖ - ‖F t₂‖| ≤ C * |t₁ - t₂| := by
+  have hsq (t : ℝ) : HasDerivAt (fun u => ‖F u‖ ^ 2)
+      (2 * inner ℝ (F t) (D t)) t :=
+    (hder t).norm_sq
+  have hsm (ε : ℝ) (hε : 0 < ε) :
+      |‖F t₁‖ - ‖F t₂‖| ≤ C * |t₁ - t₂| + 2 * ε := by
+    let g : ℝ → ℝ := fun t => Real.sqrt (‖F t‖ ^ 2 + ε ^ 2)
+    have hgpos (t : ℝ) : 0 < g t := by dsimp [g]; positivity
+    have hgsq (t : ℝ) : g t ^ 2 = ‖F t‖ ^ 2 + ε ^ 2 := by
+      dsimp [g]
+      exact Real.sq_sqrt (by positivity)
+    have hfg (t : ℝ) : ‖F t‖ ≤ g t := by
+      nlinarith [norm_nonneg (F t), (hgpos t).le, hgsq t, sq_nonneg ε]
+    have hgder (t : ℝ) : HasDerivAt g
+        ((2 * inner ℝ (F t) (D t)) / (2 * g t)) t :=
+      ((hsq t).add_const (ε ^ 2)).sqrt (by positivity)
+    have hg_bound (t : ℝ) (ht : t ∈ Set.Icc (-(67 / 48) : ℝ) (-(11 / 8))) :
+        ‖(2 * inner ℝ (F t) (D t)) / (2 * g t)‖ ≤ C := by
+      rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
+        abs_of_pos (mul_pos (by norm_num) (hgpos t)), div_le_iff₀
+          (mul_pos (by norm_num) (hgpos t))]
+      have hb : |inner ℝ (F t) (D t)| ≤ C * ‖F t‖ := hbound t ht
+      have hc := mul_le_mul_of_nonneg_left (hfg t) hC
+      nlinarith
+    have hl := (convex_Icc (-(67 / 48) : ℝ) (-(11 / 8))).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun t _ => (hgder t).hasDerivWithinAt) hg_bound
+      (x := t₂) (y := t₁) ⟨h₂lo, h₂hi⟩ ⟨h₁lo, h₁hi⟩
+    rw [Real.norm_eq_abs, Real.norm_eq_abs] at hl
+    have herr (t : ℝ) : |‖F t‖ - g t| ≤ ε := by
+      rw [abs_of_nonpos (sub_nonpos.mpr (hfg t))]
+      nlinarith [hgsq t, hgpos t, norm_nonneg (F t)]
+    have heq : ‖F t₁‖ - ‖F t₂‖ =
+        (‖F t₁‖ - g t₁) + (g t₁ - g t₂) + (g t₂ - ‖F t₂‖) := by ring
+    rw [heq]
+    have htri := abs_add_le ((‖F t₁‖ - g t₁) + (g t₁ - g t₂)) (g t₂ - ‖F t₂‖)
+    have htri' := abs_add_le (‖F t₁‖ - g t₁) (g t₁ - g t₂)
+    have he₂ : |g t₂ - ‖F t₂‖| ≤ ε := by rw [abs_sub_comm]; exact herr t₂
+    linarith [herr t₁]
+  apply le_of_forall_pos_le_add
+  intro ε hε
+  have hh := hsm (ε / 2) (by positivity)
+  linarith
+
+example :
+    |‖(1 : ℂ)‖ - ‖(1 : ℂ)‖| ≤
+      (0 : ℝ) * |(-(67 / 48) : ℝ) - -(11 / 8)| := by
+  exact negative_bottom_gaussian_mid_high_lipschitz_of_radial_bound
+    (fun _ => 1) (fun _ => 0) 0 (by norm_num)
+    (fun t => hasDerivAt_const t 1) (by intro t ht; simp)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
 /-- LEAF: ordinate regularity of the norm of F_delta on the window, P0014 page 43, proof of display
 4.43, the variation of F_delta between nearby ordinates of the critical line. HARD: a bound for the
 derivative in the ordinate of the norm of the Mellin integral, through the logarithmic derivative,
@@ -59,9 +136,27 @@ theorem negative_bottom_gaussian_lower_window_mid_high_lipschitz (δ : ℝ) {t�
     |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤
       24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  have h_main : |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ - ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤ 24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
+  by_cases heq : t₁ = t₂
+  · subst t₂
+    simp
+  have hradial :
+      ∀ t ∈ Set.Icc (-(67 / 48) : ℝ) (-(11 / 8)),
+        |inner ℝ (gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I))
+            (deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) * Complex.I)| ≤
+          (24 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖) *
+            ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ := by
+    intro t ht
+    by_cases hzero : gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) = 0
+    · rw [hzero]
+      simp
     sorry
-  exact h_main
+  have h := negative_bottom_gaussian_mid_high_lipschitz_of_radial_bound
+    (fun t => gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I))
+    (fun t => deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) * Complex.I)
+    (24 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖) (by positivity)
+    (negative_bottom_gaussian_mid_high_hasDerivAt δ) hradial h₁lo h₁hi h₂lo h₂hi
+  convert h using 1
+  ring
 
 /-- The statement of `negative_bottom_gaussian_lower_window_mid_high`, assembled from the midpoint
 value comparison and the Lipschitz bound of the norm: the ordinate is within one ninety sixth of the
@@ -84,5 +179,8 @@ theorem negative_bottom_gaussian_lower_window_mid_high_split (δ : ℝ) {t : ℝ
     gcongr
   linarith
 
-end LeanLab.HelfgottMajor.Decomp431a
+#print axioms negative_bottom_gaussian_mid_high_hasDerivAt
+#print axioms negative_bottom_gaussian_mid_high_norm_sq_hasDerivAt
+#print axioms negative_bottom_gaussian_mid_high_lipschitz_of_radial_bound
 
+end LeanLab.HelfgottMajor.Decomp431a
