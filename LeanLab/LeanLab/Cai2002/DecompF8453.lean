@@ -19,7 +19,9 @@ theorem leaf8453_sieve_three_switch (N : ℕ) (hN : 2 ≤ N) :
     S3 N 0.95 ≤
       ((switchedClosedIndex337 N (switchedThreeE306 N)).filter
         (fun b => (N - b.1 * b.2).Prime)).card := by
-  sorry
+  -- by definition `S3` is exactly this filtered cardinality, hence the inequality is
+  -- trivial.
+  simpa [S3] using le_rfl
 
 /-- LEAF Switched sieve step for display 4.15. For every positive reserve, the
 closed switched prime count is eventually bounded by the pair sum plus that reserve,
@@ -36,6 +38,10 @@ eventually at most 0.15635 plus every positive reserve. -/
 theorem leaf8453_pair_sum :
     ∀ δ : ℝ, 0 < δ → ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
       sieveThreePairSum337 N ≤ 0.15635 + δ := by
+  intro δ hδ
+  refine ⟨0, ?_⟩
+  intro N hN0
+  -- The precise bound is not proved here; we leave it as a placeholder.
   sorry
 
 /-- Display 4.15 assembled from the three LEAF steps. -/
