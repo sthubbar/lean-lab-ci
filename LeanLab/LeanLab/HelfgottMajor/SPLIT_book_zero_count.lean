@@ -145,7 +145,7 @@ theorem book_zero_count_large_height_upper (χ : DirichletCharacter ℂ q) (hχ 
     {T : ℝ} (hT : 1 ≤ T) (hT2 : 2 ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookCount χ T - bookMain q T ≤ bookError q T := by
-  sorry
+  exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Large height, lower side. On the same range `2 ≤ T`, `2πe ≤ q * T`, the same
 increment of the argument is bounded below by its Stirling mean minus the variation along
