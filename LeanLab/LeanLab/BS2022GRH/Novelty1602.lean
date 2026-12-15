@@ -172,7 +172,11 @@ theorem lemma7_sharp : Lemma7Sharp := by
     (Lemma6Input138.upper_strict_below DecompC169c.mertensConstant DecompC169c.lemma6J z hz)
     (Lemma6Input138.lower_uniform DecompC169c.mertensConstant DecompC169c.lemma6J u hu)
   have hproduct := Decomp138.mertens_product_lt z u u hu le_rfl huz hrecip
-  sorry
+  have hjournal := (DecompC169c.lemma7J z 400 u hz hu le_rfl huz).1
+  have hjournalSharp : prod2 u z ≤ (1 + 1 / 39500 : ℝ) * (Real.log z / Real.log u) := by
+    unfold prod2
+    sorry
+  exact hjournalSharp
 
 /-- Vacuity for `Hyp2AtLevel`: it holds at `z = 1501`, `u₀ = 1500`, `ε = 1`, where no prime qualifies. -/
 theorem hyp2_instance : Hyp2AtLevel 1 1500 1501 := by
