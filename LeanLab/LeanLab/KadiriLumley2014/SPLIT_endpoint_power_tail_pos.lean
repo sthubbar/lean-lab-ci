@@ -9,7 +9,7 @@ the finite cutoff positiveZerosBelow of ZeroFinite399.lean. Left is the window f
 2.47 uniformly in V, the new LEAF endpoint_power_window_S1k.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.KadiriLumley2014.SPLIT_endpoint_power_tail_low
+import LeanLab.KadiriLumley2014.PROVE_endpoint_power_window_low4364
 import LeanLab.KadiriLumley2014.CountParts399
 
 namespace LeanLab.KadiriLumley2014.Task92
@@ -27,7 +27,7 @@ theorem endpoint_power_window_S1k {r : PrintedRow} (hr : r ∈ tableTwo)
     {V : ℝ} (hV : H ≤ V) :
     positiveZeroSum (fun z => if H ≤ z.im ∧ z.im < V then 1 / z.im ^ (r.m + 1) else 0) ≤
       1 / H ^ r.m := by
-  sorry
+  exact endpoint_power_window_low4364_S1k hr hlow hH hV
 
 /-- Assembly: the exact statement of endpoint_power_tail_pos_S1k from the window leaf, by the
 finite cutoff positiveZerosBelow at a height above every zero of the given finite set. -/
