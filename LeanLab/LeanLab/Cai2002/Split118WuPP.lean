@@ -1024,6 +1024,125 @@ private lemma card_sq_modEq_two_pow_le_four {e c : ℕ} (hc : ¬ 2 ∣ c) :
         _ ≤ _ + _ := Finset.card_union_le _ _
         _ ≤ 2 + 2 := by omega
 
+/-- The number of square roots of a residue modulo a prime power, per prime: at most `2` at an odd
+prime and at most `4` at `2`. -/
+private lemma card_sq_modEq_prime_pow_le {p e c : ℕ} (hp : p.Prime) (hc : ¬ p ∣ c) :
+    ({x ∈ Finset.range (p ^ e) | x ^ 2 ≡ c [MOD p ^ e]}).card
+      ≤ if p = 2 then 4 else 2 := by
+  by_cases hp2 : p = 2
+  · rw [if_pos hp2]
+    subst hp2
+    exact card_sq_modEq_two_pow_le_four hc
+  · rw [if_neg hp2]
+    rcases Nat.eq_zero_or_pos e with he | he
+    · subst he
+      have h1 : Finset.range (p ^ 0) = {0} := by simp
+      rw [h1]
+      have h2 : ({x ∈ ({0} : Finset ℕ) | x ^ 2 ≡ c [MOD p ^ 0]}).card ≤ 1 := by
+        refine Finset.card_le_one.mpr ?_
+        intro a ha b hb
+        simp only [Finset.mem_filter, Finset.mem_singleton] at ha hb
+        rw [ha.1, hb.1]
+      omega
+    · exact card_sq_modEq_prime_pow_le_two hp hp2 he hc
+
+/-- `∏_{p ∈ s} (if p = 2 then 4 else 2) ≤ 2 * 2 ^ #s`: at most one prime factor is `2`. -/
+private lemma prod_two_indicator_le (s : Finset ℕ) :
+    ∏ p ∈ s, (if p = 2 then 4 else 2) ≤ 2 * 2 ^ s.card := by
+  classical
+  have hstep : ∀ p ∈ s, (if p = 2 then 4 else 2) = 2 * (if p = 2 then 2 else 1) := by
+    intro p _
+    split_ifs <;> norm_num
+  have h1 : ∏ p ∈ s, (if p = 2 then (2:ℕ) else 1) ≤ 2 := by
+    by_cases h2 : 2 ∈ s
+    · rw [← Finset.mul_prod_erase s (fun p => (if p = 2 then (2:ℕ) else 1)) h2]
+      rw [if_pos rfl]
+      have h3 : ∏ p ∈ s.erase 2, (if p = 2 then (2:ℕ) else 1) = 1 := by
+        refine Finset.prod_eq_one (fun p hp => ?_)
+        rw [Finset.mem_erase] at hp
+        rw [if_neg hp.1]
+      rw [h3, mul_one]
+    · rw [Finset.prod_eq_one (fun p hp => ?_)]
+      · norm_num
+      · rw [if_neg (by intro h; exact h2 (h ▸ hp))]
+  calc ∏ p ∈ s, (if p = 2 then 4 else 2)
+      = ∏ p ∈ s, (2 * (if p = 2 then 2 else 1)) := Finset.prod_congr rfl hstep
+    _ = 2 ^ s.card * ∏ p ∈ s, (if p = 2 then 2 else 1) := by
+        rw [Finset.prod_mul_distrib, Finset.prod_const]
+    _ ≤ 2 ^ s.card * 2 := Nat.mul_le_mul_left _ h1
+    _ = 2 * 2 ^ s.card := by ring
+
+/-! ## Assembling the count over the prime factors of `q`
+
+The count is multiplicative over the prime powers of `q`, and `q` is their product. -/
+
+/-- `q` is the product of its prime power factors. -/
+private lemma eq_prod_primeFactors_pow_factorization {q : ℕ} (hq0 : q ≠ 0) :
+    q = ∏ p ∈ q.primeFactors, p ^ (q.factorization p) := by
+  have hdef : q.factorization.prod (fun x1 x2 => x1 ^ x2)
+      = ∏ p ∈ q.primeFactors, p ^ q.factorization p := by
+    simp only [Finsupp.prod, Nat.support_factorization]
+  have hf : ∀ p ∈ q.factorization.support, Nat.Prime p := by
+    intro p hp
+    rw [Nat.support_factorization] at hp
+    exact (Nat.mem_primeFactors.mp hp).1
+  have h := Nat.factorization_prod_pow_eq_self hf
+  have hP : q.factorization.prod (fun x1 x2 => x1 ^ x2) ≠ 0 := by
+    rw [hdef]
+    exact (Finset.prod_pos (fun p hp => pow_pos (Nat.pos_of_mem_primeFactors hp) _)).ne'
+  exact (Nat.factorization_inj hP hq0 h).symm.trans hdef
+
+/-- The solutions of `x ^ 2 ≡ c [MOD q]` with `c` coprime to `q` number at most `2 * 2 ^ #q`,
+`#q` being the number of distinct prime factors of `q`: the count is multiplicative over the prime
+powers of `q`, at most `4` at the prime `2` and at most `2` at every odd prime. -/
+private lemma card_sq_modEq_le_two_mul_two_pow {q c : ℕ} (hq : 1 ≤ q) (hc : Nat.Coprime c q) :
+    ({x ∈ Finset.range q | x ^ 2 ≡ c [MOD q]}).card ≤ 2 * 2 ^ q.primeFactors.card := by
+  classical
+  rcases Nat.eq_or_lt_of_le hq with h1 | hq2
+  · subst h1
+    have h2 : Finset.range 1 = ({0} : Finset ℕ) := by simp
+    rw [h2]
+    have h3 : ({x ∈ ({0} : Finset ℕ) | x ^ 2 ≡ c [MOD 1]}).card ≤ 1 := by
+      refine Finset.card_le_one.mpr ?_
+      intro a ha b hb
+      simp only [Finset.mem_filter, Finset.mem_singleton] at ha hb
+      rw [ha.1, hb.1]
+    have h4 : (1 : ℕ).primeFactors = ∅ := by simp
+    rw [h4]
+    have h5 : 2 ^ (∅ : Finset ℕ).card = 1 := by simp
+    rw [h5]
+    omega
+  · have hq0 : q ≠ 0 := by omega
+    have hfac : q = ∏ p ∈ q.primeFactors, p ^ (q.factorization p) :=
+      eq_prod_primeFactors_pow_factorization hq0
+    have hpos : ∀ p ∈ q.primeFactors, 0 < p ^ (q.factorization p) := fun p hp =>
+      pow_pos (Nat.pos_of_mem_primeFactors hp) _
+    have hcop : ∀ p ∈ q.primeFactors, ∀ r ∈ q.primeFactors, p ≠ r →
+        Nat.Coprime (p ^ (q.factorization p)) (r ^ (q.factorization r)) := by
+      intro p hp r hr hpr
+      have hp' : p.Prime := (Nat.mem_primeFactors.mp hp).1
+      have hr' : r.Prime := (Nat.mem_primeFactors.mp hr).1
+      have hnd : ¬ p ∣ r := fun h => hpr ((Nat.dvd_prime hr').mp h |>.resolve_left hp'.ne_one)
+      exact Nat.Coprime.pow _ _ (hp'.coprime_iff_not_dvd.mpr hnd)
+    have hkey := card_sq_modEq_prod_le q.primeFactors
+      (fun p => p ^ (q.factorization p)) hpos hcop c
+    rw [← hfac] at hkey
+    refine hkey.trans ?_
+    have hstep : ∏ p ∈ q.primeFactors, ({x ∈ Finset.range (p ^ (q.factorization p)) |
+        x ^ 2 ≡ c [MOD p ^ (q.factorization p)]}).card
+        ≤ ∏ p ∈ q.primeFactors, (if p = 2 then 4 else 2) := by
+      apply Finset.prod_le_prod
+      intro p hp
+      have hp' : p.Prime := (Nat.mem_primeFactors.mp hp).1
+      have hpq : p ∣ q := (Nat.mem_primeFactors.mp hp).2.1
+      have hpc : ¬ p ∣ c := by
+        intro hd
+        have hgcd : p ∣ Nat.gcd c q := Nat.dvd_gcd hd hpq
+        have h1 : p ∣ 1 := by rw [← hc.gcd_eq_one]; exact hgcd
+        exact hp'.ne_one (Nat.dvd_one.mp h1)
+      exact card_sq_modEq_prime_pow_le hp' hpc
+    exact hstep.trans (prod_two_indicator_le q.primeFactors)
+
 /-! ## The two harmonic sums over the moduli
 
 `∑_{q ≤ Q} d(q) ≤ Q (1 + log Q)` and `∑_{q ≤ Q} d(q) / q ≤ (1 + log Q) ^ 2`, by counting the
