@@ -1,0 +1,187 @@
+{
+ "run_id": "49544326991",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "3015c297b0781b9096107e257aa942dac664dcfe",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF776.lean",
+   "declaration": "finite_goldbach_25e12_to_3e13",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 29,
+   "old": "  sorry",
+   "new": "  obtain \u27e8p, q, hp, hq, hpq\u27e9 := cray_ranges N he (Or.inr (Or.inl \u27e8by omega, by omega\u27e9))\n  have hpN : p \u2264 N := by omega\n  have hNp : N - p = q := by omega\n  exact \u27e8p, hp, hpN, by rwa [hNp]\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp353c.lean",
+   "result": "0 sites closed",
+   "seconds": 460
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp290b.lean",
+   "result": "0 sites closed",
+   "seconds": 687
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_border_norm_logDeriv_le.lean",
+   "result": "SKIP imports failed: error: build cycle detected: error: LeanLab/HelfgottMajor/SPLIT_border_principal_logDeriv_le_near_one.lean: bad import 'LeanLab.HelfgottMajor.SPLIT_border_principal_logDeriv_le_of_one_le_re'"
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp553b.lean",
+   "result": "0 sites closed",
+   "seconds": 209
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/DecompF2085.lean",
+   "result": "0 sites closed",
+   "seconds": 976
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF776.lean",
+   "result": "1 sites closed",
+   "seconds": 1478
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_lower_contour_estimate.lean",
+   "result": "0 sites closed",
+   "seconds": 415
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_upper_short_majorant_exists.lean",
+   "result": "0 sites closed",
+   "seconds": 1099
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118SieveTwoRemainder.lean",
+   "result": "0 sites closed",
+   "seconds": 73
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Burst8Lemma4.lean",
+   "result": "0 sites closed",
+   "seconds": 1346
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_base.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_low_zero_L_deriv_circle_cauchy.lean",
+   "result": "0 sites closed",
+   "seconds": 151
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 6,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 12,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 2,
+  "seconds": 7173
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1453.9872589111328,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 15668
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
