@@ -129,7 +129,48 @@ theorem zero_mode_large_frequency508_F1255 {Θ : ℝ} (hΘ1 : 1 / 2 ≤ Θ) {X :
         ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
           (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
       8 * (X : ℝ) ^ Θ / ‖ρ‖ * Real.sqrt (|β| * (X : ℝ)) := by
-  sorry
+  have hρne : ρ ≠ 0 := by
+    intro h
+    rw [h] at hρ0
+    simp at hρ0
+  have hd : 0 < ‖ρ‖ := norm_pos_iff.mpr hρne
+  have hXr : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
+  have hXσ0 : 0 ≤ (X : ℝ) ^ ρ.re := Real.rpow_nonneg (by linarith) _
+  have hXσΘ : (X : ℝ) ^ ρ.re ≤ (X : ℝ) ^ Θ :=
+    Real.rpow_le_rpow_of_exponent_le hXr hρΘ
+  rw [zero_mode_abel_form_F1255 hρne X β]
+  have hsum : ‖∑ n ∈ Finset.range X, (n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖
+      ≤ (X : ℝ) * (X : ℝ) ^ ρ.re := by
+    refine (norm_sum_le _ _).trans ?_
+    have hterm : ∀ n ∈ Finset.range X,
+        ‖(n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖ ≤ (X : ℝ) ^ ρ.re := by
+      intro n hn
+      rw [norm_mul, norm_ee150, mul_one, norm_natCast_cpow_F1255 hρ0]
+      exact Real.rpow_le_rpow (Nat.cast_nonneg n)
+        (by exact_mod_cast (Finset.mem_range.mp hn).le) hρ0.le
+    refine (Finset.sum_le_sum hterm).trans ?_
+    simp
+  have hnumer : ‖(X : ℂ) ^ ρ * ee ((X : ℝ) * β) -
+        (ee β - 1) * ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖
+      ≤ (1 + 2 * Real.pi * (|β| * (X : ℝ))) * (X : ℝ) ^ Θ := by
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_ee150, mul_one, norm_natCast_cpow_F1255 hρ0, norm_mul]
+    calc ‖(X : ℂ) ^ ρ * ee ((X : ℝ) * β)‖ +
+          ‖(ee β - 1) * ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ * ee ((n : ℝ) * β)‖
+        ≤ (X : ℝ) ^ ρ.re + (2 * Real.pi * |β|) *
+            ((X : ℝ) * (X : ℝ) ^ ρ.re) := by
+          exact add_le_add (le_refl _) (mul_le_mul (norm_ee_sub_one_le502 β) hsum
+            (norm_nonneg _) (by positivity))
+        _ = (1 + 2 * Real.pi * (|β| * (X : ℝ))) * (X : ℝ) ^ ρ.re := by ring
+        _ ≤ (1 + 2 * Real.pi * (|β| * (X : ℝ))) * (X : ℝ) ^ Θ := by
+          exact mul_le_mul_of_nonneg_left hXσΘ hXσ0
+  rw [norm_div]
+  refine (div_le_div_of_nonneg_right hnumer hd.le).trans ?_
+  apply div_le_div_of_nonneg_right _ hd.le
+  calc (1 + 2 * Real.pi * (|β| * (X : ℝ))) * (X : ℝ) ^ Θ
+      ≤ 8 * (X : ℝ) ^ Θ * Real.sqrt (|β| * (X : ℝ)) := by
+        nlinarith [hβ, Real.sqrt_nonneg (|β| * (X : ℝ)),
+          Real.sq_sqrt (mul_nonneg (abs_nonneg β) (Nat.cast_nonneg X))]
 
 /-- LEAF: the zero list counted with multiplicity and reciprocal weight. For every `ε > 0`
 the sum of `mult χ ρ / ‖ρ‖` over the zeros of `L (χ, ·)` in the open critical strip up to
