@@ -143,7 +143,10 @@ def Prop52 : Prop :=
           (if r = r₀ ∧ HEq χ χ₀ then (n : ℂ) ^ ((β : ℂ) - 1) else 0))) ≤
         C * (1 - β) * Real.log N * Real.exp (-c * Real.log N / Real.log R))
 
-/-- CITED, Gallagher 1970. -/
+/-- RETIRED, FALSE. Not a prove unit: `Prop52` allows `R` up to `N` and is refuted by
+`not_prop52_dq4` in DQ4Decisions.lean. The correct statement is `Prop52Corrected` in
+Prop52Corrected1707.lean, with `R ≤ N ^ b` as in Gallagher 1970, Theorem 7, display (29).
+Kept only so that old consumers still compile; anything that uses it rests on a false stub. -/
 theorem prop52 : Prop52 := by sorry
 
 /-- Lemma 5.3, Gallagher, p. 19, AS PRINTED: the factor is `η`, the window `(x − η^{-1}, x]`.
