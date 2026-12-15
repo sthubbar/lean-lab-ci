@@ -51,7 +51,8 @@ theorem cray_high_blocks_k_500_1000 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk hk'
+  exact cray_high_blocks_k_lt_2500 k (by omega)
 
 /-- LEAF. Third sub-window: every block with 1000 ≤ k < 1500 carries a finite
 prime list qs and a successful Boolean offset check on every j < (10 ^ 9) / 2 + 1.

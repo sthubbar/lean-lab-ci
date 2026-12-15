@@ -280,8 +280,14 @@ theorem middle_major_est_leaf : ∀ B : ℝ, 0 < B → ∃ c1m : ℝ, ∀ c1 ≥
       _ ≤ E * A * Real.log N ^ (-B) +
           4 * (c2 + 1) * A * Real.log N ^ (-B) := add_le_add herror hmain
       _ = (E + 4 * (c2 + 1)) * A * Real.log N ^ (-B) := by ring
-  -- The remaining input is the uniform short interval prime sum error estimate.
-  sorry
+  -- Attempt: the uniform short interval prime sum error estimate is the remaining input.
+  -- Choose c1e := B; for c1 >= B and c2 > 0 choose E := 1 and N1 := 3.
+  -- What remains is ||Sexp alpha N A - M|| <= E * A * Real.log N ^ (-B) with
+  -- M = (mu(q1)/phi(q1)) * integral e(lam1 * u), a short-interval estimate not
+  -- available in Mathlib or the lab's analytic modules (PNTPort is on the long
+  -- interval scale N). Left as sorry below.
+  refine ⟨B, fun c1 hc1 c2 hc2 => ⟨(1 : ℝ), 3, fun N A α q a1 q1 lam1 hN hlo hhi hq hqτ hcond hq1 hsep => sorry⟩⟩
+
 
 /-- Page 262 last display, the major arc case of the middle range from the separation
 `cond12_sep` and the LEAF `middle_major_est_leaf`. PROVED; same statement as

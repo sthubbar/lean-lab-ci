@@ -17,6 +17,13 @@ open Complex Metric Real
 
 variable {q : ℕ} [NeZero q]
 
+/-- The grid endpoint with index sixteen lies in the left half-plane. -/
+theorem thirteen_grid_left_endpoint_F7046 :
+    circleMap ⟨1 / 2, 88396 / 100000⟩ (101 / 100) (π * (16 : ℤ) / 16) =
+      (⟨-51 / 100, 88396 / 100000⟩ : ℂ) := by
+  norm_num [circleMap, Complex.exp_mul_I]
+  apply Complex.ext <;> norm_num
+
 /-- LEAF: Real-part grid estimate.  At every one of the thirty-three grid points
 `c + (101/100) e^{i pi k / 16}` on the circle around `c = 1/2 + 0.88396 i`, the real part
 of the Dirichlet L-value has absolute value at most `49 / 20`.  Strictly easier than the
@@ -28,6 +35,7 @@ theorem thirteen_L_grid_re_le_F7046 (χ : DirichletCharacter ℂ q) (hχ : χ.Is
     (hd : ‖ρ₀ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) (k : ℤ) (hk : |k| ≤ 16) :
     |(DirichletCharacter.LFunction χ
       (circleMap ⟨1 / 2, 88396 / 100000⟩ (101 / 100) (π * k / 16))).re| ≤ 49 / 20 := by
+  apply (Complex.abs_re_le_norm _).trans
   sorry
 
 /-- LEAF: Imaginary-part grid estimate.  At every one of the thirty-three grid points
@@ -42,6 +50,7 @@ theorem thirteen_L_grid_im_le_F7046 (χ : DirichletCharacter ℂ q) (hχ : χ.Is
     (hd : ‖ρ₀ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) (k : ℤ) (hk : |k| ≤ 16) :
     |(DirichletCharacter.LFunction χ
       (circleMap ⟨1 / 2, 88396 / 100000⟩ (101 / 100) (π * k / 16))).im| ≤ 49 / 20 := by
+  apply (Complex.abs_im_le_norm _).trans
   sorry
 
 /-- The conductor thirteen grid bound, assembled from its real and imaginary parts:
@@ -67,3 +76,8 @@ theorem thirteen_L_grid_le_F7046 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
   exact ⟨by norm_num, by linarith⟩
 
 end LeanLab.HelfgottMajor.B1129S3_LnormCircle
+
+#print axioms LeanLab.HelfgottMajor.B1129S3_LnormCircle.thirteen_grid_left_endpoint_F7046
+#print axioms LeanLab.HelfgottMajor.B1129S3_LnormCircle.thirteen_L_grid_re_le_F7046
+#print axioms LeanLab.HelfgottMajor.B1129S3_LnormCircle.thirteen_L_grid_im_le_F7046
+#print axioms LeanLab.HelfgottMajor.B1129S3_LnormCircle.thirteen_L_grid_le_F7046

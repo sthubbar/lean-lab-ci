@@ -375,6 +375,109 @@ functions on a finite dimensional real vector space. -/
 private theorem measurableSet_region42 : MeasurableSet Region42 := by
   measurability
 
+/-- The six prime count vanishes below `2 ^ 6 = 64`: each of the six coordinates is a prime, so
+the product `k` is at least `2 ^ 6`. Any sum over `k` can therefore drop the small `k` without
+changing the count. -/
+private theorem t131_sixPrime_count_eq_zero_of_lt (D : (Fin 5 → ℝ) → Prop) (x : ℝ) (k : ℕ)
+    (hk : k < 64) : (sixPrime D) x k = 0 := by
+  have h : (sixPrime D) x k =
+      ∑ n ∈ (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5),
+      (1 : ℝ) := rfl
+  rw [h]
+  apply Finset.sum_eq_zero
+  intro n hn
+  exfalso
+  obtain ⟨-, hprod, -, hprime, -⟩ := Finset.mem_filter.mp hn
+  have hge : ∀ i : Fin 6, 2 ≤ n i := fun i => (hprime i).two_le
+  have h64 : (64 : ℕ) ≤ ∏ i : Fin 6, n i := by
+    have h1 : (∏ _i : Fin 6, (2 : ℕ)) ≤ ∏ i : Fin 6, n i :=
+      Finset.prod_le_prod (fun i _ => hge i)
+    simpa using h1
+  rw [hprod] at h64
+  omega
+
+/-- The six prime count is nonnegative: it is a sum of ones. Needed by any lower bound on the
+count, and by monotonicity in the region. -/
+private theorem t131_sixPrime_count_nonneg (D : (Fin 5 → ℝ) → Prop) (x : ℝ) (k : ℕ) :
+    0 ≤ (sixPrime D) x k := by
+  have h : (sixPrime D) x k =
+      ∑ n ∈ (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5),
+      (1 : ℝ) := rfl
+  rw [h]
+  positivity
+
+/-- The six prime count is monotone in the region: a larger region counts more tuples. This is
+the sandwiching tool a density proof uses, since the count is what carries the density. -/
+private theorem t131_sixPrime_count_mono {D D' : (Fin 5 → ℝ) → Prop}
+    (hDD : ∀ α, D α → D' α) (x : ℝ) (k : ℕ) :
+    (sixPrime D) x k ≤ (sixPrime D') x k := by
+  have hD : (sixPrime D) x k =
+      ∑ n ∈ (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5),
+      (1 : ℝ) := rfl
+  have hD' : (sixPrime D') x k =
+      ∑ n ∈ (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D' (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5),
+      (1 : ℝ) := rfl
+  rw [hD, hD']
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro n hn
+    simp only [Finset.mem_filter, Fintype.mem_piFinset] at hn ⊢
+    exact ⟨hn.1, hn.2.1, hDD _ hn.2.2.1, hn.2.2.2⟩
+  · intro n _ _
+    positivity
+
+/-- The six prime count is at most the sixth power of the divisor count: every coordinate of a
+counted tuple divides `k`, and the summand is one. A cruder but unconditional handle on the
+count, available with no analytic input. -/
+private theorem t131_sixPrime_count_le_card (D : (Fin 5 → ℝ) → Prop) (x : ℝ) (k : ℕ) :
+    (sixPrime D) x k ≤ ((k.divisors.card : ℝ)) ^ 6 := by
+  have h : (sixPrime D) x k =
+      ∑ n ∈ (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5),
+      (1 : ℝ) := rfl
+  rw [h]
+  have hcard : ((Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+      (fun n => ∏ i, n i = k ∧
+        D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+        (∀ i, (n i).Prime) ∧ n 4 ≤ n 5)).card ≤ (k.divisors.card) ^ 6 := by
+    calc ((Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5)).card
+        ≤ (Fintype.piFinset fun _ : Fin 6 => k.divisors).card := Finset.card_filter_le _ _
+      _ = (k.divisors.card) ^ 6 := by simp [Fintype.card_piFinset]
+  calc ∑ n ∈ (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5),
+      (1 : ℝ)
+      = (((Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5)).card : ℝ) := by
+        simp [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ ((k.divisors.card : ℝ)) ^ 6 := by
+        have hc : ((((Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+            (fun n => ∏ i, n i = k ∧
+              D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+              (∀ i, (n i).Prime) ∧ n 4 ≤ n 5)).card : ℕ) : ℝ)
+            ≤ ((k.divisors.card ^ 6 : ℕ) : ℝ) := by
+          exact_mod_cast hcard
+        simpa using hc
+
 /-- The hypotheses of `leaf_sixPrime_count_density` are satisfiable with the empty region: the
 single row `0 * alpha ≤ -1` is false everywhere, so the region is empty and the count is zero.
 This is the degenerate instance recorded in `results/BHP1997-T131SixPrimeChar1208-NEXT.md`. -/

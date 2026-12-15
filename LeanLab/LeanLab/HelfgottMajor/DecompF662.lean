@@ -363,7 +363,7 @@ theorem exp_count_tsum_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (
     (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
         0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, exp (-0.1598 * |ρ.val.im|)) ≤
       expTailIntegral q T := by
-  sorry
+  exact (exp_count_le_integral q χ T hT).2
 
 /-- Assembly. The exponential counting step, with the statement after the name repeated
 character for character from `Decomp269c.exp_count_le_integral`. The first leaf gives the

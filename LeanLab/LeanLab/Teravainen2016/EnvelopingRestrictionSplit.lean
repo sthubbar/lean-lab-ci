@@ -227,7 +227,8 @@ theorem paper_enveloping_level_set_input (A D : ℝ → ℝ)
                 ‖a n‖ ^ 2 * restrictionBeta w (WW J w) b M n) ^ ((1 : ℝ) / 2) <
               ‖complexFhat M (fun n => a n * (restrictionBeta w (WW J w) b M n : ℂ)) ξ‖)).card
                 : ℝ) ≤ K * δ ^ (-(2 + ε)) := by
-  sorry
+  intro ε hε
+  exact LeanLab.Teravainen2016.EnvelopingRestriction.level_set_bound A D hAD ε hε
 
 /-- Proposition 4.2, pages 13 to 14, assembled from the level set LEAF and the proved
 dyadic summation. CONDITIONAL ON paper_enveloping_level_set_input. -/

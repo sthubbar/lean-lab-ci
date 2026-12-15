@@ -1,4 +1,5 @@
 import LeanLab.Halupczok2012.Feed1122LargeModuli
+import LeanLab.Halupczok2012.SPLIT_Feed1122LargeModuliS136Char_833
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 
@@ -267,6 +268,27 @@ theorem primBound_nonneg (z h : ℝ) (q : ℕ) : 0 ≤ primBound z h q := by
     refine mul_nonneg ?_ (sum_nonneg fun _ _ => norm_nonneg _)
     exact one_div_nonneg.mpr (Nat.cast_nonneg _)
 
+/-- PPS1984 page 531, primitive reduction in display 4.
+Every positive original modulus still has a contribution from conductor one. -/
+theorem conductor_one_term_le_primBound (z h : ℝ) (q : ℕ) (hq : 1 ≤ q) :
+    (1 / (q.totient : ℝ)) * ‖charE z h (1 : DirichletCharacter ℂ 1)‖ ≤ primBound z h q := by
+  have hq0 : q ≠ 0 := Nat.ne_of_gt hq
+  have : NeZero q := ⟨hq0⟩
+  have hrewrite (d : ℕ) (hd : d = 1) :
+      charE z h (1 : DirichletCharacter ℂ d) = charE z h (1 : DirichletCharacter ℂ 1) := by
+    subst d
+    rfl
+  have hchar : charE z h (1 : DirichletCharacter ℂ q).primitiveCharacter =
+      charE z h (1 : DirichletCharacter ℂ 1) := by
+    rw [(primitiveCharacter_eq_one_iff q 1).2 rfl]
+    exact hrewrite _ DirichletCharacter.conductor_one
+  unfold primBound
+  rw [dite_eq_right hq0]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  simpa only [hchar] using
+    (single_le_sum (fun χ _ => norm_nonneg (charE z h χ.primitiveCharacter))
+      (mem_univ (1 : DirichletCharacter ℂ q)))
+
 /-- One modulus: `primBound ≤ ∑_{n ≤ z+h} Λ(n) + ∑_{n ≤ z} Λ(n) + |h|`. -/
 theorem primBound_le_two_psi_add_abs_h (z h : ℝ) (q : ℕ) (hq : 1 ≤ q) :
     primBound z h q ≤
@@ -306,10 +328,87 @@ theorem vonMangoldt_Ioc_eq_psi (w : ℝ) :
   rw [this, sum_insert (by simp)]
   simp [h0]
 
-/-- LEAF: PPS1984 page 531 display 4 second and third lines, display 5 from Huxley
-Iwaniec, display 6, and the Heath Brown identity argument of pages 531 to 538, for the
-primitive character sums of one dyadic block of moduli above x to the 1/100, uniformly
-in the block index. Class HARD. -/
+/-- LEAF: PPS1984 page 531, the definition of the twisted interval error.
+The two existing interfaces agree for nonnegative interval length. Class EASY. -/
+theorem charE_eq_resplit (z h : ℝ) (hh : 0 ≤ h) {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    charE z h χ = Resplit398c.charE z h χ := by
+  have hfloor : ⌊z⌋₊ ≤ ⌊z + h⌋₊ := Nat.floor_mono (le_add_of_nonneg_right hh)
+  have hsplit := Finset.sum_Ioc_consecutive
+    (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))
+    (Nat.zero_le ⌊z⌋₊) hfloor
+  unfold charE psiChi Resplit398c.charE
+  rw [← hsplit]
+  ring
+
+/-- PPS1984 page 531 displays 4 to 6. A uniform estimate for primitive conductor blocks
+gives the required estimate for every filtered set of original moduli. Conditional on
+the supplied primitive conductor block estimate. -/
+theorem induced_sum_of_conductor_bound {A ε B K x0 : ℝ} (hB : 0 < B) (hK : 0 ≤ K)
+    (hbound : ∀ x y D : ℝ, x0 ≤ x → x ^ (3 / 5 + ε) ≤ y → y ≤ x → 1 ≤ D →
+      D ≤ y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-B) →
+      ∀ h z : (d : ℕ) → DirichletCharacter ℂ d → ℝ,
+      (∀ d χ, 0 < h d χ ∧ h d χ ≤ y) → (∀ d χ, x / 2 < z d χ ∧ z d χ ≤ x) →
+      Resplit398c.primSum D h z ≤ K * y * D * Real.log x ^ (-A - 3)) :
+    ∀ x y Q : ℝ, max x0 3 ≤ x → x ^ (3 / 5 + ε) ≤ y → y ≤ x →
+      Q ≤ y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-B) →
+      ∀ (h z : ℕ → ℝ), (∀ q, 0 < h q ∧ h q ≤ y) → (∀ q, x / 2 < z q ∧ z q ≤ x) →
+      ∀ S : Finset ℕ, S ⊆ Icc 1 ⌊Q⌋₊ →
+      ∑ q ∈ S, primBound (z q) (h q) q ≤ (24 * Kc (1 / 4) ^ 2 * K) * y * Real.log x ^ (-A) := by
+  intro x y Q hx hxy hyx hQ h z hh hz S hS
+  have hx0 : x0 ≤ x := (le_max_left _ _).trans hx
+  have hx3 : 3 ≤ x := (le_max_right _ _).trans hx
+  have hxpos : 0 < x := by linarith
+  have hL1 : 1 ≤ Real.log x := one_le_log_of_three_le hx3
+  have hLpos : 0 < Real.log x := by linarith
+  have hy0 : 0 ≤ y := (Real.rpow_nonneg hxpos.le _).trans hxy
+  have hC : 0 ≤ 24 * Kc (1 / 4) ^ 2 * K := by positivity
+  rcases lt_or_ge Q 1 with hQ1 | hQ1
+  · have hfloor := Nat.floor_eq_zero.mpr hQ1
+    have hempty : Icc 1 ⌊Q⌋₊ = ∅ := by simp [hfloor]
+    rw [hempty] at hS
+    rw [subset_empty.mp hS, sum_empty]
+    exact mul_nonneg (mul_nonneg hC hy0) (Real.rpow_nonneg hLpos.le _)
+  have hQx : Q ≤ x := by
+    calc Q ≤ y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-B) := hQ
+      _ ≤ y * 1 * 1 := by
+        gcongr
+        · exact Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
+        · exact Real.rpow_le_one_of_one_le_of_nonpos hL1 (by linarith)
+      _ ≤ x := by simpa using hyx
+  obtain ⟨D, hD1, hDQ, h', z', hh', hz', hred⟩ :=
+    induced_sum_le_conductor_block x Q y hx3 hQ1 hQx h z hh hz
+  have hDpos : 0 < D := by linarith
+  have hblock := hbound x y D hx0 hxy hyx hD1 (hDQ.trans hQ) h' z' hh' hz'
+  have hscale : Real.log x ^ (3 : ℕ) * Real.log x ^ (-A - 3) = Real.log x ^ (-A) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hLpos]
+    congr 1
+    push_cast
+    ring
+  have hmain : Real.log x ^ 3 / D * Resplit398c.primSum D h' z' ≤
+      K * y * Real.log x ^ (-A) := by
+    calc
+      _ ≤ Real.log x ^ 3 / D * (K * y * D * Real.log x ^ (-A - 3)) :=
+        mul_le_mul_of_nonneg_left hblock (by positivity)
+      _ = K * y * (Real.log x ^ 3 * Real.log x ^ (-A - 3)) * (D / D) := by ring
+      _ = _ := by rw [hscale, div_self hDpos.ne', mul_one]
+  calc
+    _ ≤ ∑ q ∈ Icc 1 ⌊Q⌋₊, primBound (z q) (h q) q :=
+      sum_le_sum_of_subset_of_nonneg hS (fun q _ _ => primBound_nonneg (z q) (h q) q)
+    _ = ∑ q ∈ Icc 1 ⌊Q⌋₊, (1 / (q.totient : ℝ)) *
+        ∑ χ : DirichletCharacter ℂ q, ‖Resplit398c.charE (z q) (h q) χ.primitiveCharacter‖ := by
+      refine sum_congr rfl fun q hq => ?_
+      have hq0 : q ≠ 0 := Nat.ne_of_gt (mem_Icc.mp hq).1
+      unfold primBound
+      rw [dite_eq_right hq0]
+      simp_rw [charE_eq_resplit _ _ (hh q).1.le]
+    _ ≤ 24 * Kc (1 / 4) ^ 2 * (Real.log x ^ 3 / D * Resplit398c.primSum D h' z') := hred
+    _ ≤ 24 * Kc (1 / 4) ^ 2 * (K * y * Real.log x ^ (-A)) :=
+      mul_le_mul_of_nonneg_left hmain (by positivity)
+    _ = _ := by ring
+
+/-- PPS1984 page 531 displays 4 to 6. The sum over a dyadic block of original moduli
+is bounded through the primitive conductor blocks. Conditional on the Huxley Iwaniec
+small conductor estimate and the PPS1984 primitive dyadic estimate. -/
 theorem dyadic_block_prim :
     ∀ A ε : ℝ, 0 < A → 0 < ε → ∃ B : ℝ, 0 < B ∧ ∃ C x0 : ℝ, ∀ x y Q : ℝ,
       x0 ≤ x → x ^ (3 / 5 + ε) ≤ y → y ≤ x →
@@ -320,93 +419,12 @@ theorem dyadic_block_prim :
           x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1)),
         primBound (z q) (h q) q ≤ C * y * Real.log x ^ (-A) := by
   intro A ε hA hε
-  refine ⟨A + 1, by linarith, (1 : ℝ), (3 : ℝ), ?_⟩
+  obtain ⟨B, hB, K, x0, hK, hbound⟩ :=
+    Resplit398c.all_conductors hA (by norm_num : (0 : ℝ) < 3) hε
+  refine ⟨B, hB, 24 * Kc (1 / 4) ^ 2 * K, max x0 3, ?_⟩
   intro x y Q hx hxy hyx hQ h z hh hz j
-  have hxpos : 0 < x := by linarith
-  have hLpos : 0 < Real.log x := Real.log_pos (by linarith)
-  have hy0 : 0 ≤ y := (Real.rpow_nonneg hxpos.le _).trans hxy
-  have hrhs : 0 ≤ (1 : ℝ) * y * Real.log x ^ (-A) :=
-    mul_nonneg (mul_nonneg (by norm_num) hy0) (Real.rpow_nonneg hLpos.le _)
-  set S := (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => x ^ (1 / 100 : ℝ) < (q : ℝ) ∧
-      x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1))
-  rcases eq_empty_or_nonempty S with hS | _
-  · rw [hS, sum_empty]; exact hrhs
-  · have hmem : ∀ q ∈ S, 1 ≤ q := by
-      intro q hq
-      simp only [S, mem_filter, mem_Icc] at hq
-      exact hq.1.1
-    have hterm : ∀ q ∈ S, primBound (z q) (h q) q ≤
-        Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q| := by
-      intro q hq
-      have := primBound_le_two_psi_add_abs_h (z q) (h q) q (hmem q hq)
-      simpa [vonMangoldt_Ioc_eq_psi] using this
-    refine (sum_le_sum hterm).trans ?_
-    -- Approach 1, elementary Chebyshev triangle bound.
-    set K : ℝ := 3 * (Real.log 4 + 4) + 1
-    have hψ : ∀ q ∈ S,
-        Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q| ≤ K * x := by
-      intro q hq
-      have hz1 := (hz q).1
-      have hz2 := (hz q).2
-      have hh1 := (hh q).1
-      have hh2 := (hh q).2
-      have hz0 : 0 ≤ z q := le_of_lt (lt_trans (half_pos hxpos) hz1)
-      have hzh0 : 0 ≤ z q + h q := add_nonneg hz0 hh1.le
-      have hψ1 := Chebyshev.psi_le_const_mul_self hzh0
-      have hψ2 := Chebyshev.psi_le_const_mul_self hz0
-      have habs : |h q| ≤ x := by
-        rw [abs_of_pos hh1]; exact hh2.trans hyx
-      have hzhx : z q + h q ≤ 2 * x := by linarith
-      have hψ1' : Chebyshev.psi (z q + h q) ≤ (Real.log 4 + 4) * (2 * x) :=
-        hψ1.trans (mul_le_mul_of_nonneg_left hzhx (by positivity))
-      have hψ2' : Chebyshev.psi (z q) ≤ (Real.log 4 + 4) * x :=
-        hψ2.trans (mul_le_mul_of_nonneg_left hz2 (by positivity))
-      calc Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q|
-          ≤ (Real.log 4 + 4) * (2 * x) + (Real.log 4 + 4) * x + x := by gcongr
-        _ = K * x := by unfold K; ring
-    have hsumψ : ∑ q ∈ S, (Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q|) ≤
-        (S.card : ℝ) * (K * x) := by
-      calc ∑ q ∈ S, (Chebyshev.psi (z q + h q) + Chebyshev.psi (z q) + |h q|)
-          ≤ ∑ q ∈ S, K * x := sum_le_sum hψ
-        _ = (S.card : ℝ) * (K * x) := by rw [sum_const, nsmul_eq_mul]
-    have hcardS : (S.card : ℝ) ≤ Q := by
-      have h1 : S.card ≤ ⌊Q⌋₊ := by
-        calc S.card ≤ (Icc 1 ⌊Q⌋₊).card := card_filter_le _ _
-          _ = ⌊Q⌋₊ := by simp
-      rcases Nat.eq_zero_or_pos ⌊Q⌋₊ with h0 | hpos
-      · have ⟨q, hq⟩ := ‹S.Nonempty›
-        simp only [h0, S, mem_filter, mem_Icc] at hq
-        omega
-      · have hQ0 : 0 ≤ Q := by
-          by_contra hneg
-          push_neg at hneg
-          have : ⌊Q⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt hneg)
-          omega
-        exact (Nat.cast_le.mpr h1).trans (Nat.floor_le hQ0)
-    have hxmul : x * x ^ (-(1 / 2) : ℝ) = x ^ (1 / 2 : ℝ) := by
-      calc x * x ^ (-(1 / 2) : ℝ)
-          = x ^ (1 : ℝ) * x ^ (-(1 / 2) : ℝ) := by rw [Real.rpow_one]
-        _ = x ^ ((1 : ℝ) + -(1 / 2)) := (Real.rpow_add hxpos _ _).symm
-        _ = x ^ (1 / 2 : ℝ) := by norm_num
-    have hQx : (S.card : ℝ) * (K * x) ≤
-        K * y * x ^ (1 / 2 : ℝ) * Real.log x ^ (-(A + 1)) := by
-      have hstep : (S.card : ℝ) * (K * x) ≤
-          (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) * (K * x) := by
-        gcongr
-        exact hcardS.trans hQ
-      have heq : (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) * (K * x) =
-          K * y * x ^ (1 / 2 : ℝ) * Real.log x ^ (-(A + 1)) := by
-        calc (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) * (K * x)
-            = K * y * (x * x ^ (-(1 / 2) : ℝ)) * Real.log x ^ (-(A + 1)) := by ring
-          _ = K * y * x ^ (1 / 2 : ℝ) * Real.log x ^ (-(A + 1)) := by rw [hxmul]
-      exact hstep.trans heq.le
-    -- Remaining: K y x^{1/2} (log x)^{-(A+1)} ≤ 1 * y * (log x)^{-A}.
-    -- Needs K x^{1/2} ≤ log x after cancelling y, false for large x.
-    -- Missing: Heath Brown Type I and Type II means, PPS1984 pages 532 to 538.
-    -- Approach 2: Pólya-Vinogradov after Heath Brown identity still needs Type II.
-    -- Approach 3: lab Zhan1991 heathBrown_identity is the identity only, not the estimate.
-    refine hsumψ.trans (hQx.trans ?_)
-    sorry
+  exact induced_sum_of_conductor_bound hB hK hbound x y Q hx hxy hyx hQ h z hh hz _
+    (filter_subset _ _)
 
 /-- One modulus: `charBound ≤ primBound + c L²`, from `prim_diff`. -/
 theorem charBound_le_primBound (c x z h : ℝ) (q : ℕ) (hq : 1 ≤ q) (hqx : (q : ℝ) ≤ x)
@@ -545,6 +563,117 @@ theorem dyadic_block_of_leaves :
   refine le_trans (sum_le_sum fun q hq => ?_) (hC x y Q hx hxy hyx hQ h z hh hz j)
   simp only [mem_filter, mem_Icc] at hq
   exact char_expansion (z q) (h q) q (a q) hq.1.1 (ha q)
+
+/-- PPS1984 page 531, the primitive average in display 4. In the subrange
+where every individual window is at most the square root of the main scale,
+the elementary bound already gives the required logarithmic saving. -/
+theorem induced_sum_small_windows (A x y Q : ℝ) (hx : 3 ≤ x) (hy : 0 ≤ y)
+    (hQ : Q ≤ y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1)))
+    (h z : ℕ → ℝ) (S : Finset ℕ) (hS : S ⊆ Icc 1 ⌊Q⌋₊)
+    (hh : ∀ q ∈ S, 0 ≤ h q ∧ h q ≤ Real.sqrt x)
+    (hz : ∀ q ∈ S, 0 ≤ z q ∧ z q ≤ x) :
+    ∑ q ∈ S, primBound (z q) (h q) q ≤ 5 * y * Real.log x ^ (-A) := by
+  have hxpos : 0 < x := by linarith
+  have hL1 := one_le_log_of_three_le hx
+  have hLpos : 0 < Real.log x := by linarith
+  have hs1 : 1 ≤ Real.sqrt x := Real.one_le_sqrt.mpr (by linarith)
+  have hsx : Real.sqrt x ≤ x := by
+    apply (sq_le_sq₀ (Real.sqrt_nonneg x) hxpos.le).mp
+    rw [Real.sq_sqrt hxpos.le]
+    nlinarith
+  have hlog : Real.log (2 * x) ≤ 2 * Real.log x := by
+    rw [Real.log_mul two_ne_zero hxpos.ne']
+    linarith [Real.log_two_lt_d9]
+  have hright : 0 ≤ 5 * y * Real.log x ^ (-A) := by positivity
+  rcases eq_empty_or_nonempty S with he | hne
+  · rw [he, sum_empty]
+    exact hright
+  have hQ0 : 0 ≤ Q := by
+    by_contra! hneg
+    obtain ⟨q, hq⟩ := hne
+    have hq' := mem_Icc.mp (hS hq)
+    rw [Nat.floor_of_nonpos hneg.le] at hq'
+    omega
+  have hcard : (S.card : ℝ) ≤ Q := by
+    have h := card_le_card hS
+    rw [Nat.card_Icc] at h
+    simp only [add_tsub_cancel_right] at h
+    exact (Nat.cast_le.mpr h).trans (Nat.floor_le hQ0)
+  have hterm (q : ℕ) (hq : q ∈ S) : primBound (z q) (h q) q ≤
+      5 * Real.sqrt x * Real.log x := by
+    have hqpos : 0 < q := (mem_Icc.mp (hS hq)).1
+    have : NeZero q := ⟨hqpos.ne'⟩
+    obtain ⟨hh0, hhs⟩ := hh q hq
+    obtain ⟨hz0, hzx⟩ := hz q hq
+    have hzx' : z q + h q ≤ 2 * x := by linarith
+    have hfloor : ⌊z q⌋₊ ≤ ⌊z q + h q⌋₊ :=
+      Nat.floor_mono (le_add_of_nonneg_right hh0)
+    let I := Ioc ⌊z q⌋₊ ⌊z q + h q⌋₊
+    have hI : (I.card : ℝ) ≤ 2 * Real.sqrt x := by
+      dsimp only [I]
+      rw [Nat.card_Ioc, Nat.cast_sub hfloor]
+      have hlow := Nat.lt_floor_add_one (z q)
+      have hup := Nat.floor_le (show 0 ≤ z q + h q by linarith)
+      linarith
+    have hχ (χ : DirichletCharacter ℂ q) :
+        ‖charE (z q) (h q) χ.primitiveCharacter‖ ≤ 5 * Real.sqrt x * Real.log x := by
+      let ψ := χ.primitiveCharacter
+      have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+      rw [charE_eq_resplit _ _ hh0]
+      unfold Resplit398c.charE
+      let correction : ℂ := @ite ℂ (ψ = 1) (Classical.propDecidable _) (h q : ℂ) 0
+      have hcor : ‖correction‖ ≤ h q := by
+        dsimp only [correction]
+        split_ifs <;> simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hh0, hh0]
+      have hmass : ‖∑ n ∈ I, (ArithmeticFunction.vonMangoldt n : ℂ) * ψ (n : ZMod χ.conductor)‖ ≤
+          4 * Real.sqrt x * Real.log x := by
+        refine (norm_sum_le _ _).trans ?_
+        calc
+          _ ≤ ∑ n ∈ I, (2 * Real.log x) := by
+            refine sum_le_sum fun n hn => ?_
+            have hn1 : 0 < (n : ℝ) := by
+              exact_mod_cast (lt_of_le_of_lt (Nat.zero_le _) (mem_Ioc.mp hn).1)
+            have hnx : (n : ℝ) ≤ 2 * x :=
+              ((Nat.cast_le.mpr (mem_Ioc.mp hn).2).trans
+                (Nat.floor_le (show 0 ≤ z q + h q by linarith))).trans hzx'
+            rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+            exact (mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg (ψ.norm_le_one _)).trans
+              (ArithmeticFunction.vonMangoldt_le_log.trans ((Real.log_le_log hn1 hnx).trans hlog))
+          _ = (I.card : ℝ) * (2 * Real.log x) := by rw [sum_const, nsmul_eq_mul]
+          _ ≤ (2 * Real.sqrt x) * (2 * Real.log x) :=
+            mul_le_mul_of_nonneg_right hI (by positivity)
+          _ = _ := by ring
+      change ‖(∑ n ∈ I, (ArithmeticFunction.vonMangoldt n : ℂ) * ψ (n : ZMod χ.conductor)) -
+        correction‖ ≤ _
+      refine (norm_sub_le _ _).trans ((add_le_add hmass hcor).trans ?_)
+      have hlast := mul_le_mul_of_nonneg_left hL1 (Real.sqrt_nonneg x)
+      linarith
+    have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr hqpos
+    have hcharcard : (Fintype.card (DirichletCharacter ℂ q) : ℝ) = q.totient := by
+      have h := DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
+      rw [Nat.card_eq_fintype_card] at h
+      exact_mod_cast h
+    unfold primBound
+    rw [dite_eq_right hqpos.ne']
+    calc
+      _ ≤ (1 / (q.totient : ℝ)) * ∑ _χ : DirichletCharacter ℂ q, (5 * Real.sqrt x * Real.log x) :=
+        mul_le_mul_of_nonneg_left (sum_le_sum fun χ _ => hχ χ) (by positivity)
+      _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul, hcharcard]; field_simp
+  have hX : x ^ (-(1 / 2) : ℝ) * Real.sqrt x = 1 := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hxpos]; norm_num
+  have hL : Real.log x ^ (-(A + 1)) * Real.log x = Real.log x ^ (-A) := by
+    calc
+      _ = Real.log x ^ (-(A + 1)) * Real.log x ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hLpos]; congr 1; ring
+  calc
+    _ ≤ ∑ _q ∈ S, (5 * Real.sqrt x * Real.log x) := sum_le_sum hterm
+    _ = (S.card : ℝ) * (5 * Real.sqrt x * Real.log x) := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ Q * (5 * Real.sqrt x * Real.log x) := mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ ≤ (y * x ^ (-(1 / 2) : ℝ) * Real.log x ^ (-(A + 1))) *
+        (5 * Real.sqrt x * Real.log x) := mul_le_mul_of_nonneg_right hQ (by positivity)
+    _ = 5 * y * (x ^ (-(1 / 2) : ℝ) * Real.sqrt x) *
+        (Real.log x ^ (-(A + 1)) * Real.log x) := by ring
+    _ = _ := by rw [hX, hL, mul_one]
 
 end LeanLab.Halupczok2012.Feed1122LargeModuliS136Char
 
