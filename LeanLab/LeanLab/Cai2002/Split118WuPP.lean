@@ -1024,6 +1024,125 @@ private lemma card_sq_modEq_two_pow_le_four {e c : ℕ} (hc : ¬ 2 ∣ c) :
         _ ≤ _ + _ := Finset.card_union_le _ _
         _ ≤ 2 + 2 := by omega
 
+/-- The number of square roots of a residue modulo a prime power, per prime: at most `2` at an odd
+prime and at most `4` at `2`. -/
+private lemma card_sq_modEq_prime_pow_le {p e c : ℕ} (hp : p.Prime) (hc : ¬ p ∣ c) :
+    ({x ∈ Finset.range (p ^ e) | x ^ 2 ≡ c [MOD p ^ e]}).card
+      ≤ if p = 2 then 4 else 2 := by
+  by_cases hp2 : p = 2
+  · rw [if_pos hp2]
+    subst hp2
+    exact card_sq_modEq_two_pow_le_four hc
+  · rw [if_neg hp2]
+    rcases Nat.eq_zero_or_pos e with he | he
+    · subst he
+      have h1 : Finset.range (p ^ 0) = {0} := by simp
+      rw [h1]
+      have h2 : ({x ∈ ({0} : Finset ℕ) | x ^ 2 ≡ c [MOD p ^ 0]}).card ≤ 1 := by
+        refine Finset.card_le_one.mpr ?_
+        intro a ha b hb
+        simp only [Finset.mem_filter, Finset.mem_singleton] at ha hb
+        rw [ha.1, hb.1]
+      omega
+    · exact card_sq_modEq_prime_pow_le_two hp hp2 he hc
+
+/-- `∏_{p ∈ s} (if p = 2 then 4 else 2) ≤ 2 * 2 ^ #s`: at most one prime factor is `2`. -/
+private lemma prod_two_indicator_le (s : Finset ℕ) :
+    ∏ p ∈ s, (if p = 2 then 4 else 2) ≤ 2 * 2 ^ s.card := by
+  classical
+  have hstep : ∀ p ∈ s, (if p = 2 then 4 else 2) = 2 * (if p = 2 then 2 else 1) := by
+    intro p _
+    split_ifs <;> norm_num
+  have h1 : ∏ p ∈ s, (if p = 2 then (2:ℕ) else 1) ≤ 2 := by
+    by_cases h2 : 2 ∈ s
+    · rw [← Finset.mul_prod_erase s (fun p => (if p = 2 then (2:ℕ) else 1)) h2]
+      rw [if_pos rfl]
+      have h3 : ∏ p ∈ s.erase 2, (if p = 2 then (2:ℕ) else 1) = 1 := by
+        refine Finset.prod_eq_one (fun p hp => ?_)
+        rw [Finset.mem_erase] at hp
+        rw [if_neg hp.1]
+      rw [h3, mul_one]
+    · rw [Finset.prod_eq_one (fun p hp => ?_)]
+      · norm_num
+      · rw [if_neg (by intro h; exact h2 (h ▸ hp))]
+  calc ∏ p ∈ s, (if p = 2 then 4 else 2)
+      = ∏ p ∈ s, (2 * (if p = 2 then 2 else 1)) := Finset.prod_congr rfl hstep
+    _ = 2 ^ s.card * ∏ p ∈ s, (if p = 2 then 2 else 1) := by
+        rw [Finset.prod_mul_distrib, Finset.prod_const]
+    _ ≤ 2 ^ s.card * 2 := Nat.mul_le_mul_left _ h1
+    _ = 2 * 2 ^ s.card := by ring
+
+/-! ## Assembling the count over the prime factors of `q`
+
+The count is multiplicative over the prime powers of `q`, and `q` is their product. -/
+
+/-- `q` is the product of its prime power factors. -/
+private lemma eq_prod_primeFactors_pow_factorization {q : ℕ} (hq0 : q ≠ 0) :
+    q = ∏ p ∈ q.primeFactors, p ^ (q.factorization p) := by
+  have hdef : q.factorization.prod (fun x1 x2 => x1 ^ x2)
+      = ∏ p ∈ q.primeFactors, p ^ q.factorization p := by
+    simp only [Finsupp.prod, Nat.support_factorization]
+  have hf : ∀ p ∈ q.factorization.support, Nat.Prime p := by
+    intro p hp
+    rw [Nat.support_factorization] at hp
+    exact (Nat.mem_primeFactors.mp hp).1
+  have h := Nat.factorization_prod_pow_eq_self hf
+  have hP : q.factorization.prod (fun x1 x2 => x1 ^ x2) ≠ 0 := by
+    rw [hdef]
+    exact (Finset.prod_pos (fun p hp => pow_pos (Nat.pos_of_mem_primeFactors hp) _)).ne'
+  exact (Nat.factorization_inj hP hq0 h).symm.trans hdef
+
+/-- The solutions of `x ^ 2 ≡ c [MOD q]` with `c` coprime to `q` number at most `2 * 2 ^ #q`,
+`#q` being the number of distinct prime factors of `q`: the count is multiplicative over the prime
+powers of `q`, at most `4` at the prime `2` and at most `2` at every odd prime. -/
+private lemma card_sq_modEq_le_two_mul_two_pow {q c : ℕ} (hq : 1 ≤ q) (hc : Nat.Coprime c q) :
+    ({x ∈ Finset.range q | x ^ 2 ≡ c [MOD q]}).card ≤ 2 * 2 ^ q.primeFactors.card := by
+  classical
+  rcases Nat.eq_or_lt_of_le hq with h1 | hq2
+  · subst h1
+    have h2 : Finset.range 1 = ({0} : Finset ℕ) := by simp
+    rw [h2]
+    have h3 : ({x ∈ ({0} : Finset ℕ) | x ^ 2 ≡ c [MOD 1]}).card ≤ 1 := by
+      refine Finset.card_le_one.mpr ?_
+      intro a ha b hb
+      simp only [Finset.mem_filter, Finset.mem_singleton] at ha hb
+      rw [ha.1, hb.1]
+    have h4 : (1 : ℕ).primeFactors = ∅ := by simp
+    rw [h4]
+    have h5 : 2 ^ (∅ : Finset ℕ).card = 1 := by simp
+    rw [h5]
+    omega
+  · have hq0 : q ≠ 0 := by omega
+    have hfac : q = ∏ p ∈ q.primeFactors, p ^ (q.factorization p) :=
+      eq_prod_primeFactors_pow_factorization hq0
+    have hpos : ∀ p ∈ q.primeFactors, 0 < p ^ (q.factorization p) := fun p hp =>
+      pow_pos (Nat.pos_of_mem_primeFactors hp) _
+    have hcop : ∀ p ∈ q.primeFactors, ∀ r ∈ q.primeFactors, p ≠ r →
+        Nat.Coprime (p ^ (q.factorization p)) (r ^ (q.factorization r)) := by
+      intro p hp r hr hpr
+      have hp' : p.Prime := (Nat.mem_primeFactors.mp hp).1
+      have hr' : r.Prime := (Nat.mem_primeFactors.mp hr).1
+      have hnd : ¬ p ∣ r := fun h => hpr ((Nat.dvd_prime hr').mp h |>.resolve_left hp'.ne_one)
+      exact Nat.Coprime.pow _ _ (hp'.coprime_iff_not_dvd.mpr hnd)
+    have hkey := card_sq_modEq_prod_le q.primeFactors
+      (fun p => p ^ (q.factorization p)) hpos hcop c
+    rw [← hfac] at hkey
+    refine hkey.trans ?_
+    have hstep : ∏ p ∈ q.primeFactors, ({x ∈ Finset.range (p ^ (q.factorization p)) |
+        x ^ 2 ≡ c [MOD p ^ (q.factorization p)]}).card
+        ≤ ∏ p ∈ q.primeFactors, (if p = 2 then 4 else 2) := by
+      apply Finset.prod_le_prod
+      intro p hp
+      have hp' : p.Prime := (Nat.mem_primeFactors.mp hp).1
+      have hpq : p ∣ q := (Nat.mem_primeFactors.mp hp).2.1
+      have hpc : ¬ p ∣ c := by
+        intro hd
+        have hgcd : p ∣ Nat.gcd c q := Nat.dvd_gcd hd hpq
+        have h1 : p ∣ 1 := by rw [← hc.gcd_eq_one]; exact hgcd
+        exact hp'.ne_one (Nat.dvd_one.mp h1)
+      exact card_sq_modEq_prime_pow_le hp' hpc
+    exact hstep.trans (prod_two_indicator_le q.primeFactors)
+
 /-! ## The two harmonic sums over the moduli
 
 `∑_{q ≤ Q} d(q) ≤ Q (1 + log Q)` and `∑_{q ≤ Q} d(q) / q ≤ (1 + log Q) ^ 2`, by counting the
@@ -1122,6 +1241,164 @@ private lemma sum_card_divisors_le {Q : ℕ} (hQ : 1 ≤ Q) :
           _ = (Q : ℝ) * ∑ d ∈ Finset.Icc 1 Q, (1 : ℝ) / (d : ℝ) := by rw [Finset.mul_sum]
           _ ≤ (Q : ℝ) * (1 + Real.log (Q : ℝ)) := by
               refine mul_le_mul_of_nonneg_left (sum_inv_Icc_le Q) (by linarith)
+
+/-! ## Summing the square-root count over `q`
+
+`2 ^ ω(q) ≤ d(q)` and the divisor sums turn the pointwise bound into summable ones. -/
+
+/-- `2 ^ ω(q) ≤ d(q)` for `q ≥ 1`: `d(q)` is the product over the prime factors of
+`q.factorization p + 1`, and each such factor is at least `2`. -/
+private lemma two_pow_primeFactors_card_le_card_divisors {q : ℕ} (hq : 1 ≤ q) :
+    2 ^ q.primeFactors.card ≤ q.divisors.card := by
+  rcases Nat.eq_or_lt_of_le hq with h1 | hq2
+  · subst h1
+    have h2 : (1 : ℕ).primeFactors = ∅ := by simp
+    rw [h2]
+    simp
+  · have hq0 : q ≠ 0 := by omega
+    rw [Nat.card_divisors hq0]
+    have hterm : ∀ p ∈ q.primeFactors, (2 : ℕ) ≤ q.factorization p + 1 := by
+      intro p hp
+      have hpp : Nat.Prime p := (Nat.mem_primeFactors.mp hp).1
+      have hpq : p ∣ q := (Nat.mem_primeFactors.mp hp).2.1
+      have h1 : 1 ≤ q.factorization p := hpp.dvd_iff_one_le_factorization hq0 |>.mp hpq
+      omega
+    have hstep : ∏ _p ∈ q.primeFactors, (2 : ℕ) ≤ ∏ p ∈ q.primeFactors, (q.factorization p + 1) :=
+      Finset.prod_le_prod hterm
+    calc 2 ^ q.primeFactors.card = ∏ _p ∈ q.primeFactors, (2 : ℕ) := (Finset.prod_const _).symm
+      _ ≤ ∏ p ∈ q.primeFactors, (q.factorization p + 1) := hstep
+
+/-- The divisors of `q ∈ [1, Q]` as the indicator of divisibility. -/
+private lemma card_divisors_eq_sum_ite {Q q : ℕ} (hq : q ∈ Finset.Icc 1 Q) :
+    ((q.divisors.card : ℕ) : ℝ)
+      = ∑ d ∈ Finset.Icc 1 Q, (if d ∣ q then (1 : ℝ) else 0) := by
+  have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+  have hqQ : q ≤ Q := (Finset.mem_Icc.mp hq).2
+  have hcard : q.divisors = (Finset.Icc 1 Q).filter (fun d => d ∣ q) := by
+    ext d
+    simp only [Nat.mem_divisors, Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨hdvd, -⟩
+      exact ⟨⟨Nat.pos_of_dvd_of_pos hdvd (by omega), le_trans (Nat.le_of_dvd (by omega) hdvd) hqQ⟩, hdvd⟩
+    · rintro ⟨⟨-, hle⟩, hdvd⟩
+      exact ⟨hdvd, by omega⟩
+  rw [hcard, Finset.card_filter]
+  push_cast
+  rfl
+
+/-- `∑_{q ≤ Q} d(q) / q ≤ (1 + log Q)^2`, by the divisor swap and the harmonic bound. -/
+private lemma sum_card_divisors_div_le {Q : ℕ} (hQ : 1 ≤ Q) :
+    ∑ q ∈ Finset.Icc 1 Q, ((q.divisors.card : ℕ) : ℝ) / (q : ℝ)
+      ≤ (1 + Real.log (Q : ℝ)) ^ 2 := by
+  classical
+  have hQ1 : (1 : ℝ) ≤ (Q : ℝ) := by exact_mod_cast hQ
+  have hterm : ∀ q ∈ Finset.Icc 1 Q, ((q.divisors.card : ℕ) : ℝ) / (q : ℝ)
+      = ∑ d ∈ Finset.Icc 1 Q, (if d ∣ q then (1 : ℝ) / (q : ℝ) else 0) := by
+    intro q hq
+    rw [card_divisors_eq_sum_ite hq, Finset.sum_div]
+    refine Finset.sum_congr rfl (fun d _ => ?_)
+    split_ifs <;> ring
+  calc ∑ q ∈ Finset.Icc 1 Q, ((q.divisors.card : ℕ) : ℝ) / (q : ℝ)
+      = ∑ q ∈ Finset.Icc 1 Q, ∑ d ∈ Finset.Icc 1 Q,
+          (if d ∣ q then (1 : ℝ) / (q : ℝ) else 0) := Finset.sum_congr rfl hterm
+    _ = ∑ d ∈ Finset.Icc 1 Q, ∑ q ∈ Finset.Icc 1 Q,
+          (if d ∣ q then (1 : ℝ) / (q : ℝ) else 0) := Finset.sum_comm
+    _ = ∑ d ∈ Finset.Icc 1 Q,
+          ∑ q ∈ (Finset.Icc 1 Q).filter (fun q => d ∣ q), (1 : ℝ) / (q : ℝ) := by
+        refine Finset.sum_congr rfl (fun d _ => ?_)
+        rw [Finset.sum_filter]
+    _ ≤ ∑ d ∈ Finset.Icc 1 Q, (1 / (d : ℝ)) * (1 + Real.log ((Q / d : ℕ) : ℝ)) := by
+        refine Finset.sum_le_sum (fun d hd => ?_)
+        exact sum_inv_of_dvd_le (Finset.mem_Icc.mp hd).1
+    _ ≤ ∑ d ∈ Finset.Icc 1 Q, (1 / (d : ℝ)) * (1 + Real.log (Q : ℝ)) := by
+        refine Finset.sum_le_sum (fun d hd => ?_)
+        have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
+        have hdpos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd1
+        have hdQ : d ≤ Q := (Finset.mem_Icc.mp hd).2
+        have hqd1 : 1 ≤ Q / d := by
+          rw [Nat.le_div_iff_mul_le (by omega : 0 < d)]
+          omega
+        have hqdpos : (0 : ℝ) < ((Q / d : ℕ) : ℝ) := by exact_mod_cast hqd1
+        have hlog : Real.log ((Q / d : ℕ) : ℝ) ≤ Real.log (Q : ℝ) := by
+          refine Real.log_le_log hqdpos ?_
+          exact_mod_cast Nat.div_le_self Q d
+        exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    _ = (1 + Real.log (Q : ℝ)) * ∑ d ∈ Finset.Icc 1 Q, (1 : ℝ) / (d : ℝ) := by
+        rw [mul_comm (1 + Real.log (Q : ℝ)), Finset.sum_mul]
+    _ ≤ (1 + Real.log (Q : ℝ)) * (1 + Real.log (Q : ℝ)) := by
+        refine mul_le_mul_of_nonneg_left (sum_inv_Icc_le Q) ?_
+        have : (0 : ℝ) ≤ Real.log (Q : ℝ) := Real.log_nonneg hQ1
+        linarith
+    _ = (1 + Real.log (Q : ℝ)) ^ 2 := by ring
+
+/-- Summed in `q`: the number of square roots of a fixed residue class modulo `q` is at most
+`2 * Q * (1 + log Q)`. -/
+private lemma sum_card_sq_modEq_le {Q : ℕ} (hQ : 1 ≤ Q) {c : ℕ → ℕ}
+    (hc : ∀ q ∈ Finset.Icc 1 Q, Nat.Coprime (c q) q) :
+    ∑ q ∈ Finset.Icc 1 Q,
+        (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+      ≤ 2 * (Q : ℝ) * (1 + Real.log (Q : ℝ)) := by
+  have hterm : ∀ q ∈ Finset.Icc 1 Q,
+      (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+        ≤ 2 * ((q.divisors.card : ℕ) : ℝ) := by
+    intro q hq
+    have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+    have h1 : ({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card
+        ≤ 2 * 2 ^ q.primeFactors.card := card_sq_modEq_le_two_mul_two_pow hq1 (hc q hq)
+    have h2 : 2 ^ q.primeFactors.card ≤ q.divisors.card :=
+      two_pow_primeFactors_card_le_card_divisors hq1
+    have h3 : (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+        ≤ 2 * (2 : ℝ) ^ q.primeFactors.card := by
+      have hA : (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+          ≤ ((2 * 2 ^ q.primeFactors.card : ℕ) : ℝ) := by exact_mod_cast h1
+      simpa using hA
+    have h4 : (2 : ℝ) ^ q.primeFactors.card ≤ ((q.divisors.card : ℕ) : ℝ) := by
+      exact_mod_cast h2
+    linarith
+  calc ∑ q ∈ Finset.Icc 1 Q, (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+      ≤ ∑ q ∈ Finset.Icc 1 Q, 2 * ((q.divisors.card : ℕ) : ℝ) := Finset.sum_le_sum hterm
+    _ = 2 * ∑ q ∈ Finset.Icc 1 Q, ((q.divisors.card : ℕ) : ℝ) := by rw [Finset.mul_sum]
+    _ ≤ 2 * ((Q : ℝ) * (1 + Real.log (Q : ℝ))) := by
+        refine mul_le_mul_of_nonneg_left (sum_card_divisors_le hQ) (by norm_num)
+    _ = 2 * (Q : ℝ) * (1 + Real.log (Q : ℝ)) := by ring
+
+/-- The same weighted by `1 / q`: at most `2 * (1 + log Q) ^ 2`. -/
+private lemma sum_card_sq_modEq_div_le {Q : ℕ} (hQ : 1 ≤ Q) {c : ℕ → ℕ}
+    (hc : ∀ q ∈ Finset.Icc 1 Q, Nat.Coprime (c q) q) :
+    ∑ q ∈ Finset.Icc 1 Q,
+        (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ) / (q : ℝ)
+      ≤ 2 * (1 + Real.log (Q : ℝ)) ^ 2 := by
+  have hterm : ∀ q ∈ Finset.Icc 1 Q,
+      (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ) / (q : ℝ)
+        ≤ 2 * (((q.divisors.card : ℕ) : ℝ) / (q : ℝ)) := by
+    intro q hq
+    have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+    have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
+    have h1 : ({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card
+        ≤ 2 * 2 ^ q.primeFactors.card := card_sq_modEq_le_two_mul_two_pow hq1 (hc q hq)
+    have h2 : 2 ^ q.primeFactors.card ≤ q.divisors.card :=
+      two_pow_primeFactors_card_le_card_divisors hq1
+    have h3 : (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+        ≤ 2 * ((q.divisors.card : ℕ) : ℝ) := by
+      have h4 : (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+          ≤ 2 * (2 : ℝ) ^ q.primeFactors.card := by
+        have hA : (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ)
+            ≤ ((2 * 2 ^ q.primeFactors.card : ℕ) : ℝ) := by exact_mod_cast h1
+        simpa using hA
+      have h5 : (2 : ℝ) ^ q.primeFactors.card ≤ ((q.divisors.card : ℕ) : ℝ) := by
+        exact_mod_cast h2
+      linarith
+    have h6 := div_le_div_of_nonneg_right h3 hqpos.le
+    refine h6.trans (le_of_eq ?_)
+    rw [mul_div_assoc]
+  calc ∑ q ∈ Finset.Icc 1 Q,
+        (({x ∈ Finset.range q | x ^ 2 ≡ c q [MOD q]}).card : ℝ) / (q : ℝ)
+      ≤ ∑ q ∈ Finset.Icc 1 Q, 2 * (((q.divisors.card : ℕ) : ℝ) / (q : ℝ)) :=
+        Finset.sum_le_sum hterm
+    _ = 2 * ∑ q ∈ Finset.Icc 1 Q, (((q.divisors.card : ℕ) : ℝ) / (q : ℝ)) := by
+        rw [Finset.mul_sum]
+    _ ≤ 2 * (1 + Real.log (Q : ℝ)) ^ 2 := by
+        refine mul_le_mul_of_nonneg_left (sum_card_divisors_div_le hQ) (by norm_num)
 
 /-- LEAF: the prime squares in the prime power part of display 1.5 against display 1.7, Wu 1993
 page 111, for l at most x^(1/3). For p^2 = c mod q there are at most 2^(omega(q) + 2) residue
