@@ -23,7 +23,12 @@ attribute [local instance] Classical.propDecidable
 The short interval character inputs A1.2 and A2.2 are cited on page 15
 with theta1 and theta2 above seven twelfths. The conditional major arc
 reduction in Task800 uses the square mean square before display 20 and
-the prime correction in display 26. -/
+the prime correction in display 26.
+OPEN. lclose 2026-12-14: the former body derived False from the sorry of the
+FALSE statement Task556a.prime_short_interval_character and its refutation
+prime_short_interval_character_universal_fails; that is not a proof and is
+removed. The corrected character inputs are Prep1121KLMajor.A12Corr and
+A22Corr, consumed by DQMajorArcChar.majorArcBlockHyp_of_char_inputs_cut. -/
 theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -34,10 +39,7 @@ theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
           H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
           ∀ n : ℕ, ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2 ≤
             C * windowY X ε / Real.log X ^ A := by
-  exfalso
-  exact Task556a.prime_short_interval_character_universal_fails
-    (fun B ε hB hε hε' =>
-      Task556a.prime_short_interval_character B ε hB hε hε')
+  sorry
 
 /-- P0088 pages 7, 8 and 15, hypothesis A2.3 and display 52.
 The independent auxiliary cutoff satisfies the power margin in Lemma 3.4.
