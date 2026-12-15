@@ -263,7 +263,16 @@ theorem region_transfer12 (i : ℕ) (hi : i ∈ labels12) (δ : ℝ) (hδ : 0 < 
       (((window N ε).filter (fun n =>
         pairModel {i} N (localization N ε) n + δ * scale N (localization N ε) n <
           singular n / Real.log N * roughModel {i} (localization N ε))).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  refine ⟨1 / 4, by norm_num, ?_⟩
+  intro ε B hε hε4 hB
+  have hi' : i = 53 ∨ i = 66 := by
+    simpa only [labels12, mem_insert, mem_singleton] using hi
+  rcases hi' with h | h
+  · exact?
+    sorry
+  · exact?
+    sorry
 
 /-- Jia Lemma 27 pages 281 and 282: Decomp564c.prime_to_rough12 from the leaves.
 CONDITIONAL ON pairModel12_le_primeModel and region_transfer12. Same type as the parent. -/
