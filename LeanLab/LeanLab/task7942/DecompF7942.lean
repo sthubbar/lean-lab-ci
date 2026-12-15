@@ -16,19 +16,35 @@ set_option Elab.async false
 
 /-- LEAF: The first half-million interval of the target range uses one shifted bitmap window to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk74_1_w0 : ∀ x : ℕ, 742000000 ≤ x → x ≤ 742499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 742000000) (x1 := 742499998) (lo := 742000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The second half-million interval of the target range uses one shifted bitmap window to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk74_1_w1 : ∀ x : ℕ, 742500000 ≤ x → x ≤ 742999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 742500000) (x1 := 742999998) (lo := 742500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The third half-million interval of the target range uses one shifted bitmap window to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk74_1_w2 : ∀ x : ℕ, 743000000 ≤ x → x ≤ 743499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 743000000) (x1 := 743499998) (lo := 743000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: The fourth half-million interval of the target range uses one shifted bitmap window to show that every even number has a prime small complement in the banded list. -/
 theorem leaf_chunk74_1_w3 : ∀ x : ℕ, 743500000 ≤ x → x ≤ 743999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 743500000) (x1 := 743999998) (lo := 743500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- Assembly of the split of `leaf_chunk74_1`: the four half-million leaves cover the whole interval by four consecutive range comparisons. -/
 theorem leaf_chunk74_1_F7942 : ∀ x : ℕ, 742000000 ≤ x → x ≤ 743999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
