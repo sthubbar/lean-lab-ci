@@ -1280,7 +1280,10 @@ theorem leaf_main_term_bound_exists_C_2 (ε ε0 c H0 C X0 : ℝ) :
       Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m))) →
     ∀ m : ℕ, (m : ℝ) ≤ X → 0 < m →
       ‖R1majPrime ε X P m - mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m‖ ≤
-        C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by exact False.elim (LeanLab.Pintz2021.DecompJ665.P_leaf_false LeanLab.Pintz2021.DecompJ665.leaf_P_exists)
+        C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by
+  -- lclose 12-14: the old body was exact False.elim of DecompJ665.P_leaf_false applied to the sorry DecompJ665.leaf_P_exists,
+  -- a proof of a REFUTED statement from a sorry and its own refutation. Restored to sorry; use DecompJ579.leaf_main_term_bound.
+  sorry
 
 /-- LEAF arXiv:1804.05561v1 display 8.28: the epsilon threshold and core constants exist -/
 theorem leaf_constants_exist_2 :
