@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_leaf_odd_sharp_bound_small_half_nine
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import LeanLab.HelfgottMajor.DecompF6553Q9Aux
 
 /-!
 Decomposition of `leaf_nine_q9_100` from `SPLIT_leaf_odd_sharp_bound_small_half_nine.lean`
@@ -28,7 +29,35 @@ theorem LEAF_q9_25 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  open LeanLab.HelfgottMajor.LL_DecompF6553_Aux in
+  have hneg := neg_one_val χ h_odd
+  interval_cases q <;> (try omega)
+  · obtain ⟨h1, h2⟩ := log_lo9 ((9 : ℕ) : ℝ) (by norm_num)
+    exact (case_9 χ hneg n hn).trans (B_ge _ 3.0 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((11 : ℕ) : ℝ) (by norm_num)
+    exact (case_11 χ hneg n hn).trans (B_ge _ 3.31 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((12 : ℕ) : ℝ) (by norm_num)
+    exact (case_12 χ hneg n hn).trans (B_ge _ 3.46 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((13 : ℕ) : ℝ) (by norm_num)
+    exact (case_13 χ hneg n hn).trans (B_ge _ 3.6 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((15 : ℕ) : ℝ) (by norm_num)
+    exact (case_15 χ hneg n hn).trans (B_ge _ 3.87 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((16 : ℕ) : ℝ) (by norm_num)
+    exact (case_16 χ hneg n hn).trans (B_ge _ 4.0 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((17 : ℕ) : ℝ) (by norm_num)
+    exact (case_17 χ hneg n hn).trans (B_ge _ 4.12 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((19 : ℕ) : ℝ) (by norm_num)
+    exact (case_19 χ hneg n hn).trans (B_ge _ 4.35 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo9 ((20 : ℕ) : ℝ) (by norm_num)
+    exact (case_20 χ hneg n hn).trans (B_ge _ 4.47 _ 2 0.6931471803 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo21 ((21 : ℕ) : ℝ) (by norm_num)
+    exact (case_21 χ hneg n hn).trans (B_ge _ 4.58 _ 3 1 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo21 ((23 : ℕ) : ℝ) (by norm_num)
+    exact (case_23 χ hneg n hn).trans (B_ge _ 4.79 _ 3 1 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo21 ((24 : ℕ) : ℝ) (by norm_num)
+    exact (case_24 χ hneg n hn).trans (B_ge _ 4.89 _ 3 1 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · obtain ⟨h1, h2⟩ := log_lo21 ((25 : ℕ) : ℝ) (by norm_num)
+    exact (case_25 χ hneg n hn).trans (B_ge _ 5.0 _ 3 1 (by norm_num) (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
 
 /-- LEAF: finite computation for the sharp odd Polya-Vinogradov bound on moduli 26 ≤ q ≤ 50,
 q ≢ 2 (mod 4), odd primitive characters, half period 2 * n < q, with n above the trivial
