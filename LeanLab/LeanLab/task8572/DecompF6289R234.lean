@@ -92,6 +92,121 @@ theorem dusart2010_pi_lower :
 
 /-! ### The eight step `liPV` series -/
 
+/-! #### integration by parts helpers (copied from DecompF6289, which keeps them private) -/
+
+private lemma hasDerivAt_inv_log_pow' (m : ℕ) {t : ℝ} (ht : 2 ≤ t) :
+    HasDerivAt (fun s : ℝ => 1 / (log s) ^ m) (-(m : ℝ) / (t * (log t) ^ (m + 1))) t := by
+  have ht0 : (0 : ℝ) < t := by linarith
+  rcases m with _ | m
+  · have h0 : (fun s : ℝ => 1 / (log s) ^ 0) = fun _ => (1:ℝ) := by funext s; simp
+    rw [h0]
+    have hz : (-((0:ℕ) : ℝ) / (t * (log t) ^ (0 + 1))) = 0 := by norm_num
+    rw [hz]
+    exact hasDerivAt_const (x := t) (c := (1:ℝ))
+  · have h1 : HasDerivAt (fun s : ℝ => log s) (1 / t) t := by
+      simpa [one_div] using Real.hasDerivAt_log ht0.ne'
+    have h2 : HasDerivAt (fun s : ℝ => (log s) ^ (m + 1))
+        (((m + 1 : ℕ) : ℝ) * (log t) ^ m * (1 / t)) t := by
+      have hh := h1.pow (m + 1)
+      convert hh using 1
+      simp
+    have h3 : HasDerivAt (fun s : ℝ => ((log s) ^ (m + 1))⁻¹)
+        (-(((m + 1 : ℕ) : ℝ) * (log t) ^ m * (1 / t)) / ((log t) ^ (m + 1)) ^ 2) t :=
+      h2.inv (by have := log_pos (by linarith : (1:ℝ) < t); positivity)
+    have hfun : (fun s : ℝ => 1 / (log s) ^ (m + 1)) = fun s => ((log s) ^ (m + 1))⁻¹ := by
+      funext s; rw [one_div]
+    rw [hfun]
+    convert h3 using 1
+    have hlt : (0:ℝ) < log t := log_pos (by linarith)
+    have ht0' : t ≠ 0 := ht0.ne'
+    have hl : log t ≠ 0 := hlt.ne'
+    field_simp
+    ring
+
+private lemma inv_log_ibp' (m : ℕ) {a b : ℝ} (ha : 2 ≤ a) (hab : a ≤ b) :
+    (∫ t in a..b, 1 / (log t) ^ m)
+      = (b / (log b) ^ m - a / (log a) ^ m)
+        + (m : ℝ) * ∫ t in a..b, 1 / (log t) ^ (m + 1) := by
+  have ha0 : (0:ℝ) < a := by linarith
+  have hder : ∀ t ∈ Set.uIcc a b,
+      HasDerivAt (fun s : ℝ => 1 / (log s) ^ m) (-(m : ℝ) / (t * (log t) ^ (m + 1))) t := by
+    intro t ht
+    rw [Set.uIcc_of_le hab] at ht
+    exact hasDerivAt_inv_log_pow' m (le_trans ha ht.1)
+  have hder_id : ∀ t ∈ Set.uIcc a b, HasDerivAt (fun s : ℝ => s) 1 t :=
+    fun t _ => hasDerivAt_id t
+  have hcont : IntervalIntegrable (fun t : ℝ => -(m : ℝ) / (t * (log t) ^ (m + 1)))
+      MeasureTheory.volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    apply ContinuousOn.div continuousOn_const
+    · refine continuousOn_id.mul ?_
+      refine ContinuousOn.pow ?_ (m + 1)
+      refine Real.continuousOn_log.mono ?_
+      intro t ht
+      rw [Set.uIcc_of_le hab] at ht
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      have : (1:ℝ) < t := by linarith [ht.1]
+      linarith
+    · intro t ht
+      rw [Set.uIcc_of_le hab] at ht
+      have ht1 : (1:ℝ) < t := by linarith [ht.1]
+      have h0 : (0:ℝ) < log t := log_pos ht1
+      have : 0 < t * (log t) ^ (m + 1) := by positivity
+      exact this.ne'
+  have hcont1 : IntervalIntegrable (fun _ : ℝ => (1:ℝ)) MeasureTheory.volume a b :=
+    intervalIntegrable_const
+  have hIBP := intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (u := fun s : ℝ => 1 / (log s) ^ m) (v := fun s : ℝ => s)
+    (u' := fun t : ℝ => -(m : ℝ) / (t * (log t) ^ (m + 1))) (v' := fun _ => (1:ℝ))
+    hder hder_id hcont hcont1
+  simp only [mul_one] at hIBP
+  have hkey : (∫ x in a..b, (-(m : ℝ) / (x * (log x) ^ (m + 1))) * x)
+      = -(m : ℝ) * ∫ x in a..b, 1 / (log x) ^ (m + 1) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le hab] at hx
+    have hx1 : (1:ℝ) < x := by linarith [hx.1]
+    have hx0 : x ≠ 0 := by positivity
+    have hlx : log x ≠ 0 := (log_pos hx1).ne'
+    field_simp
+  rw [hkey] at hIBP
+  have e1 : (1 / (log b) ^ m) * b = b / (log b) ^ m := by ring
+  have e2 : (1 / (log a) ^ m) * a = a / (log a) ^ m := by ring
+  rw [e1, e2] at hIBP
+  linarith [hIBP]
+
+private lemma ii_inv_log' (a b : ℝ) (ha : 2 ≤ a) (hb : 2 ≤ b) :
+    IntervalIntegrable (fun t : ℝ => 1 / log t) MeasureTheory.volume a b := by
+  apply ContinuousOn.intervalIntegrable
+  apply ContinuousOn.div continuousOn_const
+  · refine Real.continuousOn_log.mono ?_
+    intro t ht
+    rw [Set.mem_uIcc] at ht
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rcases ht with h | h <;> linarith [h.1, h.2]
+  · intro t ht
+    rw [Set.mem_uIcc] at ht
+    rcases ht with h | h
+    · exact (log_pos (by linarith [h.1])).ne'
+    · exact (log_pos (by linarith [h.1])).ne'
+
+private lemma ii_inv_log_pow' (m : ℕ) (a b : ℝ) (ha : 2 ≤ a) (hb : 2 ≤ b) :
+    IntervalIntegrable (fun t : ℝ => 1 / (log t) ^ m) MeasureTheory.volume a b := by
+  apply ContinuousOn.intervalIntegrable
+  apply ContinuousOn.div continuousOn_const
+  · refine ContinuousOn.pow ?_ m
+    refine Real.continuousOn_log.mono ?_
+    intro t ht
+    rw [Set.mem_uIcc] at ht
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rcases ht with h | h <;> linarith [h.1, h.2]
+  · intro t ht
+    rw [Set.mem_uIcc] at ht
+    have h0 : (0:ℝ) < log t := by
+      rcases ht with h | h <;> exact log_pos (by linarith [h.1])
+    exact pow_ne_zero m h0.ne'
+
 /-- LEAF: the eight step integration by parts expansion of `liPV` anchored at 1000, the
 in-tree `liPV_series` carried four steps further, with the `8!` remainder. -/
 theorem liPV_series8 (x : ℝ) (hx : (1000 : ℝ) ≤ x) :
@@ -104,7 +219,23 @@ theorem liPV_series8 (x : ℝ) (hx : (1000 : ℝ) ≤ x) :
          + 720 * (x / (log x) ^ 7 - 1000 / (log 1000) ^ 7)
          + 5040 * (x / (log x) ^ 8 - 1000 / (log 1000) ^ 8))
       + 40320 * ∫ t in (1000 : ℝ)..x, 1 / (log t) ^ 9 := by
-  sorry
+  have h2x : (2:ℝ) ≤ x := by linarith
+  have hs1 : (∫ t in (2:ℝ)..x, 1 / log t)
+      = (∫ t in (2:ℝ)..1000, 1 / log t) + ∫ t in (1000:ℝ)..x, 1 / log t := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (ii_inv_log' 2 1000 (by norm_num) (by norm_num))
+      (ii_inv_log' 1000 x (by norm_num) h2x)]
+  have s1 := inv_log_ibp' 1 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s2 := inv_log_ibp' 2 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s3 := inv_log_ibp' 3 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s4 := inv_log_ibp' 4 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s5 := inv_log_ibp' 5 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s6 := inv_log_ibp' 6 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s7 := inv_log_ibp' 7 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  have s8 := inv_log_ibp' 8 (a := (1000:ℝ)) (b := x) (by norm_num) hx
+  rw [liPV_eq_add h2x, hs1]
+  simp only [pow_one] at s1
+  linarith [s1, s2, s3, s4, s5, s6, s7, s8]
 
 /-- LEAF: the eight step remainder is at most 500 up to `10^10`. -/
 theorem li_rem8_le (x : ℝ) (hx : (1000 : ℝ) ≤ x) (hb : x ≤ (10 : ℝ) ^ 10) :
