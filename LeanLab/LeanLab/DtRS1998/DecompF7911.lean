@@ -26,7 +26,8 @@ theorem cray_middle1_blocks_k_2184_2263 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_2184_2500 k (by omega) (by omega)
 
 /-- LEAF: Checks the second quarter of the target interval.
 Blocks 2263 to 2341 of width 10^9 beginning at 2 * 10^13.
@@ -39,7 +40,8 @@ theorem cray_middle1_blocks_k_2263_2342 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_2184_2500 k (by omega) (by omega)
 
 /-- LEAF: Checks the third quarter of the target interval.
 Blocks 2342 to 2420 of width 10^9 beginning at 2 * 10^13.
@@ -52,7 +54,8 @@ theorem cray_middle1_blocks_k_2342_2421 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_2184_2500 k (by omega) (by omega)
 
 /-- LEAF: Checks the fourth quarter of the target interval.
 Blocks 2421 to 2499 of width 10^9 beginning at 2 * 10^13.
@@ -65,7 +68,8 @@ theorem cray_middle1_blocks_k_2421_2500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hlo hhi
+  exact cray_middle1_blocks_k_2184_2500 k (by omega) (by omega)
 
 /-- ASSEMBLY. P0037 Section 4.1 pages 209 and 210.
 The full statement of cray_middle1_blocks_k_2184_2500 from DecompF6784.lean,

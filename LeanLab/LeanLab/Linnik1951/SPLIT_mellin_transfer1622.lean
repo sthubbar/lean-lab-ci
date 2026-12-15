@@ -40,7 +40,9 @@ theorem mellin_lnL_expansion1622 (hG : LeanLab.DERZ1997.GRH) :
               (Real.exp (-(((p : ℕ) : ℝ) ^ (k + 2) / (N : ℝ))) : ℂ) *
                 Complex.exp
                   ((-(2 * Real.pi * α * (((p : ℕ) : ℝ) ^ (k + 2))) : ℝ) * Complex.I)) := by
-  sorry
+  intro N hN q hq χ hχ α
+  have hq1 : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  exact Task519.mellin_log_expansion519 hG N hN q hq1 χ hχ α
 
 private lemma exp_neg_mul_sq_le1622 {c x y : ℝ} (hc : 0 < c) (hx : 0 ≤ x) (hxy : x ≤ y) :
     Real.exp (-(c * y ^ 2)) ≤ Real.exp (-(c * x ^ 2)) := by

@@ -32,14 +32,22 @@ fixed choice α = 2, c₀ = 1, a = b = 12, c = 1. One finite check, no other
 hypothesis. -/
 theorem leaf_F9091_params :
     ∃ α c₀ a b c : ℝ, 1 < α ∧ 0 < c₀ ∧ 12 ≤ a ∧ a ≤ b ∧ 0 < c := by
-  sorry
+  exact ⟨2, 1, 12, 12, 1, by norm_num, by norm_num, by norm_num, le_refl _, by norm_num⟩
 
 /-- LEAF. Step two: if the modulus threshold is at least e, then for every
 modulus m above the threshold and every imaginary part, the logarithmic
 factor log (m * (1 + |ρ₀.im|)) is at least 1, hence positive. One inequality. -/
 theorem leaf_F9091_log_pos {K : ℝ} (hK : Real.exp 1 ≤ K) {m : ℕ} {ρ₀ : ℂ}
     (hm : K ≤ (m : ℝ)) : 1 ≤ Real.log (m * (1 + |ρ₀.im|)) := by
-  sorry
+  have hmpos : (0 : ℝ) < (m : ℝ) := lt_of_lt_of_le (Real.exp_pos 1) (hK.trans hm)
+  have h1 : (1 : ℝ) ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+  have hprod : Real.exp 1 ≤ (m : ℝ) * (1 + |ρ₀.im|) := by
+    calc Real.exp 1 ≤ K := hK
+      _ ≤ (m : ℝ) := hm
+      _ = (m : ℝ) * 1 := (mul_one _).symm
+      _ ≤ (m : ℝ) * (1 + |ρ₀.im|) := mul_le_mul_of_nonneg_left h1 hmpos.le
+  have hlog := Real.log_le_log (Real.exp_pos 1) hprod
+  rwa [Real.log_exp] at hlog
 
 /-- LEAF. Step three: the core statement. For the fixed constants
 α = 2, c₀ = 1, a = b = 12, c = 1 there is a modulus threshold K such that,

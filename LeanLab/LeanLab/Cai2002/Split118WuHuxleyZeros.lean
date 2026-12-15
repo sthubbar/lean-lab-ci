@@ -38,6 +38,8 @@ No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
+import LeanLab.BhowmikGrimmelt2026.SPLIT_primitive_psi_zero_expansion508
+import LeanLab.PNTPort.ExplicitPsi1.Edges
 import LeanLab.PNTPort.ZetaZeros.Sym
 import LeanLab.PNTPort.ZetaZeros.GoodHeight
 import LeanLab.Cai2002.Split118WuR1Large
@@ -56,19 +58,6 @@ theorem wuHux_zeros_finite (T : ℝ) :
   intro z hz
   refine ⟨?_, hz.1⟩
   exact ⟨⟨hz.2.1.le, hz.2.2.1.le⟩, abs_le.mp hz.2.2.2⟩
-
-/-- LEAF: the truncated explicit formula for psi, Davenport, Multiplicative Number Theory,
-chapter 17, displays 9 and 10, the form used by Huxley 1972 page 164: for 2 <= T <= X,
-psi(X) = X - sum over the zeros rho with |gamma| <= T of X^rho / rho + O(X log^2 X / T), the zeros
-counted with multiplicity. The terms log 2 pi, log (1 - X^(-2)) / 2, the jump of psi at an
-integer X and the zeros with |gamma| = T are absorbed, since X / T >= 1. Class HARD, a CITED
-wall; WAITING COPY of Davenport chapter 17. -/
-theorem leaf_wuHux_explicit_formula :
-    ∃ K : ℝ, 0 < K ∧ ∀ X T : ℝ, 2 ≤ X → 2 ≤ T → T ≤ X →
-      ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
-          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
-        K * X * Real.log X ^ 2 / T := by
-  sorry
 
 /-- Every `x ≥ 3` lies within `2/5` of a centre `3 + (4/5) j`. -/
 private theorem cover_r (x : ℝ) (hx : 3 ≤ x) : ∃ j : ℕ, |x - (3 + 4 / 5 * (j : ℝ))| ≤ 2 / 5 := by
@@ -299,6 +288,1154 @@ theorem leaf_wuHux_zero_count :
       _ ≤ (N0 / (2 * Real.log 2) + 8 * C + 1) * (T * Real.log T) := by nlinarith [hTlognn]
       _ = (N0 / (2 * Real.log 2) + 8 * C + 1) * T * Real.log T := by ring
 
+
+
+section ExplicitFormula508
+open Complex Set Filter Topology MeasureTheory
+open LeanLab.DERZ1997.Decomp1529b LeanLab.DERZ1997.Decomp1529a LeanLab.DERZ1997.Decomp1529b2
+private theorem wuHux_logDeriv_all_gen :
+    ∃ C : ℝ, 0 < C ∧ ∀ {T C₀ : ℝ}, 5 ≤ T → 0 ≤ C₀ →
+      (∀ σ ∈ Set.Icc (-1 / 2 : ℝ) 2, ∀ y ∈ ({T, -T} : Set ℝ),
+        riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+          ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤ C₀ * Real.log T ^ 2) →
+      ∀ σ : ℝ, σ ≤ 3 → ∀ y ∈ ({T, -T} : Set ℝ),
+        riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+          ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤
+            C * (1 + C₀) * Real.log T ^ 2 * (1 + |σ|) := by
+  obtain ⟨A, hA, hleft⟩ := LeanLab.PNTPort.ExplicitPsi1.Trivial.logDeriv_left_region
+  refine ⟨1 + ‖deriv riemannZeta ((3 / 2 : ℝ) : ℂ) / riemannZeta ((3 / 2 : ℝ) : ℂ)‖ + 3 * A + 2, by positivity,
+    ?_⟩
+  intro T C₀ hT hC₀ hstrip σ hσ y hy
+  set M : ℝ := ‖deriv riemannZeta ((3 / 2 : ℝ) : ℂ) / riemannZeta ((3 / 2 : ℝ) : ℂ)‖ with hMdef
+  set C : ℝ := 1 + M + 3 * A + 2 with hCdef
+  have hM : 0 ≤ M := norm_nonneg _
+  have hC : 0 < C := by rw [hCdef]; positivity
+  have hT0 : 0 < T := by linarith
+  have hyT : |y| = T := by rcases hy with rfl | rfl <;> simp [abs_of_pos hT0]
+  have hy1 : 1 ≤ |y| := by rw [hyT]; linarith
+  have hL1 : 1 ≤ Real.log T := by
+    rw [Real.le_log_iff_exp_le hT0]
+    linarith [Real.exp_one_lt_d9]
+  have hL2 : 1 ≤ Real.log T ^ 2 := by nlinarith
+  have hLle : Real.log T ≤ Real.log T ^ 2 := by nlinarith
+  have hσ1 : 1 ≤ 1 + |σ| := by linarith [abs_nonneg σ]
+  have hC1 : 1 + C₀ ≤ 1 + C₀ := le_rfl
+  have hCpos : 0 ≤ 1 + C₀ := by linarith
+  have hCC1 : C₀ ≤ C * (1 + C₀) := by
+    nlinarith [hC₀, mul_nonneg hC.le hCpos, abs_nonneg σ]
+  by_cases hneg : σ < -1 / 2
+  · obtain ⟨hne, hb⟩ := hleft σ y hneg.le hy1
+    refine ⟨hne, ?_⟩
+    have hlog : Real.log (|y| + 3) ≤ 2 * Real.log T := by
+      have h3 : (|y| : ℝ) + 3 ≤ T ^ 2 := by rw [hyT]; nlinarith
+      calc Real.log (|y| + 3) ≤ Real.log (T ^ 2) := Real.log_le_log (by positivity) h3
+        _ = 2 * Real.log T := by rw [Real.log_pow]; norm_num
+    have hlogA := mul_le_mul_of_nonneg_left hlog hA.le
+    have hnegσ : -σ = |σ| := (abs_of_neg (by linarith)).symm
+    have hCC : 3 * A + 1 ≤ C := by rw [hCdef]; nlinarith
+    have hinner : A * Real.log (|y| + 3) - σ + A ≤
+        (3 * A + 1) * Real.log T ^ 2 * (1 + |σ|) := by
+      rw [sub_eq_add_neg, hnegσ]
+      nlinarith [mul_nonneg hA.le (by positivity : (0:ℝ) ≤ Real.log T ^ 2 * |σ|),
+        mul_nonneg hA.le (by positivity : (0:ℝ) ≤ Real.log T ^ 2), mul_nonneg hA.le (by linarith : (0:ℝ) ≤ Real.log T)]
+    refine hb.trans (hinner.trans ?_)
+    have hstep : (3 * A + 1) * Real.log T ^ 2 * (1 + |σ|) ≤
+        C * (1 + C₀) * Real.log T ^ 2 * (1 + |σ|) := by
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      nlinarith [hCpos, hCC]
+    exact hstep
+  · have hσlo : -1 / 2 ≤ σ := le_of_not_gt hneg
+    by_cases hσhi : σ ≤ 2
+    · obtain ⟨hne, hb⟩ := hstrip σ ⟨hσlo, hσhi⟩ y hy
+      refine ⟨hne, ?_⟩
+      calc ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖
+          ≤ C₀ * Real.log T ^ 2 := hb
+        _ ≤ C * (1 + C₀) * Real.log T ^ 2 * (1 + |σ|) := by
+            have h1 : C₀ * Real.log T ^ 2 ≤ C * (1 + C₀) * Real.log T ^ 2 := by
+              apply mul_le_mul_of_nonneg_right hCC1 (by positivity)
+            nlinarith [h1, mul_nonneg (mul_nonneg hC.le hCpos)
+              (by positivity : (0:ℝ) ≤ Real.log T ^ 2), mul_nonneg (abs_nonneg σ)
+              (by positivity : (0:ℝ) ≤ C * (1 + C₀) * Real.log T ^ 2), sq_nonneg (Real.log T)]
+    · have hσ2 : 2 < σ := lt_of_not_ge hσhi
+      by_cases hσ3 : 3 / 2 ≤ σ
+      · have hne : riemannZeta ((σ : ℂ) + y * I) ≠ 0 := by
+          apply riemannZeta_ne_zero_of_one_lt_re
+          simp only [add_re, ofReal_re, mul_re, I_re, ofReal_im, mul_zero, I_im, mul_one]
+          linarith
+        refine ⟨hne, ?_⟩
+        have hb : ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤ M := by
+          have hre : ((σ : ℂ) + y * I).re = σ := by simp
+          exact LeanLab.PNTPort.ExplicitPsi1.Trivial.logDeriv_right_le (u := (σ : ℂ) + y * I)
+            (by rw [hre]; linarith)
+        refine hb.trans ?_
+        have hMC : M ≤ C := by rw [hCdef]; nlinarith
+        calc M ≤ C := hMC
+          _ ≤ C * Real.log T ^ 2 := le_mul_of_one_le_right hC.le hL2
+          _ ≤ C * (1 + C₀) * Real.log T ^ 2 := by
+              apply mul_le_mul_of_nonneg_right _ (by positivity)
+              nlinarith [hCpos, hC.le]
+          _ ≤ C * (1 + C₀) * Real.log T ^ 2 * (1 + |σ|) :=
+              le_mul_of_one_le_right (by positivity) hσ1
+      · exact absurd hσ2 (by linarith)
+
+open LeanLab.Routes.Decomp1551a in
+/-- The horizontal-edge integral bound of `Decomp1529b.perron_horizontal_bound197`, with the
+separation hypothesis replaced by explicit `riemannZeta'/riemannZeta` bounds. -/
+private theorem wuHux_horizontal_gen {x T B : ℝ} (hx : 2 ≤ x) (hT : 2 ≤ T) (hB : 0 ≤ B)
+    (hln : ∀ σ : ℝ, σ ≤ 3 → ∀ y ∈ ({T, -T} : Set ℝ),
+      riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+        ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤
+          B * Real.log T ^ 2 * (1 + |σ|)) :
+    ∀ a : ℝ, a ≤ 0 → ∀ y ∈ ({T, -T} : Set ℝ),
+      IntervalIntegrable (fun u : ℝ => fK x ((u : ℂ) + y * I)) volume a
+          (1 + 1 / Real.log x) ∧
+      ‖∫ u in a..(1 + 1 / Real.log x), fK x ((u : ℂ) + y * I)‖ ≤
+        39 * B * (x * Real.log T ^ 2 / T) := by
+  have hnegative {a : ℝ} (ha : a ≤ 0) :
+      ∫ u in a..0, Real.exp (u / 2) * (1 - u) ≤ 6 := by
+    have hd (u : ℝ) : HasDerivAt (fun v : ℝ => (6 - 2 * v) * Real.exp (v / 2))
+        (Real.exp (u / 2) * (1 - u)) u := by
+      have h1 : HasDerivAt (fun v : ℝ => 6 - 2 * v) (-2) u := by
+        convert (hasDerivAt_const u (6 : ℝ)).sub ((hasDerivAt_id u).const_mul 2) using 1
+        · funext v
+          simp [id]
+        · norm_num
+      have h2 : HasDerivAt (fun v : ℝ => Real.exp (v / 2)) (Real.exp (u / 2) / 2) u := by
+        convert ((hasDerivAt_id u).div_const 2).exp using 1
+        · funext v
+          simp [id, div_eq_mul_inv]
+        · simp [id, div_eq_mul_inv]
+      convert h1.mul h2 using 1 <;> ring
+    have hi : IntervalIntegrable (fun u : ℝ => Real.exp (u / 2) * (1 - u)) volume a 0 :=
+      (by fun_prop : Continuous (fun u : ℝ => Real.exp (u / 2) * (1 - u))).intervalIntegrable _ _
+    have heq := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u) hi
+    rw [heq]
+    have hp : 0 ≤ (6 - 2 * a) * Real.exp (a / 2) := mul_nonneg (by linarith) (Real.exp_pos _).le
+    norm_num only [mul_zero, sub_zero, zero_div, Real.exp_zero, mul_one]
+    linarith
+  intro a ha y hy
+  have hx0 : 0 < x := by linarith
+  have hT0 : 0 < T := by linarith
+  have hLx : 1 / 2 ≤ Real.log x := by
+    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hx
+    have := Real.log_two_gt_d9
+    linarith
+  have hLx0 : 0 < Real.log x := by linarith
+  let c : ℝ := 1 + 1 / Real.log x
+  have hc0 : 0 < c := by dsimp [c]; positivity
+  have hc3 : c ≤ 3 := by
+    have hh : 1 / Real.log x ≤ 2 := (div_le_iff₀ hLx0).mpr (by linarith)
+    dsimp [c]
+    linarith
+  have hxc : x ^ c ≤ 3 * x := by
+    have heq : x ^ c = x * Real.exp 1 := by
+      dsimp [c]
+      rw [Real.rpow_add hx0, Real.rpow_one, Real.rpow_def_of_pos hx0]
+      congr 1
+      rw [mul_one_div_cancel hLx0.ne']
+    rw [heq]
+    nlinarith [Real.exp_one_lt_three]
+  let D : ℝ := B * Real.log T ^ 2 / T
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  have hyT : |y| = T := by rcases hy with rfl | rfl <;> simp [abs_of_pos hT0]
+  have hy0 : y ≠ 0 := by intro hh; rw [hh, abs_zero] at hyT; linarith
+  have hbound : ∀ u : ℝ, u ≤ 3 →
+      riemannZeta ((u : ℂ) + y * I) ≠ 0 ∧
+      ‖deriv riemannZeta ((u : ℂ) + y * I) / riemannZeta ((u : ℂ) + y * I)‖ ≤
+        B * Real.log T ^ 2 * (1 + |u|) := by
+    intro u hu
+    exact hln u hu y hy
+  have hpoint {u : ℝ} (hu : u ≤ 3) :
+      ‖fK x ((u : ℂ) + y * I)‖ ≤ D * x ^ u * (1 + |u|) := by
+    let z : ℂ := (u : ℂ) + y * I
+    have hden : T ≤ ‖z‖ := by
+      have hh := Complex.abs_im_le_norm z
+      simpa [z, hyT] using hh
+    have hn := (hbound u hu).2
+    change ‖-logDeriv riemannZeta z * (x : ℂ) ^ z / z‖ ≤ _
+    rw [norm_div, norm_mul, norm_neg, logDeriv_apply,
+      Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+    have hre : z.re = u := by simp [z]
+    rw [hre]
+    calc
+      _ ≤ (B * Real.log T ^ 2 * (1 + |u|)) * x ^ u / ‖z‖ :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hn (by positivity)) (norm_nonneg _)
+      _ ≤ (B * Real.log T ^ 2 * (1 + |u|)) * x ^ u / T :=
+        div_le_div_of_nonneg_left (by positivity) hT0 hden
+      _ = _ := by dsimp [D]; ring
+  have hcont : ContinuousOn (fun u : ℝ => fK x ((u : ℂ) + y * I)) (Set.Icc a c) := by
+    intro u hu
+    have hzne := (hbound u (by linarith [hu.2])).1
+    have hz0 : (u : ℂ) + y * I ≠ 0 := by
+      intro hh
+      have hi := congrArg Complex.im hh
+      simp at hi
+      exact hy0 hi
+    have hz1 : (u : ℂ) + y * I ≠ 1 := by
+      intro hh
+      have hi := congrArg Complex.im hh
+      simp at hi
+      exact hy0 hi
+    have hcA : ContinuousAt (fK x) ((u : ℂ) + y * I) :=
+      (perron_integrand_analytic197 hx0 hz0 hz1 hzne).continuousAt
+    have hcB : ContinuousAt (fun v : ℝ => (v : ℂ) + y * I) u := by fun_prop
+    have hcC : ContinuousAt (fun v : ℝ => fK x ((v : ℂ) + y * I)) u :=
+      ContinuousAt.comp (g := fK x) (f := fun v : ℝ => (v : ℂ) + y * I) hcA hcB
+    exact hcC.continuousWithinAt
+  have hac : a ≤ c := by linarith
+  have hint : IntervalIntegrable (fun u : ℝ => fK x ((u : ℂ) + y * I)) volume a c :=
+    hcont.intervalIntegrable_of_Icc hac
+  refine ⟨hint, ?_⟩
+  have hi0 : IntervalIntegrable (fun u : ℝ => fK x ((u : ℂ) + y * I)) volume a 0 :=
+    (hcont.mono (Set.Icc_subset_Icc le_rfl hc0.le)).intervalIntegrable_of_Icc ha
+  have h0i : IntervalIntegrable (fun u : ℝ => fK x ((u : ℂ) + y * I)) volume 0 c :=
+    (hcont.mono (Set.Icc_subset_Icc ha le_rfl)).intervalIntegrable_of_Icc hc0.le
+  have hneg : ‖∫ u in a..0, fK x ((u : ℂ) + y * I)‖ ≤ 6 * D := by
+    have hh := intervalIntegral.norm_integral_le_of_norm_le (μ := volume)
+      (f := fun u : ℝ => fK x ((u : ℂ) + y * I))
+      (g := fun u : ℝ => D * (Real.exp (u / 2) * (1 - u))) ha
+      (Filter.Eventually.of_forall (fun u hu => by
+        have hu0 : u ≤ 0 := hu.2
+        have hxp : x ^ u ≤ Real.exp (u / 2) := by
+          rw [Real.rpow_def_of_pos hx0]
+          apply Real.exp_le_exp.mpr
+          have hmul := mul_le_mul_of_nonpos_right hLx hu0
+          nlinarith
+        calc
+          _ ≤ D * x ^ u * (1 + |u|) := hpoint (by linarith)
+          _ = D * (x ^ u * (1 - u)) := by rw [abs_of_nonpos hu0]; ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hxp (by linarith)) hD))
+      ((by fun_prop : Continuous (fun u : ℝ => D * (Real.exp (u / 2) * (1 - u)))).intervalIntegrable _ _)
+    rw [intervalIntegral.integral_const_mul] at hh
+    exact hh.trans (by have := mul_le_mul_of_nonneg_left (hnegative ha) hD; nlinarith)
+  have hpos : ‖∫ u in (0 : ℝ)..c, fK x ((u : ℂ) + y * I)‖ ≤ 36 * D * x := by
+    have hh := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := (0 : ℝ)) (b := c) (C := 12 * D * x) (fun u hu => by
+        rw [Set.uIoc_of_le hc0.le] at hu
+        have hu0 : 0 ≤ u := hu.1.le
+        have hpow : x ^ u ≤ 3 * x :=
+          (Real.rpow_le_rpow_of_exponent_le (by linarith) hu.2).trans hxc
+        have hab : 1 + |u| ≤ 4 := by rw [abs_of_nonneg hu0]; linarith [hu.2]
+        calc
+          _ ≤ D * x ^ u * (1 + |u|) := hpoint (by linarith [hu.2])
+          _ ≤ D * (3 * x) * 4 := mul_le_mul (mul_le_mul_of_nonneg_left hpow hD) hab
+            (by positivity) (by positivity)
+          _ = _ := by ring)
+    rw [sub_zero, abs_of_pos hc0] at hh
+    exact hh.trans (by have := mul_le_mul_of_nonneg_left hc3 (show 0 ≤ 12 * D * x by positivity); nlinarith)
+  rw [← intervalIntegral.integral_add_adjacent_intervals hi0 h0i]
+  have hh := norm_add_le (∫ u in a..0, fK x ((u : ℂ) + y * I))
+    (∫ u in (0 : ℝ)..c, fK x ((u : ℂ) + y * I))
+  have hscale := mul_le_mul_of_nonneg_left hx hD
+  have hsum : ‖(∫ u in a..0, fK x ((u : ℂ) + y * I)) +
+      (∫ u in (0 : ℝ)..c, fK x ((u : ℂ) + y * I))‖ ≤ 39 * D * x :=
+    hh.trans (by nlinarith)
+  convert hsum using 1 <;> dsimp [D] <;> ring
+
+open LeanLab.Routes.Decomp1551a in
+/-- The contour shift of `Decomp1529b.contour_shift` with the separation hypothesis replaced by
+explicit `riemannZeta'/riemannZeta` bounds on `[-1/2, 2] x {±iT}` (the shape produced by
+`PNTPort.ExplicitPsi1.good_height_pm`), uniformly in `x` and `T`. -/
+private theorem wuHux_contour_gen :
+    ∃ C : ℝ, 0 < C ∧ ∀ {x T B : ℝ}, 2 ≤ x → 5 ≤ T → 0 ≤ B →
+      (∀ σ ∈ Set.Icc (-1 / 2 : ℝ) 2, ∀ y ∈ ({T, -T} : Set ℝ),
+        riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+          ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤ B * Real.log T ^ 2) →
+      ∀ hfin : (zetaZeros T).Finite,
+      ‖perronPsi x (1 + 1 / Real.log x) T -
+          ((x : ℂ) - ∑ ρ ∈ hfin.toFinset, (zetaMult ρ : ℂ) * (x : ℂ) ^ ρ / ρ
+            - Real.log (2 * Real.pi) - (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ)))‖ ≤
+        C * (1 + B) * (x * Real.log T ^ 2 / T) := by
+  obtain ⟨Cl, hClpos, hCl⟩ := wuHux_logDeriv_all_gen
+  refine ⟨2 * (39 * Cl) + 2, by positivity, ?_⟩
+  intro x T B hx hT hB hstrip hfin
+  set B' : ℝ := Cl * (1 + B) with hB'def
+  have hB'0 : 0 ≤ B' := by rw [hB'def]; positivity
+  have hB' : ∀ σ : ℝ, σ ≤ 3 → ∀ y ∈ ({T, -T} : Set ℝ),
+      riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+        ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤
+          B' * Real.log T ^ 2 * (1 + |σ|) := by
+    intro σ hσ y hy
+    exact hCl (C₀ := B) (by linarith) hB hstrip σ hσ y hy
+  have hhor := wuHux_horizontal_gen (x := x) (T := T) (B := B') hx (by linarith) hB'0 hB'
+  have hx1 : 1 < x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hT0 : 0 < T := by linarith
+  have hlog : 0 < Real.log x := Real.log_pos hx1
+  let c : ℝ := 1 + 1 / Real.log x
+  have hc : 1 < c := by dsimp [c]; linarith [one_div_pos.mpr hlog]
+  have hc3 : c ≤ 3 := by
+    have hh := Real.log_le_log (by norm_num : (0:ℝ)<2) hx
+    have : 1/2 ≤ Real.log x := by linarith [Real.log_two_gt_d9]
+    have : 1 / Real.log x ≤ 2 := (div_le_iff₀ hlog).mpr (by linarith)
+    dsimp [c]; linarith
+  let V (a : ℝ) : ℂ := ∫ t in -T..T, fK x ((a:ℂ)+t*I)
+  let H (a b y : ℝ) : ℂ := ∫ u in a..b, fK x ((u:ℂ)+y*I)
+  let r : ℂ := 1/(2*Real.pi)
+  let s : ℂ := 1/(2*Real.pi*I)
+  let Q : ℂ := (x:ℂ) - ∑ ρ ∈ hfin.toFinset, (zetaMult ρ:ℂ)*(x:ℂ)^ρ/ρ - Real.log (2*Real.pi)
+  have hbound : ∀ u : ℝ, u ≤ 3 → ∀ y ∈ ({T,-T}:Set ℝ), riemannZeta ((u:ℂ)+y*I) ≠ 0 := by
+    intro u hu y hy
+    exact (hB' u hu y hy).1
+  have hbd : ∀z ∈ RectangleBorder ⟨-1/2,-T⟩ ⟨c,T⟩, riemannZeta z ≠ 0 := by
+    intro z hz
+    have hzR := rectangleBorder_subset_rectangle _ _ hz
+    have hmem := (LeanLab.PNTPort.ExplicitPsi1.mem_rect
+      (by linarith : (-1/2:ℝ) ≤ c) hT0.le).mp hzR
+    rcases LeanLab.PNTPort.ExplicitPsi1.border_cases hz with h | h | h | h
+    · have he : z = (z.re:ℂ)+(-T:ℝ)*I := by apply Complex.ext <;> simp [h]
+      rw [he]; exact hbound z.re (by linarith [hmem.1.2]) (-T) (by simp)
+    · have he : z = (-1/2:ℂ)+z.im*I := by apply Complex.ext <;> simp [h]
+      rw [he]; simpa using LeanLab.PNTPort.ZetaZeros.zeta_left_ne z.im
+    · have he : z = (z.re:ℂ)+T*I := by apply Complex.ext <;> simp [h]
+      rw [he]; exact hbound z.re (by linarith [hmem.1.2]) T (by simp)
+    · exact riemannZeta_ne_zero_of_one_lt_re (by linarith)
+  have hcentral : RectangleIntegral' (fK x) ⟨-1/2,-T⟩ ⟨c,T⟩ = Q := by
+    have hrect := perron_rect_explicit197 hx0 hc hT0 hbd
+    have hset : (LeanLab.PNTPort.ExplicitPsi1.zeros_rect_finite c T).toFinset =
+        hfin.toFinset := by
+      ext z
+      simp only [Set.Finite.mem_toFinset]
+      rw [perron_zeros_rect197 hc hT0.le]
+    rw [hset] at hrect
+    rw [hrect]
+    dsimp [Q]
+    simp only [zetaMult, mul_div_assoc]
+    ring
+  have hr : ‖r‖ ≤ 1 := by
+    norm_num [r, norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+    simpa [mul_inv, mul_comm] using (inv_le_one₀ (by positivity : (0:ℝ) < 2 * Real.pi)).mpr
+      (show 1 ≤ 2 * Real.pi by linarith [Real.pi_gt_three])
+  have hs : ‖s‖ ≤ 1 := by
+    have he : s = r / I := by dsimp [r,s]; field_simp
+    rw [he, norm_div, norm_I, div_one]
+    exact hr
+  have hP : perronPsi x c T = r * V c := perronPsi_eq_logDeriv197 hc
+  have hK : ∀ K : ℕ, 1 ≤ K →
+      ‖perronPsi x c T - (Q + (TrivU x K:ℂ))‖ ≤
+        ‖V (-2*(K:ℝ)-1/2)‖ + 2*(39*B')*(x*Real.log T^2/T) := by
+    intro K hK
+    let a : ℝ := -2*(K:ℝ)-1/2
+    have ha : a ≤ 0 := by dsimp [a]; have := Nat.cast_nonneg (α:=ℝ) K; linarith
+    have hi (y:ℝ) (hy:y∈({T,-T}:Set ℝ)) := (hhor a ha y hy).1
+    have hi0 (y:ℝ) (hy:y∈({T,-T}:Set ℝ)) := (hhor (-1/2) (by norm_num) y hy).1
+    have hadj (y:ℝ) (hy:y∈({T,-T}:Set ℝ)) : H a (-1/2) y + H (-1/2) c y = H a c y := by
+      exact intervalIntegral.integral_add_adjacent_intervals ((hi y hy).trans (hi0 y hy).symm) (hi0 y hy)
+    have hl := perron_rect_left197 hx0 hK hT0
+    rw [perron_triv_sum197] at hl
+    rw [perron_rect_decomp197] at hl hcentral
+    change r*(V (-1/2)-V a)+s*(H a (-1/2) (-T)-H a (-1/2) T) = _ at hl
+    change r*(V c-V (-1/2))+s*(H (-1/2) c (-T)-H (-1/2) c T) = Q at hcentral
+    have heq : perronPsi x c T - (Q+(TrivU x K:ℂ)) =
+        r*V a-s*(H a c (-T)-H a c T) := by
+      rw [hP]
+      linear_combination hcentral + hl - s*(hadj (-T) (by simp)) + s*(hadj T (by simp))
+    rw [heq]
+    calc
+      _ ≤ ‖r*V a‖ + ‖s*(H a c (-T)-H a c T)‖ := norm_sub_le _ _
+      _ ≤ ‖V a‖ + (‖H a c (-T)‖+‖H a c T‖) := by
+        rw [norm_mul,norm_mul]
+        exact add_le_add (mul_le_of_le_one_left (norm_nonneg _) hr)
+          ((mul_le_of_le_one_left (norm_nonneg _) hs).trans (norm_sub_le _ _))
+      _ ≤ _ := by
+        have h1 := (hhor a ha (-T) (by simp)).2
+        have h2 := (hhor a ha T (by simp)).2
+        change ‖H a c (-T)‖ ≤ _ at h1
+        change ‖H a c T‖ ≤ _ at h2
+        linarith
+  have hU : Tendsto (fun K:ℕ => (TrivU x K:ℂ)) atTop (nhds (TrivInf x:ℂ)) :=
+    (Complex.continuous_ofReal.tendsto _).comp (trivU_tendsto x hx1)
+  have hleft := perron_left_edge_limit197 hx1 hT0
+  have hlim1 : Tendsto (fun K:ℕ => ‖perronPsi x c T - (Q+(TrivU x K:ℂ))‖) atTop
+      (nhds ‖perronPsi x c T - (Q+(TrivInf x:ℂ))‖) :=
+    (tendsto_const_nhds.sub (tendsto_const_nhds.add hU)).norm
+  have hlim2 : Tendsto (fun K:ℕ => ‖V (-2*(K:ℝ)-1/2)‖ + 2*(39*B')*(x*Real.log T^2/T)) atTop
+      (nhds (0 + 2*(39*B')*(x*Real.log T^2/T))) := by
+    simpa only [norm_zero] using hleft.norm.add_const (2*(39*B')*(x*Real.log T^2/T))
+  have hfinal : ‖perronPsi x c T - (Q+(TrivInf x:ℂ))‖ ≤ 0 + 2*(39*B')*(x*Real.log T^2/T) :=
+    le_of_tendsto_of_tendsto hlim1 hlim2 (Filter.eventually_atTop.2 ⟨1,hK⟩)
+  have hconst : 2 * (39 * B') * (x * Real.log T ^ 2 / T) ≤
+      (2 * (39 * Cl) + 2) * (1 + B) * (x * Real.log T ^ 2 / T) := by
+    have h0 : 0 ≤ x * Real.log T ^ 2 / T := by positivity
+    have h1 : B' = Cl * (1 + B) := hB'def
+    have h2 : 2 * (39 * B') ≤ (2 * (39 * Cl) + 2) * (1 + B) := by
+      rw [h1]; nlinarith [hClpos.le, hB, mul_nonneg hClpos.le hB]
+    exact mul_le_mul_of_nonneg_right h2 h0
+  have hfin2 : ‖perronPsi x c T - (Q+(TrivInf x:ℂ))‖ ≤
+      2 * (39 * B') * (x * Real.log T ^ 2 / T) := by
+    simpa using hfinal
+  exact (hfin2.trans hconst) |> fun h => by
+    simpa [c,Q,TrivInf,zpow_neg,sub_eq_add_neg, mul_assoc] using h
+
+/-- The sharp truncated explicit formula for `riemannZeta` at a good height, valid at **every** height
+`5 <= T` (the `T <= x` restriction of `Decomp1529b2.explicit_formula_good266` is dropped: there it
+only compared `log T` with `log x`). -/
+private theorem wuHux_explicit_gen :
+    ∃ A : ℝ, 0 < A ∧ ∀ {x T B : ℝ}, 2 ≤ x → 5 ≤ T → 0 ≤ B →
+      (∀ n : ℕ, (n : ℝ) ≠ x) →
+      (∀ σ ∈ Set.Icc (-1 / 2 : ℝ) 2, ∀ y ∈ ({T, -T} : Set ℝ),
+        riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+          ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤ B * Real.log T ^ 2) →
+      ∀ hfin : (zetaZeros T).Finite,
+      ‖(Chebyshev.psi x : ℂ) - x +
+          ∑ ρ ∈ hfin.toFinset, (zetaMult ρ : ℂ) * (x : ℂ) ^ ρ / ρ‖ ≤
+        A * (1 + B) * (x * Real.log x ^ 2 / T + Real.log x + x * Real.log T ^ 2 / T) := by
+  obtain ⟨C, hCpos, hcont⟩ := wuHux_contour_gen
+  refine ⟨432 + 2 * C + 2 * (|Real.log (2 * Real.pi)| + 1) + 1, by positivity, ?_⟩
+  intro x T B hx hT hB hxn hstrip hfin
+  set K : ℝ := |Real.log (2 * Real.pi)| + 1 with hKdef
+  have hK0 : 0 ≤ K := by rw [hKdef]; positivity
+  have hx0 : 0 < x := by linarith
+  have hT0 : 0 < T := by linarith
+  set a : ℝ := x * Real.log x ^ 2 / T with hadef
+  set b : ℝ := Real.log x with hbdef
+  set cc : ℝ := x * Real.log T ^ 2 / T with hccdef
+  have ha0 : 0 ≤ a := by rw [hadef]; exact div_nonneg (by positivity) hT0.le
+  have hb0 : 0 ≤ b := by rw [hbdef]; linarith [Real.log_pos (by linarith : (1:ℝ) < x)]
+  have hc0 : 0 ≤ cc := by rw [hccdef]; exact div_nonneg (by positivity) hT0.le
+  have hsum0 : 0 ≤ a + b + cc := by linarith
+  have hbhalf : (1 / 2 : ℝ) ≤ b := by
+    rw [hbdef]
+    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hx
+    linarith [Real.log_two_gt_d9]
+  have hper := perron_error_arbitrary266 (x := x) (T := T) hx (by linarith) hxn
+  have hcontb := hcont hx hT hB hstrip hfin
+  have hw : 1 / 2 ≤ 1 - x ^ (-2 : ℤ) := by
+    have hs : 2 ≤ x ^ 2 := by nlinarith
+    have hi : (x ^ 2)⁻¹ ≤ (2 : ℝ)⁻¹ := by
+      simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hs
+    simp only [zpow_neg, zpow_ofNat] at *
+    norm_num at hi
+    linarith
+  have hw1 : 1 - x ^ (-2 : ℤ) ≤ 1 := by
+    have : 0 ≤ x ^ (-2 : ℤ) := by positivity
+    linarith
+  have hcorr : |Real.log (1 - x ^ (-2 : ℤ))| ≤ 1 := by
+    have hlo := Real.one_sub_inv_le_log_of_pos (by linarith : 0 < 1 - x ^ (-2 : ℤ))
+    have hi : (1 - x ^ (-2 : ℤ))⁻¹ ≤ (1 / 2 : ℝ)⁻¹ := by
+      simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 2) hw
+    have hhi := Real.log_nonpos (by linarith : 0 ≤ 1 - x ^ (-2 : ℤ)) hw1
+    rw [abs_of_nonpos hhi]
+    norm_num only [one_div, inv_inv] at hi
+    linarith
+  have hcorrection : ‖(Real.log (2 * Real.pi) : ℂ) +
+      (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))‖ ≤ K := by
+    rw [hKdef]
+    refine (norm_add_le _ _).trans ?_
+    have h2 : ‖(1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))‖ ≤ 1 / 2 := by
+      have hval : ‖(1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))‖ =
+          (1 / 2) * |Real.log (1 - x ^ (-2 : ℤ))| := by
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        norm_num
+      rw [hval]
+      nlinarith [hcorr]
+    have h1 : ‖(Real.log (2 * Real.pi) : ℂ)‖ = |Real.log (2 * Real.pi)| := by
+      rw [Complex.norm_real, Real.norm_eq_abs]
+    rw [h1]
+    linarith
+  set Z : ℂ := ∑ ρ ∈ hfin.toFinset, (zetaMult ρ : ℂ) * (x : ℂ) ^ ρ / ρ with hZdef
+  have heq : (Chebyshev.psi x : ℂ) - x + Z =
+      ((Chebyshev.psi x : ℂ) - perronPsi x (1 + 1 / Real.log x) T) +
+        (perronPsi x (1 + 1 / Real.log x) T -
+          ((x : ℂ) - Z - Real.log (2 * Real.pi) -
+            (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ)))) -
+        ((Real.log (2 * Real.pi) : ℂ) + (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))) := by
+    ring
+  -- the arithmetic bookkeeping
+  set A : ℝ := 432 + 2 * C + 2 * K + 1 with hAdef
+  have hA432 : (432 : ℝ) ≤ A := by rw [hAdef]; nlinarith [hCpos.le, hK0]
+  have hAC : C ≤ A := by rw [hAdef]; nlinarith [hCpos.le, hK0]
+  have hA2K : 2 * K ≤ A := by rw [hAdef]; nlinarith [hCpos.le, hK0]
+  have hA0 : 0 ≤ A := by linarith
+  have hB0 : 0 ≤ 1 + B := by linarith
+  have hAB : (1 / 2 : ℝ) ≤ (1 + B) * (a + b + cc) := by
+    have h1 : (1 : ℝ) ≤ 1 + B := by linarith
+    have h2 : (1 / 2 : ℝ) ≤ a + b + cc := by linarith
+    calc (1 / 2 : ℝ) = 1 * (1 / 2) := by ring
+      _ ≤ (1 + B) * (a + b + cc) := mul_le_mul h1 h2 (by norm_num) (by linarith)
+  have htotal : 432 * (a + b) + C * (1 + B) * cc + K ≤ A * (1 + B) * (a + b + cc) := by
+    have h1B : (1 : ℝ) ≤ 1 + B := by linarith
+    have e1 : 432 * (a + b) ≤ 432 * (1 + B) * (a + b + cc) := by
+      have h : a + b ≤ a + b + cc := by linarith
+      have h2 : 432 * (a + b) ≤ 432 * (a + b + cc) :=
+        mul_le_mul_of_nonneg_left h (by norm_num)
+      have h3 : 432 * (a + b + cc) ≤ 432 * (1 + B) * (a + b + cc) := by
+        have h4 : (432 : ℝ) ≤ 432 * (1 + B) := by nlinarith
+        calc 432 * (a + b + cc) ≤ (432 * (1 + B)) * (a + b + cc) :=
+              mul_le_mul_of_nonneg_right h4 hsum0
+          _ = 432 * (1 + B) * (a + b + cc) := by ring
+      linarith
+    have e2 : C * (1 + B) * cc ≤ C * (1 + B) * (a + b + cc) := by
+      have h : cc ≤ a + b + cc := by linarith
+      apply mul_le_mul_of_nonneg_left h
+      positivity
+    have e3 : K ≤ 2 * K * (1 + B) * (a + b + cc) := by
+      have h2 : (1 : ℝ) ≤ 2 * (1 + B) * (a + b + cc) := by
+        have h3 : (1 / 2 : ℝ) ≤ a + b + cc := by linarith
+        nlinarith [hB0, h3]
+      calc K ≤ K * 1 := le_of_eq (mul_one K).symm
+        _ ≤ K * (2 * (1 + B) * (a + b + cc)) := mul_le_mul_of_nonneg_left h2 hK0
+        _ = 2 * K * (1 + B) * (a + b + cc) := by ring
+    have hsum : 432 * (1 + B) * (a + b + cc) + C * (1 + B) * (a + b + cc) +
+        2 * K * (1 + B) * (a + b + cc) =
+        (432 + C + 2 * K) * (1 + B) * (a + b + cc) := by ring
+    have hle : (432 + C + 2 * K) * (1 + B) * (a + b + cc) ≤
+        A * (1 + B) * (a + b + cc) := by
+      apply mul_le_mul_of_nonneg_right _ (by linarith)
+      apply mul_le_mul_of_nonneg_right _ hB0
+      rw [hAdef]; linarith
+    linarith [e1, e2, e3, hsum, hle]
+  set T1 : ℂ := (Chebyshev.psi x : ℂ) - perronPsi x (1 + 1 / Real.log x) T with hT1
+  set T2 : ℂ := perronPsi x (1 + 1 / Real.log x) T -
+    ((x : ℂ) - Z - Real.log (2 * Real.pi) - (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))) with hT2
+  set T3 : ℂ := (Real.log (2 * Real.pi) : ℂ) + (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ)) with hT3
+  have hper1 : ‖T1‖ ≤ 432 * (a + b) := by
+    have h1 : 432 * (x * Real.log x ^ 2 / T + Real.log x) = 432 * (a + b) := by
+      rw [hadef, hbdef]
+    rw [h1] at hper
+    simpa [hT1] using hper
+  have hcont1 : ‖T2‖ ≤ C * (1 + B) * cc := by
+    have h2 : C * (1 + B) * (x * Real.log T ^ 2 / T) = C * (1 + B) * cc := by rw [hccdef]
+    rw [h2] at hcontb
+    simpa [hT2] using hcontb
+  have hcorr1 : ‖T3‖ ≤ K := by simpa [hT3] using hcorrection
+  have hgoal : A * (1 + B) * (x * Real.log x ^ 2 / T + Real.log x + x * Real.log T ^ 2 / T)
+      = A * (1 + B) * (a + b + cc) := by rw [hadef, hbdef, hccdef]
+  rw [heq, hgoal]
+  have hstep : ‖T1 + T2 - T3‖ ≤ ‖T1‖ + ‖T2‖ + ‖T3‖ := by
+    refine (norm_sub_le _ _).trans ?_
+    exact add_le_add (norm_add_le _ _) le_rfl
+  exact hstep.trans (by linarith [hper1, hcont1, hcorr1, htotal])
+
+private lemma sum_union_le_pair {α : Type*} [DecidableEq α] (s t : Finset α) (f : α → ℝ)
+    (hf : ∀ x, 0 ≤ f x) :
+    ∑ x ∈ s ∪ t, f x ≤ ∑ x ∈ s, f x + ∑ x ∈ t, f x := by
+  have h := Finset.sum_union_inter (s₁ := s) (s₂ := t) (f := f)
+  have h0 : 0 ≤ ∑ x ∈ s ∩ t, f x := Finset.sum_nonneg (fun x _ => hf x)
+  linarith
+
+private lemma zero_term_norm_le {X T : ℝ} (hX : 1 ≤ X) (hT : 0 < T) {ρ : ℂ}
+    (hre : ρ.re < 1) (him : T ≤ |ρ.im|) (m : ℕ) :
+    ‖(m : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤ (m : ℝ) * X / T := by
+  have hXpos : 0 < X := by linarith
+  have hρne : ρ ≠ 0 := by
+    intro h
+    rw [h] at him
+    simp at him
+    linarith
+  rw [norm_div, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hXpos ρ, Complex.norm_natCast]
+  have hle : X ^ ρ.re ≤ X := by
+    simpa using Real.rpow_le_rpow_of_exponent_le hX (le_of_lt hre)
+  have h1 : (m : ℝ) * X ^ ρ.re / ‖ρ‖ ≤ (m : ℝ) * X / ‖ρ‖ := by
+    gcongr
+  have h2 : (m : ℝ) * X / ‖ρ‖ ≤ (m : ℝ) * X / T := by
+    apply div_le_div_of_nonneg_left (by positivity)
+    · exact hT
+    · exact him.trans (Complex.abs_im_le_norm ρ)
+  exact h1.trans h2
+
+private lemma sum_extra_le (Cz : ℝ) (hCz : 0 < Cz)
+    (hz : ∀ t : ℝ, 3 ≤ |t| → ∃ hfin : (LeanLab.PNTPort.ZetaZeros.ZA t).Finite,
+      ∑ ρ ∈ hfin.toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ Cz * Real.log |t|)
+    (T : ℝ) (hT : 5 ≤ T) (S : Finset ℂ)
+    (hS : ∀ ρ ∈ S, riemannZeta ρ = 0 ∧ T < |ρ.im| ∧ |ρ.im| ≤ T + 1) :
+    ∑ ρ ∈ S, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 8 * Cz * Real.log T := by
+  have h1 : 3 ≤ |T + 1 / 5| := by rw [abs_of_nonneg (by linarith)]; linarith
+  have h2 : 3 ≤ |T + 3 / 5| := by rw [abs_of_nonneg (by linarith)]; linarith
+  have h3 : 3 ≤ |-(T + 1 / 5)| := by rw [abs_neg, abs_of_nonneg (by linarith)]; linarith
+  have h4 : 3 ≤ |-(T + 3 / 5)| := by rw [abs_neg, abs_of_nonneg (by linarith)]; linarith
+  obtain ⟨hf1, hb1⟩ := hz (T + 1 / 5) h1
+  obtain ⟨hf2, hb2⟩ := hz (T + 3 / 5) h2
+  obtain ⟨hf3, hb3⟩ := hz (-(T + 1 / 5)) h3
+  obtain ⟨hf4, hb4⟩ := hz (-(T + 3 / 5)) h4
+  have hcov : ∀ ρ, ρ ∈ S → ρ ∈ (hf1.toFinset ∪ hf2.toFinset) ∪ (hf3.toFinset ∪ hf4.toFinset) := by
+    intro ρ hρ
+    obtain ⟨hz0, hgt, hle⟩ := hS ρ hρ
+    simp only [Finset.mem_union]
+    rcases lt_or_ge ρ.im 0 with hneg | hpos
+    · rw [abs_of_neg hneg] at hgt hle
+      rcases le_total (-ρ.im) (T + 3 / 5) with hA | hA
+      · right; left
+        rw [Set.Finite.mem_toFinset]
+        refine ⟨hz0, ?_⟩
+        rw [abs_le]; constructor <;> linarith
+      · right; right
+        rw [Set.Finite.mem_toFinset]
+        refine ⟨hz0, ?_⟩
+        rw [abs_le]; constructor <;> linarith
+    · rw [abs_of_nonneg hpos] at hgt hle
+      rcases le_total ρ.im (T + 3 / 5) with hA | hA
+      · left; left
+        rw [Set.Finite.mem_toFinset]
+        refine ⟨hz0, ?_⟩
+        rw [abs_le]; constructor <;> linarith
+      · left; right
+        rw [Set.Finite.mem_toFinset]
+        refine ⟨hz0, ?_⟩
+        rw [abs_le]; constructor <;> linarith
+  have hsum_sub : ∑ ρ ∈ S, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+      ∑ ρ ∈ (hf1.toFinset ∪ hf2.toFinset) ∪ (hf3.toFinset ∪ hf4.toFinset),
+        (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hcov (fun x _ _ => Nat.cast_nonneg _)
+  have hU1 := sum_union_le_pair (hf1.toFinset ∪ hf2.toFinset) (hf3.toFinset ∪ hf4.toFinset)
+    (fun ρ => (analyticOrderNatAt riemannZeta ρ : ℝ)) (fun x => Nat.cast_nonneg _)
+  have hU2 := sum_union_le_pair hf1.toFinset hf2.toFinset
+    (fun ρ => (analyticOrderNatAt riemannZeta ρ : ℝ)) (fun x => Nat.cast_nonneg _)
+  have hU3 := sum_union_le_pair hf3.toFinset hf4.toFinset
+    (fun ρ => (analyticOrderNatAt riemannZeta ρ : ℝ)) (fun x => Nat.cast_nonneg _)
+  have hl1 : Real.log |T + 1 / 5| ≤ Real.log (T + 1) := by
+    apply Real.log_le_log (abs_pos.mpr (by linarith)) ?_
+    rw [abs_of_nonneg (by linarith)]; linarith
+  have hl2 : Real.log |T + 3 / 5| ≤ Real.log (T + 1) := by
+    apply Real.log_le_log (abs_pos.mpr (by linarith)) ?_
+    rw [abs_of_nonneg (by linarith)]; linarith
+  have hl3 : Real.log |-(T + 1 / 5)| ≤ Real.log (T + 1) := by
+    apply Real.log_le_log (abs_pos.mpr (by linarith)) ?_
+    rw [abs_neg, abs_of_nonneg (by linarith)]; linarith
+  have hl4 : Real.log |-(T + 3 / 5)| ≤ Real.log (T + 1) := by
+    apply Real.log_le_log (abs_pos.mpr (by linarith)) ?_
+    rw [abs_neg, abs_of_nonneg (by linarith)]; linarith
+  have hkey : Real.log (T + 1) ≤ 2 * Real.log T := by
+    have h2T : T + 1 ≤ 2 * T := by linarith
+    have h := Real.log_le_log (by linarith) h2T
+    rw [Real.log_mul (by norm_num) (by linarith)] at h
+    have hl2' : Real.log 2 ≤ Real.log T := Real.log_le_log (by norm_num) (by linarith)
+    linarith
+  have e1 : Cz * Real.log |T + 1 / 5| ≤ 2 * Cz * Real.log T := by
+    have := mul_le_mul_of_nonneg_left (hl1.trans hkey) hCz.le
+    linarith
+  have e2 : Cz * Real.log |T + 3 / 5| ≤ 2 * Cz * Real.log T := by
+    have := mul_le_mul_of_nonneg_left (hl2.trans hkey) hCz.le
+    linarith
+  have e3 : Cz * Real.log |-(T + 1 / 5)| ≤ 2 * Cz * Real.log T := by
+    have := mul_le_mul_of_nonneg_left (hl3.trans hkey) hCz.le
+    linarith
+  have e4 : Cz * Real.log |-(T + 3 / 5)| ≤ 2 * Cz * Real.log T := by
+    have := mul_le_mul_of_nonneg_left (hl4.trans hkey) hCz.le
+    linarith
+  linarith [hsum_sub, hU1, hU2, hU3, hb1, hb2, hb3, hb4, e1, e2, e3, e4]
+
+private lemma coef_bound_6_8 (A Cg K0 Cz : ℝ) (hA : 0 < A) (hCg : 0 < Cg) (hK0 : 0 < K0)
+    (hCz : 0 < Cz) :
+    A * (1 + Cg) * 6 + 8 * Cz ≤ 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+  have h0A : (0:ℝ) ≤ A + 1 := by linarith
+  have h0Cg : (0:ℝ) ≤ 1 + Cg := by linarith
+  have h0K : (0:ℝ) ≤ K0 + 1 := by linarith
+  have h0C : (0:ℝ) ≤ Cz + 1 := by linarith
+  have hA1n : (1:ℝ) ≤ A + 1 := by linarith
+  have hCg1n : (1:ℝ) ≤ 1 + Cg := by linarith
+  have hK01n : (1:ℝ) ≤ K0 + 1 := by linarith
+  have hCz1n : (1:ℝ) ≤ Cz + 1 := by linarith
+  have h12 : (1:ℝ) ≤ (A + 1) * (1 + Cg) := by
+    have := mul_le_mul hA1n hCg1n (by norm_num : (0:ℝ) ≤ 1) h0A
+    simpa using this
+  have h123 : (1:ℝ) ≤ (A + 1) * (1 + Cg) * (K0 + 1) := by
+    have h0 : (0:ℝ) ≤ (A + 1) * (1 + Cg) := by positivity
+    have := mul_le_mul h12 hK01n (by norm_num : (0:ℝ) ≤ 1) h0
+    simpa using this
+  have h34 : (1:ℝ) ≤ (K0 + 1) * (Cz + 1) := by
+    have := mul_le_mul hK01n hCz1n (by norm_num : (0:ℝ) ≤ 1) h0K
+    simpa using this
+  have hbig : (0:ℝ) ≤ (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by positivity
+  have ht1 : A * (1 + Cg) * 6 ≤ 6 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by
+    have ha : A * (1 + Cg) ≤ (A + 1) * (1 + Cg) := by
+      have hh := mul_le_mul_of_nonneg_right (by linarith : A ≤ A + 1) h0Cg
+      simpa using hh
+    have hb : (A + 1) * (1 + Cg) ≤ (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+      have hh := mul_le_mul_of_nonneg_left h34 (by positivity : (0:ℝ) ≤ (A + 1) * (1 + Cg))
+      have e : (A + 1) * (1 + Cg) * ((K0 + 1) * (Cz + 1))
+          = (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by ring
+      rw [e] at hh
+      simpa using hh
+    calc A * (1 + Cg) * 6 ≤ ((A + 1) * (1 + Cg)) * 6 := by linarith
+      _ ≤ ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) * 6 :=
+          mul_le_mul_of_nonneg_right hb (by norm_num)
+      _ = 6 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by ring
+  have ht2 : 8 * Cz ≤ 8 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by
+    have ha : Cz ≤ Cz + 1 := by linarith
+    have hb : (Cz + 1) ≤ (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+      have hh := mul_le_mul_of_nonneg_left h123 (by linarith : (0:ℝ) ≤ Cz + 1)
+      have e : (Cz + 1) * ((A + 1) * (1 + Cg) * (K0 + 1))
+          = (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by ring
+      rw [e] at hh
+      simpa using hh
+    calc 8 * Cz ≤ 8 * (Cz + 1) := by linarith
+      _ ≤ 8 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) :=
+          mul_le_mul_of_nonneg_left hb (by norm_num)
+  have hlast : 6 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) +
+      8 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) ≤
+      1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+    have he : 6 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) +
+        8 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1))
+        = 14 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by ring
+    rw [he]
+    calc (14 : ℝ) * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1))
+        ≤ 1000 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) :=
+          mul_le_mul_of_nonneg_right (by norm_num) hbig
+      _ = 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by ring
+  linarith [ht1, ht2, hlast]
+
+private lemma coef_bound_100_75 (A Cg K0 Cz : ℝ) (hA : 0 < A) (hCg : 0 < Cg) (hK0 : 0 < K0)
+    (hCz : 0 < Cz) :
+    A * (1 + Cg) * 100 + 75 * K0 ≤ 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+  have h0A : (0:ℝ) ≤ A + 1 := by linarith
+  have h0Cg : (0:ℝ) ≤ 1 + Cg := by linarith
+  have h0K : (0:ℝ) ≤ K0 + 1 := by linarith
+  have h0C : (0:ℝ) ≤ Cz + 1 := by linarith
+  have hA1n : (1:ℝ) ≤ A + 1 := by linarith
+  have hCg1n : (1:ℝ) ≤ 1 + Cg := by linarith
+  have hK01n : (1:ℝ) ≤ K0 + 1 := by linarith
+  have hCz1n : (1:ℝ) ≤ Cz + 1 := by linarith
+  have h12 : (1:ℝ) ≤ (A + 1) * (1 + Cg) := by
+    have := mul_le_mul hA1n hCg1n (by norm_num : (0:ℝ) ≤ 1) h0A
+    simpa using this
+  have hbig : (0:ℝ) ≤ (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by positivity
+  have ht1 : A * (1 + Cg) * 100 ≤ 100 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by
+    have ha : A * (1 + Cg) ≤ (A + 1) * (1 + Cg) := by
+      have hh := mul_le_mul_of_nonneg_right (by linarith : A ≤ A + 1) h0Cg
+      simpa using hh
+    have hb : (A + 1) * (1 + Cg) ≤ (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+      have hh := mul_le_mul_of_nonneg_left hbig (by positivity : (0:ℝ) ≤ (A + 1) * (1 + Cg))
+      -- (A+1)(1+Cg) ≤ (A+1)(1+Cg) * ((A+1)(1+Cg)(K0+1)(Cz+1)): too weak, redo with fresh
+      have h34 : (1:ℝ) ≤ (K0 + 1) * (Cz + 1) := by
+        have := mul_le_mul hK01n hCz1n (by norm_num : (0:ℝ) ≤ 1) h0K
+        simpa using this
+      have hh2 := mul_le_mul_of_nonneg_left h34 (by positivity : (0:ℝ) ≤ (A + 1) * (1 + Cg))
+      have e : (A + 1) * (1 + Cg) * ((K0 + 1) * (Cz + 1))
+          = (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by ring
+      rw [e] at hh2
+      simpa using hh2
+    calc A * (1 + Cg) * 100 ≤ ((A + 1) * (1 + Cg)) * 100 := by linarith
+      _ ≤ ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) * 100 :=
+          mul_le_mul_of_nonneg_right hb (by norm_num)
+      _ = 100 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by ring
+  have ht2 : 75 * K0 ≤ 75 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by
+    have ha : K0 ≤ K0 + 1 := by linarith
+    have hb : (K0 + 1) ≤ (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+      have hh := mul_le_mul_of_nonneg_left h12 (by linarith : (0:ℝ) ≤ K0 + 1)
+      have hh2 : (K0 + 1) ≤ (K0 + 1) * ((A + 1) * (1 + Cg)) := by simpa using hh
+      have hh3 := mul_le_mul_of_nonneg_left hCz1n
+        (by positivity : (0:ℝ) ≤ (K0 + 1) * ((A + 1) * (1 + Cg)))
+      have hh4 : (K0 + 1) * ((A + 1) * (1 + Cg)) ≤
+          (K0 + 1) * ((A + 1) * (1 + Cg)) * (Cz + 1) := by simpa using hh3
+      have e : (K0 + 1) * ((A + 1) * (1 + Cg)) * (Cz + 1)
+          = (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by ring
+      rw [e] at hh4
+      exact le_trans hh2 hh4
+    calc 75 * K0 ≤ 75 * (K0 + 1) := by linarith
+      _ ≤ 75 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) :=
+          mul_le_mul_of_nonneg_left hb (by norm_num)
+  have hlast : 100 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) +
+      75 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) ≤
+      1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by
+    have he : 100 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) +
+        75 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1))
+        = 175 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) := by ring
+    rw [he]
+    calc (175 : ℝ) * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1))
+        ≤ 1000 * ((A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) :=
+          mul_le_mul_of_nonneg_right (by norm_num) hbig
+      _ = 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) := by ring
+  linarith [ht1, ht2, hlast]
+
+private theorem explicit_bound_nonint :
+    ∃ K : ℝ, 0 < K ∧ ∀ X T : ℝ, 2 ≤ X → 2 ≤ T → T ≤ X →
+      (∀ n : ℕ, (n : ℝ) ≠ X) →
+      ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        K * X * Real.log X ^ 2 / T := by
+  obtain ⟨Cg, hCgpos, hgood⟩ := LeanLab.PNTPort.ExplicitPsi1.good_height_pm
+  obtain ⟨A, hApos, hgen⟩ := wuHux_explicit_gen
+  obtain ⟨Cz, hCzpos, hzcount⟩ := LeanLab.PNTPort.ZetaZeros.zero_count
+  obtain ⟨K0, hK0pos, hzsum⟩ := leaf_wuHux_zero_count
+  refine ⟨1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1), by positivity, ?_⟩
+  intro X T hX2 hT2 hTX hnn
+  have hTpos : (0 : ℝ) < T := by linarith
+  have hXpos : (0 : ℝ) < X := by linarith
+  have hlogX2 : (48 / 100 : ℝ) ≤ Real.log X ^ 2 := by
+    have h := Real.log_two_gt_d9
+    have h1 : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX2
+    have h2 : (0 : ℝ) ≤ Real.log 2 := by nlinarith [Real.log_two_gt_d9]
+    nlinarith
+  have hpXlog : 0 ≤ X * Real.log X ^ 2 := by nlinarith [sq_nonneg (Real.log X), hXpos]
+  have hc_nonneg : 0 ≤ X * Real.log X ^ 2 / T := by positivity
+  -- general pattern: a good height H ≥ 5 with strip bound Cg log² H and truncation set sH
+  by_cases hT5 : 5 ≤ T
+  · -- case T ≥ 5
+    obtain ⟨T', hT'I, hstrip⟩ := hgood T hT5
+    have hT'T : T ≤ T' := hT'I.1
+    have hT'le : T' ≤ T + 1 := hT'I.2
+    have hstrip' : ∀ σ ∈ Set.Icc (-1 / 2 : ℝ) 2, ∀ y ∈ ({T', -T'} : Set ℝ),
+        riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+          ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤
+            Cg * Real.log T' ^ 2 := by
+      intro σ hσ y hy
+      obtain ⟨hne, hb⟩ := hstrip σ hσ y hy
+      refine ⟨hne, ?_⟩
+      have hlT : Real.log T ≤ Real.log T' := Real.log_le_log (by linarith) hT'T
+      have h0 : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
+      exact le_trans hb (mul_le_mul_of_nonneg_left (by nlinarith) hCgpos.le)
+    have hfin' : (zetaZeros T').Finite := by
+      simpa [LeanLab.DERZ1997.Decomp1529a.zetaZeros] using wuHux_zeros_finite T'
+    have hmain := hgen (x := X) (T := T') (B := Cg) (by linarith) (by linarith) hCgpos.le hnn hstrip' hfin'
+    have hmain' : ‖(Chebyshev.psi X : ℂ) - (X : ℂ) +
+        ∑ ρ ∈ hfin'.toFinset, (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        A * (1 + Cg) * (X * Real.log X ^ 2 / T' + Real.log X + X * Real.log T' ^ 2 / T') := by
+      simpa only [zetaMult] using hmain
+    set s : Finset ℂ := (wuHux_zeros_finite T).toFinset with hsedef
+    have hsub : s ⊆ hfin'.toFinset := by
+      intro ρ hρ
+      rw [hsedef] at hρ
+      rw [Set.Finite.mem_toFinset] at hρ
+      rw [Set.Finite.mem_toFinset]
+      exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, le_trans hρ.2.2.2 hT'T⟩
+    have hExtraSet : ∀ ρ ∈ hfin'.toFinset \ s, riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        T < |ρ.im| ∧ |ρ.im| ≤ T + 1 := by
+      intro ρ hρ
+      rw [Finset.mem_sdiff] at hρ
+      obtain ⟨h1, h2⟩ := hρ
+      rw [Set.Finite.mem_toFinset] at h1
+      have hnot : ¬ (|ρ.im| ≤ T) := by
+        intro hle
+        apply h2
+        rw [hsedef]
+        rw [Set.Finite.mem_toFinset]
+        exact ⟨h1.1, h1.2.1, h1.2.2.1, hle⟩
+      exact ⟨h1.1, h1.2.1, h1.2.2.1, lt_of_not_ge hnot, by linarith [h1.2.2.2]⟩
+    have hExtraNorm : ‖∑ ρ ∈ hfin'.toFinset \ s,
+        (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        (X / T) * (8 * Cz * Real.log T) := by
+      calc ‖∑ ρ ∈ hfin'.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖
+          ≤ ∑ ρ ∈ hfin'.toFinset \ s, ‖(analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ :=
+            norm_sum_le _ _
+        _ ≤ ∑ ρ ∈ hfin'.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℝ) * X / T := by
+            apply Finset.sum_le_sum
+            intro ρ hρ
+            obtain ⟨hz0, hre0, hre1, hgt, hle⟩ := hExtraSet ρ hρ
+            exact zero_term_norm_le (by linarith) hTpos hre1 (le_of_lt hgt) _
+        _ = (X / T) * ∑ ρ ∈ hfin'.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro ρ _
+            ring
+        _ ≤ (X / T) * (8 * Cz * Real.log T) := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            exact sum_extra_le Cz hCzpos hzcount T hT5 _ (fun ρ hρ =>
+              let h := hExtraSet ρ hρ; ⟨h.1, h.2.2.2.1, h.2.2.2.2⟩)
+    have hsd := Finset.sum_sdiff hsub (f := fun ρ =>
+      (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ)
+    have htri : ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ s,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ hfin'.toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ +
+        ‖∑ ρ ∈ hfin'.toFinset \ s,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ := by
+      have heq : (Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ s,
+            (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ
+          = ((Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ hfin'.toFinset,
+              (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ)
+            - ∑ ρ ∈ hfin'.toFinset \ s,
+              (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ := by
+        rw [← hsd]; ring
+      rw [heq]
+      exact norm_sub_le _ _
+    have h1 : X * Real.log X ^ 2 / T' ≤ X * Real.log X ^ 2 / T :=
+      div_le_div_of_nonneg_left hpXlog hTpos hT'T
+    have hlogX_ge1 : (1 : ℝ) ≤ Real.log X := by
+      rw [Real.le_log_iff_exp_le hXpos]
+      have h := Real.exp_one_lt_d9
+      linarith
+    have h2 : Real.log X ≤ X * Real.log X ^ 2 / T := by
+      have hla : Real.log X ≤ Real.log X ^ 2 := by nlinarith
+      have hlb : Real.log X ^ 2 ≤ X * Real.log X ^ 2 / T := by
+        rw [le_div_iff₀ hTpos]
+        have h0 : 0 ≤ Real.log X ^ 2 := by positivity
+        nlinarith
+      linarith
+    have h3 : X * Real.log T' ^ 2 / T' ≤ 4 * (X * Real.log X ^ 2 / T) := by
+      have hlT' : Real.log T' ≤ 2 * Real.log X := by
+        have h1' : Real.log T' ≤ Real.log (2 * T) :=
+          Real.log_le_log (by linarith) (by linarith)
+        have h2' : Real.log (2 * T) = Real.log 2 + Real.log T :=
+          Real.log_mul (by norm_num) (by linarith)
+        have h3' : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX2
+        have h4' : Real.log T ≤ Real.log X := Real.log_le_log (by linarith) hTX
+        linarith
+      have hsq : Real.log T' ^ 2 ≤ 4 * Real.log X ^ 2 := by
+        have h0 : 0 ≤ Real.log T' := Real.log_nonneg (by linarith)
+        nlinarith
+      have hp4 : 0 ≤ X * (4 * Real.log X ^ 2) := by positivity
+      have hnum : X * Real.log T' ^ 2 ≤ X * (4 * Real.log X ^ 2) :=
+        mul_le_mul_of_nonneg_left hsq hXpos.le
+      calc X * Real.log T' ^ 2 / T' ≤ X * (4 * Real.log X ^ 2) / T' :=
+            div_le_div_of_nonneg_right hnum (by linarith)
+        _ ≤ X * (4 * Real.log X ^ 2) / T :=
+            div_le_div_of_nonneg_left hp4 hTpos hT'T
+        _ = 4 * (X * Real.log X ^ 2 / T) := by ring
+    have h4 : X * Real.log T / T ≤ X * Real.log X ^ 2 / T := by
+      have h1' : Real.log T ≤ Real.log X := Real.log_le_log (by linarith) hTX
+      have h2' : Real.log X ≤ Real.log X ^ 2 := by nlinarith
+      have h3' : X * Real.log T ≤ X * Real.log X ^ 2 := by nlinarith [hXpos]
+      exact div_le_div_of_nonneg_right h3' hTpos.le
+    have hA1 : A * (1 + Cg) * (X * Real.log X ^ 2 / T' + Real.log X + X * Real.log T' ^ 2 / T') ≤
+        A * (1 + Cg) * (6 * (X * Real.log X ^ 2 / T)) := by
+      have hsum : X * Real.log X ^ 2 / T' + Real.log X + X * Real.log T' ^ 2 / T' ≤
+          6 * (X * Real.log X ^ 2 / T) := by linarith
+      exact mul_le_mul_of_nonneg_left hsum (by positivity)
+    have hB1 : (X / T) * (8 * Cz * Real.log T) ≤ 8 * Cz * (X * Real.log X ^ 2 / T) := by
+      have hrew : (X / T) * (8 * Cz * Real.log T) = 8 * Cz * (X * Real.log T / T) := by ring
+      rw [hrew]
+      exact mul_le_mul_of_nonneg_left h4 (by positivity)
+    have hcoef := coef_bound_6_8 A Cg K0 Cz hApos hCgpos hK0pos hCzpos
+    have hK : A * (1 + Cg) * (6 * (X * Real.log X ^ 2 / T)) + 8 * Cz * (X * Real.log X ^ 2 / T) ≤
+        1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * (X * Real.log X ^ 2 / T) := by
+      have h := mul_le_mul_of_nonneg_right hcoef hc_nonneg
+      linarith
+    have hfin1 := le_trans htri (add_le_add hmain' hExtraNorm)
+    calc ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖
+        ≤ 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * (X * Real.log X ^ 2 / T) := by
+          have := le_trans hfin1 (add_le_add hA1 hB1)
+          linarith
+      _ = 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * X * Real.log X ^ 2 / T := by ring
+  · -- case T < 5
+    have hTlt : T < 5 := lt_of_not_ge hT5
+    obtain ⟨T5, hT5I, hstrip5⟩ := hgood 5 (le_refl 5)
+    have hT5ge : 5 ≤ T5 := hT5I.1
+    have hT5le : T5 ≤ 6 := by linarith [hT5I.2]
+    have hTT5 : T ≤ T5 := by linarith
+    have hT5pos : (0 : ℝ) < T5 := by linarith
+    have hstrip5' : ∀ σ ∈ Set.Icc (-1 / 2 : ℝ) 2, ∀ y ∈ ({T5, -T5} : Set ℝ),
+        riemannZeta ((σ : ℂ) + y * I) ≠ 0 ∧
+          ‖deriv riemannZeta ((σ : ℂ) + y * I) / riemannZeta ((σ : ℂ) + y * I)‖ ≤
+            Cg * Real.log T5 ^ 2 := by
+      intro σ hσ y hy
+      obtain ⟨hne, hb⟩ := hstrip5 σ hσ y hy
+      refine ⟨hne, ?_⟩
+      have hl : Real.log 5 ≤ Real.log T5 := Real.log_le_log (by norm_num) hT5ge
+      have h0 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num)
+      exact le_trans hb (mul_le_mul_of_nonneg_left (by nlinarith) hCgpos.le)
+    have hfin5 : (zetaZeros T5).Finite := by
+      simpa [LeanLab.DERZ1997.Decomp1529a.zetaZeros] using wuHux_zeros_finite T5
+    have hmain5 := hgen (x := X) (T := T5) (B := Cg) (by linarith) hT5ge hCgpos.le hnn hstrip5' hfin5
+    have hmain5' : ‖(Chebyshev.psi X : ℂ) - (X : ℂ) +
+        ∑ ρ ∈ hfin5.toFinset, (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        A * (1 + Cg) * (X * Real.log X ^ 2 / T5 + Real.log X + X * Real.log T5 ^ 2 / T5) := by
+      simpa only [zetaMult] using hmain5
+    set s : Finset ℂ := (wuHux_zeros_finite T).toFinset with hsedef
+    have hsub : s ⊆ hfin5.toFinset := by
+      intro ρ hρ
+      rw [hsedef] at hρ
+      rw [Set.Finite.mem_toFinset] at hρ
+      rw [Set.Finite.mem_toFinset]
+      exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, le_trans hρ.2.2.2 hTT5⟩
+    have hExtraSet : ∀ ρ ∈ hfin5.toFinset \ s, riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        T < |ρ.im| ∧ |ρ.im| ≤ T5 := by
+      intro ρ hρ
+      rw [Finset.mem_sdiff] at hρ
+      obtain ⟨h1, h2⟩ := hρ
+      rw [Set.Finite.mem_toFinset] at h1
+      have hnot : ¬ (|ρ.im| ≤ T) := by
+        intro hle
+        apply h2
+        rw [hsedef]
+        rw [Set.Finite.mem_toFinset]
+        exact ⟨h1.1, h1.2.1, h1.2.2.1, hle⟩
+      exact ⟨h1.1, h1.2.1, h1.2.2.1, lt_of_not_ge hnot, h1.2.2.2⟩
+    have hExtraSum : ∑ ρ ∈ hfin5.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * 36 := by
+      have h1 : ∑ ρ ∈ hfin5.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+          ∑ ρ ∈ hfin5.toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg
+        · intro ρ hρ
+          rw [Finset.mem_sdiff] at hρ
+          exact hρ.1
+        · intro x _ _; exact Nat.cast_nonneg _
+      have h2 : ∑ ρ ∈ hfin5.toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+          K0 * T5 * Real.log T5 := hzsum T5 (by linarith)
+      have h3 : K0 * T5 * Real.log T5 ≤ K0 * 36 := by
+        have hl6 : Real.log T5 ≤ 6 := by
+          have h := Real.log_le_sub_one_of_pos hT5pos
+          have h2 : T5 - 1 ≤ 6 := by linarith
+          exact le_trans h h2
+        have hl0 : (0 : ℝ) ≤ Real.log T5 := Real.log_nonneg (by linarith)
+        have hprod : T5 * Real.log T5 ≤ 36 := by
+          have hh := mul_le_mul hT5le hl6 hl0 (by norm_num : (0:ℝ) ≤ 6)
+          have h66 : (6:ℝ) * 6 = 36 := by norm_num
+          linarith [hh, h66]
+        have hm := mul_le_mul_of_nonneg_left hprod hK0pos.le
+        linarith
+      linarith
+    have hExtraNorm : ‖∑ ρ ∈ hfin5.toFinset \ s,
+        (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        (X / T) * (K0 * 36) := by
+      calc ‖∑ ρ ∈ hfin5.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖
+          ≤ ∑ ρ ∈ hfin5.toFinset \ s, ‖(analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ :=
+            norm_sum_le _ _
+        _ ≤ ∑ ρ ∈ hfin5.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℝ) * X / T := by
+            apply Finset.sum_le_sum
+            intro ρ hρ
+            obtain ⟨hz0, hre0, hre1, hgt, hle⟩ := hExtraSet ρ hρ
+            exact zero_term_norm_le (by linarith) hTpos hre1 (le_of_lt hgt) _
+        _ = (X / T) * ∑ ρ ∈ hfin5.toFinset \ s, (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro ρ _
+            ring
+        _ ≤ (X / T) * (K0 * 36) := by
+            apply mul_le_mul_of_nonneg_left hExtraSum (by positivity)
+    have hsd := Finset.sum_sdiff hsub (f := fun ρ =>
+      (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ)
+    have htri : ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ s,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ hfin5.toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ +
+        ‖∑ ρ ∈ hfin5.toFinset \ s,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ := by
+      have heq : (Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ s,
+            (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ
+          = ((Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ hfin5.toFinset,
+              (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ)
+            - ∑ ρ ∈ hfin5.toFinset \ s,
+              (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ := by
+        rw [← hsd]; ring
+      rw [heq]
+      exact norm_sub_le _ _
+    have hb1 : X * Real.log X ^ 2 / T5 ≤ (X * Real.log X ^ 2 / T) :=
+      div_le_div_of_nonneg_left hpXlog hTpos hTT5
+    have hxle : X ≤ 11 * (X * Real.log X ^ 2 / T) := by
+      have h1 : (48 / 100 : ℝ) * X ≤ X * Real.log X ^ 2 := by
+        have hh := mul_le_mul_of_nonneg_right hlogX2 hXpos.le
+        simpa [mul_comm] using hh
+      have h2 : X * Real.log X ^ 2 / 5 ≤ (X * Real.log X ^ 2 / T) := by
+        have hT5 : T ≤ 5 := le_of_lt hTlt
+        exact div_le_div_of_nonneg_left hpXlog hTpos hT5
+      have h3 : (48 / 100 : ℝ) * X / 5 ≤ X * Real.log X ^ 2 / 5 :=
+        div_le_div_of_nonneg_right h1 (by norm_num)
+      linarith
+    have hb2 : Real.log X ≤ 11 * (X * Real.log X ^ 2 / T) := by
+      have h := Real.log_le_sub_one_of_pos hXpos
+      linarith
+    have hb3 : X * Real.log T5 ^ 2 / T5 ≤ 88 * (X * Real.log X ^ 2 / T) := by
+      have hl6 : Real.log T5 ≤ 6 := by
+        have h := Real.log_le_sub_one_of_pos hT5pos
+        have h2 : T5 - 1 ≤ 6 := by linarith
+        exact le_trans h h2
+      have hl0 : (0 : ℝ) ≤ Real.log T5 := Real.log_nonneg (by linarith)
+      have hsq : Real.log T5 ^ 2 ≤ 36 := by
+        have h1 : Real.log T5 ^ 2 ≤ 6 ^ 2 := pow_le_pow_left₀ hl0 hl6 2
+        norm_num at h1
+        exact h1
+      have hnum : X * Real.log T5 ^ 2 ≤ X * 36 := mul_le_mul_of_nonneg_left hsq hXpos.le
+      calc X * Real.log T5 ^ 2 / T5 ≤ X * 36 / T5 :=
+            div_le_div_of_nonneg_right hnum hT5pos.le
+        _ ≤ X * 36 / 5 := div_le_div_of_nonneg_left (by positivity) (by norm_num) hT5ge
+        _ = (36 / 5) * X := by ring
+        _ ≤ 8 * X := by linarith [hXpos]
+        _ ≤ 8 * (11 * (X * Real.log X ^ 2 / T)) := by linarith
+        _ = 88 * (X * Real.log X ^ 2 / T) := by ring
+    have hb4 : (X / T) * (K0 * 36) ≤ 75 * K0 * (X * Real.log X ^ 2 / T) := by
+      have hxt : X / T ≤ (25 / 12) * (X * Real.log X ^ 2 / T) := by
+        have h1 : (48 / 100 : ℝ) * (X / T) ≤ (X * Real.log X ^ 2 / T) := by
+          have hh : (48 / 100 : ℝ) * (X / T) = (48 / 100 : ℝ) * X / T := by ring
+          rw [hh]
+          have h2 : (48 / 100 : ℝ) * X ≤ X * Real.log X ^ 2 := by
+            have hh := mul_le_mul_of_nonneg_right hlogX2 hXpos.le
+            simpa [mul_comm] using hh
+          exact le_trans (div_le_div_of_nonneg_right h2 hTpos.le) (le_of_eq rfl)
+        linarith
+      have hK0nn : (0 : ℝ) ≤ K0 := hK0pos.le
+      calc (X / T) * (K0 * 36) = 36 * K0 * (X / T) := by ring
+        _ ≤ 36 * K0 * ((25 / 12) * (X * Real.log X ^ 2 / T)) := by
+            apply mul_le_mul_of_nonneg_left hxt (by positivity)
+        _ = 75 * K0 * (X * Real.log X ^ 2 / T) := by ring
+    have hA5 : A * (1 + Cg) * (X * Real.log X ^ 2 / T5 + Real.log X + X * Real.log T5 ^ 2 / T5) ≤
+        A * (1 + Cg) * (100 * (X * Real.log X ^ 2 / T)) := by
+      have hsum : X * Real.log X ^ 2 / T5 + Real.log X + X * Real.log T5 ^ 2 / T5 ≤ 100 * (X * Real.log X ^ 2 / T) := by
+        linarith [hb1, hb2, hb3]
+      exact mul_le_mul_of_nonneg_left hsum (by positivity)
+    have hcoef2 := coef_bound_100_75 A Cg K0 Cz hApos hCgpos hK0pos hCzpos
+    have hfin1 := le_trans htri (add_le_add hmain5' hExtraNorm)
+    calc ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖
+        ≤ 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * (X * Real.log X ^ 2 / T) := by
+          have h1 : A * (1 + Cg) * (X * Real.log X ^ 2 / T5 + Real.log X +
+              X * Real.log T5 ^ 2 / T5) ≤ A * (1 + Cg) * (100 * (X * Real.log X ^ 2 / T)) := hA5
+          have h2 : (X / T) * (K0 * 36) ≤ 75 * K0 * (X * Real.log X ^ 2 / T) := hb4
+          have h3 : A * (1 + Cg) * (100 * (X * Real.log X ^ 2 / T)) + 75 * K0 * (X * Real.log X ^ 2 / T) ≤
+              1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * (X * Real.log X ^ 2 / T) := by
+            have hm := mul_le_mul_of_nonneg_right hcoef2 hc_nonneg
+            have e1 : (A * (1 + Cg) * 100 + 75 * K0) * (X * Real.log X ^ 2 / T) =
+                A * (1 + Cg) * (100 * (X * Real.log X ^ 2 / T)) + 75 * K0 * (X * Real.log X ^ 2 / T) := by ring
+            have e2 : (1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1)) * (X * Real.log X ^ 2 / T) =
+                1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * (X * Real.log X ^ 2 / T) := by ring
+            rw [← e1, ← e2]
+            exact hm
+          linarith [hfin1, h1, h2, h3]
+      _ = 1000 * (A + 1) * (1 + Cg) * (K0 + 1) * (Cz + 1) * X * Real.log X ^ 2 / T := by ring
+
+private theorem explicit_formula_full :
+    ∃ K : ℝ, 0 < K ∧ ∀ X T : ℝ, 2 ≤ X → 2 ≤ T → T ≤ X →
+      ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        K * X * Real.log X ^ 2 / T := by
+  obtain ⟨K, hKpos, hK⟩ := explicit_bound_nonint
+  refine ⟨K, hKpos, ?_⟩
+  intro X T hX2 hT2 hTX
+  by_cases hnat : ∃ n : ℕ, (n : ℝ) = X
+  · obtain ⟨N, rfl⟩ := hnat
+    have hNr2 : (2 : ℝ) ≤ (N : ℝ) := hX2
+    have hN0 : (0 : ℝ) < (N : ℝ) := by linarith
+    set s : Finset ℂ := (wuHux_zeros_finite T).toFinset with hsedef
+    have hpow : ∀ ρ : ℂ, ContinuousAt (fun y : ℝ => (y : ℂ) ^ ρ) (N : ℝ) := by
+      intro ρ
+      exact (continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr hN0)).comp
+        Complex.continuous_ofReal.continuousAt
+    have hsumcont : ContinuousAt (fun y : ℝ => ∑ ρ ∈ s,
+        (analyticOrderNatAt riemannZeta ρ : ℂ) * (y : ℂ) ^ ρ / ρ) (N : ℝ) := by
+      apply tendsto_finsetSum
+      intro ρ hρ
+      exact (continuousAt_const.mul (hpow ρ)).div_const ρ
+    have hgcont : ContinuousAt (fun y : ℝ =>
+        ‖(Chebyshev.psi (N : ℝ) : ℂ) - (y : ℂ) + ∑ ρ ∈ s,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (y : ℂ) ^ ρ / ρ‖) (N : ℝ) :=
+      ((continuousAt_const.sub Complex.continuous_ofReal.continuousAt).add hsumcont).norm
+    have hRcont : ContinuousAt (fun y : ℝ => K * y * Real.log y ^ 2 / T) (N : ℝ) := by
+      fun_prop (disch := exact hN0.ne')
+    refine le_of_tendsto_of_tendsto (b := 𝓝[>] (N : ℝ))
+      (hgcont.tendsto.mono_left inf_le_left) (hRcont.tendsto.mono_left inf_le_left) ?_
+    filter_upwards [Ioo_mem_nhdsGT (show (N : ℝ) < N + 1 by linarith)] with y hy
+    have hfloor : ⌊y⌋₊ = N :=
+      (Nat.floor_eq_iff (by linarith [hy.1, Nat.cast_nonneg (α := ℝ) N])).mpr ⟨hy.1.le, hy.2⟩
+    have hpsi : Chebyshev.psi y = Chebyshev.psi (N : ℝ) := by
+      rw [Chebyshev.psi_eq_psi_coe_floor, hfloor]
+    have hyint : ∀ m : ℕ, (m : ℝ) ≠ y := by
+      intro m hm
+      have hfl : ⌊y⌋₊ = m := by rw [← hm]; simp
+      have hmN : m = N := by rw [← hfl, hfloor]
+      subst hmN
+      linarith [hy.1, hm]
+    have hy2 : (2 : ℝ) ≤ y := by linarith [hy.1]
+    have hyT : T ≤ y := by linarith [hTX, hy.1]
+    have hbound := hK y T hy2 hT2 hyT hyint
+    rw [hpsi] at hbound
+    exact hbound
+  · exact hK X T hX2 hT2 hTX (fun n hn => hnat ⟨n, hn⟩)
+end ExplicitFormula508
+
+/-- LEAF: the truncated explicit formula for psi, Davenport, Multiplicative Number Theory,
+chapter 17, displays 9 and 10, the form used by Huxley 1972 page 164: for 2 <= T <= X,
+psi(X) = X - sum over the zeros rho with |gamma| <= T of X^rho / rho + O(X log^2 X / T), the zeros
+counted with multiplicity. The terms log 2 pi, log (1 - X^(-2)) / 2, the jump of psi at an
+integer X and the zeros with |gamma| = T are absorbed, since X / T >= 1. Class HARD, a CITED
+wall; WAITING COPY of Davenport chapter 17. -/
+theorem leaf_wuHux_explicit_formula :
+    ∃ K : ℝ, 0 < K ∧ ∀ X T : ℝ, 2 ≤ X → 2 ≤ T → T ≤ X →
+      ‖(Chebyshev.psi X : ℂ) - (X : ℂ) + ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+          (analyticOrderNatAt riemannZeta ρ : ℂ) * (X : ℂ) ^ ρ / ρ‖ ≤
+        K * X * Real.log X ^ 2 / T := by
+  exact explicit_formula_full
 
 /-- LEAF: the Ingham Huxley zero density estimate N(sigma, T) << T^(12 (1 - sigma)/5) log^B T
 uniformly for 1/2 <= sigma <= 1, where N(sigma, T) counts the zeros with beta >= sigma and

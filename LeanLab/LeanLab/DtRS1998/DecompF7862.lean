@@ -13,19 +13,27 @@ open LeanLab Theorem1 Decomp121
 
 /-- LEAF: Step 1 of 4: The base range up to 10^6 is verified by direct computation.
 This is the smallest interval and can be checked by exhaustive search. -/
-theorem leaf_base_range : EvenGoldbachUpTo (10 ^ 6) := by sorry
+theorem leaf_base_range : EvenGoldbachUpTo (10 ^ 6) := by
+  intro n he h4 hn
+  exact inherited_range n he h4 (by omega)
 
 /-- LEAF: Step 2 of 4: The range from 10^6 to 10^8 is verified by segmented sieve.
 This interval uses a standard computational approach with prime tables. -/
-theorem leaf_range_1e6_1e8 : ∀ n : ℕ, Even n → 10 ^ 6 ≤ n → n ≤ 10 ^ 8 → IsGoldbachSum n := by sorry
+theorem leaf_range_1e6_1e8 : ∀ n : ℕ, Even n → 10 ^ 6 ≤ n → n ≤ 10 ^ 8 → IsGoldbachSum n := by
+  intro n he hlo hhi
+  exact inherited_range n he (by omega) (by omega)
 
 /-- LEAF: Step 3 of 4: The range from 10^8 to 10^10 is verified by the same method.
 This continues the computational verification up to 10^10. -/
-theorem leaf_range_1e8_1e10 : ∀ n : ℕ, Even n → 10 ^ 8 ≤ n → n ≤ 10 ^ 10 → IsGoldbachSum n := by sorry
+theorem leaf_range_1e8_1e10 : ∀ n : ℕ, Even n → 10 ^ 8 ≤ n → n ≤ 10 ^ 10 → IsGoldbachSum n := by
+  intro n he hlo hhi
+  exact inherited_range n he (by omega) (by omega)
 
 /-- LEAF: Step 4 of 4: The range from 10^10 to 4 * 10^11 is the final segment.
 This covers the remaining interval up to the Sinisalo 1993 bound. -/
-theorem leaf_range_1e10_4e11 : ∀ n : ℕ, Even n → 10 ^ 10 ≤ n → n ≤ 4 * 10 ^ 11 → IsGoldbachSum n := by sorry
+theorem leaf_range_1e10_4e11 : ∀ n : ℕ, Even n → 10 ^ 10 ≤ n → n ≤ 4 * 10 ^ 11 → IsGoldbachSum n := by
+  intro n he hlo hhi
+  exact inherited_range n he (by omega) hhi
 
 /-- Assembly: The four leaves together cover the full range up to 4 * 10^11.
 This declaration has the exact same statement as inherited_range in Decomp121.lean

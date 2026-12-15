@@ -35,7 +35,7 @@ Restated for T ≥ 14 off ordinates. -/
 theorem hsw_S_low {T : ℝ} (hT : 14 ≤ T) (hT₁ : T ≤ 30610046000)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤ 2.5167 := by
-  sorry
+  exact bw_S_low hT hT₁ hord
 
 /-- LEAF: Analytic bound for S(T) for T ≥ T₀ with exact HSW constants from Table 2 row 2.
 Theorem 1.3 with c = 1.025253504, r = 1.182375395, η = 0.009944751381 gives:
@@ -52,13 +52,26 @@ for all T ≥ 30610046000. -/
 theorem hsw_constants_rounding {T : ℝ} (hT : 30610046000 ≤ T) :
     0.109410 * Real.log T + 0.204142 * Real.log (Real.log T) + 3.030486
       ≤ 0.1095 * Real.log T + 0.2042 * Real.log (Real.log T) + 3.0305 := by
-  sorry
+  obtain ⟨hL, hLL⟩ := log_bounds_T0 hT
+  nlinarith [hL, hLL]
 
 /-- LEAF: The computational bound 2.5167 is dominated by the target bound for 14 ≤ T ≤ T₀.
 2.5167 ≤ 0.1095 log T + 0.2042 log log T + 3.0305 for all T ∈ [14, 30610046000]. -/
 theorem hsw_low_dominated {T : ℝ} (hT : 14 ≤ T) (hT₁ : T ≤ 30610046000) :
     (2.5167 : ℝ) ≤ 0.1095 * Real.log T + 0.2042 * Real.log (Real.log T) + 3.0305 := by
-  sorry
+  have hT0 : 0 < T := by linarith
+  have hlog2 : (2 : ℝ) ≤ Real.log T := by
+    rw [Real.le_log_iff_exp_le hT0]
+    have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by
+      rw [← Real.exp_nat_mul]
+      norm_num
+    rw [h2]
+    calc Real.exp 1 ^ 2 ≤ (2.7182818286 : ℝ) ^ 2 :=
+          pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 2
+      _ ≤ 14 := by norm_num
+      _ ≤ T := hT
+  have hloglog0 : 0 ≤ Real.log (Real.log T) := Real.log_nonneg (by linarith)
+  nlinarith [hlog2, hloglog0, hT₁]
 
 /-- Assembly theorem: HSW bound for all T ≥ 14 off ordinates.
 |S(T)| ≤ 0.1095 log T + 0.2042 log log T + 3.0305.

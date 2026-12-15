@@ -24,7 +24,8 @@ theorem leaf_k_1200_1224 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_1200_1299
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Second step of the block split. Blocks k = 1225 to 1249: a finite
 list of primes supplies a prime decomposition for every even offset in every
@@ -34,7 +35,8 @@ theorem leaf_k_1225_1249 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_1200_1299
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Third step of the block split. Blocks k = 1250 to 1274: a finite
 list of primes supplies a prime decomposition for every even offset in every
@@ -44,7 +46,8 @@ theorem leaf_k_1250_1274 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_1200_1299
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Fourth step of the block split. Blocks k = 1275 to 1299: a finite
 list of primes supplies a prime decomposition for every even offset in every
@@ -54,7 +57,8 @@ theorem leaf_k_1275_1299 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := LeanLab.DtRS1998.Decomp270e.leaf_k_1200_1299
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### Assembly theorem -/
 

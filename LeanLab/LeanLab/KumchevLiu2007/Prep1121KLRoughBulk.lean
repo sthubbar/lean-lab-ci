@@ -51,7 +51,7 @@ theorem first_sum_block (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact LeanLab.KumchevLiu2007.BlockSplit628.first_sum_block A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15 after display 52 to the second
 sum of display 52, x = Y, y = H, (m, k) = (p, m/p), z = z1, primes p from z1 to below
@@ -75,7 +75,7 @@ theorem second_sum_block (A : ℝ) (hA : 0 < A) :
               roughWeight (windowY X ε ^ (1 / 6 + ε / 2)) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact LeanLab.KumchevLiu2007.BlockSplit628.second_sum_block_of_dyadic A hA
 
 /-- PROVED. P0088 page 4 display 14 in the block range: Q = H/P is at least one, as
 needed for Dirichlet's theorem. The lower block end X^(7/18 + eps) P^(-4) exceeds
