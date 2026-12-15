@@ -27,7 +27,213 @@ theorem leaf118TwoHF_cell (b0 b1 : ℝ) (hb0 : 0 < b0) (hb1 : b1 < 1) (η : ℝ)
     ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → ∀ u v : ℝ, b0 ≤ u → u ≤ v → v ≤ b1 →
       |∑ p ∈ (range (N + 1)).filter (fun p : ℕ => p.Prime ∧ (N : ℝ) ^ u ≤ (p : ℝ) ∧
           (p : ℝ) < (N : ℝ) ^ v), 1 / (p : ℝ) - Real.log (v / u)| ≤ η := by
-  sorry
+  obtain ⟨N1, hN1⟩ : ∃ N1 : ℕ,
+      Real.exp (max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0))) < (N1 : ℝ) :=
+    exists_nat_gt _
+  refine ⟨N1 + 1, fun N hN u v hu huv hv => ?_⟩
+  have hNgt : (N1 : ℝ) < (N : ℝ) := by
+    have h1 : N1 + 1 ≤ N := hN
+    exact_mod_cast (by omega : N1 < N)
+  have hCpos : 0 < max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0)) :=
+    lt_of_lt_of_le (div_pos (Real.log_pos one_lt_two) hb0) (le_max_left _ _)
+  have hexp1 : (1 : ℝ) < Real.exp (max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0))) := by
+    rw [← Real.exp_zero]
+    exact Real.exp_lt_exp.mpr hCpos
+  have hexplt : Real.exp (max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0))) <
+      (N : ℝ) := lt_trans hN1 hNgt
+  have hlogN : max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0)) ≤
+      Real.log (N : ℝ) := by
+    calc max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0))
+        = Real.log (Real.exp (max (Real.log 2 / b0) (max (8 / (b0 * η)) (Real.log (8 / η) / b0)))) :=
+          (Real.log_exp _).symm
+      _ ≤ Real.log (N : ℝ) := le_of_lt (Real.log_lt_log (Real.exp_pos _) hexplt)
+  have hlog2b : Real.log 2 / b0 ≤ Real.log (N : ℝ) := le_trans (le_max_left _ _) hlogN
+  have hlog8 : 8 / (b0 * η) ≤ Real.log (N : ℝ) :=
+    le_trans ((le_max_left _ _).trans (le_max_right _ _)) hlogN
+  have hlog8' : Real.log (8 / η) / b0 ≤ Real.log (N : ℝ) :=
+    le_trans ((le_max_right _ _).trans (le_max_right _ _)) hlogN
+  have hNpos : (0 : ℝ) < (N : ℝ) := lt_trans (Real.exp_pos _) hexplt
+  have hN1le : (1 : ℝ) ≤ (N : ℝ) := le_of_lt (lt_trans hexp1 hexplt)
+  have hlogNpos : 0 < Real.log (N : ℝ) :=
+    lt_of_lt_of_le (div_pos (Real.log_pos one_lt_two) hb0)
+      (le_trans (le_max_left _ _) hlogN)
+  have hb0le1 : b0 ≤ 1 := le_trans hu (le_trans huv (le_trans hv (le_of_lt hb1)))
+  have hu0 : 0 < u := lt_of_lt_of_le hb0 hu
+  have hv0 : 0 < v := lt_of_lt_of_le hu0 huv
+  have hv1 : v ≤ 1 := le_trans hv (le_of_lt hb1)
+  set A : ℝ := (N : ℝ) ^ u with hA
+  set B : ℝ := (N : ℝ) ^ v with hB
+  have hApos : 0 < A := Real.rpow_pos_of_pos hNpos u
+  have hBpos : 0 < B := Real.rpow_pos_of_pos hNpos v
+  have hAleB : A ≤ B := Real.rpow_le_rpow_of_exponent_le hN1le huv
+  have hlogA : Real.log A = u * Real.log (N : ℝ) := Real.log_rpow hNpos u
+  have hlogB : Real.log B = v * Real.log (N : ℝ) := Real.log_rpow hNpos v
+  have hBleN : B ≤ (N : ℝ) := by
+    calc B = (N : ℝ) ^ v := hB
+      _ ≤ (N : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hN1le hv1
+      _ = (N : ℝ) := Real.rpow_one _
+  have hb0mul : ∀ z : ℝ, z / b0 * b0 = z := by
+    intro z; field_simp
+  have hA2 : 2 ≤ A := by
+    have h1 : (N : ℝ) ^ b0 ≤ A := by
+      rw [hA]; exact Real.rpow_le_rpow_of_exponent_le hN1le hu
+    have h2 : 2 ≤ (N : ℝ) ^ b0 := by
+      rw [Real.rpow_def_of_pos hNpos, ← Real.exp_log (by norm_num : (0:ℝ) < 2)]
+      apply Real.exp_le_exp.mpr
+      calc Real.log 2 = Real.log 2 / b0 * b0 := (hb0mul _).symm
+        _ ≤ Real.log (N : ℝ) * b0 := by
+            apply mul_le_mul_of_nonneg_right hlog2b hb0.le
+        _ = Real.log (N : ℝ) * b0 := rfl
+    linarith
+  have hAge8 : 8 / η ≤ A := by
+    have h1 : (N : ℝ) ^ b0 ≤ A := by
+      rw [hA]; exact Real.rpow_le_rpow_of_exponent_le hN1le hu
+    have h2 : 8 / η ≤ (N : ℝ) ^ b0 := by
+      rw [Real.rpow_def_of_pos hNpos, ← Real.exp_log (by positivity : (0:ℝ) < 8 / η)]
+      apply Real.exp_le_exp.mpr
+      calc Real.log (8 / η) = Real.log (8 / η) / b0 * b0 := (hb0mul _).symm
+        _ ≤ Real.log (N : ℝ) * b0 := by
+            apply mul_le_mul_of_nonneg_right hlog8' hb0.le
+        _ = Real.log (N : ℝ) * b0 := rfl
+    linarith
+  set T := (range (N + 1)).filter (fun p : ℕ => p.Prime ∧ A ≤ (p : ℝ) ∧ (p : ℝ) < B) with hT
+  set Bs := (Ioc ⌊A⌋₊ ⌊B⌋₊).filter Nat.Prime with hBs
+  have hTsub : T ⊆ insert ⌊A⌋₊ Bs := by
+    intro p hp
+    rw [hT, Finset.mem_filter, Finset.mem_range] at hp
+    obtain ⟨-, hpprime, hpA, hpB⟩ := hp
+    by_cases hlt : ⌊A⌋₊ < p
+    · refine Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨hlt, ?_⟩, hpprime⟩)
+      exact Nat.le_floor (le_of_lt hpB)
+    · refine Finset.mem_insert.mpr (Or.inl ?_)
+      have h1 : p ≤ ⌊A⌋₊ := not_lt.mp hlt
+      have h2 : (⌊A⌋₊ : ℝ) ≤ A := Nat.floor_le hApos.le
+      have h3 : (p : ℝ) ≤ (⌊A⌋₊ : ℝ) := by exact_mod_cast h1
+      have h4 : (p : ℝ) = (⌊A⌋₊ : ℝ) := by linarith
+      exact_mod_cast h4
+  have hBsub : Bs ⊆ insert ⌊B⌋₊ T := by
+    intro p hp
+    rw [hBs, Finset.mem_filter, Finset.mem_Ioc] at hp
+    obtain ⟨⟨hAp, hBp⟩, hpprime⟩ := hp
+    by_cases hlt : (p : ℝ) < B
+    · refine Finset.mem_insert_of_mem ?_
+      rw [hT, Finset.mem_filter, Finset.mem_range]
+      refine ⟨?_, hpprime, ?_, hlt⟩
+      · have h1 : (p : ℝ) ≤ (⌊B⌋₊ : ℝ) := by exact_mod_cast hBp
+        have h2 : (⌊B⌋₊ : ℝ) ≤ B := Nat.floor_le hBpos.le
+        have h3 : (p : ℝ) ≤ (N : ℝ) := by linarith
+        have h4 : (p : ℝ) < (N : ℝ) + 1 := by linarith
+        exact_mod_cast h4
+      · have h1 : (⌊A⌋₊ : ℝ) + 1 ≤ (p : ℝ) := by
+          have h6 : ⌊A⌋₊ + 1 ≤ p := by omega
+          exact_mod_cast h6
+        have h2 := Nat.lt_floor_add_one A
+        linarith
+    · refine Finset.mem_insert.mpr (Or.inl ?_)
+      have h1 : B ≤ (p : ℝ) := not_lt.mp hlt
+      have h2 : (p : ℝ) ≤ (⌊B⌋₊ : ℝ) := by exact_mod_cast hBp
+      have h3 : (⌊B⌋₊ : ℝ) ≤ B := Nat.floor_le hBpos.le
+      have h4 : (p : ℝ) = (⌊B⌋₊ : ℝ) := by linarith
+      exact_mod_cast h4
+  have hfloorA2 : (2 : ℝ) ≤ (⌊A⌋₊ : ℝ) := by
+    have h : ((2 : ℕ) : ℝ) ≤ A := by push_cast; linarith
+    have := Nat.le_floor h
+    exact_mod_cast this
+  have hsumT : ∑ p ∈ T, (1 : ℝ) / (p : ℝ) ≤ ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) + 1 / (⌊A⌋₊ : ℝ) := by
+    have h1 := Finset.sum_le_sum_of_subset_of_nonneg (f := fun p : ℕ => (1 : ℝ) / (p : ℝ)) hTsub
+      (fun i _ _ => div_nonneg zero_le_one (Nat.cast_nonneg i))
+    have h2 : ∑ p ∈ insert ⌊A⌋₊ Bs, (1 : ℝ) / (p : ℝ) =
+        1 / (⌊A⌋₊ : ℝ) + ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) :=
+      Finset.sum_insert (by
+        rw [hBs, Finset.mem_filter, Finset.mem_Ioc]
+        rintro ⟨⟨h3, -⟩, -⟩
+        exact absurd h3 (lt_irrefl _))
+    linarith
+  have hfloorBA : 1 / (⌊B⌋₊ : ℝ) ≤ 1 / (⌊A⌋₊ : ℝ) := by
+    have h1 : (⌊A⌋₊ : ℝ) ≤ (⌊B⌋₊ : ℝ) := by
+      have := Nat.floor_mono hAleB
+      exact_mod_cast this
+    have h2 : 0 < (⌊A⌋₊ : ℝ) := by linarith
+    exact one_div_le_one_div_of_le h2 h1
+  have hsumB : ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) ≤ ∑ p ∈ T, (1 : ℝ) / (p : ℝ) + 1 / (⌊A⌋₊ : ℝ) := by
+    have h1 := Finset.sum_le_sum_of_subset_of_nonneg (f := fun p : ℕ => (1 : ℝ) / (p : ℝ)) hBsub
+      (fun i _ _ => div_nonneg zero_le_one (Nat.cast_nonneg i))
+    by_cases hmem : ⌊B⌋₊ ∈ T
+    · rw [Finset.insert_eq_of_mem hmem] at h1
+      have h2 : (0 : ℝ) ≤ 1 / (⌊A⌋₊ : ℝ) := by
+        apply div_nonneg zero_le_one
+        have : (0 : ℝ) < (⌊A⌋₊ : ℝ) := by linarith
+        linarith
+      linarith
+    · rw [Finset.sum_insert hmem] at h1
+      linarith [hfloorBA]
+  -- the Mertens block bound
+  have hblk := LeanLab.AlmostPrimes.Decomp1528b.mertens2_block (x := B) (y := A) hA2 hAleB
+  have hlogAB : Real.log (Real.log B) - Real.log (Real.log A) = Real.log (v / u) := by
+    have h2 : Real.log (v * Real.log (N : ℝ)) = Real.log v + Real.log (Real.log (N : ℝ)) :=
+      Real.log_mul (ne_of_gt hv0) (ne_of_gt hlogNpos)
+    have h3 : Real.log (u * Real.log (N : ℝ)) = Real.log u + Real.log (Real.log (N : ℝ)) :=
+      Real.log_mul (ne_of_gt hu0) (ne_of_gt hlogNpos)
+    have h4 : Real.log (v / u) = Real.log v - Real.log u :=
+      Real.log_div (ne_of_gt hv0) (ne_of_gt hu0)
+    rw [hlogA, hlogB, h2, h3, h4]
+    ring
+  have hblock : |∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) - Real.log (v / u)| ≤ 4 / Real.log A := by
+    rw [← hBs, hlogAB] at hblk
+    exact hblk
+  -- error bounds
+  have hlogApos : 0 < Real.log A := by rw [hlogA]; exact mul_pos hu0 hlogNpos
+  have herr1 : 4 / Real.log A ≤ η / 2 := by
+    have h1 : 8 / η ≤ Real.log A := by
+      rw [hlogA]
+      have h2 : b0 * Real.log (N : ℝ) ≤ u * Real.log (N : ℝ) :=
+        mul_le_mul_of_nonneg_right hu hlogNpos.le
+      have h3 : b0 * (8 / (b0 * η)) ≤ b0 * Real.log (N : ℝ) :=
+        mul_le_mul_of_nonneg_left hlog8 hb0.le
+      have h4 : b0 * (8 / (b0 * η)) = 8 / η := by field_simp
+      linarith
+    have h5 : 4 / Real.log A ≤ 4 / (8 / η) :=
+      div_le_div_of_nonneg_left (by norm_num) (by positivity : (0:ℝ) < 8 / η) h1
+    have h6 : 4 / (8 / η) = η / 2 := by
+      field_simp
+      ring
+    linarith
+  have hfloor : 1 / (⌊A⌋₊ : ℝ) ≤ η / 2 := by
+    have h5 : (⌊A⌋₊ : ℝ) > A - 1 := by
+      have h6 := Nat.lt_floor_add_one A
+      linarith
+    rcases le_total η 4 with h4 | h4
+    · have h7 : 1 ≤ 4 / η := (le_div_iff₀ hη).mpr (by linarith)
+      have hge : 4 / η ≤ (⌊A⌋₊ : ℝ) := by
+        rw [div_le_iff₀ hη]
+        have h8 : (8 : ℝ) ≤ A * η := by
+          have h9 : 8 / η ≤ A := hAge8
+          rw [div_le_iff₀ hη] at h9
+          linarith
+        have h10 : (A - 1) * η < (⌊A⌋₊ : ℝ) * η := by
+          apply mul_lt_mul_of_pos_right _ hη
+          linarith
+        nlinarith [h8, h10, h4]
+      have h6 : 0 < 4 / η := by positivity
+      calc 1 / (⌊A⌋₊ : ℝ) ≤ 1 / (4 / η) := one_div_le_one_div_of_le h6 hge
+        _ = η / 4 := by field_simp
+        _ ≤ η / 2 := by linarith
+    · have hge : (2 : ℝ) ≤ (⌊A⌋₊ : ℝ) := by linarith
+      calc 1 / (⌊A⌋₊ : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hge
+        _ ≤ η / 2 := by linarith
+  -- finish
+  have hsub : |∑ p ∈ T, (1 : ℝ) / (p : ℝ) - ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ)| ≤ 1 / (⌊A⌋₊ : ℝ) :=
+    abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+  have hsplit : ∑ p ∈ T, (1 : ℝ) / (p : ℝ) - Real.log (v / u) =
+      (∑ p ∈ T, (1 : ℝ) / (p : ℝ) - ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ)) +
+      (∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) - Real.log (v / u)) := by ring
+  rw [hsplit]
+  calc |(∑ p ∈ T, (1 : ℝ) / (p : ℝ) - ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ)) +
+        (∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) - Real.log (v / u))|
+      ≤ |∑ p ∈ T, (1 : ℝ) / (p : ℝ) - ∑ p ∈ Bs, (1 : ℝ) / (p : ℝ)| +
+        |∑ p ∈ Bs, (1 : ℝ) / (p : ℝ) - Real.log (v / u)| := abs_add_le _ _
+    _ ≤ 1 / (⌊A⌋₊ : ℝ) + 4 / Real.log A := by linarith
+    _ ≤ η := by linarith
 
 /-- Uniform continuity of `F` on the compact box, in the `b`-variable alone. -/
 private lemma huxF_uniform (F : ℝ × ℝ → ℝ) (a0 a1 b0 b1 : ℝ)
