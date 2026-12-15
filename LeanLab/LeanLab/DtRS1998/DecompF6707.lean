@@ -52,7 +52,8 @@ theorem leaf_k_2050_2074 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_2000_2099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF. Fourth quarter of the blocks.  One finite list of primes covers every
 offset in every block with 2075 at most k and k below 2100.  Some member q of
@@ -63,7 +64,8 @@ theorem leaf_k_2075_2099 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_2000_2099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- A successful check on the left summand survives appending a list on the
 right.  This is Boolean bookkeeping for the concatenation. -/
