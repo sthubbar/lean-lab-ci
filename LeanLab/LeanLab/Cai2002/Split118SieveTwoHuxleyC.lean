@@ -19,6 +19,259 @@ open Finset Real
 noncomputable section
 namespace LeanLab.Cai2002
 
+
+/-! ### Helpers for the two prime sums of display 4.13
+
+The two LEAFs below are the prime number theorem with partial summation, uniformly in `p1`, in the
+two variables of display 4.13. The generic step is `leaf118TwoH_pnt_weighted` of
+Split118SieveTwoHuxleyPNTWeighted.lean, already applied in `leaf118TwoH_pnt_inner` and
+`leaf118TwoH_pnt_outer` of Split118SieveTwoHuxleyPS.lean; what is left here is the evaluation of the
+inner integral (`inner118PO`), the substitution `t = N^a` for the outer one, and the two numeric
+bounds `G ≤ 16` and `J ≤ 16` that turn the `1 + δ/16` factors into the `+ δ` of the statements. -/
+
+/-- The weight `G` of display 4.13 is `log N` times `g118PO (log N) x` at `x = log p1`. -/
+private theorem huxC_mul_g (N : ℕ) (x : ℝ) (hN : 1 < (N : ℝ)) (hx : x < Real.log N) :
+    Real.log N * g118PO (Real.log N) x =
+      Real.log (2.29 - 3.29 * (x / Real.log N)) / (1 - x / Real.log N) := by
+  have hL : 0 < Real.log N := Real.log_pos hN
+  have hD : Real.log N - x ≠ 0 := by
+    have : 0 < Real.log N - x := by linarith
+    exact this.ne'
+  have h1a : 1 - x / Real.log N ≠ 0 := by
+    have : 0 < 1 - x / Real.log N := by
+      rw [sub_pos, div_lt_one hL]; exact hx
+    exact this.ne'
+  have harg : (3.29 : ℝ) * x / Real.log N = 3.29 * (x / Real.log N) := by ring
+  unfold g118PO
+  rw [harg]
+  field_simp
+
+/-- The substitution `t = N^a`, written in the one-variable form used by
+`intervalIntegral.integral_comp_mul_deriv'`: the outer weight `G(t)/t` is the derivative of `a`. -/
+private theorem huxC_mul_f (N : ℕ) (t : ℝ) (hN : 1 < (N : ℝ)) (ht : 1 < t)
+    (hle : Real.log t ≤ Real.log N * (100 / 329)) :
+    (1 / (t * Real.log t)) * g118PO (Real.log N) (Real.log t) =
+      (1 / Real.log N) * ((fun a : ℝ => Real.log (2.29 - 3.29 * a) / (a * (1 - a)))
+        (Real.log t / Real.log N) * (1 / (t * Real.log N))) := by
+  have hL : 0 < Real.log N := Real.log_pos hN
+  have ht0 : 0 < t := by linarith
+  have htne : t ≠ 0 := ht0.ne'
+  have hltne : Real.log t ≠ 0 := (Real.log_pos ht).ne'
+  have hd : Real.log N * (100 / 329) < Real.log N := by
+    have h3 : (100 / 329 : ℝ) < 1 := by norm_num
+    nlinarith
+  have hDne : Real.log N - Real.log t ≠ 0 := by
+    have : 0 < Real.log N - Real.log t := by linarith
+    exact this.ne'
+  have ha_ne : Real.log t / Real.log N ≠ 0 := div_ne_zero hltne hL.ne'
+  have h1a : 1 - Real.log t / Real.log N ≠ 0 := by
+    have h2 : Real.log t / Real.log N < 1 := by
+      rw [div_lt_one hL]; linarith
+    have : 0 < 1 - Real.log t / Real.log N := by linarith
+    exact this.ne'
+  have hq : 2.29 - 3.29 * (Real.log t / Real.log N) ≠ 0 := by
+    have h2 : Real.log t / Real.log N ≤ 100 / 329 := by
+      rw [div_le_iff₀ hL]; linarith
+    have h3 : 3.29 * (Real.log t / Real.log N) ≤ 1 := by
+      have h4 : (3.29 : ℝ) * (100 / 329) = 1 := by norm_num
+      nlinarith
+    linarith
+  have harg : (3.29 : ℝ) * Real.log t / Real.log N = 3.29 * (Real.log t / Real.log N) := by
+    ring
+  unfold g118PO
+  rw [harg]
+  field_simp
+
+/-- `Real.log p1 < Real.log N` and `Real.log p1 ≤ (100/329) Real.log N` for a prime `p1 < z2 N`. -/
+private theorem huxC_log_bounds (N p1 : ℕ) (hN : 1 < (N : ℝ)) (hp1 : p1.Prime)
+    (hlt : (p1 : ℝ) < z2 N) :
+    Real.log (p1 : ℝ) < Real.log N ∧ Real.log (p1 : ℝ) ≤ Real.log N * (100 / 329) := by
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hp1pos : (0 : ℝ) < (p1 : ℝ) := by exact_mod_cast hp1.pos
+  have h := Real.log_lt_log hp1pos hlt
+  rw [z2, Real.log_rpow hN0, show (1 / 3.29 : ℝ) = 100 / 329 by norm_num, mul_comm] at h
+  have hL : 0 < Real.log N := Real.log_pos hN
+  refine ⟨?_, h.le⟩
+  have h2 : Real.log N * (100 / 329) < Real.log N := by
+    have h3 : (100 / 329 : ℝ) < 1 := by norm_num
+    nlinarith
+  linarith
+
+/-- The weight `G` of display 4.13 at a prime `p1` is at most 16 (it is at most 2.58). -/
+private theorem huxC_G_le (N p1 : ℕ) (hN : 1 < (N : ℝ)) (hp1 : p1.Prime)
+    (hlt : (p1 : ℝ) < z2 N) :
+    Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) / (1 - Real.log p1 / Real.log N) ≤ 16 := by
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hL : 0 < Real.log N := Real.log_pos hN
+  have hp1pos : (0 : ℝ) < (p1 : ℝ) := by exact_mod_cast hp1.pos
+  have hp1two : (2 : ℝ) ≤ (p1 : ℝ) := by exact_mod_cast hp1.two_le
+  have hlogpos : 0 < Real.log (p1 : ℝ) := Real.log_pos (by linarith)
+  have hlt' : Real.log (p1 : ℝ) < (1 / 3.29) * Real.log N := by
+    have h := Real.log_lt_log hp1pos hlt
+    rwa [z2, Real.log_rpow hN0] at h
+  have ha_lt : Real.log (p1 : ℝ) / Real.log N < 1 / 3.29 := by
+    rw [div_lt_iff₀ hL]; linarith
+  have ha_pos : 0 ≤ Real.log (p1 : ℝ) / Real.log N := by positivity
+  have hq : 0 < 2.29 - 3.29 * (Real.log (p1 : ℝ) / Real.log N) := by
+    have h1 : 3.29 * (Real.log (p1 : ℝ) / Real.log N) < 1 := by
+      have h2 := mul_lt_mul_of_pos_left ha_lt (by norm_num : (0 : ℝ) < 3.29)
+      have h3 : (3.29 : ℝ) * (1 / 3.29) = 1 := by norm_num
+      linarith
+    linarith
+  have hlogq : Real.log (2.29 - 3.29 * (Real.log (p1 : ℝ) / Real.log N)) ≤ 1.29 := by
+    have h := Real.log_le_sub_one_of_pos hq
+    have hnn : 0 ≤ 3.29 * (Real.log (p1 : ℝ) / Real.log N) := by positivity
+    linarith
+  have h1a : 0 < 1 - Real.log (p1 : ℝ) / Real.log N := by
+    have h2 : Real.log (p1 : ℝ) / Real.log N < 1 := lt_trans ha_lt (by norm_num)
+    linarith
+  have hinv : 1 / (1 - Real.log (p1 : ℝ) / Real.log N) ≤ 2 := by
+    rw [div_le_iff₀ h1a]
+    have h2 : Real.log (p1 : ℝ) / Real.log N < 1 := lt_trans ha_lt (by norm_num)
+    linarith
+  calc Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) / (1 - Real.log p1 / Real.log N)
+      = Real.log (2.29 - 3.29 * (Real.log (p1 : ℝ) / Real.log N)) *
+          (1 / (1 - Real.log (p1 : ℝ) / Real.log N)) := by ring
+    _ ≤ 1.29 * 2 :=
+        mul_le_mul hlogq hinv (by positivity) (by norm_num)
+    _ ≤ 16 := by norm_num
+
+/-- The integral `J` of display 4.13 is at most 16 (its value is about 0.766). -/
+private theorem huxC_J_le :
+    (∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) ≤ 16 := by
+  have hab : (1 / 11 : ℝ) ≤ 1 / 3.29 := by norm_num
+  have hb := intervalIntegral.norm_integral_le_of_norm_le_const
+    (a := (1 / 11 : ℝ)) (b := (1 / 3.29))
+    (f := fun a : ℝ => Real.log (2.29 - 3.29 * a) / (a * (1 - a))) (C := 22) ?_
+  · calc (∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a)))
+        ≤ |∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))| :=
+          le_abs_self _
+      _ = ‖∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))‖ :=
+          (Real.norm_eq_abs _).symm
+      _ ≤ 22 * |1 / 3.29 - 1 / 11| := hb
+      _ ≤ 16 := by norm_num
+  · intro x hx
+    rw [Set.uIoc_of_le hab] at hx
+    obtain ⟨hx1, hx2⟩ := hx
+    have hx0 : (0 : ℝ) < x := by linarith
+    have h1x : (0 : ℝ) < 1 - x := by linarith
+    have hq : 0 < 2.29 - 3.29 * x := by
+      have h1 : 3.29 * x ≤ 1 := by nlinarith
+      linarith
+    have hlog1 : Real.log (2.29 - 3.29 * x) ≤ 1.29 := by
+      have h := Real.log_le_sub_one_of_pos hq
+      nlinarith
+    have hlog0 : 0 ≤ Real.log (2.29 - 3.29 * x) := Real.log_nonneg (by linarith)
+    have hinv : 1 / (x * (1 - x)) ≤ 17 := by
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith
+    have hval : Real.log (2.29 - 3.29 * x) / (x * (1 - x)) =
+        Real.log (2.29 - 3.29 * x) * (1 / (x * (1 - x))) := by ring
+    rw [hval, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    calc Real.log (2.29 - 3.29 * x) * (1 / (x * (1 - x)))
+        ≤ 1.29 * 17 := mul_le_mul hlog1 hinv (by positivity) (by norm_num)
+      _ ≤ 22 := by norm_num
+
+/-- The outer double integral of display 4.13 equals `1 / log N` times the integral of `J`: the
+substitution `t = N^a`, with the inner integral already evaluated by `inner118PO`. -/
+private theorem huxC_D_eq (N : ℕ) (hN : 2 ≤ N) :
+    (∫ t in z1 N..z2 N, (1 / (t * Real.log t)) *
+        ∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+          1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u))))
+      = (1 / Real.log N) *
+        ∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a)) := by
+  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+  have hN0 : (0 : ℝ) < (N : ℝ) := by linarith
+  have hL : 0 < Real.log N := Real.log_pos hN1
+  have hz1log : Real.log (z1 N) = Real.log N / 11 := by
+    rw [z1, Real.log_rpow hN0]; ring
+  have hz2log : Real.log (z2 N) = Real.log N * (100 / 329) := by
+    rw [z2, Real.log_rpow hN0]; norm_num; ring
+  have hz11 : 1 < z1 N := Real.one_lt_rpow hN1 (by norm_num)
+  have hz12 : z1 N ≤ z2 N := Real.rpow_le_rpow_of_exponent_le hN1.le (by norm_num)
+  have hmem : ∀ t ∈ Set.uIcc (z1 N) (z2 N),
+      1 < t ∧ Real.log t ≤ Real.log N * (100 / 329) := by
+    intro t ht
+    rw [Set.uIcc_of_le hz12] at ht
+    refine ⟨lt_of_lt_of_le hz11 ht.1, ?_⟩
+    have h2 := Real.log_le_log (by linarith [ht.1] : (0 : ℝ) < t) ht.2
+    rw [hz2log] at h2
+    exact h2
+  have hstep : ∀ t ∈ Set.uIcc (z1 N) (z2 N),
+      (1 / (t * Real.log t)) *
+          (∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+            1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u)))) =
+        (1 / Real.log N) * ((fun a : ℝ => Real.log (2.29 - 3.29 * a) / (a * (1 - a)))
+          (Real.log t / Real.log N) * (1 / (t * Real.log N))) := by
+    intro t ht
+    obtain ⟨ht1, htl2⟩ := hmem t ht
+    have ht0 : 0 < t := by linarith
+    have hlogt : 0 < Real.log t := Real.log_pos ht1
+    have hltL : Real.log t < Real.log N := by nlinarith
+    rw [inner118PO N hN1 t ht0 hlogt htl2, huxC_mul_f N t hN1 ht1 htl2]
+  have hderiv : ∀ t ∈ Set.uIcc (z1 N) (z2 N),
+      HasDerivAt (fun t : ℝ => Real.log t / Real.log N) (1 / (t * Real.log N)) t := by
+    intro t ht
+    obtain ⟨ht1, _⟩ := hmem t ht
+    have ht0 : 0 < t := by linarith
+    have h := (Real.hasDerivAt_log ht0.ne').div_const (Real.log N)
+    refine h.congr_deriv ?_
+    field_simp
+  have hcont : ContinuousOn (fun t : ℝ => 1 / (t * Real.log N)) (Set.uIcc (z1 N) (z2 N)) := by
+    apply ContinuousOn.div continuousOn_const
+    · exact continuousOn_id.mul continuousOn_const
+    · intro t ht
+      obtain ⟨ht1, _⟩ := hmem t ht
+      have ht0 : 0 < t := by linarith
+      positivity
+  have himg : (fun t : ℝ => Real.log t / Real.log N) '' Set.uIcc (z1 N) (z2 N) ⊆
+      Set.Icc (1 / 11 : ℝ) (1 / 3.29) := by
+    rintro _ ⟨t, ht, rfl⟩
+    obtain ⟨ht1, htl2⟩ := hmem t ht
+    rw [Set.uIcc_of_le hz12] at ht
+    have hlog1 : Real.log N / 11 ≤ Real.log t := by
+      have h2 := Real.log_le_log (by linarith : (0 : ℝ) < z1 N) ht.1
+      rw [hz1log] at h2
+      exact h2
+    constructor
+    · rw [le_div_iff₀ hL]
+      rw [show (1 / 11 : ℝ) * Real.log N = Real.log N / 11 by ring]
+      exact hlog1
+    · rw [div_le_iff₀ hL]
+      calc Real.log t ≤ Real.log N * (100 / 329) := htl2
+        _ = (1 / 3.29) * Real.log N := by
+            rw [show (1 / 3.29 : ℝ) = 100 / 329 by norm_num, mul_comm]
+  have hgc : ContinuousOn (fun a : ℝ => Real.log (2.29 - 3.29 * a) / (a * (1 - a)))
+      (Set.Icc (1 / 11 : ℝ) (1 / 3.29)) := by
+    apply ContinuousOn.div
+    · refine Real.continuousOn_log.comp ?_ ?_
+      · exact continuousOn_const.sub (continuousOn_const.mul continuousOn_id)
+      · intro a ha
+        have h1 : 3.29 * a ≤ 1 := by
+          have h2 : a ≤ 1 / 3.29 := ha.2
+          nlinarith
+        show 2.29 - 3.29 * a ≠ 0
+        linarith
+    · exact continuousOn_id.mul (continuousOn_const.sub continuousOn_id)
+    · intro a ha
+      have ha0 : 0 < a := by linarith [ha.1]
+      have ha1 : 0 < 1 - a := by linarith [ha.2]
+      exact (mul_pos ha0 ha1).ne'
+  have hsub := intervalIntegral.integral_comp_mul_deriv' (a := z1 N) (b := z2 N)
+    (f := fun t : ℝ => Real.log t / Real.log N) (f' := fun t : ℝ => 1 / (t * Real.log N))
+    (g := fun a : ℝ => Real.log (2.29 - 3.29 * a) / (a * (1 - a)))
+    hderiv hcont (hgc.mono himg)
+  simp only [Function.comp_apply] at hsub
+  rw [intervalIntegral.integral_congr hstep, intervalIntegral.integral_const_mul]
+  congr 1
+  rw [hsub]
+  have e1 : Real.log (z1 N) / Real.log N = 1 / 11 := by
+    rw [hz1log]; field_simp
+  have e2 : Real.log (z2 N) / Real.log N = 1 / 3.29 := by
+    rw [hz2log]; field_simp
+    try norm_num
+  rw [e1, e2]
+
 /-- LEAF: Cai 2002 pages 603 to 604, display 4.13, the inner prime number theorem step in p2:
 uniformly for primes p1 in [N^(1/11), N^(1/3.29)), with a = log p1 / log N, the sum over primes
 p2 in [N^(1/3.29), (N / p1)^(1/2)) of 1 / (p2 log (N / (p1 p2))) is at most
@@ -32,7 +285,39 @@ theorem leaf118TwoHB_inner (δ : ℝ) (hδ : 0 < δ) :
         1 / ((p2 : ℝ) * Real.log ((N : ℝ) / ((p1 : ℝ) * p2))) ≤
       (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) / (1 - Real.log p1 / Real.log N) + δ) /
         Real.log N := by
-  sorry
+  obtain ⟨N1, hN1⟩ := leaf118TwoH_pnt_inner (δ / 16) (by positivity)
+  refine ⟨max N1 3, fun N hN p1 hp1 hz1 hz2 => ?_⟩
+  have hN1' : N1 ≤ N := le_trans (le_max_left _ _) hN
+  have hN1R : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+  have hL : 0 < Real.log N := Real.log_pos hN1R
+  have hp1pos : (0 : ℝ) < (p1 : ℝ) := by exact_mod_cast hp1.pos
+  have hp1two : (2 : ℝ) ≤ (p1 : ℝ) := by exact_mod_cast hp1.two_le
+  have hlogp1 : 0 < Real.log (p1 : ℝ) := Real.log_pos (by linarith)
+  obtain ⟨hlt, hle⟩ := huxC_log_bounds N p1 hN1R hp1 hz2
+  have hstep : (∑ p2 ∈ (range (N + 1)).filter (fun p2 : ℕ => p2.Prime ∧ z2 N ≤ (p2 : ℝ) ∧
+          (p2 : ℝ) < ((N : ℝ) / p1) ^ (1 / 2 : ℝ)),
+        1 / ((p2 : ℝ) * Real.log ((N : ℝ) / (p1 * p2))))
+      ≤ (1 + δ / 16) * g118PO (Real.log N) (Real.log (p1 : ℝ)) := by
+    have h := hN1 N hN1' p1 hp1 hz1 hz2
+    rwa [inner118PO N hN1R (p1 : ℝ) hp1pos hlogp1 hle] at h
+  have hg_eq : g118PO (Real.log N) (Real.log (p1 : ℝ)) =
+      Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) / (1 - Real.log p1 / Real.log N) /
+        Real.log N := by
+    have h := huxC_mul_g N (Real.log (p1 : ℝ)) hN1R hlt
+    rw [← h]
+    field_simp
+  calc (∑ p2 ∈ (range (N + 1)).filter (fun p2 : ℕ => p2.Prime ∧ z2 N ≤ (p2 : ℝ) ∧
+          (p2 : ℝ) < ((N : ℝ) / p1) ^ (1 / 2 : ℝ)),
+        1 / ((p2 : ℝ) * Real.log ((N : ℝ) / (p1 * p2))))
+      ≤ (1 + δ / 16) * g118PO (Real.log N) (Real.log (p1 : ℝ)) := hstep
+    _ = (1 + δ / 16) * (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) /
+          (1 - Real.log p1 / Real.log N) / Real.log N) := by rw [hg_eq]
+    _ = ((1 + δ / 16) * (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) /
+          (1 - Real.log p1 / Real.log N))) / Real.log N := by ring
+    _ ≤ (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) / (1 - Real.log p1 / Real.log N) + δ) /
+          Real.log N := by
+        apply div_le_div_of_nonneg_right _ hL.le
+        nlinarith [huxC_G_le N p1 hN1R hp1 hz2, hδ]
 
 /-- LEAF: Cai 2002 page 604, display 4.13, the outer prime number theorem step in p1: the sum
 over primes p1 in [N^(1/11), N^(1/3.29)) of (1/p1) log (2.29 - 3.29 a) / (1 - a),
@@ -45,7 +330,52 @@ theorem leaf118TwoHB_outer (δ : ℝ) (hδ : 0 < δ) :
         (1 / (p1 : ℝ)) * (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) /
           (1 - Real.log p1 / Real.log N)) ≤
       (∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) + δ := by
-  sorry
+  obtain ⟨N1, hN1⟩ := leaf118TwoH_pnt_outer (δ / 16) (by positivity)
+  refine ⟨max N1 3, fun N hN => ?_⟩
+  have hN1' : N1 ≤ N := le_trans (le_max_left _ _) hN
+  have hN3 : 3 ≤ N := le_trans (le_max_right _ _) hN
+  have hN2 : 2 ≤ N := by omega
+  have hN1R : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+  have hL : 0 < Real.log N := Real.log_pos hN1R
+  have hstep : ∀ p1 ∈ (range (N + 1)).filter (fun p1 : ℕ => p1.Prime ∧ z1 N ≤ (p1 : ℝ) ∧
+        (p1 : ℝ) < z2 N),
+      (1 / (p1 : ℝ)) * (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) /
+          (1 - Real.log p1 / Real.log N)) =
+      Real.log N * ((1 / (p1 : ℝ)) * ∫ u in z2 N..((N : ℝ) / p1) ^ (1 / 2 : ℝ),
+          1 / (u * Real.log u * Real.log ((N : ℝ) / (p1 * u)))) := by
+    intro p1 hp1
+    obtain ⟨-, hpr, hz1, hz2⟩ := Finset.mem_filter.mp hp1
+    have hp1pos : (0 : ℝ) < (p1 : ℝ) := by exact_mod_cast hpr.pos
+    have hp1two : (2 : ℝ) ≤ (p1 : ℝ) := by exact_mod_cast hpr.two_le
+    have hlogp1 : 0 < Real.log (p1 : ℝ) := Real.log_pos (by linarith)
+    obtain ⟨hlt, hle⟩ := huxC_log_bounds N p1 hN1R hpr hz2
+    rw [← huxC_mul_g N (Real.log (p1 : ℝ)) hN1R hlt,
+      inner118PO N hN1R (p1 : ℝ) hp1pos hlogp1 hle]
+    ring
+  have houter := hN1 N hN1'
+  calc (∑ p1 ∈ (range (N + 1)).filter (fun p1 : ℕ => p1.Prime ∧ z1 N ≤ (p1 : ℝ) ∧
+        (p1 : ℝ) < z2 N),
+        (1 / (p1 : ℝ)) * (Real.log (2.29 - 3.29 * (Real.log p1 / Real.log N)) /
+          (1 - Real.log p1 / Real.log N)))
+      = Real.log N * ∑ p1 ∈ (range (N + 1)).filter (fun p1 : ℕ => p1.Prime ∧ z1 N ≤ (p1 : ℝ) ∧
+          (p1 : ℝ) < z2 N),
+          (1 / (p1 : ℝ)) * ∫ u in z2 N..((N : ℝ) / p1) ^ (1 / 2 : ℝ),
+            1 / (u * Real.log u * Real.log ((N : ℝ) / (p1 * u))) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl hstep
+    _ ≤ Real.log N * ((1 + δ / 16) * (∫ t in z1 N..z2 N, (1 / (t * Real.log t)) *
+        ∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+          1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u))))) :=
+        mul_le_mul_of_nonneg_left houter hL.le
+    _ = (1 + δ / 16) * (Real.log N * (∫ t in z1 N..z2 N, (1 / (t * Real.log t)) *
+        ∫ u in z2 N..((N : ℝ) / t) ^ (1 / 2 : ℝ),
+          1 / (u * Real.log u * Real.log ((N : ℝ) / (t * u))))) := by ring
+    _ = (1 + δ / 16) * (∫ a in (1 / 11 : ℝ)..(1 / 3.29),
+          Real.log (2.29 - 3.29 * a) / (a * (1 - a))) := by
+        rw [huxC_D_eq N hN2]
+        field_simp
+    _ ≤ (∫ a in (1 / 11 : ℝ)..(1 / 3.29), Real.log (2.29 - 3.29 * a) / (a * (1 - a))) + δ := by
+        nlinarith [huxC_J_le, hδ]
 
 /-- Cai 2002 page 604, Mertens' theorem on the window of p1: the sum of 1/p1 over primes
 p1 in [N^(1/11), N^(1/3.29)) tends to log (11 / 3.29); here only the bound 2 is used, for large N.
