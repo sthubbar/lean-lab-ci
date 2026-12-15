@@ -1,0 +1,202 @@
+{
+ "run_id": "49541659498",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "3015c297b0781b9096107e257aa942dac664dcfe",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6789.lean",
+   "declaration": "cray_middle1_blocks_k_2500_3000",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 28,
+   "old": "  sorry",
+   "new": "  intro k hk1 hk2\n  exact cray_middle1_blocks_k_2500_5000 k hk1 (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1121DKLRoughCut.lean",
+   "declaration": "first_rough_block",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 172,
+   "old": "  sorry",
+   "new": "  obtain \u27e8B1, hB1, h1\u27e9 := BlockSplit628.block_rough_lower_half A hA\n  obtain \u27e8B2, hB2, h2\u27e9 := BlockSplit628.block_rough_upper_half_with_edge A hA\n  refine \u27e8max B1 B2, lt_max_of_lt_left hB1, ?_\u27e9\n  intro B hB \u03b5 h\u03b5 h\u03b5'\n  obtain \u27e8C1, X1, hC1, hX1, k1\u27e9 := h1 B ((le_max_left _ _).trans hB) \u03b5 h\u03b5 h\u03b5'\n  obtain \u27e8C2, X2, hC2, hX2, k2\u27e9 := h2 B ((le_max_right _ _).trans hB) \u03b5 h\u03b5 h\u03b5'\n  refine \u27e8C1 + C2, max X1 X2, by positivity, hX1.trans (le_max_left _ _), ?_\u27e9\n  intro X H hX hlo hhi \u03b1 q a hcop hqP hqQ hclose z hz2 hz\n  have e1 := k1 X H ((le_max_left _ _).trans hX) hlo hhi \u03b1 q a hcop hqP hqQ hclose z hz2 hz\n  have e2 := k2 X H ((le_max_right _ _).trans hX) hlo hhi \u03b1 q a hcop hqP hqQ hclose z hz2 hz\n  let Y := windowY X \u03b5\n  let c (m : \u2115) := roughWeight z m * fourier ((m ^ 2 : \u2115) : \u2124) (\u03b1 : AddCircle (1 : \u211d))\n  have hint1 := short_sum_sq_intervalIntegrable (squareWindow Y) c H (Y / 4) (Y / 2)\n  have hint2 := short_sum_sq_intervalIntegrable (squareWindow Y) c H (Y / 2) Y\n  refine le_of_eq_of_le (intervalIntegral.integral_add_adjacent_intervals hint1 hint2).symm ?_\n  rw [add_mul, add_div]\n  exact add_le_add e1 e2",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_four.lean",
+   "result": "0 sites closed",
+   "seconds": 1317
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6850.lean",
+   "result": "0 sites closed",
+   "seconds": 618
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_lemma6_1122d.lean",
+   "result": "0 sites closed",
+   "seconds": 129
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ChenThresholdGRH.lean",
+   "result": "0 sites closed",
+   "seconds": 212
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp376c.lean",
+   "result": "0 sites closed",
+   "seconds": 183
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/SPLIT_endpoint_mid_height_zero_sum_high.lean",
+   "result": "0 sites closed",
+   "seconds": 213
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6789.lean",
+   "result": "1 sites closed",
+   "seconds": 269
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/DecompF6304.lean",
+   "result": "0 sites closed",
+   "seconds": 266
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate220_upper_half.lean",
+   "result": "0 sites closed",
+   "seconds": 365
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_lower_window_mid_low_lipschitz_small_delta.lean",
+   "result": "0 sites closed",
+   "seconds": 376
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1121DKLRoughCut.lean",
+   "result": "1 sites closed",
+   "seconds": 705
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bulk_mass_upper_window_le.lean",
+   "result": "0 sites closed",
+   "seconds": 434
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 2,
+  "http_other": 5,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 12,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 5098
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 4,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 953.8253936767578,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 4,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 38274
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
