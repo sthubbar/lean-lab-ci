@@ -1,5 +1,6 @@
 import LeanLab.AlmostPrimeSums.Decomp243a
 import LeanLab.AlmostPrimeSums.Prime703
+import LeanLab.AlmostPrimeSums.Decomp243aFeed1122LowerHelper
 
 /-!
 AI wrote this Lean code, burst S82 burst-20261122 feed1122. Binary Goldbach is open.
@@ -45,7 +46,13 @@ theorem leaf_linear_sieve_lower (B : ℝ) (hB : 0 < B) :
         - C * ((Nat.primeCounting N : ℝ) * sieveProduct N ((1 : ℝ) / 8)) /
             log N ^ ((1 : ℝ) / 3)
         - sieveRemainder N B ≤ SA N ((N : ℝ) ^ ((1 : ℝ) / 8)) := by
-  sorry
+  obtain ⟨C, hC, N₀, hN₀⟩ :=
+    LeanLab.AlmostPrimeSums.Decomp243aFeed1122LowerHelper.leaf_linear_sieve_lower_of_leaves B hB
+  refine ⟨C, hC, N₀, fun N hEven hN => ?_⟩
+  simpa only [sieveRemainder, sievePrimorial,
+    LeanLab.AlmostPrimeSums.Decomp243aFeed1122LowerHelper.sieveRemainder,
+    LeanLab.AlmostPrimeSums.Decomp243aFeed1122LowerHelper.sievePrimorial] using
+    hN₀ N hEven hN
 
 /-- LEAF: BJS p. 43 equation 141, the remainder bound from Bombieri Vinogradov:
 for some level exponent `B`, `R ≤ C N / (log N)^3`. Uses `LevelBV` with `A = 3`,
