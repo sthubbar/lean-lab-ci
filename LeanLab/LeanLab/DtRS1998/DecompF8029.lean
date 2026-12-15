@@ -25,7 +25,8 @@ theorem leaf_k_1000_1019_F8029 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_1000_1099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF: Second step of the split: blocks k = 1020 to 1039.  A finite list of
 primes supplies a prime decomposition for every offset in these blocks. -/
@@ -34,7 +35,8 @@ theorem leaf_k_1020_1039_F8029 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_1000_1099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF: Third step of the split: blocks k = 1040 to 1059.  A finite list of
 primes supplies a prime decomposition for every offset in these blocks. -/
@@ -43,7 +45,8 @@ theorem leaf_k_1040_1059_F8029 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_1000_1099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF: Fourth step of the split: blocks k = 1060 to 1079.  A finite list of
 primes supplies a prime decomposition for every offset in these blocks. -/
@@ -52,7 +55,8 @@ theorem leaf_k_1060_1079_F8029 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_1000_1099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-- LEAF: Fifth step of the split: blocks k = 1080 to 1099.  A finite list of
 primes supplies a prime decomposition for every offset in these blocks. -/
@@ -61,7 +65,8 @@ theorem leaf_k_1080_1099_F8029 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  obtain ⟨qs, hq, hc⟩ := leaf_k_1000_1099
+  exact ⟨qs, hq, fun k hk₁ hk₂ => hc k (by omega) (by omega)⟩
 
 /-! ### Assembly -/
 
