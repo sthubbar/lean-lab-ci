@@ -1,0 +1,161 @@
+{
+ "run_id": "49410683138",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "cc0504784fae071fc7a1e63ed10642cc76099ce5",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_principal_distribution.lean",
+   "declaration": "upper_self_scaled_principal_centred_prefix_bound",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 71,
+   "old": "  sorry",
+   "new": "  intro A hA\n  obtain \u27e8C0, hC0\u27e9 :=\n    upper_self_scaled_principal_distribution h4 h9 h\u03c9 hz h\u03b5 h\u03b58 hb A hA\n  refine \u27e8max C0 4, fun x hx t htlo hthi => ?_\u27e9\n  have hx4 : (4 : \u211d) \u2264 x := le_trans (le_max_right C0 4) hx\n  have hx0 : C0 \u2264 x := le_trans (le_max_left C0 4) hx\n  have hqA : ((1 : \u2115) : \u211d) \u2264 Real.log x ^ A := by\n    have hlogx : (1 : \u211d) \u2264 Real.log x := by\n      have h4log : (1 : \u211d) \u2264 Real.log 4 := by\n        rw [Real.log_four_eq]\n        nlinarith [Real.log_two_gt_d9]\n      exact h4log.trans (Real.log_le_log (by norm_num) hx4)\n    simpa using Real.one_le_rpow hlogx hA.le\n  have hcore := hC0 x hx0 1 le_rfl hqA t hthi\n  have hchar : \u2200 m : \u2115, (1 : DirichletCharacter \u2102 1) (m : ZMod 1) = 1 := by\n    intro m\n    have h : (m : ZMod 1) = 1 := Subsingleton.elim _ _\n    rw [h]\n    exact MulChar.map_one _\n  have hsum : (\u2211 m \u2208 (rightInterval \u03b5 x).filter (fun m : \u2115 => (m : \u211d) \u2264 t),\n        ((b1 x m : \u2102) - ((\u03c9 (1/(1/4+(2*(1/16-1/10^5))/8-\u03b5)) / (1/4+(2*(1/16-1/10^5))/8-\u03b5) + upperDeletedIntegral \u03c9 \u03b5 : \u211d) : \u2102) / Real.log (x ^ (11 / 20 + \u03b5)))) =\n      (\u2211 m \u2208 (rightInterval \u03b5 x).filter (fun m : \u2115 => (m : \u211d) \u2264 t),\n        ((b1 x m : \u2102) * (1 : DirichletCharacter \u2102 1) (m : ZMod 1) - ((\u03c9 (1/(1/4+(2*(1/16-1/10^5))/8-\u03b5)) / (1/4+(2*(1/16-1/10^5))/8-\u03b5) + upperDeletedIntegral \u03c9 \u03b5 : \u211d) : \u2102) / Real.log (x ^ (11 / 20 + \u03b5)))) := by\n    apply Finset.sum_congr rfl\n    intro m hm\n    rw [hchar m, mul_one]\n  rw [hsum]\n  have hYpos : 0 < x ^ (11 / 20 + \u03b5) := Real.rpow_pos_of_pos (by linarith) _\n  have hLnn : (0 : \u211d) \u2264 Real.log x ^ (-A) :=\n    Real.rpow_nonneg (Real.log_nonneg (by linarith)) _\n  have hscale : (0 : \u211d) \u2264 x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) :=\n    mul_nonneg hYpos.le hLnn\n  refine le_trans hcore ?_\n  calc C0 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)\n      = C0 * (x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)) := by ring\n    _ \u2264 max C0 4 * (x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)) :=\n        mul_le_mul_of_nonneg_right (le_max_left C0 4) hscale\n    _ = max C0 4 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cray_high_blocks_k_lt_2500.lean",
+   "declaration": "cray_high_blocks_k_500_1000",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 54,
+   "old": "  sorry",
+   "new": "  intro k hk hk'\n  exact cray_high_blocks_k_lt_2500 k (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_principal_distribution.lean",
+   "result": "1 sites closed",
+   "seconds": 1327
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Feed1122Decomp581a.lean",
+   "result": "0 sites closed",
+   "seconds": 672
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cray_high_blocks_k_lt_2500.lean",
+   "result": "1 sites closed",
+   "seconds": 2521
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/StatementsA.lean",
+   "result": "0 sites closed",
+   "seconds": 2549
+  },
+  {
+   "file": "LeanLab/LeanLab/OpenProblems/SPLIT_leaf_cover_search_top.lean",
+   "result": "0 sites closed",
+   "seconds": 850
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/KaracubaSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 743
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 2,
+  "http_other": 1,
+  "empty": 6,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 6,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 8671
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 7,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 1,
+   "neurons": 0,
+   "points": 145.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 2,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 71492
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
