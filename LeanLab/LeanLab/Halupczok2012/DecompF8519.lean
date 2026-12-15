@@ -47,6 +47,15 @@ theorem LEAF_card_dyadic_block_le_Q (x Q : ℝ) (j : ℕ) :
   rw [Nat.card_Icc]
   omega
 
+/-- Checked counterexample to the preceding LEAF statement.  The cut omits the
+hypothesis y ≤ x carried by its parent.  At x = 1/100, y = 2,
+z q = 1/100, h q = 199/100, and q = 1, the left side is
+199/100 - log 2, while the right side is less than 2/10. -/
+theorem LEAF_primBound_le_const_mul_x_false_counterexample :
+    ¬ primBound (1 / 100) (199 / 100) 1 ≤
+      (3 * (Real.log 4 + 4) + 1) * (1 / 100) := by
+  simp [primBound, charE, psiChi]
+
 /-- LEAF: PPS1984 page 531 display 4 second and third lines, the per-modulus Chebyshev
 bound. For each q in the dyadic block, with x/2 < z q ≤ x and 0 < h q ≤ y ≤ x, the
 primitive-character bound satisfies `primBound (z q) (h q) q ≤ K * x` for a universal
