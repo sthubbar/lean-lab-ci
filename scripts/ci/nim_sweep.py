@@ -67,7 +67,9 @@ POE_API = "https://api.poe.com/v1/chat/completions"; POE_BAL = "https://api.poe.
 POE_MODELS = [m for m in os.environ.get("NIM_POE_MODELS", "gemma-4-31b,gemma-4-26b-a4b-el").split(",") if m]
 POE_COST = {m: float(os.environ.get("NIM_POE_EXPECT", "3")) for m in POE_MODELS}; POE_LAST = [None]
 RQ_API = "https://router.requesty.ai/v1/chat/completions"
-RQ_MODELS = [m for m in os.environ.get("NIM_RQ_MODELS", "google/gemma-4-31b-it,nvidia/nemotron-3-ultra-550b-a55b").split(",") if m]
+# REQUESTY RUNG, lclose 20261215T0145Z: nemotron-3-ultra-550b-a55b spent all 8000 max_tokens on hidden reasoning and returned 0 chars in
+# 263 s and 142 s, reasoning_effort low ignored; 16000 tokens would pass the 300 s timeout. Dropped; gemma alone until a better free prover.
+RQ_MODELS = [m for m in os.environ.get("NIM_RQ_MODELS", "google/gemma-4-31b-it").split(",") if m]
 RQ_CALLS = int(os.environ.get("NIM_RQ_CALLS", "10"))
 DS_API = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
 DS_MODELS = [m.strip() for m in os.environ.get("NIM_DS_MODELS", "").split(",") if m.strip()]  # free quota models only, never a default
