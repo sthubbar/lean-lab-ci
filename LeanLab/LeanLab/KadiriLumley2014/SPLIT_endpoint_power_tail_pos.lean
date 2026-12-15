@@ -27,7 +27,7 @@ theorem endpoint_power_window_S1k {r : PrintedRow} (hr : r ∈ tableTwo)
     {V : ℝ} (hV : H ≤ V) :
     positiveZeroSum (fun z => if H ≤ z.im ∧ z.im < V then 1 / z.im ^ (r.m + 1) else 0) ≤
       1 / H ^ r.m := by
-  sorry
+  exact endpoint_power_window_low4364_S1k hr hlow hH hV
 
 /-- Assembly: the exact statement of endpoint_power_tail_pos_S1k from the window leaf, by the
 finite cutoff positiveZerosBelow at a height above every zero of the given finite set. -/
