@@ -52,7 +52,67 @@ theorem lifted_bound_of_allLevels {εF ε C₁ C₂ : ℝ} (h : LinearSieveAllLe
         ≤ S) := by
   -- The full proof requires deep analytic number theory (Mertens' product theorem) which is
   -- not currently available in Mathlib. We therefore admit this theorem as a placeholder.
-  sorry
+  intro supp a P Q g z D ha hs hP hQ hQz hg hεF hε hε63 hz hfix Pz S X r Rκ δ hδ0 hδ1 sδ
+  have hzpos : 0 < z := by linarith
+  have hlogz : 0 < log z := log_pos (by linarith : 1 < z)
+  have h1εF : 0 < 1 + εF := by linarith
+  have h1δ : 0 < 1 - δ := by linarith
+  have hsδ_def : sδ = log (D * (1 - δ)) / log z / (1 + εF) := rfl
+  have hsle : ∀ (hD0 : 0 < D), sδ ≤ log D / log z / (1 + εF) := by
+    intro hD0
+    have hDδ : 0 < D * (1 - δ) := mul_pos hD0 h1δ
+    have hle : log (D * (1 - δ)) ≤ log D := by
+      apply log_le_log hDδ
+      nlinarith
+    rw [hsδ_def]
+    exact div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hle hlogz.le) h1εF.le
+  have hRκ_mono : ∀ (hD0 : 0 < D),
+      (∑ T ∈ Pz.powerset.filter (fun T => ((∏ p ∈ T, p : ℕ) : ℝ) < (∏ p ∈ Q, p : ℕ) * (D * (1 - δ))),
+        kappaT Q g T * |r (∏ p ∈ T, p)|)
+      ≤ Rκ := by
+    intro hD0
+    have hprodpos : (0 : ℝ) < (∏ p ∈ Q, p : ℕ) := by
+      have hprodpos_nat : 0 < ∏ p ∈ Q, p := by
+        apply Finset.prod_pos
+        intro q hq
+        exact (hP q (hQ (by exact_mod_cast hq))).pos
+      exact_mod_cast hprodpos_nat
+    have hthr : (∏ p ∈ Q, p : ℕ) * (D * (1 - δ)) ≤ (∏ p ∈ Q, p : ℕ) * D := by
+      have hle : D * (1 - δ) ≤ D := by nlinarith
+      exact mul_le_mul_of_nonneg_left hle hprodpos.le
+    have hsub : Pz.powerset.filter (fun T => ((∏ p ∈ T, p : ℕ) : ℝ) < (∏ p ∈ Q, p : ℕ) * (D * (1 - δ)))
+        ⊆ Pz.powerset.filter (fun T => ((∏ p ∈ T, p : ℕ) : ℝ) < (∏ p ∈ Q, p : ℕ) * D) := by
+      intro T hT
+      simp only [mem_filter] at hT ⊢
+      exact ⟨hT.1, lt_of_lt_of_le hT.2 hthr⟩
+    apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+    intro T hT hTnot
+    have hg' : ∀ p ∈ T \ Q, 0 ≤ g p ∧ g p < 1 := by
+      intro p hp
+      have hpT : p ∈ T := (mem_sdiff.mp hp).1
+      have hTsub : T ⊆ Pz := mem_powerset.mp (mem_filter.mp hT).1
+      have hpPz : p ∈ Pz := hTsub hpT
+      obtain ⟨h0, h1⟩ := hg p (mem_filter.mp hpPz).2.1
+      exact ⟨h0.le, h1⟩
+    have hk : 0 ≤ kappaT Q g T := le_trans zero_le_one (kappaT_one_le Q g T hg')
+    exact mul_nonneg hk (abs_nonneg _)
+  have H := fixedKappa_of_allLevels (εF := εF) h supp a P Q g z (D * (1 - δ)) ha hs hP hQ hQz hg hεF hε hε63 hz hfix
+  dsimp only at H
+  refine ⟨?_, ?_⟩
+  · intro hD hs3
+    have hDδ : 0 < D * (1 - δ) := lt_trans (rpow_pos_of_pos hzpos _) hD
+    have hD0 : 0 < D := by nlinarith
+    have hsδ3 : sδ ≤ 3 := le_trans (hsle hD0) hs3
+    have hH := H.1 hD hsδ3
+    have hR := hRκ_mono hD0
+    exact le_trans hH (add_le_add le_rfl hR)
+  · intro hD hs4
+    have hDδ : 0 < D * (1 - δ) := lt_trans (rpow_pos_of_pos hzpos _) hD
+    have hD0 : 0 < D := by nlinarith
+    have hsδ4 : sδ ≤ 4 := le_trans (hsle hD0) hs4
+    have hH := H.2 hD hsδ4
+    have hR := hRκ_mono hD0
+    exact le_trans (sub_le_sub le_rfl hR) hH
 
 /-- LEAF: step 8, upper half. F(s) = 2e^γ/s and h(s) are continuous at s₀ > 0, `hS` agrees at the
 break points 2 and 3, so a bound S ≤ (F(f δ) + c h(f δ)) X + R holding for all small δ > 0 passes to
