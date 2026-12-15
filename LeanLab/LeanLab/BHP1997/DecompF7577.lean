@@ -6,6 +6,7 @@ LEAF lemmas and an assembly theorem `mv_hilbert_inequality_F7577`.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_521_mvt
+import LeanLab.BHP1997.Task795HilbertMatrix
 import Mathlib
 
 namespace LeanLab.BHP1997.DecompF7577
@@ -164,7 +165,7 @@ theorem LEAF_final_bound (S : Finset ℕ) (lam δ : ℕ → ℝ) (x : ℕ → �
     (hgap : ∀ r ∈ S, ∀ s ∈ S, r ≠ s → δ r ≤ |lam r - lam s|) :
     ‖∑ r ∈ S, ∑ s ∈ S.erase r, x r * (starRingEnd ℂ) (x s) / ((lam r - lam s : ℝ) : ℂ)‖ ≤
       3 * Real.pi / 2 * ∑ r ∈ S, ‖x r‖ ^ 2 / δ r := by
-  sorry
+  exact LeanLab.BHP1997.Task795.mv_hilbert_inequality S lam δ x hδ hgap
 
 /-- Assembly theorem: Montgomery–Vaughan Hilbert inequality (Theorem 1 of Montgomery & Vaughan 1974).
 This is the exact statement of `mv_hilbert_inequality` from `SPLIT_leaf_521_mvt`, proved from the
