@@ -122,6 +122,93 @@ theorem wuEm_trunc (g : ℕ → ℝ) (L1 L2 m : ℕ) (hL : L1 ≤ L2) {f : ℕ} 
     simp [this]
 
 open Classical in
+private theorem wu_R2_block_of_large_conductor
+    (θ ε A : ℝ) (hε : 0 < ε) (hθ : 3 / 5 + ε ≤ θ) (hθ1 : θ ≤ 1) (hA : 0 < A) :
+    ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+        ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
+        ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+              (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          K * Q' * x ^ θ / log x ^ (A + 5) := by
+  classical
+  obtain ⟨B, hB, r0, hr0, K0, hK0, x0, hP⟩ :=
+    leaf_wu_R2_large_conductor θ ε (A + 4) hε hθ hθ1 (by linarith)
+  refine ⟨B, hB, max r0 1, by positivity, 2 * K0, by positivity, max x0 (Real.exp 1), ?_⟩
+  intro x hx g hg M H Z hMHZ Q' hQlog _hQmax
+  have hx0 : x0 ≤ x := (le_max_left _ _).trans hx
+  have hxe : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+  have hxpos : 0 < x := (Real.exp_pos 1).trans_le hxe
+  have hL1 : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hxe
+  have hLpos : 0 < Real.log x := by linarith
+  have hp := hP x hx0 g hg M H Z hMHZ
+  have hexp : A + 4 + 1 = A + 5 := by ring
+  rw [hexp] at hp
+  let T : ℕ → ℝ := fun f =>
+    ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+      ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖
+  have hT0 : ∀ f, 0 ≤ T f := fun f =>
+    Finset.sum_nonneg (fun _ _ => norm_nonneg _)
+  change ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+      (fun (f : ℕ) => log x ^ r0 < (f : ℝ)),
+    1 / (f.totient : ℝ) * T f ≤ K0 * x ^ θ / Real.log x ^ (A + 5) at hp
+  have hQpos : 0 < Q' :=
+    lt_of_lt_of_le (Real.rpow_pos_of_pos hLpos (max r0 1)) hQlog
+  have hsubset :
+      (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+          (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q') ⊆
+        (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+          (fun (f : ℕ) => log x ^ r0 < (f : ℝ)) := by
+    intro f hf
+    rw [Finset.mem_filter] at hf ⊢
+    refine ⟨hf.1, ?_⟩
+    have hpowr : Real.log x ^ r0 ≤ Real.log x ^ max r0 1 :=
+      Real.rpow_le_rpow_of_exponent_le hL1 (le_max_left _ _)
+    exact lt_of_le_of_lt (le_trans hpowr hQlog) hf.2.1
+  have hper : ∀ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+      (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+      T f ≤ (2 * Q') * (1 / (f.totient : ℝ) * T f) := by
+    intro f hf
+    rw [Finset.mem_filter, Finset.mem_Icc] at hf
+    obtain ⟨⟨hf2, _⟩, _, hf2Q⟩ := hf
+    have hφpos : (0 : ℝ) < f.totient := by
+      exact_mod_cast (Nat.totient_pos.mpr (by omega : 0 < f))
+    have hφle : (f.totient : ℝ) ≤ f := by exact_mod_cast Nat.totient_le f
+    have hφle2Q : (f.totient : ℝ) ≤ 2 * Q' := hφle.trans hf2Q
+    have hratio : 1 ≤ (2 * Q') / (f.totient : ℝ) := by
+      rw [le_div_iff₀ hφpos]
+      linarith
+    calc T f = 1 * T f := (one_mul _).symm
+      _ ≤ ((2 * Q') / (f.totient : ℝ)) * T f :=
+          mul_le_mul_of_nonneg_right hratio (hT0 f)
+      _ = (2 * Q') * (1 / (f.totient : ℝ) * T f) := by
+          field_simp
+  calc ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+        (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'), T f
+      ≤ ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+          (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+          (2 * Q') * (1 / (f.totient : ℝ) * T f) := Finset.sum_le_sum hper
+    _ = (2 * Q') * ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+          (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
+          1 / (f.totient : ℝ) * T f := by rw [Finset.mul_sum]
+    _ ≤ (2 * Q') * ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
+          (fun (f : ℕ) => log x ^ r0 < (f : ℝ)),
+          1 / (f.totient : ℝ) * T f := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        refine Finset.sum_le_sum_of_subset_of_nonneg hsubset ?_
+        intro f _ _
+        exact mul_nonneg (by positivity) (hT0 f)
+    _ ≤ (2 * Q') * (K0 * x ^ θ / Real.log x ^ (A + 5)) :=
+        mul_le_mul_of_nonneg_left hp (by positivity)
+    _ = (2 * K0) * Q' * x ^ θ / Real.log x ^ (A + 5) := by ring
+
+open Classical in
 /-- LEAF: Wu 1993 page 119, relation 3.8 in case I, L at most x^(1/2 + epsilon), here theta at
 most 4/5 + 4 epsilon/5 for L = x^((5 theta - 3)/2 - epsilon), theta at most 1 and epsilon at
 most 1/100, Wu's epsilon being small: for F = log x ^ r at most Q' at most
@@ -144,7 +231,8 @@ theorem leaf_wu_R2_block_case_one :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
               ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε _hε1 hθ _hθc hθ1 hA
+  exact wu_R2_block_of_large_conductor θ ε A hε hθ hθ1 hA
 
 open Classical in
 /-- LEAF: Wu 1993 pages 121 to 128, relation 3.8 in case II, relation 3.17,
@@ -166,7 +254,8 @@ theorem leaf_wu_R2_block_case_two :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
               ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθc hθ1 hA
+  exact wu_R2_block_of_large_conductor θ ε A hε (by linarith) hθ1 hA
 
 open Classical in
 /-- Wu 1993 page 119, relation 3.7: the exact statement of `leaf_wu_R2_large_conductor` from the
