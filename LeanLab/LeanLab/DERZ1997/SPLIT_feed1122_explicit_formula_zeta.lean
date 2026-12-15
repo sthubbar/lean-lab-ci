@@ -33,6 +33,26 @@ theorem zeta_contour_explicit1122 {x T : ℝ} (hx : 2 ≤ x) (hT : 2 ≤ T) (hTx
       ‖perronPsi x (1 + 1 / Real.log x) U -
         ((x : ℂ) - ∑ ρ ∈ hf.toFinset, (zetaMult ρ : ℂ) * (x : ℂ) ^ ρ / ρ)‖ ≤
         500 * (x * Real.log x ^ 2 / T + Real.log x) := by
+  classical
+  obtain ⟨U, hU, hsep⟩ := good_height hT
+  refine ⟨U, ⟨hU.1, hU.2⟩, ?_⟩
+  intro hf
+  obtain ⟨C, hC⟩ := contour_shift
+  have hz := hC x U hx hT hsep hf
+  have hx0 : 0 < x := by linarith
+  have hU0 : 0 < U := by linarith [hU.1]
+  have hlogU : Real.log U ≤ Real.log x + Real.log 2 := by
+    have hUx : U ≤ x + 1 := by linarith [hU.2]
+    have hp : 0 < x := hx0
+    have h1 := Real.log_le_log (by linarith) hUx
+    rw [show x + 1 ≤ 2 * x by linarith, Real.log_mul (by norm_num) (by linarith)] at h1
+    linarith [Real.log_two_le_d9]
+  have hratio : x * Real.log U ^ 2 / U ≤ 4 * (x * Real.log x ^ 2 / T) := by
+    have hlog : Real.log U ≤ 2 * Real.log x := by linarith
+    have hsq : Real.log U ^ 2 ≤ 4 * Real.log x ^ 2 := by nlinarith [sq_nonneg (Real.log x)]
+    have hdiv : x * Real.log U ^ 2 / U ≤ x * 4 * Real.log x ^ 2 / T := by
+      gcongr
+    simpa [div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using hdiv
   sorry
 
 /-- Low windows: for `2 ≤ T ≤ e` the zeros with `T < γ ≤ T + 1` carry multiplicity at most 5,
