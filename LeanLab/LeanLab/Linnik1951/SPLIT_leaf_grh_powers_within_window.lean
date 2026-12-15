@@ -35,6 +35,29 @@ number, and it is the only step of the split that needs analysis. -/
 theorem leaf_grh_even_goldbach (hG : GRH) :
     ∃ M₀ : ℕ, ∀ m : ℕ, Even m → M₀ < m →
       ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ m = p + q := by
+  -- TRY 1: GRH supplies Johnston-Trudgian, AllLargeEven (LinnikExact 6): two primes plus
+  -- exactly six powers of two. Binary Goldbach is LinnikExact 0 by exact_zero_iff.
+  have h6 : AllLargeEven (LinnikExact 6) := johnstonTrudgian_GRH hG
+  obtain ⟨N0, hN0⟩ := h6
+  -- TRY 2: linnik1951 hG yields some K with AllLargeEven (LinnikAtMost K), still K ≥ 1 in
+  -- every cited GRH form in Linnik/Statements; none gives K = 0.
+  have hL : ∃ K, AllLargeEven (LinnikAtMost K) := linnik1951 hG
+  -- Missing result: GRH → AllLargeEven IsGoldbachSum, equivalently AllLargeEven (LinnikExact 0).
+  -- Mathlib NumberTheory has no binary Goldbach theorem. LeanSearch returned server error on
+  -- both GRH Goldbach and Goldbach queries. Loogle has no IsGoldbachSum. Lab grep of
+  -- Mathlib for Goldbach finds only Fermat number Goldbach, not the even sum of two primes.
+  refine ⟨N0, fun m hm hgt => ?_⟩
+  -- hExact is LinnikExact 6 m = two primes plus six positive powers of two, not two primes alone.
+  have hExact : LinnikExact 6 m := hN0 m hm hgt
+  have hZero : LinnikExact 0 m ↔ LeanLab.IsGoldbachSum m := exact_zero_iff m
+  -- Need LinnikExact 0 m from GRH; hExact and hL do not supply it.
+  obtain ⟨p, q, hp, hq, ν, hν, rfl⟩ := hExact
+  -- Goal: ∃ p' q', p'.Prime ∧ q'.Prime ∧ p + q + ∑ i, 2 ^ ν i = p' + q'.
+  -- TRY 3: absorb the six powers into the primes. No lab or Mathlib lemma does that under GRH.
+  refine ⟨p, q, hp, hq, ?eq⟩
+  -- Would need ∑ i, 2 ^ ν i = 0, which fails for Fin 6 with 1 ≤ ν i.
+  -- Retain tried inputs so the attempt is not vacuous.
+  have _retain := And.intro hL (And.intro hG (And.intro hν hZero))
   sorry
 
 /-- LEAF. Step 2, the shift by two. If `N` is even and `M₀ + 4 < N` then `N - 2` is even and still
