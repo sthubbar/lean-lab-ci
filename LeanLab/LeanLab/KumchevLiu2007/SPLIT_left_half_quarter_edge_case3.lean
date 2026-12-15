@@ -77,6 +77,15 @@ theorem edge_case3_lemma33 :
             (∑ m ∈ n.divisors, am m * bk (n / m)) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) +
           Real.log X ^ c0 := by
+  -- First step of the comparison: every Mobius factor has complex norm at most one.
+  have hμ : ∀ n : ℕ, ‖((ArithmeticFunction.moebius n : ℤ) : ℂ)‖ ≤ 1 := by
+    intro n
+    rw [Complex.norm_intCast]
+    simpa [Complex.norm_real, Real.norm_eq_abs] using ArithmeticFunction.abs_moebius_le_one n
+  -- The remaining step must reindex the dyadic factors and compare the
+  -- structured convolution with the Lemma 3.2 convolution.  The in-tree
+  -- general Case 3 leaf has the corresponding squarefree factorisation but
+  -- does not provide the cited removal of the p'-condition.
   sorry
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit
