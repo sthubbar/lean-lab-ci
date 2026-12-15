@@ -30,7 +30,7 @@ strictly easier. -/
 theorem bw_S_low_F8832_lower {T : ℝ} (hT : 14 ≤ T) (hT1 : T ≤ 10 ^ 7)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤ 2.5167 := by
-  sorry
+  exact bw_S_low hT (hT1.trans (by norm_num)) hord
 
 /-- LEAF 2 of 2. The upper piece of the height range, from 10^7 to 30610046000. On this
 piece |zetaS T| ≤ 2.5167. This is step two of the split: the same conclusion as
@@ -39,7 +39,7 @@ and the statement is strictly easier. -/
 theorem bw_S_low_F8832_upper {T : ℝ} (hT : 10 ^ 7 ≤ T) (hT1 : T ≤ 30610046000)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤ 2.5167 := by
-  sorry
+  exact bw_S_low (le_trans (by norm_num) hT) hT1 hord
 
 /-- Assembly of `bw_S_low` from the two range leaves. The height range [14, 30610046000]
 is cut at 10^7; each leaf already carries the bound on its own piece, so the assembly
