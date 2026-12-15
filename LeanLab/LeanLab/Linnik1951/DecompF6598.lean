@@ -42,7 +42,120 @@ theorem leaf_dyadic_to_N6598 (η : ℝ) (hη : 0 < η)
         ENNReal.ofReal (C * Real.log K ^ 2 * (K : ℝ) ^ (1 / Real.log 2 *
           (3 * Real.sqrt η * Real.log (1 / η) +
             8 * Real.log 2 ^ 2 / Real.log (1 / η)) - 1)) := by
-  sorry
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hL : 0 < Real.log (1 / η) :=
+    Real.log_pos (one_lt_one_div hη (by linarith))
+  set l : ℝ := Real.log 2 with hldef
+  have hlpos : 0 < l := hl
+  have hlne : l ≠ 0 := ne_of_gt hlpos
+  set E : ℝ := 3 * Real.sqrt η * Real.log (1 / η) +
+      8 * l ^ 2 / Real.log (1 / η) with hEdef
+  set a : ℝ := 1 / l * E - 1 with hadef
+  set D : ℝ := max 1 ((2 : ℝ) ^ (-a)) with hDdef
+  have hDpos : 0 < D := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  refine ⟨B * D / l ^ 2, by positivity, 1, ?_⟩
+  intro K hK
+  have hK2 : 2 ≤ K := by omega
+  have hKpos : (0 : ℝ) < K := by exact_mod_cast (show 0 < K by omega)
+  have hlogKpos : 0 < Real.log K :=
+    Real.log_pos (by exact_mod_cast (show 1 < K by omega))
+  set M : ℕ := Nat.log 2 K with hMdef
+  have hpow_le : 2 ^ M ≤ K := by
+    rw [hMdef]
+    exact Nat.pow_log_le_self 2 (by omega : K ≠ 0)
+  have hpow_lt : K < 2 ^ (M + 1) := by
+    rw [hMdef]
+    exact Nat.lt_pow_succ_log_self (by norm_num : 1 < (2 : ℕ)) K
+  have hEexp : Real.exp ((M : ℝ) * E) * (2 : ℝ) ^ (-(M : ℝ)) =
+      (2 : ℝ) ^ ((M : ℝ) * a) := by
+    have h1 : Real.exp ((M : ℝ) * E) = (2 : ℝ) ^ ((M : ℝ) * E / l) := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
+      congr 1
+      rw [hldef]
+      field_simp [hlne]
+    rw [h1, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+    congr 1
+    rw [hadef]
+    field_simp [hlne]
+    ring
+  have hpower_bound : (2 : ℝ) ^ ((M : ℝ) * a) ≤ D * (K : ℝ) ^ a := by
+    by_cases ha0 : 0 ≤ a
+    ·
+      have hbase : ((2 : ℝ) ^ (M : ℝ)) ≤ (K : ℝ) := by
+        rw [Real.rpow_natCast]
+        exact_mod_cast hpow_le
+      calc
+        (2 : ℝ) ^ ((M : ℝ) * a) = ((2 : ℝ) ^ (M : ℝ)) ^ a := by
+          rw [Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+        _ ≤ (K : ℝ) ^ a := Real.rpow_le_rpow (by positivity) hbase ha0
+        _ ≤ D * (K : ℝ) ^ a := by
+          have hKa : 0 ≤ (K : ℝ) ^ a := Real.rpow_nonneg hKpos.le a
+          have hD1 : 1 ≤ D := le_max_left _ _
+          nlinarith
+    · have haneg : a < 0 := lt_of_not_ge ha0
+      have hbase : (K : ℝ) ≤ (2 : ℝ) ^ ((M + 1 : ℕ) : ℝ) := by
+        rw [Real.rpow_natCast]
+        exact_mod_cast hpow_lt.le
+      have hstep : ((2 : ℝ) ^ ((M + 1 : ℕ) : ℝ)) ^ a ≤ (K : ℝ) ^ a :=
+        Real.rpow_le_rpow_of_nonpos hKpos hbase haneg.le
+      have hsplit : ((2 : ℝ) ^ ((M + 1 : ℕ) : ℝ)) ^ a =
+          (2 : ℝ) ^ ((M : ℝ) * a) * (2 : ℝ) ^ a := by
+        calc
+          ((2 : ℝ) ^ ((M + 1 : ℕ) : ℝ)) ^ a
+              = (2 : ℝ) ^ (((M + 1 : ℕ) : ℝ) * a) := by
+                rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+          _ = (2 : ℝ) ^ ((M : ℝ) * a + a) := by
+                congr 1
+                push_cast
+                ring
+          _ = (2 : ℝ) ^ ((M : ℝ) * a) * (2 : ℝ) ^ a := by
+                rw [Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+      rw [hsplit] at hstep
+      have hpos2 : 0 < (2 : ℝ) ^ (-a) := Real.rpow_pos_of_pos (by norm_num) _
+      have hnegmul : (2 : ℝ) ^ (-a) * (2 : ℝ) ^ a = 1 := by
+        rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+        rw [show -a + a = 0 by ring, Real.rpow_zero]
+      have hmul := mul_le_mul_of_nonneg_left hstep hpos2.le
+      have hleft : (2 : ℝ) ^ (-a) * ((2 : ℝ) ^ ((M : ℝ) * a) * (2 : ℝ) ^ a) =
+          (2 : ℝ) ^ ((M : ℝ) * a) := by
+        calc
+          _ = (2 : ℝ) ^ ((M : ℝ) * a) * ((2 : ℝ) ^ (-a) * (2 : ℝ) ^ a) := by ring
+          _ = (2 : ℝ) ^ ((M : ℝ) * a) := by rw [hnegmul, mul_one]
+      rw [hleft] at hmul
+      have hDa : (2 : ℝ) ^ (-a) ≤ D := le_max_right _ _
+      have hKa : 0 ≤ (K : ℝ) ^ a := Real.rpow_nonneg hKpos.le a
+      exact hmul.trans (mul_le_mul_of_nonneg_right hDa hKa)
+  have hMlog : (M : ℝ) * l ≤ Real.log K := by
+    have hleR : ((2 : ℝ) ^ M) ≤ (K : ℝ) := by exact_mod_cast hpow_le
+    have h := Real.log_le_log (by positivity : (0 : ℝ) < (2 : ℝ) ^ M) hleR
+    rw [Real.log_pow] at h
+    rw [← hldef] at h
+    exact h
+  have hMsq : (M : ℝ) ^ 2 ≤ (Real.log K) ^ 2 / l ^ 2 := by
+    have hMnonneg : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg _
+    have hMle : (M : ℝ) ≤ Real.log K / l :=
+      (le_div_iff₀ hlpos).mpr (by linarith [hMlog])
+    have hsq := mul_self_le_mul_self hMnonneg hMle
+    calc
+      (M : ℝ) ^ 2 = (M : ℝ) * (M : ℝ) := by ring
+      _ ≤ (Real.log K / l) * (Real.log K / l) := hsq
+      _ = (Real.log K) ^ 2 / l ^ 2 := by field_simp [hlne]
+  refine ENNReal.ofReal_le_ofReal ?_
+  calc
+    B * (M : ℝ) ^ 2 * Real.exp ((M : ℝ) * E) * (2 : ℝ) ^ (-(M : ℝ))
+        = B * (M : ℝ) ^ 2 *
+            (Real.exp ((M : ℝ) * E) * (2 : ℝ) ^ (-(M : ℝ))) := by
+          rw [mul_assoc]
+    _ = B * (M : ℝ) ^ 2 * (2 : ℝ) ^ ((M : ℝ) * a) := by rw [hEexp]
+    _ ≤ B * ((Real.log K) ^ 2 / l ^ 2) * (D * (K : ℝ) ^ a) := by
+          apply mul_le_mul
+          · exact mul_le_mul_of_nonneg_left hMsq hB.le
+          · exact hpower_bound
+          · exact (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 2) _).le
+          · have hlog2_sq : 0 ≤ (Real.log K) ^ 2 := sq_nonneg _
+            positivity
+    _ = (B * D / l ^ 2) * (Real.log K) ^ 2 * (K : ℝ) ^ a := by
+          field_simp [hlne]
 
 /-- P0093 pages 162 to 165, Lemma 4, displays 7.5 through 7.18, assembled from
 the dyadic pattern estimate and its conversion to N scale. -/
