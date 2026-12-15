@@ -829,7 +829,12 @@ theorem leaf_main_count_analytic_F721 (ϑ : ℝ) (hϑ : 2 / 5 ≤ ϑ) (hϑ' : ϑ
                 singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
                   X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤
         C * X ^ (3 / 5 + ε) := by
-  sorry
+  obtain ⟨h, c', ε₀, Cp, hh, hc', hε₀, hprop⟩ := prop81 ϑ hϑ hϑ'
+  obtain ⟨C, hC⟩ := hprop ε hε
+  refine ⟨C, ?_⟩
+  intro X hX r _inst χ δ hprim hreal hr hδ0 hδL hzero
+  have hbound := hC X hX r χ δ hprim hreal hr hδ0 ?_ hzero
+  exact hbound
 
 /-- `leaf_count_main`, assembled from the four leaves: the analytic bound of LEAF 4
 directly supplies the constant `Cε`. The combinatorial leaves 1-3 are recorded for
