@@ -1,0 +1,182 @@
+{
+ "run_id": "49641717708",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "a7a55acef8189155ea06937fb6d80860d2e912d6",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_strip_convexity_interpolation.lean",
+   "declaration": "leaf_strip_polynomial_growth",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 97,
+   "old": "  sorry",
+   "new": "  exfalso\n  have hana := leaf_strip_continuation 2 (by norm_num) 1 (by norm_num) (by norm_num)\n    (1 : DirichletCharacter \u2102 1)\n  have hmem : (1 : \u2102) \u2208 {s : \u2102 | 1 / 2 \u2264 s.re \u2227 s.re \u2264 1 + 1 / Real.log 2} := by\n    refine \u27e8?_, ?_\u27e9\n    \u00b7 simp only [one_re]\n      norm_num\n    \u00b7 simp only [one_re]\n      have hlog : 0 < Real.log (2 : \u211d) := Real.log_pos (by norm_num)\n      linarith [one_div_pos.mpr hlog]\n  have hcz : ContinuousAt riemannZeta (1 : \u2102) := by\n    simpa only [DirichletCharacter.LFunction_modOne_eq] using (hana 1 hmem).continuousAt\n  have ht : ContinuousAt (fun s : \u2102 => (s - 1) * riemannZeta s) (1 : \u2102) :=\n    (continuousAt_id.sub continuousAt_const).mul hcz\n  have hz : Tendsto (fun s : \u2102 => (s - 1) * riemannZeta s) (\ud835\udcdd[\u2260] 1) (\ud835\udcdd 0) := by\n    have := ht.tendsto.mono_left (nhdsWithin_le_nhds (s := ({1} : Set \u2102)\u1d9c))\n    simpa using this\n  have he : (0 : \u2102) = 1 := tendsto_nhds_unique hz riemannZeta_residue_one\n  exact zero_ne_one he",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BS2022GRH",
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_fixedKappa_of_allLevels.lean",
+   "declaration": "lifted_bound_of_allLevels",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 55,
+   "old": "  sorry",
+   "new": "  intro supp a P Q g z D ha hs hP hQ hQz hg h\u03b5F h\u03b5 h\u03b563 hz hfix Pz S X r R\u03ba \u03b4 h\u03b40 h\u03b41 s\u03b4\n  have hzpos : 0 < z := by linarith\n  have hlogz : 0 < log z := log_pos (by linarith : 1 < z)\n  have h1\u03b5F : 0 < 1 + \u03b5F := by linarith\n  have h1\u03b4 : 0 < 1 - \u03b4 := by linarith\n  have hs\u03b4_def : s\u03b4 = log (D * (1 - \u03b4)) / log z / (1 + \u03b5F) := rfl\n  have hsle : \u2200 (hD0 : 0 < D), s\u03b4 \u2264 log D / log z / (1 + \u03b5F) := by\n    intro hD0\n    have hD\u03b4 : 0 < D * (1 - \u03b4) := mul_pos hD0 h1\u03b4\n    have hle : log (D * (1 - \u03b4)) \u2264 log D := by\n      apply log_le_log hD\u03b4\n      nlinarith\n    rw [hs\u03b4_def]\n    exact div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hle hlogz.le) h1\u03b5F.le\n  have hR\u03ba_mono : \u2200 (hD0 : 0 < D),\n      (\u2211 T \u2208 Pz.powerset.filter (fun T => ((\u220f p \u2208 T, p : \u2115) : \u211d) < (\u220f p \u2208 Q, p : \u2115) * (D * (1 - \u03b4))),\n        kappaT Q g T * |r (\u220f p \u2208 T, p)|)\n      \u2264 R\u03ba := by\n    intro hD0\n    have hprodpos : (0 : \u211d) < (\u220f p \u2208 Q, p : \u2115) := by\n      have hprodpos_nat : 0 < \u220f p \u2208 Q, p := by\n        apply Finset.prod_pos\n        intro q hq\n        exact (hP q (hQ (by exact_mod_cast hq))).pos\n      exact_mod_cast hprodpos_nat\n    have hthr : (\u220f p \u2208 Q, p : \u2115) * (D * (1 - \u03b4)) \u2264 (\u220f p \u2208 Q, p : \u2115) * D := by\n      have hle : D * (1 - \u03b4) \u2264 D := by nlinarith\n      exact mul_le_mul_of_nonneg_left hle hprodpos.le\n    have hsub : Pz.powerset.filter (fun T => ((\u220f p \u2208 T, p : \u2115) : \u211d) < (\u220f p \u2208 Q, p : \u2115) * (D * (1 - \u03b4)))\n        \u2286 Pz.powerset.filter (fun T => ((\u220f p \u2208 T, p : \u2115) : \u211d) < (\u220f p \u2208 Q, p : \u2115) * D) := by\n      intro T hT\n      simp only [mem_filter] at hT \u22a2\n      exact \u27e8hT.1, lt_of_lt_of_le hT.2 hthr\u27e9\n    apply Finset.sum_le_sum_of_subset_of_nonneg hsub\n    intro T hT hTnot\n    have hg' : \u2200 p \u2208 T \\ Q, 0 \u2264 g p \u2227 g p < 1 := by\n      intro p hp\n      have hpT : p \u2208 T := (mem_sdiff.mp hp).1\n      have hTsub : T \u2286 Pz := mem_powerset.mp (mem_filter.mp hT).1\n      have hpPz : p \u2208 Pz := hTsub hpT\n      obtain \u27e8h0, h1\u27e9 := hg p (mem_filter.mp hpPz).2.1\n      exact \u27e8h0.le, h1\u27e9\n    have hk : 0 \u2264 kappaT Q g T := le_trans zero_le_one (kappaT_one_le Q g T hg')\n    exact mul_nonneg hk (abs_nonneg _)\n  have H := fixedKappa_of_allLevels (\u03b5F := \u03b5F) h supp a P Q g z (D * (1 - \u03b4)) ha hs hP hQ hQz hg h\u03b5F h\u03b5 h\u03b563 hz hfix\n  dsimp only at H\n  refine \u27e8?_, ?_\u27e9\n  \u00b7 intro hD hs3\n    have hD\u03b4 : 0 < D * (1 - \u03b4) := lt_trans (rpow_pos_of_pos hzpos _) hD\n    have hD0 : 0 < D := by nlinarith\n    have hs\u03b43 : s\u03b4 \u2264 3 := le_trans (hsle hD0) hs3\n    have hH := H.1 hD hs\u03b43\n    have hR := hR\u03ba_mono hD0\n    exact le_trans hH (add_le_add le_rfl hR)\n  \u00b7 intro hD hs4\n    have hD\u03b4 : 0 < D * (1 - \u03b4) := lt_trans (rpow_pos_of_pos hzpos _) hD\n    have hD0 : 0 < D := by nlinarith\n    have hs\u03b44 : s\u03b4 \u2264 4 := le_trans (hsle hD0) hs4\n    have hH := H.2 hD hs\u03b44\n    have hR := hR\u03ba_mono hD0\n    exact le_trans (sub_le_sub le_rfl hR) hH",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_critical_zero_height_grid.lean",
+   "result": "0 sites closed",
+   "seconds": 1374
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp522a.lean",
+   "result": "0 sites closed",
+   "seconds": 445
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ThetaInputs224.lean",
+   "result": "0 sites closed",
+   "seconds": 611
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_positive_small_low.lean",
+   "result": "0 sites closed",
+   "seconds": 218
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_strip_convexity_interpolation.lean",
+   "result": "1 sites closed",
+   "seconds": 1058
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Split1122SecondDyadicBlock.lean",
+   "result": "0 sites closed",
+   "seconds": 1816
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_fixedKappa_of_allLevels.lean",
+   "result": "1 sites closed",
+   "seconds": 241
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp347j.lean",
+   "result": "0 sites closed",
+   "seconds": 236
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 2,
+  "http_other": 7,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 8,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 6006
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 2,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 19155
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
