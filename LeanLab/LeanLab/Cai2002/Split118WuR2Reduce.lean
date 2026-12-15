@@ -34,7 +34,120 @@ theorem leaf_wu_R2_inner_primitive :
         ∑ f ∈ q.divisors.filter (fun f => 2 ≤ f),
           ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
             ‖wuEm g L q χ z h‖ := by
-  sorry
+  classical
+  have h_triangle : ∀ (g : ℕ → ℝ) (L q a : ℕ), 1 ≤ q → a.Coprime q → ∀ z h : ℝ,
+      wuR2Inner g L z h q a ≤
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ q)).filter (fun χ => χ ≠ 1),
+          ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)‖ := by
+    intro g L q a hq ha z h
+    have hq0 : q ≠ 0 := by omega
+    have : NeZero q := ⟨hq0⟩
+    unfold wuR2Inner
+    rw [dif_neg hq0]
+    have hunit : IsUnit (a : ZMod q) := (ZMod.isUnit_iff_coprime a q).mpr ha
+    set T := (Icc 1 L).filter (fun l => l.Coprime q) with hT
+    set S : ℕ → DirichletCharacter ℂ q → ℂ := fun l χ =>
+      ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q) with hS
+    have hswap : ∑ l ∈ T, (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+          conj (χ (a : ZMod q)) * χ (l : ZMod q) * S l χ) =
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ q)).filter (fun χ => χ ≠ 1),
+          conj (χ (a : ZMod q)) * ∑ l ∈ T, (g l : ℂ) * χ (l : ZMod q) * S l χ := by
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl (fun χ _ => ?_)
+      by_cases h1 : χ = 1
+      · simp [h1]
+      · rw [if_pos h1]
+        refine Finset.sum_congr rfl (fun l _ => ?_)
+        rw [if_neg h1]
+        ring
+    rw [hswap]
+    refine (norm_sum_le _ _).trans (le_of_eq ?_)
+    congr 1
+    · ext χ; simp
+    funext χ
+    have hn : ‖χ (a : ZMod q)‖ = 1 := by
+      have := DirichletCharacter.unit_norm_eq_one χ hunit.unit
+      rwa [IsUnit.unit_spec] at this
+    rw [norm_mul, Complex.norm_conj, hn, one_mul]
+  have h_induced : ∀ (g : ℕ → ℝ) (L q : ℕ), 1 ≤ q → ∀ z h : ℝ,
+      ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ q)).filter (fun χ => χ ≠ 1),
+        ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) * χ (l : ZMod q) *
+          ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)‖ ≤
+        ∑ f ∈ q.divisors.filter (fun f => 2 ≤ f),
+          ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+            ‖wuEm g L q χ z h‖ := by
+    intro g L q hq z h
+    have heq : ∀ χ : DirichletCharacter ℂ q,
+        ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q) =
+          wuEm g L q χ.primitiveCharacter z h := by
+      intro χ
+      have hcop : ∀ m : ℕ, m.Coprime q →
+          χ (m : ZMod q) = χ.primitiveCharacter (m : ZMod χ.conductor) := by
+        intro m hm
+        have hm' : IsCoprime (m : ℤ) (q : ℤ) := Nat.isCoprime_iff_coprime.mpr hm
+        have := χ.primitiveCharacter_apply_of_isCoprime hm'
+        simpa using this.symm
+      unfold wuEm
+      refine Finset.sum_congr rfl (fun l hl => ?_)
+      have hlq : l.Coprime q := (Finset.mem_filter.mp hl).2
+      rw [hcop l hlq]
+      congr 1
+      rw [Finset.sum_filter, Finset.sum_filter]
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      by_cases hnq : n.Coprime q
+      · rw [hcop n hnq]
+        split_ifs <;> first | rfl | (exfalso; tauto)
+      · have hnu : ¬ IsUnit (n : ZMod q) := by
+          rw [ZMod.isUnit_iff_coprime]; exact hnq
+        simp [hnq, χ.map_nonunit hnu]
+    let σ : DirichletCharacter ℂ q → (Σ f : ℕ, DirichletCharacter ℂ f) :=
+      fun χ => ⟨χ.conductor, χ.primitiveCharacter⟩
+    let τ : (Σ f : ℕ, DirichletCharacter ℂ f) → DirichletCharacter ℂ q :=
+      fun s => if hs : s.1 ∣ q then DirichletCharacter.changeLevel hs s.2 else 1
+    have hleft : Function.LeftInverse τ σ := by
+      intro χ
+      simp only [τ, σ, dif_pos χ.conductor_dvd_level]
+      exact χ.changeLevel_primitiveCharacter
+    have hinj : ∀ s : Finset (DirichletCharacter ℂ q), Set.InjOn σ (s : Set _) :=
+      fun _ _ _ _ _ e => hleft.injective e
+    calc _ = ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ q)).filter (fun χ => χ ≠ 1),
+            ‖wuEm g L q (σ χ).2 z h‖ := by
+            refine Finset.sum_congr rfl (fun χ _ => ?_)
+            rw [heq χ]
+      _ = ∑ s ∈ ((univ : Finset (DirichletCharacter ℂ q)).filter (fun χ => χ ≠ 1)).image σ,
+            ‖wuEm g L q s.2 z h‖ := (Finset.sum_image
+              (f := fun s : (Σ f : ℕ, DirichletCharacter ℂ f) => ‖wuEm g L q s.2 z h‖) (hinj _)).symm
+      _ ≤ ∑ s ∈ (q.divisors.filter (fun f => 2 ≤ f)).sigma
+            (fun f => (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive)),
+            ‖wuEm g L q s.2 z h‖ := by
+            refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => norm_nonneg _)
+            intro s hs
+            obtain ⟨χ, hχ, rfl⟩ := Finset.mem_image.mp hs
+            have hχ1 : χ ≠ 1 := (Finset.mem_filter.mp hχ).2
+            haveI : NeZero q := ⟨by omega⟩
+            rw [Finset.mem_sigma, Finset.mem_filter, Finset.mem_filter, Nat.mem_divisors]
+            refine ⟨⟨⟨χ.conductor_dvd_level, NeZero.ne q⟩, ?_⟩, Finset.mem_univ _,
+              χ.primitiveCharacter_isPrimitive⟩
+            have h0 : χ.conductor ≠ 0 := χ.conductor_ne_zero
+            have h1 : χ.conductor ≠ 1 := fun e =>
+              hχ1 (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr e)
+            show 2 ≤ χ.conductor
+            omega
+      _ = _ := Finset.sum_sigma _ _ _
+  intro g L q a hq ha z h
+  exact (h_triangle g L q a hq ha z h).trans (h_induced g L q hq z h)
 
 theorem wuS2_div_sum_le (w : ℕ → ℝ) (hw : ∀ e, 0 ≤ w e) (s N : ℕ) :
     ∑ r ∈ Icc 1 N, (∑ e ∈ r.divisors, w e) / (r : ℝ) ^ s ≤
