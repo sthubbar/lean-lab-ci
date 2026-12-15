@@ -1,3 +1,5 @@
+import LeanLab.HelfgottMajor.P2M_upper_window_low_inner
+import LeanLab.HelfgottMajor.P2M_upper_window_low_middle
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window
 
 /-!
@@ -58,9 +60,7 @@ theorem negative_bottom_gaussian_upper_window_low_middle (δ : ℝ) {t : ℝ}
     (hlo : -(39 / 32) ≤ t) (hhi : t ≤ -(19 / 16)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  have hlo' : -(5 / 4 : ℝ) ≤ t := le_trans (by norm_num) hlo
-  have hhi' : t ≤ -(9 / 8 : ℝ) := le_trans hhi (by norm_num)
-  exact negative_bottom_gaussian_upper_window_low δ hlo' hhi'
+  exact LeanLab.P2M.G_upper_window_low_middle.solution δ hlo hhi
 
 /-- LEAF 3 of 3. The near piece of the interval, from minus nineteen sixteenths to minus nine
 eighths. On that piece the modulus is at most three halves of its modulus at ordinate minus one.
@@ -70,8 +70,7 @@ theorem negative_bottom_gaussian_upper_window_low_inner (δ : ℝ) {t : ℝ}
     (hlo : -(19 / 16) ≤ t) (hhi : t ≤ -(9 / 8)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  have hlo' : -(5 / 4 : ℝ) ≤ t := le_trans (by norm_num) hlo
-  exact negative_bottom_gaussian_upper_window_low δ hlo' hhi
+  exact LeanLab.P2M.G_upper_window_low_inner.solution δ hlo hhi
 
 /-- The statement of `negative_bottom_gaussian_upper_window_low`, assembled from the three leaves
 by the case distinction at minus thirtynine thirtyseconds and at minus nineteen sixteenths.

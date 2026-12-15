@@ -1,3 +1,6 @@
+import LeanLab.HelfgottMajor.P2M_lower_window_mid_low
+import LeanLab.HelfgottMajor.P2M_lower_window_mid_high
+import LeanLab.HelfgottMajor.P2M_lower_window_mid_center
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window
 
 /-!
@@ -42,7 +45,7 @@ theorem negative_bottom_gaussian_lower_window_mid_low (δ : ℝ) {t : ℝ}
     (hlo : -(23 / 16) ≤ t) (hhi : t ≤ -(17 / 12)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_lower_window_mid_low.solution δ hlo hhi
 
 /-- LEAF 2 of 3. The central part of the middle piece, from minus seventeen twelfths to minus
 sixty seven forty eighths, again a window of width one forty eighth. On it the modulus of the
@@ -53,7 +56,7 @@ theorem negative_bottom_gaussian_lower_window_mid_center (δ : ℝ) {t : ℝ}
     (hlo : -(17 / 12) ≤ t) (hhi : t ≤ -(67 / 48)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_lower_window_mid_center.solution δ hlo hhi
 
 /-- LEAF 3 of 3. The part of the middle piece nearest minus eleven eighths, from minus sixty seven
 forty eighths to minus eleven eighths, a window of width one forty eighth. On it the modulus of the
@@ -64,7 +67,7 @@ theorem negative_bottom_gaussian_lower_window_mid_high (δ : ℝ) {t : ℝ}
     (hlo : -(67 / 48) ≤ t) (hhi : t ≤ -(11 / 8)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_lower_window_mid_high.solution δ hlo hhi
 
 /-- The statement of `negative_bottom_gaussian_lower_window_mid`, assembled from the three leaves
 by the case distinction at minus seventeen twelfths and at minus sixty seven forty eighths.

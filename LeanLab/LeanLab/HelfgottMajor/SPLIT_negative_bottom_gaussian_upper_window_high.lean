@@ -1,3 +1,7 @@
+import LeanLab.HelfgottMajor.P2M_upper_window_high_low
+import LeanLab.HelfgottMajor.P2M_upper_window_high_top
+import LeanLab.HelfgottMajor.P2M_upper_window_high_near
+import LeanLab.HelfgottMajor.P2M_upper_window_high_mid
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window
 
 /-!
@@ -41,10 +45,7 @@ theorem negative_bottom_gaussian_upper_window_high_low (δ : ℝ) {t : ℝ}
     (hlo : -(17 / 16) ≤ t) (hhi : t ≤ -(67 / 64)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  -- attempt using monotonicity of modulus on the window; requires numeric bound
-  have hpos : 0 ≤ ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := norm_nonneg _
-  -- placeholder for numeric verification
-  sorry
+  exact LeanLab.P2M.G_upper_window_high_low.solution δ hlo hhi
 
 /-- LEAF 2 of 4. The second quarter of the window, from minus sixty seven sixty fourths to minus
 thirty three thirty seconds. On that piece the modulus at real part one half is at most three
@@ -54,7 +55,7 @@ theorem negative_bottom_gaussian_upper_window_high_mid (δ : ℝ) {t : ℝ}
     (hlo : -(67 / 64) ≤ t) (hhi : t ≤ -(33 / 32)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_upper_window_high_mid.solution δ hlo hhi
 
 /-- LEAF 3 of 4. The third quarter of the window, from minus thirty three thirty seconds to minus
 sixty five sixty fourths. On that piece the modulus at real part one half is at most three halves
@@ -64,7 +65,7 @@ theorem negative_bottom_gaussian_upper_window_high_near (δ : ℝ) {t : ℝ}
     (hlo : -(33 / 32) ≤ t) (hhi : t ≤ -(65 / 64)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_upper_window_high_near.solution δ hlo hhi
 
 /-- LEAF 4 of 4. The top quarter of the window, from minus sixty five sixty fourths to minus one.
 On that piece the modulus at real part one half is at most three halves of its modulus at ordinate
@@ -74,7 +75,7 @@ theorem negative_bottom_gaussian_upper_window_high_top (δ : ℝ) {t : ℝ}
     (hlo : -(65 / 64) ≤ t) (hhi : t ≤ -1) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_upper_window_high_top.solution δ hlo hhi
 
 /-- The statement of `negative_bottom_gaussian_upper_window_high`, assembled from the four leaves
 by the case distinction at minus sixty five sixty fourths, at minus thirty three thirty seconds
