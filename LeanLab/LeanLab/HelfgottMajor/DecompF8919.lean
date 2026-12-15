@@ -23,12 +23,20 @@ open MeasureTheory Set Filter Topology HurwitzZeta DirichletCharacter
 For a primitive character modulo 7, `‖χ a‖ ≤ 1` for all `a`, and `‖χ a‖ = 0`
 iff `7 ∣ a`. -/
 theorem LEAF_char_norm_le_one (χ : DirichletCharacter ℂ 7) (hχ : χ.IsPrimitive) (a : ℕ) :
-    ‖χ a‖ ≤ 1 := by sorry
+    ‖χ a‖ ≤ 1 := by
+  exact χ.norm_le_one (a : ZMod 7)
 
 /-- LEAF: For a primitive character modulo 7, `χ a = 0` iff `7 ∣ a`.
 Since `7` is prime, the character is non-zero on `1 ≤ a ≤ 6`. -/
 theorem LEAF_char_eq_zero_iff (χ : DirichletCharacter ℂ 7) (hχ : χ.IsPrimitive) (a : ℕ) :
-    χ a = 0 ↔ (a : ℕ) % 7 = 0 := by sorry
+    χ a = 0 ↔ (a : ℕ) % 7 = 0 := by
+  have h : χ (a : ZMod 7) = 0 ↔ ¬ IsCoprime (a : ℤ) 7 := by
+    simpa using (DirichletCharacter.apply_eq_zero_iff (χ := χ) (n := 7) (a : ℤ))
+  rw [h, Int.isCoprime_iff_nat_coprime]
+  simp only [Int.natAbs_natCast]
+  have h7 : (7 : ℤ).natAbs = 7 := by norm_num
+  rw [h7, Nat.coprime_comm, (by decide : Nat.Prime 7).coprime_iff_not_dvd,
+    Nat.dvd_iff_mod_eq_zero, not_not]
 
 /-- LEAF: The sum `∑ a ∈ Finset.Icc 1 7, ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)`
 is bounded by a simpler expression using `‖χ a‖ ≤ 1` and the fact that
@@ -36,7 +44,23 @@ is bounded by a simpler expression using `‖χ a‖ ≤ 1` and the fact that
 theorem LEAF_sum_bound (χ : DirichletCharacter ℂ 7) (hχ : χ.IsPrimitive) (s : ℂ)
     (hs0 : 1 / 2 ≤ s.re) (hs1 : s.re < 1) :
     (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1))
-      ≤ ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := by sorry
+      ≤ ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := by
+  rw [Finset.sum_Icc_succ_top (a := 1) (b := 6) (by norm_num)
+    (f := fun a => ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1))]
+  have hχ7 : χ (7 : ℕ) = 0 := by
+    haveI : Fact (1 < 7) := ⟨by norm_num⟩
+    have h0 : ((7 : ℕ) : ZMod 7) = 0 := ZMod.natCast_self 7
+    rw [h0]
+    exact χ.map_zero
+  rw [hχ7, norm_zero, zero_mul, add_zero]
+  apply Finset.sum_le_sum
+  intro a ha
+  have hnorm : ‖χ a‖ ≤ 1 := χ.norm_le_one (a : ZMod 7)
+  have hq : 0 ≤ ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := by
+    apply Real.rpow_nonneg
+    have : (0 : ℝ) ≤ (a : ℝ) := Nat.cast_nonneg a
+    linarith
+  nlinarith [norm_nonneg (χ a), hnorm, hq]
 
 /-- LEAF: For `s` in the half-box, the factor `‖s‖ * ‖s + 1‖ / (s.re + 1)` is bounded
 by a constant. Specifically, on `1/2 ≤ Re s < 1`, `0 < Im s ≤ 1`,
@@ -76,7 +100,54 @@ theorem LEAF_numeric_comparison (s : ℂ)
     1.5 / 12 * (7 : ℝ) ^ (-s.re) *
       (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1))
       < (7 : ℝ) ^ (-s.re) *
-        (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re)) / 2 := by sorry
+        (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re)) / 2 := by
+  set S0 := ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re)
+  set S1 := ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)
+  have hp : 0 < (7 : ℝ) ^ (-s.re) := Real.rpow_pos_of_pos (by norm_num) _
+  have hS0_pos : 0 < S0 := by
+    apply Finset.sum_pos
+    · intro a ha
+      apply Real.rpow_pos_of_pos
+      have : (0 : ℝ) ≤ (a : ℝ) := Nat.cast_nonneg a
+      linarith
+    · exact ⟨1, by norm_num⟩
+  have hterm : ∀ a ∈ (Finset.Icc 1 6 : Finset ℕ),
+      ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)
+        ≤ (1 / 3 : ℝ) * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re) := by
+    intro a ha
+    have hx : (3 : ℝ) ≤ 3 + (a : ℝ) / 7 := by
+      have : (0 : ℝ) ≤ (a : ℝ) := Nat.cast_nonneg a
+      linarith
+    have hxpos : 0 < (3 : ℝ) + (a : ℝ) / 7 := by linarith
+    have hpowpos : 0 < ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re) := Real.rpow_pos_of_pos hxpos _
+    calc
+      ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)
+          = ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re) * ((3 : ℝ) + (a : ℝ) / 7)⁻¹ := by
+              rw [show -s.re - 1 = -s.re + (-1) by ring, Real.rpow_add hxpos, Real.rpow_neg_one]
+      _ ≤ ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re) * (1 / 3 : ℝ) := by
+              apply mul_le_mul_of_nonneg_left ?_ hpowpos.le
+              have h3 : (0 : ℝ) < 3 := by norm_num
+              have := one_div_le_one_div_of_le h3 hx
+              simpa [one_div] using this
+      _ = (1 / 3 : ℝ) * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re) := by ring
+  have hS1_le : S1 ≤ (1 / 3 : ℝ) * S0 := by
+    calc
+      S1 = ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := rfl
+      _ ≤ ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ),
+            (1 / 3 : ℝ) * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re) :=
+            Finset.sum_le_sum hterm
+      _ = (1 / 3 : ℝ) * S0 := by rw [Finset.mul_sum]
+  have hS1_lt : S1 < 4 * S0 := by
+    nlinarith [hS0_pos]
+  have hconst : (1.5 : ℝ) / 12 = 1 / 8 := by norm_num
+  rw [hconst]
+  calc
+    (1 / 8 : ℝ) * (7 : ℝ) ^ (-s.re) * S1
+        = (7 : ℝ) ^ (-s.re) * ((1 / 8 : ℝ) * S1) := by ring
+    _ < (7 : ℝ) ^ (-s.re) * ((1 / 8 : ℝ) * (4 * S0)) := by
+          apply mul_lt_mul_of_pos_left _ hp
+          nlinarith [hS0_pos]
+    _ = (7 : ℝ) ^ (-s.re) * S0 / 2 := by ring
 
 /-- Assembly theorem: the main inequality for conductor 7, proved from the leaves. -/
 theorem EM_main_beats_level_seven_F8919 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 7) :
