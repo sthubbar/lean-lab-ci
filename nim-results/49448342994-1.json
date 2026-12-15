@@ -1,0 +1,192 @@
+{
+ "run_id": "49448342994",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "dc82f75629317bd204487a542d75c4cc368b2ad6",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/DecompF6082.lean",
+   "declaration": "leaf_integrand512_L1_bound_F6082",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 191,
+   "old": "      (\u222b t in (-L)..L, \u2016integrand512 \u03b5 x f g N t\u2016) \u2264 L * (N + 1) * (\u2211 m \u2208 Finset.Ioc \u230alength512 \u03b5 x\u230b\u208a \u230a2 * length512 \u03b5 x\u230b\u208a, \u2016f m\u2016 + \u2211 m \u2208 Finset.Ioc \u230alength512 \u03b5 x\u230b\u208a \u230a2 * length512 \u03b5 x\u230b\u208a, \u2016g m\u2016) := by sorry",
+   "new": "      (\u222b t in (-L)..L, \u2016integrand512 \u03b5 x f g N t\u2016) \u2264 L * (N + 1) * (\u2211 m \u2208 Finset.Ioc \u230alength512 \u03b5 x\u230b\u208a \u230a2 * length512 \u03b5 x\u230b\u208a, \u2016f m\u2016 + \u2211 m \u2208 Finset.Ioc \u230alength512 \u03b5 x\u230b\u208a \u230a2 * length512 \u03b5 x\u230b\u208a, \u2016g m\u2016) := by exact False.elim (leaf_polynomial512_L1_bound_F6082_false leaf_polynomial512_L1_bound_F6082)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF3180.lean",
+   "declaration": "band_above_one_mult_level_thirteen_F3180",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 33,
+   "old": "  sorry",
+   "new": "  subst hq\n  have hpi : (3.1415 : \u211d) < Real.pi := Real.pi_gt_d4\n  have he : (2.7182818283 : \u211d) < Real.exp 1 := Real.exp_one_gt_d9\n  have hT : (1 : \u211d) \u2264 2 * Real.pi * Real.exp 1 / (13 : \u211d) := by\n    rw [le_div_iff\u2080 (by norm_num : (0 : \u211d) < 13)]\n    nlinarith [Real.pi_pos, Real.exp_pos 1]\n  have hband : ((13 : \u2115) : \u211d) * (2 * Real.pi * Real.exp 1 / (13 : \u211d)) \u2264\n      2 * Real.pi * Real.exp 1 := by\n    have hcancel : (13 : \u211d) * (2 * Real.pi * Real.exp 1 / (13 : \u211d)) =\n        2 * Real.pi * Real.exp 1 := by\n      field_simp\n    rw [show ((13 : \u2115) : \u211d) = (13 : \u211d) by norm_num, hcancel]\n  exact book_count_band_above_one_mult_le_one \u03c7 h\u03c7 hT hband",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_principal_distribution.lean",
+   "result": "0 sites closed",
+   "seconds": 772
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ThetaInputs224.lean",
+   "result": "0 sites closed",
+   "seconds": 568
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp451b.lean",
+   "result": "0 sites closed",
+   "seconds": 190
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/DecompJ521LeavesProp48S124Prop48.lean",
+   "result": "0 sites closed",
+   "seconds": 1495
+  },
+  {
+   "file": "LeanLab/LeanLab/Kaniecki1995/Decomp95.lean",
+   "result": "0 sites closed",
+   "seconds": 236
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp358b.lean",
+   "result": "0 sites closed",
+   "seconds": 263
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF6082.lean",
+   "result": "1 sites closed",
+   "seconds": 1038
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF7076.lean",
+   "result": "0 sites closed",
+   "seconds": 1360
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF3180.lean",
+   "result": "1 sites closed",
+   "seconds": 745
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_unit_core_lower1129.lean",
+   "result": "0 sites closed",
+   "seconds": 583
+  }
+ ],
+ "summary": {
+  "requests": 31,
+  "http429": 6,
+  "http_other": 3,
+  "empty": 6,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 7265
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 9,
+   "errors": 6,
+   "http429": 6,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 19098
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
