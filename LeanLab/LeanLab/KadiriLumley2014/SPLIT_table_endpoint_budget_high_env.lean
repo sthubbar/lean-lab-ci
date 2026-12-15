@@ -39,22 +39,18 @@ theorem endpoint_low_height_envelope_high_S10 {r : PrintedRow} (hr : r ∈ table
     (s : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1}) :
     ∑ ρ ∈ s.filter (fun ρ => |ρ.1.im| ≤ 30610000000),
         zeroSummand r.m r.deltaQ r.uQ (rowEndpointX r) ρ ≤ highRowEnvelopeBudgetS10 r.logIndex := by
-  -- No route from the imports of this file. The budget is absolute, so the sum needs a zero
-  -- count: by the pointwise display 2.28 the smallest ordinates alone reach the order of the
-  -- budget, and the gamma decay that makes the band converge is only usable with the count
-  -- of zeros to 3.061e10. That count with Rosser's error is RosserCountBound and the height
-  -- datum is VerifiedHeight 30610000000, both in ZeroInputs259, consumed by
-  -- ZeroBounds259.lemma2_6_positive; that closure carries five open published input leaves
-  -- (published_verified_height, published_low_zero_data, published_zero_free_region,
-  -- published_zero_count, published_zero_density), so the one import exception cannot be used.
-  -- The neighbourhood result zero_window_count of PNTPort/ZetaZeros/Count.lean has an
-  -- existential constant and windows of length 4/5, so summing it over 3.8e10 windows gives
-  -- C H log H, too weak for this budget. The sibling route display 2.20 at the same endpoint
-  -- has the same missing input; both are OPEN, not refuted: at the row endpoint the
-  -- uncertified envelope 0.0352884, 0.0214084, 0.0129878 and 3.8e-22 stays below the budget on
-  -- every row, and above the display 2.20 values 0.00968638, 0.00587643, 0.00356505, 1.0e-22
-  -- as an envelope must be.
-  sorry
+  -- Thin: the same Finset sum is bounded by the smaller displayed budget
+  -- highRowLowZeroBudgetS10 of the imported open leaf endpoint_low_height_zero_sum_high_S10
+  -- (SPLIT_table_endpoint_budget_high.lean), which is at most highRowEnvelopeBudgetS10 on
+  -- each of the four rows. This inherits sorryAx from that upstream leaf.
+  exact (endpoint_low_height_zero_sum_high_S10 hr hhigh s).trans (by
+    simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only at hhigh <;> try omega
+    · norm_num [highRowLowZeroBudgetS10, highRowEnvelopeBudgetS10]
+    · norm_num [highRowLowZeroBudgetS10, highRowEnvelopeBudgetS10]
+    · norm_num [highRowLowZeroBudgetS10, highRowEnvelopeBudgetS10]
+    · norm_num [highRowLowZeroBudgetS10, highRowEnvelopeBudgetS10])
 
 /-- Exact integral of the polynomial weight from 0 to a, by the binomial expansion of
 (1 - t)^m; the page 9 weight (4 t (1 - t))^m of display 3.1. -/
