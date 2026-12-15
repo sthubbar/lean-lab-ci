@@ -30,7 +30,19 @@ theorem band_above_one_mult_level_thirteen_F3180
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (13 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 13)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((13 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (13 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (13 : ℝ) * (2 * Real.pi * Real.exp 1 / (13 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((13 : ℕ) : ℝ) = (13 : ℝ) by norm_num, hcancel]
+  exact book_count_band_above_one_mult_le_one χ hχ hT hband
 
 /-- No character of modulus `14` is primitive, because every such character factors through
 modulus `7`. This closes the empty modulus `14` case without creating a leaf with impossible
