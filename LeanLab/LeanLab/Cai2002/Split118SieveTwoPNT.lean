@@ -410,7 +410,7 @@ private theorem pntm_calculus (N : ℕ) (hN : 2 ≤ N) :
       (∫ s in (2.29 : ℝ)..10, Real.log (2.29 - 3.29 / (s + 1)) / s) / Real.log N :=
   pntm_calculus_raw N hN
 
-theorem pntm_log_eq (N p1 u : ℝ) (hN : 0 < N) (hp : 0 < p1) (hu : 0 < u) :
+private theorem pntm_log_eq (N p1 u : ℝ) (hN : 0 < N) (hp : 0 < p1) (hu : 0 < u) :
     Real.log (N / (p1 * u)) = Real.log (N / p1) - Real.log u := by
   rw [← div_div, Real.log_div (by positivity) hu.ne']
 
