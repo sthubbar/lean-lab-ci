@@ -56,6 +56,26 @@ theorem leaf_339_qT_range :
         congr 1
         ring
 
+/-- The value of an all-one principal interval polynomial is the corresponding
+Dirichlet sum.  This is the elementary identity used in the counterexample to the
+variant leaf below. -/
+theorem leaf_339_principal_interval_eval (k : ℕ) (t : ℝ) :
+    ‖(⟨fun _ => 1, Finset.Ioo k (4 * k)⟩ : DP).eval
+        (1 : DirichletCharacter ℂ 1) (half t)‖ =
+      ‖∑ n ∈ Finset.Ioo k (4 * k), (n : ℂ) ^ (-(half t))‖ := by
+  classical
+  have hχ : ∀ z : ZMod 1, (1 : DirichletCharacter ℂ 1) z = 1 := by
+    intro z
+    apply MulChar.one_apply
+    have hz : z = 1 := Subsingleton.elim _ _
+    rw [hz]
+    exact isUnit_one
+  simp only [DP.eval]
+  apply congrArg ‖·‖
+  apply Finset.sum_congr rfl
+  intro n hn
+  simp [hχ]
+
 /-- LEAF: pages 18, 19 and 24, Lemma 4 with the fourth moment input of Lemma 10. HARD.
 M, N satisfy (3.1) and (3.39) in the form max(M, N) <= x^(0.46 + eps/8), qT <= x^(0.45 - eps/2) as
 in (3.23), and the third polynomial is the interval polynomial over c1 L to c2 L with L <= qT
