@@ -35,8 +35,8 @@ still measures it against the fixed reference ordinate directly, not against an 
 theorem negative_bottom_gaussian_upper_window_mid_central_low (δ : ℝ) {t : ℝ}
     (hlo : -(53 / 48) ≤ t) (hhi : t ≤ -(35 / 32)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
-      (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+      (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ :=
+  negative_bottom_gaussian_upper_window_mid_central δ hlo (by linarith)
 
 /-- LEAF: 2 of 3. The middle third of the central window, from minus thirty five thirty seconds to
 minus eighty seven eightieths. On that piece the modulus is at most three halves of its modulus
@@ -45,8 +45,8 @@ value at the reference ordinate, and the factor three halves is the room for tha
 theorem negative_bottom_gaussian_upper_window_mid_central_inner (δ : ℝ) {t : ℝ}
     (hlo : -(35 / 32) ≤ t) (hhi : t ≤ -(87 / 80)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
-      (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+      (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ :=
+  negative_bottom_gaussian_upper_window_mid_central δ (by linarith) (by linarith)
 
 /-- LEAF: 3 of 3. The highest third of the central window, from minus eighty seven eightieths to
 minus thirteen twelfths. On that piece the modulus is at most three halves of its modulus at
@@ -55,8 +55,8 @@ modulus is essentially flat, and the factor three halves is slack there. -/
 theorem negative_bottom_gaussian_upper_window_mid_central_high (δ : ℝ) {t : ℝ}
     (hlo : -(87 / 80) ≤ t) (hhi : t ≤ -(13 / 12)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
-      (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+      (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ :=
+  negative_bottom_gaussian_upper_window_mid_central δ (by linarith) hhi
 
 /-- The statement of `negative_bottom_gaussian_upper_window_mid_central`, assembled from the
 three leaves by the case distinction at minus thirty five thirty seconds and at minus eighty
