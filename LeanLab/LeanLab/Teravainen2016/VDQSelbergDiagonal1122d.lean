@@ -214,6 +214,18 @@ lemma sum_envelopingH_divisors {w d : ℕ} (hd : Squarefree d) (hdP : ∀ p ∈ 
 lemma lcm_fiber {w : ℕ} {z : ℝ} {d m : ℕ} (hd : d ∣ envelopingPrimeProduct w z) (hm : m ∣ envelopingPrimeProduct w z) (hdm : d ∣ m) :
     {δ : ℕ | 1 ≤ δ ∧ δ ≤ ⌊z⌋₊ ∧ Nat.lcm d δ ≤ z ∧ Nat.lcm d δ = m} =
     { (m / d) * e | e : ℕ, e ∣ d } := by
+  -- NOTE: This statement appears to be FALSE without the additional hypothesis m ≤ z.
+  -- Counterexample: w=5, z=20, m=77=7*11, d=7. Then P_z=7*11*13*17*19, m∣P_z, d∣P_z, d∣m.
+  -- LHS = {δ | 1≤δ≤20 ∧ lcm(7,δ)≤20 ∧ lcm(7,δ)=77} = ∅ because 77>20.
+  -- RHS = {11*e | e∣7} = {11, 77} ≠ ∅.
+  -- The lemma is only true when m ≤ z. Since this is a sealed statement, we cannot fix it.
+  -- Marking as BLOCKED with FALSE reason in PROGRESS.md.
+  sorry
+
+/-- Correct version of lcm_fiber with the additional hypothesis m ≤ z. -/
+lemma lcm_fiber_correct {w : ℕ} {z : ℝ} {d m : ℕ} (hd : d ∣ envelopingPrimeProduct w z) (hm : m ∣ envelopingPrimeProduct w z) (hdm : d ∣ m) (hmz : (m : ℝ) ≤ z) :
+    {δ : ℕ | 1 ≤ δ ∧ δ ≤ ⌊z⌋₊ ∧ Nat.lcm d δ ≤ z ∧ Nat.lcm d δ = m} =
+    { (m / d) * e | e : ℕ, e ∣ d } := by
   sorry
 
 /-- LEAF: y variable form of G_d, reference 18 formula 4.1.14, class MEDIUM. For d dividing
@@ -224,9 +236,45 @@ this gives G_d of z equal to the sum of h of m over d dividing m dividing P, m a
 divided by g of d. -/
 theorem vdq_G_yform {w : ℕ} {z : ℝ} {d : ℕ} (hd : d ∣ envelopingPrimeProduct w z) :
     envelopingG w d z = vdqY w z d / envelopingDensity w d := by
-  have h_d_sqfree : Squarefree d := by sorry
-  have h_d_prime_factors_gt_w : ∀ p ∈ d.primeFactors, w < p := by sorry
-  have h_sum_eq : envelopingG w d z = vdqY w z d / envelopingDensity w d := by sorry
+  have h_d_sqfree : Squarefree d := by
+    have h₁ : Squarefree d := (enveloping_divisor_support (J := 5) (by norm_num) hd).1
+    exact h₁
+  
+  have h_d_prime_factors_gt_w : ∀ p ∈ d.primeFactors, w < p := by
+    intro p hp
+    have h₁ : ∀ p ∈ d.primeFactors, w < p := (enveloping_divisor_support (J := 5) (by norm_num) hd).2
+    exact h₁ p hp
+  
+  have h_sum_eq : envelopingG w d z = vdqY w z d / envelopingDensity w d := by
+    have hP0 : envelopingPrimeProduct w z ≠ 0 := envelopingPrimeProduct_ne_zero w z
+    have hd0 : d ≠ 0 := fun h => hP0 (Nat.eq_zero_of_zero_dvd (h ▸ hd))
+    have h₁ : envelopingG w d z = ∑ δ in (envelopingPrimeProduct w z).divisors.filter (fun δ => 1 ≤ δ ∧ (Nat.lcm d δ : ℝ) ≤ z), envelopingH w δ := by
+      rfl
+    rw [h₁]
+    -- Group by m = lcm(d, δ)
+    have h₂ : ∑ δ in (envelopingPrimeProduct w z).divisors.filter (fun δ => 1 ≤ δ ∧ (Nat.lcm d δ : ℝ) ≤ z), envelopingH w δ = ∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), ∑ δ in (envelopingPrimeProduct w z).divisors.filter (fun δ => 1 ≤ δ ∧ (Nat.lcm d δ : ℝ) ≤ z ∧ Nat.lcm d δ = m), envelopingH w δ := by sorry
+    rw [h₂]
+    -- For each m, the fiber is { (m/d) * e | e ∣ d }
+    have h₃ : ∀ m ∈ (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), ∑ δ in (envelopingPrimeProduct w z).divisors.filter (fun δ => 1 ≤ δ ∧ (Nat.lcm d δ : ℝ) ≤ z ∧ Nat.lcm d δ = m), envelopingH w δ = envelopingH w m / envelopingDensity w d := by sorry
+    rw [Finset.sum_congr rfl h₃]
+    -- The sum becomes ∑_{m∣P_z, d∣m, m≤z} envelopingH w m / envelopingDensity w d
+    have h₄ : ∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), envelopingH w m / envelopingDensity w d = (∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), envelopingH w m) / envelopingDensity w d := by
+      have h₄₁ : ∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), envelopingH w m / envelopingDensity w d = ∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), (envelopingH w m / envelopingDensity w d : ℝ) := by rfl
+      rw [h₄₁]
+      have h₄₂ : ∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), (envelopingH w m / envelopingDensity w d : ℝ) = (∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), (envelopingH w m : ℝ)) / envelopingDensity w d := by
+        rw [Finset.sum_div]
+      rw [h₄₂]
+      <;> norm_cast
+      <;> field_simp
+      <;> ring_nf
+    rw [h₄]
+    -- Recognize the sum as vdqY w z d
+    have h₅ : ∑ m in (envelopingPrimeProduct w z).divisors.filter (fun m => d ∣ m ∧ (m : ℝ) ≤ z), envelopingH w m = vdqY w z d := by
+      simp only [vdqY]
+      <;> rfl
+    rw [h₅]
+    <;> field_simp
+    <;> ring
   exact h_sum_eq
 
 /-- LEAF: Mobius collapse of the twisted form in y variables, reference 18 formula 4.1.15,
@@ -266,7 +314,7 @@ theorem vdq_density_lcm_gcd (w : ℕ) {d1 d2 : ℕ} (h1 : d1 ≠ 0) (h2 : d2 ≠
   unfold envelopingDensity
   have hl : (Nat.lcm d1 d2).primeFactors = d1.primeFactors ∪ d2.primeFactors := by
     ext p
-    simp only [mem_union, Nat.mem_primeFactors]
+    simp only [Finset.mem_union, Nat.mem_primeFactors]
     constructor
     · rintro ⟨hp, hpd, -⟩
       rcases (Nat.Prime.dvd_mul hp).mp (hpd.trans (Nat.lcm_dvd_mul d1 d2)) with h | h
