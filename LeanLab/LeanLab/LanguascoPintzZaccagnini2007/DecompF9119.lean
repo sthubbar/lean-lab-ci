@@ -53,8 +53,8 @@ theorem leaf_jutila_rectangle_estimate_F9119 :
       ∀ F : Finset (Σ r : ℕ, DirichletCharacter ℂ r × ℂ),
         (∀ z ∈ F, z ∈ jutilaRect481 α T Q) →
         (∑ z ∈ F, (analyticOrderNatAt (Lfun481 z.2.1) z.2.2 : ℝ)) ≤
-          C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) := by
-  sorry
+          C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) :=
+  jutilaTheorem18_split1129
 
 /-- The rectangle bound with exponent `2 - 2α + ε`, assembled from the exponent comparison,
 power comparison, empty-rectangle step, and primitive-character rectangle estimate. -/
