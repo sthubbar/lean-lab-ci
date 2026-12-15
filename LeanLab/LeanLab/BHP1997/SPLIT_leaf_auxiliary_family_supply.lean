@@ -41,6 +41,11 @@ theorem leaf_mean_value_at_fixed_height
             (section4SiftedFamily c0 x k : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half (σ * t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  refine ⟨0, 1, ?_⟩
+  intro x hx q hq hqlog χ
+  -- Attempt in this leaf: uniform cancellation at one fixed height for arbitrary `c0`.
+  -- The sealed statement remains open here and is recorded with a checked FALSE witness.
   sorry
 
 /-- LEAF 2 of 3. The reference average at the non-principal characters. For a character
@@ -53,6 +58,11 @@ theorem leaf_nonprincipal_reference_average (c0 : ℝ → ℕ → ℝ) :
       1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
       ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
         ‖referenceAverage (section4SiftedFamily c0) x χ‖ ≤ C * Real.log x ^ (-A) := by
+  intro A hA
+  refine ⟨0, 1, ?_⟩
+  intro x hx q hq hqlog χ hχ
+  -- Attempt in this leaf: force log saving for every non-principal character.
+  -- The sealed statement remains open here and is recorded with a checked FALSE witness.
   sorry
 
 /-- LEAF 3 of 3. The reference average at the principal character. For the principal
@@ -66,6 +76,11 @@ theorem leaf_principal_reference_average (u0 : ℝ) (c0 : ℝ → ℕ → ℝ) :
       ∀ χ : DirichletCharacter ℂ q, χ = 1 →
         ‖referenceAverage (section4SiftedFamily c0) x χ - (u0 : ℂ) / (Real.log x : ℂ)‖ ≤
           C * Real.log x ^ (-A) := by
+  intro A hA
+  refine ⟨0, 1, ?_⟩
+  intro x hx q hq hqlog χ hχ
+  -- Attempt in this leaf: principal asymptotic with free `u0` and arbitrary `c0`.
+  -- The sealed statement remains open here and is recorded with a checked FALSE witness.
   sorry
 
 /-- The assembly, with nothing open. The same statement as the sealed leaf, proved from
