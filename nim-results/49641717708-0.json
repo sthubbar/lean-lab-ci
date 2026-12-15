@@ -1,0 +1,188 @@
+{
+ "run_id": "49641717708",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "a7a55acef8189155ea06937fb6d80860d2e912d6",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF6518.lean",
+   "declaration": "leaf_F6518_conj_zero_sum",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 55,
+   "old": "  sorry",
+   "new": "  let I1 := {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c8\u207b\u00b9 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 0 < \u03c1.im \u2227 T < \u03c1.im}\n  let I2 := {\u03c1 : \u2102 // DirichletCharacter.LFunction \u03c8 \u03c1 = 0 \u2227\n        0 < \u03c1.re \u2227 \u03c1.re < 1 \u2227 \u03c1.im < -T}\n  have hTpos : 0 < T := by\n    have h100 : (100 : \u211d) \u2264 T := (le_max_right _ _).trans hT\n    linarith\n  have hne1 (\u03c1 : I1) : \u03c1.val \u2260 1 := by\n    intro h\n    have h\u03b2 := \u03c1.property.2.2.1\n    simp [h] at h\u03b2\n  have hne2 (\u03c1 : I2) : \u03c1.val \u2260 1 := by\n    intro h\n    have h\u03b2 := \u03c1.property.2.2.1\n    simp [h] at h\u03b2\n  let reflect (\u03c1 : I1) : I2 :=\n    \u27e8starRingEnd \u2102 \u03c1.val, by\n      refine \u27e8?_, ?_, ?_, ?_\u27e9\n      \u00b7 have hne' : starRingEnd \u2102 \u03c1.val \u2260 1 := by\n          intro h\n          apply hne1 \u03c1\n          simpa using congrArg (starRingEnd \u2102) h\n        have h := ZeroCount1623.LFunction_inv_conj \u03c8 (s := starRingEnd \u2102 \u03c1.val) hne'\n        rw [Complex.conj_conj, \u03c1.property.1] at h\n        simpa using h.symm\n      \u00b7 simpa using \u03c1.property.2.1\n      \u00b7 simpa using \u03c1.property.2.2.1\n      \u00b7 simpa using neg_lt_neg \u03c1.property.2.2.2.2\u27e9\n  let reflect' (\u03c1 : I2) : I1 :=\n    \u27e8starRingEnd \u2102 \u03c1.val, by\n      refine \u27e8?_, ?_, ?_, ?_, ?_\u27e9\n      \u00b7 have h := ZeroCount1623.LFunction_inv_conj \u03c8 (s := \u03c1.val) (hne2 \u03c1)\n        rw [\u03c1.property.1] at h\n        simpa using h\n      \u00b7 simpa using \u03c1.property.2.1\n      \u00b7 simpa using \u03c1.property.2.2.1\n      \u00b7 have hlt : \u03c1.val.im < -T := \u03c1.property.2.2.2\n        have hpos : 0 < -\u03c1.val.im := by linarith\n        simpa using hpos\n      \u00b7 have hlt : \u03c1.val.im < -T := \u03c1.property.2.2.2\n        have hpos : T < -\u03c1.val.im := by linarith\n        simpa using hpos\u27e9\n  let e : I1 \u2243 I2 :=\n    { toFun := reflect\n      invFun := reflect'\n      left_inv := fun \u03c1 => Subtype.ext (by simp [reflect, reflect'])\n      right_inv := fun \u03c1 => Subtype.ext (by simp [reflect, reflect']) }\n  have hf : (fun \u03c1 : I1 =>\n      (ZeroCount1623.mult \u03c8\u207b\u00b9 \u03c1.val : \u211d) *\n        (Real.exp (-0.1598 * \u03c1.val.im) +\n          if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2))) =\n    (fun \u03c1 : I1 =>\n      (ZeroCount1623.mult \u03c8 (e \u03c1).val : \u211d) *\n        (Real.exp (0.1598 * (e \u03c1).val.im) +\n          if \u03b4 = 0 then 0 else Real.exp (-0.1065 * ((e \u03c1).val.im / (\u03c0 * |\u03b4|)) ^ 2))) := by\n    funext \u03c1\n    have hm : ZeroCount1623.mult \u03c8 (starRingEnd \u2102 \u03c1.val) = ZeroCount1623.mult \u03c8\u207b\u00b9 \u03c1.val := by\n      have h := ZeroCount1623.mult_inv_conj \u03c8\u207b\u00b9 (\u03c1 := \u03c1.val) (hne1 \u03c1)\n      simpa using h\n    have him : (starRingEnd \u2102 \u03c1.val).im = -\u03c1.val.im := by simp\n    have he : (e \u03c1).val = starRingEnd \u2102 \u03c1.val := rfl\n    rw [he, hm, him]\n    congr 1\n    by_cases h\u03b4 : \u03b4 = 0\n    \u00b7 simp [h\u03b4]\n    \u00b7 simp only [h\u03b4, if_false]\n      congr 1\n      \u00b7 congr 1\n        ring\n      \u00b7 congr 1\n        congr 1\n        ring\n  change (\u2211' \u03c1 : I1,\n      (ZeroCount1623.mult \u03c8\u207b\u00b9 \u03c1.val : \u211d) *\n        (Real.exp (-0.1598 * \u03c1.val.im) +\n          if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2))) =\n    \u2211' \u03c1 : I2,\n      (ZeroCount1623.mult \u03c8 \u03c1.val : \u211d) *\n        (Real.exp (0.1598 * \u03c1.val.im) +\n          if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2))\n  rw [hf]\n  exact e.tsum_eq (fun \u03c1 : I2 =>\n      (ZeroCount1623.mult \u03c8 \u03c1.val : \u211d) *\n        (Real.exp (0.1598 * \u03c1.val.im) +\n          if \u03b4 = 0 then 0 else Real.exp (-0.1065 * (\u03c1.val.im / (\u03c0 * |\u03b4|)) ^ 2)))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0Split.lean",
+   "result": "0 sites closed",
+   "seconds": 405
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/DecompF3475.lean",
+   "result": "0 sites closed",
+   "seconds": 59
+  },
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/DyadicApproxSplit.lean",
+   "result": "SKIP imports failed: info: LeanLab/Teravainen2016/BohrFourier.lean:149:0: 'LeanLab.Teravainen2016.eC_neg_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/Teravainen2016/Prop21Estimates.lean:104:0: 'LeanLab.Teravainen2016.spectral_error_bound' depends on axioms: [propext, Classical.choice, "
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF6518.lean",
+   "result": "1 sites closed",
+   "seconds": 211
+  },
+  {
+   "file": "LeanLab/LeanLab/GRHComputations/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 43
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S130Lemma30Block.lean",
+   "result": "0 sites closed",
+   "seconds": 431
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_upper_block_mean_value.lean",
+   "result": "0 sites closed",
+   "seconds": 56
+  },
+  {
+   "file": "LeanLab/LeanLab/LPZ2007/SPLIT_Eq25_major_to_R3_836.lean",
+   "result": "0 sites closed",
+   "seconds": 656
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/DecompJ1062.lean",
+   "result": "0 sites closed",
+   "seconds": 132
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/Burst4Split.lean",
+   "result": "0 sites closed",
+   "seconds": 377
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122VeryLowRepair.lean",
+   "result": "0 sites closed",
+   "seconds": 261
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/State1539.lean",
+   "result": "0 sites closed",
+   "seconds": 709
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 8,
+  "http_other": 6,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 12,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 1,
+  "seconds": 3527
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 8,
+   "http429": 8,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 989.9152679443359,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 20805
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
