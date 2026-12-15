@@ -3056,6 +3056,64 @@ theorem sumSAq_upper (h : LevelBV) :
         ≤ (log 6 + η) * Mchen N := by
   sorry
 
+/-- Twin product eventual bounds from the PROVED `mertens_twin`. FREE-cursor task9577. -/
+theorem twinV_bounds_SB9577 (θ : ℝ) (h0 : 0 < θ) (h1 : θ ≤ 1) (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+      (1 - ε) * U N / (θ * log N) ≤
+        ∏ p ∈ (range N).filter (fun p : ℕ => p.Prime ∧ 2 < p ∧ (p : ℝ) < (N : ℝ) ^ θ ∧ ¬ p ∣ N),
+          (1 - 1 / ((p : ℝ) - 1)) ∧
+      ∏ p ∈ (range N).filter (fun p : ℕ => p.Prime ∧ 2 < p ∧ (p : ℝ) < (N : ℝ) ^ θ ∧ ¬ p ∣ N),
+          (1 - 1 / ((p : ℝ) - 1)) ≤ (1 + ε) * U N / (θ * log N) := by
+  obtain ⟨N₁, hN₁⟩ := Metric.tendsto_atTop.mp (mertens_twin θ h0 h1) ε hε
+  refine ⟨max N₁ 2, fun N hN => ?_⟩
+  have h := hN₁ N (le_trans (le_max_left _ _) hN)
+  rw [Real.dist_eq, abs_lt] at h
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN1r : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
+  have hL : 0 < log (N : ℝ) := log_pos hN1r
+  have hu : 0 < U N := U_pos N
+  have hθL : 0 < θ * log N := mul_pos h0 hL
+  set f := ∏ p ∈ (range N).filter (fun p : ℕ => p.Prime ∧ 2 < p ∧ (p : ℝ) < (N : ℝ) ^ θ ∧ ¬ p ∣ N),
+      (1 - 1 / ((p : ℝ) - 1))
+  have hlogθ : log ((N : ℝ) ^ θ) = θ * log N := log_rpow (by exact_mod_cast (show 0 < N by omega)) θ
+  constructor
+  · have : 1 - ε < f * log ((N : ℝ) ^ θ) / U N := by linarith [h.1]
+    rw [hlogθ] at this
+    have := (lt_div_iff₀ hu).mp this
+    rw [div_le_iff₀ hθL]
+    nlinarith
+  · have : f * log ((N : ℝ) ^ θ) / U N < 1 + ε := by linarith [h.2]
+    rw [hlogθ] at this
+    have := (div_lt_iff₀ hu).mp this
+    rw [le_div_iff₀ hθL]
+    nlinarith
+
+/-- `F(3/2) = 4 e^γ / 3`. FREE-cursor task9577. -/
+theorem Fsieve_three_halves_SB9577 :
+    Decomp1527a.Fsieve (3 / 2) = 4 * exp eulerMascheroniConstant / 3 := by
+  unfold Decomp1527a.Fsieve
+  rw [if_pos (show (3 / 2 : ℝ) ≤ 3 by norm_num)]
+  ring
+
+theorem one_le_exp_gamma_SB9577 : 1 ≤ exp eulerMascheroniConstant :=
+  Real.one_le_exp (by linarith [Real.one_half_lt_eulerMascheroniConstant])
+
+/-- Coefficient algebra for the switched upper assembly. FREE-cursor task9577. -/
+theorem coef_SB9577 {E δ c η : ℝ} (hE1 : 1 ≤ E) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 40)
+    (hδη : δ ≤ η / 40) (hcδ : 0 ≤ c + δ) (hc1 : c < 0.3631) (hη : 0 < η) :
+    3 * (4 * E / 3 + δ) * (c + δ) * (1 + δ) / 2 ≤ (c + η) * (2 * E) := by
+  have hY : (4 * E / 3 + δ) * (1 + δ) ≤ 4 * E / 3 + 3 * E * δ := by
+    nlinarith [mul_le_mul_of_nonneg_left hE1 hδ0.le, mul_le_mul_of_nonneg_left hδ1 hδ0.le]
+  have hZ := mul_le_mul_of_nonneg_right hY hcδ
+  have hW2 : E * δ * (c + δ) ≤ E * δ * (2 / 5) :=
+    mul_le_mul_of_nonneg_left (by norm_num at hc1; linarith) (by positivity)
+  have hD : δ * E ≤ η / 40 * E := mul_le_mul_of_nonneg_right hδη (by linarith)
+  have hEη : 0 ≤ η * E := by positivity
+  have hX : 3 * (4 * E / 3 + δ) * (c + δ) * (1 + δ) / 2 =
+      3 / 2 * ((4 * E / 3 + δ) * (1 + δ) * (c + δ)) := by ring
+  rw [hX]
+  nlinarith [hZ, hW2, hD, hEη]
+
 /-- LEAF. Upper bound for `½ S(B, P(y))`, `y = N^{1/3}`: CONDITIONAL ON `LevelBVTriples`, for
 every `η > 0` and large even `N`, `≤ (c̄ + η) M(N)`. Apply `Decomp1527b.jr_upper` to `B` with
 `X = |T| ~ c̄ N/log N`, `g(d) = 1/φ(d)`, `s → 3/2`, `F(3/2) = 4e^γ/3`, `mertens_twin 1/3`,
@@ -3065,6 +3123,11 @@ theorem SB_upper (h : LevelBVTriples) :
     ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, Even N → N₀ ≤ N →
       (SB N ((N : ℝ) ^ ((1 : ℝ) / 8)) ((N : ℝ) ^ ((1 : ℝ) / 3)) : ℝ) / 2
         ≤ ((∫ β in (1 / 8 : ℝ)..(1 / 3), log (2 - 3 * β) / (β * (1 - β))) + η) * Mchen N := by
+  -- FREE-cursor task9577: coefficient helpers twinV_bounds_SB9577, Fsieve_three_halves_SB9577,
+  -- one_le_exp_gamma_SB9577 and coef_SB9577 are PROVED above and match SB_upper_of_leaves.
+  -- The remaining inputs SB_sieve_upper and Double243.triple_mass_upper are PROVED downstream
+  -- in Decomp1527cFeed1122Sieve and Decomp243c, but importing either into this sealed file
+  -- makes a cycle through Decomp243a. See PROGRESS BLOCKED.
   sorry
 
 /-- LEAF. The trivial terms of Chen's inequality are small: for every `η > 0`, eventually
