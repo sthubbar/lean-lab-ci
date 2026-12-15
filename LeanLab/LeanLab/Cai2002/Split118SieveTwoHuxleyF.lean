@@ -29,13 +29,112 @@ theorem leaf118TwoHF_cell (b0 b1 : ℝ) (hb0 : 0 < b0) (hb1 : b1 < 1) (η : ℝ)
           (p : ℝ) < (N : ℝ) ^ v), 1 / (p : ℝ) - Real.log (v / u)| ≤ η := by
   sorry
 
-/-- LEAF: Cai 2002 page 604, display 4.13, the Riemann sum step with no prime in it: for F
-continuous on [a0, a1] × [b0, b1], 0 < b0 < b1, and δ > 0 there is η > 0 such that for every
-finite family of points t_p in [b0, b1) with weights w_p ≥ 0 whose mass on every cell [u, v),
-b0 ≤ u ≤ v ≤ b1, is log (v / u) up to η, the sum of w_p F (a, t_p) over t_p < β' is at most the
-integral of F(a, b)/b over [b0, β'] plus δ, for all a in [a0, a1] and β' in [b0, b1].
-Class MEDIUM: a partition of [b0, b1] of mesh below the modulus of uniform continuity of F, and
-upper Riemann sums for F(a, b)/b. -/
+/-- Uniform continuity of `F` on the compact box, in the `b`-variable alone. -/
+private lemma huxF_uniform (F : ℝ × ℝ → ℝ) (a0 a1 b0 b1 : ℝ)
+    (hF : ContinuousOn F (Set.Icc a0 a1 ×ˢ Set.Icc b0 b1)) :
+    ∀ ε > 0, ∃ ρ > 0, ∀ a ∈ Set.Icc a0 a1, ∀ b ∈ Set.Icc b0 b1,
+      ∀ b' ∈ Set.Icc b0 b1, |b - b'| ≤ ρ → |F (a, b) - F (a, b')| ≤ ε := by
+  intro ε hε
+  have hK : IsCompact (Set.Icc a0 a1 ×ˢ Set.Icc b0 b1) := isCompact_Icc.prod isCompact_Icc
+  have hu : UniformContinuousOn F (Set.Icc a0 a1 ×ˢ Set.Icc b0 b1) :=
+    hK.uniformContinuousOn_of_continuous hF
+  rw [Metric.uniformContinuousOn_iff_le] at hu
+  obtain ⟨ρ, hρ, H⟩ := hu ε hε
+  refine ⟨ρ, hρ, ?_⟩
+  intro a ha b hb b' hb' hbb
+  have h1 : ((a, b) : ℝ × ℝ) ∈ Set.Icc a0 a1 ×ˢ Set.Icc b0 b1 := ⟨ha, hb⟩
+  have h2 : ((a, b') : ℝ × ℝ) ∈ Set.Icc a0 a1 ×ˢ Set.Icc b0 b1 := ⟨ha, hb'⟩
+  have hd : dist ((a, b) : ℝ × ℝ) (a, b') ≤ ρ := by
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero, max_eq_right (abs_nonneg _)]
+    exact hbb
+  have := H (a, b) h1 (a, b') h2 hd
+  rwa [Real.dist_eq] at this
+
+/-- One cell of the Riemann sum: masses within `η` of `log (y/x)` give the upper bound by the
+integral plus `2 ε log (y/x)` plus `η (A + ε)`. -/
+private lemma huxF_cell_step (F : ℝ × ℝ → ℝ) (a x y A ε η : ℝ) (S : Finset ℕ) (t w : ℕ → ℝ)
+    (hx0 : 0 < x) (hxy : x ≤ y) (hFx : |F (a, x)| ≤ A) (hε0 : 0 ≤ ε)
+    (hmod : ∀ b ∈ Set.Icc x y, |F (a, b) - F (a, x)| ≤ ε)
+    (hintf : IntervalIntegrable (fun b : ℝ => F (a, b) / b) MeasureTheory.volume x y)
+    (hw : ∀ p ∈ S, 0 ≤ w p)
+    (hmass : |(∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p) - Real.log (y / x)| ≤ η) :
+    ∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p * F (a, t p) ≤
+      (∫ b in x..y, F (a, b) / b) + 2 * ε * Real.log (y / x) + η * (A + ε) := by
+  have hstep1 : ∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p * F (a, t p) ≤
+      (F (a, x) + ε) * ∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum ?_
+    intro p hp
+    obtain ⟨hpS, hp1, hp2⟩ := Finset.mem_filter.mp hp
+    have hb := (abs_le.mp (hmod (t p) ⟨hp1, le_of_lt hp2⟩)).2
+    calc w p * F (a, t p) ≤ w p * (F (a, x) + ε) := mul_le_mul_of_nonneg_left (by linarith) (hw p hpS)
+      _ = (F (a, x) + ε) * w p := by ring
+  have hcell2 : (F (a, x) + ε) * ∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p ≤
+      (F (a, x) + ε) * Real.log (y / x) + η * (A + ε) := by
+    have hx' : |F (a, x) + ε| ≤ A + ε := by
+      calc |F (a, x) + ε| ≤ |F (a, x)| + |ε| := abs_add_le _ _
+        _ = |F (a, x)| + ε := by rw [abs_of_nonneg hε0]
+        _ ≤ A + ε := by linarith
+    have h0 : (0 : ℝ) ≤ A + ε := by nlinarith [abs_nonneg (F (a, x)), hFx, hε0]
+    calc (F (a, x) + ε) * (∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p)
+        = (F (a, x) + ε) * Real.log (y / x) +
+          (F (a, x) + ε) * ((∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p) -
+            Real.log (y / x)) := by ring
+      _ ≤ (F (a, x) + ε) * Real.log (y / x) +
+          |(F (a, x) + ε) * ((∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p) -
+            Real.log (y / x))| := by
+            linarith [le_abs_self ((F (a, x) + ε) * ((∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p) - Real.log (y / x)))]
+      _ = (F (a, x) + ε) * Real.log (y / x) +
+          |F (a, x) + ε| * |(∑ p ∈ S.filter (fun p => x ≤ t p ∧ t p < y), w p) - Real.log (y / x)| := by
+            rw [abs_mul]
+      _ ≤ (F (a, x) + ε) * Real.log (y / x) + (A + ε) * η := by
+            linarith [mul_le_mul hx' hmass (abs_nonneg _) h0]
+      _ = (F (a, x) + ε) * Real.log (y / x) + η * (A + ε) := by ring
+  have hintc : IntervalIntegrable (fun b : ℝ => (F (a, x) - ε) / b) MeasureTheory.volume x y := by
+    have h1 : ContinuousOn (fun b : ℝ => (F (a, x) - ε) / b) (Set.uIcc x y) := by
+      rw [Set.uIcc_of_le hxy]
+      refine ContinuousOn.div continuousOn_const continuousOn_id ?_
+      intro b hb
+      exact ne_of_gt (lt_of_lt_of_le hx0 hb.1)
+    exact h1.intervalIntegrable
+  have heq : (∫ b in x..y, (F (a, x) - ε) / b) = (F (a, x) - ε) * Real.log (y / x) := by
+    have h1 : (∫ b in x..y, (F (a, x) - ε) / b) = ∫ b in x..y, (F (a, x) - ε) * b⁻¹ := by
+      refine intervalIntegral.integral_congr ?_
+      intro b _
+      rw [div_eq_mul_inv]
+    rw [h1, intervalIntegral.integral_const_mul, integral_inv_of_pos hx0 (lt_of_lt_of_le hx0 hxy)]
+  have hmono : (∫ b in x..y, (F (a, x) - ε) / b) ≤ ∫ b in x..y, F (a, b) / b := by
+    refine intervalIntegral.integral_mono_on (f := fun b : ℝ => (F (a, x) - ε) / b)
+      (g := fun b : ℝ => F (a, b) / b) hxy hintc hintf ?_
+    intro b hb
+    have hb0 : 0 < b := lt_of_lt_of_le hx0 hb.1
+    have hb' := (abs_le.mp (hmod b hb)).1
+    exact div_le_div_of_nonneg_right (by linarith) hb0.le
+  have hint : (F (a, x) + ε) * Real.log (y / x) ≤
+      (∫ b in x..y, F (a, b) / b) + 2 * ε * Real.log (y / x) := by
+    rw [heq] at hmono
+    linarith
+  linarith [hstep1, hcell2, hint]
+
+/-- The index of the cell containing `β'`. -/
+private lemma huxF_index {u : ℕ → ℝ} {m : ℕ} {β' : ℝ} (h0 : u 0 ≤ β') (hm : β' < u m) :
+    ∃ k, k < m ∧ u k ≤ β' ∧ β' < u (k + 1) := by
+  have hne : ∃ j, β' < u j := ⟨m, hm⟩
+  have hk0 : 0 < Nat.find hne := by
+    rcases Nat.eq_zero_or_pos (Nat.find hne) with h | h
+    · exfalso
+      have hspec := Nat.find_spec hne
+      rw [h] at hspec
+      linarith
+    · exact h
+  have hkpos : Nat.find hne - 1 + 1 = Nat.find hne := by omega
+  refine ⟨Nat.find hne - 1, ?_, ?_, ?_⟩
+  · have := Nat.find_min' hne hm
+    omega
+  · exact not_lt.mp (Nat.find_min hne (by omega))
+  · rw [hkpos]
+    exact Nat.find_spec hne
+
 theorem leaf118TwoHF_riemann (F : ℝ × ℝ → ℝ) (a0 a1 b0 b1 : ℝ) (hb0 : 0 < b0) (hb01 : b0 < b1)
     (hF : ContinuousOn F (Set.Icc a0 a1 ×ˢ Set.Icc b0 b1)) (δ : ℝ) (hδ : 0 < δ) :
     ∃ η : ℝ, 0 < η ∧ ∀ (S : Finset ℕ) (t w : ℕ → ℝ),
@@ -45,7 +144,248 @@ theorem leaf118TwoHF_riemann (F : ℝ × ℝ → ℝ) (a0 a1 b0 b1 : ℝ) (hb0 :
       ∀ a ∈ Set.Icc a0 a1, ∀ β' ∈ Set.Icc b0 b1,
         ∑ p ∈ S.filter (fun p => t p < β'), w p * F (a, t p) ≤
           (∫ b in b0..β', F (a, b) / b) + δ := by
-  sorry
+  have hK : IsCompact (Set.Icc a0 a1 ×ˢ Set.Icc b0 b1) := isCompact_Icc.prod isCompact_Icc
+  obtain ⟨A0, hA0⟩ := hK.exists_bound_of_continuousOn hF
+  let A : ℝ := max A0 0
+  have hA0le : 0 ≤ A := le_max_right A0 0
+  have hAle : ∀ a ∈ Set.Icc a0 a1, ∀ b ∈ Set.Icc b0 b1, |F (a, b)| ≤ A := by
+    intro a ha b hb
+    have h1 := hA0 (a, b) ⟨ha, hb⟩
+    rw [Real.norm_eq_abs] at h1
+    exact le_trans h1 (le_max_left A0 0)
+  have hmod := huxF_uniform F a0 a1 b0 b1 hF
+  have hLpos : 0 < Real.log (b1 / b0) := by
+    apply Real.log_pos
+    rw [lt_div_iff₀ hb0]; linarith
+  let ε : ℝ := min 1 (δ / (8 * (Real.log (b1 / b0) + 1)))
+  have hεpos : 0 < ε := lt_min one_pos (by positivity)
+  have hεle1 : ε ≤ 1 := min_le_left 1 _
+  have hεle : ε ≤ δ / (8 * (Real.log (b1 / b0) + 1)) := min_le_right 1 _
+  have hεδ : 2 * ε * Real.log (b1 / b0) ≤ δ / 2 := by
+    have hL1 : 0 < Real.log (b1 / b0) + 1 := by linarith
+    have hmul : ε * (Real.log (b1 / b0) + 1) ≤ δ / 8 := by
+      calc ε * (Real.log (b1 / b0) + 1)
+          ≤ (δ / (8 * (Real.log (b1 / b0) + 1))) * (Real.log (b1 / b0) + 1) :=
+            mul_le_mul_of_nonneg_right hεle hL1.le
+        _ = δ / 8 := by field_simp
+    nlinarith [hmul, hLpos, hεpos, hδ]
+  obtain ⟨ρ, hρpos, hρ⟩ := hmod ε hεpos
+  obtain ⟨n0, hn0⟩ := exists_nat_gt ((b1 - b0) / ρ)
+  let m : ℕ := max n0 1
+  have hmpos : 0 < m := lt_of_lt_of_le Nat.zero_lt_one (le_max_right n0 1)
+  have hmge : n0 ≤ m := le_max_left n0 1
+  have hmesh : (b1 - b0) / (m : ℝ) ≤ ρ := by
+    have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hmpos
+    have h1 : (b1 - b0) / ρ < (n0 : ℝ) := hn0
+    rw [div_lt_iff₀ hρpos] at h1
+    have h2 : (n0 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hmge
+    rw [div_le_iff₀ hm0]
+    nlinarith
+  let u : ℕ → ℝ := fun j => b0 + (b1 - b0) * (j : ℝ) / (m : ℝ)
+  have hu0 : u 0 = b0 := by simp [u]
+  have hum : u m = b1 := by
+    have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hmpos)
+    simp only [u]
+    field_simp
+    ring
+  have hstepu : ∀ j : ℕ, u (j + 1) - u j = (b1 - b0) / (m : ℝ) := by
+    intro j
+    have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hmpos)
+    simp only [u]
+    push_cast
+    field_simp
+    ring
+  have hmonou : ∀ j j' : ℕ, j < j' → u j < u j' := by
+    intro j j' hjj
+    have hm0 : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hmpos
+    have hj : (j : ℝ) < (j' : ℝ) := by exact_mod_cast hjj
+    have h1 : (b1 - b0) * (j : ℝ) < (b1 - b0) * (j' : ℝ) := mul_lt_mul_of_pos_left hj (by linarith)
+    simp only [u]
+    have h2 := div_lt_div_of_pos_right h1 hm0
+    linarith
+  have hub : ∀ j ≤ m, b0 ≤ u j ∧ u j ≤ b1 := by
+    intro j hj
+    constructor
+    · have h0 : 0 ≤ (b1 - b0) * (j : ℝ) / (m : ℝ) := by positivity
+      simp only [u]; linarith
+    · rcases lt_or_eq_of_le hj with h | h
+      · have hh := hmonou j m h
+        rw [hum] at hh; exact le_of_lt hh
+      · rw [h, hum]
+  let η : ℝ := δ / (4 * (((m : ℝ) + 1) * (A + 1) + 1))
+  have hηpos : 0 < η := by
+    apply div_pos hδ
+    positivity
+  have hηb : η * ((m : ℝ) + 1) * (A + ε) ≤ δ / 2 := by
+    have hPK : (0 : ℝ) < 4 * (((m : ℝ) + 1) * (A + 1) + 1) := by positivity
+    have hstep1 : η * ((m : ℝ) + 1) * (A + ε) ≤ η * ((m : ℝ) + 1) * (A + 1) := by
+      have h0 : 0 ≤ η * ((m : ℝ) + 1) := by positivity
+      have h1 : 0 ≤ 1 - ε := by linarith
+      nlinarith [mul_nonneg h0 h1, hA0le]
+    have hstep2 : η * ((m : ℝ) + 1) * (A + 1) ≤ δ / 2 := by
+      have hexp : η * ((m : ℝ) + 1) * (A + 1) =
+          δ * (((m : ℝ) + 1) * (A + 1)) / (4 * (((m : ℝ) + 1) * (A + 1) + 1)) := by
+        simp only [η]; field_simp
+      rw [hexp, div_le_iff₀ hPK]
+      nlinarith
+    linarith
+  refine ⟨η, hηpos, ?_⟩
+  intro S t w hpts hw hmass a ha β' hβ'
+  have hintI : ∀ x y : ℝ, b0 ≤ x → y ≤ b1 → x ≤ y →
+      IntervalIntegrable (fun b : ℝ => F (a, b) / b) MeasureTheory.volume x y := by
+    intro x y hx hy hxy
+    have hcont : ContinuousOn (fun b : ℝ => F (a, b) / b) (Set.uIcc x y) := by
+      rw [Set.uIcc_of_le hxy]
+      have h1 : ContinuousOn (fun b : ℝ => F (a, b)) (Set.Icc x y) :=
+        hF.comp (by fun_prop : ContinuousOn (fun b : ℝ => ((a, b) : ℝ × ℝ)) (Set.Icc x y))
+          (fun b hb => ⟨ha, ⟨le_trans hx hb.1, le_trans hb.2 hy⟩⟩)
+      exact h1.div continuousOn_id (fun b hb => ne_of_gt (lt_of_lt_of_le hb0 (le_trans hx hb.1)))
+    exact hcont.intervalIntegrable
+  have hmodcell : ∀ x y : ℝ, b0 ≤ x → y ≤ b1 → y - x ≤ ρ → x ≤ y →
+      ∀ b ∈ Set.Icc x y, |F (a, b) - F (a, x)| ≤ ε := by
+    intro x y hx hy hρ' hxy b hb
+    have hd : |b - x| ≤ ρ := by
+      rw [abs_of_nonneg (by linarith [hb.1])]; linarith [hb.2]
+    exact hρ a ha b ⟨le_trans hx hb.1, le_trans hb.2 hy⟩ x ⟨hx, le_trans hxy hy⟩ hd
+  have key : ∀ n : ℕ, n ≤ m →
+      ∑ p ∈ S.filter (fun p => t p < u n), w p * F (a, t p) ≤
+        (∫ b in b0..u n, F (a, b) / b) + 2 * ε * Real.log (u n / b0) +
+          η * (n : ℝ) * (A + ε) := by
+    intro n
+    induction n with
+    | zero =>
+      intro _
+      have hempty : S.filter (fun p => t p < u 0) = ∅ := by
+        apply Finset.filter_false_of_mem
+        intro p hp
+        rw [hu0]
+        exact not_lt.mpr (hpts p hp).1
+      rw [hempty, hu0]
+      have h1 : b0 / b0 = 1 := div_self (ne_of_gt hb0)
+      rw [h1, Real.log_one]
+      simp
+    | succ n ih =>
+      intro hn1
+      have hnm : n < m := by omega
+      have hn : n ≤ m := by omega
+      have ih' := ih hn
+      have hone : (S.filter (fun p => t p < u (n + 1))).filter (fun p => t p < u n) =
+          S.filter (fun p => t p < u n) := by
+        rw [Finset.filter_filter]
+        refine Finset.filter_congr ?_
+        intro p hp
+        exact ⟨fun h => h.2,
+          fun h => ⟨lt_of_lt_of_le h (le_of_lt (hmonou n (n + 1) (by omega))), h⟩⟩
+      have htwo : (S.filter (fun p => t p < u (n + 1))).filter (fun p => ¬ t p < u n) =
+          S.filter (fun p => u n ≤ t p ∧ t p < u (n + 1)) := by
+        rw [Finset.filter_filter]
+        refine Finset.filter_congr ?_
+        intro p hp
+        exact ⟨fun h => ⟨not_lt.mp h.2, h.1⟩, fun h => ⟨h.2, not_lt.mpr h.1⟩⟩
+      have hsplit := Finset.sum_filter_add_sum_filter_not
+        (s := S.filter (fun p => t p < u (n + 1))) (p := fun p => t p < u n)
+        (f := fun p => w p * F (a, t p))
+      rw [← hsplit, hone, htwo]
+      have hcell : ∑ p ∈ S.filter (fun p => u n ≤ t p ∧ t p < u (n + 1)), w p * F (a, t p) ≤
+          (∫ b in u n..u (n + 1), F (a, b) / b) + 2 * ε * Real.log (u (n + 1) / u n) +
+            η * (A + ε) := by
+        refine huxF_cell_step F a (u n) (u (n + 1)) A ε η S t w ?_ ?_ ?_ hεpos.le ?_ ?_ hw ?_
+        · exact lt_of_lt_of_le hb0 (hub n hn).1
+        · exact le_of_lt (hmonou n (n + 1) (by omega))
+        · exact hAle a ha (u n) (hub n hn)
+        · exact hmodcell (u n) (u (n + 1)) (hub n hn).1 (hub (n + 1) (by omega)).2
+            (by rw [hstepu n]; exact hmesh) (le_of_lt (hmonou n (n + 1) (by omega)))
+        · exact hintI (u n) (u (n + 1)) (hub n hn).1 (hub (n + 1) (by omega)).2
+            (le_of_lt (hmonou n (n + 1) (by omega)))
+        · exact hmass (u n) (u (n + 1)) (hub n hn).1
+            (le_of_lt (hmonou n (n + 1) (by omega))) (hub (n + 1) (by omega)).2
+      have hIntAdd : (∫ b in b0..u n, F (a, b) / b) + (∫ b in u n..u (n + 1), F (a, b) / b) =
+          ∫ b in b0..u (n + 1), F (a, b) / b :=
+        intervalIntegral.integral_add_adjacent_intervals
+          (hintI b0 (u n) (le_refl b0) (hub n hn).2 (hub n hn).1)
+          (hintI (u n) (u (n + 1)) (hub n hn).1 (hub (n + 1) (by omega)).2
+            (le_of_lt (hmonou n (n + 1) (by omega))))
+      have hLogAdd : 2 * ε * Real.log (u (n + 1) / b0) =
+          2 * ε * Real.log (u n / b0) + 2 * ε * Real.log (u (n + 1) / u n) := by
+        have h1 : u n ≠ 0 := ne_of_gt (lt_of_lt_of_le hb0 (hub n hn).1)
+        have h2 : u (n + 1) ≠ 0 := ne_of_gt (lt_of_lt_of_le hb0 (hub (n + 1) (by omega)).1)
+        have h3 : b0 ≠ 0 := ne_of_gt hb0
+        have e1 : u (n + 1) / b0 = (u (n + 1) / u n) * (u n / b0) := by
+          field_simp
+        rw [e1, Real.log_mul (by positivity) (by positivity)]
+        ring
+      have hEtaAdd : η * ((n : ℝ) + 1) * (A + ε) = η * (n : ℝ) * (A + ε) + η * (A + ε) := by
+        ring
+      have hncast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+      rw [hncast, hEtaAdd]
+      linarith [ih', hcell, hIntAdd, hLogAdd]
+  have key2 : ∑ p ∈ S.filter (fun p => t p < β'), w p * F (a, t p) ≤
+      (∫ b in b0..β', F (a, b) / b) + 2 * ε * Real.log (β' / b0) +
+        η * ((m : ℝ) + 1) * (A + ε) := by
+    rcases lt_or_eq_of_le hβ'.2 with hlt | heq
+    · obtain ⟨k, hkm, hk1, hk2⟩ :=
+        huxF_index (u := u) (m := m) (β' := β') (by rw [hu0]; exact hβ'.1) (by rw [hum]; exact hlt)
+      have hkeyk := key k (le_of_lt hkm)
+      have hs := Finset.sum_filter_add_sum_filter_not (s := S.filter (fun p => t p < β'))
+        (p := fun p => t p < u k) (f := fun p => w p * F (a, t p))
+      have hone : (S.filter (fun p => t p < β')).filter (fun p => t p < u k) =
+          S.filter (fun p => t p < u k) := by
+        rw [Finset.filter_filter]
+        refine Finset.filter_congr ?_
+        intro p hp
+        exact ⟨fun h => h.2, fun h => ⟨lt_of_lt_of_le h hk1, h⟩⟩
+      have htwo : (S.filter (fun p => t p < β')).filter (fun p => ¬ t p < u k) =
+          S.filter (fun p => u k ≤ t p ∧ t p < β') := by
+        rw [Finset.filter_filter]
+        refine Finset.filter_congr ?_
+        intro p hp
+        exact ⟨fun h => ⟨not_lt.mp h.2, h.1⟩, fun h => ⟨h.2, not_lt.mpr h.1⟩⟩
+      rw [← hs, hone, htwo]
+      have hcell : ∑ p ∈ S.filter (fun p => u k ≤ t p ∧ t p < β'), w p * F (a, t p) ≤
+          (∫ b in u k..β', F (a, b) / b) + 2 * ε * Real.log (β' / u k) + η * (A + ε) := by
+        refine huxF_cell_step F a (u k) β' A ε η S t w ?_ ?_ ?_ hεpos.le ?_ ?_ hw ?_
+        · exact lt_of_lt_of_le hb0 (hub k (le_of_lt hkm)).1
+        · exact hk1
+        · exact hAle a ha (u k) (hub k (le_of_lt hkm))
+        · exact hmodcell (u k) β' (hub k (le_of_lt hkm)).1 hβ'.2
+            (by linarith [hk2, hstepu k, hmesh]) hk1
+        · exact hintI (u k) β' (hub k (le_of_lt hkm)).1 hβ'.2 hk1
+        · exact hmass (u k) β' (hub k (le_of_lt hkm)).1 hk1 hβ'.2
+      have hIntAdd : (∫ b in b0..u k, F (a, b) / b) + (∫ b in u k..β', F (a, b) / b) =
+          ∫ b in b0..β', F (a, b) / b :=
+        intervalIntegral.integral_add_adjacent_intervals
+          (hintI b0 (u k) (le_refl b0) (hub k (le_of_lt hkm)).2 (hub k (le_of_lt hkm)).1)
+          (hintI (u k) β' (hub k (le_of_lt hkm)).1 hβ'.2 hk1)
+      have hLogAdd : 2 * ε * Real.log (β' / b0) =
+          2 * ε * Real.log (u k / b0) + 2 * ε * Real.log (β' / u k) := by
+        have h1 : u k ≠ 0 := ne_of_gt (lt_of_lt_of_le hb0 (hub k (le_of_lt hkm)).1)
+        have h2 : β' ≠ 0 := ne_of_gt (lt_of_lt_of_le hb0 hβ'.1)
+        have h3 : b0 ≠ 0 := ne_of_gt hb0
+        have e1 : β' / b0 = (β' / u k) * (u k / b0) := by
+          field_simp
+        rw [e1, Real.log_mul (div_ne_zero h2 h1) (div_ne_zero h1 h3)]
+        ring
+      have heta : η * (k : ℝ) * (A + ε) + η * (A + ε) ≤ η * ((m : ℝ) + 1) * (A + ε) := by
+        have h0 : 0 ≤ η * (A + ε) := by positivity
+        have h1 : ((k : ℝ) + 1) * (η * (A + ε)) ≤ ((m : ℝ) + 1) * (η * (A + ε)) := by
+          apply mul_le_mul_of_nonneg_right _ h0
+          have : (k : ℝ) ≤ (m : ℝ) := by exact_mod_cast le_of_lt hkm
+          linarith
+        nlinarith [h1]
+      linarith [hkeyk, hcell, hIntAdd, hLogAdd, heta]
+    · rw [heq, ← hum]
+      have hk := key m le_rfl
+      have h0 : 0 ≤ η * (A + ε) := by positivity
+      have heta : η * (m : ℝ) * (A + ε) ≤ η * ((m : ℝ) + 1) * (A + ε) := by nlinarith [h0]
+      linarith [hk, heta]
+  have hlogβ : 2 * ε * Real.log (β' / b0) ≤ δ / 2 := by
+    have h1 : Real.log (β' / b0) ≤ Real.log (b1 / b0) := by
+      apply Real.log_le_log (by apply div_pos _ hb0; linarith [hβ'.1])
+      exact (div_le_div_iff_of_pos_right hb0).mpr hβ'.2
+    have h2 : 0 ≤ 2 * ε := by linarith [hεpos]
+    nlinarith [hεδ, h1, h2]
+  linarith [key2, hlogβ, hηb]
+
 
 /-- N^u ≤ p iff u ≤ log p / log N, for N ≥ 2 and p > 0. PROVED. -/
 theorem huxF_rpow_le_iff (N p : ℕ) (hN : 2 ≤ N) (hp : 0 < p) (u : ℝ) :
