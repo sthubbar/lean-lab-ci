@@ -169,7 +169,23 @@ theorem first_rough_block (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, h1⟩ := BlockSplit628.block_rough_lower_half A hA
+  obtain ⟨B2, hB2, h2⟩ := BlockSplit628.block_rough_upper_half_with_edge A hA
+  refine ⟨max B1 B2, lt_max_of_lt_left hB1, ?_⟩
+  intro B hB ε hε hε'
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε hε'
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε hε'
+  refine ⟨C1 + C2, max X1 X2, by positivity, hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose z hz2 hz
+  have e1 := k1 X H ((le_max_left _ _).trans hX) hlo hhi α q a hcop hqP hqQ hclose z hz2 hz
+  have e2 := k2 X H ((le_max_right _ _).trans hX) hlo hhi α q a hcop hqP hqQ hclose z hz2 hz
+  let Y := windowY X ε
+  let c (m : ℕ) := roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  have hint1 := short_sum_sq_intervalIntegrable (squareWindow Y) c H (Y / 4) (Y / 2)
+  have hint2 := short_sum_sq_intervalIntegrable (squareWindow Y) c H (Y / 2) Y
+  refine le_of_eq_of_le (intervalIntegral.integral_add_adjacent_intervals hint1 hint2).symm ?_
+  rw [add_mul, add_div]
+  exact add_le_add e1 e2
 
 /-- The exact statement of Prep1121KLRough.first_sum_block, from first_small_block,
 first_rough_block and roughWeight_eq_one_of_le_two. No sorry of its own. -/
