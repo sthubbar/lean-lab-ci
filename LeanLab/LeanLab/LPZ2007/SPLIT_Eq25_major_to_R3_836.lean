@@ -1992,14 +1992,12 @@ theorem eq25_summable_regroup836 {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
     exact h ⟨t, ht.symm⟩
   exact hq (eq25_term_outside_lcm836 χ ψ n q hnL)
 
-/-- LEAF. Class MEDIUM. Pintz 2018 pages 33 to 36, displays 10.4,
-10.6 and 10.19 to 10.24. For one bounded-height pair the gap above
-its conductor lcm lets the short cell integrals extend to a full
-period and the modulus sum extend to the complete series. -/
-theorem eq25_complete_zero_mode_pair836 {ε κ T : ℝ} (hε : 0 < ε) (hεh : ε ≤ 1 / 2)
-    (hκ : 0 < κ) (hT : 1 ≤ T) :
-    ∃ (σ D : ℝ) (X0 : ℕ), 0 < σ ∧ 0 ≤ D ∧
-      ∀ X : ℕ, X0 ≤ X → ∀ P : ℝ,
+/-- Pintz 2018 pages 33 to 36, displays 10.19 to 10.24.
+The error in completing a zero-mode pair is quadratic in the height bound.
+The constants are uniform in the height and the scale. -/
+theorem eq25_complete_zero_mode_pair_uniform839 (ε : ℝ) {κ : ℝ} (hκ : 0 < κ) :
+    ∃ C B : ℝ, 0 < C ∧ 0 < B ∧
+      ∀ (T : ℝ) (X : ℕ), 4 ≤ X → ∀ P : ℝ,
         ((X : ℝ) + 1) ^ (0.4 : ℝ) ≤ P → P ≤ (X : ℝ) ^ (0.41 : ℝ) →
         ∀ {r s : ℕ} (χ : DirichletCharacter ℂ r) (ψ : DirichletCharacter ℂ s),
           0 < r → 0 < s → χ.IsPrimitive → ψ.IsPrimitive →
@@ -2011,11 +2009,11 @@ theorem eq25_complete_zero_mode_pair836 {ε κ T : ℝ} (hε : 0 < ε) (hεh : �
               let v := eq25ZeroMode836 X ε ω
               ‖eq25ShortPair836 χ ψ X P n u v -
                 eq25CutSeries χ ψ P n * (∫ α in (0 : ℝ)..1, u α * v α * e (-(n * α)))‖ ≤
-                  D * (X : ℝ) ^ (1 - σ) := by
+                  (2 * (T + 5) ^ 2 * C + 2 * B) * (X : ℝ) ^ (1 - κ / 2) := by
   obtain ⟨C, hC, hweight⟩ := eq25_weighted_cofactor_sum836 (κ / 2) (by positivity)
   obtain ⟨B, hB, htail⟩ := eq25_large_cofactor_tail836 κ hκ
-  refine ⟨κ / 2, 2 * (T + 5) ^ 2 * C + 2 * B, 4, by positivity, by positivity, ?_⟩
-  intro X hX P hPlo hPhi r s χ ψ hr hs hχ hψ hLP hgap ρ ω _ hρ hTρ _ hω hTω n _ hnlo hnhi u v
+  refine ⟨C, B, hC, hB, ?_⟩
+  intro T X hX P hPlo hPhi r s χ ψ hr hs hχ hψ hLP hgap ρ ω _ hρ hTρ _ hω hTω n _ hnlo hnhi u v
   have hXR : (4 : ℝ) ≤ X := by exact_mod_cast hX
   have hX1 : (1 : ℝ) ≤ X := by linarith
   have hX0 : (0 : ℝ) < X := by linarith
@@ -2165,6 +2163,29 @@ theorem eq25_complete_zero_mode_pair836 {ε κ T : ℝ} (hε : 0 < ε) (hεh : �
         _ = (2 * (T + 5) ^ 2 * C) * ((X : ℝ) ^ (1 - κ) * (X : ℝ) ^ (κ / 2)) +
             (2 * B) * ((X : ℝ) * (X : ℝ) ^ (-κ / 2)) := by ring
         _ = _ := by rw [h₁, h₂]; ring
+
+/-- LEAF. Class MEDIUM. Pintz 2018 pages 33 to 36, displays 10.4,
+10.6 and 10.19 to 10.24. For one bounded-height pair the gap above
+its conductor lcm lets the short cell integrals extend to a full
+period and the modulus sum extend to the complete series. -/
+theorem eq25_complete_zero_mode_pair836 {ε κ T : ℝ} (hε : 0 < ε) (hεh : ε ≤ 1 / 2)
+    (hκ : 0 < κ) (hT : 1 ≤ T) :
+    ∃ (σ D : ℝ) (X0 : ℕ), 0 < σ ∧ 0 ≤ D ∧
+      ∀ X : ℕ, X0 ≤ X → ∀ P : ℝ,
+        ((X : ℝ) + 1) ^ (0.4 : ℝ) ≤ P → P ≤ (X : ℝ) ^ (0.41 : ℝ) →
+        ∀ {r s : ℕ} (χ : DirichletCharacter ℂ r) (ψ : DirichletCharacter ℂ s),
+          0 < r → 0 < s → χ.IsPrimitive → ψ.IsPrimitive →
+          (Nat.lcm r s : ℝ) ≤ P → (Nat.lcm r s : ℝ) ≤ P * (X : ℝ) ^ (-κ) →
+          ∀ (ρ ω : ℂ), 1 / 2 ≤ ρ.re → ρ.re ≤ 1 → |ρ.im| ≤ T →
+            1 / 2 ≤ ω.re → ω.re ≤ 1 → |ω.im| ≤ T →
+            ∀ n : ℕ, Even n → (X : ℝ) / 2 ≤ n → (n : ℝ) ≤ X →
+              let u := eq25ZeroMode836 X ε ρ
+              let v := eq25ZeroMode836 X ε ω
+              ‖eq25ShortPair836 χ ψ X P n u v -
+                eq25CutSeries χ ψ P n * (∫ α in (0 : ℝ)..1, u α * v α * e (-(n * α)))‖ ≤
+                  D * (X : ℝ) ^ (1 - σ) := by
+  obtain ⟨C, B, hC, hB, h⟩ := eq25_complete_zero_mode_pair_uniform839 ε hκ
+  exact ⟨κ / 2, 2 * (T + 5) ^ 2 * C + 2 * B, 4, by positivity, by positivity, h T⟩
 
 /-- LEAF. Class EASY. Pintz 2018 pages 27 and 28, displays 8.25 to 8.28.
 On the original arc cells, energies of a residual and a sum control

@@ -30,9 +30,6 @@ theorem fd_nonneg (d : ℕ) : 0 ≤ fd d := by
 
 theorem oddSqf_one : OddSqf 1 := ⟨odd_one, squarefree_one⟩
 
-theorem card_tuples (k M : ℕ) : #(tuples k M) = M ^ k := by
-  simp [tuples, Fintype.card_piFinset]
-
 /-- `2` is a unit mod odd `d`. -/
 theorem isUnit_two {d : ℕ} (hd : Odd d) : IsUnit (2 : ZMod d) := by
   have hc : Nat.Coprime 2 d := (Nat.coprime_two_left).mpr hd
