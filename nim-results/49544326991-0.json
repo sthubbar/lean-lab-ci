@@ -1,0 +1,192 @@
+{
+ "run_id": "49544326991",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "3015c297b0781b9096107e257aa942dac664dcfe",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_sgi_low_blocks.lean",
+   "declaration": "sgi_low_blocks_k_lt_15625",
+   "tactic": "nim requesty gemma-4-31b-it",
+   "provider": "requesty",
+   "line": 29,
+   "old": "  sorry",
+   "new": "  intro k h\n  exact sgi_low_blocks k (by linarith)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Linnik",
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_split_small_shift_bound.lean",
+   "declaration": "split_small_shift_oscillating_phase",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 93,
+   "old": "  sorry",
+   "new": "  classical\n  intro \u03b8 h\u03b8 h\u03b84 k hk \u03b4 h\u03b4\n  obtain \u27e8N\u2081, h\u2081\u27e9 := split_small_shift_bound \u03b8 h\u03b8 h\u03b84 k hk (\u03b4 / 4) (by positivity)\n  obtain \u27e8N\u2082, h\u2082\u27e9 := split_small_shift_constant_phase \u03b8 h\u03b8 h\u03b84 k hk (\u03b4 / 2) (by positivity)\n  refine \u27e8max N\u2081 N\u2082, ?_\u27e9\n  intro N hN\n  have hN\u2081 : N\u2081 \u2264 N := le_trans (le_max_left N\u2081 N\u2082) hN\n  have hN\u2082 : N\u2082 \u2264 N := le_trans (le_max_right N\u2081 N\u2082) hN\n  let T : Finset (LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N)) :=\n    Finset.univ.filter (fun x =>\n      LeanLab.Linnik.Decomp1532a.dif x \u2260 0 \u2227\n        |(LeanLab.Linnik.Decomp1532a.dif x : \u211d)| \u2264 (N : \u211d) ^ \u03b8)\n  let p : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) \u2192 Prop := fun x =>\n    |(LeanLab.Linnik.Decomp1532a.dif x : \u211d)| \u2264 (N : \u211d) ^ (\u03b8 / 2)\n  let g : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) \u2192 \u211d := fun x =>\n    \u222b \u03b1 in majorArcs N ((N : \u211d) ^ \u03b8),\n      \u2016Sg N \u03b1\u2016 ^ 2 *\n        (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : \u211d) * \u03b1)).re\n  let w : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) \u2192 \u211d := fun x =>\n    LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *\n      (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re\n  let M : \u211d := 2 * N * (Nat.log 2 N : \u211d) ^ (2 * k) / Real.log N ^ 2\n  have Hfull : |T.sum g - T.sum w| \u2264 M * (\u03b4 / 12) := by\n    calc\n      |T.sum g - T.sum w|\n          \u2264 (2 * N * (Nat.log 2 N : \u211d) ^ (2 * k) / Real.log N ^ 2) * ((\u03b4 / 4) / 3) := by\n            simpa only [T, g, w] using h\u2081 N hN\u2081\n      _ = M * (\u03b4 / 12) := by\n            dsimp [M]\n            ring\n  have Econst : T.filter p =\n      Finset.univ.filter (fun x =>\n        LeanLab.Linnik.Decomp1532a.dif x \u2260 0 \u2227\n          p x \u2227\n          |(LeanLab.Linnik.Decomp1532a.dif x : \u211d)| \u2264 (N : \u211d) ^ \u03b8) := by\n    simp only [T, Finset.filter_filter]\n    exact Finset.filter_congr (fun x _ => by tauto)\n  have Hconst : |(T.filter p).sum g - (T.filter p).sum w| \u2264 M * (\u03b4 / 12) := by\n    calc\n      |(T.filter p).sum g - (T.filter p).sum w|\n          \u2264 (2 * N * (Nat.log 2 N : \u211d) ^ (2 * k) / Real.log N ^ 2) * ((\u03b4 / 2) / 6) := by\n            rw [Econst]\n            simpa only [p, g, w] using h\u2082 N hN\u2082\n      _ = M * (\u03b4 / 12) := by\n            dsimp [M]\n            ring\n  have Eosc : T.filter (fun x => \u00ac p x) =\n      Finset.univ.filter (fun x =>\n        LeanLab.Linnik.Decomp1532a.dif x \u2260 0 \u2227\n          \u00ac p x \u2227\n          |(LeanLab.Linnik.Decomp1532a.dif x : \u211d)| \u2264 (N : \u211d) ^ \u03b8) := by\n    simp only [T, Finset.filter_filter]\n    exact Finset.filter_congr (fun x _ => by tauto)\n  have hsplit : \u2200 F : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) \u2192 \u211d,\n      T.sum F = (T.filter p).sum F + (T.filter (fun x => \u00ac p x)).sum F :=\n    fun F => (Finset.sum_filter_add_sum_filter_not T p F).symm\n  have key : |(T.filter (fun x => \u00ac p x)).sum g -\n      (T.filter (fun x => \u00ac p x)).sum w| \u2264 M * (\u03b4 / 6) := by\n    have step : (T.filter (fun x => \u00ac p x)).sum g -\n        (T.filter (fun x => \u00ac p x)).sum w =\n        (T.sum g - T.sum w) + (-((T.filter p).sum g - (T.filter p).sum w)) := by\n      rw [hsplit g, hsplit w]\n      ring\n    rw [step]\n    have t1 := abs_add_le (T.sum g - T.sum w)\n      (-((T.filter p).sum g - (T.filter p).sum w))\n    rw [abs_neg] at t1\n    linarith [t1, Hfull, Hconst]\n  rw [\u2190 Eosc]\n  simpa only [g, w, M] using key",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp455a.lean",
+   "result": "0 sites closed",
+   "seconds": 952
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/DecompJ932.lean",
+   "result": "0 sites closed",
+   "seconds": 180
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Resplit398c.lean",
+   "result": "0 sites closed",
+   "seconds": 841
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zero_count_short_height.lean",
+   "result": "0 sites closed",
+   "seconds": 482
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_sgi_low_blocks.lean",
+   "result": "1 sites closed",
+   "seconds": 1237
+  },
+  {
+   "file": "LeanLab/LeanLab/PerelliPintz1992/DecompJ288.lean",
+   "result": "0 sites closed",
+   "seconds": 148
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_sampling_raw.lean",
+   "result": "0 sites closed",
+   "seconds": 639
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/FiniteMertens224.lean",
+   "result": "0 sites closed",
+   "seconds": 352
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_split_small_shift_bound.lean",
+   "result": "1 sites closed",
+   "seconds": 721
+  },
+  {
+   "file": "LeanLab/LeanLab/GRHComputations/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 139
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 8,
+  "http_other": 7,
+  "empty": 1,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 5702
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 8,
+   "http429": 8,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 7,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 17418
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
