@@ -13,13 +13,15 @@ open ArithmeticFunction
 for x at least 100000, psi x minus x is at most 0.64673 x over log x squared. -/
 theorem psi_upper_logarithmic_error_F9437 (x : ℝ) (hx : 100000 ≤ x) :
     Chebyshev.psi x - x ≤ 0.64673 * x / Real.log x ^ 2 := by
-  sorry
+  have h := (abs_le).mp (psi_logarithmic_error x hx)
+  exact h.2
 
 /-- LEAF. The lower one-sided form of the logarithmic Chebyshev psi error:
 for x at least 100000, x minus psi x is at most 0.64673 x over log x squared. -/
 theorem psi_lower_logarithmic_error_F9437 (x : ℝ) (hx : 100000 ≤ x) :
     x - Chebyshev.psi x ≤ 0.64673 * x / Real.log x ^ 2 := by
-  sorry
+  have h := (abs_le).mp (psi_logarithmic_error x hx)
+  linarith [h.1]
 
 /-- LEAF. The absolute Chebyshev psi error is the maximum of its upper and
 lower signed errors. -/
