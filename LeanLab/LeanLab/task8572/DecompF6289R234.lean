@@ -11,11 +11,24 @@ version of that file whole, so no existing statement moves and no existing file 
 sorry, and the branch's new material lands here instead.
 
 The decomposition is kept as it was cut, with three corrections, all of them leaves the
-branch cut false. Six LEAF theorems carry the branch's open bodies: the two Dusart explicit
-bounds for `pi`, the eight step integration by parts series for `liPV` with its remainder, and
-the first two core inequalities. Both elastic comparisons are PROVED below on the cut where
-they are true, and the second and third range blocks are restated as `*_of_leaves` and PROVED
-from the leaves, so that leaf set is shown to be sufficient for the step it was cut for.
+branch cut false. Two LEAF theorems carry the branch's open bodies: the two Dusart explicit
+bounds for `pi`. Both elastic comparisons, the eight step series, its remainder bound and
+the two core inequalities r2 and r3 are PROVED below, and the second and third range blocks
+are restated as `*_of_leaves` and PROVED from the leaves, so that leaf set is shown to be
+sufficient for the step it was cut for.
+
+The two Dusart leaves are WALLED: no in-tree statement has their strength. The in-tree
+explicit lower bound is Rosser-Schoenfeld 1962 (3.3), `pi n > n / (log n - 1 / 2)`
+(`LeanLab.Common.U1391.RS33Body`), which is WEAKER than either Dusart bound: since
+`log n - 1 < log n - 1 / 2`, `n / (log n - 1 / 2) < n / (log n - 1)`, so (3.3) does not
+imply `dusart1999_pi_lower` (an attempt to reduce it through `rs33_of_rs1975` was made and
+reverted for exactly this direction error). The in-tree Riesel-Vaughan Lemma 6 (i),
+`lemma6i_of_rs_dusart`, gives `pi x > x/log x + 0.9911 x/log^2 x` for `log x >= 17`, whose
+`1/log^2` coefficient 0.9911 is below the 1 of `x / (log x - 1)`; the theta bound
+`RS1975Cor2Thm7` gives coefficient at most 1 - 1/40 = 0.975; and `DusartThm52k2`, the
+two-sided `|theta t - t| <= 0.01 t / log^2 t` for `t >= 7.7 * 10^9`, is an error term of
+order `t/log^2 t` whose partial summation cannot give `x/(log x - 1)` on
+`[3594641, 7.7 * 10^9)`. Both leaves therefore stay cited from the papers.
 
 The three refutations. `li_core_r4` is false (below); and both elastic comparisons
 `g1_mono` and `g2_mono` were cut with the hypothesis `2 <= x`, which is false, because the
@@ -236,10 +249,495 @@ theorem liPV_series8 (x : ℝ) (hx : (1000 : ℝ) ≤ x) :
   simp only [pow_one] at s1
   linarith [s1, s2, s3, s4, s5, s6, s7, s8]
 
-/-- LEAF: the eight step remainder is at most 500 up to `10^10`. -/
+/-- `exp u` is at most its Taylor polynomial of degree `n - 1` plus twice the next term,
+when `u / (n + 1) ≤ 1/2` (Mathlib `Complex.exp_bound'`). -/
+private lemma exp_upper_w {u : ℝ} (hu : 0 ≤ u) {n : ℕ} (hn : u / (n.succ : ℝ) ≤ 1 / 2) :
+    exp u ≤ (∑ m ∈ Finset.range n, u ^ m / m.factorial) + u ^ n / n.factorial * 2 := by
+  have h := Complex.exp_bound' (x := (u : ℂ)) (n := n)
+    (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hu]; exact hn)
+  have e : Complex.exp (u : ℂ) - ∑ m ∈ Finset.range n, (u : ℂ) ^ m / (m.factorial : ℂ)
+      = ((exp u - ∑ m ∈ Finset.range n, u ^ m / m.factorial : ℝ) : ℂ) := by
+    push_cast; rfl
+  rw [e, Complex.norm_real, Real.norm_eq_abs, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hu] at h
+  have := (abs_le.mp h).2
+  linarith
+
+private lemma exp_le_of_sum_le {c x : ℝ} (hc : 0 ≤ c) {n : ℕ} (hn : c / (n.succ : ℝ) ≤ 1 / 2)
+    (h : (∑ m ∈ Finset.range n, c ^ m / m.factorial) + c ^ n / n.factorial * 2 ≤ x) :
+    exp c ≤ x := (exp_upper_w hc hn).trans h
+
+private lemma le_exp_of_le_sum {c x : ℝ} (hc : 0 ≤ c) (n : ℕ)
+    (h : x ≤ ∑ m ∈ Finset.range n, c ^ m / m.factorial) : x ≤ exp c :=
+  h.trans (Real.sum_le_exp_of_nonneg hc n)
+
+/-- `log 10 ≥ 2.30258`, from the exp Taylor bound at `n = 22`. -/
+private lemma log_ten_lower : (2.30258 : ℝ) ≤ log 10 := by
+  rw [Real.le_log_iff_exp_le (by norm_num)]
+  refine exp_le_of_sum_le (x := (10 : ℝ)) (c := (2.30258 : ℝ)) (by norm_num) (n := 22)
+    (by norm_num) ?_
+  norm_num [Finset.sum_range_succ, Nat.factorial]
+
+/-- `log 10 ≤ 2.30259`, from the exp Taylor series lower bound at `n = 22`. -/
+private lemma log_ten_upper : log 10 ≤ (2.30259 : ℝ) := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  refine le_exp_of_le_sum (x := (10 : ℝ)) (c := (2.30259 : ℝ)) (by norm_num) 22 ?_
+  norm_num [Finset.sum_range_succ, Nat.factorial]
+
+/-- `log 3 ≥ 1.09861`, from the exp Taylor bound at `n = 14`. -/
+private lemma log_three_lower : (1.09861 : ℝ) ≤ log 3 := by
+  rw [Real.le_log_iff_exp_le (by norm_num)]
+  refine exp_le_of_sum_le (x := (3 : ℝ)) (c := (1.09861 : ℝ)) (by norm_num) (n := 14)
+    (by norm_num) ?_
+  norm_num [Finset.sum_range_succ, Nat.factorial]
+
+/-- `∫ 1/log^m` is interval integrable above two. -/
+private lemma ii_inv_log_pow (m : ℕ) (a b : ℝ) (ha : 2 ≤ a) (hb : 2 ≤ b) :
+    IntervalIntegrable (fun t : ℝ => 1 / (log t) ^ m) MeasureTheory.volume a b := by
+  apply ContinuousOn.intervalIntegrable
+  apply ContinuousOn.div continuousOn_const
+  · refine ContinuousOn.pow ?_ m
+    refine Real.continuousOn_log.mono ?_
+    intro t ht
+    rw [Set.mem_uIcc] at ht
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rcases ht with h | h <;> linarith [h.1, h.2]
+  · intro t ht
+    rw [Set.mem_uIcc] at ht
+    have h0 : (0 : ℝ) < log t := by
+      rcases ht with h | h <;> exact log_pos (by linarith [h.1])
+    positivity
+
+/-- On `[a, b]` with `2 ≤ a ≤ b`, `∫ 1/log^m` is at most `(b - a) / log^m a`, by monotonicity. -/
+private lemma integral_inv_log_pow_le (m : ℕ) (a b : ℝ) (ha : 2 ≤ a) (hab : a ≤ b) :
+    (∫ t in a..b, 1 / (log t) ^ m) ≤ (b - a) / (log a) ^ m := by
+  have hmono := intervalIntegral.integral_mono_on hab
+    (ii_inv_log_pow m a b ha (le_trans ha hab))
+    (intervalIntegrable_const (c := 1 / (log a) ^ m))
+    (fun t ht => by
+      have hla : (0 : ℝ) < log a := log_pos (by linarith)
+      have hlt : log a ≤ log t := log_le_log (by linarith) ht.1
+      have hp : (log a) ^ m ≤ (log t) ^ m := pow_le_pow_left₀ hla.le hlt m
+      exact one_div_le_one_div_of_le (by positivity) hp)
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
+  have he : (b - a) * (1 / (log a) ^ m) = (b - a) / (log a) ^ m := by ring
+  linarith [hmono, he]
+
+/-- `c / log^m a ≤ c / L^m` for `0 < L ≤ log a` and `0 ≤ c`. -/
+private lemma div_log_pow_le {a c L : ℝ} (m : ℕ) (hL : 0 < L) (hLa : L ≤ log a) (hc : 0 ≤ c) :
+    c / (log a) ^ m ≤ c / L ^ m := by
+  have h0 : 0 < log a := lt_of_lt_of_le hL hLa
+  have hp : L ^ m ≤ (log a) ^ m := pow_le_pow_left₀ hL.le hLa m
+  exact div_le_div_of_nonneg_left hc (by positivity) hp
+
+/-- On `[a, b]` with `2 ≤ a ≤ b`, `∫ 1/log` is at most `(b - a) / log a`. -/
+private lemma integral_inv_log_le (a b : ℝ) (ha : 2 ≤ a) (hab : a ≤ b) :
+    (∫ t in a..b, 1 / log t) ≤ (b - a) / log a := by
+  have hmono := intervalIntegral.integral_mono_on hab (ii_inv_log' a b ha (le_trans ha hab))
+    (intervalIntegrable_const (c := 1 / log a))
+    (fun t ht => by
+      have hla : (0 : ℝ) < log a := log_pos (by linarith)
+      have hlt : log a ≤ log t := log_le_log (by linarith) ht.1
+      exact one_div_le_one_div_of_le hla hlt)
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
+  have he : (b - a) * (1 / log a) = (b - a) / log a := by ring
+  linarith [hmono, he]
+
+/-- `c / log a ≤ c / L` for `0 < L ≤ log a` and `0 ≤ c`. -/
+private lemma div_log_le {a c L : ℝ} (hL : 0 < L) (hLa : L ≤ log a) (hc : 0 ≤ c) :
+    c / log a ≤ c / L :=
+  div_le_div_of_nonneg_left hc hL hLa
+
+/-- `∫_2^1000 dt / log t ≤ 243`, splitting at 3, 10 and 100. The in-tree `DecompF6289.li_two_le`
+is private there, so it is restated here with the same numbers. -/
+private lemma li_two_le : (∫ t in (2 : ℝ)..1000, 1 / log t) ≤ 243 := by
+  have hA : (∫ t in (2 : ℝ)..1000, 1 / log t)
+      = (∫ t in (2 : ℝ)..3, 1 / log t) + (∫ t in (3 : ℝ)..1000, 1 / log t) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (ii_inv_log' 2 3 (by norm_num) (by norm_num))
+      (ii_inv_log' 3 1000 (by norm_num) (by norm_num))]
+  have hB : (∫ t in (3 : ℝ)..1000, 1 / log t)
+      = (∫ t in (3 : ℝ)..10, 1 / log t) + (∫ t in (10 : ℝ)..1000, 1 / log t) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (ii_inv_log' 3 10 (by norm_num) (by norm_num))
+      (ii_inv_log' 10 1000 (by norm_num) (by norm_num))]
+  have hC : (∫ t in (10 : ℝ)..1000, 1 / log t)
+      = (∫ t in (10 : ℝ)..100, 1 / log t) + (∫ t in (100 : ℝ)..1000, 1 / log t) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (ii_inv_log' 10 100 (by norm_num) (by norm_num))
+      (ii_inv_log' 100 1000 (by norm_num) (by norm_num))]
+  have b1 : (∫ t in (2 : ℝ)..3, 1 / log t) ≤ (1.4428 : ℝ) :=
+    (integral_inv_log_le 2 3 (by norm_num) (by norm_num)).trans (by
+      have h := div_log_le (a := (2 : ℝ)) (c := ((3 : ℝ) - 2)) (L := (0.69314 : ℝ))
+        (by norm_num) (by linarith [Real.log_two_gt_d9]) (by norm_num)
+      have h2 : ((3 : ℝ) - 2) / (0.69314 : ℝ) ≤ (1.4428 : ℝ) := by norm_num
+      linarith)
+  have b2 : (∫ t in (3 : ℝ)..10, 1 / log t) ≤ (6.372 : ℝ) :=
+    (integral_inv_log_le 3 10 (by norm_num) (by norm_num)).trans (by
+      have h := div_log_le (a := (3 : ℝ)) (c := ((10 : ℝ) - 3)) (L := (1.09861 : ℝ))
+        (by norm_num) log_three_lower (by norm_num)
+      have h2 : ((10 : ℝ) - 3) / (1.09861 : ℝ) ≤ (6.372 : ℝ) := by norm_num
+      linarith)
+  have b3 : (∫ t in (10 : ℝ)..100, 1 / log t) ≤ (39.088 : ℝ) :=
+    (integral_inv_log_le 10 100 (by norm_num) (by norm_num)).trans (by
+      have h := div_log_le (a := (10 : ℝ)) (c := ((100 : ℝ) - 10)) (L := (2.30258 : ℝ))
+        (by norm_num) log_ten_lower (by norm_num)
+      have h2 : ((100 : ℝ) - 10) / (2.30258 : ℝ) ≤ (39.088 : ℝ) := by norm_num
+      linarith)
+  have b4 : (∫ t in (100 : ℝ)..1000, 1 / log t) ≤ (195.7 : ℝ) :=
+    (integral_inv_log_le 100 1000 (by norm_num) (by norm_num)).trans (by
+      have hl100 : (4.60516 : ℝ) ≤ log 100 := by
+        have e : log 100 = 2 * log 10 := by
+          rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, Real.log_pow]; norm_num
+        rw [e]; linarith [log_ten_lower]
+      have h := div_log_le (a := (100 : ℝ)) (c := ((1000 : ℝ) - 100)) (L := (4.60516 : ℝ))
+        (by norm_num) hl100 (by norm_num)
+      have h2 : ((1000 : ℝ) - 100) / (4.60516 : ℝ) ≤ (195.7 : ℝ) := by norm_num
+      linarith)
+  calc (∫ t in (2 : ℝ)..1000, 1 / log t)
+      = (∫ t in (2 : ℝ)..3, 1 / log t)
+        + ((∫ t in (3 : ℝ)..10, 1 / log t)
+          + ((∫ t in (10 : ℝ)..100, 1 / log t) + (∫ t in (100 : ℝ)..1000, 1 / log t))) := by
+        rw [hA, hB, hC]
+    _ ≤ 1.4428 + (6.372 + (39.088 + 195.7)) := by linarith [b1, b2, b3, b4]
+    _ ≤ 243 := by norm_num
+
+/-- The eight step remainder is at most 500 up to `10^10`. PROVED: the integral is at most
+0.0124 on the whole range by splitting `[1000, 10^10]` into 19 intervals whose left
+endpoints are `10^k` and `m * 10^k` (`m` in `{2, 4, 5, 8}`) for `k` in `{7, 8, 9}`, bounding
+each by `(b - a) / log^9 a` and using the explicit log lower bounds from `log_ten_lower`
+and `Real.log_two_gt_d9`. Then `40320 * 0.0124 = 499.968 ≤ 500`. -/
 theorem li_rem8_le (x : ℝ) (hx : (1000 : ℝ) ≤ x) (hb : x ≤ (10 : ℝ) ^ 10) :
     40320 * ∫ t in (1000 : ℝ)..x, 1 / (log t) ^ 9 ≤ 500 := by
-  sorry
+  have h2 : (2 : ℝ) ≤ (10 : ℝ) ^ 10 := by norm_num
+  have hxt : (2 : ℝ) ≤ x := by linarith
+  have hsplit : (∫ t in (1000 : ℝ)..(10 : ℝ) ^ 10, 1 / (log t) ^ 9)
+      = (∫ t in (1000 : ℝ)..x, 1 / (log t) ^ 9)
+        + (∫ t in x..(10 : ℝ) ^ 10, 1 / (log t) ^ 9) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (ii_inv_log_pow 9 (1000 : ℝ) x (by norm_num) hxt)
+      (ii_inv_log_pow 9 x ((10 : ℝ) ^ 10) hxt h2)]
+  have hnn : 0 ≤ ∫ t in x..(10 : ℝ) ^ 10, 1 / (log t) ^ 9 := by
+    apply intervalIntegral.integral_nonneg hb
+    intro t ht
+    have ht1 : (1 : ℝ) < t := by linarith [ht.1, hx]
+    have h0 : (0 : ℝ) < log t := log_pos ht1
+    positivity
+  have hbig : (∫ t in (1000 : ℝ)..(10 : ℝ) ^ 10, 1 / (log t) ^ 9) ≤ 0.0124 := by
+    -- log lower bounds and per-interval bounds
+    have hL0 : (6.90774 : ℝ) ≤ log (1000 : ℝ) := by
+      rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q0 : (∫ t in (1000 : ℝ)..(10000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000251316 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (1000 : ℝ) (10000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (1000 : ℝ)) 9 (c := (10000 : ℝ) - (1000 : ℝ)) (L := (6.90774 : ℝ))
+        (by norm_num) hL0 (by norm_num)).trans ?_
+      norm_num
+    have hL1 : (9.21032 : ℝ) ≤ log (10000 : ℝ) := by
+      rw [show (10000 : ℝ) = (10 : ℝ) ^ 4 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q1 : (∫ t in (10000 : ℝ)..(100000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000188700 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (10000 : ℝ) (100000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (10000 : ℝ)) 9 (c := (100000 : ℝ) - (10000 : ℝ)) (L := (9.21032 : ℝ))
+        (by norm_num) hL1 (by norm_num)).trans ?_
+      norm_num
+    have hL2 : (11.5129 : ℝ) ≤ log (100000 : ℝ) := by
+      rw [show (100000 : ℝ) = (10 : ℝ) ^ 5 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q2 : (∫ t in (100000 : ℝ)..(1000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000253268 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (100000 : ℝ) (1000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (100000 : ℝ)) 9 (c := (1000000 : ℝ) - (100000 : ℝ)) (L := (11.5129 : ℝ))
+        (by norm_num) hL2 (by norm_num)).trans ?_
+      norm_num
+    have hL3 : (13.81548 : ℝ) ≤ log (1000000 : ℝ) := by
+      rw [show (1000000 : ℝ) = (10 : ℝ) ^ 6 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q3 : (∫ t in (1000000 : ℝ)..(10000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000490850 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (1000000 : ℝ) (10000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (1000000 : ℝ)) 9 (c := (10000000 : ℝ) - (1000000 : ℝ)) (L := (13.81548 : ℝ))
+        (by norm_num) hL3 (by norm_num)).trans ?_
+      norm_num
+    have hL4 : (16.11806 : ℝ) ≤ log (10000000 : ℝ) := by
+      rw [show (10000000 : ℝ) = (10 : ℝ) ^ 7 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q4 : (∫ t in (10000000 : ℝ)..(20000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000136203 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (10000000 : ℝ) (20000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (10000000 : ℝ)) 9 (c := (20000000 : ℝ) - (10000000 : ℝ)) (L := (16.11806 : ℝ))
+        (by norm_num) hL4 (by norm_num)).trans ?_
+      norm_num
+    have hL5 : (16.811207 : ℝ) ≤ log (20000000 : ℝ) := by
+      rw [show (20000000 : ℝ) = 2 * (10 : ℝ) ^ 7 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q5 : (∫ t in (20000000 : ℝ)..(40000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000186484 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (20000000 : ℝ) (40000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (20000000 : ℝ)) 9 (c := (40000000 : ℝ) - (20000000 : ℝ)) (L := (16.811207 : ℝ))
+        (by norm_num) hL5 (by norm_num)).trans ?_
+      norm_num
+    have hL6 : (17.504354 : ℝ) ≤ log (40000000 : ℝ) := by
+      rw [show (40000000 : ℝ) = 2 ^ (2 : ℕ) * (10 : ℝ) ^ 7 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q6 : (∫ t in (40000000 : ℝ)..(50000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000064817 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (40000000 : ℝ) (50000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (40000000 : ℝ)) 9 (c := (50000000 : ℝ) - (40000000 : ℝ)) (L := (17.504354 : ℝ))
+        (by norm_num) hL6 (by norm_num)).trans ?_
+      norm_num
+    have hL7 : (17.7274928 : ℝ) ≤ log (50000000 : ℝ) := by
+      rw [show (50000000 : ℝ) = (10 / 2) * (10 : ℝ) ^ 7 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_div (by norm_num) (by norm_num),
+        Real.log_pow]
+      have h2u : log 2 ≤ (0.6931472 : ℝ) := by linarith [Real.log_two_lt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q7 : (∫ t in (50000000 : ℝ)..(80000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000173499 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (50000000 : ℝ) (80000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (50000000 : ℝ)) 9 (c := (80000000 : ℝ) - (50000000 : ℝ)) (L := (17.7274928 : ℝ))
+        (by norm_num) hL7 (by norm_num)).trans ?_
+      norm_num
+    have hL8 : (18.197501 : ℝ) ≤ log (80000000 : ℝ) := by
+      rw [show (80000000 : ℝ) = 2 ^ (3 : ℕ) * (10 : ℝ) ^ 7 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q8 : (∫ t in (80000000 : ℝ)..(100000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000091396 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (80000000 : ℝ) (100000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (80000000 : ℝ)) 9 (c := (100000000 : ℝ) - (80000000 : ℝ)) (L := (18.197501 : ℝ))
+        (by norm_num) hL8 (by norm_num)).trans ?_
+      norm_num
+    have hL9 : (18.42064 : ℝ) ≤ log (100000000 : ℝ) := by
+      rw [show (100000000 : ℝ) = (10 : ℝ) ^ 8 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q9 : (∫ t in (100000000 : ℝ)..(200000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000409504 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (100000000 : ℝ) (200000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (100000000 : ℝ)) 9 (c := (200000000 : ℝ) - (100000000 : ℝ)) (L := (18.42064 : ℝ))
+        (by norm_num) hL9 (by norm_num)).trans ?_
+      norm_num
+    have hL10 : (19.113787 : ℝ) ≤ log (200000000 : ℝ) := by
+      rw [show (200000000 : ℝ) = 2 * (10 : ℝ) ^ 8 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q10 : (∫ t in (200000000 : ℝ)..(400000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000587367 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (200000000 : ℝ) (400000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (200000000 : ℝ)) 9 (c := (400000000 : ℝ) - (200000000 : ℝ)) (L := (19.113787 : ℝ))
+        (by norm_num) hL10 (by norm_num)).trans ?_
+      norm_num
+    have hL11 : (19.806934 : ℝ) ≤ log (400000000 : ℝ) := by
+      rw [show (400000000 : ℝ) = 2 ^ (2 : ℕ) * (10 : ℝ) ^ 8 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q11 : (∫ t in (400000000 : ℝ)..(500000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000213131 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (400000000 : ℝ) (500000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (400000000 : ℝ)) 9 (c := (500000000 : ℝ) - (400000000 : ℝ)) (L := (19.806934 : ℝ))
+        (by norm_num) hL11 (by norm_num)).trans ?_
+      norm_num
+    have hL12 : (20.0300728 : ℝ) ≤ log (500000000 : ℝ) := by
+      rw [show (500000000 : ℝ) = (10 / 2) * (10 : ℝ) ^ 8 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_div (by norm_num) (by norm_num),
+        Real.log_pow]
+      have h2u : log 2 ≤ (0.6931472 : ℝ) := by linarith [Real.log_two_lt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q12 : (∫ t in (500000000 : ℝ)..(800000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000578068 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (500000000 : ℝ) (800000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (500000000 : ℝ)) 9 (c := (800000000 : ℝ) - (500000000 : ℝ)) (L := (20.0300728 : ℝ))
+        (by norm_num) hL12 (by norm_num)).trans ?_
+      norm_num
+    have hL13 : (20.500081 : ℝ) ≤ log (800000000 : ℝ) := by
+      rw [show (800000000 : ℝ) = 2 ^ (3 : ℕ) * (10 : ℝ) ^ 8 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q13 : (∫ t in (800000000 : ℝ)..(1000000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000312774 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (800000000 : ℝ) (1000000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (800000000 : ℝ)) 9 (c := (1000000000 : ℝ) - (800000000 : ℝ)) (L := (20.500081 : ℝ))
+        (by norm_num) hL13 (by norm_num)).trans ?_
+      norm_num
+    have hL14 : (20.72322 : ℝ) ≤ log (1000000000 : ℝ) := by
+      rw [show (1000000000 : ℝ) = (10 : ℝ) ^ 9 by norm_num, Real.log_pow]
+      push_cast
+      linarith [log_ten_lower]
+    have q14 : (∫ t in (1000000000 : ℝ)..(2000000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.001418682 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (1000000000 : ℝ) (2000000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (1000000000 : ℝ)) 9 (c := (2000000000 : ℝ) - (1000000000 : ℝ)) (L := (20.72322 : ℝ))
+        (by norm_num) hL14 (by norm_num)).trans ?_
+      norm_num
+    have hL15 : (21.416367 : ℝ) ≤ log (2000000000 : ℝ) := by
+      rw [show (2000000000 : ℝ) = 2 * (10 : ℝ) ^ 9 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q15 : (∫ t in (2000000000 : ℝ)..(4000000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.002110172 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (2000000000 : ℝ) (4000000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (2000000000 : ℝ)) 9 (c := (4000000000 : ℝ) - (2000000000 : ℝ)) (L := (21.416367 : ℝ))
+        (by norm_num) hL15 (by norm_num)).trans ?_
+      norm_num
+    have hL16 : (22.109514 : ℝ) ≤ log (4000000000 : ℝ) := by
+      rw [show (4000000000 : ℝ) = 2 ^ (2 : ℕ) * (10 : ℝ) ^ 9 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q16 : (∫ t in (4000000000 : ℝ)..(5000000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.000792114 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (4000000000 : ℝ) (5000000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (4000000000 : ℝ)) 9 (c := (5000000000 : ℝ) - (4000000000 : ℝ)) (L := (22.109514 : ℝ))
+        (by norm_num) hL16 (by norm_num)).trans ?_
+      norm_num
+    have hL17 : (22.3326528 : ℝ) ≤ log (5000000000 : ℝ) := by
+      rw [show (5000000000 : ℝ) = (10 / 2) * (10 : ℝ) ^ 9 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_div (by norm_num) (by norm_num),
+        Real.log_pow]
+      have h2u : log 2 ≤ (0.6931472 : ℝ) := by linarith [Real.log_two_lt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q17 : (∫ t in (5000000000 : ℝ)..(8000000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.002170994 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (5000000000 : ℝ) (8000000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (5000000000 : ℝ)) 9 (c := (8000000000 : ℝ) - (5000000000 : ℝ)) (L := (22.3326528 : ℝ))
+        (by norm_num) hL17 (by norm_num)).trans ?_
+      norm_num
+    have hL18 : (22.802661 : ℝ) ≤ log (8000000000 : ℝ) := by
+      rw [show (8000000000 : ℝ) = 2 ^ (3 : ℕ) * (10 : ℝ) ^ 9 by norm_num,
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
+      have h2 : (0.693147 : ℝ) ≤ log 2 := by linarith [Real.log_two_gt_d9]
+      push_cast
+      linarith [log_ten_lower]
+    have q18 : (∫ t in (8000000000 : ℝ)..(10000000000 : ℝ), 1 / (log t) ^ 9) ≤ (0.001199942 : ℝ) := by
+      refine (integral_inv_log_pow_le 9 (8000000000 : ℝ) (10000000000 : ℝ) (by norm_num) (by norm_num)).trans ?_
+      refine (div_log_pow_le (a := (8000000000 : ℝ)) 9 (c := (10000000000 : ℝ) - (8000000000 : ℝ)) (L := (22.802661 : ℝ))
+        (by norm_num) hL18 (by norm_num)).trans ?_
+      norm_num
+    -- telescoping
+    have s1 : (∫ t in (1000 : ℝ)..(100000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(10000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (10000 : ℝ)..(100000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (10000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (10000 : ℝ) (100000 : ℝ) (by norm_num) (by norm_num))]
+    have s2 : (∫ t in (1000 : ℝ)..(1000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(100000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (100000 : ℝ)..(1000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (100000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (100000 : ℝ) (1000000 : ℝ) (by norm_num) (by norm_num))]
+    have s3 : (∫ t in (1000 : ℝ)..(10000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(1000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (1000000 : ℝ)..(10000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (1000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (1000000 : ℝ) (10000000 : ℝ) (by norm_num) (by norm_num))]
+    have s4 : (∫ t in (1000 : ℝ)..(20000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(10000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (10000000 : ℝ)..(20000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (10000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (10000000 : ℝ) (20000000 : ℝ) (by norm_num) (by norm_num))]
+    have s5 : (∫ t in (1000 : ℝ)..(40000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(20000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (20000000 : ℝ)..(40000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (20000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (20000000 : ℝ) (40000000 : ℝ) (by norm_num) (by norm_num))]
+    have s6 : (∫ t in (1000 : ℝ)..(50000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(40000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (40000000 : ℝ)..(50000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (40000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (40000000 : ℝ) (50000000 : ℝ) (by norm_num) (by norm_num))]
+    have s7 : (∫ t in (1000 : ℝ)..(80000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(50000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (50000000 : ℝ)..(80000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (50000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (50000000 : ℝ) (80000000 : ℝ) (by norm_num) (by norm_num))]
+    have s8 : (∫ t in (1000 : ℝ)..(100000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(80000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (80000000 : ℝ)..(100000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (80000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (80000000 : ℝ) (100000000 : ℝ) (by norm_num) (by norm_num))]
+    have s9 : (∫ t in (1000 : ℝ)..(200000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(100000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (100000000 : ℝ)..(200000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (100000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (100000000 : ℝ) (200000000 : ℝ) (by norm_num) (by norm_num))]
+    have s10 : (∫ t in (1000 : ℝ)..(400000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(200000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (200000000 : ℝ)..(400000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (200000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (200000000 : ℝ) (400000000 : ℝ) (by norm_num) (by norm_num))]
+    have s11 : (∫ t in (1000 : ℝ)..(500000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(400000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (400000000 : ℝ)..(500000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (400000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (400000000 : ℝ) (500000000 : ℝ) (by norm_num) (by norm_num))]
+    have s12 : (∫ t in (1000 : ℝ)..(800000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(500000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (500000000 : ℝ)..(800000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (500000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (500000000 : ℝ) (800000000 : ℝ) (by norm_num) (by norm_num))]
+    have s13 : (∫ t in (1000 : ℝ)..(1000000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(800000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (800000000 : ℝ)..(1000000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (800000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (800000000 : ℝ) (1000000000 : ℝ) (by norm_num) (by norm_num))]
+    have s14 : (∫ t in (1000 : ℝ)..(2000000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(1000000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (1000000000 : ℝ)..(2000000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (1000000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (1000000000 : ℝ) (2000000000 : ℝ) (by norm_num) (by norm_num))]
+    have s15 : (∫ t in (1000 : ℝ)..(4000000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(2000000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (2000000000 : ℝ)..(4000000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (2000000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (2000000000 : ℝ) (4000000000 : ℝ) (by norm_num) (by norm_num))]
+    have s16 : (∫ t in (1000 : ℝ)..(5000000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(4000000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (4000000000 : ℝ)..(5000000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (4000000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (4000000000 : ℝ) (5000000000 : ℝ) (by norm_num) (by norm_num))]
+    have s17 : (∫ t in (1000 : ℝ)..(8000000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(5000000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (5000000000 : ℝ)..(8000000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (5000000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (5000000000 : ℝ) (8000000000 : ℝ) (by norm_num) (by norm_num))]
+    have s18 : (∫ t in (1000 : ℝ)..(10000000000 : ℝ), 1 / (log t) ^ 9)
+        = (∫ t in (1000 : ℝ)..(8000000000 : ℝ), 1 / (log t) ^ 9)
+          + (∫ t in (8000000000 : ℝ)..(10000000000 : ℝ), 1 / (log t) ^ 9) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (ii_inv_log_pow 9 (1000 : ℝ) (8000000000 : ℝ) (by norm_num) (by norm_num))
+        (ii_inv_log_pow 9 (8000000000 : ℝ) (10000000000 : ℝ) (by norm_num) (by norm_num))]
+    have hsum : (0.000251316 : ℝ) + (0.000188700 : ℝ) + (0.000253268 : ℝ) + (0.000490850 : ℝ) + (0.000136203 : ℝ) + (0.000186484 : ℝ) + (0.000064817 : ℝ) + (0.000173499 : ℝ) + (0.000091396 : ℝ) + (0.000409504 : ℝ) + (0.000587367 : ℝ) + (0.000213131 : ℝ) + (0.000578068 : ℝ) + (0.000312774 : ℝ) + (0.001418682 : ℝ) + (0.002110172 : ℝ) + (0.000792114 : ℝ) + (0.002170994 : ℝ) + (0.001199942 : ℝ) ≤ (0.0124 : ℝ) := by norm_num
+    linarith [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, hsum]
+  have hle : (∫ t in (1000 : ℝ)..x, 1 / (log t) ^ 9) ≤ 0.0124 := by linarith
+  calc 40320 * ∫ t in (1000 : ℝ)..x, 1 / (log t) ^ 9
+      ≤ 40320 * (0.0124 : ℝ) := mul_le_mul_of_nonneg_left hle (by norm_num)
+    _ ≤ 500 := by norm_num
 
 /-! ### Monotonicity of the two elastic comparisons
 
@@ -470,18 +968,235 @@ theorem g2_mono_of_expe_le (x y : ℝ) (h1 : Real.exp (Real.exp 1) ≤ x) (hxy :
 
 /-! ### The three core inequalities, one per range block -/
 
-/-- LEAF: the core inequality of the second range block, `liPV x + 1/2 - x / (log x - 1)`
-at most 4611.5 on `[10^6, 10^7]`. -/
+/-- The core inequality of the second range block, `liPV x + 1/2 - x / (log x - 1)` at
+most 4611.5 on `[10^6, 10^7]`. PROVED: `g1_mono_of_three_le` reduces it to `x = 10^7`, and
+`liPV_series8` at `10^7` with `liPV 2 ≤ 2`, `li_two_le ≤ 243`, the eight log terms bounded with
+`log 10^7 ≥ 16.11806`, and `li_rem8_le ≤ 500` gives `liPV 10^7 ≤ 665650.36`, while
+`10^7 / (log 10^7 - 1) ≥ 661457.4` from `log 10^7 ≤ 16.11813`. -/
 theorem li_core_r2 (x : ℝ) (h1 : (10 : ℝ) ^ 6 ≤ x) (h2 : x ≤ (10 : ℝ) ^ 7) :
     liPV x + 1 / 2 - x / (log x - 1) ≤ 4611.5 := by
-  sorry
+  have hx3 : (3 : ℝ) ≤ x := by
+    have h0 : (3 : ℝ) ≤ (10 : ℝ) ^ 6 := by norm_num
+    linarith
+  have h2num : x ≤ (10000000 : ℝ) := by
+    have he : ((10 : ℝ) ^ 7) = (10000000 : ℝ) := by norm_num
+    rw [← he]; exact h2
+  have hg := g1_mono_of_three_le x (10000000 : ℝ) hx3 h2num
+  have hloglo : (16.11806 : ℝ) ≤ log (10000000 : ℝ) := by
+    have he : (10000000 : ℝ) = (10 : ℝ) ^ 7 := by norm_num
+    rw [he, Real.log_pow]; push_cast; linarith [log_ten_lower]
+  have hloghi : log (10000000 : ℝ) ≤ 16.11813 := by
+    have he : (10000000 : ℝ) = (10 : ℝ) ^ 7 := by norm_num
+    rw [he, Real.log_pow]; push_cast; linarith [log_ten_upper]
+  have h1000pos : (0 : ℝ) < log 1000 := Real.log_pos (by norm_num)
+  have hD1 : (10000000 : ℝ) / log (10000000 : ℝ) - 1000 / log 1000 ≤ (620422.0608 : ℝ) := by
+    have hu : (10000000 : ℝ) / log (10000000 : ℝ) ≤ (10000000 : ℝ) / (16.11806 : ℝ) := by
+      simpa using div_log_pow_le (a := (10000000 : ℝ)) (c := (10000000 : ℝ)) 1
+        (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / log 1000 := div_nonneg (by norm_num) h1000pos.le
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ≤ (620422.0608 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD2 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 2 - 1000 / (log 1000) ^ 2 ≤ (38492.3534 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 2 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 2 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 2 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 2 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 2)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 2 ≤ (38492.3534 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD3 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 3 - 1000 / (log 1000) ^ 3 ≤ (2388.1506 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 3 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 3 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 3 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 3 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 3)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 3 ≤ (2388.1506 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD4 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 4 - 1000 / (log 1000) ^ 4 ≤ (148.1662 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 4 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 4 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 4 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 4 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 4)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 4 ≤ (148.1662 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD5 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 5 - 1000 / (log 1000) ^ 5 ≤ (9.1926 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 5 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 5 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 5 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 5 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 5)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 5 ≤ (9.1926 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD6 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 6 - 1000 / (log 1000) ^ 6 ≤ (0.5704 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 6 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 6 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 6 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 6 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 6)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 6 ≤ (0.5704 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD7 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 7 - 1000 / (log 1000) ^ 7 ≤ (0.0354 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 7 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 7 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 7 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 7 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 7)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 7 ≤ (0.0354 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD8 : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 8 - 1000 / (log 1000) ^ 8 ≤ (0.0022 : ℝ) := by
+    have hu : (10000000 : ℝ) / (log (10000000 : ℝ)) ^ 8 ≤ (10000000 : ℝ) / (16.11806 : ℝ) ^ 8 :=
+      div_log_pow_le (a := (10000000 : ℝ)) 8 (L := (16.11806 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (0 : ℝ) ≤ 1000 / (log 1000) ^ 8 :=
+      div_nonneg (by norm_num) (pow_nonneg h1000pos.le 8)
+    have hnum : (10000000 : ℝ) / (16.11806 : ℝ) ^ 8 ≤ (0.0022 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hs := liPV_series8 (10000000 : ℝ) (by norm_num)
+  have hrem := li_rem8_le (10000000 : ℝ) (by norm_num) (by norm_num)
+  have hI2 := li_two_le
+  have hli2 : liPV 2 ≤ (2 : ℝ) := liPV_two_le.2
+  have hli7 : liPV (10000000 : ℝ) ≤ (665650.36 : ℝ) := by
+    linarith [hs, hrem, hI2, hli2, hD1, hD2, hD3, hD4, hD5, hD6, hD7, hD8]
+  have hdenpos : (0 : ℝ) < log (10000000 : ℝ) - 1 := by linarith
+  have hfrac : (661457.4 : ℝ) ≤ (10000000 : ℝ) / (log (10000000 : ℝ) - 1) := by
+    have hk : (10000000 : ℝ) / ((16.11813 : ℝ) - 1) ≤
+        (10000000 : ℝ) / (log (10000000 : ℝ) - 1) :=
+      div_le_div_of_nonneg_left (by norm_num) hdenpos (by linarith)
+    have hnum : (661457.4 : ℝ) ≤ (10000000 : ℝ) / ((16.11813 : ℝ) - 1) := by norm_num
+    linarith
+  linarith [hg, hli7, hfrac]
 
-/-- LEAF: the core inequality of the third range block, `liPV x + 1/2 - x / (log x - 1 -
-1 / log x)` at most 4611.5 on `[10^7, 10^8]`. Measured 3962.06 at the right endpoint, so the
-bound has 649 of room there; the same inequality on `(10^8, 5*10^9)` is false, see the header. -/
+/-- The core inequality of the third range block, `liPV x + 1/2 - x / (log x - 1 -
+1 / log x)` at most 4611.5 on `[10^7, 10^8]`. PROVED: `g2_mono_of_expe_le` reduces it to
+`x = 10^8` (`e^e < 27 ≤ 10^7`), and `liPV_series8` at `10^8` with the `-1000/log^k 1000`
+terms kept (`log 1000 ≤ 6.90777`), `log 10^8 ≥ 18.42064`, `liPV 2 ≤ 2`, `li_two_le ≤ 243`
+and `li_rem8_le ≤ 500` gives `liPV 10^8 ≤ 5762751.9`, while
+`10^8 / (log 10^8 - 1 - 1/log 10^8) ≥ 5758232.5` from `log 10^8 ≤ 18.42072`. -/
 theorem li_core_r3 (x : ℝ) (h1 : (10 : ℝ) ^ 7 ≤ x) (h2 : x ≤ (10 : ℝ) ^ 8) :
     liPV x + 1 / 2 - x / (log x - 1 - 1 / log x) ≤ 4611.5 := by
-  sorry
+  have hexp : Real.exp (Real.exp 1) ≤ x := by
+    have h1' : Real.exp 1 ≤ (3 : ℝ) := le_of_lt Real.exp_one_lt_three
+    have h2' : Real.exp (Real.exp 1) ≤ Real.exp 3 := Real.exp_le_exp.mpr h1'
+    have h3' : Real.exp 3 ≤ (27 : ℝ) := by
+      have he : Real.exp 3 = (Real.exp 1) ^ 3 := by
+        simpa using Real.exp_nat_mul (1 : ℝ) 3
+      rw [he]
+      calc (Real.exp 1) ^ 3 ≤ (3 : ℝ) ^ 3 := pow_le_pow_left₀ (Real.exp_pos 1).le h1' 3
+        _ = 27 := by norm_num
+    have h27 : (27 : ℝ) ≤ (10 : ℝ) ^ 7 := by norm_num
+    exact le_trans (le_trans h2' (le_trans h3' h27)) h1
+  have h2num : x ≤ (100000000 : ℝ) := by
+    have he : ((10 : ℝ) ^ 8) = (100000000 : ℝ) := by norm_num
+    rw [← he]; exact h2
+  have hg := g2_mono_of_expe_le x (100000000 : ℝ) hexp h2num
+  have hloglo : (18.42064 : ℝ) ≤ log (100000000 : ℝ) := by
+    have he : (100000000 : ℝ) = (10 : ℝ) ^ 8 := by norm_num
+    rw [he, Real.log_pow]; push_cast; linarith [log_ten_lower]
+  have hloghi : log (100000000 : ℝ) ≤ 18.42072 := by
+    have he : (100000000 : ℝ) = (10 : ℝ) ^ 8 := by norm_num
+    rw [he, Real.log_pow]; push_cast; linarith [log_ten_upper]
+  have hlog1000hi : log 1000 ≤ (6.90777 : ℝ) := by
+    have e : log 1000 = 3 * log 10 := by
+      rw [show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, Real.log_pow]; norm_num
+    rw [e]; linarith [log_ten_upper]
+  have h1000pos : (0 : ℝ) < log 1000 := Real.log_pos (by norm_num)
+  have hD1 : (100000000 : ℝ) / log (100000000 : ℝ) - 1000 / log 1000 ≤ (5428548.2668 : ℝ) := by
+    have hu : (100000000 : ℝ) / log (100000000 : ℝ) ≤ (100000000 : ℝ) / (18.42064 : ℝ) := by
+      simpa using div_log_pow_le (a := (100000000 : ℝ)) (c := (100000000 : ℝ)) 1
+        (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ≤ 1000 / log 1000 :=
+      div_le_div_of_nonneg_left (by norm_num) h1000pos hlog1000hi
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) - 1000 / (6.90777 : ℝ) ≤ (5428548.2668 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD2 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 2 - 1000 / (log 1000) ^ 2 ≤ (294686.1236 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 2 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 2 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 2 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 2 ≤ 1000 / (log 1000) ^ 2 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 2 := pow_pos h1000pos 2
+      have hle : (log 1000) ^ 2 ≤ (6.90777 : ℝ) ^ 2 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 2
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 2 - 1000 / (6.90777 : ℝ) ^ 2 ≤ (294686.1236 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD3 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 3 - 1000 / (log 1000) ^ 3 ≤ (15995.709 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 3 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 3 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 3 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 3 ≤ 1000 / (log 1000) ^ 3 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 3 := pow_pos h1000pos 3
+      have hle : (log 1000) ^ 3 ≤ (6.90777 : ℝ) ^ 3 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 3
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 3 - 1000 / (6.90777 : ℝ) ^ 3 ≤ (15995.709 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD4 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 4 - 1000 / (log 1000) ^ 4 ≤ (868.0835 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 4 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 4 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 4 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 4 ≤ 1000 / (log 1000) ^ 4 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 4 := pow_pos h1000pos 4
+      have hle : (log 1000) ^ 4 ≤ (6.90777 : ℝ) ^ 4 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 4
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 4 - 1000 / (6.90777 : ℝ) ^ 4 ≤ (868.0835 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD5 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 5 - 1000 / (log 1000) ^ 5 ≤ (47.0859 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 5 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 5 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 5 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 5 ≤ 1000 / (log 1000) ^ 5 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 5 := pow_pos h1000pos 5
+      have hle : (log 1000) ^ 5 ≤ (6.90777 : ℝ) ^ 5 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 5
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 5 - 1000 / (6.90777 : ℝ) ^ 5 ≤ (47.0859 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD6 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 6 - 1000 / (log 1000) ^ 6 ≤ (2.5504 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 6 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 6 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 6 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 6 ≤ 1000 / (log 1000) ^ 6 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 6 := pow_pos h1000pos 6
+      have hle : (log 1000) ^ 6 ≤ (6.90777 : ℝ) ^ 6 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 6
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 6 - 1000 / (6.90777 : ℝ) ^ 6 ≤ (2.5504 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD7 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 7 - 1000 / (log 1000) ^ 7 ≤ (0.1377 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 7 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 7 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 7 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 7 ≤ 1000 / (log 1000) ^ 7 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 7 := pow_pos h1000pos 7
+      have hle : (log 1000) ^ 7 ≤ (6.90777 : ℝ) ^ 7 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 7
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 7 - 1000 / (6.90777 : ℝ) ^ 7 ≤ (0.1377 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hD8 : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 8 - 1000 / (log 1000) ^ 8 ≤ (0.0074 : ℝ) := by
+    have hu : (100000000 : ℝ) / (log (100000000 : ℝ)) ^ 8 ≤ (100000000 : ℝ) / (18.42064 : ℝ) ^ 8 :=
+      div_log_pow_le (a := (100000000 : ℝ)) 8 (L := (18.42064 : ℝ)) (by norm_num) hloglo (by norm_num)
+    have hv : (1000 : ℝ) / (6.90777 : ℝ) ^ 8 ≤ 1000 / (log 1000) ^ 8 := by
+      have hp : (0 : ℝ) < (log 1000) ^ 8 := pow_pos h1000pos 8
+      have hle : (log 1000) ^ 8 ≤ (6.90777 : ℝ) ^ 8 :=
+        pow_le_pow_left₀ h1000pos.le hlog1000hi 8
+      exact div_le_div_of_nonneg_left (by norm_num) hp hle
+    have hnum : (100000000 : ℝ) / (18.42064 : ℝ) ^ 8 - 1000 / (6.90777 : ℝ) ^ 8 ≤ (0.0074 : ℝ) := by norm_num
+    linarith [hu, hv, hnum]
+  have hs := liPV_series8 (100000000 : ℝ) (by norm_num)
+  have hrem := li_rem8_le (100000000 : ℝ) (by norm_num) (by norm_num)
+  have hI2 := li_two_le
+  have hli2 : liPV 2 ≤ (2 : ℝ) := liPV_two_le.2
+  have hli8 : liPV (100000000 : ℝ) ≤ (5762751.9 : ℝ) := by
+    linarith [hs, hrem, hI2, hli2, hD1, hD2, hD3, hD4, hD5, hD6, hD7, hD8]
+  have hDpos : (0 : ℝ) < log (100000000 : ℝ) - 1 - 1 / log (100000000 : ℝ) := by
+    have hp : (0 : ℝ) < log (100000000 : ℝ) := by linarith
+    have hinv : 1 / log (100000000 : ℝ) < 1 := by
+      rw [div_lt_one hp]; linarith
+    linarith
+  have hDle : log (100000000 : ℝ) - 1 - 1 / log (100000000 : ℝ) ≤ 17.36644 := by
+    have hp : (0 : ℝ) < log (100000000 : ℝ) := by linarith
+    have hm : (1 : ℝ) / 18.42072 ≤ 1 / log (100000000 : ℝ) :=
+      one_div_le_one_div_of_le hp hloghi
+    have hnum : (18.42072 : ℝ) - 1 - 1 / 18.42072 ≤ 17.36644 := by norm_num
+    linarith
+  have hfrac : (5758232.5 : ℝ) ≤
+      (100000000 : ℝ) / (log (100000000 : ℝ) - 1 - 1 / log (100000000 : ℝ)) := by
+    have hk : (100000000 : ℝ) / 17.36644 ≤
+        (100000000 : ℝ) / (log (100000000 : ℝ) - 1 - 1 / log (100000000 : ℝ)) :=
+      div_le_div_of_nonneg_left (by norm_num) hDpos hDle
+    have hnum : (5758232.5 : ℝ) ≤ (100000000 : ℝ) / 17.36644 := by norm_num
+    linarith
+  linarith [hg, hli8, hfrac]
 
 /-! ### The three range blocks, from the leaves -/
 
