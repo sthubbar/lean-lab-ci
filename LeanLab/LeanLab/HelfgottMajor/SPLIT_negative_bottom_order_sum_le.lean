@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_negative_mass_bottom_le
+import LeanLab.HelfgottMajor.NegativeBottomOrderZeroBracket735
 
 /-!
 Split of `negative_bottom_order_sum_le` in `LeanLab.HelfgottMajor.SPLIT_negative_mass_bottom_le`
@@ -29,6 +30,69 @@ AI wrote this Lean code. Binary Goldbach is open.
 
 namespace LeanLab.HelfgottMajor.Decomp431a
 open Real LeanLab.HelfgottArcs Decomp269a Decomp269b Decomp389b
+
+/-- One zero in the outer window makes the outer-window budget fail at modulus 19. -/
+private theorem negative_bottom_order_lower_window_budget_fails
+    (χ : DirichletCharacter ℂ 19) {z : ℂ}
+    (hzero : DirichletCharacter.LFunction χ z = 0)
+    (hre₀ : 0 < z.re) (hre₁ : z.re < 1)
+    (him₀ : -(3 / 2) < z.im) (him₁ : z.im < -(5 / 4)) :
+    (0.15 * Real.log (19 : ℝ) + 3.389) / 4 <
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3 / 2},
+        Set.indicator {ρ | -(3 / 2) < ρ.val.im ∧ ρ.val.im < -(5 / 4)}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) := by
+  let z₀ : ZeroCount1623.ZeroIdx χ (3 / 2) :=
+    ⟨z, hzero, hre₀, hre₁, (abs_le.mpr ⟨by linarith, by linarith⟩)⟩
+  let W : Set (ZeroCount1623.ZeroIdx χ (3 / 2)) :=
+    {ρ | -(3 / 2) < ρ.val.im ∧ ρ.val.im < -(5 / 4)}
+  let f : ZeroCount1623.ZeroIdx χ (3 / 2) → ℝ :=
+    W.indicator fun ρ => (ZeroCount1623.mult χ ρ.val : ℝ)
+  have hzW : z₀ ∈ W := ⟨him₀, him₁⟩
+  have hterm : (1 : ℝ) ≤ f z₀ := by
+    dsimp only [f]
+    rw [Set.indicator_of_mem hzW]
+    have hne : z ≠ 1 := by
+      intro h
+      rw [h] at hre₁
+      norm_num at hre₁
+    exact_mod_cast DecompJ1153.one_le_analyticOrderNatAt_LFunction 19 χ z hne hzero
+  have hsum := (ZeroCount1623.summable_zeroIdx χ (3 / 2) f).le_tsum z₀
+    (fun ρ _ => Set.indicator_nonneg (fun _ _ => Nat.cast_nonneg _) ρ)
+  have hlog : Real.log 19 < 3 := by
+    rw [Real.log_lt_iff_lt_exp (by norm_num), show (3 : ℝ) = (3 : ℕ) * 1 by norm_num,
+      Real.exp_nat_mul]
+    calc
+      (19 : ℝ) < (2.7 : ℝ) ^ (3 : ℕ) := by norm_num
+      _ ≤ Real.exp 1 ^ (3 : ℕ) := by
+        exact pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) _
+  have hbudget : (0.15 * Real.log (19 : ℝ) + 3.389) / 4 < 1 := by linarith
+  exact hbudget.trans_le (hterm.trans hsum)
+
+/-- A completed-L sign change in the outer window refutes the universal outer-window bound.
+The two endpoint signs are the externally certified numerical inputs. -/
+private theorem negative_bottom_order_lower_window_refuted_of_signs
+    (χ : DirichletCharacter ℂ 19) (hprim : χ.IsPrimitive) (hodd : χ.Odd) :
+    let s (t : ℝ) : ℂ := 1 / 2 + t * Complex.I
+    let W (t : ℝ) : ℂ := (19 : ℂ) ^ ((s t - 1 / 2) / 2) * χ.completedLFunction (s t)
+    (W (-1.461)).re < 0 → 0 < (W (-1.459)).re →
+      ¬ (∀ T : ℝ,
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+          Set.indicator {ρ | -(3 / 2) < ρ.val.im ∧ ρ.val.im < -(5 / 4)}
+            (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
+          (0.15 * log (19 : ℝ) + 3.389) / 4) := by
+  dsimp only
+  intro hleft hright hclaim
+  obtain ⟨t, ht, hzero⟩ := critical_line_zero_of_completed_re_signs χ hprim hodd
+    (a := -1.461) (b := -1.459) (by norm_num) hleft hright
+  let z : ℂ := 1 / 2 + (t : ℂ) * Complex.I
+  have hre : z.re = 1 / 2 := by norm_num [z, Complex.mul_re]
+  have him : z.im = t := by norm_num [z, Complex.mul_im]
+  have hbad := negative_bottom_order_lower_window_budget_fails χ hzero
+    (by rw [hre]; norm_num) (by rw [hre]; norm_num)
+    (by rw [him]; linarith [ht.1]) (by rw [him]; linarith [ht.2])
+  exact (not_le_of_gt hbad) (hclaim (3 / 2))
 
 /-- LEAF 1 of 2. The outer count. The multiplicity sum of the zeros of the window from minus
 three halves to minus five quarters is at most one quarter of the small height budget. This is
