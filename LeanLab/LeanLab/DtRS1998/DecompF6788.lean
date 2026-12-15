@@ -37,7 +37,8 @@ theorem leaf_k_17813_18125 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- LEAF. Third step of the block split. For every block index from 18126 up
 to but not including 18439, one finite list of primes certifies every even
@@ -49,7 +50,8 @@ theorem leaf_k_18126_18438 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- LEAF. Fourth step of the block split. For every block index from 18439 up
 to but not including 18752, one finite list of primes certifies every even
@@ -61,7 +63,8 @@ theorem leaf_k_18439_18751 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- LEAF. Fifth step of the block split. For every block index from 18752 up
 to but not including 19065, one finite list of primes certifies every even
@@ -73,7 +76,8 @@ theorem leaf_k_18752_19064 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- LEAF. Sixth step of the block split. For every block index from 19065 up
 to but not including 19378, one finite list of primes certifies every even
@@ -85,7 +89,8 @@ theorem leaf_k_19065_19377 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- LEAF. Seventh step of the block split. For every block index from 19378 up
 to but not including 19691, one finite list of primes certifies every even
@@ -97,7 +102,8 @@ theorem leaf_k_19378_19690 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- LEAF. Eighth step of the block split. For every block index from 19691 up
 to but not including 20000, one finite list of primes certifies every even
@@ -109,7 +115,8 @@ theorem leaf_k_19691_19999 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact cray_middle1_blocks_k_17500_20000 k (by omega) (by omega)
 
 /-- The eight smaller ranges cover every block index from 17500 up to but not
 including 20000. The corresponding finite certificate supplies the requested
