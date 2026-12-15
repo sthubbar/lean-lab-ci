@@ -11,12 +11,11 @@ version of that file whole, so no existing statement moves and no existing file 
 sorry, and the branch's new material lands here instead.
 
 The decomposition is kept as it was cut, with three corrections, all of them leaves the
-branch cut false. Seven LEAF theorems carry the branch's open bodies: the two Dusart explicit
-bounds for `pi`, the eight step integration by parts series for `liPV` with its remainder, the
-second elastic comparison, and the first two core inequalities. The first elastic comparison
-is PROVED below on the cut where it is true, and the second and third range blocks are
-restated as `*_of_leaves` and PROVED from the leaves, so that leaf set is shown to be
-sufficient for the step it was cut for.
+branch cut false. Six LEAF theorems carry the branch's open bodies: the two Dusart explicit
+bounds for `pi`, the eight step integration by parts series for `liPV` with its remainder, and
+the first two core inequalities. Both elastic comparisons are PROVED below on the cut where
+they are true, and the second and third range blocks are restated as `*_of_leaves` and PROVED
+from the leaves, so that leaf set is shown to be sufficient for the step it was cut for.
 
 The three refutations. `li_core_r4` is false (below); and both elastic comparisons
 `g1_mono` and `g2_mono` were cut with the hypothesis `2 <= x`, which is false, because the
@@ -24,8 +23,8 @@ comparison term has a pole inside `[2, inf)`. `liPV` is finite there, so the dif
 off to `-inf` just past the pole while it is finite just before it. At the poles themselves,
 `exp 1` for the first and `exp phi` for the second, `phi` the golden ratio, the left side
 passes through `+7.4 * 10^6` and back. `g1_mono` is proved here on `[3, inf)` from the
-in-tree `liPV_hasDeriv`, and `g2_mono` is carried as a leaf on `[exp (exp 1), inf)`, which is
-what the branch's own doc comments said before the statements dropped it.
+in-tree `liPV_hasDeriv`, and `g2_mono` is proved here on `[exp (exp 1), inf)`, which is what
+the branch's own doc comments said before the statements dropped it.
 
 The fourth core inequality is NOT carried, because it is false as the branch cut it.
 `li_core_r4` claimed `liPV x + 1/2 - x / (log x - 1 - 1 / log x) <= 4611.5` on
@@ -207,14 +206,136 @@ theorem g1_mono_of_three_le (x y : ℝ) (h1 : (3 : ℝ) ≤ x) (hxy : x ≤ y) :
       exact le_of_lt (one_div_pos.mpr (mul_pos hL hsq))
   exact hmono h1 (le_trans h1 hxy) hxy
 
-/-- LEAF: monotonicity of `liPV x - x / (log x - 1 - 1 / log x)` on `[e^e, infinity)`. The
+/-- `2 < exp (exp 1)`, so every point of the second range is above two. -/
+private lemma two_lt_expe : (2 : ℝ) < Real.exp (Real.exp 1) := by
+  have h1 : (2 : ℝ) < Real.exp 1 := Real.exp_one_gt_two
+  have h2 : Real.exp 1 < Real.exp (Real.exp 1) := Real.exp_lt_exp.mpr (by linarith)
+  linarith
+
+/-- `log t ≥ exp 1` for `t ≥ exp (exp 1)`, so the second denominator is past its pole. -/
+private lemma exp_one_le_log_of_expe_le {t : ℝ} (ht : Real.exp (Real.exp 1) ≤ t) :
+    Real.exp 1 ≤ log t := by
+  have h := Real.log_le_log (Real.exp_pos (Real.exp 1)) ht
+  rwa [Real.log_exp] at h
+
+/-- `0 < log t - 1 - 1 / log t` for `t ≥ exp (exp 1)`. The quadratic `L - 1 - 1 / L` has its
+positive root at the golden ratio `phi`, and `exp 1 > phi`; the range here starts at
+`log (exp (exp 1)) = exp 1`, which is past it. -/
+private lemma denom_pos_of_expe_le {t : ℝ} (ht : Real.exp (Real.exp 1) ≤ t) :
+    0 < log t - 1 - 1 / log t := by
+  have he : Real.exp 1 ≤ log t := exp_one_le_log_of_expe_le ht
+  have hepos : (0 : ℝ) < Real.exp 1 := Real.exp_pos 1
+  have hkey : (0 : ℝ) < Real.exp 1 - 1 - 1 / Real.exp 1 := by
+    have hsq : (0 : ℝ) < Real.exp 1 * Real.exp 1 - Real.exp 1 - 1 := by
+      nlinarith [Real.exp_one_gt_d9]
+    rw [show Real.exp 1 - 1 - 1 / Real.exp 1
+        = (Real.exp 1 * Real.exp 1 - Real.exp 1 - 1) / Real.exp 1 by field_simp]
+    exact div_pos hsq hepos
+  have hinv : 1 / log t ≤ 1 / Real.exp 1 := one_div_le_one_div_of_le hepos he
+  linarith
+
+/-- The algebra of the derivative identity: with `D = L - 1 - 1 / L`, which makes
+`L * D = L ^ 2 - L - 1`, the derivative of `liPV t - t / D` is `(3 L + 1) / (L ^ 3 D ^ 2)`. -/
+private lemma g2_algebra (L D : ℝ) (hL : 0 < L) (hD : 0 < D)
+    (hDL : L * D = L ^ 2 - L - 1) :
+    1 / L - (D - 1 - 1 / L ^ 2) / D ^ 2 = (3 * L + 1) / (L ^ 3 * D ^ 2) := by
+  have hLne : L ≠ 0 := ne_of_gt hL
+  have hDne : D ≠ 0 := ne_of_gt hD
+  field_simp
+  have h2 : L ^ 2 * D ^ 2 = (L ^ 2 - L - 1) ^ 2 := by
+    have h := congrArg (fun x => x ^ 2) hDL
+    ring_nf at h ⊢
+    exact h
+  have h3 : L ^ 3 * D = L ^ 2 * (L ^ 2 - L - 1) := by
+    calc L ^ 3 * D = L ^ 2 * (L * D) := by ring
+      _ = L ^ 2 * (L ^ 2 - L - 1) := by rw [hDL]
+  nlinarith [hDL, h2, h3]
+
+/-- The derivative of `liPV t - t / (log t - 1 - 1 / log t)` on `t ≥ exp (exp 1)` is
+`(3 log t + 1) / (log t ^ 3 * (log t - 1 - 1 / log t) ^ 2)`. -/
+private lemma hasDerivAt_g2 (t : ℝ) (ht : Real.exp (Real.exp 1) ≤ t) :
+    HasDerivAt (fun s : ℝ => liPV s - s / (log s - 1 - 1 / log s))
+      ((3 * log t + 1) / (log t ^ 3 * (log t - 1 - 1 / log t) ^ 2)) t := by
+  have ht2 : (2 : ℝ) < t := lt_of_lt_of_le two_lt_expe ht
+  have ht0 : 0 < t := by linarith
+  have hL : 0 < log t := by
+    have h1' : Real.exp 1 ≤ log t := exp_one_le_log_of_expe_le ht
+    linarith [Real.exp_one_gt_d9]
+  have hD : 0 < log t - 1 - 1 / log t := denom_pos_of_expe_le ht
+  have hinv_deriv : HasDerivAt (fun s : ℝ => (1 : ℝ) / log s) (-(1 / t) / (log t) ^ 2) t := by
+    have h := (Real.hasDerivAt_log ht0.ne').inv hL.ne'
+    convert h using 1 <;> first | (ext s; simp [one_div, Pi.inv_apply]) | (simp [one_div])
+  have hden : HasDerivAt (fun s : ℝ => log s - 1 - 1 / log s)
+      (1 / t - (-(1 / t) / (log t) ^ 2)) t := by
+    have h := ((Real.hasDerivAt_log ht0.ne').sub_const 1).sub hinv_deriv
+    convert h using 1 <;> simp [one_div]
+  have hdiv : HasDerivAt (fun s : ℝ => s / (log s - 1 - 1 / log s))
+      ((1 * (log t - 1 - 1 / log t) - t * (1 / t - (-(1 / t) / (log t) ^ 2)))
+        / (log t - 1 - 1 / log t) ^ 2) t := by
+    have h := (hasDerivAt_id t).div hden (ne_of_gt hD)
+    convert h using 1
+    · ext s; simp [Pi.div_apply]
+    · simp only [id_eq]
+  have hval : (1 / log t
+        - (1 * (log t - 1 - 1 / log t) - t * (1 / t - (-(1 / t) / (log t) ^ 2)))
+          / (log t - 1 - 1 / log t) ^ 2)
+      = (3 * log t + 1) / (log t ^ 3 * (log t - 1 - 1 / log t) ^ 2) := by
+    have hstep : t * (1 / t - (-(1 / t) / (log t) ^ 2)) = 1 + 1 / (log t) ^ 2 := by
+      field_simp
+      ring
+    have hDL : log t * (log t - 1 - 1 / log t) = log t ^ 2 - log t - 1 := by
+      field_simp
+    rw [hstep]
+    have hmain := g2_algebra (log t) (log t - 1 - 1 / log t) hL hD hDL
+    convert hmain using 1
+    ring
+  have hg : HasDerivAt (fun s : ℝ => liPV s - s / (log s - 1 - 1 / log s))
+      (1 / log t
+        - (1 * (log t - 1 - 1 / log t) - t * (1 / t - (-(1 / t) / (log t) ^ 2)))
+          / (log t - 1 - 1 / log t) ^ 2) t :=
+    (liPV_hasDeriv_local t ht2).sub hdiv
+  exact hg.congr_deriv hval
+
+/-- The derivative of `liPV t - t / (log t - 1 - 1 / log t)` on `t ≥ exp (exp 1)`, in `deriv`
+form. -/
+private lemma deriv_g2 (t : ℝ) (ht : Real.exp (Real.exp 1) ≤ t) :
+    deriv (fun s : ℝ => liPV s - s / (log s - 1 - 1 / log s)) t
+      = (3 * log t + 1) / (log t ^ 3 * (log t - 1 - 1 / log t) ^ 2) :=
+  (hasDerivAt_g2 t ht).deriv
+
+/-- `liPV t - t / (log t - 1 - 1 / log t)` is differentiable at every `t ≥ exp (exp 1)`. -/
+private lemma differentiableAt_g2 (t : ℝ) (ht : Real.exp (Real.exp 1) ≤ t) :
+    DifferentiableAt ℝ (fun s : ℝ => liPV s - s / (log s - 1 - 1 / log s)) t :=
+  (hasDerivAt_g2 t ht).differentiableAt
+
+/-- Monotonicity of `liPV x - x / (log x - 1 - 1 / log x)` on `[exp (exp 1), infinity)`. The
 branch cut this with `2 ≤ x`, which is false: the comparison term has a pole at `exp phi`,
-`phi` the golden ratio, where the left side runs to `-infinity`. The bound here starts above
-that pole, as the branch's doc comment said. -/
+`phi` the golden ratio, where the left side runs to `-infinity`. This is the second elastic
+comparison on the range where it holds, as the branch's doc comment said, PROVED from
+`liPV_hasDeriv` and the derivative identity above. -/
 theorem g2_mono_of_expe_le (x y : ℝ) (h1 : Real.exp (Real.exp 1) ≤ x) (hxy : x ≤ y) :
     liPV x - x / (log x - 1 - 1 / log x) ≤
       liPV y - y / (log y - 1 - 1 / log y) := by
-  sorry
+  have hmono : MonotoneOn (fun t : ℝ => liPV t - t / (log t - 1 - 1 / log t))
+      (Set.Ici (Real.exp (Real.exp 1))) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici _) ?_ ?_ ?_
+    · exact DifferentiableOn.continuousOn (fun t ht =>
+        (differentiableAt_g2 t ht).differentiableWithinAt)
+    · intro t ht
+      rw [interior_Ici, Set.mem_Ioi] at ht
+      exact (differentiableAt_g2 t ht.le).differentiableWithinAt
+    · intro t ht
+      rw [interior_Ici, Set.mem_Ioi] at ht
+      rw [deriv_g2 t ht.le]
+      have hL : 0 < log t := by
+        have h1' : Real.exp 1 ≤ log t := exp_one_le_log_of_expe_le ht.le
+        linarith [Real.exp_one_gt_d9]
+      have hD : 0 < log t - 1 - 1 / log t := denom_pos_of_expe_le ht.le
+      have hnum : (0 : ℝ) < 3 * log t + 1 := by linarith
+      have hden : (0 : ℝ) < log t ^ 3 * (log t - 1 - 1 / log t) ^ 2 :=
+        mul_pos (pow_pos hL 3) (pow_pos hD 2)
+      exact le_of_lt (div_pos hnum hden)
+  exact hmono h1 (le_trans h1 hxy) hxy
 
 /-! ### The three core inequalities, one per range block -/
 
