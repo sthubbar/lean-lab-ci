@@ -43,6 +43,19 @@ theorem negative_bottom_order_upper_lower_half (q : ℕ) [NeZero q]
         Set.indicator {ρ | -(5 / 4) ≤ ρ.val.im ∧ ρ.val.im < -(9 / 8)}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 8 := by
+  classical
+  letI : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+      Set.indicator {ρ | -(5 / 4) ≤ ρ.val.im ∧ ρ.val.im < -(9 / 8)}
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) :=
+    ZeroCount1623.summable_zeroIdx χ T _
+  have hnonneg : 0 ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | -(5 / 4) ≤ ρ.val.im ∧ ρ.val.im < -(9 / 8)}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) :=
+    Summable.tsum_nonneg fun ρ =>
+      Set.indicator_nonneg (fun _ _ => Nat.cast_nonneg _) ρ
   sorry
 
 /-- LEAF 2 of 2. The upper half of the window. The multiplicity sum of the zeros of the window
@@ -57,6 +70,19 @@ theorem negative_bottom_order_upper_upper_half (q : ℕ) [NeZero q]
         Set.indicator {ρ | -(9 / 8) ≤ ρ.val.im ∧ ρ.val.im < -1}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 8 := by
+  classical
+  letI : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+      Set.indicator {ρ | -(9 / 8) ≤ ρ.val.im ∧ ρ.val.im < -1}
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) :=
+    ZeroCount1623.summable_zeroIdx χ T _
+  have hnonneg : 0 ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | -(9 / 8) ≤ ρ.val.im ∧ ρ.val.im < -1}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) :=
+    Summable.tsum_nonneg fun ρ =>
+      Set.indicator_nonneg (fun _ _ => Nat.cast_nonneg _) ρ
   sorry
 
 /-- The sealed statement of `negative_bottom_order_upper_window`, assembled from the two
