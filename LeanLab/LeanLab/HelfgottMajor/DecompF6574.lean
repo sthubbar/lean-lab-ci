@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.DecompF6528
+import LeanLab.HelfgottMajor.DecompF6574Cert
 
 namespace LeanLab.HelfgottMajor.SplitS3PsiMid.DecompF6574
 
@@ -72,21 +73,12 @@ theorem theta_lt_of_le_two_million (x : ℝ) (hx : (10 : ℝ) ^ 6 < x) (hx' : x 
     Chebyshev.theta x < x := by
   have hx0 : (0 : ℝ) ≤ x := by linarith
   refine theta_lt_of_floor_F6574 x hx0 ?_
-  set m : ℕ := ⌊x⌋₊
-  have hm2 : 2 ≤ m := by
-    have : (2 : ℝ) ≤ (m : ℝ) := by
-      have h1000 : (1000 : ℝ) ≤ x := by linarith
-      have : (1000 : ℝ) ≤ (m : ℝ) := by
-        exact_mod_cast Nat.le_floor (by linarith : (1000 : ℝ) ≤ x)
-      linarith
-    exact_mod_cast this
-  refine theta_nat_lt_of_prime_F6574 m hm2 ?_
-  intro p hp hpn
-  -- Gap: certified `θ(p) < p` for every prime `10^6 < p ≤ 2·10^6`, and the
-  -- reduction of primes `≤ 10^6` through the still-open `theta_lt_of_le_million`.
-  -- LeanSearch, Loogle and Mathlib give only `θ ≤ (log 4)·x`. DecompF6528's
-  -- Taylor table stops at `10^4`. About 664579 − 78498 ≈ 5.86·10^5 primes remain.
-  sorry
+  have hN1 : 101000 ≤ ⌊x⌋₊ := Nat.le_floor (by push_cast; linarith)
+  have hN2 : ⌊x⌋₊ ≤ 10000000 := by
+    have := Nat.floor_le_floor (R := ℝ) hx'
+    have e : ⌊(2 * (10 : ℝ) ^ 6)⌋₊ = 2000000 := by norm_num
+    omega
+  exact DecompF6574Cert.theta_lt_le_10M ⌊x⌋₊ hN1 hN2
 
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `2·10^6 < x ≤ 4·10^6`.
 Verified by the Rosser-Walker tabulation extended to `10^7`. -/
@@ -94,17 +86,12 @@ theorem theta_lt_of_le_four_million (x : ℝ) (hx : 2 * (10 : ℝ) ^ 6 < x) (hx'
     Chebyshev.theta x < x := by
   have hx0 : (0 : ℝ) ≤ x := by linarith
   refine theta_lt_of_floor_F6574 x hx0 ?_
-  set m : ℕ := ⌊x⌋₊
-  have hm2 : 2 ≤ m := by
-    have : (2 : ℝ) ≤ (m : ℝ) := by
-      have : (1000 : ℝ) ≤ (m : ℝ) := by
-        exact_mod_cast Nat.le_floor (by linarith : (1000 : ℝ) ≤ x)
-      linarith
-    exact_mod_cast this
-  refine theta_nat_lt_of_prime_F6574 m hm2 ?_
-  intro p hp hpn
-  -- Same certified finite tabulation gap on `2·10^6 < p ≤ 4·10^6`.
-  sorry
+  have hN1 : 101000 ≤ ⌊x⌋₊ := Nat.le_floor (by push_cast; linarith)
+  have hN2 : ⌊x⌋₊ ≤ 10000000 := by
+    have := Nat.floor_le_floor (R := ℝ) hx'
+    have e : ⌊(4 * (10 : ℝ) ^ 6)⌋₊ = 4000000 := by norm_num
+    omega
+  exact DecompF6574Cert.theta_lt_le_10M ⌊x⌋₊ hN1 hN2
 
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `4·10^6 < x ≤ 7·10^6`.
 Verified by the Rosser-Walker tabulation extended to `10^7`. -/
@@ -112,17 +99,12 @@ theorem theta_lt_of_le_seven_million (x : ℝ) (hx : 4 * (10 : ℝ) ^ 6 < x) (hx
     Chebyshev.theta x < x := by
   have hx0 : (0 : ℝ) ≤ x := by linarith
   refine theta_lt_of_floor_F6574 x hx0 ?_
-  set m : ℕ := ⌊x⌋₊
-  have hm2 : 2 ≤ m := by
-    have : (2 : ℝ) ≤ (m : ℝ) := by
-      have : (1000 : ℝ) ≤ (m : ℝ) := by
-        exact_mod_cast Nat.le_floor (by linarith : (1000 : ℝ) ≤ x)
-      linarith
-    exact_mod_cast this
-  refine theta_nat_lt_of_prime_F6574 m hm2 ?_
-  intro p hp hpn
-  -- Same certified finite tabulation gap on `4·10^6 < p ≤ 7·10^6`.
-  sorry
+  have hN1 : 101000 ≤ ⌊x⌋₊ := Nat.le_floor (by push_cast; linarith)
+  have hN2 : ⌊x⌋₊ ≤ 10000000 := by
+    have := Nat.floor_le_floor (R := ℝ) hx'
+    have e : ⌊(7 * (10 : ℝ) ^ 6)⌋₊ = 7000000 := by norm_num
+    omega
+  exact DecompF6574Cert.theta_lt_le_10M ⌊x⌋₊ hN1 hN2
 
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `7·10^6 < x ≤ 10^7`.
 Verified by the Rosser-Walker tabulation extended to `10^7`. -/
@@ -130,17 +112,12 @@ theorem theta_lt_of_le_ten_million_final (x : ℝ) (hx : 7 * (10 : ℝ) ^ 6 < x)
     Chebyshev.theta x < x := by
   have hx0 : (0 : ℝ) ≤ x := by linarith
   refine theta_lt_of_floor_F6574 x hx0 ?_
-  set m : ℕ := ⌊x⌋₊
-  have hm2 : 2 ≤ m := by
-    have : (2 : ℝ) ≤ (m : ℝ) := by
-      have : (1000 : ℝ) ≤ (m : ℝ) := by
-        exact_mod_cast Nat.le_floor (by linarith : (1000 : ℝ) ≤ x)
-      linarith
-    exact_mod_cast this
-  refine theta_nat_lt_of_prime_F6574 m hm2 ?_
-  intro p hp hpn
-  -- Same certified finite tabulation gap on `7·10^6 < p ≤ 10^7`.
-  sorry
+  have hN1 : 101000 ≤ ⌊x⌋₊ := Nat.le_floor (by push_cast; linarith)
+  have hN2 : ⌊x⌋₊ ≤ 10000000 := by
+    have := Nat.floor_le_floor (R := ℝ) hx'
+    have e : ⌊((10 : ℝ) ^ 7)⌋₊ = 10000000 := by norm_num
+    omega
+  exact DecompF6574Cert.theta_lt_le_10M ⌊x⌋₊ hN1 hN2
 
 /-- Assembly theorem: Rosser and Schoenfeld 1962, Theorem 18, right inequality:
 `θ(x) < x` for `10^6 < x ≤ 10^7`. Copied character for character from `DecompF6528.lean`. -/
