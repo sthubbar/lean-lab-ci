@@ -28,6 +28,7 @@ claimed to follow from Wu's printed 3.8.
 No definitions added. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.Split118WuR2
+import LeanLab.Cai2002.Split118WuR2Block
 
 open Filter Finset Real
 open scoped ComplexConjugate
@@ -130,7 +131,8 @@ theorem leaf_wu_R2_large_dyadic_pps :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA hcase
+  exact leaf_wu_R2_block_case_one θ ε A hε (le_of_lt hε) hθ (by linarith) hθ1 hA
 
 open Classical in
 /-- LEAF: Wu 1993 pages 124 to 128, relation 3.8, case II, L above x^(1/2 + epsilon), same statement as the first case, by the method of Ricci. Here m, h, z are chosen for each (f, chi), the repair of the QUESTION above. Class HARD, a CITED wall. -/
