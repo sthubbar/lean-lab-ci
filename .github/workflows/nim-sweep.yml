@@ -12,6 +12,8 @@
 # FIFTH PROVIDER, lrefresh 20261211T1830Z: Poe, kimi-k3.1-pro then deepseek-v4-pro-t then gpt-oss-120b-t, each call only when the point balance covers it.
 # SIXTH AND SEVENTH PROVIDERS, lrefresh 20261214T1800Z: Requesty free models, NIM_RQ_CALLS 10 per shard, at most 160 a day under its 200; DashScope Qwen
 # free quota models listed in repo variable DASHSCOPE_FREE_MODELS only, NIM_DS_CALLS 2 per shard; empty list or secret logs SKIP. Secrets REQUESTY_API_KEY, DASHSCOPE_API_KEY.
+# EIGHTH PROVIDER, lrefresh 20261214T2330Z: Volcengine Ark Doubao and DeepSeek free token models listed in repo variable VOLC_FREE_MODELS only,
+# NIM_VK_CALLS 2 per shard; empty list or secret logs SKIP, since a model past its free tokens bills. Secret VOLCENGINE_API_KEY.
 # SCHEDULE BACKSTOP: GitHub fires this repo's crons hours late or not at all, so sweep_import.py on the PC dispatches a run when none started in 3 h. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
 name: nim-sweep
 on:
@@ -118,6 +120,9 @@ jobs:
           REQUESTY_API_KEY: ${{ secrets.REQUESTY_API_KEY }}
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
           NIM_DS_MODELS: ${{ vars.DASHSCOPE_FREE_MODELS }}
+          VOLCENGINE_API_KEY: ${{ secrets.VOLCENGINE_API_KEY }}
+          NIM_VK_MODELS: ${{ vars.VOLC_FREE_MODELS }}
+          NIM_VK_CALLS: '2'
           NIM_RQ_CALLS: '10'
           NIM_DS_CALLS: '2'
           NIM_POE_EXPECT: '3'
