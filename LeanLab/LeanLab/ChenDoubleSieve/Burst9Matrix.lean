@@ -1,3 +1,18 @@
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_0_0
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_0_4
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_0_3
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_0_2
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_0_1
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_1_0
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_1_3
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_1_2
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_1_1
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_2_0
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_2_3
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_2_2
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_2_1
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_3_0
+import LeanLab.ChenDoubleSieve.P2M_Burst9_entry_5_0_bridge
 import LeanLab.ChenDoubleSieve.Table1Algebra
 import LeanLab.ChenDoubleSieve.Burst9MatrixCol0
 
@@ -21034,27 +21049,27 @@ private theorem entry_3_6_leaf :
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{1,1} = ∫_{1}^{2.2} Ξ₂(t; 2.2, 4.54, 3.53, 2.90, 2.44) dt ≥ 1551926/10⁷`.
 scipy value 0.1551926574, margin 0.57e−7. -/
 theorem entry_0_0 : (candidateMatrixQ 0 0 : ℝ) ≤ integralMatrix 0 0 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_0_0.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{1,2} = ∫_{2.2}^{2.3} Ξ₂(t; 2.2, 4.54, 3.53, 2.90, 2.44) dt ≥ 261910/10⁷`.
 scipy value 0.0261910681, margin 0.68e−7. -/
 theorem entry_0_1 : (candidateMatrixQ 0 1 : ℝ) ≤ integralMatrix 0 1 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_0_1.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{1,3} = ∫_{2.3}^{2.4} Ξ₂(t; 2.2, 4.54, 3.53, 2.90, 2.44) dt ≥ 266515/10⁷`.
 scipy value 0.0266515083, margin 0.08e−7. -/
 theorem entry_0_2 : (candidateMatrixQ 0 2 : ℝ) ≤ integralMatrix 0 2 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_0_2.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{1,4} = ∫_{2.4}^{2.5} Ξ₂(t; 2.2, 4.54, 3.53, 2.90, 2.44) dt ≥ 269346/10⁷`.
 scipy value 0.0269346906, margin 0.91e−7. -/
 theorem entry_0_3 : (candidateMatrixQ 0 3 : ℝ) ≤ integralMatrix 0 3 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_0_3.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{1,5} = ∫_{2.5}^{2.6} Ξ₂(t; 2.2, 4.54, 3.53, 2.90, 2.44) dt ≥ 271084/10⁷`.
 scipy value 0.0271084782, margin 0.78e−7. -/
 theorem entry_0_4 : (candidateMatrixQ 0 4 : ℝ) ≤ integralMatrix 0 4 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_0_4.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{1,6} = ∫_{2.6}^{2.7} Ξ₂(t; 2.2, 4.54, 3.53, 2.90, 2.44) dt ≥ 274861/10⁷`.
 scipy value 0.0274861583, margin 0.58e−7. -/
@@ -21079,22 +21094,22 @@ theorem entry_0_8 : (candidateMatrixQ 0 8 : ℝ) ≤ integralMatrix 0 8 := by
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{2,1} = ∫_{1}^{2.2} Ξ₂(t; 2.3, 4.50, 3.54, 2.88, 2.43) dt ≥ 1537386/10⁷`.
 scipy value 0.1537386795, margin 0.80e−7. -/
 theorem entry_1_0 : (candidateMatrixQ 1 0 : ℝ) ≤ integralMatrix 1 0 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_1_0.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{2,2} = ∫_{2.2}^{2.3} Ξ₂(t; 2.3, 4.50, 3.54, 2.88, 2.43) dt ≥ 255908/10⁷`.
 scipy value 0.0255908608, margin 0.61e−7. -/
 theorem entry_1_1 : (candidateMatrixQ 1 1 : ℝ) ≤ integralMatrix 1 1 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_1_1.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{2,3} = ∫_{2.3}^{2.4} Ξ₂(t; 2.3, 4.50, 3.54, 2.88, 2.43) dt ≥ 260352/10⁷`.
 scipy value 0.0260352023, margin 0.02e−7. -/
 theorem entry_1_2 : (candidateMatrixQ 1 2 : ℝ) ≤ integralMatrix 1 2 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_1_2.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{2,4} = ∫_{2.4}^{2.5} Ξ₂(t; 2.3, 4.50, 3.54, 2.88, 2.43) dt ≥ 262914/10⁷`.
 scipy value 0.0262914366, margin 0.37e−7. -/
 theorem entry_1_3 : (candidateMatrixQ 1 3 : ℝ) ≤ integralMatrix 1 3 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_1_3.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{2,5} = ∫_{2.5}^{2.6} Ξ₂(t; 2.3, 4.50, 3.54, 2.88, 2.43) dt ≥ 265826/10⁷`.
 scipy value 0.0265826524, margin 0.52e−7. -/
@@ -21124,22 +21139,22 @@ theorem entry_1_8 : (candidateMatrixQ 1 8 : ℝ) ≤ integralMatrix 1 8 := by
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{3,1} = ∫_{1}^{2.2} Ξ₂(t; 2.4, 4.46, 3.57, 2.87, 2.40) dt ≥ 1525199/10⁷`.
 scipy value 0.1525199200, margin 0.20e−7. -/
 theorem entry_2_0 : (candidateMatrixQ 2 0 : ℝ) ≤ integralMatrix 2 0 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_2_0.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{3,2} = ∫_{2.2}^{2.3} Ξ₂(t; 2.4, 4.46, 3.57, 2.87, 2.40) dt ≥ 250515/10⁷`.
 scipy value 0.0250515037, margin 0.04e−7. -/
 theorem entry_2_1 : (candidateMatrixQ 2 1 : ℝ) ≤ integralMatrix 2 1 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_2_1.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{3,3} = ∫_{2.3}^{2.4} Ξ₂(t; 2.4, 4.46, 3.57, 2.87, 2.40) dt ≥ 254743/10⁷`.
 scipy value 0.0254743353, margin 0.35e−7. -/
 theorem entry_2_2 : (candidateMatrixQ 2 2 : ℝ) ≤ integralMatrix 2 2 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_2_2.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{3,4} = ∫_{2.4}^{2.5} Ξ₂(t; 2.4, 4.46, 3.57, 2.87, 2.40) dt ≥ 257327/10⁷`.
 scipy value 0.0257327789, margin 0.79e−7. -/
 theorem entry_2_3 : (candidateMatrixQ 2 3 : ℝ) ≤ integralMatrix 2 3 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_2_3.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{3,5} = ∫_{2.5}^{2.6} Ξ₂(t; 2.4, 4.46, 3.57, 2.87, 2.40) dt ≥ 261548/10⁷`.
 scipy value 0.0261548552, margin 0.55e−7. -/
@@ -21169,7 +21184,7 @@ theorem entry_2_8 : (candidateMatrixQ 2 8 : ℝ) ≤ integralMatrix 2 8 := by
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{4,1} = ∫_{1}^{2.2} Ξ₂(t; 2.5, 4.12, 3.56, 2.91, 2.50) dt ≥ 1549103/10⁷`.
 scipy value 0.1549103474, margin 0.47e−7. -/
 theorem entry_3_0 : (candidateMatrixQ 3 0 : ℝ) ≤ integralMatrix 3 0 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_3_0.solution
 
 /-- LEAF. Wu 2004 display 7.1, kernel of display 3.22, page 15: `a_{4,2} = ∫_{2.2}^{2.3} Ξ₂(t; 2.5, 4.12, 3.56, 2.91, 2.50) dt ≥ 239617/10⁷`.
 scipy value 0.0239617849, margin 0.85e−7. -/
@@ -21259,7 +21274,7 @@ theorem entry_4_8 : (candidateMatrixQ 4 8 : ℝ) ≤ integralMatrix 4 8 := by
 /-- LEAF. Wu 2004 display 7.2, kernel of display 3.21, page 14: `a_{6,1} = ∫_{1}^{2.2} Ξ₁(t; 2.7, 3.47) dt ≥ 1602317/10⁷`.
 scipy value 0.1602317488, margin 0.49e−7. -/
 theorem entry_5_0 : (candidateMatrixQ 5 0 : ℝ) ≤ integralMatrix 5 0 := by
-  sorry
+  exact LeanLab.P2M.B9_entry_5_0_bridge.bridge
 
 /-- LEAF. Wu 2004 display 7.2, kernel of display 3.21, page 14: `a_{6,2} = ∫_{2.2}^{2.3} Ξ₁(t; 2.7, 3.47) dt ≥ 234607/10⁷`.
 scipy value 0.0234607924, margin 0.92e−7. -/

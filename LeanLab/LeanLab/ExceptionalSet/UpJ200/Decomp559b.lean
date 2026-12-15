@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_Decomp559b_leaf_near_zero_selected
+import LeanLab.ExceptionalSet.SPLIT_Decomp559b_838
 
 namespace LeanLab.ExceptionalSet.UpJ200.Decomp559b
 open Real Finset Filter
@@ -22,7 +22,7 @@ theorem leaf_absent_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j) := by
-  sorry
+  exact leaf_absent_selected838 γ h1 h2 a ha
 
 /-- LEAF: P0082 page 363 case ii a after display 20.
 Only the coprime exceptional conductor case is included. -/
@@ -39,7 +39,7 @@ theorem leaf_coprime_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j) := by
-  sorry
+  exact leaf_coprime_selected838 γ h1 h2 a ha
 
 /-- LEAF: P0082 page 363 case ii b and display 21.
 Only the nonempty prime product case is included. -/
@@ -57,7 +57,7 @@ theorem leaf_prime_product_selected (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j) := by
-  sorry
+  exact leaf_prime_product_selected838 γ h1 h2 a ha
 
 /-- LEAF: P0082 page 364 case ii d and page 358 display 10.
 Only the empty prime product with small conductor case is included. -/

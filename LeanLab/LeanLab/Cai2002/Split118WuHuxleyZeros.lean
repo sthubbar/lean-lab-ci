@@ -19,7 +19,9 @@ with multiplicity `analyticOrderNatAt riemannZeta rho`, so no simplicity of zero
   `IsCompact.inter_riemannZetaZeros_finite`.
 * LEAF `leaf_wuHux_explicit_formula`, class HARD, CITED: the truncated explicit formula,
   Davenport, Multiplicative Number Theory, chapter 17, displays 9 and 10, with T <= X.
-* LEAF `leaf_wuHux_zero_count`, class HARD, CITED: N(T) << T log T, Davenport chapter 15.
+* PROVED here `leaf_wuHux_zero_count`: N(T) << T log T, Davenport chapter 15, display 1, is
+  now proved from the in-tree window count `PNTPort.ExplicitPsi1.fiber_count`, so the
+  import of `PNTPort.ExplicitPsi1.ZeroSum` is the one new import of this file.
 * LEAF `leaf_wuHux_density`, class HARD, CITED: the Ingham Huxley zero density estimate
   N(sigma, T) << T^(12 (1 - sigma)/5) log^B T for 1/2 <= sigma <= 1, Huxley 1972 for
   3/4 <= sigma <= 1 and Ingham 1940 below, Ivic, The Riemann Zeta Function, Theorem 11.1.
@@ -37,6 +39,7 @@ with multiplicity `analyticOrderNatAt riemannZeta rho`, so no simplicity of zero
 No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.Split118WuR1Large
+import LeanLab.PNTPort.ExplicitPsi1.ZeroSum
 
 open Filter Finset Real
 noncomputable section
@@ -68,12 +71,177 @@ theorem leaf_wuHux_explicit_formula :
 
 /-- LEAF: the Riemann von Mangoldt bound N(T) << T log T for the number of nontrivial zeros
 with |gamma| <= T, counted with multiplicity, Davenport, Multiplicative Number Theory, chapter 15,
-display 1. Class HARD, a CITED wall; WAITING COPY of Davenport chapter 15. -/
+display 1. PROVED here, no cited input: `PNTPort.ExplicitPsi1.fiber_count` gives at most
+4 C log n zeros with multiplicity on each band n - 1 < |Im rho| <= n, n at least 5, from Jensen
+applied to zeta on the window of `PNTPort.ZetaZeros.Count`, and the bands up to the height, plus
+the fixed bucket |Im rho| <= 32, sum to 4 C ceil T log ceil T, which is at most 16 C T log T.
+The statement is unchanged and the import of `PNTPort.ExplicitPsi1.ZeroSum` is the one addition. -/
 theorem leaf_wuHux_zero_count :
     ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 2 ≤ T →
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T * Real.log T := by
-  sorry
+  obtain ⟨C, hC, hfib⟩ := LeanLab.PNTPort.ExplicitPsi1.fiber_count
+  have hC4 : (0 : ℝ) < 4 * C := by positivity
+  set small : Finset ℂ := (wuHux_zeros_finite 32).toFinset with hsmalldef
+  set M : ℝ := ∑ ρ ∈ small, (analyticOrderNatAt riemannZeta ρ : ℝ) with hMdef
+  have hM0 : 0 ≤ M := by
+    rw [hMdef]; exact Finset.sum_nonneg fun _ _ => by positivity
+  refine ⟨M + 16 * C + 1, by positivity, ?_⟩
+  intro T hT
+  have hlogT : 0 < Real.log T := Real.log_pos (by linarith)
+  have hTlog : 1 ≤ T * Real.log T := by
+    have h2T : Real.log 2 ≤ Real.log T := Real.log_le_log (by norm_num) hT
+    have h21 : (1 : ℝ) / 2 ≤ Real.log 2 := by
+      have := Real.log_two_gt_d9; linarith
+    nlinarith
+  -- the cumulative bound at integer heights, fiber by fiber above height 32
+  have hstep : ∀ N : ℕ, 32 ≤ N →
+      ∑ ρ ∈ (wuHux_zeros_finite (N : ℝ)).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        M + 4 * C * (N : ℝ) * Real.log N := by
+    intro N hN
+    have hNR : (32 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    have hsub : small ⊆ (wuHux_zeros_finite (N : ℝ)).toFinset := by
+      rw [hsmalldef]
+      refine Set.Finite.toFinset_mono ?_
+      intro ρ hρ
+      simp only [Set.mem_setOf_eq] at hρ ⊢
+      exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, le_trans hρ.2.2.2 hNR⟩
+    set s : Finset ℂ := (wuHux_zeros_finite (N : ℝ)).toFinset \ small with hsdef
+    have hmap : ∀ ρ ∈ s, Nat.ceil |ρ.im| ∈ Finset.Icc 33 N := by
+      intro ρ hρ
+      rw [hsdef, Finset.mem_sdiff] at hρ
+      obtain ⟨hρN, hρnot⟩ := hρ
+      simp only [Set.Finite.mem_toFinset, Set.mem_setOf_eq] at hρN
+      have him32 : 32 < |ρ.im| := by
+        by_contra hle
+        apply hρnot
+        rw [hsmalldef]
+        simp only [Set.Finite.mem_toFinset, Set.mem_setOf_eq]
+        exact ⟨hρN.1, hρN.2.1, hρN.2.2.1, le_of_not_gt hle⟩
+      refine Finset.mem_Icc.mpr ⟨?_, ?_⟩
+      · by_contra hlt
+        have h32 : Nat.ceil |ρ.im| ≤ 32 := by omega
+        have hle := (Nat.ceil_le.mp h32)
+        norm_num at hle
+        linarith
+      · exact Nat.ceil_le.mpr hρN.2.2.2
+    have hfiber : ∑ ρ ∈ s, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        4 * C * (N : ℝ) * Real.log N := by
+      have hswap := Finset.sum_fiberwise_of_maps_to (t := Finset.Icc 33 N)
+        (g := fun ρ => Nat.ceil |ρ.im|)
+        (f := fun ρ => (analyticOrderNatAt riemannZeta ρ : ℝ)) hmap
+      rw [← hswap]
+      have h1 : ∀ y ∈ Finset.Icc 33 N,
+          ∑ ρ ∈ s.filter (fun ρ => Nat.ceil |ρ.im| = y),
+            (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 4 * C * Real.log (y : ℝ) := by
+        intro y hy
+        obtain ⟨hy33, hyN⟩ := Finset.mem_Icc.mp hy
+        have hy5 : 5 ≤ y := by omega
+        refine hfib y hy5 _ ?_
+        intro ρ hρ
+        obtain ⟨hρs, hρy⟩ := Finset.mem_filter.mp hρ
+        rw [hsdef, Finset.mem_sdiff] at hρs
+        obtain ⟨hρN, _⟩ := hρs
+        simp only [Set.Finite.mem_toFinset, Set.mem_setOf_eq] at hρN
+        refine ⟨hρN.1, ?_, ?_⟩
+        · have hlt := Nat.ceil_lt_add_one (abs_nonneg ρ.im)
+          rw [hρy] at hlt
+          have : (y : ℝ) < |ρ.im| + 1 := hlt
+          linarith
+        · have hle := Nat.le_ceil |ρ.im|
+          rw [hρy] at hle
+          exact hle
+      refine le_trans (Finset.sum_le_sum h1) ?_
+      have h2 : ∀ y ∈ Finset.Icc 33 N, 4 * C * Real.log (y : ℝ) ≤ 4 * C * Real.log N := by
+        intro y hy
+        obtain ⟨hy33, hyN⟩ := Finset.mem_Icc.mp hy
+        have hy0 : (0 : ℝ) < (y : ℝ) := by exact_mod_cast (by omega : 0 < y)
+        have hylog : Real.log (y : ℝ) ≤ Real.log N := Real.log_le_log hy0 (by exact_mod_cast hyN)
+        exact mul_le_mul_of_nonneg_left hylog (by positivity)
+      have h3 : ∑ y ∈ Finset.Icc 33 N, 4 * C * Real.log N
+          = ((Finset.Icc 33 N).card : ℝ) * (4 * C * Real.log N) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+      have h4 : ((Finset.Icc 33 N).card : ℝ) ≤ (N : ℝ) := by
+        have hc : (Finset.Icc 33 N).card ≤ N := by rw [Nat.card_Icc]; omega
+        exact_mod_cast hc
+      have h5 : ((Finset.Icc 33 N).card : ℝ) * (4 * C * Real.log N) ≤
+          (N : ℝ) * (4 * C * Real.log N) := by
+        exact mul_le_mul_of_nonneg_right h4 (by positivity)
+      calc ∑ y ∈ Finset.Icc 33 N, 4 * C * Real.log (y : ℝ)
+          ≤ ∑ y ∈ Finset.Icc 33 N, 4 * C * Real.log N := Finset.sum_le_sum h2
+        _ = ((Finset.Icc 33 N).card : ℝ) * (4 * C * Real.log N) := h3
+        _ ≤ (N : ℝ) * (4 * C * Real.log N) := h5
+        _ = 4 * C * (N : ℝ) * Real.log N := by ring
+    have hsplit := Finset.sum_sdiff (s₁ := small)
+      (s₂ := (wuHux_zeros_finite (N : ℝ)).toFinset)
+      (f := fun ρ => (analyticOrderNatAt riemannZeta ρ : ℝ)) hsub
+    have hMeq : ∑ ρ ∈ small, (analyticOrderNatAt riemannZeta ρ : ℝ) = M := hMdef
+    linarith
+  rcases le_or_gt T 32 with hsmallT | hbigT
+  · -- below the bucket: the sum is inside the fixed finset of height 32
+    have hsubT : (wuHux_zeros_finite T).toFinset ⊆ small := by
+      rw [hsmalldef]
+      refine Set.Finite.toFinset_mono ?_
+      intro ρ hρ
+      simp only [Set.mem_setOf_eq] at hρ ⊢
+      exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, le_trans hρ.2.2.2 hsmallT⟩
+    have hle : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ M := by
+      rw [hMdef]
+      exact Finset.sum_le_sum_of_subset_of_nonneg hsubT (fun _ _ _ => by positivity)
+    have hMle : M ≤ M * (T * Real.log T) := le_mul_of_one_le_right hM0 hTlog
+    have hgoal : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ)
+        ≤ (M + 16 * C + 1) * T * Real.log T := by
+      have h2 : M * (T * Real.log T) ≤ (M + 16 * C + 1) * (T * Real.log T) :=
+        mul_le_mul_of_nonneg_right (by linarith) (by nlinarith [hTlog])
+      have h3 : (M + 16 * C + 1) * (T * Real.log T) = (M + 16 * C + 1) * T * Real.log T := by ring
+      linarith
+    exact hgoal
+  · -- above the bucket: the fiber estimate at the integer height ceil T
+    set N : ℕ := Nat.ceil T with hNdef
+    have hN32 : 32 ≤ N := by
+      have h1 : T ≤ (N : ℝ) := by rw [hNdef]; exact Nat.le_ceil T
+      have : (32 : ℝ) ≤ (N : ℝ) := by linarith
+      exact_mod_cast this
+    have hTN : T ≤ (N : ℝ) := by rw [hNdef]; exact Nat.le_ceil T
+    have hsubT : (wuHux_zeros_finite T).toFinset ⊆ (wuHux_zeros_finite (N : ℝ)).toFinset := by
+      refine Set.Finite.toFinset_mono ?_
+      intro ρ hρ
+      simp only [Set.mem_setOf_eq] at hρ ⊢
+      exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, le_trans hρ.2.2.2 hTN⟩
+    have hmono : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ)
+        ≤ ∑ ρ ∈ (wuHux_zeros_finite (N : ℝ)).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsubT (fun _ _ _ => by positivity)
+    have hub := hstep N hN32
+    have hN2 : (N : ℝ) ≤ 2 * T := by
+      have hlt := Nat.ceil_lt_add_one (le_of_lt (by linarith : (0:ℝ) < T))
+      have hlt' : (N : ℝ) < T + 1 := hlt
+      linarith
+    have hlogN : Real.log (N : ℝ) ≤ 2 * Real.log T := by
+      have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+      have h1 : Real.log (N : ℝ) ≤ Real.log (2 * T) := Real.log_le_log hNpos hN2
+      have h2 : Real.log (2 * T) = Real.log 2 + Real.log T :=
+        Real.log_mul (by norm_num) (by linarith)
+      have h3 : Real.log 2 ≤ Real.log T := Real.log_le_log (by norm_num) (by linarith)
+      linarith
+    have hlogN0 : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ N))
+    have hmul : (N : ℝ) * Real.log N ≤ (2 * T) * (2 * Real.log T) :=
+      mul_le_mul hN2 hlogN hlogN0 (by linarith)
+    have h8 : 4 * C * (N : ℝ) * Real.log N ≤ 16 * C * (T * Real.log T) := by
+      have := mul_le_mul_of_nonneg_left hmul (le_of_lt hC4)
+      nlinarith [this]
+    have hMle : M ≤ M * (T * Real.log T) := le_mul_of_one_le_right hM0 hTlog
+    have hgoal : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ)
+        ≤ (M + 16 * C + 1) * T * Real.log T := by
+      have h1 : M + 4 * C * (N : ℝ) * Real.log N ≤ M * (T * Real.log T) + 16 * C * (T * Real.log T) := by
+        linarith
+      have h2 : M * (T * Real.log T) + 16 * C * (T * Real.log T)
+          ≤ (M + 16 * C + 1) * T * Real.log T := by
+        have hexp : (M + 16 * C + 1) * T * Real.log T
+            = M * (T * Real.log T) + 16 * C * (T * Real.log T) + (T * Real.log T) := by ring
+        rw [hexp]
+        nlinarith [hTlog]
+      linarith
+    exact hgoal
 
 /-- LEAF: the Ingham Huxley zero density estimate N(sigma, T) << T^(12 (1 - sigma)/5) log^B T
 uniformly for 1/2 <= sigma <= 1, where N(sigma, T) counts the zeros with beta >= sigma and
