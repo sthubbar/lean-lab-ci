@@ -183,7 +183,7 @@ theorem f_fourth_moment_312_leaf_S9 : ∀ ε : ℝ, 0 < ε → ∀ c5 : ℝ, 0 <
       ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in Set.uIoc T2 (2 * T2), ‖fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)‖ ^ 4
         ≤ K * Real.log N ^ c8 * q * |T2| := by
-  sorry
+  exact mv_FJ_312_leaf_S9 ε hε c5 hc5
 
 /-- PROVED: `L^E ≤ x^{1/9}` for all large `x`, from `log x ^ E = o(x^{1/9})`. -/
 theorem logpow_le_ninth_S9 (E : ℝ) : ∃ N₀ : ℝ, ∀ x : ℝ, N₀ ≤ x →
