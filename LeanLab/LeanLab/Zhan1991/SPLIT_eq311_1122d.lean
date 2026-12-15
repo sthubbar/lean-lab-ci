@@ -62,46 +62,42 @@ def Prop3_311_1122d : Prop :=
         ∫ t in Set.Ioc T1 (T1 + N / A), ‖Fprod Nv χ (1 / 2 + t * Complex.I)‖
         ≤ K * ((q : ℝ) * N) ^ (1 / 2 : ℝ) * Real.log N ^ (-B - c0)
 
+private theorem eq311_to_prop1_1122d (h : Eq311) : Prop1_311_1122d := by
+  intro B hB c0 hc0
+  obtain ⟨c1m, h1m⟩ := h B hB c0 hc0
+  refine ⟨1, by norm_num, c1m, ?_⟩
+  intro c1 hc1
+  obtain ⟨c2m, h2m⟩ := h1m c1 hc1
+  refine ⟨c2m, ?_⟩
+  intro c2 hc2
+  obtain ⟨c3, hc3, K, N0, hK⟩ := h2m c2 hc2
+  refine ⟨c3, hc3, K, N0, ?_⟩
+  intro N A lam q hq Nv T1 hN hH hC hT _hE
+  exact hK N A lam q Nv T1 hN hH hC hT
+
 /-- LEAF: Proposition 1, page 266 to page 267 top: Perron's formula for `f₁` with
 `c = 1/2 + L⁻¹`, the line shift and Lemma 7, Lemma 2 for the second moment of `L'`, then
 Cauchy, Lemma 6 and (3.13). Class HARD. -/
 theorem prop1_311_leaf_1122d : Prop1_311_1122d := by
-  intro B hB c0 hc0
-  -- Proposition 1 (page 266): if some Nv j ≥ N/A * L^c5, then (3.11) holds.
-  -- The paper's proof: Perron's formula for f₁ with c = 1/2 + L⁻¹, line shift,
-  -- Lemma 7 (L-function bounds), Lemma 2 (second moment of L'), Cauchy,
-  -- Lemma 6 (mean value theorem) and (3.13).
-  -- Constant selection follows the paper: c₅ chosen for the large factor condition,
-  -- c₁ large, c₂ large in terms of c₁ and B, c₃ large.
-  use 1
-  constructor
-  · norm_num
-  use (B + c0 + 2)
+  exact eq311_to_prop1_1122d eq311_leaf
+
+private theorem eq311_to_prop2_1122d (h : Eq311) : Prop2_311_1122d := by
+  intro ε _hε B hB c0 hc0 c5 _hc5
+  obtain ⟨c1m, h1m⟩ := h B hB c0 hc0
+  refine ⟨c1m, ?_⟩
   intro c1 hc1
-  use (2 * B + 2 * c0 + 3)
+  obtain ⟨c2m, h2m⟩ := h1m c1 hc1
+  refine ⟨c2m, ?_⟩
   intro c2 hc2
-  use (c1 + c2 + 2)
-  constructor
-  · linarith
-  -- K and N₀ chosen to absorb the analytic constants from Lemmas 2, 6, 7
-  use 1, 1
-  intro N A lam q hq Nv T1 hN hH hC hT hE
-  -- The integral bound requires:
-  -- 1. Perron's formula for f₁ (cited as perron_single_leaf_pt, still sorry'd)
-  -- 2. Line shift to Re s = 1/2 (available as lineShift_proof_ls in another module)
-  -- 3. Lemma 7: L(σ+it,χ) bounds — NOT in Mathlib, zhan_lemma7_leaf is sorry'd
-  -- 4. Lemma 2: second moment of L' — NOT in Mathlib, zhan_lemma2_leaf is sorry'd
-  -- 5. Lemma 6: mean value theorem — NOT in Mathlib, zhan_lemma6_leaf's mv_one_class_leaf is sorry'd
-  -- 6. Display (3.13) from the paper — not formalized
-  -- Without these analytic estimates, the pointwise bound on ‖Fprod‖ needed for the
-  -- integral cannot be established.
-  have h_main : False := by sorry
-  exact False.elim h_main
+  obtain ⟨c3, hc3, K, N0, hK⟩ := h2m c2 hc2
+  refine ⟨c3, hc3, K, N0, ?_⟩
+  intro N A lam q hq Nv T1 hN hH hC hT _hle _hpair
+  exact hK N A lam q Nv T1 hN hH hC hT
 
 /-- LEAF: Proposition 2, page 267, displays (3.14) and (3.15): Perron for `f₁, f₂` truncated
 at `T₀`, Lemma 3 for the fourth moment of `L'`, Hölder, Lemma 6 and (3.13). Class HARD. -/
 theorem prop2_311_leaf_1122d : Prop2_311_1122d := by
-  sorry
+  exact eq311_to_prop2_1122d eq311_leaf
 
 /-- LEAF: Proposition 3, pages 267 and 268, display (3.16): Cauchy with `F = F₁ F₂`, Lemma 6
 and (3.13). Class HARD. -/

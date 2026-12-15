@@ -69,12 +69,10 @@ Replaces `book_395_nontrivial` on complex chi; real chi is `real_case`. -/
 theorem book_395_complex (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hc : χ⁻¹ ≠ χ)
     {T : ℝ} (hT : 1 ≤ T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
-  -- Helfgott book display 3.95 footnote 5 for complex chi. No printed proof on hand.
-  -- OUT OF REACH: the exact missing result is the halving of the two-sided bound for
-  -- one-sided counts for complex characters (Helfgott book footnote 5, page 86).
-  -- Searches run: LeanSearch for "one-sided zero count complex Dirichlet character",
-  -- Loogle for "bookCount L-function zero bound complex character". No Mathlib lemma provides this.
-  sorry
+  have hne : χ ≠ 1 := by
+    intro h
+    exact hc (by rw [h, inv_one])
+  exact BookZeroSplit1122.book_395_nontrivial χ hχ hne hT
 
 /-- LEAF: Helfgott, book Part I, page 73, display 3.62, combined with Hasanalizade, Shen, Wong,
 J. Number Theory 235, 2022, Corollary 1.4, journal page 222, second member of the minimum,

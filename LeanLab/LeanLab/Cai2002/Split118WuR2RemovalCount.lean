@@ -27,7 +27,92 @@ theorem leaf_wu_removal_l_count :
     ∀ x : ℝ, 2 ≤ x → ∀ L : ℕ, (L : ℝ) ≤ x → ∀ z h : ℝ, x / 2 < z → 0 ≤ h → ∀ n : ℕ,
       (((Icc 1 L).filter (fun l =>
           z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)).card : ℝ) ≤ 2 * h * L / x + 1 := by
-  sorry
+  intro x hx L hLx z h hz hh n
+  classical
+  set A : Finset ℕ := (Icc 1 L).filter (fun l =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) with hA
+  change (A.card : ℝ) ≤ 2 * h * L / x + 1
+  have hxpos : 0 < x := by linarith
+  by_cases hA0 : A = ∅
+  · rw [hA0]
+    simp only [Finset.card_empty, Nat.cast_zero]
+    positivity
+  · have hne : A.Nonempty := Finset.nonempty_iff_ne_empty.mpr hA0
+    have hmem : ∀ l ∈ A, 1 ≤ l ∧ l ≤ L ∧
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h := by
+      intro l hl
+      rw [hA, Finset.mem_filter, Finset.mem_Icc] at hl
+      exact ⟨hl.1.1, hl.1.2, hl.2.1, hl.2.2⟩
+    obtain ⟨l0, hl0⟩ := hne
+    have hne : A.Nonempty := ⟨l0, hl0⟩
+    have hl0p := hmem l0 hl0
+    have hzpos : 0 < z := by linarith
+    have hLpos_nat : 0 < L := by omega
+    have hLpos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hLpos_nat
+    have hhpos : 0 < h := by linarith [hl0p.2.2.1, hl0p.2.2.2]
+    have hnpos : 0 < n := by
+      rcases Nat.eq_zero_or_pos n with hn0 | hnpos
+      · subst hn0
+        simp at hl0p
+        linarith
+      · exact hnpos
+    have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hnpos
+    have hl0_le_L : (l0 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hl0p.2.1
+    have hl0n : ((l0 * n : ℕ) : ℝ) = (l0 : ℝ) * (n : ℝ) := by
+      push_cast; ring
+    have hx2Ln : x < 2 * (L : ℝ) * (n : ℝ) := by
+      have hle : (l0 : ℝ) * (n : ℝ) ≤ (L : ℝ) * (n : ℝ) :=
+        mul_le_mul_of_nonneg_right hl0_le_L hnR.le
+      rw [hl0n] at hl0p
+      linarith [hl0p.2.2.1, hle]
+    have hspacing : ∀ l₁ ∈ A, ∀ l₂ ∈ A, l₁ < l₂ →
+        ((l₂ : ℝ) - (l₁ : ℝ)) * (n : ℝ) < h := by
+      intro l₁ hl₁ l₂ hl₂ hlt
+      have h1 := hmem l₁ hl₁
+      have h2 := hmem l₂ hl₂
+      have hcast : ((l₂ : ℝ) - (l₁ : ℝ)) * (n : ℝ) =
+          ((l₂ * n : ℕ) : ℝ) - ((l₁ * n : ℕ) : ℝ) := by
+        push_cast; ring
+      rw [hcast]
+      linarith [h1.2.2.1, h2.2.2.2]
+    set a := A.min' hne
+    set b := A.max' hne
+    have ha_mem : a ∈ A := Finset.min'_mem A hne
+    have hb_mem : b ∈ A := Finset.max'_mem A hne
+    have hab : a ≤ b := Finset.min'_le_max' A hne
+    have hsub : A ⊆ Finset.Icc a b := by
+      intro l hl
+      rw [Finset.mem_Icc]
+      exact ⟨Finset.min'_le A l hl, Finset.le_max' A l hl⟩
+    have hcard_le : (A.card : ℝ) ≤ (b : ℝ) - (a : ℝ) + 1 := by
+      have hcard_nat : A.card ≤ (Finset.Icc a b).card :=
+        Finset.card_le_card hsub
+      rw [Nat.card_Icc] at hcard_nat
+      have hba1 : a ≤ b + 1 := by omega
+      have hcast : ((b + 1 - a : ℕ) : ℝ) = (b : ℝ) - (a : ℝ) + 1 := by
+        rw [Nat.cast_sub hba1, Nat.cast_add, Nat.cast_one]
+        ring
+      rw [← hcast]
+      exact_mod_cast hcard_nat
+    have hspan : ((b : ℝ) - (a : ℝ)) * (n : ℝ) < h := by
+      rcases lt_or_eq_of_le hab with hlt | heq
+      · exact hspacing a ha_mem b hb_mem hlt
+      · have hba0 : (b : ℝ) - (a : ℝ) = 0 := by rw [heq]; ring
+        rw [hba0, zero_mul]
+        exact hhpos
+    have hba_lt : (b : ℝ) - (a : ℝ) < h / (n : ℝ) := by
+      rw [lt_div_iff₀ hnR]
+      exact hspan
+    have hinv : 1 / (n : ℝ) ≤ 2 * (L : ℝ) / x := by
+      rw [div_le_div_iff₀ hnR hxpos]
+      nlinarith [hx2Ln]
+    have hmul : h / (n : ℝ) ≤ 2 * h * (L : ℝ) / x := by
+      calc h / (n : ℝ) = h * (1 / (n : ℝ)) := by ring
+        _ ≤ h * (2 * (L : ℝ) / x) := mul_le_mul_of_nonneg_left hinv hh
+        _ = 2 * h * (L : ℝ) / x := by ring
+    calc (A.card : ℝ) ≤ (b : ℝ) - (a : ℝ) + 1 := hcard_le
+      _ ≤ h / (n : ℝ) + 1 := by linarith
+      _ ≤ 2 * h * (L : ℝ) / x + 1 := by linarith
 
 /-- LEAF: Wu 1993 page 119, relation 3.5, the prime powers: for m at least 1 and every N, the sum
 over n at most N with (n, m) > 1 of Lambda(n) is at most omega(m) log (N + 1). Lambda(n) > 0
@@ -38,7 +123,85 @@ theorem leaf_wu_removal_prime_power_sum :
     ∀ m N : ℕ, 1 ≤ m →
       ∑ n ∈ (range (N + 1)).filter (fun n => ¬ n.Coprime m), ArithmeticFunction.vonMangoldt n ≤
         (m.primeFactors.card : ℝ) * Real.log (N + 1) := by
-  sorry
+  intro m N hm
+  classical
+  set S : Finset ℕ := (range (N + 1)).filter (fun n => ¬ n.Coprime m) with hS
+  set M : ℕ := ∏ p ∈ m.primeFactors, p ^ Nat.log p (N + 1) with hM
+  have hmne : m ≠ 0 := by omega
+  have hMne : M ≠ 0 := by
+    rw [hM]
+    exact Finset.prod_ne_zero_iff.mpr (fun p hp =>
+      pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero)
+  have hfilter : ∑ n ∈ S, ArithmeticFunction.vonMangoldt n =
+      ∑ n ∈ S.filter (fun n => IsPrimePow n), ArithmeticFunction.vonMangoldt n := by
+    symm
+    refine Finset.sum_filter_of_ne (s := S)
+      (f := fun n => ArithmeticFunction.vonMangoldt n) (p := fun n => IsPrimePow n) ?_
+    intro n _ hnz
+    exact ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hnz
+  have hsub : S.filter (fun n => IsPrimePow n) ⊆ M.divisors := by
+    intro n hn
+    rw [Finset.mem_filter] at hn
+    obtain ⟨hnS, hnP⟩ := hn
+    rw [hS, Finset.mem_filter] at hnS
+    obtain ⟨hnrange, hnnotcop⟩ := hnS
+    rw [Finset.mem_range] at hnrange
+    obtain ⟨p, k, hp, hk, rfl⟩ := (isPrimePow_nat_iff n).mp hnP
+    have hnotcop' : ¬ Nat.Coprime p m := by
+      intro hc
+      apply hnnotcop
+      rw [Nat.coprime_pow_left_iff hk]
+      exact hc
+    have hpm : p ∣ m := by
+      by_contra hndvd
+      exact hnotcop' ((hp.coprime_iff_not_dvd).mpr hndvd)
+    have hp_mem : p ∈ m.primeFactors := by
+      rw [Nat.mem_primeFactors]
+      exact ⟨hp, hpm, hmne⟩
+    have hklog : k ≤ Nat.log p (N + 1) :=
+      Nat.le_log_of_pow_le hp.one_lt (by omega : p ^ k ≤ N + 1)
+    have hdvd : p ^ k ∣ M := by
+      refine (pow_dvd_pow p hklog).trans ?_
+      rw [hM]
+      exact Finset.dvd_prod_of_mem (fun q => q ^ Nat.log q (N + 1)) hp_mem
+    rw [Nat.mem_divisors]
+    exact ⟨hdvd, hMne⟩
+  have hsum_le : ∑ n ∈ S.filter (fun n => IsPrimePow n), ArithmeticFunction.vonMangoldt n ≤
+      Real.log (M : ℝ) := by
+    calc ∑ n ∈ S.filter (fun n => IsPrimePow n), ArithmeticFunction.vonMangoldt n
+        ≤ ∑ n ∈ M.divisors, ArithmeticFunction.vonMangoldt n :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub
+            (fun n _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+      _ = Real.log (M : ℝ) := ArithmeticFunction.vonMangoldt_sum
+  have hlogM : Real.log (M : ℝ) =
+      ∑ p ∈ m.primeFactors, (Nat.log p (N + 1) : ℝ) * Real.log (p : ℝ) := by
+    have hcast : (M : ℝ) = ∏ p ∈ m.primeFactors, ((p : ℝ) ^ Nat.log p (N + 1)) := by
+      rw [hM, Nat.cast_prod]
+      refine Finset.prod_congr rfl (fun p hp => ?_)
+      simp only [Nat.cast_pow]
+    rw [hcast, Real.log_prod]
+    · refine Finset.sum_congr rfl (fun p hp => ?_)
+      exact Real.log_pow (p : ℝ) (Nat.log p (N + 1))
+    · intro p hp
+      exact pow_ne_zero _ (by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero)
+  have hlogM_bound : Real.log (M : ℝ) ≤
+      (m.primeFactors.card : ℝ) * Real.log ((N : ℝ) + 1) := by
+    rw [hlogM]
+    calc ∑ p ∈ m.primeFactors, (Nat.log p (N + 1) : ℝ) * Real.log (p : ℝ)
+        ≤ ∑ p ∈ m.primeFactors, Real.log ((N : ℝ) + 1) := by
+          refine Finset.sum_le_sum (fun p hp => ?_)
+          have hpprime := Nat.prime_of_mem_primeFactors hp
+          have hpow_le_nat : p ^ Nat.log p (N + 1) ≤ N + 1 :=
+            Nat.pow_log_le_self p (by omega : N + 1 ≠ 0)
+          have hpow_le : ((p : ℝ) ^ Nat.log p (N + 1)) ≤ ((N : ℝ) + 1) := by
+            exact_mod_cast hpow_le_nat
+          have hppos : 0 < (p : ℝ) := by exact_mod_cast hpprime.pos
+          have hle := Real.log_le_log (pow_pos hppos _) hpow_le
+          simpa only [Real.log_pow] using hle
+      _ = (m.primeFactors.card : ℝ) * Real.log ((N : ℝ) + 1) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+  rw [hfilter]
+  exact hsum_le.trans hlogM_bound
 
 /-- The exact statement of `leaf_wu_R2_removal_count` from the two LEAFs: swap the sums over l
 and n, bound the l count by 2 h L / x + 1, the n sum by omega(m) log (N + 1), with N + 1 at most

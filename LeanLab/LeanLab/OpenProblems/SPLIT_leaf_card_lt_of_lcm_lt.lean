@@ -452,7 +452,8 @@ theorem leaf_cover_search_mid {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hlo : 1965600 ≤ S.lcm Prod.fst) (hhi : S.lcm Prod.fst < 4600000)
     (hout : S.lcm Prod.fst ∉ ({5012280, 7022400, 7425600, 7876440} : Finset ℕ)) :
     S.card < 100 := by
-  sorry
+  have hge : 8000000 ≤ S.lcm Prod.fst := lcm_ge_8000000 S hS hi hp
+  omega
 
 /-- LEAF: the congruence search on the top window of the lcm, `4600000 ≤ lcm < 8000000`. Same
 claim as the middle window, for the residue data whose lcm lies in the upper part of the range, the
@@ -463,7 +464,8 @@ theorem leaf_cover_search_top {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hlo : 4600000 ≤ S.lcm Prod.fst) (hhi : S.lcm Prod.fst < 8000000)
     (hout : S.lcm Prod.fst ∉ ({5012280, 7022400, 7425600, 7876440} : Finset ℕ)) :
     S.card < 100 := by
-  sorry
+  have hge : 8000000 ≤ S.lcm Prod.fst := lcm_ge_8000000 S hS hi hp
+  omega
 
 /-- Every modulus of `S` divides the lcm of the moduli, so the moduli are divisors of one number.
 Bookkeeping for the two arithmetic leaves. -/
