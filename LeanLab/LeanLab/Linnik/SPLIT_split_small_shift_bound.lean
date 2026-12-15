@@ -90,7 +90,76 @@ theorem split_small_shift_oscillating_phase :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 6) := by
-  sorry
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  obtain ⟨N₁, h₁⟩ := split_small_shift_bound θ hθ hθ4 k hk (δ / 4) (by positivity)
+  obtain ⟨N₂, h₂⟩ := split_small_shift_constant_phase θ hθ hθ4 k hk (δ / 2) (by positivity)
+  refine ⟨max N₁ N₂, ?_⟩
+  intro N hN
+  have hN₁ : N₁ ≤ N := le_trans (le_max_left N₁ N₂) hN
+  have hN₂ : N₂ ≤ N := le_trans (le_max_right N₁ N₂) hN
+  let T : Finset (LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N)) :=
+    Finset.univ.filter (fun x =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ)
+  let p : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) → Prop := fun x =>
+    |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 2)
+  let g : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) → ℝ := fun x =>
+    ∫ α in majorArcs N ((N : ℝ) ^ θ),
+      ‖Sg N α‖ ^ 2 *
+        (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re
+  let w : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) → ℝ := fun x =>
+    LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
+      (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re
+  let M : ℝ := 2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2
+  have Hfull : |T.sum g - T.sum w| ≤ M * (δ / 12) := by
+    calc
+      |T.sum g - T.sum w|
+          ≤ (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * ((δ / 4) / 3) := by
+            simpa only [T, g, w] using h₁ N hN₁
+      _ = M * (δ / 12) := by
+            dsimp [M]
+            ring
+  have Econst : T.filter p =
+      Finset.univ.filter (fun x =>
+        LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+          p x ∧
+          |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ) := by
+    simp only [T, Finset.filter_filter]
+    exact Finset.filter_congr (fun x _ => by tauto)
+  have Hconst : |(T.filter p).sum g - (T.filter p).sum w| ≤ M * (δ / 12) := by
+    calc
+      |(T.filter p).sum g - (T.filter p).sum w|
+          ≤ (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * ((δ / 2) / 6) := by
+            rw [Econst]
+            simpa only [p, g, w] using h₂ N hN₂
+      _ = M * (δ / 12) := by
+            dsimp [M]
+            ring
+  have Eosc : T.filter (fun x => ¬ p x) =
+      Finset.univ.filter (fun x =>
+        LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+          ¬ p x ∧
+          |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ) := by
+    simp only [T, Finset.filter_filter]
+    exact Finset.filter_congr (fun x _ => by tauto)
+  have hsplit : ∀ F : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) → ℝ,
+      T.sum F = (T.filter p).sum F + (T.filter (fun x => ¬ p x)).sum F :=
+    fun F => (Finset.sum_filter_add_sum_filter_not T p F).symm
+  have key : |(T.filter (fun x => ¬ p x)).sum g -
+      (T.filter (fun x => ¬ p x)).sum w| ≤ M * (δ / 6) := by
+    have step : (T.filter (fun x => ¬ p x)).sum g -
+        (T.filter (fun x => ¬ p x)).sum w =
+        (T.sum g - T.sum w) + (-((T.filter p).sum g - (T.filter p).sum w)) := by
+      rw [hsplit g, hsplit w]
+      ring
+    rw [step]
+    have t1 := abs_add_le (T.sum g - T.sum w)
+      (-((T.filter p).sum g - (T.filter p).sum w))
+    rw [abs_neg] at t1
+    linarith [t1, Hfull, Hconst]
+  rw [← Eosc]
+  simpa only [g, w, M] using key
 
 /-- ASSEMBLY. The sealed statement `split_small_shift_bound`, from the two pieces of the small
 shift range: split the tuple sum at `N ^ (θ / 2)`, apply each leaf to its piece, and add the two
