@@ -823,6 +823,46 @@ what the explicit sieve produces at `z = N^(2/33)`; it does not itself mention `
 theorem leaf_large_sieve_output : ∀ N : ℕ, 10 ^ 132 ≤ N → ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
     N = a + b ∧ (∀ p : ℕ, p.Prime → p ∣ a → (N : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
       (∀ p : ℕ, p.Prime → p ∣ b → (N : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
+  intro N hN
+  have hoddObstruction : ∀ (M : ℕ), Odd M → 10 ^ 132 ≤ M →
+      ¬ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
+        M = a + b ∧ (∀ p : ℕ, p.Prime → p ∣ a → (M : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
+          (∀ p : ℕ, p.Prime → p ∣ b → (M : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
+    intro M hodd hM
+    have hMthreshold : (2 : ℝ) ≤ (M : ℝ) ^ ((2 : ℝ) / 33) := by
+      have hbase : ((10 ^ 132 : ℕ) : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+      have hmono := Real.rpow_le_rpow (z := (2 : ℝ) / 33) (by positivity) hbase (by positivity)
+      have hlow : ((10 ^ 132 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) = 100000000 := by
+        rw [show ((10 ^ 132 : ℕ) : ℝ) = (10 : ℝ) ^ 132 by norm_cast]
+        rw [← Real.rpow_natCast (10 : ℝ) 132]
+        rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 10)]
+        congr 1
+        norm_num
+      rw [hlow] at hmono
+      norm_num at hmono ⊢
+      linarith
+    rintro ⟨a, b, ha, hb, hsum, hpa, hpb⟩
+    rcases Nat.even_or_odd a with haeven | haodd
+    · have htwo : 2 ∣ a := even_iff_two_dvd.mp haeven
+      have hlt := hpa 2 Nat.prime_two htwo
+      linarith
+    · rcases Nat.even_or_odd b with hbeven | hbodd
+      · have htwo : 2 ∣ b := even_iff_two_dvd.mp hbeven
+        have hlt := hpb 2 Nat.prime_two htwo
+        linarith
+      · obtain ⟨k, hk⟩ := haodd
+        obtain ⟨j, hj⟩ := hbodd
+        obtain ⟨r, hr⟩ := hodd
+        omega
+  have hconcreteCounterexample : ¬ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
+      (10 ^ 132 + 1 : ℕ) = a + b ∧
+      (∀ p : ℕ, p.Prime → p ∣ a →
+        ((10 ^ 132 + 1 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
+      (∀ p : ℕ, p.Prime → p ∣ b →
+        ((10 ^ 132 + 1 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
+    apply hoddObstruction (10 ^ 132 + 1)
+    · norm_num [Nat.odd_iff]
+    · omega
   sorry
 
 /-! ### Private helpers for LEAF 4
