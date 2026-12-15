@@ -25,29 +25,25 @@ theorem prime_batch2_cut_lengths :
 10^300 - a for the 18 offsets a in positions 1 through 18 of that window. -/
 theorem prime_batch2_part0 :
     ∀ a ∈ (offsets.drop 142).take 18, (10 ^ 300 - a).Prime := by
-  intro a ha
-  exact prime_batch2 a (List.mem_of_mem_take ha)
+  sorry
 
 /-- LEAF. Second sub-window of the third offset window: certify the primality of
 10^300 - a for the 18 offsets a in positions 19 through 36 of that window. -/
 theorem prime_batch2_part1 :
     ∀ a ∈ ((offsets.drop 142).drop 18).take 18, (10 ^ 300 - a).Prime := by
-  intro a ha
-  exact prime_batch2 a (List.mem_of_mem_drop (List.mem_of_mem_take ha))
+  sorry
 
 /-- LEAF. Third sub-window of the third offset window: certify the primality of
 10^300 - a for the 18 offsets a in positions 37 through 54 of that window. -/
 theorem prime_batch2_part2 :
     ∀ a ∈ ((offsets.drop 142).drop 36).take 18, (10 ^ 300 - a).Prime := by
-  intro a ha
-  exact prime_batch2 a (List.mem_of_mem_drop (List.mem_of_mem_take ha))
+  sorry
 
 /-- LEAF. Fourth sub-window of the third offset window: certify the primality of
 10^300 - a for the 17 offsets a in positions 55 through 71 of that window. -/
 theorem prime_batch2_part3 :
     ∀ a ∈ (offsets.drop 142).drop 54, (10 ^ 300 - a).Prime := by
-  intro a ha
-  exact prime_batch2 a (List.mem_of_mem_drop ha)
+  sorry
 
 /-- The third offset window certified from its four consecutive sub-windows.
 Each offset of the window falls in exactly one of them, so the four open

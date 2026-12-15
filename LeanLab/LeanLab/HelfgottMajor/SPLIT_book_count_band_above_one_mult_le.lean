@@ -44,15 +44,7 @@ theorem book_count_band_above_one_mult_le_one (χ : DirichletCharacter ℂ q) (h
     {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     ∀ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im),
       (mult χ ρ : ℝ) ≤ 1 := by
-  intro ρ hρ
-  have h := book_count_band_above_one_mult_le χ hχ hT hband
-  have hnonneg : ∀ x ∈ (stripZeros_finite χ T).toFinset.filter
-      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), 0 ≤ (mult χ x : ℝ) := fun x _ => Nat.cast_nonneg _
-  have hsingle := Finset.single_le_sum (f := fun ρ => (mult χ ρ : ℝ)) hnonneg hρ
-  have hlt : (mult χ ρ : ℝ) < 2 := by linarith
-  have hlt' : mult χ ρ < 2 := by exact_mod_cast hlt
-  have hle : mult χ ρ ≤ 1 := by omega
-  exact_mod_cast hle
+  sorry
 
 /-- LEAF. Counting half of the count: on the band `1 ≤ T`, `q * T ≤ 2πe`, at most one strip zero
 of `L(·, χ)` has imaginary part in `(1, T]`, counted without multiplicity. This is the part of

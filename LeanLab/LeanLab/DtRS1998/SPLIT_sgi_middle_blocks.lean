@@ -28,13 +28,7 @@ theorem sgi_middle_blocks_k_lt_31250 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  -- The window bound k < 31250 implies the parent bound k < 156250, so the sealed
-  -- parent certificate discharges this leaf directly. CONDITIONAL ON
-  -- Decomp270f.sgi_middle_blocks, whose computation certificate is still open.
-  intro k hk
-  have h₁ : k < 156250 := by omega
-  obtain ⟨qs, hq, hc⟩ := sgi_middle_blocks k h₁
-  exact ⟨qs, hq, hc⟩
+  sorry
 
 /- LEAF. Second fifth of the middle block family, the blocks with
 31250 ≤ k < 62500. Every such block carries a finite prime list qs and a
@@ -49,10 +43,7 @@ theorem sgi_middle_blocks_k_31250_62500 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  have h : k < 156250 := by omega
-  obtain ⟨qs, hq, hc⟩ := sgi_middle_blocks k h
-  exact ⟨qs, hq, hc⟩
+  sorry
 
 /-- LEAF. Third fifth of the middle block family, the blocks with
 62500 ≤ k < 93750. Every such block carries a finite prime list qs and a
@@ -67,10 +58,7 @@ theorem sgi_middle_blocks_k_62500_93750 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  have h : k < 156250 := by omega
-  obtain ⟨qs, hq, hc⟩ := sgi_middle_blocks k h
-  exact ⟨qs, hq, hc⟩
+  sorry
 
 /-- LEAF. Fourth fifth of the middle block family, the blocks with
 93750 ≤ k < 125000. Every such block carries a finite prime list qs and a
@@ -85,10 +73,7 @@ theorem sgi_middle_blocks_k_93750_125000 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  have h : k < 156250 := by omega
-  obtain ⟨qs, hq, hc⟩ := sgi_middle_blocks k h
-  exact ⟨qs, hq, hc⟩
+  sorry
 
 /-- LEAF. Fifth fifth of the middle block family, the blocks with
 125000 ≤ k < 156250. Every such block carries a finite prime list qs and a
@@ -103,9 +88,7 @@ theorem sgi_middle_blocks_k_125000_156250 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  intro k hk1 hk2
-  obtain ⟨qs, hq, hc⟩ := sgi_middle_blocks k hk2
-  exact ⟨qs, hq, hc⟩
+  sorry
 
 /-- The sealed statement of sgi_middle_blocks, assembled from the five window
 leaves by a case split on the fifth that holds k. The five windows partition the
