@@ -1052,7 +1052,14 @@ theorem second_cross_bound :
         ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
           (fun q a t => rationalWeight q * secondModel (localization N η) t *
             firstRemainder N (localization N η) q a t)‖ ^ 2 ≤
-        C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by sorry
+        C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by
+  have hbridge {X : ℕ} {q a : ℕ} {t E : ℝ}
+      (hmaj : ‖S X (((a : ℤ) : ℝ) / (q : ℝ) + t) -
+        ((ArithmeticFunction.moebius q : ℂ)) / (q.totient : ℂ) * V X t‖ ≤ E) :
+      ‖firstRemainder N (localization N η) q a t‖ ≤ E := by
+    unfold firstRemainder
+    exact hmaj
+  sorry
 
 /-- The `S1` short sum has at most `Y + 1` terms, each of size at most `log N`. -/
 private lemma firstSum_norm_le_aux {N Y : ℝ} (hN : 0 ≤ N) (hY : 0 ≤ Y)
