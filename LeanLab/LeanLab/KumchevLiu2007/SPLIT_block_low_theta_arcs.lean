@@ -12,6 +12,7 @@ No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Block628
 import LeanLab.KumchevLiu2007.SPLIT_block_low_theta_arcs_leaves
+import LeanLab.KumchevLiu2007.SPLIT_major_arc_low_theta_terms
 
 namespace LeanLab.KumchevLiu2007.Task768c
 
@@ -24,11 +25,12 @@ The short interval character inputs A1.2 and A2.2 are cited on page 15
 with theta1 and theta2 above seven twelfths. The conditional major arc
 reduction in Task800 uses the square mean square before display 20 and
 the prime correction in display 26.
-OPEN. lclose 2026-12-14: the former body derived False from the sorry of the
-FALSE statement Task556a.prime_short_interval_character and its refutation
-prime_short_interval_character_universal_fails; that is not a proof and is
-removed. The corrected character inputs are Prep1121KLMajor.A12Corr and
-A22Corr, consumed by DQMajorArcChar.majorArcBlockHyp_of_char_inputs_cut. -/
+CONDITIONAL ON the four cited open term estimates
+Task768e.leaf_termA_low_theta through Task768e.leaf_termD_low_theta.
+The proved low block assembly uses the positive length decomposition.
+It does not use the refuted Task556a.prime_short_interval_character or its
+refutation to derive False. The corrected character inputs for a finer
+route are Prep1121KLMajor.A12Corr and A22Corr. -/
 theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -39,7 +41,7 @@ theorem leaf_major_arc_block_low_theta (A : ℝ) (hA : 0 < A) :
           H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
           ∀ n : ℕ, ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2 ≤
             C * windowY X ε / Real.log X ^ A := by
-  sorry
+  exact Task768e.major_arc_block_low_theta_of_terms A hA
 
 /-- P0088 pages 7, 8 and 15, hypothesis A2.3 and display 52.
 The independent auxiliary cutoff satisfies the power margin in Lemma 3.4.
@@ -110,7 +112,8 @@ theorem low_block_parameters (B ε η : ℝ) (hB : 0 ≤ B) (hε : 0 < ε) (hε5
 /-- P0088 page 8 display 33 on the blocks of the low theta2 slice, from the
 major arc LEAF and the A2.3 LEAF above, by the proof of
 Task628.weighted_block_mean_square. Exact twin of
-Task768b.leaf_block_mean_square_low_theta. -/
+Task768b.leaf_block_mean_square_low_theta. CONDITIONAL ON the four cited
+open Task768e term estimates through leaf_major_arc_block_low_theta. -/
 theorem block_mean_square_low_theta_of_arcs (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
       ∀ η : ℝ, 0 < η →
@@ -174,5 +177,6 @@ theorem block_mean_square_low_theta_of_arcs (A : ℝ) (hA : 0 < A) :
 end LeanLab.KumchevLiu2007.Task768c
 
 #print axioms LeanLab.KumchevLiu2007.Task768c.windowY_theta_eq
+#print axioms LeanLab.KumchevLiu2007.Task768c.leaf_major_arc_block_low_theta
 #print axioms LeanLab.KumchevLiu2007.Task768c.low_block_parameters
 #print axioms LeanLab.KumchevLiu2007.Task768c.block_mean_square_low_theta_of_arcs
