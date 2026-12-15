@@ -34,7 +34,7 @@ private theorem restricted_divisor_tuples (n T k : ℕ) (hn : n ≠ 0) :
 /-- Green and Tao, page 158 after display 4.6. For every positive integral moment k
 and positive ε the sum up to N of the kth powers of the restricted divisor counts
 is at most a constant times N times T to the power ε. -/
-theorem restricted_divisor_moment (k : ℕ) (hk : 0 < k) (ε : ℝ) (hε : 0 < ε) :
+theorem restricted_divisor_moment_pos (k : ℕ) (hk : 0 < k) (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ N T : ℕ, 1 ≤ T →
       ∑ n ∈ range N, (((n + 1).divisors.filter (· ≤ T)).card : ℝ) ^ k ≤
         C * N * (T : ℝ) ^ ε := by
@@ -95,5 +95,5 @@ theorem restricted_divisor_moment (k : ℕ) (hk : 0 < k) (ε : ℝ) (hε : 0 < �
       calc _ ≤ _ := mul_le_mul_of_nonneg_left (show ∑ d ∈ L, w d ≤ 1 + ∑' d, w d by linarith) hp
            _ = _ := by ring)
 
-#print axioms restricted_divisor_moment
+#print axioms restricted_divisor_moment_pos
 end LeanLab.Teravainen2016

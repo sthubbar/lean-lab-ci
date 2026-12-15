@@ -56,7 +56,7 @@ private theorem weighted_pair_energy (η : ℝ) (hη : 0 < η) :
         ‖Pz R m‖ ^ 2) ≤ A * N * (R.card : ℝ) ^ (1 + η) := by
   obtain ⟨j, hj⟩ := exists_nat_ge (2 / η)
   let k := j + 1
-  obtain ⟨C, hC, H⟩ := restricted_divisor_moment k (by dsimp [k]; omega) 1 one_pos
+  obtain ⟨C, hC, H⟩ := restricted_divisor_moment_pos k (by dsimp [k]; omega) 1 one_pos
   refine ⟨1 + C, by linarith, ?_⟩
   intro N inst R L hB hLN
   let b : ℝ := R.card
