@@ -58,7 +58,19 @@ theorem band_above_one_mult_level_fifteen_F3180
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 15) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (15 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 15)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((15 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (15 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (15 : ℝ) * (2 * Real.pi * Real.exp 1 / (15 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((15 : ℕ) : ℝ) = (15 : ℝ) by norm_num, hcancel]
+  exact book_count_band_above_one_mult_le_one χ hχ hT hband
 
 /-- LEAF. Conductor `16` fixes the modulus in the short band window. Every strip zero of
 `L(·, χ)` with imaginary part in `(1, 2πe / 16]` has multiplicity at most one. -/
@@ -66,7 +78,19 @@ theorem band_above_one_mult_level_sixteen_F3180
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 16) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (16 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 16)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((16 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (16 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (16 : ℝ) * (2 * Real.pi * Real.exp 1 / (16 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((16 : ℕ) : ℝ) = (16 : ℝ) by norm_num, hcancel]
+  exact book_count_band_above_one_mult_le_one χ hχ hT hband
 
 /-- LEAF. Conductor `17` fixes the modulus in the short band window. Every strip zero of
 `L(·, χ)` with imaginary part in `(1, 2πe / 17]` has multiplicity at most one. -/
@@ -74,7 +98,19 @@ theorem band_above_one_mult_level_seventeen_F3180
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 17) :
     ∀ ρ ∈ (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im), (mult χ ρ : ℝ) ≤ 1 := by
-  sorry
+  subst hq
+  have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+  have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hT : (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 / (17 : ℝ) := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 17)]
+    nlinarith [Real.pi_pos, Real.exp_pos 1]
+  have hband : ((17 : ℕ) : ℝ) * (2 * Real.pi * Real.exp 1 / (17 : ℝ)) ≤
+      2 * Real.pi * Real.exp 1 := by
+    have hcancel : (17 : ℝ) * (2 * Real.pi * Real.exp 1 / (17 : ℝ)) =
+        2 * Real.pi * Real.exp 1 := by
+      field_simp
+    rw [show ((17 : ℕ) : ℝ) = (17 : ℝ) by norm_num, hcancel]
+  exact book_count_band_above_one_mult_le_one χ hχ hT hband
 
 /-- Assembly of the conductors `13` to `17` band multiplicity bound. The integer interval
 has only five possible conductors, and the corresponding fixed-conductor leaves give the

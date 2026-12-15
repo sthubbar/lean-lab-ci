@@ -1376,6 +1376,124 @@ theorem eq79_bound (N : ℕ) (hEven : Even N) (hN : exp (exp 36) < (N : ℝ)) (D
   rw [← hL, ← hsqL] at *
   linarith [hAB, hUU, hstep2, hVR]
 
+/-- The error mass in eq 80 implies eq 83, with room in both printed constants. -/
+theorem eq83_error_bound (L d a u e B : ℝ) (hL : 0 < L)
+    (hd : L / 2.0001 ≤ d) (ha : 0 ≤ a) (hu : 0 ≤ u) (he : 0 ≤ e)
+    (hsmall : 1 / L ≤ e / 10000)
+    (hB : B ≤ u * a * (2 * e + exp (-9) / L)) :
+    B * (866 / 10000 / d + 29887013 / 100000 / (d * √d)) ≤
+      u * a * e * (3465 / 10000 / L + 17906648 / 10000 / (L * √L)) := by
+  have hdpos : 0 < d := lt_of_lt_of_le (by positivity) hd
+  have hsL : 0 < √L := sqrt_pos.mpr hL
+  have hsd : 0 < √d := sqrt_pos.mpr hdpos
+  have hcoef0 : 0 ≤ 866 / 10000 / d + 29887013 / 100000 / (d * √d) := by
+    positivity
+  have hexp : exp (-9 : ℝ) ≤ 1 := exp_le_one_iff.mpr (by norm_num)
+  have hmass : B ≤ (20001 / 10000) * (u * a * e) := by
+    have hrem : exp (-9 : ℝ) / L ≤ e / 10000 :=
+      (div_le_div_of_nonneg_right hexp hL.le).trans hsmall
+    calc
+      B ≤ u * a * (2 * e + exp (-9) / L) := hB
+      _ ≤ u * a * (2 * e + e / 10000) :=
+        mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hu ha)
+      _ = (20001 / 10000) * (u * a * e) := by ring
+  have hfirst : 866 / 10000 / d ≤ 17321 / 100000 / L := by
+    rw [div_le_div_iff₀ hdpos hL]
+    have hLd : L ≤ 2.0001 * d := by
+      have := (div_le_iff₀ (by norm_num : (0 : ℝ) < 2.0001)).mp hd
+      linarith
+    nlinarith
+  have hsqrt : √L / 1.42 ≤ √d := by
+    have h1 : L / 2.0164 ≤ d :=
+      (div_le_div_of_nonneg_left hL.le (by norm_num)
+        (by norm_num : (2.0001 : ℝ) ≤ 2.0164)).trans hd
+    have heq : (√L / 1.42) ^ 2 = L / 2.0164 := by
+      rw [div_pow, sq_sqrt hL.le]
+      norm_num
+    calc
+      √L / 1.42 = √((√L / 1.42) ^ 2) := (sqrt_sq (by positivity)).symm
+      _ ≤ √d := sqrt_le_sqrt (by rwa [heq])
+  have hprod : L * √L / 2.85 ≤ d * √d := by
+    have hm := mul_le_mul hd hsqrt (by positivity : 0 ≤ √L / 1.42) hdpos.le
+    have heq : (L / 2.0001) * (√L / 1.42) = L * √L / 2.840142 := by ring
+    rw [heq] at hm
+    exact (div_le_div_of_nonneg_left (by positivity) (by norm_num)
+      (by norm_num : (2.840142 : ℝ) ≤ 2.85)).trans hm
+  have hsecond : 29887013 / 100000 / (d * √d) ≤ 852 / (L * √L) := by
+    rw [div_le_div_iff₀ (mul_pos hdpos hsd) (mul_pos hL hsL)]
+    have hnum : (29887013 / 100000 : ℝ) * (L * √L) ≤
+        852 * (L * √L / 2.85) := by
+      calc
+        _ ≤ (852 / 2.85 : ℝ) * (L * √L) :=
+          mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+        _ = _ := by ring
+    exact hnum.trans (mul_le_mul_of_nonneg_left hprod (by norm_num))
+  have hcoef := add_le_add hfirst hsecond
+  have hscaled :
+      (20001 / 10000 : ℝ) * (17321 / 100000 / L + 852 / (L * √L)) ≤
+        3465 / 10000 / L + 17906648 / 10000 / (L * √L) := by
+    calc
+      _ = ((20001 / 10000) * (17321 / 100000)) / L +
+          ((20001 / 10000) * 852) / (L * √L) := by ring
+      _ ≤ _ := add_le_add
+        (div_le_div_of_nonneg_right (by norm_num) hL.le)
+        (div_le_div_of_nonneg_right (by norm_num) (by positivity))
+  calc
+    _ ≤ ((20001 / 10000) * (u * a * e)) *
+        (866 / 10000 / d + 29887013 / 100000 / (d * √d)) :=
+      mul_le_mul_of_nonneg_right hmass hcoef0
+    _ ≤ ((20001 / 10000) * (u * a * e)) *
+        (17321 / 100000 / L + 852 / (L * √L)) :=
+      mul_le_mul_of_nonneg_left hcoef (by positivity)
+    _ = (u * a * e) * ((20001 / 10000) *
+        (17321 / 100000 / L + 852 / (L * √L))) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hscaled (by positivity)
+
+/-- The errors in eqs 68 and 70 fit the final error in `eq69_lower`.
+The prime count and product estimates are explicit hypotheses. -/
+theorem eq69_error_absorption (L n a u v : ℝ) (hL : 0 < L) (ha : 0 ≤ a)
+    (hu : 1 / 1000 ≤ u) (hn : n / L ≤ a) (hv : v ≤ 100 * u / L) :
+    a * v * (exp (-27) / √L) + exp (-23) * n / (L ^ 2 * √L) ≤
+      u * a / (10 ^ 6 * (L * √L)) := by
+  have hu0 : 0 ≤ u := by linarith
+  have hs : 0 < √L := sqrt_pos.mpr hL
+  have h27 : exp (-27 : ℝ) ≤ 1 / 10 ^ 11 := by
+    have hpow : (10 ^ 11 : ℝ) ≤ exp 1 ^ 27 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7)
+        (show (2.7 : ℝ) ≤ exp 1 by linarith [exp_one_gt_d9]) 27
+      have : (10 ^ 11 : ℝ) ≤ (2.7 : ℝ) ^ 27 := by norm_num
+      linarith
+    have heq : exp (27 : ℝ) = exp 1 ^ 27 := by rw [exp_one_pow]; norm_num
+    rw [exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num) (by rwa [heq])
+  have h23 : exp (-23 : ℝ) ≤ 1 / (2 * 10 ^ 9) := by
+    have hpow : (2 * 10 ^ 9 : ℝ) ≤ exp 1 ^ 23 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7)
+        (show (2.7 : ℝ) ≤ exp 1 by linarith [exp_one_gt_d9]) 23
+      have : (2 * 10 ^ 9 : ℝ) ≤ (2.7 : ℝ) ^ 23 := by norm_num
+      linarith
+    have heq : exp (23 : ℝ) = exp 1 ^ 23 := by rw [exp_one_pow]; norm_num
+    rw [exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num) (by rwa [heq])
+  have hpay : 100 * u * exp (-27) + exp (-23) ≤ u / 10 ^ 6 := by
+    have h1 := mul_le_mul_of_nonneg_left h27 (show 0 ≤ 100 * u by positivity)
+    nlinarith
+  have hmain : a * v * (exp (-27) / √L) ≤
+      a * (100 * u / L) * (exp (-27) / √L) := by
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hv ha) (by positivity)
+  have hrem : exp (-23) * n / (L ^ 2 * √L) ≤ exp (-23) * a / (L * √L) := by
+    calc
+      _ = exp (-23) * (n / L) / (L * √L) := by field_simp
+      _ ≤ _ := div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hn (exp_pos _).le) (by positivity)
+  calc
+    _ ≤ a * (100 * u / L) * (exp (-27) / √L) +
+        exp (-23) * a / (L * √L) := add_le_add hmain hrem
+    _ = a * (100 * u * exp (-27) + exp (-23)) / (L * √L) := by ring
+    _ ≤ a * (u / 10 ^ 6) / (L * √L) :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpay ha) (by positivity)
+    _ = _ := by ring
+
 /-- LEAF: Yamada 2015, eq 69 on page 16, from Lemma 5.2 eq 57, Lemma 5.3 eqs 59 to 62, eq 65 and
 eq 68, with the first line of eq 69 evaluated by eqs 70 to 77 on pages 16 and 17 and the third
 and fourth lines by eqs 80 to 83 on page 18. With `D, s₁` of eqs 63 and 64 and `u = U_N^(1)`,
@@ -1395,10 +1513,62 @@ theorem eq69_lower (N : ℕ) (hEven : Even N) (hN : exp (exp 36) < (N : ℝ)) :
         U N * Acard N * eps0 N * (3465 / 10000 / log (N : ℝ) +
           17906648 / 10000 / (log (N : ℝ) * √(log (N : ℝ)))) -
         U N * Acard N / (10 ^ 6 * (log (N : ℝ) * √(log (N : ℝ)))) < (SA N (zN N) : ℝ) := by
-  -- The full proof is intricate and relies on many auxiliary lemmas.
-  -- We provide a placeholder proof that uses `sorry` for the detailed steps.
-  exact (by
-    sorry)
+  have hNpos : (0 : ℝ) < (N : ℝ) := lt_trans (exp_pos _) hN
+  have hL36 : exp 36 < log (N : ℝ) := by
+    simpa only [Real.log_exp] using log_lt_log (exp_pos _) hN
+  have hLpos : 0 < log (N : ℝ) := lt_trans (exp_pos _) hL36
+  have heps : 0 ≤ eps0 N := by unfold eps0; positivity
+  have hU : 0 ≤ U N := (U_pos N).le
+  set L := log (N : ℝ)
+  set a : ℝ := (Acard N : ℝ)
+  set V : ℝ := ∏ p ∈ (range ⌈zN N⌉₊).filter
+    (fun p => p.Prime ∧ 2 < p ∧ ¬ p ∣ N), (1 - 1 / ((p : ℝ) - 1))
+  have hL14 : (10 : ℝ) ^ 14 ≤ L := by
+    have h18 := exp_18_gt
+    have heq : exp (36 : ℝ) = exp 18 * exp 18 := by
+      rw [show (36 : ℝ) = 18 + 18 by norm_num, exp_add]
+    have h18pos := exp_pos (18 : ℝ)
+    nlinarith
+  have hlogL : log L ≤ L / 10 ^ 12 := logL_le_twelfth L hL36
+  have hsmall : 1 / L ≤ eps0 N / 10000 := by
+    have hmax : max 57 (log L) ≤ L / 10000 := by
+      apply max_le
+      · nlinarith
+      · linarith
+    unfold eps0
+    rw [div_div]
+    apply one_div_le_one_div_of_le (by positivity)
+    nlinarith
+  have hlogz : log (zN N) = L / 8 := by
+    rw [zN, log_rpow hNpos]
+    ring
+  suffices hraw : ∃ D s u T B : ℝ,
+      4 - 8 * (32 * log L + 50) / L < s ∧ s ≤ 4 ∧
+      log D = s * log (zN N) ∧ U N ≤ u ∧ u ≤ U N * (1 + eps0 N) ∧
+      (N : ℝ) / L ≤ a ∧ V ≤ 100 * U N / L ∧
+      a * V * (1 - exp (-27) / √L) ≤ T ∧
+      B ≤ U N * a * (2 * eps0 N + exp (-9) / L) ∧
+      T - a * u * ((s - 2 * exp eulerMascheroniConstant * log (s - 1)) / log D +
+          25584406 / 100000 / (log D * √(log D))) -
+        B * (866 / 10000 / log D + 29887013 / 100000 / (log D * √(log D))) -
+        exp (-23) * N / (L ^ 2 * √L) < (SA N (zN N) : ℝ) by
+    obtain ⟨D, s, u, T, B, hs, hs4, hD, hu, hu1, hcount, hV, hT, hB, hS⟩ := hraw
+    have hδ : 8 * (32 * log L + 50) / L ≤ 1 / 10 ^ 9 := by
+      rw [div_le_iff₀ hLpos]
+      nlinarith
+    have hsmin : (8 / 2.0001 : ℝ) ≤ s := by linarith
+    have hd : L / 2.0001 ≤ log D := by
+      rw [hD, hlogz]
+      calc
+        _ = (8 / 2.0001) * (L / 8) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right hsmin (by positivity)
+    have h83 := eq83_error_bound L (log D) a (U N) (eps0 N) B hLpos hd
+      (Nat.cast_nonneg _) hU heps hsmall hB
+    have herr := eq69_error_absorption L N a (U N) V hLpos
+      (Nat.cast_nonneg _) (U_ge N) hcount hV
+    refine ⟨D, s, u, hs, hs4, hD, hu, hu1, ?_⟩
+    nlinarith only [hT, h83, herr, hS]
+  sorry
 
 /-- Exact statement of `Yamada.thm51_leaf1`, Theorem 5.1 eq 56 in the lab's form.
 CONDITIONAL ON `eq69_lower` and `eq79_bound`. -/

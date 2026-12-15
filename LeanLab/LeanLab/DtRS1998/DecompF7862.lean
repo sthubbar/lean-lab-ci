@@ -6,6 +6,7 @@ This file decomposes the range into smaller intervals that could be verified
 computationally. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Decomp121
+import LeanLab.Verifications.Top50.BitUpTo1e8
 
 namespace LeanLab.DtRS1998.DecompF7862
 
@@ -14,14 +15,20 @@ open LeanLab Theorem1 Decomp121
 /-- LEAF: Step 1 of 4: The base range up to 10^6 is verified by direct computation.
 This is the smallest interval and can be checked by exhaustive search. -/
 theorem leaf_base_range : EvenGoldbachUpTo (10 ^ 6) := by
-  intro n he h4 hn
-  exact inherited_range n he h4 (by omega)
+  have h : EvenGoldbachUpTo 1000000 :=
+    LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e6
+  have hpow : (10 : ℕ) ^ 6 = 1000000 := by norm_num
+  rwa [hpow]
 
 /-- LEAF: Step 2 of 4: The range from 10^6 to 10^8 is verified by segmented sieve.
 This interval uses a standard computational approach with prime tables. -/
 theorem leaf_range_1e6_1e8 : ∀ n : ℕ, Even n → 10 ^ 6 ≤ n → n ≤ 10 ^ 8 → IsGoldbachSum n := by
   intro n he hlo hhi
-  exact inherited_range n he (by omega) (by omega)
+  have h : EvenGoldbachUpTo 100000000 :=
+    LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e8
+  have hpow : (10 : ℕ) ^ 8 = 100000000 := by norm_num
+  rw [hpow] at hhi
+  exact h n he (by omega) hhi
 
 /-- LEAF: Step 3 of 4: The range from 10^8 to 10^10 is verified by the same method.
 This continues the computational verification up to 10^10. -/

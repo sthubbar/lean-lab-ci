@@ -56,7 +56,7 @@ theorem principal_arc_mass491 :
             (1 / ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ))),
           ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ ^ 2) ≤
           C * (N : ℝ) / Real.log N ^ 2 := by
-  sorry
+  exact principal_arc_mass491_proved
 
 /-- Cauchy Schwarz for interval integrals of continuous real functions, by the
 nonnegativity of the integral of the square of f minus t g for every real t. -/

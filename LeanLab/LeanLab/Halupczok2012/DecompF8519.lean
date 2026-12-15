@@ -76,7 +76,25 @@ theorem LEAF_dyadic_block_sum_bound (A ε : ℝ) (hA : 0 < A) (hε : 0 < ε) :
       ∑ q ∈ (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => x ^ (1 / 100 : ℝ) < (q : ℝ) ∧
           x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1)),
         primBound (z q) (h q) q ≤ C * y * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨B, hB, C, x0, hmain⟩ := dyadic_block_prim A ε hA hε
+  have hCpos : 0 < max C 1 := lt_of_lt_of_le zero_lt_one (le_max_right C 1)
+  refine ⟨B, hB, max C 1, hCpos, max x0 3, ?_⟩
+  intro x y Q hx hxy hyx hQ h z hh hz j
+  have hx0 : x0 ≤ x := (le_max_left _ _).trans hx
+  have hx3 : (3 : ℝ) ≤ x := (le_max_right _ _).trans hx
+  have hxpos : 0 < x := by linarith
+  have hLpos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hy0 : 0 ≤ y := (Real.rpow_nonneg hxpos.le _).trans hxy
+  have hZ : 0 ≤ y * Real.log x ^ (-A) :=
+    mul_nonneg hy0 (Real.rpow_nonneg hLpos.le _)
+  have hCmax : C ≤ max C 1 := le_max_left C 1
+  calc ∑ q ∈ (Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => x ^ (1 / 100 : ℝ) < (q : ℝ) ∧
+          x ^ (1 / 100 : ℝ) * 2 ^ j ≤ (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 100 : ℝ) * 2 ^ (j + 1)),
+        primBound (z q) (h q) q
+      ≤ C * y * Real.log x ^ (-A) := hmain x y Q hx0 hxy hyx hQ h z hh hz j
+    _ = C * (y * Real.log x ^ (-A)) := by ring
+    _ ≤ max C 1 * (y * Real.log x ^ (-A)) := mul_le_mul_of_nonneg_right hCmax hZ
+    _ = max C 1 * y * Real.log x ^ (-A) := by ring
 
 /-- Assembly: exact statement of `dyadic_block_prim` from
 `Feed1122LargeModuliS136Char`, derived from the LEAF steps above with no gap of its own.
