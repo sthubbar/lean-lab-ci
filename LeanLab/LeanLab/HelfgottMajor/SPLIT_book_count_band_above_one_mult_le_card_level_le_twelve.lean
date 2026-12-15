@@ -79,7 +79,15 @@ Class HARD. -/
 theorem card12_seven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 7) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have hqR : (q : ℝ) = 7 := by exact_mod_cast hq
+  have hT : 1 ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+    rw [hqR]
+    nlinarith [Real.pi_gt_three, Real.exp_one_gt_d9]
+  have hband : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) ≤ 2 * Real.pi * Real.exp 1 := by
+    rw [hqR]
+    field_simp
+    norm_num
+  exact book_count_band_above_one_mult_le_card χ hχ hT hband
 
 /-- LEAF: modulus `8` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
@@ -90,7 +98,15 @@ Class HARD. -/
 theorem card12_eight (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 8) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have hqR : (q : ℝ) = 8 := by exact_mod_cast hq
+  have hT : 1 ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+    rw [hqR]
+    nlinarith [Real.pi_gt_three, Real.exp_one_gt_d9]
+  have hband : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) ≤ 2 * Real.pi * Real.exp 1 := by
+    rw [hqR]
+    field_simp
+    norm_num
+  exact book_count_band_above_one_mult_le_card χ hχ hT hband
 
 /-- LEAF: modulus `9` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
@@ -101,7 +117,15 @@ Class HARD. -/
 theorem card12_nine (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 9) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have hqR : (q : ℝ) = 9 := by exact_mod_cast hq
+  have hT : 1 ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+    rw [hqR]
+    nlinarith [Real.pi_gt_three, Real.exp_one_gt_d9]
+  have hband : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) ≤ 2 * Real.pi * Real.exp 1 := by
+    rw [hqR]
+    field_simp
+    norm_num
+  exact book_count_band_above_one_mult_le_card χ hχ hT hband
 
 /-- LEAF: modulus `11` case of the conductor block of the band split, Helfgott, The ternary
 Goldbach problem, the finite low height zero verification behind the band bound: for a primitive
@@ -131,7 +155,15 @@ Class HARD. -/
 theorem card12_twelve (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 12) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have hqR : (q : ℝ) = 12 := by exact_mod_cast hq
+  have hT : 1 ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := by
+    rw [hqR]
+    nlinarith [Real.pi_gt_three, Real.exp_one_gt_d9]
+  have hband : (q : ℝ) * (2 * Real.pi * Real.exp 1 / (q : ℝ)) ≤ 2 * Real.pi * Real.exp 1 := by
+    rw [hqR]
+    field_simp
+    norm_num
+  exact book_count_band_above_one_mult_le_card χ hχ hT hband
 
 /-- Assembly of `book_count_band_above_one_mult_le_card_level_le_twelve` from the leaves: case analysis on `q` in `7` to `12`; the
 modulus `10` carries no primitive character and each other modulus is its own leaf. -/
