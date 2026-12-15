@@ -2159,6 +2159,1895 @@ private theorem b2_row_57 (r : PrintedRow)
     linarith [hneg, hfin, hK0, hSb0, hs0]
 
 
+private theorem unitWeight_rodrigues_S3 (m : ℕ) (t : ℝ) :
+    (Polynomial.derivative^[m] (unitWeightPoly m)).eval t =
+      (m.factorial : ℝ) *
+        ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t := by
+  have h := congrArg (fun p : Polynomial ℤ => (p.map (Int.castRingHom ℝ)).eval t)
+    (Polynomial.factorial_mul_shiftedLegendre_eq m)
+  rw [← Polynomial.iterate_derivative_map] at h
+  simpa [unitWeightPoly] using h.symm
+
+private theorem weight_rodrigues_S3 (m : ℕ) (t : ℝ) :
+    iteratedDeriv m (weight m) t =
+      (4 : ℝ) ^ m * m.factorial *
+        ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t := by
+  have heq : weight m = fun t : ℝ => (4 : ℝ) ^ m * (unitWeightPoly m).eval t := by
+    funext t
+    simp only [weight, unitWeightPoly, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_one, mul_pow]
+    ring
+  rw [heq, iteratedDeriv_const_mul_field, iteratedDeriv_eval]
+  change (4 : ℝ) ^ m * (Polynomial.derivative^[m] (unitWeightPoly m)).eval t = _
+  rw [unitWeight_rodrigues_S3]
+  ring
+
+private theorem higherFactor_eq_shiftedLegendre_integral_S3 (m : ℕ) (δ : ℝ) :
+    higherFactor m δ = (4 : ℝ) ^ m * m.factorial *
+      (∫ t in (0 : ℝ)..1, (1 + δ * t) ^ (m + 1) *
+        |((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t|) /
+      (∫ t in (0 : ℝ)..1, weight m t) := by
+  have hfactor : (0 : ℝ) ≤ (4 : ℝ) ^ m * m.factorial := by positivity
+  have heq : (fun t : ℝ => (1 + δ * t) ^ (m + 1) * |iteratedDeriv m (weight m) t|) =
+      fun t => ((4 : ℝ) ^ m * m.factorial) *
+        ((1 + δ * t) ^ (m + 1) *
+          |((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t|) := by
+    funext t
+    rw [weight_rodrigues_S3, abs_mul, abs_of_nonneg hfactor]
+    ring
+  unfold higherFactor
+  rw [heq, intervalIntegral.integral_const_mul]
+
+private theorem legendre_coefficient_sum_S3 (m : ℕ) (t : ℝ) :
+    ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t =
+      ∑ k ∈ Finset.range (m + 1),
+        (((-1 : ℚ)^k * m.choose k * (m + k).choose m : ℚ) : ℝ) * t^k := by
+  simp [Polynomial.shiftedLegendre, Polynomial.map_sum, Polynomial.eval_finsetSum]
+
+private theorem eval_mulRoot_S3 (r : ℚ) (cs : List ℚ) (t : ℝ) :
+    (let cs' : List ℚ := List.ofFn fun i : Fin (cs.length + 1) =>
+        r * cs.getD i.val 0 - if i.val = 0 then 0 else cs.getD (i.val - 1) 0
+     ∑ i ∈ Finset.range cs'.length, (cs'.getD i 0 : ℝ) * t ^ i) =
+      ((r : ℝ) - t) * (∑ i ∈ Finset.range cs.length, (cs.getD i 0 : ℝ) * t ^ i) := by
+  dsimp only
+  have hlen : (List.ofFn (fun i : Fin (cs.length + 1) =>
+      r * cs.getD i.val 0 - if i.val = 0 then 0 else cs.getD (i.val - 1) 0)).length =
+      cs.length + 1 := by simp
+  rw [hlen]
+  have hget (i : ℕ) (hi : i < cs.length + 1) :
+      (List.ofFn (fun k : Fin (cs.length + 1) =>
+        r * cs.getD k.val 0 - if k.val = 0 then 0 else cs.getD (k.val - 1) 0)).getD i 0 =
+        r * cs.getD i 0 - (if i = 0 then 0 else cs.getD (i - 1) 0) := by
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_ofFn, dite_eq_left hi, Option.getD_some]
+  calc
+    (∑ i ∈ Finset.range (cs.length + 1),
+        ((List.ofFn (fun k : Fin (cs.length + 1) =>
+          r * cs.getD k.val 0 - if k.val = 0 then 0 else cs.getD (k.val - 1) 0)).getD i 0 : ℝ) * t ^ i)
+        = ∑ i ∈ Finset.range (cs.length + 1),
+          ((r : ℝ) * (cs.getD i 0 : ℝ) * t ^ i -
+            (if i = 0 then 0 else (cs.getD (i - 1) 0 : ℝ)) * t ^ i) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [hget i (Finset.mem_range.mp hi)]
+      push_cast
+      split_ifs <;> push_cast <;> ring
+    _ = _ := by
+      rw [Finset.sum_sub_distrib, Finset.sum_range_succ, Finset.sum_range_succ']
+      simp only [Nat.add_one_sub_one, Nat.succ_ne_zero, ite_false, ite_true, zero_mul, add_zero]
+      have hz : cs.getD cs.length 0 = 0 := by simp [List.getD_eq_getElem?_getD]
+      rw [hz]
+      push_cast
+      simp only [mul_zero, zero_mul, add_zero, pow_succ]
+      simp_rw [mul_assoc (r : ℝ), ← mul_assoc (cs.getD _ 0 : ℝ)]
+      rw [← Finset.mul_sum, ← Finset.sum_mul]
+      ring
+
+private theorem rootCoefficients_spec_S3 (a : ℕ → ℚ) (scale : ℚ) (m : ℕ) :
+    (let cs : List ℚ := (List.range m).foldl
+      (fun cs j => List.ofFn fun i : Fin (cs.length + 1) =>
+        a (j + 1) * cs.getD i.val 0 - if i.val = 0 then 0 else cs.getD (i.val - 1) 0)
+      [scale]
+     cs.length = m + 1 ∧
+     ∀ t : ℝ, (∑ k ∈ Finset.range cs.length, (cs.getD k 0 : ℝ) * t ^ k) =
+       (scale : ℝ) * ∏ j ∈ Finset.range m, ((a (j + 1) : ℝ) - t)) := by
+  induction m with
+  | zero =>
+    simp
+  | succ m ih =>
+    simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    dsimp only at ih ⊢
+    constructor
+    · simp only [List.length_ofFn]
+      exact congrArg (fun n => n + 1) ih.1 |> fun h => by omega
+    · intro t
+      rw [eval_mulRoot_S3, ih.2 t, Finset.prod_range_succ]
+      ring
+
+private theorem signed_piece_bound_S3 {p w F : ℝ → ℝ} {a b ε s : ℝ} (hab : a ≤ b)
+    (hp : Continuous p) (hw : Continuous w) (hε : 0 ≤ ε) (hs : s = 1 ∨ s = -1)
+    (hw2 : ∀ t ∈ Icc a b, 0 ≤ w t ∧ w t ≤ 2)
+    (hsg : ∀ t ∈ Icc a b, -ε ≤ s * p t)
+    (hF : ∀ t, HasDerivAt F (w t * p t) t) :
+    (∫ t in a..b, w t * |p t|) ≤ s * (F b - F a) + 4 * ε * (b - a) := by
+  have hc : Continuous (fun t => w t * p t) := hw.mul hp
+  have hsc : Continuous (fun t => s * (w t * p t)) := continuous_const.mul hc
+  have hInt := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (a := a) (b := b) (fun t _ => hF t) (hc.intervalIntegrable _ _)
+  calc
+    _ ≤ ∫ t in a..b, s * (w t * p t) + 4 * ε := by
+      apply intervalIntegral.integral_mono_on hab ((hw.mul hp.abs).intervalIntegrable _ _)
+        (((continuous_const.mul hc).add continuous_const).intervalIntegrable _ _)
+      intro t ht
+      obtain ⟨hw0, hw'⟩ := hw2 t ht
+      have h := hsg t ht
+      have ha : |p t| ≤ s * p t + 2 * ε := by
+        rw [abs_le]
+        rcases hs with rfl | rfl <;> constructor <;> linarith
+      change w t * |p t| ≤ s * (w t * p t) + 4 * ε
+      nlinarith only [mul_le_mul_of_nonneg_left ha hw0, mul_le_mul_of_nonneg_right hw' hε]
+    _ = _ := by
+      rw [intervalIntegral.integral_add (hsc.intervalIntegrable _ _)
+        (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const_mul, hInt,
+        intervalIntegral.integral_const]
+      simp [smul_eq_mul, mul_comm]
+
+private theorem weightedPrimitive_hasDerivAt_S3 (m : ℕ) (δ t : ℝ) :
+    HasDerivAt (fun x : ℝ => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (((-1 : ℚ)^i * m.choose i * (m + i).choose m : ℚ) : ℝ) *
+        (m + 1).choose j * δ ^ j / ((i + j + 1 : ℕ) : ℝ) * x ^ (i + j + 1))
+      ((1 + δ * t) ^ (m + 1) *
+        ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t) t := by
+  let C (i j : ℕ) := (((-1 : ℚ)^i * m.choose i * (m + i).choose m : ℚ) : ℝ) *
+    (m + 1).choose j * δ ^ j
+  have h (i j : ℕ) : HasDerivAt (fun x : ℝ => C i j / ((i + j + 1 : ℕ) : ℝ) * x ^ (i + j + 1))
+      (C i j * t ^ (i + j)) t := by
+    convert (hasDerivAt_pow (i + j + 1) t).const_mul (C i j / ((i + j + 1 : ℕ) : ℝ)) using 1
+    simp only [Nat.add_one_sub_one]
+    field_simp
+  have hs := HasDerivAt.fun_sum (u := Finset.range (m + 1)) (fun i _ =>
+    HasDerivAt.fun_sum (u := Finset.range (m + 2)) (fun j _ => h i j))
+  convert hs using 1 <;> try rfl
+  rw [legendre_coefficient_sum_S3, add_comm 1 _, add_pow, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j _
+  simp only [one_pow, mul_one, mul_pow, pow_add, C]
+  ring
+
+private theorem legendre_approximation_S3 {m : ℕ} {a : ℕ → ℚ} {scale ε : ℚ} {cs : List ℚ}
+    (hlencs : cs.length = m + 1)
+    (hevalcs : ∀ t : ℝ, (∑ k ∈ Finset.range cs.length, (cs.getD k 0 : ℝ) * t ^ k) =
+      (scale : ℝ) * ∏ k ∈ Finset.range m, ((a (k + 1) : ℝ) - t))
+    (he : ∑ k ∈ Finset.range (m + 1),
+      |(-1 : ℚ)^k * m.choose k * (m + k).choose m - cs.getD k 0| ≤ ε)
+    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    |((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t -
+      (scale : ℝ) * ∏ k ∈ Finset.range m, ((a (k + 1) : ℝ) - t)| ≤ (ε : ℝ) := by
+  let C : ℕ → ℝ := fun k => (-1 : ℝ)^k * (m.choose k : ℝ) * ((m + k).choose m : ℝ)
+  have hCS : ∑ k ∈ Finset.range (m + 1),
+      (((-1 : ℚ)^k * m.choose k * (m + k).choose m : ℚ) : ℝ) * t ^ k =
+      ∑ k ∈ Finset.range (m + 1), C k * t ^ k := by
+    apply Finset.sum_congr rfl
+    intro k _
+    dsimp [C]
+    push_cast
+    ring
+  rw [legendre_coefficient_sum_S3, hCS, ← hevalcs t, hlencs]
+  have hreal := (Rat.cast_le (K := ℝ)).mpr he
+  push_cast at hreal
+  calc |(∑ k ∈ Finset.range (m + 1), C k * t ^ k) -
+      (∑ k ∈ Finset.range (m + 1), (cs.getD k 0 : ℝ) * t ^ k)|
+      = |∑ k ∈ Finset.range (m + 1),
+          (C k - (cs.getD k 0 : ℝ)) * t ^ k| := by
+        congr 1
+        rw [← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl
+        intro k _
+        ring
+    _ ≤ ∑ k ∈ Finset.range (m + 1),
+          |C k - (cs.getD k 0 : ℝ)| * |t ^ k| := by
+        simpa only [abs_mul] using
+          Finset.abs_sum_le_sum_abs (fun k => (C k - (cs.getD k 0 : ℝ)) * t ^ k) (Finset.range (m + 1))
+    _ ≤ ∑ k ∈ Finset.range (m + 1),
+          |C k - (cs.getD k 0 : ℝ)| := by
+        apply Finset.sum_le_sum
+        intro k _
+        have htabs : |t ^ k| ≤ 1 := by
+          rw [abs_pow]
+          exact pow_le_one₀ (abs_nonneg t) (by rw [abs_of_nonneg ht.1]; exact ht.2)
+        exact mul_le_of_le_one_right (abs_nonneg _) htabs
+    _ ≤ (ε : ℝ) := by
+        simpa only [C] using hreal
+
+private theorem product_sign_on_piece_S3 {m i : ℕ} (hi : i ≤ m) {a : ℕ → ℚ} (ha : Monotone a)
+    {t : ℝ} (ht : (a i : ℝ) ≤ t ∧ t ≤ (a (i + 1) : ℝ)) :
+    0 ≤ (-1 : ℝ)^i * ∏ j ∈ Finset.range m, ((a (j + 1) : ℝ) - t) := by
+  let f (j : ℕ) := (a (j + 1) : ℝ) - t
+  have he : (∏ j ∈ Finset.range m, f j) =
+      (∏ j ∈ Finset.range i, f j) * ∏ j ∈ Finset.range (m-i), f (i + j) := by
+    simpa [Nat.add_sub_of_le hi] using Finset.prod_range_add f i (m-i)
+  change 0 ≤ (-1 : ℝ)^i * ∏ j ∈ Finset.range m, f j
+  rw [he, ← mul_assoc]
+  apply mul_nonneg
+  · rw [show (-1 : ℝ)^i = ∏ _j ∈ Finset.range i, (-1 : ℝ) by simp, ← Finset.prod_mul_distrib]
+    apply Finset.prod_nonneg
+    intro j hj
+    have hj' : j + 1 ≤ i := by simpa using Finset.mem_range.mp hj
+    have hle : (a (j + 1) : ℝ) ≤ a i := by exact_mod_cast ha hj'
+    dsimp [f]
+    linarith [ht.1]
+  · apply Finset.prod_nonneg
+    intro j _
+    have hle : (a (i + 1) : ℝ) ≤ a (i + j + 1) := by exact_mod_cast ha (by omega : i + 1 ≤ i + j + 1)
+    exact sub_nonneg.mpr (ht.2.trans hle)
+
+private theorem higherFactor_of_rational_cuts_S3
+    (m : ℕ) (δ scale ε cap : ℚ) (a : ℕ → ℚ) (cs : List ℚ)
+    (WQ : ℚ → ℚ) (WR : ℝ → ℝ)
+    (hm : Monotone a) (h0 : a 0 = 0) (h1 : a (m + 1) = 1)
+    (hδ : 0 ≤ δ) (hs : 0 ≤ scale) (hε : 0 ≤ ε) (hw2 : (1 + δ) ^ (m + 1) ≤ 2)
+    (hlencs : cs.length = m + 1)
+    (hevalcs : ∀ t : ℝ, (∑ k ∈ Finset.range cs.length, (cs.getD k 0 : ℝ) * t ^ k) =
+      (scale : ℝ) * ∏ k ∈ Finset.range m, ((a (k + 1) : ℝ) - t))
+    (herr : ∑ k ∈ Finset.range (m + 1),
+      |(-1 : ℚ)^k * m.choose k * (m + k).choose m - cs.getD k 0| ≤ ε)
+    (hWderiv : ∀ t : ℝ, HasDerivAt WR
+      ((1 + (δ : ℝ) * t) ^ (m + 1) *
+        ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t) t)
+    (hWQ : ∀ q : ℚ, WR (q : ℝ) = (WQ q : ℝ))
+    (hbudget : ((2 * m + 1).factorial : ℚ) / m.factorial *
+      ∑ i ∈ Finset.range (m + 1), ((-1 : ℚ)^i *
+        (WQ (a (i + 1)) - WQ (a i)) +
+        4 * ε * (a (i + 1) - a i)) ≤ cap) :
+    higherFactor m (δ : ℝ) ≤ (cap : ℝ) := by
+  let P : ℝ → ℝ := fun t => ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t
+  let w (t : ℝ) := (1 + (δ : ℝ)*t)^(m+1)
+  let A (i : ℕ) : ℝ := a i
+  have hA : Monotone A := fun i j h => by dsimp [A]; exact_mod_cast hm h
+  have hA0 : A 0 = 0 := by simp [A, h0]
+  have hA1 : A (m+1) = 1 := by simp [A, h1]
+  have hd : (0 : ℝ) ≤ δ := by exact_mod_cast hδ
+  have hw : Continuous w := by dsimp [w]; fun_prop
+  have hp : Continuous P := Polynomial.continuous _
+  have hi (i : ℕ) (him : i ≤ m) :
+      (∫ t in A i..A (i+1), w t * |P t|) ≤
+        (-1 : ℝ)^i * (WR (A (i+1)) - WR (A i)) + 4 * (ε : ℝ) * (A (i+1) - A i) := by
+    have hsign := neg_one_pow_eq_or ℝ i
+    apply signed_piece_bound_S3 (hA (by omega)) hp hw (by exact_mod_cast hε) hsign _ _ hWderiv
+    · intro t ht
+      have ht0 : 0 ≤ t := hA0 ▸ (hA (Nat.zero_le i)).trans ht.1
+      have ht1 : t ≤ 1 := hA1 ▸ ht.2.trans (hA (by omega : i+1 ≤ m+1))
+      have hn : 0 ≤ 1 + (δ : ℝ)*t := by positivity
+      refine ⟨pow_nonneg hn _, (pow_le_pow_left₀ hn (b := 1 + (δ : ℝ)) ?_ _).trans (by exact_mod_cast hw2)⟩
+      linarith [mul_le_of_le_one_right hd ht1]
+    · intro t ht
+      have ht0 : 0 ≤ t := hA0 ▸ (hA (Nat.zero_le i)).trans ht.1
+      have ht1 : t ≤ 1 := hA1 ▸ ht.2.trans (hA (by omega : i+1 ≤ m+1))
+      have he := abs_le.mp (legendre_approximation_S3 hlencs hevalcs herr ⟨ht0, ht1⟩)
+      have hprod := product_sign_on_piece_S3 him hm ht
+      have hmul := mul_nonneg (by exact_mod_cast hs : (0 : ℝ) ≤ scale) hprod
+      rcases hsign with h | h <;> rw [h] at hmul ⊢ <;> linarith
+  have hsum := Finset.sum_le_sum (s := Finset.range (m+1))
+    (fun i hi' => hi i (by simpa using Finset.mem_range.mp hi'))
+  have hc : Continuous (fun t => w t * |P t|) := hw.mul hp.abs
+  rw [intervalIntegral.sum_integral_adjacent_intervals (fun i _ =>
+    hc.intervalIntegrable (A i) (A (i+1))), hA0, hA1] at hsum
+  have hnorm : higherFactor m (δ : ℝ) = ((2*m+1).factorial : ℝ)/m.factorial *
+      (∫ t in (0 : ℝ)..1, w t * |P t|) := by
+    rw [higherFactor_eq_shiftedLegendre_integral_S3, weight_mass]
+    rw [show (4 : ℝ)^m = 2^(2*m) by rw [pow_mul]; norm_num]
+    dsimp only [w, P]
+    field_simp
+  have hcastQ : ((∑ i ∈ Finset.range (m + 1), ((-1 : ℚ)^i *
+        (WQ (a (i + 1)) - WQ (a i)) + 4 * ε * (a (i + 1) - a i)) : ℚ) : ℝ) =
+      ∑ i ∈ Finset.range (m + 1), ((-1 : ℝ)^i *
+        (WR (A (i + 1)) - WR (A i)) + 4 * (ε : ℝ) * (A (i + 1) - A i)) := by
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    have hW1 : WR (A (i+1)) = (WQ (a (i+1)) : ℝ) := by dsimp [A]; exact hWQ (a (i+1))
+    have hW0 : WR (A i) = (WQ (a i) : ℝ) := by dsimp [A]; exact hWQ (a i)
+    rw [hW1, hW0]
+  have hb := (Rat.cast_le (K := ℝ)).mpr hbudget
+  rw [Rat.cast_mul, Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast, hcastQ] at hb
+  rw [hnorm]
+  calc ((2*m+1).factorial : ℝ)/m.factorial * (∫ t in (0:ℝ)..1, w t * |P t|)
+      ≤ ((2*m+1).factorial : ℝ)/m.factorial *
+          (∑ i ∈ Finset.range (m + 1), ((-1 : ℝ)^i * (WR (A (i + 1)) - WR (A i)) + 4 * (ε : ℝ) * (A (i + 1) - A i))) :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ ≤ (cap : ℝ) := hb
+
+private theorem weightedPrimitive_scaled_S3 (m d S n D : ℕ) (hS : 0 < S) (hD : 0 < D) :
+    let WPQ : ℚ → ℚ := fun x => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      ((-1 : ℚ)^i * m.choose i * (m + i).choose m * (m + 1).choose j * (d / S : ℚ)^j /
+        ((i + j + 1 : ℕ) : ℚ)) * x ^ (i + j + 1)
+    let PN : ℤ := ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * m.choose i * (m + i).choose m * (m + 1).choose j *
+        d ^ j * S ^ (m + 1 - j) * n ^ (i + j + 1) * D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ)
+    let PD : ℕ := S ^ (m + 1) * D ^ (2 * m + 2) * (2 * m + 2).factorial
+    WPQ ((n : ℚ) / D) = (PN : ℚ) / (PD : ℚ) := by
+  dsimp only
+  have hs : (S : ℚ) ≠ 0 := by exact_mod_cast hS.ne'
+  have hd : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
+  have hden : ((S ^ (m + 1) * D ^ (2 * m + 2) * (2 * m + 2).factorial : ℕ) : ℚ) ≠ 0 := by
+    positivity
+  rw [eq_div_iff hden]
+  simp only [Int.cast_sum, Int.cast_mul, Int.cast_pow, Int.cast_natCast, Int.cast_neg, Int.cast_one]
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hj' : j ≤ m+1 := by have := Finset.mem_range.mp hj; omega
+  have hij : i+j+1 ≤ 2*m+2 := by have := Finset.mem_range.mp hi; omega
+  have hjd := Nat.dvd_factorial (by omega : 0 < i+j+1) hij
+  have hsj : (S : ℚ)^(m+1) = S^j * S^(m+1-j) := by
+    rw [← pow_add, Nat.add_sub_of_le hj']
+  have hdij : (D : ℚ)^(2*m+2) = D^(i+j+1) * D^(2*m+2-(i+j+1)) := by
+    rw [← pow_add, Nat.add_sub_of_le hij]
+  simp only [Nat.cast_mul, Nat.cast_pow, Rat.cast_id]
+  rw [Nat.cast_div hjd (by positivity : ((i+j+1 : ℕ) : ℚ) ≠ 0), div_pow, div_pow, hsj, hdij]
+  field_simp
+
+private theorem signed_budget_scaled_S3 (m d S D : ℕ) (v : ℕ → ℕ) (ε : ℚ)
+    (hs : 0 < S) (hd : 0 < D) (hv0 : v 0 = 0) (hv1 : v (m + 1) = D) :
+    let WPQ : ℚ → ℚ := fun x => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      ((-1 : ℚ)^i * m.choose i * (m + i).choose m * (m + 1).choose j * (d / S : ℚ)^j /
+        ((i + j + 1 : ℕ) : ℚ)) * x ^ (i + j + 1)
+    let PN : ℕ → ℤ := fun n => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * m.choose i * (m + i).choose m * (m + 1).choose j *
+        d ^ j * S ^ (m + 1 - j) * n ^ (i + j + 1) * D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ)
+    let PD : ℕ := S ^ (m + 1) * D ^ (2 * m + 2) * (2 * m + 2).factorial
+    let SN : ℤ := ∑ i ∈ Finset.range (m + 1), (-1 : ℤ)^i * (PN (v (i + 1)) - PN (v i))
+    ∑ i ∈ Finset.range (m + 1), ((-1 : ℚ)^i *
+      (WPQ ((v (i + 1) : ℚ) / D) - WPQ ((v i : ℚ) / D)) +
+        4 * ε * (((v (i + 1) : ℚ) / D) - ((v i : ℚ) / D))) =
+      (SN : ℚ) / (PD : ℚ) + 4 * ε := by
+  dsimp only
+  have hscaled : ∀ n : ℕ,
+      (∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+        ((-1 : ℚ)^i * m.choose i * (m + i).choose m * (m + 1).choose j * (d / S : ℚ)^j /
+          ((i + j + 1 : ℕ) : ℚ)) * ((n : ℚ) / D) ^ (i + j + 1)) =
+      ((∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+        (-1 : ℤ)^i * m.choose i * (m + i).choose m * (m + 1).choose j *
+          d ^ j * S ^ (m + 1 - j) * n ^ (i + j + 1) * D ^ (2 * m + 2 - (i + j + 1)) *
+          (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ) : ℤ) : ℚ) /
+        ((S ^ (m + 1) * D ^ (2 * m + 2) * (2 * m + 2).factorial : ℕ) : ℚ) := by
+    intro n
+    exact weightedPrimitive_scaled_S3 m d S n D hs hd
+  simp_rw [hscaled]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_range_sub (fun i => (v i : ℚ) / D), hv0, hv1]
+  have hD : (D : ℚ) ≠ 0 := by exact_mod_cast hd.ne'
+  simp only [Nat.cast_zero, zero_div, sub_zero, div_self hD, mul_one]
+  congr 1
+  push_cast
+  rw [Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+private theorem signedNumerator_eq_moments_S3 (m d S D : ℕ) (v : ℕ → ℕ) :
+    let PN : ℕ → ℤ := fun n => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * m.choose i * (m + i).choose m * (m + 1).choose j *
+        d ^ j * S ^ (m + 1 - j) * n ^ (i + j + 1) * D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ)
+    let SN : ℤ := ∑ i ∈ Finset.range (m + 1), (-1 : ℤ)^i * (PN (v (i + 1)) - PN (v i))
+    let MN : ℤ := ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+        Nat.fast_choose (m + 1) j * d ^ j * S ^ (m + 1 - j) *
+        D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ) *
+        (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+          ((v (q + 1) : ℤ) ^ (i + j + 1) - (v q : ℤ) ^ (i + j + 1)))
+    SN = MN := by
+  dsimp only
+  rw [← Nat.choose_eq_fast_choose]
+  simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  apply Finset.sum_congr rfl
+  intro q _
+  ring
+
+private theorem momentNumerator_eq_grouped_S3 (m d S D : ℕ) (v : ℕ → ℕ) :
+    let MN : ℤ := ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+        Nat.fast_choose (m + 1) j * d ^ j * S ^ (m + 1 - j) *
+        D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ) *
+        (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+          ((v (q + 1) : ℤ) ^ (i + j + 1) - (v q : ℤ) ^ (i + j + 1)))
+    let GN : ℤ := ∑ k ∈ Finset.range (2 * m + 2),
+      (∑ i ∈ Finset.range (m + 1),
+        if i ≤ k ∧ k ≤ i + m + 1 then
+          (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+            Nat.fast_choose (m + 1) (k - i) * d ^ (k - i) * S ^ (m + 1 - (k - i))
+        else 0) *
+      (D ^ (2 * m + 2 - (k + 1)) * (((2 * m + 2).factorial / (k + 1) : ℕ) : ℤ) *
+        (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+          ((v (q + 1) : ℤ) ^ (k + 1) - (v q : ℤ) ^ (k + 1))))
+    MN = GN := by
+  dsimp only
+  let C (i j : ℕ) : ℤ := (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+    Nat.fast_choose (m + 1) j * d ^ j * S ^ (m + 1 - j)
+  let G (k : ℕ) : ℤ := D ^ (2 * m + 2 - (k + 1)) *
+    (((2 * m + 2).factorial / (k + 1) : ℕ) : ℤ) *
+    (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+      ((v (q + 1) : ℤ) ^ (k + 1) - (v q : ℤ) ^ (k + 1)))
+  have shift (i : ℕ) (hi : i ≤ m) :
+      ∑ j ∈ Finset.range (m + 2), C i j * G (i + j) =
+      ∑ k ∈ Finset.range (2 * m + 2),
+        (if i ≤ k ∧ k ≤ i + m + 1 then C i (k - i) else 0) * G k := by
+    simp_rw [ite_mul, zero_mul]
+    rw [← Finset.sum_filter]
+    refine Finset.sum_bij' (fun j _ => i + j) (fun k _ => k - i) ?_ ?_ ?_ ?_ ?_
+    · intro j hj
+      simp only [Finset.mem_filter, Finset.mem_range] at *
+      omega
+    · intro k hk
+      simp only [Finset.mem_filter, Finset.mem_range] at *
+      omega
+    · intro j _
+      omega
+    · intro k hk
+      simp only [Finset.mem_filter, Finset.mem_range] at hk
+      omega
+    · intro j _
+      simp
+  calc
+    (∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+        Nat.fast_choose (m + 1) j * d ^ j * S ^ (m + 1 - j) *
+        D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ) *
+        (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+          ((v (q + 1) : ℤ) ^ (i + j + 1) - (v q : ℤ) ^ (i + j + 1))))
+        = ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2), C i j * G (i + j) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      dsimp [C, G]
+      ring
+    _ = ∑ i ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (2 * m + 2),
+        (if i ≤ k ∧ k ≤ i + m + 1 then C i (k - i) else 0) * G k :=
+      Finset.sum_congr rfl (fun i hi => shift i (by simpa using Finset.mem_range.mp hi))
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [Finset.sum_mul]
+
+private lemma monotone_cut_of_adjacent_S3 (m : ℕ) (ns : List ℕ) (D : ℕ)
+    (h0 : ns.getD 0 0 = 0) (hD : ns.getD (m + 1) 0 = D)
+    (hadj : ∀ i : Fin (m + 1), ns.getD i.val 0 ≤ ns.getD (i.val + 1) 0) :
+    Monotone (fun i : ℕ => ns.getD (min i (m + 1)) 0) := by
+  apply monotone_nat_of_le_succ
+  intro i
+  by_cases hi : i < m + 1
+  · have h := hadj ⟨i, hi⟩
+    simpa [min_eq_left (Nat.le_of_lt hi), min_eq_left (by omega : i + 1 ≤ m + 1)] using h
+  · have h1 : min i (m + 1) = m + 1 := min_eq_right (by omega)
+    have h2 : min (i + 1) (m + 1) = m + 1 := min_eq_right (by omega)
+    simp [h1, h2]
+
+private theorem higherFactor_from_grouped_certificate_S3
+    (m d S D scale : ℕ) (ε cap : ℚ) (ns : List ℕ) (cs : List ℚ)
+    (hS : 0 < S) (hD : 0 < D)
+    (hv0 : ns.getD 0 0 = 0) (hv1 : ns.getD (m + 1) 0 = D)
+    (hadj : ∀ i : Fin (m + 1), ns.getD i.val 0 ≤ ns.getD (i.val + 1) 0)
+    (hε : 0 ≤ ε)
+    (hlencs : cs.length = m + 1)
+    (hevalcs : ∀ t : ℝ, (∑ k ∈ Finset.range cs.length, (cs.getD k 0 : ℝ) * t ^ k) =
+      (scale : ℝ) * ∏ j ∈ Finset.range m,
+        (((((ns.getD (min (j + 1) (m + 1)) 0 : ℕ) : ℚ) / D : ℚ) : ℝ) - t))
+    (herr : ∑ k ∈ Finset.range (m + 1),
+      |(-1 : ℚ)^k * m.choose k * (m + k).choose m - cs.getD k 0| ≤ ε)
+    (hw2 : (1 + (d / S : ℚ)) ^ (m + 1) ≤ 2)
+    (hmoment :
+      let PD : ℕ := S ^ (m + 1) * D ^ (2 * m + 2) * (2 * m + 2).factorial
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * m + 2),
+        (∑ i ∈ Finset.range (m + 1),
+          if i ≤ k ∧ k ≤ i + m + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+              Nat.fast_choose (m + 1) (k - i) * d ^ (k - i) * S ^ (m + 1 - (k - i))
+          else 0) *
+        (D ^ (2 * m + 2 - (k + 1)) * (((2 * m + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+            ((ns.getD (min (q + 1) (m + 1)) 0 : ℤ) ^ (k + 1) -
+              (ns.getD (min q (m + 1)) 0 : ℤ) ^ (k + 1))))
+      ((2 * m + 1).factorial : ℚ) / m.factorial * ((GN : ℚ) / (PD : ℚ) + 4 * ε) ≤ cap) :
+    higherFactor m ((d / S : ℚ) : ℝ) ≤ (cap : ℝ) := by
+  classical
+  let v : ℕ → ℕ := fun i => ns.getD (min i (m + 1)) 0
+  let WPQ : ℚ → ℚ := fun x => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+    ((-1 : ℚ)^i * m.choose i * (m + i).choose m * (m + 1).choose j * (d / S : ℚ)^j /
+      ((i + j + 1 : ℕ) : ℚ)) * x ^ (i + j + 1)
+  let WR : ℝ → ℝ := fun x => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+    (((-1 : ℚ)^i * m.choose i * (m + i).choose m : ℚ) : ℝ) * (m + 1).choose j *
+      ((d / S : ℚ) : ℝ) ^ j / ((i + j + 1 : ℕ) : ℝ) * x ^ (i + j + 1)
+  let a : ℕ → ℚ := fun i => (v i : ℚ) / D
+  let PD : ℕ := S ^ (m + 1) * D ^ (2 * m + 2) * (2 * m + 2).factorial
+  let PN : ℕ → ℤ := fun n => ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * m.choose i * (m + i).choose m * (m + 1).choose j *
+        d ^ j * S ^ (m + 1 - j) * n ^ (i + j + 1) * D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ)
+  let SN : ℤ := ∑ i ∈ Finset.range (m + 1), (-1 : ℤ)^i * (PN (v (i + 1)) - PN (v i))
+  let MN : ℤ := ∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 2),
+      (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+        Nat.fast_choose (m + 1) j * d ^ j * S ^ (m + 1 - j) *
+        D ^ (2 * m + 2 - (i + j + 1)) *
+        (((2 * m + 2).factorial / (i + j + 1) : ℕ) : ℤ) *
+        (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+          ((v (q + 1) : ℤ) ^ (i + j + 1) - (v q : ℤ) ^ (i + j + 1)))
+  let GN : ℤ := ∑ k ∈ Finset.range (2 * m + 2),
+      (∑ i ∈ Finset.range (m + 1),
+        if i ≤ k ∧ k ≤ i + m + 1 then
+          (-1 : ℤ)^i * Nat.fast_choose m i * Nat.fast_choose (m + i) m *
+            Nat.fast_choose (m + 1) (k - i) * d ^ (k - i) * S ^ (m + 1 - (k - i))
+        else 0) *
+      (D ^ (2 * m + 2 - (k + 1)) * (((2 * m + 2).factorial / (k + 1) : ℕ) : ℤ) *
+        (∑ q ∈ Finset.range (m + 1), (-1 : ℤ)^q *
+          ((v (q + 1) : ℤ) ^ (k + 1) - (v q : ℤ) ^ (k + 1))))
+  have hvmono : Monotone v := monotone_cut_of_adjacent_S3 m ns D hv0 hv1 hadj
+  have ha : Monotone a := fun i j h =>
+    div_le_div_of_nonneg_right (by exact_mod_cast hvmono h) (by positivity)
+  have ha0 : a 0 = 0 := by
+    dsimp [a, v]
+    rw [min_eq_left (Nat.zero_le _), hv0]
+    simp
+  have ha1 : a (m + 1) = 1 := by
+    dsimp [a, v]
+    rw [min_self, hv1]
+    exact div_self (by exact_mod_cast hD.ne' : (D : ℚ) ≠ 0)
+  have hscaled : ∀ n : ℕ, WPQ ((n : ℚ) / D) = (PN n : ℚ) / (PD : ℚ) := by
+    intro n
+    exact weightedPrimitive_scaled_S3 m d S n D hS hD
+  have hSB : ∑ i ∈ Finset.range (m + 1), ((-1 : ℚ)^i *
+      (WPQ (a (i + 1)) - WPQ (a i)) + 4 * ε * (a (i + 1) - a i)) =
+      (SN : ℚ) / (PD : ℚ) + 4 * ε := by
+    dsimp only [a, v]
+    exact signed_budget_scaled_S3 m d S D (fun i => ns.getD (min i (m + 1)) 0) ε
+      hS hD (by simpa using hv0) (by simpa using hv1)
+  have hSM : SN = MN := signedNumerator_eq_moments_S3 m d S D v
+  have hMG : MN = GN := momentNumerator_eq_grouped_S3 m d S D v
+  have hbudget : ((2 * m + 1).factorial : ℚ) / m.factorial *
+      ∑ i ∈ Finset.range (m + 1), ((-1 : ℚ)^i *
+        (WPQ (a (i + 1)) - WPQ (a i)) +
+        4 * ε * (a (i + 1) - a i)) ≤ cap := by
+    rw [hSB]
+    dsimp only at hmoment
+    rw [show SN = GN by rw [hSM, hMG]]
+    exact hmoment
+  have hWderiv : ∀ t : ℝ, HasDerivAt WR
+      ((1 + ((d / S : ℚ) : ℝ) * t) ^ (m + 1) *
+        ((Polynomial.shiftedLegendre m).map (Int.castRingHom ℝ)).eval t) t := by
+    intro t
+    exact weightedPrimitive_hasDerivAt_S3 m ((d / S : ℚ) : ℝ) t
+  have hWQ : ∀ q : ℚ, WR (q : ℝ) = (WPQ q : ℝ) := by
+    intro q
+    dsimp only [WR, WPQ]
+    push_cast
+    rfl
+  have hcut := higherFactor_of_rational_cuts_S3 m (d / S : ℚ) (scale : ℚ) ε cap a cs
+    WPQ WR ha ha0 ha1 (by positivity) (by positivity) hε hw2 hlencs hevalcs herr hWderiv hWQ hbudget
+  exact hcut
+
+private lemma foldl_len_int_S3 (m : ℕ) (v : ℕ → ℕ) (D scale : ℕ) :
+    ((List.range m).foldl
+      (fun (cs : List ℤ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (v (j + 1) : ℤ) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).length = m + 1 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
+      List.length_ofFn, ih]
+
+private theorem rootCoefficient_scaled_S3 (m D scale : ℕ) (v : ℕ → ℕ) (hD : 0 < D) (k : ℕ) :
+    let csI : List ℤ := (List.range m).foldl
+      (fun cs j => List.ofFn fun i : Fin (cs.length + 1) =>
+        (v (j + 1) : ℤ) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]
+    let csQ : List ℚ := (List.range m).foldl
+      (fun cs j => List.ofFn fun i : Fin (cs.length + 1) =>
+        ((v (j + 1) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [scale]
+    ((csI.getD k 0 : ℤ) : ℚ) = csQ.getD k 0 * ((D ^ m : ℕ) : ℚ) := by
+  dsimp only
+  induction m generalizing k with
+  | zero =>
+    cases k <;> simp
+  | succ m ih =>
+    have hlenQ : ((List.range m).foldl
+        (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+          ((v (j + 1) : ℚ) / D) * cs.getD i.val 0 -
+            if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [scale]).length = m + 1 := by
+      exact (rootCoefficients_spec_S3 (fun i => (v i : ℚ) / D) (scale : ℚ) m).1
+    have hlenI := foldl_len_int_S3 m v D scale
+    simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    set csIprev : List ℤ := (List.range m).foldl
+      (fun (cs : List ℤ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (v (j + 1) : ℤ) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale] with hcsI
+    set csQprev : List ℚ := (List.range m).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        ((v (j + 1) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [scale] with hcsQ
+    have hlenI' : csIprev.length = m + 1 := by rw [hcsI]; exact hlenI
+    have hlenQ' : csQprev.length = m + 1 := by rw [hcsQ]; exact hlenQ
+    simp only [Nat.cast_pow] at ih
+    have hk_or : k < m + 2 ∨ ¬ k < m + 2 := by omega
+    rcases hk_or with hk | hk
+    · rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
+      simp only [List.getElem?_ofFn, hlenI', hlenQ', dite_eq_left hk, Option.getD_some, Fin.val_cast, Fin.val_mk]
+      split_ifs <;> push_cast <;> rw [ih] <;> try rw [ih]
+      all_goals simp only [pow_succ]
+      all_goals field_simp
+      all_goals try rfl
+      all_goals ring
+    · have h0 : (List.getD (List.ofFn (fun i : Fin (csIprev.length + 1) =>
+          (v (m + 1) : ℤ) * csIprev.getD i.val 0 -
+            if i.val = 0 then 0 else (D : ℤ) * csIprev.getD (i.val - 1) 0)) k 0 : ℤ) = 0 := by
+        simp [List.getD_eq_getElem?_getD, hlenI', hk]
+      have h1 : List.getD (List.ofFn (fun i : Fin (csQprev.length + 1) =>
+          ((v (m + 1) : ℚ) / D) * csQprev.getD i.val 0 -
+            if i.val = 0 then 0 else csQprev.getD (i.val - 1) 0)) k 0 = 0 := by
+        simp [List.getD_eq_getElem?_getD, hlenQ', hk]
+      rw [h0, h1]
+      simp
+
+private theorem coefficient_error_bound_S3 (m D scale : ℕ) (v : ℕ → ℕ) (ε : ℚ) (hD : 0 < D)
+    (hres : ((∑ k ∈ Finset.range (m + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose m k * Nat.fast_choose (m + k) m * ((D ^ m : ℕ) : ℤ) -
+        ((List.range m).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (v (j + 1) : ℤ) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        ε * ((D ^ m : ℕ) : ℚ)) :
+    ∑ k ∈ Finset.range (m + 1),
+      |(-1 : ℚ)^k * m.choose k * (m + k).choose m -
+        ((List.range m).foldl (fun (cs : List ℚ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            ((v (j + 1) : ℚ) / D) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [scale]).getD k 0| ≤ ε := by
+  apply (le_of_mul_le_mul_right _ (by positivity : 0 < ((D ^ m : ℕ) : ℚ)))
+  refine le_trans ?_ hres
+  rw [Finset.sum_mul]
+  push_cast
+  rw [← Nat.cast_pow]
+  apply le_of_eq
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← abs_of_nonneg (by positivity : 0 ≤ ((D ^ m : ℕ) : ℚ)), ← abs_mul,
+    rootCoefficient_scaled_S3 m D scale v hD i, ← Nat.choose_eq_fast_choose]
+  congr 1
+  rw [abs_of_nonneg (by positivity : (0 : ℚ) ≤ ((D ^ m : ℕ) : ℚ))]
+  ring
+set_option maxHeartbeats 20000000 in
+private theorem envRow0_S3 :
+    higherFactor 5 ((⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 0 := by
+  let D : ℕ := 10 ^ (27 + 5)
+  let scale : ℕ := Nat.fast_choose (2 * 5) 5
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((862354157817 : ℚ) / (10 : ℚ) ^ 7)
+  let ns : List ℕ := [0,
+    4691007703066800360118656085030, 23076534494715845448184278964990,
+    50000000000000000000000000000000, 76923465505284154551815721035010,
+    95308992296933199639881343914970,
+    10^32]
+  let cs : List ℚ := (List.range 5).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (5 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (5 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 5
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (5 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 5 k * Nat.fast_choose (5 + k) 5 * ((D ^ 5 : ℕ) : ℤ) -
+        ((List.range 5).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (5 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 5 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 5 D scale
+    (fun i => ns.getD (min i (5 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (5 + 1) * D ^ (2 * 5 + 2) * Nat.factorial (2 * 5 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 5 + 2),
+        (∑ i ∈ Finset.range (5 + 1),
+          if i ≤ k ∧ k ≤ i + 5 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 5 i * Nat.fast_choose (5 + i) 5 *
+              Nat.fast_choose (5 + 1) (k - i) * (35800 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (5 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 5 + 2 - (k + 1)) * (((2 * 5 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (5 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (5 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (5 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 5 + 1).factorial : ℚ) / (Nat.factorial 5 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 5 35800 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 0 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((35800 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨0, 5, 35800, 272519712, 92, 2129, 36082898⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow43_S3 :
+    higherFactor 5 ((⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 43 := by
+  let D : ℕ := 10 ^ (27 + 5)
+  let scale : ℕ := Nat.fast_choose (2 * 5) 5
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((862354151841 : ℚ) / (10 : ℚ) ^ 7)
+  let ns : List ℕ := [0,
+    4691007703066800360118656085030, 23076534494715845448184278964990,
+    50000000000000000000000000000000, 76923465505284154551815721035010,
+    95308992296933199639881343914970,
+    10^32]
+  let cs : List ℚ := (List.range 5).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (5 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (5 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 5
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (5 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 5 k * Nat.fast_choose (5 + k) 5 * ((D ^ 5 : ℕ) : ℤ) -
+        ((List.range 5).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (5 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 5 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 5 D scale
+    (fun i => ns.getD (min i (5 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (5 + 1) * D ^ (2 * 5 + 2) * Nat.factorial (2 * 5 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 5 + 2),
+        (∑ i ∈ Finset.range (5 + 1),
+          if i ≤ k ∧ k ≤ i + 5 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 5 i * Nat.fast_choose (5 + i) 5 *
+              Nat.fast_choose (5 + 1) (k - i) * (33490 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (5 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 5 + 2 - (k + 1)) * (((2 * 5 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (5 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (5 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (5 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 5 + 1).factorial : ℚ) / (Nat.factorial 5 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 5 33490 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 43 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((33490 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨43, 5, 33490, 291316980, 92, 2147, 38753947⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow44_S3 :
+    higherFactor 6 ((⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 44 := by
+  let D : ℕ := 10 ^ (27 + 6)
+  let scale : ℕ := Nat.fast_choose (2 * 6) 6
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((20626440897507 : ℚ) / (10 : ℚ) ^ 7)
+  let ns : List ℕ := [0,
+    33765242898423986093849222753003, 169395306766867743169300202490047,
+    380690406958401545684749139159644, 619309593041598454315250860840356,
+    830604693233132256830699797509953, 966234757101576013906150777246997,
+    10^33]
+  let cs : List ℚ := (List.range 6).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (6 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (6 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 6
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (6 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 6 k * Nat.fast_choose (6 + k) 6 * ((D ^ 6 : ℕ) : ℤ) -
+        ((List.range 6).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (6 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 6 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 6 D scale
+    (fun i => ns.getD (min i (6 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (6 + 1) * D ^ (2 * 6 + 2) * Nat.factorial (2 * 6 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 6 + 2),
+        (∑ i ∈ Finset.range (6 + 1),
+          if i ≤ k ∧ k ≤ i + 6 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 6 i * Nat.fast_choose (6 + i) 6 *
+              Nat.fast_choose (6 + 1) (k - i) * (23300 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (6 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 6 + 2 - (k + 1)) * (((2 * 6 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (6 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (6 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (6 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 6 + 1).factorial : ℚ) / (Nat.factorial 6 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 6 23300 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 44 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((23300 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨44, 6, 23300, 488509984, 92, 2324, 61162616⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow45_S3 :
+    higherFactor 7 ((⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 45 := by
+  let D : ℕ := 10 ^ (27 + 7)
+  let scale : ℕ := Nat.fast_choose (2 * 7) 7
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((576118881223261 : ℚ) / (10 : ℚ) ^ 7)
+  let ns : List ℕ := [0,
+    254460438286207377369051579760744, 1292344072003027800680676133596058,
+    2970774243113014165466967939615193, 5000000000000000000000000000000000,
+    7029225756886985834533032060384807, 8707655927996972199319323866403942,
+    9745539561713792622630948420239256,
+    10^34]
+  let cs : List ℚ := (List.range 7).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (7 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (7 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 7
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (7 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 7 k * Nat.fast_choose (7 + k) 7 * ((D ^ 7 : ℕ) : ℤ) -
+        ((List.range 7).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (7 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 7 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 7 D scale
+    (fun i => ns.getD (min i (7 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (7 + 1) * D ^ (2 * 7 + 2) * Nat.factorial (2 * 7 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 7 + 2),
+        (∑ i ∈ Finset.range (7 + 1),
+          if i ≤ k ∧ k ≤ i + 7 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 7 i * Nat.fast_choose (7 + i) 7 *
+              Nat.fast_choose (7 + 1) (k - i) * (16280 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (7 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 7 + 2 - (k + 1)) * (((2 * 7 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (7 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (7 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (7 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 7 + 1).factorial : ℚ) / (Nat.factorial 7 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 7 16280 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 45 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((16280 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨45, 7, 16280, 797398875, 92, 2494, 95381241⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow46_S3 :
+    higherFactor 8 ((⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 46 := by
+  let D : ℕ := 10 ^ (27 + 8)
+  let scale : ℕ := Nat.fast_choose (2 * 8) 8
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((18401303679381 : ℚ) / (10 : ℚ) ^ 4)
+  let ns : List ℕ := [0,
+    1985507175123188415821956571526350, 10166676129318663020422303176208478,
+    23723379504183550709113047540537683, 40828267875217509753026192881990801,
+    59171732124782490246973807118009199, 76276620495816449290886952459462317,
+    89833323870681336979577696823791522, 98014492824876811584178043428473650,
+    10^35]
+  let cs : List ℚ := (List.range 8).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (8 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (8 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 8
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (8 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 8 k * Nat.fast_choose (8 + k) 8 * ((D ^ 8 : ℕ) : ℤ) -
+        ((List.range 8).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (8 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 8 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 8 D scale
+    (fun i => ns.getD (min i (8 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (8 + 1) * D ^ (2 * 8 + 2) * Nat.factorial (2 * 8 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 8 + 2),
+        (∑ i ∈ Finset.range (8 + 1),
+          if i ≤ k ∧ k ≤ i + 8 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 8 i * Nat.fast_choose (8 + i) 8 *
+              Nat.fast_choose (8 + 1) (k - i) * (11340 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (8 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 8 + 2 - (k + 1)) * (((2 * 8 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (8 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (8 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (8 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 8 + 1).factorial : ℚ) / (Nat.factorial 8 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 8 11340 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 46 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((11340 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨46, 8, 11340, 1284120197, 92, 2651, 148306019⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow47_S3 :
+    higherFactor 9 ((⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 47 := by
+  let D : ℕ := 10 ^ (27 + 9)
+  let scale : ℕ := Nat.fast_choose (2 * 9) 9
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((661472057439286 : ℚ) / (10 : ℚ) ^ 4)
+  let ns : List ℕ := [0,
+    15919880246186955082211898548163565, 81984446336682102850285105965132562,
+    193314283649704801345648980329262908, 337873288298095535480730992678331696,
+    500000000000000000000000000000000000, 662126711701904464519269007321668304,
+    806685716350295198654351019670737092, 918015553663317897149714894034867438,
+    984080119753813044917788101451836435,
+    10^36]
+  let cs : List ℚ := (List.range 9).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (9 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (9 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 9
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (9 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 9 k * Nat.fast_choose (9 + k) 9 * ((D ^ 9 : ℕ) : ℤ) -
+        ((List.range 9).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (9 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 9 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 9 D scale
+    (fun i => ns.getD (min i (9 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (9 + 1) * D ^ (2 * 9 + 2) * Nat.factorial (2 * 9 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 9 + 2),
+        (∑ i ∈ Finset.range (9 + 1),
+          if i ≤ k ∧ k ≤ i + 9 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 9 i * Nat.fast_choose (9 + i) 9 *
+              Nat.fast_choose (9 + 1) (k - i) * (8080 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (9 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 9 + 2 - (k + 1)) * (((2 * 9 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (9 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (9 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (9 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 9 + 1).factorial : ℚ) / (Nat.factorial 9 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 9 8080 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 47 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((8080 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨47, 9, 8080, 1996029891, 92, 2836, 227619375⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow48_S3 :
+    higherFactor 11 ((⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 48 := by
+  let D : ℕ := 10 ^ (27 + 11)
+  let scale : ℕ := Nat.fast_choose (2 * 11) 11
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := (116166861825001 : ℚ)
+  let ns : List ℕ := [0,
+    1088567092697150359803099943857130461, 5646870011595235046242111534803636668,
+    13492399721297533795329187398442327098, 24045193539659409203713716527069522276,
+    36522842202382751383423400729956923766, 50000000000000000000000000000000000000,
+    63477157797617248616576599270043076234, 75954806460340590796286283472930477724,
+    86507600278702466204670812601557672902, 94353129988404764953757888465196363332,
+    98911432907302849640196900056142869539,
+    10^38]
+  let cs : List ℚ := (List.range 11).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (11 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (11 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 11
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (11 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 11 k * Nat.fast_choose (11 + k) 11 * ((D ^ 11 : ℕ) : ℤ) -
+        ((List.range 11).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (11 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 11 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 11 D scale
+    (fun i => ns.getD (min i (11 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (11 + 1) * D ^ (2 * 11 + 2) * Nat.factorial (2 * 11 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 11 + 2),
+        (∑ i ∈ Finset.range (11 + 1),
+          if i ≤ k ∧ k ≤ i + 11 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 11 i * Nat.fast_choose (11 + i) 11 *
+              Nat.fast_choose (11 + 1) (k - i) * (6000 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (11 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 11 + 2 - (k + 1)) * (((2 * 11 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (11 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (11 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (11 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 11 + 1).factorial : ℚ) / (Nat.factorial 11 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 11 6000 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 48 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((6000 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨48, 11, 6000, 3204848430, 93, 3050, 346582570⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow49_S3 :
+    higherFactor 15 ((⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 49 := by
+  let D : ℕ := 10 ^ (27 + 15)
+  let scale : ℕ := Nat.fast_choose (2 * 15) 15
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((9716627845082823 : ℚ) * (10 : ℚ) ^ 5)
+  let ns : List ℕ := [0,
+    6003740989757285755217140706693709426514, 31363303799647047846120526144895264378002,
+    75896708294786391899675839612891574316872, 137791134319914976291906972693030995184550,
+    214513913695730576231386631373044679380807, 302924326461218315051396314509477265818624,
+    399402953001282738849685848302701896093582, 500000000000000000000000000000000000000000,
+    600597046998717261150314151697298103906418, 697075673538781684948603685490522734181376,
+    785486086304269423768613368626955320619193, 862208865680085023708093027306969004815450,
+    924103291705213608100324160387108425683128, 968636696200352952153879473855104735621998,
+    993996259010242714244782859293306290573486,
+    10^42]
+  let cs : List ℚ := (List.range 15).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (15 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (15 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 15
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (15 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 15 k * Nat.fast_choose (15 + k) 15 * ((D ^ 15 : ℕ) : ℤ) -
+        ((List.range 15).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (15 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 15 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 15 D scale
+    (fun i => ns.getD (min i (15 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (15 + 1) * D ^ (2 * 15 + 2) * Nat.factorial (2 * 15 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 15 + 2),
+        (∑ i ∈ Finset.range (15 + 1),
+          if i ≤ k ∧ k ≤ i + 15 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 15 i * Nat.fast_choose (15 + i) 15 *
+              Nat.fast_choose (15 + 1) (k - i) * (4682 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (15 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 15 + 2 - (k + 1)) * (((2 * 15 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (15 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (15 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (15 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 15 + 1).factorial : ℚ) / (Nat.factorial 15 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 15 4682 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 49 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((4682 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨49, 15, 4682, 5415123831, 93, 3275, 518958776⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow50_S3 :
+    higherFactor 20 ((⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 50 := by
+  let D : ℕ := 10 ^ (27 + 20)
+  let scale : ℕ := Nat.fast_choose (2 * 20) 20
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((18477138264631862 : ℚ) * (10 : ℚ) ^ 14)
+  let ns : List ℕ := [0,
+    343570040745253760693880576433986088867643455,
+    1801403636104310436616693440136138904396983610,
+    4388278587433704706612377939835094347540760129,
+    8044151408889058830273546914923965733518531747,
+    12683404676992460369284746482217920484463466022,
+    18197315963674248727358165188685703162830544160,
+    24456649902458645099781797452237450078725433540,
+    31314695564229021966372591148753638130212683915,
+    38610707442917746095975190231571268762845553116,
+    46173673943325133312267979530058089449760186659,
+    53826326056674866687732020469941910550239813341,
+    61389292557082253904024809768428731237154446884,
+    68685304435770978033627408851246361869787316085,
+    75543350097541354900218202547762549921274566460,
+    81802684036325751272641834811314296837169455840,
+    87316595323007539630715253517782079515536533978,
+    91955848591110941169726453085076034266481468253,
+    95611721412566295293387622060164905652459239871,
+    98198596363895689563383306559863861095603016390,
+    99656429959254746239306119423566013911132356545,
+    10^47]
+  let cs : List ℚ := (List.range 20).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (20 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (20 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 20
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (20 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 20 k * Nat.fast_choose (20 + k) 20 * ((D ^ 20 : ℕ) : ℤ) -
+        ((List.range 20).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (20 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 20 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 20 D scale
+    (fun i => ns.getD (min i (20 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (20 + 1) * D ^ (2 * 20 + 2) * Nat.factorial (2 * 20 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 20 + 2),
+        (∑ i ∈ Finset.range (20 + 1),
+          if i ≤ k ∧ k ≤ i + 20 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 20 i * Nat.fast_choose (20 + i) 20 *
+              Nat.fast_choose (20 + 1) (k - i) * (3889 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (20 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 20 + 2 - (k + 1)) * (((2 * 20 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (20 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (20 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (20 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 20 + 1).factorial : ℚ) / (Nat.factorial 20 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 20 3889 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 50 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((3889 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨50, 20, 3889, 8466793105, 93, 3543, 753575355⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow51_S3 :
+    higherFactor 28 ((⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 51 := by
+  let D : ℕ := 10 ^ (27 + 28)
+  let scale : ℕ := Nat.fast_choose (2 * 28) 28
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((15150560372225919 : ℚ) * (10 : ℚ) ^ 30)
+  let ns : List ℕ := [0,
+    17787512130227750247818047583445041249347839517870477,
+    93484173145636231527200270960848617779225233734308452,
+    228703596855309013729490801473922054982980629560241623,
+    421834868039339630651552883350364268237516023954392457,
+    670537387128024755288727163101565978290685846078868315,
+    971793145414104142760570222873611706641492925958441659,
+    1321945609931841139859277448537328159919694900034790534,
+    1716744529805675193900509117466285892151991548750350191,
+    2151397640942991403459983583217845334376436571716763861,
+    2620628875224408694827940761662829786863919273106720243,
+    3118742419554606448893213952219565085641530114783885448,
+    3639691861824109611615868219371151325876193516532385238,
+    4177153589333096143592641110544172714271372921994159118,
+    4724603550579828647867417363290600110746020044695831581,
+    5275396449420171352132582636709399889253979955304168419,
+    5822846410666903856407358889455827285728627078005840882,
+    6360308138175890388384131780628848674123806483467614762,
+    6881257580445393551106786047780434914358469885216114552,
+    7379371124775591305172059238337170213136080726893279757,
+    7848602359057008596540016416782154665623563428283236139,
+    8283255470194324806099490882533714107848008451249649809,
+    8678054390068158860140722551462671840080305099965209466,
+    9028206854585895857239429777126388293358507074041558341,
+    9329462612871975244711272836898434021709314153921131685,
+    9578165131960660369348447116649635731762483976045607543,
+    9771296403144690986270509198526077945017019370439758377,
+    9906515826854363768472799729039151382220774766265691548,
+    9982212487869772249752181952416554958750652160482129523,
+    10^55]
+  let cs : List ℚ := (List.range 28).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (28 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (28 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 28
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (28 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 28 k * Nat.fast_choose (28 + k) 28 * ((D ^ 28 : ℕ) : ℤ) -
+        ((List.range 28).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (28 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 28 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 28 D scale
+    (fun i => ns.getD (min i (28 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (28 + 1) * D ^ (2 * 28 + 2) * Nat.factorial (2 * 28 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 28 + 2),
+        (∑ i ∈ Finset.range (28 + 1),
+          if i ≤ k ∧ k ≤ i + 28 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 28 i * Nat.fast_choose (28 + i) 28 *
+              Nat.fast_choose (28 + 1) (k - i) * (3625 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (28 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 28 + 2 - (k + 1)) * (((2 * 28 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (28 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (28 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (28 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 28 + 1).factorial : ℚ) / (Nat.factorial 28 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 28 3625 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 51 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((3625 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨51, 28, 3625, 12399463961, 93, 3849, 1037917449⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow52_S3 :
+    higherFactor 39 ((⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 52 := by
+  let D : ℕ := 10 ^ (27 + 39)
+  let scale : ℕ := Nat.fast_choose (2 * 39) 39
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((42464906511134575 : ℚ) * (10 : ℚ) ^ 53)
+  let ns : List ℕ := [0,
+    926308466783546997263848574089779083995129975167894119391041017,
+    4874231572657008180112441376460897645153089479904101870585290208,
+    11950645333264473077574840055240752854626293659949148611198130684,
+    22112393837673861444554051404458898499114104680561932084720747701,
+    35295425756630885151091517821132719077948595246148236555863558629,
+    51416440353503556075854454569593174467153961012188498750874285608,
+    70373531000046923043101280436978814732457777340088969736922879734,
+    92046851284928447823383660795185086136092969739538071320477828135,
+    116299378534468250083863797885828527263582943270494669126174416972,
+    142977782052732660433066481924084605167827359053150892401162276116,
+    171913393283994544632787032511871907559946194211514784729097226611,
+    202923272521361005653554962690446965917204227660936732314586764422,
+    235811365669781263051828182095888747329641173257287612007354685820,
+    270369743845431975668376683445213818530625423151991381061955030576,
+    306379918014219272073059017181518651993711913641586692059926247402,
+    343614220375907038732001544107185630199047195011230324867591187679,
+    381837243769082116331996836333674775967140387602971202034825339935,
+    420807330001081100038649469319300307766586881567428429766823620140,
+    460278097695622261209041458403679676557498417446629033372385304163,
+    500000000000000000000000000000000000000000000000000000000000000000,
+    539721902304377738790958541596320323442501582553370966627614695837,
+    579192669998918899961350530680699692233413118432571570233176379860,
+    618162756230917883668003163666325224032859612397028797965174660065,
+    656385779624092961267998455892814369800952804988769675132408812321,
+    693620081985780727926940982818481348006288086358413307940073752598,
+    729630256154568024331623316554786181469374576848008618938044969424,
+    764188634330218736948171817904111252670358826742712387992645314180,
+    797076727478638994346445037309553034082795772339063267685413235578,
+    828086606716005455367212967488128092440053805788485215270902773389,
+    857022217947267339566933518075915394832172640946849107598837723884,
+    883700621465531749916136202114171472736417056729505330873825583028,
+    907953148715071552176616339204814913863907030260461928679522171865,
+    929626468999953076956898719563021185267542222659911030263077120266,
+    948583559646496443924145545430406825532846038987811501249125714392,
+    964704574243369114848908482178867280922051404753851763444136441371,
+    977887606162326138555445948595541101500885895319438067915279252299,
+    988049354666735526922425159944759247145373706340050851388801869316,
+    995125768427342991819887558623539102354846910520095898129414709792,
+    999073691533216453002736151425910220916004870024832105880608958983,
+    10^66]
+  let cs : List ℚ := (List.range 39).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (39 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (39 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 39
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (39 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 39 k * Nat.fast_choose (39 + k) 39 * ((D ^ 39 : ℕ) : ℤ) -
+        ((List.range 39).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (39 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 39 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 39 D scale
+    (fun i => ns.getD (min i (39 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (39 + 1) * D ^ (2 * 39 + 2) * Nat.factorial (2 * 39 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 39 + 2),
+        (∑ i ∈ Finset.range (39 + 1),
+          if i ≤ k ∧ k ≤ i + 39 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 39 i * Nat.fast_choose (39 + i) 39 *
+              Nat.fast_choose (39 + 1) (k - i) * (3803 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (39 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 39 + 2 - (k + 1)) * (((2 * 39 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (39 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (39 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (39 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 39 + 1).factorial : ℚ) / (Nat.factorial 39 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 39 3803 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 52 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((3803 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨52, 39, 3803, 16139006408, 93, 4127, 1313524036⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow53_S3 :
+    higherFactor 48 ((⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 53 := by
+  let D : ℕ := 10 ^ (27 + 48)
+  let scale : ℕ := Nat.fast_choose (2 * 48) 48
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((67709761179284917 : ℚ) * (10 : ℚ) ^ 73)
+  let ns : List ℕ := [0,
+    614496373786940699729254218443179955531174861639480693529759312270578196,
+    3234913866824621226035624575462940821692625202664035191424080950622690897,
+    7937708138586571127708199986700584705380388291307635021174916007235111000,
+    14704203726876374769294008099669971348783044184558146985813823917338345436,
+    23506148419784569638519666987140828395729334088040631568026198253027064707,
+    34306654646722833442912809949199366140001457190524785064697567873463478891,
+    47060431642215163588962582164494105843868900086294577323757287264491588440,
+    61713989862876057047153222597451622719175733135019003626062124062663644930,
+    78205869187803234644455077740171975064556494131223799242543400050579472655,
+    96466897985278686458723478487730777013493485269792306712068529093908922998,
+    116420483742129830373072281238515473188678834575896313882435705667974581596,
+    137982934538092672662758883253167376707453593859638818635316848713324269690,
+    161063810183668047394074359662045470575022660486975693464479678512252676560,
+    185566301611743188002417533465002673987545500104919114509133502740234043011,
+    211387636958013648091095380729760613573001356929902235973801300286131501833,
+    238419512638883483160887065431245736855406189094057946209885226390292772626,
+    266548547624520797727535569174600745381593947870741527909065402432602803279,
+    295656759004641635041887252092683356770038578502555967614424508337189730758,
+    325622056853919630920091031364796041932845175015803711983938516109359202966,
+    356318756322272211632056769341601156074220847099480110545749983915500077866,
+    387618104802655469387567279912653861280719097979172596917628679477409029051,
+    419388821965554140971781304608251152612812810129052441148378681221741828950,
+    451497650395268650534973022073187739923631885349531506784709617027597981869,
+    483809914518565318983338878423932778977018598819240953787498389991311090398,
+    516190085481434681016661121576067221022981401180759046212501610008688909602,
+    548502349604731349465026977926812260076368114650468493215290382972402018131,
+    580611178034445859028218695391748847387187189870947558851621318778258171050,
+    612381895197344530612432720087346138719280902020827403082371320522590970949,
+    643681243677727788367943230658398843925779152900519889454250016084499922134,
+    674377943146080369079908968635203958067154824984196288016061483890640797034,
+    704343240995358364958112747907316643229961421497444032385575491662810269242,
+    733451452375479202272464430825399254618406052129258472090934597567397196721,
+    761580487361116516839112934568754263144593810905942053790114773609707227374,
+    788612363041986351908904619270239386426998643070097764026198699713868498167,
+    814433698388256811997582466534997326012454499895080885490866497259765956989,
+    838936189816331952605925640337954529424977339513024306535520321487747323440,
+    862017065461907327337241116746832623292546406140361181364683151286675730310,
+    883579516257870169626927718761484526811321165424103686117564294332025418404,
+    903533102014721313541276521512269222986506514730207693287931470906091077002,
+    921794130812196765355544922259828024935443505868776200757456599949420527345,
+    938286010137123942952846777402548377280824266864980996373937875937336355070,
+    952939568357784836411037417835505894156131099913705422676242712735508411560,
+    965693345353277166557087190050800633859998542809475214935302432126536521109,
+    976493851580215430361480333012859171604270665911959368431973801746972935293,
+    985295796273123625230705991900330028651216955815441853014186176082661654564,
+    992062291861413428872291800013299415294619611708692364978825083992764889000,
+    996765086133175378773964375424537059178307374797335964808575919049377309103,
+    999385503626213059300270745781556820044468825138360519306470240687729421804,
+    10^75]
+  let cs : List ℚ := (List.range 48).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (48 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (48 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 48
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (48 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 48 k * Nat.fast_choose (48 + k) 48 * ((D ^ 48 : ℕ) : ℤ) -
+        ((List.range 48).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (48 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 48 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 48 D scale
+    (fun i => ns.getD (min i (48 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (48 + 1) * D ^ (2 * 48 + 2) * Nat.factorial (2 * 48 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 48 + 2),
+        (∑ i ∈ Finset.range (48 + 1),
+          if i ≤ k ∧ k ≤ i + 48 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 48 i * Nat.fast_choose (48 + i) 48 *
+              Nat.fast_choose (48 + 1) (k - i) * (4088 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (48 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 48 + 2 - (k + 1)) * (((2 * 48 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (48 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (48 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (48 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 48 + 1).factorial : ℚ) / (Nat.factorial 48 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 48 4088 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 53 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((4088 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨53, 48, 4088, 18290358817, 93, 4301, 1524171138⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow54_S3 :
+    higherFactor 54 ((⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 54 := by
+  let D : ℕ := 10 ^ (27 + 54)
+  let scale : ℕ := Nat.fast_choose (2 * 54) 54
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((51558825223724400 : ℚ) * (10 : ℚ) ^ 87)
+  let ns : List ℕ := [0,
+    486666566329508074464446508020753400978607101519834159174892622954681297104083,
+    2562441490830557540555002025648670257936620556500085691921659074927600276127346,
+    6289681301328220723927139798226869232981854580380706124429480916434562929405118,
+    11656835571048381399994964005846571266097013379998293987813985338421095107863807,
+    18646177107038208371503036547305028231540912648981214818726772621370865437396881,
+    27234512417502073118081488546909793718281705749506796618891270548933671804507538,
+    37393320066674256871861969760104306572207903216582877965964495534615149508529771,
+    49088856857649209621266384305786017818035797605540762859981981743321963188733057,
+    62282272967215530291045332138694588756726257596491913979816544589864532160101339,
+    76929742014613525287056244563578749801683809892929171302399325800621005461791650,
+    92982607043216082265180847962400527586204908383193012253122345599914329854886538,
+    110387542326872989232025692579733672125555452585474870445816002213362983065151708,
+    129086730595407841857116865623210999530135427508592198479630986009470661188446935,
+    149018055140413540307214511515164699365594444755160280460532810911568358316303139,
+    170115306184008437653855088571889762605520875702512475666277136130920308496727763,
+    192308400834436314635031089919135849702013652935250688904745175030113728108420919,
+    215523615902395285134187582911423028613079281412894190664713657020221440884802413,
+    239683832807033463336491430625117940560316572374560389773476861250318909674992802,
+    264708793759308858158393931836128698784276680092789978042135986962307520531794890,
+    290515368372397735981948651268744997399604908287476208634505421221495364449483630,
+    317017829813904409007833945917256296938981305148179200191717934056870277666045304,
+    344128139582765885558724804923938114303525751444908991490413410761996541077356807,
+    371756239965001349961294392773495848636539063454612923756028738412000481249313089,
+    399810353196893215110698768585350984772928406954224540623216620557770301620547012,
+    428197286341871923026455118550605419352647491869966129382737369941178246681309587,
+    456822740868375892357278411115625181815299231256468206025985003876063046379922186,
+    485591625900329111171882076249886473505272728911046075814252380493517381729629732,
+    514408374099670888828117923750113526494727271088953924185747619506482618270370268,
+    543177259131624107642721588884374818184700768743531793974014996123936953620077814,
+    571802713658128076973544881449394580647352508130033870617262630058821753318690413,
+    600189646803106784889301231414649015227071593045775459376783379442229698379452988,
+    628243760034998650038705607226504151363460936545387076243971261587999518750686911,
+    655871860417234114441275195076061885696474248555091008509586589238003458922643193,
+    682982170186095590992166054082743703061018694851820799808282065943129722333954696,
+    709484631627602264018051348731255002600395091712523791365494578778504635550516370,
+    735291206240691141841606068163871301215723319907210021957864013037692479468205110,
+    760316167192966536663508569374882059439683427625439610226523138749681090325007198,
+    784476384097604714865812417088576971386920718587105809335286342979778559115197587,
+    807691599165563685364968910080864150297986347064749311095254824969886271891579081,
+    829884693815991562346144911428110237394479124297487524333722863869079691503272237,
+    850981944859586459692785488484835300634405555244839719539467189088431641683696861,
+    870913269404592158142883134376789000469864572491407801520369013990529338811553065,
+    889612457673127010767974307420266327874444547414525129554183997786637016934848292,
+    907017392956783917734819152037599472413795091616806987746877654400085670145113462,
+    923070257985386474712943755436421250198316190107070828697600674199378994538208350,
+    937717727032784469708954667861305411243273742403508086020183455410135467839898661,
+    950911143142350790378733615694213982181964202394459237140018018256678036811266943,
+    962606679933325743128138030239895693427792096783417122034035504465384850491470229,
+    972765487582497926881918511453090206281718294250493203381108729451066328195492462,
+    981353822892961791628496963452694971768459087351018785181273227378629134562603119,
+    988343164428951618600005035994153428733902986620001706012186014661578904892136193,
+    993710318698671779276072860201773130767018145419619293875570519083565437070594882,
+    997437558509169442459444997974351329742063379443499914308078340925072399723872654,
+    999513333433670491925535553491979246599021392898480165840825107377045318702895917,
+    10^81]
+  let cs : List ℚ := (List.range 54).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (54 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (54 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 54
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (54 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 54 k * Nat.fast_choose (54 + k) 54 * ((D ^ 54 : ℕ) : ℤ) -
+        ((List.range 54).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (54 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 54 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 54 D scale
+    (fun i => ns.getD (min i (54 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (54 + 1) * D ^ (2 * 54 + 2) * Nat.factorial (2 * 54 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 54 + 2),
+        (∑ i ∈ Finset.range (54 + 1),
+          if i ≤ k ∧ k ≤ i + 54 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 54 i * Nat.fast_choose (54 + i) 54 *
+              Nat.fast_choose (54 + 1) (k - i) * (4311 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (54 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 54 + 2 - (k + 1)) * (((2 * 54 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (54 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (54 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (54 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 54 + 1).factorial : ℚ) / (Nat.factorial 54 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 54 4311 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 54 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((4311 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨54, 54, 4311, 19412056863, 93, 4398, 1670398039⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow55_S3 :
+    higherFactor 56 ((⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 55 := by
+  let D : ℕ := 10 ^ (27 + 56)
+  let scale : ℕ := Nat.fast_choose (2 * 56) 56
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((25406220827315102 : ℚ) * (10 : ℚ) ^ 92)
+  let ns : List ℕ := [0,
+    45282809926720782342308745454786891199051077012181511392137076272202363397160742,
+    238438695946512639184561995052952722573077238300481273307288363726641548525402724,
+    585314222991924445503741823825689161772942838769191752128450438281703619004178075,
+    1084914542987180831150472423090593438649305112488578807976181517890318187695627940,
+    1735704904725490818690251197245215089122439067116828594433367372878063910521128383,
+    2535676021901868217663119860253596655521823870592773892656492286193197044983146339,
+    3482355987625184972636363835419957348659284700155248662969915118298857748929916272,
+    4572818978967225457694635502137911023389446559520654213407692615878848159503680387,
+    5803694583608622960549385709535663624700929488395537404623974672292544685168609103,
+    7171178311862568229850430661656469796316291264506785966882415158941635984269058578,
+    8671043392855917416393651277157483832847891201806995680139639756908982437960753680,
+    10298653855306675098499584575699976117139834915837897725611536072057407115824911986,
+    12048978864743554889879335277705306631758137536317526533485791670662209098423413732,
+    13916608277490595823870310647622327132797574035713087282222735898052553780210408733,
+    15895769365276477224921926101508183344744531626939490289363957180376829705082752689,
+    17980344659649655286603070196859346053809671352609708459150145648673511608576299921,
+    20163890861466833994793239143079580838974956537902781763337057343514253568730181934,
+    22439658757223269062281824271184169873716871082375487830588380515268264965897128548,
+    24800614080780914290238779939068093114534702532299124877936216299423843749769597404,
+    27239459256077021052558420933769522004638654724804606009901842149154058819285134196,
+    29748655953645436094056651869853855267231430881585463712849697345381979131762163389,
+    32320448391252273951514633648338379718266060280941401176579009221086764850738288685,
+    34946887306638966547345288343738282803746407693780826465158221695375877774153156038,
+    37619854528283139801351672251473651356016837842861649695490488386011297526185888224,
+    40331088068236237087990763849365791909191630361809937048192086375179975996406824069,
+    43072207659481187899355670978075470232425474576873572425831577060530335396400078893,
+    45834740658878231277985632227966877590800629290548472705445571289981003615647034635,
+    48610148235636228145296940161253973905581169842661275611937542206666393531703468439,
+    51389851764363771854703059838746026094418830157338724388062457793333606468296531561,
+    54165259341121768722014367772033122409199370709451527294554428710018996384352965365,
+    56927792340518812100644329021924529767574525423126427574168422939469664603599921107,
+    59668911931763762912009236150634208090808369638190062951807913624820024003593175931,
+    62380145471716860198648327748526348643983162157138350304509511613988702473814111776,
+    65053112693361033452654711656261717196253592306219173534841778304624122225846843962,
+    67679551608747726048485366351661620281733939719058598823420990778913235149261711315,
+    70251344046354563905943348130146144732768569118414536287150302654618020868237836611,
+    72760540743922978947441579066230477995361345275195393990098157850845941180714865804,
+    75199385919219085709761220060931906885465297467700875122063783700576156250230402596,
+    77560341242776730937718175728815830126283128917624512169411619484731735034102871452,
+    79836109138533166005206760856920419161025043462097218236662942656485746431269818066,
+    82019655340350344713396929803140653946190328647390291540849854351326488391423700079,
+    84104230634723522775078073898491816655255468373060509710636042819623170294917247311,
+    86083391722509404176129689352377672867202425964286912717777264101947446219789591267,
+    87951021135256445110120664722294693368241862463682473466514208329337790901576586268,
+    89701346144693324901500415424300023882860165084162102274388463927942592884175088014,
+    91328956607144082583606348722842516167152108798193004319860360243091017562039246320,
+    92828821688137431770149569338343530203683708735493214033117584841058364015730941422,
+    94196305416391377039450614290464336375299070511604462595376025327707455314831390897,
+    95427181021032774542305364497862088976610553440479345786592307384121151840496319613,
+    96517644012374815027363636164580042651340715299844751337030084881701142251070083728,
+    97464323978098131782336880139746403344478176129407226107343507713806802955016853661,
+    98264295095274509181309748802754784910877560932883171405566632627121936089478871617,
+    98915085457012819168849527576909406561350694887511421192023818482109681812304372060,
+    99414685777008075554496258176174310838227057161230808247871549561718296380995821925,
+    99761561304053487360815438004947047277426922761699518726692711636273358451474597276,
+    99954717190073279217657691254545213108800948922987818488607862923727797636602839258,
+    10^83]
+  let cs : List ℚ := (List.range 56).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (56 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (56 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 56
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (56 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 56 k * Nat.fast_choose (56 + k) 56 * ((D ^ 56 : ℕ) : ℤ) -
+        ((List.range 56).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (56 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 56 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 56 D scale
+    (fun i => ns.getD (min i (56 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (56 + 1) * D ^ (2 * 56 + 2) * Nat.factorial (2 * 56 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 56 + 2),
+        (∑ i ∈ Finset.range (56 + 1),
+          if i ≤ k ∧ k ≤ i + 56 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 56 i * Nat.fast_choose (56 + i) 56 *
+              Nat.fast_choose (56 + 1) (k - i) * (4386 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (56 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 56 + 2 - (k + 1)) * (((2 * 56 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (56 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (56 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (56 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 56 + 1).factorial : ℚ) / (Nat.factorial 56 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 56 4386 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 55 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((4386 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨55, 56, 4386, 19757119193, 93, 4445, 1770251249⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow56_S3 :
+    higherFactor 59 ((⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 56 := by
+  let D : ℕ := 10 ^ (27 + 59)
+  let scale : ℕ := Nat.fast_choose (2 * 59) 59
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((31712366314170182 : ℚ) * (10 : ℚ) ^ 99)
+  let ns : List ℕ := [0,
+    40832304535265812178799024766090751288701483498864572446384936417240488461281402346,
+    215017980837701765639908828327584616907211154570438649600790000705257610552761155604,
+    527881743313453410890803248864710326337235998835032871527995431839058967138651582361,
+    978621302164215577519600929836611226872107443014849470207723363201388187226065641398,
+    1565988915910923432318333016371897116755527833509075718284385408486304207151449852314,
+    2288349531152447206838344390717503146304593086272643718438422167491817233349799910689,
+    3143690482327307029743076447835505754469893676442647003665388786057389636138365709002,
+    4129628060592235932372925739237708656342825499809800326080315942853014029771493763863,
+    5243414412826395731785158526877036248523143029500036171623031978650585784181118303074,
+    6481945285355886951828688344792739935790652630190617114244144789964671638398999430518,
+    7841768709156389926482452301388168076488701959138390371135054238096419534951659661353,
+    9319094635589421428245511308939977629464796745517627314828804160845649252733120289592,
+    10909805506881954718366059361625868598516652152480278466504487088201297734963307079097,
+    12609467736067988405537121049339380603955253300724275449352762734078075716572155894677,
+    14413344066140113420204213901704532304461877359884388297704173164322657476795684877128,
+    16316406774753138648798639362237315779246786244222705677120903431543711976868890979847,
+    18313351688057495124370953491249604372405081178051886854998648098540970026790972961835,
+    20398612964798492776791192012173283009787591515965316204172333505994710833998981164600,
+    22566378609580180781387184980649707127966334083799534917768438294674787880724617801266,
+    24810606672114101061595635977134555392450967555106207056801053801365157182678800993645,
+    27125042087336665488689236978251924591178711204383289104870665142257778719313078677287,
+    29503234109479051663858815312206043949263926866088329139294789204166173514805345345356,
+    31938554291510259500384377383297552102329301991258029789201472382203786727631188479708,
+    34424214959849314984081992544712512493717038119850982903671748302426203373883210978187,
+    36953288132859414419469186629286080999822775828343481917799277246579119988509614180117,
+    39518724830398172753831660468425445183397476284275341268442848042028236428579247080263,
+    42113374720607101594239107186422284793791268789864840581552384890633024153735371343446,
+    44730006049182792808154280611906535647303729453158885414826901409646277960355078568546,
+    47361325795584499802415983569833073108764961524541094734298878699757688744296302666576,
+    50000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+    52638674204415500197584016430166926891235038475458905265701121300242311255703697333424,
+    55269993950817207191845719388093464352696270546841114585173098590353722039644921431454,
+    57886625279392898405760892813577715206208731210135159418447615109366975846264628656554,
+    60481275169601827246168339531574554816602523715724658731557151957971763571420752919737,
+    63046711867140585580530813370713919000177224171656518082200722753420880011490385819883,
+    65575785040150685015918007455287487506282961880149017096328251697573796626116789021813,
+    68061445708489740499615622616702447897670698008741970210798527617796213272368811520292,
+    70496765890520948336141184687793956050736073133911670860705210795833826485194654654644,
+    72874957912663334511310763021748075408821288795616710895129334857742221280686921322713,
+    75189393327885898938404364022865444607549032444893792943198946198634842817321199006355,
+    77433621390419819218612815019350292872033665916200465082231561705325212119275382198734,
+    79601387035201507223208807987826716990212408484034683795827666494005289166001018835400,
+    81686648311942504875629046508750395627594918821948113145001351901459029973209027038165,
+    83683593225246861351201360637762684220753213755777294322879096568456288023131109020153,
+    85586655933859886579795786098295467695538122640115611702295826835677342523204315122872,
+    87390532263932011594462878950660619396044746699275724550647237265921924283427844105323,
+    89090194493118045281633940638374131401483347847519721533495512911798702265036692920903,
+    90680905364410578571754488691060022370535203254482372685171195839154350747266879710408,
+    92158231290843610073517547698611831923511298040861609628864945761903580465048340338647,
+    93518054714644113048171311655207260064209347369809382885755855210035328361601000569482,
+    94756585587173604268214841473122963751476856970499963828376968021349414215818881696926,
+    95870371939407764067627074260762291343657174500190199673919684057146985970228506236137,
+    96856309517672692970256923552164494245530106323557352996334611213942610363861634290998,
+    97711650468847552793161655609282496853695406913727356281561577832508182766650200089311,
+    98434011084089076567681666983628102883244472166490924281715614591513695792848550147686,
+    99021378697835784422480399070163388773127892556985150529792276636798611812773934358602,
+    99472118256686546589109196751135289673662764001164967128472004568160941032861348417639,
+    99784982019162298234360091171672415383092788845429561350399209999294742389447238844396,
+    99959167695464734187821200975233909248711298516501135427553615063582759511538718597654,
+    10^86]
+  let cs : List ℚ := (List.range 59).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (59 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (59 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 59
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (59 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 59 k * Nat.fast_choose (59 + k) 59 * ((D ^ 59 : ℕ) : ℤ) -
+        ((List.range 59).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (59 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 59 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 59 D scale
+    (fun i => ns.getD (min i (59 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (59 + 1) * D ^ (2 * 59 + 2) * Nat.factorial (2 * 59 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 59 + 2),
+        (∑ i ∈ Finset.range (59 + 1),
+          if i ≤ k ∧ k ≤ i + 59 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 59 i * Nat.fast_choose (59 + i) 59 *
+              Nat.fast_choose (59 + 1) (k - i) * (4508 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (59 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 59 + 2 - (k + 1)) * (((2 * 59 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (59 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (59 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (59 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 59 + 1).factorial : ℚ) / (Nat.factorial 59 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 59 4508 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 56 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((4508 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨56, 59, 4508, 20210075547, 93, 4481, 1838818070⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
+
+set_option maxHeartbeats 20000000 in
+private theorem envRow57_S3 :
+    higherFactor 59 ((⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ : PrintedRow).deltaQ : ℝ) ≤ envelopeFLowS3 57 := by
+  let D : ℕ := 10 ^ (27 + 59)
+  let scale : ℕ := Nat.fast_choose (2 * 59) 59
+  let eps : ℚ := 1 / 10 ^ 22
+  let cap : ℚ := ((31712366312267440 : ℚ) * (10 : ℚ) ^ 99)
+  let ns : List ℕ := [0,
+    40832304535265812178799024766090751288701483498864572446384936417240488461281402346,
+    215017980837701765639908828327584616907211154570438649600790000705257610552761155604,
+    527881743313453410890803248864710326337235998835032871527995431839058967138651582361,
+    978621302164215577519600929836611226872107443014849470207723363201388187226065641398,
+    1565988915910923432318333016371897116755527833509075718284385408486304207151449852314,
+    2288349531152447206838344390717503146304593086272643718438422167491817233349799910689,
+    3143690482327307029743076447835505754469893676442647003665388786057389636138365709002,
+    4129628060592235932372925739237708656342825499809800326080315942853014029771493763863,
+    5243414412826395731785158526877036248523143029500036171623031978650585784181118303074,
+    6481945285355886951828688344792739935790652630190617114244144789964671638398999430518,
+    7841768709156389926482452301388168076488701959138390371135054238096419534951659661353,
+    9319094635589421428245511308939977629464796745517627314828804160845649252733120289592,
+    10909805506881954718366059361625868598516652152480278466504487088201297734963307079097,
+    12609467736067988405537121049339380603955253300724275449352762734078075716572155894677,
+    14413344066140113420204213901704532304461877359884388297704173164322657476795684877128,
+    16316406774753138648798639362237315779246786244222705677120903431543711976868890979847,
+    18313351688057495124370953491249604372405081178051886854998648098540970026790972961835,
+    20398612964798492776791192012173283009787591515965316204172333505994710833998981164600,
+    22566378609580180781387184980649707127966334083799534917768438294674787880724617801266,
+    24810606672114101061595635977134555392450967555106207056801053801365157182678800993645,
+    27125042087336665488689236978251924591178711204383289104870665142257778719313078677287,
+    29503234109479051663858815312206043949263926866088329139294789204166173514805345345356,
+    31938554291510259500384377383297552102329301991258029789201472382203786727631188479708,
+    34424214959849314984081992544712512493717038119850982903671748302426203373883210978187,
+    36953288132859414419469186629286080999822775828343481917799277246579119988509614180117,
+    39518724830398172753831660468425445183397476284275341268442848042028236428579247080263,
+    42113374720607101594239107186422284793791268789864840581552384890633024153735371343446,
+    44730006049182792808154280611906535647303729453158885414826901409646277960355078568546,
+    47361325795584499802415983569833073108764961524541094734298878699757688744296302666576,
+    50000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+    52638674204415500197584016430166926891235038475458905265701121300242311255703697333424,
+    55269993950817207191845719388093464352696270546841114585173098590353722039644921431454,
+    57886625279392898405760892813577715206208731210135159418447615109366975846264628656554,
+    60481275169601827246168339531574554816602523715724658731557151957971763571420752919737,
+    63046711867140585580530813370713919000177224171656518082200722753420880011490385819883,
+    65575785040150685015918007455287487506282961880149017096328251697573796626116789021813,
+    68061445708489740499615622616702447897670698008741970210798527617796213272368811520292,
+    70496765890520948336141184687793956050736073133911670860705210795833826485194654654644,
+    72874957912663334511310763021748075408821288795616710895129334857742221280686921322713,
+    75189393327885898938404364022865444607549032444893792943198946198634842817321199006355,
+    77433621390419819218612815019350292872033665916200465082231561705325212119275382198734,
+    79601387035201507223208807987826716990212408484034683795827666494005289166001018835400,
+    81686648311942504875629046508750395627594918821948113145001351901459029973209027038165,
+    83683593225246861351201360637762684220753213755777294322879096568456288023131109020153,
+    85586655933859886579795786098295467695538122640115611702295826835677342523204315122872,
+    87390532263932011594462878950660619396044746699275724550647237265921924283427844105323,
+    89090194493118045281633940638374131401483347847519721533495512911798702265036692920903,
+    90680905364410578571754488691060022370535203254482372685171195839154350747266879710408,
+    92158231290843610073517547698611831923511298040861609628864945761903580465048340338647,
+    93518054714644113048171311655207260064209347369809382885755855210035328361601000569482,
+    94756585587173604268214841473122963751476856970499963828376968021349414215818881696926,
+    95870371939407764067627074260762291343657174500190199673919684057146985970228506236137,
+    96856309517672692970256923552164494245530106323557352996334611213942610363861634290998,
+    97711650468847552793161655609282496853695406913727356281561577832508182766650200089311,
+    98434011084089076567681666983628102883244472166490924281715614591513695792848550147686,
+    99021378697835784422480399070163388773127892556985150529792276636798611812773934358602,
+    99472118256686546589109196751135289673662764001164967128472004568160941032861348417639,
+    99784982019162298234360091171672415383092788845429561350399209999294742389447238844396,
+    99959167695464734187821200975233909248711298516501135427553615063582759511538718597654,
+    10^86]
+  let cs : List ℚ := (List.range 59).foldl
+      (fun (cs : List ℚ) (j : ℕ) => List.ofFn fun i : Fin (cs.length + 1) =>
+        (((ns.getD (min (j + 1) (59 + 1)) 0 : ℕ) : ℚ) / D) * cs.getD i.val 0 -
+          if i.val = 0 then 0 else cs.getD (i.val - 1) 0) [(scale : ℚ)]
+  have hcs := rootCoefficients_spec_S3
+    (fun i => (((ns.getD (min i (59 + 1)) 0 : ℕ) : ℚ) / D)) (scale : ℚ) 59
+  obtain ⟨hlencs, hevalcs⟩ := hcs
+  have hres : ((∑ k ∈ Finset.range (59 + 1),
+      |(-1 : ℤ)^k * Nat.fast_choose 59 k * Nat.fast_choose (59 + k) 59 * ((D ^ 59 : ℕ) : ℤ) -
+        ((List.range 59).foldl (fun (cs : List ℤ) (j : ℕ) =>
+          List.ofFn fun i : Fin (cs.length + 1) =>
+            (((ns.getD (min (j + 1) (59 + 1)) 0 : ℕ) : ℤ)) * cs.getD i.val 0 -
+              if i.val = 0 then 0 else (D : ℤ) * cs.getD (i.val - 1) 0) [scale]).getD k 0| : ℤ) : ℚ) ≤
+        eps * ((D ^ 59 : ℕ) : ℚ) := by
+    decide +kernel
+  have herr := coefficient_error_bound_S3 59 D scale
+    (fun i => ns.getD (min i (59 + 1)) 0) eps (by positivity) hres
+  have hmoment :
+      let PD : ℕ := (10 ^ 12 : ℕ) ^ (59 + 1) * D ^ (2 * 59 + 2) * Nat.factorial (2 * 59 + 2)
+      let GN : ℤ := ∑ k ∈ Finset.range (2 * 59 + 2),
+        (∑ i ∈ Finset.range (59 + 1),
+          if i ≤ k ∧ k ≤ i + 59 + 1 then
+            (-1 : ℤ)^i * Nat.fast_choose 59 i * Nat.fast_choose (59 + i) 59 *
+              Nat.fast_choose (59 + 1) (k - i) * (4506 : ℤ) ^ (k - i) *
+              ((10 ^ 12 : ℕ) : ℤ) ^ (59 + 1 - (k - i))
+          else 0) *
+        ((D : ℤ) ^ (2 * 59 + 2 - (k + 1)) * (((2 * 59 + 2).factorial / (k + 1) : ℕ) : ℤ) *
+          (∑ q ∈ Finset.range (59 + 1), (-1 : ℤ)^q *
+            (((ns.getD (min (q + 1) (59 + 1)) 0 : ℕ) : ℤ) ^ (k + 1) -
+              ((ns.getD (min q (59 + 1)) 0 : ℕ) : ℤ) ^ (k + 1))))
+      ((2 * 59 + 1).factorial : ℚ) / (Nat.factorial 59 : ℚ) * ((GN : ℚ) / (PD : ℚ) + 4 * eps) ≤ cap := by
+    decide +kernel
+  have hcert := higherFactor_from_grouped_certificate_S3 59 4506 (10 ^ 12) D scale eps cap ns cs
+    (by norm_num) (by positivity) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by norm_num) hlencs hevalcs herr (by decide +kernel) hmoment
+  have hcap : (cap : ℝ) = envelopeFLowS3 57 := by norm_num [cap, envelopeFLowS3]
+  have hdelta : (((4506 : ℕ) / (10 ^ 12 : ℕ) : ℚ) : ℝ) = ((⟨57, 59, 4506, 20219045843, 93, 4496, 1886389443⟩ : PrintedRow).deltaQ : ℝ) := by
+    norm_num [PrintedRow.deltaQ]
+  rw [← hdelta, ← hcap]
+  exact hcert
+
 /-- LEAF: page 5 display 2.21 and page 9 display 2.58, the factor F of B2: the normalized
 weighted L1 mass higherFactor m delta of the m-th derivative of the weight (4 t (1 - t))^m is at
 most the mpmath value envelopeFLowS3 at the m and delta of each of the sixteen rows of log index
@@ -2167,7 +4056,28 @@ lambdaHigher, is too large by the factor about 1/0.860, so this needs the true i
 example by the sign pattern of the m-th derivative between its m simple roots. Class HARD. -/
 theorem envelope_F_low_S3 {r : PrintedRow} (hr : r ∈ tableTwo) (hlow : r.logIndex ≤ 57) :
     higherFactor r.m (r.deltaQ : ℝ) ≤ envelopeFLowS3 r.logIndex := by
-  sorry
+  simp only [tableTwo, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact envRow0_S3
+  · exact envRow43_S3
+  · exact envRow44_S3
+  · exact envRow45_S3
+  · exact envRow46_S3
+  · exact envRow47_S3
+  · exact envRow48_S3
+  · exact envRow49_S3
+  · exact envRow50_S3
+  · exact envRow51_S3
+  · exact envRow52_S3
+  · exact envRow53_S3
+  · exact envRow54_S3
+  · exact envRow55_S3
+  · exact envRow56_S3
+  · exact envRow57_S3
+  · exfalso; norm_num at hlow
+  · exfalso; norm_num at hlow
+  · exfalso; norm_num at hlow
+  · exfalso; norm_num at hlow
 
 /-- LEAF: page 6 display 2.41 and page 9 display 2.58 at the row data: with F replaced by
 envelopeFLowS3, B2 X^(-1/2) = 2 F / ((e^(u/2) - 1) delta^m) S2(T1) X^(-1/2) at the row endpoint X
