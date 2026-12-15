@@ -18,8 +18,8 @@ count is at most the number of prime values in the closed all-large switched seq
 theorem leaf8453_sieve_three_switch (N : ℕ) (hN : 2 ≤ N) :
     S3 N 0.95 ≤
       ((switchedClosedIndex337 N (switchedThreeE306 N)).filter
-        (fun b => (N - b.1 * b.2).Prime)).card := by
-  sorry
+        (fun b => (N - b.1 * b.2).Prime)).card :=
+  sieve_three_closed337 N hN
 
 /-- LEAF Switched sieve step for display 4.15. For every positive reserve, the
 closed switched prime count is eventually bounded by the pair sum plus that reserve,
@@ -28,15 +28,15 @@ theorem leaf8453_switched_sieve :
     ∀ δ : ℝ, 0 < δ → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       (((switchedClosedIndex337 N (switchedThreeE306 N)).filter
         (fun b => (N - b.1 * b.2).Prime)).card : ℝ) ≤ (sieveThreePairSum337 N + δ) *
-        (C N * (N : ℝ) ^ (0.95 : ℝ) / log N ^ 2) := by
-  sorry
+        (C N * (N : ℝ) ^ (0.95 : ℝ) / log N ^ 2) :=
+  split118_three_switched_sieve
 
 /-- LEAF Coefficient step for display 4.15. The switched prime pair sum is
 eventually at most 0.15635 plus every positive reserve. -/
 theorem leaf8453_pair_sum :
     ∀ δ : ℝ, 0 < δ → ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
-      sieveThreePairSum337 N ≤ 0.15635 + δ := by
-  sorry
+      sieveThreePairSum337 N ≤ 0.15635 + δ :=
+  split118_three_coefficient
 
 /-- Display 4.15 assembled from the three LEAF steps. -/
 theorem leaf118_sieve_three_F8453 : ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N → (S3 N 0.95 : ℝ) ≤ 0.1564 * (C N * (N : ℝ) ^ (0.95 : ℝ) / Real.log N ^ 2) := by

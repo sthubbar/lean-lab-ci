@@ -113,11 +113,13 @@ def nim_shard(p, n): return int(hashlib.sha1(("nim-sweep:" + p).encode()).hexdig
 def pace(prov="nvidia"):
     """hard cap per provider: never more than RPM request starts in any 60 s, and at least 60/RPM s apart"""
     SENT = SENTS[prov]
+    # lpurr 20261215T0620Z: Requesty free models answered 429 on 6 of 9 calls in run 49448342994 with both shards at 6 a minute each; Requesty gets its own pace NIM_RQ_RPM, default 2 a minute per shard (its cap of 10 calls a shard costs 5 minutes)
+    rpm = int(os.environ.get("NIM_RQ_RPM", "2")) if prov == "requesty" else RPM
     while True:
         t = time.time(); recent = [x for x in SENT if t - x < 60]
-        gap = (SENT[-1] + 60.0 / RPM - t) if SENT else 0
-        if len(recent) < RPM and gap <= 0: break
-        time.sleep(max(0.5, gap, (recent[0] + 60 - t) if len(recent) >= RPM else 0))
+        gap = (SENT[-1] + 60.0 / rpm - t) if SENT else 0
+        if len(recent) < rpm and gap <= 0: break
+        time.sleep(max(0.5, gap, (recent[0] + 60 - t) if len(recent) >= rpm else 0))
     SENT.append(time.time())
 def ask(model, effort, prompt):
     """one streamed chat request, read the way free_think.py reads NIM: text deltas, or Mistral content chunk lists. Returns text, error"""
