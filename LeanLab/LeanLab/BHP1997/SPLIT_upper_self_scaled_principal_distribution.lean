@@ -68,7 +68,44 @@ theorem upper_self_scaled_principal_centred_prefix_bound
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((b1 x m : ℂ) - ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C0, hC0⟩ :=
+    upper_self_scaled_principal_distribution h4 h9 hω hz hε hε8 hb A hA
+  refine ⟨max C0 4, fun x hx t htlo hthi => ?_⟩
+  have hx4 : (4 : ℝ) ≤ x := le_trans (le_max_right C0 4) hx
+  have hx0 : C0 ≤ x := le_trans (le_max_left C0 4) hx
+  have hqA : ((1 : ℕ) : ℝ) ≤ Real.log x ^ A := by
+    have hlogx : (1 : ℝ) ≤ Real.log x := by
+      have h4log : (1 : ℝ) ≤ Real.log 4 := by
+        rw [Real.log_four_eq]
+        nlinarith [Real.log_two_gt_d9]
+      exact h4log.trans (Real.log_le_log (by norm_num) hx4)
+    simpa using Real.one_le_rpow hlogx hA.le
+  have hcore := hC0 x hx0 1 le_rfl hqA t hthi
+  have hchar : ∀ m : ℕ, (1 : DirichletCharacter ℂ 1) (m : ZMod 1) = 1 := by
+    intro m
+    have h : (m : ZMod 1) = 1 := Subsingleton.elim _ _
+    rw [h]
+    exact MulChar.map_one _
+  have hsum : (∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        ((b1 x m : ℂ) - ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))) =
+      (∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        ((b1 x m : ℂ) * (1 : DirichletCharacter ℂ 1) (m : ZMod 1) - ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) + upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))) := by
+    apply Finset.sum_congr rfl
+    intro m hm
+    rw [hchar m, mul_one]
+  rw [hsum]
+  have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have hLnn : (0 : ℝ) ≤ Real.log x ^ (-A) :=
+    Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
+  have hscale : (0 : ℝ) ≤ x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+    mul_nonneg hYpos.le hLnn
+  refine le_trans hcore ?_
+  calc C0 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)
+      = C0 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+    _ ≤ max C0 4 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
+        mul_le_mul_of_nonneg_right (le_max_left C0 4) hscale
+    _ = max C0 4 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
 
 set_option maxHeartbeats 400000 in
 /-- The sealed statement of `upper_self_scaled_principal_distribution` of the imported file,
