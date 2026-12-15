@@ -16,22 +16,22 @@ open scoped Classical
 It supplies a positive weighted lower bound after the scale parameters and the admissible
 residue classes are fixed. -/
 theorem leaf_prop51_half_F8437 : Prop51On half := by
-  sorry
+  exact prop51_half
 
 /-- LEAF. The residue class equidistribution estimate for the half interval. It bounds the
 error caused by splitting the cutoff sum into admissible residue classes. -/
 theorem leaf_lemma52_half_F8437 : Lemma52On half := by
-  sorry
+  exact lemma52_half
 
 /-- LEAF. The exponential sum estimate over the admissible residue classes. It bounds the
 Fourier sum used to control the admissible classes. -/
 theorem leaf_lemma53_F8437 : Lemma53 := by
-  sorry
+  exact lemma53
 
 /-- LEAF. The nonemptiness estimate for the admissible residue classes. It ensures that the
 average over the residue classes in the equidistribution estimate is well defined. -/
 theorem leaf_qres_nonempty_F8437 : QResNonempty := by
-  sorry
+  exact qres_nonempty
 
 /-- The sealed half interval input statement, assembled from the four estimates. -/
 theorem paper_half_interval_input_F8437 : Prop32Half := by
