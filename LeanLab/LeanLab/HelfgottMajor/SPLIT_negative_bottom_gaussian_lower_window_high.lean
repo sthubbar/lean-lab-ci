@@ -1,3 +1,6 @@
+import LeanLab.HelfgottMajor.P2M_lower_window_high_small_delta
+import LeanLab.HelfgottMajor.P2M_lower_window_high_large_delta_high
+import LeanLab.HelfgottMajor.P2M_lower_window_high_large_delta_low
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window
 
 /-!
@@ -46,7 +49,7 @@ theorem negative_bottom_gaussian_lower_window_high_small_delta (δ : ℝ) (hδ :
     {t : ℝ} (hlo : -(11 / 8) ≤ t) (hhi : t ≤ -(5 / 4)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_lower_window_high_small_delta.solution δ hδ hlo hhi
 
 /-- LEAF 2 of 3. The regime of smoothing parameter of modulus at least one, on the lower half of
 the sealed window, from minus eleven eighths to minus twenty one sixteenths: the norm of the
@@ -57,7 +60,7 @@ theorem negative_bottom_gaussian_lower_window_high_large_delta_low (δ : ℝ) (h
     {t : ℝ} (hlo : -(11 / 8) ≤ t) (hhi : t ≤ -(21 / 16)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_lower_window_high_large_delta_low.solution δ hδ hlo hhi
 
 /-- LEAF 3 of 3. The regime of smoothing parameter of modulus at least one, on the upper half of
 the sealed window, from minus twenty one sixteenths to minus five quarters: the norm of the
@@ -68,7 +71,7 @@ theorem negative_bottom_gaussian_lower_window_high_large_delta_high (δ : ℝ) (
     {t : ℝ} (hlo : -(21 / 16) ≤ t) (hhi : t ≤ -(5 / 4)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact LeanLab.P2M.G_lower_window_high_large_delta_high.solution δ hδ hlo hhi
 
 /-- The statement of `negative_bottom_gaussian_lower_window_high`, assembled from the three leaves
 by the case distinction on the modulus of the smoothing parameter at one and on the ordinate at
