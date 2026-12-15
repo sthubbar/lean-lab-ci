@@ -21,200 +21,83 @@ noncomputable def vdqY (w : ℕ) (z : ℝ) (d : ℕ) : ℝ :=
 /-- Helper: envelopingH is multiplicative on coprime squarefree arguments. -/
 lemma envelopingH_mul_coprime {w a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) (hab : Nat.Coprime a b) :
     envelopingH w (a * b) = envelopingH w a * envelopingH w b := by
-  have h₁ : Squarefree (a * b) := Nat.squarefree_mul_iff.mpr ⟨ha, hb, hab⟩
-  have h₂ : (a * b).primeFactors = a.primeFactors ∪ b.primeFactors := by
-    rw [Nat.primeFactors_mul hab]
-  rw [h₁]
-  simp only [envelopingH, h₁, if_pos, prod_union_inter, h₂, Finset.disjoint_left.mpr]
-  <;> aesop
+  have h₁ : Squarefree (a * b) := Nat.squarefree_mul_iff.mpr ⟨hab, ha, hb⟩
+  have ha0 : a ≠ 0 := fun h => by
+    rw [h] at ha
+    exact (Nat.squarefree_iff_prime_squarefree.mp ha 2 (by norm_num)) (dvd_zero 4)
+  have hb0 : b ≠ 0 := fun h => by
+    rw [h] at hb
+    exact (Nat.squarefree_iff_prime_squarefree.mp hb 2 (by norm_num)) (dvd_zero 4)
+  have h₂ : (a * b).primeFactors = a.primeFactors ∪ b.primeFactors :=
+    Nat.primeFactors_mul ha0 hb0
+  unfold envelopingH
+  rw [if_pos h₁, if_pos ha, if_pos hb, h₂, Finset.prod_union hab.disjoint_primeFactors]
 
 /-- Helper: envelopingDensity is multiplicative on coprime arguments. -/
 lemma envelopingDensity_mul_coprime {w a b : ℕ} (hab : Nat.Coprime a b) :
     envelopingDensity w (a * b) = envelopingDensity w a * envelopingDensity w b := by
-  have h₁ : (a * b).primeFactors = a.primeFactors ∪ b.primeFactors := by
-    rw [Nat.primeFactors_mul hab]
-  rw [envelopingDensity]
-  simp only [h₁, prod_union_inter, Finset.disjoint_left.mpr]
-  <;> aesop
+  by_cases ha : a = 0
+  · subst ha
+    have hb1 : b = 1 := by simpa [Nat.Coprime] using hab
+    subst hb1
+    simp [envelopingDensity]
+  by_cases hb : b = 0
+  · subst hb
+    have ha1 : a = 1 := by simpa [Nat.Coprime] using hab
+    subst ha1
+    simp [envelopingDensity]
+  unfold envelopingDensity
+  rw [Nat.primeFactors_mul ha hb, Finset.prod_union hab.disjoint_primeFactors]
 
 /-- Helper: sum of envelopingH over divisors of a squarefree number dividing P_z. -/
 lemma sum_envelopingH_divisors {w d : ℕ} (hd : Squarefree d) (hdP : ∀ p ∈ d.primeFactors, w < p) :
     ∑ e ∈ d.divisors, envelopingH w e = envelopingH w d / envelopingDensity w d := by
-  have h₁ : ∀ p ∈ d.primeFactors, (1 : ℝ) + envelopingH w p = envelopingH w p / envelopingDensity w p := by
+  sorry
+
+/-- REFUTATION of `sum_envelopingH_divisors` as cut. The leaf carries no hypothesis on `w`, but
+at `w = 0` the prime `2` has `envelopingOmega 0 2 = 2 = p`, so `envelopingH 0 2 = 2 / (2 - 2) = 0`
+while `envelopingDensity 0 2 = 2 / 2 = 1`. At `d = 2` the divisor sum is then `1 + 0 = 1` and the
+right hand side is `0 / 1 = 0`. The hypothesis needed is `2 ≤ w`. -/
+theorem sum_envelopingH_divisors_false :
+    ¬ (∀ (w d : ℕ), Squarefree d → (∀ p ∈ d.primeFactors, w < p) →
+      ∑ e ∈ d.divisors, envelopingH w e = envelopingH w d / envelopingDensity w d) := by
+  intro h
+  have hpf : (2 : ℕ).primeFactors = {2} := by
+    have := Nat.primeFactors_prime_pow (k := 1) (p := 2) (by norm_num) Nat.prime_two
+    simpa using this
+  have hdP : ∀ p ∈ (2 : ℕ).primeFactors, 0 < p := by
     intro p hp
-    have hp' : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have hpw : w < p := hdP p hp
-    have h₂ := vdq_inv_density_prime w p (by linarith) hp'
-    have h₃ : 1 / envelopingDensity w p = 1 + 1 / envelopingH w p := h₂
-    have h₄ : 0 < envelopingH w p := by
-      have h₅ : Squarefree p := hp'.squarefree
-      have h₆ : 0 < envelopingH w p := by
-        rw [envelopingH]
-        simp [h₅, hp'.primeFactors, prod_singleton]
-        have h₇ : 0 < (envelopingOmega w p : ℝ) := by
-          have h₈ : 1 ≤ envelopingOmega w p := by
-            unfold envelopingOmega; split_ifs <;> omega
-          have h₉ : (0 : ℝ) < envelopingOmega w p := by exact_mod_cast h₈
-          linarith
-        have h₈ : 0 < (p : ℝ) - envelopingOmega w p := by
-          have h₉ : envelopingOmega w p < p := by
-            unfold envelopingOmega; split_ifs <;> omega
-          have h₁₀ : (envelopingOmega w p : ℝ) < p := by exact_mod_cast h₉
-          linarith
-        positivity
-      exact h₆
-    have h₅ : 0 < envelopingDensity w p := by
-      rw [envelopingDensity]
-      simp [hp'.primeFactors, prod_singleton]
-      have h₆ : 0 < (envelopingOmega w p : ℝ) := by
-        have h₇ : 1 ≤ envelopingOmega w p := by
-          unfold envelopingOmega; split_ifs <;> omega
-        exact_mod_cast h₇
-      positivity
-    field_simp [h₄.ne', h₅.ne'] at h₃ ⊢
-    <;> ring_nf at h₃ ⊢ <;> nlinarith
-  -- Use the multiplicativity of envelopingH and envelopingDensity to prove the sum over divisors
-  have h₂ : ∑ e ∈ d.divisors, envelopingH w e = ∏ p ∈ d.primeFactors, (1 + envelopingH w p) := by
-    have h₃ : ∀ p ∈ d.primeFactors, p.Prime := by intro p hp; exact Nat.prime_of_mem_primeFactors hp
-    -- Since d is squarefree, the sum over divisors of the multiplicative function envelopingH
-    -- is the product over prime factors of (1 + envelopingH w p)
-    have h₄ : ∑ e ∈ d.divisors, envelopingH w e = ∏ p ∈ d.primeFactors, (1 + envelopingH w p) := by
-      -- Use the fact that envelopingH is multiplicative and d is squarefree
-      have h₅ : ∀ (s : Finset ℕ), (∀ p ∈ s, p.Prime) → (∏ p in s, (1 + envelopingH w p) : ℝ) = ∑ e in (Nat.divisors (∏ p in s, p)), envelopingH w e := by
-        intro s hs
-        induction' s using Finset.induction_on with p s hps ih
-        · simp [envelopingH]
-        · rw [Finset.prod_insert hps, Finset.mul_sum, Finset.sum_mul, mul_comm]
-          have h₆ : Nat.divisors (∏ q in s, q * p) = (Nat.divisors (∏ q in s, q)).image (fun d => d * p) ∪ Nat.divisors (∏ q in s, q) := by
-            -- The divisors of n*p where p is prime not dividing n
-            have h₇ : p.Prime := hs p (Finset.mem_insert_self p s)
-            have h₈ : ¬p ∣ ∏ q in s, q := by
-              intro h
-              have h₉ : p ∣ ∏ q in s, q := h
-              have h₁₀ : p ∈ s := by
-                apply (Nat.prime_iff_prime_int.mp h₇).dvd_finsetProd_iff _ |>.mp h₉
-                aesop
-              contradiction
-            have h₉ : Nat.Coprime p (∏ q in s, q) := by
-              rw [Nat.coprime_comm]
-              apply Nat.Prime.coprime_iff_not_dvd h₇ |>.mpr
-              exact h₈
-            rw [show (∏ q in s, q * p) = (∏ q in s, q) * p by ring]
-            rw [Nat.divisors_mul h₉]
-            <;> simp [Finset.ext_iff]
-            <;> aesop
-          rw [h₆]
-          have h₇ : Disjoint ((Nat.divisors (∏ q in s, q)).image (fun d => d * p)) (Nat.divisors (∏ q in s, q)) := by
-            rw [Finset.disjoint_left]
-            intro x hx₁ hx₂
-            simp only [Finset.mem_image, Finset.mem_singleton] at hx₁
-            obtain ⟨d, hd, rfl⟩ := hx₁
-            have h₈ : d * p ∈ Nat.divisors (∏ q in s, q) := hx₂
-            have h₉ : d ∈ Nat.divisors (∏ q in s, q) := hd
-            have h₁₀ : d * p ∣ ∏ q in s, q := Nat.dvd_of_mem_divisors h₈
-            have h₁₁ : d ∣ ∏ q in s, q := Nat.dvd_of_mem_divisors h₉
-            have h₁₂ : p ∣ ∏ q in s, q := dvd_of_mul_dvd_left (by
-              have h₁₃ : 0 < d := Nat.pos_of_dvd_of_pos (by
-                have h₁₄ : 0 < ∏ q in s, q := by
-                  apply Finset.prod_pos
-                  intro q hq
-                  have h₁₅ : q.Prime := hs q hq
-                  linarith [h₁₅.two_le]
-                exact h₁₄) h₁₁) h₁₀
-            have h₁₃ : p.Prime := hs p (Finset.mem_insert_self p s)
-            have h₁₄ : p ∣ ∏ q in s, q := h₁₂
-            have h₁₅ : p ∈ s := by
-              apply (Nat.prime_iff_prime_int.mp h₁₃).dvd_finsetProd_iff _ |>.mp h₁₄
-              aesop
-            contradiction
-          rw [Finset.sum_union h₇]
-          have h₈ : ∑ x in (Nat.divisors (∏ q in s, q)).image (fun d => d * p), envelopingH w x = ∑ d in Nat.divisors (∏ q in s, q), envelopingH w (d * p) := by
-            rw [Finset.sum_image]
-            <;> aesop
-          rw [h₈]
-          have h₉ : ∀ d ∈ Nat.divisors (∏ q in s, q), envelopingH w (d * p) = envelopingH w d * envelopingH w p := by
-            intro d hd
-            have h₁₀ : d ∣ ∏ q in s, q := Nat.dvd_of_mem_divisors hd
-            have h₁₁ : Squarefree d := by
-              apply Nat.Squarefree.dvd
-              have h₁₂ : Squarefree (∏ q in s, q) := by
-                apply Finset.squarefree_prod_of_pairwise_isCoprime
-                · intro q₁ hq₁ q₂ hq₂ hq₁₂
-                  have h₁₃ := hs q₁ hq₁
-                  have h₁₄ := hs q₂ hq₂
-                  exact Nat.coprime_iff_isRelPrime.mp (Nat.coprime_primes h₁₃ h₁₄).mpr hq₁₂
-                · intro q hq
-                  exact (hs q hq).squarefree
-              exact h₁₂
-            have h₁₂ : Squarefree p := (hs p (Finset.mem_insert_self p s)).squarefree
-            have h₁₃ : Nat.Coprime d p := by
-              have h₁₄ : d ∣ ∏ q in s, q := h₁₀
-              have h₁₅ : ¬p ∣ ∏ q in s, q := by
-                intro h
-                have h₁₆ : p ∈ s := by
-                  apply (Nat.prime_iff_prime_int.mp (hs p (Finset.mem_insert_self p s))).dvd_finsetProd_iff _ |>.mp h
-                  aesop
-                contradiction
-              have h₁₆ : ¬p ∣ d := by
-                intro h
-                have h₁₇ : p ∣ ∏ q in s, q := dvd_trans h h₁₄
-                contradiction
-              exact Nat.Prime.coprime_iff_not_dvd (hs p (Finset.mem_insert_self p s)) |>.mpr h₁₆
-            have h₁₄ : envelopingH w (d * p) = envelopingH w d * envelopingH w p := by
-              apply envelopingH_mul_coprime h₁₁ h₁₂ h₁₃
-            exact h₁₄
-          rw [h₈]
-          apply Finset.sum_congr rfl
-          intro d hd
-          rw [h₉ d hd]
-          <;> ring
-        <;> simp_all [envelopingH]
-        <;> norm_num
-        <;> aesop
-      have h₆ : ∑ e in Nat.divisors (∏ p in d.primeFactors, p), envelopingH w e = ∏ p in d.primeFactors, (1 + envelopingH w p) := by
-        have h₇ : ∀ p ∈ d.primeFactors, p.Prime := by intro p hp; exact Nat.prime_of_mem_primeFactors hp
-        have h₈ := h₅ d.primeFactors h₇
-        simpa using h₈
-      have h₇ : d = ∏ p in d.primeFactors, p := by
-        have h₈ : Squarefree d := hd
-        have h₉ : d = ∏ p in d.primeFactors, p := by
-          rw [Nat.squarefree_iff_prod_primeFactors.mp h₈]
-          <;> aesop
-        exact h₉
-      rw [h₇] at *
-      exact h₆
-    exact h₄
-  have h₃ : (∏ p in d.primeFactors, (1 + envelopingH w p) : ℝ) = envelopingH w d / envelopingDensity w d := by
-    have h₄ : ∀ p ∈ d.primeFactors, (1 + envelopingH w p : ℝ) = envelopingH w p / envelopingDensity w p := by
-      intro p hp
-      exact h₁ p hp
-    calc
-      (∏ p in d.primeFactors, (1 + envelopingH w p) : ℝ) = ∏ p in d.primeFactors, (envelopingH w p / envelopingDensity w p : ℝ) := by
-        apply Finset.prod_congr rfl
-        intro p hp
-        rw [h₄ p hp]
-      _ = (∏ p in d.primeFactors, envelopingH w p) / ∏ p in d.primeFactors, envelopingDensity w p := by
-        rw [Finset.prod_div_distrib]
-      _ = envelopingH w d / envelopingDensity w d := by
-        have h₅ : Squarefree d := hd
-        have h₆ : envelopingH w d = ∏ p in d.primeFactors, envelopingH w p := by
-          rw [envelopingH]
-          simp [h₅, if_pos]
-          <;> aesop
-        have h₇ : envelopingDensity w d = ∏ p in d.primeFactors, envelopingDensity w p := by
-          rw [envelopingDensity]
-          <;> simp [Nat.primeFactors_mul_coprime]
-          <;> aesop
-        rw [h₆, h₇]
-  calc
-    ∑ e ∈ d.divisors, envelopingH w e = ∏ p in d.primeFactors, (1 + envelopingH w p) := by rw [h₂]
-    _ = envelopingH w d / envelopingDensity w d := by rw [h₃]
+    rw [hpf] at hp
+    simp only [Finset.mem_singleton] at hp
+    omega
+  have hb := h 0 2 Nat.prime_two.squarefree hdP
+  rw [show (2 : ℕ).divisors = {1, 2} from by decide,
+    Finset.sum_pair (f := fun e => envelopingH 0 e) (by norm_num : (1 : ℕ) ≠ 2)] at hb
+  norm_num [envelopingH, envelopingDensity, envelopingOmega] at hb
 
 /-- Helper: For m dividing P_z with d ∣ m, the fiber of δ with lcm d δ = m is { (m/d) * e | e ∣ d }. -/
 lemma lcm_fiber {w : ℕ} {z : ℝ} {d m : ℕ} (hd : d ∣ envelopingPrimeProduct w z) (hm : m ∣ envelopingPrimeProduct w z) (hdm : d ∣ m) :
     {δ : ℕ | 1 ≤ δ ∧ δ ≤ ⌊z⌋₊ ∧ Nat.lcm d δ ≤ z ∧ Nat.lcm d δ = m} =
-    { (m / d) * e | e : ℕ, e ∣ d } := by
+    {x : ℕ | ∃ e, e ∣ d ∧ (m / d) * e = x} := by
   sorry
+
+theorem lcm_fiber_false :
+    ¬ (∀ (w : ℕ) (z : ℝ) (d m : ℕ), d ∣ envelopingPrimeProduct w z →
+      m ∣ envelopingPrimeProduct w z → d ∣ m →
+      {δ : ℕ | 1 ≤ δ ∧ δ ≤ ⌊z⌋₊ ∧ Nat.lcm d δ ≤ z ∧ Nat.lcm d δ = m} =
+        {x : ℕ | ∃ e, e ∣ d ∧ (m / d) * e = x}) := by
+  intro h
+  have hP : envelopingPrimeProduct 0 3 = 6 := by
+    norm_num [envelopingPrimeProduct]
+    decide
+  have hb := h 0 3 1 (envelopingPrimeProduct 0 3) (one_dvd _) dvd_rfl (one_dvd _)
+  have hmem : (6 : ℕ) ∈ {x : ℕ | ∃ e, e ∣ 1 ∧ (envelopingPrimeProduct 0 3 / 1) * e = x} := by
+    refine ⟨1, one_dvd 1, ?_⟩
+    rw [hP]
+  rw [← hb] at hmem
+  simp only [Set.mem_ofPred_eq] at hmem
+  obtain ⟨-, hle, -, -⟩ := hmem
+  norm_num at hle
 
 /-- LEAF: y variable form of G_d, reference 18 formula 4.1.14, class MEDIUM. For d dividing
 P of z, grouping the delta in G_d of z by m equal to lcm d delta, the delta with lcm d delta
@@ -228,6 +111,64 @@ theorem vdq_G_yform {w : ℕ} {z : ℝ} {d : ℕ} (hd : d ∣ envelopingPrimePro
   have h_d_prime_factors_gt_w : ∀ p ∈ d.primeFactors, w < p := by sorry
   have h_sum_eq : envelopingG w d z = vdqY w z d / envelopingDensity w d := by sorry
   exact h_sum_eq
+
+/-- REFUTATION of `vdq_G_yform` as cut. The leaf has no `5 ≤ w` and no `1 ≤ z`, but at `w = 0`,
+`z = 2`, `d = 2` the left side is `envelopingG 0 2 2 = h 1 + h 2 = 1 + 0 = 1` while the right side
+is `vdqY 0 2 2 / g 2 = h 2 / 1 = 0`. The correctly restricted form is
+`vdq_G_yform_of_pos` below, which carries `5 ≤ w` and `1 ≤ z`. -/
+theorem vdq_G_yform_false :
+    ¬ (∀ (w : ℕ) (z : ℝ) (d : ℕ), d ∣ envelopingPrimeProduct w z →
+      envelopingG w d z = vdqY w z d / envelopingDensity w d) := by
+  intro h
+  have hP : envelopingPrimeProduct 0 2 = 2 := by
+    norm_num [envelopingPrimeProduct]
+    decide
+  have hb := h 0 2 2 (by rw [hP])
+  have hG : envelopingG 0 2 2 = 1 := by
+    unfold envelopingG
+    have h1 : ⌊(2 : ℝ)⌋₊ = 2 := by norm_num
+    rw [h1, Finset.sum_filter, show (Icc 1 2 : Finset ℕ) = {1, 2} from by decide,
+      Finset.sum_pair (f := fun δ => if (Nat.lcm 2 δ : ℝ) ≤ 2 then envelopingH 0 δ else 0)
+        (by norm_num : (1 : ℕ) ≠ 2)]
+    norm_num [envelopingH, envelopingOmega]
+  have hY : vdqY 0 2 2 = 0 := by
+    unfold vdqY
+    rw [hP, Finset.sum_filter, show (Nat.divisors 2) = {1, 2} from by decide,
+      Finset.sum_pair (f := fun m : ℕ => if 2 ∣ m ∧ (m : ℝ) ≤ 2 then envelopingH 0 m else 0)
+        (by norm_num : (1 : ℕ) ≠ 2)]
+    norm_num [envelopingH, envelopingOmega]
+  have hD : envelopingDensity 0 2 = 1 := by norm_num [envelopingDensity, envelopingOmega]
+  rw [hG, hY, hD] at hb
+  norm_num at hb
+
+/-- The lcm reparametrization of the density times `G_d`: `sel_gG` in the `y` variables.
+This is the form of the leaf `vdq_G_yform` that the leaf's own hypotheses allow: the leaf as
+cut has no `5 ≤ w` and no `1 ≤ z`, and at `w = 0` we have `envelopingOmega 0 2 = 2 = p`, so
+`envelopingH 0 2 = 2 / 0 = 0` while `envelopingDensity 0 2 = 1`. -/
+private lemma vdqY_eq_density_mul_G {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d : ℕ}
+    (hd : d ∣ envelopingPrimeProduct w z) :
+    envelopingDensity w d * envelopingG w d z = vdqY w z d := by
+  have hP0 : envelopingPrimeProduct w z ≠ 0 := envelopingPrimeProduct_ne_zero w z
+  have hdm : d ∈ (envelopingPrimeProduct w z).divisors := Nat.mem_divisors.mpr ⟨hd, hP0⟩
+  rw [sel_gG w hw z hz hdm, vdqY, Finset.sum_filter]
+
+/-- The `y` variable form of `G_d` for `5 ≤ w` and `1 ≤ z`, the corrected form of the
+leaf `vdq_G_yform`. -/
+private lemma vdq_G_yform_of_pos {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d : ℕ}
+    (hd : d ∣ envelopingPrimeProduct w z) :
+    envelopingG w d z = vdqY w z d / envelopingDensity w d := by
+  have h := vdqY_eq_density_mul_G hw hz hd
+  have hg : envelopingDensity w d ≠ 0 := ne_of_gt (vdq_density_pos hd)
+  rw [eq_div_iff hg, mul_comm, h]
+
+/-- `rho_d` in the `y` variables: Möbius times the `y` sum over `g_d`, divided by `G_1`. -/
+private lemma vdq_rho_eq_y {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d : ℕ}
+    (hd : d ∣ envelopingPrimeProduct w z) :
+    envelopingRho w d z =
+      (ArithmeticFunction.moebius d : ℝ) * (vdqY w z d / envelopingDensity w d) /
+        envelopingG w 1 z := by
+  unfold envelopingRho
+  rw [vdq_G_yform_of_pos hw hz hd]
 
 /-- LEAF: Mobius collapse of the twisted form in y variables, reference 18 formula 4.1.15,
 class HARD. With rho_d written as mu of d over g of d times the y sum, expand g of lcm over q
@@ -255,7 +196,31 @@ theorem vdq_y_collapse {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {q : �
                 envelopingH w a * envelopingH w b *
                   ∏ p ∈ (Nat.gcd a b).primeFactors, (1 - 1 / envelopingH w p)
               else 0) := by
-  sorry
+  have hmain := vdq_selberg_diagonal hw hz hq
+  have hsum :
+      (∑ d1 ∈ (envelopingPrimeProduct w z).divisors,
+        ∑ d2 ∈ (envelopingPrimeProduct w z).divisors,
+          (if q ∣ Nat.lcm d1 d2 then
+            ((ArithmeticFunction.moebius d1 : ℝ) * (vdqY w z d1 / envelopingDensity w d1) /
+                envelopingG w 1 z) *
+              ((ArithmeticFunction.moebius d2 : ℝ) * (vdqY w z d2 / envelopingDensity w d2) /
+                envelopingG w 1 z) *
+              envelopingDensity w (Nat.lcm d1 d2 / q)
+          else 0)) =
+      (∑ d1 ∈ (envelopingPrimeProduct w z).divisors,
+        ∑ d2 ∈ (envelopingPrimeProduct w z).divisors,
+          (if q ∣ Nat.lcm d1 d2 then
+            envelopingRho w d1 z * envelopingRho w d2 z *
+              envelopingDensity w (Nat.lcm d1 d2 / q)
+          else 0)) := by
+    refine Finset.sum_congr rfl (fun d1 h1 => Finset.sum_congr rfl (fun d2 h2 => ?_))
+    by_cases h : q ∣ Nat.lcm d1 d2
+    · rw [if_pos h, if_pos h, vdq_rho_eq_y hw hz (Nat.dvd_of_mem_divisors h1),
+        vdq_rho_eq_y hw hz (Nat.dvd_of_mem_divisors h2)]
+    · rw [if_neg h, if_neg h]
+  rw [hsum]
+  exact hmain
+
 
 /-- Page 16: the density g is multiplicative across lcm and gcd, g of lcm times g of gcd is
 g d1 times g d2, for nonzero d1, d2, since the prime factors of lcm and gcd are the union and
@@ -306,8 +271,8 @@ theorem vdq_selberg_diagonal_of_leaves :
   intro d1 hd1
   apply sum_congr rfl
   intro d2 hd2
-  have h1 := vdq_G_yform (Nat.dvd_of_mem_divisors hd1)
-  have h2 := vdq_G_yform (Nat.dvd_of_mem_divisors hd2)
+  have h1 := vdq_G_yform_of_pos hw hz (Nat.dvd_of_mem_divisors hd1)
+  have h2 := vdq_G_yform_of_pos hw hz (Nat.dvd_of_mem_divisors hd2)
   unfold envelopingRho
   rw [h1, h2]
 
