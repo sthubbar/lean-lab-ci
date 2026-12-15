@@ -234,7 +234,44 @@ theorem minor_weighted_family328 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsM
       ∑ N ∈ Finset.Icc 1 X, ‖minorWeighted328 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C₁, hC₁, h₁⟩ := minor_full_single_denominator525 hϕ hG ϑ hϑ hϑ'
+  obtain ⟨C₂, hC₂, h₂⟩ := minor_bare_family328 hϕ ϑ hϑ hϑ'
+  obtain ⟨C₃, hC₃, h₃⟩ := minor_weighted_multi525 hϕ hG ϑ hϑ hϑ'
+  refine ⟨max (2 * (C₁ + C₂)) C₃, le_trans (by positivity) (le_max_left _ _), ?_⟩
+  intro X hX η hη hη1 hscale
+  by_cases hR : (X : ℝ) ^ ϑ < 2
+  · have hf := h₁ X hX hR η hη hη1 hscale
+    have hb := h₂ X hX
+    have hs : (∑ N ∈ Finset.Icc 1 X, ‖minorWeighted328 ϕ G X N ϑ η‖ ^ 2) ≤
+        2 * ((∑ N ∈ Finset.Icc 1 X, ‖minorError150 ϕ G X N ϑ η‖ ^ 2) +
+          ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2) := by
+      calc
+        _ ≤ ∑ N ∈ Finset.Icc 1 X,
+            2 * (‖minorError150 ϕ G X N ϑ η‖ ^ 2 + ‖minorBare328 ϕ X N ϑ‖ ^ 2) := by
+          apply Finset.sum_le_sum
+          intro N hN
+          have hh := pow_le_pow_left₀ (norm_nonneg
+            (minorError150 ϕ G X N ϑ η - minorBare328 ϕ X N ϑ))
+            (norm_sub_le (minorError150 ϕ G X N ϑ η) (minorBare328 ϕ X N ϑ)) 2
+          change ‖minorError150 ϕ G X N ϑ η - minorBare328 ϕ X N ϑ‖ ^ 2 ≤ _
+          nlinarith only [hh, sq_nonneg
+            (‖minorError150 ϕ G X N ϑ η‖ - ‖minorBare328 ϕ X N ϑ‖)]
+        _ = _ := by rw [← Finset.mul_sum, Finset.sum_add_distrib]
+    calc
+      _ ≤ (2 * (C₁ + C₂)) * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
+          (X : ℝ) ^ 3 * Real.log X ^ 5 := by nlinarith only [hs, hf, hb]
+      _ ≤ _ := by
+        gcongr
+        exact le_max_left _ _
+  · have hw := h₃ X hX (le_of_not_gt hR) η hη hη1 hscale
+    have hw' : (∑ N ∈ Finset.Icc 1 X, ‖minorWeighted328 ϕ G X N ϑ η‖ ^ 2) ≤
+        C₃ * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
+          (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+      simpa only [minorWeighted328, minorWeighted525, minorBare328, minorBare525] using hw
+    exact hw'.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)) (by positivity))
+      (by positivity))
 
 /-- Exact minor_family150 statement assembled from the bare and weighted pieces.
 CONDITIONAL ON minor_bare_family328 and minor_weighted_family328. -/
