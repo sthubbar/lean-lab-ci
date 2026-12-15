@@ -28,7 +28,7 @@ every zero of its Dirichlet `L`-function at a real point strictly between zero a
 theorem real_strip_zero_eq_half_F8953 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : 2 * π ≤ (q : ℝ)) {β : ℝ} (h0 : 0 < β) (h1 : β < 1)
     (hz : DirichletCharacter.LFunction χ β = 0) : β = 1 / 2 := by
-  sorry
+  exact SplitEndpointRealZero.real_strip_zero_eq_half χ hχ hq h0 h1 hz
 
 /-- LEAF. Multiplicity at the central point.  For a primitive character whose modulus is at least
 `2 * π`, the Dirichlet `L`-function vanishes to order at most one at `1 / 2`.  This isolates the
@@ -36,7 +36,7 @@ multiplicity assertion and says nothing about zeros at any other point. -/
 theorem half_zero_mult_le_one_F8953 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : 2 * π ≤ (q : ℝ)) :
     ZeroCount1623.mult χ (1 / 2) ≤ 1 := by
-  sorry
+  exact SplitEndpointRealZero.half_zero_mult_le_one χ hχ hq
 
 /-- The endpoint real-zero sum, assembled from the location and central multiplicity leaves. -/
 theorem endpoint_real_zero_sum_le_F8953 (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : 2 * π ≤ (q : ℝ)) : (∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ (2 * π / q)).toFinset.filter (fun ρ => ρ.im = 0), (ZeroCount1623.mult χ ρ : ℝ)) ≤ 1 := by
