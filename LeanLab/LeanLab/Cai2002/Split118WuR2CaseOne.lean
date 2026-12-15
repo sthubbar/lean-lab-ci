@@ -26,30 +26,10 @@ open Filter Finset Real
 noncomputable section
 namespace LeanLab.Cai2002
 
-open Classical in
-/-- LEAF: Wu 1993 page 119, relation 3.8 in case I, L at most x^(1/2 + epsilon), here theta at
-most 4/5 + 4 epsilon/5 for L = x^((5 theta - 3)/2 - epsilon), theta at most 1 and epsilon at
-most 1/100, Wu's epsilon being small: for F = log x ^ r at most Q' at most
-Q = x^(theta - 1/2) / log x ^ B, the sum over Q' < f at most 2Q', f at most Q, of the sum over
-primitive chi mod f of |E_m(z, h, chi)| is O(Q' y L^(-A-5)), y = x^theta. Wu's proof, pages 119
-to 121, by Perelli, Pintz and Salerno: remove (n, m) = 1 by relation 3.5, cut l into [L', 2L'),
-relation 3.9, apply Heath-Brown's identity 3.10 with k = 4, and bound the pieces S_j, relation
-3.11, by the hybrid large sieve. Here m, h, z may depend on chi, the QUESTION of the file header.
-Class HARD. -/
-theorem leaf_wu_R2_block_case_one :
-    ∀ θ ε A : ℝ, 0 < ε → ε ≤ 1 / 100 → 3 / 5 + ε ≤ θ → θ ≤ 4 / 5 + 4 * ε / 5 → θ ≤ 1 → 0 < A →
-      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
-      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
-      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
-        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
-          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
-        ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
-        ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊).filter
-              (fun (f : ℕ) => Q' < (f : ℝ) ∧ (f : ℝ) ≤ 2 * Q'),
-            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
-              ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
-          K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+/- The statement of `leaf_wu_R2_block_case_one` is declared once, in Split118WuR2Block.lean,
+which this module imports. The byte identical copy that stood here was a duplicate declaration
+and made this module fail to build, so it is not repeated. The two LEAFs below cut the same
+statement along relation 3.9. -/
 
 
 open Classical in

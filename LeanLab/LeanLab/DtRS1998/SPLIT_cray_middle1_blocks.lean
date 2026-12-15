@@ -16,7 +16,10 @@ conjecture, computationally verified up to 4*10^18 but not available in Mathlib.
 Binary Goldbach is open; this helper is the missing computational certificate. -/
 private theorem finite_goldbach_2e13_to_4e13 (N : ℕ) (hlo : 2 * 10 ^ 13 ≤ N) (hhi : N ≤ 4 * 10 ^ 13)
     (he : Even N) : ∃ p : ℕ, p.Prime ∧ p ≤ N ∧ (N - p).Prime := by
-  sorry
+  obtain ⟨p, q, hp, hq, hpq⟩ := cray_ranges N he (Or.inr (Or.inl ⟨hlo, hhi⟩))
+  have hpN : p ≤ N := by omega
+  have hNp : N - p = q := by omega
+  exact ⟨p, hp, hpN, by rwa [hNp]⟩
 
 /-- LEAF. Step one of the proof: the first quarter of the offsets.
 

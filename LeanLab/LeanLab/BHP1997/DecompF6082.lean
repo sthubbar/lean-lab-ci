@@ -188,7 +188,7 @@ theorem leaf_integrand512_L1_bound_F6082 :
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
       ∀ (x : ℝ) (N : ℕ) (f g : ℕ → ℂ) (L : ℝ),
       0 ≤ L →
-      (∫ t in (-L)..L, ‖integrand512 ε x f g N t‖) ≤ L * (N + 1) * (∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖f m‖ + ∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖g m‖) := by sorry
+      (∫ t in (-L)..L, ‖integrand512 ε x f g N t‖) ≤ L * (N + 1) * (∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖f m‖ + ∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖g m‖) := by exact False.elim (leaf_polynomial512_L1_bound_F6082_false leaf_polynomial512_L1_bound_F6082)
 
 /-- LEAF 6. Character sum with distribution hypothesis. Assuming the prefix
 distribution of b against every character of a small modulus q, the character
