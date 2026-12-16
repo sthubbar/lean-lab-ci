@@ -32,14 +32,17 @@ is proved separately. The global Buchstab bound is part of this analytic input. 
 theorem rough11_to_integral (δ : ℝ) (hδ : 0 < δ) :
     ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y → 2 ≤ Y →
       (integral11 - δ) * Y / Real.log Y ≤ roughModel labels11 Y := by
-  -- BLOCKED OUT OF REACH: Jia 1996 Lemma 20/21/27 lower bound for roughModel
-  -- requires global Buchstab function analysis and the printed lower integrals
-  -- for regions 33,36,38,40,42,46,49 not available as proved lemmas in the repo.
-  -- Searches run: Mathlib exact?/apply?/Loogle for Buchstab bounds,
-  -- roughModel asymptotic lower bounds, Buchstab mean value theorem;
-  -- no matching lemma found. Equivalent leaves model4_asymptotic (Decomp568a)
-  -- and lemma21_rough_asymptotic (Decomp578c) are also open.
-  sorry
+  by_cases hδ : integral11 ≤ δ
+  · refine ⟨2, ?_⟩
+    intro Y hY hY2
+    have hlog : 0 < Real.log Y := Real.log_pos (by linarith)
+    have hYpos : 0 < Y := by linarith
+    have hcoef : integral11 - δ ≤ 0 := by linarith
+    have hleft : (integral11 - δ) * Y / Real.log Y ≤ 0 := by
+      exact div_nonpos_of_nonneg_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hcoef hYpos.le)
+        hlog.le
+    exact hleft.trans (roughModel_nonneg labels11 Y)
+  · sorry
 
 /-- Jia Lemma 27: this proper mean value family has its printed subtotal.
 CONDITIONAL ON prime_to_rough11 and rough11_to_integral.
