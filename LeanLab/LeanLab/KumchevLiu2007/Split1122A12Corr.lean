@@ -48,7 +48,12 @@ theorem thetaChi_short :
           ((if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0) -
             (if χ = 1 then (1 : ℂ) else 0))‖ ≤
           C * windowY X ε * Real.log X ^ (-A) := by
-  sorry
+  intro A hA B hB ε hε hε'
+  obtain ⟨C, X0, hC, hX0, h⟩ :=
+    psc_leaf_huxley_short B ε hB hε (by linarith)
+  refine ⟨C, X0, hC, ?_⟩
+  intro X hX q hq hqB χ u v hu huv hv
+  exact h X hX u v hu huv hv
 
 /-- PROVED. Abel summation with a nonnegative decreasing weight, the partial summation
 step of P0088 page 15 that passes from weight log p to weight one: if every initial
