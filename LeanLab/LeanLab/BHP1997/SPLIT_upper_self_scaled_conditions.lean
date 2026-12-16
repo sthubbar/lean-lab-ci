@@ -7038,6 +7038,17 @@ theorem upper_self_scaled_principal_distribution
             upperDeletedIntegral ω ε : ℝ) : ℂ) /
             Real.log (x ^ (11 / 20 + ε)))‖ ≤
         C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+    classical
+    -- The principal character is the unit indicator, not the everywhere-one function.
+    -- This is the first reduction needed before comparing the supported part of b1
+    -- with the centred prefix mass.
+    have hchar : ∀ m : ℕ,
+        (1 : DirichletCharacter ℂ q) (m : ZMod q) =
+          if IsUnit (m : ZMod q) then 1 else 0 := by
+      intro m
+      by_cases hu : IsUnit (m : ZMod q)
+      · simp [MulChar.trivial, hu]
+      · simp [MulChar.trivial, hu]
     sorry
   obtain ⟨C0, hC0⟩ := hcentre
   refine ⟨max (max C0 4) 1, fun x hx q hq hqA t ht => ?_⟩
