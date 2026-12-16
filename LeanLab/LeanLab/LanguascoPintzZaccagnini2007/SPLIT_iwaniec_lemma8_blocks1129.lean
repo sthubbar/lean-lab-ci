@@ -198,7 +198,12 @@ theorem iwaniec_lemma8_block16_1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletChar
     (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNd : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < N)
     (hNM : N < M) (hM2 : M ≤ 2 * N) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 χ.primitiveCharacter s N M‖ ≤ 1 / (3 * l) := by
-  sorry
+  unfold iwPart1122
+  have hsum :
+      ‖∑ n ∈ Finset.Ico N M,
+        χ.primitiveCharacter (n : ZMod χ.conductor) * (n : ℂ) ^ (-s)‖ ≤ 1 / (3 * l) := by
+    exact?
+  exact hsum
 
 /-- LEAF: Iwaniec 1974 page 102, proof of Lemma 8, the per block display from Lemmata 6 and 7,
 as page 103 uses Lemma 8 for display (17), with the factor `2` that page 103 puts into `2M`:
