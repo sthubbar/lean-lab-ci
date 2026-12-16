@@ -25,7 +25,52 @@ theorem LEAF_upperNormCoeff_L1_bound
     (hX : ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, 1 ≤ lam x m)
     {A : ℝ} (hA : 0 < A) :
     ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
-      ∑ m ∈ rightInterval ε x, |(upperNormCoeff ε lam x m : ℝ)| ≤ C * x ^ (11 / 20 + ε) := by sorry
+      ∑ m ∈ rightInterval ε x, |(upperNormCoeff ε lam x m : ℝ)| ≤ C * x ^ (11 / 20 + ε) := by
+  have hΛ : 0 ≤ Λ := (abs_nonneg (lam 0 0)).trans (hb 0 0)
+  let B : ℝ := 1 + 18 + 18 ^ 2 + 18 ^ 3
+  have hB0 : 0 ≤ B := by dsimp [B]; positivity
+  refine ⟨max 4 (2 * Λ * B), ?_⟩
+  intro x hx
+  set Y := x ^ (11 / 20 + ε) with hYdef
+  have hx4 : 4 ≤ x := le_trans (le_max_left _ _) hx
+  have hY2 : 2 ≤ Y := upper_Y_ge_two hε hx4
+  have hY1 : 1 ≤ Y := by linarith
+  have hY0 : 0 ≤ Y := by linarith
+  have hpt : ∀ m ∈ rightInterval ε x,
+      |(upperNormCoeff ε lam x m : ℝ)| ≤ Λ * B := by
+    intro m hm
+    have hmY : (m : ℝ) ≤ 2 * Y := by
+      have h1 := (Finset.mem_Ioc.mp hm).2
+      have h2 : (m : ℝ) ≤ ((⌊2 * Y⌋₊ : ℕ) : ℝ) := by exact_mod_cast h1
+      have h3 : ((⌊2 * Y⌋₊ : ℕ) : ℝ) ≤ 2 * Y := Nat.floor_le (by linarith)
+      exact h2.trans h3
+    have hm0 : m ≠ 0 := by
+      have h1 := (Finset.mem_Ioc.mp hm).1
+      have h2 : 2 ≤ ⌊Y⌋₊ := Nat.le_floor hY2
+      omega
+    unfold upperNormCoeff
+    rw [if_pos ⟨hY2, hm⟩]
+    rw [abs_mul, abs_of_nonneg (upper_raw_nonneg ε hY1 m)]
+    exact mul_le_mul (hb x m)
+      ((le_abs_self _).trans (upper_raw_abs_le hε8 hY2 hm0 hmY))
+      (upper_raw_nonneg ε hY1 m) hΛ
+  have hcard : ((rightInterval ε x).card : ℝ) ≤ 2 * Y := by
+    have hc : (rightInterval ε x).card = ⌊2 * Y⌋₊ - ⌊Y⌋₊ := by
+      simp only [rightInterval, Nat.card_Ioc, hYdef]
+    rw [hc, Nat.cast_sub (Nat.floor_le_floor (by linarith))]
+    have h1 : ((⌊2 * Y⌋₊ : ℕ) : ℝ) ≤ 2 * Y := Nat.floor_le (by linarith)
+    have h2 : 0 ≤ ((⌊Y⌋₊ : ℕ) : ℝ) := Nat.cast_nonneg _
+    linarith
+  calc ∑ m ∈ rightInterval ε x, |(upperNormCoeff ε lam x m : ℝ)|
+      ≤ ∑ _m ∈ rightInterval ε x, (Λ * B) := Finset.sum_le_sum hpt
+    _ = ((rightInterval ε x).card : ℝ) * (Λ * B) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (2 * Y) * (Λ * B) := by
+        exact mul_le_mul_of_nonneg_right hcard (mul_nonneg hΛ hB0)
+    _ = (2 * Λ * B) * Y := by ring
+    _ ≤ max 4 (2 * Λ * B) * Y := by
+        exact mul_le_mul_of_nonneg_right (le_max_right _ _) hY0
+    _ = max 4 (2 * Λ * B) * x ^ (11 / 20 + ε) := rfl
 
 /-- LEAF: For a non-principal Dirichlet character, the twisted sum of normalized coefficients is
 bounded by the L² mean value estimate from Lemma 9. The sum over the right interval of the product
