@@ -1,0 +1,3 @@
+import LeanLab.HelfgottMajor.DecompF8864
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.lfunction_grid_bound_third_quarter_50_55_F8864
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.isPrimitive_of_char_three
