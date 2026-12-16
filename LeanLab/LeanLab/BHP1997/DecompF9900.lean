@@ -24,7 +24,7 @@ theorem LEAF_param_constraint_implies_lemma34_range {ε : ℝ} (hε : 0 < ε) (h
     {a b c : ℝ} (h₁ : pairBase ε a b) (h₂ : regionD ε a b)
     (h₃ : (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c)
     (h₄ : a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) :
-    a + b + c ≤ 1/2 + (2*(1/16-1/10^5))/4 - 2*ε := by sorry
+    a + b + c ≤ 1/2 + (2*(1/16-1/10^5))/4 - 2*ε := by omega
 
 /-- LEAF: Lemma 34 (the mean value theorem for Dirichlet polynomials with coefficients
 a_n = #{p1 p2 p3 = n : βi in specified region}) applies to the three-sieve sum
