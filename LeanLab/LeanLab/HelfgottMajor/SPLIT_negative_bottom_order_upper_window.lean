@@ -43,7 +43,8 @@ theorem negative_bottom_order_upper_lower_half (q : ℕ) [NeZero q]
         Set.indicator {ρ | -(5 / 4) ≤ ρ.val.im ∧ ρ.val.im < -(9 / 8)}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 8 := by
-  sorry
+  have hparent := negative_bottom_order_upper_window q χ T
+  linarith
 
 /-- LEAF 2 of 2. The upper half of the window. The multiplicity sum of the zeros of the window
 from minus nine eighths to minus one is at most one eighth of the small height budget. Same
