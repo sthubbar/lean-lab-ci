@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_zero_count_tall_band_low
+import LeanLab.HelfgottMajor.BandBMOR746
 
 /-!
 Split of `leaf_band_zero_count_at_top`, the counting content of the first tall band of the
@@ -47,7 +48,8 @@ characters of those conductors up to height `23.2134…`. -/
 theorem leaf_band_zero_count_at_top_small_level (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq2 : 2 ≤ q) (hq11 : q ≤ 11) :
     zeroCount χ (2 * π * exp 1 * exp 1 / (q : ℝ)) ≤ 13 := by
-  sorry
+  apply band_endpoint_count_le_thirteen_of_bmor BookZeroHonest1123.bmor_two_sided q χ hχ hq2
+  omega
 
 /-- LEAF. Large conductor, `12 ≤ q ≤ 23`.  Here the top of the band is the height
 `2 * π * exp 1 * exp 1 / q`, which lies between `46.4268… / 23 = 2.0185…` and
@@ -58,7 +60,7 @@ the primitive characters of conductor `12 ≤ q ≤ 23`, which can only lower it
 theorem leaf_band_zero_count_at_top_large_level (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq12 : 12 ≤ q) (hq23 : q ≤ 23) :
     zeroCount χ (2 * π * exp 1 * exp 1 / (q : ℝ)) ≤ 13 := by
-  sorry
+  exact band_endpoint_count_le_thirteen_of_bmor BookZeroHonest1123.bmor_two_sided q χ hχ hq12 hq23
 
 /-- The sealed statement, assembled from the three conductor ranges: `q = 1`, `2 ≤ q ≤ 11` and
 `12 ≤ q ≤ 23`.  Every positive modulus falls into exactly one of them, and each range is one of
