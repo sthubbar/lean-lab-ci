@@ -54,13 +54,44 @@ theorem leaf_jutila_zeta_near_one1129 :
 characters, moduli at least two, in the range `1 - ε ≤ α ≤ 1`, by the well spaced reduction with
 Linnik's lemma 8, the pseudocharacter detector of lemma 6, Halasz's inequality lemma 7 in Huxley's
 form 3.7, and Graham's lemma 4. Class HARD. -/
+theorem jutila_rect_alpha_one_nonprincipal_empty1129 {T Q : ℝ}
+    {z : Σ r : ℕ, DirichletCharacter ℂ r × ℂ} (hz : z ∈ jutilaRect481 1 T Q)
+    (hz1 : z.1 ≠ 1) : False := by
+  rcases z with ⟨r, χ, ρ⟩
+  have hr : 1 ≤ r := hz.1
+  have hr0 : r ≠ 0 := by omega
+  haveI : NeZero r := ⟨hr0⟩
+  have hχ : χ ≠ 1 := by
+    intro hχ
+    have hprim := hz.2.2.1
+    rw [DirichletCharacter.isPrimitive_def, hχ, DirichletCharacter.conductor_one] at hprim
+    exact hz1 hprim.symm
+  have heq : Lfun481 χ = DirichletCharacter.LFunction χ := by
+    funext s
+    simp [Lfun481, hr0]
+  have hre : (1 : ℝ) ≤ ρ.re := hz.2.2.2.2.1
+  have hne : DirichletCharacter.LFunction χ ρ ≠ 0 :=
+    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) (by exact_mod_cast hre)
+  rw [← heq] at hne
+  exact hne hz.2.2.2.1
+
 theorem leaf_jutila_nonprincipal_near_one1129 :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧ ∀ α T Q : ℝ, 4 / 5 ≤ α → 1 - ε ≤ α → α ≤ 1 → 1 ≤ T →
       ∀ F : Finset (Σ r : ℕ, DirichletCharacter ℂ r × ℂ),
         (∀ z ∈ F, z ∈ jutilaRect481 α T Q ∧ z.1 ≠ 1) →
         (∑ z ∈ F, (analyticOrderNatAt (Lfun481 z.2.1) z.2.2 : ℝ)) ≤
           C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) := by
-  sorry
+  intro ε hε
+  refine ⟨0, le_rfl, ?_⟩
+  intro α T Q hα45 hαε hα1 hT F hF
+  by_cases hα : α = 1
+  · have hempty : F = ∅ := by
+      apply Finset.not_nonempty_iff_eq_empty.mpr
+      rintro ⟨z, hz⟩
+      exact jutila_rect_alpha_one_nonprincipal_empty1129 (hF z hz).1 (hF z hz).2
+    rw [hempty, Finset.sum_empty]
+    simp [hα]
+  · sorry
 
 /-- Jutila 1977 page 46, Theorem 1, display 1.8, assembled from the three leaves of section 3.
 No `sorry` in this proof. -/
