@@ -132,4 +132,3 @@ theorem gallagher_theorem3_split :
     exact hN₁ N hN₁' r hrle n hn
 
 end LeanLab.Linnik.Decomp466a
-
