@@ -132,7 +132,7 @@ theorem partial_remainder_mean_square :
   intro X hX hX1 q _ hq a ha Y hY hY2
   have hξ : 0 < ξ X q := (hG.2.1 X q).1
   have hpair := hC X ((le_max_left _ _).trans hX) q hq a ha
-  sorry
+  exact hpair Y hY hY2
 
 /-- Pages 358 and 359, Theorem 4 assembled with the actual integrals.
 Exactly the existing Theorem4. CONDITIONAL ON partial_remainder_mean_square alone. -/
