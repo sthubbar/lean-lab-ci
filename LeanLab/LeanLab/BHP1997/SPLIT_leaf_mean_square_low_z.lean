@@ -103,7 +103,159 @@ theorem leaf_mean_square_low_z_principal (h4 : Thm4.Theorem4Paper) (h9 : MeanVal
                   Thm2.delta (1 : DirichletCharacter ℂ q) * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨E, hE⟩ := leaf_mean_square_low_z h4 h9 ω hω hz hε hε8
+  obtain ⟨C0, hC0⟩ := hE (2 * A) (by linarith)
+  set M : ℝ := max C0 0 + 2 with hM
+  have hMpos : 0 < M := by
+    rw [hM]
+    have := le_max_right C0 0
+    linarith
+  have hMgt1 : 1 < M := by
+    rw [hM]
+    have := le_max_right C0 0
+    linarith
+  have hCm : C0 ≤ M - 2 := by
+    rw [hM]
+    have := le_max_left C0 0
+    linarith
+  set B : ℝ := M ^ (1 / (2 * A)) with hB
+  have hBpos : 0 < B := Real.rpow_pos_of_pos hMpos _
+  have hBgt1 : 1 < B := Real.one_lt_rpow hMgt1 (by positivity)
+  set X : ℝ := max (max C0 0) (Real.exp B) with hX
+  refine ⟨X, fun x hx q hq hqQ hqLog z hzlo hzhi => ?_⟩
+  have hxC0 : C0 ≤ x := by
+    have h1 : C0 ≤ max C0 0 := le_max_left C0 0
+    have h2 : max C0 0 ≤ X := le_max_left _ _
+    linarith
+  have hXexp : Real.exp B ≤ x := by
+    have h1 : Real.exp B ≤ X := le_max_right _ _
+    linarith
+  have hBL : B ≤ Real.log x := by
+    have h1 := Real.log_le_log (Real.exp_pos B) hXexp
+    simpa using h1
+  have hx1 : 1 < x := by
+    have h1 : 1 < Real.exp B := Real.one_lt_exp_iff.mpr hBpos
+    linarith
+  have hLpos : 0 < Real.log x := lt_of_lt_of_le hBpos hBL
+  have hLge1 : 1 ≤ Real.log x := le_of_lt (lt_of_lt_of_le hBgt1 hBL)
+  obtain ⟨hcard, hms⟩ := hC0 x hxC0 q hq hqQ
+  let L : ℝ := Real.log x
+  have hLpos' : 0 < L := hLpos
+  have hqhalf_pos : 0 < (q : ℝ) ^ (1 / 2 : ℝ) :=
+    Real.rpow_pos_of_pos (by exact_mod_cast (by linarith : 0 < q)) _
+  have hpow4_pos : 0 < L ^ (-2 * (2 * A)) := Real.rpow_pos_of_pos hLpos' _
+  have hprod_pos : 0 < (q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * (2 * A)) :=
+    mul_pos hqhalf_pos hpow4_pos
+  have hC0nonneg : 0 ≤ C0 := by
+    have hcard0 : 0 ≤ ((E (2 * A) x q).card : ℝ) := Nat.cast_nonneg _
+    have hprod : 0 ≤ ((q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * (2 * A))) * C0 := by
+      have hc := hcard
+      simp only [L] at *
+      linarith [show C0 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * (2 * A)) =
+        ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * (2 * A))) * C0 by ring]
+    exact nonneg_of_mul_nonneg_right hprod hprod_pos
+  have hqhalf_le : (q : ℝ) ^ (1 / 2 : ℝ) ≤ L ^ (2 * A) := by
+    have hstep : (q : ℝ) ^ (1 / 2 : ℝ) ≤
+        (Real.log x ^ (4 * A)) ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow (Nat.cast_nonneg q) (by simpa [L] using hqLog) (by norm_num)
+    have hpow : (Real.log x ^ (4 * A)) ^ (1 / 2 : ℝ) = L ^ (2 * A) := by
+      change (L ^ (4 * A)) ^ (1 / 2 : ℝ) = L ^ (2 * A)
+      rw [← Real.rpow_mul hLpos'.le]
+      congr 1
+      ring
+    calc (q : ℝ) ^ (1 / 2 : ℝ) ≤ (Real.log x ^ (4 * A)) ^ (1 / 2 : ℝ) := hstep
+      _ = L ^ (2 * A) := hpow
+  have hadd_exp : L ^ (2 * A) * L ^ (-2 * (2 * A)) = L ^ (-2 * A) := by
+    rw [← Real.rpow_add hLpos']
+    congr 1
+    ring
+  have hcard_le : ((E (2 * A) x q).card : ℝ) ≤ C0 * L ^ (-2 * A) := by
+    have hnonnegpow : 0 ≤ L ^ (-2 * (2 * A)) := Real.rpow_nonneg hLpos'.le _
+    calc
+      ((E (2 * A) x q).card : ℝ)
+          ≤ C0 * (q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * (2 * A)) := by
+            simpa [L] using hcard
+      _ = C0 * ((q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * (2 * A))) := by ring
+      _ ≤ C0 * (L ^ (2 * A) * L ^ (-2 * (2 * A))) := by
+            exact mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right hqhalf_le hnonnegpow) hC0nonneg
+      _ = C0 * L ^ (-2 * A) := by rw [hadd_exp]
+  have hpowL : L ^ (-2 * A) ≤ 1 / M := by
+    have h1 : L ^ (-2 * A) ≤ B ^ (-2 * A) :=
+      Real.rpow_le_rpow_of_nonpos hBpos hBL (by linarith)
+    have h2 : B ^ (-2 * A) = M ^ (-1 : ℝ) := by
+      rw [hB, ← Real.rpow_mul hMpos.le]
+      congr 1
+      have h2A : (2 * A) ≠ 0 := by positivity
+      calc (1 / (2 * A)) * (-2 * A)
+          = (2 * A)⁻¹ * (-(2 * A)) := by rw [one_div]; ring
+        _ = -((2 * A)⁻¹ * (2 * A)) := by ring
+        _ = -1 := by rw [inv_mul_cancel₀ h2A]
+    have h2' : B ^ (-2 * A) = 1 / M := by
+      rw [h2, Real.rpow_neg hMpos.le]
+      simp [one_div]
+    exact h1.trans_eq h2'
+  have hsmall : C0 * L ^ (-2 * A) < 1 := by
+    have h1 : C0 * L ^ (-2 * A) ≤ C0 * (1 / M) :=
+      mul_le_mul_of_nonneg_left hpowL hC0nonneg
+    have h2 : C0 * (1 / M) ≤ (M - 2) * (1 / M) :=
+      mul_le_mul_of_nonneg_right hCm (by positivity)
+    have h3 : (M - 2) * (1 / M) < 1 := by
+      have heq : (M - 2) * (1 / M) = (M - 2) / M := by ring
+      rw [heq, div_lt_one hMpos]
+      linarith
+    linarith
+  have hcardltR : ((E (2 * A) x q).card : ℝ) < 1 := hcard_le.trans_lt hsmall
+  have hcardltNat : (E (2 * A) x q).card < 1 := by exact_mod_cast hcardltR
+  have hEempty : E (2 * A) x q = ∅ :=
+    Finset.card_eq_zero.mp (Nat.lt_one_iff.mp hcardltNat)
+  let Y : ℝ := x ^ (11 / 20 + ε)
+  have hYpos : 0 < Y := Real.rpow_pos_of_pos (by linarith) _
+  have hab : Y / 2 ≤ 3 * Y := by linarith
+  let f : DirichletCharacter ℂ q → ℝ := fun χ =>
+    ∫ y in (Y / 2)..(3 * Y),
+      ‖∑ m ∈ (rightInterval ε x).filter
+          (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+        ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+          Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2
+  have hf_nonneg : ∀ χ, 0 ≤ f χ := fun χ =>
+    intervalIntegral.integral_nonneg hab (fun _ _ => by positivity)
+  have hsumall : ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)), f χ ≤
+      C0 * ((q : ℝ) * sieveQ ε x) ^ 2 * Y * L ^ (-(2 * A)) := by
+    have hms' := hms z hzlo hzhi
+    simpa [f, Y, L, hEempty] using hms'
+  have hsingle : f 1 ≤ ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)), f χ :=
+    Finset.single_le_sum (fun χ _ => hf_nonneg χ) (Finset.mem_univ 1)
+  let P : ℝ := ((q : ℝ) * sieveQ ε x) ^ 2 * Y
+  have hP0 : 0 ≤ P := mul_nonneg (sq_nonneg _) hYpos.le
+  have hLneg_le : L ^ (-(2 * A)) ≤ L ^ (-A) := by
+    exact Real.rpow_le_rpow_of_exponent_le hLge1 (by nlinarith)
+  have hC0leC : C0 ≤ X := by
+    have h1 : C0 ≤ max C0 0 := le_max_left C0 0
+    have h2 : max C0 0 ≤ X := le_max_left _ _
+    linarith
+  have hCnonneg : 0 ≤ X := by
+    have h1 : 0 ≤ max C0 0 := le_max_right C0 0
+    have h2 : max C0 0 ≤ X := le_max_left _ _
+    linarith
+  change f 1 ≤ X * ((q : ℝ) * sieveQ ε x) ^ 2 *
+      x ^ (11 / 20 + ε) * Real.log x ^ (-A)
+  calc
+    f 1 ≤ ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)), f χ := hsingle
+    _ ≤ C0 * P * L ^ (-(2 * A)) := by
+          simpa [P, mul_assoc] using hsumall
+    _ = C0 * (P * L ^ (-(2 * A))) := by ring
+    _ ≤ X * (P * L ^ (-(2 * A))) :=
+          mul_le_mul_of_nonneg_right hC0leC
+            (mul_nonneg hP0 (Real.rpow_nonneg hLpos.le _))
+    _ ≤ X * (P * L ^ (-A)) := by
+          apply mul_le_mul_of_nonneg_left _ hCnonneg
+          exact mul_le_mul_of_nonneg_left hLneg_le hP0
+    _ = X * ((q : ℝ) * sieveQ ε x) ^ 2 *
+          x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+          simp [P, Y]
+          ring
 
 /-- LEAF: the non-principal characters of display 1.9 on the shortest windows, outside an exceptional
 family with the count of page 3. P0069 page 52, display 5.18, Lemma 29 applied to the short
