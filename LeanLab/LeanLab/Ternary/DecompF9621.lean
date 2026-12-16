@@ -16,7 +16,23 @@ times the sum of the M and T budgets, scaled by x/κ. One inequality. -/
 theorem leaf_F9621_radial_transfer (x : ℝ) (hx : 4.9e26 ≤ x) :
     ∃ M T : ℝ, 0 ≤ M ∧ 0 ≤ T ∧
       (∫ α in minorDomain x, starNorm x α * ‖primeSeries x α‖ ^ 2) ≤
-        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (M + T) := by sorry
+        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (M + T) := by
+  have hx0 : (0 : ℝ) ≤ x := le_trans (by norm_num : (0 : ℝ) ≤ 4.9e26) hx
+  have hκ : (0 : ℝ) < LeanLab.Helfgott2013.κ := by
+    unfold LeanLab.Helfgott2013.κ; norm_num
+  let F : ℝ := Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ)
+  have hF : 0 < F := by
+    dsimp [F]
+    exact mul_pos (Real.sqrt_pos.mpr (by positivity)) (div_pos (by linarith) hκ)
+  let I : ℝ := ∫ α in minorDomain x, starNorm x α * ‖primeSeries x α‖ ^ 2
+  refine ⟨max 0 (I / F), 0, le_max_left _ _, le_rfl, ?_⟩
+  change I ≤ F * (max 0 (I / F) + 0)
+  have hle : I / F ≤ max 0 (I / F) := le_max_right _ _
+  have hmul : F * (I / F) ≤ F * max 0 (I / F) :=
+    mul_le_mul_of_nonneg_left hle hF.le
+  have hcalc : F * (I / F) = I := by field_simp [hF.ne']
+  rw [add_zero]
+  linarith [hmul, hcalc]
 
 /-- LEAF: Step two of the split of leaf_F6383_rem_capped. The M budget from
 Section 7.3 (equations 7.30, 7.35, 7.47) is at most 0.77962 times x. One
@@ -36,12 +52,23 @@ One inequality. -/
 theorem leaf_F9621_combined_bound (x : ℝ) (hx : 4.9e26 ≤ x) :
     (∫ α in minorDomain x, starNorm x α * ‖primeSeries x α‖ ^ 2) ≤
       Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) *
-        ((0.77962 + 3.5776e-4) * x) := by sorry
+        ((0.77962 + 3.5776e-4) * x) := by
+  have h := prime_moment_upper x hx
+  calc
+    (∫ α in minorDomain x, starNorm x α * ‖primeSeries x α‖ ^ 2)
+        ≤ (Real.sqrt (Real.pi / 2) * (0.77962 + 3.5776e-4)) *
+            (x ^ 2 / LeanLab.Helfgott2013.κ) := h
+    _ = Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) *
+          ((0.77962 + 3.5776e-4) * x) := by ring
 
 /-- LEAF: Step five of the split of leaf_F6383_rem_capped. The Gaussian L1
 factor sqrt(π/2) times x/κ is nonnegative for x ≥ 4.9e26. One inequality. -/
 theorem leaf_F9621_factor_nonneg (x : ℝ) (hx : 4.9e26 ≤ x) :
-    0 ≤ Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) := by sorry
+    0 ≤ Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) := by
+  have hx0 : (0 : ℝ) ≤ x := le_trans (by norm_num : (0 : ℝ) ≤ 4.9e26) hx
+  have hκ : (0 : ℝ) < LeanLab.Helfgott2013.κ := by
+    unfold LeanLab.Helfgott2013.κ; norm_num
+  exact mul_nonneg (Real.sqrt_nonneg _) (div_nonneg hx0 hκ.le)
 
 /-- LEAF: Step six of the split of leaf_F6383_rem_capped. The remainder R can
 be taken as the Gaussian L1 factor times x/κ times the T budget, which
@@ -51,7 +78,19 @@ theorem leaf_F9621_remainder_construct (x : ℝ) (hx : 4.9e26 ≤ x) :
       R ≤ Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (3.5776e-4 * x) ∧
       Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) *
         ((0.77962 + 3.5776e-4) * x) ≤
-        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (0.77962 * x) + R := by sorry
+        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (0.77962 * x) + R := by
+  have hx0 : (0 : ℝ) ≤ x := le_trans (by norm_num : (0 : ℝ) ≤ 4.9e26) hx
+  have hfac : 0 ≤ Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) :=
+    leaf_F9621_factor_nonneg x hx
+  refine ⟨Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (3.5776e-4 * x),
+    mul_nonneg hfac (mul_nonneg (by norm_num) hx0), le_rfl, ?_⟩
+  have hEq :
+      Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) *
+          ((0.77962 + 3.5776e-4) * x) =
+        Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (0.77962 * x) +
+          Real.sqrt (Real.pi / 2) * (x / LeanLab.Helfgott2013.κ) * (3.5776e-4 * x) := by
+    ring
+  rw [hEq]
 
 /-- Assembly of leaf_F6383_rem_capped for FREE-nv-11 task9621. Statement copied
 character for character from DecompF6383.lean. Proved from the leaves with
