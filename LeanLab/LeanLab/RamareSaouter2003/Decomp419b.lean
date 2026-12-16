@@ -142,7 +142,23 @@ theorem backlund_zero_mass_count (A T : ℝ) (hA : 1400 ≤ A)
       |L1Zeta.NZr T - (T / (2 * π) * Real.log (T / (2 * π)) - T / (2 * π) + 7 / 8)| ≤
         zeroMass T N / (2 * Real.log (4 * 1.32 / 3) * N) +
           1 / 2 + 4 / (π * T) + |gammaRemainder T| / π + k / N := by
-  sorry
+  obtain ⟨k, hk, hcount⟩ := Decomp359g.powered_jensen_count A T hA hFA hT
+  refine ⟨k, hk, fun N hN hG => ?_⟩
+  have hmass := zeroMass_eq_average T (hA.trans hT) N hG
+  rw [average_eq_semicircle T (hA.trans hT) N] at hmass
+  have h := hcount N hN hG
+  rw [hmass] at h
+  unfold jensenFunctional
+  have heq : ((∫ φ in (0 : ℝ)..π,
+      Real.log ‖poweredZeta T N ((1.32 : ℂ) * Complex.exp (φ * I))‖) / π -
+        Real.log ‖poweredZeta T N 0‖) / (2 * Real.log (4 * 1.32 / 3) * N) +
+      1 / 2 + 4 / (π * T) + |gammaRemainder T| / π =
+      (∫ φ in (0 : ℝ)..π,
+        Real.log ‖poweredZeta T N ((1.32 : ℂ) * Complex.exp (φ * I))‖) /
+          (2 * π * Real.log (4 * 1.32 / 3) * N) +
+        1 / 2 + 4 / (π * T) - Real.log ‖poweredZeta T N 0‖ /
+          (2 * Real.log (4 * 1.32 / 3) * N) + |gammaRemainder T| / π := by ring
+  rwa [heq] at h
 
 /-- Rosser pp. 223 and 224, exactly the original powered_jensen_count target.
 CONDITIONAL ON backlund_zero_mass_count. Jensen and conjugation are proved. -/
