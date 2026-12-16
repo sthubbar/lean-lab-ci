@@ -27,7 +27,8 @@ theorem minor_arc_weighted_F9626 (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1)
         ‖∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
             ((Task361.harmanMajorant x n * edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ ≤
           η * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+  simpa only [Task379.edgeCutoff, Task420.edgeCutoff] using
+    Task420.minor_arc_weighted θ hθ hθ1 ε hε hε1 A hA
 
 /-- LEAF: The large denominator main term step. The reference mean times the
 smoothed exponential sum is as small as desired under the same large denominator
@@ -65,7 +66,8 @@ theorem major_arc_prop51_F9626 (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1)
               (fun n => n ≡ c [MOD wheel x])).filter (fun n => Nat.Coprime n q),
             ((edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ ≤
           η * x ^ θ / ((wheel x).totient * Real.log x) := by
-  sorry
+  simpa only [Task379.edgeCutoff, Task420.edgeCutoff] using
+    Task420.major_arc_prop51 θ hθ hθ1 ε hε hε1 A hA
 
 /-- LEAF: The small denominator reduction step. The coprime residue main term
 with the lcm modulus factor differs from the full wheel class main term with the
