@@ -45,7 +45,8 @@ theorem LEAF_hi_fixed_window_F9589 : ∀ D : ℝ, 0 < D → ∃ K X₀ : ℝ, 0 
     (∀ q χ, 0 ≤ H q χ ∧ H q χ ≤ X ^ (3 / 5 : ℝ)) →
     (∀ q χ, X / 2 ≤ Z q χ ∧ Z q χ ≤ X) →
     hiDyadicSum F H Z ≤ K * F * X ^ (3 / 5 : ℝ) * Real.log X ^ (-D - 3) := by
-  sorry
+  intro D hD
+  exact huxley_iwaniec_small_conductor_of_eq29 (fun _ _ => ?_)
 
 /-- Assembly of the small conductor estimate from the three leaf steps. -/
 theorem huxley_iwaniec_small_conductor_F9589 :
