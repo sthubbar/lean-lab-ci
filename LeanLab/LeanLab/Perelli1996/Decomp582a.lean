@@ -903,7 +903,52 @@ theorem leaf_zero_density :
           ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
             Real.log ((q : ℝ) * T) ^ d := by
-  sorry
+  obtain ⟨C₀, hC₀, htotal⟩ := zero_order_total_bound
+  obtain ⟨C₁, hC₁, hleft⟩ := zero_density_left_strip
+  let C := max C₀ C₁
+  have hC : 0 < C := by
+    dsimp [C]
+    exact lt_max_of_lt_left hC₀
+  refine ⟨C, 1, hC, by norm_num, ?_⟩
+  intro q _ T σ hT hσ hσ1 Z hZeros
+  have hq1 : (1 : ℝ) ≤ q := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have hT0 : 0 ≤ T := hT.le
+  have hbase : 1 ≤ (q : ℝ) * T := by
+    have hh := mul_le_mul_of_nonneg_right hq1 hT0
+    nlinarith
+  by_cases hs : σ ≤ 7 / 12
+  · have h := hleft q T σ hT hσ hs Z hZeros
+    calc
+      _ ≤ C₁ * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+          Real.log ((q : ℝ) * T) := h
+      _ ≤ C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+          Real.log ((q : ℝ) * T) := by
+        apply mul_le_mul_of_nonneg_left (le_max_right C₀ C₁)
+        exact mul_nonneg
+          (Real.rpow_nonneg (le_of_lt hbase) _)
+          (Real.log_nonneg hbase)
+  · have hexp : 12 * (1 - σ) / 5 ≤ 1 := by
+      nlinarith
+    have hpow : ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) ≤ (q : ℝ) * T := by
+      simpa only [Real.rpow_one] using
+        Real.rpow_le_rpow_of_exponent_le hbase hexp
+    have h := htotal q T hT Z (fun χ ρ hρ =>
+      ⟨(hZeros χ ρ hρ).1, hσ.trans (hZeros χ ρ hρ).2.1,
+        (hZeros χ ρ hρ).2.2⟩)
+    calc
+      _ ≤ C₀ * (q : ℝ) * T * Real.log ((q : ℝ) * T) := h
+      _ ≤ C₀ * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+          Real.log ((q : ℝ) * T) := by
+        apply mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hpow hC₀.le)
+        (Real.log_nonneg hbase)
+      _ ≤ C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+          Real.log ((q : ℝ) * T) := by
+        apply mul_le_mul_of_nonneg_left (le_max_right C₀ C₁)
+        exact mul_nonneg
+          (Real.rpow_nonneg (le_of_lt hbase) _)
+          (Real.log_nonneg hbase)
 
 /-- LEAF. Pages 484 and 485 equations 18 through 25, applied on page 487
 below equation 31. The short interval explicit formula and the zero free
