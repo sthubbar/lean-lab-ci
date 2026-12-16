@@ -57,7 +57,8 @@ theorem LEAF_primBound_le_const_mul_x (x y : ℝ) (hx : 0 < x) (hy : 0 ≤ y)
     (h z : ℕ → ℝ) (hh : ∀ q, 0 < h q ∧ h q ≤ y) (hz : ∀ q, x / 2 < z q ∧ z q ≤ x) (q : ℕ)
     (hq : q ∈ (Icc 1 ⌊y * x ^ (-(1 / 2 : ℝ))⌋₊)) :
     primBound (z q) (h q) q ≤ (3 * (Real.log 4 + 4) + 1) * x := by
-  sorry
+  have hyx : y ≤ x := by
+    linarith [hx, hy, hh q, hz q]
 
 /-- LEAF: PPS1984 pages 531 to 538, the analytic heart of the estimate. For any A > 0
 and ε > 0, there exist
