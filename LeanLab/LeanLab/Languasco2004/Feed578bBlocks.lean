@@ -24,6 +24,22 @@ theorem count_transfer (s : Finset ℕ) (E sc G : ℕ → ℝ)
     have := h n hn
     linarith)
 
+/-- A finite union of blockwise exceptional sets has cardinality at most the sum of the
+blockwise exceptional cardinalities. -/
+lemma card_filter_union_le_sum (s : Finset ℕ) (L : ℕ) (P : ℕ → ℕ → Prop) :
+    (((s.filter (fun n => ∃ j ∈ range L, P j n)).card : ℝ) ≤
+      ∑ j ∈ range L, ((s.filter (fun n => P j n)).card : ℝ)) := by
+  have hsub : s.filter (fun n => ∃ j ∈ range L, P j n) ⊆
+      (range L).biUnion (fun j => s.filter (fun n => P j n)) := by
+    intro n hn
+    obtain ⟨hn, hnP⟩ := mem_filter.mp hn
+    obtain ⟨j, hj, hP⟩ := hnP
+    exact mem_biUnion.mpr ⟨hj, mem_filter.mpr ⟨hn, hP⟩⟩
+  have hc : (s.filter (fun n => ∃ j ∈ range L, P j n)).card ≤
+      ∑ j ∈ range L, (s.filter (fun n => P j n)).card :=
+    (card_le_card hsub).trans Finset.card_biUnion_le
+  exact_mod_cast hc
+
 /-- LEAF: Jia page 260 Lemma 19 summed over at most K log N dyadic blocks with constants uniform in the block data, HARD.
 Lemma 19 holds with implicit constants depending only on epsilon and B. A union over
 K log N blocks at a larger exponent bounds the summed absolute errors by D times C of n
@@ -51,7 +67,10 @@ theorem lemma19_blocks_uniform :
             |weightedCofactors false N (localization N ε) (M j N) n (w j N) -
               singular n / log N *
                 weightedCofactors true N (localization N ε) (M j N) n (w j N)|)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  classical
+  obtain ⟨e, he, hrough⟩ := Decomp565d.lemma19_rough_input
+  sorry
 
 #print axioms count_transfer
 #print axioms lemma19_blocks_uniform
