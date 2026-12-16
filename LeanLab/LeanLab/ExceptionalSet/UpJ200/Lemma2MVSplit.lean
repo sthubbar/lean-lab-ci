@@ -3779,6 +3779,315 @@ theorem mv_gallagher_lemma42_step : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ 
       _ = X := Real.rpow_one X
   exact wnorm_generic685 _ _ _ χ hX hP hPX hr hM
 
+/-! Private transplants of the proved absent-character estimates used below. -/
+section Gallagher43Helpers
+
+open LeanLab.PNTPort.DirichletZF
+open LeanLab.Linnik.ExplicitFormula
+open LeanLab.ExceptionalSet.UpJ200.AbsentSelected732
+  (leaf_absent_log_weight leaf_absent_window_partition)
+
+private theorem leaf_absent_zero_strip (a : ℝ) (ha : 0 < a) :
+    ∃ b : ℝ, 0 < b ∧ ∀ {P T : ℝ}, 2 ≤ P → P ≤ T → NoExceptionalReal a P →
+      ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ P → ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
+        ∀ ρ : ℂ, χ.LFunction ρ = 0 → |ρ.im| ≤ T → ρ.re < 1 - b / Real.log T := by
+  obtain ⟨z, hz, hzeta⟩ := page_zeta_box
+  obtain ⟨K, hK, hlog⟩ := page_log_Bt_le
+  obtain ⟨c, c', hc, hc', hzf⟩ := zero_free_region_real
+  let b := min a (min z (c / (2 * K)))
+  have hb : 0 < b := lt_min ha (lt_min hz (by positivity))
+  refine ⟨b, hb, ?_⟩
+  intro P T hP hPT hnone q hq hqP χ hχ ρ hρ hheight
+  have hT : 2 ≤ T := hP.trans hPT
+  have hlogP : 0 < Real.log P := Real.log_pos (by linarith)
+  have hlogT : 0 < Real.log T := Real.log_pos (by linarith)
+  by_contra! hnear
+  by_cases hχone : χ = 1
+  · have hq1 : q = 1 := by
+      have hp := hχ
+      rw [DirichletCharacter.isPrimitive_def, hχone, DirichletCharacter.conductor_one] at hp
+      exact hp.symm
+    subst q
+    have hbz : b ≤ z := (min_le_right _ _).trans (min_le_left _ _)
+    have hwidth := div_le_div_of_nonneg_right hbz hlogT.le
+    rw [DirichletCharacter.LFunction_modOne_eq] at hρ
+    exact hzeta hT ρ (by linarith) hheight hρ
+  · rcases (hzf q χ hχone).1 ρ hρ with hregion | ⟨_, _, _, him⟩
+    · have hBt : 0 < Real.log (Bt q ρ.im) := by
+        linarith [one_le_log_Bt (N := q) ρ.im]
+      have hcomp := hlog hT (hqP.trans hPT) hheight
+      have hccomp := div_le_div_of_nonneg_left hc.le hBt hcomp
+      have h2 : c / (K * Real.log T) = 2 * (c / (2 * K) / Real.log T) := by
+        field_simp
+      rw [h2] at hccomp
+      have hbc : b ≤ c / (2 * K) := (min_le_right _ _).trans (min_le_right _ _)
+      have hwidth := div_le_div_of_nonneg_right hbc hlogT.le
+      have hpos : 0 < c / (2 * K) / Real.log T := by positivity
+      linarith
+    · have hwidth : b / Real.log T ≤ a / Real.log P := by
+        refine (div_le_div_of_nonneg_right (min_le_left _ _) hlogT.le).trans ?_
+        exact div_le_div_of_nonneg_left ha.le hlogP (Real.log_le_log (by linarith) hPT)
+      have hr : ρ.re < 1 := by
+        by_contra! hge
+        exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχone) hge hρ
+      have hreal : (ρ.re : ℂ) = ρ := by
+        apply Complex.ext <;> simp [him]
+      exact hnone q hq χ (Nat.one_le_iff_ne_zero.mpr hq.ne) hqP hχ ρ.re
+        (by linarith) hr (hreal ▸ hρ)
+
+private theorem leaf_absent_zero_mass (a : ℝ) (ha : 0 < a) :
+    ∃ c C θ₀ : ℝ, 0 < c ∧ 0 < C ∧ 0 < θ₀ ∧
+      ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+        ∀ P : ℝ, 2 ≤ P → P ≤ (N : ℝ) ^ θ → NoExceptionalReal a P →
+        let Q := (N : ℝ) ^ θ
+        ∑ k ∈ range ⌊P⌋₊,
+          ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive),
+            (asmZ k χ 0 0 N Q + Q⁻¹ ^ 3) ≤ C * Real.exp (-c / θ) := by
+  classical
+  obtain ⟨b, hb, hstrip⟩ := leaf_absent_zero_strip a ha
+  obtain ⟨c, C, θ₁, hc, hC, hθ₁, hmass⟩ := zero_sum_density_layer b hb
+  refine ⟨c, C + 2, min θ₁ (1 / 11), hc, by positivity, lt_min hθ₁ (by norm_num), ?_⟩
+  intro θ hθ hθ₀
+  obtain ⟨N₁, hN₁⟩ := hmass θ hθ (hθ₀.le.trans (min_le_left _ _))
+  refine ⟨max N₁ (max 2 ⌈Real.exp (c / θ ^ 2)⌉₊), ?_⟩
+  intro N hN P hP hPQ hnone Q
+  have hN₁' : N₁ ≤ N := (le_max_left _ _).trans hN
+  have hN2n : 2 ≤ N := ((le_max_left _ _).trans (le_max_right _ _)).trans hN
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN2n
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hQ : 2 ≤ Q := hP.trans hPQ
+  have hQ0 : 0 < Q := by linarith
+  have hQ1 : 1 ≤ Q := by linarith
+  have hθ11 : θ ≤ 1 / 11 := hθ₀.le.trans (min_le_right _ _)
+  let Y := (N : ℝ) / Q ^ 8
+  have hY0 : 0 < Y := by dsimp [Y]; positivity
+  have hQ11 : Q ^ 11 ≤ (N : ℝ) := by
+    dsimp [Q]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hN0.le]
+    calc (N : ℝ) ^ (θ * (11 : ℕ)) ≤ (N : ℝ) ^ (1 : ℝ) := by
+          apply Real.rpow_le_rpow_of_exponent_le (by linarith)
+          norm_num
+          linarith
+      _ = (N : ℝ) := Real.rpow_one _
+  have hY : Q ^ 3 ≤ Y := by
+    apply (le_div_iff₀ (by positivity : 0 < Q ^ 8)).2
+    simpa only [← pow_add] using hQ11
+  have hYi : Y⁻¹ ≤ Q⁻¹ ^ 3 := by
+    rw [inv_pow]; exact inv_anti₀ (by positivity) hY
+  have hlog : c / θ ^ 2 ≤ Real.log N := by
+    apply (Real.le_log_iff_exp_le hN0).2
+    have hn : ⌈Real.exp (c / θ ^ 2)⌉₊ ≤ N :=
+      ((le_max_right _ _).trans (le_max_right _ _)).trans hN
+    exact (Nat.le_ceil _).trans (by exact_mod_cast hn)
+  have hQi : Q⁻¹ ≤ Real.exp (-c / θ) := by
+    dsimp [Q]
+    rw [Real.rpow_def_of_pos hN0, ← Real.exp_neg]
+    apply Real.exp_le_exp.mpr
+    have h := mul_le_mul_of_nonneg_right hlog hθ.le
+    have e : c / θ ^ 2 * θ = c / θ := by field_simp
+    rw [e] at h
+    rw [neg_div]
+    linarith
+  let S : (k : ℕ) → DirichletCharacter ℂ (k + 1) → Finset ℂ := fun k χ =>
+    if k < ⌊P⌋₊ ∧ χ.IsPrimitive then (zerosTo χ (Q ^ 10)).filter (fun ρ => 0 < ρ.re) else ∅
+  have hS : ∀ k χ ρ, ρ ∈ S k χ → χ.LFunction ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ Q ^ 10 ∧ (|ρ.im| ≤ Q ^ 5 → ρ.re < 1 - b / Real.log (Q ^ 5)) := by
+    intro k χ ρ hρ
+    simp only [S] at hρ
+    split_ifs at hρ with hcnd
+    · obtain ⟨hρz, hρpos⟩ := mem_filter.mp hρ
+      obtain ⟨⟨hzero, _, hne⟩, hheight⟩ := asm_mem_zerosTo hρz
+      have hq : ((k + 1 : ℕ) : ℝ) ≤ P :=
+        (Nat.cast_le.mpr (Nat.succ_le_of_lt hcnd.1)).trans (Nat.floor_le (by linarith))
+      have hT : P ≤ Q ^ 5 := hPQ.trans (le_self_pow₀ hQ1 (by norm_num))
+      refine ⟨hzero, hρpos, ?_, hheight, hstrip hP hT hnone (k + 1) hq χ hcnd.2 ρ hzero⟩
+      by_contra! hge
+      exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inr hne) hge hzero
+    · simp at hρ
+  have hmass' := hN₁ N hN₁' S hS
+  have hfloor : ⌊P⌋₊ ≤ ⌊Q⌋₊ := Nat.floor_le_floor hPQ
+  have hsub : range ⌊P⌋₊ ⊆ range ⌊Q⌋₊ := range_mono hfloor
+  have hnonneg : ∀ k (χ : DirichletCharacter ℂ (k + 1)),
+      0 ≤ ∑ ρ ∈ S k χ, (mult χ ρ : ℝ) * Y ^ (ρ.re - 1) := by
+    intro k χ
+    exact sum_nonneg fun ρ _ => mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg hY0.le _)
+  have hmassP : ∑ k ∈ range ⌊P⌋₊,
+      ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive),
+        ∑ ρ ∈ S k χ, (mult χ ρ : ℝ) * Y ^ (ρ.re - 1) ≤ C * Real.exp (-c / θ) :=
+    (sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => sum_nonneg (fun χ _ => hnonneg k χ)).trans hmass'
+  have hstep : ∀ k ∈ range ⌊P⌋₊, ∀ χ : DirichletCharacter ℂ (k + 1), χ.IsPrimitive →
+      asmZ k χ 0 0 N Q + Q⁻¹ ^ 3 ≤
+        (∑ ρ ∈ S k χ, (mult χ ρ : ℝ) * Y ^ (ρ.re - 1)) + 2 * Q⁻¹ ^ 3 := by
+    intro k hk χ hχ
+    have hS' : S k χ = (zerosTo χ (Q ^ 10)).filter (fun ρ => 0 < ρ.re) := by
+      simp [S, mem_range.mp hk, hχ]
+    rw [hS']
+    have h := asm_zsum_split hχ (Q ^ 10) Y hY0 (fun ρ => (mult χ ρ : ℝ))
+      (fun _ => Nat.cast_nonneg _) (fun _ => le_rfl)
+    simp only [asmZ, Nat.add_one_ne_zero, false_and, ite_false, sub_zero]
+    change (∑ ρ ∈ zerosTo χ (Q ^ 10), (mult χ ρ : ℝ) * Y ^ (ρ.re - 1)) + _ ≤ _
+    linarith
+  have hcount : ∑ k ∈ range ⌊P⌋₊,
+      ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive),
+        (2 * Q⁻¹ ^ 3) ≤ 2 * Real.exp (-c / θ) := by
+    have hfloor' := (Nat.floor_le (by linarith : 0 ≤ P)).trans hPQ
+    calc _ = ∑ k ∈ range ⌊P⌋₊,
+          (((univ : Finset (DirichletCharacter ℂ (k + 1))).filter
+            (fun χ => χ.IsPrimitive)).card : ℝ) * (2 * Q⁻¹ ^ 3) := by
+          apply sum_congr rfl
+          intro k _
+          rw [sum_const, nsmul_eq_mul]
+      _ ≤ ∑ k ∈ range ⌊P⌋₊, Q * (2 * Q⁻¹ ^ 3) := by
+          apply sum_le_sum
+          intro k hk
+          have hcard := (asm_card_prim_le k).trans (Nat.succ_le_of_lt (mem_range.mp hk))
+          exact mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr hcard).trans hfloor') (by positivity)
+      _ = (⌊P⌋₊ : ℝ) * (Q * (2 * Q⁻¹ ^ 3)) := by rw [sum_const, card_range, nsmul_eq_mul]
+      _ ≤ Q * (Q * (2 * Q⁻¹ ^ 3)) := mul_le_mul_of_nonneg_right hfloor' (by positivity)
+      _ = 2 * Q⁻¹ := by field_simp
+      _ ≤ 2 * Real.exp (-c / θ) := by linarith
+  refine (sum_le_sum fun k hk => sum_le_sum fun χ hχ => hstep k hk χ (mem_filter.mp hχ).2).trans ?_
+  simp only [sum_add_distrib]
+  linarith
+
+private theorem leaf_absent_prime_window : ∃ C θ₀ : ℝ, 0 ≤ C ∧ 0 < θ₀ ∧
+    ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → 2 ≤ X ^ θ →
+      let N := ⌈X⌉₊
+      let P := X ^ θ
+      let Q := (N : ℝ) ^ θ
+      ∀ k < ⌊P⌋₊, ∀ χ : DirichletCharacter ℂ (k + 1), χ.IsPrimitive →
+        ∀ x h : ℝ, 0 ≤ x → x ≤ 2 * X → 0 < h → h ≤ X →
+          ‖sharpSum P X χ x h‖ ≤ C * (asmZ k χ 0 0 N Q + Q⁻¹ ^ 3) * (h + X / P) := by
+  classical
+  obtain ⟨C, θ₁, hC, hθ₁, hwindow⟩ := window_corr_bound
+  refine ⟨16 * C, min θ₁ (1 / 2), by positivity, lt_min hθ₁ (by norm_num), ?_⟩
+  intro θ hθ hθ₀
+  have hθhalf : θ ≤ 1 / 2 := hθ₀.le.trans (min_le_right _ _)
+  obtain ⟨N₀, hN₀⟩ := hwindow θ hθ (hθ₀.le.trans (min_le_left _ _))
+  refine ⟨max 16 N₀, ?_⟩
+  intro X hX hP N P Q k hk χ hχ x h hx _ hh _
+  have hX16 : 16 ≤ X := (le_max_left _ _).trans hX
+  have hX0 : 0 < X := by linarith
+  have hXP : 0 < P := by linarith
+  have hXN : X ≤ (N : ℝ) := Nat.le_ceil _
+  have hN : N₀ ≤ N := by exact_mod_cast (le_max_right (16 : ℝ) (N₀ : ℝ)).trans (hX.trans hXN)
+  have hN0' : (0 : ℝ) < N := hX0.trans_le hXN
+  have hN1 : (1 : ℝ) ≤ N := by linarith
+  have hN2X : (N : ℝ) ≤ 2 * X := by linarith [Nat.ceil_lt_add_one hX0.le]
+  have hlogN : 0 < Real.log N := Real.log_pos (by linarith)
+  have hPQ : P ≤ Q := Real.rpow_le_rpow hX0.le hXN hθ.le
+  have hQ : 0 < Q := hXP.trans_le hPQ
+  have hkQ : k < ⌊Q⌋₊ := hk.trans_le (Nat.floor_le_floor hPQ)
+  have hQsqrt : Q ≤ Real.sqrt N := by
+    rw [Real.sqrt_eq_rpow]
+    exact Real.rpow_le_rpow_of_exponent_le hN1 hθhalf
+  have hN16 : (16 : ℝ) ≤ N := hX16.trans hXN
+  have hsqrt : 4 ≤ Real.sqrt N := by
+    have h := Real.sqrt_le_sqrt hN16
+    rwa [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)] at h
+  have hsq := Real.mul_self_sqrt hN0'.le
+  let H : ℕ := ⌊(N : ℝ) / (2 * Q)⌋₊
+  have hNH : (2 : ℝ) ≤ (N : ℝ) / (2 * Q) := by
+    apply (le_div_iff₀ (by positivity : 0 < 2 * Q)).2
+    nlinarith [mul_nonneg (sub_nonneg.mpr hsqrt) (Real.sqrt_nonneg N)]
+  have hH2 : 2 ≤ H := Nat.le_floor hNH
+  have hH0 : 0 < H := by omega
+  have hHr : (N : ℝ) / Q ≤ 4 * (H : ℝ) := by
+    have hfloor := Nat.lt_floor_add_one ((N : ℝ) / (2 * Q))
+    have htwo : (N : ℝ) / Q = 2 * ((N : ℝ) / (2 * Q)) := by ring
+    have hH2r : (2 : ℝ) ≤ H := by exact_mod_cast hH2
+    change (N : ℝ) / (2 * Q) < (H : ℝ) + 1 at hfloor
+    linarith
+  have hHle : (H : ℝ) ≤ X / P := by
+    refine (Nat.floor_le (by positivity)).trans ?_
+    calc (N : ℝ) / (2 * Q) ≤ (2 * X) / (2 * Q) :=
+          div_le_div_of_nonneg_right hN2X (by positivity)
+      _ = X / Q := by ring
+      _ ≤ X / P := div_le_div_of_nonneg_left hX0.le hXP hPQ
+  have hXP1 : 1 ≤ X / P := by
+    have : (2 : ℝ) ≤ H := by exact_mod_cast hH2
+    linarith
+  let W := asmZ k χ 0 0 N Q + Q⁻¹ ^ 3
+  have hW : 0 ≤ W := by
+    have hY : (0 : ℝ) < (N : ℝ) / Q ^ 8 := by positivity
+    have := asmZ_nonneg k χ 0 0 (by intro h; omega) hY
+    exact add_nonneg this (by positivity)
+  let f : ℕ → ℂ := fun n => corrCoef χ 0 0 n * (Real.log n : ℂ)
+  have hshort : ∀ l u : ℕ, l ≤ u → u ≤ N → u - l ≤ H →
+      ‖∑ n ∈ Ioc l u, f n‖ ≤ (8 * C * W) * H := by
+    intro l u hlu hu hlen
+    let M := C * ((N : ℝ) / Q) / Real.log N * W
+    have hM : ∀ v ∈ Icc l u, ‖∑ n ∈ Ioc l v, corrCoef χ 0 0 n‖ ≤ M := by
+      intro v hv
+      obtain ⟨hlv, hvu⟩ := mem_Icc.mp hv
+      have hvN : v ≤ 2 * N + 2 := by omega
+      have hlen' : v - l ≤ H := by omega
+      have hvLen : (v : ℝ) - l ≤ (N : ℝ) / (2 * Q) := by
+        have hvNat : ((v - l : ℕ) : ℝ) ≤ H := by exact_mod_cast hlen'
+        rw [Nat.cast_sub hlv] at hvNat
+        exact hvNat.trans (Nat.floor_le (by positivity))
+      simpa only [M, W, asmZ] using
+        hN₀ N hN k hkQ χ hχ 0 0 (fun h => by omega) v l hlv hvN hvLen
+    have hM0 : 0 ≤ M := by
+      dsimp [M]
+      positivity
+    have hlog : Real.log u ≤ Real.log N := by
+      cases u with
+      | zero => simpa using hlogN.le
+      | succ u => exact Real.log_le_log (by positivity) (by exact_mod_cast hu)
+    calc ‖∑ n ∈ Ioc l u, f n‖ ≤ 2 * M * Real.log u := leaf_absent_log_weight _ hlu hM
+      _ ≤ 2 * M * Real.log N := mul_le_mul_of_nonneg_left hlog (by positivity)
+      _ = (2 * C * W) * ((N : ℝ) / Q) := by dsimp [M]; field_simp
+      _ ≤ (2 * C * W) * (4 * (H : ℝ)) := mul_le_mul_of_nonneg_left hHr (by positivity)
+      _ = (8 * C * W) * H := by ring
+  let l := max ⌊P⌋₊ ⌊x - h⌋₊
+  let u := min ⌊X⌋₊ ⌊x⌋₊
+  have hcut : (Ioc ⌊P⌋₊ ⌊X⌋₊).filter (fun n : ℕ => x - h < (n : ℝ) ∧ (n : ℝ) ≤ x) =
+      Ioc l u := by
+    ext n
+    simp only [mem_filter, mem_Ioc, l, u, max_lt_iff, le_min_iff]
+    rw [Nat.le_floor_iff hx]
+    constructor
+    · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
+      exact ⟨⟨h₁, (Nat.floor_lt' (by omega)).2 h₃⟩, h₂, h₄⟩
+    · rintro ⟨⟨h₁, h₃⟩, h₂, h₄⟩
+      exact ⟨⟨h₁, h₂⟩, (Nat.floor_lt' (by omega)).1 h₃, h₄⟩
+  have hχ1 : χ = 1 ↔ k + 1 = 1 := by
+    have hcond : χ.conductor = k + 1 := hχ
+    rw [DirichletCharacter.eq_one_iff_conductor_eq_one, hcond]
+  have hsum : sharpSum P X χ x h = ∑ n ∈ Ioc l u, f n := by
+    unfold sharpSum
+    rw [hcut]
+    apply sum_congr rfl
+    intro n hn
+    have hnP : ⌊P⌋₊ < n := (le_max_left _ _).trans_lt (mem_Ioc.mp hn).1
+    have hP1 : (1 : ℝ) ≤ P := by linarith
+    have hfloor1 : 1 ≤ ⌊P⌋₊ := Nat.le_floor (by simpa only [Nat.cast_one] using hP1)
+    have hn1 : 1 < n := hfloor1.trans_lt hnP
+    have hln : 0 < Real.log n := Real.log_pos (by exact_mod_cast hn1)
+    have hmul : (1 / (Real.log n : ℂ)) * (Real.log n : ℂ) = 1 :=
+      one_div_mul_cancel (Complex.ofReal_ne_zero.mpr hln.ne')
+    simp only [f, corrCoef, hχ1, Nat.add_one_ne_zero, false_and, ite_false, add_zero, hn1,
+      ite_true, sub_mul, ite_mul, zero_mul, hmul]
+    split_ifs <;> ring
+  rw [hsum]
+  by_cases hlu : l ≤ u
+  · have hu : u ≤ N := (min_le_left _ _).trans (Nat.floor_le_ceil X)
+    have hux : (u : ℝ) ≤ x := (Nat.cast_le.mpr (min_le_right _ _)).trans (Nat.floor_le hx)
+    have hxl : x - h < (l : ℝ) + 1 := by
+      have hfloor : (⌊x - h⌋₊ : ℝ) ≤ l := Nat.cast_le.mpr (le_max_right _ _)
+      linarith [Nat.lt_floor_add_one (x - h)]
+    have hlen : (u : ℝ) - l + H ≤ 2 * (h + X / P) := by linarith
+    calc ‖∑ n ∈ Ioc l u, f n‖ ≤ (8 * C * W) * ((u : ℝ) - l + H) :=
+          leaf_absent_window_partition f hH0 (by positivity) hshort hlu hu
+      _ ≤ (8 * C * W) * (2 * (h + X / P)) := mul_le_mul_of_nonneg_left hlen (by positivity)
+      _ = (16 * C) * W * (h + X / P) := by ring
+  · rw [Finset.Ioc_eq_empty_of_le (le_of_not_ge hlu), sum_empty, norm_zero]
+    change 0 ≤ (16 * C) * W * (h + X / P)
+    positivity
+
+end Gallagher43Helpers
+
 /-- LEAF: P0015 Lemma 4.3, pages 357 and 358, Gallagher 1970 Theorem 7 made effective, applied
 with `N = 2X`, class HARD, a citation wall. For each zero free constant `a > 0` there are
 `c₃ > 0`, `B > 0` and a range `P ≤ N^{c₄}`, here `δ < δ₁`, such that when no primitive character
@@ -3797,7 +4106,78 @@ theorem mv_gallagher_lemma43 : ∀ a : ℝ, 0 < a → ∃ c₃ B δ₁ : ℝ, 0 
         ∑ r ∈ Icc 1 ⌊X ^ (6 * δ)⌋₊,
             ∑ᶠ χ : {χ : DirichletCharacter ℂ r // χ.IsPrimitive}, M r χ.1 ≤
           B * Real.exp (-(c₃ * Real.log X / Real.log (X ^ (6 * δ)))) := by
-  sorry
+  classical
+  intro a ha
+  obtain ⟨C, θ₁, hC, hθ₁, hwindow⟩ := leaf_absent_prime_window
+  obtain ⟨c, D, θ₂, hc, hD, hθ₂, hmass⟩ := leaf_absent_zero_mass a ha
+  refine ⟨c, (C + 1) * D, min θ₁ θ₂ / 6, hc, by positivity, by positivity, ?_⟩
+  intro δ hδ hδ₀
+  let θ := 6 * δ
+  have hθ : 0 < θ := by dsimp [θ]; positivity
+  have hθ' : θ < min θ₁ θ₂ := by dsimp [θ]; linarith
+  obtain ⟨X₁, hX₁⟩ := hwindow θ hθ (hθ'.trans_le (min_le_left _ _))
+  obtain ⟨N₂, hN₂⟩ := hmass θ hθ (hθ'.trans_le (min_le_right _ _))
+  refine ⟨max (max X₁ (N₂ : ℝ)) (max 2 (Real.exp (Real.log 2 / θ))), ?_⟩
+  intro X hX hnone
+  have hX₂ : (2 : ℝ) ≤ X := ((le_max_left _ _).trans (le_max_right _ _)).trans hX
+  have hX0 : 0 < X := by linarith
+  let P := X ^ θ
+  let N := ⌈X⌉₊
+  let Q := (N : ℝ) ^ θ
+  have hP : (2 : ℝ) ≤ P := by
+    rw [show (2 : ℝ) = Real.exp (Real.log 2) from (Real.exp_log (by norm_num)).symm,
+      show P = X ^ θ by rfl,
+      Real.rpow_def_of_pos hX0, Real.exp_le_exp]
+    have hXexp : Real.exp (Real.log 2 / θ) ≤ X :=
+      ((le_max_right _ _).trans (le_max_right _ _)).trans hX
+    have hlog := (Real.le_log_iff_exp_le hX0).2 hXexp
+    exact (div_le_iff₀ hθ).1 hlog
+  have hXN : X ≤ N := Nat.le_ceil X
+  have hPQ : P ≤ Q := Real.rpow_le_rpow hX0.le hXN hθ.le
+  have hX₁' : X₁ ≤ X := ((le_max_left _ _).trans (le_max_left _ _)).trans hX
+  have hN₂' : N₂ ≤ N := by
+    exact_mod_cast ((le_max_right X₁ (N₂ : ℝ)).trans (le_max_left _ _)).trans (hX.trans hXN)
+  have hw := hX₁ X hX₁' hP
+  have hm := hN₂ N hN₂' P hP hPQ hnone
+  let M : (r : ℕ) → DirichletCharacter ℂ r → ℝ
+    | 0 => fun _ => 0
+    | k + 1 => fun χ => C * (LeanLab.Linnik.ExplicitFormula.asmZ k χ 0 0 N Q + Q⁻¹ ^ 3)
+  refine ⟨M, ?_, ?_⟩
+  · intro r hr hrP χ hχ x h hx hxX hh hhX
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+    have hkP : k < ⌊P⌋₊ := Nat.lt_of_succ_le (Nat.le_floor hrP)
+    exact hw k hkP χ hχ x h hx hxX hh hhX
+  · have hratio : c * Real.log X / Real.log P = c / θ := by
+      have hlogX : Real.log X ≠ 0 := (Real.log_pos (by linarith)).ne'
+      change c * Real.log X / Real.log (X ^ θ) = c / θ
+      rw [Real.log_rpow hX0]
+      field_simp
+    change (∑ r ∈ Icc 1 ⌊P⌋₊,
+        ∑ᶠ χ : {χ : DirichletCharacter ℂ r // χ.IsPrimitive}, M r χ.1) ≤
+      (C + 1) * D * Real.exp (-(c * Real.log X / Real.log P))
+    rw [hratio, ← neg_div]
+    let f : ℕ → ℝ := fun r => ∑ᶠ χ : {χ : DirichletCharacter ℂ r // χ.IsPrimitive}, M r χ.1
+    have hreindex : (∑ r ∈ Icc 1 ⌊P⌋₊, f r) = ∑ k ∈ range ⌊P⌋₊, f (k + 1) := by
+      have hf : Icc 1 ⌊P⌋₊ = Ico (0 + 1) (⌊P⌋₊ + 1) := by
+        ext n
+        simp only [mem_Icc, mem_Ico, zero_add]
+        omega
+      rw [hf, ← sum_Ico_add', Nat.Ico_zero_eq_range]
+    change (∑ r ∈ Icc 1 ⌊P⌋₊, f r) ≤ _
+    rw [hreindex]
+    have heq : ∑ k ∈ range ⌊P⌋₊, f (k + 1) = C * ∑ k ∈ range ⌊P⌋₊,
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ (k + 1))).filter (fun χ => χ.IsPrimitive),
+          (LeanLab.Linnik.ExplicitFormula.asmZ k χ 0 0 N Q + Q⁻¹ ^ 3) := by
+      rw [mul_sum]
+      refine sum_congr rfl fun k _ => ?_
+      simp only [f, finsum_eq_sum_of_fintype, M, mul_sum]
+      exact (Finset.sum_subtype _ (by simp)
+        (fun χ : DirichletCharacter ℂ (k + 1) => C * (LeanLab.Linnik.ExplicitFormula.asmZ k χ 0 0 N Q + Q⁻¹ ^ 3))).symm
+    rw [heq]
+    calc _ ≤ C * (D * Real.exp (-c / θ)) := mul_le_mul_of_nonneg_left hm hC
+      _ ≤ (C + 1) * D * Real.exp (-c / θ) := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
 
 /-! ### Assembly from the leaves -/
 
