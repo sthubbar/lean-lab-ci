@@ -339,7 +339,7 @@ theorem band_above_one_card_level_eleven (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 11) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  exact card12_eleven χ hχ hq
 
 /-- LEAF: conductor `12`, the count of the band window above height one. HARD.
 For a primitive character of modulus exactly `12` the strip zeros of `L(·, χ)` with imaginary part in `(1, 2πe / 12]` number at most one,
