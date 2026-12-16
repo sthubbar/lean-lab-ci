@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.ElazRelative1129
+import LeanLab.LanguascoPintzZaccagnini2007.PintzSharp758
 
 /-!
 S18 elaz_split, 2026-11-29. First split of `ElazTheorem10Relative1129` along the printed proof.
@@ -943,7 +944,7 @@ theorem pintz_sing_bound1129 (r₁ r₂ : ℕ) (χ₁ : DirichletCharacter ℂ r
     (χ₂ : DirichletCharacter ℂ r₂) (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
     (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive) (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
     ‖pintzSing1129 χ₁ χ₂ n‖ ≤ Sing n := by
-  sorry
+  exact pintz_sing_bound758 r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn
 
 /-- LEAF: Pintz, arXiv 1804.05561 version 1, page 5 display 1.21 with display 1.22, the Corollary
 to Main-Lemma-1 on page 19: |S(chi_1, chi_2, m)| <= S(m) (log_2 U)^2 / sqrt U.
