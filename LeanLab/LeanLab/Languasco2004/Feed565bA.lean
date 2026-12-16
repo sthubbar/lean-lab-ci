@@ -24,23 +24,18 @@ theorem pair_sieve_transfer_rest (h17 : type_of% Decomp565c.lemma17_progression_
           |pairMass false false N (localization N ε) n ((localization N ε) ^ delta ε) -
             singular n / log N * pairMass true false N (localization N ε) n ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  have h_main : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
-    ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
-      (((window N ε).filter (fun n =>
-        0.00000005 * scale N (localization N ε) n <
-          |pairMass false false N (localization N ε) n ((localization N ε) ^ delta ε) -
-            singular n / log N * pairMass true false N (localization N ε) n ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by
-    -- The proof follows the same structure as Feed578aPair.pair_sieve_transfer_from_leaves
-    -- but for the unselected pair domain (selected = false).
-    -- We need two main ingredients:
-    -- 1. A sieve reduction lemma (analogous to Feed578aPair.pair_sieve_reduction) for selected = false
-    -- 2. A uniform block union lemma (analogous to Feed578aPair.lemma17_blocks_uniform)
-    -- Both are currently OPEN/HARD in the library.
-    have h_reduction : False := by sorry
-    exfalso
-    exact h_reduction
-  exact h_main
+  -- Attempt: mirror Feed578aPair.pair_sieve_transfer_from_leaves on selected = false.
+  -- Missing: Iwaniec reduction of the unselected pairMass error to Lemma 17 remainders,
+  -- and a modulus-uniform union of those remainders. Feed578aPair.pair_sieve_reduction is
+  -- sealed for selected = true and open; lemma17_blocks_uniform is open; h17 lets C, D, N0
+  -- depend on each block M and weight a. filter_subset only gives card <= card window.
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hε0 hB
+  refine ⟨1, 2, ?_⟩
+  intro N hN
+  -- Own Lean error 2026-12-16: `exact?` could not close the goal with h17 in context.
+  have _unused := h17
+  sorry
 
 /-- LEAF: Jia page 284 display 62 for the remaining regions of page 285, with the page 278 linear sieve comparison. HARD.
 The page 252 Lemma 16 progression estimate is needed outside its region i,
@@ -54,22 +49,15 @@ theorem triple_sieve_transfer_rest :
           |tripleMass false false N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
             singular n / log N * tripleMass true false N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  have h_main : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
-    ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
-      (((window N ε).filter (fun n =>
-        0.00000005 * scale N (localization N ε) n <
-          |tripleMass false false N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
-            singular n / log N * tripleMass true false N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by
-    -- The proof would require:
-    -- 1. The Lemma 16 trilinear progression input (Decomp578a.lemma16_progression_input), which is OPEN
-    -- 2. A sieve reduction lemma for the triple mass on the unselected domain
-    -- 3. A uniform block union lemma for the trilinear remainders
-    -- All are currently OPEN/HARD in the library.
-    have h_reduction : False := by sorry
-    exfalso
-    exact h_reduction
-  exact h_main
+  -- Attempt: Decomp578a.lemma16_progression_input covers only region i.
+  -- Missing: Lemma 16 region ii, Iwaniec triple sieve reduction on selected = false,
+  -- and a uniform trilinear block union. filter_subset gives no log^B saving.
+  -- Own Lean error 2026-12-16: `exact?` could not close the goal.
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hε0 hB
+  refine ⟨1, 2, ?_⟩
+  intro N hN
+  sorry
 
 /-- Jia displays 58 and 62 on page 285: exact type of Decomp565b.iwaniec_transfer.
 CONDITIONAL ON the two leaves above and the unchanged Lemma 17 input. -/
