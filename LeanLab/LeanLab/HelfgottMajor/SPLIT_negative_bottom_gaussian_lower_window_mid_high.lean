@@ -44,7 +44,13 @@ thirty three ninety sixths is at most three halves of its norm at ordinate minus
 theorem negative_bottom_gaussian_lower_window_mid_high_value (δ : ℝ) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + ((-(133 / 96) : ℝ) : ℂ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  rcases le_total |δ| 1 with hδ | hδ
+  · have h1 := GaussianMellinBound.small_delta δ hδ (t := (-(133 / 96) : ℝ))
+      (by norm_num) (by norm_num)
+    simpa only [gaussianMellin, e] using h1
+  · have h1 := GaussianMellinBound.large_delta δ hδ (t := (-(133 / 96) : ℝ))
+      (by norm_num) (by norm_num)
+    simpa only [gaussianMellin, e] using h1
 
 /-- LEAF: ordinate regularity of the norm of F_delta on the window, P0014 page 43, proof of display
 4.43, the variation of F_delta between nearby ordinates of the critical line. HARD: a bound for the

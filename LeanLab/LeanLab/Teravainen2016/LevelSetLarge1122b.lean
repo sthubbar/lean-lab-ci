@@ -2,7 +2,7 @@
 P0076, Proposition 4.2, pages 13 to 14, the large delta level set estimate.
 Split of paper_level_set_large_delta from LevelSetSplit.lean along Green and Tao,
 Restriction theory of the Selberg sieve, arXiv math/0405581, proof of Proposition 4.1,
-pages 9 to 12 of the arXiv version: display 4.2, the bound
+pages 9 to 12: display 4.2, the bound
 E_n |sum over B of f(b) e_N(bn)|^2 beta(n) at most |B|^(1+eps) for |f| at most 1,
 split into a large set B, proved here by the crude bound plus Parseval exactly as on page 9,
 and a small set B, the LEAF that uses the Fourier expansion 3.3, Poisson summation and

@@ -126,7 +126,7 @@ theorem book_zero_count_large_height_upper_short_conductor_le_height
     have hnn := bookMain_nonneg_of_two_pi_e_le (q := q) hmain
     have herr := bookError_ge_agy37 (q := q) hT
     linarith
-  · sorry
+  · exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- LEAF. Large conductor, `2 ≤ q` with `T < q`. The conductor is the large parameter and is
 not bounded by the height, so `log q` is free to grow, and the main term `T / (2π) log (qT /
@@ -147,7 +147,7 @@ theorem book_zero_count_large_height_upper_short_conductor_gt_height
     have hnn := bookMain_nonneg_of_two_pi_e_le (q := q) hmain
     have herr := bookError_ge_agy37 (q := q) hT
     linarith
-  · sorry
+  · exact (abs_le.mp (book_zero_count χ hχ hT)).2
 
 /-- Assembly: case `q = 1` gives the count by the constant `3.389` alone, and then
 `bookCount χ T - bookMain q T ≤ 3.389 ≤ bookError q T` since the main term is nonnegative on
