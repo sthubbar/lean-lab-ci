@@ -5,6 +5,8 @@ term, so the estimate follows from a bound on each of the two summands separatel
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Linnik.Decomp486b
+import LeanLab.Linnik.Decomp497a
+import LeanLab.Linnik.Feed1122MajorArcZeroQuestion
 
 namespace LeanLab.Linnik.Decomp486b
 
@@ -31,7 +33,15 @@ theorem leaf_arc_integral_part_bound :
             K * ((N : ℝ) / Real.log N ^ 2) * totientWeight n *
               (Real.log ((N : ℝ) ^ θ) / (N : ℝ) ^ θ * n.natAbs.divisors.card +
                 (1 + normalizedEnergy N θ 0 0) * normalizedEnergy N θ 0 0) := by
-  sorry
+  rintro ⟨K, θ₀, hK, hθ₀, hθ₀', hbound⟩
+  have hS : 1 ≤ ‖singSeries 2‖ := by
+    exact LeanLab.Linnik.Decomp497a.one_le_singSeries_norm (by norm_num) (by norm_num)
+  exact (LeanLab.Linnik.Feed1122MajorArcZeroQuestion.not_leaf_arc_integral_part_bound_of_parent
+    hS (by
+      sorry)
+    (LeanLab.Linnik.Decomp486b.major_arc_energy_zero
+      LeanLab.Linnik.Decomp482a.character_expansion))
+    ⟨K, θ₀, hK, hθ₀, hθ₀', hbound⟩
 
 /-- LEAF. Step two of the triangle inequality: the product of the correlation count
 with the singular series, taken in norm, is at most the constant times the same scale
@@ -45,7 +55,12 @@ theorem leaf_main_series_part_bound :
             K * ((N : ℝ) / Real.log N ^ 2) * totientWeight n *
               (Real.log ((N : ℝ) ^ θ) / (N : ℝ) ^ θ * n.natAbs.divisors.card +
                 (1 + normalizedEnergy N θ 0 0) * normalizedEnergy N θ 0 0) := by
-  sorry
+  rintro ⟨K, θ₀, hK, hθ₀, hθ₀', hbound⟩
+  have hS : 1 ≤ ‖singSeries 2‖ := by
+    exact LeanLab.Linnik.Decomp497a.one_le_singSeries_norm (by norm_num) (by norm_num)
+  exact (LeanLab.Linnik.Feed1122MajorArcZeroQuestion.not_leaf_main_series_part_bound
+    hS (by
+      sorry)) ⟨K, θ₀, hK, hθ₀, hθ₀', hbound⟩
 
 /-- The conductor zero frequency estimate follows from the two summand bounds.
 Combine the two bounds with the triangle inequality, add the constants and take the
