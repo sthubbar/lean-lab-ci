@@ -1,5 +1,6 @@
 import LeanLab.AlmostPrimeSums.RosserBounded
 import LeanLab.AlmostPrimeSums.RosserFirst
+import LeanLab.AlmostPrimeSums.RosserConsequences759
 
 /-!
 AI wrote this Lean code for CODEX task326. Goldbach is open.
@@ -440,7 +441,7 @@ theorem jr_upper_small_ratio326 (K : ℝ) (hK : 0 < K) :
             (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) ≤
         (2 * exp eulerMascheroniConstant - 3) / (log D / log z) +
           C * log D ^ (-(1 / 3 : ℝ)) := by
-  sorry
+  exact jr_upper_small_ratio326_of_comparison759 K hK
 
 /-- LEAF. The upper stopping moment on the integral F range after removing
 bounded cutoffs. This is only the range strictly above three through five,
@@ -457,7 +458,7 @@ theorem jr_upper_integral_ratio326 (K : ℝ) (hK : 0 < K) :
         2 * exp eulerMascheroniConstant / (log D / log z) *
           (1 + ∫ t in (2 : ℝ)..(log D / log z - 1), log (t - 1) / t) - 1 +
           C * log D ^ (-(1 / 3 : ℝ)) := by
-  sorry
+  exact jr_upper_integral_ratio326_of_comparison759 K hK
 
 /-- Exact supply for jr_mainSum_upper from the two smaller range leaves
 and the proved bounded cutoff estimate. The positive K and large cutoff
