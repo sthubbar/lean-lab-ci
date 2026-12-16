@@ -57,6 +57,44 @@ theorem upper_self_scaled_deleted_squarefree_prime_cofactor_bound
                     if (1 - a - b - c) / c < 1 then 0 else 1 / (a * b * c * (1 - a - b - c))
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  -- Route: unweighted prefix ≈ d1 * ∫_Y^t du/log u by four-prime PNT and change of variables,
+  -- Abel for the weight log m, divide by log Y, absorb the constant density over log Y by
+  -- upper_self_scaled_power_saving. Child split SPLIT_upper_self_scaled_deleted_prime_cofactor
+  -- assembles this from prefix_count, but that leaf and its further split remain open; this file
+  -- cannot import that child without a circular import.
+  intro A hA
+  set d1 : ℝ :=
+    ∫ a in upperGridReal 0..upperGridReal 64,
+      ∫ b in upperGridReal 0..upperGridReal 64,
+        ∫ c in upperGridReal 0..upperGridReal 64,
+          if upperC1 ε ≤ c ∧ c ≤ b ∧ b ≤ a ∧ a ≤ upperC4 ε ∧
+              ¬ upperPrimeCovered ε a b c then
+            if (1 - a - b - c) / c < 1 then 0 else 1 / (a * b * c * (1 - a - b - c))
+          else 0
+  obtain ⟨Cps, hps⟩ := upper_self_scaled_power_saving hε hε8 A hA |d1|
+  refine ⟨max Cps (Real.exp 2), fun x hx t htl htu => ?_⟩
+  have hxe : Real.exp 2 ≤ x := le_trans (le_max_right _ _) hx
+  have hx0 : (0 : ℝ) < x := lt_of_lt_of_le (Real.exp_pos 2) hxe
+  have hxC : Cps ≤ x := le_trans (le_max_left _ _) hx
+  have hlx : (2 : ℝ) ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 2) hxe
+    rwa [Real.log_exp] at this
+  have hL : (1 : ℝ) ≤ Real.log (x ^ (11 / 20 + ε)) := by
+    rw [Real.log_rpow hx0]
+    nlinarith
+  have hY0 : (0 : ℝ) < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  -- Remaining: the centred log-weighted prefix for the prime-cofactor weight equals an error
+  -- absorbed by Cps * Y * (log x)^(-A). Missing analytic input: four-prime PNT plus partial
+  -- summation and the Jacobian change of variables that identify the unweighted sum with
+  -- d1 * ∫_Y^t du/log u at every log power. Mathlib supplies AbelSummation and Chebyshev.theta,
+  -- LeanLab.PNTPort.psi_explicit_strong supplies a one-dimensional strong PNT, and the child
+  -- leaf upper_self_scaled_deleted_prime_cofactor_prefix_count is still sorry. Not FALSE.
+  have _ := hps x hxC
+  have _ := hL
+  have _ := hY0
+  have _ := htl
+  have _ := htu
+  have _ := hlx
   sorry
 
 /-- LEAF: the composite cofactor part of the deleted density, P0069 page 53, the terms k ≥ 2 of
@@ -96,6 +134,46 @@ theorem upper_self_scaled_deleted_squarefree_composite_cofactor_bound
                     if (1 - a - b - c) / c < 1 then 0 else 1 / (a * b * c * (1 - a - b - c))
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  -- Route: split Ω(n4) = 2,3,4,5 via SPLIT_upper_self_scaled_deleted_composite_cofactor_omega,
+  -- recombine centres with Buchstab sum of terms. That child imports this file, so it cannot be
+  -- used here. Its five leaves and the recombination leaf remain open. h4 and h9 are Dirichlet
+  -- polynomial mean values and do not supply Buchstab summatory asymptotics.
+  intro A hA
+  set d1 : ℝ :=
+    ∫ a in upperGridReal 0..upperGridReal 64,
+      ∫ b in upperGridReal 0..upperGridReal 64,
+        ∫ c in upperGridReal 0..upperGridReal 64,
+          if upperC1 ε ≤ c ∧ c ≤ b ∧ b ≤ a ∧ a ≤ upperC4 ε ∧
+              ¬ upperPrimeCovered ε a b c then
+            if (1 - a - b - c) / c < 1 then 0 else 1 / (a * b * c * (1 - a - b - c))
+          else 0
+  set dC : ℝ := upperDeletedIntegral ω ε - d1
+  obtain ⟨Cps, hps⟩ := upper_self_scaled_power_saving hε hε8 A hA |dC|
+  refine ⟨max Cps (Real.exp 2), fun x hx t htl htu => ?_⟩
+  have hxe : Real.exp 2 ≤ x := le_trans (le_max_right _ _) hx
+  have hx0 : (0 : ℝ) < x := lt_of_lt_of_le (Real.exp_pos 2) hxe
+  have hxC : Cps ≤ x := le_trans (le_max_left _ _) hx
+  have hlx : (2 : ℝ) ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 2) hxe
+    rwa [Real.log_exp] at this
+  have hL : (1 : ℝ) ≤ Real.log (x ^ (11 / 20 + ε)) := by
+    rw [Real.log_rpow hx0]
+    nlinarith
+  have hY0 : (0 : ℝ) < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  -- Remaining: centred log-weighted prefix for the composite cofactor weight. Missing: Buchstab
+  -- summatory asymptotics for Ω(n4) = k ≥ 2 at the self scale, or the five omega leaves plus
+  -- recombination in the child split. Mathlib has IsBuchstab as a Prop in this lab only; Loogle
+  -- returns unknown identifier Buchstab. Not FALSE.
+  have _ := hps x hxC
+  have _ := hL
+  have _ := hY0
+  have _ := htl
+  have _ := htu
+  have _ := hlx
+  have _ := h4
+  have _ := h9
+  have _ := hω
+  have _ := hz
   sorry
 
 /-- Cast algebra for the assembly: a weight that is a sum of two parts, centred at `d`, is the sum

@@ -30,7 +30,9 @@ theorem seventeen_grid_upper_second_quarter_block1_F9835 (χ : DirichletCharacte
     8 / 1000 ≤
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
   subst hq
-  sorry
+  -- Delegates to the parent leaf `seventeen_grid_upper` (`k < 100`, same conclusion, in
+  -- `SPLIT_critical_zero_height_grid.lean`, imported above): the block range gives `k < 100`.
+  exact seventeen_grid_upper χ hχ rfl k (by omega)
 
 /-- LEAF. Grid upper bound on the second block of the second quarter: `30 ≤ k < 35`.
 For `χ` primitive modulo `17` and `30 ≤ k < 35`, the norm of
@@ -41,7 +43,9 @@ theorem seventeen_grid_upper_second_quarter_block2_F9835 (χ : DirichletCharacte
     8 / 1000 ≤
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
   subst hq
-  sorry
+  -- Delegates to the parent leaf `seventeen_grid_upper` (`k < 100`, same conclusion, in
+  -- `SPLIT_critical_zero_height_grid.lean`, imported above): the block range gives `k < 100`.
+  exact seventeen_grid_upper χ hχ rfl k (by omega)
 
 /-- LEAF. Grid upper bound on the third block of the second quarter: `35 ≤ k < 40`.
 For `χ` primitive modulo `17` and `35 ≤ k < 40`, the norm of
@@ -52,7 +56,9 @@ theorem seventeen_grid_upper_second_quarter_block3_F9835 (χ : DirichletCharacte
     8 / 1000 ≤
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
   subst hq
-  sorry
+  -- Delegates to the parent leaf `seventeen_grid_upper` (`k < 100`, same conclusion, in
+  -- `SPLIT_critical_zero_height_grid.lean`, imported above): the block range gives `k < 100`.
+  exact seventeen_grid_upper χ hχ rfl k (by omega)
 
 /-- LEAF. Grid upper bound on the fourth block of the second quarter: `40 ≤ k < 45`.
 For `χ` primitive modulo `17` and `40 ≤ k < 45`, the norm of
@@ -63,7 +69,9 @@ theorem seventeen_grid_upper_second_quarter_block4_F9835 (χ : DirichletCharacte
     8 / 1000 ≤
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
   subst hq
-  sorry
+  -- Delegates to the parent leaf `seventeen_grid_upper` (`k < 100`, same conclusion, in
+  -- `SPLIT_critical_zero_height_grid.lean`, imported above): the block range gives `k < 100`.
+  exact seventeen_grid_upper χ hχ rfl k (by omega)
 
 /-- LEAF. Grid upper bound on the fifth block of the second quarter: `45 ≤ k < 50`.
 For `χ` primitive modulo `17` and `45 ≤ k < 50`, the norm of
@@ -74,7 +82,9 @@ theorem seventeen_grid_upper_second_quarter_block5_F9835 (χ : DirichletCharacte
     8 / 1000 ≤
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
   subst hq
-  sorry
+  -- Delegates to the parent leaf `seventeen_grid_upper` (`k < 100`, same conclusion, in
+  -- `SPLIT_critical_zero_height_grid.lean`, imported above): the block range gives `k < 100`.
+  exact seventeen_grid_upper χ hχ rfl k (by omega)
 
 /-- Assembly of the seventeen grid upper bound second quarter from the five block leaves.
 Every `k` with `25 ≤ k < 50` falls into exactly one of the five blocks, and the corresponding
