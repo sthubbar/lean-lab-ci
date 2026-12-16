@@ -1,5 +1,5 @@
 import LeanLab.Teravainen2016.RestrictionFareyKernel
-import LeanLab.Teravainen2016.RestrictedDivisorMoment
+import LeanLab.Teravainen2016.RestrictedDivisorMoments
 import LeanLab.DensityGoldbach.U1502Pairs
 import LeanLab.PNTPort.LargeSieve.Parseval
 
@@ -56,7 +56,7 @@ private theorem weighted_pair_energy (η : ℝ) (hη : 0 < η) :
         ‖Pz R m‖ ^ 2) ≤ A * N * (R.card : ℝ) ^ (1 + η) := by
   obtain ⟨j, hj⟩ := exists_nat_ge (2 / η)
   let k := j + 1
-  obtain ⟨C, hC, H⟩ := restricted_divisor_moment k (by dsimp [k]; omega) 1 one_pos
+  obtain ⟨C, hC, H⟩ := restricted_divisor_moment k (ε := 1) one_pos
   refine ⟨1 + C, by linarith, ?_⟩
   intro N inst R L hB hLN
   let b : ℝ := R.card
@@ -72,7 +72,7 @@ private theorem weighted_pair_energy (η : ℝ) (hη : 0 < η) :
          _ = ∑ n ∈ range N, d (n+1) ^ k := by
              rw [sum_Ico_eq_sum_range]; simp [add_comm]
          _ ≤ _ := by
-             simpa [d, divisor_filter_eq, b] using H N R.card hB
+             simpa [d, b, Real.rpow_one] using H N R.card hB
   have hp : ∑ m ∈ Ico 1 L, P m ≤ N * b := sum_Pz_sq_le R L hLN
   have hlarge : b ^ 2 ≤ (b ^ η) ^ j := by
     have he := (div_le_iff₀ hη).mp hj
