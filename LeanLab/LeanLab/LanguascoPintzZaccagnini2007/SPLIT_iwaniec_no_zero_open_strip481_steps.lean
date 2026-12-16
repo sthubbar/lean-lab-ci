@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_display14_15_1122
+import LeanLab.LanguascoPintzZaccagnini2007.Wiring1129
 import LeanLab.PNTPort.DirichletZF.ThreeFourOne
 
 /-!
@@ -74,7 +75,7 @@ theorem iwaniec_display17_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ)))) :
     -(8 / η) * Real.log (2 * M / (5 * θ)) ≤
       (logDeriv (Lfun481 (χ ^ 2)) (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I)).re := by
-  sorry
+  exact iwaniec_display17_wired1129 q hq χ hnonreal γ l η M θ hl hη hM hθ
 
 
 
