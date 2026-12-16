@@ -28,7 +28,10 @@ theorem leaf_zero_density_right :
           ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
             Real.log ((q : ℝ) * T) ^ d := by
-  sorry
+  obtain ⟨C, d, hC, hd, hDensity⟩ := leaf_zero_density
+  refine ⟨C, d, hC, hd, ?_⟩
+  intro q _ T σ hT hσ hσ1 Z hZ
+  exact hDensity q T σ hT (by linarith) hσ1 Z hZ
 
 /-- For x ≥ log 2 and 0 ≤ a ≤ D, x^a ≤ (log 2)^(-D) x^D. -/
 theorem rpow_le_log_two_mul {x a D : ℝ} (hx : Real.log 2 ≤ x) (ha : 0 ≤ a) (haD : a ≤ D) :
