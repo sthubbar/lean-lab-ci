@@ -1,5 +1,6 @@
 import LeanLab.ChenDoubleSieve.Decomp587k
 import LeanLab.ChenDoubleSieve.Task587CapChain1122
+import LeanLab.ChenDoubleSieve.P2M_Decomp587k_r0j9_short
 
 /-!
 Split of `r0j9_short` from `LeanLab.ChenDoubleSieve.Decomp587k`.
@@ -2420,7 +2421,7 @@ integral, low window phi between 2 and 9 / 4. Class HARD. -/
 theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (9 / 4 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r0j9_lo j : ℝ)) (fun j => (r0j9_hi j : ℝ)) φ ≤ ((870161 / 62500000) : ℝ) := by
-  sorry
+  exact LeanLab.P2M.Decomp587k_r0j9.solution hω hz hφ (le_trans hφtop (by norm_num))
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,9, Table 1 row 1 page 30, numerical maximisation of the Buchstab
 integral, middle window phi between 9 / 4 and 5 / 2. Class HARD. -/
