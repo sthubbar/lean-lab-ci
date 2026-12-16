@@ -409,6 +409,41 @@
    "file": "LeanLab/LeanLab/DtRS1998/Table2EndpointLeaves.lean",
    "result": "SKIP combinator compile over 10 minutes or the memory cap",
    "seconds": 609
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2ListLeaves.lean",
+   "result": "0 closed of 22 declarations, 0 of 22 sites named a tactic, 22 errors, first: maximum recursion depth has been reached use `set_option maxRecDepth <num>` to increase limit use `set_option diagnostics true` to get diagnostic information",
+   "seconds": 63
+  },
+  {
+   "file": "LeanLab/LeanLab/Dudek2014/Retired.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Audit1129Main.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/BPLemma3From71.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp1524a.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp1524c.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp371c.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 1331
   }
  ],
  "summary": {
@@ -416,7 +451,7 @@
   "declarations_closed": 1,
   "sites": 1,
   "skipped": 10,
-  "seconds": 7266
+  "seconds": 8663
  },
  "selftest": {
   "ok": true,
