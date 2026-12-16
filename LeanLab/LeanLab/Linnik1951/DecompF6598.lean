@@ -5,10 +5,95 @@ estimate and the conversion from dyadic scale to the printed N bound.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.Lemma4Explicit1129
+import LeanLab.Linnik1951.Instances376
 
 namespace LeanLab.Linnik1951
 
-open MeasureTheory Set
+open MeasureTheory Set Topology
+
+/-- At N equal to one, Nat.log 2 N is zero, so the printed dyadic right hand side
+is identically zero for every positive B. -/
+theorem leaf_large_value_dyadic6598_rhs_zero_at_one
+    (η B : ℝ) :
+    B * (Nat.log 2 1 : ℝ) ^ 2 *
+      Real.exp ((Nat.log 2 1 : ℝ) * (3 * Real.sqrt η * Real.log (1 / η) +
+        8 * Real.log 2 ^ 2 / Real.log (1 / η))) *
+        (2 : ℝ) ^ (-(Nat.log 2 1 : ℝ)) = 0 := by
+  have hlog : Nat.log 2 1 = 0 := by native_decide
+  simp [hlog]
+
+/-- The large value set at N equal to one has positive Lebesgue measure: zero is
+an interior point relative to the unit interval by continuity of the norm of T. -/
+theorem leaf_large_value_measure_pos_at_one6598 (η : ℝ) (hη : 0 < η) :
+    0 < volume {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧
+        (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 α‖} := by
+  have hTeq : powerSeriesSplit111 = powerFourier111 := rfl
+  have hcont : Continuous fun α : ℝ => ‖powerSeriesSplit111 1 α‖ := by
+    simpa [hTeq] using (continuous_power_fourier111 1 (by norm_num)).norm
+  have hTpos : 0 < ‖powerSeriesSplit111 1 0‖ := by
+    simpa [hTeq] using power_zero_norm_pos376 1 (by norm_num)
+  set U : Set ℝ :=
+    {α : ℝ | (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 α‖}
+  have hUopen : IsOpen U := isOpen_lt continuous_const hcont
+  have h0U : (0 : ℝ) ∈ U := by
+    change (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 0‖
+    nlinarith [mul_pos hη hTpos]
+  obtain ⟨ε, hεpos, hball⟩ := Metric.isOpen_iff.mp hUopen 0 h0U
+  set δ : ℝ := min ε 1 / 2
+  have hδpos : 0 < δ := by
+    have : 0 < min ε 1 := lt_min hεpos (by norm_num : (0 : ℝ) < 1)
+    positivity
+  have hδle1 : δ ≤ 1 := by
+    have : min ε 1 / 2 ≤ min ε 1 := by linarith [min_le_right ε (1 : ℝ)]
+    exact this.trans (min_le_right _ _)
+  have hδltε : δ < ε := by
+    have hme : min ε 1 ≤ ε := min_le_left _ _
+    have hhalf : min ε 1 / 2 < min ε 1 := half_lt_self (lt_min hεpos (by norm_num))
+    exact hhalf.trans_le hme
+  have hIoc : Ioc (0 : ℝ) δ ⊆
+      {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧
+        (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 α‖} := by
+    intro α hα
+    refine ⟨⟨hα.1.le, hα.2.trans hδle1⟩, ?_⟩
+    have habs : |α - 0| < ε := by
+      rw [sub_zero, abs_of_nonneg hα.1.le]
+      exact hα.2.trans_lt hδltε
+    exact hball habs
+  have hIocpos : 0 < volume (Ioc (0 : ℝ) δ) := by
+    rw [Real.volume_Ioc, ENNReal.ofReal_pos]
+    linarith
+  exact lt_of_lt_of_le hIocpos (measure_mono hIoc)
+
+/-- FALSE as stated: the universal quantifier over every N includes N equal to one,
+where the dyadic right hand side vanishes while the large value set has positive
+measure. Concrete witness eta equal to 1 over 2048. -/
+theorem not_leaf_large_value_dyadic6598 :
+    ¬ ∀ (η : ℝ) (hη : 0 < η) (hη1 : η < 1 / 1024),
+      ∃ B : ℝ, 0 < B ∧ ∀ N : ℕ,
+        volume {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧
+            (1 - η) * ‖powerSeriesSplit111 N 0‖ < ‖powerSeriesSplit111 N α‖} ≤
+          ENNReal.ofReal (B * (Nat.log 2 N : ℝ) ^ 2 *
+            Real.exp ((Nat.log 2 N : ℝ) * (3 * Real.sqrt η * Real.log (1 / η) +
+              8 * Real.log 2 ^ 2 / Real.log (1 / η))) *
+              (2 : ℝ) ^ (-(Nat.log 2 N : ℝ))) := by
+  intro h
+  set η : ℝ := 1 / 2048
+  have hη : 0 < η := by norm_num [η]
+  have hη1 : η < 1 / 1024 := by norm_num [η]
+  obtain ⟨B, hB, hmeas⟩ := h η hη hη1
+  have hle := hmeas 1
+  have hrhs :
+      ENNReal.ofReal (B * (Nat.log 2 1 : ℝ) ^ 2 *
+        Real.exp ((Nat.log 2 1 : ℝ) * (3 * Real.sqrt η * Real.log (1 / η) +
+          8 * Real.log 2 ^ 2 / Real.log (1 / η))) *
+          (2 : ℝ) ^ (-(Nat.log 2 1 : ℝ))) = 0 := by
+    rw [leaf_large_value_dyadic6598_rhs_zero_at_one η B, ENNReal.ofReal_zero]
+  have hvol0 :
+      volume {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧
+          (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 α‖} = 0 :=
+    le_antisymm (by simpa [hrhs] using hle) bot_le
+  have hvolpos := leaf_large_value_measure_pos_at_one6598 η hη
+  exact (ne_of_gt hvolpos) hvol0
 
 /-- LEAF: Binary pattern estimate. For each eta and N there is a dyadic scale
 M equal to Nat.log 2 N and a positive constant B such that the measure of the
@@ -25,6 +110,7 @@ theorem leaf_large_value_dyadic6598 (η : ℝ) (hη : 0 < η)
           Real.exp ((Nat.log 2 N : ℝ) * (3 * Real.sqrt η * Real.log (1 / η) +
             8 * Real.log 2 ^ 2 / Real.log (1 / η))) *
             (2 : ℝ) ^ (-(Nat.log 2 N : ℝ))) := by
+  -- FALSE: see not_leaf_large_value_dyadic6598, witness N = 1 and eta = 1/2048.
   sorry
 
 /-- LEAF: Conversion from dyadic scale to N scale. When M equals Nat.log 2 N,
