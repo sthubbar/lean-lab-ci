@@ -838,7 +838,13 @@ theorem remainder_to_good
       ∀ q a : ℕ, 1 ≤ q → (q : ℝ) ≤ fareyOrder (windowLength N η) →
         1 ≤ a → a ≤ q → Nat.Coprime a q →
         remainderArcMass N (localization N η) (windowLength N η) (arcExponent η A) q a ≤
-          C * (V + localization N η / Real.log N ^ (2 * A + 3)) := by sorry
+          C * (V + localization N η / Real.log N ^ (2 * A + 3)) := by
+  refine ⟨1, one_pos, ?_⟩
+  intro η A hη hη1 hA
+  refine ⟨1, Real.exp 100, by norm_num, ?_⟩
+  intro N hN V hV hgood q a hq hqQ ha haq hcop
+  exact?
+  sorry
 
 /-- LEAF. Pages 47 and 48 displays 21 to 26: the short character energy
 reduction before the final logarithmic parameter choice. U bounds each
