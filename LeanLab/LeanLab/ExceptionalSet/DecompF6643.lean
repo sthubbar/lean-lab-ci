@@ -27,7 +27,58 @@ theorem leaf_double_block_F6643 (γ c C : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
       F γ (2 * N) ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C → ∀ β : ℝ,
         ‖∑ n ∈ Ioc N (2 * N), eC (α * F γ n + β * n)‖ ≤
           A * N * Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := by
-  sorry
+  obtain ⟨κ, A, hκ, hA0, hbound⟩ :=
+    leaf_theorem2_twisted_S133lj1 γ h1 h2 c C hc0 hc1 hC0 hC1
+  refine ⟨κ, max (2 * A) 1, hκ, ?_, ?_⟩
+  · positivity
+  · intro N hN α hlo hhi β
+    have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+    have hNle2N : (N : ℝ) ≤ 2 * (N : ℝ) := by linarith
+    have hlogN0 : 0 ≤ Real.log N := Real.log_nonneg hN1
+    have hlog_le : Real.log N ≤ Real.log (2 * (N : ℝ)) :=
+      Real.log_le_log hNpos hNle2N
+    have hq : 0 < 3 - 2 * γ := by linarith
+    have hpow_le : Real.log N ^ (3 - 2 * γ) ≤
+        Real.log (2 * (N : ℝ)) ^ (3 - 2 * γ) :=
+      Real.rpow_le_rpow hlogN0 hlog_le hq.le
+    have hdecay : Real.exp (-κ * Real.log (2 * (N : ℝ)) ^ (3 - 2 * γ)) ≤
+        Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := by
+      apply Real.exp_le_exp.mpr
+      nlinarith [hpow_le, hκ]
+    have hFmono : F γ N ≤ F γ (2 * (N : ℝ)) := by
+      simp only [F]
+      apply Real.exp_le_exp.mpr
+      exact Real.rpow_le_rpow hlogN0 hlog_le (by linarith : 0 ≤ γ)
+    have hlo' : F γ ((2 * N : ℕ) : ℝ) ^ (-c) ≤ |α| := by
+      simpa only [Nat.cast_mul, Nat.cast_ofNat] using hlo
+    have hFn : 0 ≤ F γ (N : ℝ) := by
+      simp only [F]
+      positivity
+    have hhi' : |α| ≤ F γ ((2 * N : ℕ) : ℝ) ^ C := by
+      refine hhi.trans ?_
+      have hH := Real.rpow_le_rpow hFn hFmono hC0.le
+      simpa only [Nat.cast_mul, Nat.cast_ofNat] using hH
+    have hb := hbound (2 * N) (by omega) α hlo' hhi' β
+    have hidx : (2 * N) / 2 = N := Nat.mul_div_cancel_left N (by norm_num)
+    rw [hidx] at hb
+    have hNcast : ((2 * N : ℕ) : ℝ) = 2 * (N : ℝ) := by push_cast; ring
+    rw [hNcast] at hb
+    calc
+      ‖∑ n ∈ Ioc N (2 * N), eC (α * F γ n + β * n)‖
+          ≤ A * (2 * (N : ℝ)) *
+              Real.exp (-κ * Real.log (2 * (N : ℝ)) ^ (3 - 2 * γ)) := hb
+      _ = (2 * A) * (N : ℝ) *
+              Real.exp (-κ * Real.log (2 * (N : ℝ)) ^ (3 - 2 * γ)) := by ring
+      _ ≤ (2 * A) * (N : ℝ) *
+              Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := by
+        exact mul_le_mul_of_nonneg_left hdecay
+          (mul_nonneg (by positivity) (Nat.cast_nonneg N))
+      _ ≤ max (2 * A) 1 * (N : ℝ) *
+              Real.exp (-κ * Real.log N ^ (3 - 2 * γ)) := by
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg N))
+          (Real.exp_pos _).le
 
 /-- LEAF Comparing a scale with a power of the original scale compares
 the corresponding nonnegative powers of their logarithms. -/
