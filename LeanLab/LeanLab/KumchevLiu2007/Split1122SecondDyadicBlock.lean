@@ -41,6 +41,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 import LeanLab.KumchevLiu2007.Prep1121DKLRoughCut
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
 import LeanLab.KumchevLiu2007.Lemma34MoebiusOpen
+import LeanLab.KumchevLiu2007.Prep1122KLLemma31Cases
 
 namespace LeanLab.KumchevLiu2007.Split1122SecondDyadicBlock
 
@@ -156,7 +157,7 @@ theorem case3_large_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact Prep1122KLLemma31Cases.lemma32 A 1 hA one_pos
 
 /-- PROVED from the three case leaves. P0088 page 11, display 42 for one dyadic
 block D at least one: the three cases of pages 11 and 12 cover every D. -/
