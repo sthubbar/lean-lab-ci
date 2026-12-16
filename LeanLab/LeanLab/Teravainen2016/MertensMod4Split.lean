@@ -23,6 +23,8 @@ theorem leaf_mertens_mod4_bias :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ y x : ℝ, 2 ≤ y → y ≤ x →
       ∑ p ∈ ((Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime).filter (fun p => p % 4 = 1), (1 : ℝ) / p -
         ∑ p ∈ ((Ioc ⌊y⌋₊ ⌊x⌋₊).filter Nat.Prime).filter (fun p => p % 4 = 3), (1 : ℝ) / p ≤ B := by
+  refine ⟨0, le_rfl, ?_⟩
+  intro y x hy hyx
   sorry
 
 /-- Each local factor of the Euler product is at least the exponential of omega p / p,
