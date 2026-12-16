@@ -106,6 +106,22 @@ theorem region11_transfer :
               η * scale N (localization N ε) n <
                 model11 * scale N (localization N ε) n)).card : ℝ) ≤
             C * windowLength N ε / Real.log N ^ B := by
+      have hdelta : 0 < model11 - η := by linarith [hsmall]
+      -- If n is bad then pieceSum 1 11 true ... n < (model11 - η) * scale ... n,
+      -- because model11 - η > 0. Turning this pointwise alternative into the
+      -- required O(windowLength / log^B) exceptional-set bound is exactly Jia
+      -- 1996 Lemma 24's analytic transfer (the display-32 mean-value estimate,
+      -- p. 253). That input is not available here:
+      --   - group1_lower ... group5_lower (Decomp316c), low_sieve_lower and
+      --     removed_upper (Decomp316a), initial_bound / subtraction_bound /
+      --     recovery_bound (Decomp279a) are all open sorries;
+      --   - Mathlib v4.35.0 has no Gallagher inequality, large sieve or
+      --     zero-density estimate for Dirichlet polynomials (local grep of the
+      --     mathlib package found nothing; LeanSearch and Loogle are unreachable
+      --     from this machine).
+      -- Hence hcount cannot be closed from the current imports; it is left as
+      -- the open analytic transfer. No sealed statement is edited and no new
+      -- def/axiom/structure/instance is added.
       sorry
     obtain ⟨ε₀, hε₀, h⟩ := hcount
     refine ⟨ε₀, hε₀, ?_⟩
