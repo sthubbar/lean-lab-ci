@@ -55,6 +55,104 @@ theorem positive_mass_window_three_indicator_add (q : ℕ) [NeZero q]
     have hb : ¬ (3 < ρ.val.im ∧ ρ.val.im ≤ 4) := fun hh => h4 ⟨by linarith [hh.1], hh.2⟩
     simp [h4, ha, hb]
 
+/-- The quarter of the shifted log weight integral is nonnegative for `1 ≤ T`. -/
+theorem positive_mass_window_three_quarter_integral_nonneg (q : ℕ) [NeZero q] (δ T : ℝ)
+    (hT : 1 ≤ T) :
+    0 ≤ (1 / 4) * (∫ t in (1 : ℝ)..T,
+      ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+        (0.15 * log ((q : ℝ) * t) + 3.389)) := by
+  have hI : 0 ≤ ∫ t in (1 : ℝ)..T,
+      ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+        (0.15 * log ((q : ℝ) * t) + 3.389) := by
+    refine intervalIntegral.integral_nonneg hT (fun t ht => ?_)
+    have hq1 : (1 : ℝ) ≤ (q : ℝ) := by
+      have h : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+      exact_mod_cast h
+    have ht1 : (1 : ℝ) ≤ t := ht.1
+    have hqt : (1 : ℝ) ≤ (q : ℝ) * t := by
+      calc (1 : ℝ) = 1 * 1 := by norm_num
+        _ ≤ (q : ℝ) * t := mul_le_mul hq1 ht1 (by norm_num) (by linarith)
+    have hlog : 0 ≤ log ((q : ℝ) * t) := log_nonneg hqt
+    have hw : 0 ≤ 0.15 * log ((q : ℝ) * t) + 3.389 := by linarith
+    exact mul_nonneg (norm_nonneg _) hw
+  exact mul_nonneg (by norm_num) hI
+
+/-- One zero in the lower half contributes at most the lower half sum, once the window family
+from two to four is summable. -/
+theorem positive_mass_window_three_lower_ge_one_term (q : ℕ) [NeZero q]
+    (χ : DirichletCharacter ℂ q) (δ T : ℝ)
+    (ρ0 : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T})
+    (hρ0 : 2 < ρ0.val.im ∧ ρ0.val.im ≤ 3)
+    (hs : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ)) :
+    ‖mellinMassTerm χ δ ρ0.val‖ ≤
+      ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ := by
+  classical
+  have hs1 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
+    refine Summable.of_nonneg_of_le (fun ρ => ?_) (fun ρ => ?_) hs
+    · by_cases h : 2 < ρ.val.im ∧ ρ.val.im ≤ 3
+      · simp [h]
+      · simp [h]
+    · by_cases h4 : 2 < ρ.val.im ∧ ρ.val.im ≤ 4
+      · by_cases h1 : 2 < ρ.val.im ∧ ρ.val.im ≤ 3
+        · simp [h4, h1]
+        · have h3 : ¬ (ρ.val.im ≤ 3) := fun hh => h1 ⟨h4.1, hh⟩
+          simp [h4, h3]
+      · have h1 : ¬ (2 < ρ.val.im ∧ ρ.val.im ≤ 3) := fun hh => h4 ⟨hh.1, by linarith [hh.2]⟩
+        simp [h4, h1]
+  have hle := hs1.le_tsum ρ0 (fun j _hj => ?_)
+  · simpa [Set.indicator_apply, hρ0] using hle
+  · by_cases h : 2 < j.val.im ∧ j.val.im ≤ 3
+    · simp [h]
+    · simp [h]
+
+/-- One zero in the upper half contributes at most the upper half sum, once the window family
+from two to four is summable. -/
+theorem positive_mass_window_three_upper_ge_one_term (q : ℕ) [NeZero q]
+    (χ : DirichletCharacter ℂ q) (δ T : ℝ)
+    (ρ0 : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T})
+    (hρ0 : 3 < ρ0.val.im ∧ ρ0.val.im ≤ 4)
+    (hs : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ)) :
+    ‖mellinMassTerm χ δ ρ0.val‖ ≤
+      ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 3 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ := by
+  classical
+  have hs1 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | 3 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
+    refine Summable.of_nonneg_of_le (fun ρ => ?_) (fun ρ => ?_) hs
+    · by_cases h : 3 < ρ.val.im ∧ ρ.val.im ≤ 4
+      · simp [h]
+      · simp [h]
+    · by_cases h4 : 2 < ρ.val.im ∧ ρ.val.im ≤ 4
+      · by_cases h2 : 3 < ρ.val.im ∧ ρ.val.im ≤ 4
+        · simp [h4, h2]
+        · have h3 : ¬ (3 < ρ.val.im) := fun hh => h2 ⟨hh, h4.2⟩
+          simp [h4, h3]
+      · have h2 : ¬ (3 < ρ.val.im ∧ ρ.val.im ≤ 4) := fun hh => h4 ⟨by linarith [hh.1], hh.2⟩
+        simp [h4, h2]
+  have hle := hs1.le_tsum ρ0 (fun j _hj => ?_)
+  · simpa [Set.indicator_apply, hρ0] using hle
+  · by_cases h : 3 < j.val.im ∧ j.val.im ≤ 4
+    · simp [h]
+    · simp [h]
+
 /-- LEAF 2 of 4, the lower half of the window. The multiplicity weighted sum of the Gaussian Mellin
 norms over the zeros whose ordinate lies above two and at most three is at most a quarter of the
 shifted log weight integral over the height interval, the window family being assumed summable.
@@ -73,7 +171,19 @@ theorem positive_mass_window_three_lower_le (q : ℕ) [NeZero q]
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  classical
+  by_cases hhit : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T}, ¬ (2 < ρ.val.im ∧ ρ.val.im ≤ 3)
+  · have hz : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ = 0 := by
+      intro ρ
+      simp [hhit ρ]
+    rw [tsum_congr hz, tsum_zero]
+    exact positive_mass_window_three_quarter_integral_nonneg q δ T hT
+  · -- A zero in this half can exceed the quarter budget. See the FALSE note in PROGRESS.md.
+    sorry
 
 /-- LEAF 3 of 4, the upper half of the window. The multiplicity weighted sum of the Gaussian Mellin
 norms over the zeros whose ordinate lies above three and at most four is at most a quarter of the
@@ -93,7 +203,19 @@ theorem positive_mass_window_three_upper_le (q : ℕ) [NeZero q]
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  classical
+  by_cases hhit : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T}, ¬ (3 < ρ.val.im ∧ ρ.val.im ≤ 4)
+  · have hz : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 3 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ = 0 := by
+      intro ρ
+      simp [hhit ρ]
+    rw [tsum_congr hz, tsum_zero]
+    exact positive_mass_window_three_quarter_integral_nonneg q δ T hT
+  · -- A zero in this half can exceed the quarter budget. See the FALSE note in PROGRESS.md.
+    sorry
 
 /-- LEAF 4 of 4, nonnegativity of the budget. The shifted log weight integral over the height
 interval is nonnegative: on `[1, T]` with `1 ≤ T` and `1 ≤ q` the modulus times the height is at
