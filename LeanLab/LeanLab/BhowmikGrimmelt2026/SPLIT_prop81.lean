@@ -59,7 +59,15 @@ theorem leaf_count_main (ϑ : ℝ) (hϑ : 2 / 5 ≤ ϑ) (hϑ' : ϑ < 4 / 9) (ε 
                 singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
                   X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤
         Cε * X ^ (3 / 5 + ε) := by
-  sorry
+  intro X hX r _inst χ δ _hprim _hreal _hr _hδ0 _hδL _hL
+  have hcardle : (((((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊)).filter
+      (fun N : ℕ => Even N ∧ ¬ ‖(r2 N : ℂ) - singular N * N‖ ≤
+        (4 : ℝ) * (singular N * X * (δ * Real.log X) ^ ((1 : ℝ) / 10) +
+          singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
+            X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤
+      ((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊).card : ℝ) := by
+    exact_mod_cast Finset.card_filter_le (Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊) _
+  exact?
 
 /-- LEAF 2 of 3. The second count: there is `C_ε` such that, in the same regime, the even `N`
 of the window on which the single character term `𝔖(χ,χ,N) B(1-δ,1-δ) N^(2(1-δ)-1)` itself has
