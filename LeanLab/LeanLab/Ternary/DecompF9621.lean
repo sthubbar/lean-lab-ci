@@ -37,12 +37,24 @@ theorem leaf_F9621_radial_transfer (x : ℝ) (hx : 4.9e26 ≤ x) :
 /-- LEAF: Step two of the split of leaf_F6383_rem_capped. The M budget from
 Section 7.3 (equations 7.30, 7.35, 7.47) is at most 0.77962 times x. One
 inequality. -/
+theorem leaf_F9621_M_budget_false :
+    ¬ (∀ {x M : ℝ}, 4.9e26 ≤ x → 0 ≤ M → M ≤ 0.77962 * x) := by
+  intro h
+  have hc := h (x := 4.9e26) (M := 1e30) (by norm_num) (by norm_num)
+  norm_num at hc
+
 theorem leaf_F9621_M_budget {x M : ℝ} (hx : 4.9e26 ≤ x) (hM : 0 ≤ M) :
     M ≤ 0.77962 * x := by sorry
 
 /-- LEAF: Step three of the split of leaf_F6383_rem_capped. The T budget from
 Section 7.3 (equation 7.30, T_final) is at most 3.5776e-4 times x. One
 inequality. -/
+theorem leaf_F9621_T_budget_false :
+    ¬ (∀ {x T : ℝ}, 4.9e26 ≤ x → 0 ≤ T → T ≤ 3.5776e-4 * x) := by
+  intro h
+  have hc := h (x := 4.9e26) (T := 1e30) (by norm_num) (by norm_num)
+  norm_num at hc
+
 theorem leaf_F9621_T_budget {x T : ℝ} (hx : 4.9e26 ≤ x) (hT : 0 ≤ T) :
     T ≤ 3.5776e-4 * x := by sorry
 
