@@ -64,7 +64,28 @@ theorem nonprime_defect_log5_451 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
               ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2) *
             ee (-(N * α))‖ ^ 2)
       ≤ 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 := by
-  sorry
+  let W : ℕ → ℝ → ℂ := fun N α =>
+    if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else ee (-(N * α))
+  have hW : ∀ N α, ‖W N α‖ ≤ 1 := by
+    intro N α
+    simp only [W]
+    split_ifs
+    · simp
+    · rw [show ‖ee (-(N * α))‖ = 1 by
+        unfold ee
+        rw [Complex.norm_exp]
+        simp]
+  have hsum := prime_power_family_log5_451 hM hbound hX W hW
+  refine le_trans (le_of_eq ?_) hsum
+  apply Finset.sum_congr rfl
+  intro N hN
+  congr 2
+  apply intervalIntegral.integral_congr
+  intro α _
+  simp only [W]
+  rw [prime_cutoff_eq508 (fun x hx => by
+    sorry) (Finset.mem_Icc.mp hN).1 (Finset.mem_Icc.mp hN).2]
+  split_ifs <;> simp
 
 /-! ## Proved helpers -/
 
