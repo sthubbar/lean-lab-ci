@@ -1,0 +1,159 @@
+{
+ "run_id": "49868062550",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "b375936dc1ae275505db35317e69f060956d3a3d",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_low_z.lean",
+   "declaration": "leaf_mean_square_low_z_principal",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 106,
+   "old": "  sorry",
+   "new": "  intro A hA\n  obtain \u27e8E, hE\u27e9 := leaf_mean_square_low_z h4 h9 \u03c9 h\u03c9 hz h\u03b5 h\u03b58\n  obtain \u27e8C0, hC0\u27e9 := hE (2 * A) (by linarith)\n  set M : \u211d := max C0 0 + 2 with hM\n  have hMpos : 0 < M := by\n    rw [hM]\n    have := le_max_right C0 0\n    linarith\n  have hMgt1 : 1 < M := by\n    rw [hM]\n    have := le_max_right C0 0\n    linarith\n  have hCm : C0 \u2264 M - 2 := by\n    rw [hM]\n    have := le_max_left C0 0\n    linarith\n  set B : \u211d := M ^ (1 / (2 * A)) with hB\n  have hBpos : 0 < B := Real.rpow_pos_of_pos hMpos _\n  have hBgt1 : 1 < B := Real.one_lt_rpow hMgt1 (by positivity)\n  set X : \u211d := max (max C0 0) (Real.exp B) with hX\n  refine \u27e8X, fun x hx q hq hqQ hqLog z hzlo hzhi => ?_\u27e9\n  have hxC0 : C0 \u2264 x := by\n    have h1 : C0 \u2264 max C0 0 := le_max_left C0 0\n    have h2 : max C0 0 \u2264 X := le_max_left _ _\n    linarith\n  have hXexp : Real.exp B \u2264 x := by\n    have h1 : Real.exp B \u2264 X := le_max_right _ _\n    linarith\n  have hBL : B \u2264 Real.log x := by\n    have h1 := Real.log_le_log (Real.exp_pos B) hXexp\n    simpa using h1\n  have hx1 : 1 < x := by\n    have h1 : 1 < Real.exp B := Real.one_lt_exp_iff.mpr hBpos\n    linarith\n  have hLpos : 0 < Real.log x := lt_of_lt_of_le hBpos hBL\n  have hLge1 : 1 \u2264 Real.log x := le_of_lt (lt_of_lt_of_le hBgt1 hBL)\n  obtain \u27e8hcard, hms\u27e9 := hC0 x hxC0 q hq hqQ\n  let L : \u211d := Real.log x\n  have hLpos' : 0 < L := hLpos\n  have hqhalf_pos : 0 < (q : \u211d) ^ (1 / 2 : \u211d) :=\n    Real.rpow_pos_of_pos (by exact_mod_cast (by linarith : 0 < q)) _\n  have hpow4_pos : 0 < L ^ (-2 * (2 * A)) := Real.rpow_pos_of_pos hLpos' _\n  have hprod_pos : 0 < (q : \u211d) ^ (1 / 2 : \u211d) * L ^ (-2 * (2 * A)) :=\n    mul_pos hqhalf_pos hpow4_pos\n  have hC0nonneg : 0 \u2264 C0 := by\n    have hcard0 : 0 \u2264 ((E (2 * A) x q).card : \u211d) := Nat.cast_nonneg _\n    have hprod : 0 \u2264 ((q : \u211d) ^ (1 / 2 : \u211d) * L ^ (-2 * (2 * A))) * C0 := by\n      have hc := hcard\n      simp only [L] at *\n      linarith [show C0 * (q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * (2 * A)) =\n        ((q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * (2 * A))) * C0 by ring]\n    exact nonneg_of_mul_nonneg_right hprod hprod_pos\n  have hqhalf_le : (q : \u211d) ^ (1 / 2 : \u211d) \u2264 L ^ (2 * A) := by\n    have hstep : (q : \u211d) ^ (1 / 2 : \u211d) \u2264\n        (Real.log x ^ (4 * A)) ^ (1 / 2 : \u211d) :=\n      Real.rpow_le_rpow (Nat.cast_nonneg q) (by simpa [L] using hqLog) (by norm_num)\n    have hpow : (Real.log x ^ (4 * A)) ^ (1 / 2 : \u211d) = L ^ (2 * A) := by\n      change (L ^ (4 * A)) ^ (1 / 2 : \u211d) = L ^ (2 * A)\n      rw [\u2190 Real.rpow_mul hLpos'.le]\n      congr 1\n      ring\n    calc (q : \u211d) ^ (1 / 2 : \u211d) \u2264 (Real.log x ^ (4 * A)) ^ (1 / 2 : \u211d) := hstep\n      _ = L ^ (2 * A) := hpow\n  have hadd_exp : L ^ (2 * A) * L ^ (-2 * (2 * A)) = L ^ (-2 * A) := by\n    rw [\u2190 Real.rpow_add hLpos']\n    congr 1\n    ring\n  have hcard_le : ((E (2 * A) x q).card : \u211d) \u2264 C0 * L ^ (-2 * A) := by\n    have hnonnegpow : 0 \u2264 L ^ (-2 * (2 * A)) := Real.rpow_nonneg hLpos'.le _\n    calc\n      ((E (2 * A) x q).card : \u211d)\n          \u2264 C0 * (q : \u211d) ^ (1 / 2 : \u211d) * L ^ (-2 * (2 * A)) := by\n            simpa [L] using hcard\n      _ = C0 * ((q : \u211d) ^ (1 / 2 : \u211d) * L ^ (-2 * (2 * A))) := by ring\n      _ \u2264 C0 * (L ^ (2 * A) * L ^ (-2 * (2 * A))) := by\n            exact mul_le_mul_of_nonneg_left\n              (mul_le_mul_of_nonneg_right hqhalf_le hnonnegpow) hC0nonneg\n      _ = C0 * L ^ (-2 * A) := by rw [hadd_exp]\n  have hpowL : L ^ (-2 * A) \u2264 1 / M := by\n    have h1 : L ^ (-2 * A) \u2264 B ^ (-2 * A) :=\n      Real.rpow_le_rpow_of_nonpos hBpos hBL (by linarith)\n    have h2 : B ^ (-2 * A) = M ^ (-1 : \u211d) := by\n      rw [hB, \u2190 Real.rpow_mul hMpos.le]\n      congr 1\n      have h2A : (2 * A) \u2260 0 := by positivity\n      calc (1 / (2 * A)) * (-2 * A)\n          = (2 * A)\u207b\u00b9 * (-(2 * A)) := by rw [one_div]; ring\n        _ = -((2 * A)\u207b\u00b9 * (2 * A)) := by ring\n        _ = -1 := by rw [inv_mul_cancel\u2080 h2A]\n    have h2' : B ^ (-2 * A) = 1 / M := by\n      rw [h2, Real.rpow_neg hMpos.le]\n      simp [one_div]\n    exact h1.trans_eq h2'\n  have hsmall : C0 * L ^ (-2 * A) < 1 := by\n    have h1 : C0 * L ^ (-2 * A) \u2264 C0 * (1 / M) :=\n      mul_le_mul_of_nonneg_left hpowL hC0nonneg\n    have h2 : C0 * (1 / M) \u2264 (M - 2) * (1 / M) :=\n      mul_le_mul_of_nonneg_right hCm (by positivity)\n    have h3 : (M - 2) * (1 / M) < 1 := by\n      have heq : (M - 2) * (1 / M) = (M - 2) / M := by ring\n      rw [heq, div_lt_one hMpos]\n      linarith\n    linarith\n  have hcardltR : ((E (2 * A) x q).card : \u211d) < 1 := hcard_le.trans_lt hsmall\n  have hcardltNat : (E (2 * A) x q).card < 1 := by exact_mod_cast hcardltR\n  have hEempty : E (2 * A) x q = \u2205 :=\n    Finset.card_eq_zero.mp (Nat.lt_one_iff.mp hcardltNat)\n  let Y : \u211d := x ^ (11 / 20 + \u03b5)\n  have hYpos : 0 < Y := Real.rpow_pos_of_pos (by linarith) _\n  have hab : Y / 2 \u2264 3 * Y := by linarith\n  let f : DirichletCharacter \u2102 q \u2192 \u211d := fun \u03c7 =>\n    \u222b y in (Y / 2)..(3 * Y),\n      \u2016\u2211 m \u2208 (rightInterval \u03b5 x).filter\n          (fun m : \u2115 => y \u2264 (m : \u211d) \u2227 (m : \u211d) \u2264 y + y * z),\n        ((lowerShortWeight \u03c9 \u03b5 x m : \u2102) * \u03c7 (m : ZMod q) -\n          Thm2.delta \u03c7 * lowerV0 \u03c9 \u03b5 / Real.log (x ^ (11 / 20 + \u03b5)))\u2016 ^ 2\n  have hf_nonneg : \u2200 \u03c7, 0 \u2264 f \u03c7 := fun \u03c7 =>\n    intervalIntegral.integral_nonneg hab (fun _ _ => by positivity)\n  have hsumall : \u2211 \u03c7 \u2208 (Finset.univ : Finset (DirichletCharacter \u2102 q)), f \u03c7 \u2264\n      C0 * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * Y * L ^ (-(2 * A)) := by\n    have hms' := hms z hzlo hzhi\n    simpa [f, Y, L, hEempty] using hms'\n  have hsingle : f 1 \u2264 \u2211 \u03c7 \u2208 (Finset.univ : Finset (DirichletCharacter \u2102 q)), f \u03c7 :=\n    Finset.single_le_sum (fun \u03c7 _ => hf_nonneg \u03c7) (Finset.mem_univ 1)\n  let P : \u211d := ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * Y\n  have hP0 : 0 \u2264 P := mul_nonneg (sq_nonneg _) hYpos.le\n  have hLneg_le : L ^ (-(2 * A)) \u2264 L ^ (-A) := by\n    exact Real.rpow_le_rpow_of_exponent_le hLge1 (by nlinarith)\n  have hC0leC : C0 \u2264 X := by\n    have h1 : C0 \u2264 max C0 0 := le_max_left C0 0\n    have h2 : max C0 0 \u2264 X := le_max_left _ _\n    linarith\n  have hCnonneg : 0 \u2264 X := by\n    have h1 : 0 \u2264 max C0 0 := le_max_right C0 0\n    have h2 : max C0 0 \u2264 X := le_max_left _ _\n    linarith\n  change f 1 \u2264 X * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 *\n      x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)\n  calc\n    f 1 \u2264 \u2211 \u03c7 \u2208 (Finset.univ : Finset (DirichletCharacter \u2102 q)), f \u03c7 := hsingle\n    _ \u2264 C0 * P * L ^ (-(2 * A)) := by\n          simpa [P, mul_assoc] using hsumall\n    _ = C0 * (P * L ^ (-(2 * A))) := by ring\n    _ \u2264 X * (P * L ^ (-(2 * A))) :=\n          mul_le_mul_of_nonneg_right hC0leC\n            (mul_nonneg hP0 (Real.rpow_nonneg hLpos.le _))\n    _ \u2264 X * (P * L ^ (-A)) := by\n          apply mul_le_mul_of_nonneg_left _ hCnonneg\n          exact mul_le_mul_of_nonneg_left hLneg_le hP0\n    _ = X * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 *\n          x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) := by\n          simp [P, Y]\n          ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_exceptional_pair_unique.lean",
+   "result": "0 sites closed",
+   "seconds": 1605
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_low_z.lean",
+   "result": "1 sites closed",
+   "seconds": 495
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 1767
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp598Theorem6LeavesKawadaS136Minor.lean",
+   "result": "0 sites closed",
+   "seconds": 614
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/S10_prop75merged.lean",
+   "result": "0 sites closed",
+   "seconds": 430
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122Lemma34Leaves51.lean",
+   "result": "0 sites closed",
+   "seconds": 924
+  }
+ ],
+ "summary": {
+  "requests": 29,
+  "http429": 4,
+  "http_other": 7,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 6,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 5842
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 1,
+   "http429": 3,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 17943
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
