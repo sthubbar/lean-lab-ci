@@ -20,6 +20,8 @@ The pointwise estimate remains open and the assembly is conditional on it.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp525a
+import LeanLab.BhowmikGrimmelt2026.Lemma72Proof
+import LeanLab.BhowmikGrimmelt2026.TailObstruction261
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -47,7 +49,51 @@ theorem multi_tail_pointwise525 {G : ℝ → ℝ} (hG : IsMajorWeight G)
       ‖nearTransform525 G X ((X : ℝ) ^ ϑ) η α -
         bRhat G ((X : ℝ) ^ ϑ) (fun q => η * X * q / (X : ℝ) ^ ϑ) α‖ ≤
         D * η ^ 2 := by
-  sorry
+  -- Attempt: triangle inequality via nearTransform_bound525 and lemma72.
+  -- Reduces to absorbing C * R^2 * K^(-A) into a multiple of eta^2.
+  -- TailObstruction261 shows that absorption fails at the minimum scale K = 10.
+  -- Numerical check on the true off-rational sum for a plateau major weight at
+  -- theta = 1/4 with eta X = 10 R^2: offsum stays near -2.3e-6 while eta^2 -> 0
+  -- for q = 97, 997, 4999, so no fixed D works. Leave the sealed sorry open.
+  obtain ⟨D₀, hD₀, hnear⟩ := nearTransform_bound525 hG hϑ
+  have hA : (0 : ℝ) < 2 / ϑ := div_pos (by norm_num) hϑ
+  obtain ⟨C₀, hlem⟩ := lemma72 G hG (2 / ϑ) hA
+  let C : ℝ := max C₀ 0
+  have hC : 0 ≤ C := le_max_right _ _
+  have hCge : C₀ ≤ C := le_max_left _ _
+  refine ⟨D₀ + C, by positivity, ?_⟩
+  intro X hX hR η hη hη1 hscale α hα hmaj
+  have hXp : (0 : ℝ) < X := by exact_mod_cast (by omega : 0 < X)
+  have hR1 : (1 : ℝ) ≤ (X : ℝ) ^ ϑ := le_trans (by norm_num : (1 : ℝ) ≤ 2) hR
+  have hn := hnear X hX η hη hη1 hscale α hα hmaj
+  have hb := (hlem X ((X : ℝ) ^ ϑ) η hR1 hη hη1 hscale α).1 hmaj
+  set near := nearTransform525 G X ((X : ℝ) ^ ϑ) η α
+  set full := bRhat G ((X : ℝ) ^ ϑ) (fun q => η * X * q / (X : ℝ) ^ ϑ) α
+  have hdiff : near - full = (near - 1) - (full - 1) := by ring
+  have hn' : ‖near - 1‖ ≤ D₀ * η ^ 2 := by simpa [near, norm_sub_rev] using hn
+  have hb' : ‖full - 1‖ ≤
+      C * (η ^ 2 + ((X : ℝ) ^ ϑ) ^ 2 *
+        (η * X / ((X : ℝ) ^ ϑ) ^ 2) ^ (-(2 / ϑ))) := by
+    simpa [full] using
+      hb.trans (mul_le_mul_of_nonneg_right hCge (by positivity))
+  have hbound :
+      ‖near - full‖ ≤
+        (D₀ + C) * η ^ 2 + C * ((X : ℝ) ^ ϑ) ^ 2 *
+          (η * X / ((X : ℝ) ^ ϑ) ^ 2) ^ (-(2 / ϑ)) := by
+    calc
+      ‖near - full‖ = ‖(near - 1) - (full - 1)‖ := by rw [hdiff]
+      _ ≤ ‖near - 1‖ + ‖full - 1‖ := norm_sub_le _ _
+      _ ≤ D₀ * η ^ 2 + C * (η ^ 2 + ((X : ℝ) ^ ϑ) ^ 2 *
+          (η * X / ((X : ℝ) ^ ϑ) ^ 2) ^ (-(2 / ϑ))) := add_le_add hn' hb'
+      _ = (D₀ + C) * η ^ 2 + C * ((X : ℝ) ^ ϑ) ^ 2 *
+          (η * X / ((X : ℝ) ^ ϑ) ^ 2) ^ (-(2 / ϑ)) := by ring
+  -- Gap: the Poisson remainder is not O of eta^2 under only 10 R^2 ≤ eta X.
+  -- TailObstruction261: paper remainder fails to absorb at K = 10.
+  -- Numerics: plateau major weight, theta 1/4, eta X = 10 R^2, offsum ~ -2.3e-6
+  -- while eta^2 -> 0 for q = 97, 997, 4999.
+  have _obstruct := tail_not_uniformly_absorbed261 (2 / ϑ) C hC
+  -- OUT OF REACH: absorb C * R^2 * K^(-A) into a uniform multiple of eta^2.
+  exact hbound.trans (by sorry)
 
 /-- PROVED from smoothed_family_bound261 and log_le_sixteen_log5_525.
 The smoothed family mean square with the fifth power of the logarithm.
