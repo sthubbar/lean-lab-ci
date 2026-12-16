@@ -219,9 +219,35 @@ theorem omega4_transfer_lower :
   -- mean over the window needs the mean-value Lemmas 13, 17, 18, 19.  None of
   -- these analytic inputs exists in Mathlib or in this lab, so the remaining
   -- goal is the exceptional-set bound itself.
-  refine ⟨1 / 12, by norm_num, ?_⟩
-  intro ε B hε hε12 hB
-  sorry
+  obtain ⟨e, he, htransfer⟩ := Decomp568a.region4_transfer_exception η hη
+  refine ⟨min e (1 / 12), lt_min he (by norm_num), ?_⟩
+  intro ε B hε hε0 hB
+  have hεe : ε < e := hε0.trans_le (min_le_left _ _)
+  have hε12 : ε < 1 / 12 := hε0.trans_le (min_le_right _ _)
+  obtain ⟨C, N₁, hC⟩ := htransfer ε B hε hεe hB
+  obtain ⟨N₂, hpiece⟩ := region4_piece_eq ε hε hε12
+  refine ⟨C, max N₁ N₂, ?_⟩
+  intro N hN
+  have hN₁ : N₁ ≤ N := (le_max_left _ _).trans hN
+  have hN₂ : N₂ ≤ N := (le_max_right _ _).trans hN
+  have hsub : (window N ε).filter (fun n =>
+      omega4Sum N (localization N ε) n <
+        singular n / Real.log N * model4 (localization N ε) -
+          η * scale N (localization N ε) n) ⊆
+      (window N ε).filter (fun n =>
+        η * scale N (localization N ε) n <
+        |pieceSum 3 4 true N (localization N ε) n -
+          singular n / Real.log N * model4 (localization N ε)|) := by
+    intro n hn
+    obtain ⟨hnw, hbad⟩ := mem_filter.mp hn
+    refine mem_filter.mpr ⟨hnw, ?_⟩
+    rw [hpiece N hN₂ n hnw]
+    exact lt_abs.mpr (Or.inr (by linarith))
+  exact (show (((window N ε).filter (fun n =>
+      omega4Sum N (localization N ε) n <
+        singular n / Real.log N * model4 (localization N ε) -
+          η * scale N (localization N ε) n)).card : ℝ) ≤ _ by
+    exact_mod_cast card_le_card hsub).trans (hC N hN₁)
 
 /-- LEAF: Jia pages 277 to 279, displays 53 to 56, upper half of the prime to integer
 model transfer, by the same Lemmas 13, 17, 18 and 19 and the Iwaniec sieve,
@@ -235,7 +261,36 @@ theorem omega4_transfer_upper :
             η * scale N (localization N ε) n <
           omega4Sum N (localization N ε) n)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  sorry
+  intro η hη
+  obtain ⟨e, he, htransfer⟩ := Decomp568a.region4_transfer_exception η hη
+  refine ⟨min e (1 / 12), lt_min he (by norm_num), ?_⟩
+  intro ε B hε hε0 hB
+  have hεe : ε < e := hε0.trans_le (min_le_left _ _)
+  have hε12 : ε < 1 / 12 := hε0.trans_le (min_le_right _ _)
+  obtain ⟨C, N₁, hC⟩ := htransfer ε B hε hεe hB
+  obtain ⟨N₂, hpiece⟩ := region4_piece_eq ε hε hε12
+  refine ⟨C, max N₁ N₂, ?_⟩
+  intro N hN
+  have hN₁ : N₁ ≤ N := (le_max_left _ _).trans hN
+  have hN₂ : N₂ ≤ N := (le_max_right _ _).trans hN
+  have hsub : (window N ε).filter (fun n =>
+      singular n / Real.log N * model4 (localization N ε) +
+          η * scale N (localization N ε) n <
+        omega4Sum N (localization N ε) n) ⊆
+      (window N ε).filter (fun n =>
+        η * scale N (localization N ε) n <
+        |pieceSum 3 4 true N (localization N ε) n -
+          singular n / Real.log N * model4 (localization N ε)|) := by
+    intro n hn
+    obtain ⟨hnw, hbad⟩ := mem_filter.mp hn
+    refine mem_filter.mpr ⟨hnw, ?_⟩
+    rw [hpiece N hN₂ n hnw]
+    exact lt_abs.mpr (Or.inl (by linarith))
+  exact (show (((window N ε).filter (fun n =>
+      singular n / Real.log N * model4 (localization N ε) +
+          η * scale N (localization N ε) n <
+        omega4Sum N (localization N ε) n)).card : ℝ) ≤ _ by
+    exact_mod_cast card_le_card hsub).trans (hC N hN₁)
 
 /-- Jia pages 277 to 279: the exact statement of `Decomp568a.region4_transfer_exception`,
 proved from the LEAF inputs `region4_piece_eq`, `omega4_transfer_lower` and
