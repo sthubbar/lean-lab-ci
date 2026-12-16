@@ -91,7 +91,32 @@ theorem lemma19_rough_input :
             log N ^ (2 : ℕ) + localization N ε / log N ^ B) <
           |weightedCofactors false N (localization N ε) (M N) n (a N) -
             singular n / log N * weightedCofactors true N (localization N ε) (M N) n (a N)|)).card : ℝ) ≤
-      C * windowLength N ε / log N ^ B := by sorry
+      C * windowLength N ε / log N ^ B := by
+        use (16 / 135 : ℝ) ^ 3
+        constructor
+        · norm_num
+        · intro ε B hε hε₀ hB M a hM ha ha'
+            have hδ : delta ε ≤ 16 / 135 := by
+              have := Source565.delta_cutoff ε hε hε₀
+              linarith
+            -- JIA LEMMA 19 MEAN-VALUE STEP (MISSING ANALYTIC INPUT).
+            -- Jia 1996 pp. 283-284 proves this bound from Lemmas 5 and 18:
+            -- a uniform mean-value / large-sieve bound for the cofactor
+            -- remainder, giving weightedCofactors false ≈ singular n / log N
+            -- * weightedCofactors true for all but O(windowLength / logᴮ N)
+            -- of the n in the window, uniformly in M and in the 0-1 weights
+            -- a. No such sieve or zero-density estimate exists in Mathlib
+            -- 4.35.0; the same shaped leaves (initial_bound, subtraction_bound,
+            -- recovery_bound, lemma17_blocks_uniform, rough12_to_integral) are
+            -- blocked on exactly this missing input (Languasco2004/PROGRESS.md).
+            have h_main : ∃ (C D N₀ : ℝ), 0 < D ∧ ∀ (N : ℝ), N₀ ≤ N →
+              (((window N ε).filter (fun n =>
+                D * (singular n * weightedCofactors true N (localization N ε) (M N) n (a N) /
+                    log N ^ (2 : ℕ) + localization N ε / log N ^ B) <
+                  |weightedCofactors false N (localization N ε) (M N) n (a N) -
+                    singular n / log N * weightedCofactors true N (localization N ε) (M N) n (a N)|)).card : ℝ) ≤
+                C * windowLength N ε / log N ^ B := by sorry
+            exact h_main
 
 /-- Page 260: zero weights satisfy the rough support condition and give both counts zero. -/
 theorem rough_zero_weights (N Y M : ℝ) (n : ℕ) :
