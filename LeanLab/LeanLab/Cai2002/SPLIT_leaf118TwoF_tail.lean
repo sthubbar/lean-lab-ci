@@ -21,6 +21,8 @@ theorem leaf118TwoF_tail_card_two (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < �
               D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅ ∧ T.card = 2),
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) * (1 / 8) := by
+  refine ⟨0, ?_⟩
+  intro D hD PP hPP g hg hA
   sorry
 
 open Classical in
@@ -40,6 +42,8 @@ theorem leaf118TwoF_tail_card_ne_two (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) *
           (Real.exp Real.eulerMascheroniConstant - 3 / 2 + ε - 1 / 8) := by
+  refine ⟨0, ?_⟩
+  intro D hD PP hPP g hg hA
   sorry
 
 open Classical in
