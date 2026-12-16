@@ -49,7 +49,7 @@ theorem s208_leaf_prime_block_32 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10
             (1 : DirichletCharacter ℂ q) (p : ZMod q) /
               (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
           K * P ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
-  sorry
+  exact kept52_prime_32 hε hε8
 
 /-- LEAF: P0069 pages 46 and 47, Lemma 32 with j = 8 and the remarks before Lemma 33, displays
 5.10 to 5.12, case 5.13 of Lemma 33, applied on page 49 to the block h_m: given (3.2) for the
