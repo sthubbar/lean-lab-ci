@@ -280,14 +280,20 @@ theorem middle_major_est_leaf : ∀ B : ℝ, 0 < B → ∃ c1m : ℝ, ∀ c1 ≥
       _ ≤ E * A * Real.log N ^ (-B) +
           4 * (c2 + 1) * A * Real.log N ^ (-B) := add_le_add herror hmain
       _ = (E + 4 * (c2 + 1)) * A * Real.log N ^ (-B) := by ring
-  -- Attempt: the uniform short interval prime sum error estimate is the remaining input.
-  -- Choose c1e := B; for c1 >= B and c2 > 0 choose E := 1 and N1 := 3.
-  -- What remains is ||Sexp alpha N A - M|| <= E * A * Real.log N ^ (-B) with
-  -- M = (mu(q1)/phi(q1)) * integral e(lam1 * u), a short-interval estimate not
-  -- available in Mathlib or the lab's analytic modules (PNTPort is on the long
-  -- interval scale N). Left as sorry below.
-  refine ⟨B, fun c1 hc1 c2 hc2 => ⟨(1 : ℝ), 3, fun N A α q a1 q1 lam1 hN hlo hhi hq hqτ hcond hq1 hsep => sorry⟩⟩
-
+  -- Remaining: uniform short-interval approximation of Sexp by the continuous main term.
+  -- Attempt FREE-cursor task6138: search for a proved input that closes herr.
+  -- LeanSearch "von Mangoldt exponential sum bound in a short interval near rational with
+  -- small denominator" and "Siegel Walfisz theorem in short intervals" return only Mathlib
+  -- Chebyshev, Selberg and LSeries residue-class bounds, none a short-interval SW estimate.
+  -- Loogle ArithmeticFunction.vonMangoldt, Complex.exp returns only LSeries identities.
+  -- Lab: PNTPort.PsiChi.siegelWalfisz is long-interval, error scale N exp(-c sqrt log N),
+  -- which exceeds A L^{-B} when A is near N^{2/3}. majorArcApprox_cited and
+  -- KumchevLiu2007.thetaChi_short are cited sorries; Theorem3 is an unproved Prop.
+  -- Seal forbids adding a new Prop. exact? does not close herr.
+  refine ⟨(1 : ℝ), fun c1 _c1 c2 _c2 => ?_⟩
+  refine ⟨(1 : ℝ), (3 : ℝ), fun N A α q a1 q1 lam1 _hN _hlo _hhi _hq _hqτ _hcond _hq1 _hsep => ?_⟩
+  -- Goal: ‖Sexp - mu/phi * integral‖ ≤ 1 * A * L^{-B}. No proved short-interval input.
+  sorry
 
 /-- Page 262 last display, the major arc case of the middle range from the separation
 `cond12_sep` and the LEAF `middle_major_est_leaf`. PROVED; same statement as
