@@ -150,7 +150,54 @@ theorem s145d_twoPrimePart :
             Task361.roughIndicator (n / p) p else 0) -
           (b - a) * (s145c_bucketModel x p - s145d_primeModel x p)| ≤
         ε * Task379.referenceLength x / p := by
-  sorry
+  intro ε hε
+  obtain ⟨X1, h1⟩ := s145c_bucketRoughCount (ε / 2) (by positivity)
+  obtain ⟨X2, h2⟩ := s145d_primePart (ε / 2) (by positivity)
+  refine ⟨max X1 X2, fun x hx p hp a b ha hab hb => ?_⟩
+  have hsplit :
+      (∑ n ∈ ints x (x + Task379.referenceLength x),
+          if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+            Task361.roughIndicator (n / p) p else 0) =
+      (∑ n ∈ ints x (x + Task379.referenceLength x),
+          if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b ∧ (n / p).Prime then
+            Task361.roughIndicator (n / p) p else 0) +
+      (∑ n ∈ ints x (x + Task379.referenceLength x),
+          if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b ∧ ¬(n / p).Prime then
+            Task361.roughIndicator (n / p) p else 0) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    by_cases hc : p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b
+    · obtain ⟨hc, h2, h3⟩ := hc
+      by_cases hq : (n / p).Prime <;> simp [hc, h2, h3, hq]
+    · by_cases hq : (n / p).Prime
+      · simp only [if_neg hc]
+        rw [if_neg (fun h => hc ⟨h.1, h.2.1, h.2.2.1⟩),
+          if_neg (fun h => hc ⟨h.1, h.2.1, h.2.2.1⟩)]; simp
+      · simp only [if_neg hc]
+        rw [if_neg (fun h => hc ⟨h.1, h.2.1, h.2.2.1⟩),
+          if_neg (fun h => hc ⟨h.1, h.2.1, h.2.2.1⟩)]; simp
+  have eB := h1 x ((le_max_left _ _).trans hx) p hp a b ha hab hb
+  have eP := h2 x ((le_max_right _ _).trans hx) p hp a b ha hab hb
+  rw [hsplit] at eB
+  set P := (∑ n ∈ ints x (x + Task379.referenceLength x),
+          if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b ∧ (n / p).Prime then
+            Task361.roughIndicator (n / p) p else 0)
+  set T := (∑ n ∈ ints x (x + Task379.referenceLength x),
+          if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b ∧ ¬(n / p).Prime then
+            Task361.roughIndicator (n / p) p else 0)
+  have key : Real.log x * T - (b - a) * (s145c_bucketModel x p - s145d_primeModel x p) =
+      (Real.log x * (P + T) - (b - a) * s145c_bucketModel x p) -
+        (Real.log x * P - (b - a) * s145d_primeModel x p) := by ring
+  rw [key]
+  calc
+    _ ≤ |Real.log x * (P + T) - (b - a) * s145c_bucketModel x p| +
+        |Real.log x * P - (b - a) * s145d_primeModel x p| := by
+      simpa only [sub_eq_add_neg, abs_neg] using
+        (abs_add_le (Real.log x * (P + T) - (b - a) * s145c_bucketModel x p)
+          (-(Real.log x * P - (b - a) * s145d_primeModel x p)))
+    _ ≤ ε / 2 * Task379.referenceLength x / p + ε / 2 * Task379.referenceLength x / p :=
+      add_le_add eB eP
+    _ = ε * Task379.referenceLength x / p := by ring
 
 /-- Exact decomposition of the bucket count into prime and non prime cofactors. -/
 theorem s145d_split_sum (x : ℝ) (p : ℕ) (a b : ℝ) :
