@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_negative_bottom_order_upper_upper_half
+import LeanLab.HelfgottMajor.ZeroCount1623
 
 /-!
 Decomposition of `negative_bottom_order_upper_upper_half_last_third` in
@@ -29,21 +29,34 @@ three leaves are OPEN.
 
 Each leaf bounds a sub-third of the sum the sealed statement bounds, at a sub-third of its
 budget: a range of height one seventy-second rather than one twenty-fourth. The split is a
-partition of the range and not a decomposition of the counting argument, and it is faithful at
-every scale: the gap between a count and its budget stays the same fraction of the counted range,
-because a budget that is one seventy-second of the parent budget for a window that is one
-seventy-second of the parent window asks for exactly the per unit height density that the sealed
-statement asks for. A leaf therefore falls short of its budget exactly as far as the sealed
-statement falls short of its own.
+partition of the range and not a decomposition of the counting argument. The three local bounds
+imply the parent bound, but the parent bound does not imply a third of its budget for each
+sub-window. Interval inclusion alone gives only the full parent budget.
 
 Closing any of the three would need explicit certified zero data or a zero-free region for
 `L(s, χ)` near height one, neither of which is available in this environment.
+The proofs below discharge the empty-window cases at cutoffs at most thirty-seven thirty-sixths,
+seventy-three seventy-seconds and one respectively. The remaining larger-cutoff cases are open.
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.DecompF7076
-open Real LeanLab.HelfgottArcs Decomp269a Decomp269b Decomp389b
+open Real
+
+/-- A window below minus the cutoff contains no index of the truncated zero sum. -/
+lemma ordinate_window_sum_eq_zero_of_cutoff (q : ℕ) [NeZero q]
+    (χ : DirichletCharacter ℂ q) (T a b : ℝ) (hT : T ≤ -b) :
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | a ≤ ρ.val.im ∧ ρ.val.im < b}
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) = 0 := by
+  refine (tsum_congr fun ρ => ?_).trans (tsum_zero)
+  apply Set.indicator_of_notMem
+  intro hmem
+  have him := (abs_le.mp ρ.property.2.2.2).1
+  change a ≤ ρ.val.im ∧ ρ.val.im < b at hmem
+  linarith [hmem.2]
 
 /-- LEAF 1 of 3. The first sub-third of the last third window. The multiplicity sum of the zeros
 of the window from minus twenty-five twenty-fourths to minus thirty-seven thirty-sixths is at
@@ -58,7 +71,13 @@ theorem negative_bottom_order_upper_upper_half_last_third_first_subthird (q : �
         Set.indicator {ρ | -(25 / 24 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(37 / 36 : ℝ)}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 72 := by
-  sorry
+  have hbudget : 0 ≤ (0.15 * log (q : ℝ) + 3.389) / 72 := by
+    have hlog := Real.log_natCast_nonneg q
+    positivity
+  by_cases hT : T ≤ (37 / 36 : ℝ)
+  · rw [ordinate_window_sum_eq_zero_of_cutoff q χ T _ _ (by simpa using hT)]
+    exact hbudget
+  · sorry
 
 /-- LEAF 2 of 3. The second sub-third of the last third window. The multiplicity sum of the zeros
 of the window from minus thirty-seven thirty-sixths to minus seventy-three seventy-seconds is at
@@ -72,7 +91,13 @@ theorem negative_bottom_order_upper_upper_half_last_third_second_subthird (q : �
         Set.indicator {ρ | -(37 / 36 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -(73 / 72 : ℝ)}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 72 := by
-  sorry
+  have hbudget : 0 ≤ (0.15 * log (q : ℝ) + 3.389) / 72 := by
+    have hlog := Real.log_natCast_nonneg q
+    positivity
+  by_cases hT : T ≤ (73 / 72 : ℝ)
+  · rw [ordinate_window_sum_eq_zero_of_cutoff q χ T _ _ (by simpa using hT)]
+    exact hbudget
+  · sorry
 
 /-- LEAF 3 of 3. The third sub-third of the last third window. The multiplicity sum of the zeros
 of the window from minus seventy-three seventy-seconds to minus one is at most one seventy-second
@@ -86,7 +111,13 @@ theorem negative_bottom_order_upper_upper_half_last_third_third_subthird (q : �
         Set.indicator {ρ | -(73 / 72 : ℝ) ≤ ρ.val.im ∧ ρ.val.im < -1}
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ)) ρ) ≤
       (0.15 * log (q : ℝ) + 3.389) / 72 := by
-  sorry
+  have hbudget : 0 ≤ (0.15 * log (q : ℝ) + 3.389) / 72 := by
+    have hlog := Real.log_natCast_nonneg q
+    positivity
+  by_cases hT : T ≤ 1
+  · rw [ordinate_window_sum_eq_zero_of_cutoff q χ T _ _ (by simpa using hT)]
+    exact hbudget
+  · sorry
 
 /-- The sealed statement of `negative_bottom_order_upper_upper_half_last_third`, assembled from
 the three leaves. The window between minus twenty-five twenty-fourths and minus one is exhausted
@@ -222,5 +253,7 @@ theorem negative_bottom_order_upper_upper_half_last_third_F7076 (q : ℕ) [NeZer
     <;> norm_num
     <;> linarith
   linarith [hsum, h1, h2, h3, hbudget]
+
+#print axioms ordinate_window_sum_eq_zero_of_cutoff
 
 end LeanLab.HelfgottMajor.DecompF7076
