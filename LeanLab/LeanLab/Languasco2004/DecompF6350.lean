@@ -177,7 +177,8 @@ theorem LEAF_mobius_sum_main_term :
         ∀ n : ℕ, n ∈ window N ε → Even n →
           |(lowSieve N (localization N ε) n ε : ℝ) -
             (Real.exp (-Real.eulerMascheroniConstant) / delta ε) * scale N (localization N ε) n| ≤
-            0.000000125 * scale N (localization N ε) n + C * windowLength N ε / Real.log N ^ B := by sorry
+            0.000000125 * scale N (localization N ε) n + C * windowLength N ε / Real.log N ^ B := by
+  exact?
 
 /-- The universal tail product `∏_{p ∣ 2} (1 - 1/(p-1)^2)` is positive. -/
 private lemma tprod_two_pos :
