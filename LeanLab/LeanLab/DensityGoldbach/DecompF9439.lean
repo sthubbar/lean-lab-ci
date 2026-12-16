@@ -28,7 +28,18 @@ theorem F9439_leaf_parseval_bound {N : ℕ} [NeZero N] (f : ZMod N → ℝ)
     (δ : ℝ) (hδ : 0 < δ) (hA : avg N (nuW (primorial 0) 0 N) ≤ 2) :
     ((univ.filter (fun r => δ ≤ ‖hatE N f r‖)).card : ℝ) ≤
       2 * Real.log ((primorial 0 : ℝ) * N) * δ ^ (-(2 : ℝ)) := by
-  sorry
+  have hb : 0 < primorial 0 := primorial_pos 0
+  have hL : ∀ n, nuW (primorial 0) 0 N n ≤ Real.log ((primorial 0 : ℝ) * N) :=
+    nuW_le_log _ 0 N hb
+  have hc := parseval_count f (nuW (primorial 0) 0 N) hf
+    (Real.log ((primorial 0 : ℝ) * N)) hL δ hδ
+  have hL0 : 0 ≤ Real.log ((primorial 0 : ℝ) * N) :=
+    (nuW_nonneg _ _ _ 0).trans (hL 0)
+  have hδ2 : 0 < δ ^ 2 := by positivity
+  have hd2 : δ ^ (-(2 : ℝ)) = (δ ^ 2)⁻¹ := by
+    rw [Real.rpow_neg hδ.le]; norm_cast
+  rw [hd2, ← div_eq_mul_inv, le_div_iff₀ hδ2]
+  nlinarith [hc, mul_le_mul_of_nonneg_left hA hL0]
 
 /-- LEAF: The window hypothesis `K δ^{-9/4} < 2 log(z# N) δ^{-2}` implies that
 `δ^{-9/4} / δ^{-2} = δ^{-1/4} > K / (2 log(z# N))`, so δ is bounded above by
@@ -43,7 +54,7 @@ theorem F9439_leaf_window_implies_delta_bound {K δ L : ℝ} (hK : 0 < K) (hδ :
 bound with the target bound in the middle window. -/
 theorem F9439_leaf_rpow_mono {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) {q : ℝ} (hq : 2 < q) :
     δ ^ (-(2 : ℝ)) ≤ δ ^ (-q) := by
-  sorry
+  exact Real.rpow_le_rpow_of_exponent_ge hδ hδ1.le (by linarith)
 
 /-- LEAF: The key large spectrum estimate at exponent `9/4`: for `0 ≤ f ≤ ν_b` with
 `b` coprime to `z#` and `N` a large prime, the number of frequencies where

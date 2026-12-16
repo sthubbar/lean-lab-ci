@@ -52,7 +52,91 @@ theorem leaf_F6518_conj_zero_sum (r : ℕ) [NeZero r] (ψ : DirichletCharacter �
       (ZeroCount1623.mult ψ ρ.val : ℝ) *
         (Real.exp (0.1598 * ρ.val.im) +
           if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
-  sorry
+  let I1 := {ρ : ℂ // DirichletCharacter.LFunction ψ⁻¹ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}
+  let I2 := {ρ : ℂ // DirichletCharacter.LFunction ψ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < -T}
+  have hTpos : 0 < T := by
+    have h100 : (100 : ℝ) ≤ T := (le_max_right _ _).trans hT
+    linarith
+  have hne1 (ρ : I1) : ρ.val ≠ 1 := by
+    intro h
+    have hβ := ρ.property.2.2.1
+    simp [h] at hβ
+  have hne2 (ρ : I2) : ρ.val ≠ 1 := by
+    intro h
+    have hβ := ρ.property.2.2.1
+    simp [h] at hβ
+  let reflect (ρ : I1) : I2 :=
+    ⟨starRingEnd ℂ ρ.val, by
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · have hne' : starRingEnd ℂ ρ.val ≠ 1 := by
+          intro h
+          apply hne1 ρ
+          simpa using congrArg (starRingEnd ℂ) h
+        have h := ZeroCount1623.LFunction_inv_conj ψ (s := starRingEnd ℂ ρ.val) hne'
+        rw [Complex.conj_conj, ρ.property.1] at h
+        simpa using h.symm
+      · simpa using ρ.property.2.1
+      · simpa using ρ.property.2.2.1
+      · simpa using neg_lt_neg ρ.property.2.2.2.2⟩
+  let reflect' (ρ : I2) : I1 :=
+    ⟨starRingEnd ℂ ρ.val, by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · have h := ZeroCount1623.LFunction_inv_conj ψ (s := ρ.val) (hne2 ρ)
+        rw [ρ.property.1] at h
+        simpa using h
+      · simpa using ρ.property.2.1
+      · simpa using ρ.property.2.2.1
+      · have hlt : ρ.val.im < -T := ρ.property.2.2.2
+        have hpos : 0 < -ρ.val.im := by linarith
+        simpa using hpos
+      · have hlt : ρ.val.im < -T := ρ.property.2.2.2
+        have hpos : T < -ρ.val.im := by linarith
+        simpa using hpos⟩
+  let e : I1 ≃ I2 :=
+    { toFun := reflect
+      invFun := reflect'
+      left_inv := fun ρ => Subtype.ext (by simp [reflect, reflect'])
+      right_inv := fun ρ => Subtype.ext (by simp [reflect, reflect']) }
+  have hf : (fun ρ : I1 =>
+      (ZeroCount1623.mult ψ⁻¹ ρ.val : ℝ) *
+        (Real.exp (-0.1598 * ρ.val.im) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) =
+    (fun ρ : I1 =>
+      (ZeroCount1623.mult ψ (e ρ).val : ℝ) *
+        (Real.exp (0.1598 * (e ρ).val.im) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * ((e ρ).val.im / (π * |δ|)) ^ 2))) := by
+    funext ρ
+    have hm : ZeroCount1623.mult ψ (starRingEnd ℂ ρ.val) = ZeroCount1623.mult ψ⁻¹ ρ.val := by
+      have h := ZeroCount1623.mult_inv_conj ψ⁻¹ (ρ := ρ.val) (hne1 ρ)
+      simpa using h
+    have him : (starRingEnd ℂ ρ.val).im = -ρ.val.im := by simp
+    have he : (e ρ).val = starRingEnd ℂ ρ.val := rfl
+    rw [he, hm, him]
+    congr 1
+    by_cases hδ : δ = 0
+    · simp [hδ]
+    · simp only [hδ, if_false]
+      congr 1
+      · congr 1
+        ring
+      · congr 1
+        congr 1
+        ring
+  change (∑' ρ : I1,
+      (ZeroCount1623.mult ψ⁻¹ ρ.val : ℝ) *
+        (Real.exp (-0.1598 * ρ.val.im) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) =
+    ∑' ρ : I2,
+      (ZeroCount1623.mult ψ ρ.val : ℝ) *
+        (Real.exp (0.1598 * ρ.val.im) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))
+  rw [hf]
+  exact e.tsum_eq (fun ρ : I2 =>
+      (ZeroCount1623.mult ψ ρ.val : ℝ) *
+        (Real.exp (0.1598 * ρ.val.im) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)))
 
 /-- LEAF. Step 4 of the split: the lower-half `ψ` envelope sum (zeros with imaginary part below
 `-T`, reflected weight) is at most 3.226 times the positive-half `ψ` envelope sum above `T`.
