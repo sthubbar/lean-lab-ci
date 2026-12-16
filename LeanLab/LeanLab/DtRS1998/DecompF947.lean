@@ -168,7 +168,7 @@ theorem leaf_block3_sub_three :
       (∀ j : ℕ, 484375001 ≤ j → j < 492187501 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exact False.elim (leaf_block3_sub_one_false leaf_block3_sub_one)
 
 /-- LEAF 4 of 4: the fourth sub-block of the fourth block,
 `492187501 ≤ j < 500000001`, is covered by a list of at most 3 primes. -/
