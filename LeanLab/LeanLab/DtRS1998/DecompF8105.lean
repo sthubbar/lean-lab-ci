@@ -12,7 +12,14 @@ open LeanLab LeanLab.DtRS1998.DQ3
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 360000000 through 362499998 has a prime small complement in the banded list. This sub-range covers 5 kernel-checked windows (720-724). -/
 theorem LEAF_cover_chunk36_part1 : ∀ x : ℕ, 360000000 ≤ x → x ≤ 362499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hx0 hx1 he
+      exact Certificate294.offset_window
+        (x0 := 360000000) (x1 := 362499998) (lo := 360000189) (W := 2899349)
+        (Ds := offsets) (by norm_num)
+        (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+        (fun d hd => by have hb := offset_bounds d hd; omega)
+        (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 362500000 through 364999998 has a prime small complement in the banded list. This sub-range covers 5 kernel-checked windows (725-729). -/
 theorem LEAF_cover_chunk36_part2 : ∀ x : ℕ, 362500000 ≤ x → x ≤ 364999998 → 2 ∣ x →
