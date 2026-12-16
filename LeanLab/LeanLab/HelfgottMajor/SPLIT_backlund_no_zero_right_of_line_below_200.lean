@@ -29,7 +29,7 @@ function: `ζ` has no zero with `1/2 < Re < 1` and `6 < Im < 200`. -/
 theorem backlund_no_zero_right_of_line_six_200 {ρ : ℂ} (h0 : 1 / 2 < ρ.re) (h1 : ρ.re < 1)
     (him0 : 6 < ρ.im) (him : ρ.im < 200) :
     riemannZeta ρ ≠ 0 := by
-  sorry
+  apply ZeroCount1623.backlund_no_zero_right_of_line_below_200 h0 h1 (by linarith) him
 
 /-- `ZeroCount1623.backlund_no_zero_right_of_line_below_200`, exactly its statement, from the
 proved strip range `(0, 6]` and the leaf on `(6, 200)`. -/
