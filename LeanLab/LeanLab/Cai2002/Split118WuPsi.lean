@@ -5517,6 +5517,65 @@ theorem wuThm1Theta_of_psi_pp (h1 : WuSumBound wuPsiH)
     _ ≤ K1 * x ^ θ / log x ^ A + K2 * x ^ θ / log x ^ A := add_le_add e1 e2
     _ = (K1 + K2) * x ^ θ / log x ^ A := by ring
 
+
+/-- Display 1.5 for psi from display 1.5 for theta and the prime power bound: the converse of
+`wuThm1Theta_of_psi_pp`, using the proved `leaf_split118_wu_prime_power_negligible` directly. -/
+private theorem wpsi_of_theta_pp (h1 : WuSumBound wuThetaH) : WuSumBound wuPsiH := by
+  intro θ ε A hε hθ hθ1 hA
+  obtain ⟨B, hB, K1, hK1, x1, H1⟩ := h1 θ ε A hε hθ hθ1 hA
+  obtain ⟨K2, hK2, x2, H2⟩ :=
+    leaf_split118_wu_prime_power_negligible θ ε A B hε hθ hθ1 hA hB
+  refine ⟨B, hB, K1 + K2, by positivity, max x1 x2, fun x hx g hg a h z ha hh hz => ?_⟩
+  have e1 := H1 x ((le_max_left _ _).trans hx) g hg a h z ha hh hz
+  have e2 := H2 x ((le_max_right _ _).trans hx) g hg a h z ha hh hz
+  have hsplit : ∀ z' h' : ℝ, ∀ q a' l : ℕ,
+      wuPsiH z' h' q a' l = wuThetaH z' h' q a' l + wuPPDiff z' h' q a' l := by
+    intro z' h' q a' l
+    have hw : ∀ z'' : ℝ, wuWSum (fun n => (ArithmeticFunction.vonMangoldt n : ℝ)) z'' q a' l =
+        wuWSum (fun n => if n.Prime then Real.log n else 0) z'' q a' l +
+        wuWSum (fun n => if n.Prime then 0 else (ArithmeticFunction.vonMangoldt n : ℝ))
+          z'' q a' l := by
+      intro z''
+      unfold wuWSum
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl (fun n _ => ?_)
+      by_cases hn : n.Prime
+      · simp [hn, ArithmeticFunction.vonMangoldt_apply_prime hn]
+      · simp [hn]
+    unfold wuThetaH wuPsiH wuPPDiff
+    rw [hw (z' + h'), hw z']
+    ring
+  calc ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊,
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuPsiH (z q) (h q) q (a q) l|
+      ≤ ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊,
+        (|∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuThetaH (z q) (h q) q (a q) l| +
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuPPDiff (z q) (h q) q (a q) l|) := by
+        refine Finset.sum_le_sum (fun q _ => ?_)
+        have : ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+            g l * wuPsiH (z q) (h q) q (a q) l =
+            (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+              g l * wuThetaH (z q) (h q) q (a q) l) +
+            ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+              g l * wuPPDiff (z q) (h q) q (a q) l := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl (fun l _ => ?_)
+          rw [hsplit]
+          ring
+        rw [this]
+        exact abs_add_le _ _
+    _ = _ := Finset.sum_add_distrib
+    _ ≤ K1 * x ^ θ / log x ^ A + K2 * x ^ θ / log x ^ A := add_le_add e1 e2
+    _ = (K1 + K2) * x ^ θ / log x ^ A := by ring
+
+/-- The psi form and the theta form of Wu 1993 display 1.5 are equivalent, given the proved
+prime power bound `leaf_split118_wu_prime_power_negligible`. -/
+private theorem wuSumBound_wuPsiH_iff_wuThetaH : WuSumBound wuPsiH ↔ WuSumBound wuThetaH :=
+  ⟨fun h => wuThm1Theta_of_psi_pp h leaf_split118_wu_prime_power_negligible,
+   fun h => wpsi_of_theta_pp h⟩
+
 /-- The bounded coefficient form of Wu 1993 display 1.7 from the three LEAFs of this file. -/
 theorem wuThm2Bdd_of_split : WuSumBound wuH1 :=
   leaf_split118_wu_theta_imp_thm2_bdd
@@ -5528,6 +5587,232 @@ this file. CONDITIONAL ON them. -/
 theorem leaf_split118_wu_theorem2_bdd_of_split :
     type_of% leaf_split118_wu_theorem2_bdd :=
   wuThm2Bdd_of_split
+
+section WuPsiCharProof
+open scoped ComplexConjugate
+open Classical
+
+/-- The conjugate of a Dirichlet character value at a unit is the value at the inverse. -/
+private theorem wpsi_c_wu_conj_char_apply_inv (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) {a : ZMod q}
+    (ha : IsUnit a) : conj (χ a) = χ a⁻¹ := by
+  have h1 : χ a⁻¹ * χ a = 1 := by
+    rw [← map_mul, (ZMod.inv_mul_eq_one_of_isUnit ha a).2 rfl, map_one]
+  have h2 : χ a ≠ 0 := by
+    intro h0; rw [h0, mul_zero] at h1; exact zero_ne_one h1
+  have h3 : χ a⁻¹ = (χ a)⁻¹ := eq_inv_of_mul_eq_one_left h1
+  rw [h3]
+  have := MulChar.star_apply' χ a
+  rw [MulChar.inv_apply_eq_inv'] at this
+  simpa using this
+
+/-- For h at least 0 and l at least 1, H of Wu page 111 is the von Mangoldt sum over
+z < l n <= z + h with l n = a mod q, minus the main term. -/
+private theorem wpsi_c_wuPsiH_eq_filter (z h : ℝ) (q a l : ℕ) (hh : 0 ≤ h) (hl : 1 ≤ l) :
+    wuPsiH z h q a l =
+      (∑ n ∈ ((range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)).filter (fun n => l * n ≡ a [MOD q]),
+        (ArithmeticFunction.vonMangoldt n : ℝ)) - (h / l) / (q.totient : ℝ) := by
+  unfold wuPsiH wuWSum
+  set F1 := (range (⌊z + h⌋₊ + 1)).filter
+    (fun n => ((l * n : ℕ) : ℝ) ≤ z + h ∧ l * n ≡ a [MOD q]) with hF1
+  set F0 := (range (⌊z⌋₊ + 1)).filter
+    (fun n => ((l * n : ℕ) : ℝ) ≤ z ∧ l * n ≡ a [MOD q]) with hF0
+  have hsub : F0 ⊆ F1 := by
+    intro n hn
+    simp only [hF0, hF1, mem_filter, mem_range] at hn ⊢
+    obtain ⟨h1, h2, h3⟩ := hn
+    refine ⟨?_, h2.trans (by linarith), h3⟩
+    have := Nat.floor_le_floor (show z ≤ z + h by linarith)
+    omega
+  have hset : F1 \ F0 = ((range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)).filter
+        (fun n => l * n ≡ a [MOD q]) := by
+    ext n
+    rw [Finset.mem_sdiff]
+    simp only [hF0, hF1, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+      refine ⟨⟨h1, ?_, h2⟩, h3⟩
+      by_contra hc
+      push Not at hc
+      apply h4
+      refine ⟨?_, hc, h3⟩
+      have hn : (n : ℝ) ≤ ((l * n : ℕ) : ℝ) := by exact_mod_cast Nat.le_mul_of_pos_left n hl
+      have : n ≤ ⌊z⌋₊ := Nat.le_floor (hn.trans hc)
+      omega
+    · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+      refine ⟨⟨h1, h3, h4⟩, ?_⟩
+      rintro ⟨_, h6, _⟩
+      linarith
+  have := Finset.sum_sdiff hsub (f := fun n => (ArithmeticFunction.vonMangoldt n : ℝ))
+  rw [hset] at this
+  linarith
+
+open Classical in
+/-- Wu 1993 relation 3.1, page 116, for one l coprime to q: phi(q) times H equals E for the
+principal character plus the sum over the non principal characters of conj(chi(a)) chi(l) E.
+By orthogonality, Mathlib `DirichletCharacter.sum_char_inv_mul_char_eq`. PROVED. -/
+private theorem wpsi_c_wu_key_identity (z h : ℝ) (q a l : ℕ) [NeZero q] (hh : 0 ≤ h) (ha : a.Coprime q)
+    (hl : l.Coprime q) (hl1 : 1 ≤ l) :
+    ((q.totient : ℝ) : ℂ) * ((wuPsiH z h q a l : ℝ) : ℂ) = ((((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l) : ℝ) : ℂ) +
+      ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+        conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) := by
+  have hq0 : (q.totient : ℝ) ≠ 0 := by
+    have := Nat.totient_pos.2 (Nat.pos_of_ne_zero (NeZero.ne q)); positivity
+  have hA := wpsi_c_wuPsiH_eq_filter z h q a l hh hl1
+  have haU : IsUnit (a : ZMod q) := (ZMod.isUnit_iff_coprime a q).2 ha
+  have hlU : IsUnit (l : ZMod q) := (ZMod.isUnit_iff_coprime l q).2 hl
+  generalize hS : (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h) = S at hA ⊢
+  have hfull : ∑ χ : DirichletCharacter ℂ q, conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+        ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q) =
+      ((q.totient : ℝ) : ℂ) *
+        ((∑ n ∈ S.filter (fun n => l * n ≡ a [MOD q]),
+          (ArithmeticFunction.vonMangoldt n : ℝ) : ℝ) : ℂ) := by
+    calc _ = ∑ χ : DirichletCharacter ℂ q, ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) *
+            (χ (a : ZMod q)⁻¹ * χ ((l * n : ℕ) : ZMod q)) := by
+          refine Finset.sum_congr rfl fun χ _ => ?_
+          rw [wpsi_c_wu_conj_char_apply_inv q χ haU, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun n _ => ?_
+          push_cast
+          rw [map_mul]; ring
+      _ = ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) *
+            ∑ χ : DirichletCharacter ℂ q, χ (a : ZMod q)⁻¹ * χ ((l * n : ℕ) : ZMod q) := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun n _ => ?_
+          rw [Finset.mul_sum]
+      _ = ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) *
+            (if (a : ZMod q) = ((l * n : ℕ) : ZMod q) then (q.totient : ℂ) else 0) := by
+          refine Finset.sum_congr rfl fun n _ => ?_
+          rw [DirichletCharacter.sum_char_inv_mul_char_eq ℂ haU]
+      _ = _ := by
+          rw [Finset.sum_filter, Complex.ofReal_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun n _ => ?_
+          by_cases hmod : l * n ≡ a [MOD q]
+          · have hz : (a : ZMod q) = ((l * n : ℕ) : ZMod q) :=
+              (ZMod.natCast_eq_natCast_iff _ _ _).2 hmod.symm
+            rw [if_pos hz, if_pos hmod]
+            push_cast
+            ring
+          · have hz : ¬ (a : ZMod q) = ((l * n : ℕ) : ZMod q) := fun hc =>
+              hmod ((ZMod.natCast_eq_natCast_iff _ _ _).1 hc.symm)
+            rw [if_neg hz, if_neg hmod]
+            simp
+  have hprin : conj ((1 : DirichletCharacter ℂ q) (a : ZMod q)) *
+        (1 : DirichletCharacter ℂ q) (l : ZMod q) *
+        ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * (1 : DirichletCharacter ℂ q) (n : ZMod q)
+      = ((∑ n ∈ S.filter (fun n => n.Coprime q),
+          (ArithmeticFunction.vonMangoldt n : ℝ) : ℝ) : ℂ) := by
+    rw [MulChar.one_apply haU, MulChar.one_apply hlU]
+    simp only [map_one, one_mul]
+    push_cast
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    by_cases hc : n.Coprime q
+    · have : IsUnit (n : ZMod q) := (ZMod.isUnit_iff_coprime n q).2 hc
+      simp [MulChar.one_apply this, hc]
+    · have : ¬ IsUnit (n : ZMod q) := fun hu => hc ((ZMod.isUnit_iff_coprime n q).1 hu)
+      simp [MulChar.map_nonunit _ this, hc]
+  have hsplit : ∑ χ : DirichletCharacter ℂ q, conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+        ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q) =
+      (conj ((1 : DirichletCharacter ℂ q) (a : ZMod q)) * (1 : DirichletCharacter ℂ q) (l : ZMod q) *
+        ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * (1 : DirichletCharacter ℂ q) (n : ZMod q)) +
+      ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+        conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) := by
+    have hpt : ∀ χ : DirichletCharacter ℂ q,
+        conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q) =
+        (if χ = 1 then conj ((1 : DirichletCharacter ℂ q) (a : ZMod q)) *
+          (1 : DirichletCharacter ℂ q) (l : ZMod q) *
+          ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) *
+            (1 : DirichletCharacter ℂ q) (n : ZMod q) else 0) +
+        (if χ = 1 then 0 else conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) := by
+      intro χ
+      by_cases hχ : χ = 1
+      · subst hχ; simp
+      · simp [hχ]
+    rw [Finset.sum_congr rfl (fun χ _ => hpt χ), Finset.sum_add_distrib]
+    simp
+  have hE0 : ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l) = (∑ n ∈ S.filter (fun n => n.Coprime q),
+      (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l := by
+    congr 2
+    rw [← hS, Finset.filter_filter]
+    refine Finset.filter_congr fun n _ => ?_
+    simp only [and_assoc]
+  rw [hE0, hA]
+  have h2 : ((q.totient : ℝ) : ℂ) * ((((∑ n ∈ S.filter (fun n => l * n ≡ a [MOD q]),
+      (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l / (q.totient : ℝ) : ℝ)) : ℂ) =
+      ((q.totient : ℝ) : ℂ) * ((∑ n ∈ S.filter (fun n => l * n ≡ a [MOD q]),
+          (ArithmeticFunction.vonMangoldt n : ℝ) : ℝ) : ℂ) - ((h / l : ℝ) : ℂ) := by
+    push_cast
+    have h3 : (q.totient : ℂ) ≠ 0 := by exact_mod_cast hq0
+    have h4 : (l : ℂ) ≠ 0 := by exact_mod_cast (by omega : l ≠ 0)
+    field_simp
+  rw [h2, ← hfull, hsplit, hprin]
+  push_cast
+  ring
+
+/-- Wu 1993 relations 3.1 and 3.2 in pointwise form, with `wuE0` and `wuR2Inner` written out
+inline: the sum over l of g(l) H is bounded by 1/phi(q) times the absolute value of the
+g weighted principal part plus the norm of the non principal part. -/
+private theorem wpsi_c_wu_display31_pointwise
+    (g : ℕ → ℝ) (L : ℕ) (z h : ℝ) (q a : ℕ) [NeZero q] (hh : 0 ≤ h) (hq : 0 < q)
+    (ha : a.Coprime q) :
+    |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l| ≤
+      1 / (q.totient : ℝ) *
+        (|∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l)| +
+          ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) *
+            ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+              conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+                ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                    z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖) := by
+  have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.2 hq
+  have hcomplex : ((q.totient : ℝ) : ℂ) *
+        ((∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l : ℝ) : ℂ) =
+      ((∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l) : ℝ) : ℂ) +
+      ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) *
+        ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+          conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) := by
+    rw [Complex.ofReal_sum, Complex.ofReal_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun l hl => ?_
+    obtain ⟨hl1, hl2⟩ := Finset.mem_filter.1 hl
+    have hk := wpsi_c_wu_key_identity z h q a l hh ha hl2 (Finset.mem_Icc.1 hl1).1
+    push_cast
+    rw [mul_left_comm]
+    push_cast at hk
+    rw [hk]
+    ring
+  have hnorm : (q.totient : ℝ) *
+      |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l| ≤
+      |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l)| +
+      ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) *
+        ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+          conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ := by
+    have e : ‖((q.totient : ℝ) : ℂ) *
+        ((∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l : ℝ) : ℂ)‖ =
+        (q.totient : ℝ) *
+          |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l| := by
+      rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_pos hφ]
+    rw [← e, hcomplex]
+    refine (norm_add_le _ _).trans ?_
+    rw [Complex.norm_real, Real.norm_eq_abs]
+  rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ hφ]
+  linarith
+
+end WuPsiCharProof
 
 #print axioms wuThm1Theta_of_psi_pp
 #print axioms wuThm2Bdd_of_split
