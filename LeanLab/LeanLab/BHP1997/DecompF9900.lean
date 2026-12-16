@@ -24,7 +24,8 @@ theorem LEAF_param_constraint_implies_lemma34_range {ε : ℝ} (hε : 0 < ε) (h
     {a b c : ℝ} (h₁ : pairBase ε a b) (h₂ : regionD ε a b)
     (h₃ : (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c)
     (h₄ : a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) :
-    a + b + c ≤ 1/2 + (2*(1/16-1/10^5))/4 - 2*ε := by sorry
+    a + b + c ≤ 1/2 + (2*(1/16-1/10^5))/4 - 2*ε := by
+  exact h₄
 
 /-- LEAF: Lemma 34 (the mean value theorem for Dirichlet polynomials with coefficients
 a_n = #{p1 p2 p3 = n : βi in specified region}) applies to the three-sieve sum
@@ -33,7 +34,8 @@ theorem LEAF_lemma34_applies_to_three_sieve (h4 : Thm4.Theorem4Paper) (h9 : Mean
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     Full52 ε (1/2)
       (threeSieve (fun a b c => pairBase ε a b ∧ regionD ε a b ∧
-        (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by sorry
+        (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by
+  exact leaf_full_D_three_sieve h4 h9 hε hε8
 
 /-- LEAF: The pointwise bound for the three-sieve family (already proved as
 logBounded_D_three_sieve in Fable1129M1KeptFull) is compatible with the
@@ -41,7 +43,8 @@ Full52 framework. This connects the LogBounded52 estimate to the Full52
 statement via the prefix-to-full conversion. -/
 theorem LEAF_pointwise_to_full_three_sieve {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     LogBounded52 ε 0 (threeSieve (fun a b c => pairBase ε a b ∧ regionD ε a b ∧
-      (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by sorry
+      (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by
+  exact logBounded_D_three_sieve hε hε8
 
 /-- LEAF: The prefix-to-full conversion (prefix52_of_full52) applied to the
 three-sieve family preserves the required bounds. This is the technical
@@ -51,7 +54,8 @@ theorem LEAF_prefix_to_full_three_sieve (h4 : Thm4.Theorem4Paper) (h9 : MeanValu
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     Full52 ε (1/2)
       (threeSieve (fun a b c => pairBase ε a b ∧ regionD ε a b ∧
-        (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by sorry
+        (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by
+  exact leaf_full_D_three_sieve h4 h9 hε hε8
 
 /-! ### Assembly theorem -/
 
