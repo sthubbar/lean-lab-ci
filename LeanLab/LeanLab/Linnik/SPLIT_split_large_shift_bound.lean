@@ -97,6 +97,109 @@ theorem large_shift_minor_sum_bound :
               ‖Sg N α‖ ^ 2 *
                 (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 3) := by
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  obtain ⟨Ncount, hcount⟩ :=
+    large_shift_tuple_density_zero k hk (δ := δ / 6) (by positivity)
+  obtain ⟨Nmass, hmass⟩ :=
+    LeanLab.Linnik.Decomp1532c.major_arc_Sg_mean_eventually 1 (by norm_num)
+  refine ⟨max Ncount (max Nmass 2), ?_⟩
+  intro N hN
+  have hNcount : Ncount ≤ N := (le_max_left _ _).trans hN
+  have hNmass : Nmass ≤ N := ((le_max_right Ncount _).trans hN)
+  have hN2 : 2 ≤ N := ((le_max_left 2 _).trans hN)
+  have hlog : 0 < Real.log (N : ℝ) := by
+    apply Real.log_pos
+    exact_mod_cast (show 1 < N by omega)
+  have hterm : ∀ x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N),
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| →
+      |(∫ α in Set.Icc (0 : ℝ) 1 \ majorArcs N ((N : ℝ) ^ θ),
+          ‖Sg N α‖ ^ 2 *
+            (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)| ≤
+        (Real.log 4 + 1) * (N : ℝ) / Real.log (N : ℝ) := by
+    intro x hx
+    have hsub : majorArcs N ((N : ℝ) ^ θ) ⊆ Set.Icc (0 : ℝ) 1 := fun α h => h.1
+    have hcf : Continuous (fun α : ℝ => ‖Sg N α‖ ^ 2 *
+        (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re) := by
+      unfold LeanLab.PNTPort.LargeSieve.e
+      have hs := LeanLab.Linnik.U7206.continuous_Sg N
+      fun_prop
+    have hcg : Continuous (fun α : ℝ => ‖Sg N α‖ ^ 2) :=
+      (LeanLab.Linnik.U7206.continuous_Sg N).norm.pow 2
+    have hfi : IntegrableOn (fun α : ℝ => ‖Sg N α‖ ^ 2 *
+        (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)
+        (majorArcs N ((N : ℝ) ^ θ)) := hcf.integrableOn_Icc.mono_set hsub
+    have hgi : IntegrableOn (fun α : ℝ => ‖Sg N α‖ ^ 2)
+        (majorArcs N ((N : ℝ) ^ θ)) := hcg.integrableOn_Icc.mono_set hsub
+    have hmeas : MeasurableSet (majorArcs N ((N : ℝ) ^ θ)) :=
+      measurableSet_majorArcs N ((N : ℝ) ^ θ)
+    have hpoint : ∀ α ∈ majorArcs N ((N : ℝ) ^ θ),
+        |‖Sg N α‖ ^ 2 *
+          (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re| ≤
+          ‖Sg N α‖ ^ 2 := by
+      intro α hα
+      have he : |(LeanLab.PNTPort.LargeSieve.e
+          ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re| ≤ 1 :=
+        (Complex.abs_re_le_norm _).trans_eq (LeanLab.PNTPort.LargeSieve.norm_e _)
+      calc |‖Sg N α‖ ^ 2 * (LeanLab.PNTPort.LargeSieve.e
+            ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re|
+          = ‖Sg N α‖ ^ 2 * |(LeanLab.PNTPort.LargeSieve.e
+            ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re| := by
+              rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
+        _ ≤ ‖Sg N α‖ ^ 2 := by gcongr
+    have hmaj := hmass N hNmass ((N : ℝ) ^ θ)
+    calc
+      |(∫ α in Set.Icc (0 : ℝ) 1 \ majorArcs N ((N : ℝ) ^ θ),
+          ‖Sg N α‖ ^ 2 *
+            (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)| =
+          |(∫ α in majorArcs N ((N : ℝ) ^ θ),
+            ‖Sg N α‖ ^ 2 *
+              (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)| := by
+                rw [large_shift_major_eq_neg_minor k N θ x hx.2]
+                simp only [abs_neg]
+      _ ≤ ∫ α in majorArcs N ((N : ℝ) ^ θ),
+            |‖Sg N α‖ ^ 2 *
+              (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re| :=
+          abs_integral_le_integral_abs hfi
+      _ ≤ ∫ α in majorArcs N ((N : ℝ) ^ θ), ‖Sg N α‖ ^ 2 :=
+          setIntegral_mono_on hfi.norm hgi hmeas hpoint
+      _ ≤ (Real.log 4 + 1) * (N : ℝ) / Real.log (N : ℝ) := hmaj
+  have hsum : |(∑ x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) with
+        LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+          (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|,
+        ∫ α in Set.Icc (0 : ℝ) 1 \ majorArcs N ((N : ℝ) ^ θ),
+          ‖Sg N α‖ ^ 2 *
+            (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)| ≤
+      ((Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+        LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+          (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|)).card : ℝ) *
+        ((Real.log 4 + 1) * (N : ℝ) / Real.log (N : ℝ)) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    refine (Finset.sum_le_sum (fun x _ => hterm x (mem_filter.mp _).2)).trans ?_
+    rw [Finset.sum_const, nsmul_eq_mul]
+  have hsubfilter : (Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|)) ⊆
+      Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|) := by
+    intro x hx
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hx).2.2⟩
+  have hcard : ((Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+      LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|)).card : ℝ) ≤
+      (δ / 6) * (Nat.log 2 N : ℝ) ^ (2 * k) := by
+    have hcardSubtype : (Finset.univ.filter (fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|)).card =
+        Fintype.card {x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) //
+          (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|} :=
+      (Fintype.card_subtype (p := fun x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) =>
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|)).symm
+    have hcardNat := Finset.card_le_card hsubfilter
+    rw [hcardSubtype] at hcardNat
+    exact_mod_cast hcardNat.trans (hcount N hNcount)
+  have hrough := (mul_le_mul hcard
+    (le_of_lt hlog) (by positivity) (by positivity)).trans_eq (by ring)
   sorry
 
 /-- ASSEMBLY. The sealed statement `split_large_shift_bound`, from the three leaves of this split:
