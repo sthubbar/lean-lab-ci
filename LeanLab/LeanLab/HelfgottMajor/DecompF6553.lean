@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_S2G5OddSharpPeriod_822
 import LeanLab.HelfgottMajor.SPLIT_leaf_odd_sharp_bound_small_half_nine
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -28,7 +29,11 @@ theorem LEAF_q9_25 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  rcases le_or_gt q 15 with h15 | h16
+  · exact LeanLab.HelfgottMajor.PolyaVinogradov123.leaf_period_of_mass_822 χ h_odd (by omega : 8 ≤ q) (by omega) n
+      (LeanLab.HelfgottMajor.PolyaVinogradov123.leaf_period_mass_first_822 (by omega : 8 ≤ q) h15 n (by omega))
+  · exact LeanLab.HelfgottMajor.PolyaVinogradov123.leaf_period_intermediate_822
+      χ hχ h_odd (by omega) (by omega) n (by omega)
 
 /-- LEAF: finite computation for the sharp odd Polya-Vinogradov bound on moduli 26 ≤ q ≤ 50,
 q ≢ 2 (mod 4), odd primitive characters, half period 2 * n < q, with n above the trivial
@@ -39,7 +44,8 @@ theorem LEAF_q26_50 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact LeanLab.HelfgottMajor.PolyaVinogradov123.leaf_period_intermediate_822
+    χ hχ h_odd (by omega) (by omega) n (by omega)
 
 /-- LEAF: finite computation for the sharp odd Polya-Vinogradov bound on moduli 51 ≤ q ≤ 75,
 q ≢ 2 (mod 4), odd primitive characters, half period 2 * n < q, with n above the trivial
@@ -50,7 +56,8 @@ theorem LEAF_q51_75 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact LeanLab.HelfgottMajor.PolyaVinogradov123.leaf_period_intermediate_822
+    χ hχ h_odd (by omega) (by omega) n (by omega)
 
 /-- LEAF: finite computation for the sharp odd Polya-Vinogradov bound on moduli 76 ≤ q ≤ 100,
 q ≢ 2 (mod 4), odd primitive characters, half period 2 * n < q, with n above the trivial
@@ -61,7 +68,8 @@ theorem LEAF_q76_100 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact LeanLab.HelfgottMajor.PolyaVinogradov123.leaf_period_intermediate_822
+    χ hχ h_odd (by omega) (by omega) n (by omega)
 
 /-- Assembly: exactly the statement of `leaf_nine_q9_100` from
 `LeanLab.HelfgottMajor.SPLIT_leaf_odd_sharp_bound_small_half_nine`, proved from the four

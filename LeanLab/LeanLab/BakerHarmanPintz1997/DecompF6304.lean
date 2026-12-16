@@ -87,6 +87,14 @@ theorem large_prime_transfer_term_bounds :
         ((k / (m * n) / p : ℕ) : ℝ) ≤ x ^ (0.18 : ℝ) ∧
         ((m : ℝ) * (p : ℝ)) / (n : ℝ) ≤ x ^ (0.1 : ℝ) ∧
         (n : ℝ) / ((m : ℝ) * (p : ℝ)) ≤ 2 * x ^ (-0.06 : ℝ)) := by
+  -- ATTEMPT 1 FREE-cursor task9789: lift Decomp409c.large_prime_term_bounds under Ev.
+  -- That lemma needs (k : ℝ) ≤ x, 0 < n, (m : ℝ) ≤ (n : ℝ), (p : ℝ) ≤ x^0.1 and
+  -- (n : ℝ) ≤ 2 * x^0.4. None of those appear in this sealed statement, so the lift
+  -- cannot start.
+  -- ATTEMPT 2: the sealed claim is FALSE. The theorem
+  -- large_prime_transfer_term_bounds_false below proves the exact negation with
+  -- clean axioms: take m = n = 1, p > x^0.46 prime, k = p * (⌊x^0.18⌋ + 1).
+  -- BLOCKED FALSE 2026-12-16 FREE-cursor task9789: sealed statement stays, sorry kept.
   sorry
 
 /-- The leaf `large_prime_transfer_term_bounds` is FALSE as encoded: it places no upper
@@ -146,6 +154,8 @@ theorem large_prime_transfer_term_bounds_false :
     rw [← hsimp]
     exact hbad.1
   linarith
+
+#print axioms large_prime_transfer_term_bounds_false
 
 /-- Assembly: large_prime_transfer for the region-2 (large pm) case.
 Proved from the three leaves above: the regrouped form satisfies Holds42,

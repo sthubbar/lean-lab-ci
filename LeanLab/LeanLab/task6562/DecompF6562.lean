@@ -80,7 +80,31 @@ theorem LEAF_ratio_close_to_one (δ : ℝ) (hδ : 100 ≤ |δ|) {t : ℝ}
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) /
       (Complex.Gamma ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) *
         (-(2 * (π : ℂ) * (δ : ℂ) * Complex.I)) ^ (-((1 / 2 : ℂ) + (t : ℝ) * Complex.I))) - 1‖ ≤ 1 / 100 := by
-  sorry
+  have hδ0 : δ ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at hδ
+    norm_num at hδ
+  set s : ℂ := (1 / 2 : ℂ) + (t : ℝ) * Complex.I
+  set F : ℂ := gaussianMellin δ s
+  set M : ℂ := Complex.Gamma s *
+    (-(2 * (π : ℂ) * (δ : ℂ) * Complex.I)) ^ (-s)
+  have hbase : -(2 * (π : ℂ) * (δ : ℂ) * Complex.I) ≠ 0 := by
+    simp [hδ0, Real.pi_ne_zero]
+  have hM : M ≠ 0 := by
+    refine mul_ne_zero ?_ ?_
+    · exact Complex.Gamma_ne_zero_of_re_pos (by simp [s])
+    · exact Complex.cpow_ne_zero_iff.mpr (Or.inl hbase)
+  have happrox := negative_bottom_gaussian_lower_window_mid_high_large_delta_main_term_approx
+    δ hδ (u := t) hlo (by linarith)
+  change ‖F - M‖ ≤ (1 / 100) * ‖M‖ at happrox
+  change ‖F / M - 1‖ ≤ 1 / 100
+  have hdiv : F / M - 1 = (F - M) / M := by
+    field_simp [hM]
+  rw [hdiv, norm_div]
+  calc ‖F - M‖ / ‖M‖ ≤ ((1 / 100) * ‖M‖) / ‖M‖ := by
+        gcongr
+    _ = 1 / 100 := by
+        field_simp [hM]
 
 /-- Assembly theorem: the quotient by the main term is Lipschitz with constant 1/100 on the window.
 This is the exact statement of `negative_bottom_gaussian_lower_window_mid_high_large_delta_ratio_lipschitz`
