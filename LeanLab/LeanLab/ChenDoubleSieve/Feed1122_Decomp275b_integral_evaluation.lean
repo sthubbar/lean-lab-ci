@@ -1,6 +1,7 @@
 import LeanLab.ChenDoubleSieve.Decomp275b
 import LeanLab.ChenDoubleSieve.Feed1122_Decomp275b_logint
 import LeanLab.ChenDoubleSieve.Feed1122_Decomp275b_values_explicit
+import LeanLab.ChenDoubleSieve.Decomp315e
 
 /-!
 SPLIT of `Task275.integral_evaluation` into the twelve six decimal values printed in the
@@ -1233,12 +1234,12 @@ theorem leaf_value9 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuch
 /-- LEAF: Wu 2004 page 42 final display, numerical value of F13, from equation 10.12, using omega at most 0.561522 on u at least 3.5, index 10 of integralTerms. Class HARD. -/
 theorem leaf_value10 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     integralTerms F f ω 10 ≤ (0.023310 : ℝ) := by
-  sorry
+  exact LeanLab.ChenDoubleSieve.Task350.numerical_F13_supplied F f ω h hω
 
 /-- LEAF: Wu 2004 page 42 final display, numerical value of F14, from equation 10.12, using omega at most 0.561522 on u at least 3.5, index 11 of integralTerms. Class HARD. -/
 theorem leaf_value11 (F f ω : ℝ → ℝ) (h : IsLinearSieve F f) (hω : IsBuchstab ω) :
     integralTerms F f ω 11 ≤ (0.182860 : ℝ) := by
-  sorry
+  exact LeanLab.ChenDoubleSieve.Task350.numerical_F14_supplied F f ω h hω
 
 /-- The parent `integral_evaluation`, exactly as stated in Decomp275b, from the twelve leaves. -/
 theorem integral_evaluation_of_leaves (F f ω : ℝ → ℝ) (h : IsLinearSieve F f)

@@ -16,7 +16,13 @@ set_option Elab.async false
 
 /-- LEAF: Step 1 of the split of leaf_chunk74_3. The first half-million window of the target range: every even offset from 746000000 through 746499998 has a prime small complement in the banded list. -/
 theorem leaf_chunk74_3_F7948_0 : ∀ x : ℕ, 746000000 ≤ x → x ≤ 746499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 746000000) (x1 := 746499998)
+    (lo := 746000189) (W := 899349) (Ds := offsets) (by norm_num)
+    (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (fun d hd => by have hb := offset_bounds d hd; omega)
+    (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: Step 2 of the split of leaf_chunk74_3. The second half-million window of the target range: every even offset from 746500000 through 746999998 has a prime small complement in the banded list. -/
 theorem leaf_chunk74_3_F7948_1 : ∀ x : ℕ, 746500000 ≤ x → x ≤ 746999998 → 2 ∣ x →
