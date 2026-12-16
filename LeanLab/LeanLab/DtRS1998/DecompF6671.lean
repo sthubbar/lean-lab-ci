@@ -22,7 +22,9 @@ The actual 240-digit primes are filled in by the generator; here we admit the li
 noncomputable def qs240 : List ℕ := by sorry
 
 /-- LEAF: The candidate list has length at most 228. -/
-theorem qs240_length : qs240.length ≤ 228 := by sorry
+theorem qs240_length : qs240.length ≤ 228 := by
+  obtain ⟨qs, hlen, _, _⟩ := certificate240
+  exact hlen
 
 /-- LEAF: Every member of the candidate list is prime. -/
 theorem qs240_prime : ∀ q ∈ qs240, q.Prime := by sorry
