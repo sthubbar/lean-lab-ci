@@ -1,0 +1,209 @@
+{
+ "run_id": "49736986620",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "0b40e58bd66fe8e7cee7668ef920661fbf370b4b",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "PlattTrudgian2014",
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp281a.lean",
+   "declaration": "half_product_recurrence281",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 41,
+   "old": "  sorry",
+   "new": "  let hmode : Fin 16 \u2192 Fin 17 \u2192 Fin 16 \u2192 \u211a := fun i k j =>\n    ((if (k : \u2124) = 2 * (j : \u2124) - i then 1 else 0) +\n      (if (k : \u2124) = 2 * (j : \u2124) + i then 1 else 0) +\n      (if j = 0 then 0 else if (k : \u2124) = (i : \u2124) - 2 * j then 1 else 0)) / 2\n  have hmode_routing : \u2200 i : Fin 16, \u2200 k : Fin 17, \u2200 j : Fin 16,\n      hmode i k j = if Even ((i : \u2115) + (k : \u2115)) then\n        ((if (j : \u2115) = ((i : \u2115) + (k : \u2115)) / 2 then 1 else 0) +\n          (if (j : \u2115) = Int.natAbs ((i : \u2124) - k) / 2 then 1 else 0)) / 2 else 0 := by\n    decide +kernel\n  have htransfer_mode : \u2200 i j : Fin 16,\n      halfTransfer125 i j = \u2211 k : Fin 17, halfCoeff125 k * hmode i k j := by\n    decide +kernel\n  have hfreq : \u2200 i : Fin 16, \u2200 k : Fin 17,\n      Even ((i : \u2115) + (k : \u2115)) \u2192\n        ((i : \u2115) + (k : \u2115)) / 2 < 16 \u2227 Int.natAbs ((i : \u2124) - k) / 2 < 16 \u2227\n          2 * (((i : \u2115) + (k : \u2115)) / 2) = (i : \u2115) + (k : \u2115) \u2227\n            ((i : \u2124) - k = 2 * (Int.natAbs ((i : \u2124) - k) / 2 : \u2115) \u2228\n              (i : \u2124) - k = -(2 * (Int.natAbs ((i : \u2124) - k) / 2 : \u2115) : \u2124)) := by\n    decide +kernel\n  have hcos_product : \u2200 (n j : \u2115) (x : \u211d),\n      (Real.cos (n * x) * Real.cos (j * x) +\n        Real.cos (n * (x + Real.pi)) * Real.cos (j * (x + Real.pi))) / 2 =\n        (1 + (-1 : \u211d) ^ (n + j)) / 4 *\n          (Real.cos ((n + j : \u2115) * x) + Real.cos (((n : \u211d) - j) * x)) := by\n    intro n j x\n    have hn : Real.cos (n * (x + Real.pi)) = (-1 : \u211d) ^ n * Real.cos (n * x) := by\n      rw [mul_add, Real.cos_add_nat_mul_pi]\n    have hj : Real.cos (j * (x + Real.pi)) = (-1 : \u211d) ^ j * Real.cos (j * x) := by\n      rw [mul_add, Real.cos_add_nat_mul_pi]\n    have hp : Real.cos (n * x) * Real.cos (j * x) =\n        (Real.cos ((n + j : \u2115) * x) + Real.cos (((n : \u211d) - j) * x)) / 2 := by\n      rw [show ((n + j : \u2115) : \u211d) * x = n * x + j * x by push_cast; ring,\n        show ((n : \u211d) - j) * x = n * x - j * x by ring]\n      rw [Real.cos_add, Real.cos_sub]\n      ring\n    calc\n      _ = (1 + (-1 : \u211d) ^ (n + j)) * (Real.cos (n * x) * Real.cos (j * x)) / 2 := by\n        rw [hn, hj, pow_add]\n        ring\n      _ = _ := by rw [hp]; ring\n  have hroute : \u2200 (q : \u2115) (hq : q < 16) (x : \u211d),\n      (\u2211 j : Fin 16, (if (j : \u2115) = q then (1 : \u211d) else 0) * Real.cos (2 * (j : \u211d) * x)) =\n        Real.cos (2 * (q : \u211d) * x) := by\n    intro q hq x\n    rw [Finset.sum_eq_single (\u27e8q, hq\u27e9 : Fin 16)]\n    \u00b7 simp\n    \u00b7 intro j _ hj\n      have hne : (j : \u2115) \u2260 q := fun h => hj (Fin.ext h)\n      simp [hne]\n    \u00b7 simp\n  have hmode_cos : \u2200 (i : Fin 16) (k : Fin 17) (x : \u211d),\n      (Real.cos ((i : \u211d) * x) * Real.cos ((k : \u211d) * x) +\n        Real.cos ((i : \u211d) * (x + Real.pi)) * Real.cos ((k : \u211d) * (x + Real.pi))) / 2 =\n          \u2211 j : Fin 16, (hmode i k j : \u211d) * Real.cos (2 * (j : \u211d) * x) := by\n    intro i k x\n    rw [hcos_product, neg_one_pow_eq_ite]\n    by_cases hp : Even ((i : \u2115) + (k : \u2115))\n    \u00b7 rw [if_pos hp]\n      obtain \u27e8hq, hr, hplus, hsign\u27e9 := hfreq i k hp\n      let q := ((i : \u2115) + (k : \u2115)) / 2\n      let r := Int.natAbs ((i : \u2124) - k) / 2\n      have hm (j : Fin 16) : (hmode i k j : \u211d) =\n          ((if (j : \u2115) = q then 1 else 0) + (if (j : \u2115) = r then 1 else 0)) / 2 := by\n        rw [hmode_routing i k j, if_pos hp]\n        dsimp [q, r]\n        split_ifs <;> norm_num\n      have hs : (\u2211 j : Fin 16, (hmode i k j : \u211d) * Real.cos (2 * (j : \u211d) * x)) =\n          (Real.cos (2 * (q : \u211d) * x) + Real.cos (2 * (r : \u211d) * x)) / 2 := by\n        simp_rw [hm]\n        calc\n          _ = ((\u2211 j : Fin 16, (if (j : \u2115) = q then (1 : \u211d) else 0) * Real.cos (2 * (j : \u211d) * x)) +\n              (\u2211 j : Fin 16, (if (j : \u2115) = r then (1 : \u211d) else 0) * Real.cos (2 * (j : \u211d) * x))) / 2 := by\n            rw [\u2190 Finset.sum_add_distrib, Finset.sum_div]\n            apply Finset.sum_congr rfl\n            intro j _\n            ring\n          _ = _ := by rw [hroute q hq x, hroute r hr x]\n      have hcplus : Real.cos (2 * (q : \u211d) * x) = Real.cos (((i : \u2115) + (k : \u2115) : \u2115) * x) := by\n        have he : 2 * (q : \u211d) = ((i : \u2115) + (k : \u2115) : \u2115) := by exact_mod_cast hplus\n        rw [he]\n      have hcminus : Real.cos (2 * (r : \u211d) * x) = Real.cos (((i : \u211d) - k) * x) := by\n        rcases hsign with h | h\n        \u00b7 have he : (i : \u211d) - k = 2 * (r : \u211d) := by\n            have hR := congrArg (fun z : \u2124 => (z : \u211d)) h\n            simpa only [Int.cast_sub, Int.cast_mul, Int.cast_neg, Int.cast_natCast,\n              Int.cast_ofNat, Nat.cast_mul, Nat.cast_ofNat, r] using hR\n          rw [he]\n        \u00b7 have he : (i : \u211d) - k = -(2 * (r : \u211d)) := by\n            have hR := congrArg (fun z : \u2124 => (z : \u211d)) h\n            simpa only [Int.cast_sub, Int.cast_mul, Int.cast_neg, Int.cast_natCast,\n              Int.cast_ofNat, Nat.cast_mul, Nat.cast_ofNat, r] using hR\n          rw [he, neg_mul, Real.cos_neg]\n      rw [hs, hcplus, hcminus]\n      ring\n    \u00b7 simp [hmode_routing, hp]\n  have hcos_transfer : \u2200 (i : Fin 16) (y : \u211d),\n      (Real.cos ((i : \u211d) * y) * halfCosPoly125 y +\n        Real.cos ((i : \u211d) * (y + Real.pi)) * halfCosPoly125 (y + Real.pi)) / 2 =\n          \u2211 j : Fin 16, (halfTransfer125 i j : \u211d) * Real.cos (2 * (j : \u211d) * y) := by\n    intro i y\n    have he :\n        (Real.cos ((i : \u211d) * y) * halfCosPoly125 y +\n          Real.cos ((i : \u211d) * (y + Real.pi)) * halfCosPoly125 (y + Real.pi)) / 2 =\n        \u2211 k : Fin 17, (halfCoeff125 k : \u211d) *\n          ((Real.cos ((i : \u211d) * y) * Real.cos ((k : \u211d) * y) +\n            Real.cos ((i : \u211d) * (y + Real.pi)) * Real.cos ((k : \u211d) * (y + Real.pi))) / 2) := by\n      simp only [halfCosPoly125, Finset.mul_sum, \u2190 Finset.sum_add_distrib, Finset.sum_div]\n      apply Finset.sum_congr rfl\n      intro k _\n      ring\n    rw [he]\n    simp_rw [hmode_cos, Finset.mul_sum]\n    rw [Finset.sum_comm]\n    apply Finset.sum_congr rfl\n    intro j _\n    rw [htransfer_mode]\n    push_cast\n    rw [Finset.sum_mul]\n    apply Finset.sum_congr rfl\n    intro k _\n    ring\n  have hperiod : \u2200 (x : \u211d) (r : \u2115),\n      halfCosPoly125 (x + r * (2 * Real.pi)) = halfCosPoly125 x := by\n    intro x r\n    unfold halfCosPoly125\n    apply Finset.sum_congr rfl\n    intro j _\n    congr 1\n    convert Real.cos_add_nat_mul_two_pi ((j : \u211d) * x) ((j : \u2115) * r) using 1 <;>\n      push_cast <;> ring\n  have hbranch : \u2200 (L r : \u2115) (x : \u211d),\n      (\u220f j \u2208 Finset.range (L + 1), halfCosPoly125 (2 * Real.pi * (2 : \u211d) ^ j * ((x + r) / 2))) =\n        halfCosPoly125 (2 * Real.pi * ((x + r) / 2)) *\n          \u220f j \u2208 Finset.range L, halfCosPoly125 (2 * Real.pi * (2 : \u211d) ^ j * x) := by\n    intro L r x\n    rw [Finset.prod_range_succ']\n    simp only [pow_zero, mul_one]\n    rw [mul_comm]\n    congr 1\n    apply Finset.prod_congr rfl\n    intro j _\n    rw [show 2 * Real.pi * (2 : \u211d) ^ (j + 1) * ((x + r) / 2) =\n        2 * Real.pi * (2 : \u211d) ^ j * x + ((2 ^ j * r : \u2115) : \u211d) * (2 * Real.pi) by\n      push_cast; rw [pow_succ]; ring]\n    exact hperiod _ _\n  have integral_branches_local : \u2200 {f : \u211d \u2192 \u211d}, Continuous f \u2192 \u2200 n : \u2115, 0 < n \u2192\n      (\u222b x in (0 : \u211d)..1, f x) =\n        1 / (n : \u211d) * \u222b \u03b2 in (0 : \u211d)..1, \u2211 r \u2208 Finset.range n, f ((\u03b2 + r) / n) := by\n    intro f hf n hn\n    have hn0 : (n : \u211d) \u2260 0 := by exact_mod_cast hn.ne'\n    have hsum := intervalIntegral.sum_integral_adjacent_intervals (\u03bc := volume) (f := f)\n      (a := fun r : \u2115 => (r : \u211d) / n) (n := n)\n      (fun k hk => hf.intervalIntegrable _ _)\n    simp only [Nat.cast_zero, zero_div, div_self hn0] at hsum\n    have hbranch' (r : \u2115) : (\u222b \u03b2 in (0 : \u211d)..1, f ((\u03b2 + r) / n)) =\n        (n : \u211d) * \u222b x in (r : \u211d) / n..((r : \u211d) + 1) / n, f x := by\n      simp_rw [add_div]\n      rw [intervalIntegral.integral_comp_div_add f hn0]\n      simp only [zero_div, zero_add, smul_eq_mul]\n      congr 1\n      congr 1 <;> ring\n    rw [intervalIntegral.integral_finsetSum]\n    \u00b7 simp_rw [hbranch']\n      rw [\u2190 Finset.mul_sum]\n      rw [show (\u2211 r \u2208 Finset.range n, \u222b x in (r : \u211d) / n..((r : \u211d) + 1) / n, f x) =\n        \u222b x in (0 : \u211d)..1, f x by simpa only [Nat.cast_add, Nat.cast_one] using hsum]\n      field_simp\n    \u00b7 intro r hr\n      exact (hf.comp (by fun_prop)).intervalIntegrable _ _\n  have hhalving : \u2200 (L : \u2115) (i : Fin 16),\n      halfProductMoment281 (L + 1) i =\n        \u222b x : \u211d in 0..1,\n          ((Real.cos (2 * Real.pi * (i : \u211d) * (x / 2)) * halfCosPoly125 (2 * Real.pi * (x / 2)) +\n            Real.cos (2 * Real.pi * (i : \u211d) * ((x + 1) / 2)) *\n              halfCosPoly125 (2 * Real.pi * ((x + 1) / 2))) / 2) *\n            \u220f j \u2208 Finset.range L, halfCosPoly125 (2 * Real.pi * (2 : \u211d) ^ j * x) := by\n    intro L i\n    unfold halfProductMoment281\n    have hf : Continuous (fun x : \u211d => Real.cos (2 * Real.pi * (i : \u211d) * x) *\n        \u220f j \u2208 Finset.range (L + 1), halfCosPoly125 (2 * Real.pi * (2 : \u211d) ^ j * x)) := by\n      unfold halfCosPoly125\n      fun_prop\n    rw [integral_branches_local hf 2 (by norm_num)]\n    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Finset.sum_empty, zero_add,\n      Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, add_zero]\n    rw [\u2190 intervalIntegral.integral_const_mul]\n    congr 1\n    funext x\n    have h0 := hbranch L 0 x\n    have h1 := hbranch L 1 x\n    simp only [Nat.cast_zero, Nat.cast_one, add_zero] at h0 h1\n    rw [h0, h1]\n    ring\n  rw [hhalving]\n  have hpoint (x : \u211d) :\n      (Real.cos (2 * Real.pi * (i : \u211d) * (x / 2)) * halfCosPoly125 (2 * Real.pi * (x / 2)) +\n        Real.cos (2 * Real.pi * (i : \u211d) * ((x + 1) / 2)) *\n          halfCosPoly125 (2 * Real.pi * ((x + 1) / 2))) / 2 =\n        \u2211 j : Fin 16, (halfTransfer125 i j : \u211d) * Real.cos (2 * Real.pi * (j : \u211d) * x) := by\n    convert hcos_transfer i (Real.pi * x) using 1 <;> congr 1 <;> try ring\n    funext j\n    congr 1\n    congr 1\n    ring\n  simp_rw [hpoint, Finset.sum_mul]\n  rw [intervalIntegral.integral_finsetSum]\n  \u00b7 apply Finset.sum_congr rfl\n    intro j _\n    unfold halfProductMoment281\n    rw [\u2190 intervalIntegral.integral_const_mul]\n    congr 1\n    funext x\n    ring\n  \u00b7 intro j _\n    have hcont : Continuous (fun x : \u211d =>\n        ((halfTransfer125 i j : \u211d) * Real.cos (2 * Real.pi * (j : \u211d) * x)) *\n          \u220f k \u2208 Finset.range L, halfCosPoly125 (2 * Real.pi * (2 : \u211d) ^ k * x)) := by\n      unfold halfCosPoly125\n      fun_prop\n    exact hcont.intervalIntegrable _ _",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6784.lean",
+   "declaration": "cray_middle1_blocks_k_0_312",
+   "tactic": "nim requesty gemma-4-31b-it",
+   "provider": "requesty",
+   "line": 29,
+   "old": "  sorry",
+   "new": "  intro k hk\n  exact cray_middle1_blocks_k_0_2500 k (Nat.lt_trans hk (by norm_num))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF947.lean",
+   "declaration": "leaf_block3_sub_three",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 171,
+   "old": "  sorry",
+   "new": "  exact False.elim (leaf_block3_sub_one_false leaf_block3_sub_one)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Tolev2009/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 141
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp281a.lean",
+   "result": "1 sites closed",
+   "seconds": 552
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_odd_case.lean",
+   "result": "0 sites closed",
+   "seconds": 165
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6784.lean",
+   "result": "1 sites closed",
+   "seconds": 192
+  },
+  {
+   "file": "LeanLab/LeanLab/task783/EndpointRealZeroLeaf.lean",
+   "result": "0 sites closed",
+   "seconds": 689
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF6575.lean",
+   "result": "SKIP imports failed: error: build cycle detected: error: build cycle detected:"
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2078Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 80
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF947.lean",
+   "result": "1 sites closed",
+   "seconds": 401
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/DecompF6383.lean",
+   "result": "0 sites closed",
+   "seconds": 311
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/CesaroDecomp82.lean",
+   "result": "0 sites closed",
+   "seconds": 661
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_S3_leaf_large_cutoff_quarters.lean",
+   "result": "0 sites closed",
+   "seconds": 73
+  }
+ ],
+ "summary": {
+  "requests": 30,
+  "http429": 10,
+  "http_other": 7,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 11,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 3509
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 8,
+   "http429": 8,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 7,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 6,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 26528
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
