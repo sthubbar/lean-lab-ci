@@ -203,7 +203,44 @@ theorem middle_major_uniform_error_leaf (B : ℝ) (hB : 0 < B) :
           (((ArithmeticFunction.moebius q1 : ℝ) / (q1.totient : ℝ) : ℂ) *
             ∫ u in ((N : ℝ) - A)..(N : ℝ), ee (lam1 * u))‖ ≤
           E * A * Real.log N ^ (-B) := by
-  sorry
+  obtain ⟨c1m, hm⟩ := middle_major_est_leaf B hB
+  refine ⟨max c1m B, ?_⟩
+  intro c1 hc1 c2 hc2
+  obtain ⟨K, N₀, hK⟩ := hm c1 ((le_max_left _ _).trans hc1) c2 hc2
+  refine ⟨max K 0 + 4 * (c2 + 1), max N₀ 3, ?_⟩
+  intro N A α q a1 q1 lam1 hN hlo hhi hq hqτ hcond hq1 hsep
+  have hN3 : (3 : ℝ) ≤ N := (le_max_right _ _).trans hN
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hLpos : 0 < Real.log N := Real.log_pos (by linarith)
+  have hL1 : 1 ≤ Real.log N := by
+    rw [Real.le_log_iff_exp_le hNpos]
+    linarith [Real.exp_one_lt_d9]
+  have hApos : 0 < A := lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hlo
+  have hqpos : (0 : ℝ) < q :=
+    lt_of_lt_of_le (Real.rpow_pos_of_pos hLpos _) hq
+  have hqn : 0 < q := by exact_mod_cast hqpos
+  obtain ⟨hlam, hphase⟩ :=
+    middle_major_phase_scale_leaf N A α c1 q a1 q1 lam1 (by linarith)
+      hlo hhi hqn hqτ hcond hsep
+  have hmain := middle_major_main_term_log_bound_leaf q1 ((N : ℝ) - A) N lam1
+    (Real.log N) A B c1 c2 hcond.2.2.2.1 (abs_pos.mp hlam) hL1 hApos.le
+    ((le_max_right _ _).trans hc1) hc2 hq1.le hphase
+  have hS := hK N A α q a1 q1 lam1 ((le_max_left _ _).trans hN)
+    hlo hhi hq hqτ hcond hq1 hsep
+  have hS' : ‖Sexp α N A‖ ≤ max K 0 * A * Real.log N ^ (-B) :=
+    hS.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_max_left K 0) hApos.le)
+      (Real.rpow_nonneg hLpos.le _))
+  calc
+    ‖Sexp α N A -
+        (((ArithmeticFunction.moebius q1 : ℝ) / (q1.totient : ℝ) : ℂ) *
+          ∫ u in ((N : ℝ) - A)..(N : ℝ), ee (lam1 * u))‖ ≤
+        ‖Sexp α N A‖ +
+          ‖(((ArithmeticFunction.moebius q1 : ℝ) / (q1.totient : ℝ) : ℂ) *
+            ∫ u in ((N : ℝ) - A)..(N : ℝ), ee (lam1 * u))‖ := norm_sub_le _ _
+    _ ≤ max K 0 * A * Real.log N ^ (-B) +
+        4 * (c2 + 1) * A * Real.log N ^ (-B) := add_le_add hS' hmain
+    _ = (max K 0 + 4 * (c2 + 1)) * A * Real.log N ^ (-B) := by ring
 
 /-- Assembly theorem: middle_major_est_leaf_F6225.
 This is the exact statement of middle_major_est_leaf, proved from the LEAF lemmas above. -/
