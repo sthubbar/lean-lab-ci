@@ -154,7 +154,53 @@ theorem leaf_F6518_lower_le_3226 (r : ℕ) [NeZero r] (ψ : DirichletCharacter �
       (ZeroCount1623.mult ψ ρ.val : ℝ) *
         (Real.exp (-0.1598 * ρ.val.im) +
           if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
-  sorry
+  have hTpos : 0 < T := by
+    have h100 : (100 : ℝ) ≤ T := (le_max_right _ _).trans hT
+    linarith
+  have hparent :=
+    LeanLab.HelfgottMajor.Feed1122Pairing1604.leaf_negative_half_envelope_le
+      r ψ δ T hT
+  let A := {ρ : ℂ // DirichletCharacter.LFunction ψ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < -T}
+  let B := {ρ : ℂ // DirichletCharacter.LFunction ψ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < 0 ∧ T < |ρ.im|}
+  let e : A ≃ B :=
+    { toFun := fun x => ⟨x.1, x.2.1, x.2.2.1, x.2.2.2.1, by linarith [x.2.2.2.2],
+        by
+          have hx : x.1.im < 0 := by linarith [x.2.2.2.2]
+          rw [abs_of_neg hx]
+          linarith [x.2.2.2.2]⟩
+      invFun := fun y => ⟨y.1, y.2.1, y.2.2.1, y.2.2.2.1, by
+        have h := y.2.2.2.2.2
+        rw [abs_of_neg y.2.2.2.2.1] at h
+        linarith⟩
+      left_inv := fun x => rfl
+      right_inv := fun y => rfl }
+  have hsum :
+      (∑' ρ : A,
+        (ZeroCount1623.mult ψ ρ.val : ℝ) *
+          (Real.exp (0.1598 * ρ.val.im) +
+            if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) =
+      (∑' ρ : B,
+        (ZeroCount1623.mult ψ ρ.val : ℝ) *
+          (Real.exp (-0.1598 * |ρ.val.im|) +
+            if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+    rw [← e.tsum_eq (fun ρ : B =>
+      (ZeroCount1623.mult ψ ρ.val : ℝ) *
+        (Real.exp (-0.1598 * |ρ.val.im|) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)))]
+    refine tsum_congr fun x => ?_
+    have hxneg : x.1.im < 0 := by linarith [x.2.2.2.2]
+    have h1 : -0.1598 * |x.1.im| = 0.1598 * x.1.im := by
+      rw [abs_of_neg hxneg]; ring
+    show (ZeroCount1623.mult ψ x.1 : ℝ) *
+        (Real.exp (0.1598 * x.1.im) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (x.1.im / (π * |δ|)) ^ 2)) =
+      (ZeroCount1623.mult ψ x.1 : ℝ) *
+        (Real.exp (-0.1598 * |x.1.im|) +
+          if δ = 0 then 0 else Real.exp (-0.1065 * (x.1.im / (π * |δ|)) ^ 2))
+    rw [h1]
+  exact hsum.le.trans hparent
 
 /-- Assembly. Exact statement of `NegHalfPrimS1.inv_pos_half_le_primitive`, proved from the
 conjugation rewrite (Step 3) and the lower-half zero-count estimate (Step 4), with no sorry. -/
