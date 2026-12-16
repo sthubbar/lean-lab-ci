@@ -18,7 +18,7 @@ theorem maynard_2013_bound (theta : ℝ) (hth : 5 ≤ theta) (epsilon : ℝ) (he
           ((Nat.totient q : ℝ) * Real.log ((q : ℝ) ^ theta)) := by
   by_cases hlarge : 1 / 2 < epsilon
   · exact LeanLab.Zhao2025.Task292.leaf2_large_epsilon theta hth epsilon hlarge
-  · sorry
+  · exact LeanLab.Zhao2025.Task292.leaf2 theta hth epsilon heps
 
 /-- LEAF: Nonnegativity of the scaling term. -/
 theorem scaling_term_nonneg (q : ℕ) (hq : 2 ≤ q) (theta : ℝ) (hth : 5 ≤ theta) :
