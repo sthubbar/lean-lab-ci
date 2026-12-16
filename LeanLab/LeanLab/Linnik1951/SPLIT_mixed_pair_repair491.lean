@@ -40,7 +40,23 @@ residue phase is at most the square root of the conductor times the Ramanujan fa
 the cofactor, whose size is at most the cofactor. -/
 theorem gauss_phase_product_le491 (q : ℕ) (hq : 1 ≤ q) (n : ℤ) (χ : DirichletCharacter ℂ q) :
     ‖conjugateGauss491 q χ‖ * ‖residuePhase555 q n χ‖ ≤ (q : ℝ) := by
-  sorry
+  by_cases h0 : residuePhase555 q n χ = 0
+  · rw [h0, norm_zero, mul_zero]; positivity
+  · obtain ⟨q', hd, χ', -, hχ, hb⟩ := residuePhase_descent1129 q hq n χ h0
+    have hq' : 1 ≤ q' := Nat.pos_of_dvd_of_pos hd hq
+    have hq'r : (0 : ℝ) < (q' : ℝ) := by exact_mod_cast hq'
+    have h2 := conjugateGauss_changeLevel_norm_le1129 q' q hq hd χ'
+    rw [← hχ] at h2
+    have h3 := gauss_norm_sq_le1129 q' hq' χ'
+    have key : ‖conjugateGauss491 q χ‖ * ‖residuePhase555 q n χ‖ * (q' : ℝ) ≤
+        (q : ℝ) * (q' : ℝ) := by
+      calc ‖conjugateGauss491 q χ‖ * ‖residuePhase555 q n χ‖ * (q' : ℝ)
+          = ‖conjugateGauss491 q χ‖ * (‖residuePhase555 q n χ‖ * (q' : ℝ)) := by ring
+        _ ≤ ‖conjugateGauss491 q' χ'‖ * ((q : ℝ) * ‖conjugateGauss491 q' χ'‖) :=
+            mul_le_mul h2 hb (by positivity) (norm_nonneg _)
+        _ = (q : ℝ) * ‖conjugateGauss491 q' χ'‖ ^ 2 := by ring
+        _ ≤ (q : ℝ) * (q' : ℝ) := mul_le_mul_of_nonneg_left h3 (by positivity)
+    exact le_of_mul_le_mul_right key hq'r
 
 /-- LEAF: P0093 page 160, the principal mass in equation 5.5. HARD. The mean square of
 the principal character prime series over the arc of radius one over q times N to the
