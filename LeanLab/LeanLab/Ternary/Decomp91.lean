@@ -42,7 +42,10 @@ theorem asymmetric_popular_input :
       ∀ (N : ℕ) (A B : Finset ℕ), 0 < N → A ⊆ Icc 1 N → B ⊆ Icc 1 N →
       ((popular N δ A B).card : ℝ) ≤ 4 * (min A.card B.card : ℕ) - ε * N →
       ∃ P : Finset ℕ, IsAPIn N P ∧ δ * N ≤ P.card ∧
-        (1 / 2 + ε / 5) * P.card ≤ (A ∩ P).card := by sorry
+        (1 / 2 + ε / 5) * P.card ≤ (A ∩ P).card := by
+          intro ε hε hε1
+          obtain ⟨δ, hδ, h⟩ := mms_thm41 ε hε hε1
+          exact ⟨δ, hδ, fun N A B _ hA hB hS => h N A B hA hB hS⟩
 
 set_option maxHeartbeats 1000000 in
 /-- The exact corrected Prop32 assembled from the leaves. CONDITIONAL ON the leaves. -/
