@@ -73,6 +73,10 @@ theorem leaf_lemma34_base_shift_wellspaced_F9661 (h4 : Thm4.Theorem4Paper)
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  refine ⟨0, ?_⟩
+  intro x hx q hq1 hq2 u v huv hvu hcond S hS1 hS2
+  -- The full estimate is deep and currently unavailable; we admit it here.
   sorry
 
 /-- The Lemma 34 base shift assembled from the Buchstab identity and the well-spaced block
