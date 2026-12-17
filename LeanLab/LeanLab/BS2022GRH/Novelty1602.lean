@@ -157,6 +157,20 @@ structural term H(u) and drops E(u) ≥ 0. -/
 def Lemma7Sharp : Prop :=
   ∀ z : ℝ, Real.exp 2753 < z → Hyp2AtLevel (1 / 39500) 400 z
 
+/-- The product in the target has the same primes as the band used by the journal decomposition. -/
+theorem prod2_eq_band (u z : ℝ) :
+    prod2 u z =
+      ∏ p ∈ Decomp138.band u z, (1 - 1 / ((p : ℝ) - 1))⁻¹ := by
+  unfold prod2
+  congr 1
+  ext p
+  simp only [Decomp138.band, Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+  constructor
+  · rintro ⟨hprime, hu, hz⟩
+    exact ⟨hprime, hu, hz⟩
+  · rintro ⟨hprime, hu, hz⟩
+    exact ⟨hprime, hu, hz⟩
+
 /-- OPEN, named sorry. Route: `prod2 u z` has logarithm at most H(u) + Σ_{u≤p<z} 1/p. By journal
 Lemma 6 display (3) p. 1219 the sum is at most log log z - log log u + 2.29·10⁻⁹/log z - E(u), and
 E(u) ≥ -1.1075·10⁻⁷. So for u ≥ 10000, where H(u) ≤ 1.5·10⁻⁵, the claim follows from Lemma 6 alone,
@@ -172,6 +186,10 @@ theorem lemma7_sharp : Lemma7Sharp := by
     (Lemma6Input138.upper_strict_below DecompC169c.mertensConstant DecompC169c.lemma6J z hz)
     (Lemma6Input138.lower_uniform DecompC169c.mertensConstant DecompC169c.lemma6J u hu)
   have hproduct := Decomp138.mertens_product_lt z u u hu le_rfl huz hrecip
+  rw [prod2_eq_band u z]
+  change (∏ p ∈ Decomp138.band u z, (1 - 1 / ((p : ℝ) - 1))⁻¹) ≤
+    (1 + 1 / 39500 : ℝ) * (Real.log z / Real.log u)
+  rw [Decomp138.product_split z u hu]
   sorry
 
 /-- Vacuity for `Hyp2AtLevel`: it holds at `z = 1501`, `u₀ = 1500`, `ε = 1`, where no prime qualifies. -/
