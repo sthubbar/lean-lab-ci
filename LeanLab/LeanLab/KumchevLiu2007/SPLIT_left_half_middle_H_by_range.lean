@@ -141,11 +141,8 @@ theorem block_hyps_quarter (B ε X H x z α : ℝ) (q : ℕ) (a : ℤ) (hB : 0 <
       linarith
 
 
-/-- PROVED here, CONDITIONAL ON the open upstream leaves of
-Split1122KLLemma34M1.lemma34_unit_coefficient, P0088 page 11 Lemma 3.4
-with x = Y/4, y = H, (m, k) = (1, m), as applied on page 15 to the first sum of
-display 52, for Y P^(-4) < H <= Y/4, so x^(1/2) <= y <= x holds; left half [Y/4, Y/2].
-For ε > 7/18 the H range is empty. -/
+/-- P0088 page 11 Lemma 3.4 and page 15 display 52.
+The written first-sum bound restricts directly to the left half for H at most Y over four. -/
 theorem leaf_middle_H_le_quarter (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -162,49 +159,12 @@ theorem leaf_middle_H_le_quarter (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  obtain ⟨B1, hB1, hlem⟩ := Split1122KLLemma34M1.lemma34_unit_coefficient A hA
-  refine ⟨max B1 (A / 4), lt_max_of_lt_left hB1, fun B hB ε hε => ?_⟩
-  have hBB1 : B1 ≤ B := (le_max_left _ _).trans hB
-  have hBpos : 0 < B := hB1.trans_le hBB1
-  by_cases hε' : ε ≤ 7 / 18
-  · obtain ⟨C, x0, hC, hL⟩ := hlem B hBB1
-    obtain ⟨X1, hX1, hbig⟩ := Split1122KLLemma34M1.block_large_X B ε x0 hBpos hε hε'
-    refine ⟨C * 2 ^ A, X1, by positivity, hX1, ?_⟩
-    intro X H hX hH _hHU _hlo hHq α q a hcop hqP hqQ hclose z hz2 hz
-    obtain ⟨hL1, hP2, hgap, hhalf, hx0⟩ := hbig X hX
-    have hX2 : 2 ≤ X := hX1.trans hX
-    have hYge : X ^ (7 / 12 : ℝ) ≤ windowY X ε :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-    have hY0 : 0 < windowY X ε := Real.rpow_pos_of_pos (by linarith) _
-    obtain ⟨hsx, hHx, hq1, hq2, hdir, hzz, hlx0, hlogx⟩ :=
-      block_hyps_quarter B ε X H (windowY X ε / 4) z α q a hBpos hε hε' hX2 hL1 hP2 hgap hhalf
-        hH hHq hqP hqQ hclose hz le_rfl (by linarith)
-    have hmain := hL (windowY X ε / 4) H (by linarith) hsx hHx α q a hcop hq1 hq2 hdir
-      z hz2.le hzz
-    rw [show 2 * (windowY X ε / 4) = windowY X ε / 2 by ring] at hmain
-    have hcongr : (∫ t in windowY X ε / 4..windowY X ε / 2,
-        ‖∑ m ∈ (squareWindow (windowY X ε)).filter
-            (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-          roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) =
-        ∫ t in windowY X ε / 4..windowY X ε / 2,
-        ‖∑ m ∈ (Finset.range (⌊Real.sqrt (3 * (windowY X ε / 4))⌋₊ + 1)).filter
-            (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-          roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 := by
-      apply intervalIntegral.integral_congr
-      intro t ht
-      rw [Set.uIcc_of_le (by linarith)] at ht
-      simp only
-      rw [Split1122KLLemma34M1.window_filter_eq (windowY X ε) (windowY X ε / 4) t H le_rfl ht.1
-        (by linarith [ht.2]) hHx (by linarith [ht.2])]
-    rw [hcongr]
-    exact hmain.trans (Split1122KLLemma34M1.log_saving_conv C H _ _ A hC.le hA (by linarith) hlx0 hlogx)
-  
-  · refine ⟨1, 2, one_pos, le_rfl, ?_⟩
-    intro X H hX hH hHU _ _ α q a hcop hqP hqQ hclose z hz hzY
-    exfalso
-    have hlt : X ^ (1 - ε) < X ^ (7 / 18 + ε) :=
-      Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by linarith)
-    linarith
+  obtain ⟨B0, hB0, h⟩ := rough_first_sum_left_written A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU _ _ α q a hcop hqP hq hclose z _ hz
+  exact k X H hX hH hHU α q a hcop hqP hq hclose z hz
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15, left half [Y/4, Y/2], for
 Y/4 < H < Y: here y = H exceeds x = Y/4 by at most a factor 4, outside the y <= x
@@ -225,7 +185,26 @@ theorem leaf_middle_H_quarter_to_Y (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := rough_first_sum_left_written A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU _ _ α q a hcop hqP hq hclose z _ hz
+  exact k X H hX hH hHU α q a hcop hqP hq hclose z hz
+
+/-- PROVED. For Y <= H and 0 <= t the window t to t + H covers the square window above t. -/
+theorem filter_tail_eq (Y H t : ℝ) (hYH : Y ≤ H) (ht : 0 ≤ t) :
+    (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H) =
+      (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2) := by
+  apply Finset.filter_congr
+  intro m hm
+  unfold squareWindow at hm
+  rw [Finset.mem_filter] at hm
+  have h2 : (m : ℝ) ^ 2 < Y := (Real.lt_sqrt (Nat.cast_nonneg m)).mp hm.2.2
+  constructor
+  · exact fun h => h.1
+  · exact fun h => ⟨h, by linarith⟩
+
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15, left half [Y/4, Y/2], for
 Y <= H < Y (log X)^(A/2): the window then covers every square of the square window
@@ -245,20 +224,42 @@ theorem leaf_tail_sum_large_H (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * windowY X ε ^ 2 / Real.log X ^ A := by
-  sorry
-
-/-- PROVED. For Y <= H and 0 <= t the window t to t + H covers the square window above t. -/
-theorem filter_tail_eq (Y H t : ℝ) (hYH : Y ≤ H) (ht : 0 ≤ t) :
-    (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H) =
-      (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2) := by
-  apply Finset.filter_congr
-  intro m hm
-  unfold squareWindow at hm
-  rw [Finset.mem_filter] at hm
-  have h2 : (m : ℝ) ^ 2 < Y := (Real.lt_sqrt (Nat.cast_nonneg m)).mp hm.2.2
-  constructor
-  · exact fun h => h.1
-  · exact fun h => ⟨h, by linarith⟩
+  obtain ⟨B0, hB0, h⟩ := rough_first_sum_left_written (2 * A) (by positivity)
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU hYH hHi α q a hcop hqP hq hclose z _ hz
+  let Y := windowY X ε
+  let L := Real.log X
+  have hX2 : 2 ≤ X := hX0.trans hX
+  have hL : 0 < L := Real.log_pos (by linarith)
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  let F (t : ℝ) :=
+    ‖∑ m ∈ (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hs : (L ^ (A / 2)) ^ 2 = L ^ A := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hL.le]
+    norm_num
+  have hs' : L ^ (2 * A) = (L ^ A) ^ 2 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hL.le]
+    norm_num
+    ring_nf
+  calc
+    _ = ∫ t in Y / 4..Y / 2, F t := by
+      apply intervalIntegral.integral_congr
+      intro t ht
+      rw [Set.uIcc_of_le (by linarith : Y / 4 ≤ Y / 2)] at ht
+      dsimp only [F]
+      rw [filter_tail_eq Y H t hYH (show 0 ≤ t by linarith [ht.1])]
+    _ ≤ C * H ^ 2 / L ^ (2 * A) := k X H hX hH hHU α q a hcop hqP hq hclose z hz
+    _ ≤ C * (Y * L ^ (A / 2)) ^ 2 / L ^ (2 * A) :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hY.trans hYH) hHi.le 2) hC.le)
+        (Real.rpow_nonneg hL.le _)
+    _ = _ := by
+      change C * (Y * L ^ (A / 2)) ^ 2 / L ^ (2 * A) = C * Y ^ 2 / L ^ A
+      rw [mul_pow, hs, hs']
+      field_simp [(Real.rpow_pos_of_pos hL A).ne']
 
 /-- PROVED from the three pieces. The identical statement of leaf_left_half_middle_H. -/
 theorem left_half_middle_H_of_pieces (A : ℝ) (hA : 0 < A) :

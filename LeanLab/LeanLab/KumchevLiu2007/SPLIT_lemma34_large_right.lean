@@ -31,6 +31,8 @@ in Eq33RouteD stays open and is carried by each leaf.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Eq33RouteD
+import LeanLab.KumchevLiu2007.TypeOneRightDivisorPower788
+import LeanLab.KumchevLiu2007.TypeTwoWrittenWindow858
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_case3_core
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.LargeRight1122
@@ -109,57 +111,6 @@ theorem roughWeight_eq_sum_moebius (z : ℝ) (m : ℕ) (hm : m ≠ 0) :
   · exact absurd (hiff.mp h2) h1
   · rfl
 
-/-- LEAF: P0088 page 10 Lemma 3.1, which is Lemma 3.1 of Liu and Zhan 1997,
-with x = Y / 2 and y = H, in the shape of the square window of page 2 display 5:
-for coefficients a_d with |a_d| ≤ tau(d)^c and 1 ≤ D ≤ x^(1/4) L^(-B), the
-mean square over t of the sum of a_d e(alpha d^2 k^2) over d ∼ D and the k with
-t < d^2 k^2 ≤ t + y is O(y^2 L^(-A)). The sum over the pairs (d, k) is written
-as the sum over n = dk of the divisor sum of a_d over d ∼ D. Here L is log X;
-the factor between log X and log Y and the factor 2^(1/4) between Y and
-x = Y / 2 are absorbed by B. Class HARD, cited input. -/
-theorem leaf_lemma31_liu_zhan (c : ℕ) (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
-        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
-        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
-        ∀ w : ℕ → ℂ, (∀ d : ℕ, ‖w d‖ ≤ (d.divisors.card : ℝ) ^ c) →
-        ∀ D : ℝ, 1 ≤ D → D * Real.log X ^ B ≤ windowY X ε ^ (1 / 4 : ℝ) →
-        (∫ t in (windowY X ε / 2)..windowY X ε,
-          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
-              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-            (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
-              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
-
-/-- LEAF: P0088 page 10 Lemma 3.2, which is Lemma 3.2 of Liu and Zhan 1997,
-with x = Y / 2 and y = H, in the shape of the square window of page 2 display 5:
-for coefficients a_d and b_k with |a_d| ≤ tau(d)^c, |b_k| ≤ tau(k)^c and
-L^B ≤ D ≤ y Y^(-1/2) L^(-B), the mean square over t of the sum of
-a_d b_k e(alpha d^2 k^2) over d ∼ D and the k with t < d^2 k^2 ≤ t + y is
-O(y^2 L^(-A)). The upper end is written D Y^(1/2) L^B ≤ y, which lies inside
-the range y x^(-1/2) L^(-B) of the lemma. Here L is log X. Class HARD, cited
-input. -/
-theorem leaf_lemma32_liu_zhan (c : ℕ) (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
-        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
-        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
-        ∀ w v : ℕ → ℂ, (∀ d : ℕ, ‖w d‖ ≤ (d.divisors.card : ℝ) ^ c) →
-        (∀ k : ℕ, ‖v k‖ ≤ (k.divisors.card : ℝ) ^ c) →
-        ∀ D : ℝ, Real.log X ^ B ≤ D → D * Real.sqrt (windowY X ε) * Real.log X ^ B ≤ H →
-        (∫ t in (windowY X ε / 2)..windowY X ε,
-          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
-              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-            (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
-                w d * v (m / d)) *
-              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
 
 /-- P0088 page 11, the Moebius block of display 42 as a divisor sum with the
 coefficient a_d = mu(d) on the d dividing Pi(z) and zero elsewhere. -/

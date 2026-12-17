@@ -16,38 +16,6 @@ namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Density
 open LeanLab.KumchevLiu2007.BlockSplit628
 open Task556a
 
-/-- P0088 page 15. The discrete density of the products p r near m is the prime weighted sum
-of F(n) = 1 / (n log(m / n)) over the integers n from the ceiling of z to the integer square
-root of m. -/
-theorem density_eq_interval_sum (z : ℝ) (m : ℕ) :
-    (∑ p ∈ (Finset.range (m + 1)).filter
-        (fun p : ℕ => p.Prime ∧ z ≤ (p : ℝ) ∧ p * p ≤ m),
-        1 / ((p : ℝ) * Real.log ((m : ℝ) / p))) =
-      ∑ n ∈ Finset.Ioc (⌈z⌉₊ - 1) (Nat.sqrt m),
-        LeanLab.BHP1997.Decomp132.primeWeight n * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n))) := by
-  have hrw : ∀ n ∈ Finset.Ioc (⌈z⌉₊ - 1) (Nat.sqrt m),
-      LeanLab.BHP1997.Decomp132.primeWeight n * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n))) =
-        if n.Prime then 1 / ((n : ℝ) * Real.log ((m : ℝ) / n)) else 0 := by
-    intro n _
-    unfold LeanLab.BHP1997.Decomp132.primeWeight
-    split_ifs <;> simp
-  rw [Finset.sum_congr rfl hrw, ← Finset.sum_filter]
-  apply Finset.sum_congr _ (fun _ _ => rfl)
-  ext n
-  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc]
-  constructor
-  · rintro ⟨_, hp, hz, hsq⟩
-    have hc : ⌈z⌉₊ ≤ n := Nat.ceil_le.mpr hz
-    have h2 := hp.two_le
-    exact ⟨⟨by omega, Nat.le_sqrt.mpr hsq⟩, hp⟩
-  · rintro ⟨⟨hL, hU⟩, hp⟩
-    have h2 := hp.two_le
-    have hsq : n * n ≤ m := Nat.le_sqrt.mp hU
-    have hc : ⌈z⌉₊ ≤ n := by omega
-    refine ⟨?_, hp, Nat.ceil_le.mp hc, hsq⟩
-    have := Nat.le_mul_self n
-    omega
-
 /-- LEAF: P0088 page 15, the prime number theorem step for the second term of f2, by the lab's
 `BHP1997.LowerShortC165.pnt_weighted`, P0069 page 51 display 5.17, with A large in terms of B,
 ambient scale Y ^ (1/4) at least the square root of m, and weight F(n) = 1 / (n log(m / n)),
@@ -61,7 +29,7 @@ theorem leaf_density_pnt_weighted (B ε : ℝ)
             (LeanLab.BHP1997.Decomp132.primeWeight n - 1 / Real.log (n : ℝ)) *
               (1 / ((n : ℝ) * Real.log ((m : ℝ) / n)))| ≤
           C * (Real.log X ^ B) ^ (-2 : ℤ) := by
-  sorry
+  exact S7DensityProof.density_pnt_weighted_proved B ε hB hε hε'
 
 /-- LEAF: P0088 page 15, the integral term of f2: the function 1 / (t log t log(m / t)) is
 positive and decreasing on the range from z0 to sqrt m, so its sum over the integers from the
@@ -75,12 +43,11 @@ theorem leaf_density_riemann_sum (B ε : ℝ)
             1 / Real.log (n : ℝ) * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n)))) -
           (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
           C * (Real.log X ^ B) ^ (-2 : ℤ) := by
-  sorry
+  exact S7DensityProof.density_riemann_sum_proved B ε hB hε hε'
 
 /-- P0088 page 15, the exact statement of `S7Semiprime.leaf_semiprime_density_integral`, from
 `density_eq_interval_sum`, `leaf_density_pnt_weighted` and `leaf_density_riemann_sum` by the
-triangle inequality. CONDITIONAL ON `leaf_density_pnt_weighted` and
-`leaf_density_riemann_sum`. -/
+triangle inequality. Both density leaves use their proved twins. -/
 theorem semiprime_density_integral_of_parts (B ε : ℝ)
     (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
@@ -110,6 +77,12 @@ theorem semiprime_density_integral_of_parts (B ε : ℝ)
       C1 * (Real.log X ^ B) ^ (-2 : ℤ) + C2 * (Real.log X ^ B) ^ (-2 : ℤ) := by ring
   rw [this]
   exact add_le_add ha hb
+
+example : type_of% @S7DensityProof.density_pnt_weighted_proved =
+    type_of% @leaf_density_pnt_weighted := rfl
+
+example : type_of% @S7DensityProof.density_riemann_sum_proved =
+    type_of% @leaf_density_riemann_sum := rfl
 
 /-- The twin check against the S7 density leaf. -/
 example : type_of% @semiprime_density_integral_of_parts =

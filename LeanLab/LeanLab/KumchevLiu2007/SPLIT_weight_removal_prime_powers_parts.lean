@@ -4,7 +4,7 @@ pointwise support and size of the coefficient, the count of prime powers with ex
 in a window t < m^2 at most t + u, and the final power saving. burst-20261210 S6.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_prime_weight_remainder_parts
+import LeanLab.KumchevLiu2007.PrimeWeightEnergy858
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S6PrimePowers
 
@@ -450,9 +450,6 @@ theorem prime_powers_of_parts (B ε : ℝ)
     _ ≤ Y * K ^ 2 := by nlinarith
     _ ≤ W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := hnumY
     _ = 1 * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by ring
-
-/-- The twin check against the S5 LEAF. -/
-example : type_of% @prime_powers_of_parts = type_of% @leaf_weight_removal_prime_powers := rfl
 
 end LeanLab.KumchevLiu2007.BlockSplit628.S6PrimePowers
 

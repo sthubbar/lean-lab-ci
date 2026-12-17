@@ -6,7 +6,47 @@ step compares the decreasing integrand 1 / (t log t log(m / t)) on z0 to sqrt m 
 burst-20261210 S7, proved by workflow subagents and checked by the session.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_semiprime_density_parts
+import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_model
+import LeanLab.BHP1997.PrimeWeighted517
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Density
+
+open LeanLab.KumchevLiu2007.BlockSplit628
+open Task556a
+
+/-- P0088 page 15. The discrete density of the products p r near m is the prime weighted sum
+of F(n) = 1 / (n log(m / n)) over the integers n from the ceiling of z to the integer square
+root of m. -/
+theorem density_eq_interval_sum (z : ℝ) (m : ℕ) :
+    (∑ p ∈ (Finset.range (m + 1)).filter
+        (fun p : ℕ => p.Prime ∧ z ≤ (p : ℝ) ∧ p * p ≤ m),
+        1 / ((p : ℝ) * Real.log ((m : ℝ) / p))) =
+      ∑ n ∈ Finset.Ioc (⌈z⌉₊ - 1) (Nat.sqrt m),
+        LeanLab.BHP1997.Decomp132.primeWeight n * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n))) := by
+  have hrw : ∀ n ∈ Finset.Ioc (⌈z⌉₊ - 1) (Nat.sqrt m),
+      LeanLab.BHP1997.Decomp132.primeWeight n * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n))) =
+        if n.Prime then 1 / ((n : ℝ) * Real.log ((m : ℝ) / n)) else 0 := by
+    intro n _
+    unfold LeanLab.BHP1997.Decomp132.primeWeight
+    split_ifs <;> simp
+  rw [Finset.sum_congr rfl hrw, ← Finset.sum_filter]
+  apply Finset.sum_congr _ (fun _ _ => rfl)
+  ext n
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc]
+  constructor
+  · rintro ⟨_, hp, hz, hsq⟩
+    have hc : ⌈z⌉₊ ≤ n := Nat.ceil_le.mpr hz
+    have h2 := hp.two_le
+    exact ⟨⟨by omega, Nat.le_sqrt.mpr hsq⟩, hp⟩
+  · rintro ⟨⟨hL, hU⟩, hp⟩
+    have h2 := hp.two_le
+    have hsq : n * n ≤ m := Nat.le_sqrt.mp hU
+    have hc : ⌈z⌉₊ ≤ n := by omega
+    refine ⟨?_, hp, Nat.ceil_le.mp hc, hsq⟩
+    have := Nat.le_mul_self n
+    omega
+
+end LeanLab.KumchevLiu2007.BlockSplit628.S7Density
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7DensityProof
 
@@ -442,14 +482,6 @@ theorem density_pnt_weighted_proved (B ε : ℝ)
         rw [zpow_neg, zpow_neg, zpow_two, zpow_two]
         field_simp
 
-/-- Twin check: `density_pnt_weighted_proved` has the type of the LEAF. -/
-example : type_of% @density_pnt_weighted_proved =
-    type_of% @S7Density.leaf_density_pnt_weighted := rfl
-
-/-- Twin check: `density_riemann_sum_proved` has the type of the LEAF. -/
-example : type_of% @density_riemann_sum_proved =
-    type_of% @S7Density.leaf_density_riemann_sum := rfl
-
 /-- P0088 page 15, the exact statement of `S7Semiprime.leaf_semiprime_density_integral`,
 PROVED from `S7Density.density_eq_interval_sum`, `density_pnt_weighted_proved` and
 `density_riemann_sum_proved` by the triangle inequality. -/
@@ -482,10 +514,6 @@ theorem semiprime_density_integral_proved (B ε : ℝ)
       C1 * (Real.log X ^ B) ^ (-2 : ℤ) + C2 * (Real.log X ^ B) ^ (-2 : ℤ) := by ring
   rw [this]
   exact add_le_add ha hb
-
-/-- Twin check: `semiprime_density_integral_proved` has the type of the S7 density LEAF. -/
-example : type_of% @semiprime_density_integral_proved =
-    type_of% @S7Semiprime.leaf_semiprime_density_integral := rfl
 
 end LeanLab.KumchevLiu2007.BlockSplit628.S7DensityProof
 

@@ -6,7 +6,8 @@ of the window.  The easy parameter, dyadic and support steps are separated
 from the finite window comparison that removes the order and product
 restrictions.  AI wrote the Lean code.  Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_case3_removal_D
+import LeanLab.KumchevLiu2007.CaseThreeBudget858
+import LeanLab.KumchevLiu2007.Eq33RouteD
 import LeanLab.KumchevLiu2007.SPLIT_upper_half_case_three_remove
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.Case3RemovalD1123
@@ -308,7 +309,8 @@ theorem leaf_case3_lemma33_removal_core_split :
   have hPV : P * z ≤ V := by
     dsimp only [P, V]
     simpa [Y] using hmargin
-  obtain ⟨J, hJ, hJ8⟩ := leaf_case3_dyadic_log_scale X ε hXexp hε
+  have hεhi : ε ≤ 5 / 6 := (written_range_epsilon_le hX1gt hlow hhigh).trans (by norm_num)
+  obtain ⟨J, hJ, hJ8⟩ := case3_dyadic_log_scale_of_epsilon_le X ε hXexp hεhi
   let N : ℕ := ⌊Real.sqrt Y⌋₊
   have hS : ∀ n ∈ squareWindow Y, n ≤ N := by
     intro n hn

@@ -25,12 +25,46 @@ AI wrote the Lean code. Binary Goldbach is open.
 import LeanLab.KumchevLiu2007.SPLIT_leaf_large_cutoff_left_half_twin
 import LeanLab.KumchevLiu2007.Split1122KLLemma34M1
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
+import LeanLab.KumchevLiu2007.RoughFirstWritten788
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122
 
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevLiu2007.Eq33RouteD
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 11 Lemma 3.4 and page 15 display 52. The proved first-sum
+estimate on the written window bounds its restriction to the left half. -/
+theorem rough_first_sum_left_written (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ z : ℝ, z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+        (∫ t in (windowY X ε / 4)..(windowY X ε / 2),
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            roughWeight z m *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.lemma34_first_sum_written_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hq hclose z hz
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  let F (t : ℝ) :=
+    ‖∑ m ∈ (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hfi : IntervalIntegrable F volume (Y / 4) Y :=
+    short_sum_sq_intervalIntegrable _ _ _ _ _
+  have hmono : (∫ t in Y / 4..Y / 2, F t) ≤ ∫ t in Y / 4..Y, F t :=
+    intervalIntegral.integral_mono_interval le_rfl (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun _ => sq_nonneg _)) hfi
+  exact hmono.trans (k X H hX hH hHU α q a hcop hqP hq hclose z hz)
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15 to the first sum of display 52,
 left half [Y/4, Y/2] of the window, in the middle range of H only:
@@ -55,7 +89,12 @@ theorem leaf_left_half_middle_H (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := rough_first_sum_left_written A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU _ _ α q a hcop hqP hq hclose z _ hz
+  exact k X H hX hH hHU α q a hcop hqP hq hclose z hz
 
 /-- PROVED. The trivial bound on the left half for H at least Y (log X)^(A/2):
 at most sqrt Y + 1 terms, each of modulus at most one by page 4 display 10. -/
@@ -138,9 +177,8 @@ theorem sub_le_half (Y H z α a b : ℝ) (h1 : Y / 4 ≤ a) (hab : a ≤ b) (h2 
       (fun m : ℕ => roughWeight z m *
         fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) H _ _)
 
-/-- PROVED from leaf_left_half_middle_H, Split1122KLLemma34M1.block_rough_left_half_of_lemma34
-and the trivial bound. The exact statement of Eq33RouteD.leaf_large_cutoff_left_half,
-P0088 page 11 Lemma 3.4 on page 15, left half of the window. -/
+/-- P0088 page 11 Lemma 3.4 on page 15, left half of the window.
+Restrict the proved first sum on the full written window to the left half. -/
 theorem left_half_of_middle (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -155,64 +193,11 @@ theorem left_half_of_middle (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  obtain ⟨B1, hB1, hlem⟩ := Split1122KLLemma34M1.block_rough_left_half_of_lemma34 A hA
-  obtain ⟨B2, hB2, hmid⟩ := leaf_left_half_middle_H A hA
-  refine ⟨max B1 B2, lt_max_of_lt_left hB1, fun B hB ε hε => ?_⟩
-  have hBB1 : B1 ≤ B := (le_max_left _ _).trans hB
-  have hBB2 : B2 ≤ B := (le_max_right _ _).trans hB
-  have hBpos : 0 < B := hB1.trans_le hBB1
-  by_cases hε' : ε ≤ 7 / 18
-  · obtain ⟨C1, X1, hC1, hX1, k1⟩ := hlem B hBB1 ε hε hε'
-    obtain ⟨C2, X2, hC2, hX2, k2⟩ := hmid B hBB2 ε hε
-    refine ⟨C1 + C2 + 1, max (max X1 X2) 3, by linarith,
-      hX1.trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
-    intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hzY
-    have hXa : X1 ≤ X := ((le_max_left _ _).trans (le_max_left _ _)).trans hX
-    have hXb : X2 ≤ X := ((le_max_right _ _).trans (le_max_left _ _)).trans hX
-    have hX3 : 3 ≤ X := (le_max_right _ _).trans hX
-    have hX1' : 1 < X := by linarith
-    have hL : 0 < Real.log X := Real.log_pos hX1'
-    have hL1 : 1 ≤ Real.log X := by
-      rw [Real.le_log_iff_exp_le (by linarith)]
-      have := Real.exp_one_lt_d9
-      linarith
-    have hLA : 0 < Real.log X ^ A := Real.rpow_pos_of_pos hL A
-    have hq0 : 0 ≤ H ^ 2 / Real.log X ^ A := div_nonneg (sq_nonneg _) hLA.le
-    have hkey : ∀ D : ℝ, D * H ^ 2 / Real.log X ^ A = D * (H ^ 2 / Real.log X ^ A) :=
-      fun D => by ring
-    rcases le_or_gt H (windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ)) with hlo | hlo
-    · have hPB : 1 ≤ Real.log X ^ B := Real.one_le_rpow hL1 hBpos.le
-      have hP4 : (Real.log X ^ B) ^ (-4 : ℤ) ≤ 1 := by
-        rw [zpow_neg, zpow_ofNat]
-        exact inv_le_one_of_one_le₀ (one_le_pow₀ hPB)
-      have hP4' : 0 ≤ (Real.log X ^ B) ^ (-4 : ℤ) := by positivity
-      have hXp : 0 ≤ X ^ (7 / 18 + ε) := Real.rpow_nonneg (by linarith) _
-      have hHlow : X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H :=
-        (mul_le_of_le_one_right hXp hP4).trans hH
-      have e := k1 X H hXa hHlow hlo α q a hcop hqP hqQ hclose z hz hzY
-      rw [hkey] at e
-      rw [hkey]
-      have : C1 * (H ^ 2 / Real.log X ^ A) ≤ (C1 + C2 + 1) * (H ^ 2 / Real.log X ^ A) :=
-        mul_le_mul_of_nonneg_right (by linarith) hq0
-      linarith
-    · rcases lt_or_ge H (windowY X ε * Real.log X ^ (A / 2)) with hhi | hhi
-      · have e := k2 X H hXb hH hHU hlo hhi α q a hcop hqP hqQ hclose z hz hzY
-        rw [hkey] at e
-        rw [hkey]
-        have : C2 * (H ^ 2 / Real.log X ^ A) ≤ (C1 + C2 + 1) * (H ^ 2 / Real.log X ^ A) :=
-          mul_le_mul_of_nonneg_right (by linarith) hq0
-        linarith
-      · have e := left_half_trivial_large_H A ε X H z α hX1' hε.le hhi
-        rw [hkey]
-        have : (H ^ 2 / Real.log X ^ A) ≤ (C1 + C2 + 1) * (H ^ 2 / Real.log X ^ A) := by
-          nlinarith
-        linarith
-  · refine ⟨1, 2, one_pos, le_rfl, ?_⟩
-    intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hzY
-    exfalso
-    have hlt : X ^ (1 - ε) < X ^ (7 / 18 + ε) :=
-      Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by linarith)
-    linarith
+  obtain ⟨B0, hB0, h⟩ := rough_first_sum_left_written A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hWin⟩ := h B hB ε hε
+  exact ⟨C, X0, hC, hX0, fun X H hX hlo hhi α q a hcop hqlo hqhi hclose z _ hz =>
+    hWin X H hX hlo hhi α q a hcop hqlo hqhi hclose z hz⟩
 
 /-- PROVED. The exact type of Eq33RouteD.leaf_large_cutoff_left_half. -/
 example : type_of% @left_half_of_middle = type_of% @Eq33RouteD.leaf_large_cutoff_left_half :=

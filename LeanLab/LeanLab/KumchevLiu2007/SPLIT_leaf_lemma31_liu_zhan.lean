@@ -13,6 +13,41 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+/-- P0088 page 10 Lemma 3.1. The right-half Type I energy bound restricts
+to any ordered subinterval of that half. -/
+theorem type_one_right_subinterval (c : ℕ) (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ w : ℕ → ℂ, (∀ d : ℕ, ‖w d‖ ≤ (d.divisors.card : ℝ) ^ c) →
+        ∀ D : ℝ, 1 ≤ D → D * Real.log X ^ B ≤ windowY X ε ^ (1 / 4 : ℝ) →
+        ∀ l r : ℝ, windowY X ε / 2 ≤ l → l ≤ r → r ≤ windowY X ε →
+        (∫ t in l..r,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B0, hB0, h⟩ := leaf_lemma31_liu_zhan c A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap l r hl hlr hr
+  let Y := windowY X ε
+  let F (t : ℝ) :=
+    ‖∑ m ∈ (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
+          fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hfi : IntervalIntegrable F volume (Y / 2) Y :=
+    short_sum_sq_intervalIntegrable _ _ _ _ _
+  have hmono : (∫ t in l..r, F t) ≤ ∫ t in Y / 2..Y, F t :=
+    intervalIntegral.integral_mono_interval hl hlr hr
+      (Filter.Eventually.of_forall (fun _ => sq_nonneg _)) hfi
+  exact hmono.trans (k X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap)
+
 /-- LEAF: the type-one mean square estimate on the first proper quarter, from one half to five eighths of the window length. This is one proper integration piece of the parent estimate; the other three pieces are separate leaves. -/
 theorem leaf_lemma31_liu_zhan_q1 (c : ℕ) (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
@@ -29,7 +64,14 @@ theorem leaf_lemma31_liu_zhan_q1 (c : ℕ) (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_one_right_subinterval c A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the type-one mean square estimate on the second proper quarter, from five eighths to three quarters of the window length. This is one proper integration piece of the parent estimate; the other three pieces are separate leaves. -/
 theorem leaf_lemma31_liu_zhan_q2 (c : ℕ) (A : ℝ) (hA : 0 < A) :
@@ -47,7 +89,14 @@ theorem leaf_lemma31_liu_zhan_q2 (c : ℕ) (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_one_right_subinterval c A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the type-one mean square estimate on the third proper quarter, from three quarters to seven eighths of the window length. This is one proper integration piece of the parent estimate; the other three pieces are separate leaves. -/
 theorem leaf_lemma31_liu_zhan_q3 (c : ℕ) (A : ℝ) (hA : 0 < A) :
@@ -65,7 +114,14 @@ theorem leaf_lemma31_liu_zhan_q3 (c : ℕ) (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_one_right_subinterval c A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the type-one mean square estimate on the fourth proper quarter, from seven eighths to the right endpoint. This is one proper integration piece of the parent estimate; the other three pieces are separate leaves. -/
 theorem leaf_lemma31_liu_zhan_q4 (c : ℕ) (A : ℝ) (hA : 0 < A) :
@@ -83,7 +139,14 @@ theorem leaf_lemma31_liu_zhan_q4 (c : ℕ) (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_one_right_subinterval c A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose w hw D hD hcap _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- Assembly of the full estimate from the four consecutive quarter-window
 bounds. Interval additivity gives the full integral, and the four right-hand

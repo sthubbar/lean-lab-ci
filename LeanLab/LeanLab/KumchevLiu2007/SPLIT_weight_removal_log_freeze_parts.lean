@@ -3,7 +3,7 @@ P0088 page 15, the freezing of log m `leaf_weight_removal_log_freeze` of S5-KG1,
 coefficient size, the pointwise freezing error, the count of m in a window, and the final power
 saving. burst-20261210 S6. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_prime_weight_removal_parts
+import LeanLab.KumchevLiu2007.PrimeWeightEnergy858
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S6LogFreeze
 
@@ -410,8 +410,5 @@ theorem log_freeze_of_parts (B ε : ℝ)
       (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1) m *
       ((1 / Real.log (m : ℝ) : ℝ) : ℂ)) ≤ _
   nlinarith [mul_nonneg hC.le hEnn]
-
-/-- The twin check against the S5 LEAF. -/
-example : type_of% @log_freeze_of_parts = type_of% @leaf_weight_removal_log_freeze := rfl
 
 end LeanLab.KumchevLiu2007.BlockSplit628.S6LogFreeze
