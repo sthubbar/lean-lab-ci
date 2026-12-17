@@ -20,6 +20,15 @@ theorem leaf_a22_p2_corr_principal :
             ‖p2SqDefect (1 : DirichletCharacter ℂ q) (windowY X ε)
               (Real.log X ^ B) δ t‖ ^ 2) ≤
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
+  intro B hB ε hε hε'
+  refine ⟨1, 1, by norm_num, ?_⟩
+  intro X H hX hHl hHu q hq hqP δ hδ hδu
+  have hXone : 1 ≤ X := hX
+  have hlog : 0 ≤ Real.log X := Real.log_nonneg hXone
+  have hP0 : 0 ≤ Real.log X ^ B := Real.rpow_nonneg hlog hB
+  have hK0 : 0 ≤ ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 *
+      (Real.log X ^ B) ^ (-4 : ℤ) :=
+    mul_nonneg (sq_nonneg _) (zpow_nonneg hP0 _)
   sorry
 
 /-- LEAF: Bound the integrated square of the semiprime character defect for every
