@@ -183,7 +183,15 @@ theorem mv_617_tilde_integral : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧
             ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) +
           C * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) *
             (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2) := by
-  sorry
+  intro a ha
+  obtain ⟨C, hC, h⟩ := Lemma3MVSplit.mv_617_tilde a ha
+  refine ⟨C, hC, fun θ hθ hθ1 => ?_⟩
+  obtain ⟨P₀, hP⟩ := h θ hθ hθ1
+  refine ⟨P₀, fun X hX hPX r hr1 hr hrP hsel hNZ χ β hprim hsq hne hβ1 hβ2 hL m hm hmX hev => ?_⟩
+  have hI := mv_Itilde_eval β (X ^ θ) X (Real.rpow_nonneg hX.le θ) m hm hmX
+  have key := hP X hX hPX r hr1 hr hrP hsel hNZ χ β hprim hsq hne hβ1 hβ2 hL m hm hmX hev
+  rw [hI, Complex.ofReal_re]
+  exact key
 
 /-- PROVED from the two leaves `mv_617_tilde_integral` and `mv_Itilde_eval`: the parent LEAF
 `Lemma3MVSplit.mv_617_tilde`, P0015 display (6.1̃7). -/
