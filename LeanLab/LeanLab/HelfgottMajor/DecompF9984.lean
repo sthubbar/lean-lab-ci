@@ -20,7 +20,17 @@ omit [NeZero q] in
 theorem LEAF_reflection_involution_on_box (ρ : ℂ) (h0 : 0 < ρ.re) (h1 : ρ.re < 1)
     (hi0 : 0 < ρ.im) (hi1 : ρ.im ≤ 1) :
     0 < (1 - conj ρ).re ∧ (1 - conj ρ).re < 1 ∧ 0 < (1 - conj ρ).im ∧ (1 - conj ρ).im ≤ 1 ∧
-    1 - conj (1 - conj ρ) = ρ := by sorry
+    1 - conj (1 - conj ρ) = ρ := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp only [Complex.sub_re, Complex.one_re, Complex.conj_re]
+    linarith
+  · simp only [Complex.sub_re, Complex.one_re, Complex.conj_re]
+    linarith
+  · simp only [Complex.sub_im, Complex.one_im, Complex.conj_im]
+    linarith
+  · simp only [Complex.sub_im, Complex.one_im, Complex.conj_im]
+    linarith
+  · simp
 
 /-- LEAF 2: For a primitive Dirichlet character modulo 13, the box
   0 < Re s < 1, 0 < Im s ≤ 1 contains at most one zero of L(s, χ).
@@ -28,7 +38,10 @@ theorem LEAF_reflection_involution_on_box (ρ : ℂ) (h0 : 0 < ρ.re) (h1 : ρ.r
 theorem LEAF_thirteen_box_at_most_one_zero (χ : DirichletCharacter ℂ 13) (hχ : χ.IsPrimitive) :
     ∀ (ρ σ : ℂ), LFunction χ ρ = 0 → LFunction χ σ = 0 →
       0 < ρ.re → ρ.re < 1 → 0 < ρ.im → ρ.im ≤ 1 →
-      0 < σ.re → σ.re < 1 → 0 < σ.im → σ.im ≤ 1 → ρ = σ := by sorry
+      0 < σ.re → σ.re < 1 → 0 < σ.im → σ.im ≤ 1 → ρ = σ := by
+  intro ρ σ hρ hσ hρ0 hρ1 hρi0 hρi1 hσ0 hσ1 hσi0 hσi1
+  exact thirteen_box_zero_unique χ hχ rfl ρ σ hρ hρ0 hρ1 hρi0 hρi1
+    hσ hσ0 hσ1 hσi0 hσi1
 
 /-- Assembly theorem: exact statement of thirteen_box_zero_unique from SPLIT_low_zero_re_half_reflect,
   proved from the leaves with NO sorry. -/

@@ -7,6 +7,7 @@ from the finite window comparison that removes the order and product
 restrictions.  AI wrote the Lean code.  Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_case3_removal_D
+import LeanLab.KumchevLiu2007.SPLIT_upper_half_case_three_remove
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.Case3RemovalD1123
 
@@ -20,7 +21,20 @@ the squared cutoff into the power margin of X. -/
 theorem leaf_case3_cutoff_balance (B : ℝ) (hB : 0 < B) (ε : ℝ) (hε : 0 < ε) :
     ∃ X0 : ℝ, 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X →
       Real.log X ^ (2 * B) ≤ X ^ (ε / 4) := by
-  sorry
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp
+    ((isLittleO_log_rpow_rpow_atTop (2 * B) (by linarith : 0 < ε / 4)).bound
+      (by norm_num : (0 : ℝ) < 1))
+  refine ⟨max T 3, by norm_num, ?_⟩
+  intro X hX
+  have hX3 : 3 ≤ X := (le_max_right _ _).trans hX
+  have hX1 : 1 < X := by linarith
+  have hXpos : 0 < X := by linarith
+  have hL : 0 < Real.log X := Real.log_pos hX1
+  have hb := hT X ((le_max_left _ _).trans hX)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (Real.rpow_pos_of_pos hL _),
+    abs_of_pos (Real.rpow_pos_of_pos hXpos _), one_mul] at hb
+  exact hb
 
 /-- LEAF: From the power margin X^(epsilon/4) dominating the squared cutoff,
 the written lower and upper bounds on H, and z ≤ Y^(1/6 + epsilon/2), the
@@ -30,7 +44,48 @@ theorem leaf_case3_cutoff_margin (X H B ε z : ℝ) (hX : 1 < X) (hB : 0 < B)
     (hbal : Real.log X ^ (2 * B) ≤ X ^ (ε / 4))
     (hz2 : 2 < z) (hz : z ≤ windowY X ε ^ (1 / 6 + ε / 2)) :
     Real.log X ^ B * z ≤ H / (Real.sqrt (windowY X ε) * Real.log X ^ B) := by
-  sorry
+  have hXpos : 0 < X := by linarith
+  have hL : 0 < Real.log X := Real.log_pos hX
+  have hY : 0 < windowY X ε := by
+    unfold windowY
+    exact Real.rpow_pos_of_pos hXpos _
+  have hP0 : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hL B
+  have hz0 : 0 < z := by linarith
+  have hroot : 0 < Real.sqrt (windowY X ε) := Real.sqrt_pos.mpr hY
+  have hP2 : (Real.log X ^ B) * (Real.log X ^ B) ≤ X ^ (ε / 4) := by
+    have hsq : (Real.log X ^ B) * (Real.log X ^ B) =
+        Real.log X ^ (2 * B) := by
+      rw [← Real.rpow_add hL]
+      congr 1
+      ring
+    rw [hsq]
+    exact hbal
+  have hzY : z * Real.sqrt (windowY X ε) ≤
+      windowY X ε ^ (1 / 6 + ε / 2) * Real.sqrt (windowY X ε) := by
+    exact mul_le_mul_of_nonneg_right hz (Real.sqrt_nonneg _)
+  have hm := lemma34_cutoff_margin hX hε hlow hhigh
+  have hm' : windowY X ε ^ (1 / 6 + ε / 2) *
+      Real.sqrt (windowY X ε) * X ^ (ε / 4) ≤ H := by
+    rw [Real.sqrt_eq_rpow]
+    exact hm
+  have hprod : (Real.log X ^ B * z) *
+      (Real.sqrt (windowY X ε) * Real.log X ^ B) ≤ H := by
+    calc
+      (Real.log X ^ B * z) * (Real.sqrt (windowY X ε) * Real.log X ^ B)
+          = (z * Real.sqrt (windowY X ε)) *
+              ((Real.log X ^ B) * (Real.log X ^ B)) := by ring
+      _ ≤ (windowY X ε ^ (1 / 6 + ε / 2) * Real.sqrt (windowY X ε)) *
+              X ^ (ε / 4) := by
+            exact mul_le_mul hzY hP2
+              (mul_nonneg hP0.le hP0.le)
+              (mul_nonneg (Real.rpow_nonneg hY.le _) (Real.sqrt_nonneg _))
+      _ = windowY X ε ^ (1 / 6 + ε / 2) *
+            Real.sqrt (windowY X ε) * X ^ (ε / 4) := by ring
+      _ ≤ H := hm'
+  have hden : 0 < Real.sqrt (windowY X ε) * (Real.log X ^ B) :=
+    mul_pos hroot hP0
+  rw [le_div_iff₀ hden]
+  exact hprod
 
 /-- LEAF: Dyadic count for the square window.  For X ≥ exp 3 and epsilon > 0
 there is a natural J with floor(sqrt(windowY X epsilon)) + 1 < 2 ^ J and
@@ -66,7 +121,48 @@ theorem leaf_case3_finite_window_core (S : Finset ℕ)
         then ((ArithmeticFunction.moebius e : ℤ) : ℂ) *
           ((ArithmeticFunction.moebius f : ℤ) : ℂ)
         else 0) ≤ (J : ℝ) ^ 8 * E (fun n => ∑ e ∈ n.divisors, a e * b (n / e)) := by
-  sorry
+  intro E
+  let W (t : ℝ) (n : ℕ) := t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H
+  let μ : Measure ℝ := volume.restrict (Set.Ioc l u)
+  let G (n : ℕ) (t : ℝ) := if (n ∈ S ∧ 0 < n) ∧ W t n then c n else 0
+  have hG (n : ℕ) : MemLp (G n) 2 μ := by
+    by_cases hn : n ∈ S ∧ 0 < n
+    · have hM : MeasurableSet {t : ℝ | W t n} :=
+        (measurableSet_lt measurable_id measurable_const).inter
+          (measurableSet_le measurable_const (measurable_id.add_const H))
+      convert (memLp_const (μ := μ) (p := (2 : ENNReal)) (c n)).indicator hM.nullMeasurableSet using 1
+      ext t
+      simp [G, hn, Set.indicator_apply]
+    · simp [G, hn]
+  have hGzero (n : ℕ) (hn : n ∉ Finset.Icc 1 N) (t : ℝ) : G n t = 0 := by
+    have hn' : ¬(n ∈ S ∧ 0 < n) := fun h => hn (Finset.mem_Icc.mpr ⟨h.2, hS n h.1⟩)
+    simp [G, hn']
+  obtain ⟨a, b, ha, hsupp, hb, hbound⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.upper_half_case_three_remove μ N J hJ P z D V hP hz hPV G hG hGzero
+  refine ⟨a, b, ha, hsupp, hb, ?_⟩
+  have hMeasure (w : ℕ → ℂ) :
+      (∫ t, ‖∑ n ∈ Finset.Icc 1 N, w n * G n t‖ ^ 2 ∂μ) = E w := by
+    dsimp only [E, μ]
+    rw [intervalIntegral.integral_of_le hlu]
+    refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
+    have hSet : (Finset.Icc 1 N).filter (fun n => (n ∈ S ∧ 0 < n) ∧ W t n) =
+        S.filter (W t) := by
+      ext n
+      simp only [Finset.mem_filter]
+      constructor
+      · exact fun h => ⟨h.2.1.1, h.2.2⟩
+      · rintro ⟨hn, hw⟩
+        have hn0 : 0 < n := by
+          by_contra! h
+          have hnz : n = 0 := by omega
+          have ht' := hw.1
+          simp [hnz] at ht'
+          linarith [ht.1]
+        exact ⟨Finset.mem_Icc.mpr ⟨hn0, hS n hn⟩, ⟨hn, hn0⟩, hw⟩
+    rw [← hSet, Finset.sum_filter]
+    exact congrArg (fun z : ℂ => ‖z‖ ^ 2) (Finset.sum_congr rfl
+      fun n _ => by simp [G, W, mul_ite])
+  rwa [hMeasure, hMeasure] at hbound
 
 /-- LEAF: Support identity.  If a vanishes outside P ≤ e < V and
 V = H / (sqrt Y * P), then the unrestricted divisor sum of a e * b (n / e)
@@ -78,7 +174,25 @@ theorem leaf_case3_support_filter_identity (n : ℕ) (a b : ℕ → ℂ) (P H Y 
     (∑ e ∈ n.divisors, a e * b (n / e)) =
     ∑ d ∈ n.divisors.filter (fun d : ℕ => P ≤ (d : ℝ) ∧
       (d : ℝ) * Real.sqrt Y * P ≤ H), a d * b (n / d) := by
-  sorry
+  have hP0 : 0 < P := by linarith
+  have hroot : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  by_cases h1 : P ≤ (d : ℝ)
+  · by_cases h2 : (d : ℝ) < V
+    · have hle : (d : ℝ) * Real.sqrt Y * P ≤ H := by
+        have hden : 0 < Real.sqrt Y * P := mul_pos hroot hP0
+        have hlt : (d : ℝ) < H / (Real.sqrt Y * P) := by
+          simpa only [hV] using h2
+        rw [lt_div_iff₀ hden] at hlt
+        have heq : (d : ℝ) * Real.sqrt Y * P =
+            (d : ℝ) * (Real.sqrt Y * P) := by ring
+        linarith
+      simp [h1, hle]
+    · have hzero : a d = 0 := ha d (fun hh => h2 hh.2)
+      simp [h1, hzero]
+  · have hzero : a d = 0 := ha d (fun hh => h1 hh.1)
+    simp [h1, hzero]
 
 /-- LEAF: Coefficient bounds at exponent 16.  A unit-bounded sequence
 supported on P ≤ e < V is bounded by tau(d)^16, and a sequence bounded by
@@ -90,7 +204,36 @@ theorem leaf_case3_coefficient_bounds (a b : ℕ → ℂ) (P V : ℝ) (hP : 1 < 
     (hb : ∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ)) :
     (∀ d : ℕ, ‖a d‖ ≤ (d.divisors.card : ℝ) ^ 16) ∧
       (∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ) ^ 16) := by
-  sorry
+  constructor
+  · intro d
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · have hzero : a 0 = 0 := ha0 0 (by
+        intro h
+        have h' : P ≤ (0 : ℝ) := by simpa using h.1
+        linarith)
+      simp [hzero]
+    · have hcard : (1 : ℝ) ≤ ((d.divisors.card : ℕ) : ℝ) := by
+        exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hd.ne'⟩)
+      have hpow : (1 : ℝ) ≤ ((d.divisors.card : ℕ) : ℝ) ^ 16 := one_le_pow₀ hcard
+      exact (ha1 d).trans hpow
+  · intro k
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · have hb0 := hb 0
+      have hcard0 : (((0 : ℕ).divisors.card : ℕ) : ℝ) = 0 := by simp
+      rw [hcard0] at hb0
+      have hnorm : ‖b 0‖ = 0 := le_antisymm hb0 (norm_nonneg _)
+      rw [hnorm]
+      simp
+    · have hcard : (1 : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) := by
+        exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hk.ne'⟩)
+      have hpow : ((k.divisors.card : ℕ) : ℝ) ≤
+          ((k.divisors.card : ℕ) : ℝ) ^ 16 := by
+        calc
+          ((k.divisors.card : ℕ) : ℝ) = ((k.divisors.card : ℕ) : ℝ) ^ (1 : ℕ) :=
+            (pow_one _).symm
+          _ ≤ ((k.divisors.card : ℕ) : ℝ) ^ 16 :=
+            pow_le_pow_right₀ hcard (by norm_num)
+      exact (hb k).trans hpow
 
 /-- Assembly of the split leaves at the exact target statement. -/
 theorem leaf_case3_lemma33_removal_core_split :

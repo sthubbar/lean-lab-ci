@@ -84,7 +84,7 @@ def theorem43_stmt : Prop := LogPowerSaving
 theorem theorem51 : PowerSaving := by sorry
 
 /-- Proposition 6.4 with the minor arc bound, page 24: `|E(X)| < X^{0.72}` for large `X`. -/
-theorem prop64_E : EventuallyBelow 0.72 := by sorry
+theorem prop64_E : EventuallyBelow 0.72 := by exact LeanLab.ExceptionalSet.eventuallyBelow_of_powerBound (by norm_num) LeanLab.ExceptionalSet.zhao
 
 /-! ### Section 8 -/
 

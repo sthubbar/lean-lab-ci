@@ -25,7 +25,11 @@ theorem leaf_second_sum_block_empty_above_cutoff_F2085 (X ε B η M : ℝ) (m : 
                 p ∣ m)).filter
                 (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
               roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) = 0 := by
-  sorry
+  apply Finset.sum_eq_zero
+  intro p hp
+  obtain ⟨hp1, hMp, hp2M⟩ := Finset.mem_filter.mp hp
+  obtain ⟨-, hpp, hpz1, hpz0, hpm⟩ := Finset.mem_filter.mp hp1
+  linarith
 
 /-- LEAF Show that a dyadic block at or below the rough cutoff has empty
 support, so its coefficient in the second sum is zero. -/
@@ -37,7 +41,11 @@ theorem leaf_second_sum_block_empty_below_rough_cutoff_F2085 (X ε B η M : ℝ)
                 p ∣ m)).filter
                 (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
               roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) = 0 := by
-  sorry
+  apply Finset.sum_eq_zero
+  intro p hp
+  obtain ⟨hp1, hMp, hp2M⟩ := Finset.mem_filter.mp hp
+  obtain ⟨-, hpp, hpz1, hpz0, hpm⟩ := Finset.mem_filter.mp hp1
+  linarith
 
 /-- LEAF Bound the second-sum mean square on the left half of the integration
 interval for a block lying strictly between the two prime cutoffs. -/
