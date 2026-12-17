@@ -59,6 +59,62 @@ theorem negative_bottom_gaussian_lower_window_mid_center_lipschitz (δ : ℝ) {t
     |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤
       24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
+  have h₁ : |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
+      ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤
+      ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+        gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by
+    -- Reverse triangle inequality: |‖A‖ - ‖B‖| ≤ ‖A - B‖, via the triangle inequality.
+    have h₂ : ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ ≤
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+          gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by
+      have h₃ : ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ ≤
+          ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+            gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ +
+          ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by
+        calc
+          ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ =
+            ‖(gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)) +
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by ring
+          _ ≤ ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ +
+            ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by
+            exact norm_add_le _ _
+      linarith
+    have h₃ : ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ -
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ ≤
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+          gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by
+      have h₄ : ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ ≤
+          ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+            gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ +
+          ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ := by
+        calc
+          ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ =
+            ‖(gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I) -
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)) +
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ := by ring
+          _ ≤ ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I) -
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ +
+            ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ := by
+            exact norm_add_le _ _
+        have h₅ : ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I) -
+            gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ =
+            ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+              gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ := by
+          rw [norm_sub_comm]
+        rw [h₅] at h₄
+        linarith
+      linarith
+    rw [abs_le]
+    constructor <;> linarith
+  -- The remaining step, ‖A - B‖ ≤ 24 * |t₁ - t₂| * ‖F_δ(1/2 - i)‖, requires a
+  -- δ-uniform bound on the derivative of the norm of gaussianMellin along the
+  -- window (the norm-log-derivative primitive P2) together with nonvanishing
+  -- (P1). These analytic primitives are not available in Mathlib or the lab and
+  -- require a parabolic-cylinder / complex-Gamma formalization (research-scale).
+  -- See PROGRESS.md for the BLOCKED record.
   sorry
 
 /-- The statement of `negative_bottom_gaussian_lower_window_mid_center`, assembled from the midpoint
