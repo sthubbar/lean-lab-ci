@@ -23,7 +23,21 @@ theorem LEAF_g_piece_Dirichlet_series_tail_bound
     (ε x : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) (s : Finset ℕ) :
     ‖∑ m ∈ s, ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ≤
       (s.card : ℝ) := by
-  sorry
+  calc
+    ‖∑ m ∈ s, ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖
+        ≤ ∑ m ∈ s, ‖((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ :=
+          norm_sum_le _ _
+    _ ≤ ∑ m ∈ s, (1 : ℝ) := by
+          apply Finset.sum_le_sum
+          intro m hm
+          rw [norm_mul, Complex.norm_real]
+          have hG : ‖upperG ε (x ^ (11 / 20 + ε)) m‖ ≤ 1 := by
+            rw [Real.norm_eq_abs]
+            unfold upperG upperRough
+            split_ifs <;> norm_num
+          have hχ : ‖χ (m : ZMod q)‖ ≤ 1 := DirichletCharacter.norm_le_one χ (m : ZMod q)
+          exact mul_le_one₀ hG (norm_nonneg _) hχ
+    _ = (s.card : ℝ) := by simp
 
 private theorem g_piece_sub_main_term_norm_le
     (ε x : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) (s : Finset ℕ) :

@@ -2654,6 +2654,70 @@ theorem jr_lower_second326 (K : ℝ) (hK : 0 < K) :
           (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) ≤
         rosserSecondModel326 (log D / log z) + C * log D ^ (-(1 / 3 : ℝ)) := second_bound_main326 K hK
 
+/-- The moving second boundary is the first prime expansion of the zeroth
+recursive stopping term. Derived finite identity for Nathanson p. 244
+equation 9.14 at n equal to two. -/
+theorem rosserSecondBoundary_eq_stopping326 (s : BoundingSieve) (z D : ℝ) (hD : 0 < D) :
+    rosserSecondBoundary326 s z D =
+      ∑ p ∈ s.prodPrimes.primeFactors.filter (fun p : ℕ => (p : ℝ) < z),
+        s.nu p * RosserRecursion759.stopping535 s 0 (D / p) p := by
+  classical
+  rw [rosserSecondBoundary_eq_pairs326 s z D hD]
+  apply Finset.sum_congr rfl
+  intro p hp
+  have hp0 : (0 : ℝ) < p := by
+    exact_mod_cast (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).pos
+  congr 1
+  simp only [RosserRecursion759.stopping535]
+  rw [Finset.sum_filter, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro q _
+  have hiff : D / (p : ℝ) ≤ (q : ℝ) ^ 3 ↔ D ≤ (p : ℝ) * (q : ℝ) ^ 3 := by
+    rw [div_le_iff₀ hp0, mul_comm]
+  by_cases h1 : q < p
+  · have h1' : (q : ℝ) < p := by exact_mod_cast h1
+    by_cases h2 : D ≤ (p : ℝ) * (q : ℝ) ^ 3
+    · simp [h1, h1', h2, hiff.mpr h2]
+    · simp [h1, h1', h2, mt hiff.mp h2]
+  · have h1' : ¬ (q : ℝ) < p := by exact_mod_cast h1
+    simp [h1, h1']
+
+/-- After the exact second term is removed, the normalized lower defect is
+the first prime sum of the higher odd stopping terms. Derived finite
+identity for Nathanson pp. 242 to 244 equations 9.10 and 9.11. -/
+theorem lower_defect_sub_second_eq_higher326 (s : BoundingSieve) (z D : ℝ) (hD : 0 < D)
+    (hP : ∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) :
+    (∑ n ∈ s.prodPrimes.divisors, s.selbergTerms n * rosserDefect D false n) -
+        rosserSecondBoundary326 s z D /
+          (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) =
+      (∑ p ∈ s.prodPrimes.primeFactors,
+          s.nu p * RosserRecursion759.higherOdd535 s (D / p) p) /
+        (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) := by
+  classical
+  set V := ∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p) with hVdef
+  set S := ∑ n ∈ s.prodPrimes.divisors, s.selbergTerms n * rosserDefect D false n with hSdef
+  have hV : 0 < V := Finset.prod_pos fun p hp => sub_pos.mpr
+    (s.nu_lt_one_of_prime p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp))
+  have hfilter : s.prodPrimes.primeFactors.filter (fun p : ℕ => (p : ℝ) < z) =
+      s.prodPrimes.primeFactors := Finset.filter_eq_self.mpr hP
+  have hm := rosser_mainSum_eq_defect s D false
+  simp only [Bool.false_eq_true, ↓reduceIte] at hm
+  have hstop := RosserRecursion759.subsetMain535_eq_stopping s D z false
+  simp only [hfilter, RosserRecursion759.subsetMain535_eq_mainSum,
+    RosserRecursion759.prefixVolume535, Bool.false_eq_true, ite_false] at hstop
+  have hfirst := RosserRecursion759.allStopping535_first_prime s false D z
+  simp only [Bool.false_eq_true, false_and, ite_false, zero_add, Bool.not_false,
+    hfilter] at hfirst
+  simp_rw [RosserRecursion759.allStopping535_upper_eq_first_add, mul_add,
+    Finset.sum_add_distrib] at hfirst
+  have hB := rosserSecondBoundary_eq_stopping326 s z D hD
+  rw [hfilter] at hB
+  rw [eq_div_iff hV.ne', sub_mul, div_mul_cancel₀ _ hV.ne', hB]
+  have hVS : S * V = RosserRecursion759.allStopping535 s false D z := by
+    linear_combination hm - hstop
+  rw [hVS, hfirst]
+  ring
+
 /-- LEAF. The higher even stopping terms after removing the exact second
 term satisfy their remaining coefficient bound. K is positive and z
 exceeds the fixed cutoff. The separate second term is not estimated here.
@@ -2669,7 +2733,21 @@ theorem jr_lower_higher326 (K : ℝ) (hK : 0 < K) :
         1 - 2 * exp eulerMascheroniConstant * log (log D / log z - 1) /
           (log D / log z) - rosserSecondModel326 (log D / log z) +
           C * log D ^ (-(1 / 3 : ℝ)) := by
-  sorry
+  obtain ⟨C, hC, hcore⟩ : ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ),
+      2 ≤ z → max 8 (exp (K + 2)) < z → z ^ 2 ≤ D → D ≤ z ^ 4 →
+      (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
+      (∑ p ∈ s.prodPrimes.primeFactors,
+          s.nu p * RosserRecursion759.higherOdd535 s (D / p) p) /
+          (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) ≤
+        1 - 2 * exp eulerMascheroniConstant * log (log D / log z - 1) /
+          (log D / log z) - rosserSecondModel326 (log D / log z) +
+          C * log D ^ (-(1 / 3 : ℝ)) := by
+    sorry
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz hzB hzD hDz hP hden
+  have hD : 0 < D := lt_of_lt_of_le (by positivity) hzD
+  rw [lower_defect_sub_second_eq_higher326 s z D hD hP]
+  exact hcore s z D hz hzB hzD hDz hP hden
 
 /-- The explicit lower coefficient formula also holds at the endpoint two.
 Derived endpoint check for Nathanson p. 266 Theorem 9.8. -/
