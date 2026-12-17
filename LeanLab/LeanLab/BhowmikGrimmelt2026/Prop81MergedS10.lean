@@ -27,6 +27,7 @@ import LeanLab.BhowmikGrimmelt2026.Statements
 import LeanLab.BhowmikGrimmelt2026.Minor84
 import LeanLab.BhowmikGrimmelt2026.MeanSquareCore150
 import LeanLab.BhowmikGrimmelt2026.Decomp150a
+import LeanLab.BhowmikGrimmelt2026.Prop81MinorEpsS10
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -99,7 +100,12 @@ theorem leaf_minor_count_S10 (ϑ : ℝ) (hϑ : 2 / 5 ≤ ϑ) (hϑ' : ϑ < 4 / 9)
       ((((Finset.Icc 1 ⌊X⌋₊).filter (fun N => Even N ∧
           ¬ ‖rMinor ⌊X⌋₊ (X ^ ϑ) N‖ ≤ X ^ (1 - ε₀))).card : ℕ) : ℝ) ≤
         Cε * (X ^ (1 + ε) / X ^ ϑ + X ^ (3 / 5 + ε)) := by
-  sorry
+  refine ⟨1 / 4, by norm_num, ?_⟩
+  intro ε hε
+  obtain ⟨C, hC⟩ := minor_count_eps_S10 ϑ hϑ hϑ' (4 * (1 / 4)) (by norm_num)
+  refine ⟨|C|, fun X hX => ?_⟩
+  have hfixed := hC X hX
+  exact hfixed
 
 /-- Mechanical, p. 31: the first term `X^{1+ε}/R` with `R = X^ϑ` is dominated by `X^{3/5+ε}`
 precisely when `ϑ ≥ 2/5`; here the direction used, for `X ≥ 1`. -/
