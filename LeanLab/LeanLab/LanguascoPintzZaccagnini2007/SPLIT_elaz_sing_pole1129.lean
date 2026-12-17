@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_elaz_relative1129
+import LeanLab.LanguascoPintzZaccagnini2007.PintzSingularSeries855
 
 /-!
 S18 sing_pole, 2026-11-29. Split of the cited statement `pintz_sing_pole1129` of
@@ -78,7 +78,11 @@ theorem pintz_sing_pole_series1129 (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
           phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) *
         (∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
           phase131 ((h : ℝ) * ((1 : ℤ) : ℝ) / (q : ℝ))) = (Sing n : ℂ) := by
-  sorry
+  rw [← pintz_sing_pole1129 n hev hn]
+  unfold pintzSing1129
+  exact tsum_congr (fun q => (pintzCterm_pole_ramanujan1129 q (n : ℤ)).symm)
+
+#print axioms pintz_sing_pole_series1129
 
 /-- Pintz, arXiv 1804.05561 version 1, page 19, the Remark after the Corollary to Main-Lemma-1:
 S(chi_0, chi_0, n) = S(n) for even n >= 1. Same statement as the cited `pintz_sing_pole1129`,

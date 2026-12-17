@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_theorem18_1129
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_detect1129
 
 /-!
 Split of `leaf_jutila_wellspaced_count1129`, the bound for the size `J` of a well spaced system,
@@ -34,60 +34,6 @@ namespace LeanLab.LPZ2007
 open Finset Real
 
 noncomputable section
-
-/-- Jutila 1977 page 45, display 1.2, with `f(n) = μ(n) φ(n)` as on page 50, Lemma-6: the Selberg
-pseudocharacter `ψ_r(n) = μ((r, n)) φ((r, n))`. -/
-def jutPsi1129 (r n : ℕ) : ℝ :=
-  (ArithmeticFunction.moebius (Nat.gcd r n) : ℝ) * (Nat.totient (Nat.gcd r n) : ℝ)
-
-/-- Jutila 1977 page 49, displays 2.5 and 2.6, the Barban and Vehov weights: `λ_d = μ(d)` for
-`d < z₁`, `λ_d = μ(d) log (z₂ / d) / log (z₂ / z₁)` for `z₁ ≤ d ≤ z₂`, and `0` for `d > z₂`. -/
-def jutLam1129 (z₁ z₂ : ℝ) (d : ℕ) : ℝ :=
-  if (d : ℝ) < z₁ then (ArithmeticFunction.moebius d : ℝ)
-  else if (d : ℝ) ≤ z₂ then
-    (ArithmeticFunction.moebius d : ℝ) * (Real.log (z₂ / d) / Real.log (z₂ / z₁))
-  else 0
-
-/-- Jutila 1977 page 50, Lemma-6: `a(n) = ∑_{d ∣ n} λ_d`. -/
-def jutA1129 (z₁ z₂ : ℝ) (n : ℕ) : ℝ := ∑ d ∈ n.divisors, jutLam1129 z₁ z₂ d
-
-/-- Jutila 1977 page 54, the weight `C(m, χ_j) = ∑_{r ≤ R, (r, q_j) = 1} μ²(r) ψ_r(m) r⁻¹`, which
-depends only on the modulus `q` of the character. It is the inner sum over `r` of display 2.9. -/
-def jutC1129 (R : ℝ) (q m : ℕ) : ℝ :=
-  ∑ r ∈ (Finset.range (⌊R⌋₊ + 1)).filter (fun r => Nat.Coprime r q),
-    (ArithmeticFunction.moebius r : ℝ) ^ 2 * jutPsi1129 r m / r
-
-/-- Jutila 1977 page 52, the display before 3.2: `R = D^ε`. -/
-def jutR1129 (ε D : ℝ) : ℝ := D ^ ε
-
-/-- Jutila 1977 page 52, the display before 3.2: `z₁ = D^(1/2 + 7ε)`. -/
-def jutZ1_1129 (ε D : ℝ) : ℝ := D ^ (1 / 2 + 7 * ε)
-
-/-- Jutila 1977 page 52, the display before 3.2: `z₂ = D^(1/2 + 8ε)`. -/
-def jutZ2_1129 (ε D : ℝ) : ℝ := D ^ (1 / 2 + 8 * ε)
-
-/-- Jutila 1977 page 52, the display before 3.2: `X = D^(1 + 12ε)`. -/
-def jutX1129 (ε D : ℝ) : ℝ := D ^ (1 + 12 * ε)
-
-/-- Jutila 1977 page 50, Lemma-6, the line before display 2.9: `x = X log² D`. -/
-def jutx1129 (ε D : ℝ) : ℝ := jutX1129 ε D * Real.log D ^ 2
-
-/-- Jutila 1977 page 50, display 2.9: the range `z₁ < n ≤ x` of the Dirichlet polynomial. -/
-def jutIdx1129 (ε D : ℝ) : Finset ℕ := Finset.Ioc ⌊jutZ1_1129 ε D⌋₊ ⌊jutx1129 ε D⌋₊
-
-/-- Jutila 1977 page 50, display 2.9, in the form of page 54:
-`g(ρ, χ) = ∑_{z₁ < n ≤ x} a(n) χ(n) e^(-n/X) n^(-ρ) C(n, χ)`, at the zero `ρ` of `L(s, χ)` carried
-by the triple `z`. -/
-def jutG1129 (ε D : ℝ) (z : Σ r : ℕ, DirichletCharacter ℂ r × ℂ) : ℂ :=
-  ∑ n ∈ jutIdx1129 ε D,
-    ((jutA1129 (jutZ1_1129 ε D) (jutZ2_1129 ε D) n * Real.exp (-(n / jutX1129 ε D)) : ℝ) : ℂ) *
-      ((jutC1129 (jutR1129 ε D) z.1 n : ℝ) : ℂ) * z.2.1 (n : ZMod z.1) * (n : ℂ) ^ (-z.2.2)
-
-/-- Jutila 1977 page 52, the line after display 3.2: the coefficient `a_n` of
-`f(s, χ) = g(s + α, χ)` in display 3.7, namely `a(n) e^(-n/X) n^(-α)`. -/
-def jutAco1129 (ε D α : ℝ) (n : ℕ) : ℝ :=
-  jutA1129 (jutZ1_1129 ε D) (jutZ2_1129 ε D) n * Real.exp (-(n / jutX1129 ε D)) *
-    (n : ℝ) ^ (-α)
 
 /-- Jutila 1977 page 53, display 3.7, the vector `C(n, χ_j) χ_j(n) n^(-s_j)` at the shifted point
 `s_j = ρ_j - α` of page 52. -/
@@ -215,8 +161,10 @@ theorem leaf_jutila_detect1129 :
     ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ c D₀ : ℝ, 0 < c ∧ ∀ α T Q : ℝ, 1 - ε ≤ α → α ≤ 1 → 1 ≤ T →
       D₀ ≤ Q ^ 2 * T → ∀ z ∈ jutilaRect481 α T Q, z.1 ≠ 1 →
         c * ((Nat.totient z.1 : ℝ) / z.1) * Real.log (Q ^ 2 * T) ≤
-          ‖jutG1129 ε (Q ^ 2 * T) z‖ := by
-  sorry
+          ‖jutG1129 ε (Q ^ 2 * T) z‖ :=
+  leaf_jutila_detect1129_split
+
+#print axioms leaf_jutila_detect1129
 
 /-! Note on `leaf_jutila_meansq1129`. Lemma-4 of page 49 is Graham's asymptotic formula for the Barban and Vehov form 2.4 with the
 weights 2.5 and 2.6. The mean square bound follows from it by partial summation, since
@@ -227,8 +175,7 @@ for `M ≤ z₁` and `N ≥ x`, which contains the ranges 3.4 and 3.5,
 `∑_{z₁ < n ≤ x} |a_n|² / b_n ≪ x^(2 - 2α)` with `a_n = a(n) e^(-n/X) n^(-α)` and `b_n` of 3.3.
 No zeros and no characters occur. See the note above. Class HARD. CITED: Lemma-4 is quoted by
 Jutila from Graham, his reference 5.
-WAITING COPY: S. Graham, An asymptotic estimate related to Selberg's sieve, J. Number Theory 10,
-1978, not in papers. -/
+Graham page 84 is available at https://doi.org/10.1016/0022-314X(78)90010-0. -/
 theorem leaf_jutila_meansq1129 :
     ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ C D₀ : ℝ, 0 ≤ C ∧ ∀ D α M N : ℝ, D₀ ≤ D → 1 / 2 ≤ α →
       α ≤ 1 → 0 < M → M ≤ jutZ1_1129 ε D → jutx1129 ε D ≤ N →
