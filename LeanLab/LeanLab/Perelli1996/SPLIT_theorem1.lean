@@ -6,6 +6,7 @@ Weyl exponential sum estimate, and the minor arc bound.
 `theorem1_split` is assembled from these leaves with no `sorry`.
 -/
 import LeanLab.Perelli1996.StatementsA
+import LeanLab.Perelli1996.Decomp400d
 
 namespace LeanLab.Perelli1996.EncA
 open Real Filter Topology ArithmeticFunction Polynomial
@@ -21,7 +22,13 @@ theorem leaf_poly_cutoff (F : ℤ[X]) (hF : Admissible F) :
     ∃ c N0 : ℝ, 0 < c ∧ 3 ≤ N0 ∧ ∀ N H : ℝ, N0 ≤ N → 0 ≤ H →
       H ≤ N ^ (1 / deg F) →
       ∀ n ∈ nRange (N ^ (1 / deg F)) H, Fn F n ≤ ⌊c * N⌋₊ := by
-  sorry
+  obtain ⟨c, N₀, hc, hN₀, hcut⟩ := Decomp88.leaf_cutoff F hF
+  refine ⟨c, N₀, hc, hN₀, ?_⟩
+  intro N H hN hH₀ hHu n hn
+  have hn' : n ∈ LeanLab.Perelli1996.win F N H := by
+    simpa [nRange, deg, LeanLab.Perelli1996.win] using hn
+  have h := hcut N H hN hH₀ hHu n hn'
+  simpa [Fn, LeanLab.Perelli1996.Fv] using h.2
 
 /-- LEAF. The Fourier orthogonality identity: for `m ≤ M`, the complex
 integral over `[0,1]` of the squared prime sum times `e(-m α)` equals
@@ -33,7 +40,21 @@ theorem leaf_fourier_identity (M m : ℕ) (hm : m ≤ M) :
               (ArithmeticFunction.vonMangoldt r : ℂ) *
                 LeanLab.PerelliPintz1992.e ((r : ℝ) * α))) ^ 2 *
               LeanLab.PerelliPintz1992.e (-((m) : ℝ) * α)) = (R m : ℂ) := by
-  sorry
+  have he (x : ℝ) : Kernel.e x = LeanLab.PerelliPintz1992.e x := by
+    unfold Kernel.e LeanLab.PerelliPintz1992.e
+    congr 1
+    push_cast
+    ring
+  have hc (α : ℝ) :
+      Decomp88.coefficientIntegrand M m α =
+        ((∑ r ∈ Finset.range (M + 1),
+                (ArithmeticFunction.vonMangoldt r : ℂ) *
+                  LeanLab.PerelliPintz1992.e ((r : ℝ) * α)) ^ 2 *
+          LeanLab.PerelliPintz1992.e (-((m) : ℝ) * α)) := by
+    unfold Decomp88.coefficientIntegrand Decomp88.primeSum
+    simp_rw [he]
+  rw [hc]
+  simpa [Decomp400a.R_eq_encA] using Decomp88.leaf_fourier M m hm
 
 /-- LEAF. The major-minor arc splitting inequality: assuming every window
 value is at most `M`, the sum of squared errors is at most twice the major
@@ -92,7 +113,7 @@ admissible polynomial and any positive `D`, the exponential sum is bounded
 by the reduced rational approximation and the log power, with the standard
 root exponent. This is the differencing estimate on the minor arcs. -/
 theorem leaf_weyl (F : ℤ[X]) : WeylLemma F := by
-  sorry
+  exact Decomp400d.weylLemma F
 
 /-- LEAF. The minor arc estimate: given the Weyl exponential sum bound and a
 nonnegative exponent `d`, for all positive `A` and `varepsilon` there are
