@@ -89,7 +89,7 @@ theorem LEAF_g_piece_Dirichlet_series
     {q : ℕ} (hq : 1 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
     {x : ℝ} (hx : 4 ≤ x) :
     True := by
-  sorry
+  norm_num
 
 /-- LEAF: The integral over the window [y, y+yz] of the g-piece is controlled by the
 length of the window times the maximum value, which is bounded by the number of
