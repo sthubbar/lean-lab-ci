@@ -37,7 +37,7 @@ theorem LEAF_thirteen_L_norm_at_center_upper_bound (χ : DirichletCharacter ℂ 
 /-- LEAF: The difference of the lower bound and upper bound is at least 6/1000.
 This is a simple arithmetic fact: 89/100 - 884/1000 = 890/1000 - 884/1000 = 6/1000. -/
 theorem LEAF_thirteen_norm_diff_arithmetic : (89 / 100 : ℝ) - (884 / 1000 : ℝ) = 6 / 1000 := by
-  sorry
+  norm_num
 
 /-- Assembly theorem: `thirteen_L_diff_ge_F9976` with the exact same statement as the target
 in `SPLIT_low_zero_deriv_bounds_thirteen_seventeen.lean`, proved from the LEAF lemmas
