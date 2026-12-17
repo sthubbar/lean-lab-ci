@@ -2198,6 +2198,29 @@ theorem mv_615_absorbed : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧
             ((n : ℝ) / (n.totient : ℝ)) +
           C * ((n : ℝ) / (n.totient : ℝ)) *
             (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2) := by
+  intro a ha
+  obtain ⟨C3, hC3, h3⟩ := mv_truncation_613
+  obtain ⟨C4, hC4, h4⟩ := mv_tail_614
+  refine ⟨C3 + C4, by positivity, fun θ hθ hθ1 => ?_⟩
+  obtain ⟨X3, hX3⟩ := h3 (θ / 6) (by positivity) (by linarith)
+  obtain ⟨X4, hX4⟩ := h4 (θ / 6) (by positivity) (by linarith)
+  have h6θ : 6 * (θ / 6) = θ := by ring
+  simp only [h6θ] at hX3 hX4
+  refine ⟨(max (max X3 X4) 1) ^ θ, fun X hX hPX r hr1 hr hrP hsel hNZ χ β hprim hsq hne
+      hβ1 hβ2 hL n hn hnX hevn => ?_⟩
+  have hm0 : (0 : ℝ) ≤ max (max X3 X4) 1 :=
+    le_trans zero_le_one (le_max_right _ _)
+  have hmX : max (max X3 X4) 1 ≤ X :=
+    (Real.rpow_le_rpow_iff hm0 hX.le hθ).mp hPX
+  have hX3' : X3 ≤ X := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hmX
+  have hX4' : X4 ≤ X := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hmX
+  have ha := hX3 X hX3' n hn hnX
+  have hb := hX4 X hX4' n hn hnX
+  have hprinted :
+      (X / X ^ θ) * ∑ q ∈ Icc 1 ⌊X ^ θ⌋₊, ‖mainWeight q n‖ * q +
+          (n : ℝ) * ∑' q : ℕ, (if X ^ θ < (q : ℝ) then ‖mainWeight q n‖ else 0) ≤
+        (C3 + C4) * (X ^ (1 + θ / 6) / X ^ θ) := by
+    exact add_le_add ha hb
   sorry
 
 /-! ### Arithmetic helpers, PROVED -/
