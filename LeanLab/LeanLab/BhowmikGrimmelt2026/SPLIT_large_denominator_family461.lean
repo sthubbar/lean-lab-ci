@@ -108,7 +108,29 @@ theorem leaf461_residual_low_frequency {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
                 (fun q => η * X * q / (X : ℝ) ^ ϑ) β) α -
             smallDenMultiplier461 G X ((X : ℝ) ^ ϑ) η α) * ee (-(N * α))‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  classical
+  obtain ⟨C, hC, h⟩ := large_denominator_family461 hϕ hG ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX hR η hη hη1 hsmall hscale
+  have hle := h X hX hR η hη hη1 hsmall hscale
+  calc
+    ∑ N ∈ (Finset.Icc 1 X).filter (fun N => 2 * N * N ≤ X),
+        ‖∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 *
+          ({β : ℝ | MajorArc X ((X : ℝ) ^ ϑ) β}.indicator
+            (fun β : ℝ => nearContinuous432 G X ((X : ℝ) ^ ϑ) η β -
+              continuousModel405 G ((X : ℝ) ^ ϑ)
+                (fun q => η * X * q / (X : ℝ) ^ ϑ) β) α -
+            smallDenMultiplier461 G X ((X : ℝ) ^ ϑ) η α) * ee (-(N * α))‖ ^ 2
+        = ∑ N ∈ (Finset.Icc 1 X).filter (fun N => 2 * N * N ≤ X),
+            ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 := by
+          apply Finset.sum_congr rfl
+          intro N _
+          rw [leaf461_residual_integral hϕ hG ϑ hϑ X hX N η hη hη1 hscale]
+    _ ≤ ∑ N ∈ Finset.Icc 1 X,
+          ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+          (by intro N _ _; positivity)
+    _ ≤ C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := hle
 
 /-- LEAF. Step three, the long range. Above the square root cutoff the
 remaining major frequency family sum obeys the same fifth logarithm budget.
