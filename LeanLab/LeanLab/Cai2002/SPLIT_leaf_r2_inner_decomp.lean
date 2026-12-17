@@ -17,7 +17,16 @@ theorem leaf_r2_inner_unfold (g : ℕ → ℝ) (L : ℕ) (z h : ℝ) (q a : ℕ)
               ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
                   z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
                 (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ := by
-  sorry
+  unfold wuR2Inner
+  split_ifs with hq0
+  · omega
+  congr 1
+  refine Finset.sum_congr rfl ?_
+  intro l _
+  congr 1
+  refine Finset.sum_congr rfl ?_
+  intro χ _
+  by_cases h : χ = 1 <;> simp [h]
 
 open Classical in
 /-- LEAF: split a sum over all Dirichlet characters into the conductor-at-most-R part
@@ -28,7 +37,16 @@ theorem leaf_r2_inner_char_split (q R : ℕ) (F : DirichletCharacter ℂ q → �
         (if χ = 1 ∨ R < χ.conductor then 0 else F χ)) +
       (∑ χ : DirichletCharacter ℂ q,
         (if χ = 1 ∨ χ.conductor ≤ R then 0 else F χ)) := by
-  sorry
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro χ _
+  by_cases h1 : χ = 1
+  · simp [h1]
+  · by_cases hR : R < χ.conductor
+    · have hle : ¬ χ.conductor ≤ R := not_le.mpr hR
+      simp [h1, hR, hle]
+    · have hle : χ.conductor ≤ R := not_lt.mp hR
+      simp [h1, hle]
 
 /-- LEAF: distribute the scalar weight and split the sum over l into two sums, one for
 each side of the character partition. -/
@@ -36,11 +54,14 @@ theorem leaf_r2_inner_outer_split (L q : ℕ) (g : ℕ → ℝ) (A B : ℕ → �
     (∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) * (A l + B l)) =
       (∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) * A l) +
       (∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) * B l) := by
-  sorry
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro l _
+  rw [mul_add]
 
 /-- LEAF: the triangle inequality for the norm of a sum of two complex numbers. -/
 theorem leaf_r2_inner_norm_triangle (A B : ℂ) : ‖A + B‖ ≤ ‖A‖ + ‖B‖ := by
-  sorry
+  exact norm_add_le A B
 
 open Classical in
 /-- The target estimate assembled from the four leaves: unfold the quantity, split each
