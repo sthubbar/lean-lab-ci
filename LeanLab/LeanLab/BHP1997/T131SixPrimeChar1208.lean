@@ -932,6 +932,210 @@ theorem leaf_sixPrime_nonprincipal (D : (Fin 5 → ℝ) → Prop)
   change ‖∑ a ∈ R, f a‖ / referenceWidth x ≤ 32 * C * ℓ ^ (-A)
   exact (div_le_iff₀ (referenceWidth_pos hx0)).mpr (by simpa only [mul_right_comm] using hraw)
 
+
+/-! ### The principal character on the six prime count
+
+`leaf_sixPrime_principal` splits, as on the S3 burst lane `T131SixPrimePrincipal1208`, into the
+principal character reduction `leaf_sixPrime_principal_mod_one` and the character free density
+`leaf_sixPrime_trivial_density`. The reduction is PROVED here: on a counted tuple every prime
+factor is at least `x ^ (1/20)`, which eventually exceeds the modulus, so the principal
+character mod `q` and the trivial character mod `1` agree on the count. The density stays
+OPEN; it is the missing input named in `results/BHP1997-T131SixPrimeChar1208-NEXT.md`. -/
+
+/-- The numeric content of `Region42`: every exponent is at least `0.1` and the five exponents
+sum to at most `5/6`. -/
+private theorem t131_region42_bounds {a : Fin 5 → ℝ} (h : a ∈ Region42) :
+    (∀ i, (0.1 : ℝ) ≤ a i) ∧ (∑ i, a i) ≤ 5 / 6 := by
+  obtain ⟨h01, h12, h23, h34, h45, -, h3, -⟩ := h
+  have hsum : (∑ i, a i) = a 0 + a 1 + a 2 + a 3 + a 4 := by
+    simp [Fin.sum_univ_succ]
+    ring
+  rw [hsum] at h45 ⊢
+  have hchain : a 0 + a 1 + a 2 + a 3 ≤ 4 * a 4 := by linarith only [h01, h12, h23, h34]
+  have hS5 : a 0 + a 1 + a 2 + a 3 + a 4 ≤ 5 * a 4 := by linarith only [hchain]
+  have hS56 : a 0 + a 1 + a 2 + a 3 + a 4 ≤ 5 / 6 := by linarith only [hS5, h45]
+  have h3le : a 3 ≤ 0.18 := by linarith only [h45, h34, h3]
+  have h0 : (0.1 : ℝ) ≤ a 0 := by linarith only [h3, h12, h23, h3le]
+  refine ⟨fun i => ?_, hS56⟩
+  fin_cases i <;> dsimp <;> linarith only [h0, h01, h12, h23, h34]
+
+/-- For every `A > 0` the modulus bound `log x ^ A` is eventually below `x ^ (1/20)`. -/
+private theorem t131_eventually_log_pow_lt_rpow (A : ℝ) (hA : 0 < A) :
+    ∀ᶠ x : ℝ in atTop, Real.log x ^ A < x ^ (0.05 : ℝ) := by
+  have hr : 0 < 0.05 / (4 * A) := by positivity
+  have hxA : 0.05 / (4 * A) * A = 0.0125 := by
+    field_simp
+    ring
+  have hstep : ∀ᶠ x : ℝ in atTop,
+      Real.log x ≤ x ^ (0.05 / (4 * A)) / (0.05 / (4 * A)) := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    exact Real.log_le_rpow_div (by linarith) hr
+  filter_upwards [hstep, eventually_gt_atTop (1 : ℝ),
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 0.0125)).eventually_ge_atTop
+      ((0.05 / (4 * A)) ^ (-A))] with x h1 hx h2
+  have hx0 : (0 : ℝ) ≤ x := by linarith
+  have hlogA : Real.log x ^ A ≤ (x ^ (0.05 / (4 * A)) / (0.05 / (4 * A))) ^ A :=
+    Real.rpow_le_rpow (Real.log_nonneg (by linarith)) h1 hA.le
+  have hrw : (x ^ (0.05 / (4 * A)) / (0.05 / (4 * A))) ^ A =
+      x ^ (0.0125 : ℝ) * (0.05 / (4 * A)) ^ (-A) := by
+    rw [Real.div_rpow (Real.rpow_nonneg hx0 _) hr.le, ← Real.rpow_mul hx0, hxA,
+      div_eq_mul_inv, ← Real.rpow_neg hr.le]
+  calc Real.log x ^ A
+      ≤ x ^ (0.0125 : ℝ) * (0.05 / (4 * A)) ^ (-A) := hlogA.trans_eq hrw
+    _ ≤ x ^ (0.0125 : ℝ) * x ^ (0.0125 : ℝ) :=
+        mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ = x ^ (0.025 : ℝ) := by rw [← Real.rpow_add (by linarith : (0 : ℝ) < x)]; norm_num
+    _ < x ^ (0.05 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt hx (by norm_num)
+
+/-- `leaf_sixPrime_principal_mod_one` of `T131SixPrimePrincipal1208`, PROVED: every prime factor
+of a counted `k` is at least `x ^ (1/20)`, which eventually exceeds the modulus, so the
+principal character mod `q` and the trivial character mod `1` agree term by term. -/
+private theorem t131_sixPrime_principal_mod_one (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42) (A : ℝ) (hA : 0 < A) :
+    ∀ᶠ x : ℝ in atTop, ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
+      referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ q) =
+        referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) := by
+  filter_upwards [t131_eventually_log_pow_lt_rpow A hA, t131_eventually_left_end_I1,
+    eventually_ge_atTop (4 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop (10 : ℝ)]
+    with x hsmall hleft hx4 hlog10
+  intro q hq hqA
+  have hx0 : 0 < x := by linarith
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hℓ : 0 < Real.log x := Real.log_pos (by linarith)
+  have hqx : (q : ℝ) < x ^ (0.05 : ℝ) := lt_of_le_of_lt hqA hsmall
+  have hfac : ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k ≠ 0 →
+      ∀ p : ℕ, p.Prime → p ∣ k → x ^ (0.05 : ℝ) ≤ (p : ℝ) := by
+    intro k hk hz p hp hpk
+    have hkI := Finset.mem_Ioc.mp hk
+    let T : Finset (Fin 6 → ℕ) := (Fintype.piFinset fun _ : Fin 6 => k.divisors).filter
+        (fun n => ∏ i, n i = k ∧
+          D (fun i : Fin 5 => Real.log (n i.castSucc : ℝ) / Real.log x) ∧
+          (∀ i, (n i).Prime) ∧ n 4 ≤ n 5)
+    have hzT : T.sum (fun _ => (1 : ℝ)) ≠ 0 := hz
+    obtain ⟨n, hnT⟩ : T.Nonempty := by
+      rcases Finset.eq_empty_or_nonempty T with h | h
+      · rw [h] at hzT
+        simp at hzT
+      · exact h
+    obtain ⟨-, hprod, hD', hprime, -⟩ := Finset.mem_filter.mp hnT
+    obtain ⟨hexp, hsum5⟩ := t131_region42_bounds (hD _ hD')
+    have hcast : ∀ j : Fin 5, x ^ (0.1 : ℝ) ≤ (n j.castSucc : ℝ) := by
+      intro j
+      have hj : (0.1 : ℝ) ≤ Real.log (n j.castSucc : ℝ) / Real.log x := hexp j
+      rw [le_div_iff₀ hℓ] at hj
+      have hpos : (0 : ℝ) < (n j.castSucc : ℝ) := by
+        have hpj := (hprime j.castSucc).pos
+        exact_mod_cast hpj
+      have hlogeq : (0.1 : ℝ) * Real.log x = Real.log (x ^ (0.1 : ℝ)) :=
+        (Real.log_rpow hx0 0.1).symm
+      rw [hlogeq] at hj
+      exact (Real.log_le_log_iff (Real.rpow_pos_of_pos hx0 0.1) hpos).mp hj
+    have hlast : x ^ (0.05 : ℝ) ≤ (n (Fin.last 5) : ℝ) := by
+      have hk3 : (3 / 4) * x ≤ (k : ℝ) := by
+        have h1 : (⌊x - referenceWidth x⌋₊ : ℝ) + 1 ≤ (k : ℝ) := by
+          exact_mod_cast Nat.succ_le_of_lt hkI.1
+        have h2 : x - referenceWidth x < (⌊x - referenceWidth x⌋₊ : ℝ) + 1 :=
+          Nat.lt_floor_add_one _
+        linarith only [h1, h2, hleft]
+      have hlogk : 0.9 * Real.log x ≤ Real.log (k : ℝ) := by
+        have h1 : Real.log (3 / 4 * x) ≤ Real.log (k : ℝ) :=
+          Real.log_le_log (by linarith) hk3
+        have h2 : Real.log (3 / 4 * x) = Real.log (3 / 4) + Real.log x :=
+          Real.log_mul (by norm_num) (by linarith)
+        have h3 : -(1 / 3 : ℝ) ≤ Real.log (3 / 4) := by
+          have h4 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 / 3 by norm_num)
+          have h5 : Real.log (4 / 3) = -Real.log (3 / 4) := by
+            rw [← Real.log_inv]
+            norm_num
+          linarith only [h4, h5]
+        linarith only [h1, h2, h3, hlog10]
+      have hlogprod : Real.log (k : ℝ) = ∑ i : Fin 6, Real.log (n i : ℝ) := by
+        rw [← hprod, Nat.cast_prod, Real.log_prod]
+        intro i _
+        exact_mod_cast (hprime i).ne_zero
+      have hsplit : (∑ i : Fin 6, Real.log (n i : ℝ)) =
+          (∑ j : Fin 5, Real.log (n j.castSucc : ℝ)) + Real.log (n (Fin.last 5) : ℝ) :=
+        Fin.sum_univ_castSucc _
+      have hS : (∑ j : Fin 5, Real.log (n j.castSucc : ℝ)) =
+          Real.log x * (∑ j : Fin 5, Real.log (n j.castSucc : ℝ) / Real.log x) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [mul_comm (Real.log x), div_mul_cancel₀ _ hℓ.ne']
+      have hsum_bound : (∑ j : Fin 5, Real.log (n j.castSucc : ℝ)) ≤ Real.log x * (5 / 6) := by
+        rw [hS]
+        exact mul_le_mul_of_nonneg_left hsum5 hℓ.le
+      have hloglast : Real.log (n (Fin.last 5) : ℝ)
+          = Real.log (k : ℝ) - (∑ j : Fin 5, Real.log (n j.castSucc : ℝ)) := by
+        rw [hlogprod, hsplit]
+        ring
+      have hkey : 0.05 * Real.log x ≤ Real.log (n (Fin.last 5) : ℝ) := by
+        have hmid : 0.05 * Real.log x ≤
+            Real.log (k : ℝ) - (∑ j : Fin 5, Real.log (n j.castSucc : ℝ)) := by
+          nlinarith only [hlogk, hsum_bound, hℓ]
+        linarith only [hloglast, hmid]
+      have hpos : (0 : ℝ) < (n (Fin.last 5) : ℝ) := by
+        have hpj := (hprime (Fin.last 5)).pos
+        exact_mod_cast hpj
+      have hlogeq : Real.log (x ^ (0.05 : ℝ)) = 0.05 * Real.log x := Real.log_rpow hx0 0.05
+      rw [← hlogeq] at hkey
+      exact (Real.log_le_log_iff (Real.rpow_pos_of_pos hx0 0.05) hpos).mp hkey
+    have hmono : x ^ (0.05 : ℝ) ≤ x ^ (0.1 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
+    have hdvd : p ∣ ∏ i, n i := by
+      rw [hprod]
+      exact hpk
+    obtain ⟨i, -, hi⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hdvd
+    have hpeq : p = n i := (Nat.prime_dvd_prime_iff_eq hp (hprime i)).mp hi
+    rw [hpeq]
+    rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
+    · exact hmono.trans (hcast j)
+    · exact hlast
+  unfold referenceAverage
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k hk
+  by_cases hz : (sixPrime D) x k = 0
+  · simp [hz]
+  · have hc : Nat.Coprime k q := by
+      by_contra hnc
+      obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd (show k.gcd q ≠ 1 from hnc)
+      have hpk : p ∣ k := hpg.trans (Nat.gcd_dvd_left k q)
+      have hpq : p ≤ q := Nat.le_of_dvd (by omega) (hpg.trans (Nat.gcd_dvd_right k q))
+      have hge := hfac k hk hz p hp hpk
+      have hle : (p : ℝ) ≤ (q : ℝ) := by exact_mod_cast hpq
+      linarith only [hge, hle, hqx]
+    have hq1 : (1 : DirichletCharacter ℂ q) (k : ZMod q) = 1 :=
+      MulChar.one_apply ((ZMod.isUnit_iff_coprime k q).mpr hc)
+    have h11 : (1 : DirichletCharacter ℂ 1) (k : ZMod 1) = 1 := by
+      rw [Subsingleton.elim (k : ZMod 1) 1, map_one]
+    simp only [hq1, h11, mul_one]
+
+
+/-- P0069 page 42, the six prime count of `I1` as a sum over the first five primes of the number
+of completions `p6`. PROVED from `c5_sum_eq_prime_windows` at the trivial character: every
+character value is `1`, and the inner character sum is the cardinality of the prime set. -/
+private theorem t131_sixPrime_count_eq_sum_Icc (D : (Fin 5 → ℝ) → Prop) (x : ℝ) :
+    ∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k =
+      ∑ a ∈ (Fintype.piFinset fun _ : Fin 5 => Finset.Icc 1 ⌊x⌋₊).filter
+          (fun a => D (fun i => Real.log (a i : ℝ) / Real.log x) ∧ ∀ i, (a i).Prime),
+        ((((Finset.Ioc (max (⌊x - referenceWidth x⌋₊ / ∏ i, a i) (a 4 - 1))
+            (⌊x⌋₊ / ∏ i, a i))).filter Nat.Prime).card : ℝ) := by
+  classical
+  have hmain := t131_c5_sum_eq_prime_windows D x ⌊x - referenceWidth x⌋₊ ⌊x⌋₊ 1
+    (1 : DirichletCharacter ℂ 1)
+  have hone : ∀ y : ZMod 1, (1 : DirichletCharacter ℂ 1) y = 1 := by
+    intro y
+    rw [Subsingleton.elim y 1, map_one]
+  simp only [hone] at hmain
+  have hcast : ((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ)
+      = ((∑ a ∈ (Fintype.piFinset fun _ : Fin 5 => Finset.Icc 1 ⌊x⌋₊).filter
+          (fun a => D (fun i => Real.log (a i : ℝ) / Real.log x) ∧ ∀ i, (a i).Prime),
+          ((((Finset.Ioc (max (⌊x - referenceWidth x⌋₊ / ∏ i, a i) (a 4 - 1))
+            (⌊x⌋₊ / ∏ i, a i))).filter Nat.Prime).card : ℕ) : ℝ) : ℂ) := by
+    push_cast
+    simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, one_mul, Complex.ofReal_natCast] using hmain
+  exact_mod_cast hcast
 /-- LEAF: P0069 page 42, the density of the six prime count of one discarded C5 region
 against the principal character. Class HARD. Every prime factor exceeds q, so the principal
 character is 1 on the count; the prime number theorem for p6 in I1 divided by p1 to p5 and the
