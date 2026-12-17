@@ -6,6 +6,32 @@ import LeanLab.Teravainen2016.EnvelopingWeights
 open Finset
 open scoped Classical
 
+namespace LeanLab.Teravainen2016
+
+/-- Display 4.3 as a function of the transported representative t, before the
+substitution t equal to n, or M when n is 0. Its period divides P of z. -/
+noncomputable def envelopingF (w : ℕ) (W b : ℤ) (M t : ℕ) : ℝ :=
+  envelopingG w 1 ((M : ℝ) ^ ((1 : ℝ) / 10)) *
+    (∑ d ∈ (envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10))).divisors.filter
+      (fun d => EnvelopingSifted w d (W * t + b)),
+        envelopingRho w d ((M : ℝ) ^ ((1 : ℝ) / 10))) ^ 2
+
+/-- Display 4.5 read as a finite Fourier coefficient: the discrete Fourier coefficient
+of the P of z periodic function in display 4.3 at frequency a over q. -/
+noncomputable def envelopingVraw (w : ℕ) (W b : ℤ) (M q a : ℕ) : ℂ :=
+  (1 / (envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10)) : ℂ)) *
+    ∑ s ∈ range (envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10))),
+      (envelopingF w W b M s : ℂ) * eC ((a : ℝ) * s / q)
+
+/-- Display 4.5 with the support recorded on page 16: v of a over q is taken only for
+q dividing P of z, square free and coprime to W, and a reduced residue mod q. -/
+noncomputable def envelopingV (w : ℕ) (W b : ℤ) (M q a : ℕ) : ℂ :=
+  if q ∣ envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10)) ∧ Squarefree q ∧
+      Nat.Coprime q W.natAbs ∧ a < q ∧ Nat.Coprime a q
+  then envelopingVraw w W b M q a else 0
+
+end LeanLab.Teravainen2016
+
 namespace LeanLab.Teravainen2016.EnvelopingCoefficients
 
 /-! Finite Fourier inversion on the divisors of the sieve modulus. -/
@@ -3715,6 +3741,15 @@ private theorem enveloping_v_decay_of_leaves :
           rw [Real.rpow_sub_one hq0.ne', mul_div_assoc]
   · rw [norm_zero]
     exact mul_nonneg (hC0 ε hε).le (Real.rpow_nonneg hq0.le _)
+
+/-- Proposition 4.1 v. The rational Fourier decay for the public coefficient of display 4.5. -/
+theorem coefficient_decay :
+    ∃ D : ℝ → ℝ, (∀ ε : ℝ, 0 < ε → 0 < D ε) ∧
+      ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → ∀ b : ℤ,
+        0 ≤ b → b < WW J w → Amenable (WW J w) b → ∀ M : ℕ, 1 ≤ M →
+          ∀ ε : ℝ, 0 < ε → ∀ q : ℕ, 1 ≤ q → ∀ a < q, Nat.Coprime a q →
+            ‖LeanLab.Teravainen2016.envelopingV w (WW J w) b M q a‖ ≤ D ε * (q : ℝ) ^ (ε - 1) :=
+  enveloping_v_decay_of_leaves
 
 /-- Proposition 4.1 iv and v. The uncapped sieve has uniform rational Fourier decay. -/
 theorem fourier_expansion :

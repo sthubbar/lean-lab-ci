@@ -260,7 +260,11 @@ theorem paper_level_set_large_delta (A D : ℝ → ℝ)
                 ‖a n‖ ^ 2 * restrictionBeta w (WW J w) b M n) ^ ((1 : ℝ) / 2) <
               ‖complexFhat M (fun n => a n * (restrictionBeta w (WW J w) b M n : ℂ)) ξ‖)).card
                 : ℝ) ≤ K * δ ^ (-(2 + ε)) := by
-  sorry
+  intro ε hε
+  obtain ⟨K, hK, H⟩ := EnvelopingRestriction.level_set_bound A D hAD ε hε
+  refine ⟨1, one_pos, K, hK, ?_⟩
+  intro J w hJ hw b hb hbW hamen M hM hB a δ hδ _
+  exact H J w hJ hw b hb hbW hamen M hM hB a δ hδ
 
 /-- Proposition 4.2, pages 13 to 14, the level set estimate assembled from the proved small delta
 regime and the large delta LEAF. Exactly the statement of paper_enveloping_level_set_input.

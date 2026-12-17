@@ -12,28 +12,6 @@ open scoped Classical
 
 namespace LeanLab.Teravainen2016
 
-/-- Display 4.3 as a function of the transported representative t, before the
-substitution t equal to n, or M when n is 0. Its period divides P of z. -/
-noncomputable def envelopingF (w : ℕ) (W b : ℤ) (M t : ℕ) : ℝ :=
-  envelopingG w 1 ((M : ℝ) ^ ((1 : ℝ) / 10)) *
-    (∑ d ∈ (envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10))).divisors.filter
-      (fun d => EnvelopingSifted w d (W * t + b)),
-        envelopingRho w d ((M : ℝ) ^ ((1 : ℝ) / 10))) ^ 2
-
-/-- Display 4.5 read as a finite Fourier coefficient: the discrete Fourier coefficient
-of the P of z periodic function in display 4.3 at frequency a over q. -/
-noncomputable def envelopingVraw (w : ℕ) (W b : ℤ) (M q a : ℕ) : ℂ :=
-  (1 / (envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10)) : ℂ)) *
-    ∑ s ∈ range (envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10))),
-      (envelopingF w W b M s : ℂ) * eC ((a : ℝ) * s / q)
-
-/-- Display 4.5 with the support recorded on page 16: v of a over q is taken only for
-q dividing P of z, square free and coprime to W, and a reduced residue mod q. -/
-noncomputable def envelopingV (w : ℕ) (W b : ℤ) (M q a : ℕ) : ℂ :=
-  if q ∣ envelopingPrimeProduct w ((M : ℝ) ^ ((1 : ℝ) / 10)) ∧ Squarefree q ∧
-      Nat.Coprime q W.natAbs ∧ a < q ∧ Nat.Coprime a q
-  then envelopingVraw w W b M q a else 0
-
 /-- Display 4.3 equals the periodic function at the transported representative. -/
 theorem envelopingBeta_eq_F (w : ℕ) (W b : ℤ) (M n : ℕ) :
     envelopingBeta w W b M n = envelopingF w W b M (if n = 0 then M else n) := rfl
@@ -1317,7 +1295,7 @@ theorem enveloping_v_decay :
         0 ≤ b → b < WW J w → Amenable (WW J w) b → ∀ M : ℕ, 1 ≤ M →
           ∀ ε : ℝ, 0 < ε → ∀ q : ℕ, 1 ≤ q → ∀ a < q, Nat.Coprime a q →
             ‖envelopingV w (WW J w) b M q a‖ ≤ D ε * (q : ℝ) ^ (ε - 1) := by
-  sorry
+  exact EnvelopingCoefficients.coefficient_decay
 
 /-- Assembly of Proposition 4.1 iv and v from the leaves above. -/
 theorem paper_enveloping_fourier_decay_input_of_leaves :

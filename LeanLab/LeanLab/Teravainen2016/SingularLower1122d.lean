@@ -1,19 +1,53 @@
 /-
 P0076 J. Teravainen, arXiv 1611.08585, page 30: the lower half of the comparison of the singular
 product of Definition 6.1 with `(W/φ(W))^{3/2} Q/|𝒬|`, from display 5.2 and amenability.
-This file proves the LEAF `singular_series_lower` of Prop51Split1122b.lean with zero sorry.
+This file proves the singular series bound used by Proposition 5.1.
 Step one, exact: the product over `p ∣ Q W` splits as `Q/|𝒬|` times the product over `p ∣ W`,
 by the CRT count of QResCount1122b.lean. Step two: the product over `p ∣ W` is at least an
 absolute constant times `(W/φ(W))^{3/2}`, by Mertens in the classes mod 4, here the proved
 bias bound built on leaf_mertens_chi4_proved1122d of MertensChi4Tail1122d.lean.
 AI wrote the Lean code, Claude, burst-20261122 step singular_series1122d. Goldbach is OPEN.
 -/
-import LeanLab.Teravainen2016.Prop51Split1122b
+import LeanLab.Teravainen2016.WeightedPrimeSplit
 import LeanLab.Teravainen2016.MertensChi4Tail1122d
 import LeanLab.Teravainen2016.QResCount1122b
 
 open Finset Real
 open scoped Classical
+
+namespace LeanLab.Teravainen2016
+
+/-- The local factor of the singular product `𝔖(L)` of Definition 6.1, page 21, at the prime `p`
+for `L(n) = K n + c`: for `p ≡ -1 (mod 4)`, `p ≠ 3` it is
+`(1 - |{n ∈ ℤ_p : L(n) ≡ 0 or 1}|/p)(1 - 2/p)^{-1}`; for `p ≢ -1 (mod 4)` it is
+`(1 - |{n ∈ ℤ_p : L(n) ≡ 0}|/p)(1 - 1/p)^{-1}`; the prime `3` lies in neither product of
+Definition 6.1, so its factor is `1`. -/
+noncomputable def singularLocal (K c : ℤ) (p : ℕ) : ℝ :=
+  if p % 4 = 3 then
+    (if p = 3 then 1 else
+      (1 - (#((range p).filter (fun n : ℕ => (K * n + c) % p = 0 ∨ (K * n + c) % p = 1)) : ℝ) / p) *
+        (1 - 2 / (p : ℝ))⁻¹)
+  else
+    (1 - (#((range p).filter (fun n : ℕ => (K * n + c) % p = 0)) : ℝ) / p) * (1 - 1 / (p : ℝ))⁻¹
+
+/-- The singular product `𝔖(L)` of Definition 6.1, page 21, for `L(n) = K n + c` with `K ≠ 0`.
+At a prime `p ∤ K` the residues `n ∈ ℤ_p` with `L(n) ≡ 0` are one and those with `L(n) ≡ 0 or 1`
+are two, so the factor of Definition 6.1 at `p ∤ K` is `1` and the product runs over `p ∣ K`. -/
+noncomputable def singularS (K c : ℤ) : ℝ :=
+  ∏ p ∈ K.natAbs.primeFactors, singularLocal K c p
+
+/-- The lower half of the display `𝔖(L) ≍ (W/φ(W))^{3/2} Q/|𝒬|` on page 30, from (5.2) and the
+amenability of `W n + b`, with an absolute constant. -/
+def SingularLower : Prop :=
+  ∃ cS : ℝ, 0 < cS ∧ ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → ∀ b : ℤ, Amenable (WW J w) b →
+    ∀ Q : ℕ, 1 ≤ Q → ∀ c₀ ∈ QRes Q (WW J w) b,
+      cS * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
+          ((Q : ℝ) / #(QRes Q (WW J w) b)) ≤
+        singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b)
+
+theorem WW_pos' (J w : ℕ) : 0 < WW J w := Wmod_pos (fun q hq => (Sw_spec w q hq).1)
+
+end LeanLab.Teravainen2016
 
 namespace LeanLab.Teravainen2016.SingularLower1122d
 
@@ -428,11 +462,17 @@ theorem mertens_class_ratio : ∃ M : ℝ, 0 < M ∧ ∀ w : ℕ, 4 ≤ w →
         rw [← Real.exp_add]; ring_nf
     _ ≤ _ := mul_le_mul_of_nonneg_left hA3 (Real.exp_pos _).le
 
-/-- The LEAF `singular_series_lower` of Prop51Split1122b.lean, page 30, proved: the primes
-`p ∣ Q`, `p ∤ W` give exactly `Q/|𝒬|` by display 5.2, and the primes `p ∣ W` give
-`2 ∏ (1 - 2/p)^{-1} ∏ (1 - 1/p)^{-1}`, at least an absolute constant times `(W/φ(W))^{3/2}`
-by Mertens in the classes mod 4. -/
-theorem singular_series_lower_proved : type_of% @singular_series_lower := by
+end LeanLab.Teravainen2016.SingularLower1122d
+
+namespace LeanLab.Teravainen2016
+
+open SingularLower1122d
+
+/-- LEAF: the comparison `𝔖(L) ≫ (W/φ(W))^{3/2} Q/|𝒬|` on page 30. Class MEDIUM. The primes
+`p ∣ Q`, `p ∤ W` give exactly `Q/|𝒬|` by (5.2); the primes `p ∣ W` give
+`∏ (1 - 2/p)^{-1}` over `p ≡ -1 (mod 4)`, `p ≠ 3`, times `∏ (1 - 1/p)^{-1}` over `p ≢ -1 (mod 4)`,
+which is `≍ (W/φ(W))^{3/2}` uniformly in `w` by Mertens' theorem in the classes mod 4. -/
+theorem singular_series_lower : SingularLower := by
   obtain ⟨M, hM, HM⟩ := mertens_class_ratio
   refine ⟨4 / (3 * (3 * M + 1)), by positivity, ?_⟩
   intro J w hJ hw b hb Q hQ c₀ hc
@@ -517,6 +557,17 @@ theorem singular_series_lower_proved : type_of% @singular_series_lower := by
         mul_le_mul_of_nonneg_right hkey hR
     _ ≤ ((Q : ℝ) / #(QRes Q (WW J w) b)) * ∏ p ∈ insert 2 (insert 3 S), gLoc p := by
         rw [mul_comm]; exact mul_le_mul_of_nonneg_left hG hR
+
+end LeanLab.Teravainen2016
+
+namespace LeanLab.Teravainen2016.SingularLower1122d
+
+/-- The LEAF `singular_series_lower` of Prop51Split1122b.lean, page 30, proved: the primes
+`p ∣ Q`, `p ∤ W` give exactly `Q/|𝒬|` by display 5.2, and the primes `p ∣ W` give
+`2 ∏ (1 - 2/p)^{-1} ∏ (1 - 1/p)^{-1}`, at least an absolute constant times `(W/φ(W))^{3/2}`
+by Mertens in the classes mod 4. -/
+theorem singular_series_lower_proved : type_of% @singular_series_lower := by
+  exact singular_series_lower
 
 end LeanLab.Teravainen2016.SingularLower1122d
 
