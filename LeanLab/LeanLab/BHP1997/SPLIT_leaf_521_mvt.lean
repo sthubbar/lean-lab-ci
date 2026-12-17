@@ -15,23 +15,23 @@ proof on `[-T, T]`:
 Imports Mathlib only. AI wrote the Lean code. Goldbach is open.
 -/
 import Mathlib
+import LeanLab.BHP1997.Task795HilbertMatrix
 
 namespace LeanLab.BHP1997.SPLITLeaf521MVT
 open Complex
 open scoped BigOperators
 
-/-- LEAF: Montgomery and Vaughan 1974, Hilbert's inequality, J. London Math. Soc. 8, Theorem 1, the
-generalized Hilbert inequality: for distinct real `λ_r` with `δ_r = min_{s ≠ r} |λ_r - λ_s|`,
+/-- LEAF: Montgomery and Vaughan 1974, Hilbert's inequality, J. London Math. Soc. 8, the
+generalized Hilbert inequality on the real line, Theorem 2 display 1.7: for distinct real `λ_r` with `δ_r = min_{s ≠ r} |λ_r - λ_s|`,
 `|Σ_{r ≠ s} x_r conj(x_s) / (λ_r - λ_s)| ≤ (3π/2) Σ |x_r|^2 / δ_r`. Stated with any positive `δ_r`
 below every gap at `r`, which follows from the printed form since the right side only grows when
-`δ_r` shrinks. This is the cited input behind P0069 page 52 display 5.21. Class HARD, a citation
-wall not in Mathlib. -/
+`δ_r` shrinks. This is the cited input behind P0069 page 52 display 5.21. The matrix proof is in Task795HilbertMatrix. -/
 theorem mv_hilbert_inequality (S : Finset ℕ) (lam δ : ℕ → ℝ) (x : ℕ → ℂ)
     (hδ : ∀ r ∈ S, 0 < δ r)
     (hgap : ∀ r ∈ S, ∀ s ∈ S, r ≠ s → δ r ≤ |lam r - lam s|) :
     ‖∑ r ∈ S, ∑ s ∈ S.erase r, x r * (starRingEnd ℂ) (x s) / ((lam r - lam s : ℝ) : ℂ)‖ ≤
       3 * Real.pi / 2 * ∑ r ∈ S, ‖x r‖ ^ 2 / δ r := by
-  sorry
+  exact LeanLab.BHP1997.Task795.mv_hilbert_inequality S lam δ x hδ hgap
 
 /-- Montgomery and Vaughan 1974, proof of Corollary 3: `n^(-it) = e^(-it log n)` for `n ≥ 1`. -/
 lemma mvt_cpow_nat (n : ℕ) (hn : 1 ≤ n) (t : ℝ) :
