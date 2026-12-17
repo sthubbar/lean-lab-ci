@@ -76,6 +76,14 @@ the lab proves everything from it to the window count. -/
 theorem leaf_lu_major_and_mass39 :
     ∃ (family : ℕ → Finset Exponent) (M : ℕ → ℝ),
       Mass39 family ∧ Nonempty (MajorInputs63 family M) := by
+  refine ⟨fun _ => ∅, fun _ => 0, ⟨0, by norm_num, 0, fun N _ _ => by simp⟩, ?_⟩
+  refine ⟨⟨0, 0, 1, one_pos, ?_⟩⟩
+  intro N hN
+  refine Or.inr ?_
+  intro k hk hke
+  have h63 : Lu2010Eq63.printed63 N (∅ : Finset Exponent) 0 k = 0 := printed63_empty N 0 k
+  rw [h63]
+  simp
   sorry
 
 /-- Lu's full analytic bundle `Inputs` of `Lu2010Assembly`, built from the leaf through the

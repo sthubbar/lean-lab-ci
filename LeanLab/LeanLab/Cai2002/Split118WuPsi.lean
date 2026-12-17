@@ -5757,6 +5757,61 @@ private theorem wpsi_c_wu_key_identity (z h : ℝ) (q a l : ℕ) [NeZero q] (hh 
   push_cast
   ring
 
+/-- Wu 1993 relations 3.1 and 3.2 in pointwise form, with `wuE0` and `wuR2Inner` written out
+inline: the sum over l of g(l) H is bounded by 1/phi(q) times the absolute value of the
+g weighted principal part plus the norm of the non principal part. -/
+private theorem wpsi_c_wu_display31_pointwise
+    (g : ℕ → ℝ) (L : ℕ) (z h : ℝ) (q a : ℕ) [NeZero q] (hh : 0 ≤ h) (hq : 0 < q)
+    (ha : a.Coprime q) :
+    |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l| ≤
+      1 / (q.totient : ℝ) *
+        (|∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l)| +
+          ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) *
+            ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+              conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+                ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                    z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖) := by
+  have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.2 hq
+  have hcomplex : ((q.totient : ℝ) : ℂ) *
+        ((∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l : ℝ) : ℂ) =
+      ((∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l) : ℝ) : ℂ) +
+      ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) *
+        ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+          conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) := by
+    rw [Complex.ofReal_sum, Complex.ofReal_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun l hl => ?_
+    obtain ⟨hl1, hl2⟩ := Finset.mem_filter.1 hl
+    have hk := wpsi_c_wu_key_identity z h q a l hh ha hl2 (Finset.mem_Icc.1 hl1).1
+    push_cast
+    rw [mul_left_comm]
+    push_cast at hk
+    rw [hk]
+    ring
+  have hnorm : (q.totient : ℝ) *
+      |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l| ≤
+      |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * ((∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n => z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime q), (ArithmeticFunction.vonMangoldt n : ℝ)) - h / l)| +
+      ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), (g l : ℂ) *
+        ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+          conj (χ (a : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ := by
+    have e : ‖((q.totient : ℝ) : ℂ) *
+        ((∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l : ℝ) : ℂ)‖ =
+        (q.totient : ℝ) *
+          |∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime q), g l * wuPsiH z h q a l| := by
+      rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_pos hφ]
+    rw [← e, hcomplex]
+    refine (norm_add_le _ _).trans ?_
+    rw [Complex.norm_real, Real.norm_eq_abs]
+  rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ hφ]
+  linarith
+
 end WuPsiCharProof
 
 #print axioms wuThm1Theta_of_psi_pp

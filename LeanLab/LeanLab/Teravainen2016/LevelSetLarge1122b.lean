@@ -35,7 +35,7 @@ theorem gt42_small_set (A D : ℝ → ℝ)
           ∀ f : ℕ → ℂ, (∀ x, ‖f x‖ ≤ 1) →
             (M : ℝ)⁻¹ * ∑ n ∈ range M, restrictionBeta w (WW J w) b M n *
               ‖∑ x ∈ B, f x * eC (-((x : ℝ) * n / M))‖ ^ 2 ≤ K * (B.card : ℝ) ^ (1 + ε) := by
-  sorry
+  exact LeanLab.Teravainen2016.EnvelopingRestriction.gt42_small_set A D hAD
 
 /-- Dual Parseval on Z_M: for B inside 0 through M minus 1, the squared exponential sums over
 all n below M add up to M times the squared coefficients. Green and Tao page 9. -/
