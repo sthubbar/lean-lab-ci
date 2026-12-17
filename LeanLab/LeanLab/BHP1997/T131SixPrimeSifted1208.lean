@@ -15,6 +15,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
+import LeanLab.BHP1997.T131SixPrimeSiftedEq1208
 
 namespace LeanLab.BHP1997.T131SixPrimeSifted1208
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -51,7 +52,7 @@ theorem leaf_sixPrime_sifted_eq_on_I1 (D : (Fin 5 → ℝ) → Prop)
     (hD : ∀ α, D α → α ∈ Region42) :
     ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
       section4SiftedFamily (sixPrime D) x k = (sixPrime D) x k := by
-  sorry
+  exact T131SixPrimeSiftedEq1208.sixPrime_sifted_eq_on_I1 D hD
 
 /-- LEAF: P0069 page 42, the I1 density of the six prime count of one discarded C5 region,
 before sieving. Class HARD. By the prime number theorem with the Siegel Walfisz error for
