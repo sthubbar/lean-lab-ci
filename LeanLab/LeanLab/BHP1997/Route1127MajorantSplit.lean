@@ -22,6 +22,7 @@ and of `leaf_upper_sifted_tapered`.
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.Decomp312bFeed1122T131Leaves
 import LeanLab.BHP1997.SPLIT_leaf_upper_sifted_tapered
 
 namespace LeanLab.BHP1997.Route1127MajorantSplit
@@ -53,7 +54,7 @@ length of I1, and on I1 the weight 1 / log k differs from 1 / log x by a relativ
 error of size exp(-3 log^(1/3) x). -/
 theorem leaf_prime_reference_density :
     ReferenceDensity 1 (section4SiftedFamily (fun _ k => primeWeight k)) := by
-  sorry
+  exact Decomp312bFeed1122.t131_leaf_prime_reference_density
 
 /-- The sifted family is additive in the coefficient family. PROVED. -/
 theorem section4SiftedFamily_add (a b : ℝ → ℕ → ℝ) (x : ℝ) (k : ℕ) :

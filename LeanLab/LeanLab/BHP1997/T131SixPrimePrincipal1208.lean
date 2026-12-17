@@ -14,6 +14,9 @@ This file does not import the split files, so that it can merge on its own.
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.T131SixPrimeCountKernel1208
+import LeanLab.BHP1997.T131PrincipalIntegral1208
+import LeanLab.BHP1997.T131ReferenceError1208
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
 
@@ -290,14 +293,129 @@ private theorem t131_norm_real_sub_div (S w v L : ℝ) :
     ring
   rw [h, Complex.norm_real, Real.norm_eq_abs]
 
-/-- LEAF: P0069 page 42, the I1 density of the six prime count, stated as a count rather than
-an average so that no character or reference window appears in it. Class HARD. This is the
-walled content of `leaf_sixPrime_trivial_density` on its own: the count of six prime tuples
-with product in `I1` is `v` times the width over `log x`, up to every power of `log x`, where
-`v` is the integral over the page 42 region. It needs a five dimensional prime density over
-the polytope `D` with a relative error beating every power of `log x`; in the tree the only
-statements of that shape are hypotheses, for example `hp`, `h4` and `h6` of
-`Task795ReferenceDensity.lower_reference_density_of_parts`. -/
+/-- P0069 page 42, the reference interval asymptotic with the density given by
+the integral over the discarded polytope. The count has every logarithmic saving
+relative to width divided by log x. -/
+theorem sixPrime_count_density_integral (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42)
+    (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
+    let v : ℝ := ∫ a in {a | D a}, 1 / ((∏ i, a i) * (1 - ∑ i, a i))
+    0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+      ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
+        ‖((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ) -
+          (v : ℂ) * (referenceWidth x : ℂ) / (Real.log x : ℂ)‖ ≤
+          C * referenceWidth x / Real.log x * Real.log x ^ (-A) := by
+  let v : ℝ := ∫ a in {a | D a}, 1 / ((∏ i, a i) * (1 - ∑ i, a i))
+  have hDms : MeasurableSet {a | D a} := by
+    obtain ⟨m, c, b, hc⟩ := hpoly
+    have hset : {a | D a} = ⋂ l, {a : Fin 5 → ℝ | ∑ j, c l j * a j ≤ b l} := by
+      ext a
+      simp [hc]
+    rw [hset]
+    exact (isClosed_iInter fun l => isClosed_le (by fun_prop) continuous_const).measurableSet
+  obtain ⟨hv0, hvI⟩ := T131PrincipalIntegral1208.region42_integral_bounds D hDms hD
+  refine ⟨hv0, hvI, ?_⟩
+  intro A hA
+  obtain ⟨K, hK, hθ⟩ := T131ReferenceError1208.eventually_theta_power_band
+  let C : ℝ := 6 * (10 ^ (6 : ℕ) * (3 * K + 1)) + 22 * 10 ^ (6 : ℕ)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  suffices ∀ᶠ x : ℝ in atTop,
+      ‖((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ) -
+        (v : ℂ) * (referenceWidth x : ℂ) / (Real.log x : ℂ)‖ ≤
+        C * referenceWidth x / Real.log x * Real.log x ^ (-A) by
+    obtain ⟨X, hX⟩ := eventually_atTop.mp this
+    exact ⟨C, X, hX⟩
+  filter_upwards [hθ, T131ReferenceError1208.eventually_atom_le_reference_square,
+    T131ReferenceError1208.eventually_reference_fraction_le_log_rpow (A + 1),
+    T131ReferenceError1208.eventually_reference_fraction_le_log_rpow 1,
+    Real.tendsto_log_atTop.eventually_ge_atTop (max 10 (30 * K)),
+    eventually_ge_atTop (3 : ℝ)]
+    with x hθx hatom hδA hδL hlog hx
+  have hx1 : 1 < x := by linarith
+  have hx0 : 0 < x := by linarith
+  let L := Real.log x
+  let δ := Real.exp (-3 * L ^ (1 / 3 : ℝ))
+  let η := -Real.log (1 - δ) / L
+  let W := referenceWidth x
+  have hw : W = x * δ := rfl
+  have hL : 0 < L := Real.log_pos hx1
+  have hL10 : 10 ≤ L := (le_max_left _ _).trans hlog
+  have hLK : 30 * K ≤ L := (le_max_right _ _).trans hlog
+  have hδ0 : 0 < δ := Real.exp_pos _
+  have hδL' : δ ≤ L⁻¹ := by
+    simpa only [L, δ, Real.rpow_neg hL.le, Real.rpow_one] using hδL
+  have hδprod : δ * L ≤ 1 := (le_div_iff₀ hL).mp (by simpa only [one_div] using hδL')
+  have hδsmall : δ ≤ 1 / 10 := hδL'.trans
+    (by simpa only [one_div] using inv_anti₀ (by norm_num : (0 : ℝ) < 10) hL10)
+  have hδ1 : δ < 1 := by linarith
+  have hδsq : δ ^ (2 : ℕ) = Real.exp (-6 * L ^ (1 / 3 : ℝ)) := by
+    change (Real.exp (-3 * L ^ (1 / 3 : ℝ))) ^ (2 : ℕ) = _
+    rw [← Real.exp_nat_mul]
+    congr 1
+    norm_num; ring
+  have he0 : 0 ≤ K * δ ^ (2 : ℕ) := by positivity
+  have he1 : 3 * (K * δ ^ (2 : ℕ)) ≤ 1 / 10 := by
+    have h1 := (mul_le_mul_of_nonneg_left hLK hδ0.le).trans hδprod
+    have hh : δ ^ (2 : ℕ) ≤ δ := by nlinarith only [mul_nonneg hδ0.le (sub_nonneg.mpr hδ1.le)]
+    have h2 := mul_le_mul_of_nonneg_left hh hK.le
+    nlinarith only [h1, h2]
+  have hθ' : ∀ t ∈ Set.Icc (x ^ (1 / 10 : ℝ)) x,
+      |Chebyshev.theta t - t| ≤ (K * δ ^ (2 : ℕ)) * t := by
+    intro t ht
+    rw [hδsq]
+    simpa only [L, mul_right_comm] using hθx t ht
+  have hηD : η ≤ 2 * δ / L := div_le_div_of_nonneg_right
+    (T131ReferenceError1208.neg_log_one_sub_le_two_mul hδ0.le (by linarith)) hL.le
+  have hη1 : η ≤ 1 / 15 := by
+    refine hηD.trans ((div_le_iff₀ hL).mpr ?_)
+    linarith only [hδsmall, hL10]
+  have hη2 : η ≤ 2 * δ := hηD.trans (div_le_self (by positivity) (by linarith))
+  have hδdiv : δ / L ≤ δ := div_le_self hδ0.le (by linarith)
+  let S := ∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k
+  let J := ∫ z, T131PrincipalKernel1208.windowKernel D L η z
+  have hWfrac : 1 - W / x = 1 - δ := by rw [hw, mul_div_cancel_left₀ δ hx0.ne']
+  have ha := T131SixPrimeCountKernel1208.sixPrime_count_eq_kernel D hD hx
+  change (∫ z, T131PrincipalKernel1208.windowKernel D L (-Real.log (1 - W / x) / L) z
+    ∂Measure.pi (fun _ : Fin 6 => T131PrimeLogMass1208.logPrimeMeasure x)) = S / x at ha
+  rw [hWfrac] at ha
+  have hprime := T131PrincipalKernel1208.windowKernel_prime_comparison D η hpoly
+    hx1 hL10 he0 he1 hθ'
+  rw [ha] at hprime
+  have hp : |S / x - J| ≤ 6 * (10 ^ (6 : ℕ) * (3 * K + 1)) * δ ^ (2 : ℕ) := by
+    have hatom' : (x ^ (1 / 10 : ℝ))⁻¹ ≤ δ ^ (2 : ℕ) := by simpa only [hδsq, L] using hatom
+    calc
+      _ ≤ 6 * (10 ^ (6 : ℕ) * (3 * (K * δ ^ (2 : ℕ)) + (x ^ (1 / 10 : ℝ))⁻¹)) := hprime
+      _ ≤ 6 * (10 ^ (6 : ℕ) * (3 * (K * δ ^ (2 : ℕ)) + δ ^ (2 : ℕ))) := by gcongr
+      _ = _ := by ring
+  have hcont := T131PrincipalIntegral1208.windowKernel_integral_error D hDms hD hpoly hL hδ0.le hδ1 hη1
+  have hi : |J - δ / L * v| ≤ (22 * 10 ^ (6 : ℕ)) * δ ^ (2 : ℕ) := by
+    calc
+      _ ≤ (11 * 10 ^ (6 : ℕ)) * η * (δ / L) := hcont
+      _ ≤ (11 * 10 ^ (6 : ℕ)) * (2 * δ) * δ := by
+        have hη0 : 0 ≤ η := div_nonneg
+          (neg_nonneg.mpr (Real.log_nonpos (by linarith) (by linarith))) hL.le
+        gcongr
+      _ = _ := by ring
+  have hfinal : |S / x - δ / L * v| ≤ C * δ ^ (2 : ℕ) := by
+    exact (abs_sub_le _ J _).trans (by dsimp [C]; nlinarith only [hp, hi])
+  have hδA' : δ ≤ L⁻¹ * L ^ (-A) := by
+    change δ ≤ (Real.log x) ^ (-(A + 1)) at hδA
+    change δ ≤ L ^ (-(A + 1)) at hδA
+    rwa [show -(A + 1) = -1 + (-A) by ring, Real.rpow_add hL,
+      Real.rpow_neg hL.le, Real.rpow_one] at hδA
+  change ‖(S : ℂ) - (v : ℂ) * (W : ℂ) / (L : ℂ)‖ ≤ C * W / L * L ^ (-A)
+  rw [t131_norm_real_sub_div, show S - v * W / L = x * (S / x - δ / L * v) by
+    rw [hw]
+    field_simp, abs_mul, abs_of_pos hx0]
+  calc
+    _ ≤ x * (C * δ ^ (2 : ℕ)) := mul_le_mul_of_nonneg_left hfinal hx0.le
+    _ = C * W * δ := by rw [hw]; ring
+    _ ≤ C * W * (L⁻¹ * L ^ (-A)) := mul_le_mul_of_nonneg_left hδA' (mul_nonneg hC (referenceWidth_pos hx0).le)
+    _ = _ := by rw [div_eq_mul_inv]; ring
+
+/-- P0069 page 42, the count asymptotic with a density bounded by the full
+discarded region integral. -/
 theorem leaf_sixPrime_count_density (D : (Fin 5 → ℝ) → Prop)
     (hD : ∀ α, D α → α ∈ Region42)
     (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
@@ -307,25 +425,21 @@ theorem leaf_sixPrime_count_density (D : (Fin 5 → ℝ) → Prop)
         ‖((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ) -
           (v : ℂ) * (referenceWidth x : ℂ) / (Real.log x : ℂ)‖ ≤
           C * referenceWidth x / Real.log x * Real.log x ^ (-A) := by
-  sorry
+  exact ⟨_, sixPrime_count_density_integral D hD hpoly⟩
 
-/-- LEAF: P0069 page 42, the I1 density of the six prime count of one discarded C5 region,
-with no character. Class HARD. By the prime number theorem with the de la Vallee Poussin
-error for p6 in I1 divided by p1 to p5, an interval of length at least x to the power 0.15
-times exp of minus 3 log x to the 1/3, and the prime sums over p1 to p5 as Riemann sums of
-the polytope D, the I1 average is v over log x up to every power of log x, where v is the
-integral over D of 1 over alpha1 to alpha5 times 1 minus their sum, at most the integral
-over the page 42 region. -/
-theorem leaf_sixPrime_trivial_density (D : (Fin 5 → ℝ) → Prop)
+/-- The page 42 density at modulus one with its exact integral coefficient. -/
+private theorem sixPrime_trivial_density_integral (D : (Fin 5 → ℝ) → Prop)
     (hD : ∀ α, D α → α ∈ Region42)
     (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
       ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
-    ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+    let v : ℝ := ∫ a in {a | D a}, 1 / ((∏ i, a i) * (1 - ∑ i, a i))
+    0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
       ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
         ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) -
           (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
-  obtain ⟨v, hv0, hvI, hT⟩ := leaf_sixPrime_count_density D hD hpoly
-  refine ⟨v, hv0, hvI, fun A hA => ?_⟩
+  let v : ℝ := ∫ a in {a | D a}, 1 / ((∏ i, a i) * (1 - ∑ i, a i))
+  obtain ⟨hv0, hvI, hT⟩ := sixPrime_count_density_integral D hD hpoly
+  refine ⟨hv0, hvI, fun A hA => ?_⟩
   obtain ⟨C, X0, hC⟩ := hT A hA
   refine ⟨|C|, max X0 (Real.exp 1), fun x hx => ?_⟩
   have hxX : X0 ≤ x := (le_max_left _ _).trans hx
@@ -369,6 +483,23 @@ theorem leaf_sixPrime_trivial_density (D : (Fin 5 → ℝ) → Prop)
         ≤ |C| * referenceWidth x * Real.log x ^ (-A) := hstep
       _ = |C| * Real.log x ^ (-A) * referenceWidth x := by ring_nf
   exact hb.trans (h1.trans h2)
+
+/-- LEAF: P0069 page 42, the I1 density of the six prime count of one discarded C5 region,
+with no character. Class HARD. By the prime number theorem with the de la Vallee Poussin
+error for p6 in I1 divided by p1 to p5, an interval of length at least x to the power 0.15
+times exp of minus 3 log x to the 1/3, and the prime sums over p1 to p5 as Riemann sums of
+the polytope D, the I1 average is v over log x up to every power of log x, where v is the
+integral over D of 1 over alpha1 to alpha5 times 1 minus their sum, at most the integral
+over the page 42 region. -/
+theorem leaf_sixPrime_trivial_density (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42)
+    (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
+    ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+      ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
+        ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) -
+          (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
+  exact ⟨_, sixPrime_trivial_density_integral D hD hpoly⟩
 
 /-- `Region42` is a measurable set: it is cut out by finitely many comparisons of continuous
 functions on a finite dimensional real vector space. -/
@@ -525,6 +656,25 @@ theorem leaf_sixPrime_count_density_empty :
     rw [hzero]
     simp
 
+/-- The principal character gives the same exact page 42 density for every allowed modulus. -/
+theorem sixPrime_principal_density_integral (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42)
+    (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
+    let v : ℝ := ∫ a in {a | D a}, 1 / ((∏ i, a i) * (1 - ∑ i, a i))
+    0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+      ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ,
+        1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
+          ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ q) -
+            (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
+  obtain ⟨hv0, hvI, hT⟩ := sixPrime_trivial_density_integral D hD hpoly
+  refine ⟨hv0, hvI, fun A hA => ?_⟩
+  obtain ⟨C, X1, h1⟩ := hT A hA
+  obtain ⟨X2, h2⟩ := eventually_atTop.mp (leaf_sixPrime_principal_mod_one D hD A hA)
+  refine ⟨C, max X1 X2, fun x hx q hq hqA => ?_⟩
+  rw [h2 x ((le_max_right _ _).trans hx) q hq hqA]
+  exact h1 x ((le_max_left _ _).trans hx)
+
 /-- The exact statement of `T131SixPrimeChar1208.leaf_sixPrime_principal`, PROVED from the two
 LEAF pieces above. -/
 theorem sixPrime_principal_of_leaves (D : (Fin 5 → ℝ) → Prop)
@@ -536,13 +686,7 @@ theorem sixPrime_principal_of_leaves (D : (Fin 5 → ℝ) → Prop)
         1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
           ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ q) -
             (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
-  obtain ⟨v, hv0, hvI, hT⟩ := leaf_sixPrime_trivial_density D hD hpoly
-  refine ⟨v, hv0, hvI, fun A hA => ?_⟩
-  obtain ⟨C, X1, h1⟩ := hT A hA
-  obtain ⟨X2, h2⟩ := eventually_atTop.mp (leaf_sixPrime_principal_mod_one D hD A hA)
-  refine ⟨C, max X1 X2, fun x hx q hq hqA => ?_⟩
-  rw [h2 x ((le_max_right _ _).trans hx) q hq hqA]
-  exact h1 x ((le_max_left _ _).trans hx)
+  exact ⟨_, sixPrime_principal_density_integral D hD hpoly⟩
 
 end LeanLab.BHP1997.T131SixPrimePrincipal1208
 

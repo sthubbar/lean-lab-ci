@@ -14,6 +14,7 @@ This file does not import the split files, so that it can merge on its own.
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.T131SixPrimePrincipal1208
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.PNTPort.PsiChi.SiegelWalfisz
@@ -1151,19 +1152,19 @@ theorem leaf_sixPrime_principal (D : (Fin 5 → ℝ) → Prop)
         1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
           ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ q) -
             (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
-  sorry
+  exact T131SixPrimePrincipal1208.sixPrime_principal_of_leaves D hD hpoly
 
-/-- The exact statement of `T131SixPrimeSifted1208.leaf_sixPrime_density_unsifted`, PROVED
-from the two LEAF pieces above, since delta of chi is 1 at the principal character and 0
-otherwise. -/
-theorem sixPrime_density_of_char_leaves (D : (Fin 5 → ℝ) → Prop)
+/-- The integral over the given page 42 polytope is the reference density for all
+characters of logarithmic modulus. -/
+theorem sixPrime_reference_density_integral (D : (Fin 5 → ℝ) → Prop)
     (hD : ∀ α, D α → α ∈ Region42)
     (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
       ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
-    ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+    let v : ℝ := ∫ a in {a | D a}, 1 / ((∏ i, a i) * (1 - ∑ i, a i))
+    0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
       ReferenceDensity v (sixPrime D) := by
-  obtain ⟨v, hv0, hvI, hP⟩ := leaf_sixPrime_principal D hD hpoly
-  refine ⟨v, hv0, hvI, fun A hA => ?_⟩
+  obtain ⟨hv0, hvI, hP⟩ := T131SixPrimePrincipal1208.sixPrime_principal_density_integral D hD hpoly
+  refine ⟨hv0, hvI, fun A hA => ?_⟩
   obtain ⟨C1, X1, h1⟩ := leaf_sixPrime_nonprincipal D hD A hA
   obtain ⟨C2, X2, h2⟩ := hP A hA
   refine ⟨max C1 C2, max (max X1 X2) 1, fun x hx' q hq hqA χ => ?_⟩
@@ -1182,6 +1183,17 @@ theorem sixPrime_density_of_char_leaves (D : (Fin 5 → ℝ) → Prop)
     rw [hd, zero_mul, zero_div, sub_zero]
     exact (h1 x ((le_max_left _ _).trans hx) q hq hqA χ hχ).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) hLA)
+
+/-- The exact statement of `T131SixPrimeSifted1208.leaf_sixPrime_density_unsifted`, PROVED
+from the two LEAF pieces above, since delta of chi is 1 at the principal character and 0
+otherwise. -/
+theorem sixPrime_density_of_char_leaves (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42)
+    (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
+    ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+      ReferenceDensity v (sixPrime D) := by
+  exact ⟨_, sixPrime_reference_density_integral D hD hpoly⟩
 
 end LeanLab.BHP1997.T131SixPrimeChar1208
 

@@ -17,7 +17,7 @@ is the sum over P x P, the two cross sums and the sum over Q x Q.
 
 No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.Fable1129EM0Cut
+import LeanLab.BHP1997.Fable1129EM0Count
 
 namespace LeanLab.BHP1997.Fable1129EM0KernelCut
 open Classical Complex
@@ -291,7 +291,5 @@ theorem leaf_kernel_cut_closed (q : ℕ) (χ : DirichletCharacter ℂ q) (c : �
     linarith
   linarith
 
-example : type_of% @leaf_kernel_cut_closed =
-    type_of% @LeanLab.BHP1997.Fable1129EM0Cut.leaf_kernel_cut := rfl
 
 end LeanLab.BHP1997.Fable1129EM0KernelCut

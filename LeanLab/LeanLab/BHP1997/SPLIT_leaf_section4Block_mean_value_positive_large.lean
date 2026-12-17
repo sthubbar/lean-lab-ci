@@ -33,6 +33,7 @@ private step: Cauchy-Schwarz in the height, the length replaced by x^(1/2), and 
 occurrences of x^(1/4) multiplied out to x^(1/2).
 -/
 import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value
+import LeanLab.BHP1997.Section4IntervalCauchySchwarz
 
 namespace LeanLab.BHP1997.Decomp528a
 open Classical Filter DecompC165b Decomp312c
@@ -256,11 +257,20 @@ private theorem positive_large_of_mean_square (ε A : ℝ) (m n : ℝ) (a b : �
       ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
         (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖ ^ 2 :=
     intervalIntegral.integral_nonneg_of_forall (μ := MeasureTheory.volume) heu (fun t => sq_nonneg _)
-  have hcs := leaf_section4Block_positive_large_cauchy_schwarz
-    (fun t => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
-      (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖)
-    (Real.exp (Real.log x ^ (1 / 3 : ℝ))) (x ^ (0.45 - 2 * ε / 3)) heu
-    (fun t => norm_nonneg _)
+  let f (t : ℝ) : ℝ := ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+    (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖
+  have hf : Continuous f := by
+    apply Continuous.norm
+    apply continuous_finsetSum
+    intro k hk
+    have hk0 : k ≠ 0 := by
+      have hklo := (Finset.mem_Ioc.mp hk).1
+      omega
+    have hkC : (k : ℂ) ≠ 0 := by exact_mod_cast hk0
+    have hh : Continuous Thm4.half := by unfold Thm4.half; fun_prop
+    exact continuous_const.div (hh.const_cpow (Or.inl hkC))
+      (fun t => Complex.cpow_ne_zero_iff.mpr (Or.inl hkC))
+  have hcs := CauchySchwarzAudit561.cauchy_schwarz_of_continuous f _ _ heu hf
   have hmsq := H x hXx q hq hlog χ
   have hkey : x ^ (1 / 2 : ℝ) * (C * x ^ (1 / 4 : ℝ) * Real.log x ^ (-A)) ^ 2 =
       (C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A)) ^ 2 := by

@@ -15,6 +15,7 @@ The generic signed sum 4.25 is `MinorantDefs1208.buchstabSum`, reused, no new de
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.Decomp312aSupplyAdd
@@ -1320,7 +1321,8 @@ theorem leaf_discarded_c5_density (D : (Fin 5 → ℝ) → Prop)
       ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
     ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
       ReferenceDensity v (section4SiftedFamily (fun x k => -buchstabSum 5 D c5Cut x k)) := by
-  sorry
+  exact t131_c5_density_of_sixPrime_unsifted D hD
+    (T131SixPrimeChar1208.sixPrime_density_of_char_leaves D hD hpoly)
 
 /-- LEAF: P0069 page 42, the divisor bound for one discarded C5 sum. Class MEDIUM. A nonzero
 term has n1 to n5 prime, since Region42 forces every alpha i to be at least 0.10, and
@@ -1437,6 +1439,30 @@ theorem leaf_discarded_c5_divisor_bound (D : (Fin 5 → ℝ) → Prop)
     _ = (U.card : ℝ) := by simp
     _ ≤ _ := by exact_mod_cast hcard
 
+
+/-- P0069 page 24, display 4.1. The error envelope obtained by multiplying a
+zero height prime number theorem error by the upper height grows without bound. -/
+theorem section4_partial_summation_loss (ε c : ℝ) (hε : ε ≤ 1 / 10) :
+    Tendsto (fun x : ℝ => x ^ (9 / 20 - 2 * ε / 3) *
+      Real.exp (-c * Real.sqrt (Real.log x))) atTop atTop := by
+  let β : ℝ := 9 / 20 - 2 * ε / 3
+  have hβ : 0 < β := by dsimp [β]; linarith
+  have hlog : Tendsto (fun x => β / 2 * Real.log x) atTop atTop :=
+    Real.tendsto_log_atTop.const_mul_atTop (by positivity)
+  have hsqrt := Real.tendsto_sqrt_atTop.comp Real.tendsto_log_atTop
+  refine tendsto_atTop_mono' atTop ?_ (Real.tendsto_exp_atTop.comp hlog)
+  filter_upwards [hsqrt.eventually_ge_atTop (2 * c / β), eventually_ge_atTop (1 : ℝ)]
+    with x hs hx
+  change Real.exp (β / 2 * Real.log x) ≤ x ^ β * Real.exp (-c * Real.sqrt (Real.log x))
+  rw [Real.rpow_def_of_pos (by linarith : 0 < x), ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  have h : c ≤ β / 2 * Real.sqrt (Real.log x) := by
+    change 2 * c / β ≤ Real.sqrt (Real.log x) at hs
+    have hh := (div_le_iff₀ hβ).mp hs
+    nlinarith only [hh]
+  have hh := mul_le_mul_of_nonneg_right h (Real.sqrt_nonneg (Real.log x))
+  rw [mul_assoc, Real.mul_self_sqrt (Real.log_nonneg hx)] at hh
+  linarith only [hh]
 
 /-- LEAF: P0069 pages 41 and 42, the construction of c1: the final identity for rho of k on
 page 41, Lemma 17 c to reach C5, Lemma 28 for the discarded C5, at most a dozen of them in

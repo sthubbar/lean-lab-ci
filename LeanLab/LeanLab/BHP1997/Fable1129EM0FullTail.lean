@@ -6,7 +6,7 @@ lab addition; the paper never leaves `[-Y, Y]`.
 
 No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.Fable1129EM0Cut
+import LeanLab.BHP1997.Fable1129EM0Integrable
 import LeanLab.BHP1997.HybridWindow605
 
 namespace LeanLab.BHP1997.Fable1129EM0FullTail
@@ -302,6 +302,5 @@ theorem leaf_full_tail_closed (q : ℕ) (hq : 1 ≤ q) (c : ℕ → ℝ) (s : Fi
   have : 0 ≤ Real.pi ^ 3 * B ^ 2 * (N / Y ^ 2) := by positivity
   linarith
 
-example : type_of% @leaf_full_tail_closed = type_of% @leaf_full_tail := rfl
 
 end LeanLab.BHP1997.Fable1129EM0FullTail

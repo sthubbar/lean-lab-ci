@@ -14,6 +14,7 @@ proof on `[-T, T]`:
 
 Imports Mathlib only. AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.Task795HilbertMatrix
 import Mathlib
 
 namespace LeanLab.BHP1997.SPLITLeaf521MVT
@@ -31,7 +32,7 @@ theorem mv_hilbert_inequality (S : Finset ℕ) (lam δ : ℕ → ℝ) (x : ℕ �
     (hgap : ∀ r ∈ S, ∀ s ∈ S, r ≠ s → δ r ≤ |lam r - lam s|) :
     ‖∑ r ∈ S, ∑ s ∈ S.erase r, x r * (starRingEnd ℂ) (x s) / ((lam r - lam s : ℝ) : ℂ)‖ ≤
       3 * Real.pi / 2 * ∑ r ∈ S, ‖x r‖ ^ 2 / δ r := by
-  sorry
+  exact Task795.mv_hilbert_inequality S lam δ x hδ hgap
 
 /-- Montgomery and Vaughan 1974, proof of Corollary 3: `n^(-it) = e^(-it log n)` for `n ≥ 1`. -/
 lemma mvt_cpow_nat (n : ℕ) (hn : 1 ≤ n) (t : ℝ) :
