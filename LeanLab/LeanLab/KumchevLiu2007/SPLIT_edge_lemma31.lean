@@ -16,6 +16,23 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+private theorem edge_lemma31_integral_le_full (Y H α : ℝ) (b : ℕ → ℂ) (lo hi : ℝ)
+    (hlo : Y - H / 4 ≤ lo) (hlohi : lo ≤ hi) (hhi : hi ≤ Y) :
+    (∫ t in lo..hi, ‖∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H / 4),
+      (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+      ∫ t in (Y - H / 4)..Y, ‖∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H / 4),
+      (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 := by
+  refine intervalIntegral.integral_mono_interval (c := Y - H / 4) (d := Y)
+    hlo hlohi hhi ?_ ?_
+  · exact Filter.Eventually.of_forall (fun t => sq_nonneg _)
+  · exact short_sum_sq_intervalIntegrable (squareWindow Y)
+      (fun m => (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) (H / 4) (Y - H / 4) Y
+
 /-- LEAF: the first quarter [Y - H / 4, Y - 3 * H / 16] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
 integration range is restricted to this strictly shorter quarter of the edge
@@ -38,7 +55,18 @@ theorem edge_lemma31_q1 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := edge_lemma31 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hXpos : 0 < X := by linarith
+  have hHpos : 0 < H := (Real.rpow_pos_of_pos hXpos _).trans_le hlow
+  refine (edge_lemma31_integral_le_full (windowY X ε) H α am _ _ ?_ ?_ ?_).trans
+    (k X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp)
+  · linarith
+  · linarith
+  · linarith
 
 /-- LEAF: the second quarter [Y - 3 * H / 16, Y - H / 8] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -62,7 +90,18 @@ theorem edge_lemma31_q2 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := edge_lemma31 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hXpos : 0 < X := by linarith
+  have hHpos : 0 < H := (Real.rpow_pos_of_pos hXpos _).trans_le hlow
+  refine (edge_lemma31_integral_le_full (windowY X ε) H α am _ _ ?_ ?_ ?_).trans
+    (k X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp)
+  · linarith
+  · linarith
+  · linarith
 
 /-- LEAF: the third quarter [Y - H / 8, Y - H / 16] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -86,7 +125,18 @@ theorem edge_lemma31_q3 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := edge_lemma31 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hXpos : 0 < X := by linarith
+  have hHpos : 0 < H := (Real.rpow_pos_of_pos hXpos _).trans_le hlow
+  refine (edge_lemma31_integral_le_full (windowY X ε) H α am _ _ ?_ ?_ ?_).trans
+    (k X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp)
+  · linarith
+  · linarith
+  · linarith
 
 /-- LEAF: the fourth quarter [Y - H / 16, Y] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -110,7 +160,18 @@ theorem edge_lemma31_q4 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := edge_lemma31 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hXpos : 0 < X := by linarith
+  have hHpos : 0 < H := (Real.rpow_pos_of_pos hXpos _).trans_le hlow
+  refine (edge_lemma31_integral_le_full (windowY X ε) H α am _ _ ?_ ?_ ?_).trans
+    (k X H hX hlow hhigh hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp)
+  · linarith
+  · linarith
+  · linarith
 
 /-- Assembly of the full edge estimate from the four quarter leaves: the
 integral over [Y - H / 4, Y] is the sum of the integrals over the four
