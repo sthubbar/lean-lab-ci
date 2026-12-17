@@ -9,7 +9,13 @@ by a character preserves the unit value. -/
 theorem LEAF_g_piece_Dirichlet_series_main_term
     (ε x : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     ((upperG ε (x ^ (11 / 20 + ε)) 1 : ℝ) : ℂ) * χ (1 : ZMod q) = 1 := by
-  sorry
+  have hG : upperG ε (x ^ (11 / 20 + ε)) 1 = 1 := by
+    unfold upperG upperRough
+    rw [ite_eq_left]
+    intro p hp
+    simp at hp
+  rw [hG]
+  simp
 
 /-- LEAF Bound the sum away from the main term by termwise norms: each g coefficient
 and each character value has norm at most one, so a finite tail has norm at most its cardinality. -/
