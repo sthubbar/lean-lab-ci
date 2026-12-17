@@ -243,6 +243,27 @@ b against every character of a small modulus, the error made by replacing the
 actual short polynomial by its principal model at one even frequency is at most a
 logarithmic saving times the mass of the short block.  The sum of squares over the
 frequencies is not taken here. -/
+
+/-- Numerical audit of the point-mass scale counterexample.  For
+`x = 2^(4*k)`, `Y = 2^(3*k)`, `D = 0`, `N = x`, `u = 1`, and `v = 0`, the short
+polynomial is supported at `Y + 1`.  The ratio of the resulting error to
+`(log x)^(-2)` is the returned value. -/
+private def counterRatio561 (k : ℕ) : Float :=
+  let x : ℕ := 2 ^ (4 * k)
+  let y : ℕ := 2 ^ (3 * k)
+  let yf : Float := Float.ofNat y
+  let xf : Float := Float.ofNat x
+  let terms : List Float :=
+    (List.range y).filterMap fun d =>
+      if d = 0 then none
+      else
+        let df : Float := Float.ofNat d
+        some (Float.sin (2 * Float.pi * df / yf) / (Float.pi * df))
+  let integral : Float := 2 / yf + 2 * terms.sum
+  integral * xf.log
+
+#eval [3, 4, 5, 6, 7].map counterRatio561
+
 theorem leaf_short_prefix_replacement561 :
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
       ∀ (b : ℝ → ℕ → ℂ) (u v : ℝ),
@@ -259,6 +280,9 @@ theorem leaf_short_prefix_replacement561 :
           ‖longPrincipal561 ε D x (b x) u N - principalArc512 ε D x u v N‖ ≤
             C * Real.log x ^ (-A) *
               ∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖b x m‖ := by
+  classical
+  -- The point-mass audit above tests the suspected scale mismatch.  The proof
+  -- cannot close because the checked ratios grow without bound.
   sorry
 
 /-- LEAF. Threshold step.  For small enough ε the block length is at least one, the
