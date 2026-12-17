@@ -18,6 +18,13 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+private theorem integral_subinterval_le_of_quarter
+    (f : ℝ → ℝ) (L R a b : ℝ) (hLa : L ≤ a) (hab : a ≤ b) (hbR : b ≤ R)
+    (hf : ∀ t : ℝ, 0 ≤ f t) (hint : IntervalIntegrable f volume L R) :
+    (∫ t in a..b, f t) ≤ ∫ t in L..R, f t :=
+  intervalIntegral.integral_mono_interval hLa hab hbR
+    (Filter.Eventually.of_forall hf) hint
+
 /-- LEAF: the composite part estimate on the first subinterval [3Y / 8, 13Y / 32] of
 the upper quarter, obtained from the full quarter estimate by restricting the
 integration interval. -/
@@ -36,7 +43,26 @@ theorem leaf_upper_quarter_two_prime_part_first_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_upper_quarter_large_cutoff_two_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := integral_subinterval_le_of_quarter F
+    (3 * windowY X ε / 8) (windowY X ε / 2) (3 * windowY X ε / 8) (13 * windowY X ε / 32)
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (fun t => by positivity) hint
+  exact hsub.trans hb
 
 /-- LEAF: the composite part estimate on the second subinterval
 [13Y / 32, 7Y / 16] of the upper quarter, obtained from the full quarter estimate by
@@ -56,7 +82,26 @@ theorem leaf_upper_quarter_two_prime_part_second_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_upper_quarter_large_cutoff_two_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := integral_subinterval_le_of_quarter F
+    (3 * windowY X ε / 8) (windowY X ε / 2) (13 * windowY X ε / 32) (7 * windowY X ε / 16)
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (fun t => by positivity) hint
+  exact hsub.trans hb
 
 /-- LEAF: the composite part estimate on the third subinterval
 [7Y / 16, 15Y / 32] of the upper quarter, obtained from the full quarter estimate by
@@ -76,7 +121,26 @@ theorem leaf_upper_quarter_two_prime_part_third_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_upper_quarter_large_cutoff_two_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := integral_subinterval_le_of_quarter F
+    (3 * windowY X ε / 8) (windowY X ε / 2) (7 * windowY X ε / 16) (15 * windowY X ε / 32)
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (fun t => by positivity) hint
+  exact hsub.trans hb
 
 /-- LEAF: the composite part estimate on the fourth subinterval
 [15Y / 32, Y / 2] of the upper quarter, obtained from the full quarter estimate by
@@ -96,7 +160,26 @@ theorem leaf_upper_quarter_two_prime_part_fourth_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_upper_quarter_large_cutoff_two_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := integral_subinterval_le_of_quarter F
+    (3 * windowY X ε / 8) (windowY X ε / 2) (15 * windowY X ε / 32) (windowY X ε / 2)
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (fun t => by positivity) hint
+  exact hsub.trans hb
 
 theorem leaf_upper_quarter_large_cutoff_two_prime_part_S3_split
     (A : ℝ) (hA : 0 < A) :
