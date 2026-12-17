@@ -61,7 +61,7 @@ theorem leaf_upper_quarter_small_cutoff_real (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters.leaf_upper_quarter_small_cutoff_real_S3 A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 applied as on page 15, class HARD, the case where the cut-off exceeds the real sixth root of the window, on
 the lower quarter [Y / 4, 3Y / 8]. Now a surviving integer below the square root
