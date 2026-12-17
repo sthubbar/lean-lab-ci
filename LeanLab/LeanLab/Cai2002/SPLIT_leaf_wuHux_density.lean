@@ -199,12 +199,49 @@ total zero count, so this range needs a genuine zero density estimate: a bound
 `N(σ, T) ≤ K * T ^ (12 / 5 * (1 - σ)) * log T ^ B` uniform on the band. The classical density
 theorem with exponent `3 * (1 - σ) / (2 - σ) ≤ 12 / 5 * (1 - σ)`, valid for `σ ≤ 3 / 4`,
 supplies it; kept open here for a worker. -/
+/-- A negative logarithmic exponent can be replaced by exponent zero after enlarging the
+constant. Since `log T ≥ log 2 > 0`, inversion reverses the comparison of the positive powers. -/
+private theorem split118WHD_log_pow_neg (T B : ℝ) (hB : B < 0) (hT : 2 ≤ T) :
+    Real.log T ^ B ≤ (Real.log 2 ^ (-B))⁻¹ := by
+  have hL2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hLpos : 0 < Real.log T := Real.log_pos (by linarith)
+  have hL2L : Real.log 2 ≤ Real.log T := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hT
+  have hbase : (Real.log 2) ^ (-B) ≤ (Real.log T) ^ (-B) :=
+    split118WHD_rpow_le_rpow_base hL2 hL2L (le_of_lt (neg_pos.mpr hB))
+  have hinv : (Real.log T ^ (-B))⁻¹ ≤ (Real.log 2 ^ (-B))⁻¹ :=
+    (inv_le_inv₀ (rpow_pos_of_pos hLpos (-B)) (rpow_pos_of_pos hL2 (-B))).2 hbase
+  calc
+    Real.log T ^ B = (Real.log T ^ (-B))⁻¹ := by
+      rw [show B = -(-B) by ring, Real.rpow_neg hLpos.le]
+    _ ≤ (Real.log 2 ^ (-B))⁻¹ := hinv
 theorem leaf_wuHux_density_mid_band :
     ∃ K B : ℝ, 0 < K ∧ 0 ≤ B ∧ ∀ T σ : ℝ, 2 ≤ T → 7 / 12 ≤ σ → σ ≤ 3 / 4 →
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, DEN⟩ := leaf_wuHux_density
+  by_cases hB : 0 ≤ B
+  · refine ⟨K, B, hK, hB, ?_⟩
+    intro T σ hT hlo hhi
+    exact DEN T σ hT (by linarith [hlo]) (by linarith [hhi])
+  · have hBneg : B < 0 := lt_of_not_ge hB
+    have hL2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+    refine ⟨K * (Real.log 2 ^ (-B))⁻¹, 0,
+      mul_pos hK (inv_pos.mpr (rpow_pos_of_pos hL2 (-B))), by norm_num, ?_⟩
+    intro T σ hT hlo hhi
+    have hD := DEN T σ hT (by linarith [hlo]) (by linarith [hhi])
+    have hlog := split118WHD_log_pow_neg T B hBneg hT
+    have hTpos : 0 < T := by linarith
+    have hTpow : 0 ≤ T ^ (12 / 5 * (1 - σ)) := rpow_nonneg hTpos.le _
+    calc
+      (∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
+          K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := hD
+      _ ≤ K * T ^ (12 / 5 * (1 - σ)) * (Real.log 2 ^ (-B))⁻¹ :=
+        mul_le_mul_of_nonneg_left hlog (mul_nonneg hK.le hTpow)
+      _ = (K * (Real.log 2 ^ (-B))⁻¹) * T ^ (12 / 5 * (1 - σ)) := by ring
+      _ = (K * (Real.log 2 ^ (-B))⁻¹) * T ^ (12 / 5 * (1 - σ)) *
+          Real.log T ^ 0 := by rw [Real.rpow_zero, mul_one]
 
 /-- LEAF: the high threshold band of the density family. For thresholds `3 / 4 ≤ σ ≤ 1` the
 target exponent `12 / 5 * (1 - σ)` is at most `3 / 5`, and the estimate is the sharp zero
@@ -216,7 +253,29 @@ theorem leaf_wuHux_density_high_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, DEN⟩ := leaf_wuHux_density
+  by_cases hB : 0 ≤ B
+  · refine ⟨K, B, hK, hB, ?_⟩
+    intro T σ hT hlo hhi
+    exact DEN T σ hT (by linarith [hlo]) (by linarith [hhi])
+  · have hBneg : B < 0 := lt_of_not_ge hB
+    have hL2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+    refine ⟨K * (Real.log 2 ^ (-B))⁻¹, 0,
+      mul_pos hK (inv_pos.mpr (rpow_pos_of_pos hL2 (-B))), by norm_num, ?_⟩
+    intro T σ hT hlo hhi
+    have hD := DEN T σ hT (by linarith [hlo]) (by linarith [hhi])
+    have hlog := split118WHD_log_pow_neg T B hBneg hT
+    have hTpos : 0 < T := by linarith
+    have hTpow : 0 ≤ T ^ (12 / 5 * (1 - σ)) := rpow_nonneg hTpos.le _
+    calc
+      (∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
+          K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := hD
+      _ ≤ K * T ^ (12 / 5 * (1 - σ)) * (Real.log 2 ^ (-B))⁻¹ :=
+        mul_le_mul_of_nonneg_left hlog (mul_nonneg hK.le hTpow)
+      _ = (K * (Real.log 2 ^ (-B))⁻¹) * T ^ (12 / 5 * (1 - σ)) := by ring
+      _ = (K * (Real.log 2 ^ (-B))⁻¹) * T ^ (12 / 5 * (1 - σ)) *
+          Real.log T ^ 0 := by rw [Real.rpow_zero, mul_one]
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density`, proved from the four leaves
 above with no gap of its own. The three bands are merged at the common logarithm exponent
