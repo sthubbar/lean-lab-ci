@@ -1,4 +1,5 @@
 import LeanLab.Teravainen2016.Prop51Split1122b
+import LeanLab.Teravainen2016.SingularLower1122d
 
 open Finset
 open scoped Classical
@@ -52,7 +53,8 @@ theorem leaf_qres_card_formula {J w : ℕ} (hJ : 5 ≤ J) {b : ℤ} (hb : Amenab
         (if p ∣ (WW J w).toNat then (1 : ℝ) else
           (if p % 4 = 3 then (if p = 3 then (1 : ℝ) else (1 - 2 / (p : ℝ))⁻¹)
             else (1 - 1 / (p : ℝ))⁻¹))⁻¹ := by
-  sorry
+  simpa only [SingularLower1122d.gLoc] using
+    SingularLower1122d.qres_card_eq hJ hb hQ
 
 /-- LEAF: the product over the primes dividing `W = WW J w` of the elementary local factors is at
 least a positive absolute constant times `(W / φ(W))^(3/2)`, uniformly for `5 ≤ J` and
@@ -63,7 +65,87 @@ theorem leaf_W_product_gLoc_lower :
         ∏ p ∈ (WW J w).toNat.primeFactors,
           (if p % 4 = 3 then (if p = 3 then (1 : ℝ) else (1 - 2 / (p : ℝ))⁻¹)
             else (1 - 1 / (p : ℝ))⁻¹) := by
-  sorry
+  obtain ⟨M, hM, HM⟩ := SingularLower1122d.mertens_class_ratio
+  refine ⟨4 / (3 * (3 * M + 1)), by positivity, ?_⟩
+  intro J w hJ hw
+  have hwBig1 : (10 : ℝ) ≤ wBig := by
+    calc (10 : ℝ) = (10 : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
+      _ ≤ wBig := Real.rpow_le_rpow_of_exponent_le (by norm_num)
+          (Real.one_le_rpow (by norm_num) (by positivity))
+  have hw4 : 4 ≤ w := by
+    have : (4 : ℝ) ≤ w := by linarith
+    exact_mod_cast this
+  set S := Sw w with hS
+  have hS5 : ∀ p ∈ S, 5 ≤ p := fun p hp => (Sw_spec w p hp).2
+  have hpR : ∀ p ∈ S, (5 : ℝ) ≤ p := fun p hp => by exact_mod_cast hS5 p hp
+  have h3S : 3 ∉ S := fun h => by have := hS5 3 h; omega
+  have h2S : 2 ∉ insert 3 S := by
+    rw [mem_insert]; rintro (h | h)
+    · omega
+    · have := hS5 2 h; omega
+  set A1 := ∏ p ∈ S.filter (fun p => ¬ p % 4 = 3), (1 - 1 / (p : ℝ))⁻¹ with hA1
+  set A3 := ∏ p ∈ S.filter (fun p => p % 4 = 3), (1 - 1 / (p : ℝ))⁻¹ with hA3
+  have hhpos : ∀ p ∈ S, 0 < (1 - 1 / (p : ℝ))⁻¹ := fun p hp => by
+    have := hpR p hp
+    have : 0 < 1 - 1 / (p : ℝ) := by rw [sub_pos, div_lt_one (by linarith)]; linarith
+    positivity
+  have hA1pos : 0 < A1 := prod_pos (fun p hp => hhpos p (mem_filter.mp hp).1)
+  have hA3pos : 0 < A3 := prod_pos (fun p hp => hhpos p (mem_filter.mp hp).1)
+  have hratio : A1 ≤ M * A3 := HM w hw4
+  have hG : 2 * A1 * A3 ^ 2 ≤ ∏ p ∈ insert 2 (insert 3 S), SingularLower1122d.gLoc p := by
+    rw [prod_insert h2S, prod_insert h3S,
+      ← prod_filter_mul_prod_filter_not S (fun p => p % 4 = 3)]
+    have g2 : SingularLower1122d.gLoc 2 = 2 := by
+      unfold SingularLower1122d.gLoc; norm_num
+    have g3 : SingularLower1122d.gLoc 3 = 1 := by
+      unfold SingularLower1122d.gLoc; norm_num
+    have gn : ∏ p ∈ S.filter (fun p => ¬ p % 4 = 3), SingularLower1122d.gLoc p = A1 := by
+      refine prod_congr rfl (fun p hp => ?_)
+      unfold SingularLower1122d.gLoc; rw [if_neg (mem_filter.mp hp).2]
+    have g3' : A3 ^ 2 ≤ ∏ p ∈ S.filter (fun p => p % 4 = 3),
+        SingularLower1122d.gLoc p := by
+      rw [hA3, ← prod_pow]
+      refine prod_le_prod₀ (fun p hp => by positivity) (fun p hp => ?_)
+      obtain ⟨hpS, h4⟩ := mem_filter.mp hp
+      have h5 := hpR p hpS
+      have hp3 : p ≠ 3 := by have := hS5 p hpS; omega
+      unfold SingularLower1122d.gLoc
+      rw [if_pos h4, if_neg hp3, inv_pow]
+      have hpos : 0 < 1 - 2 / (p : ℝ) := by
+        rw [sub_pos, div_lt_one (by linarith)]; linarith
+      refine inv_anti₀ hpos ?_
+      have : (1 - 1 / (p : ℝ)) ^ 2 = 1 - 2 / p + (1 / p) ^ 2 := by ring
+      rw [this]
+      have : 0 ≤ (1 / (p : ℝ)) ^ 2 := by positivity
+      linarith
+    rw [g2, g3, gn]
+    nlinarith
+  have hX : ∏ p ∈ insert 2 (insert 3 S), (1 - 1 / (p : ℝ))⁻¹ = 3 * (A3 * A1) := by
+    rw [prod_insert h2S, prod_insert h3S,
+      ← prod_filter_mul_prod_filter_not S (fun p => p % 4 = 3), ← hA3, ← hA1]
+    have e2 : ((1 : ℝ) - 1 / ((2 : ℕ) : ℝ))⁻¹ = 2 := by norm_num
+    have e3 : ((1 : ℝ) - 1 / ((3 : ℕ) : ℝ))⁻¹ = 3 / 2 := by norm_num
+    rw [e2, e3]; ring
+  have hkey : 4 / (3 * (3 * M + 1)) * (3 * (A3 * A1)) ^ ((3 : ℝ) / 2) ≤
+      2 * A1 * A3 ^ 2 := by
+    have hXpos : 0 < 3 * (A3 * A1) := by positivity
+    rw [show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num, Real.rpow_add hXpos, Real.rpow_one,
+      ← Real.sqrt_eq_rpow]
+    have hsq : Real.sqrt (3 * (A3 * A1)) ≤ (3 * M + 1) / 2 * A3 := by
+      rw [Real.sqrt_le_iff]
+      refine ⟨by positivity, ?_⟩
+      have h1 : 3 * (A3 * A1) ≤ 3 * M * A3 ^ 2 := by nlinarith
+      have h2 : 3 * M ≤ ((3 * M + 1) / 2) ^ 2 := by nlinarith [sq_nonneg (3 * M - 1)]
+      have h3 : 3 * M * A3 ^ 2 ≤ ((3 * M + 1) / 2) ^ 2 * A3 ^ 2 :=
+        mul_le_mul_of_nonneg_right h2 (by positivity)
+      calc 3 * (A3 * A1) ≤ ((3 * M + 1) / 2) ^ 2 * A3 ^ 2 := h1.trans h3
+        _ = ((3 * M + 1) / 2 * A3) ^ 2 := by ring
+    calc 4 / (3 * (3 * M + 1)) * (3 * (A3 * A1) * Real.sqrt (3 * (A3 * A1)))
+        ≤ 4 / (3 * (3 * M + 1)) * (3 * (A3 * A1) * ((3 * M + 1) / 2 * A3)) := by
+          gcongr
+      _ = 2 * A1 * A3 ^ 2 := by field_simp; ring
+  rw [SingularLower1122d.W_div_totient hJ, SingularLower1122d.WW_primeFactors hJ, hX]
+  exact hkey.trans (by simpa only [SingularLower1122d.gLoc] using hG)
 
 private theorem split_WW_facts {J w : ℕ} (hJ : 5 ≤ J) :
     ((WW J w).toNat : ℤ) = WW J w ∧ 2 ∣ (WW J w).toNat ∧ 3 ∣ (WW J w).toNat := by
