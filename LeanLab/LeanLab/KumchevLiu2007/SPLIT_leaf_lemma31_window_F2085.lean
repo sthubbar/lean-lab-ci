@@ -9,6 +9,7 @@ additivity of the interval integral and adds the four constants.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_case1_F2085
+import LeanLab.KumchevLiu2007.TypeOneCaseF2085788
 
 namespace LeanLab.KumchevLiu2007.F2085
 
@@ -37,7 +38,35 @@ theorem leaf_lemma31_window_F2085_q1 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.type_one_case_window_F2085_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  set Y := windowY X ε with hYdef
+  let c : ℕ → ℂ := fun m =>
+    (∑ r ∈ m.divisors, b r) *
+      fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let S := squareWindow Y
+  let f : ℝ → ℝ := fun t =>
+    ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H), c m‖ ^ 2
+  have hfull : (∫ t in (Y / 4)..Y, f t) ≤ C * H ^ 2 / Real.log X ^ A :=
+    k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  have i1 : IntervalIntegrable f volume (Y / 4) (7 * Y / 16) :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (Y / 4) (7 * Y / 16)
+  have i2 : IntervalIntegrable f volume (7 * Y / 16) Y :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (7 * Y / 16) Y
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals i1 i2
+  have hrest : 0 ≤ ∫ t in (7 * Y / 16)..Y, f t := by
+    refine intervalIntegral.integral_nonneg i2 (fun t _ => ?_)
+    exact sq_nonneg _
+  rw [← hfull]
+  have hsum : (∫ t in (Y / 4)..(7 * Y / 16), f t) + (∫ t in (7 * Y / 16)..Y, f t)
+      = ∫ t in (Y / 4)..Y, f t := by rw [← hsplit]
+  linarith
 
 /-- LEAF: the second quarter [7Y / 16, 5Y / 8] of the window mean square estimate,
 with Y = windowY X ε. The integration range is restricted to this strictly
@@ -60,7 +89,44 @@ theorem leaf_lemma31_window_F2085_q2 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.type_one_case_window_F2085_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  set Y := windowY X ε with hYdef
+  let c : ℕ → ℂ := fun m =>
+    (∑ r ∈ m.divisors, b r) *
+      fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let S := squareWindow Y
+  let f : ℝ → ℝ := fun t =>
+    ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H), c m‖ ^ 2
+  have hfull : (∫ t in (Y / 4)..Y, f t) ≤ C * H ^ 2 / Real.log X ^ A :=
+    k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  have i1 : IntervalIntegrable f volume (Y / 4) (7 * Y / 16) :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (Y / 4) (7 * Y / 16)
+  have i2 : IntervalIntegrable f volume (7 * Y / 16) (5 * Y / 8) :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (7 * Y / 16) (5 * Y / 8)
+  have i3 : IntervalIntegrable f volume (5 * Y / 8) Y :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (5 * Y / 8) Y
+  have h12 := intervalIntegral.integral_add_adjacent_intervals i1 i2
+  have h123 := intervalIntegral.integral_add_adjacent_intervals (i1.trans i2) i3
+  have hn1 : 0 ≤ ∫ t in (Y / 4)..(7 * Y / 16), f t := by
+    refine intervalIntegral.integral_nonneg i1 (fun t _ => ?_)
+    exact sq_nonneg _
+  have hn3 : 0 ≤ ∫ t in (5 * Y / 8)..Y, f t := by
+    refine intervalIntegral.integral_nonneg i3 (fun t _ => ?_)
+    exact sq_nonneg _
+  have hsum : (∫ t in (Y / 4)..(7 * Y / 16), f t) +
+      (∫ t in (7 * Y / 16)..(5 * Y / 8), f t) +
+      (∫ t in (5 * Y / 8)..Y, f t) = ∫ t in (Y / 4)..Y, f t := by
+    rw [← h123, ← h12]
+  rw [← hfull, ← hsum] at hfull ⊢
+  linarith
 
 /-- LEAF: the third quarter [5Y / 8, 13Y / 16] of the window mean square estimate,
 with Y = windowY X ε. The integration range is restricted to this strictly
@@ -83,7 +149,44 @@ theorem leaf_lemma31_window_F2085_q3 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.type_one_case_window_F2085_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  set Y := windowY X ε with hYdef
+  let c : ℕ → ℂ := fun m =>
+    (∑ r ∈ m.divisors, b r) *
+      fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let S := squareWindow Y
+  let f : ℝ → ℝ := fun t =>
+    ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H), c m‖ ^ 2
+  have hfull : (∫ t in (Y / 4)..Y, f t) ≤ C * H ^ 2 / Real.log X ^ A :=
+    k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  have i1 : IntervalIntegrable f volume (Y / 4) (5 * Y / 8) :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (Y / 4) (5 * Y / 8)
+  have i2 : IntervalIntegrable f volume (5 * Y / 8) (13 * Y / 16) :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (5 * Y / 8) (13 * Y / 16)
+  have i3 : IntervalIntegrable f volume (13 * Y / 16) Y :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (13 * Y / 16) Y
+  have h12 := intervalIntegral.integral_add_adjacent_intervals i1 i2
+  have h123 := intervalIntegral.integral_add_adjacent_intervals (i1.trans i2) i3
+  have hn1 : 0 ≤ ∫ t in (Y / 4)..(5 * Y / 8), f t := by
+    refine intervalIntegral.integral_nonneg i1 (fun t _ => ?_)
+    exact sq_nonneg _
+  have hn3 : 0 ≤ ∫ t in (13 * Y / 16)..Y, f t := by
+    refine intervalIntegral.integral_nonneg i3 (fun t _ => ?_)
+    exact sq_nonneg _
+  have hsum : (∫ t in (Y / 4)..(5 * Y / 8), f t) +
+      (∫ t in (5 * Y / 8)..(13 * Y / 16), f t) +
+      (∫ t in (13 * Y / 16)..Y, f t) = ∫ t in (Y / 4)..Y, f t := by
+    rw [← h123, ← h12]
+  rw [← hfull, ← hsum] at hfull ⊢
+  linarith
 
 /-- LEAF: the fourth quarter [13Y / 16, Y] of the window mean square estimate,
 with Y = windowY X ε. The integration range is restricted to this strictly
@@ -106,7 +209,35 @@ theorem leaf_lemma31_window_F2085_q4 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.type_one_case_window_F2085_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  set Y := windowY X ε with hYdef
+  let c : ℕ → ℂ := fun m =>
+    (∑ r ∈ m.divisors, b r) *
+      fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let S := squareWindow Y
+  let f : ℝ → ℝ := fun t =>
+    ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H), c m‖ ^ 2
+  have hfull : (∫ t in (Y / 4)..Y, f t) ≤ C * H ^ 2 / Real.log X ^ A :=
+    k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj b hb hbsupp
+  have i1 : IntervalIntegrable f volume (Y / 4) (13 * Y / 16) :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (Y / 4) (13 * Y / 16)
+  have i2 : IntervalIntegrable f volume (13 * Y / 16) Y :=
+    LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable S c H
+      (13 * Y / 16) Y
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals i1 i2
+  have hrest : 0 ≤ ∫ t in (Y / 4)..(13 * Y / 16), f t := by
+    refine intervalIntegral.integral_nonneg i1 (fun t _ => ?_)
+    exact sq_nonneg _
+  rw [← hfull]
+  have hsum : (∫ t in (Y / 4)..(13 * Y / 16), f t) + (∫ t in (13 * Y / 16)..Y, f t)
+      = ∫ t in (Y / 4)..Y, f t := by rw [← hsplit]
+  linarith
 
 /-- Assembly of the full window mean square estimate from the four quarter
 leaves: the integral over [Y / 4, Y] is the sum of the integrals over the four
