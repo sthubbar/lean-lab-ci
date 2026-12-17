@@ -33,7 +33,93 @@ theorem zeta_contour_explicit1122 {x T : ℝ} (hx : 2 ≤ x) (hT : 2 ≤ T) (hTx
       ‖perronPsi x (1 + 1 / Real.log x) U -
         ((x : ℂ) - ∑ ρ ∈ hf.toFinset, (zetaMult ρ : ℂ) * (x : ℂ) ^ ρ / ρ)‖ ≤
         500 * (x * Real.log x ^ 2 / T + Real.log x) := by
-  sorry
+  classical
+  obtain ⟨U, hU, hgood⟩ := good_height hT
+  have hU0 : 0 < U := by linarith [hU.1]
+  have hlogU0 : 0 < Real.log U := Real.log_pos (by linarith [hU.1])
+  have hsep : ∀ ρ ∈ zetaZeros (U + 1),
+      1 / (100 * Real.log U) ≤ |ρ.im - U| := hgood
+  obtain ⟨C, hC, hcontour⟩ := contour_shift
+  refine ⟨U, hU, ?_⟩
+  intro hf
+  let Z : ℂ := ∑ ρ ∈ hf.toFinset, (zetaMult ρ : ℂ) * (x : ℂ) ^ ρ / ρ
+  have hcont : ‖perronPsi x (1 + 1 / Real.log x) U -
+      ((x : ℂ) - Z - Real.log (2 * Real.pi) -
+        (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ)))‖ ≤
+      C * (x * Real.log U ^ 2 / U) := by
+    simpa only [Z, zetaMult, mul_div_assoc] using
+      hcontour x U hx hU0 hsep hf
+  have hlogx0 : 0 < Real.log x := Real.log_pos (by linarith [hx])
+  have hlogxhalf : 1 / 2 ≤ Real.log x := by
+    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hx
+    linarith [Real.log_two_gt_d9]
+  have hw : 1 / 2 ≤ 1 - x ^ (-2 : ℤ) := by
+    have hs : 2 ≤ x ^ 2 := by nlinarith
+    have hi : (x ^ 2)⁻¹ ≤ (2 : ℝ)⁻¹ := by
+      simpa only [one_div] using
+        one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hs
+    simp only [zpow_neg, zpow_ofNat] at *
+    norm_num at hi
+    linarith
+  have hw1 : 1 - x ^ (-2 : ℤ) ≤ 1 := by
+    have : 0 ≤ x ^ (-2 : ℤ) := by positivity
+    linarith
+  have hcorr : |Real.log (1 - x ^ (-2 : ℤ))| ≤ 1 := by
+    have hlo := Real.one_sub_inv_le_log_of_pos (by linarith : 0 < 1 - x ^ (-2 : ℤ))
+    have hi : (1 - x ^ (-2 : ℤ))⁻¹ ≤ (1 / 2 : ℝ)⁻¹ := by
+      simpa only [one_div] using
+        one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 2) hw
+    have hhi := Real.log_nonpos (by linarith : 0 ≤ 1 - x ^ (-2 : ℤ)) hw1
+    rw [abs_of_nonpos hhi]
+    norm_num only [one_div, inv_inv] at hi
+    linarith
+  have htwoPi : |Real.log (2 * Real.pi)| ≤ 3 := by
+    rw [abs_of_nonneg (by positivity : 0 ≤ Real.log (2 * Real.pi))]
+    have hp : 2 * Real.pi ≤ 8 := by
+      have := Real.pi_lt_four
+      linarith
+    calc Real.log (2 * Real.pi) ≤ Real.log 8 := Real.log_le_log (by positivity) hp
+      _ = 3 * Real.log 2 := by rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+      _ ≤ 3 := by
+        have := Real.log_two_lt_d9
+        linarith
+  have hcorrection : ‖(Real.log (2 * Real.pi) : ℂ) +
+      (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))‖ ≤ 6 * Real.log x := by
+    calc
+      _ ≤ ‖(Real.log (2 * Real.pi) : ℂ)‖ +
+          ‖(1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))‖ := norm_add_le _ _
+      _ ≤ |Real.log (2 * Real.pi)| + (1 / 2 : ℝ) * |Real.log (1 - x ^ (-2 : ℤ))| := by
+        rw [norm_mul, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs]
+        norm_num
+      _ ≤ 3 + 1 / 2 := by gcongr
+      _ ≤ 6 * Real.log x := by linarith
+  have hratio : x * Real.log x ^ 2 / U ≤ x * Real.log x ^ 2 / T := by
+    exact div_le_div_of_nonneg_left (by positivity) (by linarith [hU.1]) hU.1
+  have hC500 : C ≤ 500 := by
+    sorry
+  change ‖perronPsi x (1 + 1 / Real.log x) U - ((x : ℂ) - Z)‖ ≤
+    500 * (x * Real.log x ^ 2 / T + Real.log x)
+  have heq : perronPsi x (1 + 1 / Real.log x) U - ((x : ℂ) - Z) =
+      (perronPsi x (1 + 1 / Real.log x) U -
+        ((x : ℂ) - Z - Real.log (2 * Real.pi) -
+          (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ)))) +
+        ((Real.log (2 * Real.pi) : ℂ) +
+          (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))) := by ring
+  rw [heq]
+  calc
+    _ ≤ ‖perronPsi x (1 + 1 / Real.log x) U -
+        ((x : ℂ) - Z - Real.log (2 * Real.pi) -
+          (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ)))‖ +
+        ‖(Real.log (2 * Real.pi) : ℂ) +
+          (1 / 2 : ℂ) * Real.log (1 - x ^ (-2 : ℤ))‖ := norm_add_le _ _
+    _ ≤ C * (x * Real.log U ^ 2 / U) + 6 * Real.log x :=
+      add_le_add hcont hcorrection
+    _ ≤ 500 * (x * Real.log x ^ 2 / T) + 6 * Real.log x := by
+      gcongr
+      exact mul_le_mul_of_nonneg_left hratio (mul_nonneg hC.le hC500.le)
+    _ ≤ 500 * (x * Real.log x ^ 2 / T + Real.log x) := by
+      have := mul_nonneg (by norm_num : (0 : ℝ) ≤ 500) (Real.log_nonneg hx0.le)
+      nlinarith
 
 /-- Low windows: for `2 ≤ T ≤ e` the zeros with `T < γ ≤ T + 1` carry multiplicity at most 5,
 in fact none. Derived from the existing `zetaZeros_eq_empty` of Decomp1529a, no zero below
