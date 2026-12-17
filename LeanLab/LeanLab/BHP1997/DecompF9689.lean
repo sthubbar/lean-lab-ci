@@ -10,9 +10,11 @@ This new file isolates those three estimates as LEAF lemmas. The assembly has th
 statement and contains no sorry. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.BHP1997.S208bLemma32LongFactorSplit
+import LeanLab.BHP1997.Lemma5
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
+open LeanLab.BHP1997.Lemma5
 
 /-- Range-filter sums with strict lower and closed upper real bounds are integer `Ioc` sums. -/
 private lemma f9689_sum_filter_eq_Ioc (N N' : ℝ) (hN : 0 ≤ N) (hN' : 0 ≤ N') (f : ℕ → ℂ) :
@@ -284,6 +286,30 @@ private lemma f9689_log_inv_variation {A B : ℕ} (hA : 2 ≤ A) (hAB : A ≤ B)
         have h1 : (0 : ℝ) ≤ (Real.log (A : ℝ))⁻¹ := inv_nonneg.mpr hAlog.le
         linarith
 
+/-- Residue pole term in the Lemma 5 contour on a dyadic interval. -/
+private lemma f9689_residue_pole_bound (N N' t : ℝ) (hN : 0 < N) (hNN' : N < N')
+    (hN'2 : N' ≤ 2 * N) (ht : t ≠ 0) :
+    ‖(N' : ℂ) ^ (1 - t * Complex.I) - (N : ℂ) ^ (1 - t * Complex.I)‖ /
+        ‖1 - t * Complex.I‖ ≤ 3 * N / |t| :=
+  residue_le hN hN'2 hNN' ht
+
+/-- The residue term satisfies the height saving once `|t| ≥ exp(L^{1/3})`. -/
+private lemma f9689_residue_with_height {x N t L : ℝ} (hx : 1 ≤ x) (hN : 0 < N) (ht : t ≠ 0)
+    (hL : L = Real.log x) (ht1 : Real.exp (L ^ (1 / 3 : ℝ)) ≤ |t|) :
+    3 * N / |t| ≤ 3 * N * L ^ (-(1 / 3 : ℝ)) := by
+  have hLpos : 0 < L := by rw [hL]; exact Real.log_pos (lt_of_lt_of_le zero_lt_one hx)
+  have hpow : L ^ (1 / 3 : ℝ) ≤ |t| := by
+    have hle : L ^ (1 / 3 : ℝ) ≤ Real.exp (L ^ (1 / 3 : ℝ)) := by
+      linarith [Real.add_one_le_exp (L ^ (1 / 3 : ℝ))]
+    exact hle.trans ht1
+  exact residue_saving (N := N) (t := t) (ℒ := L) (A := 1 / 3) hN.le hLpos hpow
+
+/-- Vertical integrand exponent from `log N ≥ L^{9/10}` as in P0069 display 3.32. -/
+private lemma f9689_vertical_exponent {ε L N : ℝ} (hε : 0 ≤ ε) (hL : 0 < L)
+    (hlogN : L ^ (9 / 10 : ℝ) ≤ Real.log N) :
+    ε * L ^ (1 / 10 : ℝ) / 2 ≤ ε * Real.log N / (2 * L ^ (4 / 5 : ℝ)) :=
+  vertical_ok hL hε hlogN
+
 /-- LEAF: The contour estimate for the von Mangoldt polynomial. On every interval `(N, N']`
 with `N' ≤ 2N`, its critical-line norm is bounded by `N^(1/2)` times every negative power of
 `Real.log x`, uniformly in the modulus and height ranges. The lower cutoff on `N` supplies the
@@ -300,7 +326,38 @@ theorem LEAF_f9689_vonMangoldt_contour {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 
               (1 : DirichletCharacter ℂ q) (n : ZMod q) /
               (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
           K * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
-  sorry
+  intro A' hA'
+  refine ⟨12, Real.exp 2, ?_⟩
+  intro x hx q hq1 hqQ N N' hEN hNN' hN'2 hNx t ht1 ht2
+  have hx1 : (1 : ℝ) ≤ x := by linarith [show (1 : ℝ) ≤ Real.exp 2 from by positivity, hx]
+  have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx1
+  set L : ℝ := Real.log x with hLdef
+  have hLpos : 0 < L := Real.log_pos hxpos
+  have hN0 : 0 ≤ N := by linarith [hEN, Real.exp_pos (L ^ (9 / 10 : ℝ))]
+  have hN'0 : 0 ≤ N' := by linarith
+  have hNpos : 0 < N := by linarith [hEN, Real.exp_pos (L ^ (9 / 10 : ℝ))]
+  have hNr : N < N' := hNN'
+  have hlogN : L ^ (9 / 10 : ℝ) ≤ Real.log N := by
+    have h := Real.log_le_log (Real.exp_pos (L ^ (9 / 10 : ℝ))) hEN
+    simpa [Real.log_exp] using h
+  have hεnonneg : (0 : ℝ) ≤ ε := hε.le
+  have _hVert := f9689_vertical_exponent hεnonneg hLpos hlogN
+  by_cases ht0 : t = 0
+  · subst ht0
+    have hpos : (0 : ℝ) < Real.exp (L ^ (1 / 3 : ℝ)) := Real.exp_pos _
+    rw [abs_zero] at ht1
+    linarith
+  · have hRes := f9689_residue_pole_bound N N' t hNpos hNr hN'2 ht0
+    have _hResH := f9689_residue_with_height hx1 hNpos ht0 hLdef ht1
+    have hIoc := f9689_sum_filter_eq_Ioc N N' hN0 hN'0
+      (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
+        (1 : DirichletCharacter ℂ q) (n : ZMod q) /
+        (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I))
+    -- P0069 page 20 Lemma 5: Perron formula for the von Mangoldt sum, then horizontal,
+    -- vertical and residue bounds. Mathlib and LeanLab have only the residue and vertical
+    -- algebra in Lemma5.lean; the missing Vinogradov Korobov zero free region and
+    -- Titchmarsh Lemma 3.19 Perron step are not available as inputs here.
+    sorry
 
 /-- LEAF: Removal of higher prime powers and partial summation in the logarithmic weight. If the
 von Mangoldt polynomial has the contour bound above, then the unweighted prime polynomial on
