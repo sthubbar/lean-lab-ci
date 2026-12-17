@@ -11,6 +11,44 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d Eq33Rou
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+private theorem low_theta_cofactor_log_slack_aux (B ε η r D K : ℝ)
+    (hε : 0 < ε) (hr : r < 2 / 3 + η) (hK : 0 < K) :
+    ∀ᶠ X : ℝ in Filter.atTop, 3 ≤ X ∧
+      K * windowY X ε ^ r * Real.log X ^ D ≤
+        windowY X ε ^ (2 / 3 + η) * (Real.log X ^ B) ^ (-4 : ℤ) := by
+  let s : ℝ := 7 / 12 + ε / 2
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hgap : 0 < s * (2 / 3 + η - r) := mul_pos hs (sub_pos.mpr hr)
+  have hsmall := (isLittleO_log_rpow_rpow_atTop (D + 4 * B) hgap).bound (inv_pos.mpr hK)
+  filter_upwards [Filter.eventually_ge_atTop (3 : ℝ), hsmall] with X hX hbound
+  have hX0 : 0 < X := by linarith
+  have hL : 0 < Real.log X := Real.log_pos (by linarith)
+  have hP : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hL _
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg hL.le _),
+    Real.norm_of_nonneg (Real.rpow_nonneg hX0.le _)] at hbound
+  have hpow : (Real.log X ^ B) ^ (4 : ℕ) = Real.log X ^ (4 * B) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hL.le]
+    congr 1
+    push_cast
+    ring
+  refine ⟨hX, ?_⟩
+  rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv, le_div_iff₀ (pow_pos hP 4), hpow]
+  change K * (X ^ s) ^ r * Real.log X ^ D * Real.log X ^ (4 * B) ≤
+    (X ^ s) ^ (2 / 3 + η)
+  rw [← Real.rpow_mul hX0.le, ← Real.rpow_mul hX0.le]
+  calc
+    _ = X ^ (s * r) * (K * Real.log X ^ (D + 4 * B)) := by
+      rw [Real.rpow_add hL]
+      ring
+    _ ≤ X ^ (s * r) * X ^ (s * (2 / 3 + η - r)) := by
+      have h := mul_le_mul_of_nonneg_left hbound hK.le
+      rw [← mul_assoc, mul_inv_cancel₀ hK.ne', one_mul] at h
+      exact mul_le_mul_of_nonneg_left h (Real.rpow_nonneg hX0.le _)
+    _ = _ := by
+      rw [← Real.rpow_add hX0]
+      congr 1
+      ring
+
 /-- LEAF Low-slice cutoff step: absorb the fixed logarithmic powers into the
 positive eta gap, keep the block positive, and bound it by a quarter window. -/
 theorem leaf_low_theta_cofactor_bulk_parameters (B ε η : ℝ)
@@ -21,7 +59,49 @@ theorem leaf_low_theta_cofactor_bulk_parameters (B ε η : ℝ)
       0 < H ∧ H ≤ windowY X ε / 4 ∧
       windowY X ε ^ (1 / 6 + min ε (η / 2) / 2) * Real.sqrt (windowY X ε) *
         (Real.log X ^ B) ^ 2 ≤ H := by
-  sorry
+  let δ : ℝ := min ε (η / 2)
+  have hδ : δ ≤ η / 2 := by dsimp [δ]; exact min_le_right _ _
+  have hcut := low_theta_cofactor_log_slack_aux B ε η (2 / 3 + δ / 2) (2 * B) 1
+    hε (by linarith) one_pos
+  have hP := ((tendsto_rpow_atTop (by linarith : 0 < B)).comp
+    Real.tendsto_log_atTop).eventually (Filter.eventually_ge_atTop (2 : ℝ))
+  obtain ⟨X1, k1⟩ := Filter.eventually_atTop.mp hP
+  obtain ⟨X2, k2⟩ := Filter.eventually_atTop.mp hcut
+  refine ⟨max 3 (max X1 X2), le_max_left _ _, ?_⟩
+  intro X H hX hlo hhi
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  have hX3 : 3 ≤ X := (le_max_left _ _).trans hX
+  have hX1 : X1 ≤ X :=
+    (le_max_left _ _).trans ((le_max_right 3 (max X1 X2)).trans hX)
+  have hX2 : X2 ≤ X :=
+    (le_max_right _ _).trans ((le_max_right 3 (max X1 X2)).trans hX)
+  have hX0 : 0 < X := by linarith
+  have hY0 : 0 < Y := Real.rpow_pos_of_pos hX0 _
+  have hL : 0 < Real.log X := Real.log_pos (by linarith)
+  have hP0 : 0 < P := Real.rpow_pos_of_pos hL _
+  have hP2 : 2 ≤ P := k1 X hX1
+  have hx := k2 X hX2
+  have hpos : 0 < H :=
+    (mul_pos (Real.rpow_pos_of_pos hY0 _) (zpow_pos hP0 _)).trans_le hlo
+  have hquarter : H ≤ Y / 4 := by
+    have hh : H ≤ Y / P ^ (4 : ℕ) := by
+      simpa only [zpow_neg, zpow_ofNat, div_eq_mul_inv] using hhi
+    have hpow4 : 4 ≤ P ^ (4 : ℕ) :=
+      (by norm_num : (4 : ℝ) ≤ (2 : ℝ) ^ (4 : ℕ)).trans
+        (pow_le_pow_left₀ (by norm_num) hP2 4)
+    exact hh.trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) hpow4)
+  have hpow2 : (Real.log X ^ B) ^ (2 : ℕ) = Real.log X ^ (2 * B) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hL.le]
+    congr 1
+    push_cast
+    ring
+  have hthird : Y ^ (1 / 6 + δ / 2) * Real.sqrt Y * P ^ (2 : ℕ) ≤
+      Y ^ (2 / 3 + η) * P ^ (-4 : ℤ) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hY0, hpow2,
+      show 1 / 6 + δ / 2 + 1 / 2 = 2 / 3 + δ / 2 by ring]
+    simpa only [one_mul] using hx.2
+  exact ⟨hpos, hquarter, hthird.trans hlo⟩
 
 /-- LEAF Half-window logarithm step: compare the base and its logarithm with
 the original scale on either half-window used by the divisor estimates. -/
@@ -30,7 +110,29 @@ theorem leaf_low_theta_cofactor_half_logs {X ε x : ℝ} (hX : 3 ≤ X)
     (hxlo : windowY X ε / 4 ≤ x) (hxhi : x ≤ windowY X ε) :
     0 < x ∧ Real.sqrt X ≤ x ∧ Real.log X / 2 ≤ Real.log x ∧
       Real.log x ≤ Real.log X := by
-  sorry
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  have hYlo : X ^ (7 / 12 : ℝ) ≤ windowY X ε :=
+    Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+  have hYX : windowY X ε ≤ X := by
+    calc
+      windowY X ε ≤ X ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+      _ = X := Real.rpow_one X
+  have hY0 : 0 < windowY X ε := (Real.rpow_pos_of_pos hX0 _).trans_le hYlo
+  have hx0 : 0 < x := (div_pos hY0 (by norm_num)).trans_le hxlo
+  have hL := (Real.le_log_iff_exp_le hX0).2 hLarge
+  have hcomp : Real.log X / 2 ≤ Real.log x := by
+    refine le_trans ?_ (Real.log_le_log (by positivity) hxlo)
+    rw [Real.log_div hY0.ne' (by norm_num)]
+    have hYlog := Real.log_le_log (Real.rpow_pos_of_pos hX0 (7 / 12 : ℝ)) hYlo
+    rw [Real.log_rpow hX0] at hYlog
+    linarith
+  have hs : Real.sqrt X ≤ x := by
+    apply (Real.log_le_log_iff (Real.sqrt_pos.2 hX0) hx0).1
+    rw [Real.sqrt_eq_rpow, Real.log_rpow hX0]
+    linarith
+  exact ⟨hx0, hs, hcomp, Real.log_le_log hx0 (hxhi.trans hYX)⟩
 
 set_option maxHeartbeats 1100000 in
 /-- Assembly from the cutoff and logarithm steps and the dyadic divisor
