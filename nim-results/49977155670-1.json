@@ -1,0 +1,191 @@
+{
+ "run_id": "49977155670",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "80598d7c79aac469da86fc1d40dfed9a206d318d",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF736.lean",
+   "declaration": "LEAF_block_one_sub_four",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 67,
+   "old": "  sorry",
+   "new": "  have hno : \u2200 (B lo : \u2115) (qs : List \u2115), qs.length \u2264 4 \u2192\n      \u2203 j : \u2115, lo \u2264 j \u2227 j < lo + 1334025 \u2227\n        qs.any (fun q => decide (q \u2264 B + 2 * j \u2227 (B + 2 * j - q).Prime)) = false := by\n    intro B lo qs hlen\n    have hpad : \u2203 a b c d : \u2115, \u2200 q \u2208 qs, q = a \u2228 q = b \u2228 q = c \u2228 q = d := by\n      rcases qs with _ | \u27e8a, _ | \u27e8b, _ | \u27e8c, _ | \u27e8d, tail\u27e9\u27e9\u27e9\u27e9\n      \u00b7 exact \u27e80, 0, 0, 0, by simp\u27e9\n      \u00b7 exact \u27e8a, 0, 0, 0, by simp\u27e9\n      \u00b7 exact \u27e8a, b, 0, 0, by simp\u27e9\n      \u00b7 exact \u27e8a, b, c, 0, by simp\u27e9\n      \u00b7 have htail : tail = [] := by\n          apply List.length_eq_zero_iff.mp\n          simp only [List.length_cons] at hlen\n          omega\n        subst tail\n        exact \u27e8a, b, c, d, by simp\u27e9\n    obtain \u27e8a, b, c, d, hpad\u27e9 := hpad\n    let N := B + 2 * lo\n    have hres : \u2203 r : \u2115, r < 1334025 \u2227 r % 9 = (5 * (a + 9 - N % 9)) % 9 \u2227\n        r % 25 = (13 * (b + 25 - N % 25)) % 25 \u2227\n        r % 49 = (25 * (c + 49 - N % 49)) % 49 \u2227\n        r % 121 = (61 * (d + 121 - N % 121)) % 121 := by\n      refine \u27e8(1037575 * (5 * (a + 9 - N % 9)) + 853776 * (13 * (b + 25 - N % 25)) +\n        490050 * (25 * (c + 49 - N % 49)) + 286650 * (61 * (d + 121 - N % 121))) % 1334025,\n        Nat.mod_lt _ (by decide), ?_, ?_, ?_, ?_\u27e9 <;> omega\n    obtain \u27e8r, hr, h9, h25, h49, h121\u27e9 := hres\n    have ha : (B + 2 * (lo + r)) % 9 = a % 9 := by\n      dsimp [N] at h9\n      clear * - h9\n      omega\n    have hb : (B + 2 * (lo + r)) % 25 = b % 25 := by\n      dsimp [N] at h25\n      clear * - h25\n      omega\n    have hc : (B + 2 * (lo + r)) % 49 = c % 49 := by\n      dsimp [N] at h49\n      clear * - h49\n      omega\n    have hd : (B + 2 * (lo + r)) % 121 = d % 121 := by\n      dsimp [N] at h121\n      clear * - h121\n      omega\n    have kill (m n q : \u2115) (hm : \u00ac m.Prime) (hm1 : m \u2260 1)\n        (hmod : n % m = q % m) : \u00ac (q \u2264 n \u2227 (n - q).Prime) := by\n      rintro \u27e8hle, hp\u27e9\n      have hsub : (n - q) % m = 0 := by\n        have hs := Nat.ModEq.sub_right hle (Nat.le_refl q) hmod\n        simpa [Nat.ModEq] using hs\n      rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hsub) with h1 | heq\n      \u00b7 exact hm1 h1\n      \u00b7 exact hm (heq.symm \u25b8 hp)\n    refine \u27e8lo + r, by omega, by omega, List.any_eq_false.mpr ?_\u27e9\n    intro q hq htrue\n    have hp : q \u2264 B + 2 * (lo + r) \u2227 (B + 2 * (lo + r) - q).Prime :=\n      of_decide_eq_true htrue\n    rcases hpad q hq with rfl | rfl | rfl | rfl\n    \u00b7 exact kill 9 _ _ (by decide) (by decide) ha hp\n    \u00b7 exact kill 25 _ _ (by decide) (by decide) hb hp\n    \u00b7 exact kill 49 _ _ (by decide) (by decide) hc hp\n    \u00b7 exact kill 121 _ _ (by decide) (by decide) hd hp\n  exfalso\n  obtain \u27e8qs, hlen, _hpr, hcov\u27e9 := LEAF_block_one_sub_one\n  obtain \u27e8j, hjlo, hjhi, hfalse\u27e9 := hno (10 ^ 270) 250000001 qs hlen\n  have htrue := hcov j hjlo (by omega)\n  rw [hfalse] at htrue\n  contradiction",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/Lemma3MV617Split.lean",
+   "declaration": "mv_617_tilde_integral",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 186,
+   "old": "  sorry",
+   "new": "  intro a ha\n  obtain \u27e8C, hC, h\u27e9 := Lemma3MVSplit.mv_617_tilde a ha\n  refine \u27e8C, hC, fun \u03b8 h\u03b8 h\u03b81 => ?_\u27e9\n  obtain \u27e8P\u2080, hP\u27e9 := h \u03b8 h\u03b8 h\u03b81\n  refine \u27e8P\u2080, fun X hX hPX r hr1 hr hrP hsel hNZ \u03c7 \u03b2 hprim hsq hne h\u03b21 h\u03b22 hL m hm hmX hev => ?_\u27e9\n  have hI := mv_Itilde_eval \u03b2 (X ^ \u03b8) X (Real.rpow_nonneg hX.le \u03b8) m hm hmX\n  have key := hP X hX hPX r hr1 hr hrP hsel hNZ \u03c7 \u03b2 hprim hsq hne h\u03b21 h\u03b22 hL m hm hmX hev\n  rw [hI, Complex.ofReal_re]\n  exact key",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/PublishedInputs232.lean",
+   "result": "0 sites closed",
+   "seconds": 1898
+  },
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/SPLIT_akeno_thm1_2.lean",
+   "result": "0 sites closed",
+   "seconds": 188
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Decomp337b.lean",
+   "result": "0 sites closed",
+   "seconds": 1252
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF736.lean",
+   "result": "1 sites closed",
+   "seconds": 498
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/Prep1122KLGallagherCut.lean",
+   "result": "0 sites closed",
+   "seconds": 842
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF6233.lean",
+   "result": "0 sites closed",
+   "seconds": 304
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_major_arc_count_power.lean",
+   "result": "0 sites closed",
+   "seconds": 319
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p2_S133_hj0.lean",
+   "result": "SKIP imports failed: info: LeanLab/LanguascoPerelli1996/BadPrimes422.lean:130:0: 'LeanLab.LanguascoPerelli1996.BadPrimes422.stopped_character_error' depends on axioms: [propext, info: LeanLab/LanguascoPerelli1996/Primitive422.lean:93:0: 'LeanLab.LanguascoPerelli1996.Primitive422.primitive_sum_error' depends on axioms: ["
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/Lemma3MV617Split.lean",
+   "result": "1 sites closed",
+   "seconds": 98
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270c.lean",
+   "result": "0 sites closed",
+   "seconds": 231
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 1,
+  "http_other": 7,
+  "empty": 1,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 5806
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 39918
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
