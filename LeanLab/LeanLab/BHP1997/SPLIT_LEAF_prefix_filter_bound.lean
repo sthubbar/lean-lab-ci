@@ -26,7 +26,18 @@ theorem LEAF_prefix_filter_short
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ ≤
           ‖∑ m ∈ rightInterval ε x, ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ := by
-  sorry
+  intro x q hq hqx χ hχ t ht
+  have hempty : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro m hmem hle
+    rw [rightInterval, Finset.mem_Ioc] at hmem
+    have hfloor : ((⌊x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) + 1 ≤ (m : ℝ) := by
+      exact_mod_cast hmem.1
+    have hgap := Nat.lt_floor_add_one (x ^ (11 / 20 + ε))
+    have hmY : x ^ (11 / 20 + ε) < (m : ℝ) := by linarith
+    exact absurd hle (not_le.mpr (lt_of_le_of_lt ht hmY))
+  rw [hempty, Finset.sum_empty, norm_zero]
+  exact norm_nonneg _
 
 /-- LEAF: the long-prefix case: when `2 * x^(11/20+ε) ≤ t`, every element of `rightInterval ε x` is at most `2 * x^(11/20+ε) ≤ t`, so the filter keeps the whole interval and the two sums are equal, hence their norms are equal. -/
 theorem LEAF_prefix_filter_full
@@ -43,7 +54,21 @@ theorem LEAF_prefix_filter_full
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ ≤
           ‖∑ m ∈ rightInterval ε x, ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ := by
-  sorry
+  intro x q hq hqx χ hχ t ht
+  have hfilter : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) =
+      rightInterval ε x := by
+    apply Finset.filter_true_of_mem
+    intro m hm
+    rw [rightInterval, Finset.mem_Ioc] at hm
+    by_cases hnonneg : 0 ≤ 2 * x ^ (11 / 20 + ε)
+    · have hmcast : (m : ℝ) ≤ (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) := by
+        exact_mod_cast hm.2
+      exact hmcast.trans ((Nat.floor_le hnonneg).trans ht)
+    · have hfloor : ⌊2 * x ^ (11 / 20 + ε)⌋₊ = 0 :=
+        Nat.floor_of_nonpos (le_of_not_ge hnonneg)
+      rw [hfloor] at hm
+      omega
+  rw [hfilter]
 
 /-- LEAF: the lower-middle prefix case: when `x^(11/20+ε) ≤ t ≤ 3/2 * x^(11/20+ε)`, the filtered prefix of the right interval has norm at most the norm of the full sum over the right interval. -/
 theorem LEAF_prefix_filter_mid_lower

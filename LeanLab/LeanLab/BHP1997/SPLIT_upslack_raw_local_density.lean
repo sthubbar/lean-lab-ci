@@ -1106,6 +1106,161 @@ theorem upslack_rough_c4_density {ω : ℝ → ℝ}
             (5 + 2 * C₁ * (20 / 11 : ℝ) ^ A)) 1 * Y * Real.log x ^ (-A) := by ring
 
 
+/-! ### The inner level of the deleted part
+
+The deleted part of `k_m` is a sum over the three page 53 primes `p1 > p2 > p3` in the window
+`[Y^c1, Y^c4)` of the sifted count of the cofactor `n4 = m / (p1 p2 p3)` at the level `p3`. The
+two lemmas below discharge that inner count: display 5.17 at the level `p3`, uniformly in `p3`,
+with every log power saved, for a cofactor range up to `Y`. What remains of the leaf is the outer
+sum over the three primes, which the library does not have.
+
+Goldbach is open. AI wrote the Lean code. -/
+
+/-- Every fixed power of `log Y` is eventually below any positive power of `Y`. -/
+private theorem upslack_log_pow_le_rpow {c A : ℝ} (hc : 0 < c) (hA : 0 < A) :
+    ∃ X : ℝ, 1 ≤ X ∧ ∀ Y : ℝ, X ≤ Y → Real.log Y ^ A ≤ Y ^ c := by
+  set δ : ℝ := c / (4 * A) with hδdef
+  have hδpos : 0 < δ := by rw [hδdef]; positivity
+  have hδA : δ * A = c / 4 := by rw [hδdef]; field_simp
+  refine ⟨max 1 ((1 / δ) ^ (4 * A / c)), le_max_left _ _, fun Y hY => ?_⟩
+  have hY1 : (1 : ℝ) ≤ Y := le_trans (le_max_left _ _) hY
+  have hY0 : 0 < Y := lt_of_lt_of_le zero_lt_one hY1
+  have hlog0 : 0 ≤ Real.log Y := Real.log_nonneg hY1
+  have hlog := Real.log_le_rpow_div hY0.le hδpos
+  have hstep1 : Real.log Y ^ A ≤ (Y ^ δ / δ) ^ A := Real.rpow_le_rpow hlog0 hlog hA.le
+  have hstep2 : (Y ^ δ / δ) ^ A = Y ^ (c / 4) / δ ^ A := by
+    rw [Real.div_rpow (Real.rpow_nonneg hY0.le δ) hδpos.le, ← Real.rpow_mul hY0.le, hδA]
+  have hYbig : (1 / δ) ^ (4 * A / c) ≤ Y := le_trans (le_max_right _ _) hY
+  have hpow : (1 / δ) ^ A ≤ Y ^ (c / 4) := by
+    have hexp : (4 * A / c) * (c / 4) = A := by field_simp
+    calc (1 / δ) ^ A = ((1 / δ) ^ (4 * A / c)) ^ (c / 4) := by
+          rw [← Real.rpow_mul (by positivity), hexp]
+      _ ≤ Y ^ (c / 4) := Real.rpow_le_rpow (by positivity) hYbig (by positivity)
+  have hdelta : (1 : ℝ) / δ ^ A = (1 / δ) ^ A := by
+    rw [one_div, one_div, Real.inv_rpow hδpos.le]
+  have hfinal : Y ^ (c / 4) / δ ^ A ≤ Y ^ c := by
+    have hre : Y ^ (c / 4) / δ ^ A = Y ^ (c / 4) * (1 / δ ^ A) := by ring
+    rw [hre, hdelta]
+    calc Y ^ (c / 4) * (1 / δ) ^ A ≤ Y ^ (c / 4) * Y ^ (c / 4) :=
+          mul_le_mul_of_nonneg_left hpow (Real.rpow_nonneg hY0.le _)
+      _ = Y ^ (c / 4 + c / 4) := (Real.rpow_add hY0 _ _).symm
+      _ = Y ^ (c / 2) := by ring_nf
+      _ ≤ Y ^ c := Real.rpow_le_rpow_of_exponent_le hY1 (by linarith)
+  calc Real.log Y ^ A ≤ (Y ^ δ / δ) ^ A := hstep1
+    _ = Y ^ (c / 4) / δ ^ A := hstep2
+    _ ≤ Y ^ c := hfinal
+
+/-- Page 53, display 5.17 at the level of the third prime: for a level `Z ≥ Y^c1` and a cofactor
+range up to `Y`, the sifted count of `n4` at the level `Z` equals the Buchstab density sum with
+every log power saved, uniformly in the level and in the upper end of the range. The lab's
+real-valued indicator `upperRough` and the integer-valued `roughIndicator` differ only on the
+multiples of the level, which cost `b / Z`. -/
+private theorem upslack_inner_rough_count {ω : ℝ → ℝ}
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε A : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (hA : 0 < A) :
+    ∃ C : ℝ, 0 < C ∧ ∀ Y : ℝ, C ≤ Y → ∀ Z : ℕ, Y ^ upperC1 ε ≤ (Z : ℝ) →
+      ∀ b : ℕ, (b : ℝ) ≤ Y →
+        |∑ n ∈ Finset.Ioc 1 b,
+            (upperRough n (Z : ℝ) -
+              ω (Real.log (n : ℝ) / Real.log (Z : ℝ)) / Real.log (Z : ℝ))| ≤
+          C * (b : ℝ) * Real.log Y ^ (-A) := by
+  have hp := upper_grid_parameters hε.le hε8
+  have hc1pos : (0 : ℝ) < upperC1 ε := by
+    have h := hp.1
+    simp only [upperC1] at h ⊢
+    linarith
+  obtain ⟨C₀, hC₀pos, hC₀⟩ := LowerShortC165.rough_interval_density ω hω hz hc1pos A hA
+  obtain ⟨Xl, -, hXl⟩ := upslack_log_pow_le_rpow hc1pos hA
+  refine ⟨max (max C₀ Xl) 2 + 1, by positivity, fun Y hY Z hZ b hb => ?_⟩
+  have hY' : max (max C₀ Xl) 2 ≤ Y := by linarith
+  have hY2 : (2 : ℝ) ≤ Y := le_trans (le_max_right (max C₀ Xl) 2) hY'
+  have hY1 : (1 : ℝ) < Y := by linarith
+  have hY0 : 0 < Y := by linarith
+  have hYC₀ : C₀ ≤ Y := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hY'
+  have hYXl : Xl ≤ Y := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hY'
+  have hc1le1 : upperC1 ε ≤ 1 := by
+    have h := hp.1
+    simp only [upperC1] at h ⊢
+    linarith
+  have hYc1 : (1 : ℝ) ≤ Y ^ upperC1 ε := Real.one_le_rpow hY1.le hc1pos.le
+  have hZ1 : 1 ≤ Z := by
+    have h2 : (1 : ℝ) ≤ (Z : ℝ) := le_trans hYc1 hZ
+    exact_mod_cast h2
+  have hZpos : (0 : ℝ) < (Z : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hZ1)
+  have hZY : Y ^ upperC1 ε ≤ (Z : ℝ) := hZ
+  have hlogY0 : 0 < Real.log Y := Real.log_pos hY1
+  have hlogpowpos : (0 : ℝ) < Real.log Y ^ A := Real.rpow_pos_of_pos hlogY0 A
+  have hlogpowZ : Real.log Y ^ A ≤ (Z : ℝ) := le_trans (hXl Y hYXl) hZY
+  -- the strip at the level `Z`
+  have hstrip := hC₀ Y hYC₀ Z hZY 1 b le_rfl hb
+  -- the indicator correction is carried by the multiples of `Z`
+  have hupper : ∀ n ∈ Finset.Ioc 1 b, upperRough n (Z : ℝ) ≤ Task308.roughIndicator n Z := by
+    intro n hn
+    have hn1 : 1 ≤ n := (Finset.mem_Ioc.mp hn).1.le
+    exact upperRough_le_roughIndicator hn1 le_rfl
+  have hcorr : ∀ n ∈ Finset.Ioc 1 b,
+      Task308.roughIndicator n Z - upperRough n (Z : ℝ) ≤ if Z ∣ n then (1 : ℝ) else 0 := by
+    intro n _
+    refine roughIndicator_sub_upperRough_le ?_
+    push_cast
+    linarith
+  have hsplit : ∑ n ∈ Finset.Ioc 1 b,
+        (upperRough n (Z : ℝ) -
+          ω (Real.log (n : ℝ) / Real.log (Z : ℝ)) / Real.log (Z : ℝ)) =
+      (∑ n ∈ Finset.Ioc 1 b, (upperRough n (Z : ℝ) - Task308.roughIndicator n Z)) +
+        (∑ n ∈ Finset.Ioc 1 b,
+          (Task308.roughIndicator n Z -
+            ω (Real.log (n : ℝ) / Real.log (Z : ℝ)) / Real.log (Z : ℝ))) := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun n _ => by ring)
+  have hcount : ∑ n ∈ Finset.Ioc 1 b, (Task308.roughIndicator n Z - upperRough n (Z : ℝ))
+      ≤ (b : ℝ) / (Z : ℝ) := by
+    have h5 : ∑ n ∈ Finset.Ioc 1 b, (Task308.roughIndicator n Z - upperRough n (Z : ℝ))
+        ≤ ∑ n ∈ Finset.Ioc 1 b, (if Z ∣ n then (1 : ℝ) else 0) := Finset.sum_le_sum hcorr
+    have h6 : ∑ n ∈ Finset.Ioc 1 b, (if Z ∣ n then (1 : ℝ) else 0)
+        = (((Finset.Ioc 1 b).filter (fun n => Z ∣ n)).card : ℝ) := by
+      rw [← Finset.sum_filter]
+      simp
+    have h7 : ((((Finset.Ioc 1 b).filter (fun n => Z ∣ n)).card : ℕ) : ℝ) ≤ (b : ℝ) / (Z : ℝ) := by
+      have hcard := upslack_multiples_le 1 b Z (by omega)
+      calc ((((Finset.Ioc 1 b).filter (fun n => Z ∣ n)).card : ℕ) : ℝ)
+          ≤ ((b / Z : ℕ) : ℝ) := by exact_mod_cast hcard
+        _ ≤ (b : ℝ) / (Z : ℝ) := Nat.cast_div_le
+    rw [h6] at h5
+    exact h5.trans h7
+  have hfirst : |∑ n ∈ Finset.Ioc 1 b, (upperRough n (Z : ℝ) - Task308.roughIndicator n Z)|
+      ≤ (b : ℝ) / (Z : ℝ) := by
+    have h0 : (0 : ℝ) ≤ ∑ n ∈ Finset.Ioc 1 b,
+        (Task308.roughIndicator n Z - upperRough n (Z : ℝ)) :=
+      Finset.sum_nonneg fun n hn => by linarith [hupper n hn]
+    have hneg : ∑ n ∈ Finset.Ioc 1 b, (upperRough n (Z : ℝ) - Task308.roughIndicator n Z)
+        = -∑ n ∈ Finset.Ioc 1 b, (Task308.roughIndicator n Z - upperRough n (Z : ℝ)) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun n _ => by ring)
+    rw [hneg, abs_neg, abs_of_nonneg h0]
+    exact hcount
+  have hdiv : (b : ℝ) / (Z : ℝ) ≤ (b : ℝ) * Real.log Y ^ (-A) := by
+    have h := div_le_div_of_nonneg_left (Nat.cast_nonneg b) hlogpowpos hlogpowZ
+    calc (b : ℝ) / (Z : ℝ) ≤ (b : ℝ) / (Real.log Y ^ A) := h
+      _ = (b : ℝ) * Real.log Y ^ (-A) := by
+          rw [Real.rpow_neg hlogY0.le]; ring
+  rw [hsplit]
+  calc |(∑ n ∈ Finset.Ioc 1 b, (upperRough n (Z : ℝ) - Task308.roughIndicator n Z)) +
+        (∑ n ∈ Finset.Ioc 1 b,
+          (Task308.roughIndicator n Z -
+            ω (Real.log (n : ℝ) / Real.log (Z : ℝ)) / Real.log (Z : ℝ)))|
+      ≤ (b : ℝ) / (Z : ℝ) + C₀ * (b : ℝ) * Real.log Y ^ (-A) := le_trans (abs_add_le _ _)
+        (add_le_add hfirst hstrip)
+    _ ≤ (max (max C₀ Xl) 2 + 1) * (b : ℝ) * Real.log Y ^ (-A) := by
+        have hC : C₀ ≤ max (max C₀ Xl) 2 := le_trans (le_max_left _ _) (le_max_left _ _)
+        have hb1 : C₀ * (b : ℝ) ≤ max (max C₀ Xl) 2 * (b : ℝ) :=
+          mul_le_mul_of_nonneg_right hC (Nat.cast_nonneg b)
+        have h1 : C₀ * (b : ℝ) * Real.log Y ^ (-A)
+            ≤ max (max C₀ Xl) 2 * (b : ℝ) * Real.log Y ^ (-A) :=
+          mul_le_mul_of_nonneg_right hb1 (Real.rpow_nonneg hlogY0.le (-A))
+        linarith [hdiv, h1]
+
 /-- LEAF: P0069 page 53, the display for v1 "from the prime number theorem", its second summand,
 the integral over the deleted set E, with 5.17 on page 51: the deleted part k_m minus the kept
 part of k_m, the terms p1 p2 p3 n4 = m with psi(n4, p3) whose exponents fail the Lemma 33 test,

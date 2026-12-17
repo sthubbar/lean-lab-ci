@@ -29,7 +29,27 @@ theorem leaf_upper_quarter_prime_part_first (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters.leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := intervalIntegral.integral_mono_interval
+    (c := 3 * windowY X ε / 8) (d := windowY X ε / 2)
+    (a := (3 * windowY X ε / 8)) (b := (13 * windowY X ε / 32))
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (Filter.Eventually.of_forall (fun t => by positivity)) hint
+  exact hsub.trans hb
 
 /-- LEAF: the prime part estimate on the second subinterval
 [13Y / 32, 7Y / 16] of the upper quarter, obtained from the full quarter estimate by
@@ -49,7 +69,27 @@ theorem leaf_upper_quarter_prime_part_second (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters.leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := intervalIntegral.integral_mono_interval
+    (c := 3 * windowY X ε / 8) (d := windowY X ε / 2)
+    (a := (13 * windowY X ε / 32)) (b := (7 * windowY X ε / 16))
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (Filter.Eventually.of_forall (fun t => by positivity)) hint
+  exact hsub.trans hb
 
 /-- LEAF: the prime part estimate on the third subinterval
 [7Y / 16, 15Y / 32] of the upper quarter, obtained from the full quarter estimate by
@@ -69,7 +109,27 @@ theorem leaf_upper_quarter_prime_part_third (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters.leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := intervalIntegral.integral_mono_interval
+    (c := 3 * windowY X ε / 8) (d := windowY X ε / 2)
+    (a := (7 * windowY X ε / 16)) (b := (15 * windowY X ε / 32))
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (Filter.Eventually.of_forall (fun t => by positivity)) hint
+  exact hsub.trans hb
 
 /-- LEAF: the prime part estimate on the fourth subinterval
 [15Y / 32, Y / 2] of the upper quarter, obtained from the full quarter estimate by
@@ -89,7 +149,27 @@ theorem leaf_upper_quarter_prime_part_fourth (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters.leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hbound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  have hb := hbound X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hint : IntervalIntegrable F volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+    short_sum_sq_intervalIntegrable _ _ H _ _
+  have hsub := intervalIntegral.integral_mono_interval
+    (c := 3 * windowY X ε / 8) (d := windowY X ε / 2)
+    (a := (15 * windowY X ε / 32)) (b := (windowY X ε / 2))
+    (by linarith [hY]) (by linarith [hY]) (by linarith [hY])
+    (Filter.Eventually.of_forall (fun t => by positivity)) hint
+  exact hsub.trans hb
 
 theorem leaf_upper_quarter_large_cutoff_prime_part_split (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →

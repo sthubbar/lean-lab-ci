@@ -24,7 +24,7 @@ most log^A x, the normalized character sum of the prime indicator over I1 is del
 character over log x up to log^(-A) x. Class MEDIUM, a cited classical input. -/
 theorem leaf_prime_I1_siegel_walfisz :
     ReferenceDensity 1 (fun _ k => primeWeight k) := by
-  sorry
+  exact Decomp312bFeed1122.t131_prime_density_I1
 
 /-- On I1 the sifted prime indicator is the prime indicator for all large `x`. PROVED. -/
 theorem sifted_prime_eq_on_I1 :

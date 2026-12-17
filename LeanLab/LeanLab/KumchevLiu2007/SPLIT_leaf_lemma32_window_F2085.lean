@@ -9,12 +9,91 @@ additivity of the interval integral and adds the four constants.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_case2_F2085
+import LeanLab.KumchevLiu2007.TypeTwoSquareWindow788
 
 namespace LeanLab.KumchevLiu2007.F2085
 
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d Task628
 open scoped BigOperators Topology ArithmeticFunction
 attribute [local instance] Classical.propDecidable
+
+/-- Core estimate: the full window mean-square bound on [Y / 4, Y] for the
+divisor coefficient sum over the dyadic block [2^j, 2 · 2^j), from the
+in-tree Lemma 3.2 core `BlockSplit628.type_two_square_window_both`. -/
+private theorem leaf_lemma32_window_F2085_core (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 → ∀ η : ℝ, 0 < η →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
+        windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ j : ℕ, Real.log X ^ B < (2 : ℝ) ^ j →
+        (2 : ℝ) ^ j ≤ H / Real.sqrt (windowY X ε) / Real.log X ^ B →
+        ∀ b : ℕ → ℂ, (∀ r : ℕ, ‖b r‖ ≤ 1) →
+        (∀ r : ℕ, b r ≠ 0 → (2 : ℝ) ^ j ≤ (r : ℝ) ∧ (r : ℝ) < 2 * 2 ^ j) →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ r ∈ m.divisors, b r) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B0, C, hB0, hC, hcore⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.type_two_square_window_both 0 A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  refine ⟨C, Real.exp 3, hC, ?_, ?_⟩
+  · linarith [Real.add_one_le_exp (3 : ℝ)]
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  have hX4 : 4 ≤ X := by
+    have h := Real.add_one_le_exp (3 : ℝ)
+    linarith
+  have hXpos : 0 < X := by linarith
+  have hLX : 3 ≤ Real.log X := (Real.le_log_iff_exp_le hXpos).2 hX
+  have hY1 : 1 ≤ windowY X ε := by
+    rw [windowY]
+    exact Real.one_le_rpow (by linarith) (by linarith)
+  have hYX : windowY X ε ≤ X := by
+    simpa only [windowY, Real.rpow_one] using
+      (Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ X)
+        (show 7 / 12 + ε / 2 ≤ (1 : ℝ) by linarith))
+  have hYnonneg : 0 ≤ windowY X ε := (Real.rpow_pos_of_pos hXpos _).le
+  have hH0 : 0 ≤ H := (Real.rpow_nonneg hYnonneg (2 / 3 + η)).trans hlow
+  have hHX : H ≤ X := hhigh.trans hYX
+  have hq : 0 < q := by
+    have hpos : 0 < Real.log X ^ B :=
+      Real.rpow_pos_of_pos (by linarith : 0 < Real.log X) B
+    exact_mod_cast (hpos.trans hqP)
+  have hαlt : |α - (a : ℝ) / (q : ℝ)| < 1 / (q : ℝ) ^ 2 := by
+    have hq' : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+    have h1 : α - (a : ℝ) / (q : ℝ) = ((q : ℝ) * α - a) / (q : ℝ) := by
+      field_simp
+    rw [h1, abs_div, abs_of_pos hq', div_lt_iff₀ hq']
+    have h2 : (H / Real.log X ^ B)⁻¹ ≤ ((q : ℝ))⁻¹ := inv_anti₀ hq' hqQ
+    have h3 : 1 / (q : ℝ) ^ 2 * (q : ℝ) = ((q : ℝ))⁻¹ := by
+      field_simp
+    rw [h3]
+    exact lt_of_lt_of_le hclose h2
+  have hα : |α - (a : ℝ) / (q : ℝ)| ≤ 1 / (q : ℝ) ^ 2 := hαlt.le
+  have hc : ∀ n : ℕ, n ≠ 0 → ‖b n‖ ≤ (n.divisors.card : ℝ) ^ (0 : ℕ) := by
+    intro n _
+    simpa using hb n
+  have hd : ∀ n : ℕ, n ≠ 0 →
+      ‖(fun _ : ℕ => (1 : ℂ)) n‖ ≤ (n.divisors.card : ℝ) ^ (0 : ℕ) := by
+    intro n _
+    simp
+  have hcoef : (fun n : ℕ => ∑ m ∈ n.divisors.filter
+      (fun m : ℕ => (2 : ℝ) ^ j ≤ (m : ℝ) ∧ (m : ℝ) < 2 * (2 : ℝ) ^ j),
+        b m * (fun _ : ℕ => (1 : ℂ)) (n / m)) =
+      fun n : ℕ => ∑ r ∈ n.divisors, b r := by
+    funext n
+    simp only [mul_one]
+    exact Finset.sum_subset (Finset.filter_subset _ _) (fun x hx hnot => by
+      by_contra hx0
+      exact hnot (Finset.mem_filter.mpr ⟨hx, hbsupp x hx0⟩))
+  have henergy := hcore B hB X (windowY X ε) H α ((2 : ℝ) ^ j) hX4 hLX hY1 hYX
+    hH0 hHX q a hcop hqP.le hqQ hα hj.le hj' b (fun _ : ℕ => (1 : ℂ)) hc hd
+  rw [hcoef] at henergy
+  simpa only [LeanLab.KumchevLiu2007.BlockSplit628.quadraticEnergy] using henergy
 
 /-- LEAF: the first quarter [Y / 4, 7Y / 16] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -38,7 +117,21 @@ theorem leaf_lemma32_window_F2085_q1 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lemma32_window_F2085_core A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  have hXpos : 0 < X := by linarith
+  have hYnonneg : 0 ≤ windowY X ε := (Real.rpow_pos_of_pos hXpos _).le
+  have hfull := k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  refine (intervalIntegral.integral_mono_interval le_rfl (by linarith) (by linarith)
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    (LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable
+      (squareWindow (windowY X ε))
+      (fun m : ℕ => (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) H
+      (windowY X ε / 4) (windowY X ε))).trans hfull
 
 /-- LEAF: the second quarter [7Y / 16, 5Y / 8] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -62,7 +155,21 @@ theorem leaf_lemma32_window_F2085_q2 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lemma32_window_F2085_core A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  have hXpos : 0 < X := by linarith
+  have hYnonneg : 0 ≤ windowY X ε := (Real.rpow_pos_of_pos hXpos _).le
+  have hfull := k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  refine (intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    (LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable
+      (squareWindow (windowY X ε))
+      (fun m : ℕ => (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) H
+      (windowY X ε / 4) (windowY X ε))).trans hfull
 
 /-- LEAF: the third quarter [5Y / 8, 13Y / 16] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -86,7 +193,21 @@ theorem leaf_lemma32_window_F2085_q3 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lemma32_window_F2085_core A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  have hXpos : 0 < X := by linarith
+  have hYnonneg : 0 ≤ windowY X ε := (Real.rpow_pos_of_pos hXpos _).le
+  have hfull := k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  refine (intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    (LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable
+      (squareWindow (windowY X ε))
+      (fun m : ℕ => (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) H
+      (windowY X ε / 4) (windowY X ε))).trans hfull
 
 /-- LEAF: the fourth quarter [13Y / 16, Y] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -110,7 +231,21 @@ theorem leaf_lemma32_window_F2085_q4 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lemma32_window_F2085_core A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  have hXpos : 0 < X := by linarith
+  have hYnonneg : 0 ≤ windowY X ε := (Real.rpow_pos_of_pos hXpos _).le
+  have hfull := k X H hX hlow hhigh α q a hcop hqP hqQ hclose j hj hj' b hb hbsupp
+  refine (intervalIntegral.integral_mono_interval (by linarith) (by linarith) le_rfl
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    (LeanLab.KumchevLiu2007.Eq33RouteD.short_sum_sq_intervalIntegrable
+      (squareWindow (windowY X ε))
+      (fun m : ℕ => (∑ r ∈ m.divisors, b r) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) H
+      (windowY X ε / 4) (windowY X ε))).trans hfull
 
 /-- Assembly of the full window mean square estimate from the four quarter
 leaves: the integral over [Y / 4, Y] is the sum of the integrals over the four
