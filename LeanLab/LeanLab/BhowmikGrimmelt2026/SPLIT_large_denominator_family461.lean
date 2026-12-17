@@ -108,6 +108,8 @@ theorem leaf461_residual_low_frequency {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
                 (fun q => η * X * q / (X : ℝ) ^ ϑ) β) α -
             smallDenMultiplier461 G X ((X : ℝ) ^ ϑ) η α) * ee (-(N * α))‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+  have h_main : ∃ (C : ℝ), 0 ≤ C ∧ ∀ (X : ℕ), 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ → ∀ (η : ℝ), 0 < η → η ≤ 1 → η < (X : ℝ) ^ (ϑ - 1 / 2) → 10 * ((X : ℝ) ^ ϑ) ^ 2 ≤ η * X → ∑ N ∈ (Finset.Icc 1 X).filter (fun N => 2 * N * N ≤ X), ‖∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * ({β : ℝ | MajorArc X ((X : ℝ) ^ ϑ) β}.indicator (fun β : ℝ => nearContinuous432 G X ((X : ℝ) ^ ϑ) η β - continuousModel405 G ((X : ℝ) ^ ϑ) (fun q => η * X * q / (X : ℝ) ^ ϑ) β) α - smallDenMultiplier461 G X ((X : ℝ) ^ ϑ) η α) * ee (-(N * α))‖ ^ 2 ≤ C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+    sorry
   sorry
 
 /-- LEAF. Step three, the long range. Above the square root cutoff the
