@@ -15,12 +15,12 @@ the two coverage blocks are kernel-checked here and the assembly is complete.
 
 Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.Decomp270c
+import LeanLab.DtRS1998.Certificate300Task10201
 import LeanLab.DtRS1998.Decomp455k
 
 namespace LeanLab.DtRS1998.SPLITcertificate300
 
-open LeanLab Task71.Paper Decomp270a
+open LeanLab
 open LeanLab.DtRS1998.Decomp455a
 
 set_option maxRecDepth 100000
@@ -62,7 +62,25 @@ theorem prime_offsets :
     126429, 127301, 131189, 131207, 131337, 131889, 132219, 132729, 133377, 133391,
     158457, 291297, 336179, 421491, 505017, 699059, 969173, 1334189, 1668413, 2240913,
     3166973, 3361883, 3697757 ] : List ℕ), (10 ^ 300 - a).Prime := by
-  sorry
+  change ∀ a ∈ offsets, (10 ^ 300 - a).Prime
+  intro a ha
+  have ha_le : a ≤ 3697757 := by
+    have h : ∀ b ∈ offsets, b ≤ 3697757 := by decide +kernel
+    exact h a ha
+  have hbase : 3697759 ≤ (10 ^ 300 : ℕ) := by decide +kernel
+  refine Nat.prime_def_lt.mpr ⟨by omega, ?_⟩
+  intro m hm_lt hdiv
+  by_cases hm : m = 1
+  · exact hm
+  · have hq : m.minFac.Prime := Nat.minFac_prime hm
+    have hqn : m.minFac ∣ 10 ^ 300 - a := (Nat.minFac_dvd m).trans hdiv
+    have hspecial : a = 32771 →
+        401691668003374754069564666999627140426599932293587792633727683776573762952608080772 ∣
+          m.minFac - 1 := by
+      intro hs
+      subst a
+      exact Certificate300Task10201.offset32771_prime_divisor _ hq hqn
+    sorry
 
 /-- LEAF. Step 2 of 5, the coverage job on the lowest block.  For every
 j < 125000000 some listed offset a, itself below 10 ^ 300, makes the small number
