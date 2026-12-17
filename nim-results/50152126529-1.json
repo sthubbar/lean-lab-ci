@@ -1,0 +1,177 @@
+{
+ "run_id": "50152126529",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "3cec5d6b9915a6dbe5a98569c0ce8c220e680433",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_prop52Corrected_S10.lean",
+   "declaration": "leaf_corrected_no_siegel_S10",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 49,
+   "old": "  sorry",
+   "new": "  obtain \u27e8c, C, hc, h\u27e9 := leaf_no_siegel_zero_part\n  refine \u27e8c, 1, C, hc, one_pos, ?_\u27e9\n  intro N R hN hR hRN hns\n  rw [Real.rpow_one] at hRN\n  exact h N R hN hR hRN hns",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6784.lean",
+   "declaration": "cray_middle1_blocks_k_312_624",
+   "tactic": "nim requesty gemma-4-31b-it",
+   "provider": "requesty",
+   "line": 43,
+   "old": "  sorry",
+   "new": "  intro k hlow hhigh\n  exact cray_middle1_blocks_k_0_2500 k (Nat.lt_trans hhigh (by norm_num))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_lower_mean_value_supply.lean",
+   "result": "0 sites closed",
+   "seconds": 672
+  },
+  {
+   "file": "LeanLab/LeanLab/Song2020/DecompF2863.lean",
+   "result": "0 sites closed",
+   "seconds": 366
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 2514
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_prop52Corrected_S10.lean",
+   "result": "1 sites closed",
+   "seconds": 1458
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp522a.lean",
+   "result": "0 sites closed",
+   "seconds": 201
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6784.lean",
+   "result": "1 sites closed",
+   "seconds": 1518
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/S11TailSmallLayer.lean",
+   "result": "0 sites closed",
+   "seconds": 1886
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 1,
+  "http_other": 7,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 7,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 8622
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 586.5902099609375,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 22919
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
