@@ -75,6 +75,27 @@ theorem negative_bulk_mass_upper_window_quarter_high_partition_F10050
       · exact Or.inl ⟨h1, h4, h3⟩
       · exact Or.inr ⟨by linarith, h2, h3⟩
 
+/-- The shifted log weight part of either leaf budget is nonnegative.  The norm of the derivative
+is nonnegative, and the shifted log weight is nonnegative because `1 ≤ q` and `1 ≤ t` on the
+integration interval. -/
+private lemma shifted_log_budget_nonneg_F10050 {q : ℕ} [NeZero q] (δ T : ℝ) (hT : 1 ≤ T) :
+    0 ≤ (3 / 32) * (∫ t in (1 : ℝ)..T,
+      ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
+        (0.15 * log ((q : ℝ) * t) + 3.389)) := by
+  have hI : 0 ≤ ∫ t in (1 : ℝ)..T,
+      ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
+        (0.15 * log ((q : ℝ) * t) + 3.389) := by
+    refine intervalIntegral.integral_nonneg hT (fun t ht => ?_)
+    have hq1 : (1 : ℝ) ≤ (q : ℝ) := by
+      exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (NeZero.ne q))
+    have hqt : (1 : ℝ) ≤ (q : ℝ) * t := by
+      calc (1 : ℝ) = 1 * 1 := by norm_num
+        _ ≤ (q : ℝ) * t := mul_le_mul hq1 ht.1 (by norm_num) (by linarith)
+    have hlog : 0 ≤ log ((q : ℝ) * t) := log_nonneg hqt
+    have hw : 0 ≤ 0.15 * log ((q : ℝ) * t) + 3.389 := by linarith
+    exact mul_nonneg (norm_nonneg _) hw
+  exact mul_nonneg (by norm_num) hI
+
 /-- LEAF 1 of 2, the lower half-window `-(13 / 8) < ρ.val.im ≤ -(25 / 16)`. Bound the multiplicity
 weighted Mellin mass on this strictly narrower height window by one eighth of the mean weight
 integral plus three thirty-seconds of the shifted log weight integral, strictly smaller budgets
@@ -91,6 +112,7 @@ theorem negative_bulk_mass_upper_window_quarter_high_low_le_F10050
       (3 / 32) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
+  have hderiv := shifted_log_budget_nonneg_F10050 (q := q) δ T hT
   sorry
 
 /-- LEAF 2 of 2, the upper half-window `-(25 / 16) < ρ.val.im ≤ -(3 / 2)`. Bound the multiplicity
