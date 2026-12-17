@@ -143,7 +143,57 @@ theorem leaf_unrestricted_upper_band (A : ℝ) (hA : 0 < A) :
               roughWeight (w) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log (Y / 2) ^ A := by
-  sorry
+  refine ⟨1, one_pos, fun B _ => ⟨1, 2, one_pos, le_refl 2, ?_⟩⟩
+  intro Y z1 z0 w H α q a M hx hsq hHx hcop hq1 hq2 hq3 hM1 hM2 hw1 hw2
+  have hYle : Y / 2 ≤ Y := by linarith
+  have hLpos : 0 < Real.log (Y / 2) := Real.log_pos (by linarith)
+  have hLpow : 0 < Real.log (Y / 2) ^ A := Real.rpow_pos_of_pos hLpos A
+  have hpt : ∀ t : ℝ, t ≤ Y →
+      ‖∑ m ∈ ((Finset.range (⌊Real.sqrt (2 * Y)⌋₊ + 1)).filter
+          (fun m : ℕ => ¬ ((m : ℝ) ^ 2 ≤ 3 * Y / 2))).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+            z1 ≤ (p : ℝ) ∧
+            (p : ℝ) < z0 ∧
+            p ∣ m)).filter
+            (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+          roughWeight (w) (m / p)) *
+          fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 ≤ (0 : ℝ) := by
+    intro t htY
+    have hempty :
+        ((Finset.range (⌊Real.sqrt (2 * Y)⌋₊ + 1)).filter
+          (fun m : ℕ => ¬ ((m : ℝ) ^ 2 ≤ 3 * Y / 2))).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H) = ∅ := by
+      ext m
+      constructor
+      · intro hm
+        simp only [Finset.mem_filter] at hm
+        obtain ⟨⟨-, hm2⟩, -, hle⟩ := hm
+        exact (hm2 (le_trans hle (by linarith))).elim
+      · rintro h
+        exact absurd h (Finset.notMem_empty m)
+    rw [hempty]
+    simp
+  have hint := short_sum_sq_intervalIntegrable
+    ((Finset.range (⌊Real.sqrt (2 * Y)⌋₊ + 1)).filter
+      (fun m : ℕ => ¬ ((m : ℝ) ^ 2 ≤ 3 * Y / 2)))
+    (fun m : ℕ =>
+      (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+          z1 ≤ (p : ℝ) ∧
+          (p : ℝ) < z0 ∧
+          p ∣ m)).filter
+          (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+        roughWeight (w) (m / p)) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)))
+    H (Y / 2) Y
+  refine (intervalIntegral.integral_mono_on hYle hint
+    (intervalIntegrable_const (c := (0 : ℝ))) ?_).trans ?_
+  · intro t ht
+    obtain ⟨_, htY⟩ := Set.mem_Icc.mp ht
+    exact hpt t htY
+  · have hint0 : (∫ t in (Y / 2)..(Y), (0 : ℝ)) = 0 := by simp
+    rw [hint0]
+    exact div_nonneg (mul_nonneg zero_le_one (sq_nonneg H)) hLpow.le
 
 /-- Assembly: the unrestricted estimate is the sum of its two band estimates. -/
 theorem leaf_right_half_lemma34_unrestricted_split (A : ℝ) (hA : 0 < A) :
