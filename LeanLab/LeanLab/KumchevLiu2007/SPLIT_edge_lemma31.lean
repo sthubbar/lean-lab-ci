@@ -16,6 +16,43 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+/-- Restrict the weighted upper edge bound to a shorter interval. -/
+private theorem edge_lemma31_subinterval (A : ℝ) (hA : 0 < A)
+    (l r : ℝ) (hl : l ≤ 1 / 4) (hlr : r ≤ l) (hr : 0 ≤ r) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        windowY X ε / 4 < H → H < windowY X ε →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ M : ℝ, 1 ≤ M → M ≤ Real.log X ^ B →
+        ∀ am : ℕ → ℂ, (∀ m : ℕ, ‖am m‖ ≤ (m.divisors.card : ℝ)) →
+        (∀ m : ℕ, am m ≠ 0 → M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M) →
+        (∫ s in (windowY X ε - l * H)..(windowY X ε - r * H),
+          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
+              (fun n : ℕ => s < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ s + H / 4),
+            (∑ m ∈ n.divisors, am m) *
+            fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B₀, hB₀, h⟩ := edge_lemma31 A hA
+  refine ⟨B₀, hB₀, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X₀, hC, hX₀, hEdge⟩ := h B hB ε hε
+  refine ⟨C, X₀, hC, hX₀, ?_⟩
+  intro X H hX hlo hhi hHlo hHhi α q a hcop hqlo hqhi hclose M hM1 hM2 w hw hSupp
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  have hH : 0 ≤ H := by linarith
+  let c (n : ℕ) := (∑ m ∈ n.divisors, w m) *
+    fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  have hint := short_sum_sq_intervalIntegrable (squareWindow Y) c (H / 4) (Y - H / 4) Y
+  refine (intervalIntegral.integral_mono_interval ?_ ?_ ?_
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _) hint).trans
+    (hEdge X H hX hlo hhi hHlo hHhi α q a hcop hqlo hqhi hclose M hM1 hM2 w hw hSupp)
+  · linarith [mul_le_mul_of_nonneg_right hl hH]
+  · linarith [mul_le_mul_of_nonneg_right hlr hH]
+  · linarith [mul_nonneg hr hH]
+
 /-- LEAF: the first quarter [Y - H / 4, Y - 3 * H / 16] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
 integration range is restricted to this strictly shorter quarter of the edge
@@ -38,7 +75,8 @@ theorem edge_lemma31_q1 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul, zero_mul, sub_zero] using
+    edge_lemma31_subinterval A hA (1 / 4) (3 / 16) (by norm_num) (by norm_num) (by norm_num)
 
 /-- LEAF: the second quarter [Y - 3 * H / 16, Y - H / 8] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -62,7 +100,8 @@ theorem edge_lemma31_q2 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul, zero_mul, sub_zero] using
+    edge_lemma31_subinterval A hA (3 / 16) (1 / 8) (by norm_num) (by norm_num) (by norm_num)
 
 /-- LEAF: the third quarter [Y - H / 8, Y - H / 16] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -86,7 +125,8 @@ theorem edge_lemma31_q3 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul, zero_mul, sub_zero] using
+    edge_lemma31_subinterval A hA (1 / 8) (1 / 16) (by norm_num) (by norm_num) (by norm_num)
 
 /-- LEAF: the fourth quarter [Y - H / 16, Y] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -110,7 +150,8 @@ theorem edge_lemma31_q4 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul, zero_mul, sub_zero] using
+    edge_lemma31_subinterval A hA (1 / 16) (0) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Assembly of the full edge estimate from the four quarter leaves: the
 integral over [Y - H / 4, Y] is the sum of the integrals over the four
@@ -201,6 +242,8 @@ theorem edge_lemma31_split (A : ℝ) (hA : 0 < A) :
       C3 * H ^ 2 / Real.log X ^ A + C4 * H ^ 2 / Real.log X ^ A := by linarith
   refine htot.trans_eq ?_
   ring
+
+#print axioms edge_lemma31_subinterval
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit
 

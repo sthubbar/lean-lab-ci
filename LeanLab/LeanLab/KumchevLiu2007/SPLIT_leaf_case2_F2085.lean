@@ -12,6 +12,7 @@ of Lemma 3.4 on page 11 with x = Y, y = H, (m, k) = (1, m).
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_first_sum_F2085
+import LeanLab.KumchevLiu2007.TypeCaseWindows857
 
 namespace LeanLab.KumchevLiu2007.F2085
 
@@ -80,7 +81,7 @@ theorem leaf_lemma32_window_F2085 (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact BlockSplit628.type_two_case_window_F2085_core A hA
 
 /-- Assembly: the exact statement of `leaf_case2_F2085`. -/
 theorem leaf_case2_F2085_split (A : ℝ) (hA : 0 < A) :

@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.Lemma34Case3Split
+import LeanLab.KumchevLiu2007.Lemma34Case3General1122
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -23,7 +24,12 @@ theorem leaf_case3_moebius_factor (z V D : ℝ) (hV : 1 < V) (hVD : V ≤ D) (n 
         (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
       (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
       ((ArithmeticFunction.moebius d : ℤ) : ℂ) := by
-  sorry
+  rw [← Lemma34Case3General1122.block_eq_case3 z V D hV hVD n]
+  simp only [Finset.sum_filter, Finset.filter_filter]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  by_cases h : Squarefree d
+  · simp [h]
+  · simp [h, ArithmeticFunction.moebius_eq_zero_of_not_squarefree h]
 
 /-- LEAF: Remove the order, block, and crossing restrictions by a finite
 windowed comparison. The resulting first coefficients have absolute value at

@@ -62,7 +62,7 @@ theorem sv_device_integral_form :
               C * ((∫ t in windowY X ε / 4..windowY X ε,
                   ‖roughDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) +
                 δ * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2) := by
-  sorry
+  exact Prep1121DKLMajorCut.saffari_vaughan_integral_form_clean
 
 /-- PROVED. A natural floor of a real y at least one is at least y/2. -/
 theorem half_le_floor_of_one_le {y : ℝ} (hy : 1 ≤ y) : y / 2 ≤ (⌊y⌋₊ : ℝ) := by

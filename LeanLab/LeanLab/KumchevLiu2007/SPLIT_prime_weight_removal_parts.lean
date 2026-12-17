@@ -81,7 +81,9 @@ theorem leaf_weight_removal_log_freeze (B ε : ℝ)
             (squareCharacterCoefficient χ
               (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) /
               Real.log X ^ 2 + W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ)) := by
-  sorry
+  simpa only [Complex.ofReal_div, Complex.ofReal_one, div_eq_mul_inv, one_mul,
+    Complex.ofReal_inv] using
+    leaf_vonMangoldt_div_log_energy B ε hB hε hε'
 
 /-- LEAF: P0088 page 15, the remainder: the prime coefficient minus the von Mangoldt coefficient
 over log m is chi m times the indicator of primes at or above the cutoff minus Lambda m over log m,
@@ -103,7 +105,26 @@ theorem leaf_weight_removal_remainder (B ε : ℝ)
               (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1) m *
             ((1 / Real.log (m : ℝ) : ℝ) : ℂ)) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨C, X₁, hC, hPower⟩ := leaf_prime_power_energy B ε hB hε hε'
+  obtain ⟨X₂, hCut⟩ := eventually_z0_le_squareWindow B ε hB hε
+  refine ⟨C, max X₁ X₂, hC, ?_⟩
+  intro X hX W hW₁ hW₂ q hq hqP χ hχ u hu₁ hu₂
+  let power : ℕ → ℂ := fun m => if IsPrimePow m ∧ ¬ m.Prime then
+    ((ArithmeticFunction.vonMangoldt m / Real.log (m : ℝ) : ℝ) : ℂ) * χ m else 0
+  have hEq : ∀ m ∈ squareWindow (windowY X ε),
+      squareCharacterCoefficient χ (blockSquarePrimeWeight X B ε)
+          (fun m => ((1 / Real.log (m : ℝ) : ℝ) : ℂ)) m -
+        squareCharacterCoefficient χ
+          (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1) m *
+          ((1 / Real.log (m : ℝ) : ℝ) : ℂ) = -power m := by
+    intro m hm
+    obtain ⟨hz, hm₂⟩ := hCut X ((le_max_right _ _).trans hX) m hm
+    rw [prime_coefficient_eq_vonMangoldt_div_log χ X B ε m hz hm₂]
+    simp only [div_eq_mul_inv, one_mul, Complex.ofReal_inv, power]
+    ring
+  rw [additiveSquareEnergy_congr hEq]
+  simpa only [additiveSquareEnergy, Finset.sum_neg_distrib, norm_neg, power] using
+    hPower X ((le_max_left _ _).trans hX) W hW₁ hW₂ q hq hqP χ hχ u hu₁ hu₂
 
 /-- P0088 page 15, the exact statement of `leaf_block_square_prime_weight_removal`, from the two
 leaves above by the pointwise identity and the energy triangle inequality.

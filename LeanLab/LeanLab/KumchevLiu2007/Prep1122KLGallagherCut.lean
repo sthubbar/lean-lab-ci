@@ -641,7 +641,7 @@ theorem saffari_vaughan_device :
               C * (((q : ℝ) * (H / Real.log X ^ B)) ^ (-2 : ℤ) *
                 (∫ t in windowY X ε / 4..windowY X ε,
                   ‖roughDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) + δ) := by
-  sorry
+  exact Prep1121DKLMajorCut.saffari_vaughan_discrete_form_clean
 
 /-- PROVED from gallagher_squares and the LEAF saffari_vaughan_device. Was LEAF HARD.
 P0088 page 6, the display before display 20: Gallagher's lemma, reference 5

@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_semiprime_long_dyadic
+import LeanLab.KumchevLiu2007.SquareWindowDiagonal857
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Dyadic
 
@@ -19,7 +20,7 @@ theorem leaf_nonprincipal_long_upper_norm_sq_expansion (Y u : ℝ) (c : ℕ → 
         (∫ t in Y / 2..Y,
           (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
           (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) := by
-  sorry
+  exact square_window_energy_diagonal_split Y u (Y / 2) (Y) c (by intro hY; linarith)
 
 /-- LEAF: Bound the diagonal contribution to the expanded second moment. Each such term
 carries only one weighted character coefficient, isolating the non-cancellation part of the
@@ -37,7 +38,22 @@ theorem leaf_nonprincipal_long_upper_diagonal (B ε : ℝ)
           (∫ t in windowY X ε / 2..windowY X ε,
             if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨C, X₀, hC, hDiag⟩ := short_square_diagonal_block B ε 1 hε one_pos
+  refine ⟨C, max 3 X₀, hC, ?_⟩
+  intro X hX W hW₁ hW₂ q hq hqP χ hχ hχ₁ u hu₁ hu₂
+  have hX1 : 1 < X := by linarith [le_max_left (3 : ℝ) X₀ |>.trans hX]
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  have hW : 0 ≤ W := (Real.rpow_nonneg hY _).trans hW₁
+  have hu : 0 ≤ u :=
+    (mul_nonneg hW (zpow_nonneg (Real.rpow_nonneg (Real.log_nonneg hX1.le) _) _)).trans hu₁
+  refine hDiag X ((le_max_right _ _).trans hX) W hW₁ u hu hu₂ (Y / 2) (Y) (by linarith)
+    (fun m => blockSquareSemiprimeWeight X B ε m * χ m) ?_
+  intro m _
+  unfold blockSquareSemiprimeWeight
+  split_ifs
+  · simpa using (χ.norm_le_one (m : ZMod q))
+  · simp
 
 /-- LEAF: Bound the strictly off-diagonal correlation sum in the expanded second moment.
 This isolates the cancellation between distinct weighted character coefficients after the

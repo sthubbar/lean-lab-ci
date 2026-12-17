@@ -20,6 +20,7 @@ integrand of Lemma 3.1.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_second_sum_dyadic_b
+import LeanLab.KumchevLiu2007.SPLIT_leaf_lemma31_window
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
@@ -58,7 +59,7 @@ theorem leaf_lemma31_window (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact leaf_lemma31_window_split A hA
 
 /-- Proved. Case 1 of the proof of Lemma 3.4, P0088 page 11: the double sum over
 p and over d dividing m/p equals the sum over r dividing m of the convolution

@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SecondDyadicCases1122
+import LeanLab.KumchevLiu2007.SecondDyadicEdgePoint1123
 
 namespace LeanLab.KumchevLiu2007.SecondDyadicCases1122
 
@@ -19,7 +20,7 @@ theorem case2_edge_coef_norm_le (X ε B M D : ℝ) (hX : 1 ≤ X) (hε : 0 < ε)
           (r : ℝ) < windowY X ε ^ (1 / 6 + ε / 2))).filter
           (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
         ((ArithmeticFunction.moebius d : ℤ) : ℂ)‖ ≤ 2 * (m.divisors.card : ℝ) := by
-  sorry
+  exact SecondDyadicEdgePoint1123.coef_norm_le X ε B M D hX hε m hm
 
 /-- LEAF: Estimate the square of the divisor-count sum on the short edge
 interval, uniformly on the stated edge stretch. -/
@@ -32,7 +33,7 @@ theorem case2_edge_tau_sum (A : ℝ) (hA : 0 < A) :
         (∑ m ∈ (squareWindow (windowY X ε)).filter
               (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
             (m.divisors.card : ℝ)) ^ 2 ≤ C * H / Real.log X ^ A := by
-  sorry
+  exact SecondDyadicEdgePoint1123.tau_edge_sum A hA
 
 private theorem case2_edge_pointwise_of_leaves (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε → ε < 1 / 6 →

@@ -10,7 +10,7 @@ a power of log saving turns that sum into the integral of page 15, with pointwis
 of log X below the main term, which costs nothing in the energy. burst-20261210 S7.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_semiprime_fixed_window
+import LeanLab.KumchevLiu2007.SPLIT_semiprime_density_proofs
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Semiprime
 
@@ -54,7 +54,7 @@ theorem leaf_semiprime_density_integral (B ε : ℝ)
             1 / ((p : ℝ) * Real.log ((m : ℝ) / p))) -
           (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
           C * (Real.log X ^ B) ^ (-2 : ℤ) := by
-  sorry
+  exact S7DensityProof.semiprime_density_integral_proved B ε hB hε hε'
 
 /-- P0088 page 5 hypothesis A2.2 in the fixed window form. For fixed coefficients the
 fixed window square sum is a bounded measurable step function. -/
@@ -262,6 +262,10 @@ theorem semiprime_fixed_energy_of_parts (B ε : ℝ)
 /-- The twin check against the S5-KG2 leaf. -/
 example : type_of% @semiprime_fixed_energy_of_parts =
     type_of% @S5Semiprime.leaf_block_square_semiprime_fixed_energy := rfl
+
+/-- The proved density comparison has the exact type of the integral leaf. -/
+example : type_of% @S7DensityProof.semiprime_density_integral_proved =
+    type_of% @leaf_semiprime_density_integral := rfl
 
 end LeanLab.KumchevLiu2007.BlockSplit628.S7Semiprime
 

@@ -4968,6 +4968,16 @@ theorem bound26_of_pieces (hA : A12Corr) (h2 : T2BoundProp) : BlockErrorBound te
     _ = C1 * C2 * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by rw [hp, hyy]
 
 
+/-- P0088 page 6 before display 20. The Saffari and Vaughan comparison
+for the integral of the fixed square window. -/
+theorem saffari_vaughan_integral_form_clean : type_of% kl_sv_device_integral_form :=
+  kl_sv_device_integral_form
+
+/-- P0088 page 6 before display 20. The normalized comparison for the
+discrete Gallagher window of the square coefficients. -/
+theorem saffari_vaughan_discrete_form_clean : type_of% kl_saffari_vaughan_device :=
+  kl_saffari_vaughan_device
+
 end LeanLab.KumchevLiu2007.Prep1121DKLMajorCut
 
 #print axioms LeanLab.KumchevLiu2007.Prep1121DKLMajorCut.arcs_subset

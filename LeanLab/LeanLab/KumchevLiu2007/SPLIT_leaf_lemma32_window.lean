@@ -16,6 +16,42 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Eq33RouteD
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+/-- The full clipped Type II estimate bounds each of its subintervals. -/
+private theorem type_two_middle_subinterval (A : ℝ) (hA : 0 < A)
+    (l r : ℝ) (hl : 1 / 4 ≤ l) (hlr : l ≤ r) (hr : r ≤ 1) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ j : ℕ, Real.log X ^ B < (2 : ℝ) ^ j →
+        (2 : ℝ) ^ j ≤ H / (Real.sqrt (windowY X ε) * Real.log X ^ B) →
+        ∀ c b : ℕ → ℂ, (∀ d : ℕ, ‖c d‖ ≤ (d.divisors.card : ℝ)) →
+        (∀ d : ℕ, c d ≠ 0 → (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j) →
+        (∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ)) →
+        (∫ t in (l * windowY X ε)..(r * windowY X ε),
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ m.divisors, c d * b (m / d)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B0, hB0, hSupply⟩ := leaf_lemma32_window A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X₀, hC, hX₀, hEnergy⟩ := hSupply B hB ε hε
+  refine ⟨C, X₀, hC, hX₀, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hminor j hj hj' c b hc hsupport hb
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  let f (n : ℕ) := (∑ d ∈ n.divisors, c d * b (n / d)) *
+    fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  have hint := Eq33RouteD.short_sum_sq_intervalIntegrable (squareWindow Y) f H (Y / 4) Y
+  refine (intervalIntegral.integral_mono_interval ?_ (mul_le_mul_of_nonneg_right hlr hY) ?_
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _) hint).trans
+    (hEnergy X H hX hlo hhi α q a hcop hqlo hqhi hminor j hj hj' c b hc hsupport hb)
+  · simpa only [div_mul_eq_mul_div, one_mul] using mul_le_mul_of_nonneg_right hl hY
+  · simpa only [one_mul] using mul_le_mul_of_nonneg_right hr hY
+
 /-- LEAF: the first quarter [Y / 4, 7Y / 16] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
 full range [Y / 4, Y], and the same bound is asserted with its own constant C
@@ -38,7 +74,8 @@ theorem leaf_lemma32_window_split_q1 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul] using
+    type_two_middle_subinterval A hA (1 / 4) (7 / 16) (by norm_num) (by norm_num) (by norm_num)
 
 /-- LEAF: the second quarter [7Y / 16, 5Y / 8] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -62,7 +99,8 @@ theorem leaf_lemma32_window_split_q2 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul] using
+    type_two_middle_subinterval A hA (7 / 16) (5 / 8) (by norm_num) (by norm_num) (by norm_num)
 
 /-- LEAF: the third quarter [5Y / 8, 13Y / 16] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -86,7 +124,8 @@ theorem leaf_lemma32_window_split_q3 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul] using
+    type_two_middle_subinterval A hA (5 / 8) (13 / 16) (by norm_num) (by norm_num) (by norm_num)
 
 /-- LEAF: the fourth quarter [13Y / 16, Y] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -110,7 +149,8 @@ theorem leaf_lemma32_window_split_q4 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [div_mul_eq_mul_div, one_mul] using
+    type_two_middle_subinterval A hA (13 / 16) (1) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Assembly of the full window mean square estimate from the four quarter
 leaves: the integral over [Y / 4, Y] is the sum of the integrals over the four
@@ -205,6 +245,8 @@ theorem leaf_lemma32_window_split (A : ℝ) (hA : 0 < A) :
       C3 * H ^ 2 / Real.log X ^ A + C4 * H ^ 2 / Real.log X ^ A := by linarith
   refine htot.trans_eq ?_
   ring
+
+#print axioms type_two_middle_subinterval
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 

@@ -57,7 +57,29 @@ theorem leaf_case3_large_D_block_empty (X ε B H M : ℝ) (j m : ℕ)
                 (r : ℝ) < windowY X ε ^ (1 / 6 + ε / 2))).filter
                 (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) = 0 := by
-  sorry
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  have hroot : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY
+  have hS : Real.sqrt Y ≤ H / (Real.sqrt Y * P) := by
+    apply (le_div_iff₀ (mul_pos hroot hLB)).mpr
+    calc Real.sqrt Y * (Real.sqrt Y * P) = Y * P := by
+          rw [← mul_assoc, Real.mul_self_sqrt hY.le]
+      _ ≤ H := hH
+  have hm' : (m : ℝ) < Real.sqrt Y := (Finset.mem_filter.mp hm).2.2
+  apply Finset.sum_eq_zero
+  intro p hp
+  apply Finset.sum_eq_zero
+  intro d hd
+  obtain ⟨hd₁, hd₂⟩ := Finset.mem_filter.mp hd
+  have hdD := Nat.mem_divisors.mp (Finset.mem_filter.mp hd₁).1
+  have hdm : d ≤ m :=
+    (Nat.le_of_dvd (Nat.pos_of_ne_zero hdD.2) hdD.1).trans (Nat.div_le_self _ _)
+  have hdj : (d : ℝ) < (2 : ℝ) ^ j := calc
+    (d : ℝ) ≤ (m : ℝ) := Nat.cast_le.mpr hdm
+    _ < Real.sqrt Y := hm'
+    _ ≤ H / (Real.sqrt Y * P) := hS
+    _ < (2 : ℝ) ^ j := hj
+  exact False.elim ((not_lt_of_ge hd₂.1) hdj)
 
 /-- The two ranges join at the cutoff; the upper range has zero integrand. -/
 theorem leaf_case3_large_D_split (A : ℝ) (hA : 0 < A) :

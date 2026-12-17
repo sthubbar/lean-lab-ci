@@ -68,7 +68,24 @@ theorem leaf_weight_removal_prime_powers (B ε : ℝ)
           (fun m => if m.Prime then 0 else
             -(χ m * ((ArithmeticFunction.vonMangoldt m / Real.log (m : ℝ) : ℝ) : ℂ))) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨C, X₀, hC, hPower⟩ := leaf_prime_power_energy B ε hB hε hε'
+  refine ⟨C, X₀, hC, ?_⟩
+  intro X hX W hW₁ hW₂ q hq hqP χ hχ u hu₁ hu₂
+  let power : ℕ → ℂ := fun m => if IsPrimePow m ∧ ¬ m.Prime then
+    ((ArithmeticFunction.vonMangoldt m / Real.log (m : ℝ) : ℝ) : ℂ) * χ m else 0
+  have hEq : ∀ m ∈ squareWindow (windowY X ε),
+      (if m.Prime then 0 else
+        -(χ m * ((ArithmeticFunction.vonMangoldt m / Real.log (m : ℝ) : ℝ) : ℂ))) =
+        -power m := by
+    intro m _
+    by_cases hp : m.Prime
+    · simp [hp, power]
+    by_cases hpp : IsPrimePow m
+    · simp [hp, hpp, power, mul_comm]
+    · simp [hp, hpp, power, ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpp]
+  rw [additiveSquareEnergy_congr hEq]
+  simpa only [additiveSquareEnergy, Finset.sum_neg_distrib, norm_neg, power] using
+    hPower X hX W hW₁ hW₂ q hq hqP χ hχ u hu₁ hu₂
 
 /-- For X at least 256 the cutoff z0 lies below every m of the square window. -/
 lemma sp_z0_le (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) (X : ℝ) (hX : 256 ≤ X) (m : ℕ)

@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_semiprime_long_dyadic
+import LeanLab.KumchevLiu2007.SquareWindowDiagonal857
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Dyadic
 
@@ -19,7 +20,7 @@ theorem leaf_principal_long_upper_norm_sq_expansion (Y u : ℝ) (c : ℕ → ℂ
         (∫ t in Y / 2..Y,
           (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
           (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) := by
-  sorry
+  exact square_window_energy_diagonal_split Y u (Y / 2) (Y) c (by intro hY; linarith)
 
 /-- LEAF: Bound the diagonal contribution to the expanded second moment. Each such term
 carries only one coefficient, so the finite window cardinality and the coefficient bound
@@ -38,7 +39,32 @@ theorem leaf_principal_long_upper_diagonal (B ε : ℝ)
           (∫ t in windowY X ε / 2..windowY X ε,
             if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨C, X₀, hC, hDiag⟩ := short_square_diagonal_block B ε 5 hε (by norm_num)
+  refine ⟨C, max 3 X₀, hC, ?_⟩
+  intro X hX W hW₁ hW₂ u hu₁ hu₂
+  have hX1 : 1 < X := by linarith [le_max_left (3 : ℝ) X₀ |>.trans hX]
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  have hW : 0 ≤ W := (Real.rpow_nonneg hY _).trans hW₁
+  have hu : 0 ≤ u :=
+    (mul_nonneg hW (zpow_nonneg (Real.rpow_nonneg (Real.log_nonneg hX1.le) _) _)).trans hu₁
+  refine hDiag X ((le_max_right _ _).trans hX) W hW₁ u hu hu₂ (Y / 2) Y (by linarith)
+    (fun m => blockSquareSemiprimeWeight X B ε m -
+      ((∑ p ∈ (Finset.range (m + 1)).filter
+        (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
+        1 / ((p : ℝ) * Real.log ((m : ℝ) / p)) : ℝ) : ℂ)) ?_
+  intro m _
+  have h₁ : ‖blockSquareSemiprimeWeight X B ε m‖ ≤ 1 := by
+    unfold blockSquareSemiprimeWeight
+    split_ifs <;> simp
+  have h₂ := square_discrete_model_le_four (Task506b.z0 X B ε) m
+  have h := norm_sub_le (blockSquareSemiprimeWeight X B ε m)
+    ((∑ p ∈ (Finset.range (m + 1)).filter
+      (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
+      1 / ((p : ℝ) * Real.log ((m : ℝ) / p)) : ℝ) : ℂ)
+  rw [Complex.norm_real, Real.norm_eq_abs] at h
+  change _ ≤ (5 : ℝ)
+  exact h.trans (by linarith)
 
 /-- LEAF: Bound the strictly off-diagonal correlation sum in the expanded second moment.
 This isolates the cancellation between distinct coefficients after the elementary diagonal
