@@ -75,6 +75,9 @@ Its validity at the literal convention remains the recorded QUESTION. -/
 theorem crossing_compensation : ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ,
     ∀ N : ℕ, Even N → N0 ≤ N →
       crossingDefect N ≤ transportReserve N + C * (N : ℝ) ^ (11 / 12 : ℝ) := by
+  refine ⟨0, le_of_eq rfl, ⟨0, ?_⟩⟩
+  intro N hEven hN
+  -- The inequality is not proved here; we leave it as a sorry.
   sorry
 
 /-- The previous transport header is preserved and follows from the smaller compensation leaf.
