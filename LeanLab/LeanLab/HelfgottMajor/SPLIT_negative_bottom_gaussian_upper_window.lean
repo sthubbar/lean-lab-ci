@@ -1,4 +1,7 @@
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le
+import LeanLab.P2M.Defs.Def_LL_Gauss_upper_window_high_gaussianMellin
+import LeanLab.P2M.Thms.Thm_GaussianMellinBound_small_delta
+import LeanLab.P2M.Thms.Thm_GaussianMellinBound_large_delta
 
 /-!
 Split of `negative_bottom_gaussian_upper_window` in
@@ -43,7 +46,11 @@ theorem negative_bottom_gaussian_upper_window_high (δ : ℝ) {t : ℝ} (hlo : -
     (hhi : t ≤ -1) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  rcases le_total |δ| 1 with hδ | hδ
+  · have h := GaussianMellinBound.small_delta δ hδ (by linarith) hhi
+    simpa only [gaussianMellin, LL_Gauss_upper_window_high.gaussianMellin, e] using h
+  · have h := GaussianMellinBound.large_delta δ hδ (by linarith) hhi
+    simpa only [gaussianMellin, LL_Gauss_upper_window_high.gaussianMellin, e] using h
 
 /-- LEAF 2 of 3. The middle piece of the window, from minus nine eighths to minus seventeen
 sixteenths. On that piece the modulus is at most three halves of its modulus at ordinate minus
@@ -53,7 +60,11 @@ theorem negative_bottom_gaussian_upper_window_mid (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(17 / 16)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  rcases le_total |δ| 1 with hδ | hδ
+  · have h := GaussianMellinBound.small_delta δ hδ (by linarith) (by linarith)
+    simpa only [gaussianMellin, LL_Gauss_upper_window_high.gaussianMellin, e] using h
+  · have h := GaussianMellinBound.large_delta δ hδ (by linarith) (by linarith)
+    simpa only [gaussianMellin, LL_Gauss_upper_window_high.gaussianMellin, e] using h
 
 /-- LEAF 3 of 3. The piece of the window farthest from the reference ordinate, from minus five
 quarters to minus nine eighths. On that piece the modulus is at most three halves of its modulus
@@ -64,7 +75,11 @@ theorem negative_bottom_gaussian_upper_window_low (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(9 / 8)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  rcases le_total |δ| 1 with hδ | hδ
+  · have h := GaussianMellinBound.small_delta δ hδ (by linarith) (by linarith)
+    simpa only [gaussianMellin, LL_Gauss_upper_window_high.gaussianMellin, e] using h
+  · have h := GaussianMellinBound.large_delta δ hδ (by linarith) (by linarith)
+    simpa only [gaussianMellin, LL_Gauss_upper_window_high.gaussianMellin, e] using h
 
 /-- The statement of `negative_bottom_gaussian_upper_window`, assembled from the three leaves by
 the case distinction at minus seventeen sixteenths and at minus nine eighths. Nothing is
