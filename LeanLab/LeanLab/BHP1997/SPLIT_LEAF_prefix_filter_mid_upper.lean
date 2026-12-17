@@ -15,7 +15,14 @@ theorem LEAF_prefix_filter_mid_upper_small_prefix
     ∀ q : ℕ, ∀ χ : DirichletCharacter ℂ q, ∀ t : ℝ,
       (∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))) = 0 := by
-  sorry
+  intro q χ t
+  apply Finset.sum_eq_zero
+  intro m hm
+  rw [Finset.mem_filter] at hm
+  have hnot : ¬ (2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x) := fun h => by
+    have := h.1
+    linarith
+  simp [upperNormCoeff, hnot]
 
 /-- LEAF: when the scale is below two, every normalized coefficient is zero, so the full sum vanishes. -/
 theorem LEAF_prefix_filter_mid_upper_small_full
@@ -23,7 +30,13 @@ theorem LEAF_prefix_filter_mid_upper_small_full
     ∀ q : ℕ, ∀ χ : DirichletCharacter ℂ q,
       (∑ m ∈ rightInterval ε x,
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))) = 0 := by
-  sorry
+  intro q χ
+  apply Finset.sum_eq_zero
+  intro m hm
+  have hnot : ¬ (2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x) := fun h => by
+    have := h.1
+    linarith
+  simp [upperNormCoeff, hnot]
 
 /-- LEAF: splitting the full finite sum at the predicate `m ≤ t` gives the kept-prefix sum plus the discarded-suffix sum. -/
 theorem LEAF_prefix_filter_mid_upper_sum_split
@@ -33,7 +46,9 @@ theorem LEAF_prefix_filter_mid_upper_sum_split
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))) +
       ∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => ¬(m : ℝ) ≤ t),
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q)) := by
-  sorry
+  exact (Finset.sum_filter_add_sum_filter_not (s := rightInterval ε x)
+    (p := fun m : ℕ => (m : ℝ) ≤ t)
+    (f := fun m : ℕ => ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q)))).symm
 
 /-- LEAF: at scale at least two, the real cross variation between the kept-prefix and discarded-suffix sums, plus the square of the suffix norm, is nonnegative; this is the remaining cancellation estimate. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term
