@@ -1,0 +1,11 @@
+{
+ "run_id": "49992888876",
+ "shards_reported": 8,
+ "files": 2020,
+ "declarations_closed": 1,
+ "sites": 1,
+ "skipped": 623,
+ "closed": [
+  "LeanLab/LeanLab/BHP1997/DecompF9994.lean LEAF_g_piece_Dirichlet_series by norm_num"
+ ]
+}
