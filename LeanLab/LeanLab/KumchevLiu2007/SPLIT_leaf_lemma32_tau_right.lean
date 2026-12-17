@@ -42,8 +42,7 @@ theorem leaf_lemma32_tau_right_windowY_le_X {X ε : ℝ} (hX : 1 ≤ X)
 /-- LEAF: the square-window scale is at least one. -/
 theorem leaf_lemma32_tau_right_one_le_windowY {X ε : ℝ} (hX : 1 ≤ X) (hε : 0 < ε) :
     1 ≤ windowY X ε := by
-  rw [windowY]
-  exact Real.one_le_rpow hX (by linarith)
+  exact Real.one_le_rpow (by linarith) (by linarith)
 
 /-- LEAF: division by the positive denominator converts the proximity
 |q α - v| < Q⁻¹ into the rational approximation |α - v / q| < 1 / q². -/
@@ -66,9 +65,10 @@ divisor count at every nonzero index. -/
 theorem leaf_lemma32_tau_right_a_bound {c : ℕ} {a : ℕ → ℂ}
     (ha : ∀ m : ℕ, ‖a m‖ ≤ 1) (n : ℕ) (hn : n ≠ 0) :
     ‖a n‖ ≤ (n.divisors.card : ℝ) ^ c := by
-  have hk : 1 ≤ n.divisors.card :=
-    Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hn⟩
-  exact (ha n).trans (one_le_pow₀ (by exact_mod_cast hk))
+  have hτ : (1 : ℝ) ≤ n.divisors.card := by
+    exact_mod_cast (show 1 ≤ n.divisors.card from
+      Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hn⟩)
+  exact (ha n).trans (one_le_pow₀ hτ)
 
 /-- LEAF: the analytic quadratic mean-square estimate on the right half
 window [Y / 2, Y] of the square window of scale Y, for divisor-bounded
@@ -93,14 +93,14 @@ theorem leaf_lemma32_tau_right_energy (A : ℝ) (hA : 0 < A) (c : ℕ) :
                 a m * b (n / m)) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  obtain ⟨B0, C, hB0, hC, hcore⟩ :=
+  obtain ⟨B0, C, hB0, hC, h⟩ :=
     LeanLab.KumchevLiu2007.BlockSplit628.type_two_square_window_energy c A hA
   refine ⟨B0, C, hB0, hC, ?_⟩
   intro B hB X Y H α R hX hLX hY hYX hH hHX q v hcop hqlo hqhi hα hRlo hRhi a b ha hb
+  have hmain := h B hB X Y (Y / 2) H α R hX hLX hY hYX
+    (by linarith) (by linarith) hH hHX q v hcop hqlo hqhi hα hRlo hRhi a b ha hb
   simpa only [LeanLab.KumchevLiu2007.BlockSplit628.quadraticEnergy,
-    show 2 * (Y / 2) = Y by ring] using
-    hcore B hB X Y (Y / 2) H α R hX hLX hY hYX (by linarith) (by linarith)
-      hH hHX q v hcop hqlo hqhi hα hRlo hRhi a b ha hb
+    show 2 * (Y / 2) = Y by ring] using hmain
 
 /-- Assembly of `leaf_lemma32_tau_right` from the leaves above. -/
 theorem leaf_lemma32_tau_right_split (A : ℝ) (hA : 0 < A) (c : ℕ) :
