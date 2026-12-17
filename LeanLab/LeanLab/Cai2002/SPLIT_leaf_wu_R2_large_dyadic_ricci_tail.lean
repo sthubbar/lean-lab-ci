@@ -145,6 +145,86 @@ theorem leaf_wu_R2_ricci_tail_j_split :
       simp only [Finset.sum_add_distrib, hC]
 
 open Classical in
+/-- Triangle-inequality helper for either piece of the n-cut: dropping the l-coprimality
+filter and the unit modulus of `g l` and `χ l`, the norm of the restricted character sum
+is at most the sum of `Λ n` over the same window. -/
+private lemma ricci_cut_piece_norm_le
+    {f : ℕ} (χ : DirichletCharacter ℂ f) (g : ℕ → ℝ) (hg : ∀ n, |g n| ≤ 1)
+    (L m : ℕ) (z h Y : ℝ) :
+    ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ Y),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ ∑ l ∈ Icc 1 L,
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ Y),
+          ArithmeticFunction.vonMangoldt n := by
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+        ‖(g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+            z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+              n.Coprime m ∧ (n : ℝ) ≤ Y),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+          ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+            z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+              n.Coprime m ∧ (n : ℝ) ≤ Y),
+            ArithmeticFunction.vonMangoldt n := by
+        refine Finset.sum_le_sum (fun l _ => ?_)
+        have hgl : ‖(g l : ℂ)‖ ≤ 1 := by
+          rw [Complex.norm_real, Real.norm_eq_abs]
+          exact hg l
+        have hχl : ‖χ (l : ZMod f)‖ ≤ 1 := DirichletCharacter.norm_le_one χ _
+        have hin : ‖∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+                n.Coprime m ∧ (n : ℝ) ≤ Y),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+            ≤ ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+              z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+                n.Coprime m ∧ (n : ℝ) ≤ Y),
+              ArithmeticFunction.vonMangoldt n := by
+          refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun n _ => ?_))
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+          exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg
+            (DirichletCharacter.norm_le_one χ _)
+        calc ‖(g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+                  n.Coprime m ∧ (n : ℝ) ≤ Y),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+            = ‖(g l : ℂ)‖ * ‖χ (l : ZMod f)‖ *
+              ‖∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+                  n.Coprime m ∧ (n : ℝ) ≤ Y),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
+              rw [norm_mul, norm_mul]
+          _ ≤ 1 * 1 *
+              ‖∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+                  n.Coprime m ∧ (n : ℝ) ≤ Y),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
+              gcongr
+          _ = ‖∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+                z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+                  n.Coprime m ∧ (n : ℝ) ≤ Y),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by ring
+          _ ≤ _ := hin
+    _ ≤ ∑ l ∈ Icc 1 L,
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ Y),
+          ArithmeticFunction.vonMangoldt n := by
+        refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) ?_
+        intro l _ _
+        exact Finset.sum_nonneg (fun n _ => ArithmeticFunction.vonMangoldt_nonneg)
+
+open Classical in
 /-- LEAF: Bottom piece of the n-cut, n at most x^((5 - 5 theta)/2 + 2 eps). This piece meets
 the windows z < l n at most z + h only for l in the top part of the l range, and its n-series
 is a short Dirichlet polynomial. The printed argument moves its contour to sigma = 1, pays
@@ -171,6 +251,82 @@ theorem leaf_wu_R2_ricci_tail_j1_bound :
   sorry
 
 open Classical in
+/-- The two restricted pieces of `wuEm` at an arbitrary real cutoff add up to `wuEm`. -/
+private lemma wuEm_eq_ricci_cut_add (g : ℕ → ℝ) (L m : ℕ) {f : ℕ}
+    (χ : DirichletCharacter ℂ f) (z h C : ℝ) :
+    wuEm g L m χ z h =
+      (∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ C),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) +
+      (∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ C < (n : ℝ)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
+  unfold wuEm
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  rw [← mul_add]
+  congr 1
+  set s := (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+    z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m)
+  have hsplit := Finset.sum_filter_add_sum_filter_not s (fun n : ℕ => (n : ℝ) ≤ C)
+    (fun n => (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))
+  calc
+    ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧ n.Coprime m),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+        = ∑ n ∈ s, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := rfl
+    _ = ∑ n ∈ s.filter (fun n : ℕ => (n : ℝ) ≤ C),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) +
+        ∑ n ∈ s.filter (fun n : ℕ => ¬ (n : ℝ) ≤ C),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := hsplit.symm
+    _ = _ := by
+      congr 1
+      · exact Finset.sum_congr (by ext n; simp only [s, Finset.mem_filter, and_assoc])
+          (fun _ _ => rfl)
+      · exact Finset.sum_congr
+          (by ext n; simp only [s, Finset.mem_filter, and_assoc, not_le])
+          (fun _ _ => rfl)
+
+open Classical in
+/-- The top piece is dominated by the uncut sum and the bottom piece. -/
+private lemma ricci_top_norm_le_full_add_bottom (g : ℕ → ℝ) (L m : ℕ) {f : ℕ}
+    (χ : DirichletCharacter ℂ f) (z h C : ℝ) :
+    ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ C < (n : ℝ)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
+      ‖wuEm g L m χ z h‖ +
+      ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ C),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
+  rw [wuEm_eq_ricci_cut_add g L m χ z h C]
+  let bottom := ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+    (g l : ℂ) * χ (l : ZMod f) *
+    ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+        n.Coprime m ∧ (n : ℝ) ≤ C),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+  let top := ∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+    (g l : ℂ) * χ (l : ZMod f) *
+    ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+      z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+        n.Coprime m ∧ C < (n : ℝ)),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+  change ‖top‖ ≤ ‖bottom + top‖ + ‖bottom‖
+  simpa using norm_sub_le (bottom + top) bottom
+
+open Classical in
 /-- LEAF: Top piece of the n-cut, n above x^((5 - 5 theta)/2 + 2 eps): the long piece, a
 Dirichlet polynomial in n bounded by the hybrid large sieve paired with its dual on the l
 side, exactly as in the printed endgame; for 4/5 + 4 eps / 5 < theta the resulting powers
@@ -193,6 +349,7 @@ theorem leaf_wu_R2_ricci_tail_j2_bound :
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
   sorry
+
 
 /-- `(Ioc M (M + N)).card = N` for `ℤ`-indexed intervals. -/
 private lemma card_Ioc_int_eq (M : ℤ) (N : ℕ) : (Ioc M (M + N)).card = N := by
