@@ -34,9 +34,20 @@ theorem f_j0_moment_312_leaf_S9 : ∃ c8 : ℝ, 0 ≤ c8 ∧ ∀ ε : ℝ, 0 < �
       ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in Set.uIoc T2 (2 * T2), ‖fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)‖ ^ 2
         ≤ K * Real.log N ^ c8 * q * |T2| := by
-  refine ⟨0, le_refl 0, fun ε _ => ⟨1, one_pos, fun _ _ => ⟨0, fun _ _ => ⟨0, fun _ _ =>
-    ⟨1, one_pos, 0, 3, ?_⟩⟩⟩⟩⟩
+  refine ⟨5, le_refl 5, fun ε _ => ⟨1, one_pos, fun _ _ => ⟨0, fun _ _ => ⟨0, fun _ _ =>
+    ⟨1, one_pos, 1, 3, ?_⟩⟩⟩⟩⟩
   intro N A lam q _ Nv T2 j hN0 hH hC hT0 hT' hj hjN
+  have hN3 : (3 : ℝ) ≤ N := by linarith
+  obtain ⟨hA1, hA2, hq1, _, _, _⟩ := hH
+  have hA : 0 < A := lt_of_lt_of_le (by positivity) hA1
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have hT2 : 1 ≤ |T2| := by
+    have hHge : 1 ≤ (N : ℝ) / A := by
+      rw [le_div_iff₀ hA, one_mul]
+      calc A ≤ (N : ℝ) ^ (2 / 3 : ℝ) := hA2
+        _ ≤ (N : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+        _ = N := Real.rpow_one _
+    exact le_trans hHge (le_trans (T0cut_ge_H_S9 hA hN3.le) hT0)
   sorry
 
 /-- PROVED, page 266: by (3.5), an `N_{j₀} ≥ N A⁻¹ L^{c₅}` has `j₀ ≤ 10`, since
