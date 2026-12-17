@@ -237,6 +237,8 @@ theorem leaf_upper_short_majorant_distribution
         upperDeletedIntegral ω ε)
       (fun x m => if m ∈ rightInterval ε x then
         upperG ε (x ^ (11 / 20 + ε)) m + upperJ ε (x ^ (11 / 20 + ε)) m else 0) := by
+  unfold Task308.ShortDistribution
+  intro A hA
   sorry
 
 /-- The sealed step, assembled from the two leaves with no sorry and without using
