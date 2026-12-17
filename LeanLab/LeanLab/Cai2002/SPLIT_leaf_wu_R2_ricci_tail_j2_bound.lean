@@ -56,7 +56,92 @@ theorem leaf_wu_R2_ricci_tail_j2_n_cut
                           n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
                           x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
-  sorry
+  have hcut : ∀ (f : ℕ) (χ : DirichletCharacter ℂ f),
+      (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+          (fun l => l.Coprime (M f χ)),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+          Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+            n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) =
+      (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+          (fun l => l.Coprime (M f χ)),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+          Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+            n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+            (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) +
+      (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+          (fun l => l.Coprime (M f χ)),
+        (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+          Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+            n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+            x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
+    intro f χ
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    rw [← mul_add]
+    congr 1
+    set s := (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+      Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+        n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ))
+    have hsplit := Finset.sum_filter_add_sum_filter_not s
+      (fun n : ℕ => (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2))
+      (fun n => (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))
+    calc
+      ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+          Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+            n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ)),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) =
+          ∑ n ∈ s, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := rfl
+      _ = ∑ n ∈ s.filter (fun n : ℕ =>
+            (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) +
+        ∑ n ∈ s.filter (fun n : ℕ =>
+            ¬ (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := hsplit.symm
+      _ = (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) +
+        (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
+        congr 1
+        · exact Finset.sum_congr (by ext n; simp only [s, Finset.mem_filter, and_assoc])
+            (fun _ _ => rfl)
+        · exact Finset.sum_congr
+            (by ext n; simp only [s, Finset.mem_filter, and_assoc, not_le])
+            (fun _ _ => rfl)
+  calc
+    _ ≤ ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+          (‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+          ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
+      refine Finset.sum_le_sum (fun f _ => Finset.sum_le_sum (fun χ _ => ?_))
+      rw [hcut f χ]
+      exact norm_add_le _ _
+    _ = _ := by simp only [Finset.sum_add_distrib]
 
 open Classical in
 /-- LEAF: Lower part of the top n-cut, n above x^((5 - 5 theta)/2 + 2 eps) and at most
@@ -114,7 +199,14 @@ positive numerator x^(theta - 1/2) by it reverses the inequality for b1 ≤ b2. 
 theorem leaf_wu_R2_ricci_tail_j2_log_div_mono
     (θ x a b : ℝ) (hx : 3 ≤ x) (hab : a ≤ b) :
     x ^ (θ - 1 / 2) / Real.log x ^ b ≤ x ^ (θ - 1 / 2) / Real.log x ^ a := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  have hlog : 1 ≤ Real.log x := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    have := Real.exp_one_lt_d9
+    linarith
+  have hlogpos : 0 < Real.log x := by linarith
+  exact div_le_div_of_nonneg_left (Real.rpow_nonneg hx0.le _)
+    (Real.rpow_pos_of_pos hlogpos _) (Real.rpow_le_rpow_of_exponent_le hlog hab)
 
 open Classical in
 /-- Assembly of the split: the cut bounds the top piece by the sum of its lower and upper
