@@ -37,13 +37,44 @@ theorem leaf_wuHux_density_mid_band_high :
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
   sorry
 
+/-- Monotonicity of a real power in its base, for a nonnegative exponent. -/
+private theorem split_mid_band_rpow_le_rpow_base {x y a : ℝ} (hxy : 0 < x) (h : x ≤ y)
+    (ha : 0 ≤ a) : x ^ a ≤ y ^ a := by
+  rw [Real.rpow_def_of_pos hxy, Real.rpow_def_of_pos (lt_of_lt_of_le hxy h)]
+  exact Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right (Real.log_le_log hxy h) ha)
+
 /-- LEAF: logarithm-power absorption. If `x ≥ Real.log 2` and `0 ≤ a ≤ b`, then
 `x ^ a * (Real.log 2) ^ b ≤ x ^ b`. The assembly applies this at `x = Real.log T` to absorb the
 two half-band logarithm powers into the common exponent `B₁ + B₂`. -/
 theorem leaf_wuHux_density_mid_band_log_absorb :
     ∀ x a b : ℝ, Real.log 2 ≤ x → 0 ≤ a → a ≤ b →
       x ^ a * (Real.log 2) ^ b ≤ x ^ b := by
-  sorry
+  intro x a b hx2 ha hab
+  have hL2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hx : 0 < x := lt_of_lt_of_le hL2 hx2
+  have hb : 0 ≤ b := ha.trans hab
+  have hL2le1 : Real.log 2 ≤ 1 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    linarith
+  have hL2b1 : (Real.log 2) ^ b ≤ 1 := by
+    have h := split_mid_band_rpow_le_rpow_base hL2 hL2le1 hb
+    rw [Real.one_rpow] at h
+    exact h
+  by_cases hlt1 : x < 1
+  · have hxa1 : x ^ a ≤ 1 := by
+      calc x ^ a ≤ (1 : ℝ) ^ a := split_mid_band_rpow_le_rpow_base hx hlt1.le ha
+        _ = 1 := Real.one_rpow a
+    have hL2x : (Real.log 2) ^ b ≤ x ^ b :=
+      split_mid_band_rpow_le_rpow_base hL2 hx2 hb
+    calc x ^ a * (Real.log 2) ^ b ≤ 1 * (Real.log 2) ^ b :=
+          mul_le_mul_of_nonneg_right hxa1 (rpow_nonneg hL2.le b)
+      _ ≤ x ^ b := by rw [one_mul]; exact hL2x
+  · have h1 : 1 ≤ x := not_lt.mp hlt1
+    have hxa : x ^ a ≤ x ^ b := Real.rpow_le_rpow_of_exponent_le h1 hab
+    calc x ^ a * (Real.log 2) ^ b ≤ x ^ b * 1 :=
+          mul_le_mul hxa hL2b1 (rpow_nonneg hL2.le b) (rpow_nonneg hx.le b)
+      _ = x ^ b := mul_one _
 
 /-- Absorption of one band estimate at a common logarithm exponent, derived from the
 logarithm-power absorption leaf. -/
