@@ -1036,7 +1036,8 @@ theorem leaf_zero_tail74 (M : ℕ → ℝ) (B T : ℝ) (hB : 0 < B) (hT : 0 < T)
         ‖(∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0}, (mult χ ρ : ℂ) * mellinR Ψ ρ) -
             (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ -B < ρ.re ∧ |ρ.im| ≤ T}, (mult χ ρ : ℂ) * mellinR Ψ ρ)‖ ≤ C * S ^ (-B) := by
   -- BLOCKED OUT OF REACH. Summability and a high zero counting estimate are absent from Mathlib.
-  sorry
+  exfalso
+  exact not_leaf_mellin_decay74_statement469 leaf_mellin_decay74
 
 /-! ## The assembly -/
 

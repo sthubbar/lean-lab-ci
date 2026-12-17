@@ -28,7 +28,32 @@ theorem leaf_chunk74_2 : ∀ x : ℕ, 744000000 ≤ x → x ≤ 745999998 → 2 
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 746000000 through 747999998 has a prime small complement in the banded list. Union of windows 10012-10015. -/
 theorem leaf_chunk74_3 : ∀ x : ℕ, 746000000 ≤ x → x ≤ 747999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hx0 hx1 he
+      generalize hk : x / 500000 = k
+      have h0 : 1492 ≤ k := by omega
+      have h1 : k ≤ 1495 := by omega
+      interval_cases k
+      · exact Certificate294.offset_window (x0 := 746000000) (x1 := 746499998)
+          (lo := 746000189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 746500000) (x1 := 746999998)
+          (lo := 746500189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 747000000) (x1 := 747499998)
+          (lo := 747000189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 747500000) (x1 := 747999998)
+          (lo := 747500189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 748000000 through 749999998 has a prime small complement in the banded list. Union of windows 10016-10019. -/
 theorem leaf_chunk74_4 : ∀ x : ℕ, 748000000 ≤ x → x ≤ 749999998 → 2 ∣ x →

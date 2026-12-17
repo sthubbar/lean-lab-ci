@@ -52,6 +52,9 @@ theorem upper_self_scaled_moment_single_character
               Thm2.delta χ * v / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  unfold Task308.ShortDistribution at hdist
+  have h := hdist 1 (by norm_num)
+  trace_state
   sorry
 
 /-- LEAF: 2 of 3, the mean square clause for moduli from two up to `sieveQ eps x`. The sum runs
