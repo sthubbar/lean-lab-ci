@@ -8,6 +8,7 @@ same fifth logarithm budget.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp461a
+import LeanLab.task10013.Leaf461ResidualLowFrequency
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -108,7 +109,7 @@ theorem leaf461_residual_low_frequency {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
                 (fun q => η * X * q / (X : ℝ) ^ ϑ) β) α -
             smallDenMultiplier461 G X ((X : ℝ) ^ ϑ) η α) * ee (-(N * α))‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  exact LeanLab.task10013.leaf461_residual_low_frequency_leaf hϕ hG ϑ hϑ hϑ'
 
 /-- LEAF. Step three, the long range. Above the square root cutoff the
 remaining major frequency family sum obeys the same fifth logarithm budget.
