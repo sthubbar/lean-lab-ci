@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.ElazRelative1129
+import LeanLab.LanguascoPintzZaccagnini2007.PintzDecay758
 
 /-!
 S18 elaz_split, 2026-11-29. First split of `ElazTheorem10Relative1129` along the printed proof.
@@ -6,14 +6,14 @@ S18 elaz_split, 2026-11-29. First split of `ElazTheorem10Relative1129` along the
 Source: J. Pintz, A new explicit formula in the additive theory of primes with applications I,
 arXiv 1804.05561 version 1, 49 pages. Read on page images of PDF pages 5, 7, 8, 9, 18, 19, 36, 37
 and on the text layer of sections 1, 2, 7, 9, 10.
-WAITING COPY: Pintz, arXiv 1804.05561 v1, read from arXiv, not yet in papers.
+The source copy is papers/Pintz2018-arXiv1804.05561v1.pdf.
 
 Cut, two levels of the paper:
 * the generalized singular series of displays 2.1 to 2.3, with its three facts: the value at the
   pole pair, display 1.20 which is the first part of display 7.7, and display 1.21 with 1.22;
 * the explicit formula, display 2.10 of Pintz's Theorem-1, in the truncated form of display
   10.27, at P_0 = X^(41/100), for even m at most X.
-Four LEAFs carry these. The assembly `elazTheorem10Relative_split1129` is proved: choice of the
+The singular series lemmas use arithmetic proofs. The assembly `elazTheorem10Relative_split1129` is proved: choice of the
 constants, choice of P inside `AdmissibleP131`, the witness Sg with the cut [r_i, r_j] <= P, the
 exception clause from display 1.22, and the absorption of the power saving term.
 
@@ -26,45 +26,6 @@ open Finset Real MeasureTheory Filter
 open scoped Classical
 
 noncomputable section
-
-/-! ### The paper's objects -/
-
-/-- Pintz, arXiv 1804.05561 version 1, page 7, display 2.1: c_chi(m), the sum over h from 1 to q
-of chi(h) e(h m / q). The Gauss sum tau(chi) is the value at m = 1. -/
-def pintzCsum1129 {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℤ) : ℂ :=
-  ∑ h ∈ Icc 1 q, χ ((h : ℕ) : ZMod q) * phase131 ((h : ℝ) * (m : ℝ) / (q : ℝ))
-
-/-- Pintz, arXiv 1804.05561 version 1, page 7, display 2.2: for chi_i mod r_i and r_i dividing q,
-c(chi_1, chi_2, q, m) = phi(q)^(-2) c_{chi_1 chi_2 chi_{0,q}}(-m) tau(conj chi_1 chi_{0,q})
-tau(conj chi_2 chi_{0,q}). The product with the principal character mod q is the change of
-level to q. The value is 0 when r_1 or r_2 does not divide q, which is the summation condition
-[r_1, r_2] | q of display 2.3. -/
-def pintzCterm1129 {r₁ r₂ : ℕ} (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
-    (q : ℕ) (m : ℤ) : ℂ :=
-  if h : r₁ ∣ q ∧ r₂ ∣ q then
-    ((Nat.totient q : ℂ) ^ 2)⁻¹ *
-      pintzCsum1129 (DirichletCharacter.changeLevel h.1 χ₁ *
-        DirichletCharacter.changeLevel h.2 χ₂) (-m) *
-      pintzCsum1129 (DirichletCharacter.changeLevel h.1 χ₁⁻¹) 1 *
-      pintzCsum1129 (DirichletCharacter.changeLevel h.2 χ₂⁻¹) 1
-  else 0
-
-/-- Pintz, arXiv 1804.05561 version 1, page 8, display 2.3: the generalized singular series
-S(chi_1, chi_2, m), the sum over q >= 1 with [r_1, r_2] | q of c(chi_1, chi_2, q, m). The term
-q = 0 of the Lean sum is 0. -/
-def pintzSing1129 {r₁ r₂ : ℕ} (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
-    (m : ℕ) : ℂ :=
-  ∑' q : ℕ, pintzCterm1129 χ₁ χ₂ q (m : ℤ)
-
-/-- Pintz, arXiv 1804.05561 version 1, page 5, display 1.22: U(chi_1, chi_2, m), the maximum of
-r_1^2 / (r_1, r_2)^2, r_2^2 / (r_1, r_2)^2, r_1 / (|m|, r_1), r_2 / (|m|, r_2) and the conductor
-of chi_1 chi_2. The product chi_1 chi_2 is taken at level [r_1, r_2]. -/
-def pintzU1129 {r₁ r₂ : ℕ} (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂)
-    (m : ℕ) : ℝ :=
-  max ((r₁ : ℝ) ^ 2 / (Nat.gcd r₁ r₂ : ℝ) ^ 2) (max ((r₂ : ℝ) ^ 2 / (Nat.gcd r₁ r₂ : ℝ) ^ 2)
-    (max ((r₁ : ℝ) / (Nat.gcd m r₁ : ℝ)) (max ((r₂ : ℝ) / (Nat.gcd m r₂ : ℝ))
-      (((DirichletCharacter.changeLevel (Nat.dvd_lcm_left r₁ r₂) χ₁ *
-        DirichletCharacter.changeLevel (Nat.dvd_lcm_right r₁ r₂) χ₂).conductor : ℕ) : ℝ))))
 
 /-- Pintz, arXiv 1804.05561 version 1, page 36 display 10.24 and page 37 display 10.27: the
 coefficient of a pair of singularities in the truncated formula, S(chi_nu, chi_mu, m) under the
@@ -874,7 +835,7 @@ r_1 = r_2 = 1 the generalized singular series of display 2.3 is the classical si
 display 1.13. Stated for even m >= 1, the range of display 1.10.
 Class MEDIUM. Classical: the terms are mu(q)^2 c_q(m) / phi(q)^2 and the Euler product is the
 one in `Sing`.
-WAITING COPY: Pintz, arXiv 1804.05561 v1, read from arXiv, not yet in papers. -/
+The source copy is papers/Pintz2018-arXiv1804.05561v1.pdf. -/
 theorem pintz_sing_pole1129 (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
     pintzSing1129 (1 : DirichletCharacter ℂ 1) (1 : DirichletCharacter ℂ 1) n = (Sing n : ℂ) := by
   classical
@@ -938,12 +899,12 @@ theorem pintz_sing_pole1129 (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
 inequality of display 7.7 of Main-Lemma-1, page 19: |S(chi_1, chi_2, m)| <= S(m) for primitive
 chi_1 mod r_1 and chi_2 mod r_2. Stated for even m >= 1.
 Class HARD. It needs the evaluation 7.3 to 7.6 of the series.
-WAITING COPY: Pintz, arXiv 1804.05561 v1, read from arXiv, not yet in papers. -/
+The source copy is papers/Pintz2018-arXiv1804.05561v1.pdf. -/
 theorem pintz_sing_bound1129 (r₁ r₂ : ℕ) (χ₁ : DirichletCharacter ℂ r₁)
     (χ₂ : DirichletCharacter ℂ r₂) (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
     (h₁ : χ₁.IsPrimitive) (h₂ : χ₂.IsPrimitive) (n : ℕ) (hev : Even n) (hn : 1 ≤ n) :
     ‖pintzSing1129 χ₁ χ₂ n‖ ≤ Sing n := by
-  sorry
+  exact pintz_sing_bound758 r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn
 
 /-- LEAF: Pintz, arXiv 1804.05561 version 1, page 5 display 1.21 with display 1.22, the Corollary
 to Main-Lemma-1 on page 19: |S(chi_1, chi_2, m)| <= S(m) (log_2 U)^2 / sqrt U.
@@ -953,7 +914,7 @@ threshold U_1, the usual meaning of such a bound. The symbol log_2 is not define
 the leaf has the natural logarithm of U, which is at least the iterated logarithm and a constant
 times the logarithm to base 2, so the leaf follows from either reading.
 Class HARD. From display 7.5 and 7.6.
-WAITING COPY: Pintz, arXiv 1804.05561 v1, read from arXiv, not yet in papers. -/
+The source copy is papers/Pintz2018-arXiv1804.05561v1.pdf. -/
 theorem pintz_sing_decay1129 :
     ∃ C U₁ : ℝ, 0 ≤ C ∧
       ∀ (r₁ r₂ : ℕ) (χ₁ : DirichletCharacter ℂ r₁) (χ₂ : DirichletCharacter ℂ r₂),
@@ -962,17 +923,7 @@ theorem pintz_sing_decay1129 :
           ‖pintzSing1129 χ₁ χ₂ n‖ ≤
             C * Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
               Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
-  refine ⟨1, Real.exp 4, zero_le_one, ?_⟩
-  intro r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn hU
-  have hbound := pintz_sing_bound1129 r₁ r₂ χ₁ χ₂ hr₁ hr₂ h₁ h₂ n hev hn
-  have hS : 0 ≤ Sing n := Sing_nonneg131 n
-  have hUpos : 0 < pintzU1129 χ₁ χ₂ n :=
-    lt_of_lt_of_le (Real.exp_pos 4) hU
-  have hfactor : Sing n ≤
-      Sing n * Real.log (pintzU1129 χ₁ χ₂ n) ^ 2 /
-        Real.sqrt (pintzU1129 χ₁ χ₂ n) := by
-    sorry
-  simpa only [one_mul] using hbound.trans hfactor
+  exact pintz_sing_decay758
 
 /-! Reading notes for the LEAF `pintz_explicit_formula_truncated1129` below. The printed formula:
 R_1(m) = sum over nu, mu in [0, K] with |gamma| <= T_0 and [r_nu, r_mu] <= P of
@@ -993,7 +944,7 @@ truncated form that the proof ends with: page 32 display 9.16, page 36 display 1
 display 10.27, with the choice of P of page 33 displays 10.5 and 10.6, at P_0 = X^(41/100), for
 even m with 1 <= m <= X. Reading notes are in the comment block above.
 Class HARD. This is sections 6, 8, 9 and 10 of the paper.
-WAITING COPY: Pintz, arXiv 1804.05561 v1, read from arXiv, not yet in papers. -/
+The source copy is papers/Pintz2018-arXiv1804.05561v1.pdf. -/
 theorem pintz_explicit_formula_truncated1129 :
     ∃ ε'₀ : ℝ, 0 < ε'₀ ∧ ∀ ε' : ℝ, 0 < ε' → ε' ≤ ε'₀ →
       ∃ c B H₀ T₀ : ℝ, 0 < c ∧ 0 ≤ B ∧
@@ -1014,65 +965,6 @@ theorem pintz_explicit_formula_truncated1129 :
   sorry
 
 /-! ### Elementary steps of the assembly, proved -/
-
-/-- eps^(-3) as a cube. -/
-theorem pintz_zpow_neg_three1129 (ε : ℝ) : ε ^ (-3 : ℤ) = (ε⁻¹) ^ 3 := by
-  rw [zpow_neg, inv_pow]
-  norm_cast
-
-/-- Pintz, arXiv 1804.05561 version 1, page 5, display 1.21, the size of the factor: for U large
-and U >= eps^(-3), C (log U)^2 / sqrt U <= eps. This is how display 15.21 of the survey, the
-bound eps unless the conductor is below eps^(-3), follows from display 1.21. -/
-theorem pintz_log_decay1129 (C : ℝ) (hC : 0 ≤ C) :
-    ∃ U₂ : ℝ, 1 ≤ U₂ ∧ ∀ U : ℝ, U₂ ≤ U → ∀ ε : ℝ, 0 < ε → ε ^ (-3 : ℤ) ≤ U →
-      C * Real.log U ^ 2 / Real.sqrt U ≤ ε := by
-  have hc : (0 : ℝ) < 1 / (C + 1) := by positivity
-  have h := (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 12)).bound hc
-  obtain ⟨b, hb⟩ := Filter.eventually_atTop.mp h
-  refine ⟨max b 1, le_max_right _ _, fun U hU ε hε hεU => ?_⟩
-  have hU1 : (1 : ℝ) ≤ U := le_trans (le_max_right _ _) hU
-  have hU0 : (0 : ℝ) < U := by linarith
-  have hbU := hb U (le_trans (le_max_left _ _) hU)
-  set t : ℝ := U ^ ((1 : ℝ) / 6) with ht
-  have ht0 : 0 < t := Real.rpow_pos_of_pos hU0 _
-  have ht6 : t ^ 6 = U := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hU0.le]
-    norm_num
-  have ht12 : (U ^ ((1 : ℝ) / 12)) ^ 2 = t := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hU0.le]
-    norm_num
-  have hsqrt : Real.sqrt U = t ^ 3 := by
-    rw [← ht6, show t ^ 6 = (t ^ 3) ^ 2 by ring, Real.sqrt_sq (by positivity)]
-  have hlog : Real.log U ^ 2 ≤ (1 / (C + 1)) ^ 2 * t := by
-    rw [Real.norm_eq_abs, Real.norm_eq_abs,
-      abs_of_pos (Real.rpow_pos_of_pos hU0 _)] at hbU
-    calc Real.log U ^ 2 = |Real.log U| ^ 2 := (sq_abs _).symm
-      _ ≤ (1 / (C + 1) * U ^ ((1 : ℝ) / 12)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hbU 2
-      _ = (1 / (C + 1)) ^ 2 * t := by rw [mul_pow, ht12]
-  have hCt : C * Real.log U ^ 2 ≤ t := by
-    have h2 : C * (1 / (C + 1)) ^ 2 ≤ 1 := by
-      have h3 : C * (1 / (C + 1)) ^ 2 = C / (C + 1) ^ 2 := by
-        field_simp
-      rw [h3, div_le_one (by positivity)]
-      nlinarith
-    calc C * Real.log U ^ 2 ≤ C * ((1 / (C + 1)) ^ 2 * t) :=
-          mul_le_mul_of_nonneg_left hlog hC
-      _ = (C * (1 / (C + 1)) ^ 2) * t := by ring
-      _ ≤ 1 * t := mul_le_mul_of_nonneg_right h2 ht0.le
-      _ = t := one_mul t
-  have hεt : 1 ≤ ε * t ^ 2 := by
-    have h3 : (ε⁻¹) ^ 3 ≤ (t ^ 2) ^ 3 := by
-      rw [← pintz_zpow_neg_three1129, show (t ^ 2) ^ 3 = t ^ 6 by ring, ht6]
-      exact hεU
-    have h4 : ε⁻¹ ≤ t ^ 2 :=
-      (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num)).mp h3
-    have h5 := mul_le_mul_of_nonneg_left h4 hε.le
-    rwa [mul_inv_cancel₀ hε.ne'] at h5
-  rw [hsqrt, div_le_iff₀ (by positivity)]
-  calc C * Real.log U ^ 2 ≤ t := hCt
-    _ = 1 * t := (one_mul t).symm
-    _ ≤ (ε * t ^ 2) * t := mul_le_mul_of_nonneg_right hεt ht0.le
-    _ = ε * t ^ 3 := by ring
 
 /-- Pintz, arXiv 1804.05561 version 1, page 5, display 1.22, third and fourth entries: if
 r / (m, r) is below V then r divides V! m. This turns a small U into the divisibility of the
@@ -1260,7 +1152,7 @@ Constants: c and H_0, T_0 from the formula, B + 1, eps_0 = 1 / max(U_1, U_2),
 C(eps) = ceil(eps^(-3))!. P_0 = X^(41/100) and eps' = min(eps'_0, 1/100) put P inside
 `AdmissibleP131`. The witness Sg is the cut coefficient `pintzSgCut1129`; the conductor witness
 is the conductor of chi_i chi_j. The power saving term is absorbed by the choice of X_0 after H.
-CONDITIONAL ON the four LEAFs of this file. -/
+CONDITIONAL ON the truncated explicit formula. -/
 theorem elazTheorem10Relative_split1129 : ElazTheorem10Relative1129 := by
   classical
   obtain ⟨ε'₀, hε'₀, hL⟩ := pintz_explicit_formula_truncated1129
@@ -1344,6 +1236,8 @@ end
 
 end LeanLab.LPZ2007
 
+#print axioms LeanLab.LPZ2007.pintz_sing_bound1129
+#print axioms LeanLab.LPZ2007.pintz_sing_decay1129
 #print axioms LeanLab.LPZ2007.pintz_log_decay1129
 #print axioms LeanLab.LPZ2007.pintz_ratio_dvd1129
 #print axioms LeanLab.LPZ2007.pintzSgCut_bound1129
