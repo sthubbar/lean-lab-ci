@@ -1,3 +1,23 @@
-import Mathlib.NumberTheory.Primorial
-
-#check primorial (4 : ℕ)
+import Mathlib
+#check Nat.lt_floor_add_one
+#check Nat.floor_lt'
+#check Nat.lt_floor
+#check Nat.floor_lt
+#check Nat.cast_div
+#check Nat.cast_mul
+#check Nat.cast_div_le
+#check Nat.div_le_iff_le_mul
+#check Nat.le_div_iff_mul_le
+#check Real.rpow_le_rpow_of_exponent_le
+#check Real.rpow_le_rpow_left
+#check Real.rpow_le_rpow_right
+#check Real.rpow_mul
+#check Real.rpow_add_of_pos
+#check Real.rpow_add
+#check Real.rpow_natCast
+#check Real.one_le_rpow
+#check Real.rpow_pos_of_pos
+#check Real.log_rpow
+#check Nat.cast_le
+#check Nat.cast_lt
+#check Nat.cast_pos

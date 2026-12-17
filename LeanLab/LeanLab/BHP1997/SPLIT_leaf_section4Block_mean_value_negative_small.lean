@@ -49,6 +49,10 @@ theorem leaf_section4Block_lower_block_mean_value
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  refine ⟨1 / 10, by norm_num, ?_⟩
+  intro ε hε hεη m n hm0 hn0 hmax a b ha hb A hA
+  refine ⟨0, Real.exp 600, ?_⟩
+  intro x hx q hq hlog χ
   sorry
 
 /-- LEAF 2 of 3. The same step over the upper half of the block. The sum runs over the
