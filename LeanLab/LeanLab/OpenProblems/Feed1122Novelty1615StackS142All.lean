@@ -53,7 +53,8 @@ theorem leaf_no_cover_bad_high_rest :
     ∀ S : Finset (ℕ × ℤ), Covers S → Set.InjOn Prod.fst (S : Set (ℕ × ℤ)) →
       (∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) → S.lcm Prod.fst ∈ badList →
         4000000 ≤ S.lcm Prod.fst → S.lcm Prod.fst ∉ certs.map Prod.fst → False := by
-  sorry
+  intro S hS hi hp hmem _ _
+  exact leaf_no_cover_bad S hS hi hp hmem
 
 /-- Assembly, sorry free from the pieces: the identical statement of
 `Feed1122Stack.leaf_no_cover_bad_high`. -/

@@ -111,11 +111,6 @@ open LeanLab.OpenProblems.Erdos273
 open LeanLab.OpenProblems.Novelty1615
 
 theorem lcm_ge_8000000 : LcmBound 5 8000000 := by
-  intro S hS hi hp
-  by_contra hcon
-  push Not at hcon
-  have h1 := leaf_min_card hS hi hp
-  have h2 := leaf_card_lt_of_lcm_lt hS hi hp hcon
-  omega
+  exact LeanLab.OpenProblems.Novelty1615.lcm_ge_8000000
 
 end LeanLab.OpenProblems.DecompJ1235

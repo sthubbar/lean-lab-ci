@@ -1,4 +1,6 @@
 import LeanLab.OpenProblems.Erdos273
+import LeanLab.OpenProblems.Novelty1615
+import LeanLab.OpenProblems.WindowDivisorCountChecked
 
 /-!
 # SPLIT of `leaf_cover_search_top`, folder OpenProblems, module SPLIT_leaf_card_lt_of_lcm_lt
@@ -46,7 +48,16 @@ theorem leaf_count_top_window (L : ℕ) (hlo : 4600000 ≤ L) (hhi : L < 8000000
     (T : Finset ℕ) (hdvd : ∀ d ∈ T, d ∣ L)
     (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
     T.card < 100 := by
-  sorry
+  apply WindowDivisorCount.count_window L (by omega) (by omega) _ T hdvd hform
+  intro hmem
+  simp only [WindowDivisorCount.windowExceptions, List.mem_append, or_assoc] at hmem
+  have hLower : ∀ n ∈ WindowDivisorCount.middleExceptions, n < 4600000 := by decide +kernel
+  rcases hmem with hm | ht | hs
+  · exact (not_lt_of_ge hlo) (hLower _ hm)
+  · have ht' : L ∈ WindowDivisorCount.upperExceptions.toFinset := List.mem_toFinset.mpr ht
+    exact hlist (by simpa [WindowDivisorCount.upperExceptions] using ht')
+  · have hs' : L ∈ WindowDivisorCount.specialExceptions.toFinset := List.mem_toFinset.mpr hs
+    exact hout (by simpa [WindowDivisorCount.specialExceptions] using hs')
 
 /-- Distinct moduli: the cardinality of `S` equals that of its modulus set. -/
 lemma card_eq_moduli {S : Finset (ℕ × ℤ)} (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ))) :
@@ -75,7 +86,9 @@ theorem leaf_search_top_list {S : Finset (ℕ × ℤ)} (hS : Covers S)
   -- Each listed `L` needs a kernel-checked refutation that no `Covers` system has
   -- `≥ 100` distinct admissible moduli; see `Feed1122StackS142.certOK_sound` for orbit
   -- chains that yield `False`, not a uniform card bound.
-  sorry
+  have hL := lcm_ge_8000000 S hS hi hp
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hlist
+  omega
 
 /-- The statement of `leaf_cover_search_top`, assembled from the two LEAFs with no `sorry`. -/
 theorem leaf_cover_search_top_split {S : Finset (ℕ × ℤ)} (hS : Covers S)

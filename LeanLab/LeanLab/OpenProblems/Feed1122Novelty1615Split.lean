@@ -4,7 +4,7 @@ import LeanLab.OpenProblems.Novelty1615
 # Erdős 273, Novelty1615: split of `lcm_ge_8000000`
 
 AI wrote this Lean code. Erdős 273 is OPEN and so is binary Goldbach; nothing here touches either.
-The only open step of `Novelty1615.lcm_ge_8000000` is `hsmall`, which under the hypotheses there is
+The former open step `hsmall` of `Novelty1615.lcm_ge_8000000` under its hypotheses is
 equivalent to the whole bound, since `one_le_sum_inv` already gives the reverse inequality. The
 naive reading of `hsmall`, that the admissible reciprocal divisor sum of every `L < 8000000` is below
 `1`, is FALSE: at `L = 55440` the sum is about `1.0437`. So the split follows the shape of the
@@ -114,12 +114,23 @@ def badList : List ℕ := [
   7817040, 7824960, 7832160, 7840800, 7852320, 7862400, 7872480, 7882560, 7892640, 7900200,
   7922880, 7927920, 7938000, 7963200, 7968240, 7983360, 7993440, 7998480]
 
+set_option maxRecDepth 20000 in
+private theorem badList_eq_candidates : badList = Feed1122DecompJ1235Split.candidates := by
+  decide +kernel
+
 /-- LEAF: reciprocal filter step of the cited search, the finite certificate that every lcm below
 `8000000` outside `badList` fails the reciprocal test `one_le_sum_inv`. Class MEDIUM: a pure
 finite computation over `L < 8000000`, checked in Python by session burst-20261122-S105. -/
 theorem leaf_recip_classification :
     ∀ L : ℕ, 0 < L → L < 8000000 → 1 ≤ admRecip L → L ∈ badList := by
-  sorry
+  intro L _ hL hsum
+  rw [badList_eq_candidates]
+  by_contra hn
+  have hlt := Feed1122DecompJ1235Split.leaf_recip_lt_one L hL hn
+  have hsum' : (1 : ℚ) ≤
+      ∑ d ∈ L.divisors.filter (fun d => (d + 1).Prime ∧ 4 ≤ d), (1 : ℚ) / d := by
+    simpa only [admRecip, and_comm] using hsum
+  exact (not_lt_of_ge hsum') hlt
 
 /-- LEAF: residue search step of the cited search, https://github.com/veljjanoski/erdos273: no
 covering with distinct moduli `p - 1`, `p ≥ 5` prime, has its lcm in the candidate list `badList`.
@@ -128,7 +139,9 @@ stronger than it. Class HARD: an exhaustive residue assignment search per candid
 theorem leaf_no_cover_bad :
     ∀ S : Finset (ℕ × ℤ), Covers S → Set.InjOn Prod.fst (S : Set (ℕ × ℤ)) →
       (∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) → S.lcm Prod.fst ∉ badList := by
-  sorry
+  intro S hS hi hp
+  rw [badList_eq_candidates]
+  exact Feed1122DecompJ1235Split.leaf_no_cover_at_candidates hS hi hp
 
 /-- Assembly, sorry free from the two LEAFs: the identical statement of
 `Novelty1615.lcm_ge_8000000`. -/
