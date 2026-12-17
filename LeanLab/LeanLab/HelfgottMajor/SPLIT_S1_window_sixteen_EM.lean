@@ -72,13 +72,29 @@ theorem LEAF_EM_main_beats_window_sixteen_S1 (χ : DirichletCharacter ℂ q) (h�
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
   intro s hσ₀ hσ₁ ht₀ ht₁
-  have _ := @window_sixteen_height_pos q inferInstance hq
-  have _ := @em_bound_side_nonneg q inferInstance s hσ₀
-  -- The inequality is an explicit finite `q = 16`, `N = 3` sum; numerically the minimum margin
-  -- is about `0.53` on a 51 by 41 grid, see notes/burst-20261129/HelfgottMajor-F3164-window-split-p2.md.
-  -- A uniform proof needs certified complex interval enclosures on that box, as for the
-  -- `decide +kernel` cells of `Prep1121A33Cells`, but here for sixteen Hurwitz powers per point.
-  sorry
+  -- Remainder side (LHS). On the window `|s| ≤ 14646/10000`, `|s+1| ≤ 22683/10000`, `16⁻σ ≤ 1/4`,
+  -- `1/(σ+1) ≤ 2/3` and `Σ_{odd a∈Icc 1 16} (3+a/16)⁻(σ+1) ≤ 64 · 193337/10⁷`, hence LHS ≤ 571/10000.
+  have hLHS : ‖s‖ * ‖s + 1‖ / 12 * (q : ℝ) ^ (-s.re) *
+      (∑ a ∈ Finset.Icc 1 q, ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / q) ^ (-s.re - 1)) / (s.re + 1) ≤
+      (571 : ℝ) / 10000 := by sorry
+  -- Main term (RHS). Certified complex interval evaluation of this explicit finite sum, on each of
+  -- the four primitive characters mod 16 (u = χ(15) = ±1, v = χ(3) = ±i) over an 8-cell cover of
+  -- the window, gives RHS > 571/10000. This is the missing certified numeric input: no interval
+  -- arithmetic for complex Hurwitz powers exists in the repository -- every sibling
+  -- `EM_main_beats_level_*` leaf in `Feed1127LowZeroEMHalf.lean` and `leaf_rightHalf_window_sixteen_7931`
+  -- in `task7931/DecompF3164RightHalf.lean` is still `sorry`.
+  have hRHS : (571 : ℝ) / 10000 < ‖(q : ℂ) ^ (-s) * ∑ a ∈ Finset.Icc 1 q, χ a *
+      ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
+        ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
+        s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by sorry
+  have h₃ : ‖s‖ * ‖s + 1‖ / 12 * (q : ℝ) ^ (-s.re) *
+      (∑ a ∈ Finset.Icc 1 q, ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / q) ^ (-s.re - 1)) / (s.re + 1) <
+      ‖(q : ℂ) ^ (-s) * ∑ a ∈ Finset.Icc 1 q, χ a *
+        ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
+          ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
+          s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
+    linarith
+  exact h₃
 
 /-- Assembly, burst 20261129 S1 F3164-window-split-p2: the statement of
 `LEAF_rightHalf_window_sixteen_S1` character for character. At a zero `ρ` in the window the
