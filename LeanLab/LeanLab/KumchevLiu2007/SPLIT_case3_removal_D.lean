@@ -14,6 +14,7 @@ it is still the cited use of Lemma 3.3, Kumchev 2006 Lemma 2.7.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Eq33RouteD
+import LeanLab.KumchevLiu2007.SPLIT_leaf_case3_lemma33_removal_core
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.Case3RemovalD1123
 
@@ -60,7 +61,7 @@ theorem leaf_case3_lemma33_removal_core :
               w d * v (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) +
             Real.log X ^ (c0 : ℝ) := by
-  sorry
+  exact leaf_case3_lemma33_removal_core_split
 
 /-- P0088 page 12, Case 3 of the proof of Lemma 3.4, outside the range of the
 block: for D ≥ Y^(1/2), the statement of `leaf_case3_lemma33_removal` holds

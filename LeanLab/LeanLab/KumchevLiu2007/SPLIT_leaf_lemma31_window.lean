@@ -5,6 +5,7 @@ block count. The assembly recombines the blocks by Cauchy.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_case1_small_D
+import LeanLab.KumchevLiu2007.TypeOneWeightedBlocks788
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
@@ -32,7 +33,29 @@ theorem leaf_lemma31_block_bound (A : ℝ) (hA : 0 < A) :
                 (fun r : ℕ => R ≤ (r : ℝ) ∧ (r : ℝ) < 2 * R), c r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ (A + 2) := by
-  sorry
+  obtain ⟨B0, C, hB0, hC, h⟩ :=
+    BlockSplit628.type_one_weighted_square_blocks (A + 2) (by linarith)
+  refine ⟨B0, hB0, fun B hB ε hε hεhi => ?_⟩
+  obtain ⟨X0, hX0, hWin⟩ := h B hB ε hε (by linarith)
+  refine ⟨C, max X0 (Real.exp 1), hC, hX0.trans (le_max_left _ _), ?_⟩
+  intro X H hX hHlo hHhi α q a hcop hqlo hqhi hclose R hR hcap c hc
+  have hX' : X0 ≤ X := (le_max_left _ _).trans hX
+  have hX2 : 2 ≤ X := hX0.trans hX'
+  have hX0' : 0 < X := by linarith
+  have hL1 : 1 ≤ Real.log X :=
+    (Real.le_log_iff_exp_le hX0').2 ((le_max_right _ _).trans hX)
+  have hP1 : 1 ≤ Real.log X ^ B :=
+    Real.one_le_rpow hL1 (hB0.le.trans hB)
+  have hPneg : (Real.log X ^ B) ^ (-4 : ℤ) ≤ 1 := by
+    rw [zpow_neg, zpow_ofNat]
+    exact inv_le_one_of_one_le₀ (one_le_pow₀ hP1)
+  have hlo := (mul_le_of_le_one_right (Real.rpow_nonneg hX0'.le _) hPneg).trans hHlo
+  have hhi : H ≤ X := hHhi.trans (by
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ X)
+        (show 1 - ε ≤ 1 by linarith))
+  simpa only [BlockSplit628.quadraticEnergy, BlockSplit628.cofactorTypeIWeight] using
+    hWin X H hX' hlo hhi α q a hcop hqlo hqhi hclose R hR hcap c (fun n _ => hc n)
 
 /-- LEAF: the dyadic partition identity, rewriting the divisor sum of the
 coefficient as the sum over dyadic blocks below 2^J. -/
@@ -42,7 +65,21 @@ theorem leaf_lemma31_dyadic_partition {U : ℝ} {J : ℕ} (hU : U ≤ (2 : ℝ) 
       ∑ j ∈ Finset.range J,
         ∑ r ∈ m.divisors.filter
           (fun r : ℕ => (2 : ℝ) ^ j ≤ (r : ℝ) ∧ (r : ℝ) < 2 * (2 : ℝ) ^ j), b r := by
-  sorry
+  let S := m.divisors.filter (fun r => b r ≠ 0)
+  have hS (r : ℕ) (hr : r ∈ S) : r ≠ 0 ∧ r < 2 ^ J := by
+    obtain ⟨hpos, hlt⟩ := hb r (Finset.mem_filter.mp hr).2
+    exact ⟨by omega, by exact_mod_cast hlt.trans_le hU⟩
+  calc
+    _ = ∑ r ∈ S, b r := (Finset.sum_filter_ne_zero (f := b) _).symm
+    _ = _ := (Eq33RouteD.dyadic_partition S J b hS).trans (by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [show S.filter (fun r : ℕ => (2 : ℝ) ^ j ≤ (r : ℝ) ∧
+          (r : ℝ) < 2 * (2 : ℝ) ^ j) =
+          (m.divisors.filter (fun r : ℕ => (2 : ℝ) ^ j ≤ (r : ℝ) ∧
+          (r : ℝ) < 2 * (2 : ℝ) ^ j)).filter (fun r => b r ≠ 0) by
+        simp only [S, Finset.filter_filter, and_comm]]
+      exact Finset.sum_filter_ne_zero (f := b) _)
 
 /-- LEAF: the dyadic block count estimate, bounding the number of blocks J
 covering all coefficients by a constant times the logarithm, with the exact
@@ -56,7 +93,61 @@ theorem leaf_lemma31_dyadic_count (X ε B : ℝ) (hX : 0 < X)
         (1 : ℝ) ≤ (2 : ℝ) ^ j ∧
         (2 : ℝ) ^ j ≤ 2 * windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-1 : ℤ)) ∧
       (J : ℝ) ^ 2 ≤ 4 * (Real.log X) ^ 2 := by
-  sorry
+  let L := Real.log X
+  let P := L ^ B
+  let U := 2 * windowY X ε ^ (1 / 4 : ℝ) * P ^ (-1 : ℤ)
+  change ∃ J : ℕ, U ≤ (2 : ℝ) ^ J ∧
+    (∀ j : ℕ, j < J → (1 : ℝ) ≤ (2 : ℝ) ^ j ∧ (2 : ℝ) ^ j ≤ U) ∧
+      (J : ℝ) ^ 2 ≤ 4 * L ^ 2
+  have hX1 : 1 ≤ X := by
+    by_contra! h
+    linarith [Real.log_neg hX h]
+  have hP : 1 ≤ P := Real.one_le_rpow (by linarith) hB.le
+  have hP0 : 0 < P := zero_lt_one.trans_le hP
+  have hUcap : U ≤ 2 * X ^ (1 / 4 : ℝ) := by
+    have hY : windowY X ε ≤ X := by
+      unfold windowY
+      calc
+        _ ≤ X ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+        _ = _ := Real.rpow_one _
+    have hinv : P ^ (-1 : ℤ) ≤ 1 := by
+      rw [zpow_neg, zpow_one, ← one_div]
+      exact (div_le_one hP0).mpr hP
+    calc
+      U ≤ 2 * windowY X ε ^ (1 / 4 : ℝ) * 1 :=
+        mul_le_mul_of_nonneg_left hinv (mul_nonneg (by norm_num)
+          (Real.rpow_nonneg (Real.rpow_nonneg hX.le _) _))
+      _ ≤ _ := by
+        rw [mul_one]
+        exact mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow (Real.rpow_nonneg hX.le _) hY (by norm_num)) (by norm_num)
+  rcases le_or_gt U 1 with hU | hU
+  · refine ⟨0, by simpa using hU, fun j hj => (Nat.not_lt_zero j hj).elim, ?_⟩
+    simpa using (show 0 ≤ 4 * L ^ 2 by positivity)
+  have hU0 : 0 < U := zero_lt_one.trans hU
+  have hUlog : 0 ≤ Real.logb 2 U := Real.logb_nonneg (by norm_num) hU.le
+  have hUeq : (2 : ℝ) ^ Real.logb 2 U = U := Real.rpow_logb (by norm_num) (by norm_num) hU0
+  let J := ⌈Real.logb 2 U⌉₊
+  have hJL : (J : ℝ) ≤ 2 * L := by
+    have hl := Real.log_le_log hU0 hUcap
+    rw [Real.log_mul (by norm_num) (Real.rpow_pos_of_pos hX _).ne', Real.log_rpow hX] at hl
+    have hb : Real.logb 2 U ≤ 1 + L / 2 := by
+      rw [Real.logb, div_le_iff₀ (Real.log_pos (by norm_num))]
+      change Real.log U ≤ (1 + Real.log X / 2) * Real.log 2
+      nlinarith [mul_nonneg (show 0 ≤ Real.log X by linarith)
+        (show 0 ≤ Real.log 2 - 1 / 2 by linarith [Real.log_two_gt_d9])]
+    have hj := Nat.ceil_lt_add_one hUlog
+    linarith
+  refine ⟨J, ?_, ?_, ?_⟩
+  · rw [← hUeq, ← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
+  · intro j hj
+    refine ⟨one_le_pow₀ (by norm_num), ?_⟩
+    rw [← Real.rpow_natCast, ← hUeq]
+    exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.lt_ceil.mp hj).le
+  · calc
+      _ ≤ (2 * L) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hJL 2
+      _ = _ := by ring
 
 /-- Assembly: the exact statement of `leaf_lemma31_window`, combining the
 single block estimate, the dyadic partition identity, and the block count by

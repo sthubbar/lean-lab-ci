@@ -18,6 +18,7 @@ LEAF, with no sorry of its own.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_first_sum
+import LeanLab.KumchevLiu2007.CaseThreeClipped788
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.Case3BlockLeft1123
 
@@ -25,33 +26,6 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
-/-- LEAF: P0088 page 12, Case 3 of the proof of Lemma 3.4 with M = 1, on the
-left half [Y / 4, Y / 2], restricted to H < Y L^B / 2, the range where the
-block can be nonempty: the dyadic block 2^j ≤ d < 2^(j+1) of display 42 with
-2^j above V = y x^(-1/2) L^(-B), x = Y / 4, y = H. The paper writes
-d = d1 p p' d2 with L^B ≤ d1 p < V ≤ d1 p p', removes the side conditions by
-Lemma 3.3, cited to Kumchev 2006 Lemma 2.7, and applies Lemma 3.2, cited to
-Liu and Zhan 1997 Lemma 3.2. Class HARD, cited input. -/
-theorem leaf_case3_block_core (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        H < windowY X ε * Real.log X ^ B / 2 →
-        ∀ α : ℝ, ∀ q : ℕ, ∀ v : ℤ, IsCoprime v (q : ℤ) →
-        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
-        |(q : ℝ) * α - v| < (H / Real.log X ^ B)⁻¹ →
-        ∀ z : ℝ, 2 < z → z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
-        ∀ j : ℕ, H / Real.sqrt (windowY X ε / 4) / Real.log X ^ B < (2 : ℝ) ^ j →
-        (∫ t in (windowY X ε / 4)..(windowY X ε / 2),
-          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
-              (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H),
-            (∑ d ∈ (n.divisors.filter
-                (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
-                (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
-              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
-              fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
 
 /-- P0088 page 12, Case 3 of the proof of Lemma 3.4, outside the paper's range
 y ≤ x: for H ≥ Y L^B / 2 and 2^j > H (Y / 4)^(-1/2) L^(-B), every block weight
@@ -109,7 +83,7 @@ theorem case3_block_large_H (X ε B H z α : ℝ) (j : ℕ) (hY : 0 < windowY X 
 /-- P0088 page 12, Case 3 of the proof of Lemma 3.4 on the left half: the
 statement of `leaf_case3_block`, from `leaf_case3_block_core` for
 H < Y L^B / 2 and from `case3_block_large_H` otherwise.
-CONDITIONAL ON leaf_case3_block_core. -/
+Uses the closed leaf_case3_block_core. -/
 theorem case3_block_of_core (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,

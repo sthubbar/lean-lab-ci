@@ -168,6 +168,20 @@ theorem leaf_lemma71_exponent_le (C A : ℕ) :
         Real.log (N : ℝ) ^ (A * (3 * C) ^ C) := by
   sorry
 
+/-- The exponent comparison in the split of Lemma 7.1 fails at C and A equal
+to one. The paper applies the finite choice to the smaller exponent. -/
+theorem lemma71_exponent_comparison_false :
+    ¬ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Real.log (N : ℝ) ^ 6 ≤ Real.log (N : ℝ) ^ 3 := by
+  rintro ⟨N₀, H⟩
+  let N := max N₀ 4
+  have hN₀ : N₀ ≤ N := le_max_left _ _
+  have hN₄ : (4 : ℝ) ≤ N := by exact_mod_cast (le_max_right N₀ 4)
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hlog : 1 < Real.log (N : ℝ) := by
+    apply (Real.lt_log_iff_exp_lt hNpos).mpr
+    linarith [Real.exp_one_lt_d9]
+  exact (not_le_of_gt (pow_lt_pow_right₀ hlog (by norm_num : (3 : ℕ) < 6))) (H N hN₀)
+
 /-- The assembly: uniform Dirichlet approximation supplies the denominators for all
 frequencies, the pigeonhole choice supplies the modulus, and the exponent comparison bounds
 that modulus by the required logarithmic power. -/

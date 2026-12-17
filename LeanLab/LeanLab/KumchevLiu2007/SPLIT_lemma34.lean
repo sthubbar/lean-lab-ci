@@ -4,6 +4,7 @@ estimates and one mean-square recombination. The assembly does not invoke the
 original theorem.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_interior_left_half
+import LeanLab.KumchevLiu2007.Lemma34MoebiusOpen
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.LeftHalf1122
 
@@ -32,7 +33,80 @@ theorem lemma34_moebius_three_parts
               ∑ m ∈ (Finset.range (⌊2 * M⌋₊ + 1)).filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
                 ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter (fun k : ℕ => d ∣ k ∧ t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + y),
                   am m * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) := by
-  sorry
+  classical
+  let N : ℕ := ⌊Real.sqrt (3 * x)⌋₊
+  let T := Finset.range (N + 1)
+  let S := (Finset.range (⌊2 * M⌋₊ + 1)).filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M)
+  let W (m k : ℕ) := t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + y
+  let R (d : ℕ) := ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z
+  let μ (d : ℕ) : ℂ := ((ArithmeticFunction.moebius d : ℤ) : ℂ)
+  let phase (m k : ℕ) : ℂ := fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let F (d : ℕ) := μ d * ∑ m ∈ S, ∑ k ∈ T.filter (fun k => d ∣ k ∧ W m k), am m * phase m k
+  let L := Real.log x ^ B
+  let V := y * x ^ (-1 / 2 : ℝ) * Real.log x ^ (-B)
+  have hT : Finset.Icc 1 N = T.filter (· ≠ 0) := by
+    ext k
+    simp only [T, Finset.mem_Icc, Finset.mem_filter, Finset.mem_range]
+    omega
+  have hW (m : ℕ) : ¬W m 0 := by
+    simp [W, not_lt.mpr ht.le]
+  have hWT (m : ℕ) : (Finset.Icc 1 N).filter (W m) = T.filter (W m) := by
+    rw [hT]
+    ext k
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨hk, _⟩, hw⟩
+      exact ⟨hk, hw⟩
+    · rintro ⟨hk, hw⟩
+      refine ⟨⟨hk, ?_⟩, hw⟩
+      rintro rfl
+      exact hW m hw
+  have hWTD (m d : ℕ) :
+      ((Finset.Icc 1 N).filter (fun k => d ∣ k)).filter (W m) =
+        T.filter (fun k => d ∣ k ∧ W m k) := by
+    rw [Finset.filter_comm, hWT, Finset.filter_filter]
+    simp only [and_comm]
+  have hExpand (m : ℕ) :
+      ∑ k ∈ T.filter (W m), am m * roughWeight z k * phase m k =
+      ∑ d ∈ T.filter R, μ d * ∑ k ∈ T.filter (fun k => d ∣ k ∧ W m k), am m * phase m k := by
+    have h := Eq33RouteD.sum_roughWeight_eq_moebius_sum z N
+      (fun k => if W m k then am m * phase m k else 0)
+    simp only [mul_ite, mul_zero] at h
+    have hR : (Finset.Icc 1 N).filter R = (T.filter R).filter (· ≠ 0) := by
+      rw [hT, Finset.filter_comm]
+    change _ = ∑ d ∈ (Finset.Icc 1 N).filter R, μ d * _ at h
+    rw [hR, Finset.sum_filter] at h
+    calc
+      _ = ∑ k ∈ T.filter (W m), roughWeight z k * (am m * phase m k) := by
+        apply Finset.sum_congr rfl
+        intro k _
+        ring
+      _ = ∑ k ∈ Finset.Icc 1 N, if W m k then roughWeight z k * (am m * phase m k) else 0 := by
+        rw [← hWT m, Finset.sum_filter]
+      _ = _ := h.trans (by
+        apply Finset.sum_congr rfl
+        intro d _
+        by_cases hd : d = 0
+        · subst d
+          simp [μ]
+        · rw [ite_eq_left hd, ← Finset.sum_filter, hWTD])
+  have hpartition :
+      (∑ d ∈ T.filter R, F d) =
+        (∑ d ∈ T.filter (fun d => R d ∧ (d : ℝ) ≤ L), F d) +
+        (∑ d ∈ T.filter (fun d => R d ∧ L < (d : ℝ) ∧ (d : ℝ) ≤ V), F d) +
+        (∑ d ∈ T.filter (fun d => R d ∧ L < (d : ℝ) ∧ V < (d : ℝ)), F d) := by
+    simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    by_cases hr : R d <;> by_cases hL : (d : ℝ) ≤ L <;> by_cases hV : (d : ℝ) ≤ V <;>
+      simp [hr, hL, hV, lt_of_not_ge, not_lt.mpr]
+  calc
+    _ = ∑ m ∈ S, ∑ d ∈ T.filter R, μ d *
+        ∑ k ∈ T.filter (fun k => d ∣ k ∧ W m k), am m * phase m k :=
+      Finset.sum_congr rfl fun m _ => hExpand m
+    _ = ∑ d ∈ T.filter R, F d := by
+      rw [Finset.sum_comm]
+      simp only [F, Finset.mul_sum]
+    _ = _ := hpartition
 
 /-- LEAF Estimate the small-divisor part and record its finite-step square-integrability. After convolution of the bounded coefficients, the short quadratic mean-square estimate applies with a logarithmic saving. -/
 theorem lemma34_small_d (c : ℕ) (A : ℝ) (hA : 0 < A) :
@@ -108,7 +182,24 @@ theorem lemma34_three_part_mean_square
     (hh : (∫ t in x..(2 * x), ‖h t‖ ^ 2) ≤ K)
     (hl : (∫ t in x..(2 * x), ‖l t‖ ^ 2) ≤ K) :
     (∫ t in x..(2 * x), ‖f t‖ ^ 2) ≤ 9 * K := by
-  sorry
+  have horder : x ≤ 2 * x := by linarith
+  by_cases hfi : IntervalIntegrable (fun t => ‖f t‖ ^ 2) volume x (2 * x)
+  · have hI := ((hgi.add hhi).add hli).const_mul (3 : ℝ)
+    calc
+      _ ≤ ∫ t in x..(2 * x), 3 * (‖g t‖ ^ 2 + ‖h t‖ ^ 2 + ‖l t‖ ^ 2) := by
+        refine intervalIntegral.integral_mono_on horder hfi hI fun t ht => ?_
+        rw [hparts t ht.1 ht.2]
+        have hnorm := (norm_add_le (g t + h t) (l t)).trans
+          (add_le_add (norm_add_le (g t) (h t)) le_rfl)
+        refine (pow_le_pow_left₀ (norm_nonneg _) hnorm 2).trans ?_
+        nlinarith [sq_nonneg (‖g t‖ - ‖h t‖), sq_nonneg (‖g t‖ - ‖l t‖),
+          sq_nonneg (‖h t‖ - ‖l t‖)]
+      _ ≤ 9 * K := by
+        rw [intervalIntegral.integral_const_mul,
+          intervalIntegral.integral_add (hgi.add hhi) hli, intervalIntegral.integral_add hgi hhi]
+        linarith
+  · rw [intervalIntegral.integral_undef hfi]
+    positivity
 
 /-- The assembled statement, using only the five leaves above. -/
 theorem lemma34_split (c : ℕ) (A : ℝ) (hA : 0 < A) : ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∃ C x0 : ℝ, 0 < C ∧ ∀ x y : ℝ, x0 ≤ x → x ^ (1 / 2 : ℝ) ≤ y → y ≤ x → ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) → Real.log x ^ B ≤ (q : ℝ) → (q : ℝ) ≤ y * Real.log x ^ (-B) → |α - (a : ℝ) / (q : ℝ)| < 1 / (q : ℝ) ^ 2 → ∀ am : ℕ → ℂ, (∀ m : ℕ, ‖am m‖ ≤ ((Nat.divisors m).card : ℝ) ^ c) → ∀ M z : ℝ, 1 ≤ M → M ≤ x ^ (1 / 4 : ℝ) * Real.log x ^ (-2 * B) → 2 ≤ z → z ≤ y * x ^ (-1 / 2 : ℝ) * Real.log x ^ (-2 * B) → (∫ t in x..(2 * x), ‖∑ m ∈ (Finset.range (⌊2 * M⌋₊ + 1)).filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M), ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + y), am m * roughWeight z k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤ C * y ^ 2 * Real.log x ^ (-A) := by

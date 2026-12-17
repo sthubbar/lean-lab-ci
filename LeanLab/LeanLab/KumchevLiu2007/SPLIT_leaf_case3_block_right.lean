@@ -4,7 +4,7 @@ of Lemma 3.4: the Lemma 3.3 reduction to a bilinear form in v = p d1 with
 L^B ≤ v ≤ V, then Lemma 3.2 with divisor bounded coefficients b_u.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_leaf_large_cutoff_right_half
+import LeanLab.KumchevLiu2007.CaseThreeClipped788
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -34,39 +34,19 @@ theorem leaf_lemma32_tau_right (A : ℝ) (hA : 0 < A) (c : ℕ) :
                 a m * b (n / m)) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
-
-/-- LEAF: P0088 page 12, Case 3 of Lemma 3.4: write d = d1 p p' d2 with
-L^B ≤ d1 p < V ≤ d1 p p', remove p' < p, d ~ 2^j and d1 p p' ≥ V by
-Lemma 3.3 at a cost L^c, split v = p d1 in [L^B, V] into dyadic blocks,
-keep the worst block M. Here a_v is the coefficient of v, b_u that of
-u = k p' d2 with |b_u| ≤ tau(u)^c. Class HARD. -/
-theorem leaf_case3_lemma33_reduction_right :
-    ∃ c : ℕ, ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        ∀ α : ℝ, ∀ z : ℝ, 2 < z → z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
-        ∀ j : ℕ, H / Real.sqrt (windowY X ε / 2) / Real.log X ^ B < (2 : ℝ) ^ j →
-        ∃ a b : ℕ → ℂ, (∀ m : ℕ, ‖a m‖ ≤ 1) ∧
-          (∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ) ^ c) ∧
-          ∃ M : ℝ, Real.log X ^ B ≤ M ∧
-            M ≤ H / Real.sqrt (windowY X ε / 2) / Real.log X ^ B ∧
-        (∫ t in (windowY X ε / 2)..windowY X ε,
-          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
-              (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H),
-            (∑ d ∈ (n.divisors.filter
-                (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
-                (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
-              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
-              fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-          C * Real.log X ^ c *
-          (∫ t in (windowY X ε / 2)..windowY X ε,
-          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
-              (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H),
-            (∑ m ∈ n.divisors.filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
-                a m * b (n / m)) *
-              fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) := by
-  sorry
+  obtain ⟨B0, C, hB0, hC, h⟩ := BlockSplit628.type_two_written_window c A hA
+  have hX2 : (2 : ℝ) ≤ Real.exp 3 := by linarith [Real.add_one_le_exp (3 : ℝ)]
+  refine ⟨B0, hB0, fun B hB ε hε => ⟨C, Real.exp 3, hC, hX2, ?_⟩⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose w v hw hv M hM hMhi
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith [hX2.trans hX]) _
+  have hw' (n : ℕ) (hn : n ≠ 0) : ‖w n‖ ≤ (n.divisors.card : ℝ) ^ c := by
+    have hcard : 1 ≤ n.divisors.card := Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hn⟩
+    exact (hw n).trans (one_le_pow₀ (by exact_mod_cast hcard))
+  simpa only [BlockSplit628.quadraticEnergy, show 2 * (Y / 2) = Y by ring] using
+    h B hB ε hε X H hX hlo hhi α q a hcop hqlo hqhi hclose (Y / 2) M
+      (by linarith : Y / 4 ≤ Y / 2) (by linarith : Y / 2 ≤ Y) hM hMhi w v
+      hw' (fun n _ => hv n)
 
 /-- `leaf_case3_block_right` from the two leaves above. -/
 theorem leaf_case3_block_right_split (A : ℝ) (hA : 0 < A) :

@@ -25,6 +25,7 @@ because those two modules are not built in this checkout.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_first_sum
+import LeanLab.KumchevLiu2007.SPLIT_lemma34_large_right
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
@@ -159,7 +160,19 @@ theorem leaf_lemma31_type_one_right (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors.filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M), a m) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := LargeRight1122.leaf_lemma31_liu_zhan 0 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hWin⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose c hc M hM hMhi
+  have hX1 : 1 < X := by linarith [hX0.trans hX]
+  have hP : 0 < Real.log X ^ B := Real.rpow_pos_of_pos (Real.log_pos hX1) _
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith) _
+  refine hWin X H hX hlo hhi α q a hcop hqlo hqhi hclose c
+    (fun n => by simpa only [pow_zero] using hc n) M hM ?_
+  exact ((le_div_iff₀ hP).1 hMhi).trans
+    (Real.rpow_le_rpow (by positivity)
+      (show windowY X ε / 4 ≤ windowY X ε by linarith) (by norm_num))
 
 /-- LEAF: P0088 page 10, Lemma 3.2, cited to Liu and Zhan 1997 Lemma 3.2, in
 the lab form with x = Y / 2, t over [x, 2x] = [Y / 2, Y], y = H and
@@ -185,7 +198,17 @@ theorem leaf_lemma32_type_two_right (A : ℝ) (hA : 0 < A) :
                 a m * b (n / m)) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, C, hB0, hC, h⟩ := BlockSplit628.type_two_written_window 0 A hA
+  have hX2 : (2 : ℝ) ≤ Real.exp 3 := by linarith [Real.add_one_le_exp (3 : ℝ)]
+  refine ⟨B0, hB0, fun B hB ε hε => ⟨C, Real.exp 3, hC, hX2, ?_⟩⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose c d hc hd M hM hMhi
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith [hX2.trans hX]) _
+  simpa only [BlockSplit628.quadraticEnergy, show 2 * (Y / 2) = Y by ring] using
+    h B hB ε hε X H hX hlo hhi α q a hcop hqlo hqhi hclose (Y / 2) M
+      (by linarith : Y / 4 ≤ Y / 2) (by linarith : Y / 2 ≤ Y) hM hMhi c d
+      (fun n _ => by simpa only [pow_zero] using hc n)
+      (fun n _ => by simpa only [pow_zero] using hd n)
 
 /-- LEAF: P0088 page 12, Case 3 of the proof of Lemma 3.4, with M = 1: the
 dyadic block 2^j ≤ d < 2^(j+1) of display 42 when 2^j exceeds
@@ -211,7 +234,36 @@ theorem leaf_case3_block_right (A : ℝ) (hA : 0 < A) :
               ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := LargeRight1122.case3_of_lemma33_lemma32 A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hWin⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose z hz2 hz j hj
+  let Y := windowY X ε
+  let D := (2 : ℝ) ^ j
+  have hD : 1 ≤ D := one_le_pow₀ (by norm_num)
+  have hX1 : 1 < X := by linarith [hX0.trans hX]
+  have hY : 0 < Y := Real.rpow_pos_of_pos (by linarith) _
+  have hP : 0 < Real.log X ^ B := Real.rpow_pos_of_pos (Real.log_pos hX1) _
+  have hDhi : H ≤ D * Real.sqrt Y * Real.log X ^ B := by
+    have h := (div_lt_iff₀ (Real.sqrt_pos.2 (by linarith : 0 < Y / 2))).1
+      ((div_lt_iff₀ hP).1 hj)
+    change H < D * Real.log X ^ B * Real.sqrt (Y / 2) at h
+    calc
+      H ≤ D * Real.log X ^ B * Real.sqrt (Y / 2) := h.le
+      _ ≤ D * Real.log X ^ B * Real.sqrt Y :=
+        mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (show Y / 2 ≤ Y by linarith))
+          (mul_nonneg (zero_le_one.trans hD) hP.le)
+      _ = _ := by ring
+  refine le_of_eq_of_le ?_ (hWin X H hX hlo hhi α q a hcop hqlo hqhi hclose z hz2 hz D hD hDhi)
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  refine congrArg (fun s : ℂ => ‖s‖ ^ 2) (Finset.sum_congr rfl fun n _ => ?_)
+  congr 1
+  simp_rw [Finset.filter_filter, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  by_cases hd : Squarefree d
+  · simp [hd, D]
+  · simp [hd, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hd]
 
 /-- P0088 page 11, Cases 1 and 2 of the proof of Lemma 3.4: the block weight
 of display 42 as a sum over the dyadic divisors of the coefficient

@@ -1,4 +1,6 @@
 import LeanLab.KumchevLiu2007.Lemma34Case3Split
+import LeanLab.KumchevLiu2007.SPLIT_lemma34_case3_core
+import LeanLab.KumchevLiu2007.SPLIT_leaf_case3_lemma33_removal_core
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -23,7 +25,15 @@ theorem leaf_case3_moebius_factor (z V D : ℝ) (hV : 1 < V) (hVD : V ≤ D) (n 
         (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
       (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
       ((ArithmeticFunction.moebius d : ℤ) : ℂ) := by
-  sorry
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  rw [← Case3Core1122.moebius_block_case3_factor z V D hV hVD n hn.ne']
+  simp_rw [Finset.filter_filter, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro d _
+  by_cases hd : Squarefree d
+  · simp [hd]
+  · simp [hd, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hd]
 
 /-- LEAF: Remove the order, block, and crossing restrictions by a finite
 windowed comparison. The resulting first coefficients have absolute value at
@@ -48,7 +58,8 @@ theorem leaf_case3_finite_window_comparison (S : Finset ℕ)
         then ((ArithmeticFunction.moebius e : ℤ) : ℂ) *
           ((ArithmeticFunction.moebius f : ℤ) : ℂ)
         else 0) ≤ (J : ℝ) ^ 8 * E (fun n => ∑ e ∈ n.divisors, a e * b (n / e)) := by
-  sorry
+  exact Case3RemovalD1123.leaf_case3_finite_window_core S N J hS hJ l u H hl hlu c
+    P z D V hP hz hPV
 
 private theorem case3_dyadic_count_aux {x : ℝ} (hx : 3 ≤ x) :
     ∃ J : ℕ, x < (2 : ℝ) ^ J ∧ (J : ℝ) ≤ 3 * Real.log x := by

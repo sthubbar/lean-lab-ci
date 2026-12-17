@@ -175,6 +175,14 @@ theorem lemma71_choice_paper : ∀ (C A : ℕ) (W : ℤ), 1 ≤ W → ∃ N₀ :
     field_simp
     rfl
 
+/-- Displays 7.1 and 5.3. Proposition 5.1 follows from the weighted display
+with the frequency exponents in the order used in the paper. -/
+theorem prop51On_of_paper_display71 (R : ℕ → Finset ℕ) :
+    type_of% (fun hD => prop51On_of_adapted_display R (fun _ A => A)
+      (fun C A => A * (3 * C) ^ C) lemma71_choice_paper hD singular_series_lower) :=
+  fun hD => prop51On_of_adapted_display R (fun _ A => A)
+    (fun C A => A * (3 * C) ^ C) lemma71_choice_paper hD singular_series_lower
+
 /-- Rigidity of the approximation of `1/p`: if `1/p = a/q + ε` with `(a, q) = 1`, `q ≥ 1` and
 `|ε| ≤ K/(q N)` where `p K < N`, then `q = p`. -/
 theorem lemma71_rigid (p : ℕ) (hp : 1 ≤ p) (a : ℤ) (q : ℕ) (ε K N : ℝ) (hq : 1 ≤ q)
@@ -306,3 +314,4 @@ end LeanLab.Teravainen2016
 #print axioms LeanLab.Teravainen2016.lemma71_choice_refuted
 #print axioms LeanLab.Teravainen2016.lemma71_pigeonhole
 #print axioms LeanLab.Teravainen2016.lemma71_dirichlet
+#print axioms LeanLab.Teravainen2016.prop51On_of_paper_display71

@@ -9,12 +9,51 @@ additivity of the interval integral and adds the four constants.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_case2_middle_D
+import LeanLab.KumchevLiu2007.TypeTwoCaseWindows788
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Eq33RouteD
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 10 Lemma 3.2 and page 11 display 42.
+The full-window bilinear energy estimate bounds every ordered subinterval. -/
+theorem type_two_window_subinterval (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ j : ℕ, Real.log X ^ B < (2 : ℝ) ^ j →
+        (2 : ℝ) ^ j ≤ H / (Real.sqrt (windowY X ε) * Real.log X ^ B) →
+        ∀ c b : ℕ → ℂ, (∀ d : ℕ, ‖c d‖ ≤ (d.divisors.card : ℝ)) →
+        (∀ d : ℕ, c d ≠ 0 → (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j) →
+        (∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ)) →
+        ∀ l r : ℝ, windowY X ε / 4 ≤ l → l ≤ r → r ≤ windowY X ε →
+        (∫ t in l..r,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ m.divisors, c d * b (m / d)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.type_two_case_window_middle_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb l r hl hlr hr
+  let Y := windowY X ε
+  let F (t : ℝ) :=
+    ‖∑ m ∈ (squareWindow Y).filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        (∑ d ∈ m.divisors, c d * b (m / d)) *
+          fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hfi : IntervalIntegrable F volume (Y / 4) Y :=
+    short_sum_sq_intervalIntegrable _ _ _ _ _
+  have hmono : (∫ t in l..r, F t) ≤ ∫ t in Y / 4..Y, F t :=
+    intervalIntegral.integral_mono_interval hl hlr hr
+      (Filter.Eventually.of_forall (fun _ => sq_nonneg _)) hfi
+  exact hmono.trans (k X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb)
 
 /-- LEAF: the first quarter [Y / 4, 7Y / 16] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -38,7 +77,14 @@ theorem leaf_lemma32_window_split_q1 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_two_window_subinterval A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the second quarter [7Y / 16, 5Y / 8] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -62,7 +108,14 @@ theorem leaf_lemma32_window_split_q2 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_two_window_subinterval A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the third quarter [5Y / 8, 13Y / 16] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -86,7 +139,14 @@ theorem leaf_lemma32_window_split_q3 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_two_window_subinterval A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the fourth quarter [13Y / 16, Y] of the window mean square estimate, with Y = windowY X ε.
 The integration range is restricted to this strictly shorter quarter of the
@@ -110,7 +170,14 @@ theorem leaf_lemma32_window_split_q4 (A : ℝ) (hA : 0 < A) :
             (∑ d ∈ m.divisors, c d * b (m / d)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := type_two_window_subinterval A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  exact k X H hX hlo hhi α q a hcop hqlo hqhi hclose j hj hj' c b hc hsupp hb _ _
+    (by linarith) (by linarith) (by linarith)
 
 /-- Assembly of the full window mean square estimate from the four quarter
 leaves: the integral over [Y / 4, Y] is the sum of the integrals over the four

@@ -3,7 +3,7 @@ P0088 page 15, the remainder `leaf_weight_removal_remainder` of S5-KG1, split by
 identity into the prime powers with exponent at least two and the primes below the cutoff z0.
 burst-20261209 S5-KG1 p2. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_prime_weight_removal_parts
+import LeanLab.KumchevLiu2007.SPLIT_weight_removal_prime_powers_parts
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S5WeightRemoval
 
@@ -68,7 +68,7 @@ theorem leaf_weight_removal_prime_powers (B ε : ℝ)
           (fun m => if m.Prime then 0 else
             -(χ m * ((ArithmeticFunction.vonMangoldt m / Real.log (m : ℝ) : ℝ) : ℂ))) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  exact S6PrimePowers.prime_powers_of_parts B ε hB hε hε'
 
 /-- For X at least 256 the cutoff z0 lies below every m of the square window. -/
 lemma sp_z0_le (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) (X : ℝ) (hX : 256 ≤ X) (m : ℕ)
@@ -194,8 +194,7 @@ theorem weight_removal_remainder_of_parts (B ε : ℝ)
     _ = (2 * C1 + 2 * C2) * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by ring
 
 /-- The twin check against the KG1 LEAF. -/
-example : type_of% @weight_removal_remainder_of_parts =
-    type_of% @leaf_weight_removal_remainder := rfl
+example : type_of% @S6PrimePowers.prime_powers_of_parts = type_of% @leaf_weight_removal_prime_powers := rfl
 
 end LeanLab.KumchevLiu2007.BlockSplit628.S5WeightRemoval
 

@@ -144,7 +144,7 @@ theorem leaf_pair_main :
               (1 / max 1 (2 * M * |((((y : ℝ) - x)) / M - a / q) -
                 round ((((y : ℝ) - x)) / M - a / q)|))
           ≤ K * (B.card : ℝ) ^ (1 + ε) := by
-  sorry
+  exact small_set_rational_kernel
 
 /-- Green and Tao, proof of Proposition 4.1, page 10, the error term of the transported value at
 n equal to 0: there are at most |B|^2 pairs and at most M^(2/5) fractions, each costing 2/M, so

@@ -7,11 +7,11 @@ z1 = Y^(1/6 + eta/2) up to z0 = Y^(1/4) P^(-2), P = (log X)^B. The range of p is
 cut into J dyadic blocks 2^j at most p below 2^(j+1), J at most 3 log X, with
 `Eq33RouteD.dyadic_partition`, and the Cauchy inequality over the blocks is
 `Eq33RouteD.dyadic_mean_square_le`. Each block is Lemma 3.4 of page 11 with
-A + 2 in place of A, the LEAF `leaf_second_sum_block_F2085`, HARD.
+A + 2 in place of A, the proved estimate `leaf_second_sum_block_F2085`.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_rough_a23_hyp_F2085
+import LeanLab.KumchevLiu2007.RoughSecondRelative788
 
 namespace LeanLab.KumchevLiu2007.F2085
 
@@ -26,34 +26,6 @@ For z = z1 = Y^(1/6 + eta/2): z1 Y^(1/2) L^(2B) = Y^(2/3 + eta/2) L^(2B), which 
 at most Y^(2/3 + eta), hence at most H, once Y^(eta/2) is at least L^(2B), true
 for X large since Y = X^(7/12 + eps/2). The integral over Y/4 to Y is two
 windows x to 2x with x = Y/4 and x = Y/2. -/
-/-- LEAF: P0088 page 11 Lemma 3.4, as applied on page 15 after display 52 to the
-second sum of display 52, with x = Y, y = H, (m, k) = (p, m / p),
-z = z1 = Y^(1/6 + eta/2), for one dyadic block M at most p below 2M of the primes
-from z1 up to z0 = Y^(1/4) P^(-2), in the range of hypothesis A2.3 on page 7.
-Lemma 3.4 needs only y at most x, so H at most Y here. The bound is uniform
-in M; for M above z0 the block is empty. The hypothesis on
-alpha is display 41 with y = H. Class HARD. -/
-theorem leaf_second_sum_block_F2085 (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 → ∀ η : ℝ, 0 < η →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
-        windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε →
-        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
-        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
-        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
-        ∀ M : ℝ, 1 ≤ M →
-        (∫ t in windowY X ε / 4..windowY X ε,
-          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
-              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-            (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
-                windowY X ε ^ (1 / 6 + η / 2) ≤ (p : ℝ) ∧
-                (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
-                p ∣ m)).filter
-                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-              roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) *
-              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
 
 /-- Assembly: the exact statement of `leaf_second_sum_F2085` from the block
 leaf, by the dyadic partition and the Cauchy inequality over at most

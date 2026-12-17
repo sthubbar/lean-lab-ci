@@ -3,17 +3,30 @@ P0088 page 10 Lemma 3.1 and Liu and Zhan 1997 pages 381 to 385.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.TypeOneSquareWindowWeighted788
-import LeanLab.KumchevLiu2007.SPLIT_lemma34_large_right
 import LeanLab.KumchevLiu2007.Eq33RouteC
 
-namespace LeanLab.KumchevLiu2007.BlockSplit628
+namespace LeanLab.KumchevLiu2007.Eq33RouteD.LargeRight1122
 
-open Filter Task556a Eq33RouteD
+open Real Complex MeasureTheory Filter Task556a Eq33RouteD BlockSplit628
+open scoped BigOperators Topology
 
-/-- P0088 page 10 Lemma 3.1 for the right half of the written window.
-The lower length has a power margin over the square root endpoint. -/
-theorem type_one_liu_zhan_right_clean (c : ℕ) (A : ℝ) (hA : 0 < A) :
-    type_of% (LargeRight1122.leaf_lemma31_liu_zhan c A hA) := by
+/-- P0088 page 10 Lemma 3.1 and Liu and Zhan pages 381 to 385.
+The divisor-bounded Type I energy on the right half of the written window. -/
+theorem leaf_lemma31_liu_zhan (c : ℕ) (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ w : ℕ → ℂ, (∀ d : ℕ, ‖w d‖ ≤ (d.divisors.card : ℝ) ^ c) →
+        ∀ D : ℝ, 1 ≤ D → D * Real.log X ^ B ≤ windowY X ε ^ (1 / 4 : ℝ) →
+        (∫ t in (windowY X ε / 2)..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ m.divisors.filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D), w d) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
   let B0 : ℝ := 2 * A + (2 ^ (2 * (2 * c + 3)) : ℕ) + 2
   let J : ℕ := 2 ^ ((c + 1) * 2) - 1
   let C : ℝ := 2 * 4 ^ J + 8 * Real.sqrt (240 * (2 : ℝ) ^ (2 ^ (2 * (2 * c + 3)) : ℕ))
@@ -85,5 +98,17 @@ theorem type_one_liu_zhan_right_clean (c : ℕ) (A : ℝ) (hA : 0 < A) :
     type_one_square_window_weighted_energy_power c A (B - 1) X Y (Y / 2) H α D q a hA.le
       hB' (by linarith) hY hYX (by linarith) hMargin hHX hD hCut hcop
       (hPP'.trans hqlo.le) hqhi' (display41_of_minor hq hqhi hclose).le w (fun m _ => hw m)
+
+end LeanLab.KumchevLiu2007.Eq33RouteD.LargeRight1122
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+open Filter Task556a Eq33RouteD
+
+/-- P0088 page 10 Lemma 3.1 for the right half of the written window.
+The lower length has a power margin over the square root endpoint. -/
+theorem type_one_liu_zhan_right_clean (c : ℕ) (A : ℝ) (hA : 0 < A) :
+    type_of% (LargeRight1122.leaf_lemma31_liu_zhan c A hA) := by
+  exact LargeRight1122.leaf_lemma31_liu_zhan c A hA
 
 end LeanLab.KumchevLiu2007.BlockSplit628

@@ -5,19 +5,19 @@ following Case 2 of the proof of Lemma 3.4 on page 11.
 
 * `leaf_lemma32_window`: P0088 Lemma 3.2 of page 10 for a bilinear form with
   the first variable d in one dyadic block, in the window form of the parent
-  with x = Y, y = H, c = 1. LEAF, HARD.
+  with x = Y, y = H, c = 1. Proved.
 * `leaf_case2_convolution`: the rewriting of display 42 in Case 2 with the
   convolution b_u, the number of primes p of the block dividing u.
   Proved here.
 * `leaf_case2_coeff_bound`: the bounds of the two coefficients by tau and the
   dyadic support of the d coefficient. Proved here.
 
-The assembly has no sorry of its own. The parent QUESTION about H above Y
-stays inside `leaf_lemma32_window`.
+The Type II theorem on the clipped window also covers H above Y.
 
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_second_sum_dyadic_b
+import LeanLab.KumchevLiu2007.TypeTwoCaseWindowCore858
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
@@ -34,29 +34,6 @@ extremes: H = X^(7/18 + eps) gives V = X^(7/72 + 3 eps/4) L^(-B), a positive
 power of X, so the range of j is nonempty for large X. Display 41 follows from
 the hypotheses on q as in Case 1.
 -/
-/-- LEAF: P0088 Lemma 3.2 of page 10, with x = Y, y = H, c = 1, L = log X,
-applied with B - 1 for B, the variable m of the paper being d in the dyadic
-block 2^j at most d below 2^(j+1), L^B below 2^j at most H Y^(-1/2) L^(-B),
-and the variable k being n/d. Class HARD. -/
-theorem leaf_lemma32_window (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
-        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
-        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
-        ∀ j : ℕ, Real.log X ^ B < (2 : ℝ) ^ j →
-        (2 : ℝ) ^ j ≤ H / (Real.sqrt (windowY X ε) * Real.log X ^ B) →
-        ∀ c b : ℕ → ℂ, (∀ d : ℕ, ‖c d‖ ≤ (d.divisors.card : ℝ)) →
-        (∀ d : ℕ, c d ≠ 0 → (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j) →
-        (∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ)) →
-        (∫ t in windowY X ε / 4..windowY X ε,
-          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
-              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-            (∑ d ∈ m.divisors, c d * b (m / d)) *
-              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
 
 /-- Proved. Case 2 of the proof of Lemma 3.4, P0088 page 11: for m positive the
 double sum over p and over d dividing m/p equals the sum over d dividing m of

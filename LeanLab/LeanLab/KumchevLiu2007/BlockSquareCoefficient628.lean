@@ -3,16 +3,18 @@ The size of the corrected square coefficients on page 15 of P0088.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Decomp556a
+import LeanLab.KumchevLiu2007.Decomp506bBase
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628
 
 open Real MeasureTheory Filter Asymptotics Task556a
 attribute [local instance] Classical.propDecidable
 
-/-- PROVED. For e at most z0 at most sqrt u, the integral of 1/(t log t log(u/t)) over
-[z0, sqrt u] is at most 1/log z0. -/
-private theorem f2_integral_le (z0 u : ℝ) (hz : Real.exp 1 ≤ z0) (hzu : z0 ≤ Real.sqrt u) :
-    ∫ t in z0..Real.sqrt u, 1 / (t * Real.log t * Real.log (u / t)) ≤ 1 / Real.log z0 := by
+/-- The semiprime integral retains the logarithmic span of its limits. -/
+private theorem f2_integral_le_log_span (z0 u : ℝ) (hz : Real.exp 1 ≤ z0)
+    (hzu : z0 ≤ Real.sqrt u) :
+    (∫ t in z0..Real.sqrt u, 1 / (t * Real.log t * Real.log (u / t))) ≤
+      (Real.log (Real.sqrt u) - Real.log z0) / (Real.log z0 * Real.log (Real.sqrt u)) := by
   have he : 0 < Real.exp 1 := Real.exp_pos 1
   have hz0 : 0 < z0 := lt_of_lt_of_le he hz
   have hL : 1 ≤ Real.log z0 := by
@@ -46,16 +48,30 @@ private theorem f2_integral_le (z0 u : ℝ) (hz : Real.exp 1 ≤ z0) (hzu : z0 �
     intro x hx
     rw [Set.uIcc_of_le hzu] at hx
     exact ne_of_gt (lt_of_lt_of_le hz0 hx.1)
-  have hint : ∫ t in z0..Real.sqrt u, 1 / (L * M) * (1 / t) ≤ 1 / L := by
+  have hint : ∫ t in z0..Real.sqrt u, 1 / (L * M) * (1 / t) =
+      (M - L) / (L * M) := by
     rw [intervalIntegral.integral_const_mul, integral_one_div_of_pos hz0 hsu,
       Real.log_div hsu.ne' hz0.ne']
-    rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ hLM (by linarith)]
-    nlinarith
+    ring
   by_cases hf : IntervalIntegrable (fun t : ℝ => 1 / (t * Real.log t * Real.log (u / t)))
       MeasureTheory.volume z0 (Real.sqrt u)
-  · exact (intervalIntegral.integral_mono_on hzu hf hg hpt).trans hint
+  · exact (intervalIntegral.integral_mono_on hzu hf hg hpt).trans_eq hint
   · rw [intervalIntegral.integral_undef hf]
-    exact div_nonneg zero_le_one (by linarith)
+    exact div_nonneg (sub_nonneg.mpr hM) hLM.le
+
+/-- PROVED. For e at most z0 at most sqrt u, the integral of 1/(t log t log(u/t)) over
+[z0, sqrt u] is at most 1/log z0. -/
+private theorem f2_integral_le (z0 u : ℝ) (hz : Real.exp 1 ≤ z0) (hzu : z0 ≤ Real.sqrt u) :
+    ∫ t in z0..Real.sqrt u, 1 / (t * Real.log t * Real.log (u / t)) ≤ 1 / Real.log z0 := by
+  have hz0 : 0 < z0 := (Real.exp_pos 1).trans_le hz
+  have hL : 1 ≤ Real.log z0 := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hz
+  have hM := Real.log_le_log hz0 hzu
+  have hden : 0 < Real.log z0 * Real.log (Real.sqrt u) := by
+    exact mul_pos (by linarith) (by linarith)
+  refine (f2_integral_le_log_span z0 u hz hzu).trans ?_
+  rw [div_le_div_iff₀ hden (by linarith : 0 < Real.log z0), one_mul]
+  nlinarith
 
 /-- PROVED. For e at most z0 at most sqrt u, f2Weight z0 u is at most 2. -/
 private theorem f2Weight_le_two (z0 u : ℝ) (hz : Real.exp 1 ≤ z0) (hzu : z0 ≤ Real.sqrt u) :
@@ -185,6 +201,103 @@ theorem eventual_square_defect_bound (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
     · simpa only [Complex.norm_real, Real.norm_eq_abs] using abs_f2Weight_le_two z m h1 h2
     · simp
   exact (norm_sub_le _ _).trans (by linarith)
+
+/-- P0088 page 15. The smooth semiprime term has norm at most three
+on the square window for all sufficiently large X. -/
+theorem eventual_semiprime_model_norm_bound (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hε' : ε ≤ 7 / 18) :
+    ∃ X0 : ℝ, ∀ X ≥ X0, ∀ m ∈ squareWindow (windowY X ε),
+      ‖((f2Weight (windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ))
+          (m : ℝ) - 1 / Real.log (m : ℝ) : ℝ) : ℂ)‖ ≤ 3 := by
+  obtain ⟨X0, hX0⟩ := f2_ranges B hB ε hε hε'
+  refine ⟨X0, ?_⟩
+  intro X hX m hm
+  obtain ⟨hz, hzm⟩ := hX0 X hX m hm
+  set z := windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ)
+  have hs : Real.exp 1 ≤ Real.sqrt (m : ℝ) := hz.trans hzm
+  have hm1 : (1 : ℝ) ≤ m := Real.one_le_sqrt.mp (by linarith [Real.add_one_le_exp (1 : ℝ)])
+  have hlog : 1 ≤ Real.log (m : ℝ) := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) (hs.trans (Real.sqrt_le_self_iff.mpr (Or.inr hm1)))
+  have hrecip : ‖((1 / Real.log (m : ℝ) : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    exact (div_le_one (by linarith)).mpr hlog
+  have hf : ‖(f2Weight z (m : ℝ) : ℂ)‖ ≤ 2 := by
+    simpa only [Complex.norm_real, Real.norm_eq_abs] using abs_f2Weight_le_two _ _ hz hzm
+  rw [Complex.ofReal_sub]
+  exact (norm_sub_le _ _).trans (by linarith)
+
+
+/-- The smooth semiprime term retains the two logarithms in the denominator
+and the short logarithmic span of the prime-factor window. -/
+theorem eventual_semiprime_model_norm_log_span (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hε' : ε ≤ 7 / 18) :
+    ∀ᶠ X : ℝ in atTop, ∀ m ∈ squareWindow (windowY X ε),
+      ‖((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
+        1 / Real.log (m : ℝ) : ℝ) : ℂ)‖ ≤
+          2048 * B * Real.log (Real.log X) / (Real.log X) ^ 2 := by
+  obtain ⟨X0, hX0⟩ := f2_ranges B hB ε hε hε'
+  filter_upwards [eventually_ge_atTop X0, Task506b.prime_window_parameters B ε hB hε,
+    eventually_gt_atTop (1 : ℝ)] with X hX hparams hX1 m hm
+  obtain ⟨hL, hLL, hfloor, _, hlogfloor, _, _⟩ := hparams
+  obtain ⟨hz, hzm⟩ := hX0 X hX m hm
+  let Y := windowY X ε
+  let U := Y ^ (1 / 4 : ℝ)
+  let z := Task506b.z0 X B ε
+  let L := Real.log X
+  change Real.exp 1 ≤ z at hz
+  change z ≤ Real.sqrt (m : ℝ) at hzm
+  have hY : 0 < Y := Real.rpow_pos_of_pos (by linarith) _
+  have hU : 0 < U := Real.rpow_pos_of_pos hY _
+  have hz0 : 0 < z := (Real.exp_pos 1).trans_le hz
+  have hs0 : 0 < Real.sqrt (m : ℝ) := hz0.trans_le hzm
+  change 2 ≤ ⌊z / 2⌋₊ at hfloor
+  have hlogz : L / 32 ≤ Real.log z := hlogfloor.trans (Real.log_le_log
+    (by exact_mod_cast (by omega : 0 < ⌊z / 2⌋₊))
+    ((Nat.floor_le (by positivity : 0 ≤ z / 2)).trans (by linarith)))
+  have hlogm := hlogz.trans (Real.log_le_log hz0 hzm)
+  have hsqrt : Real.sqrt (m : ℝ) ≤ U := calc
+    _ ≤ Real.sqrt (Real.sqrt Y) := Real.sqrt_le_sqrt (Finset.mem_filter.mp hm).2.2.le
+    _ = _ := by
+      rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hY.le]
+      norm_num [U]
+  have hzlog : Real.log U - Real.log z = 2 * B * Real.log L := by
+    change Real.log U - Real.log (U * (L ^ B) ^ (-2 : ℤ)) = _
+    rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv,
+      Real.log_div hU.ne' (pow_pos (Real.rpow_pos_of_pos hL B) 2).ne',
+      Real.log_pow, Real.log_rpow hL]
+    push_cast
+    ring
+  have hspan : Real.log (Real.sqrt (m : ℝ)) - Real.log z ≤ 2 * B * Real.log L := by
+    rw [← hzlog]
+    exact sub_le_sub_right (Real.log_le_log hs0 hsqrt) _
+  let f (t : ℝ) := 1 / (t * Real.log t * Real.log ((m : ℝ) / t))
+  have hnonneg : 0 ≤ ∫ t in z..Real.sqrt (m : ℝ), f t := by
+    apply intervalIntegral.integral_nonneg hzm
+    intro t ht
+    have ht0 : 0 < t := hz0.trans_le ht.1
+    have hh : Real.sqrt (m : ℝ) ≤ (m : ℝ) / t := by
+      rw [le_div_iff₀ ht0]
+      nlinarith [Real.mul_self_sqrt (Nat.cast_nonneg m), ht.2]
+    have htlog := hlogz.trans (Real.log_le_log hz0 ht.1)
+    have hqlog := hlogm.trans (Real.log_le_log hs0 hh)
+    exact one_div_nonneg.mpr (mul_nonneg (mul_nonneg ht0.le (by linarith)) (by linarith))
+  have hdef : f2Weight z (m : ℝ) - 1 / Real.log (m : ℝ) =
+      ∫ t in z..Real.sqrt (m : ℝ), f t := by unfold f2Weight f; ring
+  change ‖((f2Weight z (m : ℝ) - 1 / Real.log (m : ℝ) : ℝ) : ℂ)‖ ≤ _
+  rw [hdef, Complex.norm_real, Real.norm_of_nonneg hnonneg]
+  have hL32 : 0 < L / 32 := by positivity
+  have hd : (L / 32) ^ 2 ≤ Real.log z * Real.log (Real.sqrt (m : ℝ)) := by
+    rw [pow_two]
+    exact mul_le_mul hlogz hlogm (by positivity) (by linarith)
+  calc
+    _ ≤ (Real.log (Real.sqrt (m : ℝ)) - Real.log z) /
+        (Real.log z * Real.log (Real.sqrt (m : ℝ))) :=
+      f2_integral_le_log_span z m hz hzm
+    _ ≤ (2 * B * Real.log L) / (L / 32) ^ 2 :=
+      (div_le_div_of_nonneg_right hspan ((sq_pos_of_pos hL32).trans_le hd).le).trans
+        (div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos hL32) hd)
+    _ = _ := by dsimp [L]; field_simp; ring
 
 #print axioms f2_integral_le
 #print axioms f2Weight_le_two

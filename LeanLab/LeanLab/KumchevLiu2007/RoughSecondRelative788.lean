@@ -3,18 +3,36 @@ P0088 page 7 hypothesis A2.3 and page 15 display 52.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.RoughSecondWritten788
-import LeanLab.KumchevLiu2007.SPLIT_leaf_second_sum_F2085
+import LeanLab.KumchevLiu2007.SPLIT_rough_a23_hyp_F2085
 
-namespace LeanLab.KumchevLiu2007.BlockSplit628
+namespace LeanLab.KumchevLiu2007.F2085
 
-open Filter MeasureTheory Task556a Eq33RouteD
-open scoped BigOperators
+open Real Complex Filter MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d Task628
+open BlockSplit628 Eq33RouteD
+open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
-/-- P0088 page 15 display 52. The second rough sum in a dyadic prime block
-has the required mean square on the relative range of hypothesis A2.3. -/
-theorem lemma34_second_sum_block_F2085_clean (A : ℝ) (hA : 0 < A) :
-    type_of% (F2085.leaf_second_sum_block_F2085 A hA) := by
+/-- P0088 page 15 display 52. The second rough sum on a relative dyadic prime block. -/
+theorem leaf_second_sum_block_F2085 (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 → ∀ η : ℝ, 0 < η →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
+        windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ M : ℝ, 1 ≤ M →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+                windowY X ε ^ (1 / 6 + η / 2) ≤ (p : ℝ) ∧
+                (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
+                p ∣ m)).filter
+                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+              roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
   obtain ⟨B0, C, hB0, hC, h⟩ := cofactor_dyadic_energy_of_cutoff (A + 2) (by linarith)
   refine ⟨B0, hB0, fun B hB ε hε hεhi η hη => ?_⟩
   obtain ⟨T, hT⟩ := eventually_atTop.mp
@@ -77,6 +95,20 @@ theorem lemma34_second_sum_block_F2085_clean (A : ℝ) (hA : 0 < A) :
       _ ≤ H := hlo
   exact cofactorEnergy_of_dyadic hX3 hYX hab hC.le
     (h B hB X Y H z hX3 hL4 hY hYX hHmargin (hhi.trans hYX) hz hPz α q a hcop hqP hqQ hclose M)
+
+end LeanLab.KumchevLiu2007.F2085
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+open Filter MeasureTheory Task556a Eq33RouteD
+open scoped BigOperators
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 15 display 52. The second rough sum in a dyadic prime block
+has the required mean square on the relative range of hypothesis A2.3. -/
+theorem lemma34_second_sum_block_F2085_clean (A : ℝ) (hA : 0 < A) :
+    type_of% (F2085.leaf_second_sum_block_F2085 A hA) :=
+  F2085.leaf_second_sum_block_F2085 A hA
 
 /-- P0088 page 15 display 52. The prime block bounds sum to the full second
 rough estimate on the relative range. -/

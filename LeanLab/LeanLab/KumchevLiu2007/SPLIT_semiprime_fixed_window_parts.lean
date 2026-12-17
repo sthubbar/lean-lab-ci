@@ -11,6 +11,7 @@ of log X below the main term, which costs nothing in the energy. burst-20261210 
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_semiprime_fixed_window
+import LeanLab.KumchevLiu2007.SPLIT_semiprime_density_proofs
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Semiprime
 
@@ -54,7 +55,10 @@ theorem leaf_semiprime_density_integral (B ε : ℝ)
             1 / ((p : ℝ) * Real.log ((m : ℝ) / p))) -
           (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
           C * (Real.log X ^ B) ^ (-2 : ℤ) := by
-  sorry
+  exact S7DensityProof.semiprime_density_integral_proved B ε hB hε hε'
+
+example : type_of% @S7DensityProof.semiprime_density_integral_proved =
+    type_of% @leaf_semiprime_density_integral := rfl
 
 /-- P0088 page 5 hypothesis A2.2 in the fixed window form. For fixed coefficients the
 fixed window square sum is a bounded measurable step function. -/
@@ -177,7 +181,7 @@ theorem additiveSquareEnergy_le_of_norm_le {Y u η : ℝ} (hY : 0 < Y) (hu : 0 �
 `leaf_semiprime_fixed_energy_discrete` and `leaf_semiprime_density_integral`: the integral
 model differs from the discrete density by a pointwise error, whose energy is at most a
 constant times W ^ 2 (log X ^ B) ^ (-4) since u is at most 3 W and sqrt Y at most W.
-CONDITIONAL ON `leaf_semiprime_fixed_energy_discrete` and `leaf_semiprime_density_integral`. -/
+CONDITIONAL ON `leaf_semiprime_fixed_energy_discrete`. -/
 theorem semiprime_fixed_energy_of_parts (B ε : ℝ)
     (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →

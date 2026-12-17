@@ -1535,6 +1535,109 @@ theorem half_interval_separation {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
       exact hout ⟨by linarith, by linarith⟩
     exact lt_min (by linarith) (by linarith)
 
+private theorem fejer_integral_le_of_away {m : ℕ} (hm : 1 ≤ m) {h c d : ℝ}
+    (hh : 0 < h) (hcd : c ≤ d) (haway : ∀ u ∈ Set.Icc c d, h ≤ distInt u) :
+    (∫ u in c..d, (1 / (m : ℝ)) * ‖∑ k : Fin m, eC ((k : ℝ) * u)‖ ^ 2) ≤
+      (d - c) / ((m : ℝ) * (2 * h) ^ 2) := by
+  have hle := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hcd
+    ((continuous_Kf m).intervalIntegrable c d) intervalIntegrable_const
+    (fun u hu => Kf_le_of_away m hm hh (haway u hu))
+  simpa only [intervalIntegral.integral_const, smul_eq_mul, div_eq_mul_inv, one_mul] using hle
+
+/-- Page 11. Integrating the Fejér kernel over a trimmed interval gives a Fourier test
+with explicit complexity, an inner plateau and a uniform exterior bound. -/
+theorem half_interval_bump_quantitative (m N : ℕ) (hm : 1 ≤ m) (hN : 0 < N)
+    (h : ℝ) (hh : 0 < h) (hh' : h ≤ 1 / 24) :
+    ∃ ψ : ℤ → ℝ, FourierComplexityLE ψ (m * m) ∧ (∀ n, 0 ≤ ψ n ∧ ψ n ≤ 1) ∧
+      (∀ n : ℤ, |(n : ℝ) / N - 5 / 12| ≤ 1 / 12 - 2 * h →
+        1 - 1 / ((m : ℝ) * (2 * h) ^ 2) ≤ ψ n) ∧
+      (∀ n : ℕ, n < N → n ∉ half N → ψ n ≤ 1 / ((m : ℝ) * (2 * h) ^ 2)) := by
+  let a : ℝ := 1 / 12 - h
+  have ha : 0 < a := by dsimp [a]; linarith
+  have ha' : 2 * a ≤ 1 := by dsimp [a]; linarith
+  let x (n : ℤ) : ℝ := (n : ℝ) / N - 5 / 12
+  let ψ (n : ℤ) : ℝ :=
+    ∫ u in (x n - a)..(x n + a), (1 / (m : ℝ)) * ‖∑ k : Fin m, eC ((k : ℝ) * u)‖ ^ 2
+  refine ⟨ψ, ?_, fun n => ⟨bump_nonneg m a (x n) ha.le, bump_le_one m hm ha.le ha' (x n)⟩,
+    ?_, ?_⟩
+  · let phase (p : Fin m × Fin m) : ℝ := (p.2 : ℝ) - (p.1 : ℝ)
+    let c (p : Fin m × Fin m) : ℂ :=
+      (1 / (m : ℂ)) * ∫ u in (-a)..a, eC (phase p * u)
+    let e : Fin m × Fin m ≃ Fin (m * m) := finProdFinEquiv
+    refine ⟨fun i => c (e.symm i) * eC (-(phase (e.symm i) * (5 / 12))),
+      fun i => phase (e.symm i) / N, ?_, ?_⟩
+    · intro i
+      rw [norm_mul, eC_norm_one, mul_one]
+      have hmR : (1 : ℝ) ≤ m := by exact_mod_cast hm
+      have hc := bump_coeff_norm_le m hm ha.le (ha'.trans hmR) (phase (e.symm i))
+      exact hc.trans (by exact_mod_cast (show 1 ≤ m * m from Nat.mul_pos hm hm))
+    · intro n
+      change (ψ n : ℂ) = _
+      rw [show (ψ n : ℂ) = ∑ p : Fin m × Fin m, c p * eC (phase p * x n) from
+        bump_expand m a (x n)]
+      refine Fintype.sum_equiv e _ _ (fun p => ?_)
+      simp only [Equiv.symm_apply_apply]
+      rw [mul_assoc (c p), ← eC_add']
+      congr 2
+      dsimp [x]
+      ring
+  · intro n hn
+    have hclose : distInt (x n) ≤ a - h := by
+      have := (distInt_le_abs_b (x n)).trans hn
+      dsimp [a]
+      linarith
+    have haway (u : ℝ) (hu : u ∈ Set.Icc (x n + a) (x n - a + 1)) :
+        h ≤ distInt u := by
+      have hra : a - h < a := by linarith
+      have h₁ := distInt_ge_of_near_int hclose hra (by linarith : a ≤ 1 / 2 + (a - h))
+        hu.1 hu.2
+      linarith
+    have htail := fejer_integral_le_of_away hm hh (by linarith : x n + a ≤ x n - a + 1) haway
+    have htail' : (∫ u in (x n + a)..(x n - a + 1),
+          (1 / (m : ℝ)) * ‖∑ k : Fin m, eC ((k : ℝ) * u)‖ ^ 2) ≤
+          1 / ((m : ℝ) * (2 * h) ^ 2) := by
+      refine htail.trans (div_le_div_of_nonneg_right ?_ (by positivity))
+      linarith
+    have hsplit := intervalIntegral.integral_add_adjacent_intervals
+      (bump_int' m a (x n)) ((continuous_Kf m).intervalIntegrable (x n + a) (x n - a + 1))
+    change ψ n + _ = _ at hsplit
+    rw [Kf_interval_one m hm (x n - a)] at hsplit
+    linarith
+  · intro n hn hnot
+    have hNr : (0 : ℝ) < N := by exact_mod_cast hN
+    have hz0 : 0 ≤ (n : ℝ) / N := by positivity
+    have hz1 : (n : ℝ) / N ≤ 1 :=
+      (div_le_one hNr).mpr (by exact_mod_cast hn.le)
+    have hout : ¬ (1 / 3 < (n : ℝ) / N ∧ (n : ℝ) / N < 1 / 2) := by
+      intro hmem
+      refine hnot (mem_filter.mpr ⟨mem_range.mpr hn, ?_, ?_⟩)
+      · linarith [(lt_div_iff₀ hNr).mp hmem.1]
+      · linarith [(div_lt_iff₀ hNr).mp hmem.2]
+    have hsep : 1 / 12 ≤ distInt (x n) := by
+      have hx : x n = (n : ℝ) / N - 5 / 12 := by simp [x]
+      by_cases hsign : 0 ≤ x n
+      · rw [distInt_eq_min hsign (by linarith)]
+        have hr : 1 / 2 ≤ (n : ℝ) / N := by
+          by_contra! hr
+          exact hout ⟨by linarith, hr⟩
+        exact le_min (by linarith) (by linarith)
+      · rw [← distInt_neg (x n), distInt_eq_min (by linarith) (by linarith)]
+        have hl : (n : ℝ) / N ≤ 1 / 3 := by
+          by_contra! hl
+          exact hout ⟨hl, by linarith⟩
+        exact le_min (by linarith) (by linarith)
+    have haway (u : ℝ) (hu : u ∈ Set.Icc (x n - a) (x n + a)) : h ≤ distInt u := by
+      have habs : |x n - u| ≤ a := abs_le.mpr ⟨by linarith [hu.2], by linarith [hu.1]⟩
+      have := distInt_le_distInt_add_abs u (x n)
+      dsimp [a] at habs
+      linarith
+    refine (fejer_integral_le_of_away hm hh (by linarith : x n - a ≤ x n + a) haway).trans
+      (div_le_div_of_nonneg_right ?_ (by positivity))
+    linarith
+
+#print axioms fejer_integral_le_of_away
+#print axioms half_interval_bump_quantitative
+
 /-- Page 11, the elementary bump for the shorter interval route.
 Its Fourier complexity is independent of N and its tail is uniformly at most epsilon.
 The polynomial has a small tail rather than exact compact support. -/
@@ -2133,11 +2236,6 @@ end Teravainen2016_wps_helpers
 /-- LEAF. Page 9, Proposition 3.2, with the bounded shift reading in Transference.lean.
 CONDITIONAL ON the weighted prime distribution estimate proved in Sections 5 through 10. -/
 theorem paper_weighted_prime_input : Prop32 := by sorry
-
-/-- LEAF. Page 11, the half interval refinement of Proposition 3.2.
-CONDITIONAL ON this weighted prime distribution refinement.
-This refinement is not the printed dyadic Proposition 3.2. -/
-theorem paper_half_interval_input : Prop32Half := by sorry
 
 /-- Page 9, Proposition 3.3, and pages 13 to 17. The capped Selberg restriction estimate applies on comparable scales. -/
 theorem paper_cross_scale_restriction_input : Prop33Cross := cross_scale_prime_restriction

@@ -4,7 +4,7 @@ Each assembly is CONDITIONAL ON the named unresolved inputs in MainInputs.lean.
 The elementary reductions have separate clean axiom logs.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.Teravainen2016.MainInputs
+import LeanLab.Teravainen2016.HalfIntervalRefinement
 
 namespace LeanLab.Teravainen2016
 

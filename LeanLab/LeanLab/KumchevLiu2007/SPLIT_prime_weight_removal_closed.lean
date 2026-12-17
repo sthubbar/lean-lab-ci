@@ -6,8 +6,7 @@ P0088 page 15, the removal of the von Mangoldt weight in the prime part of the r
 `prime_weight_removal_of_parts` and `weight_removal_remainder_of_parts` with the proved inputs.
 burst-20261210 S6. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_weight_removal_prime_powers_parts
-import LeanLab.KumchevLiu2007.SPLIT_weight_removal_log_freeze_parts
+import LeanLab.KumchevLiu2007.SPLIT_prime_weight_removal_parts
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S6Closed
 

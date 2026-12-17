@@ -12,6 +12,7 @@ of Lemma 3.4 on page 11 with x = Y, y = H, (m, k) = (1, m).
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_first_sum_F2085
+import LeanLab.KumchevLiu2007.TypeOneLemma34Halves788
 
 namespace LeanLab.KumchevLiu2007.F2085
 
@@ -57,30 +58,6 @@ below x^(1/4) L^(-B) for x = Y/4 and Y/2, since Y = X^(7/12 + eps/2) and L =
 log X. The window Y/4 to Y is the two windows x to 2x. Display 41 from the
 hypotheses on q, with log x at most L, as B is replaced by B - 1.
 -/
-/-- LEAF: P0088 Lemma 3.1 of page 9, with x = Y/4 and x = Y/2, y = H, c = 1,
-L = log X, for a type I coefficient b_r with |b_r| at most 1 supported on one
-dyadic block 2^j at most r below 2^(j+1) with 2^j at most L^B, so R at most
-x^(1/4) L^(-B); the sum over m with r dividing m is the sum over m = rk of the
-paper. Class HARD. -/
-theorem leaf_lemma31_window_F2085 (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 → ∀ η : ℝ, 0 < η →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
-        windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε →
-        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
-        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
-        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
-        ∀ j : ℕ, (2 : ℝ) ^ j ≤ Real.log X ^ B →
-        ∀ b : ℕ → ℂ, (∀ r : ℕ, ‖b r‖ ≤ 1) →
-        (∀ r : ℕ, b r ≠ 0 → (2 : ℝ) ^ j ≤ (r : ℝ) ∧ (r : ℝ) < 2 * 2 ^ j) →
-        (∫ t in windowY X ε / 4..windowY X ε,
-          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
-              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-            (∑ r ∈ m.divisors, b r) *
-              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
-
 /-- Assembly: the exact statement of `leaf_case1_F2085`. -/
 theorem leaf_case1_F2085_split (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →

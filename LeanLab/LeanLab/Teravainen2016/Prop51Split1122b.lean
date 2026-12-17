@@ -7,31 +7,12 @@ cited LEAFs on each range. The deeper layers, Theorem 6.5 and the verification o
 in Sections 8 to 10, stay inside the LEAF for display (7.1).
 burst-20261122 S69. AI wrote the Lean code. The binary Goldbach conjecture is OPEN.
 -/
-import LeanLab.Teravainen2016.WeightedPrimeSplit
+import LeanLab.Teravainen2016.SingularLower1122d
 
 open Finset
 open scoped Classical
 
 namespace LeanLab.Teravainen2016
-
-/-- The local factor of the singular product `𝔖(L)` of Definition 6.1, page 21, at the prime `p`
-for `L(n) = K n + c`: for `p ≡ -1 (mod 4)`, `p ≠ 3` it is
-`(1 - |{n ∈ ℤ_p : L(n) ≡ 0 or 1}|/p)(1 - 2/p)^{-1}`; for `p ≢ -1 (mod 4)` it is
-`(1 - |{n ∈ ℤ_p : L(n) ≡ 0}|/p)(1 - 1/p)^{-1}`; the prime `3` lies in neither product of
-Definition 6.1, so its factor is `1`. -/
-noncomputable def singularLocal (K c : ℤ) (p : ℕ) : ℝ :=
-  if p % 4 = 3 then
-    (if p = 3 then 1 else
-      (1 - (#((range p).filter (fun n : ℕ => (K * n + c) % p = 0 ∨ (K * n + c) % p = 1)) : ℝ) / p) *
-        (1 - 2 / (p : ℝ))⁻¹)
-  else
-    (1 - (#((range p).filter (fun n : ℕ => (K * n + c) % p = 0)) : ℝ) / p) * (1 - 1 / (p : ℝ))⁻¹
-
-/-- The singular product `𝔖(L)` of Definition 6.1, page 21, for `L(n) = K n + c` with `K ≠ 0`.
-At a prime `p ∤ K` the residues `n ∈ ℤ_p` with `L(n) ≡ 0` are one and those with `L(n) ≡ 0 or 1`
-are two, so the factor of Definition 6.1 at `p ∤ K` is `1` and the product runs over `p ∣ K`. -/
-noncomputable def singularS (K c : ℤ) : ℝ :=
-  ∏ p ∈ K.natAbs.primeFactors, singularLocal K c p
 
 /-- The conclusion of Lemma 7.1, page 29, for frequencies `α₁, …, α_C`, the modulus `W`, the
 scale `N` and the constants `A`, `B`: each `α_k = W a_k / q_k + ε_k` with `(a_k, q_k) = 1`,
@@ -72,15 +53,6 @@ def Display71On (R : ℕ → Finset ℕ) : Prop :=
           ∑ n ∈ ((R N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
             (fun n => n % Q = c₀), χ (t - n)
 
-/-- The lower half of the display `𝔖(L) ≍ (W/φ(W))^{3/2} Q/|𝒬|` on page 30, from (5.2) and the
-amenability of `W n + b`, with an absolute constant. -/
-def SingularLower : Prop :=
-  ∃ cS : ℝ, 0 < cS ∧ ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → ∀ b : ℤ, Amenable (WW J w) b →
-    ∀ Q : ℕ, 1 ≤ Q → ∀ c₀ ∈ QRes Q (WW J w) b,
-      cS * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
-          ((Q : ℝ) / #(QRes Q (WW J w) b)) ≤
-        singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b)
-
 /-! ### The leaves -/
 
 /-- LEAF: Lemma 7.1, page 29, cited there as Matomäki and Shao Lemma 3.2: Dirichlet
@@ -101,19 +73,29 @@ printed: the paper states (7.1) and Proposition 5.1 for dyadic ranges only; the 
 claims Sections 6 to 10 work for this interval as well. -/
 theorem display71_half : Display71On half := by sorry
 
-/-- LEAF: the comparison `𝔖(L) ≫ (W/φ(W))^{3/2} Q/|𝒬|` on page 30. Class MEDIUM. The primes
-`p ∣ Q`, `p ∤ W` give exactly `Q/|𝒬|` by (5.2); the primes `p ∣ W` give
-`∏ (1 - 2/p)^{-1}` over `p ≡ -1 (mod 4)`, `p ≠ 3`, times `∏ (1 - 1/p)^{-1}` over `p ≢ -1 (mod 4)`,
-which is `≍ (W/φ(W))^{3/2}` uniformly in `w` by Mertens' theorem in the classes mod 4. -/
-theorem singular_series_lower : SingularLower := by sorry
-
 /-! ### Assembly -/
 
-theorem WW_pos' (J w : ℕ) : 0 < WW J w := Wmod_pos (fun q hq => (Sw_spec w q hq).1)
-
-/-- Proposition 5.1 on `R` from Lemma 7.1, display (7.1) on `R` and the singular series
-comparison: the reduction on pages 29 to 30. -/
-theorem prop51On_of_display71 (R : ℕ → Finset ℕ) (h71 : Lemma71Choice) (hD : Display71On R)
+/-- The display 7.1 reduction uses the same frequency parameters in the
+modulus selection and the analytic estimate. The two exponents can be
+chosen independently for these premises. -/
+theorem prop51On_of_adapted_display (R : ℕ → Finset ℕ) (threshold precision : ℕ → ℕ → ℕ)
+    (h71 : ∀ (C A : ℕ) (W : ℤ), 1 ≤ W → ∃ N₀ : ℕ, ∀ α : Fin C → ℝ, ∀ N : ℕ, N₀ ≤ N →
+      ∃ Q : ℕ, 1 ≤ Q ∧ (Q : ℝ) ≤ Real.log N ^ (A * (3 * C) ^ C) ∧
+        Lemma71Adapted α W N (threshold C A) (precision C A) Q)
+    (hD :
+      ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ Cc : ℕ, ∃ A : ℕ, ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → (Cc : ℝ) ^ 20 ≤ w →
+        ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ χ : ℤ → ℝ, (∀ n, 0 ≤ χ n) →
+        ∀ (c : Fin Cc → ℂ) (α : Fin Cc → ℝ), (∀ k, ‖c k‖ ≤ Cc) →
+          (∀ n : ℤ, (χ n : ℂ) = ∑ k, c k * eC (α k * n)) →
+        ∀ N : ℕ, N₀ ≤ N → ∀ Q : ℕ, 1 ≤ Q → (Q : ℝ) ≤ Real.log N ^ (A * (3 * Cc) ^ Cc) →
+        Lemma71Adapted α (WW J w) N (threshold Cc A) (precision Cc A) Q →
+        ∀ b : ℤ, 0 ≤ b → b < WW J w → Amenable (WW J w) b →
+        ∀ t : ℤ, |(t : ℝ)| ≤ 5 * (N : ℝ) / 3 → ∀ c₀ ∈ QRes Q (WW J w) b,
+          δ₀ * singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) *
+              (∑ n ∈ (R N).filter (fun n => n % Q = c₀), χ (t - n) - ε * N / Q) ≤
+            Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
+              ∑ n ∈ ((R N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
+                (fun n => n % Q = c₀), χ (t - n))
     (hS : SingularLower) : Prop51On R := by
   obtain ⟨δ₀, hδ₀, H71⟩ := hD
   obtain ⟨cS, hcS, HS⟩ := hS
@@ -204,6 +186,12 @@ theorem prop51On_of_display71 (R : ℕ → Finset ℕ) (h71 : Lemma71Choice) (hD
     calc Φ * (δ₀ * (cS * P * r) * X) ≤ Φ * (Real.log N ^ ((3 : ℝ) / 2) * G) :=
           mul_le_mul_of_nonneg_left (le_trans e2 e3) hΦ0
       _ = Real.log N ^ ((3 : ℝ) / 2) * Φ * G := by ring
+
+/-- Proposition 5.1 on `R` from Lemma 7.1, display (7.1) on `R` and the singular series
+comparison: the reduction on pages 29 to 30. -/
+theorem prop51On_of_display71 (R : ℕ → Finset ℕ) (h71 : Lemma71Choice) (hD : Display71On R)
+    (hS : SingularLower) : Prop51On R :=
+  prop51On_of_adapted_display R (fun C A => A * (3 * C) ^ C) (fun _ A => A) h71 hD hS
 
 /-- Proposition 5.1 for `n ∼ N/3`, the statement of `prop51_dyad`, from the leaves. -/
 theorem prop51_dyad_of_leaves : Prop51On dyad :=

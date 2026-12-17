@@ -1,5 +1,6 @@
 import Mathlib
 import LeanLab.OpenProblems.LeafCandidateCountCertificate
+import LeanLab.OpenProblems.P2M_leaf_candidate_count_small
 
 /-!
 # SPLIT of `leaf_candidate_count_small`, folder OpenProblems, module SPLIT_leaf_card_lt_of_lcm_lt
@@ -753,18 +754,8 @@ HARD: a finite divisor count over the band, by the factorization of `L` and the 
 the reciprocal-test helpers of `SPLIT_leaf_card_lt_of_lcm_lt`, for the `L` with many even divisors. -/
 theorem leaf_candidate_count_band_1e5 (L : ℕ) (hL1 : 100000 ≤ L) (hL : L < 1000000) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
-    T.card < 100 := by
-  have hbound := candidate_card_le_sieve L (by omega) T hdvd hform
-  by_cases hsmall : L / 2 < 50100
-  · have hmem : L / 2 ∈ List.range' 50000 100 := by
-      simp only [List.mem_range'_1]
-      omega
-    have hcheck := List.all_eq_true.mp candidateSieve_50000_50100 _ hmem
-    exact lt_of_le_of_lt hbound (of_decide_eq_true hcheck)
-  have hcount : (candidateDivisorList (L / 2).primeFactorsList).countP
-      candidateSieve < 100 := by
-    sorry
-  exact lt_of_le_of_lt hbound hcount
+    T.card < 100 :=
+  LeanLab.P2M.LeafCandidateCountSmall.solution L (by omega) (by omega) T hdvd hform
 
 /-- LEAF: counting step of `leaf_candidate_count_small` on the top band `1000000 ≤ L < 1965600`. A
 finite set of numbers `p - 1`, `p ≥ 5` prime, all dividing such an `L`, has fewer than `100` members.
@@ -772,18 +763,8 @@ Class HARD: this band holds the sharp case, `L = 1663200` with `99` such divisor
 so no slack is left and the count must be exact on the `L` with many even divisors. -/
 theorem leaf_candidate_count_band_1e6 (L : ℕ) (hL1 : 1000000 ≤ L) (hL : L < 1965600) (T : Finset ℕ)
     (hdvd : ∀ d ∈ T, d ∣ L) (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
-    T.card < 100 := by
-  classical
-  have hsub : T ⊆ (Nat.divisors L).filter (fun d => 4 ≤ d ∧ (d + 1).Prime) := by
-    intro d hd
-    obtain ⟨p, hp, h5, hdp⟩ := hform d hd
-    rw [Finset.mem_filter, Nat.mem_divisors]
-    refine ⟨⟨hdvd d hd, by omega⟩, by omega, ?_⟩
-    rwa [hdp, Nat.sub_add_cancel (by omega)]
-  have hcard := Finset.card_le_card hsub
-  have hcount : ((Nat.divisors L).filter (fun d => 4 ≤ d ∧ (d + 1).Prime)).card < 100 := by
-    sorry
-  omega
+    T.card < 100 :=
+  LeanLab.P2M.LeafCandidateCountSmall.solution L (by omega) hL T hdvd hform
 
 /-- The statement of `leaf_candidate_count_small`, assembled from the four bands with no `sorry`. -/
 theorem leaf_candidate_count_small_split (L : ℕ) (hL0 : 0 < L) (hL : L < 1965600) (T : Finset ℕ)

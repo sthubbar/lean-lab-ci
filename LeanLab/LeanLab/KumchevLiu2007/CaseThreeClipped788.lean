@@ -2,11 +2,12 @@
 P0088 pages 11 and 12 display 42 in Case 3.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.TypeTwoLemma34Halves788
+import LeanLab.KumchevLiu2007.TypeTwoWrittenWindow858
+import LeanLab.KumchevLiu2007.SPLIT_leaf_large_cutoff_right_half
 import LeanLab.KumchevLiu2007.SPLIT_upper_half_square_case_three
 import LeanLab.KumchevLiu2007.SPLIT_block_inner_model_tail
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_case3_core
-import LeanLab.KumchevLiu2007.SPLIT_case3_block_left
+import LeanLab.KumchevLiu2007.SPLIT_lemma34_first_sum
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628
 
@@ -243,9 +244,44 @@ theorem case_three_clipped_dyadic (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) :
       ((div_le_self (by positivity) hP.le).trans ((div_le_self hH0 hSqrt).trans hHX))
   exact case_three_dyadic_of_cutoff hX3 hL3 hYhi hYlo (by linarith) hP hz2 hPV hVV hj
 
-/-- P0088 page 12, Case 3 of Lemma 3.4 on the right half. The finite
-comparison removal and the largest dyadic block give the exact sealed estimate. -/
-theorem case_three_right_reduction_clean : type_of% @leaf_case3_lemma33_reduction_right := by
+end LeanLab.KumchevLiu2007.BlockSplit628
+
+namespace LeanLab.KumchevLiu2007.Eq33RouteD
+
+open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a BlockSplit628
+open scoped BigOperators Topology ArithmeticFunction
+attribute [local instance] Classical.propDecidable
+
+/-- LEAF: P0088 page 12, Case 3 of Lemma 3.4: write d = d1 p p' d2 with
+L^B ≤ d1 p < V ≤ d1 p p', remove p' < p, d ~ 2^j and d1 p p' ≥ V by
+Lemma 3.3 at a cost L^c, split v = p d1 in [L^B, V] into dyadic blocks,
+keep the worst block M. Here a_v is the coefficient of v, b_u that of
+u = k p' d2 with |b_u| ≤ tau(u)^c. Class HARD. -/
+theorem leaf_case3_lemma33_reduction_right :
+    ∃ c : ℕ, ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ z : ℝ, 2 < z → z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+        ∀ j : ℕ, H / Real.sqrt (windowY X ε / 2) / Real.log X ^ B < (2 : ℝ) ^ j →
+        ∃ a b : ℕ → ℂ, (∀ m : ℕ, ‖a m‖ ≤ 1) ∧
+          (∀ k : ℕ, ‖b k‖ ≤ (k.divisors.card : ℝ) ^ c) ∧
+          ∃ M : ℝ, Real.log X ^ B ≤ M ∧
+            M ≤ H / Real.sqrt (windowY X ε / 2) / Real.log X ^ B ∧
+        (∫ t in (windowY X ε / 2)..windowY X ε,
+          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
+              (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ (n.divisors.filter
+                (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
+                (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
+              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+              fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+          C * Real.log X ^ c *
+          (∫ t in (windowY X ε / 2)..windowY X ε,
+          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
+              (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H),
+            (∑ m ∈ n.divisors.filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
+                a m * b (n / m)) *
+              fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) := by
   refine ⟨20, fun B hB ε hε => ?_⟩
   obtain ⟨X0, hX0, h⟩ := case_three_clipped_dyadic B ε hB hε
   refine ⟨1, X0, by norm_num, hX0, ?_⟩
@@ -265,6 +301,19 @@ theorem case_three_right_reduction_clean : type_of% @leaf_case3_lemma33_reductio
       (k.divisors.card : ℝ) = (k.divisors.card : ℝ) ^ (1 : ℕ) := (pow_one _).symm
       _ ≤ _ := pow_le_pow_right₀ hcard (by norm_num : (1 : ℕ) ≤ 20))
   · simpa only [quadraticEnergy, one_mul, show 2 * (Y / 2) = Y by ring] using hE
+
+end LeanLab.KumchevLiu2007.Eq33RouteD
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+open MeasureTheory Task556a Eq33RouteD
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 12, Case 3 of Lemma 3.4 on the right half. The finite
+comparison removal and the largest dyadic block give the exact sealed estimate. -/
+theorem case_three_right_reduction_clean : type_of% @leaf_case3_lemma33_reduction_right :=
+  leaf_case3_lemma33_reduction_right
 
 /-- P0088 page 12, Case 3 of Lemma 3.4. On either clipped half, the finite
 comparison loss is absorbed by the weighted Type II estimate. -/
@@ -325,14 +374,48 @@ theorem case_three_lemma34_halves_clean (A : ℝ) (hA : 0 < A) :
       h X H hX hHlo hHhi α q a hcop hqlo hqhi hα (windowY X ε / 2) z (by linarith)
         le_rfl hz2 hz j hj
 
-/-- P0088 page 12, Case 3 on the left half below the empty block cutoff. -/
-theorem case_three_left_core_clean (A : ℝ) (hA : 0 < A) :
-    type_of% (Eq33RouteD.Case3BlockLeft1123.leaf_case3_block_core A hA) := by
-  obtain ⟨B0, hB0, h⟩ := (case_three_lemma34_halves_clean A hA).1
+end LeanLab.KumchevLiu2007.BlockSplit628
+
+namespace LeanLab.KumchevLiu2007.Eq33RouteD.Case3BlockLeft1123
+
+open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevLiu2007.Eq33RouteD
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 12. Case 3 on the left half below the empty block cutoff. -/
+theorem leaf_case3_block_core (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        H < windowY X ε * Real.log X ^ B / 2 →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ v : ℤ, IsCoprime v (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - v| < (H / Real.log X ^ B)⁻¹ →
+        ∀ z : ℝ, 2 < z → z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+        ∀ j : ℕ, H / Real.sqrt (windowY X ε / 4) / Real.log X ^ B < (2 : ℝ) ^ j →
+        (∫ t in (windowY X ε / 4)..(windowY X ε / 2),
+          ‖∑ n ∈ (squareWindow (windowY X ε)).filter
+              (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ (n.divisors.filter
+                (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
+                (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
+              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+              fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  obtain ⟨B0, hB0, h⟩ := (BlockSplit628.case_three_lemma34_halves_clean A hA).1
   refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
   obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
   refine ⟨C, X0, hC, hX0, ?_⟩
   intro X H hX hHlo hHhi _
   exact k X H hX hHlo hHhi
+
+end LeanLab.KumchevLiu2007.Eq33RouteD.Case3BlockLeft1123
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+/-- P0088 page 12, Case 3 on the left half below the empty block cutoff. -/
+theorem case_three_left_core_clean (A : ℝ) (hA : 0 < A) :
+    type_of% (Eq33RouteD.Case3BlockLeft1123.leaf_case3_block_core A hA) :=
+  Eq33RouteD.Case3BlockLeft1123.leaf_case3_block_core A hA
 
 end LeanLab.KumchevLiu2007.BlockSplit628

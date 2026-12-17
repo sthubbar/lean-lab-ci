@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_semiprime_long_dyadic
+import LeanLab.KumchevLiu2007.SemiprimeEnergy858
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Dyadic
 
@@ -19,7 +20,7 @@ theorem leaf_nonprincipal_long_upper_norm_sq_expansion (Y u : ℝ) (c : ℕ → 
         (∫ t in Y / 2..Y,
           (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
           (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) := by
-  sorry
+  exact short_square_energy_eq_diagonal_add (squareWindow Y) c u (Y / 2) (Y)
 
 /-- LEAF: Bound the diagonal contribution to the expanded second moment. Each such term
 carries only one weighted character coefficient, isolating the non-cancellation part of the
@@ -37,7 +38,26 @@ theorem leaf_nonprincipal_long_upper_diagonal (B ε : ℝ)
           (∫ t in windowY X ε / 2..windowY X ε,
             if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨X0, hparams⟩ := semiprime_window_diagonal_parameters B ε hB hε
+  refine ⟨54, X0, by norm_num, ?_⟩
+  intro X hX W hW _ q _ _ χ _ _ u hu0 hu3
+  obtain ⟨_, hY, hP, hmargin⟩ := hparams X hX
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  have hP0 : 0 < P := lt_of_lt_of_le zero_lt_one hP
+  have hW0 : 0 ≤ W := (Real.rpow_nonneg (by linarith : 0 ≤ Y) _).trans hW
+  have hu : 0 ≤ u := (mul_nonneg hW0 (zpow_nonneg hP0.le (-2 : ℤ))).trans hu0
+  refine short_square_energy_diagonal_scaled _ hY hP0 hW hmargin hu hu3
+    (by linarith : Y / 2 ≤ Y) ?_
+  intro m _
+  have hw : ‖blockSquareSemiprimeWeight X B ε m‖ ≤ 1 := by
+    unfold blockSquareSemiprimeWeight
+    split_ifs <;> simp
+  rw [norm_mul]
+  have hm : ‖blockSquareSemiprimeWeight X B ε m‖ * ‖χ m‖ ≤ 1 := by
+    simpa using (mul_le_mul hw (DirichletCharacter.norm_le_one χ (m : ZMod q))
+      (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1))
+  exact hm.trans (by nlinarith [sq_nonneg (P - 1)])
 
 /-- LEAF: Bound the strictly off-diagonal correlation sum in the expanded second moment.
 This isolates the cancellation between distinct weighted character coefficients after the

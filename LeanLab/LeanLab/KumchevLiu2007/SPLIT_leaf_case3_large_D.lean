@@ -4,6 +4,7 @@ estimate is kept as one leaf. At and above the cutoff, every divisor block in
 the square window is empty; the second leaf records that finite identity.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_second_sum_dyadic_b
+import LeanLab.KumchevLiu2007.RoughSecondWritten788
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
@@ -38,7 +39,10 @@ theorem leaf_case3_large_D_core (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.second_dyadic_case_three_written_clean A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, hWin⟩ := h B hB ε hε
+  exact ⟨C, X0, hC, hX0, fun X H hX hlo hhi _ => hWin X H hX hlo hhi⟩
 
 /-- LEAF: At and above the cutoff, each dyadic divisor block of an index in the
 square window is empty. Hence the whole prime-and-divisor sum for that index
@@ -57,7 +61,24 @@ theorem leaf_case3_large_D_block_empty (X ε B H M : ℝ) (j m : ℕ)
                 (r : ℝ) < windowY X ε ^ (1 / 6 + ε / 2))).filter
                 (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) = 0 := by
-  sorry
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  have hroot : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY
+  have hcut : Real.sqrt Y < (2 : ℝ) ^ j := calc
+    _ = Y * P / (Real.sqrt Y * P) := by
+      rw [eq_div_iff (mul_pos hroot hLB).ne', ← mul_assoc, Real.mul_self_sqrt hY.le]
+    _ ≤ H / (Real.sqrt Y * P) := div_le_div_of_nonneg_right hH (mul_pos hroot hLB).le
+    _ < _ := hj
+  apply Finset.sum_eq_zero
+  intro p _
+  apply Finset.sum_eq_zero
+  intro d hd
+  have hdmem := Finset.mem_filter.mp hd
+  have hdm : d ≤ m :=
+    (Nat.divisor_le (Finset.mem_filter.mp hdmem.1).1).trans (Nat.div_le_self _ _)
+  have hdmR : (d : ℝ) ≤ m := by exact_mod_cast hdm
+  have hmY : (m : ℝ) < Real.sqrt Y := (Finset.mem_filter.mp hm).2.2
+  exact (not_lt_of_ge hdmem.2.1 (hdmR.trans_lt (hmY.trans hcut))).elim
 
 /-- The two ranges join at the cutoff; the upper range has zero integrand. -/
 theorem leaf_case3_large_D_split (A : ℝ) (hA : 0 < A) :

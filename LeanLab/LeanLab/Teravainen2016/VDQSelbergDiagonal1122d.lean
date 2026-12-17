@@ -348,8 +348,9 @@ this gives G_d of z equal to the sum of h of m over d dividing m dividing P, m a
 divided by g of d. -/
 theorem vdq_G_yform {w : ℕ} {z : ℝ} {d : ℕ} (hd : d ∣ envelopingPrimeProduct w z) :
     envelopingG w d z = vdqY w z d / envelopingDensity w d := by
-  have h_d_sqfree : Squarefree d := by sorry
-  have h_d_prime_factors_gt_w : ∀ p ∈ d.primeFactors, w < p := by sorry
+  have h_d_sqfree : Squarefree d := (squarefree_primeProduct w z).squarefree_of_dvd hd
+  have h_d_prime_factors_gt_w : ∀ p ∈ d.primeFactors, w < p := fun p hp =>
+    efs_prime_gt (Nat.prime_of_mem_primeFactors hp) ((Nat.dvd_of_mem_primeFactors hp).trans hd)
   have h_sum_eq : envelopingG w d z = vdqY w z d / envelopingDensity w d := by sorry
   exact h_sum_eq
 
