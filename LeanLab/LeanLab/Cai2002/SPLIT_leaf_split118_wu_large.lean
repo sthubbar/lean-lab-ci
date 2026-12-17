@@ -66,7 +66,22 @@ theorem leaf_split118_wu_large_partition (Q : ℕ) :
           (Icc 1 Q).filter (fun q => 3 * Q / 4 < q ∧ q ≤ Q)) ∧
       Disjoint ((Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 3 * Q / 4))
         ((Icc 1 Q).filter (fun q => 3 * Q / 4 < q ∧ q ≤ Q)) := by
-  sorry
+  have hmid : Q / 2 ≤ 3 * Q / 4 := by omega
+  constructor
+  · ext q
+    simp only [mem_filter, mem_union, mem_Icc]
+    constructor
+    · rintro ⟨hq, hgt⟩
+      by_cases hle : q ≤ 3 * Q / 4
+      · exact Or.inl ⟨hq, hgt, hle⟩
+      · exact Or.inr ⟨hq, lt_of_not_ge hle, hq.2⟩
+    · rintro (⟨hq, hgt, _⟩ | ⟨hq, hgt, _⟩)
+      · exact ⟨hq, hgt⟩
+      · exact ⟨hq, lt_of_le_of_lt hmid hgt⟩
+  · rw [Finset.disjoint_left]
+    intro q hq1 hq2
+    simp only [mem_filter] at hq1 hq2
+    omega
 
 /-- Assembly of the larger-q half bound from the two complementary subrange leaves and
 the index-set partition identity. -/
