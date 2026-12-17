@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_detect1129
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_wellspaced1129
 
 /-!
 Split of `leaf_jutila_meansq1129`, the second step of display 3.6 of Jutila 1977, Math. Scand. 41,
@@ -29,8 +29,7 @@ with `ℓ = log (z₂ / z₁)` and `S` the form 2.4 with the weights 2.5 and 2.6
 `log (x / z₁) ≤ ℓ` for `x < z₂`, both cases give `S ≪ x (1/ℓ + 1/ℓ²)`. The term `n = 1`, which is
 `a(1)² = 1`, is left out here: with it the printed formula cannot hold uniformly for `x` small
 against `ℓ²`, see `jutila_lemma4_uniform_reading_false1129` below; for `m ≤ z₁` the sum is zero. Class HARD. CITED.
-WAITING COPY: S. Graham, An asymptotic estimate related to Selberg's sieve, J. Number Theory 10,
-1978, not in papers. -/
+Graham page 84 is available at https://doi.org/10.1016/0022-314X(78)90010-0. -/
 theorem leaf_jutila_graham_lemma4_upper1129 :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z₁ z₂ : ℝ, 1 < z₁ → z₁ < z₂ → ∀ m : ℕ,
       ∑ n ∈ Finset.Icc 2 m, jutA1129 z₁ z₂ n ^ 2 ≤

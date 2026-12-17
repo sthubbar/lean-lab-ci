@@ -122,7 +122,8 @@ theorem leaf_opposite_band_le (δ : ℝ) (s : ℂ) (hσ0 : 0 ≤ s.re) (hσ1 : s
     ‖gaussianMellin δ s‖ ≤
       Real.exp (-0.1598 * |s.im|) +
         if δ = 0 then 0 else Real.exp (-0.1065 * (s.im / (π * |δ|)) ^ 2) := by
-  sorry
+  have hδ : δ ≠ 0 := by intro he; simp [he] at hsign
+  simpa [hδ] using GaussBand854.gaussian_opposite_le δ s hσ0 hσ1 hτ hsign
 
 /-- Assembly. The statement of `Feed1122Pairing1604.leaf_gaussian_mellin_norm_le` character
 for character, from the five cases above. -/

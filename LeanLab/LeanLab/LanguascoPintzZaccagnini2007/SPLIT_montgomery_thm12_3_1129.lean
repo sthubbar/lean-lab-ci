@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_montgomery_zeta1129
+import LeanLab.LanguascoPintzZaccagnini2007.MontgomeryKernel855
 
 /-!
 One level below `leaf_montgomery_thm12_3_zeta1129`: Montgomery, Topics in Multiplicative Number
@@ -56,7 +57,18 @@ theorem leaf_montgomery_thm8_4_1129 :
         (∑ s ∈ P, ‖∑ n ∈ Finset.Icc N (2 * N), a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ)) ≤
           C * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * M * (N : ℝ) ^ θ) *
             ∑ n ∈ Finset.Icc N (2 * N), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀) := by
-  sorry
+  have hzeta : 1 ≤ ‖riemannZeta (2 : ℂ)‖ := by
+    rw [riemannZeta_two, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+    norm_num
+    nlinarith [Real.pi_gt_three, sq_nonneg (Real.pi - 3)]
+  obtain ⟨C, hC, hker⟩ := montgomery_zeta_kernel_task855
+  refine ⟨18 * C, by positivity, ?_⟩
+  intro N a P σ₀ δ T θ M hN _ _ hδ hT hθ hθ₁ hζ hP hsep
+  have hM : 1 ≤ M := hzeta.trans (hζ 2 (by norm_num; linarith) (by norm_num; linarith) (by norm_num))
+  exact montgomery_large_values_of_kernel_task855 N hN a P σ₀ δ T θ M C hδ
+    (by linarith) hC hP hsep (hker N θ T M hN hθ hθ₁ hT hM hζ)
+
+#print axioms leaf_montgomery_thm8_4_1129
 
 /-- LEAF: Montgomery, LNM 227, printed pages 110 to 112, displays 12.28, 12.41, 12.42 and 12.43
 in the proof of Montgomery's Theorem 12.3: for `T ≥ 2`, `1/2 ≤ α ≤ 1`,

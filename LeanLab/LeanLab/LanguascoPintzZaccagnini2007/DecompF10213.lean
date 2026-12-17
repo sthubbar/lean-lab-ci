@@ -162,8 +162,8 @@ theorem leaf_zeta_bound_factor_1129 :
   exact le_trans (norm_nonneg (riemannZeta 2)) (hM 2 h2re h2im h2dist)
 
 /-- LEAF 3: Off-diagonal decay using the spacing condition.
-The spacing condition |t - t'| ≥ δ for distinct points gives a factor of (1 + δ⁻¹)
-in the large sieve bound. This leaf captures the off-diagonal contribution. -/
+This proposed estimate applies the spacing factor to the entire sum.
+The singleton counterexample below shows that the length term is needed. -/
 theorem leaf_off_diagonal_spacing_1129 :
     ∃ C₂ : ℝ, 0 ≤ C₂ ∧ ∀ (N : ℕ) (a : ℕ → ℂ) (P : Finset ℂ) (σ₀ δ T : ℝ),
       1 ≤ N → 0 ≤ σ₀ → σ₀ ≤ 1 → 0 < δ → 2 ≤ T →
@@ -175,8 +175,8 @@ theorem leaf_off_diagonal_spacing_1129 :
   sorry
 
 /-- LEAF 4: Diagonal term bound.
-The diagonal terms (when s = s') contribute a factor of N in the bound.
-This leaf isolates the diagonal contribution. -/
+This proposed estimate applies the length term to the entire sum.
+The counterexample below uses an arbitrarily large set of spaced points. -/
 theorem leaf_diagonal_bound_1129 :
     ∃ C₃ : ℝ, 0 ≤ C₃ ∧ ∀ (N : ℕ) (a : ℕ → ℂ) (P : Finset ℂ) (σ₀ δ T : ℝ),
       1 ≤ N → 0 ≤ σ₀ → σ₀ ≤ 1 → 0 < δ → 2 ≤ T →
@@ -198,8 +198,10 @@ theorem leaf_combined_bound_1129 :
       (∀ s ∈ P, ∀ s' ∈ P, s ≠ s' → δ ≤ |s.im - s'.im|) →
         (∑ s ∈ P, ‖∑ n ∈ Finset.Icc N (2 * N), a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ)) ≤
           C₄ * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * M * (N : ℝ) ^ θ) *
-            ∑ n ∈ Finset.Icc N (2 * N), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀) := by
-  sorry
+            ∑ n ∈ Finset.Icc N (2 * N), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀) :=
+  leaf_montgomery_thm8_4_1129
+
+#print axioms leaf_combined_bound_1129
 
 /-- Assembly theorem: Montgomery's Theorem 8.4 (display 8.11) proved from the LEAF lemmas.
 This has the exact same statement as `leaf_montgomery_thm8_4_1129` in SPLIT_montgomery_thm12_3_1129.lean. -/
@@ -217,6 +219,100 @@ theorem leaf_montgomery_thm8_4_1129_F10213 :
   intro N a P σ₀ δ T θ M hN hσ₀ hσ₀' hδ hT hθ hθ' hM hP hP'
   have h := hC₄_main N a P σ₀ δ T θ M hN hσ₀ hσ₀' hδ hT hθ hθ' hM hP hP'
   exact h
+
+
+/-- A singleton at zero gives a ratio of N plus one. -/
+theorem leaf_off_diagonal_spacing_false_task855 :
+    ¬ (∃ C₂ : ℝ, 0 ≤ C₂ ∧ ∀ (N : ℕ) (a : ℕ → ℂ) (P : Finset ℂ) (σ₀ δ T : ℝ),
+      1 ≤ N → 0 ≤ σ₀ → σ₀ ≤ 1 → 0 < δ → 2 ≤ T →
+      (∀ s ∈ P, σ₀ ≤ s.re ∧ |s.im| ≤ T) →
+      (∀ s ∈ P, ∀ s' ∈ P, s ≠ s' → δ ≤ |s.im - s'.im|) →
+        (∑ s ∈ P, ‖∑ n ∈ Finset.Icc N (2 * N), a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ)) ≤
+          C₂ * (1 + δ⁻¹) * (P.card : ℝ) *
+            ∑ n ∈ Finset.Icc N (2 * N), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀)) := by
+  rintro ⟨C, hC, h⟩
+  obtain ⟨N, hN⟩ := exists_nat_gt (2 * C + 1)
+  have hN₁ : 1 ≤ N := by
+    by_contra! hn
+    have : N = 0 := by omega
+    simp [this] at hN
+    linarith
+  have hpoint := h N (fun _ => 1) ({0} : Finset ℂ) 0 1 2 hN₁
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (fun s hs => by rw [mem_singleton] at hs; subst s; norm_num)
+    (fun s hs t ht hst => by
+      rw [mem_singleton] at hs ht
+      exact False.elim (hst (hs.trans ht.symm)))
+  have hcard : (Icc N (2 * N)).card = N + 1 := by rw [Nat.card_Icc]; omega
+  have hnrm : ‖(N : ℂ) + 1‖ = (N : ℝ) + 1 := by
+    rw [← Nat.cast_one, ← Nat.cast_add, Complex.norm_natCast]
+    norm_num
+  norm_num [hcard, hnrm] at hpoint
+  nlinarith [mul_pos (show 0 < (N : ℝ) + 1 by positivity) (show 0 < (N : ℝ) + 1 - 2 * C by linarith)]
+
+/-- A polynomial supported at one has unit value at every point. -/
+theorem leaf_diagonal_bound_false_task855 :
+    ¬ (∃ C₃ : ℝ, 0 ≤ C₃ ∧ ∀ (N : ℕ) (a : ℕ → ℂ) (P : Finset ℂ) (σ₀ δ T : ℝ),
+      1 ≤ N → 0 ≤ σ₀ → σ₀ ≤ 1 → 0 < δ → 2 ≤ T →
+      (∀ s ∈ P, σ₀ ≤ s.re ∧ |s.im| ≤ T) →
+      (∀ s ∈ P, ∀ s' ∈ P, s ≠ s' → δ ≤ |s.im - s'.im|) →
+        (∑ s ∈ P, ‖∑ n ∈ Finset.Icc N (2 * N), a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ)) ≤
+          C₃ * (N : ℝ) *
+            ∑ n ∈ Finset.Icc N (2 * N), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀)) := by
+  rintro ⟨C, _, h⟩
+  obtain ⟨K, hK⟩ := exists_nat_gt C
+  let J : ℕ ↪ ℂ :=
+    ⟨fun n => (n : ℂ) * Complex.I, by
+      intro a b hab
+      have e : (a : ℝ) = b := by simpa using congrArg Complex.im hab
+      exact_mod_cast e⟩
+  have hJre (n : ℕ) : (J n).re = 0 := by change ((n : ℂ) * Complex.I).re = 0; simp
+  have hJim (n : ℕ) : (J n).im = n := by change ((n : ℂ) * Complex.I).im = _; simp
+  let P := (range K).map J
+  let a (n : ℕ) : ℂ := if n = 1 then 1 else 0
+  have hP (s : ℂ) (hs : s ∈ P) : 0 ≤ s.re ∧ |s.im| ≤ (K : ℝ) + 2 := by
+    obtain ⟨n, hn, rfl⟩ := mem_map.mp hs
+    rw [hJre, hJim, abs_of_nonneg (Nat.cast_nonneg _)]
+    have hnK : (n : ℝ) ≤ K := by exact_mod_cast (mem_range.mp hn).le
+    exact ⟨le_rfl, by linarith⟩
+  have hsep (s : ℂ) (hs : s ∈ P) (t : ℂ) (ht : t ∈ P) (hne : s ≠ t) :
+      (1 : ℝ) ≤ |s.im - t.im| := by
+    obtain ⟨j, _, rfl⟩ := mem_map.mp hs
+    obtain ⟨k, _, rfl⟩ := mem_map.mp ht
+    have hjk : j ≠ k := fun e => hne (congrArg J e)
+    rw [hJim, hJim]
+    rcases lt_or_gt_of_ne hjk with hl | hg
+    · have he : (j : ℝ) + 1 ≤ k := by exact_mod_cast Nat.succ_le_of_lt hl
+      rw [abs_of_nonpos (by linarith)]
+      linarith
+    · have he : (k : ℝ) + 1 ≤ j := by exact_mod_cast Nat.succ_le_of_lt hg
+      rw [abs_of_nonneg (by linarith)]
+      linarith
+  have hbound := h 1 a P 0 1 ((K : ℝ) + 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by linarith [Nat.cast_nonneg (α := ℝ) K]) hP hsep
+  have hsum (s : ℂ) : ∑ n ∈ Icc 1 (2 * 1), a n * (n : ℂ) ^ (-s) = 1 := by
+    rw [sum_eq_single 1]
+    · simp [a]
+    · intro n _ hn
+      simp [a, hn]
+    · norm_num
+  have henergy : ∑ n ∈ Icc 1 (2 * 1), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * 0 : ℝ) = 1 := by
+    rw [sum_eq_single 1]
+    · simp [a]
+    · intro n _ hn
+      simp [a, hn]
+    · norm_num
+  have hPK : P.card = K := by simp [P]
+  simp only [hsum, norm_one, one_pow, sum_const, nsmul_eq_mul, mul_one, hPK,
+    Nat.cast_one, henergy] at hbound
+  exact (not_le.mpr hK) hbound
+
+#print axioms leaf_montgomery_vaughan_base_1129
+#print axioms leaf_zeta_bound_factor_1129
+#print axioms leaf_off_diagonal_spacing_false_task855
+#print axioms leaf_diagonal_bound_false_task855
+#print axioms leaf_montgomery_thm8_4_1129_F10213
 
 end
 

@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_wellspaced1129
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaDetectorCore855
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 /-!

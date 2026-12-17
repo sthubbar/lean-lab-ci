@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 /-!
 # Decomposition of `EM_main_beats_level_seven` for conductor 7
@@ -69,6 +70,50 @@ theorem LEAF_norm_factor_bound (s : ℂ) (hs0 : 1 / 2 ≤ s.re) (hs1 : s.re < 1)
     (ht0 : 0 < s.im) (ht1 : s.im ≤ 1) :
     ‖s‖ * ‖s + 1‖ / (s.re + 1) ≤ 1.5 := by sorry
 
+private theorem norm_factor_gt_at_witness :
+    (1.5 : ℝ) < ‖(⟨9 / 10, 1⟩ : ℂ)‖ * ‖(⟨9 / 10, 1⟩ : ℂ) + 1‖ / ((9 / 10 : ℝ) + 1) := by
+  let s : ℂ := ⟨9 / 10, 1⟩
+  change (1.5 : ℝ) < ‖s‖ * ‖s + 1‖ / (s.re + 1)
+  apply lt_of_not_ge
+  intro hle
+  have hp : 0 < s.re + 1 := by norm_num [s]
+  have hprod := (div_le_iff₀ hp).mp hle
+  have hsq := pow_le_pow_left₀ (by positivity : 0 ≤ ‖s‖ * ‖s + 1‖) hprod 2
+  rw [mul_pow, Complex.sq_norm, Complex.sq_norm] at hsq
+  norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im, s] at hsq
+
+/-- The half-box factor bound by three halves fails at real part nine tenths
+and ordinate one. This concerns the numerical split of the Euler Maclaurin remainder. -/
+theorem norm_factor_bound_false : ¬ (type_of% @LEAF_norm_factor_bound) := by
+  intro h
+  let s : ℂ := ⟨9 / 10, 1⟩
+  have hle := h s (by norm_num [s]) (by norm_num [s])
+    (by norm_num [s]) (by norm_num [s])
+  exact (not_le_of_gt norm_factor_gt_at_witness) hle
+
+/-- The Euler Maclaurin factor is at most two on the half box. -/
+theorem norm_factor_le_two (s : ℂ) (hs0 : 1 / 2 ≤ s.re) (hs1 : s.re < 1)
+    (ht0 : 0 < s.im) (ht1 : s.im ≤ 1) :
+    ‖s‖ * ‖s + 1‖ / (s.re + 1) ≤ 2 := by
+  have hre : 0 ≤ s.re := by linarith
+  have hden : 0 < s.re + 1 := by linarith
+  have hre_sq : s.re ^ 2 ≤ 1 := by
+    nlinarith only [mul_nonneg (show 0 ≤ 1 - s.re by linarith) (show 0 ≤ 1 + s.re by linarith)]
+  have him_sq : s.im ^ 2 ≤ 1 := by
+    nlinarith only [mul_nonneg (show 0 ≤ 1 - s.im by linarith) (show 0 ≤ 1 + s.im by linarith)]
+  have hnorm : ‖s‖ ^ 2 ≤ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    nlinarith only [hre_sq, him_sq]
+  have hnorm₁ : ‖s + 1‖ ^ 2 ≤ 2 * (s.re + 1) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp only [Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, add_zero]
+    nlinarith only [hre, him_sq, sq_nonneg s.re]
+  have hprod := mul_le_mul hnorm hnorm₁ (sq_nonneg _) (by norm_num : (0 : ℝ) ≤ 2)
+  have hsq : (‖s‖ * ‖s + 1‖) ^ 2 ≤ (2 * (s.re + 1)) ^ 2 := by
+    rw [mul_pow]
+    nlinarith only [hprod]
+  exact (div_le_iff₀ hden).mpr ((sq_le_sq₀ (by positivity) (by positivity)).mp hsq)
+
 /-- LEAF: The remainder bound LHS for `q = 7`, `N = 3` is bounded by
 `1.5 / 12 * 7 ^ (-s.re) * (∑ a=1..6 (3 + a/7) ^ (-s.re - 1))`. -/
 theorem LEAF_remainder_bound_q7 (χ : DirichletCharacter ℂ 7) (hχ : χ.IsPrimitive) (s : ℂ)
@@ -77,6 +122,59 @@ theorem LEAF_remainder_bound_q7 (χ : DirichletCharacter ℂ 7) (hχ : χ.IsPrim
       (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) / (s.re + 1)
       ≤ 1.5 / 12 * (7 : ℝ) ^ (-s.re) *
         (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) := by sorry
+
+/-- The sealed three-halves remainder bound fails for the quadratic character modulo seven. -/
+theorem remainder_bound_q7_false : ¬ (type_of% @LEAF_remainder_bound_q7) := by
+  intro h
+  have hprime : Nat.Prime 7 := by decide
+  let _ : Fact (Nat.Prime 7) := ⟨hprime⟩
+  let χ : DirichletCharacter ℂ 7 := (quadraticChar (ZMod 7)).ringHomComp (Int.castRingHom ℂ)
+  have hχ_ne : χ ≠ 1 := by
+    apply (MulChar.ringHomComp_ne_one_iff (Int.cast_injective (α := ℂ))).mpr
+    apply quadraticChar_ne_one
+    rw [ZMod.ringChar_zmod_n]
+    decide
+  have hχ : χ.IsPrimitive := by
+    change χ.conductor = 7
+    rcases (Nat.dvd_prime hprime).mp χ.conductor_dvd_level with h₁ | h₇
+    · exact False.elim (hχ_ne (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h₁))
+    · exact h₇
+  let s : ℂ := ⟨9 / 10, 1⟩
+  let W (a : ℕ) : ℝ := (3 + (a : ℝ) / 7) ^ (-s.re - 1)
+  let S := ∑ a ∈ Finset.Icc 1 6, W a
+  let p : ℝ := (7 : ℝ) ^ (-s.re)
+  have hχ7 : χ (7 : ℕ) = 0 := (LEAF_char_eq_zero_iff χ hχ 7).mpr (by decide)
+  have hsum : (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * W a) = S := by
+    rw [Finset.sum_Icc_succ_top (a := 1) (b := 6) (by norm_num)
+      (f := fun a : ℕ => ‖χ a‖ * W a), hχ7, norm_zero, zero_mul, add_zero]
+    refine Finset.sum_congr rfl fun a ha => ?_
+    have ha' := Finset.mem_Icc.mp ha
+    have ha7 : ¬ 7 ∣ a := by
+      intro hdiv
+      have ht := Nat.le_of_dvd (by omega : 0 < a) hdiv
+      omega
+    have hunit : IsUnit (a : ZMod 7) :=
+      (ZMod.isUnit_iff_coprime a 7).mpr (hprime.coprime_iff_not_dvd.mpr ha7).symm
+    obtain ⟨u, hu⟩ := hunit
+    have hnorm := Complex.norm_eq_one_of_mem_rootsOfUnity (χ.apply_mem_rootsOfUnity u)
+    change ‖χ (u : ZMod 7)‖ = 1 at hnorm
+    rw [hu] at hnorm
+    rw [hnorm, one_mul]
+  have hS : 0 < S := by
+    apply Finset.sum_pos
+    · intro a _
+      dsimp [W]
+      positivity
+    · exact ⟨1, by norm_num⟩
+  have hp : 0 < p := by dsimp [p]; positivity
+  have hle := h χ hχ s (by norm_num [s]) (by norm_num [s]) (by norm_num [s]) (by norm_num [s])
+  change ‖s‖ * ‖s + 1‖ / 12 * p *
+      (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * W a) / (s.re + 1) ≤ 1.5 / 12 * p * S at hle
+  rw [hsum] at hle
+  have hcoef : (‖s‖ * ‖s + 1‖ / (s.re + 1) / 12) * (p * S) ≤ (1.5 / 12) * (p * S) := by
+    convert hle using 1 <;> ring
+  have hfactor := le_of_mul_le_mul_right hcoef (mul_pos hp hS)
+  exact (not_le_of_gt norm_factor_gt_at_witness) (by linarith only [hfactor])
 
 /-- LEAF: The main term for `a = 1..6` (where `χ a ≠ 0`) can be bounded below
 by considering the real part of the sum. For primitive characters mod 7,
@@ -149,7 +247,7 @@ theorem LEAF_numeric_comparison (s : ℂ)
           nlinarith [hS0_pos]
     _ = (7 : ℝ) ^ (-s.re) * S0 / 2 := by ring
 
-/-- Assembly theorem: the main inequality for conductor 7, proved from the leaves. -/
+/-- The main inequality for conductor seven. CONDITIONAL on the main term lower bound. -/
 theorem EM_main_beats_level_seven_F8919 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 7) :
     ∀ s : ℂ, 1 / 2 ≤ s.re → s.re < 1 → 0 < s.im → s.im ≤ 1 →
       ‖s‖ * ‖s + 1‖ / 12 * (q : ℝ) ^ (-s.re) *
@@ -159,45 +257,43 @@ theorem EM_main_beats_level_seven_F8919 (χ : DirichletCharacter ℂ q) (hχ : �
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
   intro s hs0 hs1 ht0 ht1
-  have hq' : q = 7 := hq
-  subst hq'
-  have h₁ : ‖s‖ * ‖s + 1‖ / 12 * (7 : ℝ) ^ (-s.re) *
-      (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) / (s.re + 1)
-      ≤ 1.5 / 12 * (7 : ℝ) ^ (-s.re) *
-        (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) := by
-    apply LEAF_remainder_bound_q7 χ hχ s hs0 hs1 ht0 ht1
-  have h₂ : 1.5 / 12 * (7 : ℝ) ^ (-s.re) *
-      (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1))
-      < (7 : ℝ) ^ (-s.re) *
-        (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re)) / 2 := by
-    apply LEAF_numeric_comparison s hs0 hs1 ht0 ht1
-  have h₃ : ‖(7 : ℂ) ^ (-s) * ∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), χ a *
-      ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / 7) ^ (-s)) +
-        ((3 : ℂ) + (a : ℂ) / 7) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / 7) ^ (-s) / 2 +
-        s * ((3 : ℂ) + (a : ℂ) / 7) ^ (-s - 1) / 12)‖
-      ≥ (7 : ℝ) ^ (-s.re) *
-        (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re)) / 2 := by
-    apply LEAF_main_term_lower_bound χ hχ s hs0 hs1 ht0 ht1
-  have h₄ : ‖s‖ * ‖s + 1‖ / 12 * (7 : ℝ) ^ (-s.re) *
-      (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) / (s.re + 1)
-      < ‖(7 : ℂ) ^ (-s) * ∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), χ a *
-        ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / 7) ^ (-s)) +
-          ((3 : ℂ) + (a : ℂ) / 7) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / 7) ^ (-s) / 2 +
-          s * ((3 : ℂ) + (a : ℂ) / 7) ^ (-s - 1) / 12)‖ := by
+  subst q
+  let W (a : ℕ) : ℝ := (3 + (a : ℝ) / 7) ^ (-s.re - 1)
+  let V (a : ℕ) : ℝ := (3 + (a : ℝ) / 7) ^ (-s.re)
+  let p : ℝ := (7 : ℝ) ^ (-s.re)
+  let S₁ := ∑ a ∈ Finset.Icc 1 6, W a
+  let S₀ := ∑ a ∈ Finset.Icc 1 6, V a
+  have hp : 0 < p := by dsimp [p]; positivity
+  have hS₀ : 0 < S₀ := by
+    apply Finset.sum_pos
+    · intro a _
+      dsimp [V]
+      positivity
+    · exact ⟨1, by norm_num⟩
+  have hS : S₁ ≤ S₀ := by
+    apply Finset.sum_le_sum
+    intro a _
+    apply Real.rpow_le_rpow_of_exponent_le
+    · have ha : 0 ≤ (a : ℝ) := Nat.cast_nonneg a
+      linarith
+    · linarith
+  have hsum : 0 ≤ ∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * W a := by
+    apply Finset.sum_nonneg
+    intro a _
+    dsimp [W]
+    positivity
+  have hcoeff := div_le_div_of_nonneg_right (norm_factor_le_two s hs0 hs1 ht0 ht1)
+    (by norm_num : (0 : ℝ) ≤ 12)
+  have hweighted := mul_le_mul_of_nonneg_right hcoeff hp.le
+  have hL : ‖s‖ * ‖s + 1‖ / 12 * p * (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * W a) / (s.re + 1)
+      ≤ (2 / 12 : ℝ) * p * S₁ := by
     calc
-      ‖s‖ * ‖s + 1‖ / 12 * (7 : ℝ) ^ (-s.re) *
-          (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) / (s.re + 1)
-        ≤ 1.5 / 12 * (7 : ℝ) ^ (-s.re) *
-            (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1)) := h₁
-      _ < (7 : ℝ) ^ (-s.re) *
-            (∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re)) / 2 := h₂
-      _ ≤ ‖(7 : ℂ) ^ (-s) * ∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), χ a *
-            ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / 7) ^ (-s)) +
-              ((3 : ℂ) + (a : ℂ) / 7) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / 7) ^ (-s) / 2 +
-              s * ((3 : ℂ) + (a : ℂ) / 7) ^ (-s - 1) / 12)‖ := by
-        linarith
-  -- The goal uses `Finset.Icc 1 q` which after `subst hq'` becomes `Finset.Icc 1 7`
-  -- where `7 : ℕ`. We need to show this matches our `(Finset.Icc 1 7 : Finset ℕ)` version.
-  simpa [Finset.sum_const, Finset.card_range] using h₄
+      _ = (‖s‖ * ‖s + 1‖ / (s.re + 1)) / 12 * p *
+          (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * W a) := by ring
+      _ ≤ _ := mul_le_mul hweighted (LEAF_sum_bound χ hχ s hs0 hs1) hsum (by positivity)
+  have hcompare : (2 / 12 : ℝ) * p * S₁ < p * S₀ / 2 := by
+    have hle := mul_le_mul_of_nonneg_left hS hp.le
+    linarith only [hle, mul_pos hp hS₀]
+  exact hL.trans_lt (hcompare.trans_le (LEAF_main_term_lower_bound χ hχ s hs0 hs1 ht0 ht1))
 
 end LeanLab.HelfgottMajor.DecompF8919

@@ -1,4 +1,8 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_wellspaced1129
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaDetectorCore855
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaMellin855
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaMellinWeights855
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaParameters850
+import LeanLab.PNTPort.DirichletZF.Growth
 import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
@@ -373,26 +377,6 @@ theorem leaf_jutila_totient_log1129 :
     _ ≤ Real.log D * ∏ p ∈ q.primeFactors, (1 - (p : ℝ)⁻¹) := mul_le_mul_of_nonneg_left ha hL0
     _ = (∏ p ∈ q.primeFactors, (1 - (p : ℝ)⁻¹)) * Real.log D := mul_comm _ _
 
-/-! Note on `leaf_jutila_mellin211_1129`. By Mellin's transformation applied to display 2.2 of
-Lemma-1, the series `∑_{n ≥ 1} a(n) χ(n) e^(-n/X) n^(-ρ) C(n, χ)`, whose term `n = 1` is
-`e^(-1/X) ∑' r⁻¹` and whose terms `2 ≤ n ≤ z₁` vanish, equals an integral over the line
-`Re s = 0`, which is `≪_ε 1` by display 2.1, the estimate for `L(s, χ)` of page 48 and condition
-2.8. The vanishing `L(ρ, χ) = 0` removes the residue at `w = 0`. The series converges absolutely
-because of the factor `e^(-n/X)`. The algebra of Lemma-1 is proved in
-SPLIT_jutila_lemma23_1129.lean. -/
-
-/-- LEAF: Jutila 1977 page 50, display 2.11 with the two lines after it: the full series of 2.11
-at a zero `ρ` converges and is `≪_ε 1`, at the page 52 parameters and with `D = Q^2 T` in place
-of `qT` as in the split parent. See the note above. Class HARD.
-WAITING COPY: K. Prachar, Primzahlverteilung, 1957, page 380, Satz 3.2, the Mellin formula that
-Jutila quotes for display 2.11; not in papers. -/
-theorem leaf_jutila_mellin211_1129 :
-    ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ K D₀ : ℝ, 0 ≤ K ∧ ∀ α T Q : ℝ, 1 - ε ≤ α → α ≤ 1 → 1 ≤ T →
-      D₀ ≤ Q ^ 2 * T → ∀ z ∈ jutilaRect481 α T Q, z.1 ≠ 1 →
-        Summable (fun n : ℕ => jutF1129 ε (Q ^ 2 * T) z n) ∧
-          ‖∑' n : ℕ, jutF1129 ε (Q ^ 2 * T) z n‖ ≤ K := by
-  sorry
-
 /-- Displays 2.5 and 2.6 of page 49: `|λ_d| ≤ 1`, the condition `ξ_d = O(1)` of Lemma-1. PROVED. -/
 theorem jutLam_abs_le1129 (z₁ z₂ : ℝ) (h0 : 0 < z₁) (h12 : z₁ < z₂) (d : ℕ) :
     |jutLam1129 z₁ z₂ d| ≤ 1 := by
@@ -489,6 +473,172 @@ theorem jutF_norm_le1129 (ε D : ℝ) (hD : 1 < D) (hε : 0 < ε)
     (mul_nonneg (mul_nonneg (mul_nonneg hn0 he) (by linarith)) zero_le_one)
   calc _ ≤ _ := hE
     _ = _ := by ring
+
+/-- The exponential factor makes the series of display 2.11 absolutely summable. -/
+private theorem jutF_summable_task855 (ε D : ℝ) (hD : 1 < D) (hε : 0 < ε)
+    (z : Σ r : ℕ, DirichletCharacter ℂ r × ℂ) (hre : 0 ≤ z.2.2.re) :
+    Summable (fun n : ℕ => jutF1129 ε D z n) := by
+  have hX : 0 < jutX1129 ε D := Real.rpow_pos_of_pos (by linarith) _
+  have hmajor : Summable fun n : ℕ =>
+      (jutR1129 ε D + 1) * ((n : ℝ) * Real.exp (-(n / jutX1129 ε D))) := by
+    simpa [div_eq_mul_inv, mul_comm (-(jutX1129 ε D)⁻¹), mul_neg, pow_one] using
+      (Real.summable_pow_mul_exp_neg_nat_mul 1 (inv_pos.mpr hX)).mul_left (jutR1129 ε D + 1)
+  refine hmajor.of_norm_bounded fun n => ?_
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [jutF1129, jutA1129]
+  · exact jutF_norm_le1129 ε D hD hε z hre n hn
+
+set_option maxHeartbeats 1400000 in
+/-- Jutila 1977 page 50, display 2.11 with the page 52 parameters at the hybrid scale.
+The finite factor is bounded on the right half plane. The contour shifts across the removable
+Gamma pole to the line where the L function has real part ε. -/
+theorem leaf_jutila_mellin211_1129 :
+    ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ K D₀ : ℝ, 0 ≤ K ∧ ∀ α T Q : ℝ, 1 - ε ≤ α → α ≤ 1 → 1 ≤ T →
+      D₀ ≤ Q ^ 2 * T → ∀ z ∈ jutilaRect481 α T Q, z.1 ≠ 1 →
+        Summable (fun n : ℕ => jutF1129 ε (Q ^ 2 * T) z n) ∧
+          ‖∑' n : ℕ, jutF1129 ε (Q ^ 2 * T) z n‖ ≤ K := by
+  intro ε hε hsmall
+  obtain ⟨C₁, hC₁, hConv⟩ := LeanLab.BHP1997.Decomp530a.convexity_from_edges
+    (ε / 2) (by positivity)
+  obtain ⟨C₂, hC₂, hMellin⟩ := jutila_smoothed_dirichlet_bound_task855 hε (by linarith)
+  refine ⟨10 * C₁ * C₂, 2, by positivity, ?_⟩
+  intro α T Q hα _ hT hDQ z hz hqne
+  rcases z with ⟨q, χ, ρ⟩
+  have hq : 1 ≤ q := hz.1
+  have hqQ : (q : ℝ) ≤ Q := hz.2.1
+  have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hQ : 1 ≤ Q := hqR.trans hqQ
+  have hq0 : q ≠ 0 := by omega
+  let _ : NeZero q := ⟨hq0⟩
+  have hχ : χ ≠ 1 := by
+    intro h
+    have hprim := hz.2.2.1
+    rw [DirichletCharacter.isPrimitive_def, h, DirichletCharacter.conductor_one] at hprim
+    exact hqne hprim.symm
+  have hzero : χ.LFunction ρ = 0 := by
+    simpa [Lfun481, hq0] using hz.2.2.2.1
+  have hβ : 1 - ε ≤ ρ.re := hα.trans hz.2.2.2.2.1
+  have hβ₁ : ρ.re ≤ 1 := hz.2.2.2.2.2.1
+  have hτ : |ρ.im| ≤ T := hz.2.2.2.2.2.2
+  let D := Q ^ 2 * T
+  have hD : 1 < D := by dsimp [D]; linarith
+  have hDpos : 0 < D := zero_lt_one.trans hD
+  have hDqt : (q : ℝ) * T ≤ D :=
+    mul_le_mul_of_nonneg_right (hqQ.trans (by nlinarith)) (by linarith)
+  refine ⟨jutF_summable_task855 ε D hD hε ⟨q, χ, ρ⟩ (by linarith), ?_⟩
+  let R := jutR1129 ε D
+  let z₁ := jutZ1_1129 ε D
+  let z₂ := jutZ2_1129 ε D
+  let X := jutX1129 ε D
+  let y := X⁻¹
+  let a := ε - ρ.re
+  have hR : 0 ≤ R := Real.rpow_nonneg hDpos.le _
+  have hz₁ : 0 < z₁ := Real.rpow_pos_of_pos hDpos _
+  have hz₁₂ : z₁ < z₂ := Real.rpow_lt_rpow_of_exponent_lt hD (by linarith)
+  have hz₂ : 0 ≤ z₂ := (hz₁.trans hz₁₂).le
+  have hX : 0 < X := Real.rpow_pos_of_pos hDpos _
+  have hy : 0 < y := inv_pos.mpr hX
+  have ha₁ : -1 + ε ≤ a := by dsimp [a]; linarith
+  have ha₂ : a ≤ -ε := by dsimp [a]; linarith
+  let f (n : ℕ) : ℂ := ((jutA1129 z₁ z₂ n * jutC1129 R q n : ℝ) : ℂ) * χ n
+  obtain ⟨M, hM, hMnorm, hSeries⟩ :=
+    jutila_detector_dirichlet_factor_task855 χ z₁ z₂ R hz₁₂.le hz₂ hR
+      (jutLam_abs_le1129 _ _ hz₁ hz₁₂) (jut_sq_sum1129 _)
+  let F (w : ℂ) := χ.LFunction (ρ + w) * M (ρ + w)
+  have hF : Differentiable ℂ F :=
+    ((DirichletCharacter.differentiable_LFunction hχ).comp (by fun_prop)).mul (hM.comp (by fun_prop))
+  have hF₀ : F 0 = 0 := by simp [F, hzero]
+  let A := 2 * R * z₂
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  let B := ((q : ℝ) * (5 + |ρ.im|) / ε) * A
+  have hB : 0 ≤ B := by dsimp [B]; positivity
+  have hFbound (σ : ℝ) (hσ : σ ∈ Set.Icc a 2) (t : ℝ) :
+      ‖F ((σ : ℂ) + t * Complex.I)‖ ≤ B * (1 + t ^ 2) := by
+    let s := ρ + ((σ : ℂ) + t * Complex.I)
+    have hsre : s.re = ρ.re + σ := by simp [s]
+    have hsim : s.im = ρ.im + t := by simp [s]
+    have hs : ε ≤ s.re := by rw [hsre]; linarith [hσ.1]
+    have hu : s.re ≤ 3 := by rw [hsre]; linarith [hσ.2]
+    have hst : |t| ≤ 2 + t ^ 2 := by nlinarith [sq_abs t, sq_nonneg (|t| - 1)]
+    have hsn : ‖s‖ ≤ (5 + |ρ.im|) * (1 + t ^ 2) := by
+      have h := Complex.norm_le_abs_re_add_abs_im s
+      rw [abs_of_nonneg (hε.le.trans hs), hsim] at h
+      have ht := abs_add_le ρ.im t
+      nlinarith [mul_nonneg (abs_nonneg ρ.im) (sq_nonneg t)]
+    have hL : ‖χ.LFunction s‖ ≤ (q : ℝ) * ‖s‖ / ε :=
+      (LeanLab.PNTPort.DirichletZF.norm_LFunction_le hχ (hε.trans_le hs)).trans
+        (div_le_div_of_nonneg_left (by positivity) hε hs)
+    change ‖χ.LFunction s * M s‖ ≤ _
+    rw [norm_mul]
+    calc
+      _ ≤ ((q : ℝ) * ‖s‖ / ε) * A :=
+        mul_le_mul hL (hMnorm s (hε.le.trans hs)) (norm_nonneg _) (by positivity)
+      _ ≤ ((q : ℝ) * ((5 + |ρ.im|) * (1 + t ^ 2)) / ε) * A := by gcongr
+      _ = _ := by dsimp [B]; ring
+  let L := 5 * C₁ * ((q : ℝ) * T) ^ (1 / 2 : ℝ) * A
+  have hL : 0 ≤ L := by dsimp [L]; positivity
+  have hFleft (t : ℝ) : ‖F ((a : ℂ) + t * Complex.I)‖ ≤ L * (1 + t ^ 2) := by
+    have he :
+        ρ + ((a : ℂ) + t * Complex.I) = (ε : ℂ) + (ρ.im + t : ℝ) * Complex.I := by
+      apply Complex.ext <;> simp [a]
+    have hLeft := jutila_convexity_left_task855 hε (by linarith) hC₁.le hqR hT hτ χ.LFunction
+      (fun u hu => hConv q hq χ ε u hε.le (by linarith) hu) t
+    dsimp only [F]
+    rw [he, norm_mul]
+    have hMleft : ‖M ((ε : ℂ) + (ρ.im + t : ℝ) * Complex.I)‖ ≤ A :=
+      hMnorm _ (by simpa using hε.le)
+    calc
+      _ ≤ (5 * C₁ * ((q : ℝ) * T) ^ (1 / 2 : ℝ) * (1 + t ^ 2)) * A :=
+        mul_le_mul hLeft hMleft (norm_nonneg _) (by positivity)
+      _ = _ := by dsimp [L]; ring
+  have hMbound := hMellin ha₁ ha₂ hy hB hL F hF hF₀ hFbound hFleft
+  have hRight : mellinInv 2 (fun w => F w * Complex.Gamma w) y =
+      ∑' n : ℕ, jutF1129 ε D ⟨q, χ, ρ⟩ n := by
+    calc
+      _ = mellinInv 2 (fun w => LSeries f (ρ + w) * Complex.Gamma w) y := by
+        unfold mellinInv
+        congr 1
+        refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+        have hRe : 1 < (ρ + (2 + (t : ℂ) * Complex.I)).re := by simp; linarith
+        simp only [Complex.ofReal_ofNat]
+        rw [(hSeries _ hRe).LSeries_eq]
+      _ = ∑' n : ℕ, LSeries.term f ρ n * (Real.exp (-((n : ℝ) * y)) : ℂ) :=
+        jutila_mellin_right_task855 f ρ hy
+          (hSeries _ (by norm_num [Complex.add_re]; linarith)).LSeriesSummable
+      _ = _ := by
+        apply tsum_congr
+        intro n
+        rcases Nat.eq_zero_or_pos n with rfl | hn
+        · simp [jutF1129, jutA1129]
+        · rw [LSeries.term_of_ne_zero hn.ne', div_eq_mul_inv, ← Complex.cpow_neg]
+          simp only [f, jutF1129, y, X, div_eq_mul_inv, Complex.ofReal_mul]
+          ring
+  rw [← hRight]
+  refine hMbound.trans ?_
+  have hPower : ((q : ℝ) * T) ^ (1 / 2 : ℝ) * (R * z₂) * y ^ (-a) ≤ 1 := by
+    have hPowQ : ((q : ℝ) * T) ^ (1 / 2 : ℝ) ≤ D ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hDqt (by norm_num)
+    calc
+      _ ≤ D ^ (1 / 2 : ℝ) * (R * z₂) * y ^ (-a) := by gcongr
+      _ = D ^ ((1 + 12 * ε) * (ε - ρ.re) + (1 / 2 + 8 * ε) + ε + 1 / 2) := by
+        have hyPow : y ^ (-a) = D ^ ((1 + 12 * ε) * (ε - ρ.re)) := by
+          dsimp only [y, X, jutX1129, a]
+          rw [← Real.rpow_neg_eq_inv_rpow, ← Real.rpow_mul hDpos.le]
+          ring_nf
+        rw [hyPow]
+        dsimp only [R, z₂, jutR1129, jutZ2_1129]
+        simp only [Real.rpow_add hDpos]
+        ring
+      _ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hD.le
+        ((jutila_shifted_mellin_exponent_task850 ε ρ.re hε hsmall hβ).trans (by linarith))
+  calc
+    _ = (10 * C₁ * C₂) * (((q : ℝ) * T) ^ (1 / 2 : ℝ) * (R * z₂) * y ^ (-a)) := by
+      dsimp [L, A]
+      ring
+    _ ≤ _ := mul_le_of_le_one_right (by positivity) hPower
+
+#print axioms jutF_summable_task855
+#print axioms leaf_jutila_mellin211_1129
 
 /-- Jutila 1977 page 51, first line: "if the series in 2.11 are cut at x, the rest is
 `≪_ε 1`", with `x = X log² D`. The rest is the series over `n > x`. PROVED by the elementary route

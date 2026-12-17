@@ -5,9 +5,8 @@ Wiring of the two further splits into the bound for a well spaced system, Jutila
 Scand. 41, pages 51 to 54. The proof text is that of `leaf_jutila_wellspaced_count1129_split` in
 SPLIT_jutila_wellspaced1129.lean with the detection bound taken from
 `leaf_jutila_detect1129_split` and the mean square step from `leaf_jutila_meansq1129_split`. No
-open step is stated in this file. The result rests on four open steps stated elsewhere:
-`leaf_jutila_mellin211_1129`, `leaf_jutila_graham_lemma4_upper1129`,
-`leaf_jutila_bilinear_p54_1129` and `leaf_jutila_far_range1129`.
+open step is stated in this file. The remaining inputs are the Graham upper bound, the page 54 bilinear bound
+and the far range estimate.
 
 AI wrote the Lean code. Goldbach is open.
 -/

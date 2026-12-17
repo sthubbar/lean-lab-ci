@@ -147,6 +147,41 @@ theorem leaf_negative_half_envelope_le_S1 (q : ℕ) [NeZero q] (χ : DirichletCh
   · exact inv_pos_half_le_of_real q χ χ⁻¹ hr δ T
   · exact inv_pos_half_le_of_complex q χ hr δ T hT
 
+/-- The negative envelope belongs to the positive ordinates of the inverse character.
+This gives the signed tail comparison for P0014 page 41, display 4.33. -/
+theorem mass_le_character_and_inverse_envelopes (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            (Real.exp (-0.1598 * ρ.val.im) +
+              if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) +
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ⁻¹ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ⁻¹ ρ.val : ℝ) *
+            (Real.exp (-0.1598 * ρ.val.im) +
+              if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+  have h := Feed1122Pairing1604.mass_le_split_envelopes q χ δ T hT
+  rw [neg_half_eq_inv_pos_half q χ δ T] at h
+  exact h
+
+/-- For a real character, the two signed envelopes agree and the factor two suffices. -/
+theorem mass_le_twice_positive_envelope_of_inv_eq (q : ℕ) [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hreal : χ⁻¹ = χ) (δ T : ℝ)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
+      2 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            (Real.exp (-0.1598 * ρ.val.im) +
+              if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+  have h := mass_le_character_and_inverse_envelopes q χ δ T hT
+  rw [hreal] at h
+  linarith only [h]
+
 end LeanLab.HelfgottMajor.NegHalfConjS1
 
 #print axioms LeanLab.HelfgottMajor.NegHalfConjS1.neg_half_eq_inv_pos_half
