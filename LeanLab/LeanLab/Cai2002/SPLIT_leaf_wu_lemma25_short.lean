@@ -12,7 +12,12 @@ conductors from 2 to b is the sum over 2 to a plus the sum over a + 1 to b, when
 theorem leaf_wu_lemma25_short_conductor_split
     (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) (F : ℕ → ℝ) :
     ∑ f ∈ Icc 2 b, F f = ∑ f ∈ Icc 2 a, F f + ∑ f ∈ Icc (a + 1) b, F f := by
-  sorry
+  have hIcc : ∀ (m n : ℕ), (Finset.Icc m n : Finset ℕ) = Finset.Ico m (n + 1) := by
+    intro m n
+    ext x
+    simp [Nat.lt_succ_iff]
+  rw [hIcc 2 b, hIcc 2 a, hIcc (a + 1) b]
+  exact (Finset.sum_Ico_consecutive F (by omega) (by omega)).symm
 
 open Classical in
 /-- LEAF: the small-conductor estimate. The total over conductors from 2 to
