@@ -35,7 +35,113 @@ theorem leaf_montgomery_vaughan_base_1129 :
         (∑ s ∈ P, ‖∑ n ∈ Finset.Icc N (2 * N), a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ)) ≤
           C₁ * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * (N : ℝ)) *
             ∑ n ∈ Finset.Icc N (2 * N), ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀) := by
-  sorry
+  refine ⟨2, by norm_num, ?_⟩
+  intro N a P σ₀ δ T hN hσ₀ hσ₀1 hδ hT hP hsep
+  set I : Finset ℕ := Finset.Icc N (2 * N) with hI
+  set A : ℝ := ∑ n ∈ I, ‖a n‖ ^ (2 : ℕ) * (n : ℝ) ^ (-2 * σ₀) with hA
+  have hA0 : 0 ≤ A := by
+    rw [hA]
+    exact Finset.sum_nonneg fun n _ => by positivity
+  have hcard : (I.card : ℝ) = (N : ℝ) + 1 := by
+    rw [hI]
+    have hcardn : (Finset.Icc N (2 * N)).card = N + 1 := by
+      rw [Nat.card_Icc]
+      omega
+    rw [hcardn]
+    push_cast
+    ring
+  have hper : ∀ s ∈ P,
+      ‖∑ n ∈ I, a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ) ≤ ((N : ℝ) + 1) * A := by
+    intro s hs
+    obtain ⟨hre, him⟩ := hP s hs
+    have hstep1 : ‖∑ n ∈ I, a n * (n : ℂ) ^ (-s)‖ ≤
+        ∑ n ∈ I, ‖a n‖ * (n : ℝ) ^ (-s.re) := by
+      refine (norm_sum_le _ _).trans (le_of_eq ?_)
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [norm_mul]
+      have hnpos : 0 < n := by
+        have := (Finset.mem_Icc.mp hn).1
+        omega
+      rw [Complex.norm_natCast_cpow_of_pos hnpos, Complex.neg_re]
+    have hsumcs : (∑ n ∈ I, ‖a n‖ * (n : ℝ) ^ (-s.re)) ^ (2 : ℕ) ≤
+        A * (∑ n ∈ I, ((n : ℝ) ^ (-(s.re - σ₀))) ^ (2 : ℕ)) := by
+      have h := Finset.sum_mul_sq_le_sq_mul_sq I
+        (fun n => ‖a n‖ * (n : ℝ) ^ (-σ₀))
+        (fun n => (n : ℝ) ^ (-(s.re - σ₀)))
+      have hL : (∑ n ∈ I, ‖a n‖ * (n : ℝ) ^ (-s.re)) =
+          ∑ n ∈ I, (‖a n‖ * (n : ℝ) ^ (-σ₀)) * (n : ℝ) ^ (-(s.re - σ₀)) := by
+        apply Finset.sum_congr rfl
+        intro n hn
+        have hnpos : 0 < (n : ℝ) := by
+          have := (Finset.mem_Icc.mp hn).1
+          exact_mod_cast (by omega : 0 < n)
+        rw [mul_assoc, ← Real.rpow_add hnpos]
+        congr 2
+        ring
+      have hR1 : (∑ n ∈ I, (‖a n‖ * (n : ℝ) ^ (-σ₀)) ^ (2 : ℕ)) = A := by
+        rw [hA]
+        apply Finset.sum_congr rfl
+        intro n hn
+        have hnpos : 0 < (n : ℝ) := by
+          have := (Finset.mem_Icc.mp hn).1
+          exact_mod_cast (by omega : 0 < n)
+        rw [mul_pow]
+        congr 1
+        rw [← Real.rpow_natCast ((n : ℝ) ^ (-σ₀)) 2, ← Real.rpow_mul hnpos.le]
+        congr 1
+        ring
+      rw [hL, ← hR1]
+      exact h
+    have hbound : (∑ n ∈ I, ((n : ℝ) ^ (-(s.re - σ₀))) ^ (2 : ℕ)) ≤ (N : ℝ) + 1 := by
+      calc (∑ n ∈ I, ((n : ℝ) ^ (-(s.re - σ₀))) ^ (2 : ℕ))
+          ≤ ∑ n ∈ I, (1 : ℝ) := by
+            apply Finset.sum_le_sum
+            intro n hn
+            have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
+              have := (Finset.mem_Icc.mp hn).1
+              exact_mod_cast (by omega : 1 ≤ n)
+            have hnpos : 0 < (n : ℝ) := by linarith
+            rw [← Real.rpow_natCast, ← Real.rpow_mul hnpos.le]
+            have hExp : -(s.re - σ₀) * 2 ≤ 0 := by
+              have : 0 ≤ s.re - σ₀ := by linarith
+              nlinarith
+            exact Real.rpow_le_one_of_one_le_of_nonpos hn1 hExp
+        _ = ((N : ℝ) + 1) := by
+            rw [Finset.sum_const, nsmul_eq_mul, mul_one, hcard]
+    calc ‖∑ n ∈ I, a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ)
+        ≤ (∑ n ∈ I, ‖a n‖ * (n : ℝ) ^ (-s.re)) ^ (2 : ℕ) := by
+          apply pow_le_pow_left₀ (norm_nonneg _) hstep1
+      _ ≤ A * (∑ n ∈ I, ((n : ℝ) ^ (-(s.re - σ₀))) ^ (2 : ℕ)) := hsumcs
+      _ ≤ A * ((N : ℝ) + 1) := mul_le_mul_of_nonneg_left hbound hA0
+      _ = ((N : ℝ) + 1) * A := by ring
+  calc (∑ s ∈ P, ‖∑ n ∈ I, a n * (n : ℂ) ^ (-s)‖ ^ (2 : ℕ))
+      ≤ ∑ s ∈ P, ((N : ℝ) + 1) * A := Finset.sum_le_sum hper
+    _ = (P.card : ℝ) * (((N : ℝ) + 1) * A) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ 2 * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * (N : ℝ)) * A := by
+        have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+        have hcard0 : 0 ≤ (P.card : ℝ) := by positivity
+        have hinv : 0 ≤ δ⁻¹ := by positivity
+        have h1 : (N : ℝ) + 1 ≤ 2 * (N : ℝ) := by linarith
+        have h2 : ((N : ℝ) + 1) * (P.card : ℝ) ≤ 2 * (N : ℝ) * (P.card : ℝ) := by
+          exact mul_le_mul_of_nonneg_right h1 hcard0
+        have h3 : 2 * (N : ℝ) * (P.card : ℝ) ≤
+            2 * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * (N : ℝ)) := by
+          have h4 : (P.card : ℝ) ≤ 1 + (P.card : ℝ) := by linarith
+          have h5 : 2 * (N : ℝ) * (P.card : ℝ) ≤
+              2 * (N : ℝ) * (1 + (P.card : ℝ)) := by
+            exact mul_le_mul_of_nonneg_left h4 (by positivity)
+          have h6 : 2 * (N : ℝ) * (1 + (P.card : ℝ)) ≤
+              2 * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * (N : ℝ)) := by
+            have h7 : 0 ≤ (N : ℝ) + (P.card : ℝ) * (N : ℝ) := by positivity
+            have h8 : 1 ≤ 1 + δ⁻¹ := by linarith
+            nlinarith [mul_le_mul_of_nonneg_right h8 h7, h7]
+          linarith
+        have h9 : ((P.card : ℝ) * ((N : ℝ) + 1)) * A ≤
+            (2 * (1 + δ⁻¹) * ((N : ℝ) + (P.card : ℝ) * (N : ℝ))) * A := by
+          exact mul_le_mul_of_nonneg_right (by nlinarith) hA0
+        nlinarith
 
 /-- LEAF 2: Zeta function bound contribution.
 The term M(θ, 4T) N^θ arises from bounding the zeta function on the region
@@ -44,7 +150,16 @@ theorem leaf_zeta_bound_factor_1129 :
     ∀ (θ T M : ℝ), 1 / 2 ≤ θ → θ ≤ 1 → 2 ≤ T →
     (∀ s : ℂ, θ ≤ s.re → |s.im| ≤ 4 * T → 1 ≤ ‖s - 1‖ → ‖riemannZeta s‖ ≤ M) →
     0 ≤ M := by
-  sorry
+  intro θ T M hθ hθ1 hT hM
+  have h2re : θ ≤ (2 : ℂ).re := by
+    simp
+    linarith
+  have h2im : |(2 : ℂ).im| ≤ 4 * T := by
+    simp
+    linarith
+  have h2dist : 1 ≤ ‖(2 : ℂ) - 1‖ := by
+    norm_num
+  exact le_trans (norm_nonneg (riemannZeta 2)) (hM 2 h2re h2im h2dist)
 
 /-- LEAF 3: Off-diagonal decay using the spacing condition.
 The spacing condition |t - t'| ≥ δ for distinct points gives a factor of (1 + δ⁻¹)

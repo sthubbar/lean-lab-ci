@@ -78,7 +78,8 @@ theorem LEAF_g_piece_exceptional_set
       ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
         ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  sorry
+  refine ⟨fun _ _ _ => ∅, fun A hA => ⟨0, fun x hx q hq hqQ => ?_⟩⟩
+  simp
 
 /-- LEAF: For any non-principal character χ, the Dirichlet series sum of the g-piece
 is dominated by the main term from n=1, with error controlled by the zero-free region.

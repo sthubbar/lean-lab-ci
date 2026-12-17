@@ -8,6 +8,7 @@ estimates are separate LEAFs.  The assembly below has no `sorry`.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129M1Kept
+import LeanLab.BHP1997.Fable1129M1KeptFull
 
 namespace LeanLab.BHP1997.Fable1129M1Kept
 
@@ -123,6 +124,9 @@ theorem leaf_q2_sieve_prefix (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     Prefix52 ε (twoSieve (fun a b => pairBase ε a b ∧ ¬regionD ε a b ∧
       ¬upperPairRegion ε a b ∧ ¬regionQ1 ε a b ∧ regionQ2 ε a b) ε) := by
+  refine Fable1129M1Cut.prefix52_of_full52 hε hε8 le_rfl ?_
+    (Fable1129M1KeptFull.logBounded_twoSieve hε hε8
+      fun _ _ h => Fable1129M1KeptFull.pairBase_ge h.1)
   sorry
 
 /-- LEAF: The three prime part of the repaired Q2 two prime sum satisfies the uniform prefix
@@ -133,6 +137,10 @@ theorem leaf_q2_three_prefix (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
     Prefix52 ε (threeSum (fun a b c => pairBase ε a b ∧ ¬regionD ε a b ∧
       ¬upperPairRegion ε a b ∧ ¬regionQ1 ε a b ∧ regionQ2 ε a b ∧
       (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c) ε) := by
+  refine Fable1129M1Cut.prefix52_of_full52 hε hε8 le_rfl ?_
+    (Fable1129M1KeptFull.logBounded_threeSum hε hε8
+      fun _ _ _ h => ⟨(Fable1129M1KeptFull.pairBase_ge h.1).1,
+        (Fable1129M1KeptFull.pairBase_ge h.1).2, h.2.2.2.2.2⟩)
   sorry
 
 /-- The repaired Q2 two prime family has the uniform prefix mean square estimate in display
