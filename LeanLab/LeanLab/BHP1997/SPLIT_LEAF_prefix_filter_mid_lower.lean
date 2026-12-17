@@ -16,10 +16,7 @@ theorem LEAF_prefix_filter_mid_lower_small_prefix
       (∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))) = 0 := by
   intro q χ t
-  have hcoeff : ∀ m : ℕ, upperNormCoeff ε lam x m = 0 := by
-    intro m
-    simp [upperNormCoeff, not_le.mpr hx]
-  exact Finset.sum_eq_zero fun m _ => by simp [hcoeff m]
+  simp [upperNormCoeff, hx]
 
 /-- LEAF: when the scale is below two, every normalized coefficient is zero, so the full sum vanishes. -/
 theorem LEAF_prefix_filter_mid_lower_small_full
@@ -28,10 +25,7 @@ theorem LEAF_prefix_filter_mid_lower_small_full
       (∑ m ∈ rightInterval ε x,
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))) = 0 := by
   intro q χ
-  have hcoeff : ∀ m : ℕ, upperNormCoeff ε lam x m = 0 := by
-    intro m
-    simp [upperNormCoeff, not_le.mpr hx]
-  exact Finset.sum_eq_zero fun m _ => by simp [hcoeff m]
+  simp [upperNormCoeff, hx]
 
 /-- LEAF: splitting the full finite sum at the predicate `m ≤ t` gives the kept-prefix sum plus the discarded-suffix sum. -/
 theorem LEAF_prefix_filter_mid_lower_sum_split
@@ -41,9 +35,11 @@ theorem LEAF_prefix_filter_mid_lower_sum_split
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))) +
       ∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => ¬(m : ℝ) ≤ t),
         ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q)) := by
-  exact (Finset.sum_filter_add_sum_filter_not (rightInterval ε x)
-    (fun m : ℕ => (m : ℝ) ≤ t)
-    (fun m => ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q)))).symm
+  classical
+  exact Finset.sum_filter_add_sum_filter_not (s := rightInterval ε x)
+    (p := fun m : ℕ => (m : ℝ) ≤ t)
+    (f := fun m : ℕ =>
+      (upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))
 
 /-- LEAF: at scale at least two, the real cross variation between the kept-prefix and discarded-suffix sums, plus the square of the suffix norm, is nonnegative; this is the remaining cancellation estimate. -/
 theorem LEAF_prefix_filter_mid_lower_cross_term
