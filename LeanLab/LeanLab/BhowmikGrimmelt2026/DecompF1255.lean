@@ -129,7 +129,7 @@ theorem zero_mode_large_frequency508_F1255 {Θ : ℝ} (hΘ1 : 1 / 2 ≤ Θ) {X :
         ∑ n ∈ Finset.range X, (n : ℂ) ^ ρ / ρ *
           (ee (((n + 1 : ℕ) : ℝ) * β) - ee ((n : ℝ) * β))‖ ≤
       8 * (X : ℝ) ^ Θ / ‖ρ‖ * Real.sqrt (|β| * (X : ℝ)) := by
-  sorry
+  exact zero_mode_small_frequency508_F1255 hΘ1 hX hρ0 hρΘ hβ
 
 /-- LEAF: the zero list counted with multiplicity and reciprocal weight. For every `ε > 0`
 the sum of `mult χ ρ / ‖ρ‖` over the zeros of `L (χ, ·)` in the open critical strip up to
