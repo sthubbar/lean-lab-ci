@@ -829,6 +829,23 @@ theorem leaf_main_count_analytic_F721 (ϑ : ℝ) (hϑ : 2 / 5 ≤ ϑ) (hϑ' : ϑ
                 singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
                   X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤
         C * X ^ (3 / 5 + ε) := by
+  have h_count_le_X :
+      ((((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊)).filter (fun N : ℕ => Even N ∧ ¬ ‖(r2 N : ℂ) - singular N * N‖ ≤
+            (4 : ℝ) * (singular N * X * (δ * Real.log X) ^ ((1 : ℝ) / 10) +
+                singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
+                  X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤ X := by
+    have h₁ : ((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊).card : ℝ) ≤ X := leaf_window_card_F721 hX
+    have h₂ : (((((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊)).filter (fun N : ℕ => Even N ∧ ¬ ‖(r2 N : ℂ) - singular N * N‖ ≤
+                  (4 : ℝ) * (singular N * X * (δ * Real.log X) ^ ((1 : ℝ) / 10) +
+                      singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
+                        X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤
+          ((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊).card : ℝ) := by
+      apply leaf_filter_card_le_window_F721
+    linarith
+  -- The analytic step is missing: no formalized mean-square bound for E2 and no
+  -- zero-free-region estimate connects LFunction chi (1 - delta) = 0 to this count.
+  -- The trivial bound count <= X does not imply count <= C * X ^ (3 / 5 + eps) for
+  -- fixed C and all X >= 2 when 0 < eps < 2 / 5.
   sorry
 
 /-- `leaf_count_main`, assembled from the four leaves: the analytic bound of LEAF 4
