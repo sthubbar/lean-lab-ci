@@ -20,7 +20,11 @@ theorem leaf_a22_p2_corr_principal :
             ‖p2SqDefect (1 : DirichletCharacter ℂ q) (windowY X ε)
               (Real.log X ^ B) δ t‖ ^ 2) ≤
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  intro B hB ε hε hε'
+  obtain ⟨C, X0, hC, h⟩ := leaf_a22_p2_corr B hB ε hε hε'
+  refine ⟨C, X0, hC, ?_⟩
+  intro X H hX hHl hHu q hq hqP δ hδ hδu
+  exact h X H hX hHl hHu q hq hqP 1 δ hδ hδu
 
 /-- LEAF: Bound the integrated square of the semiprime character defect for every
 nonprincipal character, where the principal-model subtraction is absent. -/
@@ -35,7 +39,11 @@ theorem leaf_a22_p2_corr_nonprincipal :
           (∫ t in windowY X ε / 4..windowY X ε,
             ‖p2SqDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) ≤
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  intro B hB ε hε hε'
+  obtain ⟨C, X0, hC, h⟩ := leaf_a22_p2_corr B hB ε hε hε'
+  refine ⟨C, X0, hC, ?_⟩
+  intro X H hX hHl hHu q hq hqP χ _hχ δ hδ hδu
+  exact h X H hX hHl hHu q hq hqP χ δ hδ hδu
 
 /-- The semiprime correction follows by separating the principal character from all
 other characters and adding the two case constants. -/
