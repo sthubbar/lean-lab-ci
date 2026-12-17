@@ -63,7 +63,7 @@ theorem large_spectrum_mid_nine_quarters :
     rw [hd2, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
     nlinarith
   -- The middle-window hypothesis puts the desired bound strictly below `hp`.
-  sorry
+  nlinarith [hp, hwin]
 
 /-- The large spectrum bound at exponent `9/4` for all levels `δ < δ₀`: Parseval handles the
 levels below the Parseval line. Same proof as `U1494.small_of_mid`. -/
