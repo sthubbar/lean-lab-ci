@@ -15,7 +15,7 @@ removing the integers not coprime to q is controlled by the number of prime fact
 
 No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
-import LeanLab.Cai2002.Split118WuR1
+import LeanLab.Cai2002.Split118WuR1Small
 
 open Filter Finset Real
 noncomputable section
@@ -40,7 +40,7 @@ theorem leaf_split118_wu_R1_large_h_pointwise :
 of 1/phi(d) over d in {1, ..., M} is at most 3 (1 + log M). -/
 theorem leaf_split118_wu_R1_large_h_totient_sum (M : ℕ) (hM : 1 ≤ M) :
     ∑ d ∈ Icc 1 M, 1 / (d.totient : ℝ) ≤ 3 * (1 + Real.log M) := by
-  sorry
+  exact wuR1_sum_inv_totient_le M hM
 
 /-- Assembly of the target statement from the two LEAFs: apply the pointwise bound at every q
 in the filtered range and every l ≤ L, sum over l using |g l| ≤ 1 and the harmonic estimate,
