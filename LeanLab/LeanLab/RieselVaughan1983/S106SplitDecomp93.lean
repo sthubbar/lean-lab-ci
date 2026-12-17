@@ -1,5 +1,6 @@
 import LeanLab.RieselVaughan1983.WeightedLower93
 import LeanLab.RieselVaughan1983.S143SplitLemma3
+import LeanLab.task10053.S106SplitDecomp93Leaves
 
 /-! Split of the weighted lower leaf `Decomp93.weighted_lower`.
 Riesel and Vaughan 1983, Ark. Mat. 21, page 53 Lemma 4 and page 54,
@@ -28,17 +29,17 @@ theorem bracket_A6_lower : (8463433 / 1000000 : ℝ) ≤ A6 (3 / 2) :=
 /-- LEAF: page 47 equation 2.21, the lower bracket -9.260623 < A7 at lambda = 3/2.
 Only the lower side is used. MEDIUM for Open Math OS. -/
 theorem bracket_A7_lower : -(9260623 / 1000000 : ℝ) ≤ A7 (3 / 2) := by
-  sorry
+  exact bracket_A7_lower_of A3_upper_sharp_le A4_lower_sharp_ge
 
 /-- LEAF: page 47 equation 2.22, the upper bracket A8 < 9310.077 at lambda = 3/2.
 Only the upper side is used. MEDIUM for Open Math OS. -/
 theorem bracket_A8_upper : A8 (3 / 2) ≤ (9310077 / 1000 : ℝ) := by
-  sorry
+  exact bracket_A8_upper_of Ctw_upper_sharp_le H_neg_third_upper_sharp_le
 
 /-- LEAF: page 47 equation 2.22, the upper bracket A9 < 29.50889 at lambda = 3/2.
 Only the upper side is used. MEDIUM for Open Math OS. -/
 theorem bracket_A9_upper : A9 (3 / 2) ≤ (2950889 / 100000 : ℝ) := by
-  sorry
+  exact bracket_A9_upper_of A3_upper_sharp_le
 
 /-- Assembly of `Decomp93.weighted_lower`, page 54, from the leaves above.
 CONDITIONAL ON the five leaves. -/
