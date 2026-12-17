@@ -389,6 +389,156 @@ private lemma char_Ioc_norm_le_two_mul {q : ℕ} (χ : DirichletCharacter ℂ q)
     rw [hempty, Finset.sum_empty, norm_zero]
     positivity
 
+private lemma rightInterval_filter_eq_Ioc (ε x t : ℝ) :
+    (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) =
+      Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊
+        (min ⌊2 * x ^ (11 / 20 + ε)⌋₊ ⌊t⌋₊) := by
+  ext m
+  simp only [rightInterval, Finset.mem_filter, Finset.mem_Ioc]
+  constructor
+  · rintro ⟨⟨hA, hC⟩, hmt⟩
+    refine ⟨hA, le_min hC ?_⟩
+    by_cases ht : 0 ≤ t
+    · exact (Nat.le_floor_iff ht).mpr hmt
+    · exfalso
+      have hfl : ⌊t⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt (not_le.mp ht))
+      have hm0 : 0 < m := by omega
+      have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm0
+      linarith
+  · rintro ⟨hA, hB⟩
+    refine ⟨⟨hA, le_trans hB (min_le_left _ _)⟩, ?_⟩
+    have hlefloor : m ≤ ⌊t⌋₊ := le_trans hB (min_le_right _ _)
+    by_cases ht : 0 ≤ t
+    · exact (Nat.le_floor_iff ht).mp hlefloor
+    · exfalso
+      have hfl : ⌊t⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt (not_le.mp ht))
+      omega
+
+private lemma upperRough_eq_roughIndicator {n p : ℕ} (hn : 1 ≤ n) :
+    upperRough n (p : ℝ) = LeanLab.BHP1997.Task308.roughIndicator n p := by
+  unfold upperRough LeanLab.BHP1997.Task308.roughIndicator
+  by_cases hn1 : n = 1
+  · subst n; simp
+  · have hn0 : n ≠ 0 := by omega
+    have hp := Nat.minFac_prime hn1
+    have hdvd := Nat.minFac_dvd n
+    have hmem : n.minFac ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hdvd, hn0⟩
+    by_cases hle : p ≤ n.minFac
+    · conv_rhs => rw [if_pos (Or.inr hle)]
+      rw [if_pos]
+      intro q hq
+      have hq' := Nat.mem_primeFactors.mp hq
+      have hmin := Nat.minFac_le_of_dvd hq'.1.two_le hq'.2.1
+      exact_mod_cast le_trans hle hmin
+    · conv_rhs => rw [if_neg (fun h => h.elim hn1 hle)]
+      rw [if_neg]
+      intro hall
+      have h1 := hall n.minFac hmem
+      have hlt : (n.minFac : ℕ) < p := lt_of_not_ge hle
+      have hltR : (n.minFac : ℝ) < (p : ℝ) := by exact_mod_cast hlt
+      linarith
+
+private lemma upperRough_div_prime_eq_indicator {m p : ℕ} (hp : p.Prime) (hpm : p ∣ m)
+    (hm : 2 ≤ m) :
+    upperRough (m / p) (p : ℝ) = if p = m.minFac then 1 else 0 := by
+  rw [upperRough_eq_roughIndicator (n := m / p) (p := p)
+    (Nat.div_pos (Nat.le_of_dvd (by omega : 0 < m) hpm) hp.pos)]
+  exact LeanLab.BHP1997.Task308.rough_quotient_at_prime hp hpm
+
+private lemma sum_rough_div_eq_indicator {m : ℕ} (hm : 2 ≤ m) {z : ℝ} (hz : 0 ≤ z) :
+    ∑ p ∈ ((Finset.Icc 1 ⌊z⌋₊).filter (fun p : ℕ => p.Prime ∧ (p : ℝ) < z)).filter
+        (fun p : ℕ => p ∣ m),
+      ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ)
+    = if ((m.minFac : ℝ) < z) then 1 else 0 := by
+  have hm1 : m ≠ 1 := by omega
+  have hqprime := Nat.minFac_prime hm1
+  have hqdvd := Nat.minFac_dvd m
+  by_cases hqz : ((m.minFac : ℝ) < z)
+  · rw [if_pos hqz]
+    have hqmem : m.minFac ∈ ((Finset.Icc 1 ⌊z⌋₊).filter
+        (fun p : ℕ => p.Prime ∧ (p : ℝ) < z)).filter (fun p : ℕ => p ∣ m) := by
+      simp only [Finset.mem_filter, Finset.mem_Icc]
+      refine ⟨⟨⟨?_, ?_⟩, hqprime, hqz⟩, hqdvd⟩
+      · have := hqprime.two_le
+        omega
+      · exact Nat.le_floor (le_of_lt hqz)
+    rw [Finset.sum_eq_single m.minFac]
+    · have h := upperRough_div_prime_eq_indicator hqprime hqdvd hm
+      rw [h, if_pos rfl]
+      simp
+    · intro p hp hpq
+      have hp' := Finset.mem_filter.mp hp
+      have hp'' := Finset.mem_filter.mp hp'.1
+      have hpPrime := hp''.2.1
+      have hpm := hp'.2
+      have h := upperRough_div_prime_eq_indicator hpPrime hpm hm
+      rw [h, if_neg hpq]
+      simp
+    · intro hnot
+      exact absurd hqmem hnot
+  · rw [if_neg hqz]
+    apply Finset.sum_eq_zero
+    intro p hp
+    have hp' := Finset.mem_filter.mp hp
+    have hp'' := Finset.mem_filter.mp hp'.1
+    have hpPrime := hp''.2.1
+    have hpz := hp''.2.2
+    have hpm := hp'.2
+    have h := upperRough_div_prime_eq_indicator hpPrime hpm hm
+    have hne : p ≠ m.minFac := by
+      intro he
+      rw [he] at hpz
+      exact hqz hpz
+    rw [h, if_neg hne]
+    simp
+
+private lemma two_mul_rpow_le_self {x e : ℝ} (hx : 8 ≤ x) (he : e ≤ 3 / 5) :
+    2 * x ^ e ≤ x := by
+  have hx0 : 0 < x := by linarith
+  have hx1 : 1 ≤ x := by linarith
+  have h8pow : (2 : ℝ) ≤ (8 : ℝ) ^ ((2 : ℝ) / 5) := by
+    have hpow : (2 : ℝ) ^ 5 ≤ ((8 : ℝ) ^ ((2 : ℝ) / 5)) ^ 5 := by
+      have heq : ((8 : ℝ) ^ ((2 : ℝ) / 5)) ^ 5 = (8 : ℝ) ^ (((2 : ℝ) / 5) * 5) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 8)]
+        norm_num
+      rw [heq]
+      norm_num
+    exact (pow_le_pow_iff_left₀ (by norm_num : (0 : ℝ) ≤ 2)
+      (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 8) _)
+      (by norm_num : (5 : ℕ) ≠ 0)).mp hpow
+  have hx25 : (2 : ℝ) ≤ x ^ ((2 : ℝ) / 5) :=
+    le_trans h8pow (Real.rpow_le_rpow (by norm_num) hx (by norm_num))
+  have hxe : x ^ e ≤ x ^ ((3 : ℝ) / 5) := Real.rpow_le_rpow_of_exponent_le hx1 he
+  have hxsplit : x = x ^ ((3 : ℝ) / 5) * x ^ ((2 : ℝ) / 5) := by
+    rw [← Real.rpow_add (by linarith : (0 : ℝ) < x)]
+    norm_num
+  have h1 : 2 * x ^ e ≤ 2 * x ^ ((3 : ℝ) / 5) :=
+    mul_le_mul_of_nonneg_left hxe (by norm_num)
+  have h2 : 2 * x ^ ((3 : ℝ) / 5) ≤ x ^ ((3 : ℝ) / 5) * x ^ ((2 : ℝ) / 5) := by
+    have h35 : 0 ≤ x ^ ((3 : ℝ) / 5) := Real.rpow_nonneg (by linarith) _
+    have := mul_le_mul_of_nonneg_left hx25 h35
+    nlinarith
+  linarith [h1, h2, hxsplit]
+
+/-- A power of `Real.log x` is eventually below `x ^ (11 / 20 + ε)`; used in
+the assembly to absorb the elementary `2 q` term. -/
+private lemma exists_log_pow_two_mul_le_rpow {ε : ℝ} (hε : 0 < ε) (A : ℝ) :
+    ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      Real.log x ^ (2 * A) ≤ x ^ (11 / 20 + ε) := by
+  have hb : 0 < (11 : ℝ) / 20 + ε := by linarith
+  have h := (isLittleO_log_rpow_rpow_atTop (2 * A) hb).bound (by norm_num : (0 : ℝ) < 1)
+  rw [Filter.eventually_atTop] at h
+  obtain ⟨X, hX⟩ := h
+  refine ⟨max X 2, fun x hx => ?_⟩
+  have hx2 : 2 ≤ x := le_trans (le_max_right _ _) hx
+  have h1 := hX x (le_trans (le_max_left _ _) hx)
+  have hxpos : 0 < x := by linarith
+  have hlogx : 0 < Real.log x := Real.log_pos (by linarith)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (Real.rpow_pos_of_pos hlogx (2 * A)),
+    abs_of_pos (Real.rpow_pos_of_pos hxpos (11 / 20 + ε))] at h1
+  linarith
+
 /-- LEAF: step 2 of the split, the elementary non-principal character sum
 bound. The sum of `χ` over any truncated right interval is at most `2 q` in
 norm, since complete periods sum to zero and each partial period has at most
@@ -399,30 +549,7 @@ theorem leaf_route1207_g_full_char_sum
     (x t : ℝ) :
     ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
         ((1 : ℝ) : ℂ) * χ (m : ZMod q)‖ ≤ 2 * (q : ℝ) := by
-  have hS : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) =
-      Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊
-        (min ⌊2 * x ^ (11 / 20 + ε)⌋₊ ⌊t⌋₊) := by
-    ext m
-    simp only [rightInterval, Finset.mem_filter, Finset.mem_Ioc]
-    constructor
-    · rintro ⟨⟨hA, hC⟩, hmt⟩
-      refine ⟨hA, le_min hC ?_⟩
-      by_cases ht : 0 ≤ t
-      · exact (Nat.le_floor_iff ht).mpr hmt
-      · exfalso
-        have hfl : ⌊t⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt (not_le.mp ht))
-        have hm0 : 0 < m := by omega
-        have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm0
-        linarith
-    · rintro ⟨hA, hB⟩
-      refine ⟨⟨hA, le_trans hB (min_le_left _ _)⟩, ?_⟩
-      have hlefloor : m ≤ ⌊t⌋₊ := le_trans hB (min_le_right _ _)
-      by_cases ht : 0 ≤ t
-      · exact (Nat.le_floor_iff ht).mp hlefloor
-      · exfalso
-        have hfl : ⌊t⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt (not_le.mp ht))
-        omega
-  rw [hS]
+  rw [rightInterval_filter_eq_Ioc]
   have hsum : (∑ m ∈ Finset.Ioc ⌊x ^ (11 / 20 + ε)⌋₊
         (min ⌊2 * x ^ (11 / 20 + ε)⌋₊ ⌊t⌋₊),
         ((1 : ℝ) : ℂ) * χ (m : ZMod q)) =
@@ -453,26 +580,271 @@ theorem leaf_route1207_g_buchstab_sieve
                       (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t)),
                 ((upperRough n (p : ℝ) : ℝ) : ℂ) * χ (n : ZMod q)‖
           ≤ C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
-
-/-- A power of `Real.log x` is eventually below `x ^ (11 / 20 + ε)`; used in
-the assembly to absorb the elementary `2 q` term. -/
-private lemma exists_log_pow_two_mul_le_rpow {ε : ℝ} (hε : 0 < ε) (A : ℝ) :
-    ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      Real.log x ^ (2 * A) ≤ x ^ (11 / 20 + ε) := by
-  have hb : 0 < (11 : ℝ) / 20 + ε := by linarith
-  have h := (isLittleO_log_rpow_rpow_atTop (2 * A) hb).bound (by norm_num : (0 : ℝ) < 1)
-  rw [Filter.eventually_atTop] at h
-  obtain ⟨X, hX⟩ := h
-  refine ⟨max X 2, fun x hx => ?_⟩
-  have hx2 : 2 ≤ x := le_trans (le_max_right _ _) hx
-  have h1 := hX x (le_trans (le_max_left _ _) hx)
-  have hxpos : 0 < x := by linarith
-  have hlogx : 0 < Real.log x := Real.log_pos (by linarith)
-  rw [Real.norm_eq_abs, Real.norm_eq_abs,
-    abs_of_pos (Real.rpow_pos_of_pos hlogx (2 * A)),
-    abs_of_pos (Real.rpow_pos_of_pos hxpos (11 / 20 + ε))] at h1
-  linarith
+  have hc : (0 : ℝ) < 1 / 100 := by norm_num
+  obtain ⟨C0, hC0, hRCI⟩ :=
+    LeanLab.BHP1997.Rough514.rough_character_interval (c := 1 / 100) hc A hA
+  obtain ⟨X0, hX0⟩ := exists_log_pow_two_mul_le_rpow hε A
+  set C : ℝ := max (max (max (2 * C0 + 2) X0) 8) (Real.exp 1) with hCdef
+  refine ⟨C, ?_, ?_⟩
+  · rw [hCdef]
+    exact le_trans (by norm_num : (1 : ℝ) ≤ 8)
+      (le_trans (le_max_right _ _) (le_max_left _ _))
+  · intro x hx q hq hqx χ hχ t ht
+    have hxmax : max (max (max (2 * C0 + 2) X0) 8) (Real.exp 1) ≤ x := by
+      simpa [hCdef] using hx
+    have hx8 : (8 : ℝ) ≤ x :=
+      le_trans (le_max_right _ _) (le_trans (le_max_left _ _) hxmax)
+    have hxX0 : X0 ≤ x :=
+      le_trans (le_max_right _ _) (le_trans (le_max_left _ _)
+        (le_trans (le_max_left _ _) hxmax))
+    have hxC0 : C0 ≤ x := by
+      have h1 : 2 * C0 + 2 ≤ max (max (2 * C0 + 2) X0) 8 :=
+        le_trans (le_max_left _ _) (le_max_left _ _)
+      have h2 : max (max (2 * C0 + 2) X0) 8 ≤ x :=
+        le_trans (le_max_left _ _) hxmax
+      linarith [le_trans h1 h2, hC0]
+    have hxexp : Real.exp 1 ≤ x := le_trans (le_max_right _ _) hxmax
+    have hx1 : (1 : ℝ) ≤ x := by linarith
+    have hlog1 : 1 ≤ Real.log x := by
+      have h := Real.log_le_log (Real.exp_pos 1) hxexp
+      simpa [Real.log_exp] using h
+    have hLpos : 0 < Real.log x := by linarith
+    have hLA : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg (by linarith) (-A)
+    set Y : ℝ := x ^ (11 / 20 + ε) with hYdef
+    set z : ℝ := Y ^ upperC1 ε with hzdef
+    set L : ℕ := ⌊Y⌋₊ with hLdef
+    set U : ℕ := min ⌊2 * Y⌋₊ ⌊t⌋₊ with hUdef
+    set Z : ℕ := ⌈z⌉₊ with hZdef
+    have hYpos : 0 < Y := by rw [hYdef]; exact Real.rpow_pos_of_pos (by linarith) _
+    have hY1 : 1 ≤ Y := by rw [hYdef]; exact Real.one_le_rpow hx1 (by linarith)
+    have hc1pos : 0 < upperC1 ε := by
+      unfold upperC1
+      have h1 : (0 : ℝ) < (1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - 1 / 10 ^ 8 := by
+        norm_num
+      linarith [hε8]
+    have hz1 : 1 ≤ z := by rw [hzdef]; exact Real.one_le_rpow hY1 (le_of_lt hc1pos)
+    have hL1 : 1 ≤ L := by
+      rw [hLdef]; exact Nat.le_floor (by simpa using hY1)
+    set P : Finset ℕ := (Finset.Icc 1 ⌊z⌋₊).filter (fun p : ℕ => p.Prime ∧ (p : ℝ) < z) with hPdef
+    set S : Finset ℕ := (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) with hSdef
+    set Nr : Finset ℕ := Finset.Icc 1 ⌊t⌋₊ with hNrdef
+    have hS : S = Finset.Ioc L U := by
+      rw [hSdef]
+      simpa [hLdef, hUdef, hYdef] using rightInterval_filter_eq_Ioc ε x t
+    have hUle : (U : ℝ) ≤ 2 * Y := by
+      have h1 : U ≤ ⌊2 * Y⌋₊ := by rw [hUdef]; exact min_le_left _ _
+      have h2 : (⌊2 * Y⌋₊ : ℝ) ≤ 2 * Y := Nat.floor_le (by positivity)
+      exact le_trans (by exact_mod_cast h1) h2
+    have hUx : (U : ℝ) ≤ x := by
+      have he : (11 : ℝ) / 20 + ε ≤ 3 / 5 := by linarith [hε8]
+      have h2Y : 2 * Y ≤ x := by
+        have := two_mul_rpow_le_self hx8 he
+        simpa [hYdef] using this
+      linarith [hUle, h2Y]
+    have hc1lower : (1 : ℝ) / 100 ≤ (11 / 20 + ε) * upperC1 ε := by
+      have h2 : (1 : ℝ) / 50 ≤ upperC1 ε := by
+        unfold upperC1
+        have hconst : (1 : ℝ) / 50 ≤
+            (1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - 1 / 10 ^ 8 := by norm_num
+        linarith
+      have h1 : (11 : ℝ) / 20 ≤ 11 / 20 + ε := by linarith
+      have hprod := mul_le_mul h1 h2 (by norm_num) (by linarith)
+      norm_num at hprod ⊢
+      linarith
+    have hZge : x ^ (1 / 100 : ℝ) ≤ (Z : ℝ) := by
+      have hzexpr : z = x ^ ((11 / 20 + ε) * upperC1 ε) := by
+        rw [hzdef, hYdef, Real.rpow_mul (by linarith : (0 : ℝ) ≤ x)]
+      have h1 : x ^ (1 / 100 : ℝ) ≤ x ^ ((11 / 20 + ε) * upperC1 ε) :=
+        Real.rpow_le_rpow_of_exponent_le hx1 hc1lower
+      have h2 : z ≤ (Z : ℝ) := by rw [hZdef]; exact Nat.le_ceil z
+      calc x ^ (1 / 100 : ℝ) ≤ x ^ ((11 / 20 + ε) * upperC1 ε) := h1
+        _ = z := hzexpr.symm
+        _ ≤ (Z : ℝ) := h2
+    -- Reindex the twisted double sum over m = p * n
+    have hinner : ∀ p ∈ P,
+        ∑ n ∈ Nr.filter (fun n : ℕ => p * n ∈ S),
+            ((upperRough n (p : ℝ) : ℝ) : ℂ) * χ (n : ZMod q)
+        = ∑ m ∈ S.filter (fun m : ℕ => p ∣ m),
+            ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ ((m / p : ℕ) : ZMod q) := by
+      intro p hpP
+      have hpP' := hpP
+      rw [hPdef] at hpP'
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hpP'
+      obtain ⟨⟨hp1, hpzle⟩, hpPrime, hpz⟩ := hpP'
+      have hp2 : 2 ≤ p := hpPrime.two_le
+      have hp0 : 0 < p := by omega
+      refine Finset.sum_bij (fun n _ => p * n) ?_ ?_ ?_ ?_
+      · intro n hn
+        have hn' := Finset.mem_filter.mp hn
+        exact Finset.mem_filter.mpr ⟨hn'.2, dvd_mul_right p n⟩
+      · intro n1 hn1 n2 hn2 heq
+        exact Nat.eq_of_mul_eq_mul_left hp0 heq
+      · intro m hm
+        have hm' := Finset.mem_filter.mp hm
+        have hmS := hm'.1
+        have hdvd := hm'.2
+        have hmS' := hmS
+        rw [hSdef] at hmS'
+        simp only [Finset.mem_filter] at hmS'
+        obtain ⟨hmR, hmt⟩ := hmS'
+        rw [rightInterval] at hmR
+        simp only [Finset.mem_Ioc] at hmR
+        have hmL : L < m := by
+          have hlt : ⌊x ^ (11 / 20 + ε)⌋₊ < m := hmR.1
+          simpa [hLdef, hYdef] using hlt
+        have hmpos : 0 < m := by omega
+        refine ⟨m / p, ?_, ?_⟩
+        · apply Finset.mem_filter.mpr
+          refine ⟨?_, ?_⟩
+          · rw [hNrdef]
+            apply Finset.mem_Icc.mpr
+            refine ⟨Nat.div_pos (Nat.le_of_dvd hmpos hdvd) hp0, ?_⟩
+            apply Nat.le_floor
+            have hdivle : m / p ≤ m := Nat.div_le_self m p
+            have hcast : ((m / p : ℕ) : ℝ) ≤ (m : ℝ) := by exact_mod_cast hdivle
+            linarith
+          · show p * (m / p) ∈ S
+            rw [Nat.mul_div_cancel' hdvd]
+            exact hmS
+        · exact Nat.mul_div_cancel' hdvd
+      · intro n hn
+        rw [Nat.mul_div_cancel_left n hp0]
+    set Dsum : ℂ := ∑ p ∈ P, χ (p : ZMod q) *
+        ∑ n ∈ Nr.filter (fun n : ℕ => p * n ∈ S),
+            ((upperRough n (p : ℝ) : ℝ) : ℂ) * χ (n : ZMod q) with hDsumdef
+    have hD1 : Dsum = ∑ p ∈ P, ∑ m ∈ S.filter (fun m : ℕ => p ∣ m),
+        ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q) := by
+      rw [hDsumdef]
+      apply Finset.sum_congr rfl
+      intro p hpP
+      rw [hinner p hpP, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hm' := Finset.mem_filter.mp hm
+      have hdvd := hm'.2
+      have hmul : p * (m / p) = m := Nat.mul_div_cancel' hdvd
+      have hchi : χ (p : ZMod q) * χ ((m / p : ℕ) : ZMod q) = χ (m : ZMod q) := by
+        rw [← map_mul, ← Nat.cast_mul, hmul]
+      calc χ (p : ZMod q) *
+            (((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ ((m / p : ℕ) : ZMod q))
+          = (((upperRough (m / p) (p : ℝ) : ℝ) : ℂ)) *
+              (χ (p : ZMod q) * χ ((m / p : ℕ) : ZMod q)) := by ring
+        _ = ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q) := by rw [hchi]
+    have hD2 : ∑ p ∈ P, ∑ m ∈ S.filter (fun m : ℕ => p ∣ m),
+        ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q)
+        = ∑ m ∈ S, ∑ p ∈ P,
+            (if p ∣ m then ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q) else 0) := by
+      simp_rw [Finset.sum_filter]
+      exact Finset.sum_comm
+    have hD3 : (∑ m ∈ S, ∑ p ∈ P,
+            (if p ∣ m then ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q) else 0))
+        = ∑ m ∈ S, (if ((m.minFac : ℝ) < z) then χ (m : ZMod q) else 0) := by
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hm2 : 2 ≤ m := by
+        have h := hm
+        rw [hS] at h
+        have := (Finset.mem_Ioc.mp h).1
+        omega
+      have hfilt : ∑ p ∈ P,
+            (if p ∣ m then ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q) else 0)
+          = ∑ p ∈ P.filter (fun p : ℕ => p ∣ m),
+              ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q) := by
+        exact (Finset.sum_filter (s := P) (p := fun p : ℕ => p ∣ m)
+          (f := fun p : ℕ => ((upperRough (m / p) (p : ℝ) : ℝ) : ℂ) * χ (m : ZMod q))).symm
+      rw [hfilt, ← Finset.sum_mul]
+      have hsum := sum_rough_div_eq_indicator (m := m) hm2 (le_trans (by norm_num) hz1)
+      have hPeq : P.filter (fun p : ℕ => p ∣ m) =
+          ((Finset.Icc 1 ⌊z⌋₊).filter (fun p : ℕ => p.Prime ∧ (p : ℝ) < z)).filter
+            (fun p : ℕ => p ∣ m) := by rw [hPdef]
+      rw [hPeq, hsum]
+      by_cases h : ((m.minFac : ℝ) < z) <;> simp [h]
+    set Tsum : ℂ := ∑ m ∈ S, ((1 : ℝ) : ℂ) * χ (m : ZMod q) with hTsumdef
+    set Rsum : ℂ := ∑ m ∈ S, if z ≤ (m.minFac : ℝ) then χ (m : ZMod q) else 0 with hRsumdef
+    have hTR : Tsum - Rsum = ∑ m ∈ S, if ((m.minFac : ℝ) < z) then χ (m : ZMod q) else 0 := by
+      rw [hTsumdef, hRsumdef, ← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro m hm
+      by_cases h : z ≤ (m.minFac : ℝ)
+      · have hnot : ¬ ((m.minFac : ℝ) < z) := not_lt.mpr h
+        simp [h, hnot]
+      · have hlt : ((m.minFac : ℝ) < z) := lt_of_not_ge h
+        simp [h, hlt]
+    have hDeq : Dsum = Tsum - Rsum := by
+      rw [hD1, hD2, hD3, ← hTR]
+    have hReq : Rsum = ∑ m ∈ Finset.Ioc L U,
+        ((LeanLab.BHP1997.Task308.roughIndicator m Z : ℝ) : ℂ) * χ (m : ZMod q) := by
+      rw [hRsumdef, hS]
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hm2 : 2 ≤ m := by have := (Finset.mem_Ioc.mp hm).1; omega
+      have hm1 : m ≠ 1 := by omega
+      by_cases hzle : z ≤ (m.minFac : ℝ)
+      · rw [if_pos hzle]
+        unfold LeanLab.BHP1997.Task308.roughIndicator
+        have hZle : Z ≤ m.minFac := by rw [hZdef]; exact Nat.ceil_le.mpr hzle
+        rw [if_pos (Or.inr hZle)]
+        simp
+      · rw [if_neg hzle]
+        unfold LeanLab.BHP1997.Task308.roughIndicator
+        have hZnot : ¬ (Z ≤ m.minFac) := by
+          rw [hZdef]
+          intro hh
+          exact hzle (Nat.ceil_le.mp hh)
+        rw [if_neg (fun h => h.elim hm1 hZnot)]
+        simp
+    have hRnorm : ‖Rsum‖ ≤ 2 * C0 * Y * Real.log x ^ (-A) := by
+      rw [hReq]
+      have hbound := hRCI x hxC0 q hq hqx χ hχ Z hZge L U hL1 hUx
+      calc ‖∑ m ∈ Finset.Ioc L U,
+              ((LeanLab.BHP1997.Task308.roughIndicator m Z : ℝ) : ℂ) * χ (m : ZMod q)‖
+          ≤ C0 * (U : ℝ) * Real.log x ^ (-A) := hbound
+        _ ≤ C0 * (2 * Y) * Real.log x ^ (-A) := by
+            apply mul_le_mul_of_nonneg_right ?_ hLA
+            exact mul_le_mul_of_nonneg_left hUle hC0.le
+        _ = 2 * C0 * Y * Real.log x ^ (-A) := by ring
+    have hTnorm : ‖Tsum‖ ≤ 2 * Y * Real.log x ^ (-A) := by
+      have hfull := leaf_route1207_g_full_char_sum (ε := ε) χ hq hχ x t
+      have hfull' : ‖Tsum‖ ≤ 2 * (q : ℝ) := by
+        rw [hTsumdef, hSdef]
+        exact hfull
+      have hstep : Real.log x ^ A ≤ Y * Real.log x ^ (-A) := by
+        have hL2A : Real.log x ^ (2 * A) ≤ Y := by
+          have := hX0 x hxX0
+          simpa [hYdef] using this
+        have hLA1 : Real.log x ^ A * Real.log x ^ (-A) = 1 := by
+          rw [← Real.rpow_add hLpos, add_neg_cancel, Real.rpow_zero]
+        calc Real.log x ^ A
+            = Real.log x ^ A * (Real.log x ^ A * Real.log x ^ (-A)) := by rw [hLA1, mul_one]
+          _ = (Real.log x ^ A * Real.log x ^ A) * Real.log x ^ (-A) := by ring
+          _ ≤ Y * Real.log x ^ (-A) := by
+              apply mul_le_mul_of_nonneg_right ?_ hLA
+              rw [show 2 * A = A + A by ring, Real.rpow_add hLpos] at hL2A
+              exact hL2A
+      have h2q : 2 * (q : ℝ) ≤ 2 * Y * Real.log x ^ (-A) := by
+        calc 2 * (q : ℝ) ≤ 2 * Real.log x ^ A :=
+              mul_le_mul_of_nonneg_left hqx (by norm_num : (0 : ℝ) ≤ 2)
+          _ ≤ 2 * (Y * Real.log x ^ (-A)) :=
+              mul_le_mul_of_nonneg_left hstep (by norm_num : (0 : ℝ) ≤ 2)
+          _ = 2 * Y * Real.log x ^ (-A) := by ring
+      exact le_trans hfull' h2q
+    have hCge : 2 + 2 * C0 ≤ C := by
+      rw [hCdef]
+      have h1 : 2 * C0 + 2 ≤ max (max (2 * C0 + 2) X0) 8 :=
+        le_trans (le_max_left _ _) (le_max_left _ _)
+      have h2 : max (max (2 * C0 + 2) X0) 8 ≤ max (max (max (2 * C0 + 2) X0) 8) (Real.exp 1) :=
+        le_max_left _ _
+      linarith
+    have hYL : 0 ≤ Y * Real.log x ^ (-A) := mul_nonneg (le_of_lt hYpos) hLA
+    calc ‖Dsum‖
+        = ‖Tsum - Rsum‖ := by rw [hDeq]
+      _ ≤ ‖Tsum‖ + ‖Rsum‖ := norm_sub_le _ _
+      _ ≤ 2 * Y * Real.log x ^ (-A) + 2 * C0 * Y * Real.log x ^ (-A) :=
+          add_le_add hTnorm hRnorm
+      _ = (2 + 2 * C0) * (Y * Real.log x ^ (-A)) := by ring
+      _ ≤ C * (Y * Real.log x ^ (-A)) := mul_le_mul_of_nonneg_right hCge hYL
+      _ = C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+          rw [hYdef]; ring
 
 /-- Assembly of the three leaves: the statement of `route1207_np_prefix_g`
 verbatim, proved from the Buchstab reindexing identity, the elementary

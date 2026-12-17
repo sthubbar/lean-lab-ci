@@ -21,7 +21,37 @@ theorem leaf_segment_length_exists (δ : ℝ) (s : ℂ)
     (hsign : δ * s.im < 0) (hspos : 0 < s.im) :
     ∃ r : ℝ, 0 < r ∧ r ≤ sqrt |s.im| ∧
       0.4798 * |s.im| + 2 * π * |δ| * r / Real.sqrt 2 ≤ π / 4 * |s.im| := by
-  sorry
+  have hd : δ ≠ 0 := by
+    intro h
+    simp [h] at hsign
+  have hdabs : 0 < |δ| := abs_pos.mpr hd
+  have htpos : 0 < |s.im| := by linarith
+  have hsqrt : 1 ≤ Real.sqrt |s.im| := by
+    nlinarith [Real.sq_sqrt (abs_nonneg s.im), Real.sqrt_nonneg |s.im|]
+  have hratio : 0 < |s.im| / (100 * |δ|) := div_pos htpos (by positivity)
+  refine ⟨min 1 (|s.im| / (100 * |δ|)), by positivity, ?_, ?_⟩
+  · exact (min_le_left _ _).trans hsqrt
+  · have hsqrt2 : 1 ≤ Real.sqrt 2 := by
+      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg (2 : ℝ)]
+    have hmin0 : 0 ≤ min 1 (|s.im| / (100 * |δ|)) := by positivity
+    have hnum : (2 * π * |δ|) * min 1 (|s.im| / (100 * |δ|)) ≤
+        (8 * |δ|) * (|s.im| / (100 * |δ|)) := by
+      apply mul_le_mul _ (min_le_right _ _) hmin0 (by positivity)
+      exact mul_le_mul_of_nonneg_right (by linarith [pi_lt_d2]) (abs_nonneg δ)
+    have hterm : 2 * π * |δ| * min 1 (|s.im| / (100 * |δ|)) / Real.sqrt 2 ≤
+        (8 / 100 : ℝ) * |s.im| := by
+      rw [div_le_iff₀ (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))]
+      calc
+        2 * π * |δ| * min 1 (|s.im| / (100 * |δ|)) ≤
+            (8 * |δ|) * (|s.im| / (100 * |δ|)) := hnum
+        _ = (8 / 100 : ℝ) * |s.im| := by field_simp
+        _ ≤ (8 / 100 : ℝ) * |s.im| * Real.sqrt 2 := by
+          nth_rewrite 1 [← mul_one ((8 / 100 : ℝ) * |s.im|)]
+          exact mul_le_mul_of_nonneg_left hsqrt2 (by positivity)
+    have hπ : (3.14 / 4 : ℝ) * |s.im| ≤ (π / 4) * |s.im| := by
+      gcongr
+      exact pi_gt_d2.le
+    linarith
 
 /-- LEAF. The saddle-piece estimate for a fixed segment length r.  It bounds the difference between the
 lower contour integral and the rotated-ray integral of length r by the central saddle term.  This is the

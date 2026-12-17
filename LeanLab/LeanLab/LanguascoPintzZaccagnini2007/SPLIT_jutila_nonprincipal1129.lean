@@ -1,5 +1,6 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_theorem18_1129
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_linnik8_1129
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_wellspaced1129
 
 /-!
 Split of `leaf_jutila_nonprincipal_near_one1129`, Jutila 1977, Math. Scand. 41, section 3,
@@ -63,8 +64,8 @@ theorem leaf_jutila_wellspaced_count1129 :
         (∀ z ∈ S, ∀ w ∈ S, z ≠ w →
           (⟨z.1, z.2.1⟩ : Σ r : ℕ, DirichletCharacter ℂ r) = ⟨w.1, w.2.1⟩ →
           1 / Real.log (Q ^ 2 * T) ≤ |z.2.2.im - w.2.2.im|) →
-        (S.card : ℝ) ≤ C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) := by
-  sorry
+        (S.card : ℝ) ≤ C * (Q ^ 2 * T) ^ ((2 + ε) * (1 - α)) :=
+  leaf_jutila_wellspaced_count1129_split
 
 /-- Bookkeeping for the parity cut of Jutila page 51: two ordinates in boxes of height `Δ` whose
 indices differ and have the same parity are at distance at least `Δ`. -/
@@ -350,4 +351,5 @@ end
 end LeanLab.LPZ2007
 
 #print axioms LeanLab.LPZ2007.jutila_parity_spacing1129
+#print axioms LeanLab.LPZ2007.leaf_jutila_wellspaced_count1129
 #print axioms LeanLab.LPZ2007.leaf_jutila_nonprincipal_near_one1129_split

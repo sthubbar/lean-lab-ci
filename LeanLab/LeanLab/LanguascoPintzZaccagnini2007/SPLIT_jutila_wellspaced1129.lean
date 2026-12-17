@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_nonprincipal1129
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_theorem18_1129
 
 /-!
 Split of `leaf_jutila_wellspaced_count1129`, the bound for the size `J` of a well spaced system,
