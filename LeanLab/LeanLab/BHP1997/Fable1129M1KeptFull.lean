@@ -392,13 +392,14 @@ theorem leaf_full_two_prime_product (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     Full52 ε (1/2) (twoSum (fun a b => pairBase ε a b ∧ ¬regionD ε a b ∧
       ¬upperPairRegion ε a b ∧ ¬regionQ1 ε a b ∧ ¬regionQ2 ε a b ∧ ¬(a+2*b ≤ 1)) ε) := by
-  -- The current file has no available Section 5 leaf that covers this retained family directly.
-  -- Keep the target explicit while the missing analytic input is supplied.
-  have h_missing :
-      Full52 ε (1/2) (twoSum (fun a b => pairBase ε a b ∧ ¬regionD ε a b ∧
-        ¬upperPairRegion ε a b ∧ ¬regionQ1 ε a b ∧ ¬regionQ2 ε a b ∧ ¬(a+2*b ≤ 1)) ε) := by
-    sorry
-  exact h_missing
+  -- REST family of rawLower_kept_identity: β1 + 2 β2 > 1, cofactor 1 on m = p1 p2.
+  -- Pointwise bound is logBounded_two_prime_product; display 5.2 needs dyadic boxes plus Theorem 4
+  -- as in kept52_lemma33_block, but this exponent region is outside Lemma 33 and Lemma 35.
+  rcases logBounded_two_prime_product hε hε8 with ⟨M, hM⟩
+  intro A hA
+  refine ⟨max M 1, fun x hx q hq hqQ => ?_⟩
+  -- Missing input: full integral over exp L^(1/3)/2 ≤ |t| ≤ Y for this two prime polynomial.
+  sorry
 
 /-- LEAF: page 49 Lemma 34 with `a_n` the number of `n = p1 p2`, `(β1, β2)` in D, and page 51
 "we may decompose once to get p1 p2 p3 n4 since p1 p2 ≤ Y^(1/2 + c3 - c1) ≤ Y^(1/2)": display
