@@ -1,0 +1,91 @@
+# GRH RECEIPT, lrefresh 20261217T1150Z. Our own clean build of the compact edition of lsernau/grh-lean at the commit named in Tasks/lean-refresh-CHECKS.md,
+# OUTSIDE CLAIM INTAKE. It pins Lean v4.35.0 and Mathlib 56a00585, exactly what LeanLab pins, so the lab can depend on it once this run prints RECEIPT PASS.
+# Nothing of the lab is read here and no secret is used. The build may outlast one run on a 4 core runner, so each run uploads what it built as the
+# artifact grh-build and the next run goes on from it; after RECEIPT PASS every later run stops in seconds. Owner: lean-merge, with the other CI lanes.
+name: grh-receipt
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/grh-receipt.yml']
+  schedule:
+    - cron: '20 1,7,13,19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: grh-receipt
+  cancel-in-progress: false
+env:
+  GRH_COMMIT: 72fead102f663d5c7a407964a13dc0cf9d977207
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Is the receipt already there
+        id: done
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=grh-receipt-pass&per_page=5" --jq '[.artifacts[] | select(.expired == false)] | length' || echo 0)
+          echo "pass=$N" >> "$GITHUB_OUTPUT"; echo "GRH RECEIPT artifacts already there: $N"
+      - name: Disk and swap
+        if: steps.done.outputs.pass == '0'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile_lab && sudo chmod 600 /swapfile_lab && sudo mkswap /swapfile_lab > /dev/null && sudo swapon /swapfile_lab; free -g; df -h /
+      - name: Source at the pinned commit
+        if: steps.done.outputs.pass == '0'
+        run: |
+          git clone -q https://github.com/lsernau/grh-lean.git grh && cd grh && git checkout -q "$GRH_COMMIT"
+          test "$(git rev-parse HEAD)" = "$GRH_COMMIT"
+          echo "sorry, admit, axiom or native_decide as words in src:"; grep -rnwE 'sorry|admit|axiom|native_decide' grh-compact/src | head -20 || true
+      - name: Earlier partial build
+        if: steps.done.outputs.pass == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=grh-build&per_page=10" --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .id // empty' || true)
+          if [ -n "$ID" ]; then
+            gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > b.zip && unzip -q b.zip && mkdir -p grh/grh-compact/.lake && tar --zstd -xf grh-build.tar.zst -C grh/grh-compact/.lake && echo "resumed from artifact $ID" || echo "artifact $ID unusable, clean start"
+          fi
+      - name: Toolchain and Mathlib
+        if: steps.done.outputs.pass == '0'
+        run: |
+          curl -sSfL --retry 3 -o e.tar.gz https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz && tar xzf e.tar.gz && ./elan-init -y --default-toolchain none > /dev/null
+          export PATH="$HOME/.elan/bin:$PATH"; cd grh/grh-compact
+          for i in 1 2 3; do lake exe cache get && break; sleep 60; done
+      - name: Build, stop in time to save
+        if: steps.done.outputs.pass == '0'
+        id: b
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"; ulimit -s unlimited || true; cd grh/grh-compact
+          set +e; LEAN_NUM_THREADS=3 timeout 300m lake build > ../../build.log 2>&1; RC=$?; set -e
+          grep -E '^(error|✖)' ../../build.log | head -20 || true; tail -3 ../../build.log
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"; echo "GRH BUILD exit $RC, 124 means out of time, the next run goes on"
+      - name: Axioms
+        if: steps.done.outputs.pass == '0' && steps.b.outputs.rc == '0'
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"; cd grh/grh-compact
+          lake env lean scripts/PrintAxioms.lean | tee ../../axioms.txt
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' ../../axioms.txt)" = 5
+          echo "GRH RECEIPT PASS $GRH_COMMIT, five theorems on the three standard axioms" | tee -a ../../axioms.txt "$GITHUB_STEP_SUMMARY"
+      - name: Pack
+        if: always() && steps.done.outputs.pass == '0' && steps.b.outputs.rc != ''
+        run: tar --zstd -cf grh-build.tar.zst -C grh/grh-compact/.lake build && ls -la grh-build.tar.zst
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.done.outputs.pass == '0' && steps.b.outputs.rc != ''
+        with:
+          name: grh-build
+          path: grh-build.tar.zst
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: steps.done.outputs.pass == '0' && steps.b.outputs.rc == '0'
+        with:
+          name: grh-receipt-pass
+          path: |
+            axioms.txt
+            build.log
+          retention-days: 90
