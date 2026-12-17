@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.Feed1122ZetaEM4
+import LeanLab.HelfgottMajor.BacklundRightHalf1129
 
 /-!
 # Split of `zeta_strip_zero_above_one_le_two_pi_e_order_le_one` at height `4`, burst S126
@@ -19,7 +20,16 @@ height `18` together with a certified nonvanishing of `ζ'` at `1/2 + 14.1347…
 theorem zeta_strip_zero_four_two_pi_e_order_le_one :
     ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → 4 < ρ.im →
       ρ.im ≤ 2 * Real.pi * Real.exp 1 → (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 1 := by
-  sorry
+  intro ρ hz hre0 hre1 him4 himT
+  have him200 : ρ.im < 200 := by
+    have hp := Real.pi_lt_d2
+    have he := Real.exp_one_lt_d9
+    have hp0 := Real.pi_pos
+    have he0 := Real.exp_pos 1
+    nlinarith
+  have horder := LeanLab.HelfgottMajor.BacklundRightHalf1129.backlund_strip_zeros_simple
+    hz hre0 hre1 (by linarith) him200
+  exact_mod_cast horder
 
 /-- `zeta_strip_zero_above_one_le_two_pi_e_order_le_one`, exactly its statement, from the proved
 zero free range `(1, 4]` and the leaf on `(4, 2πe]`. -/
