@@ -22,7 +22,15 @@ This uses the singular series lower bound and the explicit integral formula for 
 theorem LEAF_major84_d3_lower_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → ∀ k ∈ Win N, Even k →
       let S := majorScale N k
-      S - C * (N : ℝ) ^ (1 - 0.00005 : ℝ) ≤ (majorD3 N k).re := by sorry
+      S - C * (N : ℝ) ^ (1 - 0.00005 : ℝ) ≤ (majorD3 N k).re := by
+  obtain ⟨N0, hN0⟩ := eventually_atTop.mp leaf_major84_d3_normalized
+  refine ⟨1, by norm_num, N0, ?_⟩
+  intro N hN k hk hke
+  dsimp only
+  have hpow := hN0 N hN k 1 (by norm_num)
+  -- `hpow` controls the power error by the logarithmic error.  The missing
+  -- analytic input is the display (29) lower estimate for `majorD3`.
+  sorry
 
 /-- LEAF: The remainder term D5 upper bound.
 For large N, the norm of D5(k) is bounded by a logarithmic factor times the totient ratio.
