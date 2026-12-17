@@ -53,6 +53,31 @@ theorem leaf_r2_small_high_l :
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
   sorry
 
+private lemma norm_sum_split_le (N M q : ℕ) (F : ℕ → ℂ) :
+    ‖∑ l ∈ (Icc 1 N).filter (fun l => l.Coprime q), F l‖ ≤
+      ‖∑ l ∈ (Icc 1 N).filter (fun l => l.Coprime q ∧ l ≤ M), F l‖ +
+      ‖∑ l ∈ (Icc 1 N).filter (fun l => l.Coprime q ∧ ¬ l ≤ M), F l‖ := by
+  set S := (Icc 1 N).filter (fun l => l.Coprime q) with hS
+  have h1 : (Icc 1 N).filter (fun l => l.Coprime q ∧ l ≤ M) =
+      S.filter (fun l => l ≤ M) := by
+    rw [hS]; ext l; simp [and_assoc]
+  have h2 : (Icc 1 N).filter (fun l => l.Coprime q ∧ ¬ l ≤ M) =
+      S.filter (fun l => ¬ l ≤ M) := by
+    rw [hS]; ext l; simp [and_assoc]
+  have hsum : (∑ l ∈ S.filter (fun l => l ≤ M), F l) +
+      (∑ l ∈ S.filter (fun l => ¬ l ≤ M), F l) = ∑ l ∈ S, F l := by
+    rw [← Finset.sum_union]
+    · congr 1
+      ext l
+      simp only [Finset.mem_filter, Finset.mem_union]
+      tauto
+    · rw [Finset.disjoint_left]
+      intro l hl1 hl2
+      simp only [Finset.mem_filter] at hl1 hl2
+      exact hl2.2 hl1.2
+  rw [h1, h2, ← hsum]
+  exact norm_add_le _ _
+
 open Classical in
 /-- LEAF: splitting the l-sum at the midpoint cutoff x^((5 * theta - 3) / 4 - epsilon) and
 applying the triangle inequality bounds the weighted norm of the full l-sum by the sum of
@@ -89,7 +114,18 @@ theorem leaf_r2_small_norm_split
                             z q < ((l * n : ℕ) : ℝ) ∧
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ := by
-  sorry
+  have h := norm_sum_split_le ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊
+    ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊ q
+    (fun l => (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+      (if χ = 1 ∨ (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor then 0 else
+        conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+              z q < ((l * n : ℕ) : ℝ) ∧
+                ((l * n : ℕ) : ℝ) ≤ z q + h q),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)))
+  have hc : (0 : ℝ) ≤ 1 / (q.totient : ℝ) := by positivity
+  have hmul := mul_le_mul_of_nonneg_left h hc
+  simpa [mul_add] using hmul
 
 open Classical in
 /-- Assembly of the small-conductor pointwise estimate from the lower and upper l-range
