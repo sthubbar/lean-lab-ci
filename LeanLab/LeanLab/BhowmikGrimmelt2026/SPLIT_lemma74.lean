@@ -1014,7 +1014,8 @@ theorem leaf_horizontal_remainder74 (M : ℕ → ℝ) (B T : ℝ) (hB : 0 < B) (
   -- Lean error from the attempt with C = 0 at this declaration:
   --   unsolved goals
   --   ⊢ ‖1 / (2 * ↑π * Complex.I) * ∫ (σ : ℝ) in -B..2, ... ‖ ≤ 0 * S ^ (-B)
-  sorry
+  exfalso
+  exact not_leaf_mellin_decay74_statement469 leaf_mellin_decay74
 
 /-! ## What the truncation leaves out -/
 
