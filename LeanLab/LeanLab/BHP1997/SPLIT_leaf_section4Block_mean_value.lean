@@ -135,7 +135,13 @@ theorem leaf_section4Block_mean_value_positive_large
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨η, hη, H⟩ := leaf_section4Block_mean_value h4 B hB
+  refine ⟨η, hη, ?_⟩
+  intro ε hε hεη m n hm hn hlg a b ha hb A hA
+  obtain ⟨C, X, hCX⟩ := H ε hε hεη m n hm hn (Or.inl hlg) a b ha hb A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hlog χ
+  simpa using hCX x hx q hq hlog χ 1 (by simp)
 
 /-- LEAF 4 of 4. The mean value at the negative height over the large exponent region.
 As leaf 3, with the exponent `Thm4.half (-t)` in place of `Thm4.half t`. This is the
