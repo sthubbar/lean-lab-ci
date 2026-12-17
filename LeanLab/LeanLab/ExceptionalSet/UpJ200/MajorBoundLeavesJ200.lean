@@ -1,7 +1,7 @@
 import Mathlib
 import LeanLab.ExceptionalSet.UpJ200.Decomp505a
 import LeanLab.ExceptionalSet.BrudernPerelli1998
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.UpJ200.DecompJ200
 import LeanLab.ExceptionalSet.UpJ200.Decomp371a
 

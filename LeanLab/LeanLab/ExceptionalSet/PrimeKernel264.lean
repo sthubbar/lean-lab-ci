@@ -1,5 +1,5 @@
 import LeanLab.ExceptionalSet.KernelTransform264
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 
 /-
 Finite prime expansion for the kernel integral of Brudern and Perelli 1998.

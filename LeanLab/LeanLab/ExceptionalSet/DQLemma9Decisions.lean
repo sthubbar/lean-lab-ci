@@ -28,7 +28,7 @@ and the sharp decay `|c_h| ≤ 4/(π² Δ h²)`, with total error at most `0.94 
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.Decomp547a
 
 namespace LeanLab.ExceptionalSet.DQLemma9

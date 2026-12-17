@@ -6,7 +6,7 @@ Source context is P0082 pages 370 and 371 and Karacuba 1971 page 244.
 This is a derived extension of the lab class, not Karacuba's printed theorem.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.Decomp1539a
 import LeanLab.ExceptionalSet.S1FirstDerivativeSaving1539
 
 namespace LeanLab.ExceptionalSet.U1539.KaracubaSplit.S1CaseSupply672

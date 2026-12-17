@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.KernelTransform264
 
 /-!

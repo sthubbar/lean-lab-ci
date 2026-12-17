@@ -1,6 +1,6 @@
 import Mathlib
 import LeanLab.ExceptionalSet.BrudernPerelli1998
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 
 /-! COPY for the upstream port of P0082 displays 25 to 27 into `DecompJ200`.
 The only definition of `LeanLab.ExceptionalSet.DecompJ200` used by the chain behind

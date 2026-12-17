@@ -28,13 +28,12 @@ Structure.
   summation over `a`, with the endpoint repair noted at `KarWBound`: PROVED.
 * Lemma 4, Holder's inequalities a and b, p. 244: PROVED.
 
-This file imports State1539, so it cannot replace the `sorry` of `U1539.lemma10` without an
-import cycle; to wire it, move this file's content below State1539, for example importing
-only State1539Data264 and Decomp1539a, and replace that `sorry` by `lemma10_of_karacuba`.
+The proof of `State1539.lemma10` uses the mean value and Weyl estimates through
+`Lemma10ViaMeanAndWeyl`, which imports this file.
 
 AI wrote the Lean code, Claude. Binary Goldbach is OPEN.
 -/
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Data264
 import LeanLab.ExceptionalSet.Decomp538a
 import LeanLab.ExceptionalSet.S1CaseSupply672
 
