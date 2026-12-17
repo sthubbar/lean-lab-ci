@@ -12,27 +12,29 @@ AI wrote the Lean code. Binary Goldbach is open.
 
 namespace LeanLab.Pintz2018.Feed1122Certificates117Split
 
-open LeanLab.Pintz2018
+open LeanLab.Pintz2018 MiddleFrequency853
 
-/-- LEAF: Lemma 5 display 6.25 page 29, the left half on the middle frequency boxes 6.26
-and 6.27, numerical certificate. Class HARD. For `0 ≤ b ≤ 5/4` and `pi/2 < |t| < 8` the
+/-- LEAF: Lemma 5 display 6.25 page 29, the left half of the middle frequency box 6.28,
+numerical certificate. Class HARD. For `0 ≤ b ≤ 5/4` and `pi/2 < |t| < 8` the
 normalized real part of `G` at `-b + it` is at most its value at `it`. This is the parent
 at `a = 0`, a two parameter certificate instead of three. -/
 theorem leaf_left_to_zero (b t : ℝ) (hb0 : 0 ≤ b) (hb : b ≤ 5 / 4)
     (ht1 : Real.pi / 2 < |t|) (ht8 : |t| < 8) :
     (Gc (((-b : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re / GR (-b) ≤
       (Gc (((0 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re / GR 0 := by
-  sorry
+  exact middle_frequency_compare (-b) 0 t
+    ⟨neg_le_neg hb, neg_nonpos.mpr hb0⟩ ⟨le_rfl, by norm_num⟩ ht1 ht8
 
-/-- LEAF: Lemma 5 display 6.25 page 29, the right half on the middle frequency boxes 6.26
-and 6.27, numerical certificate. Class HARD. For `0 ≤ a ≤ 13` and `pi/2 < |t| < 8` the
+/-- LEAF: Lemma 5 display 6.25 page 29, the right half of the middle frequency box 6.28,
+numerical certificate. Class HARD. For `0 ≤ a ≤ 13` and `pi/2 < |t| < 8` the
 normalized real part of `G` at `it` is at most its value at `a + it`. This is the parent
 at `b = 0`, a two parameter certificate instead of three. -/
 theorem leaf_zero_to_right (a t : ℝ) (ha0 : 0 ≤ a) (ha : a ≤ 13)
     (ht1 : Real.pi / 2 < |t|) (ht8 : |t| < 8) :
     (Gc (((0 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re / GR 0 ≤
       (Gc ((a : ℂ) + (t : ℂ) * Complex.I)).re / GR a := by
-  sorry
+  exact middle_frequency_compare 0 a t
+    ⟨by norm_num, le_rfl⟩ ⟨ha0, ha⟩ ht1 ht8
 
 /-- Assembly with the identical statement of `Certificates117.G_condition2`, from the proved
 high frequency case `G_condition2_eight`, the proved small frequency case
