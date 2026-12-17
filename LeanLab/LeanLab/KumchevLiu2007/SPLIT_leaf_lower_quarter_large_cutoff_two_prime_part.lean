@@ -19,6 +19,16 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+private theorem short_sum_sq_integral_mono_of_subinterval_two_prime (S : Finset ℕ) (f : ℕ → ℂ)
+    (Y H a b : ℝ) (ha : Y / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3 * Y / 8) :
+    (∫ t in a..b, ‖∑ m ∈ S.filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H), f m‖ ^ 2) ≤
+      ∫ t in (Y / 4)..(3 * Y / 8), ‖∑ m ∈ S.filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H), f m‖ ^ 2 := by
+  apply intervalIntegral.integral_mono_interval ha hab hb
+  · exact Filter.Eventually.of_forall (fun t => sq_nonneg _)
+  · exact short_sum_sq_intervalIntegrable S f H _ _
+
 /-- LEAF: the composite part mean-square estimate on the first subinterval
 [Y / 4, 9Y / 32] of the lower quarter; this isolates the quadratic estimate on
 one proper time band. -/
@@ -37,7 +47,19 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_first_band (A : ℝ) (hA 
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lower_quarter_large_cutoff_two_prime_part A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY
+    exact Real.rpow_nonneg (by linarith) _
+  refine (short_sum_sq_integral_mono_of_subinterval_two_prime _ _ (windowY X ε) H _ _ ?_ ?_ ?_).trans
+    (k X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY)
+  · linarith
+  · linarith
+  · linarith
 
 /-- LEAF: the composite part mean-square estimate on the second subinterval
 [9Y / 32, 5Y / 16] of the lower quarter; this isolates the quadratic estimate on
@@ -57,7 +79,19 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_second_band (A : ℝ) (hA
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lower_quarter_large_cutoff_two_prime_part A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY
+    exact Real.rpow_nonneg (by linarith) _
+  refine (short_sum_sq_integral_mono_of_subinterval_two_prime _ _ (windowY X ε) H _ _ ?_ ?_ ?_).trans
+    (k X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY)
+  · linarith
+  · linarith
+  · linarith
 
 /-- LEAF: the composite part mean-square estimate on the third subinterval
 [5Y / 16, 11Y / 32] of the lower quarter; this isolates the quadratic estimate on
@@ -77,7 +111,19 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_third_band (A : ℝ) (hA 
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lower_quarter_large_cutoff_two_prime_part A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY
+    exact Real.rpow_nonneg (by linarith) _
+  refine (short_sum_sq_integral_mono_of_subinterval_two_prime _ _ (windowY X ε) H _ _ ?_ ?_ ?_).trans
+    (k X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY)
+  · linarith
+  · linarith
+  · linarith
 
 /-- LEAF: the composite part mean-square estimate on the fourth subinterval
 [11Y / 32, 3Y / 8] of the lower quarter; this isolates the quadratic estimate on
@@ -97,7 +143,19 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_fourth_band (A : ℝ) (hA
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_lower_quarter_large_cutoff_two_prime_part A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY
+    exact Real.rpow_nonneg (by linarith) _
+  refine (short_sum_sq_integral_mono_of_subinterval_two_prime _ _ (windowY X ε) H _ _ ?_ ?_ ?_).trans
+    (k X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY)
+  · linarith
+  · linarith
+  · linarith
 
 /-- Assembly: glue the four consecutive time bands and add their estimates. -/
 theorem leaf_lower_quarter_large_cutoff_two_prime_part_split (A : ℝ) (hA : 0 < A) :
