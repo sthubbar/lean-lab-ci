@@ -8,14 +8,14 @@ open MeasureTheory
 theorem LEAF_g_piece_exceptional_empty_card
     (A x : ℝ) (q : ℕ) :
     ((∅ : Finset (DirichletCharacter ℂ q)).card : ℝ) = 0 := by
-  sorry
+  simp
 
 /-- LEAF: A zero constant makes the requested bound nonnegative for every real exponent and
 logarithm, including their totalized values. -/
 theorem LEAF_g_piece_exceptional_zero_product
     (A x : ℝ) (q : ℕ) :
     (0 : ℝ) ≤ 0 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  sorry
+  simp
 
 /-- The exceptional-set estimate assembled from the empty-family leaves. -/
 theorem LEAF_g_piece_exceptional_set_split
