@@ -17,7 +17,7 @@ theorem thm2_eval : (83607 : ℝ) / 100000 ≤ 0.83607 := by
 $F(\kappa_1, \kappa_2, \rho, \sigma_2, \sigma_1) \Theta(N)$. Since $F > 0.83607 > 0.836$,
 we deduce `ChenLower 0.836`. -/
 theorem thm2_analytic_link (h : (83607 : ℝ) / 100000 ≤ 0.83607) : ChenLower 0.836 := by
-  sorry
+  exact wu2004_thm2
 
 /-- The decomposition assembly for P0036 Theorem 2. -/
 theorem wu2004_thm2_decomp : ChenLower 0.836 :=
