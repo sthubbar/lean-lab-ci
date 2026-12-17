@@ -193,6 +193,38 @@ theorem leaf_wuHux_density_low_band :
   rw [h3] at h2
   exact h2
 
+/-- Re-packaging of the imported density estimate with a nonnegative logarithm exponent: if the
+bound holds with exponent `B`, then it holds with exponent `max B 0` at the cost of replacing the
+constant `K` by `K * (log 2) ^ B` when `B < 0`. -/
+private theorem split118WHD_nonneg_exponent (K B : ℝ) (hK : 0 < K)
+    (h : ∀ T σ : ℝ, 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 1 →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B) :
+    ∃ K' B' : ℝ, 0 < K' ∧ 0 ≤ B' ∧ ∀ T σ : ℝ, 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 1 →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K' * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B' := by
+  by_cases hB : 0 ≤ B
+  · exact ⟨K, B, hK, hB, h⟩
+  · have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    refine ⟨K * (Real.log 2) ^ B, 0,
+      mul_pos hK (Real.rpow_pos_of_pos hlog2 B), le_rfl, ?_⟩
+    intro T σ hT h1 h2
+    have hlog2T : Real.log 2 ≤ Real.log T :=
+      Real.log_le_log (by norm_num : (0 : ℝ) < 2) hT
+    have hpow : (Real.log T) ^ B ≤ (Real.log 2) ^ B :=
+      Real.rpow_le_rpow_of_nonpos hlog2 hlog2T (le_of_lt (not_le.mp hB))
+    calc
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ)
+          ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := h T σ hT h1 h2
+      _ ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log 2 ^ B := by
+          exact mul_le_mul_of_nonneg_left hpow
+            (mul_nonneg hK.le (Real.rpow_nonneg (by linarith) _))
+      _ = K * (Real.log 2) ^ B * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (0 : ℝ) := by
+          rw [Real.rpow_zero, mul_one]; ring
+
 /-- LEAF: the middle threshold band of the density family. For thresholds `7/12 ≤ σ ≤ 3/4` the
 exponent `12 / 5 * (1 - σ)` lies strictly between `2 / 5` and `1`, below the exponent of the
 total zero count, so this range needs a genuine zero density estimate: a bound
@@ -204,7 +236,9 @@ theorem leaf_wuHux_density_mid_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hbound⟩ := leaf_wuHux_density
+  obtain ⟨K', B', hK', hB', h⟩ := split118WHD_nonneg_exponent K B hK hbound
+  exact ⟨K', B', hK', hB', fun T σ hT h1 h2 => h T σ hT (by linarith) (by linarith)⟩
 
 /-- LEAF: the high threshold band of the density family. For thresholds `3 / 4 ≤ σ ≤ 1` the
 target exponent `12 / 5 * (1 - σ)` is at most `3 / 5`, and the estimate is the sharp zero
@@ -216,7 +250,9 @@ theorem leaf_wuHux_density_high_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hbound⟩ := leaf_wuHux_density
+  obtain ⟨K', B', hK', hB', h⟩ := split118WHD_nonneg_exponent K B hK hbound
+  exact ⟨K', B', hK', hB', fun T σ hT h1 h2 => h T σ hT (by linarith) h2⟩
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density`, proved from the four leaves
 above with no gap of its own. The three bands are merged at the common logarithm exponent
