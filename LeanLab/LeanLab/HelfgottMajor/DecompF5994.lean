@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid
+import LeanLab.HelfgottMajor.SPLIT_S1_hurwitzZeta_EM2_eq
 
 /-!
 # Split of the seventeen grid upper bound, FREE-nv-11 task5994
@@ -61,12 +62,13 @@ theorem seventeen_grid_upper_first_quarter_F5994 (χ : DirichletCharacter ℂ q)
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
   subst hq
   have hunit := seventeen_upper_first_quarter_in_unit k hk
-  -- Remaining: certified ‖L‖ lower bound at each of 25 heights for every primitive χ mod 17.
-  -- Mathlib has analytic continuation and Re s ≥ 1 nonvanishing only. Lab EM remainder
-  -- LFunction_EM2_bound_proved is an upper error, not a lower bound on ‖L‖. Analogous
-  -- thirteen_finite_lower_F5996 remains sorry. Loogle on DirichletCharacter.LFunction
-  -- returned no critical-line lower bound.
-  clear hunit
+  have hEM := LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.LFunction_EM2_bound_proved χ
+    (s := (⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩ : ℂ))
+    (by norm_num [Complex.smul_re]) (by
+      intro h
+      have hre := congrArg Complex.re h
+      norm_num at hre) 1
+  clear hunit hEM
   sorry
 
 /-- LEAF. Grid upper bound on the second quarter of the grid. For `χ` primitive modulo `17` and
