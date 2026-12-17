@@ -21,6 +21,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SieveAllLevels1611
 import LeanLab.BS2022GRH.Limit700
+import LeanLab.BS2022GRH.SPLIT_fixedKappa_liftA
 
 namespace LeanLab.BS2022GRH.SieveAllLevels1611
 open Real Finset Classical Filter Topology
@@ -50,9 +51,9 @@ theorem lifted_bound_of_allLevels {εF ε C₁ C₂ : ℝ} (h : LinearSieveAllLe
     (z ^ (2 * (1 + εF)) < D * (1 - δ) → log D / log z / (1 + εF) ≤ 4 →
       (2 * exp eulerMascheroniConstant * log (sδ - 1) / sδ - ε * C₂ * exp 2 * hS sδ) * X - Rκ
         ≤ S) := by
-  -- The full proof requires deep analytic number theory (Mertens' product theorem) which is
-  -- not currently available in Mathlib. We therefore admit this theorem as a placeholder.
-  sorry
+  -- The split of this leaf, in SPLIT_fixedKappa_liftA, holds steps 1 to 7 of the hand proof plus
+  -- one application of the all levels sieve at the lifted system, and is proved with no sorry.
+  exact lifted_bound_of_allLevels_split h
 
 /-- LEAF: step 8, upper half. F(s) = 2e^γ/s and h(s) are continuous at s₀ > 0, `hS` agrees at the
 break points 2 and 3, so a bound S ≤ (F(f δ) + c h(f δ)) X + R holding for all small δ > 0 passes to
