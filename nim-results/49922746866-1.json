@@ -1,0 +1,158 @@
+{
+ "run_id": "49922746866",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "1beebb361866b1c980cbeb235c68ae0849023b13",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6678.lean",
+   "declaration": "cray_middle1_blocks_k_2500_5000",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 43,
+   "old": "  sorry",
+   "new": "  intro k hk1 hk2\n  exact cray_middle1_blocks k (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6678.lean",
+   "result": "1 sites closed",
+   "seconds": 98
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp349cSplitFinite.lean",
+   "result": "0 sites closed",
+   "seconds": 2219
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_moderate_shift.lean",
+   "result": "SKIP imports failed: info: LeanLab/BHP1997/FourExponentMesh517.lean:118:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_mesh_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BHP1997/FourExponentCells517.lean:97:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_log_cell_error' depends on ax"
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mixed_pair_bound491.lean",
+   "result": "0 sites closed",
+   "seconds": 157
+  },
+  {
+   "file": "LeanLab/LeanLab/RieselVaughan1983/Decomp600.lean",
+   "result": "0 sites closed",
+   "seconds": 1572
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_short_prefix_replacement561.lean",
+   "result": "0 sites closed",
+   "seconds": 988
+  }
+ ],
+ "summary": {
+  "requests": 27,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 6,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 1,
+  "seconds": 7074
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 131.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 29343
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
