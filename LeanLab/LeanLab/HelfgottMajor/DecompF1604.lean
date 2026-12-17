@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.DecompF547
+import LeanLab.HelfgottMajor.GaussPointwise854
 
 /-!
 Split of the pairing step `paired_mass_le` of DecompF547.lean, FREE-nv-glm7 task1604.
@@ -40,7 +41,7 @@ theorem leaf_pointwise_mass_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter 
       (ZeroCount1623.mult χ ρ.val : ℝ) *
         (Real.exp (-0.1598 * |ρ.val.im|) +
           if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
-  sorry
+  exact Feed1122Pairing1604.leaf_pointwise_mass_bound_feed1122 q χ δ T hT ρ
 
 
 /-- Norm of a Dirichlet character value at a unit is one: the value is a root of unity. -/
@@ -184,12 +185,9 @@ theorem leaf_two_sided_summable (q : ℕ) [NeZero q] (χ : DirichletCharacter �
       mellinMassTerm χ δ ρ = mellinMassTerm ψ δ ρ := by
     intro ρ h0 h1
     simp only [mellinMassTerm, hmult ρ h0 h1]
-  have hcor : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 1 → max 100 (4 * π ^ 2 * |δ|) ≤ |s.im| →
-      ‖gaussianMellin δ s‖ + ‖gaussianMellin δ (1 - s)‖ ≤ 4.226 * corEnvelope δ s.im :=
-    fun s h0 h1 hτ => corollary_3_2_k0 δ s h0 h1 hτ
   have hψsum : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction ψ ρ = 0 ∧
       0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|} => mellinMassTerm ψ δ ρ.val) :=
-    tail_mass_summable_of_corollary ψ hψprim δ T hT hcor
+    tail_mass_summable_all_shifts ψ hψprim δ T
   have h₁ : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
       0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|} =>
         mellinMassTerm ψ δ (Equiv.subtypeEquivRight hzero ρ).val) :=
