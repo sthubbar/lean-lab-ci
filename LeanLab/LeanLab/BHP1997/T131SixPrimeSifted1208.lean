@@ -14,6 +14,7 @@ This file does not import the split files, so that it can merge on its own.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
+import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.T131SixPrimeSiftedEq1208
 
@@ -66,7 +67,7 @@ theorem leaf_sixPrime_density_unsifted (D : (Fin 5 → ℝ) → Prop)
       ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
     ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
       ReferenceDensity v (sixPrime D) := by
-  sorry
+  exact T131SixPrimeChar1208.sixPrime_density_of_char_leaves D hD hpoly
 
 /-- Agreement on I1 for all large `x` transfers the reference density. PROVED, verbatim
 transplant of `Decomp312bFeed1122.t131_referenceDensity_of_eventually_eq`. -/

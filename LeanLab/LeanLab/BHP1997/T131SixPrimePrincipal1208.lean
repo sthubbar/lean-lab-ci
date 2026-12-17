@@ -15,6 +15,7 @@ This file does not import the split files, so that it can merge on its own.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
+import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.MinorantDefs1208
 
 namespace LeanLab.BHP1997.T131SixPrimePrincipal1208
@@ -307,7 +308,30 @@ theorem leaf_sixPrime_count_density (D : (Fin 5 → ℝ) → Prop)
         ‖((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k : ℝ) : ℂ) -
           (v : ℂ) * (referenceWidth x : ℂ) / (Real.log x : ℂ)‖ ≤
           C * referenceWidth x / Real.log x * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨hv₀, hvI, hc⟩ :=
+    T131SixPrimeChar1208.c5_sixPrime_count_density D hD hpoly
+  refine ⟨_, hv₀, hvI, fun A hA => ?_⟩
+  obtain ⟨C, X, _, hX⟩ := hc (A + 1) (by linarith)
+  refine ⟨C, max X 3, fun x hx => ?_⟩
+  have hx3 : 3 ≤ x := (le_max_right _ _).trans hx
+  let L := Real.log x
+  let y := referenceWidth x
+  let v := ∫ α in {α | D α}, 1 / ((∏ i, α i) * (1 - ∑ i, α i))
+  let K := ∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, (sixPrime D) x k
+  have hL : 0 < L := Real.log_pos ((by norm_num : (1 : ℝ) < 3).trans_le hx3)
+  change ‖(K : ℂ) - (v : ℂ) * (y : ℂ) / (L : ℂ)‖ ≤ C * y / L * L ^ (-A)
+  rw [show (K : ℂ) - (v : ℂ) * (y : ℂ) / (L : ℂ) = ((K - y / L * v : ℝ) : ℂ) by
+    push_cast
+    ring, Complex.norm_real, Real.norm_eq_abs]
+  have h := hX x ((le_max_left _ _).trans hx)
+  change |K - y / L * v| ≤ C * y * L ^ (-(A + 1)) at h
+  have he : L ^ (-(A + 1)) = L ^ (-A) / L := by
+    calc
+      _ = L ^ (-A - 1) := by congr 1; ring
+      _ = L ^ (-A) / L ^ (1 : ℝ) := Real.rpow_sub hL _ _
+      _ = _ := by rw [Real.rpow_one]
+  rw [he] at h
+  exact h.trans_eq (by ring)
 
 /-- LEAF: P0069 page 42, the I1 density of the six prime count of one discarded C5 region,
 with no character. Class HARD. By the prime number theorem with the de la Vallee Poussin

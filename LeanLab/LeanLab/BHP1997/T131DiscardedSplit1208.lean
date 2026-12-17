@@ -16,6 +16,7 @@ The generic signed sum 4.25 is `MinorantDefs1208.buchstabSum`, reused, no new de
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
+import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.Decomp312aSupplyAdd
 
@@ -922,12 +923,10 @@ private theorem t131_c5_density_of_sixPrime_unsifted (D : (Fin 5 → ℝ) → Pr
 
 /-! ### Leaf 4 helper: the discarded C5 and C7 data may be taken empty
 
-`leaf_upper_kept_construction` asks for the discarded C5 regions, the discarded C7 sum and
-display 4.1 for the kept family. The discarded data is existentially quantified, and the
-kept family it induces contains only the page 41 excess `E2`. Taking the discarded regions
-empty (a polyhedral false predicate, and `fun _ => False`) kills both discarded sums, so the
-leaf is equivalent to display 4.1 for the tapered sifted family of `primeWeight + E2`.
-That `MeanValue41` is the missing input of the unit (Theorem 4 with Lemmas 10 to 17). -/
+`leaf_upper_kept_construction` asks for the discarded C5 regions, the discarded C7 sum
+and display 4.1 for the kept family. Both discarded sums vanish for empty regions.
+For this choice, display 4.1 for the tapered sifted family of `primeWeight + E2`
+suffices to obtain the witness. The mean value for that family is open. -/
 
 /-- The zero I1 density. Private copy: the base file states this after the LEAF section. -/
 private theorem t131_referenceDensity_zero : ReferenceDensity 0 (fun _ _ => 0) := by
@@ -1320,7 +1319,8 @@ theorem leaf_discarded_c5_density (D : (Fin 5 → ℝ) → Prop)
       ∀ α, D α ↔ ∀ l, ∑ i, a l i * α i ≤ b l) :
     ∃ v : ℝ, 0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
       ReferenceDensity v (section4SiftedFamily (fun x k => -buchstabSum 5 D c5Cut x k)) := by
-  sorry
+  exact t131_c5_density_of_sixPrime_unsifted D hD
+    (T131SixPrimeChar1208.sixPrime_density_of_char_leaves D hD hpoly)
 
 /-- LEAF: P0069 page 42, the divisor bound for one discarded C5 sum. Class MEDIUM. A nonzero
 term has n1 to n5 prime, since Region42 forces every alpha i to be at least 0.10, and
@@ -1676,6 +1676,51 @@ theorem t131_leaf_upper_discarded_excess_of_leaves (h4 : Thm4.Theorem4Paper) (ε
       ring
     rw [e]
     exact hall
+
+/-- P0069 page 42. The closed polytope regions in the kept construction
+leave points arbitrarily close to the strict cutoff at 0.18. -/
+theorem region42_uncovered_near_cutoff (D : Fin 12 → (Fin 5 → ℝ) → Prop)
+    (hD : ∀ r α, D r α → α ∈ Region42)
+    (hpoly : ∀ r, ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D r α ↔ ∀ l, ∑ i, a l i * α i ≤ b l)
+    (δ : ℝ) (hδ : 0 < δ) :
+    ∃ α ∈ Region42, 0.18 - δ < 1 - ∑ i, α i ∧ ∀ r, ¬ D r α := by
+  by_contra hex
+  let a : ℝ → Fin 5 → ℝ := fun t _ => (41 : ℝ) / 250 + t
+  let covered : Set (Fin 5 → ℝ) := ⋃ r, {α | D r α}
+  have ha : Continuous a := continuous_pi fun _ => continuous_const.add continuous_id
+  have hcovered : IsClosed covered := by
+    apply isClosed_iUnion_of_finite
+    intro r
+    obtain ⟨m, c, b, h⟩ := hpoly r
+    have he : {α | D r α} = ⋂ l, {α | ∑ i, c l i * α i ≤ b l} := by
+      ext α
+      simp [h]
+    rw [he]
+    exact isClosed_iInter fun l => isClosed_le (by fun_prop) continuous_const
+  have hnear : ∀ᶠ t in nhdsWithin (0 : ℝ) (Set.Ioi 0), a t ∈ covered := by
+    have hδ5 : 0 < δ / 5 := by positivity
+    filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (show (0 : ℝ) < 1 / 1000 by norm_num)),
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hδ5)] with t ht ht' htd
+    have ht0 : 0 < t := ht
+    have ht1 : t < 1 / 1000 := ht'
+    have htδ : t < δ / 5 := htd
+    have hreg : a t ∈ Region42 := by
+      simp only [Set.mem_ofPred_eq, a, Fin.sum_univ_five]
+      exact ⟨le_rfl, le_rfl, le_rfl, le_rfl, by linarith, by linarith, by linarith, by linarith⟩
+    have hgap : 0.18 - δ < 1 - ∑ i, a t i := by
+      simp only [a, Fin.sum_univ_five]
+      linarith
+    apply Set.mem_iUnion.mpr
+    by_contra! hn
+    exact hex ⟨a t, hreg, hgap, hn⟩
+  have horigin : a 0 ∈ covered :=
+    hcovered.mem_of_tendsto ha.continuousAt.continuousWithinAt hnear
+  obtain ⟨r, hr⟩ := Set.mem_iUnion.mp horigin
+  have hreg := hD r (a 0) hr
+  have hcut : 1 - ∑ i, a 0 i < 0.18 := hreg.2.2.2.2.2.1
+  norm_num [a, Fin.sum_univ_five] at hcut
 
 end LeanLab.BHP1997.T131DiscardedSplit1208
 
