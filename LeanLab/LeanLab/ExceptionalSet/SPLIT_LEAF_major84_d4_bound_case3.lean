@@ -31,7 +31,14 @@ theorem LEAF_major84_d4_case3_modulus_split (N k : ℕ) :
                 majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
     majorD4 N k = D4part (fun q => q = 1) + D4part (fun q => q ≠ 1) := by
-  sorry
+  unfold majorD4
+  dsimp only
+  rw [← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 ⌊PP N⌋₊) (fun q => q = 1)]
+  congr 1
+  · refine Finset.sum_congr ?_ (fun x _ => rfl)
+    congr 1
+  · refine Finset.sum_congr ?_ (fun x _ => rfl)
+    congr 1
 
 /-- LEAF: principal-modulus half of the intermediate-margin estimate. For large N,
 under ¬ SmallExc N and even k in Win N, the q = 1 part is strictly below majorScale
@@ -79,7 +86,16 @@ endpoint satisfies the lower bound required in the intermediate-margin case. -/
 theorem LEAF_major84_d4_case3_log_threshold :
     ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
       (Real.log (Real.log (Real.log N)))⁻¹ < 0.001 := by
-  sorry
+  have hL : Tendsto (fun N : ℕ => Real.log (Real.log (Real.log N))) atTop atTop :=
+    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
+  obtain ⟨N0, hN0⟩ := eventually_atTop.mp (hL.eventually_gt_atTop 1000)
+  refine ⟨N0, fun N hN => ?_⟩
+  have hgt : (1000 : ℝ) < Real.log (Real.log (Real.log N)) := hN0 N hN
+  have hpos : (0 : ℝ) < Real.log (Real.log (Real.log N)) := by linarith
+  have hinv := (inv_lt_inv₀ hpos (by norm_num : (0 : ℝ) < 1000)).mpr hgt
+  have h1000 : (1000 : ℝ)⁻¹ = 0.001 := by norm_num
+  rwa [h1000] at hinv
 
 /-- ASSEMBLY: the intermediate-margin estimate from the modulus partition, its two
 partial bounds and the logarithmic threshold. The norm of a sum is bounded by the sum
