@@ -339,14 +339,34 @@
    "file": "LeanLab/LeanLab/DERZ1997/Decomp1529aSplitEmpty.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 27
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Decomp1529c.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Decomp576a.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DQ3Assembly.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270f.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 1254
   }
  ],
  "summary": {
   "files": 269,
   "declarations_closed": 1,
   "sites": 1,
-  "skipped": 3,
-  "seconds": 11862
+  "skipped": 4,
+  "seconds": 13119
  },
  "selftest": {
   "ok": true,
