@@ -20,7 +20,7 @@ of the squared norms of the combined sum and the kept-prefix sum. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_cross_nonneg_norm_expand
     (P R : ℂ) :
     2 * (P * (starRingEnd ℂ) R).re + ‖R‖ ^ 2 = ‖P + R‖ ^ 2 - ‖P‖ ^ 2 := by
-  sorry
+  exact LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_expand P R
 
 /-- LEAF: the prefix-versus-combined norm comparison step, asserting that the
 norm of the kept-prefix sum is at most the norm of the sum of the kept-prefix
@@ -34,13 +34,13 @@ inequality between two real numbers into the corresponding inequality between
 their squares. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_cross_nonneg_sq_le
     (a b : ℝ) (ha : 0 ≤ a) (h : a ≤ b) : a ^ 2 ≤ b ^ 2 := by
-  sorry
+  nlinarith
 
 /-- LEAF: the ordered-difference step, turning a real order inequality into
 nonnegativity of the larger number minus the smaller number. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_cross_nonneg_sub_nonneg
     (a b : ℝ) (h : a ≤ b) : 0 ≤ b - a := by
-  sorry
+  exact sub_nonneg.mpr h
 
 /-- Assembly: expand the cross term by the squared-norm identity, square the
 prefix-versus-combined norm comparison, and rewrite the squared-norm order as
