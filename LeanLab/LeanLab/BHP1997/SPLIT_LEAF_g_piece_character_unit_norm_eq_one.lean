@@ -9,20 +9,20 @@ theorem LEAF_g_piece_character_unit_coe_eq
     {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℕ)
     (hm : IsUnit (m : ZMod q)) :
     χ ((hm.unit : (ZMod q)ˣ) : ZMod q) = χ (m : ZMod q) := by
-  sorry
+  rw [hm.unit_spec]
 
 /-- LEAF Raise the character value at that unit to the cardinality of the unit group, obtaining one. -/
 theorem LEAF_g_piece_character_unit_pow_eq_one
     {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℕ)
     (hm : IsUnit (m : ZMod q)) :
     χ ((hm.unit : (ZMod q)ˣ) : ZMod q) ^ Nat.card (ZMod q)ˣ = 1 := by
-  sorry
+  rw [← map_pow, ← Units.val_pow_eq_pow_val, pow_card_eq_one', Units.val_one, map_one]
 
 /-- LEAF Extract a nonnegative real number from its nonzero power equal to one. -/
 theorem LEAF_g_piece_character_real_pow_eq_one
     {x : ℝ} {N : ℕ} (hx : 0 ≤ x) (hN : N ≠ 0) (hpow : x ^ N = 1) :
     x = 1 := by
-  sorry
+  exact (pow_eq_one_iff_of_nonneg hx hN).mp hpow
 
 /-- Assemble the unit character norm identity from the unit replacement, the unit power identity, and the real power extraction. -/
 theorem LEAF_g_piece_character_unit_norm_eq_one_split
