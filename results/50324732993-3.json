@@ -471,14 +471,124 @@
    "file": "LeanLab/LeanLab/DtRS1998/Decomp270e.lean",
    "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
    "seconds": 1131
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp427c.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp445c.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp455d.lean",
+   "result": "SKIP combinator compile over 10 minutes or the memory cap",
+   "seconds": 68
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp455k.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6769.lean",
+   "result": "SKIP combinator compile over 10 minutes or the memory cap",
+   "seconds": 436
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6784.lean",
+   "result": "0 closed of 6 declarations, 0 of 6 sites named a tactic, 0 errors",
+   "seconds": 49
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate220.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 18
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate220_upper_half.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 18
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_component2.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_component5.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_component7.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cray_high_blocks_k_7500_10000.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_cover_high_block1.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 26
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_two.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 22
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_prime_batch0.lean",
+   "result": "SKIP combinator compile over 10 minutes or the memory cap",
+   "seconds": 35
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Chunk15.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Windows0.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Dudek2014/AbstractC3HSW.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Dudek2014/Retired2.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DQLemma10S1.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2972.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF7835.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 704
   }
  ],
  "summary": {
   "files": 245,
   "declarations_closed": 9,
   "sites": 9,
-  "skipped": 8,
-  "seconds": 9456
+  "skipped": 14,
+  "seconds": 10838
  },
  "selftest": {
   "ok": true,
