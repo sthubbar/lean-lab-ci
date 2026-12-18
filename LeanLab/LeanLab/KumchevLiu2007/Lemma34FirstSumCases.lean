@@ -36,6 +36,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.KumchevLiu2007.Eq33RouteD
 import LeanLab.KumchevLiu2007.Lemma34MoebiusOpen
 import LeanLab.KumchevLiu2007.Lemma34Case3Split
+import LeanLab.KumchevLiu2007.TypeOneWrittenWindow873
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
 
@@ -64,7 +65,15 @@ theorem leaf_lemma31_type_one (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors.filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M), a m) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, C, hB0, hC, uniform⟩ := BlockSplit628.type_one_written_window A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε
+  obtain ⟨X0, hX0, h⟩ := uniform B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hHlo hHhi α q a hcop hqlo hqhi hα w hw M hM hMcap
+  simpa only [BlockSplit628.quadraticEnergy, BlockSplit628.cofactorTypeIWeight,
+    show 2 * (windowY X ε / 4) = windowY X ε / 2 by ring] using
+    h X H hX hHlo hHhi α q a hcop hqlo hqhi hα w hw M hM hMcap (windowY X ε / 4) le_rfl
 
 /-- LEAF: P0088 page 10, Lemma 3.2, cited to Liu and Zhan 1997 Lemma 3.2, in
 the lab form with x = Y / 4, y = H and L^B ≤ M ≤ y x^(-1/2) L^(-B). The double
@@ -89,7 +98,7 @@ theorem leaf_lemma32_type_two (A : ℝ) (hA : 0 < A) :
                 a m * b (n / m)) *
               fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  simpa only [pow_zero] using leaf_lemma32_divisor_bounded A hA 0
 
 /-- P0088 page 12, Case 3 of the proof of Lemma 3.4, with M = 1: the
 dyadic block 2^j ≤ d < 2^(j+1) of display 42 when 2^j exceeds

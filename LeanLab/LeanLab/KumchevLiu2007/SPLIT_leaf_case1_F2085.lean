@@ -88,6 +88,27 @@ theorem leaf_case1_F2085_split (A : ℝ) (hA : 0 < A) :
     (fun r => (case1_coeff_bound_F2085 z j r).1)
     (fun r hr => (case1_coeff_bound_F2085 z j r).2 hr)
 
+/-- P0088 page 11 display 42, Case 1 on the relative interval scale. -/
+theorem leaf_case1_F2085 (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 → ∀ η : ℝ, 0 < η →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
+        windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ z : ℝ, z ≤ windowY X ε ^ (1 / 6 + η / 2) →
+        ∀ j : ℕ, (2 : ℝ) ^ j ≤ Real.log X ^ B →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ d ∈ (m.divisors.filter
+                (fun d : ℕ => ∀ p : ℕ, p.Prime → p ∣ d → (p : ℝ) < z)).filter
+                (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
+              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := leaf_case1_F2085_split A hA
+
 /-- The split statement is character for character the parent leaf. -/
 example : type_of% @leaf_case1_F2085 := leaf_case1_F2085_split
 

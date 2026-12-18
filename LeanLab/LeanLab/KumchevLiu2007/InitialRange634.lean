@@ -4,7 +4,8 @@ They handle a small H regime without using the A2.3 input.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Eq33RouteD
-import LeanLab.KumchevLiu2007.Eq33RouteB
+import LeanLab.KumchevLiu2007.Eq33RouteC
+import LeanLab.KumchevLiu2007.InteriorHalvesAux
 
 namespace LeanLab.KumchevLiu2007.Task634
 
@@ -122,6 +123,35 @@ theorem A23_initial_range_small (A B ε X H α : ℝ) (hX : 2 ≤ X) (hε : 0 < 
         Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
       _ ≤ H := hH
   exact initial_energy_small _ _ _ _ _ _ hY (Real.log_pos (by linarith)) hroot hsmall
+
+/-- P0088 page 8, after display 31. When H exceeds Y by the requested
+logarithm power, the whole square root window gives the initial energy bound. -/
+theorem initial_energy_large (Y P H α L A : ℝ) (hY : 1 ≤ Y) (hL : 0 < L)
+    (hlarge : Y * L ^ A ≤ H) :
+    (∫ t in (Y / 4 - H)..(Y / 4), ‖roughShortSum Y P H α t‖ ^ 2) ≤
+      4 * H ^ 2 / L ^ A := by
+  have hLA : 0 < L ^ A := Real.rpow_pos_of_pos hL _
+  have hH : 0 ≤ H := (mul_nonneg (by linarith) hLA.le).trans hlarge
+  have hroot : 1 ≤ Real.sqrt Y := Real.one_le_sqrt.mpr hY
+  have hcard : ((squareWindow Y).card : ℝ) ≤ 2 * Real.sqrt Y :=
+    (Eq33RouteC.squareWindow_card_le Y).trans (by linarith)
+  let c (m : ℕ) := roughWeight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m *
+    fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  have hc : ∀ m ∈ squareWindow Y, ‖c m‖ ≤ 1 := by
+    intro m _
+    dsimp only [c]
+    rw [norm_mul, fourier_apply, Circle.norm_coe, mul_one]
+    exact roughWeight_norm_le_one _ _
+  calc
+    _ ≤ (Y / 4 - (Y / 4 - H)) * (((squareWindow Y).card : ℝ) * 1) ^ 2 :=
+      Eq33RouteD.short_sum_mean_sq_trivial (squareWindow Y) c 1 hc H _ _ (by linarith)
+    _ ≤ H * (2 * Real.sqrt Y) ^ 2 := by
+      rw [show Y / 4 - (Y / 4 - H) = H by ring, mul_one]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg _) hcard 2) hH
+    _ = 4 * H * Y := by rw [mul_pow, Real.sq_sqrt (by linarith)]; ring
+    _ ≤ 4 * H ^ 2 / L ^ A := by
+      rw [le_div_iff₀ hLA]
+      nlinarith [mul_le_mul_of_nonneg_left hlarge (show 0 ≤ 4 * H by positivity)]
 
 end LeanLab.KumchevLiu2007.Task634
 

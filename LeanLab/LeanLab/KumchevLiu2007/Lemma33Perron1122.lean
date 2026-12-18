@@ -3,13 +3,13 @@ P0088, Kumchev and Liu 2007, page 10, Lemma 3.3, the m < k case.
 The paper omits the proof and cites Kumchev 2006 Lemma 2.7, a standard application of the
 truncated Perron formula. This is a standard lemma, not a new result.
 
-This file states the lemma faithfully as `Lemma33Statement` and
-proves it from one LEAF, the overlapping range M < K < 2M, by PROVED reductions: the two degenerate ranges of M against K, the trivial
-bound for B, and the case where B is already below the error term.
+This file proves the order condition in `Lemma33Statement`. The overlapping range uses
+the finite binary order cut. Rounding the comparison coordinates to common blocks
+keeps the logarithm controlled by the norm cap and holds the error at the printed scale.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import LeanLab.KumchevLiu2007.SPLIT_upper_half_order_cut
 
 namespace LeanLab.KumchevLiu2007.Lemma33Perron1122
 
@@ -129,17 +129,131 @@ theorem concl_of_separated (C X : ℝ) (F : ℕ → ℂ) (M K : ℕ) (a b : ℕ 
   have h0 : 0 ≤ (X * M * K)⁻¹ := by positivity
   nlinarith [norm_nonneg (bilinFull a b F M K)]
 
-/-- LEAF: P0088 page 10 Lemma 3.3, the overlapping range M < K < 2M with M K X > 1, the only
-range not settled above. Class HARD. The constant may be taken at least 2 without loss, since
-the conclusion is monotone in C once M K X > 1. The cited route is the truncated Perron
-formula, as in Kumchev 2006 Lemma 2.7: write the indicator of m < k as a Perron integral in
-y = k / (m + 1/2), separate the variables, bound the t integral by its largest inner bilinear
-form times a logarithm, and absorb the truncation error into (X M K)⁻¹. -/
+/-- P0088 page 10 Lemma 3.3 in the overlapping range. Round the two indices
+to common blocks, apply the finite order cut and bound the error by counting
+the pairs in the same block. -/
 theorem lemma33_overlap : ∃ C : ℝ, 2 ≤ C ∧ ∀ (X : ℝ) (F : ℕ → ℂ) (M K : ℕ) (a b : ℕ → ℂ),
     0 < X → (∀ n, ‖F n‖ ≤ X) → 2 ≤ M → 2 ≤ K →
     (∀ m, ‖a m‖ ≤ 1) → (∀ k, ‖b k‖ ≤ 1) →
     1 < (M : ℝ) * K * X → M + 1 < 2 * K → K < 2 * M → Lemma33Concl C X F M K a b := by
-  sorry
+  classical
+  refine ⟨max 2 (4 / Real.log 2), le_max_left _ _, ?_⟩
+  intro X F M K a b hX hF hM hK ha hb hBig hMK _
+  let P := (M : ℝ) * K * X
+  let L := Real.log (2 * P)
+  let j := ⌈L / Real.log 2⌉₊
+  let J := 2 * j
+  let Q := 2 ^ J
+  let N := max M K
+  let W := 2 * N / Q + 1
+  let S := Ico M (2 * M)
+  let T := Ico K (2 * K)
+  let term (m k : ℕ) := a m * b k * F (m * k)
+  let rounded := ∑ m ∈ S, ∑ k ∈ T, if m / W < k / W then term m k else 0
+  have h2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
+  have hL : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by dsimp [P]; linarith)
+  have hceil : L / Real.log 2 ≤ (j : ℝ) := Nat.le_ceil _
+  have hj : (J : ℝ) ≤ 4 / Real.log 2 * L := by
+    have hj' := Nat.ceil_lt_add_one (div_nonneg (h2.le.trans hL) h2.le)
+    have hL' : 1 ≤ L / Real.log 2 := (le_div_iff₀ h2).mpr (by simpa using hL)
+    change (j : ℝ) < L / Real.log 2 + 1 at hj'
+    push_cast [J]
+    rw [div_mul_eq_mul_div, mul_div_assoc]
+    linarith
+  have hpow : 2 * P ≤ (2 : ℝ) ^ j := by
+    rw [← Real.rpow_natCast]
+    refine (le_of_eq ?_).trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) hceil)
+    rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2),
+      show Real.log 2 * (L / Real.log 2) = L by field_simp]
+    exact (Real.exp_log (by dsimp [P]; positivity)).symm
+  have hQbig : (2 * P) ^ 2 ≤ (Q : ℝ) := (pow_le_pow_left₀ (by dsimp [P]; positivity) hpow 2).trans_eq (by
+    dsimp [Q, J]
+    push_cast
+    rw [mul_comm 2 j, pow_mul])
+  have hQ : 0 < Q := by dsimp [Q]; positivity
+  have hW : 0 < W := Nat.succ_pos _
+  have hr (n : ℕ) (hn : n ≤ 2 * N) : n / W < Q := by
+    rw [Nat.div_lt_iff_lt_mul hW]
+    have hmod := Nat.mod_add_div (2 * N) Q
+    have hlt := Nat.mod_lt (2 * N) hQ
+    have hQW : Q * W = Q * (2 * N / Q) + Q := by
+      rw [show W = 2 * N / Q + 1 from rfl, Nat.mul_add, Nat.mul_one]
+    omega
+  have hterm (m k : ℕ) : ‖term m k‖ ≤ X := by
+    dsimp only [term]
+    rw [norm_mul, norm_mul]
+    have hab := (mul_le_of_le_one_left (norm_nonneg (b k)) (ha m)).trans (hb k)
+    exact (mul_le_mul_of_nonneg_left (hF _) (by positivity)).trans (mul_le_of_le_one_left hX.le hab)
+  have hdiff (m k : ℕ) :
+      (if m < k then term m k else 0) - (if m / W < k / W then term m k else 0) =
+        if m < k ∧ k / W = m / W then term m k else 0 := by
+    by_cases h : m / W < k / W
+    · have hmk : m < k := lt_of_not_ge fun hkm => h.not_ge (Nat.div_le_div_right hkm)
+      simp [h, hmk, h.ne.symm]
+    · by_cases hmk : m < k
+      · have he : k / W = m / W :=
+          le_antisymm (le_of_not_gt h) (Nat.div_le_div_right hmk.le)
+        simp [hmk, he]
+      · simp [h, hmk]
+  have herror : ‖bilinB a b F M K - rounded‖ ≤ (X * M * K)⁻¹ := by
+    have he : bilinB a b F M K - rounded =
+        ∑ m ∈ S, ∑ k ∈ T.filter (fun k => m < k ∧ k / W = m / W), term m k := by
+      simp only [bilinB, rounded, S, T, ← sum_sub_distrib, sum_filter, hdiff, term]
+    rw [he]
+    have hcard (m : ℕ) : (T.filter (fun k => m < k ∧ k / W = m / W)).card ≤ 2 * N / Q := by
+      have hsub : T.filter (fun k => m < k ∧ k / W = m / W) ⊆ Ico (m + 1) (m + W) := by
+        intro k hk
+        obtain ⟨_, hmk, hdiv⟩ := mem_filter.mp hk
+        have hm := Nat.mod_add_div m W
+        have hk' := Nat.mod_add_div k W
+        rw [hdiv] at hk'
+        have hmod := Nat.mod_lt k hW
+        exact mem_Ico.mpr ⟨hmk, by omega⟩
+      refine (card_le_card hsub).trans ?_
+      rw [Nat.card_Ico]
+      dsimp only [W]
+      omega
+    have hNK : N ≤ 2 * K := max_le_iff.mpr ⟨by omega, by omega⟩
+    have hcast : ((2 * N / Q : ℕ) : ℝ) ≤ 4 * (K : ℝ) / (Q : ℝ) := by
+      have hn : (N : ℝ) ≤ 2 * K := by exact_mod_cast hNK
+      refine Nat.cast_div_le.trans (div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _))
+      push_cast
+      linarith
+    calc
+      _ ≤ ∑ m ∈ S, ((2 * N / Q : ℕ) : ℝ) * X := by
+        refine (norm_sum_le _ _).trans (sum_le_sum fun m _ => ?_)
+        refine (norm_sum_le_of_le _ fun k _ => hterm m k).trans ?_
+        rw [sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard m) hX.le
+      _ = (M : ℝ) * ((2 * N / Q : ℕ) : ℝ) * X := by
+        simp only [sum_const, nsmul_eq_mul, S, Nat.card_Ico, show 2 * M - M = M by omega]
+        ring
+      _ ≤ 4 * P / (Q : ℝ) := by
+        calc
+          _ ≤ (M : ℝ) * (4 * K / (Q : ℝ)) * X := by gcongr
+          _ = _ := by dsimp [P]; ring
+      _ ≤ 4 * P / (2 * P) ^ 2 :=
+        div_le_div_of_nonneg_left (by dsimp [P]; positivity) (by dsimp [P]; positivity) hQbig
+      _ = (X * M * K)⁻¹ := by
+        dsimp [P]
+        field_simp
+        norm_num
+  obtain ⟨a', b', ha', hb', hsep⟩ := BlockSplit628.upper_half_order_cut_bound S T
+    (fun m k => F (m * k)) J (fun m => m / W) (fun k => k / W)
+    (fun m hm => hr m ((mem_Ico.mp hm).2.le.trans (Nat.mul_le_mul_left _ (le_max_left _ _))))
+    (fun k hk => hr k ((mem_Ico.mp hk).2.le.trans (Nat.mul_le_mul_left _ (le_max_right _ _)))) a b
+  have hround : ‖rounded‖ ≤ (J : ℝ) * ‖bilinFull a' b' F M K‖ := by
+    simpa only [rounded, term, bilinFull, S, T, smul_eq_mul] using hsep
+  refine ⟨a', b', ha', hb', ?_⟩
+  have hlog : L = Real.log (2 * M * K * X) := by
+    dsimp [L, P]
+    congr 1
+    ring
+  have hj' : (J : ℝ) ≤ max 2 (4 / Real.log 2) * Real.log (2 * M * K * X) :=
+    hj.trans (hlog ▸ mul_le_mul_of_nonneg_right (le_max_right _ _) (h2.le.trans hL))
+  calc
+    ‖bilinB a b F M K‖ ≤ ‖rounded‖ + ‖bilinB a b F M K - rounded‖ := norm_le_insert' _ _
+    _ ≤ _ := add_le_add (hround.trans (mul_le_mul_of_nonneg_right hj' (norm_nonneg _))) herror
 
 /-- Reduction: P0088 page 10 Lemma 3.3 as printed follows from the overlapping range. PROVED. -/
 theorem lemma33_of_overlap
@@ -164,8 +278,7 @@ theorem lemma33_of_overlap
     nlinarith
   · exact hC X F M K a b hX hF hM hK ha hb hs (by omega) (by omega)
 
-/-- P0088 page 10 Lemma 3.3 as printed, the m < k case. CONDITIONAL ON the LEAF
-`lemma33_overlap`. -/
+/-- P0088 page 10 Lemma 3.3 as printed, with the m < k condition. -/
 theorem lemma33 : Lemma33Statement := lemma33_of_overlap lemma33_overlap
 
 /-- The form of the variant in Lemma 3.3: m ∼ M, k ∼ K, U ≤ m k < U'. -/

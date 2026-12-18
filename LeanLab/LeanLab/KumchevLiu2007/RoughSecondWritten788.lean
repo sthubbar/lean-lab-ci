@@ -297,10 +297,34 @@ theorem cofactor_dyadic_written_energy (A : ℝ) (hA : 0 < A) :
       _ ≤ H := by simpa [z, Y, Real.sqrt_eq_rpow] using hcut
   exact h B hB X Y H z hX3 hL4 hY1 hYX hHmargin hHX hz1 hPz α q a hcop hqP hqQ hclose M j
 
-/-- P0088 page 15 display 52. The second rough sum on one dyadic prime block
-has the required saving on the full clipped window. -/
-theorem lemma34_second_sum_dyadic_written_clean (A : ℝ) (hA : 0 < A) :
-    type_of% (Eq33RouteD.lemma34_second_sum_dyadic A hA) := by
+end LeanLab.KumchevLiu2007.BlockSplit628
+
+namespace LeanLab.KumchevLiu2007.Eq33RouteD
+
+open Real Complex Filter MeasureTheory LeanLab.KumchevLiu2007 Task556a BlockSplit628
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 15. The written-range mean square for one dyadic block of the second sum of display 52. -/
+theorem lemma34_second_sum_dyadic (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ M : ℝ, 1 ≤ M →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+                windowY X ε ^ (1 / 6 + ε / 2) ≤ (p : ℝ) ∧
+                (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
+                p ∣ m)).filter
+                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+              roughWeight (windowY X ε ^ (1 / 6 + ε / 2)) (m / p)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
   obtain ⟨B0, hB0, hb⟩ := cofactor_dyadic_written_energy (A + 2) (by linarith)
   refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
   obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε
@@ -316,6 +340,20 @@ theorem lemma34_second_sum_dyadic_written_clean (A : ℝ) (hA : 0 < A) :
     have hp : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith) _
     linarith
   exact cofactorEnergy_of_dyadic hX3 hYX hab hC.le (h X H hX hlo hhi α q a hcop hqP hqQ hclose M hM)
+
+end LeanLab.KumchevLiu2007.Eq33RouteD
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+open Real Filter MeasureTheory Task556a Eq33RouteD
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 15 display 52. The second rough sum on one dyadic prime block
+has the required saving on the full clipped window. -/
+theorem lemma34_second_sum_dyadic_written_clean (A : ℝ) (hA : 0 < A) :
+    type_of% (Eq33RouteD.lemma34_second_sum_dyadic A hA) := by
+  exact Eq33RouteD.lemma34_second_sum_dyadic A hA
 
 /-- P0088 page 11 display 42. The exact sealed small divisor leaf on the
 written range follows by specializing the uniform dyadic estimate. -/
@@ -427,9 +465,26 @@ theorem lemma34_second_sum_written_clean (A : ℝ) (hA : 0 < A) :
   exact cofactorEnergy_of_prime_blocks hX3 hY0.le hz0X hC.le
     (k X H hXa hH hHX α q a hcop hqP hqQ hclose)
 
-/-- P0088 page 7 hypothesis A2.3 and page 15 display 52 on the complete written window. -/
-theorem lemma34_rough_minor_input_written_clean (A : ℝ) (hA : 0 < A) :
-    type_of% (Task556a.lemma34_rough_minor_input A hA) := by
+end LeanLab.KumchevLiu2007.BlockSplit628
+
+namespace LeanLab.KumchevLiu2007.Task556a
+
+open Real Filter MeasureTheory BlockSplit628 Eq33RouteD
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- LEAF. P0088 page 11 Lemma 3.4, applied to the two sums of page 15
+display 52. The conclusion is precisely the rough weight A2.3 of page 7.
+The written range is page 16 after display 55. The two specialized bilinear
+estimates, Buchstab identity and parameter conversion remain within this leaf. -/
+theorem lemma34_rough_minor_input (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, α ∉ majorArcs H (Real.log X ^ B) →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖roughShortSum (windowY X ε) (Real.log X ^ B) H α t‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
   obtain ⟨B1, hB1, h1⟩ := lemma34_first_sum_written_clean A hA
   obtain ⟨B2, hB2, h2⟩ := lemma34_second_sum_written_clean A hA
   refine ⟨max B1 B2, lt_max_of_lt_left hB1, fun B hB ε hε => ?_⟩
@@ -472,5 +527,14 @@ theorem lemma34_rough_minor_input_written_clean (A : ℝ) (hA : 0 < A) :
       H _ _ _ _ (by linarith) hid (e1 _ le_rfl) e2).trans ?_
     apply le_of_eq
     ring
+
+end LeanLab.KumchevLiu2007.Task556a
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+/-- P0088 page 7 hypothesis A2.3 and page 15 display 52 on the complete written window. -/
+theorem lemma34_rough_minor_input_written_clean (A : ℝ) (hA : 0 < A) :
+    type_of% (Task556a.lemma34_rough_minor_input A hA) := by
+  exact Task556a.lemma34_rough_minor_input A hA
 
 end LeanLab.KumchevLiu2007.BlockSplit628

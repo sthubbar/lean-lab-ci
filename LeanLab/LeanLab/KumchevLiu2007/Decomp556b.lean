@@ -123,19 +123,6 @@ theorem minor_arc_transference (A B ε : ℝ) (hA : 0 < A) (hB : 0 < B)
           C * H * windowY X ε / Real.log X ^ A := by
   exact Task556d.minor_arc_transference_from_kernel A B ε hA hB hε hinput
 
-/-- Page 8 display 32, CONDITIONAL ON Lemma 3.4 and minor arc transference. -/
-theorem lemma34_minor_mean_square (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        (∑ n ∈ intervalNumbers X H,
-          ‖minorCoefficient X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2) ≤
-            C * H * windowY X ε / Real.log X ^ A := by
-  obtain ⟨B0, hB0, hi⟩ := lemma34_rough_minor_input (A + 2) (by linarith)
-  refine ⟨B0, hB0, ?_⟩
-  intro B hB ε hε
-  exact minor_arc_transference A B ε hA (hB0.trans_le hB) hε (hi B hB ε hε)
-
 /-- The error split used on page 8 before display 33. -/
 theorem error_eq_major_add_minor (X ε B H : ℝ) (n : ℕ) :
     (roughCount X (windowY X ε) (Real.log X ^ B) n : ℂ) -
@@ -144,51 +131,5 @@ theorem error_eq_major_add_minor (X ε B H : ℝ) (n : ℕ) :
       minorCoefficient X (windowY X ε) H (Real.log X ^ B) n := by
   unfold majorError
   ring
-
-/-- Exact expanded sealed target, CONDITIONAL ON the two strictly smaller arc estimates. -/
-theorem eq33_weighted_mean_square_from_parts (A : ℝ) (hA : 0 < A) :
-    let windowY (X ε : ℝ) : ℝ := X ^ (7 / 12 + ε / 2)
-    let windowPairs (X Y : ℝ) (n : ℕ) : Finset (ℕ × ℕ) := ((Finset.range (⌊X⌋₊ + 1)).product (Finset.range (⌊Real.sqrt Y⌋₊ + 1))).filter (fun v => X - Y ≤ (v.1 : ℝ) ∧ (v.1 : ℝ) < X ∧ Real.sqrt Y / 2 ≤ (v.2 : ℝ) ∧ (v.2 : ℝ) < Real.sqrt Y ∧ v.1 + v.2 ^ 2 = n)
-    let series2 (n : ℕ) (P : ℝ) : ℂ := ∑ q ∈ Finset.Icc 1 ⌊P⌋₊, U1534.A2 n q
-    let roughCount (X Y P : ℝ) (n : ℕ) : ℕ := ((windowPairs X Y n).filter (fun v => v.1.Prime ∧ ∀ p : ℕ, p.Prime → p ∣ v.2 → Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) ≤ (p : ℝ))).card
-    let f2Weight (z0 u : ℝ) : ℝ := 1 / Real.log u + ∫ t in z0..Real.sqrt u, 1 / (t * Real.log t * Real.log (u / t))
-    let singInt (X Y P : ℝ) (n : ℕ) : ℝ := ∑ v ∈ windowPairs X Y n, (1 / Real.log (v.1 : ℝ)) * f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) (v.2 : ℝ)
-    let err53 (X ε B : ℝ) (n : ℕ) : ℝ := ‖(roughCount X (windowY X ε) (Real.log X ^ B) n : ℂ) - series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        (∑ n ∈ (Finset.range (⌊X + H⌋₊ + 1)).filter (fun n : ℕ => X < (n : ℝ)),
-          err53 X ε B n ^ 2) ≤ C * H * windowY X ε / Real.log X ^ A := by
-  change ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        (∑ n ∈ intervalNumbers X H, err53 X ε B n ^ 2) ≤
-          C * H * windowY X ε / Real.log X ^ A
-  obtain ⟨B1, hB1, hmajor⟩ := major_mean_square A hA
-  obtain ⟨B2, hB2, hminor⟩ := lemma34_minor_mean_square A hA
-  refine ⟨max B1 B2, lt_of_lt_of_le hB1 (le_max_left _ _), ?_⟩
-  intro B hB ε hε
-  obtain ⟨C1, X1, hC1, hX1, hm⟩ := hmajor B ((le_max_left _ _).trans hB) ε hε
-  obtain ⟨C2, X2, hC2, hX2, hn⟩ := hminor B ((le_max_right _ _).trans hB) ε hε
-  refine ⟨2 * C1 + 2 * C2, max X1 X2, by positivity,
-    hX1.trans (le_max_left _ _), ?_⟩
-  intro X H hX hH hHX
-  have h1 := hm X H ((le_max_left _ _).trans hX) hH hHX
-  have h2 := hn X H ((le_max_right _ _).trans hX) hH hHX
-  have hc := Task506aTask129b.mean_square_add (intervalNumbers X H)
-    (majorError X (windowY X ε) H (Real.log X ^ B))
-    (minorCoefficient X (windowY X ε) H (Real.log X ^ B))
-  have he : ∀ n, err53 X ε B n =
-      ‖majorError X (windowY X ε) H (Real.log X ^ B) n +
-        minorCoefficient X (windowY X ε) H (Real.log X ^ B) n‖ := by
-    intro n
-    unfold err53
-    rw [error_eq_major_add_minor X ε B H n]
-  simp_rw [he]
-  calc
-    _ ≤ _ := hc
-    _ ≤ 2 * (C1 * H * windowY X ε / Real.log X ^ A) +
-        2 * (C2 * H * windowY X ε / Real.log X ^ A) := by linarith
-    _ = _ := by ring
 
 end LeanLab.KumchevLiu2007.Task556b

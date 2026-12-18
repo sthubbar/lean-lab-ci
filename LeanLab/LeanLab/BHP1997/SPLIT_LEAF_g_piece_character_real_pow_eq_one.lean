@@ -8,7 +8,7 @@ open MeasureTheory
 theorem LEAF_g_piece_character_real_pow_eq_one_ne_zero
     {x : ℝ} {N : ℕ} (hN : N ≠ 0) (hpow : x ^ N = 1) :
     x ≠ 0 := by
-  sorry
+  aesop
 
 /-- LEAF Upper bound step: a nonnegative real number whose nonzero natural power equals one is at most one. -/
 theorem LEAF_g_piece_character_real_pow_eq_one_le_one

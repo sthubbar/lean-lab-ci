@@ -16,7 +16,7 @@ theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_assoc_grou
     (K ε x : ℝ) (q : ℕ) :
     K * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) =
       K * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) := by
-  sorry
+  linarith
 
 /-- LEAF: Logarithm attachment step: reassociates the four-factor product into
 `K * ((((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) * Real.log x ^ (-A))`, valid for every
@@ -25,7 +25,7 @@ theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_assoc_grou
     (K A ε x : ℝ) (q : ℕ) :
     K * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) * Real.log x ^ (-A) =
       K * ((((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) * Real.log x ^ (-A)) := by
-  sorry
+  linarith
 
 /-- The reassociation identity assembled from its two grouping leaves. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_assoc_split
