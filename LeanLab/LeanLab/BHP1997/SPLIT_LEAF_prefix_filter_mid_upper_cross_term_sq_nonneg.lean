@@ -13,14 +13,15 @@ smaller number ensuring that squaring preserves the order. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sq_le
     (a b : ℝ) (ha : 0 ≤ a) (h : a ≤ b) :
     a ^ 2 ≤ b ^ 2 := by
-  sorry
+  rw [pow_two, pow_two]
+  exact mul_self_le_mul_self ha h
 
 /-- LEAF: the ordered-difference step, turning a real order inequality into
 nonnegativity of the larger number minus the smaller number. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg
     (a b : ℝ) (h : a ≤ b) :
     0 ≤ b - a := by
-  sorry
+  exact le_sub_iff.mpr h
 
 /-- Assembly: square the norm comparison, then rewrite it as a nonnegative
 ordered difference. -/
