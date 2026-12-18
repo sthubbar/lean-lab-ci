@@ -581,14 +581,179 @@
    "file": "LeanLab/LeanLab/ExceptionalSet/DecompF7835.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 704
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Discharged.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122MajorArcCountPower.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 27
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_high_j0_off_lattice_block_small.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi",
+   "seconds": 50
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_low_j1_large_phase_localizes.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 23
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj0.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi",
+   "seconds": 413
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj1.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 32
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Integrate1122WallsMV.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/MVSealedTwins1129.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_LEAF_major84_d4_bound_case2.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 96
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_feed1122_leaf_coprime_odd_low_half.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_majorant_mid_width524.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_modulated_product_integrable.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_lemma8.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_s5_S5_01c_halves.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 24
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/DQLeafAbsentSelectedDecisions.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/Lemma2MV/Lemma55Pi12.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/Decomp124b.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 27
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachShort78/DecompJ346.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 34
+  },
+  {
+   "file": "LeanLab/LeanLab/GvLtR1989/PaperTables.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/V2Conditional1208.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp276a.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 16
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/U1473Explicit.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/U1489TruncB.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570aLeavesMajor.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 38
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570c.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 14
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp577dLeavesRieger.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 30
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrown1985/RightOrderFull.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrown1985/Sigma2.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrown1985/Sigma3Cauchy.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrown1985/Theorem2.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrownPuchta/Decomp130.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/BookZeroBW1123.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/BookZeroS1127.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 484
   }
  ],
  "summary": {
   "files": 245,
   "declarations_closed": 9,
   "sites": 9,
-  "skipped": 14,
-  "seconds": 10838
+  "skipped": 16,
+  "seconds": 12151
  },
  "selftest": {
   "ok": true,
