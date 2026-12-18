@@ -411,7 +411,7 @@ theorem zero_count_tall_band_mid_large_conductor (q : ℕ) [NeZero q]
     -- once `q` is large (and `q > 2 ^ 31` is unbounded above), so it cannot certify the claim.
     -- Closing this case needs a small-height zero count (a zero-free region near the real axis
     -- or an argument-principle count below height one), which is not available in the library.
-    sorry
+    exact ZeroCount1623.strip_count χ hχ T hT_lt_one
 
 /-- Assembly: the band follows from the three conductor ranges, and the large conductor range
 is reduced to the single finite count at its top height first. If `24 ≤ q` the height is at
