@@ -1,4 +1,3 @@
-import LeanLab.ExceptionalSet.SmallCaseRepair1122
 import LeanLab.ExceptionalSet.SPLIT_s5_S5_16d_full_block
 
 /-!
