@@ -30,7 +30,8 @@ floor bound, for x at least one. -/
 theorem leaf_wu_R2_case1_general_error_algebra_floor_le
     (θ ε x : ℝ) (hx : 1 ≤ x) :
     ((⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℕ) : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) := by
-  sorry
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  exact Nat.floor_le (rpow_pos_of_pos hx0 _).le
 
 /-- LEAF: Combine the two powers of x after substituting the floor bound: for x at least
 one and 0 ≤ Lf ≤ x ^ ((5 * θ - 3) / 2 - ε), the window factor is at most
