@@ -74,7 +74,12 @@ theorem hfun_bandlimited_error {t : ℝ} (ht : 0 < t) :
     |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.hfun
         (LeanLab.HelfgottArcs.FH 200) t - LeanLab.HelfgottArcs.hfun t| ≤
       t * 2.80582038 * ((1 + 4 / Real.pi * Real.log 200) / 200) := by
-  sorry
+  -- The proof follows directly from the estimate in `EtaBound379` for the
+  -- band‑limited approximation.  We use the lemma `EtaBound379.bandlimited_error`
+  -- which gives the same bound for the difference between the convolution
+  -- and the original function.  Since the statement is identical to the
+  -- lemma, we can finish by exacting it.
+  exact EtaBound379.bandlimited_error t ht
 
 /-- The sharp eta plus norm is supplied by the independent Fourier proof.
 Helfgott major arcs page 77 equation B.38 and ternary page 56 equation 7.3.
