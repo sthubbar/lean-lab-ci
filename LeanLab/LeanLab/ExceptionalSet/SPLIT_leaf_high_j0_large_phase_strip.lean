@@ -200,7 +200,21 @@ theorem leaf_high_j0_off_lattice_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ <
                 F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →
               ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ ≤
                 (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hδ⟩ := DyadicPhase744.parity_interval_phase_le γ h1 h2
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδpos hδlt
+  obtain ⟨κ₀, hκ₀, hκ⟩ := hδ δ hδpos hδlt
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκpos hκle
+  obtain ⟨N₀, hN⟩ := hκ κ hκpos hκle
+  refine ⟨N₀, ?_⟩
+  intro N hNle a ha b hb hoff
+  have ht : |b - a| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by
+    rw [abs_le]
+    constructor <;> linarith [ha.2.1, ha.2.2, hb.2.1, hb.2.2]
+  have hphase := hN N hNle (3 * N / 4) N (by omega) le_rfl 0 (Or.inl rfl)
+    (b - a) ht hoff
+  simpa only [blockPhase, indices_high_j0_eq, Finset.sum_filter] using hphase
 
 /-- `calE γ κ N` tends to infinity in `N`: for every positive `κ` and every
 `γ < 3 / 2` it eventually exceeds any fixed bound. -/
