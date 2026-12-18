@@ -1,0 +1,196 @@
+{
+ "run_id": "50311766729",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "2df8767c818bc7865169211bcb50cf64cba47719",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF731.lean",
+   "declaration": "leaf_block_four_sub_two",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 42,
+   "old": "  sorry",
+   "new": "  have not_prime_of_mul : \u2200 {r p : \u2115}, r.Prime \u2192 r \u2223 p \u2192 p \u2260 r \u2192 \u00ac p.Prime := by\n    intro r p hr hp hne h\n    rcases h.eq_one_or_self_of_dvd r hp with h1 | h1\n    \u00b7 exact hr.ne_one h1\n    \u00b7 exact hne h1.symm\n  have cover_res9 : \u2200 B q : \u2115, (B + 2 * ((5 * (q + 8*B)) % 9)) % 9 = q % 9 := by\n    intro B q; omega\n  have cover_res25 : \u2200 B q : \u2115, (B + 2 * ((13 * (q + 24*B)) % 25)) % 25 = q % 25 := by\n    intro B q; omega\n  have cover_res49 : \u2200 B q : \u2115, (B + 2 * ((25 * (q + 48*B)) % 49)) % 49 = q % 49 := by\n    intro B q; omega\n  have cover_res121 : \u2200 B q : \u2115, (B + 2 * ((61 * (q + 120*B)) % 121)) % 121 = q % 121 := by\n    intro B q; omega\n  have cover_align9 : \u2200 L z : \u2115,\n      (L + ((z + 1334025 - L % 1334025) % 1334025)) % 9 = z % 9 := by\n    intro L z; omega\n  have cover_align25 : \u2200 L z : \u2115,\n      (L + ((z + 1334025 - L % 1334025) % 1334025)) % 25 = z % 25 := by\n    intro L z; omega\n  have cover_align49 : \u2200 L z : \u2115,\n      (L + ((z + 1334025 - L % 1334025) % 1334025)) % 49 = z % 49 := by\n    intro L z; omega\n  have cover_align121 : \u2200 L z : \u2115,\n      (L + ((z + 1334025 - L % 1334025) % 1334025)) % 121 = z % 121 := by\n    intro L z; omega\n  have cover_align_ge : \u2200 L z : \u2115,\n      L \u2264 L + ((z + 1334025 - L % 1334025) % 1334025) := by\n    intro L z; omega\n  have cover_align_le : \u2200 L U z : \u2115, L + 1334024 \u2264 U \u2192\n      L + ((z + 1334025 - L % 1334025) % 1334025) \u2264 U := by\n    intro L U z hU; omega\n  have cover_step9 : \u2200 B a b : \u2115, a % 9 = b % 9 \u2192\n      (B + 2*a) % 9 = (B + 2*b) % 9 := by\n    intro B a b h; omega\n  have cover_step25 : \u2200 B a b : \u2115, a % 25 = b % 25 \u2192\n      (B + 2*a) % 25 = (B + 2*b) % 25 := by\n    intro B a b h; omega\n  have cover_step49 : \u2200 B a b : \u2115, a % 49 = b % 49 \u2192\n      (B + 2*a) % 49 = (B + 2*b) % 49 := by\n    intro B a b h; omega\n  have cover_step121 : \u2200 B a b : \u2115, a % 121 = b % 121 \u2192\n      (B + 2*a) % 121 = (B + 2*b) % 121 := by\n    intro B a b h; omega\n  have cover_dvd9 : \u2200 {d q : \u2115}, d % 9 = q % 9 \u2192 q \u2264 d \u2192 9 \u2223 d - q := by\n    intro d q h hq\n    have h2 : q \u2261 d [MOD 9] := by show q % 9 = d % 9; omega\n    exact (Nat.modEq_iff_dvd' hq).mp h2\n  have cover_dvd25 : \u2200 {d q : \u2115}, d % 25 = q % 25 \u2192 q \u2264 d \u2192 25 \u2223 d - q := by\n    intro d q h hq\n    have h2 : q \u2261 d [MOD 25] := by show q % 25 = d % 25; omega\n    exact (Nat.modEq_iff_dvd' hq).mp h2\n  have cover_dvd49 : \u2200 {d q : \u2115}, d % 49 = q % 49 \u2192 q \u2264 d \u2192 49 \u2223 d - q := by\n    intro d q h hq\n    have h2 : q \u2261 d [MOD 49] := by show q % 49 = d % 49; omega\n    exact (Nat.modEq_iff_dvd' hq).mp h2\n  have cover_dvd121 : \u2200 {d q : \u2115}, d % 121 = q % 121 \u2192 q \u2264 d \u2192 121 \u2223 d - q := by\n    intro d q h hq\n    have h2 : q \u2261 d [MOD 121] := by show q % 121 = d % 121; omega\n    exact (Nat.modEq_iff_dvd' hq).mp h2\n  have cover_modEq_of_dvd_mod : \u2200 {a b m n : \u2115}, m \u2223 n \u2192 a % n = b % n \u2192\n      a % m = b % m := by\n    intro a b m n h hab\n    have h1 : a \u2261 b [MOD n] := hab\n    exact Nat.ModEq.of_dvd h h1\n  have cover_not_prime9 : \u2200 {d : \u2115}, 9 \u2223 d \u2192 \u00ac d.Prime := by\n    intro d h\n    obtain \u27e8t, rfl\u27e9 := h\n    rcases Nat.eq_zero_or_pos t with ht | ht\n    \u00b7 subst ht; exact Nat.not_prime_zero\n    \u00b7 refine not_prime_of_mul (r := 3) (p := 9 * t) (by norm_num) \u27e83 * t, by ring\u27e9 ?_\n      omega\n  have cover_not_prime25 : \u2200 {d : \u2115}, 25 \u2223 d \u2192 \u00ac d.Prime := by\n    intro d h\n    obtain \u27e8t, rfl\u27e9 := h\n    rcases Nat.eq_zero_or_pos t with ht | ht\n    \u00b7 subst ht; exact Nat.not_prime_zero\n    \u00b7 refine not_prime_of_mul (r := 5) (p := 25 * t) (by norm_num) \u27e85 * t, by ring\u27e9 ?_\n      omega\n  have cover_not_prime49 : \u2200 {d : \u2115}, 49 \u2223 d \u2192 \u00ac d.Prime := by\n    intro d h\n    obtain \u27e8t, rfl\u27e9 := h\n    rcases Nat.eq_zero_or_pos t with ht | ht\n    \u00b7 subst ht; exact Nat.not_prime_zero\n    \u00b7 refine not_prime_of_mul (r := 7) (p := 49 * t) (by norm_num) \u27e87 * t, by ring\u27e9 ?_\n      omega\n  have cover_not_prime121 : \u2200 {d : \u2115}, 121 \u2223 d \u2192 \u00ac d.Prime := by\n    intro d h\n    obtain \u27e8t, rfl\u27e9 := h\n    rcases Nat.eq_zero_or_pos t with ht | ht\n    \u00b7 subst ht; exact Nat.not_prime_zero\n    \u00b7 refine not_prime_of_mul (r := 11) (p := 121 * t) (by norm_num) \u27e811 * t, by ring\u27e9 ?_\n      omega\n  have cover_killing_offset : \u2200 (B L U : \u2115), L + 1334024 \u2264 U \u2192 \u2200 q1 q2 q3 q4 : \u2115,\n      \u2203 i, L \u2264 i \u2227 i \u2264 U \u2227 \u00ac (B + 2 * i - q1).Prime \u2227 \u00ac (B + 2 * i - q2).Prime \u2227\n        \u00ac (B + 2 * i - q3).Prime \u2227 \u00ac (B + 2 * i - q4).Prime := by\n    intro B L U hU q1 q2 q3 q4\n    obtain \u27e8z1, hz1a, hz1b\u27e9 := Nat.chineseRemainder (n := 9) (m := 25)\n      (show Nat.Coprime 9 25 by norm_num) ((5 * (q1 + 8*B)) % 9) ((13 * (q2 + 24*B)) % 25)\n    obtain \u27e8z2, hz2a, hz2b\u27e9 := Nat.chineseRemainder (n := 225) (m := 49)\n      (show Nat.Coprime 225 49 by norm_num) z1 ((25 * (q3 + 48*B)) % 49)\n    obtain \u27e8z3, hz3a, hz3b\u27e9 := Nat.chineseRemainder (n := 11025) (m := 121)\n      (show Nat.Coprime 11025 121 by norm_num) z2 ((61 * (q4 + 120*B)) % 121)\n    have hz9 : z3 % 9 = ((5 * (q1 + 8*B)) % 9) % 9 :=\n      ((cover_modEq_of_dvd_mod (by norm_num : 9 \u2223 11025) hz3a).trans\n        (cover_modEq_of_dvd_mod (by norm_num : 9 \u2223 225) hz2a)).trans hz1a\n    have hz25 : z3 % 25 = ((13 * (q2 + 24*B)) % 25) % 25 :=\n      ((cover_modEq_of_dvd_mod (by norm_num : 25 \u2223 11025) hz3a).trans\n        (cover_modEq_of_dvd_mod (by norm_num : 25 \u2223 225) hz2a)).trans hz1b\n    have hz49 : z3 % 49 = ((25 * (q3 + 48*B)) % 49) % 49 :=\n      (cover_modEq_of_dvd_mod (by norm_num : 49 \u2223 11025) hz3a).trans hz2b\n    have hz121 : z3 % 121 = ((61 * (q4 + 120*B)) % 121) % 121 := hz3b\n    refine \u27e8L + ((z3 + 1334025 - L % 1334025) % 1334025), cover_align_ge L z3,\n      cover_align_le L U z3 hU, ?_, ?_, ?_, ?_\u27e9\n    \u00b7 by_cases hq : q1 \u2264 B + 2 * (L + ((z3 + 1334025 - L % 1334025) % 1334025))\n      \u00b7 refine cover_not_prime9 (cover_dvd9 ?_ hq)\n        exact (cover_step9 B _ _ ((cover_align9 L z3).trans hz9)).trans (cover_res9 B q1)\n      \u00b7 rw [Nat.sub_eq_zero_of_le (le_of_lt (Nat.lt_of_not_le hq))]; exact Nat.not_prime_zero\n    \u00b7 by_cases hq : q2 \u2264 B + 2 * (L + ((z3 + 1334025 - L % 1334025) % 1334025))\n      \u00b7 refine cover_not_prime25 (cover_dvd25 ?_ hq)\n        exact (cover_step25 B _ _ ((cover_align25 L z3).trans hz25)).trans (cover_res25 B q2)\n      \u00b7 rw [Nat.sub_eq_zero_of_le (le_of_lt (Nat.lt_of_not_le hq))]; exact Nat.not_prime_zero\n    \u00b7 by_cases hq : q3 \u2264 B + 2 * (L + ((z3 + 1334025 - L % 1334025) % 1334025))\n      \u00b7 refine cover_not_prime49 (cover_dvd49 ?_ hq)\n        exact (cover_step49 B _ _ ((cover_align49 L z3).trans hz49)).trans (cover_res49 B q3)\n      \u00b7 rw [Nat.sub_eq_zero_of_le (le_of_lt (Nat.lt_of_not_le hq))]; exact Nat.not_prime_zero\n    \u00b7 by_cases hq : q4 \u2264 B + 2 * (L + ((z3 + 1334025 - L % 1334025) % 1334025))\n      \u00b7 refine cover_not_prime121 (cover_dvd121 ?_ hq)\n        exact (cover_step121 B _ _ ((cover_align121 L z3).trans hz121)).trans (cover_res121 B q4)\n      \u00b7 rw [Nat.sub_eq_zero_of_le (le_of_lt (Nat.lt_of_not_le hq))]; exact Nat.not_prime_zero\n  have cover_no_cover : \u2200 (B L U : \u2115), L + 1334024 \u2264 U \u2192 \u2200 qs : List \u2115,\n      qs.length \u2264 4 \u2192\n      (\u2200 j, L \u2264 j \u2192 j \u2264 U \u2192\n        qs.any (fun q => decide (q \u2264 B + 2 * j \u2227 (B + 2 * j - q).Prime)) = true) \u2192 False := by\n    intro B L U hU qs hlen hcov\n    have key : \u2203 q1 q2 q3 q4 : \u2115, \u2200 q \u2208 qs, q = q1 \u2228 q = q2 \u2228 q = q3 \u2228 q = q4 := by\n      match qs with\n      | [] => exact \u27e80, 0, 0, 0, by simp\u27e9\n      | [a] => exact \u27e8a, 0, 0, 0, by simp\u27e9\n      | [a, b] => exact \u27e8a, b, 0, 0, by simp\u27e9\n      | [a, b, c] => exact \u27e8a, b, c, 0, by simp\u27e9\n      | [a, b, c, d] => exact \u27e8a, b, c, d, by simp\u27e9\n      | a :: b :: c :: d :: e :: rest =>\n          exfalso\n          simp only [List.length_cons] at hlen\n          omega\n    obtain \u27e8q1, q2, q3, q4, hmem\u27e9 := key\n    obtain \u27e8i, hiL, hiU, h1, h2, h3, h4\u27e9 := cover_killing_offset B L U hU q1 q2 q3 q4\n    obtain \u27e8q, hqmem, hqtrue\u27e9 := List.any_eq_true.mp (hcov i hiL hiU)\n    have hq := of_decide_eq_true hqtrue\n    rcases hmem q hqmem with rfl | rfl | rfl | rfl\n    \u00b7 exact h1 hq.2\n    \u00b7 exact h2 hq.2\n    \u00b7 exact h3 hq.2\n    \u00b7 exact h4 hq.2\n  exfalso\n  obtain \u27e8qs, hlen, _hpr, hcov\u27e9 := leaf_block_four_sub_one\n  exact cover_no_cover (10 ^ 270) 93750001 95084025 (by norm_num) qs hlen\n    (fun j hjL hjU => hcov j hjL (by omega))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0Page19.lean",
+   "declaration": "leaf_siegel_no_zero",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 45,
+   "old": "  sorry",
+   "new": "  intro B hB\n  obtain \u27e8Cp, hCp\u27e9 :=\n    LeanLab.BHP1997.Fable1129EM0Count.leaf_page19_zero_count h\u03b5 h\u03b58 B hB\n  have hlittle : (fun x : \u211d => Real.log x ^ B) =o[Filter.atTop]\n      (fun x : \u211d => x ^ (1 / 40 : \u211d)) :=\n    isLittleO_log_rpow_rpow_atTop B (by norm_num : (0 : \u211d) < 1 / 40)\n  have hbound := hlittle.bound (by norm_num : (0 : \u211d) < 1 / 4)\n  have hev : \u2200\u1da0 x : \u211d in Filter.atTop,\n      (1 \u2264 x \u2227 4 \u2264 x ^ (1 / 40 : \u211d) \u2227\n        Real.log x ^ B \u2264 x ^ (1 / 40 : \u211d) / 4) := by\n    filter_upwards [hbound, Filter.eventually_ge_atTop (1 : \u211d),\n      (tendsto_rpow_atTop (by norm_num : (0 : \u211d) < 1 / 40)).eventually\n        (Filter.eventually_ge_atTop (4 : \u211d))] with x hb hx1 hx40\n    have hf_nonneg : 0 \u2264 Real.log x ^ B := Real.rpow_nonneg (Real.log_nonneg hx1) B\n    have hg_nonneg : 0 \u2264 x ^ (1 / 40 : \u211d) := Real.rpow_nonneg (by linarith) _\n    rw [Real.norm_of_nonneg hf_nonneg, Real.norm_of_nonneg hg_nonneg] at hb\n    refine \u27e8hx1, hx40, ?_\u27e9\n    linarith\n  obtain \u27e8Cev, hCev\u27e9 := Filter.eventually_atTop.mp hev\n  refine \u27e8max Cp Cev, ?_\u27e9\n  intro x hx q _ hqlog \u03c7 \u03c1 hzero hre1 hre2 him\n  have hCp_le : Cp \u2264 x := le_trans (le_max_left _ _) hx\n  have hCev_le : Cev \u2264 x := le_trans (le_max_right _ _) hx\n  obtain \u27e8hx1, hx40, hlog_rpow\u27e9 := hCev x hCev_le\n  have hx0 : (0 : \u211d) < x := lt_of_lt_of_le zero_lt_one hx1\n  have hq1 : 1 \u2264 q := by\n    have hqne : q \u2260 0 := NeZero.ne q\n    omega\n  set a : \u211d := 11 / 20 + \u03b5 with ha_def\n  set c : \u211d := 1 / 16 - 1 / 10 ^ 5 with hc_def\n  have hac_ge : (1 / 40 : \u211d) \u2264 a * c := by\n    have hcpos : (0 : \u211d) < c := by rw [hc_def]; norm_num\n    have h1 : (1 / 40 : \u211d) \u2264 (11 / 20) * c := by rw [hc_def]; norm_num\n    have h2 : (11 / 20) * c \u2264 (11 / 20 + \u03b5) * c :=\n      mul_le_mul_of_nonneg_right (by linarith) hcpos.le\n    rw [ha_def]\n    linarith\n  have hT_eq : ((x ^ a) ^ ((2 : \u211d) * c)) ^ (1 / 2 : \u211d) = x ^ (a * c) := by\n    rw [\u2190 Real.rpow_mul hx0.le]\n    rw [\u2190 Real.rpow_mul hx0.le]\n    congr 1\n    ring\n  have hT_ge : x ^ (1 / 40 : \u211d) \u2264 x ^ (a * c) :=\n    Real.rpow_le_rpow_of_exponent_le hx1 hac_ge\n  have hT4 : (4 : \u211d) \u2264 ((x ^ (11 / 20 + \u03b5)) ^ ((2 : \u211d) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : \u211d) := by\n    rw [show (11 / 20 + \u03b5) = a from rfl, show (1 / 16 - 1 / 10 ^ 5) = c from rfl]\n    rw [hT_eq]\n    exact le_trans hx40 hT_ge\n  have hQlow : x ^ (1 / 40 : \u211d) / 4 \u2264 (sieveQ \u03b5 x : \u211d) := by\n    unfold sieveQ\n    have hfl : ((x ^ (11 / 20 + \u03b5)) ^ ((2 : \u211d) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : \u211d) / 2 - 1 <\n        (\u230a((x ^ (11 / 20 + \u03b5)) ^ ((2 : \u211d) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : \u211d) / 2\u230b\u208a : \u211d) :=\n      Nat.sub_one_lt_floor _\n    have hmid : ((x ^ (11 / 20 + \u03b5)) ^ ((2 : \u211d) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : \u211d) / 4 \u2264\n        ((x ^ (11 / 20 + \u03b5)) ^ ((2 : \u211d) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : \u211d) / 2 - 1 := by\n      linarith\n    have hT_le : x ^ (1 / 40 : \u211d) / 4 \u2264\n        ((x ^ (11 / 20 + \u03b5)) ^ ((2 : \u211d) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : \u211d) / 4 := by\n      rw [show (11 / 20 + \u03b5) = a from rfl, show (1 / 16 - 1 / 10 ^ 5) = c from rfl]\n      rw [hT_eq]\n      exact div_le_div_of_nonneg_right hT_ge (by norm_num)\n    linarith\n  have hq_sieve : q \u2264 sieveQ \u03b5 x := by\n    have hqle : (q : \u211d) \u2264 (sieveQ \u03b5 x : \u211d) := by\n      calc (q : \u211d) \u2264 Real.log x ^ B := hqlog\n        _ \u2264 x ^ (1 / 40 : \u211d) / 4 := hlog_rpow\n        _ \u2264 (sieveQ \u03b5 x : \u211d) := hQlow\n    exact_mod_cast hqle\n  have hempty : excSet \u03b5 x q = \u2205 :=\n    (hCp x hCp_le q hq1 hq_sieve).1 hqlog\n  have h\u03c7mem : \u03c7 \u2208 excSet \u03b5 x q := by\n    unfold excSet\n    split_ifs with hq0\n    \u00b7 exact absurd hq0 (NeZero.ne q)\n    \u00b7 simp only [Finset.mem_filter, Finset.mem_univ, true_and]\n      exact \u27e8\u03c1, hzero, hre1, hre2, him\u27e9\n  simp [hempty] at h\u03c7mem",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompC165dBase312.lean",
+   "result": "0 sites closed",
+   "seconds": 632
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_deleted_composite_cofactor_omega.lean",
+   "result": "0 sites closed",
+   "seconds": 1990
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF731.lean",
+   "result": "1 sites closed",
+   "seconds": 1838
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_pps.lean",
+   "result": "0 sites closed",
+   "seconds": 2568
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0Page19.lean",
+   "result": "1 sites closed",
+   "seconds": 1249
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_outer_kernel_mass_bound442.lean",
+   "result": "0 sites closed",
+   "seconds": 237
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp553d.lean",
+   "result": "0 sites closed",
+   "seconds": 801
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S130CoprimeLocalEnergy.lean",
+   "result": "SKIP imports failed: info: LeanLab/BHP1997/FourExponentMesh517.lean:118:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_mesh_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BHP1997/FourExponentCells517.lean:97:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_log_cell_error' depends on ax"
+  },
+  {
+   "file": "LeanLab/LeanLab/Ramare1995/DecompJ1066.lean",
+   "result": "0 sites closed",
+   "seconds": 625
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/BrudernPerelli1998.lean",
+   "result": "0 sites closed",
+   "seconds": 490
+  },
+  {
+   "file": "LeanLab/LeanLab/PerelliPintz1992/DecompJ288.lean",
+   "result": "0 sites closed",
+   "seconds": 244
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 8,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 11,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 10830
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 29602
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
