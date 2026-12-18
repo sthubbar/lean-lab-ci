@@ -14,6 +14,92 @@ open Real MeasureTheory LeanLab.HelfgottArcs Decomp269a Decomp269b
 open FourierTransform
 open scoped SchwartzMap Topology ContDiff ENNReal
 
+/-- CORRECTED SAMPLING BOUND, helper for `middle_sampling_bound`.
+Book pages 433 and 434, display 16.26 together with the upper endpoint term that the
+summation by parts against the zero count carries: the sampled middle mass is bounded by
+the energy budget plus the two upper endpoint norms times the count error at height T.
+Per sign this is `Decomp526a.one_sign_finite_sampling` with the two weight root bounds of
+`Sampling431` applied, and the two signs are merged by `Decomp526a.middle_mass_signed_split`.
+CONDITIONAL ON the shared cited `ZeroCount1623.book_zero_count`.
+-/
+theorem middle_sampling_bound_endpoint (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (δ T : ℝ) (hT : 1 ≤ T)
+    (hlarge : 2 * π * exp 2 ≤ (q : ℝ) * T)
+    (hzeros : ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
+      |s.im| ≤ T → s.re = 1 / 2) :
+    middleMass χ δ T ≤
+      (sqrt (lineEnergy δ 1) + sqrt (lineEnergy δ (-1))) / (2 * π) * sqrt T *
+        log ((q : ℝ) * T / (2 * π * sqrt (exp 1))) +
+      (sqrt (derivativeEnergy δ 1) + sqrt (derivativeEnergy δ (-1))) *
+        (0.15 * log ((q : ℝ) * T) + 3.242) * sqrt T +
+      (‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ +
+        ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖) *
+        (0.15 * log (q : ℝ) + 3.389) +
+      (‖gaussianMellin δ ((1 / 2 : ℂ) + ((1 : ℝ) * T) * Complex.I)‖ +
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + ((-1 : ℝ) * T) * Complex.I)‖) *
+        (0.15 * log ((q : ℝ) * T) + 3.389) := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
+  have hW := Sampling431.main_weight_root_bound (q : ℝ) T hq0 hT hlarge
+  have hV := Sampling431.error_weight_root_bound (q : ℝ) T hq0 hT hlarge
+  have hme : middleMass χ δ T = SplitGaussian123.middleMass χ δ T := rfl
+  have hsplit := Decomp526a.middle_mass_signed_split χ δ T
+  have hpos := Decomp526a.one_sign_finite_sampling q χ δ T 1 hT (Or.inl rfl) hzeros
+    (fun t ht => Decomp526a.signed_count_bound χ hχ 1 t ht)
+  have hneg := Decomp526a.one_sign_finite_sampling q χ δ T (-1) hT (Or.inr rfl) hzeros
+    (fun t ht => Decomp526a.signed_count_bound χ hχ (-1) t ht)
+  rw [hme, hsplit]
+  refine le_trans (add_le_add hpos hneg) ?_
+  have m1 : (sqrt (lineEnergy δ 1) + sqrt (lineEnergy δ (-1))) / (2 * π) *
+      (sqrt T * log ((q : ℝ) * T / (2 * π * sqrt (exp 1)))) =
+      (sqrt (lineEnergy δ 1) + sqrt (lineEnergy δ (-1))) / (2 * π) * sqrt T *
+        log ((q : ℝ) * T / (2 * π * sqrt (exp 1))) := by ring
+  have u1 : (sqrt (lineEnergy δ 1) + sqrt (lineEnergy δ (-1))) / (2 * π) *
+      sqrt (∫ t in (1 : ℝ)..T, log ((q : ℝ) * t / (2 * π)) ^ 2) ≤
+      (sqrt (lineEnergy δ 1) + sqrt (lineEnergy δ (-1))) / (2 * π) *
+        (sqrt T * log ((q : ℝ) * T / (2 * π * sqrt (exp 1)))) :=
+    mul_le_mul_of_nonneg_left hW (by positivity)
+  have m2 : (sqrt (derivativeEnergy δ 1) + sqrt (derivativeEnergy δ (-1))) *
+      ((0.15 * log ((q : ℝ) * T) + 3.242) * sqrt T) =
+      (sqrt (derivativeEnergy δ 1) + sqrt (derivativeEnergy δ (-1))) *
+        (0.15 * log ((q : ℝ) * T) + 3.242) * sqrt T := by ring
+  have u2 : (sqrt (derivativeEnergy δ 1) + sqrt (derivativeEnergy δ (-1))) *
+      sqrt (∫ t in (1 : ℝ)..T, (0.15 * log ((q : ℝ) * t) + 3.389) ^ 2) ≤
+      (sqrt (derivativeEnergy δ 1) + sqrt (derivativeEnergy δ (-1))) *
+        ((0.15 * log ((q : ℝ) * T) + 3.242) * sqrt T) :=
+    mul_le_mul_of_nonneg_left hV (by positivity)
+  have c1 : ‖gaussianMellin δ ((1 / 2 : ℂ) + (1 : ℂ) * Complex.I)‖ *
+      (0.15 * log (q : ℝ) + 3.389) =
+      ‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ * (0.15 * log (q : ℝ) + 3.389) := by
+    rw [show ((1 / 2 : ℂ) + (1 : ℂ) * Complex.I) = ((1 / 2 : ℂ) + Complex.I) from by ring]
+  have c2 : ‖gaussianMellin δ ((1 / 2 : ℂ) + (-1 : ℂ) * Complex.I)‖ *
+      (0.15 * log (q : ℝ) + 3.389) =
+      ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ * (0.15 * log (q : ℝ) + 3.389) := by
+    rw [show ((1 / 2 : ℂ) + (-1 : ℂ) * Complex.I) = ((1 / 2 : ℂ) - Complex.I) from by ring]
+  have r1 : (sqrt (lineEnergy δ 1) / (2 * π)) *
+      sqrt (∫ t in (1 : ℝ)..T, log ((q : ℝ) * t / (2 * π)) ^ 2) +
+      (sqrt (lineEnergy δ (-1)) / (2 * π)) *
+      sqrt (∫ t in (1 : ℝ)..T, log ((q : ℝ) * t / (2 * π)) ^ 2) =
+      (sqrt (lineEnergy δ 1) + sqrt (lineEnergy δ (-1))) / (2 * π) *
+      sqrt (∫ t in (1 : ℝ)..T, log ((q : ℝ) * t / (2 * π)) ^ 2) := by ring
+  have r2 : sqrt (derivativeEnergy δ 1) *
+      sqrt (∫ t in (1 : ℝ)..T, (0.15 * log ((q : ℝ) * t) + 3.389) ^ 2) +
+      sqrt (derivativeEnergy δ (-1)) *
+      sqrt (∫ t in (1 : ℝ)..T, (0.15 * log ((q : ℝ) * t) + 3.389) ^ 2) =
+      (sqrt (derivativeEnergy δ 1) + sqrt (derivativeEnergy δ (-1))) *
+      sqrt (∫ t in (1 : ℝ)..T, (0.15 * log ((q : ℝ) * t) + 3.389) ^ 2) := by ring
+  have r3 : ‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ * (0.15 * log (q : ℝ) + 3.389) +
+      ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ * (0.15 * log (q : ℝ) + 3.389) =
+      (‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ +
+        ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖) * (0.15 * log (q : ℝ) + 3.389) := by ring
+  have r4 : ‖gaussianMellin δ ((1 / 2 : ℂ) + ((1 : ℝ) * T) * Complex.I)‖ *
+      (0.15 * log ((q : ℝ) * T) + 3.389) +
+      ‖gaussianMellin δ ((1 / 2 : ℂ) + ((-1 : ℝ) * T) * Complex.I)‖ *
+      (0.15 * log ((q : ℝ) * T) + 3.389) =
+      (‖gaussianMellin δ ((1 / 2 : ℂ) + ((1 : ℝ) * T) * Complex.I)‖ +
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + ((-1 : ℝ) * T) * Complex.I)‖) *
+      (0.15 * log ((q : ℝ) * T) + 3.389) := by ring
+  linarith [r1, u1, m1, r2, u2, m2, c1, c2, r3, r4]
+
 /-- LEAF. Book pages 433 and 434, display 16.26 and the following g squared estimate.
 This is the zero sampling reduction before either Mellin energy is evaluated.
 It uses the two signs separately and keeps both endpoint norms explicit.
@@ -31,6 +117,20 @@ theorem middle_sampling_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ 
       (‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ +
         ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖) *
         (0.15 * log (q : ℝ) + 3.389) := by
+  -- Attempt. The proved sampling chain gives the corrected bound with the upper
+  -- endpoint term; the only remaining step is to drop that term.
+  have hcorr := middle_sampling_bound_endpoint q χ hχ δ T hT hlarge hzeros
+  refine le_trans hcorr ?_
+  -- Remaining goal: (target budget) + (upper endpoint term) ≤ (target budget),
+  -- i.e. the upper endpoint term ‖gaussianMellin δ (1/2 + i*ε*T)‖ *
+  -- (0.15 * log (q*T) + 3.389), summed over both signs, must be dropped.
+  -- No proved supply in the lab bounds it: the pointwise trace bound
+  -- ‖gaussianMellin δ (1/2 + i*ε*T)‖ ≤ sqrt (lineEnergy δ ε) +
+  -- sqrt (derivativeEnergy δ ε) (Decomp526a.gaussian_endpoint_trace, needs 2 ≤ T)
+  -- makes the endpoint term up to (sqrt E + sqrt D) * (0.15 * log (q*T) + 3.389),
+  -- which the energy budget cannot absorb: the derivative budget is already
+  -- consumed by the Cauchy Schwarz step and the line energy budget is smaller by
+  -- a factor of about 2π. See PROGRESS.md.
   sorry
 
 /-- The book coefficients of Lemma 16.10 are below the older page 40 coefficients.
