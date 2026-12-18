@@ -58,13 +58,93 @@ theorem leaf_wu_R2_large_conductor_ricci_block :
           K * Q' * x ^ θ / log x ^ (A + 5) := by
   sorry
 
+private theorem splitL_tot_prod_primes_lower (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
+    1 / ((S.card : ℝ) + 1) ≤ ∏ p ∈ S, (1 - (p : ℝ)⁻¹) := by
+  induction S using Finset.induction_on_max with
+  | empty => simp
+  | insert a s hlt ih =>
+    have has : a ∉ s := fun h => lt_irrefl _ (hlt a h)
+    have hs : ∀ p ∈ s, p.Prime := fun p hp => hS p (mem_insert_of_mem hp)
+    have ha : a.Prime := hS a (mem_insert_self _ _)
+    have ih' := ih hs
+    have hsub : s ⊆ Ico 2 a := fun x hx => mem_Ico.mpr ⟨(hs x hx).two_le, hlt x hx⟩
+    have hcard : s.card ≤ a - 2 := by
+      have := card_le_card hsub
+      simpa using this
+    have ha2 : 2 ≤ a := ha.two_le
+    have hk : (s.card : ℝ) + 2 ≤ a := by
+      have : s.card + 2 ≤ a := by omega
+      exact_mod_cast this
+    rw [prod_insert has, card_insert_of_notMem has]
+    push_cast
+    set k : ℝ := (s.card : ℝ) with hkdef
+    have hk0 : 0 ≤ k := by positivity
+    have haR : (0 : ℝ) < a := by linarith
+    have h1 : 1 - (a : ℝ)⁻¹ ≥ 1 - ((k + 2))⁻¹ := by
+      have : ((a : ℝ))⁻¹ ≤ (k + 2)⁻¹ := inv_anti₀ (by linarith) hk
+      linarith
+    have h2 : 1 - ((k + 2))⁻¹ = (k + 1) / (k + 2) := by field_simp; ring
+    have hP : 0 ≤ ∏ p ∈ s, (1 - (p : ℝ)⁻¹) := by
+      apply prod_nonneg
+      intro p hp
+      have : (1 : ℝ) ≤ p := by exact_mod_cast (hs p hp).one_lt.le
+      have : (p : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ this
+      linarith
+    calc 1 / (k + 1 + 1) = (k + 1) / (k + 2) * (1 / (k + 1)) := by field_simp; ring
+      _ ≤ (1 - (a : ℝ)⁻¹) * ∏ p ∈ s, (1 - (p : ℝ)⁻¹) := by
+        apply mul_le_mul (by linarith) ih' (by positivity)
+          (by linarith [h1, h2, show 0 ≤ (k + 1) / (k + 2) by positivity])
+
+private theorem splitL_tot_totient_ge_div (n : ℕ) (hn : 0 < n) :
+    (n : ℝ) / ((n.primeFactors.card : ℝ) + 1) ≤ (n.totient : ℝ) := by
+  have h := Nat.totient_eq_mul_prod_factors n
+  have h' : (n.totient : ℝ) = n * ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹) := by
+    have := congrArg (Rat.cast : ℚ → ℝ) h
+    push_cast at this
+    exact this
+  rw [h']
+  have := splitL_tot_prod_primes_lower n.primeFactors
+    (fun p hp => Nat.prime_of_mem_primeFactors hp)
+  have hn' : (0 : ℝ) ≤ n := by positivity
+  calc (n : ℝ) / ((n.primeFactors.card : ℝ) + 1) = n * (1 / ((n.primeFactors.card : ℝ) + 1)) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left this hn'
+
+private theorem splitL_tot_two_pow_card_le (n : ℕ) (hn : 0 < n) : 2 ^ n.primeFactors.card ≤ n := by
+  calc 2 ^ n.primeFactors.card = ∏ p ∈ n.primeFactors, 2 := by simp
+    _ ≤ ∏ p ∈ n.primeFactors, p :=
+      prod_le_prod (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
+    _ ≤ n := Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd n)
+
 /-- LEAF: elementary lower bound for Euler's totient, phi(f) at least
 f / log(f) ^ 3 for every sufficiently large f, with an absolute positive
 constant. This is the standard estimate used to pass from 1 / phi(f) to a
 factor 1 / Q' on a dyadic conductor block. -/
 theorem leaf_wu_R2_large_conductor_totient_lower :
     ∃ c : ℝ, 0 < c ∧ ∃ f0 : ℕ, ∀ f : ℕ, f0 ≤ f → c * f / Real.log f ^ 3 ≤ (f.totient : ℝ) := by
-  sorry
+  refine ⟨1, one_pos, 8, fun f hf => ?_⟩
+  have hf0 : 0 < f := by omega
+  have hfR : (8 : ℝ) ≤ f := by exact_mod_cast hf
+  have hL : 2 ≤ Real.log f := by
+    have h8 : Real.log 8 ≤ Real.log f := Real.log_le_log (by norm_num) hfR
+    have : Real.log 8 = 3 * Real.log 2 := by
+      rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+      norm_num
+    have := Real.log_two_gt_d9
+    linarith
+  have hlog2 := Real.log_two_gt_d9
+  have hcard : (f.primeFactors.card : ℝ) * Real.log 2 ≤ Real.log f := by
+    have h := splitL_tot_two_pow_card_le f hf0
+    have h' : ((2 : ℝ) ^ f.primeFactors.card) ≤ f := by exact_mod_cast h
+    have := Real.log_le_log (by positivity) h'
+    rwa [Real.log_pow] at this
+  have hc2 : (f.primeFactors.card : ℝ) ≤ 2 * Real.log f := by
+    nlinarith [Nat.cast_nonneg (α := ℝ) f.primeFactors.card]
+  have hpos : 0 < (f.primeFactors.card : ℝ) + 1 := by positivity
+  have hL3 : (f.primeFactors.card : ℝ) + 1 ≤ Real.log f ^ 3 := by
+    nlinarith [sq_nonneg (Real.log f)]
+  refine le_trans ?_ (splitL_tot_totient_ge_div f hf0)
+  rw [one_mul]
+  apply div_le_div_of_nonneg_left (by positivity) hpos hL3
 
 open Classical in
 /-- Combine the two dyadic block leaves by splitting on the size of
