@@ -382,14 +382,74 @@
    "file": "LeanLab/LeanLab/DtRS1998/DecompF6671.lean",
    "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 2 errors, first: maximum recursion depth has been reached use `set_option maxRecDepth <num>` to increase limit use `set_option diagnostics true` to get diagnostic information",
    "seconds": 1120
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6773.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6790.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 23
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6813.lean",
+   "result": "SKIP combinator compile over 10 minutes or the memory cap",
+   "seconds": 413
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6825.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 4 errors, first: maximum recursion depth has been reached use `set_option maxRecDepth <num>` to increase limit use `set_option diagnostics true` to get diagnostic information",
+   "seconds": 57
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF733.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 22
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF790.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 7
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF8070.lean",
+   "result": "SKIP base compile over 10 minutes or the memory cap",
+   "seconds": 608
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF951.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 19
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate250.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 13
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_finite_goldbach_2e13_to_4e13.lean",
+   "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
+   "seconds": 16
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_cover_high.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 16
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_three.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 16
   }
  ],
  "summary": {
   "files": 258,
   "declarations_closed": 3,
   "sites": 3,
-  "skipped": 8,
-  "seconds": 7223
+  "skipped": 10,
+  "seconds": 8437
  },
  "selftest": {
   "ok": true,
