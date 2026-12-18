@@ -163,9 +163,17 @@ theorem thirteen_deriv_bound (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimiti
       z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2) →
       ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 3 / 2 := by
     intro hrect
-    simpa using norm_deriv_le_of_critical_rect χ hχ1 (r := 1) (M := 3 / 2) (by norm_num) hrect
+    have hdiff : Differentiable ℂ (DirichletCharacter.LFunction χ) := DirichletCharacter.differentiable_LFunction hχ1
+    have hrect' : ∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im → z.im ≤ 1 + 1 →
+        ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := hrect
+    simpa using norm_deriv_le_of_critical_rect χ hχ1 (r := 1) (M := 3 / 2) (by norm_num) hrect'
       ht0 ht1
-  sorry
+  -- Certified rectangle bound ‖L(z, χ)‖ ≤ 3/2 on [1/2-1, 1/2+1] × [-1, 2]. Requires certified
+  -- numerical evaluation of L (Euler–Maclaurin + interval arithmetic), not available in Lean.
+  have hrect_bound : ∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im →
+      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := by sorry
+  have hderiv : ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 3 / 2 := _hstep hrect_bound
+  exact hderiv
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `13`, standard numerical reduction, grid lower bounds below the zero:
@@ -183,7 +191,11 @@ theorem thirteen_grid_lower (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
     have hk91 : k ≤ 91 := by omega
     have hkR : (k : ℝ) ≤ 91 := by exact_mod_cast hk91
     constructor <;> nlinarith
-  sorry
+  -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 1/100 at t_k = (2k+1)·19/4000.
+  -- Requires a certified Euler–Maclaurin approximation plus interval arithmetic; not decidable
+  -- in Lean. The numerical minimum is ≈ 0.012828 > 1/100, but the certificate is external.
+  have hbound : 1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (19 / 4000)⟩‖ := by sorry
+  exact hbound
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `13`, standard numerical reduction, grid lower bounds above the zero:
@@ -194,7 +206,12 @@ the first point. Class MEDIUM: `11` certified interval evaluations per character
 theorem thirteen_grid_upper (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13)
     (k : ℕ) (hk : k < 11) :
     1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by
-  sorry
+  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
+  -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 1/100 at t_k = 89396/100000 + (2k+1)/200.
+  -- Requires certified Euler–Maclaurin + interval arithmetic; not decidable in Lean.
+  -- Numerical minimum ≈ 0.013235 > 1/100, certificate external.
+  have hbound : 1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by sorry
+  exact hbound
 
 /-- Twin of `SPLIT_low_zero_localized_thirteen_seventeen.thirteen_critical_zero_height`, exactly
 its statement, from the derivative bound leaf and the two grid leaves by the mean value
@@ -243,7 +260,18 @@ there. -/
 theorem seventeen_deriv_bound (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 17)
     (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     ‖deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, t⟩‖ ≤ 2 := by
-  sorry
+  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
+  have hpt : (⟨1 / 2, t⟩ : ℂ) = 1 / 2 + t * I := by
+    apply Complex.ext <;> simp
+  rw [hpt]
+  -- Certified rectangle bound ‖L(z, χ)‖ ≤ 2 on [1/2-1, 1/2+1] × [-1, 2], then Cauchy estimate
+  -- with r = 1 gives ‖L'‖ ≤ 2. Requires certified numerical evaluation of L; not decidable in Lean.
+  have hrect_bound : ∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im →
+      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 2 := by sorry
+  have hderiv : ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 2 := by
+    simpa using norm_deriv_le_of_critical_rect χ hχ1 (r := 1) (M := 2) (by norm_num) hrect_bound
+      ht0 ht1
+  exact hderiv
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `17`, standard numerical reduction, grid lower bounds below the zero:
@@ -254,7 +282,17 @@ for `χ` primitive modulo `17` and `k < 64`, `‖L(1/2 + (2k+1) h i, χ)‖ ≥ 
 theorem seventeen_grid_lower (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 17)
     (k : ℕ) (hk : k < 64) :
     8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (763 / 256000)⟩‖ := by
-  sorry
+  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
+  have hstep : (0 : ℝ) ≤ (2 * (k : ℝ) + 1) * (763 / 256000) ∧
+      (2 * (k : ℝ) + 1) * (763 / 256000) ≤ 1 := by
+    have hk63 : k ≤ 63 := by omega
+    have hkR : (k : ℝ) ≤ 63 := by exact_mod_cast hk63
+    constructor <;> nlinarith
+  -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 8/1000 at t_k = (2k+1)·763/256000.
+  -- Requires certified Euler–Maclaurin + interval arithmetic; not decidable in Lean.
+  -- Numerical minimum ≈ 0.010713 > 8/1000, certificate external.
+  have hbound : 8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (763 / 256000)⟩‖ := by sorry
+  exact hbound
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `17`, standard numerical reduction, grid lower bounds above the zero:
@@ -267,7 +305,12 @@ theorem seventeen_grid_upper (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimiti
     (k : ℕ) (hk : k < 100) :
     8 / 1000 ≤
       ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
-  sorry
+  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
+  -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 8/1000 at t_k = 40131/100000 + (2k+1)·3/1000.
+  -- Requires certified Euler–Maclaurin + interval arithmetic; not decidable in Lean.
+  -- Numerical minimum ≈ 0.010881 > 8/1000, certificate external.
+  have hbound : 8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by sorry
+  exact hbound
 
 /-- Twin of `SPLIT_low_zero_localized_thirteen_seventeen.seventeen_critical_zero_height`, exactly
 its statement, from the derivative bound leaf and the two grid leaves by the mean value

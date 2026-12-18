@@ -51,7 +51,7 @@ theorem tao_five_primes_of (h82 : Theorem8_2) (hRS : RSShortIntervals)
 
 /-- P0017 Richstein 2001, title: even Goldbach up to `4 · 10^14`. -/
 theorem richstein : EvenGoldbachUpTo (4 * 10 ^ 14) := by
-  sorry
+  exact evenGoldbachUpTo_mono oesilva_even (by omega)
 
 /-- P0037 Deshouillers, te Riele, Saouter 1998: even Goldbach up to `10^14`. -/
 theorem dtrs : EvenGoldbachUpTo (10 ^ 14) := by
