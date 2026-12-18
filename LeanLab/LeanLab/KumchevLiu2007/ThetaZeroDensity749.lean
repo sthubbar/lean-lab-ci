@@ -128,44 +128,45 @@ theorem complex_zero_sum_of_huxley (Z : Finset ℂ) (m : ℂ → ℕ) {u v T D �
       mul_le_mul_of_nonneg_left hmass (sub_nonneg.mpr huv)
     _ = _ := by dsimp only [L]; ring_nf
 
-/-- A zero free gap c divided by log u to the three fourths suffices for every
-logarithmic saving in the Huxley density sum. The constant in the final bound
-is one after increasing the lower threshold on u. Source P0088 page 15. -/
-theorem complex_zero_log_saving (A d η c s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 < c) :
+/-- P0088 page 15. A zero-free gap with any logarithm power below one
+gives every fixed logarithmic saving in the weighted zero sum. -/
+theorem complex_zero_log_saving_of_power_gap (A d η c s γ : ℝ)
+    (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 < c) (hγ : γ < 1) :
     ∀ᶠ u : ℝ in Filter.atTop, ∀ (v T : ℝ) (Z : Finset ℂ) (m : ℂ → ℕ),
       u ≤ v → 0 < T → T ^ (12/5 : ℝ) ≤ u ^ (1-η) →
-      (∀ ρ ∈ Z, s ≤ ρ.re ∧ ρ.re ≤ 1 - c / Real.log u ^ (3/4 : ℝ)) →
+      (∀ ρ ∈ Z, s ≤ ρ.re ∧ ρ.re ≤ 1 - c / Real.log u ^ γ) →
       (∀ σ ∈ Set.Icc s 1, (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (m ρ : ℝ)) ≤
         Real.log u ^ d * T ^ ((12/5)*(1-σ))) →
       ‖∑ ρ ∈ Z, (m ρ : ℂ) * (((v : ℂ) ^ ρ - (u : ℂ) ^ ρ) / ρ)‖ ≤
         (v-u) * Real.log u ^ (-A) := by
-  have hsmall := (isLittleO_exp_neg_mul_rpow_atTop (mul_pos hη hc) (-4*(A+d+1))).bound
+  have hgap : 0 < 1 - γ := sub_pos.mpr hγ
+  have hsmall := (isLittleO_exp_neg_mul_rpow_atTop (mul_pos hη hc) (-(A + d + 1) / (1 - γ))).bound
     (show 0 < 1/(2*Real.exp 1) by positivity)
-  have hlim := (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1/4)).comp Real.tendsto_log_atTop
+  have hlim := (tendsto_rpow_atTop hgap).comp Real.tendsto_log_atTop
   filter_upwards [hlim.eventually hsmall, Real.tendsto_log_atTop.eventually_ge_atTop 1,
     Filter.eventually_gt_atTop (1 : ℝ)] with u hs h1 hu
   intro v T Z m huv hT hheight hstrip hcount
   let L := Real.log u
   have hL : 0 < L := Real.log_pos hu
-  let t := L ^ (1/4 : ℝ)
+  let t := L ^ (1 - γ)
   have ht : 0 < t := Real.rpow_pos_of_pos hL _
-  change ‖Real.exp (-(η*c)*t)‖ ≤ 1/(2*Real.exp 1) * ‖t ^ (-4*(A+d+1))‖ at hs
+  change ‖Real.exp (-(η*c)*t)‖ ≤ 1/(2*Real.exp 1) * ‖t ^ (-(A + d + 1) / (1 - γ))‖ at hs
   rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_of_nonneg (Real.rpow_nonneg ht.le _)] at hs
-  have hpow : t ^ (-4*(A+d+1)) = L ^ (-(A+d+1)) := by
+  have hpow : t ^ (-(A + d + 1) / (1 - γ)) = L ^ (-(A+d+1)) := by
     dsimp only [t]
     rw [← Real.rpow_mul hL.le]
     congr 1
-    ring
+    field_simp [hgap.ne']
   rw [hpow] at hs
-  have hprod : L ^ (3/4 : ℝ) * t = L := by
+  have hprod : L ^ γ * t = L := by
     dsimp only [t]
-    rw [← Real.rpow_add hL, show (3/4 : ℝ)+1/4 = 1 by norm_num, Real.rpow_one]
-  have heg : 1-η*(c/L^(3/4 : ℝ))*L = 1 + (-(η*c)*t) := by
-    field_simp [ne_of_gt (Real.rpow_pos_of_pos hL (3/4 : ℝ))]
+    rw [← Real.rpow_add hL, show γ + (1 - γ) = 1 by ring, Real.rpow_one]
+  have heg : 1-η*(c / L ^ γ)*L = 1 + (-(η*c)*t) := by
+    field_simp [ne_of_gt (Real.rpow_pos_of_pos hL γ)]
     nlinarith only [congrArg (fun y : ℝ => η*c*y) hprod]
   have hraw := complex_zero_sum_of_huxley Z m hs0 hs1 hu huv hT (Real.rpow_nonneg hL.le d)
     (div_nonneg hc.le (Real.rpow_nonneg hL.le _)) hη.le hη1 hheight hstrip hcount
-  change _ ≤ (v-u)*(L+1)*L^d*Real.exp (1-η*(c/L^(3/4 : ℝ))*L) at hraw
+  change _ ≤ (v-u)*(L+1)*L^d*Real.exp (1-η*(c / L ^ γ)*L) at hraw
   rw [heg, Real.exp_add] at hraw
   apply hraw.trans
   calc
@@ -183,6 +184,18 @@ theorem complex_zero_log_saving (A d η c s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 
       rw [← Real.rpow_add hL, ← Real.rpow_add hL]
       congr 1
       ring
+/-- A zero free gap c divided by log u to the three fourths suffices for every
+logarithmic saving in the Huxley density sum. The constant in the final bound
+is one after increasing the lower threshold on u. Source P0088 page 15. -/
+theorem complex_zero_log_saving (A d η c s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 < c) :
+    ∀ᶠ u : ℝ in Filter.atTop, ∀ (v T : ℝ) (Z : Finset ℂ) (m : ℂ → ℕ),
+      u ≤ v → 0 < T → T ^ (12/5 : ℝ) ≤ u ^ (1-η) →
+      (∀ ρ ∈ Z, s ≤ ρ.re ∧ ρ.re ≤ 1 - c / Real.log u ^ (3/4 : ℝ)) →
+      (∀ σ ∈ Set.Icc s 1, (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (m ρ : ℝ)) ≤
+        Real.log u ^ d * T ^ ((12/5)*(1-σ))) →
+      ‖∑ ρ ∈ Z, (m ρ : ℂ) * (((v : ℂ) ^ ρ - (u : ℂ) ^ ρ) / ρ)‖ ≤
+        (v-u) * Real.log u ^ (-A) := by
+  exact complex_zero_log_saving_of_power_gap A d η c s (3 / 4) hs0 hs1 hη hη1 hc (by norm_num)
 
 /-- The truncation height X over Y times any fixed logarithmic power has a
 positive margin under the density exponent twelve fifths. The base u may be

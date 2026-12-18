@@ -205,10 +205,29 @@ theorem rough_first_written_halves (A : ℝ) (hA : 0 < A) :
     simpa only [quadraticEnergy, show 2 * (windowY X ε / 2) = windowY X ε by ring] using
       h X H hX hHlo hHhi α q a hcop hqlo hqhi hdir (windowY X ε / 2) z (by linarith) le_rfl hz2 hz
 
-/-- P0088 page 11 Lemma 3.4 as used in the first sum of display 52 on page 15.
-The full written length range follows by adding the two clipped halves. -/
-theorem lemma34_first_sum_written_clean (A : ℝ) (hA : 0 < A) :
-    type_of% (Eq33RouteD.lemma34_first_sum A hA) := by
+end LeanLab.KumchevLiu2007.BlockSplit628
+
+namespace LeanLab.KumchevLiu2007.Eq33RouteD
+
+open Real Complex Filter MeasureTheory LeanLab.KumchevLiu2007 Task556a BlockSplit628
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 15. The written-range mean square for the first sum of display 52. -/
+theorem lemma34_first_sum (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ z : ℝ, z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            roughWeight z m *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
   obtain ⟨B1, hB1, h1⟩ := leaf_small_cutoff_left_half A hA
   obtain ⟨B2, hB2, h2⟩ := leaf_small_cutoff_right_half A hA
   obtain ⟨B3, hB3, h3⟩ := (rough_first_written_halves A hA).1
@@ -297,5 +316,19 @@ theorem lemma34_first_sum_written_clean (A : ℝ) (hA : 0 < A) :
       mul_le_mul_of_nonneg_right
         (((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _)) hq
     linarith
+
+end LeanLab.KumchevLiu2007.Eq33RouteD
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+open Filter MeasureTheory Task556a Eq33RouteD
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- P0088 page 11 Lemma 3.4 as used in the first sum of display 52 on page 15.
+The full written length range follows by adding the two clipped halves. -/
+theorem lemma34_first_sum_written_clean (A : ℝ) (hA : 0 < A) :
+    type_of% (Eq33RouteD.lemma34_first_sum A hA) := by
+  exact Eq33RouteD.lemma34_first_sum A hA
 
 end LeanLab.KumchevLiu2007.BlockSplit628

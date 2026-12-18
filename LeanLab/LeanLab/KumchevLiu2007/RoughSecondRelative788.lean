@@ -110,10 +110,39 @@ theorem lemma34_second_sum_block_F2085_clean (A : ℝ) (hA : 0 < A) :
     type_of% (F2085.leaf_second_sum_block_F2085 A hA) :=
   F2085.leaf_second_sum_block_F2085 A hA
 
-/-- P0088 page 15 display 52. The prime block bounds sum to the full second
-rough estimate on the relative range. -/
-theorem lemma34_second_sum_F2085_clean (A : ℝ) (hA : 0 < A) :
-    type_of% (F2085.leaf_second_sum_F2085 A hA) := by
+end LeanLab.KumchevLiu2007.BlockSplit628
+
+namespace LeanLab.KumchevLiu2007.F2085
+
+open Real Complex MeasureTheory Task556a Eq33RouteD BlockSplit628
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- LEAF: P0088 page 11 Lemma 3.4, as applied on page 15 after display 52 to the
+second sum of display 52, with x = Y, y = H, (m, k) = (p, m / p) and
+z = z1 = Y^(1/6 + eta/2), the primes p running from z1 up to the cutoff
+z0 = Y^(1/4) P^(-2) of page 8 display 34, in the range of hypothesis A2.3 on
+page 7. The paper splits the p range into O(log X) dyadic blocks M at most
+x^(1/4) L^(-2B) and applies the lemma with A + 2 to each. The hypothesis on
+alpha is display 41 with y = H. Class HARD. -/
+theorem leaf_second_sum_F2085 (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 → ∀ η : ℝ, 0 < η →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ, X0 ≤ X →
+        windowY X ε ^ (2 / 3 + η) ≤ H → H ≤ windowY X ε / Real.log X ^ A →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ p ∈ (Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+                windowY X ε ^ (1 / 6 + η / 2) ≤ (p : ℝ) ∧
+                (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
+                p ∣ m),
+              roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
   obtain ⟨B0, hB0, hb⟩ := lemma34_second_sum_block_F2085_clean (A + 2) (by linarith)
   refine ⟨B0, hB0, fun B hB ε hε hεhi η hη => ?_⟩
   obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε hεhi η hη
@@ -142,5 +171,15 @@ theorem lemma34_second_sum_F2085_clean (A : ℝ) (hA : 0 < A) :
     ((mul_le_of_le_one_right (by positivity) hPinv).trans hY4).trans hYX
   exact cofactorEnergy_of_prime_blocks hX3 (by linarith : 0 ≤ Y) hZ hC.le
     (h X H ((le_max_left _ _).trans hX) hlo hHY α q a hcop hqP hqQ hclose)
+
+end LeanLab.KumchevLiu2007.F2085
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+
+/-- P0088 page 15 display 52. The prime block bounds sum to the full second
+rough estimate on the relative range. -/
+theorem lemma34_second_sum_F2085_clean (A : ℝ) (hA : 0 < A) :
+    type_of% (F2085.leaf_second_sum_F2085 A hA) := by
+  exact F2085.leaf_second_sum_F2085 A hA
 
 end LeanLab.KumchevLiu2007.BlockSplit628

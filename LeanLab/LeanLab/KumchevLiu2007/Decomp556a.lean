@@ -339,18 +339,4 @@ noncomputable def roughShortSum (Y P H α t : ℝ) : ℂ :=
     roughWeight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m *
       fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
 
-/-- LEAF. P0088 page 11 Lemma 3.4, applied to the two sums of page 15
-display 52. The conclusion is precisely the rough weight A2.3 of page 7.
-The written range is page 16 after display 55. The two specialized bilinear
-estimates, Buchstab identity and parameter conversion remain within this leaf. -/
-theorem lemma34_rough_minor_input (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
-      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
-        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
-        ∀ α : ℝ, α ∉ majorArcs H (Real.log X ^ B) →
-        (∫ t in windowY X ε / 4..windowY X ε,
-          ‖roughShortSum (windowY X ε) (Real.log X ^ B) H α t‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
-
 end LeanLab.KumchevLiu2007.Task556a

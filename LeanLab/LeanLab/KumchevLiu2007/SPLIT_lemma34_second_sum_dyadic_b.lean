@@ -396,9 +396,6 @@ theorem lemma34_second_sum_dyadic_split (A : ℝ) (hA : 0 < A) :
       _ = 9 * (C1 + C2 + C3) * H ^ 2 / Real.log X ^ A := by
           field_simp
 
-/-- The split statement is character for character the sealed leaf. -/
-example : type_of% @lemma34_second_sum_dyadic := lemma34_second_sum_dyadic_split
-
 /-- P0088 page 4 display 10 and the inclusive Pi convention before it.
 At the prime cutoff two, Phi is one and the inclusive Moebius divisor sum is zero.
 This is a finite endpoint QUESTION about the identity on page 11. -/

@@ -139,7 +139,5 @@ theorem leaf_second_sum_F2085_split (A : ℝ) (hA : 0 < A) :
       _ = 9 * C * H ^ 2 / Real.log X ^ A := by
         field_simp
 
-/-- The split statement is character for character the parent leaf. -/
-example : type_of% @leaf_second_sum_F2085 := leaf_second_sum_F2085_split
 
 end LeanLab.KumchevLiu2007.F2085

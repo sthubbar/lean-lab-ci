@@ -3,7 +3,7 @@ Derived estimates for the character sum on P0088 pages 5 and 15.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Halupczok2012.Split398aMajor
-import LeanLab.KumchevLiu2007.Decomp556a
+import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
 
 namespace LeanLab.KumchevLiu2007.Split1122A12Corr
 
@@ -106,5 +106,38 @@ theorem common_end_window_power (ε : ℝ) (hε : 0 < ε) (hε' : ε ≤ 7 / 18)
       congr 1
       dsimp [a]
       ring
+
+/-- P0088 pages 5 and 15. The nonprincipal von Mangoldt estimate follows from
+the existing short Siegel Walfisz input, with both tails ending at X plus Y. -/
+theorem psc_leaf_siegel_walfisz_short_of_shortSW
+    (hSW : LeanLab.Halupczok2012.Split398aMajor.ShortSW) :
+    type_of% @Task556a.psc_leaf_siegel_walfisz_short := by
+  intro B ε hB hε hε'
+  let A := 5 * B
+  obtain ⟨C, T, hC, hpsi⟩ := psi_subinterval_of_shortSW hSW A B (ε / 4)
+    (by positivity) hB (by positivity)
+  obtain ⟨R, hR⟩ := Filter.eventually_atTop.mp (common_end_window_power ε hε (by linarith))
+  obtain ⟨W, hW, hwindow⟩ := psc_window_facts B ε hB hε hε'
+  refine ⟨C, max W (max T R), hC, (by norm_num : (2 : ℝ) ≤ 6).trans
+    (hW.trans (le_max_left _ _)), ?_⟩
+  intro X hX q hq hqB χ hχ u v hu huv hv
+  obtain ⟨hXW, hXTR⟩ := max_le_iff.mp hX
+  obtain ⟨hXT, hXR⟩ := max_le_iff.mp hXTR
+  obtain ⟨hY, hY4, hL, -, -⟩ := hwindow X hXW
+  have hu0 : 0 < u := by linarith
+  have hv0 : 0 ≤ v := (hu0.trans_le huv).le
+  have hset :
+      (primeWindow X (windowY X ε)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v) =
+        Finset.Ico ⌈u⌉₊ ⌈v⌉₊ := by
+    rw [Task556d.primeWindow_eq_Ico]
+    ext m
+    simp only [Finset.mem_filter, Finset.mem_Ico, Nat.ceil_le, Nat.lt_ceil]
+    exact ⟨And.right, fun hm => ⟨⟨hu.trans hm.1, hm.2.trans_le hv⟩, hm⟩⟩
+  have h := hpsi X _ hXT hY (hR X hXR) q hq hqB χ _ _
+    (Nat.one_le_ceil_iff.mpr hu0) (Nat.ceil_mono huv) (hu.trans (Nat.le_ceil u))
+    ((Nat.ceil_lt_add_one hv0).le.trans (by linarith))
+  rw [hset, ← Real.rpow_mul_intCast (by linarith : 0 ≤ Real.log X),
+    show B * ((-5 : ℤ) : ℝ) = -A by norm_num [A]; ring]
+  simpa only [if_neg hχ, sub_zero] using h
 
 end LeanLab.KumchevLiu2007.Split1122A12Corr
