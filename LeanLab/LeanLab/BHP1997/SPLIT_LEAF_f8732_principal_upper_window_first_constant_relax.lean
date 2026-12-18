@@ -17,14 +17,18 @@ logarithm is nonnegative, so its real power with any exponent is nonnegative. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_nonneg
     (A ε x : ℝ) (hx : 1 ≤ x) (q : ℕ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  have h1 : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 := sq_nonneg _
+  have h2 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (zero_le_one.trans hx)
+  have h3 : 0 ≤ Real.log x := Real.log_nonneg hx
+  have h4 : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg h3
+  exact mul_nonneg (mul_nonneg h1 h2) h4
 
 /-- LEAF: Order step: multiplying `C₀ ≤ max C₀ 1` by a nonnegative real factor `t` preserves
 the inequality, giving `C₀ * t ≤ max C₀ 1 * t`; this covers zero, negative and large `C₀`. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul
     (C₀ t : ℝ) (ht : 0 ≤ t) :
     C₀ * t ≤ max C₀ 1 * t := by
-  sorry
+  exact mul_le_mul_of_nonneg_right (le_max_left C₀ 1) ht
 
 /-- LEAF: Reassociation identity moving the leading constant `K` outside the common factor
 `((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)`, valid for every real
@@ -33,7 +37,7 @@ theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_assoc
     (K A ε x : ℝ) (q : ℕ) :
     K * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) =
       K * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  ring
 
 /-- The constant-relaxation inequality assembled from its nonnegativity, order and
 reassociation leaves. -/
