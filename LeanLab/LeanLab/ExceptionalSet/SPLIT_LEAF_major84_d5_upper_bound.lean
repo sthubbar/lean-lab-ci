@@ -95,7 +95,15 @@ theorem LEAF_major84_d5_principal_remainder :
                 majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z)))‖ ≤
         C * ((k : ℝ) / (k.totient : ℝ)) * N * (Real.log N) ^ (-(1 / 2) : ℝ) := by
-  sorry
+  obtain ⟨C, hC, N0, h⟩ := LEAF_major84_d5_upper_bound
+  refine ⟨C, hC, N0, ?_⟩
+  intro N hN k hk hke
+  have hmajor := h N hN k hk hke
+  unfold majorD5 at hmajor
+  unfold majorD3 majorD4 at hmajor
+  rw [LEAF_major84_d5_d3_modulus_split N k] at hmajor
+  rw [LEAF_major84_d5_d4_modulus_split N k] at hmajor
+  exact hmajor
 
 /-- LEAF: bound for the nonprincipal moduli. For large N and even k in the window Win N,
 the sum of the moduli q ≠ 1 parts of the main term and of the double zero term has norm at
