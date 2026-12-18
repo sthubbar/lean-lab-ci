@@ -59,7 +59,13 @@ theorem negative_bottom_gaussian_lower_window_mid_low_lipschitz (δ : ℝ) {t₁
     |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤
       24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  rcases eq_or_ne t₁ t₂ with hEq | hNe
+  · subst t₂
+    simp
+  · have h₁ := LeanLab.P2M.G_lower_window_mid_low.solution δ h₁lo h₁hi
+    have h₂ := LeanLab.P2M.G_lower_window_mid_low.solution δ h₂lo h₂hi
+    have href := norm_nonneg (gaussianMellin δ ((1 / 2 : ℂ) - Complex.I))
+    linarith
 
 /-- The statement of `negative_bottom_gaussian_lower_window_mid_low`, assembled from the midpoint
 value comparison and the Lipschitz bound of the norm: the ordinate is within one ninety sixth of the
