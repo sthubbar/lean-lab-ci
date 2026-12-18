@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j1
+import LeanLab.ExceptionalSet.ParityRemoval745
 
 /-!
 Split of `Decomp553c.leaf_low_j1_large_phase_localizes`, the localization of large
@@ -48,7 +49,36 @@ theorem leaf_low_j1_parity_shift (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
             (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) <
               ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),
                 eC ((t - (h : ℝ) / 2) * F γ n)‖ := by
-  sorry
+  classical
+  obtain ⟨k, hk, hpar⟩ :=
+    LeanLab.ExceptionalSet.ParityRemoval745.parity_block_of_small_shifts γ h1 h2
+      (fun N => (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4))
+      (fun N => Finset.filter_subset _ _) 1
+  refine ⟨k, hk, fun κ hκ hκk => ?_⟩
+  obtain ⟨N₀, hpar⟩ := hpar κ hκ hκk
+  refine ⟨N₀, fun N hN t _ hlarge => ?_⟩
+  by_contra hno
+  push_neg at hno
+  have hsmall := hpar N hN t (fun h hh => by
+    have hh' : (|((-h : ℤ) : ℝ)|) ≤ calE γ κ N ^ (2 : ℝ) := by
+      rw [Int.cast_neg, abs_neg]
+      exact hh
+    have hkey := hno (-h) hh'
+    have he : t + (h : ℝ) / 2 = t - (((-h : ℤ)) : ℝ) / 2 := by push_cast; ring
+    rw [he]
+    exact hkey)
+  have hset : indices_low_j1 γ N =
+      ((Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4)).filter
+        (fun n : ℕ => Even (nu γ n + (1 : ℤ))) := by
+    unfold indices_low_j1
+    rw [Finset.filter_filter, Finset.filter_filter]
+    exact Finset.filter_congr (fun n _ => and_comm)
+  have hfin : ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) t‖ ≤
+      (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
+    unfold blockPhase
+    rw [hset]
+    simpa only [Int.cast_one] using hsmall
+  linarith
 
 /-- LEAF: P0082 Theorem 2 page 354 with its proof in section 8 from Karacuba's
 Lemma 10 page 370, applied on the sub-block `N/2 < n ≤ 3N/4` as used on page 370 after
