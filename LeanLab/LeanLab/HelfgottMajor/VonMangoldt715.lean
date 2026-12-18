@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_norm_deriv_LFunctionTrivChar_one_le_near_one
+import LeanLab.HelfgottMajor.PrincipalNearOneReal1218
 
 /-! Real von Mangoldt series bounds for the principal contour. AI wrote this Lean code. -/
 
@@ -10,7 +10,7 @@ open scoped Topology LSeries.notation
 `χ Λ`, Davenport, Multiplicative Number Theory, chapter 12, and so its norm is at most the
 series `∑ Λ(n) n^{-Re s} = -ζ'/ζ(Re s)`, since `‖χ(n)‖ ≤ 1`.  Proved from Mathlib's
 `DirichletCharacter.LSeries_twist_vonMangoldt_eq`; no hypothesis on `χ`. -/
-theorem norm_logDeriv_LFunction_le_vonMangoldt_tsum {q : ℕ} [NeZero q]
+private theorem norm_logDeriv_LFunction_le_vonMangoldt_tsum {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 1 < s.re) :
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ ≤
       ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ s.re := by
@@ -47,7 +47,7 @@ theorem norm_logDeriv_LFunction_le_vonMangoldt_tsum {q : ℕ} [NeZero q]
 
 /-- The real series `∑ Λ(n) n^{-σ}` converges on `σ > 1`, from Mathlib's
 `ArithmeticFunction.LSeriesSummable_vonMangoldt`. -/
-theorem vonMangoldt_real_summable {σ : ℝ} (hσ : 1 < σ) :
+private theorem vonMangoldt_real_summable {σ : ℝ} (hσ : 1 < σ) :
     Summable (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ) := by
   have hΛ : LSeriesSummable ↗ArithmeticFunction.vonMangoldt (σ : ℂ) :=
     ArithmeticFunction.LSeriesSummable_vonMangoldt (by simpa using hσ)
@@ -67,7 +67,7 @@ open scoped LSeries.notation
 /-- For `1 < Re u`, the logarithmic derivative of `(s - 1) ζ(s)` splits as
 `1/(u - 1) + L'/L(u)` with `L = L(s, 1 mod 1) = ζ`, proved from Mathlib's
 `deriv_LFunctionTrivChar₁_apply_of_ne_one` and `LFunction_ne_zero_of_one_le_re`. -/
-theorem logDeriv_LFunctionTrivChar₁_one_eq {u : ℂ} (hu : 1 < u.re) :
+private theorem logDeriv_LFunctionTrivChar₁_one_eq {u : ℂ} (hu : 1 < u.re) :
     logDeriv (DirichletCharacter.LFunctionTrivChar₁ 1) u =
       1 / (u - 1) + logDeriv (DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1)) u := by
   have hu1 : u ≠ 1 := by rintro rfl; norm_num at hu
@@ -87,7 +87,7 @@ theorem logDeriv_LFunctionTrivChar₁_one_eq {u : ℂ} (hu : 1 < u.re) :
 Davenport chapter 12 and the Euler Maclaurin estimate of Titchmarsh section 2.1. -/
 theorem vonMangoldt_real_pole_bound {x : ℝ} (h1 : 1 < x) (h2 : x ≤ 6/5) :
     ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ)^x ≤ 1/(x-1)+1 := by
-  have hreg := SplitPrincipalNearOne.regular_logDeriv_real h1 h2
+  have hreg := PrincipalNearOneReal1218.regular_logDeriv_real h1 h2
   have hx : 1 < (x:ℂ).re := h1
   have ht : ((∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n:ℝ)^x : ℝ):ℂ) =
       LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (x:ℂ) := by
