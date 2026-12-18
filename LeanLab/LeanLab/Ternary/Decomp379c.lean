@@ -100,6 +100,115 @@ theorem referenceWeight_integral_pos {x : ℝ} (hx : 0 < x) :
     exact referenceWeight_pos_inside hx ht.1 ht.2
   · linarith
 
+/-- The fixed profile as a single variable function. -/
+noncomputable def profileFun (u : ℝ) : ℝ :=
+  expNegInvGlue u * expNegInvGlue (1 - u)
+
+/-- The zero frequency integral of the fixed profile. -/
+noncomputable def profileIntegral : ℝ :=
+  ∫ u in (0:ℝ)..1, profileFun u
+
+/-- The profile is smooth of every finite order. -/
+theorem profileFun_contDiff (k : ℕ) : ContDiff ℝ k profileFun :=
+  expNegInvGlue.contDiff.mul
+    (expNegInvGlue.contDiff.comp (contDiff_const.sub contDiff_id))
+
+/-- The weight is the profile evaluated on the rescaled coordinate.
+MMS page 11, the profile g1 on the reference interval. -/
+theorem profile_weight_div (x t : ℝ) :
+    referenceWeight x t = profileFun ((t - x) / referenceLength x) := rfl
+
+/-- The profile integral is strictly positive.
+Derived nonvacuity for the normalization of MMS page 11. -/
+theorem profileIntegral_pos : 0 < profileIntegral := by
+  apply intervalIntegral.intervalIntegral_pos_of_pos_on
+    ((profileFun_contDiff 0).continuous.intervalIntegrable _ _)
+  · intro u hu
+    have hu1 := hu.1
+    have hu2 := hu.2
+    exact mul_pos (expNegInvGlue.pos_of_pos hu1)
+      (expNegInvGlue.pos_of_pos (by linarith))
+  · norm_num
+
+/-- Exact rescaling of the zero frequency integral: it is the profile
+integral times the interval length. MMS page 11 normalization. -/
+theorem referenceWeight_integral_exact {x : ℝ} (hx : 0 < x) :
+    ∫ t in x..(x + referenceLength x), referenceWeight x t
+      = referenceLength x * profileIntegral := by
+  have h1 := referenceLength_pos hx
+  have hne : referenceLength x ≠ 0 := h1.ne'
+  have hshift : ∀ t : ℝ, (t - x) / referenceLength x
+      = (1 / referenceLength x) * t + -x / referenceLength x := by
+    intro t
+    field_simp
+    ring
+  have hcongr : ∫ t in x..(x + referenceLength x), referenceWeight x t
+      = ∫ t in x..(x + referenceLength x),
+          (fun s => profileFun (s + -x / referenceLength x))
+            ((1 / referenceLength x) * t) := by
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    rw [profile_weight_div, hshift]
+  rw [hcongr, intervalIntegral.integral_comp_mul_right _ hne]
+  have hscale : (1 / referenceLength x)⁻¹ = referenceLength x := by
+    field_simp
+  rw [hscale]
+  have hsplit : (1 / referenceLength x) * (x + referenceLength x)
+      = x / referenceLength x + 1 := by
+    field_simp
+    ring
+  rw [hsplit, intervalIntegral.integral_comp_add_right]
+  have hz : x / referenceLength x + -x / referenceLength x = 0 := by
+    field_simp
+  have ho : x / referenceLength x + 1 + -x / referenceLength x = 1 := by
+    field_simp
+  rw [hz, ho]
+  rfl
+
+/-- The logarithm minus its square root tends to infinity. -/
+theorem tendsto_log_sub_sqrt_log :
+    Filter.Tendsto (fun x : ℝ => Real.log x - Real.sqrt (Real.log x))
+      Filter.atTop Filter.atTop := by
+  have hsqrt : Filter.Tendsto (fun y : ℝ => y - Real.sqrt y)
+      Filter.atTop Filter.atTop := by
+    refine Filter.tendsto_atTop.mpr fun M => ?_
+    have hstep : ∀ y : ℝ, max 4 (2 * M + 2) ≤ y → M ≤ y - Real.sqrt y := by
+      intro y hy
+      have hy4 : (4 : ℝ) ≤ y := le_trans (le_max_left _ _) hy
+      have hypos : 0 ≤ y / 2 := by positivity
+      have hsqrt2 : Real.sqrt y ≤ y / 2 := by
+        refine (Real.sqrt_le_left hypos).mpr ?_
+        nlinarith
+      have hyM : M ≤ y / 2 := by
+        have h2 : y / 2 + y / 2 = y := by ring
+        have h3 : M ≤ max 4 (2 * M + 2) := le_max_right _ _
+        linarith
+      linarith
+    exact (Filter.eventually_ge_atTop (max 4 (2 * M + 2))).mono hstep
+  exact hsqrt.comp Real.tendsto_log_atTop
+
+/-- The reference interval length tends to infinity.
+MMS page 11, h1 = x exp(-sqrt (log x)) with log x dominating its root. -/
+theorem referenceLength_tendsto :
+    Filter.Tendsto referenceLength Filter.atTop Filter.atTop := by
+  have hcomp : Filter.Tendsto
+      (fun x : ℝ => Real.exp (Real.log x - Real.sqrt (Real.log x)))
+      Filter.atTop Filter.atTop :=
+    (Real.tendsto_exp_atTop).comp tendsto_log_sub_sqrt_log
+  refine hcomp.congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop (0:ℝ)] with x hx
+  unfold referenceLength
+  rw [Real.exp_sub, Real.exp_log hx, Real.exp_neg]
+  ring
+
+/-- The reference mean in rescaled form. -/
+theorem referenceMean_rescaled {x : ℝ} (hx : 1 ≤ x) :
+    referenceMean x = (Real.log x / (referenceLength x * profileIntegral)) *
+      ∑ n ∈ ints x (x + referenceLength x),
+        referenceWeight x n * Task361.harmanMajorant x n := by
+  unfold referenceMean
+  rw [referenceWeight_integral_exact (by linarith)]
+  ring
+
 /-- The normalized reference mean is nonnegative once x is at least one.
 Derived sign verification of the mean in MMS page 11 bottom display. -/
 theorem referenceMean_nonneg {x : ℝ} (hx : 1 ≤ x) : 0 ≤ referenceMean x := by
