@@ -283,6 +283,21 @@
    "file": "LeanLab/LeanLab/Cai2002/SPLIT_LEAF_sum_ricci_over_chars.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 2 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
    "seconds": 443
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf118TwoF_tail.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_split118_wu_R1_large_h.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 42
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_mid_band_low.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 1415
   }
  ],
  "summary": {
@@ -290,7 +305,7 @@
   "declarations_closed": 2,
   "sites": 2,
   "skipped": 2,
-  "seconds": 6238
+  "seconds": 7698
  },
  "selftest": {
   "ok": true,
