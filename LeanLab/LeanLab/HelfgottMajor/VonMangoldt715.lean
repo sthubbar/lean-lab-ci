@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_norm_deriv_LFunctionTrivChar_one_le_near_one
+import LeanLab.HelfgottMajor.PrincipalNearOneReal1218
 
 /-! Real von Mangoldt series bounds for the principal contour. AI wrote this Lean code. -/
 
@@ -87,7 +87,7 @@ theorem logDeriv_LFunctionTrivChar₁_one_eq {u : ℂ} (hu : 1 < u.re) :
 Davenport chapter 12 and the Euler Maclaurin estimate of Titchmarsh section 2.1. -/
 theorem vonMangoldt_real_pole_bound {x : ℝ} (h1 : 1 < x) (h2 : x ≤ 6/5) :
     ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ)^x ≤ 1/(x-1)+1 := by
-  have hreg := SplitPrincipalNearOne.regular_logDeriv_real h1 h2
+  have hreg := PrincipalNearOneReal1218.regular_logDeriv_real h1 h2
   have hx : 1 < (x:ℂ).re := h1
   have ht : ((∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n:ℝ)^x : ℝ):ℂ) =
       LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (x:ℂ) := by

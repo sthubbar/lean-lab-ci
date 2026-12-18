@@ -31,7 +31,20 @@ interval by the real endpoint twice Q', including the empty interval at zero. -/
 theorem leaf_sum_ricci_modulus_card (Q' : ℝ) (hQ : 0 ≤ Q') :
     (((Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ))).card : ℝ) ≤
       2 * Q' := by
-  sorry
+  classical
+  set N : ℕ := ⌊2 * Q'⌋₊ with hN
+  have hsub : (Icc 2 N).filter (fun (f : ℕ) => Q' < (f : ℝ)) ⊆ Icc 2 N :=
+    Finset.filter_subset _ _
+  have hcard : ((Icc 2 N).filter (fun (f : ℕ) => Q' < (f : ℝ))).card ≤ N := by
+    refine le_trans (Finset.card_le_card hsub) ?_
+    rw [Nat.card_Icc]
+    omega
+  have hcast : ((((Icc 2 N).filter (fun (f : ℕ) => Q' < (f : ℝ))).card : ℕ) : ℝ) ≤ (N : ℝ) := by
+    exact_mod_cast hcard
+  have hNle : (N : ℝ) ≤ 2 * Q' := by
+    rw [hN]
+    exact Nat.floor_le (by linarith)
+  exact le_trans hcast hNle
 
 /-- LEAF: the finite-sum step converts a uniform bound on each inner character sum
 into a bound on the double sum by the outer cardinality times that uniform bound. -/
@@ -40,7 +53,10 @@ theorem leaf_sum_ricci_sum_le_card_mul
     (E : (f : ℕ) → DirichletCharacter ℂ f → ℝ) (C : ℝ)
     (h : ∀ f ∈ S, ∑ χ ∈ T f, E f χ ≤ C) :
     ∑ f ∈ S, ∑ χ ∈ T f, E f χ ≤ (S.card : ℝ) * C := by
-  sorry
+  calc
+    ∑ f ∈ S, ∑ χ ∈ T f, E f χ ≤ ∑ _f ∈ S, C := Finset.sum_le_sum h
+    _ = (S.card : ℝ) * C := by
+      rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- The dyadic estimate is assembled by summing the fixed-modulus bounds and then
 using the cardinality estimate for the outer interval. -/
