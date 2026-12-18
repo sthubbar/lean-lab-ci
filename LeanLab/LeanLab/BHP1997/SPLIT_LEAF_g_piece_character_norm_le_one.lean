@@ -9,14 +9,14 @@ theorem LEAF_g_piece_character_unit_norm_eq_one
     {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℕ)
     (hm : IsUnit (m : ZMod q)) :
     ‖χ (m : ZMod q)‖ = 1 := by
-  sorry
+  exact χ.unit_norm_eq_one hm.unit
 
 /-- LEAF On a nonunit residue, use vanishing of the character to identify its norm as zero. -/
 theorem LEAF_g_piece_character_nonunit_norm_eq_zero
     {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℕ)
     (hm : ¬ IsUnit (m : ZMod q)) :
     ‖χ (m : ZMod q)‖ = 0 := by
-  sorry
+  rw [χ.map_nonunit hm, norm_zero]
 
 /-- Split the character norm bound into unit and nonunit residues. -/
 theorem LEAF_g_piece_character_norm_le_one_split
