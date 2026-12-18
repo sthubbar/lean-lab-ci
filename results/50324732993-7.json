@@ -158,6 +158,41 @@
    "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_principal_distribution.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 468
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upslack_raw_local_density.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 152
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/T131SixPrimeTwisted1208.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 18
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp327b.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 167
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp374a.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp374g.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompC169d.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 19
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Lemma5MuCdemNat.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 1764
   }
  ],
  "summary": {
@@ -165,7 +200,7 @@
   "declarations_closed": 2,
   "sites": 2,
   "skipped": 1,
-  "seconds": 1439
+  "seconds": 3563
  },
  "selftest": {
   "ok": true,
