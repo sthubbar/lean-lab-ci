@@ -14,9 +14,11 @@ open scoped Classical
 
 /-- LEAF. The weighted distribution estimate for the half interval `N/3 < n < N/2`.
 It supplies a positive weighted lower bound after the scale parameters and the admissible
-residue classes are fixed. -/
+residue classes are fixed. Restated from the leaf `prop51_half` of WeightedPrimeSplit.lean,
+Proposition 5.1, page 18, in the half interval variant behind the remark on page 11.
+CONDITIONAL on that leaf, which is still open there; this file's parent assembly is not used. -/
 theorem leaf_prop51_half_F10443 : Prop51On half := by
-  sorry
+  exact prop51_half
 
 /-- LEAF. The residue class equidistribution estimate for the half interval. It bounds the
 error caused by splitting the cutoff sum into admissible residue classes. -/
