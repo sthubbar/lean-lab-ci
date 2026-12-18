@@ -442,14 +442,64 @@
    "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_three.lean",
    "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
    "seconds": 16
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Chunk20.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Chunk6.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2EndpointLeaves.lean",
+   "result": "SKIP combinator compile over 10 minutes or the memory cap",
+   "seconds": 608
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2ListLeaves.lean",
+   "result": "0 closed of 22 declarations, 0 of 22 sites named a tactic, 22 errors, first: maximum recursion depth has been reached use `set_option maxRecDepth <num>` to increase limit use `set_option diagnostics true` to get diagnostic information",
+   "seconds": 49
+  },
+  {
+   "file": "LeanLab/LeanLab/Dudek2014/Retired.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Audit1129Main.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/BPLemma3From71.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp1524a.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp1524c.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp446a.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 1092
   }
  ],
  "summary": {
   "files": 258,
   "declarations_closed": 3,
   "sites": 3,
-  "skipped": 10,
-  "seconds": 8437
+  "skipped": 11,
+  "seconds": 10190
  },
  "selftest": {
   "ok": true,
