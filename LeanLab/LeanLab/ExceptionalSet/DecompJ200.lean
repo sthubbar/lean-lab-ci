@@ -1,6 +1,6 @@
 import Mathlib
 import LeanLab.ExceptionalSet.BrudernPerelli1998
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.PrimeKernel264
 import LeanLab.ExceptionalSet.TailSupplyJ200
 import LeanLab.ExceptionalSet.UpJ200.Decomp467a

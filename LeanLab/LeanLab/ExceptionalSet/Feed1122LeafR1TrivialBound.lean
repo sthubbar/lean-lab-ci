@@ -6,7 +6,7 @@ bound of Mathlib; the analytic half, `‖R₁(m)‖ ≤ Σ_{P<p≤X} (log p)²`,
 
 AI wrote this Lean code, checked only by the Lean kernel. Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.Decomp1539a
 
 namespace LeanLab.ExceptionalSet.U1539
 

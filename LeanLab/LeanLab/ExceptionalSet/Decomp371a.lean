@@ -1,6 +1,7 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp509a
 import LeanLab.ExceptionalSet.DecompJ200
 import LeanLab.ExceptionalSet.BrudernPerelliExplicit
+import LeanLab.ExceptionalSet.Theorem1FromShortSums
 
 /-!
 Task371 decomposes the remaining major arc leaf of P0082.
@@ -178,7 +179,12 @@ theorem leaf_coefficient_lower (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
               R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re <
                 c₀ * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)))).card : ℝ) ≤
             B * N * calE γ κ N ^ (-(1 / 12 : ℝ)) := by
-  exact UpJ200.MajorBoundLeavesJ200.leaf_major_coefficient_lower γ h1 h2
+  exact Prep1122MainWire.coefficient_lower_of_inputs
+    (Integrate1122.adjacent_count_of_leaves U1539.lemma4
+      (UpJ200.Decomp527a.pointwise_lower_of_named_dq5
+        (Theorem1FromShortSums.pointwise_major_character_of_short
+          UpJ200.PrimeProduct731.leaf_prime_product_mv_short_sums731)))
+    (Prep1122MainWire.odd_moment_of_inputs U1539.lemma4 U1539.lemma9 U1539.lemma10) γ h1 h2
 
 /-- LEAF. P0082 page 364, display 23 and the next paragraph. Lemma 4 gives
 O of N times Delta plus N over calE boundary indices. Delta is calE to

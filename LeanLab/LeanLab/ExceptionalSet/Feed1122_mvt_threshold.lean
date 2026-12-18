@@ -8,8 +8,7 @@ least admissible exponent `b_l = n l + [n(n+1)/4 + 1]`.
 Source: A. A. Karacuba, Estimates of trigonometric sums by the method of I. M. Vinogradov
 and their applications, Trudy Mat. Inst. Steklov 112 (1971) 241-255, chapter I section 1,
 Lemma 1 on p. 243, which Karacuba cites from Vinogradov, The method of trigonometric sums in
-the theory of numbers, his reference [1]. Karacuba gives no proof; the statement is a pure
-citation, so it stays as one cited leaf, CITED-LEFT. The case `b = b_l` is exactly the
+the theory of numbers, his reference [1]. The proved threshold estimate supplies this specialization. The case `b = b_l` is exactly the
 statement of Lemma 1 at its least exponent, and the induction to larger `b` is already proved
 in the parent file.
 
@@ -35,7 +34,7 @@ theorem feed1122_vinogradov_mvt_least_exponent :
         (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * l) *
         (P : ℝ) ^ ((2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2
           + ((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ l) := by
-  sorry
+  exact leaf_mvt_threshold
 
 /-- Assembly, statement copied verbatim from `leaf_mvt_threshold`, from the cited leaf. -/
 theorem leaf_mvt_threshold_feed :

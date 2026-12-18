@@ -3,14 +3,15 @@ import LeanLab.ExceptionalSet.Decomp465b
 import LeanLab.ExceptionalSet.Endpoint465
 import LeanLab.ExceptionalSet.LargeGcd465
 import LeanLab.ExceptionalSet.Decomp465c
+import LeanLab.ExceptionalSet.Theorem1FromShortSums
 
 /-!
 Explicit smaller inputs for the two parity pieces of the even major coefficient.
 Source: P0082 pages 359 to 364, displays 14, 15, 20 and 22.
 The pointwise input contains no exceptional count. The moment input contains
 no major coefficient. The gcd input contains neither a prime sum nor a coefficient.
-Only the pointwise input remains OPEN.
-Both divisor means and the gcd count use the cited Lemma4. AI wrote this Lean code. Goldbach is open.
+The pointwise estimate uses the proved short interval estimate.
+The divisor means and the gcd count use Lemma 4. AI wrote this Lean code. Goldbach is open.
 -/
 
 namespace LeanLab.ExceptionalSet.Supply465
@@ -50,7 +51,9 @@ theorem leaf_pointwise (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
               c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + j)).re +
                   A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + j) := by
-  sorry
+  exact UpJ200.Decomp527a.pointwise_lower_of_named_dq5
+    (Theorem1FromShortSums.pointwise_major_character_of_short
+      UpJ200.PrimeProduct731.leaf_prime_product_mv_short_sums731) γ h1 h2
 
 /-- LEAF. P0082 pages 360 to 362, Lemma5 and displays 17 to 19.
 Only the first moment of the explicit divisor envelopes is asserted.

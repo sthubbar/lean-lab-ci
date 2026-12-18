@@ -1,9 +1,7 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp371a
 import LeanLab.ExceptionalSet.UpJ200.Decomp505a
 import LeanLab.ExceptionalSet.MajorSupplyJ200
-import LeanLab.ExceptionalSet.KaracubaThm1Clean1122
-import LeanLab.ExceptionalSet.KarLemma2Split
-import LeanLab.ExceptionalSet.SPLIT_leaf_karLemma1_mvt
+import LeanLab.ExceptionalSet.Lemma10ViaMeanAndWeyl
 import LeanLab.ExceptionalSet.Integrate1122
 import LeanLab.ExceptionalSet.DecompF2975
 import LeanLab.ExceptionalSet.CoprimeSelected750
@@ -161,13 +159,6 @@ theorem major_integral_im_zero (P X Δ v : ℝ) (hΔ : 0 < Δ) (hΔ' : Δ < 1) :
   rw [MajorSupplyJ200.major_integral_formula P X Δ v hΔ hΔ']
   simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, zero_mul,
     UpJ200.Decomp559b.R1_im_eq_zero656, mul_zero, add_zero]
-
-/-- P0082 pages 370 and 371, Lemma 10. Karacuba 1971 page 243 Lemma 1
-and pages 243 and 244 Lemma 2 supply the derivative estimate. -/
-theorem lemma10_via_mean_and_weyl : Lemma10 :=
-  U1539.KaracubaSplit.lemma10_of_vinogradov
-    U1539.KaracubaSplit.leaf_karLemma1_mvt_split
-    (U1539.KaracubaSplit.karLemma2_of_leaves U1539.KaracubaSplit.leaf_karLemma1_mvt_split)
 
 /-- P0082 pages 362 to 365. The last character case on page 364 after
 display 22 suffices for the complete statements of Lemmas 7 and 8. -/

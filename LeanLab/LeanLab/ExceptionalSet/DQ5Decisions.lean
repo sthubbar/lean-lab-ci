@@ -19,7 +19,7 @@ arguments. CONDITIONAL, never PROVED. `U1539.lemma4` is accepted as the named hy
 `Lemma4DQ5`; it is the input of display 41, so it lives inside leaf A of Part A.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.DQLemma9Decisions
 import LeanLab.ExceptionalSet.UpJ200.Decomp527a
 

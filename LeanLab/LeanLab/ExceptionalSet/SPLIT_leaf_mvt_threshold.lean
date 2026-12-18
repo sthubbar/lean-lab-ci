@@ -576,39 +576,6 @@ theorem leaf_solution_count_at_one :
   simp only [Nat.cast_one, mul_one, pow_one, Nat.cast_mul, Nat.cast_add]
   exact key
 
-/-- LEAF. The same threshold bound for `l ≥ 2`, in the same counting form. This is the
-step that needs genuine mean value input rather than the elementary determination count:
-`b` exceeds `n + [n(n+1)/4 + 1]`, so each initial segment of a tuple is determined by its
-power sums only up to `n` entries and the count must be fed through the mean value
-inequality at the previous exponent. One inequality. -/
-theorem leaf_solution_count_deep :
-    ∀ n : ℕ, 12 ≤ n → ∀ l : ℕ, 0 < l → 2 ≤ l → ∀ P : ℕ, 0 < P →
-      ∑ x : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,
-          ∑ y : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,
-            (if (∀ j : Fin n,
-                ∑ i : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)
-                  = ∑ i : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))
-              then (1 : ℝ) else 0)
-      < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * l) *
-            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ l) *
-             (P : ℝ) ^ ((2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2)) := by
-  intro n hn l hl h2l P hP
-  -- CONDITIONAL ON the CITED input `leaf_karLemma1_mvt` of KaracubaSplit: Vinogradov's
-  -- mean value theorem in Karacuba's exact form.  The count is the integral by the proved
-  -- identity `leaf_integral_eq_solution_count`, and the bound is the `b = b_l` case of the
-  -- cited lemma, reassembled through `leaf_excess_exponent_identity`.
-  rw [← leaf_integral_eq_solution_count n hn l hl P hP]
-  have hkar := leaf_karLemma1_mvt n hn l hl (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊))
-    (Nat.le_refl _) P hP
-  have hb : ((n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊) : ℕ) : ℝ)
-      = (n : ℝ) * (l : ℝ) + ((⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊ : ℕ) : ℝ) := by
-    push_cast
-    ring
-  rw [hb] at hkar
-  have hp : (0 : ℝ) < (P : ℝ) := by exact_mod_cast hP
-  rw [Real.rpow_add hp] at hkar
-  exact lt_of_lt_of_le hkar (le_of_eq (by ring))
-
 /-- LEAF. The bookkeeping identity that reassembles the two factors: for `P > 0` the
 product of the diagonal power `P^(2b - n(n+1)/2)` and the excess factor
 `P^(n(n+1)/2 * (1 - 1/n)^l)` is the single power of `P` at the sum of the two exponents,
@@ -625,6 +592,27 @@ theorem leaf_excess_exponent_identity :
   have hp : (0 : ℝ) < (P : ℝ) := by exact_mod_cast hP
   rw [Real.rpow_add hp]
   ring
+
+/-- LEAF. The same threshold bound for `l ≥ 2`, in the same counting form. This is the
+step that needs genuine mean value input rather than the elementary determination count:
+`b` exceeds `n + [n(n+1)/4 + 1]`, so each initial segment of a tuple is determined by its
+power sums only up to `n` entries and the count must be fed through the mean value
+inequality at the previous exponent. One inequality. -/
+theorem leaf_solution_count_deep :
+    ∀ n : ℕ, 12 ≤ n → ∀ l : ℕ, 0 < l → 2 ≤ l → ∀ P : ℕ, 0 < P →
+      ∑ x : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,
+          ∑ y : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) → Fin P,
+            (if (∀ j : Fin n,
+                ∑ i : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((x i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1)
+                  = ∑ i : Fin (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)), (((y i).val + 1 : ℕ) : ℝ) ^ ((j : ℕ) + 1))
+              then (1 : ℝ) else 0)
+      < (20 * n : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * l) *
+            ((P : ℝ) ^ (((n * (n + 1) : ℕ) : ℝ) / 2 * (1 - 1 / (n : ℝ)) ^ l) *
+             (P : ℝ) ^ ((2 * (n * l + (⌊((n * (n + 1) : ℕ) : ℝ) / 4 + 1⌋₊)) : ℝ) - ((n * (n + 1) : ℕ) : ℝ) / 2)) := by
+  intro n hn l hl _ P hP
+  rw [leaf_excess_exponent_identity n hn l hl P hP,
+    ← leaf_integral_eq_solution_count n hn l hl P hP]
+  exact leaf_mvt_threshold n hn l hl P hP
 
 /-! ### Assembly -/
 
