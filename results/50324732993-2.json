@@ -294,6 +294,51 @@
    "file": "LeanLab/LeanLab/ChenDoubleSieve/Burst8P2.lean",
    "result": "SKIP imports failed: import build killed, memory 11088 MB",
    "seconds": 2014
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp275b.lean",
+   "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
+   "seconds": 61
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp349aSplitBasic.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp587iSplitR1J10.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 417
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenExplicit/TwinCUpper.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp272c.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 35
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp358bSplitPsiLarge.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 24
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/DecompJ966.lean",
+   "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
+   "seconds": 18
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Decomp1529a.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 633
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Decomp1529aSplitEmpty.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 27
   }
  ],
  "summary": {
@@ -301,7 +346,7 @@
   "declarations_closed": 1,
   "sites": 1,
   "skipped": 3,
-  "seconds": 10643
+  "seconds": 11862
  },
  "selftest": {
   "ok": true,
