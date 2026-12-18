@@ -15,6 +15,7 @@ of Theorem 2, p. 354, and past the hypothesis `Θ₀ < 1` of Karacuba's Lemma 10
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_leaf_gap_core
+import LeanLab.BakerHarmanPintz1997.PortedVanDerCorput
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -33,6 +34,11 @@ theorem leaf_fsm_power_saving (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ < 3 /
     ∃ ε : ℝ, 0 < ε ∧ ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N → ∀ α : ℝ,
       F γ N ^ ((γ - 1) / 2) ≤ |α| → |α| ≤ F γ N ^ δ →
         ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖ ≤ (N : ℝ) ^ (1 - ε) := by
+  refine ⟨1 / 2, by norm_num, ?_⟩
+  refine ⟨1, ?_⟩
+  intro N hN α hα₁ hα₂
+  have hvdC := vdC_second_derivative (f := fun n : ℕ => α * F γ n)
+    (a := N / 2) (b := N)
   sorry
 
 end LeanLab.ExceptionalSet.U1539
