@@ -1,0 +1,165 @@
+{
+ "run_id": "50324732993",
+ "shard": 3,
+ "shards": 8,
+ "mirror_sha": "2cd8f9c025f87bd3e42ba41d6af5753a99d93a90",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_first_constant_relax.lean",
+   "declaration": "LEAF_f8732_principal_upper_window_first_constant_relax_factor_assoc",
+   "tactic": "linarith",
+   "line": 36,
+   "old": "  sorry",
+   "new": "  linarith"
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/Decomp86.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/SPLIT_akeno_thm1_2.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/SPLIT_akeno_thm3_1.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/Decomp616.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/RosserAnalytic.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 82
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/SPLIT_rosser_lower_defect_moment_exp.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 20
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/TogashiUchiyama.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/DudekDunn2026.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/Statements.lean",
+   "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
+   "seconds": 10
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Burst1129BoxReflectSplit.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 2 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 249
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DQLowerExceptional520Split.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 538
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompC165b.lean",
+   "result": "SKIP imports failed: info: LeanLab/BHP1997/FourExponentMesh517.lean:118:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_mesh_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BHP1997/FourExponentCells517.lean:97:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_log_cell_error' depends on ax",
+   "seconds": 83
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF6053.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF9883.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0Count.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 26
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0Cut.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 40
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0CutClosed.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1CutSteps.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 2 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 53
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122KeptBoxes.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 1 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 25
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122UpD52Lemma30Blocks.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 38
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129ConditionIvSpecific.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 68
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129MajorantDensityObstruction.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129MeanSquareModulusOne.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S4Theorem2Coprime.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_Decomp312a_lower_mean_value_supply.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 3 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHea",
+   "seconds": 27
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_first_constant_relax.lean",
+   "result": "1 closed",
+   "seconds": 61
+  }
+ ],
+ "summary": {
+  "files": 245,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 3,
+  "seconds": 1370
+ },
+ "selftest": {
+  "ok": true,
+  "why": "3 closed",
+  "closed": [
+   "sweep_selftest_a by norm_num",
+   "sweep_selftest_b by nlinarith",
+   "sweep_selftest_c by norm_num"
+  ]
+ }
+}
