@@ -47,7 +47,38 @@ theorem leaf_split118_wu_large_low_partition (Q : ℕ) :
           (Icc 1 Q).filter (fun q => 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4)) ∧
       Disjoint ((Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 5 * Q / 8))
         ((Icc 1 Q).filter (fun q => 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4)) := by
-  sorry
+  constructor
+  · -- Set equality by extensionality on the index q : ℕ
+    apply Finset.ext
+    intro q
+    simp only [Finset.mem_filter, Finset.mem_union, Finset.mem_Icc]
+    constructor
+    · -- Forward: Q / 2 < q ∧ q ≤ 3 * Q / 4 splits at 5 * Q / 8
+      intro h
+      rcases h with ⟨h₁, h₂, h₃, h₄⟩
+      by_cases h₅ : q ≤ 5 * Q / 8
+      · -- q ≤ 5 * Q / 8: lies in the left part
+        exact Or.inl (⟨⟨h₁, h₂⟩, ⟨h₃, h₅⟩⟩)
+      · -- q > 5 * Q / 8: lies in the right part
+        have h₅' : 5 * Q / 8 < q := by omega
+        exact Or.inr (⟨⟨h₁, h₂⟩, ⟨h₅', h₄⟩⟩)
+    · -- Backward: each part implies Q / 2 < q ∧ q ≤ 3 * Q / 4
+      intro h
+      rcases h with ⟨⟨h₁, h₂⟩, (Or.inl h | Or.inr h)⟩
+      · -- Left part: Q / 2 < q ∧ q ≤ 5 * Q / 8, so q ≤ 3 * Q / 4
+        rcases h with ⟨h₃, h₄⟩
+        have h₅ : q ≤ 3 * Q / 4 := by omega
+        exact ⟨⟨h₁, h₂⟩, ⟨h₃, h₅⟩⟩
+      · -- Right part: 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4, so Q / 2 < q
+        rcases h with ⟨h₃, h₄⟩
+        have h₅ : Q / 2 < q := by omega
+        exact ⟨⟨h₁, h₂⟩, ⟨h₅, h₄⟩⟩
+  · -- Disjointness: no q satisfies both q ≤ 5 * Q / 8 and 5 * Q / 8 < q
+    rw [Finset.disjoint_left]
+    intro q h₁ h₂
+    rcases Finset.mem_filter.mp h₁ with ⟨_, ⟨h₁₁, h₁₂⟩⟩
+    rcases Finset.mem_filter.mp h₂ with ⟨_, ⟨h₂₁, h₂₂⟩⟩
+    omega
 
 /-- Assembly of the lower-quarter estimate from its two subranges. -/
 theorem leaf_split118_wu_large_low_split (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5 + ε ≤ θ)
