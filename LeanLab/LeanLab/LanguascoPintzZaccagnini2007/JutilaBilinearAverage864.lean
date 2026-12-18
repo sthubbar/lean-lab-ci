@@ -1,5 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.JutilaParameters850
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_wellspaced1129
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaBilinearCore869
 import Mathlib.MeasureTheory.Integral.IntervalAverage
 
 namespace LeanLab.LPZ2007
