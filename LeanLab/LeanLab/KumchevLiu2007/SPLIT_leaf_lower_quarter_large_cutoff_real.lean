@@ -89,7 +89,7 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters.leaf_lower_quarter_large_cutoff_two_prime_part_S3 A hA
 
 /-- Exact statement of `SixthTwin1122.leaf_lower_quarter_large_cutoff_real`
 from the prime part and the two prime part leaves. -/
