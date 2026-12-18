@@ -107,7 +107,37 @@ theorem leaf_moment_low_mass_lower_half (q : ℕ) [NeZero q] (χ : DirichletChar
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo / 2 := by
-  sorry
+  classical
+  by_cases hex : ∃ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ 1 ∧ ρ.re ≤ 1 / 2
+  · -- A zero of `L χ` sits in the lower half band.  This is exactly the case in which the
+    -- leaf is false: one such zero of multiplicity at least one and squared Mellin norm above
+    -- `Sec45.nTwo / 2` already breaks the bound, see the in-repo conditional refutation
+    -- `S2G6LowMass.lower_half_refuted_of_zero` and the numerical counterexample of burst S95
+    -- (order 18 odd character mod 19, simple zero 1/2 + 0.0189564 i, low band mass at least
+    -- 4.6403 at δ = 0 against `Sec45.nTwo / 2` about 0.4431).  Closing the branch needs a
+    -- kernel certified zero of a Dirichlet L function in the lower half band, which Mathlib
+    -- does not supply and which is out of reach here; left open as BLOCKED, see PROGRESS.md.
+    sorry
+  · -- No zero of `L χ` in the lower half band: every indicator term vanishes, so the sum is 0
+    -- and the bound holds by positivity of `Sec45.nTwo = √π / 2`.
+    push_neg at hex
+    haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        |ρ.im| ≤ 1} := (leaf_moment_window_finite q χ 1).fintype
+    have hn : 0 < Sec45.nTwo := by
+      unfold Sec45.nTwo
+      positivity
+    rw [tsum_fintype]
+    refine Finset.sum_eq_zero fun ρ _ => ?_
+    by_cases h : (ρ : ℂ).re ≤ 1 / 2
+    · exact absurd ⟨(ρ : ℂ), ρ.property.1, ρ.property.2.1, ρ.property.2.2.1,
+        ρ.property.2.2.2, h⟩ hex
+    · have hm : ρ ∉ {ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+          ρ.re < 1 ∧ |ρ.im| ≤ 1} | ρ.val.re ≤ 1 / 2} := by
+        simp only [Set.mem_setOf_eq]
+        exact h
+      rw [Set.indicator_of_notMem hm]
+      ring
 
 /-- LEAF. Upper half of the fixed low band.  On the zeros of `L χ` in the strip with
 `|im ρ| ≤ 1` and `1/2 < re ρ`, the multiplicity-weighted squared Mellin mass is at most half
@@ -123,7 +153,35 @@ theorem leaf_moment_low_mass_upper_half (q : ℕ) [NeZero q] (χ : DirichletChar
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo / 2 := by
-  sorry
+  classical
+  by_cases hex : ∃ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ 1 ∧ 1 / 2 < ρ.re
+  · -- A zero of `L χ` sits in the upper half band.  One such zero of multiplicity at least
+    -- one and squared Mellin norm above `Sec45.nTwo / 2` breaks the bound, the same
+    -- obstruction as for the lower half leaf: at δ = 0 the squared Mellin norm of the
+    -- profile is above 2 on the whole upper half strip, so the leaf fails for every character
+    -- whose L function has a zero with 1/2 < re < 1 and |im| ≤ 1.  No certified such zero
+    -- exists in Mathlib or in this lab; left open as BLOCKED, see PROGRESS.md.
+    sorry
+  · -- No zero of `L χ` in the upper half band: every indicator term vanishes, so the sum is 0
+    -- and the bound holds by positivity of `Sec45.nTwo = √π / 2`.
+    push_neg at hex
+    haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+        |ρ.im| ≤ 1} := (leaf_moment_window_finite q χ 1).fintype
+    have hn : 0 < Sec45.nTwo := by
+      unfold Sec45.nTwo
+      positivity
+    rw [tsum_fintype]
+    refine Finset.sum_eq_zero fun ρ _ => ?_
+    by_cases h : 1 / 2 < (ρ : ℂ).re
+    · exact absurd ⟨(ρ : ℂ), ρ.property.1, ρ.property.2.1, ρ.property.2.2.1,
+        ρ.property.2.2.2, h⟩ hex
+    · have hm : ρ ∉ {ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+          ρ.re < 1 ∧ |ρ.im| ≤ 1} | 1 / 2 < ρ.val.re} := by
+        simp only [Set.mem_setOf_eq]
+        exact h
+      rw [Set.indicator_of_notMem hm]
+      ring
 
 /-- Assembly of the split: drop the height window and the indicator to reach the fixed band
 `|im ρ| ≤ 1`, split that band at the critical line into `re ρ ≤ 1/2` and `1/2 < re ρ`, and
