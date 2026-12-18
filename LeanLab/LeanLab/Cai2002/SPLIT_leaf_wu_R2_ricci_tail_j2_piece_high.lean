@@ -78,7 +78,8 @@ theorem leaf_wu_R2_ricci_tail_j2_piece_high_lower :
                           (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθ1 hθ2 hA hlt
+  exact leaf_wu_R2_ricci_tail_j2_bound θ ε A hε hθ1 hθ2 hA hlt
 
 open Classical in
 /-- LEAF: Estimate the upper half of the high restricted n-sum, keeping n strictly
