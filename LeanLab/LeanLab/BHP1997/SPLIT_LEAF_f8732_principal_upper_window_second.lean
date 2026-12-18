@@ -19,7 +19,18 @@ theorem LEAF_f8732_principal_upper_window_second_filter_empty
     (hy : 9 * x ^ (11 / 20 + ε) / 4 ≤ y) :
     (rightInterval ε x).filter
       (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z) = ∅ := by
-  sorry
+  ext m
+  simp only [Finset.mem_filter]
+  constructor
+  · rintro ⟨hmJ, hy_m, -⟩
+    unfold rightInterval at hmJ
+    rw [Finset.mem_Ioc] at hmJ
+    have hm_le : (m : ℝ) ≤ 2 * x ^ (11 / 20 + ε) := by
+      have h1 : (m : ℝ) ≤ (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) := by exact_mod_cast hmJ.2
+      exact h1.trans (Nat.floor_le (by linarith))
+    linarith
+  · intro h
+    exact (Finset.notMem_empty m h).elim
 
 /-- LEAF: Bound the squared reference integral left after the filtered character sum has been
 removed on the second upper window. This is the remaining analytic estimate. -/

@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_positive_mass_window_one_le
+import LeanLab.HelfgottMajor.Task10521MeanWeight
 
 /-!
 Split of `positive_mass_window_one_low_half_le` in
@@ -157,3 +158,24 @@ theorem positive_mass_window_one_low_half_le_split
   ring
 
 end LeanLab.HelfgottMajor.Decomp431a
+
+namespace LeanLab.HelfgottMajor.Task10521
+open Real LeanLab.HelfgottArcs Decomp269a Decomp269b
+
+/-- At modulus one, shift zero and height nine eighths, the upper band is empty but its
+proposed upper bound is strictly negative. This refutes the sealed upper quarter leaf. -/
+theorem upper_quarter_counterexample :
+    ¬ ((∑' ρ : {ρ : ℂ //
+        DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ (9 / 8 : ℝ)},
+        Set.indicator {ρ | 9 / 8 < ρ.val.im ∧ ρ.val.im ≤ 5 / 4}
+          (fun ρ => ‖mellinMassTerm (1 : DirichletCharacter ℂ 1) 0 ρ.val‖) ρ) ≤
+      (1 / 8) * ((1 / (2 * π)) * (∫ t in (1 : ℝ)..(9 / 8 : ℝ),
+        ‖gaussianMellin 0 ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          log (((1 : ℕ) : ℝ) * t / (2 * π))))) := by
+  exact Task10521MeanWeight.nonnegative_sum_not_le _
+    (fun ρ => Set.indicator_nonneg (fun _ _ => norm_nonneg _) ρ)
+
+#print axioms upper_quarter_counterexample
+
+end LeanLab.HelfgottMajor.Task10521

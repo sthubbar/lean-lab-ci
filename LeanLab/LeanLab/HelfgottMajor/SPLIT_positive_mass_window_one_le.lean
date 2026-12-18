@@ -116,6 +116,20 @@ theorem positive_mass_window_one_low_half_le (q : ℕ) [NeZero q]
       ‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ * (0.15 * log (q : ℝ) + 3.389) := by
   sorry
 
+/-- A checked refutation of the upper half leaf.  The existing mean weight audit proves that
+its universal closure fails at modulus one, twist zero, and height two.  The right hand side is
+strictly negative there while the left hand side is a nonnegative sum. -/
+private theorem positive_mass_window_one_high_half_le_refutation :
+    ¬ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ), 1 ≤ T →
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 5 / 4 < ρ.val.im ∧ ρ.val.im ≤ 3 / 2}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) ≤
+      (1 / 4) * ((1 / (2 * π)) * (∫ t in (1 : ℝ)..T,
+        ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
+          log ((q : ℝ) * t / (2 * π)))) := by
+  exact MeanWeightObstructions683.positive_mass_window_one_high_half_le_false
+
 /-- LEAF 4 of 4, the upper half of the band. The multiplicity weighted sum of the Gaussian
 Mellin norms over the zeros whose ordinate lies above five quarters and at most three halves is
 at most one quarter of the mean weight integral over the height interval. This half has the same
