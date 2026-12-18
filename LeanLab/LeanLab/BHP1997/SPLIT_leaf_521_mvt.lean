@@ -14,6 +14,7 @@ proof on `[-T, T]`:
 
 Imports Mathlib only. AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.Task795HilbertMatrix
 import Mathlib
 import LeanLab.BHP1997.Task795HilbertMatrix
 

@@ -29,7 +29,10 @@ is a lab addition. This file derives the prefix form from the full form by the w
 No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
 import LeanLab.BHP1997.Fable1129EM0Count
-import LeanLab.BHP1997.EM0CutProof860
+
+import LeanLab.BHP1997.Fable1129EM0KernelCut
+
+import LeanLab.BHP1997.Fable1129EM0FullTail
 
 namespace LeanLab.BHP1997.Fable1129EM0Cut
 open Classical Complex DecompC165b LowerShortC165
@@ -1282,5 +1285,11 @@ theorem leaf_prefix51_rawLower_of_full (h4 : Thm4.Theorem4Paper) (h9 : MeanValue
 
 example : type_of% @leaf_prefix51_rawLower_of_full =
     type_of% @leaf_prefix51_rawLower := rfl
+
+example : type_of% @Fable1129EM0KernelCut.leaf_kernel_cut_closed =
+    type_of% @Fable1129EM0Cut.leaf_kernel_cut := rfl
+
+example : type_of% @Fable1129EM0FullTail.leaf_full_tail_closed =
+    type_of% @Fable1129EM0Cut.leaf_full_tail := rfl
 
 end LeanLab.BHP1997.Fable1129EM0Cut

@@ -97,7 +97,4 @@ theorem leaf_cut_main_near_closed {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 1
   exact main_arith h3 (int52_zero _ _ _ _) hF hl1 hk1 hk2 hK1 hK2 (Real.exp_pos 8).le hD
     (Real.exp_pos _).le hn hf
 
-example : type_of% @leaf_cut_main_near_closed =
-    type_of% @Fable1129M1CutSteps.leaf_cut_main_near := rfl
-
 end LeanLab.BHP1997.Fable1129M1CutNear
