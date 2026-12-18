@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_low_zero_localized_thirteen_seventeen
 import LeanLab.HelfgottMajor.SPLIT_low_zero_unique_thirteen_seventeen
 import LeanLab.HelfgottMajor.SPLIT_low_zero_simple_thirteen_seventeen
 
@@ -25,6 +26,7 @@ the three leaves, sorry free. AI wrote this Lean code. Binary Goldbach is open.
 namespace LeanLab.HelfgottMajor.SPLIT_veryLow_level_seventeen_sum_le_one
 open Complex
 open LeanLab.HelfgottMajor.ZeroCount1623
+open LeanLab.HelfgottMajor.SPLIT_low_zero_localized_thirteen_seventeen
 
 variable {q : ℕ} [NeZero q]
 
@@ -39,7 +41,7 @@ theorem seventeen_low_zero_localized (χ : DirichletCharacter ℂ q) (hχ : χ.I
     (hq : q = 17) (ρ : ℂ) (hL : DirichletCharacter.LFunction χ ρ = 0) (h0 : 0 < ρ.re)
     (h1 : ρ.re < 1) (hi0 : 0 < ρ.im) (hi1 : ρ.im ≤ 1) :
     ‖ρ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100 := by
-  sorry
+  exact seventeen_low_zero_localized_of_leaves χ hχ hq ρ hL h0 h1 hi0 hi1
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],
 isolation step for conductor `17`: for `χ` primitive modulo `17`, `L(s, χ)` has at most one zero
