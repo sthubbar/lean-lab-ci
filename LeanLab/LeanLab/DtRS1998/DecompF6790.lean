@@ -38,7 +38,8 @@ theorem cray_middle1_blocks_k_5500_6000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact LeanLab.DtRS1998.DecompF6678.cray_middle1_blocks_k_5000_7500 k (by omega) (by omega)
 
 /-- LEAF. Blocks 6000 to 6499 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.

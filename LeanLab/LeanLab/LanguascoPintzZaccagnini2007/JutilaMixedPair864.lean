@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_wellspaced1129
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaBilinearCore869
 
 namespace LeanLab.LPZ2007
 

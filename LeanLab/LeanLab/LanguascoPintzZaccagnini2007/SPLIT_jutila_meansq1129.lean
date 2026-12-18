@@ -263,16 +263,13 @@ theorem jut_meansq_term1129 (ε D α M N : ℝ) (hXpos : 0 < jutX1129 ε D) (hM 
     _ = 10 * (a ^ 2 * (P ^ 2 * (n : ℝ))) * e ^ 2 * B := by ring
     _ ≤ 10 * (a ^ 2 * (P ^ 2 * (n : ℝ))) * B := h4
 
-/-- Jutila 1977 page 52, display 3.6, second step, assembled from the upper bound form of
-Lemma-4, the lower bound for `b_n` and the dyadic sum. Statement byte identical to
-`leaf_jutila_meansq1129`. No open step in this proof. -/
-theorem leaf_jutila_meansq1129_split :
-    ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ C D₀ : ℝ, 0 ≤ C ∧ ∀ D α M N : ℝ, D₀ ≤ D → 1 / 2 ≤ α →
-      α ≤ 1 → 0 < M → M ≤ jutZ1_1129 ε D → jutx1129 ε D ≤ N →
-        ∑ n ∈ jutIdx1129 ε D, jutAco1129 ε D α n ^ 2 / jutB1129 M N n ≤
-          C * jutx1129 ε D ^ (2 - 2 * α) := by
+/-- Jutila page 52, display 3.6, given the upper bound from Lemma 4 on page 49.
+The dyadic argument exposes the Graham input as a premise. -/
+theorem jutila_meansq_of_graham869
+    (hGraham : type_of% leaf_jutila_graham_lemma4_upper1129) :
+    type_of% leaf_jutila_meansq1129 := by
   intro ε hε hε1
-  obtain ⟨C, hC, hgr⟩ := leaf_jutila_graham_lemma4_upper1129
+  obtain ⟨C, hC, hgr⟩ := hGraham
   refine ⟨280 * C / ε, max (Real.exp (1 / ε)) 4, by positivity, ?_⟩
   intro D α M N hD hα hα1 hM hMz hxN
   have hD4 : 4 ≤ D := le_trans (le_max_right _ _) hD
@@ -422,6 +419,16 @@ theorem leaf_jutila_meansq1129_split :
   refine h10.trans (le_of_eq ?_)
   ring
 
+/-- Jutila 1977 page 52, display 3.6, second step, assembled from the upper bound form of
+Lemma-4, the lower bound for `b_n` and the dyadic sum. Statement byte identical to
+`leaf_jutila_meansq1129`. No open step in this proof. -/
+theorem leaf_jutila_meansq1129_split :
+    ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ C D₀ : ℝ, 0 ≤ C ∧ ∀ D α M N : ℝ, D₀ ≤ D → 1 / 2 ≤ α →
+      α ≤ 1 → 0 < M → M ≤ jutZ1_1129 ε D → jutx1129 ε D ≤ N →
+        ∑ n ∈ jutIdx1129 ε D, jutAco1129 ε D α n ^ 2 / jutB1129 M N n ≤
+          C * jutx1129 ε D ^ (2 - 2 * α) :=
+  jutila_meansq_of_graham869 leaf_jutila_graham_lemma4_upper1129
+
 end
 
 end LeanLab.LPZ2007
@@ -431,4 +438,5 @@ end LeanLab.LPZ2007
 #print axioms LeanLab.LPZ2007.jut_block1129
 #print axioms LeanLab.LPZ2007.jut_dyadic1129
 #print axioms LeanLab.LPZ2007.jut_meansq_term1129
+#print axioms LeanLab.LPZ2007.jutila_meansq_of_graham869
 #print axioms LeanLab.LPZ2007.leaf_jutila_meansq1129_split

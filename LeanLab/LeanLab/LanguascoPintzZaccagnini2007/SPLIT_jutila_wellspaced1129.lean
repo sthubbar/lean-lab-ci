@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_jutila_detect1129
+import LeanLab.LanguascoPintzZaccagnini2007.JutilaBilinear869
 
 /-!
 Split of `leaf_jutila_wellspaced_count1129`, the bound for the size `J` of a well spaced system,
@@ -35,16 +36,6 @@ open Finset Real
 
 noncomputable section
 
-/-- Jutila 1977 page 53, display 3.7, the vector `C(n, χ_j) χ_j(n) n^(-s_j)` at the shifted point
-`s_j = ρ_j - α` of page 52. -/
-def jutV1129 (ε D α : ℝ) (z : Σ r : ℕ, DirichletCharacter ℂ r × ℂ) (n : ℕ) : ℂ :=
-  ((jutC1129 (jutR1129 ε D) z.1 n : ℝ) : ℂ) * z.2.1 (n : ZMod z.1) *
-    (n : ℂ) ^ (-(z.2.2 - (α : ℂ)))
-
-/-- Jutila 1977 page 52, display 3.3, without the factor `C(n, χ)²` that display 3.7 of page 53
-moves into the bilinear form: `b_n = n⁻¹ (e^(-n/N) - e^(-n/M))`. -/
-def jutB1129 (M N : ℝ) (n : ℕ) : ℝ := (Real.exp (-(n / N)) - Real.exp (-(n / M))) / n
-
 /-- Jutila 1977 page 53, display 3.7, Huxley's form of the Halasz inequality, PROVED. For a finite
 set `S` of points, a finite range `I`, coefficients `a_n`, positive weights `b_n`, vectors
 `v_j(n)`, which in 3.7 are `C(n, χ_j) χ_j(n) n^(-s_j)`, and arbitrary complex `η_j`,
@@ -76,15 +67,6 @@ theorem jutila_halasz37_1129 {ι : Type*} (S : Finset ι) (I : Finset ℕ) (a : 
     Finset.sum_congr rfl fun n hn => by rw [mul_pow, Real.sq_sqrt (hb n hn).le]
   rw [← h4, ← h5]
   exact (pow_le_pow_left₀ (norm_nonneg _) h2 2).trans h3
-
-/-- Positivity of the weights `b_n` of display 3.3 for `0 < M < N` and `n ≥ 1`. -/
-theorem jutB_pos1129 (M N : ℝ) (hM : 0 < M) (hMN : M < N) (n : ℕ) (hn : 1 ≤ n) :
-    0 < jutB1129 M N n := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  unfold jutB1129
-  apply div_pos _ hn0
-  rw [sub_pos, Real.exp_lt_exp, neg_lt_neg_iff]
-  exact div_lt_div_of_pos_left hn0 hM hMN
 
 /-- Page 52, the line after display 3.2: `g(ρ, χ) = f(ρ - α, χ)`, the polynomial of display 2.9
 written with the coefficients and vectors of display 3.7. -/
@@ -191,31 +173,6 @@ ordinates. The two terms `J log² D` and `J² x^(2α - 2)` are the two terms on 
 last display of page 53 after division by `(log D)⁻² x^(2 - 2α)` and by the area of the `ξ, η`
 rectangle. The sum over `m` is cut to `z₁ < m ≤ x`, which only lowers the form, all terms being
 non negative; a point `(ξ, η)` where a non negative function is at most its average exists. -/
-
-/-- LEAF: Jutila 1977 pages 52 to 54, the upper bound for the bilinear form on the right of
-display 3.7 with the weights `C(m, χ)` and `|η_j| = q_j / φ(q_j)` of page 54. This is the part
-that page 54 does not print: it only says "starting from (3.7) and arguing as before". It adapts
-the printed page 52 and 53 evaluation. Stated after the integration over `ξ, η` of 3.4 and 3.5 as
-a mean value: some `M` and `N` in those ranges make the form `≪ J log² D + J² x^(2α - 2)`.
-See the note above. Class HARD. -/
-theorem leaf_jutila_bilinear_p54_1129 :
-    ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 100 → ∃ C D₀ : ℝ, 0 ≤ C ∧ ∀ α T Q : ℝ, 1 - ε ≤ α → α ≤ 1 → 1 ≤ T →
-      D₀ ≤ Q ^ 2 * T →
-      ∀ S : Finset (Σ r : ℕ, DirichletCharacter ℂ r × ℂ),
-        (∀ z ∈ S, z ∈ jutilaRect481 α T Q ∧ z.1 ≠ 1) →
-        (∀ z ∈ S, ∀ w ∈ S, z ≠ w →
-          (⟨z.1, z.2.1⟩ : Σ r : ℕ, DirichletCharacter ℂ r) = ⟨w.1, w.2.1⟩ →
-          1 / Real.log (Q ^ 2 * T) ≤ |z.2.2.im - w.2.2.im|) →
-        ∀ η : (Σ r : ℕ, DirichletCharacter ℂ r × ℂ) → ℂ,
-          (∀ z ∈ S, ‖η z‖ = (z.1 : ℝ) / Nat.totient z.1) →
-          ∃ M N : ℝ, 0 < M ∧ M < N ∧
-            jutZ1_1129 ε (Q ^ 2 * T) ^ (1 - ε) ≤ M ∧ M ≤ jutZ1_1129 ε (Q ^ 2 * T) ∧
-            jutx1129 ε (Q ^ 2 * T) ≤ N ∧ N ≤ jutx1129 ε (Q ^ 2 * T) ^ (1 + ε) ∧
-            ∑ m ∈ jutIdx1129 ε (Q ^ 2 * T), jutB1129 M N m *
-                ‖∑ z ∈ S, η z * jutV1129 ε (Q ^ 2 * T) α z m‖ ^ 2 ≤
-              C * ((S.card : ℝ) * Real.log (Q ^ 2 * T) ^ 2 +
-                (S.card : ℝ) ^ 2 * jutx1129 ε (Q ^ 2 * T) ^ (2 * α - 2)) := by
-  sorry
 
 /-- Jutila 1977 page 50, Lemma-6, the proviso "provided that qT exceeds a certain bound,
 depending on ε", and page 52, where it is carried silently: for bounded `D = Q^2 T ≤ D₀` a well
