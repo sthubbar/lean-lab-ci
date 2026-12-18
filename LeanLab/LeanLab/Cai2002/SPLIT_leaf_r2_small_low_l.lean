@@ -24,7 +24,12 @@ than one. -/
 theorem leaf_r2_small_low_l_conductor (q : ℕ) (hq : 1 ≤ q)
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
     1 < χ.conductor := by
-  sorry
+  haveI : NeZero q := ⟨by omega⟩
+  have hne : χ.conductor ≠ 1 := by
+    intro h
+    exact hχ ((DirichletCharacter.eq_one_iff_conductor_eq_one (χ := χ)).mpr h)
+  have hpos : 0 < χ.conductor := Nat.pos_of_ne_zero χ.conductor_ne_zero
+  omega
 
 open Classical in
 /-- LEAF: Every character term below the cutoff vanishes: principal characters use the first
@@ -35,14 +40,26 @@ theorem leaf_r2_small_low_l_character_sum
     (hcond : ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → 1 < χ.conductor) :
     (∑ χ : DirichletCharacter ℂ q,
       (if χ = 1 ∨ (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor then 0 else F χ)) = 0 := by
-  sorry
+  refine Finset.sum_eq_zero (fun χ _ => ?_)
+  by_cases hχ : χ = 1
+  · exact if_pos (Or.inl hχ)
+  · have hlt : (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor := by
+      rw [hcut]
+      exact hcond χ hχ
+    exact if_pos (Or.inr hlt)
 
 /-- LEAF: The right-hand side with unit constant is nonnegative once x is at least three and
 q is positive. -/
 theorem leaf_r2_small_low_l_rhs_nonneg (x θ A : ℝ) (q : ℕ)
     (hx : 3 ≤ x) (hq : 1 ≤ q) :
     0 ≤ x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  have hlogpos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hxpow : 0 < x ^ θ := Real.rpow_pos_of_pos hx0 θ
+  have hlogpow : 0 < Real.log x ^ (A + 1) := Real.rpow_pos_of_pos hlogpos (A + 1)
+  have hqpos : 0 < (q : ℝ) := by exact_mod_cast hq
+  have hq2 : 0 < (q : ℝ) ^ 2 := by positivity
+  positivity
 
 open Classical in
 /-- Assembly: the character sum is identically zero, so the weighted norm vanishes and the
