@@ -45,7 +45,7 @@ theorem LEAF_f8732_principal_upper_window_second_reference_diff_factor_reassoc
     (K A ε x : ℝ) (q : ℕ) :
     K * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) =
       K * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  linarith
 
 /-- LEAF: Constant enlargement step: multiplying `C0 ≤ max C0 1` by a nonnegative factor
 `F` preserves the inequality, covering zero, negative and large constants. -/
