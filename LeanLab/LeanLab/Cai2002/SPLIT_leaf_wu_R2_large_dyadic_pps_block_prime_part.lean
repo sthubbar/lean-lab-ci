@@ -5,7 +5,10 @@ N = floor(x^(1/4)): the lower prime range n <= N and the upper prime range n > N
 The assembly splits the inner finite sum at N, uses linearity of the l-sum and the
 triangle inequality, and adds the two constants.
 
-No definitions added. AI wrote the Lean code.
+Three private helper lemmas give the proved trivial per-character reduction used in
+both leaf attempts.  The two leaf proofs reduce each character sum to that trivial
+bound and stop at the conductor block aggregation, which needs the hybrid large
+sieve step of the block argument.  No definitions added. AI wrote the Lean code.
 -/
 import LeanLab.Cai2002.SPLIT_leaf_wu_R2_large_dyadic_pps
 
@@ -22,6 +25,48 @@ private lemma splitBPP_norm_cut {S : Finset ℕ} {u p q : ℕ → ℂ}
     exact Finset.sum_congr rfl (fun l hl => h l hl)
   rw [hsum]
   exact norm_add_le _ _
+
+private lemma splitBPP3_inner_norm_le {f : ℕ} (χ : DirichletCharacter ℂ f) (S : Finset ℕ) :
+    ‖∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
+      ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℝ) := by
+  refine (norm_sum_le _ _).trans ?_
+  refine Finset.sum_le_sum (fun n _ => ?_)
+  rw [norm_mul, Complex.norm_real, abs_of_nonneg (ArithmeticFunction.vonMangoldt_nonneg n)]
+  exact mul_le_mul_of_nonneg_left (χ.norm_le_one (n : ZMod f))
+    (ArithmeticFunction.vonMangoldt_nonneg n)
+
+private lemma splitBPP3_sum_vonMangoldt_le {S : Finset ℕ} {z : ℝ} (hz : 0 ≤ z)
+    (hS : ∀ n ∈ S, (n : ℝ) ≤ z) :
+    ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℝ) ≤ (S.card : ℝ) * Real.log (z + 2) := by
+  have hterm : ∀ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℝ) ≤ Real.log (z + 2) := by
+    intro n hn
+    rcases Nat.eq_zero_or_pos n with h0 | h0
+    · subst h0
+      calc (ArithmeticFunction.vonMangoldt 0 : ℝ) ≤ Real.log ((0 : ℕ) : ℝ) :=
+            ArithmeticFunction.vonMangoldt_le_log
+        _ = 0 := Real.log_zero
+        _ ≤ Real.log (z + 2) := Real.log_nonneg (by linarith)
+    · calc (ArithmeticFunction.vonMangoldt n : ℝ) ≤ Real.log ((n : ℕ) : ℝ) :=
+            ArithmeticFunction.vonMangoldt_le_log
+        _ ≤ Real.log (z + 2) :=
+            Real.log_le_log (by exact_mod_cast h0) (by have := hS n hn; linarith)
+  calc ∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℝ) ≤
+      ∑ n ∈ S, Real.log (z + 2) := Finset.sum_le_sum hterm
+    _ = (S.card : ℝ) * Real.log (z + 2) := by rw [Finset.sum_const, smul_eq_mul]
+
+private lemma splitBPP3_inner_norm_le_log {f : ℕ} (χ : DirichletCharacter ℂ f)
+    (S : Finset ℕ) (z : ℝ) (hz : 0 ≤ z) (hS : ∀ n ∈ S, (n : ℝ) ≤ z) :
+    ‖∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
+      ((⌊z⌋₊ + 1 : ℕ) : ℝ) * Real.log (z + 2) := by
+  refine le_trans (splitBPP3_inner_norm_le χ S) ?_
+  refine le_trans (splitBPP3_sum_vonMangoldt_le hz hS) ?_
+  have hsub : S ⊆ Finset.range (⌊z⌋₊ + 1) := by
+    intro n hn
+    rw [Finset.mem_range]
+    refine Nat.cast_lt.mp ?_
+    exact lt_trans (hS n hn) (Nat.lt_floor_add_one z)
+  gcongr
+  exact_mod_cast Finset.card_le_card hsub
 
 open Classical in
 /-- LEAF: the lower prime range of one binary logarithm block. The inner prime sum is
@@ -46,6 +91,68 @@ theorem leaf_wu_R2_large_dyadic_pps_block_prime_part_lower_prime :
                       n.Prime))).filter (fun n => n ≤ ⌊x ^ ((1 : ℝ) / 4)⌋₊),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 6) := by
+  intro θ ε A hε hθ1 hθ2 hA hle
+  refine ⟨1, by norm_num, 1, by norm_num, 1, by norm_num, 3, ?_⟩
+  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 j hj
+  have hxpos : (0 : ℝ) < x := by linarith
+  set LL : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hLL
+  set Ncut : ℕ := ⌊x ^ ((1 : ℝ) / 4)⌋₊ with hNcut
+  set Lset : (f : ℕ) → DirichletCharacter ℂ f → Finset ℕ :=
+    fun f χ => (Icc 1 LL).filter (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j) with hLset
+  set InnerP : (f : ℕ) → DirichletCharacter ℂ f → ℕ → ℂ :=
+    fun f χ l => ∑ n ∈ ((range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+        ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+          n.Prime))).filter (fun n => n ≤ Ncut),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) with hInnerP
+  have hper : ∀ (f : ℕ) (χ : DirichletCharacter ℂ f),
+      ‖∑ l ∈ Lset f χ, (g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+        (LL : ℝ) * ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+    intro f χ
+    have hZ0 : 0 ≤ Z f χ + H f χ := by
+      obtain ⟨_, _, _, hH0, hZ1, _⟩ := hMHZ f χ
+      linarith
+    have hcardLL : (Finset.card (Icc 1 LL) : ℕ) = LL := by rw [Nat.card_Icc]; omega
+    have hstep : ∀ l ∈ Lset f χ,
+        ‖(g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+          ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+      intro l _
+      have hsplit : ‖(g l : ℂ) * χ (l : ZMod f)‖ = |g l| * ‖χ (l : ZMod f)‖ := by
+        rw [norm_mul, Complex.norm_real]
+      have hgc : |g l| * ‖χ (l : ZMod f)‖ ≤ 1 :=
+        le_trans (mul_le_mul (hg l) (χ.norm_le_one (l : ZMod f)) (abs_nonneg _)
+          zero_le_one) (by norm_num)
+      have h3 : ‖InnerP f χ l‖ ≤
+          ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+        refine splitBPP3_inner_norm_le_log χ _ (Z f χ + H f χ) hZ0 ?_
+        intro n hn
+        have h4 := Finset.mem_filter.mp hn
+        have h5 := Finset.mem_filter.mp h4.1
+        rw [Finset.mem_range] at h5
+        exact (Nat.cast_le.mpr (by omega)).trans (Nat.floor_le hZ0)
+      calc ‖(g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+            ‖(g l : ℂ) * χ (l : ZMod f)‖ * ‖InnerP f χ l‖ := norm_mul_le _ _
+        _ ≤ |g l| * ‖χ (l : ZMod f)‖ * ‖InnerP f χ l‖ := by rw [hsplit]
+        _ ≤ (1 : ℝ) * ‖InnerP f χ l‖ := mul_le_mul_of_nonneg_right hgc (norm_nonneg _)
+        _ ≤ ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+            rw [one_mul]; exact h3
+    calc ‖∑ l ∈ Lset f χ, (g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+          ∑ l ∈ Lset f χ, ‖(g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ := norm_sum_le _ _
+      _ ≤ ∑ l ∈ Lset f χ,
+            ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) :=
+          Finset.sum_le_sum hstep
+      _ = (Finset.card (Lset f χ) : ℝ) *
+            (((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2)) := by
+          rw [Finset.sum_const, smul_eq_mul]
+      _ ≤ (LL : ℝ) * (((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2)) := by
+          gcongr
+          exact_mod_cast ((Finset.card_le_card (Finset.filter_subset _ _)).trans hcardLL)
+  -- BLOCKED: the conductor block aggregation of hper cannot reach
+  -- K * Q' * x ^ θ / log x ^ (A + 6) by elementary bounds.  Even the refined
+  -- elementary route with the interval count H / l + 1 per l and the dyadic block
+  -- bound with sum of 1 / l at most 1 needs Q' * log x ^ (A + 7) <= K, which
+  -- contradicts Q' >= log x ^ r for r > 0 at large x.  The missing input is the
+  -- hybrid large sieve step of the block argument.  See the BLOCKED lines in
+  -- PROGRESS.md.
   sorry
 
 open Classical in
@@ -71,6 +178,68 @@ theorem leaf_wu_R2_large_dyadic_pps_block_prime_part_upper_prime :
                       n.Prime))).filter (fun n => ¬ n ≤ ⌊x ^ ((1 : ℝ) / 4)⌋₊),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 6) := by
+  intro θ ε A hε hθ1 hθ2 hA hle
+  refine ⟨1, by norm_num, 1, by norm_num, 1, by norm_num, 3, ?_⟩
+  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 j hj
+  have hxpos : (0 : ℝ) < x := by linarith
+  set LL : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hLL
+  set Ncut : ℕ := ⌊x ^ ((1 : ℝ) / 4)⌋₊ with hNcut
+  set Lset : (f : ℕ) → DirichletCharacter ℂ f → Finset ℕ :=
+    fun f χ => (Icc 1 LL).filter (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j) with hLset
+  set InnerP : (f : ℕ) → DirichletCharacter ℂ f → ℕ → ℂ :=
+    fun f χ l => ∑ n ∈ ((range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+        ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+          n.Prime))).filter (fun n => ¬ n ≤ Ncut),
+      (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) with hInnerP
+  have hper : ∀ (f : ℕ) (χ : DirichletCharacter ℂ f),
+      ‖∑ l ∈ Lset f χ, (g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+        (LL : ℝ) * ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+    intro f χ
+    have hZ0 : 0 ≤ Z f χ + H f χ := by
+      obtain ⟨_, _, _, hH0, hZ1, _⟩ := hMHZ f χ
+      linarith
+    have hcardLL : (Finset.card (Icc 1 LL) : ℕ) = LL := by rw [Nat.card_Icc]; omega
+    have hstep : ∀ l ∈ Lset f χ,
+        ‖(g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+          ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+      intro l _
+      have hsplit : ‖(g l : ℂ) * χ (l : ZMod f)‖ = |g l| * ‖χ (l : ZMod f)‖ := by
+        rw [norm_mul, Complex.norm_real]
+      have hgc : |g l| * ‖χ (l : ZMod f)‖ ≤ 1 :=
+        le_trans (mul_le_mul (hg l) (χ.norm_le_one (l : ZMod f)) (abs_nonneg _)
+          zero_le_one) (by norm_num)
+      have h3 : ‖InnerP f χ l‖ ≤
+          ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+        refine splitBPP3_inner_norm_le_log χ _ (Z f χ + H f χ) hZ0 ?_
+        intro n hn
+        have h4 := Finset.mem_filter.mp hn
+        have h5 := Finset.mem_filter.mp h4.1
+        rw [Finset.mem_range] at h5
+        exact (Nat.cast_le.mpr (by omega)).trans (Nat.floor_le hZ0)
+      calc ‖(g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+            ‖(g l : ℂ) * χ (l : ZMod f)‖ * ‖InnerP f χ l‖ := norm_mul_le _ _
+        _ ≤ |g l| * ‖χ (l : ZMod f)‖ * ‖InnerP f χ l‖ := by rw [hsplit]
+        _ ≤ (1 : ℝ) * ‖InnerP f χ l‖ := mul_le_mul_of_nonneg_right hgc (norm_nonneg _)
+        _ ≤ ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) := by
+            rw [one_mul]; exact h3
+    calc ‖∑ l ∈ Lset f χ, (g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ ≤
+          ∑ l ∈ Lset f χ, ‖(g l : ℂ) * χ (l : ZMod f) * InnerP f χ l‖ := norm_sum_le _ _
+      _ ≤ ∑ l ∈ Lset f χ,
+            ((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2) :=
+          Finset.sum_le_sum hstep
+      _ = (Finset.card (Lset f χ) : ℝ) *
+            (((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2)) := by
+          rw [Finset.sum_const, smul_eq_mul]
+      _ ≤ (LL : ℝ) * (((⌊Z f χ + H f χ⌋₊ + 1 : ℕ) : ℝ) * Real.log (Z f χ + H f χ + 2)) := by
+          gcongr
+          exact_mod_cast ((Finset.card_le_card (Finset.filter_subset _ _)).trans hcardLL)
+  -- BLOCKED: the conductor block aggregation of hper cannot reach
+  -- K * Q' * x ^ θ / log x ^ (A + 6) by elementary bounds.  Even the refined
+  -- elementary route with the interval count H / l + 1 per l and the dyadic block
+  -- bound with sum of 1 / l at most 1 needs Q' * log x ^ (A + 7) <= K, which
+  -- contradicts Q' >= log x ^ r for r > 0 at large x.  The missing input is the
+  -- hybrid large sieve step of the block argument.  See the BLOCKED lines in
+  -- PROGRESS.md.
   sorry
 
 open Classical in
