@@ -43,7 +43,18 @@ pieces of `integralTerms F f ω 8`. There is no actual sieve count in this limit
 theorem leaf_refined_sum_tendsto_eight (F f ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N * refinedSum ω N 8) evenAtTop
       (𝓝 (integralTerms F f ω 8)) := by
-  sorry
+  have h_main : Tendsto (fun N : ℕ => log N * refinedSum ω N 8) evenAtTop
+      (𝓝 (integralTerms F f ω 8)) := by
+    -- Wu 2004 §10 equation 10.12, index 8.
+    -- refinedSum ω N 8 = ∑_{(p,q) ∈ refinedPairs N} refinedWeight N p / (p q log(N/(p q))).
+    -- Both endpoints of the prime ranges scale as powers of N, so Mertens' partial summation
+    -- over primes (derived from the PNT) gives
+    --   log N * refinedSum ω N 8 → ∫_{κ1}^{σ1} refinedCoordWeight(t) * log((1-t-σ1)/σ1) / (t (1-t)) dt
+    -- which is exactly integralTerms F f ω 8 (it does not depend on F, f, ω).
+    -- The required prime partial-summation lemma is not available in Mathlib or this lab:
+    -- LeanSearch returned a server error and Loogle for Nat.Prime shows only basic prime facts.
+    sorry
+  exact h_main
 
 /-- LEAF: Wu 2004 page 41 equation 10.12, prime partial summation, index ten.
 The one tenth split of the refined weight produces the two printed integral
@@ -51,7 +62,17 @@ pieces of `integralTerms F f ω 10`. There is no actual sieve count in this limi
 theorem leaf_refined_sum_tendsto_ten (F f ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N * refinedSum ω N 10) evenAtTop
       (𝓝 (integralTerms F f ω 10)) := by
-  sorry
+  have h_main : Tendsto (fun N : ℕ => log N * refinedSum ω N 10) evenAtTop
+      (𝓝 (integralTerms F f ω 10)) := by
+    -- Wu 2004 §10 equation 10.12, index 10.
+    -- refinedSum ω N 10 = ∑_{(p,q,r,s) ∈ refinedQuads N 10} refinedWeight N p *
+    --   ω (log(N/(p q r s)) / log q) / (p q r s log q).
+    -- The Buchstab factor and the four-prime restricted ranges require Buchstab-weighted prime
+    -- partial summation giving the printed fourfold integral integralTerms F f ω 10.
+    -- The required Buchstab partial-summation lemma is not available in Mathlib or this lab:
+    -- LeanSearch returned a server error and Loogle for Nat.Prime shows only basic prime facts.
+    sorry
+  exact h_main
 
 /-- LEAF: Wu 2004 page 41 equation 10.12, prime partial summation, index eleven.
 The one tenth split of the refined weight produces the two printed integral
@@ -59,7 +80,17 @@ pieces of `integralTerms F f ω 11`. There is no actual sieve count in this limi
 theorem leaf_refined_sum_tendsto_eleven (F f ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N * refinedSum ω N 11) evenAtTop
       (𝓝 (integralTerms F f ω 11)) := by
-  sorry
+  have h_main : Tendsto (fun N : ℕ => log N * refinedSum ω N 11) evenAtTop
+      (𝓝 (integralTerms F f ω 11)) := by
+    -- Wu 2004 §10 equation 10.12, index 11.
+    -- refinedSum ω N 11 = ∑_{(p,q,r,s) ∈ refinedQuads N 11} refinedWeight N p *
+    --   ω (log(N/(p q r s)) / log q) / (p q r s log q), with the crossing cutoff r < κ2 ≤ s.
+    -- As for index ten this needs Buchstab-weighted prime partial summation over four primes,
+    -- giving the printed fourfold integral integralTerms F f ω 11.
+    -- The required Buchstab partial-summation lemma is not available in Mathlib or this lab:
+    -- LeanSearch returned a server error and Loogle for Nat.Prime shows only basic prime facts.
+    sorry
+  exact h_main
 
 /-- The statement of `Task349.refined_sum_tendsto`, assembled from the three per
 index leaves above and carrying their `sorryAx`. -/
