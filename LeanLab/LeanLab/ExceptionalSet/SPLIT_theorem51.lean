@@ -29,6 +29,7 @@ import LeanLab.ExceptionalSet.MVEstermann
 -- Method, Thm 3.1) in the dft form `VinogradovDFT`, PROVED in the lab as
 -- `vinogradovDFT_proved`, axiom-clean. Needed by LEAF 2 on the minor arcs.
 import LeanLab.ExceptionalSet.MVVinogradovProved
+import LeanLab.ExceptionalSet.MVMajorFinal
 
 namespace LeanLab.ExceptionalSet.BG2026
 open Real Finset ArithmeticFunction
@@ -49,7 +50,15 @@ theorem major_arc_count_power :
               ‖majorPart (logPrimes x) (minorArcs x ((x : ℝ) ^ ((1 : ℝ) / 10)))
                 (n : ZMod (Mx x))‖ ≤ (Mx x : ℝ) * x / 4)).card : ℕ) : ℝ)
           ≤ C * (x : ℝ) ^ θ := by
-  sorry
+  -- First attempt: transfer the proved logarithmic major-arc count.
+  -- `majorArcCount_proved` has the right window and threshold, but its arc level is
+  -- `Real.log x ^ B0`, whereas this leaf asks for `x ^ (1/10)`.
+  obtain ⟨B0, hB0⟩ := majorArcCount_proved 1 (by norm_num)
+  obtain ⟨C, X0, hC, hX0, h⟩ := hB0 B0 le_rfl
+  refine ⟨1 / 2, C, max X0 1, by norm_num, by norm_num, hC,
+    le_trans (by norm_num : (1 : ℕ) ≤ 1) (le_max_left _ _), ?_⟩
+  intro x hx
+  simpa only [minorArcs] using h x (le_trans (le_max_right _ _) hx)
 
 /-- Vaughan's Theorem 3.1 on the minor arcs at `Q = x^(1/10)`: a minor arc point has a rational
 approximation with denominator in `(x^(1/10), M x / x^(1/10)]`, so the exponential sum over the
