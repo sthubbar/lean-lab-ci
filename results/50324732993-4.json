@@ -507,6 +507,11 @@
    "file": "LeanLab/LeanLab/ExceptionalSet/DecompF9091.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 528
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_window_energy_four_not_dvd.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 1480
   }
  ],
  "summary": {
@@ -514,7 +519,7 @@
   "declarations_closed": 3,
   "sites": 3,
   "skipped": 4,
-  "seconds": 9406
+  "seconds": 10889
  },
  "selftest": {
   "ok": true,
