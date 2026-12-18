@@ -1,5 +1,6 @@
 import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_quarters
 import LeanLab.KumchevLiu2007.SPLIT_left_half_quarter_edge_case3
+import LeanLab.KumchevLiu2007.TypeOneEdge870
 /-
 Kumchev and Liu 2007, P0088, page 10 Lemmas 3.1 and 3.2, the two exponential sum lemmas
 that Case 1 and Case 2 of the proof of Lemma 3.4 on page 11 rest on, in the form needed on
@@ -36,7 +37,15 @@ theorem edge_lemma31 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.type_one_edge_subinterval A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε
+  obtain ⟨C, X0, hC, hX0, bound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow _ hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hH : 0 < H := by linarith
+  exact bound X H hX hlow hHlo hHhi α q a hcop hqP hqQ hclose
+    M hM1 hM2 am ham hsupp _ _ le_rfl (by linarith) le_rfl
 
 /-- Formerly a LEAF; PROVED in burst-20261212 S1-p4 from the LEAF edge_lemma32_tau at c = 1.
 P0088 page 10 Lemma 3.2, type II, c = 1, for L^B <= M <= y Y^(-1/2) L^(-B), on the

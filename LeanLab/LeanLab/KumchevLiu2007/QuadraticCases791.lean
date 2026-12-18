@@ -279,27 +279,8 @@ theorem lemma34_case_one_clean : type_of% @Prep1122KLLemma34Cases.case_one := by
 /-- P0088 page 11 display 42, Case 2 of Lemma 3.4.
 Take the first Type II coefficient to be the restricted Möbius
 weight and the second to be one. -/
-theorem lemma34_case_two_clean : type_of% @Prep1122KLLemma34Cases.case_two := by
-  intro A hA
-  obtain ⟨B0, hB0, h⟩ := lower_half_type_two A hA
-  refine ⟨B0, hB0, fun B hB => ?_⟩
-  obtain ⟨C, x0, hC, hx0, h⟩ := h B hB
-  refine ⟨C, x0, hC, by linarith, ?_⟩
-  intro x y hx hyL hyU α q a hcop hqL hqU happ z _hz2 _hz D hDL hDU
-  let μz (m : ℕ) : ℂ := if Squarefree m ∧ ∀ p : ℕ, p.Prime → p ∣ m → (p : ℝ) < z then
-      ((ArithmeticFunction.moebius m : ℤ) : ℂ) else 0
-  have hμz (m : ℕ) : ‖μz m‖ ≤ 1 := Eq33RouteD.LargeRight1122.moebius_coeff_norm_le z m
-  have hone (k : ℕ) (hk : k ≠ 0) : ‖(1 : ℂ)‖ ≤ (k.divisors.card : ℝ) := by
-    rw [norm_one]
-    exact_mod_cast (show 1 ≤ k.divisors.card from
-      Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hk⟩)
-  have hh := h x y hx hyL hyU α q a hcop hqL hqU happ μz (fun _ => 1) hμz hone D hDL hDU
-  refine le_of_eq_of_le ?_ hh
-  refine intervalIntegral.integral_congr fun t _ => ?_
-  refine congrArg (fun f : ℂ => ‖f‖ ^ 2) (Finset.sum_congr rfl fun n _ => ?_)
-  simp only [mul_one]
-  exact congrArg (fun c : ℂ => c * fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)))
-    (Eq33RouteD.LargeRight1122.moebius_block_eq z D n)
+theorem lemma34_case_two_clean : type_of% @Prep1122KLLemma34Cases.case_two :=
+  Prep1122KLLemma34Cases.case_two
 
 /-- P0088 pages 11 and 12 display 42, Case 3 of Lemma 3.4.
 Factor at the first crossing and remove the finite product conditions.

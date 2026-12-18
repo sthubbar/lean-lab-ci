@@ -92,6 +92,32 @@ theorem LEAF_g_piece_Dirichlet_series
     True := by
   norm_num
 
+/-- Helper: each term of the g-piece window sum has norm at most 1, so the sum is
+bounded by the number of integers in the window. -/
+theorem g_piece_window_sum_norm_le_card_F9994 (ε Y : ℝ) {q : ℕ}
+    (χ : DirichletCharacter ℂ q) (s : Finset ℕ) :
+    ‖∑ m ∈ s, ((upperG ε Y m : ℝ) : ℂ) * χ (m : ZMod q)‖ ≤ (s.card : ℝ) := by
+  calc ‖∑ m ∈ s, ((upperG ε Y m : ℝ) : ℂ) * χ (m : ZMod q)‖
+      ≤ ∑ m ∈ s, ‖((upperG ε Y m : ℝ) : ℂ) * χ (m : ZMod q)‖ := norm_sum_le _ _
+    _ ≤ ∑ _m ∈ s, (1 : ℝ) := by
+        refine Finset.sum_le_sum fun m _ => ?_
+        rw [norm_mul]
+        have h1 : ‖((upperG ε Y m : ℝ) : ℂ)‖ ≤ 1 := by
+          rw [Complex.norm_real, Real.norm_eq_abs]
+          unfold upperG upperRough
+          split_ifs <;> norm_num
+        have h2 : ‖χ (m : ZMod q)‖ ≤ 1 := DirichletCharacter.norm_le_one χ _
+        calc ‖((upperG ε Y m : ℝ) : ℂ)‖ * ‖χ (m : ZMod q)‖ ≤ 1 * 1 :=
+              mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
+          _ = 1 := by norm_num
+    _ = (s.card : ℝ) := by simp
+
+/-- Helper: the squared norm of the g-piece window sum is at most the squared count. -/
+theorem g_piece_window_sum_sq_le_card_sq_F9994 (ε Y : ℝ) {q : ℕ}
+    (χ : DirichletCharacter ℂ q) (s : Finset ℕ) :
+    ‖∑ m ∈ s, ((upperG ε Y m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤ (s.card : ℝ) ^ 2 :=
+  pow_le_pow_left₀ (norm_nonneg _) (g_piece_window_sum_norm_le_card_F9994 ε Y χ s) 2
+
 /-- LEAF: The integral over the window [y, y+yz] of the g-piece is controlled by the
 length of the window times the maximum value, which is bounded by the number of
 integers in the window. -/

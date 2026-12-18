@@ -25,7 +25,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Split1122A12Corr
 import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
-import LeanLab.task5823.PrimitivePsiShortLeaf
+import LeanLab.KumchevLiu2007.PrimitivePsiShortLeaf870
 
 namespace LeanLab.KumchevLiu2007.Split1122A12Corr
 

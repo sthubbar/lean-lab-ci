@@ -22,7 +22,9 @@ and a the coefficient of W2 at n = m^2, the argument is:
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Prep1122KLGallagherCut
+import LeanLab.KumchevLiu2007.GallagherWindowCore870
+import LeanLab.KumchevLiu2007.SPLIT_edge_window_bound
+import LeanLab.KumchevLiu2007.SPLIT_saffari_vaughan_average
 
 namespace LeanLab.KumchevLiu2007.Split1122KLSaffariVaughan
 
@@ -54,7 +56,7 @@ theorem edge_window_bound :
             (∫ x in (-(L : ℝ))..(Y / 4),
               ‖∑ n ∈ (Finset.range (⌊Y⌋₊ + 1)).filter
                   (fun n : ℕ => x < n ∧ (n : ℝ) ≤ x + L), a n‖ ^ 2) ≤ C * (R / Y) := by
-  sorry
+  exact edge_window_bound_split
 
 /-- LEAF: P0088 page 6, the display before display 20, the device of Saffari and
 Vaughan, reference 21 page 25, proper: for Y/4 < x < N the fixed window x < n <= x + L
@@ -83,7 +85,7 @@ theorem saffari_vaughan_average :
                   (fun n : ℕ => x < n ∧ (n : ℝ) ≤ x + L), a n‖ ^ 2) ≤
               C * ((∫ t in Y / 4..Y, ‖roughDefect χ Y (Real.log X ^ B) δ t‖ ^ 2) +
                 R ^ 2 * δ) := by
-  sorry
+  exact saffari_vaughan_average_split
 
 /-- PROVED. The squared fixed window sum is interval integrable on -L to N, by the
 Gallagher pieces of Prep1122KLGallagherCut.window_eq_win. -/
@@ -236,9 +238,6 @@ theorem saffari_vaughan_device_of_pieces :
   calc _ ≤ C1 / c * δ + 4 * π ^ 2 * C2 * ((R ^ (-2 : ℤ)) *
         (∫ t in Y / 4..Y, ‖roughDefect χ Y P δ t‖ ^ 2) + δ) := add_le_add hedge hmain
     _ ≤ _ := by rw [add_mul]; linarith
-
-example : type_of% @Prep1122KLGallagherCut.saffari_vaughan_device :=
-  saffari_vaughan_device_of_pieces
 
 end LeanLab.KumchevLiu2007.Split1122KLSaffariVaughan
 

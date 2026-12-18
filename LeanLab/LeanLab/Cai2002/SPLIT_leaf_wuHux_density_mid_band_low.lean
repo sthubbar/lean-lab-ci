@@ -84,7 +84,20 @@ private theorem splitWHDML_absorb (K K' X L a b : ℝ) (hK : 0 ≤ K) (hKK' : K 
 
 /-- LEAF: lower third of the lower middle threshold band. Restricting the target
 band to `7 / 12 ≤ σ ≤ 11 / 18` gives the zero density estimate with the target
-exponent on this closed subinterval. -/
+exponent on this closed subinterval.
+
+BLOCKED: this leaf requires a genuine zero density estimate
+N(σ, T) ≤ K * T ^ (12 / 5 * (1 - σ)) * log T ^ B for σ ∈ [7 / 12, 11 / 18].
+The only available density estimate is `leaf_wuHux_density_low_band` from
+`SPLIT_leaf_wuHux_density`, which covers `1 / 2 ≤ σ ≤ 7 / 12` with exponent ≥ 1.
+For σ > 7 / 12, the exponent 12 / 5 * (1 - σ) < 1, and the zero count
+`leaf_wuHux_zero_count` (N(T) ≤ K * T * log T) is insufficient:
+T * log T is not bounded by T ^ (12 / 5 * (1 - σ)) * log T ^ B for any fixed B.
+The cited density estimate `leaf_wuHux_density_mid_band_low` in the parent file
+`SPLIT_leaf_wuHux_density_mid_band` (and ultimately `leaf_wuHux_density` in
+`Split118WuHuxleyZeros`) is a sorry / CITED leaf. Mathlib has no zero density
+estimate. Searched: source tree, Mathlib declarations, `exact?`/`apply?`/`#find`.
+-/
 theorem leaf_wuHux_density_mid_band_low_lower :
     ∃ K B : ℝ, 0 < K ∧ 0 ≤ B ∧ ∀ T σ : ℝ, 2 ≤ T → 7 / 12 ≤ σ → σ ≤ 11 / 18 →
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
@@ -94,7 +107,11 @@ theorem leaf_wuHux_density_mid_band_low_lower :
 
 /-- LEAF: middle third of the lower middle threshold band. Restricting the target
 band to `11 / 18 ≤ σ ≤ 23 / 36` gives the zero density estimate with the target
-exponent on this closed subinterval. -/
+exponent on this closed subinterval.
+
+BLOCKED: same missing zero density estimate as `leaf_wuHux_density_mid_band_low_lower`
+for σ ∈ [11 / 18, 23 / 36].
+-/
 theorem leaf_wuHux_density_mid_band_low_middle :
     ∃ K B : ℝ, 0 < K ∧ 0 ≤ B ∧ ∀ T σ : ℝ, 2 ≤ T → 11 / 18 ≤ σ → σ ≤ 23 / 36 →
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
@@ -104,7 +121,11 @@ theorem leaf_wuHux_density_mid_band_low_middle :
 
 /-- LEAF: upper third of the lower middle threshold band. Restricting the target
 band to `23 / 36 ≤ σ ≤ 2 / 3` gives the zero density estimate with the target
-exponent on this closed subinterval. -/
+exponent on this closed subinterval.
+
+BLOCKED: same missing zero density estimate as `leaf_wuHux_density_mid_band_low_lower`
+for σ ∈ [23 / 36, 2 / 3].
+-/
 theorem leaf_wuHux_density_mid_band_low_upper :
     ∃ K B : ℝ, 0 < K ∧ 0 ≤ B ∧ ∀ T σ : ℝ, 2 ≤ T → 23 / 36 ≤ σ → σ ≤ 2 / 3 →
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),

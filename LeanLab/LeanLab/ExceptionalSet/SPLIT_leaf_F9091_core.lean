@@ -39,7 +39,23 @@ theorem leaf_F9091_core_re_le_one :
       ∀ ρ' : ℂ,
         χ.LFunction ρ' * (χ * χ₁).LFunction (ρ' + ((1 - β₁ : ℝ) : ℂ)) = 0 →
         ρ'.re ≤ 1 := by
-  sorry
+  intro m hm χ₁ χ β₁ hβ₁ hχ ρ' hf'
+  by_contra h
+  push_neg at h
+  letI : NeZero m := hm
+  have h1 : χ.LFunction ρ' ≠ 0 :=
+    LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) (le_of_lt h)
+  have hre : 1 ≤ (ρ' + ((1 - β₁ : ℝ) : ℂ)).re := by
+    simp only [Complex.add_re, Complex.ofReal_re]
+    linarith
+  have hne : ρ' + ((1 - β₁ : ℝ) : ℂ) ≠ 1 := by
+    intro he
+    have hr := congrArg Complex.re he
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.one_re] at hr
+    linarith
+  have h2 : (χ * χ₁).LFunction (ρ' + ((1 - β₁ : ℝ) : ℂ)) ≠ 0 :=
+    LFunction_ne_zero_of_one_le_re (χ * χ₁) (Or.inr hne) hre
+  exact mul_ne_zero h1 h2 hf'
 
 /-- LEAF. Step two: sections 3 to 6 ending in display (6.4). There are
 constants `c` in `(0, 1]` and a modulus threshold `K` such that, for every

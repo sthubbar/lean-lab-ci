@@ -28,7 +28,7 @@ example : type_of% @bound27 := bound27_of_leaves
 Saffari Vaughan device and hypothesis (A2.2), here A22Corr; H at most Y P^(-4)
 keeps the delta edge term at most P^(-4). -/
 theorem bound20 (h : A22Corr) : BlockErrorBound termB := by
-  sorry
+  exact Prep1121DKLMajorCut.bound20_of_pieces h
 
 /-! ## bound24: auxiliary material
 

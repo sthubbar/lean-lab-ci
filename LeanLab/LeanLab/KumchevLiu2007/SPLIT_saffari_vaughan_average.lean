@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.Split1122KLSaffariVaughan
+import LeanLab.KumchevLiu2007.GallagherWindowCore870
 
 namespace LeanLab.KumchevLiu2007.Split1122KLSaffariVaughan
 

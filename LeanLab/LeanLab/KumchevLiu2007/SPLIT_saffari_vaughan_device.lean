@@ -62,7 +62,60 @@ theorem sv_device_integral_form :
               C * ((∫ t in windowY X ε / 4..windowY X ε,
                   ‖roughDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) +
                 δ * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2) := by
-  sorry
+  intro B hB ε hε hε'
+  obtain ⟨C, c, X0, hC, hc, hMean⟩ :=
+    saffari_vaughan_device B hB ε hε hε'
+  obtain ⟨X1, hGeom⟩ := Split1122KLSaffariVaughan.edge_square_block_ranges B ε hB hε
+  refine ⟨C, c, max X0 X1, hC, hc, ?_⟩
+  intro X H hX hlo hhi q hq hqP χ
+  obtain ⟨δ, hδ1, hδ2, hMean⟩ :=
+    hMean X H ((le_max_left _ _).trans hX) hlo hhi q hq hqP χ
+  refine ⟨δ, hδ1, hδ2, ?_⟩
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  let R := (q : ℝ) * (H / P)
+  let L := ⌊R / 2⌋₊
+  let N := ⌊Y⌋₊ + 1
+  let a : ℕ → ℂ := fun n => ∑ m ∈ squareWindow Y, if m ^ 2 = n then
+    roughWeight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m * χ m -
+      (if χ = 1 then (Task556a.f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m : ℂ)
+       else 0)
+    else 0
+  let E := ∫ x in (-(L : ℝ))..(N : ℝ),
+    ‖∑ n ∈ (Finset.range N).filter (fun n : ℕ => x < n ∧ (n : ℝ) ≤ x + L), a n‖ ^ 2
+  let I := ∫ t in Y / 4..Y, ‖roughDefect χ Y P δ t‖ ^ 2
+  obtain ⟨hY, hroot, hL, _, hLR, _⟩ :=
+    hGeom X H ((le_max_right _ _).trans hX) hlo hhi q hq hqP
+  change 0 < Y at hY
+  change Real.sqrt Y ≤ R at hroot
+  change 0 < (L : ℝ) at hL
+  change (L : ℝ) ≤ R / 2 at hLR
+  have hR : 0 < R := (Real.sqrt_pos.mpr hY).trans_le hroot
+  have hE0 : 0 ≤ E :=
+    intervalIntegral.integral_nonneg
+      ((neg_nonpos.mpr (Nat.cast_nonneg L)).trans (Nat.cast_nonneg N))
+      (fun _ _ => sq_nonneg _)
+  have hFactor : 1 / R ^ 2 ≤ (π / (2 * (L : ℝ))) ^ 2 := by
+    have hbase : 1 / R ≤ π / (2 * (L : ℝ)) := by
+      rw [div_le_div_iff₀ hR (by positivity)]
+      have hπ : (1 : ℝ) ≤ π := by linarith [Real.pi_gt_three]
+      nlinarith only [hLR, mul_nonneg (sub_nonneg.mpr hπ) hR.le]
+    simpa only [div_pow, one_pow] using pow_le_pow_left₀ (by positivity) hbase 2
+  have hbound : (π / (2 * (L : ℝ))) ^ 2 * E ≤ C * (R ^ (-2 : ℤ) * I + δ) := by
+    dsimp only [E]
+    rw [← win_sum_eq_integral a N L]
+    exact hMean
+  have hdiv : E / R ^ 2 ≤ C * (R ^ (-2 : ℤ) * I + δ) := calc
+    _ = (1 / R ^ 2) * E := by ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_right hFactor hE0).trans hbound
+  change E ≤ C * (I + δ * R ^ 2)
+  calc
+    E = (E / R ^ 2) * R ^ 2 := by field_simp [hR.ne']
+    _ ≤ (C * (R ^ (-2 : ℤ) * I + δ)) * R ^ 2 :=
+      mul_le_mul_of_nonneg_right hdiv (sq_nonneg R)
+    _ = _ := by
+      rw [zpow_neg, zpow_ofNat]
+      field_simp [hR.ne']
 
 /-- PROVED. A natural floor of a real y at least one is at least y/2. -/
 theorem half_le_floor_of_one_le {y : ℝ} (hy : 1 ≤ y) : y / 2 ≤ (⌊y⌋₊ : ℝ) := by

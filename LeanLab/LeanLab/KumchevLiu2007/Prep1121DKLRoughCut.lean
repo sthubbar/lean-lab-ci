@@ -252,7 +252,7 @@ theorem second_dyadic_block (A : ℝ) (hA : 0 < A) :
               roughWeight (windowY X ε ^ (1 / 6 + ε / 2)) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact BlockSplit628.block_prime_cofactor_dyadic_with_edge A hA
 
 /-- The exact statement of Prep1121KLRough.second_sum_block, from second_dyadic_block
 by the dyadic reduction of Eq33RouteD.lemma34_second_sum. No sorry of its own. -/
