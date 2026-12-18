@@ -33,7 +33,14 @@ theorem LEAF_major84_d4_case2_modulus_split (N k : ℕ) :
                 majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
     majorD4 N k = D4part (fun q => q = 1) + D4part (fun q => q ≠ 1) := by
-  sorry
+  unfold majorD4
+  dsimp only
+  rw [← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 ⌊PP N⌋₊) (fun q => q = 1)]
+  congr 1
+  · refine Finset.sum_congr ?_ (fun x _ => rfl)
+    congr 1
+  · refine Finset.sum_congr ?_ (fun x _ => rfl)
+    congr 1
 
 /-- LEAF: bound for the principal modulus q = 1. For large N, under ¬ SmallExc N and
 even k in Win N, the q = 1 piece of the double zero term is strictly below majorScale
