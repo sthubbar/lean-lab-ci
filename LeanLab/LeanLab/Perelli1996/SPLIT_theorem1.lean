@@ -5,8 +5,10 @@ identity, the major-minor arc splitting inequality, the major arc bound, the
 Weyl exponential sum estimate, and the minor arc bound.
 `theorem1_split` is assembled from these leaves with no `sorry`.
 -/
-import LeanLab.Perelli1996.StatementsA
+import LeanLab.Perelli1996.StatementsACore
 import LeanLab.Perelli1996.Decomp103
+import LeanLab.Perelli1996.Decomp400d
+import LeanLab.Perelli1996.Good1122
 
 namespace LeanLab.Perelli1996.EncA
 open Real Filter Topology ArithmeticFunction Polynomial
@@ -434,7 +436,7 @@ admissible polynomial and any positive `D`, the exponential sum is bounded
 by the reduced rational approximation and the log power, with the standard
 root exponent. This is the differencing estimate on the minor arcs. -/
 theorem leaf_weyl (F : ℤ[X]) : WeylLemma F := by
-  sorry
+  exact LeanLab.Perelli1996.Decomp400d.weylLemma F
 
 private theorem encA_minor_pointwise_le (F : ℤ[X]) (M : ℕ) (N B : ℝ) (n : ℕ)
     (hcut : Fn F n ≤ M) :
@@ -499,7 +501,8 @@ private theorem encA_minor_pointwise_le (F : ℤ[X]) (M : ℕ) (N B : ℝ) (n : 
 nonnegative exponent `d`, for all positive `A` and `varepsilon` there are
 positive `B`, `C` and `N0` with `B >= (d + A)/2` such that the squared minor
 arc integral summed over the window is at most `C H N^2 (log N)^(-A)`.
-This is the Weyl/differencing bound on the complementary arcs. -/
+This is the Weyl differencing bound on the complementary arcs.
+CONDITIONAL ON equations 19 and 21 and the good character variance. -/
 theorem leaf_minor_bound (F : ℤ[X]) (hF : Admissible F) (c : ℝ) (hc : 0 < c)
     (hW : WeylLemma F) (d : ℝ) (hd : 0 ≤ d) :
     ∀ A ε : ℝ, 0 < A → 0 < ε →
@@ -517,7 +520,72 @@ theorem leaf_minor_bound (F : ℤ[X]) (hF : Admissible F) (c : ℝ) (hc : 0 < c)
                 LeanLab.PerelliPintz1992.e ((r : ℝ) * α))) ^ 2 *
               LeanLab.PerelliPintz1992.e (-((Fn F n) : ℝ) * α)‖ ^ 2) ≤
           C * H * N ^ 2 / Real.log N ^ A := by
-  sorry
+  intro A₀ ε hA₀ hε
+  obtain ⟨B₀, hB₀, hchar⟩ := LeanLab.Perelli1996.Good1122.leaf_character_of_split3 F hF c hc
+  let A := max A₀ B₀
+  have hA₀A : A₀ ≤ A := le_max_left _ _
+  have hB₀A : B₀ ≤ A := le_max_right _ _
+  have hA : 0 < A := hA₀.trans_le hA₀A
+  let k : ℝ := F.natDegree
+  let K := LeanLab.Perelli1996.Section2.weylExponent F
+  have hk : 1 ≤ k := by change (1 : ℝ) ≤ F.natDegree; exact_mod_cast hF.1
+  have hK : 1 ≤ K := by
+    dsimp [K, LeanLab.Perelli1996.Section2.weylExponent]
+    exact one_le_pow₀ (by norm_num)
+  let B := 8 * K * (A + 2) + 4 * k ^ 2 + d + A + 1
+  obtain ⟨hB, heM, heR, _, _, _⟩ :=
+    LeanLab.Perelli1996.Section2.parameter_choice hA.le hd hk hK
+  change 0 < B at hB
+  change -2 * B + d ≤ -A at heM
+  change -(B - 4 * k ^ 2 - 16 * K) / (8 * K) ≤ -A at heR
+  have heL : -B / 2 + 1 ≤ -A := by
+    dsimp [B]
+    nlinarith [mul_nonneg (show 0 ≤ K by linarith) hA.le, sq_nonneg k]
+  have hB₀B : B₀ ≤ B := by
+    dsimp [B]
+    nlinarith [mul_nonneg (show 0 ≤ K by linarith) (show 0 ≤ A + 2 by linarith), sq_nonneg k]
+  obtain ⟨NR, hNR, hpos⟩ := encA_window_pos F hF
+  obtain ⟨C₁, N₁, hC₁, _, hminor⟩ := LeanLab.Perelli1996.Decomp88.leaf_minor_reduction
+    F hF (LeanLab.Perelli1996.Decomp88.leaf_weyl F) c hc ε B hε hB
+  obtain ⟨C₂, N₂, hC₂, _, hmass⟩ := LeanLab.Perelli1996.Decomp88.leaf_local_mass
+    F hF c hc ε B hε hB (hchar ε B hε hB₀B)
+  refine ⟨B, C₁ * (C₂ + 1), max NR (max N₁ N₂), hB, by linarith, by positivity,
+    hNR.trans (le_max_left _ _), ?_⟩
+  intro N H hN hHlo hHhi hcut
+  have hN3 := hNR.trans ((le_max_left _ _).trans hN)
+  have hN0 : 0 < N := by linarith
+  have hH0 : 0 < H := (Real.rpow_pos_of_pos hN0 _).trans_le hHlo
+  have hlog : 1 ≤ Real.log N := (Real.le_log_iff_exp_le hN0).2 (by linarith [Real.exp_one_lt_three])
+  have hlog0 : 0 < Real.log N := by linarith
+  have hposN := hpos N H ((le_max_left _ _).trans hN)
+  have hcut' : ∀ n ∈ LeanLab.Perelli1996.win F N H,
+      0 ≤ LeanLab.Perelli1996.Fv F n ∧ (LeanLab.Perelli1996.Fv F n).toNat ≤ ⌊c * N⌋₊ :=
+    fun n hn => ⟨hposN n hn, hcut n hn⟩
+  have hN₁ := (le_max_left N₁ N₂).trans ((le_max_right NR _).trans hN)
+  have hN₂ := (le_max_right N₁ N₂).trans ((le_max_right NR _).trans hN)
+  have hminorN := hminor N H hN₁ hHlo hHhi hcut'
+  have hmassN := hmass N H hN₂ hHlo hHhi
+  rw [encA_minorError_eq F ⌊c * N⌋₊ N H B]
+  calc
+    _ ≤ C₁ * H * N * Real.log N ^ (B / 2 + 1) *
+        LeanLab.Perelli1996.Decomp88.localMass ⌊c * N⌋₊ N B
+          (LeanLab.Perelli1996.Decomp88.fareyOrder F N H B) +
+        C₁ * H * N ^ 2 * Real.log N ^ (-(B - 4 * k ^ 2 - 16 * K) / (8 * K)) := hminorN
+    _ ≤ C₁ * H * N * Real.log N ^ (B / 2 + 1) * (C₂ * N * Real.log N ^ (-B)) +
+        C₁ * H * N ^ 2 * Real.log N ^ (-(B - 4 * k ^ 2 - 16 * K) / (8 * K)) := by gcongr
+    _ = C₁ * C₂ * H * N ^ 2 * Real.log N ^ (-B / 2 + 1) +
+        C₁ * H * N ^ 2 * Real.log N ^ (-(B - 4 * k ^ 2 - 16 * K) / (8 * K)) := by
+      rw [show C₁ * H * N * Real.log N ^ (B / 2 + 1) * (C₂ * N * Real.log N ^ (-B)) =
+        C₁ * C₂ * H * N ^ 2 * (Real.log N ^ (B / 2 + 1) * Real.log N ^ (-B)) by ring,
+        ← Real.rpow_add hlog0, show B / 2 + 1 + -B = -B / 2 + 1 by ring]
+    _ ≤ C₁ * C₂ * H * N ^ 2 * Real.log N ^ (-A) + C₁ * H * N ^ 2 * Real.log N ^ (-A) := by
+      gcongr
+    _ = C₁ * (C₂ + 1) * H * N ^ 2 * Real.log N ^ (-A) := by ring
+    _ ≤ C₁ * (C₂ + 1) * H * N ^ 2 * Real.log N ^ (-A₀) := by
+      apply mul_le_mul_of_nonneg_left
+      · exact Real.rpow_le_rpow_of_exponent_le hlog (neg_le_neg hA₀A)
+      · positivity
+    _ = _ := by rw [Real.rpow_neg hlog0.le]; ring
 
 /-- Assembly of the main mean square estimate from the six leaves. -/
 theorem theorem1_split (F : ℤ[X]) : Theorem1 F := by

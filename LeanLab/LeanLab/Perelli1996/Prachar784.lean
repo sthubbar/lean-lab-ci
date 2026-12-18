@@ -1,4 +1,6 @@
 import LeanLab.Perelli1996.Character632
+import LeanLab.Perelli1996.Decomp582a
+import LeanLab.Linnik.ExplicitFormula.Page
 import LeanLab.PNTPort.DirichletZF.ZeroFreeSiegel
 
 /-!
@@ -207,5 +209,109 @@ theorem prachar_611_positive (C δ : ℝ) (hC : 0 ≤ C) (hδ : 0 < δ) :
   linarith
 
 example := prachar_611_positive 1 (1 / 4) (by norm_num) (by norm_num)
+
+
+/-- Page 484 equation 19 for characters at heights bounded
+by a fixed power of the modulus. The classical region and Siegel's bound
+suffice on this restricted range. -/
+theorem zero_free_19_at_polynomial_height (a ε : ℝ)
+    (ha : 0 ≤ a) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),
+      s ≠ 1 → |s.im| ≤ (q : ℝ) ^ a →
+      1 - c / max ((q : ℝ) ^ ε) (Real.log (|s.im| + 1) ^ (4 / 5 : ℝ)) < s.re →
+      χ.LFunction s ≠ 0 := by
+  obtain ⟨d, hd, hfree⟩ := zero_free_siegel ε hε
+  obtain ⟨b, hb, hζ⟩ := LeanLab.Linnik.ExplicitFormula.page_zeta_box
+  let D := min d b
+  have hD : 0 < D := lt_min hd hb
+  let K := max 1 (Real.log (8 * Z) + (1 + a) / ε)
+  let c := min (D / K) (1 / 2)
+  have hK1 : 1 ≤ K := le_max_left _ _
+  have hK : 0 < K := zero_lt_one.trans_le hK1
+  have hc : 0 < c := lt_min (div_pos hD hK) (by norm_num)
+  have hcK : c * K ≤ D := (le_div_iff₀ hK).1 (min_le_left _ _)
+  refine ⟨c, hc, ?_⟩
+  intro q _ χ s hs ht hright hz
+  let Q := (q : ℝ) ^ ε
+  let T := Real.log (Bt q s.im)
+  let W := max Q (Real.log (|s.im| + 1) ^ (4 / 5 : ℝ))
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+  have hq : (0 : ℝ) < q := by linarith
+  have hQ : 0 < Q := Real.rpow_pos_of_pos hq _
+  have hQ1 : 1 ≤ Q := Real.one_le_rpow hq1 hε.le
+  have hW : 0 < W := hQ.trans_le (le_max_left _ _)
+  have hT : 0 < T := by dsimp [T]; linarith [one_le_log_Bt (N := q) s.im]
+  have hZ : 0 < Z := zero_lt_one.trans_le one_le_Z
+  have hqa := Real.one_le_rpow hq1 ha
+  have hBt : Bt q s.im ≤ (8 * Z) * (q : ℝ) ^ (1 + a) := by
+    calc
+      _ ≤ 2 * (q : ℝ) * (4 * (q : ℝ) ^ a) * Z := by
+        unfold Bt
+        gcongr
+        linarith only [ht, hqa]
+      _ = _ := by rw [Real.rpow_add hq, Real.rpow_one]; ring
+  have hTQ : T ≤ K * Q := by
+    have hlog := Real.log_le_log (zero_lt_one.trans (one_lt_Bt (N := q) s.im)) hBt
+    rw [Real.log_mul (by positivity : (8 * Z) ≠ 0) (Real.rpow_pos_of_pos hq _).ne',
+      Real.log_rpow hq] at hlog
+    have hlogZ : 0 ≤ Real.log (8 * Z) :=
+      Real.log_nonneg (by linarith [one_le_Z])
+    have hlogq : Real.log (q : ℝ) ≤ Q / ε := Real.log_le_rpow_div hq.le hε
+    calc
+      _ ≤ Real.log (8 * Z) + (1 + a) * Real.log q := hlog
+      _ ≤ Real.log (8 * Z) * Q + (1 + a) * (Q / ε) :=
+        add_le_add (le_mul_of_one_le_right hlogZ hQ1)
+          (mul_le_mul_of_nonneg_left hlogq (by positivity))
+      _ = (Real.log (8 * Z) + (1 + a) / ε) * Q := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hQ.le
+  have hWQ : c / W ≤ c / Q := div_le_div_of_nonneg_left hc.le hQ (le_max_left _ _)
+  have h₁ : c / Q ≤ D / T := by
+    apply (div_le_div_iff₀ hQ hT).2
+    calc
+      _ ≤ c * (K * Q) := mul_le_mul_of_nonneg_left hTQ hc.le
+      _ = (c * K) * Q := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hcK hQ.le
+  by_cases hχ : χ = 1
+  · have hW1 : 1 ≤ W := hQ1.trans (le_max_left _ _)
+    have hcW : c / W ≤ 1 / 2 := (div_le_self hc.le hW1).trans (min_le_right _ _)
+    change 1 - c / W < s.re at hright
+    have hspos : 0 < s.re := by linarith
+    have hBtLower : 2 * (|s.im| + 3) ≤ Bt q s.im := by
+      unfold Bt
+      calc
+        _ ≤ 2 * (q : ℝ) * (|s.im| + 3) :=
+          mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+        _ ≤ _ := le_mul_of_one_le_right (by positivity) one_le_Z
+    have hheight : |s.im| ≤ Bt q s.im := by linarith [abs_nonneg s.im]
+    have hTtwo : 2 ≤ Bt q s.im := by linarith [abs_nonneg s.im]
+    have hwidth := hWQ.trans (h₁.trans (div_le_div_of_nonneg_right (min_le_right d b) hT.le))
+    have hbet : 1 - b / Real.log (Bt q s.im) ≤ s.re := by
+      change 1 - b / T ≤ s.re
+      linarith
+    have hzeta := hζ hTtwo s hbet hheight
+    rw [hχ] at hz
+    exact hzeta ((Decomp582a.principal_zero_transfer q s hspos hs).1.mp hz)
+  · have h₁' := h₁.trans (div_le_div_of_nonneg_right (min_le_left d b) hT.le)
+    have h₂ : c / Q ≤ d * (q : ℝ) ^ (-ε) := by
+      rw [Real.rpow_neg hq.le, ← div_eq_mul_inv]
+      apply div_le_div_of_nonneg_right _ hQ.le
+      exact (min_le_left _ _).trans ((div_le_self hD.le hK1).trans (min_le_left _ _))
+    have hwidth := hWQ.trans (le_min h₁' h₂)
+    have hx := hfree q χ hχ s hz
+    exact (not_lt_of_ge (hx.trans (sub_le_sub_left hwidth 1))) hright
+
+/-- Page 484 equation 19. At fixed modulus a reciprocal logarithm is
+eventually smaller than the required reciprocal four-fifths power. -/
+theorem classical_height_width_insufficient (a c : ℝ) (hc : 0 < c) :
+    ∀ᶠ L : ℝ in Filter.atTop, a / L < c / L ^ (4 / 5 : ℝ) := by
+  have hlarge := (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 5)).eventually_gt_atTop (a / c)
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ), hlarge] with L hL hh
+  apply (div_lt_div_iff₀ hL (Real.rpow_pos_of_pos hL _)).2
+  calc
+    _ < (c * L ^ (1 / 5 : ℝ)) * L ^ (4 / 5 : ℝ) := by
+      have hh' := (div_lt_iff₀ hc).1 hh
+      exact mul_lt_mul_of_pos_right (by linarith only [hh']) (Real.rpow_pos_of_pos hL _)
+    _ = _ := by rw [mul_assoc, ← Real.rpow_add hL]; norm_num
+
 
 end LeanLab.Perelli1996.Prachar784
