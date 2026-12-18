@@ -40,6 +40,88 @@ theorem LEAF_major84_d4_case3_modulus_split (N k : ℕ) :
   · refine Finset.sum_congr ?_ (fun x _ => rfl)
     congr 1
 
+private theorem d4_case3_principal_moduli {N : ℕ} (hP : 1 ≤ ⌊PP N⌋₊) :
+    (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1) = {1} := by
+  ext q
+  simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+  omega
+
+private theorem d4_case3_principal_part_eq (N k : ℕ) (hP : 1 ≤ ⌊PP N⌋₊) :
+    (∑ q ∈ (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1),
+      ∑ h ∈ (Finset.range q).filter (fun h => Nat.Coprime h q),
+        ∫ z in (-1 / (q * Lu2010Orth.QQ N))..(1 / (q * Lu2010Orth.QQ N)),
+          ∫ t in aa N..bb N,
+            majorJ N q h (t * dd N + dd N) (t * dd N) z *
+              majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
+              Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))) =
+    ∫ z in (-1 / Lu2010Orth.QQ N)..(1 / Lu2010Orth.QQ N),
+      ∫ t in aa N..bb N,
+        majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
+          majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
+          Lu2010Orth.ee (-(k : ℝ) * z) := by
+  rw [d4_case3_principal_moduli hP]
+  simp
+
+private theorem d4_case3_principal_part_eq_let (N k : ℕ) (hP : 1 ≤ ⌊PP N⌋₊) :
+    let D4part : (ℕ → Prop) → ℂ := fun p =>
+      ∑ q ∈ (Finset.Icc 1 ⌊PP N⌋₊).filter p,
+        ∑ h ∈ (Finset.range q).filter (fun h => Nat.Coprime h q),
+          ∫ z in (-1 / (q * Lu2010Orth.QQ N))..(1 / (q * Lu2010Orth.QQ N)),
+            ∫ t in aa N..bb N,
+              majorJ N q h (t * dd N + dd N) (t * dd N) z *
+                majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
+                Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
+    D4part (fun q => q = 1) =
+      ∫ z in (-1 / Lu2010Orth.QQ N)..(1 / Lu2010Orth.QQ N),
+        ∫ t in aa N..bb N,
+          majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
+            majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
+            Lu2010Orth.ee (-(k : ℝ) * z) := by
+  dsimp only
+  apply Eq.trans ?_ (d4_case3_principal_part_eq N k hP)
+  refine Finset.sum_congr ?_ (fun x _ => rfl)
+  congr 1
+
+private theorem d4_case3_one_le_floor_PP {N : ℕ} (hN : 1 ≤ N) :
+    1 ≤ ⌊PP N⌋₊ := by
+  apply Nat.one_le_floor_iff _ |>.2
+  apply Real.one_le_rpow
+  · exact_mod_cast hN
+  · unfold c
+    norm_num
+
+private theorem d4_case3_principal_of_single_integral
+    (C : ℝ) (hC : 0 ≤ C) (N0 : ℕ)
+    (hbound : ∀ N : ℕ, 1 ≤ N → N0 ≤ N → ¬ SmallExc N → ∀ k ∈ Win N, Even k →
+      let S := majorScale N k
+      let E := C * (Real.log (Real.log N)) ^ (-(1 / 2) : ℝ)
+      let R := ‖Lu2010Eq63.printed63 N (luFamily (max 1 (0 : ℝ)) N) (max 1 (0 : ℝ)) k‖
+      ‖∫ z in (-1 / Lu2010Orth.QQ N)..(1 / Lu2010Orth.QQ N),
+        ∫ t in aa N..bb N,
+          majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
+            majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
+            Lu2010Orth.ee (-(k : ℝ) * z)‖ < S * (0.4995 + E) + R / 2) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → ¬ SmallExc N → ∀ k ∈ Win N, Even k →
+      let S := majorScale N k
+      let E := C * (Real.log (Real.log N)) ^ (-(1 / 2) : ℝ)
+      let R := ‖Lu2010Eq63.printed63 N (luFamily (max 1 (0 : ℝ)) N) (max 1 (0 : ℝ)) k‖
+      let D4part : (ℕ → Prop) → ℂ := fun p =>
+        ∑ q ∈ (Finset.Icc 1 ⌊PP N⌋₊).filter p,
+          ∑ h ∈ (Finset.range q).filter (fun h => Nat.Coprime h q),
+            ∫ z in (-1 / (q * Lu2010Orth.QQ N))..(1 / (q * Lu2010Orth.QQ N)),
+              ∫ t in aa N..bb N,
+                majorJ N q h (t * dd N + dd N) (t * dd N) z *
+                  majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
+                  Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
+      ‖D4part (fun q => q = 1)‖ < S * (0.4995 + E) + R / 2 := by
+  refine ⟨C, hC, max 1 N0, ?_⟩
+  intro N hN hexc k hk hke
+  have hN1 : 1 ≤ N := le_trans (le_max_left _ _) hN
+  have hN0 : N0 ≤ N := le_trans (le_max_right _ _) hN
+  dsimp only
+  exact (congrArg norm (d4_case3_principal_part_eq_let N k (d4_case3_one_le_floor_PP hN1))).trans_lt
+    (hbound N hN1 hN0 hexc k hk hke)
+
 /-- LEAF: principal-modulus half of the intermediate-margin estimate. For large N,
 under ¬ SmallExc N and even k in Win N, the q = 1 part is strictly below majorScale
 times (0.4995 + C (log log N)^(-1/2)) plus half the printed remainder. The constant
