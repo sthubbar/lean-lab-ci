@@ -71,7 +71,32 @@ theorem leaf_second_sum_block_left_half_F2085 (A : ℝ) (hA : 0 < A) :
               roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, hfull⟩ := leaf_second_sum_block_F2085 A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' η hη => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := hfull B hB ε hε hε' η hη
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose M hM hMcut hM2
+  have hfull' := k X H hX hlo hhi α q a hcop hqP hqQ hclose M hM
+  have hX0pos : 0 < X := by linarith
+  have hY0 : 0 < windowY X ε := by
+    unfold windowY
+    exact Real.rpow_pos_of_pos hX0pos _
+  have hYhalf : windowY X ε / 4 ≤ windowY X ε / 2 := by linarith
+  have hYend : windowY X ε / 2 ≤ windowY X ε := by linarith
+  have hint := Eq33RouteD.short_sum_sq_intervalIntegrable
+    (squareWindow (windowY X ε))
+    (fun m : ℕ => (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+                windowY X ε ^ (1 / 6 + η / 2) ≤ (p : ℝ) ∧
+                (p : ℝ) < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
+                p ∣ m)).filter
+                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+              roughWeight (windowY X ε ^ (1 / 6 + η / 2)) (m / p)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)))
+    H (windowY X ε / 4) (windowY X ε)
+  have hmono := intervalIntegral.integral_mono_interval (μ := volume)
+    (le_refl (windowY X ε / 4)) hYhalf hYend
+    (Filter.Eventually.of_forall (fun t => pow_nonneg (norm_nonneg _) 2)) hint
+  exact hmono.trans hfull'
 
 /-- LEAF Bound the second-sum mean square on the right half of the integration
 interval for a block lying strictly between the two prime cutoffs. -/
