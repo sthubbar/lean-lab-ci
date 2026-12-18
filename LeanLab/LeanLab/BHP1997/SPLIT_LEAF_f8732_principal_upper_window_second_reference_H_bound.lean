@@ -41,7 +41,79 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison
       2 * (∫ y in (9 * x ^ (11 / 20 + ε) / 4)..(3 * x ^ (11 / 20 + ε)),
         ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
           z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) := by
-  sorry
+  set a : ℝ := 9 * x ^ (11 / 20 + ε) / 4
+  set b : ℝ := 3 * x ^ (11 / 20 + ε)
+  have hY : 0 < x ^ (11 / 20 + ε) :=
+    Real.rpow_pos_of_pos (by linarith) _
+  have ha : 0 < a := by
+    dsimp [a]
+    linarith
+  have hab : a ≤ b := by
+    dsimp [a, b]
+    linarith
+  have hsub : Set.uIcc a b ⊆ Set.Ioi (0 : ℝ) := by
+    intro y hy
+    rw [Set.uIcc_of_le hab] at hy
+    exact lt_of_lt_of_le ha hy.1
+  obtain ⟨hWc, hHc⟩ :=
+    route1129_523_continuity ε (upperNormCoeff ε (fun x m => v / D x m)) x q hz
+  have hWcont : ContinuousOn (fun y : ℝ => route1129W ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y z) (Set.uIcc a b) :=
+    hWc.mono hsub
+  have hHcont : ContinuousOn (fun y : ℝ => route1129H ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y) (Set.uIcc a b) :=
+    hHc.mono hsub
+  have hintW : IntervalIntegrable (fun y : ℝ => ‖route1129W ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2) volume a b :=
+    ((hWcont.norm).pow 2).intervalIntegrable
+  have hintD : IntervalIntegrable (fun y : ℝ => ‖route1129W ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+        z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2)
+      volume a b :=
+    (((hWcont.sub (continuousOn_const.mul hHcont)).norm).pow 2).intervalIntegrable
+  have hintH : IntervalIntegrable (fun y : ℝ => ‖z * route1129H ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) volume a b :=
+    (((continuousOn_const.mul hHcont).norm).pow 2).intervalIntegrable
+  have hpt : ∀ y : ℝ,
+      ‖z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2 ≤
+        2 * ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 +
+        2 * ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+          z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2 := by
+    intro y
+    have hnorm : ‖z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ≤
+        ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ +
+          ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+            z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ := by
+      rw [show z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y =
+          route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+            (route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+              z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y) by ring]
+      exact norm_sub_le _ _
+    nlinarith [hnorm, sq_nonneg
+      (‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ -
+        ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+          z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖),
+      norm_nonneg (route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z),
+      norm_nonneg (route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+        z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y)]
+  have hintg : IntervalIntegrable (fun y : ℝ =>
+      2 * ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 +
+        2 * ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+          z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2)
+      volume a b := (hintW.const_mul 2).add (hintD.const_mul 2)
+  have hmono := intervalIntegral.integral_mono_on hab hintH hintg (fun y _ => hpt y)
+  have hsplit : ∫ y in a..b,
+      (2 * ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 +
+        2 * ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+          z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) =
+      2 * (∫ y in a..b,
+        ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2) +
+      2 * (∫ y in a..b,
+        ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+          z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) := by
+    rw [intervalIntegral.integral_add (hintW.const_mul 2) (hintD.const_mul 2),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  exact hmono.trans_eq hsplit
 
 /-- The second-window reference `H` estimate, assembled from the `W` bound, the integral
 comparison, and the existing difference-term estimate on the larger window. -/
