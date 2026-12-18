@@ -17,26 +17,26 @@ open Classical Complex Decomp132 DecompC165b
 theorem LEAF_prefix_filter_mid_lower_small_coeff_zero
     {ε x : ℝ} (hx : x ^ (11 / 20 + ε) < 2) (lam : ℝ → ℕ → ℝ) (m : ℕ) :
     upperNormCoeff ε lam x m = 0 := by
-  sorry
+  simp [upperNormCoeff, not_le.mpr hx]
 
 /-- LEAF: a vanishing real normalized coefficient remains zero after the cast to `ℂ`. -/
 theorem LEAF_prefix_filter_mid_lower_small_coeff_cast_zero
     {ε x : ℝ} (hx : x ^ (11 / 20 + ε) < 2) (lam : ℝ → ℕ → ℝ) (m : ℕ) :
     (upperNormCoeff ε lam x m : ℂ) = 0 := by
-  sorry
+  simp [LEAF_prefix_filter_mid_lower_small_coeff_zero hx lam m]
 
 /-- LEAF: the twisted term with a Dirichlet character vanishes when its normalized coefficient vanishes. -/
 theorem LEAF_prefix_filter_mid_lower_small_term_zero
     {ε x : ℝ} (hx : x ^ (11 / 20 + ε) < 2) (lam : ℝ → ℕ → ℝ)
     (q : ℕ) (χ : DirichletCharacter ℂ q) (m : ℕ) :
     (upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q) = 0 := by
-  sorry
+  rw [LEAF_prefix_filter_mid_lower_small_coeff_cast_zero hx lam m, zero_mul]
 
 /-- LEAF: a finite sum over any set of indices is zero when every summand is zero. -/
 theorem LEAF_prefix_filter_mid_lower_small_sum_eq_zero
     (s : Finset ℕ) (f : ℕ → ℂ) (hf : ∀ m : ℕ, f m = 0) :
     (∑ m ∈ s, f m) = 0 := by
-  sorry
+  exact Finset.sum_eq_zero fun m _ => hf m
 
 /-- Assembly: pointwise vanishing of the twisted terms makes the full right-interval sum zero. -/
 theorem LEAF_prefix_filter_mid_lower_small_full_split
