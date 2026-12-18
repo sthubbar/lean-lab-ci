@@ -17,14 +17,21 @@ open MeasureTheory
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_split_window_lower_pos
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     0 < 9 * x ^ (11 / 20 + ε) / 4 := by
-  sorry
+  have h₁ : 0 < x := by linarith
+  have h₂ : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos h₁ _
+  positivity
 
 /-- LEAF: Ordering of the two window endpoints,
 `9 * x ^ (11 / 20 + ε) / 4 <= 3 * x ^ (11 / 20 + ε)` for `x >= 1`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_split_window_endpoint_le
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     9 * x ^ (11 / 20 + ε) / 4 ≤ 3 * x ^ (11 / 20 + ε) := by
-  sorry
+  have h₁ : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have h₂ : (9 : ℝ) / 4 ≤ 3 := by norm_num
+  calc
+    9 * x ^ (11 / 20 + ε) / 4 = (9 / 4 : ℝ) * x ^ (11 / 20 + ε) := by ring
+    _ ≤ 3 * x ^ (11 / 20 + ε) := by
+      exact mul_le_mul_of_nonneg_left h₂ (le_of_lt h₁)
 
 /-- LEAF: Continuity of the two characteristic coefficient functions on the positive
 half-line, so their squared norms and linear combinations are interval integrable over the
@@ -37,14 +44,24 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_split_route_
       ContinuousOn (fun y : ℝ =>
         route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y)
       (Set.Ioi (0 : ℝ)) := by
-  sorry
+  exact route1129_523_continuity ε (upperNormCoeff ε (fun x m => v / D x m)) x q z hz
 
 /-- LEAF: Pointwise squared-norm decomposition in the complex plane,
 `‖A‖ ^ 2 <= 2 * ‖A - B‖ ^ 2 + 2 * ‖B‖ ^ 2` for all complex `A` and `B`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_split_pointwise_sq_le
     (A B : ℂ) :
     ‖A‖ ^ 2 ≤ 2 * ‖A - B‖ ^ 2 + 2 * ‖B‖ ^ 2 := by
-  sorry
+  have h₁ : ‖A‖ ≤ ‖A - B‖ + ‖B‖ := by
+    calc
+      ‖A‖ = ‖(A - B) + B‖ := by ring
+      _ ≤ ‖A - B‖ + ‖B‖ := norm_add (A - B) B
+  have h₂ : ‖A‖ ^ 2 ≤ (‖A - B‖ + ‖B‖) ^ 2 := by
+    gcongr
+  have h₃ : (‖A - B‖ + ‖B‖) ^ 2 ≤ 2 * ‖A - B‖ ^ 2 + 2 * ‖B‖ ^ 2 := by
+    nlinarith [sq_nonneg (‖A - B‖ - ‖B‖)]
+  calc
+    ‖A‖ ^ 2 ≤ (‖A - B‖ + ‖B‖) ^ 2 := h₂
+    _ ≤ 2 * ‖A - B‖ ^ 2 + 2 * ‖B‖ ^ 2 := h₃
 
 /-- The second upper-window squared reference integral is bounded by twice the squared
 difference integral plus twice the squared reference-term integral, assembled from endpoint
