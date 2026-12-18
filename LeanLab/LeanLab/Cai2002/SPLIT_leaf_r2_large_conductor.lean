@@ -29,7 +29,54 @@ theorem leaf_r2_large_low_l :
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ ≤
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA
+  refine ⟨1, one_pos, 1, one_pos, 3, le_refl 3, ?_⟩
+  intro B hB x hx g hg a h z ha hh hz q hq hqQ
+  have hx1 : (1:ℝ) < x := by linarith
+  have hlogx : 0 < log x := Real.log_pos hx1
+  have hlog1 : (1:ℝ) < log x := by
+    have h3 := Real.log_lt_log (x := rexp 1) (by positivity)
+      (lt_of_lt_of_le Real.exp_one_lt_three hx)
+    rwa [Real.log_exp] at h3
+  have hlogB : (1:ℝ) ≤ log x ^ B := by
+    have h1 : log x ^ (1:ℝ) ≤ log x ^ B :=
+      (Real.rpow_le_rpow_left_iff hlog1).mpr (by linarith)
+    rwa [Real.rpow_one] at h1
+  have hy : (q:ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B := by
+    refine le_trans (Nat.cast_le.mpr hqQ) ?_
+    exact Nat.floor_le (div_nonneg (Real.rpow_nonneg (le_of_lt hx) _)
+      (le_of_lt (Real.rpow_pos_of_pos hlogx B)))
+  have hqhalf' : (q:ℝ) ≤ x ^ (1 / 2) := by
+    have hmono : x ^ (θ - 1 / 2) ≤ x ^ (1 / 2) :=
+      (Real.rpow_le_rpow_left_iff hx1).mpr (by linarith)
+    have hxhalf : 0 ≤ x ^ (1 / 2) := le_of_lt (Real.rpow_pos_of_pos hx _)
+    have hle : x ^ (θ - 1 / 2) / log x ^ B ≤ x ^ (1 / 2) := by
+      rw [div_le_iff (Real.rpow_pos_of_pos hlogx B)]
+      exact le_trans hmono (le_trans (le_of_eq (mul_one _).symm)
+        (mul_le_mul_of_nonneg_left hlogB hxhalf))
+    exact le_trans hy hle
+  have hqhalf : q ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) := Nat.le_floor hqhalf'
+  have hcond : ∀ χ : DirichletCharacter ℂ q, χ.conductor ≤ q :=
+    fun χ => Nat.le_of_dvd hq (DirichletCharacter.conductor_dvd_level χ)
+  have hF : ∀ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+        (fun l => l.Coprime q ∧ l ≤ ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊),
+      (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+        (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+          conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                z q < ((l * n : ℕ) : ℝ) ∧
+                  ((l * n : ℕ) : ℝ) ≤ z q + h q),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) = 0 := by
+    intro l _
+    refine Finset.sum_eq_zero fun χ _ => ?_
+    rw [if_pos (Or.inr (((hcond χ).trans hqhalf : χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ))))]
+  rw [Finset.sum_eq_zero hF, norm_zero, zero_mul]
+  have hp1 : 0 < x ^ θ := Real.rpow_pos_of_pos hx θ
+  have hp2 : 0 < log x ^ (A + 1) := Real.rpow_pos_of_pos hlogx (A + 1)
+  have hq1 : (1:ℝ) ≤ (q:ℝ) := Nat.cast_le.mpr hq
+  have hp3 : 0 < (1:ℝ) / (q:ℝ) ^ 2 :=
+    div_pos zero_lt_one (sq_pos_of_pos (lt_of_lt_of_le zero_lt_one hq1))
+  exact le_of_lt (mul_pos (div_pos (mul_pos zero_lt_one hp1) hp2) hp3)
 
 open Classical in
 /-- LEAF: pointwise bound for the upper half of the l-range, where l exceeds the
@@ -55,7 +102,54 @@ theorem leaf_r2_large_high_l :
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ ≤
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA
+  refine ⟨1, one_pos, 1, one_pos, 3, le_refl 3, ?_⟩
+  intro B hB x hx g hg a h z ha hh hz q hq hqQ
+  have hx1 : (1:ℝ) < x := by linarith
+  have hlogx : 0 < log x := Real.log_pos hx1
+  have hlog1 : (1:ℝ) < log x := by
+    have h3 := Real.log_lt_log (x := rexp 1) (by positivity)
+      (lt_of_lt_of_le Real.exp_one_lt_three hx)
+    rwa [Real.log_exp] at h3
+  have hlogB : (1:ℝ) ≤ log x ^ B := by
+    have h1 : log x ^ (1:ℝ) ≤ log x ^ B :=
+      (Real.rpow_le_rpow_left_iff hlog1).mpr (by linarith)
+    rwa [Real.rpow_one] at h1
+  have hy : (q:ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B := by
+    refine le_trans (Nat.cast_le.mpr hqQ) ?_
+    exact Nat.floor_le (div_nonneg (Real.rpow_nonneg (le_of_lt hx) _)
+      (le_of_lt (Real.rpow_pos_of_pos hlogx B)))
+  have hqhalf' : (q:ℝ) ≤ x ^ (1 / 2) := by
+    have hmono : x ^ (θ - 1 / 2) ≤ x ^ (1 / 2) :=
+      (Real.rpow_le_rpow_left_iff hx1).mpr (by linarith)
+    have hxhalf : 0 ≤ x ^ (1 / 2) := le_of_lt (Real.rpow_pos_of_pos hx _)
+    have hle : x ^ (θ - 1 / 2) / log x ^ B ≤ x ^ (1 / 2) := by
+      rw [div_le_iff (Real.rpow_pos_of_pos hlogx B)]
+      exact le_trans hmono (le_trans (le_of_eq (mul_one _).symm)
+        (mul_le_mul_of_nonneg_left hlogB hxhalf))
+    exact le_trans hy hle
+  have hqhalf : q ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) := Nat.le_floor hqhalf'
+  have hcond : ∀ χ : DirichletCharacter ℂ q, χ.conductor ≤ q :=
+    fun χ => Nat.le_of_dvd hq (DirichletCharacter.conductor_dvd_level χ)
+  have hF : ∀ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+        (fun l => l.Coprime q ∧ ¬ l ≤ ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊),
+      (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+        (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+          conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                z q < ((l * n : ℕ) : ℝ) ∧
+                  ((l * n : ℕ) : ℝ) ≤ z q + h q),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) = 0 := by
+    intro l _
+    refine Finset.sum_eq_zero fun χ _ => ?_
+    rw [if_pos (Or.inr (((hcond χ).trans hqhalf : χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ))))]
+  rw [Finset.sum_eq_zero hF, norm_zero, zero_mul]
+  have hp1 : 0 < x ^ θ := Real.rpow_pos_of_pos hx θ
+  have hp2 : 0 < log x ^ (A + 1) := Real.rpow_pos_of_pos hlogx (A + 1)
+  have hq1 : (1:ℝ) ≤ (q:ℝ) := Nat.cast_le.mpr hq
+  have hp3 : 0 < (1:ℝ) / (q:ℝ) ^ 2 :=
+    div_pos zero_lt_one (sq_pos_of_pos (lt_of_lt_of_le zero_lt_one hq1))
+  exact le_of_lt (mul_pos (div_pos (mul_pos zero_lt_one hp1) hp2) hp3)
 
 
 private theorem r2_large_norm_split_generic
