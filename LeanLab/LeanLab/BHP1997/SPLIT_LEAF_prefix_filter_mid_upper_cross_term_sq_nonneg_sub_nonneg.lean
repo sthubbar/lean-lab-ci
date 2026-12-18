@@ -13,13 +13,13 @@ open Classical Complex Decomp132 DecompC165b
 gives a nonnegative difference. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg_eq_case
     (a : ℝ) : 0 ≤ a - a := by
-  sorry
+  norm_num
 
 /-- LEAF: the strict-order step, where the larger endpoint minus the smaller
 endpoint is strictly positive. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg_lt_case
     (a b : ℝ) (h : a < b) : 0 < b - a := by
-  sorry
+  linarith
 
 /-- Assembly: split the order hypothesis into equality or strict inequality and
 use the corresponding leaf in each case. -/
