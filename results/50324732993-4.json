@@ -12,6 +12,24 @@
    "line": 48,
    "old": "  sorry",
    "new": "  linarith"
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg.lean",
+   "declaration": "LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg_le_of_sub_nonneg",
+   "tactic": "linarith",
+   "line": 17,
+   "old": "  sorry",
+   "new": "  linarith"
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg.lean",
+   "declaration": "LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg_le_of_sq_le_sq",
+   "tactic": "nlinarith",
+   "line": 23,
+   "old": "  sorry",
+   "new": "  nlinarith"
   }
  ],
  "files": [
@@ -114,14 +132,99 @@
    "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second_reference_diff_bound.lean",
    "result": "1 closed",
    "seconds": 31
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg.lean",
+   "result": "2 closed",
+   "seconds": 35
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_low_z.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 258
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_moderate_shift.lean",
+   "result": "SKIP imports failed: info: LeanLab/BHP1997/FourExponentMesh517.lean:118:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_mesh_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BHP1997/FourExponentCells517.lean:97:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_log_cell_error' depends on ax",
+   "seconds": 84
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_negative_large.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 20
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_negative_large_upper_t.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 1 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHea",
+   "seconds": 25
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_positive_small_high.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 1 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `simp`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHea",
+   "seconds": 30
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_positive_small_low.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 1 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 24
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_upper_block_mean_value.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 25
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_middle.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 22
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_upper_mean_square_of_distribution.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 16
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_lower_mean_value_supply.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 14
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_sieve_data.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ChenThresholdGRH.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 106
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp138.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 23
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp148f.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 14
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp543a.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 2730
   }
  ],
  "summary": {
   "files": 253,
-  "declarations_closed": 1,
-  "sites": 1,
-  "skipped": 0,
-  "seconds": 1313
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 4760
  },
  "selftest": {
   "ok": true,
