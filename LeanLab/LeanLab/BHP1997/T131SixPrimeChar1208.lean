@@ -15,13 +15,15 @@ This file does not import the split files, so that it can merge on its own.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
+import LeanLab.BHP1997.T131C5PolytopeDensity866
+import LeanLab.BHP1997.T131SixPrimeWindows866
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.PNTPort.PsiChi.SiegelWalfisz
 
 namespace LeanLab.BHP1997.T131SixPrimeChar1208
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
 open LeanLab.BHP1997.Task308 LeanLab.BHP1997.MinorantDefs1208
-open scoped BigOperators
+open scoped BigOperators ENNReal
 open Filter MeasureTheory
 
 set_option quotPrecheck false
@@ -1136,6 +1138,272 @@ private theorem t131_sixPrime_count_eq_sum_Icc (D : (Fin 5 → ℝ) → Prop) (x
     push_cast
     simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, one_mul, Complex.ofReal_natCast] using hmain
   exact_mod_cast hcast
+/-- P0069 pages 24 and 42. For a region inside the printed C5 envelope,
+the ordered six-prime count differs from the weighted reciprocal sum
+over its first five factors by an error saving every logarithmic power. -/
+theorem c5_principal_count_reciprocal_error (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42) (A : ℝ) :
+    ∃ C X : ℝ, 0 ≤ C ∧ ∀ x : ℝ, X ≤ x →
+      let T := (Fintype.piFinset fun _ : Fin 5 => Finset.Icc 1 ⌊x⌋₊).filter
+        (fun p => D (fun i => Real.log (p i : ℝ) / Real.log x) ∧ ∀ i, (p i).Prime)
+      |(∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k) -
+        referenceWidth x * (∑ p ∈ T, 1 / ((∏ i, (p i : ℝ)) *
+          Real.log (x / ∏ i, (p i : ℝ))))| ≤ C * referenceWidth x * Real.log x ^ (-A) := by
+  obtain ⟨C, X₀, hC, hX₀⟩ := T131SixPrimeWindows866.c5_ordered_prime_completion_error
+    (a := 1 / 20) (by norm_num) A 16 32 (by norm_num) (by norm_num)
+  have he := (tendsto_rpow_atTop (show (0 : ℝ) < 2 / 3 by norm_num)).comp Real.tendsto_log_atTop
+  obtain ⟨Z, hZ⟩ := eventually_atTop.mp
+    ((he.eventually_ge_atTop 18).and
+      ((tendsto_rpow_atTop (show (0 : ℝ) < 7 / 60 by norm_num)).eventually_ge_atTop 2))
+  refine ⟨C, max (max X₀ Z) 3, hC, fun x hx => ?_⟩
+  intro T
+  let L := Real.log x
+  let U := ⌊x⌋₊
+  let m (p : Fin 5 → ℕ) := ∏ i, p i
+  have hxZ : max X₀ Z ≤ x := (le_max_left _ _).trans hx
+  have hx3 : 3 ≤ x := (le_max_right _ _).trans hx
+  have hx1 : 1 < x := lt_of_lt_of_le (by norm_num) hx3
+  have hx0 := zero_lt_one.trans hx1
+  have hL : 0 < L := Real.log_pos hx1
+  have hL1 : 1 ≤ L := by
+    rw [show L = Real.log x by rfl, ← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) (Real.exp_one_lt_three.le.trans hx3)
+  obtain ⟨hroot, hstep⟩ := hZ x ((le_max_right _ _).trans hxZ)
+  have hylo : x ^ (5 / 6 : ℝ) ≤ referenceWidth x := by
+    have h := mul_le_mul_of_nonneg_left hroot (Real.rpow_nonneg hL.le (1 / 3 : ℝ))
+    change L ^ (1 / 3 : ℝ) * 18 ≤ L ^ (1 / 3 : ℝ) * L ^ (2 / 3 : ℝ) at h
+    rw [← Real.rpow_add hL, show (1 / 3 : ℝ) + 2 / 3 = 1 by norm_num, Real.rpow_one] at h
+    have heq : x ^ (5 / 6 : ℝ) = x ^ (-(1 / 6 : ℝ)) * x := by
+      rw [← Real.rpow_add_one hx0.ne']
+      congr 1
+      norm_num
+    rw [heq, Real.rpow_def_of_pos hx0, mul_comm, referenceWidth]
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) hx0.le
+  have hyhi := (referenceWidth_lt_half_x hx3).le
+  have hp (p : Fin 5 → ℕ) (hp : p ∈ T) : ∀ i, (p i).Prime := (Finset.mem_filter.mp hp).2.2
+  have hpos (p : Fin 5 → ℕ) (ht : p ∈ T) (i : Fin 5) : 0 < p i := (hp p ht i).pos
+  have hm0 (p : Fin 5 → ℕ) (ht : p ∈ T) : (0 : ℝ) < m p := by
+    exact_mod_cast (Finset.prod_pos fun i _ => hpos p ht i)
+  have hdata (p : Fin 5 → ℕ) (ht : p ∈ T) :
+      x ^ (1 / 20 : ℝ) ≤ (p (Fin.last 4) : ℝ) ∧
+      (m p : ℝ) * (p (Fin.last 4) : ℝ) ≤ x ∧
+      (m p : ℝ) ≤ referenceWidth x ∧ x ^ (1 / 20 : ℝ) ≤ (x - referenceWidth x) / (m p : ℝ) := by
+    let α : Fin 5 → ℝ := fun i => Real.log (p i : ℝ) / L
+    have hα := hD α (Finset.mem_filter.mp ht).2.1
+    obtain ⟨hαlo, hαsum⟩ := t131_region42_bounds hα
+    have hαlast : α (Fin.last 4) ≤ 1 - ∑ i, α i := hα.2.2.2.2.1
+    have hp0 (i : Fin 5) : (0 : ℝ) < p i := by exact_mod_cast hpos p ht i
+    have hpLog (i : Fin 5) : α i * L = Real.log (p i : ℝ) :=
+      div_mul_cancel₀ _ hL.ne'
+    have hmLog : Real.log (m p : ℝ) = (∑ i, α i) * L := by
+      simp only [m, Nat.cast_prod]
+      rw [Real.log_prod (fun i _ => (hp0 i).ne'), Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i _ => (hpLog i).symm
+    have hmUpper : (m p : ℝ) ≤ x ^ (5 / 6 : ℝ) := by
+      apply (Real.log_le_log_iff (hm0 p ht) (Real.rpow_pos_of_pos hx0 _)).mp
+      rw [hmLog, Real.log_rpow hx0]
+      exact mul_le_mul_of_nonneg_right hαsum hL.le
+    have hlast : x ^ (1 / 10 : ℝ) ≤ (p (Fin.last 4) : ℝ) := by
+      apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hx0 _) (hp0 _)).mp
+      rw [Real.log_rpow hx0, ← hpLog]
+      exact mul_le_mul_of_nonneg_right (show (1 / 10 : ℝ) ≤ α (Fin.last 4) by convert hαlo (Fin.last 4) using 1 <;> norm_num) hL.le
+    have horder : (m p : ℝ) * (p (Fin.last 4) : ℝ) ≤ x := by
+      apply (Real.log_le_log_iff (mul_pos (hm0 p ht) (hp0 _)) hx0).mp
+      rw [Real.log_mul (hm0 p ht).ne' (hp0 _).ne', hmLog, ← hpLog]
+      have h := mul_le_mul_of_nonneg_right hαlast hL.le
+      change _ ≤ L
+      linarith
+    refine ⟨(Real.rpow_le_rpow_of_exponent_le hx1.le (by norm_num)).trans hlast,
+      horder, hmUpper.trans hylo, ?_⟩
+    have hscale : 2 * x ^ (1 / 20 : ℝ) ≤ x ^ (1 / 6 : ℝ) := by
+      calc
+        _ ≤ x ^ (7 / 60 : ℝ) * x ^ (1 / 20 : ℝ) :=
+          mul_le_mul_of_nonneg_right hstep (by positivity)
+        _ = _ := by rw [← Real.rpow_add hx0]; norm_num
+    have heq : x / x ^ (5 / 6 : ℝ) = x ^ (1 / 6 : ℝ) := by
+      nth_rw 1 [← Real.rpow_one x]
+      rw [← Real.rpow_sub hx0]
+      congr 1
+      norm_num
+    calc
+      _ ≤ x ^ (1 / 6 : ℝ) / 2 := (le_div_iff₀ (by norm_num)).2 (by linarith)
+      _ = (x / 2) / x ^ (5 / 6 : ℝ) := by rw [← heq]; ring
+      _ ≤ (x / 2) / (m p : ℝ) := div_le_div_of_nonneg_left (by positivity) (hm0 p ht) hmUpper
+      _ ≤ _ := div_le_div_of_nonneg_right (by linarith) (hm0 p ht).le
+  have hsub : T ⊆ Fintype.piFinset (fun _ : Fin 5 => Finset.Icc 1 U) := Finset.filter_subset _ _
+  have hlogU : 1 + Real.log (U : ℝ) ≤ 2 * L := by
+    have hU1 : (0 : ℝ) < U := by exact_mod_cast Nat.floor_pos.mpr hx1.le
+    have h := Real.log_le_log hU1 (Nat.floor_le hx0.le)
+    change Real.log (U : ℝ) ≤ L at h
+    linarith
+  have hS₅ : (∑ p ∈ T, 1 / (m p : ℝ)) ≤ 32 * L ^ (5 : ℝ) := by
+    have h := t131_c5_reciprocal_product_sum_le U T hsub
+    simp only [m, Nat.cast_prod, one_div]
+    calc
+      _ ≤ (1 + Real.log (U : ℝ)) ^ 5 := h
+      _ ≤ (2 * L) ^ (5 : ℕ) := pow_le_pow_left₀ (by positivity) hlogU 5
+      _ = _ := by rw [Real.rpow_ofNat]; ring
+  let R := T.image (fun p => Fin.init p)
+  have hR : R ⊆ Fintype.piFinset (fun _ : Fin 4 => Finset.Icc 1 U) := by
+    intro t ht
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ht
+    exact Fintype.mem_piFinset.mpr fun i => Fintype.mem_piFinset.mp (hsub hp) i.castSucc
+  have hsumU : (∑ d ∈ Finset.Icc 1 U, (d : ℝ)⁻¹) ≤ 1 + Real.log (U : ℝ) := by
+    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
+      using harmonic_le_one_add_log U
+  have hS₄ : (∑ t ∈ R, 1 / ∏ i, (t i : ℝ)) ≤ 16 * L ^ (4 : ℝ) := by
+    simp only [one_div, ← Finset.prod_inv_distrib]
+    calc
+      _ ≤ ∑ t ∈ Fintype.piFinset (fun _ : Fin 4 => Finset.Icc 1 U), ∏ i, (t i : ℝ)⁻¹ :=
+        Finset.sum_le_sum_of_subset_of_nonneg hR (fun _ _ _ => by positivity)
+      _ = (∑ d ∈ Finset.Icc 1 U, (d : ℝ)⁻¹) ^ (4 : ℕ) := by
+        rw [Finset.sum_prod_piFinset (Finset.Icc 1 U) (fun _ : Fin 4 => fun d : ℕ => (d : ℝ)⁻¹)]
+        simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      _ ≤ (2 * L) ^ (4 : ℕ) :=
+        pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => by positivity) (hsumU.trans hlogU) 4
+      _ = _ := by rw [Real.rpow_ofNat]; ring
+  rw [t131_sixPrime_count_eq_sum_Icc]
+  have hlastIdx : (4 : Fin 5) = Fin.last 4 := rfl
+  simpa only [m, Nat.cast_prod, T, U, hlastIdx] using hX₀ x ((le_max_left _ _).trans hxZ) T hpos hdata hS₄ hS₅
+
+/-- P0069 page 42. The six-prime interval count has the displayed
+five-dimensional density with an error saving every fixed log power. -/
+theorem c5_sixPrime_count_density (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42)
+    (hpoly : ∃ (m : ℕ) (a : Fin m → Fin 5 → ℝ) (b : Fin m → ℝ),
+      ∀ α, D α ↔ ∀ r, ∑ i, a r i * α i ≤ b r) :
+    let v := ∫ α in {α | D α}, 1 / ((∏ i, α i) * (1 - ∑ i, α i))
+    0 ≤ v ∧ v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) ∧
+      ∀ A : ℝ, 0 < A → ∃ C X : ℝ, 0 ≤ C ∧ ∀ x : ℝ, X ≤ x →
+        |(∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, (sixPrime D) x k) -
+          referenceWidth x / Real.log x * v| ≤ C * referenceWidth x * Real.log x ^ (-A) := by
+  classical
+  intro v
+  let U := Set.pi Set.univ (fun _ : Fin 5 => Set.Ioc (9 / 100 : ℝ) (19 / 100))
+  have hRU : Region42 ⊆ U := by
+    intro α hα i _
+    have hLo := (t131_region42_bounds hα).1 i
+    obtain ⟨h01, h12, h23, h34, h45, h5, _, _⟩ := hα
+    have hHi : α i < 0.18 := by
+      fin_cases i <;> dsimp <;> linarith
+    exact ⟨by linarith, by linarith⟩
+  let P : Set (Fin 5 → ℝ) := {α | D α}
+  have hPU : P ⊆ U := fun α hα => hRU (hD α hα)
+  have hP : MeasurableSet P := by
+    obtain ⟨m, a, b, hm⟩ := hpoly
+    have he : P = ⋂ r, {α | (∑ i, a r i * α i) ≤ b r} := by
+      ext α
+      simpa only [P, Set.mem_setOf_eq, Set.mem_iInter] using hm α
+    rw [he]
+    exact MeasurableSet.iInter fun r => measurableSet_le
+      (continuous_finsetSum _ fun i _ => continuous_const.mul (continuous_apply i)).measurable
+      measurable_const
+  have hR : MeasurableSet Region42 := by measurability
+  have hU : MeasurableSet U := MeasurableSet.pi (Set.to_countable _) fun _ _ => measurableSet_Ioc
+  let W (α : Fin 5 → ℝ) := (1 - ∑ i, α i)⁻¹
+  have hW (α : Fin 5 → ℝ) (hα : α ∈ U) : 0 ≤ W α ∧ W α ≤ 20 := by
+    have hsum : ∑ i, α i ≤ 5 * (19 / 100 : ℝ) := by
+      calc
+        _ ≤ ∑ _i : Fin 5, (19 / 100 : ℝ) :=
+          Finset.sum_le_sum fun i _ => (hα i (Set.mem_univ _)).2
+        _ = _ := by simp [nsmul_eq_mul]
+    have hres : (1 / 20 : ℝ) ≤ 1 - ∑ i, α i := by linarith
+    exact ⟨inv_nonneg.mpr (by linarith), by
+      have h := inv_anti₀ (by norm_num : (0 : ℝ) < 1 / 20) hres
+      norm_num at h
+      exact h⟩
+  let ν := T131C5Grid866.c5ReciprocalMeasure
+  have hνfin : ν U < ⊤ := by
+    have hb := T131C5Grid866.c5_reciprocal_measure_le (by norm_num : (0 : ℝ) < 9 / 100)
+      hU (fun α hα i => (hα i (Set.mem_univ _)).1.le)
+    have hvol : volume U < ⊤ := by
+      simp only [U, volume_pi, Measure.pi_pi, Real.volume_Ioc]
+      exact ENNReal.prod_lt_top fun _ _ => ENNReal.ofReal_lt_top
+    exact hb.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvol)
+  have hWI : IntegrableOn W U ν := by
+    apply Measure.integrableOn_of_bounded (M := 20) hνfin.ne
+    · have hm : Measurable W :=
+        (measurable_const.sub (Finset.measurable_sum _ fun i _ => measurable_pi_apply i)).inv
+      exact hm.aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem hU] with α hα
+      rw [Real.norm_eq_abs, abs_of_nonneg (hW α hα).1]
+      exact (hW α hα).2
+  have hrewrite (G : Set (Fin 5 → ℝ)) (hG : MeasurableSet G) (hGU : G ⊆ U) :
+      (∫ α in G, W α ∂ν) = ∫ α in G, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) := by
+    rw [T131C5Grid866.c5_reciprocal_setIntegral hG
+      (fun α hα i => (by norm_num : (0 : ℝ) < 9 / 100).trans ((hGU hα) i (Set.mem_univ _)).1)]
+    congr 1
+    funext α
+    simp only [W, ← Finset.prod_inv_distrib, one_div, mul_inv]
+  have hv0 : 0 ≤ v := by
+    change 0 ≤ ∫ α in P, _
+    rw [← hrewrite P hP hPU]
+    exact setIntegral_nonneg hP (fun α hα => (hW α (hPU hα)).1)
+  have hvR : v ≤ ∫ α in Region42, 1 / ((∏ i, α i) * (1 - ∑ i, α i)) := by
+    change (∫ α in P, _) ≤ _
+    rw [← hrewrite P hP hPU, ← hrewrite Region42 hR hRU]
+    apply setIntegral_mono_set (hWI.mono_set hRU)
+    · filter_upwards [ae_restrict_mem hR] with α hα
+      exact (hW α (hRU hα)).1
+    · exact Filter.Eventually.of_forall fun α hα => hD α hα
+  refine ⟨hv0, hvR, fun A hA => ?_⟩
+  obtain ⟨C₁, X₁, hC₁, hX₁⟩ := c5_principal_count_reciprocal_error D hD A
+  obtain ⟨C₂, X₂, hC₂, hX₂⟩ := T131C5Grid866.c5_prime_polytope_density P hPU hpoly hA.le
+  refine ⟨C₁ + C₂, max (max X₁ X₂) 3, add_nonneg hC₁ hC₂, fun x hx => ?_⟩
+  have hx3 : 3 ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := (by norm_num : (0 : ℝ) < 3).trans_le hx3
+  let L := Real.log x
+  let y := referenceWidth x
+  have hL1 : 1 ≤ L := by
+    rw [show L = Real.log x by rfl, ← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) (Real.exp_one_lt_three.le.trans hx3)
+  have hL : 0 < L := zero_lt_one.trans_le hL1
+  have hy : 0 < y := by dsimp [y, referenceWidth]; positivity
+  let z (p : ℕ) := Real.log (p : ℝ) / L
+  let T := (Fintype.piFinset (fun _ : Fin 5 => Finset.Icc 1 ⌊x⌋₊)).filter
+    (fun p => D (fun i => z (p i)) ∧ ∀ i, (p i).Prime)
+  let K := ∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, (sixPrime D) x k
+  let M := ∑ p ∈ T, W (fun i => z (p i)) * ∏ i, (p i : ℝ)⁻¹
+  have hmodel : y * (∑ p ∈ T, 1 / ((∏ i, (p i : ℝ)) * Real.log (x / ∏ i, (p i : ℝ)))) =
+      y / L * M := by
+    dsimp only [M]
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro p hp
+    have hp0 (i : Fin 5) : (0 : ℝ) < p i := by
+      exact_mod_cast ((Finset.mem_filter.mp hp).2.2 i).pos
+    have hpProd : 0 < ∏ i, (p i : ℝ) := Finset.prod_pos fun i _ => hp0 i
+    have hlog : Real.log (x / ∏ i, (p i : ℝ)) = L * (1 - ∑ i, z (p i)) := by
+      rw [Real.log_div hx0.ne' hpProd.ne', Real.log_prod (fun i _ => (hp0 i).ne'),
+        mul_sub, Finset.mul_sum, mul_one]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro i _
+      dsimp [z]
+      rw [mul_comm L, div_mul_cancel₀ _ hL.ne']
+    dsimp only [W]
+    rw [hlog]
+    simp only [one_div, Finset.prod_inv_distrib, mul_inv, div_eq_mul_inv]
+    ring
+  have h₁ := hX₁ x ((le_max_left X₁ X₂).trans ((le_max_left _ _).trans hx))
+  have h₂ := hX₂ x ((le_max_right X₁ X₂).trans ((le_max_left _ _).trans hx))
+  change |K - y * (∑ p ∈ T, 1 / ((∏ i, (p i : ℝ)) * Real.log (x / ∏ i, (p i : ℝ))))| ≤
+    C₁ * y * L ^ (-A) at h₁
+  rw [hmodel] at h₁
+  change |M - v| ≤ C₂ * L ^ (-A) at h₂
+  have hyL : y / L ≤ y := by
+    rw [div_le_iff₀ hL]
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left hL1 hy.le
+  have hdiff : |y / L * M - y / L * v| ≤ C₂ * y * L ^ (-A) := by
+    rw [← mul_sub, abs_mul, abs_of_nonneg (div_nonneg hy.le hL.le)]
+    calc
+      _ ≤ (y / L) * (C₂ * L ^ (-A)) := by gcongr
+      _ ≤ y * (C₂ * L ^ (-A)) := by gcongr
+      _ = _ := by ring
+  change |K - y / L * v| ≤ _
+  rw [show K - y / L * v = (K - y / L * M) + (y / L * M - y / L * v) by ring]
+  exact (abs_add_le _ _).trans ((add_le_add h₁ hdiff).trans_eq (by ring))
+
 /-- LEAF: P0069 page 42, the density of the six prime count of one discarded C5 region
 against the principal character. Class HARD. Every prime factor exceeds q, so the principal
 character is 1 on the count; the prime number theorem for p6 in I1 divided by p1 to p5 and the
@@ -1151,7 +1419,34 @@ theorem leaf_sixPrime_principal (D : (Fin 5 → ℝ) → Prop)
         1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
           ‖referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ q) -
             (v : ℂ) / (Real.log x : ℂ)‖ ≤ C * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨hv0, hvR, hc⟩ := c5_sixPrime_count_density D hD hpoly
+  refine ⟨_, hv0, hvR, fun A hA => ?_⟩
+  obtain ⟨C, X₁, hC, hX₁⟩ := hc A hA
+  obtain ⟨X₂, hX₂⟩ := eventually_atTop.mp (t131_sixPrime_principal_mod_one D hD A hA)
+  refine ⟨C, max (max X₁ X₂) 3, fun x hx q hq hqA => ?_⟩
+  have hx3 : 3 ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := (by norm_num : (0 : ℝ) < 3).trans_le hx3
+  let L := Real.log x
+  let y := referenceWidth x
+  let v := ∫ α in {α | D α}, 1 / ((∏ i, α i) * (1 - ∑ i, α i))
+  let K := ∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, (sixPrime D) x k
+  have hy : 0 < y := by dsimp [y, referenceWidth]; positivity
+  have hL : 0 < L := Real.log_pos ((by norm_num : (1 : ℝ) < 3).trans_le hx3)
+  have hmod := hX₂ x ((le_max_right X₁ X₂).trans ((le_max_left _ _).trans hx)) q hq hqA
+  have htriv : referenceAverage (sixPrime D) x (1 : DirichletCharacter ℂ 1) = (K : ℂ) / (y : ℂ) := by
+    classical
+    have hone (n : ℕ) : (1 : DirichletCharacter ℂ 1) (n : ZMod 1) = 1 := by
+      rw [Subsingleton.elim (n : ZMod 1) 1, map_one]
+    unfold referenceAverage
+    simp only [hone, mul_one, K, y, Complex.ofReal_sum]
+  rw [hmod, htriv]
+  change ‖(K : ℂ) / (y : ℂ) - (v : ℂ) / (L : ℂ)‖ ≤ C * L ^ (-A)
+  rw [← Complex.ofReal_div, ← Complex.ofReal_div, ← Complex.ofReal_sub, Complex.norm_real,
+    Real.norm_eq_abs]
+  have hform : K / y - v / L = (K - y / L * v) / y := by field_simp
+  rw [hform, abs_div, abs_of_pos hy, div_le_iff₀ hy]
+  have h := hX₁ x ((le_max_left X₁ X₂).trans ((le_max_left _ _).trans hx))
+  exact h.trans_eq (by ring)
 
 /-- The exact statement of `T131SixPrimeSifted1208.leaf_sixPrime_density_unsifted`, PROVED
 from the two LEAF pieces above, since delta of chi is 1 at the principal character and 0

@@ -45,7 +45,8 @@ theorem LEAF_major84_d5_d3_modulus_split (N k : ℕ) :
                 (∑ m ∈ Finset.Ioc ⌊(N : ℝ) - t * dd N - dd N⌋₊ ⌊(N : ℝ) - t * dd N⌋₊,
                   Lu2010Orth.ee (m * z)) *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))) := by
-  sorry
+  unfold majorD3
+  rw [← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 ⌊PP N⌋₊) (fun q => q = 1)]
 
 /-- LEAF: partition of the double zero term by modulus. For every N and k, majorD4 equals
 the sum of its principal modulus q = 1 part and its remaining moduli q ≠ 1 part, each
@@ -67,7 +68,8 @@ theorem LEAF_major84_d5_d4_modulus_split (N k : ℕ) :
               majorJ N q h (t * dd N + dd N) (t * dd N) z *
                 majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))) := by
-  sorry
+  unfold majorD4
+  rw [← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 ⌊PP N⌋₊) (fun q => q = 1)]
 
 /-- LEAF: bound for the principal modulus remainder. For large N and even k in the window
 Win N, the modulus one part of the remainder, the major arc integral minus the modulus one
@@ -125,7 +127,7 @@ of z - w is at most the sum of the norms of z and w. This is the elementary norm
 step that turns the decomposition of the remainder into a sum of bounds. -/
 theorem LEAF_major84_d5_triangle_step (z w : ℂ) :
     ‖z - w‖ ≤ ‖z‖ + ‖w‖ := by
-  sorry
+  exact norm_sub_le z w
 
 /-- ASSEMBLY: the remainder bound from the modulus partitions of the main term and the double
 zero term, the two modulus range estimates and the triangle inequality. The constants add,

@@ -45,7 +45,22 @@ theorem leaf_split118_wu_small_partition (Q : ℕ) :
           (Icc 1 Q).filter (fun q => Q / 4 < q ∧ q ≤ Q / 2)) ∧
       Disjoint ((Icc 1 Q).filter (fun q => q ≤ Q / 4))
         ((Icc 1 Q).filter (fun q => Q / 4 < q ∧ q ≤ Q / 2)) := by
-  sorry
+  have hmid : Q / 4 ≤ Q / 2 := by omega
+  constructor
+  · ext q
+    simp only [mem_filter, mem_union, mem_Icc]
+    constructor
+    · rintro ⟨hq, hle⟩
+      by_cases h : q ≤ Q / 4
+      · exact Or.inl ⟨hq, h⟩
+      · exact Or.inr ⟨hq, lt_of_not_ge h, hle⟩
+    · rintro (⟨hq, hle⟩ | ⟨hq, _, hle⟩)
+      · exact ⟨hq, hle.trans hmid⟩
+      · exact ⟨hq, hle⟩
+  · rw [Finset.disjoint_left]
+    intro q hq1 hq2
+    simp only [mem_filter] at hq1 hq2
+    omega
 
 /-- Assembly of the smaller-q half bound from the two complementary subrange
 leaves and the index-set partition identity. -/

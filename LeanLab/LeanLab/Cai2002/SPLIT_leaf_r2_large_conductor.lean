@@ -57,6 +57,37 @@ theorem leaf_r2_large_high_l :
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
   sorry
 
+
+private theorem r2_large_norm_split_generic
+    (W : ℝ) (hW : 0 ≤ W) (S : Finset ℕ) (p : ℕ → Prop) [DecidablePred p]
+    (Mcut : ℕ) (F : ℕ → ℂ) :
+    W * ‖∑ l ∈ S.filter p, F l‖ ≤
+      W * ‖∑ l ∈ S.filter (fun l => p l ∧ l ≤ Mcut), F l‖ +
+      W * ‖∑ l ∈ S.filter (fun l => p l ∧ ¬ l ≤ Mcut), F l‖ := by
+  have h1 : S.filter (fun l => p l ∧ l ≤ Mcut) =
+      (S.filter p).filter (fun l => l ≤ Mcut) := by
+    ext l; simp [and_assoc]
+  have h2 : S.filter (fun l => p l ∧ ¬ l ≤ Mcut) =
+      (S.filter p).filter (fun l => ¬ l ≤ Mcut) := by
+    ext l; simp [and_assoc]
+  have hsum : ∑ l ∈ S.filter (fun l => p l ∧ l ≤ Mcut), F l +
+      ∑ l ∈ S.filter (fun l => p l ∧ ¬ l ≤ Mcut), F l =
+      ∑ l ∈ S.filter p, F l := by
+    rw [h1, h2]
+    exact Finset.sum_filter_add_sum_filter_not (S.filter p) (fun l => l ≤ Mcut) F
+  have hnorm : ‖∑ l ∈ S.filter p, F l‖ ≤
+      ‖∑ l ∈ S.filter (fun l => p l ∧ l ≤ Mcut), F l‖ +
+      ‖∑ l ∈ S.filter (fun l => p l ∧ ¬ l ≤ Mcut), F l‖ := by
+    rw [← hsum]
+    exact norm_add_le _ _
+  calc
+    W * ‖∑ l ∈ S.filter p, F l‖
+        ≤ W * (‖∑ l ∈ S.filter (fun l => p l ∧ l ≤ Mcut), F l‖ +
+              ‖∑ l ∈ S.filter (fun l => p l ∧ ¬ l ≤ Mcut), F l‖) :=
+          mul_le_mul_of_nonneg_left hnorm hW
+    _ = W * ‖∑ l ∈ S.filter (fun l => p l ∧ l ≤ Mcut), F l‖ +
+          W * ‖∑ l ∈ S.filter (fun l => p l ∧ ¬ l ≤ Mcut), F l‖ := by ring
+
 open Classical in
 /-- LEAF: splitting the l-sum at the midpoint cutoff x^((5 * theta - 3) / 4 - epsilon)
 and applying the triangle inequality bounds the weighted norm of the full l-sum by the
@@ -93,7 +124,20 @@ theorem leaf_r2_large_norm_split
                   z q < ((l * n : ℕ) : ℝ) ∧
                     ((l * n : ℕ) : ℝ) ≤ z q + h q),
                 (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ := by
-  sorry
+  have hqpos : 0 < (q.totient : ℝ) := by
+    exact_mod_cast (Nat.totient_pos.mpr (by omega : 0 < q))
+  have hW : 0 ≤ 1 / (q.totient : ℝ) := div_nonneg zero_le_one hqpos.le
+  exact r2_large_norm_split_generic (1 / (q.totient : ℝ)) hW
+    (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊)
+    (fun l => l.Coprime q)
+    ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊
+    (fun l => (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+      (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+        conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+              z q < ((l * n : ℕ) : ℝ) ∧
+                ((l * n : ℕ) : ℝ) ≤ z q + h q),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)))
 
 open Classical in
 /-- Assembly of the large-conductor estimate from the lower and upper l-range leaves and

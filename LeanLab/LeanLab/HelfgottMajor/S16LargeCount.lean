@@ -1,4 +1,6 @@
 import LeanLab.HelfgottMajor.S16LargeSide
+import LeanLab.HelfgottMajor.BookZeroSplit1122
+import LeanLab.HelfgottMajor.SPLIT_S16OneSided_821
 
 /-!
 S16 large side unit, second pass, built on S16LargeSide, branch large-side-p5. Split of the two
@@ -242,6 +244,28 @@ private theorem up_count_le_hc {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ
   have h1 := filter_sum_le_bookCount_sub_hc χ (by linarith : (0 : ℝ) ≤ T) ht ht' S
   have hup := (abs_le.mp (book_zero_count χ hχ (by linarith : (1 : ℝ) ≤ t'))).2
   linarith
+
+/-- CONDITIONAL ON the cited count `BookZeroSplit1122.zeta_362_363_first`, and proved from it
+with no other input: the count step on one half plane for q = 1. -/
+private theorem up_count_le_zeta_hc (χ : DirichletCharacter ℂ 1)
+    {T t : ℝ} (hT : 100 ≤ T) (ht : T < t) (S : Finset (UpIdx χ T)) :
+    (∑ ρ ∈ S.filter (fun ρ => ρ.val.im ≤ t), (mult χ ρ.val : ℝ)) ≤
+      (bookMain 1 t - bookMain 1 T) +
+        ((0.17 * log t + 2) + (0.17 * log T + 2)) := by
+  have hT0 : 0 ≤ T := by linarith
+  have ht0 : 0 < t := lt_of_le_of_lt hT0 ht
+  refine le_of_forall_gt_of_continuousAt_hc
+    (g := fun u => (bookMain 1 u - bookMain 1 T) +
+      ((0.17 * log u + 2) + (0.17 * log T + 2))) ?_ ?_
+  · exact ((continuousAt_bookMain_hc 1 ht0).sub continuousAt_const).add
+      (((continuousAt_const.mul (Real.continuousAt_log ht0.ne')).add
+        continuousAt_const).add continuousAt_const)
+  · intro u hu
+    have hu100 : 100 ≤ u := hT.trans (ht.trans hu).le
+    exact (filter_sum_le_bookCount_sub_hc χ hT0 ht hu S).trans
+      (S16OneSided.zeta_increment_of_endpoint_bounds hT hu100
+        (BookZeroSplit1122.zeta_362_363_first χ (by linarith))
+        (BookZeroSplit1122.zeta_362_363_first χ (by linarith)))
 
 /-- PROVED. The derivative of M(t) + (log t)/4, M = bookMain, is the density of P0014 display
 4.35, page 41, `TailIntegral123.countDensity`, for t above 0. -/
@@ -875,7 +899,15 @@ theorem lemma_16_9_one_sided_zeta (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT 
     (∑' ρ : UpIdx χ T, (ZeroCount1623.mult χ ρ.val : ℝ) * f ρ.val.im) ≤
       (∫ t in Set.Ioi T, f t * TailIntegral123.countDensity ((1 : ℕ) : ℝ) t) +
         2 * f T * (0.17 * log T + 2) := by
-  sorry
+  have hT0 : 0 < T := by linarith
+  have hlT : 0 ≤ log T := log_nonneg (by linarith)
+  obtain ⟨hs, hb⟩ := one_sided_of_count_hc χ (c := 2 * (0.17 * log T + 2)) hT
+    (by linarith) f hanti hnn hint (by
+      intro S t ht
+      have h := up_count_le_zeta_hc χ hT ht S
+      have hlog : log T ≤ log t := log_le_log hT0 ht.le
+      linarith)
+  exact ⟨hs, by linarith⟩
 
 /-- LEAF: book Part IV, Lemma 16.14, page 437, last claim, proof on pages 438 and 439: the
 function phi of display 16.34 is decreasing for t >= T when T >= max(4 pi abs delta, 40). MEDIUM.
