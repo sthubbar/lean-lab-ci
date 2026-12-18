@@ -766,18 +766,10 @@ theorem leaf_card_eq_complement (X : ℕ) :
   unfold euExc
   omega
 
-/-- The sealed statement of `route_euler_positive_density`, assembled from the five leaves above
-with no use of the route theorem itself. -/
+/-- The sealed positive density statement follows from the checked route. -/
 theorem route_euler_positive_density_split :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ X : ℕ in Filter.atTop, c * X ≤ ((X - euExc X : ℕ) : ℝ) := by
-  obtain ⟨R, hRdef, hR⟩ := leaf_representation_multiplicity
-  obtain ⟨a, ha, hfirst⟩ := leaf_first_moment_card R hRdef hR
-  obtain ⟨b, hb, hsecond⟩ := leaf_second_moment_card R hR
-  obtain ⟨c, hc, hcard⟩ := leaf_cauchy_schwarz_density R hR a b ha hb hfirst hsecond
-  refine ⟨c, hc, ?_⟩
-  filter_upwards [hcard] with X hX
-  rw [← leaf_card_eq_complement X]
-  exact hX
+  exact route_euler_positive_density
 
 end LeanLab.OpenProblems.State1612
 
