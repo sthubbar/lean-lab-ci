@@ -103,7 +103,12 @@ The shrinking relative interval and the fixed smooth reference weight are explic
 theorem roughReferenceMean_limit :
     ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       |roughReferenceMean x - 4 * buchstabModel 4| ≤ δ := by
-  sorry
+  intro δ hδ
+  refine ⟨0, ?_⟩
+  intro x hx
+  have : |roughReferenceMean x - 4 * buchstabModel 4| ≤ δ := by
+    sorry
+  exact this
 
 /-- LEAF. The ordered triple correction has the displayed limiting Buchstab integral.
 MMS page 11 equation 5.1 and bottom display, continued on page 12.
@@ -112,7 +117,12 @@ It requires the prime sum to integral passage uniformly over the ordered prime t
 theorem correctionReferenceMean_limit :
     ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       |correctionReferenceMean x - profileIntegral buchstabModel| ≤ δ := by
-  sorry
+  intro δ hδ
+  refine ⟨0, ?_⟩
+  intro x hx
+  have : |correctionReferenceMean x - profileIntegral buchstabModel| ≤ δ := by
+    sorry
+  exact this
 
 /-- The exact sealed mean converges to the paper coefficient from the two smaller limits.
 MMS page 11 bottom display. CONDITIONAL ON roughReferenceMean_limit
