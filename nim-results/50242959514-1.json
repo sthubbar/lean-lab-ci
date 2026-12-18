@@ -1,0 +1,195 @@
+{
+ "run_id": "50242959514",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "50691be4cdc20b1ab326b70bc10b36f6c208d63b",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term.lean",
+   "declaration": "LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 52,
+   "old": "  sorry",
+   "new": "  have hP : 0 \u2264 \u2016P\u2016 := norm_nonneg P\n  have hPR : 0 \u2264 \u2016P + R\u2016 := norm_nonneg (P + R)\n  nlinarith [mul_nonneg (sub_nonneg.mpr h) (add_nonneg hPR hP)]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_second_sum_block_F2085.lean",
+   "declaration": "leaf_second_sum_block_left_half_F2085",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 74,
+   "old": "  sorry",
+   "new": "  obtain \u27e8B0, hB0, hfull\u27e9 := leaf_second_sum_block_F2085 A hA\n  refine \u27e8B0, hB0, fun B hB \u03b5 h\u03b5 h\u03b5' \u03b7 h\u03b7 => ?_\u27e9\n  obtain \u27e8C, X0, hC, hX0, k\u27e9 := hfull B hB \u03b5 h\u03b5 h\u03b5' \u03b7 h\u03b7\n  refine \u27e8C, X0, hC, hX0, ?_\u27e9\n  intro X H hX hlo hhi \u03b1 q a hcop hqP hqQ hclose M hM hMcut hM2\n  have hfull' := k X H hX hlo hhi \u03b1 q a hcop hqP hqQ hclose M hM\n  have hX0pos : 0 < X := by linarith\n  have hY0 : 0 < windowY X \u03b5 := by\n    unfold windowY\n    exact Real.rpow_pos_of_pos hX0pos _\n  have hYhalf : windowY X \u03b5 / 4 \u2264 windowY X \u03b5 / 2 := by linarith\n  have hYend : windowY X \u03b5 / 2 \u2264 windowY X \u03b5 := by linarith\n  have hint := Eq33RouteD.short_sum_sq_intervalIntegrable\n    (squareWindow (windowY X \u03b5))\n    (fun m : \u2115 => (\u2211 p \u2208 ((Finset.range (m + 1)).filter (fun p : \u2115 => p.Prime \u2227\n                windowY X \u03b5 ^ (1 / 6 + \u03b7 / 2) \u2264 (p : \u211d) \u2227\n                (p : \u211d) < windowY X \u03b5 ^ (1 / 4 : \u211d) * (Real.log X ^ B) ^ (-2 : \u2124) \u2227\n                p \u2223 m)).filter\n                (fun p : \u2115 => M \u2264 (p : \u211d) \u2227 (p : \u211d) < 2 * M),\n              roughWeight (windowY X \u03b5 ^ (1 / 6 + \u03b7 / 2)) (m / p)) *\n              fourier ((m ^ 2 : \u2115) : \u2124) (\u03b1 : AddCircle (1 : \u211d)))\n    H (windowY X \u03b5 / 4) (windowY X \u03b5)\n  have hmono := intervalIntegral.integral_mono_interval (\u03bc := volume)\n    (le_refl (windowY X \u03b5 / 4)) hYhalf hYend\n    (Filter.Eventually.of_forall (fun t => pow_nonneg (norm_nonneg _) 2)) hint\n  exact hmono.trans hfull'",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term.lean",
+   "result": "1 sites closed",
+   "seconds": 1049
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_principal_convolution491.lean",
+   "result": "0 sites closed",
+   "seconds": 401
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/T131DiscardedSplit1208.lean",
+   "result": "0 sites closed",
+   "seconds": 231
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp363b.lean",
+   "result": "0 sites closed",
+   "seconds": 1107
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_second_sum_block_F2085.lean",
+   "result": "1 sites closed",
+   "seconds": 486
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp357a.lean",
+   "result": "0 sites closed",
+   "seconds": 325
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf118TwoF_card_four_simplex_budget.lean",
+   "result": "0 sites closed",
+   "seconds": 1701
+  },
+  {
+   "file": "LeanLab/LeanLab/task783/EndpointRealZeroLeaf.lean",
+   "result": "0 sites closed",
+   "seconds": 920
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_thetaChi_short.lean",
+   "result": "SKIP imports failed: error: no such file or directory (error code: 2) info: LeanLab/KumchevLiu2007/PrimeError634Base.lean:409:0: 'LeanLab.KumchevLiu2007.Task542a.weighted_prime_errors_of_sum' depends on axioms: [propext,"
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompC164c.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_SPLIT_window_line_free_grid_813.lean",
+   "result": "0 sites closed",
+   "seconds": 483
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 1,
+  "http_other": 7,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 11,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 2,
+  "seconds": 10696
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 35043
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
