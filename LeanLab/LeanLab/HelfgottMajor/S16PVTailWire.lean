@@ -4,6 +4,7 @@ import LeanLab.HelfgottMajor.PVEvenWire1122
 import LeanLab.HelfgottMajor.PVOddChainWire1122
 import LeanLab.HelfgottMajor.PVCotTail1122
 import LeanLab.HelfgottMajor.PVOddLarge1122
+import LeanLab.HelfgottMajor.PolyaVinogradov123
 
 /-!
 Route burst S16, FABLE RESET BURST fable-20261129, tag frontier-rewire.

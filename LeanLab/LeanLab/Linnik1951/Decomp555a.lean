@@ -189,4 +189,67 @@ theorem mixedTerm_of_mass555 (N q : ℕ) [NeZero q] (n : ℤ) (M : ℝ)
       mul_le_mul_of_nonneg_left (mixed_coefficient_sum555 q n) (by positivity)
     _ = 2 * M := by field_simp [hφ]
 
+/-- Montgomery and Vaughan Section 9.2, for P0093 page 156 equation 3.4: the residue
+phase at the frequency n is the Gauss sum of the character against the standard additive
+character mod q shifted by n. -/
+theorem residuePhase_eq_gaussSum1129 (q : ℕ) [NeZero q] (n : ℤ)
+    (χ : DirichletCharacter ℂ q) :
+    residuePhase555 q n χ =
+      gaussSum χ ((ZMod.stdAddChar (N := q)).mulShift (n : ZMod q)) := by
+  unfold gaussSum
+  rw [LeanLab.PNTPort.LargeSieve.sum_zmod_eq_sum_range]
+  unfold residuePhase555
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro a ha
+  by_cases hcop : Nat.Coprime a q
+  · rw [if_pos hcop]
+    congr 1
+    rw [AddChar.mulShift_apply, ZMod.stdAddChar_apply]
+    have e : ((n : ZMod q) * (a : ZMod q)) = (((n * a : ℤ)) : ZMod q) := by
+      push_cast; rfl
+    rw [e, ZMod.toCircle_intCast]
+    congr 1
+    push_cast
+    ring
+  · have hz : χ (a : ZMod q) = 0 :=
+      MulChar.map_nonunit χ (by simpa only [ZMod.isUnit_iff_coprime] using hcop)
+    rw [if_neg hcop, hz, zero_mul]
+
+/-- P0093 page 155 equation 2.3: the conjugate Gauss coefficient has the modulus of the
+Mathlib Gauss sum against the standard additive character mod q. -/
+theorem conjugateGauss_norm_eq1129 (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) :
+    ‖conjugateGauss491 q χ‖ = ‖gaussSum χ (ZMod.stdAddChar (N := q))‖ := by
+  have he : conjugateGauss491 q χ = star (residuePhase555 q 1 χ) := by
+    simp [conjugateGauss491, residuePhase555]
+  rw [he, norm_star, residuePhase_eq_gaussSum1129 q 1 χ]
+  simp only [Int.cast_one, AddChar.mulShift_one]
+
+/-- PROVED. The separable case of the residue phase, Montgomery and Vaughan Theorem 9.5,
+for P0093 page 156 equation 3.4. For a frequency n coprime to q the substitution of a by
+a times the inverse of n shows the residue phase at n is the conjugate of the character
+value at n times the Gauss sum, so the two moduli agree. -/
+theorem residuePhase_norm_coprime1129 (q : ℕ) (hq : 1 ≤ q) (n : ℤ)
+    (χ : DirichletCharacter ℂ q) (hn : Int.gcd n (q : ℤ) = 1) :
+    ‖residuePhase555 q n χ‖ = ‖conjugateGauss491 q χ‖ := by
+  have : NeZero q := ⟨by omega⟩
+  have h1 : IsUnit ((n.natAbs : ℕ) : ZMod q) := by
+    refine (ZMod.isUnit_iff_coprime _ _).mpr ?_
+    have h := hn
+    rw [Int.gcd_eq_natAbs, Int.natAbs_natCast] at h
+    exact h
+  have hu : IsUnit (n : ZMod q) := by
+    rcases Int.natAbs_eq n with h | h
+    · have e : (n : ZMod q) = ((n.natAbs : ℕ) : ZMod q) := by
+        conv_lhs => rw [h]
+        exact Int.cast_natCast _
+      rw [e]; exact h1
+    · have e : (n : ZMod q) = -((n.natAbs : ℕ) : ZMod q) := by
+        conv_lhs => rw [h]
+        rw [Int.cast_neg, Int.cast_natCast]
+      rw [e]; exact h1.neg
+  obtain ⟨u, hu'⟩ := hu
+  rw [conjugateGauss_norm_eq1129, residuePhase_eq_gaussSum1129 q n χ, ← hu',
+    ← gaussSum_mulShift χ (ZMod.stdAddChar (N := q)) u, norm_mul, χ.unit_norm_eq_one u, one_mul]
+
 end LeanLab.Linnik1951

@@ -147,7 +147,7 @@ theorem modulus_over_totient491 :
     ∃ D : ℝ, 0 < D ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 < N →
       ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) →
         (q : ℝ) ≤ D * (q.totient : ℝ) * Real.sqrt (Real.log N) := by
-  sorry
+  exact modulus_over_totient491_proved
 
 set_option maxHeartbeats 1000000 in
 /-- Assembly: the exact statement of mixed_pair_bound491 from the reduction

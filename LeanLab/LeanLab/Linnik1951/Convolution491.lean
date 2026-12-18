@@ -3,7 +3,7 @@ P0093 pages 161, 165 and 166. Sealed convolution and major assembly moved to avo
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.SPLIT1622_major
-import LeanLab.Linnik1951.Decomp487c
+import LeanLab.Linnik1951.LogConvPort111
 
 namespace LeanLab.Linnik1951
 
@@ -14,11 +14,10 @@ theorem log_convolution_estimate1622 :
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ, 2 ≤ n →
       |logConvolution1622 n - (n : ℝ) / Real.log n ^ 2| ≤
         B * ((n : ℝ) / Real.log n ^ 2) * (1 / Real.sqrt (Real.log n)) := by
-  exact log_convolution_estimate487
+  exact log_convolution_estimate487_lc111
 
 /-- P0093 page 165 equation 8.1 and page 166 equation 8.2. Exact
-major_expansion_remainder376 statement. CONDITIONAL on GRH, MellinBound280
-and the four analytic leaves in Decomp491b. -/
+major_expansion_remainder376 statement. CONDITIONAL on GRH and MellinBound280. -/
 theorem major_expansion_recut1622 (hG : LeanLab.DERZ1997.GRH) (hM : MellinBound280)
     (k : ℕ) (hk : 3 ≤ k) :
     ∃ A : ℝ, 0 < A ∧ ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 < N →

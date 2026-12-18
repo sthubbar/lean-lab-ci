@@ -4,6 +4,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.Decomp357a
 import LeanLab.Linnik1951.Decomp357l
+import LeanLab.Linnik1951.Decomp376d
 
 namespace LeanLab.Linnik1951
 
@@ -16,7 +17,7 @@ theorem major_to_truncated357 (hG : LeanLab.DERZ1997.GRH) (hM : MellinBound280)
     ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 < N →
       |arcContribution280 k N (majorArcs280 N) - truncatedMain357 k N| ≤
         ε * scale111 k N := by
-  sorry
+  exact major_to_truncated_decomposed376 hG hM k hk ε hε
 
 /-- LEAF. P0093 page 168 equations 10.5 and 10.6. Summing the singular
 series tail over the exponent tuples gives a negligible error. This is

@@ -2,7 +2,8 @@
 P0093 pages 161 and 165 to 167. Exceptional prime mass and power series growth.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.Decomp357b
+import LeanLab.Linnik1951.Decomp357a
+import LeanLab.Linnik1951.Decomp357l
 import LeanLab.Linnik1951.Decomp357i
 import LeanLab.Linnik1951.Asymptotics357
 

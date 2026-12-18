@@ -54,7 +54,9 @@ combined sum and the kept-prefix sum. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg
     (P R : ℂ) (h : ‖P‖ ≤ ‖P + R‖) :
     0 ≤ ‖P + R‖ ^ 2 - ‖P‖ ^ 2 := by
-  sorry
+  have hP : 0 ≤ ‖P‖ := norm_nonneg P
+  have hPR : 0 ≤ ‖P + R‖ := norm_nonneg (P + R)
+  nlinarith [mul_nonneg (sub_nonneg.mpr h) (add_nonneg hPR hP)]
 
 /-- Assembly: rewrite the cross term by the squared-norm expansion identity and
 apply the squaring step to the prefix-versus-combined norm comparison. -/

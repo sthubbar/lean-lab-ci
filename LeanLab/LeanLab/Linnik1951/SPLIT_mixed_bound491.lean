@@ -11,7 +11,7 @@ import LeanLab.Linnik1951.Base491b
 import LeanLab.Linnik1951.Decomp555a
 import LeanLab.ChebyshevExplicit.PiUpperSharp
 import LeanLab.Linnik1951.InducedGauss1129
-import LeanLab.Linnik1951.ResiduePhaseDescent1129
+import LeanLab.Linnik1951.SPLIT_gauss_phase_product_le491
 import LeanLab.Linnik1951.PROVED_fejer_arc_majorant1129
 import LeanLab.Linnik1951.Fable1129ModulusOverTotient
 

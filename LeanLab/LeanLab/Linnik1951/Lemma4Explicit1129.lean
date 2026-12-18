@@ -13,7 +13,9 @@ as one LEAF. Print slip found: 7.18 has the square root of eta, 7.19 and 7.6 do 
 lemma4_exponent_gap1129 shows 7.6 still follows. The LEAF is not on the route of the main
 statement, which is already sorry free. AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.Decomp111
+import LeanLab.Linnik1951.Repair493Data
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Topology.Order.LeftRightNhds
 
 namespace LeanLab.Linnik1951
 
@@ -400,3 +402,27 @@ theorem lemma4_epsilon_tendsto_zero1129 :
   refine h3.congr (fun η => ?_)
   rw [one_div, Real.log_inv]
   ring
+
+/-- P0093 page 165 at the start of Section 8. The printed entropy exponent
+and twice its value at twice eta can both be made less than one hundredth. -/
+theorem lemma4_choose_eta871 :
+    ∃ η : ℝ, 0 < η ∧ η < 1 / 1024 ∧
+      2 / Real.log 2 *
+        (3 * η * Real.log (1 / η) + 8 * Real.log 2 ^ 2 / Real.log (1 / η)) < 1 / 100 ∧
+      2 * (2 / Real.log 2 *
+        (3 * (2 * η) * Real.log (1 / (2 * η)) +
+          8 * Real.log 2 ^ 2 / Real.log (1 / (2 * η)))) < 1 / 100 := by
+  let ε : ℝ → ℝ := fun x => 2 / Real.log 2 *
+    (3 * x * Real.log (1 / x) + 8 * Real.log 2 ^ 2 / Real.log (1 / x))
+  change ∃ η : ℝ, 0 < η ∧ η < 1 / 1024 ∧ ε η < 1 / 100 ∧ 2 * ε (2 * η) < 1 / 100
+  have hsmall : {x | ε x < 1 / 200} ∈ 𝓝[>] (0 : ℝ) :=
+    lemma4_epsilon_tendsto_zero1129.eventually_lt_const (by norm_num)
+  obtain ⟨δ, hδ, hgood⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hsmall
+  let η : ℝ := min (δ / 4) (1 / 2048)
+  have hδpos : 0 < δ := hδ
+  have hη : 0 < η := lt_min (div_pos hδpos (by norm_num)) (by norm_num)
+  have hηδ : η ≤ δ / 4 := min_le_left _ _
+  have hη1 : η ≤ 1 / 2048 := min_le_right _ _
+  have hfirst : ε η < 1 / 200 := hgood ⟨hη, by linarith⟩
+  have hsecond : ε (2 * η) < 1 / 200 := hgood ⟨by positivity, by linarith⟩
+  exact ⟨η, hη, by linarith, by linarith, by linarith⟩

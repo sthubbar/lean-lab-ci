@@ -1,7 +1,6 @@
 /-
 P0093 page 160, the principal mass in equation 5.5: a split of the leaf
-principal_arc_mass491 of SPLIT_mixed_pair_repair491 into three cited steps, one of them
-an open leaf.
+principal_arc_mass491 of SPLIT_mixed_pair_repair491 into three cited steps.
 
 The statement is not a printed display of P0093, so the steps are cited to the standard
 sources.
@@ -35,14 +34,15 @@ the triangle quadratic form with frequency window delta, for delta T at most 1 /
 delta = 1 / (2T), the finite set of primes up to M and the frequencies -p, then let M
 tend to infinity: the truncated sums converge uniformly on the arc since the tail of the
 sum of exp(-p/N) tends to 0, and the finite pair sums are at most the full series on the
-right. That module is not in the prebuilt cache of this burst, so it is not imported here.
+right. DecompF6608 supplies the finite estimate and the passage to the limit.
 
 The assembly principal_arc_mass491_split has exactly the statement of principal_arc_mass491
-and uses only the open leaf of step 1 and the proved steps 2 and 3. No statement on main is changed.
+and uses the three estimates above.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.Base280b
 import LeanLab.PNTSieve.BrunTitchmarsh
+import LeanLab.Linnik1951.DecompF6608
 
 namespace LeanLab.Linnik1951
 
@@ -62,7 +62,7 @@ theorem fejer_arc_majorant1129 :
         (∫ z in -T..T, ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ ^ 2) ≤
           C0 * T * ∑' p : Nat.Primes, Real.exp (-(2 * ((p : ℕ) : ℝ)) / N) *
             (((Finset.Icc (p : ℕ) ((p : ℕ) + H)).filter Nat.Prime).card : ℝ) := by
-  sorry
+  exact fejer_arc_majorant1129_F6608
 
 /-- The Brun Titchmarsh interval count for a positive left end, from the lab theorem
 LeanLab.PNTSieve.BrunTitchmarsh.primesBetween_le, a Selberg sieve bound, with the sieve
@@ -135,18 +135,6 @@ theorem brun_titchmarsh_interval1129 :
       exact ⟨⟨hp.2.one_le, by omega⟩, hp.2⟩
     exact_mod_cast hc
   · exact brun_titchmarsh_pos1129 x H hx hH
-
-/-- The damped prime series of damped_prime_sum1129 is summable for N at least 1. -/
-theorem summable_damped_prime1129 (N : ℕ) (hN : 1 ≤ N) :
-    Summable (fun p : Nat.Primes => Real.exp (-(2 * ((p : ℕ) : ℝ)) / N)) := by
-  have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  have h := (Real.summable_exp_nat_mul_iff (a := -2 / (N : ℝ))).2
-    (div_neg_of_neg_of_pos (by norm_num) hNr)
-  have h2 := h.comp_injective Nat.Primes.coe_nat_injective
-  refine h2.congr (fun p => ?_)
-  show Real.exp _ = Real.exp _
-  congr 1
-  ring
 
 /-- Chebyshev's upper bound with an explicit constant, from Mathlib's
 Chebyshev.pi_le_log4_mul_div: the number of primes up to m is at most 6 m / log m for m

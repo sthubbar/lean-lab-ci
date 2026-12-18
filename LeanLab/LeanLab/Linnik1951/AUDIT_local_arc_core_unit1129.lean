@@ -26,6 +26,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.SPLIT_local_arc_core_unit1622
 import LeanLab.Linnik1951.FALSE_local_arc_core_unit_main1622
+import LeanLab.Linnik1951.SPLIT_unit_core_lower1129
 
 namespace LeanLab.Linnik1951
 
@@ -161,21 +162,6 @@ theorem not_core_unit_integral_and_core_unit1129 : ¬ (
   rw [hX] at hk
   refine le_trans hk (le_of_eq ?_)
   ring
-
-/-- LEAF: the core integral at the unit modulus and the residual four has the true order N
-over log squared N. By the prime number theorem and partial summation the prime series on
-the interval of length two over N around the origin is N over log N times 1 over
-1 plus 2 pi i N z, up to o of N over log N, so the integral of its square is 2 over
-1 plus 4 pi squared times N over log squared N, up to o of that. P0093 page 160 display 5.5
-and page 161 equations 6.1 to 6.3 read on the core in place of the whole arc. No GRH is
-needed. Class HARD. -/
-theorem unit_core_lower1129 :
-    ∃ c : ℝ, 0 < c ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 < N →
-      c * (N : ℝ) / Real.log N ^ 2 ≤
-        ‖(∫ z in -(1 / (N : ℝ))..(1 / (N : ℝ)),
-            primeFourier111 N z ^ 2 *
-              Complex.exp (((2 * Real.pi * (((4 : ℤ)) : ℝ) * z : ℝ) : ℂ) * Complex.I))‖ := by
-  sorry
 
 /-- The unit modulus is at most N to the one tenth. -/
 theorem one_le_tenth_ua1129 (N : ℕ) (hN : 1 ≤ N) :
