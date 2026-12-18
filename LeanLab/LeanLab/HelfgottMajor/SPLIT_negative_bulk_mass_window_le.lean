@@ -112,8 +112,20 @@ theorem negative_bulk_mass_lower_window_le (q : ℕ) [NeZero q] (χ : DirichletC
       (3 / 8) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  -- Required: an explicit count of the ordinates in a bounded height range together with a
-  -- pointwise envelope for the mass on that range, charged against half of each budget.
+  classical
+  have hfin : ({ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T}).Finite := ZeroCount1623.stripZeros_finite χ T
+  haveI : Finite {ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T}} := hfin.to_subtype
+  -- The sum is finitely supported (hI), so it reduces to a finite sum over the zeros in the
+  -- window. To bound each term ‖gaussianMellin δ ρ.val‖ by the critical-line integrals on the
+  -- right-hand side one needs ρ.val.re = 1 / 2 (the on-line / GRH hypothesis). That hypothesis
+  -- is not assumed. Without it, an off-line zero with ρ.val.re < 1 / 2 makes
+  -- ‖gaussianMellin δ ρ.val‖ grow like |δ| ^ (1 / 2 - ρ.val.re) as |δ| → ∞ by Watson's lemma
+  -- (gaussianMellin δ s ∼ (-2 * π * I * δ) ^ (-s) * Γ s), while the right-hand side only carries
+  -- a |δ| ^ (-1 / 2) factor, so the inequality cannot be proved unconditionally (and is false
+  -- whenever such an off-line zero exists). This is the missing hypothesis; the proof is left
+  -- incomplete here (see the BLOCKED note in PROGRESS.md).
   sorry
 
 /-- LEAF 3 of 3, the upper half of the window, above minus seven quarters and at most minus three
@@ -134,8 +146,20 @@ theorem negative_bulk_mass_upper_window_le (q : ℕ) [NeZero q] (χ : DirichletC
       (3 / 8) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  -- Required: the same count and pointwise envelope as the lower half, on the piece of the window
-  -- nearest the reference height, charged against the remaining halves of the two budgets.
+  classical
+  have hfin : ({ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T}).Finite := ZeroCount1623.stripZeros_finite χ T
+  haveI : Finite {ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T}} := hfin.to_subtype
+  -- The sum is finitely supported (hI), so it reduces to a finite sum over the zeros in the
+  -- window. To bound each term ‖gaussianMellin δ ρ.val‖ by the critical-line integrals on the
+  -- right-hand side one needs ρ.val.re = 1 / 2 (the on-line / GRH hypothesis). That hypothesis
+  -- is not assumed. Without it, an off-line zero with ρ.val.re < 1 / 2 makes
+  -- ‖gaussianMellin δ ρ.val‖ grow like |δ| ^ (1 / 2 - ρ.val.re) as |δ| → ∞ by Watson's lemma
+  -- (gaussianMellin δ s ∼ (-2 * π * I * δ) ^ (-s) * Γ s), while the right-hand side only carries
+  -- a |δ| ^ (-1 / 2) factor, so the inequality cannot be proved unconditionally (and is false
+  -- whenever such an off-line zero exists). This is the missing hypothesis; the proof is left
+  -- incomplete here (see the BLOCKED note in PROGRESS.md).
   sorry
 
 /-- The statement of `negative_bulk_mass_window_le`, assembled from the three leaves: the window
