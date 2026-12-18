@@ -98,7 +98,10 @@ theorem leaf_wuHux_density_high_band_middle :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K₀, B₀, hK₀, hB₀, hbound⟩ := leaf_wuHux_density_high_band
+  refine ⟨K₀, B₀, hK₀, hB₀, ?_⟩
+  intro T σ hT hσ5 hσ11
+  exact hbound T σ hT (by linarith) (by linarith)
 
 /-- LEAF: the upper third of the high threshold band. Restricting the target band to
 `11 / 12 ≤ σ ≤ 1` gives the zero density estimate with the target exponent on this
