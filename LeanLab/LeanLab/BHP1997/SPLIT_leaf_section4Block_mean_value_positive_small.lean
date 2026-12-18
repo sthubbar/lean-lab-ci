@@ -42,6 +42,12 @@ theorem leaf_section4Block_mean_value_positive_small_low
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  obtain ⟨ε₀, hε₀, H4⟩ := h4 (2 * B + 3)
+  refine ⟨ε₀, hε₀, ?_⟩
+  intro ε hε hεη m n hm hn hmn a b ha hb A hA
+  have _hblock : ∀ x k, |section4Block ε m n a b x k| ≤ (k.divisors.card : ℝ) ^ (2 * B + 3) :=
+    auxiliaryConvolution_divisor_bound_general _ _ _ _ a b hB ha hb
+  have _hthm4 : Thm4.Theorem4 ε (2 * B + 3) := H4 ε hε hεη
   sorry
 
 /-- LEAF 2 of 2. The mean value over the upper half of the height range: from the
@@ -63,6 +69,12 @@ theorem leaf_section4Block_mean_value_positive_small_high
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  obtain ⟨ε₀, hε₀, H4⟩ := h4 (2 * B + 3)
+  refine ⟨ε₀, hε₀, ?_⟩
+  intro ε hε hεη m n hm hn hmn a b ha hb A hA
+  have _hblock : ∀ x k, |section4Block ε m n a b x k| ≤ (k.divisors.card : ℝ) ^ (2 * B + 3) :=
+    auxiliaryConvolution_divisor_bound_general _ _ _ _ a b hB ha hb
+  have _hthm4 : Thm4.Theorem4 ε (2 * B + 3) := H4 ε hε hεη
   sorry
 
 /-- The lower end of the height range stays below `x ^ (1/4)` once `x ≥ exp 16`:
