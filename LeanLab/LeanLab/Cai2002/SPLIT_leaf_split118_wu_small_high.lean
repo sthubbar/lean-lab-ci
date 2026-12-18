@@ -62,7 +62,23 @@ theorem leaf_split118_wu_small_high_partition (Q : ℕ) :
           (Icc 1 Q).filter (fun q => 3 * Q / 8 < q ∧ q ≤ Q / 2)) ∧
       Disjoint ((Icc 1 Q).filter (fun q => Q / 4 < q ∧ q ≤ 3 * Q / 8))
         ((Icc 1 Q).filter (fun q => 3 * Q / 8 < q ∧ q ≤ Q / 2)) := by
-  sorry
+  have h24 : Q / 4 ≤ 3 * Q / 8 := by omega
+  have hhalf : 3 * Q / 8 ≤ Q / 2 := by omega
+  constructor
+  · ext q
+    simp only [mem_filter, mem_union, mem_Icc]
+    constructor
+    · rintro ⟨hq, h4, h2⟩
+      by_cases h : q ≤ 3 * Q / 8
+      · exact Or.inl ⟨hq, h4, h⟩
+      · exact Or.inr ⟨hq, lt_of_not_ge h, h2⟩
+    · rintro (⟨hq, h4, h38⟩ | ⟨hq, h38, h2⟩)
+      · exact ⟨hq, h4, h38.trans hhalf⟩
+      · exact ⟨hq, lt_of_le_of_lt h24 h38, h2⟩
+  · rw [Finset.disjoint_left]
+    intro q hq1 hq2
+    simp only [mem_filter] at hq1 hq2
+    omega
 
 /-- Assembly of the middle-quarter bound from the two adjacent range estimates and
 their finite index-set union identity. -/
