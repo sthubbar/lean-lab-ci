@@ -10,7 +10,14 @@ open Classical in
 so its floor is the constant one. -/
 theorem leaf_r2_small_low_l_half_floor (x : ℝ) :
     ⌊x ^ (1 / 2)⌋₊ = 1 := by
-  sorry
+  have h : (1 : ℕ) / 2 = 0 := by norm_num
+  have h₁ : x ^ ((1 : ℕ) / 2 : ℕ) = 1 := by
+    rw [h]
+    simp
+  have h₂ : ⌊(x ^ ((1 : ℕ) / 2 : ℕ) : ℝ)⌋₊ = 1 := by
+    rw [h₁]
+    <;> norm_num [Nat.cast_one]
+  simpa [h] using h₂
 
 /-- LEAF: A nonprincipal character modulo a positive modulus has conductor strictly greater
 than one. -/

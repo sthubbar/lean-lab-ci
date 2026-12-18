@@ -1,4 +1,11 @@
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxA
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxB
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxC
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxD
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxE
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxF
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_AuxG
 
 /-!
 Split of `negative_bottom_gaussian_lower_window_mid_high` in
@@ -65,9 +72,15 @@ theorem negative_bottom_gaussian_lower_window_mid_high_lipschitz (δ : ℝ) {t�
     |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ -
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤
       24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  have h_main : |‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I)‖ - ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖| ≤ 24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-    sorry
-  exact h_main
+  rcases le_total |δ| 1 with hδ | hδ
+  · have hval := TestSD.small_delta_vals_p1 δ hδ h₁lo h₁hi h₂lo h₂hi
+    have hval' : ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
+        gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ ≤
+        24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
+      simpa only [p1_mellinVal_eq_gaussianMellin] using hval
+    exact (abs_norm_sub_norm_le _ _).trans hval'
+  · simpa only [gaussianMellin, e, Complex.ofReal_neg, Complex.ofReal_one, neg_one_mul, one_mul,
+      sub_eq_add_neg] using d431_large_delta_step hδ h₁lo h₁hi h₂lo h₂hi
 
 /-- The statement of `negative_bottom_gaussian_lower_window_mid_high`, assembled from the midpoint
 value comparison and the Lipschitz bound of the norm: the ordinate is within one ninety sixth of the
@@ -91,4 +104,3 @@ theorem negative_bottom_gaussian_lower_window_mid_high_split (δ : ℝ) {t : ℝ
   linarith
 
 end LeanLab.HelfgottMajor.Decomp431a
-
