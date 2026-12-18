@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.VonMangoldt715
+import LeanLab.HelfgottMajor.VonMangoldtPole1218
 import Mathlib
 
 /-!
@@ -146,7 +146,7 @@ theorem tsum_one_div_rpow_eleven_tenths_le :
 `∑ Λ(n) n^{-11/10} ≤ 1.03883 ζ(11/10) ≤ 1.03883 · 11 ≤ 11.7`. -/
 theorem vonMangoldt_tsum_eleven_tenths_le_split :
     ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (11 / 10 : ℝ) ≤ 11.7 := by
-  have h := SplitPrincipalBorder.vonMangoldt_real_pole_bound (x := 11/10) (by norm_num) (by norm_num)
+  have h := VonMangoldtPole1218.vonMangoldt_real_pole_bound (x := 11/10) (by norm_num) (by norm_num)
   exact h.trans (by norm_num)
 
 end LeanLab.HelfgottMajor.SplitVonMangoldtTsum
