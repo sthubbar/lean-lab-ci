@@ -254,14 +254,54 @@
    "file": "LeanLab/LeanLab/Cai2002/SPLIT_LEAF_trivial_char_sum_bound.lean",
    "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
    "seconds": 1217
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_large_low_l.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 57
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_split118_wu_small.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 28
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_split118_wu_small_low.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 28
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_conductor.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 50
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_lemma25_short.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 39
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118SieveTwoRemainder.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 60
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split306TwoParamC.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 46
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Burst8P2.lean",
+   "result": "SKIP imports failed: import build killed, memory 11088 MB",
+   "seconds": 2014
   }
  ],
  "summary": {
   "files": 269,
   "declarations_closed": 1,
   "sites": 1,
-  "skipped": 2,
-  "seconds": 8317
+  "skipped": 3,
+  "seconds": 10643
  },
  "selftest": {
   "ok": true,
