@@ -11,7 +11,7 @@ the square contributes no sign condition to the target product. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg_square
     (ε x : ℝ) (q : ℕ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 := by
-  sorry
+    exact sq_nonneg ((q : ℝ) * sieveQ ε x)
 
 /-- LEAF The window-power step: for `1 ≤ x` the base of the power is nonnegative, and a
 nonnegative real raised to any real exponent, here `11 / 20 + ε` with arbitrary real `ε`,
@@ -19,14 +19,15 @@ is nonnegative, so the power factor contributes no sign condition. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg_window_rpow
     (ε x : ℝ) (hx : 1 ≤ x) :
     0 ≤ x ^ (11 / 20 + ε) := by
-  sorry
+    have h : 0 ≤ x := by linarith
+    exact Real.rpow_nonneg h
 
 /-- LEAF The logarithm step: the real logarithm is nonnegative for `1 ≤ x`, with equality
 at `x = 1`; this is the base of the logarithmic power in the target product. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg_log
     (x : ℝ) (hx : 1 ≤ x) :
     0 ≤ Real.log x := by
-  sorry
+    exact Real.log_nonneg hx
 
 /-- LEAF The logarithmic-power step: a nonnegative real raised to any real exponent is
 nonnegative, so `Real.log x ^ (-A)` is nonnegative whenever `0 ≤ Real.log x`, covering
@@ -34,7 +35,7 @@ the degenerate zero base at `x = 1` and every sign of `A`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg_log_rpow
     (A x : ℝ) (hlog : 0 ≤ Real.log x) :
     0 ≤ Real.log x ^ (-A) := by
-  sorry
+    exact Real.rpow_nonneg hlog
 
 /-- Nonnegativity of the common size factor of the second upper-window reference bound,
 assembled from its square, window-power, logarithm and logarithmic-power steps. -/
