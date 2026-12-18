@@ -11,7 +11,7 @@ at least Y to the power c1, c1 = 1/15 + 7 θ2/15 - ε, about 1/8, while Q is bel
 power θ2/2, about 1/16.
 AI wrote the Lean code. CLOUD S130. Goldbach is open.
 -/
-import LeanLab.BHP1997.Theorem1CoprimeTwinS72
+import LeanLab.BHP1997.S72CoprimeLocalEnergy
 import LeanLab.BHP1997.DecompC165d
 
 namespace LeanLab.BHP1997.S130CoprimeWeights
@@ -325,13 +325,26 @@ theorem upper_short_weight_coprime (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.
   exact upper_prime_le_norm_coeff hε0 (le_of_max_le_right hx) hm
     (hX x (le_of_max_le_left hx) m hm)
 
-/-- Pages 43 to 53: exactly the statement of
-DecompC165b.CoprimeTwinS72.section5_weights_coprime, from the two twins above, combined as in
-DecompC165d.section5_weights. No new sorry: CONDITIONAL only on the existing Section 5
-leaves already used by DecompC165d.section5_weights, see #print axioms in the build log. -/
-theorem section5_weights_coprime_of_s130 :
-    type_of% @DecompC165b.CoprimeTwinS72.section5_weights_coprime := by
-  intro h4 h9
+end LeanLab.BHP1997.S130CoprimeWeights
+
+namespace LeanLab.BHP1997.DecompC165b.CoprimeTwinS72
+open Classical Complex Decomp132
+open LeanLab.BHP1997.Theorem1CoprimeTwinS72
+open LeanLab.BHP1997.S130CoprimeWeights
+
+/-- P0069 Section 5 pages 43 to 53. The right weights sandwich the prime indicator
+and vanish on short interval entries sharing a factor with a modulus at most Q.
+CONDITIONAL on the existing Section 5 analytic inputs. -/
+theorem section5_weights_coprime (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) :
+    ∃ B0 η : ℝ, 0 < η ∧ ∀ B ε : ℝ, B0 ≤ B → 0 < ε → ε < η →
+      ∃ (v0 v1 : ℝ) (b0 b1 : ℝ → ℕ → ℝ),
+        0.05 < v0 ∧ v0 ≤ v1 ∧ v1 < 2.2 ∧
+        RightConditions ε B v0 b0 ∧ RightConditions ε B v1 b1 ∧
+        (∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+          ∀ m ∈ rightInterval ε x,
+            b0 x m ≤ primeWeight m ∧ primeWeight m ≤ b1 x m) ∧
+        CoprimeSupport ε (fun x m => (b0 x m : ℂ)) ∧
+        CoprimeSupport ε (fun x m => (b1 x m : ℂ)) := by
   obtain ⟨B0, η0, hη0, h0⟩ := lower_short_weight_coprime h4 h9
   obtain ⟨B1, η1, hη1, h1⟩ := upper_short_weight_coprime h4 h9
   refine ⟨max B0 B1, min η0 η1, lt_min hη0 hη1, ?_⟩
@@ -347,5 +360,15 @@ theorem section5_weights_coprime_of_s130 :
   have hmono : v0 ≤ v1 := DecompC165b.right_density_mono hε hb0 hb1
     ⟨max X0 X1, fun x hx m hm => (hsand x hx m hm).1.trans (hsand x hx m hm).2⟩
   exact ⟨v0, v1, b0, b1, hv0, hmono, hv1, hb0, hb1, ⟨max X0 X1, hsand⟩, hc0, hc1⟩
+
+end LeanLab.BHP1997.DecompC165b.CoprimeTwinS72
+
+namespace LeanLab.BHP1997.S130CoprimeWeights
+
+/-- Pages 43 to 53. The statement of the coprime Section 5 weights.
+CONDITIONAL on the existing Section 5 analytic inputs. -/
+theorem section5_weights_coprime_of_s130 :
+    type_of% @DecompC165b.CoprimeTwinS72.section5_weights_coprime := by
+  exact DecompC165b.CoprimeTwinS72.section5_weights_coprime
 
 end LeanLab.BHP1997.S130CoprimeWeights
