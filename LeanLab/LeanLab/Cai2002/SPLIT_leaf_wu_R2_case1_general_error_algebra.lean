@@ -23,14 +23,36 @@ theorem leaf_wu_R2_case1_general_error_algebra_qsquare
     4 * Q' ^ 2 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) ≤
       4 * C * Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) *
         (Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by
-  sorry
+  have hxpos : 0 < x := by linarith
+  have hlog0 : 0 ≤ Real.log x := Real.log_nonneg hx
+  have hxθ : 0 ≤ x ^ θ := Real.rpow_nonneg hxpos.le _
+  have hwindow : 0 ≤ x ^ θ * Lf / x + 1 := by
+    have hmul : 0 ≤ x ^ θ * Lf := mul_nonneg hxθ hLf
+    have hdiv : 0 ≤ x ^ θ * Lf / x := div_nonneg hmul hxpos.le
+    linarith
+  have hfactor : 0 ≤ 4 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by
+    have hlog3 : 0 ≤ Real.log x ^ 3 := by positivity
+    have hinner : 0 ≤ C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1) :=
+      mul_nonneg (mul_nonneg hC.le hlog3) hwindow
+    positivity
+  have hQmul : Q' * Q' ≤ Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) :=
+    mul_le_mul_of_nonneg_left hQ hQ'0
+  have hmul := mul_le_mul_of_nonneg_left hQmul hfactor
+  calc
+    4 * Q' ^ 2 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) =
+        4 * (Q' * Q') * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by ring
+    _ ≤ 4 * (Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B)) *
+        (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := hmul
+    _ = 4 * C * Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) *
+        (Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by ring
 
 /-- LEAF: Drop the natural-number floor from the outer exponent using the elementary
 floor bound, for x at least one. -/
 theorem leaf_wu_R2_case1_general_error_algebra_floor_le
     (θ ε x : ℝ) (hx : 1 ≤ x) :
     ((⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℕ) : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) := by
-  sorry
+  have hx0 : 0 ≤ x := by linarith
+  exact Nat.floor_le (Real.rpow_nonneg hx0 _)
 
 /-- LEAF: Combine the two powers of x after substituting the floor bound: for x at least
 one and 0 ≤ Lf ≤ x ^ ((5 * θ - 3) / 2 - ε), the window factor is at most
@@ -39,7 +61,25 @@ theorem leaf_wu_R2_case1_general_error_algebra_window_power
     (θ ε x Lf : ℝ) (hx : 1 ≤ x) (hLf0 : 0 ≤ Lf)
     (hLf : Lf ≤ x ^ ((5 * θ - 3) / 2 - ε)) :
     x ^ θ * Lf / x + 1 ≤ x ^ ((7 * θ - 5) / 2 - ε) + 1 := by
-  sorry
+  have hxpos : 0 < x := by linarith
+  have hxθ : 0 ≤ x ^ θ := Real.rpow_nonneg hxpos.le _
+  have hcoef : 0 ≤ x ^ θ / x := by positivity
+  have hmul : x ^ θ * Lf / x ≤ x ^ θ * (x ^ ((5 * θ - 3) / 2 - ε)) / x :=
+    mul_le_mul_of_nonneg_left hLf hcoef
+  have hprod : x ^ θ * (x ^ ((5 * θ - 3) / 2 - ε)) =
+      x ^ (θ + ((5 * θ - 3) / 2 - ε)) := by
+    rw [Real.rpow_add hxpos]
+  have hdiv : x ^ (θ + ((5 * θ - 3) / 2 - ε)) / x =
+      x ^ (θ + ((5 * θ - 3) / 2 - ε) - 1) := by
+    rw [show θ + ((5 * θ - 3) / 2 - ε) =
+      (θ + ((5 * θ - 3) / 2 - ε) - 1) + 1 by ring]
+    rw [Real.rpow_add hxpos, Real.rpow_one]
+    field_simp
+  calc
+    x ^ θ * Lf / x + 1 ≤ x ^ θ * (x ^ ((5 * θ - 3) / 2 - ε)) / x + 1 := by linarith
+    _ = x ^ (θ + ((5 * θ - 3) / 2 - ε)) / x + 1 := by rw [hprod]
+    _ = x ^ (θ + ((5 * θ - 3) / 2 - ε) - 1) + 1 := by rw [hdiv]
+    _ = x ^ ((7 * θ - 5) / 2 - ε) + 1 := by congr 1 <;> ring
 
 /-- LEAF: The remaining scalar growth estimate after the Q' reduction, the floor bound
 and the power combination: the scalar left side is at most K x ^ θ / log x ^ (A + 5)
