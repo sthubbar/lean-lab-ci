@@ -495,6 +495,117 @@ theorem leaf_wu_R2_case1_general_block_card :
         linarith
     _ = 4 * Q' ^ 2 := by ring
 
+private theorem priv_error_algebra_counterexample :
+    (0 < (1 / 10 : ℝ)) ∧ (3 / 5 + 1 / 10 ≤ (1 : ℝ)) ∧ ((1 : ℝ) ≤ 1) ∧
+      (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+      ¬ (∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x → ∀ Q' : ℝ, 1 ≤ Q' →
+        Q' ≤ x ^ ((1 : ℝ) - 1 / 2) / Real.log x ^ (1 : ℝ) →
+        4 * Q' ^ 2 * ((1 : ℝ) * Real.log x ^ 3 *
+            (x ^ 1 * ((⌊x ^ ((5 * 1 - 3) / 2 - 1 / 10)⌋₊ : ℕ) : ℝ) / x + 1)) ≤
+          K * Q' * x ^ 1 / Real.log x ^ ((1 : ℝ) + 5)) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  rintro ⟨K, x0, hK, H⟩
+  set s : ℝ := max 3 (max (K + 1) x0) with hs
+  set x : ℝ := s ^ 4 with hx
+  set Q : ℝ := x ^ ((1 : ℝ) - 1 / 2) / Real.log x ^ (1 : ℝ) with hQ
+  have hs3 : 3 ≤ s := by
+    simpa [hs] using le_max_left 3 (max (K + 1) x0)
+  have hsK : K < s := by
+    have hK1 : K + 1 ≤ s := by
+      exact le_trans (le_max_left (K + 1) x0) (by
+        simpa [hs] using le_max_right 3 (max (K + 1) x0))
+    linarith
+  have hsx0 : x0 ≤ s := by
+    exact le_trans (le_max_right (K + 1) x0) (by
+      simpa [hs] using le_max_right 3 (max (K + 1) x0))
+  have hspos : 0 < s := by linarith
+  have hxpos : 0 < x := by
+    simp only [hx]
+    positivity
+  have hx0 : x0 ≤ x := by
+    have hspow : s ≤ s ^ 4 := le_self_pow₀ (by linarith) (by norm_num)
+    simpa [hx] using hspow.trans hsx0
+  have hlogx : Real.log x = 4 * Real.log s := by
+    simp only [hx, Real.log_pow]
+  have hlogxpos : 0 < Real.log x := by
+    rw [hlogx]
+    exact Real.log_pos (by linarith)
+  have hsqrt : x ^ ((1 : ℝ) - 1 / 2) = s ^ 2 := by
+    calc
+      x ^ ((1 : ℝ) - 1 / 2) = ((s ^ 2) ^ 2) ^ ((1 : ℝ) - 1 / 2) := by
+        simp only [hx]
+        congr 1
+        ring
+      _ = (s ^ 2) ^ (2 * ((1 : ℝ) - 1 / 2)) :=
+        (Real.rpow_mul (by positivity) 2 ((1 : ℝ) - 1 / 2)).symm
+      _ = s ^ 2 := by
+        have he : (2 : ℝ) * ((1 : ℝ) - 1 / 2) = 1 := by ring
+        rw [he, Real.rpow_one]
+  have hlogs_le : Real.log s ≤ s - 1 := Real.log_le_sub_one_of_pos hspos
+  have hlogs4 : 4 * Real.log s ≤ s ^ 2 := by
+    have hsquare : 4 * (s - 1) ≤ s ^ 2 := by
+      nlinarith [sq_nonneg (s - 2)]
+    linarith
+  have hQ1 : 1 ≤ Q := by
+    simp only [hQ]
+    rw [hsqrt, hlogx]
+    apply (le_div_iff₀ (by linarith : 0 < 4 * Real.log s)).2
+    linarith
+  have hQupper : Q ≤ x ^ ((1 : ℝ) - 1 / 2) / Real.log x ^ (1 : ℝ) := by
+    simp only [hQ]
+  have hH := H x hx0 Q hQ1 hQupper
+  have hinner : 1 ≤ x ^ 1 * ((⌊x ^ ((5 * 1 - 3) / 2 - 1 / 10)⌋₊ : ℕ) : ℝ) / x + 1 := by
+    positivity
+  have hmain : 4 * Q ^ 2 * Real.log x ^ 3 ≤
+      K * Q * x ^ 1 / Real.log x ^ ((1 : ℝ) + 5) := by
+    have hscale : 1 ≤ (1 : ℝ) * Real.log x ^ 3 *
+        (x ^ 1 * ((⌊x ^ ((5 * 1 - 3) / 2 - 1 / 10)⌋₊ : ℕ) : ℝ) / x + 1) := by
+      nlinarith
+    have hfull : 4 * Q ^ 2 * ((1 : ℝ) * Real.log x ^ 3 *
+        (x ^ 1 * ((⌊x ^ ((5 * 1 - 3) / 2 - 1 / 10)⌋₊ : ℕ) : ℝ) / x + 1)) ≤
+        K * Q * x ^ 1 / Real.log x ^ ((1 : ℝ) + 5) := hH
+    have hlog6 : 0 < Real.log x ^ ((1 : ℝ) + 5) := by positivity
+    have hmul : 4 * Q ^ 2 * Real.log x ^ 3 * Real.log x ^ ((1 : ℝ) + 5) ≤
+        K * Q * x ^ 1 := (div_le_iff₀ hlog6).mp hfull
+    have hmul' : 4 * Q ^ 2 * Real.log x ^ 3 * Real.log x ^ ((1 : ℝ) + 5) ≤
+        K * Q * x ^ 1 := by simpa [pow_add, Real.log x ^ 2, Real.log x ^ 3] using hmul
+    have hQx : 0 < Q * x ^ 1 := by
+      have : 0 < Q := div_pos (Real.rpow_pos_of_pos hxpos _) hlogxpos
+      positivity
+    have hdiv : (4 * Q ^ 2 * Real.log x ^ 3 * Real.log x ^ ((1 : ℝ) + 5)) /
+        (Q * x ^ 1) ≤ K := (le_div_iff₀ hQx).mp hmul'
+    have hdiv' : (4 * Q ^ 2 * Real.log x ^ 3 * Real.log x ^ ((1 : ℝ) + 5)) /
+        (Q * x ^ 1) ≤ K := by simpa [pow_add] using hdiv
+    rw [hQ, hsqrt] at hdiv'
+    field_simp at hdiv'
+    nlinarith
+  have hlog3 : 1 < Real.log 3 := by
+    have h := Real.log_three_gt_d9
+    linarith
+  have hlog1 : 1 ≤ Real.log s := by
+    have hmono : Real.log 3 ≤ Real.log s := Real.log_le_log (by norm_num) (by linarith)
+    linarith
+  have hlogpow : 1 ≤ Real.log x ^ 8 := by
+    rw [hlogx]
+    have hfour : 1 ≤ 4 * Real.log s := by linarith
+    exact pow_le_pow_left₀ (by norm_num) hfour 8
+  have hxhalf : 1 ≤ x ^ ((1 : ℝ) - 1 / 2) := by
+    rw [hsqrt]
+    nlinarith [sq_nonneg (s - 1)]
+  have hgrowth : K < x ^ ((1 : ℝ) - 1 / 2) * Real.log x ^ 8 := by
+    have hprod : s ^ 2 * Real.log x ^ 8 ≥ s ^ 2 := by
+      exact mul_le_mul_of_nonneg_left hlogpow (sq_nonneg s)
+    have hss : s ^ 2 ≥ s := by
+      nlinarith [sq_nonneg (s - 1)]
+    rw [hsqrt] at hgrowth
+    nlinarith
+  have hcontra : 4 * x ^ ((1 : ℝ) - 1 / 2) * Real.log x ^ 8 ≤ K := by
+    have hfrom := hmain
+    rw [hQ, hsqrt] at hfrom
+    field_simp at hfrom
+    nlinarith
+  linarith
+
 /-- LEAF: the scalar bookkeeping that turns the block cardinality bound and the removal
 count into the logarithmic saving. The product 4 Q'^2 times the count error is at most
 K Q' x^theta / log x^(A + 5) for large x. -/
