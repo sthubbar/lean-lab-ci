@@ -442,6 +442,76 @@
    "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate200.lean",
    "result": "0 closed of 4 declarations, 0 of 4 sites named a tactic, 0 errors",
    "seconds": 27
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate260.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 13
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cover_upper.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cray_high_blocks_k_5000_7500.lean",
+   "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
+   "seconds": 20
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Chunk18.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Chunk19.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Chunk5.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Data.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Theorem1.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Dudek2014/Novelty1612.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 21
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp1539a.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp553b.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 357
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF10158.lean",
+   "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
+   "seconds": 516
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122LeafEvenMoment.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_moment_nu_succ_odd.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 429
   }
  ],
  "summary": {
@@ -449,7 +519,7 @@
   "declarations_closed": 3,
   "sites": 3,
   "skipped": 5,
-  "seconds": 6355
+  "seconds": 7714
  },
  "selftest": {
   "ok": true,
