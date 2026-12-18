@@ -644,6 +644,85 @@ private theorem splitL_pps_coprime_removal_small :
   exact hsum.trans (add_le_add le_rfl herr)
 
 
+/-- Reduction of both dyadic block leaves to the hybrid L1 bound of Wu 1993 pages 119
+to 128. If, over every dyadic conductor block with 1 at most Q' at most
+x ^ (theta - 1 / 2), the sum over conductors f in (Q', 2 Q'] and primitive characters
+chi mod f of the norms of the E_m sums is at most C * Q' ^ 2 * x ^ (theta / 2) times a
+fixed power of log x, then the leaf conclusion holds with B = C' + A + 5, r = 1 and
+K = C. The exponent algebra only uses theta at most 1, which gives
+Q' * log x ^ (C' + A + 5) at most x ^ (theta / 2). Class EASY. -/
+private theorem splitL_leaf_block_of_hybrid :
+    ∀ θ ε A : ℝ, 0 < ε → 3 / 5 + ε ≤ θ → θ ≤ 1 → 0 < A →
+      (∃ C : ℝ, 0 < C ∧ ∃ C' : ℝ, 0 < C' ∧ ∃ x1 : ℝ, ∀ x : ℝ, x1 ≤ x →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+      ∀ Q' : ℝ, 1 ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) →
+        ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+                ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          C * Q' ^ 2 * x ^ (θ / 2) * Real.log x ^ C') →
+      ∃ B : ℝ, 0 < B ∧ ∃ r : ℝ, 0 < r ∧ ∃ K : ℝ, 0 < K ∧ ∃ x0 : ℝ, ∀ x : ℝ, x0 ≤ x →
+      ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 1) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+      ∀ Q' : ℝ, log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / log x ^ B →
+        ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+                ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          K * Q' * x ^ θ / log x ^ (A + 5) := by
+  intro θ ε A hε hθ hθ1 hA hkey
+  obtain ⟨C, hC, C', hC', x1, hx1⟩ := hkey
+  refine ⟨C' + A + 5, by positivity, 1, one_pos, C, hC, max x1 (Real.exp 2), ?_⟩
+  intro x hx g hg M H Z hMHZ Q' hQ'1 hQ'2
+  have hx1' : x1 ≤ x := le_trans (le_max_left _ _) hx
+  have hxe : Real.exp 2 ≤ x := le_trans (le_max_right _ _) hx
+  have he12 : Real.exp 1 ≤ Real.exp 2 := Real.exp_le_exp.mpr (by norm_num)
+  have h2x : (2 : ℝ) ≤ x := by have := Real.exp_one_gt_d9; linarith
+  have hxpos : 0 < x := lt_of_lt_of_le (by norm_num) h2x
+  have hL1 : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) (he12.trans hxe)
+  have hLpos : 0 < Real.log x := by linarith
+  have hLB : 1 ≤ Real.log x ^ (C' + A + 5) := Real.one_le_rpow hL1 (by positivity)
+  have hLBC : 0 < Real.log x ^ (C' + A + 5) := Real.rpow_pos_of_pos hLpos _
+  have hP5 : 0 < Real.log x ^ (A + 5) := Real.rpow_pos_of_pos hLpos _
+  have hcon : ∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨hm1, hm2, hh1, hh2, hz1, hz2⟩ := hMHZ f χ
+    exact ⟨hm1, hm2.trans (div_le_self (Real.rpow_nonneg hxpos.le _) hLB), hh1, hh2, hz1, hz2⟩
+  have hQ'1' : (1 : ℝ) ≤ Q' := by
+    rw [Real.rpow_one] at hQ'1
+    linarith
+  have hQweak : Q' ≤ x ^ (θ - 1 / 2) := hQ'2.trans (div_le_self (Real.rpow_nonneg hxpos.le _) hLB)
+  have hsum := hx1 x hx1' g hg M H Z hcon Q' hQ'1' hQweak
+  have hQlog : Q' * Real.log x ^ (C' + A + 5) ≤ x ^ (θ - 1 / 2) := by
+    have h1 : Q' * Real.log x ^ (C' + A + 5) ≤
+        (x ^ (θ - 1 / 2) / Real.log x ^ (C' + A + 5)) * Real.log x ^ (C' + A + 5) :=
+      mul_le_mul_of_nonneg_right hQ'2 (Real.rpow_nonneg hLpos.le _)
+    rwa [div_mul_cancel₀ hLBC.ne'] at h1
+  have hhalf : θ - 1 / 2 ≤ θ / 2 := by linarith
+  have hkey2 : Q' * Real.log x ^ (C' + A + 5) ≤ x ^ (θ / 2) :=
+    hQlog.trans (Real.rpow_le_rpow_of_exponent_le (by linarith) hhalf)
+  have hreassoc : Real.log x ^ C' * Real.log x ^ (A + 5) = Real.log x ^ (C' + A + 5) := by
+    rw [← Real.rpow_add hLpos]
+  have hstep : C * Q' ^ 2 * x ^ (θ / 2) * Real.log x ^ C' * Real.log x ^ (A + 5)
+      ≤ C * Q' * x ^ θ := by
+    rw [hreassoc, pow_two]
+    calc C * (Q' * Q') * x ^ (θ / 2) * Real.log x ^ (C' + A + 5)
+        = C * Q' * x ^ (θ / 2) * (Q' * Real.log x ^ (C' + A + 5)) := by ring
+      _ ≤ C * Q' * x ^ (θ / 2) * x ^ (θ / 2) :=
+            mul_le_mul_of_nonneg_left hkey2 (by positivity)
+      _ = C * Q' * x ^ θ := by
+            have hexp : (θ / 2 + θ / 2 : ℝ) = θ := by ring
+            rw [← Real.rpow_add hxpos, hexp]
+  refine le_trans hsum ?_
+  rw [le_div_iff₀ hP5]
+  exact hstep
+
 open Classical in
 /-- LEAF: dyadic block estimate for large conductors in case I, where
 (5 * theta - 3) / 2 - epsilon is at most 1 / 2 + epsilon. For every Q' with
@@ -664,6 +743,11 @@ theorem leaf_wu_R2_large_conductor_pps_block :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
+  intro θ ε A hε hθ hθ1 hA hcase
+  -- All elementary glue is proved in splitL_leaf_block_of_hybrid. The remaining goal is
+  -- the hybrid L1 bound of Wu 1993 pages 119 to 128, relations 3.7 to 3.17, the
+  -- Perelli, Pintz and Salerno case. See PROGRESS.md, BLOCKED 2026-12-18.
+  refine splitL_leaf_block_of_hybrid θ ε A hε hθ hθ1 hA ?_
   sorry
 
 open Classical in
@@ -685,6 +769,11 @@ theorem leaf_wu_R2_large_conductor_ricci_block :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
+  intro θ ε A hε hθ hθ1 hA hcase
+  -- All elementary glue is proved in splitL_leaf_block_of_hybrid. The remaining goal is
+  -- the hybrid L1 bound of Wu 1993 pages 119 to 128, relations 3.7 to 3.17, the
+  -- Ricci case. See PROGRESS.md, BLOCKED 2026-12-18.
+  refine splitL_leaf_block_of_hybrid θ ε A hε hθ hθ1 hA ?_
   sorry
 
 private theorem splitL_tot_prod_primes_lower (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
