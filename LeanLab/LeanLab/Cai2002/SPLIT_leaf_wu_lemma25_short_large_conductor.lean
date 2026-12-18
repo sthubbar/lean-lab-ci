@@ -29,7 +29,64 @@ theorem leaf_wu_lemma25_short_large_conductor_budget :
     ∀ r X : ℝ, 0 < r → 3 ≤ X →
       ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (f : ℝ) ^ 3 ≤
         log X ^ (4 * r + 4) := by
-  sorry
+  intro r X hr hX
+  have hxpos : 0 < X := by linarith
+  have hxlog1 : 1 ≤ log X := by
+    have h1 : exp 1 ≤ X := by linarith [Real.exp_one_lt_d9]
+    exact (Real.le_log_iff_exp_le (by linarith)).2 h1
+  have hxlog0 : 0 < log X := by linarith
+  have ht0 : 0 ≤ log X ^ r := Real.rpow_nonneg hxlog0.le r
+  have hfloor2 : 1 ≤ ⌊log X ^ (r / 2)⌋₊ := by
+    apply Nat.le_floor
+    have h0 : 0 ≤ r / 2 := by linarith
+    simpa using Real.rpow_le_rpow (show (0 : ℝ) ≤ 1 by norm_num) hxlog1 h0
+  -- the interval holds at most ⌊log X ^ r⌋₊ conductors, since it starts above 1
+  have hcard : (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊).card ≤ ⌊log X ^ r⌋₊ := by
+    have hsub : Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊ ⊆
+        Ico (⌊log X ^ (r / 2)⌋₊ + 1) (⌊log X ^ r⌋₊ + 1) := fun f hf =>
+      Finset.mem_Ico.mpr ⟨(Finset.mem_Icc.mp hf).1, Nat.lt_succ_of_le (Finset.mem_Icc.mp hf).2⟩
+    calc (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊).card
+        ≤ (Ico (⌊log X ^ (r / 2)⌋₊ + 1) (⌊log X ^ r⌋₊ + 1)).card :=
+          Finset.card_le_card hsub
+      _ = ⌊log X ^ r⌋₊ + 1 - (⌊log X ^ (r / 2)⌋₊ + 1) := Finset.card_Ico _ _
+      _ ≤ ⌊log X ^ r⌋₊ := by omega
+  -- each cube is at most the top cube, so the sum is at most the fourth power of the top
+  have hterm : ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (f : ℝ) ^ 3 ≤
+      (⌊log X ^ r⌋₊ : ℝ) ^ 4 := by
+    have h1 : ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (f : ℝ) ^ 3 ≤
+        ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (⌊log X ^ r⌋₊ : ℝ) ^ 3 := by
+      apply Finset.sum_le_sum
+      intro f hf
+      have hf2 : (f : ℝ) ≤ (⌊log X ^ r⌋₊ : ℝ) := by
+        exact_mod_cast (Finset.mem_Icc.mp hf).2
+      exact pow_le_pow_left (by positivity) hf2 3
+    rw [Finset.sum_const, nsmul_eq_mul] at h1
+    have h2 : ((Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊).card : ℝ) ≤
+        (⌊log X ^ r⌋₊ : ℝ) := by exact_mod_cast hcard
+    calc ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (f : ℝ) ^ 3
+        ≤ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊).card * (⌊log X ^ r⌋₊ : ℝ) ^ 3 := h1
+      _ ≤ (⌊log X ^ r⌋₊ : ℝ) * (⌊log X ^ r⌋₊ : ℝ) ^ 3 :=
+          mul_le_mul_of_nonneg_right h2 (by positivity)
+      _ = (⌊log X ^ r⌋₊ : ℝ) ^ 4 := by ring
+  have hb4 : (log X ^ r) ^ 4 = log X ^ (4 * r) := by
+    have h1 : log X ^ (4 * r) = log X ^ (r * 4) := by rw [mul_comm 4 r]
+    have h2 : log X ^ (r * 4) = (log X ^ r) ^ 4 := Real.rpow_mul hxlog0.le r 4
+    rw [h1, h2]
+  have hge1 : (1 : ℝ) ≤ log X ^ 4 :=
+    Real.rpow_le_rpow (show (0 : ℝ) ≤ 1 by norm_num) hxlog1 (by norm_num)
+  have hsplit : log X ^ (4 * r + 4) = log X ^ (4 * r) * log X ^ 4 := by
+    rw [← Real.rpow_add hxlog0]
+    congr 1
+    ring
+  calc ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (f : ℝ) ^ 3
+      ≤ (⌊log X ^ r⌋₊ : ℝ) ^ 4 := hterm
+    _ ≤ (log X ^ r) ^ 4 := pow_le_pow_left ht0 (Nat.floor_le ht0) 4
+    _ = log X ^ (4 * r) := hb4
+    _ ≤ log X ^ (4 * r) * log X ^ 4 := by
+        have hstep : log X ^ (4 * r) * 1 ≤ log X ^ (4 * r) * log X ^ 4 :=
+          mul_le_mul_of_nonneg_left hge1 (Real.rpow_nonneg hxlog0.le (4 * r))
+        simpa using hstep
+    _ = log X ^ (4 * r + 4) := hsplit.symm
 
 open Classical in
 /-- The large-conductor estimate assembled from the single-character bound and the
