@@ -1,0 +1,130 @@
+{
+ "run_id": "202612180803",
+ "shard": 0,
+ "shards": 1,
+ "mirror_sha": "5d03baaeff45772156ab573ff0dc6806547a731d",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_split_small_shift_oscillating_phase.lean",
+   "result": "0 sites closed",
+   "seconds": 1643
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_lower_window_mid_low.lean",
+   "result": "0 sites closed",
+   "seconds": 812
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_bennett_small_ell_zero_count.lean",
+   "result": "0 sites closed",
+   "seconds": 344
+  }
+ ],
+ "summary": {
+  "requests": 4,
+  "http429": 0,
+  "http_other": 0,
+  "empty": 0,
+  "tried": 4,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 3,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 2804
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
