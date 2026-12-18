@@ -1,4 +1,5 @@
 import LeanLab.Cai2002.SPLIT_leaf118TwoF_tail_card_four_half
+import LeanLab.ChenExplicit.GammaBounds
 
 open Finset Real
 
@@ -45,7 +46,14 @@ open Classical in
 /-- LEAF: the numerical estimate `exp(gamma) - 3/2 - 1/8 ≥ 3/20`, written as `3/40 ≤ (exp(gamma) - 3/2 - 1/8)/2`. -/
 theorem leaf118TwoF_card_four_simplex_exp_gamma :
     3 / 40 ≤ (Real.exp Real.eulerMascheroniConstant - 3 / 2 - 1 / 8) / 2 := by
-  sorry
+  have hglo := LeanLab.ChenExplicit.Gamma.gamma_gt
+  have hlo := Real.sum_le_exp_of_nonneg (x := (0.5772 : ℝ)) (by norm_num) 8
+  simp only [sum_range_succ, sum_range_zero, Nat.factorial] at hlo
+  norm_num at hlo
+  have hlow : Real.exp (0.5772 : ℝ) < Real.exp Real.eulerMascheroniConstant :=
+    Real.exp_lt_exp.mpr (by linarith)
+  norm_num at hlow ⊢
+  linarith
 
 private lemma integral_Ioc_le_sum_three (G : ℝ → ℝ) (hG : ∀ t1, 0 ≤ G t1)
     {a0 a1 a2 a3 : ℝ} (h01 : a0 ≤ a1) (h12 : a1 ≤ a2) (h23 : a2 ≤ a3) :
