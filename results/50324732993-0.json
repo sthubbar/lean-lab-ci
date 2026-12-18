@@ -1,0 +1,173 @@
+{
+ "run_id": "50324732993",
+ "shard": 0,
+ "shards": 8,
+ "mirror_sha": "2cd8f9c025f87bd3e42ba41d6af5753a99d93a90",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second_reference_integral_split.lean",
+   "declaration": "LEAF_f8732_principal_upper_window_second_reference_integral_split_window_lower_pos",
+   "tactic": "positivity",
+   "line": 20,
+   "old": "  sorry",
+   "new": "  positivity"
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg.lean",
+   "declaration": "LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg_eq_case",
+   "tactic": "norm_num",
+   "line": 16,
+   "old": "  sorry",
+   "new": "  norm_num"
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg.lean",
+   "declaration": "LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg_lt_case",
+   "tactic": "linarith",
+   "line": 22,
+   "old": "  sorry",
+   "new": "  linarith"
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/Decomp1544c.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/Decomp243a.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 244
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/BuchstabIntegral517.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Burst1129Lemma33ShiftSplit.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 270
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp437a.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp437g.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp561b.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 8
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF6082.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `simp`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHea",
+   "seconds": 40
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF6475.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 40
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF7577.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF9900.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 41
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129EM0Families.lean",
+   "result": "0 closed of 10 declarations, 0 of 10 sites named a tactic, 0 errors",
+   "seconds": 42
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Bridge.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1CutFar.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 2 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 36
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Kept.lean",
+   "result": "0 closed of 10 declarations, 0 of 10 sites named a tactic, 0 errors",
+   "seconds": 26
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1KeptFull.lean",
+   "result": "0 closed of 9 declarations, 0 of 9 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122UpD52Combine.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Refute_leaf_mean_value_at_fixed_height.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1129Leaf523Split.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S130CoprimeLocalEnergy.lean",
+   "result": "SKIP imports failed: info: LeanLab/BHP1997/FourExponentMesh517.lean:118:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_mesh_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BHP1997/FourExponentCells517.lean:97:0: 'LeanLab.BHP1997.LowerShortC165.four_exponent_log_cell_error' depends on ax",
+   "seconds": 321
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second_reference_integral_split.lean",
+   "result": "1 closed",
+   "seconds": 63
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_lower_cross_term.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 35
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_lower_small_full.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg.lean",
+   "result": "2 closed",
+   "seconds": 24
+  }
+ ],
+ "summary": {
+  "files": 258,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 1235
+ },
+ "selftest": {
+  "ok": true,
+  "why": "3 closed",
+  "closed": [
+   "sweep_selftest_a by norm_num",
+   "sweep_selftest_b by nlinarith",
+   "sweep_selftest_c by norm_num"
+  ]
+ }
+}
