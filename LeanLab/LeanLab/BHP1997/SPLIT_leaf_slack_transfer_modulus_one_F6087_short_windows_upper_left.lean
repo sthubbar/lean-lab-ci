@@ -52,6 +52,8 @@ theorem leaf_slack_transfer_modulus_one_F6087_short_windows_upper_left_lower
                   Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  refine ⟨0, ?_⟩
+  intro x hx q hq hq1 z hzl hzu hzmid hztwothird h5sixth hupper
   sorry
 
 /-- LEAF 2 of 2. Step: the upper half of the left short-window band, with the added bound
@@ -83,6 +85,8 @@ theorem leaf_slack_transfer_modulus_one_F6087_short_windows_upper_left_upper
                   Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  refine ⟨0, ?_⟩
+  intro x hx q hq hq1 z hzl hzu hzmid hztwothird h5sixth hlower
   sorry
 
 /-- Assemble the two halves through the midpoint case split, using the larger leaf constant
