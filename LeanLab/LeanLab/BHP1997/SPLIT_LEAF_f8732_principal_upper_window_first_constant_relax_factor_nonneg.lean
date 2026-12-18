@@ -10,14 +10,14 @@ every modulus and every real input, including zero and negative values of the fa
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_nonneg_square
     (ε x : ℝ) (q : ℕ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 := by
-  sorry
+  nlinarith
 
 /-- LEAF The window-power step: for `x ≥ 1`, the real power of `x` with exponent
 `11 / 20 + ε` is nonnegative for every real `ε`. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_nonneg_window_rpow
     (ε x : ℝ) (hx : 1 ≤ x) :
     0 ≤ x ^ (11 / 20 + ε) := by
-  sorry
+  positivity
 
 /-- LEAF The logarithm step: the real logarithm is nonnegative on the window `x ≥ 1`,
 with equality at `x = 1`. -/
@@ -31,7 +31,7 @@ nonnegative for every real exponent, including the zero-base cases in Lean. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_nonneg_log_rpow
     (A x : ℝ) (hlog : 0 ≤ Real.log x) :
     0 ≤ Real.log x ^ (-A) := by
-  sorry
+  positivity
 
 /-- Nonnegativity of the full factor assembled from its square, window-power and
 logarithmic-power steps. -/
