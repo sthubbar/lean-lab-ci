@@ -355,6 +355,24 @@ theorem s145c_compositeMean_buckets :
   rw [s145c_compositeMean_eq hx1, add_sub_cancel_left]
   exact hX x ((le_max_left _ _).trans hx)
 
+/-- Exact quotient reindexing of one least prime factor bucket.
+MMS page 11 bottom display. -/
+theorem s145c_bucket_sum_reindex (x : ℝ) (p : ℕ) (a b : ℝ) :
+    (∑ n ∈ ints x (x + Task379.referenceLength x),
+        if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b then
+          Task361.roughIndicator (n / p) p else 0) =
+      ∑ m ∈ ((ints x (x + Task379.referenceLength x)).filter
+        (fun n : ℕ => p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b)).image
+          (fun n => n / p), Task361.roughIndicator m p := by
+  rw [Finset.sum_image]
+  · rw [Finset.sum_filter]
+  · intro n hn m hm hnm
+    have hn_dvd : p ∣ n := (Finset.mem_filter.mp hn).2.1
+    have hm_dvd : p ∣ m := (Finset.mem_filter.mp hm).2.1
+    calc n = (n / p) * p := (Nat.div_mul_cancel hn_dvd).symm
+      _ = (m / p) * p := by rw [hnm]
+      _ = m := Nat.div_mul_cancel hm_dvd
+
 /-- LEAF: MMS page 11 bottom display, Buchstab recursion for the rough cofactor
 n over p near x over p, rough at the least prime p, density buchstab of u over
 log p with u frozen at log of x over p over log p, uniformly over the admissible
@@ -373,6 +391,36 @@ theorem s145c_bucketRoughCount :
             Task361.roughIndicator (n / p) p else 0) -
           (b - a) * s145c_bucketModel x p| ≤
         ε * Task379.referenceLength x / p := by
+  intro ε hε
+  suffices hstrict : ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ p : ℕ,
+      s145c_lpfAdmissible x p → ∀ a b : ℝ, x ≤ a → a < b →
+      b ≤ x + Task379.referenceLength x →
+      |Real.log x * (∑ m ∈ ((ints x (x + Task379.referenceLength x)).filter
+          (fun n : ℕ => p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < b)).image
+            (fun n => n / p), Task361.roughIndicator m p) -
+          (b - a) * s145c_bucketModel x p| ≤
+        ε * Task379.referenceLength x / p by
+    obtain ⟨X, hX⟩ := hstrict
+    refine ⟨max X 2, fun x hx p hp a b ha hab hb => ?_⟩
+    by_cases hab_eq : a = b
+    · subst b
+      have hsum :
+          (∑ n ∈ ints x (x + Task379.referenceLength x),
+            if p ∣ n ∧ a < (n : ℝ) ∧ (n : ℝ) < a then
+              Task361.roughIndicator (n / p) p else 0) = 0 := by
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rw [if_neg]
+        rintro ⟨_, han, hna⟩
+        exact lt_asymm han hna
+      rw [hsum]
+      simp only [mul_zero, sub_self, zero_mul, abs_zero]
+      have hx0 : 0 ≤ x := le_trans (by norm_num : (0 : ℝ) ≤ 2)
+        ((le_max_right X 2).trans hx)
+      exact div_nonneg (mul_nonneg hε.le
+        (mul_nonneg hx0 (Real.exp_nonneg _))) (Nat.cast_nonneg p)
+    · rw [s145c_bucket_sum_reindex]
+      exact hX x ((le_max_left X 2).trans hx) p hp a b ha
+        (lt_of_le_of_ne hab hab_eq) hb
   sorry
 
 section S145_s145c_bucketMean_transfer
@@ -838,4 +886,3 @@ theorem compositeMean_model_of_s145_leaves :
   linarith
 
 end LeanLab.Ternary.MMS.Task581
-
