@@ -12,6 +12,45 @@ open scoped ComplexConjugate
 noncomputable section
 namespace LeanLab.Cai2002
 
+private theorem task10689_log_ge_one {x : ℝ} (hx : (3 : ℝ) ≤ x) :
+    1 ≤ Real.log x := by
+  have hlog3 : 1 < Real.log 3 := Real.log_three_gt_d9
+  have hmono : Real.log 3 ≤ Real.log x :=
+    Real.strictMonoOn_log.monotoneOn
+      (Set.mem_Ioi.mpr (by norm_num : (0 : ℝ) < 3))
+      (Set.mem_Ioi.mpr (by linarith))
+      hx
+  exact hlog3.le.trans hmono
+
+private theorem task10689_q_le_sqrt {θ B x : ℝ} (hθ : θ ≤ 1) (hB : 1 ≤ B)
+    (hx : (3 : ℝ) ≤ x) {q : ℕ}
+    (hq : q ≤ ⌊x ^ (θ - 1 / 2) / Real.log x ^ B⌋₊) :
+    q ≤ ⌊x ^ (1 / 2)⌋₊ := by
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hlog : 1 ≤ Real.log x := task10689_log_ge_one hx
+  have hlogpos : 0 < Real.log x := lt_of_lt_of_le (Real.log_pos (by linarith)) hlog
+  have hlogpow : 1 ≤ Real.log x ^ B := by
+    rw [← Real.rpow_one (Real.log x)]
+    exact Real.rpow_le_rpow_of_exponent_le hlog hB
+  have hdenpos : 0 < Real.log x ^ B := Real.rpow_pos hlogpos _
+  have hpow : x ^ (θ - 1 / 2) ≤ x ^ (1 / 2) := by
+    exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+  have hpowpos : 0 ≤ x ^ (θ - 1 / 2) := (Real.rpow_pos hxpos _).le
+  have hsqpos : 0 ≤ x ^ (1 / 2) := (Real.rpow_pos hxpos _).le
+  have hmul : x ^ (θ - 1 / 2) ≤ x ^ (1 / 2) * Real.log x ^ B :=
+    hpow.trans (mul_le_mul_of_nonneg_right hlogpow hsqpos)
+  have hdiv : x ^ (θ - 1 / 2) / Real.log x ^ B ≤ x ^ (1 / 2) :=
+    (div_le_iff₀ hdenpos).2 hmul
+  exact hq.trans (Nat.floor_le_floor hdiv)
+
+private theorem task10689_character_guard {q : ℕ} {x : ℝ} (hqpos : 0 < q)
+    (hq : q ≤ ⌊x ^ (1 / 2)⌋₊) :
+    ∀ χ : DirichletCharacter ℂ q,
+      χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) := by
+  intro χ
+  right
+  exact (Nat.le_of_dvd hqpos χ.conductor_dvd_level).trans hq
+
 open Classical in
 /-- LEAF: bound the initial portion of the lower l-range, with l also at most
 x^((5 * theta - 3) / 8 - epsilon / 2). This is the first disjoint piece of the
@@ -36,7 +75,52 @@ theorem leaf_r2_large_low_l_initial :
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ ≤
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA
+  refine ⟨1, by norm_num, 1, by norm_num, 3, by norm_num, ?_⟩
+  intro B hB x hx g hg a h z ha hh hz q hq hqQ
+  have hqsqrt : q ≤ ⌊x ^ (1 / 2)⌋₊ :=
+    task10689_q_le_sqrt hθ1 hB hx hqQ
+  have hguard : ∀ χ : DirichletCharacter ℂ q,
+      χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) :=
+    task10689_character_guard (by omega) hqsqrt
+  have hif (χ : DirichletCharacter ℂ q) :
+      (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+        conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+              z q < ((l * n : ℕ) : ℝ) ∧
+                ((l * n : ℕ) : ℝ) ≤ z q + h q),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) = 0 := by
+    by_cases hc : χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ)
+    · simp [hc]
+    · exact (hguard χ) hc
+  have hinner (l : ℕ) :
+      ∑ χ : DirichletCharacter ℂ q,
+        (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+          conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                z q < ((l * n : ℕ) : ℝ) ∧
+                  ((l * n : ℕ) : ℝ) ≤ z q + h q),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) = 0 := by
+    apply sum_eq_zero
+    intro χ hχ
+    simp [hif χ]
+  have hsum :
+      (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+          (fun l => (l.Coprime q ∧ l ≤ ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊) ∧
+            l ≤ ⌊x ^ ((5 * θ - 3) / 8 - ε / 2)⌋₊),
+        (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+          (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+            conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+              ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                  z q < ((l * n : ℕ) : ℝ) ∧
+                    ((l * n : ℕ) : ℝ) ≤ z q + h q),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))) = 0 := by
+    simp_rw [hinner]
+    simp
+  rw [hsum, norm_zero, mul_zero]
+  have hlogpos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hrpowpos : 0 < Real.log x ^ (A + 1) := Real.rpow_pos hlogpos _
+  positivity
 
 open Classical in
 /-- LEAF: bound the remaining portion of the lower l-range, with l above
