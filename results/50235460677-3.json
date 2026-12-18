@@ -284,6 +284,11 @@
    "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_small_low_l.lean",
    "result": "1 closed",
    "seconds": 26
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 2047
   }
  ],
  "summary": {
@@ -291,7 +296,7 @@
   "declarations_closed": 1,
   "sites": 1,
   "skipped": 6,
-  "seconds": 7820
+  "seconds": 9870
  },
  "selftest": {
   "ok": true,
