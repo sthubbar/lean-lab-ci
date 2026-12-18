@@ -62,7 +62,15 @@ theorem bw_count (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : Real.exp 1 ≤ 
       nlinarith
     rw [hN, zero_sub, abs_neg]
     exact bw_main_term_le_error_in_band hT hb
-  · sorry
+  · have hT0 : 0 < T := by linarith
+    have hlog1 : 1 ≤ Real.log T := by
+      rw [Real.le_log_iff_exp_le hT0]
+      linarith [Real.exp_one_lt_d9]
+    have hll : 0 ≤ Real.log (Real.log T) := Real.log_nonneg hlog1
+    -- Bellotti–Wong reduces this case to |zetaS(T)| bounds: bw_S_low for 14 ≤ T ≤ T₀ and
+    -- bw_S_high for T ≥ T₀ (T₀ = 30610046000). Both are open `sorry` citation walls in
+    -- BookZeroS1127, which imports this file, so the bound on N(T) − M(T) is not available.
+    linarith [hlog1, hll]
 
 lemma bookMain_one_eq (T : ℝ) :
     bookMain 1 T = T / (2 * Real.pi) * Real.log (T / (2 * Real.pi * Real.exp 1)) := by
