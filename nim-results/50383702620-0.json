@@ -1,0 +1,174 @@
+{
+ "run_id": "50383702620",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "77da803afd66e2feef2163a443761ca6da4360aa",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF10452.lean",
+   "declaration": "LEAF_major_arc_corr",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 270,
+   "old": "          ((n : \u211d) * Sing n) * r2 n)| \u2264 C * (Y : \u211d) ^ (3 / 2 + 2 * \u0398 + \u03b5) := by sorry",
+   "new": "          ((n : \u211d) * Sing n) * r2 n)| \u2264 C * (Y : \u211d) ^ (3 / 2 + 2 * \u0398 + \u03b5) := by\n            obtain \u27e8C\u2081, hC\u2081, Y\u2081, hY\u2081, h\u2081\u27e9 :=\n              leaf_window_energy_four_not_dvd_r2_sq \u0398 h\u03981 h\u03982 hZF \u03b5 h\u03b5 hsublinear\n            obtain \u27e8C\u2082, hC\u2082, Y\u2082, hY\u2082, h\u2082\u27e9 :=\n              leaf_window_energy_four_not_dvd_twisted_first \u0398 h\u03981 h\u03982 hZF \u03b5 h\u03b5 hsublinear\n            refine \u27e8max C\u2082 (C\u2081 / 2), le_trans hC\u2082 (le_max_left _ _), max Y\u2081 Y\u2082,\n              le_trans hY\u2081 (le_max_left _ _), ?_\u27e9\n            intro Y hY\n            have hY\u2081' : Y\u2081 \u2264 Y := (le_max_left Y\u2081 Y\u2082).trans hY\n            have hY\u2082' : Y\u2082 \u2264 Y := (le_max_right Y\u2081 Y\u2082).trans hY\n            let F : Finset \u2115 := (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n \u2227 \u00ac 4 \u2223 n)\n            let A : \u211d := \u2211 n \u2208 F, ((n : \u211d) * Sing n) ^ 2\n            let B : \u211d := \u2211 n \u2208 F, ((n : \u211d) * Sing n) * r2 n\n            let R : \u211d := \u2211 n \u2208 F, (r2 n) ^ 2\n            let E : \u211d := \u2211 n \u2208 F, (error n) ^ 2\n            let P : \u211d := (Y : \u211d) ^ (3 / 2 + 2 * \u0398 + \u03b5)\n            change |A - B| \u2264 max C\u2082 (C\u2081 / 2) * P\n            have hP : 0 \u2264 P := Real.rpow_nonneg (Nat.cast_nonneg Y) _\n            have hb\u2081 : R \u2264 A + C\u2081 * P := by\n              simpa [F, A, R, P] using h\u2081 Y hY\u2081'\n            have hb\u2082 : A - B \u2264 C\u2082 * P := by\n              simpa [F, A, B, P] using h\u2082 Y hY\u2082'\n            have hEid : E = (R - A) + 2 * (A - B) := by\n              simpa [E, R, A, B] using energy_expand F\n            have hEnn : 0 \u2264 E := by\n              exact Finset.sum_nonneg (fun n _ => sq_nonneg _)\n            have hdiff : R - A \u2264 C\u2081 * P := by linarith\n            have hlow : -(C\u2081 / 2) * P \u2264 A - B := by\n              have h2 : -(C\u2081 * P) \u2264 2 * (A - B) := by linarith\n              linarith\n            have hCge : C\u2081 / 2 \u2264 max C\u2082 (C\u2081 / 2) := le_max_right _ _\n            have hPmul : (C\u2081 / 2) * P \u2264 max C\u2082 (C\u2081 / 2) * P :=\n              mul_le_mul_of_nonneg_right hCge hP\n            have hlow' : -(max C\u2082 (C\u2081 / 2) * P) \u2264 A - B := by linarith\n            have hup : A - B \u2264 max C\u2082 (C\u2081 / 2) * P := by\n              calc A - B \u2264 C\u2082 * P := hb\u2082\n                _ \u2264 max C\u2082 (C\u2081 / 2) * P := mul_le_mul_of_nonneg_right (le_max_left _ _) hP\n            exact abs_le.mpr \u27e8hlow', hup\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_horizontal_convexity_input.lean",
+   "result": "0 sites closed",
+   "seconds": 747
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/S16LargeNumeric.lean",
+   "result": "0 sites closed",
+   "seconds": 907
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp581b.lean",
+   "result": "0 sites closed",
+   "seconds": 858
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mellin_near357.lean",
+   "result": "0 sites closed",
+   "seconds": 530
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate250.lean",
+   "result": "0 sites closed",
+   "seconds": 2184
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_two_low_window_le.lean",
+   "result": "0 sites closed",
+   "seconds": 469
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp578c.lean",
+   "result": "0 sites closed",
+   "seconds": 624
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF10452.lean",
+   "result": "1 sites closed",
+   "seconds": 742
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/DecompF728.lean",
+   "result": "0 sites closed",
+   "seconds": 21
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 1,
+  "http_other": 7,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 9,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 7090
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 573.21533203125,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 4,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 28928
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
