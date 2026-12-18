@@ -46,10 +46,6 @@ theorem negative_bulk_mass_window_le (q : ℕ) [NeZero q] (χ : DirichletCharact
       (3 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  -- BLOCKED OUT OF REACH 2026-11-14 FREE-ms-leanstral task484
-  -- Required: pointwise bound on mellinMassTerm for zeros in [-2, -3/2]
-  -- Missing: explicit formula with residue, zero counting estimate N(T), optimal
-  -- logarithmic derivative bound with constants 0.15 and 3.389
   sorry
 
 /-- LEAF 2 of 2, the tail. The multiplicity weighted Mellin mass attached to the zeros whose
@@ -66,10 +62,6 @@ theorem negative_bulk_mass_tail_le (q : ℕ) [NeZero q] (χ : DirichletCharacter
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  -- BLOCKED OUT OF REACH 2026-11-14 FREE-ms-leanstral task484
-  -- Required: pointwise bound on mellinMassTerm for zeros with |im| > 2
-  -- Missing: explicit formula with residue, zero counting estimate N(T), tail bound
-  -- with optimal constants
   sorry
 
 /-- The two leaves add up to the bound of `negative_bulk_mass_integral`: the zero set splits at
