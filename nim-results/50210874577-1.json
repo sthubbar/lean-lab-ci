@@ -1,0 +1,153 @@
+{
+ "run_id": "50210874577",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "7e957c356a805c46cc9c0f6f4d3d99aba678349b",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122KeptWellspacedSplit52.lean",
+   "result": "0 sites closed",
+   "seconds": 761
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp316b.lean",
+   "result": "0 sites closed",
+   "seconds": 89
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_S1_backlund_K1_rect.lean",
+   "result": "SKIP imports failed: error: LeanLab/HelfgottMajor/BookZeroS1127b.lean:57:18: `LeanLab.HelfgottMajor.BookZeroS1127b.rsTheta` has already been declared"
+  },
+  {
+   "file": "LeanLab/LeanLab/Song2020/DecompJ1132.lean",
+   "result": "0 sites closed",
+   "seconds": 335
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/S11TailSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 304
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/Char1122.lean",
+   "result": "0 sites closed",
+   "seconds": 608
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1127LowZeroRightHalf.lean",
+   "result": "0 sites closed",
+   "seconds": 3628
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 7,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 8,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 2,
+  "seconds": 7066
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 626.723876953125,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 30675
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
