@@ -41,10 +41,12 @@ AI wrote the Lean code. Binary Goldbach is open.
 import LeanLab.KumchevLiu2007.Prep1121DKLRoughCut
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
 import LeanLab.KumchevLiu2007.Lemma34MoebiusOpen
+import LeanLab.KumchevLiu2007.SecondDyadicBounds870
 
 namespace LeanLab.KumchevLiu2007.Split1122SecondDyadicBlock
 
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Eq33RouteD
+open BlockSplit628 SecondDyadicInterior1122
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
@@ -81,7 +83,88 @@ theorem case1_small_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, C, hB0, hC, h⟩ := type_one_weighted_square_blocks A hA
+  refine ⟨B0, hB0, fun B hB ε hε hεhi => ?_⟩
+  obtain ⟨X0, hX0, hwin⟩ := h B hB ε hε (by linarith)
+  refine ⟨4 * C, max X0 (Real.exp 2), by positivity, hX0.trans (le_max_left _ _), ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hdir M hM hMhi _ D hD hDhi
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  let Z := Y ^ (1 / 6 + ε / 2)
+  let W := Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  let R := M * D
+  have hX' := (le_max_left X0 (Real.exp 2)).trans hX
+  have hXe := (le_max_right X0 (Real.exp 2)).trans hX
+  have hX0' : 0 < X := (Real.exp_pos _).trans_le hXe
+  have hLX : 2 ≤ Real.log X := (Real.le_log_iff_exp_le hX0').2 hXe
+  have hL : 0 < Real.log X := by linarith
+  have hP : 0 < P := Real.rpow_pos_of_pos hL _
+  have hP1 : 1 ≤ P := Real.one_le_rpow (by linarith) (hB0.trans_le hB).le
+  have hY : 0 < Y := Real.rpow_pos_of_pos hX0' _
+  have hYX : Y ≤ X := by
+    simpa only [Y, windowY, Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le (by linarith [hX0.trans hX'] : (1 : ℝ) ≤ X)
+        (show 7 / 12 + ε / 2 ≤ 1 by linarith)
+  have hPinv : P ^ (-4 : ℤ) ≤ 1 := by
+    rw [zpow_neg, zpow_ofNat]
+    exact inv_le_one_of_one_le₀ (one_le_pow₀ hP1)
+  have hHX : H ≤ X := hhi.trans ((mul_le_of_le_one_right hY.le hPinv).trans hYX)
+  have hR : 1 ≤ R := one_le_mul_of_one_le_of_one_le hM hD
+  have hRP : R * P ≤ Y ^ (1 / 4 : ℝ) := by
+    calc
+      _ ≤ (W * P) * P := by
+        dsimp only [R]
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul hMhi.le hDhi (zero_le_one.trans hD) (by positivity)) hP.le
+      _ = _ := by
+        dsimp only [W]
+        rw [zpow_neg, zpow_ofNat]
+        field_simp
+  have hR1 : R * P ≤ 2 * Y ^ (1 / 4 : ℝ) := hRP.trans (by
+    have h := Real.rpow_nonneg hY.le (1 / 4 : ℝ)
+    linarith)
+  have hR2 : (2 * R) * P ≤ 2 * Y ^ (1 / 4 : ℝ) := by
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left hRP (by norm_num)
+  let c := bC Z W M D
+  have hc (n : ℕ) (hn : n ≠ 0) : ‖c n‖ ≤ (n.divisors.card : ℝ) := by
+    simpa only [Real.rpow_one] using bC_bound Z W M D n hn
+  have hT0 := hwin X H hX' hlo hHX α q a hcop hqlo hqhi hdir R hR hR1 c hc
+  have hT1 := hwin X H hX' hlo hHX α q a hcop hqlo hqhi hdir (2 * R) (by linarith) hR2 c hc
+  let f (j n : ℕ) : ℂ := if j = 0 then cofactorTypeIWeight R c n else cofactorTypeIWeight (2 * R) c n
+  let χ (n : ℕ) := fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  have hPiece (j : ℕ) (hj : j ∈ Finset.range 2) :
+      quadraticEnergy (squareWindow Y) H α (Y / 4) Y (f j) ≤ C * H ^ 2 / Real.log X ^ A := by
+    have hj' : j = 0 ∨ j = 1 := by have hi := Finset.mem_range.mp hj; omega
+    rcases hj' with rfl | rfl
+    · simpa [f] using hT0
+    · simpa [f] using hT1
+  have hCombine := dyadic_mean_square_le (squareWindow Y) 2 f χ H (Y / 4) Y
+    (C * H ^ 2 / Real.log X ^ A) (by linarith) hPiece
+  have hFilter (S : Finset ℕ) (r : ℝ) :
+      S.filter (fun n => n ∈ (Finset.range (⌊2 * r⌋₊ + 1)).filter
+        (fun m : ℕ => r ≤ (m : ℝ) ∧ (m : ℝ) < 2 * r)) =
+      S.filter (fun n : ℕ => r ≤ (n : ℝ) ∧ (n : ℝ) < 2 * r) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨hn, _, hloN, hhiN⟩
+      exact ⟨hn, hloN, hhiN⟩
+    · rintro ⟨hn, hloN, hhiN⟩
+      exact ⟨hn, Nat.lt_succ_of_le (Nat.le_floor hhiN.le), hloN, hhiN⟩
+  have hJoin (n : ℕ) :
+      (∑ r ∈ n.divisors, c r) = ∑ j ∈ Finset.range 2, f j n := by
+    have he := coeff1_split Z W M D (zero_le_one.trans hM) (zero_le_one.trans hD) n
+    simp only [hFilter] at he
+    simpa [Finset.sum_range_succ, c, f, R, cofactorTypeIWeight] using he
+  refine (le_of_eq ?_).trans (hCombine.trans_eq (by push_cast; ring))
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  refine congrArg (fun s : ℂ => ‖s‖ ^ 2) (Finset.sum_congr rfl fun n hn => ?_)
+  have hn' := (Finset.mem_filter.mp (Finset.mem_filter.mp hn).1).2.1
+  have hn0 : n ≠ 0 := by
+    have hp := (half_pos (Real.sqrt_pos.mpr hY)).trans_le hn'
+    exact (show 0 < n by exact_mod_cast hp).ne'
+  rw [coeff1_eq Z W M D n hn0, hJoin n]
 
 /-- LEAF: HARD. P0088 page 11, Case 2 of the proof of Lemma 3.4: display 42 for
 one dyadic block D at most d below 2D of the divisors d of m / p dividing
@@ -118,7 +201,53 @@ theorem case2_middle_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, C, hB0, hC, h⟩ := type_two_square_window_both 1 A hA
+  refine ⟨B0, hB0, fun B hB ε hε hεhi => ⟨C, Real.exp 3, hC, ?_, ?_⟩⟩
+  · linarith [Real.add_one_le_exp (3 : ℝ)]
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hdir M _ _ _ D hDlo hDhi
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  have hX4 : 4 ≤ X := (by linarith [Real.add_one_le_exp (3 : ℝ)] : (4 : ℝ) ≤ Real.exp 3).trans hX
+  have hX0 : 0 < X := by linarith
+  have hLX : 3 ≤ Real.log X := (Real.le_log_iff_exp_le hX0).2 hX
+  have hY : 1 ≤ Y := Real.one_le_rpow (by linarith) (by linarith)
+  have hYX : Y ≤ X := by
+    simpa only [Y, windowY, Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ X)
+        (show 7 / 12 + ε / 2 ≤ 1 by linarith)
+  have hP : 0 < P := Real.rpow_pos_of_pos (by linarith) _
+  have hP1 : 1 ≤ P := Real.one_le_rpow (by linarith) (hB0.trans_le hB).le
+  have hH0 : 0 ≤ H := (mul_nonneg (Real.rpow_nonneg hX0.le _) (zpow_nonneg hP.le _)).trans hlo
+  have hPinv : P ^ (-4 : ℤ) ≤ 1 := by
+    rw [zpow_neg, zpow_ofNat]
+    exact inv_le_one_of_one_le₀ (one_le_pow₀ hP1)
+  have hHX : H ≤ X := hhi.trans ((mul_le_of_le_one_right (by linarith : 0 ≤ Y) hPinv).trans hYX)
+  have hq : 0 < q := by exact_mod_cast hP.trans hqlo
+  have hD : D ≤ H / Real.sqrt Y / P := by rwa [div_div]
+  let Z := Y ^ (1 / 6 + ε / 2)
+  let W := Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  have hmain := h B hB X Y H α D hX4 hLX hY hYX hH0 hHX q a hcop hqlo.le hqhi
+    (display41_of_minor hq hqhi hdir).le hDlo.le hD (amC Z) (bkC Z W M)
+      (fun n hn => by simpa only [pow_one, Real.rpow_one] using amC_bound Z n hn)
+      (fun n hn => by simpa only [pow_one, Real.rpow_one] using bkC_bound Z W M n hn)
+  refine (le_of_eq ?_).trans hmain
+  unfold quadraticEnergy
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  refine congrArg (fun s : ℂ => ‖s‖ ^ 2) (Finset.sum_congr rfl fun n hn => ?_)
+  have hloN := (Finset.mem_filter.mp (Finset.mem_filter.mp hn).1).2.1
+  have hn0 : n ≠ 0 := by
+    have hh : (0 : ℝ) < n := (half_pos (Real.sqrt_pos.mpr (by linarith))).trans_le hloN
+    exact (show 0 < n by exact_mod_cast hh).ne'
+  rw [coeff_eq Z W M D n hn0]
+  congr 1
+  apply Finset.sum_congr ?_ fun _ _ => rfl
+  ext d
+  simp only [Finset.mem_filter, Finset.mem_range]
+  constructor
+  · rintro ⟨hd, _, hloD, hhiD⟩
+    exact ⟨hd, hloD, hhiD⟩
+  · rintro ⟨hd, hloD, hhiD⟩
+    exact ⟨hd, Nat.lt_succ_of_le (Nat.le_floor hhiD.le), hloD, hhiD⟩
 
 /-- LEAF: HARD. P0088 page 12, Case 3 of the proof of Lemma 3.4: display 42 for
 one dyadic block D at most d below 2D of the divisors d of m / p dividing
@@ -156,7 +285,22 @@ theorem case3_large_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, h1⟩ := SecondDyadicCase3Split1122.case3_interior A hA
+  obtain ⟨B2, hB2, h2⟩ := SecondDyadicEdges1123.edge_all A hA
+  refine ⟨max B1 B2, lt_max_of_lt_left hB1, fun B hB ε hε hε' => ?_⟩
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε hε'
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε hε'
+  refine ⟨C1 + C2, max X1 X2, add_pos hC1 hC2, hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose M hM htop hlow D hD
+  have e1 := k1 X H ((le_max_left _ _).trans hX) hlo hhi α q a hcop hqP hqQ hclose
+    M hM htop hlow D hD
+  have e2 := k2 X H ((le_max_right _ _).trans hX) hlo hhi α M D
+  refine le_of_eq_of_le (intervalIntegral.integral_add_adjacent_intervals
+    (b := windowY X ε - 2 * H) ?_ ?_).symm ?_
+  · exact short_sum_sq_intervalIntegrable _ _ _ _ _
+  · exact short_sum_sq_intervalIntegrable _ _ _ _ _
+  · calc _ ≤ C1 * H ^ 2 / Real.log X ^ A + C2 * H ^ 2 / Real.log X ^ A := add_le_add e1 e2
+      _ = (C1 + C2) * H ^ 2 / Real.log X ^ A := by ring
 
 /-- PROVED from the three case leaves. P0088 page 11, display 42 for one dyadic
 block D at least one: the three cases of pages 11 and 12 cover every D. -/

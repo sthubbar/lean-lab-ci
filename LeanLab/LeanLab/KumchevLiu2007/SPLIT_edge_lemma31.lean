@@ -38,7 +38,15 @@ theorem edge_lemma31_q1 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.type_one_edge_subinterval A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε
+  obtain ⟨C, X0, hC, hX0, bound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow _ hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hH : 0 < H := by linarith
+  exact bound X H hX hlow hHlo hHhi α q a hcop hqP hqQ hclose
+    M hM1 hM2 am ham hsupp _ _ le_rfl (by linarith) (by linarith)
 
 /-- LEAF: the second quarter [Y - 3 * H / 16, Y - H / 8] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -62,7 +70,15 @@ theorem edge_lemma31_q2 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.type_one_edge_subinterval A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε
+  obtain ⟨C, X0, hC, hX0, bound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow _ hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hH : 0 < H := by linarith
+  exact bound X H hX hlow hHlo hHhi α q a hcop hqP hqQ hclose
+    M hM1 hM2 am ham hsupp _ _ (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the third quarter [Y - H / 8, Y - H / 16] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -86,7 +102,15 @@ theorem edge_lemma31_q3 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.type_one_edge_subinterval A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε
+  obtain ⟨C, X0, hC, hX0, bound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow _ hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hH : 0 < H := by linarith
+  exact bound X H hX hlow hHlo hHhi α q a hcop hqP hqQ hclose
+    M hM1 hM2 am ham hsupp _ _ (by linarith) (by linarith) (by linarith)
 
 /-- LEAF: the fourth quarter [Y - H / 16, Y] of the edge window
 [Y - H / 4, Y] with Y = windowY X ε, the filter offset H / 4 kept. The
@@ -110,7 +134,15 @@ theorem edge_lemma31_q4 (A : ℝ) (hA : 0 < A) :
             (∑ m ∈ n.divisors, am m) *
             fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := BlockSplit628.type_one_edge_subinterval A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε
+  obtain ⟨C, X0, hC, hX0, bound⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow _ hHlo hHhi α q a hcop hqP hqQ hclose M hM1 hM2 am ham hsupp
+  have hH : 0 < H := by linarith
+  exact bound X H hX hlow hHlo hHhi α q a hcop hqP hqQ hclose
+    M hM1 hM2 am ham hsupp _ _ (by linarith) (by linarith) le_rfl
 
 /-- Assembly of the full edge estimate from the four quarter leaves: the
 integral over [Y - H / 4, Y] is the sum of the integrals over the four

@@ -35,10 +35,12 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Split1122SecondDyadicBlock
 import LeanLab.KumchevLiu2007.BlockEdge687
+import LeanLab.KumchevLiu2007.SecondDyadicEdgeCore870
 
 namespace LeanLab.KumchevLiu2007.SecondDyadicCases1122
 
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Eq33RouteD
+open SecondDyadicInterior1122
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
@@ -75,7 +77,37 @@ theorem case1_interior (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := Split1122SecondDyadicBlock.case1_small_D A hA
+  refine ⟨B0, hB0, fun B hB ε hε hεhi => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hεhi
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hdir M hM hMhi hMlo D hDlo hDhi
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  let Z := Y ^ (1 / 6 + ε / 2)
+  let W := Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  let f (n : ℕ) : ℂ :=
+    (∑ p ∈ primeSet Z W M n,
+      ∑ d ∈ ((n / p).divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
+        (r : ℝ) < Z)).filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
+        ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+      fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let g (t : ℝ) := ‖∑ n ∈ (squareWindow Y).filter
+      (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H), f n‖ ^ 2
+  have hX0' : 0 < X := by linarith [hX0.trans hX]
+  have hL : 0 < Real.log X := Real.log_pos (by linarith [hX0.trans hX])
+  have hP : 0 < P := Real.rpow_pos_of_pos hL _
+  have hH0 : 0 ≤ H := (mul_nonneg (Real.rpow_nonneg hX0'.le _) (zpow_nonneg hP.le _)).trans hlo
+  have hInt (l r : ℝ) : IntervalIntegrable g volume l r :=
+    short_sum_sq_intervalIntegrable (squareWindow Y) f H l r
+  change (∫ t in Y / 4..Y - 2 * H, g t) ≤ _
+  by_cases hle : Y / 4 ≤ Y - 2 * H
+  · exact (intervalIntegral.integral_mono_interval le_rfl hle (by linarith)
+      (Filter.Eventually.of_forall (fun t => sq_nonneg _)) (hInt _ _)).trans
+        (k X H hX hlo hhi α q a hcop hqlo hqhi hdir M hM hMhi hMlo D hDlo hDhi)
+  · rw [intervalIntegral.integral_symm (Y - 2 * H) (Y / 4)]
+    exact (neg_nonpos.mpr (intervalIntegral.integral_nonneg (le_of_not_ge hle)
+      (fun _ _ => sq_nonneg _))).trans (by positivity)
 
 /-- LEAF: P0088 page 11, Case 1 of the proof of Lemma 3.4 on the edge stretch
 t in [Y - 2H, Y], where the squareWindow Y filter cuts the short sum at m^2 < Y.
@@ -186,7 +218,37 @@ theorem case2_interior (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := Split1122SecondDyadicBlock.case2_middle_D A hA
+  refine ⟨B0, hB0, fun B hB ε hε hεhi => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hεhi
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hdir M hM hMhi hMlo D hDlo hDhi
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  let Z := Y ^ (1 / 6 + ε / 2)
+  let W := Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  let f (n : ℕ) : ℂ :=
+    (∑ p ∈ primeSet Z W M n,
+      ∑ d ∈ ((n / p).divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
+        (r : ℝ) < Z)).filter (fun d : ℕ => D ≤ (d : ℝ) ∧ (d : ℝ) < 2 * D),
+        ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
+      fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let g (t : ℝ) := ‖∑ n ∈ (squareWindow Y).filter
+      (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H), f n‖ ^ 2
+  have hX0' : 0 < X := by linarith [hX0.trans hX]
+  have hL : 0 < Real.log X := Real.log_pos (by linarith [hX0.trans hX])
+  have hP : 0 < P := Real.rpow_pos_of_pos hL _
+  have hH0 : 0 ≤ H := (mul_nonneg (Real.rpow_nonneg hX0'.le _) (zpow_nonneg hP.le _)).trans hlo
+  have hInt (l r : ℝ) : IntervalIntegrable g volume l r :=
+    short_sum_sq_intervalIntegrable (squareWindow Y) f H l r
+  change (∫ t in Y / 4..Y - 2 * H, g t) ≤ _
+  by_cases hle : Y / 4 ≤ Y - 2 * H
+  · exact (intervalIntegral.integral_mono_interval le_rfl hle (by linarith)
+      (Filter.Eventually.of_forall (fun t => sq_nonneg _)) (hInt _ _)).trans
+        (k X H hX hlo hhi α q a hcop hqlo hqhi hdir M hM hMhi hMlo D hDlo hDhi)
+  · rw [intervalIntegral.integral_symm (Y - 2 * H) (Y / 4)]
+    exact (neg_nonpos.mpr (intervalIntegral.integral_nonneg (le_of_not_ge hle)
+      (fun _ _ => sq_nonneg _))).trans (by positivity)
 
 /-- LEAF: P0088 page 11, Case 2 of the proof of Lemma 3.4 on the edge stretch
 t in [Y - 2H, Y], where the squareWindow Y filter cuts the short sum at m^2 < Y.
@@ -221,7 +283,11 @@ theorem case2_edge (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := SecondDyadicEdges1123.edge_all A hA
+  refine ⟨B0, hB0, fun B hB ε hε hε' => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε hε'
+  exact ⟨C, X0, hC, hX0, fun X H hX hlo hhi α _ _ _ _ _ _ M _ _ _ D _ _ =>
+    k X H hX hlo hhi α M D⟩
 
 /-- PROVED from case1_interior and case1_edge. The exact statement of
 Split1122SecondDyadicBlock.case1_small_D: the integral over [Y/4, Y] is the sum

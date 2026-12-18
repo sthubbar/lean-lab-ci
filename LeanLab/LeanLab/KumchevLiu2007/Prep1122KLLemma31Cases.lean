@@ -22,6 +22,7 @@ index never enters a sum over t below m^2 k^2 with t positive.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Prep1122KLLemma34Cases
+import LeanLab.KumchevLiu2007.TypeTwoDivisorEnergy870
 
 namespace LeanLab.KumchevLiu2007.Prep1122KLLemma31Cases
 
@@ -49,6 +50,19 @@ theorem lemma31 (A c : ℝ) (hA : 0 < A) (hc : 0 < c) :
           C * y ^ 2 / Real.log x ^ A := by
   sorry
 
+/-- PROVED. P0088 page 11: for t in x to 2x with x positive and y at most x,
+the short sum condition t below n^2 at most t + y forces n positive and at most
+the floor of the square root of 3x. -/
+theorem window_n_bound {x y t : ℝ} (hx : 0 < x) (hy : y ≤ x) (ht : x ≤ t) (ht2 : t ≤ 2 * x)
+    (n : ℕ) (hn : t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + y) :
+    n ≠ 0 ∧ n ≤ ⌊Real.sqrt (3 * x)⌋₊ := by
+  refine ⟨?_, Nat.le_floor ?_⟩
+  · rintro rfl
+    norm_num at hn
+    linarith [hn.1]
+  · rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
+    exact Real.sqrt_le_sqrt (by linarith [hn.2])
+
 /-- LEAF: P0088 page 10 Lemma 3.2, with display 41 at L = log x, tau the
 divisor function, m near M meaning M at most m below 2M. Class HARD.
 CITED-LEFT: a restatement of Kumchev reference 14 Lemma 3.2, proof omitted. -/
@@ -68,7 +82,38 @@ theorem lemma32 (A c : ℝ) (hA : 0 < A) (hc : 0 < c) :
               (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + y),
             am m * bk k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
           C * y ^ 2 / Real.log x ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := Task791.type_two_divisor_power_energy A c hA hc
+  refine ⟨B0, hB0, fun B hB => ?_⟩
+  obtain ⟨C, x0, hC, hx0, h⟩ := h B hB
+  refine ⟨C, x0, hC, by linarith, ?_⟩
+  intro x y hx hyL hyU α q a hcop hqL hqU happ u v hu hv M hML hMU
+  have hx4 : 4 ≤ x := hx0.trans hx
+  have hxpos : 0 < x := by linarith
+  let N := ⌊Real.sqrt (3*x)⌋₊
+  let S := Finset.range (N+1)
+  let R := (Finset.range (⌊2*M⌋₊ + 1)).filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2*M)
+  let χ (n : ℕ) := fourier ((n ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))
+  let P (t : ℝ) (n : ℕ) := t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + y
+  let F (n : ℕ) := ∑ m ∈ n.divisors.filter (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2*M), u m * v (n/m)
+  have hM : 0 < M := (Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _).trans_le hML
+  have hR (m : ℕ) (hm : m ∈ R) : 0 < m := by
+    exact_mod_cast hM.trans_le (Finset.mem_filter.mp hm).2.1
+  have hP (t : ℝ) (ht : t ∈ Set.Icc x (2*x)) (n : ℕ) (hn : P t n) : 0 < n ∧ n ≤ N := by
+    obtain ⟨hn0, hnN⟩ := Prep1122KLLemma31Cases.window_n_bound hxpos hyU ht.1 ht.2 n hn
+    exact ⟨Nat.pos_of_ne_zero hn0, hnN⟩
+  have hR' (m : ℕ) : m ∈ R ↔ M ≤ (m : ℝ) ∧ (m : ℝ) < 2*M := by
+    refine ⟨fun hm => (Finset.mem_filter.mp hm).2, fun hm => ?_⟩
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hm.2.le)), hm⟩
+  refine le_of_eq_of_le ?_ (h x y hx hyL hyU α q a hcop hqL hqU happ M hML hMU u v hu hv)
+  unfold BlockSplit628.quadraticEnergy
+  refine intervalIntegral.integral_congr fun t ht => ?_
+  rw [Set.uIcc_of_le (by linarith)] at ht
+  change ‖∑ m ∈ R, ∑ k ∈ S.filter (fun k => P t (m*k)), u m * v k * χ (m*k)‖ ^ 2 =
+    ‖∑ n ∈ S.filter (P t), F n * χ n‖ ^ 2
+  rw [BlockSplit628.upper_half_bilinear_reindex R N u v χ (P t) hR (hP t ht)]
+  simp_rw [hR']
+  rfl
 
 /-- PROVED. The change of variables n = mk of P0088 pages 10 and 11: a double
 sum over m in R and k with a condition on mk is the sum over n of the
@@ -110,19 +155,6 @@ theorem reindex_mul (R : Finset ℕ) (N : ℕ) (b g : ℕ → ℂ) (P : ℕ → 
     exact ⟨⟨⟨hd, (hP n hPn).1⟩, hr⟩, hn, hPn⟩
   · rintro ⟨⟨⟨hd, _⟩, hr⟩, hn, hPn⟩
     exact ⟨hr, hn, hPn, hd⟩
-
-/-- PROVED. P0088 page 11: for t in x to 2x with x positive and y at most x,
-the short sum condition t below n^2 at most t + y forces n positive and at most
-the floor of the square root of 3x. -/
-theorem window_n_bound {x y t : ℝ} (hx : 0 < x) (hy : y ≤ x) (ht : x ≤ t) (ht2 : t ≤ 2 * x)
-    (n : ℕ) (hn : t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + y) :
-    n ≠ 0 ∧ n ≤ ⌊Real.sqrt (3 * x)⌋₊ := by
-  refine ⟨?_, Nat.le_floor ?_⟩
-  · rintro rfl
-    norm_num at hn
-    linarith [hn.1]
-  · rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
-    exact Real.sqrt_le_sqrt (by linarith [hn.2])
 
 /-- PROVED. P0088 page 11: the coefficient set of Case 1 and Case 2, divisors
 d of n dividing Pi of z with D at most d below 2D, is the set of divisors of n
