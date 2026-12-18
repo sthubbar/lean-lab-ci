@@ -17,7 +17,7 @@ open MeasureTheory
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_split_window_lower_pos
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     0 < 9 * x ^ (11 / 20 + ε) / 4 := by
-  sorry
+  positivity
 
 /-- LEAF: Ordering of the two window endpoints,
 `9 * x ^ (11 / 20 + ε) / 4 <= 3 * x ^ (11 / 20 + ε)` for `x >= 1`. -/
