@@ -5,7 +5,7 @@ on the window, the singular-series lower bound for even nonzero arguments, and
 the bound on the Goldbach representation sum for large non-Goldbach integers.
 `corollary1bShort_split` is assembled from these four leaves with no `sorry`.
 -/
-import LeanLab.Perelli1996.StatementsA
+import LeanLab.Perelli1996.StatementsACore
 
 namespace LeanLab.Perelli1996.EncA
 open Finset Real Filter Topology ArithmeticFunction Polynomial
