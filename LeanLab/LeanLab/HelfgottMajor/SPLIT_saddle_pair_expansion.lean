@@ -51,7 +51,87 @@ theorem leaf_saddle_expansion_at_s (δ : ℝ) (s : ℂ) (hδ : δ ≠ 0)
     ‖gaussianMellin δ s‖ ≤
       2.1085 * exp (-BookE.E (|s.im| / (π * δ) ^ 2) * |s.im|) +
         saddleRemainder δ s.im / 2 := by
-  sorry
+  have ht : 100 ≤ |s.im| := (le_max_left _ _).trans hτ
+  have htd : 4 * π ^ 2 * |δ| ≤ |s.im| := (le_max_right _ _).trans hτ
+  have hminpos : 0 < min (|s.im| / (2 * π * |δ|)) (5 / 4 * sqrt |s.im|) := by
+    apply lt_min
+    · exact div_pos (lt_of_lt_of_le (by norm_num) ht) (by positivity)
+    · positivity
+  have hinv0 : 0 ≤
+      (min (|s.im| / (2 * π * |δ|)) (5 / 4 * sqrt |s.im|))⁻¹ :=
+    inv_nonneg.mpr hminpos.le
+  have hrem0 : 0 ≤ saddleRemainder δ s.im := by
+    unfold saddleRemainder
+    apply add_nonneg
+    · exact mul_nonneg
+        (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)) (exp_nonneg _)
+    · exact mul_nonneg hinv0 (exp_nonneg _)
+  have hmain0 : 0 ≤ 2.1085 *
+      exp (-BookE.E (|s.im| / (π * δ) ^ 2) * |s.im|) :=
+    mul_nonneg (by norm_num) (exp_nonneg _)
+  by_cases hs0 : s.re = 0
+  · rw [Decomp511a.raw_mellin_zero_re δ s hs0, norm_zero]
+    linarith [hrem0, hmain0]
+  · have hsp : 0 < s.re := lt_of_le_of_ne hσ0 (Ne.symm hs0)
+    have him0 : s.im ≠ 0 := by
+      intro h
+      norm_num [h] at ht
+    have hprod0 : δ * s.im ≠ 0 := mul_ne_zero hδ him0
+    rcases lt_or_gt_of_ne hprod0 with hopp | hsame
+    · have hcont := Decomp511a.opposite_sign_contour δ s hsp.le hσ1 ht hopp
+      have hmain := Decomp511a.mainCoefficient_le s.re |s.im| δ hsp.le hσ1 hδ ht htd
+      have hfirst := Decomp511a.firstCoefficient_le s.re |s.im| hσ1 ht
+      have hlast := Decomp511a.lastCoefficient_le s.re |s.im| δ hσ1 hδ ht htd
+      sorry
+    · have hcont := Decomp511a.same_sign_contour δ s hsp.le hσ1 ht hsame
+      have hcoef := Decomp511a.sameCoefficient_le s.re |s.im| δ hσ1 ht htd
+      have hpoly := Decomp511a.polynomial_error_absorption |s.im| ht
+      have hpi : (0.7798 : ℝ) ≤ π / 4 := by
+        have hp := pi_gt_d6
+        norm_num at hp ⊢
+        nlinarith
+      have hpit : (0.7798 : ℝ) * |s.im| ≤ (π / 4) * |s.im| :=
+        mul_le_mul_of_nonneg_right hpi (abs_nonneg _)
+      have hexp : exp (-(π / 4) * |s.im|) ≤
+          exp (-0.3 * |s.im|) * exp (-0.4798 * |s.im|) := by
+        rw [← exp_add]
+        apply exp_le_exp.mpr
+        nlinarith [hpit]
+      have hsmall : ‖gaussianMellin δ s‖ ≤
+          0.0008 * (sqrt |s.im| * exp (-0.4798 * |s.im|)) := by
+        calc
+          ‖gaussianMellin δ s‖ ≤
+              Decomp511a.sameCoefficient s.re |s.im| δ * exp (-(π / 4) * |s.im|) := hcont
+          _ ≤ 9 * |s.im| * sqrt |s.im| * exp (-(π / 4) * |s.im|) :=
+            mul_le_mul_of_nonneg_right hcoef (exp_nonneg _)
+          _ ≤ 9 * |s.im| * sqrt |s.im| *
+              (exp (-0.3 * |s.im|) * exp (-0.4798 * |s.im|)) :=
+            mul_le_mul_of_nonneg_left hexp (by positivity)
+          _ = (9 * |s.im| * exp (-0.3 * |s.im|)) *
+              (sqrt |s.im| * exp (-0.4798 * |s.im|)) := by ring
+          _ ≤ 0.0008 * (sqrt |s.im| * exp (-0.4798 * |s.im|)) :=
+            mul_le_mul_of_nonneg_right hpoly (by positivity)
+      have hlast0 : 0 ≤
+          (min (|s.im| / (2 * π * |δ|)) (5 / 4 * sqrt |s.im|))⁻¹ *
+            exp (-min ((1 / 8 : ℝ) * (s.im / (π * δ)) ^ 2)
+              ((25 / 32 : ℝ) * |s.im|)) :=
+        mul_nonneg hinv0 (exp_nonneg _)
+      have hX0 : 0 ≤ sqrt |s.im| * exp (-0.4798 * |s.im|) :=
+        mul_nonneg (Real.sqrt_nonneg _) (exp_nonneg _)
+      have hhalf : 0.0008 * (sqrt |s.im| * exp (-0.4798 * |s.im|)) ≤
+          saddleRemainder δ s.im / 2 := by
+        unfold saddleRemainder
+        have hfirst : 0.0008 * (sqrt |s.im| * exp (-0.4798 * |s.im|)) ≤
+            (1.025 * (sqrt |s.im| * exp (-0.4798 * |s.im|))) / 2 := by
+          nlinarith [hX0]
+        have hsecond : (1.025 * (sqrt |s.im| * exp (-0.4798 * |s.im|))) / 2 ≤
+            (1.025 * sqrt |s.im| * exp (-0.4798 * |s.im|) +
+              (min (|s.im| / (2 * π * |δ|)) (5 / 4 * sqrt |s.im|))⁻¹ *
+                exp (-min ((1 / 8 : ℝ) * (s.im / (π * δ)) ^ 2)
+                  ((25 / 32 : ℝ) * |s.im|))) / 2 := by
+          nlinarith [hlast0]
+        exact hfirst.trans hsecond
+      linarith [hsmall, hhalf, hmain0, hrem0]
 
 /-- LEAF. The saddle expansion at the reflected point `1 - s`.  This is the same single
 Mellin bound as the previous leaf, applied to `1 - s`, whose real part `1 - s.re` is again

@@ -41,7 +41,12 @@ theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full
               ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q)) +
             ∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => ¬(m : ℝ) ≤ t),
               ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ := by
-  sorry
+  intro x q hq hqx χ hχ t ht hx2
+  have h := LEAF_prefix_filter_mid_upper_split h4 h9 hω hz hε hε8 hδ hb hX hA
+    x q hq hqx χ hχ t ht
+  have hsplit := LEAF_prefix_filter_mid_upper_sum_split (ε := ε) (x := x) (t := t) lam q χ
+  rw [hsplit] at h
+  exact h
 
 /-- LEAF: the squaring step, converting the prefix-versus-combined norm
 comparison into nonnegativity of the difference of the squared norms of the

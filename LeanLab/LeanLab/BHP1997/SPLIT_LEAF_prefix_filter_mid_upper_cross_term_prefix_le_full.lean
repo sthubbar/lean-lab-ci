@@ -19,7 +19,9 @@ discarded-suffix sum, plus the squared norm of the suffix sum, as the difference
 of the squared norms of the combined sum and the kept-prefix sum. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_expand (P R : ℂ) :
     2 * (P * (starRingEnd ℂ) R).re + ‖R‖ ^ 2 = ‖P + R‖ ^ 2 - ‖P‖ ^ 2 := by
-  sorry
+  have h := Complex.normSq_add P R
+  simp only [Complex.normSq_eq_norm_sq] at h
+  linarith
 
 /-- LEAF: the cross-term nonnegativity step, asserting that twice the real part
 of the cross product of the kept-prefix sum with the conjugate of the

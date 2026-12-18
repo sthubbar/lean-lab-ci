@@ -1,0 +1,188 @@
+# GRH BRIDGE, lrefresh 20261218T1150Z. Checks WHAT the five theorems of lsernau/grh-lean, folder grh-compact, say at the commit grh-receipt.yml built.
+# OUTSIDE CLAIM INTAKE, second step: grh-receipt.yml showed that the library builds on the three standard axioms, this file shows which statements it proves.
+# The statements below were written by us from their meaning. They are compiled first with Mathlib alone in scope, so no notation, macro, instance or
+# option of the library can change how they read, and only then is the library imported and each theorem matched against them by the kernel.
+# GRH STATEMENTS PASS covers the statements and axioms only. leanchecker is reported on its own line, covers the modules Main and Statements only, trusts
+# everything they import, and may be NOT RUN. Nothing of the lab is read here and no secret is used. Owner: lean-merge, with the other CI lanes.
+name: grh-bridge
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/grh-bridge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: grh-bridge
+  cancel-in-progress: false
+env:
+  GRH_COMMIT: 72fead102f663d5c7a407964a13dc0cf9d977207
+  MATHLIB_COMMIT: 56a005855ea17e0b0958f73ec801ae140b0a1679
+jobs:
+  statements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Disk and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile_lab && sudo chmod 600 /swapfile_lab && sudo mkswap /swapfile_lab > /dev/null && sudo swapon /swapfile_lab; free -g; df -h /
+      - name: Source at the pinned commit
+        run: |
+          git clone -q https://github.com/lsernau/grh-lean.git grh && cd grh && git checkout -q "$GRH_COMMIT"
+          test "$(git rev-parse HEAD)" = "$GRH_COMMIT"
+      - name: Build from grh-receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts?name=grh-build&per_page=10" --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | "\(.id) \(.workflow_run.id)"' > art.txt
+          read -r ID RUN < art.txt; test -n "$ID" && test "$ID" != null
+          gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > b.zip && unzip -q b.zip && mkdir -p grh/grh-compact/.lake && tar --zstd -xf grh-build.tar.zst -C grh/grh-compact/.lake
+          echo "GRH BUILD restored from artifact $ID of run $RUN" | tee statements.log
+      - name: Toolchain and Mathlib
+        run: |
+          curl -sSfL --retry 3 -o e.tar.gz https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz && tar xzf e.tar.gz && ./elan-init -y --default-toolchain none > /dev/null
+          export PATH="$HOME/.elan/bin:$PATH"; cd grh/grh-compact
+          for i in 1 2 3; do lake exe cache get && break; sleep 60; done
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_COMMIT"
+          lake env lean --version | tee -a ../../statements.log
+      - name: The restored build matches the source
+        run: |
+          set -o pipefail; export PATH="$HOME/.elan/bin:$PATH"; cd grh/grh-compact
+          timeout 30m lake build --no-build 2>&1 | tail -15 | tee -a ../../statements.log
+          echo "GRH BUILD up to date with source $GRH_COMMIT, nothing rebuilt" | tee -a ../../statements.log
+      - name: Write the Lean files
+        run: |
+          mkdir -p bridge
+          cat > bridge/LabGrhStatements.lean <<'LEAN'
+          import Mathlib
+          /-! Our statements, Mathlib alone in scope. The library is not imported here. -/
+          set_option autoImplicit false
+          namespace LabGrh
+
+          /-- Every zero of zeta other than the trivial ones -2, -4, -6, ... lies on the line re s = 1/2. The point s = 1 is left out. -/
+          def ZetaZeros : Prop :=
+            ∀ s : ℂ, riemannZeta s = 0 → (¬ ∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = (1 / 2 : ℝ)
+
+          /-- For every modulus N ≥ 1 and every Dirichlet character mod N, L(s, χ) has no zero with re s > 1/2; s = 1 is left out for trivial χ. -/
+          def LNonvanishing : Prop :=
+            ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+              (1 / 2 : ℝ) < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0
+
+          /-- For every Dirichlet character, primitive or not, every zero with 0 < re s < 1 has re s = 1/2. -/
+          def LZeros : Prop :=
+            ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+              0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = (1 / 2 : ℝ)
+
+          /-- The same for primitive characters. -/
+          def LZerosPrimitive : Prop :=
+            ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), DirichletCharacter.IsPrimitive χ →
+              ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = (1 / 2 : ℝ)
+
+          /-- Mathlib's own RiemannHypothesis, named while only Mathlib is in scope. -/
+          def MathlibRH : Prop := RiemannHypothesis
+
+          end LabGrh
+          LEAN
+          cat > bridge/LabGrhBridge.lean <<'LEAN'
+          import Mathlib
+          import LabGrhStatements
+          import Main
+          set_option autoImplicit false
+
+          -- (a) Mathlib's Riemann hypothesis
+          example : RiemannHypothesis := riemannHypothesis
+          theorem LabGrh.a : LabGrh.MathlibRH := riemannHypothesis
+
+          -- (b) the other four, spelled out, then against the copies compiled without the library
+          example : ∀ s : ℂ, riemannZeta s = 0 → (¬ ∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = (1 / 2 : ℝ) :=
+            riemannZeta_eq_zero_re
+          example : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+              (1 / 2 : ℝ) < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0 :=
+            LFunction_ne_zero_of_half_lt_re
+          example : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+              0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = (1 / 2 : ℝ) :=
+            LFunction_eq_zero_re
+          example : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), DirichletCharacter.IsPrimitive χ →
+              ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = (1 / 2 : ℝ) :=
+            LFunction_eq_zero_re_of_isPrimitive
+          theorem LabGrh.b1 : LabGrh.ZetaZeros := riemannZeta_eq_zero_re
+          theorem LabGrh.b2 : LabGrh.LNonvanishing := LFunction_ne_zero_of_half_lt_re
+          theorem LabGrh.b3 : LabGrh.LZeros := LFunction_eq_zero_re
+          theorem LabGrh.b4 : LabGrh.LZerosPrimitive := LFunction_eq_zero_re_of_isPrimitive
+
+          #print RiemannHypothesis
+          #print LabGrh.MathlibRH
+          #print LabGrh.ZetaZeros
+          #print LabGrh.LNonvanishing
+          #print LabGrh.LZeros
+          #print LabGrh.LZerosPrimitive
+
+          -- (c) where each name is declared; (d) axioms again, read by program
+          open Lean Elab Command in
+          run_cmd do
+            let env ← getEnv
+            let home (n : Name) : CommandElabM Name := do
+              let some i := env.getModuleIdxFor? n | throwError "{n} is not imported"
+              return env.header.moduleNames[i.toNat]!
+            for n in [``RiemannHypothesis, ``riemannZeta, ``DirichletCharacter, ``DirichletCharacter.LFunction, ``DirichletCharacter.IsPrimitive] do
+              let m ← home n
+              unless m.getRoot == `Mathlib do throwError "{n} is declared in {m}, not in Mathlib"
+              let f ← findOLean m
+              unless (f.toString.splitOn "/packages/mathlib/").length == 2 do throwError "{m} is read from {f}, not from the Mathlib package"
+              logInfo m!"HOME {n} : {m}"
+            let some t := env.find? ``riemannHypothesis | throwError "riemannHypothesis is missing"
+            unless t.type.isConstOf ``RiemannHypothesis do throwError "riemannHypothesis has another type"
+            for n in [``LabGrh.MathlibRH, ``LabGrh.ZetaZeros, ``LabGrh.LNonvanishing, ``LabGrh.LZeros, ``LabGrh.LZerosPrimitive] do
+              unless (← home n) == `LabGrhStatements do throwError "{n} is not ours"
+            for n in [``riemannHypothesis, ``riemannZeta_eq_zero_re, ``LFunction_ne_zero_of_half_lt_re, ``LFunction_eq_zero_re,
+                ``LFunction_eq_zero_re_of_isPrimitive] do
+              unless (← home n) == `Main do throwError "{n} is not declared in Main"
+              unless (env.find? n matches some (.thmInfo _)) do throwError "{n} is not a theorem"
+            for n in [``LabGrh.a, ``LabGrh.b1, ``LabGrh.b2, ``LabGrh.b3, ``LabGrh.b4] do
+              for x in (← collectAxioms n) do
+                unless [``propext, ``Classical.choice, ``Quot.sound].contains x do throwError "{n} uses the axiom {x}"
+            logInfo "LAB CHECKS DONE"
+
+          #print axioms riemannHypothesis
+          #print axioms riemannZeta_eq_zero_re
+          #print axioms LFunction_ne_zero_of_half_lt_re
+          #print axioms LFunction_eq_zero_re
+          #print axioms LFunction_eq_zero_re_of_isPrimitive
+          LEAN
+      - name: Statements
+        run: |
+          set -o pipefail; export PATH="$HOME/.elan/bin:$PATH"; ulimit -s unlimited || true; W="$PWD"; cd grh/grh-compact
+          timeout 20m lake env lean -R "$W/bridge" -o "$W/bridge/LabGrhStatements.olean" "$W/bridge/LabGrhStatements.lean" 2>&1 | tee -a "$W/statements.log"
+          export W; timeout 30m lake env bash -c 'LEAN_PATH="$LEAN_PATH:$W/bridge" lean "$W/bridge/LabGrhBridge.lean"' 2>&1 | tee bridge.txt | tee -a "$W/statements.log"
+          if grep -qE 'error|sorry' bridge.txt; then echo "GRH STATEMENTS FAIL, see above"; exit 1; fi
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' bridge.txt)" = 5
+          test "$(grep -c 'HOME ' bridge.txt)" = 5
+          grep -q 'LAB CHECKS DONE' bridge.txt
+          echo "GRH STATEMENTS PASS $GRH_COMMIT" | tee -a "$W/statements.log" "$GITHUB_STEP_SUMMARY"
+      - name: Second replay, leanchecker on Main and Statements
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"; ulimit -s unlimited || true; W="$PWD"; cd grh/grh-compact
+          C="$(lake env lean --print-prefix)/bin/leanchecker"; V="NOT RUN, no leanchecker in the toolchain"
+          if [ -x "$C" ]; then
+            set +e; timeout 30m lake env bash -c '"$0" -v Main && "$0" -v Statements' "$C" > checker.txt 2>&1; RC=$?; set -e
+            tail -20 checker.txt | tee -a "$W/statements.log"
+            if [ "$RC" = 0 ]; then V="ACCEPTED, modules Main and Statements only, their imports trusted"
+            elif [ "$RC" = 124 ]; then V="NOT RUN to the end, 30 minute limit"
+            elif grep -q 'found a problem in' checker.txt; then V="REJECTED, exit $RC"
+            else V="NOT RUN to the end, exit $RC"; fi
+          fi
+          echo "GRH LEANCHECKER $V" | tee -a "$W/statements.log" "$GITHUB_STEP_SUMMARY"
+          case "$V" in REJECTED*) exit 1;; esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grh-statements
+          path: |
+            statements.log
+            bridge/*.lean
+          retention-days: 90
