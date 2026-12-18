@@ -17,6 +17,7 @@ Three steps along the printed route of the block estimate:
 No definitions added. AI wrote the Lean code.
 -/
 import LeanLab.Cai2002.Split118WuR2Large
+import LeanLab.Cai2002.Split118WuR2Removal
 
 open Filter Finset Real
 open scoped ComplexConjugate
@@ -121,7 +122,152 @@ theorem leaf_wu_R2_large_dyadic_pps_coprime_removal :
                     Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθ1 hθ2 hA _hlen B hB
+  obtain ⟨C, hC, HC⟩ := leaf_wu_R2_removal_count
+  have hδ0 : (0 : ℝ) < min ε (1 / 2) := lt_min hε (by norm_num)
+  have hlo :=
+    (Asymptotics.isLittleO_log_rpow_rpow_atTop (A + 8) hδ0).bound
+      (show (0 : ℝ) < 1 / (8 * C) by positivity)
+  obtain ⟨x1, hx1⟩ := Filter.eventually_atTop.mp hlo
+  refine ⟨1, one_pos, max x1 (Real.exp 1), ?_⟩
+  intro x hx g hg _hgsupp M H Z hMHZ Q' hQ'1 hQQ
+  have hxe : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+  have hxpos : 0 < x := (Real.exp_pos 1).trans_le hxe
+  have hx1' : 1 ≤ x := by have := Real.add_one_le_exp (1 : ℝ); linarith
+  have hx2 : 2 ≤ x := by
+    have := Real.add_one_le_exp (1 : ℝ)
+    have := Real.exp_one_gt_d9
+    linarith
+  have hL1 : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hxe
+  have hLpos : 0 < Real.log x := by linarith
+  have hLB : 1 ≤ Real.log x ^ B := Real.one_le_rpow hL1 hB.le
+  set LL : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hLLdef
+  have hLLle : (LL : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) :=
+    Nat.floor_le (Real.rpow_nonneg hxpos.le _)
+  have hLLx : (LL : ℝ) ≤ x := hLLle.trans (by
+    calc x ^ ((5 * θ - 3) / 2 - ε) ≤ x ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hx1' (by linarith)
+      _ = x := Real.rpow_one x)
+  have hQx : Q' ≤ x ^ (θ - 1 / 2) := hQQ.trans (div_le_self (Real.rpow_nonneg hxpos.le _) hLB)
+  set Blk := (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)) with hBlk
+  set Prim : (f : ℕ) → Finset (DirichletCharacter ℂ f) :=
+    fun f => (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive) with hPrim
+  set D : ℝ := C * Real.log x ^ 3 * (x ^ θ * LL / x + 1) with hD
+  have hcount : ∀ f ∈ Blk, ∀ χ ∈ Prim f,
+      ∑ l ∈ Icc 1 LL, ∑ n ∈ ((range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ)).filter
+              (fun n => ¬ n.Coprime (M f χ)),
+            ArithmeticFunction.vonMangoldt n ≤ D := by
+    intro f _ χ _
+    obtain ⟨hM1, hMQ, hH0, hHy, hZ1, hZ2⟩ := hMHZ f χ
+    have hMx : (M f χ : ℝ) ≤ x := hMQ.trans
+      ((div_le_self (Real.rpow_nonneg hxpos.le _) hLB).trans
+        (by calc x ^ (θ - 1 / 2) ≤ x ^ (1 : ℝ) :=
+                Real.rpow_le_rpow_of_exponent_le hx1' (by linarith)
+              _ = x := Real.rpow_one x))
+    have hHx : H f χ ≤ x := hHy.trans (by
+      calc x ^ θ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1' hθ1
+        _ = x := Real.rpow_one x)
+    refine (HC x hx2 (M f χ) LL hM1 hMx hLLx (Z f χ) (H f χ) hZ1 hZ2 hH0 hHx).trans ?_
+    rw [hD]
+    have h4 : H f χ * LL / x ≤ x ^ θ * LL / x := by gcongr
+    have h3 : 0 ≤ C * Real.log x ^ 3 := by positivity
+    exact mul_le_mul_of_nonneg_left (by linarith) h3
+  have hfQ : ∀ f ∈ Blk, (f : ℝ) ≤ 2 * Q' := by
+    intro f hf
+    rw [hBlk, Finset.mem_filter, Finset.mem_Icc] at hf
+    exact (Nat.cast_le.mpr hf.1.2).trans (Nat.floor_le (by linarith))
+  have hpairs : ∑ f ∈ Blk, ((Prim f).card : ℝ) ≤ 4 * Q' ^ 2 := by
+    have hsub : Blk ⊆ Icc 1 ⌊2 * Q'⌋₊ := by
+      intro f hf
+      rw [hBlk, Finset.mem_filter, Finset.mem_Icc] at hf
+      exact ⟨by omega, hf.1.2⟩
+    have hcard : (Blk.card : ℝ) ≤ 2 * Q' := by
+      refine (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans ?_
+      rw [Nat.card_Icc, Nat.add_sub_cancel]
+      exact Nat.floor_le (by linarith)
+    calc ∑ f ∈ Blk, ((Prim f).card : ℝ) ≤ ∑ f ∈ Blk, 2 * Q' := by
+          refine Finset.sum_le_sum (fun f hf => ?_)
+          refine (wu_char_card_le f (by omega) _).trans ?_
+          exact (Nat.cast_le.mpr (Nat.totient_le f)).trans (hfQ f hf)
+      _ = Blk.card * (2 * Q') := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ 2 * Q' * (2 * Q') := mul_le_mul_of_nonneg_right hcard (by linarith)
+      _ = 4 * Q' ^ 2 := by ring
+  have hsum : ∑ f ∈ Blk, ∑ χ ∈ Prim f,
+        ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+      ∑ f ∈ Blk, ∑ χ ∈ Prim f,
+        ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+      ∑ f ∈ Blk, ((Prim f).card : ℝ) * D := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum (fun f hf => ?_)
+    rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum (fun χ hχ => ?_)
+    exact (wu_R2_removal_pointwise g hg LL (M f χ) χ (Z f χ) (H f χ)).trans
+      (add_le_add le_rfl (hcount f hf χ hχ))
+  have hD0 : 0 ≤ D := by positivity
+  have hQLL : Q' * LL ≤ x ^ (1 - ε) := by
+    calc Q' * LL ≤ x ^ (θ - 1 / 2) * x ^ ((5 * θ - 3) / 2 - ε) :=
+          mul_le_mul hQx hLLle (Nat.cast_nonneg _) (Real.rpow_nonneg hxpos.le _)
+      _ = x ^ ((θ - 1 / 2) + ((5 * θ - 3) / 2 - ε)) := (Real.rpow_add hxpos _ _).symm
+      _ ≤ x ^ (1 - ε) := Real.rpow_le_rpow_of_exponent_le hx1' (by linarith)
+  have hsplit : x ^ (1 - min ε (1 / 2)) = x * x ^ (-(min ε (1 / 2))) := by
+    rw [show (1 : ℝ) - min ε (1 / 2) = 1 + -(min ε (1 / 2)) by ring, Real.rpow_add hxpos,
+      Real.rpow_one]
+  have hinvδ : x ^ (-(min ε (1 / 2))) = 1 / x ^ (min ε (1 / 2)) := by
+    rw [Real.rpow_neg hxpos.le]
+    exact (one_div _).symm
+  have hxθ : 0 < x ^ θ := Real.rpow_pos_of_pos hxpos _
+  have hQ'x : Q' ≤ x ^ θ * x ^ (-(min ε (1 / 2))) := by
+    have hexp : x ^ θ * x ^ (-(min ε (1 / 2))) = x ^ (θ - min ε (1 / 2)) := by
+      rw [← Real.rpow_add hxpos]
+      ring
+    rw [hexp]
+    refine hQx.trans (Real.rpow_le_rpow_of_exponent_le hx1' ?_)
+    linarith
+  have hkey : Q' * (x ^ θ * LL / x + 1) ≤ 2 * x ^ θ * x ^ (-(min ε (1 / 2))) := by
+    have h1 : Q' * (x ^ θ * LL / x) ≤ x ^ θ * x ^ (-(min ε (1 / 2))) := by
+      rw [show Q' * (x ^ θ * LL / x) = x ^ θ * (Q' * LL) / x by ring]
+      rw [div_le_iff₀ hxpos]
+      calc x ^ θ * (Q' * LL) ≤ x ^ θ * x ^ (1 - ε) := by gcongr
+        _ ≤ x ^ θ * (x * x ^ (-(min ε (1 / 2)))) := by
+            rw [← hsplit]
+            exact mul_le_mul_of_nonneg_left
+              (Real.rpow_le_rpow_of_exponent_le hx1' (by linarith)) hxθ.le
+        _ = x ^ θ * x ^ (-(min ε (1 / 2))) * x := by ring
+    have h2 : Q' ≤ x ^ θ * x ^ (-(min ε (1 / 2))) := hQ'x
+    nlinarith
+  have hlog : Real.log x ^ (A + 8) ≤ 1 / (8 * C) * x ^ (min ε (1 / 2)) := by
+    have hxa := hx1 x ((le_max_left _ _).trans hx)
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hLpos.le _),
+      abs_of_nonneg (Real.rpow_nonneg hxpos.le _)] at hxa
+    exact hxa
+  have hpow : Real.log x ^ (A + 8) = Real.log x ^ 3 * Real.log x ^ (A + 5) := by
+    rw [show A + 8 = (3 : ℝ) + (A + 5) by ring, Real.rpow_add hLpos, Real.rpow_natCast]
+  have hP5 : 0 < Real.log x ^ (A + 5) := Real.rpow_pos_of_pos hLpos _
+  have herr : ∑ f ∈ Blk, ((Prim f).card : ℝ) * D ≤ 1 * Q' * x ^ θ / log x ^ (A + 5) := by
+    rw [← Finset.sum_mul]
+    refine (mul_le_mul_of_nonneg_right hpairs hD0).trans ?_
+    rw [hD, one_mul, le_div_iff₀ hP5]
+    have hQ0 : 0 ≤ Q' := by linarith
+    calc 4 * Q' ^ 2 * (C * Real.log x ^ 3 * (x ^ θ * LL / x + 1)) * Real.log x ^ (A + 5)
+        = 4 * C * Q' * (Q' * (x ^ θ * LL / x + 1)) *
+            (Real.log x ^ 3 * Real.log x ^ (A + 5)) := by ring
+      _ ≤ 4 * C * Q' * (2 * x ^ θ * x ^ (-(min ε (1 / 2)))) *
+            (1 / (8 * C) * x ^ (min ε (1 / 2))) := by
+          rw [← hpow]
+          gcongr
+      _ = Q' * x ^ θ * (x ^ (-(min ε (1 / 2))) * x ^ (min ε (1 / 2))) := by
+          field_simp
+          ring
+      _ = Q' * x ^ θ := by
+          rw [hinvδ, one_div, inv_mul_cancel₀ (Real.rpow_pos_of_pos hxpos _).ne', mul_one]
+  exact hsum.trans (add_le_add le_rfl herr)
 
 open Classical in
 /-- LEAF: the prime part of one binary logarithm block. For a fixed binary logarithm j of
