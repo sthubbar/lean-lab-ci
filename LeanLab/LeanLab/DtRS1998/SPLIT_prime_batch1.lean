@@ -44,7 +44,11 @@ theorem prime_batch1_block2 :
 offsets 65967 up to 71091. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block3 :
     ∀ a ∈ (offsets.drop 98).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  intro a ha
+  exact prime_batch1 a (by
+    have h : ∀ x ∈ (offsets.drop 98).take 9, x ∈ (offsets.drop 71).take 71 := by
+      decide +kernel
+    exact h a ha)
 
 /-- LEAF. Step 5 of 8: the primality job on positions 37 to 45 of the batch, the
 offsets 71103 up to 76641. Each of these nine integers `10 ^ 300 - a` is prime. -/
