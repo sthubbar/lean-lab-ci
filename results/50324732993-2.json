@@ -119,14 +119,64 @@
    "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_g_piece_character_real_pow_eq_one.lean",
    "result": "1 closed",
    "seconds": 37
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 39
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 21
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 43
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_upper_left.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_deleted_composite_cofactor_omega.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 4 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 639
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/StripPolynomialGrowthFalse.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp148g.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp327c.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 167
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp332b.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompC164c.lean",
+   "result": "SKIP imports failed: info: LeanLab/BS2022GRH/Theorem3.lean:129:0: 'LeanLab.BS2022GRH.error_terms' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BS2022GRH/ChenThresholdGRH.lean:509:0: 'LeanLab.BS2022GRH.ChenThresholdGRH.error_13375' depends on axioms: [propext, choice, Quot.sound]",
+   "seconds": 3241
   }
  ],
  "summary": {
   "files": 269,
   "declarations_closed": 1,
   "sites": 1,
-  "skipped": 1,
-  "seconds": 2352
+  "skipped": 2,
+  "seconds": 6508
  },
  "selftest": {
   "ok": true,
