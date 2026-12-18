@@ -92,6 +92,42 @@ The lemma is proved by removing the zeros of `F` inside a disc with the canonica
 on the circle: `r/2` for the Borel–Carathéodory step and `3r/4` for the normalisation.  See
 `results/LPZ2007-SPLIT_iwaniec_display16_17_1122-lemma10-PROOF.md`. -/
 
+/-- LEAF: Iwaniec 1974 page 101, Lemma 8, as page 102 uses it for Lemma 9 and page 103 in the circle before display (16).
+Class: HARD.
+H. Iwaniec, On zeros of Dirichlet's L series, Invent. Math. 23, 1974, page 101, Lemma 8: for a
+nonprincipal primitive `χ*` and `Re s > 1 - η`, `η |L(s, χ*)| < d^(100η) + exp (60 l^(1/4))`.
+Stated for the primitive character inducing `χ`, in the circle `|s - s₀| < η`,
+`s₀ = 1 + 5θ + iγ`, with `d`, `l`, `η` those of the modulus `q` at the height `γ`, as page 103
+uses them; see the QUESTION in the notes. -/
+theorem iwaniec_lemma8_circle16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) (γ l η θ : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
+    (hη : η = (Real.sqrt l * Real.log (2 * l) ^ (3 / 4 : ℝ))⁻¹)
+    (hθ : θ = 1 / (4 * 10 ^ 4 * (Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) +
+      (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
+    (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
+    η * ‖Lfun481 χ.primitiveCharacter s‖ ≤
+      ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ)) := by
+  sorry
+
+/-- LEAF: Iwaniec 1974 page 101, Lemma 8, as page 103 uses it in the circle before display (17).
+Class: HARD.
+H. Iwaniec, On zeros of Dirichlet's L series, Invent. Math. 23, 1974, page 101, Lemma 8, for the
+primitive character inducing a nonprincipal `ψ`, here `χ²`, in the circle `|s - s₁| < η/2`,
+`s₁ = 1 + 5θ + 2iγ`, with `d`, `l`, `η` of the modulus `q` at the height `γ` and the factor `2`
+that page 103 puts in `2M`; see the QUESTION in the notes. -/
+theorem iwaniec_lemma8_circle17_1122 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletCharacter ℂ q)
+    (hψ : ψ ≠ 1) (γ l η θ : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
+    (hη : η = (Real.sqrt l * Real.log (2 * l) ^ (3 / 4 : ℝ))⁻¹)
+    (hθ : θ = 1 / (4 * 10 ^ 4 * (Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) +
+      (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
+    (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) (η / 2)) :
+    η * ‖Lfun481 ψ.primitiveCharacter s‖ ≤
+      2 * (((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) +
+        Real.exp (60 * l ^ (1 / 4 : ℝ))) := by
+  sorry
+
 open Metric Filter
 open scoped Topology
 
@@ -976,7 +1012,26 @@ theorem iwaniec_lemma9_circle16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCha
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     ‖Lfun481 χ s‖ ≤ M := by
-  sorry
+  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  have hq0 : q ≠ 0 := by omega
+  have hre : 1 - η < s.re := by
+    have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s)
+    have h0 : ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s).re = 1 + 5 * θ - s.re := by
+      simp
+    rw [Metric.mem_ball, dist_comm, dist_eq_norm] at hs
+    linarith
+  have hE := iwaniec_euler_factors1122 hq0 χ hχ η s hre
+  have h8 := iwaniec_lemma8_circle16_1122 q hq χ hχ γ l η θ hl hη hθ s hs
+  have hN := iwaniec_lemma9_numeric1122 q hq γ l η M hl hη hM
+  set P := ∏ p ∈ q.primeFactors, (1 + (p : ℝ) ^ (η - 1)) with hP
+  set A := ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ))
+  have hPnn : 0 ≤ P := Finset.prod_nonneg (fun p _ => by positivity)
+  have hLs : ‖Lfun481 χ.primitiveCharacter s‖ ≤ η⁻¹ * A := by
+    rw [le_inv_mul_iff₀ hηpos]; exact h8
+  calc ‖Lfun481 χ s‖ ≤ ‖Lfun481 χ.primitiveCharacter s‖ * P := hE
+    _ ≤ η⁻¹ * A * P := mul_le_mul_of_nonneg_right hLs hPnn
+    _ = η⁻¹ * P * A := by ring
+    _ ≤ M := hN
 
 /-- LEAF: Iwaniec 1974 page 103, Lemma 9 as applied before display (17).
 Class: HARD.
@@ -993,7 +1048,26 @@ theorem iwaniec_lemma9_circle17_1122 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletCha
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) (η / 2)) :
     ‖Lfun481 ψ s‖ ≤ 2 * M := by
-  sorry
+  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  have hq0 : q ≠ 0 := by omega
+  have hre : 1 - η < s.re := by
+    have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s)
+    have h0 : ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s).re = 1 + 5 * θ - s.re := by
+      simp
+    rw [Metric.mem_ball, dist_comm, dist_eq_norm] at hs
+    linarith
+  have hE := iwaniec_euler_factors1122 hq0 ψ hψ η s hre
+  have h8 := iwaniec_lemma8_circle17_1122 q hq ψ hψ γ l η θ hl hη hθ s hs
+  have hN := iwaniec_lemma9_numeric1122 q hq γ l η M hl hη hM
+  set P := ∏ p ∈ q.primeFactors, (1 + (p : ℝ) ^ (η - 1)) with hP
+  set A := ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ))
+  have hPnn : 0 ≤ P := Finset.prod_nonneg (fun p _ => by positivity)
+  have hLs : ‖Lfun481 ψ.primitiveCharacter s‖ ≤ η⁻¹ * (2 * A) := by
+    rw [le_inv_mul_iff₀ hηpos]; exact h8
+  calc ‖Lfun481 ψ s‖ ≤ ‖Lfun481 ψ.primitiveCharacter s‖ * P := hE
+    _ ≤ η⁻¹ * (2 * A) * P := mul_le_mul_of_nonneg_right hLs hPnn
+    _ = 2 * (η⁻¹ * P * A) := by ring
+    _ ≤ 2 * M := by linarith
 
 /-- The size facts of page 102 for the parameters: `0 < θ ≤ 1/25`, `0 < η` and `12 θ < η`,
 the last because `θ = η / (400 log M)` and `log M ≥ 100`. -/
