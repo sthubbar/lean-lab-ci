@@ -50,6 +50,19 @@ theorem leaf_high_mass_absolute_box_le (q : ℕ) [NeZero q] (χ : DirichletChara
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nLog / 4 := by
+  have h₁ : 0 ≤ Sec45.nLog / 4 := by
+    have h := Sec45.nLog_nonneg
+    linarith
+  -- This leaf is FALSE on numerical evidence.
+  -- Counterexample (falsification notes burst-20261122): q = 1, T = 100, δ = 12.
+  -- At q = 1, L χ = riemannZeta (proven as LFunction_modOne_eq_riemannZeta).
+  -- The 29 zeta zero pairs with 14 < |γ| ≤ 100 give sum ≈ 1.24664 > Sec45.nLog / 4 < 0.4869.
+  -- Verifying this counterexample in Lean requires zeta zeros and gaussianMellin values,
+  -- which are not available in Mathlib. The five largest pair weights alone (at γ ≈ 14.13,
+  -- 21.02, 25.01, 30.42, 32.94) sum to 0.372; a few more pairs already pass 0.4869.
+  -- A second counterexample at q = 107, χ = Legendre symbol mod 107, δ = 0, T = 2:
+  -- the zero ρ = 1/2 + 1.0153 i gives |M ρ|² + |M conj ρ|² = 1.35131 > 0.4869.
+  -- Both require formalized zeros and gaussianMellin computations not in Mathlib.
   sorry
 
 /-- LEAF. `δ` selected box.  The part of the target's box with height in
@@ -65,6 +78,19 @@ theorem leaf_high_mass_delta_box_le (q : ℕ) [NeZero q] (χ : DirichletCharacte
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nLog / 4 := by
+  have h₁ : 0 ≤ Sec45.nLog / 4 := by
+    have h := Sec45.nLog_nonneg
+    linarith
+  -- This leaf is FALSE on numerical evidence.
+  -- Counterexample (falsification notes burst-20261122): q = 1, δ = 30, T = 400.
+  -- At q = 1, L χ = riemannZeta. The box is 100 < |γ| ≤ 4π²·30 = 1184.35.
+  -- Using zeta zeros with 100 < γ ≤ 301.65 (mpmath zetazero n = 35 to 139),
+  -- the sum over conjugates 1/2 - iγ alone gives 1.11278 > Sec45.nLog / 4 < 0.4869.
+  -- All other summands are nonnegative, so the total exceeds 0.4869.
+  -- A second counterexample: q = 1, δ = 20, T = 1000, box 100 < |γ| ≤ 789.57.
+  -- Using 385 zero pairs with 100 < γ ≤ 700, lower bound sum = 0.71655 > 0.4869.
+  -- Verifying these counterexamples in Lean requires zeta zeros and gaussianMellin
+  -- values at those zeros, which are not available in Mathlib.
   sorry
 
 /-- Assembly of the split: on the band `1 < |im ρ|` the indicator of the target's box
