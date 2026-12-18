@@ -10,7 +10,7 @@ form with the coprimality support of b is proved in S4LocalEnergyFinal.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.LocalEnergyFalse512
-import LeanLab.BHP1997.SPLIT_leaf_saffari_vaughan561
+import LeanLab.BHP1997.Decomp561d
 
 namespace LeanLab.BHP1997.Decomp561d
 open Classical Complex Thm2 MeasureTheory Set

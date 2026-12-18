@@ -6,36 +6,16 @@ notes/burst-20261115/BHP1997-falsifier-theorem2.md. The paper's proof of Theorem
 on pages 7 to 9 tacitly uses that b of m vanishes unless m is coprime to every
 modulus q at most Q, true in the paper's only application, Section 5, where the
 weights b0 and b1 are supported on m whose prime factors exceed a fixed power of Y.
-This file adds that hypothesis, restates the corrected leaves, and threads it to a
-twin of theorem1 with exactly the same conclusion. QUESTION for Steve: is this
+S72CoprimeLocalEnergy proves the local energy estimate under that hypothesis.
+This file threads the estimate into a twin of theorem1 with the same conclusion. QUESTION for Steve: is this
 the faithful reading. AI wrote the Lean code. CLOUD S72. Goldbach is open.
 -/
 import LeanLab.BHP1997.AssemblyC165
+import LeanLab.BHP1997.S72CoprimeLocalEnergy
+import LeanLab.BHP1997.S130CoprimeWeights
 
 namespace LeanLab.BHP1997.Theorem1CoprimeTwinS72
 open Classical Complex Thm2 Section2MS
-
-/-- P0069 pages 7 and 9, the tacit support condition on the short variable b in the
-proof of Theorem 2: eventually in x, b x m vanishes for m in the interval J of page 3
-unless m is coprime to every modulus q with 1 ≤ q ≤ Q, Q as on page 3. In the paper's
-application, Section 5, it holds because b0 and b1 are supported on m all of whose prime
-factors exceed Y to a fixed positive power, while Q is below Y to the power 1/16. -/
-def CoprimeSupport (ε : ℝ) (b : ℝ → ℕ → ℂ) : Prop :=
-  ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊,
-    ∀ q : ℕ, 1 ≤ q → q ≤ order512 ε x → Nat.gcd m q ≠ 1 → b x m = 0
-
-/-- LEAF: P0069 pages 9 and 10, display 2.11 reduced to 2.12, 2.13 and 2.15, the uniform
-local minor arc energy of S2, now with the coprimality support of b used tacitly on
-pages 7 to 9. Corrected form of Section2MS.leaf_minor_local_energy512, which is false
-without the support condition. Class HARD. -/
-theorem leaf_minor_local_energy512_coprime :
-    ∀ B : ℝ, ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
-      Theorem2With ε B (fun _ b _ _ _ => CoprimeSupport ε b →
-        ∀ L : ℝ, 0 < L → ∃ D₀ : ℝ, ∀ D : ℝ, D₀ ≤ D →
-          ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ ζ : ℝ,
-            localMinorEnergy512 ε D x (b x) ζ ≤
-              C * length512 ε x * Real.log x ^ (-L)) := by
-  sorry
 
 /-- P0069 page 6 display 2.3, proved on pages 8 to 10: the minor arc mean square under
 the coprimality support of b. Same proof as Section2MS.leaf_minor_arc_mean_square512,
@@ -98,24 +78,6 @@ end LeanLab.BHP1997.Theorem1CoprimeTwinS72
 namespace LeanLab.BHP1997.DecompC165b.CoprimeTwinS72
 open Classical Complex Decomp132
 open LeanLab.BHP1997.Theorem1CoprimeTwinS72
-
-/-- LEAF: P0069 Section 5, pages 25 to 40, the weights b0 and b1 of Section 5 with all the
-properties of DecompC165b.section5_weights and in addition the support fact: b0 and b1
-vanish on m with a prime factor below Y to the power c1, c1 about 1/8, so, since
-Q < Y to the 1/16, b0 x m = b1 x m = 0 whenever m shares a factor with some q ≤ Q.
-The lab states the Section 5 weights only existentially, so the support fact is carried
-here together with them. Class HARD. -/
-theorem section5_weights_coprime (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) :
-    ∃ B0 η : ℝ, 0 < η ∧ ∀ B ε : ℝ, B0 ≤ B → 0 < ε → ε < η →
-      ∃ (v0 v1 : ℝ) (b0 b1 : ℝ → ℕ → ℝ),
-        0.05 < v0 ∧ v0 ≤ v1 ∧ v1 < 2.2 ∧
-        RightConditions ε B v0 b0 ∧ RightConditions ε B v1 b1 ∧
-        (∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-          ∀ m ∈ rightInterval ε x,
-            b0 x m ≤ primeWeight m ∧ primeWeight m ≤ b1 x m) ∧
-        CoprimeSupport ε (fun x m => (b0 x m : ℂ)) ∧
-        CoprimeSupport ε (fun x m => (b1 x m : ℂ)) := by
-  sorry
 
 /-- Page 3, the corrected Theorem 2 applied to one pair of real weights; copy of
 DecompC165b.pair_correlation_pos with the coprimality support of b added. CONDITIONAL. -/

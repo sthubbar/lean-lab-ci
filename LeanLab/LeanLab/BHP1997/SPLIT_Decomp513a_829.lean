@@ -838,7 +838,8 @@ theorem multiplicative_band_energy (S : Finset ℕ) (a : ℕ → ℂ) {B d : ℝ
       ring
 
 
-open LeanLab.PNTPort.LargeSieve (e e_add norm_e)
+open LeanLab.PNTPort.LargeSieve (e_add norm_e)
+local notation "e" => LeanLab.PNTPort.LargeSieve.e
 
 /-- LEAF. Class MEDIUM. Montgomery pages 158 to 160, the finite smoothed
 square bound used for the second factor in display II.3. The ratio band
@@ -932,7 +933,7 @@ theorem finite_log_series_weighted_square (S : Finset ℕ) (a : ℕ → ℂ) {d 
     apply Continuous.mul
     · apply Continuous.pow
       apply Continuous.norm
-      unfold P e
+      unfold P LeanLab.PNTPort.LargeSieve.e
       exact continuous_finsetSum _ (fun n _ => by fun_prop)
     · exact (by fun_prop : Continuous (fun v : ℝ => 1 + v ^ 2)).inv₀
         (fun v => (by positivity : (0 : ℝ) < 1 + v ^ 2).ne')
@@ -990,7 +991,7 @@ theorem dirichlet_right_weighted_square {q : ℕ} [NeZero q]
     have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
     have he : e (-Real.log n / (2 * π) * v) = (n : ℂ) ^ (-((v : ℂ) * I)) := by
       rw [Complex.cpow_def_of_ne_zero hn0]
-      unfold e
+      unfold LeanLab.PNTPort.LargeSieve.e
       congr 1
       simp only [← Complex.natCast_log, ofReal_mul, ofReal_div, ofReal_neg, ofReal_ofNat]
       have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -1030,7 +1031,7 @@ theorem dirichlet_right_weighted_square {q : ℕ} [NeZero q]
   have hw0 (v : ℝ) : 0 ≤ w v := by dsimp [w]; positivity
   have hfmeas (N : ℕ) : AEStronglyMeasurable (fun v => ‖P N v‖ ^ 2 * w v) volume := by
     have hP : Continuous (P N) := by
-      unfold P e
+      unfold P LeanLab.PNTPort.LargeSieve.e
       exact continuous_finsetSum _ (fun _ _ => by fun_prop)
     have hw : Continuous w := by
       dsimp [w]

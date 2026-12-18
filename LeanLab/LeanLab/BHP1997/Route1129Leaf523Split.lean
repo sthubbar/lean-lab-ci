@@ -51,7 +51,7 @@ theorem route1129_leaf_523_pointwise
             ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
                 z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ≤
               K * Real.exp (Real.log x ^ (1 / 3 : ℝ)) ^ 2 * x ^ (11 / 20 + ε) * z ^ 2 := by
-  sorry
+  exact route1129_523_pointwise_proved hε hε8 v hc hDc
 
 /-- The point `1/2 + it` of the critical line is not zero. PROVED. -/
 theorem route1129_half_line_ne_zero (t : ℝ) : (1 / 2 : ℂ) + (t : ℂ) * I ≠ 0 := by

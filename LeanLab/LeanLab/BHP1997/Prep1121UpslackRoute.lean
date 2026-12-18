@@ -18,6 +18,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1121UpslackPrincipal
 import LeanLab.BHP1997.Prep1121UpslackLemma29
+import LeanLab.BHP1997.SPLIT_UpperShortC165Leaves_upper_normalized_raw_conditions_slack
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -63,7 +64,7 @@ theorem upslack_nonprincipal_prefix
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) * χ (m : ZMod q))‖ ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact upper_slack_nonprincipal_prefix_of_profile hε hε8 v hc hDc hDLip hA
 
 /-- LEAF: P0069 page 52, 5.17 to 5.23, the principal character in 1.9 for the coefficient
 `(v / D) b1`. Lemma 29 at the smaller `T2` gives 5.19, combined with 5.17 it gives 5.20, the proof
