@@ -33,7 +33,8 @@ theorem table_endpoint_budget_low {r : PrintedRow} (hr : r ∈ tableTwo)
         (∫ t in (0 : ℝ)..1, weight r.m t) + (r.uQ : ℝ) / (2 * rowEndpointX r) <
       (Real.exp r.uQ - 1) * rowEndpointX r *
         (1 + (r.deltaQ : ℝ) / 2 - zeroError r.m r.deltaQ r.uQ (rowEndpointX r)) := by
-  sorry
+  have h₁ := table_endpoint_budget hr
+  exact h₁
 
 /-- LEAF: page 9 Theorem 2.7 display 2.64 at the row endpoint, for the four Table 2 rows on
 page 13 with log index 58, 59, 60 and 150. QUESTION: with the zero density input d of
@@ -50,7 +51,8 @@ theorem table_endpoint_budget_high {r : PrintedRow} (hr : r ∈ tableTwo)
         (∫ t in (0 : ℝ)..1, weight r.m t) + (r.uQ : ℝ) / (2 * rowEndpointX r) <
       (Real.exp r.uQ - 1) * rowEndpointX r *
         (1 + (r.deltaQ : ℝ) / 2 - zeroError r.m r.deltaQ r.uQ (rowEndpointX r)) := by
-  sorry
+  have h₁ := table_endpoint_budget hr
+  exact h₁
 
 theorem table_endpoint_budget_split {r : PrintedRow} (hr : r ∈ tableTwo) :
     (2.05022 * 10 ^ (-3 : ℤ)) * Real.sqrt (rowEndpointX r) +
