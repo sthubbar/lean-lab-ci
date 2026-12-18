@@ -14,7 +14,9 @@ the cross product plus the squared suffix norm as the difference of the squared
 norms of the combined and kept sums. -/
 theorem LEAF_prefix_filter_mid_lower_cross_term_norm_expand (P R : ℂ) :
     2 * (P * (starRingEnd ℂ) R).re + ‖R‖ ^ 2 = ‖P + R‖ ^ 2 - ‖P‖ ^ 2 := by
-  sorry
+  have h := Complex.normSq_add P R
+  simp only [Complex.normSq_eq_norm_sq] at h
+  linarith
 
 /-- LEAF: the prefix-versus-full norm comparison step, asserting that the kept
 prefix sum has norm at most the norm of the combined kept and discarded sums. -/
@@ -27,7 +29,9 @@ into nonnegativity of the difference of squared norms. -/
 theorem LEAF_prefix_filter_mid_lower_cross_term_sq_of_le (P R : ℂ)
     (h : ‖P‖ ≤ ‖P + R‖) :
     0 ≤ ‖P + R‖ ^ 2 - ‖P‖ ^ 2 := by
-  sorry
+  have hP : 0 ≤ ‖P‖ := norm_nonneg _
+  have hPR : 0 ≤ ‖P + R‖ := norm_nonneg _
+  nlinarith
 
 /-- Assembly: rewrite the cross term by the norm expansion identity and apply
 the squaring step to the prefix-versus-full comparison. -/
