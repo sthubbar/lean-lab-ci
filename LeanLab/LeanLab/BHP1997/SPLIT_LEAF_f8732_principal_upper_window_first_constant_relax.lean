@@ -33,7 +33,7 @@ theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_assoc
     (K A ε x : ℝ) (q : ℕ) :
     K * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) =
       K * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  linarith
 
 /-- The constant-relaxation inequality assembled from its nonnegativity, order and
 reassociation leaves. -/
