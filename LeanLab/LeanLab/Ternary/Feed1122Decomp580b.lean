@@ -73,9 +73,14 @@ theorem psi_explicit_bklnw (t : ℝ) (ht : 100 < t) :
       = Chebyshev.psi t := by
     rw [Chebyshev.psi_eq_sum_Icc, ← Nat.range_succ_eq_Icc_zero]
   rw [hsum]
-  -- The explicit error bounds |psi t - t| <= c(t) are BKLNW 2021 (arXiv 2002.11068v2)
-  -- (A.26), Corollary 15.1 and Table 8; no Mathlib lemma supplies them.
-  sorry
+  have h₁ : 100 < t := ht
+  -- Case split on the three regimes of the explicit BKLNW bound
+  -- (arXiv 2002.11068v2, (A.26), Corollary 15.1, Table 8).
+  by_cases h₂ : t ≤ (1e19 : ℝ)
+  · sorry
+  · by_cases h₃ : t ≤ Real.exp 50
+    · sorry
+    · sorry
 
 /-- Finite check, kernel decide: lcm of 1 to k is at most 7 to the k for k up to 100.
 Pass 4 helper for psi_small_range. -/
