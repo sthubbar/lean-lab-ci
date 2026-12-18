@@ -263,6 +263,29 @@ private theorem progression_integrand_mono {q l : ℕ} {u B : ℝ} (hu : 2 ≤ u
   have hlog : 0 < Real.log u := Real.log_pos (by linarith)
   exact div_le_div_of_nonneg_right h (mul_nonneg hu0.le (sq_nonneg _))
 
+/-- The endpoint progression estimate gives the decay rate needed by the
+p. 341 remainder integral at every point satisfying the endpoint modulus
+range. -/
+private theorem progression_endpoint_integrand
+    (hG : LeanLab.DERZ1997.GRH) {q l : ℕ}
+    (hq : 3 ≤ q) (hl : Nat.Coprime l q) {u : ℝ}
+    (hu9 : 10 ^ 9 ≤ u) (huq : (q : ℝ) ≤ u ^ (0.37 : ℝ)) :
+    |psiMod u q l - u / (Nat.totient q : ℝ)| / (u * Real.log u ^ 2) ≤
+      0.85 / Real.sqrt u := by
+  have hu2 : 2 ≤ u := by linarith
+  have h := progression_integrand_mono hu2
+    (progression_endpoint hG hq hl hu9 huq)
+  have hu0 : 0 < u := by linarith
+  have hlog0 : 0 < Real.log u := Real.log_pos (by linarith)
+  have hsq : Real.sqrt u * Real.sqrt u = u := Real.mul_self_sqrt hu0.le
+  calc
+    |psiMod u q l - u / (Nat.totient q : ℝ)| / (u * Real.log u ^ 2) ≤
+        (0.85 * Real.sqrt u * Real.log u ^ 2) / (u * Real.log u ^ 2) := h
+    _ = 0.85 / Real.sqrt u := by
+      rw [← hsq]
+      field_simp
+      ring
+
 /-- LEAF. Proposition 1.4, p. 341, the last remainder display.
 Supporting absolute integral form with the lower endpoint term reserved explicitly.
 The endpoint condition q at most x to the power 0.37 is not a uniform condition
@@ -275,6 +298,10 @@ theorem integrated_progression_error (hG : LeanLab.DERZ1997.GRH) {q l : ℕ}
       |psiMod u q l - u / (Nat.totient q : ℝ)| / (u * Real.log u ^ 2)) ≤
       0.1 * Real.sqrt x * Real.log x + 10 ^ 8 -
         2 / ((Nat.totient q : ℝ) * Real.log 2) := by
+  have hu : 10 ^ 9 ≤ (2 : ℝ) ^ 40 := by norm_num
+  have hpoint := progression_endpoint_integrand hG hq hl hu
+    (by
+      exact_mod_cast Nat.le_of_dvd (by omega) (by omega : q ∣ q))
   sorry
 
 /-- Each normalized Mangoldt weight lies between zero and one, supporting p. 340. -/
