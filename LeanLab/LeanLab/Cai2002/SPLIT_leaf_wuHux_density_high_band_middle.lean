@@ -50,7 +50,45 @@ absorb the two half-band logarithm powers into the common exponent `B₁ + B₂`
 theorem leaf_wuHux_density_high_band_middle_log_absorb :
     ∀ x a b : ℝ, Real.log 2 ≤ x → 0 ≤ a → a ≤ b →
       x ^ a * (Real.log 2) ^ b ≤ x ^ b := by
-  sorry
+  intro x a b hx ha hab
+  have hLpos : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hLle1 : Real.log 2 ≤ 1 := by
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hXpos : 0 < x := by linarith
+  have hbma : 0 ≤ b - a := by linarith
+  -- (log 2) ^ a ≤ 1 since 0 < log 2 ≤ 1 and 0 ≤ a
+  have hLa : Real.log 2 ^ a ≤ 1 := by
+    have h₁ : Real.log 2 ^ a ≤ 1 ^ a := by
+      apply Real.rpow_le_rpow
+      · linarith [hLpos.le]
+      · linarith [hLle1]
+      · linarith
+    rw [one_rpow] at h₁
+    linarith
+  -- (log 2) ^ b ≤ (log 2) ^ (b - a) since b ≥ b - a and log 2 ≤ 1
+  have hmerge : (Real.log 2 : ℝ) ^ b ≤ (Real.log 2 : ℝ) ^ (b - a) := by
+    calc
+      (Real.log 2 : ℝ) ^ b = (Real.log 2 : ℝ) ^ ((b - a) + a) := by ring_nf
+      _ = (Real.log 2 : ℝ) ^ (b - a) * (Real.log 2 : ℝ) ^ a := by
+        rw [Real.rpow_add (by positivity) (b - a) a]
+      _ ≤ (Real.log 2 : ℝ) ^ (b - a) * 1 := by
+        have h₂ : 0 ≤ (Real.log 2 : ℝ) ^ (b - a) := by positivity
+        nlinarith [hLa]
+      _ = (Real.log 2 : ℝ) ^ (b - a) := by ring
+  calc
+    x ^ a * (Real.log 2) ^ b ≤ x ^ a * (Real.log 2) ^ (b - a) := by
+      have h₁ : 0 ≤ x ^ a := by positivity
+      exact mul_le_mul_of_nonneg_left h₁ hmerge
+    _ ≤ x ^ a * x ^ (b - a) := by
+      have h₁ : 0 ≤ x ^ a := by positivity
+      have h₂ : (Real.log 2) ^ (b - a) ≤ x ^ (b - a) := by
+        apply Real.rpow_le_rpow
+        · positivity
+        · linarith [hx]
+        · linarith
+      exact mul_le_mul_of_nonneg_right h₂ h₁
+    _ = x ^ (a + (b - a)) := by rw [Real.rpow_add hXpos a (b - a)]
+    _ = x ^ b := by ring_nf
 
 /-- Absorption of one half-band estimate at a common logarithm exponent, derived from
 the logarithm-power absorption leaf. -/
