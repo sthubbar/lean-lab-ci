@@ -42,7 +42,83 @@ theorem leaf_siegel_no_zero {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
       (q : ℝ) ≤ Real.log x ^ B → ∀ (χ : DirichletCharacter ℂ q) (ρ : ℂ),
         DirichletCharacter.LFunction χ ρ = 0 →
         1 - ε / Real.log x ^ (4 / 5 : ℝ) ≤ ρ.re → ρ.re < 1 → |ρ.im| ≤ x → False := by
-  sorry
+  intro B hB
+  obtain ⟨Cp, hCp⟩ :=
+    LeanLab.BHP1997.Fable1129EM0Count.leaf_page19_zero_count hε hε8 B hB
+  have hlittle : (fun x : ℝ => Real.log x ^ B) =o[Filter.atTop]
+      (fun x : ℝ => x ^ (1 / 40 : ℝ)) :=
+    isLittleO_log_rpow_rpow_atTop B (by norm_num : (0 : ℝ) < 1 / 40)
+  have hbound := hlittle.bound (by norm_num : (0 : ℝ) < 1 / 4)
+  have hev : ∀ᶠ x : ℝ in Filter.atTop,
+      (1 ≤ x ∧ 4 ≤ x ^ (1 / 40 : ℝ) ∧
+        Real.log x ^ B ≤ x ^ (1 / 40 : ℝ) / 4) := by
+    filter_upwards [hbound, Filter.eventually_ge_atTop (1 : ℝ),
+      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 40)).eventually
+        (Filter.eventually_ge_atTop (4 : ℝ))] with x hb hx1 hx40
+    have hf_nonneg : 0 ≤ Real.log x ^ B := Real.rpow_nonneg (Real.log_nonneg hx1) B
+    have hg_nonneg : 0 ≤ x ^ (1 / 40 : ℝ) := Real.rpow_nonneg (by linarith) _
+    rw [Real.norm_of_nonneg hf_nonneg, Real.norm_of_nonneg hg_nonneg] at hb
+    refine ⟨hx1, hx40, ?_⟩
+    linarith
+  obtain ⟨Cev, hCev⟩ := Filter.eventually_atTop.mp hev
+  refine ⟨max Cp Cev, ?_⟩
+  intro x hx q _ hqlog χ ρ hzero hre1 hre2 him
+  have hCp_le : Cp ≤ x := le_trans (le_max_left _ _) hx
+  have hCev_le : Cev ≤ x := le_trans (le_max_right _ _) hx
+  obtain ⟨hx1, hx40, hlog_rpow⟩ := hCev x hCev_le
+  have hx0 : (0 : ℝ) < x := lt_of_lt_of_le zero_lt_one hx1
+  have hq1 : 1 ≤ q := by
+    have hqne : q ≠ 0 := NeZero.ne q
+    omega
+  set a : ℝ := 11 / 20 + ε with ha_def
+  set c : ℝ := 1 / 16 - 1 / 10 ^ 5 with hc_def
+  have hac_ge : (1 / 40 : ℝ) ≤ a * c := by
+    have hcpos : (0 : ℝ) < c := by rw [hc_def]; norm_num
+    have h1 : (1 / 40 : ℝ) ≤ (11 / 20) * c := by rw [hc_def]; norm_num
+    have h2 : (11 / 20) * c ≤ (11 / 20 + ε) * c :=
+      mul_le_mul_of_nonneg_right (by linarith) hcpos.le
+    rw [ha_def]
+    linarith
+  have hT_eq : ((x ^ a) ^ ((2 : ℝ) * c)) ^ (1 / 2 : ℝ) = x ^ (a * c) := by
+    rw [← Real.rpow_mul hx0.le]
+    rw [← Real.rpow_mul hx0.le]
+    congr 1
+    ring
+  have hT_ge : x ^ (1 / 40 : ℝ) ≤ x ^ (a * c) :=
+    Real.rpow_le_rpow_of_exponent_le hx1 hac_ge
+  have hT4 : (4 : ℝ) ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) := by
+    rw [show (11 / 20 + ε) = a from rfl, show (1 / 16 - 1 / 10 ^ 5) = c from rfl]
+    rw [hT_eq]
+    exact le_trans hx40 hT_ge
+  have hQlow : x ^ (1 / 40 : ℝ) / 4 ≤ (sieveQ ε x : ℝ) := by
+    unfold sieveQ
+    have hfl : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 - 1 <
+        (⌊((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2⌋₊ : ℝ) :=
+      Nat.sub_one_lt_floor _
+    have hmid : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 4 ≤
+        ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 - 1 := by
+      linarith
+    have hT_le : x ^ (1 / 40 : ℝ) / 4 ≤
+        ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 4 := by
+      rw [show (11 / 20 + ε) = a from rfl, show (1 / 16 - 1 / 10 ^ 5) = c from rfl]
+      rw [hT_eq]
+      exact div_le_div_of_nonneg_right hT_ge (by norm_num)
+    linarith
+  have hq_sieve : q ≤ sieveQ ε x := by
+    have hqle : (q : ℝ) ≤ (sieveQ ε x : ℝ) := by
+      calc (q : ℝ) ≤ Real.log x ^ B := hqlog
+        _ ≤ x ^ (1 / 40 : ℝ) / 4 := hlog_rpow
+        _ ≤ (sieveQ ε x : ℝ) := hQlow
+    exact_mod_cast hqle
+  have hempty : excSet ε x q = ∅ :=
+    (hCp x hCp_le q hq1 hq_sieve).1 hqlog
+  have hχmem : χ ∈ excSet ε x q := by
+    unfold excSet
+    split_ifs with hq0
+    · exact absurd hq0 (NeZero.ne q)
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨ρ, hzero, hre1, hre2, him⟩
+  simp [hempty] at hχmem
 
 /-- LEAF: page 19, "There is at most one character χ in the set Γ ... for χ ∈ Γ \ {χ1}, we have
 β < 1 - ε / max(log q, L^(4/5))", giving `|E_q| ≤ 1` for `q ≤ exp(L^(4/5))`. P0069 Baker Harman
