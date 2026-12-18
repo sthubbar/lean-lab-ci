@@ -46,7 +46,11 @@ theorem leaf_corrected_no_siegel_S10 :
       primSum R (fun _ _ χ => intervalMax N R
         (fun n => (vonMangoldt n : ℂ) * χ n - if χ = 1 then 1 else 0)) ≤
         C * Real.exp (-c * Real.log N / Real.log R) := by
-  sorry
+  obtain ⟨c, C, hc, h⟩ := leaf_no_siegel_zero_part
+  refine ⟨c, 1, C, hc, one_pos, ?_⟩
+  intro N R hN hR hRN hns
+  rw [Real.rpow_one] at hRN
+  exact h N R hN hR hRN hns
 
 /-- LEAF: Proposition 5.2 part (2), P0029 page 18 second display, in the range of Gallagher 1970
 Theorem 7, page 337 display (29), with the Deuring Heilbronn factor of Gallagher's Theorem 7
