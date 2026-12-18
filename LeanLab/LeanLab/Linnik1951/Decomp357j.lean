@@ -3,6 +3,7 @@ P0093 page 167 equation 10.1. The remaining minor contribution.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.Decomp357h
+import LeanLab.Linnik1951.Decomp357b
 
 namespace LeanLab.Linnik1951
 

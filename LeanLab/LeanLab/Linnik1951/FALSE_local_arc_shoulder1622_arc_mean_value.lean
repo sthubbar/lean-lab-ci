@@ -1071,6 +1071,41 @@ theorem not_local_arc_shoulder1622_arc_mean_value : ¬ (
   rw [div_mul_eq_mul_div, div_lt_iff₀ hκ] at hfin'
   linarith
 
+/-- LEAF: step 1, the circle energy of the plain Fejer test polynomial of degree N, for the
+refutation of the shoulder step of P0093 pages 159 to 161 at modulus 1, route step 3 in
+the header of FALSE_local_arc_shoulder1622_arc_mean_value.lean. Over the whole circle the
+integral of the squared damped prime series against the Fejer polynomial is the Fejer
+weighted damped count of ordered prime pairs, at least a constant times N squared over
+log squared N by the Chebyshev lower bound. Needs term by term integration of the double
+series and Chebyshev.pi_ge. HARD. -/
+theorem fejer_circle_energy1129 :
+    ∃ κ : ℝ, 0 < κ ∧ ∀ᶠ N : ℕ in atTop,
+      κ * (N : ℝ) ^ 2 / Real.log N ^ 2 ≤
+        ‖∫ z in -(1 / 2 : ℝ)..(1 / 2 : ℝ),
+          primeFourier111 N z ^ 2 *
+            ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), ((1 - |(n : ℝ)| / (N : ℝ) : ℝ) : ℂ) *
+              Complex.exp (((2 * Real.pi * (n : ℝ) * z : ℝ) : ℂ) * Complex.I)‖ := by
+  exact fejer_circle_energy_proved1129
+
+/-- LEAF: step 2, the off arc tails of the plain Fejer test polynomial of degree N, for the
+refutation of the shoulder step of P0093 pages 159 to 161 at modulus 1, route step 4 in
+the header of FALSE_local_arc_shoulder1622_arc_mean_value.lean. Between the arc of half
+width N to the minus one seventh and the ends of the circle the Fejer kernel is at most
+N to the two sevenths over 4 N, and the square mean of the damped prime series over the
+circle is at most N by Parseval, so the two tail integrals together are at most N.
+MEDIUM. -/
+theorem fejer_off_arc_tail1129 :
+    ∀ᶠ N : ℕ in atTop,
+      ‖∫ z in -(1 / 2 : ℝ)..-(1 / (((1 : ℕ) : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ))),
+          primeFourier111 N z ^ 2 *
+            ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), ((1 - |(n : ℝ)| / (N : ℝ) : ℝ) : ℂ) *
+              Complex.exp (((2 * Real.pi * (n : ℝ) * z : ℝ) : ℂ) * Complex.I)‖ +
+        ‖∫ z in (1 / (((1 : ℕ) : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ)))..(1 / 2 : ℝ),
+          primeFourier111 N z ^ 2 *
+            ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), ((1 - |(n : ℝ)| / (N : ℝ) : ℝ) : ℂ) *
+              Complex.exp (((2 * Real.pi * (n : ℝ) * z : ℝ) : ℂ) * Complex.I)‖ ≤ (N : ℝ) := by
+  exact fejer_off_arc_tail_proved1129
+
 end LeanLab.Linnik1951.FALSEshoulder1622
 
 #print axioms LeanLab.Linnik1951.FALSEshoulder1622.eventual_facts17

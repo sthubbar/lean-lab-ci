@@ -2,24 +2,9 @@
 P0093 pages 157 to 159. Near and far decomposition of the Mellin square bound.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.Decomp357k
+import LeanLab.Linnik1951.SPLIT1622_mellin
 
 namespace LeanLab.Linnik1951
-
-/-- P0093 page 159 before equation 5.1. Character weighting preserves the
-uniform geometric majorant of the damped prime series. -/
-theorem continuous_character_prime357 {q : ℕ} (χ : DirichletCharacter ℂ q)
-    (N : ℕ) (hN : 1 ≤ N) : Continuous (characterPrime280 χ N) := by
-  unfold characterPrime280
-  apply continuous_tsum
-    (u := fun p : Nat.Primes => Real.exp (-((p : ℕ) : ℝ) / N))
-  · intro p
-    fun_prop
-  · exact (damping_summable111 N hN).comp_injective Nat.Primes.coe_nat_injective
-  · intro p α
-    simp only [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    exact mul_le_of_le_one_left (Real.exp_pos _).le (χ.norm_le_one _)
 
 /-- LEAF. P0093 page 158 equation 4.8 on both sides of zero, applied to
 A_chi using page 159 equation 5.1. The central interval has radius 4 over N.
@@ -31,7 +16,7 @@ theorem mellin_near357 (hG : LeanLab.DERZ1997.GRH) :
           (∫ α in -(4 / (N : ℝ))..(4 / (N : ℝ)),
             ‖characterPrime280 χ N α‖ ^ 2) ≤
               B * (N : ℝ) / ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ)) * Real.log N ^ 6 := by
-  sorry
+  exact mellin_near_recut1622 hG
 
 /-- LEAF. P0093 page 158 equation 4.7 and N0 equal to N over q tau times
 log cubed N, applied through page 159 equation 5.1. This is the positive
@@ -43,7 +28,7 @@ theorem mellin_positive_far357 (hG : LeanLab.DERZ1997.GRH) :
           (∫ α in (4 / (N : ℝ))..(1 / ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ))),
             ‖characterPrime280 χ N α‖ ^ 2) ≤
               B * (N : ℝ) / ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ)) * Real.log N ^ 10 := by
-  sorry
+  exact mellin_positive_far_recut1622 hG
 
 /-- LEAF. P0093 page 158 last sentence after equation 4.8. The negative
 outer interval is treated analogously to equation 4.7. This estimate is

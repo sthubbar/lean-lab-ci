@@ -2,22 +2,13 @@
 P0093 pages 165 to 168. Separate the local expansion from its relative correction.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.Decomp357b
+import LeanLab.Linnik1951.Decomp357l
+import LeanLab.Linnik1951.Convolution491
 import LeanLab.Linnik1951.Weights442
 
 namespace LeanLab.Linnik1951
 
 open Finset
-
-/-- P0093 page 168 left side of equation 10.7 without its implicit
-constant. This is the nonnegative logarithmic relative correction,
-retaining the finite singular coefficient at each residual. -/
-noncomputable def majorRelative376 (k N : ℕ) : ℝ :=
-  ∑ ν ∈ residualTuples357 k N,
-    ((N - ∑ i, 2 ^ (ν i).val : ℕ) : ℝ) /
-      Real.log (N - ∑ i, 2 ^ (ν i).val : ℕ) ^ 2 *
-      (1 / Real.sqrt (Real.log (N - ∑ i, 2 ^ (ν i).val : ℕ))) *
-      |truncatedSingular357 N (N - ∑ i, 2 ^ (ν i).val)|
 
 /-- LEAF. P0093 page 165 equation 8.1 and page 166 equation 8.2.
 The local major arc expansion leaves its logarithmic relative correction
@@ -29,7 +20,7 @@ theorem major_expansion_remainder376 (hG : LeanLab.DERZ1997.GRH) (hM : MellinBou
       |arcContribution280 k N (majorArcs280 N) - truncatedMain357 k N| ≤
         A * majorRelative376 k N +
           A * (N : ℝ) ^ (1 - (1 / 1000 : ℝ)) * Real.log N ^ (k + 13) := by
-  sorry
+  exact major_expansion_recut1622 hG hM k hk
 
 /-- LEAF. P0093 page 168 equation 10.7. The logarithmic relative
 correction is negligible compared with scale for fixed k. This arithmetic

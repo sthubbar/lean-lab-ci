@@ -9,7 +9,8 @@ The transfer leaf is the only place GRH enters. The assembly proves the exact ty
 of mellin_near357, mellin_positive_far357 and MellinBound280, and the same bound at
 any radius 1 over R, which section 9 needs at radius 2 over q tau.
 -/
-import LeanLab.Linnik1951.Decomp357a
+import LeanLab.Linnik1951.Decomp357k
+import LeanLab.Linnik1951.Outer519
 import LeanLab.Linnik1951.Repair493MellinData
 import LeanLab.Linnik1951.SPLIT_central_kernel_mass442
 import LeanLab.Linnik1951.Burst1122GrhTransfer519
@@ -65,19 +66,6 @@ theorem lemma2_central1622 (B0 : ℝ) (hB0 : 0 < B0) :
       exact sqrt_scale442 N R hNp hRp hRN
     _ = _ := by ring
 
-/-- LEAF. P0093 page 158 equations 4.4 to 4.7. For any coefficient with the line
-bound, the square integral of U from 4 over N to 1 over R is at most B times N_0
-times ln to the seventh, where N_0 is N over R times ln cubed N. U is square
-integrable there. Here R stands for q tau. No GRH, no primes. -/
-theorem lemma2_outer1622 (B0 : ℝ) (hB0 : 0 < B0) :
-    ∃ B : ℝ, 0 < B ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 < N → ∀ R : ℝ, 1 ≤ R →
-      R ≤ (N : ℝ) ^ (2 / 7 : ℝ) → ∀ M : ℝ → ℂ, LineBound1622 N B0 M →
-        IntervalIntegrable (fun α : ℝ => ‖mellinU1622 N M α‖ ^ 2) MeasureTheory.volume
-          (4 / (N : ℝ)) (1 / R) ∧
-        (∫ α in (4 / (N : ℝ))..(1 / R), ‖mellinU1622 N M α‖ ^ 2) ≤
-          B * ((N : ℝ) / R * Real.log N ^ 3) * Real.log N ^ 7 := by
-  sorry
-
 /-- For N at least 8 the power 4 times N to the two sevenths is at most N. -/
 theorem four_rpow1622 (N : ℕ) (hN : 8 ≤ N) : 4 * (N : ℝ) ^ (2 / 7 : ℝ) ≤ N := by
   have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
@@ -102,6 +90,35 @@ theorem four_rpow1622 (N : ℕ) (hN : 8 ≤ N) : 4 * (N : ℝ) ^ (2 / 7 : ℝ) �
   have hm : (4 : ℝ) * (N : ℝ) ^ (2 / 7 : ℝ) ≤ (N : ℝ) ^ (5 / 7 : ℝ) * (N : ℝ) ^ (2 / 7 : ℝ) :=
     mul_le_mul_of_nonneg_right h5 (Real.rpow_pos_of_pos hNpos _).le
   linarith
+
+/-- LEAF. P0093 page 158 equations 4.4 to 4.7. For any coefficient with the line
+bound, the square integral of U from 4 over N to 1 over R is at most B times N_0
+times ln to the seventh, where N_0 is N over R times ln cubed N. U is square
+integrable there. Here R stands for q tau. No GRH, no primes. -/
+theorem lemma2_outer1622 (B0 : ℝ) (hB0 : 0 < B0) :
+    ∃ B : ℝ, 0 < B ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 < N → ∀ R : ℝ, 1 ≤ R →
+      R ≤ (N : ℝ) ^ (2 / 7 : ℝ) → ∀ M : ℝ → ℂ, LineBound1622 N B0 M →
+        IntervalIntegrable (fun α : ℝ => ‖mellinU1622 N M α‖ ^ 2) MeasureTheory.volume
+          (4 / (N : ℝ)) (1 / R) ∧
+        (∫ α in (4 / (N : ℝ))..(1 / R), ‖mellinU1622 N M α‖ ^ 2) ≤
+          B * ((N : ℝ) / R * Real.log N ^ 3) * Real.log N ^ 7 := by
+  obtain ⟨C, hC, N1, h⟩ := Task519.lemma2_outer_square519_split B0 hB0
+  refine ⟨C, hC, max N1 16, ?_⟩
+  intro N hN R hR hRN M hM
+  have hN1 : N1 < N := lt_of_le_of_lt (le_max_left _ _) hN
+  have hN16 : 16 ≤ N := by have := le_max_right N1 16; omega
+  obtain ⟨hint, hbd⟩ := h N hN1 R hR hRN M hM
+  have hNp : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hRp : 0 < R := zero_lt_one.trans_le hR
+  have h4 : 4 * R ≤ (N : ℝ) :=
+    (mul_le_mul_of_nonneg_left hRN (by norm_num)).trans (four_rpow1622 N (by omega))
+  have hord : 4 / (N : ℝ) ≤ 1 / R :=
+    (div_le_div_iff₀ hNp hRp).mpr (by simpa only [one_mul] using h4)
+  refine ⟨(intervalIntegrable_iff_integrableOn_Icc_of_le hord).mpr hint, ?_⟩
+  have heq : C * ((N : ℝ) / R * Real.log N ^ 3) * Real.log N ^ 7 =
+      C * ((N : ℝ) / R * Real.log N ^ 10) := by ring
+  rw [heq]
+  exact hbd
 
 /-- If x is within b of u, then the square of x is at most twice the square of u
 plus twice the square of b. -/

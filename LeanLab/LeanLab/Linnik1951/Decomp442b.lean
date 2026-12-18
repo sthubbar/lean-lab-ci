@@ -23,7 +23,18 @@ theorem abstract_outer_kernels442 (B0 : ℝ) (hB0 : 0 < B0) :
           (∫ α in (4 / (N : ℝ))..(1 / R), ‖mellinU1622 N M α‖ ^ 2) ≤
             A * Real.log N ^ 6 * differenceKernel376 ((N : ℝ) / R * Real.log N ^ 3) +
             A * Real.log N ^ 7 * sumKernel376 ((N : ℝ) / R * Real.log N ^ 3) + A := by
-  sorry
+  obtain ⟨A, hA, N0, hbound⟩ := lemma2_outer1622 B0 hB0
+  refine ⟨A, hA, max 3 N0, ?_⟩
+  intro N hN R hR hRN M hM
+  have hN3 : 3 < N := (le_max_left _ _).trans_lt hN
+  have hN0 : N0 < N := (le_max_right _ _).trans_lt hN
+  have hNr : (3 : ℝ) ≤ N := by exact_mod_cast hN3.le
+  obtain ⟨hi, hb⟩ := hbound N hN0 R hR hRN M hM
+  refine ⟨hi, hb.trans ?_⟩
+  calc
+    A * ((N : ℝ) / R * Real.log N ^ 3) * Real.log N ^ 7 =
+        A * (N : ℝ) / R * Real.log N ^ 10 := by ring
+    _ ≤ _ := outer_square_bound_le_kernels871 N R A hNr (zero_lt_one.trans_le hR) hRN hA.le
 
 /-- LEAF. P0093 page 158 reciprocal difference kernel after equation
 4.6. Its integral on the square box is at least T when T is at least

@@ -4,7 +4,8 @@ The assembly step is proved outright. The two leaves isolate the binary pattern
 estimate and the conversion from dyadic scale to the printed N bound.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.Lemma4Explicit1129
+import LeanLab.Linnik1951.Repair493Data
+import LeanLab.Linnik1951.Instances376
 
 namespace LeanLab.Linnik1951
 
@@ -173,5 +174,36 @@ theorem lemma4_count_measure1129_F6598 (η : ℝ) (hη : 0 < η) (hη1 : η < 1 
   refine ⟨C, hC, N0, ?_⟩
   intro K hK
   exact (hmeasure K).trans (hbound K hK)
+
+/-- The dyadic mass bound with no lower cutoff fails at scale one. -/
+theorem not_leaf_large_value_dyadic6598_871 : ¬ (type_of% @leaf_large_value_dyadic6598) := by
+  intro h
+  let η : ℝ := 1 / 2048
+  have hη : 0 < η := by norm_num [η]
+  have hη1 : η < 1 / 1024 := by norm_num [η]
+  obtain ⟨B, _, hB⟩ := h η hη hη1
+  have hbound := hB 1
+  have hlog : Nat.log 2 1 = 0 := by decide
+  simp only [hlog, Nat.cast_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_mul,
+    ENNReal.ofReal_zero] at hbound
+  let U := {α : ℝ | (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 α‖}
+  have hcont : Continuous (powerSeriesSplit111 1) := continuous_power_fourier111 1 le_rfl
+  have hU : IsOpen U := isOpen_lt continuous_const hcont.norm
+  have h0 : (0 : ℝ) ∈ U := by
+    change (1 - η) * ‖powerSeriesSplit111 1 0‖ < ‖powerSeriesSplit111 1 0‖
+    have hT : 0 < ‖powerSeriesSplit111 1 0‖ := power_zero_norm_pos376 1 le_rfl
+    nlinarith [mul_pos hη hT]
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU 0 h0
+  let δ := min ε 1
+  have hδ : 0 < δ := lt_min hε zero_lt_one
+  have hsub : Ioo 0 δ ⊆ {α : ℝ | α ∈ Icc (0 : ℝ) 1 ∧ α ∈ U} := by
+    intro x hx
+    refine ⟨⟨hx.1.le, hx.2.le.trans (min_le_right _ _)⟩, hball ?_⟩
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hx.1]
+    exact hx.2.trans_le (min_le_left _ _)
+  have hpos : 0 < volume (Ioo 0 δ) := by
+    rw [Real.volume_Ioo, sub_zero]
+    exact ENNReal.ofReal_pos.mpr hδ
+  exact (not_lt_of_ge hbound) (hpos.trans_le (measure_mono hsub))
 
 end LeanLab.Linnik1951

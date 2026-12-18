@@ -14,7 +14,7 @@ the Gauss coefficient mod q', and N is at most g because phi(q' g) is at most g 
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.SPLIT_gauss_phase_product_le491
+import LeanLab.Linnik1951.Decomp555a
 
 namespace LeanLab.Linnik1951
 open Finset DirichletCharacter

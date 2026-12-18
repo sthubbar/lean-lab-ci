@@ -14,7 +14,7 @@ The twin unit_core_lower_twin1129p2 has the exact statement of the leaf and depe
 one new LEAF only.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.AUDIT_local_arc_core_unit1129
+import LeanLab.Linnik1951.SPLIT_prime_fourier_core_model1129p3
 
 namespace LeanLab.Linnik1951
 
@@ -30,21 +30,6 @@ theorem core_den_norm_ge1129p2 (t : ℝ) : 1 ≤ ‖(1 + (t : ℂ) * Complex.I)�
   have hre : (1 + (t : ℂ) * Complex.I).re = 1 := by simp
   rw [hre, abs_one] at h
   exact h
-
-/-- LEAF: the prime number theorem model of the damped prime series on the core. Uniformly
-for z of modulus at most one over N the series over primes of exp of minus p over N times
-e of minus p z is N over log N times 1 over 1 plus 2 pi i N z, up to o of N over log N. This
-is partial summation of the prime number theorem pi of x asymptotic to x over log x against
-exp of minus x times w with w equal to one over N plus 2 pi i z, P0093 page 160 display 5.5
-and page 161 equations 6.1 to 6.3 at the unit modulus, with the prime number theorem in
-place of GRH. No GRH is needed. Class HARD. -/
-theorem prime_fourier_core_model1129p2 :
-    ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, N0 < N → ∀ z : ℝ, |z| ≤ 1 / (N : ℝ) →
-      ‖primeFourier111 N z -
-          (((N : ℝ) / Real.log N : ℝ) : ℂ) /
-            (1 + ((2 * Real.pi * N * z : ℝ) : ℂ) * Complex.I)‖ ≤
-        ε * ((N : ℝ) / Real.log N) := by
-  sorry
 
 /-- PROVED. The closed form of the model integral: the integral over the interval from
 minus one to one of 1 over 1 plus 2 pi i u, squared, is 2 over 1 plus 4 pi squared. This is
@@ -256,6 +241,21 @@ theorem unit_core_lower_of_model1129p2
     rw [hT]; ring
   rw [hgoal]
   nlinarith
+
+/-- LEAF: the core integral at the unit modulus and the residual four has the true order N
+over log squared N. By the prime number theorem and partial summation the prime series on
+the interval of length two over N around the origin is N over log N times 1 over
+1 plus 2 pi i N z, up to o of N over log N, so the integral of its square is 2 over
+1 plus 4 pi squared times N over log squared N, up to o of that. P0093 page 160 display 5.5
+and page 161 equations 6.1 to 6.3 read on the core in place of the whole arc. No GRH is
+needed. Class HARD. -/
+theorem unit_core_lower1129 :
+    ∃ c : ℝ, 0 < c ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 < N →
+      c * (N : ℝ) / Real.log N ^ 2 ≤
+        ‖(∫ z in -(1 / (N : ℝ))..(1 / (N : ℝ)),
+            primeFourier111 N z ^ 2 *
+              Complex.exp (((2 * Real.pi * (((4 : ℤ)) : ℝ) * z : ℝ) : ℂ) * Complex.I))‖ := by
+  exact unit_core_lower_of_model1129p2 prime_fourier_core_model1129p2
 
 /-- Twin of the leaf unit_core_lower1129 with its exact statement, read by type_of%. It
 depends on the one new LEAF prime_fourier_core_model1129p2 and on nothing else open. -/

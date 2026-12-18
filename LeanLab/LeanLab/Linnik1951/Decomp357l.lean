@@ -164,4 +164,14 @@ theorem truncated_to_main_from_tail357 (k : ℕ) (hk : 3 ≤ k) (ε : ℝ) (hε 
     _ ≤ ε * N := he N heN
     _ ≤ _ := mul_le_mul_of_nonneg_left hscale hε.le
 
+/-- P0093 page 168 left side of equation 10.7 without its implicit
+constant. This is the nonnegative logarithmic relative correction,
+retaining the finite singular coefficient at each residual. -/
+noncomputable def majorRelative376 (k N : ℕ) : ℝ :=
+  ∑ ν ∈ residualTuples357 k N,
+    ((N - ∑ i, 2 ^ (ν i).val : ℕ) : ℝ) /
+      Real.log (N - ∑ i, 2 ^ (ν i).val : ℕ) ^ 2 *
+      (1 / Real.sqrt (Real.log (N - ∑ i, 2 ^ (ν i).val : ℕ))) *
+      |truncatedSingular357 N (N - ∑ i, 2 ^ (ν i).val)|
+
 end LeanLab.Linnik1951

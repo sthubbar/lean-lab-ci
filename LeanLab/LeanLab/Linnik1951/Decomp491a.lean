@@ -4,7 +4,9 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Linnik1951.Data491
 import LeanLab.Linnik1951.Geometry491
-import LeanLab.Linnik1951.Decomp376d
+import LeanLab.Linnik1951.Decomp357a
+import LeanLab.Linnik1951.Decomp357l
+import LeanLab.Linnik1951.Weights442
 
 namespace LeanLab.Linnik1951
 

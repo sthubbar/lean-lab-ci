@@ -9,12 +9,190 @@ integral.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.SPLIT_principal_arc_mass491
-import LeanLab.Linnik1951.PROVED_fejer_arc_majorant1129
+import LeanLab.Linnik1951.Base280b
+import LeanLab.BHP1997.Gallagher605
 
 namespace LeanLab.Linnik1951
 
 open Finset MeasureTheory Filter Topology
+
+/-- The damped prime series of damped_prime_sum1129 is summable for N at least 1. -/
+theorem summable_damped_prime1129 (N : ℕ) (hN : 1 ≤ N) :
+    Summable (fun p : Nat.Primes => Real.exp (-(2 * ((p : ℕ) : ℝ)) / N)) := by
+  have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have h := (Real.summable_exp_nat_mul_iff (a := -2 / (N : ℝ))).2
+    (div_neg_of_neg_of_pos (by norm_num) hNr)
+  have h2 := h.comp_injective Nat.Primes.coe_nat_injective
+  refine h2.congr (fun p => ?_)
+  show Real.exp _ = Real.exp _
+  congr 1
+  ring
+
+/-- The series of exp(-p/N) over the primes is summable for N at least 1. This dominates
+the prime series of P0093 page 159 before equation 5.1. -/
+theorem summable_damped_prime_half1129 (N : ℕ) (hN : 1 ≤ N) :
+    Summable (fun p : Nat.Primes => Real.exp (-((p : ℕ) : ℝ) / N)) := by
+  have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have h := (Real.summable_exp_nat_mul_iff (a := -1 / (N : ℝ))).2
+    (div_neg_of_neg_of_pos (by norm_num) hNr)
+  have h2 := h.comp_injective Nat.Primes.coe_nat_injective
+  refine h2.congr (fun p => ?_)
+  show Real.exp _ = Real.exp _
+  congr 1
+  ring
+
+/-- The coefficient of the principal character prime series of P0093 page 159 is a real
+number between 0 and exp(-p/N): the principal character takes the values 0 and 1. -/
+theorem principal_coeff1129 (q N : ℕ) (p : Nat.Primes) :
+    ∃ c : ℝ, 0 ≤ c ∧ c ≤ Real.exp (-((p : ℕ) : ℝ) / N) ∧
+      (1 : DirichletCharacter ℂ q) (p : ℕ) * (Real.exp (-((p : ℕ) : ℝ) / N) : ℂ) = (c : ℂ) := by
+  by_cases h : IsUnit (((p : ℕ) : ZMod q))
+  · refine ⟨Real.exp (-((p : ℕ) : ℝ) / N), (Real.exp_pos _).le, le_rfl, ?_⟩
+    rw [MulChar.one_apply h, one_mul]
+  · refine ⟨0, le_rfl, (Real.exp_pos _).le, ?_⟩
+    rw [MulChar.map_nonunit _ h, zero_mul, Complex.ofReal_zero]
+
+/-- The weighted prime pair count on the right of fejer_arc_majorant1129 is summable. -/
+theorem summable_pair_weight1129 (N : ℕ) (hN : 1 ≤ N) (H : ℕ) :
+    Summable (fun p : Nat.Primes => Real.exp (-(2 * ((p : ℕ) : ℝ)) / N) *
+      (((Finset.Icc (p : ℕ) ((p : ℕ) + H)).filter Nat.Prime).card : ℝ)) := by
+  refine Summable.of_nonneg_of_le (fun p => mul_nonneg (Real.exp_pos _).le (Nat.cast_nonneg _))
+    (fun p => ?_) ((summable_damped_prime1129 N hN).mul_right ((H : ℝ) + 1))
+  refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+  have h1 := Finset.card_filter_le (Finset.Icc (p : ℕ) ((p : ℕ) + H)) Nat.Prime
+  rw [Nat.card_Icc] at h1
+  have h2 : ((Finset.Icc (p : ℕ) ((p : ℕ) + H)).filter Nat.Prime).card ≤ H + 1 := by omega
+  exact_mod_cast h2
+
+/-- The finite form of the Fejer majorant, Gallagher 1970 Lemma 1 with the window
+1 / (2T): for a finite set s of primes and real coefficients c_p between 0 and exp(-p/N),
+the mean square over the arc of radius T is at most pi^2 T times the weighted prime pair
+count. -/
+theorem fejer_finite1129 (N : ℕ) (hN : 1 ≤ N) (T : ℝ) (hT : 0 < T) (H : ℕ)
+    (hH : 1 / T ≤ (H : ℝ)) (c : Nat.Primes → ℝ) (hc0 : ∀ p, 0 ≤ c p)
+    (hc1 : ∀ p, c p ≤ Real.exp (-((p : ℕ) : ℝ) / N)) (s : Finset Nat.Primes) :
+    (∫ z in -T..T, ‖∑ p ∈ s, (c p : ℂ) *
+        LeanLab.PNTPort.LargeSieve.e (-((p : ℕ) : ℝ) * z)‖ ^ 2) ≤
+      Real.pi ^ 2 * T * ∑' p : Nat.Primes, Real.exp (-(2 * ((p : ℕ) : ℝ)) / N) *
+        (((Finset.Icc (p : ℕ) ((p : ℕ) + H)).filter Nat.Prime).card : ℝ) := by
+  have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hHT : 1 ≤ (H : ℝ) * T := (div_le_iff₀ hT).1 hH
+  -- the weights
+  obtain ⟨w, hw⟩ : ∃ w : Nat.Primes → ℝ,
+      w = fun p : Nat.Primes => Real.exp (-(2 * ((p : ℕ) : ℝ)) / N) := ⟨_, rfl⟩
+  obtain ⟨cnt, hcnt⟩ : ∃ cnt : Nat.Primes → ℕ,
+      cnt = fun p : Nat.Primes => ((Finset.Icc (p : ℕ) ((p : ℕ) + H)).filter Nat.Prime).card := ⟨_, rfl⟩
+  have hw0 : ∀ p, 0 ≤ w p := fun p => by rw [hw]; exact (Real.exp_pos _).le
+  have hsum : Summable (fun p : Nat.Primes => w p * (cnt p : ℝ)) := by
+    rw [hw, hcnt]; exact summable_pair_weight1129 N hN H
+  have hcc : ∀ a b : Nat.Primes, (a : ℕ) ≤ (b : ℕ) → c a * c b ≤ w a := by
+    intro a b hab
+    have hab' : ((a : ℕ) : ℝ) ≤ ((b : ℕ) : ℝ) := by exact_mod_cast hab
+    have hE : Real.exp (-((b : ℕ) : ℝ) / N) ≤ Real.exp (-((a : ℕ) : ℝ) / N) :=
+      Real.exp_le_exp.2 (div_le_div_of_nonneg_right (neg_le_neg hab') hNr.le)
+    have h1 : c a * c b ≤ Real.exp (-((a : ℕ) : ℝ) / N) * Real.exp (-((a : ℕ) : ℝ) / N) :=
+      mul_le_mul (hc1 a) ((hc1 b).trans hE) (hc0 b) (Real.exp_pos _).le
+    have h2 : Real.exp (-((a : ℕ) : ℝ) / N) * Real.exp (-((a : ℕ) : ℝ) / N) = w a := by
+      rw [hw, ← Real.exp_add]
+      show Real.exp _ = Real.exp _
+      congr 1
+      ring
+    linarith
+  obtain ⟨g, hg⟩ : ∃ g : Nat.Primes → Nat.Primes → ℝ,
+      g = fun (i j : Nat.Primes) => if (i : ℕ) ≤ (j : ℕ) ∧ (j : ℕ) ≤ (i : ℕ) + H then w i else 0 := ⟨_, rfl⟩
+  have hg0 : ∀ i j, 0 ≤ g i j := by
+    intro i j; rw [hg]; show 0 ≤ ite _ _ _; split_ifs
+    · exact hw0 i
+    · exact le_rfl
+  have htri0 : ∀ x : ℝ, 0 ≤ LeanLab.Linnik.U1394Fejer.tri x := fun x => le_max_left _ _
+  have htri1 : ∀ x : ℝ, LeanLab.Linnik.U1394Fejer.tri x ≤ 1 := fun x =>
+    max_le zero_le_one (by linarith [abs_nonneg x])
+  have hterm : ∀ i j : Nat.Primes,
+      c i * c j * LeanLab.Linnik.U1394Fejer.tri
+        ((-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T))) ≤ g i j + g j i := by
+    intro i j
+    by_cases hx : 1 ≤ |(-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T))|
+    · rw [LeanLab.Linnik.U1394Fejer.tri_eq_zero hx, mul_zero]
+      exact add_nonneg (hg0 i j) (hg0 j i)
+    · rw [not_le] at hx
+      have hxe : (-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T)) =
+          (((j : ℕ) : ℝ) - ((i : ℕ) : ℝ)) * (2 * T) := by
+        rw [div_div_eq_mul_div, div_one]; ring
+      rw [hxe, abs_mul, abs_of_pos (by linarith : (0 : ℝ) < 2 * T)] at hx
+      have hd : |((j : ℕ) : ℝ) - ((i : ℕ) : ℝ)| ≤ (H : ℝ) := by
+        have h1 : |((j : ℕ) : ℝ) - ((i : ℕ) : ℝ)| * 2 * T < (H : ℝ) * T := by linarith
+        have h2 := lt_of_mul_lt_mul_right h1 hT.le
+        linarith [abs_nonneg (((j : ℕ) : ℝ) - ((i : ℕ) : ℝ))]
+      have hprod : c i * c j * LeanLab.Linnik.U1394Fejer.tri
+          ((-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T))) ≤ c i * c j := by
+        have := mul_le_mul_of_nonneg_left (htri1 ((-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T))))
+          (mul_nonneg (hc0 i) (hc0 j))
+        linarith
+      rcases le_total (i : ℕ) (j : ℕ) with hij | hji
+      · have hjH : (j : ℕ) ≤ (i : ℕ) + H := by
+          have : ((j : ℕ) : ℝ) ≤ ((i : ℕ) : ℝ) + (H : ℝ) := by
+            linarith [le_abs_self (((j : ℕ) : ℝ) - ((i : ℕ) : ℝ))]
+          exact_mod_cast this
+        have hgi : g i j = w i := by rw [hg]; exact if_pos ⟨hij, hjH⟩
+        linarith [hcc i j hij, hg0 j i]
+      · have hiH : (i : ℕ) ≤ (j : ℕ) + H := by
+          have : ((i : ℕ) : ℝ) ≤ ((j : ℕ) : ℝ) + (H : ℝ) := by
+            linarith [neg_abs_le (((j : ℕ) : ℝ) - ((i : ℕ) : ℝ))]
+          exact_mod_cast this
+        have hgj : g j i = w j := by rw [hg]; exact if_pos ⟨hji, hiH⟩
+        have := hcc j i hji
+        rw [mul_comm] at this
+        linarith [hg0 i j]
+  have hrow : ∀ i : Nat.Primes, ∑ j ∈ s, g i j ≤ w i * (cnt i : ℝ) := by
+    intro i
+    have h1 : ∑ j ∈ s, g i j =
+        ∑ j ∈ s.filter (fun j : Nat.Primes => (i : ℕ) ≤ (j : ℕ) ∧ (j : ℕ) ≤ (i : ℕ) + H),
+          w i := by
+      rw [hg, Finset.sum_filter]
+    rw [h1, Finset.sum_const, nsmul_eq_mul, mul_comm]
+    refine mul_le_mul_of_nonneg_left ?_ (hw0 i)
+    have h2 : (s.filter (fun j : Nat.Primes =>
+        (i : ℕ) ≤ (j : ℕ) ∧ (j : ℕ) ≤ (i : ℕ) + H)).card ≤ cnt i := by
+      rw [hcnt]
+      refine Finset.card_le_card_of_injOn (fun j : Nat.Primes => (j : ℕ)) ?_ ?_
+      · intro j hj
+        rw [Finset.mem_coe, Finset.mem_filter] at hj
+        show (j : ℕ) ∈ _
+        rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc]
+        exact ⟨hj.2, j.prop⟩
+      · intro a _ b _ hab
+        exact Subtype.ext hab
+    exact_mod_cast h2
+  have hQ : (∑ i ∈ s, ∑ j ∈ s, c i * c j * LeanLab.Linnik.U1394Fejer.tri
+      ((-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T)))) ≤
+      2 * ∑' p : Nat.Primes, w p * (cnt p : ℝ) := by
+    calc (∑ i ∈ s, ∑ j ∈ s, c i * c j * LeanLab.Linnik.U1394Fejer.tri
+          ((-((i : ℕ) : ℝ) - -((j : ℕ) : ℝ)) / (1 / (2 * T))))
+        ≤ ∑ i ∈ s, ∑ j ∈ s, (g i j + g j i) :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j
+      _ = ∑ i ∈ s, ∑ j ∈ s, g i j + ∑ i ∈ s, ∑ j ∈ s, g i j := by
+          simp only [Finset.sum_add_distrib]
+          congr 1
+          exact Finset.sum_comm
+      _ ≤ ∑ i ∈ s, w i * (cnt i : ℝ) + ∑ i ∈ s, w i * (cnt i : ℝ) :=
+          add_le_add (Finset.sum_le_sum fun i _ => hrow i) (Finset.sum_le_sum fun i _ => hrow i)
+      _ ≤ ∑' p : Nat.Primes, w p * (cnt p : ℝ) + ∑' p : Nat.Primes, w p * (cnt p : ℝ) := by
+          have h := hsum.sum_le_tsum s (fun i _ => mul_nonneg (hw0 i) (Nat.cast_nonneg _))
+          exact add_le_add h h
+      _ = 2 * ∑' p : Nat.Primes, w p * (cnt p : ℝ) := by ring
+  have hδT : 1 / (2 * T) * T ≤ 1 / 2 := by
+    have : 1 / (2 * T) * T = 1 / 2 := by field_simp
+    exact this.le
+  have hG := LeanLab.BHP1997.Gallagher605.gallagher_frequency_smoothing s
+    (fun p : Nat.Primes => (c p : ℂ)) (fun p : Nat.Primes => -((p : ℕ) : ℝ))
+    (δ := 1 / (2 * T)) (T := T) (by positivity) hT.le hδT
+  simp only [Complex.conj_ofReal, ← Complex.ofReal_mul, ← Complex.ofReal_sum,
+    Complex.ofReal_re] at hG
+  refine hG.trans ?_
+  refine (mul_le_mul_of_nonneg_left hQ (by positivity)).trans (le_of_eq ?_)
+  rw [hw, hcnt]
+  field_simp
+  ring
 
 /-- LEAF: The coefficient representation step. The principal character prime series is
 the sum of the damped exponential series with nonnegative real coefficients, and each

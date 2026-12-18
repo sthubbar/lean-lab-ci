@@ -33,4 +33,19 @@ theorem character_norm_reflect357 {q : ℕ} (χ : DirichletCharacter ℂ q)
     ‖characterPrime280 χ N (-α)‖ = ‖characterPrime280 (star χ) N α‖ := by
   rw [character_prime_reflect357, Complex.norm_conj]
 
+/-- P0093 page 159 before equation 5.1. Character weighting preserves the
+uniform geometric majorant of the damped prime series. -/
+theorem continuous_character_prime357 {q : ℕ} (χ : DirichletCharacter ℂ q)
+    (N : ℕ) (hN : 1 ≤ N) : Continuous (characterPrime280 χ N) := by
+  unfold characterPrime280
+  apply continuous_tsum
+    (u := fun p : Nat.Primes => Real.exp (-((p : ℕ) : ℝ) / N))
+  · intro p
+    fun_prop
+  · exact (damping_summable111 N hN).comp_injective Nat.Primes.coe_nat_injective
+  · intro p α
+    simp only [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact mul_le_of_le_one_left (Real.exp_pos _).le (χ.norm_le_one _)
+
 end LeanLab.Linnik1951

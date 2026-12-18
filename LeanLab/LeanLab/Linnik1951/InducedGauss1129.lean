@@ -14,7 +14,7 @@ RieselVaughan1983/GaussImprim.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Linnik1951.SPLIT_gauss_phase_product_le491
+import LeanLab.Linnik1951.Decomp555a
 import LeanLab.RieselVaughan1983.GaussImprim
 
 namespace LeanLab.Linnik1951
