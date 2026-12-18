@@ -133,6 +133,11 @@
    "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_low_z.lean",
    "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
    "seconds": 1912
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_moderate_shift.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 1594
   }
  ],
  "summary": {
@@ -140,7 +145,7 @@
   "declarations_closed": 2,
   "sites": 2,
   "skipped": 0,
-  "seconds": 3830
+  "seconds": 5427
  },
  "selftest": {
   "ok": true,
