@@ -75,7 +75,15 @@ theorem endpoint_strip_sum_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ 
     (∑ ρ ∈ (ZeroCount1623.stripZeros_finite χ (2 * π / q)).toFinset,
         (ZeroCount1623.mult χ ρ : ℝ)) ≤
       2 * ZeroCount1623.bookMain q (2 * π / q) + 2 * ZeroCount1623.bookError q (2 * π / q) := by
-  sorry
+  have hq0 : (0 : ℝ) < (q : ℝ) := by exact_mod_cast NeZero.pos q
+  have hT_le : 2 * π / (q : ℝ) ≤ 1 := by
+    rw [div_le_iff₀ hq0]
+    simpa using hq
+  have hbound := ZeroCount1623.zero_count_two_sided χ hχ (T := 2 * π / (q : ℝ))
+    (show (1 : ℝ) ≤ 2 * π / (q : ℝ) by linarith)
+  rw [← zeroCount_eq_strip_sum q χ (2 * π / (q : ℝ))] at hbound
+  have hupper := (abs_le.mp hbound).2
+  linarith
 
 /-- LEAF. The numerical comparison at the endpoint height, with no character and no count
 in it.  At `T = 2 * π / q` the main term is `-1 / q` and the error term is
