@@ -1,0 +1,11 @@
+{
+ "run_id": "50235460677",
+ "shards_reported": 8,
+ "files": 2039,
+ "declarations_closed": 1,
+ "sites": 1,
+ "skipped": 1100,
+ "closed": [
+  "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_small_low_l.lean leaf_r2_small_low_l_half_floor by norm_num"
+ ]
+}
