@@ -121,7 +121,12 @@ theorem LEAF_uniform_constant_absorption
       ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ ≤
-            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by sorry
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+              obtain ⟨C, hC⟩ := LEAF_nonprincipal_twisted_mean_value h4 h9 hω hz hε hε8 hδ hb hX hA
+              refine ⟨C, ?_⟩
+              intro x hx q hq hqA χ hχ t ht
+              exact (LEAF_prefix_filter_bound h4 h9 hω hz hε hε8 hδ hb hX hA x q hq hqA χ hχ t ht).trans
+                (hC x hx q hq hqA χ hχ)
 
 /-- Assembly theorem: the target `upper_slack_split_nonprincipal_twisted` of
 SPLIT_upper_slack_split_slack_distribution, verbatim, proved from the four leaves above.
