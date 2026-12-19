@@ -5,8 +5,8 @@ The local energy proof reuses the S4 assembly with the rational arc bound,
 Gallagher smoothing and the Saffari Vaughan comparison.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.S4LocalEnergyFinal
 import LeanLab.BHP1997.SPLIT_leaf_saffari_vaughan561
+import LeanLab.BHP1997.S4LocalEnergyFinal
 
 namespace LeanLab.BHP1997.Theorem1CoprimeTwinS72
 open Classical Complex Thm2 Section2MS
