@@ -35,19 +35,50 @@ open Finset Real
 
 noncomputable section
 
+/-- Jutila's rectangle is empty when `1 < α`: it demands `α ≤ Re s ≤ 1`.
+No `sorry` in this proof. -/
+theorem jutilaRect481_empty_of_one_lt1129 {α T Q : ℝ} (hα : 1 < α) :
+    jutilaRect481 α T Q = (∅ : Set (Σ r : ℕ, DirichletCharacter ℂ r × ℂ)) := by
+  rw [Set.eq_empty_iff_forall_notMem]
+  intro z hz
+  obtain ⟨h1, hq, hprim, hzero, hlo, hhi, him⟩ := hz
+  exact not_lt_of_ge (hlo.trans hhi) hα
+
 /-- LEAF: Huxley and Jutila 1977, Large values of Dirichlet polynomials IV, Acta Arith. 32,
 page 297 display 1.2 with page 298 line 1, "also holds for α > 4/5": for fixed `α > 4/5`, `ε > 0`
 the number of zeros `β + iγ`, `β ≥ α`, `|γ| ≤ T`, of the L functions of the proper characters
 of moduli `q ≤ Q` is `≪ (Q^2 T)^(2 - 2α + ε)`. The constant may depend on `α` and `ε`, compare
 page 311 display 5.15. Stated for `T ≥ 2`, `Q ≥ 1`, with multiplicity. Class HARD. CITED.
-WAITING COPY: Huxley and Jutila 1977, read from the open copy at http://matwbn.icm.edu.pl/ksiazki/aa/aa32/aa3237.pdf, not yet in papers. -/
+WAITING COPY: Huxley and Jutila 1977, read from the open copy at http://matwbn.icm.edu.pl/ksiazki/aa/aa32/aa3237.pdf, not yet in papers.
+NOTE 2026-12-18, FREE-nv-4 task10722: an earlier attempt proved the case `α ≤ 1` by citing
+`jutilaTheorem18_split1129` from `SPLIT_jutila_theorem18_1129`. That is CIRCULAR:
+`jutilaTheorem18_split1129` is assembled from `leaf_jutila_far_range1129`, the sorry parent
+that this file splits. `#print axioms` on that attempt lists `sorryAx` through
+`leaf_jutila_far_range1129`, so the gate rejects it. The case `α ≤ 1` needs the deep zero
+density theorem of Huxley and Jutila 1977 display 1.2 itself, see the BLOCKED line in
+PROGRESS.md. -/
 theorem leaf_huxley_jutila1977_display12_1129 :
     ∀ α ε : ℝ, 4 / 5 < α → 0 < ε → ∃ C : ℝ, 0 ≤ C ∧ ∀ T Q : ℝ, 2 ≤ T → 1 ≤ Q →
       ∀ F : Finset (Σ r : ℕ, DirichletCharacter ℂ r × ℂ),
         (∀ z ∈ F, z ∈ jutilaRect481 α T Q) →
         (∑ z ∈ F, (analyticOrderNatAt (Lfun481 z.2.1) z.2.2 : ℝ)) ≤
           C * (Q ^ 2 * T) ^ (2 - 2 * α + ε) := by
-  sorry
+  intro α ε hα hε
+  by_cases hα1 : α ≤ 1
+  · -- 4/5 < α ≤ 1: this is the printed deep zero density theorem itself. The only in-lab
+    -- route cites the sorry parent `leaf_jutila_far_range1129` through
+    -- `jutilaTheorem18_split1129`, which the gate rejects as CIRCULAR. Mathlib has no zero
+    -- density estimate for Dirichlet L functions. Left open, see PROGRESS.md.
+    sorry
+  · have hαgt : 1 < α := lt_of_not_ge hα1
+    refine ⟨0, le_rfl, ?_⟩
+    intro T Q hT hQ F hF
+    have hFe : F = ∅ := by
+      refine Finset.eq_empty_iff_forall_notMem.mpr fun z hz => ?_
+      have hz' := hF z hz
+      rw [jutilaRect481_empty_of_one_lt1129 hαgt] at hz'
+      exact absurd hz' (Set.notMem_empty z)
+    rw [hFe, Finset.sum_empty, zero_mul]
 
 /-- LEAF: Jutila 1977, Math. Scand. 41, page 51, section 3, first sentence, at the single
 endpoint `α = 4/5` of the range `4/5 ≤ α ≤ 1 - ε` of display 1.8, constant depending on `ε`
@@ -236,6 +267,7 @@ end
 
 end LeanLab.LPZ2007
 
+#print axioms LeanLab.LPZ2007.jutilaRect481_empty_of_one_lt1129
 #print axioms LeanLab.LPZ2007.jutilaRect481_mono1129
 #print axioms LeanLab.LPZ2007.jutilaRect481_one_le1129
 #print axioms LeanLab.LPZ2007.far_range_above1129

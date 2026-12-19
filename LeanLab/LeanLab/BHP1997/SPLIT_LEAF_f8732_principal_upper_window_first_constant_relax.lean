@@ -17,7 +17,9 @@ logarithm is nonnegative, so its real power with any exponent is nonnegative. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_nonneg
     (A ε x : ℝ) (hx : 1 ≤ x) (q : ℕ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact mul_nonneg
+    (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hx) _))
+    (Real.rpow_nonneg (Real.log_nonneg hx) _)
 
 /-- LEAF: Order step: multiplying `C₀ ≤ max C₀ 1` by a nonnegative real factor `t` preserves
 the inequality, giving `C₀ * t ≤ max C₀ 1 * t`; this covers zero, negative and large `C₀`. -/

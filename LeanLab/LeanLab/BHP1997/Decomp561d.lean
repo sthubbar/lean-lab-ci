@@ -3,7 +3,7 @@ P0069 pages 9 and 10, displays 2.11 to 2.16.
 Independent split of the local minor arc energy estimate.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Thm2Sing
+import LeanLab.BHP1997.SPLIT_leaf_saffari_vaughan561
 import LeanLab.BHP1997.Gallagher605
 
 namespace LeanLab.BHP1997.Decomp561d
@@ -50,14 +50,6 @@ noncomputable def localMinorEnergy512 (ε D x : ℝ) (b : ℕ → ℂ) (ζ : ℝ
     ‖polynomial512 (Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊) b t‖ ^ 2
 
 
-/-- P0069 page 5, the support J of the short polynomial. -/
-noncomputable def support561 (Y : ℝ) : Finset ℕ := Finset.Ioc ⌊Y⌋₊ ⌊2 * Y⌋₊
-
-/-- P0069 page 9 following 2.13, the centered character coefficient. -/
-noncomputable def centered561 (Y : ℝ) (b : ℕ → ℂ) (v : ℝ)
-    {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℕ) : ℂ :=
-  b m * χ (m : ZMod q) - delta χ * v / Real.log Y
-
 /-- P0069 pages 9 and 10 displays 2.13 and 2.15, complementary character energy.
 The factor q times character count over phi squared stays in the rational arc leaf. -/
 noncomputable def characterEnergy561 (Y T : ℝ) (b : ℕ → ℂ) (v : ℝ)
@@ -65,23 +57,6 @@ noncomputable def characterEnergy561 (Y T : ℝ) (b : ℕ → ℂ) (v : ℝ)
   ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E,
     ∫ t in (-1 / T)..(1 / T),
       ‖polynomial512 (support561 Y) (centered561 Y b v χ) t‖ ^ 2
-
-/-- P0069 page 10 display 2.16, a normalized fixed additive window moment.
-The window length is T over 2, so the Gallagher frequency product is one half. -/
-noncomputable def fixedWindowMoment561 (Y T : ℝ) (b : ℕ → ℂ) (v : ℝ)
-    (q : ℕ) (E : Finset (DirichletCharacter ℂ q)) : ℝ :=
-  ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E,
-    ∫ y in (Y / 2)..(3 * Y),
-      ‖∑ m ∈ (support561 Y).filter (fun m : ℕ => y - T / 4 ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + T / 4),
-        centered561 Y b v χ m‖ ^ 2
-
-/-- P0069 page 10 after 2.16 and page 3 hypothesis iv, the multiplicative window. -/
-noncomputable def multiplicativeWindowMoment561 (Y z : ℝ) (b : ℕ → ℂ) (v : ℝ)
-    (q : ℕ) (E : Finset (DirichletCharacter ℂ q)) : ℝ :=
-  ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E,
-    ∫ y in (Y / 2)..(3 * Y),
-      ‖∑ m ∈ (support561 Y).filter (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-        centered561 Y b v χ m‖ ^ 2
 
 /-- LEAF. P0069 page 10 display 2.16, Gallagher Lemma 1.9 in reference 21.
 Use window length T over 2 with frequency radius 1 over T. This is a
@@ -179,7 +154,7 @@ theorem leaf_saffari_vaughan561 :
         (∀ z : ℝ, T / (6 * Y) ≤ z → z ≤ 6 * T / Y →
           multiplicativeWindowMoment561 Y z b v q E ≤ M) →
         fixedWindowMoment561 Y T b v q E ≤ V * M := by
-  sorry
+  exact leaf_saffari_vaughan561_split
 
 /-- P0069 page 3 and page 9 before 2.12, the Farey order is short enough for
 Gallagher windows. This is only the elementary square bound. -/

@@ -4,7 +4,7 @@ The fixed additive window of half width T over 4 is compared with the
 multiplicative windows of the printed z range. AI wrote the Lean code.
 Goldbach is open.
 -/
-import LeanLab.BHP1997.Decomp561d
+import LeanLab.BHP1997.Decomp561dWindowData
 
 namespace LeanLab.BHP1997.Decomp561d
 open Classical Complex Thm2 MeasureTheory Set
