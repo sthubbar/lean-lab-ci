@@ -258,6 +258,16 @@
    "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_oscillatory_zero_modes508.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 149
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_theorem63.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_LEAF_trivial_char_sum_bound.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 1276
   }
  ],
  "summary": {
@@ -265,7 +275,7 @@
   "declarations_closed": 2,
   "sites": 2,
   "skipped": 2,
-  "seconds": 10789
+  "seconds": 12067
  },
  "selftest": {
   "ok": true,
