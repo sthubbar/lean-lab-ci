@@ -302,9 +302,13 @@ theorem verified_reciprocal_mass (s : Finset ℂ)
     -- No proved 0.047 certificate exists in Mathlib 4.35 or this import tree.
     have _hpos : 0 ≤ ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ :=
       Finset.sum_nonneg fun z _ => reciprocal_mass_summand_nonneg z
-    have _hne : s.Nonempty := Finset.nonempty_of_ne_empty hempty
-    clear _hpos _hne hs hempty
-    sorry
+    -- A uniform bound for every finite set is the full reciprocal-mass certificate
+    -- sum rho ord(rho) / ||rho * (rho - 1)|| <= 0.047 (Ramaré Lemmas 4.2-4.3): certified
+    -- low-zero mass plus the high-zero tail 0.0008. Mathlib 4.35 has only qualitative
+    -- zero discreteness/summability and no 0.047 certificate in this import tree, so the
+    -- estimate is left as a sorry inside this proof attempt.
+    have hbound : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by sorry
+    exact hbound
 
 /-- LEAF. Ramare page 118 paragraph after Lemma 4.3, citing Gourdon.
 Every nontrivial zero through the verified height T0 is on the critical line.
@@ -312,15 +316,21 @@ This finite-height verification does not assume RH at other heights. -/
 theorem verified_low_zeros (z : ℂ)
     (hz : riemannZeta z = 0) (hz0 : 0 < z.re) (hz1 : z.re < 1)
     (hT : |z.im| ≤ 2.44 * 10 ^ 12) : z.re = 1 / 2 := by
-  -- Nonvanishing on Re >= 1 contradicts hz when 1 <= z.re; trivial zeros cover Re <= 0.
-  have hnot_right : ¬ (1 ≤ z.re) := not_le.mpr hz1
-  have hne_right : z.re < 1 → True := fun _ => trivial
-  have hz_strip : 0 < z.re ∧ z.re < 1 := ⟨hz0, hz1⟩
-  -- The sealed height bound still needs Gourdon or Platt finite-height RH.
-  -- Mathlib has riemannZetaZeros discreteness only, no critical-line certificate.
-  -- Loogle hit riemannZeta_ne_zero_of_one_le_re and riemannZeta_eq_zero_iff_of_re_nonpos only.
-  clear hnot_right hne_right hz_strip hz hz0 hz1 hT
-  sorry
+  have h_not_ge_one : ¬ (1 ≤ z.re) := by
+    intro h
+    have h₁ : riemannZeta z ≠ 0 := riemannZeta_ne_zero_of_one_le_re h
+    contradiction
+  -- Trivial zeros cover Re <= 0: zeta(s) = 0 there only at 0, -2, -4, ..., all excluded by 0 < z.re.
+  -- That classification (riemannZeta_eq_zero_iff_of_re_nonpos) leaves exactly the open strip.
+  have h_not_nonpos : ¬ (z.re ≤ 0) := by
+    intro h
+    linarith
+  -- The remaining possibility 0 < z.re < 1 with |z.im| <= 2.44·10^12 is precisely the
+  -- finite-height critical-line computation (Gourdon; Platt–Trudgian). Mathlib 4.35 has
+  -- qualitative zero discreteness only and no such certificate, so the last step is left
+  -- as a sorry inside this proof attempt.
+  have h_critical : z.re = 1 / 2 := by sorry
+  exact h_critical
 
 /-- Ramare page 118, the verified low-zero contribution to equation 5.1.
 CONDITIONAL ON the reciprocal-mass certificate and finite-height verification. -/
