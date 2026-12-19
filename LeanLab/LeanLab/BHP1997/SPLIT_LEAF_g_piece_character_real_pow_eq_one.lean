@@ -14,13 +14,13 @@ theorem LEAF_g_piece_character_real_pow_eq_one_ne_zero
 theorem LEAF_g_piece_character_real_pow_eq_one_le_one
     {x : ℝ} {N : ℕ} (hx : 0 ≤ x) (hN : N ≠ 0) (hpow : x ^ N = 1) :
     x ≤ 1 := by
-  sorry
+  exact le_of_eq ((pow_eq_one_iff_of_nonneg hx hN).mp hpow)
 
 /-- LEAF Lower bound step: a positive real number whose nonzero natural power equals one is at least one. -/
 theorem LEAF_g_piece_character_real_pow_eq_one_ge_one
     {x : ℝ} {N : ℕ} (hx : 0 < x) (hN : N ≠ 0) (hpow : x ^ N = 1) :
     1 ≤ x := by
-  sorry
+  exact le_of_eq ((pow_eq_one_iff_of_nonneg (le_of_lt hx) hN).mp hpow).symm
 
 /-- Assemble the real power extraction from the nonvanishing step, the upper bound step and the lower bound step. -/
 theorem LEAF_g_piece_character_real_pow_eq_one_split
