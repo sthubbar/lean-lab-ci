@@ -331,6 +331,193 @@ private lemma algA (A B q Y : ℝ) (hq : q ≠ 0) (hY : Y ≠ 0) :
 private lemma algC (a b : ℝ) : (1/3) * a * (a * b) = (1/3) * (a * a * b) := by ring
 
 
+/-- Elementary model bound used in page 46 displays 9 to 13. -/
+lemma secondModel_norm_le_task10743 {Y : ℝ} (hY : 0 ≤ Y) (t : ℝ) :
+    ‖secondModel Y t‖ ≤ Y := by
+  unfold secondModel
+  calc
+    ‖∑ k ∈ Icc 1 ⌊Y⌋₊, phase ((k : ℝ) * t)‖
+        ≤ ∑ k ∈ Icc 1 ⌊Y⌋₊, ‖phase ((k : ℝ) * t)‖ := norm_sum_le _ _
+    _ = (⌊Y⌋₊ : ℝ) := by
+      simp only [norm_phase', Finset.sum_const, nsmul_eq_mul, mul_one, Nat.card_Icc]
+      simp
+    _ ≤ Y := Nat.floor_le hY
+
+/-- A uniform integrand bound gives a finite rational arc bound.
+This is the elementary integration step behind page 46 display 9. -/
+lemma rationalIntegral_norm_le_task10743 {N Y H B E : ℝ}
+    (hL : 0 < Real.log N) (hY : 0 < Y) (hE : 0 ≤ E) (m : ℕ)
+    (F : ℕ → ℕ → ℝ → ℂ)
+    (hF : ∀ q ∈ Icc 1 ⌊Real.log N ^ B⌋₊,
+      ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+      ∀ t : ℝ, |t| < Real.log N ^ (2 * B) / ((q : ℝ) * Y) →
+        (a : ℝ) / q + t ∈ period H → ‖F q a t‖ ≤ E) :
+    ‖rationalIntegral N Y H B m F‖ ≤
+      2 * Real.log N ^ (3 * B) * E / Y := by
+  let Q : ℕ := ⌊Real.log N ^ B⌋₊
+  have hqbound : ∀ q ∈ Icc 1 Q,
+      ‖∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∫ t in {t : ℝ | |t| < Real.log N ^ (2 * B) / ((q : ℝ) * Y) ∧
+          (a : ℝ) / q + t ∈ period H},
+          F q a t * phase (-(m : ℝ) * ((a : ℝ) / q + t))‖ ≤
+        2 * E * Real.log N ^ (2 * B) / Y := by
+    intro q hq
+    have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
+    have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
+    let d : ℝ := Real.log N ^ (2 * B) / ((q : ℝ) * Y)
+    have hd : 0 ≤ d := by dsimp [d]; positivity
+    have hsub : ∀ a : ℕ, {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period H} ⊆
+        Set.Ioo (-d) d := fun _ _ ht => abs_lt.mp ht.1
+    have hper : ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ‖∫ t in {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period H},
+          F q a t * phase (-(m : ℝ) * ((a : ℝ) / q + t))‖ ≤ E * (2 * d) := by
+      intro a ha
+      have hs : volume {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period H} < ⊤ :=
+        lt_of_le_of_lt (measure_mono (hsub a)) (by simp)
+      have hm : volume.real {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period H} ≤
+          2 * d := by
+        calc
+          _ ≤ volume.real (Set.Ioo (-d) d) :=
+            measureReal_mono (hsub a) (by simp)
+          _ = 2 * d := by
+            rw [MeasureTheory.measureReal_def, Real.volume_Ioo,
+              ENNReal.toReal_ofReal (by linarith : 0 ≤ d - -d)]
+            ring
+      refine (MeasureTheory.norm_setIntegral_le_of_norm_le_const hs ?_).trans
+        (mul_le_mul_of_nonneg_left hm hE)
+      intro t ht
+      rw [norm_mul, norm_phase', mul_one]
+      exact hF q hq a ha t ht.1 ht.2
+    have hc : (((Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) ≤ q := by
+      have := Finset.card_filter_le (Icc 1 q) (fun a => Nat.Coprime a q)
+      simpa [Nat.card_Icc] using (show
+        (((Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) ≤
+          ((Icc 1 q).card : ℝ) from by exact_mod_cast this)
+    calc
+      _ ≤ ∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+          ‖∫ t in {t : ℝ | |t| < d ∧ (a : ℝ) / q + t ∈ period H},
+            F q a t * phase (-(m : ℝ) * ((a : ℝ) / q + t))‖ := norm_sum_le _ _
+      _ ≤ ∑ _a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q), E * (2 * d) :=
+        Finset.sum_le_sum hper
+      _ = (((Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) *
+          (E * (2 * d)) := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (q : ℝ) * (E * (2 * d)) :=
+        mul_le_mul_of_nonneg_right hc (by positivity)
+      _ = 2 * E * Real.log N ^ (2 * B) / Y := by
+        dsimp [d]
+        field_simp [ne_of_gt hqpos, ne_of_gt hY]
+        <;> ring
+  have hQ : (Q : ℝ) ≤ Real.log N ^ B := Nat.floor_le (by positivity)
+  unfold rationalIntegral
+  calc
+    _ ≤ ∑ q ∈ Icc 1 Q, ‖∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∫ t in {t : ℝ | |t| < Real.log N ^ (2 * B) / ((q : ℝ) * Y) ∧
+          (a : ℝ) / q + t ∈ period H},
+          F q a t * phase (-(m : ℝ) * ((a : ℝ) / q + t))‖ := norm_sum_le _ _
+    _ ≤ ∑ _q ∈ Icc 1 Q, 2 * E * Real.log N ^ (2 * B) / Y :=
+      Finset.sum_le_sum hqbound
+    _ = (Q : ℝ) * (2 * E * Real.log N ^ (2 * B) / Y) := by
+      simp [Finset.sum_const, nsmul_eq_mul, Nat.card_Icc]
+    _ ≤ Real.log N ^ B * (2 * E * Real.log N ^ (2 * B) / Y) :=
+      mul_le_mul_of_nonneg_right hQ (by positivity)
+    _ = 2 * Real.log N ^ (3 * B) * E / Y := by
+      rw [show (3 * B : ℝ) = B + 2 * B by ring, Real.rpow_add hL]
+      ring
+
+/-- Page 46 displays 9 to 13, conditional on a uniform short interval
+remainder estimate. No prime distribution estimate is asserted here. -/
+lemma second_cross_of_pointwise_task10743 (N η A R : ℝ)
+    (hN : 1 ≤ N) (hL : 0 < Real.log N) (hη : 0 < η) (hR : 0 ≤ R)
+    (hrem : ∀ q ∈ Icc 1 ⌊Real.log N ^ arcExponent η A⌋₊,
+      ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+      ∀ t : ℝ,
+        |t| < Real.log N ^ (2 * arcExponent η A) / ((q : ℝ) * localization N η) →
+        (a : ℝ) / q + t ∈ period (windowLength N η) →
+        ‖firstRemainder N (localization N η) q a t‖ ≤
+          R * localization N η * Real.log N ^ (-3 * arcExponent η A - A / 2)) :
+    ∑ m ∈ window N η,
+      ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
+        (fun q a t => rationalWeight q * secondModel (localization N η) t *
+          firstRemainder N (localization N η) q a t)‖ ^ 2 ≤
+      (8 * R ^ 2) * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by
+  have hNpos : 0 < N := lt_of_lt_of_le one_pos hN
+  have hY : 0 < localization N η := Real.rpow_pos_of_pos hNpos _
+  have hH1 : 1 ≤ windowLength N η := by
+    unfold windowLength lengthExponent
+    apply Real.one_le_rpow hN
+    positivity
+  have hcard : ((window N η).card : ℝ) ≤ 2 * windowLength N η := by
+    unfold window
+    have hc : (((Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊).filter Even).card : ℝ) ≤
+        ((Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊).card : ℝ) := by
+      exact_mod_cast Finset.card_filter_le (Ioc ⌊N⌋₊ ⌊N + windowLength N η⌋₊) Even
+    have hf : ⌊N⌋₊ ≤ ⌊N + windowLength N η⌋₊ := Nat.floor_mono (by linarith)
+    have hu := Nat.floor_le (show 0 ≤ N + windowLength N η by linarith)
+    have hl := Nat.lt_floor_add_one N
+    rw [Nat.card_Ioc, Nat.cast_sub hf] at hc
+    linarith
+  have hpoint : ∀ m : ℕ,
+      ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
+        (fun q a t => rationalWeight q * secondModel (localization N η) t *
+          firstRemainder N (localization N η) q a t)‖ ≤
+        2 * R * localization N η * Real.log N ^ (-A / 2) := by
+    intro m
+    have hF : ∀ q ∈ Icc 1 ⌊Real.log N ^ arcExponent η A⌋₊,
+        ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∀ t : ℝ,
+          |t| < Real.log N ^ (2 * arcExponent η A) / ((q : ℝ) * localization N η) →
+          (a : ℝ) / q + t ∈ period (windowLength N η) →
+          ‖rationalWeight q * secondModel (localization N η) t *
+            firstRemainder N (localization N η) q a t‖ ≤
+            localization N η *
+              (R * localization N η * Real.log N ^ (-3 * arcExponent η A - A / 2)) := by
+      intro q hq a ha t ht hp
+      have hw := norm_rationalWeight_le_one' q (Finset.mem_Icc.mp hq).1
+      have hm := secondModel_norm_le_task10743 hY.le t
+      have hr := hrem q hq a ha t ht hp
+      rw [norm_mul, norm_mul]
+      have hwm : ‖rationalWeight q‖ * ‖secondModel (localization N η) t‖ ≤
+          localization N η := by
+        simpa using mul_le_mul hw hm (norm_nonneg _) zero_le_one
+      exact mul_le_mul hwm hr (norm_nonneg _) hY.le
+    have hb := rationalIntegral_norm_le_task10743 hL hY
+      (show 0 ≤ localization N η *
+        (R * localization N η * Real.log N ^ (-3 * arcExponent η A - A / 2))
+        by positivity) m
+      (fun q a t => rationalWeight q * secondModel (localization N η) t *
+        firstRemainder N (localization N η) q a t) hF
+    refine hb.trans_eq ?_
+    have hp : Real.log N ^ (3 * arcExponent η A) *
+        Real.log N ^ (-3 * arcExponent η A - A / 2) = Real.log N ^ (-A / 2) := by
+      rw [← Real.rpow_add hL]
+      congr 1
+      ring
+    calc
+      _ = 2 * R * localization N η *
+          (Real.log N ^ (3 * arcExponent η A) *
+            Real.log N ^ (-3 * arcExponent η A - A / 2)) := by
+        field_simp [ne_of_gt hY]
+        <;> ring
+      _ = _ := by rw [hp]
+  calc
+    _ ≤ ∑ _m ∈ window N η,
+        (2 * R * localization N η * Real.log N ^ (-A / 2)) ^ 2 := by
+      apply Finset.sum_le_sum
+      intro m _
+      exact pow_le_pow_left₀ (norm_nonneg _) (hpoint m) 2
+    _ = ((window N η).card : ℝ) *
+        (2 * R * localization N η * Real.log N ^ (-A / 2)) ^ 2 := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (2 * windowLength N η) *
+        (2 * R * localization N η * Real.log N ^ (-A / 2)) ^ 2 :=
+      mul_le_mul_of_nonneg_right hcard (sq_nonneg _)
+    _ = (8 * R ^ 2) * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by
+      have hp : (Real.log N ^ (-A / 2)) ^ 2 = (Real.log N ^ A)⁻¹ := by
+        rw [sq, ← Real.rpow_add hL]
+        rw [show (-A / 2 + -A / 2 : ℝ) = -A by ring, Real.rpow_neg hL.le]
+      simp only [mul_pow, hp, div_eq_mul_inv]
+      ring
+
 /-- LEAF: page 46 displays 9 to 13, the mean square of the term with the
 principal model T1 and the S2 remainder, controlled by the ordinary
 Siegel Walfisz estimate for S2.
@@ -1052,7 +1239,32 @@ theorem second_cross_bound :
         ‖rationalIntegral N (localization N η) (windowLength N η) (arcExponent η A) m
           (fun q a t => rationalWeight q * secondModel (localization N η) t *
             firstRemainder N (localization N η) q a t)‖ ^ 2 ≤
-        C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by sorry
+        C * windowLength N η * localization N η ^ 2 / Real.log N ^ A := by
+  refine ⟨1/100, by norm_num, fun η A hη hη1 hA => ?_⟩
+  have hB : 0 < arcExponent η A := by
+    unfold arcExponent
+    positivity
+  have hmajor := major_arc (4 * arcExponent η A) (by positivity)
+  have hshort : ∃ R N₁ : ℝ, 0 ≤ R ∧ ∀ N : ℝ, N₁ ≤ N →
+      ∀ q ∈ Icc 1 ⌊Real.log N ^ arcExponent η A⌋₊,
+      ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+      ∀ t : ℝ,
+        |t| < Real.log N ^ (2 * arcExponent η A) / ((q : ℝ) * localization N η) →
+        (a : ℝ) / q + t ∈ period (windowLength N η) →
+        ‖firstRemainder N (localization N η) q a t‖ ≤
+          R * localization N η * Real.log N ^ (-3 * arcExponent η A - A / 2) := by
+    set_option maxHeartbeats 100000 in
+      exact?
+  obtain ⟨R, N₁, hR, hshort⟩ := hshort
+  refine ⟨8 * R ^ 2, max N₁ (Real.exp 1), fun N hN => ?_⟩
+  have hNe : Real.exp 1 ≤ N := (le_max_right _ _).trans hN
+  have hN1 : 1 ≤ N := (Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 1)).trans hNe
+  have hL : 0 < Real.log N := by
+    have hl := Real.log_le_log (Real.exp_pos 1) hNe
+    rw [Real.log_exp] at hl
+    linarith
+  exact second_cross_of_pointwise_task10743 N η A R hN1 hL hη hR
+    (hshort N ((le_max_left _ _).trans hN))
 
 /-- The `S1` short sum has at most `Y + 1` terms, each of size at most `log N`. -/
 private lemma firstSum_norm_le_aux {N Y : ℝ} (hN : 0 ≤ N) (hY : 0 ≤ Y)
@@ -1111,6 +1323,29 @@ private lemma firstRemainder_norm_le_aux {N Y : ℝ} (hN : 0 ≤ N) (hY : 0 ≤ 
   unfold firstRemainder
   refine (norm_sub_le _ _).trans ?_
   nlinarith [h1, h4, hL1, hY]
+
+example :
+    ∑ m ∈ window (Real.exp 1) (1/1000),
+      ‖rationalIntegral (Real.exp 1) (localization (Real.exp 1) (1/1000))
+        (windowLength (Real.exp 1) (1/1000)) (arcExponent (1/1000) 1) m
+        (fun q a t => rationalWeight q *
+          secondModel (localization (Real.exp 1) (1/1000)) t *
+          firstRemainder (Real.exp 1) (localization (Real.exp 1) (1/1000)) q a t)‖ ^ 2 ≤
+      (8 * (4 : ℝ)^2) * windowLength (Real.exp 1) (1/1000) *
+        localization (Real.exp 1) (1/1000) ^ 2 / Real.log (Real.exp 1) ^ (1 : ℝ) := by
+  have hN : 1 ≤ Real.exp 1 := Real.one_le_exp (by norm_num)
+  have hL : 0 < Real.log (Real.exp 1) := by rw [Real.log_exp]; norm_num
+  have hY : 1 ≤ localization (Real.exp 1) (1/1000) := by
+    unfold localization
+    exact Real.one_le_rpow hN (by norm_num)
+  apply second_cross_of_pointwise_task10743 _ _ _ _ hN hL (by norm_num) (by norm_num)
+  intro q hq a ha t _ _
+  have hb := firstRemainder_norm_le_aux
+    (N := Real.exp 1) (Y := localization (Real.exp 1) (1/1000))
+    (by positivity) (by linarith) (by rw [Real.log_exp]; norm_num)
+    (Finset.mem_Icc.mp hq).1 a t
+  simp only [Real.log_exp, Real.one_rpow, mul_one] at hb ⊢
+  linarith
 
 /-- LEAF: page 46 displays 9 to 13, the mean square of the product of the
 S1 remainder and the S2 remainder, controlled by both Siegel Walfisz estimates.
