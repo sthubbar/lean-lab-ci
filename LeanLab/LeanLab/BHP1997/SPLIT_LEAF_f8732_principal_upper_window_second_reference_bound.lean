@@ -15,6 +15,76 @@ open Classical Complex Decomp132 DecompC165b LeanLab.BHP1997.DecompC165d
 open scoped BigOperators
 open MeasureTheory
 
+private lemma f8732_s_ne_zero (t : ℝ) : (1 / 2 : ℂ) + (t : ℂ) * I ≠ 0 := by
+  intro h
+  have := congrArg Complex.re h
+  simp at this
+
+private lemma f8732_G_continuous (ε : ℝ) (b : ℝ → ℕ → ℝ) (x : ℝ) (q : ℕ) :
+    Continuous fun t : ℝ => route1129G ε b x q ((1 / 2 : ℂ) + (t : ℂ) * I) := by
+  unfold route1129G
+  refine continuous_finset_sum _ (fun m hm => ?_)
+  have hm1 : (m : ℂ) ≠ 0 := by
+    have : 0 < m := by
+      simp only [rightInterval, Finset.mem_Ioc] at hm; omega
+    exact_mod_cast this.ne'
+  refine Continuous.div continuous_const
+    (Continuous.const_cpow (by fun_prop) (Or.inl hm1)) (fun t => ?_)
+  rw [Complex.cpow_def_of_ne_zero hm1]
+  exact Complex.exp_ne_zero _
+
+private lemma f8732_cpow_continuous (g : ℝ → ℝ) (hg : Continuous g) (hpos : ∀ y, 0 < g y) :
+    Continuous fun p : ℝ × ℝ => ((g p.1 : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + (p.2 : ℂ) * I) :=
+  Continuous.cpow (Complex.continuous_ofReal.comp (hg.comp continuous_fst)) (by fun_prop)
+    (fun p => Complex.ofReal_mem_slitPlane.mpr (hpos p.1))
+
+private lemma f8732_W_continuousOn (ε : ℝ) (b : ℝ → ℕ → ℝ) (x : ℝ) (q : ℕ) {z : ℝ}
+    (hz : 0 ≤ z) {a0 : ℝ} (ha0 : 0 < a0) :
+    ContinuousOn (fun y => route1129W ε b x q y z) (Set.Ici a0) := by
+  have hm : Continuous fun y : ℝ => max y a0 := continuous_id.max continuous_const
+  have hmpos : ∀ y : ℝ, 0 < max y a0 := fun y => lt_of_lt_of_le ha0 (le_max_right _ _)
+  have h1 := f8732_cpow_continuous (fun y => max y a0 + max y a0 * z) (by fun_prop)
+    (fun y => by have := hmpos y; positivity)
+  have h2 := f8732_cpow_continuous (fun y => max y a0) hm hmpos
+  have hG := f8732_G_continuous ε b x q
+  have hc : Continuous fun y : ℝ => ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+        route1129G ε b x q ((1 / 2 : ℂ) + (t : ℂ) * I) *
+          ((((max y a0 + max y a0 * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+            ((max y a0 : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) /
+              ((1 / 2 : ℂ) + (t : ℂ) * I) := by
+    refine continuous_const.mul
+      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ _ _)
+    refine Continuous.div ((hG.comp continuous_snd).mul (h1.sub h2)) (by fun_prop)
+      (fun p => f8732_s_ne_zero p.2)
+  refine hc.continuousOn.congr (fun y hy => ?_)
+  have hy' : max y a0 = y := max_eq_left hy
+  simp only [route1129W, hy']
+
+private lemma f8732_H_continuousOn (ε : ℝ) (b : ℝ → ℕ → ℝ) (x : ℝ) (q : ℕ)
+    {a0 : ℝ} (ha0 : 0 < a0) :
+    ContinuousOn (fun y => route1129H ε b x q y) (Set.Ici a0) := by
+  have hm : Continuous fun y : ℝ => max y a0 := continuous_id.max continuous_const
+  have hmpos : ∀ y : ℝ, 0 < max y a0 := fun y => lt_of_lt_of_le ha0 (le_max_right _ _)
+  have h2 := f8732_cpow_continuous (fun y => max y a0) hm hmpos
+  have hG := f8732_G_continuous ε b x q
+  have hc : Continuous fun y : ℝ => ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+        route1129G ε b x q ((1 / 2 : ℂ) + (t : ℂ) * I) *
+          ((max y a0 : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) := by
+    refine continuous_const.mul
+      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ _ _)
+    exact (hG.comp continuous_snd).mul h2
+  refine hc.continuousOn.congr (fun y hy => ?_)
+  have hy' : max y a0 = y := max_eq_left hy
+  simp only [route1129H, hy']
+
+private lemma f8732_norm_sq_split (w h : ℂ) : ‖w‖ ^ 2 ≤ 2 * ‖w - h‖ ^ 2 + 2 * ‖h‖ ^ 2 := by
+  have h1 : ‖w‖ ≤ ‖w - h‖ + ‖h‖ := by
+    simpa using norm_add_le (w - h) h
+  have h0 := norm_nonneg w
+  nlinarith [sq_nonneg (‖w - h‖ - ‖h‖), norm_nonneg (w - h), norm_nonneg h]
+
 /-- LEAF: Integral decomposition step. Splitting
 `route1129W = (route1129W - z * route1129H) + z * route1129H` and integrating the
 squared-norm triangle inequality over `[9Y/4, 3Y]` bounds the squared `W` integral by
@@ -29,7 +99,36 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_split
           z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) +
       2 * (∫ y in (9 * x ^ (11 / 20 + ε) / 4)..(3 * x ^ (11 / 20 + ε)),
         ‖z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) := by
-  sorry
+  set b := upperNormCoeff ε (fun x m => v / D x m)
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  set Y := x ^ (11 / 20 + ε)
+  have ha0 : 0 < 9 * Y / 4 := by positivity
+  have hab : 9 * Y / 4 ≤ 3 * Y := by linarith
+  have hsub : Set.uIcc (9 * Y / 4) (3 * Y) ⊆ Set.Ici (9 * Y / 4) := by
+    rw [Set.uIcc_of_le hab]; exact Set.Icc_subset_Ici_self
+  have hW := (f8732_W_continuousOn ε b x q hz ha0).mono hsub
+  have hH := (f8732_H_continuousOn ε b x q ha0).mono hsub
+  have hdiff : ContinuousOn (fun y => ‖route1129W ε b x q y z -
+      z * route1129H ε b x q y‖ ^ 2) (Set.uIcc (9 * Y / 4) (3 * Y)) :=
+    ((hW.sub (continuousOn_const.mul hH)).norm).pow 2
+  have hzH : ContinuousOn (fun y => ‖(z : ℂ) * route1129H ε b x q y‖ ^ 2)
+      (Set.uIcc (9 * Y / 4) (3 * Y)) :=
+    ((continuousOn_const.mul hH).norm).pow 2
+  have hWsq : ContinuousOn (fun y => ‖route1129W ε b x q y z‖ ^ 2)
+      (Set.uIcc (9 * Y / 4) (3 * Y)) := (hW.norm).pow 2
+  have i1 := hdiff.intervalIntegrable
+  have i2 := hzH.intervalIntegrable
+  calc
+    ∫ y in (9 * Y / 4)..(3 * Y), ‖route1129W ε b x q y z‖ ^ 2
+      ≤ ∫ y in (9 * Y / 4)..(3 * Y),
+          (2 * ‖route1129W ε b x q y z - z * route1129H ε b x q y‖ ^ 2 +
+            2 * ‖(z : ℂ) * route1129H ε b x q y‖ ^ 2) := by
+        refine intervalIntegral.integral_mono_on hab hWsq.intervalIntegrable
+          ((i1.const_mul 2).add (i2.const_mul 2)) (fun y _ => ?_)
+        exact f8732_norm_sq_split _ _
+    _ = _ := by
+        rw [intervalIntegral.integral_add (i1.const_mul 2) (i2.const_mul 2),
+          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
 
 /-- LEAF: Difference-term estimate on the second upper window. The squared integral of
 `route1129W - z * route1129H` over `[9Y/4, 3Y]` is at most the stated size, with the
@@ -68,7 +167,10 @@ so the constants in the two integral bounds can be compared after multiplication
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) (q : ℕ) (A : ℝ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  have hx0 : 0 ≤ x := by linarith
+  have hl : 0 ≤ Real.log x := Real.log_nonneg hx
+  exact mul_nonneg (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hx0 _))
+    (Real.rpow_nonneg hl _)
 
 /-- The second upper-window reference estimate, assembled from the integral decomposition,
 the difference-term estimate, the `H`-term estimate and the nonnegativity of the common
