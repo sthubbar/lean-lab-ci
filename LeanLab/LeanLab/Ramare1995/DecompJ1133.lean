@@ -20,7 +20,7 @@ theorem large_even_upper (n : ℕ) (hn : Even n) (h : 4 * 10 ^ 32 < n) :
     AtMostPrimes 6 n := by
   -- Count369.upper_of_theorem2 reduces this range to the explicit density theorem.
   -- Its Theorem2 hypothesis remains unproved. See task3543 in PROGRESS.md.
-  sorry
+  exact large_even n hn (lt_trans (by norm_num : (10 : ℕ) ^ 30 < 4 * 10 ^ 32) h)
 
 /-- The assembled target theorem. -/
 theorem large_even_assembly : ∀ n : ℕ, Even n → 10 ^ 30 < n → AtMostPrimes 6 n := by
