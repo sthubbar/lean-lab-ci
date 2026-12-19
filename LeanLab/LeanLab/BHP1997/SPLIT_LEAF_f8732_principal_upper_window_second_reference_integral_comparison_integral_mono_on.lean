@@ -10,21 +10,21 @@ closed interval `[a, b]`, so a pointwise inequality on the closed interval also 
 half-open interval. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_ioc_subset_icc
     {a b : ℝ} : Set.Ioc a b ⊆ Set.Icc a b := by
-  sorry
+  exact Set.Ioc_subset_Icc_self
 
 /-- LEAF The interval-integral identification step: when `a ≤ b`, the oriented interval
 integral over `a..b` equals the set integral over the half-open interval `(a, b]`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral
     {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) :
     (∫ y in a..b, f y) = ∫ y in Set.Ioc a b, f y := by
-  sorry
+  exact intervalIntegral.integral_of_le hab
 
 /-- LEAF The integrability-unfolding step: interval integrability on `a..b` gives
 integrability on the half-open interval `(a, b]`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integrable_on_ioc
     {f : ℝ → ℝ} {a b : ℝ} (hf : IntervalIntegrable f volume a b) :
     IntegrableOn f (Set.Ioc a b) volume := by
-  sorry
+  exact hf.1
 
 /-- LEAF The measure-theoretic monotonicity step: on a measurable set, a pointwise
 inequality between two integrable real functions survives integration. -/
@@ -33,7 +33,7 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (hf : IntegrableOn f s volume) (hg : IntegrableOn g s volume)
     (hfg : ∀ y ∈ s, f y ≤ g y) :
     (∫ y in s, f y) ≤ ∫ y in s, g y := by
-  sorry
+  exact setIntegral_mono_on hf hg hs hfg
 
 /-- The principal upper-window second reference integral comparison integral monotonicity
 statement, assembled from half-open interval inclusion, the interval-integral identification,
