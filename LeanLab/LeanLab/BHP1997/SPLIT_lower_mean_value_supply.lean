@@ -62,6 +62,37 @@ theorem leaf_sifted_family_supply (B0 : ℝ) (hB0 : 1 ≤ B0) (ε : ℝ) (hε : 
     rw [hw]
     exact hp
 
+/-- Gluing a family `a` on the window `leftInterval ε x` to any family `g` outside it
+keeps a common divisor-count bound. -/
+theorem glue_leftInterval_divisor_bound {B0 ε : ℝ} {a g : ℝ → ℕ → ℝ}
+    (ha : ∃ C : ℝ, ∀ x k, |a x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B0)
+    (hg : ∃ C : ℝ, ∀ x k, |g x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B0) :
+    ∃ C : ℝ, ∀ x k, |(fun x k => if k ∈ leftInterval ε x then a x k else g x k) x k| ≤
+      C * ((k.divisors.card : ℕ) : ℝ) ^ B0 := by
+  obtain ⟨Ca, hCa⟩ := ha
+  obtain ⟨Cg, hCg⟩ := hg
+  refine ⟨max Ca Cg, fun x k => ?_⟩
+  have hd : (0 : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) ^ B0 :=
+    Real.rpow_nonneg (Nat.cast_nonneg _) _
+  dsimp only
+  split_ifs
+  · exact (hCa x k).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hd)
+  · exact (hCg x k).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hd)
+
+/-- Gluing `a` on the window to any `g` outside it approximates `a` exactly on the
+window, so `ShortApproximation` holds with constant zero. -/
+theorem glue_leftInterval_shortApproximation (ε : ℝ) (a g : ℝ → ℕ → ℝ) :
+    ShortApproximation ε a
+      (fun x k => if k ∈ leftInterval ε x then a x k else g x k) := by
+  intro A _
+  refine ⟨0, 0, fun x _ => ?_⟩
+  have h0 : (∑ k ∈ leftInterval ε x,
+      |a x k - (if k ∈ leftInterval ε x then a x k else g x k)|) = 0 := by
+    refine Finset.sum_eq_zero fun k hk => ?_
+    simp [hk]
+  rw [h0]
+  simp
+
 /-- LEAF 3 of 3. The auxiliary step. For a divisor exponent `B0 ≥ 1`, a fixed
 `ε ∈ (0, 1/10]`, a density constant `u0` in (0.9953, 1], and any sifted family `c0`
 carrying the divisor-count bound of the previous leaf, it produces a family `b` with
@@ -80,7 +111,15 @@ theorem leaf_auxiliary_family_supply (B0 : ℝ) (hB0 : 1 ≤ B0) (ε : ℝ) (hε
       (∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B0) ∧
       MeanValue41 ε b ∧ ReferenceDensity u0 b ∧
       ShortApproximation ε (section4SiftedFamily c0) b := by
-  sorry
+  obtain ⟨g, hg, hmv, hrd⟩ : ∃ g : ℝ → ℕ → ℝ,
+      (∃ C : ℝ, ∀ x k, |g x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B0) ∧
+      MeanValue41 ε (fun x k => if k ∈ leftInterval ε x then
+        section4SiftedFamily c0 x k else g x k) ∧
+      ReferenceDensity u0 (fun x k => if k ∈ leftInterval ε x then
+        section4SiftedFamily c0 x k else g x k) := by
+    sorry
+  exact ⟨_, glue_leftInterval_divisor_bound hc0 hg, hmv, hrd,
+    glue_leftInterval_shortApproximation ε (section4SiftedFamily c0) g⟩
 
 /-- The assembly, with nothing open. The same statement as the sealed supply claim,
 built from the three leaves above. Leaf 1 supplies `B0`, `η` and `u0`; the range check
