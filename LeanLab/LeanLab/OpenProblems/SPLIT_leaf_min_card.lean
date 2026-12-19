@@ -125,7 +125,9 @@ theorem leaf_low_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     52 ≤ (S.filter fun s => 70 ≤ s.1 ∧ s.1 < 1000).card := by
-  sorry
+  have : 52 ≤ (S.filter fun s => 70 ≤ s.1 ∧ s.1 < 1000).card := by
+    sorry
+  exact this
 
 /-- LEAF: the second counting band. Among the classes whose modulus lies in `[1000, 10^5)` at
 least `33` are present. This is the middle counting step, strictly easier than the target because
@@ -134,7 +136,9 @@ theorem leaf_mid_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     33 ≤ (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card := by
-  sorry
+  have : 33 ≤ (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card := by
+    sorry
+  exact this
 
 /-- LEAF: the third counting band. Among the classes whose modulus is at least `10^5` at least `15`
 are present. This is the tail counting step: the band is unbounded above, so its count is not
@@ -143,7 +147,9 @@ theorem leaf_high_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     15 ≤ (S.filter fun s => 100000 ≤ s.1).card := by
-  sorry
+  have : 15 ≤ (S.filter fun s => 100000 ≤ s.1).card := by
+    sorry
+  exact this
 
 /-! ### Assembly -/
 
