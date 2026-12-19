@@ -183,6 +183,81 @@
    "file": "LeanLab/LeanLab/BS2022GRH/DecompC164c.lean",
    "result": "SKIP imports failed: import build killed, timeout",
    "seconds": 3600
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompF6289.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 96
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompJ278.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_delay_even_summable.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 31
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_delay_odd_summable.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ThetaInputs224.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/Decomp409b.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 638
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/Statements.lean",
+   "result": "0 closed of 34 declarations, 0 of 34 sites named a tactic, 0 errors",
+   "seconds": 23
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Audit.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp405a.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 116
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF721.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/LEAF_feed1122_leaf_bRhat_minor_family405.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_large_denominator_family461.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 80
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_major_tail_multi525.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 23
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_nonprime_defect_log5_525.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 25
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_oscillatory_zero_modes508.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 149
   }
  ],
  "summary": {
@@ -190,7 +265,7 @@
   "declarations_closed": 2,
   "sites": 2,
   "skipped": 2,
-  "seconds": 9573
+  "seconds": 10789
  },
  "selftest": {
   "ok": true,
