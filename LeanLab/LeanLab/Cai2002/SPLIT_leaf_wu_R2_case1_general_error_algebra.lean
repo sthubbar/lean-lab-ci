@@ -23,7 +23,25 @@ theorem leaf_wu_R2_case1_general_error_algebra_qsquare
     4 * Q' ^ 2 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) ≤
       4 * C * Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) *
         (Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by
-  sorry
+  have hxpos : 0 < x := zero_lt_one.trans_le hx
+  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx
+  have hpow : 0 ≤ x ^ θ := Real.rpow_nonneg hxpos.le θ
+  have hF : 0 ≤ x ^ θ * Lf / x + 1 := by positivity
+  have hfac : 0 ≤ 4 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by
+    positivity
+  have hquad : Q' ^ 2 ≤ Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) := by
+    calc
+      Q' ^ 2 = Q' * Q' := by ring
+      _ ≤ Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) :=
+        mul_le_mul_of_nonneg_left hQ hQ'0
+  calc
+    4 * Q' ^ 2 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) =
+        Q' ^ 2 * (4 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1))) := by ring
+    _ ≤ (Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B)) *
+        (4 * (C * Real.log x ^ 3 * (x ^ θ * Lf / x + 1))) :=
+      mul_le_mul_of_nonneg_right hquad hfac
+    _ = 4 * C * Q' * (x ^ (θ - 1 / 2) / Real.log x ^ B) *
+        (Real.log x ^ 3 * (x ^ θ * Lf / x + 1)) := by ring
 
 /-- LEAF: Drop the natural-number floor from the outer exponent using the elementary
 floor bound, for x at least one. -/
@@ -40,7 +58,21 @@ theorem leaf_wu_R2_case1_general_error_algebra_window_power
     (θ ε x Lf : ℝ) (hx : 1 ≤ x) (hLf0 : 0 ≤ Lf)
     (hLf : Lf ≤ x ^ ((5 * θ - 3) / 2 - ε)) :
     x ^ θ * Lf / x + 1 ≤ x ^ ((7 * θ - 5) / 2 - ε) + 1 := by
-  sorry
+  have hxpos : 0 < x := zero_lt_one.trans_le hx
+  have hdiv : x ^ θ * Lf / x = x ^ (θ - 1) * Lf := by
+    calc
+      x ^ θ * Lf / x = (x ^ θ / x) * Lf := by ring
+      _ = x ^ (θ - 1) * Lf := by rw [Real.rpow_sub_one hxpos.ne']
+  have hmul : x ^ (θ - 1) * Lf ≤
+      x ^ (θ - 1) * x ^ ((5 * θ - 3) / 2 - ε) :=
+    mul_le_mul_of_nonneg_left hLf (Real.rpow_nonneg hxpos.le (θ - 1))
+  have hpow : x ^ (θ - 1) * x ^ ((5 * θ - 3) / 2 - ε) =
+      x ^ ((7 * θ - 5) / 2 - ε) := by
+    rw [← Real.rpow_add hxpos]
+    congr 1
+    ring
+  rw [hdiv, ← hpow]
+  linarith
 
 /-- LEAF: The remaining scalar growth estimate after the Q' reduction, the floor bound
 and the power combination: the scalar left side is at most K x ^ θ / log x ^ (A + 5)
