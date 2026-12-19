@@ -1,3 +1,7 @@
+import LeanLab.Zhao2025.Zhao2025U6901Grid
+
+open LeanLab.Zhao2025.U6900
+
 /-- c060 t1: λ₀ = 3/5, Λ₀ = 337/250. -/
 def c060_t1 : GridData where
   l0 := (3/5 : ℚ)
