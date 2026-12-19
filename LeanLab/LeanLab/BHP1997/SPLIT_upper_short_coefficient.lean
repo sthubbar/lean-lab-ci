@@ -45,6 +45,31 @@ theorem leaf_upper_short_majorant_exists
         upperG ε (x ^ (11 / 20 + ε)) m + upperJ ε (x ^ (11 / 20 + ε)) m ≤ b1 x m := by
   sorry
 
+/-- At modulus one there is only the trivial Dirichlet character. -/
+theorem usc_dirichletCharacter_modOne (χ : DirichletCharacter ℂ 1) : χ = 1 :=
+  Subsingleton.elim _ _
+
+/-- At modulus one the principal indicator `delta` is one. -/
+theorem usc_delta_modOne (χ : DirichletCharacter ℂ 1) : Thm2.delta χ = 1 := by
+  simp [Thm2.delta, usc_dirichletCharacter_modOne χ]
+
+/-- At modulus one each centred term of the mean square clause is the plain centred coefficient. -/
+theorem usc_window_term_modOne (χ : DirichletCharacter ℂ 1) (b v L : ℝ) (m : ℕ) :
+    (b : ℂ) * χ (m : ZMod 1) - Thm2.delta χ * v / L = ((b - v / L : ℝ) : ℂ) := by
+  rw [usc_delta_modOne, usc_dirichletCharacter_modOne χ, MulChar.one_apply (isUnit_of_subsingleton _)]
+  push_cast
+  ring
+
+/-- An exceptional set at modulus one whose size bound is below one is empty, so the mean square
+clause at `q = 1` runs over the single trivial character for all large `x`. -/
+theorem usc_exceptional_modOne_empty (E : Finset (DirichletCharacter ℂ 1)) {C A x : ℝ}
+    (hE : (E.card : ℝ) ≤ C * ((1 : ℕ) : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A))
+    (hsmall : C * Real.log x ^ (-2 * A) < 1) : E = ∅ := by
+  rw [Nat.cast_one, Real.one_rpow, mul_one] at hE
+  have h1 : (E.card : ℝ) < 1 := lt_of_le_of_lt hE hsmall
+  have h0 : E.card = 0 := by exact_mod_cast Nat.lt_one_iff.mp (by exact_mod_cast h1)
+  exact Finset.card_eq_zero.mp h0
+
 /-- LEAF: the mean square step from the distribution clause. For the same short-weight density and a
 family `b1` that already obeys the divisor bound at exponent `B` and the short-interval character
 distribution clause, the averaged square of the centred character sums over the complement of an

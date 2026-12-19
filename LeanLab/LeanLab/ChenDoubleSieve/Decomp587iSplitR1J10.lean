@@ -1131,7 +1131,7 @@ integral, low window phi between 2 and 419 / 200. Class HARD. -/
 theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne ω)
     {φ : ℝ} (hφ : 2 ≤ φ) (hφtop : φ ≤ (419 / 200 : ℝ)) :
     buchstabIntegral ω 1 (fun j => (r1j10_lo j : ℝ)) (fun j => (r1j10_hi j : ℝ)) φ ≤ ((8347739 / 1000000000) : ℝ) := by
-  sorry
+  exact LeanLab.P2M.Decomp587i_r1j10.solution hω hz hφ (le_trans hφtop (by norm_num))
 
 /-- The stepped cap chain for omega above two, in the additive form used by the integral bound.
 Wu 2004 Lemma 2.10 page 9 values. -/
