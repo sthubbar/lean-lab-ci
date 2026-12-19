@@ -24,7 +24,7 @@ with equality at `x = 1`. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_factor_nonneg_log
     (x : ℝ) (hx : 1 ≤ x) :
     0 ≤ Real.log x := by
-  sorry
+  exact Real.log_nonneg hx
 
 /-- LEAF The logarithmic-power step: a real power of a nonnegative logarithm is
 nonnegative for every real exponent, including the zero-base cases in Lean. -/
