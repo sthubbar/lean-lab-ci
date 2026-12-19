@@ -304,7 +304,7 @@ private lemma tail_le (g : ℕ → ℝ) (hg_nonneg : ∀ n : ℕ, 0 ≤ g n) (hg
 
 private lemma sum_primesLE_le_list (N b D : ℕ) (L : List ℕ) (hLprime : ∀ p ∈ L, p.Prime)
     (hLnd : L.Nodup) (hmem : ∀ p, p.Prime → p ≤ N → p ∈ L) (hb : N ≤ b) (hD : 0 < D)
-    (hSint : ((L.filter (fun p => decide (p ≤ b))).map (fun p => D / p + 1)).sum = S) :
+    {S : ℕ} (hSint : ((L.filter (fun p => decide (p ≤ b))).map (fun p => D / p + 1)).sum = S) :
     (∑ p ∈ Nat.primesLE N, (1 : ℝ) / p) ≤ (S : ℝ) / (D : ℝ) := by
   have hsub : Nat.primesLE N ⊆ (L.filter (fun p => p ≤ b)).toFinset := by
     intro p hp
