@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_zero_free481
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_no_zero_open_strip481_steps
 
 /-!
 Split of the open strip step `iwaniec_no_zero_open_strip481` of
@@ -92,8 +93,8 @@ theorem iwaniec_no_zero_strip_small_modulus_large_height481
     (hnonreal : ∃ a, (χ a).im ≠ 0) {s : ℂ}
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re)
-    (hheight : 2 ≤ |s.im|) : Lfun481 χ s ≠ 0 := by
-  sorry
+    (hheight : 2 ≤ |s.im|) : Lfun481 χ s ≠ 0 :=
+  iwaniec_no_zero_strip_small_modulus_large_height481_steps r hr hmod χ hprim hnonreal hlt hpos hreg hheight
 
 /-- LEAF. The target on the cell where both parameters are large, modulus at least `10 ^ 4` and
 height at least `2`. Neither axis can be settled by a finite check here, so this is the full
@@ -105,8 +106,8 @@ theorem iwaniec_no_zero_strip_large_modulus_large_height481
     (hnonreal : ∃ a, (χ a).im ≠ 0) {s : ℂ}
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re)
-    (hheight : 2 ≤ |s.im|) : Lfun481 χ s ≠ 0 := by
-  sorry
+    (hheight : 2 ≤ |s.im|) : Lfun481 χ s ≠ 0 :=
+  iwaniec_no_zero_strip_large_modulus_large_height481_steps r hr hmod χ hprim hnonreal hlt hpos hreg hheight
 
 /-- The region for a nonreal primitive character, from the four cells of the modulus and
 height cut: the point is below or above height `2`, and the modulus is below or above

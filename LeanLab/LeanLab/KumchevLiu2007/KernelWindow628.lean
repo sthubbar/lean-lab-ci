@@ -74,7 +74,7 @@ theorem kernel_window_sum_clean :
     dsimp [s]
     push_cast
     ring
-  rw [hs, kernel_sum_range]
+  rw [hs, Task687.kernel_sum_range]
   calc
     _ ≤ |kernelPrimitive b (s + (z - a : ℕ) - 1)| + |kernelPrimitive b (s - 1)| :=
       abs_sub _ _
