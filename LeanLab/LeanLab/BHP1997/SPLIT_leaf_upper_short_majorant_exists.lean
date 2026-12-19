@@ -215,6 +215,19 @@ theorem leaf_upper_short_majorant_divisor_bound (ε B : ℝ) (hB : 0 ≤ B)
   · rw [if_neg hk, abs_zero]
     exact mul_nonneg (by norm_num) (Real.rpow_nonneg (Nat.cast_nonneg _) B)
 
+/-- On the truncated short interval the mask is inactive, so the masked and the unmasked
+centred character sums agree term by term. -/
+private theorem mjr_masked_sum_eq (ε x t : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) (c : ℂ) :
+    ∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        (((if m ∈ rightInterval ε x then
+          upperG ε (x ^ (11 / 20 + ε)) m + upperJ ε (x ^ (11 / 20 + ε)) m else 0 : ℝ) : ℂ) *
+            χ (m : ZMod q) - c) =
+      ∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        (((upperG ε (x ^ (11 / 20 + ε)) m + upperJ ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) *
+            χ (m : ZMod q) - c) := by
+  refine Finset.sum_congr rfl fun m hm => ?_
+  rw [if_pos (Finset.mem_filter.mp hm).1]
+
 /- Side notes for the leaf below. Only terms with `m` in the short interval are summed, so masking
 the family outside the interval changes nothing. Edge cases: `t` may be negative, in which case the
 filtered sum has no term and the left side is the norm of `0 - delta χ * v / log`, which is `0` when
@@ -239,6 +252,19 @@ theorem leaf_upper_short_majorant_distribution
         upperG ε (x ^ (11 / 20 + ε)) m + upperJ ε (x ^ (11 / 20 + ε)) m else 0) := by
   unfold Task308.ShortDistribution
   intro A hA
+  suffices h : ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+      1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ χ : DirichletCharacter ℂ q,
+      ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (((upperG ε (x ^ (11 / 20 + ε)) m + upperJ ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) *
+              χ (m : ZMod q) -
+            Thm2.delta χ * ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
+              upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) by
+    obtain ⟨C, hC⟩ := h
+    refine ⟨C, fun x hx q hq hqA χ t ht => ?_⟩
+    rw [mjr_masked_sum_eq]
+    exact hC x hx q hq hqA χ t ht
   sorry
 
 /-- The sealed step, assembled from the two leaves with no sorry and without using

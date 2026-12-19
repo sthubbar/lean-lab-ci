@@ -1,4 +1,6 @@
 import LeanLab.OpenProblems.Erdos273
+import LeanLab.OpenProblems.Novelty1615
+import LeanLab.OpenProblems.WindowDivisorCountChecked
 
 /-!
 # SPLIT of `leaf_cover_search_mid`, folder OpenProblems, module SPLIT_leaf_card_lt_of_lcm_lt
@@ -39,7 +41,16 @@ theorem leaf_count_mid_window (L : ℕ) (hlo : 1965600 ≤ L) (hhi : L < 4600000
     (T : Finset ℕ) (hdvd : ∀ d ∈ T, d ∣ L)
     (hform : ∀ d ∈ T, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ d = p - 1) :
     T.card < 100 := by
-  sorry
+  apply WindowDivisorCount.count_window L (by omega) (by omega) _ T hdvd hform
+  intro hmem
+  simp only [WindowDivisorCount.windowExceptions, List.mem_append, or_assoc] at hmem
+  have hUpper : ∀ n ∈ WindowDivisorCount.upperExceptions, 4600000 ≤ n := by decide +kernel
+  have hSpecial : ∀ n ∈ WindowDivisorCount.specialExceptions, 4600000 ≤ n := by decide +kernel
+  rcases hmem with hm | ht | hs
+  · have hm' : L ∈ WindowDivisorCount.middleExceptions.toFinset := List.mem_toFinset.mpr hm
+    exact hlist (by simpa [WindowDivisorCount.middleExceptions] using hm')
+  · exact (not_le_of_gt hhi) (hUpper _ ht)
+  · exact (not_le_of_gt hhi) (hSpecial _ hs)
 
 /-- LEAF: search step of `leaf_cover_search_mid` on the listed lcm values. A covering system with distinct
 moduli `p - 1`, `p ≥ 5` prime, whose lcm is one of the `33` listed values, has fewer than `100`
@@ -53,7 +64,9 @@ theorem leaf_search_mid_list {S : Finset (ℕ × ℤ)} (hS : Covers S)
     3880800, 3931200, 3991680, 4158000, 4213440, 4233600, 4241160, 4309200, 4324320, 4435200,
     4455360, 4520880, 4586400} : Finset ℕ)) :
     S.card < 100 := by
-  sorry
+  have hL := lcm_ge_8000000 S hS hi hp
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hlist
+  omega
 
 /-- The statement of `leaf_cover_search_mid`, assembled from the two LEAFs with no `sorry`. -/
 theorem leaf_cover_search_mid_split {S : Finset (ℕ × ℤ)} (hS : Covers S)

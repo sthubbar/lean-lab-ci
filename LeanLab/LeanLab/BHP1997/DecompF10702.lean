@@ -27,7 +27,7 @@ theorem leaf_f10702_lower_short_weight_coprime
         (∃ X : ℝ, ∀ x : ℝ, X ≤ x →
           ∀ m ∈ rightInterval ε x, b0 x m ≤ primeWeight m) ∧
         CoprimeSupport ε (fun x m => (b0 x m : ℂ)) := by
-  sorry
+  exact lower_short_weight_coprime h4 h9
 
 /-- LEAF: The upper Section 5 construction supplies one weight above the prime weight,
 with density strictly below 2.2, the required right conditions and coprimality support.
