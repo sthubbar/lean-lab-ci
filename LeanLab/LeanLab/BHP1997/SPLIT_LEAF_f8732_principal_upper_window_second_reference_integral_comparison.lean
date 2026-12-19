@@ -11,21 +11,48 @@ positivity. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_window_lower_pos
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     0 < 9 * x ^ (11 / 20 + ε) / 4 := by
-  sorry
+  have h₁ : 0 < x := by linarith
+  have h₂ : 0 < x ^ (11 / 20 + ε) := by
+    -- A positive real number to any real power is positive (11 / 20 : ℝ = 11/20 here).
+    exact Real.rpow_pos_of_pos h₁
+  have h₃ : 0 < 9 * x ^ (11 / 20 + ε) := by
+    exact mul_pos (by norm_num) h₂
+  have h₄ : 0 < 9 * x ^ (11 / 20 + ε) / 4 := by
+    exact div_pos h₃ (by norm_num)
+  exact h₄
 
 /-- LEAF The endpoint-order step for the second upper window: since `9 / 4 ≤ 3`, the same
 nonnegative real power gives a lower endpoint no larger than the upper endpoint. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_window_endpoint_le
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     9 * x ^ (11 / 20 + ε) / 4 ≤ 3 * x ^ (11 / 20 + ε) := by
-  sorry
+  have h₁ : 0 < x := by linarith
+  have h₂ : 0 < x ^ (11 / 20 + ε) := by
+    exact Real.rpow_pos_of_pos h₁
+  have h₃ : (9 : ℝ) / 4 ≤ 3 := by norm_num
+  have h₄ : 0 ≤ x ^ (11 / 20 + ε) := le_of_lt h₂
+  calc
+    9 * x ^ (11 / 20 + ε) / 4 = (9 : ℝ) / 4 * x ^ (11 / 20 + ε) := by ring
+    _ ≤ 3 * x ^ (11 / 20 + ε) := by
+      exact mul_le_mul_of_nonneg_right h₃ h₄
 
 /-- LEAF The pointwise squared-norm estimate: for complex `A` and `B`, write
 `B = A - (A - B)` and combine the triangle inequality with `(u + v)² ≤ 2u² + 2v²`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_pointwise_sq_le
     (A B : ℂ) :
     ‖B‖ ^ 2 ≤ 2 * ‖A‖ ^ 2 + 2 * ‖A - B‖ ^ 2 := by
-  sorry
+  have h₁ : ‖B‖ ≤ ‖A‖ + ‖(A - B : ℂ)‖ := by
+    calc
+      ‖B‖ = ‖A - (A - B : ℂ)‖ := by ring_nf
+      _ ≤ ‖A‖ + ‖A - B‖ := norm_sub_le A (A - B)
+  have h₂ : ‖B‖ ^ 2 ≤ (‖A‖ + ‖(A - B : ℂ)‖) ^ 2 := by
+    have h₃ : 0 ≤ ‖A‖ + ‖(A - B : ℂ)‖ := by positivity
+    exact pow_le_pow_of_le_left h₃ h₁
+  calc
+    ‖B‖ ^ 2 ≤ (‖A‖ + ‖(A - B : ℂ)‖) ^ 2 := h₂
+    _ ≤ 2 * ‖A‖ ^ 2 + 2 * ‖(A - B : ℂ)‖ ^ 2 := by
+      -- (u + v)² ≤ 2u² + 2v², since 0 ≤ (u - v)²
+      nlinarith [sq_nonneg (‖A‖ - ‖(A - B : ℂ)‖)]
 
 /-- LEAF The interval-integration estimate: on an ordered interval, a pointwise inequality
 between two interval-integrable real functions remains valid after integration. -/
@@ -34,7 +61,12 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
     (hfg : ∀ y ∈ Set.Icc a b, f y ≤ g y) :
     (∫ y in a..b, f y) ≤ ∫ y in a..b, g y := by
-  sorry
+  have h₁ : ∀ y ∈ Set.Ioc a b, f y ≤ g y := by
+    intro y hy
+    have h₂ : y ∈ Set.Icc a b := by
+      exact ⟨by linarith [hy.1], hy.2⟩
+    exact hfg y h₂
+  exact intervalIntegral_mono hab h₁ hf hg
 
 /-- LEAF The integral-linearity identity: integration commutes with addition and with the two
 real multiplications by `2`, without any sign or ordering assumption on the endpoints. -/
@@ -43,7 +75,18 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b) :
     (∫ y in a..b, (2 * f y + 2 * g y)) =
       2 * (∫ y in a..b, f y) + 2 * (∫ y in a..b, g y) := by
-  sorry
+  have h₁ : IntervalIntegrable (fun y : ℝ => (2 : ℝ) * f y) volume a b := by
+    -- Multiplication by a positive constant preserves interval integrability.
+    apply IntervalIntegrable.mul (continuousOn_const (2 : ℝ)).intervalIntegrable hf
+  have h₂ : IntervalIntegrable (fun y : ℝ => (2 : ℝ) * g y) volume a b := by
+    apply IntervalIntegrable.mul (continuousOn_const (2 : ℝ)).intervalIntegrable hg
+  calc
+    (∫ y in a..b, (2 * f y + 2 * g y)) =
+        ∫ y in a..b, 2 * f y + ∫ y in a..b, 2 * g y := by
+      rw [intervalIntegral_add h₁ h₂]
+    _ = 2 * (∫ y in a..b, f y) + 2 * (∫ y in a..b, g y) := by
+      rw [intervalIntegral_const_mul, intervalIntegral_const_mul]
+      <;> ring_nf
 
 /-- The second-window reference integral comparison, assembled from endpoint control, the
 pointwise squared-norm estimate, monotonicity of the interval integral and its linearity. -/
