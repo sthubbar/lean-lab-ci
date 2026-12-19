@@ -1,0 +1,12 @@
+{
+ "run_id": "50532716775",
+ "shards_reported": 8,
+ "files": 2033,
+ "declarations_closed": 2,
+ "sites": 2,
+ "skipped": 1613,
+ "closed": [
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second_reference_integral_comparison.lean LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_two_mul_add by aesop",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second_reference_integral_comparison.lean LEAF_f8732_principal_upper_window_second_reference_integral_comparison_window_lower_pos by positivity"
+ ]
+}
