@@ -13,19 +13,19 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b) :
     (∫ y in a..b, (2 * f y + 2 * g y)) =
       (∫ y in a..b, 2 * f y) + (∫ y in a..b, 2 * g y) := by
-  sorry
+  rw [intervalIntegral.integral_add (hf.const_mul 2) (hg.const_mul 2)]
 
 /-- LEAF Step 2: the constant factor `2` pulls out of the interval integral of `2 * f y`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_two_mul_add_left_factor
     {f : ℝ → ℝ} {a b : ℝ} (hf : IntervalIntegrable f volume a b) :
     (∫ y in a..b, 2 * f y) = 2 * (∫ y in a..b, f y) := by
-  sorry
+  rw [intervalIntegral.integral_const_mul]
 
 /-- LEAF Step 3: the constant factor `2` pulls out of the interval integral of `2 * g y`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_two_mul_add_right_factor
     {g : ℝ → ℝ} {a b : ℝ} (hg : IntervalIntegrable g volume a b) :
     (∫ y in a..b, 2 * g y) = 2 * (∫ y in a..b, g y) := by
-  sorry
+  rw [intervalIntegral.integral_const_mul]
 
 /-- The target integral linearity identity assembled from the sum split and the two constant
 factor pulls. -/
