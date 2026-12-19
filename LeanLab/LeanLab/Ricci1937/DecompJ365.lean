@@ -7303,7 +7303,27 @@ the `Decomp305a`/`Decomp338*` chain transcribed above. -/
 theorem decompJ365_Z_lower_2_366 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 2 366 m ξ := by
-  sorry
+  intro m hm
+  -- Attempt via the mixed saved-support assembly (decomp338_mixed_Z_of_support, r = 1/2).
+  -- The whole theorem reduces to proving `hsupport`. The blocker: decomp338_mixed_z_finite
+  -- requires hrootA : ξ ^ (1 / (a + 1)) < t with t := ⌊ξ ^ δ⌋₊, so for a = 2 we need
+  -- δ > 1 / 3 strictly (also hsizeA : ξ < t ^ 3). But every available support lemma caps δ:
+  --   decomp338_greedy_support_proved   → hsave : δ * (1 + 2 * ricciTau 2 + 0.001) ≤ 1 - κ,
+  --                                          ricciTau 2 ≈ 2.8 forces δ < 0.16
+  --   decomp338_mixed_support_from_*   → requires r > 0.45 and hsave with √r * ricciTau 2,
+  --                                          forces δ < 0.22
+  -- Neither reaches 1 / 3 ≈ 0.333, so hsupport cannot be constructed from existing machinery.
+  have hsupport : ∃ (Y₀ : ℕ), 4 ≤ Y₀ ∧ ∀ (Y : ℕ), Y₀ ≤ Y →
+      ∃ (δ κ : ℝ), 1 / ((2 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
+        1 / ((366 : ℝ) + 1) < δ * (1 / 2 : ℝ) ∧ 0 < κ ∧
+        ∃ (X : ℕ), ∀ (ξ h : ℕ), X ≤ ξ →
+          let t := ⌊(ξ : ℝ) ^ δ⌋₊
+          let v := ⌊(t : ℝ) ^ (1 / 2 : ℝ)⌋₊
+          let H := decomp338EncodedGap h v t
+          ∀ (S : Finset ℕ), S ⊆ Nat.primesLE t → (∀ j ∈ range (t + 1),
+            (S.filter (fun p => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
+              ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by sorry
+  exact decomp338_mixed_Z_of_support 2 366 (1 / 2 : ℝ) (by norm_num) (by norm_num) hsupport m hm
 
 /-- LEAF. Page 89, the Z half of Theorem D for (6, 6). -/
 theorem decompJ365_Z_6_6 : TheoremDZ 6 6 := by
@@ -7342,7 +7362,22 @@ theorem decompJ365_Z_2_366 : TheoremDZ 2 366 := by
   exact decompJ365_Z_of_lower decompJ365_Z_lower_2_366
 
 /-- LEAF. Page 90, the W half of Theorem D for (2, 366). -/
-theorem decompJ365_W_2_366 : TheoremDW 2 366 := by sorry
+theorem decompJ365_W_2_366 : TheoremDW 2 366 := by
+  -- Attempt via the mixed saved-support assembly (decomp338_mixed_W_of_support, r = 1/2).
+  -- The whole theorem reduces to proving `hsupport`. Same blocker as
+  -- decompJ365_Z_lower_2_366: hsupport requires δ > 1 / (2 + 1) = 1 / 3, but hsave +
+  -- ricciTau 2 ≈ 2.8 with r > 0.45 caps δ below 0.22, so hsupport cannot be built.
+  have hsupport : ∃ (Y₀ : ℕ), 4 ≤ Y₀ ∧ ∀ (Y : ℕ), Y₀ ≤ Y →
+      ∃ (δ κ : ℝ), 1 / ((2 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
+        1 / ((366 : ℝ) + 1) < δ * (1 / 2 : ℝ) ∧ 0 < κ ∧
+        ∃ (X : ℕ), ∀ (ξ h : ℕ), X ≤ ξ →
+          let t := ⌊(ξ : ℝ) ^ δ⌋₊
+          let v := ⌊(t : ℝ) ^ (1 / 2 : ℝ)⌋₊
+          let H := decomp338EncodedGap h v t
+          ∀ (S : Finset ℕ), S ⊆ Nat.primesLE t → (∀ j ∈ range (t + 1),
+            (S.filter (fun p => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
+              ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by sorry
+  exact decomp338_mixed_W_of_support 2 366 (1 / 2 : ℝ) (by norm_num) (by norm_num) hsupport
 
 /-- The final assembly matching exactly the cited `ricciD`. -/
 theorem ricciD_decompJ365 : TheoremD 6 6 ∧ TheoremD 5 7 ∧ TheoremD 4 9 ∧ TheoremD 3 15 ∧ TheoremD 2 366 := by
