@@ -46,14 +46,12 @@ theorem roughModelRest_nonneg (N Y : ℝ) (n : ℕ) (hN : 1 ≤ N) :
     0 ≤ roughModelRest N Y n := by
   unfold roughModelRest
   apply mul_nonneg
-  · exact Decomp316a.singular_nonneg n
-  · apply div_nonneg
-    · apply Finset.sum_nonneg
-      intro p hp
-      apply Finset.sum_nonneg
-      intro q hq
-      split_ifs <;> positivity
-    · exact Real.log_nonneg hN
+  · exact div_nonneg (Decomp316a.singular_nonneg n) (Real.log_nonneg hN)
+  · apply Finset.sum_nonneg
+    intro p hp
+    apply Finset.sum_nonneg
+    intro q hq
+    split_ifs <;> positivity
 
 /-- LEAF. Jia page 277, remaining integrals of Lemma 25, using Lemmas 20 and 21
 on pages 261 and 262 and the second and third comparisons on page 270.
@@ -66,7 +64,7 @@ theorem rough_to_integral_rest :
           roughModelRest N (localization N ε) n := by
   refine ⟨0, 1, by norm_num, by norm_num, ?_⟩
   intro ε hε he
-  refine ⟨0, ?_⟩
+  refine ⟨1, ?_⟩
   intro N hN n hn
   have hN1 : 1 ≤ N := hN
   have hY : 1 ≤ localization N ε := by
