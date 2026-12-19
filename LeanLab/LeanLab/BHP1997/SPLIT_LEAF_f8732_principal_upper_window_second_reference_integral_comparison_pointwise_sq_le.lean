@@ -10,14 +10,14 @@ of the complex norm to obtain `‖B‖ ≤ ‖A‖ + ‖A - B‖`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_pointwise_sq_le_norm_le_add
     (A B : ℂ) :
     ‖B‖ ≤ ‖A‖ + ‖A - B‖ := by
-  sorry
+  simpa only [sub_sub_cancel] using norm_add_le A (A - B)
 
 /-- LEAF The nonnegative square-monotonicity step: for nonnegative real numbers `x` and
 `y` with `x ≤ y`, squaring preserves the inequality, giving `x ^ 2 ≤ y ^ 2`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_pointwise_sq_le_sq_le_sq_of_le
     (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : x ≤ y) :
     x ^ 2 ≤ y ^ 2 := by
-  sorry
+  exact pow_le_pow_left hx hxy 2
 
 /-- LEAF The sum-of-squares step: for real numbers `u` and `v`, expanding
 `(u + v) ^ 2` and using `0 ≤ (u - v) ^ 2` yields
@@ -25,7 +25,7 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_p
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_pointwise_sq_le_add_sq_le_two_sq
     (u v : ℝ) :
     (u + v) ^ 2 ≤ 2 * u ^ 2 + 2 * v ^ 2 := by
-  sorry
+  nlinarith [sq_nonneg (u - v)]
 
 /-- The pointwise squared-norm comparison, assembled from the triangle-inequality step,
 the nonnegative square-monotonicity step and the sum-of-squares step. -/
