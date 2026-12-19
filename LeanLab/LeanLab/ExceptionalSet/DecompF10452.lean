@@ -267,7 +267,44 @@ theorem LEAF_major_arc_corr (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)
     ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       |(∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n),
           ((n : ℝ) * Sing n) ^ 2) - (∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n),
-          ((n : ℝ) * Sing n) * r2 n)| ≤ C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by sorry
+          ((n : ℝ) * Sing n) * r2 n)| ≤ C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
+            obtain ⟨C₁, hC₁, Y₁, hY₁, h₁⟩ :=
+              leaf_window_energy_four_not_dvd_r2_sq Θ hΘ1 hΘ2 hZF ε hε hsublinear
+            obtain ⟨C₂, hC₂, Y₂, hY₂, h₂⟩ :=
+              leaf_window_energy_four_not_dvd_twisted_first Θ hΘ1 hΘ2 hZF ε hε hsublinear
+            refine ⟨max C₂ (C₁ / 2), le_trans hC₂ (le_max_left _ _), max Y₁ Y₂,
+              le_trans hY₁ (le_max_left _ _), ?_⟩
+            intro Y hY
+            have hY₁' : Y₁ ≤ Y := (le_max_left Y₁ Y₂).trans hY
+            have hY₂' : Y₂ ≤ Y := (le_max_right Y₁ Y₂).trans hY
+            let F : Finset ℕ := (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n)
+            let A : ℝ := ∑ n ∈ F, ((n : ℝ) * Sing n) ^ 2
+            let B : ℝ := ∑ n ∈ F, ((n : ℝ) * Sing n) * r2 n
+            let R : ℝ := ∑ n ∈ F, (r2 n) ^ 2
+            let E : ℝ := ∑ n ∈ F, (error n) ^ 2
+            let P : ℝ := (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)
+            change |A - B| ≤ max C₂ (C₁ / 2) * P
+            have hP : 0 ≤ P := Real.rpow_nonneg (Nat.cast_nonneg Y) _
+            have hb₁ : R ≤ A + C₁ * P := by
+              simpa [F, A, R, P] using h₁ Y hY₁'
+            have hb₂ : A - B ≤ C₂ * P := by
+              simpa [F, A, B, P] using h₂ Y hY₂'
+            have hEid : E = (R - A) + 2 * (A - B) := by
+              simpa [E, R, A, B] using energy_expand F
+            have hEnn : 0 ≤ E := by
+              exact Finset.sum_nonneg (fun n _ => sq_nonneg _)
+            have hdiff : R - A ≤ C₁ * P := by linarith
+            have hlow : -(C₁ / 2) * P ≤ A - B := by
+              have h2 : -(C₁ * P) ≤ 2 * (A - B) := by linarith
+              linarith
+            have hCge : C₁ / 2 ≤ max C₂ (C₁ / 2) := le_max_right _ _
+            have hPmul : (C₁ / 2) * P ≤ max C₂ (C₁ / 2) * P :=
+              mul_le_mul_of_nonneg_right hCge hP
+            have hlow' : -(max C₂ (C₁ / 2) * P) ≤ A - B := by linarith
+            have hup : A - B ≤ max C₂ (C₁ / 2) * P := by
+              calc A - B ≤ C₂ * P := hb₂
+                _ ≤ max C₂ (C₁ / 2) * P := mul_le_mul_of_nonneg_right (le_max_left _ _) hP
+            exact abs_le.mpr ⟨hlow', hup⟩
 
 /-- LEAF 4: Minor arc bound. On the minor arcs, the correlation integral is bounded by
 `C Y^(3/2 + 2Θ + ε)` using the zero estimate (P0029 page 12 display 3.7) and the
