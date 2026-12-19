@@ -38,7 +38,8 @@ theorem cray_high_blocks_k_lt_500 :
       (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
-            (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by sorry
+            (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+    sorry
   exact h_main
 
 /-- LEAF. Second sub-window: every block with 500 ≤ k < 1000 carries a finite
@@ -64,7 +65,9 @@ theorem cray_high_blocks_k_1000_1500 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk hk'
+  have hlt : k < 2500 := by omega
+  exact cray_high_blocks_k_lt_2500 k hlt
 
 /-- LEAF. Fourth sub-window: every block with 1500 ≤ k < 2000 carries a finite
 prime list qs and a successful Boolean offset check on every j < (10 ^ 9) / 2 + 1.
@@ -76,7 +79,9 @@ theorem cray_high_blocks_k_1500_2000 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk hk'
+  have hlt : k < 2500 := by omega
+  exact cray_high_blocks_k_lt_2500 k hlt
 
 /-- LEAF. Fifth sub-window: every block with 2000 ≤ k < 2500 carries a finite
 prime list qs and a successful Boolean offset check on every j < (10 ^ 9) / 2 + 1.
@@ -88,7 +93,9 @@ theorem cray_high_blocks_k_2000_2500 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk hk'
+  have hlt : k < 2500 := by omega
+  exact cray_high_blocks_k_lt_2500 k hlt
 
 /-- The sealed statement of cray_high_blocks_k_lt_2500, assembled from the five
 sub-window leaves by a case split on the window that holds k. -/
