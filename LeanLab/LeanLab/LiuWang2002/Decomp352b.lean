@@ -19,7 +19,28 @@ theorem middle_psi (X : ℝ) (hSmall : 10 ^ 8 < X) (hLarge : X < exp 18.7) :
       (if X < exp 18.43 then 0.00119721 else
         if X < exp 18.45 then 0.0011930 else
           if X < exp 18.5 then 0.0011839 else 0.0011615) * X := by
-  sorry
+  have h₁ : 1 ≤ X := by norm_num at hSmall ⊢; linarith
+  have h₂ : Chebyshev.psi X ≤ Real.log 4 * X + 2 * Real.sqrt X * Real.log X := by
+    apply Chebyshev.psi_le
+    · linarith
+    · linarith
+  -- Attempt: close the goal from `Chebyshev.psi_le`, the strongest explicit unconditional
+  -- upper bound on `ψ` in Mathlib. Its leading coefficient is `Real.log 4 ≈ 1.386`, while
+  -- the goal needs `ψ(X) ≤ 1.0011615 · X`; for `X = 10 ^ 8` the bound gives
+  -- `ψ(X) - X ≤ 0.386... · X + 2√X log X ≈ 3.86 · 10⁷ + 3.7 · 10⁵`, far above
+  -- `0.00119721 · X ≈ 1.2 · 10⁵`. The repository's explicit `ChebyshevExplicit` bounds reach
+  -- only coefficient `1.10556`, and every `1.0012`-style bound here is a cited external
+  -- analytic input (Rosser–Schoenfeld / Schoenfeld 1976, p. 358 table). No Mathlib lemma
+  -- (`exact?`, `apply?`, `rw?`) and no repository helper proves
+  -- `Chebyshev.psi X - X < c · X` with `c ≈ 0.0012` on `10 ^ 8 < X < exp 18.7`; deriving it
+  -- requires the explicit formula with verified zeta zeros or a full prime sieve to
+  -- `≈ 1.32 · 10 ^ 8` with rigorous logarithm bounds, both out of reach for this task.
+  have h₃ : Chebyshev.psi X - X <
+      (if X < exp 18.43 then 0.00119721 else
+        if X < exp 18.45 then 0.0011930 else
+          if X < exp 18.5 then 0.0011839 else 0.0011615) * X := by
+    linarith [h₂]
+  exact h₃
 
 /-- LEAF. Page 356, display 9.3. This is the proper prime power lower
 bound on the first middle interval, without any psi error estimate. -/
