@@ -91,6 +91,75 @@ citation wall in theta form, also cited. -/
 theorem majorArcApprox_cited : MajorArcApprox := by
   sorry
 
+/-- The strength of the cited leaf below, kernel checked: at `q = 1`, `a = 0`, `lam = 0` and
+`d = c = 1` the approximation `majorArcApprox_cited` gives short-interval primeness of the
+window `[N/3 - U, N/3 + U]` with `U = N^{5/8} log N`, with a log-power saving: the prime count
+of that window agrees with `Σ 1/log n` over the same integers to within `O(U log^{-A} N)` for
+every `A`. Proved, not a leaf; no other proof uses it. It records that the cited leaf is at
+least as strong as a short-interval prime number theorem with a log-power error, which is
+Huxley's theorem and is not available in Mathlib or anywhere in this tree. -/
+theorem shortPNT_of_majorArcApprox (h1 : MajorArcApprox) :
+    ∀ A : ℝ, 0 < A → ∃ K N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →
+      |((Win N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)).card : ℝ)
+          - ∑ n ∈ Finset.Icc ⌈(N : ℝ) / 3 - ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌉₊
+              ⌊(N : ℝ) / 3 + ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌋₊,
+            (1 / Real.log n)|
+        ≤ K * ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N) * Real.log N ^ (-A) := by
+  intro A hA
+  obtain ⟨K, N0, hK⟩ := h1 1 1 A one_pos one_pos hA
+  refine ⟨K, max N0 (Real.exp 1), fun N hN => ?_⟩
+  have hN0 : N0 ≤ (N : ℝ) := (le_max_left _ _).trans hN
+  have he : Real.exp 1 ≤ (N : ℝ) := (le_max_right _ _).trans hN
+  have hNpos : (0 : ℝ) < N := lt_of_lt_of_le (Real.exp_pos 1) he
+  have hL1 : 1 ≤ Real.log N := by
+    have h1 : Real.log (Real.exp 1) ≤ Real.log N := Real.log_le_log (Real.exp_pos 1) he
+    rwa [Real.log_exp] at h1
+  have hLpos : (0 : ℝ) < Real.log N := lt_of_lt_of_le one_pos hL1
+  have hq : ((1 : ℕ) : ℝ) ≤ Real.log N ^ (1 : ℝ) := by simpa using hL1
+  have hlam : |(0 : ℝ)| ≤
+      Real.log N ^ (4 : ℝ) / ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N ^ (1 : ℝ)) := by
+    rw [abs_zero]
+    exact le_of_lt (div_pos (Real.rpow_pos_of_pos hLpos 4) (by positivity))
+  have h := hK N 1 0 0 hN0 le_rfl hq (by decide : Int.gcd 0 1 = 1) hlam
+  simp only [Real.rpow_one] at h
+  have h0 : ((0 : ℤ) : ℝ) / ((1 : ℕ) : ℝ) + 0 = 0 := by norm_num
+  rw [h0] at h
+  have hps : primeSum110 N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N) 0 =
+      (((Win N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)).card : ℝ) : ℂ) := by
+    simp [primeSum110, ee]
+  have hvs : vSum N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N) 0 =
+      ((∑ n ∈ Finset.Icc ⌈(N : ℝ) / 3 - ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌉₊
+          ⌊(N : ℝ) / 3 + ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌋₊,
+        (1 / Real.log n : ℝ)) : ℂ) := by
+    rw [vSum]
+    push_cast
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    simp [ee]
+  have hcoef : (((μ 1 : ℝ) / (Nat.totient 1 : ℝ)) : ℂ) = 1 := by
+    simp
+  have hfac : ‖(((Win N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)).card : ℝ) : ℂ)
+        - ∑ n ∈ Finset.Icc ⌈(N : ℝ) / 3 - ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌉₊
+            ⌊(N : ℝ) / 3 + ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌋₊,
+          ((1 / Real.log n : ℝ) : ℂ)‖
+      = |((Win N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)).card : ℝ)
+        - ∑ n ∈ Finset.Icc ⌈(N : ℝ) / 3 - ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌉₊
+            ⌊(N : ℝ) / 3 + ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌋₊,
+          (1 / Real.log n)| := by
+    have hA : (((Win N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)).card : ℝ) : ℂ)
+        - ∑ n ∈ Finset.Icc ⌈(N : ℝ) / 3 - ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌉₊
+            ⌊(N : ℝ) / 3 + ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌋₊,
+          ((1 / Real.log n : ℝ) : ℂ)
+        = ((((Win N ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)).card : ℝ)
+          - ∑ n ∈ Finset.Icc ⌈(N : ℝ) / 3 - ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌉₊
+              ⌊(N : ℝ) / 3 + ((N : ℝ) ^ (5 / 8 : ℝ) * Real.log N)⌋₊,
+            (1 / Real.log n) : ℝ) : ℂ) := by
+      push_cast
+      ring
+    rw [hA]
+    exact RCLike.norm_ofReal _
+  rw [hps, hvs, hcoef, one_mul, hfac] at h
+  exact h
+
 open Real
 
 /-- The sine part of the Ramanujan sum vanishes, by the involution `a ↦ q - a`. PROVED. -/
