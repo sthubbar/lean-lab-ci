@@ -9,25 +9,25 @@ open MeasureTheory
 including for negative and large values. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_le_max
     (C₀ : ℝ) : C₀ ≤ max C₀ 1 := by
-  sorry
+  norm_num
 
 /-- LEAF The gap nonnegativity step: a number bounded above by its maximum with one has
 nonnegative gap `max C₀ 1 - C₀`. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_gap_nonneg
     (C₀ : ℝ) (h : C₀ ≤ max C₀ 1) : 0 ≤ max C₀ 1 - C₀ := by
-  sorry
+  norm_num
 
 /-- LEAF The product nonnegativity step: the product of a nonnegative gap and a
 nonnegative real factor is nonnegative, including the zero factor case. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_gap_mul_nonneg
     (a t : ℝ) (ha : 0 ≤ a) (ht : 0 ≤ t) : 0 ≤ a * t := by
-  sorry
+  nlinarith
 
 /-- LEAF The distributive reassociation identity: adding the gap multiple to `C₀ * t`
 recovers `max C₀ 1 * t` for every real constant and factor `t`. -/
 theorem LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_add_gap_eq
     (C₀ t : ℝ) : C₀ * t + (max C₀ 1 - C₀) * t = max C₀ 1 * t := by
-  sorry
+  linarith
 
 /-- The order-step inequality assembled from the maximum comparison, gap
 nonnegativity, product nonnegativity and distributive identity leaves. -/

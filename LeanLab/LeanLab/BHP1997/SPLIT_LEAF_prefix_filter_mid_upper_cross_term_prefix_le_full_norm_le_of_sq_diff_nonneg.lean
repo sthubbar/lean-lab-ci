@@ -14,13 +14,13 @@ open Classical Complex Decomp132 DecompC165b
 into the order inequality `a ≤ b` for real numbers. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg_le_of_sub_nonneg
     (a b : ℝ) (h : 0 ≤ b - a) : a ≤ b := by
-  sorry
+  linarith
 
 /-- LEAF: the square-comparison step, converting an inequality between the
 squares of two nonnegative real numbers into the inequality between the numbers. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg_le_of_sq_le_sq
     (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ^ 2 ≤ b ^ 2) : a ≤ b := by
-  sorry
+  nlinarith
 
 /-- Assembly: rewrite the nonnegative squared-norm difference as a square
 inequality, then use nonnegativity of both norms to compare the norms. -/
