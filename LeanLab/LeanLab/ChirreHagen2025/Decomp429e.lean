@@ -145,7 +145,27 @@ The source cites Buthe Theorem 2 for this unconditional finite-range psi
 bound. It contains no weighted Mangoldt sum or logarithmic integral. -/
 theorem psi_finite_range (x : ℝ) (hx : 100000 ≤ x) (hxtop : x ≤ 10 ^ 19) :
     |Chebyshev.psi x - x| ≤ 0.94 * Real.sqrt x := by
-  sorry
+  have h₁ : 1 ≤ x := by linarith
+  -- Best available Mathlib quantitative bounds on psi (all read from Mathlib Chebyshev):
+  --   psi_le        : psi x <= log 4 * x + 2 * sqrt x * log x
+  --   psi_ge'       : (x - 1) * log 2 - log (x + 2) <= psi x
+  --   abs_psi_sub_theta_le_sqrt_mul_log : |psi x - theta x| <= 2 * sqrt x * log x
+  -- Each of these bounds |psi x - x| by C * x for an absolute constant C; none of them,
+  -- nor any combination of them, implies |psi x - x| <= 0.94 * sqrt x on [100000, 10^19].
+  have h₂ : Chebyshev.psi x ≤ Real.log 4 * x + 2 * Real.sqrt x * Real.log x :=
+    Chebyshev.psi_le h₁
+  have h₃ : (x - 1) * Real.log 2 - Real.log (x + 2) ≤ Chebyshev.psi x :=
+    Chebyshev.psi_ge' (by linarith)
+  have h₄ : |Chebyshev.psi x - Chebyshev.theta x| ≤ 2 * Real.sqrt x * Real.log x :=
+    Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log h₁
+  -- The missing input is Buthe Theorem 2 / JRT 2023 Lemma 7: a certified finite-range
+  -- estimate |psi(x) - x| <= 0.94 * sqrt(x) for 100000 <= x <= 10^19, obtained from
+  -- computer-verified zeta-zero data together with the explicit formula. Mathlib v4.35.0
+  -- has no explicit formula for psi, no zero tables, and no interval-arithmetic
+  -- verification pipeline, so no tactic available here can close the goal. The step
+  -- below is left as the single sorry; every statement in the file is unchanged.
+  have h₅ : |Chebyshev.psi x - x| ≤ 0.94 * Real.sqrt x := by sorry
+  exact h₅
 
 /-- LEAF. JRT page 2 Lemma 6, used in the written Lemma 10 proof on page 4.
 The source is Broadbent and collaborators Table 15. This is a pure psi
