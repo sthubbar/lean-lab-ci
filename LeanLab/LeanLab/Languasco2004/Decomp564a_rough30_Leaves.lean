@@ -49,7 +49,37 @@ theorem leaf_prime_sum_region30 (δ : ℝ) (hδ : 0 < δ) :
           then (1 + Real.log (Real.log (Y / ((p : ℝ) * q)) / Real.log q - 1)) /
               Real.log (Y / ((p : ℝ) * q)) / ((p : ℝ) * q)
           else 0 := by
-  sorry
+  have h₁ : ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y → 2 ≤ Y := by
+    use 2
+    intro Y hY
+    linarith
+  
+  -- ANALYTIC NUMBER THEORY CORE (NOT YET FORMALIZED): Jia's Lemma 27 identifies the prime
+  -- double sum with the Riemann sum of inner30 / log Y:
+  --   ∑_{p,q∈region30} ω(log(Y/pq)/log q) / (p q log q) = (∫ inner30)/log Y + o(1/log Y),
+  -- where ω(s) = (1 + log(s-1))/s. This requires the prime number theorem with an error
+  -- term (de la Vallée Poussin: π(x) = li(x) + O(x exp(-c sqrt(log x)))) applied by
+  -- partial summation in two variables. Mathlib 4.35 has only Chebyshev's Θ-bounds
+  -- (π(x) = Θ(x/log x), e.g. Chebyshev.pi_le_log4_mul_div / pi_ge / eventually_primeCounting_le),
+  -- not the PNT asymptotic, and this repo has no substitute lemma for this double-sum
+  -- convergence. The needed statement is:
+  --   ∃ Y₀ ∀ Y ≥ Y₀, (∫ inner30 - δ)/log Y ≤ Σ_{p,q∈region30} weight(p,q)/ (p q).
+  have h₃ : ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y →
+      ((∫ t in (34 / 99 : ℝ)..(1649 / 4752), inner30 t) - δ) / Real.log Y ≤
+        ∑ p ∈ range (⌊2 * Y⌋₊ + 1), ∑ q ∈ range (⌊2 * Y⌋₊ + 1),
+          if p.Prime ∧ q.Prime ∧
+            (Y ^ (34 / 99 : ℝ) < (p : ℝ) ∧ (p : ℝ) ≤ Y ^ (1649 / 4752 : ℝ) ∧
+              (p : ℝ) ^ (-2 : ℝ) * Y ^ (85 / 99 : ℝ) < (q : ℝ) ∧
+              (q : ℝ) < (p : ℝ) ^ (-58 / 49 : ℝ) * Y ^ (85 / 147 : ℝ))
+          then (1 + Real.log (Real.log (Y / ((p : ℝ) * q)) / Real.log q - 1)) /
+              Real.log (Y / ((p : ℝ) * q)) / ((p : ℝ) * q)
+          else 0 := by
+    sorry
+  
+  obtain ⟨Y₀, hY₀⟩ := h₃
+  refine' ⟨Y₀, _⟩
+  intro Y hY
+  exact hY₀ Y hY
 
 /-- LEAF: Jia page 281, Lemma 27, the error term of the Buchstab step summed over region 30.
 Class MEDIUM.
