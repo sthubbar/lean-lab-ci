@@ -41,7 +41,50 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison
       2 * (∫ y in (9 * x ^ (11 / 20 + ε) / 4)..(3 * x ^ (11 / 20 + ε)),
         ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
           z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) := by
-  sorry
+  set a : ℝ := 9 * x ^ (11 / 20 + ε) / 4
+  set b : ℝ := 3 * x ^ (11 / 20 + ε)
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+  have ha0 : 0 < a := by positivity
+  have hab : a ≤ b := by
+    simp only [a, b]
+    linarith
+  have hsub : Set.uIcc a b ⊆ Set.Ioi (0 : ℝ) := by
+    intro y hy
+    rw [Set.uIcc_of_le hab] at hy
+    exact lt_of_lt_of_le ha0 hy.1
+  obtain ⟨hWc, hHc⟩ := route1129_523_continuity ε
+    (upperNormCoeff ε (fun x m => v / D x m)) x q hz
+  have hWcont : ContinuousOn (fun y : ℝ => route1129W ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y z) (Set.uIcc a b) :=
+    hWc.mono hsub
+  have hHcont : ContinuousOn (fun y : ℝ => route1129H ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y) (Set.uIcc a b) :=
+    hHc.mono hsub
+  have hintW : IntervalIntegrable (fun y : ℝ => ‖route1129W ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2) volume a b :=
+    ((hWcont.norm).pow 2).intervalIntegrable
+  have hintD : IntervalIntegrable (fun y : ℝ => ‖route1129W ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+        z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2)
+      volume a b :=
+    (((hWcont.sub (continuousOn_const.mul hHcont)).norm).pow 2).intervalIntegrable
+  have hintH : IntervalIntegrable (fun y : ℝ => ‖z * route1129H ε
+      (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) volume a b :=
+    (((continuousOn_const.mul hHcont).norm).pow 2).intervalIntegrable
+  have hpt : ∀ A B : ℂ, ‖B‖ ^ 2 ≤ 2 * ‖A‖ ^ 2 + 2 * ‖A - B‖ ^ 2 := by
+    intro A B
+    have h1 : ‖B‖ ≤ ‖A‖ + ‖A - B‖ := by
+      calc ‖B‖ = ‖A - (A - B)‖ := by rw [sub_sub_cancel]
+        _ ≤ ‖A‖ + ‖A - B‖ := norm_sub_le _ _
+    have h0 := norm_nonneg B
+    nlinarith [sq_nonneg (‖A‖ - ‖A - B‖), norm_nonneg A, norm_nonneg (A - B)]
+  have hmono := intervalIntegral.integral_mono_on hab hintH
+    ((hintW.const_mul 2).add (hintD.const_mul 2))
+    (fun y _ => hpt (route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z)
+      (z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y))
+  refine hmono.trans_eq ?_
+  rw [intervalIntegral.integral_add (hintW.const_mul 2) (hintD.const_mul 2),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
 
 /-- The second-window reference `H` estimate, assembled from the `W` bound, the integral
 comparison, and the existing difference-term estimate on the larger window. -/
