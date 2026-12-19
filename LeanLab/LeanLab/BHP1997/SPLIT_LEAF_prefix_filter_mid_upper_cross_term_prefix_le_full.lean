@@ -37,7 +37,8 @@ of the squared norms into the norm inequality between the kept-prefix sum and
 the combined sum. -/
 theorem LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg
     (P R : ℂ) (h : 0 ≤ ‖P + R‖ ^ 2 - ‖P‖ ^ 2) : ‖P‖ ≤ ‖P + R‖ := by
-  sorry
+  have hsq : ‖P‖ ^ 2 ≤ ‖P + R‖ ^ 2 := by linarith
+  exact le_of_sq_le_sq hsq (norm_nonneg (P + R))
 
 /-- Assembly: expand the squared-norm difference, apply cross-term
 nonnegativity, and convert the resulting squared-norm comparison into the
