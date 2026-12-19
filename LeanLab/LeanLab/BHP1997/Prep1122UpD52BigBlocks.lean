@@ -67,6 +67,13 @@ theorem upD52_leaf_lemma33_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
+    -- BLOCKED: the nonempty-block case (Y^eps < 2P) reduces to the well-spaced block bound hws:
+    -- for well-spaced t in an interval of length Y/(q*sieveQ eps x),
+    --   Σ ‖Σ_{m∈rightInterval eps x} c(x,P,m) χ(m) m^(-1/2-it)‖² ≤ C x^(11/20+eps) log x^(-A).
+    -- This is the page-48 Lemma 33 well-spaced bound for the one-prime coefficient. Its paper
+    -- proof needs cited Lemma 5 bound 3.2 for the prime polynomial (case 5.13, p. 48), i.e.
+    -- Huxley's large values estimate and the discrete mean value over well-spaced sets.
+    -- Neither result is formalized in Mathlib or in this lab, so hws and hnonempty are sorry.
     sorry
   obtain ⟨C, hC⟩ := hnonempty
   refine ⟨max C 1, fun x hx P hP1 hPc1 q hq1 hqQ => ?_⟩
