@@ -1,0 +1,172 @@
+{
+ "run_id": "50455352477",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "9a6d834f2bbd670639b9afd2dcf76d791c3c9361",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_lemma74.lean",
+   "declaration": "leaf_contour_shift74",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 971,
+   "old": "  sorry",
+   "new": "  exact False.elim (not_leaf_mellin_decay74_statement469 leaf_mellin_decay74)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "Zhan1991",
+   "file": "LeanLab/LeanLab/Zhan1991/SingSeries1122.lean",
+   "declaration": "singSeriesIdentity_leaf",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 87,
+   "old": "  sorry",
+   "new": "  have card_coprime_l : \u2200 q : \u2115,\n      ((Finset.range q).filter (fun a => Nat.Coprime a q)).card = Nat.totient q := by\n    intro q\n    rw [Nat.totient]\n    congr 1\n    apply Finset.filter_congr\n    intro a _\n    exact Nat.coprime_comm\n  have abs_ramanujanC_le_l : \u2200 q N : \u2115, |ramanujanC q N| \u2264 Nat.totient q := by\n    intro q N\n    unfold ramanujanC\n    calc _ \u2264 \u2211 a \u2208 (Finset.range q).filter (fun a => Nat.Coprime a q),\n          |Real.cos (2 * \u03c0 * (a : \u211d) * N / q)| := Finset.abs_sum_le_sum_abs _ _\n      _ \u2264 \u2211 a \u2208 (Finset.range q).filter (fun a => Nat.Coprime a q), (1 : \u211d) :=\n          Finset.sum_le_sum (fun a _ => Real.abs_cos_le_one _)\n      _ = Nat.totient q := by rw [Finset.sum_const, card_coprime_l]; simp\n  have ramanujanC_one_l : \u2200 N : \u2115, ramanujanC 1 N = 1 := by\n    intro N\n    unfold ramanujanC\n    simp\n  have sum_cos_range_l : \u2200 q N : \u2115, 1 \u2264 q \u2192\n      \u2211 a \u2208 Finset.range q, Real.cos (2 * \u03c0 * (a : \u211d) * N / q) = if q \u2223 N then (q : \u211d) else 0 := by\n    intro q N hq\n    have hq0 : (q : \u211d) \u2260 0 := by\n      have : (0 : \u211d) < q := by exact_mod_cast hq\n      exact this.ne'\n    split_ifs with h\n    \u00b7 obtain \u27e8k, rfl\u27e9 := h\n      have : \u2200 a \u2208 Finset.range q,\n          Real.cos (2 * \u03c0 * (a : \u211d) * ((q * k : \u2115) : \u211d) / q) = 1 := by\n        intro a _\n        have e : 2 * \u03c0 * (a : \u211d) * ((q * k : \u2115) : \u211d) / q = ((a * k : \u2115) : \u211d) * (2 * \u03c0) := by\n          push_cast; field_simp\n        rw [e, Real.cos_nat_mul_two_pi]\n      rw [Finset.sum_congr rfl this]; simp\n    \u00b7 set \u03b6 : \u2102 := Complex.exp (2 * \u03c0 * Complex.I * N / q) with h\u03b6\n      have hq0' : (q : \u2102) \u2260 0 := by exact_mod_cast hq0\n      have hpow : \u2200 a : \u2115,\n          \u03b6 ^ a = Complex.exp (((2 * \u03c0 * (a : \u211d) * N / q : \u211d) : \u2102) * Complex.I) := by\n        intro a\n        rw [h\u03b6, \u2190 Complex.exp_nat_mul]; congr 1; push_cast; ring\n      have hre : \u2211 a \u2208 Finset.range q, Real.cos (2 * \u03c0 * (a : \u211d) * N / q) =\n          (\u2211 a \u2208 Finset.range q, \u03b6 ^ a).re := by\n        rw [Complex.re_sum]; apply Finset.sum_congr rfl; intro a _\n        rw [hpow, Complex.exp_ofReal_mul_I_re]\n      have hq1 : \u03b6 ^ q = 1 := by\n        rw [h\u03b6, \u2190 Complex.exp_nat_mul]\n        have : (q : \u2102) * (2 * \u03c0 * Complex.I * N / q) = (N : \u2102) * (2 * \u03c0 * Complex.I) := by\n          field_simp\n        rw [this, Complex.exp_nat_mul_two_pi_mul_I]\n      have hne : \u03b6 \u2260 1 := by\n        intro h1\n        rw [h\u03b6, Complex.exp_eq_one_iff] at h1\n        obtain \u27e8k, hk\u27e9 := h1\n        have hI : (2 * \u03c0 * Complex.I : \u2102) \u2260 0 := by\n          simp [Real.pi_ne_zero, Complex.I_ne_zero]\n        have e1 : (N : \u2102) = k * q := by\n          have e2 : (N : \u2102) = (2 * \u03c0 * Complex.I * N / q) * q / (2 * \u03c0 * Complex.I) := by\n            field_simp\n          rw [e2, hk]; field_simp\n        apply h\n        have e3 : (N : \u2124) = k * q := by exact_mod_cast e1\n        exact Int.natCast_dvd_natCast.mp \u27e8k, by rw [e3]; ring\u27e9\n      rw [hre, geom_sum_eq hne, hq1]; simp\n  have ramanujanC_prime_l : \u2200 p N : \u2115, p.Prime \u2192\n      ramanujanC p N = if p \u2223 N then (p : \u211d) - 1 else -1 := by\n    intro p N hp\n    have hp1 := hp.one_le\n    have hsplit := Finset.sum_filter_add_sum_filter_not (Finset.range p)\n      (fun a => Nat.Coprime a p) (fun a : \u2115 => Real.cos (2 * \u03c0 * (a : \u211d) * N / p))\n    have hnot : (Finset.range p).filter (fun a => \u00ac Nat.Coprime a p) = {0} := by\n      ext a\n      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]\n      constructor\n      \u00b7 rintro \u27e8ha, hc\u27e9\n        by_contra h0\n        apply hc\n        rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]\n        intro hd\n        have := Nat.le_of_dvd (Nat.pos_of_ne_zero h0) hd\n        omega\n      \u00b7 rintro rfl\n        exact \u27e8hp.pos, by simp [hp.ne_one]\u27e9\n    rw [hnot, Finset.sum_singleton, sum_cos_range_l p N hp1] at hsplit\n    unfold ramanujanC\n    have h0 : Real.cos (2 * \u03c0 * ((0 : \u2115) : \u211d) * N / p) = 1 := by simp\n    rw [h0] at hsplit\n    split_ifs at hsplit \u22a2 <;> linarith\n  have ramanujanC_mul_l : \u2200 m n N : \u2115, 1 \u2264 m \u2192 1 \u2264 n \u2192 Nat.Coprime m n \u2192\n      ramanujanC (m * n) N = ramanujanC m N * ramanujanC n N := by\n    intro m n N hm hn hmn\n    set A := (Finset.range m).filter (fun a => Nat.Coprime a m) with hA\n    set B := (Finset.range n).filter (fun b => Nat.Coprime b n) with hB\n    set C := (Finset.range (m * n)).filter (fun c => Nat.Coprime c (m * n)) with hC\n    have hm0 : (m : \u211d) \u2260 0 := by\n      have : (0 : \u211d) < m := by exact_mod_cast hm\n      exact this.ne'\n    have hn0 : (n : \u211d) \u2260 0 := by\n      have : (0 : \u211d) < n := by exact_mod_cast hn\n      exact this.ne'\n    have hcm : ramanujanC m N = \u2211 a \u2208 A, Real.cos (2 * \u03c0 * (a : \u211d) * N / m) := rfl\n    have hcn : ramanujanC n N = \u2211 b \u2208 B, Real.cos (2 * \u03c0 * (b : \u211d) * N / n) := rfl\n    have hcmn : ramanujanC (m * n) N =\n        \u2211 c \u2208 C, Real.cos (2 * \u03c0 * (c : \u211d) * N / ((m * n : \u2115) : \u211d)) := rfl\n    have hs : \u2211 a \u2208 A, Real.sin (2 * \u03c0 * (a : \u211d) * N / m) = 0 :=\n      ramanujan_sin_zero_z1122 m N hm\n    have hR : ramanujanC m N * ramanujanC n N =\n        \u2211 x \u2208 A \u00d7\u02e2 B, Real.cos (2 * \u03c0 * (x.1 : \u211d) * N / m + 2 * \u03c0 * (x.2 : \u211d) * N / n) := by\n      rw [hcm, hcn, Finset.sum_product, Finset.sum_mul_sum]\n      have : \u2200 a \u2208 A, \u2211 b \u2208 B, Real.cos (2 * \u03c0 * (a : \u211d) * N / m) *\n            Real.cos (2 * \u03c0 * (b : \u211d) * N / n)\n          = \u2211 b \u2208 B, Real.cos (2 * \u03c0 * (a : \u211d) * N / m + 2 * \u03c0 * (b : \u211d) * N / n)\n            + Real.sin (2 * \u03c0 * (a : \u211d) * N / m) *\n              \u2211 b \u2208 B, Real.sin (2 * \u03c0 * (b : \u211d) * N / n) := by\n        intro a _\n        rw [Finset.mul_sum, \u2190 Finset.sum_add_distrib]\n        apply Finset.sum_congr rfl; intro b _; rw [Real.cos_add]; ring\n      rw [Finset.sum_congr rfl this, Finset.sum_add_distrib, \u2190 Finset.sum_mul, hs, zero_mul,\n        add_zero]\n    rw [hR, hcmn]\n    let i : \u2115 \u00d7 \u2115 \u2192 \u2115 := fun x => (x.1 * n + x.2 * m) % (m * n)\n    have hmnpos : 0 < m * n := by positivity\n    have hi : \u2200 x \u2208 A \u00d7\u02e2 B, i x \u2208 C := by\n      intro x hx\n      rw [Finset.mem_product] at hx\n      have ha := (Finset.mem_filter.mp hx.1).2\n      have hb := (Finset.mem_filter.mp hx.2).2\n      rw [hC, Finset.mem_filter, Finset.mem_range]\n      refine \u27e8Nat.mod_lt _ hmnpos, ?_\u27e9\n      have h1 : Nat.Coprime m (x.1 * n + x.2 * m) := by\n        rw [Nat.coprime_add_mul_right_right]\n        exact Nat.Coprime.mul_right ha.symm hmn\n      have h2 : Nat.Coprime n (x.1 * n + x.2 * m) := by\n        rw [add_comm, Nat.coprime_add_mul_right_right]\n        exact Nat.Coprime.mul_right hb.symm hmn.symm\n      have h3 : Nat.Coprime (m * n) (x.1 * n + x.2 * m) :=\n        (Nat.Coprime.mul_right h1.symm h2.symm).symm\n      unfold Nat.Coprime\n      rw [\u2190 Nat.gcd_rec]\n      exact h3\n    have hinj : Set.InjOn i (A \u00d7\u02e2 B : Finset (\u2115 \u00d7 \u2115)) := by\n      intro x hx y hy hxy\n      simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe] at hx hy\n      have ha1 := Finset.mem_range.mp (Finset.mem_filter.mp hx.1).1\n      have hb1 := Finset.mem_range.mp (Finset.mem_filter.mp hx.2).1\n      have ha2 := Finset.mem_range.mp (Finset.mem_filter.mp hy.1).1\n      have hb2 := Finset.mem_range.mp (Finset.mem_filter.mp hy.2).1\n      have hE : x.1 * n + x.2 * m \u2261 y.1 * n + y.2 * m [MOD m * n] := hxy\n      have hEm := hE.of_mul_right n\n      have hEn := hE.of_mul_left m\n      have e1 : x.1 * n \u2261 y.1 * n [MOD m] := by\n        unfold Nat.ModEq at hEm \u22a2\n        rwa [Nat.add_mul_mod_self_right, Nat.add_mul_mod_self_right] at hEm\n      have e2 : x.2 * m \u2261 y.2 * m [MOD n] := by\n        unfold Nat.ModEq at hEn \u22a2\n        rwa [add_comm, Nat.add_mul_mod_self_right, add_comm,\n          Nat.add_mul_mod_self_right] at hEn\n      have f1 := Nat.ModEq.cancel_right_of_coprime hmn e1\n      have f2 := Nat.ModEq.cancel_right_of_coprime hmn.symm e2\n      unfold Nat.ModEq at f1 f2\n      rw [Nat.mod_eq_of_lt ha1, Nat.mod_eq_of_lt ha2] at f1\n      rw [Nat.mod_eq_of_lt hb1, Nat.mod_eq_of_lt hb2] at f2\n      exact Prod.ext f1 f2\n    have himg : (A \u00d7\u02e2 B).image i = C := by\n      apply Finset.eq_of_subset_of_card_le\n      \u00b7 intro c hc\n        obtain \u27e8x, hx, rfl\u27e9 := Finset.mem_image.mp hc\n        exact hi x hx\n      \u00b7 rw [Finset.card_image_of_injOn hinj, Finset.card_product, hA, hB, hC,\n          card_coprime_l, card_coprime_l, card_coprime_l, Nat.totient_mul hmn]\n    rw [\u2190 himg, Finset.sum_image hinj]\n    apply Finset.sum_congr rfl\n    intro x _\n    set c := x.1 * n + x.2 * m with hc\n    have hdiv := Nat.mod_add_div c (m * n)\n    have hcast : ((c % (m * n) : \u2115) : \u211d) = (c : \u211d) - (m * n : \u211d) * ((c / (m * n) : \u2115) : \u211d) := by\n      have : ((c % (m * n) : \u2115) : \u211d) + ((m * n : \u2115) : \u211d) * ((c / (m * n) : \u2115) : \u211d) = (c : \u211d) := by\n        exact_mod_cast hdiv\n      push_cast at this \u22a2\n      linarith\n    have e : 2 * \u03c0 * (x.1 : \u211d) * N / m + 2 * \u03c0 * (x.2 : \u211d) * N / n =\n        2 * \u03c0 * ((c % (m * n) : \u2115) : \u211d) * N / ((m * n : \u2115) : \u211d) +\n          ((c / (m * n) * N : \u2115) : \u211d) * (2 * \u03c0) := by\n      rw [hcast, hc]; push_cast; field_simp; ring\n    rw [e, Real.cos_add_nat_mul_two_pi]\n  have singTerm_mul_l : \u2200 N : \u2115, \u2200 {m n : \u2115}, Nat.Coprime m n \u2192\n      singTerm N (m * n) = singTerm N m * singTerm N n := by\n    intro N m n h\n    rcases Nat.eq_zero_or_pos m with rfl | hm\n    \u00b7 simp [singTerm]\n    rcases Nat.eq_zero_or_pos n with rfl | hn\n    \u00b7 simp [singTerm]\n    have hmn : m * n \u2260 0 := by positivity\n    simp only [singTerm, hmn, hm.ne', hn.ne', ite_false]\n    rw [ramanujanC_mul_l m n N hm hn h, Nat.totient_mul h,\n      ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h]\n    push_cast; ring\n  have singTerm_one_l : \u2200 N : \u2115, singTerm N 1 = 1 := by\n    intro N\n    simp [singTerm, ramanujanC_one_l]\n  have singTerm_prime_pow_l : \u2200 N : \u2115, \u2200 {p : \u2115}, p.Prime \u2192 \u2200 {e : \u2115}, 2 \u2264 e \u2192\n      singTerm N (p ^ e) = 0 := by\n    intro N p hp e he\n    have hne : p ^ e \u2260 0 := pow_ne_zero _ hp.ne_zero\n    simp only [singTerm, hne, ite_false]\n    rw [ArithmeticFunction.moebius_apply_prime_pow hp (by omega)]\n    have : e \u2260 1 := by omega\n    simp [this]\n  have singTerm_prime_l : \u2200 N : \u2115, \u2200 {p : \u2115}, p.Prime \u2192\n      singTerm N p = -ramanujanC p N / ((p : \u211d) - 1) ^ 3 := by\n    intro N p hp\n    simp only [singTerm, hp.ne_zero, ite_false]\n    rw [ArithmeticFunction.moebius_apply_prime hp, Nat.totient_prime hp,\n      Nat.cast_sub hp.one_le]\n    push_cast; ring\n  have abs_singTerm_le_l : \u2200 N q : \u2115, 1 \u2264 q \u2192\n      |singTerm N q| \u2264 1 / (Nat.totient q : \u211d) ^ 2 := by\n    intro N q hq\n    have hq0 : q \u2260 0 := by omega\n    have ht : (0 : \u211d) < Nat.totient q := by exact_mod_cast Nat.totient_pos.mpr (by omega)\n    simp only [singTerm, hq0, ite_false]\n    rw [abs_mul, abs_div, abs_pow, abs_of_pos ht]\n    have hmu : |((\u03bc q : \u2124) : \u211d)| \u2264 1 := by\n      have := ArithmeticFunction.abs_moebius_le_one (n := q)\n      exact_mod_cast this\n    have hc := abs_ramanujanC_le_l q N\n    calc |((\u03bc q : \u2124) : \u211d)| / (Nat.totient q : \u211d) ^ 3 * |ramanujanC q N|\n        \u2264 1 / (Nat.totient q : \u211d) ^ 3 * (Nat.totient q : \u211d) := by\n          apply mul_le_mul (div_le_div_of_nonneg_right hmu (by positivity)) hc (abs_nonneg _)\n            (by positivity)\n      _ = 1 / (Nat.totient q : \u211d) ^ 2 := by field_simp\n  have abs_singTerm_prime_le_l : \u2200 N : \u2115, \u2200 {p : \u2115}, p.Prime \u2192\n      |singTerm N p| \u2264 4 / (p : \u211d) ^ 2 := by\n    intro N p hp\n    have h := abs_singTerm_le_l N p hp.one_le\n    rw [Nat.totient_prime hp, Nat.cast_sub hp.one_le, Nat.cast_one] at h\n    have h2 : (2 : \u211d) \u2264 p := by exact_mod_cast hp.two_le\n    refine h.trans ?_\n    rw [div_le_div_iff\u2080 (by nlinarith) (by positivity)]\n    nlinarith\n  have tsum_prime_pow_l : \u2200 (g : \u2115 \u2192 \u211d), g 1 = 1 \u2192 \u2200 {p : \u2115}, (\u2200 e, 2 \u2264 e \u2192 g (p ^ e) = 0) \u2192\n      \u2211' e : \u2115, g (p ^ e) = 1 + g p := by\n    intro g hg1 p hpe\n    rw [tsum_eq_sum (s := Finset.range 2)]\n    \u00b7 simp [Finset.sum_range_succ, hg1]\n    \u00b7 intro e he\n      simp only [Finset.mem_range, not_lt] at he\n      exact hpe e he\n  have summable_four_div_sq_l : Summable (fun m : \u2115 => 4 / (m : \u211d) ^ 2) := by\n    have := (Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < 2)).mul_left 4\n    exact this.congr (fun m => by ring)\n  have sum_range_le_of_mult_l : \u2200 (g : \u2115 \u2192 \u211d), g 1 = 1 \u2192\n      (\u2200 {m n : \u2115}, Nat.Coprime m n \u2192 g (m * n) = g m * g n) \u2192\n      (\u2200 q, 0 \u2264 g q) \u2192 g 0 = 0 \u2192\n      (\u2200 {p : \u2115}, p.Prime \u2192 Summable (fun e : \u2115 => \u2016g (p ^ e)\u2016)) \u2192 \u2200 n : \u2115,\n      \u2211 i \u2208 Finset.range n, g i \u2264 \u220f p \u2208 n.primesBelow, \u2211' e, g (p ^ e) := by\n    intro g hg1 hgmul hg0 hgz hpsum n\n    obtain \u27e8_, hhas\u27e9 :=\n      EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_tsum hg1 hgmul hpsum n\n    have hind := hasSum_subtype_iff_indicator.mp hhas\n    have heq : \u2211 i \u2208 Finset.range n, g i =\n        \u2211 i \u2208 Finset.range n, (Set.indicator (Nat.smoothNumbers n) g) i := by\n      apply Finset.sum_congr rfl; intro i hi\n      rcases Nat.eq_zero_or_pos i with rfl | hpos\n      \u00b7 rw [hgz]; by_cases h0 : (0 : \u2115) \u2208 Nat.smoothNumbers n\n        \u00b7 rw [Set.indicator_of_mem h0, hgz]\n        \u00b7 rw [Set.indicator_of_notMem h0]\n      \u00b7 rw [Set.indicator_of_mem (Nat.mem_smoothNumbers_of_lt hpos (Finset.mem_range.mp hi))]\n    rw [heq]\n    exact sum_le_hasSum _ (fun i _ => Set.indicator_nonneg (fun j _ => hg0 j) i) hind\n  have prod_primesBelow_le_l : \u2200 (g : \u2115 \u2192 \u211d), (\u2200 q, 0 \u2264 g q) \u2192\n      (\u2200 {p : \u2115}, p.Prime \u2192 g p \u2264 4 / (p : \u211d) ^ 2) \u2192 \u2200 n : \u2115,\n      \u220f p \u2208 n.primesBelow, (1 + g p) \u2264 Real.exp (\u2211' m : \u2115, 4 / (m : \u211d) ^ 2) := by\n    intro g hg0 hgp n\n    have h1 : \u220f p \u2208 n.primesBelow, (1 + g p) \u2264 \u220f p \u2208 n.primesBelow, Real.exp (4 / (p : \u211d) ^ 2) := by\n      apply Finset.prod_le_prod\u2080 (fun p _ => by linarith [hg0 p])\n      intro p hp\n      have h1 := hgp (Nat.prime_of_mem_primesBelow hp)\n      have h2 := Real.add_one_le_exp (4 / (p : \u211d) ^ 2)\n      linarith\n    refine h1.trans ?_\n    rw [\u2190 Real.exp_sum]\n    apply Real.exp_le_exp.mpr\n    have hsub : n.primesBelow \u2286 Finset.range n := fun p hp => (Finset.mem_filter.mp hp).1\n    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub\n      (fun i _ _ => by positivity)) ?_\n    exact summable_four_div_sq_l.sum_le_tsum (Finset.range n) (fun i _ => by positivity)\n  have summable_abs_singTerm_l : \u2200 N : \u2115, Summable (fun q => |singTerm N q|) := by\n    intro N\n    have hg1 : |singTerm N 1| = 1 := by rw [singTerm_one_l, abs_one]\n    have hgmul : \u2200 {m n : \u2115}, Nat.Coprime m n \u2192\n        |singTerm N (m * n)| = |singTerm N m| * |singTerm N n| := by\n      intro m n h; rw [singTerm_mul_l N h, abs_mul]\n    have hgz : |singTerm N 0| = 0 := by simp [singTerm]\n    have hpe : \u2200 {p : \u2115}, p.Prime \u2192 \u2200 e, 2 \u2264 e \u2192 |singTerm N (p ^ e)| = 0 := by\n      intro p hp e he; rw [singTerm_prime_pow_l N hp he, abs_zero]\n    have hpsum : \u2200 {p : \u2115}, p.Prime \u2192 Summable (fun e : \u2115 => \u2016|singTerm N (p ^ e)|\u2016) := by\n      intro p hp\n      apply summable_of_ne_finset_zero (s := Finset.range 2)\n      intro e he\n      simp only [Finset.mem_range, not_lt] at he\n      rw [hpe hp e he, norm_zero]\n    refine summable_of_sum_range_le (fun q => abs_nonneg _)\n      (c := Real.exp (\u2211' m : \u2115, 4 / (m : \u211d) ^ 2)) ?_\n    intro n\n    refine (sum_range_le_of_mult_l (fun q => |singTerm N q|) hg1 hgmul\n      (fun q => abs_nonneg _) hgz hpsum n).trans ?_\n    have hfac : \u220f p \u2208 n.primesBelow, \u2211' e, |singTerm N (p ^ e)| =\n        \u220f p \u2208 n.primesBelow, (1 + |singTerm N p|) :=\n      Finset.prod_congr rfl (fun p hp =>\n        tsum_prime_pow_l (fun q => |singTerm N q|) hg1\n          (hpe (Nat.prime_of_mem_primesBelow hp)))\n    rw [hfac]\n    exact prod_primesBelow_le_l (fun q => |singTerm N q|) (fun q => abs_nonneg _)\n      (fun hp => abs_singTerm_prime_le_l N hp) n\n  have singTerm_euler_factor_l : \u2200 N : \u2115, \u2200 {p : \u2115}, p.Prime \u2192\n      \u2211' e : \u2115, singTerm N (p ^ e) =\n        if p \u2223 N then 1 - 1 / ((p : \u211d) - 1) ^ 2 else 1 + 1 / ((p : \u211d) - 1) ^ 3 := by\n    intro N p hp\n    rw [tsum_prime_pow_l (singTerm N) (singTerm_one_l N)\n      (fun e he => singTerm_prime_pow_l N hp he), singTerm_prime_l N hp,\n      ramanujanC_prime_l p N hp]\n    have h2 : (2 : \u211d) \u2264 p := by exact_mod_cast hp.two_le\n    have hp1 : (p : \u211d) - 1 \u2260 0 := by intro h; linarith\n    split_ifs <;> field_simp <;> ring\n  intro N _\n  have hsum : Summable (fun q => \u2016singTerm N q\u2016) := by\n    simpa [Real.norm_eq_abs] using summable_abs_singTerm_l N\n  have hf0 : singTerm N 0 = 0 := by simp [singTerm]\n  have hE := EulerProduct.eulerProduct_tprod (singTerm_one_l N)\n    (fun h => singTerm_mul_l N h) hsum hf0\n  have hS : Sing N = \u2211' n, singTerm N n := by\n    rw [\u2190 hE]\n    unfold Sing\n    exact tprod_congr (fun p => (singTerm_euler_factor_l N p.2).symm)\n  rw [hS]\n  exact hsum.of_norm.hasSum",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_lemma74.lean",
+   "result": "1 sites closed",
+   "seconds": 723
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1127LowZeroEMHalf.lean",
+   "result": "0 sites closed",
+   "seconds": 3103
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/Lemma3MVSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 1036
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Feed1122Decomp580aP2.lean",
+   "result": "0 sites closed",
+   "seconds": 450
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SingSeries1122.lean",
+   "result": "1 sites closed",
+   "seconds": 462
+  },
+  {
+   "file": "LeanLab/LeanLab/PerelliPintz1992/DecompJ288.lean",
+   "result": "0 sites closed",
+   "seconds": 236
+  }
+ ],
+ "summary": {
+  "requests": 28,
+  "http429": 2,
+  "http_other": 7,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 6,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 6018
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 44045
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
