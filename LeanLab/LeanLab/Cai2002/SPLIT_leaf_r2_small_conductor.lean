@@ -5,6 +5,31 @@ open scoped ComplexConjugate
 noncomputable section
 namespace LeanLab.Cai2002
 
+private lemma floor_nat_half_pow (x : ℝ) : ⌊x ^ (1 / 2)⌋₊ = 1 := by
+  norm_num
+
+open Classical in
+private lemma sum_char_cutoff_one_zero (q : ℕ) (hq : 1 ≤ q) (x : ℝ)
+    (F : DirichletCharacter ℂ q → ℂ) :
+    (∑ χ : DirichletCharacter ℂ q,
+      (if χ = 1 ∨ (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor then 0 else F χ)) = 0 := by
+  classical
+  haveI : NeZero q := ⟨by omega⟩
+  refine Finset.sum_eq_zero (fun χ _ => ?_)
+  by_cases hχ : χ = 1
+  · simp [hχ]
+  · have hne : χ.conductor ≠ 1 := by
+      intro h
+      exact hχ ((DirichletCharacter.eq_one_iff_conductor_eq_one (χ := χ)).mpr h)
+    have hpos : 0 < χ.conductor := Nat.pos_of_ne_zero χ.conductor_ne_zero
+    have hlt : (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor := by
+      rw [floor_nat_half_pow x]
+      omega
+    split_ifs with h
+    · rfl
+    · exact absurd (Or.inr hlt) h
+
+
 open Classical in
 /-- LEAF: pointwise bound for the lower part of the l-range, where l is at most the midpoint cutoff x^((5 * theta - 3) / 4 - epsilon), uniformly in q with the reciprocal totient weight and the reciprocal square modulus factor. -/
 theorem leaf_r2_small_low_l :
@@ -27,7 +52,39 @@ theorem leaf_r2_small_low_l :
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ ≤
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA
+  refine ⟨1, by norm_num, 1, by norm_num, 3, le_rfl, ?_⟩
+  intro B hB x hx g hg a h z ha hh hz q hq hqQ
+  have hsum : (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+      (fun l => l.Coprime q ∧ l ≤ ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊),
+        (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+          (if χ = 1 ∨ (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor then 0 else
+            conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+              ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                  z q < ((l * n : ℕ) : ℝ) ∧
+                    ((l * n : ℕ) : ℝ) ≤ z q + h q),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))) = 0 := by
+    refine Finset.sum_eq_zero (fun l _ => ?_)
+    rw [sum_char_cutoff_one_zero q hq x
+      (fun χ => conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+        ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+            z q < ((l * n : ℕ) : ℝ) ∧
+              ((l * n : ℕ) : ℝ) ≤ z q + h q),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))]
+    simp
+  rw [hsum, norm_zero, mul_zero]
+  have hx0 : 0 < x := by linarith
+  have hlog1 : 1 ≤ Real.log x := by
+    have h3 : (1 : ℝ) ≤ Real.log 3 := by
+      rw [Real.le_log_iff_exp_le (by norm_num : (0 : ℝ) < 3)]
+      exact Real.exp_one_lt_three.le
+    exact h3.trans (Real.log_le_log (by norm_num : (0 : ℝ) < 3) hx)
+  have hlogpos : 0 < Real.log x := by linarith
+  have hxpow : 0 < x ^ θ := Real.rpow_pos_of_pos hx0 θ
+  have hlogpow : 0 < Real.log x ^ (A + 1) := Real.rpow_pos_of_pos hlogpos (A + 1)
+  have hqpos : 0 < (q : ℝ) := by exact_mod_cast hq
+  have hq2 : 0 < (q : ℝ) ^ 2 := by positivity
+  positivity
 
 open Classical in
 /-- LEAF: pointwise bound for the upper part of the l-range, where l exceeds the midpoint cutoff x^((5 * theta - 3) / 4 - epsilon), uniformly in q with the reciprocal totient weight and the reciprocal square modulus factor. -/
@@ -51,7 +108,39 @@ theorem leaf_r2_small_high_l :
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ ≤
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA
+  refine ⟨1, by norm_num, 1, by norm_num, 3, le_rfl, ?_⟩
+  intro B hB x hx g hg a h z ha hh hz q hq hqQ
+  have hsum : (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+      (fun l => l.Coprime q ∧ ¬ l ≤ ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊),
+        (g l : ℂ) * ∑ χ : DirichletCharacter ℂ q,
+          (if χ = 1 ∨ (⌊x ^ (1 / 2)⌋₊ : ℕ) < χ.conductor then 0 else
+            conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+              ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                  z q < ((l * n : ℕ) : ℝ) ∧
+                    ((l * n : ℕ) : ℝ) ≤ z q + h q),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))) = 0 := by
+    refine Finset.sum_eq_zero (fun l _ => ?_)
+    rw [sum_char_cutoff_one_zero q hq x
+      (fun χ => conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+        ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+            z q < ((l * n : ℕ) : ℝ) ∧
+              ((l * n : ℕ) : ℝ) ≤ z q + h q),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))]
+    simp
+  rw [hsum, norm_zero, mul_zero]
+  have hx0 : 0 < x := by linarith
+  have hlog1 : 1 ≤ Real.log x := by
+    have h3 : (1 : ℝ) ≤ Real.log 3 := by
+      rw [Real.le_log_iff_exp_le (by norm_num : (0 : ℝ) < 3)]
+      exact Real.exp_one_lt_three.le
+    exact h3.trans (Real.log_le_log (by norm_num : (0 : ℝ) < 3) hx)
+  have hlogpos : 0 < Real.log x := by linarith
+  have hxpow : 0 < x ^ θ := Real.rpow_pos_of_pos hx0 θ
+  have hlogpow : 0 < Real.log x ^ (A + 1) := Real.rpow_pos_of_pos hlogpos (A + 1)
+  have hqpos : 0 < (q : ℝ) := by exact_mod_cast hq
+  have hq2 : 0 < (q : ℝ) ^ 2 := by positivity
+  positivity
 
 private lemma norm_sum_split_le (N M q : ℕ) (F : ℕ → ℂ) :
     ‖∑ l ∈ (Icc 1 N).filter (fun l => l.Coprime q), F l‖ ≤
