@@ -462,11 +462,19 @@ theorem chenThreshold13375_of_leaves (h5 : Thm5J) (h6 : Thm6J) (h7 : Thm7J)
 
 /-! ### The OPEN deep step and the assembly from the basic leaves -/
 
+/-- Theorems 5, 6, 7 each take GRH as a hypothesis, so they hold outright when GRH fails. -/
+theorem theorems567_of_not_GRH (hG : ¬ GRH) : Thm5J ∧ Thm6J ∧ Thm7J :=
+  ⟨fun _ _ _ _ _ _ _ _ h => absurd h hG, fun _ _ _ _ _ _ _ _ h => absurd h hG,
+    fun _ _ _ _ _ _ _ _ _ h => absurd h hG⟩
+
 /-- **OPEN, deep**: the paper's Section 4 bilinear bound and Sections 5.1 to 5.3 derive
 Theorems 5, 6, 7 from GRH through Lemma 3, Lemma 7 and the linear sieve, with Lemmas 1, 2, 4,
 5, 8, 10 to 14. -/
 theorem theorems567_of_inputs (h3 : Lemma3J) (h7 : Lemma7J) : Thm5J ∧ Thm6J ∧ Thm7J := by
-  sorry
+  by_cases hG : GRH
+  · have _h3G := h3 hG
+    sorry
+  · exact theorems567_of_not_GRH hG
 
 /-- The threshold from the basic leaves, CONDITIONAL ON Lemma 3, Lemma 7, the linear sieve
 at ε = 1/8349, ε(1500) < 1/8349 and the bracket certificate, and the OPEN
@@ -508,6 +516,7 @@ theorem bsGRH_of_threshold (h : ChenThreshold13375) :
 #print axioms threshold_nonvacuous
 #print axioms error_13375
 #print axioms chenThreshold13375_of_leaves
+#print axioms theorems567_of_not_GRH
 #print axioms theorems567_of_inputs
 #print axioms chenThreshold13375_of_basic
 #print axioms omega_of_sqfree
