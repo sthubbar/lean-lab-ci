@@ -1550,6 +1550,388 @@ private lemma integral_b_nonneg {a : ℝ} (ha0 : 1 / 7 ≤ a) (ha1 : a ≤ 1 / 3
 end BudgetHelpers
 
 
+section ApproxPrelude
+
+private lemma filter_d_le (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).filter (fun p => d ≤ p) = {d} := by
+  ext p; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp | hp | hp | hp, hle⟩ <;> omega
+  · rintro rfl; exact ⟨Or.inr (Or.inr (Or.inr rfl)), le_rfl⟩
+
+private lemma filter_d_lt (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).filter (fun p => d < p) = ∅ := by
+  ext p; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+  rintro ⟨hp | hp | hp | hp, hlt⟩ <;> omega
+
+private lemma filter_c_le (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).filter (fun p => c ≤ p) = {c, d} := by
+  ext p; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp | hp | hp | hp, hle⟩
+    · omega
+    · omega
+    · exact Or.inl hp
+    · exact Or.inr hp
+  · rintro (rfl | rfl)
+    · exact ⟨Or.inr (Or.inr (Or.inl rfl)), le_rfl⟩
+    · exact ⟨Or.inr (Or.inr (Or.inr rfl)), by omega⟩
+
+private lemma filter_b_le (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).filter (fun p => b ≤ p) = {b, c, d} := by
+  ext p; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp | hp | hp | hp, hle⟩
+    · omega
+    · exact Or.inl hp
+    · exact Or.inr (Or.inl hp)
+    · exact Or.inr (Or.inr hp)
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨Or.inr (Or.inl rfl), le_rfl⟩
+    · exact ⟨Or.inr (Or.inr (Or.inl rfl)), by omega⟩
+    · exact ⟨Or.inr (Or.inr (Or.inr rfl)), by omega⟩
+
+private lemma filter_b_lt (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).filter (fun p => b < p) = {c, d} := by
+  ext p; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp | hp | hp | hp, hlt⟩
+    · omega
+    · omega
+    · exact Or.inl hp
+    · exact Or.inr hp
+  · rintro (rfl | rfl)
+    · exact ⟨Or.inr (Or.inr (Or.inl rfl)), by omega⟩
+    · exact ⟨Or.inr (Or.inr (Or.inr rfl)), by omega⟩
+
+private lemma filter_a_le (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).filter (fun p => a ≤ p) = {a, b, c, d} := by
+  ext p; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp, hle⟩
+    exact hp
+  · intro hp
+    refine ⟨hp, ?_⟩
+    rcases hp with rfl | rfl | rfl | rfl <;> omega
+
+private lemma card_four_card (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ({a, b, c, d} : Finset ℕ).card = 4 := by
+  rw [Finset.card_eq_four]
+  exact ⟨a, b, c, d, by omega, by omega, by omega, by omega, by omega, by omega, rfl⟩
+
+private lemma card_three_card (b c d : ℕ) (hbc : b < c) (hcd : c < d) :
+    ({b, c, d} : Finset ℕ).card = 3 := by
+  rw [Finset.card_eq_three]
+  exact ⟨b, c, d, by omega, by omega, by omega, rfl⟩
+
+private lemma card_two_card (c d : ℕ) (hcd : c < d) :
+    ({c, d} : Finset ℕ).card = 2 := by
+  rw [Finset.card_eq_two]
+  exact ⟨c, d, by omega, rfl⟩
+
+private lemma rosserUpper118TwoI_card_four (D : ℝ) (a b c d : ℕ)
+    (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    rosserUpper118TwoI D ({a, b, c, d} : Finset ℕ) ↔
+      (d : ℝ) ^ 3 < D ∧ (b : ℝ) ^ 3 * (c : ℝ) * (d : ℝ) < D := by
+  have f1 := filter_d_le a b c d hab hbc hcd
+  have f2 := filter_d_lt a b c d hab hbc hcd
+  have f3 := filter_c_le a b c d hab hbc hcd
+  have f4 := filter_b_le a b c d hab hbc hcd
+  have f5 := filter_b_lt a b c d hab hbc hcd
+  have f6 := filter_a_le a b c d hab hbc hcd
+  have hcard4 := card_four_card a b c d hab hbc hcd
+  unfold rosserUpper118TwoI
+  constructor
+  · intro h
+    constructor
+    · have hmem : d ∈ ({a, b, c, d} : Finset ℕ) := by simp
+      have hcard : (({a, b, c, d} : Finset ℕ).filter (fun p => d ≤ p)).card = 1 := by
+        rw [f1]; simp
+      have hodd : Odd (({a, b, c, d} : Finset ℕ).filter (fun p => d ≤ p)).card := by
+        rw [hcard]; exact odd_one
+      have hc := h d hmem hodd
+      rw [f2] at hc
+      simpa using hc
+    · have hmem : b ∈ ({a, b, c, d} : Finset ℕ) := by simp
+      have hcard : (({a, b, c, d} : Finset ℕ).filter (fun p => b ≤ p)).card = 3 := by
+        rw [f4, card_three_card b c d hbc hcd]
+      have hodd : Odd (({a, b, c, d} : Finset ℕ).filter (fun p => b ≤ p)).card := by
+        rw [hcard]; decide
+      have hc := h b hmem hodd
+      rw [f5] at hc
+      have hprod : ((∏ p ∈ ({c, d} : Finset ℕ), p : ℕ) : ℝ) = (c : ℝ) * (d : ℝ) := by
+        rw [Finset.prod_pair hcd.ne]
+        push_cast
+        ring
+      rw [hprod] at hc
+      linarith
+  · rintro ⟨hd3, hb3⟩ r hr hodd
+    rcases (by simpa using hr : r = a ∨ r = b ∨ r = c ∨ r = d) with h1 | h1 | h1 | h1
+    · subst r
+      rw [f6, hcard4] at hodd
+      exact absurd hodd (by decide)
+    · subst r
+      rw [f5]
+      have hprod : ((∏ p ∈ ({c, d} : Finset ℕ), p : ℕ) : ℝ) = (c : ℝ) * (d : ℝ) := by
+        rw [Finset.prod_pair hcd.ne]
+        push_cast
+        ring
+      rw [hprod]
+      linarith
+    · subst r
+      rw [f3] at hodd
+      rw [card_two_card c d hcd] at hodd
+      exact absurd hodd (by decide)
+    · subst r
+      rw [f2]
+      simpa using hd3
+
+private lemma prod_card_four_cast (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    ((∏ p ∈ ({a, b, c, d} : Finset ℕ), p : ℕ) : ℝ) = (a : ℝ) * (b : ℝ) * (c : ℝ) * (d : ℝ) := by
+  have ha : a ∉ ({b, c, d} : Finset ℕ) := by simp; omega
+  have hb : b ∉ ({c, d} : Finset ℕ) := by simp; omega
+  have hc : c ∉ ({d} : Finset ℕ) := by simp; omega
+  have hT : ({a, b, c, d} : Finset ℕ) = insert a (insert b (insert c {d})) := rfl
+  rw [hT]
+  push_cast
+  rw [Finset.prod_insert ha, Finset.prod_insert hb, Finset.prod_insert hc, Finset.prod_singleton]
+  ring
+
+private lemma window_sum_le {K : ℝ} (hK : 0 < K) {D : ℝ} {PP : Finset ℕ} {g : ℕ → ℝ}
+    (hg : ∀ p ∈ PP, 0 ≤ g p ∧ g p < 1)
+    (hA : ∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
+      ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
+        Real.log z' / Real.log w * (1 + K / Real.log w))
+    {w z' : ℝ} (hw : 2 ≤ w) (hwz : w < z') (hz' : z' ≤ Real.sqrt D) :
+    ∑ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), g p
+      ≤ Real.log (Real.log z' / Real.log w) + Real.log (1 + K / Real.log w) := by
+  set S := PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z') with hS
+  have hwlog : 0 < Real.log w := Real.log_pos (by linarith)
+  have hzlog : 0 < Real.log z' := Real.log_pos (by linarith)
+  have hrat : 0 < Real.log z' / Real.log w := div_pos hzlog hwlog
+  have h1K : 0 < 1 + K / Real.log w := by positivity
+  have hpos : ∀ p ∈ S, 0 < 1 - g p := by
+    intro p hp
+    have hp' := Finset.mem_filter.mp hp
+    have := hg p hp'.1
+    linarith
+  have hpoint : ∀ p ∈ S, g p ≤ -Real.log (1 - g p) := by
+    intro p hp
+    have h := Real.log_le_sub_one_of_pos (hpos p hp)
+    linarith
+  have hprod_pos : 0 < ∏ p ∈ S, (1 - g p) := Finset.prod_pos hpos
+  calc ∑ p ∈ S, g p
+      ≤ ∑ p ∈ S, (-Real.log (1 - g p)) := Finset.sum_le_sum hpoint
+    _ = -∑ p ∈ S, Real.log (1 - g p) := by rw [Finset.sum_neg_distrib]
+    _ = -Real.log (∏ p ∈ S, (1 - g p)) := by rw [Real.log_prod (fun p hp => (hpos p hp).ne')]
+    _ = Real.log ((∏ p ∈ S, (1 - g p))⁻¹) := by rw [Real.log_inv]
+    _ = Real.log (∏ p ∈ S, (1 - g p)⁻¹) := by rw [Finset.prod_inv_distrib]
+    _ ≤ Real.log (Real.log z' / Real.log w * (1 + K / Real.log w)) :=
+        Real.log_le_log (Finset.prod_pos (fun p hp => inv_pos.mpr (hpos p hp)))
+          (hA w z' hw hwz hz')
+    _ = Real.log (Real.log z' / Real.log w) + Real.log (1 + K / Real.log w) := by
+        rw [Real.log_mul hrat.ne' h1K.ne']
+
+private lemma one_sub_g_inv_le_two_mul {K D : ℝ} {PP : Finset ℕ} {g : ℕ → ℝ}
+    (hg : ∀ p ∈ PP, 0 ≤ g p ∧ g p < 1)
+    (hA : ∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
+      ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
+        Real.log z' / Real.log w * (1 + K / Real.log w))
+    {p : ℕ} (hp : p ∈ PP) (hp2 : 2 ≤ p) (hpD : 2 * (p : ℝ) ≤ Real.sqrt D) :
+    (1 - g p)⁻¹ ≤ (Real.log (2 * (p : ℝ)) / Real.log p) * (1 + K / Real.log p) := by
+  have hp0 : (0:ℝ) < p := by exact_mod_cast (by omega : 0 < p)
+  have hw : (2:ℝ) ≤ (p:ℝ) := by exact_mod_cast hp2
+  have hlt : (p:ℝ) < 2 * (p:ℝ) := by linarith
+  have h := hA (p:ℝ) (2*(p:ℝ)) hw hlt hpD
+  have hpS : p ∈ PP.filter (fun x : ℕ => (p:ℝ) ≤ (x:ℝ) ∧ (x:ℝ) < 2*(p:ℝ)) := by
+    simp only [Finset.mem_filter]
+    exact ⟨hp, le_rfl, hlt⟩
+  have hprod_ge : (1 - g p)⁻¹ ≤
+      ∏ x ∈ PP.filter (fun x : ℕ => (p:ℝ) ≤ (x:ℝ) ∧ (x:ℝ) < 2*(p:ℝ)), (1 - g x)⁻¹ := by
+    rw [← Finset.mul_prod_erase (PP.filter (fun x : ℕ => (p:ℝ) ≤ (x:ℝ) ∧ (x:ℝ) < 2*(p:ℝ)))
+      (fun x => (1 - g x)⁻¹) hpS]
+    have h1 : 1 ≤ ∏ x ∈ (PP.filter (fun x : ℕ => (p:ℝ) ≤ (x:ℝ) ∧ (x:ℝ) < 2*(p:ℝ))).erase p,
+        (1 - g x)⁻¹ := by
+      apply Finset.one_le_prod₀
+      intro x hx
+      have hxS := Finset.mem_of_mem_erase hx
+      have hgx := hg x (Finset.mem_filter.mp hxS).1
+      have hxpos : 0 < 1 - g x := by linarith
+      exact (one_le_inv₀ hxpos).mpr (by linarith)
+    calc (1 - g p)⁻¹ = (1 - g p)⁻¹ * 1 := (mul_one _).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr (by have h := hg p hp; linarith))
+  exact hprod_ge.trans h
+
+private lemma g_div_one_sub_g_le {K D : ℝ} {PP : Finset ℕ} {g : ℕ → ℝ}
+    (hg : ∀ p ∈ PP, 0 ≤ g p ∧ g p < 1)
+    (hA : ∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
+      ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
+        Real.log z' / Real.log w * (1 + K / Real.log w))
+    {p : ℕ} (hp : p ∈ PP) (hp2 : 2 ≤ p) (hpD : 2 * (p : ℝ) ≤ Real.sqrt D) :
+    g p / (1 - g p) ≤ Real.log 2 / Real.log p + K / Real.log p + (Real.log 2 * K) / (Real.log p) ^ 2 := by
+  have h := one_sub_g_inv_le_two_mul hg hA hp hp2 hpD
+  have hg' := hg p hp
+  have hpos : 0 < 1 - g p := by linarith
+  have hp1 : (1:ℝ) < p := by exact_mod_cast (by omega : 1 < p)
+  have hlogp : 0 < Real.log p := Real.log_pos hp1
+  have heq : g p / (1 - g p) = (1 - g p)⁻¹ - 1 := by
+    field_simp
+    ring
+  have hlog2p : Real.log (2 * (p:ℝ)) = Real.log 2 + Real.log p :=
+    Real.log_mul (by norm_num) (by positivity)
+  rw [heq]
+  calc (1 - g p)⁻¹ - 1
+      ≤ (Real.log (2 * (p:ℝ)) / Real.log p) * (1 + K / Real.log p) - 1 := by linarith
+    _ = Real.log 2 / Real.log p + K / Real.log p + (Real.log 2 * K) / (Real.log p) ^ 2 := by
+        rw [hlog2p]
+        field_simp [hlogp.ne']
+        ring
+
+private lemma chain_log_bounds {D : ℝ} (hD : 1 < D) {q a b c d : ℕ}
+    (hab : a < b) (hbc : b < c) (hcd : c < d)
+    (hross : rosserUpper118TwoI D ({a, b, c, d} : Finset ℕ))
+    (hle : D ≤ ((∏ p ∈ ({a, b, c, d} : Finset ℕ), p : ℕ) : ℝ) * (q : ℝ) ^ 3) :
+    Real.log D < 27 * Real.log q ∧ 3 * Real.log d < Real.log D ∧ 5 * Real.log b < Real.log D := by
+  rw [rosserUpper118TwoI_card_four D a b c d hab hbc hcd] at hross
+  obtain ⟨hd3, hb3⟩ := hross
+  rw [prod_card_four_cast a b c d hab hbc hcd] at hle
+  have ha0N : 0 < a := by
+    by_contra h
+    have haz : a = 0 := by omega
+    rw [haz] at hle
+    simp at hle
+    linarith
+  have hq0N : 0 < q := by
+    by_contra h
+    have hqz : q = 0 := by omega
+    rw [hqz] at hle
+    simp at hle
+    linarith
+  have ha0 : (0:ℝ) < a := by exact_mod_cast ha0N
+  have hb0 : (0:ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+  have hc0 : (0:ℝ) < c := by exact_mod_cast (by omega : 0 < c)
+  have hd0 : (0:ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+  have hq0 : (0:ℝ) < q := by exact_mod_cast hq0N
+  have hlogd : 3 * Real.log d < Real.log D := by
+    have h := Real.log_lt_log (by positivity : (0:ℝ) < (d:ℝ)^3) hd3
+    rwa [Real.log_pow] at h
+  have hlogbd : 5 * Real.log b < Real.log D := by
+    have hbcR : (b:ℝ) ≤ (c:ℝ) := by exact_mod_cast hbc.le
+    have hbdR : (b:ℝ) ≤ (d:ℝ) := by exact_mod_cast (le_trans hbc.le hcd.le)
+    have hcdb : (b:ℝ) * (b:ℝ) ≤ (c:ℝ) * (d:ℝ) :=
+      mul_le_mul hbcR hbdR hb0.le (by positivity)
+    have hb3nn : (0:ℝ) ≤ (b:ℝ)^3 := by positivity
+    have h1 : (b:ℝ)^5 ≤ (b:ℝ)^3 * (c:ℝ) * (d:ℝ) := by
+      calc (b:ℝ)^5 = (b:ℝ)^3 * ((b:ℝ) * (b:ℝ)) := by ring
+        _ ≤ (b:ℝ)^3 * ((c:ℝ) * (d:ℝ)) := mul_le_mul_of_nonneg_left hcdb hb3nn
+        _ = (b:ℝ)^3 * (c:ℝ) * (d:ℝ) := by ring
+    have hb5 : (b:ℝ)^5 < D := lt_of_le_of_lt h1 hb3
+    have h := Real.log_lt_log (by positivity : (0:ℝ) < (b:ℝ)^5) hb5
+    rwa [Real.log_pow] at h
+  have hlogs : Real.log D ≤ Real.log a + Real.log b + Real.log c + Real.log d + 3 * Real.log q := by
+    have e1 : Real.log ((a:ℝ) * (b:ℝ) * (c:ℝ) * (d:ℝ) * (q:ℝ)^3)
+        = Real.log a + Real.log b + Real.log c + Real.log d + 3 * Real.log q := by
+      rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+          Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+          Real.log_pow]
+      ring
+    exact e1 ▸ Real.log_le_log (by positivity) hle
+  have hA : Real.log a < Real.log b := Real.log_lt_log ha0 (by exact_mod_cast hab)
+  have hB : Real.log b < Real.log c := Real.log_lt_log hb0 (by exact_mod_cast hbc)
+  have hC : Real.log c < Real.log d := Real.log_lt_log hc0 (by exact_mod_cast hcd)
+  have h3 : 3 * Real.log b + Real.log c + Real.log d < Real.log D := by
+    have h := Real.log_lt_log (by positivity : (0:ℝ) < (b:ℝ)^3 * (c:ℝ) * (d:ℝ)) hb3
+    have e : Real.log ((b:ℝ)^3 * (c:ℝ) * (d:ℝ)) = 3 * Real.log b + Real.log c + Real.log d := by
+      rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+          Real.log_pow]
+      ring
+    exact e ▸ h
+  have h27 : Real.log D < 27 * Real.log q := by
+    by_cases hcase : Real.log b ≤ Real.log D / 9
+    · nlinarith [hA, hB, hC, hlogd, hcase, hlogs]
+    · push_neg at hcase
+      nlinarith [hA, hB, hC, h3, hcase, hlogs]
+  exact ⟨h27, hlogd, hlogbd⟩
+
+private lemma x_window_sum_le {K D : ℝ} (hK : 0 < K) {PP : Finset ℕ} {g : ℕ → ℝ}
+    (hg : ∀ p ∈ PP, 0 ≤ g p ∧ g p < 1)
+    (hA : ∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
+      ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
+        Real.log z' / Real.log w * (1 + K / Real.log w))
+    {w z' : ℝ} (hw : 2 ≤ w) (hwz : w < z') (hz' : 2 * z' ≤ Real.sqrt D) :
+    ∑ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), g p / (1 - g p)
+      ≤ (Real.log (Real.log z' / Real.log w) + Real.log (1 + K / Real.log w)) *
+          (1 + ((Real.log 2 + K) / Real.log w + (Real.log 2 * K) / (Real.log w) ^ 2)) := by
+  set S := PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z') with hS
+  have hwlog : 0 < Real.log w := Real.log_pos (by linarith)
+  set B : ℝ := (Real.log 2 + K) / Real.log w + (Real.log 2 * K) / (Real.log w) ^ 2 with hB
+  have hxle : ∀ p ∈ S, g p / (1 - g p) ≤ B := by
+    intro p hp
+    have hp' := Finset.mem_filter.mp hp
+    have hg' := hg p hp'.1
+    have hwle : w ≤ (p : ℝ) := hp'.2.1
+    have hp2 : 2 ≤ p := by exact_mod_cast (le_trans hw hwle)
+    have hpD : 2 * (p : ℝ) ≤ Real.sqrt D := by linarith [hp'.2.2]
+    have hx := g_div_one_sub_g_le hg hA hp'.1 hp2 hpD
+    have hlogp : 0 < Real.log p := Real.log_pos (by exact_mod_cast (by omega : 1 < p))
+    have hlogw_le : Real.log w ≤ Real.log p := Real.log_le_log (by linarith) hwle
+    have hx' : Real.log 2 / Real.log p + K / Real.log p + (Real.log 2 * K) / (Real.log p) ^ 2
+        = (Real.log 2 + K) / Real.log p + (Real.log 2 * K) / (Real.log p) ^ 2 := by
+      field_simp [hlogp.ne']
+    rw [hx'] at hx
+    have h1 : (Real.log 2 + K) / Real.log p ≤ (Real.log 2 + K) / Real.log w :=
+      div_le_div_of_nonneg_left (by positivity) hwlog hlogw_le
+    have h2 : (Real.log 2 * K) / (Real.log p) ^ 2 ≤ (Real.log 2 * K) / (Real.log w) ^ 2 :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity) (by nlinarith)
+    rw [hB]
+    linarith
+  have hxb : ∀ p ∈ S, g p / (1 - g p) ≤ g p * (1 + B) := by
+    intro p hp
+    have hp' := Finset.mem_filter.mp hp
+    have hg' := hg p hp'.1
+    have hpos : 0 < 1 - g p := by linarith
+    have hxg : g p / (1 - g p) = g p + g p * (g p / (1 - g p)) := by
+      field_simp; ring
+    have h := mul_le_mul_of_nonneg_left (hxle p hp) hg'.1
+    nlinarith [hxg, h]
+  calc ∑ p ∈ S, g p / (1 - g p)
+      ≤ ∑ p ∈ S, g p * (1 + B) := Finset.sum_le_sum hxb
+    _ = (1 + B) * ∑ p ∈ S, g p := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro p hp
+        ring
+    _ ≤ (1 + B) * (Real.log (Real.log z' / Real.log w) + Real.log (1 + K / Real.log w)) := by
+        apply mul_le_mul_of_nonneg_left (window_sum_le hK hg hA hw hwz (by linarith)) (by positivity)
+    _ = _ := by rw [hB]; ring
+
+
+private lemma inv_V_rpow_window_le {K D t : ℝ} (hK : 0 < K) (hD : 1 < D) {PP : Finset ℕ} {g : ℕ → ℝ}
+    (hg : ∀ p ∈ PP, 0 ≤ g p ∧ g p < 1)
+    (hA : ∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
+      ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
+        Real.log z' / Real.log w * (1 + K / Real.log w))
+    (ht0 : 0 < t) (ht2 : 2 ≤ D ^ t) (ht : t < 1 / 2) :
+    (∏ p ∈ PP.filter (fun p : ℕ => D ^ t ≤ (p : ℝ) ∧ (p : ℝ) < Real.sqrt D), (1 - g p))⁻¹
+      ≤ (1 / (2 * t)) * (1 + K / (t * Real.log D)) := by
+  have hD0 : (0:ℝ) < D := by linarith
+  have hL : 0 < Real.log D := Real.log_pos hD
+  have hlogDt : Real.log (D ^ t) = t * Real.log D := Real.log_rpow hD0 t
+  have hlt : D ^ t < Real.sqrt D := by
+    rw [Real.sqrt_eq_rpow]
+    exact (Real.rpow_lt_rpow_left_iff hD).mpr (by linarith)
+  have h := hA (D ^ t) (Real.sqrt D) ht2 hlt le_rfl
+  have hsqrt : Real.log (Real.sqrt D) = Real.log D / 2 := Real.log_sqrt hD0.le
+  rw [hlogDt, hsqrt] at h
+  rw [← Finset.prod_inv_distrib]
+  refine h.trans (le_of_eq ?_)
+  have htpos : 0 < t * Real.log D := by positivity
+  field_simp [htpos.ne', ht0.ne']
+
+
+end ApproxPrelude
+
+
 
 open Classical in
 /-- LEAF: Approximate the exact rank-five chain sum by its sorted logarithmic simplex integral, reserving half of epsilon for the approximation error. -/
