@@ -11,7 +11,32 @@ open Real
 https://arxiv.org/abs/1511.02032. The verified computation reaches 1e19. -/
 theorem theta_buthe_1e19 (x : ℝ) (hx : 1 ≤ x) (hx1 : x ≤ 1e19) :
     (0.05 : ℝ) * sqrt x < x - Chebyshev.theta x := by
-  sorry
+  rcases le_or_gt 2 x with h2 | h2
+  · -- 2 ≤ x ≤ 1e19: requires Büthe 2018 Theorem 2 p. 2 display 1.7, a cited
+    -- computational input (explicit psi bounds from verified zeros to height 1e11,
+    -- plus direct computation below 1e7).
+    -- Attempt with the strongest available Mathlib upper bound:
+    -- Chebyshev.theta_le_log4_mul_x gives theta x <= log 4 * x, but log 4 > 1, so
+    -- x - theta x >= (1 - log 4) * x < 0 and this bound can never imply
+    -- theta x < x - 0.05 * sqrt x. Chebyshev.psi_le has the same defect; only the
+    -- lower bounds theta_ge / theta_ge' exist locally, and the lab's
+    -- ChebyshevExplicit.theta_le_11062 also has constant > 1. No Mathlib or lab
+    -- lemma supplies an upper bound on theta with leading constant 1, and kernel
+    -- reflection over all integers to 1e19 is infeasible (decide/native_decide is
+    -- banned above about 1e12).
+    have h1 : Chebyshev.theta x <= log 4 * x := by
+      exact @Chebyshev.theta_le_log4_mul_x x (by linarith)
+    sorry
+  · -- Honest subrange 1 ≤ x < 2: theta vanishes below 2, so the goal is 0.05 * sqrt x < x.
+    rw [Chebyshev.theta_eq_zero_of_lt_two h2, sub_zero]
+    have hsqrt2 : sqrt (2 : ℝ) < 3 / 2 := by
+      have e : sqrt ((9 : ℝ) / 4) = 3 / 2 := by
+        rw [show (9 : ℝ) / 4 = (3 / 2) ^ 2 by norm_num]
+        exact Real.sqrt_sq (by norm_num)
+      exact lt_of_lt_of_le (Real.sqrt_lt_sqrt (by norm_num)
+        (by norm_num : (2 : ℝ) < (9 : ℝ) / 4)) e.le
+    have hlt : sqrt x < 3 / 2 := lt_of_le_of_lt (Real.sqrt_le_sqrt h2.le) hsqrt2
+    linarith
 
 /-- LEAF. Broadbent et al. Theorem 1 and Table 15 p. 33, row 2500.
 Both one-sided k equal to one constants are 2.2885e-9.
@@ -40,7 +65,7 @@ theorem theta_table15_6e11 (x : ℝ) (hx : 6e11 < x) :
 The common k equal to one constant is 8.6315e-7. -/
 theorem theta_table15_37 (x : ℝ) (hx : exp 37 < x) :
     |Chebyshev.theta x - x| ≤ 8.6315e-7 * x / log x := by
-  -- S63: Buthe 2018 displays 1.6 and 1.7 up to 1e19, corrected 2026 row 40 above.
+  -- S63: Buthe 2018 displays 1.6 and 1.7 up to 1e19, following the corrected row 40.
   have h37 := ThetaLeavesS63.exp_37_ge
   rcases le_or_gt x 1e19 with h19 | h19
   · exact ThetaLeavesS63.abs_le_of_sqrt_bounds x _ (by linarith)
