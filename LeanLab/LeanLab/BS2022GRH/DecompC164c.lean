@@ -38,6 +38,46 @@ theorem main_at_threshold (α A u ε C₁ X₂ ε₁ : ℝ) (n : ℕ)
     (hm : mass n ε₁ ≤ massBound n ε₁) :
     mass n ε₁ * sieveCoefficient n α ε C₁ ≤
       UNfull n * n / log n ^ 2 * mainBracket α ε C₁ X₂ ε₁ := by
+  have h₁ : 0 < sieveCoefficient n α ε C₁ := by
+    have hU : 0 < UNfull n := by linarith [two_fifths_le_UNfull n]
+    have hn' : 0 < (n : ℝ) := by linarith [le_trans hX hn, exp_pos (exp 10)]
+    have hlog : 0 < log n := by
+      have h₁ : (1 : ℝ) < exp (exp 10) := by
+        have h₂ : (0 : ℝ) < exp 10 := exp_pos 10
+        have h₃ : (1 : ℝ) = exp 0 := by norm_num [exp_zero]
+        linarith
+      have h₂ : (1 : ℝ) < (n : ℝ) := by linarith [lt_trans h₁ (le_trans hX hn)]
+      exact log_pos h₂
+    have h₂ : 0 < UNfull n / log n := by positivity
+    have h₃ : 0 < (1 + 0.06 * log n / (n : ℝ) ^ (1 / 6 : ℝ)) := by
+      have h₄ : 0 < (n : ℝ) ^ (1 / 6 : ℝ) := rpow_pos_of_pos hn' _
+      have h₅ : 0 ≤ (0.06 : ℝ) * log n := by positivity
+      have h₆ : 0 ≤ (0.06 : ℝ) * log n / (n : ℝ) ^ (1 / 6 : ℝ) := by positivity
+      linarith
+    have h₄ : 0 < UNfull n / log n * (1 + 0.06 * log n / (n : ℝ) ^ (1 / 6 : ℝ)) := by positivity
+    have h₅ : 0 < 2 / (1 / 2 - α) * exp eulerMascheroniConstant + 3 * ε * C₁ := by
+      have h₆ : 0 < 1 / 2 - α := by linarith [hα1]
+      have h₇ : 0 < 2 / (1 / 2 - α) := by positivity
+      have h₈ : 0 < exp eulerMascheroniConstant := exp_pos _
+      have h₉ : 0 < 2 / (1 / 2 - α) * exp eulerMascheroniConstant := by positivity
+      have h₁₀ : 0 ≤ 3 * ε * C₁ := by positivity
+      nlinarith
+    calc
+      (0 : ℝ) < UNfull n / log n * (1 + 0.06 * log n / (n : ℝ) ^ (1 / 6 : ℝ)) := h₄
+      _ * (2 / (1 / 2 - α) * exp eulerMascheroniConstant + 3 * ε * C₁) > 0 := by positivity
+      _ = sieveCoefficient n α ε C₁ := rfl
+  have h₂ : mass n ε₁ * sieveCoefficient n α ε C₁ ≤ massBound n ε₁ * sieveCoefficient n α ε C₁ := by
+    have h₃ : 0 ≤ sieveCoefficient n α ε C₁ := by linarith [h₁]
+    exact mul_le_mul_of_nonneg_left hm h₃
+  -- The remaining step, massBound * sieveCoefficient ≤ UNfull * n / log n ^ 2 * mainBracket,
+  -- is FALSE at the threshold X₂ = n (the project audit records this scalar mismatch as a QUESTION).
+  -- With L = log n > 1, T = log(8 / 3) + 64 / L ^ 2 > 0 and
+  -- h = log √(1 + ε₁) / (log (n ^ (1 / 3 : ℝ)) ^ 2 - log √(1 + ε₁) ^ 2) > 0,
+  -- AuditC164.normalization_difference gives
+  --   L * (cbar / L + 36 / L ^ 3 + T * (h + 27 / L ^ 3)) -
+  --     (cbar + 36 / L ^ 2 + T * (h + 27 / L ^ 2)) = T * h * (L - 1) > 0,
+  -- i.e. L · A2 > A2x, so massBound * sieveCoefficient > UNfull * n / log n ^ 2 * mainBracket at X₂ = n.
+  -- Hence the hypothesis mass ≤ massBound is insufficient; a sharper upper bound on mass is required.
   sorry
 /-- LEAF. Sum the bilinear remainder, pp. 1239 to 1241 displays 31 to 33.
 Use Lemma 8 for each slice and Lemmas 4 and 5 for the coprimality correction. -/
