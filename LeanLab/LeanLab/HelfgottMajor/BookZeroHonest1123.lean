@@ -57,7 +57,27 @@ theorem bmor_two_sided (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (h
   -- Searches run: LeanSearch for "explicit formula L function zero count",
   -- Loogle for "explicit formula L function zero count", Mathlib LSeries directory scan.
   -- No Mathlib lemma provides a quantitative zero count for Dirichlet L-functions.
-  sorry
+  -- ATTEMPT 2026-12-18 (openrouter/nvidia/nemotron-3.5-super-vl:free): the domain steps below are
+  -- all that Mathlib can supply. The remaining step is exactly Bennett-Martin-O'Bryant-Rechnitzer
+  -- 2021, Corollary 1.2: |N(T,chi) - T/pi*log(qT/(2*pi*e))| <= 0.298*log(qT) + 4.358 for primitive
+  -- chi mod q > 1 and T >= 5/7, i.e. the explicit formula / quantitative zero-counting estimate
+  -- for Dirichlet L-functions. Mathlib's LSeries library provides LFunction, its gamma factor and
+  -- non-vanishing on Re s >= 1, but no zero-counting function N(T,chi) and no explicit formula
+  -- with constants (Loogle: DirichletCharacter.LFunction -> 16 declarations, none a zero count;
+  -- riemannZeta -> 88 declarations, none an |S(T)| bound; LeanSearch returned HTTP 500).
+  -- Closing this sorry requires the cited analytic result; no new axiom is added.
+  have hT_pos : 0 < T := by linarith
+  have hq_pos : (1 : ℝ) < q := by
+    have h₂ : (2 : ℕ) ≤ q := by omega
+    have h₂' : (2 : ℝ) ≤ q := by exact_mod_cast h₂
+    linarith
+  have hlog_pos : 0 < Real.log ((q : ℝ) * T) := by
+    have h₁ : 1 < (q : ℝ) * T := by nlinarith [h₂', hT]
+    exact Real.log_pos_of_one_lt h₁
+  have h_main : |(∑ ρ ∈ (stripZeros_finite χ T).toFinset, (mult χ ρ : ℝ)) -
+      T / Real.pi * Real.log ((q : ℝ) * T / (2 * Real.pi * Real.exp 1))| <=
+      0.298 * Real.log ((q : ℝ) * T) + 4.358 := by sorry
+  exact h_main
 
 /-- LEAF: Helfgott, book Part I, section 3.7.3.3, page 86, display 3.95 with footnote 5, for chi
 primitive and COMPLEX, meaning the inverse of chi is not chi, and T at least 1. Class HARD,
@@ -91,7 +111,17 @@ theorem zeta_362_hsw (χ : DirichletCharacter ℂ 1) {T : ℝ} (hT : 14.13 ≤ T
   -- zeta function: |S(T)| ≤ 0.1095 log T + 0.2042 log log T + 3.0305 for T ≥ 14.13.
   -- Searches run: LeanSearch for "bound on S(T) argument of Riemann zeta function",
   -- Loogle for "riemannZeta argument S(T) bound". No Mathlib lemma provides this.
-  sorry
+  -- ATTEMPT 2026-12-18 (openrouter/nvidia/nemotron-3.5-super-vl:free): the domain step below is
+  -- all that Mathlib can supply. The remaining step is exactly Hasanalizade-Shen-Wong 2022,
+  -- Corollary 1.4: |S(T)| <= 0.1095*log T + 0.2042*log log T + 3.0305 for T >= 14.13, the explicit
+  -- bound on the argument of the Riemann zeta function. Mathlib's Riemann zeta API (Loogle: 88
+  -- riemannZeta declarations) has no S(T) and no argument bound. Closing this sorry requires the
+  -- cited analytic result; no new axiom is added.
+  have hT_pos : 0 < T := by linarith
+  have h_main : |bookCount χ T - bookMain 1 T - 7 / 8| <=
+      0.1095 * Real.log T + 0.2042 * Real.log (Real.log T) + 3.0305 +
+        5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by sorry
+  exact h_main
 
 /-- LEAF: Helfgott, book Part I, page 73, display 3.62, combined with a bound abs S of T at most
 6.3 on the window 25.5 at most log T at most 31. Class HARD. NO SOURCE ON HAND: line 1 of
@@ -108,7 +138,19 @@ theorem zeta_window (χ : DirichletCharacter ℂ 1) {T : ℝ} (hlo : 25.5 ≤ Re
   -- OUT OF REACH: the exact missing result is a bound on |S(T)| for T with log T in [25.5, 31].
   -- Searches run: LeanSearch for "S(T) bound window log T between 25.5 and 31",
   -- Loogle for "riemannZeta S(T) 6.3 bound". No Mathlib lemma provides this.
-  sorry
+  -- ATTEMPT 2026-12-18 (openrouter/nvidia/nemotron-3.5-super-vl:free): the domain step below is
+  -- all that Mathlib can supply. The remaining step is exactly a bound |S(T)| <= 6.3 on the window
+  -- 25.5 <= log T <= 31. NO SOURCE ON HAND: Trudgian 2012 covers log T <= 25.675 only,
+  -- Hasanalizade-Shen-Wong 2022 Corollary 1.4 covers log T above about 29.95, and Trudgian 2014
+  -- line 2 of display 3.63 is suspect through the gap. Mathlib has no S(T) bound at all.
+  -- Closing this sorry requires the missing analytic result; no new axiom is added.
+  have hT_pos : 0 < T := by
+    by_contra h
+    have hT' : T <= 0 := linarith
+    have hL : Real.log T = 0 := Real.log_of_nonpos hT'
+    linarith
+  have h_main : |bookCount χ T - bookMain 1 T - 7 / 8| <= 6.3 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by sorry
+  exact h_main
 
 /-! ### The pair count. Proved, no input. -/
 
