@@ -81,6 +81,59 @@ lemma bookMain_nonneg' {T : ℝ} (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ)
   unfold bookMain
   exact mul_nonneg (by positivity) hlog
 
+/-! ### Bridge helpers for the two cited leaves. Proved, no input. -/
+
+/-- A character value at `-1` squares to one, since `(-1) * (-1) = 1`. -/
+lemma chi_neg_one_sq (χ : DirichletCharacter ℂ q) : (χ (-1) : ℂ) ^ 2 = 1 := by
+  rw [pow_two, map_mul, neg_mul_neg, map_one]
+
+/-- The character value at `-1` is `1` or `-1`. -/
+lemma chi_neg_one_eq_one_or_neg (χ : DirichletCharacter ℂ q) :
+    (χ (-1) : ℂ) = 1 ∨ (χ (-1) : ℂ) = -1 := by
+  have h2 : (χ (-1) : ℂ) ^ 2 - 1 = 0 := by rw [chi_neg_one_sq χ]; ring
+  have h3 : (χ (-1) - 1) * (χ (-1) + 1) = 0 := by rw [← h2]; ring
+  rcases mul_eq_zero.mp h3 with h4 | h4
+  · exact Or.inl (sub_eq_zero.mp h4)
+  · exact Or.inr (eq_neg_of_add_eq_zero_left h4)
+
+/-- The real part of `χ (-1)` is `1` or `-1`. -/
+lemma chi_neg_one_re_eq (χ : DirichletCharacter ℂ q) :
+    (χ (-1) : ℂ).re = 1 ∨ (χ (-1) : ℂ).re = -1 := by
+  rcases chi_neg_one_eq_one_or_neg χ with h | h
+  · exact Or.inl (by rw [h])
+  · exact Or.inr (by rw [h])
+
+/-- The character value at `-1` is real. -/
+lemma chi_neg_one_im_zero (χ : DirichletCharacter ℂ q) : (χ (-1) : ℂ).im = 0 := by
+  rcases chi_neg_one_eq_one_or_neg χ with h | h
+  · rw [h]; rfl
+  · rw [h]; rfl
+
+/-- The book main term of `ZeroCount1623`, unfolded. -/
+lemma bookMain_eq' (q : ℕ) (T : ℝ) : bookMain q T =
+    T / (2 * Real.pi) * Real.log ((q : ℝ) * T / (2 * Real.pi * Real.exp 1)) := rfl
+
+/-- The book error of `ZeroCount1623`, display 16.21, unfolded. -/
+lemma bookError_eq' (q : ℕ) (T : ℝ) :
+    bookError q T = 0.15 * Real.log ((q : ℝ) * T) + 3.389 := rfl
+
+/-- Half weight at height zero. -/
+lemma halfWeight_zero (T : ℝ) : halfWeight T 0 = 1 / 2 := by simp [halfWeight]
+
+/-- Half weight at height `T`. -/
+lemma halfWeight_top (T : ℝ) : halfWeight T T = 1 / 2 := by simp [halfWeight]
+
+/-- Full weight strictly between the end heights. -/
+lemma halfWeight_mid {T γ : ℝ} (h0 : γ ≠ 0) (hT : γ ≠ T) : halfWeight T γ = 1 := by
+  rw [halfWeight, if_neg (by intro hc; rcases hc with h | h <;> [exact h0 h | exact hT h])]
+
+/-- The absolute value of the real part of `χ (-1)` is one, as the cited Bennett statement
+uses. -/
+lemma chi_neg_one_re_abs (χ : DirichletCharacter ℂ q) : |(χ (-1) : ℂ).re| = 1 := by
+  rcases chi_neg_one_re_eq χ with h | h
+  · rw [h, abs_one]
+  · rw [h, abs_neg, abs_one]
+
 /-- LEAF: the explicit two sided zero count for a primitive character. HARD, CITED. Bennett,
 Martin, O'Bryant, Rechnitzer, Counting zeros of Dirichlet L-functions, Math. Comp. 90 2021,
 Theorem 1.1, page 1456: for `χ` primitive of conductor `q > 1` and `T ≥ 5/7`, with
