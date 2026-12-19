@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.BookZeroS1127
+import LeanLab.HelfgottMajor.RiemannSiegelTheta715
 import LeanLab.HelfgottMajor.Prep1122BinetSplit
 import LeanLab.PNTPort.StrongPNT.ResidueCalcOnRectangles
 import LeanLab.PNTPort.ZetaZeros.LogDerivZero
@@ -49,14 +50,6 @@ AI wrote this Lean code. Binary Goldbach is open.
 namespace LeanLab.HelfgottMajor.BookZeroS1127b
 open LeanLab.HelfgottMajor.ZeroCount1623 LeanLab.HelfgottMajor.BookZeroS1127
 open Complex
-
-/-- The Riemann Siegel theta function, theta of T = Im log Gamma of 1/4 + iT/2 minus T/2 log pi
-with the branch continuous from theta of 0 = 0, written as the integral of its derivative, one half
-of the real part of the digamma function at 1/4 + it/2, minus one half log pi. Book Part I page 73
-uses it through 2 Im log Gamma of iT/2 + 1/4, the Gamma part of the change of argument on C. -/
-noncomputable def rsTheta (T : ℝ) : ℝ :=
-  (∫ t in (0 : ℝ)..T, (logDeriv Complex.Gamma (1 / 4 + (t / 2 : ℝ) * I)).re / 2) -
-    T / 2 * Real.log Real.pi
 
 /-! ### Argument principle on a rectangle, and the completed xi function
 
