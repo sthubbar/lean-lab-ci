@@ -3798,11 +3798,751 @@ theorem leaf_pi_pos_small : ∀ p : ℕ, p.Prime → p ≤ 3000 →
   · exact blk_59 hp h59 h60
   · exact blk_60 hp h60 (by omega)
 
+/-! ### Extension past 3000: generic step, interval counts, series log bound -/
+
+/-- Primality by trial division with divisors below `M`, valid for `n < M * M`. -/
+private lemma trial_iff_gen {n M : ℕ} (hn : n < M * M) :
+    (decide (2 ≤ n) && (List.range M).all (fun d => d < 2 || n < d * d || n % d != 0)) = true
+      ↔ n.Prime := by
+  rw [Nat.prime_def_le_sqrt]
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+    Bool.or_eq_true, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨h2, h⟩
+    refine ⟨h2, fun m hm hms hdvd => ?_⟩
+    have hmm : m * m ≤ n := Nat.le_sqrt.mp hms
+    have hmM : m < M := by
+      by_contra hc
+      have : M * M ≤ m * m := Nat.mul_le_mul (by omega) (by omega)
+      omega
+    have := h m hmM
+    rcases this with (h1 | h1) | h1
+    · omega
+    · omega
+    · exact h1 (Nat.mod_eq_zero_of_dvd hdvd)
+  · rintro ⟨h2, h⟩
+    refine ⟨h2, fun d _ => ?_⟩
+    by_cases hd : d < 2
+    · left; left; exact hd
+    by_cases hdn : n < d * d
+    · left; right; exact hdn
+    right
+    intro hmod
+    exact h d (by omega) (Nat.le_sqrt.mpr (by omega)) (Nat.dvd_of_mod_eq_zero hmod)
+
+private lemma card_Ico_trial {A B : ℕ} (hB : B ≤ 10201) [DecidablePred Nat.Prime] :
+    ((Finset.Ico A B).filter (fun n => n.Prime)).card =
+      ((Finset.Ico A B).filter (fun n => (decide (2 ≤ n) && (List.range 101).all
+        (fun d => d < 2 || n < d * d || n % d != 0)) = true)).card := by
+  rw [Finset.filter_congr (fun n hn => (trial_iff_gen (M := 101)
+    (by simp only [Finset.mem_Ico] at hn; omega)).symm)]
+
+private lemma card_range_split {A B : ℕ} (h : A ≤ B) [DecidablePred Nat.Prime] :
+    ((Finset.range B).filter (fun n => n.Prime)).card =
+      ((Finset.range A).filter (fun n => n.Prime)).card +
+        ((Finset.Ico A B).filter (fun n => n.Prime)).card := by
+  rw [Finset.range_eq_Ico, Finset.range_eq_Ico,
+    ← Finset.Ico_union_Ico_eq_Ico (Nat.zero_le A) h, Finset.filter_union,
+    Finset.card_union_of_disjoint
+      (Finset.disjoint_filter_filter (Finset.Ico_disjoint_Ico_consecutive 0 A B))]
+
+/-- `log (2^k (1-x)) ≤ k log 2 - Σ_{i<12} x^{i+1}/(i+1) + 2 x^13` for `0 ≤ x ≤ 1/2`. -/
+private lemma log_le_ser {A : ℝ} (k : ℕ) (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2)
+    (hA : A = (2:ℝ) ^ k * (1 - x)) :
+    log A ≤ (k:ℝ) * 0.6931471808 - (∑ i ∈ Finset.range 12, x ^ (i + 1) / (i + 1))
+      + 2 * x ^ 13 := by
+  have hax : |x| = x := abs_of_nonneg hx0
+  have hb := Real.abs_log_sub_add_sum_range_le (x := x) (by rw [hax]; linarith) 12
+  rw [hax] at hb
+  have hr : x ^ (12 + 1) / (1 - x) ≤ 2 * x ^ 13 := by
+    rw [div_le_iff₀ (by linarith)]
+    have : 0 ≤ x ^ 13 := by positivity
+    norm_num
+    nlinarith
+  have hlog := (abs_le.mp hb).2
+  have h2 : log 2 ≤ 0.6931471808 := le_of_lt Real.log_two_lt_d9
+  have hk : (0:ℝ) ≤ (k:ℝ) := by positivity
+  have hmul := mul_le_mul_of_nonneg_left h2 hk
+  rw [hA, Real.log_mul (by positivity) (by linarith), Real.log_pow]
+  linarith
+
+private lemma li_step_gen {a b C L0 L1 : ℝ} (ha : 2 ≤ a) (hab : a ≤ b) (hC : log a ≤ C)
+    (hC1 : 0 < C) (h0 : L0 ≤ liPV a)
+    (hq : L1 ≤ L0 + ((b - a) / C - (b - a) ^ 2 / (2 * a * C ^ 2))) : L1 ≤ liPV b := by
+  have hint := integral_inv_log_ge_rat ha hab hC hC1
+  have hsplit := liPV_add_int ha hab
+  linarith
+
+private lemma blk_gen {p A B k : ℕ} {L : ℝ} (hA2 : 2 ≤ A) (h1 : A ≤ p) (h2 : p < B)
+    (hc : ((Finset.range B).filter (fun n => n.Prime)).card = k) (hL : L ≤ liPV (A : ℝ))
+    (hk : (k : ℝ) < L) : primeCount (p : ℝ) < liPV (p : ℝ) := by
+  have hb : 1 ≤ B := by omega
+  have hpc : primeCount (p : ℝ) ≤ (k : ℝ) := by
+    have hle : (p:ℝ) ≤ ((B : ℕ) : ℝ) - 1 := by
+      have hnat : p ≤ B - 1 := by omega
+      have h2' : (p:ℝ) ≤ ((B - 1 : ℕ) : ℝ) := by exact_mod_cast hnat
+      have hcast : ((B - 1 : ℕ) : ℝ) = ((B : ℕ) : ℝ) - 1 := by
+        rw [Nat.cast_sub hb, Nat.cast_one]
+      linarith
+    have hmono := primeCount_mono hle
+    have hpred := primeCount_nat_pred (b := B) hb
+    rw [hpred] at hmono
+    have hcount : (((Finset.range B).filter (fun n => n.Prime)).card : ℝ) = (k : ℝ) := by
+      exact_mod_cast hc
+    linarith
+  have hli : L ≤ liPV (p:ℝ) := by
+    have ha2 : (2:ℝ) ≤ (A : ℝ) := by exact_mod_cast hA2
+    have h1' : (A : ℝ) ≤ (p:ℝ) := by exact_mod_cast h1
+    exact le_trans hL (BrentRangeS63.liPV_mono (A:ℝ) (p:ℝ) ha2 h1')
+  linarith
+
+private lemma lis_3089 : (453.043382 : ℝ) ≤ liPV (3089 : ℝ) :=
+  li_step_gen (a := 3000) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (137/512 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.006368 : ℝ)))
+    (by norm_num) li_step_63 (by norm_num)
+
+private lemma lis_3209 : (467.940824 : ℝ) ≤ liPV (3209 : ℝ) :=
+  li_step_gen (a := 3089) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (1007/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.035603 : ℝ)))
+    (by norm_num) lis_3089 (by norm_num)
+
+private lemma lis_3323 : (482.029653 : ℝ) ≤ liPV (3323 : ℝ) :=
+  li_step_gen (a := 3209) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (887/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.073715 : ℝ)))
+    (by norm_num) lis_3209 (by norm_num)
+
+private lemma lis_3457 : (498.514176 : ℝ) ≤ liPV (3457 : ℝ) :=
+  li_step_gen (a := 3323) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (773/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.108624 : ℝ)))
+    (by norm_num) lis_3323 (by norm_num)
+
+private lemma lis_3559 : (511.009679 : ℝ) ≤ liPV (3559 : ℝ) :=
+  li_step_gen (a := 3457) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (639/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.148157 : ℝ)))
+    (by norm_num) lis_3457 (by norm_num)
+
+private lemma lis_3671 : (524.679885 : ℝ) ≤ liPV (3671 : ℝ) :=
+  li_step_gen (a := 3559) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (537/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.177235 : ℝ)))
+    (by norm_num) lis_3559 (by norm_num)
+
+private lemma lis_3769 : (536.599721 : ℝ) ≤ liPV (3769 : ℝ) :=
+  li_step_gen (a := 3671) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (425/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.208220 : ℝ)))
+    (by norm_num) lis_3671 (by norm_num)
+
+private lemma lis_3877 : (549.692348 : ℝ) ≤ liPV (3877 : ℝ) :=
+  li_step_gen (a := 3769) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (327/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.234565 : ℝ)))
+    (by norm_num) lis_3769 (by norm_num)
+
+private lemma lis_3989 : (563.223352 : ℝ) ≤ liPV (3989 : ℝ) :=
+  li_step_gen (a := 3877) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (219/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.262817 : ℝ)))
+    (by norm_num) lis_3877 (by norm_num)
+
+private lemma lis_4093 : (575.746905 : ℝ) ≤ liPV (4093 : ℝ) :=
+  li_step_gen (a := 3989) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (107/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.291296 : ℝ)))
+    (by norm_num) lis_3989 (by norm_num)
+
+private lemma lis_4211 : (589.910065 : ℝ) ≤ liPV (4211 : ℝ) :=
+  li_step_gen (a := 4093) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 12 (3/4096 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.317034 : ℝ)))
+    (by norm_num) lis_4093 (by norm_num)
+
+private lemma lis_4297 : (600.202243 : ℝ) ≤ liPV (4297 : ℝ) :=
+  li_step_gen (a := 4211) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3981/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.345636 : ℝ)))
+    (by norm_num) lis_4211 (by norm_num)
+
+private lemma lis_4421 : (614.998915 : ℝ) ≤ liPV (4421 : ℝ) :=
+  li_step_gen (a := 4297) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3895/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.365809 : ℝ)))
+    (by norm_num) lis_4297 (by norm_num)
+
+private lemma lis_4523 : (627.133447 : ℝ) ≤ liPV (4523 : ℝ) :=
+  li_step_gen (a := 4421) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3771/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.394211 : ℝ)))
+    (by norm_num) lis_4421 (by norm_num)
+
+private lemma lis_4649 : (642.078391 : ℝ) ≤ liPV (4649 : ℝ) :=
+  li_step_gen (a := 4523) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3669/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.416993 : ℝ)))
+    (by norm_num) lis_4523 (by norm_num)
+
+private lemma lis_4787 : (658.391768 : ℝ) ≤ liPV (4787 : ℝ) :=
+  li_step_gen (a := 4649) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3543/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.444447 : ℝ)))
+    (by norm_num) lis_4649 (by norm_num)
+
+private lemma lis_4933 : (675.590576 : ℝ) ≤ liPV (4933 : ℝ) :=
+  li_step_gen (a := 4787) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3405/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.473683 : ℝ)))
+    (by norm_num) lis_4787 (by norm_num)
+
+private lemma lis_5051 : (689.447345 : ℝ) ≤ liPV (5051 : ℝ) :=
+  li_step_gen (a := 4933) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3259/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.503716 : ℝ)))
+    (by norm_num) lis_4933 (by norm_num)
+
+private lemma lis_5179 : (704.435565 : ℝ) ≤ liPV (5179 : ℝ) :=
+  li_step_gen (a := 5051) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3141/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.527350 : ℝ)))
+    (by norm_num) lis_5051 (by norm_num)
+
+private lemma lis_5323 : (721.245627 : ℝ) ≤ liPV (5323 : ℝ) :=
+  li_step_gen (a := 5179) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (3013/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.552373 : ℝ)))
+    (by norm_num) lis_5179 (by norm_num)
+
+private lemma lis_5471 : (738.467506 : ℝ) ≤ liPV (5471 : ℝ) :=
+  li_step_gen (a := 5323) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2869/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.579795 : ℝ)))
+    (by norm_num) lis_5323 (by norm_num)
+
+private lemma lis_5623 : (756.098601 : ℝ) ≤ liPV (5623 : ℝ) :=
+  li_step_gen (a := 5471) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2721/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.607218 : ℝ)))
+    (by norm_num) lis_5471 (by norm_num)
+
+private lemma lis_5749 : (770.672082 : ℝ) ≤ liPV (5749 : ℝ) :=
+  li_step_gen (a := 5623) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2569/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.634622 : ℝ)))
+    (by norm_num) lis_5623 (by norm_num)
+
+private lemma lis_5861 : (783.595357 : ℝ) ≤ liPV (5861 : ℝ) :=
+  li_step_gen (a := 5749) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2443/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.656782 : ℝ)))
+    (by norm_num) lis_5749 (by norm_num)
+
+private lemma lis_6007 : (800.399083 : ℝ) ≤ liPV (6007 : ℝ) :=
+  li_step_gen (a := 5861) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2331/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.676076 : ℝ)))
+    (by norm_num) lis_5861 (by norm_num)
+
+private lemma lis_6143 : (816.009706 : ℝ) ≤ liPV (6143 : ℝ) :=
+  li_step_gen (a := 6007) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2185/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.700681 : ℝ)))
+    (by norm_num) lis_6007 (by norm_num)
+
+private lemma lis_6277 : (831.352064 : ℝ) ≤ liPV (6277 : ℝ) :=
+  li_step_gen (a := 6143) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (2049/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.723069 : ℝ)))
+    (by norm_num) lis_6143 (by norm_num)
+
+private lemma lis_6379 : (843.005503 : ℝ) ≤ liPV (6379 : ℝ) :=
+  li_step_gen (a := 6277) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1915/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.744648 : ℝ)))
+    (by norm_num) lis_6277 (by norm_num)
+
+private lemma lis_6529 : (860.104313 : ℝ) ≤ liPV (6529 : ℝ) :=
+  li_step_gen (a := 6379) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1813/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.760767 : ℝ)))
+    (by norm_num) lis_6379 (by norm_num)
+
+private lemma lis_6679 : (877.158464 : ℝ) ≤ liPV (6679 : ℝ) :=
+  li_step_gen (a := 6529) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1663/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.784010 : ℝ)))
+    (by norm_num) lis_6529 (by norm_num)
+
+private lemma lis_6827 : (893.942662 : ℝ) ≤ liPV (6827 : ℝ) :=
+  li_step_gen (a := 6679) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1513/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.806724 : ℝ)))
+    (by norm_num) lis_6679 (by norm_num)
+
+private lemma lis_6961 : (909.103664 : ℝ) ≤ liPV (6961 : ℝ) :=
+  li_step_gen (a := 6827) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1365/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.828641 : ℝ)))
+    (by norm_num) lis_6827 (by norm_num)
+
+private lemma lis_7103 : (925.133845 : ℝ) ≤ liPV (7103 : ℝ) :=
+  li_step_gen (a := 6961) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1231/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.848079 : ℝ)))
+    (by norm_num) lis_6961 (by norm_num)
+
+private lemma lis_7243 : (940.902915 : ℝ) ≤ liPV (7243 : ℝ) :=
+  li_step_gen (a := 7103) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (1089/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.868273 : ℝ)))
+    (by norm_num) lis_7103 (by norm_num)
+
+private lemma lis_7417 : (960.453874 : ℝ) ≤ liPV (7417 : ℝ) :=
+  li_step_gen (a := 7243) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (949/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.887791 : ℝ)))
+    (by norm_num) lis_7243 (by norm_num)
+
+private lemma lis_7573 : (977.938627 : ℝ) ≤ liPV (7573 : ℝ) :=
+  li_step_gen (a := 7417) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (775/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.911530 : ℝ)))
+    (by norm_num) lis_7417 (by norm_num)
+
+private lemma lis_7703 : (992.478491 : ℝ) ≤ liPV (7703 : ℝ) :=
+  li_step_gen (a := 7573) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (619/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.932345 : ℝ)))
+    (by norm_num) lis_7573 (by norm_num)
+
+private lemma lis_7867 : (1010.782013 : ℝ) ≤ liPV (7867 : ℝ) :=
+  li_step_gen (a := 7703) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (489/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.949366 : ℝ)))
+    (by norm_num) lis_7703 (by norm_num)
+
+private lemma lis_8039 : (1029.932748 : ℝ) ≤ liPV (8039 : ℝ) :=
+  li_step_gen (a := 7867) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (325/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.970433 : ℝ)))
+    (by norm_num) lis_7867 (by norm_num)
+
+private lemma lis_8219 : (1049.925485 : ℝ) ≤ liPV (8219 : ℝ) :=
+  li_step_gen (a := 8039) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 13 (153/8192 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (8.992060 : ℝ)))
+    (by norm_num) lis_8039 (by norm_num)
+
+private lemma lis_8387 : (1068.541089 : ℝ) ≤ liPV (8387 : ℝ) :=
+  li_step_gen (a := 8219) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (8165/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.014455 : ℝ)))
+    (by norm_num) lis_8219 (by norm_num)
+
+private lemma lis_8581 : (1089.986533 : ℝ) ≤ liPV (8581 : ℝ) :=
+  li_step_gen (a := 8387) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7997/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.034630 : ℝ)))
+    (by norm_num) lis_8387 (by norm_num)
+
+private lemma lis_8741 : (1107.633376 : ℝ) ≤ liPV (8741 : ℝ) :=
+  li_step_gen (a := 8581) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7803/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.057445 : ℝ)))
+    (by norm_num) lis_8581 (by norm_num)
+
+private lemma lis_8893 : (1124.365008 : ℝ) ≤ liPV (8893 : ℝ) :=
+  li_step_gen (a := 8741) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7643/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.075886 : ℝ)))
+    (by norm_num) lis_8741 (by norm_num)
+
+private lemma lis_9049 : (1141.504321 : ℝ) ≤ liPV (9049 : ℝ) :=
+  li_step_gen (a := 8893) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7491/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.093102 : ℝ)))
+    (by norm_num) lis_8893 (by norm_num)
+
+private lemma lis_9209 : (1159.049486 : ℝ) ≤ liPV (9209 : ℝ) :=
+  li_step_gen (a := 9049) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7335/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.110472 : ℝ)))
+    (by norm_num) lis_9049 (by norm_num)
+
+private lemma lis_9377 : (1177.436036 : ℝ) ≤ liPV (9377 : ℝ) :=
+  li_step_gen (a := 9209) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7175/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.127983 : ℝ)))
+    (by norm_num) lis_9209 (by norm_num)
+
+private lemma lis_9511 : (1192.075723 : ℝ) ≤ liPV (9511 : ℝ) :=
+  li_step_gen (a := 9377) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (7007/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.146050 : ℝ)))
+    (by norm_num) lis_9377 (by norm_num)
+
+private lemma lis_9661 : (1208.436759 : ℝ) ≤ liPV (9661 : ℝ) :=
+  li_step_gen (a := 9511) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (6873/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.160231 : ℝ)))
+    (by norm_num) lis_9511 (by norm_num)
+
+private lemma lis_9803 : (1223.899731 : ℝ) ≤ liPV (9803 : ℝ) :=
+  li_step_gen (a := 9661) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (6723/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.175873 : ℝ)))
+    (by norm_num) lis_9661 (by norm_num)
+
+private lemma lis_9929 : (1237.600014 : ℝ) ≤ liPV (9929 : ℝ) :=
+  li_step_gen (a := 9803) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (6581/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.190459 : ℝ)))
+    (by norm_num) lis_9803 (by norm_num)
+
+private lemma lis_10091 : (1255.186932 : ℝ) ≤ liPV (10091 : ℝ) :=
+  li_step_gen (a := 9929) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (6455/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.203227 : ℝ)))
+    (by norm_num) lis_9929 (by norm_num)
+
+private lemma lis_10201 : (1267.111230 : ℝ) ≤ liPV (10201 : ℝ) :=
+  li_step_gen (a := 10091) (by norm_num) (by norm_num)
+    (le_trans (log_le_ser 14 (6293/16384 : ℝ) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num [Finset.sum_range_succ] : _ ≤ (9.219408 : ℝ)))
+    (by norm_num) lis_10091 (by norm_num)
+
+private lemma pcR_3001 : ((Finset.range 3001).filter (fun n => n.Prime)).card = 430 :=
+  pc_3001
+
+private lemma pcR_3089 : ((Finset.range 3089).filter (fun n => n.Prime)).card = 441 := by
+  rw [card_range_split (by norm_num : 3001 ≤ 3089), pcR_3001, card_Ico_trial (by norm_num : 3089 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3209 : ((Finset.range 3209).filter (fun n => n.Prime)).card = 453 := by
+  rw [card_range_split (by norm_num : 3089 ≤ 3209), pcR_3089, card_Ico_trial (by norm_num : 3209 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3323 : ((Finset.range 3323).filter (fun n => n.Prime)).card = 467 := by
+  rw [card_range_split (by norm_num : 3209 ≤ 3323), pcR_3209, card_Ico_trial (by norm_num : 3323 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3457 : ((Finset.range 3457).filter (fun n => n.Prime)).card = 482 := by
+  rw [card_range_split (by norm_num : 3323 ≤ 3457), pcR_3323, card_Ico_trial (by norm_num : 3457 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3559 : ((Finset.range 3559).filter (fun n => n.Prime)).card = 498 := by
+  rw [card_range_split (by norm_num : 3457 ≤ 3559), pcR_3457, card_Ico_trial (by norm_num : 3559 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3671 : ((Finset.range 3671).filter (fun n => n.Prime)).card = 511 := by
+  rw [card_range_split (by norm_num : 3559 ≤ 3671), pcR_3559, card_Ico_trial (by norm_num : 3671 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3769 : ((Finset.range 3769).filter (fun n => n.Prime)).card = 524 := by
+  rw [card_range_split (by norm_num : 3671 ≤ 3769), pcR_3671, card_Ico_trial (by norm_num : 3769 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3877 : ((Finset.range 3877).filter (fun n => n.Prime)).card = 536 := by
+  rw [card_range_split (by norm_num : 3769 ≤ 3877), pcR_3769, card_Ico_trial (by norm_num : 3877 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_3989 : ((Finset.range 3989).filter (fun n => n.Prime)).card = 549 := by
+  rw [card_range_split (by norm_num : 3877 ≤ 3989), pcR_3877, card_Ico_trial (by norm_num : 3989 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4093 : ((Finset.range 4093).filter (fun n => n.Prime)).card = 563 := by
+  rw [card_range_split (by norm_num : 3989 ≤ 4093), pcR_3989, card_Ico_trial (by norm_num : 4093 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4211 : ((Finset.range 4211).filter (fun n => n.Prime)).card = 575 := by
+  rw [card_range_split (by norm_num : 4093 ≤ 4211), pcR_4093, card_Ico_trial (by norm_num : 4211 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4297 : ((Finset.range 4297).filter (fun n => n.Prime)).card = 589 := by
+  rw [card_range_split (by norm_num : 4211 ≤ 4297), pcR_4211, card_Ico_trial (by norm_num : 4297 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4421 : ((Finset.range 4421).filter (fun n => n.Prime)).card = 600 := by
+  rw [card_range_split (by norm_num : 4297 ≤ 4421), pcR_4297, card_Ico_trial (by norm_num : 4421 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4523 : ((Finset.range 4523).filter (fun n => n.Prime)).card = 614 := by
+  rw [card_range_split (by norm_num : 4421 ≤ 4523), pcR_4421, card_Ico_trial (by norm_num : 4523 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4649 : ((Finset.range 4649).filter (fun n => n.Prime)).card = 627 := by
+  rw [card_range_split (by norm_num : 4523 ≤ 4649), pcR_4523, card_Ico_trial (by norm_num : 4649 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4787 : ((Finset.range 4787).filter (fun n => n.Prime)).card = 642 := by
+  rw [card_range_split (by norm_num : 4649 ≤ 4787), pcR_4649, card_Ico_trial (by norm_num : 4787 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_4933 : ((Finset.range 4933).filter (fun n => n.Prime)).card = 658 := by
+  rw [card_range_split (by norm_num : 4787 ≤ 4933), pcR_4787, card_Ico_trial (by norm_num : 4933 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5051 : ((Finset.range 5051).filter (fun n => n.Prime)).card = 675 := by
+  rw [card_range_split (by norm_num : 4933 ≤ 5051), pcR_4933, card_Ico_trial (by norm_num : 5051 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5179 : ((Finset.range 5179).filter (fun n => n.Prime)).card = 689 := by
+  rw [card_range_split (by norm_num : 5051 ≤ 5179), pcR_5051, card_Ico_trial (by norm_num : 5179 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5323 : ((Finset.range 5323).filter (fun n => n.Prime)).card = 704 := by
+  rw [card_range_split (by norm_num : 5179 ≤ 5323), pcR_5179, card_Ico_trial (by norm_num : 5323 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5471 : ((Finset.range 5471).filter (fun n => n.Prime)).card = 721 := by
+  rw [card_range_split (by norm_num : 5323 ≤ 5471), pcR_5323, card_Ico_trial (by norm_num : 5471 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5623 : ((Finset.range 5623).filter (fun n => n.Prime)).card = 738 := by
+  rw [card_range_split (by norm_num : 5471 ≤ 5623), pcR_5471, card_Ico_trial (by norm_num : 5623 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5749 : ((Finset.range 5749).filter (fun n => n.Prime)).card = 756 := by
+  rw [card_range_split (by norm_num : 5623 ≤ 5749), pcR_5623, card_Ico_trial (by norm_num : 5749 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_5861 : ((Finset.range 5861).filter (fun n => n.Prime)).card = 770 := by
+  rw [card_range_split (by norm_num : 5749 ≤ 5861), pcR_5749, card_Ico_trial (by norm_num : 5861 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6007 : ((Finset.range 6007).filter (fun n => n.Prime)).card = 783 := by
+  rw [card_range_split (by norm_num : 5861 ≤ 6007), pcR_5861, card_Ico_trial (by norm_num : 6007 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6143 : ((Finset.range 6143).filter (fun n => n.Prime)).card = 800 := by
+  rw [card_range_split (by norm_num : 6007 ≤ 6143), pcR_6007, card_Ico_trial (by norm_num : 6143 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6277 : ((Finset.range 6277).filter (fun n => n.Prime)).card = 816 := by
+  rw [card_range_split (by norm_num : 6143 ≤ 6277), pcR_6143, card_Ico_trial (by norm_num : 6277 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6379 : ((Finset.range 6379).filter (fun n => n.Prime)).card = 831 := by
+  rw [card_range_split (by norm_num : 6277 ≤ 6379), pcR_6277, card_Ico_trial (by norm_num : 6379 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6529 : ((Finset.range 6529).filter (fun n => n.Prime)).card = 843 := by
+  rw [card_range_split (by norm_num : 6379 ≤ 6529), pcR_6379, card_Ico_trial (by norm_num : 6529 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6679 : ((Finset.range 6679).filter (fun n => n.Prime)).card = 860 := by
+  rw [card_range_split (by norm_num : 6529 ≤ 6679), pcR_6529, card_Ico_trial (by norm_num : 6679 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6827 : ((Finset.range 6827).filter (fun n => n.Prime)).card = 877 := by
+  rw [card_range_split (by norm_num : 6679 ≤ 6827), pcR_6679, card_Ico_trial (by norm_num : 6827 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_6961 : ((Finset.range 6961).filter (fun n => n.Prime)).card = 893 := by
+  rw [card_range_split (by norm_num : 6827 ≤ 6961), pcR_6827, card_Ico_trial (by norm_num : 6961 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_7103 : ((Finset.range 7103).filter (fun n => n.Prime)).card = 909 := by
+  rw [card_range_split (by norm_num : 6961 ≤ 7103), pcR_6961, card_Ico_trial (by norm_num : 7103 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_7243 : ((Finset.range 7243).filter (fun n => n.Prime)).card = 925 := by
+  rw [card_range_split (by norm_num : 7103 ≤ 7243), pcR_7103, card_Ico_trial (by norm_num : 7243 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_7417 : ((Finset.range 7417).filter (fun n => n.Prime)).card = 940 := by
+  rw [card_range_split (by norm_num : 7243 ≤ 7417), pcR_7243, card_Ico_trial (by norm_num : 7417 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_7573 : ((Finset.range 7573).filter (fun n => n.Prime)).card = 960 := by
+  rw [card_range_split (by norm_num : 7417 ≤ 7573), pcR_7417, card_Ico_trial (by norm_num : 7573 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_7703 : ((Finset.range 7703).filter (fun n => n.Prime)).card = 977 := by
+  rw [card_range_split (by norm_num : 7573 ≤ 7703), pcR_7573, card_Ico_trial (by norm_num : 7703 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_7867 : ((Finset.range 7867).filter (fun n => n.Prime)).card = 992 := by
+  rw [card_range_split (by norm_num : 7703 ≤ 7867), pcR_7703, card_Ico_trial (by norm_num : 7867 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_8039 : ((Finset.range 8039).filter (fun n => n.Prime)).card = 1010 := by
+  rw [card_range_split (by norm_num : 7867 ≤ 8039), pcR_7867, card_Ico_trial (by norm_num : 8039 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_8219 : ((Finset.range 8219).filter (fun n => n.Prime)).card = 1029 := by
+  rw [card_range_split (by norm_num : 8039 ≤ 8219), pcR_8039, card_Ico_trial (by norm_num : 8219 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_8387 : ((Finset.range 8387).filter (fun n => n.Prime)).card = 1049 := by
+  rw [card_range_split (by norm_num : 8219 ≤ 8387), pcR_8219, card_Ico_trial (by norm_num : 8387 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_8581 : ((Finset.range 8581).filter (fun n => n.Prime)).card = 1068 := by
+  rw [card_range_split (by norm_num : 8387 ≤ 8581), pcR_8387, card_Ico_trial (by norm_num : 8581 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_8741 : ((Finset.range 8741).filter (fun n => n.Prime)).card = 1089 := by
+  rw [card_range_split (by norm_num : 8581 ≤ 8741), pcR_8581, card_Ico_trial (by norm_num : 8741 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_8893 : ((Finset.range 8893).filter (fun n => n.Prime)).card = 1107 := by
+  rw [card_range_split (by norm_num : 8741 ≤ 8893), pcR_8741, card_Ico_trial (by norm_num : 8893 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9049 : ((Finset.range 9049).filter (fun n => n.Prime)).card = 1124 := by
+  rw [card_range_split (by norm_num : 8893 ≤ 9049), pcR_8893, card_Ico_trial (by norm_num : 9049 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9209 : ((Finset.range 9209).filter (fun n => n.Prime)).card = 1141 := by
+  rw [card_range_split (by norm_num : 9049 ≤ 9209), pcR_9049, card_Ico_trial (by norm_num : 9209 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9377 : ((Finset.range 9377).filter (fun n => n.Prime)).card = 1159 := by
+  rw [card_range_split (by norm_num : 9209 ≤ 9377), pcR_9209, card_Ico_trial (by norm_num : 9377 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9511 : ((Finset.range 9511).filter (fun n => n.Prime)).card = 1177 := by
+  rw [card_range_split (by norm_num : 9377 ≤ 9511), pcR_9377, card_Ico_trial (by norm_num : 9511 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9661 : ((Finset.range 9661).filter (fun n => n.Prime)).card = 1192 := by
+  rw [card_range_split (by norm_num : 9511 ≤ 9661), pcR_9511, card_Ico_trial (by norm_num : 9661 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9803 : ((Finset.range 9803).filter (fun n => n.Prime)).card = 1208 := by
+  rw [card_range_split (by norm_num : 9661 ≤ 9803), pcR_9661, card_Ico_trial (by norm_num : 9803 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_9929 : ((Finset.range 9929).filter (fun n => n.Prime)).card = 1223 := by
+  rw [card_range_split (by norm_num : 9803 ≤ 9929), pcR_9803, card_Ico_trial (by norm_num : 9929 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_10091 : ((Finset.range 10091).filter (fun n => n.Prime)).card = 1237 := by
+  rw [card_range_split (by norm_num : 9929 ≤ 10091), pcR_9929, card_Ico_trial (by norm_num : 10091 ≤ 10201)]
+  decide +kernel
+
+private lemma pcR_10201 : ((Finset.range 10201).filter (fun n => n.Prime)).card = 1252 := by
+  rw [card_range_split (by norm_num : 10091 ≤ 10201), pcR_10091, card_Ico_trial (by norm_num : 10201 ≤ 10201)]
+  decide +kernel
+
+
 /-- LEAF: Step 2 of the split. Positivity on the lower middle range: for every
 prime `p` with `3000 < p ≤ 10 ^ 7`, `primeCount p < liPV p`. One strict
 inequality on a proper subrange of the target's prime range. -/
 theorem leaf_pi_pos_low_mid : ∀ p : ℕ, p.Prime → 3000 < p → p ≤ 10 ^ 7 →
     primeCount p < liPV p := by
+  intro p hp h3000 h7
+  rcases Nat.lt_or_ge p 3089 with hb0 | hb0
+  · exact blk_gen (A := 3000) (by norm_num) (by omega) hb0 pcR_3089 (by exact_mod_cast li_step_63) (by norm_num)
+  rcases Nat.lt_or_ge p 3209 with hb1 | hb1
+  · exact blk_gen (A := 3089) (by norm_num) (by omega) hb1 pcR_3209 (by exact_mod_cast lis_3089) (by norm_num)
+  rcases Nat.lt_or_ge p 3323 with hb2 | hb2
+  · exact blk_gen (A := 3209) (by norm_num) (by omega) hb2 pcR_3323 (by exact_mod_cast lis_3209) (by norm_num)
+  rcases Nat.lt_or_ge p 3457 with hb3 | hb3
+  · exact blk_gen (A := 3323) (by norm_num) (by omega) hb3 pcR_3457 (by exact_mod_cast lis_3323) (by norm_num)
+  rcases Nat.lt_or_ge p 3559 with hb4 | hb4
+  · exact blk_gen (A := 3457) (by norm_num) (by omega) hb4 pcR_3559 (by exact_mod_cast lis_3457) (by norm_num)
+  rcases Nat.lt_or_ge p 3671 with hb5 | hb5
+  · exact blk_gen (A := 3559) (by norm_num) (by omega) hb5 pcR_3671 (by exact_mod_cast lis_3559) (by norm_num)
+  rcases Nat.lt_or_ge p 3769 with hb6 | hb6
+  · exact blk_gen (A := 3671) (by norm_num) (by omega) hb6 pcR_3769 (by exact_mod_cast lis_3671) (by norm_num)
+  rcases Nat.lt_or_ge p 3877 with hb7 | hb7
+  · exact blk_gen (A := 3769) (by norm_num) (by omega) hb7 pcR_3877 (by exact_mod_cast lis_3769) (by norm_num)
+  rcases Nat.lt_or_ge p 3989 with hb8 | hb8
+  · exact blk_gen (A := 3877) (by norm_num) (by omega) hb8 pcR_3989 (by exact_mod_cast lis_3877) (by norm_num)
+  rcases Nat.lt_or_ge p 4093 with hb9 | hb9
+  · exact blk_gen (A := 3989) (by norm_num) (by omega) hb9 pcR_4093 (by exact_mod_cast lis_3989) (by norm_num)
+  rcases Nat.lt_or_ge p 4211 with hb10 | hb10
+  · exact blk_gen (A := 4093) (by norm_num) (by omega) hb10 pcR_4211 (by exact_mod_cast lis_4093) (by norm_num)
+  rcases Nat.lt_or_ge p 4297 with hb11 | hb11
+  · exact blk_gen (A := 4211) (by norm_num) (by omega) hb11 pcR_4297 (by exact_mod_cast lis_4211) (by norm_num)
+  rcases Nat.lt_or_ge p 4421 with hb12 | hb12
+  · exact blk_gen (A := 4297) (by norm_num) (by omega) hb12 pcR_4421 (by exact_mod_cast lis_4297) (by norm_num)
+  rcases Nat.lt_or_ge p 4523 with hb13 | hb13
+  · exact blk_gen (A := 4421) (by norm_num) (by omega) hb13 pcR_4523 (by exact_mod_cast lis_4421) (by norm_num)
+  rcases Nat.lt_or_ge p 4649 with hb14 | hb14
+  · exact blk_gen (A := 4523) (by norm_num) (by omega) hb14 pcR_4649 (by exact_mod_cast lis_4523) (by norm_num)
+  rcases Nat.lt_or_ge p 4787 with hb15 | hb15
+  · exact blk_gen (A := 4649) (by norm_num) (by omega) hb15 pcR_4787 (by exact_mod_cast lis_4649) (by norm_num)
+  rcases Nat.lt_or_ge p 4933 with hb16 | hb16
+  · exact blk_gen (A := 4787) (by norm_num) (by omega) hb16 pcR_4933 (by exact_mod_cast lis_4787) (by norm_num)
+  rcases Nat.lt_or_ge p 5051 with hb17 | hb17
+  · exact blk_gen (A := 4933) (by norm_num) (by omega) hb17 pcR_5051 (by exact_mod_cast lis_4933) (by norm_num)
+  rcases Nat.lt_or_ge p 5179 with hb18 | hb18
+  · exact blk_gen (A := 5051) (by norm_num) (by omega) hb18 pcR_5179 (by exact_mod_cast lis_5051) (by norm_num)
+  rcases Nat.lt_or_ge p 5323 with hb19 | hb19
+  · exact blk_gen (A := 5179) (by norm_num) (by omega) hb19 pcR_5323 (by exact_mod_cast lis_5179) (by norm_num)
+  rcases Nat.lt_or_ge p 5471 with hb20 | hb20
+  · exact blk_gen (A := 5323) (by norm_num) (by omega) hb20 pcR_5471 (by exact_mod_cast lis_5323) (by norm_num)
+  rcases Nat.lt_or_ge p 5623 with hb21 | hb21
+  · exact blk_gen (A := 5471) (by norm_num) (by omega) hb21 pcR_5623 (by exact_mod_cast lis_5471) (by norm_num)
+  rcases Nat.lt_or_ge p 5749 with hb22 | hb22
+  · exact blk_gen (A := 5623) (by norm_num) (by omega) hb22 pcR_5749 (by exact_mod_cast lis_5623) (by norm_num)
+  rcases Nat.lt_or_ge p 5861 with hb23 | hb23
+  · exact blk_gen (A := 5749) (by norm_num) (by omega) hb23 pcR_5861 (by exact_mod_cast lis_5749) (by norm_num)
+  rcases Nat.lt_or_ge p 6007 with hb24 | hb24
+  · exact blk_gen (A := 5861) (by norm_num) (by omega) hb24 pcR_6007 (by exact_mod_cast lis_5861) (by norm_num)
+  rcases Nat.lt_or_ge p 6143 with hb25 | hb25
+  · exact blk_gen (A := 6007) (by norm_num) (by omega) hb25 pcR_6143 (by exact_mod_cast lis_6007) (by norm_num)
+  rcases Nat.lt_or_ge p 6277 with hb26 | hb26
+  · exact blk_gen (A := 6143) (by norm_num) (by omega) hb26 pcR_6277 (by exact_mod_cast lis_6143) (by norm_num)
+  rcases Nat.lt_or_ge p 6379 with hb27 | hb27
+  · exact blk_gen (A := 6277) (by norm_num) (by omega) hb27 pcR_6379 (by exact_mod_cast lis_6277) (by norm_num)
+  rcases Nat.lt_or_ge p 6529 with hb28 | hb28
+  · exact blk_gen (A := 6379) (by norm_num) (by omega) hb28 pcR_6529 (by exact_mod_cast lis_6379) (by norm_num)
+  rcases Nat.lt_or_ge p 6679 with hb29 | hb29
+  · exact blk_gen (A := 6529) (by norm_num) (by omega) hb29 pcR_6679 (by exact_mod_cast lis_6529) (by norm_num)
+  rcases Nat.lt_or_ge p 6827 with hb30 | hb30
+  · exact blk_gen (A := 6679) (by norm_num) (by omega) hb30 pcR_6827 (by exact_mod_cast lis_6679) (by norm_num)
+  rcases Nat.lt_or_ge p 6961 with hb31 | hb31
+  · exact blk_gen (A := 6827) (by norm_num) (by omega) hb31 pcR_6961 (by exact_mod_cast lis_6827) (by norm_num)
+  rcases Nat.lt_or_ge p 7103 with hb32 | hb32
+  · exact blk_gen (A := 6961) (by norm_num) (by omega) hb32 pcR_7103 (by exact_mod_cast lis_6961) (by norm_num)
+  rcases Nat.lt_or_ge p 7243 with hb33 | hb33
+  · exact blk_gen (A := 7103) (by norm_num) (by omega) hb33 pcR_7243 (by exact_mod_cast lis_7103) (by norm_num)
+  rcases Nat.lt_or_ge p 7417 with hb34 | hb34
+  · exact blk_gen (A := 7243) (by norm_num) (by omega) hb34 pcR_7417 (by exact_mod_cast lis_7243) (by norm_num)
+  rcases Nat.lt_or_ge p 7573 with hb35 | hb35
+  · exact blk_gen (A := 7417) (by norm_num) (by omega) hb35 pcR_7573 (by exact_mod_cast lis_7417) (by norm_num)
+  rcases Nat.lt_or_ge p 7703 with hb36 | hb36
+  · exact blk_gen (A := 7573) (by norm_num) (by omega) hb36 pcR_7703 (by exact_mod_cast lis_7573) (by norm_num)
+  rcases Nat.lt_or_ge p 7867 with hb37 | hb37
+  · exact blk_gen (A := 7703) (by norm_num) (by omega) hb37 pcR_7867 (by exact_mod_cast lis_7703) (by norm_num)
+  rcases Nat.lt_or_ge p 8039 with hb38 | hb38
+  · exact blk_gen (A := 7867) (by norm_num) (by omega) hb38 pcR_8039 (by exact_mod_cast lis_7867) (by norm_num)
+  rcases Nat.lt_or_ge p 8219 with hb39 | hb39
+  · exact blk_gen (A := 8039) (by norm_num) (by omega) hb39 pcR_8219 (by exact_mod_cast lis_8039) (by norm_num)
+  rcases Nat.lt_or_ge p 8387 with hb40 | hb40
+  · exact blk_gen (A := 8219) (by norm_num) (by omega) hb40 pcR_8387 (by exact_mod_cast lis_8219) (by norm_num)
+  rcases Nat.lt_or_ge p 8581 with hb41 | hb41
+  · exact blk_gen (A := 8387) (by norm_num) (by omega) hb41 pcR_8581 (by exact_mod_cast lis_8387) (by norm_num)
+  rcases Nat.lt_or_ge p 8741 with hb42 | hb42
+  · exact blk_gen (A := 8581) (by norm_num) (by omega) hb42 pcR_8741 (by exact_mod_cast lis_8581) (by norm_num)
+  rcases Nat.lt_or_ge p 8893 with hb43 | hb43
+  · exact blk_gen (A := 8741) (by norm_num) (by omega) hb43 pcR_8893 (by exact_mod_cast lis_8741) (by norm_num)
+  rcases Nat.lt_or_ge p 9049 with hb44 | hb44
+  · exact blk_gen (A := 8893) (by norm_num) (by omega) hb44 pcR_9049 (by exact_mod_cast lis_8893) (by norm_num)
+  rcases Nat.lt_or_ge p 9209 with hb45 | hb45
+  · exact blk_gen (A := 9049) (by norm_num) (by omega) hb45 pcR_9209 (by exact_mod_cast lis_9049) (by norm_num)
+  rcases Nat.lt_or_ge p 9377 with hb46 | hb46
+  · exact blk_gen (A := 9209) (by norm_num) (by omega) hb46 pcR_9377 (by exact_mod_cast lis_9209) (by norm_num)
+  rcases Nat.lt_or_ge p 9511 with hb47 | hb47
+  · exact blk_gen (A := 9377) (by norm_num) (by omega) hb47 pcR_9511 (by exact_mod_cast lis_9377) (by norm_num)
+  rcases Nat.lt_or_ge p 9661 with hb48 | hb48
+  · exact blk_gen (A := 9511) (by norm_num) (by omega) hb48 pcR_9661 (by exact_mod_cast lis_9511) (by norm_num)
+  rcases Nat.lt_or_ge p 9803 with hb49 | hb49
+  · exact blk_gen (A := 9661) (by norm_num) (by omega) hb49 pcR_9803 (by exact_mod_cast lis_9661) (by norm_num)
+  rcases Nat.lt_or_ge p 9929 with hb50 | hb50
+  · exact blk_gen (A := 9803) (by norm_num) (by omega) hb50 pcR_9929 (by exact_mod_cast lis_9803) (by norm_num)
+  rcases Nat.lt_or_ge p 10091 with hb51 | hb51
+  · exact blk_gen (A := 9929) (by norm_num) (by omega) hb51 pcR_10091 (by exact_mod_cast lis_9929) (by norm_num)
+  rcases Nat.lt_or_ge p 10201 with hb52 | hb52
+  · exact blk_gen (A := 10091) (by norm_num) (by omega) hb52 pcR_10201 (by exact_mod_cast lis_10091) (by norm_num)
+  -- remaining range 10201 ≤ p ≤ 10 ^ 7
   sorry
 
 /-- LEAF: Step 3 of the split. Positivity on the upper middle range: for every
