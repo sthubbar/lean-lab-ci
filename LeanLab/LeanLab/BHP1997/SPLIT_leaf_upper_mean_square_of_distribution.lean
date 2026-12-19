@@ -34,6 +34,28 @@ import LeanLab.BHP1997.SPLIT_upper_short_coefficient
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 
+/-- At modulus one the character group is the single trivial character. -/
+lemma dirichletCharacter_one_eq_one (χ : DirichletCharacter ℂ 1) : χ = 1 :=
+  Subsingleton.elim _ _
+
+/-- At modulus one the sum over the character group is the term of the trivial character. -/
+lemma sum_dirichletCharacter_one (f : DirichletCharacter ℂ 1 → ℝ) :
+    ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ 1)), f χ = f 1 := by
+  rw [Finset.sum_eq_single (1 : DirichletCharacter ℂ 1)]
+  · intro χ _ hχ
+    exact absurd (dirichletCharacter_one_eq_one χ) hχ
+  · intro h
+    exact absurd (Finset.mem_univ _) h
+
+/-- At modulus one every value of the trivial character is one and its `δ` is one, so the
+window sum of the leaf is the plain window sum of `b1 x m - v / log Y`. -/
+lemma window_term_modulus_one (χ : DirichletCharacter ℂ 1) (b : ℂ) (m : ℕ) (w : ℂ) :
+    b * χ (m : ZMod 1) - Thm2.delta χ * w = b - w := by
+  have hχ := dirichletCharacter_one_eq_one χ
+  subst hχ
+  have hu : IsUnit (m : ZMod 1) := isUnit_of_subsingleton _
+  simp [Thm2.delta, MulChar.one_apply hu]
+
 /-- LEAF: 1 of 3, the modulus one case of the mean square clause. At `q = 1` the character
 group has one element, so the averaged square is the square of a single short-window sum and no
 exceptional set is needed; the divisor bound and the distribution clause are carried as
