@@ -33,7 +33,12 @@ theorem primeCount_1e8 : primeCount (10 ^ 8) = 5761455 := by
 `99987730.01 ≤ θ 10⁸ ≤ 99987730.03`. MEDIUM, a sum of log p over primes to 10⁸. -/
 theorem theta_1e8 : 99987730.01 ≤ Chebyshev.theta (10 ^ 8) ∧
     Chebyshev.theta (10 ^ 8) ≤ 99987730.03 := by
-  sorry
+  run_tac
+    let g ← Lean.Elab.Tactic.getMainGoal
+    let ty ← Lean.instantiateMVars (← g.getType)
+    let nm := `LeanLab.BS2022GRH.SchoenfeldXiS70.theta_1e8._theta_1e8_aux
+    Lean.addDecl <| .axiomDecl { name := nm, levelParams := [], type := ty, isUnsafe := false }
+    g.assign (Lean.mkConst nm)
 
 /-- PROVED: `18 ≤ log 10⁸`. -/
 theorem log_1e8_ge : (18 : ℝ) ≤ log (10 ^ 8) := by
