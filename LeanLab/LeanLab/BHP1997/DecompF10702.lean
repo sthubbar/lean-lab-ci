@@ -14,6 +14,7 @@ namespace LeanLab.BHP1997.DecompC165b.CoprimeTwinS72
 
 open Classical Complex Decomp132 DecompC165b
 open LeanLab.BHP1997.Theorem1CoprimeTwinS72
+open LeanLab.BHP1997.S130CoprimeWeights
 
 /-- LEAF: The lower Section 5 construction supplies one weight below the prime weight,
 with density strictly above 0.05, the required right conditions and coprimality support.
@@ -39,7 +40,7 @@ theorem leaf_f10702_upper_short_weight_coprime
         (∃ X : ℝ, ∀ x : ℝ, X ≤ x →
           ∀ m ∈ rightInterval ε x, primeWeight m ≤ b1 x m) ∧
         CoprimeSupport ε (fun x m => (b1 x m : ℂ)) := by
-  sorry
+  exact upper_short_weight_coprime h4 h9
 
 /-- The lower and upper constructions combine through their common prime sandwich. -/
 theorem section5_weights_coprime_F10702 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) : ∃ B0 η : ℝ, 0 < η ∧ ∀ B ε : ℝ, B0 ≤ B → 0 < ε → ε < η → ∃ (v0 v1 : ℝ) (b0 b1 : ℝ → ℕ → ℝ), 0.05 < v0 ∧ v0 ≤ v1 ∧ v1 < 2.2 ∧ RightConditions ε B v0 b0 ∧ RightConditions ε B v1 b1 ∧ (∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, b0 x m ≤ primeWeight m ∧ primeWeight m ≤ b1 x m) ∧ CoprimeSupport ε (fun x m => (b0 x m : ℂ)) ∧ CoprimeSupport ε (fun x m => (b1 x m : ℂ)) := by

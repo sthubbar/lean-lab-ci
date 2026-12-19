@@ -14,6 +14,41 @@ noncomputable section
 namespace LeanLab.Cai2002
 
 open Classical in
+private lemma ppsPart_sum_prime_square_cut (R : Finset ℕ) (P : ℕ → Prop)
+    [DecidablePred P] (w : ℕ → ℂ) :
+    ∑ n ∈ R.filter (fun n => P n ∧ ¬ n.Prime), w n =
+      (∑ n ∈ R.filter (fun n => P n ∧ ∃ p : ℕ, p.Prime ∧ n = p ^ 2), w n) +
+      ∑ n ∈ R.filter (fun n => P n ∧ ¬ n.Prime ∧
+        ¬ ∃ p : ℕ, p.Prime ∧ n = p ^ 2), w n := by
+  let s := R.filter (fun n => P n ∧ ¬ n.Prime)
+  have hsplit := Finset.sum_filter_add_sum_filter_not s
+    (fun n : ℕ => ∃ p : ℕ, p.Prime ∧ n = p ^ 2) w
+  have hsq : s.filter (fun n : ℕ => ∃ p : ℕ, p.Prime ∧ n = p ^ 2) =
+      R.filter (fun n => P n ∧ ∃ p : ℕ, p.Prime ∧ n = p ^ 2) := by
+    ext n
+    simp only [s, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨hnR, hP, hnp⟩, hsq⟩
+      exact ⟨hnR, hP, hsq⟩
+    · rintro ⟨hnR, hP, p, hp, hn⟩
+      refine ⟨⟨hnR, hP, ?_⟩, ⟨p, hp, hn⟩⟩
+      rw [hn]
+      exact Nat.Prime.not_prime_pow (by norm_num)
+  have hhi : s.filter (fun n : ℕ => ¬ ∃ p : ℕ, p.Prime ∧ n = p ^ 2) =
+      R.filter (fun n => P n ∧ ¬ n.Prime ∧
+        ¬ ∃ p : ℕ, p.Prime ∧ n = p ^ 2) := by
+    ext n
+    simp only [s, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨hnR, hP, hnp⟩, hnsq⟩
+      exact ⟨hnR, hP, hnp, hnsq⟩
+    · rintro ⟨hnR, hP, hnp, hnsq⟩
+      exact ⟨⟨hnR, hP, hnp⟩, hnsq⟩
+  change ∑ n ∈ s, w n = _
+  rw [← hsq, ← hhi]
+  exact hsplit.symm
+
+open Classical in
 /-- LEAF: Separate the nonprime inner indices into prime squares and the remaining
 indices.  This finite decomposition and the triangle inequality reduce the full norm
 sum to the two restricted norm sums below. -/
@@ -48,7 +83,99 @@ theorem leaf_wu_R2_large_dyadic_pps_block_prime_power_part_prime_square_cut
                     ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
                       ¬ n.Prime ∧ ¬ ∃ p : ℕ, p.Prime ∧ n = p ^ 2)),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
-  sorry
+  classical
+  calc
+    ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+          ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+            ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+                (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+              (g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+                    ¬ n.Prime)),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
+        ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+          ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+            (‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+                (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+              (g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+                    ∃ p : ℕ, p.Prime ∧ n = p ^ 2)),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+            ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+                (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+              (g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+                    ¬ n.Prime ∧ ¬ ∃ p : ℕ, p.Prime ∧ n = p ^ 2)),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
+      apply Finset.sum_le_sum
+      intro f hf
+      apply Finset.sum_le_sum
+      intro χ hχ
+      have hdecomp :
+          (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+                  ¬ n.Prime)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) =
+          (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+                  ∃ p : ℕ, p.Prime ∧ n = p ^ 2)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) +
+          ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧
+                  ¬ n.Prime ∧ ¬ ∃ p : ℕ, p.Prime ∧ n = p ^ 2)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := by
+        rw [← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro l hl
+        rw [← mul_add]
+        congr 1
+        exact ppsPart_sum_prime_square_cut _ _ _
+      rw [hdecomp]
+      exact norm_add_le _ _
+    _ = _ := by simp only [Finset.sum_add_distrib]
+
+open Classical in
+private lemma ppsPart_prime_square_sum_reindex (N : ℕ) (P : ℕ → Prop)
+    [DecidablePred P] (w : ℕ → ℂ) :
+    ∑ n ∈ (range (N + 1)).filter (fun n => P n ∧
+        ∃ p : ℕ, p.Prime ∧ n = p ^ 2), w n =
+      ∑ p ∈ (range (N + 1)).filter (fun p => p.Prime ∧ p ^ 2 < N + 1 ∧ P (p ^ 2)),
+        w (p ^ 2) := by
+  have h : (range (N + 1)).filter (fun n => P n ∧
+        ∃ p : ℕ, p.Prime ∧ n = p ^ 2) =
+      ((range (N + 1)).filter (fun p => p.Prime ∧ p ^ 2 < N + 1 ∧ P (p ^ 2))).image
+        (fun p => p ^ 2) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
+    constructor
+    · rintro ⟨hnN, hP, p, hp, rfl⟩
+      have hpN : p < N + 1 := by
+        have hle : p ≤ p ^ 2 := by
+          rw [pow_two]
+          exact Nat.le_mul_of_pos_left p hp.pos
+        omega
+      exact ⟨p, ⟨hpN, hp, hnN, hP⟩, rfl⟩
+    · rintro ⟨p, ⟨hpN, hp, hpsq, hP⟩, rfl⟩
+      exact ⟨hpsq, hP, p, hp, rfl⟩
+  rw [h, Finset.sum_image (f := w) (g := fun p => p ^ 2)
+    (fun x _ y _ hxy => Nat.pow_left_injective (by norm_num : (2 : ℕ) ≠ 0) hxy)]
+
+private lemma ppsPart_vonMangoldt_prime_square {p : ℕ} (hp : p.Prime) :
+    (ArithmeticFunction.vonMangoldt (p ^ 2) : ℂ) = (Real.log p : ℂ) := by
+  rw [ArithmeticFunction.vonMangoldt_apply_pow (by norm_num : (2 : ℕ) ≠ 0),
+    ArithmeticFunction.vonMangoldt_apply_prime hp]
 
 open Classical in
 /-- LEAF: Estimate the prime-square part of one binary logarithm block.  Only indices
