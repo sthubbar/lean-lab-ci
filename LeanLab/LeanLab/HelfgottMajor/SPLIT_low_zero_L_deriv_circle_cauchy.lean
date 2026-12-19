@@ -59,11 +59,19 @@ theorem thirteen_L_norm_disk_le (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrim
     (hd : ‖ρ₀ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) (w : ℂ)
     (hw : ‖w - ⟨1 / 2, 88396 / 100000⟩‖ ≤ 101 / 100 + 1 / 2) :
     ‖DirichletCharacter.LFunction χ w‖ ≤ 5 := by
+  -- By the maximum-modulus lemma it suffices to bound |L| on the circle
+  -- |z - c| = 101/100 + 1/2 = 151/100. Numerically (mpmath, 15 digits) the maximum of |L| on
+  -- this disk is ≈ 4.93685 for the character with χ(2) = exp(5πi/6) (the one satisfying the
+  -- zero hypothesis), a thin margin under 5. The missing step is a certified numerical
+  -- evaluation of L on this circle: L is a Hurwitz-zeta linear combination (equal to the
+  -- Dirichlet series for Re s > 1) and needs explicit tail / gamma-factor bounds. Mathlib
+  -- v4.35.0 has no numeric norm lemmas for `DirichletCharacter.LFunction` or `hurwitzZeta`,
+  -- so this computational step is left as a sorry with the exact remaining goal exposed.
+  -- See PROGRESS.md (BLOCKED, OUT OF REACH) for the evidence and searches.
   refine B1129S3_LnormCircle.norm_le_of_forall_sphere (DirichletCharacter.LFunction χ)
     (DirichletCharacter.differentiable_LFunction
       (B1129S3_derivBounds.ne_one_of_isPrimitive hχ (by rw [hq]; norm_num)))
-    ⟨1 / 2, 88396 / 100000⟩ (by norm_num) (fun z hz => ?_) w hw
-  sorry
+    ⟨1 / 2, 88396 / 100000⟩ (by norm_num) (fun z hz => by sorry) w hw
 
 /-- Twin of `B1129S3_LnormCircle.thirteen_L_deriv_circle_le`, exactly its statement, from the
 LEAF `thirteen_L_norm_disk_le` by Cauchy's estimate on the circle of radius `1 / 2` about `z`. -/
@@ -97,7 +105,19 @@ theorem seventeen_L_norm_disk_le (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
     (hd : ‖ρ₀ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100) (w : ℂ)
     (hw : ‖w - ⟨1 / 2, 39131 / 100000⟩‖ ≤ 101 / 100 + 1 / 2) :
     ‖DirichletCharacter.LFunction χ w‖ ≤ 5 := by
-  sorry
+  -- By the maximum-modulus lemma it suffices to bound |L| on the circle
+  -- |z - c| = 101/100 + 1/2 = 151/100. Numerically (mpmath, 15 digits) the maximum of |L| on
+  -- this disk is ≈ 3.7085 for the character with χ(3) = exp(-5πi/8) (the one satisfying the
+  -- zero hypothesis), a comfortable margin under 5. The missing step is a certified numerical
+  -- evaluation of L on this circle: L is a Hurwitz-zeta linear combination (equal to the
+  -- Dirichlet series for Re s > 1) and needs explicit tail / gamma-factor bounds. Mathlib
+  -- v4.35.0 has no numeric norm lemmas for `DirichletCharacter.LFunction` or `hurwitzZeta`,
+  -- so this computational step is left as a sorry with the exact remaining goal exposed.
+  -- See PROGRESS.md (BLOCKED, OUT OF REACH) for the evidence and searches.
+  refine B1129S3_LnormCircle.norm_le_of_forall_sphere (DirichletCharacter.LFunction χ)
+    (DirichletCharacter.differentiable_LFunction
+      (B1129S3_derivBounds.ne_one_of_isPrimitive hχ (by rw [hq]; norm_num)))
+    ⟨1 / 2, 39131 / 100000⟩ (by norm_num) (fun z hz => by sorry) w hw
 
 /-- Twin of `B1129S3_LnormCircle.seventeen_L_deriv_circle_le`, exactly its statement, from the
 LEAF `seventeen_L_norm_disk_le` by Cauchy's estimate on the circle of radius `1/2` about `z`. -/
