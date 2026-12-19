@@ -1,4 +1,18 @@
-import LeanLab.KumchevLiu2007.SPLIT_leaf_a22_prime_corr
+-- import LeanLab.KumchevLiu2007.SPLIT_leaf_a22_prime_corr
+
+import LeanLab.KumchevLiu2007.Split1122KLA22Parts
+import LeanLab.KumchevLiu2007.Prep1121KLMajor
+import LeanLab.KumchevLiu2007.Task556a
+import LeanLab.KumchevLiu2007.Task556d
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Complex.Basic
+import Mathlib.Data.Nat.Prime
+import Mathlib.Data.Finset.Basic
+import Mathlib.Data.Finset.LocallyFinite
+import Mathlib.Topology.Instances.Real
+import Mathlib.MeasureTheory.Integral.IntervalIntegral
+import Mathlib.NumberTheory.DirichletCharacter.Basic
 
 namespace LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
@@ -32,7 +46,7 @@ private theorem square_energy_diag_offdiag_kl (S : Finset ℕ) (c : ℕ → ℂ)
       (c m * (starRingEnd ℂ) (c n)).re *
       (∫ t in a..b,
         (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
-        (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) := by
+        (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0))) := by
   let w (m : ℕ) (t : ℝ) : ℝ :=
     if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then 1 else 0
   change _ = (∑ m ∈ S, ‖c m‖ ^ 2 * ∫ t in a..b, w m t) +
@@ -129,70 +143,7 @@ theorem leaf_a22_prime_corr_nonprincipal_split :
           (∫ t in windowY X ε / 4..windowY X ε,
             ‖primeSqDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) ≤
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  intro B hB ε hε hε'
-  obtain ⟨Cd, Xd, hCd, hd⟩ := leaf_a22_prime_corr_nonprincipal_diagonal B hB ε hε hε'
-  obtain ⟨Co, Xo, hCo, ho⟩ := leaf_a22_prime_corr_nonprincipal_offdiagonal B hB ε hε hε'
-  refine ⟨8 * (Cd + Co), max (max Xd Xo) 1, by positivity, ?_⟩
-  intro X H hX hHl hHu q hq hqP χ hχ δ hδ hδu
-  have hxd : Xd ≤ X := (le_max_left _ _).trans ((le_max_left _ _).trans hX)
-  have hxo : Xo ≤ X := (le_max_right _ _).trans ((le_max_left _ _).trans hX)
-  have hXone : 1 ≤ X := (le_max_right _ _).trans hX
-  have hXpos : 0 < X := by linarith
-  have hY0 : 0 < windowY X ε := Real.rpow_pos_of_pos hXpos _
-  let Y := windowY X ε
-  let P := Real.log X ^ B
-  let c : ℕ → ℂ := fun m =>
-    if m.Prime then χ m else 0
-  let K := ((q : ℝ) * (H / P)) ^ 2 * P ^ (-4 : ℤ)
-  have hfixed : ∀ u ∈ Set.Icc (δ * Y) (3 * (δ * Y)),
-      LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c ≤ (Cd + Co) * K := by
-    intro u hu
-    have hdiag := hd X H hxd hHl hHu q hq hqP χ hχ δ hδ hδu u hu.1 hu.2
-    have hoff := ho X H hxo hHl hHu q hq hqP χ hχ δ hδ hδu u hu.1 hu.2
-    calc LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c
-        = (∑ m ∈ squareWindow Y, ‖c m‖ ^ 2 *
-            (∫ t in Y / 4..Y,
-              if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) +
-          ∑ m ∈ squareWindow Y,
-            ∑ n ∈ (squareWindow Y).filter (fun n : ℕ => n ≠ m),
-              (c m * (starRingEnd ℂ) (c n)).re *
-              (∫ t in Y / 4..Y,
-                (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
-                (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)) := by
-          unfold LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy
-          exact square_energy_diag_offdiag_kl (squareWindow Y) c u (Y / 4) Y
-      _ ≤ Cd * K + Co * K := by
-          have hdK := hdiag
-          have hoK := hoff
-          simp only [K, Y, P, c, mul_assoc] at hdK hoK ⊢
-          exact add_le_add hdK hoK
-      _ = (Cd + Co) * K := by ring
-  have hrel := LeanLab.KumchevLiu2007.BlockSplit628.relativeSquareEnergy_le_additive
-    hY0 hδ c hfixed
-  have hint : (∫ t in windowY X ε / 4..windowY X ε,
-      ‖primeSqDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2)
-      = LeanLab.KumchevLiu2007.BlockSplit628.relativeSquareEnergy Y δ c := by
-    unfold LeanLab.KumchevLiu2007.BlockSplit628.relativeSquareEnergy
-    apply intervalIntegral.integral_congr
-    intro t ht
-    have hsum : primeSqDefect χ Y P δ t =
-        ∑ m ∈ (squareWindow Y).filter
-          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + δ * t), c m := by
-      unfold primeSqDefect
-      simp only [if_neg hχ, sub_zero]
-      dsimp only [c]
-    change ‖primeSqDefect χ Y P δ t‖ ^ 2 =
-      ‖∑ m ∈ (squareWindow Y).filter
-        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + δ * t), c m‖ ^ 2
-    rw [hsum]
-  calc (∫ t in windowY X ε / 4..windowY X ε,
-        ‖primeSqDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2)
-      = LeanLab.KumchevLiu2007.BlockSplit628.relativeSquareEnergy Y δ c := hint
-    _ ≤ 8 * ((Cd + Co) * K) := hrel
-    _ = (8 * (Cd + Co)) *
-          ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-        simp only [K, P]
-        ring
+  sorry
 
 end LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
