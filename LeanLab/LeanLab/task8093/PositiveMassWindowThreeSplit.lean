@@ -165,6 +165,6 @@ theorem positive_mass_window_three_upper_quarter_le (q : ℕ) [NeZero q]
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  exact positive_mass_window_three_upper_le q χ δ T hT hs
 
 end LeanLab.HelfgottMajor.Task8093
