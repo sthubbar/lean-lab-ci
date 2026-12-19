@@ -9,6 +9,7 @@ import LeanLab.Ricci1937.Section2
 import LeanLab.Ricci1937.SigmaBar
 import LeanLab.PNTSieve.BrunBlocksRel
 import LeanLab.SchnirelmannGoldbach.PureSieve
+import LeanLab.Ricci1937.DecompJ365Support
 
 /-!
 Ricci 1937, Theorem D, pages 88 and 89.
@@ -7297,13 +7298,52 @@ theorem decompJ365_Z_lower_3_15 :
       c * ξ / Real.log ξ ^ 2 ≤ zCount 3 15 m ξ :=
   decomp338_Z_lower_3_15
 
+private lemma decompJ365SupportHeadMass_eq (i : ℕ) :
+    decompJ365SupportHeadMass i = decomp305HeadMass i := by
+  match i with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | n + 3 => rfl
+
+private lemma decompJ365SupportGreedyStep_eq (h Y w i : ℕ) :
+    decompJ365SupportGreedyStep h Y w i = decomp338GreedyStep h Y w i := by
+  simp only [decompJ365SupportGreedyStep, decomp338GreedyStep, decompJ365SupportHeadMass_eq]
+
+private lemma decompJ365SupportGreedyCutoff_eq (h Y t i : ℕ) :
+    decompJ365SupportGreedyCutoff h Y t i = decomp338GreedyCutoff h Y t i := by
+  induction i with
+  | zero =>
+    simp only [decompJ365SupportGreedyCutoff, decomp338GreedyCutoff,
+      decompJ365SupportGreedyStep_eq]
+  | succ i ih =>
+    simp only [decompJ365SupportGreedyCutoff, decomp338GreedyCutoff, ih,
+      decompJ365SupportGreedyStep_eq]
+
+private lemma decompJ365SupportEncodedGap_eq (h v t : ℕ) :
+    decompJ365SupportEncodedGap h v t = decomp338EncodedGap h v t := by
+  simp only [decompJ365SupportEncodedGap, decomp338EncodedGap]
+
 /-- LEAF. Pages 75, 88 and 90: the remaining positive lower count for Z.
 The upper estimate is decompJ365_zCount_upper; the lower count is decomp338_Z_lower_*,
 the `Decomp305a`/`Decomp338*` chain transcribed above. -/
 theorem decompJ365_Z_lower_2_366 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 2 366 m ξ := by
-  sorry
+  intro m hm
+  have hsupport : ∃ (Y₀ : ℕ), 4 ≤ Y₀ ∧ ∀ (Y : ℕ), Y₀ ≤ Y →
+      ∃ (δ κ : ℝ), 1 / ((2 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
+        1 / ((366 : ℝ) + 1) < δ * (1 / 2 : ℝ) ∧ 0 < κ ∧
+        ∃ (X : ℕ), ∀ (ξ h : ℕ), X ≤ ξ →
+          let t := ⌊(ξ : ℝ) ^ δ⌋₊
+          let v := ⌊(t : ℝ) ^ (1 / 2 : ℝ)⌋₊
+          let H := decomp338EncodedGap h v t
+          ∀ (S : Finset ℕ), S ⊆ Nat.primesLE t → (∀ j ∈ range (t + 1),
+            (S.filter (fun p => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
+              ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
+    simpa only [decompJ365SupportEncodedGap_eq, decompJ365SupportGreedyCutoff_eq]
+      using decompJ365_mixed_support_2_366
+  exact decomp338_mixed_Z_of_support 2 366 (1 / 2 : ℝ) (by norm_num) (by norm_num) hsupport m hm
 
 /-- LEAF. Page 89, the Z half of Theorem D for (6, 6). -/
 theorem decompJ365_Z_6_6 : TheoremDZ 6 6 := by
@@ -7342,7 +7382,20 @@ theorem decompJ365_Z_2_366 : TheoremDZ 2 366 := by
   exact decompJ365_Z_of_lower decompJ365_Z_lower_2_366
 
 /-- LEAF. Page 90, the W half of Theorem D for (2, 366). -/
-theorem decompJ365_W_2_366 : TheoremDW 2 366 := by sorry
+theorem decompJ365_W_2_366 : TheoremDW 2 366 := by
+  have hsupport : ∃ (Y₀ : ℕ), 4 ≤ Y₀ ∧ ∀ (Y : ℕ), Y₀ ≤ Y →
+      ∃ (δ κ : ℝ), 1 / ((2 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
+        1 / ((366 : ℝ) + 1) < δ * (1 / 2 : ℝ) ∧ 0 < κ ∧
+        ∃ (X : ℕ), ∀ (ξ h : ℕ), X ≤ ξ →
+          let t := ⌊(ξ : ℝ) ^ δ⌋₊
+          let v := ⌊(t : ℝ) ^ (1 / 2 : ℝ)⌋₊
+          let H := decomp338EncodedGap h v t
+          ∀ (S : Finset ℕ), S ⊆ Nat.primesLE t → (∀ j ∈ range (t + 1),
+            (S.filter (fun p => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
+              ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
+    simpa only [decompJ365SupportEncodedGap_eq, decompJ365SupportGreedyCutoff_eq]
+      using decompJ365_mixed_support_2_366
+  exact decomp338_mixed_W_of_support 2 366 (1 / 2 : ℝ) (by norm_num) (by norm_num) hsupport
 
 /-- The final assembly matching exactly the cited `ricciD`. -/
 theorem ricciD_decompJ365 : TheoremD 6 6 ∧ TheoremD 5 7 ∧ TheoremD 4 9 ∧ TheoremD 3 15 ∧ TheoremD 2 366 := by
