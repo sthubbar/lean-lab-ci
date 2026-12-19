@@ -68,7 +68,11 @@ theorem leaf_corrected_siegel_S10 :
         (fun n => (vonMangoldt n : ℂ) * χ n - (if χ = 1 then 1 else 0) +
           (if r = r₀ ∧ HEq χ χ₀ then (n : ℂ) ^ ((β : ℂ) - 1) else 0))) ≤
         C * (1 - β) * Real.log N * Real.exp (-c * Real.log N / Real.log R) := by
-  sorry
+  obtain ⟨c, C, hc, h⟩ := leaf_siegel_zero_part
+  refine ⟨c, 1, C, hc, one_pos, ?_⟩
+  intro N R hN hR hRN r₀ _ χ₀ β hsz
+  rw [Real.rpow_one] at hRN
+  exact h N R hN hR hRN r₀ χ₀ β hsz
 
 /-- For `N ≥ 1` the level `N ^ b` grows with `b`, so `R ≤ N ^ (min b₁ b₂)` gives
 `R ≤ N ^ b₁` and `R ≤ N ^ b₂`. PROVED. -/
