@@ -2101,7 +2101,7 @@ Riemann sum step over the closed region: given the one dimensional Mertens limit
 interval, the sum over prime quadruples of the closed region of g over p1 p2 p3 p4 tends
 to the iterated integral of g against dt1 dt2 dt3 dt4 over t1 t2 t3 t4, by approximating
 the nested region and g with finitely many boxes. Class HARD. -/
-private theorem qc_closed_riemann4 {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
+theorem qc_closed_riemann4 {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
     {g : ℝ × ℝ × ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hl2 : Continuous l2) (hh2 : Continuous h2) (hl3 : Continuous l3)
@@ -3737,7 +3737,7 @@ boundary step: given the one dimensional Mertens limit, the weighted mass of the
 quadruples in the closed region set but not in the open region set tends to zero. These
 lie on a boundary surface of the nested region, or have a prime dividing N or equal to N;
 g is bounded on the compact region. Class MEDIUM. -/
-private theorem qc_boundary4 {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
+theorem qc_boundary4 {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
     {g : ℝ × ℝ × ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hl2 : Continuous l2) (hh2 : Continuous h2) (hl3 : Continuous l3)
@@ -3847,7 +3847,7 @@ private theorem qc_boundary4 {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
 /-- Statement identical to `qt_prime_region_riemann4` of `Decomp349cQuadTendsto`, Wu 2004
 page 39 equation 10.5 and page 41 equation 10.12, proved from the proved
 `prc_mertens_interval` and the LEAFs `qc_closed_riemann4` and `qc_boundary4`. -/
-private theorem qt_prime_region_riemann4_of_leaves {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
+theorem qt_prime_region_riemann4_of_leaves {a b : ℝ} {l2 h2 l3 h3 l4 h4 : ℝ → ℝ}
     {g : ℝ × ℝ × ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hl2 : Continuous l2) (hh2 : Continuous h2) (hl3 : Continuous l3)
@@ -3927,32 +3927,32 @@ private theorem qt_prime_region_riemann4_of_leaves {a b : ℝ} {l2 h2 l3 h3 l4 h
 
 /-! ## Coordinate translations, N at least 2 -/
 
-private theorem qt_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem qt_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (N : ℝ) ^ σ ≤ p ↔ σ ≤ log (p : ℝ) / log N := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   rw [le_div_iff₀ hL, rpow_def_of_pos hN0, ← le_log_iff_exp_le hp0, mul_comm]
 
-private theorem qt_lt_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem qt_lt_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (p : ℝ) < (N : ℝ) ^ σ ↔ log (p : ℝ) / log N < σ := by
   rw [← not_le, qt_rpow_le_iff hN hp σ, not_le]
 
-private theorem qt_le_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem qt_le_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (p : ℝ) ≤ (N : ℝ) ^ σ ↔ log (p : ℝ) / log N ≤ σ := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   rw [div_le_iff₀ hL, rpow_def_of_pos hN0, ← log_le_iff_le_exp hp0, mul_comm]
 
-private theorem qt_lt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
+theorem qt_lt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
     p < q ↔ log (p : ℝ) / log N < log (q : ℝ) / log N := by
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
   rw [div_lt_div_iff_of_pos_right hL, log_lt_log_iff hp0 hq0, Nat.cast_lt]
 
-private theorem qt_lt_rpow_div_iff {N r s : ℕ} (hN : 2 ≤ N) (hr : 0 < r) (hs : 0 < s) (σ : ℝ) :
+theorem qt_lt_rpow_div_iff {N r s : ℕ} (hN : 2 ≤ N) (hr : 0 < r) (hs : 0 < s) (σ : ℝ) :
     (s : ℝ) < (N : ℝ) ^ σ / r ↔ log (s : ℝ) / log N < σ - log (r : ℝ) / log N := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
@@ -3963,7 +3963,7 @@ private theorem qt_lt_rpow_div_iff {N r s : ℕ} (hN : 2 ≤ N) (hr : 0 < r) (hs
     div_lt_iff₀ hL]
 
 /-- Membership in the F13 domain `refinedQuads N 10` in the coordinates t_i. -/
-private theorem qt_mem10 {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ) :
+theorem qt_mem10 {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ) :
     q ∈ refinedQuads N 10 ↔ (q.1 < N ∧ q.2.1 < N ∧ q.2.2.1 < N ∧ q.2.2.2 < N) ∧
       (q.1.Prime ∧ q.2.1.Prime ∧ q.2.2.1.Prime ∧ q.2.2.2.Prime) ∧
       (q.1.Coprime N ∧ q.2.1.Coprime N ∧ q.2.2.1.Coprime N ∧ q.2.2.2.Coprime N) ∧
@@ -3987,7 +3987,7 @@ private theorem qt_mem10 {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ)
       (qt_lt_rpow_iff hN p4.pos _).2 a5⟩
 
 /-- Membership in the F14 domain `refinedQuads N 11` in the coordinates t_i. -/
-private theorem qt_mem11 {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ) :
+theorem qt_mem11 {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ) :
     q ∈ refinedQuads N 11 ↔ (q.1 < N ∧ q.2.1 < N ∧ q.2.2.1 < N ∧ q.2.2.2 < N) ∧
       (q.1.Prime ∧ q.2.1.Prime ∧ q.2.2.1.Prime ∧ q.2.2.2.Prime) ∧
       (q.1.Coprime N ∧ q.2.1.Coprime N ∧ q.2.2.1.Coprime N ∧ q.2.2.2.Coprime N) ∧
@@ -4016,7 +4016,7 @@ private theorem qt_mem11 {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ)
 w times omega of log of N over the product, over log p2, divided by the product
 times log p2, equals w over t2 times omega of 1 minus the t_i over t2, divided by
 the product. -/
-private theorem qt_summand {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ) (h1 : 0 < q.1)
+theorem qt_summand {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × ℕ) (h1 : 0 < q.1)
     (h2 : 1 < q.2.1) (h3 : 0 < q.2.2.1) (h4 : 0 < q.2.2.2) (w : ℝ) (ω : ℝ → ℝ) :
     log N * (w * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
       (quadProduct q * log q.2.1)) =
@@ -4047,7 +4047,7 @@ private theorem qt_summand {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ × ℕ × �
 
 /-- The LEAF's iterated integral with the weight c of t1 over t2 times the Buchstab
 factor is c times t1 over the weight, times Wu's `fourfold` integrand form. -/
-private theorem qt_integral_eq (ω : ℝ → ℝ) (c : ℝ → ℝ) (a b : ℝ) (l2 h2 l3 h3 l4 h4 : ℝ → ℝ) :
+theorem qt_integral_eq (ω : ℝ → ℝ) (c : ℝ → ℝ) (a b : ℝ) (l2 h2 l3 h3 l4 h4 : ℝ → ℝ) :
     (∫ t1 in a..b, (∫ t2 in l2 t1..h2 t1, (∫ t3 in l3 t2..h3 t2,
         (∫ t4 in l4 t3..h4 t3, c t1 / t2 * ω ((1 - t1 - t2 - t3 - t4) / t2) / t4) / t3) /
           t2) / t1) =
@@ -4085,7 +4085,7 @@ private theorem qt_integral_eq (ω : ℝ → ℝ) (c : ℝ → ℝ) (a b : ℝ) 
 
 /-! ## Continuity of the weights, Wu Lemma 2.10 range -/
 
-private theorem qt_cont13 (ω : ℝ → ℝ) (hω : IsBuchstab ω) (c : ℝ → ℝ) (a b : ℝ) (hc : ContinuousOn c (Icc a b))
+theorem qt_cont13 (ω : ℝ → ℝ) (hω : IsBuchstab ω) (c : ℝ → ℝ) (a b : ℝ) (hc : ContinuousOn c (Icc a b))
     (ha : 0 < a) (hb : b ≤ kappa2) :
     ContinuousOn (fun x : ℝ × ℝ × ℝ × ℝ => c x.1 / x.2.1 *
         ω ((1 - x.1 - x.2.1 - x.2.2.1 - x.2.2.2) / x.2.1))
@@ -4113,7 +4113,7 @@ private theorem qt_cont13 (ω : ℝ → ℝ) (hω : IsBuchstab ω) (c : ℝ → 
     rw [Set.mem_Ici]
     linarith
 
-private theorem qt_cont14 (ω : ℝ → ℝ) (hω : IsBuchstab ω) (c : ℝ → ℝ) (a b : ℝ) (hc : ContinuousOn c (Icc a b))
+theorem qt_cont14 (ω : ℝ → ℝ) (hω : IsBuchstab ω) (c : ℝ → ℝ) (a b : ℝ) (hc : ContinuousOn c (Icc a b))
     (ha : 0 < a) (hb : b ≤ kappa2) :
     ContinuousOn (fun x : ℝ × ℝ × ℝ × ℝ => c x.1 / x.2.1 *
         ω ((1 - x.1 - x.2.1 - x.2.2.1 - x.2.2.2) / x.2.1))
@@ -4145,7 +4145,7 @@ private theorem qt_cont14 (ω : ℝ → ℝ) (hω : IsBuchstab ω) (c : ℝ → 
 
 /-- Statement identical to `quad13_low_tendsto`, Wu 2004 page 41 equation 10.12, proved from the
 LEAF `qt_prime_region_riemann4_of_leaves`. -/
-private theorem quad13_low_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
+theorem quad13_low_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N *
       ∑ q ∈ (refinedQuads N 10).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
         refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
@@ -4215,7 +4215,7 @@ private theorem quad13_low_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab �
 
 /-- Statement identical to `quad13_high_tendsto`, Wu 2004 page 41 equation 10.12, proved from the
 LEAF `qt_prime_region_riemann4_of_leaves`. -/
-private theorem quad13_high_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
+theorem quad13_high_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N *
       ∑ q ∈ (refinedQuads N 10).filter (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
         refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
@@ -4284,7 +4284,7 @@ private theorem quad13_high_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab 
 
 /-- Statement identical to `quad14_low_tendsto`, Wu 2004 page 41 equation 10.12, proved from the
 LEAF `qt_prime_region_riemann4_of_leaves`. -/
-private theorem quad14_low_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
+theorem quad14_low_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N *
       ∑ q ∈ (refinedQuads N 11).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
         refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
@@ -4354,7 +4354,7 @@ private theorem quad14_low_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab �
 
 /-- Statement identical to `quad14_high_tendsto`, Wu 2004 page 41 equation 10.12, proved from the
 LEAF `qt_prime_region_riemann4_of_leaves`. -/
-private theorem quad14_high_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
+theorem quad14_high_tendsto_proved (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     Tendsto (fun N : ℕ => log N *
       ∑ q ∈ (refinedQuads N 11).filter (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
         refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
@@ -4720,7 +4720,7 @@ reciprocal mass of the pairs of S N outside `((fun (a b : ℝ) (lo hi : ℝ → 
        log (q.2 : ℝ) / log N ∈ Ioo (lo (log (q.1 : ℝ) / log N)) (hi (log (q.1 : ℝ) / log N)))))` tends to zero. These
 pairs lie on the boundary curves t equal a or b, u equal lo t or hi t, or involve
 a prime dividing N or equal to N. Class MEDIUM. -/
-private theorem pt_region_boundary_mass {a b : ℝ} {lo hi : ℝ → ℝ}
+theorem pt_region_boundary_mass {a b : ℝ} {lo hi : ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hlo : ContinuousOn lo (Icc a b)) (hhi : ContinuousOn hi (Icc a b))
     (hlo0 : ∀ t ∈ Icc a b, 0 < lo t) (hlohi : ∀ t ∈ Icc a b, lo t ≤ hi t)
@@ -4902,7 +4902,7 @@ private theorem pt_region_boundary_mass {a b : ℝ} {lo hi : ℝ → ℝ}
 
 
 /-- The closed region between two continuous curves is compact. -/
-private theorem pt_region_isCompact {a b : ℝ} {lo hi : ℝ → ℝ}
+theorem pt_region_isCompact {a b : ℝ} {lo hi : ℝ → ℝ}
     (hlo : ContinuousOn lo (Icc a b)) (hhi : ContinuousOn hi (Icc a b))
     (hlo0 : ∀ t ∈ Icc a b, 0 < lo t) (hhi1 : ∀ t ∈ Icc a b, hi t ≤ 1) :
     IsCompact {x : ℝ × ℝ | x.1 ∈ Icc a b ∧ x.2 ∈ Icc (lo x.1) (hi x.1)} := by
@@ -4935,7 +4935,7 @@ minus the sum over `((fun (a b : ℝ) (lo hi : ℝ → ℝ) (N : ℕ) =>
        log (q.1 : ℝ) / log N ∈ Ioo a b ∧
        log (q.2 : ℝ) / log N ∈ Ioo (lo (log (q.1 : ℝ) / log N)) (hi (log (q.1 : ℝ) / log N)))))` tends to zero, from the LEAF
 `pt_region_boundary_mass` and the boundedness of g on the compact region. -/
-private theorem pt_region_boundary_negligible {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
+theorem pt_region_boundary_negligible {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hlo : ContinuousOn lo (Icc a b)) (hhi : ContinuousOn hi (Icc a b))
     (hlo0 : ∀ t ∈ Icc a b, 0 < lo t) (hlohi : ∀ t ∈ Icc a b, lo t ≤ hi t)
@@ -4992,7 +4992,7 @@ private theorem pt_region_boundary_negligible {a b : ℝ} {lo hi : ℝ → ℝ} 
 /-- The sum over the canonical open region converges to the double integral. The closed
 region sum does by `pt_closed_riemann2`, and the weighted mass between the closed and the
 open region vanishes by `pt_region_boundary_negligible`. -/
-private theorem pt_open_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
+theorem pt_open_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hlo : ContinuousOn lo (Icc a b)) (hhi : ContinuousOn hi (Icc a b))
     (hlo0 : ∀ t ∈ Icc a b, 0 < lo t) (hlohi : ∀ t ∈ Icc a b, lo t ≤ hi t)
@@ -5028,7 +5028,7 @@ private theorem pt_open_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : �
 /-- Wu 2004 page 39 equation 10.5, two variable prime partial summation: any family of
 prime pair sets lying between the closed region and the open region restricted to primes
 below `N` coprime to `N` has the double integral of `g` over `t u` as the limit. -/
-private theorem pt_prime_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
+theorem pt_prime_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hlo : ContinuousOn lo (Icc a b)) (hhi : ContinuousOn hi (Icc a b))
     (hlo0 : ∀ t ∈ Icc a b, 0 < lo t) (hlohi : ∀ t ∈ Icc a b, lo t ≤ hi t)
@@ -5055,7 +5055,7 @@ private theorem pt_prime_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : �
 
 /-- Partial fractions: the integral of 1 over u times c minus u from s to c/2 is
 log of c minus s over s, divided by c. -/
-private theorem pt_inner_integral {c s : ℝ} (hs : 0 < s) (hsc : s ≤ c / 2) :
+theorem pt_inner_integral {c s : ℝ} (hs : 0 < s) (hsc : s ≤ c / 2) :
     ∫ u in s..c / 2, 1 / ((c - u) * u) = log ((c - s) / s) / c := by
   have hc : 0 < c := by linarith
   have key : ∀ u ∈ uIcc s (c / 2), 1 / ((c - u) * u) = (1 / c) * (u⁻¹ + (c - u)⁻¹) := by
@@ -5099,7 +5099,7 @@ private theorem pt_inner_integral {c s : ℝ} (hs : 0 < s) (hsc : s ≤ c / 2) :
 for t below 1 minus 2 sigma1, the u integral from sigma1 to 1 minus t over 2 of
 1 over 1 minus t minus u, times t u, is log of 1/sigma1 minus 1 minus t/sigma1
 divided by t times 1 minus t. -/
-private theorem pt_inner_F9 {t : ℝ} (ht : 0 < t) (ht2 : t ≤ 1 - 2 * sigma1) (K : ℝ) :
+theorem pt_inner_F9 {t : ℝ} (ht : 0 < t) (ht2 : t ≤ 1 - 2 * sigma1) (K : ℝ) :
     ∫ u in sigma1..(1 - t) / 2, K / (1 - t - u) / (t * u) =
       K * log (1 / sigma1 - 1 - t / sigma1) / (t * (1 - t)) := by
   have hs : (0 : ℝ) < sigma1 := by norm_num [sigma1]
@@ -5119,25 +5119,25 @@ private theorem pt_inner_F9 {t : ℝ} (ht : 0 < t) (ht2 : t ≤ 1 - 2 * sigma1) 
 
 /-! ## Coordinate translations, N at least 2 -/
 
-private theorem pt_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem pt_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (N : ℝ) ^ σ ≤ p ↔ σ ≤ log (p : ℝ) / log N := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   rw [le_div_iff₀ hL, rpow_def_of_pos hN0, ← le_log_iff_exp_le hp0, mul_comm]
 
-private theorem pt_lt_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem pt_lt_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (p : ℝ) < (N : ℝ) ^ σ ↔ log (p : ℝ) / log N < σ := by
   rw [← not_le, pt_rpow_le_iff hN hp σ, not_le]
 
-private theorem pt_le_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem pt_le_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (p : ℝ) ≤ (N : ℝ) ^ σ ↔ log (p : ℝ) / log N ≤ σ := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   rw [div_le_iff₀ hL, rpow_def_of_pos hN0, ← log_le_iff_le_exp hp0, mul_comm]
 
-private theorem pt_lt_sqrt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
+theorem pt_lt_sqrt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
     (q : ℝ) < sqrt ((N : ℝ) / p) ↔
       log (q : ℝ) / log N < (1 - log (p : ℝ) / log N) / 2 := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
@@ -5154,7 +5154,7 @@ private theorem pt_lt_sqrt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0
   constructor <;> intro h <;> nlinarith
 
 /-- Membership in `refinedPairs` in the coordinates t and u. -/
-private theorem pt_mem_refinedPairs {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ) :
+theorem pt_mem_refinedPairs {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ) :
     q ∈ refinedPairs N ↔ q.1 < N ∧ q.2 < N ∧ q.1.Prime ∧ q.2.Prime ∧
       q.1.Coprime N ∧ q.2.Coprime N ∧
       kappa1 ≤ log (q.1 : ℝ) / log N ∧ log (q.1 : ℝ) / log N < sigma1 ∧
@@ -5178,7 +5178,7 @@ private theorem pt_mem_refinedPairs {N : ℕ} (hN : 2 ≤ N) (q : ℕ × ℕ) :
 
 /-- The summand identity: log N over p q log of N over p q is 1 over p q times
 1 minus t minus u. -/
-private theorem pt_summand {N : ℕ} (hN : 2 ≤ N) (p q : ℕ) (hp : 0 < p) (hq : 0 < q) (w : ℝ) :
+theorem pt_summand {N : ℕ} (hN : 2 ≤ N) (p q : ℕ) (hp : 0 < p) (hq : 0 < q) (w : ℝ) :
     log N * (w / (((p : ℝ) * q) * log ((N : ℝ) / ((p : ℝ) * q)))) =
       w / (1 - log (p : ℝ) / log N - log (q : ℝ) / log N) / ((p : ℝ) * q) := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
@@ -5196,7 +5196,7 @@ private theorem pt_summand {N : ℕ} (hN : 2 ≤ N) (p q : ℕ) (hp : 0 < p) (hq
 
 /-- Statement identical to `pair_low_tendsto`, Wu 2004 page 41 equation 10.12, F9
 first integral, proved from the LEAF `pt_prime_region_riemann`. -/
-private theorem pair_low_tendsto_proved :
+theorem pair_low_tendsto_proved :
     Tendsto (fun N : ℕ => log N *
       ∑ q ∈ (refinedPairs N).filter (fun q => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
         refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2))))
@@ -5266,7 +5266,7 @@ private theorem pair_low_tendsto_proved :
 
 /-- Statement identical to `pair_high_tendsto`, Wu 2004 page 41 equation 10.12, F9
 second integral, proved from the LEAF `pt_prime_region_riemann`. -/
-private theorem pair_high_tendsto_proved :
+theorem pair_high_tendsto_proved :
     Tendsto (fun N : ℕ => log N *
       ∑ q ∈ (refinedPairs N).filter (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
         refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2))))
