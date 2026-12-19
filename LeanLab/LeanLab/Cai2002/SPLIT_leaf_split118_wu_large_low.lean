@@ -47,7 +47,22 @@ theorem leaf_split118_wu_large_low_partition (Q : ℕ) :
           (Icc 1 Q).filter (fun q => 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4)) ∧
       Disjoint ((Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 5 * Q / 8))
         ((Icc 1 Q).filter (fun q => 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4)) := by
-  sorry
+  have hmid : 5 * Q / 8 ≤ 3 * Q / 4 := by omega
+  constructor
+  · ext q
+    simp only [mem_filter, mem_union, mem_Icc]
+    constructor
+    · rintro ⟨hq, hgt, hle⟩
+      by_cases hle' : q ≤ 5 * Q / 8
+      · exact Or.inl ⟨hq, hgt, hle'⟩
+      · exact Or.inr ⟨hq, lt_of_not_ge hle', hle⟩
+    · rintro (⟨hq, hgt, hle⟩ | ⟨hq, hgt, hle⟩)
+      · exact ⟨hq, hgt, hle.trans hmid⟩
+      · exact ⟨hq, (by omega : Q / 2 < q), hle⟩
+  · rw [Finset.disjoint_left]
+    intro q hq1 hq2
+    simp only [mem_filter] at hq1 hq2
+    omega
 
 /-- Assembly of the lower-quarter estimate from its two subranges. -/
 theorem leaf_split118_wu_large_low_split (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5 + ε ≤ θ)
