@@ -28,7 +28,18 @@ theorem LEAF_f8732_principal_upper_window_second_reference_diff_narrow_le_wide
       ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
         ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
           z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2 := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  have hca : x ^ (11 / 20 + ε) / 2 ≤ 9 * x ^ (11 / 20 + ε) / 4 := by
+    linarith
+  have hab : 9 * x ^ (11 / 20 + ε) / 4 ≤ 3 * x ^ (11 / 20 + ε) := by
+    linarith
+  have hf : 0 ≤ᵐ[volume.restrict (Set.Ioc (x ^ (11 / 20 + ε) / 2)
+      (3 * x ^ (11 / 20 + ε)))]
+      (fun y : ℝ => ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+        z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) :=
+    ae_of_all _ (fun y => by positivity)
+  exact intervalIntegral.integral_mono_interval hca hab le_rfl hf hint
 
 /-- LEAF: Nonnegativity of the common size factor `((q : ℝ) * sieveQ ε x) ^ 2 *
 x ^ (11 / 20 + ε) * Real.log x ^ (-A)` for `1 ≤ x`; the square and the real power are
@@ -37,7 +48,9 @@ nonnegative. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_diff_factor_nonneg
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) (q : ℕ) (A : ℝ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  exact mul_nonneg (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hx0.le _))
+    (Real.rpow_nonneg (Real.log_nonneg hx) _)
 
 /-- LEAF: Reassociation step moving a scalar constant across the common size factor,
 valid for every real constant and every real `A`, `ε`, `x` and every modulus `q`. -/
@@ -52,7 +65,7 @@ theorem LEAF_f8732_principal_upper_window_second_reference_diff_factor_reassoc
 theorem LEAF_f8732_principal_upper_window_second_reference_diff_const_le_max_mul
     (C0 F : ℝ) (hF : 0 ≤ F) :
     C0 * F ≤ max C0 1 * F := by
-  sorry
+  exact mul_le_mul_of_nonneg_right (le_max_left C0 1) hF
 
 /-- The second upper-window difference-term estimate, assembled from the wide-window
 assembly input, the narrow-to-wide comparison leaf, the factor nonnegativity leaf, the

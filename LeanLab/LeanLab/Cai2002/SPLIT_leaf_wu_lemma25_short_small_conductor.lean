@@ -32,7 +32,38 @@ theorem leaf_wu_lemma25_short_midpoint_split
           z < (n : ℝ) ∧ (n : ℝ) ≤ z + w / 2), F n‖ +
       ‖∑ n ∈ (range (⌊z + w⌋₊ + 1)).filter (fun (n : ℕ) =>
           z + w / 2 < (n : ℝ) ∧ (n : ℝ) ≤ z + w), F n‖ := by
-  sorry
+  let Sk := (range (⌊z + w⌋₊ + 1)).filter (fun (n : ℕ) =>
+    z < (n : ℝ) ∧ (n : ℝ) ≤ z + w)
+  let S1 := (range (⌊z + w / 2⌋₊ + 1)).filter (fun (n : ℕ) =>
+    z < (n : ℝ) ∧ (n : ℝ) ≤ z + w / 2)
+  let S2 := (range (⌊z + w⌋₊ + 1)).filter (fun (n : ℕ) =>
+    z + w / 2 < (n : ℝ) ∧ (n : ℝ) ≤ z + w)
+  change ‖∑ n ∈ Sk, F n‖ ≤ ‖∑ n ∈ S1, F n‖ + ‖∑ n ∈ S2, F n‖
+  have hmid_le : z + w / 2 ≤ z + w := by linarith
+  have hfl : ⌊z + w / 2⌋₊ ≤ ⌊z + w⌋₊ := Nat.floor_le_floor hmid_le
+  have hdisj : Disjoint S1 S2 := by
+    rw [Finset.disjoint_left]
+    intro n h1 h2
+    simp only [S1, S2, mem_filter] at h1 h2
+    linarith [h1.2.2, h2.2.1]
+  have hunion : Sk = S1 ∪ S2 := by
+    ext n
+    simp only [Sk, S1, S2, mem_filter, mem_union, mem_range]
+    constructor
+    · intro hn
+      by_cases hle : (n : ℝ) ≤ z + w / 2
+      · have hnle : n ≤ ⌊z + w / 2⌋₊ := Nat.le_floor hle
+        left
+        exact ⟨by omega, hn.2.1, hle⟩
+      · right
+        exact ⟨hn.1, lt_of_not_ge hle, hn.2.2⟩
+    · rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
+      · exact ⟨by omega, h2, by linarith⟩
+      · exact ⟨h1, by linarith, h3⟩
+  have e : ∑ n ∈ Sk, F n = ∑ n ∈ S1, F n + ∑ n ∈ S2, F n := by
+    rw [hunion, Finset.sum_union hdisj]
+  calc ‖∑ n ∈ Sk, F n‖ = ‖∑ n ∈ S1, F n + ∑ n ∈ S2, F n‖ := by rw [e]
+    _ ≤ ‖∑ n ∈ S1, F n‖ + ‖∑ n ∈ S2, F n‖ := norm_add_le _ _
 
 open Classical in
 /-- LEAF: the number of primitive complex Dirichlet characters modulo a
@@ -40,7 +71,18 @@ positive integer `f` is at most `f`. -/
 theorem leaf_wu_lemma25_short_primitive_card (f : ℕ) (hf : 1 ≤ f) :
     (((univ : Finset (DirichletCharacter ℂ f)).filter
         (fun χ => χ.IsPrimitive)).card : ℝ) ≤ (f : ℝ) := by
-  sorry
+  have : NeZero f := ⟨by omega⟩
+  have h1 := Finset.card_filter_le (univ : Finset (DirichletCharacter ℂ f))
+    (fun χ : DirichletCharacter ℂ f => χ.IsPrimitive)
+  have h2 : (univ : Finset (DirichletCharacter ℂ f)).card = f.totient := by
+    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ f
+  rw [h2] at h1
+  have hle : (((univ : Finset (DirichletCharacter ℂ f)).filter
+      (fun χ => χ.IsPrimitive)).card : ℝ) ≤ (f.totient : ℝ) := by
+    exact_mod_cast h1
+  have htot : (f.totient : ℝ) ≤ (f : ℝ) := by exact_mod_cast Nat.totient_le f
+  exact hle.trans htot
 
 /-- LEAF: the cubic conductor sum up to the midpoint cutoff
 `floor (log X)^(r / 2)` is at most `(log X)^(4 * r + 4)` for `X >= 3`. -/
@@ -48,7 +90,43 @@ theorem leaf_wu_lemma25_short_conductor_cube_sum
     (X r : ℝ) (hX : 3 ≤ X) (hr : 0 < r) :
     ∑ f ∈ (Icc 2 ⌊log X ^ (r / 2)⌋₊), (f : ℝ) ^ 3 ≤
       log X ^ (4 * r + 4) := by
-  sorry
+  have hxpos : 0 < X := by linarith
+  have hxlog1 : 1 ≤ log X := by
+    have h1 : exp 1 ≤ X := by linarith [Real.exp_one_lt_d9]
+    exact (Real.le_log_iff_exp_le (by linarith)).2 h1
+  have hxlog0 : 0 < log X := by linarith
+  set B := ⌊log X ^ (r / 2)⌋₊ with hBdef
+  have hB0 : (0 : ℝ) ≤ (B : ℝ) := Nat.cast_nonneg B
+  have hcard : ((Icc 2 B).card : ℝ) ≤ (B : ℝ) := by
+    rw [Nat.card_Icc]
+    have : B + 1 - 2 ≤ B := by omega
+    exact_mod_cast this
+  have hcube : ∑ f ∈ Icc 2 B, (f : ℝ) ^ 3 ≤ (B : ℝ) ^ 4 := by
+    calc ∑ f ∈ Icc 2 B, (f : ℝ) ^ 3
+        ≤ ∑ _f ∈ Icc 2 B, ((B : ℝ) ^ 3) := by
+          apply Finset.sum_le_sum
+          intro f hf
+          have hfB : (f : ℝ) ≤ (B : ℝ) := by
+            exact_mod_cast (mem_Icc.mp hf).2
+          exact pow_le_pow_left₀ (Nat.cast_nonneg f) hfB 3
+      _ = ((Icc 2 B).card : ℝ) * (B : ℝ) ^ 3 := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (B : ℝ) * (B : ℝ) ^ 3 := by
+          exact mul_le_mul_of_nonneg_right hcard (by positivity)
+      _ = (B : ℝ) ^ 4 := by ring
+  have hB_le : (B : ℝ) ≤ log X ^ (r / 2) :=
+    Nat.floor_le (Real.rpow_nonneg hxlog0.le _)
+  have hB4_le : (B : ℝ) ^ 4 ≤ log X ^ (4 * r + 4) := by
+    calc (B : ℝ) ^ 4
+        ≤ (log X ^ (r / 2)) ^ 4 := pow_le_pow_left₀ hB0 hB_le 4
+      _ = log X ^ (2 * r) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hxlog0.le]
+          congr 1
+          push_cast
+          ring
+      _ ≤ log X ^ (4 * r + 4) :=
+          Real.rpow_le_rpow_of_exponent_le hxlog1 (by linarith)
+  exact hcube.trans hB4_le
 
 open Classical in
 /-- Assembly of the small-conductor estimate from the four leaves: split each

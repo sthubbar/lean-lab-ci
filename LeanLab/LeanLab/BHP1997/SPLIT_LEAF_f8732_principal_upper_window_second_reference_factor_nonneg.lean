@@ -26,7 +26,7 @@ at `x = 1`; this is the base of the logarithmic power in the target product. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg_log
     (x : ℝ) (hx : 1 ≤ x) :
     0 ≤ Real.log x := by
-  sorry
+  exact Real.log_nonneg hx
 
 /-- LEAF The logarithmic-power step: a nonnegative real raised to any real exponent is
 nonnegative, so `Real.log x ^ (-A)` is nonnegative whenever `0 ≤ Real.log x`, covering
