@@ -41,6 +41,22 @@ theorem lemma16_mean_square :
         ∑ n ∈ window N ε,
           |trilinearRemainder N (localization N ε) (P N) (Q N) (R N) n (a N) (b N) (c N)| ^ 2 ≤
           C * windowLength N ε * (localization N ε) ^ 2 / log N ^ B := by
+    have hYpos : ∀ N : ℝ, 2 ≤ N → 0 < localization N ε := by
+      intro N hN
+      exact hY N hN
+    -- Blocked attempt (documented).  Write Y = localization N eps.
+    -- trilinearRemainder sums over prime triples (p,q,r) in (P,2P]x(Q,2Q]x(R,2R]
+    -- coprime to n of a_p b_q c_r * (progressionCount N Y n (pqr) - Y/(phi(pqr)*log N)),
+    -- |a_p b_q c_r| <= 1.  The triangle bound gives |trilinearRemainder| <= #triples*max summand;
+    -- #triples ~= (PQR)/log^3 N and each summand <= N (Y=N^(7/12+eps) < N), hence
+    -- |trilinearRemainder| <= N*Y^(3*89/462)/log^3 N ~= N^1.336/log^3 N.
+    -- Squaring and summing over the window (~ N^(7/108+12eps) even ints):
+    -- LHS ~= N^(2*1.336+7/108+12eps)/log^6 N ~= N^3.22/log^6 N,
+    -- RHS needed = C*N^(7/108+12eps)*N^(7/6+2eps)/log^B N ~= C*N^(1.23+14eps)/log^B N.
+    -- For small eps the LHS exponent exceeds the RHS exponent by a real power of N, so the
+    -- crude bound loses N against the log^{-B} saving; genuine cancellation (Jia Lemmas 14-15:
+    -- large-sieve/mean-value over primes + zero-density for Dirichlet L-functions) is required.
+    -- None of this machinery exists in Mathlib 4.35 or the LeanLab repo, so this step is open.
     sorry
   obtain ⟨C, N₀, hC⟩ := hmean
   exact ⟨C, N₀, hC⟩
