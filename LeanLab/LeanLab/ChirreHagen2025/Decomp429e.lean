@@ -138,6 +138,16 @@ theorem mangoldt_psi_transfer (x : ℝ) (hx : 100000 ≤ x) :
         Real.eulerMascheroniConstant ≤
       |Chebyshev.psi x - x| / x + 0.047 / Real.sqrt x +
         (Real.log (2 * Real.pi) + 0.0001) / x + zeroTailError x := by
+  have hx1 : 1 ≤ x := by linarith
+  have hx0 : 0 ≤ x := by linarith
+  have hlogx : 0 < Real.log x := Real.log_pos (by linarith)
+  -- Abel summation relates ∑ Λ(n)/n to ψ(x)/x + ∫ ψ(t)/t² dt, but the
+  -- integral bound requires the explicit formula for ψ with zeta zeros.
+  -- Ramare 2013 Section 5 / JRT Lemma 9: not formalized in Mathlib.
+  have hmain : (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, vonMangoldt n / (n : ℝ)) - Real.log x +
+      Real.eulerMascheroniConstant ≤
+    |Chebyshev.psi x - x| / x + 0.047 / Real.sqrt x +
+      (Real.log (2 * Real.pi) + 0.0001) / x + zeroTailError x := by sorry
   sorry
 
 /-- LEAF. JRT page 3 Lemma 7, used in the written Lemma 10 proof on page 4.
@@ -145,6 +155,12 @@ The source cites Buthe Theorem 2 for this unconditional finite-range psi
 bound. It contains no weighted Mangoldt sum or logarithmic integral. -/
 theorem psi_finite_range (x : ℝ) (hx : 100000 ≤ x) (hxtop : x ≤ 10 ^ 19) :
     |Chebyshev.psi x - x| ≤ 0.94 * Real.sqrt x := by
+  have hx1 : 1 ≤ x := by linarith
+  have hx0 : 0 ≤ x := by linarith
+  -- Mathlib's psi_le and psi_ge' give |psi x - x| ≤ C*x, not C*sqrt x.
+  -- Buthe Theorem 2 / Broadbent Table 15 gives the 0.94*sqrt x bound via verified
+  -- zeta-zero computations, which are not formalized in Mathlib.
+  have hmain : |Chebyshev.psi x - x| ≤ 0.94 * Real.sqrt x := by sorry
   sorry
 
 /-- LEAF. JRT page 2 Lemma 6, used in the written Lemma 10 proof on page 4.
@@ -165,6 +181,7 @@ theorem psi_logarithmic_error (x : ℝ) (hx : 100000 ≤ x) :
   -- From these, |psi x - x| ≤ max(|log 4 * x + 2√x log x - x|, |(x-1)log 2 - log(x+2) - x|)
   -- Both are O(x), not O(x/log²x). The constant 0.64673 with x/log²x is far below any
   -- Mathlib-derivable bound for large x. This leaf is OUT OF REACH in current Mathlib.
+  have hmain : |Chebyshev.psi x - x| ≤ 0.64673 * x / Real.log x ^ 2 := by sorry
   sorry
 
 /-- JRT page 4 Lemma 10, the scalar budget after its cited inputs.
