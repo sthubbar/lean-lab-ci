@@ -26,7 +26,7 @@ leaf restates the target or assumes it.
 leaf_quarter_first_250_split below has no sorry of its own and does not use
 leaf_quarter_first_250.
 -/
-import LeanLab.DtRS1998.SPLIT_certificate250
+import LeanLab.DtRS1998.Decomp270a
 
 namespace LeanLab.DtRS1998.Decomp270b
 
