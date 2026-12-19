@@ -36,6 +36,8 @@ import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value
 
 import LeanLab.BHP1997.Decomp312aSupplyAdd
 
+import LeanLab.BHP1997.SPLIT_LEAF_section4Block_mean_value_positive_large_n_high
+
 namespace LeanLab.BHP1997.CauchySchwarzAudit561
 
 open MeasureTheory
@@ -244,6 +246,88 @@ theorem leaf_section4Block_positive_large_mean_square_m_high
   rw [hI, hI2] at hbad
   norm_num at hbad
 
+/-- Lab auxiliary for display 4.1 and the block of pages 26 and 27:
+the triangle inequality bounds the polynomial by its divisor-weighted mass.
+This bound alone does not give the required logarithmic saving. -/
+theorem section4Block_norm_le_divisor_mass
+    (ε m n B : ℝ) (a b : ℝ → ℕ → ℝ) (hB : 0 ≤ B)
+    (ha : ∀ x k, |a x k| ≤ (k.divisors.card : ℝ) ^ B)
+    (hb : ∀ x k, |b x k| ≤ (k.divisors.card : ℝ) ^ B)
+    (x t : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+      (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+        (k : ℂ) ^ Thm4.half t‖ ≤
+      ∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (k.divisors.card : ℝ) ^ (2 * B + 3) / (k : ℝ) ^ (1 / 2 : ℝ) := by
+  have hblock : ∀ x k, |section4Block ε m n a b x k| ≤
+      (k.divisors.card : ℝ) ^ (2 * B + 3) :=
+    auxiliaryConvolution_divisor_bound_general _ _ _ _ a b hB ha hb
+  have hs : (Thm4.half t).re = 1 / 2 := by simp [Thm4.half]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum ?_)
+  intro k hk
+  have hk0 : 0 < k :=
+    lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hk).1
+  rw [norm_div, norm_mul, Complex.norm_real,
+    Complex.norm_natCast_cpow_of_pos hk0, hs]
+  exact div_le_div_of_nonneg_right
+    ((mul_le_of_le_one_right (abs_nonneg _) (χ.norm_le_one _)).trans (hblock x k))
+    (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
+/-- Lab auxiliary for display 4.1 on page 24: integrating the elementary
+divisor-mass bound gives a finite mean-square majorant on every ordered interval.
+The integrability follows from the already proved continuity of the polynomial. -/
+theorem section4Block_mean_square_le_divisor_mass
+    (ε m n B : ℝ) (a b : ℝ → ℕ → ℝ) (hB : 0 ≤ B)
+    (ha : ∀ x k, |a x k| ≤ (k.divisors.card : ℝ) ^ B)
+    (hb : ∀ x k, |b x k| ≤ (k.divisors.card : ℝ) ^ B)
+    (x u v : ℝ) (huv : u ≤ v) {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    (∫ t in u..v,
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖ ^ 2) ≤
+      (v - u) * (∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (k.divisors.card : ℝ) ^ (2 * B + 3) / (k : ℝ) ^ (1 / 2 : ℝ)) ^ 2 := by
+  have hf : Continuous (fun t : ℝ =>
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖) := by
+    simpa using Decomp312aSupplyAdd.integrand_continuous
+      (section4Block ε m n a b) x 1 χ
+  have hi := intervalIntegral.integral_mono (μ := MeasureTheory.volume)
+    huv ((hf.pow 2).intervalIntegrable u v)
+    (intervalIntegrable_const (c :=
+      (∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (k.divisors.card : ℝ) ^ (2 * B + 3) / (k : ℝ) ^ (1 / 2 : ℝ)) ^ 2))
+    (fun t => pow_le_pow_left₀ (norm_nonneg _)
+      (section4Block_norm_le_divisor_mass ε m n B a b hB ha hb x t χ) 2)
+  simpa only [Pi.pow_apply, intervalIntegral.integral_const, smul_eq_mul] using hi
+
+/-- Lab auxiliary for display 4.1 on page 24: when epsilon is at least 27/40,
+the height interval is reversed for x at least one, so its squared-norm integral
+is nonpositive. No arithmetic estimate is used. -/
+theorem section4Block_positive_large_mean_square_reversed
+    (ε A m n : ℝ) (a b : ℝ → ℕ → ℝ) (hεlarge : (27 / 40 : ℝ) ≤ ε)
+    (x : ℝ) (hx : 1 ≤ x) {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (0.45 - 2 * ε / 3)),
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖ ^ 2) ≤
+      (0 * x ^ (1 / 4 : ℝ) * Real.log x ^ (-A)) ^ 2 := by
+  have hu : x ^ (0.45 - 2 * ε / 3) ≤ 1 := by
+    calc
+      _ ≤ x ^ (0 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hx (by linarith)
+      _ = 1 := Real.rpow_zero x
+  have hl : 1 ≤ Real.exp (Real.log x ^ (1 / 3 : ℝ)) :=
+    Real.one_le_exp_iff.mpr (Real.rpow_nonneg (Real.log_nonneg hx) _)
+  have hi := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) (hu.trans hl)
+    (fun t _ => sq_nonneg
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖)
+  rw [intervalIntegral.integral_symm] at hi
+  simpa using neg_nonneg.mp hi
+
 /-- LEAF 5 of 5. Step: the same L2 mean square on the subregion where the second exponent n
 is at least 0.225, the case in which both factors may be large. The region hypothesis then
 forces n at most 0.325 and the first exponent m at most 0.55, so this is the third and last
@@ -263,34 +347,30 @@ theorem leaf_section4Block_positive_large_mean_square_n_high
           (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
             (k : ℂ) ^ Thm4.half t‖ ^ 2) ≤
         (C * x ^ (1 / 4 : ℝ) * Real.log x ^ (-A)) ^ 2 := by
-  exfalso
-  let f : ℝ → ℝ := fun t => (max t 0) ^ (-1 / 2 : ℝ)
-  have hf : ∀ t, 0 ≤ f t := fun t => Real.rpow_nonneg (le_max_right _ _) _
-  have hI : ∫ t in (0 : ℝ)..1, f t = 2 := by
-    calc
-      _ = ∫ t in (0 : ℝ)..1, t ^ (-1 / 2 : ℝ) := by
-        apply intervalIntegral.integral_congr
-        intro t ht
-        rw [Set.uIcc_of_le (by norm_num)] at ht
-        simp only [f, max_eq_left ht.1]
-      _ = 2 := by
-        rw [integral_rpow (Or.inl (by norm_num : (-1 : ℝ) < -1 / 2))]
-        norm_num [Real.zero_rpow]
-  have hI2 : ∫ t in (0 : ℝ)..1, f t ^ 2 = 0 := by
-    calc
-      _ = ∫ t in (0 : ℝ)..1, t⁻¹ := by
-        apply intervalIntegral.integral_congr
-        intro t ht
-        rw [Set.uIcc_of_le (by norm_num)] at ht
-        dsimp [f]
-        rw [max_eq_left ht.1, ← Real.rpow_natCast, ← Real.rpow_mul ht.1]
-        norm_num [Real.rpow_neg_one]
-      _ = 0 := intervalIntegral.integral_undef (by
-        rw [intervalIntegrable_inv_iff]
-        norm_num)
-  have hbad := leaf_section4Block_positive_large_cauchy_schwarz f 0 1 (by norm_num) hf
-  rw [hI, hI2] at hbad
-  norm_num at hbad
+  have hmn : m + n ≤ 0.775 := by
+    linarith [le_max_right (0.45 : ℝ) m, le_max_right (0.225 : ℝ) n]
+  have hnupper : n ≤ 0.325 := by
+    linarith [le_max_left (0.45 : ℝ) m, le_max_right (0.225 : ℝ) n]
+  by_cases hεlarge : (27 / 40 : ℝ) ≤ ε
+  · refine ⟨0, 1, le_rfl, ?_⟩
+    intro x hx q hq hlog χ
+    exact section4Block_positive_large_mean_square_reversed ε A m n a b hεlarge x hx χ
+  · have hεsmall : ε < 27 / 40 := lt_of_not_ge hεlarge
+    have hc : 0 < 0.45 - 2 * ε / 3 := by linarith
+    obtain ⟨X₀, hX₀⟩ := eventually_atTop.mp
+      (Decomp312aSupplyAdd.eventually_lower_le_upper hc)
+    have henergy (x : ℝ) (hx : X₀ ≤ x) {q : ℕ} (χ : DirichletCharacter ℂ q) :
+        (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (0.45 - 2 * ε / 3)),
+          ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+            (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+              (k : ℂ) ^ Thm4.half t‖ ^ 2) ≤
+          (x ^ (0.45 - 2 * ε / 3) - Real.exp (Real.log x ^ (1 / 3 : ℝ))) *
+            (∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+              (k.divisors.card : ℝ) ^ (2 * B + 3) / (k : ℝ) ^ (1 / 2 : ℝ)) ^ 2 :=
+      section4Block_mean_square_le_divisor_mass ε m n B a b hB ha hb x _ _
+        (hX₀ x hx) χ
+    exact leaf_section4Block_positive_large_mean_square_n_high_small
+      h4 B hB ε A hε hA m n hm0 hn0 hreg hn225 a b ha hb hεsmall
 
 /-- The two elementary steps followed by one mean square bound, with a full proof. The
 squared Cauchy-Schwarz inequality bounds the square of the height integral by the length of
