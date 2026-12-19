@@ -1,0 +1,164 @@
+{
+ "run_id": "50419428882",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "d2ae91ae197a32b1ad25ddf0558d5cced869c101",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Cut.lean",
+   "result": "0 sites closed",
+   "seconds": 606
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mellin_near357.lean",
+   "result": "0 sites closed",
+   "seconds": 146
+  },
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/DecompF2551.lean",
+   "result": "0 sites closed",
+   "seconds": 616
+  },
+  {
+   "file": "LeanLab/LeanLab/LPZ2007/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 929
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_nonprincipal_long_upper.lean",
+   "result": "0 sites closed",
+   "seconds": 671
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp561e.lean",
+   "result": "0 sites closed",
+   "seconds": 856
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_high_j1_off_lattice_block_small.lean",
+   "result": "SKIP imports failed: info: LeanLab/LanguascoPerelli1996/BadPrimes422.lean:130:0: 'LeanLab.LanguascoPerelli1996.BadPrimes422.stopped_character_error' depends on axioms: [propext, info: LeanLab/LanguascoPerelli1996/Primitive422.lean:93:0: 'LeanLab.LanguascoPerelli1996.Primitive422.primitive_sum_error' depends on axioms: ["
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_split_small_shift_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 369
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF9994.lean",
+   "result": "0 sites closed",
+   "seconds": 1071
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_short_shift.lean",
+   "result": "0 sites closed",
+   "seconds": 2756
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 10,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 1,
+  "seconds": 8904
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 833.6973266601562,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 43.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 39530
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
