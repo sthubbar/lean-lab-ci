@@ -1,0 +1,18 @@
+{
+ "run_id": "50385099700",
+ "shards_reported": 8,
+ "files": 2040,
+ "declarations_closed": 8,
+ "sites": 8,
+ "skipped": 852,
+ "closed": [
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul.lean LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_add_gap_eq by linarith",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul.lean LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_gap_mul_nonneg by nlinarith",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul.lean LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_gap_nonneg by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul.lean LEAF_f8732_principal_upper_window_first_constant_relax_le_max_mul_le_max by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg.lean LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sq_le by nlinarith",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg.lean LEAF_prefix_filter_mid_upper_cross_term_sq_nonneg_sub_nonneg by linarith",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg.lean LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg_le_of_sq_le_sq by nlinarith",
+  "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg.lean LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full_norm_le_of_sq_diff_nonneg_le_of_sub_nonneg by linarith"
+ ]
+}
