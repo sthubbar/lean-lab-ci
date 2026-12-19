@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_S1_window_sixteen
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf
+import LeanLab.HelfgottMajor.SPLIT_S1_window_sixteen_EM_leaves
 
 /-!
 # Split of `LEAF_rightHalf_window_sixteen_S1`, burst 20261129 S1, step F3164-window-split-p2
@@ -72,13 +73,9 @@ theorem LEAF_EM_main_beats_window_sixteen_S1 (χ : DirichletCharacter ℂ q) (h�
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
   intro s hσ₀ hσ₁ ht₀ ht₁
-  have _ := @window_sixteen_height_pos q inferInstance hq
-  have _ := @em_bound_side_nonneg q inferInstance s hσ₀
-  -- The inequality is an explicit finite `q = 16`, `N = 3` sum; numerically the minimum margin
-  -- is about `0.53` on a 51 by 41 grid, see notes/burst-20261129/HelfgottMajor-F3164-window-split-p2.md.
-  -- A uniform proof needs certified complex interval enclosures on that box, as for the
-  -- `decide +kernel` cells of `Prep1121A33Cells`, but here for sixteen Hurwitz powers per point.
-  sorry
+  have hLHS := leaf_EM_remainder_le_window_sixteen_S1 χ hχ hq s hσ₀ hσ₁ ht₀ ht₁
+  have hRHS := leaf_EM_main_gt_window_sixteen_S1 χ hχ hq s hσ₀ hσ₁ ht₀ ht₁
+  exact lt_of_le_of_lt hLHS hRHS
 
 /-- Assembly, burst 20261129 S1 F3164-window-split-p2: the statement of
 `LEAF_rightHalf_window_sixteen_S1` character for character. At a zero `ρ` in the window the
