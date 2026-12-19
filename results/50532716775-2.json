@@ -128,14 +128,69 @@
    "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second_reference_integral_comparison.lean",
    "result": "2 closed",
    "seconds": 30
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_g_piece_window_off_diagonal_bound.lean",
+   "result": "0 closed of 5 declarations, 0 of 5 sites named a tactic, 0 errors",
+   "seconds": 27
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 40
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_upper_cross_term_prefix_le_full.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 22
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 43
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_upper_left.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_deleted_composite_cofactor_omega.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 4 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 663
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/StripPolynomialGrowthFalse.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp148g.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp327c.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 216
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp332b.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompC164c.lean",
+   "result": "SKIP imports failed: import build killed, timeout",
+   "seconds": 3600
   }
  ],
  "summary": {
   "files": 269,
   "declarations_closed": 2,
   "sites": 2,
-  "skipped": 1,
-  "seconds": 4958
+  "skipped": 2,
+  "seconds": 9573
  },
  "selftest": {
   "ok": true,
