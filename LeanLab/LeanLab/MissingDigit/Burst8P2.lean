@@ -3905,6 +3905,16 @@ theorem main_term_bound : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε �
   -- by 2βH sup|Pm| ≤ 30 X^{23ε/20} (log X)^730 K³. Total trivial bound: N · X^{43ε/20} (log X)^731,
   -- which exceeds the target (log X)^7 · N for large X. Getting the exact exponent 7 requires the
   -- Dartyge-Mauduit Lemma 2.6 transfer and Lemma 1.8 cancellation, neither available.
+  --
+  -- Proof attempt: bound ‖∑_{n} mainK n‖ via the triangle inequality, unfold `mainK`,
+  -- bound the kernel integral by 2·betaDelta·H·sup|Pm|, and sum over `b` via the
+  -- coprime/Ramanujan reduction (q ∣ m). The remaining sum over n ∈ starSet of
+  -- eC(-a·n/q)·I(m,n) needs Kim's Lemma 1.8 together with Dartyge-Mauduit's Lemma 2.6;
+  -- neither is available in this file. The available lemmas
+  -- (exists_g0, card_starSet_ge, p35_sum_d3_div_le_log, p35_inv_betaDelta,
+  -- p35_sharp_count_absorbs, half_le_logratio) give only a trivial
+  -- X^{2ε}·(log X)^{O(1)} bound on ‖mainK n‖, not C·(log X)⁷. The sorry below is
+  -- that unclosed wall.
   sorry
 
 /-- `log g ≤ 2 log(g - 1)` for `g ≥ 3`, so the counting exponent `log(g-1)/log g` is at
