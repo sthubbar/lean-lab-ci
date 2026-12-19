@@ -24,14 +24,6 @@ open Fable1129M1Cut Fable1129M1CutSteps
 open scoped BigOperators
 open MeasureTheory
 
-/-- The two ranges `a ≤ |t| ≤ Y` of display 5.2 of P0069 page 43, file local notation, the
-same as in Fable1129M1CutSteps.lean. -/
-local notation "I52[" S ", " c ", " T ", " a ", " Y "]" =>
-  ((∫ t in (-Y)..(-a), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2)) +
-    (∫ t in a..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2)))
-
 /-- LEAF: the middle shifts of the far piece of the truncation under display 5.2 of P0069
 page 43. Class MEDIUM. Shifts `T0/2 ≤ u ≤ 2Y` of the height, about `3 L` dyadic blocks with
 Cauchy's inequality on each. Heights below `T0^(1/2)` are at distance at least `|t|/2` and

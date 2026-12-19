@@ -10,6 +10,7 @@ This file does not import the split files, so that it can merge on its own.
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
 
@@ -140,7 +141,16 @@ theorem leaf_twisted_p6_sum (D : (Fin 5 → ℝ) → Prop)
       1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
         ‖∑ t ∈ tuples5 D x, χ ((∏ i, t i : ℕ) : ZMod q) * ∑ p ∈ p6set t x, χ (p : ZMod q)‖ ≤
           C * referenceWidth x * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, h⟩ := T131SixPrimeChar1208.leaf_sixPrime_nonprincipal D hD A hA
+  refine ⟨C, max X 2, fun x hx q hq hqA χ hχ => ?_⟩
+  have hx2 : 2 ≤ x := (le_max_right _ _).trans hx
+  have hw : 0 < referenceWidth x := referenceWidth_pos (by linarith)
+  have ha := h x ((le_max_left _ _).trans hx) q hq hqA χ hχ
+  unfold referenceAverage at ha
+  rw [sixPrime_twisted_swap D hD x hx2 χ, norm_div, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos hw, div_le_iff₀ hw] at ha
+  simpa only [mul_right_comm] using ha
 
 /-- P0069 page 42, the exact statement of
 `T131SixPrimeNonprincipal1208.leaf_sixPrime_nonprincipal_summation`, proved from the LEAF above

@@ -306,3 +306,37 @@ theorem prefix52_of_full52 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) 
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCc hD) hw
 
 end LeanLab.BHP1997.Fable1129M1Cut
+
+namespace LeanLab.BHP1997.Fable1129M1CutSteps
+open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
+open Fable1129M1Cut
+open scoped BigOperators
+open MeasureTheory
+
+/-- The truncated Dirichlet discontinuous integral, Titchmarsh, The Theory of the Riemann
+Zeta Function, Lemma 3.12, and Montgomery Vaughan, Multiplicative Number Theory I, Section
+5.1: `(1/π) ∫_0^U sin(u log(N/m)) du/u`, which is `1/2` for `m < N` and `-1/2` for `m > N`
+up to an error `2/(π U |log(N/m)|)`. It is the smooth stand in for the cut `1[m ≤ i] - 1/2`
+of the lab prefix under P0069 page 43 display 5.2, with `N = i + 1/2`. -/
+noncomputable def cutWeight (U N : ℝ) (m : ℕ) : ℝ :=
+  (1 / Real.pi) * ∫ u in (0 : ℝ)..U, Real.sin (u * Real.log (N / (m : ℝ))) / u
+
+/-- The two ranges `a ≤ |t| ≤ Y` of display 5.2 of P0069 page 43 for the Dirichlet polynomial
+with coefficients `c` over `S` on the line 1/2 and the weight `1/(T^2 + t^2)`. -/
+local notation "I52[" S ", " c ", " T ", " a ", " Y "]" =>
+  ((∫ t in (-Y)..(-a), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+      (T ^ 2 + t ^ 2)) +
+    (∫ t in a..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+      (T ^ 2 + t ^ 2)))
+
+open scoped LeanLab.BHP1997.Fable1129M1CutSteps
+
+/-- The two ranges `a ≤ |t| ≤ Y` of display 5.2 of P0069 page 43 for the Dirichlet polynomial
+with coefficients `c` over `S` on the line 1/2 and the weight `1/(T^2 + t^2)`. -/
+scoped notation "I52[" S ", " c ", " T ", " a ", " Y "]" =>
+  ((∫ t in (-Y)..(-a), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+      (T ^ 2 + t ^ 2)) +
+    (∫ t in a..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+      (T ^ 2 + t ^ 2)))
+
+end LeanLab.BHP1997.Fable1129M1CutSteps

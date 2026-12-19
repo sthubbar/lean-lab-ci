@@ -11,21 +11,13 @@ shift 0, and the dyadic piece with the difference of the two multipliers holds t
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Fable1129M1CutSteps
+import LeanLab.BHP1997.Fable1129M1CutStepBounds
 
 namespace LeanLab.BHP1997.Fable1129M1CutNearLeafs
 open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
 open Fable1129M1Cut Fable1129M1CutSteps
 open scoped BigOperators
 open MeasureTheory
-
-/-- The two ranges `a ≤ |t| ≤ Y` of display 5.2 of P0069 page 43 for the Dirichlet polynomial
-with coefficients `c` over `S` on the line 1/2 and the weight `1/(T^2 + t^2)`. -/
-local notation "I52[" S ", " c ", " T ", " a ", " Y "]" =>
-  ((∫ t in (-Y)..(-a), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2)) +
-    (∫ t in a..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2)))
 
 /-- The integrand of the Dirichlet integral is bounded: `|sin(u a)/u| ≤ |a|`, so
 `|cutWeight U N m| ≤ U |log(N/m)|` for `U ≥ 0`. The removable singularity at shift 0 of the

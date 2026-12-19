@@ -19,14 +19,6 @@ open Fable1129M1Cut Fable1129M1CutSteps Fable1129M1CutNearLeafs
 open scoped BigOperators
 open MeasureTheory
 
-/-- The two ranges `a ≤ |t| ≤ Y` of display 5.2 of P0069 page 43 for the Dirichlet polynomial
-with coefficients `c` over `S` on the line 1/2 and the weight `1/(T^2 + t^2)`. -/
-local notation "I52[" S ", " c ", " T ", " a ", " Y "]" =>
-  ((∫ t in (-Y)..(-a), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2)) +
-    (∫ t in a..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2)))
-
 /-- The near piece of the truncation under display 5.2 of P0069 page 43, from its tiny and
 dyadic shifts. CONDITIONAL ON the LEAF `leaf_cut_near_dyadic`; the tiny shifts `cut_near_tiny` are PROVED. -/
 theorem leaf_cut_main_near_closed {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -96,8 +88,5 @@ theorem leaf_cut_main_near_closed {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 1
   have hf := hdy x hxK2 q hq hqs c M hc i hi
   exact main_arith h3 (int52_zero _ _ _ _) hF hl1 hk1 hk2 hK1 hK2 (Real.exp_pos 8).le hD
     (Real.exp_pos _).le hn hf
-
-example : type_of% @leaf_cut_main_near_closed =
-    type_of% @Fable1129M1CutSteps.leaf_cut_main_near := rfl
 
 end LeanLab.BHP1997.Fable1129M1CutNear

@@ -13,6 +13,8 @@ This file does not import the split files, so that it can merge on its own.
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.T131SixPrimeSiftedEq1208
+import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.MinorantDefs1208

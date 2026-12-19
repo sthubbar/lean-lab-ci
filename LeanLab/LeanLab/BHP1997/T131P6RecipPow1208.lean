@@ -11,9 +11,12 @@ that power. So the EASY LEAF `leaf_tuples5_recip_sum` is not needed on this rout
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.T131PrincipalKernel1208
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.S4RoughMertens
+
+import LeanLab.BHP1997.T131SixPrimeNonprincipal1208
 
 namespace LeanLab.BHP1997.T131P6RecipPow1208
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -67,7 +70,59 @@ theorem leaf_twisted_per_tuple (D : (Fin 5 → ℝ) → Prop)
       1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
         ∀ t ∈ tuples5 D x, ‖∑ p ∈ (Finset.Ioc (max (t 4 - 1) (⌊x - referenceWidth x⌋₊ / ∏ i, t i)) (⌊x⌋₊ / ∏ i, t i)).filter Nat.Prime, χ (p : ZMod q)‖ ≤
           C * (1 / ∏ i, (t i : ℝ)) * referenceWidth x * Real.log x ^ (-(A + 1)) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hC⟩ := hSW (A + 1) (by linarith)
+  refine ⟨C, max X (Real.exp 1), fun x hx q hq hqA χ hχ t ht => ?_⟩
+  have hX : X ≤ x := (le_max_left _ _).trans hx
+  have hxe : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+  have hx1 : 1 < x := (Real.one_lt_exp_iff.mpr (by norm_num)).trans_le hxe
+  have hx0 : 0 < x := zero_lt_one.trans hx1
+  have hL : 0 < Real.log x := Real.log_pos hx1
+  have hL1 : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) hxe
+  have hq' : (q : ℝ) ≤ Real.log x ^ (A + 1) :=
+    hqA.trans (Real.rpow_le_rpow_of_exponent_le hL1 (by linarith))
+  obtain ⟨_, hp, _, hd⟩ := Finset.mem_filter.mp ht
+  have hr := hD _ hd
+  have hR := (T131PrincipalKernel1208.region42_bounds hr).2
+  let m : ℕ := ∏ i, t i
+  let w : ℝ := x / m
+  let u : ℝ := max ((t 4 - 1 : ℕ) : ℝ) ((x - referenceWidth x) / m)
+  have hm : 0 < m := Finset.prod_pos fun i _ => (hp i).pos
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hwm : w ≤ x := div_le_self hx0.le hm1
+  have hw0 : 0 < w := div_pos hx0 hm0
+  have hlogm : Real.log (m : ℝ) = ∑ i, Real.log (t i : ℝ) := by
+    rw [show (m : ℝ) = ∏ i, (t i : ℝ) from Nat.cast_prod _ _, Real.log_prod]
+    exact fun i _ => by exact_mod_cast (hp i).ne_zero
+  have hlogw : Real.log w = (1 - ∑ i, Real.log (t i : ℝ) / Real.log x) * Real.log x := by
+    rw [show w = x / m from rfl, Real.log_div hx0.ne' hm0.ne', hlogm, ← Finset.sum_div]
+    field_simp
+  have hwlow : x ^ (0.15 : ℝ) ≤ w := by
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hx0 _) hw0).mp
+    rw [Real.log_rpow hx0, hlogw]
+    exact mul_le_mul_of_nonneg_right (show (0.15 : ℝ) ≤
+      1 - ∑ i, Real.log (t i : ℝ) / Real.log x by linarith only [hR]) hL.le
+  have h4 : (t 4 : ℝ) ≤ w := by
+    apply (Real.log_le_log_iff (by exact_mod_cast (hp 4).pos) hw0).mp
+    rw [hlogw]
+    exact (div_le_iff₀ hL).mp hr.2.2.2.2.1
+  have h4' : ((t 4 - 1 : ℕ) : ℝ) ≤ (t 4 : ℝ) := by exact_mod_cast Nat.sub_le (t 4) 1
+  have huw : u ≤ w := max_le (h4'.trans h4)
+    (div_le_div_of_nonneg_right (sub_le_self _ (referenceWidth_pos hx0).le) hm0.le)
+  have huEq : ⌊u⌋₊ = max (t 4 - 1) (⌊x - referenceWidth x⌋₊ / m) := by
+    dsimp only [u]
+    rw [(show Monotone (Nat.floor : ℝ → ℕ) from fun _ _ h => Nat.floor_le_floor h).map_max,
+      Nat.floor_natCast, Nat.floor_div_natCast]
+  have hW : ⌊w⌋₊ = ⌊x⌋₊ / m := Nat.floor_div_natCast x m
+  have hwx : w / x = 1 / ∏ i, (t i : ℝ) := by
+    rw [← Nat.cast_prod]
+    change (x / (m : ℝ)) / x = 1 / (m : ℝ)
+    field_simp
+  have h := hC x hX q hq hq' χ hχ u w hwlow hwm huw
+  rwa [huEq, hW, hwx] at h
 
 /-- P0069 page 42, the reciprocal sum over the tuples is at most 3 to the 5 times log x to the
 5: it is at most the fifth power of the sum of 1 over p for p at most x, which is at most 1
@@ -156,6 +211,16 @@ theorem twisted_interval_sum_of_per_tuple (D : (Fin 5 → ℝ) → Prop)
         rw [Real.rpow_natCast]; ring
     _ = max C1 0 * 3 ^ 5 * w * L ^ (-A) := by
         rw [← Real.rpow_add hL]; congr 2; push_cast; ring
+
+/-- P0069 page 42, the ordered sixth prime interval estimate with the
+short interval Siegel Walfisz input supplied by the established theorem. -/
+theorem twisted_per_tuple (D : (Fin 5 → ℝ) → Prop)
+    (hD : ∀ α, D α → α ∈ Region42) :
+    ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ,
+      1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
+        ∀ t ∈ tuples5 D x, ‖∑ p ∈ (Finset.Ioc (max (t 4 - 1) (⌊x - referenceWidth x⌋₊ / ∏ i, t i)) (⌊x⌋₊ / ∏ i, t i)).filter Nat.Prime, χ (p : ZMod q)‖ ≤
+          C * (1 / ∏ i, (t i : ℝ)) * referenceWidth x * Real.log x ^ (-(A + 1)) := by
+  exact leaf_twisted_per_tuple D hD T131SixPrimeNonprincipal1208.leaf_siegelWalfisz_short
 
 end LeanLab.BHP1997.T131P6RecipPow1208
 
