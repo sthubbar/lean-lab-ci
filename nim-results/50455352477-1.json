@@ -1,0 +1,184 @@
+{
+ "run_id": "50455352477",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "9a6d834f2bbd670639b9afd2dcf76d791c3c9361",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_prop52Corrected_S10.lean",
+   "declaration": "leaf_corrected_siegel_S10",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 71,
+   "old": "  sorry",
+   "new": "  obtain \u27e8c, C, hc, h\u27e9 := leaf_siegel_zero_part\n  refine \u27e8c, 1, C, hc, one_pos, ?_\u27e9\n  intro N R hN hR hRN r\u2080 _ \u03c7\u2080 \u03b2 hsz\n  rw [Real.rpow_one] at hRN\n  exact h N R hN hR hRN r\u2080 \u03c7\u2080 \u03b2 hsz",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_low_z.lean",
+   "result": "0 sites closed",
+   "seconds": 2855
+  },
+  {
+   "file": "LeanLab/LeanLab/OpenProblems/SPLIT_leaf_cover_search_top.lean",
+   "result": "0 sites closed",
+   "seconds": 44
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp327b.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SPLIT_lower_stopping_even.lean",
+   "result": "0 sites closed",
+   "seconds": 306
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompJ1153.lean",
+   "result": "0 sites closed",
+   "seconds": 863
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_prop52Corrected_S10.lean",
+   "result": "1 sites closed",
+   "seconds": 211
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_short_coefficient561.lean",
+   "result": "0 sites closed",
+   "seconds": 688
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2078Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 1085
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/DecompF6383.lean",
+   "result": "0 sites closed",
+   "seconds": 223
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_low_zero_re_half_reflect.lean",
+   "result": "0 sites closed",
+   "seconds": 1188
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_right_half_lemma34_unrestricted.lean",
+   "result": "0 sites closed",
+   "seconds": 255
+  }
+ ],
+ "summary": {
+  "requests": 27,
+  "http429": 1,
+  "http_other": 6,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 11,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 8341
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1034.6521759033203,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 4,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 30262
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
