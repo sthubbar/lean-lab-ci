@@ -78,7 +78,7 @@ theorem leaf_wuHux_density_high_band_middle_log_absorb :
   calc
     x ^ a * (Real.log 2) ^ b ≤ x ^ a * (Real.log 2) ^ (b - a) := by
       have h₁ : 0 ≤ x ^ a := by positivity
-      exact mul_le_mul_of_nonneg_left h₁ hmerge
+      exact mul_le_mul_of_nonneg_left hmerge h₁
     _ ≤ x ^ a * x ^ (b - a) := by
       have h₁ : 0 ≤ x ^ a := by positivity
       have h₂ : (Real.log 2) ^ (b - a) ≤ x ^ (b - a) := by
@@ -86,7 +86,7 @@ theorem leaf_wuHux_density_high_band_middle_log_absorb :
         · positivity
         · linarith [hx]
         · linarith
-      exact mul_le_mul_of_nonneg_right h₂ h₁
+      exact mul_le_mul_of_nonneg_left h₂ h₁
     _ = x ^ (a + (b - a)) := by rw [Real.rpow_add hXpos a (b - a)]
     _ = x ^ b := by ring_nf
 
