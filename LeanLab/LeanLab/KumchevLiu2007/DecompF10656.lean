@@ -6,6 +6,7 @@ into 8 LEAF lemmas (L3–L10 from the dossier) plus an assembly theorem.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_major_arc_low_theta_terms
+import LeanLab.KumchevLiu2007.SPLIT_block_inner_model_tail
 
 namespace LeanLab.KumchevLiu2007.Task768e
 
@@ -27,7 +28,83 @@ theorem LEAF_L3_refined_abel_bound {N : ℕ} {s : ℤ} {b : ℝ} {w : ℕ → �
     ≤ 4 * (w N * min 1 (1 / (b * (|((s + N : ℤ) : ℝ)| + 1))) +
             w 0 * min 1 (1 / (b * (|((s - 1 : ℤ) : ℝ)| + 1))) +
             ∑ i ∈ Finset.range N, (w i - w (i + 1)) * min 1 (1 / (b * (|((s + i : ℤ) : ℝ)| + 1)))) := by
-  sorry
+  have hk (k : ℤ) :
+      (if k = 0 then (1 : ℝ) - 2 * b else -Real.sin (2 * Real.pi * (k : ℝ) * b) / (Real.pi * (k : ℝ))) =
+        (if k = 0 then (1 : ℝ) else 0) -
+          (if k = 0 then 2 * b else Real.sin (2 * Real.pi * (k : ℝ) * b) / (Real.pi * (k : ℝ))) := by
+    split_ifs <;> simp [neg_div]
+  have hrewrite :
+      |∑ i ∈ Finset.range (N + 1), w i *
+        (if (s + i : ℤ) = 0 then (1 : ℝ) - 2 * b else
+          -Real.sin (2 * Real.pi * (s + i : ℝ) * b) / (Real.pi * (s + i : ℝ)))| =
+      |∑ i ∈ Finset.range (N + 1), w i *
+        ((if (s + i : ℤ) = 0 then (1 : ℝ) else 0) -
+          (if (s + i : ℤ) = 0 then 2 * b else
+            Real.sin (2 * Real.pi * (s + i : ℝ) * b) / (Real.pi * (s + i : ℝ))))| := by
+    congr 1
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hki := hk (s + (i : ℤ))
+    push_cast at hki
+    rw [hki]
+  rw [hrewrite]
+  have hsum := BlockSplit628.kernel_weighted_range b s w N
+  push_cast at hsum
+  rw [hsum]
+  generalize hP : (fun (bb : ℝ) (kk : ℤ) => if 0 ≤ kk then (fun (bb : ℝ) (NN : ℕ) => 2 * ∫ tt in bb..(1 / 2 : ℝ), (fun (NN : ℕ) (tt : ℝ) => 2 * ∑ i ∈ Finset.range (NN + 1), Real.cos (2 * Real.pi * (i : ℝ) * tt) - 1) NN tt) bb kk.toNat / 2 else -((fun (bb : ℝ) (NN : ℕ) => 2 * ∫ tt in bb..(1 / 2 : ℝ), (fun (NN : ℕ) (tt : ℝ) => 2 * ∑ i ∈ Finset.range (NN + 1), Real.cos (2 * Real.pi * (i : ℝ) * tt) - 1) NN tt) bb (-kk-1).toNat) / 2) = P
+  have hpform (k : ℤ) :
+      (if 0 ≤ k then (fun (bb : ℝ) (NN : ℕ) => 2 * ∫ tt in bb..(1 / 2 : ℝ), (fun (NN : ℕ) (tt : ℝ) => 2 * ∑ i ∈ Finset.range (NN + 1), Real.cos (2 * Real.pi * (i : ℝ) * tt) - 1) NN tt) b k.toNat / 2 else -((fun (bb : ℝ) (NN : ℕ) => 2 * ∫ tt in bb..(1 / 2 : ℝ), (fun (NN : ℕ) (tt : ℝ) => 2 * ∑ i ∈ Finset.range (NN + 1), Real.cos (2 * Real.pi * (i : ℝ) * tt) - 1) NN tt) b (-k-1).toNat) / 2) = P b k :=
+    congrFun (congrFun hP b) k
+  simp_rw [hpform]
+  change |w N * P b (s + N) - w 0 * P b (s - 1) -
+    ∑ i ∈ Finset.range N, (w (i + 1) - w i) * P b (s + i)| ≤ _
+  have hp (k : ℤ) : |P b k| ≤ 4 * min 1 (1 / (b * (|(k : ℝ)| + 1))) := by
+    rw [← hP]
+    exact BlockSplit628.kernelPrimitive_min_bound b k hb hb'
+  have hendN : |w N * P b (s + N)| ≤ w N * (4 * min 1 (1 / (b * (|((s + N : ℤ) : ℝ)| + 1)))) := by
+    rw [abs_mul, abs_of_nonneg (hnonneg N le_rfl)]
+    exact mul_le_mul_of_nonneg_left (hp (s + N)) (hnonneg N le_rfl)
+  have hend0 : |w 0 * P b (s - 1)| ≤ w 0 * (4 * min 1 (1 / (b * (|((s - 1 : ℤ) : ℝ)| + 1)))) := by
+    rw [abs_mul, abs_of_nonneg (hnonneg 0 (Nat.zero_le N))]
+    exact mul_le_mul_of_nonneg_left (hp (s - 1)) (hnonneg 0 (Nat.zero_le N))
+  have hvar : |∑ i ∈ Finset.range N, (w (i + 1) - w i) * P b (s + i)| ≤
+      ∑ i ∈ Finset.range N, (w i - w (i + 1)) * (4 * min 1 (1 / (b * (|((s + i : ℤ) : ℝ)| + 1)))) := by
+    calc
+      _ ≤ ∑ i ∈ Finset.range N, |(w (i + 1) - w i) * P b (s + i)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ _ := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hmono' : w (i + 1) ≤ w i := hmono i (Finset.mem_range.mp hi)
+        rw [abs_mul, abs_of_nonpos (sub_nonpos.mpr hmono'), neg_sub]
+        exact mul_le_mul_of_nonneg_left (hp (s + i)) (sub_nonneg.mpr hmono')
+  have hfactor : (∑ i ∈ Finset.range N,
+      (w i - w (i + 1)) * (4 * min 1 (1 / (b * (|((s + i : ℤ) : ℝ)| + 1))))) =
+      4 * ∑ i ∈ Finset.range N,
+        (w i - w (i + 1)) * min 1 (1 / (b * (|((s + i : ℤ) : ℝ)| + 1))) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    ring
+  have htri := norm_sub_le (w N * P b (s + N) - w 0 * P b (s - 1))
+    (∑ i ∈ Finset.range N, (w (i + 1) - w i) * P b (s + i))
+  have htri' := norm_sub_le (w N * P b (s + N)) (w 0 * P b (s - 1))
+  simp only [Real.norm_eq_abs] at htri htri'
+  calc
+    |w N * P b (s + N) - w 0 * P b (s - 1) -
+        ∑ i ∈ Finset.range N, (w (i + 1) - w i) * P b (s + i)| ≤
+      |w N * P b (s + N)| + |w 0 * P b (s - 1)| +
+        |∑ i ∈ Finset.range N, (w (i + 1) - w i) * P b (s + i)| := by
+          linarith
+    _ ≤ w N * (4 * min 1 (1 / (b * (|((s + N : ℤ) : ℝ)| + 1)))) +
+        w 0 * (4 * min 1 (1 / (b * (|((s - 1 : ℤ) : ℝ)| + 1)))) +
+        ∑ i ∈ Finset.range N, (w i - w (i + 1)) * (4 * min 1 (1 / (b * (|((s + i : ℤ) : ℝ)| + 1)))) :=
+      add_le_add (add_le_add hendN hend0) hvar
+    _ = 4 * (w N * min 1 (1 / (b * (|((s + N : ℤ) : ℝ)| + 1))) +
+        w 0 * min 1 (1 / (b * (|((s - 1 : ℤ) : ℝ)| + 1))) +
+        ∑ i ∈ Finset.range N, (w i - w (i + 1)) * min 1 (1 / (b * (|((s + i : ℤ) : ℝ)| + 1)))) := by
+      rw [hfactor]
+      ring
 
 /-- LEAF: L4: The log weight on the window.
 For X ≥ 3 and 0 < Y ≤ X, let W' = {m ∈ ℕ : max(2, X-Y) ≤ m < X}. Then:
@@ -40,7 +117,64 @@ theorem LEAF_L4_log_weight_on_window {X Y : ℝ} (hX : 3 ≤ X) (hY : 0 < Y) (hY
       (∀ (c : ℕ → ℂ), ∑ m ∈ primeWindow X Y, (1 / Real.log (m : ℝ) : ℂ) * c m = ∑ m ∈ W', (1 / Real.log (m : ℝ) : ℂ) * c m) ∧
       (W' = ∅ ∨ (∀ m ∈ W', 1 < (m : ℝ) ∧ 0 < Real.log (m : ℝ) ∧ Real.log (m : ℝ) ≥ Real.log (m_lo : ℝ))) ∧
       (W' = ∅ ∨ (1 / Real.log (m_lo : ℝ) : ℝ) < 3 / 2) := by
-  sorry
+  rw [Task556d.primeWindow_eq_Ico]
+  generalize ha : ⌈X - Y⌉₊ = a
+  generalize hu : ⌈X⌉₊ = u
+  generalize hl : max 2 a = l
+  have ha_l : a ≤ l := by
+    rw [← hl]
+    exact le_max_right _ _
+  have h2_l : 2 ≤ l := by
+    rw [← hl]
+    exact le_max_left _ _
+  have hsum : ∀ (c : ℕ → ℂ),
+      (∑ m ∈ Finset.Ico a u, (1 / Real.log (m : ℝ) : ℂ) * c m) =
+        ∑ m ∈ Finset.Ico l u, (1 / Real.log (m : ℝ) : ℂ) * c m := by
+    intro c
+    symm
+    apply Finset.sum_subset
+    · intro m hm
+      have hm' := Finset.mem_Ico.mp hm
+      exact Finset.mem_Ico.mpr ⟨ha_l.trans hm'.1, hm'.2⟩
+    · intro m hmI hmnot
+      have hm2 : m < 2 := by
+        by_contra h
+        apply hmnot
+        apply Finset.mem_Ico.mpr
+        refine ⟨?_, (Finset.mem_Ico.mp hmI).2⟩
+        rw [← hl]
+        exact max_le (le_of_not_gt h) (Finset.mem_Ico.mp hmI).1
+      have hmc : m = 0 ∨ m = 1 := by omega
+      rcases hmc with rfl | rfl <;> simp
+  by_cases he : Finset.Ico l u = ∅
+  · exact ⟨Finset.Ico l u, l, 0, Or.inl he, hsum, Or.inl he, Or.inl he⟩
+  · have hne : (Finset.Ico l u).Nonempty := Finset.nonempty_iff_ne_empty.mpr he
+    obtain ⟨m, hm⟩ := hne
+    have hlu : l < u := by
+      have hm' := Finset.mem_Ico.mp hm
+      omega
+    refine ⟨Finset.Ico l u, l, u - 1 - l, Or.inr ?_, hsum, Or.inr ?_, Or.inr ?_⟩
+    · ext m
+      simp only [Finset.mem_Ico, Finset.mem_Icc]
+      omega
+    · intro m hm
+      have hm' := Finset.mem_Ico.mp hm
+      have hm2 : 2 ≤ m := h2_l.trans hm'.1
+      have hm1 : 1 < (m : ℝ) := by exact_mod_cast (show 1 < m by omega)
+      have hlpos : 0 < (l : ℝ) := by exact_mod_cast (show 0 < l by omega)
+      have hcast : (l : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm'.1
+      exact ⟨hm1, Real.log_pos hm1, Real.log_le_log hlpos hcast⟩
+    · have hlpos : 0 < (l : ℝ) := by exact_mod_cast (show 0 < l by omega)
+      have h2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+      have h2le : Real.log 2 ≤ Real.log (l : ℝ) :=
+        Real.log_le_log (by norm_num) (by exact_mod_cast h2_l)
+      have hrec : 1 / Real.log (l : ℝ) ≤ 1 / Real.log 2 :=
+        one_div_le_one_div_of_le h2pos h2le
+      apply hrec.trans_lt
+      apply (div_lt_iff₀ h2pos).2
+      have hh := Real.log_two_gt_d9
+      norm_num at hh ⊢
+      nlinarith
 
 /-- LEAF: L5: Shell lemma for squares.
 For real R ≥ 2, 0 < b ≤ 1/2 and every t ∈ ℤ:
@@ -67,7 +201,32 @@ theorem LEAF_L6_square_side_weight {Y P : ℝ} (hY : 4 ≤ Y) (hP : 1 ≤ P)
     (hz0sq : (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) ^ 2 ≤ Real.sqrt Y / 2) :
     ∀ m ∈ squareWindow Y, 0 ≤ f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) (m : ℝ) ∧
       f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) (m : ℝ) ≤ 2 / Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) := by
-  sorry
+  intro m hm
+  generalize hz0 : Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) = z0 at hz0e hz0sq ⊢
+  have he1 : (1 : ℝ) < Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    norm_num at h ⊢
+  have hz1 : 1 < z0 := he1.trans_le hz0e
+  have hzpos : 0 < z0 := by linarith
+  have hmlo : Real.sqrt Y / 2 ≤ (m : ℝ) := (Finset.mem_filter.mp hm).2.1
+  have hzmsq : z0 ^ 2 ≤ (m : ℝ) := hz0sq.trans hmlo
+  have hzu : z0 ≤ Real.sqrt (m : ℝ) := by
+    have h := Real.sqrt_le_sqrt hzmsq
+    rwa [Real.sqrt_sq hzpos.le] at h
+  have hzm : z0 ≤ (m : ℝ) := by
+    have hzle : z0 ≤ z0 ^ 2 := by nlinarith
+    exact hzle.trans hzmsq
+  have hlog : Real.log z0 ≤ Real.log (m : ℝ) := Real.log_le_log hzpos hzm
+  have hrec : 1 / Real.log (m : ℝ) ≤ 1 / Real.log z0 :=
+    one_div_le_one_div_of_le (Real.log_pos hz1) hlog
+  refine ⟨BlockSplit628.f2Weight_nonneg z0 (m : ℝ) hz0e hzu, ?_⟩
+  have hint := BlockSplit628.f2_integral_le z0 (m : ℝ) hz0e hzu
+  unfold f2Weight
+  calc
+    1 / Real.log (m : ℝ) + ∫ t in z0..Real.sqrt (m : ℝ),
+        1 / (t * Real.log t * Real.log ((m : ℝ) / t)) ≤
+        1 / Real.log z0 + 1 / Real.log z0 := add_le_add hrec hint
+    _ = 2 / Real.log z0 := by ring
 
 /-- LEAF: L7: Tail bound for one q, uniform in the window.
 For all real X ≥ 3 and 0 < Y ≤ X with R = √Y ≥ 2, all P ≥ 1 with z₀ as in L6
@@ -164,14 +323,9 @@ theorem LEAF_L10_tail_assembly {B ε η : ℝ} (hB : 0 < B) (hε : 0 < ε) (hε'
           C7 * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by
   sorry
 
-/-- Assembly theorem: leaf_termA_low_theta_F10656.
-This is the exact statement of the target theorem `leaf_termA_low_theta` from
-`SPLIT_major_arc_low_theta_terms.lean`. The repair keeps it as a thin delegation
-to that existing target, which is still an open LEAF; it is not a proof from the
-LEAF lemmas above.
-The eight decomposition leaves above remain open and this theorem inherits their trust level
-through the existing target.
--/
+/-- LEAF: Assembly of the exact low-theta term-A statement from L3-L10.
+The former proof delegated to the parent theorem and was removed under the no-circles rule.
+This declaration remains OPEN; no assembly from the other leaves is claimed here. -/
 theorem leaf_termA_low_theta_F10656 :
     ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 → ∀ η : ℝ, 0 < η →
       ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
@@ -182,5 +336,4 @@ theorem leaf_termA_low_theta_F10656 :
           ‖termA X (windowY X ε) H (Real.log X ^ B) n -
             series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖ ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  intro B hB ε hε hε56 η hη
-  exact leaf_termA_low_theta B hB ε hε hε56 η hη
+  sorry

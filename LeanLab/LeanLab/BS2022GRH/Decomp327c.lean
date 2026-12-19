@@ -3,7 +3,7 @@ Supply the exact sealed lower model from finite expansion, scalar delay sums
 and the signed stopping error. BJS v6 Section 2.4, pp. 10 to 16.
 The selected table constants are from BJS v2 p. 5 and journal p. 1218.
 https://arxiv.org/abs/2207.09452v6 -/
-import LeanLab.BS2022GRH.Decomp327a
+import LeanLab.BS2022GRH.Task10130LowerStoppingError
 
 namespace LeanLab.BS2022GRH.Decomp327c
 open Real Finset Classical ChenThresholdGRH Decomp148f DecompC169d Decomp327a
@@ -28,7 +28,8 @@ theorem lower_stopping_error (P : Set ℕ) (Q : Finset ℕ) (g : ℕ → ℝ) (z
       else 0) ≤
       (∏ p ∈ siftingPrimes P z \ Q, (1 - g p)) *
         ((1 / 8349 : ℝ) * 114 * exp 2 * hS (log D / log z)) := by
-  sorry
+  exact LeanLab.BS2022GRH.Task10130LowerStoppingError.lower_stopping_error_leaf
+    P Q g z D hP hg hz hprod hzD hs
 
 /-- The exact sealed lower model statement follows from the smaller source leaves.
 CONDITIONAL ON stopping_expansion, delay_partial_sums and lower_stopping_error.
