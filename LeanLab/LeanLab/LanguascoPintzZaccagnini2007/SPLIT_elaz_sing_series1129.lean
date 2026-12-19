@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_elaz_sing_pole1129
+import LeanLab.LanguascoPintzZaccagnini2007.PintzSingularSeries1129
 
 /-!
 S18 sing_series, 2026-11-29. Proof of the cited statement `pintz_sing_pole_series1129` of
