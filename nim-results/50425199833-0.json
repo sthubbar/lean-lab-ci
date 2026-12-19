@@ -1,0 +1,164 @@
+{
+ "run_id": "50425199833",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "f4efd1aa65addbba231b6e38e63edbf0bacf0d57",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Linnik1951",
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_arc_local_expansion1622.lean",
+   "declaration": "local_arc_core_unit1622",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 75,
+   "old": "  sorry",
+   "new": "  obtain \u27e8B, hB, NB, hP\u27e9 := arc_local_expansion1622 hG hM\n  obtain \u27e8c, hc, Nc, hC\u27e9 := local_arc_shoulder1622 hG hM\n  refine \u27e8B + c, by positivity, max NB Nc, ?_\u27e9\n  intro N hN q hq hqQ hq1 n hn4 hnN\n  have hNB : NB < N := lt_of_le_of_lt (le_max_left _ _) hN\n  have hNc : Nc < N := lt_of_le_of_lt (le_max_right _ _) hN\n  have hp := hP N hNB q hq hqQ n hnN\n  have hs := hC N hNc q hq hqQ n hnN\n  have htri : \u2016(\u2211 a \u2208 (Finset.range q).filter (fun a => Nat.Coprime a q), \u222b z in -(1 / (N : \u211d))..(1 / (N : \u211d)), primeFourier111 N ((a : \u211d) / q + z) ^ 2 * Complex.exp (((2 * Real.pi * (n : \u211d) * ((a : \u211d) / q + z) : \u211d) : \u2102) * Complex.I)) - ((((ArithmeticFunction.moebius q : \u211d) ^ 2 / (q.totient : \u211d) ^ 2 : \u211d) : \u2102) * LeanLab.Perelli1996.Ramanujan103.ramanujanSum q n.toNat * ((Real.exp (-(n.toNat : \u211d) / N) * logConvolution1622 n.toNat : \u211d) : \u2102))\u2016 \u2264\n      \u2016localArc1622 N q n - ((((ArithmeticFunction.moebius q : \u211d) ^ 2 / (q.totient : \u211d) ^ 2 : \u211d) : \u2102) * LeanLab.Perelli1996.Ramanujan103.ramanujanSum q n.toNat * ((Real.exp (-(n.toNat : \u211d) / N) * logConvolution1622 n.toNat : \u211d) : \u2102))\u2016 +\n      \u2016localArc1622 N q n - (\u2211 a \u2208 (Finset.range q).filter (fun a => Nat.Coprime a q), \u222b z in -(1 / (N : \u211d))..(1 / (N : \u211d)), primeFourier111 N ((a : \u211d) / q + z) ^ 2 * Complex.exp (((2 * Real.pi * (n : \u211d) * ((a : \u211d) / q + z) : \u211d) : \u2102) * Complex.I))\u2016 := by\n    have hEq : (\u2211 a \u2208 (Finset.range q).filter (fun a => Nat.Coprime a q), \u222b z in -(1 / (N : \u211d))..(1 / (N : \u211d)), primeFourier111 N ((a : \u211d) / q + z) ^ 2 * Complex.exp (((2 * Real.pi * (n : \u211d) * ((a : \u211d) / q + z) : \u211d) : \u2102) * Complex.I)) - ((((ArithmeticFunction.moebius q : \u211d) ^ 2 / (q.totient : \u211d) ^ 2 : \u211d) : \u2102) * LeanLab.Perelli1996.Ramanujan103.ramanujanSum q n.toNat * ((Real.exp (-(n.toNat : \u211d) / N) * logConvolution1622 n.toNat : \u211d) : \u2102)) =\n        (localArc1622 N q n - ((((ArithmeticFunction.moebius q : \u211d) ^ 2 / (q.totient : \u211d) ^ 2 : \u211d) : \u2102) * LeanLab.Perelli1996.Ramanujan103.ramanujanSum q n.toNat * ((Real.exp (-(n.toNat : \u211d) / N) * logConvolution1622 n.toNat : \u211d) : \u2102))) -\n        (localArc1622 N q n - (\u2211 a \u2208 (Finset.range q).filter (fun a => Nat.Coprime a q), \u222b z in -(1 / (N : \u211d))..(1 / (N : \u211d)), primeFourier111 N ((a : \u211d) / q + z) ^ 2 * Complex.exp (((2 * Real.pi * (n : \u211d) * ((a : \u211d) / q + z) : \u211d) : \u2102) * Complex.I))) := by\n      ring\n    rw [hEq]\n    exact norm_sub_le _ _\n  refine le_trans htri ?_\n  refine le_trans (add_le_add hp hs) ?_\n  have hEq : B * (N : \u211d) * Real.log N ^ 13 * (1 / (N : \u211d) ^ (1 / 7 : \u211d) + 1 / Real.sqrt ((q : \u211d) * (N : \u211d) ^ (1 / 7 : \u211d))) +\n        c * (N : \u211d) * Real.log N ^ 13 * (1 / (N : \u211d) ^ (1 / 7 : \u211d) + 1 / Real.sqrt ((q : \u211d) * (N : \u211d) ^ (1 / 7 : \u211d))) =\n      (B + c) * (N : \u211d) * Real.log N ^ 13 * (1 / (N : \u211d) ^ (1 / 7 : \u211d) + 1 / Real.sqrt ((q : \u211d) * (N : \u211d) ^ (1 / 7 : \u211d))) := by\n    ring\n  rw [hEq]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/BookZeroHonest1123.lean",
+   "result": "0 sites closed",
+   "seconds": 1275
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_arc_local_expansion1622.lean",
+   "result": "1 sites closed",
+   "seconds": 1209
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF3476.lean",
+   "result": "0 sites closed",
+   "seconds": 241
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zeta_em6_six_seven_half.lean",
+   "result": "0 sites closed",
+   "seconds": 641
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate250.lean",
+   "result": "0 sites closed",
+   "seconds": 2064
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/DecompF6285.lean",
+   "result": "0 sites closed",
+   "seconds": 258
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/SPLIT_Decomp409b.lean",
+   "result": "0 sites closed",
+   "seconds": 137
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 7,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 5831
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 7,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 21410
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
