@@ -1,5 +1,6 @@
 import Mathlib
 import LeanLab.OpenProblems.LeafCandidateCountCertificate
+import LeanLab.OpenProblems.SmallDivisorCount
 import LeanLab.OpenProblems.P2M_leaf_candidate_count_small
 
 /-!
@@ -108,16 +109,16 @@ private lemma mod3_halves {d : ℕ} (hd : 2 ∣ d) (h3 : d % 3 ≠ 2) : d / 2 % 
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
-/-- Kernel check over the whole band, one segment of a thousand `N` at a time (a single
-`decide +kernel` over the band costs about 18 GB and is killed; each segment stays near the Mathlib
-import floor). For every `N` below `50000` — that is `L = 2 N` below `100000` — the number of
-divisors `e` of `N` with `e % 3 ≠ 1`, split at `t = √N` by the divisor pairing, is at most `99`. -/
+/-- The named segments share the checked divisor-count bound. For positive `N < 50000`, there
+are at most 100 divisors. The pairing count omits the divisor one, so it is at most 99. -/
 private theorem band8000_seg_4000 : ∀ N ∈ Finset.Ico 4000 5000,
       (let t := Nat.sqrt N
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -126,7 +127,9 @@ private theorem band8000_seg_5000 : ∀ N ∈ Finset.Ico 5000 6000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -135,7 +138,9 @@ private theorem band8000_seg_6000 : ∀ N ∈ Finset.Ico 6000 7000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -144,7 +149,9 @@ private theorem band8000_seg_7000 : ∀ N ∈ Finset.Ico 7000 8000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -153,7 +160,9 @@ private theorem band8000_seg_8000 : ∀ N ∈ Finset.Ico 8000 9000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -162,7 +171,9 @@ private theorem band8000_seg_9000 : ∀ N ∈ Finset.Ico 9000 10000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -171,7 +182,9 @@ private theorem band8000_seg_10000 : ∀ N ∈ Finset.Ico 10000 11000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -180,7 +193,9 @@ private theorem band8000_seg_11000 : ∀ N ∈ Finset.Ico 11000 12000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -189,7 +204,9 @@ private theorem band8000_seg_12000 : ∀ N ∈ Finset.Ico 12000 13000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -198,7 +215,9 @@ private theorem band8000_seg_13000 : ∀ N ∈ Finset.Ico 13000 14000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -207,7 +226,9 @@ private theorem band8000_seg_14000 : ∀ N ∈ Finset.Ico 14000 15000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -216,7 +237,9 @@ private theorem band8000_seg_15000 : ∀ N ∈ Finset.Ico 15000 16000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -225,7 +248,9 @@ private theorem band8000_seg_16000 : ∀ N ∈ Finset.Ico 16000 17000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -234,7 +259,9 @@ private theorem band8000_seg_17000 : ∀ N ∈ Finset.Ico 17000 18000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -243,7 +270,9 @@ private theorem band8000_seg_18000 : ∀ N ∈ Finset.Ico 18000 19000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -252,7 +281,9 @@ private theorem band8000_seg_19000 : ∀ N ∈ Finset.Ico 19000 20000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -261,7 +292,9 @@ private theorem band8000_seg_20000 : ∀ N ∈ Finset.Ico 20000 21000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -270,7 +303,9 @@ private theorem band8000_seg_21000 : ∀ N ∈ Finset.Ico 21000 22000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -279,7 +314,9 @@ private theorem band8000_seg_22000 : ∀ N ∈ Finset.Ico 22000 23000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -288,7 +325,9 @@ private theorem band8000_seg_23000 : ∀ N ∈ Finset.Ico 23000 24000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -297,7 +336,9 @@ private theorem band8000_seg_24000 : ∀ N ∈ Finset.Ico 24000 25000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -306,7 +347,9 @@ private theorem band8000_seg_25000 : ∀ N ∈ Finset.Ico 25000 26000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -315,7 +358,9 @@ private theorem band8000_seg_26000 : ∀ N ∈ Finset.Ico 26000 27000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -324,7 +369,9 @@ private theorem band8000_seg_27000 : ∀ N ∈ Finset.Ico 27000 28000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -333,7 +380,9 @@ private theorem band8000_seg_28000 : ∀ N ∈ Finset.Ico 28000 29000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -342,7 +391,9 @@ private theorem band8000_seg_29000 : ∀ N ∈ Finset.Ico 29000 30000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -351,7 +402,9 @@ private theorem band8000_seg_30000 : ∀ N ∈ Finset.Ico 30000 31000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -360,7 +413,9 @@ private theorem band8000_seg_31000 : ∀ N ∈ Finset.Ico 31000 32000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -369,7 +424,9 @@ private theorem band8000_seg_32000 : ∀ N ∈ Finset.Ico 32000 33000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -378,7 +435,9 @@ private theorem band8000_seg_33000 : ∀ N ∈ Finset.Ico 33000 34000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -387,7 +446,9 @@ private theorem band8000_seg_34000 : ∀ N ∈ Finset.Ico 34000 35000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -396,7 +457,9 @@ private theorem band8000_seg_35000 : ∀ N ∈ Finset.Ico 35000 36000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -405,7 +468,9 @@ private theorem band8000_seg_36000 : ∀ N ∈ Finset.Ico 36000 37000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -414,7 +479,9 @@ private theorem band8000_seg_37000 : ∀ N ∈ Finset.Ico 37000 38000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -423,7 +490,9 @@ private theorem band8000_seg_38000 : ∀ N ∈ Finset.Ico 38000 39000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -432,7 +501,9 @@ private theorem band8000_seg_39000 : ∀ N ∈ Finset.Ico 39000 40000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -441,7 +512,9 @@ private theorem band8000_seg_40000 : ∀ N ∈ Finset.Ico 40000 41000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -450,7 +523,9 @@ private theorem band8000_seg_41000 : ∀ N ∈ Finset.Ico 41000 42000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -459,7 +534,9 @@ private theorem band8000_seg_42000 : ∀ N ∈ Finset.Ico 42000 43000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -468,7 +545,9 @@ private theorem band8000_seg_43000 : ∀ N ∈ Finset.Ico 43000 44000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -477,7 +556,9 @@ private theorem band8000_seg_44000 : ∀ N ∈ Finset.Ico 44000 45000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -486,7 +567,9 @@ private theorem band8000_seg_45000 : ∀ N ∈ Finset.Ico 45000 46000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -495,7 +578,9 @@ private theorem band8000_seg_46000 : ∀ N ∈ Finset.Ico 46000 47000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -504,7 +589,9 @@ private theorem band8000_seg_47000 : ∀ N ∈ Finset.Ico 47000 48000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -513,7 +600,9 @@ private theorem band8000_seg_48000 : ∀ N ∈ Finset.Ico 48000 49000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -522,7 +611,9 @@ private theorem band8000_seg_49000 : ∀ N ∈ Finset.Ico 49000 50000,
        ∑ m ∈ Finset.Ico 1 (t + 1),
          (if m ∣ N then (if m % 3 ≠ 1 then 1 else 0)
             + (if t < N / m ∧ (N / m) % 3 ≠ 1 then 1 else 0) else 0)) ≤ 99 := by
-  decide +kernel
+  intro N hN
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hN
+  exact SmallDivisorCount.divisor_pair_mod_three_bound N (by omega) (by omega)
 
 set_option maxRecDepth 400000 in
 private theorem band8000_check : ∀ N ∈ Finset.Ico 4000 50000,

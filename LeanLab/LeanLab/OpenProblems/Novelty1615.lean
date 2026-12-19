@@ -1,4 +1,5 @@
 import LeanLab.OpenProblems.Erdos273
+import LeanLab.OpenProblems.CoveringCandidates
 
 /-!
 # Erdős 273, Novelty1615: lower bounds on the lcm of a covering
@@ -11,7 +12,7 @@ exists, every statement below is vacuous at `lo = 5`, so `lcmBound_vacuity` show
 
 namespace LeanLab.OpenProblems.Novelty1615
 
-open LeanLab.OpenProblems.Erdos273
+open LeanLab.OpenProblems.Erdos273 LeanLab.OpenProblems.ReciprocalCandidates LeanLab.OpenProblems.CoveringCandidates
 
 /-- Every covering with distinct moduli `p - 1`, `p ≥ lo`, has lcm at least `B`.
 Twin: a lower bound on the lcm of the moduli. Source: www.erdosproblems.com/forum/thread/273, as quoted in the
@@ -31,8 +32,8 @@ theorem admissible_recip_counterexample_7650720 :
       (1 : ℚ) / m) > 1 := by
   norm_num [Finset.sum_insert, Finset.sum_singleton]
 
-/-- **OPEN target.** Twin: the same bound at 8000000. This is an unrefereed public search, unit U-1615
-reproduced only its candidate counts 213 and 420, not the search itself. No Lean proof exists. -/
+/-- The least common multiple is at least eight million. The reciprocal certificate and the
+residue certificate check the two parts of the public search. -/
 theorem lcm_ge_8000000 : LcmBound 5 8000000 := by
   intro S hS hi hp
   by_contra hcon
@@ -56,10 +57,13 @@ theorem lcm_ge_8000000 : LcmBound 5 8000000 := by
     omega
   have hsum := one_le_sum_inv hS hpos
   have hsmall : (∑ m ∈ S.image Prod.fst, (1 : ℚ) / m) < 1 := by
-    -- BLOCKED 2026-11-25 FREE-nv-mistral task3457 lcm_ge_8000000:
-    -- exact missing result: a Lean-checked exhaustive residue assignment certificate for the 420 candidate lcms
-    -- in [4000000, 8000000). The reciprocal-sum route is false, as proved above.
-    sorry
+    have hsub : S.image Prod.fst ⊆
+        (S.lcm Prod.fst).divisors.filter (fun d => (d + 1).Prime ∧ 4 ≤ d) := by
+      intro d hd
+      obtain ⟨hdvd, hprime, hmin⟩ := hT d hd
+      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdvd, hL.ne'⟩, hprime, hmin⟩
+    exact (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)).trans_lt
+      (leaf_recip_lt_one _ hcon (leaf_no_cover_at_candidates hS hi hp))
   have heq : (∑ s ∈ S, (1 : ℚ) / s.1) = ∑ m ∈ S.image Prod.fst, (1 : ℚ) / m := by
     exact (Finset.sum_image (s := S) (g := Prod.fst)
       (f := fun d : ℕ => (1 : ℚ) / d) hi).symm
