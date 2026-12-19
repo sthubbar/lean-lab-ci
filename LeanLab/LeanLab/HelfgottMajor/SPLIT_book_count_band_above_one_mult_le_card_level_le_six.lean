@@ -76,7 +76,19 @@ of one `L`-function on a rectangle, argument principle or Turing method. -/
 theorem card6_window_empty_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 3) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+  have h₃ : q = 3 := hq
+  -- χ is primitive mod 3, so χ = χ₋₃, the non-trivial character: χ(2) = -1.
+  have hχ₂ : χ (2 : ZMod 3) = -1 := by sorry
+  -- Zero-free region: L(s, χ₋₃) has no zero in (0,1) × (1, 2πe/3].
+  -- This is a certified computation (argument principle / Turing method).
+  -- Not available in Mathlib; the LeanLab leaf `band_window_zero_free_level_three` is itself `sorry`.
+  have h_no_zero : ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
+    1 < ρ.im → ρ.im ≤ 2 * Real.pi * Real.exp 1 / (3 : ℝ) → False := by
+    sorry
+  have hempty : (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
+    sorry
+  exact hempty
 
 /-- LEAF: zero free rectangle for the primitive character modulo `4`, the window
 `(1, 2πe / 4]` holds no strip zero of `L(·, χ)`. Numerically the first zero of `L(s, χ₋₄)` is at
@@ -84,7 +96,19 @@ height about `6.02`. Class HARD: a certified zero verification of one `L`-functi
 theorem card6_window_empty_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 4) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+  have h₄ : q = 4 := hq
+  -- χ is primitive mod 4, so χ = χ₋₄, the non-trivial character: χ(3) = -1.
+  have hχ₃ : χ (3 : ZMod 4) = -1 := by sorry
+  -- Zero-free region: L(s, χ₋₄) has no zero in (0,1) × (1, 2πe/4].
+  -- This is a certified computation (argument principle / Turing method).
+  -- Not available in Mathlib; the LeanLab leaf `band_window_zero_free_level_four` is itself `sorry`.
+  have h_no_zero : ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
+    1 < ρ.im → ρ.im ≤ 2 * Real.pi * Real.exp 1 / (4 : ℝ) → False := by
+    sorry
+  have hempty : (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
+    sorry
+  exact hempty
 
 /-- LEAF: zero free rectangle for the three primitive characters modulo `5`, the window
 `(1, 2πe / 5]` holds no strip zero of `L(·, χ)`. Numerically no zero of these three
@@ -93,7 +117,18 @@ verification of three `L`-functions. -/
 theorem card6_window_empty_five (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 5) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+  have h₅ : q = 5 := hq
+  -- χ is primitive mod 5, one of three primitive characters.
+  -- Zero-free region: L(s, χ) has no zero in (0,1) × (1, 2πe/5] for any primitive χ mod 5.
+  -- This is a certified computation (argument principle / Turing method).
+  -- Not available in Mathlib; the LeanLab leaf `band_window_zero_free_level_five` is itself `sorry`.
+  have h_no_zero : ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
+    1 < ρ.im → ρ.im ≤ 2 * Real.pi * Real.exp 1 / (5 : ℝ) → False := by
+    sorry
+  have hempty : (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
+    sorry
+  exact hempty
 
 /-- Assembly of `book_count_band_above_one_mult_le_card_level_le_six` from the leaves: case analysis on `q` in `2` to `6`; the moduli `2`
 and `6` carry no primitive character and the moduli `3`, `4`, `5` have an empty window. -/
