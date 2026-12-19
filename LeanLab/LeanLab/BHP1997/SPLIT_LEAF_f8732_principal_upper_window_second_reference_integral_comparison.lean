@@ -11,21 +11,30 @@ positivity. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_window_lower_pos
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     0 < 9 * x ^ (11 / 20 + ε) / 4 := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  have hpow : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  positivity
 
 /-- LEAF The endpoint-order step for the second upper window: since `9 / 4 ≤ 3`, the same
 nonnegative real power gives a lower endpoint no larger than the upper endpoint. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_window_endpoint_le
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) :
     9 * x ^ (11 / 20 + ε) / 4 ≤ 3 * x ^ (11 / 20 + ε) := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  have hpow : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0.le _
+  nlinarith
 
 /-- LEAF The pointwise squared-norm estimate: for complex `A` and `B`, write
 `B = A - (A - B)` and combine the triangle inequality with `(u + v)² ≤ 2u² + 2v²`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_pointwise_sq_le
     (A B : ℂ) :
     ‖B‖ ^ 2 ≤ 2 * ‖A‖ ^ 2 + 2 * ‖A - B‖ ^ 2 := by
-  sorry
+  have hdec : A - (A - B) = B := by abel
+  have htri := norm_sub_le A (A - B)
+  rw [hdec] at htri
+  have hsq : ‖B‖ ^ 2 ≤ (‖A‖ + ‖A - B‖) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) htri 2
+  nlinarith [sq_nonneg (‖A‖ - ‖A - B‖)]
 
 /-- LEAF The interval-integration estimate: on an ordered interval, a pointwise inequality
 between two interval-integrable real functions remains valid after integration. -/
@@ -34,7 +43,7 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
     (hfg : ∀ y ∈ Set.Icc a b, f y ≤ g y) :
     (∫ y in a..b, f y) ≤ ∫ y in a..b, g y := by
-  sorry
+  exact intervalIntegral.integral_mono_on hab hf hg hfg
 
 /-- LEAF The integral-linearity identity: integration commutes with addition and with the two
 real multiplications by `2`, without any sign or ordering assumption on the endpoints. -/
@@ -43,7 +52,8 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b) :
     (∫ y in a..b, (2 * f y + 2 * g y)) =
       2 * (∫ y in a..b, f y) + 2 * (∫ y in a..b, g y) := by
-  sorry
+  rw [intervalIntegral.integral_add (hf.const_mul 2) (hg.const_mul 2),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
 
 /-- The second-window reference integral comparison, assembled from endpoint control, the
 pointwise squared-norm estimate, monotonicity of the interval integral and its linearity. -/
