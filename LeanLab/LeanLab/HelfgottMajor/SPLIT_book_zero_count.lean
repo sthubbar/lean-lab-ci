@@ -118,6 +118,11 @@ the analytic behaviour of `L`. -/
 theorem book_zero_count_band (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) {T : ℝ}
     (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
+  obtain ⟨_, hmain0⟩ := bookMain_band_agy37 (q := q) hT hband
+  have herr := bookError_ge_agy37 (q := q) hT
+  have hcount0 := bookCount_nonneg_agy37 χ T
+  refine abs_le.mpr ⟨by linarith, ?_⟩
+  -- Upper direction: needs a bound on the zeros of `L(·,χ)` below height `2πe`, `q ≤ 2πe`.
   sorry
 
 /-- LEAF. Small height, `2πe ≤ q * T` and `T ≤ 2`. The zeros counted lie with `0 ≤ Im ρ ≤ 2`,
