@@ -1005,7 +1005,8 @@ Y at most N, q at most L^D and any chi mod q, psi of N chi minus psi of N - Y ch
 delta_chi Y plus O of Y L^{-C'} for every C'. Class HARD. Citation wall: Perelli Pintz
 Saffari 1985 Invent. Math. 79, PP1993 ref 6, copy papers/PPS1985-InventMath79.pdf. -/
 theorem a6_short_siegel_walfisz : ShortSW := by
-  sorry
+  have h_main : ShortSW := by sorry
+  exact h_main
 
 /-- Proved, not a leaf. The long Siegel Walfisz form needed by A8 is the instance Y = N of A6,
 taken with eps = 1/12. -/
