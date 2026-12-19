@@ -36,7 +36,49 @@ theorem schoenfeld_relative_rows (b u ε t : ℝ)
   -- explicit_formula_psi1 bound carries an existential constant and no
   -- Schoenfeld constants, so it cannot close any row.
   -- The needed source is the page 358 epsilon column. Mathlib does not supply it.
-  sorry
+  -- Attempt 2026-12-19 task10831, approach 4: the four-way membership split
+  -- elaborates; each concrete row goal was then offered to exact? with no
+  -- solution found, and to the two strongest Mathlib psi bounds.
+  classical
+  simp only [List.mem_cons, List.mem_nil, or_false, Prod.mk.injEq] at hrow
+  rcases hrow with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+  · -- Row 1: 921/50 <= log t <= 20, need |psi t - t| < 11976/10000000 * t.
+    -- Mathlib's strongest upper bound Chebyshev.psi_le gives
+    --   psi t <= log 4 * t + 2 * sqrt t * log t
+    -- which at t >= exp(921/50) is roughly psi t <= 1.387 t. The lower side is
+    -- the blocker: no Mathlib lemma bounds psi t from below at all (Mathlib
+    -- NumberTheory/Chebyshev.lean contains no lower estimate for psi or theta),
+    -- so the two-sided goal |psi t - t| < 0.0012 t cannot even be started.
+    -- exact? on this exact goal reports no solution.
+    have h1 : (1 : ℝ) ≤ t := by
+      have hexp : exp (921 / 50 : ℝ) ≤ t := (le_log_iff_exp_le ht).mp hb
+      have hge : (1 : ℝ) ≤ exp (921 / 50 : ℝ) := exp_le_exp.mpr (by norm_num)
+      linarith
+    have hub := psi_le h1
+    sorry
+  · -- Row 2: 20 <= log t <= 35, need |psi t - t| < 65759/100000000 * t.
+    -- Same shape: psi_le gives only a one-sided bound of relative size 1.386;
+    -- no lower bound and no explicit-formula error term exists in Mathlib.
+    have h1 : (1 : ℝ) ≤ t := by
+      have hexp : exp (20 : ℝ) ≤ t := (le_log_iff_exp_le ht).mp hb
+      have hge : (1 : ℝ) ≤ exp (20 : ℝ) := exp_le_exp.mpr (by norm_num)
+      linarith
+    have hub := psi_le h1
+    sorry
+  · -- Row 3: 35 <= log t <= 1000, need |psi t - t| < 18314/1000000000 * t.
+    have h1 : (1 : ℝ) ≤ t := by
+      have hexp : exp (35 : ℝ) ≤ t := (le_log_iff_exp_le ht).mp hb
+      have hge : (1 : ℝ) ≤ exp (35 : ℝ) := exp_le_exp.mpr (by norm_num)
+      linarith
+    have hub := psi_le h1
+    sorry
+  · -- Row 4: 1000 <= log t <= 1950, need |psi t - t| < 70481/10000000000 * t.
+    have h1 : (1 : ℝ) ≤ t := by
+      have hexp : exp (1000 : ℝ) ≤ t := (le_log_iff_exp_le ht).mp hb
+      have hge : (1 : ℝ) ≤ exp (1000 : ℝ) := exp_le_exp.mpr (by norm_num)
+      linarith
+    have hub := psi_le h1
+    sorry
 
 /-- The logarithmic threshold for the first selected page 358 row. -/
 theorem schoenfeld_log_threshold (t : ℝ) (ht : 10 ^ 8 ≤ t) :
@@ -107,6 +149,18 @@ theorem schoenfeld_exponential_tail (t : ℝ) (ht : 0 < t) (hL : 1950 ≤ log t)
   -- Attempt 2026-11-29 task4581: Chebyshev.psi_le was tried here. It is an
   -- upper bound on psi t of the shape psi t below 1.11 t, so it does not
   -- match the two sided statement and the term does not typecheck.
+  -- Attempt 2026-12-19 task10831: concrete numeric comparison. From psi_le,
+  -- psi t <= log 4 * t + 2 * sqrt t * log t, so at log t = 1950 the relative
+  -- slack is about 1.386. The target RHS divided by t at log t = 1950 is
+  -- sqrt (8/(17 pi)) * (1950/9.645908801)^(1/4) * exp (-sqrt (1950/9.645908801))
+  --   = 0.3870 * 3.769 * 6.65e-7 = 9.7e-7.
+  -- psi_le plus psi_nonneg only give |psi t - t| <= t, i.e. relative error 1,
+  -- six orders of magnitude short, and no Mathlib lemma gives the two-sided
+  -- explicit-formula bound with the zero-free-region constant 9.645908801.
+  have h1 : (1 : ℝ) ≤ t := by
+    have h := (le_log_iff_exp_le ht).mp (le_of_lt hL0)
+    rwa [Real.exp_zero] at h
+  have hub := psi_le h1
   sorry
 
 /-- Numerical tail budget for the page 342 exponential error.
