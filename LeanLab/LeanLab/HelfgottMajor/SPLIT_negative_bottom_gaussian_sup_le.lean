@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_negative_mass_bottom_le
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le_leaf10241
 
 /-!
 Split of `negative_bottom_gaussian_sup_le` in
@@ -46,7 +47,10 @@ theorem negative_bottom_gaussian_upper_window (δ : ℝ) {t : ℝ} (hlo : -(5 / 
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
   exact negative_bottom_gaussian_sup_le δ (by linarith) hhi
 
-/-- LEAF 2 of 2. The lower half of the ordinate window, from minus three halves to minus five
+/-- PROVED 2026-12-19 from
+`leaf_negative_bottom_gaussian_sup_le_10241` in
+`LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le_leaf10241`, formerly a LEAF.
+LEAF 2 of 2. The lower half of the ordinate window, from minus three halves to minus five
 quarters. The same comparison on the half of the window away from the reference height: the norm
 at an ordinate in that half is at most twice the norm at height minus one, so the variation is
 carried across the whole half window at once and no intermediate ordinate is needed. -/
@@ -54,7 +58,8 @@ theorem negative_bottom_gaussian_lower_window (δ : ℝ) {t : ℝ} (hlo : -(3 / 
     (hhi : t ≤ -(5 / 4)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  have hhi' : t ≤ (-1 : ℝ) := le_trans hhi (by linarith)
+  exact leaf_negative_bottom_gaussian_sup_le_10241 δ hlo hhi'
 
 /-- The statement of `negative_bottom_gaussian_sup_le`, assembled from the two leaves by the
 case distinction at minus five quarters. Nothing else is used: each leaf already carries the

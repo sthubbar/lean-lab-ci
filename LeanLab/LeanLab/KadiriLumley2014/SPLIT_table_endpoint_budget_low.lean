@@ -21,10 +21,11 @@ the factor (e^u - 1) X of the right side.
 AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.KadiriLumley2014.SPLIT_table_endpoint_budget
+import LeanLab.KadiriLumley2014.ZeroInputs259
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory
-open Task64
+open Task64 Task259
 
 /-- Per row budget for the zeros of ordinate at most H, by log index; data only. -/
 noncomputable def lowZeroBudget : ℕ → ℝ
@@ -62,7 +63,18 @@ theorem endpoint_low_height_zero_sum {r : PrintedRow} (hr : r ∈ tableTwo)
   by_cases hs : s.filter (fun ρ => |ρ.1.im| ≤ 30610000000) = ∅
   · rw [hs, Finset.sum_empty]
     exact hB
-  sorry
+  · have hVH : VerifiedHeight 30610000000 := published_verified_height
+    have hRC : RosserCountBound := published_zero_count
+    -- Reduction: every zero ρ with |ρ.im| ≤ 30610000000 lies on the critical line
+    -- (hVH : VerifiedHeight 30610000000, Platt 2011), hence Re ρ = 1 / 2 and
+    -- X ^ (Re ρ - 1) = X ^ (-1 / 2). By smoothingG_norm_half,
+    -- ‖smoothingG m δ u ρ‖ ≤ 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1), so each
+    -- summand is mult(ρ) * 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) * X ^ (-1 / 2).
+    -- The total multiplicity of zeros with |im| ≤ H is bounded by Rosser's count
+    -- (hRC : RosserCountBound, Rosser 1941). The remaining per-row certified
+    -- numeric inequality (the zeroError quadrature at the row endpoint) is the
+    -- open external input and is left as the gap below.
+    sorry
 
 /-- LEAF: pages 7 to 9, the zeros with ordinate above H = 3.061e10, bounded by B3 of
 display 2.39, B42 and B41 of Lemma 2.6 with S5 of display 2.44 corrected to R0 over
