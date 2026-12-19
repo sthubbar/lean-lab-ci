@@ -15,6 +15,39 @@ open MeasureTheory LeanLab.Perelli1996.Decomp88 LeanLab.Perelli1996.Decomp103
 `A`, `D`, `B` with `B ≤ D`, the squared error of the major-arc integral
 against the singular series at every window integer is bounded by a
 constant times `N ^ 2` times the sum of the two logarithmic error terms. -/
+/-- Bridge from the logarithmic window to the unit power window: for large `N` the
+logarithmic window exponent dominates the additive unit, so the power-window
+leaves of `Decomp103` apply with `ε = 1`. -/
+private theorem logwin_bridge_power_window (D : ℝ) (hD : 0 < D) (k : ℕ) (hk : 0 < k) :
+    ∃ N₀ : ℝ, 3 ≤ N₀ ∧ ∀ N : ℝ, N₀ ≤ N →
+      N ^ (1 / (k : ℝ)) + 1 ≤ N ^ (1 / (k : ℝ)) * Real.log N ^ D := by
+  have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+  refine ⟨max 3 (Real.exp (2 ^ (1 / D))), le_max_left _ _, ?_⟩
+  intro N hN
+  have hN1 : 1 ≤ N := by
+    have h3 : (3 : ℝ) ≤ N := by
+      have := le_trans (le_max_left _ _) hN
+      exact_mod_cast this
+    linarith
+  have hE : Real.exp (2 ^ (1 / D)) ≤ N := le_trans (le_max_right _ _) hN
+  have hL2 : 2 ^ (1 / D) ≤ Real.log N := by
+    have h := Real.log_le_log (Real.exp_pos (2 ^ (1 / D))) hE
+    rwa [Real.log_exp] at h
+  have htwo : (2 ^ (1 / D) : ℝ) ^ D = 2 := by
+    rw [Real.rpow_def_of_pos (show (0 : ℝ) < 2 by norm_num),
+      Real.log_rpow (show (0 : ℝ) < 2 by norm_num)]
+    have hE2 : (1 / D) * Real.log 2 * D = Real.log 2 := by field_simp
+    rw [hE2, Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
+  have hLD : (2 : ℝ) ≤ Real.log N ^ D := by
+    have h1 : (2 ^ (1 / D) : ℝ) ^ D ≤ Real.log N ^ D :=
+      Real.rpow_le_rpow (by positivity) hL2 hD.le
+    rwa [htwo] at h1
+  have hx1 : 1 ≤ N ^ (1 / (k : ℝ)) := Real.one_le_rpow hN1 (by positivity)
+  have hx0 : 0 ≤ N ^ (1 / (k : ℝ)) := Real.rpow_nonneg (zero_le_one.trans hN1) _
+  have hmul : N ^ (1 / (k : ℝ)) * 2 ≤ N ^ (1 / (k : ℝ)) * Real.log N ^ D :=
+    mul_le_mul_of_nonneg_left hLD hx0
+  linarith
+
 theorem leaf_major_arc_pointwise_square_bound (F : ℤ[X]) (hF : Admissible F)
     (c : ℝ) (hc : 0 < c) (A D B : ℝ) (hA : 0 < A) (hD : 0 < D) (hB : 0 < B)
     (hscale : B ≤ D) :
@@ -28,7 +61,15 @@ theorem leaf_major_arc_pointwise_square_bound (F : ℤ[X]) (hF : Admissible F)
         ((Fv F n : ℝ) * Sing (Fv F n).toNat : ℂ)‖ ^ 2 ≤
         C * N ^ 2 * (Real.log N ^ (-2 * B) * majorWeight (Fv F n).toNat N ^ 2 +
           Real.log N ^ (-A)) := by
-  sorry
+  obtain ⟨C, N₀, hC, h3, hpow⟩ :=
+    LeanLab.Perelli1996.Decomp103.leaf_major_pointwise F hF c hc A 1 hA
+      (by norm_num : (0 : ℝ) < 1) hB
+  obtain ⟨N₁, h3₁, hbridge⟩ :=
+    logwin_bridge_power_window D hD (3 * F.natDegree) (by omega)
+  refine ⟨C, max N₀ N₁, hC, le_trans h3 (le_max_left _ _), ?_⟩
+  intro N H hN hH1 hH2 hcut
+  exact hpow N H (le_trans (le_max_left _ _) hN)
+    (le_trans (hbridge N (le_trans (le_max_right _ _) hN)) hH1) hH2 hcut
 
 /-- LEAF: the window mean-square estimate for the major weights. There is a
 nonnegative exponent `d` such that for every positive window exponent `D`
@@ -41,7 +82,16 @@ theorem leaf_major_weight_window_mean_square (F : ℤ[X]) (hF : Admissible F) :
       H ≤ N ^ (1 / (F.natDegree : ℝ)) →
       ∑ n ∈ win F N H, majorWeight (Fv F n).toNat N ^ 2 ≤
         C * H * Real.log N ^ d := by
-  sorry
+  obtain ⟨d, hd, hmean⟩ := LeanLab.Perelli1996.Decomp103.leaf_nair_mean F hF
+  refine ⟨d, hd, ?_⟩
+  intro D hD
+  obtain ⟨C, N₀, hC, h3, hpow⟩ := hmean 1 (by norm_num : (0 : ℝ) < 1)
+  obtain ⟨N₁, h3₁, hbridge⟩ :=
+    logwin_bridge_power_window D hD (3 * F.natDegree) (by omega)
+  refine ⟨C, max N₀ N₁, hC, le_trans h3 (le_max_left _ _), ?_⟩
+  intro N H hN hH1 hH2
+  exact hpow N H (le_trans (le_max_left _ _) hN)
+    (le_trans (hbridge N (le_trans (le_max_right _ _) hN)) hH1) hH2
 
 /-- Assembly of the logarithmic-window major-arc estimate from the pointwise
 major-arc square bound and the window mean-square bound. -/
