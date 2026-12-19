@@ -29,7 +29,44 @@ theorem leaf_wu_lemma25_short_large_conductor_budget :
     ∀ r X : ℝ, 0 < r → 3 ≤ X →
       ∑ f ∈ (Icc (⌊log X ^ (r / 2)⌋₊ + 1) ⌊log X ^ r⌋₊), (f : ℝ) ^ 3 ≤
         log X ^ (4 * r + 4) := by
-  sorry
+  intro r X hr hX
+  have hXpos : 0 < X := by linarith
+  have hlog1 : 1 ≤ log X := by
+    have h1 : exp 1 ≤ X := by linarith [Real.exp_one_lt_d9]
+    exact (Real.le_log_iff_exp_le hXpos).2 h1
+  have hlog0 : 0 < log X := by linarith
+  set A := ⌊log X ^ (r / 2)⌋₊ with hA
+  set B := ⌊log X ^ r⌋₊ with hB
+  have hBle : (B : ℝ) ≤ log X ^ r :=
+    Nat.floor_le (Real.rpow_nonneg hlog0.le r)
+  have hcube : ∑ f ∈ Icc (A + 1) B, (f : ℝ) ^ 3 ≤ (B : ℝ) ^ 4 := by
+    have hcard : ((Icc (A + 1) B).card : ℝ) ≤ (B : ℝ) := by
+      rw [Nat.card_Icc]
+      have hle : B + 1 - (A + 1) ≤ B := by omega
+      exact_mod_cast hle
+    calc ∑ f ∈ Icc (A + 1) B, (f : ℝ) ^ 3
+        ≤ ∑ _f ∈ Icc (A + 1) B, (B : ℝ) ^ 3 := by
+          apply Finset.sum_le_sum
+          intro f hf
+          have hfB : (f : ℝ) ≤ (B : ℝ) := by
+            exact_mod_cast (mem_Icc.mp hf).2
+          exact pow_le_pow_left₀ (Nat.cast_nonneg f) hfB 3
+      _ = ((Icc (A + 1) B).card : ℝ) * (B : ℝ) ^ 3 := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (B : ℝ) * (B : ℝ) ^ 3 := by
+          exact mul_le_mul_of_nonneg_right hcard (by positivity)
+      _ = (B : ℝ) ^ 4 := by ring
+  calc ∑ f ∈ Icc (A + 1) B, (f : ℝ) ^ 3
+      ≤ (B : ℝ) ^ 4 := hcube
+    _ ≤ (log X ^ r) ^ 4 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg B) hBle 4
+    _ = log X ^ (4 * r) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hlog0.le]
+        congr 1
+        push_cast
+        ring
+    _ ≤ log X ^ (4 * r + 4) :=
+        Real.rpow_le_rpow_of_exponent_le hlog1 (by linarith)
 
 open Classical in
 /-- The large-conductor estimate assembled from the single-character bound and the
