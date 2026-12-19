@@ -28,14 +28,21 @@ square as the real part of the product with the conjugate. -/
 theorem LEAF_g_piece_window_norm_sq_double_sum
     (ι : Type*) [DecidableEq ι] (s : Finset ι) (f : ι → ℂ) :
     ‖∑ i ∈ s, f i‖ ^ 2 = ∑ i ∈ s, ∑ j ∈ s, (f i * (starRingEnd ℂ) (f j)).re := by
-  sorry
+  classical
+  rw [Complex.sq_norm]
+  have h := congrArg Complex.re (Complex.mul_conj (∑ i ∈ s, f i))
+  simp only [Complex.ofReal_re] at h
+  rw [← h]
+  simp only [map_sum, Finset.sum_mul, Finset.mul_sum, Complex.re_sum]
+  rw [Finset.sum_comm]
 
 /-- LEAF 2 of 5. Step: identify the diagonal product term of a complex
 coefficient with its squared norm. -/
 theorem LEAF_g_piece_window_diag_term_re
     (ι : Type*) (f : ι → ℂ) (i : ι) :
     (f i * (starRingEnd ℂ) (f i)).re = ‖f i‖ ^ 2 := by
-  sorry
+  simpa only [Complex.ofReal_re, Complex.normSq_eq_norm_sq] using
+    congrArg Complex.re (Complex.mul_conj (f i))
 
 /-- LEAF 3 of 5. Step: split the full double sum of real terms into the sum of
 its diagonal terms and the sum over erased off-diagonal indices. -/
@@ -43,14 +50,18 @@ theorem LEAF_g_piece_window_double_sum_diag_split
     (ι : Type*) [DecidableEq ι] (s : Finset ι) (g : ι → ι → ℝ) :
     ∑ i ∈ s, ∑ j ∈ s, g i j =
       (∑ i ∈ s, g i i) + ∑ i ∈ s, ∑ j ∈ s.erase i, g i j := by
-  sorry
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [← Finset.sum_erase_add _ _ hi]
+  rw [add_comm]
 
 /-- LEAF 4 of 5. Step: rewrite the sum over a filtered finite set as a sum over
 the ambient finite set with an indicator factor. -/
 theorem LEAF_g_piece_window_filter_sum
     (α : Type*) (s : Finset α) (P : α → Prop) [DecidablePred P] (f : α → ℝ) :
     ∑ x ∈ s.filter P, f x = ∑ x ∈ s, if P x then f x else 0 := by
-  sorry
+  rw [Finset.sum_filter]
 
 /-- LEAF 5 of 5. Step: rewrite the filtered off-diagonal double sum over erased
 indices as a double sum over the ambient finite set with the predicate built
@@ -60,7 +71,19 @@ theorem LEAF_g_piece_window_filter_offdiag_sum
     (g : α → α → ℝ) :
     ∑ m ∈ s.filter P, ∑ n ∈ (s.filter P).erase m, g m n =
       ∑ m ∈ s, ∑ n ∈ s.filter (fun n => n ≠ m), if P m ∧ P n then g m n else 0 := by
-  sorry
+  classical
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro m hm
+  by_cases hmu : P m
+  · have hset : (s.filter P).erase m =
+        (s.filter (fun n => n ≠ m)).filter P := by
+      ext n
+      simp only [Finset.mem_erase, Finset.mem_filter]
+      tauto
+    rw [hset, Finset.sum_filter]
+    simp [hmu]
+  · simp [hmu]
 
 /-- The target statement, assembled from the five leaves with no sorry. The
 pointwise expansion, the diagonal extraction, the split into diagonal and
