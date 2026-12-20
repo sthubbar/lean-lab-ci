@@ -8,7 +8,9 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Perelli1996.Bad1122
 import LeanLab.Perelli1996.Character632
+import LeanLab.Perelli1996.CharacterScales
 import LeanLab.Perelli1996.Dens1123
+import LeanLab.Perelli1996.GoodCharacterVariance
 
 namespace LeanLab.Perelli1996.Good1122
 open Finset Real Polynomial MeasureTheory
@@ -75,7 +77,7 @@ through 26: after Gallagher's lemma, the truncated explicit formula for the good
 the short interval smoothing and the density estimate 21 give, for B ≥ B₀,
 q/φ(q) ∑_{χ good} 4π²/(qQ)² ∑_m |∑_{m-L < n ≤ m} (Λ(n)χ(n) - δ_χ)|² ≪ N L^(-B)
 with L = ⌊qQ/2⌋. Class HARD. CONDITIONAL ON display 21 through hDensity. -/
-theorem leaf_good_short_variance (F : ℤ[X]) (hF : Admissible F)
+ theorem leaf_good_short_variance (F : ℤ[X]) (hF : Admissible F)
     (C d : ℝ) (hC : 0 < C) (hd : 0 < d) (hDensity : DensityInput C d)
     (c : ℝ) (hc : 0 < c) :
     ∃ B₀ : ℝ, 0 < B₀ ∧ ∀ ε B : ℝ, 0 < ε → B₀ ≤ B →
@@ -91,7 +93,42 @@ theorem leaf_good_short_variance (F : ℤ[X]) (hF : Admissible F)
                   (fun n => (Λ n : ℂ) * χ n - (if χ = 1 then 1 else 0)) (⌊c * N⌋₊ + 1)
                   ⌊(q : ℝ) * fareyOrder F N H B / 2⌋₊ m‖ ^ 2
           else 0) ≤ C' * N * Real.log N ^ (-B) := by
-  sorry
+  have hB₀ : 0 < 5 * (d + 6) := by positivity
+  refine ⟨5 * (d + 6), hB₀, ?_⟩
+  intro ε B hε hB
+  have hB' : 0 < B := hB₀.trans_le hB
+  have hgeometry := CharacterScales.farey_order_between_powers F hF hε hB'
+  by_cases hε' : ε ≤ 2 / 3
+  · obtain ⟨K, hK, hbound⟩ := GoodCharacterVariance.good_variance_eventually
+      C d c ε B hC hd hc hε hε' hB hDensity
+    have hfour := (tendsto_rpow_atTop (show 0 < 1 / 6 + ε / 3 by positivity)).eventually_ge_atTop
+      (4 : ℝ)
+    obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp (hbound.and (hgeometry.and hfour))
+    refine ⟨K, max 3 N₁, hK, le_max_left _ _, ?_⟩
+    intro N H hN hHlo hHhi q _ hq
+    obtain ⟨hbound, hgeometry, hfour⟩ := hN₁ N ((le_max_right _ _).trans hN)
+    obtain ⟨_, hQlo, hQhi⟩ := hgeometry H hHlo hHhi
+    let Q := fareyOrder F N H B
+    let L := ⌊(q : ℝ) * Q / 2⌋₊
+    have hQ4 : 4 ≤ Q := hfour.trans hQlo
+    have hq0 : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
+    have hq₁ : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+    have hqQ : 4 ≤ (q : ℝ) * Q := hQ4.trans (le_mul_of_one_le_left (by linarith) hq₁)
+    have hLlo : (q : ℝ) * Q / 4 ≤ (L : ℝ) := by
+      have hh := Nat.lt_floor_add_one ((q : ℝ) * Q / 2)
+      change (q : ℝ) * Q / 2 < (L : ℝ) + 1 at hh
+      linarith only [hh, hqQ]
+    have hLhi : (L : ℝ) ≤ (q : ℝ) * Q / 2 := Nat.floor_le (by positivity)
+    refine le_trans (le_of_eq ?_) (hbound Q hQlo q (hq.trans hQhi) L hLlo hLhi)
+    apply congrArg ((q : ℝ) / q.totient * ·)
+    refine Finset.sum_congr rfl (fun χ _ => ?_)
+    by_cases hg : goodCharacter B ε N χ
+    · simp only [hg, ite_true] <;> (by_cases hχ : χ = 1 <;> simp [Q, L, hχ])
+    · simp [hg]
+  · obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp hgeometry
+    refine ⟨1, max 3 N₁, one_pos, le_max_left _ _, ?_⟩
+    intro N H hN hHlo hHhi q _ hq
+    exact (hε' (hN₁ N ((le_max_right _ _).trans hN) H hHlo hHhi).1).elim
 
 /-- Page 485 display 25 for B at least B₀, the shape of Char1122.leaf_good_character_mean,
 proved from gallagher_floor and the LEAF leaf_good_short_variance.
