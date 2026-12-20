@@ -1145,7 +1145,30 @@ theorem route1129_leaf_522
                 (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2 ≤
             C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  -- Integrability: z * H(y) is continuous in y (parametric integral over compact segment),
+  -- and the window sum ∑ v / L' over [y, y+yz] ∩ J is a step function with finitely many jumps.
+  -- Their difference squared is bounded and measurable, hence interval integrable.
+  have hInteg :
+      IntervalIntegrable (fun y => ‖z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y -
+          ∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+            ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2) volume
+        (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) := by sorry
+  -- Mean square bound: this is the hard analytic step (P0069 page 52, display 5.22).
+  -- It requires comparing the Perron integral z * H(y) with the coefficient sum ∑ v / L',
+  -- using the density hypothesis hDpre and the boundedness of the family.
+  -- This step is currently OUT OF REACH with the available formalized lemmas; it depends on
+  -- route1129_leaf_518_principal's mean square bound (also a sorry) and a direct Perron analysis
+  -- of H(y) that has not been formalized.
+  have hBound :
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y -
+            ∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2 ≤
+          C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by sorry
+  exact ⟨hInteg, hBound⟩
 
 /-! ### The assembly -/
 
