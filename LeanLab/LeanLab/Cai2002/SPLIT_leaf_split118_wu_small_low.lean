@@ -15,6 +15,7 @@ estimates are added using the finite index-set union identity.
 No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.SPLIT_leaf_split118_wu_small
+import LeanLab.Cai2002.SPLIT_leaf_split118_wu_small_low_cited
 
 open Filter Finset Real
 open scoped Topology
@@ -34,7 +35,7 @@ theorem leaf_split118_wu_small_low_lower (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 
             (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  exact leaf_split118_wu_small_low_lower_wu1993 θ ε A hε hθ1 hθ2 hA
 
 /-- LEAF: the next-eighth step of the lower-quarter estimate. The indices
 strictly above one eighth of the floor cutoff and at most one quarter of it
