@@ -50,7 +50,12 @@ theorem leaf_split118_wu_small_high_upper (θ ε A : ℝ) (hε : 0 < ε) (hθ1 :
             (fun q => 3 * ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8 < q ∧
               q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 2),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
-            g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+            g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A  := by
+  -- Attempt: reduce the leaf to WuSumBound wuH1 via wuThm2Bdd_of_split (Split118WuPsi.lean:5580), but its proof cites leaf_split118_wu_thm1_psi_bdd := by sorry (Split118WuPsi.lean:94), the cited HARD wall, so #print axioms lists sorryAx; closing through it is circular / new sorryAx (NO CIRCULAR), as is citing SPLIT_leaf_split118_wu_small (parent) or its users.
+  -- Gap 1 (cutoff): master outer cutoff ⌊x^(θ-1/2)/log x^B⌋₊ with B existential (Wu B=3·A+λ+34); this leaf cuts at ⌊x^(θ-1/2)/log x^(A+10)⌋₊; B<=A+10 not provided.
+  -- Gap 2 (cited wall): re-proving Wu §2-3 (zero density, Heath-Brown, Gallagher-Ricci) from scratch is OUT OF REACH.
+  -- Mathlib / LeanSearch / Loogle / exact? / apply? / #find: no Wu mean-value bound.
+  -- sorry left in place; statement untouched.
   sorry
 
 /-- LEAF: the finite-index identity for the middle-quarter step. The range above one

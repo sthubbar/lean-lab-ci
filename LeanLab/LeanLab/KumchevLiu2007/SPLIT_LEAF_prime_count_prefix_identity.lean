@@ -23,7 +23,8 @@ residue class, so the smaller prefix set is a subset of the larger one. -/
 theorem LEAF_prime_prefix_subset (q b : ℕ) (u v : ℝ) (huv : u ≤ v) :
     {p : ℕ | p.Prime ∧ (p : ℝ) < u ∧ p ≡ b [ZMOD q]} ⊆
       {p : ℕ | p.Prime ∧ (p : ℝ) < v ∧ p ≡ b [ZMOD q]} := by
-  sorry
+  intro p hp
+  exact ⟨hp.1, lt_of_lt_of_le hp.2.1 huv, hp.2.2⟩
 
 /-- LEAF: Step 2, set-difference identity for the prime-count interval.  The
 primes p with u ≤ p < v in the residue class equal the set of such primes
@@ -32,7 +33,17 @@ theorem LEAF_prime_prefix_diff_eq (q b : ℕ) (u v : ℝ) :
     {p : ℕ | p.Prime ∧ (u : ℝ) ≤ p ∧ p < v ∧ p ≡ b [ZMOD q]} =
       {p : ℕ | p.Prime ∧ (p : ℝ) < v ∧ p ≡ b [ZMOD q]} \
         {p : ℕ | p.Prime ∧ (p : ℝ) < u ∧ p ≡ b [ZMOD q]} := by
-  sorry
+  ext p
+  simp only [Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨hp, hup, hpv, hmod⟩
+    refine ⟨⟨hp, hpv, hmod⟩, ?_⟩
+    rintro ⟨_, hpu, _⟩
+    exact not_lt_of_ge hup hpu
+  · rintro ⟨⟨hp, hpv, hmod⟩, hnot⟩
+    refine ⟨hp, ?_, hpv, hmod⟩
+    by_contra h
+    exact hnot ⟨hp, not_le.mp h, hmod⟩
 
 /-- LEAF: Step 3, prefix prime sets are finite ceiling filters.  For every
 real bound v, the primes p < v in the residue class b modulo q are exactly
@@ -40,7 +51,10 @@ the elements of the finite range filter below ⌈v⌉₊. -/
 theorem LEAF_prime_prefix_eq_filter (q b : ℕ) (v : ℝ) :
     {p : ℕ | p.Prime ∧ (p : ℝ) < v ∧ p ≡ b [ZMOD q]} =
       ↑((Finset.range ⌈v⌉₊).filter (fun p : ℕ => p.Prime ∧ p ≡ b [ZMOD q])) := by
-  sorry
+  ext p
+  simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
+  rw [Nat.lt_ceil]
+  tauto
 
 /-- LEAF: Step 4, cardinality identity for the difference of finite sets.
 If t is a subset of a finite set s of naturals, then the cardinality of s \ t
@@ -48,7 +62,8 @@ is the natural difference of their cardinalities, and its real cast is the
 difference of the real casts. -/
 theorem LEAF_prime_prefix_card_sdiff_real (s t : Set ℕ) (hs : s.Finite) (hsub : t ⊆ s) :
     (Nat.card ↥(s \ t) : ℝ) = (Nat.card ↥s : ℝ) - (Nat.card ↥t : ℝ) := by
-  sorry
+  simp only [Nat.card_coe_set_eq]
+  exact Set.cast_ncard_sdiff hsub hs
 
 /-- Exact sealed statement, assembled from the four leaves above with no
 sorry of its own and without using the target theorem. -/

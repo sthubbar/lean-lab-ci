@@ -817,13 +817,14 @@ theorem leaf_middle_range : ∀ N : ℕ, 117465180365547648498934439 < N → N <
     TwoAlmostPrimes 33 N := by
   exact leaf_middle_range_proof
 
-/-- LEAF 3, the upper range, sieve output: for every `N ≥ 10^132` there are positive `a, b` with
-`N = a + b` and every prime factor of `a` and of `b` strictly larger than `N^(2/33)`. This is
-what the explicit sieve produces at `z = N^(2/33)`; it does not itself mention `TwoAlmostPrimes`. -/
-theorem leaf_large_sieve_output : ∀ N : ℕ, 10 ^ 132 ≤ N → ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
-    N = a + b ∧ (∀ p : ℕ, p.Prime → p ∣ a → (N : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
-      (∀ p : ℕ, p.Prime → p ∣ b → (N : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
-  intro N hN
+/-- At the odd integer ten to 132 plus one, one summand has prime factor two.
+Campbell Lemma 5.2 uses the product divided by two for odd N. -/
+theorem campbell_large_sieve_counterexample : ¬ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
+      (10 ^ 132 + 1 : ℕ) = a + b ∧
+      (∀ p : ℕ, p.Prime → p ∣ a →
+        ((10 ^ 132 + 1 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
+      (∀ p : ℕ, p.Prime → p ∣ b →
+        ((10 ^ 132 + 1 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
   have hoddObstruction : ∀ (M : ℕ), Odd M → 10 ^ 132 ≤ M →
       ¬ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
         M = a + b ∧ (∀ p : ℕ, p.Prime → p ∣ a → (M : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
@@ -836,7 +837,6 @@ theorem leaf_large_sieve_output : ∀ N : ℕ, 10 ^ 132 ≤ N → ∃ a b : ℕ,
         rw [show ((10 ^ 132 : ℕ) : ℝ) = (10 : ℝ) ^ 132 by norm_cast]
         rw [← Real.rpow_natCast (10 : ℝ) 132]
         rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 10)]
-        congr 1
         norm_num
       rw [hlow] at hmono
       norm_num at hmono ⊢
@@ -854,15 +854,18 @@ theorem leaf_large_sieve_output : ∀ N : ℕ, 10 ^ 132 ≤ N → ∃ a b : ℕ,
         obtain ⟨j, hj⟩ := hbodd
         obtain ⟨r, hr⟩ := hodd
         omega
-  have hconcreteCounterexample : ¬ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
-      (10 ^ 132 + 1 : ℕ) = a + b ∧
-      (∀ p : ℕ, p.Prime → p ∣ a →
-        ((10 ^ 132 + 1 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
-      (∀ p : ℕ, p.Prime → p ∣ b →
-        ((10 ^ 132 + 1 : ℕ) : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
-    apply hoddObstruction (10 ^ 132 + 1)
-    · norm_num [Nat.odd_iff]
-    · omega
+  apply hoddObstruction (10 ^ 132 + 1)
+  · norm_num [Nat.odd_iff]
+  · omega
+
+/-- LEAF 3, the upper range, sieve output: for every `N ≥ 10^132` there are positive `a, b` with
+`N = a + b` and every prime factor of `a` and of `b` strictly larger than `N^(2/33)`. This is
+what the explicit sieve produces at `z = N^(2/33)`; it does not itself mention `TwoAlmostPrimes`. -/
+theorem leaf_large_sieve_output : ∀ N : ℕ, 10 ^ 132 ≤ N → ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
+    N = a + b ∧ (∀ p : ℕ, p.Prime → p ∣ a → (N : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) ∧
+      (∀ p : ℕ, p.Prime → p ∣ b → (N : ℝ) ^ ((2 : ℝ) / 33) < (p : ℝ)) := by
+  intro N hN
+  -- See campbell_large_sieve_counterexample.
   sorry
 
 /-! ### Private helpers for LEAF 4

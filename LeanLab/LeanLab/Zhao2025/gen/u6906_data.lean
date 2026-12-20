@@ -1,3 +1,7 @@
+import LeanLab.Zhao2025.Zhao2025U6904Grid
+
+open LeanLab.Zhao2025.U6900
+
 /-- s010t1: λ₀ = 1/10, Λ₀ = 79/50, top 26/5. -/
 def s010t1 : GridData2 where
   l0 := (1/10 : ℚ)

@@ -1,4 +1,5 @@
 import LeanLab.Cai2002.SPLIT_leaf118TwoF_tail_card_ne_two
+import LeanLab.Cai2002.SPLIT_leaf118TwoF_tail_card_six_or_more_half_helpers
 
 open Finset Real
 
@@ -337,8 +338,7 @@ theorem leaf118TwoF_card_six_simplex_budget :
         else 0);
     F ≤ 9 / 250 := by
   dsimp only
-  simp only [six_inner_t7_eq]
-  sorry
+  exact six_budget_main
 open Classical in
 /-- LEAF: the chains of cardinality at least eight but still inside the growing rank cutoff, the
 range the inductive estimates govern, stay within the share of the tail constant left after the
