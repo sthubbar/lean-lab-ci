@@ -10,6 +10,7 @@ term with `averageConstant` through the elementary polynomial comparison on
 the window, the power-beats-log step and the two singular-series leaves.
 -/
 import LeanLab.Perelli1996.LogarithmicWindows
+import LeanLab.Perelli1996.Average88
 
 namespace LeanLab.Perelli1996.LogarithmicWindows
 
@@ -158,7 +159,21 @@ theorem leaf_singular_average (F : ℤ[X]) (hF : Admissible F) :
           ∏' p : {p : ℕ // p.Prime ∧ 2 < p},
             (1 + ((Roots.rootResidues F p.1).card : ℝ) / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)))| ≤
         C * N ^ ε := by
-  sorry
+  intro ε hε
+  obtain ⟨C, N₀, hb⟩ := LeanLab.Perelli1996.Section3.singularAverage F hF ε hε
+  refine ⟨|C|, max N₀ 3, abs_nonneg C, le_max_right _ _, ?_⟩
+  intro N H hN hH hHu
+  have hN0 : N₀ ≤ N := le_trans (le_max_left N₀ 3) hN
+  have hN3 : (3 : ℝ) ≤ N := le_trans (le_max_right N₀ 3) hN
+  have h := hb N H hN0 hH hHu
+  calc
+    |(∑ n ∈ win F N H, Sing (Fv F n).toNat) -
+        ((Roots.rootResidues F 2).card : ℝ) / 2 * H * singularConstant *
+          ∏' p : {p : ℕ // p.Prime ∧ 2 < p},
+            (1 + ((Roots.rootResidues F p.1).card : ℝ) / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)))|
+        ≤ C * N ^ ε := h
+    _ ≤ |C| * N ^ ε :=
+        mul_le_mul_of_nonneg_right (le_abs_self C) (Real.rpow_nonneg (by linarith) ε)
 
 /-- LEAF. Size of the singular series over the window: for a constant and a
 height, the sum of `|Sing (Fv F n).toNat|` over the window is at most
