@@ -9,12 +9,12 @@ open MeasureTheory
 because no real number can satisfy both `b < x` and `x ≤ a`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_ioc_rev_eq_empty
     {a b : ℝ} (hab : a ≤ b) : Set.Ioc b a = ∅ := by
-  sorry
+  exact Set.Ioc_eq_empty_of_le hab
 
 /-- LEAF Step 2: the set integral of any real function over the empty set is zero. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero
     (f : ℝ → ℝ) : (∫ y in (∅ : Set ℝ), f y) = 0 := by
-  sorry
+  exact setIntegral_empty
 
 /-- LEAF Step 3: unfolding the oriented interval integral `∫ y in a..b, f y` as the
 difference of the two half-open set integrals over `(a, b]` and `(b, a]`. -/
@@ -22,7 +22,7 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (f : ℝ → ℝ) (a b : ℝ) :
     (∫ y in a..b, f y) =
       (∫ y in Set.Ioc a b, f y) - ∫ y in Set.Ioc b a, f y := by
-  sorry
+  rfl
 
 /-- The principal upper-window second reference integral comparison integral identification
 statement: when `a ≤ b`, the oriented interval integral over `a..b` equals the set integral
