@@ -32,6 +32,41 @@ theorem leaf_wuHux_density_high_band_middle_low :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  -- Attempt: dominate the filtered sum by the full zero count N(T) ≤ K0 * T * log T
+  -- (`leaf_wuHux_zero_count` of the imported module, proved, sorry-free). This step works.
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  have hdom : ∀ T σ : ℝ, 2 ≤ T → 5 / 6 ≤ σ → σ ≤ 7 / 8 →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ K0 * T * Real.log T := by
+    intro T σ hT _ _
+    refine le_trans ?_ (hcount T hT)
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun ρ _ _ => Nat.cast_nonneg _)
+  -- The remaining step is a uniform comparison
+  --   K0 * T * Real.log T ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B
+  -- with FIXED K, B on the band. It fails: for 5 / 6 ≤ σ ≤ 7 / 8 the exponent
+  -- 12 / 5 * (1 - σ) lies in [1 / 4, 2 / 5], strictly below 1, so no fixed B makes
+  -- T * log T ≤ K * T ^ (12 / 5 * (1 - σ)) * log T ^ B hold for all T ≥ 2 (probe
+  -- `work/probe_t11234_exponent.lean`: the needed `(1 : ℝ) ≤ 12 / 5 * (1 - σ)` is
+  -- refuted by linarith at σ = 5 / 6, where 12 / 5 * (1 - 5 / 6) = 2 / 5 < 1), and
+  -- probe `work/probe_t11234_exact.lean` (`exact?`) finds no candidate.
+  --
+  -- OUT OF REACH: the leaf is a genuine zero density estimate N(σ, T) ≪
+  -- T ^ (12 / 5 * (1 - σ)) * log T ^ B on σ ∈ [5 / 6, 7 / 8], where the classical
+  -- Ingham exponent 3 * (1 - σ) / (2 - σ) at σ = 5 / 6 equals 3 / 7 > 2 / 5 and does
+  -- not suffice; the band is covered only by Huxley 1972 (Invent. Math. 15),
+  -- N(σ, T) ≪ T ^ (3 * (1 - σ) / (3 * σ - 1)) * log T ^ B for 3 / 4 ≤ σ ≤ 1, which
+  -- is exactly the CITED wall `leaf_wuHux_density` of `Split118WuHuxleyZeros.lean`
+  -- (sorry, "WAITING COPY of Huxley 1972"). Mathlib has no zero density estimate for
+  -- ζ at all. Searched: Loogle (`Riemann zeta zero density`, `riemannZetaZeros`,
+  -- `Type* riemannZetaZeros`), LeanSearch ("density bound number of zeros of Riemann
+  -- zeta function real part at least sigma"; server error on retry), project-wide
+  -- grep for Ingham / zero_density / `3 * (1 - σ) / (3 * σ - 1)` density statements,
+  -- and in-file `exact?`. The only proved density-type input in the project is
+  -- `leaf_wuHux_density_low_band` (valid for σ ≤ 7 / 12, exponent ≥ 1), and the
+  -- proved `leaf_wuHux_explicit_formula` machinery yields density estimates only
+  -- through `leaf_wuHux_density` itself (see `leaf_wuHux_zero_sum`, which cites it).
   sorry
 
 /-- LEAF: upper half of the middle third band. For `7 / 8 ≤ σ ≤ 11 / 12` the filtered
@@ -42,6 +77,17 @@ theorem leaf_wuHux_density_high_band_middle_high :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  -- Same obstruction as the lower half band above: the zero-count route
+  -- (`leaf_wuHux_zero_count`) dominates the filtered sum by K0 * T * log T, but on
+  -- 7 / 8 ≤ σ ≤ 11 / 12 the exponent 12 / 5 * (1 - σ) lies in [1 / 5, 1 / 4], so the
+  -- uniform comparison K0 * T * log T ≤ K * T ^ (12 / 5 * (1 - σ)) * log T ^ B with
+  -- fixed K, B fails (at σ = 11 / 12, 12 / 5 * (1 - 11 / 12) = 1 / 5 < 1).
+  -- OUT OF REACH: the leaf needs the Huxley 1972 density estimate
+  -- N(σ, T) ≪ T ^ (3 * (1 - σ) / (3 * σ - 1)) * log T ^ B on 3 / 4 ≤ σ ≤ 1, i.e. the
+  -- CITED wall `leaf_wuHux_density` of `Split118WuHuxleyZeros.lean` (sorry); Mathlib
+  -- has no zero density estimate for ζ (searches recorded in the lower half band
+  -- leaf above and in PROGRESS.md).
   sorry
 
 /-- LEAF: logarithm-power absorption. If `x ≥ Real.log 2` and `0 ≤ a ≤ b`, then
