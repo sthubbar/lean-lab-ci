@@ -118,7 +118,48 @@ theorem leaf_unrestricted_lower_band (A : ℝ) (hA : 0 < A) :
               roughWeight (w) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log (Y / 2) ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := Eq33RouteD.leaf_left_half_lemma34_instance A hA
+  refine ⟨B0, hB0, fun B hB => ?_⟩
+  obtain ⟨C, x0, hC, hx0, hk⟩ := h B hB
+  refine ⟨C, x0, hC, hx0, ?_⟩
+  intro Y z1 z0 w H α q a M hY hHlo hHhi hcop hqlo hqhi happ hM hMcap hw hwcap
+  have hy0 : 0 < Y := by linarith
+  have ha : 2 * Y / 4 = Y / 2 := by ring
+  have hb : 2 * Y / 2 = Y := by ring
+  have he := hk (2 * Y) z1 z0 w H α q a M
+    (by rwa [ha]) (by rwa [ha]) (by rwa [ha]) hcop (by rwa [ha]) (by rwa [ha])
+    happ hM (by rwa [ha]) hw (by rwa [ha])
+  rw [ha, hb] at he
+  refine (le_of_eq ?_).trans he
+  apply intervalIntegral.integral_congr
+  rw [Set.uIcc_of_le (by linarith : Y / 2 ≤ Y)]
+  intro t ht
+  -- The lower-band restriction m ^ 2 at most 3 Y / 2 is vacuous on the window: every m
+  -- with t < m ^ 2 at most t + H has m ^ 2 at most Y + Y / 2 = 3 Y / 2.
+  have hset :
+      ((Finset.range (⌊Real.sqrt (2 * Y)⌋₊ + 1)).filter
+          (fun n : ℕ => (n : ℝ) ^ 2 ≤ 3 * Y / 2)).filter
+          (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H) =
+      (squareWindow (2 * Y)).filter
+          (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H) := by
+    ext n
+    simp only [squareWindow, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨⟨-, hle3⟩, hlo, hhi⟩
+      have hsq2 : (n : ℝ) ^ 2 < 2 * Y := by linarith
+      have hlt : (n : ℝ) < Real.sqrt (2 * Y) := by
+        rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
+        exact Real.sqrt_lt_sqrt (sq_nonneg _) hsq2
+      have hlow : Real.sqrt (2 * Y) / 2 ≤ (n : ℝ) := by
+        rw [show 2 * Y = 4 * (Y / 2) by ring, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
+          show Real.sqrt (4 : ℝ) = 2 by norm_num,
+          mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
+        exact (Real.sqrt_le_left (Nat.cast_nonneg n)).mpr (by linarith [ht.1, hlo])
+      exact ⟨Nat.lt_succ_of_le (Nat.le_floor hlt.le), hlow, hlt, hlo, hhi⟩
+    · rintro ⟨-, hlow, hlt, hlo, hhi⟩
+      refine ⟨⟨Nat.lt_succ_of_le (Nat.le_floor hlt.le), ?_⟩, hlo, hhi⟩
+      linarith
+  rw [hset]
 
 /-- LEAF: the upper-band mean-square estimate. Restrict the unrestricted index range by
 $¬ ((m : ℝ) ^ 2 ≤ 3 * Y / 2)$ before applying the short-window filter. -/
