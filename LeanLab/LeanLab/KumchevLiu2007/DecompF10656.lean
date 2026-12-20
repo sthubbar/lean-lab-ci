@@ -7,6 +7,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_major_arc_low_theta_terms
 import LeanLab.KumchevLiu2007.SPLIT_block_inner_model_tail
+import Mathlib.NumberTheory.Harmonic.Bounds
 
 namespace LeanLab.KumchevLiu2007.Task768e
 
@@ -188,7 +189,327 @@ theorem LEAF_L5_shell_lemma_for_squares {R b : ℝ} {t : ℤ}
     (∑ m ∈ Finset.Icc (⌈R / 2⌉₊) (⌈R⌉₊ - 1),
       min 1 (1 / (b * (|((t + (m : ℤ) ^ 2 : ℤ) : ℝ)| + 1)))) ≤
     2 + 2 * (1 + Real.log R) / (b * R) := by
-  sorry
+  have hRpos : 0 < R := by linarith
+  have hlog0 : 0 ≤ Real.log R := Real.log_nonneg (by linarith)
+  have hbRpos : 0 < b * R := mul_pos hb hRpos
+  generalize hz : (fun m : ℕ => ((t + (m : ℤ) ^ 2 : ℤ) : ℝ)) = z
+  have hz_def (m : ℕ) : z m = ((t + (m : ℤ) ^ 2 : ℤ) : ℝ) := (congrFun hz m).symm
+  simp_rw [← hz_def]
+  generalize ha : ⌈R / 2⌉₊ = a
+  generalize hu : ⌈R⌉₊ = u
+  by_cases hua : u < a
+  · have hempty : Finset.Icc a (u - 1) = ∅ := Finset.Icc_eq_empty_of_lt (by omega)
+    rw [hempty]
+    simp only [Finset.sum_empty]
+    positivity
+  · have hau : a ≤ u := le_of_not_gt hua
+    have hu_pos : 0 < u := by
+      rw [← hu]
+      exact Nat.ceil_pos.mpr (by linarith)
+    have hI : Finset.Icc a (u - 1) = Finset.Ico a u := by
+      ext m
+      simp only [Finset.mem_Icc, Finset.mem_Ico]
+      constructor
+      · intro hm
+        exact ⟨hm.1, by omega⟩
+      · intro hm
+        exact ⟨hm.1, by omega⟩
+    rw [hI]
+    generalize hIset : Finset.Ico a u = I
+    have hImem (m : ℕ) : m ∈ I ↔ a ≤ m ∧ m < u := by rw [← hIset, Finset.mem_Ico]
+    rw [← Finset.sum_filter_add_sum_filter_not I (fun m => 0 ≤ z m)]
+    generalize hPset : I.filter (fun m => 0 ≤ z m) = P
+    generalize hNset : I.filter (fun m => ¬0 ≤ z m) = N
+    have hPmem (m : ℕ) : m ∈ P ↔ m ∈ I ∧ 0 ≤ z m := by rw [← hPset, Finset.mem_filter]
+    have hNmem (m : ℕ) : m ∈ N ↔ m ∈ I ∧ ¬0 ≤ z m := by rw [← hNset, Finset.mem_filter]
+    have hz_mono {m c : ℕ} (hmc : c ≤ m) : z c ≤ z m := by
+      rw [hz_def, hz_def]
+      have hcr : (c : ℝ) ≤ (m : ℝ) := by exact_mod_cast hmc
+      push_cast
+      nlinarith [mul_nonneg (sub_nonneg.mpr hcr) (Nat.cast_nonneg (α := ℝ) (m + c))]
+    have hsquare_gap (m c : ℕ) (hcm : c ≤ m) (hc : R / 2 ≤ (c : ℝ)) :
+        (((m - c : ℕ) : ℝ) * R) ≤ z m - z c := by
+      have hcr : (c : ℝ) ≤ (m : ℝ) := by exact_mod_cast hcm
+      have hcR : R ≤ (m : ℝ) + (c : ℝ) := by
+        have hmhalf : R / 2 ≤ (m : ℝ) := hc.trans hcr
+        linarith
+      rw [hz_def, hz_def]
+      push_cast
+      calc
+        (((m - c : ℕ) : ℝ) * R) = ((m : ℝ) - (c : ℝ)) * R := by rw [Nat.cast_sub hcm]
+        _ ≤ ((m : ℝ) - (c : ℝ)) * ((m : ℝ) + (c : ℝ)) :=
+          mul_le_mul_of_nonneg_left hcR (sub_nonneg.mpr hcr)
+        _ = (m : ℝ) ^ 2 - (c : ℝ) ^ 2 := by ring
+        _ = ((t : ℝ) + (m : ℝ) ^ 2) - ((t : ℝ) + (c : ℝ) ^ 2) := by ring
+    have hcard : ((u - a : ℕ) : ℝ) ≤ R := by
+      rw [Nat.cast_sub hau]
+      have haHalf : R / 2 ≤ (a : ℝ) := by rw [← ha]; exact Nat.le_ceil _
+      have huCeil : (u : ℝ) < R + 1 := by rw [← hu]; exact Nat.ceil_lt_add_one (by linarith)
+      linarith
+    have hharm (N : ℕ) (hN : N ≤ ⌊R⌋₊) :
+        (∑ j ∈ Finset.range N, 1 / (b * (((j : ℝ) + 1) * R))) ≤
+          (1 + Real.log R) / (b * R) := by
+      have hH : ((harmonic ⌊R⌋₊ : ℚ) : ℝ) =
+          ∑ j ∈ Finset.range ⌊R⌋₊, 1 / ((j : ℝ) + 1) := by
+        simp [harmonic, Rat.cast_sum]
+      have hlog : (∑ j ∈ Finset.range ⌊R⌋₊, 1 / ((j : ℝ) + 1)) ≤ 1 + Real.log R := by
+        rw [← hH]
+        exact harmonic_floor_le_one_add_log R (by linarith)
+      calc
+        (∑ j ∈ Finset.range N, 1 / (b * (((j : ℝ) + 1) * R))) ≤
+            ∑ j ∈ Finset.range ⌊R⌋₊, 1 / (b * (((j : ℝ) + 1) * R)) :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hN)
+            (fun j _ _ => by positivity)
+        _ = (1 / (b * R)) * ∑ j ∈ Finset.range ⌊R⌋₊, 1 / ((j : ℝ) + 1) := by
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro j hj
+          field_simp [hb.ne', hRpos.ne']
+        _ ≤ (1 / (b * R)) * (1 + Real.log R) :=
+          mul_le_mul_of_nonneg_left hlog (by positivity)
+        _ = (1 + Real.log R) / (b * R) := by ring
+    have htail (N : ℕ) (hN : N ≤ ⌊R⌋₊) :
+        (∑ j ∈ Finset.range N, 1 / (b * (((j : ℝ) + 1) * R + 1))) ≤
+          (1 + Real.log R) / (b * R) := by
+      calc
+        (∑ j ∈ Finset.range N, 1 / (b * (((j : ℝ) + 1) * R + 1))) ≤
+            ∑ j ∈ Finset.range N, 1 / (b * (((j : ℝ) + 1) * R)) := by
+          apply Finset.sum_le_sum
+          intro j hj
+          have hkpos : 0 < ((j : ℝ) + 1) * R := mul_pos (by positivity) hRpos
+          exact one_div_le_one_div_of_le (mul_pos hb hkpos) (by nlinarith [hb.le])
+        _ ≤ _ := hharm N hN
+    have hbound_of_abs {k : ℕ} {x : ℝ} (hk : 0 < k) (habs : (k : ℝ) * R ≤ |x|) :
+        min 1 (1 / (b * (|x| + 1))) ≤ 1 / (b * ((k : ℝ) * R + 1)) := by
+      have hkR : 0 < (k : ℝ) := by exact_mod_cast hk
+      have hden : b * ((k : ℝ) * R + 1) ≤ b * (|x| + 1) := by nlinarith [hb.le]
+      exact (min_le_right 1 _).trans
+        (one_div_le_one_div_of_le (by positivity : 0 < b * ((k : ℝ) * R + 1)) hden)
+    have hPbound : (∑ m ∈ P, min 1 (1 / (b * (|z m| + 1)))) ≤
+        1 + (1 + Real.log R) / (b * R) := by
+      by_cases hP : P = ∅
+      · rw [hP]
+        simp only [Finset.sum_empty, zero_add]
+        positivity
+      · generalize hc : P.min' (Finset.nonempty_iff_ne_empty.mpr hP) = c
+        have hcP : c ∈ P := by rw [← hc]; exact P.min'_mem (Finset.nonempty_iff_ne_empty.mpr hP)
+        have hcI : c ∈ I := (hPmem c).mp hcP |>.1
+        have hzc : 0 ≤ z c := (hPmem c).mp hcP |>.2
+        have hneg : ∀ m ∈ I, m < c → m ∈ N := by
+          intro m hmI hmc
+          have hmnotP : m ∉ P := by
+            intro hmP
+            have hle := P.min'_le m hmP
+            omega
+          apply (hNmem m).mpr
+          refine ⟨hmI, ?_⟩
+          intro hzm
+          exact hmnotP ((hPmem m).mpr ⟨hmI, hzm⟩)
+        have hPIco : P = Finset.Ico c u := by
+          ext m
+          constructor
+          · intro hm
+            have hle : c ≤ m := by rw [← hc]; exact P.min'_le m hm
+            have hmI := (hPmem m).mp hm |>.1
+            exact Finset.mem_Ico.mpr ⟨hle, (hImem m).mp hmI |>.2⟩
+          · intro hm
+            have hm' := Finset.mem_Ico.mp hm
+            have hmI : m ∈ I := (hImem m).mpr
+              ⟨((hImem c).mp hcI |>.1).trans hm'.1, hm'.2⟩
+            exact (hPmem m).mpr ⟨hmI, hzc.trans (hz_mono hm'.1)⟩
+        have hNIco : N = Finset.Ico a c := by
+          ext m
+          constructor
+          · intro hm
+            have hm' := hm
+            have hmI : m ∈ I := (hNmem m).mp hm' |>.1
+            have hmc : m < c := by
+              by_contra h
+              have hcm : c ≤ m := le_of_not_gt h
+              exact (hNmem m).mp hm' |>.2 (hzc.trans (hz_mono hcm))
+            exact Finset.mem_Ico.mpr ⟨(hImem m).mp hmI |>.1, hmc⟩
+          · intro hm
+            have hm' := Finset.mem_Ico.mp hm
+            have hmI : m ∈ I := (hImem m).mpr
+              ⟨hm'.1, hm'.2.trans ((hImem c).mp hcI |>.2)⟩
+            exact hneg m hmI hm'.2
+        have hlen : u - c = (u - c - 1) + 1 := by
+          have := (hImem c).mp hcI |>.2
+          omega
+        have hNfloor : u - c - 1 ≤ ⌊R⌋₊ := by
+          apply Nat.le_floor
+          have hacl : a ≤ c := (hImem c).mp hcI |>.1
+          have hle : u - c - 1 ≤ u - a := by omega
+          have hleR : ((u - c - 1 : ℕ) : ℝ) ≤ ((u - a : ℕ) : ℝ) := by exact_mod_cast hle
+          exact hleR.trans hcard
+        have hpoint : ∀ j ∈ Finset.range (u - c - 1),
+            min 1 (1 / (b * (|z (c + (j + 1))| + 1))) ≤
+              1 / (b * (((j : ℝ) + 1) * R + 1)) := by
+          intro j hj
+          have hk : 0 < j + 1 := by omega
+          have hm' : c ≤ c + (j + 1) := Nat.le_add_right _ _
+          have hci : c + (j + 1) ∈ Finset.Ico c u := by
+            have := Finset.mem_range.mp hj
+            exact Finset.mem_Ico.mpr ⟨hm', by omega⟩
+          have hdiff := hsquare_gap (c + (j + 1)) c hm' (by
+            have hbase : R / 2 ≤ (a : ℝ) := by rw [← ha]; exact Nat.le_ceil _
+            have hacR : (a : ℝ) ≤ (c : ℝ) := by
+              exact_mod_cast (hImem c).mp hcI |>.1
+            exact hbase.trans hacR)
+          simp only [Nat.add_sub_cancel_left] at hdiff
+          have hpos : 0 ≤ z (c + (j + 1)) := hzc.trans (hz_mono hm')
+          have habs : ((j + 1 : ℕ) : ℝ) * R ≤ |z (c + (j + 1))| := by
+            rw [abs_of_nonneg hpos, Nat.cast_add, Nat.cast_one]
+            simpa only [Nat.cast_add, Nat.cast_one] using hdiff.trans (sub_le_self _ hzc)
+          simpa only [Nat.cast_add, Nat.cast_one] using hbound_of_abs hk habs
+        calc
+          (∑ m ∈ P, min 1 (1 / (b * (|z m| + 1)))) =
+              ∑ j ∈ Finset.range (u - c), min 1 (1 / (b * (|z (c + j)| + 1))) := by
+                rw [hPIco, Finset.sum_Ico_eq_sum_range]
+          _ = (∑ j ∈ Finset.range (u - c - 1),
+                min 1 (1 / (b * (|z (c + (j + 1))| + 1)))) +
+              min 1 (1 / (b * (|z (c + 0)| + 1))) := by rw [hlen, Finset.sum_range_succ', Nat.add_sub_cancel]
+          _ ≤ (∑ j ∈ Finset.range (u - c - 1),
+                1 / (b * (((j : ℝ) + 1) * R + 1))) + 1 :=
+            add_le_add (Finset.sum_le_sum hpoint) (min_le_left 1 _)
+          _ ≤ (1 + Real.log R) / (b * R) + 1 := add_le_add_left (htail _ hNfloor) 1
+          _ = 1 + (1 + Real.log R) / (b * R) := by ring
+    have hnegative_core (c : ℕ) (hcpos : 0 < c) (hac : a ≤ c - 1)
+        (hcu : c ≤ u) (hNIco : N = Finset.Ico a c) :
+        (∑ m ∈ N, min 1 (1 / (b * (|z m| + 1)))) ≤
+          1 + (1 + Real.log R) / (b * R) := by
+      have hqN : c - 1 ∈ N := by
+        rw [hNIco]
+        exact Finset.mem_Ico.mpr ⟨hac, by omega⟩
+      have hqI : c - 1 ∈ I := (hImem (c - 1)).mpr ⟨hac, by omega⟩
+      have hzq : ¬0 ≤ z (c - 1) := (hNmem (c - 1)).mp hqN |>.2
+      have hlen : c - a = (c - a - 1) + 1 := by omega
+      have hKfloor : c - a - 1 ≤ ⌊R⌋₊ := by
+        apply Nat.le_floor
+        have hle : c - a - 1 ≤ u - a := by omega
+        have hleR : ((c - a - 1 : ℕ) : ℝ) ≤ ((u - a : ℕ) : ℝ) := by exact_mod_cast hle
+        exact hleR.trans hcard
+      have hpoint : ∀ j ∈ Finset.range (c - a - 1),
+          min 1 (1 / (b * (|z (a + j)| + 1))) ≤
+            1 / (b * (((c - a - 1 - j : ℕ) : ℝ) * R + 1)) := by
+        intro j hj
+        have hjK : j < c - a - 1 := Finset.mem_range.mp hj
+        have hm : a + j ∈ N := by
+          rw [hNIco]
+          exact Finset.mem_Ico.mpr ⟨Nat.le_add_right _ _, by omega⟩
+        have hzm : ¬0 ≤ z (a + j) := (hNmem (a + j)).mp hm |>.2
+        have hmq : a + j ≤ c - 1 := by omega
+        have hdiff := hsquare_gap (c - 1) (a + j) hmq (by
+          have hbase : R / 2 ≤ (a : ℝ) := by rw [← ha]; exact Nat.le_ceil _
+          have haj : (a : ℝ) ≤ ((a + j : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right _ _
+          exact hbase.trans haj)
+        have hkj : c - a - 1 - j = (c - 1) - (a + j) := by omega
+        rw [← hkj] at hdiff
+        have hk : 0 < c - a - 1 - j := by omega
+        apply hbound_of_abs hk
+        rw [abs_of_neg (lt_of_not_ge hzm)]
+        have hq : z (c - 1) < 0 := lt_of_not_ge hzq
+        linarith
+      calc
+        (∑ m ∈ N, min 1 (1 / (b * (|z m| + 1)))) =
+            ∑ j ∈ Finset.range (c - a), min 1 (1 / (b * (|z (a + j)| + 1))) := by
+              rw [hNIco, Finset.sum_Ico_eq_sum_range]
+        _ = (∑ j ∈ Finset.range (c - a - 1),
+              min 1 (1 / (b * (|z (a + j)| + 1)))) +
+            min 1 (1 / (b * (|z (a + (c - a - 1))| + 1))) := by
+              rw [hlen, Finset.sum_range_succ, Nat.add_sub_cancel]
+        _ ≤ (∑ j ∈ Finset.range (c - a - 1),
+              1 / (b * (((c - a - 1 - j : ℕ) : ℝ) * R + 1))) + 1 :=
+          add_le_add (Finset.sum_le_sum hpoint) (min_le_left 1 _)
+        _ = (∑ j ∈ Finset.range (c - a - 1),
+              1 / (b * (((j : ℝ) + 1) * R + 1))) + 1 := by
+            congr 1
+            calc
+              (∑ j ∈ Finset.range (c - a - 1),
+                  1 / (b * (((c - a - 1 - j : ℕ) : ℝ) * R + 1))) =
+                ∑ j ∈ Finset.range (c - a - 1),
+                  1 / (b * (((c - a - 1 - 1 - j + 1 : ℕ) : ℝ) * R + 1)) := by
+                apply Finset.sum_congr rfl
+                intro j hj
+                have h : c - a - 1 - j = c - a - 1 - 1 - j + 1 := by
+                  have := Finset.mem_range.mp hj
+                  omega
+                rw [h]
+              _ = _ := by
+                simpa only [Nat.cast_add, Nat.cast_one] using
+                  (Finset.sum_range_reflect
+                    (fun j => 1 / (b * (((j : ℝ) + 1) * R + 1))) (c - a - 1))
+        _ ≤ (1 + Real.log R) / (b * R) + 1 := add_le_add_left (htail _ hKfloor) 1
+        _ = 1 + (1 + Real.log R) / (b * R) := by ring
+    have hNbound : (∑ m ∈ N, min 1 (1 / (b * (|z m| + 1)))) ≤
+        1 + (1 + Real.log R) / (b * R) := by
+      by_cases hN : N = ∅
+      · rw [hN]
+        simp only [Finset.sum_empty, zero_add]
+        positivity
+      · obtain ⟨m, hmN⟩ := Finset.nonempty_iff_ne_empty.mpr hN
+        have hmI : m ∈ I := (hNmem m).mp hmN |>.1
+        by_cases hP : P = ∅
+        · have hNI : N = I := by
+            ext x
+            constructor
+            · intro hx
+              exact (hNmem x).mp hx |>.1
+            · intro hxI
+              apply (hNmem x).mpr
+              refine ⟨hxI, ?_⟩
+              intro hzx
+              have hxempty : x ∈ (∅ : Finset ℕ) := by
+                simpa [hP] using (hPmem x).mpr ⟨hxI, hzx⟩
+              simpa using hxempty
+          apply hnegative_core u (by have := (hImem m).mp hmI |>.2; omega)
+            (by have := (hImem m).mp hmI |>.1; have := (hImem m).mp hmI |>.2; omega)
+            le_rfl
+          exact hNI.trans hIset.symm
+        · generalize hc : P.min' (Finset.nonempty_iff_ne_empty.mpr hP) = c
+          have hcP : c ∈ P := by rw [← hc]; exact P.min'_mem (Finset.nonempty_iff_ne_empty.mpr hP)
+          have hcI : c ∈ I := (hPmem c).mp hcP |>.1
+          have hzc : 0 ≤ z c := (hPmem c).mp hcP |>.2
+          have hneg : ∀ x ∈ I, x < c → x ∈ N := by
+            intro x hxI hxc
+            have hxnotP : x ∉ P := by
+              intro hxP
+              have hle : c ≤ x := by rw [← hc]; exact P.min'_le x hxP
+              omega
+            apply (hNmem x).mpr
+            refine ⟨hxI, ?_⟩
+            intro hzx
+            exact hxnotP ((hPmem x).mpr ⟨hxI, hzx⟩)
+          have hmc : m < c := by
+            by_contra h
+            have hcm : c ≤ m := le_of_not_gt h
+            exact (hNmem m).mp hmN |>.2 (hzc.trans (hz_mono hcm))
+          have hcpos : 0 < c := by omega
+          have hac : a ≤ c - 1 := by
+            have ham : a ≤ m := (hImem m).mp hmI |>.1
+            omega
+          have hNIco : N = Finset.Ico a c := by
+            ext x
+            constructor
+            · intro hx
+              have hxI : x ∈ I := (hNmem x).mp hx |>.1
+              have hxc : x < c := by
+                by_contra h
+                have hcx : c ≤ x := le_of_not_gt h
+                exact (hNmem x).mp hx |>.2 (hzc.trans (hz_mono hcx))
+              exact Finset.mem_Ico.mpr ⟨(hImem x).mp hxI |>.1, hxc⟩
+            · intro hx
+              have hx' := Finset.mem_Ico.mp hx
+              have hxI : x ∈ I := (hImem x).mpr
+                ⟨hx'.1, hx'.2.trans ((hImem c).mp hcI |>.2)⟩
+              exact hneg x hxI hx'.2
+          exact hnegative_core c hcpos hac ((hImem c).mp hcI |>.2).le hNIco
+    calc
+      (∑ m ∈ P, min 1 (1 / (b * (|z m| + 1)))) +
+          (∑ m ∈ N, min 1 (1 / (b * (|z m| + 1)))) ≤
+        (1 + (1 + Real.log R) / (b * R)) + (1 + (1 + Real.log R) / (b * R)) :=
+      add_le_add hPbound hNbound
+      _ = 2 + 2 * (1 + Real.log R) / (b * R) := by ring
 
 /-- LEAF: L6: Square-side weight (f2 bound).
 Let Y ≥ 4, P ≥ 1, z₀ = Y^(1/4) P^(-2), and assume e ≤ z₀ and z₀² ≤ √Y/2.
