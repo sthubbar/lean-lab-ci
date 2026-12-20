@@ -17,6 +17,7 @@ Three steps along the printed route of the block estimate:
 No definitions added. AI wrote the Lean code.
 -/
 import LeanLab.Cai2002.Split118WuR2Large
+import LeanLab.Cai2002.SPLIT_leaf_wu_R2_case1_general_coprime_removal
 
 open Filter Finset Real
 open scoped ComplexConjugate
@@ -121,7 +122,195 @@ theorem leaf_wu_R2_large_dyadic_pps_coprime_removal :
                     Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  obtain ⟨C, hC, hcount⟩ := leaf_wu_R2_case1_general_removal_count
+  have h_error_algebra : ∃ (K : ℝ), 0 < K ∧ ∃ (x0 : ℝ), ∀ (x : ℝ), x0 ≤ x → ∀ (Q' : ℝ), 1 ≤ Q' →
+      Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ B →
+      4 * Q' ^ 2 * (C * Real.log x ^ 3 *
+          (x ^ θ * (⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℝ) / x + 1)) ≤
+        K * Q' * x ^ θ / Real.log x ^ (A + 5) := by sorry
+  obtain ⟨K, hK, x0, hx0⟩ := h_error_algebra
+  refine ⟨K, hK, max x0 2, ?_⟩
+  intro x hx g hg hgs M H Z hMHZ Q' hQ'1 hQQ
+  have hx2 : 2 ≤ x := by linarith
+  have hxpos : 0 < x := by linarith
+  have hx1 : 1 ≤ x := by linarith
+  have hlog : 1 ≤ Real.log x := by
+    have := Real.add_one_le_exp (1 : ℝ)
+    have hxe : Real.exp 1 ≤ x := by
+      linarith [hx, le_of_lt (by norm_num : (1 : ℝ) < Real.exp 1)]
+    exact Real.log_le_log (by positivity) hxe
+  have hlogpos : 0 < Real.log x := by linarith
+  set LL : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hLL
+  set Blk : Finset ℕ := (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)) with hBlk
+  set Prim : (f : ℕ) → Finset (DirichletCharacter ℂ f) :=
+    fun f => (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive)
+    with hPrim
+  set D0 : ℝ := C * Real.log x ^ 3 * (x ^ θ * (LL : ℝ) / x + 1) with hD0
+  have hLLle : (LL : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) :=
+    Nat.floor_le (Real.rpow_nonneg hxpos.le _)
+  have hLLx : (LL : ℝ) ≤ x := hLLle.trans (by
+    calc x ^ ((5 * θ - 3) / 2 - ε) ≤ x ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+      _ = x := Real.rpow_one x)
+  have hMx : ∀ f χ, (M f χ : ℝ) ≤ x := by
+    intro f χ
+    obtain ⟨hM1, hMQ, hH0, hHy, hZ1, hZ2⟩ := hMHZ f χ
+    have h1 : (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B := hMQ
+    have h2 : x ^ (θ - 1 / 2) / Real.log x ^ B ≤ x ^ (θ - 1 / 2) := by
+      apply div_le_of_lt_left (by positivity) (by positivity)
+      have h3 : (1 : ℝ) ≤ Real.log x ^ B := Real.one_le_rpow hlog hB.le
+      nlinarith [Real.rpow_nonneg hxpos.le (θ - 1 / 2)]
+    have h3 : x ^ (θ - 1 / 2) ≤ x := by
+      apply Real.rpow_le_rpow_of_exponent_le hx1
+      linarith
+    calc (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B ≤ x ^ (θ - 1 / 2) ≤ x := by
+      exact h1
+      exact h2
+      exact h3
+  have hHx : ∀ f χ, H f χ ≤ x := by
+    intro f χ
+    obtain ⟨hM1, hMQ, hH0, hHy, hZ1, hZ2⟩ := hMHZ f χ
+    have h1 : H f χ ≤ x ^ θ := hHy
+    have h2 : x ^ θ ≤ x := by
+      apply Real.rpow_le_rpow_of_exponent_le hx1
+      linarith
+    linarith
+  -- Pointwise removal for each (f, χ)
+  have hcount_pointwise : ∀ f ∈ Blk, ∀ χ ∈ Prim f,
+      ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+        ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ + D0 := by
+    intro f hf χ hχ
+    obtain ⟨hM1, hMQ, hH0, hHy, hZ1, hZ2⟩ := hMHZ f χ
+    have hMx' : (M f χ : ℝ) ≤ x := hMx f χ
+    have hHx' : H f χ ≤ x := hHx f χ
+    have hpt := leaf_wu_R2_case1_general_removal_pointwise g hg LL (M f χ) χ (Z f χ) (H f χ)
+    have hraw := hcount x hx2 (M f χ) LL hM1 hMx' hLLx (Z f χ) (H f χ) hZ1 hZ2 hH0 hHx'
+    have hmono : H f χ * (LL : ℝ) / x + 1 ≤ x ^ θ * (LL : ℝ) / x + 1 := by
+      have h₁ : H f χ * (LL : ℝ) / x ≤ x ^ θ * (LL : ℝ) / x := by gcongr
+      linarith
+    have hC3 : 0 ≤ C * Real.log x ^ 3 := by positivity
+    have hD : C * Real.log x ^ 3 * (H f χ * (LL : ℝ) / x + 1) ≤ C * Real.log x ^ 3 * (x ^ θ * (LL : ℝ) / x + 1) := by
+      exact mul_le_mul_of_nonneg_left hmono hC3
+    have hD0_def : D0 = C * Real.log x ^ 3 * (x ^ θ * (LL : ℝ) / x + 1) := rfl
+    have hpt' : ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+        ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+        C * Real.log x ^ 3 * (H f χ * (LL : ℝ) / x + 1) := by
+      exact hpt.trans (add_le_add le_rfl (hraw.trans hD))
+    calc ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+        ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+        C * Real.log x ^ 3 * (H f χ * (LL : ℝ) / x + 1) := hpt'
+      _ ≤ ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ + D0 := by
+        linarith
+  
+  -- Sum over all (f, χ)
+  have hsum : ∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+      (∑ f ∈ Blk, ∑ χ ∈ Prim f,
+        ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
+      (∑ f ∈ Blk, (Prim f).card : ℝ) * D0 := by
+    calc ∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖
+        ≤ ∑ f ∈ Blk, ∑ χ ∈ Prim f,
+            (‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+                (g l : ℂ) * χ (l : ZMod f) *
+                ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                    Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ + D0) :=
+          Finset.sum_le_sum (fun f hf => Finset.sum_le_sum (fun χ hχ =>
+            hcount_pointwise f hf χ hχ))
+        _ = (∑ f ∈ Blk, ∑ χ ∈ Prim f,
+            ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+                (g l : ℂ) * χ (l : ZMod f) *
+                ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                    Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
+          ∑ f ∈ Blk, ∑ χ ∈ Prim f, D0 := by
+          simp_rw [Finset.sum_add_distrib]
+        _ = _ := by
+          congr 1
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl (fun f _ => ?_)
+          rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
+  
+  -- Cardinality bound
+  have hcard := leaf_wu_R2_case1_general_block_card Q' hQ'1
+  have hD0 : 0 ≤ D0 := by positivity
+  have herr : (∑ f ∈ Blk, ((Prim f).card : ℝ)) * D0 ≤ K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
+    have h₁ : (∑ f ∈ Blk, ((Prim f).card : ℝ)) * D0 ≤ (4 * Q' ^ 2 : ℝ) * D0 := by
+      have h₂ : (∑ f ∈ Blk, ((Prim f).card : ℝ)) ≤ 4 * Q' ^ 2 := by exact_mod_cast hcard
+      have h₃ : 0 ≤ D0 := hD0
+      nlinarith
+    have h₂ : (4 * Q' ^ 2 : ℝ) * D0 = 4 * Q' ^ 2 * (C * Real.log x ^ 3 *
+        (x ^ θ * (LL : ℝ) / x + 1)) := by
+      simp only [D0, hD0_def]
+      <;> ring_nf
+      <;> field_simp
+      <;> ring_nf
+    have h₃ : 4 * Q' ^ 2 * (C * Real.log x ^ 3 *
+        (x ^ θ * (LL : ℝ) / x + 1)) ≤ K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
+      have h₄ : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ B := hQQ
+      have h₅ : 1 ≤ Q' := hQ'1
+      have h₆ : x0 ≤ x := by linarith
+      have h₇ := hx0 x h₆ Q' h₅ h₄
+      have h₈ : 4 * Q' ^ 2 * (C * Real.log x ^ 3 *
+          (x ^ θ * (⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℕ) : ℝ) / x + 1)) ≤
+          K * Q' * x ^ θ / Real.log x ^ (A + 5) := h₇
+      have h₉ : (LL : ℝ) = (⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℕ) : ℝ := by
+        norm_cast
+        <;> simp [hLL]
+      rw [h₉] at h₈
+      exact h₈
+    calc (∑ f ∈ Blk, ((Prim f).card : ℝ)) * D0 ≤ (4 * Q' ^ 2 : ℝ) * D0 := h₁
+      _ = 4 * Q' ^ 2 * (C * Real.log x ^ 3 *
+          (x ^ θ * (LL : ℝ) / x + 1)) := by rw [h₂]
+      _ ≤ K * Q' * x ^ θ / Real.log x ^ (A + 5) := h₃
+  
+  -- Combine
+  have hfinal : ∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+      (∑ f ∈ Blk, ∑ χ ∈ Prim f,
+        ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
+      K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
+    calc ∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖wuEm g LL (M f χ) χ (Z f χ) (H f χ)‖ ≤
+        (∑ f ∈ Blk, ∑ χ ∈ Prim f,
+          ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+              (g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
+        (∑ f ∈ Blk, ((Prim f).card : ℝ)) * D0 := hsum
+      _ ≤ (∑ f ∈ Blk, ∑ χ ∈ Prim f,
+          ‖∑ l ∈ (Icc 1 LL).filter (fun l => l.Coprime (M f χ)),
+              (g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
+        K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
+        gcongr
+  
+  -- Final: the sum on the RHS matches the target statement
+  simpa [hBlk, hPrim, hLL, D0, hD0_def] using hfinal
 
 open Classical in
 /-- LEAF: the prime part of one binary logarithm block. For a fixed binary logarithm j of
