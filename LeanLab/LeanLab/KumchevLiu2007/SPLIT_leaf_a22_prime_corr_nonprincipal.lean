@@ -111,16 +111,15 @@ private theorem short_window_indicator_integral_le_kl (m : ℕ) (u a b : ℝ)
         Real.volume_real_Ico_of_le (by linarith), smul_eq_mul, mul_one]
       ring
 
-/-- LEAF: Bound the diagonal contribution to the fixed-increment additive square energy
-of the prime character sum for a nonprincipal character, uniformly over increments between
-delta times the window and three times that quantity. -/
-theorem leaf_a22_prime_corr_nonprincipal_diagonal :
+/-- The diagonal part of the fixed-window prime character energy uses only the
+norm bound on a character. This applies also to the principal character. -/
+theorem a22_prime_diagonal_bound :
     ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
       ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
         X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
         H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
         ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
-        ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ δ : ℝ,
+        ∀ χ : DirichletCharacter ℂ q, ∀ δ : ℝ,
           0 < δ → δ ≤ (q : ℝ) * (H / Real.log X ^ B) / windowY X ε →
           ∀ u : ℝ, δ * windowY X ε ≤ u → u ≤ 3 * (δ * windowY X ε) →
             (∑ m ∈ squareWindow (windowY X ε),
@@ -132,7 +131,7 @@ theorem leaf_a22_prime_corr_nonprincipal_diagonal :
   obtain ⟨X0, hX0⟩ := Filter.eventually_atTop.mp
     (LeanLab.KumchevLiu2007.BlockSplit628.blockSquareWidth_eventually B ε hB hε)
   refine ⟨6, X0, by norm_num, ?_⟩
-  intro X H hX hHl hHu q hq hqP χ hχ δ hδ hδu u hu1 hu2
+  intro X H hX hHl hHu q hq hqP χ δ hδ hδu u hu1 hu2
   obtain ⟨hX3, hP4, hWidth⟩ := hX0 X hX
   obtain ⟨hWlo, hWhi⟩ := hWidth H hHl hHu q hq hqP
   set Y := windowY X ε with hYdef
@@ -207,6 +206,29 @@ theorem leaf_a22_prime_corr_nonprincipal_diagonal :
     _ ≤ (2 * Real.sqrt Y) * (3 * W) := mul_le_mul_of_nonneg_left huW (by positivity)
     _ = 6 * Real.sqrt Y * W := by ring
     _ ≤ 6 * W ^ 2 * P ^ (-4 : ℤ) := hfinal
+
+/-- LEAF: Bound the diagonal contribution to the fixed-increment additive square energy
+of the prime character sum for a nonprincipal character, uniformly over increments between
+delta times the window and three times that quantity. -/
+theorem leaf_a22_prime_corr_nonprincipal_diagonal :
+    ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
+      ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+        X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+        H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+        ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+        ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ δ : ℝ,
+          0 < δ → δ ≤ (q : ℝ) * (H / Real.log X ^ B) / windowY X ε →
+          ∀ u : ℝ, δ * windowY X ε ≤ u → u ≤ 3 * (δ * windowY X ε) →
+            (∑ m ∈ squareWindow (windowY X ε),
+              ‖(if m.Prime then χ m else 0)‖ ^ 2 *
+              (∫ t in windowY X ε / 4..windowY X ε,
+                if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0))
+            ≤ C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
+  intro B hB ε hε hε'
+  obtain ⟨C, X0, hC, hbound⟩ := a22_prime_diagonal_bound B hB ε hε hε'
+  refine ⟨C, X0, hC, ?_⟩
+  intro X H hX hlo hhi q hq hqP χ _hχ δ hδ hδu u hu1 hu2
+  exact hbound X H hX hlo hhi q hq hqP χ δ hδ hδu u hu1 hu2
 
 /-- LEAF: Bound the strictly off-diagonal correlation contribution to the fixed-increment
 additive square energy of the prime character sum for a nonprincipal character, uniformly
@@ -311,3 +333,6 @@ theorem leaf_a22_prime_corr_nonprincipal_split :
 end LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
 #print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.leaf_a22_prime_corr_nonprincipal_split
+
+#print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.a22_prime_diagonal_bound
+#print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.leaf_a22_prime_corr_nonprincipal_diagonal
