@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_quarters
+import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_by_range
 import LeanLab.KumchevLiu2007.Prep1122KLLemma34Cases
 import LeanLab.KumchevLiu2007.SPLIT_left_half_quarter_edge_lemmas
 import LeanLab.KumchevLiu2007.Lemma34Case3General1122

@@ -21,6 +21,7 @@ this half since t + H may pass Y. The split follows the leaf's own doc comment:
 No new definition. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
+import LeanLab.KumchevLiu2007.SPLIT_lemma34
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.S3RightHalf
 
@@ -55,7 +56,56 @@ theorem leaf_right_half_lemma34_unrestricted (A : ℝ) (hA : 0 < A) :
               roughWeight (w) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log (Y / 2) ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := Eq33RouteD.leaf_left_half_lemma34_instance A hA
+  refine ⟨B0, hB0, fun B hB => ?_⟩
+  obtain ⟨C, x0, hC, hx0, hk⟩ := h B hB
+  refine ⟨C, x0, hC, hx0, ?_⟩
+  intro Y z1 z0 w H α q a M hY hHlo hHhi hcop hqlo hqhi happ hM hMcap hw hwcap
+  have hy0 : 0 < Y := by linarith
+  have ha : 2 * Y / 4 = Y / 2 := by ring
+  have hb : 2 * Y / 2 = Y := by ring
+  have he := hk (2 * Y) z1 z0 w H α q a M
+    (by rwa [ha]) (by rwa [ha]) (by rwa [ha]) hcop (by rwa [ha]) (by rwa [ha])
+    happ hM (by rwa [ha]) hw (by rwa [ha])
+  rw [ha, hb] at he
+  refine (le_of_eq ?_).trans he
+  apply intervalIntegral.integral_congr
+  rw [Set.uIcc_of_le (by linarith : Y / 2 ≤ Y)]
+  intro t ht
+  have hset :
+      ((Finset.range (⌊Real.sqrt (2 * Y)⌋₊ + 1)).filter
+        (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H)) =
+      (squareWindow (2 * Y)).filter
+        (fun n : ℕ => t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + H) := by
+    ext n
+    simp only [squareWindow, Finset.mem_filter]
+    constructor
+    · rintro ⟨hn, hlo, hhi⟩
+      have hright : (n : ℝ) < Real.sqrt (2 * Y) := by
+        rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
+        exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith [ht.2])
+      have hleft : Real.sqrt (2 * Y) / 2 ≤ (n : ℝ) := by
+        rw [show 2 * Y = 4 * (Y / 2) by ring, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
+          show Real.sqrt (4 : ℝ) = 2 by norm_num, mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
+        exact (Real.sqrt_le_left (Nat.cast_nonneg n)).mpr (by linarith [ht.1])
+      exact ⟨⟨hn, hleft, hright⟩, hlo, hhi⟩
+    · exact fun ⟨⟨hn, _, _⟩, hlo, hhi⟩ => ⟨hn, hlo, hhi⟩
+  dsimp only
+  rw [hset]
+
+/-- P0088 page 11 Lemma 3.4. The general right-half length cap does not
+give the logarithmic length margin used by the terminal interval count. -/
+theorem right_half_terminal_margin_fails (Y : ℝ) (hY : 2 * Real.exp 2 ≤ Y) :
+    Y < (Y / 2) * (Real.log (Y / 2) ^ (1 : ℝ)) ^ 4 := by
+  rw [Real.rpow_one]
+  have hYpos : 0 < Y := (by positivity : 0 < 2 * Real.exp 2).trans_le hY
+  have hL : 2 ≤ Real.log (Y / 2) :=
+    (Real.le_log_iff_exp_le (by positivity)).mpr (by nlinarith)
+  have hp : (2 : ℝ) ^ 4 ≤ Real.log (Y / 2) ^ 4 :=
+    pow_le_pow_left₀ (by norm_num) hL 4
+  calc
+    Y < (Y / 2) * 2 ^ 4 := by nlinarith
+    _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
 
 /-- LEAF: P0088 page 10 Lemma 3.3, the variant with the summation condition U at most m k
 below U', as used in the proof of Lemma 3.4 on page 11, applied to the instance of the

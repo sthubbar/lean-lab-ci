@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_by_range
+import LeanLab.KumchevLiu2007.SPLIT_left_half_quarter_piece
 /-
 Kumchev and Liu 2007, P0088, page 11 Lemma 3.4 as applied on page 15. Reduction of
 SixthSplit.leaf_middle_H_quarter_to_Y, Y/4 < H < Y, by cutting the window t to t + H into four
@@ -100,7 +101,7 @@ theorem quarter_piece_bound (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact quarter_piece_bound_proved A hA
 
 /-- PROVED from quarter_split_integral, CONDITIONAL ON the LEAF quarter_piece_bound. Identical statement to
 leaf_middle_H_quarter_to_Y. AI wrote the Lean code. -/
@@ -145,6 +146,8 @@ theorem middle_H_quarter_to_Y_of_lemma34 (A : ℝ) (hA : 0 < A) :
 /-- PROVED. The statement is identical to the target. -/
 example : type_of% @middle_H_quarter_to_Y_of_lemma34 =
     type_of% @leaf_middle_H_quarter_to_Y := rfl
+
+example : type_of% @quarter_piece_bound_proved = type_of% @quarter_piece_bound := rfl
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit
 

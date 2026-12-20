@@ -3,7 +3,6 @@ Kumchev and Liu 2007, arXiv 0801.0130.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.PrimeCofactorDyadic628
-import LeanLab.KumchevLiu2007.SPLIT_leaf_case1_small_D
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628
 

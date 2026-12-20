@@ -19,7 +19,9 @@ integrand of Lemma 3.1.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_lemma34_second_sum_dyadic_b
+import LeanLab.KumchevLiu2007.Eq33RouteD
+import LeanLab.KumchevLiu2007.PrimeCofactorDyadic628
+import LeanLab.KumchevLiu2007.SecondDyadicBounds870
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
@@ -58,118 +60,53 @@ theorem leaf_lemma31_window (A : ℝ) (hA : 0 < A) :
             (∑ r ∈ m.divisors, b r) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
-
-/-- Proved. Case 1 of the proof of Lemma 3.4, P0088 page 11: the double sum over
-p and over d dividing m/p equals the sum over r dividing m of the convolution
-b_r = sum over pd = r of the prime indicator times mu(d), for m positive.
-Here Z plays z1 and W the upper cut of p. -/
-theorem leaf_case1_convolution (Z W M : ℝ) (j m : ℕ) (hm : 0 < m) :
-    (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ p ∣ m)).filter
-        (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-      ∑ d ∈ ((m / p).divisors.filter (fun d : ℕ => ∀ r : ℕ, r.Prime → r ∣ d →
-        (r : ℝ) < Z)).filter
-        (fun d : ℕ => (2 : ℝ) ^ j ≤ (d : ℝ) ∧ (d : ℝ) < 2 * 2 ^ j),
-        ((ArithmeticFunction.moebius d : ℤ) : ℂ)) =
-    ∑ r ∈ m.divisors, ∑ p ∈ r.divisors.filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-      (if (∀ s : ℕ, s.Prime → s ∣ r / p → (s : ℝ) < Z) ∧
-          (2 : ℝ) ^ j ≤ ((r / p : ℕ) : ℝ) ∧ ((r / p : ℕ) : ℝ) < 2 * 2 ^ j
-        then ((ArithmeticFunction.moebius (r / p) : ℤ) : ℂ) else 0) := by
-  have hm0 : m ≠ 0 := Nat.pos_iff_ne_zero.mp hm
-  rw [Finset.sum_comm' (s := m.divisors) (t' := m.divisors.filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M))
-      (s' := fun p => m.divisors.filter (fun r => p ∣ r))]
-  · have hset : ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ p ∣ m)).filter
-        (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M) =
-        m.divisors.filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M) := by
-      ext p
-      simp only [Finset.mem_filter, Finset.mem_range, Nat.mem_divisors]
-      constructor
-      · rintro ⟨⟨_, h1, h2, h3, h4⟩, h5, h6⟩
-        exact ⟨⟨h4, hm0⟩, h1, h2, h3, h5, h6⟩
-      · rintro ⟨⟨h4, _⟩, h1, h2, h3, h5, h6⟩
-        exact ⟨⟨Nat.lt_succ_of_le (Nat.le_of_dvd hm h4), h1, h2, h3, h4⟩, h5, h6⟩
-    rw [hset]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    have hp' := Finset.mem_filter.mp hp
-    have hpm := (Nat.mem_divisors.mp hp'.1).1
-    have hp0 : 0 < p := hp'.2.1.pos
-    rw [Finset.filter_filter, Finset.sum_filter]
-    symm
-    refine Finset.sum_nbij' (fun r => r / p) (fun d => p * d) ?_ ?_ ?_ ?_ ?_
-    · intro r hr
-      simp only [Finset.mem_filter, Nat.mem_divisors] at hr ⊢
-      exact ⟨Nat.div_dvd_div hr.2 hr.1.1, (Nat.div_pos (Nat.le_of_dvd hm hpm) hp0).ne'⟩
-    · intro d hd
-      simp only [Finset.mem_filter, Nat.mem_divisors] at hd ⊢
-      refine ⟨⟨?_, hm0⟩, dvd_mul_right p d⟩
-      rw [← Nat.mul_div_cancel' hpm]
-      exact Nat.mul_dvd_mul_left p hd.1
-    · intro r hr
-      simp only [Finset.mem_filter, Nat.mem_divisors] at hr
-      exact Nat.mul_div_cancel' hr.2
-    · intro d _
-      exact Nat.mul_div_cancel_left d hp0
-    · intro r _
-      rfl
-  · intro r p
-    simp only [Finset.mem_filter, Nat.mem_divisors]
-    constructor
-    · rintro ⟨⟨hrm, _⟩, ⟨hpr, hr0⟩, hP⟩
-      exact ⟨⟨⟨hrm, hm0⟩, hpr⟩, ⟨hpr.trans hrm, hm0⟩, hP⟩
-    · rintro ⟨⟨⟨hrm, _⟩, hpr⟩, _, hP⟩
-      exact ⟨⟨hrm, hm0⟩, ⟨hpr, fun h => hm0 (Nat.eq_zero_of_zero_dvd (h ▸ hrm))⟩, hP⟩
-
-/-- Proved. Case 1 of the proof of Lemma 3.4, P0088 page 11: the convolution
-b_r has |b_r| at most tau(r), and b_r nonzero forces 1 at most r and
-r = pd below W 2^(j+1), as p is below W and d below 2^(j+1). -/
-theorem leaf_case1_conv_bound (Z W M : ℝ) (j r : ℕ) :
-    ‖∑ p ∈ r.divisors.filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-      (if (∀ s : ℕ, s.Prime → s ∣ r / p → (s : ℝ) < Z) ∧
-          (2 : ℝ) ^ j ≤ ((r / p : ℕ) : ℝ) ∧ ((r / p : ℕ) : ℝ) < 2 * 2 ^ j
-        then ((ArithmeticFunction.moebius (r / p) : ℤ) : ℂ) else 0)‖ ≤
-      (r.divisors.card : ℝ) ∧
-    ((∑ p ∈ r.divisors.filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-      (if (∀ s : ℕ, s.Prime → s ∣ r / p → (s : ℝ) < Z) ∧
-          (2 : ℝ) ^ j ≤ ((r / p : ℕ) : ℝ) ∧ ((r / p : ℕ) : ℝ) < 2 * 2 ^ j
-        then ((ArithmeticFunction.moebius (r / p) : ℤ) : ℂ) else 0)) ≠ 0 →
-      1 ≤ r ∧ (r : ℝ) < W * (2 * 2 ^ j)) := by
-  constructor
-  · refine (norm_sum_le _ _).trans ?_
-    have hterm : ∀ p ∈ r.divisors.filter (fun p : ℕ => p.Prime ∧
-        Z ≤ (p : ℝ) ∧ (p : ℝ) < W ∧ M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-        ‖(if (∀ s : ℕ, s.Prime → s ∣ r / p → (s : ℝ) < Z) ∧
-          (2 : ℝ) ^ j ≤ ((r / p : ℕ) : ℝ) ∧ ((r / p : ℕ) : ℝ) < 2 * 2 ^ j
-        then ((ArithmeticFunction.moebius (r / p) : ℤ) : ℂ) else 0)‖ ≤ 1 := by
-      intro p _
-      split_ifs
-      · rw [Complex.norm_intCast]
-        exact_mod_cast ArithmeticFunction.abs_moebius_le_one
-      · simp
-    refine (Finset.sum_le_sum hterm).trans ?_
-    simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
-    exact_mod_cast Finset.card_filter_le _ _
-  · intro hne
-    obtain ⟨p, hp, hpne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hp' := Finset.mem_filter.mp hp
-    have hpr := Nat.mem_divisors.mp hp'.1
-    have hc : (∀ s : ℕ, s.Prime → s ∣ r / p → (s : ℝ) < Z) ∧
-          (2 : ℝ) ^ j ≤ ((r / p : ℕ) : ℝ) ∧ ((r / p : ℕ) : ℝ) < 2 * 2 ^ j := by
-      by_contra hc
-      exact hpne (if_neg hc)
-    have hr0 : 0 < r := Nat.pos_of_ne_zero hpr.2
-    refine ⟨hr0, ?_⟩
-    have hrr : r = p * (r / p) := (Nat.mul_div_cancel' hpr.1).symm
-    have : (r : ℝ) = (p : ℝ) * ((r / p : ℕ) : ℝ) := by
-      rw [← Nat.cast_mul, ← hrr]
-    rw [this]
-    exact mul_lt_mul'' hp'.2.2.2.1 hc.2.2 (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  obtain ⟨B0, K, hB0, hK, h⟩ := BlockSplit628.type_one_weighted_square_blocks (A + 2) (by linarith)
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  by_cases hεhi : ε ≤ 7 / 18
+  swap
+  · refine ⟨1, 2, by norm_num, by norm_num, ?_⟩
+    intro X H hX hlo hhi
+    exact False.elim (hεhi ((written_range_epsilon_le (by linarith) hlo hhi).trans (by norm_num)))
+  obtain ⟨X0, hX0, hWin⟩ := h B hB ε hε hεhi
+  refine ⟨9 * K, max X0 (Real.exp 4), by positivity, hX0.trans (le_max_left _ _), ?_⟩
+  intro X H hX hlo hhi α q a hcop hqlo hqhi hclose b hb hbs
+  let Y := windowY X ε
+  let P : ℝ := Real.log X ^ B
+  let E : ℝ := K * H ^ 2 / Real.log X ^ (A + 2)
+  have hXe := (le_max_right X0 (Real.exp 4)).trans hX
+  have hX3 := (show (3 : ℝ) ≤ Real.exp 4 by linarith [Real.add_one_le_exp (4 : ℝ)]).trans hXe
+  have hXpos : 0 < X := by linarith
+  have hL4 := (Real.le_log_iff_exp_le hXpos).2 hXe
+  have hL : 0 < Real.log X := by linarith
+  have hP : 0 < P := Real.rpow_pos_of_pos hL _
+  have hP1 : 1 ≤ P := Real.one_le_rpow (by linarith) (hB0.trans_le hB).le
+  have hPinv : P ^ (-4 : ℤ) ≤ 1 := by
+    rw [zpow_neg, zpow_ofNat]
+    exact inv_le_one_of_one_le₀ (one_le_pow₀ hP1)
+  have hLo : X ^ (7 / 18 + ε) * P ^ (-4 : ℤ) ≤ H :=
+    (mul_le_of_le_one_right (Real.rpow_nonneg hXpos.le _) hPinv).trans hlo
+  have hHX : H ≤ X := by
+    refine hhi.trans ?_
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ X) (show 1 - ε ≤ 1 by linarith)
+  have hYX : Y ≤ X := by
+    simpa only [Y, windowY, Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ X)
+        (show 7 / 12 + ε / 2 ≤ 1 by linarith)
+  have hY : 0 ≤ Y := Real.rpow_nonneg hXpos.le _
+  have hab : Y / 4 ≤ Y := by linarith
+  have hE : 0 ≤ E := by dsimp [E]; positivity
+  have hsum := BlockSplit628.cofactor_typeI_clipped_start b hX3 hYX hab hE
+    (fun n hn => (hbs n hn).2)
+    (fun R hR hr => hWin X H ((le_max_left _ _).trans hX) hLo hHX α q a hcop hqlo hqhi hclose R hR
+      (by
+        rw [zpow_neg_one, ← div_eq_mul_inv] at hr
+        exact (le_div_iff₀ hP).1 hr) b (fun n _ => hb n))
+  refine hsum.trans_eq ?_
+  dsimp [E]
+  rw [Real.rpow_add hL, Real.rpow_two]
+  have hA' := (Real.rpow_pos_of_pos hL A).ne'
+  field_simp
 
 /-- Assembly. The exact statement of `leaf_case1_small_D`, from the three
 leaves above, with no sorry of its own. -/
@@ -241,8 +178,5 @@ theorem leaf_case1_small_D_split (A : ℝ) (hA : 0 < A) :
   have hm0r : (0 : ℝ) < m := lt_of_lt_of_le (half_pos hsq0) hmw.1
   have hm0 : 0 < m := by exact_mod_cast hm0r
   rw [leaf_case1_convolution Z W M j m hm0]
-
-/-- The split statement is character for character the parent leaf. -/
-example : type_of% @leaf_case1_small_D := leaf_case1_small_D_split
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SplitB

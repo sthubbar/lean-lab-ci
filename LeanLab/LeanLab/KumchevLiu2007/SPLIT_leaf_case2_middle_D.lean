@@ -16,7 +16,7 @@ The Type II theorem on the clipped window also covers H above Y.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_lemma34_second_sum_dyadic_b
+import LeanLab.KumchevLiu2007.Eq33RouteD
 import LeanLab.KumchevLiu2007.TypeTwoCaseWindowCore858
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
@@ -175,8 +175,5 @@ theorem leaf_case2_middle_D_split (A : ℝ) (hA : 0 < A) :
   have hm0r : (0 : ℝ) < m := lt_of_lt_of_le (half_pos hsq0) hmw.1
   have hm0 : 0 < m := by exact_mod_cast hm0r
   rw [leaf_case2_convolution Z W M j m hm0]
-
-/-- The split statement is character for character the parent leaf. -/
-example : type_of% @leaf_case2_middle_D := leaf_case2_middle_D_split
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SplitB

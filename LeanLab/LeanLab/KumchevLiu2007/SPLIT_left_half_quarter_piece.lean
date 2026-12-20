@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_quarters
+import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_by_range
 import LeanLab.KumchevLiu2007.SPLIT_left_half_quarter_edge
 /-
 Kumchev and Liu 2007, P0088, page 11 Lemma 3.4 as applied on page 15. Reduction of
@@ -376,8 +376,6 @@ theorem quarter_piece_bound_proved (A : ℝ) (hA : 0 < A) :
       roughWeight z m * fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2)
     ((i : ℝ) * (H / 4))]
   exact h
-
-example : type_of% @quarter_piece_bound_proved = type_of% @quarter_piece_bound := rfl
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122.SixthSplit
 

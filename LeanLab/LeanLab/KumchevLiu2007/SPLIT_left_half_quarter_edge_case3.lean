@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_quarters
+import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_by_range
 import LeanLab.KumchevLiu2007.TypeTwoSquareWindow788
 /-
 Kumchev and Liu 2007, P0088. The two inputs of Case 3 of the proof of Lemma 3.4, pages 10

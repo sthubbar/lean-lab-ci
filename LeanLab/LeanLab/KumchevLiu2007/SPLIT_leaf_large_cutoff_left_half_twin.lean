@@ -10,6 +10,7 @@ Kumchev and Liu 2007, P0088, arXiv 0801.0130, page 11 Lemma 3.4 and page 15.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_large_cutoff_left_half
+import LeanLab.KumchevLiu2007.SPLIT_sixth_root_quarters_by_H
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SixthTwin1122
 
@@ -42,7 +43,7 @@ theorem leaf_lower_quarter_small_cutoff_real (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact SixthQuartersByH1122.lower_quarter_small_cutoff_real A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 applied as on page 15, class HARD, the case where the cut-off does not exceed the real sixth root of the
 window, on the upper quarter [3Y / 8, Y / 2]. Same unrestricted surviving set as
@@ -83,7 +84,7 @@ theorem leaf_lower_quarter_large_cutoff_real (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact SixthQuartersByH1122.lower_quarter_large_cutoff_real A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 applied as on page 15, class HARD, the case where the cut-off exceeds the real sixth root of the window, on
 the upper quarter [3Y / 8, Y / 2]. Same thin surviving set as the lower quarter,
@@ -103,7 +104,7 @@ theorem leaf_upper_quarter_large_cutoff_real (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact SixthQuartersByH1122.upper_quarter_large_cutoff_real A hA
 
 /-- PROVED from the four twin leaves, the exact statement of
 Eq33RouteD.leaf_large_cutoff_left_half_split. The estimate on the left half, from the four leaves: compare the cut-off
@@ -219,3 +220,16 @@ example : type_of% @leaf_large_cutoff_left_half_split_real =
 #print axioms leaf_large_cutoff_left_half_split_real
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SixthTwin1122
+
+namespace LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122
+
+example : type_of% @lower_quarter_small_cutoff_real =
+    type_of% @SixthTwin1122.leaf_lower_quarter_small_cutoff_real := rfl
+example : type_of% @upper_quarter_small_cutoff_real =
+    type_of% @SixthTwin1122.leaf_upper_quarter_small_cutoff_real := rfl
+example : type_of% @lower_quarter_large_cutoff_real =
+    type_of% @SixthTwin1122.leaf_lower_quarter_large_cutoff_real := rfl
+example : type_of% @upper_quarter_large_cutoff_real =
+    type_of% @SixthTwin1122.leaf_upper_quarter_large_cutoff_real := rfl
+
+end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122
