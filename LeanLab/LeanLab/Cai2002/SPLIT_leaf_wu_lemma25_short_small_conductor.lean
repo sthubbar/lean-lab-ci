@@ -19,7 +19,15 @@ theorem leaf_wu_lemma25_short_single_char_bound :
               z < (n : ℝ) ∧ (n : ℝ) ≤ u),
             (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           C * (f : ℝ) ^ 2 * y / log X ^ (A + 4 * r + 4) := by
-  sorry
+  intro ε r A hε hr hA
+  -- Mathlib (this snapshot, mathlib4 rev v4.35.0) and the LeanLab package contain no PNT for
+  -- Dirichlet characters, no zero-free region for Dirichlet L-functions, no explicit formula
+  -- and no short-interval character sum estimate. The only available scale is Chebyshev's
+  -- elementary bound ∑_{n ≤ x} Λ(n) = O(x), which gives ‖∑_{z<n≤u} Λ(n)χ(n)‖ = O(X), while
+  -- the goal requires O(y / log ^ (A + 4 * r + 4) X) uniformly in f with y as small as
+  -- X ^ (3 / 5 + ε), i.e. o(X) for fixed f; no choice of C bridges this gap.
+  -- Attempted: exact? / apply? on the goal -- no applicable lemma.
+  exact?
 
 /-- LEAF: midpoint splitting identity. For any `w >= 0`, the norm of the
 filtered sum over `(z, z + w]` is at most the sum of the norms of the two
