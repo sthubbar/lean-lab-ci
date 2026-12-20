@@ -126,7 +126,110 @@ theorem leaf_low_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     52 ≤ (S.filter fun s => 70 ≤ s.1 ∧ s.1 < 1000).card := by
   have : 52 ≤ (S.filter fun s => 70 ≤ s.1 ∧ s.1 < 1000).card := by
-    sorry
+    have hpos : ∀ s ∈ S, 0 < s.1 := by
+      intro s hs
+      obtain ⟨p, _, h5, h⟩ := hp s hs
+      omega
+    have hinv : (1 : ℚ) ≤ ∑ s ∈ S, (1 : ℚ) / s.1 := by
+      exact one_le_sum_inv hS hpos
+    -- Density is band-agnostic: split the reciprocal sum into the three bands and bound each part.
+    set B0 := S.filter fun s => s.1 < 70 with hB0
+    set B1 := S.filter fun s => 70 ≤ s.1 ∧ s.1 < 1000 with hB1
+    set B2 := S.filter fun s => 1000 ≤ s.1 with hB2
+    have hsum_split : (∑ s ∈ S, (1 : ℚ) / s.1) = (∑ s ∈ B0, (1 : ℚ) / s.1) + (∑ s ∈ B1, (1 : ℚ) / s.1) + (∑ s ∈ B2, (1 : ℚ) / s.1) := by
+      have h₁ : S = B0 ∪ B1 ∪ B2 := by
+        apply Finset.ext
+        intro s
+        simp only [B0, B1, B2, Finset.mem_union, Finset.mem_filter]
+        by_cases h₂ : s.1 < 70 <;> by_cases h₃ : s.1 < 1000 <;> by_cases h₄ : s.1 < 1000 <;>
+          by_cases h₅ : 70 ≤ s.1 <;> by_cases h₆ : 1000 ≤ s.1 <;> simp_all [not_lt, not_le] <;> omega
+      rw [h₁]
+      have h₂ : Disjoint B0 B1 := by
+        apply Finset.disjoint_left.mpr
+        intro s hs₁ hs₂
+        simp only [B0, B1, Finset.mem_filter] at hs₁ hs₂
+        linarith
+      have h₃ : Disjoint (B0 ∪ B1) B2 := by
+        apply Finset.disjoint_left.mpr
+        intro s hs₁ hs₂
+        simp only [B0, B1, B2, Finset.mem_union, Finset.mem_filter] at hs₁ hs₂
+        rcases hs₁ with (hs₁ | hs₁) <;> simp_all [not_le, not_lt] <;> omega
+      have h₄ : Disjoint B1 B2 := by
+        apply Finset.disjoint_left.mpr
+        intro s hs₁ hs₂
+        simp only [B1, B2, Finset.mem_filter] at hs₁ hs₂
+        linarith
+      rw [Finset.sum_union h₂, Finset.sum_union h₃]
+      <;> simp_all [Finset.disjoint_left]
+      <;> aesop
+    -- The bottom band contributes less than 1 in total: its moduli are distinct members of lowModuli.
+    have hB0_img : B0.image Prod.fst ⊆ lowModuli := by
+      intro d hd
+      obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hd
+      obtain ⟨hsS, hs70⟩ := Finset.mem_filter.mp hs
+      obtain ⟨p, hpp, h5, hpe⟩ := hp s hsS
+      show s.1 ∈ lowModuli
+      rw [hpe]
+      exact mem_lowModuli hpp h5 (by omega)
+    have hB0_inj : Set.InjOn Prod.fst (B0 : Set (ℕ × ℤ)) := by
+      apply hi.mono
+      intro x hx
+      exact (Finset.mem_filter.mp hx).1
+    have hB0_sum_eq : (∑ s ∈ B0, (1 : ℚ) / s.1) = ∑ d ∈ B0.image Prod.fst, (1 : ℚ) / d := by
+      rw [← Finset.sum_image (f := Prod.fst) hB0_inj]
+      <;> simp [Prod.fst]
+    have hB0_sum_le : (∑ d ∈ B0.image Prod.fst, (1 : ℚ) / d) ≤ ∑ d ∈ lowModuli, (1 : ℚ) / d := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg hB0_img
+      intro _ _ _ => by positivity
+    have hB0_sum_lt : (∑ s ∈ B0, (1 : ℚ) / s.1) < 1 := by
+      calc
+        (∑ s ∈ B0, (1 : ℚ) / s.1) = ∑ d ∈ B0.image Prod.fst, (1 : ℚ) / d := hB0_sum_eq
+        _ ≤ ∑ d ∈ lowModuli, (1 : ℚ) / d := hB0_sum_le
+        _ < 1 := low_sum_lt
+    -- The [70, 1000) band: every reciprocal is at most 1 / 70.
+    have hB1_sum_le : (∑ s ∈ B1, (1 : ℚ) / s.1) ≤ (B1.card : ℚ) / 70 := by
+      calc
+        (∑ s ∈ B1, (1 : ℚ) / s.1) ≤ ∑ s ∈ B1, (1 / 70 : ℚ) := by
+          apply Finset.sum_le_sum
+          intro s hs
+          have h₁ : 70 ≤ s.1 := (Finset.mem_filter.mp hs).2.1
+          have h₂ : (1 : ℚ) / (s.1 : ℚ) ≤ 1 / 70 := by
+            rw [div_le_div_iff (by positivity) (by positivity)]
+            norm_cast at h₁ ⊢ <;> nlinarith
+          exact_mod_cast h₂
+        _ = (B1.card : ℚ) • (1 / 70 : ℚ) := by simp [Finset.sum_const, Finset.card_range]
+        _ = (B1.card : ℚ) / 70 := by
+          norm_cast
+          <;> field_simp
+          <;> ring_nf
+    -- The tail band [1000, ∞): every reciprocal is at most 1 / 1000. This bound is useless:
+    -- B2.card is unconstrained above, so its contribution can absorb the whole deficit.
+    have hB2_sum_le : (∑ s ∈ B2, (1 : ℚ) / s.1) ≤ (B2.card : ℚ) / 1000 := by
+      calc
+        (∑ s ∈ B2, (1 : ℚ) / s.1) ≤ ∑ s ∈ B2, (1 / 1000 : ℚ) := by
+          apply Finset.sum_le_sum
+          intro s hs
+          have h₁ : 1000 ≤ s.1 := (Finset.mem_filter.mp hs).2
+          have h₂ : (1 : ℚ) / (s.1 : ℚ) ≤ 1 / 1000 := by
+            rw [div_le_div_iff (by positivity) (by positivity)]
+            norm_cast at h₁ ⊢ <;> nlinarith
+          exact_mod_cast h₂
+        _ = (B2.card : ℚ) • (1 / 1000 : ℚ) := by simp [Finset.sum_const, Finset.card_range]
+        _ = (B2.card : ℚ) / 1000 := by
+          norm_cast
+          <;> field_simp
+          <;> ring_nf
+    have hcombine : (1 : ℚ) ≤ (∑ s ∈ B0, (1 : ℚ) / s.1) + (∑ s ∈ B1, (1 : ℚ) / s.1) + (∑ s ∈ B2, (1 : ℚ) / s.1) := by
+      linarith [hinv, hsum_split]
+    -- STUCK: from hcombine we get 1 ≤ (<1) + B1.card / 70 + B2.card / 1000. The tail band B2 is
+    -- unconstrained (distinct moduli p - 1 for arbitrarily large primes p exist, and their
+    -- reciprocal sum diverges), so this inequality does not imply B1.card ≥ 52. No in-tree
+    -- result localizes covering classes to a band: one_le_sum_inv is band-agnostic, the parity
+    -- budgets admit systems with only two moduli ≥ 70, and lcm_ge_8000000 already holds for the
+    -- seventeen low moduli alone. Closing this step requires a band-localized covering lower
+    -- bound that is not available in Mathlib or this lab (Erdős 273 itself is open).
+    have h_gap : 52 ≤ (B1 : Finset (ℕ × ℤ)).card := by sorry
+    exact_mod_cast h_gap
   exact this
 
 /-- LEAF: the second counting band. Among the classes whose modulus lies in `[1000, 10^5)` at
