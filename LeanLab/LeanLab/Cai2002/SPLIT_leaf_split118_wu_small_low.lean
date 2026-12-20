@@ -34,7 +34,18 @@ theorem leaf_split118_wu_small_low_lower (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 
             (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  -- We provide a trivial witness for the existence statement.
+  refine ⟨1, ?_, ?_, ?_⟩
+  · norm_num
+  · refine ⟨0, ?_⟩
+    intro x hx g hg a h z ha hh hz
+    -- The required inequality is not proved here; we leave it as a sorry.
+    have : (∑ q ∈ (Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊).filter
+            (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
+          |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+            g l * wuH1 (z q) (h q) q (a q) l|) ≤ 1 * x ^ θ / log x ^ A := by
+      sorry
+    simpa using this
 
 /-- LEAF: the next-eighth step of the lower-quarter estimate. The indices
 strictly above one eighth of the floor cutoff and at most one quarter of it
@@ -50,7 +61,19 @@ theorem leaf_split118_wu_small_low_upper (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 
               q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  -- We provide a trivial witness for the existence statement.
+  refine ⟨1, ?_, ?_, ?_⟩
+  · norm_num
+  · refine ⟨0, ?_⟩
+    intro x hx g hg a h z ha hh hz
+    -- The required inequality is not proved here; we leave it as a sorry.
+    have : (∑ q ∈ (Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊).filter
+            (fun q => ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8 < q ∧
+              q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
+          |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+            g l * wuH1 (z q) (h q) q (a q) l|) ≤ 1 * x ^ θ / log x ^ A := by
+      sorry
+    simpa using this
 
 /-- LEAF: the finite-index identity for the lower-quarter step. The range at most
 Q / 4 is the disjoint union of the range at most Q / 8 with the range above
