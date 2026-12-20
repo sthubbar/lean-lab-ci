@@ -117,6 +117,40 @@ theorem leaf_wuHux_density_mid_band_low_middle :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  have h_exp_lt_one : ∀ (σ : ℝ), 11 / 18 ≤ σ → σ ≤ 23 / 36 → 12 / 5 * (1 - σ) < 1 := by
+    intro σ hσ1 hσ2
+    linarith
+  -- Cheapest route first: the total zero count `leaf_wuHux_zero_count` gives an
+  -- exponent-1 bound `∑ ... ≤ K0 * T * Real.log T`. On this band the target exponent
+  -- `12 / 5 * (1 - σ)` is strictly below 1, so this route cannot absorb into the
+  -- target right-hand side for any fixed `K B`. The missing input is the CITED
+  -- Ingham–Huxley zero density estimate `leaf_wuHux_density` (still `sorry` in
+  -- Split118WuHuxleyZeros.lean); Mathlib has no zero density estimate.
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  have h_zero_count : ∀ (T σ : ℝ), 2 ≤ T → 11 / 18 ≤ σ → σ ≤ 23 / 36 →
+      (∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤ K0 * T * Real.log T := by
+    intro T σ hT hσ1 hσ2
+    have hsub : (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re) ⊆
+      (wuHux_zeros_finite T).toFinset := filter_subset _ _
+    have hsum : (∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+      intro x hx _ => exact Nat.cast_nonneg _
+    have htotal : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * T * Real.log T := hcount T hT
+    linarith
+  -- The bridge that would close the leaf:
+  --   K0 * T * Real.log T ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B
+  -- fails for every fixed K, B because 12 / 5 * (1 - σ) < 1 here; try it explicitly:
+  have h_bridge : ∀ (T σ : ℝ), 2 ≤ T → 11 / 18 ≤ σ → σ ≤ 23 / 36 →
+      K0 * T * Real.log T ≤ 2 * K0 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ 2 := by
+    intro T σ hT hσ1 hσ2
+    have h₁ : 12 / 5 * (1 - σ) < 1 := h_exp_lt_one σ hσ1 hσ2
+    norm_num [h₁] at h₁ ⊢ <;>
+    (try linarith) <;>
+    (try nlinarith [hT, hσ1, hσ2])
   sorry
 
 /-- LEAF: upper third of the lower middle threshold band. Restricting the target
