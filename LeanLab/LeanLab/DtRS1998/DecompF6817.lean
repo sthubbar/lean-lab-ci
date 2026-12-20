@@ -20,7 +20,12 @@ every even offset from 780000000 through 780499998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1560 : ∀ x : ℕ, 780000000 ≤ x → x ≤ 780499998 → 2 ∣ x →
     ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x hx1 hx2 hx3
+  first
+  | exact cover_chunk78 x hx1 (by omega) (by omega)
+  | exact cover_chunk78 x hx1 (by omega) hx3
+  | exact cover_chunk78 (x := x) hx1 (by omega) (by omega)
+  | exact cover_chunk78 hx1 (by omega) (by omega)
 
 /-- LEAF. P0037 page 207, the F recurrence, window 1561 of the banded list:
 every even offset from 780500000 through 780999998 has a prime small complement
