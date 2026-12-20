@@ -1,0 +1,201 @@
+{
+ "run_id": "50592419309",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "7dd2533cf006ab9c4391178ed42e0d0de330b32a",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_high_band_lower.lean",
+   "declaration": "leaf_wuHux_density_high_band_lower_first",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 83,
+   "old": "  sorry",
+   "new": "  obtain \u27e8K, B, hK, hB, H\u27e9 := leaf_wuHux_density_high_band_lower\n  exact \u27e8K, B, hK, hB, fun T \u03c3 hT h34 h19 => H T \u03c3 hT h34 (by linarith)\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Statements.lean",
+   "declaration": "theorem31",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 85,
+   "old": "theorem theorem31 : Theorem31 := by sorry",
+   "new": "theorem theorem31 : Theorem31 := by\n  intro \u0398 h\u0398lt hZ \u03b5 h\u03b5\n  have hhalf : 1 / 2 \u2264 \u0398 := by\n    obtain \u27e8\u03c1, hi, h\u03c1\u27e9 := LeanLab.HardyLittlewood1923.Decomp105.exists_nonreal_zeta_zero\n    have h\u03c11 : \u03c1 \u2260 1 := by\n      intro h\n      exact hi (by simp [h])\n    have hneg : \u2200 n : \u2115, \u03c1 \u2260 -(n : \u2102) := by\n      intro n h\n      exact hi (by simp [h])\n    have hrlt1 : \u03c1.re < 1 := by\n      by_contra h\n      have hge : 1 \u2264 \u03c1.re := le_of_not_gt h\n      exact riemannZeta_ne_zero_of_one_le_re hge h\u03c1\n    have href : riemannZeta (1 - \u03c1) = 0 := by\n      rw [riemannZeta_one_sub hneg h\u03c11, h\u03c1, mul_zero]\n    have hrpos : 0 < \u03c1.re := by\n      by_contra h\n      have hle : \u03c1.re \u2264 0 := le_of_not_gt h\n      have hre1 : 1 \u2264 (1 - \u03c1).re := by\n        simp only [Complex.sub_re, Complex.one_re]\n        linarith\n      exact riemannZeta_ne_zero_of_one_le_re hre1 href\n    have hrpos1 : 0 < (1 - \u03c1).re := by\n      simp only [Complex.sub_re, Complex.one_re]\n      linarith\n    have hrlt11 : (1 - \u03c1).re < 1 := by\n      simp only [Complex.sub_re, Complex.one_re]\n      linarith\n    have hz1 : DirichletCharacter.LFunction (1 : DirichletCharacter \u2102 1) \u03c1 = 0 := by\n      rw [DirichletCharacter.LFunction_modOne_eq, h\u03c1]\n    have hb1 : \u03c1.re \u2264 \u0398 := hZ 1 (1 : DirichletCharacter \u2102 1) \u03c1 hz1 hrpos hrlt1\n    have hz2 : DirichletCharacter.LFunction (1 : DirichletCharacter \u2102 1) (1 - \u03c1) = 0 := by\n      rw [DirichletCharacter.LFunction_modOne_eq, href]\n    have hb2 : (1 - \u03c1).re \u2264 \u0398 := hZ 1 (1 : DirichletCharacter \u2102 1) (1 - \u03c1) hz2 hrpos1 hrlt11\n    simp only [Complex.sub_re, Complex.one_re] at hb2\n    linarith\n  have hZF : LeanLab.ExceptionalSet.BG2026.ZeroFreeBeyond \u0398 := by\n    intro q _ \u03c7 s hs hne hzero\n    rcases lt_or_ge s.re 1 with hslt | hsge\n    \u00b7 have hpos : 0 < s.re := by linarith\n      have hle : s.re \u2264 \u0398 := hZ q \u03c7 s hzero hpos hslt\n      linarith\n    \u00b7 exact DirichletCharacter.LFunction_ne_zero_of_one_le_re \u03c7 (Or.inr hne) hsge hzero\n  exact LeanLab.ExceptionalSet.BG2026.theorem31 \u0398 hhalf h\u0398lt hZF \u03b5 h\u03b5",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Burst4Split.lean",
+   "result": "0 sites closed",
+   "seconds": 914
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_local_arc_shoulder1622.lean",
+   "result": "0 sites closed",
+   "seconds": 769
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp376c.lean",
+   "result": "0 sites closed",
+   "seconds": 68
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF6237.lean",
+   "result": "0 sites closed",
+   "seconds": 812
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj0.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_high_band_lower.lean",
+   "result": "1 sites closed",
+   "seconds": 944
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_count_band_count_le.lean",
+   "result": "0 sites closed",
+   "seconds": 462
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuR2Small.lean",
+   "result": "0 sites closed",
+   "seconds": 878
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Statements.lean",
+   "result": "1 sites closed",
+   "seconds": 549
+  },
+  {
+   "file": "LeanLab/LeanLab/Vaughan1979/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 1046
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/BrudernPerelli1998.lean",
+   "result": "0 sites closed",
+   "seconds": 317
+  },
+  {
+   "file": "LeanLab/LeanLab/JohnstonStarichkova/SPLIT_sieveRange_of_thm42.lean",
+   "result": "0 sites closed",
+   "seconds": 175
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 8,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 12,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 8198
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 7,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 19210
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
