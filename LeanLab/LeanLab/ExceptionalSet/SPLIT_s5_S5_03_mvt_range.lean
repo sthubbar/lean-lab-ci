@@ -2261,3 +2261,5 @@ example : type_of% @leaf_karLemma2_from_mvt := @leaf_karLemma2_from_mvt_of_leave
 end LeanLab.ExceptionalSet.U1539.KaracubaSplit
 
 #print axioms LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_trivial_range_s5_03
+
+-- OMOS-fix REPAIR/main~ExceptionalSet~SPLIT_fable1129_weyl_estimate: duplicate-name repair anchor, declarations unchanged.
