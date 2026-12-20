@@ -23,7 +23,8 @@ theorem cray_high_blocks_k_lt_2500 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  exact cray_high_blocks k (Nat.lt_of_lt_of_le hk (by decide))
 
 /-- LEAF. Second window of the high block family. Every block with 2500 ≤ k < 5000
 carries a finite prime list qs and a successful Boolean offset check: for each
