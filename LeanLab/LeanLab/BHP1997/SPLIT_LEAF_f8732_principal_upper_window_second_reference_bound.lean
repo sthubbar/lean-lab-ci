@@ -29,7 +29,37 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_split
           z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) +
       2 * (∫ y in (9 * x ^ (11 / 20 + ε) / 4)..(3 * x ^ (11 / 20 + ε)),
         ‖z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2) := by
-  sorry
+  let Y := x ^ (11 / 20 + ε)
+  let a := 9 * Y / 4
+  let b := 3 * Y
+  let W := fun y => route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z
+  let H := fun y => (z : ℂ) * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y
+  have hY : 0 < Y := Real.rpow_pos_of_pos (zero_lt_one.trans_le hx) _
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hab : a ≤ b := by dsimp only [a, b]; linarith
+  have hs : Set.uIcc a b ⊆ Set.Ioi (0 : ℝ) := by
+    rw [Set.uIcc_of_le hab]
+    exact fun _ hy => ha.trans_le hy.1
+  obtain ⟨hW, hH⟩ := route1129_523_continuity ε
+    (upperNormCoeff ε (fun x m => v / D x m)) x q hz
+  have hWc : ContinuousOn W (Set.uIcc a b) := hW.mono hs
+  have hHc : ContinuousOn H (Set.uIcc a b) := continuousOn_const.mul (hH.mono hs)
+  have hW2 : IntervalIntegrable (fun y => ‖W y‖ ^ 2) volume a b :=
+    (hWc.norm.pow 2).intervalIntegrable
+  have hH2 : IntervalIntegrable (fun y => ‖H y‖ ^ 2) volume a b :=
+    (hHc.norm.pow 2).intervalIntegrable
+  have hD2 : IntervalIntegrable (fun y => ‖W y - H y‖ ^ 2) volume a b :=
+    ((hWc.sub hHc).norm.pow 2).intervalIntegrable
+  change (∫ y in a..b, ‖W y‖ ^ 2) ≤
+    2 * (∫ y in a..b, ‖W y - H y‖ ^ 2) + 2 * (∫ y in a..b, ‖H y‖ ^ 2)
+  calc
+    _ ≤ ∫ y in a..b, 2 * ‖W y - H y‖ ^ 2 + 2 * ‖H y‖ ^ 2 := by
+      apply intervalIntegral.integral_mono_on hab hW2 ((hD2.const_mul 2).add (hH2.const_mul 2))
+      intro y _
+      simpa only [sub_add_cancel] using upslack_norm_add_sq (W y - H y) (H y)
+    _ = _ := by
+      rw [intervalIntegral.integral_add (hD2.const_mul 2) (hH2.const_mul 2),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
 
 /-- LEAF: Difference-term estimate on the second upper window. The squared integral of
 `route1129W - z * route1129H` over `[9Y/4, 3Y]` is at most the stated size, with the
@@ -44,7 +74,20 @@ theorem LEAF_f8732_principal_upper_window_second_reference_diff_bound
           ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
             z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := route1129_leaf_523 hε hε8 v hc hDc A hA
+  refine ⟨max C 1, fun x hx q hq hqQ z hz1 hz2 => ?_⟩
+  have hxC := (le_max_left C 1).trans hx
+  have hx1 := (le_max_right C 1).trans hx
+  obtain ⟨hint, hbound⟩ := hC x hxC q hq hqQ z hz1 hz2
+  let Y := x ^ (11 / 20 + ε)
+  have hY : 0 ≤ Y := Real.rpow_nonneg (zero_le_one.trans hx1) _
+  have hscale : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * Y * Real.log x ^ (-A) :=
+    mul_nonneg (mul_nonneg (sq_nonneg _) hY) (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  refine (intervalIntegral.integral_mono_interval
+    (show Y / 2 ≤ 9 * Y / 4 by linarith) (show 9 * Y / 4 ≤ 3 * Y by linarith)
+    le_rfl (Filter.Eventually.of_forall (fun _ => sq_nonneg _)) hint).trans (hbound.trans ?_)
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_right (le_max_left C 1) hscale
 
 /-- LEAF: Reference `H` term estimate on the second upper window. The squared integral of
 `z * route1129H` over `[9Y/4, 3Y]` is at most the stated size. -/
@@ -68,7 +111,8 @@ so the constants in the two integral bounds can be compared after multiplication
 theorem LEAF_f8732_principal_upper_window_second_reference_factor_nonneg
     {ε : ℝ} (x : ℝ) (hx : 1 ≤ x) (q : ℕ) (A : ℝ) :
     0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact mul_nonneg (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hx) _))
+    (Real.rpow_nonneg (Real.log_nonneg hx) _)
 
 /-- The second upper-window reference estimate, assembled from the integral decomposition,
 the difference-term estimate, the `H`-term estimate and the nonnegativity of the common

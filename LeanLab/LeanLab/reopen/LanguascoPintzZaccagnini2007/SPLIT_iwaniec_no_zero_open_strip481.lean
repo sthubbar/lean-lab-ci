@@ -70,8 +70,8 @@ theorem
     (hnonreal : ∃ a, (χ a).im ≠ 0) {s : ℂ}
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re)
-    (hheight : |s.im| ≤ 2) : Lfun481 χ s ≠ 0 := by
-  sorry
+    (hheight : |s.im| ≤ 2) : Lfun481 χ s ≠ 0 :=
+  iwaniec_no_zero_strip_small_modulus_bounded_height481_steps r hr hmod χ hprim hnonreal hlt hpos hreg hheight
 
 /-- LEAF: . The target on the cell where the conductor is large and the height is at most `2`:
 the conductor axis on its own, the height held down. The step here is the arithmetic of the
@@ -84,8 +84,8 @@ theorem
     (hnonreal : ∃ a, (χ a).im ≠ 0) {s : ℂ}
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re)
-    (hheight : |s.im| ≤ 2) : Lfun481 χ s ≠ 0 := by
-  sorry
+    (hheight : |s.im| ≤ 2) : Lfun481 χ s ≠ 0 :=
+  iwaniec_no_zero_strip_large_modulus_bounded_height481_steps r hr hmod χ hprim hnonreal hlt hpos hreg hheight
 
 /-- LEAF: . The target on the cell where the height is at least `2` and the modulus is at most
 `10 ^ 4`: the height axis on its own, the conductor ranging over a finite set. The step here is

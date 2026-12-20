@@ -82,7 +82,51 @@ def Theorem31 : Prop :=
   ∀ Θ : ℝ, Θ < 3 / 4 → ZeroBound Θ → ∀ ε : ℝ, 0 < ε → PowerBound (2 * Θ - 1 / 2 + ε)
 
 /-- CITED, Hardy and Littlewood 1923, as Theorem 3.1 of the paper. -/
-theorem theorem31 : Theorem31 := by sorry
+theorem theorem31 : Theorem31 := by
+  intro Θ hΘlt hZ ε hε
+  have hhalf : 1 / 2 ≤ Θ := by
+    obtain ⟨ρ, hi, hρ⟩ := LeanLab.HardyLittlewood1923.Decomp105.exists_nonreal_zeta_zero
+    have hρ1 : ρ ≠ 1 := by
+      intro h
+      exact hi (by simp [h])
+    have hneg : ∀ n : ℕ, ρ ≠ -(n : ℂ) := by
+      intro n h
+      exact hi (by simp [h])
+    have hrlt1 : ρ.re < 1 := by
+      by_contra h
+      have hge : 1 ≤ ρ.re := le_of_not_gt h
+      exact riemannZeta_ne_zero_of_one_le_re hge hρ
+    have href : riemannZeta (1 - ρ) = 0 := by
+      rw [riemannZeta_one_sub hneg hρ1, hρ, mul_zero]
+    have hrpos : 0 < ρ.re := by
+      by_contra h
+      have hle : ρ.re ≤ 0 := le_of_not_gt h
+      have hre1 : 1 ≤ (1 - ρ).re := by
+        simp only [Complex.sub_re, Complex.one_re]
+        linarith
+      exact riemannZeta_ne_zero_of_one_le_re hre1 href
+    have hrpos1 : 0 < (1 - ρ).re := by
+      simp only [Complex.sub_re, Complex.one_re]
+      linarith
+    have hrlt11 : (1 - ρ).re < 1 := by
+      simp only [Complex.sub_re, Complex.one_re]
+      linarith
+    have hz1 : DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) ρ = 0 := by
+      rw [DirichletCharacter.LFunction_modOne_eq, hρ]
+    have hb1 : ρ.re ≤ Θ := hZ 1 (1 : DirichletCharacter ℂ 1) ρ hz1 hrpos hrlt1
+    have hz2 : DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) (1 - ρ) = 0 := by
+      rw [DirichletCharacter.LFunction_modOne_eq, href]
+    have hb2 : (1 - ρ).re ≤ Θ := hZ 1 (1 : DirichletCharacter ℂ 1) (1 - ρ) hz2 hrpos1 hrlt11
+    simp only [Complex.sub_re, Complex.one_re] at hb2
+    linarith
+  have hZF : LeanLab.ExceptionalSet.BG2026.ZeroFreeBeyond Θ := by
+    intro q _ χ s hs hne hzero
+    rcases lt_or_ge s.re 1 with hslt | hsge
+    · have hpos : 0 < s.re := by linarith
+      have hle : s.re ≤ Θ := hZ q χ s hzero hpos hslt
+      linarith
+    · exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inr hne) hsge hzero
+  exact LeanLab.ExceptionalSet.BG2026.theorem31 Θ hhalf hΘlt hZF ε hε
 
 /-- (3.8), p. 13: under the hypothesis of Theorem 3.1, `Σ_{N≤X} |E₂(N)|² ≪ X^{3/2+2Θ+ε}`. -/
 def MeanSquare38 : Prop :=
