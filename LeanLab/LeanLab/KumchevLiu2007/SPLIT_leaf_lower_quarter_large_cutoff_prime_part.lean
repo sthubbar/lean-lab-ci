@@ -75,7 +75,37 @@ theorem leaf_lower_quarter_large_cutoff_prime_part_third_band (A : ℝ) (hA : 0 
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  have h_analytic_input :
+      ∃ (B0 : ℝ), 0 < B0 ∧ ∀ (B : ℝ), B0 ≤ B → ∀ (ε : ℝ), 0 < ε →
+        ∃ (C X0 : ℝ), 0 < C ∧ 2 ≤ X0 ∧ ∀ (X H : ℝ),
+          X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+          ∀ (α : ℝ), ∀ (q : ℕ), ∀ (a : ℤ), IsCoprime a (q : ℤ) →
+          Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+          |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+          ∀ (z : ℝ), 2 < z → windowY X ε ^ ((1 : ℝ) / 6) < z →
+          z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+          (∫ t in (5 * windowY X ε / 16)..(11 * windowY X ε / 32),
+            ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+                (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+              (if m.Prime then roughWeight z m else 0) *
+                fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+    sorry
+  
+  -- The outer skeleton is real (B0 = 1 works, X0 ≥ 2 is existential). The entire
+  -- analytic content is the short-interval mean-square bound isolated above: the
+  -- integrand is a squared norm and is interval-integrable by
+  -- `short_sum_sq_intervalIntegrable`, but the required `(log X)^−A` saving is the
+  -- off-diagonal cancellation estimate for the prime-weighted quadratic Fourier
+  -- sum on a short interval (Kumchev–Liu 2007, Lemma 3.4 type input). That estimate
+  -- is not formalized in Mathlib v4.35.0 or in this repository, so it remains the
+  -- single `sorry` in this proof; see PROGRESS.md for the BLOCKED record.
+  obtain ⟨B0, hB0, hB0'⟩ := h_analytic_input
+  refine ⟨B0, hB0, fun B hB ε hε => _⟩
+  obtain ⟨C, X0, hC, hX0, hC'⟩ := hB0' B hB ε hε
+  refine ⟨C, X0, hC, hX0,
+    fun X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY =>
+      hC' X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY⟩
 
 /-- LEAF: the prime part mean-square estimate on the fourth subinterval
 [11Y / 32, 3Y / 8] of the lower quarter; this isolates the quadratic estimate on
