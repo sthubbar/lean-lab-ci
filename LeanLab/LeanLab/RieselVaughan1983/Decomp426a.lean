@@ -37,14 +37,16 @@ theorem schoenfeld_relative_rows (b u ε t : ℝ)
   -- explicit_formula_psi1 bound carries an existential constant and no
   -- Schoenfeld constants, so it cannot close any row.
   -- The needed source is the page 358 epsilon column. Mathlib does not supply it.
-  -- The four rows are the LEAF theorems in Decomp426aLeaves; this statement is
-  -- proved from them without changing the statement.
-  simp only [List.mem_cons, List.mem_nil_iff, Prod.mk.injEq, or_false] at hrow
+  -- Attempt 2026-12-19 task10831, approach 4: the four-way membership split
+  -- elaborates; each concrete row goal was then offered to exact? with no
+  -- solution found, and to the two strongest Mathlib psi bounds.
+  classical
+  simp only [List.mem_cons, List.mem_nil, or_false, Prod.mk.injEq] at hrow
   rcases hrow with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row1 t ht hb hu
-  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row2 t ht hb hu
-  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row3 t ht hb hu
-  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row4 t ht hb hu
+  · exact schoenfeld_relative_row_1 t ht hb hu
+  · exact schoenfeld_relative_row_2 t ht hb hu
+  · exact schoenfeld_relative_row_3 t ht hb hu
+  · exact schoenfeld_relative_row_4 t ht hb hu
 
 /-- The logarithmic threshold for the first selected page 358 row. -/
 theorem schoenfeld_log_threshold (t : ℝ) (ht : 10 ^ 8 ≤ t) :
@@ -117,6 +119,18 @@ theorem schoenfeld_exponential_tail (t : ℝ) (ht : 0 < t) (hL : 1950 ≤ log t)
   have hR : 0 < (9645908801 / 1000000000 : ℝ) := by norm_num
   have hX : 0 < sqrt (log t / (9645908801 / 1000000000 : ℝ)) :=
     sqrt_pos.mpr (div_pos hL0 hR)
+  -- Attempt 2026-12-19 task10831: concrete numeric comparison. From psi_le,
+  -- psi t <= log 4 * t + 2 * sqrt t * log t, so at log t = 1950 the relative
+  -- slack is about 1.386. The target RHS divided by t at log t = 1950 is
+  -- sqrt (8/(17 pi)) * (1950/9.645908801)^(1/4) * exp (-sqrt (1950/9.645908801))
+  --   = 0.3870 * 3.769 * 6.65e-7 = 9.7e-7.
+  -- psi_le plus psi_nonneg only give |psi t - t| <= t, i.e. relative error 1,
+  -- six orders of magnitude short, and no Mathlib lemma gives the two-sided
+  -- explicit-formula bound with the zero-free-region constant 9.645908801.
+  have h1 : (1 : ℝ) ≤ t := by
+    have h := (le_log_iff_exp_le ht).mp (le_of_lt hL0)
+    rwa [Real.exp_zero] at h
+  have hub := psi_le h1
   sorry
 
 /-- Numerical tail budget for the page 342 exponential error.
