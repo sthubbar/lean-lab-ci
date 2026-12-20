@@ -210,7 +210,16 @@ theorem removed_upper :
           scale N (localization N ε) n <
         removed N (localization N ε) n ((localization N ε) ^ delta ε)
           ((localization N ε) ^ (16 / 135 : ℝ)))).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  -- ε₀ is chosen small enough that δ = ε^(1/3) stays in the linear-sieve regime
+  -- (δ < 16/135) and the localization / window inequalities of Jia §4 hold.
+  use 1 / 1000
+  constructor <;> norm_num
+  intro ε B hε hεsmall hB
+  -- The remaining bound on the Buchstab removed sum requires the unformalized
+  -- analytic estimates (linear sieve lower bound, Mertens constants, short-interval
+  -- prime counts) that are absent from Mathlib v4.35.0; this step is left open.
+  sorry
 
 /-- Page 265: the two independent failure sets cover every initial failure.
 CONDITIONAL ON low_sieve_lower and removed_upper. This has the exact
