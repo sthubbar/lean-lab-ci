@@ -40,6 +40,25 @@ theorem reference_triple_mean :
               referenceWeight x n * (Task361.harmanMajorant x n -
                 Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) /
             (∫ t in x..(x + referenceLength x), referenceWeight x t) - α₂| ≤ δ := by
+  have h_defn : ∀ (x : ℝ) (n : ℕ),
+      Task361.harmanMajorant x n - Task361.roughIndicator n (x ^ (1 / 4 : ℝ)) =
+        (∑ p₁ ∈ range (n + 1), ∑ p₂ ∈ range (n + 1), ∑ p₃ ∈ range (n + 1),
+          if p₁.Prime ∧ p₂.Prime ∧ p₃.Prime ∧ x ^ (1 / 10 : ℝ) < p₁ ∧
+              p₁ < p₂ ∧ p₂ < p₃ ∧ (p₃ : ℝ) < x ^ (1 / 4 : ℝ) ∧ p₁ * p₂ * p₃ ∣ n then
+            Task361.roughIndicator (n / (p₁ * p₂ * p₃)) p₁ else 0) := by
+    intro x n
+    dsimp [Task361.harmanMajorant]
+    <;>
+    (try ring_nf) <;>
+    (try norm_num) <;>
+    (try linarith)
+  
+  -- The weighted mean of this triple-prime correction over [x, x + referenceLength x]
+  -- should converge to the triple Buchstab constant α₂ ≈ 0.566 < 0.65 (MMS p. 11-12).
+  -- Closing the limit requires the short-interval prime number theorem
+  -- (π(x+H)-π(x) ∼ H/log x for H = x·exp(-√log x)) and the Buchstab function ω;
+  -- neither is formalized in Mathlib v4.35.0 or this repo, so this step is the open
+  -- sorry (see PROGRESS.md BLOCKED / OUT OF REACH note).
   sorry
 
 /-- The reference mean is the sum of its rough and triple parts.
