@@ -1164,7 +1164,7 @@ theorem LEAF_L10_tail_assembly {B ε η : ℝ} (hB : 0 < B) (hε : 0 < ε) (hε'
           ∫ β in (-b_q)..b_q,
             (Complex.exp (-(Complex.I * (2 * Real.pi * (n : ℝ) * β))) : ℂ) *
               T1 X Y β * T2 Y P β‖ ≤
-          C7 * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by
+          960 * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by
   obtain ⟨X9, hparams⟩ := LEAF_L9_parameters hB hε hε' hη
   refine ⟨960, max X9 (Real.exp 12), by norm_num, ?_⟩
   intro X H hX hlo hhi n q hq1 hqP
@@ -1331,6 +1331,248 @@ theorem LEAF_L10_tail_assembly {B ε η : ℝ} (hB : 0 < B) (hε : 0 < ε) (hε'
       apply add_le_add hratioA hsecond
     _ = 960 * R * P ^ (-(1 / 4 : ℝ)) := by ring
 
+private theorem tail_bound_q {B ε η : ℝ} (hB : 0 < B) (hε : 0 < ε)
+    (hε' : ε ≤ 5 / 6) (hη : 0 < η) :
+    ∃ X0 : ℝ, ∀ X H : ℝ, X0 ≤ X →
+      windowY X ε ^ (2 / 3 + η) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+      H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+      ∀ n q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+        let Y := windowY X ε
+        let P := Real.log X ^ B
+        ‖(∫ β in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+          fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X Y β * T2 Y P β)) -
+          ∫ β in -(P ^ 3 / ((q : ℝ) * Y))..(P ^ 3 / ((q : ℝ) * Y)),
+            fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X Y β * T2 Y P β)‖ ≤
+        960 * Real.sqrt Y * P ^ (-2 : ℤ) := by
+  obtain ⟨X9, hparams⟩ := LEAF_L9_parameters hB hε hε' hη
+  have hpow : ∀ᶠ X : ℝ in Filter.atTop,
+      ‖Real.log X ^ (B * 2)‖ ≤ ‖X ^ (7 / 24 : ℝ)‖ := by
+    have h := (isLittleO_log_rpow_rpow_atTop (B * 2)
+      (show (0 : ℝ) < 7 / 24 by norm_num)).bound (show (0 : ℝ) < 1 by norm_num)
+    simpa only [one_mul] using h
+  obtain ⟨Xb, hXb⟩ := Filter.eventually_atTop.mp hpow
+  refine ⟨max X9 (max Xb (Real.exp 12)), ?_⟩
+  intro X H hX hlo hhi n q hq1 hqP
+  dsimp only
+  set Y := windowY X ε with hY
+  set P := Real.log X ^ B with hP
+  let b : ℝ := P ^ 3 / ((q : ℝ) * Y)
+  have hbq : b = P ^ 3 / ((q : ℝ) * Y) := rfl
+  have hparams' := hparams X (le_trans (le_max_left _ _) hX)
+  dsimp only at hparams'
+  obtain ⟨hL2, hP1, hK, hthird, hRone, hz0e, hP4, hlogz, hratio, hlogR⟩ := hparams'
+  have hXe : Real.exp 12 ≤ X := le_trans (le_max_right _ _ |>.trans (le_max_right _ _)) hX
+  have hX3 : 3 ≤ X := by
+    have hh := Real.add_one_le_exp (12 : ℝ)
+    norm_num at hh ⊢
+    linarith
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hXb' : Xb ≤ X := (le_max_left _ _).trans ((le_max_right _ _).trans hX)
+  have hP0 : 0 < P := by dsimp [P]; positivity
+  have hY0 : 0 < Y := by dsimp [Y, windowY]; positivity
+  have hY1 : 1 ≤ Y := by dsimp [Y, windowY]; exact Real.one_le_rpow hX1 (by positivity)
+  have hLbig : 12 ≤ Real.log X := by
+    have hh := Real.log_le_log (Real.exp_pos 12) hXe
+    rwa [Real.log_exp] at hh
+  have hlogYbig : 7 ≤ Real.log Y := by
+    rw [hY]
+    dsimp [windowY]
+    rw [Real.log_rpow hX0]
+    calc
+      (7 : ℝ) = (7 / 12 : ℝ) * 12 := by norm_num
+      _ ≤ (7 / 12 : ℝ) * Real.log X :=
+        mul_le_mul_of_nonneg_left hLbig (by norm_num)
+      _ ≤ (7 / 12 + ε / 2) * Real.log X :=
+        mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+  have hY4 : 4 ≤ Y := by
+    have hY7 : Real.exp 7 ≤ Y := by
+      rw [← Real.exp_log hY0]
+      exact Real.exp_le_exp.mpr hlogYbig
+    have hh := Real.add_one_le_exp (7 : ℝ)
+    norm_num at hh ⊢
+    linarith
+  have hR2 : 2 ≤ Real.sqrt Y := by
+    have hsqrt := Real.sqrt_le_sqrt hY4
+    have hs4 : Real.sqrt 4 = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    rwa [hs4] at hsqrt
+  have hYs : (Y ^ (1 / 4 : ℝ)) ^ (2 : ℕ) = Real.sqrt Y := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hY0.le]
+    norm_num [Real.sqrt_eq_rpow]
+  have hp4sq : (P ^ (-2 : ℤ)) ^ (2 : ℕ) = (P ^ (4 : ℕ))⁻¹ := by
+    rw [← zpow_natCast, ← zpow_mul]
+    norm_num [zpow_neg, zpow_ofNat]
+  have hz0sq : (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) ^ 2 ≤ Real.sqrt Y / 2 := by
+    have hinv : (P ^ (4 : ℕ))⁻¹ ≤ (2 : ℝ)⁻¹ := by
+      simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hP4
+    rw [mul_pow, hYs, hp4sq]
+    calc
+      Real.sqrt Y * (P ^ (4 : ℕ))⁻¹ ≤ Real.sqrt Y * (2 : ℝ)⁻¹ :=
+        mul_le_mul_of_nonneg_left hinv (Real.sqrt_nonneg _)
+      _ = Real.sqrt Y / 2 := by ring
+  have hb : 0 < b := by rw [hbq]; positivity
+  have hb' : b ≤ 1 / 2 := by
+    rw [hbq]
+    have hh := (div_le_iff₀ hY0).mp hthird
+    have hq1r : (1 : ℝ) ≤ q := by exact_mod_cast hq1
+    have hqY : Y ≤ (q : ℝ) * Y := by
+      calc
+        Y = 1 * Y := by ring
+        _ ≤ (q : ℝ) * Y := mul_le_mul_of_nonneg_right hq1r hY0.le
+    apply (div_le_iff₀ (mul_pos hq0 hY0)).2
+    nlinarith
+  have hYX : Y ≤ X := by
+    dsimp [Y, windowY]
+    calc
+      X ^ (7 / 12 + ε / 2 : ℝ) ≤ X ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+      _ = X := Real.rpow_one _
+  have ht := LEAF_L7_tail_bound_uniform (X := X) (Y := Y) (P := P) (n := n)
+    (b := b) hX3 hY0 hYX hR2 hP1 hz0e hz0sq hb hb'
+  have hL0 : 0 < Real.log X := by linarith [hL2]
+  have hz1 : 1 < Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) := by
+    have he1 : (1 : ℝ) < Real.exp 1 := by
+      have hh := Real.add_one_le_exp (1 : ℝ)
+      norm_num at hh ⊢
+    exact he1.trans_le hz0e
+  have hzlog : 0 < Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) := Real.log_pos hz1
+  have hYR : Y = Real.sqrt Y * Real.sqrt Y := (Real.mul_self_sqrt hY0.le).symm
+  have hfield (y r v c : ℝ) (hy : y = r * r) (hr : r ≠ 0) (hc : c ≠ 0) :
+      (v / (c * y)) * r = v / (c * r) := by
+    rw [hy]
+    field_simp
+  have hBR : b * Real.sqrt Y = P ^ 3 / ((q : ℝ) * Real.sqrt Y) := by
+    rw [hbq]
+    exact hfield Y (Real.sqrt Y) (P ^ 3) (q : ℝ) (Real.mul_self_sqrt hY0.le).symm
+      (Real.sqrt_ne_zero'.mpr hY0) hq0.ne'
+  have hrec : 1 / (b * Real.sqrt Y) = (q : ℝ) * Real.sqrt Y / P ^ 3 := by
+    rw [hBR]
+    field_simp [hP0.ne', hq0.ne', Real.sqrt_ne_zero'.mpr hY0]
+  have hlogR0 : 0 ≤ Real.log (Real.sqrt Y) := Real.log_nonneg (by linarith)
+  have hterm : (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y) ≤
+      Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3) := by
+    calc
+      (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y) =
+          (1 + Real.log (Real.sqrt Y)) * (1 / (b * Real.sqrt Y)) := by ring
+      _ = (1 + Real.log (Real.sqrt Y)) * ((q : ℝ) * Real.sqrt Y / P ^ 3) := by rw [hrec]
+      _ ≤ Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3) :=
+        mul_le_mul_of_nonneg_right hlogR (by positivity)
+  have hcoef : 24 / Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) ≤ 240 / Real.log X := by
+    apply (div_le_div_iff₀ hzlog hL0).2
+    calc
+      24 * Real.log X = 240 * (Real.log X / 10) := by ring
+      _ ≤ 240 * Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) :=
+        mul_le_mul_of_nonneg_left hlogz (by norm_num)
+  have hRpow : X ^ (7 / 24 : ℝ) ≤ Real.sqrt Y := by
+    rw [show Real.sqrt Y = Y ^ (1 / 2 : ℝ) from Real.sqrt_eq_rpow _]
+    change X ^ (7 / 24 : ℝ) ≤ (X ^ (7 / 12 + ε / 2 : ℝ)) ^ (1 / 2 : ℝ)
+    rw [← Real.rpow_mul hX0.le]
+    exact Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+  have hPLR : P ^ (2 : ℕ) ≤ Real.log X * Real.sqrt Y := by
+    have hbound := hXb X hXb'
+    have hpow2 : Real.log X ^ (B * 2) = P ^ (2 : ℕ) := by
+      dsimp [P]
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hL0.le]
+      congr 1 <;> ring
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg hL0.le _),
+      Real.norm_of_nonneg (Real.rpow_nonneg hX0.le _), hpow2] at hbound
+    calc
+      P ^ (2 : ℕ) ≤ X ^ (7 / 24 : ℝ) := hbound
+      _ ≤ Real.sqrt Y := hRpow
+      _ ≤ Real.log X * Real.sqrt Y := by
+        calc
+          Real.sqrt Y = 1 * Real.sqrt Y := by ring
+          _ ≤ Real.log X * Real.sqrt Y :=
+            mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _)
+  have hfirst : 480 / Real.log X ≤ 480 * Real.sqrt Y * P ^ (-2 : ℤ) := by
+    have hmul : 480 * P ^ (2 : ℕ) ≤ 480 * Real.sqrt Y * Real.log X := by
+      calc
+        480 * P ^ (2 : ℕ) ≤ 480 * (Real.log X * Real.sqrt Y) :=
+          mul_le_mul_of_nonneg_left hPLR (show (0 : ℝ) ≤ 480 by norm_num)
+        _ = 480 * Real.sqrt Y * Real.log X := by ring
+    have hinv : 480 / Real.log X ≤ 480 * Real.sqrt Y / P ^ (2 : ℕ) :=
+      (div_le_div_iff₀ (a := 480) (b := Real.log X) (c := 480 * Real.sqrt Y)
+        (d := P ^ (2 : ℕ)) hL0 (pow_pos hP0 2)).2 hmul
+    simpa only [zpow_neg, zpow_ofNat, div_eq_mul_inv] using hinv
+  have hsecond : 480 * ((q : ℝ) * Real.sqrt Y / P ^ 3) ≤ 480 * Real.sqrt Y * P ^ (-2 : ℤ) := by
+    have hcomp : (q : ℝ) * Real.sqrt Y / P ^ 3 ≤ Real.sqrt Y / P ^ 2 := by
+      exact (div_le_div_iff₀ (a := (q : ℝ) * Real.sqrt Y) (b := P ^ 3)
+        (c := Real.sqrt Y) (d := P ^ 2) (pow_pos hP0 3) (pow_pos hP0 2)).2 (by
+      calc
+        (q : ℝ) * Real.sqrt Y * P ^ 2 ≤ P * Real.sqrt Y * P ^ 2 := by
+          have hqr : (q : ℝ) * Real.sqrt Y ≤ P * Real.sqrt Y :=
+            mul_le_mul_of_nonneg_right hqP (Real.sqrt_nonneg _)
+          exact mul_le_mul_of_nonneg_right hqr (pow_nonneg hP0.le _)
+        _ = Real.sqrt Y * P ^ 3 := by ring)
+    calc
+      480 * ((q : ℝ) * Real.sqrt Y / P ^ 3) ≤ 480 * (Real.sqrt Y / P ^ 2) :=
+        mul_le_mul_of_nonneg_left hcomp (by norm_num)
+      _ = 480 * Real.sqrt Y * P ^ (-2 : ℤ) := by rw [zpow_neg, zpow_ofNat]; ring
+  have hE : 2 + 2 * (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y) ≤
+      2 + 2 * (Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3)) := by
+    have hscaled : (2 : ℝ) * ((1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y)) ≤
+        2 * (Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3)) :=
+      mul_le_mul_of_nonneg_left hterm (by norm_num)
+    calc
+      2 + 2 * (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y) =
+          2 + 2 * ((1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y)) := by ring
+      _ ≤ 2 + 2 * (Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3)) :=
+        add_le_add le_rfl hscaled
+  have hstrong : (24 / Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ))) *
+      (2 + 2 * (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y)) ≤
+      960 * Real.sqrt Y * P ^ (-2 : ℤ) := by
+    calc
+      (24 / Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ))) *
+          (2 + 2 * (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y)) ≤
+          (24 / Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ))) *
+            (2 + 2 * (Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3))) :=
+        mul_le_mul_of_nonneg_left hE (by positivity)
+      _ ≤ (240 / Real.log X) *
+          (2 + 2 * (Real.log X * ((q : ℝ) * Real.sqrt Y / P ^ 3))) :=
+        mul_le_mul_of_nonneg_right hcoef (by positivity)
+      _ = 480 / Real.log X + 480 * ((q : ℝ) * Real.sqrt Y / P ^ 3) := by
+        field_simp; ring
+      _ ≤ 480 * Real.sqrt Y * P ^ (-2 : ℤ) + 480 * Real.sqrt Y * P ^ (-2 : ℤ) :=
+        add_le_add hfirst hsecond
+      _ = 960 * Real.sqrt Y * P ^ (-2 : ℤ) := by ring
+  have ht := ht.trans hstrong
+  have hf (β : ℝ) :
+      (Complex.exp (-(Complex.I * (2 * Real.pi * (n : ℝ) * β))) : ℂ) =
+        fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) := by
+    rw [fourier_coe_apply]
+    congr 2
+    push_cast
+    ring
+  simp_rw [hf] at ht
+  have hprod (β : ℝ) :
+      fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * T1 X Y β * T2 Y P β =
+        fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X Y β * T2 Y P β) :=
+    mul_assoc _ _ _
+  simp_rw [hprod] at ht
+  have hcont : Continuous (fun β : ℝ => (fourier (-(n : ℤ))) (β : AddCircle (1 : ℝ)) *
+      (T1 X Y β * T2 Y P β)) :=
+    ((fourier (-(n : ℤ))).continuous.comp (AddCircle.continuous_mk' 1)).mul
+      (BlockSplit628.T1T2_continuous X Y P)
+  have hFi : IntervalIntegrable (fun β : ℝ => (fourier (-(n : ℤ))) (β : AddCircle (1 : ℝ)) *
+      (T1 X Y β * T2 Y P β)) MeasureTheory.volume (-(1 / 2 : ℝ)) (1 / 2 : ℝ) :=
+    hcont.intervalIntegrable _ _
+  rw [intervalIntegral.integral_sub hFi intervalIntegrable_const,
+    intervalIntegral.integral_const] at ht
+  have hlen : (1 / 2 : ℝ) - (-(1 / 2 : ℝ)) = 1 := by ring
+  rw [hlen, one_smul] at ht
+
+  simpa only [b] using ht
+set_option Elab.async false in
+private theorem tail_power_quarter {P : ℝ} (hP0 : 0 < P) (hP1 : 1 ≤ P) :
+    P * P ^ (-2 : ℤ) ≤ P ^ (-(1 / 4 : ℝ)) := by
+  have e1 : P * P ^ (-2 : ℤ) = P ^ (-1 : ℝ) := by
+    rw [show (-1 : ℝ) = ((-2 : ℤ) : ℝ) + 1 by norm_num,
+      Real.rpow_add hP0, Real.rpow_intCast, Real.rpow_one, mul_comm]
+  rw [e1]
+  exact Real.rpow_le_rpow_of_exponent_le hP1 (by norm_num)
+
 /-- LEAF: Assembly of the exact low-theta term-A statement from L3-L10.
 The former proof delegated to the parent theorem and was removed under the no-circles rule.
 This declaration remains OPEN; no assembly from the other leaves is claimed here. -/
@@ -1344,4 +1586,165 @@ theorem leaf_termA_low_theta_F10656 :
           ‖termA X (windowY X ε) H (Real.log X ^ B) n -
             series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖ ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+  intro B hB ε hε hε' η hη
+  obtain ⟨X9, hparams⟩ := LEAF_L9_parameters hB hε hε' hη
+  obtain ⟨Xr, hRg⟩ := BlockSplit628.R_gt_one B hB ε hε
+  have hpow : ∀ᶠ X : ℝ in Filter.atTop,
+      ‖Real.log X ^ (B * 2)‖ ≤ ‖X ^ (7 / 24 : ℝ)‖ := by
+    have h := (isLittleO_log_rpow_rpow_atTop (B * 2)
+      (show (0 : ℝ) < 7 / 24 by norm_num)).bound (show (0 : ℝ) < 1 by norm_num)
+    simpa only [one_mul] using h
+  obtain ⟨Xb, hXb⟩ := Filter.eventually_atTop.mp hpow
+  obtain ⟨Xs, hTailB⟩ := tail_bound_q hB hε hε' hη
+  refine ⟨960, max Xr (max Xs (max X9 (max Xb (Real.exp 12)))), by norm_num, ?_⟩
+  intro X H hX hlo hmid hhi n
+  have hXX : max Xs (max X9 (max Xb (Real.exp 12))) ≤ X := (le_max_right _ _).trans hX
+  have hXs : Xs ≤ X := (le_max_left _ _).trans hXX
+  have hX9' : max X9 (max Xb (Real.exp 12)) ≤ X := (le_max_right _ _).trans hXX
+  have hXE : max Xb (Real.exp 12) ≤ X := (le_max_right _ _).trans hX9' 
+  have hXr : Xr ≤ X := (le_max_left _ _).trans hX
+  have hX9 : X9 ≤ X := (le_max_left _ _).trans hX9'
+  have hXb' : Xb ≤ X := (le_max_left _ _).trans hXE
+  have hXe : Real.exp 12 ≤ X := (le_max_right _ _).trans hXE
+  have hX3 : (3 : ℝ) ≤ X := by
+    have hh := Real.add_one_le_exp (12 : ℝ)
+    norm_num at hh ⊢
+    linarith
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  set Y := windowY X ε with hY
+  set P := Real.log X ^ B with hP
+  have hparams' := hparams X hX9
+  dsimp only at hparams'
+  obtain ⟨hL2, hP1, hK, hthird, hRone, hz0e, hP4, hlogz, hratio, hlogR⟩ := hparams'
+  have hP0 : 0 < P := by dsimp [P]; positivity
+  have hY0 : 0 < Y := by dsimp [Y, windowY]; positivity
+  have hY1 : 1 ≤ Y := by dsimp [Y, windowY]; exact Real.one_le_rpow hX1 (by positivity)
+  have hwidths : ∀ K : ℝ, Y ^ (2 / 3 + η) * P ^ (-4 : ℤ) ≤ K → K ≤ Y * P ^ (-4 : ℤ) →
+      (Y * P ^ (-2 : ℤ) / P)⁻¹ ≤ (K / P)⁻¹ ∧
+        P * ((Y * P ^ (-2 : ℤ) / P)⁻¹ + (K / P)⁻¹) < 1 ∧
+        0 ≤ (Y * P ^ (-2 : ℤ) / P)⁻¹ := by
+    intro K hloK hhiK
+    have hKY : X ^ (7 / 18 : ℝ) ≤ Y := by
+      dsimp [Y, windowY]
+      exact Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+    have hKbase : X ^ (7 / 18 : ℝ) ≤ Y ^ (2 / 3 : ℝ) := by
+      change X ^ (7 / 18 : ℝ) ≤ (X ^ (7 / 12 + ε / 2 : ℝ)) ^ (2 / 3 : ℝ)
+      rw [← Real.rpow_mul hX0.le]
+      exact Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+    have hlo' : X ^ (7 / 18 : ℝ) * P ^ (-4 : ℤ) ≤ K := by
+      calc
+        X ^ (7 / 18 : ℝ) * P ^ (-4 : ℤ) ≤ Y ^ (2 / 3 : ℝ) * P ^ (-4 : ℤ) :=
+          mul_le_mul_of_nonneg_right hKbase (zpow_nonneg hP0.le _)
+        _ ≤ Y ^ (2 / 3 + η : ℝ) * P ^ (-4 : ℤ) :=
+          mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hY1 (by linarith))
+            (zpow_nonneg hP0.le _)
+        _ ≤ K := hloK
+    exact BlockSplit628.widths_small hP1 hK hKY hlo' hhiK
+  by_cases hη13 : η ≤ 1 / 3
+  · let H' := Y * P ^ (-4 : ℤ)
+    have hOld : X ^ (7 / 18 : ℝ) * P ^ (-4 : ℤ) ≤ H' := by
+      refine mul_le_mul_of_nonneg_right ?_ (zpow_nonneg hP0.le _)
+      change X ^ (7 / 18 : ℝ) ≤ Y
+      dsimp [Y, windowY]
+      exact Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+    have hhi' : H' ≤ Y * P ^ (-4 : ℤ) := le_rfl
+    have hlo' : Y ^ (2 / 3 + η) * P ^ (-4 : ℤ) ≤ H' := by
+      refine mul_le_mul_of_nonneg_right ?_ (zpow_nonneg hP0.le _)
+      calc
+        Y ^ (2 / 3 + η) ≤ Y ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hY1 (by linarith)
+        _ = Y := Real.rpow_one Y
+    have hwH := hwidths H hlo hhi
+    have hwH' := hwidths H' hlo' hhi'
+    have hSame : termA X Y H P n = termA X Y H' P n := by
+      rw [BlockSplit628.termA_eq_general X Y H P n hP1 hwH.1 hwH.2.1 hwH.2.2,
+        BlockSplit628.termA_eq_general X Y H' P n hP1 hwH'.1 hwH'.2.1 hwH'.2.2]
+    rw [hSame]
+    have hblock : ‖termA X Y H' P n - series2 n P * (singInt X Y P n : ℂ)‖ ≤
+        960 * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by
+      have hA : termA X Y H' P n =
+          ∑ v ∈ arcPairs P,
+            ((ArithmeticFunction.moebius v.1 : ℤ) : ℂ) / (Nat.totient v.1 : ℂ) *
+              (U1534.gaussS v.1 v.2 / (Nat.totient v.1 : ℂ)) *
+            ∫ α in Set.Ioc (0 : ℝ) 1 ∩ arc (Y * P ^ (-2 : ℤ) / P) v,
+              fourier (-(n : ℤ)) (α : AddCircle (1 : ℝ)) *
+                (T1 X Y (α - v.2 / v.1) * T2 Y P (α - v.2 / v.1)) := by
+        obtain ⟨hδ, hs, hδ0⟩ := hwidths H' hlo' hhi'
+        exact BlockSplit628.termA_eq_general X Y H' P n hP1 hδ hs hδ0
+      have hR : (∑ v ∈ arcPairs P,
+          ((ArithmeticFunction.moebius v.1 : ℤ) : ℂ) / (Nat.totient v.1 : ℂ) *
+            (U1534.gaussS v.1 v.2 / (Nat.totient v.1 : ℂ)) *
+          ∫ α in Set.Ioc (0 : ℝ) 1 ∩ arc (Y * P ^ (-2 : ℤ) / P) v,
+            fourier (-(n : ℤ)) (α : AddCircle (1 : ℝ)) *
+              (T1 X Y (α - v.2 / v.1) * T2 Y P (α - v.2 / v.1))) =
+          ∑ q ∈ Finset.Icc 1 ⌊P⌋₊, U1534.A2 n q *
+            ∫ β in -((Y * P ^ (-2 : ℤ) / P)⁻¹ / (q : ℝ))..
+              ((Y * P ^ (-2 : ℤ) / P)⁻¹ / (q : ℝ)),
+              fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+                (T1 X Y β * T2 Y P β) := by
+        exact BlockSplit628.regroup_general P _ (hRg X hXr) n
+          (fun β => T1 X Y β * T2 Y P β) (BlockSplit628.T1T2_continuous _ _ _)
+      set F : ℝ → ℂ := fun β => fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+        (T1 X Y β * T2 Y P β) with hF
+      set b : ℕ → ℝ := fun q => (Y * P ^ (-2 : ℤ) / P)⁻¹ / q with hb
+      have hfull : (singInt X Y P n : ℂ) = ∫ β in (-(1 / 2 : ℝ))..(1 / 2), F β :=
+        (BlockSplit628.fourier_completion X Y P n).symm
+      have hser : series2 n P = ∑ q ∈ Finset.Icc 1 ⌊P⌋₊, U1534.A2 n q := rfl
+      have hid : termA X Y H' P n - series2 n P * (singInt X Y P n : ℂ) =
+          -∑ q ∈ Finset.Icc 1 ⌊P⌋₊, U1534.A2 n q *
+            ((∫ β in (-(1 / 2 : ℝ))..(1 / 2), F β) - ∫ β in -(b q)..(b q), F β) := by
+        rw [hA, hR, hfull, hser, Finset.sum_mul,
+          ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl (fun q _ => ?_)
+        ring
+      rw [hid, norm_neg]
+      have hterm : ∀ q ∈ Finset.Icc 1 ⌊P⌋₊, ‖U1534.A2 n q *
+          ((∫ β in (-(1 / 2 : ℝ))..(1 / 2), F β) - ∫ β in -(b q)..(b q), F β)‖ ≤
+            960 * Real.sqrt Y * P ^ (-2 : ℤ) := by
+        intro q hq
+        rw [Finset.mem_Icc] at hq
+        have hq1 : 1 ≤ q := hq.1
+        have hqP : (q : ℝ) ≤ P := (Nat.cast_le.mpr hq.2).trans (Nat.floor_le hP0.le)
+        have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+        have hbq : b q = P ^ 3 / ((q : ℝ) * Y) := by
+          rw [hb]
+          dsimp only
+          rw [zpow_neg, zpow_ofNat]
+          field_simp [hP0.ne', hY0.ne', hq0.ne']
+          <;> ring
+        have ht := hTailB X H' hXs hlo' hhi' n q hq1 hqP
+        dsimp only at ht
+        rw [← hbq] at ht
+        simp_rw [← hY, ← hP] at ht
+        have hFun (β : ℝ) : fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+            (T1 X Y β * T2 Y P β) = F β := (congrFun hF β).symm
+        simp_rw [hFun] at ht
+        rw [norm_mul]
+        calc ‖U1534.A2 n q‖ * ‖(∫ β in (-(1 / 2 : ℝ))..(1 / 2), F β) -
+              ∫ β in -(b q)..(b q), F β‖
+            ≤ 1 * (960 * Real.sqrt Y * P ^ (-2 : ℤ)) :=
+              mul_le_mul (BlockSplit628.A2_norm_le_one n q) ht (norm_nonneg _) zero_le_one
+          _ = 960 * Real.sqrt Y * P ^ (-2 : ℤ) := one_mul _
+      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans ?_)
+      rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+      have hfl : ((⌊P⌋₊ : ℕ) : ℝ) ≤ P := Nat.floor_le hP0.le
+      have hs : 0 ≤ (960 : ℝ) * Real.sqrt Y := mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
+      have hzpos : 0 ≤ P ^ (-2 : ℤ) := (zpow_pos hP0 _).le
+      calc ((⌊P⌋₊ : ℕ) : ℝ) * (960 * Real.sqrt Y * P ^ (-2 : ℤ))
+          ≤ P * (960 * Real.sqrt Y * P ^ (-2 : ℤ)) :=
+            mul_le_mul_of_nonneg_right hfl (mul_nonneg hs hzpos)
+        _ = 960 * Real.sqrt Y * (P * P ^ (-2 : ℤ)) := by ring
+        _ ≤ 960 * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) :=
+          mul_le_mul_of_nonneg_left (@tail_power_quarter P hP0 hP1) hs
+    exact hblock
+  · exfalso
+    push_neg at hη13
+    have hYgt1 : 1 < Y := Real.one_lt_rpow (by linarith [hX3]) (by positivity)
+    have hbad : Y ^ (2 / 3 + η) * P ^ (-4 : ℤ) ≤ Y ^ (1 : ℝ) * P ^ (-4 : ℤ) := by
+      have hh := hlo.trans hhi
+      simpa only [Real.rpow_one] using hh
+    have hle : Y ^ (2 / 3 + η) ≤ Y ^ (1 : ℝ) :=
+      le_of_mul_le_mul_right hbad (zpow_pos hP0 _)
+    have he := (Real.rpow_le_rpow_left_iff hYgt1).mp hle
+    linarith
