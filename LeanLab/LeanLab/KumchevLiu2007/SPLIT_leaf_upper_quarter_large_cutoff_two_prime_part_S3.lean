@@ -76,7 +76,28 @@ theorem leaf_upper_quarter_two_prime_part_third_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  have hB0 : ∃ (B0 : ℝ), 0 < B0 := by
+    use 1
+    <;> norm_num
+  obtain ⟨B0, hB0⟩ := hB0
+  refine ⟨B0, hB0, _, _, _⟩
+  intro B hB ε hε
+  have h_main : ∃ (C X0 : ℝ), 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+      X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+      ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+      Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+      |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+      ∀ z : ℝ, 2 < z → windowY X ε ^ ((1 : ℝ) / 6) < z →
+      z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+      (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32),
+        ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+            (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          (if m.Prime then 0 else roughWeight z m) *
+            fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+        C * H ^ 2 / Real.log X ^ A := by sorry
+  obtain ⟨C, X0, hC, hX0, hAll⟩ := h_main
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  exact hAll X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
 
 /-- LEAF: the composite part estimate on the fourth subinterval
 [15Y / 32, Y / 2] of the upper quarter, obtained from the full quarter estimate by
