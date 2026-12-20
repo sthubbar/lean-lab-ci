@@ -92,7 +92,85 @@ theorem leaf_a22_prime_corr_principal_diagonal :
               (∫ t in windowY X ε / 4..windowY X ε,
                 if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0))
             ≤ C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  intro B hB ε hε hε'
+  obtain ⟨X0, hX0⟩ := Filter.eventually_atTop.mp
+    (LeanLab.KumchevLiu2007.BlockSplit628.blockSquareWidth_eventually B ε hB hε)
+  refine ⟨6, X0, by norm_num, ?_⟩
+  intro X H hX hHl hHu q hq hqP δ hδ hδu u hu1 hu2
+  obtain ⟨hX3, hP4, hWidth⟩ := hX0 X hX
+  obtain ⟨hWlo, hWhi⟩ := hWidth H hHl hHu q hq hqP
+  set Y := windowY X ε with hYdef
+  set P := Real.log X ^ B with hPdef
+  set W := (q : ℝ) * (H / P) with hWdef
+  have hX1 : 1 ≤ X := by linarith
+  have hXpos : 0 < X := by linarith
+  have hP0 : 0 < P := by
+    rw [hPdef]
+    exact Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _
+  have hY1 : 1 ≤ Y := by
+    rw [hYdef]
+    exact Real.one_le_rpow hX1 (by positivity)
+  have hY0 : 0 < Y := by linarith
+  have hW0 : 0 ≤ W := (Real.rpow_nonneg hY0.le (5 / 8 : ℝ)).trans hWlo
+  have hu0 : 0 ≤ u := (mul_nonneg hδ.le hY0.le).trans hu1
+  have hδW : δ * Y ≤ W := (le_div_iff₀ hY0).mp hδu
+  have huW : u ≤ 3 * W := hu2.trans (mul_le_mul_of_nonneg_left hδW (by norm_num))
+  have hab : Y / 4 ≤ Y := by linarith
+  have hcard : ((squareWindow Y).card : ℝ) ≤ 2 * Real.sqrt Y := by
+    have hcard' := LeanLab.KumchevLiu2007.BlockSplit628.squareWindow_card_le Y
+    have hs1 : 1 ≤ Real.sqrt Y := Real.one_le_sqrt.mpr hY1
+    linarith
+  have hterm (m : ℕ) (hm : m ∈ squareWindow Y) :
+      ‖(if m.Prime then (1 : DirichletCharacter ℂ q) m else 0)‖ ^ 2 *
+        (∫ t in Y / 4..Y,
+          if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) ≤ u := by
+    have hcoef : ‖(if m.Prime then (1 : DirichletCharacter ℂ q) m else 0)‖ ≤ 1 := by
+      split_ifs
+      · exact DirichletCharacter.norm_le_one (1 : DirichletCharacter ℂ q) (m : ZMod q)
+      · simp
+    have hcoefSq : ‖(if m.Prime then (1 : DirichletCharacter ℂ q) m else 0)‖ ^ 2 ≤ 1 := by
+      have hnorm := norm_nonneg (if m.Prime then (1 : DirichletCharacter ℂ q) m else 0)
+      nlinarith
+    have hJ0 : 0 ≤ ∫ t in Y / 4..Y,
+        if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0 := by
+      apply intervalIntegral.integral_nonneg hab
+      intro t ht
+      by_cases h : t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u <;> simp [h]
+    calc
+      _ ≤ 1 * (∫ t in Y / 4..Y,
+          if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) :=
+        mul_le_mul_of_nonneg_right hcoefSq hJ0
+      _ = ∫ t in Y / 4..Y,
+          if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0 := one_mul _
+      _ ≤ u := short_window_indicator_integral_le_kl m u (Y / 4) Y hu0 hab
+  have hmain : Real.sqrt Y * P ^ (4 : ℕ) ≤ W := by
+    calc
+      _ ≤ Real.sqrt Y * Y ^ (1 / 20 : ℝ) :=
+        mul_le_mul_of_nonneg_left hP4 (Real.sqrt_nonneg _)
+      _ = Y ^ (11 / 20 : ℝ) := by
+        rw [Real.sqrt_eq_rpow, ← Real.rpow_add hY0]
+        norm_num
+      _ ≤ Y ^ (5 / 8 : ℝ) := Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)
+      _ ≤ W := hWlo
+  have hLneg4 : P ^ (-4 : ℤ) = 1 / P ^ (4 : ℕ) := by
+    rw [zpow_neg, one_div]
+    norm_cast
+  have hfinal : 6 * Real.sqrt Y * W ≤ 6 * W ^ 2 * P ^ (-4 : ℤ) := by
+    rw [hLneg4, show 6 * W ^ 2 * (1 / P ^ (4 : ℕ)) =
+      (6 * W ^ 2) / P ^ (4 : ℕ) by ring]
+    apply (le_div_iff₀ (by positivity)).mpr
+    calc
+      6 * Real.sqrt Y * W * P ^ (4 : ℕ) =
+          (6 * W) * (Real.sqrt Y * P ^ (4 : ℕ)) := by ring
+      _ ≤ (6 * W) * W := mul_le_mul_of_nonneg_left hmain (by positivity)
+      _ = 6 * W ^ 2 := by ring
+  calc
+    _ ≤ ∑ m ∈ squareWindow Y, u := Finset.sum_le_sum hterm
+    _ = ((squareWindow Y).card : ℝ) * u := by simp [nsmul_eq_mul]
+    _ ≤ (2 * Real.sqrt Y) * u := mul_le_mul_of_nonneg_right hcard hu0
+    _ ≤ (2 * Real.sqrt Y) * (3 * W) := mul_le_mul_of_nonneg_left huW (by positivity)
+    _ = 6 * Real.sqrt Y * W := by ring
+    _ ≤ 6 * W ^ 2 * P ^ (-4 : ℤ) := hfinal
 
 /-- LEAF: Bound the strictly off-diagonal correlation contribution to the fixed-increment
 additive square energy of the prime indicator coefficient at the principal character,
