@@ -51,7 +51,15 @@ theorem negative_bottom_gaussian_upper_window_low_outer (δ : ℝ) {t : ℝ}
     (hlo : -(5 / 4) ≤ t) (hhi : t ≤ -(39 / 32)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  have hlo' : -(23 / 16) ≤ t := by linarith
+  have hhi' : t ≤ -1 := by linarith
+  rcases le_total |δ| 1 with hδ | hδ
+  · simpa only [gaussianMellin, LeanLab.HelfgottMajor.Decomp269a.gaussianMellin,
+      LL_Gauss_upper_window_low.gaussianMellin, LeanLab.HelfgottArcs.e,
+      LL_Gauss_upper_window_low.e] using GaussianMellinBound.small_delta δ hδ hlo' hhi'
+  · simpa only [gaussianMellin, LeanLab.HelfgottMajor.Decomp269a.gaussianMellin,
+      LL_Gauss_upper_window_low.gaussianMellin, LeanLab.HelfgottArcs.e,
+      LL_Gauss_upper_window_low.e] using GaussianMellinBound.large_delta δ hδ hlo' hhi'
 
 /-- LEAF: 2 of 3. The middle piece of the interval, from minus thirtynine thirtyseconds to minus
 nineteen sixteenths. On that piece the modulus is at most three halves of its modulus at ordinate
