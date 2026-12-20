@@ -274,14 +274,29 @@
    "file": "LeanLab/LeanLab/Cai2002/Split118WuHuxleyZeros.lean",
    "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
    "seconds": 1070
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuR2Small.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 2 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 38
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Statements.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Burst4Split.lean",
+   "result": "SKIP imports failed: import build killed, memory 11102 MB",
+   "seconds": 1676
   }
  ],
  "summary": {
   "files": 256,
   "declarations_closed": 1,
   "sites": 1,
-  "skipped": 4,
-  "seconds": 2169
+  "skipped": 5,
+  "seconds": 3887
  },
  "selftest": {
   "ok": true,
