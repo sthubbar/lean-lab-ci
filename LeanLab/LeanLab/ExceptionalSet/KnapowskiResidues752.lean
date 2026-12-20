@@ -386,7 +386,7 @@ private theorem hurwitz_EM2_nonreal {α : ℝ} (ha : 0 < α) (ha₁ : α ≤ 1)
     have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (hnU z hz)
     have hα0 : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
     have hα1 : ((1 + α : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
-    have hI := (EM2_shift_int_analyticOnNhd (α := α) (c := 1 + α) (by positivity) z hzR).differentiableAt
+    have hI := (_root_.LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.EM2_shift_int_analyticOnNhd (α := α) (c := 1 + α) (by positivity) z hzR).differentiableAt
     apply DifferentiableAt.differentiableWithinAt
     dsimp [g]
     fun_prop (disch := first | exact Or.inl hα0 | exact Or.inl hα1 | assumption)
@@ -396,7 +396,7 @@ private theorem hurwitz_EM2_nonreal {α : ℝ} (ha : 0 < α) (ha₁ : α ≤ 1)
         (show (1 : ℝ) < z₀.re by norm_num [z₀])
     filter_upwards [hmem] with z hz
     simpa only [f, g, Finset.sum_range_one, Nat.cast_zero, Nat.cast_one, zero_add,
-      Complex.ofReal_add, Complex.ofReal_one] using hurwitzZeta_EM2_eq_of_one_lt_re ha ha₁ hz 1
+      Complex.ofReal_add, Complex.ofReal_one] using _root_.LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.hurwitzZeta_EM2_eq_of_one_lt_re ha ha₁ hz 1
   exact AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq hF hG hUcv.isPreconnected hz₀ hev hsU
 
 private theorem hurwitz_strip_bound {α : ℝ} (ha : 0 < α) (ha₁ : α ≤ 1) {s : ℂ}
@@ -447,7 +447,7 @@ private theorem hurwitz_strip_bound {α : ℝ} (ha : 0 < α) (ha₁ : α ≤ 1) 
   let r := ∫ v in Ioi c,
     (((Int.fract (v - α)) ^ 2 - Int.fract (v - α) + 1 / 6 : ℝ) : ℂ) * (v : ℂ) ^ (-s - 2)
   have hr : ‖r‖ ≤ 1 / 3 := by
-    refine (norm_EM2_shift_int_le (α := α) (zero_lt_one.trans_le hC) (by linarith : -1 < s.re)).trans ?_
+    refine (_root_.LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.norm_EM2_shift_int_le (α := α) (zero_lt_one.trans_le hC) (by linarith : -1 < s.re)).trans ?_
     have hq : c ^ (-s.re - 1) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hC (by linarith)
     apply (div_le_iff₀ (by linarith : 0 < 6 * (s.re + 1))).mpr
     linarith
@@ -480,7 +480,7 @@ private theorem LFunction_strip_bound {m : ℕ} [NeZero m] (χ : DirichletCharac
   have hmpos : 0 < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne m)
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne m)
   refine ⟨(m : ℝ) * W + 1, by positivity, fun s hs₀ hs₁ ht => ?_⟩
-  rw [LFunction_eq_sum_Icc_hurwitzZeta, norm_mul]
+  rw [_root_.LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf.LFunction_eq_sum_Icc_hurwitzZeta, norm_mul]
   have hpow : ‖(m : ℂ) ^ (-s)‖ ≤ (m : ℝ) := by
     rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero (NeZero.ne m)), neg_re]
     calc
