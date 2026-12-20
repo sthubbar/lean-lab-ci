@@ -8,7 +8,23 @@ open MeasureTheory
 is a measurable set, with no sign or size restriction on the window parameter. -/
 theorem LEAF_g_piece_window_diagonal_measurable (m : ℕ) (z : ℝ) :
     MeasurableSet {u : ℝ | u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z} := by
-  sorry
+  have h₁ : MeasurableSet {u : ℝ | u ≤ (m : ℝ)} := by
+    apply measurableSet_le
+    · exact measurable_id
+    · exact measurable_const
+
+  have h₂ : MeasurableSet {u : ℝ | (m : ℝ) ≤ u + u * z} := by
+    apply measurableSet_le
+    · exact measurable_const
+    · exact Continuous.measurable2 continuous_add measurable_id (measurable_id.mul measurable_const)
+
+  have h₃ : {u : ℝ | u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z} = {u : ℝ | u ≤ (m : ℝ)} ∩ {u : ℝ | (m : ℝ) ≤ u + u * z} := by
+    apply Set.ext
+    intro u
+    <;> rfl
+
+  rw [h₃]
+  exact MeasurableSet.inter h₁ h₂
 
 /-- LEAF Single-term integrability step: measurability of one moving-window
 predicate makes its constant diagonal square-norm term interval integrable. -/
