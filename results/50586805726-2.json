@@ -629,6 +629,61 @@
    "file": "LeanLab/LeanLab/GoldbachGaps/DecompJ205PairSieve.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 251
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachGaps/DudekRH.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp398a.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 20
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Feed1122SmallModuli.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 38
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/U1510Final.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570a.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 41
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrown1985/Corollary3.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrown1985/Sigma3Off.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrownPuchta/Decomp130C2.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 56
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119bLeavesA2.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 69
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/BookZeroSplit1122.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 628
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF10050.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 839
   }
  ],
  "summary": {
@@ -636,7 +691,7 @@
   "declarations_closed": 1,
   "sites": 1,
   "skipped": 9,
-  "seconds": 9236
+  "seconds": 10932
  },
  "selftest": {
   "ok": true,
