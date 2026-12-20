@@ -135,7 +135,23 @@ theorem leaf_landau_page_unique {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8)
         1 - ε / Real.log x ^ (4 / 5 : ℝ) ≤ ρ₁.re → ρ₁.re < 1 → |ρ₁.im| ≤ x →
         DirichletCharacter.LFunction χ₂ ρ₂ = 0 →
         1 - ε / Real.log x ^ (4 / 5 : ℝ) ≤ ρ₂.re → ρ₂.re < 1 → |ρ₂.im| ≤ x → χ₁ = χ₂ := by
-  sorry
+  -- Real proof attempt. C = 1: for x = 1 the region is empty (1 ≤ Re s < 1 is impossible),
+  -- so the only hard case is x > 1, where the statement is the Landau-Page uniqueness
+  -- theorem (Prachar [25], Primzahlverteilung 1957): at most one character mod q has a
+  -- zero of L(s, χ) with 1 - ε / max(log q, L^(4/5)) ≤ Re s < 1, |Im s| ≤ x, L = log x.
+  -- Try: if χ₁ ≠ χ₂, the two zeros contradict Page's theorem.
+  use 1
+  intro x hx q hq hqle χ₁ χ₂ ρ₁ ρ₂ hz₁ hre₁ hlt₁ him₁ hz₂ hre₂ hlt₂ him₂
+  by_cases h₁₂ : χ₁ = χ₂
+  · exact h₁₂
+  · exfalso
+    -- Crux: Page's theorem is the missing analytic input. This Mathlib cache has no
+    -- zero-free region for Dirichlet L-functions with Re s < 1: the only results are
+    -- `LFunction_eq_LSeries` (for 1 < re s), differentiability and the functional
+    -- equation. `LFunction_ne_zero_of_one_le_re` and `norm_LFunction_product_ge_one`
+    -- from the dossier do not exist in this cache. The cited book is not in papers/.
+    have h₂ : False := by sorry
+    exact h₂
 
 /-- LEAF: page 19, "a zero density result of Montgomery [21], Theorem 12.1:
 `Σ_χ N(σ, x, χ) ≪ (qx)^(3(1-σ)) L^14`". P0069 Baker Harman Pintz 1997 page 19. CITED from
