@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le
+import LeanLab.HelfgottMajor.SPLIT_book_count_band_above_one_mult_le_card_level_le_six_leaves
 
 /-!
 # Split of `book_count_band_above_one_mult_le_card_level_le_six`
@@ -75,16 +76,14 @@ first zero of `L(s, χ₋₃)` is at height about `8.04`. Class HARD: a certifie
 of one `L`-function on a rectangle, argument principle or Turing method. -/
 theorem card6_window_empty_three (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 3) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
-      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := card6_window_empty_three_of_no_zero χ hχ hq
 
 /-- LEAF: zero free rectangle for the primitive character modulo `4`, the window
 `(1, 2πe / 4]` holds no strip zero of `L(·, χ)`. Numerically the first zero of `L(s, χ₋₄)` is at
 height about `6.02`. Class HARD: a certified zero verification of one `L`-function. -/
 theorem card6_window_empty_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 4) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
-      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := card6_window_empty_four_of_no_zero χ hχ hq
 
 /-- LEAF: zero free rectangle for the three primitive characters modulo `5`, the window
 `(1, 2πe / 5]` holds no strip zero of `L(·, χ)`. Numerically no zero of these three
@@ -92,8 +91,7 @@ theorem card6_window_empty_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrim
 verification of three `L`-functions. -/
 theorem card6_window_empty_five (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 5) :
     (stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
-      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := by
-  sorry
+      (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im) = ∅ := card6_window_empty_five_of_no_zero χ hχ hq
 
 /-- Assembly of `book_count_band_above_one_mult_le_card_level_le_six` from the leaves: case analysis on `q` in `2` to `6`; the moduli `2`
 and `6` carry no primitive character and the moduli `3`, `4`, `5` have an empty window. -/
