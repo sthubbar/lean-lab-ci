@@ -22,49 +22,14 @@ No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here
 -/
 import LeanLab.BHP1997.DQSub519Split
 import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
+import LeanLab.BHP1997.Fable1129Z0Integrable
+import LeanLab.BHP1997.Fable1129Z0Perron
 
 namespace LeanLab.BHP1997.DQSub519Principal
 open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 LowerShortMeanSquare
 open LeanLab.BHP1997.DQLowerExceptionalMeanSquare
 open scoped BigOperators
 open MeasureTheory
-
-/-- LEAF: page 43, first step of the proof of Lemma 29, rerun on page 52 for `χ0` at
-`z0 = 1/T0^2`. Class HARD, CITED [30] Lemma 3.19, Titchmarsh 1986 book p. 70. P0069 Baker
-Harman Pintz 1997: the window sum `Σ_{m ∈ J_y} b(m) χ0(m)` equals
-`(1/2πi) ∫_{1/2-iY}^{1/2+iY} G(s, χ0) ((y+yz0)^s - y^s)/s ds + O(Y^ε)`, here with `ε = 1/100`.
-Splitting `[-Y, Y]` at `±T0`, the window sum minus the `|t| ≤ T0` part minus the Perron
-integral over `T0 ≤ |t| ≤ Y` is `O(Y^(1/100))`, so its mean square over `y ∈ [Y/2, 3Y]` is at
-most a constant times `Y^(1+1/50)`. -/
-theorem leaf_perron_window_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
-    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-        ‖((∑ m ∈ (rightInterval ε x).filter
-            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * perronZ0 x),
-          (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
-          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ∫ t in (-perronT0 x)..(perronT0 x),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) -
-          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ((∫ t in (-x ^ (11 / 20 + ε))..(-perronT0 x),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) +
-             (∫ t in (perronT0 x)..(x ^ (11 / 20 + ε)),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)))‖ ^ 2 ≤
-        K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
 
 /-- LEAF: page 44, the display after 5.4, rerun on page 52 for `χ0` at `z0 = 1/T0^2` with `T2`
 replaced by `T0^2`. Class HARD, CITED variant of [8] Lemma 2, Harman 1982 p. 339, with the
@@ -325,55 +290,6 @@ theorem leaf_harman_mean_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε
     (c1 := fun m => (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q))
     (Y := x ^ (11 / 20 + ε)) (T := perronT0 x) (z := perronZ0 x)
     hY hT1 hTY rfl
-
-/-- LEAF: pages 43 to 44 and 52, tacit in the paper, class MEDIUM. P0069 Baker Harman Pintz
-1997: the squared Perron error and the squared Perron integral over `T0 ≤ |t| ≤ Y` are interval
-integrable in `y` on `[Y/2, 3Y]`; the window sum is piecewise constant in `y` and the Perron
-integrals are continuous in `y > 0`. -/
-theorem leaf_window_integrable_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
-    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      IntervalIntegrable (fun y : ℝ =>
-        ‖((∑ m ∈ (rightInterval ε x).filter
-            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * perronZ0 x),
-          (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
-          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ∫ t in (-perronT0 x)..(perronT0 x),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) -
-          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ((∫ t in (-x ^ (11 / 20 + ε))..(-perronT0 x),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) +
-             (∫ t in (perronT0 x)..(x ^ (11 / 20 + ε)),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)))‖ ^ 2)
-        MeasureTheory.volume (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) ∧
-      IntervalIntegrable (fun y : ℝ =>
-        ‖((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ((∫ t in (-x ^ (11 / 20 + ε))..(-perronT0 x),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) +
-             (∫ t in (perronT0 x)..(x ^ (11 / 20 + ε)),
-              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)))‖ ^ 2)
-        MeasureTheory.volume (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) := by
-  sorry
 
 /-- PROVED. `T0 ≤ Y` once `log x ≥ 729`: `T0 ≤ T0^4 ≤ x^(1/20) ≤ x^(11/20+ε)`. -/
 theorem perronT0_le_window {ε x : ℝ} (hε : 0 < ε) (hx : Real.exp 729 ≤ x) :

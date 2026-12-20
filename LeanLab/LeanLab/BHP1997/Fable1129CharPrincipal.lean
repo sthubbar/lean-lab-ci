@@ -452,6 +452,54 @@ theorem leaf_char_principal_closed (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε :
   · exact intervalIntegral.integral_nonneg (by linarith) fun t _ => by positivity
   · exact intervalIntegral.integral_nonneg hT0Y fun t _ => by positivity
 
+end LeanLab.BHP1997.Fable1129CharPrincipal
+
+namespace LeanLab.BHP1997.Prep1121LowExc
+open Classical Complex DecompC165b LowerShortC165
+open scoped BigOperators
+open MeasureTheory
+
+/-- page 44, proof of Lemma 29, the principal character and display 5.4. P0069 Baker
+Harman Pintz 1997: by [30] Lemma 3.19 as in the case of `F`, the window sum of `b χ0` minus
+`W(y, z)` is the Perron integral over `[1/2+iT0, 1/2+iY]` and `[1/2-iY, 1/2-iT0]` plus
+`O(Y^ε)`; "Similarly (5.2) yields (5.4)", by the variant of [8] Lemma 2 on page 44 and the
+kernel bound, the mean square of those two integrals is
+`≪ Y^2 ∫_{[-Y,Y] \ [-T0,T0]} |G(1/2+it, χ0)|^2 / (T2^2 + t^2) dt`. Here `δχ0 = 1`. The
+Perron error is taken with `ε = 1/100`. The constants depend only on `b` and `ε`. -/
+theorem leaf_char_principal (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
+    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
+        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖(∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
+              Thm2.delta (1 : DirichletCharacter ℂ q) * (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+                ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
+            K * (x ^ (11 / 20 + ε)) ^ 2 *
+              ((∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+                  ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+                    ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
+                (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
+                  ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+                    ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2))) +
+            K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) :=
+  Fable1129CharPrincipal.leaf_char_principal_closed b hε hb
+
+end LeanLab.BHP1997.Prep1121LowExc
+
+namespace LeanLab.BHP1997.Fable1129CharPrincipal
+
 /-- Twin check: the closed theorem has exactly the type of the open LEAF
 `Prep1121LowExc.leaf_char_principal`. -/
 example : type_of% @leaf_char_principal_closed =

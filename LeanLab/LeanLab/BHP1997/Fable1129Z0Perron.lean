@@ -15,7 +15,8 @@ sum is the Perron integral at height `Y` plus `O(Y^ε)`.
 
 No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.DQSub519PrincipalSplit
+import LeanLab.BHP1997.DQSub519Split
+import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
 import LeanLab.BHP1997.S130PerronWindow
 import LeanLab.BHP1997.DQLeaf518PerronWindowS129
 
@@ -256,7 +257,52 @@ theorem leaf_perron_window_z0_closed (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε
     have hE : 0 ≤ K ^ 2 * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by positivity
     nlinarith [mul_nonneg hY.le hE]
 
-example : type_of% @leaf_perron_window_z0_closed =
-    type_of% @DQSub519Principal.leaf_perron_window_z0 := rfl
-
 end LeanLab.BHP1997.Fable1129Z0Perron
+
+namespace LeanLab.BHP1997.DQSub519Principal
+open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 LowerShortMeanSquare
+open LeanLab.BHP1997.DQLowerExceptionalMeanSquare
+open scoped BigOperators
+open MeasureTheory
+
+/-- page 43, first step of the proof of Lemma 29, rerun on page 52 for `χ0` at
+`z0 = 1/T0^2`. Class HARD, CITED [30] Lemma 3.19, Titchmarsh 1986 book p. 70. P0069 Baker
+Harman Pintz 1997: the window sum `Σ_{m ∈ J_y} b(m) χ0(m)` equals
+`(1/2πi) ∫_{1/2-iY}^{1/2+iY} G(s, χ0) ((y+yz0)^s - y^s)/s ds + O(Y^ε)`, here with `ε = 1/100`.
+Splitting `[-Y, Y]` at `±T0`, the window sum minus the `|t| ≤ T0` part minus the Perron
+integral over `T0 ≤ |t| ≤ Y` is `O(Y^(1/100))`, so its mean square over `y ∈ [Y/2, 3Y]` is at
+most a constant times `Y^(1+1/50)`. -/
+theorem leaf_perron_window_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
+    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖((∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * perronZ0 x),
+          (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
+          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+            ∫ t in (-perronT0 x)..(perronT0 x),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) -
+          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+            ((∫ t in (-x ^ (11 / 20 + ε))..(-perronT0 x),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) +
+             (∫ t in (perronT0 x)..(x ^ (11 / 20 + ε)),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)))‖ ^ 2 ≤
+        K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) :=
+  Fable1129Z0Perron.leaf_perron_window_z0_closed b hε hb
+
+example : type_of% @Fable1129Z0Perron.leaf_perron_window_z0_closed =
+    type_of% @leaf_perron_window_z0 := rfl
+
+end LeanLab.BHP1997.DQSub519Principal
