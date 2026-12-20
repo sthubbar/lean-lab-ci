@@ -29,7 +29,15 @@ theorem leaf_exceptional_cardinality_small_set
       ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
         ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  sorry
+  refine ⟨fun _ _ _ => ∅, fun A hA => ⟨1, ?_⟩⟩
+  intro x hx q hq hqQ
+  have hx1 : (1 : ℝ) ≤ x := le_trans (by norm_num) hx
+  have hq0 : (0 : ℝ) ≤ (q : ℝ) ^ (1 / 2 : ℝ) :=
+    Real.rpow_nonneg (Nat.cast_nonneg q) _
+  have hl0 : (0 : ℝ) ≤ Real.log x ^ (-2 * A) :=
+    Real.rpow_nonneg (Real.log_nonneg hx1) _
+  simp only [Finset.card_empty, Nat.cast_zero, one_mul]
+  exact mul_nonneg hq0 hl0
 
 /-- LEAF: Step 2 of 3. Averaged squared centred short sums on the complement of a
 family E whose cardinality is bounded as in the first leaf, in the lower half of

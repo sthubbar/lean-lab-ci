@@ -32,83 +32,12 @@ of |g|^2. The variant on P0069 p. 44 has y^(it), a factor Y L, and prints [T, T'
 The leaves here use t in [-Y, Y] and no factor L: a stronger, still true form, by Plancherel
 after y = e^v. MISMATCH with the printed statements, no statement change; see PROGRESS.md.
 -/
-import LeanLab.BHP1997.DQLeaf518Split
+import LeanLab.BHP1997.Fable1129CharPrincipal
 
 namespace LeanLab.BHP1997.Prep1121LowExc
 open Classical Complex DecompC165b LowerShortC165
 open scoped BigOperators
 open MeasureTheory
-
-/-- LEAF: page 43 to 44, proof of Lemma 29, the case `χ ∈ F = E_q^c \ {χ0}`. P0069 Baker
-Harman Pintz 1997: by [30] Lemma 3.19 the window sum `Σ_{m ∈ J_y} b(m) χ(m)` equals
-`(1/2πi) ∫_{1/2-iY}^{1/2+iY} G(s, χ) ((y+yz)^s - y^s)/s ds + O(Y^ε)`; by the variant of [8]
-Lemma 2 on page 44 and the bound `|((1+z)^(1/2+it) - 1)/(1/2+it)|^2 ≪ 1/(T2^2 + t^2)`, the
-mean square over `y` in `[Y/2, 3Y]` of that Perron integral is
-`≪ Y^2 ∫_{-Y}^{Y} |G(1/2+it, χ)|^2 / (T2^2 + t^2) dt`, the first step of the display after
-5.4. The Perron error `O(Y^ε)` is taken with `ε = 1/100`, so its mean square is at most
-`Y^(1+1/50)` times a constant. Here `δχ = 0`. The constants depend only on the
-coefficients `b` and on `ε`. -/
-theorem leaf_char_nonprincipal (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
-    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
-        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
-        ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
-          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-            ‖(∑ m ∈ (rightInterval ε x).filter
-                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-              (b x m : ℂ) * χ (m : ZMod q)) -
-              Thm2.delta χ * (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-                ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
-            K * (x ^ (11 / 20 + ε)) ^ 2 *
-              (∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-                ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                  ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
-            K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
-
-/-- LEAF: page 44, proof of Lemma 29, the principal character and display 5.4. P0069 Baker
-Harman Pintz 1997: by [30] Lemma 3.19 as in the case of `F`, the window sum of `b χ0` minus
-`W(y, z)` is the Perron integral over `[1/2+iT0, 1/2+iY]` and `[1/2-iY, 1/2-iT0]` plus
-`O(Y^ε)`; "Similarly (5.2) yields (5.4)", by the variant of [8] Lemma 2 on page 44 and the
-kernel bound, the mean square of those two integrals is
-`≪ Y^2 ∫_{[-Y,Y] \ [-T0,T0]} |G(1/2+it, χ0)|^2 / (T2^2 + t^2) dt`. Here `δχ0 = 1`. The
-Perron error is taken with `ε = 1/100`. The constants depend only on `b` and `ε`. -/
-theorem leaf_char_principal (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
-    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
-        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
-          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-            ‖(∑ m ∈ (rightInterval ε x).filter
-                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-              (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
-              Thm2.delta (1 : DirichletCharacter ℂ q) * (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-                ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-                  (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
-                    ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
-            K * (x ^ (11 / 20 + ε)) ^ 2 *
-              ((∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-                  ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                    ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
-                (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
-                  ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) *
-                      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                    ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2))) +
-            K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
 
 /-- Page 3 and page 44, the count of characters in the sum over `χ ∉ E_q`. There are
 `φ(q) ≤ q` Dirichlet characters modulo `q`. PROVED by a Mathlib lookup. -/

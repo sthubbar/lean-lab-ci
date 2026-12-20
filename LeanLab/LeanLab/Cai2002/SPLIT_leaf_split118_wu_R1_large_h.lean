@@ -16,6 +16,7 @@ removing the integers not coprime to q is controlled by the number of prime fact
 No new definition. AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Cai2002.Split118WuR1Small
+import LeanLab.Cai2002.Split118WuR1Point
 
 open Filter Finset Real
 noncomputable section
@@ -33,8 +34,8 @@ theorem leaf_split118_wu_R1_large_h_pointwise :
       ∀ (z h : ℝ) (q l : ℕ), x / 2 < z → z ≤ x →
         x ^ θ / Real.log x ^ (A + 3) ≤ h → h ≤ x ^ θ → 1 ≤ q → (q : ℝ) ≤ x → 1 ≤ l →
         (l : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε) →
-        |wuE0 z h q l| ≤ K * (h / l) / Real.log x ^ (A + 2) + K * Real.log x ^ 2 := by
-  sorry
+        |wuE0 z h q l| ≤ K * (h / l) / Real.log x ^ (A + 2) + K * Real.log x ^ 2 :=
+  wuE0_large_pointwise_of_full
 
 /-- LEAF: elementary reciprocal-totient sum estimate. For every integer M at least 1, the sum
 of 1/phi(d) over d in {1, ..., M} is at most 3 (1 + log M). -/

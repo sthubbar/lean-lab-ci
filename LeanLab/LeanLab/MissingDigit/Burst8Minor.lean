@@ -18,7 +18,7 @@ namespace LeanLab.MissingDigit.Burst8Minor
 open Finset Real MeasureTheory Filter
 open LeanLab.MissingDigit LeanLab.MissingDigit.Burst4Split LeanLab.MissingDigit.Burst8P2
   LeanLab.MissingDigit.Burst8L17 LeanLab.MissingDigit.Burst8Major
-  LeanLab.MissingDigit.Burst8P23 LeanLab.MissingDigit.Burst8Range58
+  LeanLab.MissingDigit.Burst8Range58
 
 attribute [local instance] Classical.propDecidable
 
@@ -535,7 +535,7 @@ inputs: `prop_2_1`, Kim's Proposition 2.1 as printed, see the QUESTION in `Burst
 `main_term_bound`, Kim's Section 2.2. -/
 theorem kim_thm1_1_of_p6 : D4Bound (3 / 5) 7 := by
   obtain ⟨e1, he1, h1⟩ := prop_2_2_p3
-  obtain ⟨e2, he2, h2⟩ := major_arcs_bound_p4
+  obtain ⟨e2, he2, h2⟩ := LeanLab.MissingDigit.Burst8P23.major_arcs_bound_p4
   obtain ⟨e3, he3, h3⟩ := prop_2_5_p4
   intro ε hε
   set ε' : ℝ := min ε (min e1 (min e2 e3)) / 2 with hε'

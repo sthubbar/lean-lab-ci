@@ -13,7 +13,8 @@ measurable and bounded, by `window_measurable` and `window_bound` of the same fi
 No new definition. No sorry. AI wrote the Lean code. Binary Goldbach is open; nothing here
 changes that.
 -/
-import LeanLab.BHP1997.DQSub519PrincipalSplit
+import LeanLab.BHP1997.DQSub519Split
+import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
 
 namespace LeanLab.BHP1997.Fable1129Z0Integrable
 open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 LowerShortMeanSquare
@@ -161,7 +162,64 @@ theorem leaf_window_integrable_z0_closed (b : ℝ → ℕ → ℝ) {ε B : ℝ} 
   simp only [sub_sub]
   exact h1
 
-example : type_of% @leaf_window_integrable_z0_closed =
-    type_of% @DQSub519Principal.leaf_window_integrable_z0 := rfl
-
 end LeanLab.BHP1997.Fable1129Z0Integrable
+
+namespace LeanLab.BHP1997.DQSub519Principal
+open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 LowerShortMeanSquare
+open LeanLab.BHP1997.DQLowerExceptionalMeanSquare
+open scoped BigOperators
+open MeasureTheory
+
+/-- pages 43 to 44 and 52, tacit in the paper, class MEDIUM. P0069 Baker Harman Pintz
+1997: the squared Perron error and the squared Perron integral over `T0 ≤ |t| ≤ Y` are interval
+integrable in `y` on `[Y/2, 3Y]`; the window sum is piecewise constant in `y` and the Perron
+integrals are continuous in `y > 0`. -/
+theorem leaf_window_integrable_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
+    (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
+    ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      IntervalIntegrable (fun y : ℝ =>
+        ‖((∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * perronZ0 x),
+          (b x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
+          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+            ∫ t in (-perronT0 x)..(perronT0 x),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) -
+          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+            ((∫ t in (-x ^ (11 / 20 + ε))..(-perronT0 x),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) +
+             (∫ t in (perronT0 x)..(x ^ (11 / 20 + ε)),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)))‖ ^ 2)
+        MeasureTheory.volume (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) ∧
+      IntervalIntegrable (fun y : ℝ =>
+        ‖((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+            ((∫ t in (-x ^ (11 / 20 + ε))..(-perronT0 x),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)) +
+             (∫ t in (perronT0 x)..(x ^ (11 / 20 + ε)),
+              (∑ m ∈ rightInterval ε x, (b x m : ℂ) *
+                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+                  (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                ((((y + y * perronZ0 x : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)))‖ ^ 2)
+        MeasureTheory.volume (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) :=
+  Fable1129Z0Integrable.leaf_window_integrable_z0_closed b hε hb
+
+example : type_of% @Fable1129Z0Integrable.leaf_window_integrable_z0_closed =
+    type_of% @leaf_window_integrable_z0 := rfl
+
+end LeanLab.BHP1997.DQSub519Principal

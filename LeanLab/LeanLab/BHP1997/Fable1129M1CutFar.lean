@@ -17,6 +17,7 @@ algebra:
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129M1CutSteps
+import LeanLab.BHP1997.Task792FarTop
 
 namespace LeanLab.BHP1997.Fable1129M1CutFar
 open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
@@ -62,8 +63,8 @@ theorem leaf_far_mid {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
           Real.exp (-(1 / 4) * Real.log x ^ (1 / 3 : ℝ)) := by
   sorry
 
-/-- LEAF: the top shifts of the far piece of the truncation under display 5.2 of P0069
-page 43. Class EASY. Shifts `2Y ≤ u ≤ Y^3` of the height: for `|t| ≤ Y` the shifted height has
+/-- The top shifts of the far piece of the truncation under display 5.2 of P0069
+page 43. Shifts `2Y ≤ u ≤ Y^3` of the height: for `|t| ≤ Y` the shifted height has
 modulus at least Y, outside the range of F. On a dyadic block `u ~ V ≥ 2Y` Cauchy's inequality
 and the mean value theorem of Montgomery Vaughan, Multiplicative Number Theory I, Section 7.1
 Corollary 3 give `≪ M^2`, there are at most `3 L` blocks, and the weight has integral at most
@@ -91,7 +92,7 @@ theorem leaf_far_top {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
              (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)))) +
         K * (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)) *
           Real.exp (-(1 / 4) * Real.log x ^ (1 / 3 : ℝ)) := by
-  sorry
+  exact Task792FarTop.far_top hε hε8
 
 /-- The far piece of the truncation under display 5.2 of P0069 page 43 from its middle and
 top shifts. Same type as the parent LEAF `Fable1129M1CutSteps.leaf_cut_main_far`.

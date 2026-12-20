@@ -44,6 +44,7 @@ New file, three new definitions, no existing statement touched.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1121UpslackRoute
+import LeanLab.BHP1997.Route1129Leaf522Split
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -1145,7 +1146,13 @@ theorem route1129_leaf_522
                 (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2 ≤
             C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    route1129_leaf_522_bound h4 h9 hε hε8 v hc hDc hDLip hDpre A hA
+  refine ⟨C, fun x hx q hq hqQ z hzl hzu => ⟨?_, ?_⟩⟩
+  · simpa only [route1129H, route1129G] using
+      route1129_leaf_522_integrable (D := D) (c := c) hε hε8 v hc hDc x q hq hqQ z hzl hzu
+  · simpa only [route1129H, route1129G] using hC x hx q hq hqQ z hzl hzu
 
 /-! ### The assembly -/
 
