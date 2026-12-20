@@ -80,7 +80,8 @@ theorem leaf_wuHux_density_high_band_lower_first :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hB, H⟩ := leaf_wuHux_density_high_band_lower
+  exact ⟨K, B, hK, hB, fun T σ hT h34 h19 => H T σ hT h34 (by linarith)⟩
 
 /-- LEAF: the second half-band estimate, restricting the threshold to
 `19 / 24 ≤ σ ≤ 5 / 6` while retaining the required zero-sum bound. -/
