@@ -26,7 +26,12 @@ theorem LEAF_lower_short_shift_modulus_mul_bound
     (hzlo : ((q : ℝ) * Q) / (6 * X) ≤ z)
     (hzup : z ≤ 2 * Q / X) :
     (q : ℝ) * Q ≤ 12 * Q := by
-  sorry
+  have h6X : (0 : ℝ) < 6 * X := by linarith
+  calc (q : ℝ) * Q ≤ z * (6 * X) := (div_le_iff₀ h6X).mp hzlo
+    _ ≤ (2 * Q / X) * (6 * X) := mul_le_mul_of_nonneg_right hzup h6X.le
+    _ = 12 * Q := by
+      field_simp [hX.ne']
+      ring
 
 /-- LEAF 2 of 3. Step: cancel the positive sieve cutoff Q from the comparison
 q * Q ≤ 12 * Q to bound the modulus by twelve. -/
@@ -34,7 +39,7 @@ theorem LEAF_lower_short_shift_modulus_le_twelve
     {q : ℕ} {Q : ℝ} (hQ : 0 < Q)
     (hmul : (q : ℝ) * Q ≤ 12 * Q) :
     (q : ℝ) ≤ 12 := by
-  sorry
+  exact le_of_mul_le_mul_right hmul hQ
 
 /-- LEAF 3 of 3. Step: show that the chosen threshold constant forces the
 large-modulus quantity log x ^ A to be at least twelve. -/
@@ -42,7 +47,21 @@ theorem LEAF_lower_short_shift_log_ge_twelve
     {x A : ℝ} (hA : 0 < A) (hx : 0 < x)
     (hx_threshold : Real.exp ((12 : ℝ) ^ (1 / A)) + 1 ≤ x) :
     (12 : ℝ) ≤ Real.log x ^ A := by
-  sorry
+  have hexp_le : Real.exp ((12 : ℝ) ^ (1 / A)) ≤ x := by
+    have := Real.exp_pos ((12 : ℝ) ^ (1 / A))
+    linarith
+  have hlog_ge : (12 : ℝ) ^ (1 / A) ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos ((12 : ℝ) ^ (1 / A))) hexp_le
+    simpa [Real.log_exp] using h
+  have hpow := Real.rpow_le_rpow
+    (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 12) (1 / A)) hlog_ge hA.le
+  have hrhs : ((12 : ℝ) ^ (1 / A)) ^ A = 12 := by
+    rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 12)]
+    have hAne : A ≠ 0 := ne_of_gt hA
+    have : (1 / A) * A = 1 := by field_simp
+    rw [this, Real.rpow_one]
+  rw [← hrhs]
+  exact hpow
 
 /-- Assembly: the lower-cell bounds force q ≤ 12 while the threshold forces
 log x ^ A ≥ 12, contradicting the large-modulus condition log x ^ A < q ≤ 12.

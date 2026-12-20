@@ -296,7 +296,47 @@ theorem off_rational_family432 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMaj
       10 * ((X : ℝ) ^ ϑ) ^ 2 ≤ η * X →
       ∑ N ∈ Finset.Icc 1 X, ‖offRational432 ϕ G X N ϑ η‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C₀, hC₀, h₀⟩ := continuous_tail_family405 hϕ hG ϑ hϑ hϑ'
+  obtain ⟨C₁, hC₁, h₁⟩ := central_alias_family432 hϕ hG ϑ hϑ
+  refine ⟨2 * (C₀ + 16 * C₁), by positivity, ?_⟩
+  intro X hX hR η hη hη1 hηsmall hscale
+  have hhalf : (1 / 2 : ℝ) ≤ Real.log X := by
+    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2)
+      (show (2 : ℝ) ≤ X by exact_mod_cast hX)
+    linarith [Real.log_two_gt_d9]
+  have hlog : 0 ≤ Real.log (X : ℝ) := by linarith
+  have hlog5 : Real.log (X : ℝ) ≤ 16 * Real.log X ^ 5 := by
+    have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 / 2) hhalf 4
+    have hh := mul_le_mul_of_nonneg_right hp hlog
+    norm_num at hh
+    nlinarith only [hh]
+  have hcont := h₀ X hX η hη hη1 hscale
+  have hcent := h₁ X hX η hη hη1 hscale
+  have hcent5 : ∑ N ∈ Finset.Icc 1 X, ‖centralAlias432 ϕ G X N ϑ η‖ ^ 2 ≤
+      (16 * C₁) * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+    calc ∑ N ∈ Finset.Icc 1 X, ‖centralAlias432 ϕ G X N ϑ η‖ ^ 2
+        ≤ C₁ * η ^ 4 * (X : ℝ) ^ 3 * Real.log X := hcent
+      _ ≤ 16 * C₁ * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+          nlinarith only [hlog5,
+            mul_le_mul_of_nonneg_left hlog5
+              (by positivity : (0 : ℝ) ≤ C₁ * η ^ 4 * (X : ℝ) ^ 3)]
+  have hsplit := coefficient_split328 (Finset.Icc 1 X)
+    (fun N => offRational432 ϕ G X N ϑ η) (fun N => continuousTail405 ϕ G X N ϑ η)
+  have hdiff : ∀ N ∈ Finset.Icc 1 X,
+      ‖offRational432 ϕ G X N ϑ η - continuousTail405 ϕ G X N ϑ η‖ ^ 2 =
+        ‖centralAlias432 ϕ G X N ϑ η‖ ^ 2 := by
+    intro N _
+    have h : offRational432 ϕ G X N ϑ η - continuousTail405 ϕ G X N ϑ η =
+        -centralAlias432 ϕ G X N ϑ η := by
+      unfold offRational432
+      ring
+    rw [h, norm_neg]
+  rw [Finset.sum_congr rfl hdiff] at hsplit
+  have hsum : (∑ N ∈ Finset.Icc 1 X, ‖continuousTail405 ϕ G X N ϑ η‖ ^ 2) +
+      ∑ N ∈ Finset.Icc 1 X, ‖centralAlias432 ϕ G X N ϑ η‖ ^ 2 ≤
+        (C₀ + 16 * C₁) * (η ^ 4 * (X : ℝ) ^ 3 * Real.log (X : ℝ) ^ 5) := by
+    nlinarith only [hcont, hcent5]
+  nlinarith only [hsplit, hsum]
 
 /-- The exact original tail statement assembled from the smaller continuous leaf.
 CONDITIONAL ON off_rational_family432. No direct sorry occurs in this assembly. -/

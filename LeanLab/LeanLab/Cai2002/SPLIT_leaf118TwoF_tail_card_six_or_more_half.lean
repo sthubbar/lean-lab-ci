@@ -216,6 +216,114 @@ theorem leaf118TwoF_card_six_simplex_approx (K : ℝ) (hK : 0 < K) (ε : ℝ) (h
         (∏ p ∈ PP, (1 - g p)) * (F + ε / 4)
   := by
   sorry
+
+private lemma six_integral_Ioo_indicator (a b : ℝ) (f : ℝ → ℝ) (hab : a ≤ b) :
+    (∫ x : ℝ, if a < x ∧ x < b then f x else 0) = ∫ x in a..b, f x := by
+  have hfun : (fun x : ℝ => if a < x ∧ x < b then f x else 0) = (Set.Ioo a b).indicator f := by
+    ext x
+    by_cases h : a < x ∧ x < b <;> simp [Set.indicator, Set.mem_Ioo, h]
+  rw [hfun, MeasureTheory.integral_indicator measurableSet_Ioo]
+  rw [intervalIntegral.integral_of_le hab, MeasureTheory.integral_Ioc_eq_integral_Ioo]
+
+private lemma six_integral_inv_sq_Ioo {L U : ℝ} (hL : 0 < L) (hLU : L < U) :
+    (∫ e : ℝ, if L < e ∧ e < U then (e ^ 2)⁻¹ else 0) = L⁻¹ - U⁻¹ := by
+  rw [six_integral_Ioo_indicator L U (fun e : ℝ => (e ^ 2)⁻¹) hLU.le]
+  have hderiv : ∀ x ∈ Set.uIcc L U, HasDerivAt (fun y : ℝ => -(y)⁻¹) (x ^ 2)⁻¹ x := by
+    intro x hx
+    rw [Set.uIcc_of_le hLU.le] at hx
+    have hx0 : x ≠ 0 := by nlinarith [hx.1, hL]
+    have h := (hasDerivAt_id x).inv hx0
+    convert h.neg using 1
+    · ext y; simp
+    · simp [id_eq]; field_simp
+  have hint : IntervalIntegrable (fun x : ℝ => (x ^ 2)⁻¹) MeasureTheory.volume L U := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le hLU.le]
+    apply ContinuousOn.inv₀ (by fun_prop)
+    intro x hx
+    nlinarith [hx.1, hL]
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
+  rw [h]
+  ring
+
+/-- The innermost t7 integral of the cardinality-six model integrand in closed form. -/
+private lemma six_inner_t7_eq (t1 t2 t3 t4 t5 t6 : ℝ) :
+    (∫ t7 : ℝ, if 0 < t7 ∧ t7 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧
+        t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        1 < t1 + t2 + t3 + t4 + t5 + t6 + 3 * t7 then
+          (t1 * t2 * t3 * t4 * t5 * t6 * t7 ^ 2)⁻¹ else 0)
+    = if 0 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧ t1 < 1 / 2 ∧
+        3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        (1 - t1 - t2 - t3 - t4 - t5 - t6) / 3 < t6 then
+        (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ *
+          (((1 - t1 - t2 - t3 - t4 - t5 - t6) / 3)⁻¹ - t6⁻¹) else 0 := by
+  by_cases hbase : 0 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧ t1 < 1 / 2 ∧
+      3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1
+  · obtain ⟨h60, h65, h54, h43, h32, h21, h1h, h13, h123, h12345⟩ := hbase
+    have h50 : 0 < t5 := by linarith
+    have h40 : 0 < t4 := by linarith
+    have h30 : 0 < t3 := by linarith
+    have h20 : 0 < t2 := by linarith
+    have h10 : 0 < t1 := by linarith
+    set L : ℝ := (1 - t1 - t2 - t3 - t4 - t5 - t6) / 3 with hLdef
+    have hLpos : 0 < L := by
+      rw [hLdef]
+      linarith
+    have hcond : ∀ e : ℝ, (0 < e ∧ e < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧
+        t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        1 < t1 + t2 + t3 + t4 + t5 + t6 + 3 * e) ↔ (L < e ∧ e < t6) := by
+      intro e
+      constructor
+      · rintro ⟨_, he6, _, _, _, _, _, _, _, _, _, hsum⟩
+        refine ⟨?_, he6⟩
+        rw [hLdef]
+        linarith
+      · rintro ⟨hLe, he6⟩
+        refine ⟨by linarith, he6, h65, h54, h43, h32, h21, h1h, h13, h123, h12345, ?_⟩
+        have h3L : 3 * L = 1 - t1 - t2 - t3 - t4 - t5 - t6 := by rw [hLdef]; ring
+        linarith
+    have hfun : (fun e : ℝ => if 0 < e ∧ e < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧
+        t2 < t1 ∧ t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧
+        t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧ 1 < t1 + t2 + t3 + t4 + t5 + t6 + 3 * e then
+          (t1 * t2 * t3 * t4 * t5 * t6 * e ^ 2)⁻¹ else 0)
+        = fun e : ℝ => if L < e ∧ e < t6 then
+            (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ * (e ^ 2)⁻¹ else 0 := by
+      funext e
+      by_cases he : L < e ∧ e < t6
+      · rw [if_pos ((hcond e).mpr he), if_pos he]
+        rw [← mul_inv]
+      · rw [if_neg (fun h => he ((hcond e).mp h)), if_neg he]
+    rw [hfun]
+    have hfactor : (∫ e : ℝ, if L < e ∧ e < t6 then
+          (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ * (e ^ 2)⁻¹ else 0)
+        = (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ *
+            (∫ e : ℝ, if L < e ∧ e < t6 then (e ^ 2)⁻¹ else 0) := by
+      rw [← MeasureTheory.integral_const_mul]
+      apply MeasureTheory.integral_congr_ae
+      filter_upwards with e
+      by_cases he : L < e ∧ e < t6 <;> simp [he]
+    rw [hfactor]
+    by_cases hL6 : L < t6
+    · rw [six_integral_inv_sq_Ioo hLpos hL6,
+        if_pos ⟨h60, h65, h54, h43, h32, h21, h1h, h13, h123, h12345, hL6⟩]
+    · have hzero : (fun e : ℝ => if L < e ∧ e < t6 then (e ^ 2)⁻¹ else 0) = fun _ : ℝ => 0 := by
+        funext e
+        rw [if_neg (fun h => hL6 (lt_trans h.1 h.2))]
+      rw [hzero, MeasureTheory.integral_zero, mul_zero, if_neg (fun h => hL6 h.2.2.2.2.2.2.2.2.2.2)]
+  · have hzero : (fun e : ℝ => if 0 < e ∧ e < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧
+        t2 < t1 ∧ t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧
+        t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧ 1 < t1 + t2 + t3 + t4 + t5 + t6 + 3 * e then
+          (t1 * t2 * t3 * t4 * t5 * t6 * e ^ 2)⁻¹ else 0) = fun _ : ℝ => 0 := by
+      funext e
+      rw [if_neg]
+      intro h
+      obtain ⟨he0, he6, h65, h54, h43, h32, h21, h1h, h13, h123, h12345, _⟩ := h
+      exact hbase ⟨by linarith, h65, h54, h43, h32, h21, h1h, h13, h123, h12345⟩
+    rw [hzero, MeasureTheory.integral_zero, if_neg]
+    intro h
+    obtain ⟨h60, h65, h54, h43, h32, h21, h1h, h13, h123, h12345, _⟩ := h
+    exact hbase ⟨h60, h65, h54, h43, h32, h21, h1h, h13, h123, h12345⟩
+
 open Classical in
 /-- LEAF: the seven-variable model integral of the cardinality-six chains stays below the rational
 share of the available tail constant that the assembly reserves for the base rank. -/
@@ -228,6 +336,8 @@ theorem leaf118TwoF_card_six_simplex_budget :
           (t1 * t2 * t3 * t4 * t5 * t6 * t7 ^ 2)⁻¹
         else 0);
     F ≤ 9 / 250 := by
+  dsimp only
+  simp only [six_inner_t7_eq]
   sorry
 open Classical in
 /-- LEAF: the chains of cardinality at least eight but still inside the growing rank cutoff, the

@@ -24,7 +24,7 @@ measurable, as the preimage of the closed ray `(-∞, m]` under the continuous
 coordinate map. -/
 theorem LEAF_g_piece_window_diagonal_lower_half_line_measurable (m : ℕ) :
     MeasurableSet {u : ℝ | u ≤ (m : ℝ)} := by
-  sorry
+  exact measurableSet_Iic
 
 /-- LEAF 2 of 3. Step: the half-line cut at a natural index after the affine
 window map `u ↦ u + u * z` is measurable, as the preimage of the closed ray
@@ -32,14 +32,16 @@ window map `u ↦ u + u * z` is measurable, as the preimage of the closed ray
 parameter, including `z = -1` and negative values. -/
 theorem LEAF_g_piece_window_diagonal_upper_half_line_measurable (m : ℕ) (z : ℝ) :
     MeasurableSet {u : ℝ | (m : ℝ) ≤ u + u * z} := by
-  sorry
+  have hf : Measurable fun u : ℝ => u + u * z := by fun_prop
+  exact hf measurableSet_Ici
 
 /-- LEAF 3 of 3. Step: rewrite the moving-window membership conjunction as the
 intersection of the two half-line membership sets. -/
 theorem LEAF_g_piece_window_diagonal_set_eq_inter (m : ℕ) (z : ℝ) :
     {u : ℝ | u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z} =
       {u : ℝ | u ≤ (m : ℝ)} ∩ {u : ℝ | (m : ℝ) ≤ u + u * z} := by
-  sorry
+  ext u
+  simp
 
 /-- The target statement, assembled from the three leaves with no sorry. The
 set identity rewrites the moving-window set as an intersection, and the two

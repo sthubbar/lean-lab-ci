@@ -10,6 +10,7 @@ import Mathlib.Data.Real.Sqrt
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import LeanLab.Ternary.Decomp580b
+import LeanLab.Ternary.SPLIT_psi_explicit_bklnw
 
 namespace LeanLab.Ternary.Feed1122Decomp580b
 
@@ -73,9 +74,17 @@ theorem psi_explicit_bklnw (t : ℝ) (ht : 100 < t) :
       = Chebyshev.psi t := by
     rw [Chebyshev.psi_eq_sum_Icc, ← Nat.range_succ_eq_Icc_zero]
   rw [hsum]
-  -- The explicit error bounds |psi t - t| <= c(t) are BKLNW 2021 (arXiv 2002.11068v2)
-  -- (A.26), Corollary 15.1 and Table 8; no Mathlib lemma supplies them.
-  sorry
+  -- Case split on the three regimes of the explicit BKLNW bound
+  -- (arXiv 2002.11068v2, (A.26), Corollary 15.1, Table 8).
+  by_cases h₂ : t ≤ (1e19 : ℝ)
+  · rw [if_pos h₂]
+    exact LeanLab.Ternary.SplitPsiExplicitBklnw.psi_bklnw_small t ht h₂
+  · rw [if_neg h₂]
+    by_cases h₃ : t ≤ Real.exp 50
+    · rw [if_pos h₃]
+      exact LeanLab.Ternary.SplitPsiExplicitBklnw.psi_bklnw_mid t (lt_of_not_ge h₂) h₃
+    · rw [if_neg h₃]
+      exact LeanLab.Ternary.SplitPsiExplicitBklnw.psi_bklnw_large t (lt_of_not_ge h₃)
 
 /-- Finite check, kernel decide: lcm of 1 to k is at most 7 to the k for k up to 100.
 Pass 4 helper for psi_small_range. -/
