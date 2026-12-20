@@ -28,7 +28,25 @@ theorem LEAF_L8_parameter_bounds {B ε η : ℝ} (hB : 0 < B) (hε : 0 < ε) (h�
       X ^ (7 / 18 : ℝ) ≤ (windowY X ε) ^ (2 / 3 : ℝ) ∧
       (windowY X ε) ^ (2 / 3 : ℝ) ≤ windowY X ε ∧
       1 ≤ windowY X ε := by
-  sorry
+  obtain ⟨X9, hparams⟩ := LEAF_L9_parameters hB hε hε' hη
+  refine ⟨max X9 3, ?_⟩
+  intro X hX
+  set Y := windowY X ε with hY
+  have hparams' := hparams X (le_trans (le_max_left _ _) hX)
+  dsimp only at hparams'
+  obtain ⟨hL2, hP1, hK, hthird, hRone, hz0e, hP4, hlogz, hratio, hlogR⟩ := hparams'
+  have hX3 : (3 : ℝ) ≤ X := le_trans (le_max_right _ _) hX
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  have hY1 : 1 ≤ Y := by dsimp [Y, windowY]; exact Real.one_le_rpow hX1 (by positivity)
+  have hKbase : X ^ (7 / 18 : ℝ) ≤ Y ^ (2 / 3 : ℝ) := by
+    change X ^ (7 / 18 : ℝ) ≤ (X ^ (7 / 12 + ε / 2 : ℝ)) ^ (2 / 3 : ℝ)
+    rw [← Real.rpow_mul hX0.le]
+    exact Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)
+  refine ⟨hX3, hP1, hK, hKbase, ?_, hY1⟩
+  calc
+    Y ^ (2 / 3 : ℝ) ≤ Y ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)
+    _ = Y := Real.rpow_one Y
 
 /-- LEAF: Step 2, the width side conditions.  With 1 at most P,
 4 P^6 at most K, K at most Y, and K P^(-4) at most H at most Y P^(-4),
@@ -39,7 +57,7 @@ theorem LEAF_L8_width_conditions {P H Y K : ℝ} (hP1 : 1 ≤ P) (hK : 4 * P ^ 6
     (Y * P ^ (-2 : ℤ) / P)⁻¹ ≤ (H / P)⁻¹ ∧
       P * ((Y * P ^ (-2 : ℤ) / P)⁻¹ + (H / P)⁻¹) < 1 ∧
       0 ≤ (Y * P ^ (-2 : ℤ) / P)⁻¹ := by
-  sorry
+  exact BlockSplit628.widths_small hP1 hK hKY hHlo hHhi
 
 /-- LEAF: Step 3, expansion of termA over the inner major arcs.  Under
 the width conditions, the integral over the inner major arcs splits as
@@ -55,7 +73,7 @@ theorem LEAF_L8_termA_arc_expansion (X Y H P : ℝ) (n : ℕ) (hP1 : 1 ≤ P)
         ∫ α in Set.Ioc (0 : ℝ) 1 ∩ arc (Y * P ^ (-2 : ℤ) / P) v,
           fourier (-(n : ℤ)) (α : AddCircle (1 : ℝ)) *
             (T1 X Y (α - v.2 / v.1) * T2 Y P (α - v.2 / v.1)) := by
-  sorry
+  exact BlockSplit628.termA_eq_general X Y H P n hP1 hδ hs hδ0
 
 /-- LEAF: Step 4, arc parameter comparison.  Under the width conditions,
 the arc sum with the inner cutoff parameter Y P^(-2) / P equals the same
