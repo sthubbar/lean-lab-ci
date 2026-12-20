@@ -69,11 +69,91 @@ def display52RHS (x : ℝ) : ℝ :=
   11.4096 * √x / log x ^ 2 + 1.4262 * x ^ ((1 : ℝ) / 4) / log 2
   - 2.8524 * x ^ ((1 : ℝ) / 4) / log x - 11.4096 * x ^ ((1 : ℝ) / 4) / log x ^ 2
 
+namespace Thm3Aux
+
+/-- PROVED: `psiAP` is nonnegative. -/
+theorem psiAP_nonneg (q a : ℕ) (x : ℝ) : 0 ≤ psiAP q a x :=
+  sum_nonneg fun _ _ => ArithmeticFunction.vonMangoldt_nonneg
+
+/-- PROVED: `psiAP q a x ≤ ψ x`, dropping the congruence condition. -/
+theorem psiAP_le_psi (q a : ℕ) (x : ℝ) : psiAP q a x ≤ Chebyshev.psi x := by
+  unfold psiAP
+  rw [Chebyshev.psi]
+  calc _ ≤ ∑ n ∈ Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℝ) :=
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+          (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+    _ = _ := by
+        congr 1
+
+/-- PROVED: `R₁(q) > 0` for `q ≥ 3`. -/
+theorem R1_pos (q : ℕ) (hq : 3 ≤ q) : 0 < R1 q := by
+  have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hlq : 1 < log (q : ℝ) := by
+    rw [Real.lt_log_iff_exp_lt (by linarith)]
+    linarith [Real.exp_one_lt_d9]
+  have hllq : 0 < log (log (q : ℝ)) := Real.log_pos hlq
+  have hs : 0 ≤ √(q : ℝ) := Real.sqrt_nonneg _
+  unfold R1
+  split_ifs
+  · nlinarith [mul_nonneg hs (by linarith : (0 : ℝ) ≤ log q)]
+  · nlinarith
+  · nlinarith [mul_pos hllq (by nlinarith : (0 : ℝ) < log q ^ 2)]
+
+/-- PROVED: `124.318 √x < thm3RHS q x` for `q ≥ 3`, `x ≥ 2`; every term is nonnegative. -/
+theorem rhs_gt (q : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : 2 ≤ x) : 124.318 * √x < thm3RHS q x := by
+  have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hlq : 0 ≤ log (q : ℝ) := Real.log_nonneg (by linarith)
+  have hlx : 0 < log x := Real.log_pos (by linarith)
+  have hsx : 0 ≤ √x := Real.sqrt_nonneg _
+  have hR := R1_pos q hq
+  have hphi : (0 : ℝ) < (q.totient : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr (by omega)
+  have t1 : 0 ≤ (1 / (8 * π * (q.totient : ℝ)) + 1 / (6 * π)) * √x * log x ^ 2 := by
+    have := Real.pi_pos
+    positivity
+  have t2 : 0 ≤ (0.184 * log q + 8.250) * √x * log x :=
+    mul_nonneg (mul_nonneg (by linarith) hsx) hlx.le
+  have t3 : 124.318 * √x ≤ (5.314 * log q + 124.318) * √x :=
+    mul_le_mul_of_nonneg_right (by linarith) hsx
+  have t4 : 0 ≤ (5.048 * log q ^ 2 + 109.573 * log q + 725.316) * √x / log x :=
+    div_nonneg (mul_nonneg (by positivity) hsx) hlx.le
+  have t5 : 0 ≤ (2.015 * log q + 0.5) * log x := mul_nonneg (by linarith) hlx.le
+  unfold thm3RHS
+  linarith
+
+/-- PROVED: Theorem 3 on the range `2 ≤ x < 10001`, unconditionally, from
+`ψ(t) ≤ t log 3` there. -/
+theorem thm3_small (q a : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : 2 ≤ x) (hx' : x < 10001) :
+    |psiAP q a x - x / (q.totient : ℝ)| < thm3RHS q x := by
+  have hR := rhs_gt q x hq hx
+  have hψ := LeanLab.Common.PsiTheta.psi_le_log3_mul (by linarith : (0 : ℝ) ≤ x) hx'
+  have hl3 := LeanLab.Common.PsiTheta.log_three_lt
+  have hA := psiAP_le_psi q a x
+  have hA0 := psiAP_nonneg q a x
+  have hphi : (1 : ℝ) ≤ (q.totient : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr (by omega)
+  have hB : x / (q.totient : ℝ) ≤ x := div_le_self (by linarith) hphi
+  have hB0 : 0 ≤ x / (q.totient : ℝ) := div_nonneg (by linarith) (by linarith)
+  have hsx : √x * √x = x := Real.mul_self_sqrt (by linarith)
+  have hs0 : 0 ≤ √x := Real.sqrt_nonneg _
+  have hs1 : √x < 100.01 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    linarith
+  have hx1 : x ≤ 100.01 * √x := by nlinarith
+  have hψ' : Chebyshev.psi x ≤ 1.11 * x := by nlinarith
+  rw [abs_sub_lt_iff]
+  constructor <;> nlinarith
+
+end Thm3Aux
+
 /-- LEAF: EP2022 Theorem 3 p. 3, GRH bound for psi of x, q, a. HARD, the analytic core of
 the paper, Section 3, from the explicit formula for psi of x and chi. -/
 theorem thm3 (hG : GRH) (q a : ℕ) (x : ℝ) (ha : Nat.Coprime a q) (hq : 3 ≤ q) (hx : 2 ≤ x) :
     |psiAP q a x - x / (q.totient : ℝ)| < thm3RHS q x := by
-  sorry
+  by_cases hx' : x < 10001
+  · exact Thm3Aux.thm3_small q a x hq hx hx'
+  · -- x ≥ 10001: needs the explicit formula for ψ(x, χ) under GRH, EP2022 Section 3.
+    sorry
 
 namespace Lemma31Aux
 

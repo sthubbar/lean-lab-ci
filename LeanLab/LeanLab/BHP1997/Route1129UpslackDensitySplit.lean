@@ -40,7 +40,170 @@ theorem upslack_density_term_g {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperG ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  obtain ⟨ω, hω, hz⟩ := Task308.buchstab_model_exists
+  let s := upperC1 ε
+  let B := max 4 (Real.exp 1)
+  let Z := fun Y : ℝ => ⌈Y ^ s⌉₊
+  let W := fun Y : ℝ => Real.log (Z Y : ℝ)
+  let D := fun x : ℝ => fun m : ℕ =>
+    let Y := x ^ (11 / 20 + ε)
+    if B ≤ Y then Real.log Y / W Y * ω (Real.log (m : ℝ) / W Y) else 0
+  have hs : 0 < s := by
+    have h := (upper_grid_parameters hε.le hε8).1
+    dsimp [s, upperC1]
+    linarith
+  have hs₂ : s ≤ 1 / 2 := by dsimp [s, upperC1]; linarith
+  have hBounds (Y : ℝ) (hY : B ≤ Y) :
+      0 < W Y ∧ s * Real.log Y ≤ W Y ∧ (Z Y : ℝ) ≤ Y ∧ 1 ≤ Real.log Y := by
+    have h4 : 4 ≤ Y := (le_max_left _ _).trans hY
+    have h₀ : 0 < Y := by linarith
+    have h₁ : 1 ≤ Y := by linarith
+    have hL : 1 ≤ Real.log Y :=
+      (Real.le_log_iff_exp_le h₀).mpr ((le_max_right _ _).trans hY)
+    have hZpow : Y ^ s ≤ (Z Y : ℝ) := Nat.le_ceil _
+    have hpow : Y ^ s ≤ Real.sqrt Y := by
+      rw [Real.sqrt_eq_rpow]
+      exact Real.rpow_le_rpow_of_exponent_le h₁ hs₂
+    have hsq : Real.sqrt Y ≤ Y / 2 := by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      nlinarith [mul_nonneg (show 0 ≤ Y - 4 by linarith) h₀.le]
+    have hZ : (Z Y : ℝ) ≤ Y := by
+      have hc : (Z Y : ℝ) < Y ^ s + 1 := Nat.ceil_lt_add_one (by positivity)
+      linarith
+    have hW : s * Real.log Y ≤ W Y := by
+      rw [← Real.log_rpow h₀]
+      exact Real.log_le_log (Real.rpow_pos_of_pos h₀ _) hZpow
+    exact ⟨(by positivity : 0 < s * Real.log Y).trans_le hW, hW, hZ, hL⟩
+  refine ⟨D, s⁻¹ * s⁻¹, ?_, ?_⟩
+  · intro x m hm n hn
+    let Y := x ^ (11 / 20 + ε)
+    change |(if B ≤ Y then _ else 0) - (if B ≤ Y then _ else 0)| ≤ _
+    by_cases hY : B ≤ Y
+    · simp only [ite_eq_left hY]
+      obtain ⟨hW, hWL, hZ, hLY⟩ := hBounds Y hY
+      have h₀ : 0 < Y := (by norm_num : 0 < (4 : ℝ)).trans_le ((le_max_left _ _).trans hY)
+      have hmY : Y ≤ (m : ℝ) := (upslack_del_mem_bounds hm).1.le
+      have hnY : Y ≤ (n : ℝ) := (upslack_del_mem_bounds hn).1.le
+      have hLog (v : ℕ) (hv : Y ≤ (v : ℝ)) : 1 ≤ Real.log (v : ℝ) / W Y := by
+        apply (le_div_iff₀ hW).mpr
+        rw [one_mul]
+        have hZpos : 0 < (Z Y : ℝ) := (Real.rpow_pos_of_pos h₀ s).trans_le (Nat.le_ceil _)
+        exact Real.log_le_log hZpos (hZ.trans hv)
+      have hratio : Real.log Y / W Y ≤ s⁻¹ := by
+        rw [inv_eq_one_div]
+        apply (div_le_div_iff₀ hW hs).mpr
+        simpa only [one_mul, mul_comm] using hWL
+      have hsW : s ≤ W Y :=
+        (by simpa using mul_le_mul_of_nonneg_left hLY hs.le : s ≤ s * Real.log Y).trans hWL
+      rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ Real.log Y / W Y)]
+      calc
+        _ ≤ (Real.log Y / W Y) * |Real.log (m : ℝ) / W Y - Real.log (n : ℝ) / W Y| :=
+          mul_le_mul_of_nonneg_left (LowerShortC165.buchstab_lipschitz_abs hω hz (hLog m hmY) (hLog n hnY))
+            (by positivity)
+        _ = (Real.log Y / W Y) * (|Real.log (m : ℝ) - Real.log (n : ℝ)| / W Y) := by
+          rw [← sub_div, abs_div, abs_of_pos hW]
+        _ ≤ s⁻¹ * ((|(m : ℝ) - n| / Y) / s) := by
+          gcongr
+          exact upslack_del_abs_log_sub_le h₀ hmY hnY
+        _ = _ := by change _ = _ * _ / Y; ring
+    · simp only [ite_eq_right hY, sub_self, abs_zero]
+      have h₀ : 0 ≤ Y := (upslack_del_mem_bounds hm).2.2.trans' (by norm_num)
+      positivity
+  · intro A hA
+    obtain ⟨C₀, hC₀, hRough⟩ :=
+      LowerShortC165.rough_interval_density ω hω hz (c := s / 2) (by positivity) A hA
+    let U := max B C₀
+    let C := max (max (U ^ 2) (Real.exp 1)) (2 * C₀ * (2 : ℝ) ^ A)
+    refine ⟨C, fun x hx t ht => ?_⟩
+    let Y := x ^ (11 / 20 + ε)
+    have hxexp : Real.exp 1 ≤ x := ((le_max_right _ _).trans (le_max_left _ _)).trans hx
+    have hx₀ := (Real.exp_pos 1).trans_le hxexp
+    have hx₁ : 1 ≤ x := (by simp : (1 : ℝ) ≤ Real.exp 1).trans hxexp
+    have hX : U ≤ Y := Decomp514a.shortY_ge_of_sq_le hε hx₁
+      (((le_max_left _ _).trans (le_max_left _ _)).trans hx)
+    have hY : B ≤ Y := (le_max_left _ _).trans hX
+    obtain ⟨hW, _, _, hLY⟩ := hBounds Y hY
+    have hlogY : 0 < Real.log Y := zero_lt_one.trans_le hLY
+    have hY₄ : 4 ≤ Y := (le_max_left _ _).trans hY
+    have hY₀ : 0 < Y := by linarith
+    have hZ : (2 * Y) ^ (s / 2) ≤ (Z Y : ℝ) := by
+      calc
+        _ ≤ (Y ^ (2 : ℝ)) ^ (s / 2) := Real.rpow_le_rpow (by positivity)
+          (by rw [Real.rpow_two]; nlinarith [mul_nonneg (show 0 ≤ Y - 2 by linarith) hY₀.le]) (by positivity)
+        _ = Y ^ s := by rw [← Real.rpow_mul hY₀.le]; congr 1; ring
+        _ ≤ _ := Nat.le_ceil _
+    have hc₂Y : C₀ ≤ 2 * Y := by linarith [(le_max_right _ _ : C₀ ≤ U).trans hX]
+    have hxL : 0 < Real.log x := Real.log_pos ((by simp : (1 : ℝ) < Real.exp 1).trans_le hxexp)
+    have hlogScale : Real.log x / 2 ≤ Real.log (2 * Y) := by
+      have hy : Real.log x / 2 ≤ Real.log Y := by
+        change _ ≤ Real.log (x ^ (11 / 20 + ε))
+        rw [Real.log_rpow hx₀]
+        nlinarith [mul_nonneg hε.le hxL.le]
+      exact hy.trans (Real.log_le_log hY₀ (by linarith))
+    have hsave : Real.log (2 * Y) ^ (-A) ≤ (2 : ℝ) ^ A * Real.log x ^ (-A) := by
+      calc
+        _ ≤ (Real.log x / 2) ^ (-A) :=
+          Real.rpow_le_rpow_of_nonpos (by positivity) hlogScale (by linarith)
+        _ = _ := by
+          rw [Real.div_rpow hxL.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2),
+            div_inv_eq_mul, mul_comm]
+    by_cases htY : Y ≤ t
+    · have ht₀ := hY₀.le.trans htY
+      rw [Decomp514a.rightInterval_filter_eq ε x t ht₀, min_eq_right (Nat.floor_mono ht)]
+      let a := ⌊Y⌋₊
+      let b := ⌊t⌋₊
+      have ha : 1 ≤ a := Nat.le_floor (by exact_mod_cast (show (1 : ℝ) ≤ Y by linarith))
+      have hb : (b : ℝ) ≤ 2 * Y := (Nat.floor_le ht₀).trans ht
+      have hR := hRough (2 * Y) hc₂Y (Z Y) hZ a b ha hb
+      have hsum :
+          (∑ m ∈ Finset.Ioc a b, (upperG ε Y m - D x m / Real.log Y)) =
+          ∑ m ∈ Finset.Ioc a b,
+            (Task308.roughIndicator m (Z Y) - ω (Real.log (m : ℝ) / W Y) / W Y) := by
+        refine Finset.sum_congr rfl fun m hm => ?_
+        have hm₀ : m ≠ 0 := by have := (Finset.mem_Ioc.mp hm).1; omega
+        have he : upperG ε Y m = Task308.roughIndicator m (Z Y) := by
+          unfold upperG upperRough
+          change (if ∀ p ∈ m.primeFactors, Y ^ s ≤ (p : ℝ) then (1 : ℝ) else 0) = _
+          by_cases hsupp : ∀ p ∈ m.primeFactors, Y ^ s ≤ (p : ℝ)
+          · rw [ite_eq_left hsupp]
+            symm
+            refine (Task308.rough_indicator_support _ _).mpr fun p hp hpZ hpm => ?_
+            exact (not_lt_of_ge (Nat.ceil_le.mpr (hsupp p (Nat.mem_primeFactors.mpr ⟨hp, hpm, hm₀⟩)))) hpZ
+          · rw [ite_eq_right hsupp]
+            unfold Task308.roughIndicator
+            rw [ite_eq_right]
+            intro h
+            apply hsupp
+            intro p hp
+            obtain ⟨hpp, hpm, _⟩ := Nat.mem_primeFactors.mp hp
+            have h' := (Task308.rough_indicator_support m (Z Y)).mp
+              (show Task308.roughIndicator m (Z Y) = 1 from ite_eq_left h)
+            change Y ^ s ≤ (p : ℝ)
+            exact Nat.ceil_le.mp (le_of_not_gt fun hlt => h' p hpp hlt hpm)
+        rw [he]
+        dsimp only [D]
+        rw [ite_eq_left hY]
+        change _ - (Real.log Y / W Y * ω (Real.log (m : ℝ) / W Y)) / Real.log Y = _
+        field_simp [hlogY.ne', hW.ne']
+        <;> ring
+      rw [show (∑ m ∈ Finset.Ioc ⌊Y⌋₊ ⌊t⌋₊,
+        (upperG ε Y m - D x m / Real.log Y)) = _ from hsum]
+      calc
+        _ ≤ C₀ * (b : ℝ) * Real.log (2 * Y) ^ (-A) := hR
+        _ ≤ C₀ * (2 * Y) * ((2 : ℝ) ^ A * Real.log x ^ (-A)) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hb hC₀.le) hsave
+            (Real.rpow_nonneg ((by positivity : 0 < Real.log x / 2).trans_le hlogScale).le _)
+            (by positivity)
+        _ = (2 * C₀ * (2 : ℝ) ^ A) * Y * Real.log x ^ (-A) := by ring
+        _ ≤ _ := by gcongr; exact le_max_right _ _
+    · have he : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) = ∅ := by
+        apply Finset.eq_empty_iff_forall_notMem.mpr
+        intro m hm
+        obtain ⟨hJ, hmt⟩ := Finset.mem_filter.mp hm
+        exact htY ((upslack_del_mem_bounds hJ).1.le.trans hmt)
+      rw [he, Finset.sum_empty, abs_zero]
+      have hC : 0 ≤ C := (Real.exp_pos 1).le.trans ((le_max_right _ _).trans (le_max_left _ _))
+      positivity
 
 /-- LEAF: P0069 page 53, "from the prime number theorem", for the second term h_m, the sum over
 p1 n2 = m with `Y^c1 <= p1 < Y^c4` of psi(n2, Y^c1). Same shape as the leaf for g: a local density
@@ -82,6 +245,203 @@ theorem upslack_density_term_kept {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 1
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
   sorry
 
+/-- P0069 pages 51 and 53. A bounded prefix sum and a Lipschitz bound
+control a profile at each index by its average on a nearby subinterval. -/
+theorem upper_prefix_lipschitz_pointwise {a b n : ℕ} (hn : 0 < n) (hab : a + n ≤ b)
+    {f : ℕ → ℝ} {K E : ℝ} (hK : 0 ≤ K)
+    (hLip : ∀ i ∈ Finset.Ioc a b, ∀ j ∈ Finset.Ioc a b,
+      |f i - f j| ≤ K * |(i : ℝ) - j|)
+    (hPre : ∀ t : ℕ, t ≤ b → |∑ i ∈ Finset.Ioc a t, f i| ≤ E)
+    {m : ℕ} (hm : m ∈ Finset.Ioc a b) :
+    |f m| ≤ 2 * E / (n : ℝ) + K * n := by
+  obtain ⟨ham, hmb⟩ := Finset.mem_Ioc.mp hm
+  let s := min (m - 1) (b - n)
+  have has : a ≤ s := le_min (by omega) (by omega)
+  have hsm : s < m := (min_le_left _ _).trans_lt (by omega)
+  have hsb : s + n ≤ b := by have := min_le_right (m - 1) (b - n); omega
+  have hms : m ≤ s + n := by
+    rcases le_total (m - 1) (b - n) with hh | hh
+    · dsimp only [s]; rw [min_eq_left hh]; omega
+    · dsimp only [s]; rw [min_eq_right hh]; omega
+  let R := Finset.Ioc s (s+n)
+  have hR : ∀ j ∈ R, j ∈ Finset.Ioc a b ∧ |(m : ℝ) - j| ≤ n := by
+    intro j hj
+    obtain ⟨hsj, hjs⟩ := Finset.mem_Ioc.mp hj
+    refine ⟨Finset.mem_Ioc.mpr ⟨has.trans_lt hsj, hjs.trans hsb⟩, abs_le.mpr ⟨?_, ?_⟩⟩
+    · have h : j ≤ m + n := by omega
+      have hr : (j : ℝ) ≤ (m : ℝ) + n := by exact_mod_cast h
+      linarith
+    · have h : m ≤ j + n := by omega
+      have hr : (m : ℝ) ≤ (j : ℝ) + n := by exact_mod_cast h
+      linarith
+  have hSum : |∑ j ∈ R, f j| ≤ 2 * E := by
+    have h := Finset.sum_union (s₁ := Finset.Ioc a s) (s₂ := R)
+      (f := f) (Finset.Ioc_disjoint_Ioc_of_le le_rfl)
+    have heq : Finset.Ioc a s ∪ R = Finset.Ioc a (s+n) :=
+      Finset.Ioc_union_Ioc_eq_Ioc has (Nat.le_add_right s n)
+    rw [heq] at h
+    have hsub : ∑ j ∈ R, f j = (∑ j ∈ Finset.Ioc a (s+n), f j) - ∑ j ∈ Finset.Ioc a s, f j := by
+      linarith
+    rw [hsub]
+    calc
+      _ ≤ |∑ j ∈ Finset.Ioc a (s+n), f j| + |∑ j ∈ Finset.Ioc a s, f j| := by
+        simpa using abs_sub_le (∑ j ∈ Finset.Ioc a (s+n), f j) 0 (∑ j ∈ Finset.Ioc a s, f j)
+      _ ≤ _ := by linarith [hPre (s+n) hsb, hPre s (by omega)]
+  have hcard : R.card = n := by simp [R, Nat.card_Ioc]
+  have hDeviation : |∑ j ∈ R, (f m - f j)| ≤ (n : ℝ) * (K * n) := by
+    calc
+      _ ≤ ∑ j ∈ R, |f m - f j| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _ ∈ R, K * n := Finset.sum_le_sum fun j hj =>
+        (hLip m hm j (hR j hj).1).trans (mul_le_mul_of_nonneg_left (hR j hj).2 hK)
+      _ = _ := by simp [hcard, nsmul_eq_mul]
+  have hid : (n : ℝ) * f m = (∑ j ∈ R, (f m - f j)) + ∑ j ∈ R, f j := by
+    simp [Finset.sum_sub_distrib, hcard, nsmul_eq_mul]
+  have hp : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hbnd : (n : ℝ) * |f m| ≤ (n : ℝ) * (K * n) + 2 * E := by
+    rw [← show |(n : ℝ) * f m| = (n : ℝ) * |f m| by rw [abs_mul, abs_of_pos hp], hid]
+    exact (abs_add_le _ _).trans (add_le_add hDeviation hSum)
+  apply (mul_le_mul_iff_right₀ hp).mp
+  convert hbnd using 1
+  field_simp
+  ring
+
+/-- P0069 pages 51 and 53. Two Lipschitz profiles of the same sieve weight
+that approximate every prefix to logarithmic precision agree uniformly on J
+up to any positive tolerance for sufficiently large x. -/
+theorem upper_raw_profiles_agree {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    {D D' : ℝ → ℕ → ℝ} {K K' : ℝ}
+    (hLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
+      |D x m - D x n| ≤ K * |(m : ℝ) - n| / x ^ (11 / 20 + ε))
+    (hLip' : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
+      |D' x m - D' x n| ≤ K' * |(m : ℝ) - n| / x ^ (11 / 20 + ε))
+    (hPre : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ,
+      t ≤ 2 * x ^ (11 / 20 + ε) →
+        |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A))
+    (hPre' : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ,
+      t ≤ 2 * x ^ (11 / 20 + ε) →
+        |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D' x m / Real.log (x ^ (11 / 20 + ε)))| ≤
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
+    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x,
+      |D x m - D' x m| ≤ η := by
+  intro η hη
+  obtain ⟨C₁, h₁⟩ := hPre 2 (by norm_num)
+  obtain ⟨C₂, h₂⟩ := hPre' 2 (by norm_num)
+  let C := |C₁| + |C₂|
+  let H := |K| + |K'|
+  let δ := min (1 / 4 : ℝ) (η / (2 * (H + 1)))
+  have hH : 0 ≤ H := by dsimp only [H]; positivity
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  have hδ : 0 < δ := lt_min (by norm_num) (by positivity)
+  have hδ₄ : δ ≤ 1 / 4 := min_le_left _ _
+  have hδH : H * δ ≤ η / 2 := by
+    have h := (le_div_iff₀ (by positivity : 0 < 2 * (H + 1))).mp (min_le_right _ _ : δ ≤ _)
+    nlinarith
+  let T := max 1 (8 * C / (η * δ))
+  let X := max (max C₁ C₂) (max ((2 / δ) ^ 2) (Real.exp T))
+  refine ⟨X, fun x hx m hm => ?_⟩
+  let Y := x ^ (11 / 20 + ε)
+  let L := Real.log x
+  have hxexp : Real.exp T ≤ x := ((le_max_right _ _).trans (le_max_right _ _)).trans hx
+  have hxpos : 0 < x := (Real.exp_pos _).trans_le hxexp
+  have hLT : T ≤ L := (Real.le_log_iff_exp_le hxpos).mpr hxexp
+  have hL₁ : 1 ≤ L := (le_max_left _ _).trans hLT
+  have hL : 0 < L := zero_lt_one.trans_le hL₁
+  have hx₁ : 1 ≤ x := (by simp : (1 : ℝ) ≤ Real.exp 1).trans
+    ((Real.exp_le_exp.mpr (le_max_left _ _ : (1 : ℝ) ≤ T)).trans hxexp)
+  have hY : 2 / δ ≤ Y := Decomp514a.shortY_ge_of_sq_le hε hx₁
+    (((le_max_left _ _).trans (le_max_right _ _)).trans hx)
+  have hYpos : 0 < Y := (by positivity : 0 < 2 / δ).trans_le hY
+  have hδY := (div_le_iff₀ hδ).mp hY
+  have hlogY : Real.log Y = (11 / 20 + ε) * L := Real.log_rpow hxpos _
+  have hLy : 0 < Real.log Y := by rw [hlogY]; positivity
+  have hLyL : Real.log Y ≤ L := by
+    rw [hlogY]
+    exact mul_le_of_le_one_left hL.le (by linarith)
+  let a := ⌊Y⌋₊
+  let b := ⌊2*Y⌋₊
+  let n := ⌊δ*Y⌋₊
+  have hnY : (n : ℝ) ≤ δ * Y := Nat.floor_le (by positivity)
+  have hyn : δ * Y / 2 ≤ (n : ℝ) := by
+    have h := Nat.lt_floor_add_one (δ*Y)
+    dsimp only [n]
+    nlinarith
+  have hnpos : 0 < (n : ℝ) := (by positivity : 0 < δ * Y / 2).trans_le hyn
+  have hn : 0 < n := by exact_mod_cast hnpos
+  have hab : a + n ≤ b := by
+    have ha : (a : ℝ) ≤ Y := Nat.floor_le hYpos.le
+    have hb := Nat.lt_floor_add_one (2*Y)
+    have hh : δ * Y ≤ Y / 4 := by nlinarith
+    have hb' : 2*Y < (b : ℝ) + 1 := hb
+    exact_mod_cast (show (a : ℝ) + n ≤ b by linarith)
+  let f : ℕ → ℝ := fun j => D x j - D' x j
+  have hfLip : ∀ i ∈ Finset.Ioc a b, ∀ j ∈ Finset.Ioc a b,
+      |f i - f j| ≤ (H / Y) * |(i : ℝ) - j| := by
+    intro i hi j hj
+    have he : f i - f j = (D x i - D x j) - (D' x i - D' x j) := by dsimp [f]; ring
+    rw [he]
+    calc
+      _ ≤ |D x i - D x j| + |D' x i - D' x j| := by
+        simpa only [sub_zero, zero_sub, abs_neg] using abs_sub_le (D x i - D x j) 0 (D' x i - D' x j)
+      _ ≤ K * |(i : ℝ) - j| / Y + K' * |(i : ℝ) - j| / Y :=
+        add_le_add (hLip x i hi j hj) (hLip' x i hi j hj)
+      _ ≤ |K| * |(i : ℝ) - j| / Y + |K'| * |(i : ℝ) - j| / Y := by
+        gcongr <;> exact le_abs_self _
+      _ = _ := by dsimp only [H]; ring
+  have hfx (t : ℕ) (ht : t ≤ b) : |∑ j ∈ Finset.Ioc a t, f j| ≤ C * Y / L := by
+    have ht' : (t : ℝ) ≤ 2 * Y := (by exact_mod_cast ht : (t : ℝ) ≤ b).trans
+      (Nat.floor_le (by positivity))
+    have hfilt : (rightInterval ε x).filter (fun j : ℕ => (j : ℝ) ≤ (t : ℝ)) =
+        Finset.Ioc a t := by
+      rw [Decomp514a.rightInterval_filter_eq ε x t (Nat.cast_nonneg _), Nat.floor_natCast, min_eq_right ht]
+    have hC₁ : C₁ ≤ x := ((le_max_left _ _).trans (le_max_left _ _)).trans hx
+    have hC₂ : C₂ ≤ x := ((le_max_right _ _).trans (le_max_left _ _)).trans hx
+    have hP₁ := h₁ x hC₁ t ht'
+    have hP₂ := h₂ x hC₂ t ht'
+    rw [hfilt] at hP₁ hP₂
+    let p := fun j => upperRawWeight ε Y j - D x j / Real.log Y
+    let p' := fun j => upperRawWeight ε Y j - D' x j / Real.log Y
+    have he : ∑ j ∈ Finset.Ioc a t, f j =
+        Real.log Y * ((∑ j ∈ Finset.Ioc a t, p' j) - ∑ j ∈ Finset.Ioc a t, p j) := by
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      dsimp only [f, p, p']
+      field_simp
+      ring
+    have htotal : |(∑ j ∈ Finset.Ioc a t, p' j) - ∑ j ∈ Finset.Ioc a t, p j| ≤
+        C * Y * L ^ (-2 : ℝ) := by
+      calc
+        _ ≤ |∑ j ∈ Finset.Ioc a t, p' j| + |∑ j ∈ Finset.Ioc a t, p j| := by
+          simpa only [sub_zero, zero_sub, abs_neg] using abs_sub_le (∑ j ∈ Finset.Ioc a t, p' j) 0 (∑ j ∈ Finset.Ioc a t, p j)
+        _ ≤ C₂ * Y * L ^ (-2 : ℝ) + C₁ * Y * L ^ (-2 : ℝ) := add_le_add hP₂ hP₁
+        _ ≤ |C₂| * Y * L ^ (-2 : ℝ) + |C₁| * Y * L ^ (-2 : ℝ) := by
+          gcongr <;> exact le_abs_self _
+        _ = _ := by dsimp only [C]; ring
+    rw [he, abs_mul, abs_of_pos hLy]
+    calc
+      _ ≤ Real.log Y * (C * Y * L ^ (-2 : ℝ)) := mul_le_mul_of_nonneg_left htotal hLy.le
+      _ ≤ L * (C * Y * L ^ (-2 : ℝ)) := mul_le_mul_of_nonneg_right hLyL (by positivity)
+      _ = _ := by
+        rw [Real.rpow_neg hL.le, Real.rpow_two]
+        field_simp
+  have hpoint := upper_prefix_lipschitz_pointwise hn hab (by positivity : 0 ≤ H / Y) hfLip hfx hm
+  have hsmall : 2 * (C * Y / L) / (n : ℝ) ≤ η / 2 := by
+    have hLc : 8 * C ≤ L * (η * δ) :=
+      (div_le_iff₀ (by positivity : 0 < η * δ)).mp ((le_max_right _ _).trans hLT)
+    have hu : 2 * (C * Y / L) ≤ η / 2 * (δ * Y / 2) := by
+      rw [← mul_div_assoc]
+      apply (div_le_iff₀ hL).mpr
+      nlinarith only [mul_le_mul_of_nonneg_right hLc hYpos.le]
+    exact (div_le_iff₀ hnpos).mpr (hu.trans (mul_le_mul_of_nonneg_left hyn (by positivity)))
+  have hwidth : H / Y * (n : ℝ) ≤ η / 2 := by
+    refine (mul_le_mul_of_nonneg_left hnY (by positivity : 0 ≤ H / Y)).trans ?_
+    convert hδH using 1
+    field_simp
+  exact hpoint.trans (by linarith)
+
 /-- LEAF: P0069 page 53, the display for v1, with 5.17 on page 51 read for b1. Any profile `D`
 that is Lipschitz with constant `K / Y` on J and matches the prefix sums of the raw weight up to
 `O(Y L^-A)` is, uniformly on J and for large x, at most v1 = w(1/c4)/c4 plus the integral over E,
@@ -102,7 +462,16 @@ theorem upslack_density_limit_upper
     ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x,
       D x m ≤ ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
         upperDeletedIntegral ω ε + η := by
-  sorry
+  obtain ⟨D', c, K', hc, hcD', hLip', hcap', hPre'⟩ :=
+    upslack_raw_local_density_from_buchstab hω hz hε hε8
+  intro η hη
+  obtain ⟨X₁, h₁⟩ := hcap' (η / 2) (by positivity)
+  obtain ⟨X₂, h₂⟩ :=
+    upper_raw_profiles_agree hε hε8 hDLip hLip' hDpre hPre' (η / 2) (by positivity)
+  refine ⟨max X₁ X₂, fun x hx m hm => ?_⟩
+  have hh₁ := h₁ x ((le_max_left _ _).trans hx) m hm
+  have hh₂ := (abs_le.mp (h₂ x ((le_max_right _ _).trans hx) m hm)).2
+  linarith
 
 /-- LEAF: P0069 page 53, the four term identity with the deletion of nonnegative terms of k: the
 raw weight b1 is at least psi(m, Y^c4), so at least the indicator of the primes in J. Hence any
@@ -118,7 +487,14 @@ theorem upslack_density_limit_lower
         (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
     ∃ (c X : ℝ), 0 < c ∧ ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, c ≤ D x m := by
-  sorry
+  obtain ⟨ω, hω, hz⟩ := Task308.buchstab_model_exists
+  obtain ⟨D', c, K', hc, hcD', hLip', hcap', hPre'⟩ :=
+    upslack_raw_local_density_from_buchstab hω hz hε hε8
+  obtain ⟨X, hX⟩ :=
+    upper_raw_profiles_agree hε hε8 hDLip hLip' hDpre hPre' (c / 2) (by positivity)
+  refine ⟨c / 2, X, by positivity, fun x hx m hm => ?_⟩
+  have h := (abs_le.mp (hX x hx m hm)).1
+  linarith [hcD' x m]
 
 /-- P0069 page 53, the four term display read for local densities: the profiles of g, h, j and
 the kept part of k combine, with the signs of b1 = g - h + j - kept, to a Lipschitz profile that

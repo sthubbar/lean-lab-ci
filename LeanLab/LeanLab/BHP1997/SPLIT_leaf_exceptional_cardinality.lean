@@ -39,6 +39,196 @@ theorem leaf_exceptional_cardinality_small_set
   simp only [Finset.card_empty, Nat.cast_zero, one_mul]
   exact mul_nonneg hq0 hl0
 
+/-- Dropping characters from a finite sum of nonnegative real terms can only
+decrease the sum. This is the elementary reduction of the two mean-square
+leaves to the full character sum over `Finset.univ`, i.e. the case `E = ∅`. -/
+private theorem sum_compl_le_sum_univ {α : Type} [DecidableEq α] [Fintype α]
+    (E : Finset α) (f : α → ℝ) (hf : ∀ a, 0 ≤ f a) :
+    ∑ a ∈ (Finset.univ : Finset α) \ E, f a ≤
+      ∑ a ∈ (Finset.univ : Finset α), f a := by
+  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+  · intro a ha
+    simp only [Finset.mem_sdiff] at ha
+    exact ha.1
+  · intro a _ _
+    exact hf a
+
+/-- The lower-half mean-square leaf follows from the full-character estimate
+(the case `E A x q = ∅` of the exceptional family). The cardinality hypothesis
+is not needed for this direction. -/
+private theorem leaf_mean_square_lower_of_univ
+    (ω : ℝ → ℝ) {ε : ℝ}
+    (E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q))
+    (hfull : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
+          z ≤ q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+            ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+              ‖∑ m ∈ (rightInterval ε x).filter
+                  (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+                ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                  Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
+                    C * ((q : ℝ) * sieveQ ε x) ^ 2 *
+                      x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
+    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
+          z ≤ q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q,
+            ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+              ‖∑ m ∈ (rightInterval ε x).filter
+                  (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+                ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                  Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
+                    C * ((q : ℝ) * sieveQ ε x) ^ 2 *
+                      x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨C, hC⟩ := hfull A hA
+  refine ⟨max C 1, fun x hx q hq hqQ z hzlo hzhi => ?_⟩
+  have hx1 : (1 : ℝ) ≤ x := le_trans (le_max_right C 1) hx
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hab : x ^ (11 / 20 + ε) / 2 ≤ 3 * x ^ (11 / 20 + ε) := by
+    have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) :=
+      Real.rpow_nonneg (by linarith) _
+    linarith
+  have hle := sum_compl_le_sum_univ (E A x q)
+    (fun χ : DirichletCharacter ℂ q =>
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+    (fun χ => intervalIntegral.integral_nonneg hab (fun y _ => by positivity))
+  have hR0 : (0 : ℝ) ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+      Real.log x ^ (-A) := by
+    have hx0 : (0 : ℝ) ≤ x := by linarith
+    have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+    have hQ0 : (0 : ℝ) ≤ (sieveQ ε x : ℝ) := Nat.cast_nonneg _
+    have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0 _
+    have hl0 : (0 : ℝ) ≤ Real.log x ^ (-A) :=
+      Real.rpow_nonneg (Real.log_nonneg hx1) _
+    positivity
+  have hmain : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+      ≤ max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+          Real.log x ^ (-A) := by
+    have h1 : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+        ≤ C * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := by
+      simpa [mul_assoc] using hC x hxC q hq hqQ z hzlo hzhi
+    have h2 := mul_le_mul_of_nonneg_right (le_max_left C 1) hR0
+    calc (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+        ≤ C * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := h1
+      _ ≤ max C 1 * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := h2
+      _ = max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A) := by ring
+  exact hle.trans hmain
+
+/-- The upper-half mean-square leaf follows from the full-character estimate
+(the case `E A x q = ∅` of the exceptional family). The cardinality hypothesis
+is not needed for this direction. -/
+private theorem leaf_mean_square_upper_of_univ
+    (ω : ℝ → ℝ) {ε : ℝ}
+    (E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q))
+    (hfull : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ∀ z : ℝ, q * sieveQ ε x / x ^ (11 / 20 + ε) ≤ z →
+          z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+            ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+              ‖∑ m ∈ (rightInterval ε x).filter
+                  (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+                ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                  Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
+                    C * ((q : ℝ) * sieveQ ε x) ^ 2 *
+                      x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
+    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ∀ z : ℝ, q * sieveQ ε x / x ^ (11 / 20 + ε) ≤ z →
+          z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q,
+            ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+              ‖∑ m ∈ (rightInterval ε x).filter
+                  (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+                ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                  Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
+                    C * ((q : ℝ) * sieveQ ε x) ^ 2 *
+                      x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨C, hC⟩ := hfull A hA
+  refine ⟨max C 1, fun x hx q hq hqQ z hzlo hzhi => ?_⟩
+  have hx1 : (1 : ℝ) ≤ x := le_trans (le_max_right C 1) hx
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hab : x ^ (11 / 20 + ε) / 2 ≤ 3 * x ^ (11 / 20 + ε) := by
+    have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) :=
+      Real.rpow_nonneg (by linarith) _
+    linarith
+  have hle := sum_compl_le_sum_univ (E A x q)
+    (fun χ : DirichletCharacter ℂ q =>
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+    (fun χ => intervalIntegral.integral_nonneg hab (fun y _ => by positivity))
+  have hR0 : (0 : ℝ) ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+      Real.log x ^ (-A) := by
+    have hx0 : (0 : ℝ) ≤ x := by linarith
+    have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+    have hQ0 : (0 : ℝ) ≤ (sieveQ ε x : ℝ) := Nat.cast_nonneg _
+    have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0 _
+    have hl0 : (0 : ℝ) ≤ Real.log x ^ (-A) :=
+      Real.rpow_nonneg (Real.log_nonneg hx1) _
+    positivity
+  have hmain : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+      ≤ max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+          Real.log x ^ (-A) := by
+    have h1 : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+        ≤ C * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := by
+      simpa [mul_assoc] using hC x hxC q hq hqQ z hzlo hzhi
+    have h2 := mul_le_mul_of_nonneg_right (le_max_left C 1) hR0
+    calc (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+        ≤ C * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := h1
+      _ ≤ max C 1 * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := h2
+      _ = max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A) := by ring
+  exact hle.trans hmain
+
 /-- LEAF: Step 2 of 3. Averaged squared centred short sums on the complement of a
 family E whose cardinality is bounded as in the first leaf, in the lower half of
 the shift range z ≤ q * sieveQ ε x / x ^ (11 / 20 + ε). The family E and its
