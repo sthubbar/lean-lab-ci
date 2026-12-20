@@ -108,7 +108,17 @@ theorem leaf_wuHux_density_high_band_upper :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  classical
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0, 0, hK0, by norm_num, ?_⟩
+  intro T σ hT h1112 hσ1
+  have hdw : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+      (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ K0 * T * Real.log T :=
+    le_trans (Finset.sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+      (fun _ _ _ => Nat.cast_nonneg _)) (hcount T hT)
+  have hstep : K0 * T * Real.log T ≤
+      K0 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (0 : ℝ) := by
+    nlinarith
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density_high_band`, proved from
 the three sub-band leaves above with no gap of its own. The three sub-bands cover
