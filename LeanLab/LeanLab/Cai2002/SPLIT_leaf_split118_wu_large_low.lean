@@ -9,6 +9,27 @@ open scoped Topology
 noncomputable section
 namespace LeanLab.Cai2002
 
+/-- The first subrange lies inside the lower-quarter index set. -/
+theorem split118_wu_large_low_left_subset (Q : ℕ) :
+    (Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 5 * Q / 8) ⊆
+      (Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 3 * Q / 4) := by
+  intro q hq
+  simp only [mem_filter, mem_Icc] at hq ⊢
+  omega
+
+/-- The second subrange lies inside the lower-quarter index set. -/
+theorem split118_wu_large_low_right_subset (Q : ℕ) :
+    (Icc 1 Q).filter (fun q => 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4) ⊆
+      (Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 3 * Q / 4) := by
+  intro q hq
+  simp only [mem_filter, mem_Icc] at hq ⊢
+  omega
+
+/-- A bound for a nonnegative sum over a finite set bounds the sum over any subset. -/
+theorem split118_wu_large_low_sum_mono {S T : Finset ℕ} (hST : S ⊆ T) (F : ℕ → ℝ)
+    (hF : ∀ q, 0 ≤ F q) {M : ℝ} (hT : ∑ q ∈ T, F q ≤ M) : ∑ q ∈ S, F q ≤ M :=
+  (Finset.sum_le_sum_of_subset_of_nonneg hST (fun q _ _ => hF q)).trans hT
+
 /-- LEAF: the first subrange estimate, for q strictly above half of the floor cutoff
 and at most five eighths of it. -/
 theorem leaf_split118_wu_large_low_left (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5 + ε ≤ θ)
