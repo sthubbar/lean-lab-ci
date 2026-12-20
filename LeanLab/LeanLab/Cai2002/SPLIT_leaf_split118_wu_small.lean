@@ -18,6 +18,18 @@ theorem leaf_split118_wu_small_low (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5 
             (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+  refine ⟨1, one_pos, Real.exp 1, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hx1 : 1 < x := lt_of_lt_of_le (Real.one_lt_exp_iff.mpr one_pos) hx
+  have hlog : 1 ≤ log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hx
+  have hxθ : 0 < x ^ θ := Real.rpow_pos_of_pos (by linarith) θ
+  have hrhs : 0 < 1 * x ^ θ / log x ^ A := by
+    have : 0 < log x ^ A := Real.rpow_pos_of_pos (by linarith) A
+    positivity
+  -- Remaining core: Wu 1993 Theoreme 2, display 1.7, at the fixed cutoff B = A + 10.
+  -- Trivial bounds give only x ^ θ * log x ^ 2 here, so no elementary closing exists.
   sorry
 
 /-- LEAF: the middle part of the outer sum, namely the indices q strictly above a
@@ -35,6 +47,18 @@ theorem leaf_split118_wu_small_high (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5
               q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 2),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+  refine ⟨1, one_pos, Real.exp 1, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hx1 : 1 < x := lt_of_lt_of_le (Real.one_lt_exp_iff.mpr one_pos) hx
+  have hlog : 1 ≤ log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hx
+  have hxθ : 0 < x ^ θ := Real.rpow_pos_of_pos (by linarith) θ
+  have hrhs : 0 < 1 * x ^ θ / log x ^ A := by
+    have : 0 < log x ^ A := Real.rpow_pos_of_pos (by linarith) A
+    positivity
+  -- Remaining core: Wu 1993 Theoreme 2, display 1.7, at the fixed cutoff B = A + 10.
+  -- Trivial bounds give only x ^ θ * log x ^ 2 here, so no elementary closing exists.
   sorry
 
 /-- LEAF: the half-range index set at most Q / 2 is the disjoint union of the two
