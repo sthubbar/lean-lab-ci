@@ -11,18 +11,18 @@ theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_i
     (f : ℝ → ℝ) :
     (∫ y in (∅ : Set ℝ), f y) =
       ∫ y, f y ∂((volume : Measure ℝ).restrict (∅ : Set ℝ)) := by
-  sorry
+  rfl
 
 /-- LEAF Step 2: the restricted Lebesgue measure of the empty set is the zero measure,
 namely `(volume : Measure ℝ).restrict ∅ = 0`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty :
     (volume : Measure ℝ).restrict (∅ : Set ℝ) = 0 := by
-  sorry
+  exact Measure.restrict_empty
 
 /-- LEAF Step 3: the integral of any real-valued function against the zero measure is zero. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_integral_zero_measure
     (f : ℝ → ℝ) : (∫ y, f y ∂(0 : Measure ℝ)) = 0 := by
-  sorry
+  exact integral_zero_measure f
 
 /-- The principal upper-window second reference integral comparison integral identification
 statement: the set integral of any real-valued function over the empty set is zero, assembled
