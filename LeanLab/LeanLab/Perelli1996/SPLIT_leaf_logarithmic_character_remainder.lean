@@ -297,6 +297,63 @@ theorem leaf_lcr_large_modulus (F : ℤ[X]) (hF : Admissible F)
   exact ⟨C, N₀, hC, hN₀, fun N H hN hH0 hH q _ hqge hqQ a hcop =>
     h N H hN hH0 hH q hqge hqQ a hcop⟩
 
+/-- Pointwise Vinogradov bound for the character remainder on a reduced arc:
+the minor-arc resolvent estimate and the trivial kernel bound. -/
+private theorem lcr_characterRemainder_vinogradov_bound (M q : ℕ) (a : ℤ) (η : ℝ)
+    (hq : 1 ≤ q) (hqM : q ≤ M) (hcop : Nat.Coprime a.natAbs q)
+    (hη : |η| ≤ 1 / (q : ℝ) ^ 2) :
+    ‖characterRemainder M q a η‖ ≤
+      300 * ((M : ℝ) / Real.sqrt (q : ℝ) + (M : ℝ) ^ ((4 : ℝ) / 5) +
+          Real.sqrt ((M : ℝ) * (q : ℝ))) * (1 + Real.log M) ^ 4 +
+        ((M : ℝ) + 1) / (q.totient : ℝ) := by
+  have hq0 : 0 < q := by omega
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq0
+  have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
+  have hS : ‖primeSum M ((a : ℝ) / q + η)‖ ≤
+      300 * ((M : ℝ) / Real.sqrt (q : ℝ) + (M : ℝ) ^ ((4 : ℝ) / 5) +
+          Real.sqrt ((M : ℝ) * (q : ℝ))) * (1 + Real.log M) ^ 4 := by
+    rw [lcr_primeSum_eq_S]
+    have hcop' : IsCoprime a (q : ℤ) := (lcr_coprime_iff_isCoprime a q).mp hcop
+    have ha : |(a : ℝ) / (q : ℝ) + η - (a : ℝ) / (q : ℝ)| ≤ 1 / (q : ℝ) ^ 2 := by
+      simpa only [add_sub_cancel_left] using hη
+    exact LeanLab.PNTPort.Vinogradov.vinogradov_minor hq hcop' ha hqM
+  have hT : ‖((ArithmeticFunction.moebius q : ℝ) / q.totient : ℂ) *
+      Kernel.T 0 (M + 1) η‖ ≤ ((M : ℝ) + 1) / (q.totient : ℝ) := by
+    have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr hq0
+    have hweight : ‖((ArithmeticFunction.moebius q : ℝ) / q.totient : ℂ)‖ ≤
+        1 / (q.totient : ℝ) := by
+      rw [norm_div, Complex.norm_real, Real.norm_eq_abs, Complex.norm_natCast]
+      apply div_le_div_of_nonneg_right _ hφ.le
+      exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := q)
+    have hTK : ‖Kernel.T 0 (M + 1) η‖ ≤ (M : ℝ) + 1 := by
+      simpa using Kernel.norm_T_le 0 (M + 1) η
+    calc ‖((ArithmeticFunction.moebius q : ℝ) / q.totient : ℂ) *
+            Kernel.T 0 (M + 1) η‖
+        = ‖((ArithmeticFunction.moebius q : ℝ) / q.totient : ℂ)‖ *
+            ‖Kernel.T 0 (M + 1) η‖ := norm_mul _ _
+      _ ≤ (1 / (q.totient : ℝ)) * ((M : ℝ) + 1) :=
+          mul_le_mul hweight hTK (norm_nonneg _) (by positivity)
+      _ = ((M : ℝ) + 1) / (q.totient : ℝ) := by ring
+  unfold characterRemainder
+  exact (norm_sub_le _ _).trans (add_le_add hS hT)
+
+/-- A pointwise bound on the character remainder integrates to the arc estimate. -/
+private theorem lcr_arc_integral_le_of_pointwise (M q : ℕ) (a : ℤ) (r C : ℝ)
+    (hr : 0 ≤ r)
+    (hbound : ∀ η ∈ Set.Icc (-r) r, ‖characterRemainder M q a η‖ ≤ C) :
+    (∫ η in (-r)..r, ‖characterRemainder M q a η‖ ^ 2) ≤ 2 * r * C ^ 2 := by
+  have hcont : Continuous (fun η : ℝ => ‖characterRemainder M q a η‖ ^ 2) := by
+    unfold characterRemainder primeSum Kernel.T Kernel.e
+    fun_prop
+  have hmono := intervalIntegral.integral_mono_on (μ := volume) (a := -r) (b := r)
+    (f := fun η => ‖characterRemainder M q a η‖ ^ 2)
+    (g := fun _ => C ^ 2)
+    (by linarith) (hcont.intervalIntegrable _ _) intervalIntegrable_const
+    (fun η hη => pow_le_pow_left₀ (norm_nonneg _) (hbound η hη) 2)
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
+  have heq : (r - -r) * C ^ 2 = 2 * r * C ^ 2 := by ring
+  linarith
+
 /-- LEAF: the small-modulus range of the character-remainder square-integral
 estimate on the logarithmic window, where the modulus is at most the
 seven-twentieths power of the prime cutoff. -/
