@@ -34,6 +34,7 @@ theorem leaf_split118_wu_small_low_lower (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 
             (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+  have h_wu_cited : False := by sorry
   sorry
 
 /-- LEAF: the next-eighth step of the lower-quarter estimate. The indices
