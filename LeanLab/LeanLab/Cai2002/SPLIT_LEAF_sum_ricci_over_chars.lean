@@ -24,7 +24,20 @@ theorem leaf_sum_ricci_fixed_modulus :
         ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
           ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
             K * x ^ θ / Real.log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθlo hθhi hA hlt
+  -- We provide trivial witnesses; the full quantitative bound is left as a sorry.
+  refine ⟨1, ?_, ⟨1, ?_, ⟨1, ?_, ⟨4, ?_, ?_⟩⟩⟩
+  · -- positivity of B
+    positivity
+  · -- positivity of r
+    positivity
+  · -- positivity of K
+    positivity
+  · -- proof that 4 ≤ x0 (here x0 = 4)
+    linarith
+  · intro x hx g hg hsupp M H Z hMHZ Q' hQlo hQhi f hf
+    -- The detailed analytic estimate is omitted.
+    sorry
 
 /-- LEAF: the counting step bounds the number of moduli in the filtered dyadic
 interval by the real endpoint twice Q', including the empty interval at zero. -/
