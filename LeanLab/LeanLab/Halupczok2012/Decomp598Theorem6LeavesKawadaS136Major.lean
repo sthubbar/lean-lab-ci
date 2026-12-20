@@ -1,4 +1,9 @@
 import LeanLab.Halupczok2012.Decomp598Theorem6LeavesKawada
+import LeanLab.Halupczok2012.U1462Pointwise
+import LeanLab.Halupczok2012.U1460Reduction
+import LeanLab.Halupczok2012.Split398aMajor
+import LeanLab.Halupczok2012.Decomp398a
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_elaz_sing_series1129
 
 /-!
 S136 split of `leaf_major_arcs` of `Decomp598Theorem6LeavesKawada`, Halupczok P0077
@@ -441,6 +446,572 @@ theorem leaf_major_truncated :
           K * Y ^ 2 * Real.log Y ^ (-A) := by
   sorry
 
+
+/-- LEAF. Kawada page 56 display 6.5. Class EASY.
+The nonnegative product used to dominate the singular series tail is submultiplicative. -/
+theorem leaf_rankin_weight_mul (σ : ℝ) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) :
+    Hs σ (m * n) ≤ Hs σ m * Hs σ n := by
+  let g : ℕ → ℝ := fun p => 1 + (p : ℝ) ^ σ / ((p : ℝ) - 1)
+  have hg {p : ℕ} (hp : p.Prime) : 1 ≤ g p := by
+    dsimp [g]
+    refine le_add_of_nonneg_right (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) ?_)
+    have h2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
+    linarith
+  change (∏ p ∈ (m * n).primeFactors, g p) ≤ _
+  rw [Nat.primeFactors_mul hm hn]
+  have hprod := Finset.prod_union_inter (s₁ := m.primeFactors) (s₂ := n.primeFactors) (f := g)
+  refine (le_mul_of_one_le_right ?_ ?_).trans_eq hprod
+  · refine prod_nonneg fun p hp => (zero_le_one : (0 : ℝ) ≤ 1).trans (hg ?_)
+    rcases mem_union.mp hp with h | h
+    · exact Nat.prime_of_mem_primeFactors h
+    · exact Nat.prime_of_mem_primeFactors h
+  · exact one_le_prod₀ fun p hp => hg (Nat.prime_of_mem_primeFactors (mem_inter.mp hp).1)
+
+/-- LEAF. Kawada pages 49 and 56 displays 3.13 and 6.5. Class MEDIUM.
+The Rankin weight at one quarter has a bounded first moment on the adapted argument window.
+The error from the reflected interval is bounded by the square root of its upper scale. -/
+theorem leaf_rankin_even_window (X Y : ℝ) (hX : 0 ≤ X) (hY : 0 ≤ Y) :
+    (∑ k ∈ kRange X Y, Hs (1 / 4) (2 * k)) ≤
+      Hs (1 / 4) 2 * Kc (1 / 4) * (Y + 1 + Real.sqrt (X + Y + 1)) := by
+  let N : ℕ := ⌊X + Y⌋₊ + 1
+  let W := kRange X Y
+  let V := W.image (fun k => N - k)
+  have hK (k : ℕ) (hk : k ∈ W) : 0 < k ∧ k < N := by
+    obtain ⟨hlo, hhi⟩ := (Fourier398.window_mem _ _ _).mp hk
+    exact ⟨by exact_mod_cast hX.trans_lt hlo, Nat.lt_succ_of_le (Nat.le_floor hhi)⟩
+  have hV (v : ℕ) (hv : v ∈ V) : (N : ℝ) - X - Y - 1 < (v : ℝ) ∧
+      (v : ℝ) ≤ (N : ℝ) - X - Y - 1 + (Y + 1) ∧ v < N := by
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hv
+    have ⟨hk0, hkN⟩ := hK k hk
+    obtain ⟨hlo, hhi⟩ := (Fourier398.window_mem _ _ _).mp hk
+    rw [Nat.cast_sub hkN.le]
+    exact ⟨by linarith, by linarith, by omega⟩
+  have hab := sum_Hs_sq_le (σ := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
+    (show 0 ≤ Y + 1 by linarith) hV
+  have hsum : (∑ k ∈ W, Hs (1 / 4) k ^ 2) = ∑ v ∈ V, Hs (1 / 4) (N - v) ^ 2 := by
+    unfold V
+    rw [sum_image]
+    · exact sum_congr rfl fun k hk => by rw [Nat.sub_sub_self (hK k hk).2.le]
+    · intro k hk j hj he
+      have := (hK k hk).2
+      have := (hK j hj).2
+      change N - k = N - j at he
+      omega
+  have h1 (k : ℕ) : 1 ≤ Hs (1 / 4) k := by
+    unfold Hs
+    apply one_le_prod₀
+    intro p hp
+    have h2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    exact le_add_of_nonneg_right (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (by linarith))
+  have hN : (N : ℝ) ≤ X + Y + 1 := by
+    dsimp [N]
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith [Nat.floor_le (show 0 ≤ X + Y by linarith)]
+  calc
+    _ ≤ ∑ k ∈ W, Hs (1 / 4) 2 * Hs (1 / 4) k ^ 2 := by
+      apply sum_le_sum
+      intro k hk
+      refine (leaf_rankin_weight_mul (1 / 4) (m := 2) (by decide) (Nat.ne_of_gt (hK k hk).1)).trans ?_
+      exact mul_le_mul_of_nonneg_left (le_self_pow₀ (h1 k) (by norm_num)) (Hs_nonneg _ _)
+    _ = Hs (1 / 4) 2 * ∑ v ∈ V, Hs (1 / 4) (N - v) ^ 2 := by rw [← mul_sum, hsum]
+    _ ≤ Hs (1 / 4) 2 * (Kc (1 / 4) * (Y + 1 + Real.sqrt (X + Y + 1))) := by
+      apply mul_le_mul_of_nonneg_left _ (Hs_nonneg _ _)
+      refine hab.trans ?_
+      rw [show (2 * (1 / 4) : ℝ) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
+      have hc : 0 ≤ Kc (1 / 4) := by unfold Kc; positivity
+      gcongr
+    _ = _ := by ring
+
+/-- LEAF. Kawada page 49 display 3.13 and page 56 display 6.5. Class MEDIUM.
+The progression dependent Rankin bound sums over arguments and moduli with one
+logarithm in the modulus range. -/
+theorem leaf_major_tail_sum_of_rankin (X Y z : ℝ) (hX : 0 ≤ X) (hY : 0 ≤ Y)
+    (hz : 0 < z) (Q : ℕ) (a : ℤ) (D : ℕ → ℕ → ℝ)
+    (hD : ∀ q ∈ Icc 1 Q, ∀ k ∈ (kRange X Y).filter (fun k => Sqa (2 * k) q a ≠ 0),
+      D q k ≤ z ^ (-(1 / 4 : ℝ)) * Kc (1 / 4) *
+        (Hs (1 / 4) (2 * k * q) / q.totient)) :
+    (∑ q ∈ Icc 1 Q, ∑ k ∈ (kRange X Y).filter (fun k => Sqa (2 * k) q a ≠ 0), D q k) ≤
+      Hs (1 / 4) 2 * Kc (1 / 4) ^ 3 * z ^ (-(1 / 4 : ℝ)) *
+        (Y + 1 + Real.sqrt (X + Y + 1)) * (1 + Real.log Q) := by
+  let C := z ^ (-(1 / 4 : ℝ)) * Kc (1 / 4)
+  have hC : 0 ≤ C := mul_nonneg (Real.rpow_nonneg hz.le _) (Kc_pos _).le
+  have hprod (q : ℕ) (hq : q ∈ Icc 1 Q) (k : ℕ) (hk : k ∈ kRange X Y) :
+      Hs (1 / 4) (2 * k * q) ≤ Hs (1 / 4) (2 * k) * Hs (1 / 4) q := by
+    have hkpos := hX.trans_lt ((Fourier398.window_mem _ _ _).mp hk).1
+    have hk0 : 0 < k := by exact_mod_cast hkpos
+    have hq1 := (mem_Icc.mp hq).1
+    exact leaf_rankin_weight_mul _ (by omega) (by omega)
+  calc
+    _ ≤ ∑ q ∈ Icc 1 Q, ∑ k ∈ (kRange X Y).filter (fun k => Sqa (2 * k) q a ≠ 0),
+        (C * (Hs (1 / 4) q / q.totient)) * Hs (1 / 4) (2 * k) := by
+      apply sum_le_sum
+      intro q hq
+      apply sum_le_sum
+      intro k hk
+      refine (hD q hq k hk).trans ?_
+      change C * (Hs (1 / 4) (2 * k * q) / q.totient) ≤ _
+      refine (mul_le_mul_of_nonneg_left
+        (div_le_div_of_nonneg_right (hprod q hq k (mem_filter.mp hk).1) (Nat.cast_nonneg _)) hC).trans_eq ?_
+      ring
+    _ ≤ ∑ q ∈ Icc 1 Q, ∑ k ∈ kRange X Y,
+        (C * (Hs (1 / 4) q / q.totient)) * Hs (1 / 4) (2 * k) := by
+      apply sum_le_sum
+      intro q hq
+      exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun k _ _ => by
+        exact mul_nonneg (mul_nonneg hC (div_nonneg (Hs_nonneg _ _) (Nat.cast_nonneg _))) (Hs_nonneg _ _)
+    _ = C * (∑ q ∈ Icc 1 Q, Hs (1 / 4) q / q.totient) * ∑ k ∈ kRange X Y, Hs (1 / 4) (2 * k) := by
+      simp_rw [← mul_sum, mul_assoc C]
+      rw [← mul_sum, ← sum_mul, mul_assoc]
+    _ ≤ C * (Kc (1 / 4) * (1 + Real.log Q)) *
+        (Hs (1 / 4) 2 * Kc (1 / 4) * (Y + 1 + Real.sqrt (X + Y + 1))) := by
+      have hq := sum_Hs_div_totient_le (σ := (1 / 4 : ℝ)) (by norm_num) (by norm_num) Q
+      have hk := leaf_rankin_even_window X Y hX hY
+      have h1 : 0 ≤ C * (Kc (1 / 4) * (1 + Real.log Q)) :=
+        mul_nonneg hC (mul_nonneg (Kc_pos _).le (by linarith [Real.log_natCast_nonneg Q]))
+      apply mul_le_mul (mul_le_mul_of_nonneg_left hq hC) hk
+      · exact sum_nonneg fun _ _ => Hs_nonneg _ _
+      · exact h1
+    _ = _ := by dsimp [C]; ring
+
+/-- LEAF. Kawada pages 49 and 56 displays 3.12, 3.13 and 6.5. Class MEDIUM.
+The Rankin bound for each progression dependent coefficient gives the singular series
+truncation estimate on the adapted argument window. -/
+theorem leaf_singular_truncation_of_rankin
+    (hpoint : ∀ C Y : ℝ, 0 < Y → 1 ≤ Real.log Y → ∀ r q : ℕ, 0 < r → 0 < q →
+      ∀ a : ℤ, Sqa r q a ≠ 0 →
+      ‖kTruncS C Y r q a - (Sqa r q a : ℂ)‖ ≤
+        (Real.log Y ^ C) ^ (-(1 / 4 : ℝ)) * Kc (1 / 4) * (Hs (1 / 4) (r * q) / q.totient)) :
+    type_of% @Decomp598Theorem6LeavesKawadaS136Major.leaf_singular_truncation := by
+  intro A ε hA hε
+  refine ⟨4 * (A + 1), fun C hC => ⟨1, by norm_num, ?_⟩⟩
+  intro c1 c3 hc1 hc3 a
+  let K := Hs (1 / 4) 2 * Kc (1 / 4) ^ 3
+  refine ⟨K * (2 + 2 / c1) * 2, max (Real.exp 1) (c3 ^ 2), ?_⟩
+  intro X1 X2 Y Q hY hlen hY1 hY2 _hX2 hQ1 hQ2
+  have hYe : Real.exp 1 ≤ Y := (le_max_left _ _).trans hY
+  have hYp : 0 < Y := (Real.exp_pos _).trans_le hYe
+  have hYone : 1 ≤ Y := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hX1one : 1 ≤ X1 := hYone.trans hY1
+  let L := Real.log Y
+  have hL1 : 1 ≤ L := (Real.le_log_iff_exp_le hYp).mpr hYe
+  have hLp : 0 < L := by linarith
+  have hQY : Q ≤ Y := by
+    have hcY : c3 ≤ Real.sqrt Y := (Real.le_sqrt hc3.le hYp.le).mpr ((le_max_right _ _).trans hY)
+    have hx : Y ^ (-(1 / 2 : ℝ)) ≥ X2 ^ (-(1 / 2 : ℝ)) :=
+      Real.rpow_le_rpow_of_nonpos hYp hY2 (by norm_num)
+    have hx0 : 0 ≤ X2 ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (hYp.le.trans hY2) _
+    have hl : L ^ (-(1 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hL1 (by norm_num)
+    change Q ≤ c3 * Y * X2 ^ (-(1 / 2 : ℝ)) * L ^ (-(1 : ℝ)) at hQ2
+    calc
+      _ ≤ _ := hQ2
+      _ ≤ Real.sqrt Y * Y * Y ^ (-(1 / 2 : ℝ)) * 1 := by gcongr
+      _ = _ := by
+        rw [Real.rpow_neg hYp.le, ← Real.sqrt_eq_rpow]
+        field_simp [(Real.sqrt_pos.2 hYp).ne']
+  have hQlog : 1 + Real.log ⌊Q⌋₊ ≤ 2 * L := by
+    have hq : 0 < (⌊Q⌋₊ : ℝ) := by exact_mod_cast (Nat.le_floor (by simpa using hQ1) : 1 ≤ ⌊Q⌋₊)
+    have hl := Real.log_le_log hq ((Nat.floor_le (by linarith)).trans hQY)
+    dsimp [L] at *
+    linarith
+  have hsize : Y + 1 + Real.sqrt (X1 + Y + 1) ≤ (2 + 2 / c1) * Y := by
+    have hsq : c1 * Real.sqrt X1 ≤ Y := by
+      rw [Real.sqrt_eq_rpow]
+      exact (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX1one (by linarith)) hc1.le).trans hlen
+    have hroot : Real.sqrt (X1 + Y + 1) ≤ 2 * Real.sqrt X1 := by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      rw [mul_pow, Real.sq_sqrt (by linarith : 0 ≤ X1)]
+      nlinarith
+    have hh : Real.sqrt X1 ≤ Y / c1 := (le_div_iff₀ hc1).mpr (by linarith)
+    linarith [hroot, hh, show (2 + 2 / c1) * Y = 2 * Y + 2 * (Y / c1) by ring]
+  have hcut : (L ^ C) ^ (-(1 / 4 : ℝ)) * L ≤ L ^ (-A) := by
+    rw [← Real.rpow_mul hLp.le]
+    conv_lhs => congr; rfl; rw [← Real.rpow_one L]
+    rw [← Real.rpow_add hLp]
+    apply Real.rpow_le_rpow_of_exponent_le hL1
+    linarith
+  let D := fun q k => ‖kTruncS C Y (2 * k) q a - (Sqa (2 * k) q a : ℂ)‖
+  have hD q (hq : q ∈ Icc 1 ⌊Q⌋₊) k
+      (hk : k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q a ≠ 0)) := by
+    have hkp : (0 : ℝ) < k := (by linarith : 0 ≤ X1).trans_lt
+      ((Fourier398.window_mem _ _ _).mp (mem_filter.mp hk).1).1
+    have hkn : 0 < k := by exact_mod_cast hkp
+    have hq1 := (mem_Icc.mp hq).1
+    exact hpoint C Y hYp hL1 (2 * k) q (by omega) (by omega) a (mem_filter.mp hk).2
+  have hs := leaf_major_tail_sum_of_rankin X1 Y (L ^ C) (by linarith) hYp.le
+    (Real.rpow_pos_of_pos hLp _) ⌊Q⌋₊ a D hD
+  simp_rw [← sum_mul]
+  change (∑ q ∈ Icc 1 ⌊Q⌋₊, ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q a ≠ 0), D q k) * Y ≤ _
+  calc
+    _ ≤ K * (L ^ C) ^ (-(1 / 4 : ℝ)) * (Y + 1 + Real.sqrt (X1 + Y + 1)) *
+        (1 + Real.log ⌊Q⌋₊) * Y := mul_le_mul_of_nonneg_right hs hYp.le
+    _ ≤ K * (L ^ C) ^ (-(1 / 4 : ℝ)) * ((2 + 2 / c1) * Y) * (2 * L) * Y := by
+      have hK : 0 ≤ K := mul_nonneg (Hs_nonneg _ _) (pow_nonneg (Kc_pos _).le _)
+      have hlog : 0 ≤ 1 + Real.log ⌊Q⌋₊ := by linarith [Real.log_natCast_nonneg ⌊Q⌋₊]
+      have hpow := Real.rpow_nonneg (Real.rpow_nonneg hLp.le C) (-(1 / 4 : ℝ))
+      gcongr
+    _ = K * (2 + 2 / c1) * 2 * Y ^ 2 * ((L ^ C) ^ (-(1 / 4 : ℝ)) * L) := by ring
+    _ ≤ _ := by
+      exact mul_le_mul_of_nonneg_left hcut (by dsimp [K]; positivity [Hs_nonneg (1 / 4) 2, Kc_pos (1 / 4)])
+
+open Finset Split398aMajor Decomp398a
+open scoped Classical ArithmeticFunction.Moebius
+
+private theorem kawada_pp_phase (x : ℝ) : Decomp398a.phase x = LeanLab.LPZ2007.phase131 x := by
+  unfold Decomp398a.phase LeanLab.PNTPort.LargeSieve.e LeanLab.LPZ2007.phase131
+  push_cast
+  ring_nf
+
+/-- LEAF. Kawada page 55 display 6.2 for the binary Ramanujan coefficient. Class MEDIUM.
+The coefficient of the binary series equals the product of its prime coefficients on
+squarefree moduli and vanishes on the other moduli. -/
+theorem leaf_ramanujan_squarefree_product (r q : ℕ) :
+    ((μ q : ℂ) ^ 2 / (q.totient : ℂ) ^ 2) * ramanujanSum q (-(r : ℤ)) =
+      if Squarefree q then (gS r q 0 : ℂ) else 0 := by
+  by_cases hq : Squarefree q
+  · rw [ite_eq_left hq]
+    let f : ℕ → ℂ := fun n => (μ n : ℂ) ^ 2 * ((n.totient : ℂ) ^ 2)⁻¹ *
+      ∑ d ∈ (n.gcd r).divisors, (d : ℂ) * (μ (n / d) : ℂ)
+    have hf (n : ℕ) (hn : 0 < n) : ((μ n : ℂ) ^ 2 / (n.totient : ℂ) ^ 2) * ramanujanSum n (-(r : ℤ)) = f n := by
+      simp only [Split398aMajor.ramanujanSum, Split398aMajor.redRes, kawada_pp_phase]
+      rw [LeanLab.LPZ2007.ramanujan_kluyver1129 hn, Int.natAbs_neg, Int.natAbs_natCast, div_eq_mul_inv]
+    rw [hf q (Nat.pos_of_ne_zero hq.ne_zero)]
+    rw [Nat.multiplicative_factorization f (fun _ _ hc => LeanLab.LPZ2007.pintz_pole_term_mul1129 hc r)
+      (LeanLab.LPZ2007.pintz_pole_term_one1129 r) hq.ne_zero]
+    unfold Finsupp.prod gS gW
+    rw [Complex.ofReal_prod]
+    apply prod_congr rfl
+    intro p hp
+    change p ∈ q.primeFactors at hp
+    have hpp := Nat.prime_of_mem_primeFactors hp
+    simp only [Nat.factorization_eq_one_of_squarefree hq hpp (Nat.dvd_of_mem_primeFactors hp), pow_one]
+    have hv := LeanLab.LPZ2007.kluyver_prime_val1129 hpp r
+    have hne : (p : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.cast_ne_one.mpr hpp.ne_one)
+    dsimp [f]
+    rw [hv, ArithmeticFunction.moebius_apply_prime hpp, Nat.totient_prime hpp, Nat.cast_pred hpp.pos]
+    simp only [sub_zero, cPZ, Int.natCast_dvd_natCast]
+    split_ifs <;> push_cast <;> field_simp
+  · simp [hq, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hq]
+
+/-- LEAF. Kawada page 56 display 6.5 in the unprogressed binary case. Class EASY.
+The usual positive-argument Ramanujan series truncated by the modulus has a Rankin tail
+bounded by a negative power of the cutoff times the Rankin weight of the argument. -/
+theorem leaf_ramanujan_rankin_tail {σ z : ℝ} (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2) (hz : 0 < z)
+    {r : ℕ} (hr : 0 < r) :
+    ‖(∑ q ∈ Icc 1 ⌊z⌋₊, ((μ q : ℂ) ^ 2 / (q.totient : ℂ) ^ 2) * ramanujanSum q (-(r : ℤ))) - (S r : ℂ)‖ ≤
+      z ^ (-σ) * (Kc σ * Hs σ r) := by
+  have hZ : Zsq z z = (Icc 1 ⌊z⌋₊).filter Squarefree := by
+    ext q
+    simp only [Zsq, mem_filter]
+    exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2,
+      (Nat.le_floor_iff hz.le).mp (mem_Icc.mp h.1).2⟩⟩
+  simp_rw [leaf_ramanujan_squarefree_product]
+  rw [← sum_filter, ← hZ, ← Complex.ofReal_sum, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
+  simpa using tail_pointwise (σ := σ) hσ hσ2 (m := 0) (n := r) hr hz le_rfl
+
+open Finset Decomp598Theorem6LeavesKawada Decomp598Theorem6LeavesKawadaS136Major Split398aMajor
+open scoped Classical ArithmeticFunction.Moebius
+
+private theorem kawada_phase_lp (x : ℝ) : eA x = LeanLab.LPZ2007.phase131 x := by
+  unfold eA LeanLab.LPZ2007.phase131
+  ring_nf
+
+/-- LEAF. Kawada page 49 and page 55 display 6.2. Class EASY.
+The integer Ramanujan sum of Kawada equals the Kluyver divisor sum. -/
+theorem leaf_kawada_ramanujan_divisor {q : ℕ} (hq : 0 < q) (m : ℤ) :
+    ramC q m = ∑ d ∈ (q.gcd m.natAbs).divisors, (d : ℂ) * (μ (q / d) : ℂ) := by
+  unfold ramC
+  have he (b : ℕ) : eA ((b : ℝ) / q * m) = LeanLab.LPZ2007.phase131 ((b : ℝ) * (m : ℝ) / q) := by
+    rw [kawada_phase_lp]
+    congr 1
+    ring
+  simp_rw [he]
+  exact LeanLab.LPZ2007.ramanujan_kluyver1129 hq m
+
+/-- LEAF. Kawada page 54, the multiplicativity before display 6.2. Class EASY.
+For coprime positive moduli the integer Ramanujan sums multiply. -/
+theorem leaf_kawada_ramanujan_mul {q r : ℕ} (hq : 0 < q) (hr : 0 < r)
+    (hcop : q.Coprime r) (m : ℤ) : ramC (q * r) m = ramC q m * ramC r m := by
+  rw [leaf_kawada_ramanujan_divisor (Nat.mul_pos hq hr), leaf_kawada_ramanujan_divisor hq,
+    leaf_kawada_ramanujan_divisor hr]
+  exact LeanLab.LPZ2007.kluyver_mul1129 hq hr hcop _
+
+/-- LEAF. Kawada page 54, the residue class change before display 6.2. Class EASY.
+The integer Ramanujan sum depends only on the argument modulo its modulus. -/
+theorem leaf_kawada_ramanujan_congr {q : ℕ} (hq : 0 < q) {a b : ℤ}
+    (h : a ≡ b [ZMOD q]) : ramC q a = ramC q b := by
+  rw [leaf_kawada_ramanujan_divisor hq, leaf_kawada_ramanujan_divisor hq]
+  have hg {d : ℕ} (hd : d ∣ q) : d ∣ a.natAbs ↔ d ∣ b.natAbs := by
+    rw [← Int.natCast_dvd, ← Int.natCast_dvd]
+    exact (h.of_dvd (by exact_mod_cast hd)).dvd_iff
+  have hi : q.gcd a.natAbs = q.gcd b.natAbs := by
+    apply Nat.dvd_antisymm
+    · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((hg (Nat.gcd_dvd_left _ _)).mp (Nat.gcd_dvd_right _ _))
+    · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((hg (Nat.gcd_dvd_left _ _)).mpr (Nat.gcd_dvd_right _ _))
+  rw [hi]
+
+/-- LEAF. Kawada page 55, display 6.2 in the binary case. Class MEDIUM.
+Summing the shifted Ramanujan sums over all reduced residues multiplies the unshifted
+Ramanujan sum by the Möbius value. -/
+theorem leaf_kawada_unrestricted_residues {q : ℕ} (hq : 0 < q) (m : ℤ) :
+    (∑ d ∈ (Icc 1 q).filter (fun d : ℕ => d.Coprime q), ramC q (m - d)) =
+      (μ q : ℂ) * ramC q m := by
+  let W := (Icc 1 q).filter (fun d : ℕ => d.Coprime q)
+  have hp (b : ℕ) (hb : b ∈ W) : ramC q (-(b : ℤ)) = (μ q : ℂ) := by
+    have hc : q.gcd b = 1 := ((mem_filter.mp hb).2.symm).gcd_eq_one
+    rw [leaf_kawada_ramanujan_divisor hq, Int.natAbs_neg, Int.natAbs_natCast, hc, Nat.divisors_one, sum_singleton, Nat.div_one]
+    norm_num
+  have he (u v : ℝ) : eA (u + v) = eA u * eA v := by
+    unfold eA
+    push_cast
+    rw [mul_add, Complex.exp_add]
+  change ∑ d ∈ W, ramC q (m - (d : ℤ)) = (μ q : ℂ) * ramC q m
+  unfold ramC
+  rw [sum_comm, mul_sum]
+  apply sum_congr rfl
+  intro b hb
+  have hs (d : ℕ) : eA ((b : ℝ) / q * ((m - (d : ℤ) : ℤ) : ℝ)) =
+      eA ((b : ℝ) / q * m) * eA ((d : ℝ) / q * ((-(b : ℤ) : ℤ) : ℝ)) := by
+    rw [← he]
+    push_cast
+    congr 1
+    ring
+  simp_rw [hs, ← mul_sum]
+  have hPb := hp b hb
+  unfold ramC at hPb
+  rw [hPb, mul_comm]
+
+private theorem kawada_residue_sum_swap {M : Type*} [AddCommMonoid M] {q : ℕ}
+    (hq : 0 < q) (f : ℕ → M) (h : f q = f 0) :
+    (∑ n ∈ Icc 1 q, f n) = ∑ n ∈ range q, f n := by
+  have e : Icc 1 q = Ico 1 (q + 1) := by
+    ext n
+    simp only [mem_Icc, mem_Ico]
+    omega
+  rw [e, sum_Ico_succ_top (by omega), range_eq_Ico, sum_eq_sum_Ico_succ_bot hq, h, add_comm]
+
+private theorem kawada_gcd_modEq {q : ℕ} {a b : ℤ}
+    (h : a ≡ b [ZMOD q]) : Int.gcd a q = Int.gcd b q := by
+  have hg {d : ℕ} (hd : d ∣ q) : d ∣ a.natAbs ↔ d ∣ b.natAbs := by
+    rw [← Int.natCast_dvd, ← Int.natCast_dvd]
+    exact (h.of_dvd (by exact_mod_cast hd)).dvd_iff
+  change a.natAbs.gcd q = b.natAbs.gcd q
+  apply Nat.dvd_antisymm
+  · exact Nat.dvd_gcd ((hg (Nat.gcd_dvd_right _ _)).mp (Nat.gcd_dvd_left _ _)) (Nat.gcd_dvd_right _ _)
+  · exact Nat.dvd_gcd ((hg (Nat.gcd_dvd_right _ _)).mpr (Nat.gcd_dvd_left _ _)) (Nat.gcd_dvd_right _ _)
+
+/-- LEAF. Kawada page 54 before display 6.2. Class MEDIUM.
+A reduced residue sum with one prescribed congruence splits into the fixed local value
+and the unrestricted reduced residue sum over the coprime complement. -/
+theorem leaf_kawada_residue_split {g d : ℕ} (hg : 0 < g) (hd : 0 < d) (hgd : g.Coprime d)
+    (m a : ℤ) (ha : Int.gcd a g = 1) :
+    (∑ b ∈ (Icc 1 (g * d)).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime (g * d)),
+      ramC (g * d) (m - b)) =
+      ramC g (m - a) * ∑ b ∈ (Icc 1 d).filter (fun b : ℕ => b.Coprime d), ramC d (m - b) := by
+  let n := g * d
+  have hn : 0 < n := Nat.mul_pos hg hd
+  have hgI : (0 : ℤ) < g := by exact_mod_cast hg
+  have hm {t u : ℕ} (h : t ≡ u [MOD d]) : (m - (t : ℤ)) ≡ (m - (u : ℤ)) [ZMOD d] :=
+    (Int.ModEq.refl m).sub (Int.natCast_modEq_iff.mpr h)
+  have hng : n ≡ 0 [MOD g] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)
+  have hnn : n ≡ 0 [MOD n] := Nat.modEq_zero_iff_dvd.mpr dvd_rfl
+  have hdd : d ≡ 0 [MOD d] := Nat.modEq_zero_iff_dvd.mpr dvd_rfl
+  have hn0 : (n : ℤ) ≡ 0 [ZMOD n] := Int.natCast_modEq_iff.mpr hnn
+  have ha0 : ((n : ℤ) ≡ a [ZMOD g]) ↔ (0 : ℤ) ≡ a [ZMOD g] :=
+    ⟨fun h => (Int.natCast_modEq_iff.mpr hng).symm.trans h,
+      fun h => (Int.natCast_modEq_iff.mpr hng).trans h⟩
+  have hc0 : n.Coprime n ↔ (0 : ℕ).Coprime n := by
+    change Int.gcd (n : ℤ) n = 1 ↔ Int.gcd (0 : ℤ) n = 1
+    rw [kawada_gcd_modEq hn0]
+  have hleft (b : ℕ) : b.Coprime n ↔ b.Coprime g ∧ b.Coprime d := Nat.coprime_mul_iff_right
+  let f : ℕ → ℂ := fun b => if (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime n then ramC n (m - b) else 0
+  let j : ℕ → ℂ := fun b => if b.Coprime d then ramC d (m - b) else 0
+  have hf0 : f n = f 0 := by
+    dsimp [f]
+    simp only [ha0, hc0, leaf_kawada_ramanujan_congr hn ((Int.ModEq.refl m).sub hn0)]
+  have hj0 : j d = j 0 := by
+    have hcc : d.Coprime d ↔ (0 : ℕ).Coprime d := by
+      change Int.gcd (d : ℤ) d = 1 ↔ Int.gcd (0 : ℤ) d = 1
+      have hdd' : (d : ℤ) ≡ 0 [ZMOD d] := by simpa only [Nat.cast_zero] using Int.natCast_modEq_iff.mpr hdd
+      rw [kawada_gcd_modEq hdd']
+    dsimp [j]
+    simp only [hcc, leaf_kawada_ramanujan_congr hd (hm hdd), Nat.cast_zero]
+  change (∑ b ∈ (Icc 1 n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime n), ramC n (m - b)) = _
+  rw [sum_filter, kawada_residue_sum_swap hn f hf0, sum_filter, kawada_residue_sum_swap hd j hj0]
+  dsimp [f, j]
+  rw [← sum_filter, ← sum_filter, mul_sum]
+  let R := (range n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime n)
+  let T := (range d).filter (fun b : ℕ => b.Coprime d)
+  change ∑ b ∈ R, ramC n (m - b) = ∑ b ∈ T, ramC g (m - a) * ramC d (m - b)
+  have hmod {b : ℕ} : b % d ≡ b [MOD d] := Nat.mod_modEq _ _
+  have hcd {b t : ℕ} (hbt : b ≡ t [MOD d]) : b.Coprime d ↔ t.Coprime d := by
+    change Int.gcd (b : ℤ) d = 1 ↔ Int.gcd (t : ℤ) d = 1
+    rw [kawada_gcd_modEq (Int.natCast_modEq_iff.mpr hbt)]
+  apply sum_bij (fun b _ => b % d)
+  · intro b hb
+    obtain ⟨_, _, hc⟩ := mem_filter.mp hb
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ hd), (hcd hmod).mpr ((hleft b).mp hc).2⟩
+  · intro b hb c hc hbc
+    obtain ⟨hb₀, hb₁, _⟩ := mem_filter.mp hb
+    obtain ⟨hc₀, hc₁, _⟩ := mem_filter.mp hc
+    have h₁ := Int.natCast_modEq_iff.mp (hb₁.trans hc₁.symm)
+    have h₂ : b ≡ c [MOD d] := hbc
+    exact ((Nat.modEq_and_modEq_iff_modEq_mul hgd).mp ⟨h₁, h₂⟩).eq_of_lt_of_lt (mem_range.mp hb₀) (mem_range.mp hc₀)
+  · intro t ht
+    let b0 := (a % (g : ℤ)).toNat
+    let b : ℕ := Nat.chineseRemainder hgd b0 t
+    have hmodg : (b : ℤ) ≡ a [ZMOD g] := by
+      have hb : b ≡ b0 [MOD g] := (Nat.chineseRemainder hgd b0 t).2.1
+      have h0 : (b0 : ℤ) = a % (g : ℤ) := Int.toNat_of_nonneg (Int.emod_nonneg _ hgI.ne')
+      exact (Int.natCast_modEq_iff.mpr hb).trans (by rw [h0]; exact Int.mod_modEq a (g : ℤ))
+    have hmodd : b ≡ t [MOD d] := (Nat.chineseRemainder hgd b0 t).2.2
+    have hcopg : b.Coprime g := by
+      change Int.gcd (b : ℤ) g = 1
+      rw [kawada_gcd_modEq hmodg, ha]
+    refine ⟨b, mem_filter.mpr ⟨mem_range.mpr (Nat.chineseRemainder_lt_mul hgd b0 t hg.ne' hd.ne'), hmodg,
+      (hleft b).mpr ⟨hcopg, (hcd hmodd).mpr (mem_filter.mp ht).2⟩⟩, ?_⟩
+    exact (show b % d = t % d from hmodd).trans (Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp ht).1))
+  · intro b hb
+    rw [leaf_kawada_ramanujan_mul hg hd hgd]
+    congr 1
+    · exact leaf_kawada_ramanujan_congr hg ((Int.ModEq.refl m).sub (mem_filter.mp hb).2.1)
+    · exact leaf_kawada_ramanujan_congr hd (hm hmod.symm)
+
+/-- LEAF. Kawada page 55 display 6.2 for two primes. Class MEDIUM.
+On the admissible residue classes, each term of the progression dependent truncation
+is the ordinary binary Ramanujan term at r times q divided by the totient of q. -/
+theorem leaf_kawada_progression_coefficient {r q n : ℕ} (hq : 0 < q) (hn : 0 < n) (a : ℤ)
+    (ha : Int.gcd a q = 1) (har : Int.gcd ((r : ℤ) - a) q = 1) :
+    (((μ n : ℝ) / ((Nat.totient (Nat.lcm q n) : ℝ) * (n.totient : ℝ)) : ℝ) : ℂ) *
+      (∑ b ∈ (Icc 1 n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD (Nat.gcd q n : ℤ)] ∧ b.Coprime n),
+        ramC n ((r : ℤ) - b)) =
+    ((μ n : ℂ) ^ 2 / (n.totient : ℂ) ^ 2) * ramC n ((r * q : ℕ) : ℤ) / (q.totient : ℂ) := by
+  by_cases hsf : Squarefree n
+  · let g := n.gcd q
+    let d := n / g
+    have hg : 0 < g := Nat.gcd_pos_of_pos_left _ hn
+    have hgn : g ∣ n := Nat.gcd_dvd_left _ _
+    have hgq : g ∣ q := Nat.gcd_dvd_right _ _
+    have hnd : g * d = n := Nat.mul_div_cancel' hgn
+    have hd : 0 < d := by
+      apply Nat.pos_of_ne_zero
+      intro he
+      exact hn.ne' (by simpa [he] using hnd.symm)
+    have hgd : g.Coprime d := Nat.coprime_of_squarefree_mul (hnd ▸ hsf)
+    have hdq : d.Coprime q := Nat.coprime_div_gcd_of_squarefree hsf hq.ne'
+    have hga : Int.gcd a g = 1 := by
+      change a.natAbs.gcd g = 1
+      apply Nat.dvd_one.mp
+      rw [← ha]
+      exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans hgq)
+    have hgr : g.gcd ((r : ℤ) - a).natAbs = 1 := by
+      apply Nat.dvd_one.mp
+      rw [← har]
+      change _ ∣ ((r : ℤ) - a).natAbs.gcd q
+      exact Nat.dvd_gcd (Nat.gcd_dvd_right _ _) ((Nat.gcd_dvd_left _ _).trans hgq)
+    have h1 : ramC g ((r : ℤ) - a) = (μ g : ℂ) := by
+      rw [leaf_kawada_ramanujan_divisor hg, hgr, Nat.divisors_one, sum_singleton, Nat.div_one]
+      norm_num
+    have hdg : d.gcd (r * q) = d.gcd r := by
+      apply Nat.dvd_antisymm
+      · have hv := Nat.gcd_dvd_left d (r * q)
+        exact Nat.dvd_gcd hv ((hdq.of_dvd_left hv).dvd_mul_right.mp (Nat.gcd_dvd_right _ _))
+      · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
+    have h2 : ramC d ((r * q : ℕ) : ℤ) = ramC d (r : ℤ) := by
+      rw [leaf_kawada_ramanujan_divisor hd, leaf_kawada_ramanujan_divisor hd, Int.natAbs_natCast,
+        Int.natAbs_natCast, hdg]
+    have h3 : ramC g ((r * q : ℕ) : ℤ) = (g.totient : ℂ) := by
+      obtain ⟨s, hs⟩ := hgq.trans (dvd_mul_left q r)
+      have hphase (t : ℤ) : eA (t : ℝ) = 1 := by
+        unfold eA
+        rw [show (2 : ℂ) * Real.pi * Complex.I * ((t : ℝ) : ℂ) =
+          (t : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
+        exact Complex.exp_int_mul_two_pi_mul_I t
+      have hap (b : ℕ) : eA ((b : ℝ) / g * (((r * q : ℕ) : ℤ) : ℝ)) = 1 := by
+        have hgR : (g : ℝ) ≠ 0 := by exact_mod_cast hg.ne'
+        rw [show (b : ℝ) / g * (((r * q : ℕ) : ℤ) : ℝ) = (((b * s : ℕ) : ℤ) : ℝ) by
+          rw [hs]
+          push_cast
+          field_simp]
+        exact hphase _
+      simp only [ramC, hap, sum_const, nsmul_eq_mul, mul_one]
+      rw [← card_redRes (q := g)]
+      rfl
+    have hsum : (∑ b ∈ (Icc 1 n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD (Nat.gcd q n : ℤ)] ∧ b.Coprime n),
+        ramC n ((r : ℤ) - b)) = (μ n : ℂ) * ramC d (r : ℤ) := by
+      have hh := leaf_kawada_residue_split hg hd hgd (r : ℤ) a hga
+      rw [← Nat.gcd_comm n q, ← show g = n.gcd q by rfl, ← hnd]
+      rw [hh, h1, leaf_kawada_unrestricted_residues hd]
+      simp only [ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hgd, Int.cast_mul, mul_assoc]
+    have hL : Nat.lcm q n = q * d := by
+      apply Nat.eq_of_mul_eq_mul_left hg
+      calc
+        g * Nat.lcm q n = n * q := by rw [Nat.lcm_comm]; exact Nat.gcd_mul_lcm _ _
+        _ = g * (q * d) := by rw [← hnd]; ring
+    have hφn : n.totient = g.totient * d.totient := by rw [← hnd, Nat.totient_mul hgd]
+    have hφL : (Nat.lcm q n).totient = q.totient * d.totient := by rw [hL, Nat.totient_mul hdq.symm]
+    have hrC : ramC n ((r * q : ℕ) : ℤ) = (g.totient : ℂ) * ramC d (r : ℤ) := by
+      rw [← hnd, leaf_kawada_ramanujan_mul hg hd hgd, h2, h3]
+    rw [hsum, hrC, hφn, hφL]
+    have hgφ : (g.totient : ℂ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hg).ne'
+    have hdφ : (d.totient : ℂ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hd).ne'
+    have hqφ : (q.totient : ℂ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hq).ne'
+    push_cast
+    field_simp
+  · simp [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsf]
+
+/-- LEAF. Kawada pages 49 and 55, displays 3.12 and 6.2. Class MEDIUM.
+The admissible progression dependent truncated series is the ordinary truncated series
+for the argument times the progression modulus divided by its totient. -/
+theorem leaf_kawada_progression_truncation_eq (C Y : ℝ) (r q : ℕ) (hq : 0 < q)
+    (a : ℤ) (h : Sqa r q a ≠ 0) :
+    kTruncS C Y r q a =
+      (∑ n ∈ Icc 1 ⌊Real.log Y ^ C⌋₊,
+        ((μ n : ℂ) ^ 2 / (n.totient : ℂ) ^ 2) * ramanujanSum n (-((r * q : ℕ) : ℤ))) / (q.totient : ℂ) := by
+  have h0 : Even r ∧ Int.gcd a q = 1 ∧ Int.gcd (a - (r : ℤ)) q = 1 := by
+    by_contra h0
+    simp [Sqa, h0] at h
+  have h1 : Int.gcd ((r : ℤ) - a) q = 1 := by
+    have e : (r : ℤ) - a = -(a - (r : ℤ)) := by ring
+    rw [e]
+    change (-(a - (r : ℤ))).natAbs.gcd q = 1
+    rw [Int.natAbs_neg]
+    exact h0.2.2
+  rw [kTruncS, sum_div]
+  apply sum_congr rfl
+  intro n hn
+  have hn1 := (mem_Icc.mp hn).1
+  have hcoef := leaf_kawada_progression_coefficient hq hn1 a h0.2.1 h1
+  push_cast at hcoef ⊢
+  rw [hcoef]
+  congr 1
+  congr 1
+  change ramC n ((r * q : ℕ) : ℤ) = ramanujanSum n (-((r * q : ℕ) : ℤ))
+  rw [leaf_kawada_ramanujan_divisor hn1, Int.natAbs_natCast]
+  have hc := LeanLab.LPZ2007.ramanujan_kluyver1129 hn1 (-((r * q : ℕ) : ℤ))
+  simp only [Int.natAbs_neg, Int.natAbs_natCast] at hc
+  rw [← hc]
+  apply sum_congr rfl
+  intro b _
+  unfold Decomp398a.phase LeanLab.PNTPort.LargeSieve.e LeanLab.LPZ2007.phase131
+  push_cast
+  ring_nf
+
+/-- LEAF. Kawada page 56 display 6.5 for two primes. Class EASY.
+The ordinary Rankin tail gives the pointwise progression dependent truncation bound. -/
+theorem leaf_kawada_pointwise_tail (C Y : ℝ) (_hY : 0 < Y) (hL : 1 ≤ Real.log Y)
+    (r q : ℕ) (hr : 0 < r) (hq : 0 < q) (a : ℤ) (h : Sqa r q a ≠ 0) :
+    ‖kTruncS C Y r q a - (Sqa r q a : ℂ)‖ ≤
+      (Real.log Y ^ C) ^ (-(1 / 4 : ℝ)) * Kc (1 / 4) * (Hs (1 / 4) (r * q) / q.totient) := by
+  have h0 : Even r ∧ Int.gcd a q = 1 ∧ Int.gcd (a - (r : ℤ)) q = 1 := by
+    by_contra h0
+    simp [Sqa, h0] at h
+  rw [leaf_kawada_progression_truncation_eq C Y r q hq a h]
+  rw [Sqa, ite_eq_left h0, Complex.ofReal_div, Complex.ofReal_natCast, ← sub_div, norm_div, Complex.norm_natCast]
+  have hb := leaf_ramanujan_rankin_tail (σ := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
+    (Real.rpow_pos_of_pos (by linarith : 0 < Real.log Y) C) (Nat.mul_pos hr hq)
+  refine (div_le_div_of_nonneg_right hb (Nat.cast_nonneg _)).trans_eq ?_
+  ring
+
 /-- LEAF: Kawada 1993 display 3.12, proved in section 6, and display 3.13, for k = 2:
 `S(b;a,q) = σ(b;a,q) + O(q^{-1} τ_K(q) τ_K(R(b)) L^{-C+1})` under 3.1 to 3.3, here
 `Sqa ≠ 0`, summed with `∑ τ_K(q)/q ≪ L^K` and `∑_b τ_K(R(b)) ≪ y L^{K1}`. Class HARD. -/
@@ -452,8 +1023,8 @@ theorem leaf_singular_truncation :
       1 ≤ Q2 → Q2 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) * Real.log Y ^ (-B) →
       ∑ q2 ∈ Icc 1 ⌊Q2⌋₊, ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
         ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y ≤
-          K * Y ^ 2 * Real.log Y ^ (-A) := by
-  sorry
+          K * Y ^ 2 * Real.log Y ^ (-A) :=
+  leaf_singular_truncation_of_rankin leaf_kawada_pointwise_tail
 
 /-- Assembly: `leaf_major_arcs` from the three leaves. Statement identical to
 `Decomp598Theorem6LeavesKawada.leaf_major_arcs`. -/
