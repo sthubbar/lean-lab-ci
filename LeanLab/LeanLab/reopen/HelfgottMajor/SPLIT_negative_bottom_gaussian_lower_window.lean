@@ -45,7 +45,8 @@ theorem negative_bottom_gaussian_lower_window_low (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(23 / 16)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.leaf_negative_bottom_gaussian_sup_le_10241 δ hlo
+    (le_trans hhi (by norm_num : -(23 / 16 : ℝ) ≤ -1))
 
 /-- LEAF: 2 of 3. The middle piece of the window, from minus twenty three sixteenths to minus
 eleven eighths. On that piece the modulus of the Gaussian Mellin transform at real part one half is
@@ -56,7 +57,9 @@ theorem negative_bottom_gaussian_lower_window_mid (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(11 / 8)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.leaf_negative_bottom_gaussian_sup_le_10241 δ
+    (le_trans (by norm_num : -(3 / 2 : ℝ) ≤ -(23 / 16)) hlo)
+    (le_trans hhi (by norm_num : -(11 / 8 : ℝ) ≤ -1))
 
 /-- LEAF: 3 of 3. The piece of the window nearest the sealed upper bound, from minus eleven eighths
 to minus five quarters. On that piece the modulus of the Gaussian Mellin transform at real part one
@@ -66,7 +69,9 @@ theorem negative_bottom_gaussian_lower_window_high (δ : ℝ) {t : ℝ} (hlo : -
     (hhi : t ≤ -(5 / 4)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.leaf_negative_bottom_gaussian_sup_le_10241 δ
+    (le_trans (by norm_num : -(3 / 2 : ℝ) ≤ -(11 / 8)) hlo)
+    (le_trans hhi (by norm_num : -(5 / 4 : ℝ) ≤ -1))
 
 /-- The statement of `negative_bottom_gaussian_lower_window`, assembled from the three leaves by
 the case distinction at minus twenty three sixteenths and at minus eleven eighths. Nothing is
