@@ -11,13 +11,15 @@ AI wrote this Lean code, Claude. Binary Goldbach is OPEN.
 import LeanLab.BS2022GRH.ProgressionEPS70
 import LeanLab.BS2022GRH.ProgressionLemma31S76
 import LeanLab.BS2022GRH.ProgressionFinalS76
+import LeanLab.BS2022GRH.ProgressionThm3S76
 
 namespace LeanLab.BS2022GRH.ProgressionWireS76
 open Real Finset Classical ChenThresholdGRH LeanLab.BS2022GRH.ProgressionEPS70
 noncomputable section
 
 /-- EP2022 Theorem 1 p. 2 in the exact form of `ProgressionS63.ep2022_theorem1`.
-CONDITIONAL ON GRH and the LEAF `ProgressionEPS70.thm3` only. -/
+CONDITIONAL ON GRH and the four cited LEAFs of `ProgressionThm3S76`, rewired in S114 from
+`ProgressionEPS70.thm3` to its split `ProgressionThm3S76.thm3_S76`, identical statement. -/
 theorem ep2022_theorem1_S76 (hG : GRH) (q a : ℕ) (x : ℝ)
     (ha : Nat.Coprime a q) (hq : 3 ≤ q) (hx : (q : ℝ) ≤ x) :
     |((((range (⌊x⌋₊ + 1)).filter (fun p => p.Prime ∧ p % q = a % q)).card : ℕ) : ℝ)
@@ -35,7 +37,7 @@ theorem ep2022_theorem1_S76 (hG : GRH) (q a : ℕ) (x : ℝ)
   have hphi : (0 : ℝ) < (q.totient : ℝ) := by
     exact_mod_cast Nat.totient_pos.2 (by omega)
   rw [display_50_53 q a x hq hx2]
-  have hA := ProgressionLemma31S76.lemma31_S76 q a x hq hx (fun t ht1 _ => thm3 hG q a t ha hq ht1)
+  have hA := ProgressionLemma31S76.lemma31_S76 q a x hq hx (fun t ht1 _ => ProgressionThm3S76.thm3_S76 hG q a t ha hq ht1)
   have hB := display_51 q a x hq hx2
   have hC := display_52 q a x hq hx2
   have hD : |(-liPV 2 + 2 / log 2) / (q.totient : ℝ)| = |-liPV 2 + 2 / log 2| / (q.totient : ℝ) := by
