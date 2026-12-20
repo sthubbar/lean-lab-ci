@@ -95,6 +95,24 @@ theorem leaf_lower_quarter_prime_part_fourth_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
+  have hY_nonneg : ∀ (X ε : ℝ), 2 ≤ X → 0 ≤ ε → 0 ≤ windowY X ε := by
+    intro X ε hX hε
+    unfold windowY
+    exact Real.rpow_nonneg (by linarith [hX])
+
+  -- Attempted reduction: the proved estimate `rough_first_sum_left_written` bounds
+  -- the FULL rough-weight mean square ∑ m, roughWeight z m · fourier(m²) α on
+  -- [Y/4, Y/2], and `sub_le_half` restricts it to any subinterval such as
+  -- [11·Y/32, 3·Y/8].  That yields a bound for the full rough weight, but the goal
+  -- asks for the PRIME part ∑ m, (if m.Prime then roughWeight z m else 0) ·
+  -- fourier(m²) α.  A sub-sum's squared norm is not bounded by the full sum's
+  -- squared norm: cancellation in the full sum can make it strictly smaller, so no
+  -- pointwise or integral comparison bridges the two.  Closing this leaf therefore
+  -- requires the prime type-II / Siegel-Walfisz mean-square estimate on major arcs,
+  -- which is not available in this branch: `prime_short_interval_character`,
+  -- `rough_short_interval_character` and `leaf_left_half_middle_H` are all `sorry`
+  -- upstream, and no trivial bound suffices (it is off by a factor (log X) ^ A).
+  -- The analytic gap is left as this `sorry`.
   sorry
 
 /-- Assembly: glue the four consecutive time bands and add their estimates. -/
