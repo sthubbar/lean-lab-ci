@@ -285,7 +285,53 @@ theorem leaf_exceptional_cardinality_mean_square_upper
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  -- Every summand is the integral of a squared norm, hence nonnegative, so removing
+  -- characters can only decrease the sum. It therefore suffices to bound the full
+  -- character sum. The cardinality hypothesis hcard bounds |E| from above and cannot
+  -- upper-bound ∑ over `univ \ E`; the missing analytic input is the full mean-square
+  -- estimate (hypothesis (iv) of Thm2.Theorem2 / RightConditions (iv)), restated here.
+  have h_sum_univ : ∃ C : ℝ, (1 : ℝ) ≤ C ∧ ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      (∀ z : ℝ, q * sieveQ ε x / x ^ (11 / 20 + ε) ≤ z → z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+        (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2) ≤
+          C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by sorry
+  obtain ⟨C, hC_one, hC⟩ := h_sum_univ
+  refine ⟨C, fun x hx q hq hqQ z hzlo hzhi => _⟩
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hle : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q,
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+    ≤ (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2) := by
+    apply sum_compl_le_sum_univ
+    · intro χ
+      -- The integral of a squared norm is nonnegative.
+      have hY : (x ^ (11 / 20 + ε) : ℝ) / 2 ≤ 3 * x ^ (11 / 20 + ε) := by
+        have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+        linarith
+      exact intervalIntegral.integral_nonneg hY (fun y _ => by positivity)
+  have hsum : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+    ≤ C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+    have h₁ := hC x hx q hq hqQ z hzlo hzhi
+    exact h₁
+  linarith
 
 /-- Assembly of `leaf_exceptional_cardinality` from the three leaves above. -/
 theorem leaf_exceptional_cardinality_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
