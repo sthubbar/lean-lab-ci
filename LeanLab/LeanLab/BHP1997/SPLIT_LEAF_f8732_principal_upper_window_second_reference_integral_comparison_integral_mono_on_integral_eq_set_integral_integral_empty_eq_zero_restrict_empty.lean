@@ -10,22 +10,22 @@ set `s` gives the original measure of the intersection `s ∩ ∅`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty_restrict_apply (s : Set ℝ) (hs : MeasurableSet s) :
     (volume : Measure ℝ).restrict (∅ : Set ℝ) s =
       (volume : Measure ℝ) (s ∩ (∅ : Set ℝ)) := by
-  sorry
+  exact Measure.restrict_apply hs
 
 /-- LEAF Step 2: the intersection of any set `s` in `ℝ` with the empty set is the empty set. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty_inter_empty (s : Set ℝ) :
     s ∩ (∅ : Set ℝ) = ∅ := by
-  sorry
+  exact Set.inter_empty s
 
 /-- LEAF Step 3: the Lebesgue measure of the empty subset of `ℝ` is zero. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty_volume_empty :
     (volume : Measure ℝ) (∅ : Set ℝ) = 0 := by
-  sorry
+  exact measure_empty
 
 /-- LEAF Step 4: the zero measure on `ℝ` evaluates every set `s` to zero. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty_zero_measure_apply (s : Set ℝ) :
     (0 : Measure ℝ) s = 0 := by
-  sorry
+  rfl
 
 /-- The restricted Lebesgue measure of the empty set is the zero measure, assembled by
 extensionality from the evaluation identity, the empty intersection, the vanishing measure of
