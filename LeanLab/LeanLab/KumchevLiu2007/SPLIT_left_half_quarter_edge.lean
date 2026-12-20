@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_quarters
+import LeanLab.KumchevLiu2007.SPLIT_left_half_middle_H_by_range
 import LeanLab.KumchevLiu2007.SPLIT_left_half_quarter_edge_cases
 /-
 Kumchev and Liu 2007, P0088, page 5 hypothesis (A2.3) and page 15, the edge of the

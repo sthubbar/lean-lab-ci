@@ -19,6 +19,7 @@ SixthTwin1122 and SixthTwin1122.QuarterParts, under new names.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_first_sum
+import LeanLab.KumchevLiu2007.SPLIT_sixth_root_quarters_by_H
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters
 
@@ -70,7 +71,7 @@ theorem leaf_lower_quarter_small_cutoff_real_S3 (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact SixthQuartersByH1122.lower_quarter_small_cutoff_real A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15, class HARD, the prime part of
 the large cut-off lower quarter [Y / 4, 3Y / 8]: the z rough integers of the square root window that
@@ -222,7 +223,7 @@ theorem leaf_upper_quarter_small_cutoff_real_S3 (A : ℝ) (hA : 0 < A) :
             roughWeight z m *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact SixthQuartersByH1122.upper_quarter_small_cutoff_real A hA
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15, class HARD, the prime part of
 the large cut-off upper quarter [3Y / 8, Y / 2]: the z rough integers of the square root window that

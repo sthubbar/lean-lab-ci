@@ -3,7 +3,7 @@ Split of `lemma34` into a finite combinatorial identity, three analytic range
 estimates and one mean-square recombination. The assembly does not invoke the
 original theorem.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_leaf_interior_left_half
+import LeanLab.KumchevLiu2007.InteriorHalvesAux
 import LeanLab.KumchevLiu2007.Lemma34MoebiusOpen
 import LeanLab.KumchevLiu2007.TypeTwoDivisorWeights787
 
@@ -2835,4 +2835,175 @@ theorem lemma34_split (c : ℕ) (A : ℝ) (hA : 0 < A) : ∃ B0 : ℝ, 0 < B0 �
         9 * ((Cs + Cm + Cl) * y ^ 2 * Real.log x ^ (-A)) := hfinal
     _ = 9 * (Cs + Cm + Cl) * y ^ 2 * Real.log x ^ (-A) := by ring
 
+/-- PROVED. P0088 page 15, the sentence after display 52: Lemma 3.4 is
+applied to the second sum with (m, k) = (p, m / p). For one dyadic block of
+primes M <= p < 2M between z1 and z0, the lab form of the short sum, over m in
+the square root window with t < m^2 <= t + H of the sum over the primes p of
+the block dividing m of Phi(m / p, w) e(alpha m^2), equals the double sum of
+Lemma 3.4 over p ~ M and k with a_p the indicator of the primes of the block.
+The two side conditions say that every m with t < m^2 <= t + H lies in the
+window and is at most (3x)^(1/2); both hold for t in [Y/4, Y/2] and
+H <= Y/4 with x = Y/4. -/
+theorem block_sum_reindex (Y x t H z1 z0 M w α : ℝ) (ht : 0 ≤ t)
+    (hwin : ∀ n : ℕ, t < (n : ℝ) ^ 2 → (n : ℝ) ^ 2 ≤ t + H → n ∈ squareWindow Y)
+    (hk : ∀ n : ℕ, (n : ℝ) ^ 2 ≤ t + H → n ≤ ⌊Real.sqrt (3 * x)⌋₊) :
+    (∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+          z1 ≤ (p : ℝ) ∧ (p : ℝ) < z0 ∧ p ∣ m)).filter
+          (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+        roughWeight w (m / p)) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) =
+    ∑ m ∈ (Finset.range (⌊2 * M⌋₊ + 1)).filter
+        (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
+      ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter
+        (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + H),
+        (if m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0 then (1 : ℂ) else 0) *
+          roughWeight w k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)) := by
+  have hR : (∑ m ∈ (Finset.range (⌊2 * M⌋₊ + 1)).filter
+        (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
+      ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter
+        (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + H),
+        (if m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0 then (1 : ℂ) else 0) *
+          roughWeight w k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) =
+      ∑ m ∈ ((Finset.range (⌊2 * M⌋₊ + 1)).filter
+        (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M)).filter
+          (fun m : ℕ => m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0),
+      ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter
+        (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + H),
+          roughWeight w k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)) := by
+    rw [Finset.sum_filter (fun m : ℕ => m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0)]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    split_ifs <;> simp
+  rw [hR]
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_sigma', Finset.sum_sigma']
+  refine Finset.sum_bij' (fun x _ => (⟨x.2, x.1 / x.2⟩ : Σ _ : ℕ, ℕ))
+    (fun y _ => (⟨y.1 * y.2, y.1⟩ : Σ _ : ℕ, ℕ)) ?_ ?_ ?_ ?_ ?_
+  · rintro ⟨n, p⟩ hx
+    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hx ⊢
+    obtain ⟨⟨_, htn, hnH⟩, ⟨⟨_, hpr, hz1, hz0, hd⟩, hM, hM2⟩⟩ := hx
+    have hpk : p * (n / p) = n := Nat.mul_div_cancel' hd
+    refine ⟨⟨⟨?_, hM, hM2⟩, hpr, hz1, hz0⟩, ?_, ?_⟩
+    · have : p ≤ ⌊2 * M⌋₊ := Nat.le_floor hM2.le
+      omega
+    · have h1 := hk n hnH
+      have h2 : n / p ≤ n := Nat.div_le_self n p
+      omega
+    · rw [hpk]; exact ⟨htn, hnH⟩
+  · rintro ⟨p, k⟩ hy
+    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hy ⊢
+    obtain ⟨⟨⟨_, hM, hM2⟩, hpr, hz1, hz0⟩, _, htn, hnH⟩ := hy
+    have hk0 : k ≠ 0 := by
+      rintro rfl
+      simp at htn
+      linarith
+    refine ⟨⟨hwin _ htn hnH, htn, hnH⟩, ⟨?_, hpr, hz1, hz0, dvd_mul_right p k⟩, hM, hM2⟩
+    have : p ≤ p * k := Nat.le_mul_of_pos_right p (Nat.pos_of_ne_zero hk0)
+    omega
+  · rintro ⟨n, p⟩ hx
+    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hx
+    have hpk : p * (n / p) = n := Nat.mul_div_cancel' hx.2.1.2.2.2.2
+    simp [hpk]
+  · rintro ⟨p, k⟩ hy
+    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hy
+    have hp : 0 < p := hy.1.2.1.pos
+    simp [Nat.mul_div_cancel_left k hp]
+  · rintro ⟨n, p⟩ hx
+    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hx
+    have hpk : p * (n / p) = n := Nat.mul_div_cancel' hx.2.1.2.2.2.2
+    simp only [hpk]
+
 end LeanLab.KumchevLiu2007.Eq33RouteD.LeftHalf1122
+
+namespace LeanLab.KumchevLiu2007.Eq33RouteD
+
+open Real Complex MeasureTheory Task556a
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- LEAF: P0088 page 11 Lemma 3.4 applied on page 15 to the second sum of display 52,
+with x = Y / 4, y = H, (m, k) = (p, m / p), a_p the indicator of the primes of one
+dyadic block between z1 and z0, and z = w, on the left half [Y / 4, Y / 2] of the t window,
+which is the range [x, 2 x] of the lemma. The hypotheses are those of
+Lemma 3.4 with L = log x: x^(1/2) at most y at most x, display 41, M at most
+x^(1/4) L^(-2B) and 2 at most z at most y x^(-1/2) L^(-2B).
+Class HARD. -/
+theorem leaf_left_half_lemma34_instance (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
+      ∃ C x0 : ℝ, 0 < C ∧ 2 ≤ x0 ∧ ∀ Y z1 z0 w H α : ℝ, ∀ q : ℕ, ∀ a : ℤ, ∀ M : ℝ,
+        x0 ≤ Y / 4 → Real.sqrt (Y / 4) ≤ H → H ≤ Y / 4 →
+        IsCoprime a (q : ℤ) → Real.log (Y / 4) ^ B ≤ (q : ℝ) →
+        (q : ℝ) ≤ H / Real.log (Y / 4) ^ B →
+        |α - (a : ℝ) / (q : ℝ)| < 1 / (q : ℝ) ^ 2 →
+        1 ≤ M → M ≤ (Y / 4) ^ (1 / 4 : ℝ) * (Real.log (Y / 4) ^ B) ^ (-2 : ℤ) →
+        2 ≤ w → w ≤ H / Real.sqrt (Y / 4) * (Real.log (Y / 4) ^ B) ^ (-2 : ℤ) →
+        (∫ t in (Y / 4)..(Y / 2),
+          ‖∑ m ∈ (squareWindow (Y)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
+                z1 ≤ (p : ℝ) ∧
+                (p : ℝ) < z0 ∧
+                p ∣ m)).filter
+                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
+              roughWeight (w) (m / p)) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log (Y / 4) ^ A := by
+  obtain ⟨B0, hB0, h⟩ := LeftHalf1122.lemma34_split 0 A hA
+  refine ⟨B0, hB0, fun B hB => ?_⟩
+  obtain ⟨C, x0, hC, hk⟩ := h B hB
+  refine ⟨C, max x0 2, hC, le_max_right _ _, ?_⟩
+  intro Y z1 z0 w H α q a M hY hHlo hHhi hcop hqlo hqhi happ hM hMcap hw hwcap
+  let x := Y / 4
+  let L := Real.log x
+  have hx2 : 2 ≤ x := (le_max_right _ _).trans hY
+  have hx0 : 0 < x := by linarith
+  have hL : 0 < L := Real.log_pos (by linarith)
+  have hLz : (L ^ B) ^ (-2 : ℤ) = L ^ (-2 * B) := by
+    rw [← Real.rpow_mul_intCast hL.le]
+    norm_num
+    ring_nf
+  rw [hLz] at hMcap hwcap
+  have ham : ∀ m : ℕ, ‖if m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0 then (1 : ℂ) else 0‖ ≤
+      (m.divisors.card : ℝ) ^ (0 : ℕ) := by
+    intro m
+    simp only [pow_zero]
+    split_ifs <;> simp
+  have hcut : w ≤ H * x ^ (-1 / 2 : ℝ) * L ^ (-2 * B) := by
+    rw [show (-1 : ℝ) / 2 = -(1 / 2) by ring, Real.rpow_neg hx0.le, ← Real.sqrt_eq_rpow,
+      ← div_eq_mul_inv]
+    exact hwcap
+  have hkey := hk x H ((le_max_left _ _).trans hY)
+    (by rw [← Real.sqrt_eq_rpow]; exact hHlo) hHhi α q a hcop hqlo
+    (by rw [Real.rpow_neg hL.le, ← div_eq_mul_inv]; exact hqhi)
+    happ _ ham M w hM hMcap hw hcut
+  have hright : 2 * x = Y / 2 := by dsimp [x]; ring
+  rw [hright] at hkey
+  refine (le_of_eq ?_).trans (hkey.trans_eq ?_)
+  · apply intervalIntegral.integral_congr
+    have hab : Y / 4 ≤ Y / 2 := by dsimp [x] at hx0; linarith
+    rw [Set.uIcc_of_le hab]
+    intro t ht
+    have hroot : Real.sqrt Y / 2 = Real.sqrt x := by
+      rw [show Y = 4 * x by dsimp [x]; ring, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
+      rw [show Real.sqrt (4 : ℝ) = 2 by norm_num]
+      ring
+    have hwin (n : ℕ) (hlo : t < (n : ℝ) ^ 2) (hhi : (n : ℝ) ^ 2 ≤ t + H) : n ∈ squareWindow Y := by
+      have hlow : Real.sqrt x ≤ (n : ℝ) := (Real.sqrt_le_left (Nat.cast_nonneg n)).2
+        (by linarith [ht.1, hlo])
+      have hu : (n : ℝ) < Real.sqrt Y := by
+        rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
+        apply Real.sqrt_lt_sqrt (sq_nonneg _)
+        dsimp [x] at hx0 hHhi
+        linarith [ht.2, hhi]
+      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hu.le)),
+        hroot.trans_le hlow, hu⟩
+    have hk (n : ℕ) (hn : (n : ℝ) ^ 2 ≤ t + H) : n ≤ ⌊Real.sqrt (3 * x)⌋₊ := by
+      apply Nat.le_floor
+      rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
+      exact Real.sqrt_le_sqrt (by dsimp [x] at hHhi ⊢; linarith [ht.2])
+    exact congrArg (fun v : ℂ => ‖v‖ ^ (2 : ℕ))
+      (LeftHalf1122.block_sum_reindex Y x t H z1 z0 M w α (by linarith [ht.1]) hwin hk)
+  · rw [Real.rpow_neg hL.le, ← div_eq_mul_inv]
+
+end LeanLab.KumchevLiu2007.Eq33RouteD

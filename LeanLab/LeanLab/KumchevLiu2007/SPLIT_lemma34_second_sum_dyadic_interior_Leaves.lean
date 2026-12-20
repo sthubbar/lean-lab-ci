@@ -24,6 +24,8 @@ The assembly proves both parent statements from the leaves, byte identical.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
+import LeanLab.KumchevLiu2007.SPLIT_lemma34
+import LeanLab.KumchevLiu2007.RoughSecondWritten788
 import LeanLab.KumchevLiu2007.SPLIT_S3_leaf_right_half_lemma34_instance
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD
@@ -31,35 +33,6 @@ namespace LeanLab.KumchevLiu2007.Eq33RouteD
 open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
-
-/-- LEAF: P0088 page 11 Lemma 3.4 applied on page 15 to the second sum of display 52,
-with x = Y / 4, y = H, (m, k) = (p, m / p), a_p the indicator of the primes of one
-dyadic block between z1 and z0, and z = w, on the left half [Y / 4, Y / 2] of the t window,
-which is the range [x, 2 x] of the lemma. The hypotheses are those of
-Lemma 3.4 with L = log x: x^(1/2) at most y at most x, display 41, M at most
-x^(1/4) L^(-2B) and 2 at most z at most y x^(-1/2) L^(-2B).
-Class HARD. -/
-theorem leaf_left_half_lemma34_instance (A : ℝ) (hA : 0 < A) :
-    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B →
-      ∃ C x0 : ℝ, 0 < C ∧ 2 ≤ x0 ∧ ∀ Y z1 z0 w H α : ℝ, ∀ q : ℕ, ∀ a : ℤ, ∀ M : ℝ,
-        x0 ≤ Y / 4 → Real.sqrt (Y / 4) ≤ H → H ≤ Y / 4 →
-        IsCoprime a (q : ℤ) → Real.log (Y / 4) ^ B ≤ (q : ℝ) →
-        (q : ℝ) ≤ H / Real.log (Y / 4) ^ B →
-        |α - (a : ℝ) / (q : ℝ)| < 1 / (q : ℝ) ^ 2 →
-        1 ≤ M → M ≤ (Y / 4) ^ (1 / 4 : ℝ) * (Real.log (Y / 4) ^ B) ^ (-2 : ℤ) →
-        2 ≤ w → w ≤ H / Real.sqrt (Y / 4) * (Real.log (Y / 4) ^ B) ^ (-2 : ℤ) →
-        (∫ t in (Y / 4)..(Y / 2),
-          ‖∑ m ∈ (squareWindow (Y)).filter
-              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-            (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
-                z1 ≤ (p : ℝ) ∧
-                (p : ℝ) < z0 ∧
-                p ∣ m)).filter
-                (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-              roughWeight (w) (m / p)) *
-              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log (Y / 4) ^ A := by
-  sorry
 
 /-- LEAF: the band of H between x = Y / 4 and Y (log X)^(A/2), Y = windowY X eps,
 on the left half [Y / 4, Y / 2] of the t window, for eps below 1/6. This band lies in the
@@ -92,7 +65,17 @@ theorem leaf_left_half_band (A : ℝ) (hA : 0 < A) :
               roughWeight (windowY X ε ^ (1 / 6 + ε / 2)) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, hb⟩ := BlockSplit628.lemma34_second_sum_dyadic_written_clean A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε _
+  obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi _ _ α q a hcop hqlo hqhi hclose M hM _ _
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith) _
+  exact (intervalIntegral.integral_mono_interval le_rfl (by linarith) (by linarith)
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    (short_sum_sq_intervalIntegrable _ _ _ _ _)).trans
+      (h X H hX hlo hhi α q a hcop hqlo hqhi hclose M hM)
 
 /-- LEAF: P0088 page 11 Lemma 3.4 applied on page 15 to the second sum of display 52,
 with x = Y / 2, y = H, (m, k) = (p, m / p), a_p the indicator of the primes of one
@@ -156,7 +139,17 @@ theorem leaf_right_half_band (A : ℝ) (hA : 0 < A) :
               roughWeight (windowY X ε ^ (1 / 6 + ε / 2)) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, hb⟩ := BlockSplit628.lemma34_second_sum_dyadic_written_clean A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hε _
+  obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hlo hhi _ _ α q a hcop hqlo hqhi hclose M hM _ _
+  have hY : 0 ≤ windowY X ε := Real.rpow_nonneg (by linarith) _
+  exact (intervalIntegral.integral_mono_interval (by linarith) (by linarith) le_rfl
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    (short_sum_sq_intervalIntegrable _ _ _ _ _)).trans
+      (h X H hX hlo hhi α q a hcop hqlo hqhi hclose M hM)
 /-- LEAF: P0088 page 15, the size of the window Y = windowY X eps = X^(7/12 + eps/2)
 of display 34 against x = Y / c, c between 2 and 4, for large X: x passes any
 given x0, L = log x is positive, at most log X and at least half of log X, and

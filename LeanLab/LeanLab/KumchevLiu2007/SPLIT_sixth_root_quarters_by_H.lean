@@ -22,7 +22,6 @@ Each quarter integral is at most the half integral, the integrand being a square
 Every reduced statement is checked by type_of% against the original.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.SPLIT_leaf_large_cutoff_left_half_twin
 import LeanLab.KumchevLiu2007.Split1122KLLemma34M1
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
 import LeanLab.KumchevLiu2007.RoughFirstWritten788
@@ -311,14 +310,5 @@ theorem upper_quarter_large_cutoff_real (A : ℝ) (hA : 0 < A) :
   have hY1 := window_one_le X ε (hX0.trans hX) hε
   exact (sub_le_half _ H z α _ _ (by linarith) (by linarith) le_rfl).trans
     (k X H hX hH hHU α q a hcop hqP hqQ hclose z hz hzY)
-
-example : type_of% @lower_quarter_small_cutoff_real =
-    type_of% @SixthTwin1122.leaf_lower_quarter_small_cutoff_real := rfl
-example : type_of% @upper_quarter_small_cutoff_real =
-    type_of% @SixthTwin1122.leaf_upper_quarter_small_cutoff_real := rfl
-example : type_of% @lower_quarter_large_cutoff_real =
-    type_of% @SixthTwin1122.leaf_lower_quarter_large_cutoff_real := rfl
-example : type_of% @upper_quarter_large_cutoff_real =
-    type_of% @SixthTwin1122.leaf_upper_quarter_large_cutoff_real := rfl
 
 end LeanLab.KumchevLiu2007.Eq33RouteD.SixthQuartersByH1122

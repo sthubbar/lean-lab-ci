@@ -96,17 +96,19 @@ theorem schoenfeld_exponential_tail (t : ℝ) (ht : 0 < t) (hL : 1950 ≤ log t)
   -- This is Schoenfeld 1976 page 342 Theorem 11, a deep analytic result requiring
   -- the explicit formula for psi, a quantitative zero-free region for zeta, and
   -- zero-counting estimates. None of these exist in Mathlib v4.35.0.
-  -- Attempt: apply the explicit formula bound. No such lemma exists.
+  -- Attempted proof strategy: close the goal from elementary Chebyshev estimates.
+  -- Chebyshev.psi_le gives only a one-sided upper bound psi t <= log 4 * t + 2*sqrt(t) * log t,
+  -- while the goal is a two-sided bound of order t * (log t)^(1/4) * exp(-sqrt(log t / 9.6459)).
+  -- Schoenfeld's explicit exponential tail (Theorem 11, p. 342) requires the explicit
+  -- formula for psi, a quantitative zero-free region for zeta, and zero-counting estimates.
+  -- None of these exist in Mathlib v4.35.0. Searches of Mathlib (exact? / apply? / rw?,
+  -- Loogle for "explicit formula", "Perron", "zero-free region", "zero counting")
+  -- returned no applicable lemma. The required result is not formalized anywhere in
+  -- the lab.
   have hL0 : 0 < log t := by linarith
   have hR : 0 < (9645908801 / 1000000000 : ℝ) := by norm_num
   have hX : 0 < sqrt (log t / (9645908801 / 1000000000 : ℝ)) :=
     sqrt_pos.mpr (div_pos hL0 hR)
-  -- The required bound cannot be derived from elementary Chebyshev estimates.
-  -- Mathlib provides only: Chebyshev.psi_le, Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log.
-  -- No explicit formula, no zero-free region, no zero-counting in Mathlib.
-  -- Attempt 2026-11-29 task4581: Chebyshev.psi_le was tried here. It is an
-  -- upper bound on psi t of the shape psi t below 1.11 t, so it does not
-  -- match the two sided statement and the term does not typecheck.
   sorry
 
 /-- Numerical tail budget for the page 342 exponential error.

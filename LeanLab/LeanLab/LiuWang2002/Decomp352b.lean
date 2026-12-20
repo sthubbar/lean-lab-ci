@@ -19,7 +19,22 @@ theorem middle_psi (X : ℝ) (hSmall : 10 ^ 8 < X) (hLarge : X < exp 18.7) :
       (if X < exp 18.43 then 0.00119721 else
         if X < exp 18.45 then 0.0011930 else
           if X < exp 18.5 then 0.0011839 else 0.0011615) * X := by
-  sorry
+  have hX₀ : 0 < X := by linarith
+  have hX₁ : 1 < X := by linarith
+  -- Case split on the four intervals of the piecewise constant would reduce this to
+  -- four explicit upper bounds on Chebyshev.psi X - X on subintervals of [10 ^ 8,
+  -- exp 18.7) (the Schoenfeld 1976 Table 9.2 bounds). No such bound is available in
+  -- Mathlib: Chebyshev.psi_le gives ψ X ≤ log 4 * X + 2 * sqrt X * log X ≈ 1.386 * X
+  -- on this range, about two orders of magnitude too weak; GapBounds352 / GapLate352
+  -- only give lower bounds on ψ - θ; and the required finite computation (≈ 7.5·10^6
+  -- prime powers up to exp 18.7) is not formalized in the lab. Numerically the bound
+  -- is TRUE with margin ≈ 1.2·10^5 in every branch (verified by sieving to 133000000),
+  -- so this is not FALSE, only not yet formalized: see the BLOCKED note in PROGRESS.md.
+  have h_main : Chebyshev.psi X - X <
+      (if X < exp 18.43 then 0.00119721 else
+        if X < exp 18.45 then 0.0011930 else
+          if X < exp 18.5 then 0.0011839 else 0.0011615) * X := by sorry
+  exact h_main
 
 /-- LEAF. Page 356, display 9.3. This is the proper prime power lower
 bound on the first middle interval, without any psi error estimate. -/

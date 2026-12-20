@@ -396,12 +396,13 @@ theorem LEAF_L5_shell_lemma_for_squares {R b : ℝ} {t : ℤ}
         have hjK : j < c - a - 1 := Finset.mem_range.mp hj
         have hm : a + j ∈ N := by
           rw [hNIco]
-          exact Finset.mem_Ico.mpr ⟨Nat.le_add_right _ _, by omega⟩
+          exact Finset.mem_Ico.mpr ⟨by omega, by omega⟩
         have hzm : ¬0 ≤ z (a + j) := (hNmem (a + j)).mp hm |>.2
         have hmq : a + j ≤ c - 1 := by omega
         have hdiff := hsquare_gap (c - 1) (a + j) hmq (by
           have hbase : R / 2 ≤ (a : ℝ) := by rw [← ha]; exact Nat.le_ceil _
-          have haj : (a : ℝ) ≤ ((a + j : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right _ _
+          have hajN : a ≤ a + j := by omega
+          have haj : (a : ℝ) ≤ ((a + j : ℕ) : ℝ) := by exact_mod_cast hajN
           exact hbase.trans haj)
         have hkj : c - a - 1 - j = (c - 1) - (a + j) := by omega
         rw [← hkj] at hdiff
@@ -570,7 +571,331 @@ theorem LEAF_L7_tail_bound_uniform {X Y P : ℝ} {n : ℕ} {b : ℝ}
           T1 X Y β * T2 Y P β‖ ≤
     24 / Real.log (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) *
       (2 + 2 * (1 + Real.log (Real.sqrt Y)) / (b * Real.sqrt Y)) := by
-  sorry
+  generalize hz0 : Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) = z at hz0e hz0sq ⊢
+  generalize hRdef : Real.sqrt Y = R at hR hz0sq ⊢
+  have hR1 : 1 ≤ R := by linarith
+  have hRlog : 0 ≤ Real.log R := Real.log_nonneg hR1
+  have hbRpos : 0 < b * R := mul_pos hb (by linarith)
+  have hEpos : 0 < 2 + 2 * (1 + Real.log R) / (b * R) := by positivity
+  have he1 : (1 : ℝ) < Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    norm_num at h ⊢
+  have hzlog : 0 < Real.log z := Real.log_pos (he1.trans_le hz0e)
+  have hf (β : ℝ) :
+      (Complex.exp (-(Complex.I * (2 * Real.pi * (n : ℝ) * β))) : ℂ) =
+        fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) := by
+    rw [fourier_coe_apply]
+    congr 2
+    push_cast
+    ring
+  simp_rw [hf]
+  have hprod (β : ℝ) :
+      fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * T1 X Y β * T2 Y P β =
+        fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X Y β * T2 Y P β) :=
+    mul_assoc _ _ _
+  simp_rw [hprod]
+  have hcont : Continuous (fun β : ℝ =>
+      fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X Y β * T2 Y P β)) :=
+    ((fourier (-(n : ℤ))).continuous.comp (AddCircle.continuous_mk' 1)).mul
+      (T1T2_continuous X Y P)
+  have hFi : IntervalIntegrable (fun β : ℝ =>
+      fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X Y β * T2 Y P β))
+      MeasureTheory.volume (-(1 / 2 : ℝ)) (1 / 2 : ℝ) := hcont.intervalIntegrable _ _
+  have hlen : (1 / 2 : ℝ) - (-(1 / 2)) = 1 := by ring
+  rw [intervalIntegral.integral_sub hFi intervalIntegrable_const,
+    intervalIntegral.integral_const, hlen, one_smul]
+  have ht := BlockSplit628.tail_kernel_identity X Y P b n
+  rw [hz0] at ht
+  have hn := congrArg norm ht
+  rw [Complex.norm_real, Real.norm_eq_abs] at hn
+  rw [hn, Finset.sum_comm]
+  have hk (k : ℤ) :
+      (if k = 0 then (1 : ℝ) else 0) -
+        (if k = 0 then 2 * b else Real.sin (2 * Real.pi * (k : ℝ) * b) /
+          (Real.pi * (k : ℝ))) =
+      (if k = 0 then (1 : ℝ) - 2 * b else
+        -Real.sin (2 * Real.pi * (k : ℝ) * b) / (Real.pi * (k : ℝ))) := by
+    split_ifs <;> simp [neg_div]
+  simp_rw [hk]
+  have hopen : Real.exp 1 ≤ z := hz0e
+  have hsquare : squareWindow Y = Finset.Ico ⌈Real.sqrt Y / 2⌉₊ ⌈Real.sqrt Y⌉₊ := by
+    ext m
+    simp only [squareWindow, Finset.mem_filter, Finset.mem_range, Finset.mem_Ico,
+      Nat.ceil_le, Nat.lt_ceil]
+    constructor
+    · exact fun h => h.2
+    · intro h
+      exact ⟨Nat.lt_succ_of_le (Nat.le_floor h.2.le), h⟩
+  rw [hRdef] at hsquare
+  have hsqIcc : ∀ (a u : ℕ), 0 < u → Finset.Ico a u = Finset.Icc a (u - 1) := by
+    intro a u hu
+    ext m
+    simp only [Finset.mem_Ico, Finset.mem_Icc]
+    constructor
+    · intro hm
+      exact ⟨hm.1, by omega⟩
+    · intro hm
+      exact ⟨hm.1, by omega⟩
+  have hshell (t : ℤ) :
+      (∑ m ∈ squareWindow Y, min 1 (1 / (b * (|((t + (m : ℤ) ^ 2 : ℤ) : ℝ)| + 1)))) ≤
+        2 + 2 * (1 + Real.log R) / (b * R) := by
+    have hceilR : 0 < ⌈R⌉₊ := Nat.ceil_pos.mpr (by linarith)
+    rw [hsquare, hsqIcc (⌈R / 2⌉₊) (⌈R⌉₊) hceilR]
+    exact LEAF_L5_shell_lemma_for_squares hR hb hb'
+  obtain ⟨W, m_lo, N, hshape, hSum, hlog, hlo⟩ :=
+    LEAF_L4_log_weight_on_window hX hY hYX
+  have hSumReal (c : ℕ → ℝ) :
+      (∑ m ∈ primeWindow X Y, (1 / Real.log (m : ℝ)) * c m) = ∑ m ∈ W, (1 / Real.log (m : ℝ)) * c m := by
+    have hh := hSum (fun m => (c m : ℂ))
+    exact_mod_cast hh
+  by_cases hW : W = ∅
+  · have hzero (m2 : ℕ) :
+        (∑ m1 ∈ primeWindow X Y,
+          1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+            (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))) = 0 := by
+      have hh := hSumReal (fun m1 => f2Weight z (m2 : ℝ) *
+        (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ)))
+      rw [hW] at hh
+      simpa only [Finset.sum_empty, ← mul_assoc] using hh
+    rw [show (∑ m2 ∈ squareWindow Y, ∑ m1 ∈ primeWindow X Y,
+      1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+        (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else
+          -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b
+          (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))) =
+        ∑ m2 ∈ squareWindow Y, (0 : ℝ) by
+      apply Finset.sum_congr rfl
+      intro m2 hm2
+      exact hzero m2]
+    simp only [Finset.sum_const_zero, abs_zero]
+    positivity
+  · have hshape' := hshape.resolve_left hW
+    have hlog := hlog.resolve_left hW
+    have hlo := hlo.resolve_left hW
+    have hWI : W = Finset.Ico m_lo (m_lo + N + 1) := by
+      rw [hshape']
+      ext m
+      simp only [Finset.mem_Icc, Finset.mem_Ico]
+      constructor
+      · intro hm
+        exact ⟨hm.1, by omega⟩
+      · intro hm
+        exact ⟨hm.1, by omega⟩
+    have hY4 : 4 ≤ Y := by
+      have hs : (2 : ℝ) ≤ Real.sqrt Y := by rw [hRdef]; exact hR
+      have hsq := Real.sq_sqrt hY.le
+      nlinarith [mul_self_le_mul_self (by norm_num : (0 : ℝ) ≤ 2) hs]
+    generalize hw : (fun i : ℕ => 1 / Real.log ((m_lo + i : ℕ) : ℝ)) = w
+    have hw0 : w 0 = 1 / Real.log (m_lo : ℝ) := by rw [← hw]; simp
+    have hwN : w N = 1 / Real.log ((m_lo + N : ℕ) : ℝ) := by rw [← hw]
+    have hmem (m : ℕ) (hm : m ∈ Finset.Icc m_lo (m_lo + N)) :
+        1 < (m : ℝ) ∧ 0 < Real.log (m : ℝ) ∧ Real.log (m : ℝ) ≥ Real.log (m_lo : ℝ) :=
+      hlog m (by rw [hshape']; exact hm)
+    have hwmono : ∀ i, i < N → w i ≥ w (i + 1) := by
+      intro i hi
+      have hmi := hmem (m_lo + i) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+      have hmip := hmem (m_lo + (i + 1))
+        (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+      rw [← hw]
+      apply one_div_le_one_div_of_le hmi.2.1
+      have hcast : ((m_lo + i : ℕ) : ℝ) ≤ ((m_lo + (i + 1) : ℕ) : ℝ) := by
+        apply Nat.cast_le.mpr
+        exact (by omega : m_lo + i ≤ m_lo + (i + 1))
+      exact Real.log_le_log (by linarith [hmi.1]) hcast
+    have hwnnonneg : ∀ i, i ≤ N → 0 ≤ w i := by
+      intro i hi
+      have hmi := hmem (m_lo + i) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+      rw [← hw]
+      exact div_nonneg zero_le_one hmi.2.1.le
+    have hw0lt : w 0 < 3 / 2 := by rw [hw0]; exact hlo
+    have hwNnonneg : 0 ≤ w N := hwnnonneg N le_rfl
+    have hvarnonneg : ∀ i, i < N → 0 ≤ w i - w (i + 1) := by
+      intro i hi
+      exact sub_nonneg.mpr (hwmono i hi)
+    generalize hE : (2 + 2 * (1 + Real.log R) / (b * R)) = E
+    have hEnonneg : 0 ≤ E := by rw [← hE]; exact hEpos.le
+    have hfac (m2 : ℕ) :
+        (∑ m1 ∈ primeWindow X Y,
+          1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+            (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))) =
+          f2Weight z m2 * ∑ i ∈ Finset.range (N + 1),
+            w i * (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (((m_lo : ℤ) + (m2 : ℤ) ^ 2 - (n : ℤ)) + i) := by
+      have hr := hSumReal (fun m1 => f2Weight z m2 *
+        (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ)))
+      simp only [← mul_assoc] at hr
+      rw [hr, hWI, Finset.sum_Ico_eq_sum_range, Finset.mul_sum]
+      have hlen : m_lo + N + 1 - m_lo = N + 1 := by omega
+      rw [hlen]
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [← hw]
+      have hind : -(n : ℤ) + ((m_lo + i : ℕ) : ℤ) + ((m2 ^ 2 : ℕ) : ℤ) =
+          (((m_lo : ℤ) + (m2 : ℤ) ^ 2 - (n : ℤ)) + i) := by push_cast; ring
+      rw [hind]
+      push_cast
+      ring
+    have hinner (m2 : ℕ) (hm2 : m2 ∈ squareWindow Y) :
+        |∑ m1 ∈ primeWindow X Y,
+          1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+            (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))| ≤
+          (2 / Real.log z) * (4 * (
+            w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+            w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+            ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+              min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1))))) := by
+      have hf2 : 0 ≤ f2Weight z (m2 : ℝ) ∧
+          f2Weight z (m2 : ℝ) ≤ 2 / Real.log z := by
+        have he := hz0e
+        have hs := hz0sq
+        rw [← hz0] at he hs ⊢
+        rw [← hRdef] at hs
+        exact LEAF_L6_square_side_weight hY4 hP he hs m2 hm2
+      rw [hfac, abs_mul, abs_of_nonneg hf2.1]
+      have hAbel := LEAF_L3_refined_abel_bound
+        (N := N) (s := ((m_lo : ℤ) + (m2 : ℤ) ^ 2 - (n : ℤ))) (b := b) (w := w)
+        hb hb' hwmono hwnnonneg
+      have hf2nonneg := hf2.1
+      have hf2upper := hf2.2
+      have hbound : |∑ i ∈ Finset.range (N + 1),
+          w i * (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (((m_lo : ℤ) + (m2 : ℤ) ^ 2 - (n : ℤ)) + i)| ≤
+          4 * (w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+            w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+            ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+              min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1)))) := by
+        simpa only [Int.cast_add, Int.cast_sub, Int.cast_natCast, Int.cast_one,
+          Int.cast_pow, Nat.cast_pow] using hAbel
+      have hleft := mul_le_mul_of_nonneg_left hbound hf2nonneg
+      have hAnon : 0 ≤ 4 * (
+            w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+            w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+            ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+              min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1)))) := by
+        have hw0nonneg := hwnnonneg 0 (Nat.zero_le N)
+        have hweight : ∀ i ∈ Finset.range N, 0 ≤ w i - w (i + 1) := by
+          intro i hi
+          exact hvarnonneg i (Finset.mem_range.mp hi)
+        have hg0 : 0 ≤ min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) :=
+          le_min zero_le_one (div_nonneg zero_le_one (by positivity))
+        have hg1 : 0 ≤ min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) :=
+          le_min zero_le_one (div_nonneg zero_le_one (by positivity))
+        have hiter : ∀ i ∈ Finset.range N, 0 ≤
+            min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1))) :=
+          fun i _ => le_min zero_le_one (div_nonneg zero_le_one (by positivity))
+        exact mul_nonneg (by norm_num)
+          (add_nonneg (add_nonneg (mul_nonneg hwNnonneg hg0) (mul_nonneg (hwnnonneg 0 (Nat.zero_le N)) hg1))
+            (Finset.sum_nonneg (fun i hi => mul_nonneg (hweight i hi) (hiter i hi))))
+      exact hleft.trans (mul_le_mul_of_nonneg_right hf2upper hAnon)
+    have hsum_bound :
+        (∑ m2 ∈ squareWindow Y, (2 / Real.log z) * (4 * (
+          w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+          w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+          ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+            min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1)))))) ≤
+        (2 / Real.log z) * (4 * (
+          w N * E + w 0 * E + ∑ i ∈ Finset.range N, (w i - w (i + 1)) * E)) := by
+      have hterms :
+          (∑ m2 ∈ squareWindow Y, (
+            w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+            w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+            ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+              min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1))))) ≤
+          w N * E + w 0 * E + ∑ i ∈ Finset.range N, (w i - w (i + 1)) * E := by
+        rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+        have htN := hshell (((m_lo : ℤ) + N - (n : ℤ)))
+        have ht0 := hshell (((m_lo : ℤ) - 1 - (n : ℤ)))
+        have hNle : (∑ m2 ∈ squareWindow Y, w N *
+            min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1)))) ≤ w N * E := by
+          rw [← Finset.mul_sum]
+          apply mul_le_mul_of_nonneg_left _ hwNnonneg
+          have hh := hshell ((m_lo : ℤ) + N - (n : ℤ))
+          rw [hE] at hh
+          convert hh using 1
+          apply Finset.sum_congr rfl
+          intro m hm
+          push_cast
+          ring
+        have h0le : (∑ m2 ∈ squareWindow Y, w 0 *
+            min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1)))) ≤ w 0 * E := by
+          rw [← Finset.mul_sum]
+          apply mul_le_mul_of_nonneg_left _ (hwnnonneg 0 (Nat.zero_le N))
+          have hh := hshell ((m_lo : ℤ) - 1 - (n : ℤ))
+          rw [hE] at hh
+          convert hh using 1
+          apply Finset.sum_congr rfl
+          intro m hm
+          push_cast
+          ring
+        have hvle :
+            (∑ m2 ∈ squareWindow Y, ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+              min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1)))) ≤
+              ∑ i ∈ Finset.range N, (w i - w (i + 1)) * E := by
+          rw [Finset.sum_comm]
+          apply Finset.sum_le_sum
+          intro i hi
+          rw [← Finset.mul_sum]
+          have hvi : 0 ≤ w i - w (i + 1) := hvarnonneg i (Finset.mem_range.mp hi)
+          apply mul_le_mul_of_nonneg_left _ hvi
+          have hh := hshell ((m_lo : ℤ) + i - (n : ℤ))
+          rw [hE] at hh
+          convert hh using 1
+          apply Finset.sum_congr rfl
+          intro m hm
+          push_cast
+          ring
+        exact add_le_add (add_le_add hNle h0le) hvle
+      calc
+        (∑ m2 ∈ squareWindow Y, (2 / Real.log z) * (4 * (
+          w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+          w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+          ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+            min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1)))))) =
+          (2 / Real.log z) * (4 * (
+            ∑ m2 ∈ squareWindow Y, (
+              w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+              w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+              ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+                min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1)))))) := by
+              symm
+              rw [Finset.mul_sum, Finset.mul_sum]
+        _ ≤ _ := by
+          apply mul_le_mul_of_nonneg_left
+          · exact mul_le_mul_of_nonneg_left hterms (by norm_num)
+          · exact div_nonneg (by norm_num) hzlog.le
+    have houter :
+        |∑ m2 ∈ squareWindow Y, ∑ m1 ∈ primeWindow X Y,
+          1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+            (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))| ≤
+          (2 / Real.log z) * (4 * (
+            w N * E + w 0 * E + ∑ i ∈ Finset.range N, (w i - w (i + 1)) * E)) := by
+      calc
+        |∑ m2 ∈ squareWindow Y, ∑ m1 ∈ primeWindow X Y,
+          1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+            (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))| ≤
+          ∑ m2 ∈ squareWindow Y, |∑ m1 ∈ primeWindow X Y,
+            1 / Real.log (m1 : ℝ) * f2Weight z (m2 : ℝ) *
+              (fun (bb : ℝ) (kk : ℤ) => if kk = 0 then (1 : ℝ) - 2 * bb else -Real.sin (2 * Real.pi * (kk : ℝ) * bb) / (Real.pi * (kk : ℝ))) b (-(n : ℤ) + (m1 : ℤ) + ((m2 ^ 2 : ℕ) : ℤ))| :=
+            Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ m2 ∈ squareWindow Y, (2 / Real.log z) * (4 * (
+          w N * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + N)| + 1))) +
+          w 0 * min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n - 1)| + 1))) +
+          ∑ i ∈ Finset.range N, (w i - w (i + 1)) *
+            min 1 (1 / (b * (|((m_lo : ℝ) + (m2 : ℝ) ^ 2 - n + i)| + 1))))) := by
+            apply Finset.sum_le_sum
+            intro m2 hm2
+            exact hinner m2 hm2
+        _ ≤ _ := hsum_bound
+    have hvar : (∑ i ∈ Finset.range N, (w i - w (i + 1)) * E) = (w 0 - w N) * E := by
+      rw [← Finset.sum_mul, Finset.sum_range_sub']
+    have hB : w N * E + w 0 * E + ∑ i ∈ Finset.range N, (w i - w (i + 1)) * E = 2 * w 0 * E := by
+      rw [hvar]
+      ring
+    calc
+      _ ≤ (2 / Real.log z) * (4 * (
+          w N * E + w 0 * E + ∑ i ∈ Finset.range N, (w i - w (i + 1)) * E)) := houter
+      _ = (2 / Real.log z) * (4 * (2 * w 0 * E)) := by rw [hB]
+      _ ≤ (2 / Real.log z) * (4 * (2 * (3 / 2) * E)) := by
+        have hw0nonneg : 0 ≤ w 0 := hwnnonneg 0 (Nat.zero_le N)
+        gcongr
+      _ = 24 / Real.log z * E := by ring
 
 /-- LEAF: L8: Arc sum on the low-θ₂ range.
 For all B > 0, 0 < ε ≤ 5/6, η > 0 there is X₈ such that for X ≥ X₈ and

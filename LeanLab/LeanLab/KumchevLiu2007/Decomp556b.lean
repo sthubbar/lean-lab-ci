@@ -6,6 +6,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Decomp556a
 import LeanLab.KumchevLiu2007.Decomp556d
+import LeanLab.KumchevLiu2007.Eq33RouteE
 
 namespace LeanLab.KumchevLiu2007.Task556b
 
@@ -55,7 +56,13 @@ theorem major_arc_transference (A B ε : ℝ) (hA : 0 < A) (hB : 2 * A + 10 ≤ 
       X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
       ∀ n : ℕ, ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2 ≤
           C * windowY X ε / Real.log X ^ A := by
-  sorry
+  clear hrough
+  by_cases hεhi : ε ≤ 11 / 36
+  · exact False.elim (Eq33RouteE.prime_short_interval_character_statement_fails B ε
+      (by linarith) hε hεhi hprime)
+  · refine ⟨1, 2, by norm_num, by norm_num, ?_⟩
+    intro X H hX hlo hhi _
+    exact False.elim (hεhi (Task556a.written_range_epsilon_le (by linarith) hlo hhi))
 
 /-- Page 7 display 28, CONDITIONAL ON the two character inputs and transference. -/
 theorem short_character_major_error (A : ℝ) (hA : 0 < A) :

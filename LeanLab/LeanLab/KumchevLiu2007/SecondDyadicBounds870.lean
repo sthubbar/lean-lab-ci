@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SecondDyadicEdgeCore870
+import LeanLab.KumchevLiu2007.PrimeCofactorDyadic628
 import LeanLab.KumchevLiu2007.TypeOneSquareWindowWeighted788
 import LeanLab.KumchevLiu2007.TypeTwoSquareWindow788
 import LeanLab.KumchevLiu2007.Eq33RouteC
@@ -100,49 +101,6 @@ theorem coeff_eq (z1 z0 M D : ℝ) (n : ℕ) (hn : n ≠ 0) :
     have hnp : n / p ≠ 0 := (Nat.div_pos (Nat.le_of_dvd hn0 hpn) hp0).ne'
     exact ⟨⟨⟨Nat.lt_succ_of_le (Nat.le_of_dvd hn0 hpn), hpr, hz1, hz0, hpn⟩, hM1, hM2⟩,
       ⟨⟨hd, hnp⟩, hsm⟩, hD1, hD2⟩
-
-/-- PROVED. The change of variables n = m k of pages 10 and 11 with two
-coefficients. -/
-theorem reindex2 (R : Finset ℕ) (N : ℕ) (am bk g : ℕ → ℂ) (P : ℕ → Prop)
-    (hR : ∀ r ∈ R, r ≠ 0) (hP : ∀ n, P n → n ≠ 0 ∧ n ≤ N) :
-    ∑ r ∈ R, ∑ k ∈ (Finset.range (N + 1)).filter (fun k : ℕ => P (r * k)),
-        am r * bk k * g (r * k) =
-      ∑ n ∈ (Finset.range (N + 1)).filter P,
-        (∑ d ∈ n.divisors.filter (fun d : ℕ => d ∈ R), am d * bk (n / d)) * g n := by
-  have hin : ∀ r ∈ R, ∑ k ∈ (Finset.range (N + 1)).filter (fun k : ℕ => P (r * k)),
-      am r * bk k * g (r * k) =
-      ∑ n ∈ (Finset.range (N + 1)).filter (fun n : ℕ => P n ∧ r ∣ n),
-        am r * bk (n / r) * g n := by
-    intro r hr
-    have hr0 : 0 < r := Nat.pos_of_ne_zero (hR r hr)
-    refine Finset.sum_nbij' (fun k => r * k) (fun n => n / r) ?_ ?_ ?_ ?_ ?_
-    · intro k hk
-      obtain ⟨_, hPk⟩ := Finset.mem_filter.mp hk
-      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hP _ hPk).2),
-        hPk, dvd_mul_right r k⟩
-    · intro n hn
-      obtain ⟨hnr, hPn, hdvd⟩ := Finset.mem_filter.mp hn
-      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, ?_⟩
-      · exact lt_of_le_of_lt (Nat.div_le_self n r) (Finset.mem_range.mp hnr)
-      · show P (r * (n / r))
-        rw [Nat.mul_div_cancel' hdvd]
-        exact hPn
-    · intro k _
-      exact Nat.mul_div_cancel_left k hr0
-    · intro n hn
-      exact Nat.mul_div_cancel' (Finset.mem_filter.mp hn).2.2
-    · intro k _
-      simp only [Nat.mul_div_cancel_left k hr0]
-  rw [Finset.sum_congr rfl hin]
-  simp_rw [Finset.sum_mul]
-  refine Finset.sum_comm' fun r n => ?_
-  simp only [Finset.mem_filter, Finset.mem_range, Nat.mem_divisors]
-  constructor
-  · rintro ⟨hr, hn, hPn, hd⟩
-    exact ⟨⟨⟨hd, (hP n hPn).1⟩, hr⟩, hn, hPn⟩
-  · rintro ⟨⟨⟨hd, _⟩, hr⟩, hn, hPn⟩
-    exact ⟨hr, hn, hPn, hd⟩
-
 
 /-- The coefficient of d in Case 1: mu of d on d in the block D free of primes at
 least z1. -/

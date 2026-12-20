@@ -35,6 +35,7 @@ is 1 when every prime factor of n is at least z, which is `roughWeight z n`.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.InteriorHalvesAux
+import LeanLab.KumchevLiu2007.SPLIT_lemma34
 import LeanLab.KumchevLiu2007.SPLIT_lemma34_second_sum_dyadic
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.LeftHalf1122
@@ -67,86 +68,7 @@ theorem lemma34 (c : ℕ) (A : ℝ) (hA : 0 < A) :
               am m * roughWeight z k *
                 fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
           C * y ^ 2 * Real.log x ^ (-A) := by
-  sorry
-
-/-- PROVED. P0088 page 15, the sentence after display 52: Lemma 3.4 is
-applied to the second sum with (m, k) = (p, m / p). For one dyadic block of
-primes M <= p < 2M between z1 and z0, the lab form of the short sum, over m in
-the square root window with t < m^2 <= t + H of the sum over the primes p of
-the block dividing m of Phi(m / p, w) e(alpha m^2), equals the double sum of
-Lemma 3.4 over p ~ M and k with a_p the indicator of the primes of the block.
-The two side conditions say that every m with t < m^2 <= t + H lies in the
-window and is at most (3x)^(1/2); both hold for t in [Y/4, Y/2] and
-H <= Y/4 with x = Y/4. -/
-theorem block_sum_reindex (Y x t H z1 z0 M w α : ℝ) (ht : 0 ≤ t)
-    (hwin : ∀ n : ℕ, t < (n : ℝ) ^ 2 → (n : ℝ) ^ 2 ≤ t + H → n ∈ squareWindow Y)
-    (hk : ∀ n : ℕ, (n : ℝ) ^ 2 ≤ t + H → n ≤ ⌊Real.sqrt (3 * x)⌋₊) :
-    (∑ m ∈ (squareWindow Y).filter
-        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
-      (∑ p ∈ ((Finset.range (m + 1)).filter (fun p : ℕ => p.Prime ∧
-          z1 ≤ (p : ℝ) ∧ (p : ℝ) < z0 ∧ p ∣ m)).filter
-          (fun p : ℕ => M ≤ (p : ℝ) ∧ (p : ℝ) < 2 * M),
-        roughWeight w (m / p)) *
-        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) =
-    ∑ m ∈ (Finset.range (⌊2 * M⌋₊ + 1)).filter
-        (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
-      ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter
-        (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + H),
-        (if m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0 then (1 : ℂ) else 0) *
-          roughWeight w k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)) := by
-  have hR : (∑ m ∈ (Finset.range (⌊2 * M⌋₊ + 1)).filter
-        (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M),
-      ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter
-        (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + H),
-        (if m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0 then (1 : ℂ) else 0) *
-          roughWeight w k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))) =
-      ∑ m ∈ ((Finset.range (⌊2 * M⌋₊ + 1)).filter
-        (fun m : ℕ => M ≤ (m : ℝ) ∧ (m : ℝ) < 2 * M)).filter
-          (fun m : ℕ => m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0),
-      ∑ k ∈ (Finset.range (⌊Real.sqrt (3 * x)⌋₊ + 1)).filter
-        (fun k : ℕ => t < ((m * k : ℕ) : ℝ) ^ 2 ∧ ((m * k : ℕ) : ℝ) ^ 2 ≤ t + H),
-          roughWeight w k * fourier (((m * k) ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ)) := by
-    rw [Finset.sum_filter (fun m : ℕ => m.Prime ∧ z1 ≤ (m : ℝ) ∧ (m : ℝ) < z0)]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    split_ifs <;> simp
-  rw [hR]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_sigma', Finset.sum_sigma']
-  refine Finset.sum_bij' (fun x _ => (⟨x.2, x.1 / x.2⟩ : Σ _ : ℕ, ℕ))
-    (fun y _ => (⟨y.1 * y.2, y.1⟩ : Σ _ : ℕ, ℕ)) ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨n, p⟩ hx
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hx ⊢
-    obtain ⟨⟨_, htn, hnH⟩, ⟨⟨_, hpr, hz1, hz0, hd⟩, hM, hM2⟩⟩ := hx
-    have hpk : p * (n / p) = n := Nat.mul_div_cancel' hd
-    refine ⟨⟨⟨?_, hM, hM2⟩, hpr, hz1, hz0⟩, ?_, ?_⟩
-    · have : p ≤ ⌊2 * M⌋₊ := Nat.le_floor hM2.le
-      omega
-    · have h1 := hk n hnH
-      have h2 : n / p ≤ n := Nat.div_le_self n p
-      omega
-    · rw [hpk]; exact ⟨htn, hnH⟩
-  · rintro ⟨p, k⟩ hy
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hy ⊢
-    obtain ⟨⟨⟨_, hM, hM2⟩, hpr, hz1, hz0⟩, _, htn, hnH⟩ := hy
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      simp at htn
-      linarith
-    refine ⟨⟨hwin _ htn hnH, htn, hnH⟩, ⟨?_, hpr, hz1, hz0, dvd_mul_right p k⟩, hM, hM2⟩
-    have : p ≤ p * k := Nat.le_mul_of_pos_right p (Nat.pos_of_ne_zero hk0)
-    omega
-  · rintro ⟨n, p⟩ hx
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hx
-    have hpk : p * (n / p) = n := Nat.mul_div_cancel' hx.2.1.2.2.2.2
-    simp [hpk]
-  · rintro ⟨p, k⟩ hy
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hy
-    have hp : 0 < p := hy.1.2.1.pos
-    simp [Nat.mul_div_cancel_left k hp]
-  · rintro ⟨n, p⟩ hx
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at hx
-    have hpk : p * (n / p) = n := Nat.mul_div_cancel' hx.2.1.2.2.2.2
-    simp only [hpk]
+  exact lemma34_split c A hA
 
 /-- PROVED. P0088 page 15, the paragraph after display 52: the
 parameter checks for Lemma 3.4 with x = Y/4, y = H, z = z1 = Y^(1/6 + eps/2)

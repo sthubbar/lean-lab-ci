@@ -2,11 +2,11 @@
 Restore the open short interval leaf at a path inside KumchevLiu2007.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.Split1122A12Corr
+import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
 
 namespace LeanLab.Task5823
 
-open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d Prep1121KLMajor
+open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 

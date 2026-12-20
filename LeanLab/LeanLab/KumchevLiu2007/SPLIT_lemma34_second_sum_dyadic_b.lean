@@ -23,6 +23,7 @@ which keep the whole written range of H.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Eq33RouteD
+import LeanLab.KumchevLiu2007.CofactorWrittenEnergy874
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SplitB
 
@@ -139,7 +140,12 @@ theorem leaf_case1_small_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, hb⟩ := BlockSplit628.cofactor_dyadic_written_energy A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε
+  refine ⟨C, X0, hC, by linarith, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose M hM j _
+  exact h X H hX hlo hhi α q a hcop hqP hqQ hclose M hM j
 
 /-- LEAF: Case 2 of the proof of Lemma 3.4, P0088 page 11, for the dyadic
 block D = 2^j of the Moebius variable d of display 42 with L^B < D at most
@@ -169,7 +175,12 @@ theorem leaf_case2_middle_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, hb⟩ := BlockSplit628.cofactor_dyadic_written_energy A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε
+  refine ⟨C, X0, hC, by linarith, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose M hM j _ _
+  exact h X H hX hlo hhi α q a hcop hqP hqQ hclose M hM j
 
 /-- LEAF: Case 3 of the proof of Lemma 3.4, P0088 pages 11 and 12, for the
 dyadic block D = 2^j of the Moebius variable d of display 42 with D above
@@ -201,7 +212,12 @@ theorem leaf_case3_large_D (A : ℝ) (hA : 0 < A) :
                 ((ArithmeticFunction.moebius d : ℤ) : ℂ)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, hb⟩ := BlockSplit628.cofactor_dyadic_written_energy A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, h⟩ := hb B hB ε hε
+  refine ⟨C, X0, hC, by linarith, ?_⟩
+  intro X H hX hlo hhi α q a hcop hqP hqQ hclose M hM j _
+  exact h X H hX hlo hhi α q a hcop hqP hqQ hclose M hM j
 
 /-- Assembly. The exact statement of `Eq33RouteD.lemma34_second_sum_dyadic`,
 from the four leaves above, with no sorry of its own. -/
