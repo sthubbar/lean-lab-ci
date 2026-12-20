@@ -11,6 +11,7 @@ with interval additivity and combines the four constants by addition. No new
 definition. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_S3_leaf_large_cutoff_quarters
+import LeanLab.KumchevLiu2007.SPLIT_leaf_lower_quarter_prime_part_third_S3_leaves
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.S3Quarters
 
@@ -75,7 +76,7 @@ theorem leaf_lower_quarter_prime_part_third_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact leaf_lower_quarter_prime_part_third_S3_bound A hA
 
 
 /-- LEAF: the prime part mean-square estimate on the fourth subinterval [11Y / 32, 3Y / 8] of the lower quarter;
