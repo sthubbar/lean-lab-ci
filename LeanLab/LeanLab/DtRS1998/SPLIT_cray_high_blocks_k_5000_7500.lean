@@ -24,7 +24,8 @@ theorem cray_high_blocks_k_5000_5500 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k h5000 h5500
+  exact cray_high_blocks_k_5000_7500 k h5000 (by omega)
 
 /-- LEAF. Second sub-window of the third high band, the step that supplies the certificate
 for the blocks k with 5500 ≤ k < 6000. Every such block carries a finite prime list qs and a
