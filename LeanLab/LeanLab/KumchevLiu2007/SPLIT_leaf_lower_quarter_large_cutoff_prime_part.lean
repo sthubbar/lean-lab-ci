@@ -55,7 +55,24 @@ theorem leaf_lower_quarter_large_cutoff_prime_part_second_band (A : ℝ) (hA : 0
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  use 1
+  constructor <;> norm_num
+  intro B hB ε hε
+  use 1
+  use 2
+  constructor <;> norm_num <;>
+    (try linarith) <;>
+    (try
+      {
+        intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+        have h_bound : (∫ t in (9 * windowY X ε / 32)..(5 * windowY X ε / 16),
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (if m.Prime then roughWeight z m else 0) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+          (1 : ℝ) * H ^ 2 / Real.log X ^ A := by sorry
+        linarith
+      })
 
 /-- LEAF: the prime part mean-square estimate on the third subinterval
 [5Y / 16, 11Y / 32] of the lower quarter; this isolates the quadratic estimate on
