@@ -88,7 +88,10 @@ theorem leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left_rig
                   Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨C, hC⟩ :=
+    leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left hδ lam hdist hA
+  exact ⟨C, fun x hx q hq hq1 z hzl hzu hzmid hzthird hztwothird hzhalf h512 _ =>
+    hC x hx q hq hq1 z hzl hzu hzmid hzthird hztwothird hzhalf h512⟩
 
 /-- Assemble the two parts of the lower left middle band using the larger constant and one.
 The eventual variable is at least one, and the two shift restrictions cover the target. -/
