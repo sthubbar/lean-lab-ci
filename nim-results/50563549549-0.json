@@ -1,0 +1,181 @@
+{
+ "run_id": "50563549549",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "18e513c5641265054a16e04186faca928477ca85",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp432a.lean",
+   "declaration": "off_rational_family432",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 299,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C\u2080, hC\u2080, h\u2080\u27e9 := continuous_tail_family405 h\u03d5 hG \u03d1 h\u03d1 h\u03d1'\n  obtain \u27e8C\u2081, hC\u2081, h\u2081\u27e9 := central_alias_family432 h\u03d5 hG \u03d1 h\u03d1\n  refine \u27e82 * (C\u2080 + 16 * C\u2081), by positivity, ?_\u27e9\n  intro X hX hR \u03b7 h\u03b7 h\u03b71 h\u03b7small hscale\n  have hhalf : (1 / 2 : \u211d) \u2264 Real.log X := by\n    have hh := Real.log_le_log (by norm_num : (0 : \u211d) < 2)\n      (show (2 : \u211d) \u2264 X by exact_mod_cast hX)\n    linarith [Real.log_two_gt_d9]\n  have hlog : 0 \u2264 Real.log (X : \u211d) := by linarith\n  have hlog5 : Real.log (X : \u211d) \u2264 16 * Real.log X ^ 5 := by\n    have hp := pow_le_pow_left\u2080 (by norm_num : (0 : \u211d) \u2264 1 / 2) hhalf 4\n    have hh := mul_le_mul_of_nonneg_right hp hlog\n    norm_num at hh\n    nlinarith only [hh]\n  have hcont := h\u2080 X hX \u03b7 h\u03b7 h\u03b71 hscale\n  have hcent := h\u2081 X hX \u03b7 h\u03b7 h\u03b71 hscale\n  have hcent5 : \u2211 N \u2208 Finset.Icc 1 X, \u2016centralAlias432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 \u2264\n      (16 * C\u2081) * \u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log X ^ 5 := by\n    calc \u2211 N \u2208 Finset.Icc 1 X, \u2016centralAlias432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2\n        \u2264 C\u2081 * \u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log X := hcent\n      _ \u2264 16 * C\u2081 * \u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log X ^ 5 := by\n          nlinarith only [hlog5,\n            mul_le_mul_of_nonneg_left hlog5\n              (by positivity : (0 : \u211d) \u2264 C\u2081 * \u03b7 ^ 4 * (X : \u211d) ^ 3)]\n  have hsplit := coefficient_split328 (Finset.Icc 1 X)\n    (fun N => offRational432 \u03d5 G X N \u03d1 \u03b7) (fun N => continuousTail405 \u03d5 G X N \u03d1 \u03b7)\n  have hdiff : \u2200 N \u2208 Finset.Icc 1 X,\n      \u2016offRational432 \u03d5 G X N \u03d1 \u03b7 - continuousTail405 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 =\n        \u2016centralAlias432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 := by\n    intro N _\n    have h : offRational432 \u03d5 G X N \u03d1 \u03b7 - continuousTail405 \u03d5 G X N \u03d1 \u03b7 =\n        -centralAlias432 \u03d5 G X N \u03d1 \u03b7 := by\n      unfold offRational432\n      ring\n    rw [h, norm_neg]\n  rw [Finset.sum_congr rfl hdiff] at hsplit\n  have hsum : (\u2211 N \u2208 Finset.Icc 1 X, \u2016continuousTail405 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2) +\n      \u2211 N \u2208 Finset.Icc 1 X, \u2016centralAlias432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 \u2264\n        (C\u2080 + 16 * C\u2081) * (\u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log (X : \u211d) ^ 5) := by\n    nlinarith only [hcont, hcent5]\n  nlinarith only [hsplit, hsum]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_initial_segment_ray_bound.lean",
+   "declaration": "leaf_ray_short_sigma_lt_one",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 146,
+   "old": "  sorry",
+   "new": "  exact leaf_initial_segment_ray_bound \u03b4 s r h\u03c30 h\u03c31.le ht hsign hspos hr hexp",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/LPZ2007/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 2198
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp432a.lean",
+   "result": "1 sites closed",
+   "seconds": 160
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/BookZeroHonest1123.lean",
+   "result": "0 sites closed",
+   "seconds": 1539
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj0.lean",
+   "result": "SKIP imports failed: error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:53:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_point` has already been declared error: LeanLab/ExceptionalSet/SPLIT_fable1129_weyl_estimate.lean:83:8: `LeanLab.ExceptionalSet.U1539.KaracubaSplit.karLemma2_taylor_shi"
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_initial_segment_ray_bound.lean",
+   "result": "1 sites closed",
+   "seconds": 239
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_ricci_tail_j2_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 485
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_order_sum_le.lean",
+   "result": "0 sites closed",
+   "seconds": 1603
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj1.lean",
+   "result": "0 sites closed",
+   "seconds": 257
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 1,
+  "http_other": 6,
+  "empty": 7,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 8,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 7946
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 43.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 2,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 39968
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
