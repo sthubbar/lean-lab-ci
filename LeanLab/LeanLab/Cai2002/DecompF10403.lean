@@ -39,6 +39,41 @@ theorem LEAF_trivial_char_sum_bound :
       (∀ n, |g n| ≤ 1) →
       ‖wuEm g L M χ z h‖ ≤ (f : ℝ) * (L : ℝ) := by sorry
 
+/-- The statement of `LEAF_trivial_char_sum_bound` is FALSE: with f = 1, L = 1, M = 1, g = 1,
+   z = 1, h = 2 the sum `wuEm` equals log 2 + log 3 > 1 = f * L. -/
+theorem LEAF_trivial_char_sum_bound_false :
+    ¬ (∀ (f : ℕ) (g : ℕ → ℝ) (L : ℕ) (M : ℕ) (χ : DirichletCharacter ℂ f) (z h : ℝ),
+      (∀ n, |g n| ≤ 1) →
+      ‖wuEm g L M χ z h‖ ≤ (f : ℝ) * (L : ℝ)) := by
+  intro H
+  have hb := H 1 (fun _ => 1) 1 1 (1 : DirichletCharacter ℂ 1) 1 2 (fun _ => by simp)
+  have hl : (Icc 1 1).filter (fun l : ℕ => l.Coprime 1) = {1} := by decide
+  have hfl : ⌊(1 : ℝ) + 2⌋₊ = 3 := by norm_num
+  have hn : (range (⌊(1 : ℝ) + 2⌋₊ + 1)).filter (fun n : ℕ =>
+      (1 : ℝ) < ((1 * n : ℕ) : ℝ) ∧ ((1 * n : ℕ) : ℝ) ≤ 1 + 2 ∧ n.Coprime 1) = {2, 3} := by
+    rw [hfl]
+    ext n
+    simp only [mem_filter, mem_range, mem_insert, mem_singleton, one_mul, Nat.coprime_one_right,
+      and_true]
+    constructor
+    · rintro ⟨h4, h1, h3⟩
+      have h1' : 1 < n := by exact_mod_cast h1
+      have h3' : n ≤ 3 := by exact_mod_cast (show (n : ℝ) ≤ 3 by linarith)
+      omega
+    · rintro (rfl | rfl) <;> norm_num
+  have hval : wuEm (fun _ => 1) 1 1 (1 : DirichletCharacter ℂ 1) 1 2
+      = ((Real.log 2 + Real.log 3 : ℝ) : ℂ) := by
+    unfold wuEm
+    rw [hl, hn]
+    simp [ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two,
+      ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_three]
+  rw [hval, Complex.norm_real, Real.norm_eq_abs] at hb
+  have h2 := Real.log_two_gt_d9
+  have h3 : Real.log 2 ≤ Real.log 3 := Real.log_le_log (by norm_num) (by norm_num)
+  rw [abs_of_nonneg (by linarith)] at hb
+  norm_num at hb
+  linarith
+
 /-- LEAF 3: The totient lower bound φ(f) ≥ f / log³ f for large f allows replacing φ(f)
    by f / log³ f in the denominator, with an additional log³ factor in the final bound. -/
 theorem LEAF_totient_log_cube_bound :
