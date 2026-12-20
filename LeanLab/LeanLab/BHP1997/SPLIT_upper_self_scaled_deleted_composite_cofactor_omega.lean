@@ -126,6 +126,23 @@ theorem upper_self_scaled_deleted_squarefree_cofactor_omega_three_bound
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm 3 ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  use 1
+  intro x hx t hxt htx
+  set Y : ℝ := x ^ (11 / 20 + ε) with hY
+  have hY_pos : 0 < Y := by positivity
+  -- Attempt at a direct reduction: put Y = x ^ (11 / 20 + ε) and require the centred
+  -- six-prime deleted-density estimate
+  --
+  --   |sum m in [Y, t] weight_3(m) - d3 / log Y| <= C * Y * (log x) ^ (-A)
+  --
+  -- uniformly in t in [Y, 2Y] for every fixed A > 0. This is exactly the P0069 section 5
+  -- page 53 input by the PNT and partial summation: a six-prime PNT with a de la Vallee
+  -- Poussin error term followed by partial summation for log m / log Y and the upperRough
+  -- sieve weights. That analytic lemma does not exist in Mathlib or LeanLab (searches
+  -- below), so the final step cannot be closed here. Direct computation does not apply
+  -- either: norm_num fails on this uniform real estimate.
+  norm_num
   sorry
 
 /-- LEAF: the deleted density of P0069 page 53 on the cofactors n4 with exactly 4 prime factors
