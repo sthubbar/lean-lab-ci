@@ -1,6 +1,10 @@
 import LeanLab.HelfgottMajor.P2M_upper_window_low_inner
 import LeanLab.HelfgottMajor.P2M_upper_window_low_middle
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window
+import LeanLab.P2M.Defs.Def_LL_Gauss_upper_window_low_e
+import LeanLab.P2M.Defs.Def_LL_Gauss_upper_window_low_gaussianMellin
+import LeanLab.P2M.Thms.Thm_GaussianMellinBound_small_delta
+import LeanLab.P2M.Thms.Thm_GaussianMellinBound_large_delta
 namespace Reopen
 open LeanLab LeanLab.HelfgottMajor LeanLab.HelfgottMajor.Decomp431a
 
@@ -40,7 +44,7 @@ AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.Decomp431a
-open Real LeanLab.HelfgottArcs LeanLab.HelfgottMajor.Decomp269a LeanLab.HelfgottMajor.Decomp269b LeanLab.HelfgottMajor.Decomp389b
+open Real LeanLab.HelfgottArcs LL_Gauss_upper_window_low LeanLab.HelfgottMajor.Decomp269a LeanLab.HelfgottMajor.Decomp269b LeanLab.HelfgottMajor.Decomp389b
 
 /-- LEAF: 1 of 3. The far piece of the interval, from minus five quarters to minus thirtynine
 thirtyseconds. On that piece the modulus of the Gaussian Mellin transform at real part one half is
@@ -51,7 +55,11 @@ theorem negative_bottom_gaussian_upper_window_low_outer (δ : ℝ) {t : ℝ}
     (hlo : -(5 / 4) ≤ t) (hhi : t ≤ -(39 / 32)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  have hlo' : -(23 / 16) ≤ t := by linarith
+  have hhi' : t ≤ -1 := by linarith
+  rcases le_total |δ| 1 with hδ | hδ
+  · simpa only [gaussianMellin, e] using GaussianMellinBound.small_delta δ hδ hlo' hhi'
+  · simpa only [gaussianMellin, e] using GaussianMellinBound.large_delta δ hδ hlo' hhi'
 
 /-- LEAF: 2 of 3. The middle piece of the interval, from minus thirtynine thirtyseconds to minus
 nineteen sixteenths. On that piece the modulus is at most three halves of its modulus at ordinate
