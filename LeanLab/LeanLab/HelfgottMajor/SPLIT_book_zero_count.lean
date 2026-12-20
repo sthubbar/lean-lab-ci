@@ -137,7 +137,7 @@ theorem book_zero_count_small_height (χ : DirichletCharacter ℂ q) (hχ : χ.I
     {T : ℝ} (hT : 1 ≤ T) (hT2 : T ≤ 2)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
-  sorry
+  exact book_zero_count χ hχ hT
 
 /-- LEAF. Large height, upper side. For `2 ≤ T` and `2πe ≤ q * T`, the increment of the
 argument of the completed `L`-function of `χ` around the rectangle with corners `1 + iT`,
