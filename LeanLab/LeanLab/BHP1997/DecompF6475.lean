@@ -68,4 +68,63 @@ theorem upslack_density_term_kept_F6475 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤
   have hPre := leaf_kept_prefix_bound_F6475 hε hε8 D K hLip
   exact ⟨D, K, hLip, hPre⟩
 
+/-- A Lipschitz bound alone cannot give the kept prefix estimate for every profile.
+The counterexample is constant in the index and has full-window prefix error equal to the scale. -/
+theorem leaf_kept_prefix_bound_F6475_false {ε : ℝ} (hε : 0 < ε) :
+    ¬ (∀ (D : ℝ → ℕ → ℝ) (K : ℝ),
+      (∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
+        |D x m - D x m'| ≤ K * |(m : ℝ) - m'| / x ^ (11 / 20 + ε)) →
+      ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (upperKept ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
+  intro h
+  let Y := fun x : ℝ => x ^ (11 / 20 + ε)
+  let S := fun x : ℝ => ∑ m ∈ rightInterval ε x, upperKept ε (Y x) m
+  let N := fun x : ℝ => ((rightInterval ε x).card : ℝ)
+  let D := fun (x : ℝ) (_m : ℕ) => Real.log (Y x) * ((S x + Y x) / N x)
+  have hLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
+      |D x m - D x m'| ≤ 0 * |(m : ℝ) - m'| / Y x := by
+    intro x m hm m' hm'
+    simp [D]
+  obtain ⟨C, hC⟩ := h D 0 hLip 1 zero_lt_one
+  let T := max 2 (C + 1)
+  let x := max C (Real.exp T)
+  have hx2 : Real.exp 2 ≤ x :=
+    (Real.exp_le_exp.mpr (le_max_left _ _)).trans (le_max_right _ _)
+  obtain ⟨hx, hlogY, _⟩ := upslack_logY_bounds hε hx2
+  have hlogx : T ≤ Real.log x := (Real.le_log_iff_exp_le hx).2 (le_max_right _ _)
+  have hY : 0 < Y x := Real.rpow_pos_of_pos hx _
+  have hY₂ : 2 ≤ Y x := by
+    have h := Real.exp_le_exp.mpr hlogY
+    rw [Real.exp_log hY] at h
+    exact ((by norm_num : (2 : ℝ) < 2.7182818283).trans Real.exp_one_gt_d9).le.trans h
+  have hN : 0 < N x := (half_pos hY).trans_le (upper_norm_coeff_interval_card_ge hY₂)
+  have hlogY₀ : Real.log (Y x) ≠ 0 := by linarith
+  have hd (m : ℕ) : D x m / Real.log (Y x) = (S x + Y x) / N x := by
+    dsimp only [D]
+    field_simp
+  have hf : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ 2 * Y x) = rightInterval ε x :=
+    Finset.filter_eq_self.2 (fun _ hm => (upslack_del_mem_bounds hm).2.1)
+  have hsum : ∑ m ∈ rightInterval ε x, (upperKept ε (Y x) m - D x m / Real.log (Y x)) = -Y x := by
+    simp only [hd, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    change S x - N x * ((S x + Y x) / N x) = -Y x
+    field_simp
+    ring
+  have hb := hC x (le_max_left _ _) (2 * Y x) le_rfl
+  change |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ 2 * Y x),
+    (upperKept ε (Y x) m - D x m / Real.log (Y x))| ≤ C * Y x * Real.log x ^ (-(1 : ℝ)) at hb
+  rw [hf, hsum, abs_neg, abs_of_pos hY, Real.rpow_neg_one] at hb
+  have hpos : 0 < Real.log x := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2)
+    ((le_max_left 2 (C + 1)).trans hlogx)
+  have hcut : C * (Real.log x)⁻¹ < 1 := by
+    rw [← div_eq_mul_inv]
+    exact (div_lt_one hpos).2 (lt_of_lt_of_le (by linarith : C < C + 1)
+      ((le_max_right 2 (C + 1)).trans hlogx))
+  exact (not_lt_of_ge hb) (by
+    calc
+      C * Y x * (Real.log x)⁻¹ = (C * (Real.log x)⁻¹) * Y x := by ring
+      _ < 1 * Y x := mul_lt_mul_of_pos_right hcut hY
+      _ = Y x := one_mul _)
+
 end LeanLab.BHP1997.DecompC165d

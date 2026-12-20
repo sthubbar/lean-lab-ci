@@ -14,8 +14,8 @@ integrability of the squared norm of `z H(y) - sum_{m in J, y <= m <= y+yz} v / 
 a compact-segment parametric integral of a continuous integrand in `y` on the positive reals and
 the window sum is a bounded step function of `y`. The second LEAF is the mean square bound
 display 5.22 itself, `int ||z H(y) - sum v / L'||^2 <= C (qQ)^2 Y (log x)^(-A)`, from 5.20 and
-5.21, the local density hypothesis hDpre and the bounded family. Both are open analytic inputs;
-the first is elementary, the second is HARD.
+5.21, the local density hypothesis hDpre and the bounded family. The integrability clause follows
+from continuity and boundedness on the window. The mean square bound remains open.
 
 No new definition. No existing statement touched.
 AI wrote the Lean code. Goldbach is open.
@@ -52,7 +52,73 @@ theorem route1129_leaf_522_integrable
               (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
               ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2) volume
           (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) := by
-  sorry
+  clear hc hDc
+  intro x q _ _ z _ _
+  let Y := x ^ (11 / 20 + ε)
+  by_cases hY : 0 < Y
+  swap
+  · have hfloor : ⌊2 * Y⌋₊ = 0 := Nat.floor_eq_zero.mpr (by linarith)
+    have hempty : rightInterval ε x = ∅ := by
+      simp [rightInterval, show ⌊2 * x ^ (11 / 20 + ε)⌋₊ = 0 from hfloor]
+    simp [hempty]
+  let a := Y / 2
+  let b := 3 * Y
+  let T := Real.exp (Real.log x ^ (1 / 3 : ℝ))
+  let J := rightInterval ε x
+  let s := fun t : ℝ => (1 / 2 : ℂ) + (t : ℂ) * I
+  let G := fun t : ℝ => ∑ m ∈ J,
+    (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
+      (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ s t
+  let H := fun y : ℝ => (z : ℂ) * (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+    ∫ t in (-T)..T, G t * (y : ℂ) ^ s t)
+  let c₀ := ((v / Real.log Y : ℝ) : ℂ)
+  let W := fun y : ℝ => ∑ _m ∈ J.filter (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z), c₀
+  change IntervalIntegrable (fun y => ‖H y - W y‖ ^ 2) volume a b
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hab : a ≤ b := by dsimp only [a, b]; linarith
+  have hs : Continuous s := by dsimp [s]; fun_prop
+  have hG : Continuous G := by
+    apply continuous_finsetSum
+    intro m hm
+    have hm₁ := (Finset.mem_Ioc.mp hm).1
+    have hm₀ : (m : ℂ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
+    exact continuous_const.div (hs.const_cpow (Or.inl hm₀))
+      (fun _ => Complex.cpow_ne_zero_iff.2 (Or.inl hm₀))
+  let F : ℝ → ℝ → ℂ := fun y t => G t * ((max y a : ℝ) : ℂ) ^ s t
+  have hF : Continuous F.uncurry := by
+    change Continuous (fun p : ℝ × ℝ => G p.2 * ((max p.1 a : ℝ) : ℂ) ^ s p.2)
+    exact (hG.comp continuous_snd).mul
+      (Continuous.cpow (by fun_prop) (hs.comp continuous_snd)
+        (fun p => Complex.ofReal_mem_slitPlane.2 (ha.trans_le (le_max_right p.1 a))))
+  have hH : ContinuousOn H (Set.Icc a b) := by
+    have h := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume) hF (-T) T
+    have h' : Continuous (fun y : ℝ => (z : ℂ) * (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+        ∫ t in (-T)..T, F y t)) := continuous_const.mul (continuous_const.mul h)
+    refine h'.continuousOn.congr (fun y hy => ?_)
+    simp only [H, F, max_eq_left hy.1]
+  have hW : Measurable W := by
+    have hrewrite : W = fun y : ℝ => ∑ m ∈ J,
+        if y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z then c₀ else 0 := by
+      funext y
+      simp only [W, Finset.sum_filter]
+    rw [hrewrite]
+    exact Finset.measurable_sum J fun m _ =>
+      Measurable.ite ((measurableSet_le measurable_id measurable_const).inter
+        (measurableSet_le measurable_const (measurable_id.add (measurable_id.mul_const z))))
+        measurable_const measurable_const
+  have hWb (y : ℝ) : ‖W y‖ ≤ ∑ m ∈ J, ‖c₀‖ := by
+    exact (norm_sum_le _ _).trans
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => norm_nonneg _))
+  rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab]
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hH
+  have hmeas : AEStronglyMeasurable (fun y => H y - W y) (volume.restrict (Set.Icc a b)) :=
+    (hH.aestronglyMeasurable measurableSet_Icc).sub hW.aestronglyMeasurable
+  refine Integrable.of_bound ((continuous_pow 2).comp_aestronglyMeasurable hmeas.norm)
+    ((M + ∑ m ∈ J, ‖c₀‖) ^ 2) ?_
+  refine ae_restrict_of_forall_mem measurableSet_Icc (fun y hy => ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+  exact pow_le_pow_left₀ (norm_nonneg _)
+    ((norm_sub_le _ _).trans (add_le_add (hM y hy) (hWb y))) 2
 
 /-- LEAF: P0069 page 52 display 5.22, "and consequently", from 5.20 and 5.21: the mean square
 over `y` of `z H(y) - sum_{m in J, y <= m <= y+yz} v / L'` is at most
