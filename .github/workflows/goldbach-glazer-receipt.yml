@@ -1,0 +1,132 @@
+# GLAZER RECEIPT, lrefresh 20261220. OUTSIDE CLAIM INTAKE for elliotglazer/ternary-goldbach at the commit registered as PALOMAR-2026-12-19-000074:
+# every odd n > 5 is a sum of three primes, with RH and Dirichlet GRH taken from the OpenAI proof, folder OAI, vendored in the repository.
+# The challenge is written by us from Mathlib alone and is built before any of their code. `lake comparator` of Lean v4.36.0 then builds their
+# solution from a clean checkout inside its own sandbox, compares the statement and the axioms, and runs Lean's kernel and nanoda on the export.
+# A control with a wrong statement must be refused. Nothing of the lab is read here and no secret is used. Started by hand only.
+# Read the result: the run summary has one GLAZER line per receipt and GLAZER RECEIPT PASS only when all hold. Logs: artifact glazer-receipt.
+name: goldbach-glazer-receipt
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: goldbach-glazer-receipt
+  cancel-in-progress: false
+env:
+  SRC_COMMIT: bfc85f92f9b4bb369dd488316342444b3da4a666
+  MATHLIB_COMMIT: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+  THM: PalomarTernaryGoldbach.ternary_goldbach
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Source at the pinned commit
+        run: |
+          mkdir -p logs; nproc; free -g; df -h /
+          git clone -q https://github.com/elliotglazer/ternary-goldbach.git tg && cd tg && git checkout -q "$SRC_COMMIT"
+          test "$(git rev-parse HEAD)" = "$SRC_COMMIT"
+          grep -q "\"rev\": \"$MATHLIB_COMMIT\"" lake-manifest.json
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          echo "words to look at, the author's challenge file holds the one sorry:" | tee ../logs/scan.txt
+          { grep -rnwE --include=*.lean 'sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|reduceBool|sorryAx|addDecl|csimp' . || true; } | cut -c1-200 | tee -a ../logs/scan.txt
+      - name: Swap, when there is room
+        run: |
+          A=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          if [ "$A" -gt 45 ]; then sudo fallocate -l 12G /swapfile_lab && sudo chmod 600 /swapfile_lab && sudo mkswap /swapfile_lab > /dev/null && sudo swapon /swapfile_lab; fi; free -g
+      - name: Toolchain, sandbox and Mathlib
+        run: |
+          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q bubblewrap > /dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          curl -sSfL --retry 3 -o e.tar.gz https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz && tar xzf e.tar.gz && ./elan-init -y --default-toolchain none > /dev/null
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"; cd tg
+          for i in 1 2 3; do lake exe cache get && break; sleep 60; done
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_COMMIT"
+          P="$(lean --print-prefix)"; lean --version | tee ../logs/tools.txt; ls "$P/bin" | tee -a ../logs/tools.txt
+          test -x "$P/bin/nanoda_bin"; echo "NANODA=$P/bin/nanoda_bin" >> "$GITHUB_ENV"; df -h /
+      - name: Our challenge, from Mathlib alone, built first
+        run: |
+          cd tg
+          cat > LabChallenge.lean <<'LEAN'
+          import Mathlib
+          /-! Written by the Lean Lab. Every odd natural number above five is a sum of three primes. Only Mathlib is in scope. -/
+          theorem PalomarTernaryGoldbach.ternary_goldbach :
+              ∀ n : ℕ, Odd n → 5 < n → ∃ p q r : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ Nat.Prime r ∧ p + q + r = n := by
+            sorry
+          LEAN
+          cat > LabControl.lean <<'LEAN'
+          import Mathlib
+          /-! Control, a FALSE statement: the bound 5 < n is left out. The comparator must refuse it. -/
+          theorem PalomarTernaryGoldbach.ternary_goldbach :
+              ∀ n : ℕ, Odd n → ∃ p q r : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ Nat.Prime r ∧ p + q + r = n := by
+            sorry
+          LEAN
+          printf '\n[[lean_lib]]\nname = "LabChallenge"\n\n[[lean_lib]]\nname = "LabControl"\n' >> lakefile.toml
+          for c in Challenge Control; do
+            if [ $c = Challenge ]; then K="{\"nanoda\": [\"$NANODA\"]}"; else K="{}"; fi
+            printf '{"challenge_module": "Lab%s", "solution_module": "GoldbachSolution", "theorem_names": ["%s"], "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "external_kernels": %s}\n' "$c" "$THM" "$K" > "lab-$c.json"; cat "lab-$c.json"
+          done
+          lake build LabChallenge LabControl
+          git status --short | tee ../logs/changed-files.txt
+          find .lake/build/lib -name 'LabChallenge*' -type f | sort | xargs sha256sum | tee ../logs/challenge-before.txt
+      - name: Comparator, clean build in the sandbox, Lean kernel and nanoda
+        id: cmp
+        run: |
+          cd tg; ulimit -s unlimited || true; set +e
+          test ! -e .lake/build/lib/lean/GoldbachSolution.olean && echo "nothing of theirs is built yet"
+          S=$(date +%s); timeout 270m lake comparator --config lab-Challenge.json > ../logs/comparator.txt 2>&1; RC=$?
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"; echo "comparator exit $RC after $(( $(date +%s) - S )) s" | tee -a ../logs/comparator.txt
+          grep -E '^(error|✖)' ../logs/comparator.txt | head -20; tail -8 ../logs/comparator.txt | cut -c1-400; df -h /; free -g; true
+      - name: Plain build and axioms, in a fresh Lean process
+        id: ax
+        if: always() && steps.cmp.outputs.rc != ''
+        run: |
+          cd tg; ulimit -s unlimited || true; set +e
+          timeout 40m lake build GoldbachSolution > ../logs/build.txt 2>&1; B=$?; echo "build=$B" >> "$GITHUB_OUTPUT"; grep -E '^(error|✖)' ../logs/build.txt | head; tail -2 ../logs/build.txt | cut -c1-300
+          cat > ../LabAxioms.lean <<'LEAN'
+          import Mathlib
+          import GoldbachSolution
+          import GoldbachOpenAI
+          example : ∀ n : ℕ, Odd n → 5 < n → ∃ p q r : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ Nat.Prime r ∧ p + q + r = n :=
+            PalomarTernaryGoldbach.ternary_goldbach
+          example : RiemannHypothesis := GoldbachOpenAI.rh
+          #check @PalomarTernaryGoldbach.ternary_goldbach
+          #check @GoldbachOpenAI.grh
+          #print axioms PalomarTernaryGoldbach.ternary_goldbach
+          #print axioms GoldbachOpenAI.rh
+          #print axioms GoldbachOpenAI.grh
+          LEAN
+          timeout 20m lake env lean ../LabAxioms.lean > ../logs/axioms.txt 2>&1; A=$?; cat ../logs/axioms.txt
+          N=$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' ../logs/axioms.txt)
+          if [ "$A" = 0 ] && [ "$N" = 3 ] && ! grep -qE 'error|sorry' ../logs/axioms.txt; then echo "ok=yes" >> "$GITHUB_OUTPUT"; else echo "ok=no" >> "$GITHUB_OUTPUT"; fi
+          find .lake/build/lib -name 'LabChallenge*' -type f | sort | xargs sha256sum > ../logs/challenge-after.txt; true
+      - name: Control, a wrong statement must be refused
+        id: ctl
+        if: always() && steps.cmp.outputs.rc == '0'
+        run: |
+          cd tg; set +e; timeout 40m lake comparator --config lab-Control.json > ../logs/control.txt 2>&1; RC=$?
+          tail -5 ../logs/control.txt | cut -c1-600; echo "control exit $RC, 1 is wanted" | tee -a ../logs/control.txt
+          if [ "$RC" = 1 ] && grep -q 'ternary_goldbach' ../logs/control.txt && ! grep -qE 'okay|build failed|Running .* kernel' ../logs/control.txt; then echo "ok=yes" >> "$GITHUB_OUTPUT"; else echo "ok=no" >> "$GITHUB_OUTPUT"; fi; true
+      - name: Verdict
+        if: always() && steps.cmp.outputs.rc != ''
+        run: |
+          C=logs/comparator.txt; ok=1; say() { echo "GLAZER $1" | tee -a logs/verdict.txt "$GITHUB_STEP_SUMMARY"; [ "$2" = yes ] || ok=0; }
+          R=no; [ "${{ steps.ax.outputs.build }}" = 0 ] && R=yes; say "1 BUILDS at $SRC_COMMIT: $R" $R
+          R=no; [ "${{ steps.ax.outputs.ok }}" = yes ] && R=yes; say "2 AXIOMS the standard three, printed for the theorem, RH and GRH: $R" $R
+          R=no; [ "${{ steps.cmp.outputs.rc }}" = 0 ] && grep -q 'Your solution is okay' $C && cmp -s logs/challenge-before.txt logs/challenge-after.txt && R=yes; say "3 STATEMENT matches our Mathlib-only challenge, comparator exit ${{ steps.cmp.outputs.rc }}: $R" $R
+          R=no; [ "${{ steps.ctl.outputs.ok }}" = yes ] && R=yes; say "3b CONTROL with a false statement refused: $R" $R
+          R=no; grep -q 'nanoda kernel accepts' $C && grep -q 'Lean default kernel accepts' $C && R=yes; say "4 LEAN KERNEL AND NANODA accept the export: $R" $R
+          if [ $ok = 1 ]; then echo "GLAZER RECEIPT PASS $SRC_COMMIT" | tee -a logs/verdict.txt "$GITHUB_STEP_SUMMARY"; else echo "GLAZER RECEIPT NOT PASSED, read the lines above" | tee -a logs/verdict.txt "$GITHUB_STEP_SUMMARY"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glazer-receipt
+          path: |
+            logs
+            LabAxioms.lean
+            tg/Lab*.lean
+            tg/lab-*.json
+          retention-days: 90
