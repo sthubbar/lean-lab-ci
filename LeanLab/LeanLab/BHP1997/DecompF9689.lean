@@ -10,6 +10,7 @@ This new file isolates those three estimates as LEAF lemmas. The assembly has th
 statement and contains no sorry. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.BHP1997.S208bLemma32LongFactorSplit
+import LeanLab.BHP1997.ContourDecay11051
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -300,6 +301,46 @@ theorem LEAF_f9689_vonMangoldt_contour {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 
               (1 : DirichletCharacter ℂ q) (n : ZMod q) /
               (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
           K * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
+  intro A' hA'
+  obtain ⟨L₀, hL₀⟩ := Filter.eventually_atTop.mp
+    (f11051_eventually_exp_neg_rpow_le A' (1 / 10) 1 (by norm_num) zero_lt_one)
+  obtain ⟨Cₜ, hCₜ⟩ := f11051_height_log_saving A'
+  suffices hcontour : ∃ D C₀ : ℝ, 0 ≤ D ∧
+      ∀ x : ℝ, C₀ ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+        ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N →
+          N < N' → N' ≤ 2 * N → N ≤ 2 * x ^ (11 / 20 + ε) →
+        ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| →
+          |t| ≤ x ^ (11 / 20 + ε) →
+          ‖∑ n ∈ (Finset.range (⌊N'⌋₊ + 1)).filter
+                (fun n : ℕ => N < (n : ℝ) ∧ (n : ℝ) ≤ N'),
+              ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
+                (1 : DirichletCharacter ℂ q) (n : ZMod q) /
+                (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+            D * N ^ (1 / 2 : ℝ) *
+              (Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) + 1 / |t|) by
+    obtain ⟨D, C₀, hD, hcontour⟩ := hcontour
+    refine ⟨2 * D, max C₀ (max Cₜ (Real.exp (max L₀ 1))), ?_⟩
+    intro x hx q hq hqQ N N' hN hNN' hN'2 hNY t ht₀ htY
+    have hx₀ : C₀ ≤ x := (le_max_left _ _).trans hx
+    have hxₜ : Cₜ ≤ x := (le_max_left _ _).trans ((le_max_right _ _).trans hx)
+    have hxexp : Real.exp (max L₀ 1) ≤ x :=
+      (le_max_right _ _).trans ((le_max_right _ _).trans hx)
+    have hlog : max L₀ 1 ≤ Real.log x := by
+      simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hxexp
+    have hvertical : Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) ≤ Real.log x ^ (-A') := by
+      simpa only [one_mul] using
+        (hL₀ (Real.log x) ((le_max_left L₀ 1).trans hlog)).2
+    have hresidue : 1 / |t| ≤ Real.log x ^ (-A') := hCₜ x hxₜ t ht₀
+    have hNpos : 0 < N := (Real.exp_pos _).trans_le hN
+    have hfactor : 0 ≤ D * N ^ (1 / 2 : ℝ) :=
+      mul_nonneg hD (Real.rpow_nonneg hNpos.le _)
+    calc
+      _ ≤ D * N ^ (1 / 2 : ℝ) *
+          (Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) + 1 / |t|) :=
+        hcontour x hx₀ q hq hqQ N N' hN hNN' hN'2 hNY t ht₀ htY
+      _ ≤ D * N ^ (1 / 2 : ℝ) * (2 * Real.log x ^ (-A')) :=
+        mul_le_mul_of_nonneg_left (by linarith) hfactor
+      _ = (2 * D) * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by ring
   sorry
 
 /-- LEAF: Removal of higher prime powers and partial summation in the logarithmic weight. If the
