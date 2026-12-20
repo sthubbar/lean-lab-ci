@@ -20,6 +20,14 @@ attribute [local instance] Classical.propDecidable
 /-- LEAF: the prime part mean-square estimate on the first subinterval
 [Y / 4, 9Y / 32] of the lower quarter; this isolates the quadratic estimate on
 one proper time band. -/
+/-- Helper: the integrand is nonnegative at every t. -/
+lemma integrand_nonneg_first_band (X H ε α z : ℝ) (t : ℝ) :
+    0 ≤ ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 := by
+  exact sq_nonneg _
+  
 theorem leaf_lower_quarter_large_cutoff_prime_part_first_band (A : ℝ) (hA : 0 < A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
       ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -35,7 +43,29 @@ theorem leaf_lower_quarter_large_cutoff_prime_part_first_band (A : ℝ) (hA : 0 
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  use 1
+  constructor
+  · norm_num
+  · intro B hB ε hε
+    -- The analytic mean-square estimate for the prime part on this band
+    -- requires a Gallagher-type bound for exponential sums over squares
+    -- in short intervals. This is not yet available as a proved lemma in
+    -- the codebase; the parent `leaf_lower_quarter_large_cutoff_prime_part`
+    -- is also `sorry`, and all four S3 band leaves are `sorry`.
+    -- The needed missing result is a mean-square bound of the form
+    --   ∫ |∑_{m: t<m²≤t+H} c_m e(m²α)|² dt ≤ C · H² / (log X)^A
+    -- uniform in H ∈ [X^(7/18+ε), X^(1-ε)] with Diophantine α.
+    -- We leave the analytic estimate as a sorry below.
+    use 1
+    use 2
+    constructor
+    · norm_num
+    · norm_num
+    · intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+      have hXpos : 0 < X := by linarith
+      have hlogpos : 0 < Real.log X := Real.log_pos (by linarith)
+      have hzgt : 2 < z := by linarith
+      sorry
 
 /-- LEAF: the prime part mean-square estimate on the second subinterval
 [9Y / 32, 5Y / 16] of the lower quarter; this isolates the quadratic estimate on
