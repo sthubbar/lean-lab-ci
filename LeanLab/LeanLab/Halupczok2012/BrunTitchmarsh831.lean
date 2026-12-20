@@ -157,7 +157,7 @@ private theorem b1_kernel {X H t : ℝ} (hX : 0 ≤ X) (hH : 1 ≤ H)
       push_cast
       ring_nf
     rw [he, norm_mul, norm_phase, one_mul]
-    change ‖∑ k ∈ range (U - L), e ((k : ℝ) * (2 * t))‖ ≤ _
+    change ‖∑ k ∈ range (U - L), LeanLab.PNTPort.LargeSieve.e ((k : ℝ) * (2 * t))‖ ≤ _
     have hd : 0 < dist0 (2 * t) := ht
     refine (norm_geom_le (U - L) hd).trans ?_
     change 1 / (2 * dist0 (2 * t)) ≤ 2 * (1 / dist0 (2 * t))
@@ -203,7 +203,7 @@ private theorem b1_poly_energy (N Y : ℝ) (W : Finset ℕ) (u : ℝ) (c : ℝ)
     let M := W.sup id + 1
     have hsub : W ⊆ range M := fun n hn => mem_range.mpr (Nat.lt_succ_of_le (le_sup (f := id) hn))
     let v := u + 1 / 2
-    have hF (x : ℝ) : F (x + v) = ∑ n ∈ range M, (b n * phase ((n : ℝ) * v)) * e (n * x) := by
+    have hF (x : ℝ) : F (x + v) = ∑ n ∈ range M, (b n * phase ((n : ℝ) * v)) * LeanLab.PNTPort.LargeSieve.e (n * x) := by
       unfold F b
       rw [← sum_subset hsub]
       · apply sum_congr rfl
@@ -265,11 +265,11 @@ theorem minor_arc_weighted_second_moment : type_of% @Split398aMinor.leaf_B1 := b
     exact (Set.sdiff_subset : s ⊆ arcBase Y ε)
   have hI : ∀ {B : Type 0} [NormedAddCommGroup B] [NormedSpace ℝ B] {f : ℝ → B},
       Continuous f → IntegrableOn f s := fun hf => hf.integrableOn_Icc.mono_set hsub
-  have hP : Continuous P := by dsimp [P]; unfold firstPoly phase e; fun_prop
-  have hQ : Continuous Q := by dsimp [Q]; unfold secondPoly phase e; fun_prop
+  have hP : Continuous P := by dsimp [P]; unfold firstPoly phase LeanLab.PNTPort.LargeSieve.e; fun_prop
+  have hQ : Continuous Q := by dsimp [Q]; unfold secondPoly phase LeanLab.PNTPort.LargeSieve.e; fun_prop
   have hF : Continuous F := hP.mul hQ
-  have hK : Continuous K := by dsimp [K]; unfold phase e; fun_prop
-  have hG : Continuous G := by dsimp [G]; unfold phase e; fun_prop
+  have hK : Continuous K := by dsimp [K]; unfold phase LeanLab.PNTPort.LargeSieve.e; fun_prop
+  have hG : Continuous G := by dsimp [G]; unfold phase LeanLab.PNTPort.LargeSieve.e; fun_prop
   have hpowP : IntegrableOn (fun x => ‖P x‖ ^ 2) s := hI (hP.norm.pow 2)
   have hpowQ : IntegrableOn (fun x => ‖Q x‖ ^ 2) s := hI (hQ.norm.pow 2)
   have hp : ∫ x in s, ‖P x‖ ^ 2 ≤ E := by
@@ -310,7 +310,7 @@ theorem minor_arc_weighted_second_moment : type_of% @Split398aMinor.leaf_B1 := b
       ring_nf
     · intro j hj
       apply hI
-      unfold phase e
+      unfold phase LeanLab.PNTPort.LargeSieve.e
       fun_prop
   have hmK (a : ℝ) : ‖G a‖ ≤ 2 * Real.sqrt E * M := by
     let K₀ := fun x => kern H (x - a)
@@ -375,7 +375,7 @@ theorem minor_arc_weighted_second_moment : type_of% @Split398aMinor.leaf_B1 := b
       ring
     · intro k _
       apply hI
-      unfold phase e
+      unfold phase LeanLab.PNTPort.LargeSieve.e
       fun_prop
   have hmain : (∑ k ∈ W, ‖C k‖ ^ 2) ≤ E * (2 * Real.sqrt E * M) := by
     have hpos : 0 ≤ ∑ k ∈ W, ‖C k‖ ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
