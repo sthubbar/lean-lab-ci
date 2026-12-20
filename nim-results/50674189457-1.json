@@ -1,0 +1,182 @@
+{
+ "run_id": "50674189457",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "b39ea483176e1e7936d2779016a16289ee7fb971",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Halupczok2012",
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp598Theorem6LeavesKawadaS136Major.lean",
+   "declaration": "leaf_singular_truncation",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 456,
+   "old": "  sorry",
+   "new": "  intro A \u03b5 hA h\u03b5\n  obtain \u27e8C0', h0\u27e9 := leaf_major_truncated A \u03b5 hA h\u03b5\n  obtain \u27e8Cm, hm\u27e9 := leaf_major_arcs A \u03b5 hA h\u03b5\n  refine \u27e8max C0' Cm, fun C hC => ?_\u27e9\n  obtain \u27e8B1, hB1, h1\u27e9 := h0 C (le_trans (le_max_left _ _) hC)\n  obtain \u27e8B2, hB2, h2\u27e9 := hm C (le_trans (le_max_right _ _) hC)\n  refine \u27e8max B1 B2, lt_max_of_lt_left hB1, fun c1 c3 hc1 hc3 a2 => ?_\u27e9\n  obtain \u27e8K1, Y1, h1\u27e9 := h1 c1 c3 hc1 hc3 a2\n  obtain \u27e8K2, Y2, h2\u27e9 := h2 c1 c3 hc1 hc3 a2\n  refine \u27e8K1 + K2, max (max Y1 Y2) (Real.exp 1), ?_\u27e9\n  intro X1 X2 Y Q2 hY0 e1 e2 e3 e4 hQ1 hQ2\n  have hYmax : max Y1 Y2 \u2264 Y := le_trans (le_max_left _ _) hY0\n  have hYe : Real.exp 1 \u2264 Y := le_trans (le_max_right _ _) hY0\n  have hYpos : 0 < Y := lt_of_lt_of_le (Real.exp_pos 1) hYe\n  have hL : 1 \u2264 Real.log Y := by\n    rw [\u2190 Real.log_exp 1]\n    exact Real.log_le_log (Real.exp_pos 1) hYe\n  have hX2pos : 0 < X2 := lt_of_lt_of_le hYpos e3\n  have hbase : 0 \u2264 c3 * Y * X2 ^ (-(1 / 2) : \u211d) := by\n    have := Real.rpow_pos_of_pos hX2pos (-(1 / 2) : \u211d)\n    positivity\n  have hQ : \u2200 Bi, Bi \u2264 max B1 B2 \u2192\n      Q2 \u2264 c3 * Y * X2 ^ (-(1 / 2) : \u211d) * Real.log Y ^ (-Bi) := fun Bi hBi =>\n    hQ2.trans (mul_le_mul_of_nonneg_left\n      (Real.rpow_le_rpow_of_exponent_le hL (neg_le_neg hBi)) hbase)\n  have btr := h1 X1 X2 Y Q2 (le_trans (le_max_left _ _) hYmax) e1 e2 e3 e4 hQ1\n    (hQ B1 (le_max_left _ _))\n  have bma := h2 X1 X2 Y Q2 (le_trans (le_max_right _ _) hYmax) e1 e2 e3 e4 hQ1\n    (hQ B2 (le_max_right _ _))\n  set I : \u2115 \u2192 \u2115 \u2192 \u2102 := fun q2 k => \u222b \u03b1 in unitDom X1 \u2229 kMajor A C Y,\n    circF X1 X2 Y q2 a2 (2 * k) \u03b1 with hI\n  have hpt : \u2200 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a,\n      \u2200 k \u2208 (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 \u2260 0),\n      \u2016kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : \u2102)\u2016 * Y \u2264\n        \u2016I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : \u2102)\u2016 +\n        \u2016I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102)\u2016 := by\n    intro q2 _ k _\n    calc\n      \u2016kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : \u2102)\u2016 * Y\n          = \u2016(kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : \u2102)) *\n              (Y : \u2102)\u2016 := by\n              rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hYpos.le]\n      _ = \u2016(kTruncS C Y (2 * k) q2 a2 * (Y : \u2102) - I q2 k) +\n            (I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102))\u2016 := by\n              congr 1\n              push_cast\n              ring\n      _ \u2264 \u2016kTruncS C Y (2 * k) q2 a2 * (Y : \u2102) - I q2 k\u2016 +\n            \u2016I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102)\u2016 := norm_add_le _ _\n      _ = \u2016I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : \u2102)\u2016 +\n            \u2016I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102)\u2016 := by\n              rw [norm_sub_rev (kTruncS C Y (2 * k) q2 a2 * (Y : \u2102)) (I q2 k)]\n  have btr' : \u2211 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a,\n      \u2211 k \u2208 (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 \u2260 0),\n        \u2016I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : \u2102)\u2016 \u2264\n      K1 * Y ^ 2 * Real.log Y ^ (-A) := by\n    simpa only [I] using btr\n  have bma' : \u2211 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a, \u2211 k \u2208 kRange X1 Y,\n        \u2016I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102)\u2016 \u2264\n      K2 * Y ^ 2 * Real.log Y ^ (-A) := by\n    simpa only [I] using bma\n  calc\n    \u2211 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a,\n        \u2211 k \u2208 (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 \u2260 0),\n          \u2016kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : \u2102)\u2016 * Y\n        \u2264 \u2211 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a,\n          \u2211 k \u2208 (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 \u2260 0),\n            (\u2016I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : \u2102)\u2016 +\n             \u2016I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102)\u2016) :=\n          sum_le_sum fun q2 hq => sum_le_sum fun k hk => hpt q2 hq k hk\n    _ = (\u2211 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a,\n          \u2211 k \u2208 (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 \u2260 0),\n            \u2016I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : \u2102)\u2016) +\n        (\u2211 q2 \u2208 Icc 1 \u230aQ2\u230b\u208a,\n          \u2211 k \u2208 (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 \u2260 0),\n            \u2016I q2 k - ((Sqa (2 * k) q2 a2 * Y : \u211d) : \u2102)\u2016) := by\n          simp_rw [sum_add_distrib]\n    _ \u2264 K1 * Y ^ 2 * Real.log Y ^ (-A) +\n          K2 * Y ^ 2 * Real.log Y ^ (-A) := by\n          refine add_le_add btr' ?_\n          exact (sum_le_sum fun q2 _ =>\n            sum_le_sum_of_subset_of_nonneg (filter_subset _ _)\n              (fun _ _ _ => norm_nonneg _)).trans bma'\n    _ = (K1 + K2) * Y ^ 2 * Real.log Y ^ (-A) := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left.lean",
+   "declaration": "leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left_right",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 91,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C, hC\u27e9 :=\n    leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left h\u03b4 lam hdist hA\n  exact \u27e8C, fun x hx q hq hq1 z hzl hzu hzmid hzthird hztwothird hzhalf h512 _ =>\n    hC x hx q hq hq1 z hzl hzu hzmid hzthird hztwothird hzhalf h512\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_long_prefix_replacement561.lean",
+   "result": "0 sites closed",
+   "seconds": 936
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_LEAF_log_sum_li_error.lean",
+   "result": "0 sites closed",
+   "seconds": 624
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp598Theorem6LeavesKawadaS136Major.lean",
+   "result": "1 sites closed",
+   "seconds": 1146
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_S3_psi_le_mid_range.lean",
+   "result": "0 sites closed",
+   "seconds": 406
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left.lean",
+   "result": "1 sites closed",
+   "seconds": 1004
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_linnik_low_bits.lean",
+   "result": "0 sites closed",
+   "seconds": 199
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/Decomp409a.lean",
+   "result": "0 sites closed",
+   "seconds": 241
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp500a.lean",
+   "result": "0 sites closed",
+   "seconds": 1413
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 7,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 8,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 5977
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 683.4012451171875,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 5,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 26150
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
