@@ -19,6 +19,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.BHP1997.Prep1121UpslackPrincipal
 import LeanLab.BHP1997.Prep1121UpslackLemma29
 import LeanLab.BHP1997.UpperNonprincipalPrefixProof860
+import LeanLab.BHP1997.SPLIT_upslack_raw_local_density
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -45,7 +46,7 @@ theorem upslack_raw_local_density
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  exact upslack_raw_local_density_of_leaves h4 h9 hω hz hε hε8
 
 /-- LEAF: P0069 page 3 display 1.8 for a non-principal character modulo `q <= L^A`, for the
 coefficient `(v / D) b1`. The density term carries `delta chi = 0`. By partial summation against
