@@ -6,7 +6,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp530a
 import LeanLab.BHP1997.SPLIT_Decomp488a_830
-import LeanLab.BHP1997.Decomp132b
+import LeanLab.BHP1997.PerronFourthPower
 import LeanLab.BHP1997.KernelC165
 import Mathlib.Analysis.Complex.RemovableSingularity
 import LeanLab.DERZ1997.Kernel136

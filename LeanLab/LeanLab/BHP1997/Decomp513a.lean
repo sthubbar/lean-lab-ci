@@ -70,6 +70,20 @@ theorem dirPoly_integral_square_sum (a : ℕ → ℂ) {c1 c2 F T : ℝ}
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left henergy
       (by positivity : (0 : ℝ) ≤ 2 * Real.pi ^ 3))
 
+/-- P0069 pages 11 and 12, the cubic term of display 3.4 in the range where
+the conductor-height product is at least the length to the power two plus delta. -/
+theorem large_values_above_length_power {c1 c2 δ : ℝ} (hc1 : 0 < c1) (hc2 : c1 < c2)
+    (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {q : ℕ} [NeZero q] {F T V : ℝ}, 1 ≤ F → 1 ≤ T →
+      0 < V → F ^ (2 + δ) ≤ (q : ℝ) * T →
+      ∀ (a : ℕ → ℂ) (S : Finset (ℝ × DirichletCharacter ℂ q)), Thm4.WellSpaced S →
+      (∀ p ∈ S, |p.1| ≤ T) →
+      (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
+      (S.card : ℝ) ≤ C * (energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+  refine SplitDecomp513a829.large_values_of_cube_above_power ?_ hc1 hc2 hδ hδ1
+  intro q _ a l u F T hlo hT
+  exact dirPoly_integral_square_sum a hlo hT
+
 end LeanLab.BHP1997.Decomp513a
 
 namespace LeanLab.BHP1997.SplitDecomp513a829

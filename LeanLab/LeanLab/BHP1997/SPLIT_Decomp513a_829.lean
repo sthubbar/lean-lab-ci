@@ -2559,22 +2559,22 @@ theorem dirPoly_cube_energy {c1 c2 δ : ℝ} (hc1 : 0 < c1) (hc2 : c1 < c2) (hδ
     have he := finite_fiber_square_energy Y p w (M := K * (c2 * F) ^ δ) hc
     exact he.trans_eq (by rw [hWsum, Real.mul_rpow hc2'.le hF.le]; ring)
 
-/-- LEAF. Class MEDIUM. P0069 pages 11 and 12, the count from a cubed polynomial.
-When the conductor-height product exceeds F to the power nine quarters,
-the sampled square mean of the cube supplies the second term of display 3.4. -/
-theorem large_values_of_cube_in_conductor_height
+/-- P0069 pages 11 and 12, displays 3.3 and 3.4.
+The centered square mean of the cube supplies the cubic term whenever
+the conductor-height product dominates the length to the power two plus delta. -/
+theorem large_values_of_cube_above_power
     (hcont : ∀ {q : ℕ} [NeZero q] (a : ℕ → ℂ) {c1 c2 F T : ℝ}, 0 < c1 * F → 1 ≤ T →
       (∑ χ : DirichletCharacter ℂ q,
         ∫ t in (-T)..T, ‖Thm4.dirPoly a c1 c2 F χ (Thm4.half t)‖ ^ 2) ≤
         (2 * Real.pi ^ 3) * ((q : ℝ) * T + c2 * F) * MeanSquareC165.energy a c1 c2 F)
-    {c1 c2 : ℝ} (hc1 : 0 < c1) (hc2 : c1 < c2) :
+    {c1 c2 δ : ℝ} (hc1 : 0 < c1) (hc2 : c1 < c2) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ {q : ℕ} [NeZero q] {F T V : ℝ}, 1 ≤ F → 1 ≤ T →
-      0 < V → F ^ (9 / 4 : ℝ) ≤ (q : ℝ) * T →
+      0 < V → F ^ (2 + δ) ≤ (q : ℝ) * T →
       ∀ (a : ℕ → ℂ) (S : Finset (ℝ × DirichletCharacter ℂ q)), Thm4.WellSpaced S →
       (∀ p ∈ S, |p.1| ≤ T) →
       (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
       (S.card : ℝ) ≤ C * (MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
-  obtain ⟨A, hA, hcube⟩ := dirPoly_cube_energy hc1 hc2 (δ := 1 / 4) (by norm_num)
+  obtain ⟨A, hA, hcube⟩ := dirPoly_cube_energy hc1 hc2 hδ
   obtain ⟨M, hM, hmean⟩ := hybrid_mean_square_without_log_of_continuous hcont
     (pow_pos hc1 3) (pow_lt_pow_left₀ hc2 hc1.le (by decide : (3 : ℕ) ≠ 0))
   refine ⟨2 * M * A, by positivity, ?_⟩
@@ -2592,28 +2592,47 @@ theorem large_values_of_cube_in_conductor_height
   have h := MeanSquareC165.cardinal_of_square_sum S
     (fun p => Thm4.dirPoly b (c1 ^ 3) (c2 ^ 3) (F ^ 3) p.2 (Thm4.half p.1))
     (pow_pos hV 3) hVb hB
-  have hpow : ((q : ℝ) * T + F ^ 3) * F ^ (1 / 4 : ℝ) ≤ 2 * F * ((q : ℝ) * T) := by
+  have hpow : ((q : ℝ) * T + F ^ 3) * F ^ δ ≤ 2 * F * ((q : ℝ) * T) := by
     have h₁ := mul_le_mul_of_nonneg_left
-      (Real.rpow_le_self_of_one_le hF1 (by norm_num : (1 / 4 : ℝ) ≤ 1)) hGT
+      (Real.rpow_le_self_of_one_le hF1 hδ1) hGT
     have h₂ := mul_le_mul_of_nonneg_left hFT hF.le
-    have heq : F ^ 3 * F ^ (1 / 4 : ℝ) = F * F ^ (9 / 4 : ℝ) := by
+    have heq : F ^ 3 * F ^ δ = F * F ^ (2 + δ) := by
       calc
-        _ = F ^ ((3 : ℝ) + 1 / 4) := by
+        _ = F ^ ((3 : ℝ) + δ) := by
           have h3 : F ^ (3 : ℝ) = F ^ (3 : ℕ) := by
             simpa only [Nat.cast_ofNat] using Real.rpow_natCast F 3
           rw [Real.rpow_add hF, h3]
-        _ = F ^ ((1 : ℝ) + 9 / 4) := by congr 1; norm_num
+        _ = F ^ ((1 : ℝ) + (2 + δ)) := by congr 1; ring
         _ = _ := by rw [Real.rpow_add hF, Real.rpow_one]
     rw [add_mul, heq]
     nlinarith only [h₁, h₂]
   calc
     _ ≤ _ := h
-    _ ≤ (M * ((q : ℝ) * T + F ^ 3) * (A * F ^ (1 / 4 : ℝ) * G ^ 3)) / (V ^ 3) ^ 2 := by
+    _ ≤ (M * ((q : ℝ) * T + F ^ 3) * (A * F ^ δ * G ^ 3)) / (V ^ 3) ^ 2 := by
       apply div_le_div_of_nonneg_right _ (sq_nonneg _)
       exact mul_le_mul_of_nonneg_left he (by positivity)
-    _ = (M * A * G ^ 3 * (((q : ℝ) * T + F ^ 3) * F ^ (1 / 4 : ℝ))) / (V ^ 3) ^ 2 := by ring
+    _ = (M * A * G ^ 3 * (((q : ℝ) * T + F ^ 3) * F ^ δ)) / (V ^ 3) ^ 2 := by ring
     _ ≤ _ := (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow (by positivity))
       (sq_nonneg _)).trans_eq (by dsimp [G]; ring)
+
+/-- LEAF. Class MEDIUM. P0069 pages 11 and 12, the count from a cubed polynomial.
+When the conductor-height product exceeds F to the power nine quarters,
+the sampled square mean of the cube supplies the second term of display 3.4. -/
+theorem large_values_of_cube_in_conductor_height
+    (hcont : ∀ {q : ℕ} [NeZero q] (a : ℕ → ℂ) {c1 c2 F T : ℝ}, 0 < c1 * F → 1 ≤ T →
+      (∑ χ : DirichletCharacter ℂ q,
+        ∫ t in (-T)..T, ‖Thm4.dirPoly a c1 c2 F χ (Thm4.half t)‖ ^ 2) ≤
+        (2 * Real.pi ^ 3) * ((q : ℝ) * T + c2 * F) * MeanSquareC165.energy a c1 c2 F)
+    {c1 c2 : ℝ} (hc1 : 0 < c1) (hc2 : c1 < c2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {q : ℕ} [NeZero q] {F T V : ℝ}, 1 ≤ F → 1 ≤ T →
+      0 < V → F ^ (9 / 4 : ℝ) ≤ (q : ℝ) * T →
+      ∀ (a : ℕ → ℂ) (S : Finset (ℝ × DirichletCharacter ℂ q)), Thm4.WellSpaced S →
+      (∀ p ∈ S, |p.1| ≤ T) →
+      (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
+      (S.card : ℝ) ≤ C * (MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+  simpa only [show (2 : ℝ) + 1 / 4 = 9 / 4 by norm_num] using
+    large_values_of_cube_above_power hcont hc1 hc2
+      (show (0 : ℝ) < 1 / 4 by norm_num) (show (1 / 4 : ℝ) ≤ 1 by norm_num)
 
 /-- LEAF. Class EASY. P0069 page 12, the preliminary square mean
 before Huxley subdivision. Use one window of diameter twice the height. -/
@@ -2767,6 +2786,68 @@ theorem short_time_count_of_separated_heights {c1 c2 K x F T V : ℝ}
         nlinarith only [h]
   · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.card_empty, Nat.cast_zero]
     change 0 ≤ (c2 + 1) * (1 + 16 * K ^ 2) * L ^ 2 * (A + B)
+    positivity
+
+/-- P0069 pages 11 and 12, display 3.4, with unit subdivision as in Huxley
+page 166. A bound on the number of sampled characters controls the short-scale count
+even when distinct characters share a height. -/
+theorem short_scale_count_by_character_support {c1 c2 K x F T V : ℝ}
+    {q : ℕ} (a : ℕ → ℂ) (S : Finset (ℝ × DirichletCharacter ℂ q))
+    (hc1 : 0 < c1) (hc2 : 0 < c2) (hF : 1 ≤ F) (hT : 1 ≤ T) (hV : 0 < V)
+    (hs : Thm4.WellSpaced S) (ht : ∀ p ∈ S, |p.1| ≤ T)
+    (hv : ∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖)
+    (hshort : V ^ 4 ≤ 8 * K ^ 2 * energy a c1 c2 F ^ 2 * (q : ℝ) * Real.log x ^ 2) :
+    (S.card : ℝ) ≤ 24 * K ^ 2 * (c2 + 1) * ((S.image Prod.snd).card : ℝ) *
+      Real.log x ^ 2 * (energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+  classical
+  let M : ℝ := (S.image Prod.snd).card
+  have hM : 0 ≤ M := Nat.cast_nonneg _
+  have hlocal (u : ℝ) : ((S.filter fun p => u ≤ p.1 ∧ p.1 < u + 1).card : ℝ) ≤ M := by
+    let U := S.filter fun p => u ≤ p.1 ∧ p.1 < u + 1
+    have hinj : Set.InjOn Prod.snd (U : Set (ℝ × DirichletCharacter ℂ q)) := by
+      intro p hp r hr he
+      obtain ⟨hpS, hpU⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hrS, hrU⟩ := Finset.mem_filter.mp hr
+      by_contra hn
+      have hgap : |p.1 - r.1| < 1 :=
+        abs_lt.mpr ⟨by linarith [hpU.1, hrU.2], by linarith [hpU.2, hrU.1]⟩
+      exact (not_lt_of_ge (hs p hpS r hrS hn he)) hgap
+    have hsub : U.image Prod.snd ⊆ S.image Prod.snd :=
+      Finset.image_subset_image (Finset.filter_subset _ _)
+    change (U.card : ℝ) ≤ ((S.image Prod.snd).card : ℝ)
+    exact_mod_cast (Finset.card_image_of_injOn hinj).symm.trans_le (Finset.card_le_card hsub)
+  have hT0 : 0 ≤ T := zero_le_one.trans hT
+  have hcount : (S.card : ℝ) ≤ (2 * T + 1) * M := by
+    simpa only [div_one] using
+      Decomp492b.card_le_of_local_intervals S Prod.fst hT0 (H := 1) one_pos hM ht hlocal
+  let G := energy a c1 c2 F
+  let A := G * F / V ^ 2
+  let B := G ^ 3 * F * (q : ℝ) * T / V ^ 6
+  have hG : 0 ≤ G :=
+    Finset.sum_nonneg fun n _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  change (S.card : ℝ) ≤ 24 * K ^ 2 * (c2 + 1) * M * Real.log x ^ 2 * B
+  by_cases hS : S.Nonempty
+  · obtain ⟨p, hp⟩ := hS
+    have hpv := (pow_le_pow_left₀ hV.le (hv p hp) 2).trans
+      (dirPoly_pointwise_energy_bound a p.2 p.1 hc1 hc2 hF)
+    have hA : 1 ≤ (c2 + 1) * A := by
+      rw [show (c2 + 1) * A = ((c2 + 1) * F * G) / V ^ 2 by dsimp [A]; ring]
+      exact (le_div_iff₀ (sq_pos_of_pos hV)).mpr (by simpa only [one_mul] using hpv)
+    have hAT : A * T ≤ 8 * K ^ 2 * Real.log x ^ 2 * B := by
+      have hF0 : 0 ≤ F := zero_le_one.trans hF
+      have h := mul_le_mul_of_nonneg_right hshort (show 0 ≤ G * F * T / V ^ 6 by positivity)
+      dsimp [A, B, G]
+      convert h using 1 <;> field_simp <;> ring
+    calc
+      _ ≤ (2 * T + 1) * M := hcount
+      _ ≤ (3 * T) * M := mul_le_mul_of_nonneg_right (by linarith) hM
+      _ ≤ (3 * T) * M * ((c2 + 1) * A) := le_mul_of_one_le_right (by positivity) hA
+      _ = 3 * M * (c2 + 1) * (A * T) := by ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left hAT (by positivity : 0 ≤ 3 * M * (c2 + 1))).trans_eq
+        (by ring)
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.card_empty, Nat.cast_zero]
+    have hF0 : 0 ≤ F := zero_le_one.trans hF
+    dsimp [B]
     positivity
 
 /-- LEAF. Class MEDIUM. P0069 page 11 display 3.4 and page 12.
