@@ -12,6 +12,7 @@ This file adds no definition and changes no existing file.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SPLIT_delay_partial_sums
+import LeanLab.BS2022GRH.SPLIT_delay_bound18
 
 namespace LeanLab.BS2022GRH.Decomp327a
 open Real Finset Classical ChenThresholdGRH Decomp148f DecompC169d
@@ -24,7 +25,7 @@ parent: one point s and a pointwise bound, no series. Non-vacuity: n equal to 3 
 guards, and the right side is positive. -/
 theorem delay_odd_at_three_bound (n : ℕ) (hn : 3 ≤ n) (hodd : n % 2 = 1) :
     delayTerm n 3 ≤ 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * exp (-3) := by
-  sorry
+  exact delay_odd_at_three_bound_split n hn hodd
 
 /-- Display 17, proved: for odd n at least 3 and s from 1 to 3, s f_n of s equals 3 f_n of 3. -/
 theorem delay_odd_rescale (n : ℕ) (hn : 3 ≤ n) (hodd : n % 2 = 1) (s : ℝ) (hs1 : 1 ≤ s)

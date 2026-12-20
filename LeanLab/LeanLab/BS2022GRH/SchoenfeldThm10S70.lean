@@ -20,6 +20,7 @@ AI wrote this Lean code, Claude, ROUTE BURST S70 burst-20261122, unit thm10_spli
 Binary Goldbach is OPEN.
 -/
 import Mathlib
+import LeanLab.BS2022GRH.SchoenfeldRW599S76
 
 namespace LeanLab.BS2022GRH.SchoenfeldThm10S70
 open Real
@@ -239,7 +240,7 @@ theorem rs62_thm19 : ∀ x : ℝ, (0 < x ∧ x ≤ 1420.9) ∨ (1423 ≤ x ∧ x
 of [10, Section 5]. MEDIUM numerical. -/
 theorem rosser_walker_599 : ∀ x : ℝ, 599 ≤ x → x < 1200 →
     -(√x * log x ^ 2 / (8 * π)) < Chebyshev.theta x - x := by
-  sorry
+  exact SchoenfeldRW599S76.rosser_walker_599_S76
 
 /-! ### Proved glue -/
 

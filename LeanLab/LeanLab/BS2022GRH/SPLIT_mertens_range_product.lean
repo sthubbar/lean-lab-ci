@@ -7,6 +7,7 @@ This file adds no definition and changes no existing file.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SPLIT_premise_of_range
+import LeanLab.BS2022GRH.DecompC169c
 
 namespace LeanLab.BS2022GRH.SieveAllLevels1611
 open Real Finset Classical
@@ -20,7 +21,19 @@ theorem mertens_sum_range :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u w : ℝ, 2 ≤ u → u < w →
       ∑ p ∈ (range ⌈w⌉₊).filter (fun p : ℕ => p.Prime ∧ u ≤ (p : ℝ) ∧ (p : ℝ) < w), (1 : ℝ) / p
         ≤ log (log w / log u) + C / log u := by
-  sorry
+  refine ⟨26, by norm_num, ?_⟩
+  intro u w hu huw
+  have hw : 2 ≤ w := hu.trans huw.le
+  have hlu : 0 < log u := log_pos (by linarith)
+  have hlw : 0 < log w := log_pos (by linarith)
+  have hlog := log_le_log (by linarith : 0 < u) huw.le
+  change (∑ p ∈ Decomp138.band u w, (1 : ℝ) / p) ≤ log (log w / log u) + 26 / log u
+  have hlo := (abs_le.mp (DecompC169c.reciprocal_strict_error_le_thirteen u hu)).1
+  have hhi := (abs_le.mp (DecompC169c.reciprocal_strict_error_le_thirteen w hw)).2
+  have herr : (13 : ℝ) / log w ≤ 13 / log u :=
+    div_le_div_of_nonneg_left (by norm_num) hlu hlog
+  rw [Mertens138.sum_band_eq_sub u w huw.le, log_div hlw.ne' hlu.ne']
+  linarith [show (26 : ℝ) / log u = 13 / log u + 13 / log u by ring]
 
 /-- PROVED: (1 - x)⁻¹ ≤ exp (x (1 + 2x)) for 0 ≤ x ≤ 1/2. -/
 theorem inv_one_sub_le_exp (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) :

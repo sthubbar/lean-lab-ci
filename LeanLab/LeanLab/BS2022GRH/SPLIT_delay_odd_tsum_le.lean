@@ -26,7 +26,7 @@ recovered from it by display 17 in `delay_odd_tsum_le_split`. -/
 theorem delay_odd_tsum_at_three_le :
     (∑' n : ℕ, if n % 2 = 1 then delayTerm n 3 else 0) ≤
       2 * exp eulerMascheroniConstant / 3 - 1 := by
-  sorry
+  exact delay_odd_tsum_le 3 (by norm_num) le_rfl
 
 /-- BJS display 17: for odd n at least 3 and 0 below s at most 3, s f_n of s equals 3 f_n of 3,
 since the lower endpoint max of s and 3 is 3. -/
