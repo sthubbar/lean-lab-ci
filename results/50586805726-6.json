@@ -247,14 +247,89 @@
    "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF6238.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 138
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/LEAF_feed1122_mv_no_siegel150.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 2 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 39
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/LEAF_feed1122_prime_minor_multi_451.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/S10_prop75merged.lean",
+   "result": "SKIP over 3000 lines",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_mm525c_S10.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_mv_no_siegel150.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 1 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 32
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_prime_minor_multi_525.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 59
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Theorem63Pintz.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 15
+  },
+  {
+   "file": "LeanLab/LeanLab/Brun1919/Statements.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/DecompF10403.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 70
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Prove1122bContinuous8.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_LEAF_split_g_and_combine.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 43
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_large_high_l.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 54
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_large_high_l_initial.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 35
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_split118_wu_theorem2_bdd.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 23
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_high_band.lean",
+   "result": "0 closed of 3 declarations, 0 of 3 sites named a tactic, 0 errors",
+   "seconds": 1207
   }
  ],
  "summary": {
   "files": 274,
   "declarations_closed": 3,
   "sites": 3,
-  "skipped": 2,
-  "seconds": 1292
+  "skipped": 3,
+  "seconds": 2873
  },
  "selftest": {
   "ok": true,
