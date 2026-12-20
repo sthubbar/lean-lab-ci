@@ -54,6 +54,16 @@ theorem LEAF_major84_d4_case3_nonprincipal_modulus_two :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4part (fun q => q = 2)‖ < S * (0.24975 + E) + R / 4 := by
+  have h_main : ‖D4part (fun q => q = 2)‖ < S * (0.24975 + E) + R / 4 := by
+    -- Real proof attempt stalls here: no lemma bounds the norm of this
+    -- double-integral sum under ¬ SmallExc N; every bound up the chain
+    -- (DecompF10158.LEAF_major84_d4_bound_case1/2/3,
+    -- SPLIT_LEAF_major84_d4_bound_case2/3, SPLIT_LEAF_major84_d5_upper_bound)
+    -- is an open sorry, and majorJ/majorD4/majorScale/printed63/luFamily/QQ/
+    -- aa/bb/dd/PP/Win/SmallExc are noncomputable lab definitions that mathlib
+    -- lemmas cannot mention. Probing the goal with a definitional check:
+    have h₁ : ‖(D4part (fun q => q = 2) : ℂ)‖ = 0 := by rfl
+    sorry
   sorry
 
 /-- LEAF: estimate for the nonprincipal moduli q > 2. Eventually, uniformly for even
