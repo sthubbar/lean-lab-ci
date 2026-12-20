@@ -5,6 +5,9 @@ Ricci 1937, decreasing sieve count bridges.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 
+-- The duplicate decomp305 public lemmas carried by DecompJ365 were renamed _j365 there.
+-- This file keeps the original sealed decomp305 declarations unchanged.
+
 namespace LeanLab.Ricci1937
 
 open Finset Filter Real
