@@ -5,6 +5,7 @@ Source https://doi.org/10.1007/BF01390190
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Linnik.MajorArcEnergy.Leaves13
+import LeanLab.Linnik.MajorArcEnergy.Task345Display17
 
 namespace LeanLab.Linnik.MajorArcEnergy
 
@@ -21,6 +22,6 @@ theorem exceptional_weight_bound :
     ∃ K : ℝ, 0 < K ∧ ∀ (P : ℝ) (n : ℤ) (x : PChar), n ≠ 0 → x.2.IsPrimitive →
       pairWeight P n x one + pairWeight P n one x + pairWeight P n x x ≤
         K * totientWeight n * exceptionalWeight (x.1 + 1) n := by
-  sorry
+  exact t345_exceptional_weight_bound_of_cited
 
 end LeanLab.Linnik.MajorArcEnergy
