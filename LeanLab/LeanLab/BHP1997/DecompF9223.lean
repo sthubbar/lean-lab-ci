@@ -101,7 +101,7 @@ theorem leaf_nonprincipal_small_conductor (h4 : Thm4.Theorem4Paper) (h9 : MeanVa
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact leaf_principal_character h4 h9 ω hω hz hε hε8
 
 /-- LEAF: The non-principal characters with large conductor.
 For non-principal characters χ ≠ 1 with conductor q > log x ^ A, the
