@@ -2773,6 +2773,131 @@ theorem not_leaf_vertical_remainder74_statement469 :
     linarith [hnorm_ge, heqC, hpos]
   exact (not_lt_of_ge hbound') hC_lt
 
+
+/-- Uniform bound for the Mellin transform on the half-plane `re s ≤ -B`. -/
+theorem mellinR_negative_uniform469 (Ψ : ℝ → ℝ) (S B C : ℝ) (hS : 1 ≤ S) (hB : 0 < B)
+    (hsupp : tsupport Ψ ⊆ Set.Ioi S) (hb : ∀ x, |Ψ x| ≤ C)
+    (ρ : ℂ) (hρ : ρ.re ≤ -B) :
+    ‖mellinR Ψ ρ‖ ≤ C * (1 / B) * S ^ (-B) := by
+  have hS0 : 0 < S := lt_of_lt_of_le zero_lt_one hS
+  have hρneg : ρ.re < 0 := by linarith
+  have hC : 0 ≤ C := le_trans (abs_nonneg _) (hb 0)
+  have h := mellinR_negative_bound469 Ψ S C hS0 hsupp hb ρ hρneg
+  have hpow_le : S ^ ρ.re ≤ S ^ (-B) := by
+    exact Real.rpow_le_rpow_of_exponent_le hS hρ
+  have hinv : (-ρ.re)⁻¹ ≤ B⁻¹ := inv_anti₀ hB (by linarith)
+  have hrew : -(S ^ ρ.re) / ρ.re = S ^ ρ.re * (-ρ.re)⁻¹ := by
+    field_simp [hρneg.ne]
+  rw [hrew] at h
+  have hdiv : S ^ ρ.re * (-ρ.re)⁻¹ ≤ S ^ (-B) * B⁻¹ :=
+    mul_le_mul hpow_le hinv (inv_nonneg.mpr (by linarith)) (Real.rpow_nonneg hS0.le _)
+  calc ‖mellinR Ψ ρ‖ ≤ C * (S ^ ρ.re * (-ρ.re)⁻¹) := h
+    _ ≤ C * (S ^ (-B) * B⁻¹) := mul_le_mul_of_nonneg_left hdiv hC
+    _ = C * (1 / B) * S ^ (-B) := by field_simp
+
+/-- Splitting the arithmetic right line at height `T` isolates the omitted tail. -/
+theorem arithmetic_right_line_split469 (Ψ : ℝ → ℝ) (S : ℝ) (hS : 0 < S)
+    (hsm : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) Ψ) (hcs : HasCompactSupport Ψ)
+    (hsupp : tsupport Ψ ⊆ Set.Ioi S) (r : ℕ) [NeZero r]
+    (χ : DirichletCharacter ℂ r) (hχ : χ.IsPrimitive) (T : ℝ) (hT : 0 < T) :
+    (∑' n : ℕ, (vonMangoldt n : ℂ) * χ n * (Ψ n : ℂ)) =
+      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
+        ((∫ t in (-T)..T, -(logDeriv (DirichletCharacter.LFunction χ))
+            (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) *
+          mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) +
+         (∫ t in (Set.Ioc (-T) T)ᶜ, -(logDeriv (DirichletCharacter.LFunction χ))
+            (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) *
+          mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I))) := by
+  let F : ℝ → ℂ := fun t =>
+    -(logDeriv (DirichletCharacter.LFunction χ))
+        (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) *
+      mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)
+  have hcont_M : Continuous (fun t : ℝ => mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
+    have h := ((mellinR_differentiable469 Ψ S hS hsm.continuous hcs hsupp).continuous).comp
+      (by fun_prop : Continuous (fun t : ℝ => (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)))
+    simpa [Function.comp_def] using h
+  have hcont_log : Continuous (fun t : ℝ =>
+      -(logDeriv (DirichletCharacter.LFunction χ))
+        (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
+    by_cases hχ1 : χ = 1
+    · subst χ
+      have hr1 : r = 1 := by
+        have hc := hχ
+        rw [DirichletCharacter.isPrimitive_def] at hc
+        simpa [DirichletCharacter.conductor_one] using hc.symm
+      subst r
+      have hz1 : ∀ t : ℝ, (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) ≠ 1 := by
+        intro t h
+        have hre := congrArg Complex.re h
+        simp at hre
+      have hpoint : ∀ t : ℝ, ContinuousAt (fun t : ℝ =>
+          -(logDeriv (DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1)))
+            (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) t := by
+        intro t
+        rw [DirichletCharacter.LFunction_modOne_eq]
+        let z : ℂ := (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)
+        have hz : z ≠ 1 := hz1 t
+        have hζ : riemannZeta z ≠ 0 := by
+          apply riemannZeta_ne_zero_of_one_le_re
+          simp [z]
+        have hd : DifferentiableAt ℂ riemannZeta z := differentiableAt_riemannZeta hz
+        have hd' : DifferentiableAt ℂ (deriv riemannZeta) z :=
+          (differentiableOn_riemannZeta.deriv isOpen_compl_singleton).differentiableAt
+            (isOpen_compl_singleton.mem_nhds (by simpa using hz))
+        have hlog : ContinuousAt (fun w : ℂ => -(logDeriv riemannZeta w)) z :=
+          (hd'.continuousAt.div hd.continuousAt hζ).neg
+        have hzcont : ContinuousAt (fun t : ℝ => (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) t := by
+          fun_prop
+        exact hlog.comp_of_eq hzcont rfl
+      exact continuous_iff_continuousAt.mpr hpoint
+    · have hbase := DirichletCharacter.continuousOn_neg_logDeriv_LFunction_of_nontriv
+        (χ := χ) hχ1
+      have hsub : Set.MapsTo (fun t : ℝ => (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I))
+          Set.univ {s : ℂ | DirichletCharacter.LFunction χ s ≠ 0} := by
+        intro t _
+        apply DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ1)
+        simp
+      have hcont_z : ContinuousOn (fun t : ℝ => (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) Set.univ := by
+        fun_prop
+      have hcomp := hbase.comp' hcont_z hsub
+      have hcontuniv : ContinuousOn (fun t : ℝ =>
+          -(logDeriv (DirichletCharacter.LFunction χ))
+            (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) Set.univ := by
+        simpa [Function.comp_def, logDeriv_apply, neg_div] using hcomp
+      exact continuousOn_univ.mp hcontuniv
+  have hcontF : Continuous F := hcont_log.mul hcont_M
+  have hM : Integrable (fun t : ℝ => mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
+    simpa [Complex.VerticalIntegrable] using
+      mellinR_vertical_integrable469 Ψ S hS hsm hcs hsupp 2
+  let K : ℝ := ∑' n : ℕ, (vonMangoldt n : ℝ) / (n : ℝ) ^ 2
+  have hK0 : 0 ≤ K := by
+    apply tsum_nonneg
+    intro n
+    exact div_nonneg vonMangoldt_nonneg (by positivity)
+  have hbound : ∀ t : ℝ, ‖F t‖ ≤ K * ‖mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ := by
+    intro t
+    rw [show F t = -(logDeriv (DirichletCharacter.LFunction χ))
+        (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) *
+          mellinR Ψ (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) from rfl, norm_mul]
+    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+    have h := norm_logDeriv_LFunction_le_tsum469 r χ
+      (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) (by simp)
+    simpa [K] using h
+  have hint : Integrable F :=
+    (hM.norm.const_mul K).mono' hcontF.aestronglyMeasurable (Filter.Eventually.of_forall hbound)
+  have hsplit : (∫ t : ℝ, F t) = (∫ t in (-T)..T, F t) +
+      (∫ t in (Set.Ioc (-T) T)ᶜ, F t) := by
+    have h := (integral_add_compl (μ := volume) (s := Set.Ioc (-T) T)
+      (f := F) measurableSet_Ioc hint).symm
+    rw [← intervalIntegral.integral_of_le (a := -T) (b := T) (f := F)
+      (by linarith : -T ≤ T)] at h
+    exact h
+  calc (∑' n : ℕ, (vonMangoldt n : ℂ) * χ n * (Ψ n : ℂ))
+      = ((1 / (2 * Real.pi) : ℝ) : ℂ) * (∫ t : ℝ, F t) := by
+        simpa [F] using arithmetic_right_line469 Ψ S hS hsm hcs hsupp r χ 2 (by norm_num)
+    _ = ((1 / (2 * Real.pi) : ℝ) : ℂ) * ((∫ t in (-T)..T, F t) +
+          (∫ t in (Set.Ioc (-T) T)ᶜ, F t)) := by rw [hsplit]
+
 #print axioms LeanLab.BhowmikGrimmelt2026.mellinR_negative_bound469
 #print axioms LeanLab.BhowmikGrimmelt2026.mellinR_decay_zero469
 #print axioms LeanLab.BhowmikGrimmelt2026.mellinR_dilation469
@@ -2841,3 +2966,5 @@ theorem not_leaf_vertical_remainder74_statement469 :
 #print axioms LeanLab.BhowmikGrimmelt2026.leaf_horizontal_remainder74
 #print axioms LeanLab.BhowmikGrimmelt2026.leaf_zero_tail74
 #print axioms LeanLab.BhowmikGrimmelt2026.not_leaf_vertical_remainder74_statement469
+#print axioms LeanLab.BhowmikGrimmelt2026.mellinR_negative_uniform469
+#print axioms LeanLab.BhowmikGrimmelt2026.arithmetic_right_line_split469
