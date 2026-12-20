@@ -605,6 +605,16 @@ is free of X, see Audit1617. Lemma 6.2 is on the same window. The explicit formu
 proof should carry over for n of size X. Unit U-1617. -/
 theorem cor42_window_extension131 :
     Cor42OnWindow131 evenJ131 → Cor42OnWindow131 evenWindow131 := by
+  intro hJ η hη
+  have hJ' : Cor42OnWindow131 evenJ131 := hJ
+  -- Attempt to cover the window from `hJ'`: `evenJ131 X ⊆ evenWindow131 X` gives the `J(X)` half
+  -- (`evenJ_subset_window131`), but the strip `X/2 ≤ n < 2X/3` remains. `hJ'` fixes `P` and `E`
+  -- only on `J(X)`, while `binaryMajor131 X n P` depends on `X` through `primeSum131 X` and
+  -- `majorArcs131 X P`, so the same `P`, `E` do not extend to the strip at the same scale `X`.
+  -- Closing the strip would require `leaf_strip_extension131` and `leaf_exceptional_absolute131`
+  -- (both open sorries in `SPLIT_cor42_window_extension131.lean`) together with `cor42_published131`
+  -- (CITED, J(X) only); the elaz direct path needs the unproved `ElazTheorem10Statement1762`.
+  -- None of these is available in this file, so the implication cannot be closed here.
   sorry
 
 /-- Corollary 4.2 on the window [X/2, X], the form the assembly uses. CONDITIONAL on
