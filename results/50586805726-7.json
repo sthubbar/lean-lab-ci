@@ -197,14 +197,24 @@
    "file": "LeanLab/LeanLab/BS2022GRH/Lemma5MuCdemNat.lean",
    "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
    "seconds": 2134
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ProgressionThm3S76.lean",
+   "result": "0 closed of 9 declarations, 0 of 9 sites named a tactic, 0 errors",
+   "seconds": 281
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/PublishedInputs236.lean",
+   "result": "SKIP imports failed: info: LeanLab/BS2022GRH/CharacterC164.lean:123:0: 'LeanLab.BS2022GRH.CharacterC164.error_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BS2022GRH/BookkeepingC164.lean:48:0: 'LeanLab.BS2022GRH.BookkeepingC164.count_error' depends on axioms: [propext, Classical.choic",
+   "seconds": 1284
   }
  ],
  "summary": {
   "files": 252,
   "declarations_closed": 3,
   "sites": 3,
-  "skipped": 1,
-  "seconds": 3037
+  "skipped": 2,
+  "seconds": 4605
  },
  "selftest": {
   "ok": true,
