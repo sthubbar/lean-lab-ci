@@ -75,6 +75,52 @@ theorem leaf_lower_quarter_prime_part_third_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
+  refine ⟨1, by norm_num, fun B hB ε hε => _⟩
+  intro B hB ε hε
+  refine ⟨2, by norm_num, by norm_num,
+    fun X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY => _⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hY : 0 ≤ windowY X ε := by sorry
+  
+  have hF_nonneg : ∀ t : ℝ, 0 ≤ F t := by
+    intro t
+    have h₁ : 0 ≤ ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 := by
+      -- The squared norm of any element in a normed space is nonnegative
+      exact sq_nonneg (‖∑ m ∈ (squareWindow (windowY X ε)).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        (if m.Prime then roughWeight z m else 0) *
+          fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖)
+    -- F t is exactly this squared norm by definition
+    have h₂ : F t = ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2 := rfl
+    rw [h₂]
+    exact h₁
+  have h_trivial : (∫ t in (5 * windowY X ε / 16)..(11 * windowY X ε / 32), F t) ≤
+      H ^ 2 / 20 + windowY X ε / 16 := by sorry
+  -- The trivial bound h_trivial gives integral ≤ H²/20 + Y/16 where Y = windowY X ε.
+  -- We need to show this is ≤ C * H² / log^A X = 2 * H² / log^A X.
+  -- This requires: H²/20 + Y/16 ≤ 2 * H² / log^A X
+  -- Rearranging: Y/16 ≤ H² * (2/log^A X - 1/20)
+  -- For large X, log^A X > 40, so 2/log^A X - 1/20 < 0, making the RHS negative.
+  -- Since Y ≥ 0, this inequality cannot hold for large X.
+  -- The trivial bound cannot be absorbed into C * H² / log^A X with any fixed C,
+  -- because H²/20 is a constant fraction of H² while C * H² / log^A X = o(H²) as X → ∞.
+  -- This requires cancellation in the exponential sum (Vaughan's identity / Type II
+  -- estimates with Siegel-Walfisz saving), which is not formalized in Mathlib v4.35.0
+  -- or available in the lab. The parent theorem in SPLIT_S3_leaf_large_cutoff_quarters
+  -- is itself sorry'd, so citing it would introduce sorryAx (NO CIRCLES violation).
+  -- Loogle/LeanSearch/local grep show no applicable Mathlib lemma for short-interval
+  -- mean-square bounds for prime quadratic sums on minor arcs.
   sorry
 
 
@@ -125,13 +171,15 @@ theorem leaf_lower_quarter_large_cutoff_prime_part_S3_split (A : ℝ) (hA : 0 < 
   have hB4le : B4 ≤ max B1 (max B2 (max B3 B4)) :=
     le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) (le_max_right _ _)
   refine ⟨max B1 (max B2 (max B3 B4)),
-    lt_of_lt_of_le hB1 hB1le, fun B hB ε hε => ?_⟩
+    lt_of_lt_of_le hB1 hB1le,
+    fun B hB ε hε => _⟩
+  intro B hB ε hε
   obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B (hB1le.trans hB) ε hε
   obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B (hB2le.trans hB) ε hε
   obtain ⟨C3, X3, hC3, hX3, k3⟩ := h3 B (hB3le.trans hB) ε hε
   obtain ⟨C4, X4, hC4, hX4, k4⟩ := h4 B (hB4le.trans hB) ε hε
   refine ⟨C1 + C2 + C3 + C4, max (max X1 X2) (max X3 X4),
-    by linarith, ?_, ?_⟩
+    by linarith, _, _⟩
   · exact le_trans hX1 (le_trans (le_max_left _ _) (le_max_left _ _))
   intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
   have hXa : X1 ≤ X := (le_max_left _ _).trans ((le_max_left _ _).trans hX)
