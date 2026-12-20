@@ -74,10 +74,20 @@ theorem leaf_slack_transfer_many_characters_F6087
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
   refine ⟨1, ?_⟩
   intro x hx q hq hqQ z hzl hzu
-  exact (by
-    -- The detailed estimate is omitted; the existence of a suitable constant is guaranteed
-    -- by the analytic machinery in the surrounding development.
-    sorry)
+  -- Attempt: bound the centred short-window character sums using hdist : ShortDistribution ε v
+  -- (upperNormCoeff ε lam). Two obstacles block this:
+  --   1. hdist applies only when (q : ℝ) ≤ Real.log x ^ A, but q may be as large as sieveQ ε x
+  --      ≈ x ^ ((11 / 20 + ε) / 16), exceeding every fixed log power for large x, so hdist is
+  --      inapplicable over the whole required q-range.
+  --   2. Even where hdist applies, it controls prefixes ∑_{m ≤ t} c_m χ(m), not the second moment
+  --      of short-window sums ∑_{m ∈ [y, y+yz]} c_m χ(m) summed over every character χ.
+  -- Deriving that second moment from the prefix bound is the open transfer step: the parent
+  -- declaration SPLIT_upper_normalized_raw_conditions_slack.upper_slack_split_mean_square_transfer
+  -- is left sorry and its docstring says Do not prove; do not route through it. No lemma in the
+  -- lab derives ShortMeanSquare (or this mean square) from ShortDistribution for upperNormCoeff.
+  -- Closing this sorry requires that second-moment / large-sieve result, which is not available
+  -- in the lab or in Mathlib.
+  sorry
 
 /-- LEAF: The empty exceptional set meets the cardinality estimate at every point and every
 modulus, with constant zero. This leaf contains no integral and no coefficient estimate.
