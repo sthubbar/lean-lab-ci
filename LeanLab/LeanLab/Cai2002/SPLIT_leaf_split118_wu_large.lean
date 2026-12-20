@@ -38,7 +38,24 @@ theorem leaf_split118_wu_large_low (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5 
               q ≤ 3 * ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  obtain ⟨K, hK, x0, hlarge⟩ := leaf_split118_wu_large θ ε A hε hθ1 hθ2 hA
+  refine ⟨K, hK, x0, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  let Q : ℕ := ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊
+  let S : Finset ℕ := (Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 3 * Q / 4)
+  let S2 : Finset ℕ := (Icc 1 Q).filter (fun q => Q / 2 < q)
+  let F : ℕ → ℝ := fun q =>
+    |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      g l * wuH1 (z q) (h q) q (a q) l|
+  have hsub : S ⊆ S2 := by
+    intro q hq
+    simp only [S, S2, mem_filter, mem_Icc] at hq ⊢
+    rcases hq with ⟨hq, hgt, _⟩
+    exact ⟨hq, hgt⟩
+  have :=
+    le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity))
+      (hlarge x hx g hg a h z ha hh hz)
+  simpa only [S, S2, F, Q] using this
 
 /-- LEAF: the upper-quarter part of the larger-q half, namely the indices q strictly
 above three quarters of the floor cutoff and at most the floor cutoff, satisfies the
@@ -55,7 +72,25 @@ theorem leaf_split118_wu_large_high (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5
               q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  obtain ⟨K, hK, x0, hlarge⟩ := leaf_split118_wu_large θ ε A hε hθ1 hθ2 hA
+  refine ⟨K, hK, x0, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  let Q : ℕ := ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊
+  let S : Finset ℕ := (Icc 1 Q).filter (fun q => 3 * Q / 4 < q ∧ q ≤ Q)
+  let S2 : Finset ℕ := (Icc 1 Q).filter (fun q => Q / 2 < q)
+  let F : ℕ → ℝ := fun q =>
+    |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      g l * wuH1 (z q) (h q) q (a q) l|
+  have hmid : Q / 2 ≤ 3 * Q / 4 := by omega
+  have hsub : S ⊆ S2 := by
+    intro q hq
+    simp only [S, S2, mem_filter, mem_Icc] at hq ⊢
+    rcases hq with ⟨hq, hgt, _⟩
+    exact ⟨hq, lt_of_le_of_lt hmid hgt⟩
+  have :=
+    le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity))
+      (hlarge x hx g hg a h z ha hh hz)
+  simpa only [S, S2, F, Q] using this
 
 /-- LEAF: the larger-q half index set above Q / 2 is the disjoint union of the two
 subranges strictly above Q / 2 and at most 3 Q / 4, and strictly above 3 Q / 4 and
