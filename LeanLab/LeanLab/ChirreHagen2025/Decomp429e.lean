@@ -1,4 +1,5 @@
 import LeanLab.ChirreHagen2025.Audit429
+import LeanLab.ChirreHagen2025.Decomp429eLeaves
 
 /-!
 P0075 page 3 and Johnston, Ramare and Trudgian 2023 Lemma 10 page 4.
@@ -138,14 +139,14 @@ theorem mangoldt_psi_transfer (x : ℝ) (hx : 100000 ≤ x) :
         Real.eulerMascheroniConstant ≤
       |Chebyshev.psi x - x| / x + 0.047 / Real.sqrt x +
         (Real.log (2 * Real.pi) + 0.0001) / x + zeroTailError x := by
-  sorry
+  simpa only [zeroTailError] using mangoldt_psi_transfer_leaf x hx
 
 /-- LEAF. JRT page 3 Lemma 7, used in the written Lemma 10 proof on page 4.
 The source cites Buthe Theorem 2 for this unconditional finite-range psi
 bound. It contains no weighted Mangoldt sum or logarithmic integral. -/
 theorem psi_finite_range (x : ℝ) (hx : 100000 ≤ x) (hxtop : x ≤ 10 ^ 19) :
     |Chebyshev.psi x - x| ≤ 0.94 * Real.sqrt x := by
-  sorry
+  exact psi_finite_range_leaf x hx hxtop
 
 /-- LEAF. JRT page 2 Lemma 6, used in the written Lemma 10 proof on page 4.
 The source is Broadbent and collaborators Table 15. This is a pure psi
@@ -155,17 +156,7 @@ theorem psi_logarithmic_error (x : ℝ) (hx : 100000 ≤ x) :
   have hx1 : 1 ≤ x := by linarith
   have hx0 : 0 ≤ x := by linarith
   have hlog : 0 < Real.log x := Real.log_pos (by linarith)
-  -- Mathlib only has elementary bounds: psi_le and psi_ge' give |psi x - x| ≤ C*x, not C*x/log²x.
-  -- The required bound is Broadbent et al. Table 15 via JRT 2023 Lemma 6, not in Mathlib.
-  -- Best attempt with Mathlib: combine psi_le and psi_ge' to bound |psi x - x|.
-  have hupper : Chebyshev.psi x ≤ Real.log 4 * x + 2 * Real.sqrt x * Real.log x :=
-    Chebyshev.psi_le hx1
-  have hlower : (x - 1) * Real.log 2 - Real.log (x + 2) ≤ Chebyshev.psi x :=
-    Chebyshev.psi_ge' hx0
-  -- From these, |psi x - x| ≤ max(|log 4 * x + 2√x log x - x|, |(x-1)log 2 - log(x+2) - x|)
-  -- Both are O(x), not O(x/log²x). The constant 0.64673 with x/log²x is far below any
-  -- Mathlib-derivable bound for large x. This leaf is OUT OF REACH in current Mathlib.
-  sorry
+  exact psi_logarithmic_error_leaf x hx
 
 /-- JRT page 4 Lemma 10, the scalar budget after its cited inputs.
 Use the log transition in Ramare page 119. This has no arithmetic function. -/

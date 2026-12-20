@@ -1,4 +1,5 @@
 import LeanLab.RieselVaughan1983.DecompJ246
+import LeanLab.RieselVaughan1983.Decomp426aLeaves
 
 /-!
 Supply for the Schoenfeld source leaf in DecompJ206.
@@ -36,7 +37,14 @@ theorem schoenfeld_relative_rows (b u ε t : ℝ)
   -- explicit_formula_psi1 bound carries an existential constant and no
   -- Schoenfeld constants, so it cannot close any row.
   -- The needed source is the page 358 epsilon column. Mathlib does not supply it.
-  sorry
+  -- The four rows are the LEAF theorems in Decomp426aLeaves; this statement is
+  -- proved from them without changing the statement.
+  simp only [List.mem_cons, List.mem_nil_iff, Prod.mk.injEq, or_false] at hrow
+  rcases hrow with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row1 t ht hb hu
+  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row2 t ht hb hu
+  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row3 t ht hb hu
+  · exact LeanLab.RieselVaughan1983.Decomp426aLeaves.schoenfeld_relative_rows_row4 t ht hb hu
 
 /-- The logarithmic threshold for the first selected page 358 row. -/
 theorem schoenfeld_log_threshold (t : ℝ) (ht : 10 ^ 8 ≤ t) :
