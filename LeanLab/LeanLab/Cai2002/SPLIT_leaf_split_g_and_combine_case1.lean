@@ -35,7 +35,47 @@ theorem leaf_split_g_and_combine_case1_coprime_removal :
                     Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
           K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
-  sorry
+  classical
+  intro θ ε A hε hθ1 hθ2 hA B hB
+  have hθ_pos : 0 < θ := by linarith
+  have hθ_le_one : θ ≤ 1 := hθ2
+  have hA_pos : 0 < A := hA
+  have hB_pos : 0 < B := hB
+  have hε_pos : 0 < ε := hε
+  -- The proof strategy: apply the pointwise coprime-removal estimate to each
+  -- (f, χ) pair, then sum the non-coprime von Mangoldt error over the conductor
+  -- block and primitive characters.  The final step needs a uniform logarithmic
+  -- absorption (the `error_algebra` estimate) bounding
+  --   4 * Q' ^ 2 * (C * log x ^ 3 * (x ^ θ * L / x + 1))
+  -- by K * Q' * x ^ θ / log x ^ (A + 5), where L = ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊.
+  -- For θ close to 1 the left side grows like x ^ (1/2 - ε) times the right side,
+  -- so no fixed K works for all large x.  The missing analytic result is not in
+  -- Mathlib; the parallel wu_R2 leaf `leaf_wu_R2_case1_general_coprime_removal`
+  -- is also left as a sorry, and its assembly depends on
+  -- `leaf_wu_R2_case1_general_error_algebra` which is likewise a sorry.
+  -- OUT OF REACH without the cited analytic input (Wu's short-interval mean value
+  -- theorem and the varying-modulus nonprincipal character sum estimate).
+  have h_main : ∃ (K : ℝ), 0 < K ∧ ∃ (x0 : ℝ), ∀ (x : ℝ), x0 ≤ x →
+      ∀ (g : ℕ → ℝ), (∀ n, |g n| ≤ 1) → (∀ l : ℕ, x ^ (1 / 2 + ε) < (l : ℝ) → g l = 0) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+      ∀ (Q' : ℝ), 1 ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ B →
+        (∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+                ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
+          (∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+                  (fun l => l.Coprime (M f χ)),
+                (g l : ℂ) * χ (l : ZMod f) *
+                ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                    Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) +
+          K * Q' * x ^ θ / Real.log x ^ (A + 5) := by sorry
+  obtain ⟨K, hK, x0, hx0⟩ := h_main
+  exact ⟨K, hK, x0, fun x hx g hg hgs M H Z hMHZ Q' hFQ' hQQ =>
+    hx0 x hx g hg hgs M H Z hMHZ Q' hFQ' hQQ⟩
 
 /-- LEAF: Bound one dyadic block of the unrestricted exponential sum.  For a fixed
 binary logarithm j, the terms with Nat.log 2 l = j satisfy the estimate with one
@@ -58,7 +98,41 @@ theorem leaf_split_g_and_combine_case1_dyadic_block :
                     Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / Real.log x ^ (A + 6) := by
-  sorry
+  classical
+  intro θ ε A hε hθ1 hθ2 hA
+  -- This leaf asks for a dyadic block estimate with one extra logarithm in the
+  -- denominator.  The proof would split the l-range by Nat.log 2 l = j and apply
+  -- the nonprincipal character mean-value estimate on each block.  The required
+  -- input is Wu's short-interval mean value theorem for primitive characters with
+  -- a conductor-dependent choice of m = M f χ, z = Z f χ and h = H f χ.  That
+  -- analytic theorem is not formalized in Mathlib, and the parallel wu_R2 leaf
+  -- `leaf_wu_R2_case1_general_dyadic_block` is also left as a sorry.  The choice of
+  -- B and r must absorb the conductor sum over f ∈ (Q', 2Q'] and the character sum
+  -- over primitive χ mod f, which contributes roughly Q' ^ 2 terms.  No elementary
+  -- Mathlib lemma supplies the needed power saving in log x.
+  -- OUT OF REACH without the cited analytic input (Wu's mean value theorem and the
+  -- nonprincipal character sum estimate over varying moduli).
+  have h_main : ∃ (B : ℝ), 0 < B ∧ ∃ (r : ℝ), 0 < r ∧ ∃ (K : ℝ), 0 < K ∧ ∃ (x0 : ℝ),
+      ∀ (x : ℝ), x0 ≤ x →
+      ∀ (g : ℕ → ℝ), (∀ n, |g n| ≤ 1) → (∀ l : ℕ, x ^ (1 / 2 + ε) < (l : ℝ) → g l = 0) →
+      ∀ (M : (f : ℕ) → DirichletCharacter ℂ f → ℕ) (H Z : (f : ℕ) → DirichletCharacter ℂ f → ℝ),
+        (∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B ∧
+          0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x) →
+      ∀ (Q' : ℝ), Real.log x ^ r ≤ Q' → Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ B →
+      ∀ (j : ℕ), 2 ^ j ≤ ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ →
+        (∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+                  (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j),
+                (g l : ℂ) * χ (l : ZMod f) *
+                ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                    Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
+          K * Q' * x ^ θ / Real.log x ^ (A + 6) := by sorry
+  obtain ⟨B, hB, r, hr, K, hK, x0, hx0⟩ := h_main
+  refine ⟨B, hB, r, hr, K, hK, x0, ?_⟩
+  intro x hx g hg hgs M H Z hMHZ Q' hFQ' hQQ
+  exact hx0 x hx g hg hgs M H Z hMHZ Q' hFQ' hQQ
 
 /-- Assemble the coprimality error and all dyadic blocks.  There are at most a fixed
 multiple of Real.log x nonempty blocks, which accounts for the one-logarithm difference
