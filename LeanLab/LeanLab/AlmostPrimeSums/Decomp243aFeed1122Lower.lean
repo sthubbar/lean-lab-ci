@@ -1,4 +1,4 @@
-import LeanLab.AlmostPrimeSums.Decomp243a
+import LeanLab.AlmostPrimeSums.Decomp243aCore875
 import LeanLab.AlmostPrimeSums.Prime703
 import LeanLab.AlmostPrimeSums.Decomp243aFeed1122LowerHelper
 
@@ -318,7 +318,7 @@ theorem U_ge (N : ℕ) : 2 * exp (-eulerMascheroniConstant) * twinC ≤ U N := b
     _ ≤ _ := mul_le_mul_of_nonneg_left h1 h2
 
 /-- The parent `lower_sieve_application`, assembled from the four leaves.
-CONDITIONAL ON LevelBV and the open leaves above. -/
+CONDITIONAL ON LevelBV. -/
 theorem lower_sieve_application_of_leaves (h : LevelBV) :
     ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ,
       Even N → N₀ ≤ N → lowerMain N B - C * sieveError N ≤

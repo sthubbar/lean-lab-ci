@@ -12,11 +12,9 @@ taken character for character from the split file.
 
 The target asks for a uniform exponential decay bound for the upper Rosser
 defect moment on the deep divisor set with `n > z^(s-1)` where `s = log D / log z ≥ 100`.
-The proof strategy follows the Rankin estimate in `Tail586Deep.rosser_large_divisor_mass_exp586`
-which gives decay with `C = 1` once the total Selberg mass `R = ∑ p, s.selbergTerms p`
-satisfies `2 + 2e² R ≤ s`. The missing step is deriving this mass condition from the
-hypotheses (`LinearDensity`, `z^10 ≤ D`, etc.), which requires the Buchstab iteration
-(IK Lemma 6.3, Theorem 6.9). This decomposition isolates that analytic input as a leaf.
+The Rankin proof uses a separate bound on the total Selberg mass.
+The one prime counterexample refutes the proposed implication from density.
+The exponential comparison supplies the assembly directly.
 -/
 
 namespace LeanLab.AlmostPrimeSums.Decomp1527b
@@ -246,9 +244,9 @@ theorem sum_subset_bound (K : ℝ) (hK : 0 ≤ K) :
     exact mul_nonneg (s.selbergTerms_pos hdvd).le (rosserDefect_nonneg D true n)
   exact (Finset.sum_le_sum_of_subset_of_nonneg hsub hnonneg).trans (by simpa using hrank)
 
-/-- Assembly theorem: the deep large-n upper defect moment with exponential decay.
-Proved by combining the Buchstab mass condition (LEAF 1), the subset relation (LEAF 2),
-and the nonnegative sum bound (LEAF 3) which invokes the Rankin estimate. -/
+/-- The deep upper defect moment with exponential decay follows from
+the proved full stopping comparison by dropping nonnegative terms.
+Iwaniec p. 172 Theorem 1 and pp. 197 to 202. -/
 theorem upper_defect_moment_exp_level_ge_large_n_F6285 (K : ℝ) (hK : 0 ≤ K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ), 2 ≤ z →
       max 2 (exp (K + 2)) ≤ z → z ^ 10 ≤ D →
@@ -258,22 +256,6 @@ theorem upper_defect_moment_exp_level_ge_large_n_F6285 (K : ℝ) (hK : 0 ≤ K) 
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1))),
         s.selbergTerms n * rosserDefect D true n) ≤ C * exp (-(log D / log z)) := by
-  refine' ⟨1, by norm_num, _⟩
-  intro s z D hz hBz hD hP hden hL
-  have h_mass : 2 + (2 * exp 2) * (∑ p ∈ s.prodPrimes.primeFactors, s.selbergTerms p) ≤ log D / log z := by
-    apply buchstab_mass_condition K hK s z D hz hBz hD hP hden hL
-  have h_sum : (∑ n ∈ (s.prodPrimes.divisors.filter
-        (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
-        (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1))),
-      s.selbergTerms n * rosserDefect D true n) ≤ exp (-(log D / log z)) := by
-    apply sum_subset_bound K hK s z D hz hBz hD hP hden hL h_mass
-  have h_final : (∑ n ∈ (s.prodPrimes.divisors.filter
-        (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
-        (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1))),
-      s.selbergTerms n * rosserDefect D true n) ≤ (1 : ℝ) * exp (-(log D / log z)) := by
-    calc
-      _ ≤ exp (-(log D / log z)) := h_sum
-      _ = (1 : ℝ) * exp (-(log D / log z)) := by ring
-  exact h_final
+  exact upper_defect_moment_exp_level_ge_large_n K hK
 
 end LeanLab.AlmostPrimeSums.Decomp1527b

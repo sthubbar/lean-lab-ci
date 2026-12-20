@@ -1,5 +1,6 @@
 import LeanLab.AlmostPrimeSums.RosserBounded
 import LeanLab.AlmostPrimeSums.RosserCard
+import LeanLab.AlmostPrimeSums.RosserConsequences759
 
 /-!
 AI wrote this Lean code for CODEX task258. Goldbach is open.
@@ -11,12 +12,10 @@ namespace LeanLab.AlmostPrimeSums.Decomp1527b
 
 open Finset Real ArithmeticFunction BoundingSieve
 
-/-- LEAF. Uniform exponential upper defect moment for the existing Rosser
-weights for z above the fixed K dependent cutoff. The bounded cutoff
-regime is proved in RosserBounded. The finite transform is in RosserDefect.
-This is the remaining upper analytic part of IK Lemma 6.3 and Theorem 6.9.
-Derived normalized formulation using Heath Brown pp. 31 to 35 and
-BJS p. 10 equation 28. The exact cited book pages remain unavailable. -/
+/-- LEAF. Uniform exponential upper Rosser defect moment above the
+fixed density cutoff. This sub-sum inherits the full moment bound.
+Iwaniec p. 172 Theorem 1 and pp. 197 to 202. The normalized finite
+defect is Heath Brown p. 35. -/
 theorem rosser_upper_defect_moment_exp (K : ℝ) (hK : 0 ≤ K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ), 2 ≤ z →
       max 2 (exp (K + 2)) ≤ z → z ^ 10 ≤ D →
@@ -24,14 +23,15 @@ theorem rosser_upper_defect_moment_exp (K : ℝ) (hK : 0 ≤ K) :
       (∑ n ∈ s.prodPrimes.divisors.filter
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card),
         s.selbergTerms n * rosserDefect D true n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz _ hzD hP hden
+  exact hbound s z D hz hzD hP hden true _ (Finset.filter_subset _ _)
 
-/-- LEAF. Uniform exponential lower defect moment for the existing Rosser
-weights for z above the fixed K dependent cutoff. The bounded cutoff regime
-is proved in RosserBounded. The lower defect is nonnegative.
-This is the remaining lower analytic part of IK Lemma 6.3 and Theorem 6.9.
-Derived normalized formulation using Heath Brown pp. 31 to 35 and
-BJS p. 10 equation 28. The exact cited book pages remain unavailable. -/
+/-- LEAF. Uniform exponential lower Rosser defect moment above the
+fixed density cutoff. This sub-sum inherits the full moment bound.
+Iwaniec p. 172 Theorem 1 and pp. 197 to 202. The normalized finite
+defect is Heath Brown p. 35. -/
 theorem rosser_lower_defect_moment_exp (K : ℝ) (hK : 0 ≤ K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ), 2 ≤ z →
       max 2 (exp (K + 2)) ≤ z → z ^ 10 ≤ D →
@@ -39,7 +39,10 @@ theorem rosser_lower_defect_moment_exp (K : ℝ) (hK : 0 ≤ K) :
       (∑ n ∈ s.prodPrimes.divisors.filter
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card),
         s.selbergTerms n * rosserDefect D false n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz _ hzD hP hden
+  exact hbound s z D hz hzD hP hden false _ (Finset.filter_subset _ _)
 
 /-- LEAF. Deep. Fundamental lemma of sieve theory, `κ = 1`: given `K ≥ 0` there is `C > 0`
 such that whenever all primes of `P` are below `z`, `Ω₁(K)` holds, `z ≥ 2` and `D ≥ z^{10}`,

@@ -10,44 +10,6 @@ import LeanLab.AlmostPrimeSums.Decomp1527bFeed1122JR
 namespace LeanLab.AlmostPrimeSums.Decomp1527b
 open Finset Real BoundingSieve LeanLab.AlmostPrimeSums.Decomp1527a
 
-/-- The unsigned upper first failure tail has the exact coefficient
-of Iwaniec p. 172 Theorem 1. The signs follow from the finite
-Buchstab expansion on BJS pp. 10 to 11 equations 28 and 34. -/
-theorem rosser_upper_tail_le_of_comparison759 (K : ℝ) (hK : 0 ≤ K) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ), 2 ≤ z → z ≤ D → D ≤ z ^ 5 →
-      (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
-      ∑ e ∈ s.prodPrimes.divisors.filter
-          (fun e => rosserWeight D true e = 0 ∧ rosserWeight D true (e / e.minFac) ≠ 0),
-        s.nu e * ∏ q ∈ s.prodPrimes.primeFactors.filter (fun q => q < e.minFac), (1 - s.nu q)
-      ≤ (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) *
-        (Fsieve (log D / log z) - 1 + C * log D ^ (-(1 / 3 : ℝ))) := by
-  obtain ⟨C, hC, hmain⟩ := jr_mainSum_upper K hK
-  refine ⟨C, hC, ?_⟩
-  intro s z D hz hzD hDz hP hden
-  have hm := hmain s z D hz hzD hDz hP hden
-  have he := Decomp1527bFeed1122JR.rosser_mainSum_eq_tail s D true
-  simp only [ite_true, neg_mul] at he
-  nlinarith only [hm, he]
-
-/-- The unsigned lower first failure tail has the exact coefficient
-of Iwaniec p. 172 Theorem 1. The signs follow from the finite
-Buchstab expansion on BJS pp. 10 to 11 equations 28 and 34. -/
-theorem rosser_lower_tail_le_of_comparison759 (K : ℝ) (hK : 0 ≤ K) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ), 2 ≤ z → z ^ 2 ≤ D → D ≤ z ^ 4 →
-      (∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z) → LinearDensity s K →
-      ∑ e ∈ s.prodPrimes.divisors.filter
-          (fun e => rosserWeight D false e = 0 ∧ rosserWeight D false (e / e.minFac) ≠ 0),
-        s.nu e * ∏ q ∈ s.prodPrimes.primeFactors.filter (fun q => q < e.minFac), (1 - s.nu q)
-      ≤ (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) *
-        (1 - fsieve (log D / log z) + C * log D ^ (-(1 / 3 : ℝ))) := by
-  obtain ⟨C, hC, hmain⟩ := jr_mainSum_lower K hK
-  refine ⟨C, hC, ?_⟩
-  intro s z D hz hzD hDz hP hden
-  have hm := hmain s z D hz hzD hDz hP hden
-  have he := Decomp1527bFeed1122JR.rosser_mainSum_eq_tail s D false
-  simp only [Bool.false_eq_true, ite_false, one_mul] at he
-  nlinarith only [hm, he]
-
 /-- The full Selberg defect moment for either Rosser weight decays
 exponentially at large sifting ratios. Iwaniec pp. 171 to 172 Theorem 1
 and pp. 197 to 202 give the model and error. The normalized finite

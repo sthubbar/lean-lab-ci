@@ -34,7 +34,13 @@ theorem LEAF_g_piece_window_diagonal_term_intervalIntegrable
     IntervalIntegrable
       (fun u => if u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z then ‖c m‖ ^ 2 else 0)
       volume A B := by
-  sorry
+  have hmeas : Measurable
+      (fun u : ℝ => if u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z then ‖c m‖ ^ 2 else 0) :=
+    Measurable.ite hP measurable_const measurable_const
+  rw [intervalIntegrable_iff]
+  refine IntegrableOn.of_bound measure_Ioc_lt_top hmeas.aestronglyMeasurable ‖‖c m‖ ^ 2‖
+    (Filter.Eventually.of_forall fun u => ?_)
+  split_ifs <;> simp
 
 /-- The diagonal interchange is assembled by applying finite-sum integration to
 the single-term interval integrability leaves. -/

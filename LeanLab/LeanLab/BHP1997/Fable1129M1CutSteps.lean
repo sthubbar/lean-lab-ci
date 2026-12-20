@@ -25,6 +25,7 @@ integral and no measurability question is left in the assembly.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129M1Cut
+import LeanLab.BHP1997.Fable1129M1CutNearProof
 import LeanLab.PNTPort.Perron.Cutoff
 
 namespace LeanLab.BHP1997.Fable1129M1CutSteps
@@ -370,7 +371,7 @@ theorem leaf_cut_main_near {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) 
              (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)))) +
         K * (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)) *
           Real.exp (-(1 / 4) * Real.log x ^ (1 / 3 : ℝ)) := by
-  sorry
+  exact Fable1129M1CutNearProof.leaf_cut_main_near_closed hε hε8
 
 /-- LEAF: the far piece of the truncation under display 5.2 of P0069 page 43. Class MEDIUM,
 the larger of the two. Shifts `T0/2 ≤ u ≤ Y^3` of the height. Heights `|v| < T0^(1/2)` are at

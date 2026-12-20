@@ -1,4 +1,5 @@
 import LeanLab.AlmostPrimeSums.Decomp326a
+import LeanLab.AlmostPrimeSums.RosserHigher875
 
 /-!
 AI wrote this Lean code for CODEX task326. Goldbach is open.
@@ -19,23 +20,6 @@ The inner prime set is truncated below p. -/
 noncomputable def rosserSecondBoundary326 (s : BoundingSieve) (z D : ℝ) : ℝ :=
   ∑ p ∈ s.prodPrimes.primeFactors.filter (fun p : ℕ => (p : ℝ) < z),
     s.nu p * rosserIntervalBoundary326 s (exp (log (D / (p : ℝ)) / 3)) (p : ℝ)
-
-/-- The second continuous stopping coefficient on the range two through
-four. Nathanson p. 246, the displayed evaluation following equation 9.20.
-No approximation outside that parameter range is asserted. -/
-noncomputable def rosserSecondModel326 (u : ℝ) : ℝ :=
-  (u - 3 * log (u - 1) + 3 * log 3 - 4) / u
-
-/-- The explicit second continuous coefficient is nonnegative on the
-paper range. Nathanson p. 246, positivity following equation 9.17.
-The proof uses the standard logarithm tangent inequality. -/
-theorem rosserSecondModel_nonneg326 {u : ℝ} (hu : 2 ≤ u) (_hu4 : u ≤ 4) :
-    0 ≤ rosserSecondModel326 u := by
-  have hu1 : 0 < u - 1 := by linarith
-  have hh := log_le_sub_one_of_pos (div_pos hu1 (by norm_num : (0 : ℝ) < 3))
-  rw [log_div hu1.ne' (by norm_num)] at hh
-  apply div_nonneg _ (by linarith : 0 ≤ u)
-  nlinarith
 
 /-- The second continuous stopping coefficient vanishes at four.
 Nathanson p. 246 equation 9.19 at n equal to two. -/
@@ -2722,7 +2706,7 @@ theorem lower_defect_sub_second_eq_higher326 (s : BoundingSieve) (z D : ℝ) (hD
 term satisfy their remaining coefficient bound. K is positive and z
 exceeds the fixed cutoff. The separate second term is not estimated here.
 Nathanson pp. 242 to 244 equation 9.11 and p. 256 Theorem 9.6 with
-n equal to two removed from the sum. The logarithmic error remains OPEN. -/
+n equal to two removed. The error follows from Iwaniec pp. 197 to 201. -/
 theorem jr_lower_higher326 (K : ℝ) (hK : 0 < K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ),
       2 ≤ z → max 8 (exp (K + 2)) < z → z ^ 2 ≤ D → D ≤ z ^ 4 →
@@ -2742,47 +2726,26 @@ theorem jr_lower_higher326 (K : ℝ) (hK : 0 < K) :
         1 - 2 * exp eulerMascheroniConstant * log (log D / log z - 1) /
           (log D / log z) - rosserSecondModel326 (log D / log z) +
           C * log D ^ (-(1 / 3 : ℝ)) := by
-    sorry
+    obtain ⟨C, hC, h⟩ := lower_higher_sum875 K hK.le
+    refine ⟨C, hC, ?_⟩
+    intro s z D _ hzB hD hDz hP hden
+    have hz8 : 8 < z := (le_max_left _ _).trans_lt hzB
+    have hz' : 2 < z := by linarith
+    have hz0 : 0 < z := by linarith
+    have hratio : 2 ≤ log D / log z := by
+      apply (le_div_iff₀ (log_pos (by linarith : 1 < z))).mpr
+      have hlog := log_le_log (pow_pos hz0 2) hD
+      rw [log_pow] at hlog
+      exact_mod_cast hlog
+    simpa only [fsieve_eq_log_of_two_le326 hratio] using h s z D hz' hD hDz hP hden
   refine ⟨C, hC, ?_⟩
   intro s z D hz hzB hzD hDz hP hden
   have hD : 0 < D := lt_of_lt_of_le (by positivity) hzD
   rw [lower_defect_sub_second_eq_higher326 s z D hD hP]
   exact hcore s z D hz hzB hzD hDz hP hden
 
-/-- The explicit lower coefficient formula also holds at the endpoint two.
-Derived endpoint check for Nathanson p. 266 Theorem 9.8. -/
-theorem fsieve_eq_log_of_two_le326 {u : ℝ} (hu : 2 ≤ u) :
-    fsieve u = 2 * exp eulerMascheroniConstant * log (u - 1) / u := by
-  rcases eq_or_lt_of_le hu with he | he
-  · subst u
-    norm_num [fsieve]
-  · exact ite_eq_right (not_le_of_gt he)
-
-/-- The remaining lower continuous coefficient after the second term
-is strictly positive on the full range two through four. This confirms
-the sign of the higher even series in Nathanson p. 251 equation 9.28.
-It uses the explicit formulas on pp. 246 and 266. -/
-theorem lower_higher_coefficient_pos326 {u : ℝ} (hu : 2 ≤ u) (hu4 : u ≤ 4) :
-    0 < 1 - fsieve u - rosserSecondModel326 u := by
-  have hu0 : 0 < u := by linarith
-  have hlog : log (u - 1) ≤ log 3 := log_le_log (by linarith) (by linarith)
-  have hgamma := sieve_exp_gamma_bounds.1
-  have hcoeff : 0 ≤ 2 * exp eulerMascheroniConstant - 3 := by linarith
-  have hh := mul_le_mul_of_nonneg_left hlog hcoeff
-  have hf := fsieve_four_lt_one
-  rw [fsieve_four] at hf
-  have hid : 1 - fsieve u - rosserSecondModel326 u =
-      (4 - 3 * log 3 - (2 * exp eulerMascheroniConstant - 3) * log (u - 1)) / u := by
-    rw [fsieve_eq_log_of_two_le326 hu]
-    unfold rosserSecondModel326
-    field_simp [hu0.ne']
-    ring
-  rw [hid]
-  exact div_pos (by nlinarith) hu0
-
 /-- Exact supply for jr_mainSum_lower from the second term and higher term leaves
-and the proved bounded cutoff estimate. CONDITIONAL ON the two open
-lower moment estimates. The conclusion is the exact original statement.
+and the bounded cutoff estimate. The conclusion is the exact original statement.
 Nathanson p. 256 Theorem 9.6 and Heath Brown p. 36 Corollary 5.1. -/
 theorem jr_mainSum_lower_supply326 (K : ℝ) (hK : 0 ≤ K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s : BoundingSieve) (z D : ℝ), 2 ≤ z → z ^ 2 ≤ D → D ≤ z ^ 4 →
