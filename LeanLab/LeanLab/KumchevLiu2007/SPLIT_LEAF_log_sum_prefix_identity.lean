@@ -20,14 +20,16 @@ attribute [local instance] Classical.propDecidable
 ⌈u⌉₊ ≤ ⌈v⌉₊, so the lower endpoint of the integer interval never exceeds
 the upper prefix bound. -/
 theorem LEAF_ceil_mono (u v : ℝ) (huv : u ≤ v) : ⌈u⌉₊ ≤ ⌈v⌉₊ := by
-  sorry
+  exact Nat.ceil_le.mpr huv
 
 /-- LEAF: Step 2, conversion of the closed integer interval with upper
 endpoint N - 1 into a half-open interval.  For naturals m ≤ N with 1 ≤ N,
 Finset.Icc m (N - 1) equals Finset.Ico m N. -/
 theorem LEAF_interval_Icc_eq_Ico (m N : ℕ) (hm : m ≤ N) (hN : 1 ≤ N) :
     Finset.Icc m (N - 1) = Finset.Ico m N := by
-  sorry
+  ext x
+  simp only [Finset.mem_Icc, Finset.mem_Ico]
+  omega
 
 /-- LEAF: Step 3, the prefix-difference identity for finite sums over the
 natural numbers.  For every function f : ℕ → ℝ and naturals m ≤ N, the sum
@@ -36,20 +38,21 @@ prefix sum over Finset.range m. -/
 theorem LEAF_nat_prefix_identity (f : ℕ → ℝ) (m N : ℕ) (hm : m ≤ N) :
     (∑ n ∈ Finset.Ico m N, f n)
       = (∑ n ∈ Finset.range N, f n) - (∑ n ∈ Finset.range m, f n) := by
-  sorry
+  exact Finset.sum_Ico_eq_sum_range f m N
 
 /-- LEAF: Step 4, the vanishing endpoint case.  If u ≤ v and ⌈v⌉₊ = 0,
 then ⌈u⌉₊ = 0 as well, because the natural ceiling is nonnegative and
 monotone. -/
 theorem LEAF_ceil_zero_of_ceil_le_zero (u v : ℝ) (huv : u ≤ v) (hv : ⌈v⌉₊ = 0) :
     ⌈u⌉₊ = 0 := by
-  sorry
+  have hv0 : v ≤ 0 := Nat.ceil_eq_zero.mp hv
+  exact Nat.ceil_eq_zero.mpr (huv.trans hv0)
 
 /-- LEAF: Step 5, the value of the summand at zero.  In Lean's real
 division and logarithm conventions, 1 / Real.log (0 : ℕ) = 0, so the
 remaining singleton term of the empty-endpoint interval vanishes. -/
 theorem LEAF_log_sum_zero_term : (1 : ℝ) / Real.log ((0 : ℕ) : ℝ) = 0 := by
-  sorry
+  simp [Real.log_zero, div_zero]
 
 /-- Exact sealed statement, assembled from the leaves above with no sorry of
 its own and without using the target theorem. -/
