@@ -123,6 +123,21 @@ theorem brun14_upper_const : 196 * (1 + ∑' m, T m) < 196.0022 := by
   have : ∑' m, T m < 11 / 1000000 := by rw [← hsplit]; linarith
   linarith
 
+/-- The doubled rounded series exceeds the upper margin printed
+on p. 63 for the exponent fourteen reconstruction. -/
+theorem brun14_double_error_insufficient875 :
+    (196.0022 : ℝ) < 196 * (1 + 2 * ∑' m, T m) := by
+  have hsum := T_summable.sum_le_tsum (range 3) (fun m _ => T_nonneg m)
+  rw [sum_T_eq] at hsum
+  have hq : (196.0022 : ℚ) < 196 * (1 + 2 * sumq 3) := by
+    norm_num [sumq, Tq, lamq, τq, Nat.factorial]
+  have hreal : (196.0022 : ℝ) < 196 * (1 + 2 * ((sumq 3 : ℚ) : ℝ)) := by
+    have hr := (Rat.cast_lt (K := ℝ)).mpr hq
+    push_cast at hr
+    norm_num at hr ⊢
+    exact hr
+  linarith only [hreal, hsum]
+
 end LeanLab.AlmostPrimeSums.TogashiUchiyamaBrun14
 
 #print axioms LeanLab.AlmostPrimeSums.TogashiUchiyamaBrun14.brun14_upper_const

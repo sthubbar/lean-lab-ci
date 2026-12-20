@@ -42,7 +42,10 @@ theorem lower_defect_moment_exp_level_le (K : ℝ) (hK : 0 ≤ K) :
       (∑ n ∈ s.prodPrimes.divisors.filter
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card),
         s.selbergTerms n * rosserDefect D false n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz _ hzD hP hden _
+  exact hbound s z D hz hzD hP hden false _ (Finset.filter_subset _ _)
 
 /-- LEAF. The first half of the deep range: level ratio at least `100` and
 `n ≤ z ^ (log D / log z - 1)` inside the doubly restricted divisor set. The
@@ -61,7 +64,11 @@ theorem lower_defect_moment_exp_level_ge_small_n (K : ℝ) (hK : 0 ≤ K) :
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => (n : ℝ) ≤ z ^ (log D / log z - 1)),
         s.selbergTerms n * rosserDefect D false n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz _ hzD hP hden _
+  exact hbound s z D hz hzD hP hden false _
+    ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
 
 /-- LEAF. The second half of the deep range: level ratio at least `100` and
 `z ^ (log D / log z - 1) < n` inside the doubly restricted divisor set. Here a
@@ -80,7 +87,11 @@ theorem lower_defect_moment_exp_level_ge_large_n (K : ℝ) (hK : 0 ≤ K) :
           (fun n : ℕ => D ≤ (n : ℝ) * z ^ 2 ∧ 9 ≤ n.primeFactors.card)).filter
           (fun n : ℕ => ¬ ((n : ℝ) ≤ z ^ (log D / log z - 1))),
         s.selbergTerms n * rosserDefect D false n) ≤ C * exp (-(log D / log z)) := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ := rosser_defect_subsum_exp_of_comparison759 K hK
+  refine ⟨C, hC, ?_⟩
+  intro s z D hz _ hzD hP hden _
+  exact hbound s z D hz hzD hP hden false _
+    ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
 
 /-- The sealed lower defect moment bound, assembled from the three leaves by a
 case analysis on the level ratio and on the size of the divisor. Splitting the

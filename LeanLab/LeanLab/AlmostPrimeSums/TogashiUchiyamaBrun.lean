@@ -136,4 +136,19 @@ theorem brun15_const : 224.9997 < 225 * (1 - ∑' m, T m) := by
   have : ∑' m, T m < 1 / 750000 := by rw [← hsplit]; linarith
   linarith
 
+/-- Applying the generic fivefold error loss to the rounded Brun
+series yields a coefficient below the lower bound printed on p. 63. -/
+theorem brun15_fivefold_error_insufficient875 :
+    225 * (1 - 5 * ∑' m, T m) < (224.9997 : ℝ) := by
+  have hsum := T_summable.sum_le_tsum (range 2) (fun m _ => T_nonneg m)
+  rw [sum_T_eq] at hsum
+  have hq : (225 : ℚ) * (1 - 5 * sumq 2) < 224.9997 := by
+    norm_num [sumq, Tq, lamq, τq, Nat.factorial]
+  have hreal : (225 : ℝ) * (1 - 5 * ((sumq 2 : ℚ) : ℝ)) < 224.9997 := by
+    have hr := (Rat.cast_lt (K := ℝ)).mpr hq
+    push_cast at hr
+    norm_num at hr ⊢
+    exact hr
+  linarith only [hreal, hsum]
+
 end LeanLab.AlmostPrimeSums.TogashiUchiyamaBrun

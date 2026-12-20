@@ -1,4 +1,4 @@
-import LeanLab.AlmostPrimeSums.Decomp243a
+import LeanLab.AlmostPrimeSums.Decomp243aCore875
 
 /-!
 AI wrote this Lean code, burst S117 burst-20261122 round 3. Binary Goldbach is open.
