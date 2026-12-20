@@ -24,6 +24,7 @@ closure sorry-free).  This closes `leaf_even_finite`, `leaf_odd_finite` and `lea
 -/
 import LeanLab.AlmostPrimes.Statements
 import LeanLab.ChebyshevExplicit.PiUpperRefined
+import LeanLab.AlmostPrimes.AnalyticLargeBrun
 
 namespace LeanLab.AlmostPrimes
 
@@ -1564,7 +1565,10 @@ theorem leaf_finite_window (N : ℕ) (hN : 2 ≤ N) (hlow : 4 * 10 ^ 18 < N)
 of the sifted set into the pair `a + b` with `Ω(ab) ≤ 40`. -/
 theorem leaf_analytic_large (N : ℕ) (hN : 2 ≤ N) (hlarge : 10 ^ 200 ≤ N) :
     TwoAlmostPrimes 40 N := by
-  sorry
+  by_cases hlog : Real.log (N : ℝ) ≤ 4500
+  · exact twoAlmostPrimes_of_inv_pred_sum (by omega)
+      (AnalyticLargeBrun.sum_inv_pred_le_ten_of_log_le_4500 (by omega) hlog small_primes_sum)
+  · exact AnalyticLargeBrun.twoAlmostPrimes_of_log_ge_4500 hN (le_of_not_ge hlog) small_primes_sum
 
 /-! ### Assembly -/
 
