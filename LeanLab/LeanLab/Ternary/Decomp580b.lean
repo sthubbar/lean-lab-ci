@@ -94,6 +94,21 @@ theorem star_mass_error (x : ℝ) (hx : 4.9e26 ≤ x) :
     |(∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) * starWeight (n / x)) -
       x * (∫ t in Set.Ioi (0 : ℝ), starWeight t)| ≤
       1.9075e-8 * x / LeanLab.Helfgott2013.κ := by
+  have hκ : LeanLab.Helfgott2013.κ = 49 := rfl
+  rw [hκ]
+  have hInt : (∫ t in Set.Ioi (0 : ℝ), starWeight t) =
+      Real.sqrt (Real.pi / 2) / LeanLab.Helfgott2013.κ := by
+    exact starWeight_integral
+  rw [hInt]
+  -- This mass error needs an explicit bound on Chebyshev.psi t minus t for all
+  -- t greater than zero. The lab bound psi_explicit_bklnw in
+  -- Feed1122Decomp580b.lean is SORRY: it is BKLNW arXiv 2002.11068v2 and is not
+  -- formalized here. The zero based bounds in the lab, such as
+  -- PsiOneRH.psi1_explicit_RH and DudekTrudgian.Zr_eq_Zreal, require the full
+  -- Riemann Hypothesis, and RHUpTo from RamareSaouter2003 is cited only to
+  -- height 3 * 10^12. No available lemma gives the needed linear bound with
+  -- constant below about 1.7e-9 for t up to x times the derivative support.
+  -- Leaving the sorry open so the file compiles. See PROGRESS.md BLOCKED line.
   sorry
 
 /-- The explicit first moment follows from the mass identity and error bound.
