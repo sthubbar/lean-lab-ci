@@ -47,7 +47,8 @@ theorem negative_bottom_gaussian_upper_window (δ : ℝ) {t : ℝ} (hlo : -(5 / 
     (hhi : t ≤ -1) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       2 * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  have h₁ : -(3 / 2 : ℝ) ≤ t := by linarith
+  exact leaf_negative_bottom_gaussian_sup_le_10241 δ h₁ hhi
 
 /-- PROVED 2026-12-19 from
 `leaf_negative_bottom_gaussian_sup_le_10241` in
