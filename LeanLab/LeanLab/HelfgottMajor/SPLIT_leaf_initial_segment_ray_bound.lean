@@ -143,7 +143,7 @@ theorem leaf_ray_short_sigma_lt_one (δ : ℝ) (s : ℂ) (r : ℝ)
         (∫ t : ℝ in Set.Ioc (0 : ℝ) r,
           LeanLab.HelfgottMajor.Decomp511b.rotatedKernel δ (π / 4) s t)‖ ≤
       firstCoefficient s.re |s.im| * exp (-0.4798 * |s.im|) := by
-  sorry
+  exact leaf_initial_segment_ray_bound δ s r hσ0 hσ1.le ht hsign hspos hr hexp
 
 /-- LEAF: the long segment case `sqrt |im s| < r`, outside the paper, whose
 segment length obeys display 3.61 of P0014 page 24 and so never reaches this case.
