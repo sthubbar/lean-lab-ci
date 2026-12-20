@@ -201,6 +201,14 @@ theorem upper_self_scaled_deleted_squarefree_cofactor_omega_five_bound
   intro A hA
   refine ⟨1, ?_⟩
   intro x hx t hxt htx
+  have hY : 0 < x ^ (11 / 20 + ε) := by positivity
+  -- The remaining estimate is the power-saving bound for the weighted eight-prime deleted sum:
+  -- the sum over m ∈ (Y, t] of the k = 5 Buchstab density, minus its deleted-centre integral,
+  -- divided by log Y, is O (Y * (log x) ^ (-A)). Proving it requires the PNT with de la
+  -- Vallée Poussin error and partial summation for products of eight primes all of size ≥ m^c1;
+  -- that analytic input is not in Mathlib and is not formalised in this lab (the parent analytic
+  -- leaves are themselves sorry on it). The crude size bound is too weak: the main term is of
+  -- order Y / log Y, not Y ^ (1 - c1), so upper_self_scaled_power_saving does not apply.
   sorry
 
 open MeasureTheory
