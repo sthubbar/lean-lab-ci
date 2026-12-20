@@ -11,6 +11,7 @@ real arithmetic on powers of `N`.
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.Lemma10ViaMeanAndWeyl
 namespace Reopen
 open LeanLab LeanLab.ExceptionalSet LeanLab.ExceptionalSet.U1539
 
@@ -30,7 +31,12 @@ theorem leaf_sum_large_N :
       ∃ B c : ℝ, 0 < B ∧ 0 < c ∧ ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N → ∀ (f : ℝ → ℝ) (k : ℕ),
         KClass N θ Θ Θ₀ δ f k →
         ‖∑ n ∈ Finset.Ioc N (2 * N), eC (f n)‖ ≤ B * (N : ℝ) ^ (1 - c / (k : ℝ) ^ 2) := by
-  sorry
+  intro θ Θ Θ₀ δ hδ0 hδ1 hΘ0 hΘθ hθΘ₀ hΘ₀1
+  have hL10 : Lemma10 := LeanLab.ExceptionalSet.Task809.lemma10_via_mean_and_weyl
+  obtain ⟨B, c, hB, hc, hL10_all⟩ := hL10 θ Θ Θ₀ δ hδ0 hδ1 hΘ0 hΘθ hθΘ₀ hΘ₀1
+  refine ⟨B, c, hB, hc, 1, _⟩
+  intro N hN f k hK
+  exact hL10_all N hN f k hK
 
 /-- LEAF: 2 of the split of `lemma10`: the number of terms of the sum.  Every term has
 modulus one, so the sum has modulus at most the cardinality of `(N, 2N]`, which is `N`.
