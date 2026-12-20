@@ -9,13 +9,13 @@ open MeasureTheory
 set `∅`; this is the first inclusion needed for the antisymmetry proof that `s ∩ ∅ = ∅`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty_inter_empty_inter_subset_empty (s : Set ℝ) :
     s ∩ (∅ : Set ℝ) ⊆ ∅ := by
-  sorry
+  exact Set.inter_subset_right
 
 /-- LEAF Step 2: for every set `s` in `ℝ`, the empty set `∅` is contained in the intersection
 `s ∩ ∅`; this is the second inclusion needed for the antisymmetry proof that `s ∩ ∅ = ∅`. -/
 theorem LEAF_f8732_principal_upper_window_second_reference_integral_comparison_integral_mono_on_integral_eq_set_integral_integral_empty_eq_zero_restrict_empty_inter_empty_empty_subset_inter (s : Set ℝ) :
     (∅ : Set ℝ) ⊆ s ∩ (∅ : Set ℝ) := by
-  sorry
+  exact Set.empty_subset _
 
 /-- The intersection of any set `s` in `ℝ` with the empty set is empty, assembled by antisymmetry
 from the two inclusion leaves, `s ∩ ∅ ⊆ ∅` and `∅ ⊆ s ∩ ∅`. -/

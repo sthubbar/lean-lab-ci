@@ -1,4 +1,6 @@
-import LeanLab.HelfgottMajor.Feed1127LowZeroRightHalf
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Euler Maclaurin split of the right half box leaves, burst 20261127 S1 p2

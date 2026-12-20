@@ -9,7 +9,7 @@ that file keeps them private.
 
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.KumchevLiu2007.BlockMajorModels628
+import LeanLab.KumchevLiu2007.LowThetaModelTail
 
 namespace LeanLab.KumchevLiu2007.Task768e
 
@@ -4282,27 +4282,184 @@ private theorem kA_A2_norm_le_one (n q : ℕ) : ‖U1534.A2 n q‖ ≤ 1 := by
       ≤ 1 / (Nat.totient q : ℝ) ^ 2 * ((Nat.totient q : ℝ) * (Nat.totient q : ℝ)) := by
         gcongr
     _ = 1 := by field_simp
-/-- PROVED. Class MEDIUM. P0088 page 7 display 27.
-The proof is the display 27 assembly: the M0 arc sum of the two smooth models,
-the regrouping by q into A2(n,q) times the centred interval integrals, the exact
-completion to the full period equal to singInt, the kernel tail bound of
-KernelBound687, and |A2(n,q)| at most one.  The old LEAF marker is replaced.
-Complete the product of the two smooth models from the inner arcs to the
-singular main term. The far frequencies use the weighted kernel tail.
-The weaker saving P to the minus one quarter suffices. -/
-private theorem kA_block_inner_model_tail :
-    ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε < 5 / 6 →
-      ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+/-- Page 7 before display 27 at the endpoint Y = X. The square weight's
+logarithmic saving absorbs the number of dyadic shells. -/
+private theorem kA_tail_at_equal_windows (B : ℝ) (hB : 0 < B) :
+    ∃ X0 : ℝ, ∀ X : ℝ, X0 ≤ X → ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+      ∀ n : ℕ,
+      ‖(∫ β in (-(1 / 2 : ℝ))..(1 / 2),
+          fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+            (T1 X X β * T2 X (Real.log X ^ B) β)) -
+        ∫ β in -((X * (Real.log X ^ B) ^ (-2 : ℤ) / Real.log X ^ B)⁻¹ / q)..
+            ((X * (Real.log X ^ B) ^ (-2 : ℤ) / Real.log X ^ B)⁻¹ / q),
+          fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+            (T1 X X β * T2 X (Real.log X ^ B) β)‖ ≤
+        480 * Real.sqrt X * (Real.log X ^ B) ^ (-2 : ℤ) := by
+  have eL := Real.tendsto_log_atTop.eventually_ge_atTop (5 : ℝ)
+  have eP := ((tendsto_rpow_atTop hB).comp Real.tendsto_log_atTop).eventually_ge_atTop (2 : ℝ)
+  have eSmall := (isLittleO_log_rpow_rpow_atTop (2 * B)
+    (by norm_num : (0 : ℝ) < 1 / 20)).bound (show (0 : ℝ) < 1 by norm_num)
+  obtain ⟨A, hA⟩ := Filter.eventually_atTop.mp (eL.and (eP.and eSmall))
+  refine ⟨max 4 A, ?_⟩
+  intro X hX q hq hqP n
+  obtain ⟨hL, hP, hsmall⟩ := hA X ((le_max_right _ _).trans hX)
+  have hX4 : 4 ≤ X := (le_max_left _ _).trans hX
+  have hX0 : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  have hRge : 2 ≤ Real.sqrt X := Real.le_sqrt_of_sq_le (by nlinarith : (2 : ℝ) ^ 2 ≤ X)
+  let L := Real.log X
+  let P := L ^ B
+  let R := Real.sqrt X
+  let z := X ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  let b := (X * P ^ (-2 : ℤ) / P)⁻¹ / q
+  change 5 ≤ L at hL
+  change 2 ≤ P at hP
+  change (q : ℝ) ≤ P at hqP
+  have hL0 : 0 < L := by linarith
+  have hP0 : 0 < P := by linarith
+  have hP1 : 1 ≤ P := by linarith
+  have hR0 : 0 < R := Real.sqrt_pos.mpr hX0
+  have hR2 : R * R = X := Real.mul_self_sqrt hX0.le
+  have hP2 : P ^ 2 ≤ X ^ (1 / 20 : ℝ) := by
+    have hp : P ^ 2 = L ^ (2 * B) := by
+      dsimp only [P]
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hL0.le]
+      norm_num [mul_comm]
+    rw [hp]
+    change ‖L ^ (2 * B)‖ ≤ 1 * ‖X ^ (1 / 20 : ℝ)‖ at hsmall
+    simpa only [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hL0 _),
+      abs_of_pos (Real.rpow_pos_of_pos hX0 _), one_mul] using hsmall
+  have hP2R : P ^ 2 ≤ R := by
+    rw [show R = X ^ (1 / 2 : ℝ) by exact Real.sqrt_eq_rpow X]
+    exact hP2.trans (Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num))
+  have hP4R : P ^ 4 ≤ R := by
+    calc
+      P ^ 4 = (P ^ 2) ^ 2 := by ring
+      _ ≤ (X ^ (1 / 20 : ℝ)) ^ 2 := pow_le_pow_left₀ (by positivity) hP2 2
+      _ = X ^ (1 / 10 : ℝ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hX0.le]
+        norm_num
+      _ ≤ R := by
+        dsimp only [R]
+        rw [Real.sqrt_eq_rpow]
+        exact Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num)
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hbEq : b = P ^ 3 / ((q : ℝ) * X) := by
+    dsimp only [b]
+    rw [zpow_neg, zpow_ofNat]
+    field_simp
+  have hb0 : 0 < b := by rw [hbEq]; positivity
+  have hbHalf : b ≤ 1 / 2 := by
+    have hP3 : P ^ 3 ≤ R := (pow_le_pow_right₀ hP1 (by norm_num)).trans hP4R
+    have hqx := le_mul_of_one_le_left hX0.le hq1
+    rw [hbEq, div_le_iff₀ (by positivity : 0 < (q : ℝ) * X)]
+    nlinarith [mul_le_mul_of_nonneg_right hRge hR0.le]
+  have hfactor : 1 / (b * R) ≤ R / P ^ 2 := by
+    rw [div_le_div_iff₀ (by positivity : 0 < b * R) (by positivity : 0 < P ^ 2)]
+    have hmul : P ^ 2 ≤ b * X := by
+      rw [hbEq]
+      have he : (P ^ 3 / ((q : ℝ) * X)) * X = P ^ 3 / (q : ℝ) := by field_simp
+      rw [he, le_div_iff₀ hq0]
+      nlinarith [mul_le_mul_of_nonneg_right hqP (sq_nonneg P)]
+    nlinarith [congrArg (b * ·) hR2]
+  have hz0 : 0 < z := by dsimp [z]; positivity
+  have hzlog : L / 5 ≤ Real.log z := by
+    have hlogP := Real.log_le_log (by positivity : 0 < P ^ 2) hP2
+    rw [Real.log_pow, Real.log_rpow hX0] at hlogP
+    dsimp only [z]
+    rw [Real.log_mul (Real.rpow_pos_of_pos hX0 _).ne' (zpow_ne_zero _ hP0.ne'),
+      Real.log_rpow hX0, Real.log_zpow]
+    norm_num at hlogP ⊢
+    linarith
+  have hze : Real.exp 1 ≤ z := (Real.le_log_iff_exp_le hz0).mp (by linarith)
+  have hzsq : z ^ 2 = R / P ^ 4 := by
+    have hr : (X ^ (1 / 4 : ℝ)) ^ 2 = R := by
+      dsimp only [R]
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hX0.le]
+      norm_num
+    dsimp only [z]
+    rw [mul_pow, hr, zpow_neg, zpow_ofNat, inv_pow]
+    simp only [div_eq_mul_inv]
+    congr 2
+    ring
+  have hzsq_le : z ^ 2 ≤ R / 2 := by
+    rw [hzsq]
+    exact div_le_div_of_nonneg_left hR0.le (by norm_num)
+      (by nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hP 4])
+  have hzlog0 : 0 < Real.log z := by linarith
+  have hcoeff : 24 / Real.log z ≤ 120 / L :=
+    (div_le_div_iff₀ hzlog0 hL0).mpr (by linarith)
+  have hlogR : 1 + Real.log R ≤ L := by
+    dsimp only [R, L]
+    rw [Real.log_sqrt hX0.le]
+    linarith
+  have hlogRnonneg : 0 ≤ Real.log R := Real.log_nonneg (show 1 ≤ R by linarith)
+  have hE : 2 + 2 * (1 + Real.log R) / (b * R) ≤ 4 * (L * (R / P ^ 2)) := by
+    have hRdiv : 1 ≤ R / P ^ 2 := (one_le_div (by positivity)).mpr hP2R
+    have hscaled : 1 ≤ L * (R / P ^ 2) := by
+      nlinarith [mul_le_mul (show 1 ≤ L by linarith) hRdiv (by norm_num) hL0.le]
+    have hh := mul_le_mul hlogR hfactor (by positivity : 0 ≤ 1 / (b * R)) hL0.le
+    rw [mul_one_div] at hh
+    calc
+      _ = 2 + 2 * ((1 + Real.log R) / (b * R)) := by ring
+      _ ≤ _ := by linarith
+  have hphase (β : ℝ) :
+      Complex.exp (-(Complex.I * (2 * Real.pi * (n : ℝ) * β))) =
+        fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) := by
+    rw [fourier_coe_apply]
+    congr 2
+    push_cast
+    ring
+  have htail := LEAF_L7_tail_bound_uniform (X := X) (Y := X) (P := P) (n := n)
+    (b := b) (by linarith) hX0 le_rfl hRge hP1 hze hzsq_le hb0 hbHalf
+  simp_rw [hphase, mul_assoc (fourier _ _) (T1 _ _ _) (T2 _ _ _)] at htail
+  -- The supplier subtracts a constant inside an integral over a unit interval.
+  have hcont : Continuous (fun β : ℝ =>
+      fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X X β * T2 X P β)) :=
+    ((fourier (-(n : ℤ))).continuous.comp (AddCircle.continuous_mk' 1)).mul
+      (BlockSplit628.T1T2_continuous X X P)
+  have hlen : (1 / 2 : ℝ) - (-(1 / 2)) = 1 := by ring
+  rw [intervalIntegral.integral_sub (hcont.intervalIntegrable _ _) intervalIntegrable_const,
+    intervalIntegral.integral_const, hlen, one_smul] at htail
+  change ‖(∫ β in (-(1 / 2 : ℝ))..(1 / 2),
+      fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) * (T1 X X β * T2 X P β)) -
+      ∫ β in (-b)..b, fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+        (T1 X X β * T2 X P β)‖ ≤ 480 * R * P ^ (-2 : ℤ)
+  refine htail.trans ?_
+  calc
+    _ ≤ (120 / L) * (2 + 2 * (1 + Real.log R) / (b * R)) :=
+      mul_le_mul_of_nonneg_right hcoeff (by positivity)
+    _ ≤ (120 / L) * (4 * (L * (R / P ^ 2))) :=
+      mul_le_mul_of_nonneg_left hE (by positivity)
+    _ = 480 * R * P ^ (-2 : ℤ) := by
+      rw [zpow_neg, zpow_ofNat]
+      field_simp
+      norm_num
+
+/-- Page 7 display 27. A uniform tail bound for each modulus completes the
+inner arc model. Summing over the moduli spends one power of P. -/
+private theorem kA_complete_termA (B : ℝ) (hB : 0 < B) (ε : ℝ) (hε : 0 < ε)
+    (hTail : ∃ C X0 : ℝ, 0 < C ∧
+      ∀ X : ℝ, X0 ≤ X → ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B → ∀ n : ℕ,
+        ‖(∫ β in (-(1 / 2 : ℝ))..(1 / 2),
+            fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+              (T1 X (windowY X ε) β * T2 (windowY X ε) (Real.log X ^ B) β)) -
+          ∫ β in -((windowY X ε * (Real.log X ^ B) ^ (-2 : ℤ) / Real.log X ^ B)⁻¹ / q)..
+              ((windowY X ε * (Real.log X ^ B) ^ (-2 : ℤ) / Real.log X ^ B)⁻¹ / q),
+            fourier (-(n : ℤ)) (β : AddCircle (1 : ℝ)) *
+              (T1 X (windowY X ε) β * T2 (windowY X ε) (Real.log X ^ B) β)‖ ≤
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-2 : ℤ)) :
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
         X ^ (7 / 18 : ℝ) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
         H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
         ∀ n : ℕ,
           ‖termA X (windowY X ε) H (Real.log X ^ B) n -
             series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖ ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  intro B hB ε hε hε'
   obtain ⟨X1, hA⟩ := kA_termA_arc_sum B hB ε hε
   obtain ⟨X2, hR⟩ := kA_arc_sum_regroup B hB ε hε
-  obtain ⟨C, X3, hC, hT⟩ := kA_tail_bound B hB ε hε hε'
+  obtain ⟨C, X3, hC, hT⟩ := hTail
   refine ⟨C, max (max X1 X2) (max X3 3), hC, ?_⟩
   intro X H hX hlo hhi n
   have hX1 : X1 ≤ X := le_trans (le_max_left _ _ |>.trans (le_max_left _ _)) hX
@@ -4361,6 +4518,26 @@ private theorem kA_block_inner_model_tail :
         gcongr
     _ = C * Real.sqrt Y * (P * P ^ (-2 : ℤ)) := by ring
     _ ≤ C * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by gcongr
+
+/-- PROVED. Class MEDIUM. P0088 page 7 display 27.
+The proof is the display 27 assembly: the M0 arc sum of the two smooth models,
+the regrouping by q into A2(n,q) times the centred interval integrals, the exact
+completion to the full period equal to singInt, the kernel tail bound of
+KernelBound687, and |A2(n,q)| at most one.  The old LEAF marker is replaced.
+Complete the product of the two smooth models from the inner arcs to the
+singular main term. The far frequencies use the weighted kernel tail.
+The weaker saving P to the minus one quarter suffices. -/
+private theorem kA_block_inner_model_tail :
+    ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε < 5 / 6 →
+      ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+        X ^ (7 / 18 : ℝ) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+        H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+        ∀ n : ℕ,
+          ‖termA X (windowY X ε) H (Real.log X ^ B) n -
+            series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖ ≤
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
+  intro B hB ε hε hε'
+  exact kA_complete_termA B hB ε hε (kA_tail_bound B hB ε hε hε')
 
 
 /-- Display 27 on the low theta2 slice for every `ε < 5/6`: the inner smooth
@@ -4425,10 +4602,9 @@ private theorem kA_leaf_termA_lt :
     have := (Real.rpow_le_rpow_left_iff hYgt1).mp hle
     linarith
 
-/-- LEAF: P0088 page 7 display 27, the first term of display 28 against S2(n, P) I(n), low theta2 slice. Class HARD.
-CITED. Same body as BlockSplit628.block_inner_model_tail with the block
-length from Y ^ (2/3 + eta) P ^ (-4) to below X ^ (7/18 + eps) P ^ (-4) and at
-most Y P ^ (-4); page 15 checks A1.2 and A2.2 for theta2 above 1/2. -/
+/-- P0088 page 7 display 27. The inner smooth model agrees with the singular
+main term up to the stated error on the low slice. The equal-window endpoint
+uses the square-shell bound for the finite Fourier tail. -/
 theorem leaf_termA_low_theta :
     ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 → ∀ η : ℝ, 0 < η →
       ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ,
@@ -4440,7 +4616,26 @@ theorem leaf_termA_low_theta :
           ‖termA X (windowY X ε) H (Real.log X ^ B) n -
             series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖ ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+  intro B hB ε hε hε56 η hη
+  rcases lt_or_eq_of_le hε56 with hεlt | rfl
+  · exact kA_leaf_termA_lt B hB ε hε hεlt η hη
+  have hYX (X : ℝ) : windowY X (5 / 6) = X := by
+    unfold windowY
+    rw [show (7 / 12 + (5 / 6 : ℝ) / 2) = 1 by norm_num, Real.rpow_one]
+  obtain ⟨T, hT⟩ := kA_tail_at_equal_windows B hB
+  obtain ⟨C, S, hC, hS⟩ := kA_complete_termA B hB (5 / 6) hε (by
+    refine ⟨480, T, by norm_num, ?_⟩
+    simpa only [hYX] using hT)
+  refine ⟨C, max S 1, hC, ?_⟩
+  intro X H hX hlo _hmid hhi n
+  have hX1 : 1 ≤ X := (le_max_right _ _).trans hX
+  have hlo' : X ^ (7 / 18 : ℝ) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H := by
+    refine le_trans ?_ hlo
+    rw [hYX]
+    exact mul_le_mul_of_nonneg_right
+      (Real.rpow_le_rpow_of_exponent_le hX1 (by linarith))
+      (zpow_nonneg (Real.rpow_nonneg (Real.log_nonneg hX1) _) _)
+  exact hS X H ((le_max_left _ _).trans hX) hlo' hhi n
 
 /-- LEAF: P0088 page 6 display 20, the second term of display 28, low theta2 slice. Class HARD.
 CITED. Gallagher's lemma with hypothesis A2.2; the edge term needs only H at
@@ -4737,6 +4932,10 @@ theorem major_arc_block_low_theta_of_terms (A : ℝ) (hA : 0 < A) :
     _ = K ^ 2 * Y * R ^ 2 := by rw [mul_pow, mul_pow, Real.sq_sqrt hYnn]
     _ ≤ K ^ 2 * Y * L ^ (-A) := by gcongr
     _ = K ^ 2 * Y / L ^ A := by rw [Real.rpow_neg hLpos.le, div_eq_mul_inv]
+
+#print axioms kA_tail_at_equal_windows
+#print axioms kA_complete_termA
+#print axioms leaf_termA_low_theta
 
 end LeanLab.KumchevLiu2007.Task768e
 

@@ -1,4 +1,6 @@
 import LeanLab.KumchevLiu2007.SPLIT_leaf_a22_p2_corr
+import LeanLab.KumchevLiu2007.SPLIT_leaf_a22_prime_corr_principal
+import LeanLab.KumchevLiu2007.DecompF10656
 
 namespace LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
@@ -264,6 +266,194 @@ theorem leaf_a22_p2_corr_principal_model :
               C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
   sorry
 
+open LeanLab.KumchevLiu2007.BlockSplit628 in
+/-- Integrating the semiprime model over the first doubling interval gives
+a pointwise lower bound for the isolated principal model. -/
+private theorem a22_semiprime_model_weight_lower {X z m : ℝ} (hz : 1 < z)
+    (hzm : 2 * z ≤ Real.sqrt m) (hmX : m ≤ X) :
+    1 / (2 * Real.log X ^ 2) ≤ f2Weight z m - 1 / Real.log m := by
+  have hz0 : 0 < z := by linarith
+  have hsm : 1 < Real.sqrt m := by linarith
+  have hm0 : 0 < m := Real.sqrt_pos.mp (by linarith)
+  have hsquare := Real.sq_sqrt hm0.le
+  have hsm' : Real.sqrt m ≤ m := by nlinarith
+  have hL : 0 < Real.log X := Real.log_pos (by linarith)
+  let g (t : ℝ) := 1 / (t * Real.log t * Real.log (m / t))
+  have hsign (t : ℝ) (ht : t ∈ Set.Icc z (Real.sqrt m)) :
+      0 < t * Real.log t * Real.log (m / t) := by
+    have ht1 : 1 < t := hz.trans_le ht.1
+    have ht0 : 0 < t := by linarith
+    have hdiv : Real.sqrt m ≤ m / t := (le_div_iff₀ ht0).2 (by nlinarith [ht.2])
+    exact mul_pos (mul_pos ht0 (Real.log_pos ht1)) (Real.log_pos (hsm.trans_le hdiv))
+  have hint : IntervalIntegrable g volume z (Real.sqrt m) := by
+    apply ContinuousOn.intervalIntegrable
+    apply continuousOn_const.div
+    · exact (continuousOn_id.mul (Real.continuousOn_log.mono (by
+        intro t ht
+        rw [Set.uIcc_of_le (by linarith)] at ht
+        exact (hz0.trans_le ht.1).ne'))).mul
+        (Real.continuousOn_log.comp
+          (continuousOn_const.div continuousOn_id (by
+            intro t ht
+            rw [Set.uIcc_of_le (by linarith)] at ht
+            linarith [ht.1]))
+          (by
+            intro t ht
+            rw [Set.uIcc_of_le (by linarith)] at ht
+            exact (div_pos hm0 (hz0.trans_le ht.1)).ne'))
+    · intro t ht
+      rw [Set.uIcc_of_le (by linarith)] at ht
+      exact (hsign t ht).ne'
+  have hconst (t : ℝ) (ht : t ∈ Set.Icc z (2 * z)) :
+      1 / (2 * z * Real.log X ^ 2) ≤ g t := by
+    have htr : t ∈ Set.Icc z (Real.sqrt m) := ⟨ht.1, ht.2.trans hzm⟩
+    have ht1 : 1 < t := hz.trans_le ht.1
+    have ht0 : 0 < t := by linarith
+    have htX := htr.2.trans (hsm'.trans hmX)
+    have hmdiv : m / t ≤ m := div_le_self hm0.le ht1.le
+    have hlogt := Real.log_le_log ht0 htX
+    have hlogm := Real.log_le_log (div_pos hm0 ht0) (hmdiv.trans hmX)
+    have hdiv : Real.sqrt m ≤ m / t := (le_div_iff₀ ht0).2 (by nlinarith [htr.2])
+    apply one_div_le_one_div_of_le (hsign t htr)
+    calc
+      t * Real.log t * Real.log (m / t) ≤ (2 * z * Real.log X) * Real.log X :=
+        mul_le_mul (mul_le_mul ht.2 hlogt (Real.log_nonneg ht1.le) (by positivity))
+          hlogm (Real.log_nonneg (hsm.le.trans hdiv)) (by positivity)
+      _ = 2 * z * Real.log X ^ 2 := by ring
+  have hfirst := intervalIntegral.integral_mono_on (by linarith : z ≤ 2 * z)
+    intervalIntegrable_const
+    (hint.mono_set (by
+      rw [Set.uIcc_of_le (by linarith), Set.uIcc_of_le (by linarith)]
+      exact Set.Icc_subset_Icc_right hzm)) hconst
+  have hrest : (∫ t in z..2 * z, g t) ≤ ∫ t in z..Real.sqrt m, g t := by
+    apply intervalIntegral.integral_mono_interval le_rfl (by linarith) hzm _ hint
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    exact one_div_nonneg.mpr (hsign t ⟨ht.1.le, ht.2⟩).le
+  unfold f2Weight
+  rw [add_sub_cancel_left]
+  change _ ≤ ∫ t in z..Real.sqrt m, g t
+  refine (le_of_eq ?_).trans (hfirst.trans hrest)
+  rw [intervalIntegral.integral_const, smul_eq_mul]
+  field_simp
+  ring
+
+open LeanLab.KumchevLiu2007.BlockSplit628 in
+set_option maxHeartbeats 700000 in
+/-- The isolated principal semiprime model exceeds the written mean-square error. -/
+theorem a22_p2_principal_model_fails :
+    ¬ (type_of% leaf_a22_p2_corr_principal_model) := by
+  classical
+  intro h
+  obtain ⟨C, X0, hC, hbound⟩ := h 2 (by norm_num) (1 / 6) (by norm_num) (by norm_num)
+  have eL := Real.tendsto_log_atTop.eventually_ge_atTop (C + 257)
+  have eY : Filter.Tendsto (fun X : ℝ => windowY X (1 / 6)) Filter.atTop Filter.atTop :=
+    tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 7 / 12 + (1 / 6 : ℝ) / 2)
+  have eR := ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 8)).comp eY).eventually_ge_atTop 4
+  obtain ⟨Tz, hTz⟩ := Task768e.LEAF_L9_parameters
+    (B := 2) (ε := 1 / 6) (η := 1 / 6) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp
+    (eL.and (eR.and (blockSquareWidth_eventually 2 (1 / 6) (by norm_num) (by norm_num))))
+  let X := max (max X0 Tz) T
+  let Y := windowY X (1 / 6)
+  let P := Real.log X ^ (2 : ℝ)
+  let R := Real.sqrt Y
+  let H := Y * P ^ (-4 : ℤ)
+  let W := ((1 : ℕ) : ℝ) * (H / P)
+  let z := Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)
+  let v (m : ℕ) : ℝ := f2Weight z m - 1 / Real.log (m : ℝ)
+  let c (m : ℕ) : ℂ := -((v m : ℝ) : ℂ)
+  obtain ⟨hLC, hRlarge, hX3, _, hw⟩ := hT X (le_max_right _ _)
+  change 4 ≤ Y ^ (1 / 8 : ℝ) at hRlarge
+  have hL1 : 1 ≤ Real.log X := by linarith
+  have hPlog : P = Real.log X ^ (2 : ℕ) := Real.rpow_natCast _ _
+  have hPC : C + 257 ≤ P := by
+    rw [hPlog]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hL1) (zero_le_one.trans hL1)]
+  have hP257 : 257 ≤ P := (le_add_of_nonneg_left hC.le).trans hPC
+  have hP2 : 2 ≤ P := (by norm_num : (2 : ℝ) ≤ 257).trans hP257
+  have hP0 : 0 < P := (by norm_num : (0 : ℝ) < 2).trans_le hP2
+  have hX1 : 1 ≤ X := by linarith
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hX1 (by norm_num)
+  have hY0 : 0 < Y := by linarith
+  have hYX : Y ≤ X := by
+    change X ^ (7 / 12 + (1 / 6 : ℝ) / 2) ≤ X
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num : (7 / 12 + (1 / 6) / 2 : ℝ) ≤ 1)
+  have hR0 : 0 < R := Real.sqrt_pos.mpr hY0
+  have hHlo : X ^ (7 / 18 + (1 / 6) : ℝ) * P ^ (-4 : ℤ) ≤ H :=
+    mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num))
+      (zpow_nonneg hP0.le _)
+  have hqP : ((1 : ℕ) : ℝ) ≤ P := (by norm_num : ((1 : ℕ) : ℝ) ≤ 2).trans hP2
+  obtain ⟨hWlo, hWhi⟩ := hw H hHlo le_rfl 1 le_rfl hqP
+  have hW4 : 4 * R ≤ W := by
+    calc
+      4 * R ≤ Y ^ (1 / 8 : ℝ) * R := mul_le_mul_of_nonneg_right hRlarge hR0.le
+      _ = Y ^ (5 / 8 : ℝ) := by
+        dsimp only [R]
+        rw [Real.sqrt_eq_rpow, ← Real.rpow_add hY0]
+        norm_num
+      _ ≤ W := hWlo
+  have hW0 : 0 < W := lt_of_lt_of_le (by positivity) hW4
+  have hWY : W ≤ Y / 8 := by
+    have hP4 : 8 ≤ P ^ 4 := by
+      have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hP2 4
+      norm_num at this
+      linarith
+    refine hWhi.trans ?_
+    rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv]
+    exact div_le_div_of_nonneg_left hY0.le (by norm_num) hP4
+  have hz : Real.exp 1 ≤ z :=
+    (hTz X ((le_max_right _ _).trans (le_max_left _ _))).2.2.2.2.2.1
+  have hz1 : 1 < z := (Real.one_lt_exp_iff.mpr one_pos).trans_le hz
+  have hzsq : z ^ 2 = R / P ^ 4 := by
+    dsimp only [z, R]
+    rw [mul_pow, ← Real.rpow_natCast (Y ^ (1 / 4 : ℝ)) 2, ← Real.rpow_mul hY0.le,
+      Real.sqrt_eq_rpow, show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by norm_num,
+      zpow_neg, zpow_ofNat, inv_pow, ← pow_mul, div_eq_mul_inv]
+    norm_num [div_eq_mul_inv]
+  have hP4 : 8 ≤ P ^ 4 := by
+    have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hP2 4
+    norm_num at h
+    linarith
+  have hRY : R ≤ Y := by
+    rw [show R = Y ^ (1 / 2 : ℝ) from Real.sqrt_eq_rpow Y]
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num : (1 / 2 : ℝ) ≤ 1)
+  have hweight (m : ℕ) (hm : m ∈ squareWindow Y) : 1 / (2 * P) ≤ v m := by
+    obtain ⟨_, hlo, hhi⟩ := Finset.mem_filter.mp hm
+    have hzsm : 2 * z ≤ Real.sqrt m := by
+      apply Real.le_sqrt_of_sq_le
+      calc
+        (2 * z) ^ 2 = 4 * (R / P ^ 4) := by rw [mul_pow, hzsq]; norm_num
+        _ ≤ R / 2 := by
+          have h := div_le_div_of_nonneg_left hR0.le (by norm_num : (0 : ℝ) < 8) hP4
+          linarith
+        _ ≤ (m : ℝ) := hlo
+    rw [hPlog]
+    exact a22_semiprime_model_weight_lower hz1 hzsm (hhi.le.trans (hRY.trans hYX))
+  have hlower : W ^ 2 / (256 * P ^ 2) ≤ additiveSquareEnergy Y W c := by
+    have h := a22_real_model_energy_lower_bound hY0 hW4 hWY
+      (by positivity : 0 < 1 / (2 * P)) v hweight
+    convert h using 1
+    field_simp
+    ring
+  have hd : 0 < W / Y := div_pos hW0 hY0
+  have hwid : W / Y * Y = W := div_mul_cancel₀ _ hY0.ne'
+  have hupper := hbound X H ((le_max_left _ _).trans (le_max_left _ _)) hHlo le_rfl 1 le_rfl hqP
+    (W / Y) hd le_rfl W hwid.le (by rw [hwid]; linarith)
+  change additiveSquareEnergy Y W c ≤ C * W ^ 2 * P ^ (-4 : ℤ) at hupper
+  have hcontr := hlower.trans hupper
+  rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv] at hcontr
+  have hmul := (div_le_div_iff₀ (by positivity : 0 < 256 * P ^ 2)
+    (by positivity : 0 < P ^ 4)).mp hcontr
+  have hpoly : (W ^ 2 * P ^ 2) * P ^ 2 ≤ (W ^ 2 * P ^ 2) * (256 * C) := by
+    convert hmul using 1 <;> ring
+  have hPupper := le_of_mul_le_mul_left hpoly (by positivity : 0 < W ^ 2 * P ^ 2)
+  have hCLe : C ≤ P := (le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 257)).trans hPC
+  have hPlower : 257 * C ≤ P ^ 2 := by
+    simpa only [pow_two] using mul_le_mul hP257 hCLe hC.le hP0.le
+  linarith only [hPupper, hPlower, hC]
+
 /-- Assembly of the principal semiprime defect bound from the diagonal and off-diagonal
 fixed-increment estimates and the model-subtraction estimate through the relative-window
 transfer. -/
@@ -373,6 +563,10 @@ theorem leaf_a22_p2_corr_principal_split :
         simp only [K, P]
         ring
 
+#print axioms a22_semiprime_model_weight_lower
+
 end LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
 #print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.leaf_a22_p2_corr_principal_split
+
+#print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.a22_p2_principal_model_fails
