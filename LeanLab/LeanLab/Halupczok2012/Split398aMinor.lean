@@ -2,6 +2,7 @@ import LeanLab.PerelliPintz1992.Decomp97a
 import LeanLab.Perelli1996.WindowZeroS142
 import LeanLab.BhowmikGrimmelt2026.RouteReflect508
 import LeanLab.Perelli1996.Decomp582a
+import LeanLab.Perelli1996.Dens1123
 import LeanLab.ExceptionalSet.WeightedGallagher264
 import LeanLab.PNTSieve.BrunTitchmarsh
 import LeanLab.Halupczok2012.Decomp398a
@@ -2492,6 +2493,20 @@ def DensityHyp : Prop :=
 Class HARD. Citation wall: Montgomery LNM 227 Theorem 12.1, ref 3,
 papers/Montgomery1971-LNM227.pdf, and Huxley 1975, ref 2, papers/Huxley1975-AA26.pdf. -/
 theorem leaf_B6 : DensityHyp := by
+  intro δ hδ
+  have hLeft : ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 7 / 12 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+        (∀ χ ρ, ρ ∈ Z χ → χ.LFunction ρ = 0 ∧ σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
+        (∑ χ : DirichletCharacter ℂ q, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.LFunction ρ : ℝ)) ≤
+          C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) := by
+    exact LeanLab.Perelli1996.Decomp582a.zero_density_left_strip
+  have hRight : ∃ C d : ℝ, 0 < C ∧ 0 < d ∧ ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 7 / 12 ≤ σ → σ ≤ 1 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+        (∀ χ ρ, ρ ∈ Z χ → χ.LFunction ρ = 0 ∧ σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
+        (∑ χ : DirichletCharacter ℂ q, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.LFunction ρ : ℝ)) ≤
+          C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+            Real.log ((q : ℝ) * T) ^ d := by
+    exact LeanLab.Perelli1996.Dens1123.leaf_zero_density_right
   sorry
 
 /-- Statement of the next LEAF, PP1993 p. 47 display 19, the conclusion: at most `L^(6B)` bad characters mod q
