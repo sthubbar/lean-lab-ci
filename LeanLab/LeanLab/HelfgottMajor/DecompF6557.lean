@@ -61,8 +61,8 @@ theorem negative_bottom_gaussian_lower_window_high_small_delta_series_finite_com
     ‖∑ n ∈ Finset.range 40, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) + (t : ℝ) * Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) + (t : ℝ) * Complex.I) + n) / 2))‖ + 1 / 10000 ≤
-      2 * (‖∑ n ∈ Finset.range 40, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
-          ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
+      2 * (‖∑ n ∈ Finset.range 40, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n /
+          (n.factorial : ℂ) * ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ - 1 / 10000) := by
   have hB := leaf_F6557_ref_lower δ hδ
   have hR := leaf_F6557_ratio δ hδ hlo hhi
