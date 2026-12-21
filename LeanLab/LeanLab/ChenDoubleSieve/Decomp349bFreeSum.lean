@@ -2491,7 +2491,7 @@ hi t over a band of t. Any family of prime pair sets lying eventually between th
 open and the closed region has the double integral as the limit of its reciprocal
 weighted sum, since the boundary pairs carry mass at most 2 times N to the minus
 min lo times the bounded outer prime mass. Class HARD. -/
-theorem leaf_prime_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
+theorem leaf_prime_region_riemann_dup {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ 1)
     (hlo : ContinuousOn lo (Icc a b)) (hhi : ContinuousOn hi (Icc a b))
     (hlo0 : ∀ t ∈ Icc a b, 0 < lo t) (hlohi : ∀ t ∈ Icc a b, lo t ≤ hi t)
@@ -2514,18 +2514,18 @@ theorem leaf_prime_region_riemann {a b : ℝ} {lo hi : ℝ → ℝ} {g : ℝ × 
 
 /-! ## Coordinate translations, N at least 2 -/
 
-theorem fs_rpow_le_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem fs_rpow_le_iff_dup {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (N : ℝ) ^ σ ≤ p ↔ σ ≤ log (p : ℝ) / log N := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   rw [le_div_iff₀ hL, rpow_def_of_pos hN0, ← le_log_iff_exp_le hp0, mul_comm]
 
-theorem fs_lt_rpow_iff {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
+theorem fs_lt_rpow_iff_dup {N p : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (σ : ℝ) :
     (p : ℝ) < (N : ℝ) ^ σ ↔ log (p : ℝ) / log N < σ := by
-  rw [← not_le, fs_rpow_le_iff hN hp σ, not_le]
+  rw [← not_le, fs_rpow_le_iff_dup hN hp σ, not_le]
 
-theorem fs_lt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
+theorem fs_lt_iff_dup {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
     p < q ↔ log (p : ℝ) / log N < log (q : ℝ) / log N := by
   have hL : 0 < log (N : ℝ) := log_pos (by exact_mod_cast (by omega : 1 < N))
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
@@ -2533,7 +2533,7 @@ theorem fs_lt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
   rw [div_lt_div_iff_of_pos_right hL, log_lt_log_iff hp0 hq0]
   exact Nat.cast_lt.symm
 
-theorem fs_lt_sqrt_iff {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
+theorem fs_lt_sqrt_iff_dup {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
     (q : ℝ) < sqrt ((N : ℝ) / p) ↔
       log (q : ℝ) / log N < (1 - log (p : ℝ) / log N) / 2 := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
@@ -2571,12 +2571,12 @@ theorem fs_summand {N p q : ℕ} (hN : 2 ≤ N) (hp : 0 < p) (hq : 0 < q) :
   ring
 
 /-- The integrand of `switchedIntegral` is the weight divided by t u. -/
-theorem fs_integrand (t u : ℝ) :
+theorem fs_integrand_dup (t u : ℝ) :
     1 / (t * u * (1 - t - u)) = (fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2)) (t, u) / (t * u) := by
   simp only
   rw [div_div, mul_comm (1 - t - u)]
 
-theorem fs_weight_continuous {a b : ℝ} {lo hi : ℝ → ℝ}
+theorem fs_weight_continuous_dup {a b : ℝ} {lo hi : ℝ → ℝ}
     (hb : b ≤ 1 / 3) (hhi : ∀ t ∈ Icc a b, hi t ≤ (1 - t) / 2) :
     ContinuousOn (fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2))
       {x : ℝ × ℝ | x.1 ∈ Icc a b ∧ x.2 ∈ Icc (lo x.1) (hi x.1)} := by
@@ -2588,7 +2588,7 @@ theorem fs_weight_continuous {a b : ℝ} {lo hi : ℝ → ℝ}
   linarith
 
 /-- `leaf_free_sum_tendsto`, exactly as stated in `Decomp349bSplitSum`, proved from
-`leaf_prime_region_riemann`. CONDITIONAL ON that LEAF. -/
+`leaf_prime_region_riemann_dup`. CONDITIONAL ON that LEAF. -/
 theorem leaf_free_sum_tendsto_proved :
     ∀ i : Fin 12, i ∈ ({6, 7, 9} : Finset (Fin 12)) →
       Tendsto (fun N : ℕ => 8 * log N * freeSum N i) atTop
@@ -2601,13 +2601,13 @@ theorem leaf_free_sum_tendsto_proved :
     · -- i = 6, Wu display 10.9 with lower endpoint sigma one
       have hσ : (0 : ℝ) < sigma1 := by norm_num [sigma1]
       have hσ3 : sigma1 ≤ 1 / 3 := by norm_num [sigma1]
-      have L := leaf_prime_region_riemann (a := sigma1) (b := 1 / 3) (lo := fun t => t)
+      have L := leaf_prime_region_riemann_dup (a := sigma1) (b := 1 / 3) (lo := fun t => t)
         (hi := fun t => (1 - t) / 2) (g := fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2))
         hσ hσ3 (by norm_num) continuousOn_id (by fun_prop)
         (fun t ht => by have := ht.1; (try simp only); linarith)
         (fun t ht => by have := ht.2; (try simp only); linarith)
         (fun t ht => by have := ht.1; (try simp only); linarith)
-        (fs_weight_continuous (a := sigma1) (b := 1 / 3) (lo := fun t => t) (by norm_num) (fun t _ => le_rfl))
+        (fs_weight_continuous_dup (a := sigma1) (b := 1 / 3) (lo := fun t => t) (by norm_num) (fun t _ => le_rfl))
         (fun N => freePairs N 6)
         (by
           filter_upwards [hev2] with N hN q hq
@@ -2615,21 +2615,21 @@ theorem leaf_free_sum_tendsto_proved :
           obtain ⟨-, hp1, hp2, hlow, hpq, hsq⟩ := hq
           have h0 := hp1.pos
           have h0' := hp2.pos
-          rw [fs_rpow_le_iff hN h0] at hlow
-          rw [fs_lt_iff hN h0 h0'] at hpq
-          rw [fs_lt_sqrt_iff hN h0 h0'] at hsq
+          rw [fs_rpow_le_iff_dup hN h0] at hlow
+          rw [fs_lt_iff_dup hN h0 h0'] at hpq
+          rw [fs_lt_sqrt_iff_dup hN h0 h0'] at hsq
           refine ⟨hp1, hp2, ⟨hlow, by linarith⟩, hpq.le, hsq.le⟩)
         (by
           filter_upwards [hev2] with N hN q hp1 hp2 hpN hqN ht hu
           have h0 := hp1.pos
           have h0' := hp2.pos
           simp only [freePairs, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
-          refine ⟨⟨hpN, hqN⟩, hp1, hp2, (fs_rpow_le_iff hN h0 _).2 ht.1.le,
-            (fs_lt_iff hN h0 h0').2 hu.1, (fs_lt_sqrt_iff hN h0 h0').2 hu.2⟩)
+          refine ⟨⟨hpN, hqN⟩, hp1, hp2, (fs_rpow_le_iff_dup hN h0 _).2 ht.1.le,
+            (fs_lt_iff_dup hN h0 h0').2 hu.1, (fs_lt_sqrt_iff_dup hN h0 h0').2 hu.2⟩)
       have E : switchedIntegral 6 = ∫ t in sigma1..(1 / 3 : ℝ), ∫ u in (fun t : ℝ => t) t..(fun t : ℝ => (1 - t) / 2) t,
           (fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2)) (t, u) / (t * u) := by
         rw [switchedIntegral, if_neg (by decide), if_pos rfl]
-        simp only [fs_integrand]
+        simp only [fs_integrand_dup]
       rw [E]
       refine L.congr' ?_
       · filter_upwards [hev2] with N hN
@@ -2641,13 +2641,13 @@ theorem leaf_free_sum_tendsto_proved :
     · -- i = 7, Wu display 10.9 with lower endpoint sigma two
       have hσ : (0 : ℝ) < sigma2 := by norm_num [sigma2]
       have hσ3 : sigma2 ≤ 1 / 3 := by norm_num [sigma2]
-      have L := leaf_prime_region_riemann (a := sigma2) (b := 1 / 3) (lo := fun t => t)
+      have L := leaf_prime_region_riemann_dup (a := sigma2) (b := 1 / 3) (lo := fun t => t)
         (hi := fun t => (1 - t) / 2) (g := fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2))
         hσ hσ3 (by norm_num) continuousOn_id (by fun_prop)
         (fun t ht => by have := ht.1; (try simp only); linarith)
         (fun t ht => by have := ht.2; (try simp only); linarith)
         (fun t ht => by have := ht.1; (try simp only); linarith)
-        (fs_weight_continuous (a := sigma2) (b := 1 / 3) (lo := fun t => t) (by norm_num) (fun t _ => le_rfl))
+        (fs_weight_continuous_dup (a := sigma2) (b := 1 / 3) (lo := fun t => t) (by norm_num) (fun t _ => le_rfl))
         (fun N => freePairs N 7)
         (by
           filter_upwards [hev2] with N hN q hq
@@ -2656,9 +2656,9 @@ theorem leaf_free_sum_tendsto_proved :
           obtain ⟨-, hp1, hp2, hlow, hpq, hsq⟩ := hq
           have h0 := hp1.pos
           have h0' := hp2.pos
-          rw [fs_rpow_le_iff hN h0] at hlow
-          rw [fs_lt_iff hN h0 h0'] at hpq
-          rw [fs_lt_sqrt_iff hN h0 h0'] at hsq
+          rw [fs_rpow_le_iff_dup hN h0] at hlow
+          rw [fs_lt_iff_dup hN h0 h0'] at hpq
+          rw [fs_lt_sqrt_iff_dup hN h0 h0'] at hsq
           refine ⟨hp1, hp2, ⟨hlow, by linarith⟩, hpq.le, hsq.le⟩)
         (by
           filter_upwards [hev2] with N hN q hp1 hp2 hpN hqN ht hu
@@ -2666,12 +2666,12 @@ theorem leaf_free_sum_tendsto_proved :
           have h0' := hp2.pos
           simp only [freePairs, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
             if_neg (by decide : (7 : Fin 12) ≠ 6)]
-          refine ⟨⟨hpN, hqN⟩, hp1, hp2, (fs_rpow_le_iff hN h0 _).2 ht.1.le,
-            (fs_lt_iff hN h0 h0').2 hu.1, (fs_lt_sqrt_iff hN h0 h0').2 hu.2⟩)
+          refine ⟨⟨hpN, hqN⟩, hp1, hp2, (fs_rpow_le_iff_dup hN h0 _).2 ht.1.le,
+            (fs_lt_iff_dup hN h0 h0').2 hu.1, (fs_lt_sqrt_iff_dup hN h0 h0').2 hu.2⟩)
       have E : switchedIntegral 7 = ∫ t in sigma2..(1 / 3 : ℝ), ∫ u in (fun t : ℝ => t) t..(fun t : ℝ => (1 - t) / 2) t,
           (fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2)) (t, u) / (t * u) := by
         rw [switchedIntegral, if_neg (by decide), if_neg (by decide)]
-        simp only [fs_integrand]
+        simp only [fs_integrand_dup]
       rw [E]
       refine L.congr' ?_
       · filter_upwards [hev2] with N hN
@@ -2683,13 +2683,13 @@ theorem leaf_free_sum_tendsto_proved :
     · -- i = 9, Wu display 10.11
       have hk : (0 : ℝ) < kappa2 := by norm_num [kappa2]
       have hks : kappa2 ≤ sigma2 := by norm_num [kappa2, sigma2]
-      have L := leaf_prime_region_riemann (a := kappa2) (b := sigma2) (lo := fun _ => sigma2)
+      have L := leaf_prime_region_riemann_dup (a := kappa2) (b := sigma2) (lo := fun _ => sigma2)
         (hi := fun t => (1 - t) / 2) (g := fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2))
         hk hks (by norm_num [sigma2]) continuousOn_const (by fun_prop)
         (fun t ht => by norm_num [sigma2])
         (fun t ht => by have := ht.2; norm_num [sigma2] at this ⊢; linarith)
         (fun t ht => by have := ht.1; (try simp only); linarith)
-        (fs_weight_continuous (a := kappa2) (b := sigma2) (lo := fun _ => sigma2) (by norm_num [sigma2])
+        (fs_weight_continuous_dup (a := kappa2) (b := sigma2) (lo := fun _ => sigma2) (by norm_num [sigma2])
           (fun t _ => le_rfl))
         (fun N => freePairs N 9)
         (by
@@ -2699,10 +2699,10 @@ theorem leaf_free_sum_tendsto_proved :
           obtain ⟨-, hp1, hp2, ⟨hlow, hup, hq2⟩, -, hsq⟩ := hq
           have h0 := hp1.pos
           have h0' := hp2.pos
-          rw [fs_rpow_le_iff hN h0] at hlow
-          rw [fs_lt_rpow_iff hN h0] at hup
-          rw [fs_rpow_le_iff hN h0'] at hq2
-          rw [fs_lt_sqrt_iff hN h0 h0'] at hsq
+          rw [fs_rpow_le_iff_dup hN h0] at hlow
+          rw [fs_lt_rpow_iff_dup hN h0] at hup
+          rw [fs_rpow_le_iff_dup hN h0'] at hq2
+          rw [fs_lt_sqrt_iff_dup hN h0 h0'] at hsq
           exact ⟨hp1, hp2, ⟨hlow, hup.le⟩, hq2, hsq.le⟩)
         (by
           filter_upwards [hev2] with N hN q hp1 hp2 hpN hqN ht hu
@@ -2710,13 +2710,13 @@ theorem leaf_free_sum_tendsto_proved :
           have h0' := hp2.pos
           simp only [freePairs, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
             if_neg (by decide : (9 : Fin 12) ≠ 6), if_neg (by decide : (9 : Fin 12) ≠ 7)]
-          refine ⟨⟨hpN, hqN⟩, hp1, hp2, ⟨(fs_rpow_le_iff hN h0 _).2 ht.1.le,
-            (fs_lt_rpow_iff hN h0 _).2 ht.2, (fs_rpow_le_iff hN h0' _).2 hu.1.le⟩,
-            (fs_lt_iff hN h0 h0').2 (ht.2.trans hu.1), (fs_lt_sqrt_iff hN h0 h0').2 hu.2⟩)
+          refine ⟨⟨hpN, hqN⟩, hp1, hp2, ⟨(fs_rpow_le_iff_dup hN h0 _).2 ht.1.le,
+            (fs_lt_rpow_iff_dup hN h0 _).2 ht.2, (fs_rpow_le_iff_dup hN h0' _).2 hu.1.le⟩,
+            (fs_lt_iff_dup hN h0 h0').2 (ht.2.trans hu.1), (fs_lt_sqrt_iff_dup hN h0 h0').2 hu.2⟩)
       have E : switchedIntegral 9 = ∫ t in kappa2..sigma2, ∫ u in (fun _ : ℝ => sigma2) t..(fun t : ℝ => (1 - t) / 2) t,
           (fun x : ℝ × ℝ => 1 / (1 - x.1 - x.2)) (t, u) / (t * u) := by
         rw [switchedIntegral, if_pos rfl]
-        simp only [fs_integrand]
+        simp only [fs_integrand_dup]
       rw [E]
       refine L.congr' ?_
       · filter_upwards [hev2] with N hN
