@@ -453,7 +453,90 @@ theorem leaf_singular_truncation :
       ∑ q2 ∈ Icc 1 ⌊Q2⌋₊, ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
         ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y ≤
           K * Y ^ 2 * Real.log Y ^ (-A) := by
-  sorry
+  intro A ε hA hε
+  obtain ⟨C0', h0⟩ := leaf_major_truncated A ε hA hε
+  obtain ⟨Cm, hm⟩ := leaf_major_arcs A ε hA hε
+  refine ⟨max C0' Cm, fun C hC => ?_⟩
+  obtain ⟨B1, hB1, h1⟩ := h0 C (le_trans (le_max_left _ _) hC)
+  obtain ⟨B2, hB2, h2⟩ := hm C (le_trans (le_max_right _ _) hC)
+  refine ⟨max B1 B2, lt_max_of_lt_left hB1, fun c1 c3 hc1 hc3 a2 => ?_⟩
+  obtain ⟨K1, Y1, h1⟩ := h1 c1 c3 hc1 hc3 a2
+  obtain ⟨K2, Y2, h2⟩ := h2 c1 c3 hc1 hc3 a2
+  refine ⟨K1 + K2, max (max Y1 Y2) (Real.exp 1), ?_⟩
+  intro X1 X2 Y Q2 hY0 e1 e2 e3 e4 hQ1 hQ2
+  have hYmax : max Y1 Y2 ≤ Y := le_trans (le_max_left _ _) hY0
+  have hYe : Real.exp 1 ≤ Y := le_trans (le_max_right _ _) hY0
+  have hYpos : 0 < Y := lt_of_lt_of_le (Real.exp_pos 1) hYe
+  have hL : 1 ≤ Real.log Y := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hYe
+  have hX2pos : 0 < X2 := lt_of_lt_of_le hYpos e3
+  have hbase : 0 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) := by
+    have := Real.rpow_pos_of_pos hX2pos (-(1 / 2) : ℝ)
+    positivity
+  have hQ : ∀ Bi, Bi ≤ max B1 B2 →
+      Q2 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) * Real.log Y ^ (-Bi) := fun Bi hBi =>
+    hQ2.trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le hL (neg_le_neg hBi)) hbase)
+  have btr := h1 X1 X2 Y Q2 (le_trans (le_max_left _ _) hYmax) e1 e2 e3 e4 hQ1
+    (hQ B1 (le_max_left _ _))
+  have bma := h2 X1 X2 Y Q2 (le_trans (le_max_right _ _) hYmax) e1 e2 e3 e4 hQ1
+    (hQ B2 (le_max_right _ _))
+  set I : ℕ → ℕ → ℂ := fun q2 k => ∫ α in unitDom X1 ∩ kMajor A C Y,
+    circF X1 X2 Y q2 a2 (2 * k) α with hI
+  have hpt : ∀ q2 ∈ Icc 1 ⌊Q2⌋₊,
+      ∀ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+      ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y ≤
+        ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ +
+        ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ := by
+    intro q2 _ k _
+    calc
+      ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y
+          = ‖(kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)) *
+              (Y : ℂ)‖ := by
+              rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hYpos.le]
+      _ = ‖(kTruncS C Y (2 * k) q2 a2 * (Y : ℂ) - I q2 k) +
+            (I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ))‖ := by
+              congr 1
+              push_cast
+              ring
+      _ ≤ ‖kTruncS C Y (2 * k) q2 a2 * (Y : ℂ) - I q2 k‖ +
+            ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ := norm_add_le _ _
+      _ = ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ +
+            ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ := by
+              rw [norm_sub_rev (kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)) (I q2 k)]
+  have btr' : ∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
+      ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+        ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ ≤
+      K1 * Y ^ 2 * Real.log Y ^ (-A) := by
+    simpa only [I] using btr
+  have bma' : ∑ q2 ∈ Icc 1 ⌊Q2⌋₊, ∑ k ∈ kRange X1 Y,
+        ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ ≤
+      K2 * Y ^ 2 * Real.log Y ^ (-A) := by
+    simpa only [I] using bma
+  calc
+    ∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
+        ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+          ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y
+        ≤ ∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
+          ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+            (‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ +
+             ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖) :=
+          sum_le_sum fun q2 hq => sum_le_sum fun k hk => hpt q2 hq k hk
+    _ = (∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
+          ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+            ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖) +
+        (∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
+          ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+            ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖) := by
+          simp_rw [sum_add_distrib]
+    _ ≤ K1 * Y ^ 2 * Real.log Y ^ (-A) +
+          K2 * Y ^ 2 * Real.log Y ^ (-A) := by
+          refine add_le_add btr' ?_
+          exact (sum_le_sum fun q2 _ =>
+            sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+              (fun _ _ _ => norm_nonneg _)).trans bma'
+    _ = (K1 + K2) * Y ^ 2 * Real.log Y ^ (-A) := by ring
 
 /-- Assembly: `leaf_major_arcs` from the three leaves. Statement identical to
 `Decomp598Theorem6LeavesKawada.leaf_major_arcs`. -/
