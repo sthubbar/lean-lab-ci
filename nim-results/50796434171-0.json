@@ -1,0 +1,187 @@
+{
+ "run_id": "50796434171",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "aa109db5277b561d5df89900afb53894d82faae2",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp461a.lean",
+   "declaration": "large_denominator_family461",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 152,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C\u2080, hC\u2080, h\u2080\u27e9 := off_rational_family432 h\u03d5 hG \u03d1 h\u03d1 h\u03d1'\n  obtain \u27e8C\u2081, hC\u2081, h\u2081\u27e9 := small_denominator_family461 h\u03d5 hG \u03d1 h\u03d1\n  refine \u27e82 * (C\u2080 + 16 * C\u2081), by positivity, ?_\u27e9\n  intro X hX hR \u03b7 h\u03b7 h\u03b71 h\u03b7small hscale\n  have hhalf : (1 / 2 : \u211d) \u2264 Real.log X := by\n    have hh := Real.log_le_log (by norm_num : (0 : \u211d) < 2)\n      (show (2 : \u211d) \u2264 X by exact_mod_cast hX)\n    linarith [Real.log_two_gt_d9]\n  have hlog : 0 \u2264 Real.log (X : \u211d) := by linarith\n  have hlog5 : Real.log (X : \u211d) \u2264 16 * Real.log X ^ 5 := by\n    have hp := pow_le_pow_left\u2080 (by norm_num : (0 : \u211d) \u2264 1 / 2) hhalf 4\n    have hh := mul_le_mul_of_nonneg_right hp hlog\n    norm_num at hh\n    nlinarith only [hh]\n  have hoff := h\u2080 X hX hR \u03b7 h\u03b7 h\u03b71 h\u03b7small hscale\n  have hsmall := h\u2081 X hX \u03b7 h\u03b7 h\u03b71 hscale\n  have hsmall5 : \u2211 N \u2208 Finset.Icc 1 X, \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 \u2264\n      (16 * C\u2081) * \u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log X ^ 5 := by\n    calc\n      \u2211 N \u2208 Finset.Icc 1 X, \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2\n          \u2264 C\u2081 * \u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log X := hsmall\n      _ \u2264 16 * C\u2081 * \u03b7 ^ 4 * (X : \u211d) ^ 3 * Real.log X ^ 5 := by\n          nlinarith only [hlog5,\n            mul_le_mul_of_nonneg_left hlog5\n              (by positivity : (0 : \u211d) \u2264 C\u2081 * \u03b7 ^ 4 * (X : \u211d) ^ 3)]\n  have hdiff : \u2200 N \u2208 Finset.Icc 1 X,\n      \u2016offRational432 \u03d5 G X N \u03d1 \u03b7 - smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 \u2264\n        2 * \u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 +\n          2 * \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 := by\n    intro N _\n    have h := norm_sub_le (offRational432 \u03d5 G X N \u03d1 \u03b7)\n      (smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7)\n    have hna := norm_nonneg (offRational432 \u03d5 G X N \u03d1 \u03b7)\n    have hnb := norm_nonneg (smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7)\n    calc\n      \u2016offRational432 \u03d5 G X N \u03d1 \u03b7 - smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2\n          \u2264 (\u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 +\n              \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016) ^ 2 :=\n            pow_le_pow_left\u2080 (norm_nonneg _) h 2\n      _ \u2264 2 * \u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 +\n          2 * \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 := by\n            nlinarith [sq_nonneg (\u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 -\n              \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016)]\n  have hsum : \u2211 N \u2208 Finset.Icc 1 X,\n      \u2016offRational432 \u03d5 G X N \u03d1 \u03b7 - smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 \u2264\n      2 * (\u2211 N \u2208 Finset.Icc 1 X, \u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2) +\n      2 * (\u2211 N \u2208 Finset.Icc 1 X, \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2) := by\n    calc\n      \u2211 N \u2208 Finset.Icc 1 X,\n          \u2016offRational432 \u03d5 G X N \u03d1 \u03b7 - smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2\n          \u2264 \u2211 N \u2208 Finset.Icc 1 X,\n              (2 * \u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2 +\n                2 * \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2) :=\n            Finset.sum_le_sum hdiff\n      _ = 2 * (\u2211 N \u2208 Finset.Icc 1 X, \u2016offRational432 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2) +\n          2 * (\u2211 N \u2208 Finset.Icc 1 X, \u2016smallDenCoefficient461 \u03d5 G X N \u03d1 \u03b7\u2016 ^ 2) := by\n            rw [Finset.sum_add_distrib, \u2190 Finset.mul_sum, \u2190 Finset.mul_sum]\n  nlinarith only [hsum, hoff, hsmall5]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_bound.lean",
+   "declaration": "LEAF_prefix_filter_mid_lower",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 88,
+   "old": "  sorry",
+   "new": "  intro x q hq hqx \u03c7 h\u03c7 t ht\n  by_cases hx : 0 \u2264 x\n  \u00b7 have hY0 : 0 \u2264 x ^ (11 / 20 + \u03b5) := Real.rpow_nonneg hx _\n    have ht2 : t \u2264 2 * x ^ (11 / 20 + \u03b5) := by nlinarith [ht.2, hY0]\n    exact LEAF_prefix_filter_bound h4 h9 h\u03c9 hz h\u03b5 h\u03b58 h\u03b4 hb hX hA\n      x q hq hqx \u03c7 h\u03c7 t ht2\n  \u00b7 have hxneg : x < 0 := lt_of_not_ge hx\n    have h\u03b8lo : (1 / 2 : \u211d) < 11 / 20 + \u03b5 := by linarith\n    have h\u03b8hi : (11 / 20 + \u03b5 : \u211d) < 3 / 2 := by linarith [h\u03b58]\n    have hcos : Real.cos ((11 / 20 + \u03b5) * Real.pi) < 0 := by\n      apply Real.cos_neg_of_pi_div_two_lt_of_lt\n      \u00b7 nlinarith [Real.pi_pos, h\u03b8lo]\n      \u00b7 nlinarith [Real.pi_pos, h\u03b8hi]\n    have hYneg : x ^ (11 / 20 + \u03b5) < 0 := by\n      rw [Real.rpow_def_of_neg hxneg]\n      exact mul_neg_of_pos_of_neg (Real.exp_pos _) hcos\n    have hRI : rightInterval \u03b5 x = \u2205 := by\n      rw [rightInterval]\n      have h1 : \u230ax ^ (11 / 20 + \u03b5)\u230b\u208a = 0 := Nat.floor_of_nonpos (le_of_lt hYneg)\n      have h2 : \u230a2 * x ^ (11 / 20 + \u03b5)\u230b\u208a = 0 :=\n        Nat.floor_of_nonpos (by linarith [hYneg])\n      rw [h1, h2]\n      simp\n    rw [hRI]\n    simp",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/SPLIT_lemma71_choice.lean",
+   "result": "0 sites closed",
+   "seconds": 1028
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/S16LargeNumeric.lean",
+   "result": "0 sites closed",
+   "seconds": 1374
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhao2025/DecompJ292.lean",
+   "result": "0 sites closed",
+   "seconds": 1026
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp461a.lean",
+   "result": "1 sites closed",
+   "seconds": 104
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_semiprime_discrete_cases.lean",
+   "result": "0 sites closed",
+   "seconds": 345
+  },
+  {
+   "file": "LeanLab/LeanLab/task10053/S106SplitDecomp93Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 1197
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/SPLIT_feed1122_explicit_formula_zeta.lean",
+   "result": "0 sites closed",
+   "seconds": 297
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_bound.lean",
+   "result": "1 sites closed",
+   "seconds": 876
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_theorem51.lean",
+   "result": "0 sites closed",
+   "seconds": 237
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 9,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 6493
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 7,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 23440
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
