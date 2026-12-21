@@ -35,8 +35,8 @@ over Finset.Ico m N equals the prefix sum over Finset.range N minus the
 prefix sum over Finset.range m. -/
 theorem LEAF_nat_prefix_identity (f : ℕ → ℝ) (m N : ℕ) (hm : m ≤ N) :
     (∑ n ∈ Finset.Ico m N, f n)
-      = (∑ n ∈ Finset.range N, f n) - (∑ n ∈ Finset.range m, f n) := by
-  sorry
+      = (∑ n ∈ Finset.range N, f n) - (∑ n ∈ Finset.range m, f n) :=
+  Finset.sum_Ico_eq_sub f hm
 
 /-- LEAF: Step 4, the vanishing endpoint case.  If u ≤ v and ⌈v⌉₊ = 0,
 then ⌈u⌉₊ = 0 as well, because the natural ceiling is nonnegative and
