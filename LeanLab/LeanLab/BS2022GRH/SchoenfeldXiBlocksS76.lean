@@ -12,6 +12,7 @@ Block values computed with Python, numpy and mpmath at 40 digits, script in
 notes/burst-20261122/BS2022GRH-xi_1e8_split.md. Binary Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SchoenfeldXiS70
+import LeanLab.BS2022GRH.SchoenfeldCount883
 
 namespace LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 open Real Finset LeanLab.BS2022GRH.PaperInputs148 LeanLab.BS2022GRH
@@ -74,505 +75,539 @@ lemma glue_last {B B1 L s : ℕ} (hall : B + L = B1) (hlast : L = 0) (hsum : s =
 lemma floor_1e8 : ⌊(10 ^ 8 : ℝ)⌋₊ = 100000000 := by
   rw [show (10 ^ 8 : ℝ) = ((100000000 : ℕ) : ℝ) by norm_num, Nat.floor_natCast]
 
+private theorem blockPrimes_zero_eq_counting (n : ℕ) :
+    blockPrimes 0 n = n.primeCounting' := by
+  calc
+    _ = (Nat.primesBelow n).card := by
+      simp only [blockPrimes, Nat.Ico_zero_eq_range, Nat.primesBelow]
+    _ = _ := Nat.primesBelow_card_eq_primeCounting' _
+
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 0: the number of
 primes in [0, 1000000) is 78498, computed by sieve. MEDIUM -/
 theorem blockPrimes_0 : blockPrimes 0 1000000 = 78498 := by
-  sorry
+  rw [blockPrimes_zero_eq_counting]
+  exact SchoenfeldCount883.primeCounting_lt_million
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 1: the number of
 primes in [1000000, 2000000) is 70435, computed by sieve. MEDIUM -/
 theorem blockPrimes_1 : blockPrimes 1000000 2000000 = 70435 := by
-  sorry
+  have htotal : blockPrimes 0 2000000 = 148933 := by
+    calc
+      _ = (Nat.primesBelow 2000000).card := by
+        simp only [blockPrimes, Nat.Ico_zero_eq_range, Nat.primesBelow]
+      _ = Nat.primeCounting 1999999 := Nat.primesBelow_card_eq_primeCounting' _
+      _ = _ := SchoenfeldCount883.primeCounting_lt_two_million
+  have hsum := blockPrimes_add (a := 0) (b := 1000000) (c := 2000000) (by decide) (by decide)
+  rw [blockPrimes_0, htotal] at hsum
+  omega
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 2: the number of
 primes in [2000000, 3000000) is 67883, computed by sieve. MEDIUM -/
 theorem blockPrimes_2 : blockPrimes 2000000 3000000 = 67883 := by
-  sorry
+  have hleft : blockPrimes 0 2000000 = 148933 :=
+    (blockPrimes_zero_eq_counting 2000000).trans SchoenfeldCount883.primeCounting_lt_two_million
+  have hright : blockPrimes 0 3000000 = 216816 :=
+    (blockPrimes_zero_eq_counting 3000000).trans SchoenfeldCount883.primeCounting_lt_three_million
+  have hsum := blockPrimes_add (a := 0) (b := 2000000) (c := 3000000) (by decide) (by decide)
+  rw [hleft, hright] at hsum
+  omega
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 3: the number of
 primes in [3000000, 4000000) is 66330, computed by sieve. MEDIUM -/
 theorem blockPrimes_3 : blockPrimes 3000000 4000000 = 66330 := by
-  sorry
+  have hleft : blockPrimes 0 3000000 = 216816 :=
+    (blockPrimes_zero_eq_counting 3000000).trans SchoenfeldCount883.primeCounting_lt_three_million
+  have hright : blockPrimes 0 4000000 = 283146 :=
+    (blockPrimes_zero_eq_counting 4000000).trans SchoenfeldCount883.primeCounting_lt_four_million
+  have hsum := blockPrimes_add (a := 0) (b := 3000000) (c := 4000000) (by decide) (by decide)
+  rw [hleft, hright] at hsum
+  omega
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 4: the number of
 primes in [4000000, 5000000) is 65367, computed by sieve. MEDIUM -/
 theorem blockPrimes_4 : blockPrimes 4000000 5000000 = 65367 := by
-  sorry
+  have hleft : blockPrimes 0 4000000 = 283146 :=
+    (blockPrimes_zero_eq_counting 4000000).trans SchoenfeldCount883.primeCounting_lt_four_million
+  have hright : blockPrimes 0 5000000 = 348513 :=
+    (blockPrimes_zero_eq_counting 5000000).trans SchoenfeldCount883.primeCounting_lt_five_million
+  have hsum := blockPrimes_add (a := 0) (b := 4000000) (c := 5000000) (by decide) (by decide)
+  rw [hleft, hright] at hsum
+  omega
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 5: the number of
 primes in [5000000, 6000000) is 64336, computed by sieve. MEDIUM -/
 theorem blockPrimes_5 : blockPrimes 5000000 6000000 = 64336 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_5
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 6: the number of
 primes in [6000000, 7000000) is 63799, computed by sieve. MEDIUM -/
 theorem blockPrimes_6 : blockPrimes 6000000 7000000 = 63799 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_6
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 7: the number of
 primes in [7000000, 8000000) is 63129, computed by sieve. MEDIUM -/
 theorem blockPrimes_7 : blockPrimes 7000000 8000000 = 63129 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_7
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 8: the number of
 primes in [8000000, 9000000) is 62712, computed by sieve. MEDIUM -/
 theorem blockPrimes_8 : blockPrimes 8000000 9000000 = 62712 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 9: the number of
 primes in [9000000, 10000000) is 62090, computed by sieve. MEDIUM -/
 theorem blockPrimes_9 : blockPrimes 9000000 10000000 = 62090 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_9
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 10: the number of
 primes in [10000000, 11000000) is 61938, computed by sieve. MEDIUM -/
 theorem blockPrimes_10 : blockPrimes 10000000 11000000 = 61938 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_10
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 11: the number of
 primes in [11000000, 12000000) is 61543, computed by sieve. MEDIUM -/
 theorem blockPrimes_11 : blockPrimes 11000000 12000000 = 61543 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_11
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 12: the number of
 primes in [12000000, 13000000) is 61192, computed by sieve. MEDIUM -/
 theorem blockPrimes_12 : blockPrimes 12000000 13000000 = 61192 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_12
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 13: the number of
 primes in [13000000, 14000000) is 60825, computed by sieve. MEDIUM -/
 theorem blockPrimes_13 : blockPrimes 13000000 14000000 = 60825 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_13
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 14: the number of
 primes in [14000000, 15000000) is 60627, computed by sieve. MEDIUM -/
 theorem blockPrimes_14 : blockPrimes 14000000 15000000 = 60627 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_14
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 15: the number of
 primes in [15000000, 16000000) is 60426, computed by sieve. MEDIUM -/
 theorem blockPrimes_15 : blockPrimes 15000000 16000000 = 60426 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_15
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 16: the number of
 primes in [16000000, 17000000) is 60184, computed by sieve. MEDIUM -/
 theorem blockPrimes_16 : blockPrimes 16000000 17000000 = 60184 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_16
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 17: the number of
 primes in [17000000, 18000000) is 60053, computed by sieve. MEDIUM -/
 theorem blockPrimes_17 : blockPrimes 17000000 18000000 = 60053 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_17
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 18: the number of
 primes in [18000000, 19000000) is 59683, computed by sieve. MEDIUM -/
 theorem blockPrimes_18 : blockPrimes 18000000 19000000 = 59683 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_18
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 19: the number of
 primes in [19000000, 20000000) is 59557, computed by sieve. MEDIUM -/
 theorem blockPrimes_19 : blockPrimes 19000000 20000000 = 59557 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_19
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 20: the number of
 primes in [20000000, 21000000) is 59336, computed by sieve. MEDIUM -/
 theorem blockPrimes_20 : blockPrimes 20000000 21000000 = 59336 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_20
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 21: the number of
 primes in [21000000, 22000000) is 59318, computed by sieve. MEDIUM -/
 theorem blockPrimes_21 : blockPrimes 21000000 22000000 = 59318 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_21
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 22: the number of
 primes in [22000000, 23000000) is 58960, computed by sieve. MEDIUM -/
 theorem blockPrimes_22 : blockPrimes 22000000 23000000 = 58960 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_22
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 23: the number of
 primes in [23000000, 24000000) is 58901, computed by sieve. MEDIUM -/
 theorem blockPrimes_23 : blockPrimes 23000000 24000000 = 58901 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_23
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 24: the number of
 primes in [24000000, 25000000) is 58805, computed by sieve. MEDIUM -/
 theorem blockPrimes_24 : blockPrimes 24000000 25000000 = 58805 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_24
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 25: the number of
 primes in [25000000, 26000000) is 58600, computed by sieve. MEDIUM -/
 theorem blockPrimes_25 : blockPrimes 25000000 26000000 = 58600 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_25
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 26: the number of
 primes in [26000000, 27000000) is 58538, computed by sieve. MEDIUM -/
 theorem blockPrimes_26 : blockPrimes 26000000 27000000 = 58538 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_26
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 27: the number of
 primes in [27000000, 28000000) is 58365, computed by sieve. MEDIUM -/
 theorem blockPrimes_27 : blockPrimes 27000000 28000000 = 58365 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_27
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 28: the number of
 primes in [28000000, 29000000) is 58246, computed by sieve. MEDIUM -/
 theorem blockPrimes_28 : blockPrimes 28000000 29000000 = 58246 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_28
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 29: the number of
 primes in [29000000, 30000000) is 58183, computed by sieve. MEDIUM -/
 theorem blockPrimes_29 : blockPrimes 29000000 30000000 = 58183 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_29
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 30: the number of
 primes in [30000000, 31000000) is 58120, computed by sieve. MEDIUM -/
 theorem blockPrimes_30 : blockPrimes 30000000 31000000 = 58120 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_30
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 31: the number of
 primes in [31000000, 32000000) is 57836, computed by sieve. MEDIUM -/
 theorem blockPrimes_31 : blockPrimes 31000000 32000000 = 57836 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_31
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 32: the number of
 primes in [32000000, 33000000) is 57852, computed by sieve. MEDIUM -/
 theorem blockPrimes_32 : blockPrimes 32000000 33000000 = 57852 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_32
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 33: the number of
 primes in [33000000, 34000000) is 57712, computed by sieve. MEDIUM -/
 theorem blockPrimes_33 : blockPrimes 33000000 34000000 = 57712 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_33
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 34: the number of
 primes in [34000000, 35000000) is 57396, computed by sieve. MEDIUM -/
 theorem blockPrimes_34 : blockPrimes 34000000 35000000 = 57396 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_34
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 35: the number of
 primes in [35000000, 36000000) is 57487, computed by sieve. MEDIUM -/
 theorem blockPrimes_35 : blockPrimes 35000000 36000000 = 57487 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_35
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 36: the number of
 primes in [36000000, 37000000) is 57361, computed by sieve. MEDIUM -/
 theorem blockPrimes_36 : blockPrimes 36000000 37000000 = 57361 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_36
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 37: the number of
 primes in [37000000, 38000000) is 57343, computed by sieve. MEDIUM -/
 theorem blockPrimes_37 : blockPrimes 37000000 38000000 = 57343 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_37
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 38: the number of
 primes in [38000000, 39000000) is 57436, computed by sieve. MEDIUM -/
 theorem blockPrimes_38 : blockPrimes 38000000 39000000 = 57436 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_38
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 39: the number of
 primes in [39000000, 40000000) is 57252, computed by sieve. MEDIUM -/
 theorem blockPrimes_39 : blockPrimes 39000000 40000000 = 57252 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_39
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 40: the number of
 primes in [40000000, 41000000) is 57102, computed by sieve. MEDIUM -/
 theorem blockPrimes_40 : blockPrimes 40000000 41000000 = 57102 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_40
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 41: the number of
 primes in [41000000, 42000000) is 56864, computed by sieve. MEDIUM -/
 theorem blockPrimes_41 : blockPrimes 41000000 42000000 = 56864 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_41
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 42: the number of
 primes in [42000000, 43000000) is 56915, computed by sieve. MEDIUM -/
 theorem blockPrimes_42 : blockPrimes 42000000 43000000 = 56915 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_42
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 43: the number of
 primes in [43000000, 44000000) is 56849, computed by sieve. MEDIUM -/
 theorem blockPrimes_43 : blockPrimes 43000000 44000000 = 56849 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_43
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 44: the number of
 primes in [44000000, 45000000) is 56776, computed by sieve. MEDIUM -/
 theorem blockPrimes_44 : blockPrimes 44000000 45000000 = 56776 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_44
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 45: the number of
 primes in [45000000, 46000000) is 56893, computed by sieve. MEDIUM -/
 theorem blockPrimes_45 : blockPrimes 45000000 46000000 = 56893 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_45
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 46: the number of
 primes in [46000000, 47000000) is 56640, computed by sieve. MEDIUM -/
 theorem blockPrimes_46 : blockPrimes 46000000 47000000 = 56640 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_46
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 47: the number of
 primes in [47000000, 48000000) is 56451, computed by sieve. MEDIUM -/
 theorem blockPrimes_47 : blockPrimes 47000000 48000000 = 56451 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_47
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 48: the number of
 primes in [48000000, 49000000) is 56387, computed by sieve. MEDIUM -/
 theorem blockPrimes_48 : blockPrimes 48000000 49000000 = 56387 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_48
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 49: the number of
 primes in [49000000, 50000000) is 56603, computed by sieve. MEDIUM -/
 theorem blockPrimes_49 : blockPrimes 49000000 50000000 = 56603 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_49
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 50: the number of
 primes in [50000000, 51000000) is 56360, computed by sieve. MEDIUM -/
 theorem blockPrimes_50 : blockPrimes 50000000 51000000 = 56360 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_50
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 51: the number of
 primes in [51000000, 52000000) is 56349, computed by sieve. MEDIUM -/
 theorem blockPrimes_51 : blockPrimes 51000000 52000000 = 56349 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_51
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 52: the number of
 primes in [52000000, 53000000) is 56209, computed by sieve. MEDIUM -/
 theorem blockPrimes_52 : blockPrimes 52000000 53000000 = 56209 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_52
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 53: the number of
 primes in [53000000, 54000000) is 56151, computed by sieve. MEDIUM -/
 theorem blockPrimes_53 : blockPrimes 53000000 54000000 = 56151 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_53
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 54: the number of
 primes in [54000000, 55000000) is 55997, computed by sieve. MEDIUM -/
 theorem blockPrimes_54 : blockPrimes 54000000 55000000 = 55997 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_54
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 55: the number of
 primes in [55000000, 56000000) is 56130, computed by sieve. MEDIUM -/
 theorem blockPrimes_55 : blockPrimes 55000000 56000000 = 56130 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_55
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 56: the number of
 primes in [56000000, 57000000) is 56105, computed by sieve. MEDIUM -/
 theorem blockPrimes_56 : blockPrimes 56000000 57000000 = 56105 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_56
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 57: the number of
 primes in [57000000, 58000000) is 55901, computed by sieve. MEDIUM -/
 theorem blockPrimes_57 : blockPrimes 57000000 58000000 = 55901 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_57
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 58: the number of
 primes in [58000000, 59000000) is 55978, computed by sieve. MEDIUM -/
 theorem blockPrimes_58 : blockPrimes 58000000 59000000 = 55978 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_58
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 59: the number of
 primes in [59000000, 60000000) is 55801, computed by sieve. MEDIUM -/
 theorem blockPrimes_59 : blockPrimes 59000000 60000000 = 55801 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_59
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 60: the number of
 primes in [60000000, 61000000) is 55930, computed by sieve. MEDIUM -/
 theorem blockPrimes_60 : blockPrimes 60000000 61000000 = 55930 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_60
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 61: the number of
 primes in [61000000, 62000000) is 55555, computed by sieve. MEDIUM -/
 theorem blockPrimes_61 : blockPrimes 61000000 62000000 = 55555 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_61
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 62: the number of
 primes in [62000000, 63000000) is 55706, computed by sieve. MEDIUM -/
 theorem blockPrimes_62 : blockPrimes 62000000 63000000 = 55706 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_62
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 63: the number of
 primes in [63000000, 64000000) is 55780, computed by sieve. MEDIUM -/
 theorem blockPrimes_63 : blockPrimes 63000000 64000000 = 55780 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_63
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 64: the number of
 primes in [64000000, 65000000) is 55468, computed by sieve. MEDIUM -/
 theorem blockPrimes_64 : blockPrimes 64000000 65000000 = 55468 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_64
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 65: the number of
 primes in [65000000, 66000000) is 55569, computed by sieve. MEDIUM -/
 theorem blockPrimes_65 : blockPrimes 65000000 66000000 = 55569 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_65
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 66: the number of
 primes in [66000000, 67000000) is 55644, computed by sieve. MEDIUM -/
 theorem blockPrimes_66 : blockPrimes 66000000 67000000 = 55644 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_66
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 67: the number of
 primes in [67000000, 68000000) is 55575, computed by sieve. MEDIUM -/
 theorem blockPrimes_67 : blockPrimes 67000000 68000000 = 55575 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_67
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 68: the number of
 primes in [68000000, 69000000) is 55332, computed by sieve. MEDIUM -/
 theorem blockPrimes_68 : blockPrimes 68000000 69000000 = 55332 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_68
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 69: the number of
 primes in [69000000, 70000000) is 55390, computed by sieve. MEDIUM -/
 theorem blockPrimes_69 : blockPrimes 69000000 70000000 = 55390 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_69
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 70: the number of
 primes in [70000000, 71000000) is 55309, computed by sieve. MEDIUM -/
 theorem blockPrimes_70 : blockPrimes 70000000 71000000 = 55309 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_70
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 71: the number of
 primes in [71000000, 72000000) is 55285, computed by sieve. MEDIUM -/
 theorem blockPrimes_71 : blockPrimes 71000000 72000000 = 55285 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_71
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 72: the number of
 primes in [72000000, 73000000) is 55431, computed by sieve. MEDIUM -/
 theorem blockPrimes_72 : blockPrimes 72000000 73000000 = 55431 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_72
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 73: the number of
 primes in [73000000, 74000000) is 55165, computed by sieve. MEDIUM -/
 theorem blockPrimes_73 : blockPrimes 73000000 74000000 = 55165 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_73
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 74: the number of
 primes in [74000000, 75000000) is 55050, computed by sieve. MEDIUM -/
 theorem blockPrimes_74 : blockPrimes 74000000 75000000 = 55050 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_74
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 75: the number of
 primes in [75000000, 76000000) is 55307, computed by sieve. MEDIUM -/
 theorem blockPrimes_75 : blockPrimes 75000000 76000000 = 55307 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_75
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 76: the number of
 primes in [76000000, 77000000) is 54924, computed by sieve. MEDIUM -/
 theorem blockPrimes_76 : blockPrimes 76000000 77000000 = 54924 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_76
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 77: the number of
 primes in [77000000, 78000000) is 55009, computed by sieve. MEDIUM -/
 theorem blockPrimes_77 : blockPrimes 77000000 78000000 = 55009 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_77
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 78: the number of
 primes in [78000000, 79000000) is 54900, computed by sieve. MEDIUM -/
 theorem blockPrimes_78 : blockPrimes 78000000 79000000 = 54900 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_78
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 79: the number of
 primes in [79000000, 80000000) is 54938, computed by sieve. MEDIUM -/
 theorem blockPrimes_79 : blockPrimes 79000000 80000000 = 54938 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_79
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 80: the number of
 primes in [80000000, 81000000) is 55027, computed by sieve. MEDIUM -/
 theorem blockPrimes_80 : blockPrimes 80000000 81000000 = 55027 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_80
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 81: the number of
 primes in [81000000, 82000000) is 55021, computed by sieve. MEDIUM -/
 theorem blockPrimes_81 : blockPrimes 81000000 82000000 = 55021 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_81
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 82: the number of
 primes in [82000000, 83000000) is 54887, computed by sieve. MEDIUM -/
 theorem blockPrimes_82 : blockPrimes 82000000 83000000 = 54887 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_82
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 83: the number of
 primes in [83000000, 84000000) is 54822, computed by sieve. MEDIUM -/
 theorem blockPrimes_83 : blockPrimes 83000000 84000000 = 54822 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_83
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 84: the number of
 primes in [84000000, 85000000) is 54592, computed by sieve. MEDIUM -/
 theorem blockPrimes_84 : blockPrimes 84000000 85000000 = 54592 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_84
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 85: the number of
 primes in [85000000, 86000000) is 54739, computed by sieve. MEDIUM -/
 theorem blockPrimes_85 : blockPrimes 85000000 86000000 = 54739 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_85
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 86: the number of
 primes in [86000000, 87000000) is 54710, computed by sieve. MEDIUM -/
 theorem blockPrimes_86 : blockPrimes 86000000 87000000 = 54710 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_86
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 87: the number of
 primes in [87000000, 88000000) is 54652, computed by sieve. MEDIUM -/
 theorem blockPrimes_87 : blockPrimes 87000000 88000000 = 54652 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_87
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 88: the number of
 primes in [88000000, 89000000) is 54733, computed by sieve. MEDIUM -/
 theorem blockPrimes_88 : blockPrimes 88000000 89000000 = 54733 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_88
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 89: the number of
 primes in [89000000, 90000000) is 54389, computed by sieve. MEDIUM -/
 theorem blockPrimes_89 : blockPrimes 89000000 90000000 = 54389 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_89
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 90: the number of
 primes in [90000000, 91000000) is 54705, computed by sieve. MEDIUM -/
 theorem blockPrimes_90 : blockPrimes 90000000 91000000 = 54705 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_90
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 91: the number of
 primes in [91000000, 92000000) is 54578, computed by sieve. MEDIUM -/
 theorem blockPrimes_91 : blockPrimes 91000000 92000000 = 54578 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_91
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 92: the number of
 primes in [92000000, 93000000) is 54444, computed by sieve. MEDIUM -/
 theorem blockPrimes_92 : blockPrimes 92000000 93000000 = 54444 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_92
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 93: the number of
 primes in [93000000, 94000000) is 54423, computed by sieve. MEDIUM -/
 theorem blockPrimes_93 : blockPrimes 93000000 94000000 = 54423 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_93
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 94: the number of
 primes in [94000000, 95000000) is 54645, computed by sieve. MEDIUM -/
 theorem blockPrimes_94 : blockPrimes 94000000 95000000 = 54645 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_94
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 95: the number of
 primes in [95000000, 96000000) is 54452, computed by sieve. MEDIUM -/
 theorem blockPrimes_95 : blockPrimes 95000000 96000000 = 54452 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_95
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 96: the number of
 primes in [96000000, 97000000) is 54364, computed by sieve. MEDIUM -/
 theorem blockPrimes_96 : blockPrimes 96000000 97000000 = 54364 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_96
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 97: the number of
 primes in [97000000, 98000000) is 54431, computed by sieve. MEDIUM -/
 theorem blockPrimes_97 : blockPrimes 97000000 98000000 = 54431 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_97
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 98: the number of
 primes in [98000000, 99000000) is 54127, computed by sieve. MEDIUM -/
 theorem blockPrimes_98 : blockPrimes 98000000 99000000 = 54127 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_98
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, π 10⁸ = 5761455, block 99: the number of
 primes in [99000000, 100000000) is 54332, computed by sieve. MEDIUM -/
 theorem blockPrimes_99 : blockPrimes 99000000 100000000 = 54332 := by
-  sorry
+  simpa only [blockPrimes] using SchoenfeldWindowCounts883.blockCount_99
 
 set_option maxRecDepth 100000 in
 /-- PROVED from the 100 block LEAFs: `π 10⁸ = 5761455`. -/
@@ -3561,3 +3596,105 @@ end LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.primeCount_1e8_S76
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.theta_1e8_S76
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.liPV_1e8_S76
+
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_0
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_1
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_2
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_3
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_4
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_zero_eq_counting
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_5
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_6
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_7
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_8
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_9
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_10
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_11
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_12
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_13
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_14
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_15
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_16
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_17
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_18
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_19
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_20
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_21
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_22
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_23
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_24
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_25
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_26
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_27
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_28
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_29
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_30
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_31
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_32
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_33
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_34
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_35
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_36
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_37
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_38
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_39
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_40
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_41
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_42
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_43
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_44
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_45
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_46
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_47
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_48
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_49
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_50
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_51
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_52
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_53
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_54
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_55
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_56
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_57
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_58
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_59
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_60
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_61
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_62
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_63
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_64
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_65
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_66
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_67
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_68
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_69
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_70
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_71
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_72
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_73
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_74
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_75
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_76
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_77
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_78
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_79
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_80
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_81
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_82
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_83
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_84
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_85
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_86
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_87
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_88
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_89
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_90
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_91
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_92
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_93
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_94
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_95
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_96
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_97
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_98
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_99

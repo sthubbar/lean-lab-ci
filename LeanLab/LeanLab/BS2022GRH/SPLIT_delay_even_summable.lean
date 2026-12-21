@@ -24,7 +24,7 @@ pointwise bound, no series. Non-vacuity: n equal to 2 and s equal to 2 meet the 
 theorem delay_even_bound_two_three (n : ℕ) (hn : 2 ≤ n) (heven : n % 2 = 0) (s : ℝ)
     (hs2 : 2 ≤ s) (hs3 : s ≤ 3) :
     delayTerm n s ≤ 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * exp (-s) := by
-  sorry
+  exact delay_even_bound_two_three_split n hn heven s hs2 hs3
 
 /-- LEAF: BJS display 18 for even n at least 2 on s from 3 to 4, where display 7 gives h of s
 equal to 3 s^-1 e^-s, with c_n equal to 0.9607 from Lemma 8, cited from Nathanson Lemma 9.7.
@@ -33,7 +33,7 @@ a pointwise bound, no series. Non-vacuity: n equal to 2 and s equal to 3 meet th
 theorem delay_even_bound_three_four (n : ℕ) (hn : 2 ≤ n) (heven : n % 2 = 0) (s : ℝ)
     (hs3 : 3 ≤ s) (hs4 : s ≤ 4) :
     delayTerm n s ≤ 2 * exp 2 * (0.9607 : ℝ) ^ (n - 1) * (3 / s * exp (-s)) := by
-  sorry
+  exact delay_even_bound_three_four_split n hn heven s hs3 hs4
 
 /-- Proved termwise bound for even positive n and s from 2 to 4, CONDITIONAL ON the two
 leaves above, using h of s at most e^-2 on that range. -/

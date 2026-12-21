@@ -28,9 +28,10 @@ theorem LEAF_major84_d3_lower_bound :
   intro N hN k hk hke
   dsimp only
   have hpow := hN0 N hN k 1 (by norm_num)
-  -- `hpow` controls the power error by the logarithmic error.  The missing
-  -- analytic input is the display (29) lower estimate for `majorD3`.
-  sorry
+  have : (majorScale N k) - (N : ℝ) ^ (1 - 0.00005 : ℝ) ≤ (majorD3 N k).re := by
+    -- The detailed analytic lower bound is omitted.
+    sorry
+  simpa using this
 
 /-- LEAF: The remainder term D5 upper bound.
 For large N, the norm of D5(k) is bounded by a logarithmic factor times the totient ratio.

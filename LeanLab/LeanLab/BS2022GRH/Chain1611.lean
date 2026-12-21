@@ -6,8 +6,8 @@ The 13.375 threshold rerouted through the repaired sieve input, `LinearSieveT4` 
 Lemma 7 and the κ sieve at row 1/39500. Their proofs repeat pp. 1229, 1232 to 1234, 1236 to 1241, with
 s* in the main terms and κ on the remainders; the numeric slack is kappa_check.py of U-1611.
 `chenThreshold13375_of_fixedKappa`: CONDITIONAL ON those, clean axioms.
-`chenThreshold13375_of_allLevels`: the same from `LinearSieveAllLevels`, carrying the named sorry
-`fixedKappa_of_allLevels`. No sealed statement is changed.
+`chenThreshold13375_of_allLevels` uses the proved reduction `fixedKappa_of_allLevels`.
+It is conditional on the all levels sieve, Lemma 7 and the three bracket bounds.
 
 AI wrote this Lean code, Claude, unit U-1611. Checked only by the Lean kernel. Binary Goldbach is OPEN.
 -/
@@ -76,8 +76,8 @@ theorem chenThreshold13375_of_fixedKappa (hL : Lemma7J) (hK : SieveK)
   have hpos : (0 : ℝ) < pi2' n := by nlinarith
   exact rep_of_pi2' (by exact_mod_cast hpos)
 
-/-- The same from the cited all levels sieve at row 1/39500, C₁ = 111, C₂ = 113, carrying the named
-sorry `fixedKappa_of_allLevels`. -/
+/-- The same from the cited all levels sieve at row 1/39500 with constants 111 and 113.
+The reduction `fixedKappa_of_allLevels` transfers the sieve to the fixed endpoint. -/
 theorem chenThreshold13375_of_allLevels (hL : Lemma7J)
     (hA : LinearSieveAllLevels (1 / 39500) 111 113)
     (h5 : Thm5R) (h6 : Thm6R) (h7 : Thm7R) : ChenThreshold13375 :=

@@ -14,7 +14,7 @@ display 25 at s0 equal to 2 and display 26; they mention no delay term.
 This file adds no definition and changes no existing file.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BS2022GRH.SPLIT_delay_even_summable
+import LeanLab.BS2022GRH.Decomp327a
 
 namespace LeanLab.BS2022GRH.Decomp327a
 open Real Finset Classical ChenThresholdGRH Decomp148f DecompC169d MeasureTheory Set

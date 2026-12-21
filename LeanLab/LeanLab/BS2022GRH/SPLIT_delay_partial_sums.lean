@@ -36,7 +36,8 @@ positive there. -/
 theorem delay_odd_tsum_le (s : ℝ) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) :
     (∑' n : ℕ, if n % 2 = 1 then delayTerm n s else 0) ≤
       2 * exp eulerMascheroniConstant / s - 1 := by
-  sorry
+  exact le_of_tendsto' (delay_odd_summable s hs1 hs3).hasSum.tendsto_sum_nat
+    (fun N => (delay_partial_sums s N).1 hs1 hs3)
 
 /-- LEAF: convergence of the even delay series, BJS display 14, from the bound 18 with c_n below
 one, Lemmas 7 and 8. Class HARD, an analytic estimate on the iterated integrals of display 16.
@@ -54,7 +55,8 @@ guards and the right side is positive there. -/
 theorem delay_even_tsum_le (s : ℝ) (hs2 : 2 ≤ s) (hs4 : s ≤ 4) :
     (∑' n : ℕ, if 0 < n ∧ n % 2 = 0 then delayTerm n s else 0) ≤
       1 - 2 * exp eulerMascheroniConstant * log (s - 1) / s := by
-  sorry
+  exact le_of_tendsto' (delay_even_summable s hs2 hs4).hasSum.tendsto_sum_nat
+    (fun N => (delay_partial_sums s N).2 hs2 hs4)
 
 /-- The target statement verbatim, from the four leaves and delayTerm_nonneg.
 CONDITIONAL ON delay_odd_summable, delay_odd_tsum_le, delay_even_summable and

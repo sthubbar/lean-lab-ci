@@ -12,13 +12,14 @@ G x = log (log x) + sum_{k<N} (log x)^(k+1) / ((k+1)(k+1)!)), taken with N = 68,
 b = 10^8, U = 18.43, so the error term is below 1e-4, together with 14-digit enclosures
 of log 2, log 1e8 and of log (log 2), log (log 1e8), and `1.045 <= li 2 <= 1.046`.
 
-The first two LEAFs need kernel numerics that do not exist here (see the report).
+The prime count uses exact kernel checks on windows. The theta bound remains an open input.
 
 Binary Goldbach is open.
 -/
 import LeanLab.BS2022GRH.PaperInputs148
 import LeanLab.BS2022GRH.LiPV
 import LeanLab.BS2022GRH.LiTwo
+import LeanLab.BS2022GRH.SchoenfeldWindowCounts883
 
 namespace LeanLab.BS2022GRH.SchoenfeldXiS70
 open Real LeanLab.BS2022GRH.PaperInputs148
@@ -27,7 +28,17 @@ open MeasureTheory intervalIntegral Set
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, the value of π ξ at ξ = 10⁸ used in ξ'`.
 `π 10⁸ = 5761455`, the classical value. MEDIUM, a prime count to 10⁸. -/
 theorem primeCount_1e8 : primeCount (10 ^ 8) = 5761455 := by
-  sorry
+  have hfloor : ⌊(10 ^ 8 : ℝ)⌋₊ = 100000000 := by
+    rw [show (10 ^ 8 : ℝ) = ((100000000 : ℕ) : ℝ) by norm_num, Nat.floor_natCast]
+  have hnotprime : ¬ Nat.Prime 100000000 := by
+    intro hp
+    have hd : 2 ∣ (100000000 : ℕ) := by decide
+    rcases (Nat.dvd_prime hp).mp hd with h | h <;> norm_num at h
+  unfold primeCount
+  rw [hfloor]
+  change ((Nat.primesBelow (100000000 + 1)).card : ℝ) = 5761455
+  rw [Nat.primesBelow_succ, if_neg hnotprime]
+  exact_mod_cast SchoenfeldWindowCounts883.primesBelow_1e8_card
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, the value of θ ξ at ξ = 10⁸ used in ξ'`.
 `99987730.01 ≤ θ 10⁸ ≤ 99987730.03`. MEDIUM, a sum of log p over primes to 10⁸. -/
@@ -647,3 +658,5 @@ end LeanLab.BS2022GRH.SchoenfeldXiS70
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiS70.log_1e8_le
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiS70.xiPrime_1e8_of_values
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiS70.liPV_1e8
+
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiS70.primeCount_1e8

@@ -9,7 +9,6 @@ AI wrote this Lean code, Claude, ROUTE BURST S76 burst-20261122, unit rosser_wal
 Binary Goldbach is OPEN.
 -/
 import Mathlib
-import LeanLab.BS2022GRH.SchoenfeldThm10S70
 
 namespace LeanLab.BS2022GRH.SchoenfeldRW599S76
 open Real
