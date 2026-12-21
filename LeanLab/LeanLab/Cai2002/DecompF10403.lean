@@ -443,6 +443,22 @@ theorem LEAF_sum_ricci_over_chars :
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / Real.log x ^ (A + 5) := by sorry
 
+private lemma wuEm_congr {g g' : ℕ → ℝ} {L : ℕ}
+    (hgg : ∀ l ∈ Finset.Icc 1 L, g l = g' l) (m : ℕ) {f : ℕ}
+    (χ : DirichletCharacter ℂ f) (z h : ℝ) :
+    wuEm g L m χ z h = wuEm g' L m χ z h := by
+  unfold wuEm
+  refine Finset.sum_congr rfl (fun l hl => ?_)
+  rw [hgg l (Finset.mem_filter.mp hl).1]
+
+private lemma wuEm_add (g₁ g₂ : ℕ → ℝ) (L m : ℕ) {f : ℕ}
+    (χ : DirichletCharacter ℂ f) (z h : ℝ) :
+    wuEm (fun l => g₁ l + g₂ l) L m χ z h = wuEm g₁ L m χ z h + wuEm g₂ L m χ z h := by
+  unfold wuEm
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  rw [Complex.ofReal_add, add_mul, add_mul]
+
 /-- LEAF 6: Splitting an arbitrary coefficient sequence g into g₁ supported on l ≤ x^(2/7+ε)
    and g₂ supported on l > x^(2/7+ε). The Case I bound applies to g₁ and the Ricci bound to g₂.
    The two bounds are combined using the triangle inequality and additivity of wuEm in g. -/
