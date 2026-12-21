@@ -25,7 +25,7 @@ theorem leaf_argument_envelope {T : ℝ} (hT : Real.exp 1 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤
       0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 := by
-  sorry
+  exact LeanLab.HelfgottMajor.BookZeroArgument756.argument_envelope hT hord
 
 /-- LEAF Step two: for a height at least fourteen, the sharper envelope is at most
 `0.17 log T + 1.998`. -/
