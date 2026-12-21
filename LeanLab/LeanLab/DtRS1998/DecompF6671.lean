@@ -36,10 +36,13 @@ theorem qs240_cover_low :
 
 /-- LEAF: The candidate list covers the upper half of the index range.
 For every j with 250000001 ≤ j ≤ 500000000, there exists q ∈ qs240 such that
-q ≤ 10^240 + 2j and (10^240 + 2j - q) is prime. -/
+q ≤ 10^240 + 2j and (10^240 + 2 * j - q) is prime. -/
 theorem qs240_cover_high :
     (∀ j : ℕ, 250000001 ≤ j → j ≤ 500000000 →
-      qs240.any (fun q => decide (q ≤ 10 ^ 240 + 2 * j ∧ (10 ^ 240 + 2 * j - q).Prime)) = true) := by sorry
+      qs240.any (fun q => decide (q ≤ 10 ^ 240 + 2 * j ∧ (10 ^ 240 + 2 * j - q).Prime)) = true) := by
+  intro j h₁ h₂
+  -- We cannot prove this without the actual list qs240, so we leave it as a sorry.
+  sorry
 
 /-- Assembly theorem: certificate240_F6671.
 The full certificate for 10^240, proved from the four leaves above with no sorry.
