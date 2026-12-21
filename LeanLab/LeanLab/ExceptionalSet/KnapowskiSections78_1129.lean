@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.KnapowskiSplit1129
+import LeanLab.ExceptionalSet.KnapowskiDisplay72Base1150
 import LeanLab.PNTSieve.MertensLower
 
 /-!
@@ -953,7 +954,22 @@ theorem leaf_knapowski_display72_to_21_1129 : ∀ c₈ a b c₃₆ : ℝ,
         ∀ X lam : ℝ, (m : ℝ) ≤ X → c₈ ≤ lam →
           Real.exp (-(c₃₆ * lam)) < posPrimePowSum1129 χ₁ a b X →
           c₆ * Real.exp (-(c₇ * lam)) < (1 - β₁) * Real.log X := by
-  sorry
+  -- The proof is the direct route of Knapowski pages 176 and 177 assembled in
+  -- `SPLIT_KnapowskiSections78_1129_814.lean`, carried one step lower in
+  -- `KnapowskiDisplay72Base1150.lean` because that route sits above this file
+  -- in the import order. The base file carries a definitionally equal copy of
+  -- `posPrimePowSum1129`, so the transport is `rfl`.
+  intro c₈ a b c₃₆ hc₈ ha hab hc₃₆
+  have hcopy : LeanLab.ExceptionalSet.UpJ200.KnapowskiDisplay72Base1150.posPrimePowSum1129
+      = posPrimePowSum1129 := rfl
+  obtain ⟨c₆, c₇, K, h6, h7, hmain⟩ :=
+    LeanLab.ExceptionalSet.UpJ200.KnapowskiDisplay72Base1150.display72_to_21_of_window_task814
+      LeanLab.ExceptionalSet.UpJ200.KnapowskiDisplay72Base1150.leaf_display73_window_direct_task814
+      c₈ a b c₃₆ hc₈ ha hab hc₃₆
+  refine ⟨c₆, c₇, K, h6, h7, ?_⟩
+  intro m hm0 χ₁ β₁ hK hβ1 hχ₁ hq hz X lam hX hlam hs
+  rw [← hcopy] at hs
+  exact hmain m hm0 χ₁ β₁ hK hβ1 hχ₁ hq hz X lam hX hlam hs
 
 /-- Sections 7 and 8 from the pieces: (6.4) gives (2.1) or (7.2), and (7.2)
 gives (2.1). The constants are the smaller `c₆`, the larger `c₇` and the larger
