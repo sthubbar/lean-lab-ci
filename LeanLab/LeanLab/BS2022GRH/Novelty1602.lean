@@ -21,11 +21,12 @@ What is PROVED here, with no cited input:
 * `journal_eps1500_fails`, `journal_eps1000_fails`: so ε = 1/8349 and ε = 1/5235 of Section 5.4 do not
   verify (2) at that level. Lemma 7 itself is NOT contradicted: `level_below_lemma7_range`.
 
-Named sorry `lemma7_sharp`, a true looking sharpening at one fixed large z, see its doc comment. It only
-helps if the sieve needs one fixed z, the reading the sealed `LinearSieveT4` of ChenThresholdGRH.lean uses.
+The fixed-level sharpening `lemma7_sharp` follows from the cited numerical inputs of Lemma 6.
+Its application to the sieve requires the fixed-level reading used by the sealed `LinearSieveT4`.
 -/
 import Mathlib
 import LeanLab.BS2022GRH.DecompC169c
+import LeanLab.BS2022GRH.SharpFinite887
 
 namespace LeanLab.BS2022GRH.Novelty1602
 
@@ -157,22 +158,54 @@ structural term H(u) and drops E(u) ≥ 0. -/
 def Lemma7Sharp : Prop :=
   ∀ z : ℝ, Real.exp 2753 < z → Hyp2AtLevel (1 / 39500) 400 z
 
-/-- OPEN, named sorry. Route: `prod2 u z` has logarithm at most H(u) + Σ_{u≤p<z} 1/p. By journal
-Lemma 6 display (3) p. 1219 the sum is at most log log z - log log u + 2.29·10⁻⁹/log z - E(u), and
-E(u) ≥ -1.1075·10⁻⁷. So for u ≥ 10000, where H(u) ≤ 1.5·10⁻⁵, the claim follows from Lemma 6 alone,
-which the folder has as the inputs of `DecompC169c.lemma7J`. For 400 ≤ u < 10000, 1151 primes, one needs
-E(u) ≥ H(u) - 2·10⁻⁵, a finite check, with M bounded above by the partial sum at x = 88789 through the
-first line of Lemma 6, where E is 1.2·10⁻⁴, see bs_route_numbers.out.
-Do not use this to lower the threshold unless the sieve is shown to need only one fixed `z`:
-see `hyp2_fails_1628` and the triage. -/
+/-- Fixed-level sharpening, conditional on journal Lemma 6 through `DecompC169c.lemma6J`.
+The finite proof keeps the lower reciprocal correction through the cutoff 31000.
+Above that cutoff the odd-prime square telescope pays the correction.
+The conclusion applies to a fixed large sifting level. See `hyp2_fails_1628`. -/
 theorem lemma7_sharp : Lemma7Sharp := by
   intro z hz u hu huz
-  have hrecip := Mertens138.reciprocal_sum_lt_of_mertens z u
-    DecompC169c.mertensConstant hz hu huz
-    (Lemma6Input138.upper_strict_below DecompC169c.mertensConstant DecompC169c.lemma6J z hz)
-    (Lemma6Input138.lower_uniform DecompC169c.mertensConstant DecompC169c.lemma6J u hu)
-  have hproduct := Decomp138.mertens_product_lt z u u hu le_rfl huz hrecip
-  sorry
+  exact SharpFinite887.sharp_of_lemma6 DecompC169c.mertensConstant DecompC169c.lemma6J z u hz hu huz
+
+open Classical in
+/-- Display 2 at the fixed large level, with primes below 400 removed.
+The sieve set can be any subset of the primes. -/
+theorem lemma7_sharp_cutoff (h : Lemma7Sharp) (P : Set ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (u z : ℝ) (hz : exp 2753 < z) (hu : 1 < u) (huz : u < z) :
+    (∏ p ∈ (range ⌈z⌉₊).filter
+      (fun p : ℕ => p ∈ P ∧ p ∉ range 400 ∧ u ≤ (p : ℝ) ∧ (p : ℝ) < z),
+        (1 - 1 / ((p : ℝ) - 1))⁻¹) ≤ (1 + 1 / 39500) * (log z / log u) := by
+  have hz400 : (400 : ℝ) < z := by linarith [add_one_le_exp (2753 : ℝ)]
+  let v := max (400 : ℝ) u
+  have hv400 : 400 ≤ v := le_max_left _ _
+  have huv : u ≤ v := le_max_right _ _
+  have hvz : v < z := max_lt hz400 huz
+  have hf (p : ℕ) (hp : (400 : ℝ) ≤ p) :
+      1 ≤ (1 - 1 / ((p : ℝ) - 1))⁻¹ := by
+    have h₁ : (1 : ℝ) / ((p : ℝ) - 1) ≤ 1 / 2 :=
+      one_div_le_one_div_of_le (by norm_num) (by linarith)
+    have h₂ : 0 ≤ (1 : ℝ) / ((p : ℝ) - 1) := one_div_nonneg.mpr (by linarith)
+    exact (one_le_inv₀ (by linarith : 0 < 1 - 1 / ((p : ℝ) - 1))).mpr (by linarith)
+  have hsub : (range ⌈z⌉₊).filter
+      (fun p : ℕ => p ∈ P ∧ p ∉ range 400 ∧ u ≤ (p : ℝ) ∧ (p : ℝ) < z) ⊆
+      Decomp138.band v z := by
+    intro p hp
+    obtain ⟨hpceil, hpP, hp400, hpu, hpz⟩ := mem_filter.mp hp
+    have hp400 : (400 : ℝ) ≤ p := by
+      exact_mod_cast (le_of_not_gt (fun hh => hp400 (mem_range.mpr hh)) : 400 ≤ p)
+    exact mem_filter.mpr ⟨hpceil, hP p hpP, max_le hp400 hpu, hpz⟩
+  have hband (p : ℕ) (hp : p ∈ Decomp138.band v z) :
+      1 ≤ (1 - 1 / ((p : ℝ) - 1))⁻¹ :=
+    hf p (hv400.trans (mem_filter.mp hp).2.2.1)
+  have hprime := h z hz v hv400 hvz
+  rw [prod2, Sharp887.prime_strip_eq_band] at hprime
+  calc
+    _ ≤ ∏ p ∈ Decomp138.band v z, (1 - 1 / ((p : ℝ) - 1))⁻¹ :=
+      prod_le_prod_of_subset_of_one_le₀ hsub
+        (fun p hp => zero_le_one.trans (hband p (hsub hp))) (fun p hp _ => hband p hp)
+    _ ≤ (1 + 1 / 39500) * (log z / log v) := hprime
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_left (log_nonneg (hu.le.trans huz.le)) (log_pos hu)
+        (log_le_log (by linarith) huv)) (by norm_num)
 
 /-- Vacuity for `Hyp2AtLevel`: it holds at `z = 1501`, `u₀ = 1500`, `ε = 1`, where no prime qualifies. -/
 theorem hyp2_instance : Hyp2AtLevel 1 1500 1501 := by
@@ -214,3 +247,5 @@ end LeanLab.BS2022GRH.Novelty1602
 #print axioms LeanLab.BS2022GRH.Novelty1602.hyp2_instance
 #print axioms LeanLab.BS2022GRH.Novelty1602.lemma7Sharp_range_nonempty
 #print axioms LeanLab.BS2022GRH.Novelty1602.lemma7_sharp
+
+#print axioms LeanLab.BS2022GRH.Novelty1602.lemma7_sharp_cutoff

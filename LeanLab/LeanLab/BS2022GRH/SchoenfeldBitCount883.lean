@@ -201,4 +201,11 @@ theorem windowCount_correct (lo width : ℕ) (hlo : 2 ≤ lo)
 
 #print axioms windowCount_correct
 
+/-- The verified window bitmap has precisely the bits of the primes in the window. -/
+theorem windowBitmap_bit {lo width i : ℕ} (hlo : 2 ≤ lo) (hhi : lo + width ≤ 10 ^ 8) :
+    (wpm lo width).testBit i = true ↔ i < width ∧ (lo + i).Prime :=
+  wpm_bit_iff hlo hhi
+
+#print axioms windowBitmap_bit
+
 end LeanLab.BS2022GRH.SchoenfeldBitCount883

@@ -1,33 +1,12 @@
 /- AI wrote this Lean code for CODEX task148.
 Recovered from the recorded write commands. Fresh checks are required.
 Journal Theorem 4, upper sieve at the selected table constants. Goldbach is open. -/
-import LeanLab.BS2022GRH.ChenThresholdGRH
+import LeanLab.BS2022GRH.Decomp374e
 namespace LeanLab.BS2022GRH.Decomp148f
 open Real Finset Classical ChenThresholdGRH
 noncomputable section
-/-- Finite sifting primes of Theorem 4 p. 1218. -/
-def siftingPrimes (P : Set ℕ) (z : ℝ) : Finset ℕ :=
-  (range ⌈z⌉₊).filter (fun p => p ∈ P ∧ (p : ℝ) < z)
-/-- Finite sifted sum of Theorem 4. -/
-def sifted (supp : Finset ℕ) (a : ℕ → ℝ) (P : Set ℕ) (z : ℝ) : ℝ :=
-  ∑ n ∈ supp.filter (fun n => ∀ p ∈ siftingPrimes P z, ¬ p ∣ n), a n
-/-- Main mass X of Theorem 4 p. 1219. -/
-def mainMass (supp : Finset ℕ) (a : ℕ → ℝ) (P : Set ℕ) (g : ℕ → ℕ → ℝ) (z : ℝ) : ℝ :=
-  ∑ n ∈ supp, a n * ∏ p ∈ siftingPrimes P z, (1 - g n p)
-/-- Divisor remainder r of Theorem 4. -/
-def divisorError (supp : Finset ℕ) (a : ℕ → ℝ) (g : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=
-  (∑ n ∈ supp.filter (fun n => d ∣ n), a n) -
-    ∑ n ∈ supp, a n * ∏ p ∈ d.primeFactors, g n p
-/-- Remainder R of Theorem 4, squarefree divisors represented by prime subsets. -/
-def errorSum (supp : Finset ℕ) (a : ℕ → ℝ) (P : Set ℕ) (Q : Finset ℕ)
-    (g : ℕ → ℕ → ℝ) (z D : ℝ) : ℝ :=
-  ∑ T ∈ (siftingPrimes P z).powerset.filter
-      (fun T => ((∏ p ∈ T, p : ℕ) : ℝ) < (∏ p ∈ Q, p : ℕ) * D),
-    |divisorError supp a g (∏ p ∈ T, p)|
-/-- LEAF. Upper half of Theorem 4 p. 1218 on 1 ≤ s ≤ 3.
-CITED source is Bordignon, Johnston and Starichkova, arXiv 2207.09452,
-Theorem 6 and Table 1. The row at 6100 supplies constants 112 and 114.
-This is the non-strict version already stated by LinearSieveT4. -/
+/-- Upper half of Theorem 4 p. 1218 on 1 ≤ s ≤ 3.
+The existing Rosser assembly supplies the row with constants 112 and 114. -/
 theorem upper_sieve (supp : Finset ℕ) (a : ℕ → ℝ) (P : Set ℕ) (Q : Finset ℕ)
     (g : ℕ → ℕ → ℝ) (z D : ℝ)
     (ha : ∀ n, 0 ≤ a n) (hsupp : ∀ n, n ∉ supp → a n = 0)
@@ -41,7 +20,7 @@ theorem upper_sieve (supp : Finset ℕ) (a : ℕ → ℝ) (P : Set ℕ) (Q : Fin
       (2 * exp eulerMascheroniConstant / (log D / log z) +
         (1 / 8349 : ℝ) * 112 * exp 2 * hS (log D / log z)) * mainMass supp a P g z +
       errorSum supp a P Q g z D := by
-  sorry
+  exact Decomp374e.upper_sieve supp a P Q g z D ha hsupp hP hQ hg hz hprod hzD hs
 end
 end LeanLab.BS2022GRH.Decomp148f
 #print axioms LeanLab.BS2022GRH.Decomp148f.upper_sieve

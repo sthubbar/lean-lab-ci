@@ -19,26 +19,15 @@ upper bound θ(x) < x, giving (6.3) for 599 ≤ x < e¹⁶.
 AI wrote this Lean code, Claude, ROUTE BURST S70 burst-20261122, unit thm10_split.
 Binary Goldbach is OPEN.
 -/
-import Mathlib
-import LeanLab.BS2022GRH.SchoenfeldRW599S76
+import LeanLab.BS2022GRH.SchoenfeldD611S76
+import LeanLab.BS2022GRH.SchoenfeldThetaBounds887
+import LeanLab.BS2022GRH.PrimePowers887
+import LeanLab.Tao2012.Decomp1555a
 
 namespace LeanLab.BS2022GRH.SchoenfeldThm10S70
 open Real
 
 noncomputable section
-
-/-- Schoenfeld 1976 displays (6.7), (6.8), (6.10) and (6.12): the constant `α₅` as a
-function of `ξ`, with `α₁ = log² ξ / (π √ξ)`, `α₂ = log ξ / (π √ξ)`,
-`δ₁ = α₂ (1 + α₂) / (2 + α₂)`, `α₃ = 2 log log ξ - 2 (1 + δ₁)`,
-`α₄ = 2 α₃ - (α₃² + 4.152828) / log ξ` and
-`α₅ = α₄ - α₁/2 - 4 - 8π log(2π) / (√ξ log ξ)`. -/
-def alpha5 (ξ : ℝ) : ℝ :=
-  let a1 := log ξ ^ 2 / (π * √ξ)
-  let a2 := log ξ / (π * √ξ)
-  let d1 := a2 * (1 + a2) / (2 + a2)
-  let a3 := 2 * log (log ξ) - 2 * (1 + d1)
-  let a4 := 2 * a3 - (a3 ^ 2 + 4.152828) / log ξ
-  a4 - a1 / 2 - 4 - 8 * π * log (2 * π) / (√ξ * log ξ)
 
 /-! ### Cited leaves -/
 
@@ -47,7 +36,7 @@ Rosser-Schoenfeld 1975 at m = 1. HARD.
 Under RH, for `x ≥ ξ ≥ 82800`, `|ψ(x) - x|/x < (log x)(log x - α₅)/(8π√x)`. -/
 theorem display_6_11 : RiemannHypothesis → ∀ ξ x : ℝ, 82800 ≤ ξ → ξ ≤ x →
     |Chebyshev.psi x - x| / x < log x * (log x - alpha5 ξ) / (8 * π * √x) := by
-  sorry
+  exact SchoenfeldD611S76.display_6_11_S76
 
 /-- PROVED: Taylor upper bound for `exp` on `[0, 1]`, from `Real.exp_bound`. -/
 theorem exp_upper (x : ℝ) (hx0 : 0 ≤ x) (hx : x ≤ 1) :
@@ -55,15 +44,6 @@ theorem exp_upper (x : ℝ) (hx0 : 0 ≤ x) (hx : x ≤ 1) :
   have h := Real.exp_bound (x := x) (by rw [abs_of_nonneg hx0]; exact hx) (n := 10) (by norm_num)
   rw [abs_of_nonneg hx0] at h
   have := (abs_le.1 h).2
-  push_cast at this ⊢
-  linarith
-
-/-- PROVED: Taylor lower bound for `exp` on `[0, 1]`, from `Real.exp_bound`. -/
-theorem exp_lower (x : ℝ) (hx0 : 0 ≤ x) (hx : x ≤ 1) :
-    ∑ i ∈ Finset.range 10, x ^ i / (Nat.factorial i) - x ^ 10 * (11 / (Nat.factorial 10 * 10)) ≤ exp x := by
-  have h := Real.exp_bound (x := x) (by rw [abs_of_nonneg hx0]; exact hx) (n := 10) (by norm_num)
-  rw [abs_of_nonneg hx0] at h
-  have := (abs_le.1 h).1
   push_cast at this ⊢
   linarith
 
@@ -219,21 +199,25 @@ theorem alpha5_e16 : 2.02 < alpha5 (exp 16) := by
 (6.13). MEDIUM. For `0 < x`, `ψ(x) - θ(x) < 1.02 x^{1/2} + 3 x^{1/3}`. -/
 theorem rs62_3_39 : ∀ x : ℝ, 0 < x →
     Chebyshev.psi x - Chebyshev.theta x < 1.02 * √x + 3 * x ^ ((1 : ℝ) / 3) := by
-  sorry
+  exact PrimePowers887.rs62_3_39_of_bounds
+    (fun _ hy => LeanLab.Tao2012.Decomp1555.rosser_schoenfeld_psi hy)
+    (PrimePowers887.theta_le_of_bounds ThetaInputs224.theta_buthe_1e19
+      ThetaLeavesS63.broadbent2026_row40)
 
 /-- LEAF: Rosser-Schoenfeld 1962 Theorem 18, display (4.5), cited as [10, Theorem 18] in
 Schoenfeld 1976 before (6.15). MEDIUM numerical.
 For `0 < x ≤ 10⁸`, `x - 2.05282 x^{1/2} < θ(x) < x`. -/
 theorem rs62_thm18 : ∀ x : ℝ, 0 < x → x ≤ 10 ^ 8 →
     x - 2.05282 * √x < Chebyshev.theta x ∧ Chebyshev.theta x < x := by
-  sorry
+  exact SchoenfeldThetaBounds887.thm18_of_buthe
+    ThetaLeavesS63.buthe2018_display16 ThetaInputs224.theta_buthe_1e19
 
 /-- LEAF: Rosser-Schoenfeld 1962 Theorem 19, display (4.6), cited as [10, Theorem 19] in
 Schoenfeld 1976 after (6.16). MEDIUM numerical.
 For `0 < x ≤ 1420.9` and for `1423 ≤ x ≤ 10⁸`, `x - 2 x^{1/2} < θ(x)`. -/
 theorem rs62_thm19 : ∀ x : ℝ, (0 < x ∧ x ≤ 1420.9) ∨ (1423 ≤ x ∧ x ≤ 10 ^ 8) →
     x - 2 * √x < Chebyshev.theta x := by
-  sorry
+  exact SchoenfeldThetaBounds887.thm19_of_buthe ThetaLeavesS63.buthe2018_display16
 
 /-- LEAF: Schoenfeld 1976 p. 339, after (6.16): for `599 ≤ x < 1200`, (6.16)
 `θ(x) - x > -(√x log² x)/(8π)` follows from the unpublished Rosser-Walker tables
@@ -243,10 +227,6 @@ theorem rosser_walker_599 : ∀ x : ℝ, 599 ≤ x → x < 1200 →
   exact SchoenfeldRW599S76.rosser_walker_599_S76
 
 /-! ### Proved glue -/
-
-lemma exp_one_pow_lt (n : ℕ) (hn : 0 < n) : exp (n : ℝ) < 2.7182818286 ^ n := by
-  rw [← exp_one_pow]
-  exact pow_lt_pow_left₀ exp_one_lt_d9 (exp_pos 1).le hn.ne'
 
 lemma exp_one_pow_gt (n : ℕ) (hn : 0 < n) : 2.7182818283 ^ n < exp (n : ℝ) := by
   rw [← exp_one_pow]
@@ -448,3 +428,9 @@ end LeanLab.BS2022GRH.SchoenfeldThm10S70
 #print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.alpha5_e16
 #print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.alpha5_23e8
 #print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.loglogxi_bounds
+
+#print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.display_6_11
+
+#print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.rs62_thm18
+#print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.rs62_thm19
+#print axioms LeanLab.BS2022GRH.SchoenfeldThm10S70.rs62_3_39

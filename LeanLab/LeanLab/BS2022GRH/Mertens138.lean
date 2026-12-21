@@ -4,7 +4,7 @@ P0021 journal Lemma 6, p. 1219, and display 9, p. 1222.
 The analytic one-sided bounds are hypotheses, not proved inputs.
 Binary Goldbach is open.
 -/
-import LeanLab.BS2022GRH.Decomp138
+import LeanLab.BS2022GRH.Decomp138Core
 namespace LeanLab.BS2022GRH.Mertens138
 open Real Finset Classical ChenThresholdGRH Decomp138
 
