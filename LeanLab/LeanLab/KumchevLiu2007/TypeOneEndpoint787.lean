@@ -58,7 +58,7 @@ theorem upper_half_type_one_false : ¬ (type_of% @upper_half_type_one) := by
 /-- P0088 page 10, Lemma 3.1 in the length range used in page 11, Case 1.
 The proved divisor-coefficient estimate implies the exact corrected unit
 weight statement. The value of the coefficient at zero is unused. -/
-theorem upper_half_type_one_corrected_clean : type_of% @upper_half_type_one_corrected := by
+theorem upper_half_type_one_corrected_clean_dup : type_of% @upper_half_type_one_corrected := by
   intro A hA
   obtain ⟨B0, hB0, h⟩ := cofactor_typeI628 A hA
   refine ⟨B0, hB0, fun B hB => ?_⟩
