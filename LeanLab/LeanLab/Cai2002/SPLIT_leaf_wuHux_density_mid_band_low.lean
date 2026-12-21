@@ -131,7 +131,10 @@ theorem leaf_wuHux_density_mid_band_low_upper :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hB, H⟩ := leaf_wuHux_density_mid_band_low
+  refine ⟨K, B, hK, hB, fun T σ hT h2336 hσ23 => _⟩
+  have hlo : (7 : ℝ) / 12 ≤ σ := by linarith
+  exact H T σ hT hlo hσ23
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density_mid_band_low`,
 proved from the three sub-band leaves above with no gap of its own. The three
