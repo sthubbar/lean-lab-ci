@@ -204,6 +204,41 @@ private theorem deleted_profile_difference_task794 {ω : ℝ → ℝ} (hω : IsB
     rw [ite_eq_right hdom, ite_eq_right hdom, sub_self, norm_zero]
     exact hsum
 
+/-- Page 53, the deleted density at a variable total exponent. The ordered
+iterated integral equals an integral over the product box. The integrand is
+integrable for the product of three copies of the restricted length measure. -/
+theorem upper_deleted_profile_integral_prod {ω : ℝ → ℝ} (hω : IsBuchstab ω)
+    (hz : ZeroBelowOne ω) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (s : ℝ) :
+    let ν : Measure ℝ := volume.restrict upperBoxSide
+    let f := fun p : ℝ × ℝ × ℝ =>
+      upperDeletedProfileIntegrand ω ε s p.1 p.2.1 p.2.2
+    Integrable f (ν.prod (ν.prod ν)) ∧
+      upperDeletedProfile ω ε s = ∫ p, f p ∂(ν.prod (ν.prod ν)) := by
+  classical
+  dsimp only
+  let ν : Measure ℝ := volume.restrict upperBoxSide
+  let f := fun p : ℝ × ℝ × ℝ => upperDeletedProfileIntegrand ω ε s p.1 p.2.1 p.2.2
+  have : IsFiniteMeasure ν := by
+    constructor
+    simpa only [ν, Measure.restrict_apply_univ, upperBoxSide] using
+      (measure_Ioc_lt_top : volume (Set.Ioc (upperGridReal 0) (upperGridReal 64)) < ⊤)
+  have hf : Measurable f := deleted_profile_measurable_task794 hω hz ε s
+  have hb (p : ℝ × ℝ × ℝ) : ‖f p‖ ≤ 10000 :=
+    deleted_profile_bound_task794 hω hz hε hε8 s p.1 p.2.1 p.2.2
+  have hi : Integrable f (ν.prod (ν.prod ν)) :=
+    Integrable.of_bound hf.aestronglyMeasurable _ (Filter.Eventually.of_forall hb)
+  have hs (a : ℝ) : Integrable (fun bc : ℝ × ℝ => f (a, bc)) (ν.prod ν) :=
+    Integrable.of_bound (hf.comp (measurable_prodMk_left (x := a))).aestronglyMeasurable _
+      (Filter.Eventually.of_forall fun bc => hb (a, bc))
+  refine ⟨hi, ?_⟩
+  unfold upperDeletedProfile
+  simp_rw [intervalIntegral.integral_of_le upper_grid_box_le]
+  rw [integral_prod _ hi]
+  apply integral_congr_ae
+  filter_upwards [] with a
+  rw [integral_prod _ (hs a)]
+  rfl
+
 /-- LEAF: P0069 page 53, the integral over the deleted set E in the display for v1, as a function
 of the total exponent: the profile `upperDeletedProfile` is Lipschitz on `[1, 2]`. The Buchstab
 function is Lipschitz on `[1, infinity)`, the weight `1 / (a b c^2)` is bounded on the box, and
