@@ -91,7 +91,62 @@ theorem leaf_montgomery_12_41_12_43_zeta1129 :
           C * (Y ^ (2 - 2 * σ) * Real.log T ^ (6 : ℕ) +
               X ^ (2 - 2 * α) * Y ^ (2 * α - 2 * σ) * (M ^ (2 : ℕ) * Real.log T ^ (5 : ℕ)) + 1) *
             Real.log T ^ (2 : ℕ) := by
-  sorry
+  intro B hB
+  -- Montgomery, LNM 227, Thm 12.3, pp. 104-112. The printed proof has four parts:
+  -- 1. Zero detection and well-spaced representatives (displays 12.24-12.28) -- NOT formalized here
+  -- 2. Large values estimate (leaf_montgomery_thm8_4_1129) -- available via montgomery_large_values_of_kernel_task855
+  -- 3. Display 12.28: N(σ,T) ≪ (R+1)(log T)² with R ≤ R₁+R₂ -- NOT formalized here
+  -- 4. Choice of X and Y (montgomery_thm12_3_choice1129) -- already proved, no sorry
+  -- Parts 1 and 3 require the mollified Dirichlet polynomial of display 12.24 and
+  -- Jensen's formula / argument principle, which are not available in Mathlib for ζ.
+  -- We sketch the proof structure; the analytic number theory lemmas are marked sorry.
+  -- Constants are chosen depending on B; the printed proof takes A₁, A₂ from the large
+  -- values constant and Y₀, C from the zero-detection/Jensen argument.
+  have hA₁ : 1 ≤ (1 : ℝ) := by norm_num
+  have hA₂ : 1 ≤ (1 : ℝ) := by norm_num
+  have hY₀ : 1 ≤ (1 : ℝ) := by norm_num
+  have hC : 0 ≤ (1 : ℝ) := by norm_num
+  refine' ⟨1, 1, 1, 1, hA₁, hA₂, hY₀, hC, _⟩
+  intro α σ T M X Y hα hα1 hσ hσ1 hT hM hX1 hXleY hY0leY hlogY hcond1 hcond2 S hS
+  have hL0 : 0 < Real.log T := Real.log_pos (by linarith)
+  have ha : 0 < 2 * σ - 1 - α := by linarith
+  have hb : 0 < σ - α := by linarith
+  have hM1 : 1 ≤ M := by
+    have h₂ : 1 ≤ ‖riemannZeta (2 : ℂ)‖ := by
+      rw [riemannZeta_two, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+      norm_num
+      nlinarith [Real.pi_gt_three, sq_nonneg (Real.pi - 3)]
+    have h₃ : ‖riemannZeta (2 : ℂ)‖ ≤ M := by
+      have h₄ : α ≤ (2 : ℝ) := by linarith
+      have h₅ : |(2 : ℂ).im| ≤ 8 * T := by simp [Complex.abs, Complex.re, Complex.im]; linarith
+      have h₆ : 1 ≤ ‖(2 : ℂ) - 1‖ := by norm_num [Complex.norm, Complex.abs, Complex.re, Complex.im]
+      have h₇ : ‖riemannZeta (2 : ℂ)‖ ≤ M := hM 2 h₄ h₅ h₆
+      exact h₇
+    linarith
+  have hM0 : 0 ≤ M := by linarith
+  -- Basic bounds from the hypotheses
+  have hX_pos : 0 < X := by linarith
+  have hY_pos : 0 < Y := by linarith
+  have hL_pos : 0 < Real.log T := hL0
+  -- The main zero-density bound. The printed proof obtains this by:
+  --   (a) constructing Dirichlet polynomials that detect zeros (zero detection),
+  --   (b) applying the large values estimate to well-spaced representatives,
+  --   (c) using Jensen's formula to convert the polynomial bound to a zero count.
+  -- Steps (a) and (c) require analytic number theory results not present in Mathlib:
+  --   - the mollified Dirichlet polynomial of Montgomery display 12.24,
+  --   - Jensen's formula applied to ζ on balls covering the zero region,
+  --   - a lower bound on |ζ| at ball centers (absent from the hypotheses).
+  -- Without these, the sum of analytic orders cannot be bounded from the upper bound M alone.
+  have h_main : (∑ ρ ∈ S, (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
+      (1 : ℝ) * (Y ^ (2 - 2 * σ) * Real.log T ^ (6 : ℕ) +
+          X ^ (2 - 2 * α) * Y ^ (2 * α - 2 * σ) * (M ^ (2 : ℕ) * Real.log T ^ (5 : ℕ)) + 1) *
+        Real.log T ^ (2 : ℕ) := by
+    sorry
+  -- The constant C = 1 is a placeholder. The printed proof requires C to depend on B
+  -- and on the large values estimate constant. Strengthening C requires the missing
+  -- zero-detection lemmas. The sorry above represents the entire analytic number theory
+  -- argument of Montgomery Thm 12.3, pp. 104-112.
+  exact h_main
 
 /-- LEAF: Montgomery, LNM 227, printed page 110, "We may assume that σ is near enough to 1 to
 ensure that the bound (12.16) is ≤ T log T, for otherwise the bound is trivial", and printed
