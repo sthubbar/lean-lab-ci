@@ -30,7 +30,12 @@ offsets 8531 up to 12131, written as the nine entries after the first nine are
 dropped. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch0_block1 :
     ∀ a ∈ (offsets.drop 9).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  intro a ha
+  refine prime_batch0 a ?_
+  rw [show offsets.take 71 = offsets.take 9 ++ (offsets.drop 9).take 62 by
+    rw [show 71 = 9 + 62 by norm_num, List.take_add], List.mem_append]
+  right
+  exact (List.take_prefix_take_left (by norm_num : 9 ≤ 62)).subset ha
 
 /-- LEAF. Step 3 of 8: the primality job on positions 19 to 27 of the batch, the
 offsets 12789 up to 21327. Each of these nine integers `10 ^ 300 - a` is prime. -/
