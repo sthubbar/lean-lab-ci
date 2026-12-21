@@ -13,7 +13,7 @@ displays (6.6) to (6.10) of the proof of Theorem 10.
 AI wrote this Lean code, Claude, ROUTE BURST S76 burst-20261122, unit display_6_11_split.
 Binary Goldbach is OPEN.
 -/
-import LeanLab.BS2022GRH.SchoenfeldThm10S70
+import LeanLab.BS2022GRH.SchoenfeldThm10Core
 
 namespace LeanLab.BS2022GRH.SchoenfeldD611S76
 open Real LeanLab.BS2022GRH.SchoenfeldThm10S70

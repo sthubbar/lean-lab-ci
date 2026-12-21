@@ -1,6 +1,6 @@
 /- AI wrote this Lean code for CODEX task169.
 Theorem 4 and Table 1, journal pp. 1218 and 1219. Goldbach is open. -/
-import LeanLab.BS2022GRH.Decomp148f
+import LeanLab.BS2022GRH.Decomp148fCore
 import LeanLab.AlmostPrimeSums.Decomp1527b
 
 namespace LeanLab.BS2022GRH.DecompC169d

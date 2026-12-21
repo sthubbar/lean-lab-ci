@@ -13,6 +13,7 @@ notes/burst-20261122/BS2022GRH-xi_1e8_split.md. Binary Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SchoenfeldXiS70
 import LeanLab.BS2022GRH.SchoenfeldCount883
+import LeanLab.BS2022GRH.SchoenfeldThetaLast887
 
 namespace LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 open Real Finset LeanLab.BS2022GRH.PaperInputs148 LeanLab.BS2022GRH
@@ -1621,7 +1622,8 @@ theorem thetaBlock_98 : (996237.605223 : ℝ) ≤ thetaBlock 98000000 99000000 �
 of log p over primes p in [99000000, 100000000) is 1000559.9093968951 to ten places. MEDIUM -/
 theorem thetaBlock_99 : (1000559.909396 : ℝ) ≤ thetaBlock 99000000 100000000 ∧
     thetaBlock 99000000 100000000 ≤ 1000559.909397 := by
-  sorry
+  unfold thetaBlock
+  exact SchoenfeldTheta887.theta_window_99
 
 set_option maxRecDepth 100000 in
 /-- PROVED from the 100 block LEAFs: `99987730.01 ≤ θ 10⁸ ≤ 99987730.03`. -/
@@ -3698,3 +3700,5 @@ end LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_97
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_98
 #print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.blockPrimes_99
+
+#print axioms LeanLab.BS2022GRH.SchoenfeldXiBlocksS76.thetaBlock_99
