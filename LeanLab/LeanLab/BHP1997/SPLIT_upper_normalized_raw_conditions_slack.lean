@@ -19,6 +19,26 @@ import LeanLab.BHP1997.Prep1121UpslackRoute
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 
+/-- P0069 pages 3 and 53. The positive local Buchstab profile supplies a
+bounded rescaling with the eventual lower bound and the slack prefix estimate. -/
+theorem upper_slack_rescaled_distribution_of_buchstab
+    {ω : ℝ → ℝ}
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (lam : ℝ → ℕ → ℝ) (Λ : ℝ),
+      (∀ x m, |lam x m| ≤ Λ) ∧
+      (∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, 1 ≤ lam x m) ∧
+      Task308.ShortDistribution ε
+        (ω (1 / upperC4 ε) / upperC4 ε + upperDeletedIntegral ω ε + δ)
+        (upperNormCoeff ε lam) := by
+  obtain ⟨D, c, K, hc, hD, hLip, hconv, hmain⟩ :=
+    upslack_raw_local_density_from_buchstab hω hz hε hε8
+  let v := ω (1 / upperC4 ε) / upperC4 ε + upperDeletedIntegral ω ε + δ
+  obtain ⟨hb, hlo⟩ := upper_slack_factor_exists (v := v) hc hD (hconv δ hδ)
+  exact ⟨fun x m => v / D x m, |v| / c, hb, hlo,
+    upper_slack_short_distribution_of_profile hε hε8 v hc hD hLip hmain⟩
+
 /-- LEAF: P0069 page 53 with display 5.17 on page 51, the rescaling step only. There are `lam` and
 `Lambda` with `|lam x m| <= Lambda` for all `x` and `m`, with `lam` at least one on `rightInterval eps
 x` from some `X` on, and the short distribution condition at the slack density, that is the
@@ -38,8 +58,7 @@ theorem upper_slack_split_rescaled_short_distribution
       Task308.ShortDistribution ε
         (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
           upperDeletedIntegral ω ε + δ) (upperNormCoeff ε lam) := by
-  obtain ⟨lam, Λ, hb, hX, hd, -⟩ := upslack_route h4 h9 hω hz hε hε8 hδ
-  exact ⟨lam, Λ, hb, hX, hd⟩
+  exact upper_slack_rescaled_distribution_of_buchstab hω hz hε hε8 hδ
 
 /-- LEAF: the short mean square condition follows from the short distribution condition for the
 normalized coefficient, with the same rescaling, the same density and the same slack delta. Once the
@@ -51,8 +70,9 @@ argument, so it asks for the transfer only and never for the existence of the re
 what makes it weaker than the target. QUESTION, audit burst-20261122 unit P1122-0104: unfaithful.
 It derives page 3 condition iv, display 1.9 at every modulus up to Q, from condition iii, display 1.8
 at moduli up to a power of log x only, for an arbitrary `lam`. P0069 never argues this way: 1.9 for
-b1 comes from Lemma 29 on page 43 applied to 5.1 and 5.2, see page 53. Superseded by
-`upslack_route`; no caller. Do not prove; do not route through it. -/
+b1 comes from Lemma 29 on page 43 applied to 5.1 and 5.2, see page 53. The exact sealed implication is refuted by
+`upper_slack_split_mean_square_transfer_false_task794` in RefuteUpperSlackTransferTask794.
+The active assembly uses `upslack_route`. -/
 theorem upper_slack_split_mean_square_transfer
     {ω : ℝ → ℝ} {ε δ : ℝ} (hδ : 0 < δ) (lam : ℝ → ℕ → ℝ)
     (hdist : Task308.ShortDistribution ε

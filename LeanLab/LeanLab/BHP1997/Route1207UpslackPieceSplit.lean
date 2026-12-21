@@ -21,21 +21,18 @@ for any coefficient family with the divisor bound (3.1) and display 5.1 over F. 
 paper is [30] Lemma 3.19 and a variant of [8] Lemma 2, both cited. A proved twin exists in the heavy
 lower closure: `S64LowExcCharNP.leaf_char_nonprincipal_of_leaves`, which has exactly the per
 character statement, and `Prep1121LowExc.leaf_lemma29_split` sums it over the characters. This
-file does not import that closure, which is several hundred modules, so the leaf is stated here.
-PROVED here: the combination `route1207_piece_of_51` of 5.1 with Lemma 29 into the exact shape of
-the four pieces, the divisor bounds of the four pieces, the identities of `g_m`, `h_m` and `j_m` as
-sums `sum a_n psi(l, Y^c1)` of Lemma 34 form, the last by a reindexing over the product `p1 p2`, and the four assemblies `route1207_piece_g_split`, `route1207_piece_h_split`,
-`route1207_piece_j_split`, `route1207_piece_kept_split`, each with the statement of the original
-leaf by `type_of%`, and the two wired twins `route1207_raw_nonprincipal_wired` and
-`route1207_nonprincipal_mean_square_wired` of the consumers in Prep1121UpslackLemma29. No sealed
-declaration is used. The only sorry of the file is the one LEAF above.
+file uses that per-character estimate and sums its error with the checked cutoff bound.
+The shared Lemma 29 transfer combines display 5.1 with the per-character Perron estimate.
+The divisor bounds and the convolution identities for g_m, h_m and j_m are proved.
+The four piece assemblies and the two nonprincipal consumers still use open height inputs.
 
-New file, no new definition, no existing statement changed.
-AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
+AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1121UpslackLemma29
 import LeanLab.BHP1997.Prep1122Lemma34Split51
 import LeanLab.BHP1997.Prep1122KeptBoxes
+import LeanLab.BHP1997.S64LowExcCharNonprincipal
+import LeanLab.BHP1997.Prep1121LowExcLemma29
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -68,7 +65,64 @@ theorem route1207_lemma29_nonprincipal
                 (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
               (b x m : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
             C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨K, hK, Cper, hper⟩ := S64LowExcCharNP.leaf_char_nonprincipal_of_leaves b hε hb
+  obtain ⟨C51, hC51⟩ := h51 A hA A hA
+  obtain ⟨Cerr, herr⟩ := Prep1121LowExc.leaf_error_arith hε A hA K hK
+  let C := max (max Cper C51) (max Cerr (max 1 (K * C51 + 1)))
+  refine ⟨C, fun x hx q hq hqQ z hz1 hz2 => ?_⟩
+  have hxPer : Cper ≤ x := ((le_max_left Cper C51).trans (le_max_left _ _)).trans hx
+  have hx51 : C51 ≤ x := ((le_max_right Cper C51).trans (le_max_left _ _)).trans hx
+  have hxErr : Cerr ≤ x := ((le_max_left Cerr _).trans (le_max_right _ _)).trans hx
+  have hC1 : 1 ≤ C := ((le_max_left 1 _).trans (le_max_right Cerr _)).trans (le_max_right _ _)
+  have hCoeff : K * C51 + 1 ≤ C :=
+    ((le_max_right 1 _).trans (le_max_right Cerr _)).trans (le_max_right _ _)
+  have hx1 : 1 ≤ x := hC1.trans hx
+  let Y := x ^ (11 / 20 + ε)
+  let P : ℝ := (q : ℝ) * sieveQ ε x
+  have hY : 0 < Y := Real.rpow_pos_of_pos (by linarith) _
+  have hqPos : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hQPos : (0 : ℝ) < sieveQ ε x := by
+    exact_mod_cast (show 0 < sieveQ ε x by omega)
+  have hP : 0 < P := mul_pos hqPos hQPos
+  have hlog : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
+  let F := ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).erase 1
+  have hF : F = ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1) := by
+    exact (Finset.filter_ne' _ _).symm
+  have hsum := Finset.sum_le_sum (s := F) fun χ hχ => by
+    have hχ1 := (Finset.mem_erase.mp hχ).1
+    have hδ : Thm2.delta χ = 0 := by simp [Thm2.delta, hχ1]
+    have hbound := hper x hxPer q hq hqQ z hz1 hz2 χ hχ1
+    simp only [hδ, zero_mul, sub_zero] at hbound
+    exact hbound
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul] at hsum
+  have hheight := hC51 x hx51 q hq hqQ
+  rw [← hF] at hheight
+  have hweighted := mul_le_mul_of_nonneg_left hheight (mul_nonneg hK (sq_nonneg Y))
+  have hscale := Prep1121LowExc.y_sq_mul_div_T2_sq hY hP
+  have hR : K * Y ^ 2 * (C51 * (Y / (Y / P) ^ 2) * Real.log x ^ (-A)) =
+      (K * C51) * (P ^ 2 * Y * Real.log x ^ (-A)) := by
+    rw [← hscale]
+    ring
+  change _ ≤ K * Y ^ 2 * (C51 * (Y / (Y / P) ^ 2) * Real.log x ^ (-A)) at hweighted
+  rw [hR] at hweighted
+  have hcard : (F.card : ℝ) ≤ (q : ℝ) + 1 := by
+    have hcardUniv : (F.card : ℝ) ≤ (Finset.univ : Finset (DirichletCharacter ℂ q)).card := by
+      exact_mod_cast Finset.card_le_univ F
+    linarith [hcardUniv.trans (Prep1121LowExc.leaf_card_le q hq)]
+  have herror : (F.card : ℝ) * (K * Y * Y ^ (1 / 50 : ℝ)) ≤
+      P ^ 2 * Y * Real.log x ^ (-A) :=
+    (mul_le_mul_of_nonneg_right hcard (by positivity)).trans (herr x hxErr q hq hqQ)
+  have htotal := add_le_add hweighted herror
+  have hfinal := mul_le_mul_of_nonneg_right hCoeff
+    (mul_nonneg (mul_nonneg (sq_nonneg P) hY.le) hlog)
+  change _ ≤ C * P ^ 2 * Y * Real.log x ^ (-A)
+  calc
+    _ ≤ _ := hsum
+    _ ≤ _ := htotal
+    _ = (K * C51 + 1) * (P ^ 2 * Y * Real.log x ^ (-A)) := by ring
+    _ ≤ _ := hfinal
+    _ = _ := by ring
 
 /-- P0069 page 43 with page 3: display 5.1 over F with the set E, together with Lemma 29 over F,
 gives the shape of the four piece leaves of `upslack_route`. The count of E comes from the same
