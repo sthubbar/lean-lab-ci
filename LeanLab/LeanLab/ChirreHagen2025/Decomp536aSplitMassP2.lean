@@ -1,4 +1,5 @@
 import LeanLab.ChirreHagen2025.Decomp536aSplitMass
+import LeanLab.ChirreHagen2025.Decomp536aSplitMassP2Aux
 import LeanLab.PNTPort.ZetaZeros.Sym
 
 /-!
@@ -61,7 +62,9 @@ theorem critical_line_mass (s : Finset ℂ)
       intro z hz
       rw [two_re_inv_of_re_half z (hs z hz).2, div_eq_mul_one_div]
     rw [heq]
-    sorry
+    have hm := lemma43_zero_mass_proof s (fun z hz => by
+      refine ⟨(hs z hz).1, ?_, ?_⟩ <;> rw [(hs z hz).2] <;> norm_num)
+    linarith [lemma43_constant_lt]
   exact hglobal
 
 /-- Euler–Maclaurin leading-term estimate from the ported `riemannZeta1`:
