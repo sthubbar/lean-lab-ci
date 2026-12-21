@@ -23,11 +23,22 @@ parent with its exact type, CONDITIONAL ON the three leaves.
 AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129EM0Count
-import LeanLab.BHP1997.DQSub519Split
+import LeanLab.BHP1997.S64PerronBase
 
 namespace LeanLab.BHP1997.Fable1129EM0Page19
 open Classical Complex DecompC165b LowerShortC165 Fable1129EM0Count
 open scoped BigOperators
+
+/-- The modulus cutoff of P0069 page 3 is at most x in the page 19 count. -/
+theorem sieveQ_le_x_for_page19 {ε x : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hx : 1 ≤ x) : (sieveQ ε x : ℝ) ≤ x := by
+  have hY : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  refine (S64LowExcCharNP.sieveQ_le_sixteenth hY).trans ?_
+  rw [← Real.rpow_mul (zero_le_one.trans hx)]
+  calc
+    _ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx (by linarith)
+    _ = x := Real.rpow_one x
+
 
 /-- LEAF: page 19, "conductor q ≫ L^A for all A" with "β < 1 - ε / max(log q, L^(4/5))", giving
 `|E_q| = 0` for `q ≤ L^B`. P0069 Baker Harman Pintz 1997 page 19. CITED from Prachar [25],
@@ -303,12 +314,8 @@ theorem leaf_page19_zero_count_of_cited {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤
     have hq1' : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq1
     have hx1 : (1 : ℝ) ≤ x := by linarith
     have hqx : (q : ℝ) ≤ x := by
-      have h20 := LeanLab.BHP1997.DQLowerExceptionalMeanSquare.Sub519.sieveQ_le_rpow hε8 hε hx1
       have hq2' : (q : ℝ) ≤ (sieveQ ε x : ℝ) := by exact_mod_cast hq2
-      have : x ^ (1 / 20 : ℝ) ≤ x ^ (1 : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
-      rw [Real.rpow_one] at this
-      linarith
+      exact hq2'.trans (sieveQ_le_x_for_page19 hε hε8 hx1)
     have hδ0 : 0 ≤ ε / Real.log x ^ (4 / 5 : ℝ) :=
       div_nonneg hε.le (Real.rpow_nonneg (by linarith) _)
     have hδ : ε / Real.log x ^ (4 / 5 : ℝ) ≤ 1 / 5 := by

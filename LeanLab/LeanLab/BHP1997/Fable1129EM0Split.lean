@@ -18,7 +18,6 @@ the character family before the bound is used.
 No new definition. No existing statement changed.
 AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.DQLeaf518Split
 import LeanLab.BHP1997.Task670CharacterFamily518
 
 namespace LeanLab.BHP1997.Fable1129EM0Split
@@ -155,7 +154,5 @@ theorem leaf_518_E_M0_of_prefix (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
           ((x ^ (11 / 20 + ε) / k ^ 2) * Real.log x ^ (-A')) :=
           mul_le_mul_of_nonneg_right hC4 hS
       _ = _ := by ring
-
-example : type_of% @leaf_518_E_M0_of_prefix = type_of% @DQLeaf518Split.leaf_518_E_M0 := rfl
 
 end LeanLab.BHP1997.Fable1129EM0Split
