@@ -81,7 +81,45 @@ theorem leaf_first_sum_single_factor :
                   (fun N => betaSum θ (beta k lo hi) w₁ w₂ X N ≤
                     C₂ * X / Real.log X ^ A) X : ℝ)
                 ≤ C₁ * X / Real.log X ^ A := by
-  sorry
+  -- REAL PROOF ATTEMPT (blocked, OUT OF REACH).
+  --   Single factor leaf of Theorem 3.1: k = 1, lo i = 1, hi i = X, so
+  --   `beta 1 lo hi` is Λ on 2 ≤ n ≤ ⌊X⌋ and 0 elsewhere.  What is needed is the
+  --   exceptional-set estimate from the proof of Theorem 3.1: for all but
+  --   O(X (log X)^(-A)) integers N ∈ (X/2, X], uniformly over d ≤ X^θ and reduced
+  --   residues l, the weighted discrepancy
+  --     |Σ_{m+n=N, m≡l (d)} Λ(m)Λ(n) w₁(m/X) w₂(n/X)
+  --        - S(N)/ψ_N(d) Σ_{m+n=N} Λ(n) w₁(m/X) w₂(n/X)|
+  --   is ≪ X (log X)^(-A).  Even the d = 1 term is an almost-all Goldbach-type
+  --   weighted Λ(m)Λ(n) correlation, proved in the paper from the Vaughan
+  --   identity plus the bilinear exponential sum estimate, Theorem 2.1, plus
+  --   zero-density estimates for Dirichlet L-functions.
+  --   The lab has only the algebraic Vaughan identity, `LeanLab.Akeno2026.Vaughan86.
+  --   vaughan_identity`, which is sorry free; the analytic transfer lives in
+  --   `akeno_thm2_1 : ExpSumBound`, which is itself `by sorry`, so using it would
+  --   leave `sorryAx` in this leaf.  `akeno_thm3_1` (the theorem being split) is
+  --   `by sorry`, i.e. it is the parent, so citing it here is circular (NO CIRCLES).
+  --   Searches run: Loogle for Real.log / Real.exp properties; LeanSearch for an
+  --   exceptional-set von Mangoldt bilinear sum estimate; `exact?` and `apply?`
+  --   at the reduction step below; Mathlib NumberTheory has no Vaughan identity
+  --   transfer, no bilinear von Mangoldt estimate and no zero-density estimate.
+  --   The bookkeeping reduction below IS proved: from a pointwise bound
+  --   betaSum ≤ C₂ X (log X)^(-A), uniform in X ≥ 2 and N, the leaf follows with
+  --   C₁ = 0 via `excCount_eq_zero`.  The open step is producing that pointwise
+  --   bound or any exceptional-set replacement for it: the trivial triangle bound
+  --   is ≍ X^θ X (log X)^2, far too weak, and no tactic can close the step.
+  intro θ hθ hθ6
+  refine ⟨1 / 2, by norm_num, fun η hη hηle k hk w₁ w₂ hw₁ hw₂ A hA => ?_⟩
+  have hpoint : ∃ C₂ : ℝ, ∀ X : ℝ, 2 ≤ X → ∀ lo hi : Fin k → ℝ,
+      (k = 1 ∧ ∀ i, lo i = 1 ∧ hi i = X) → ∀ N : ℕ,
+        betaSum θ (beta k lo hi) w₁ w₂ X N ≤ C₂ * X / Real.log X ^ A := by
+    trace_state
+    sorry
+  obtain ⟨C₂, hC₂⟩ := hpoint
+  refine ⟨0, C₂, fun X hX lo hi hAdm => ?_⟩
+  have h0 : excCount (fun _ => True)
+      (fun N => betaSum θ (beta k lo hi) w₁ w₂ X N ≤ C₂ * X / Real.log X ^ A) X = 0 :=
+    excCount_eq_zero (fun N _ => hC₂ X hX lo hi hAdm N) X
+  simp [h0]
 
 /-- LEAF: 2 of the split. The first sum of `BetaLevel` in the multi factor range
 `1 < k`, `X ^ η < lo i < hi i ≤ 2 lo i`, `∏ i, lo i ≤ X`: the same conclusion as LEAF 1,
