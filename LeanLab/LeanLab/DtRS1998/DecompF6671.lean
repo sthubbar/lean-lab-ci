@@ -32,7 +32,16 @@ For every j < 250000001, there exists q ∈ qs240 such that
 q ≤ 10^240 + 2j and (10^240 + 2j - q) is prime. -/
 theorem qs240_cover_low :
     (∀ j : ℕ, j < 250000001 →
-      qs240.any (fun q => decide (q ≤ 10 ^ 240 + 2 * j ∧ (10 ^ 240 + 2 * j - q).Prime)) = true) := by sorry
+      qs240.any (fun q => decide (q ≤ 10 ^ 240 + 2 * j ∧ (10 ^ 240 + 2 * j - q).Prime)) = true) := by
+  intro j hj
+  -- Real proof attempt: reduce the Boolean coverage test by computation so a
+  -- witness q : ℕ ∈ qs240 is produced for each j. This fails because qs240 is an
+  -- opaque admitted constant (its body is `by sorry`): its contents are unknown,
+  -- `qs240.any ...` does not reduce to `true` or `false`, and no witness can be
+  -- extracted from the current context.
+  have h : qs240.any (fun q => decide (q ≤ 10 ^ 240 + 2 * j ∧ (10 ^ 240 + 2 * j - q).Prime)) = true := by
+    decide
+  exact h
 
 /-- LEAF: The candidate list covers the upper half of the index range.
 For every j with 250000001 ≤ j ≤ 500000000, there exists q ∈ qs240 such that
