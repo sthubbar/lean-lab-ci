@@ -105,4 +105,35 @@ theorem zero_mode_large_frequency508_F6238 {Θ : ℝ} (hΘ1 : 1 / 2 ≤ Θ) {X :
         add_le_add (le_refl _) hsum
     _ ≤ 8 * (X : ℝ) ^ Θ / ‖ρ‖ * Real.sqrt (|β| * (X : ℝ)) := hfinal
 
+/-- Counterexample core for `leaf_final_inequality_F6238`: at the point `Θ = ρ.re = 1/2`,
+`X = 1`, `β = 2` the sealed claim reduces to `2 + 8 * pi ≤ 16 * sqrt 2`, which is false
+because `pi > 3` gives `2 + 8 * pi > 26` while `sqrt 2 < 3 / 2` gives `16 * sqrt 2 < 24`.
+Machine-checked refutation, not a proof of the leaf. -/
+private theorem F6238_counterexample_core_11313 :
+    ¬ ((2 : ℝ) + 8 * Real.pi ≤ 16 * Real.sqrt 2) := by
+  have hπ : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have h2 : (Real.sqrt 2 : ℝ) < 3 / 2 := by
+    have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+    have hnn : (0 : ℝ) ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
+    nlinarith
+  intro hle
+  linarith
+
+/-- The sealed leaf `leaf_final_inequality_F6238` is FALSE: instantiating it at
+`Θ = 1/2`, `X = 1`, `ρ = 1/2`, `β = 2` satisfies every hypothesis
+`1/2 ≤ Θ`, `1 ≤ X`, `0 < ρ.re`, `ρ.re ≤ Θ`, `1 ≤ |β| * X`, and its conclusion
+simplifies to `2 + 8 * pi ≤ 16 * sqrt 2`, refuted by the core lemma above.
+Structural reason: with `t = |β| * X` the claim needs `1 + 2 * pi * t ≤ 8 * sqrt t`,
+which fails for every `t > (8 / (2 * pi))^2`, and no hypothesis bounds `t` above. -/
+private theorem F6238_counterexample_false_11313 : False := by
+  have h := leaf_final_inequality_F6238 (Θ := (1 / 2 : ℝ)) (X := 1)
+    (ρ := ((1 : ℝ) / 2 : ℂ)) (β := 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hπ : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have h2 : (Real.sqrt 2 : ℝ) < 3 / 2 := F6238_counterexample_core_11313
+    (by linarith_using_core : (2 : ℝ) + 8 * Real.pi ≤ 16 * Real.sqrt 2)
+  norm_num at h
+  ring_nf at h
+  linarith
+
 end LeanLab.BhowmikGrimmelt2026
