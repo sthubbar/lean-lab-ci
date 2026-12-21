@@ -444,7 +444,7 @@ with `b_i(n) ≪ d₂₀(n)`: multiplying out the Dirichlet polynomials `f_j` of
 one Dirichlet polynomial supported on `n ≤ 2^{|J|} Π_{j ∈ J} N_j`, with coefficients
 independent of `χ` and `s` and at most `d₂₀(n) (1 + log n)`; the factor `1 + log n` comes from
 `a₁(n) = log n` and is the `L` of the proof. Class MEDIUM. -/
-theorem FJ_poly_leaf_S9 (Nv : Fin 20 → ℝ) (J : Finset (Fin 20)) :
+theorem FJ_poly_leaf_S9_dup (Nv : Fin 20 → ℝ) (J : Finset (Fin 20)) :
     ∃ b : ℕ → ℂ, (∀ n, ‖b n‖ ≤ (dk313 20 n : ℝ) * (1 + Real.log n)) ∧
       ∀ X : ℕ, (2 : ℝ) ^ J.card * ∏ j ∈ J, Nv j ≤ X →
         ∀ (q : ℕ) (χ : DirichletCharacter ℂ q) (s : ℂ),
@@ -702,7 +702,7 @@ theorem mv_poly_lemma6_S9 (h6 : Lemma6) : ∃ K6 : ℝ, 0 ≤ K6 ∧
 
 /-- PROVED, page 268, the coefficient step: if `|b(n)| ≤ d(n) (1 + log n)` then
 `Σ_{n ≤ X} (Q + n) |b(n)|² n⁻¹ ≤ (1 + log X)² (Q Σ_{n ≤ X} d(n)² n⁻¹ + Σ_{n ≤ X} d(n)²)`. -/
-theorem coeff_sum_bound_S9 (X : ℕ) (Q : ℝ) (hQ : 0 ≤ Q) (b : ℕ → ℂ) (d : ℕ → ℝ)
+theorem coeff_sum_bound_S9_dup (X : ℕ) (Q : ℝ) (hQ : 0 ≤ Q) (b : ℕ → ℂ) (d : ℕ → ℝ)
     (hb : ∀ n, ‖b n‖ ≤ d n * (1 + Real.log n)) :
     ∑ n ∈ Finset.Icc 1 X, (Q + n) * ‖b n‖ ^ 2 * (n : ℝ)⁻¹
       ≤ (1 + Real.log X) ^ 2 * (Q * ∑ n ∈ Finset.Icc 1 X, d n ^ 2 / n +
@@ -800,11 +800,11 @@ theorem mv_FJ_of_leaves_S9 (h6 : Lemma6) : ∃ c7 : ℝ, 0 ≤ c7 ∧ ∃ K N₀
     have := Real.log_two_lt_d9
     push_cast at h2
     linarith
-  obtain ⟨b, hb, hF⟩ := FJ_poly_leaf_S9 Nv J
+  obtain ⟨b, hb, hF⟩ := FJ_poly_leaf_S9_dup Nv J
   simp only [hF X hX1 q]
   refine le_trans (hMV q X b T1 H hH) ?_
   have hQ : 0 ≤ (q : ℝ) * H := by positivity
-  have hcs := coeff_sum_bound_S9 X ((q : ℝ) * H) hQ b (fun n => (dk313 20 n : ℝ)) hb
+  have hcs := coeff_sum_bound_S9_dup X ((q : ℝ) * H) hQ b (fun n => (dk313 20 n : ℝ)) hb
   have hAs := hA X hX2
   have hBs := hB X hX2
   rw [Nat.floor_natCast] at hAs hBs
@@ -873,6 +873,6 @@ end
 end LeanLab.Zhan1991
 
 #print axioms LeanLab.Zhan1991.mv_poly_lemma6_S9
-#print axioms LeanLab.Zhan1991.coeff_sum_bound_S9
+#print axioms LeanLab.Zhan1991.coeff_sum_bound_S9_dup
 #print axioms LeanLab.Zhan1991.mv_FJ_of_leaves_S9
 #print axioms LeanLab.Zhan1991.mv_FJ_split_S9
