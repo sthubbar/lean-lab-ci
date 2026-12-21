@@ -71,6 +71,70 @@ theorem LEAF_log_deriv_diff_bound (δ : ℝ) (hδ : 100 ≤ |δ|) {t : ℝ}
       gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) -
       (Complex.digamma ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) -
         Complex.log (-(2 * (π : ℂ) * (δ : ℂ) * Complex.I)))‖ ≤ 1 / 100 := by
+  have hδ0 : δ ≠ 0 := by
+    intro h; rw [h, abs_zero] at hδ; norm_num at hδ
+  set s : ℂ := (1 / 2 : ℂ) + (t : ℝ) * Complex.I with hsdef
+  set w : ℂ := -(2 * (π : ℂ) * (δ : ℂ) * Complex.I) with hwdef
+  have hre : s.re = 1 / 2 := by simp [hsdef]
+  have hbase : w ≠ 0 := by simp [hwdef, hδ0, Real.pi_ne_zero]
+  set M : ℂ := Complex.Gamma s * w ^ (-s) with hMdef
+  have hM0 : M ≠ 0 :=
+    mul_ne_zero (Complex.Gamma_ne_zero_of_re_pos (by rw [hre]))
+      (Complex.cpow_ne_zero_iff.mpr (Or.inl hbase))
+  -- The derivative of the main term M z = Γ z w^(-z) is M z * (ψ z - log w), explicitly.
+  have hM' : deriv (fun z : ℂ => Complex.Gamma z * w ^ (-z)) s =
+      M * (Complex.digamma s - Complex.log w) := by
+    have hG : HasDerivAt Complex.Gamma (Complex.Gamma s * Complex.digamma s) s := by
+      have hd : DifferentiableAt Complex.Gamma s :=
+        Complex.differentiableAt_Gamma (by rw [hre]; norm_num)
+      have := Complex.digamma_def
+      have hld : logDeriv Complex.Gamma s = deriv Complex.Gamma s / Complex.Gamma s :=
+        logDeriv_apply _ _
+      rw [show deriv Complex.Gamma s / Complex.Gamma s =
+          Complex.Gamma s * Complex.digamma s from by
+        field_simp [hM0.1, hld, ← this]] at *
+      exact HasDerivAt.deriv hd
+    have hw : HasDerivAt (fun z : ℂ => w ^ (-z)) (-Complex.log w * w ^ (-s)) s := by
+      have hc : HasDerivAt (fun _ : ℂ => w) w s := hasDerivAt_const w s
+      have hneg : HasDerivAt (fun z : ℂ => -z) (-1 : ℂ) s := by simpa using hasDerivAt_id s
+      have := (hc.cpow hneg (Or.inl hbase)).congr_of_eventuallyEq (by
+        funext z; rw [neg_neg])
+      simpa [neg_mul] using this
+    have := (hG.mul hw).deriv
+    field_simp [hM0.1]
+    ring_nf
+    rw [show Complex.Gamma s * Complex.digamma s * w ^ (-s) +
+        Complex.Gamma s * (-Complex.log w * w ^ (-s)) =
+        Complex.Gamma s * w ^ (-s) * (Complex.digamma s - Complex.log w) from by ring]
+    rfl
+  -- The derivative of F is the Mellin transform of the log weighted twisted Gaussian.
+  have hF' : deriv (fun z : ℂ => gaussianMellin δ z) s =
+      mellin (fun x : ℝ => Real.log x • ((exp (-x ^ 2 / 2) : ℂ) * e (δ * x))) s :=
+    (gaussianMellin_hasDerivAt_log δ (by rw [hre])).deriv
+  -- F is nonzero: this is exactly where the first order main term asymptotics enters. The open
+  -- HARD sibling leaf negative_bottom_gaussian_lower_window_mid_high_large_delta_main_term_approx
+  -- in SPLIT_negative_bottom_gaussian_lower_window_mid_high_lipschitz.lean gives it, but citing
+  -- that open leaf would put sorryAx on this theorem, so the bound cannot be closed from proved
+  -- material alone.
+  have hF0 : gaussianMellin δ s ≠ 0 := by
+    sorry
+  rw [hF']
+  have hkey : deriv (fun z : ℂ => gaussianMellin δ z) s / gaussianMellin δ s -
+      (Complex.digamma s - Complex.log w) =
+      (deriv (fun z : ℂ => gaussianMellin δ z) s -
+          M * (Complex.digamma s - Complex.log w)) / gaussianMellin δ s -
+        ((gaussianMellin δ s - M) / gaussianMellin δ s) *
+          (Complex.digamma s - Complex.log w) := by
+    field_simp [hF0]
+    ring
+  rw [hkey, hM']
+  -- Remaining: the two analytic estimates, both instances of the second order main term
+  -- asymptotics of the twisted Gaussian Mellin transform, uniform in |δ| ≥ 100 on the window.
+  -- 1. d/ds log(F/M) = (2 s + 1) / (2 * (2 π δ)^2) + O((2 π δ)^(-4)) uniformly, whose norm is at
+  --    most 4.8 / (2 * (2 π * 100)^2) < 6 * 10^(-6).
+  -- 2. The lower bound ‖F‖ ≥ (99/100) * ‖M‖ from the first order asymptotics.
+  -- Neither exists in Mathlib or in this repository; the first order value version is itself the
+  -- open HARD leaf main_term_approx, so this stays open. See PROGRESS.md.
   sorry
 
 /-- LEAF: The quotient F_δ/M_δ is close to 1 on the window. For |δ| ≥ 100, the relative error is at
