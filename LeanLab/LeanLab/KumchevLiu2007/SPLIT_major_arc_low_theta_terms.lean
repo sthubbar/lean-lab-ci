@@ -2147,11 +2147,13 @@ private theorem kC_low_theta_major_widths (B ε η : ℝ) (hB : 0 ≤ B) (hε : 
   exact ⟨hw, hsum, hw0, hH, hdecay⟩
 
 
-private theorem kC_low_theta_outer_model_mean_square (B ε η : ℝ) (hB : 0 < B) (hε : 0 < ε)
-    (hεmax : ε ≤ 5 / 6) (hη : 0 < η) :
+/-- Display 24 with its explicit arc width conditions. The positive
+frequency decay of the square model is used only on these widths. -/
+theorem outer_square_model_mean_square_of_width (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hεmax : ε ≤ 5 / 6) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℝ in Filter.atTop, ∀ H : ℝ,
-      windowY X ε ^ (2 / 3 + η) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
-      H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+      2 * (Real.log X ^ B) ^ (2 : ℕ) < H →
+      Real.log X ^ B / H ≤ 1 / (4 * Real.sqrt (windowY X ε)) →
       let Y := windowY X ε
       let P := Real.log X ^ B
       (∫ α in Set.Ioc (0 : ℝ) 1 ∩ (majorArcs H P \ majorArcs (Y * P ^ (-2 : ℤ)) P),
@@ -2159,18 +2161,16 @@ private theorem kC_low_theta_outer_model_mean_square (B ε η : ℝ) (hB : 0 < B
   obtain ⟨C, X0, hC, hT⟩ := kC_t2_bound_prop B hB ε hε hεmax
   obtain ⟨Cg, hCg, hG⟩ := kC_b24_gms
   refine ⟨2 * C ^ 2 * (Cg + 1), by positivity, ?_⟩
-  filter_upwards [kC_low_theta_major_widths B ε η hB.le hε hη, Filter.eventually_ge_atTop X0]
-    with X hWidth hX0
-  intro H hlo hhi
+  filter_upwards [Filter.eventually_ge_atTop (3 : ℝ), Filter.eventually_ge_atTop X0]
+    with X hX3 hX0
+  intro H hH hPH
   let Y := windowY X ε
   let P := Real.log X ^ B
-  have hX3 := hWidth.1
   have hXpos : 0 < X := by linarith
   have hlog1 := (Real.le_log_iff_exp_le hXpos).2 (Real.exp_one_lt_three.le.trans hX3)
   have hP1 : 1 ≤ P := Real.one_le_rpow hlog1 hB.le
   have hP : 0 < P := by linarith
   have hY : 0 < Y := Real.rpow_pos_of_pos hXpos _
-  obtain ⟨_, _, _, hH, hPH⟩ := hWidth.2 H hlo hhi
   have hRP : 2 * P < H / P := by
     rw [lt_div_iff₀ hP]
     nlinarith
@@ -2233,6 +2233,23 @@ private theorem kC_low_theta_outer_model_mean_square (B ε η : ℝ) (hB : 0 < B
         mul_le_mul_of_nonneg_left step4 (by positivity)
     _ = 2 * C ^ 2 * (Cg + 1) * (P ^ (5 / 2 : ℝ) / P ^ 3) := by ring
     _ = 2 * C ^ 2 * (Cg + 1) * P ^ (-(1 / 2 : ℝ)) := by rw [hP3]
+
+
+private theorem kC_low_theta_outer_model_mean_square (B ε η : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hεmax : ε ≤ 5 / 6) (hη : 0 < η) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℝ in Filter.atTop, ∀ H : ℝ,
+      windowY X ε ^ (2 / 3 + η) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+      H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+      let Y := windowY X ε
+      let P := Real.log X ^ B
+      (∫ α in Set.Ioc (0 : ℝ) 1 ∩ (majorArcs H P \ majorArcs (Y * P ^ (-2 : ℤ)) P),
+        ‖S2star Y H P α‖ ^ 2) ≤ C * P ^ (-(1 / 2 : ℝ)) := by
+  obtain ⟨C, hC, hcore⟩ := outer_square_model_mean_square_of_width B ε hB hε hεmax
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [kC_low_theta_major_widths B ε η hB.le hε hη, hcore] with X hWidth hcore
+  intro H hlo hhi
+  obtain ⟨_, _, _, hH, hPH⟩ := hWidth.2 H hlo hhi
+  exact hcore H hH hPH
 
 
 /-! ### Private helpers of BlockMajorModels628, restated here because they are private
@@ -4680,6 +4697,54 @@ theorem leaf_termC_low_theta :
   exact prime_pair_integral_le (sub_nonneg.mpr hYX) hY1 Set.inter_subset_left
     (S2star (windowY X ε) H (Real.log X ^ B)) (S2star_memLp_top _ _ _) hD.le
     (ha X hXa H hlo hhi) hP n
+
+/-- Display 24 for lengths at least four times the square root of Y times
+the logarithmic cutoff. The outer model tail uses the same Gauss sum bound. -/
+theorem outer_model_term_of_sqrt_length (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hεhi : ε ≤ 5 / 6) :
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+      4 * Real.sqrt (windowY X ε) * Real.log X ^ B ≤ H →
+      ∀ n : ℕ, ‖termC X (windowY X ε) H (Real.log X ^ B) n‖ ≤
+        C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
+  obtain ⟨D, hD, henergy⟩ := outer_square_model_mean_square_of_width B ε hB hε hεhi
+  obtain ⟨S, hS⟩ := Filter.eventually_atTop.mp
+    (henergy.and (logPower_lt_roughCutoff B ε hε))
+  refine ⟨Real.sqrt (2 * D), max S 3, Real.sqrt_pos.2 (by positivity), ?_⟩
+  intro X H hX hsmall n
+  have hX3 : 3 ≤ X := (le_max_right _ _).trans hX
+  obtain ⟨henergy, hcut⟩ := hS X ((le_max_left _ _).trans hX)
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  have hX1 : 1 ≤ X := by linarith
+  have hX0 : 0 < X := by linarith
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hX1 (by positivity)
+  have hYX : Y ≤ X := by
+    change X ^ (7 / 12 + ε / 2 : ℝ) ≤ X
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le hX1 (by linarith : 7 / 12 + ε / 2 ≤ 1)
+  have hlog1 : 1 ≤ Real.log X := (Real.le_log_iff_exp_le hX0).mpr
+    (Real.exp_one_lt_three.le.trans hX3)
+  have hP1 : 1 ≤ P := Real.one_le_rpow hlog1 hB.le
+  have hP : 0 < P := by linarith
+  have hPinv : P ^ (-2 : ℤ) ≤ 1 := by
+    rw [zpow_neg]
+    exact inv_le_one_of_one_le₀ (one_le_zpow₀ hP1 (by norm_num))
+  have hroot : 0 < Real.sqrt Y := Real.sqrt_pos.mpr (by linarith)
+  have hPsmall : P < Real.sqrt Y := calc
+    _ < Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) := hcut
+    _ ≤ Y ^ (1 / 4 : ℝ) := mul_le_of_le_one_right (by positivity) hPinv
+    _ ≤ _ := by
+      rw [Real.sqrt_eq_rpow]
+      exact Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)
+  have hHpos : 0 < H :=
+    (show 0 < 4 * Real.sqrt Y * P by positivity).trans_le hsmall
+  have hH : 2 * P ^ 2 < H := by
+    nlinarith [mul_lt_mul_of_pos_right hPsmall hP, mul_pos hroot hP]
+  have hwidth : P / H ≤ 1 / (4 * Real.sqrt Y) := by
+    rw [div_le_div_iff₀ hHpos (by positivity), one_mul]
+    linarith only [hsmall]
+  exact prime_pair_integral_le (sub_nonneg.mpr hYX) hY1 Set.inter_subset_left
+    (S2star Y H P) (S2star_memLp_top _ _ _) hD.le (henergy H hH hwidth) hP n
 
 /-- LEAF: P0088 page 7 display 26, the fourth term of display 28 over M0, low theta2 slice. Class HARD.
 CITED. Hypothesis A1.2 for the primes, Siegel Walfisz in short intervals.

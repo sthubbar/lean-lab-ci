@@ -119,7 +119,7 @@ theorem feed1122_two_w_le_const (w : ℝ) (H : ℕ) (hw0 : 0 < w) (hw : w ≤ 1 
 /-- FALSE finding for `leaf_majorant_origin_narrow524`: its universal closure
 fails at `w = 1 / 6`, `H = 100`, where `2 * w = 1 / 3` exceeds the allowed
 constant `1 / 6 + 4 / 101`. -/
-theorem leaf_majorant_origin_narrow524_false :
+theorem leaf_majorant_origin_narrow524_false_dup :
     ¬ (∀ (w : ℝ) (H : ℕ), 0 < w → w ≤ 1 / 6 → 4 ≤ H →
       w + 4 / ((H : ℝ) + 1) < 1 →
       (w + 4 / ((H : ℝ) + 1)) * (1 + cos (π * w)) < 1 →

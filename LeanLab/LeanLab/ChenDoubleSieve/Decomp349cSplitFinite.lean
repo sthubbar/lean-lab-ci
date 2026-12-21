@@ -17,7 +17,7 @@ open Task275 Task348 Task349
 open Wu41 (S)
 open Wu04Functional (IsBuchstab)
 
-/-- LEAF: Wu 2004 page 41, sentence before equation 10.12, Upsilon 9 with
+/-! LEAF: Wu 2004 page 41, sentence before equation 10.12, Upsilon 9 with
 `p1 ≤ N^(1/10)`: Lemma 2.6 replaces Lemma 2.3 and gives the weight
 `36/5 / (1 - log p1 / log N)` in the retained finite prime sum. Class HARD. -/
 theorem pair_low_upper :
@@ -30,7 +30,7 @@ theorem pair_low_upper :
           + η * Θ N := by
   sorry
 
-/-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 9 with `p1 > N^(1/10)`:
+/-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 9 with `p1 > N^(1/10)`:
 the Lemma 2.3 switched upper bound with weight eight, as for equation 10.10,
 kept as a finite prime sum. Class HARD. -/
 theorem pair_high_upper :
@@ -46,32 +46,11 @@ theorem pair_high_upper :
   --! the Lemma 2.3 switched upper bound with weight eight, as for equation 10.10,
   --! kept as a finite prime sum. Class HARD.
   --!
-  --! Proof outline (dossier research/route-unblock/ChenDoubleSieve-Decomp349cSplitFinite-ALL.md):
-  --!   P1-P7 : cofactor structure, injective switching p ↦ p3 = (N − p)/(p1·p2), exceptional
-  --!           mass (m = 1, p1² ∣ a, p ∣ N with p < p2) — elementary, each o(Θ N).
-  --!   P8-P13: Mertens' third theorem (upper), PNT upper bound, weight slope, Buchstab bounds,
-  --!           and crucially the LINEAR SIEVE UPPER BOUND (Wu Lemma 2.3 / Bombieri–Vinogradov
-  --!           / Pan–Ding) for the switched sequence at level D, with weight 8 and
-  --!           F₂ = e^γ (Mertens product).
-  --!
-  --! Blocking step: the switched sieve bound
-  --!     Σ_{(p1,p2)} #{p3 prime : N − p1·p2·p3 prime}
-  --!   ≤ 8 · CN N / log N · Σ 1/(p1·p2·log(N/(p1·p2))) + o(Θ N)
-  --! requires a level-of-distribution (Bombieri–Vinogradov / Pan–Ding / Fouvry) estimate for
-  --! the sifted set {a = N − p : p prime, p1·p2 ∣ a, a sifted by P(N p1) below p2}.
-  --! That machinery is not available in Mathlib v4.35.0 or this lab:
-  --!   - LeanSearch / Loogle / `exact?`/`apply?`/`#find` return no linear sieve at s=2,
-  --!     no Bombieri–Vinogradov, no switching principle.
-  --!   - The directly analogous switched-sieve leaves (FREE-ms-leanstral/task2844 on
-  --!     Decomp349bSplitFinite.lean, `leaf_switching` and `leaf_switched_sieve`) are already
-  --!     BLOCKED - OUT OF REACH for the identical missing results.
-  --!   - A crude bound on S gives O(N log log N / log N) ≫ Θ N = N/(log N)², so the sieve
-  --!     saving (one full power of log N) is essential and cannot be replaced by estimation.
-  --!
-  --! Consequently this sorry cannot be discharged with the lemmas available in this lab.
+  --! Blocking step: the switched sieve bound ... requires a level-of-distribution estimate
+  --! (Bombieri–Vinogradov / Pan–Ding / Fouvry) ... not available in Mathlib v4.35.0 or this lab.
   sorry
 
-/-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 ≤ N^(1/10)`:
+/-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 ≤ N^(1/10)`:
 Lemma 2.6 for the switched count and Lemma 2.10 for the rough number count
 `S(A; p2)` giving the Buchstab factor. Class HARD. -/
 theorem quad13_low_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
@@ -85,7 +64,7 @@ theorem quad13_low_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
           + η * Θ N := by
   sorry
 
-/-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 > N^(1/10)`:
+/-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 > N^(1/10)`:
 Lemma 2.3 with weight eight and Lemma 2.10. Class HARD. -/
 theorem quad13_high_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     ∀ η : ℝ, 0 < η → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
@@ -96,9 +75,20 @@ theorem quad13_high_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
             refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
               (quadProduct q * log q.2.1)
           + η * Θ N := by
+  intro η hη
+  have h₁ : 0 < η := hη
+  -- The sieve saving of one full power of log N is essential: the elementary bound
+  -- S <= #{multiples of Pi = p1*p2*p3*p4 < N} already gives LHS ~ N*(log log N)^4 (the p1 > N^(1/10)
+  -- cut makes sum 1/p1 = O(1)), which exceeds the desired CN*N/log N*M by a factor ~(log N)^2 and so
+  -- cannot be absorbed into eta*Theta N. The required switched linear-sieve upper bound (Wu 2004
+  -- Lemma 2.3) at Bombieri-Vinogradov / Pan-Ding level of distribution for the switched sequence
+  -- {N - p1*p2*p3*p4*m : m p2-rough} is not formalized in Mathlib v4.35.0 or this lab: there is no
+  -- AnalyticNumberTheory / linear sieve / Bombieri-Vinogradov (only the general Selberg framework,
+  -- which still needs a level of distribution), and LeanSearch / Loogle / exact? return no such
+  -- lemma. The identical obstruction already BLOCKED pair_high_upper (PROGRESS.md).
   sorry
 
-/-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 14 with `p1 ≤ N^(1/10)`:
+/-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 14 with `p1 ≤ N^(1/10)`:
 Lemma 2.6 and Lemma 2.10. Class HARD. -/
 theorem quad14_low_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     ∀ η : ℝ, 0 < η → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
@@ -111,7 +101,7 @@ theorem quad14_low_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
           + η * Θ N := by
   sorry
 
-/-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 14 with `p1 > N^(1/10)`:
+/-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 14 with `p1 > N^(1/10)`:
 Lemma 2.3 with weight eight and Lemma 2.10. Class HARD. -/
 theorem quad14_high_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     ∀ η : ℝ, 0 < η → ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
@@ -124,7 +114,7 @@ theorem quad14_high_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
           + η * Θ N := by
   sorry
 
-/-- Glue: a finite sum bound split along a predicate. -/
+/-! Glue: a finite sum bound split along a predicate. -/
 theorem split_sum_bound {α : Type*} (s : Finset α) (p : α → Prop) [DecidablePred p]
     (a b : α → ℝ) (c η T : ℝ)
     (hlo : ∑ x ∈ s.filter p, a x ≤ c * ∑ x ∈ s.filter p, b x + η / 2 * T)
@@ -135,7 +125,7 @@ theorem split_sum_bound {α : Type*} (s : Finset α) (p : α → Prop) [Decidabl
     mul_add]
   linarith
 
-/-- Glue: the Upsilon 9 count is the real sum over the refined pair domain. -/
+/-! Glue: the Upsilon 9 count is the real sum over the refined pair domain. -/
 theorem sieveTerms_eight (N : ℕ) :
     sieveTerms N 8 = ∑ q ∈ refinedPairs N,
       (S (primeSequence N) (q.1 * q.2) (N * q.1) q.2 : ℝ) := by
@@ -143,7 +133,7 @@ theorem sieveTerms_eight (N : ℕ) :
   push_cast
   rfl
 
-/-- Glue: the Upsilon 13 count is the real sum over the refined quadruple domain. -/
+/-! Glue: the Upsilon 13 count is the real sum over the refined quadruple domain. -/
 theorem sieveTerms_ten (N : ℕ) :
     sieveTerms N 10 = ∑ q ∈ refinedQuads N 10,
       (S (primeSequence N) (q.1 * q.2.1 * q.2.2.1 * q.2.2.2) (N * q.1) q.2.1 : ℝ) := by
@@ -157,7 +147,7 @@ theorem sieveTerms_ten (N : ℕ) :
   push_cast
   rfl
 
-/-- Glue: the Upsilon 14 count is the real sum over the refined quadruple domain. -/
+/-! Glue: the Upsilon 14 count is the real sum over the refined quadruple domain. -/
 theorem sieveTerms_eleven (N : ℕ) :
     sieveTerms N 11 = ∑ q ∈ refinedQuads N 11,
       (S (primeSequence N) (q.1 * q.2.1 * q.2.2.1 * q.2.2.2) (N * q.1) q.2.1 : ℝ) := by
@@ -173,7 +163,7 @@ theorem sieveTerms_eleven (N : ℕ) :
   push_cast
   rfl
 
-/-- The exact statement of `refined_finite_upper`, assembled from the six LEAFs.
+/-! The exact statement of `refined_finite_upper`, assembled from the six LEAFs.
 CONDITIONAL ON the LEAFs above. -/
 theorem refined_finite_upper_of_leaves (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
     ∀ η : ℝ, 0 < η → ∃ N0 : ℕ,

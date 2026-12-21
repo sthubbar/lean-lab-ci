@@ -1632,6 +1632,180 @@ private theorem block_large (B : ℝ) (_hB : 0 < B) : ∃ X1 : ℝ, ∀ X : ℝ,
           mul_le_mul_of_nonneg_right (by linarith) h79
       _ = X := hsplit.symm
 
+/-- Display 25 with a finite correction for primes that divide the modulus. -/
+theorem inner_prime_discrepancy_of_prefix
+    (X Y H P M E : ℝ) (hY1 : 1 ≤ Y) (hP1 : 1 ≤ P) (hM : 0 ≤ M)
+    (hH : 2 * P ^ 2 < H) (hhi : H ≤ Y * P ^ (-4 : ℤ))
+    (hA : ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ P →
+      ∀ χ : DirichletCharacter ℂ q, ∀ u v : ℝ, X - Y ≤ u → u ≤ v → v ≤ X →
+        ‖∑ m ∈ (primeWindow X Y).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          ((if m.Prime then χ m else 0) -
+            (if χ = 1 then ((1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0))‖ ≤ M)
+    (hE : ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ P →
+      (((primeWindow X Y).filter (fun m => m.Prime ∧ ¬m.Coprime q)).card : ℝ) ≤ E)
+    (α : ℝ) (hα : α ∈ Set.Ioc (0 : ℝ) 1 ∩ majorArcs (Y * P ^ (-2 : ℤ)) P) :
+    ‖primeSum X Y α - S1star X Y H P α‖ ≤ M * ((1 + 4 * π) * P ^ 3) + E := by
+  have hY : 0 < Y := by linarith
+  have hP : 0 < P := by linarith
+  obtain ⟨hαI, q, hq1, hqP, a, hcop, hclose⟩ := hα
+  have : NeZero q := ⟨by omega⟩
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq1
+  have hHpos : 0 < H := by nlinarith
+  -- M0 lies in M, as in arcs_subset
+  have hP2 : P ^ (-4 : ℤ) ≤ P ^ (-2 : ℤ) := zpow_le_zpow_right₀ hP1 (by norm_num)
+  have hH2 : H ≤ Y * P ^ (-2 : ℤ) := hhi.trans (mul_le_mul_of_nonneg_left hP2 hY.le)
+  have hinv : (Y * P ^ (-2 : ℤ) / P)⁻¹ ≤ (H / P)⁻¹ :=
+    inv_anti₀ (div_pos hHpos hP) (div_le_div_of_nonneg_right hH2 hP.le)
+  have hstar := S1star_on_arc X Y H P α q a hP1 hH hαI hq1 hqP hcop (hclose.trans hinv)
+  have hw : (Y * P ^ (-2 : ℤ) / P)⁻¹ = P ^ 3 / Y := by
+    rw [zpow_neg, zpow_two]; field_simp
+  set β := α - (a : ℝ) / q with hβdef
+  have hqβ : (q : ℝ) * |β| ≤ P ^ 3 / Y := by
+    have e1 : (q : ℝ) * α - a = q * β := by rw [hβdef]; field_simp
+    rw [e1, abs_mul, abs_of_pos hq0, hw] at hclose
+    exact hclose
+  have haU : IsUnit (a : ZMod q) := by
+    obtain ⟨u, v, huv⟩ := hcop
+    refine IsUnit.of_mul_eq_one (u : ZMod q) ?_
+    have := congrArg (fun z : ℤ => (z : ZMod q)) huv
+    simp only [Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, mul_zero,
+      add_zero, Int.cast_one] at this
+    rw [mul_comm]; exact this
+  have hsplit : ∀ m : ℕ, fourier (m : ℤ) (α : AddCircle (1 : ℝ)) =
+      fourier (m : ℤ) ((((a : ℝ) / q : ℝ)) : AddCircle (1 : ℝ)) *
+        fourier (m : ℤ) (β : AddCircle (1 : ℝ)) := by
+    intro m
+    rw [fourier_coe_apply, fourier_coe_apply, fourier_coe_apply, ← Complex.exp_add]
+    congr 1
+    rw [hβdef]; push_cast; ring
+  -- the character expansion of display 25
+  set ψ := (ZMod.stdAddChar (N := q)) with hψ
+  let c : DirichletCharacter ℂ q → ℂ := fun χ =>
+    gaussSum χ⁻¹ ψ * χ (a : ZMod q) / (Nat.totient q : ℂ)
+  let d : DirichletCharacter ℂ q → ℕ → ℂ := fun χ m =>
+    (if m.Prime then χ m else 0) -
+      (if χ = 1 then ((1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)
+  have hc1 : c 1 = ((ArithmeticFunction.moebius q : ℤ) : ℂ) / (Nat.totient q : ℂ) := by
+    simp only [c, inv_one, hψ, gaussSum_one_eq_moebius, MulChar.one_apply haU, mul_one]
+  let good := (primeWindow X Y).filter (fun m => m.Prime ∧ m.Coprime q)
+  let bad := (primeWindow X Y).filter (fun m => m.Prime ∧ ¬m.Coprime q)
+  let phase (m : ℕ) := fourier (m : ℤ) (α : AddCircle (1 : ℝ))
+  have hprime : primeSum X Y α = (∑ m ∈ good, phase m) + ∑ m ∈ bad, phase m := by
+    unfold primeSum
+    have hpart : (primeWindow X Y).filter Nat.Prime = good ∪ bad := by
+      ext m
+      simp only [good, bad, Finset.mem_filter, Finset.mem_union]
+      tauto
+    have hdisj : Disjoint good bad := Finset.disjoint_left.mpr fun m hg hb =>
+      (Finset.mem_filter.mp hb).2.2 (Finset.mem_filter.mp hg).2.2
+    rw [hpart, Finset.sum_union hdisj]
+  have hbad : ‖∑ m ∈ bad, phase m‖ ≤ E := calc
+    _ ≤ ∑ m ∈ bad, ‖phase m‖ := norm_sum_le _ _
+    _ = (bad.card : ℝ) := by simp [phase, fourier_apply, Circle.norm_coe]
+    _ ≤ E := hE q hq1 hqP
+  have hid : (∑ m ∈ good, phase m) - S1star X Y H P α =
+      ∑ χ : DirichletCharacter ℂ q, c χ *
+        ∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ)) := by
+    rw [hstar]
+    unfold good phase T1
+    rw [Finset.sum_filter, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    have hd : ∀ χ : DirichletCharacter ℂ q,
+        c χ * (d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))) =
+        (c χ * (if m.Prime then χ m else 0) -
+          (if χ = 1 then c χ * ((1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)) *
+            fourier (m : ℤ) (β : AddCircle (1 : ℝ)) := by
+      intro χ; simp only [d]; split_ifs <;> ring
+    rw [Finset.sum_congr rfl (fun χ _ => hd χ), ← Finset.sum_mul, Finset.sum_sub_distrib]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [hc1]
+    by_cases hp : m.Prime
+    · by_cases hc : m.Coprime q
+      · have hce : ∑ χ : DirichletCharacter ℂ q, c χ * χ (m : ZMod q) =
+            fourier (m : ℤ) ((((a : ℝ) / q : ℝ)) : AddCircle (1 : ℝ)) :=
+          char_expansion q a m hcop hc
+        simp only [hp, true_and, ite_true]
+        split_ifs
+        rw [hce, hsplit m]
+        ring
+      · have hzero (χ : DirichletCharacter ℂ q) : χ (m : ZMod q) = 0 :=
+          MulChar.map_nonunit χ (fun h => hc ((ZMod.isUnit_iff_coprime _ _).mp h))
+        simp only [hp, hc, hzero, and_false, ite_false, ite_true, mul_zero,
+          Finset.sum_const_zero]
+        ring
+    · simp only [hp, false_and, ite_false, mul_zero, Finset.sum_const_zero]
+      ring
+  -- each W1 by partial summation and A12Corr
+  have hW : ∀ χ : DirichletCharacter ℂ q,
+      ‖∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))‖ ≤
+        M * (1 + 2 * π * |β| * (Y + 1)) := by
+    intro χ
+    refine partial_summation_window X Y _ β hY.le (d χ) ?_
+    intro u v hu huv hv
+    exact hA q hq1 hqP χ u v hu huv hv
+  have hφ : (0 : ℝ) < Nat.totient q := by exact_mod_cast Nat.totient_pos.2 (by omega)
+  have hcn : ∀ χ : DirichletCharacter ℂ q, ‖c χ‖ ≤ Real.sqrt q / (Nat.totient q : ℝ) := by
+    intro χ
+    simp only [c, norm_div, norm_mul, Complex.norm_natCast]
+    have h1 := norm_gaussSum_le_sqrt q χ⁻¹
+    have h2 := DirichletCharacter.norm_le_one χ (a : ZMod q)
+    refine div_le_div_of_nonneg_right ?_ hφ.le
+    calc ‖gaussSum χ⁻¹ ψ‖ * ‖χ (a : ZMod q)‖ ≤ Real.sqrt q * 1 :=
+          mul_le_mul h1 h2 (norm_nonneg _) (Real.sqrt_nonneg _)
+      _ = Real.sqrt q := mul_one _
+  have hcard : (Finset.univ : Finset (DirichletCharacter ℂ q)).card = Nat.totient q := by
+    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
+  have hK0 : 0 ≤ M * (1 + 2 * π * |β| * (Y + 1)) := by
+    have : 0 ≤ 1 + 2 * π * |β| * (Y + 1) := by
+      have := abs_nonneg β; have := Real.pi_pos; positivity
+    exact mul_nonneg (hM) this
+  -- the final arithmetic of display 25 with |beta| at most P^3/(qY)
+  have hs1 : 1 ≤ Real.sqrt q := Real.one_le_sqrt.2 (by exact_mod_cast hq1)
+  have hss : Real.sqrt q * Real.sqrt q = q := Real.mul_self_sqrt hq0.le
+  have hsP : Real.sqrt q ≤ P := by
+    have h := le_mul_of_one_le_right (Real.sqrt_nonneg (q : ℝ)) hs1
+    rw [hss] at h
+    linarith
+  have hP3 : P ≤ P ^ 3 := le_self_pow₀ hP1 (by norm_num)
+  have hsβ : Real.sqrt q * |β| ≤ P ^ 3 / Y := by
+    calc Real.sqrt q * |β| ≤ Real.sqrt q * (Real.sqrt q * |β|) :=
+          le_mul_of_one_le_left (mul_nonneg (Real.sqrt_nonneg _) (abs_nonneg _)) hs1
+      _ = q * |β| := by rw [← mul_assoc, hss]
+      _ ≤ P ^ 3 / Y := hqβ
+  have hinner : Real.sqrt q * (1 + 2 * π * |β| * (Y + 1)) ≤ (1 + 4 * π) * P ^ 3 := by
+    have h1 : Real.sqrt q * |β| * (Y + 1) ≤ 2 * P ^ 3 := by
+      calc Real.sqrt q * |β| * (Y + 1) ≤ P ^ 3 / Y * (2 * Y) :=
+            mul_le_mul hsβ (by linarith) (by positivity) (by positivity)
+        _ = 2 * P ^ 3 := by field_simp
+    have h2 : 2 * π * (Real.sqrt q * |β| * (Y + 1)) ≤ 2 * π * (2 * P ^ 3) :=
+      mul_le_mul_of_nonneg_left h1 (by have := Real.pi_pos; positivity)
+    have h3 : Real.sqrt q * (1 + 2 * π * |β| * (Y + 1)) =
+        Real.sqrt q + 2 * π * (Real.sqrt q * |β| * (Y + 1)) := by ring
+    rw [h3]
+    nlinarith [h2, hsP, hP3]
+  have hgood : ‖(∑ m ∈ good, phase m) - S1star X Y H P α‖ ≤
+      M * ((1 + 4 * π) * P ^ 3) := by
+    rw [hid]
+    calc
+      _ ≤ ∑ χ : DirichletCharacter ℂ q, ‖c χ *
+          ∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))‖ :=
+        norm_sum_le _ _
+      _ ≤ ∑ _χ : DirichletCharacter ℂ q, Real.sqrt q / (Nat.totient q : ℝ) *
+          (M * (1 + 2 * π * |β| * (Y + 1))) := by
+        refine Finset.sum_le_sum fun χ _ => ?_
+        rw [norm_mul]
+        exact mul_le_mul (hcn χ) (hW χ) (norm_nonneg _) (div_nonneg (Real.sqrt_nonneg _) hφ.le)
+      _ = Real.sqrt q * (M * (1 + 2 * π * |β| * (Y + 1))) := by
+        rw [Finset.sum_const, hcard, nsmul_eq_mul]
+        field_simp
+      _ = M * (Real.sqrt q * (1 + 2 * π * |β| * (Y + 1))) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hinner hM
+  rw [hprime, add_sub_right_comm]
+  exact (norm_add_le _ _).trans (add_le_add hgood hbad)
+
 /-- The exact statement of Prep1121DKLMajorCut.S1_sub_S1star_on_M0, from the five
 pieces above and block_large, CONDITIONAL ON A12Corr. No sorry of its own. -/
 private theorem S1_sub_S1star_on_M0_of_leaves (hA : ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
@@ -1675,9 +1849,6 @@ private theorem S1_sub_S1star_on_M0_of_leaves (hA : ∀ B : ℝ, 0 < B → ∀ �
   set P := Real.log X ^ B with hPdef
   have hP : 0 < P := by linarith
   have hY : 0 < Y := by linarith
-  obtain ⟨hαI, q, hq1, hqP, a, hcop, hclose⟩ := hα
-  have : NeZero q := ⟨by omega⟩
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq1
   -- the block range gives H above 2 P^2
   have hP4 : P ^ (-4 : ℤ) = (P ^ 4)⁻¹ := by rw [zpow_neg]; norm_cast
   have hH : 2 * P ^ 2 < H := by
@@ -1686,153 +1857,30 @@ private theorem S1_sub_S1star_on_M0_of_leaves (hA : ∀ B : ℝ, 0 < B → ∀ �
       mul_lt_mul_of_pos_right (k6.trans_le hX718) (by positivity)
     rw [hP4] at hlo
     linarith
-  have hHpos : 0 < H := by nlinarith
-  -- M0 lies in M, as in arcs_subset
-  have hP2 : P ^ (-4 : ℤ) ≤ P ^ (-2 : ℤ) := zpow_le_zpow_right₀ hP1 (by norm_num)
-  have hH2 : H ≤ Y * P ^ (-2 : ℤ) := hhi.trans (mul_le_mul_of_nonneg_left hP2 hY.le)
-  have hinv : (Y * P ^ (-2 : ℤ) / P)⁻¹ ≤ (H / P)⁻¹ :=
-    inv_anti₀ (div_pos hHpos hP) (div_le_div_of_nonneg_right hH2 hP.le)
-  have hstar := S1star_on_arc X Y H P α q a hP1 hH hαI hq1 hqP hcop (hclose.trans hinv)
-  have hw : (Y * P ^ (-2 : ℤ) / P)⁻¹ = P ^ 3 / Y := by
-    rw [zpow_neg, zpow_two]; field_simp
-  set β := α - (a : ℝ) / q with hβdef
-  have hqβ : (q : ℝ) * |β| ≤ P ^ 3 / Y := by
-    have e1 : (q : ℝ) * α - a = q * β := by rw [hβdef]; field_simp
-    rw [e1, abs_mul, abs_of_pos hq0, hw] at hclose
-    exact hclose
-  -- no prime of the window divides q
-  have hcopm : ∀ m ∈ primeWindow X Y, m.Prime → Nat.Coprime m q := by
-    intro m hm hp
-    simp only [primeWindow, Finset.mem_filter] at hm
-    have hmX : X - Y ≤ (m : ℝ) := hm.2.1
-    have hqm : (q : ℝ) < m := by linarith
-    refine (Nat.Prime.coprime_iff_not_dvd hp).2 (fun h => ?_)
-    have h' := Nat.le_of_dvd (by omega) h
-    have h'' : (m : ℝ) ≤ q := by exact_mod_cast h'
-    linarith
-  have haU : IsUnit (a : ZMod q) := by
-    obtain ⟨u, v, huv⟩ := hcop
-    refine IsUnit.of_mul_eq_one (u : ZMod q) ?_
-    have := congrArg (fun z : ℤ => (z : ZMod q)) huv
-    simp only [Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, mul_zero,
-      add_zero, Int.cast_one] at this
-    rw [mul_comm]; exact this
-  have hsplit : ∀ m : ℕ, fourier (m : ℤ) (α : AddCircle (1 : ℝ)) =
-      fourier (m : ℤ) ((((a : ℝ) / q : ℝ)) : AddCircle (1 : ℝ)) *
-        fourier (m : ℤ) (β : AddCircle (1 : ℝ)) := by
-    intro m
-    rw [fourier_coe_apply, fourier_coe_apply, fourier_coe_apply, ← Complex.exp_add]
-    congr 1
-    rw [hβdef]; push_cast; ring
-  -- the character expansion of display 25
-  set ψ := (ZMod.stdAddChar (N := q)) with hψ
-  let c : DirichletCharacter ℂ q → ℂ := fun χ =>
-    gaussSum χ⁻¹ ψ * χ (a : ZMod q) / (Nat.totient q : ℂ)
-  let d : DirichletCharacter ℂ q → ℕ → ℂ := fun χ m =>
-    (if m.Prime then χ m else 0) -
-      (if χ = 1 then ((1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)
-  have hc1 : c 1 = ((ArithmeticFunction.moebius q : ℤ) : ℂ) / (Nat.totient q : ℂ) := by
-    simp only [c, inv_one, hψ, gaussSum_one_eq_moebius, MulChar.one_apply haU, mul_one]
-  have hid : primeSum X Y α - S1star X Y H P α =
-      ∑ χ : DirichletCharacter ℂ q, c χ *
-        ∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ)) := by
-    rw [hstar]
-    unfold primeSum T1
-    rw [Finset.sum_filter, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun m hm => ?_)
-    have hd : ∀ χ : DirichletCharacter ℂ q,
-        c χ * (d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))) =
-        (c χ * (if m.Prime then χ m else 0) -
-          (if χ = 1 then c χ * ((1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)) *
-            fourier (m : ℤ) (β : AddCircle (1 : ℝ)) := by
-      intro χ; simp only [d]; split_ifs <;> ring
-    rw [Finset.sum_congr rfl (fun χ _ => hd χ), ← Finset.sum_mul, Finset.sum_sub_distrib]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    rw [hc1]
-    by_cases hp : m.Prime
-    · have hce : ∑ χ : DirichletCharacter ℂ q, c χ * χ (m : ZMod q) =
-          fourier (m : ℤ) ((((a : ℝ) / q : ℝ)) : AddCircle (1 : ℝ)) :=
-        char_expansion q a m hcop (hcopm m hm hp)
-      simp only [hp, ite_true]
-      rw [hce, hsplit m]
-      ring
-    · simp only [hp, ite_false, mul_zero, Finset.sum_const_zero]
-      ring
-  -- each W1 by partial summation and A12Corr
-  have hW : ∀ χ : DirichletCharacter ℂ q,
-      ‖∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))‖ ≤
-        CA * Y * P ^ (-5 : ℤ) * (1 + 2 * π * |β| * (Y + 1)) := by
-    intro χ
-    refine partial_summation_window X Y _ β hY.le (d χ) ?_
-    intro u v hu huv hv
-    exact hA' X hXA q hq1 hqP χ u v hu huv hv
-  have hφ : (0 : ℝ) < Nat.totient q := by exact_mod_cast Nat.totient_pos.2 (by omega)
-  have hcn : ∀ χ : DirichletCharacter ℂ q, ‖c χ‖ ≤ Real.sqrt q / (Nat.totient q : ℝ) := by
-    intro χ
-    simp only [c, norm_div, norm_mul, Complex.norm_natCast]
-    have h1 := norm_gaussSum_le_sqrt q χ⁻¹
-    have h2 := DirichletCharacter.norm_le_one χ (a : ZMod q)
-    refine div_le_div_of_nonneg_right ?_ hφ.le
-    calc ‖gaussSum χ⁻¹ ψ‖ * ‖χ (a : ZMod q)‖ ≤ Real.sqrt q * 1 :=
-          mul_le_mul h1 h2 (norm_nonneg _) (Real.sqrt_nonneg _)
-      _ = Real.sqrt q := mul_one _
-  have hcard : (Finset.univ : Finset (DirichletCharacter ℂ q)).card = Nat.totient q := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
-  have hP5 : 0 < P ^ (-5 : ℤ) := zpow_pos hP _
-  have hK0 : 0 ≤ CA * Y * P ^ (-5 : ℤ) * (1 + 2 * π * |β| * (Y + 1)) := by
-    have : 0 ≤ 1 + 2 * π * |β| * (Y + 1) := by
-      have := abs_nonneg β; have := Real.pi_pos; positivity
-    exact mul_nonneg (mul_nonneg (mul_nonneg hCA.le hY.le) hP5.le) this
-  -- the final arithmetic of display 25 with |beta| at most P^3/(qY)
-  have hs1 : 1 ≤ Real.sqrt q := Real.one_le_sqrt.2 (by exact_mod_cast hq1)
-  have hss : Real.sqrt q * Real.sqrt q = q := Real.mul_self_sqrt hq0.le
-  have hsP : Real.sqrt q ≤ P := by
-    have h := le_mul_of_one_le_right (Real.sqrt_nonneg (q : ℝ)) hs1
-    rw [hss] at h
-    linarith
-  have hP3 : P ≤ P ^ 3 := le_self_pow₀ hP1 (by norm_num)
-  have hsβ : Real.sqrt q * |β| ≤ P ^ 3 / Y := by
-    calc Real.sqrt q * |β| ≤ Real.sqrt q * (Real.sqrt q * |β|) :=
-          le_mul_of_one_le_left (mul_nonneg (Real.sqrt_nonneg _) (abs_nonneg _)) hs1
-      _ = q * |β| := by rw [← mul_assoc, hss]
-      _ ≤ P ^ 3 / Y := hqβ
-  have hinner : Real.sqrt q * (1 + 2 * π * |β| * (Y + 1)) ≤ (1 + 4 * π) * P ^ 3 := by
-    have h1 : Real.sqrt q * |β| * (Y + 1) ≤ 2 * P ^ 3 := by
-      calc Real.sqrt q * |β| * (Y + 1) ≤ P ^ 3 / Y * (2 * Y) :=
-            mul_le_mul hsβ (by linarith) (by positivity) (by positivity)
-        _ = 2 * P ^ 3 := by field_simp
-    have h2 : 2 * π * (Real.sqrt q * |β| * (Y + 1)) ≤ 2 * π * (2 * P ^ 3) :=
-      mul_le_mul_of_nonneg_left h1 (by have := Real.pi_pos; positivity)
-    have h3 : Real.sqrt q * (1 + 2 * π * |β| * (Y + 1)) =
-        Real.sqrt q + 2 * π * (Real.sqrt q * |β| * (Y + 1)) := by ring
-    rw [h3]
-    nlinarith [h2, hsP, hP3]
+  have hnone (q : ℕ) (_hq : 1 ≤ q) (hqP : (q : ℝ) ≤ P) :
+      (((primeWindow X Y).filter (fun m => m.Prime ∧ ¬m.Coprime q)).card : ℝ) ≤ 0 := by
+    have hempty : (primeWindow X Y).filter (fun m => m.Prime ∧ ¬m.Coprime q) = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro m hm
+      obtain ⟨hm, hp, hn⟩ := Finset.mem_filter.mp hm
+      have hmX : X - Y ≤ (m : ℝ) := (Finset.mem_filter.mp hm).2.1
+      have hqm : (q : ℝ) < m := by linarith
+      apply hn
+      apply (Nat.Prime.coprime_iff_not_dvd hp).mpr
+      intro h
+      have hpq : (m : ℝ) ≤ q := by exact_mod_cast Nat.le_of_dvd (by omega : 0 < q) h
+      linarith
+    simp [hempty]
+  have h := inner_prime_discrepancy_of_prefix X Y H P (CA * Y * P ^ (-5 : ℤ)) 0
+    hY1 hP1 (by positivity) hH hhi (hA' X hXA) hnone α hα
   have hpow : P ^ (-5 : ℤ) * P ^ 3 = P ^ (-2 : ℝ) := by
     rw [show (-2 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, Real.rpow_intCast, ← zpow_natCast,
       ← zpow_add₀ hP.ne']
     norm_num
-  rw [hid]
-  calc ‖∑ χ : DirichletCharacter ℂ q, c χ *
-          ∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))‖
-      ≤ ∑ χ : DirichletCharacter ℂ q, ‖c χ *
-          ∑ m ∈ primeWindow X Y, d χ m * fourier (m : ℤ) (β : AddCircle (1 : ℝ))‖ :=
-        norm_sum_le _ _
-    _ ≤ ∑ _χ : DirichletCharacter ℂ q, Real.sqrt q / (Nat.totient q : ℝ) *
-          (CA * Y * P ^ (-5 : ℤ) * (1 + 2 * π * |β| * (Y + 1))) := by
-        refine Finset.sum_le_sum fun χ _ => ?_
-        rw [norm_mul]
-        exact mul_le_mul (hcn χ) (hW χ) (norm_nonneg _) (div_nonneg (Real.sqrt_nonneg _) hφ.le)
-    _ = Real.sqrt q * (CA * Y * P ^ (-5 : ℤ) * (1 + 2 * π * |β| * (Y + 1))) := by
-        rw [Finset.sum_const, hcard, nsmul_eq_mul]
-        field_simp
-    _ = CA * Y * P ^ (-5 : ℤ) * (Real.sqrt q * (1 + 2 * π * |β| * (Y + 1))) := by ring
-    _ ≤ CA * Y * P ^ (-5 : ℤ) * ((1 + 4 * π) * P ^ 3) :=
-        mul_le_mul_of_nonneg_left hinner (mul_nonneg (mul_nonneg hCA.le hY.le) hP5.le)
+  refine h.trans (le_of_eq ?_)
+  calc
     _ = CA * (1 + 4 * π) * Y * (P ^ (-5 : ℤ) * P ^ 3) := by ring
-    _ = CA * (1 + 4 * π) * Y * P ^ (-2 : ℝ) := by rw [hpow]
+    _ = _ := by rw [hpow]
 
 /-! ### Corrected prime-character input, without the refuted level-q statement. -/
 

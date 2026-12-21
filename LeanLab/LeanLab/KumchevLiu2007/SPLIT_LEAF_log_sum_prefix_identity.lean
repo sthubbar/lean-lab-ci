@@ -20,14 +20,16 @@ attribute [local instance] Classical.propDecidable
 ⌈u⌉₊ ≤ ⌈v⌉₊, so the lower endpoint of the integer interval never exceeds
 the upper prefix bound. -/
 theorem LEAF_ceil_mono (u v : ℝ) (huv : u ≤ v) : ⌈u⌉₊ ≤ ⌈v⌉₊ := by
-  sorry
+  exact Nat.ceil_mono huv
 
 /-- LEAF: Step 2, conversion of the closed integer interval with upper
 endpoint N - 1 into a half-open interval.  For naturals m ≤ N with 1 ≤ N,
 Finset.Icc m (N - 1) equals Finset.Ico m N. -/
 theorem LEAF_interval_Icc_eq_Ico (m N : ℕ) (hm : m ≤ N) (hN : 1 ≤ N) :
     Finset.Icc m (N - 1) = Finset.Ico m N := by
-  sorry
+  have h := (Finset.Ico_succ_right_eq_Icc m (N - 1)).symm
+  change Finset.Icc m (N - 1) = Finset.Ico m (N - 1 + 1) at h
+  rwa [Nat.sub_add_cancel hN] at h
 
 /-- LEAF: Step 3, the prefix-difference identity for finite sums over the
 natural numbers.  For every function f : ℕ → ℝ and naturals m ≤ N, the sum
@@ -43,7 +45,8 @@ then ⌈u⌉₊ = 0 as well, because the natural ceiling is nonnegative and
 monotone. -/
 theorem LEAF_ceil_zero_of_ceil_le_zero (u v : ℝ) (huv : u ≤ v) (hv : ⌈v⌉₊ = 0) :
     ⌈u⌉₊ = 0 := by
-  sorry
+  have h := Nat.ceil_mono huv
+  omega
 
 /-- LEAF: Step 5, the value of the summand at zero.  In Lean's real
 division and logarithm conventions, 1 / Real.log (0 : ℕ) = 0, so the

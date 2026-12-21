@@ -19,7 +19,7 @@ open Real Finset
 
 /-- FALSE finding for `leaf_majorant_origin_wide524`: its universal closure
 fails at `w = 1 / 3`, `H = 100`. -/
-theorem leaf_majorant_origin_wide524_false :
+theorem leaf_majorant_origin_wide524_false_dup :
     ¬ (∀ (w : ℝ) (H : ℕ), 0 < w → 1 / 6 < w → w ≤ 1 / 3 → 4 ≤ H →
       w + 4 / ((H : ℝ) + 1) < 1 →
       (w + 4 / ((H : ℝ) + 1)) * (1 + cos (π * w)) < 1 →

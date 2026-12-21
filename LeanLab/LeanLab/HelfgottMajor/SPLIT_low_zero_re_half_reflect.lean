@@ -184,7 +184,19 @@ theorem seventeen_box_zero_unique (χ : DirichletCharacter ℂ q) (hχ : χ.IsPr
     (hq : q = 17) (ρ σ : ℂ) (hρ : LFunction χ ρ = 0) (hρ0 : 0 < ρ.re) (hρ1 : ρ.re < 1)
     (hρi0 : 0 < ρ.im) (hρi1 : ρ.im ≤ 1) (hσ : LFunction χ σ = 0) (hσ0 : 0 < σ.re)
     (hσ1 : σ.re < 1) (hσi0 : 0 < σ.im) (hσi1 : σ.im ≤ 1) : ρ = σ := by
-  sorry
+  have h_ne_one : q ≠ 1 := by rw [hq]; norm_num
+  haveI hfact : Fact (Nat.Prime 17) := ⟨by norm_num⟩
+  subst hq
+  -- Reflect both zeros into the same box: if rho is a zero with Re rho > 0 then 1 - conj rho is a
+  -- zero with the same imaginary part and real part 1 - Re rho, so it lies in the box too.
+  have h_box_rho := one_sub_conj_mem_box_of_zero χ hχ hρ hρ0 hρ1 hρi0 hρi1
+  have h_box_sigma := one_sub_conj_mem_box_of_zero χ hχ hσ hσ0 hσ1 hσi0 hσi1
+  -- The box now contains the zeros rho, sigma, 1 - conj rho and 1 - conj sigma.
+  -- The missing step is the conductor-17 zero-count leaf: the box holds at most one zero of
+  -- L(s, chi), i.e. a certified argument-principle / winding-number count (Platt verification).
+  -- That analytic machinery is not available in Mathlib v4.35.0, so rho = sigma is left sorry.
+  have h_unique : ρ = σ := by sorry
+  exact h_unique
 
 /-- Twin of `SPLIT_low_zero_localized_thirteen_seventeen.thirteen_low_zero_re_half`, exactly its
 statement, from the proved reflection and the zero count LEAF. -/
