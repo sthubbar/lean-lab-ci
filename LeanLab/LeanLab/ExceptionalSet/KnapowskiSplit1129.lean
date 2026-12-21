@@ -2,6 +2,7 @@ import LeanLab.ExceptionalSet.DeuringHeilbronnSplit1129
 import LeanLab.PNTPort.DirichletZF.Landau
 import LeanLab.PNTPort.DirichletZF.SiegelSigns
 import LeanLab.ExceptionalSet.RealZeroLower672
+import LeanLab.ExceptionalSet.KnapowskiSplit1129H4
 
 /-!
 The single modulus Deuring Heilbronn repulsion, the LEAF
@@ -443,7 +444,7 @@ theorem leaf_knapowski_display64_1129 : ∃ c₀ a b c K : ℝ,
           χ.LFunction ρ₀ * (χ * χ₁).LFunction (ρ₀ + ((1 - β₁ : ℝ) : ℂ)) = 0 →
           Real.exp (-(c * ((1 - ρ₀.re) * Real.log (m * (1 + |ρ₀.im|))))) <
             primePowSum1129 χ₁ (1 - β₁) a b (m * (1 + |ρ₀.im|)) := by
-  sorry
+  simpa only [primePowSum1129] using ks1129_leaf_knapowski_display64_1129
 
 /-- Knapowski 1962 sections 2 to 6: lemma (ii) and display (6.4) together.
 AI wrote the Lean code. Binary Goldbach is open. -/
@@ -493,7 +494,7 @@ theorem leaf_knapowski_sections7to8_1129 : ∀ c₈ a b c : ℝ,
         ∀ X lam : ℝ, (m : ℝ) ≤ X → c₈ ≤ lam →
           Real.exp (-(c * lam)) < primePowSum1129 χ₁ (1 - β₁) a b X →
           c₆ * Real.exp (-(c₇ * lam)) < (1 - β₁) * Real.log X := by
-  sorry
+  simpa only [primePowSum1129] using ks1129_leaf_knapowski_sections7to8_1129
 
 /-- Knapowski 1962 page 169 display (2.1), with its standing hypotheses.
 AI wrote the Lean code. Binary Goldbach is open. -/
