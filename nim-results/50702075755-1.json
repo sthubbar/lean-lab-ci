@@ -1,0 +1,199 @@
+{
+ "run_id": "50702075755",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "956353aafc73938c7a5627de04b4d18b5fa7a91d",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cray_high_blocks_k_lt_2500.lean",
+   "declaration": "cray_high_blocks_k_1500_2000",
+   "tactic": "nim cloudflare gpt-oss-120b",
+   "provider": "cloudflare",
+   "line": 79,
+   "old": "  sorry",
+   "new": "  intro k hk hk'\n  exact cray_high_blocks_k_lt_2500 k (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122VeryLowNoZero.lean",
+   "declaration": "noLowZero_level_seventeen",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 131,
+   "old": "  sorry",
+   "new": "  subst hq\n  intro \u03c1 hL h0 h1 ht0\n  by_cases ht1 : \u03c1.im \u2264 1\n  \u00b7 have hband : ((17 : \u2115) : \u211d) * (1 : \u211d) \u2264 2 * Real.pi * Real.exp 1 := by\n      norm_num\n      nlinarith [Real.pi_gt_d4, Real.exp_one_gt_d9]\n    have hmem : \u03c1 \u2208 stripZeros \u03c7 (1 : \u211d) := by\n      refine \u27e8hL, h0, h1, ?_\u27e9\n      rw [abs_of_pos ht0]\n      exact ht1\n    exact very_low_no_zero_of_im_pos_le_one \u03c7 h\u03c7 (T := (1 : \u211d)) (by norm_num) hband \u03c1 hmem ht0\n  \u00b7 exact not_le.mp ht1",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6813.lean",
+   "declaration": "leaf_chunk74_4",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 60,
+   "old": "    \u2203 d \u2208 offsets, (x + d).Prime := by sorry",
+   "new": "    \u2203 d \u2208 offsets, (x + d).Prime := by\n      intro x hx0 hx1 he\n      generalize hk : x / 500000 = k\n      have h0 : 1496 \u2264 k := by omega\n      have h1 : k \u2264 1499 := by omega\n      interval_cases k\n      \u00b7 exact Certificate294.offset_window (x0 := 748000000) (x1 := 748499998)\n          (lo := 748000189) (W := 899349) (Ds := offsets)\n          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel)\n          (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 748500000) (x1 := 748999998)\n          (lo := 748500189) (W := 899349) (Ds := offsets)\n          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel)\n          (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 749000000) (x1 := 749499998)\n          (lo := 749000189) (W := 899349) (Ds := offsets)\n          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel)\n          (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 749500000) (x1 := 749999998)\n          (lo := 749500189) (W := 899349) (Ds := offsets)\n          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel)\n          (by omega) (by omega) (Nat.dvd_sub he (by decide))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cray_high_blocks_k_lt_2500.lean",
+   "result": "1 sites closed",
+   "seconds": 1713
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_large_modulus_short_shift.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122VeryLowNoZero.lean",
+   "result": "1 sites closed",
+   "seconds": 377
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp396d.lean",
+   "result": "0 sites closed",
+   "seconds": 65
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/Decomp88.lean",
+   "result": "0 sites closed",
+   "seconds": 115
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window.lean",
+   "result": "0 sites closed",
+   "seconds": 1733
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/Char1122.lean",
+   "result": "0 sites closed",
+   "seconds": 270
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF6813.lean",
+   "result": "1 sites closed",
+   "seconds": 699
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF7577.lean",
+   "result": "0 sites closed",
+   "seconds": 258
+  }
+ ],
+ "summary": {
+  "requests": 23,
+  "http429": 1,
+  "http_other": 3,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 9,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 8839
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 945.2941970825195,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 4,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 3,
+   "http429": 1,
+   "neurons": 0,
+   "points": 83.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 29159
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
