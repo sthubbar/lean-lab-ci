@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j1
+import LeanLab.ExceptionalSet.UnfilteredBlock745
 
 /-!
 Split of `Decomp553c.leaf_low_j1_large_phase_localizes`, the localization of large
@@ -48,7 +49,37 @@ theorem leaf_low_j1_parity_shift (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
             (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) <
               ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),
                 eC ((t - (h : ℝ) / 2) * F γ n)‖ := by
-  sorry
+  classical
+  obtain ⟨k, hk, hpar⟩ :=
+    LeanLab.ExceptionalSet.ParityRemoval745.parity_block_of_small_shifts γ h1 h2
+      (fun N => (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4))
+      (fun N => Finset.filter_subset _ _) 1
+  refine ⟨k, hk, fun κ hκ hκk => ?_⟩
+  obtain ⟨N₀, hpar⟩ := hpar κ hκ hκk
+  refine ⟨N₀, fun N hN t _ hlarge => ?_⟩
+  by_contra hno
+  push_neg at hno
+  have hsmall := hpar N hN t (fun h hh => by
+    have hh' : (|((-h : ℤ) : ℝ)|) ≤ calE γ κ N ^ (2 : ℝ) := by
+      rw [Int.cast_neg, abs_neg]
+      exact hh
+    have hkey := hno (-h) hh'
+    have he : t + (h : ℝ) / 2 = t - (((-h : ℤ)) : ℝ) / 2 := by push_cast; ring
+    rw [he]
+    exact hkey)
+  have hset : indices_low_j1 γ N =
+      ((Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4)).filter
+        (fun n : ℕ => Even (nu γ n + (1 : ℤ))) := by
+    unfold indices_low_j1
+    rw [Finset.filter_filter, Finset.filter_filter]
+    refine Finset.filter_congr (fun n _ => ?_)
+    exact and_comm
+  have hfin : ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) t‖ ≤
+      (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
+    unfold blockPhase
+    rw [hset]
+    exact hsmall
+  linarith
 
 /-- LEAF: P0082 Theorem 2 page 354 with its proof in section 8 from Karacuba's
 Lemma 10 page 370, applied on the sub-block `N/2 < n ≤ 3N/4` as used on page 370 after
@@ -62,7 +93,35 @@ theorem leaf_low_j1_subblock_theorem2 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
           F γ N ^ (δ - 1) < |β| → |β| ≤ 3 * calE γ κ N ^ (2 : ℝ) →
             ‖∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4),
                 eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) := by
-  sorry
+  obtain ⟨d, hd, hsum⟩ := UnfilteredBlock745.unfiltered_interval_small γ h1 h2
+  refine ⟨min d 1, lt_min hd one_pos, fun δ hδ hδd => ?_⟩
+  have hδ1 : δ ≤ 1 := (hδd.trans_le (min_le_right _ _)).le
+  obtain ⟨k, hk, hsum⟩ := hsum δ hδ (hδd.trans_le (min_le_left _ _))
+  refine ⟨k, hk, fun κ hκ hκk => ?_⟩
+  obtain ⟨N₀, hsum⟩ := hsum κ hκ hκk
+  obtain ⟨Nf, hf⟩ := UpJ200.Decomp404e.calE_power_le_F_power γ κ 2 (δ / 2) h1 (by positivity)
+  obtain ⟨Nw, hw⟩ := UpJ200.Decomp539a.phase_window_parameters γ (δ / 2) κ h1 h2
+    (by positivity) (by linarith) hκ
+  refine ⟨max N₀ (max Nf Nw), fun N hN β hlo hhi => ?_⟩
+  have hsub : (Finset.Ioc (N / 2) N).filter (fun n => n ≤ 3 * N / 4) =
+      Finset.Ioc (N / 2) (3 * N / 4) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_Ioc]
+    omega
+  rw [hsub]
+  refine hsum N (by omega) (N / 2) (3 * N / 4) (by omega) (by omega) β hlo ?_
+  obtain ⟨-, hE, -, -, -, -, hW, -, -⟩ := hw N (by omega)
+  have hscale : 1 ≤ calE γ κ N ^ (2 / 3 : ℝ) := Real.one_le_rpow hE.le (by norm_num)
+  have hXtwo : 2 ≤ F γ N ^ (δ / 2) := by linarith
+  have hXpos : 0 < F γ N := Real.exp_pos _
+  calc |β| ≤ 3 * calE γ κ N ^ (2 : ℝ) := hhi
+    _ ≤ 3 * F γ N ^ (δ / 2) := by
+        have hff := hf N (by omega)
+        linarith
+    _ ≤ 2 * (F γ N ^ (δ / 2)) ^ (2 : ℕ) := by nlinarith
+    _ = 2 * F γ N ^ δ := by
+        rw [← Real.rpow_mul_natCast hXpos.le,
+          show δ / 2 * ((2 : ℕ) : ℝ) = δ by push_cast; ring]
 
 /-- `ℰ ≥ 1` for `κ ≥ 0`, since `log N ≥ 0`. Proved helper. -/
 theorem feed1122_low_j1_calE_one_le (γ κ : ℝ) (hκ : 0 ≤ κ) (N : ℕ) :
