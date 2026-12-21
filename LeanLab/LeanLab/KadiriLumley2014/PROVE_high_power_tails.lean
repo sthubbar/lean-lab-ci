@@ -7,7 +7,7 @@ Rosser count published_zero_count only. The proofs are those of p4, p5 and p6 ma
 H and the bound, with the numeric core redone for m from 61 to 64 and half the bound per sign.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.KadiriLumley2014.PROVE_endpoint_power_window
+import LeanLab.KadiriLumley2014.PROOF_power_tail_generic_task4515
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real Set MeasureTheory Finset
@@ -121,7 +121,7 @@ theorem window_numeric_high_S1k {m : ℕ} (hm5 : 61 ≤ m) (hm59 : m ≤ 64) {H 
   linarith
 
 /-- The proof of endpoint_power_window_proved_S1k with the numeric bound as a hypothesis. -/
-theorem power_window_generic_S1k {m : ℕ} (hm0 : 0 < m) {H C : ℝ}
+theorem power_window_generic_S1k_dup {m : ℕ} (hm0 : 0 < m) {H C : ℝ}
     (hH : H = 30610000000 ∨ H = 3000000000000) {V : ℝ} (hV : H ≤ V)
     (hN : (1 / (2 * π) + countQ (H - 1)) *
         ((1 + (m : ℝ) * Real.log ((H - 1) / (2 * π))) / ((m : ℝ) ^ 2 * (H - 1) ^ m)) +
@@ -225,7 +225,7 @@ theorem power_window_generic_S1k {m : ℕ} (hm0 : 0 < m) {H C : ℝ}
     _ ≤ C := hN
 
 /-- The proof of endpoint_power_tail_pos_split_S1k with the window bound as a hypothesis. -/
-theorem power_tail_pos_generic_S1k {m : ℕ} {H C : ℝ}
+theorem power_tail_pos_generic_S1k_dup {m : ℕ} {H C : ℝ}
     (hH : H = 30610000000 ∨ H = 3000000000000)
     (hwin : ∀ V : ℝ, H ≤ V →
       positiveZeroSum (fun z => if H ≤ z.im ∧ z.im < V then 1 / z.im ^ (m + 1) else 0) ≤ C)
@@ -267,7 +267,7 @@ theorem power_tail_pos_generic_S1k {m : ℕ} {H C : ℝ}
     simp [this]
 
 /-- The proof of endpoint_power_tail_low_split_S1k with the one sign bound as a hypothesis. -/
-theorem power_tail_both_generic_S1k {m : ℕ} {H C : ℝ}
+theorem power_tail_both_generic_S1k_dup {m : ℕ} {H C : ℝ}
     (hH : H = 30610000000 ∨ H = 3000000000000)
     (hone : ∀ t : Finset {z : ℂ // riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1},
       ∑ ρ ∈ t.filter (fun ρ => H < ρ.1.im),
@@ -344,9 +344,9 @@ theorem high_power_tail_S1k {r : PrintedRow} (hr : r ∈ tableTwo) (hhigh : 58 �
       1 / H ^ r.m := by
   obtain ⟨h61, h64⟩ := row_m_high_S1k r hr hhigh
   have hm0 : 0 < r.m := by omega
-  have h := power_tail_both_generic_S1k (m := r.m) (C := 1 / (2 * H ^ r.m)) hH
-    (fun t => power_tail_pos_generic_S1k hH
-      (fun V hV => power_window_generic_S1k hm0 hH hV (window_numeric_high_S1k h61 h64 hH)) t) s
+  have h := power_tail_both_generic_S1k_dup (m := r.m) (C := 1 / (2 * H ^ r.m)) hH
+    (fun t => power_tail_pos_generic_S1k_dup hH
+      (fun V hV => power_window_generic_S1k_dup hm0 hH hV (window_numeric_high_S1k h61 h64 hH)) t) s
   have hH0 : 0 < H := by rcases hH with rfl | rfl <;> norm_num
   have e : 2 * (1 / (2 * H ^ r.m)) = 1 / H ^ r.m := by
     have : H ^ r.m ≠ 0 := pow_ne_zero _ hH0.ne'
@@ -378,9 +378,9 @@ theorem endpoint_top_power_tail_S10_proved_S1k {r : PrintedRow} (hr : r ∈ tabl
   high_power_tail_S1k hr hhigh (Or.inr rfl) s
 
 #print axioms window_numeric_high_S1k
-#print axioms power_window_generic_S1k
-#print axioms power_tail_pos_generic_S1k
-#print axioms power_tail_both_generic_S1k
+#print axioms power_window_generic_S1k_dup
+#print axioms power_tail_pos_generic_S1k_dup
+#print axioms power_tail_both_generic_S1k_dup
 #print axioms row_m_high_S1k
 #print axioms high_power_tail_S1k
 #print axioms endpoint_mid_power_tail_S10_proved_S1k

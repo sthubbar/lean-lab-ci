@@ -2252,6 +2252,458 @@ theorem rightHalfNoZero_level_three_of_EM (χ : DirichletCharacter ℂ q) (hχ :
       1 < ρ.im :=
   rightHalf_of_EM_main_beats χ 3 (EM_main_beats_level_three χ hχ hq)
 
+private lemma log3_bd : |Real.log 3 - (109861:ℝ)/100000| ≤ 1/20000 := by rw [abs_le]; constructor <;> linarith [Real.log_three_gt_d9, Real.log_three_lt_d9]
+private lemma log9_bd : |Real.log 9 - (219722:ℝ)/100000| ≤ 1/20000 := by
+  have h : Real.log 9 = 2 * Real.log 3 := by
+    rw [show (9:ℝ) = 3^2 by norm_num, Real.log_pow]; norm_num
+  rw [h, abs_le]; constructor <;> linarith [Real.log_three_gt_d9, Real.log_three_lt_d9]
+private lemma log13_bd : |Real.log 13 - (256495:ℝ)/100000| ≤ 1/20000 := by
+  have h := Real.sum_range_sub_log_div_le (x := (5/21 : ℝ)) (by norm_num) 5
+  have hx : |(5/21 : ℝ)| = 5/21 := by norm_num
+  rw [hx] at h
+  norm_num [Finset.sum_range_succ] at h
+  have h2 : Real.log 13 = 3 * Real.log 2 + 2 * (1/2 * Real.log (13/8)) := by
+    rw [show (13:ℝ)/8 = 13 / 2^3 by norm_num, Real.log_div (by norm_num) (by norm_num),
+      Real.log_pow]
+    norm_num
+    ring
+  rw [h2]
+  rw [abs_le] at h ⊢
+  constructor <;> linarith [h.1, h.2, Real.log_two_gt_d9, Real.log_two_lt_d9]
+private lemma log15_bd : |Real.log 15 - (270805:ℝ)/100000| ≤ 1/20000 := by
+  have h := Real.sum_range_sub_log_div_le (x := (1/5 : ℝ)) (by norm_num) 5
+  have hx : |(1/5 : ℝ)| = 1/5 := by norm_num
+  rw [hx] at h
+  norm_num [Finset.sum_range_succ] at h
+  have h2 : Real.log 15 = Real.log 2 + Real.log 5 + 2 * (1/2 * Real.log (3/2)) := by
+    rw [show (15:ℝ) = 2 * (5 * (3/2)) by norm_num, Real.log_mul (by norm_num) (by norm_num),
+      Real.log_mul (by norm_num) (by norm_num)]
+    ring
+  rw [h2]
+  rw [abs_le] at h ⊢
+  constructor <;> linarith [h.1, h.2, Real.log_two_gt_d9, Real.log_two_lt_d9,
+    Real.log_five_gt_d9, Real.log_five_lt_d9]
+private lemma log_abs_le3_3 : |Real.log 3| ≤ 3 := by have := log3_bd; rw [abs_le] at this ⊢; constructor <;> linarith [this.1, this.2]
+private lemma log_abs_le3_9 : |Real.log 9| ≤ 3 := by have := log9_bd; rw [abs_le] at this ⊢; constructor <;> linarith [this.1, this.2]
+private lemma log_abs_le3_13 : |Real.log 13| ≤ 3 := by have := log13_bd; rw [abs_le] at this ⊢; constructor <;> linarith [this.1, this.2]
+private lemma log_abs_le3_15 : |Real.log 15| ≤ 3 := by have := log15_bd; rw [abs_le] at this ⊢; constructor <;> linarith [this.1, this.2]
+private lemma cpow4_mul_div_base (A : ℝ) (hA : 0 < A) (s : ℂ) :
+    (4:ℂ)^(-s) * (((A/4:ℝ)):ℂ)^(-s) = ((A:ℝ):ℂ)^(-s) := by
+  have h4 : (4:ℂ) = ((4:ℝ):ℂ) := by norm_num
+  rw [h4, ← Complex.mul_cpow_ofReal_nonneg (by norm_num) (by positivity) (-s)]
+  congr 1
+  push_cast
+  field_simp
+private lemma cpow4_mul_div_frac (n a : ℕ) (s : ℂ) (hna : 0 < 4*n+a) :
+    (4:ℂ)^(-s) * (((n:ℂ) + ((a:ℕ):ℂ)/4)^(-s)) = (((4*n+a:ℕ):ℂ))^(-s) := by
+  have hA : (0:ℝ) < (4*n+a:ℝ) := by exact_mod_cast hna
+  have hbase : ((n:ℂ) + ((a:ℕ):ℂ)/4) = ((((4*n+a:ℝ)/4:ℝ)):ℂ) := by
+    push_cast; ring
+  rw [hbase, cpow4_mul_div_base (4*n+a:ℝ) hA s]
+  norm_num
+private lemma cpow4_mul_div_frac4 (a : ℕ) (s : ℂ) :
+    (4:ℂ)^(-s) * (((3:ℂ) + ((a:ℕ):ℂ)/4)^(-s)) = (((12+a:ℕ):ℂ))^(-s) := by
+  have h := cpow4_mul_div_frac 3 a s (by omega)
+  norm_num at h ⊢
+  exact h
+private lemma cpow4_mul_div_half (a : ℕ) (s : ℂ) :
+    (4:ℂ)^(-s) * ((((3:ℂ)+(a:ℂ)/4)^(-s))/2) = (((12+a:ℕ):ℂ))^(-s)/2 := by
+  rw [mul_div_assoc', cpow4_mul_div_frac4 a s]
+private lemma cpow4_mul_div_pole (a : ℕ) (s : ℂ) (hs : s ≠ 1) :
+    (4:ℂ)^(-s) * ((((3:ℂ)+(a:ℂ)/4)^(1-s))/(s-1))
+      = (((12+a:ℕ):ℂ))^(1-s)/(4*(s-1)) := by
+  set Ar : ℝ := (12:ℝ)+a with hAr
+  have hArpos : 0 < Ar := by rw [hAr]; positivity
+  set xr : ℝ := Ar/4 with hxr
+  have hxrpos : 0 < xr := by rw [hxr]; positivity
+  have hbase : ((3:ℂ) + (a:ℂ)/4) = ((xr:ℝ):ℂ) := by rw [hxr, hAr]; push_cast; ring
+  have h9 : ((((12:ℕ)+a:ℕ):ℂ)) = ((Ar:ℝ):ℂ) := by rw [hAr]; push_cast; ring
+  have hxr_eq : ((xr:ℝ):ℂ) = ((Ar:ℝ):ℂ) / 4 := by rw [hxr]; push_cast; ring
+  have h2 : (4:ℂ)^(-s) * ((((Ar:ℝ):ℂ)/4)^(-s)) = ((Ar:ℝ):ℂ)^(-s) := by
+    have h := cpow4_mul_div_base Ar hArpos s
+    have hxeq : (((Ar/4:ℝ)):ℂ) = (((xr:ℝ)):ℂ) := by rw [hxr]
+    rw [hxeq] at h
+    rwa [hxr_eq] at h
+  have hs1 : s - 1 ≠ 0 := sub_ne_zero.mpr hs
+  rw [hbase, h9, cpow_one_sub_eq xr hxrpos s, cpow_one_sub_eq Ar hArpos s, hxr_eq]
+  have e : (4:ℂ)^(-s) * ((((Ar:ℝ):ℂ)/4) * ((((Ar:ℝ):ℂ)/4)^(-s)) / (s-1))
+      = ((Ar:ℝ):ℂ) * ((4:ℂ)^(-s) * ((((Ar:ℝ):ℂ)/4)^(-s))) / (4*(s-1)) := by
+    field_simp [hs1]
+    try ring
+  rw [e, h2]
+private lemma cpow4_mul_div_B2 (a : ℕ) (s : ℂ) :
+    (4:ℂ)^(-s) * (s * ((((3:ℂ)+(a:ℂ)/4)^(-s-1))) / 12)
+      = s * ((((12+a:ℕ):ℂ))^(-s-1)) / 3 := by
+  set Ar : ℝ := (12:ℝ)+a with hAr
+  have hArpos : 0 < Ar := by rw [hAr]; positivity
+  set xr : ℝ := Ar/4 with hxr
+  have hxrpos : 0 < xr := by rw [hxr]; positivity
+  have hbase : ((3:ℂ) + (a:ℂ)/4) = ((xr:ℝ):ℂ) := by rw [hxr, hAr]; push_cast; ring
+  have h9 : ((((12:ℕ)+a:ℕ):ℂ)) = ((Ar:ℝ):ℂ) := by rw [hAr]; push_cast; ring
+  have hxr_eq : ((xr:ℝ):ℂ) = ((Ar:ℝ):ℂ) / 4 := by rw [hxr]; push_cast; ring
+  have h2 : (4:ℂ)^(-s) * ((((Ar:ℝ):ℂ)/4)^(-s)) = ((Ar:ℝ):ℂ)^(-s) := by
+    have h := cpow4_mul_div_base Ar hArpos s
+    have hxeq : (((Ar/4:ℝ)):ℂ) = (((xr:ℝ)):ℂ) := by rw [hxr]
+    rw [hxeq] at h
+    rwa [hxr_eq] at h
+  have hArne : ((Ar:ℝ):ℂ) ≠ 0 := by exact_mod_cast hArpos.ne'
+  rw [hbase, h9, cpow_neg_sub_one_eq xr hxrpos s, cpow_neg_sub_one_eq Ar hArpos s, hxr_eq]
+  have e : (4:ℂ)^(-s) * (s * ((((Ar:ℝ):ℂ)/4)^(-s) / (((Ar:ℝ):ℂ)/4)) / 12)
+      = s * ((4:ℂ)^(-s) * ((((Ar:ℝ):ℂ)/4)^(-s))) / (3 * ((Ar:ℝ):ℂ)) := by
+    field_simp [hArne]
+    try ring
+  rw [e, h2]
+  field_simp [hArne]
+  try ring
+private lemma M4_ident (s : ℂ) (hs : s ≠ 1) :
+    (4:ℂ)^(-s) * (
+      ((∑ n ∈ Finset.range 3, ((n:ℂ) + (1:ℂ)/4)^(-s))
+        + ((3:ℂ) + (1:ℂ)/4)^(1-s)/(s-1)
+        + ((3:ℂ) + (1:ℂ)/4)^(-s)/2
+        + s * ((3:ℂ) + (1:ℂ)/4)^(-s-1)/12)
+      - ((∑ n ∈ Finset.range 3, ((n:ℂ) + (3:ℂ)/4)^(-s))
+        + ((3:ℂ) + (3:ℂ)/4)^(1-s)/(s-1)
+        + ((3:ℂ) + (3:ℂ)/4)^(-s)/2
+        + s * ((3:ℂ) + (3:ℂ)/4)^(-s-1)/12))
+    = (1:ℂ) - (3:ℂ)^(-s) + (5:ℂ)^(-s) - (7:ℂ)^(-s) + (9:ℂ)^(-s) - (11:ℂ)^(-s)
+      + ((13:ℂ)^(-s) - (15:ℂ)^(-s))/2
+      + s * ((13:ℂ)^(-s-1) - (15:ℂ)^(-s-1))/3
+      + ((13:ℂ)^(1-s) - (15:ℂ)^(1-s))/(4*(s-1)) := by
+  have hsum1 : (4:ℂ)^(-s) * (∑ n ∈ Finset.range 3, ((n:ℂ) + (1:ℂ)/4)^(-s))
+      = 1 + (5:ℂ)^(-s) + (9:ℂ)^(-s) := by
+    rw [Finset.mul_sum]; simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+    have e0 : (4:ℂ)^(-s) * (((0:ℕ):ℂ) + (1:ℂ)/4)^(-s) = (1:ℂ) := by have h := cpow4_mul_div_frac 0 1 s (by norm_num); simpa using h
+    have e1 : (4:ℂ)^(-s) * (((1:ℕ):ℂ) + (1:ℂ)/4)^(-s) = (5:ℂ)^(-s) := by have h := cpow4_mul_div_frac 1 1 s (by norm_num); norm_num at h ⊢; exact h
+    have e2 : (4:ℂ)^(-s) * (((2:ℕ):ℂ) + (1:ℂ)/4)^(-s) = (9:ℂ)^(-s) := by have h := cpow4_mul_div_frac 2 1 s (by norm_num); norm_num at h ⊢; exact h
+    rw [e0, e1, e2]
+  have hsum3 : (4:ℂ)^(-s) * (∑ n ∈ Finset.range 3, ((n:ℂ) + (3:ℂ)/4)^(-s))
+      = (3:ℂ)^(-s) + (7:ℂ)^(-s) + (11:ℂ)^(-s) := by
+    rw [Finset.mul_sum]; simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+    have e0 : (4:ℂ)^(-s) * (((0:ℕ):ℂ) + (3:ℂ)/4)^(-s) = (3:ℂ)^(-s) := by have h := cpow4_mul_div_frac 0 3 s (by norm_num); norm_num at h ⊢; exact h
+    have e1 : (4:ℂ)^(-s) * (((1:ℕ):ℂ) + (3:ℂ)/4)^(-s) = (7:ℂ)^(-s) := by have h := cpow4_mul_div_frac 1 3 s (by norm_num); norm_num at h ⊢; exact h
+    have e2 : (4:ℂ)^(-s) * (((2:ℕ):ℂ) + (3:ℂ)/4)^(-s) = (11:ℂ)^(-s) := by have h := cpow4_mul_div_frac 2 3 s (by norm_num); norm_num at h ⊢; exact h
+    rw [e0, e1, e2]
+  have hhalf1 : (4:ℂ)^(-s) * (((3:ℂ) + (1:ℂ)/4)^(-s)/2) = (13:ℂ)^(-s)/2 := by simpa using cpow4_mul_div_half 1 s
+  have hhalf3 : (4:ℂ)^(-s) * (((3:ℂ) + (3:ℂ)/4)^(-s)/2) = (15:ℂ)^(-s)/2 := by simpa using cpow4_mul_div_half 3 s
+  have hpole1 : (4:ℂ)^(-s) * (((3:ℂ) + (1:ℂ)/4)^(1-s)/(s-1)) = (13:ℂ)^(1-s)/(4*(s-1)) := by simpa using cpow4_mul_div_pole 1 s hs
+  have hpole3 : (4:ℂ)^(-s) * (((3:ℂ) + (3:ℂ)/4)^(1-s)/(s-1)) = (15:ℂ)^(1-s)/(4*(s-1)) := by simpa using cpow4_mul_div_pole 3 s hs
+  have hB21 : (4:ℂ)^(-s) * (s * ((3:ℂ) + (1:ℂ)/4)^(-s-1)/12) = s * ((13:ℂ)^(-s-1))/3 := by simpa using cpow4_mul_div_B2 1 s
+  have hB23 : (4:ℂ)^(-s) * (s * ((3:ℂ) + (3:ℂ)/4)^(-s-1)/12) = s * ((15:ℂ)^(-s-1))/3 := by simpa using cpow4_mul_div_B2 3 s
+  have hdist : (4:ℂ)^(-s) * (
+      ((∑ n ∈ Finset.range 3, ((n:ℂ) + (1:ℂ)/4)^(-s))
+        + ((3:ℂ) + (1:ℂ)/4)^(1-s)/(s-1)
+        + ((3:ℂ) + (1:ℂ)/4)^(-s)/2
+        + s * ((3:ℂ) + (1:ℂ)/4)^(-s-1)/12)
+      - ((∑ n ∈ Finset.range 3, ((n:ℂ) + (3:ℂ)/4)^(-s))
+        + ((3:ℂ) + (3:ℂ)/4)^(1-s)/(s-1)
+        + ((3:ℂ) + (3:ℂ)/4)^(-s)/2
+        + s * ((3:ℂ) + (3:ℂ)/4)^(-s-1)/12))
+      = (4:ℂ)^(-s) * (∑ n ∈ Finset.range 3, ((n:ℂ) + (1:ℂ)/4)^(-s))
+        + (4:ℂ)^(-s) * (((3:ℂ) + (1:ℂ)/4)^(1-s)/(s-1))
+        + (4:ℂ)^(-s) * (((3:ℂ) + (1:ℂ)/4)^(-s)/2)
+        + (4:ℂ)^(-s) * (s * ((3:ℂ) + (1:ℂ)/4)^(-s-1)/12)
+        - ((4:ℂ)^(-s) * (∑ n ∈ Finset.range 3, ((n:ℂ) + (3:ℂ)/4)^(-s))
+        + (4:ℂ)^(-s) * (((3:ℂ) + (3:ℂ)/4)^(1-s)/(s-1))
+        + (4:ℂ)^(-s) * (((3:ℂ) + (3:ℂ)/4)^(-s)/2)
+        + (4:ℂ)^(-s) * (s * ((3:ℂ) + (3:ℂ)/4)^(-s-1)/12)) := by ring
+  rw [hdist, hsum1, hsum3, hhalf1, hhalf3, hpole1, hpole3, hB21, hB23]
+  ring
+private lemma E4_lower (s : ℂ) (hs : s ≠ 1) :
+    (1:ℂ) - (3:ℂ)^(-s) + (5:ℂ)^(-s) - (7:ℂ)^(-s) + (9:ℂ)^(-s) - (11:ℂ)^(-s)
+      + ((13:ℂ)^(-s) - (15:ℂ)^(-s))/2
+      + s * ((13:ℂ)^(-s-1) - (15:ℂ)^(-s-1))/3
+      + ((13:ℂ)^(1-s) - (15:ℂ)^(1-s))/(4*(s-1))
+    = 1 - ((1/3:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 3:ℝ):ℂ))
+      + ((1/5:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 5:ℝ):ℂ))
+      - ((1/7:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 7:ℝ):ℂ))
+      + ((1/9:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 9:ℝ):ℂ))
+      - ((1/11:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 11:ℝ):ℂ))
+      + (((1/13:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - ((1/15:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/2
+      + s * ((((1/507:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - (((1/675:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))
+      + (Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/(4*(s-1)) := by
+  have h3 := nat_cpow_neg_eq 3 (by norm_num) s; have h5 := nat_cpow_neg_eq 5 (by norm_num) s
+  have h7 := nat_cpow_neg_eq 7 (by norm_num) s; have h9 := nat_cpow_neg_eq 9 (by norm_num) s
+  have h11 := nat_cpow_neg_eq 11 (by norm_num) s; have h13 := nat_cpow_neg_eq 13 (by norm_num) s
+  have h15 := nat_cpow_neg_eq 15 (by norm_num) s; have h13b := nat_cpow_neg_sub_one_eq 13 (by norm_num) s
+  have h15b := nat_cpow_neg_sub_one_eq 15 (by norm_num) s; have h13p := nat_cpow_one_sub_eq 13 (by norm_num) s
+  have h15p := nat_cpow_one_sub_eq 15 (by norm_num) s
+  simp only [Nat.cast_ofNat] at h3 h5 h7 h9 h11 h13 h15 h13b h15b h13p h15p
+  rw [h3,h5,h7,h9,h11,h13,h15,h13b,h15b,h13p,h15p]
+  field_simp [sub_ne_zero.mpr hs]
+  push_cast
+  ring
+private lemma Q4_re_lower (h : ℂ) (hh : ‖h‖ ≤ 9/8) :
+    (7:ℝ)/25 ≤ ((((((11038122481:ℝ)/14054040000)) : ℝ) : ℂ) + (((((1807384978589:ℝ)/9369360000000)) : ℝ) : ℂ) * h^1 + (((((-866700699373989553:ℝ)/11243232000000000000)) : ℝ) : ℂ) * h^2 + (((((1067834626991397626947:ℝ)/67459392000000000000000)) : ℝ) : ℂ) * h^3 + (((((-54377208514412805773421053:ℝ)/89945856000000000000000000000)) : ℝ) : ℂ) * h^4 + (((((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000)) : ℝ) : ℂ) * h^5 + (((((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) : ℝ) : ℂ) * h^6 + (((((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000)) : ℝ) : ℂ) * h^7 + (((((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^8 + (((((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^9 + (((((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^10 + (((((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^11).re := by
+  have hre : ((((((11038122481:ℝ)/14054040000)) : ℝ) : ℂ) + (((((1807384978589:ℝ)/9369360000000)) : ℝ) : ℂ) * h^1 + (((((-866700699373989553:ℝ)/11243232000000000000)) : ℝ) : ℂ) * h^2 + (((((1067834626991397626947:ℝ)/67459392000000000000000)) : ℝ) : ℂ) * h^3 + (((((-54377208514412805773421053:ℝ)/89945856000000000000000000000)) : ℝ) : ℂ) * h^4 + (((((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000)) : ℝ) : ℂ) * h^5 + (((((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) : ℝ) : ℂ) * h^6 + (((((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000)) : ℝ) : ℂ) * h^7 + (((((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^8 + (((((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^9 + (((((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^10 + (((((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^11).re = ((11038122481:ℝ)/14054040000) + ((1807384978589:ℝ)/9369360000000) * (h^1).re + ((-866700699373989553:ℝ)/11243232000000000000) * (h^2).re + ((1067834626991397626947:ℝ)/67459392000000000000000) * (h^3).re + ((-54377208514412805773421053:ℝ)/89945856000000000000000000000) * (h^4).re + ((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000) * (h^5).re + ((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000) * (h^6).re + ((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000) * (h^7).re + ((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000) * (h^8).re + ((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000) * (h^9).re + ((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000) * (h^10).re + ((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000) * (h^11).re := by
+    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.one_re, Complex.one_im, Complex.zero_re, Complex.zero_im]
+    ring
+  have hk : ∀ k : ℕ, |(h^k).re| ≤ (9/8)^k := by
+    intro k; refine (Complex.abs_re_le_norm (h^k)).trans ?_; rw [norm_pow]
+    exact pow_le_pow_left₀ (norm_nonneg h) hh k
+  have hb1 : -(((1807384978589:ℝ)/9369360000000) * (9/8)^1) ≤ (((1807384978589:ℝ)/9369360000000)) * (h^1).re := by
+    have hc : |(((1807384978589:ℝ)/9369360000000))| = (((1807384978589:ℝ)/9369360000000)) := abs_of_pos (by norm_num)
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 1) (by positivity))).1
+  have hb2 : -(((866700699373989553:ℝ)/11243232000000000000) * (9/8)^2) ≤ (((-866700699373989553:ℝ)/11243232000000000000)) * (h^2).re := by
+    have hc : |(((-866700699373989553:ℝ)/11243232000000000000))| = ((866700699373989553:ℝ)/11243232000000000000) := by rw [abs_of_neg (by norm_num)]; norm_num
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 2) (by positivity))).1
+  have hb3 : -(((1067834626991397626947:ℝ)/67459392000000000000000) * (9/8)^3) ≤ (((1067834626991397626947:ℝ)/67459392000000000000000)) * (h^3).re := by
+    have hc : |(((1067834626991397626947:ℝ)/67459392000000000000000))| = (((1067834626991397626947:ℝ)/67459392000000000000000)) := abs_of_pos (by norm_num)
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 3) (by positivity))).1
+  have hb4 : -(((54377208514412805773421053:ℝ)/89945856000000000000000000000) * (9/8)^4) ≤ (((-54377208514412805773421053:ℝ)/89945856000000000000000000000)) * (h^4).re := by
+    have hc : |(((-54377208514412805773421053:ℝ)/89945856000000000000000000000))| = ((54377208514412805773421053:ℝ)/89945856000000000000000000000) := by rw [abs_of_neg (by norm_num)]; norm_num
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 4) (by positivity))).1
+  have hb5 : -(((9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000) * (9/8)^5) ≤ (((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000)) * (h^5).re := by
+    have hc : |(((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000))| = ((9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000) := by rw [abs_of_neg (by norm_num)]; norm_num
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 5) (by positivity))).1
+  have hb6 : -(((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000) * (9/8)^6) ≤ (((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) * (h^6).re := by
+    have hc : |(((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000))| = (((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) := abs_of_pos (by norm_num)
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 6) (by positivity))).1
+  have hb7 : -(((237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000) * (9/8)^7) ≤ (((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000)) * (h^7).re := by
+    have hc : |(((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000))| = ((237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000) := by rw [abs_of_neg (by norm_num)]; norm_num
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 7) (by positivity))).1
+  have hb8 : -(((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000) * (9/8)^8) ≤ (((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) * (h^8).re := by
+    have hc : |(((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000))| = (((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) := abs_of_pos (by norm_num)
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 8) (by positivity))).1
+  have hb9 : -(((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000) * (9/8)^9) ≤ (((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) * (h^9).re := by
+    have hc : |(((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000))| = (((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) := abs_of_pos (by norm_num)
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 9) (by positivity))).1
+  have hb10 : -(((139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000) * (9/8)^10) ≤ (((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000)) * (h^10).re := by
+    have hc : |(((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000))| = ((139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000) := by rw [abs_of_neg (by norm_num)]; norm_num
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 10) (by positivity))).1
+  have hb11 : -(((64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000) * (9/8)^11) ≤ (((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000)) * (h^11).re := by
+    have hc : |(((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000))| = ((64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000) := by rw [abs_of_neg (by norm_num)]; norm_num
+    exact (abs_le.mp (by rw [abs_mul, hc]; exact mul_le_mul_of_nonneg_left (hk 11) (by positivity))).1
+  have hnum : (7:ℝ)/25 ≤ ((11038122481:ℝ)/14054040000) - ((((1807384978589:ℝ)/9369360000000) * (9/8)^1) + (((866700699373989553:ℝ)/11243232000000000000) * (9/8)^2) + (((1067834626991397626947:ℝ)/67459392000000000000000) * (9/8)^3) + (((54377208514412805773421053:ℝ)/89945856000000000000000000000) * (9/8)^4) + (((9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000) * (9/8)^5) + (((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000) * (9/8)^6) + (((237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000) * (9/8)^7) + (((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000) * (9/8)^8) + (((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000) * (9/8)^9) + (((139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000) * (9/8)^10) + (((64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000) * (9/8)^11)) := by norm_num
+  rw [hre]
+  linarith [hb1, hb2, hb3, hb4, hb5, hb6, hb7, hb8, hb9, hb10, hb11, hnum]
+set_option maxHeartbeats 2000000 in
+private lemma E4_taylor_le (s : ℂ) (hs0 : 1/2 ≤ s.re) (hs1 : s.re < 1)
+    (ht0 : 0 < s.im) (ht1 : s.im ≤ 1) :
+    ‖ 1 - ((1/3:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 3:ℝ):ℂ))
+      + ((1/5:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 5:ℝ):ℂ))
+      - ((1/7:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 7:ℝ):ℂ))
+      + ((1/9:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 9:ℝ):ℂ))
+      - ((1/11:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 11:ℝ):ℂ))
+      + (((1/13:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - ((1/15:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/2
+      + s * ((((1/507:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - (((1/675:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))
+      + (Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/(4*(s-1))
+      - ((((((11038122481:ℝ)/14054040000)) : ℝ) : ℂ) + (((((1807384978589:ℝ)/9369360000000)) : ℝ) : ℂ) * (s - 1)^1 + (((((-866700699373989553:ℝ)/11243232000000000000)) : ℝ) : ℂ) * (s - 1)^2 + (((((1067834626991397626947:ℝ)/67459392000000000000000)) : ℝ) : ℂ) * (s - 1)^3 + (((((-54377208514412805773421053:ℝ)/89945856000000000000000000000)) : ℝ) : ℂ) * (s - 1)^4 + (((((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^5 + (((((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^6 + (((((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^7 + (((((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^8 + (((((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^9 + (((((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^10 + (((((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^11)‖ ≤ 1/10 := by
+  let h : ℂ := s - 1
+  have hdef : h = s - 1 := rfl
+  have hsne : s ≠ 1 := by
+    intro heq; have := congrArg Complex.im heq; simp at this; linarith
+  have hne : h ≠ 0 := sub_ne_zero.mpr hsne
+  have hR : ‖h‖ ≤ 9/8 := by rw [hdef]; exact norm_h_le s hs0 hs1 ht0 ht1
+  have hsR : ‖s‖ ≤ 3/2 := norm_s_le s hs0 hs1 ht0 ht1
+  let l : ℕ → ℝ := fun m => match m with
+    | 3 => 109861/100000
+    | 5 => 16094/10000
+    | 7 => 19459/10000
+    | 9 => 219722/100000
+    | 11 => 23979/10000
+    | 13 => 256495/100000
+    | 15 => 270805/100000
+    | _ => 0
+  let T10 : ℕ → ℂ := fun m => ∑ k ∈ Finset.range 11,
+    (-(h * ((l m : ℝ):ℂ)))^k / ((k.factorial : ℕ) : ℂ)
+  let T11 : ℕ → ℂ := fun m => ∑ k ∈ Finset.range 12,
+    (-(h * ((l m : ℝ):ℂ)))^k / ((k.factorial : ℕ) : ℂ)
+  let Qpole4 : ℂ := (1/4:ℂ) * ∑ k ∈ Finset.range 11,
+    h^k * (((-(l 13 : ℂ))^(k+1) - (-(l 15 : ℂ))^(k+1)) / (((k+1).factorial : ℕ) : ℂ))
+  let Qsum4 : ℂ := T10 1 - T10 3/3 + T10 5/5 - T10 7/7 + T10 9/9 - T10 11/11
+    + (T10 13/13 - T10 15/15)/2
+    + (1+h) * (T10 13/507 - T10 15/675)
+    + Qpole4
+  have hQeq : Qsum4 = ((((((11038122481:ℝ)/14054040000)) : ℝ) : ℂ) + (((((1807384978589:ℝ)/9369360000000)) : ℝ) : ℂ) * h^1 + (((((-866700699373989553:ℝ)/11243232000000000000)) : ℝ) : ℂ) * h^2 + (((((1067834626991397626947:ℝ)/67459392000000000000000)) : ℝ) : ℂ) * h^3 + (((((-54377208514412805773421053:ℝ)/89945856000000000000000000000)) : ℝ) : ℂ) * h^4 + (((((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000)) : ℝ) : ℂ) * h^5 + (((((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) : ℝ) : ℂ) * h^6 + (((((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000)) : ℝ) : ℂ) * h^7 + (((((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^8 + (((((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^9 + (((((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^10 + (((((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000)) : ℝ) : ℂ) * h^11) := by
+    simp only [Qsum4, Qpole4, T10, T11, l, Finset.sum_range_succ, Finset.sum_range_zero,
+      Nat.factorial_zero, Nat.cast_one, div_one, pow_zero, mul_one]
+    push_cast
+    ring
+  rw [← hQeq]
+  have hseq : s = 1 + h := by rw [hdef]; ring
+  set e3 : ℂ := Complex.exp (-(h) * ((Real.log 3:ℝ):ℂ))
+  set e5 : ℂ := Complex.exp (-(h) * ((Real.log 5:ℝ):ℂ))
+  set e7 : ℂ := Complex.exp (-(h) * ((Real.log 7:ℝ):ℂ))
+  set e9 : ℂ := Complex.exp (-(h) * ((Real.log 9:ℝ):ℂ))
+  set e11 : ℂ := Complex.exp (-(h) * ((Real.log 11:ℝ):ℂ))
+  set e13 : ℂ := Complex.exp (-(h) * ((Real.log 13:ℝ):ℂ))
+  set e15 : ℂ := Complex.exp (-(h) * ((Real.log 15:ℝ):ℂ))
+  have hEeq : (1 - ((1/3:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 3:ℝ):ℂ))
+      + ((1/5:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 5:ℝ):ℂ))
+      - ((1/7:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 7:ℝ):ℂ))
+      + ((1/9:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 9:ℝ):ℂ))
+      - ((1/11:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 11:ℝ):ℂ))
+      + (((1/13:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - ((1/15:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/2
+      + s * ((((1/507:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - (((1/675:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))
+      + (Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/(4*(s-1)))
+    = 1 - ((1/3:ℝ):ℂ)*e3 + ((1/5:ℝ):ℂ)*e5 - ((1/7:ℝ):ℂ)*e7
+      + ((1/9:ℝ):ℂ)*e9 - ((1/11:ℝ):ℂ)*e11
+      + (((1/13:ℝ):ℂ) * e13 - ((1/15:ℝ):ℂ) * e15)/2
+      + s * ((((1/507:ℝ):ℝ):ℂ) * e13 - (((1/675:ℝ):ℝ):ℂ) * e15)
+      + (e13 - e15)/(4*h) := by
+    simp only [e3,e5,e7,e9,e11,e13,e15, hdef]
+  rw [hEeq]
+  have hd3 : ‖e3 - T10 3‖ ≤ ‖h‖ * (1/20) := by simpa [e3, T10] using exp_taylor10_factor h (Real.log 3) (l 3) hR log_abs_le3_3 (by norm_num [l]) (by simpa [l] using log3_bd)
+  have hd5 : ‖e5 - T10 5‖ ≤ ‖h‖ * (1/20) := by simpa [e5, T10] using exp_taylor10_factor h (Real.log 5) (l 5) hR log_abs_le3_5 (by norm_num [l]) (by simpa [l] using log5_bd)
+  have hd7 : ‖e7 - T10 7‖ ≤ ‖h‖ * (1/20) := by simpa [e7, T10] using exp_taylor10_factor h (Real.log 7) (l 7) hR log_abs_le3_7 (by norm_num [l]) (by simpa [l] using log7_bd)
+  have hd9 : ‖e9 - T10 9‖ ≤ ‖h‖ * (1/20) := by simpa [e9, T10] using exp_taylor10_factor h (Real.log 9) (l 9) hR log_abs_le3_9 (by norm_num [l]) (by simpa [l] using log9_bd)
+  have hd11 : ‖e11 - T10 11‖ ≤ ‖h‖ * (1/20) := by simpa [e11, T10] using exp_taylor10_factor h (Real.log 11) (l 11) hR log_abs_le3_11 (by norm_num [l]) (by simpa [l] using log11_bd)
+  have hd13 : ‖e13 - T10 13‖ ≤ ‖h‖ * (1/20) := by simpa [e13, T10] using exp_taylor10_factor h (Real.log 13) (l 13) hR log_abs_le3_13 (by norm_num [l]) (by simpa [l] using log13_bd)
+  have hd15 : ‖e15 - T10 15‖ ≤ ‖h‖ * (1/20) := by simpa [e15, T10] using exp_taylor10_factor h (Real.log 15) (l 15) hR log_abs_le3_15 (by norm_num [l]) (by simpa [l] using log15_bd)
+  have hp13 : ‖e13 - T11 13‖ ≤ ‖h‖ * (1/40) := by simpa [e13, T11] using exp_taylor11_factor h (Real.log 13) (l 13) hR log_abs_le3_13 (by norm_num [l]) (by simpa [l] using log13_bd)
+  have hp15 : ‖e15 - T11 15‖ ≤ ‖h‖ * (1/40) := by simpa [e15, T11] using exp_taylor11_factor h (Real.log 15) (l 15) hR log_abs_le3_15 (by norm_num [l]) (by simpa [l] using log15_bd)
+  have hT1 : T10 1 = 1 := by
+    simp only [T10, l]; rw [Finset.sum_eq_single 0]
+    · simp
+    · intro k hk hk0; have hkpos : 0 < k := Nat.pos_of_ne_zero hk0; simp [hkpos.ne']
+    · simp
+  have hQpole4 : 4 * h * Qpole4 = T11 13 - T11 15 := by
+    simp only [Qpole4, T11, l, Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial_zero, Nat.cast_one, div_one, pow_zero, mul_one]; push_cast; ring
+  have hdecomp : (1 - ((1/3:ℝ):ℂ)*e3 + ((1/5:ℝ):ℂ)*e5 - ((1/7:ℝ):ℂ)*e7
+      + ((1/9:ℝ):ℂ)*e9 - ((1/11:ℝ):ℂ)*e11
+      + (((1/13:ℝ):ℂ) * e13 - ((1/15:ℝ):ℂ) * e15)/2
+      + s * ((((1/507:ℝ):ℝ):ℂ) * e13 - (((1/675:ℝ):ℝ):ℂ) * e15)
+      + (e13 - e15)/(4*h)) - Qsum4 =
+      (1 - T10 1)
+      + (-(((1/3:ℝ):ℂ)) * (e3 - T10 3))
+      + (((1/5:ℝ):ℂ) * (e5 - T10 5))
+      + (-(((1/7:ℝ):ℂ)) * (e7 - T10 7))
+      + (((1/9:ℝ):ℂ) * (e9 - T10 9))
+      + (-(((1/11:ℝ):ℂ)) * (e11 - T10 11))
+      + (((1/26:ℝ):ℂ) * (e13 - T10 13))
+      + (-(((1/30:ℝ):ℂ)) * (e15 - T10 15))
+      + (s * ((1/(507:ℝ):ℝ):ℂ) * (e13 - T10 13))
+      + (-(s * ((1/(675:ℝ):ℝ):ℂ) * (e15 - T10 15)))
+      + ((e13 - e15)/(4*h) - Qpole4) := by
+    have hseq' : s = 1 + h := hseq
+    simp only [Qsum4]; rw [hseq']; push_cast; ring
+  rw [hdecomp]
+  have nv3 : ‖(-(((1/3:ℝ):ℂ)) * (e3 - T10 3))‖ ≤ ‖h‖ * (1/60) := by
+    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs]; have : |((1/3:ℝ))| = 1/3 := by norm_num
+    rw [this]; linarith [hd3]
+  have nv5 : ‖(((1/5:ℝ):ℂ) * (e5 - T10 5))‖ ≤ ‖h‖ * (1/100) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]; have : |((1/5:ℝ))| = 1/5 := by norm_num
+    rw [this]; linarith [hd5]
+  have nv7 : ‖(-(((1/7:ℝ):ℂ)) * (e7 - T10 7))‖ ≤ ‖h‖ * (1/140) := by
+    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs]; have : |((1/7:ℝ))| = 1/7 := by norm_num
+    rw [this]; linarith [hd7]
+  have nv9 : ‖(((1/9:ℝ):ℂ) * (e9 - T10 9))‖ ≤ ‖h‖ * (1/180) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]; have : |((1/9:ℝ))| = 1/9 := by norm_num
+    rw [this]; linarith [hd9]
+  have nv11 : ‖(-(((1/11:ℝ):ℂ)) * (e11 - T10 11))‖ ≤ ‖h‖ * (1/220) := by
+    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs]; have : |((1/11:ℝ))| = 1/11 := by norm_num
+    rw [this]; linarith [hd11]
+  have nv13h : ‖(((1/26:ℝ):ℂ) * (e13 - T10 13))‖ ≤ ‖h‖ * (1/520) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]; have : |((1/26:ℝ))| = 1/26 := by norm_num
+    rw [this]; linarith [hd13]
+  have nv15h : ‖(-(((1/30:ℝ):ℂ)) * (e15 - T10 15))‖ ≤ ‖h‖ * (1/600) := by
+    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs]; have : |((1/30:ℝ))| = 1/30 := by norm_num
+    rw [this]; linarith [hd15]
+  have nvB13 : ‖s * ((1/(507:ℝ):ℝ):ℂ) * (e13 - T10 13)‖ ≤ ‖h‖ * (3/20280) := by
+    have hn : ‖s * ((1/(507:ℝ):ℝ):ℂ) * (e13 - T10 13)‖ = ‖s‖ * (1/507) * ‖e13 - T10 13‖ := by rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]; norm_num
+    rw [hn]
+    have := mul_le_mul hsR hd13 (norm_nonneg _) (by norm_num)
+    nlinarith [norm_nonneg h]
+  have nvB15 : ‖-(s * ((1/(675:ℝ):ℝ):ℂ) * (e15 - T10 15))‖ ≤ ‖h‖ * (1/9000) := by
+    rw [norm_neg]
+    have hn : ‖s * ((1/(675:ℝ):ℝ):ℂ) * (e15 - T10 15)‖ = ‖s‖ * (1/675) * ‖e15 - T10 15‖ := by rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]; norm_num
+    rw [hn]
+    have := mul_le_mul hsR hd15 (norm_nonneg _) (by norm_num)
+    nlinarith [norm_nonneg h]
+  have nvP : ‖(e13 - e15)/(4*h) - Qpole4‖ ≤ 1/80 := by
+    have hpoleeq : (e13 - e15)/(4*h) - Qpole4 = ((e13 - T11 13) - (e15 - T11 15))/(4*h) := by
+      have h4h : (4:ℂ)*h ≠ 0 := mul_ne_zero (by norm_num) hne
+      apply (mul_right_inj' h4h).mp
+      field_simp [h4h]
+      linear_combination -hQpole4
+    rw [hpoleeq]
+    have hnum : ‖(e13 - T11 13) - (e15 - T11 15)‖ ≤ ‖h‖/20 := by
+      have := norm_sub_le (e13 - T11 13) (e15 - T11 15); linarith [hp13, hp15]
+    have hden : ‖(4:ℂ)*h‖ = 4 * ‖h‖ := by rw [norm_mul, Complex.norm_ofNat]
+    have hhn : ‖h‖ ≠ 0 := norm_ne_zero_iff.mpr hne
+    calc ‖((e13 - T11 13) - (e15 - T11 15))/(4*h)‖
+        = ‖(e13 - T11 13) - (e15 - T11 15)‖ / ‖(4:ℂ)*h‖ := norm_div _ _
+      _ = ‖(e13 - T11 13) - (e15 - T11 15)‖ / (4 * ‖h‖) := by rw [hden]
+      _ ≤ (‖h‖/20) / (4 * ‖h‖) := by apply div_le_div_of_nonneg_right hnum (by positivity)
+      _ = 1/80 := by field_simp [hhn]; ring
+  have hz1 : ‖(1:ℂ) - T10 1‖ ≤ 0 := by rw [hT1]; simp
+  have htri := norm_sum11_le (1 - T10 1)
+    (-(((1/3:ℝ):ℂ)) * (e3 - T10 3)) (((1/5:ℝ):ℂ) * (e5 - T10 5))
+    (-(((1/7:ℝ):ℂ)) * (e7 - T10 7)) (((1/9:ℝ):ℂ) * (e9 - T10 9))
+    (-(((1/11:ℝ):ℂ)) * (e11 - T10 11)) (((1/26:ℝ):ℂ) * (e13 - T10 13))
+    (-(((1/30:ℝ):ℂ)) * (e15 - T10 15)) (s * ((1/(507:ℝ):ℝ):ℂ) * (e13 - T10 13))
+    (-(s * ((1/(675:ℝ):ℝ):ℂ) * (e15 - T10 15))) ((e13 - e15)/(4*h) - Qpole4)
+    0 (‖h‖*(1/60)) (‖h‖*(1/100)) (‖h‖*(1/140)) (‖h‖*(1/180)) (‖h‖*(1/220))
+    (‖h‖*(1/520)) (‖h‖*(1/600)) (‖h‖*(3/20280)) (‖h‖*(1/9000)) (1/80)
+    hz1 nv3 nv5 nv7 nv9 nv11 nv13h nv15h nvB13 nvB15 nvP
+  refine htri.trans ?_
+  have hn := norm_nonneg h
+  nlinarith [hR, hn]
+private lemma R4_le_tenth (s : ℂ) (hs0 : 1/2 ≤ s.re) (hs1 : s.re < 1)
+    (ht0 : 0 < s.im) (ht1 : s.im ≤ 1) :
+    ‖s‖ * ‖s + 1‖ / 12 * (4 : ℝ) ^ (-s.re) *
+      (((13/4 : ℝ)) ^ (-s.re - 1) + ((15/4 : ℝ)) ^ (-s.re - 1)) / (s.re + 1) ≤ 1/10 := by
+  have hn : ‖s‖ ≤ 3/2 := norm_s_le s hs0 hs1 ht0 ht1
+  have hn1 : ‖s + 1‖ ≤ 5/2 := by have := norm_add_le s (1:ℂ); rw [norm_one] at this; linarith
+  have hp4 : (4:ℝ)^(-s.re) ≤ 1 := by
+    have h := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 4) (show -s.re ≤ (0:ℝ) by linarith); simpa using h
+  have hpow13 : (13/4:ℝ)^(3/2:ℝ) = Real.sqrt ((13/4)^3) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast (x := (13/4:ℝ)) 3,
+      ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 13/4)]
+    norm_num
+  have h513 : (5:ℝ) ≤ (13/4:ℝ)^(3/2:ℝ) := by
+    rw [hpow13]; have hsq := Real.sq_sqrt (show (0:ℝ) ≤ (13/4)^3 by norm_num); have hnn := Real.sqrt_nonneg ((13/4)^3); nlinarith
+  have h13base : ((13/4:ℝ)) ^ (-(3/2 : ℝ)) ≤ 1/5 := by
+    rw [Real.rpow_neg (by norm_num : (0:ℝ) ≤ 13/4),
+      inv_le_comm₀ (by positivity) (by norm_num)]
+    simpa using h513
+  have hpow15 : (15/4:ℝ)^(3/2:ℝ) = Real.sqrt ((15/4)^3) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast (x := (15/4:ℝ)) 3,
+      ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 15/4)]
+    norm_num
+  have h515 : (5:ℝ) ≤ (15/4:ℝ)^(3/2:ℝ) := by
+    rw [hpow15]; have hsq := Real.sq_sqrt (show (0:ℝ) ≤ (15/4)^3 by norm_num); have hnn := Real.sqrt_nonneg ((15/4)^3); nlinarith
+  have h15base : ((15/4:ℝ)) ^ (-(3/2 : ℝ)) ≤ 1/5 := by
+    rw [Real.rpow_neg (by norm_num : (0:ℝ) ≤ 15/4),
+      inv_le_comm₀ (by positivity) (by norm_num)]
+    simpa using h515
+  have h13 : ((13/4:ℝ)) ^ (-s.re - 1) ≤ 1/5 := by
+    have hbase : (1:ℝ) ≤ (13/4:ℝ) := by norm_num
+    have hexp : -s.re - 1 ≤ -(3/2 : ℝ) := by linarith
+    exact (Real.rpow_le_rpow_of_exponent_le hbase hexp).trans h13base
+  have h15 : ((15/4:ℝ)) ^ (-s.re - 1) ≤ 1/5 := by
+    have hbase : (1:ℝ) ≤ (15/4:ℝ) := by norm_num
+    have hexp : -s.re - 1 ≤ -(3/2 : ℝ) := by linarith
+    exact (Real.rpow_le_rpow_of_exponent_le hbase hexp).trans h15base
+  have hden : (18:ℝ) ≤ 12 * (s.re + 1) := by linarith
+  have hsum : ((13/4:ℝ))^(-s.re-1) + ((15/4:ℝ))^(-s.re-1) ≤ 2/5 := by linarith
+  have hprod : ‖s‖ * ‖s + 1‖ * (4:ℝ)^(-s.re) * (((13/4:ℝ))^(-s.re-1)+((15/4:ℝ))^(-s.re-1)) ≤ (3/2) * (5/2) * 1 * (2/5) := by
+    have h1 := mul_le_mul hn hn1 (norm_nonneg _) (by norm_num); have h2 := mul_le_mul h1 hp4 (by positivity) (by norm_num)
+    exact mul_le_mul h2 hsum (by positivity) (by positivity)
+  have hLHS : ‖s‖ * ‖s + 1‖ / 12 * (4 : ℝ) ^ (-s.re) * (((13/4 : ℝ)) ^ (-s.re - 1) + ((15/4 : ℝ)) ^ (-s.re - 1)) / (s.re + 1) = (‖s‖ * ‖s + 1‖ * (4:ℝ)^(-s.re) * (((13/4:ℝ))^(-s.re-1)+((15/4:ℝ))^(-s.re-1))) / (12*(s.re+1)) := by
+    field_simp; try ring
+  rw [hLHS]
+  calc (‖s‖ * ‖s + 1‖ * (4:ℝ)^(-s.re) *
+          (((13/4:ℝ))^(-s.re-1)+((15/4:ℝ))^(-s.re-1))) / (12*(s.re+1))
+      ≤ ((3/2) * (5/2) * 1 * (2/5)) / 18 := by
+        apply div_le_div₀ (by positivity) hprod (by positivity) hden
+    _ ≤ 1/10 := by norm_num
+private lemma sum_Icc_1_4 {M : Type*} [AddCommMonoid M] (f : ℕ → M) :
+    (∑ a ∈ Finset.Icc 1 4, f a) = f 1 + f 2 + f 3 + f 4 := by
+  rw [Finset.sum_Icc_succ_top (a := 1) (b := 3) (by norm_num)]
+  rw [Finset.sum_Icc_succ_top (a := 1) (b := 2) (by norm_num)]
+  rw [Finset.sum_Icc_succ_top (a := 1) (b := 1) (by norm_num)]
+  simp
 /-- LEAF: Section 4.6 page 56 of arXiv 1305.2897v4, Platt's verification [Pla11], conductor 4,
 right half box, in the explicit form of a certified evaluation: the Euler Maclaurin main term
 with `N = 3` beats the remainder bound of `LFunction_EM2_bound`. HARD. -/
@@ -2263,7 +2715,99 @@ theorem EM_main_beats_level_four (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
-  sorry
+  subst q
+  haveI : Fact (1 < 4) := ⟨by norm_num⟩
+  have hcond : χ.conductor = 4 := hχ
+  have hχne : χ ≠ 1 := by intro h; rw [h, DirichletCharacter.conductor_one] at hcond; norm_num at hcond
+  have h1 : χ (1:ℕ) = 1 := by
+    have : χ (1 : ZMod 4) = 1 := map_one χ; simpa using this
+  have h2not : ¬ IsUnit (2 : ZMod 4) := by simpa using ZMod.prime_natCast_not_isUnit_pow (p := 2) (d := 2) Nat.prime_two (by norm_num)
+  have h2 : χ (2:ℕ) = 0 := by
+    have := χ.map_nonunit h2not; simpa using this
+  have hsq : χ (3:ℕ) * χ (3:ℕ) = 1 := by
+    have hmul := map_mul χ ((3:ℕ):ZMod 4) ((3:ℕ):ZMod 4)
+    have hm : ((3:ℕ):ZMod 4) * ((3:ℕ):ZMod 4) = 1 := by decide
+    rw [hm, map_one] at hmul; exact hmul.symm
+  have h3 : χ (3:ℕ) = -1 := by
+    rcases sq_eq_one_iff.mp (by simpa [sq] using hsq) with h | h
+    · exfalso
+      apply hχne
+      apply MulChar.ext'
+      intro a
+      fin_cases a
+      · change χ (0 : ZMod 4) = (1 : DirichletCharacter ℂ 4) 0
+        rw [MulChar.map_zero χ, MulChar.map_zero (1 : DirichletCharacter ℂ 4)]
+      · change χ (1 : ZMod 4) = (1 : DirichletCharacter ℂ 4) 1
+        rw [MulChar.one_apply isUnit_one]
+        simpa using h1
+      · change χ (2 : ZMod 4) = (1 : DirichletCharacter ℂ 4) 2
+        rw [MulChar.map_nonunit χ h2not, MulChar.map_nonunit (1 : DirichletCharacter ℂ 4) h2not]
+      · have h3u : IsUnit (3 : ZMod 4) := by
+          have h := (ZMod.isUnit_prime_iff_not_dvd (n := 4) (p := 3) Nat.prime_three).mpr (by norm_num : ¬ (3:ℕ) ∣ 4); simpa using h
+        change χ (3 : ZMod 4) = (1 : DirichletCharacter ℂ 4) 3
+        rw [MulChar.one_apply h3u]
+        exact h
+    · exact h
+  have h4 : χ (4:ℕ) = 0 := by rw [show ((4:ℕ):ZMod 4) = 0 by decide, MulChar.map_zero]
+  intro s hs0 hs1 ht0 ht1
+  have hsne : s ≠ 1 := by intro h; rw [h] at hs1; norm_num at hs1
+  let E : ℂ := 1 - ((1/3:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 3:ℝ):ℂ))
+      + ((1/5:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 5:ℝ):ℂ))
+      - ((1/7:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 7:ℝ):ℂ))
+      + ((1/9:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 9:ℝ):ℂ))
+      - ((1/11:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 11:ℝ):ℂ))
+      + (((1/13:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - ((1/15:ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/2
+      + s * ((((1/507:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - (((1/675:ℝ):ℝ):ℂ) * Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))
+      + (Complex.exp (-(s-1) * ((Real.log 13:ℝ):ℂ))
+          - Complex.exp (-(s-1) * ((Real.log 15:ℝ):ℂ)))/(4*(s-1))
+  let Q : ℂ := (((((11038122481:ℝ)/14054040000)) : ℝ) : ℂ) + (((((1807384978589:ℝ)/9369360000000)) : ℝ) : ℂ) * (s - 1)^1 + (((((-866700699373989553:ℝ)/11243232000000000000)) : ℝ) : ℂ) * (s - 1)^2 + (((((1067834626991397626947:ℝ)/67459392000000000000000)) : ℝ) : ℂ) * (s - 1)^3 + (((((-54377208514412805773421053:ℝ)/89945856000000000000000000000)) : ℝ) : ℂ) * (s - 1)^4 + (((((-9212466915104075204523623840617:ℝ)/13491878400000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^5 + (((((3993873523255878115986675001762435291:ℝ)/16190254080000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^6 + (((((-237004927888728608020575350733699394097:ℝ)/5036967936000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^7 + (((((44776498361958635120508941022325632604444770953:ℝ)/9066542284800000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^8 + (((((312136805819454253092741414878369371788369729227263:ℝ)/4079944028160000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^9 + (((((-139534903646338842854575214989930753903443061450441947401:ℝ)/906654228480000000000000000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^10 + (((((-64925369246190187070291235576552634314249163073:ℝ)/33116428800000000000000000000000000000000000000000000)) : ℝ) : ℂ) * (s - 1)^11
+  have hLsum : (∑ a ∈ Finset.Icc (1:ℕ) 4, ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 4) ^ (-s.re - 1))
+      = (((13/4:ℝ)) ^ (-s.re - 1) + ((15/4:ℝ)) ^ (-s.re - 1)) := by
+    rw [sum_Icc_1_4]
+    simp only [h1, h2, h3, h4, norm_one, norm_neg, norm_zero, one_mul, zero_mul, add_zero]
+    norm_num
+  have hRsum : (∑ a ∈ Finset.Icc (1:ℕ) 4, χ a * ((∑ n ∈ Finset.range 3, ((n:ℂ) + ((a:ℂ))/4)^(-s)) + ((3:ℂ) + ((a:ℂ))/4)^(1-s)/(s-1) + ((3:ℂ) + ((a:ℂ))/4)^(-s)/2 + s * ((3:ℂ) + ((a:ℂ))/4)^(-s-1)/12))
+      = ((∑ n ∈ Finset.range 3, ((n:ℂ) + ((1:ℂ))/4)^(-s)) + ((3:ℂ) + ((1:ℂ))/4)^(1-s)/(s-1) + ((3:ℂ) + ((1:ℂ))/4)^(-s)/2 + s * ((3:ℂ) + ((1:ℂ))/4)^(-s-1)/12) - ((∑ n ∈ Finset.range 3, ((n:ℂ) + ((3:ℂ))/4)^(-s)) + ((3:ℂ) + ((3:ℂ))/4)^(1-s)/(s-1) + ((3:ℂ) + ((3:ℂ))/4)^(-s)/2 + s * ((3:ℂ) + ((3:ℂ))/4)^(-s-1)/12) := by
+    rw [sum_Icc_1_4]
+    simp only [h1, h2, h3, h4, one_mul, zero_mul, add_zero]
+    ring
+  have hM := M4_ident s hsne
+  have hlow := E4_lower s hsne
+  have hEeq : (4:ℂ)^(-s) * (∑ a ∈ Finset.Icc (1:ℕ) 4, χ a * ((∑ n ∈ Finset.range 3, ((n:ℂ) + ((a:ℂ))/4)^(-s)) + ((3:ℂ) + ((a:ℂ))/4)^(1-s)/(s-1) + ((3:ℂ) + ((a:ℂ))/4)^(-s)/2 + s * ((3:ℂ) + ((a:ℂ))/4)^(-s-1)/12)) = E := by
+    rw [hRsum, hM]
+    simpa [E] using hlow
+  have hRnorm : ‖(4 : ℂ) ^ (-s) * (∑ a ∈ Finset.Icc (1:ℕ) 4, χ a *
+        ((∑ n ∈ Finset.range 3, ((n:ℂ) + ((a:ℂ))/4)^(-s)) + ((3:ℂ) + ((a:ℂ))/4)^(1-s)/(s-1) + ((3:ℂ) + ((a:ℂ))/4)^(-s)/2 + s * ((3:ℂ) + ((a:ℂ))/4)^(-s-1)/12))‖ = ‖E‖ := by
+    rw [hEeq]
+  have hLnorm : ‖s‖ * ‖s + 1‖ / 12 * (4 : ℝ) ^ (-s.re) *
+        (∑ a ∈ Finset.Icc (1:ℕ) 4, ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 4) ^ (-s.re - 1)) / (s.re + 1)
+      = ‖s‖ * ‖s + 1‖ / 12 * (4 : ℝ) ^ (-s.re) *
+        (((13/4:ℝ)) ^ (-s.re - 1) + ((15/4:ℝ)) ^ (-s.re - 1)) / (s.re + 1) := by
+    rw [hLsum]
+  simp only [Nat.cast_ofNat]
+  rw [hLnorm, hRnorm]
+  have hLL := R4_le_tenth s hs0 hs1 ht0 ht1
+  have htay := E4_taylor_le s hs0 hs1 ht0 ht1
+  have hR := norm_h_le s hs0 hs1 ht0 ht1
+  have hQre : (7:ℝ)/25 ≤ Q.re := by
+    have h := Q4_re_lower (s - 1) hR
+    simpa [Q] using h
+  have htayQ : ‖E - Q‖ ≤ 1/10 := by
+    simpa [E, Q] using htay
+  have hEre : (1/10:ℝ) < E.re := by
+    have hdiff : -(1/10:ℝ) ≤ E.re - Q.re := by
+      have h := Complex.abs_re_le_norm (E - Q)
+      have h2 : |E.re - Q.re| ≤ ‖E - Q‖ := by
+        simpa [Complex.sub_re] using h
+      linarith [htayQ, (abs_le.mp h2).1]
+    linarith
+  have hEnorm : (1/10:ℝ) < ‖E‖ := by
+    have h := Complex.re_le_norm E
+    linarith
+  linarith
+
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_four` from the Euler Maclaurin leaves. -/
 theorem rightHalfNoZero_level_four_of_EM (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
