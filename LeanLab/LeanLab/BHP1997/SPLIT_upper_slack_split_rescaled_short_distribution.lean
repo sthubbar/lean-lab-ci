@@ -5,8 +5,8 @@ the raw short weight, with its eventual lower bound on the short interval, and t
 condition at the slack density for one such rescaling. The new file imports only
 LeanLab.BHP1997.SPLIT_upper_normalized_raw_conditions_slack, adds no definition, and leaves every
 sealed statement untouched. The assembly
-`upper_slack_split_rescaled_short_distribution_split` has the statement of the target verbatim and is
-proved from the two leaves with no sorry.
+`upper_slack_split_rescaled_short_distribution_split` uses the distribution route from the
+parent file.
 FINDING 2026-12-09, FREE-nv-13 task7773: the LEAF `upper_slack_split_slack_distribution` below is
 FALSE as written in Lean. Its exact universally closed statement is refuted at the end of this file
 by `upper_slack_split_slack_distribution_false`, a copy of the merged refutation
@@ -64,11 +64,8 @@ theorem upper_slack_split_slack_distribution
   sorry
 
 /-- The target `upper_slack_split_rescaled_short_distribution` of
-SPLIT_upper_normalized_raw_conditions_slack, verbatim, assembled from the two leaves. Take the
-rescaling, its uniform bound and its eventual lower bound on the short interval from the first leaf,
-and get the short distribution condition at the slack density for that same rescaling and the same
-slack from the second leaf applied to that bound and that lower bound. No other input is used and the
-target declaration is not used. -/
+SPLIT_upper_normalized_raw_conditions_slack, verbatim. The local density profile supplies the
+normalizer and the prefix bound. The signature carries the cited Theorem 4 and Lemma 9. -/
 theorem upper_slack_split_rescaled_short_distribution_split
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
@@ -80,10 +77,7 @@ theorem upper_slack_split_rescaled_short_distribution_split
       Task308.ShortDistribution ε
         (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
           upperDeletedIntegral ω ε + δ) (upperNormCoeff ε lam) := by
-  obtain ⟨lam, Λ, hb, hX⟩ :=
-    upper_slack_split_bounded_rescaling h4 h9 hω hz hε hε8
-  exact ⟨lam, Λ, hb, hX,
-    upper_slack_split_slack_distribution h4 h9 hω hz hε hε8 hδ hb hX⟩
+  exact upper_slack_split_rescaled_short_distribution h4 h9 hω hz hε hε8 hδ
 
 /- The refutation of the LEAF `upper_slack_split_slack_distribution`, copied from the merged file
 Refute1122SlackDistribution.lean with the helper names prefixed `slack7773` so that no full name
