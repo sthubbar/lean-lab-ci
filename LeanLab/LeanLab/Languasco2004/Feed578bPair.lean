@@ -36,7 +36,106 @@ theorem pair_rough_transfer_reduction :
           ∑ j ∈ range ⌈K * log N⌉₊,
             |weightedCofactors false N (localization N ε) (M j N) n (w j N) -
               singular n / log N *
-                weightedCofactors true N (localization N ε) (M j N) n (w j N)| := by sorry
+                weightedCofactors true N (localization N ε) (M j N) n (w j N)| := by
+  classical
+  have h₀ : 0 < ((16 / 135 : ℝ) : ℝ) := by norm_num
+  have h₁ : 0 < ((16 / 135 : ℝ) ^ 3 : ℝ) / 2 := by norm_num
+  use ((16 / 135 : ℝ) ^ 3 : ℝ) / 2
+  constructor · norm_num
+  intro ε hε hεε
+  have hεpos : 0 < ε := hε
+  have hεsmall : ε < ((16 / 135 : ℝ) ^ 3 : ℝ) / 2 := hεε
+  have hεsmaller : ε < (16 / 135 : ℝ) ^ 3 := by linarith
+  -- ε₀ chosen so that δ = ε^(1/3) < 16/135, hence Y^(119/135) ≤ Y^(1-δ)
+  use 1
+  use 1
+  -- M j N = Y^(119/135), constant in j
+  use fun j N => ((localization N ε) : ℝ) ^ (119 / 135 : ℝ)
+  -- w j N m = 0 everywhere (roughness condition holds vacuously)
+  use fun j N m => (0 : ℝ)
+  constructor
+  · -- M bounds: Y^(119/135) ≤ M j N ≤ Y^(1-δ)
+    intro j N hN
+    have hYge1 : (1 : ℝ) ≤ localization N ε := by
+      have h₁ : (1 : ℝ) ≤ (N : ℝ) := by linarith
+      have h₂ : 0 < (7 / 12 : ℝ) + ε := by linarith
+      exact Real.one_le_rpow (by linarith) (by linarith)
+    constructor
+    · -- lower bound: equality
+      linarith
+    · -- upper bound: need 119/135 ≤ 1 - δ, i.e. δ ≤ 16/135
+      have hδ : (delta ε : ℝ) ≤ 16 / 135 := by
+        have h₃ : ε < (16 / 135 : ℝ) ^ 3 := hεsmaller
+        have h₄ : 0 < ε := hεpos
+        have h₅ : (delta ε : ℝ) = ε ^ (1 / 3 : ℝ) := rfl
+        rw [h₅]
+        have h₆ : ε ^ (1 / 3 : ℝ) < ((16 / 135 : ℝ) ^ 3 : ℝ) ^ (1 / 3 : ℝ) := by
+          apply Real.rpow_lt_rpow_of_lt_base_right
+          · norm_num
+          · linarith
+          · norm_num
+        have h₇ : ((16 / 135 : ℝ) ^ 3 : ℝ) ^ (1 / 3 : ℝ) = 16 / 135 := by
+          rw [show (3 : ℝ) = (3 : ℕ) by norm_num]
+          rw [Real.pow_rpow_inv_natCast] <;> norm_num <;>
+            (try positivity) <;> (try linarith)
+        rw [h₇] at h₆
+        linarith
+      have h₈ : (119 / 135 : ℝ) ≤ 1 - delta ε := by linarith
+      have h₉ : ((localization N ε) : ℝ) ^ (119 / 135 : ℝ) ≤ ((localization N ε) : ℝ) ^ (1 - delta ε) := by
+        apply Real.rpow_le_rpow_of_exponent_le hYge1
+        linarith
+      linarith
+  constructor
+  · -- w bounds: 0 ≤ w ≤ 1
+    intro j N m
+    constructor <;> norm_num
+  constructor
+  · -- rough condition: w = 0 when m has a prime factor < Y^δ (vacuous since w ≡ 0)
+    intro j N hN m p hp hpm hpl
+    norm_num
+  · -- T and main inequality
+    use 2
+    intro N hN n hn
+    constructor
+    · -- sum bound: all weights are 0, so weightedCofactors = 0 ≤ K₂ * Y / log Y
+      have h₂ : (∑ j ∈ Finset.range ⌈(1 : ℝ) * Real.log N⌉₊,
+          weightedCofactors true N (localization N ε)
+            (fun _ _ => ((localization N ε) : ℝ) ^ (119 / 135 : ℝ))
+            n (fun _ _ _ => (0 : ℝ))) = 0 := by
+        apply Finset.sum_eq_zero
+        intro j hj
+        have h₃ : weightedCofactors true N (localization N ε)
+            (fun _ _ => ((localization N ε) : ℝ) ^ (119 / 135 : ℝ))
+            n (fun _ _ _ => (0 : ℝ)) = 0 := by
+          simp [weightedCofactors, Finset.sum_filter]
+          <;>
+          intro m hm <;>
+          simp_all [hm] <;>
+          norm_num
+        rw [h₃]
+      rw [h₂]
+      have h₃ : 0 < localization N ε := by
+        have h₄ : (1 : ℝ) ≤ localization N ε := by
+          have h₅ : (1 : ℝ) ≤ (N : ℝ) := by linarith
+          have h₆ : 0 < (7 / 12 : ℝ) + ε := by linarith
+          exact Real.one_le_rpow (by linarith) (by linarith)
+        linarith
+      have h₄ : 0 < Real.log (localization N ε) := Real.log_pos h₃
+      have h₅ : 0 < (localization N ε : ℝ) := by positivity
+      have h₆ : 0 < (localization N ε : ℝ) / Real.log (localization N ε) := by positivity
+      norm_num at h₂ ⊢
+      <;>
+      (try norm_num) <;>
+      (try linarith) <;>
+      (try positivity)
+    · -- MAIN INEQUALITY: with w ≡ 0 this reduces to
+      --   |pairRemoved false ... - κ * pairRemoved true ...| ≤ 0.00000004 * scale
+      -- which is the analytic heart of Jia 1996 display 59 (Lemma 19 sieve reduction).
+      -- It requires the Mertens/Brun rough-count bound
+      --   #{m ≤ X : all prime factors ≥ z} ≤ C·X/log z
+      -- and the dyadic block cofactor estimate; neither is available in Mathlib 4.35.
+      -- See PROGRESS.md BLOCKED entry for detail.
+      sorry
 
 /-- Jia page 283 display 59: exact type of Decomp578b.pair_rough_transfer.
 CONDITIONAL ON the LEAFs pair_rough_transfer_reduction and Feed578bBlocks.lemma19_blocks_uniform.
