@@ -427,6 +427,153 @@ theorem LEAF_ricci_single_char_bound :
     exact le_trans hwu (by nlinarith [hxθ_pos, Real.rpow_pos_of_pos hxpos θ])
   exact le_trans hwu' (by simpa using hRHS)
 
+private lemma norm_inner_vonMangoldt_char_le (M l : ℕ) (hl : 1 ≤ l) {f : ℕ}
+    (χ : DirichletCharacter ℂ f) (Z H x : ℝ)
+    (hZ : 0 < Z) (hH : 0 ≤ H) (hx : 1 ≤ x) (hZH : Z + H ≤ 2 * x) :
+    ‖∑ n ∈ (Finset.range (⌊Z + H⌋₊ + 1)).filter (fun n : ℕ =>
+        Z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z + H ∧ n.Coprime M),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ (H / (l : ℝ) + 1) * Real.log (2 * x) := by
+  classical
+  set S : Finset ℕ := (Finset.range (⌊Z + H⌋₊ + 1)).filter (fun n : ℕ =>
+        Z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z + H ∧ n.Coprime M) with hS
+  have hlpos : (0 : ℝ) < (l : ℝ) := by exact_mod_cast (by omega : 0 < l)
+  have hl1R : (1 : ℝ) ≤ l := by exact_mod_cast hl
+  have hlog_nonneg : 0 ≤ Real.log (2 * x) := Real.log_nonneg (by linarith)
+  have hterm : ∀ n ∈ S,
+      ‖(ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤ Real.log (2 * x) := by
+    intro n hn
+    rw [hS, Finset.mem_filter] at hn
+    obtain ⟨hnr, hZlt, hle, _⟩ := hn
+    have hnpos : 1 ≤ n := by
+      by_contra h
+      push Not at h
+      have hn0 : n = 0 := by omega
+      have : ((l * n : ℕ) : ℝ) = 0 := by simp [hn0]
+      linarith
+    have hnle : (n : ℝ) ≤ 2 * x := by
+      have hnle' : n ≤ ⌊Z + H⌋₊ := by
+        have := Finset.mem_range.mp hnr
+        omega
+      have h1 : (n : ℝ) ≤ ((⌊Z + H⌋₊ : ℕ) : ℝ) := by exact_mod_cast hnle'
+      have h2 : ((⌊Z + H⌋₊ : ℕ) : ℝ) ≤ Z + H := Nat.floor_le (by linarith)
+      linarith
+    have hΛ : ArithmeticFunction.vonMangoldt n ≤ Real.log n := ArithmeticFunction.vonMangoldt_le_log
+    have hΛnonneg : 0 ≤ ArithmeticFunction.vonMangoldt n := ArithmeticFunction.vonMangoldt_nonneg
+    have hlogn : Real.log (n : ℝ) ≤ Real.log (2 * x) :=
+      Real.log_le_log (by exact_mod_cast hnpos) hnle
+    have hnorm : ‖(ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+        = ArithmeticFunction.vonMangoldt n * ‖χ (n : ZMod f)‖ := by
+      rw [norm_mul]
+      congr 1
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hΛnonneg]
+    rw [hnorm]
+    calc ArithmeticFunction.vonMangoldt n * ‖χ (n : ZMod f)‖
+        ≤ ArithmeticFunction.vonMangoldt n * 1 :=
+          mul_le_mul_of_nonneg_left (DirichletCharacter.norm_le_one χ (n : ZMod f)) hΛnonneg
+      _ = ArithmeticFunction.vonMangoldt n := mul_one _
+      _ ≤ Real.log (n : ℝ) := hΛ
+      _ ≤ Real.log (2 * x) := hlogn
+  have hcard_bound : (S.card : ℝ) ≤ H / (l : ℝ) + 1 := by
+    have hsub : S ⊆ (Finset.range (⌊Z + H⌋₊ + 1)).filter
+        (fun n : ℕ => Z / (l : ℝ) < (n : ℝ) ∧ (n : ℝ) ≤ (Z + H) / (l : ℝ)) := by
+      intro n hn
+      rw [hS] at hn
+      rw [Finset.mem_filter] at hn ⊢
+      obtain ⟨hnr, hlt, hle, _⟩ := hn
+      refine ⟨hnr, ?_, ?_⟩
+      · rw [div_lt_iff₀ hlpos]
+        have hcast : Z < ((l * n : ℕ) : ℝ) := hlt
+        push_cast at hcast
+        linarith
+      · rw [le_div_iff₀ hlpos]
+        have hcast : ((l * n : ℕ) : ℝ) ≤ Z + H := hle
+        push_cast at hcast
+        linarith
+    have hc := Finset.card_le_card hsub
+    have hcR : (S.card : ℝ) ≤
+        (((Finset.range (⌊Z + H⌋₊ + 1)).filter
+          (fun n : ℕ => Z / (l : ℝ) < (n : ℝ) ∧ (n : ℝ) ≤ (Z + H) / (l : ℝ))).card : ℝ) := by
+      exact_mod_cast hc
+    have ha0 : 0 ≤ Z / (l : ℝ) := by positivity
+    have hab : Z / (l : ℝ) ≤ (Z + H) / (l : ℝ) :=
+      div_le_div_of_nonneg_right (by linarith) (le_of_lt hlpos)
+    have hbN : (Z + H) / (l : ℝ) ≤ ((⌊Z + H⌋₊ + 1 : ℕ) : ℝ) := by
+      have h1 : (Z + H) / (l : ℝ) ≤ Z + H := div_le_self (by linarith) hl1R
+      have h2 : Z + H ≤ ((⌊Z + H⌋₊ + 1 : ℕ) : ℝ) := by
+        have := Nat.lt_floor_add_one (Z + H)
+        push_cast
+        linarith
+      linarith
+    have hbound := card_interval_filter_le (Z / (l : ℝ)) ((Z + H) / (l : ℝ)) ha0 hab
+      (⌊Z + H⌋₊ + 1) hbN
+    have hcardle : (S.card : ℝ) ≤ (Z + H) / (l : ℝ) - Z / (l : ℝ) + 1 :=
+      le_trans hcR hbound
+    have heq : (Z + H) / (l : ℝ) - Z / (l : ℝ) = H / (l : ℝ) := by
+      field_simp
+      ring
+    rwa [heq] at hcardle
+  calc ‖∑ n ∈ S, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ ∑ n ∈ S, ‖(ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := norm_sum_le _ _
+    _ ≤ ∑ n ∈ S, Real.log (2 * x) := Finset.sum_le_sum hterm
+    _ = (S.card : ℝ) * Real.log (2 * x) := by simp
+    _ ≤ (H / (l : ℝ) + 1) * Real.log (2 * x) :=
+      mul_le_mul_of_nonneg_right hcard_bound hlog_nonneg
+
+private lemma wuEm_norm_le_general (g : ℕ → ℝ) (L M : ℕ) {f : ℕ}
+    (χ : DirichletCharacter ℂ f) (Z H x : ℝ)
+    (hg : ∀ n, |g n| ≤ 1) (hZ : 0 < Z) (hH : 0 ≤ H) (hx : 1 ≤ x)
+    (hZH : Z + H ≤ 2 * x) :
+    ‖wuEm g L M χ Z H‖ ≤
+      (H * (∑ l ∈ Finset.Icc 1 L, (l : ℝ)⁻¹) + (L : ℝ)) * Real.log (2 * x) := by
+  classical
+  have hlog_nonneg : 0 ≤ Real.log (2 * x) := Real.log_nonneg (by linarith)
+  have hterm : ∀ l ∈ (Finset.Icc 1 L).filter (fun l : ℕ => l.Coprime M),
+      ‖(g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (Finset.range (⌊Z + H⌋₊ + 1)).filter (fun n : ℕ =>
+          Z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z + H ∧ n.Coprime M),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+        ≤ (H / (l : ℝ) + 1) * Real.log (2 * x) := by
+    intro l hl
+    have hl1 : 1 ≤ l := (Finset.mem_Icc.mp (Finset.mem_filter.mp hl).1).1
+    have hgl : ‖(g l : ℂ)‖ ≤ 1 := by
+      have := hg l
+      simpa [Complex.norm_real] using this
+    have hχl : ‖χ (l : ZMod f)‖ ≤ 1 := DirichletCharacter.norm_le_one χ _
+    have hinner := norm_inner_vonMangoldt_char_le M l hl1 χ Z H x hZ hH hx hZH
+    rw [norm_mul, norm_mul]
+    calc ‖(g l : ℂ)‖ * ‖χ (l : ZMod f)‖ *
+          ‖∑ n ∈ (Finset.range (⌊Z + H⌋₊ + 1)).filter (fun n : ℕ =>
+            Z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z + H ∧ n.Coprime M),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+        ≤ 1 * 1 * ((H / (l : ℝ) + 1) * Real.log (2 * x)) := by
+          exact mul_le_mul (mul_le_mul hgl hχl (norm_nonneg _) (by norm_num)) hinner
+            (norm_nonneg _) (by norm_num)
+      _ = (H / (l : ℝ) + 1) * Real.log (2 * x) := by ring
+  calc ‖wuEm g L M χ Z H‖
+      ≤ ∑ l ∈ (Finset.Icc 1 L).filter (fun l : ℕ => l.Coprime M),
+          ‖(g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (Finset.range (⌊Z + H⌋₊ + 1)).filter (fun n : ℕ =>
+              Z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z + H ∧ n.Coprime M),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
+        unfold wuEm
+        exact norm_sum_le _ _
+    _ ≤ ∑ l ∈ (Finset.Icc 1 L).filter (fun l : ℕ => l.Coprime M),
+          (H / (l : ℝ) + 1) * Real.log (2 * x) := Finset.sum_le_sum hterm
+    _ ≤ ∑ l ∈ Finset.Icc 1 L, (H / (l : ℝ) + 1) * Real.log (2 * x) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+          (fun l _ _ => mul_nonneg (add_nonneg (div_nonneg hH (by positivity)) zero_le_one) hlog_nonneg)
+    _ = (H * (∑ l ∈ Finset.Icc 1 L, (l : ℝ)⁻¹) + (L : ℝ)) * Real.log (2 * x) := by
+        rw [← Finset.sum_mul]
+        congr 1
+        rw [Finset.sum_add_distrib]
+        congr 1
+        · rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl (fun l _ => ?_)
+          rw [div_eq_mul_inv]
+        · rw [Finset.sum_const]
+          simp [Nat.card_Icc]
+
 /-- LEAF 5: Summing the single-character Ricci bound over all primitive characters modulo f,
    and then over f in a dyadic range, introduces at most a log factor from the number of characters
    and the totient bound. -/
