@@ -63,6 +63,17 @@ theorem LEAF_major84_d4_case2_principal :
       ‖D4part (fun q => q = 1)‖ < S * (0.495 + E) + R / 2 := by
   sorry
 
+/-- Helper: nonprincipal modulus filter. For `1 ≤ ⌊PP N⌋₊`, filtering `Icc 1 ⌊PP N⌋₊`
+by `q ≠ 1` leaves exactly the moduli `q = 2 ... ⌊PP N⌋₊`, isolating the nonprincipal
+part of the double-zero sum. This is the only structural step available; the remaining
+analytic estimate on `majorJ` / the double-zero integral is not formalized anywhere. -/
+lemma LEAF_major84_d4_case2_nonprincipal_filter {N : ℕ} (hP : 1 ≤ ⌊PP N⌋₊) :
+    (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q : ℕ => q ≠ 1) = Finset.Icc 2 ⌊PP N⌋₊ := by
+  apply Finset.ext
+  intro q
+  simp [Finset.mem_filter, Finset.mem_Icc]
+  <;> omega
+
 /-- LEAF: bound for the remaining moduli q ≠ 1. For large N, under ¬ SmallExc N and
 even k in Win N, the sum over all moduli q ≠ 1 of the double zero term is strictly
 below majorScale times (0.495 + C (log log N)^(-1/2)) plus half the printed remainder.
