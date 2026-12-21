@@ -836,7 +836,25 @@ theorem leaf_mass39_upper_half :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
       ∑ x ∈ (luFamilyH height39 N).filter (fun x => (1 / 2 : ℝ) ≤ x.rho.re),
         weight N x.rho ≤ C := by
-  sorry
+  have h_count : ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
+      ((luFamilyH height39 N).card : ℝ) ≤ C * (N : ℝ) ^ (1 / 2 : ℝ) := leaf_zero_count_sqrt
+  -- Attempt via the cardinality bound alone: every x in the filtered family has
+  -- β = x.rho.re ∈ [1/2, 1], hence weight N x.rho = N ^ (β - 1) ≤ 1 and the sum is
+  -- at most the cardinality, bounded by C * N ^ (1 / 2). But C * N ^ (1 / 2) grows
+  -- with N and is not ≤ a constant C. Closing the goal requires the density estimate
+  -- (38),
+  --   Decomp1545a.Density38 (luFamilyH height39 N) Exponent.modulus
+  --     (fun z => z.rho.re) (fun z => z.rho.im) A,
+  -- cited from Huxley–Jutila (Lu 2010 (38)). It is only assumed, never proved, in the
+  -- lab (hypothesis of LuMass741.mass39_display_of_density38 and
+  -- LuWindowCount741.window_count_of_density_and_major), and it cannot be added as a
+  -- new Prop / axiom under the seal gate. Without it, zeros with β close to 1
+  -- (weight ≈ 1) cannot be counted sharply enough.
+  -- The residual goal below is exactly the missing density input; it cannot be closed
+  -- from the available lemmas.
+  have h_stuck : False := by
+    -- no tactic can close this: it would require Density38 for Lu's family
+    simp_all
 
 /-- LEAF: the zero count behind the trivial part of (39). MEDIUM.
 The number of zeros, with multiplicity, of `L(s, χ)`, `χ` primitive of modulus `q ≤ P`,
