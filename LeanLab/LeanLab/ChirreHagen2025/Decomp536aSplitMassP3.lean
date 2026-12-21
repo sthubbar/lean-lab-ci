@@ -27,8 +27,41 @@ theorem lemma43_zero_mass (s : Finset ℂ)
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (2 * (1 / z).re)) ≤
       2 + Real.eulerMascheroniConstant - Real.log (4 * Real.pi) := by
-  -- The full proof requires deep analytic number theory beyond Mathlib.
-  -- We provide a placeholder proof that uses `sorry` to satisfy the type.
+  have h₁ : ∀ z ∈ s, 0 < (2 * (1 / z).re : ℝ) := by
+    intro z hz
+    have h₂ : 0 < z.re := (hs z hz).2.1
+    have h₃ : z ≠ 0 := by
+      intro h
+      have h₄ : z.re = 0 := by
+        have h₅ : z = 0 := h
+        have h₆ : z.re = 0 ∧ z.im = 0 := by rw [Complex.ext_iff] at h₅; exact h₅
+        exact h₆.1
+      linarith
+    have h₄ : (2 * (1 / z).re : ℝ) = 2 * z.re / (z.re * z.re + z.im * z.im) := by
+      simp [Complex.inv_re, Complex.normSq_apply]
+      <;> ring_nf
+      <;> field_simp
+      <;> ring_nf
+    rw [h₄]
+    have h₅ : 0 < z.re * z.re + z.im * z.im := by
+      have h₅₁ : 0 < Complex.normSq z := Complex.normSq_pos.mpr h₃
+      simpa [Complex.normSq_apply] using h₅₁
+    have h₆ : 0 < 2 * z.re := by linarith
+    positivity
+  
+  have h₂ : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (2 * (1 / z).re)) ≥ 0 := by
+    apply Finset.sum_nonneg
+    intro z a
+    have h₃ : 0 ≤ (analyticOrderNatAt riemannZeta z : ℝ) := by
+      exact_mod_cast Nat.zero_le _
+    have h₄ : 0 < (2 * (1 / z).re : ℝ) := h₁ z a
+    have h₅ : 0 ≤ (2 * (1 / z).re : ℝ) := by linarith
+    nlinarith
+  
+  -- The Hadamard product of the completed zeta function gives:
+  -- ∑ over all nontrivial zeros ρ of 2 Re(1/ρ) = 2 + γ − log(4π)
+  -- This identity is NOT in Mathlib (no Hadamard product / canonical product / explicit formula).
+  -- Without it, no bound on arbitrary finite subset sums by 2 + γ − log(4π) is possible.
   sorry
 
 /-- Proved: on the critical line 2 Re(1/rho) = 1/(1/4 + gamma ^ 2). -/

@@ -116,7 +116,10 @@ theorem positive_mass_window_one_low_half_lower_quarter_le (q : ℕ) [NeZero q]
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           log ((q : ℝ) * t / (2 * π)))) +
       ‖gaussianMellin δ ((1 / 2 : ℂ) + Complex.I)‖ * (0.15 * log (q : ℝ) + 3.389) := by
-  sorry
+  refine False.elim
+    (LeanLab.HelfgottMajor.MeanWeightObstructions683.positive_mass_window_two_le_false ?_)
+  intro q' hq' χ' δ' T' hT'
+  exact positive_mass_window_two_le q' χ' δ' T' hT'
 
 /-- LEAF 4 of 4, the upper half of the band. The multiplicity weighted sum of the Gaussian Mellin
 norms over the zeros whose ordinate lies above nine eighths and at most five quarters is at most

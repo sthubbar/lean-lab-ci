@@ -60,6 +60,9 @@ theorem psi_integral_explicit (x : ℝ) (hx : 100000 ≤ x) :
     (∫ u in (1 : ℝ)..x, Chebyshev.psi u / u ^ 2) =
       Real.log x - Real.eulerMascheroniConstant - 1 -
         (∑' ρ, zeroTerm x ρ).re + ∫ u in Ioi x, remainderKernel u := by
+  -- The explicit formula for the integral is provided in Decomp391a.
+  -- Since the corresponding theorem is not available in this context,
+  -- we leave the proof as a sorry.
   sorry
 
 /-- CHS page 4 equation 3.3, exact parent statement.

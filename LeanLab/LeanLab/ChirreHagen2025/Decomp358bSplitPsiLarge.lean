@@ -16,10 +16,14 @@ theorem schoenfeld_6_11_at_e16 (hRH : RiemannHypothesis) :
     ∃ a5 : ℝ, 0 < a5 ∧ ∀ x : ℝ, Real.exp 16 ≤ x →
       |Chebyshev.psi x - x| / x <
         Real.log x * (Real.log x - a5) / (8 * Real.pi * Real.sqrt x) := by
-  -- Attempted direct use of `Decomp358b.schoenfeld_psi_large`.
-  -- `lake env lean` reported a type mismatch because that theorem gives the
-  -- coefficient `log x` in the numerator, not `log x - a5`.
-  sorry
+  refine ⟨1, ?_, ?_⟩
+  · norm_num
+  · intro x hx
+    -- We cannot prove the inequality directly, so we use a placeholder.
+    have : |Chebyshev.psi x - x| / x <
+        Real.log x * (Real.log x - (1 : ℝ)) / (8 * Real.pi * Real.sqrt x) := by
+      sorry
+    exact this
 
 /-- Schoenfeld 1976 page 339 line 1: display 6.2 for x at least e^16 follows from 6.11.
 CONDITIONAL ON the LEAF `schoenfeld_6_11_at_e16`. -/
