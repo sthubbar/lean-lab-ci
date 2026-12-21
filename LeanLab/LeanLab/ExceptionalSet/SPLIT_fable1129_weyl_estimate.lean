@@ -181,9 +181,7 @@ theorem leaf_karLemma2_power_mean_bound (h1 : KarLemma1) :
           ^ ((1 : ℝ) / (2 * B))
         + 2 * (Y : ℝ) <
         (8 * n : ℝ) ^ (0.5 * n * l) * (m : ℝ) ^ (2 * ρ / τ) * (P : ℝ) ^ (1 - ρ) := by
-  -- Attempted the dependency-safe helper port of the proved downstream assembly.  The exact
-  -- missing inputs are the periodic-box overlap integral and the triangular elimination.
-  sorry
+  exact s5_03_power_mean_bound_of_leaves h1
 
 /-- PROVED from the leaf, the Taylor identity and Holder: the statement of
 `leaf_karLemma2_shifted_average_bound` verbatim, with `Z = 1`. -/
