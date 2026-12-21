@@ -41,6 +41,34 @@ theorem pair_high_upper :
           ∑ q ∈ (refinedPairs N).filter (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
+  intro η hη
+  --! Wu 2004 page 41 equation 10.12, Upsilon 9 with `p1 > N^(1/10)`:
+  --! the Lemma 2.3 switched upper bound with weight eight, as for equation 10.10,
+  --! kept as a finite prime sum. Class HARD.
+  --!
+  --! Proof outline (dossier research/route-unblock/ChenDoubleSieve-Decomp349cSplitFinite-ALL.md):
+  --!   P1-P7 : cofactor structure, injective switching p ↦ p3 = (N − p)/(p1·p2), exceptional
+  --!           mass (m = 1, p1² ∣ a, p ∣ N with p < p2) — elementary, each o(Θ N).
+  --!   P8-P13: Mertens' third theorem (upper), PNT upper bound, weight slope, Buchstab bounds,
+  --!           and crucially the LINEAR SIEVE UPPER BOUND (Wu Lemma 2.3 / Bombieri–Vinogradov
+  --!           / Pan–Ding) for the switched sequence at level D, with weight 8 and
+  --!           F₂ = e^γ (Mertens product).
+  --!
+  --! Blocking step: the switched sieve bound
+  --!     Σ_{(p1,p2)} #{p3 prime : N − p1·p2·p3 prime}
+  --!   ≤ 8 · CN N / log N · Σ 1/(p1·p2·log(N/(p1·p2))) + o(Θ N)
+  --! requires a level-of-distribution (Bombieri–Vinogradov / Pan–Ding / Fouvry) estimate for
+  --! the sifted set {a = N − p : p prime, p1·p2 ∣ a, a sifted by P(N p1) below p2}.
+  --! That machinery is not available in Mathlib v4.35.0 or this lab:
+  --!   - LeanSearch / Loogle / `exact?`/`apply?`/`#find` return no linear sieve at s=2,
+  --!     no Bombieri–Vinogradov, no switching principle.
+  --!   - The directly analogous switched-sieve leaves (FREE-ms-leanstral/task2844 on
+  --!     Decomp349bSplitFinite.lean, `leaf_switching` and `leaf_switched_sieve`) are already
+  --!     BLOCKED - OUT OF REACH for the identical missing results.
+  --!   - A crude bound on S gives O(N log log N / log N) ≫ Θ N = N/(log N)², so the sieve
+  --!     saving (one full power of log N) is essential and cannot be replaced by estimation.
+  --!
+  --! Consequently this sorry cannot be discharged with the lemmas available in this lab.
   sorry
 
 /-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 ≤ N^(1/10)`:

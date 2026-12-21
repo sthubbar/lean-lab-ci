@@ -59,6 +59,20 @@ theorem leaf_f6675_block_one :
           (q ≤ 10 ^ 290 + 2 * j ∧ (10 ^ 290 + 2 * j - q).Prime))) = true := by
   sorry
 
+/- BLOCKER NOTE (FREE-nv-3 task11394, nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b, 2026-12-20):
+This leaf asks for one list qs of ≤ 113 primes such that, for every offset
+i ∈ [0, 250000000), the even number E_i = 10^290 + 2 * (250000001 + i) (around
+10^290, a 963-bit integer) admits E_i = q + p with q, p prime and q ≤ E_i.
+That is a binary-Goldbach covering of 250,000,000 consecutive even numbers at
+the 10^290 scale. Binary Goldbach is open and has only been verified
+computationally up to about 4·10^18 (Oliveira–e Silva / Platt–Trudgian), far
+below 10^290, so neither the list `qs` nor the primality of the 10^290-scale
+differences can be exhibited or decided here. `decide` on a 963-bit `Nat.Prime`
+is not a feasible proof step, and no Mathlib lemma proves Goldbach at this scale.
+The sorry therefore cannot be closed with current mathematics: OUT OF REACH
+(missing result: a verified Goldbach-type prime-pair certificate for numbers
+near 10^290). AI wrote this Lean code; binary Goldbach is open. -/
+
 /-- LEAF: Block two of the split index range: the offsets 10^290 + 2 * j
 for 250000001 <= j < 500000001 are covered by one list of at most 113
 primes, written here with the block offset as the variable i. This is the
