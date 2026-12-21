@@ -1,4 +1,5 @@
 import LeanLab.Cai2002.SPLIT_leaf118TwoF_tail
+import LeanLab.Cai2002.SPLIT_leaf118TwoF_tail_card_ne_two_h4
 
 open Finset Real
 
@@ -21,7 +22,7 @@ theorem leaf118TwoF_tail_card_four_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε :
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) *
           ((Real.exp Real.eulerMascheroniConstant - 3 / 2 + ε - 1 / 8) / 2) := by
-  sorry
+  exact l118tn_tail_card_four_half K hK ε hε
 
 open Classical in
 /-- LEAF: bound the remaining chains, whose even cardinality is six or more, by the other half of the available tail constant. -/

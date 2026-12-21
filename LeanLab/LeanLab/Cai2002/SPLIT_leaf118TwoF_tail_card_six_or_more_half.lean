@@ -216,6 +216,10 @@ theorem leaf118TwoF_card_six_simplex_approx (K : ℝ) (hK : 0 < K) (ε : ℝ) (h
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) * (F + ε / 4)
   := by
+  -- Attempted reduction: cai118_chain_card_le with k = 6 bounds the per-q inner sum by
+  -- 9 * (2 * log q + K) / log D * ∑ m ∈ PP.powersetCard 5, ∏ g, and cai118_q_sum_bound then
+  -- handles the Abel tail; the remaining estimate needs the recursive fiber peel down to the
+  -- simplex integral F, see PROGRESS.md BLOCKED line.
   sorry
 
 private lemma six_integral_Ioo_indicator (a b : ℝ) (f : ℝ → ℝ) (hab : a ≤ b) :
@@ -325,6 +329,181 @@ private lemma six_inner_t7_eq (t1 t2 t3 t4 t5 t6 : ℝ) :
     obtain ⟨h60, h65, h54, h43, h32, h21, h1h, h13, h123, h12345, _⟩ := h
     exact hbase ⟨h60, h65, h54, h43, h32, h21, h1h, h13, h123, h12345⟩
 
+private lemma six_integral_d_exact {A c : ℝ} (hA : 0 < A) (hc : 0 < c) (hcA : c < A)
+    (hAc : A < 4 * c) :
+    (∫ d in A / 4..c, (3 / (d * (A - d)) - 1 / d ^ 2)) =
+      (3 / A) * Real.log (3 * c / (A - c)) + 1 / c - 4 / A := by
+  let F : ℝ → ℝ := fun d => (3 / A) * (Real.log d - Real.log (A - d)) + 1 / d
+  have hderiv : ∀ d ∈ Set.uIcc (A / 4) c,
+      HasDerivAt F (3 / (d * (A - d)) - 1 / d ^ 2) d := by
+    intro d hd
+    rw [Set.uIcc_of_le (by linarith)] at hd
+    have hd0 : d ≠ 0 := by nlinarith [hd.1, hA]
+    have hAd : A - d ≠ 0 := by nlinarith [hd.2, hcA]
+    have h1 : HasDerivAt (fun x : ℝ => Real.log x) (1 / d) d := by
+      simpa [one_div] using Real.hasDerivAt_log hd0
+    have h2 : HasDerivAt (fun x : ℝ => Real.log (A - x)) (1 / (A - d) * (-1)) d := by
+      have hsub : HasDerivAt (fun x : ℝ => A - x) (-1) d := by
+        simpa using (hasDerivAt_id d).const_sub A
+      have := hsub.log hAd
+      convert this using 1
+      ring
+    have h3 : HasDerivAt (fun x : ℝ => 1 / x) (-1 / d ^ 2) d := by
+      have := (hasDerivAt_id d).inv hd0
+      convert this using 1
+      · ext x; simp [one_div]
+      · simp [id_eq, hd0]
+    have h := (h1.sub h2).const_mul (3 / A)
+    have htot := h.add h3
+    convert htot using 1
+    · field_simp [hA.ne', hd0, hAd]
+      ring
+  have hint : IntervalIntegrable (fun d : ℝ => 3 / (d * (A - d)) - 1 / d ^ 2)
+      MeasureTheory.volume (A / 4) c := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le (by linarith)]
+    have hcont1 : ContinuousOn (fun d : ℝ => 3 / (d * (A - d))) (Set.Icc (A / 4) c) := by
+      apply ContinuousOn.div continuousOn_const (by fun_prop)
+      intro d hd
+      have hd0 : d ≠ 0 := by nlinarith [hd.1, hA]
+      have hAd : A - d ≠ 0 := by nlinarith [hd.2, hcA]
+      positivity
+    have hcont2 : ContinuousOn (fun d : ℝ => 1 / d ^ 2) (Set.Icc (A / 4) c) := by
+      apply ContinuousOn.div continuousOn_const (by fun_prop)
+      intro d hd
+      have hd0 : d ≠ 0 := by nlinarith [hd.1, hA]
+      positivity
+    exact hcont1.sub hcont2
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
+  rw [h]
+  simp only [F]
+  have hlogA : Real.log (A / 4) - Real.log (A - A / 4) = - Real.log 3 := by
+    have h1 : A - A / 4 = 3 * (A / 4) := by ring
+    rw [h1, Real.log_mul (by norm_num) (by positivity), Real.log_div]
+    · ring
+    · positivity
+    · norm_num
+  rw [hlogA]
+  have hlogc : Real.log c - Real.log (A - c) = Real.log (c / (A - c)) := by
+    rw [Real.log_div hc.ne' (by linarith)]
+  have harg : c / (A - c) = 3 * c / (3 * (A - c)) := by field_simp
+  have hlog3c : Real.log (3 * c / (A - c)) = Real.log c - Real.log (A - c) + Real.log 3 := by
+    have h : 3 * c / (A - c) = 3 * (c / (A - c)) := by ring
+    rw [h, Real.log_mul (by norm_num) (by positivity)]
+    rw [Real.log_div hc.ne' (by linarith)]
+    ring
+  rw [hlog3c]
+  field_simp [hA.ne', hc.ne', (by linarith : A - c ≠ 0)]
+  ring
+
+/-- The t6 layer of the cardinality-six model integral in closed form: the integral in `t6` of the
+cardinality-six inner result is an explicit logarithmic expression whenever the window is
+nonempty, and zero otherwise. -/
+private lemma six_t6_eq (t1 t2 t3 t4 t5 : ℝ) :
+    (∫ t6 : ℝ, (if 0 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧ t1 < 1 / 2 ∧
+        3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        (1 - t1 - t2 - t3 - t4 - t5 - t6) / 3 < t6 then
+          (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ *
+            (((1 - t1 - t2 - t3 - t4 - t5 - t6) / 3)⁻¹ - t6⁻¹) else 0))
+    = if 0 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧ t1 < 1 / 2 ∧ 3 * t1 < 1 ∧
+        t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        1 - t1 - t2 - t3 - t4 - t5 < 4 * t5 then
+        (1 / (t1 * t2 * t3 * t4 * t5)) * ((3 / (1 - t1 - t2 - t3 - t4 - t5)) *
+          Real.log (3 * t5 / (1 - t1 - t2 - t3 - t4 - 2 * t5)) + 1 / t5
+          - 4 / (1 - t1 - t2 - t3 - t4 - t5))
+      else 0 := by
+  by_cases hbase : 0 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧ t1 < 1 / 2 ∧
+      3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1
+  · rcases hbase with ⟨h50, h54, h43, h32, h21, h1h, h13, h123, h12345⟩
+    have h40 : 0 < t4 := by linarith
+    have h30 : 0 < t3 := by linarith
+    have h20 : 0 < t2 := by linarith
+    have h10 : 0 < t1 := by linarith
+    set A : ℝ := 1 - t1 - t2 - t3 - t4 - t5 with hAdef
+    have hApos : 0 < A := by
+      rw [hAdef]
+      have heq : 1 - t1 - t2 - t3 - t4 - t5 = (1 - t1 - t2 - t3 - t4 - 3 * t5) + 2 * t5 := by ring
+      rw [heq]; nlinarith
+    have hcA : t5 < A := by
+      rw [hAdef]
+      have heq : 1 - t1 - t2 - t3 - t4 - t5 = (1 - t1 - t2 - t3 - t4 - 3 * t5) + 2 * t5 := by ring
+      rw [heq]; nlinarith
+    have hcond : ∀ t6 : ℝ, (0 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧
+        t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        (1 - t1 - t2 - t3 - t4 - t5 - t6) / 3 < t6) ↔ (A / 4 < t6 ∧ t6 < t5) := by
+      intro t6
+      constructor
+      · rintro ⟨h60, h65, _, _, _, _, _, _, _, _, hLd⟩
+        refine ⟨?_, h65⟩
+        rw [← hAdef] at hLd
+        linarith
+      · rintro ⟨hdA, h65⟩
+        refine ⟨by linarith, h65, h54, h43, h32, h21, h1h, h13, h123, h12345, ?_⟩
+        have hEq : 1 - t1 - t2 - t3 - t4 - t5 - t6 = A - t6 := by rw [hAdef]
+        rw [hEq]
+        linarith
+    have hfun : (fun t6 : ℝ => if 0 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧
+        t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        (1 - t1 - t2 - t3 - t4 - t5 - t6) / 3 < t6 then
+          (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ *
+            (((1 - t1 - t2 - t3 - t4 - t5 - t6) / 3)⁻¹ - t6⁻¹) else 0)
+        = fun t6 : ℝ => if A / 4 < t6 ∧ t6 < t5 then
+            (1 / (t1 * t2 * t3 * t4 * t5)) * (3 / (t6 * (A - t6)) - 1 / t6 ^ 2) else 0 := by
+      funext t6
+      by_cases hd : A / 4 < t6 ∧ t6 < t5
+      · rw [if_pos ((hcond t6).mpr hd), if_pos hd]
+        have hd0 : t6 ≠ 0 := by nlinarith [hd.1, hApos]
+        have hAd : A - t6 ≠ 0 := by nlinarith [hd.2, hcA]
+        rw [show (1 - t1 - t2 - t3 - t4 - t5 - t6) = A - t6 by rw [hAdef]]
+        field_simp [h10.ne', h20.ne', h30.ne', h40.ne', h50.ne', hApos.ne', hd0, hAd]
+      · rw [if_neg (fun h => hd ((hcond t6).mp h)), if_neg hd]
+    rw [hfun]
+    have hfactor : (∫ t6 : ℝ, if A / 4 < t6 ∧ t6 < t5 then
+          (1 / (t1 * t2 * t3 * t4 * t5)) * (3 / (t6 * (A - t6)) - 1 / t6 ^ 2) else 0)
+        = (1 / (t1 * t2 * t3 * t4 * t5)) * (∫ t6 : ℝ, if A / 4 < t6 ∧ t6 < t5 then
+            (3 / (t6 * (A - t6)) - 1 / t6 ^ 2) else 0) := by
+      rw [← MeasureTheory.integral_const_mul]
+      apply MeasureTheory.integral_congr_ae
+      filter_upwards with t6
+      by_cases hd : A / 4 < t6 ∧ t6 < t5 <;> simp [hd]
+    rw [hfactor]
+    by_cases hAc : A < 4 * t5
+    · have hcondfull : 0 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧ t1 < 1 / 2 ∧
+        3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧ A < 4 * t5 :=
+        ⟨h50, h54, h43, h32, h21, h1h, h13, h123, h12345, hAc⟩
+      rw [if_pos hcondfull]
+      have hA4c : A / 4 < t5 := by linarith
+      rw [six_integral_Ioo_indicator (A / 4) t5
+        (fun t6 : ℝ => 3 / (t6 * (A - t6)) - 1 / t6 ^ 2) hA4c.le]
+      rw [six_integral_d_exact hApos h50 hcA hAc]
+      congr 2
+      rw [hAdef]
+      ring
+    · have hzero : (fun t6 : ℝ => if A / 4 < t6 ∧ t6 < t5 then
+          (3 / (t6 * (A - t6)) - 1 / t6 ^ 2) else 0) = fun _ : ℝ => 0 := by
+        funext t6
+        rw [if_neg]
+        intro h
+        exact hAc (by linarith [h.1, h.2])
+      rw [hzero, MeasureTheory.integral_zero, mul_zero]
+      rw [if_neg]
+      intro h
+      exact hAc h.2.2.2.2.2.2.2.2.2
+  · have hzero : (fun t6 : ℝ => if 0 < t6 ∧ t6 < t5 ∧ t5 < t4 ∧ t4 < t3 ∧ t3 < t2 ∧ t2 < t1 ∧
+        t1 < 1 / 2 ∧ 3 * t1 < 1 ∧ t1 + t2 + 3 * t3 < 1 ∧ t1 + t2 + t3 + t4 + 3 * t5 < 1 ∧
+        (1 - t1 - t2 - t3 - t4 - t5 - t6) / 3 < t6 then
+          (t1 * t2 * t3 * t4 * t5 * t6)⁻¹ *
+            (((1 - t1 - t2 - t3 - t4 - t5 - t6) / 3)⁻¹ - t6⁻¹) else 0) = fun _ : ℝ => 0 := by
+      funext t6
+      rw [if_neg]
+      intro h
+      exact hbase ⟨by linarith, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
+        h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1⟩
+    rw [hzero, MeasureTheory.integral_zero, if_neg]
+    intro h
+    exact hbase ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1⟩
+
 open Classical in
 /-- LEAF: the seven-variable model integral of the cardinality-six chains stays below the rational
 share of the available tail constant that the assembly reserves for the base rank. -/
@@ -357,6 +536,9 @@ theorem leaf118TwoF_card_eight_up_inductive_half (K : ℝ) (hK : 0 < K) (ε : �
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) * ((Real.exp Real.eulerMascheroniConstant - 3 / 2 - 1 / 8) / 2 - 9 / 250 + ε / 8)
   := by
+  -- Attempted reduction: cai118_chain_card_le per even cardinality k plus the elementary
+  -- (e Λ / (k-1))^(k-1) subset bound needs Λ ≤ k - 1, which fails for k = 8 when
+  -- log log D > 7; the range below the cutoff needs the rank induction, see PROGRESS.md.
   sorry
 /-- Elementary symmetric sum bound for a fixed cardinality: if `Λ = ∑ p ∈ S, w p ≤ r` and
 `0 ≤ w`, then the weight of the `r`-element subsets of `S` is at most `(e Λ / r)^r`. -/
