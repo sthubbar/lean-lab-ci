@@ -128,7 +128,18 @@ The fifteen primitive characters of conductor `17` have no zero in `(0,1) × (0,
 theorem noLowZero_level_seventeen (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q = 17) :
     ∀ ρ : ℂ, DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 → 0 < ρ.im → 1 < ρ.im := by
-  sorry
+  subst hq
+  intro ρ hL h0 h1 ht0
+  by_cases ht1 : ρ.im ≤ 1
+  · have hband : ((17 : ℕ) : ℝ) * (1 : ℝ) ≤ 2 * Real.pi * Real.exp 1 := by
+      norm_num
+      nlinarith [Real.pi_gt_d4, Real.exp_one_gt_d9]
+    have hmem : ρ ∈ stripZeros χ (1 : ℝ) := by
+      refine ⟨hL, h0, h1, ?_⟩
+      rw [abs_of_pos ht0]
+      exact ht1
+    exact very_low_no_zero_of_im_pos_le_one χ hχ (T := (1 : ℝ)) (by norm_num) hband ρ hmem ht0
+  · exact not_le.mp ht1
 
 /-- A character of modulus `n` is not primitive when reduction of unit groups from `n` to a
 proper divisor `m` is injective: the character then factors through `m`, so its conductor is at
