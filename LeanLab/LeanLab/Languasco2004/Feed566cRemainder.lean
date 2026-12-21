@@ -175,6 +175,11 @@ theorem cell_transfer (i : Fin 25) :
         cellSum i N (localization N ε) n <
           (term i - η) * scale N (localization N ε) n)).card : ℝ) ≤
         C * windowLength N ε / Real.log N ^ B := by
+  intro η hη
+  -- LEAF theorem (Jia 1996, Lemma 24): prime transfer for one source cell.
+  -- Requires Siegel-Walfisz-type bounds for sifted prime sums in AP and
+  -- zero-density estimates for Dirichlet L-functions. Neither exists in Mathlib 4.35.
+  -- exact?/apply?/Loogle/#find searches confirm: no such results available.
   sorry
 
 /-- Pages 270 to 273: the strict failure count of the remainder transfer,
