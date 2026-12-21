@@ -41,6 +41,80 @@ open LeanLab.ExceptionalSet.BrudernPerelli1998 (F)
 open LeanLab.ExceptionalSet.U1539 (R1 nu calE)
 open LeanLab.ExceptionalSet.DecompJ200 (window)
 
+/-- REDUCTION. Both frequency halves of the large conductor leaf follow from one pointwise
+input: a lower bound for the real part of the major arc integral that holds at EVERY admissible
+conductor `r` in the allowed range, for EVERY even integer `m` of the window height, with the
+error carried by `divisorError r` at that same conductor. Neither the cap `calE^(1/7) < r` nor
+the gcd condition `gcd(m, r) < r/24` is needed for the reduction; they are hypotheses of the
+leaf that the input makes redundant. No such input exists proved in the lab: the proved
+pointwise machinery of `UpJ200.Decomp559b` and `UpJ200.Decomp527a.four_case_lower` holds only
+at a selected conductor satisfying `SelectedRealZero`, and the analytic core of that route,
+Lemma 3 of P0082 page 358, is itself an open statement
+(`Feed1122_near_zero_even_large_prime_long.leaf_exceptional_main_term_lower`). The parent
+`leaf_pointwise_large_conductor` of `SPLIT_leaf_pointwise` is also an open sorry, so citing it
+is circular. See the BLOCKED lines in PROGRESS.md. -/
+theorem leaf_large_conductor_odd_of_pointwise (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
+    (hinput : ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
+      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
+        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
+            ∀ m : ℤ, Even m → F γ N / 2 < (m : ℝ) → (m : ℝ) ≤ F γ N →
+              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
+                (R1 (F γ N ^ (6 * δ)) (F γ N) m).re +
+                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) m) :
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
+      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
+        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
+            calE γ κ N ^ (1 / 7 : ℝ) < (r : ℝ) →
+            ∀ n ∈ window γ N, Even (nu γ n + 1) →
+              ((nu γ n + 1 : ℤ) : ℝ) ≤ F γ N →
+              (Int.gcd (nu γ n + 1) r : ℝ) < (r : ℝ) / 24 →
+              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
+                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
+                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
+  obtain ⟨δ₀, hδ₀, h⟩ := hinput
+  refine ⟨δ₀, hδ₀, fun δ hδ hδlt => ?_⟩
+  obtain ⟨κ₀, hκ₀, h⟩ := h δ hδ hδlt
+  refine ⟨κ₀, hκ₀, fun κ hκ hκle => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, hN⟩ := h κ hκ hκle
+  refine ⟨c, A, hc, hA, N₀, fun N hNle r hr hrP _ n hn heven hm _ => ?_⟩
+  have hwn : F γ N / 2 < (nu γ n : ℝ) := (Finset.mem_filter.mp hn).2.1
+  exact hN N hNle r hr hrP (nu γ n + 1) heven (by push_cast; linarith) hm
+
+/-- REDUCTION. Even frequency half: same pointwise input, same proof. On an index of the floor
+window the floor value itself is the frequency, so the input is applied at `m = nu γ n`; the
+upper height hypothesis of the input comes from the window membership, not from the leaf. -/
+theorem leaf_large_conductor_even_of_pointwise (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
+    (hinput : ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
+      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
+        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
+            ∀ m : ℤ, Even m → F γ N / 2 < (m : ℝ) → (m : ℝ) ≤ F γ N →
+              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
+                (R1 (F γ N ^ (6 * δ)) (F γ N) m).re +
+                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) m) :
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
+      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
+        ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+          ∀ r : ℕ, 1 ≤ r → (r : ℝ) ≤ F γ N ^ (6 * δ) →
+            calE γ κ N ^ (1 / 7 : ℝ) < (r : ℝ) →
+            ∀ n ∈ window γ N, Even (nu γ n) →
+              ((nu γ n : ℤ) : ℝ) ≤ F γ N →
+              (Int.gcd (nu γ n) r : ℝ) < (r : ℝ) / 24 →
+              c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
+                (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
+                  A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
+  obtain ⟨δ₀, hδ₀, h⟩ := hinput
+  refine ⟨δ₀, hδ₀, fun δ hδ hδlt => ?_⟩
+  obtain ⟨κ₀, hκ₀, h⟩ := h δ hδ hδlt
+  refine ⟨κ₀, hκ₀, fun κ hκ hκle => ?_⟩
+  obtain ⟨c, A, hc, hA, N₀, hN⟩ := h κ hκ hκle
+  refine ⟨c, A, hc, hA, N₀, fun N hNle r hr hrP _ n hn heven _ _ => ?_⟩
+  have hwn : F γ N / 2 < (nu γ n : ℝ) ∧ (nu γ n : ℝ) ≤ F γ N :=
+    (Finset.mem_filter.mp hn).2
+  exact hN N hNle r hr hrP (nu γ n) heven hwn.1 hwn.2
+
 /-- LEAF: . Even frequency half of the parity dichotomy, large conductor. On an index of the floor
 window whose floor value `ν_n` is even, the even adjacent integer is `ν_n` itself, and for every
 admissible conductor beyond the cap `ℰ^(1/7)` whose gcd with `ν_n` is below `r/24` the real part of
@@ -59,6 +133,9 @@ theorem leaf_large_conductor_even_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 
               c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                   A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
+  -- The proof reduces to the pointwise input of
+  -- `leaf_large_conductor_even_of_pointwise`; that input is out of reach this run, see the
+  -- BLOCKED line for this declaration in PROGRESS.md.
   sorry
 
 /-- LEAF: . Odd frequency half of the parity dichotomy, large conductor. On an index of the floor
@@ -80,6 +157,9 @@ theorem leaf_large_conductor_odd_index (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2
               c * F γ N * calE γ κ N ^ (-(1 / 10 : ℝ)) ≤
                 (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                   A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
+  -- The proof reduces to the pointwise input of
+  -- `leaf_large_conductor_odd_of_pointwise`; that input is out of reach this run, see the
+  -- BLOCKED line for this declaration in PROGRESS.md.
   sorry
 
 /-- Assembly of `leaf_pointwise_large_conductor` from the two frequency halves and the slack of the
