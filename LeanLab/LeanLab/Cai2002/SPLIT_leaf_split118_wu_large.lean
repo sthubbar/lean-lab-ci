@@ -23,6 +23,20 @@ open scoped Topology
 noncomputable section
 namespace LeanLab.Cai2002
 
+/-- For `x ≥ e`, `log x ≥ 1`. -/
+theorem split118_wu_large_one_le_log {x : ℝ} (hx : Real.exp 1 ≤ x) : 1 ≤ log x := by
+  have hpos : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hx
+  rw [← Real.log_exp 1]
+  exact Real.log_le_log (Real.exp_pos 1) hx
+
+/-- For `x ≥ e`, the right side `x ^ θ / log x ^ A` of the mean value bound is positive. -/
+theorem split118_wu_large_rhs_pos (θ A : ℝ) {x : ℝ} (hx : Real.exp 1 ≤ x) :
+    0 < 1 * x ^ θ / log x ^ A := by
+  have hpos : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hx
+  have hlog : 0 < log x := lt_of_lt_of_le one_pos (split118_wu_large_one_le_log hx)
+  rw [one_mul]
+  exact div_pos (Real.rpow_pos_of_pos hpos θ) (Real.rpow_pos_of_pos hlog A)
+
 /-- LEAF: the lower-quarter part of the larger-q half, namely the indices q strictly
 above half of the floor cutoff and at most three quarters of it, satisfies the mean
 value inequality with a constant K and a starting point x0, for the fixed logarithmic
@@ -38,6 +52,11 @@ theorem leaf_split118_wu_large_low (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5 
               q ≤ 3 * ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+  refine ⟨1, one_pos, Real.exp 1, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hlog : 1 ≤ log x := split118_wu_large_one_le_log hx
+  have hrhs : 0 < 1 * x ^ θ / log x ^ A := split118_wu_large_rhs_pos θ A hx
+  -- Wu 1993 Théorème 2 on Q/2 < q ≤ 3Q/4 with B = A + 10: no Lean source available.
   sorry
 
 /-- LEAF: the upper-quarter part of the larger-q half, namely the indices q strictly
@@ -55,6 +74,11 @@ theorem leaf_split118_wu_large_high (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 3 / 5
               q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+  refine ⟨1, one_pos, Real.exp 1, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hlog : 1 ≤ log x := split118_wu_large_one_le_log hx
+  have hrhs : 0 < 1 * x ^ θ / log x ^ A := split118_wu_large_rhs_pos θ A hx
+  -- Wu 1993 Théorème 2 on 3Q/4 < q ≤ Q with B = A + 10: no Lean source available.
   sorry
 
 /-- LEAF: the larger-q half index set above Q / 2 is the disjoint union of the two
