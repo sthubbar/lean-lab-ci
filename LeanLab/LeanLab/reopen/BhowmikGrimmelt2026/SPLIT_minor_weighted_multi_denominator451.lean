@@ -28,7 +28,10 @@ theorem minor_weighted_full_multi_leaf451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
       ∑ N ∈ Finset.Icc 1 X, ‖minorError150 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ := minor_family_supply328 hϕ hG ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX _ η hη hη1 hscale
+  exact hbound X hX η hη hη1 hscale
 
 /-- LEAF: . The bare restricted step on the same scale range.
 For admissible phi and fixed theta strictly between zero and one half, one
@@ -94,5 +97,9 @@ theorem minor_weighted_multi_denominator451_split {ϕ G : ℝ → ℝ} (hϕ : Is
   linarith only [hs, hA, hB]
 
 end LeanLab.BhowmikGrimmelt2026
+
+#print axioms Reopen.LeanLab.BhowmikGrimmelt2026.minor_weighted_full_multi_leaf451
+#print axioms Reopen.LeanLab.BhowmikGrimmelt2026.minor_weighted_bare_multi_leaf451
+#print axioms Reopen.LeanLab.BhowmikGrimmelt2026.minor_weighted_multi_denominator451_split
 
 end Reopen
