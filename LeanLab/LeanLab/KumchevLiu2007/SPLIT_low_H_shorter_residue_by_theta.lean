@@ -8,6 +8,7 @@ No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_low_H_large_eps_of_shorter_residue
 import LeanLab.KumchevLiu2007.SPLIT_display53_theta_low_blocks
+import LeanLab.KumchevLiu2007.SPLIT_low_H_residue_below_theta_leaves
 
 namespace LeanLab.KumchevLiu2007.Task768
 
@@ -52,7 +53,7 @@ theorem leaf_low_H_residue_below_theta (A : ℝ) (hA : 1 < A) :
           (cntIoc (fun n => InH2 n ∧
             Real.sqrt (windowY X ε) * Real.log X ^ (-A) < err53 X ε B n) X H : ℝ) ≤
             C * H / Real.log X ^ A := by
-  sorry
+  exact Task768r.low_H_residue_below_theta_of_split A hA
 
 /-- Page 4 parameters: Y ^ t is X ^ ((7/12 + eps/2) * t) for X at least 0. -/
 theorem windowY_rpow_shorter (X ε t : ℝ) (hX : 0 ≤ X) :
