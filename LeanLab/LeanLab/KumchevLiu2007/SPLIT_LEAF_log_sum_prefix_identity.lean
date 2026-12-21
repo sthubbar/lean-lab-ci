@@ -49,7 +49,12 @@ theorem LEAF_ceil_zero_of_ceil_le_zero (u v : ℝ) (huv : u ≤ v) (hv : ⌈v⌉
 division and logarithm conventions, 1 / Real.log (0 : ℕ) = 0, so the
 remaining singleton term of the empty-endpoint interval vanishes. -/
 theorem LEAF_log_sum_zero_term : (1 : ℝ) / Real.log ((0 : ℕ) : ℝ) = 0 := by
-  sorry
+  have h₁ : ((0 : ℕ) : ℝ) = 0 := by norm_cast
+  have h₂ : Real.log ((0 : ℕ) : ℝ) = 0 := by
+    rw [h₁]
+    rw [Real.log_zero]
+  rw [h₂]
+  norm_num
 
 /-- Exact sealed statement, assembled from the leaves above with no sorry of
 its own and without using the target theorem. -/
