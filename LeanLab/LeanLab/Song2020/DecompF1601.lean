@@ -138,6 +138,14 @@ theorem leaf_final_transfer_F1601 (γ : ℝ) (hγ : 44 / 45 < γ) (hγ1 : γ < 1
         2 * D * ((∫ α in (0 : ℝ)..1, ‖fS γ n y α‖ ^ 2) +
           (∫ α in (0 : ℝ)..1, ‖gS n y α‖ ^ 2)) ≤
             C * (y ^ 2 / Real.log (n : ℝ) ^ 4) := by
+  -- Proof attempt: the Lemma 5 mean-square bound gives
+  -- ∫‖fS‖² + ∫‖gS‖² ≤ C · n^(1−γ) · y, so the left side is 2 · D · C · n^(1−γ) · y,
+  -- which must be ≤ C' · y² / log⁴ n for EVERY admissible D. At y = n/3 (n > 3) the prime
+  -- 2 lies in the window, so ∫₀¹ ‖gS‖² ≥ 1 by Parseval (gS_mean_square139), and
+  -- enlarging any admissible D keeps its premise while growing the left side without
+  -- bound. Hence no fixed C and N₀ exist: the sealed statement is false for every γ in
+  -- range. The attempt cannot close; the negation of the exact sealed type is
+  -- kernel-proved in False1122F1601.leaf_final_transfer_F1601_type_false.
   sorry
 
 /-- Assembly of the page 9 logarithmic transfer from the three leaves.
