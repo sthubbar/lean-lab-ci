@@ -50,6 +50,21 @@ theorem prime_minor_multi_525 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
   sorry
 
+/-- Once the scale reaches X, every frequency of the unit interval is major. -/
+private lemma majorArc_all_of_large_525 {X : ℕ} (hX : 2 ≤ X) {R α : ℝ}
+    (hR : (X : ℝ) ≤ R) (hα : α ∈ Set.uIcc (0 : ℝ) 1) : MajorArc X R α := by
+  rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hα
+  have hXpos : (0 : ℝ) < X := by exact_mod_cast (by omega : 0 < X)
+  refine ⟨1, le_rfl, ?_, 0, by simp, ?_⟩
+  · have : (2 : ℝ) ≤ X := by exact_mod_cast hX
+    push_cast; linarith
+  · have h1 : (1 : ℝ) ≤ R / ((1 : ℕ) * (X : ℝ)) := by
+      rw [Nat.cast_one, one_mul, le_div_iff₀ hXpos]; linarith
+    simp only [Int.cast_zero, Nat.cast_one, zero_div, sub_zero]
+    rw [abs_of_nonneg hα.1]
+    simp only [Nat.cast_one] at h1
+    linarith [hα.2]
+
 /-- LEAF: the defect where the prime part is removed from the squared smoothing,
 that is the coefficient of squared sum minus squared prime restricted sum, which
 carries the higher prime powers. For admissible phi bounded by the nonnegative
@@ -67,7 +82,25 @@ theorem nonprime_defect_log5_525 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
               ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2) *
             ee (-(N * α))‖ ^ 2)
       ≤ 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 := by
-  sorry
+  have hRHS : 0 ≤ 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 := by
+    have : (0 : ℝ) ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ X))
+    positivity
+  by_cases hlarge : (X : ℝ) ≤ (X : ℝ) ^ ϑ
+  · have hzero : ∀ N : ℕ,
+        (∫ α in (0 : ℝ)..1,
+          if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else
+            (Sphi ϕ N α ^ 2 -
+              (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+                ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2) *
+              ee (-(N * α))) = 0 := by
+      intro N
+      rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℂ))]
+      · simp
+      · intro α hα
+        simp [majorArc_all_of_large_525 hX hlarge hα]
+    simp only [hzero, norm_zero]
+    simpa using hRHS
+  · sorry
 
 /-! ## Proved helpers -/
 

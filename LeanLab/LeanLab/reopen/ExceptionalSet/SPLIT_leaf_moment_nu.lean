@@ -71,7 +71,32 @@ theorem leaf_moment_nu_high (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
               (fun n : ℕ => ¬ n ≤ N),
             (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re) ^ 2)
             ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ)) := by
-  sorry
+  refine ⟨1, one_pos, fun δ _ _ => ⟨1, one_pos, fun κ _ _ => ⟨1, one_pos, 1, fun N hN => ?_⟩⟩⟩
+  have hzero : (∑ n ∈ ((Finset.range (2 * N + 1)).filter
+              (fun n : ℕ => F γ N / 2 < F γ n ∧ F γ n ≤ F γ N)).filter
+              (fun n : ℕ => ¬ n ≤ N),
+            (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re) ^ 2) = 0 := by
+    apply Finset.sum_eq_zero
+    intro n hn
+    exfalso
+    rw [Finset.mem_filter] at hn
+    obtain ⟨hn', hnle_n⟩ := hn
+    rw [Finset.mem_filter] at hn'
+    obtain ⟨hnrange, -, hleF⟩ := hn'
+    have hNlt : N < n := Nat.lt_of_not_le hnle_n
+    have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+    have hNr : (N : ℝ) < (n : ℝ) := by exact_mod_cast hNlt
+    have hlogN : 0 ≤ Real.log (N : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ N))
+    have hlogn : Real.log (N : ℝ) < Real.log (n : ℝ) := Real.log_lt_log hNpos hNr
+    have hpow : Real.log (N : ℝ) ^ γ < Real.log (n : ℝ) ^ γ :=
+      Real.rpow_lt_rpow hlogN hlogn (by linarith)
+    have hFN : F γ N < F γ n := Real.exp_lt_exp.mpr hpow
+    exact absurd hleF (not_le.mpr hFN)
+  rw [hzero]
+  have hEpos : 0 < calE γ κ N := Real.exp_pos _
+  exact mul_nonneg (mul_nonneg (mul_nonneg zero_le_one (Nat.cast_nonneg N)) (sq_nonneg _))
+    (Real.rpow_nonneg hEpos.le _)
 
 /-! ### Assembly -/
 

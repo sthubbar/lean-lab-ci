@@ -10,7 +10,6 @@ again. What is left is the one sign display 2.47 with constant 1, the new LEAF
 endpoint_power_tail_pos_S1k, the same shape as the private power_tail of ZeroBounds259.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.KadiriLumley2014.SPLIT_endpoint_high_height_zero_tail_low
 import LeanLab.HelfgottMajor.ZeroCount1623
 import LeanLab.KadiriLumley2014.PROVE_endpoint_power_tail_pos_low4364
 
