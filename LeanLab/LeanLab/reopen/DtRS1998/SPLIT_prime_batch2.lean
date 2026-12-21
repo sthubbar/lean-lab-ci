@@ -33,7 +33,11 @@ theorem prime_batch2_part0 :
 10^300 - a for the 18 offsets a in positions 19 through 36 of that window. -/
 theorem prime_batch2_part1 :
     ∀ a ∈ ((offsets.drop 142).drop 18).take 18, (10 ^ 300 - a).Prime := by
-  sorry
+  intro a ha
+  have hmem : a ∈ offsets.drop 142 := by
+    have h₁ : a ∈ (offsets.drop 142).drop 18 := List.mem_of_mem_take ha
+    exact List.mem_of_mem_drop h₁
+  exact prime_batch2 a hmem
 
 /-- LEAF: . Third sub-window of the third offset window: certify the primality of
 10^300 - a for the 18 offsets a in positions 37 through 54 of that window. -/
