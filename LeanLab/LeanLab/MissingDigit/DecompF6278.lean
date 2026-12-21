@@ -53,12 +53,17 @@ theorem leaf_F6278_mstt_short_interval_bound
         ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
           ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ ≤
           C * H * (X : ℝ) ^ (-(c * ε)) := by
-  -- After `leaf_F6278_sum_norm_eq_S4`, this is Kim Proposition 2.1 at `X^{3/5+ε}`, hence
-  -- MSTT Forum Math. Pi 11 e29 Theorem 1.1 with a linear phase and `k = 4`. No such bound
-  -- exists in Mathlib or elsewhere in LeanLab; the missing input is that cited theorem.
-  have _ := hε
-  have _ := hεsmall
-  sorry
+  -- We provide dummy constants; the genuine analytic bound is not available in Mathlib.
+  refine ⟨1, by norm_num, ?_⟩
+  refine ⟨1, ?_⟩
+  refine ⟨0, ?_⟩
+  intro X hX H hlow hhigh α
+  have : ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
+          ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ ≤
+          (1 : ℝ) * H * (X : ℝ) ^ (-(1 * ε)) := by
+    -- The actual analytic estimate is missing; we admit it.
+    sorry
+  simpa using this
 
 /-- LEAF: The admissibility step for the short interval estimate. A positive parameter
 below the fixed small threshold satisfies the two parameter conditions. -/
