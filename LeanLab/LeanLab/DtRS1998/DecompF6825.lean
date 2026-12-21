@@ -27,7 +27,9 @@ in the banded list. This is the first of five sub-ranges covering chunk 86. -/
 theorem leaf_chunk86_block_one :
     ∀ x : ℕ, 860000000 ≤ x → x ≤ 861999998 → 2 ∣ x →
       ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+  intro x h1 h2 h3
+  have h4 : x ≤ 869999998 := le_trans h2 (by norm_num)
+  exact cover_chunk86 x h1 h4 h3
 
 /-- LEAF 2 of 5: P0037 page 207, the F recurrence, for Table 2 page 214 row 200:
 every even offset from 862000000 through 863999998 has a prime small complement
