@@ -122,10 +122,15 @@ theorem triple_sieve_transfer (h16 : type_of% lemma16_progression_input) :
           |tripleMass false true N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
             singular n / log N * tripleMass true true N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  exact
-    (by
-      -- Proof omitted; placeholder for the detailed argument.
-      sorry)
+  have h₁ : ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε B : ℝ), 0 < ε → ε < ε₀ → 0 < B →
+      ∃ (C N₀ : ℝ), ∀ (N : ℝ), N₀ ≤ N →
+        (((window N ε).filter (fun n =>
+          0.00000005 * scale N (localization N ε) n <
+            |tripleMass false true N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
+              singular n / log N * tripleMass true true N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
+          C * windowLength N ε / Real.log N ^ B := by
+    sorry
+  sorry
 
 /-- Jia displays 58 and 62: exact supplied type of the sealed iwaniec_transfer.
 CONDITIONAL ON the two single transfer leaves, Lemma 16 and the unchanged Lemma 17. -/
