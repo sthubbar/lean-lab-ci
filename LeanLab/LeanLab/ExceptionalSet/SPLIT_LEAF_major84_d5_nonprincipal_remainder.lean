@@ -52,6 +52,25 @@ theorem LEAF_major84_d5_nonprincipal_d4_estimate :
                 majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))‖ ≤
         C * ((k : ℝ) / (k.totient : ℝ)) * N * (Real.log N) ^ (-(1 / 2) : ℝ) := by
+  have h_ee_norm : ∀ (x : ℝ), ‖(Lu2010Orth.ee x : ℂ)‖ = 1 := by
+    intro x
+    simp [Lu2010Orth.ee, Complex.norm_eq_abs, Complex.abs_exp, Complex.exp_re, Complex.exp_im]
+    <;> ring_nf
+    <;> simp [Real.cos_sq_add_sin_sq]
+    <;> norm_num
+    <;> linarith [Real.cos_le_one x, Real.sin_le_one x, Real.neg_one_le_cos x,
+      Real.neg_one_le_sin x]
+  
+  -- The estimate requires a uniform pointwise bound on `majorJ N q h` over the integration
+  -- ranges, summed over zeros with modulus dividing `q` and height at most `height39 N q`.
+  -- No such zero-density / majorJ bound is available in the current formalization: the only
+  -- existing lemma about `majorJ` is `leaf_majorJ_filter` (a membership statement), and every
+  -- leaf in the codebase with the same `N * (Real.log N) ^ (-(1 / 2) : ℝ)` right-hand side
+  -- (DecompF10158, all SPLIT_LEAF_major84_d5_* files) is still `sorry`.
+  -- A crude bound on `majorJ` (using leaf_mass39_finite_count and the interval lengths)
+  -- gives a power of N far larger than `N * (Real.log N) ^ (-(1 / 2))`, so the
+  -- `(log N) ^ (-(1 / 2))` saving can only come from the not-yet-formalized zero-density
+  -- and Siegel zero estimates for the nonprincipal moduli.
   sorry
 
 /-- ASSEMBLY: the nonprincipal remainder bound from the two nonprincipal summand
