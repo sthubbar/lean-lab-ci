@@ -8,6 +8,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.Languasco2004.Decomp565c
 import LeanLab.Languasco2004.Numeric565
 import LeanLab.Languasco2004.Feed578aPair
+import LeanLab.Languasco2004.Feed578aTriple
 
 namespace LeanLab.Languasco2004.Decomp578a
 open Finset Real Decomp279a Decomp316a Source565
@@ -122,10 +123,7 @@ theorem triple_sieve_transfer (h16 : type_of% lemma16_progression_input) :
           |tripleMass false true N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
             singular n / log N * tripleMass true true N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  exact
-    (by
-      -- Proof omitted; placeholder for the detailed argument.
-      sorry)
+  exact Feed578aTriple.triple_sieve_transfer_display62
 
 /-- Jia displays 58 and 62: exact supplied type of the sealed iwaniec_transfer.
 CONDITIONAL ON the two single transfer leaves, Lemma 16 and the unchanged Lemma 17. -/
