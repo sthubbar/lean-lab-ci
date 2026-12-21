@@ -85,7 +85,31 @@ theorem LEAF_prefix_filter_mid_lower
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ ≤
           ‖∑ m ∈ rightInterval ε x, ((upperNormCoeff ε lam x m : ℂ) * χ (m : ZMod q))‖ := by
-  sorry
+  intro x q hq hqx χ hχ t ht
+  by_cases hx : 0 ≤ x
+  · have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx _
+    have ht2 : t ≤ 2 * x ^ (11 / 20 + ε) := by nlinarith [ht.2, hY0]
+    exact LEAF_prefix_filter_bound h4 h9 hω hz hε hε8 hδ hb hX hA
+      x q hq hqx χ hχ t ht2
+  · have hxneg : x < 0 := lt_of_not_ge hx
+    have hθlo : (1 / 2 : ℝ) < 11 / 20 + ε := by linarith
+    have hθhi : (11 / 20 + ε : ℝ) < 3 / 2 := by linarith [hε8]
+    have hcos : Real.cos ((11 / 20 + ε) * Real.pi) < 0 := by
+      apply Real.cos_neg_of_pi_div_two_lt_of_lt
+      · nlinarith [Real.pi_pos, hθlo]
+      · nlinarith [Real.pi_pos, hθhi]
+    have hYneg : x ^ (11 / 20 + ε) < 0 := by
+      rw [Real.rpow_def_of_neg hxneg]
+      exact mul_neg_of_pos_of_neg (Real.exp_pos _) hcos
+    have hRI : rightInterval ε x = ∅ := by
+      rw [rightInterval]
+      have h1 : ⌊x ^ (11 / 20 + ε)⌋₊ = 0 := Nat.floor_of_nonpos (le_of_lt hYneg)
+      have h2 : ⌊2 * x ^ (11 / 20 + ε)⌋₊ = 0 :=
+        Nat.floor_of_nonpos (by linarith [hYneg])
+      rw [h1, h2]
+      simp
+    rw [hRI]
+    simp
 
 /-- LEAF: the upper-middle prefix case: when `3/2 * x^(11/20+ε) ≤ t ≤ 2 * x^(11/20+ε)`, the filtered prefix of the right interval has norm at most the norm of the full sum over the right interval. -/
 theorem LEAF_prefix_filter_mid_upper
