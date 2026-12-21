@@ -282,4 +282,273 @@ theorem s219f_interval_pnt_error_refutation :
     (mul_nonpos_of_nonpos_of_nonneg hCnonpos (by positivity))
     (Real.rpow_nonneg (Real.log_nonneg hx1.le) _)))
 
+/-! ### A right endpoint excluded by the coverage condition -/
+
+private theorem audit_log37_lower : (7 / 2 : ℝ) < Real.log 37 := by
+  have hExp1 : Real.exp 1 < (11 / 4 : ℝ) := by linarith only [Real.exp_one_lt_d9]
+  have hSq : Real.exp (7 / 2 : ℝ) ^ (2 : ℕ) < (37 : ℝ) ^ (2 : ℕ) := calc
+    _ = Real.exp 7 := by rw [← Real.exp_nat_mul]; norm_num
+    _ = Real.exp 1 ^ (7 : ℕ) := by rw [← Real.exp_nat_mul]; norm_num
+    _ < (11 / 4 : ℝ) ^ (7 : ℕ) :=
+      pow_lt_pow_left₀ hExp1 (Real.exp_pos _).le (by decide)
+    _ ≤ _ := by norm_num
+  apply (Real.lt_log_iff_exp_lt (by norm_num)).mpr
+  by_contra! h
+  exact (not_le_of_gt hSq) (pow_le_pow_left₀ (by norm_num) h _)
+
+private theorem audit_log43_upper : Real.log 43 ≤ (21 / 20 : ℝ) * Real.log 37 := by
+  have he := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 43 / 37)
+  rw [Real.log_div (by norm_num) (by norm_num)] at he
+  linarith only [he, audit_log37_lower]
+
+private theorem audit_log41_upper : Real.log 41 ≤ (31 / 30 : ℝ) * Real.log 37 := by
+  have he := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 41 / 37)
+  rw [Real.log_div (by norm_num) (by norm_num)] at he
+  linarith only [he, audit_log37_lower]
+
+private theorem audit_endpoint_scale {c : ℝ} (hc : 0 < c) (hcu : c < 2273 / 10000) :
+    (43 : ℝ) ^ (4 : ℕ) < (37 : ℝ) ^ (1 / c) := by
+  have hmargin : (21 / 5 : ℝ) < 1 / c := (lt_div_iff₀ hc).mpr (by linarith only [hcu])
+  have hlogs : Real.log ((43 : ℝ) ^ (4 : ℕ)) < (1 / c) * Real.log 37 := by
+    have h37 : 0 < Real.log 37 := Real.log_pos (by norm_num)
+    calc
+      _ = 4 * Real.log 43 := by rw [Real.log_pow]; norm_num
+      _ ≤ (21 / 5 : ℝ) * Real.log 37 := by linarith only [audit_log43_upper]
+      _ < _ := mul_lt_mul_of_pos_right hmargin h37
+  calc
+    _ = Real.exp (Real.log ((43 : ℝ) ^ (4 : ℕ))) := (Real.exp_log (by positivity)).symm
+    _ < Real.exp ((1 / c) * Real.log 37) := Real.exp_lt_exp.mpr hlogs
+    _ = _ := by simp only [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 37), mul_comm]
+
+private theorem audit_covered_at_boundary {ε c m : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hcon : c = (36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε)
+    (hl : 0 < Real.log m) (hceq : Real.log 37 / Real.log m = c) :
+    upperPrimeCovered ε (Real.log 43 / Real.log m)
+      (Real.log 41 / Real.log m) (Real.log 37 / Real.log m) := by
+  let a := Real.log 43 / Real.log m
+  let b := Real.log 41 / Real.log m
+  have ha : c ≤ a := by
+    rw [← hceq]
+    exact div_le_div_of_nonneg_right (Real.log_le_log (by norm_num) (by norm_num)) hl.le
+  have hb : c ≤ b := by
+    rw [← hceq]
+    exact div_le_div_of_nonneg_right (Real.log_le_log (by norm_num) (by norm_num)) hl.le
+  have haU : a ≤ (21 / 20 : ℝ) * c := calc
+    _ ≤ ((21 / 20 : ℝ) * Real.log 37) / Real.log m :=
+      div_le_div_of_nonneg_right audit_log43_upper hl.le
+    _ = _ := by rw [mul_div_assoc, hceq]
+  have hbU : b ≤ (31 / 30 : ℝ) * c := calc
+    _ ≤ ((31 / 30 : ℝ) * Real.log 37) / Real.log m :=
+      div_le_div_of_nonneg_right audit_log41_upper hl.le
+    _ = _ := by rw [mul_div_assoc, hceq]
+  have hcLo : (227 / 1000 : ℝ) < c := by linarith only [hcon, hε8]
+  have hcHi : c < (2273 / 10000 : ℝ) := by linarith only [hcon, hε]
+  have hδ : (123 / 1000 : ℝ) < 2 * (1 / 16 - 1 / 10 ^ 5) - ε := by linarith only [hε8]
+  have hPair : upperPairRegion ε (a + b) c := by
+    refine ⟨by linarith only [ha, hb, hcLo], by linarith only [haU, hbU, hcHi],
+      ?_, hcon.le, Or.inr (Or.inr (abs_le.mpr ⟨?_, ?_⟩))⟩
+    · linarith only [hcon]
+    · linarith only [ha, hb, hcLo, hδ]
+    · linarith only [haU, hbU, hcHi, hδ]
+  change upperPrimeCovered ε a b (Real.log 37 / Real.log m)
+  rw [hceq]
+  unfold upperPrimeCovered
+  tauto
+
+private theorem audit_uncovered_before_boundary {ε c m m0 : ℝ}
+    (hcon : c = (36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε)
+    (hc : 0 < c) (hm : 1 < m) (hmm0 : m < m0) (hl0 : 0 < Real.log m0)
+    (hceq : Real.log 37 / Real.log m0 = c) :
+    ¬ upperPrimeCovered ε (Real.log 43 / Real.log m)
+      (Real.log 41 / Real.log m) (Real.log 37 / Real.log m) := by
+  have hl : 0 < Real.log m := Real.log_pos hm
+  have hg : c < Real.log 37 / Real.log m := by
+    apply (lt_div_iff₀ hl).mpr
+    rw [(div_eq_iff hl0.ne').mp hceq]
+    exact mul_lt_mul_of_pos_left (Real.log_lt_log (zero_lt_one.trans hm) hmm0) hc
+  have hb : c < Real.log 41 / Real.log m := hg.trans_le
+    (div_le_div_of_nonneg_right (Real.log_le_log (by norm_num) (by norm_num)) hl.le)
+  have ha : c < Real.log 43 / Real.log m := hb.trans_le
+    (div_le_div_of_nonneg_right (Real.log_le_log (by norm_num) (by norm_num)) hl.le)
+  have hnotPair (p q : ℝ) (hq : c < q) : ¬ upperPairRegion ε p q :=
+    fun he => (not_le_of_gt hq) (he.2.2.2.1.trans_eq hcon.symm)
+  unfold upperPrimeCovered
+  push Not
+  refine ⟨hnotPair _ _ hb, hnotPair _ _ ha, hnotPair _ _ hg, hnotPair _ _ ha,
+    hnotPair _ _ hg, hnotPair _ _ hb, hnotPair _ _ hg, hnotPair _ _ ?_,
+    hnotPair _ _ hb, hnotPair _ _ ?_, hnotPair _ _ ha, hnotPair _ _ ?_⟩ <;>
+    linarith only [hc, ha, hb, hg]
+
+private theorem audit_admissible_before_boundary {ε x Y m0 c v : ℝ}
+    (_hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hcon : c = (36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε)
+    (hc : 0 < c) (hY : x ^ (11 / 20 + ε) = Y) (hM0 : 1 < m0)
+    (hPow : m0 ^ c = 37) (hceq : Real.log 37 / Real.log m0 = c)
+    (hlow : Y < 43 * 41 * 37 * v)
+    (hlarge : (43 : ℝ) ^ (4 : ℕ) < 43 * 41 * 37 * v)
+    (hupper : 43 * 41 * 37 * v < m0) (hv37 : 37 < v) :
+    s219fAdm ε x m0 43 41 37 v := by
+  let m : ℝ := 43 * 41 * 37 * v
+  have hm1 : 1 < m := (by norm_num : (1 : ℝ) < (43 : ℝ) ^ (4 : ℕ)).trans hlarge
+  have hm0 : 0 < m := zero_lt_one.trans hm1
+  have hC1 : m ^ upperC1 ε ≤ 37 := calc
+    _ ≤ m0 ^ upperC1 ε := Real.rpow_le_rpow hm0.le hupper.le (by
+      unfold upperC1
+      linarith only [hε8])
+    _ ≤ m0 ^ c := Real.rpow_le_rpow_of_exponent_le hM0.le (by
+      unfold upperC1
+      linarith only [hcon])
+    _ = 37 := hPow
+  have hC4 : (43 : ℝ) < m ^ upperC4 ε := calc
+    _ = ((43 : ℝ) ^ (4 : ℕ)) ^ (1 / 4 : ℝ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 43)]
+      norm_num
+    _ < m ^ (1 / 4 : ℝ) := Real.rpow_lt_rpow (by positivity) hlarge (by norm_num)
+    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hm1.le (by
+      unfold upperC4
+      linarith only [hε8])
+  have hnot := audit_uncovered_before_boundary hcon hc hm1 hupper (Real.log_pos hM0) hceq
+  unfold s219fAdm
+  rw [hY]
+  exact ⟨hlow, hupper.le, hC1, by norm_num, by norm_num, hC4, hnot, hv37⟩
+
+private theorem no_finite_ioc_at_open_right {P : ℝ → Prop} {a b : ℝ}
+    (hab : a < b) (hleft : ∀ v ∈ Set.Ioo a b, P v) (hnot : ¬ P b)
+    (intervals : List (ℝ × ℝ))
+    (hcover : ∀ v, P v ↔ ∃ iv ∈ intervals, iv.1 < v ∧ v ≤ iv.2) : False := by
+  have hgap : ∃ w, a ≤ w ∧ w < b ∧ ∀ iv ∈ intervals, iv.2 < b → iv.2 ≤ w := by
+    clear hcover
+    induction intervals with
+    | nil =>
+      exact ⟨a, le_rfl, hab, by simp⟩
+    | cons head tail ih =>
+      obtain ⟨w, haw, hwb, hw⟩ := ih
+      by_cases hhead : head.2 < b
+      · refine ⟨max w head.2, haw.trans (le_max_left _ _), max_lt hwb hhead, ?_⟩
+        intro iv hiv hlt
+        rcases List.mem_cons.mp hiv with rfl | hiv
+        · exact le_max_right _ _
+        · exact (hw iv hiv hlt).trans (le_max_left _ _)
+      · refine ⟨w, haw, hwb, ?_⟩
+        intro iv hiv hlt
+        rcases List.mem_cons.mp hiv with rfl | hiv
+        · exact (hhead hlt).elim
+        · exact hw iv hiv hlt
+  obtain ⟨w, haw, hwb, hw⟩ := hgap
+  let v := (w + b) / 2
+  have hwv : w < v := by dsimp [v]; linarith
+  have hvb : v < b := by dsimp [v]; linarith
+  obtain ⟨iv, hiv, hiv1, hiv2⟩ := (hcover v).mp (hleft v ⟨haw.trans_lt hwv, hvb⟩)
+  have hbiv : b ≤ iv.2 := by
+    by_contra! hf
+    exact (not_le_of_gt hwv) (hiv2.trans (hw iv hiv hf))
+  exact hnot ((hcover b).mpr ⟨iv, hiv, hiv1.trans hvb, hbiv⟩)
+
+private theorem audit_rejected_at_boundary {ε x m v : ℝ}
+    (hm : (43 : ℝ) * 41 * 37 * v = m)
+    (hCovered : upperPrimeCovered ε (Real.log 43 / Real.log m)
+      (Real.log 41 / Real.log m) (Real.log 37 / Real.log m)) :
+    ¬ s219fAdm ε x m 43 41 37 v := by
+  intro h
+  obtain ⟨_, _, _, _, _, _, hnot, _⟩ := h
+  rw [hm] at hnot
+  exact hnot hCovered
+
+private theorem audit_open_endpoint_at_scale {ε c m0 : ℝ}
+    (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hcon : c = (36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε)
+    (hc : 0 < c) (hbig : (43 : ℝ) ^ (4 : ℕ) < m0)
+    (hcEq : Real.log 37 / Real.log m0 = c) (hp0 : m0 ^ c = 37) :
+    ∃ (x w v0 : ℝ), 0 < x ∧
+      x ^ (11 / 20 + ε) ≤ m0 ∧ m0 ≤ 2 * x ^ (11 / 20 + ε) ∧
+      w < v0 ∧ (∀ v ∈ Set.Ioo w v0, s219fAdm ε x m0 43 41 37 v) ∧
+      ¬ s219fAdm ε x m0 43 41 37 v0 := by
+  let M : ℝ := 43 * 41 * 37
+  let Y := m0 / 2
+  let x := Y ^ (1 / (11 / 20 + ε))
+  let v0 := m0 / M
+  let w := max (Y / M) (((43 : ℝ) ^ (4 : ℕ)) / M)
+  have hM : 0 < M := by norm_num [M]
+  have hmc : 1 < m0 := (by norm_num : (1 : ℝ) < (43 : ℝ) ^ (4 : ℕ)).trans hbig
+  have hmp : 0 < m0 := zero_lt_one.trans hmc
+  have hYL : 0 < Y := by dsimp [Y]; positivity
+  have hx : 0 < x := Real.rpow_pos_of_pos hYL _
+  have hY : x ^ (11 / 20 + ε) = Y := by
+    have hpos : 0 < 11 / 20 + ε := by linarith only [hε]
+    dsimp [x]
+    rw [← Real.rpow_mul hYL.le, one_div_mul_cancel hpos.ne', Real.rpow_one]
+  have hL0 : 0 < Real.log m0 := Real.log_pos hmc
+  have hYlt : Y < m0 := div_lt_self hmp (by norm_num)
+  have hwv : w < v0 := max_lt
+    (div_lt_div_of_pos_right hYlt hM) (div_lt_div_of_pos_right hbig hM)
+  have hleft (v : ℝ) (hv : v ∈ Set.Ioo w v0) : s219fAdm ε x m0 43 41 37 v := by
+    have hvY : Y / M < v := (le_max_left _ _).trans_lt hv.1
+    have hv43 : ((43 : ℝ) ^ (4 : ℕ)) / M < v := (le_max_right _ _).trans_lt hv.1
+    have hl : Y < M * v := by
+      rw [mul_comm M v]
+      exact (div_lt_iff₀ hM).mp hvY
+    have h43 : (43 : ℝ) ^ (4 : ℕ) < M * v := by
+      rw [mul_comm M v]
+      exact (div_lt_iff₀ hM).mp hv43
+    have hu : M * v < m0 := by
+      rw [mul_comm M v]
+      exact (lt_div_iff₀ hM).mp hv.2
+    have hnumeric : (37 : ℝ) * M < (43 : ℝ) ^ (4 : ℕ) := by norm_num [M]
+    have hv37 : (37 : ℝ) < v := ((lt_div_iff₀ hM).mpr hnumeric).trans hv43
+    exact audit_admissible_before_boundary (ε := ε) (x := x) (Y := Y)
+      (m0 := m0) (c := c) (v := v) hε hε8 hcon
+      hc hY hmc hp0 hcEq hl h43 hu hv37
+  have hmass : M * v0 = m0 := calc
+    _ = v0 * M := mul_comm _ _
+    _ = m0 := div_mul_cancel₀ m0 hM.ne'
+  have hcov := audit_covered_at_boundary (ε := ε) (c := c) (m := m0)
+    hε hε8 hcon hL0 hcEq
+  have hright : ¬ s219fAdm ε x m0 43 41 37 v0 :=
+    audit_rejected_at_boundary hmass hcov
+  have hy1 : Y ≤ m0 := hYlt.le
+  have hy2 : m0 ≤ 2 * Y := by dsimp only [Y]; linarith only [hmp]
+  refine ⟨x, w, v0, hx, ?_, ?_, hwv, hleft, hright⟩
+  · rwa [hY]
+  · rwa [hY]
+
+private theorem audit_open_endpoint_witness :
+    ∃ (ε x t w v0 : ℝ), 0 < ε ∧ ε ≤ 1 / 10 ^ 8 ∧ 0 < x ∧
+      x ^ (11 / 20 + ε) ≤ t ∧ t ≤ 2 * x ^ (11 / 20 + ε) ∧
+      w < v0 ∧ (∀ v ∈ Set.Ioo w v0, s219fAdm ε x t 43 41 37 v) ∧
+      ¬ s219fAdm ε x t 43 41 37 v0 := by
+  let ε : ℝ := 1 / 10 ^ 8
+  let c : ℝ := (36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε
+  let m0 : ℝ := (37 : ℝ) ^ (1 / c)
+  have hε : 0 < ε := by norm_num [ε]
+  have hc : 0 < c := by norm_num [c, ε]
+  have hcEq : Real.log 37 / Real.log m0 = c := by
+    have hlog37 : 0 < Real.log 37 := Real.log_pos (by norm_num)
+    have heq : Real.log m0 = (1 / c) * Real.log 37 :=
+      Real.log_rpow (by norm_num) _
+    rw [heq]
+    field_simp
+  have hp0 : m0 ^ c = 37 := by
+    dsimp [m0]
+    rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 37), one_div_mul_cancel hc.ne', Real.rpow_one]
+  have hbig : (43 : ℝ) ^ (4 : ℕ) < m0 := audit_endpoint_scale hc (by norm_num [c, ε])
+  obtain ⟨x, w, v0, hx, ht1, ht2, hwv, hleft, hright⟩ :=
+    audit_open_endpoint_at_scale (ε := ε) (c := c) (m0 := m0) hε le_rfl rfl hc hbig hcEq hp0
+  exact ⟨ε, x, m0, w, v0, hε, le_rfl, hx, ht1, ht2, hwv, hleft, hright⟩
+
+/-- P0069 page 53. The lab condition enters the covered region at a boundary
+that excludes the right endpoint. A finite union of left-open right-closed
+intervals cannot represent the admissible set. -/
+theorem s219f_admissible_intervals_refutation :
+    ¬ (type_of% @s219f_admissible_intervals) := by
+  intro h
+  obtain ⟨ε, x, t, w, v0, hε, hε8, hx, ht1, ht2, hwv, hleft, hright⟩ :=
+    audit_open_endpoint_witness
+  obtain ⟨_, intervals, _, hcover, _⟩ :=
+    h hε hε8 x t hx ht1 ht2 43 41 37 (by decide) (by decide) (by decide)
+  have hcover' : ∀ v : ℝ, s219fAdm ε x t 43 41 37 v ↔
+      ∃ iv ∈ intervals, iv.1 < v ∧ v ≤ iv.2 := by
+    intro v
+    simpa only [Nat.cast_ofNat] using hcover v
+  exact no_finite_ioc_at_open_right hwv hleft hright intervals hcover'
+
 end LeanLab.BHP1997.Upper312Route
