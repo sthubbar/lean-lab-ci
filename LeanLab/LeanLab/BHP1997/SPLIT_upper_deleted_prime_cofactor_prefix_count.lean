@@ -28,6 +28,7 @@ Two new definitions, s219fAdm and s219fInner. No existing file is edited. AI wro
 Binary Goldbach is OPEN.
 -/
 import LeanLab.BHP1997.SPLIT_upper_self_scaled_deleted_prime_cofactor
+import LeanLab.BHP1997.DecompF9758
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -97,24 +98,6 @@ private lemma s219f_sum_to_card (R : Finset ℕ)
   push_cast
   rfl
 
-
-/-- P0069 page 53, the region of the prime cofactor terms in real variables: with
-m = u1 u2 u3 v, Y < m ≤ t at Y = x^(11/20 + ε), m^c1 ≤ u3 < u2 < u1 < m^c4, the exponent triple
-log u_i / log m not covered by the twelve Lemma 33 groupings, and u3 < v. At primes this is the
-condition under which m = p1 p2 p3 p4 contributes to the deleted prime cofactor triple sum. -/
-def s219fAdm (ε x t u1 u2 u3 v : ℝ) : Prop :=
-  x ^ (11 / 20 + ε) < u1 * u2 * u3 * v ∧ u1 * u2 * u3 * v ≤ t ∧
-    (u1 * u2 * u3 * v) ^ upperC1 ε ≤ u3 ∧ u3 < u2 ∧ u2 < u1 ∧
-    u1 < (u1 * u2 * u3 * v) ^ upperC4 ε ∧
-    ¬ upperPrimeCovered ε (Real.log u1 / Real.log (u1 * u2 * u3 * v))
-      (Real.log u2 / Real.log (u1 * u2 * u3 * v)) (Real.log u3 / Real.log (u1 * u2 * u3 * v)) ∧
-    u3 < v
-
-/-- P0069 page 53, "from the prime number theorem": the prime number theorem replacement for the
-number of primes p4 with (u1, u2, u3, p4) in the region s219fAdm, the integral of 1 / log v over
-the admissible v. -/
-noncomputable def s219fInner (ε x t u1 u2 u3 : ℝ) : ℝ :=
-  ∫ v in (2 : ℝ)..t, if s219fAdm ε x t u1 u2 u3 v then 1 / Real.log v else 0
 
 /-- LEAF: the reindexing of the prime cofactor sum, P0069 page 53, m = p1 p2 p3 p4. MEDIUM,
 finite combinatorics, for Codex: the unit's sum over m of the triple sum over prime factors
@@ -470,7 +453,7 @@ theorem s219f_inner_prime_count
               s219fAdm ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) (p4 : ℝ))).card : ℕ) : ℝ) -
             s219fInner ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ)| ≤
           C * (t / ((p1 : ℝ) * (p2 : ℝ) * (p3 : ℝ))) * Real.log x ^ (-A) := by
-  sorry
+  exact s219f_inner_prime_count_F9758 hpnt hε hε8
 
 /-- PROVED: the accumulation of the inner errors, implicit on P0069 page 53. The weights
 t / (p1 p2 p3) over all triples of primes up to t sum to t times the cube of the sum of 1 / p,

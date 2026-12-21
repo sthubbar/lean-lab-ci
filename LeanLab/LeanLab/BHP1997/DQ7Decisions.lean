@@ -29,6 +29,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312b
 import LeanLab.BHP1997.DecompC165a
+import LeanLab.BHP1997.Decomp132b
 
 namespace LeanLab.BHP1997.DQ7
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132

@@ -17,7 +17,7 @@ This file does both steps.
   parts and `upslack_inv_lipschitz`, `upslack_lam_bound` of Prep1121UpslackPrincipal.
 * PROVED, `route1207_raw_np_prefix_of_pieces`: the raw weight is `g - h + j - kept`, so its
   twisted prefix sums follow from those of the four pieces by the triangle inequality.
-* LEAF, four of them, one per piece: the twisted prefix sums of g, h, j and the kept part of k,
+* PROVED, one estimate per piece: the twisted prefix sums of g, h, j and the kept part of k,
   each `O(Y L^-A)` for a non-principal character modulo `q <= L^A`. Cited: the prime number
   theorem in arithmetic progressions with the Siegel Walfisz bound, as page 53 says "from the
   prime number theorem", with the Buchstab type decomposition of the pieces.
@@ -197,6 +197,131 @@ theorem route1207_np_prefix_g
         exact mul_le_mul_of_nonneg_right (le_max_left (2 * C0) (8 : ℝ)) (le_of_lt hYpos)
     _ = max (2 * C0) 8 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by rw [hYdef]
 
+/-- Pages 3 and 53, display 1.8. A finite rough family with bounded outer
+products and a cubic harmonic budget has logarithmic savings in its twisted prefixes. -/
+private theorem frozen_rough_family_prefix {ι : Type} {ε A : ℝ}
+    (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (hA : 0 < A)
+    (f : ℝ → ℕ → ℝ) (S : ℝ → Finset ι) (d : ι → ℕ) (z : ℝ → ι → ℕ)
+    (hrep : ∀ Y : ℝ, 2 ≤ Y → ∀ m : ℕ, m ≠ 0 →
+      f Y m = ∑ i ∈ S Y, if d i ∣ m then Task308.roughIndicator (m / d i) (z Y i) else 0)
+    (hsize : ∀ Y : ℝ, 2 ≤ Y → ∀ i ∈ S Y,
+      1 ≤ d i ∧ d i ≤ ⌊Y⌋₊ ∧ (2 * Y) ^ (1 / 20 : ℝ) ≤ (z Y i : ℝ))
+    (hmass : ∀ Y : ℝ, 2 ≤ Y →
+      ∑ i ∈ S Y, (1 : ℝ) / (d i : ℝ) ≤ (1 + Real.log (⌊Y⌋₊ : ℕ)) ^ 3) :
+    ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log x ^ A →
+      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (f (x ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q)‖ ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  classical
+  obtain ⟨K, hK, hfamily⟩ :=
+    Rough514.rough_family_character_sum (c := 1 / 20) (by norm_num) (A + 3) (by linarith)
+  let C := max 4 (max (K ^ 2) (max (Real.exp ((2 : ℝ) ^ (A + 1))) (16 * K * (2 : ℝ) ^ A)))
+  refine ⟨C, fun x hx q hq hqlog χ hχ t ht => ?_⟩
+  have hx4 : 4 ≤ x := (le_max_left _ _).trans hx
+  have hKx : K ^ 2 ≤ x := (le_max_left _ _).trans ((le_max_right _ _).trans hx)
+  have hexp : Real.exp ((2 : ℝ) ^ (A + 1)) ≤ x :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hx))
+  have hC : 16 * K * (2 : ℝ) ^ A ≤ C :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  let Y := x ^ (11 / 20 + ε)
+  let L := Real.log (2 * Y)
+  have hY : 2 ≤ Y := Decomp514a.shortY_ge_of_sq_le hε (by linarith) (by linarith)
+  have hKY : K ≤ Y := Decomp514a.shortY_ge_of_sq_le hε (by linarith) hKx
+  have hlogx : (2 : ℝ) ^ (A + 1) ≤ Real.log x :=
+    (Real.le_log_iff_exp_le (by linarith)).mpr hexp
+  have hlogx1 : 1 ≤ Real.log x :=
+    (Real.one_le_rpow (by norm_num) (by linarith)).trans hlogx
+  obtain ⟨hLlo, hLhi⟩ := Decomp514a.log_scale_bounds hε hε8 (by linarith) hlogx1
+  obtain ⟨hqpow, _, hL1⟩ := Decomp514a.log_power_transfer hA hlogx hLlo hLhi
+  have hqL : (q : ℝ) ≤ L ^ (A + 3) := hqlog.trans
+    (hqpow.trans (Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)))
+  have hL0 : 0 < L := by linarith
+  have hlogx0 : 0 < Real.log x := by linarith
+  have hLA : L ^ (-A) ≤ (2 : ℝ) ^ A * Real.log x ^ (-A) := by
+    calc
+      _ ≤ (Real.log x / 2) ^ (-A) :=
+        Real.rpow_le_rpow_of_nonpos (by positivity) hLlo (by linarith)
+      _ = Real.log x ^ (-A) / (2 : ℝ) ^ (-A) := Real.div_rpow hlogx0.le (by norm_num) _
+      _ = _ := by rw [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), div_inv_eq_mul]; ring
+  by_cases ht0 : 0 ≤ t
+  · rw [Decomp514a.rightInterval_filter_eq ε x t ht0]
+    let J := ⌊Y⌋₊
+    let U := min ⌊2 * Y⌋₊ ⌊t⌋₊
+    have hU : (U : ℝ) ≤ 2 * Y :=
+      (Nat.cast_le.mpr (min_le_left _ _)).trans (Nat.floor_le (by positivity))
+    have hJ1 : 1 ≤ J := Nat.le_floor (by norm_num; linarith)
+    have hJY : (J : ℝ) ≤ Y := Nat.floor_le (by linarith)
+    have hJlog : Real.log (J : ℝ) ≤ L :=
+      Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero (by omega : J ≠ 0)) (by linarith)
+    have hHarm : (1 + Real.log (J : ℝ)) ^ 3 ≤ (2 * L) ^ 3 :=
+      pow_le_pow_left₀ (by linarith [Real.log_nonneg (by exact_mod_cast hJ1 : (1 : ℝ) ≤ J)])
+        (by linarith) 3
+    have hfamilyBound := hfamily (2 * Y) (by linarith) q hq hqL χ hχ
+      (S Y) d (z Y) J U ((2 * L) ^ 3) (hsize Y hY) hU ((hmass Y hY).trans hHarm)
+    change ‖∑ m ∈ Finset.Ioc J U, (f Y m : ℂ) * χ (m : ZMod q)‖ ≤ _
+    rw [show (∑ m ∈ Finset.Ioc J U, (f Y m : ℂ) * χ (m : ZMod q)) =
+      ∑ m ∈ Finset.Ioc J U,
+        ((∑ i ∈ S Y, if d i ∣ m then Task308.roughIndicator (m / d i) (z Y i) else 0 : ℝ) : ℂ) *
+          χ (m : ZMod q) by
+      refine Finset.sum_congr rfl fun m hm => ?_
+      have hm0 : m ≠ 0 := by have := (Finset.mem_Ioc.mp hm).1; omega
+      rw [hrep Y hY m hm0]]
+    refine hfamilyBound.trans ?_
+    have hcancel : (2 * L) ^ 3 * L ^ (-(A + 3)) = 8 * L ^ (-A) := by
+      rw [mul_pow, ← Real.rpow_natCast L 3, mul_assoc, ← Real.rpow_add hL0]
+      norm_num [show (3 : ℝ) + -(A + 3) = -A by ring]
+    calc
+      _ = 8 * K * U * L ^ (-A) := by
+        calc
+          _ = (K * U) * ((2 * L) ^ 3 * L ^ (-(A + 3))) := by ring
+          _ = _ := by rw [hcancel]; ring
+      _ ≤ 8 * K * (2 * Y) * ((2 : ℝ) ^ A * Real.log x ^ (-A)) := by gcongr
+      _ = (16 * K * (2 : ℝ) ^ A) * Y * Real.log x ^ (-A) := by ring
+      _ ≤ _ := by gcongr
+  · have hempty : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t) = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro m hm
+      linarith [(Finset.mem_filter.mp hm).2, Nat.cast_nonneg (α := ℝ) m]
+    rw [hempty, Finset.sum_empty, norm_zero]
+    positivity
+
+/-- Page 53. The integer roughness threshold is the ceiling of the real threshold. -/
+private theorem frozen_rough_eq_indicator {m : ℕ} (hm : m ≠ 0) (w : ℝ) :
+    upperRough m w = Task308.roughIndicator m ⌈w⌉₊ := by
+  classical
+  have htest : (∀ p ∈ m.primeFactors, w ≤ (p : ℝ)) ↔
+      ∀ p : ℕ, p.Prime → p < ⌈w⌉₊ → ¬p ∣ m := by
+    constructor
+    · intro h p hp hpz hpd
+      exact (not_lt_of_ge (Nat.ceil_le.mpr (h p (Nat.mem_primeFactors.mpr ⟨hp, hpd, hm⟩)))) hpz
+    · intro h p hp
+      obtain ⟨hpp, hpd, _⟩ := Nat.mem_primeFactors.mp hp
+      exact Nat.ceil_le.mp (le_of_not_gt (fun hpz => h p hpp hpz hpd))
+  by_cases h : ∀ p ∈ m.primeFactors, w ≤ (p : ℝ)
+  · rw [upperRough, ite_eq_left h]
+    exact ((Task308.rough_indicator_support _ _).2 (htest.mp h)).symm
+  · have hne : Task308.roughIndicator m ⌈w⌉₊ ≠ 1 :=
+      fun hh => h (htest.mpr ((Task308.rough_indicator_support _ _).mp hh))
+    rw [upperRough, ite_eq_right h]
+    unfold Task308.roughIndicator at hne ⊢
+    split_ifs with hd
+    · exact (hne (ite_eq_left hd)).elim
+    · rfl
+
+/-- Page 53. The frozen lower roughness level dominates a fixed power of the scale. -/
+private theorem frozen_rough_level_lower {ε Y : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hY : 2 ≤ Y) : (2 * Y) ^ (1 / 20 : ℝ) ≤ Y ^ upperC1 ε := by
+  have hY0 : 0 ≤ Y := by linarith
+  calc
+    _ ≤ (Y ^ (2 : ℝ)) ^ (1 / 20 : ℝ) := by
+      rw [Real.rpow_two]
+      apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
+      nlinarith
+    _ = Y ^ (1 / 10 : ℝ) := by rw [← Real.rpow_mul hY0]; norm_num
+    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by linarith)
+      (by unfold upperC1; linarith)
+
 /-- LEAF: P0069 page 53 and page 3 display 1.8. HARD. The same for h_m, the sum over primes
 `Y^c1 <= p1 < Y^c4` dividing m of psi(m / p1, Y^c1). Siegel Walfisz for the primes p1 and the
 twisted sifted sums over the cofactor. -/
@@ -207,7 +332,69 @@ theorem route1207_np_prefix_h
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  classical
+  let S (Y : ℝ) := (Finset.Icc 1 ⌊Y⌋₊).filter fun p : ℕ =>
+    p.Prime ∧ Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε
+  refine frozen_rough_family_prefix hε hε8 hA (upperH ε) S id
+    (fun Y _ => ⌈Y ^ upperC1 ε⌉₊) ?_ ?_ ?_
+  · intro Y hY m hm
+    classical
+    have hc4 : upperC4 ε ≤ 1 := by unfold upperC4; linarith
+    have hcap : Y ^ upperC4 ε ≤ Y := by
+      calc
+        _ ≤ Y ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hc4
+        _ = _ := Real.rpow_one _
+    have heq : m.primeFactors.filter
+          (fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε) =
+        (S Y).filter (fun p => p ∣ m) := by
+      ext p
+      simp only [S, Finset.mem_filter, Nat.mem_primeFactors]
+      constructor
+      · rintro ⟨⟨hp, hd, _⟩, hlo, hhi⟩
+        exact ⟨⟨Finset.mem_Icc.mpr ⟨hp.one_lt.le, Nat.le_floor (hhi.le.trans hcap)⟩,
+          hp, hlo, hhi⟩, hd⟩
+      · rintro ⟨⟨_, hp, hlo, hhi⟩, hd⟩
+        exact ⟨⟨hp, hd, hm⟩, hlo, hhi⟩
+    unfold upperH
+    simp only [id_eq]
+    rw [heq, ← Finset.sum_filter]
+    refine Finset.sum_congr rfl fun p hp => ?_
+    obtain ⟨hpS, hpd⟩ := Finset.mem_filter.mp hp
+    have hpprime := (Finset.mem_filter.mp hpS).2.1
+    exact frozen_rough_eq_indicator (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hpd)
+      hpprime.pos).ne' _
+  · intro Y hY p hp
+    have hpI := Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1
+    exact ⟨hpI.1, hpI.2, (frozen_rough_level_lower hε8 hY).trans (Nat.le_ceil _)⟩
+  · intro Y hY
+    have hh := harmonic_le_one_add_log (⌊Y⌋₊ : ℕ)
+    rw [harmonic_eq_sum_Icc] at hh
+    push_cast at hh
+    have hJ : (1 : ℝ) ≤ (⌊Y⌋₊ : ℕ) := by
+      exact_mod_cast (Nat.le_floor (by norm_num; linarith) : 1 ≤ ⌊Y⌋₊)
+    have hbase : 1 ≤ 1 + Real.log (⌊Y⌋₊ : ℕ) := by linarith [Real.log_nonneg hJ]
+    simp only [id_eq]
+    calc
+      _ ≤ ∑ p ∈ Finset.Icc 1 ⌊Y⌋₊, (1 : ℝ) / (p : ℝ) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => by positivity)
+      _ ≤ 1 + Real.log (⌊Y⌋₊ : ℕ) := by simpa [one_div] using hh
+      _ ≤ _ := by nlinarith [one_le_pow₀ hbase (n := 2),
+        mul_nonneg (sub_nonneg.mpr (one_le_pow₀ hbase (n := 2))) (show 0 ≤ 1 + Real.log (⌊Y⌋₊ : ℕ) by linarith)]
+
+/-- Page 53, the two prime term. Successive prime factor tests for two primes
+are equivalent to divisibility by their product. -/
+private theorem frozen_pair_mem_primeFactors {m p q : ℕ} (hm : m ≠ 0)
+    (hp : p.Prime) (hq : q.Prime) :
+    (p ∈ m.primeFactors ∧ q ∈ (m / p).primeFactors) ↔ p * q ∣ m := by
+  constructor
+  · rintro ⟨hp', hq'⟩
+    exact (Nat.dvd_div_iff_mul_dvd (Nat.mem_primeFactors.mp hp').2.1).mp
+      (Nat.mem_primeFactors.mp hq').2.1
+  · intro hpq
+    have hpd := (Nat.dvd_mul_right p q).trans hpq
+    have hquot := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hpd) hp.pos
+    exact ⟨Nat.mem_primeFactors.mpr ⟨hp, hpd, hm⟩,
+      Nat.mem_primeFactors.mpr ⟨hq, (Nat.dvd_div_iff_mul_dvd hpd).mpr hpq, hquot.ne'⟩⟩
 
 /-- LEAF: P0069 page 53 and page 3 display 1.8. HARD. The same for j_m, the sum over two primes
 `Y^c1 <= p2 < p1 < Y^c4` of psi(m / (p1 p2), Y^c1). -/
@@ -218,7 +405,101 @@ theorem route1207_np_prefix_j
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperJ ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  classical
+  let S (Y : ℝ) : Finset (Σ _ : ℕ, ℕ) :=
+    ((Finset.Icc 1 ⌊Y⌋₊).sigma fun _ => Finset.Icc 1 ⌊Y⌋₊).filter fun p =>
+      p.1.Prime ∧ p.2.Prime ∧ Y ^ upperC1 ε ≤ (p.2 : ℝ) ∧ p.2 < p.1 ∧
+        (p.1 : ℝ) < Y ^ upperC4 ε
+  refine frozen_rough_family_prefix hε hε8 hA (upperJ ε) S (fun p => p.1 * p.2)
+    (fun Y _ => ⌈Y ^ upperC1 ε⌉₊) ?_ ?_ ?_
+  · intro Y hY m hm
+    let S₁ := m.primeFactors.filter
+      (fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε)
+    let S₂ (p : ℕ) := (m / p).primeFactors.filter
+      (fun q : ℕ => Y ^ upperC1 ε ≤ (q : ℝ) ∧ (q : ℝ) < (p : ℝ))
+    have hcap : Y ^ upperC4 ε ≤ Y := by
+      calc
+        _ ≤ Y ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+        _ = _ := Real.rpow_one _
+    have heq : (S₁.sigma S₂) = (S Y).filter (fun p => p.1 * p.2 ∣ m) := by
+      ext i
+      rcases i with ⟨p, q⟩
+      simp only [S₁, S₂, S, Finset.mem_filter, Finset.mem_sigma]
+      constructor
+      · rintro ⟨⟨hp, hlo, hhi⟩, hq, hqlo, hqhi⟩
+        have hp' := (Nat.mem_primeFactors.mp hp).1
+        have hq' := (Nat.mem_primeFactors.mp hq).1
+        have hpN : p ≤ ⌊Y⌋₊ := Nat.le_floor (hhi.le.trans hcap)
+        have hqp : q < p := by exact_mod_cast hqhi
+        exact ⟨⟨⟨Finset.mem_Icc.mpr ⟨hp'.one_lt.le, hpN⟩,
+          Finset.mem_Icc.mpr ⟨hq'.one_lt.le, hqp.le.trans hpN⟩⟩,
+          hp', hq', hqlo, hqp, hhi⟩,
+          (frozen_pair_mem_primeFactors hm hp' hq').mp ⟨hp, hq⟩⟩
+      · rintro ⟨⟨_, hp, hq, hlo, hqp, hhi⟩, hd⟩
+        obtain ⟨hp', hq'⟩ := (frozen_pair_mem_primeFactors hm hp hq).mpr hd
+        have hqp' : (q : ℝ) < p := by exact_mod_cast hqp
+        exact ⟨⟨hp', hlo.trans hqp'.le, hhi⟩, hq', hlo, hqp'⟩
+    have hs : upperJ ε Y m =
+        ∑ i ∈ S₁.sigma S₂, upperRough (m / i.1 / i.2) (Y ^ upperC1 ε) := by
+      rw [Finset.sum_sigma]
+      rfl
+    rw [hs, heq, ← Finset.sum_filter]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    obtain ⟨hiS, hid⟩ := Finset.mem_filter.mp hi
+    have hp := (Finset.mem_filter.mp hiS).2.1
+    have hq := (Finset.mem_filter.mp hiS).2.2.1
+    have hqpos := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hid)
+      (Nat.mul_pos hp.pos hq.pos)
+    rw [Nat.div_div_eq_div_mul, frozen_rough_eq_indicator hqpos.ne']
+  · intro Y hY i hi
+    obtain ⟨_, hp, hq, hlo, hqp, hhi⟩ := Finset.mem_filter.mp hi
+    have hqle : (i.2 : ℝ) ≤ i.1 := by exact_mod_cast hqp.le
+    refine ⟨Nat.mul_pos hp.pos hq.pos, Nat.le_floor ?_,
+      (frozen_rough_level_lower hε8 hY).trans (Nat.le_ceil _)⟩
+    push_cast
+    calc
+      _ ≤ Y ^ upperC4 ε * Y ^ upperC4 ε :=
+        mul_le_mul hhi.le (hqle.trans hhi.le) (Nat.cast_nonneg _) (by positivity)
+      _ = Y ^ (2 * upperC4 ε) := by
+        rw [← Real.rpow_add (by linarith : 0 < Y)]; congr 1; ring
+      _ ≤ Y ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+      _ = _ := Real.rpow_one _
+  · intro Y hY
+    let N := ⌊Y⌋₊
+    let B := Finset.Icc 1 N
+    have hN : (1 : ℝ) ≤ N := by
+      exact_mod_cast (Nat.le_floor (by norm_num; linarith) : 1 ≤ ⌊Y⌋₊)
+    have hbase : 1 ≤ 1 + Real.log (N : ℝ) := by linarith [Real.log_nonneg hN]
+    calc
+      _ ≤ ∑ i ∈ B.sigma (fun _ => B), (1 : ℝ) / ((i.1 * i.2 : ℕ) : ℝ) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => by positivity)
+      _ = ∑ i ∈ B ×ˢ B, (1 : ℝ) / ((i.1 * i.2 : ℕ) : ℝ) := by
+        simp only [Finset.sum_sigma, Finset.sum_product]
+      _ ≤ (1 + Real.log (N : ℝ)) ^ 2 :=
+        Decomp514a.pair_reciprocal_sum_le N _ (by rfl)
+      _ ≤ _ := pow_le_pow_right₀ hbase (by norm_num : 2 ≤ 3)
+
+/-- Page 53, the kept three prime term. Successive prime factor tests for
+three primes are equivalent to divisibility by their product. -/
+private theorem frozen_triple_mem_primeFactors {m p q r : ℕ} (hm : m ≠ 0)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) :
+    (p ∈ m.primeFactors ∧ q ∈ (m / p).primeFactors ∧ r ∈ (m / p / q).primeFactors) ↔
+      p * q * r ∣ m := by
+  constructor
+  · rintro ⟨h₁, h₂, h₃⟩
+    have hpq := (frozen_pair_mem_primeFactors hm hp hq).mp ⟨h₁, h₂⟩
+    rw [Nat.div_div_eq_div_mul] at h₃
+    exact (Nat.dvd_div_iff_mul_dvd hpq).mp (Nat.mem_primeFactors.mp h₃).2.1
+  · intro hd
+    have hpq := (Nat.dvd_mul_right (p * q) r).trans hd
+    obtain ⟨h₁, h₂⟩ := (frozen_pair_mem_primeFactors hm hp hq).mpr hpq
+    have hpos := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hpq)
+      (Nat.mul_pos hp.pos hq.pos)
+    refine ⟨h₁, h₂, ?_⟩
+    rw [Nat.div_div_eq_div_mul]
+    exact Nat.mem_primeFactors.mpr ⟨hr, (Nat.dvd_div_iff_mul_dvd hpq).mpr hd, hpos.ne'⟩
 
 /-- LEAF: P0069 page 53 and page 3 display 1.8. HARD. The same for the kept part of k_m, the sum
 over three primes in the Lemma 33 region of psi(m / (p1 p2 p3), p3). -/
@@ -229,7 +510,93 @@ theorem route1207_np_prefix_kept
         ‖∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           ((upperKept ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  classical
+  let covered (Y : ℝ) (p : Σ _ : ℕ, Σ _ : ℕ, ℕ) :=
+    upperPrimeCovered ε (Real.log p.1 / Real.log Y) (Real.log p.2.1 / Real.log Y)
+      (Real.log p.2.2 / Real.log Y)
+  let S (Y : ℝ) :=
+    ((Finset.Icc 1 ⌊Y⌋₊).sigma fun _ => (Finset.Icc 1 ⌊Y⌋₊).sigma fun _ =>
+      Finset.Icc 1 ⌊Y⌋₊).filter fun p =>
+      p.1.Prime ∧ p.2.1.Prime ∧ p.2.2.Prime ∧ Y ^ upperC1 ε ≤ (p.2.2 : ℝ) ∧
+        p.2.2 < p.2.1 ∧ p.2.1 < p.1 ∧ (p.1 : ℝ) < Y ^ upperC4 ε ∧ covered Y p
+  refine frozen_rough_family_prefix hε hε8 hA (upperKept ε) S (fun p => p.1 * p.2.1 * p.2.2)
+    (fun _ p => p.2.2) ?_ ?_ ?_
+  · intro Y hY m hm
+    let S₁ := m.primeFactors.filter
+      (fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε)
+    let S₂ (p : ℕ) := (m / p).primeFactors.filter
+      (fun q : ℕ => Y ^ upperC1 ε ≤ (q : ℝ) ∧ (q : ℝ) < (p : ℝ))
+    let S₃ (p q : ℕ) := (m / p / q).primeFactors.filter
+      (fun r : ℕ => Y ^ upperC1 ε ≤ (r : ℝ) ∧ (r : ℝ) < (q : ℝ))
+    let T := (S₁.sigma fun p => (S₂ p).sigma fun q => S₃ p q).filter (covered Y)
+    have hcap : Y ^ upperC4 ε ≤ Y := by
+      calc
+        _ ≤ Y ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+        _ = _ := Real.rpow_one _
+    have hT : T = (S Y).filter (fun p => p.1 * p.2.1 * p.2.2 ∣ m) := by
+      ext i
+      rcases i with ⟨p, q, r⟩
+      simp only [T, S, S₁, S₂, S₃, Finset.mem_filter, Finset.mem_sigma]
+      constructor
+      · rintro ⟨⟨⟨hp, _, hhi⟩, ⟨hq, _, hqhi⟩, hr, hrlo, hrhi⟩, hc⟩
+        have hp' := (Nat.mem_primeFactors.mp hp).1
+        have hq' := (Nat.mem_primeFactors.mp hq).1
+        have hr' := (Nat.mem_primeFactors.mp hr).1
+        have hpN : p ≤ ⌊Y⌋₊ := Nat.le_floor (hhi.le.trans hcap)
+        have hqp : q < p := by exact_mod_cast hqhi
+        have hrq : r < q := by exact_mod_cast hrhi
+        exact ⟨⟨⟨Finset.mem_Icc.mpr ⟨hp'.one_lt.le, hpN⟩,
+          Finset.mem_Icc.mpr ⟨hq'.one_lt.le, hqp.le.trans hpN⟩,
+          Finset.mem_Icc.mpr ⟨hr'.one_lt.le, hrq.le.trans (hqp.le.trans hpN)⟩⟩,
+          hp', hq', hr', hrlo, hrq, hqp, hhi, hc⟩,
+          (frozen_triple_mem_primeFactors hm hp' hq' hr').mp ⟨hp, hq, hr⟩⟩
+      · rintro ⟨⟨_, hp, hq, hr, hlo, hrq, hqp, hhi, hc⟩, hd⟩
+        obtain ⟨hp', hq', hr'⟩ := (frozen_triple_mem_primeFactors hm hp hq hr).mpr hd
+        have hqp' : (q : ℝ) < p := by exact_mod_cast hqp
+        have hrq' : (r : ℝ) < q := by exact_mod_cast hrq
+        exact ⟨⟨⟨hp', hlo.trans (hrq'.trans hqp').le, hhi⟩,
+          ⟨hq', hlo.trans hrq'.le, hqp'⟩, hr', hlo, hrq'⟩, hc⟩
+    have hs : upperKept ε Y m = ∑ i ∈ T, upperRough (m / i.1 / i.2.1 / i.2.2) i.2.2 := by
+      dsimp only [T]
+      rw [Finset.sum_filter]
+      simp only [Finset.sum_sigma]
+      rfl
+    rw [hs, hT, ← Finset.sum_filter]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    obtain ⟨hiS, hid⟩ := Finset.mem_filter.mp hi
+    obtain ⟨_, hp, hq, hr, _⟩ := Finset.mem_filter.mp hiS
+    have hpos := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hid)
+      (Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos)
+    rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, ← Nat.mul_assoc,
+      frozen_rough_eq_indicator hpos.ne']
+    simp
+  · intro Y hY i hi
+    obtain ⟨_, hp, hq, hr, hlo, hrq, hqp, hhi, _⟩ := Finset.mem_filter.mp hi
+    have hqle : (i.2.1 : ℝ) ≤ i.1 := by exact_mod_cast hqp.le
+    have hrle : (i.2.2 : ℝ) ≤ i.2.1 := by exact_mod_cast hrq.le
+    refine ⟨Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos, Nat.le_floor ?_,
+      (frozen_rough_level_lower hε8 hY).trans hlo⟩
+    push_cast
+    calc
+      _ ≤ Y ^ upperC4 ε * Y ^ upperC4 ε * Y ^ upperC4 ε :=
+        mul_le_mul
+          (mul_le_mul hhi.le (hqle.trans hhi.le) (Nat.cast_nonneg _) (by positivity))
+          ((hrle.trans hqle).trans hhi.le) (Nat.cast_nonneg _) (by positivity)
+      _ = (Y ^ upperC4 ε) ^ 3 := by ring
+      _ = Y ^ (3 * upperC4 ε) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith : (0 : ℝ) ≤ Y)]
+        push_cast
+        ring_nf
+      _ ≤ Y ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+      _ = _ := Real.rpow_one _
+  · intro Y hY
+    refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun _ _ _ => by positivity)).trans ?_
+    simp only [Finset.sum_sigma]
+    push_cast
+    exact LowerShortC165.four_triple_reciprocal _
 
 /-- P0069 page 53: b1 = g - h + j - kept, so the twisted prefix sums of the raw weight follow
 from those of the four pieces. PROVED from the four leaves. -/

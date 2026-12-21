@@ -8,13 +8,31 @@ monotone (or piecewise linear in 1/log m for the twelve groupings), so the admis
 at most K intervals inside (p3, t/(p1 p2 p3)]; each is counted by `hpnt`. The error is
 relative to t/(p1 p2 p3), a summable form.
 
-This file imports the SPLIT module and provides a decomposition into LEAF statements plus an
-assembly declaration `s219f_inner_prime_count_F9758` proved from them without open goals.
+The full inner count uses a finite set of endpoints and disjoint open cells. Its
+assembly is s219f_inner_prime_count_F9758. The four auxiliary interval statements remain open.
 -/
-import LeanLab.BHP1997.SPLIT_upper_deleted_prime_cofactor_prefix_count
+import LeanLab.BHP1997.DecompC165dBase312
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
+
+/-- P0069 page 53, the region of the prime cofactor terms in real variables: with
+m = u1 u2 u3 v, Y < m ≤ t at Y = x^(11/20 + ε), m^c1 ≤ u3 < u2 < u1 < m^c4, the exponent triple
+log u_i / log m not covered by the twelve Lemma 33 groupings, and u3 < v. At primes this is the
+condition under which m = p1 p2 p3 p4 contributes to the deleted prime cofactor triple sum. -/
+def s219fAdm (ε x t u1 u2 u3 v : ℝ) : Prop :=
+  x ^ (11 / 20 + ε) < u1 * u2 * u3 * v ∧ u1 * u2 * u3 * v ≤ t ∧
+    (u1 * u2 * u3 * v) ^ upperC1 ε ≤ u3 ∧ u3 < u2 ∧ u2 < u1 ∧
+    u1 < (u1 * u2 * u3 * v) ^ upperC4 ε ∧
+    ¬ upperPrimeCovered ε (Real.log u1 / Real.log (u1 * u2 * u3 * v))
+      (Real.log u2 / Real.log (u1 * u2 * u3 * v)) (Real.log u3 / Real.log (u1 * u2 * u3 * v)) ∧
+    u3 < v
+
+/-- P0069 page 53, "from the prime number theorem": the prime number theorem replacement for the
+number of primes p4 with (u1, u2, u3, p4) in the region s219fAdm, the integral of 1 / log v over
+the admissible v. -/
+noncomputable def s219fInner (ε x t u1 u2 u3 : ℝ) : ℝ :=
+  ∫ v in (2 : ℝ)..t, if s219fAdm ε x t u1 u2 u3 v then 1 / Real.log v else 0
 
 /-- LEAF: For fixed p1, p2, p3 satisfying the static part of s219fAdm, the set of v
 satisfying the full condition is a union of at most K intervals (K absolute). The
