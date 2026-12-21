@@ -1,0 +1,183 @@
+{
+ "run_id": "50702075755",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "956353aafc73938c7a5627de04b4d18b5fa7a91d",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_high_band_lower.lean",
+   "declaration": "leaf_wuHux_density_high_band_lower_second",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 92,
+   "old": "  sorry",
+   "new": "  obtain \u27e8K, B, hK, hB, H\u27e9 := leaf_wuHux_density_high_band_lower\n  exact \u27e8K, B, hK, hB, fun T \u03c3 hT h1924 h56 =>\n    H T \u03c3 hT (by linarith) h56\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_low_H_shorter_residue_by_theta.lean",
+   "result": "0 sites closed",
+   "seconds": 1464
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_high_band_lower.lean",
+   "result": "1 sites closed",
+   "seconds": 999
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119LeavesIIS124CaseBRatio.lean",
+   "result": "0 sites closed",
+   "seconds": 300
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/MainTail123.lean",
+   "result": "0 sites closed",
+   "seconds": 847
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_zero_count_large_height_upper_short_conductor_le_height.lean",
+   "result": "0 sites closed",
+   "seconds": 1048
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhao2025/DecompJ292.lean",
+   "result": "0 sites closed",
+   "seconds": 404
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Burst4Split.lean",
+   "result": "0 sites closed",
+   "seconds": 767
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/PublishedInputs236.lean",
+   "result": "SKIP imports failed: info: LeanLab/BS2022GRH/Theorem3.lean:129:0: 'LeanLab.BS2022GRH.error_terms' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/BS2022GRH/ChenThresholdGRH.lean:517:0: 'LeanLab.BS2022GRH.ChenThresholdGRH.error_13375' depends on axioms: [propext, choice, Quot.sound]"
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1121UpslackLemma29.lean",
+   "result": "0 sites closed",
+   "seconds": 2281
+  },
+  {
+   "file": "LeanLab/LeanLab/Ramare1995/S106SplitDecomp369b.lean",
+   "result": "0 sites closed",
+   "seconds": 568
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122KeptOneGroup51.lean",
+   "result": "0 sites closed",
+   "seconds": 241
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 4,
+  "empty": 7,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 11,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 1,
+  "seconds": 8996
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 7,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 140.0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 29523
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
