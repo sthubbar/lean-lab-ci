@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_leaf_majorant_small_width524
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 Feed of `LeanLab.ExceptionalSet.Decomp524a.leaf_majorant_origin_narrow524`
