@@ -4510,6 +4510,8 @@ theorem leaf118Four_low_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 
         mul_le_mul_of_nonneg_left hNS_final hV_nonneg
 
 
+set_option maxHeartbeats 2000000
+
 open Classical in
 /-- LEAF: Bound the contribution of the rank-five chains whose four selected primes multiply to a number at least D to the two thirds power by the high-product part of the model integral, using a quarter of epsilon. -/
 theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε) :
@@ -4550,7 +4552,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     apply lt_min; norm_num; positivity
   have hη0le : η0 ≤ 1 / 2 := min_le_left _ _
   have hη0eq : η0 ≤ ε / (256 * (|FB| + 1)) := min_le_right _ _
-  have hη0FB : η0 * |FB| ≤ ε / 256 := by
+  have hη0FA : η0 * |FB| ≤ ε / 256 := by
     have hden : 0 < |FB| + 1 := by positivity
     have h1 : η0 * |FB| ≤ (ε / (256 * (|FB| + 1))) * |FB| :=
       mul_le_mul_of_nonneg_right hη0eq (abs_nonneg FB)
@@ -4628,43 +4630,41 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       field_simp [hLne]
     simpa only [hEq] using grid_scale_le hη0pos hη0le hηbpos hηb2 hδη hδ0 hK'pos hLpos h45'
   -- define FB as region integral
-  set Rlow : Set (ℝ × (ℝ × (ℝ × (ℝ × ℝ)))) := {z |
+  set Rhigh : Set (ℝ × (ℝ × (ℝ × (ℝ × ℝ)))) := {z |
     0 < z.2.2.2.2 ∧ z.2.2.2.2 < z.2.2.2.1 ∧ z.2.2.2.1 < z.2.2.1 ∧
     z.2.2.1 < z.2.1 ∧ z.2.1 < z.1 ∧ z.1 < 1 / 2 ∧ 3 * z.1 < 1 ∧
     z.1 + z.2.1 + 3 * z.2.2.1 < 1 ∧
     1 < z.1 + z.2.1 + z.2.2.1 + z.2.2.2.1 + 3 * z.2.2.2.2 ∧
-    ¬ (z.1 + z.2.1 + z.2.2.1 + z.2.2.2.1 < 2 / 3)} with hRlow
-  have hRmeas : MeasurableSet Rlow := by
-    rw [hRlow]
+    ¬ (z.1 + z.2.1 + z.2.2.1 + z.2.2.2.1 < 2 / 3)} with hRhigh
+  have hRmeas : MeasurableSet Rhigh := by
+    rw [hRhigh]
     simp only [Set.setOf_and]
     repeat' apply MeasurableSet.inter
     all_goals first
       | exact measurableSet_lt (by fun_prop) (by fun_prop)
       | exact measurableSet_le (by fun_prop) (by fun_prop)
-      | simpa only [Set.compl_setOf] using
-          (measurableSet_lt
-            (f := fun z : ℝ × (ℝ × (ℝ × (ℝ × ℝ))) =>
-              z.1 + z.2.1 + z.2.2.1 + z.2.2.2.1)
-            (g := fun _ : ℝ × (ℝ × (ℝ × (ℝ × ℝ))) => (2 / 3 : ℝ))
-            (by fun_prop) (by fun_prop)).compl
-  have hcubeR : ∀ z ∈ Rlow, (1 / 45 : ℝ) < z.1 ∧ z.1 < 1 / 3 ∧
+      | have hlt : MeasurableSet {z : ℝ × (ℝ × (ℝ × (ℝ × ℝ))) |
+            z.1 + z.2.1 + z.2.2.1 + z.2.2.2.1 < 2 / 3} :=
+          measurableSet_lt (by fun_prop) (by fun_prop)
+        exact hlt.compl
+  have hcubeR : ∀ z ∈ Rhigh, (1 / 45 : ℝ) < z.1 ∧ z.1 < 1 / 3 ∧
       (1 / 45 : ℝ) < z.2.1 ∧ z.2.1 < 1 / 3 ∧
       (1 / 45 : ℝ) < z.2.2.1 ∧ z.2.2.1 < 1 / 3 ∧
       (1 / 45 : ℝ) < z.2.2.2.1 ∧ z.2.2.2.1 < 1 / 3 ∧
       (1 / 45 : ℝ) < z.2.2.2.2 ∧ z.2.2.2.2 < 1 / 3 := by
     intro z hz
-    rw [hRlow] at hz
+    rw [hRhigh] at hz
     simp only [Set.mem_setOf_eq] at hz
     rcases hz with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10⟩
     exact leaf118_region_mem_cube ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9⟩
   let raw : (ℝ × (ℝ × (ℝ × (ℝ × ℝ)))) → ℝ := fun z =>
     (1 / 2 : ℝ) * (z.1 * z.2.1 * z.2.2.1 * z.2.2.2.1 * z.2.2.2.2 ^ 2)⁻¹
   let lam : (ℝ × (ℝ × (ℝ × (ℝ × ℝ)))) → ℝ := fun z =>
-    @ite ℝ (z ∈ Rlow) (Classical.propDecidable _) (raw z) 0
+    @ite ℝ (z ∈ Rhigh) (Classical.propDecidable _) (raw z) 0
   have hintR : MeasureTheory.Integrable lam MeasureTheory.volume :=
-    integrable_cube_piece Rlow hRmeas hcubeR
+    integrable_cube_piece Rhigh hRmeas hcubeR
   have hFBeq : FB = ∫ z : ℝ × (ℝ × (ℝ × (ℝ × ℝ))),
-      @ite ℝ (z ∈ Rlow) (Classical.propDecidable _)
+      @ite ℝ (z ∈ Rhigh) (Classical.propDecidable _)
         ((1 / 2 : ℝ) * (z.1 * z.2.1 * z.2.2.1 * z.2.2.2.1 * z.2.2.2.2 ^ 2)⁻¹) 0
       ∂MeasureTheory.volume := by
     change FB = ∫ z, lam z
@@ -4682,7 +4682,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     filter_upwards with t4
     apply MeasureTheory.integral_congr_ae
     filter_upwards with t5
-    simp only [lam, raw, hRlow, Set.mem_setOf_eq, Prod.fst, Prod.snd]
+    simp only [lam, raw, hRhigh, Set.mem_setOf_eq, Prod.fst, Prod.snd]
     split_ifs <;> ring
 
   let a : ℕ → ℝ := fun k => (1 / 45 : ℝ) * ρ ^ k
@@ -4703,12 +4703,12 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     intro k hk
     rw [← haN]
     exact ha_mono (k + 1) N (Nat.succ_le_of_lt hk)
-  let Tlo : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun k1 k2 k3 k4 k5 =>
+  let Thi : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun k1 k2 k3 k4 k5 =>
     k1 ≥ k2 ∧ k2 ≥ k3 ∧ k3 ≥ k4 ∧ k4 ≥ k5 ∧
     a k1 + a k2 + 3 * a k3 < 1 ∧
     1 < a (k1 + 1) + a (k2 + 1) + a (k3 + 1) + a (k4 + 1) + 3 * a (k5 + 1) ∧
     2 / 3 < a (k1 + 1) + a (k2 + 1) + a (k3 + 1) + a (k4 + 1)
-  let GoodLo : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun k1 k2 k3 k4 k5 =>
+  let GoodHi : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun k1 k2 k3 k4 k5 =>
     k1 > k2 ∧ k2 > k3 ∧ k3 > k4 ∧ k4 > k5 ∧
     a (k1 + 1) + a (k2 + 1) + 3 * a (k3 + 1) ≤ 1 ∧
     1 ≤ a k1 + a k2 + a k3 + a k4 + 3 * a k5 ∧
@@ -4724,9 +4724,9 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       ρ * (a k1 + a k2 + a k3 + a k4) := by
     intro k1 k2 k3 k4
     rw [ha_succ k1, ha_succ k2, ha_succ k3, ha_succ k4]; ring
-  have hTg : ∀ k1 k2 k3 k4 k5, GoodLo k1 k2 k3 k4 k5 → Tlo k1 k2 k3 k4 k5 := by
+  have hTg : ∀ k1 k2 k3 k4 k5, GoodHi k1 k2 k3 k4 k5 → Thi k1 k2 k3 k4 k5 := by
     intro k1 k2 k3 k4 k5 h
-    dsimp [GoodLo] at h
+    dsimp [GoodHi] at h
     rcases h with ⟨h12,h23,h34,h45,hup,hlo,htop⟩
     refine ⟨le_of_lt h12, le_of_lt h23, le_of_lt h34, le_of_lt h45, ?_, ?_, ?_⟩
     · have hpos : 0 < a k1 + a k2 + 3 * a k3 := by
@@ -4741,22 +4741,26 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     · have hpos : 0 < a k1 + a k2 + a k3 + a k4 := by
         have := ha_pos k1; have := ha_pos k2; have := ha_pos k3; have := ha_pos k4
         positivity
+      have hS : (2 / 3 : ℝ) ≤ a k1 + a k2 + a k3 + a k4 := htop
       rw [hbs3 k1 k2 k3 k4]
-      nlinarith only [htop, hρgt, hpos]
+      have h1 : ρ * (2 / 3 : ℝ) ≤ ρ * (a k1 + a k2 + a k3 + a k4) :=
+        mul_le_mul_of_nonneg_left hS hρpos.le
+      have h2 : (2 / 3 : ℝ) < ρ * (2 / 3 : ℝ) := by nlinarith [hρgt]
+      linarith
   have hbox : ∀ k1 k2 k3 k4 k5, k1 < N → k2 < N → k3 < N → k4 < N → k5 < N →
-      GoodLo k1 k2 k3 k4 k5 →
+      GoodHi k1 k2 k3 k4 k5 →
       ∀ z : ℝ × (ℝ × (ℝ × (ℝ × ℝ))),
       (1 / 45 : ℝ) * ρ ^ k1 < z.1 ∧ z.1 < (1 / 45 : ℝ) * ρ ^ (k1 + 1) ∧
       (1 / 45 : ℝ) * ρ ^ k2 < z.2.1 ∧ z.2.1 < (1 / 45 : ℝ) * ρ ^ (k2 + 1) ∧
       (1 / 45 : ℝ) * ρ ^ k3 < z.2.2.1 ∧ z.2.2.1 < (1 / 45 : ℝ) * ρ ^ (k3 + 1) ∧
       (1 / 45 : ℝ) * ρ ^ k4 < z.2.2.2.1 ∧ z.2.2.2.1 < (1 / 45 : ℝ) * ρ ^ (k4 + 1) ∧
-      (1 / 45 : ℝ) * ρ ^ k5 < z.2.2.2.2 ∧ z.2.2.2.2 < (1 / 45 : ℝ) * ρ ^ (k5 + 1) → z ∈ Rlow := by
+      (1 / 45 : ℝ) * ρ ^ k5 < z.2.2.2.2 ∧ z.2.2.2.2 < (1 / 45 : ℝ) * ρ ^ (k5 + 1) → z ∈ Rhigh := by
     intro k1 k2 k3 k4 k5 hk1 hk2 hk3 hk4 hk5 hG z hz
-    dsimp [GoodLo] at hG
+    dsimp [GoodHi] at hG
     rcases hG with ⟨h12,h23,h34,h45,hup,hlo,htop⟩
     dsimp [a] at hup hlo htop
     rcases hz with ⟨h1a,h1b,h2a,h2b,h3a,h3b,h4a,h4b,h5a,h5b⟩
-    rw [hRlow]
+    rw [hRhigh]
     simp only [Set.mem_setOf_eq]
     have h12le : k2 + 1 ≤ k1 := Nat.succ_le_of_lt h12
     have h23le : k3 + 1 ≤ k2 := Nat.succ_le_of_lt h23
@@ -4785,7 +4789,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     · linarith only [h1a, h2a, h3a, h4a, h5a, hlo]
     · exact not_lt.mpr (by linarith only [h1a, h2a, h3a, h4a, htop])
   -- derive bad implication
-  have hbad : ∀ k1 k2 k3 k4 k5, Tlo k1 k2 k3 k4 k5 → ¬GoodLo k1 k2 k3 k4 k5 →
+  have hbad : ∀ k1 k2 k3 k4 k5, Thi k1 k2 k3 k4 k5 → ¬GoodHi k1 k2 k3 k4 k5 →
       ((1 / ρ < a k1 + (a k2 + 3 * a k3) ∧ a k1 + (a k2 + 3 * a k3) ≤ 1) ∨
        (1 / ρ < a k1 + (a k2 + a k3 + a k4 + 3 * a k5) ∧
          a k1 + (a k2 + a k3 + a k4 + 3 * a k5) ≤ 1) ∨
@@ -4794,22 +4798,22 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
        (k1 ≥ k2 ∧ k2 ≥ k3 ∧ k3 ≥ k4 ∧ k4 ≥ k5 ∧
          ¬ (k1 > k2 ∧ k2 > k3 ∧ k3 > k4 ∧ k4 > k5))) := by
     intro k1 k2 k3 k4 k5 hT hNG
-    dsimp [Tlo] at hT
+    dsimp [Thi] at hT
     rcases hT with ⟨hk12,hk23,hk34,hk45,hupT,hloT,htopT⟩
     by_cases hstrict : k1 > k2 ∧ k2 > k3 ∧ k3 > k4 ∧ k4 > k5
     · rcases hstrict with ⟨hs12,hs23,hs34,hs45⟩
       by_cases hup : a (k1 + 1) + a (k2 + 1) + 3 * a (k3 + 1) ≤ 1
       · by_cases hlow : 1 ≤ a k1 + a k2 + a k3 + a k4 + 3 * a k5
-        · by_cases htop : (2 : ℝ) / 3 ≤ a k1 + a k2 + a k3 + a k4
-          · exfalso; apply hNG; dsimp [GoodLo]
+        · by_cases htop : 2 / 3 ≤ a k1 + a k2 + a k3 + a k4
+          · exfalso; apply hNG; dsimp [GoodHi]
             exact ⟨hs12,hs23,hs34,hs45,hup,hlow,htop⟩
           · right; right; left
-            have htop' : (2 / 3 : ℝ) < ρ * (a k1 + a k2 + a k3 + a k4) := by
-              rw [hbs3 k1 k2 k3 k4] at htopT
-              exact htopT
-            constructor
-            · rw [div_lt_iff₀ (by positivity : (0 : ℝ) < 3 * ρ)]; nlinarith only [htop']
-            · simpa only [add_assoc] using le_of_lt (not_le.mp htop)
+            rw [hbs3 k1 k2 k3 k4] at htopT
+            have htop' : (2 / 3 : ℝ) < ρ * (a k1 + a k2 + a k3 + a k4) := htopT
+            have hS : a k1 + (a k2 + a k3 + a k4) < 2 / 3 := by linarith
+            refine ⟨?_, le_of_lt hS⟩
+            rw [div_lt_iff₀ (by positivity : (0 : ℝ) < 3 * ρ)]
+            nlinarith only [htop']
         · right; left
           have hlt : a k1 + a k2 + a k3 + a k4 + 3 * a k5 < 1 := lt_of_not_ge hlow
           have hpos : 0 < a k1 + a k2 + a k3 + a k4 + 3 * a k5 := by
@@ -4831,33 +4835,33 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       exact ⟨hk12,hk23,hk34,hk45,hstrict⟩
   have hbin_sum_le : (∑ k1 ∈ Finset.range N, ∑ k2 ∈ Finset.range N,
       ∑ k3 ∈ Finset.range N, ∑ k4 ∈ Finset.range N, ∑ k5 ∈ Finset.range N,
-        if Tlo k1 k2 k3 k4 k5 then
+        if Thi k1 k2 k3 k4 k5 then
           ((1 / 2 : ℝ) * (Real.log ρ) ^ 4 *
             (((1 / 45 : ℝ) * ρ ^ k5)⁻¹ - ((1 / 45 : ℝ) * ρ ^ (k5 + 1))⁻¹)) else 0)
       ≤ FB + 142 * (N : ℝ) ^ 3 * (21 * (Real.log ρ) ^ 4) := by
-    have h := bin_sum_le_region N ρ hρgt hδρlt hρN Rlow hRmeas FB hFBeq hcubeR
-      Tlo GoodLo hTg hbox hbad
+    have h := bin_sum_le_region N ρ hρgt hδρlt hρN Rhigh hRmeas FB hFBeq hcubeR
+      Thi GoodHi hTg hbox hbad
     simpa only [a, ite_to_propDec] using h
 
   -- normalized sum bound
-  let Qlo : Finset ℕ → Prop := fun T =>
+  let Qhi : Finset ℕ → Prop := fun T =>
     ¬ (((∏ p ∈ T, p : ℕ) : ℝ) < D ^ ((2 : ℝ) / 3))
   let x : ℕ → ℝ := fun p => g p / (1 - g p)
   let W : ℕ → ℝ := fun q => ∏ p ∈ PP.filter (fun p => q ≤ p), (1 - g p)
-  have hchain_raw := chain_sum_le_normalized D PP hPP g hg Qlo
+  have hchain_raw := chain_sum_le_normalized D PP hPP g hg Qhi
   have hchain : (∑ q ∈ PP, (∏ p ∈ PP.filter (fun p => p < q), (1 - g p)) * g q *
       ∑ T ∈ (PP.filter (fun p => q < p)).powerset.filter (fun T =>
         (rosserUpper118TwoI D T ∧ Even T.card ∧
-          D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅ ∧ T.card = 4 ∧ Qlo T),
+          D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅ ∧ T.card = 4 ∧ Qhi T),
         ∏ p ∈ T, g p)
       ≤ (∏ p ∈ PP, (1 - g p)) *
         (∑ q ∈ PP, x q * (W q)⁻¹ *
           ∑ a ∈ PP.filter (fun p => q < p), ∑ b ∈ PP, ∑ c ∈ PP, ∑ d ∈ PP,
             if a < b ∧ b < c ∧ c < d ∧ rosserUpper118TwoI D ({a, b, c, d} : Finset ℕ) ∧
                 D ≤ ((∏ p ∈ ({a, b, c, d} : Finset ℕ), p : ℕ) : ℝ) * (q : ℝ) ^ 3 ∧
-                Qlo {a, b, c, d} then
+                Qhi {a, b, c, d} then
               x a * x b * x c * x d else 0) := by
-    simpa only [Qlo, x, W, ite_to_propDec] using hchain_raw
+    simpa only [Qhi, x, W, ite_to_propDec] using hchain_raw
   let PPgood : Finset ℕ := PP.filter (fun p : ℕ => (1 / 45 : ℝ) ≤ Real.log p / L ∧
     Real.log p / L < 1 / 3)
   let binOf : ℕ → ℕ := fun p : ℕ =>
@@ -4887,10 +4891,10 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     q ∈ PP ∧ a ∈ PP ∧ b ∈ PP ∧ c ∈ PP ∧ d ∈ PP ∧ q < a ∧ a < b ∧ b < c ∧ c < d ∧
     rosserUpper118TwoI D ({a, b, c, d} : Finset ℕ) ∧
     D ≤ ((∏ p ∈ ({a, b, c, d} : Finset ℕ), p : ℕ) : ℝ) * (q : ℝ) ^ 3 ∧
-    Qlo {a, b, c, d}
+    Qhi {a, b, c, d}
   have hP_good : ∀ q u v w zz, P q u v w zz →
       q ∈ PPgood ∧ u ∈ PPgood ∧ v ∈ PPgood ∧ w ∈ PPgood ∧ zz ∈ PPgood ∧
-      Tlo (binOf zz) (binOf w) (binOf v) (binOf u) (binOf q) := by
+      Thi (binOf zz) (binOf w) (binOf v) (binOf u) (binOf q) := by
     intro q u v w zz hP
     dsimp [P] at hP
     rcases hP with ⟨hq,ha,hb,hc,hd,hqa,hab,hbc,hcd,hross,hle,hQ⟩
@@ -4927,29 +4931,27 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       rw [show PPgood = PP.filter (fun p : ℕ => (1/45:ℝ) ≤ Real.log p / L ∧ Real.log p / L < 1/3) from rfl,
         Finset.mem_filter]
       exact ⟨hd, hd1, hd2⟩
-    have hQlog : (2 : ℝ) / 3 ≤
-        Real.log zz / L + Real.log w / L + Real.log v / L + Real.log u / L := by
+    have hQlog : 2 / 3 ≤ Real.log zz / L + Real.log w / L + Real.log v / L + Real.log u / L := by
       have hu0 : (u : ℝ) ≠ 0 := ne_of_gt ha0R
       have hv0 : (v : ℝ) ≠ 0 := ne_of_gt hb0R
       have hw0 : (w : ℝ) ≠ 0 := ne_of_gt hc0R
       have hz0 : (zz : ℝ) ≠ 0 := ne_of_gt hd0R
-      have hq : D ^ ((2 : ℝ) / 3) ≤ ((∏ p ∈ ({u, v, w, zz} : Finset ℕ), p : ℕ) : ℝ) :=
-        le_of_not_gt hQ
-      have h1 := Real.log_le_log (Real.rpow_pos_of_pos hDpos _) hq
-      rw [Real.log_rpow hDpos, prod_card_four_cast u v w zz hab hbc hcd] at h1
+      have hQ'' : D ^ ((2 : ℝ) / 3) ≤ ((∏ p ∈ ({u, v, w, zz} : Finset ℕ), p : ℕ) : ℝ) :=
+        not_lt.mp hQ
+      rw [prod_card_four_cast u v w zz hab hbc hcd] at hQ''
+      have hlogle : Real.log (D ^ ((2 : ℝ) / 3)) ≤
+          Real.log ((u : ℝ) * (v : ℝ) * (w : ℝ) * (zz : ℝ)) :=
+        Real.log_le_log (Real.rpow_pos_of_pos hDpos _) hQ''
       have hlogprod : Real.log ((u : ℝ) * (v : ℝ) * (w : ℝ) * (zz : ℝ)) =
           Real.log u + Real.log v + Real.log w + Real.log zz := by
         rw [Real.log_mul (mul_ne_zero (mul_ne_zero hu0 hv0) hw0) hz0,
           Real.log_mul (mul_ne_zero hu0 hv0) hw0, Real.log_mul hu0 hv0]
-      rw [hlogprod] at h1
-      have h1' : ((2 : ℝ) / 3) * L ≤ Real.log u + Real.log v + Real.log w + Real.log zz := by
-        simpa only [L] using h1
-      have hle2 : (2 / 3 : ℝ) ≤
-          (Real.log u + Real.log v + Real.log w + Real.log zz) / L := by
-        rw [le_div_iff₀ hLpos]; linarith only [h1']
+      rw [hlogprod, Real.log_rpow hDpos] at hlogle
+      have hge : 2 / 3 ≤ (Real.log u + Real.log v + Real.log w + Real.log zz) / L := by
+        rw [le_div_iff₀ hLpos]; linarith only [hlogle, hLpos]
       have heq : (Real.log u + Real.log v + Real.log w + Real.log zz) / L =
           Real.log zz / L + Real.log w / L + Real.log v / L + Real.log u / L := by ring
-      linarith only [hle2, heq]
+      linarith only [hge, heq]
     have hbd := hbin_prop zz hdgood
     have hbc := hbin_prop w hcgood
     have hbb := hbin_prop v hbgood
@@ -5054,7 +5056,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       rw [e2, le_div_iff₀ hLpos]; simpa only [one_mul] using h'
     have hda := hbda; have hca := hbca; have hbaa' := hbba; have haa := hbaa; have hqa := hbqa
     refine ⟨hqgood, hagood, hbgood, hcgood, hdgood, ?_⟩
-    dsimp [Tlo]
+    dsimp [Thi]
     refine ⟨hord1, hord2, hord3, hord4, ?_, ?_, ?_⟩
     · have hsum1 : a (binOf zz) + a (binOf w) + 3 * a (binOf v) ≤
           Real.log zz / L + Real.log w / L + 3 * (Real.log v / L) := by
@@ -5076,17 +5078,17 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
           nlinarith only [hbdb, hbcb, hbbb, hbab, hbqb]
         linarith only [ht, hloglow]
       exact hsum2
-    · have hsum3 : (2 : ℝ) / 3 <
+    · have hsum3 : Real.log zz / L + Real.log w / L + Real.log v / L + Real.log u / L <
           a (binOf zz + 1) + a (binOf w + 1) + a (binOf v + 1) + a (binOf u + 1) := by
-        nlinarith only [hQlog, hbdb, hbcb, hbbb, hbab]
-      exact hsum3
+        nlinarith only [hbdb, hbcb, hbbb, hbab]
+      linarith only [hsum3, hQlog]
 
   -- restrict normalized sum to PPgood and apply five_sum_le_bin_sum
   let NS : ℝ := ∑ q ∈ PP, x q * (W q)⁻¹ *
       ∑ a ∈ PP.filter (fun p => q < p), ∑ b ∈ PP, ∑ c ∈ PP, ∑ d ∈ PP,
         if a < b ∧ b < c ∧ c < d ∧ rosserUpper118TwoI D ({a, b, c, d} : Finset ℕ) ∧
             D ≤ ((∏ p ∈ ({a, b, c, d} : Finset ℕ), p : ℕ) : ℝ) * (q : ℝ) ^ 3 ∧
-            Qlo {a, b, c, d} then
+            Qhi {a, b, c, d} then
           x a * x b * x c * x d else 0
   have hsum_restrict : ∀ (F : ℕ → ℝ), (∀ p ∈ PP, p ∉ PPgood → F p = 0) →
       ∑ p ∈ PP, F p = ∑ p ∈ PPgood, F p := by
@@ -5124,7 +5126,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       by_cases hcond : a < b ∧ b < c ∧ c < d ∧
           rosserUpper118TwoI D ({a, b, c, d} : Finset ℕ) ∧
           D ≤ ((∏ p ∈ ({a, b, c, d} : Finset ℕ), p : ℕ) : ℝ) * (q : ℝ) ^ 3 ∧
-          Qlo {a, b, c, d}
+          Qhi {a, b, c, d}
       · rw [if_pos hcond]
         have hP : P q a b c d := by
           simp only [P]
@@ -5213,7 +5215,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
     (fun p hp => hx_nonneg p (Finset.mem_filter.mp hp).1)
     (fun p hp => hx_nonneg p (Finset.mem_filter.mp hp).1)
     (fun q hq => mul_nonneg (hx_nonneg q (Finset.mem_filter.mp hq).1) (hWinv_nonneg q))
-    P Tlo (fun q a b c d hP => (hP_good q a b c d hP).2.2.2.2.2)
+    P Thi (fun q a b c d hP => (hP_good q a b c d hP).2.2.2.2.2)
   have hprodcomm : ∀ q a b c d : ℕ,
       (x q * (W q)⁻¹) * (x a * x b * x c * x d) =
         (x q * (W q)⁻¹) * x a * x b * x c * x d := by
@@ -5222,7 +5224,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
   simp_rw [hprodcomm] at hNS_le_good
   have hNS_bin : NS ≤ ∑ k1 ∈ Finset.range N, ∑ k2 ∈ Finset.range N,
       ∑ k3 ∈ Finset.range N, ∑ k4 ∈ Finset.range N, ∑ k5 ∈ Finset.range N,
-        if Tlo k1 k2 k3 k4 k5 then
+        if Thi k1 k2 k3 k4 k5 then
           (∑ d ∈ PPgood.filter (fun p => binOf p = k1), x d) *
           (∑ c ∈ PPgood.filter (fun p => binOf p = k2), x c) *
           (∑ b ∈ PPgood.filter (fun p => binOf p = k3), x b) *
@@ -5434,7 +5436,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
             exact mul_le_mul_of_nonneg_right hle hR
     have hstep_sum : (∑ k1 ∈ Finset.range N, ∑ k2 ∈ Finset.range N, ∑ k3 ∈ Finset.range N,
         ∑ k4 ∈ Finset.range N, ∑ k5 ∈ Finset.range N,
-          if Tlo k1 k2 k3 k4 k5 then
+          if Thi k1 k2 k3 k4 k5 then
             (∑ d ∈ PPgood.filter (fun p => binOf p = k1), x d) *
             (∑ c ∈ PPgood.filter (fun p => binOf p = k2), x c) *
             (∑ b ∈ PPgood.filter (fun p => binOf p = k3), x b) *
@@ -5442,14 +5444,14 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
             (∑ q ∈ PPgood.filter (fun p => binOf p = k5), x q * (W q)⁻¹) else 0)
         ≤ ∑ k1 ∈ Finset.range N, ∑ k2 ∈ Finset.range N, ∑ k3 ∈ Finset.range N,
         ∑ k4 ∈ Finset.range N, ∑ k5 ∈ Finset.range N,
-          if Tlo k1 k2 k3 k4 k5 then (1 + η0) * BI k5 else 0 := by
+          if Thi k1 k2 k3 k4 k5 then (1 + η0) * BI k5 else 0 := by
       apply Finset.sum_le_sum; intro k1 hk1
       apply Finset.sum_le_sum; intro k2 hk2
       apply Finset.sum_le_sum; intro k3 hk3
       apply Finset.sum_le_sum; intro k4 hk4
       apply Finset.sum_le_sum; intro k5 hk5
       rw [Finset.mem_range] at hk1 hk2 hk3 hk4 hk5
-      by_cases hT : Tlo k1 k2 k3 k4 k5
+      by_cases hT : Thi k1 k2 k3 k4 k5
       · rw [if_pos hT, if_pos hT]
         have hm1 := hM_le k1 hk1; have hm2 := hM_le k2 hk2
         have hm3 := hM_le k3 hk3; have hm4 := hM_le k4 hk4
@@ -5483,14 +5485,14 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
       _ ≤ _ := hstep_sum
       _ = (1 + η0) * ∑ k1 ∈ Finset.range N, ∑ k2 ∈ Finset.range N, ∑ k3 ∈ Finset.range N,
           ∑ k4 ∈ Finset.range N, ∑ k5 ∈ Finset.range N,
-            if Tlo k1 k2 k3 k4 k5 then BI k5 else 0 := by
+            if Thi k1 k2 k3 k4 k5 then BI k5 else 0 := by
           rw [Finset.mul_sum]
           apply Finset.sum_congr rfl; intro k1 hk1
           rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k2 hk2
           rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k3 hk3
           rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k4 hk4
           rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k5 hk5
-          by_cases hT : Tlo k1 k2 k3 k4 k5
+          by_cases hT : Thi k1 k2 k3 k4 k5
           · rw [if_pos hT, if_pos hT]
           · rw [if_neg hT, if_neg hT]; ring
       _ ≤ (1 + η0) * (FB + 142 * (N : ℝ) ^ 3 * (21 * (Real.log ρ) ^ 4)) := by
@@ -5533,7 +5535,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
         nlinarith only [hnonneg]
       linarith only [hgrid_le, h148]
     have heq : (1 + η0) * (FB + 142 * (N : ℝ) ^ 3 * (21 * (Real.log ρ) ^ 4)) ≤ FB + ε / 4 := by
-      have h1 : η0 * FB ≤ ε / 256 := le_trans (mul_le_mul_of_nonneg_left (le_abs_self FB) (le_of_lt hη0pos)) hη0FB
+      have h1 : η0 * FB ≤ ε / 256 := le_trans (mul_le_mul_of_nonneg_left (le_abs_self FB) (le_of_lt hη0pos)) hη0FA
       have h2 : η0 * (142 * (N : ℝ) ^ 3 * (21 * (Real.log ρ) ^ 4)) ≤ ε / 256 := by
         have hnonneg : 0 ≤ 142 * (N : ℝ) ^ 3 * (21 * (Real.log ρ) ^ 4) := by
           have hlog : 0 ≤ Real.log ρ := Real.log_pos hρgt |>.le
@@ -5551,7 +5553,7 @@ theorem leaf118Four_high_product_half (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0
             ¬ (((∏ p ∈ T, p : ℕ) : ℝ) < D ^ ((2 : ℝ) / 3))),
           ∏ p ∈ T, g p)
       ≤ (∏ p ∈ PP, (1 - g p)) * NS := by
-        simpa only [NS, Qlo] using hchain
+        simpa only [NS, Qhi] using hchain
     _ ≤ (∏ p ∈ PP, (1 - g p)) * (FB + ε / 4) :=
         mul_le_mul_of_nonneg_left hNS_final hV_nonneg
 
