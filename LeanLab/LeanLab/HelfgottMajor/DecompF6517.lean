@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.MainTail123
+import LeanLab.HelfgottMajor.SPLIT_DecompF6517_tail_mass_leaves
 
 /-!
 # Split of the high-zero Mellin mass bound
@@ -46,6 +47,16 @@ theorem tail_mass_two_sided_to_branches_F6517 {q : ℕ} [NeZero q]
             (ZeroCount1623.mult χ ρ.val : ℝ) *
               if δ = 0 then 0 else
                 Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+  have h_env : ∀ (ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}),
+    mellinMassTerm χ δ ρ.val ≤
+      (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+        (4.226 * corEnvelope δ ρ.val.im) :=
+    tail_mass_pointwise_envelope_unconditional_F6517 χ δ T
+  have h_corEnvelope_le : ∀ (δ τ : ℝ),
+    corEnvelope δ τ ≤ Real.exp (-0.1598 * |τ|) +
+      (if δ = 0 then 0 else Real.exp (-0.1065 * (|τ| / (π * |δ|)) ^ 2)) :=
+    corEnvelope_le_branches_F6517
   sorry
 
 /-- LEAF. Exponential branch estimate.  The one-sided weighted count in the exponential

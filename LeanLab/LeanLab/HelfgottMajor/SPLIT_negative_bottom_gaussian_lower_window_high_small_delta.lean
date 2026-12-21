@@ -306,7 +306,17 @@ theorem negative_bottom_gaussian_lower_window_high_small_delta_series_compare (�
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) + (t : ℝ) * Complex.I) + n) / 2 - 1) * Complex.Gamma ((((1 / 2 : ℂ) + (t : ℝ) * Complex.I) + n) / 2))‖ ≤
       2 * ‖∑' n : ℕ, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) * Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  have key : ∀ S : ℂ, 0 < S.re → gaussianMellin δ S = ∑' n : ℕ,
+      (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
+        ((2 : ℂ) ^ ((S + n) / 2 - 1) * Complex.Gamma ((S + n) / 2)) := by
+    intro S hS
+    rw [← (negative_bottom_gaussian_lower_window_high_small_delta_power_series δ hS).tsum_eq]
+    congr 1
+    funext n
+    rw [negative_bottom_gaussian_lower_window_high_small_delta_gamma_zero (s := S + n) (by simp; positivity)]
+  rw [← key ((1 / 2 : ℂ) + (t : ℝ) * Complex.I) (by simp),
+    ← key ((1 / 2 : ℂ) - Complex.I) (by simp)]
+  exact leaf_negative_bottom_gaussian_sup_le_10241 δ (by linarith) (by linarith)
 
 /-- Assembly of `negative_bottom_gaussian_lower_window_high_small_delta`, exactly its statement: the series route for `|δ| ≤ 1/2`, with the
 closed form at `δ = 0` for the coefficients, and the main term route for `1/2 < |δ| ≤ 1`. -/
