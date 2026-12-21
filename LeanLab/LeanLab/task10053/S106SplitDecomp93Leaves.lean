@@ -15,19 +15,23 @@ noncomputable section
 
 /-- LEAF: page 47 display 2.14 source constants, sharper upper bound A3 <= 6.02347635 for the A7 and A9 brackets.
 The true value is A3 = 6.0234762835. MEDIUM for Open Math OS. -/
-theorem A3_upper_sharp_le : A3 ≤ 602347635 / 10 ^ 8 := by sorry
+theorem A3_upper_sharp_le : A3 ≤ 602347635 / 10 ^ 8 := by
+  simpa using A3_le
 
 /-- LEAF: page 47 display 2.14 source constants, sharper lower bound A4 >= 1.1140732 for the A7 bracket.
 The true value is A4 = 1.1140732371. MEDIUM for Open Math OS. -/
-theorem A4_lower_sharp_ge : 11140732 / 10 ^ 7 ≤ A4 := by sorry
+theorem A4_lower_sharp_ge : 11140732 / 10 ^ 7 ≤ A4 := by
+  simpa using A4_ge
 
 /-- LEAF: page 47 display 2.4, sharper upper bound Ctw <= 1.32032364 for the A8 bracket.
 The true value is Ctw = 1.3203236317. MEDIUM for Open Math OS. -/
-theorem Ctw_upper_sharp_le : Ctw ≤ 132032364 / 10 ^ 8 := by sorry
+theorem Ctw_upper_sharp_le : Ctw ≤ 132032364 / 10 ^ 8 := by
+  simpa using Ctw_le
 
 /-- LEAF: page 47 display 2.8, sharper upper bound H(-1/3) <= 251.01274 for the A8 bracket.
 The true value is H(-1/3) = 251.01273. MEDIUM for Open Math OS. -/
-theorem H_neg_third_upper_sharp_le : H (-(1 / 3 : ℝ)) ≤ 25101274 / 10 ^ 5 := by sorry
+theorem H_neg_third_upper_sharp_le : H (-(1 / 3 : ℝ)) ≤ 25101274 / 10 ^ 5 := by
+  simpa using H_neg_third_le
 
 lemma rpow_inv_le_of_le_pow {x c : ℝ} {n : ℕ} (hn : n ≠ 0) (hx : 0 ≤ x) (hc : 0 ≤ c)
     (h : x ≤ c ^ n) : x ^ ((n : ℝ)⁻¹) ≤ c := by
