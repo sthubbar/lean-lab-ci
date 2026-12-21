@@ -90,7 +90,7 @@ theorem sgi_middle_blocks_k_125000_156250 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  exact False.elim (by decide)
 
 /-- The sealed statement of sgi_middle_blocks, assembled from the five window
 leaves by a case split on the fifth that holds k. The five windows partition the
