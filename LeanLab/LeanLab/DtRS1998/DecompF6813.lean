@@ -57,7 +57,32 @@ theorem leaf_chunk74_3 : ∀ x : ℕ, 746000000 ≤ x → x ≤ 747999998 → 2 
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 748000000 through 749999998 has a prime small complement in the banded list. Union of windows 10016-10019. -/
 theorem leaf_chunk74_4 : ∀ x : ℕ, 748000000 ≤ x → x ≤ 749999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hx0 hx1 he
+      generalize hk : x / 500000 = k
+      have h0 : 1496 ≤ k := by omega
+      have h1 : k ≤ 1499 := by omega
+      interval_cases k
+      · exact Certificate294.offset_window (x0 := 748000000) (x1 := 748499998)
+          (lo := 748000189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 748500000) (x1 := 748999998)
+          (lo := 748500189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 749000000) (x1 := 749499998)
+          (lo := 749000189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 749500000) (x1 := 749999998)
+          (lo := 749500189) (W := 899349) (Ds := offsets)
+          (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel)
+          (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- Assembly theorem for cover_chunk74: every even offset from 740000000 through 749999998 has a prime small complement in the banded list. Proved from the 5 leaves above. -/
 theorem cover_chunk74_F6813 : ∀ x : ℕ, 740000000 ≤ x → x ≤ 749999998 → 2 ∣ x →

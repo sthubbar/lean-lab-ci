@@ -118,7 +118,45 @@ theorem leaf_unrestricted_lower_band (A : ℝ) (hA : 0 < A) :
               roughWeight (w) (m / p)) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log (Y / 2) ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := Eq33RouteD.leaf_left_half_lemma34_instance A hA
+  refine ⟨B0, hB0, fun B hB => ?_⟩
+  obtain ⟨C, x0, hC, hx0, hk⟩ := h B hB
+  refine ⟨C, x0, hC, hx0, ?_⟩
+  intro Y z1 z0 w H α q a M hx hsq hHx hcop hq1 hq2 hq3 hM1 hM2 hw1 hw2
+  have ha : 2 * Y / 4 = Y / 2 := by ring
+  have hb : 2 * Y / 2 = Y := by ring
+  have he := hk (2 * Y) z1 z0 w H α q a M
+    (by rwa [ha]) (by rwa [ha]) (by rwa [ha]) hcop (by rwa [ha]) (by rwa [ha])
+    hq3 hM1 (by rwa [ha]) hw1 (by rwa [ha])
+  rw [ha, hb] at he
+  refine (le_of_eq ?_).trans he
+  apply intervalIntegral.integral_congr
+  rw [Set.uIcc_of_le (by linarith : Y / 2 ≤ Y)]
+  intro t ht
+  have hset : ∀ t : ℝ, Y / 2 ≤ t → t ≤ Y →
+      ((Finset.range (⌊Real.sqrt (2 * Y)⌋₊ + 1)).filter
+          (fun m : ℕ => (m : ℝ) ^ 2 ≤ 3 * Y / 2)).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H) =
+      (squareWindow (2 * Y)).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H) := by
+    intro t ht1 ht2
+    ext n
+    simp only [Finset.mem_filter, squareWindow]
+    constructor
+    · rintro ⟨⟨hn, hband⟩, hlo, hhi⟩
+      have hright : (n : ℝ) < Real.sqrt (2 * Y) := by
+        rw [← Real.sqrt_sq (Nat.cast_nonneg n)]
+        exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
+      have hleft : Real.sqrt (2 * Y) / 2 ≤ (n : ℝ) := by
+        rw [show 2 * Y = 4 * (Y / 2) by ring, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
+          show Real.sqrt (4 : ℝ) = 2 by norm_num,
+          mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
+        exact (Real.sqrt_le_left (Nat.cast_nonneg n)).mpr (by linarith)
+      exact ⟨⟨hn, hleft, hright⟩, hlo, hhi⟩
+    · rintro ⟨⟨hn, hleft, hright⟩, hlo, hhi⟩
+      exact ⟨⟨hn, by linarith⟩, hlo, hhi⟩
+  dsimp only
+  rw [hset t ht.1 ht.2]
 
 /-- LEAF: the upper-band mean-square estimate. Restrict the unrestricted index range by
 $¬ ((m : ℝ) ^ 2 ≤ 3 * Y / 2)$ before applying the short-window filter. -/
