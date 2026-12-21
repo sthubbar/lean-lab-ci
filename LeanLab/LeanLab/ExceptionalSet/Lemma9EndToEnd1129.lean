@@ -81,6 +81,7 @@ Chapter VI, the overlap count of Lemma 6 p. 99 to 101, the statement of `karLemm
 verbatim, CONDITIONAL ON the elimination statement of p. 99 to 100. -/
 theorem karLemma2_overlap_count_of_elimination
     (hElim : type_of% @leaf_karLemma2_elimination) : type_of% @karLemma2_overlap_count := by
+  change type_of% @karLemma2_overlap_count_dup
   intro n m P Y hn hm hP hY α r hr2 hr a q θ hg hq hθ hα ρ' β
   have hPpos : (0 : ℝ) < P := by exact_mod_cast hP
   have hqpos : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
@@ -200,8 +201,8 @@ theorem karLemma2_power_mean_bound_of_elimination
                 ‖karTStar n P (m * α (n + 1)) β‖ ^ (2 * B))
             + (Real.pi * n * (P : ℝ) ^ (1 - ρ')) ^ (2 * B)) := by
     intro y
-    have h := karLemma2_box_integration n P B hP ρ' (karTaylorCoeff m n α y)
-    rw [karTaylorCoeff_top] at h
+    have h := karLemma2_box_integration_dup n P B hP ρ' (karTaylorCoeff m n α y)
+    rw [karTaylorCoeff_top_dup] at h
     exact h
   -- the sum of the box integrals, the top coefficient, the mean value theorem
   have hC1 := leaf_karLemma2_overlap_integral n P B Y hP ρ' hρ' (m * α (n + 1))

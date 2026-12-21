@@ -1085,8 +1085,8 @@ private theorem power_mean_small :
                 ‖karTStar n P (m * α (n + 1)) β‖ ^ (2 * B))
             + (Real.pi * n * (P : ℝ) ^ (1 - ρ')) ^ (2 * B)) := by
     intro y
-    have h := karLemma2_box_integration n P B hP ρ' (karTaylorCoeff m n α y)
-    rw [karTaylorCoeff_top] at h
+    have h := karLemma2_box_integration_dup n P B hP ρ' (karTaylorCoeff m n α y)
+    rw [karTaylorCoeff_top_dup] at h
     exact h
   -- the sum of the box integrals, the top coefficient, the mean value theorem
   have hC1 := leaf_karLemma2_overlap_integral n P B Y hP ρ' hρ' (m * α (n + 1))
