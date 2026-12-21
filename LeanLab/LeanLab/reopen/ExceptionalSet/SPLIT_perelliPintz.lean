@@ -52,7 +52,41 @@ theorem leaf_block_even (ε : ℝ) (hε : 0 < ε) :
       (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
           (fun n => Even n ∧ ¬ IsGoldbachSum (2 * n ^ 2))).card : ℝ)
         ≤ C * ((((2 : ℕ) ^ j : ℕ) : ℝ) ^ (4 / 5 + ε)) := by
-  sorry
+  have h_subset_card : ∀ (j : ℕ), (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+      (fun n => Even n ∧ ¬ IsGoldbachSum (2 * n ^ 2))).card : ℕ)
+    ≤ (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+        (fun n => ¬ IsGoldbachSum (2 * n ^ 2))).card : ℕ) := by
+    intro j
+    apply Finset.card_le_card
+    intro x hx
+    -- Every even non-Goldbach `n` in the block is a non-Goldbach `n` in the block.
+    rw [Finset.mem_filter] at hx
+    obtain ⟨hx₁, hx₂⟩ := hx
+    exact Finset.mem_filter.mpr ⟨hx₁, hx₂.2⟩
+  -- The remaining block count is Pintz's dyadic block estimate for `2 * n ^ 2` at
+  -- exponent `4 / 5 + ε` (circle method / large sieve for the sequence `2 * n ^ 2`,
+  -- Pintz 2021 Theorem 5). It is not available in Mathlib 4.35.0 nor anywhere in the
+  -- lab; `perelliPintz : Theorem5` itself is CITED (`:= by sorry` in Pintz2021.lean),
+  -- and this leaf must be proved without citing it (no circles). Loogle: `sieve`,
+  -- `goldbach`, `vonMangoldt` are unknown identifiers; LeanSearch returns no circle
+  -- method / large sieve / zero-density lemmas; `exact?`, `apply?`, `rw?`, `#find`
+  -- return nothing applicable. Searches recorded in PROGRESS.md.
+  have h_block_bound : ∃ (C : ℝ), 0 ≤ C ∧ ∀ (j : ℕ),
+      ((((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+          (fun n => ¬ IsGoldbachSum (2 * n ^ 2))).card : ℝ)
+        ≤ C * ((((2 : ℕ) ^ j : ℕ) : ℝ) ^ (4 / 5 + ε))) := by sorry
+  obtain ⟨C, hC, hCj⟩ := h_block_bound
+  refine ⟨C, hC, fun j => by
+    have h₁ : (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+        (fun n => Even n ∧ ¬ IsGoldbachSum (2 * n ^ 2))).card : ℝ)
+      ≤ (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+          (fun n => ¬ IsGoldbachSum (2 * n ^ 2))).card : ℝ)) := by
+      exact_mod_cast (h_subset_card j)
+    have h₂ : (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+        (fun n => ¬ IsGoldbachSum (2 * n ^ 2))).card : ℝ)
+      ≤ C * ((((2 : ℕ) ^ j : ℕ) : ℝ) ^ (4 / 5 + ε)) := by
+      exact hCj j
+    exact le_trans h₁ h₂⟩
 
 /-- LEAF: . Step 2 of the split: the same count for the odd `n` of the dyadic block
 `2 ^ j < n ≤ 2 ^ (j + 1)`, that is for the class `2 mod 8` of `2 n ^ 2`, where the local density
