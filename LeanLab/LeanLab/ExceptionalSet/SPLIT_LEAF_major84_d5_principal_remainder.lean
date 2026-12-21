@@ -70,7 +70,28 @@ theorem LEAF_major84_d5_principal_arc_split (N k : ℕ) :
     Lu2010Arcs.D1c N k =
       (∫ α in ((Lu2010Arcs.per N ∩ Lu2010Arcs.major N) ∩ Set.Icc (-1 / Lu2010Orth.QQ N) (1 / Lu2010Orth.QQ N)), Lu2010Arcs.F N k α) +
       (∫ α in ((Lu2010Arcs.per N ∩ Lu2010Arcs.major N) \ Set.Icc (-1 / Lu2010Orth.QQ N) (1 / Lu2010Orth.QQ N)), Lu2010Arcs.F N k α) := by
-  sorry
+  by_cases hN : N = 0
+  · subst hN
+    have hPP0 : Lu2010Assembly.PP 0 = 0 := by
+      simp [Lu2010Assembly.PP, Lu2010Assembly.c]
+    have hPP : ⌊Lu2010Assembly.PP 0⌋₊ = 0 := by rw [hPP0]; simp
+    have hE : Lu2010Arcs.major 0 = ∅ := by
+      unfold Lu2010Arcs.major
+      have hIcc : (Finset.Icc 1 ⌊Lu2010Assembly.PP 0⌋₊ : Finset ℕ) = ∅ := by
+        rw [Finset.Icc_eq_empty_iff]
+        simpa using hPP
+      rw [hIcc]
+      simp
+    simp [Lu2010Arcs.D1c, hE]
+  · have hN0 : 0 < N := Nat.pos_of_ne_zero hN
+    have hsub : Lu2010Arcs.per N ∩ Lu2010Arcs.major N ⊆
+        Set.Icc (-1 / Lu2010Orth.QQ N) (1 - 1 / Lu2010Orth.QQ N) := by
+      rintro α ⟨h1, -⟩
+      exact Set.Ioc_subset_Icc_self h1
+    have hint : IntegrableOn (Lu2010Arcs.F N k) (Lu2010Arcs.per N ∩ Lu2010Arcs.major N) :=
+      ((Lu2010Arcs.F_continuous hN0 k).integrableOn_Icc).mono_set hsub
+    simp only [Lu2010Arcs.D1c]
+    exact (integral_inter_add_sdiff measurableSet_Icc hint).symm
 
 /-- LEAF: estimate for the principal arc error. For large N and even k in the window
 Win N, the integral over the principal arc minus the single-modulus main-term integral
