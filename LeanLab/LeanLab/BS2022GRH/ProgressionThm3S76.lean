@@ -24,6 +24,7 @@ The bracket of Theorem 29 was read on the rendered page 31: the terms with
 Binary Goldbach is open.
 -/
 import LeanLab.BS2022GRH.ProgressionEPS70
+import LeanLab.HelfgottMajor.Residue123
 
 namespace LeanLab.BS2022GRH.ProgressionThm3S76
 open Real Finset Classical Filter ChenThresholdGRH ProgressionEPS70
@@ -1204,12 +1205,913 @@ theorem card_odd_le (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
       (fun χ => χ (-1) = -1)).card ≤ q.totient := by omega
   exact_mod_cast this
 
+section s76_helpers
+open Complex
+open scoped ComplexConjugate LSeries.notation
+open scoped Topology
+
+private lemma s76_gf_ne_zero_of_re_pos {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re) :
+    DirichletCharacter.gammaFactor χ s ≠ 0 := by
+  rcases χ.even_or_odd with hχ | hχ
+  · rw [hχ.gammaFactor_def]; exact Gammaℝ_ne_zero_of_re_pos hs
+  · rw [hχ.gammaFactor_def]; apply Gammaℝ_ne_zero_of_re_pos; simp; linarith
+
+private lemma s76_completed_eq_L_mul_gf {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (h : s ≠ 0 ∨ q ≠ 1) (hΓ : DirichletCharacter.gammaFactor χ s ≠ 0) :
+    DirichletCharacter.completedLFunction χ s =
+      χ.LFunction s * DirichletCharacter.gammaFactor χ s := by
+  rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s h, div_mul_cancel₀ _ hΓ]
+
+private lemma s76_ne_one_of_primitive {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive)
+    (hq : q ≠ 1) : χ ≠ 1 := by
+  intro h; apply hq
+  rw [DirichletCharacter.isPrimitive_def, h, DirichletCharacter.conductor_one] at hχ
+  exact hχ.symm
+
+private lemma s76_rootNumber_ne_zero {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) :
+    DirichletCharacter.rootNumber χ ≠ 0 := by
+  rcases eq_or_ne q 1 with rfl | hN
+  · rw [DirichletCharacter.rootNumber_modOne]; exact one_ne_zero
+  have hne := s76_ne_one_of_primitive hχ hN
+  intro hRoot
+  have h := hχ.completedLFunction_one_sub (-1 : ℂ)
+  rw [hRoot, mul_zero, zero_mul] at h
+  have h2 : DirichletCharacter.completedLFunction χ (2 : ℂ) = 0 := by
+    convert h using 2; ring
+  have hΓ := s76_gf_ne_zero_of_re_pos χ (s := 2) (by norm_num)
+  rw [s76_completed_eq_L_mul_gf χ (Or.inr hN) hΓ] at h2
+  exact mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hne)
+    (by norm_num)) hΓ h2
+
+private lemma s76_completed_ne_zero_of_re_nonpos {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) {s : ℂ} (hs : s.re ≤ 0) (h : s ≠ 0 ∨ χ ≠ 1) :
+    DirichletCharacter.completedLFunction χ s ≠ 0 := by
+  have hfe := hχ.completedLFunction_one_sub (1 - s)
+  rw [sub_sub_cancel] at hfe
+  rw [hfe]
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  have h1 : 0 < (1 - s).re := by simp; linarith
+  have h1' : 1 - s ≠ 0 := by intro e; rw [e] at h1; simp at h1
+  have hΓ := s76_gf_ne_zero_of_re_pos χ⁻¹ h1
+  refine mul_ne_zero (mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl hq0)) (s76_rootNumber_ne_zero hχ)) ?_
+  rw [s76_completed_eq_L_mul_gf χ⁻¹ (Or.inl h1') hΓ]
+  refine mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ⁻¹ ?_ (by simp; linarith))
+    hΓ
+  rcases h with h | h
+  · right; intro e; apply h; linear_combination -e
+  · left; exact inv_ne_one.mpr h
+
+private lemma s76_gf_ne_zero_left {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ} (h1 : -1 / 2 ≤ s.re)
+    (hs : s ≠ 0) : DirichletCharacter.gammaFactor χ s ≠ 0 := by
+  rcases χ.even_or_odd with hχ | hχ
+  · rw [hχ.gammaFactor_def, Ne, Gammaℝ_eq_zero_iff]
+    rintro ⟨n, hn⟩
+    rcases Nat.eq_zero_or_pos n with rfl | hpos
+    · apply hs; simpa using hn
+    · have := congrArg Complex.re hn
+      simp at this
+      have : (1 : ℝ) ≤ n := by exact_mod_cast hpos
+      linarith
+  · rw [hχ.gammaFactor_def, Ne, Gammaℝ_eq_zero_iff]
+    rintro ⟨n, hn⟩
+    have := congrArg Complex.re hn
+    simp at this
+    have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    linarith
+
+private lemma s76_gf_diff_of_ne {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (h : DirichletCharacter.gammaFactor χ s ≠ 0) :
+    DifferentiableAt ℂ (DirichletCharacter.gammaFactor χ) s := by
+  rcases χ.even_or_odd with he | ho
+  · have e : DirichletCharacter.gammaFactor χ = fun s => ((Gammaℝ s)⁻¹)⁻¹ := by
+      funext s; rw [he.gammaFactor_def, inv_inv]
+    rw [he.gammaFactor_def] at h
+    rw [e]; exact (differentiable_Gammaℝ_inv s).inv (inv_ne_zero h)
+  · have e : DirichletCharacter.gammaFactor χ = fun s => ((Gammaℝ (s + 1))⁻¹)⁻¹ := by
+      funext s; rw [ho.gammaFactor_def, inv_inv]
+    rw [ho.gammaFactor_def] at h
+    rw [e]
+    have hd : DifferentiableAt ℂ (fun s : ℂ => (Gammaℝ (s + 1))⁻¹) s :=
+      DifferentiableAt.comp (g := fun s : ℂ => (Gammaℝ s)⁻¹) s (differentiable_Gammaℝ_inv _)
+        (differentiableAt_id.add_const 1)
+    exact hd.inv (inv_ne_zero h)
+
+private lemma s76_logDeriv_Gammaℝ {s : ℂ} (hs : ∀ m : ℕ, s / 2 ≠ -m) :
+    logDeriv Gammaℝ s = -(Complex.log (Real.pi : ℂ)) / 2 + digamma (s / 2) / 2 := by
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hP : HasDerivAt (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2))
+      ((Real.pi : ℂ) ^ (-s / 2) * Complex.log (Real.pi : ℂ) * (-1 / 2)) s := by
+    have h1 : HasDerivAt (fun s : ℂ => -s / 2) (-1 / 2) s := by
+      simpa using ((hasDerivAt_id s).neg).div_const (2 : ℂ)
+    exact h1.const_cpow (Or.inl hpi)
+  have hPne : (Real.pi : ℂ) ^ (-s / 2) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hpi)
+  have hh : DifferentiableAt ℂ (fun s : ℂ => s / 2) s := differentiableAt_id.div_const 2
+  have hGd : DifferentiableAt ℂ Complex.Gamma (s / 2) := differentiableAt_Gamma _ hs
+  have hGne : Complex.Gamma (s / 2) ≠ 0 := Gamma_ne_zero hs
+  have e : Gammaℝ = (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) * (Complex.Gamma ∘ fun s : ℂ => s / 2) := by
+    funext s; simp [Gammaℝ_def]
+  have hdh : deriv (fun s : ℂ => s / 2) s = 1 / 2 := by
+    have : HasDerivAt (fun s : ℂ => s / 2) (1 / 2) s := by
+      simpa using (hasDerivAt_id s).div_const (2 : ℂ)
+    exact this.deriv
+  rw [e, logDeriv_mul (f := fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) (g := Complex.Gamma ∘ fun s : ℂ => s / 2)
+    s hPne hGne hP.differentiableAt (hGd.comp s hh), logDeriv_comp (f := Complex.Gamma) (g := fun s : ℂ => s / 2) hGd hh, hdh, logDeriv_apply,
+    hP.deriv, ← digamma_def]
+  field_simp
+
+private lemma s76_conj_chi {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (a : ZMod q) : conj (χ a) = χ⁻¹ a := by
+  simpa using MulChar.star_apply' χ a
+
+private theorem s76_LFunction_inv_conj_pt {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : s ≠ 1) :
+    DirichletCharacter.LFunction χ⁻¹ (conj s) = conj (DirichletCharacter.LFunction χ s) := by
+  have hU : IsOpen ({1}ᶜ : Set ℂ) := isOpen_compl_singleton
+  have hg : AnalyticOnNhd ℂ (fun z ↦ conj (DirichletCharacter.LFunction χ (conj z))) {1}ᶜ := by
+    refine DifferentiableOn.analyticOnNhd (fun z hz ↦ ?_) hU
+    have hz' : conj z ≠ 1 := by
+      intro h; apply hz; simpa using congrArg conj h
+    exact (differentiableAt_conj_conj_iff.mpr
+      (DirichletCharacter.differentiableAt_LFunction χ _ (Or.inl hz'))).differentiableWithinAt
+  have hf : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ⁻¹) {1}ᶜ := by
+    refine DifferentiableOn.analyticOnNhd (fun z hz ↦ ?_) hU
+    exact (DirichletCharacter.differentiableAt_LFunction _ _ (Or.inl hz)).differentiableWithinAt
+  have hgz (z : ℂ) (hz : 1 < z.re) :
+      conj (DirichletCharacter.LFunction χ (conj z)) = DirichletCharacter.LFunction χ⁻¹ z := by
+    rw [DirichletCharacter.LFunction_eq_LSeries χ (by rwa [conj_re]),
+      DirichletCharacter.LFunction_eq_LSeries χ⁻¹ hz, LSeries, LSeries, conj_tsum]
+    refine tsum_congr fun n ↦ ?_
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    rw [LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn, map_div₀,
+      ← conj_cpow _ _ (by rw [natCast_arg]; positivity), conj_natCast]
+    congr 1
+    exact s76_conj_chi χ n
+  have hpc : IsPreconnected ({1}ᶜ : Set ℂ) :=
+    (isConnected_compl_singleton_of_one_lt_rank (by simp) 1).isPreconnected
+  have heq : Set.EqOn (fun z ↦ conj (DirichletCharacter.LFunction χ (conj z)))
+      (DirichletCharacter.LFunction χ⁻¹) {1}ᶜ := by
+    refine hg.eqOn_of_preconnected_of_eventuallyEq hf hpc (z₀ := 2) (by simp) ?_
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+      (show (1 : ℝ) < (2 : ℂ).re by norm_num)] with z hz
+    exact hgz z hz
+  have hs' : conj s ≠ 1 := by
+    intro h; apply hs; simpa using congrArg conj h
+  have := heq (show conj s ∈ ({1}ᶜ : Set ℂ) from hs')
+  simp only [conj_conj] at this
+  exact this.symm
+
+private theorem s76_LFunction_inv_eq_conj {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
+    DirichletCharacter.LFunction χ⁻¹ =
+      fun s => conj (DirichletCharacter.LFunction χ (conj s)) := by
+  have hi : χ⁻¹ ≠ 1 := inv_ne_one.mpr hχ
+  apply Continuous.ext_on (dense_compl_singleton (1 : ℂ))
+    (DirichletCharacter.differentiable_LFunction hi).continuous
+    (continuous_conj.comp ((DirichletCharacter.differentiable_LFunction hχ).continuous.comp
+      continuous_conj))
+  intro s hs
+  have hsc : conj s ≠ 1 := by
+    intro h
+    apply hs
+    simpa using congrArg conj h
+  simpa using s76_LFunction_inv_conj_pt χ hsc
+
+private theorem s76_logDeriv_inv_one {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
+    deriv (DirichletCharacter.LFunction χ⁻¹) 1 /
+        DirichletCharacter.LFunction χ⁻¹ 1 =
+      (starRingEnd ℂ) (deriv (DirichletCharacter.LFunction χ) 1 /
+        DirichletCharacter.LFunction χ 1) := by
+  have hd := ((DirichletCharacter.differentiable_LFunction hχ) 1).hasDerivAt.conj_conj
+  have heq := s76_LFunction_inv_eq_conj χ hχ
+  have hd' : HasDerivAt (DirichletCharacter.LFunction χ⁻¹)
+      (conj (deriv (DirichletCharacter.LFunction χ) 1)) 1 := by
+    simpa only [heq, Function.comp_def, map_one] using hd
+  rw [hd'.deriv, heq]
+  simp only [map_one, map_div₀]
+
+private theorem s76_completed_logDeriv_zero {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q ≠ 1) :
+    logDeriv (DirichletCharacter.completedLFunction χ) 0 =
+      -(Real.log q : ℂ) - logDeriv (DirichletCharacter.completedLFunction χ⁻¹) 1 := by
+  have hn : χ ≠ 1 := s76_ne_one_of_primitive hχ hq
+  have hi : χ⁻¹ ≠ 1 := inv_ne_one.mpr hn
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  have hroot := s76_rootNumber_ne_zero hχ
+  let A : ℂ → ℂ := fun s => DirichletCharacter.rootNumber χ *
+    (q : ℂ) ^ ((1 - s) - 1 / 2)
+  let ref : ℂ → ℂ := fun s => 1 - s
+  let B : ℂ → ℂ := DirichletCharacter.completedLFunction χ⁻¹ ∘ ref
+  have heq : DirichletCharacter.completedLFunction χ = A * B := by
+    funext s
+    have h := hχ.completedLFunction_one_sub (1 - s)
+    rw [sub_sub_cancel] at h
+    simpa only [A, B, ref, Pi.mul_apply, Function.comp_apply, mul_comm, mul_left_comm,
+      mul_assoc] using h
+  have hA0 : A 0 ≠ 0 := mul_ne_zero hroot (cpow_ne_zero_iff.mpr (Or.inl hq0))
+  have hB0 : B 0 ≠ 0 := by
+    simp only [B, ref, Function.comp_apply, sub_zero]
+    rw [s76_completed_eq_L_mul_gf χ⁻¹ (Or.inr hq)
+      (s76_gf_ne_zero_of_re_pos χ⁻¹ (by norm_num : 0 < (1 : ℂ).re))]
+    exact mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ⁻¹
+      (Or.inl hi) (by norm_num)) (s76_gf_ne_zero_of_re_pos χ⁻¹ (by norm_num))
+  have hRef : HasDerivAt ref (-1) 0 := (hasDerivAt_id (0 : ℂ)).const_sub 1
+  have hExp : HasDerivAt (fun s : ℂ => (1 - s) - 1 / 2) (-1) 0 := by
+    simpa using hRef.sub_const (1 / 2 : ℂ)
+  have hAd : HasDerivAt A (A 0 * Complex.log q * (-1)) 0 := by
+    simpa only [A, mul_assoc] using (hExp.const_cpow (Or.inl hq0)).const_mul
+      (DirichletCharacter.rootNumber χ)
+  have hBd : DifferentiableAt ℂ B 0 :=
+    ((DirichletCharacter.differentiable_completedLFunction hi) _).comp 0 hRef.differentiableAt
+  have hlogA : logDeriv A 0 = -(Real.log q : ℂ) := by
+    rw [logDeriv_apply, hAd.deriv, Complex.natCast_log, div_eq_iff hA0]
+    ring
+  calc
+    logDeriv (DirichletCharacter.completedLFunction χ) 0 = logDeriv (A * B) 0 :=
+      congrArg (fun f => logDeriv f 0) heq
+    _ = -(Real.log q : ℂ) - logDeriv (DirichletCharacter.completedLFunction χ⁻¹) 1 := by
+      rw [logDeriv_mul (f := A) (g := B) 0 hA0 hB0 hAd.differentiableAt hBd,
+        hlogA]
+      change -(Real.log q : ℂ) +
+        logDeriv (DirichletCharacter.completedLFunction χ⁻¹ ∘ ref) 0 = _
+      rw [logDeriv_comp ((DirichletCharacter.differentiable_completedLFunction hi) _)
+          hRef.differentiableAt, hRef.deriv]
+      simp only [ref, sub_zero]
+      ring
+
+private theorem s76_gammaFactor_logDeriv_one {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    logDeriv (DirichletCharacter.gammaFactor χ) 1 =
+      if χ.Even then
+        ((-(Real.log π + 2 * Real.log 2 + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ)
+      else ((-(Real.log π + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ) := by
+  have hn1 : ∀ m : ℕ, (1 : ℂ) / 2 ≠ -m := by
+    intro m hm
+    have h := congrArg Complex.re hm
+    norm_num at h
+    have := Nat.cast_nonneg (α := ℝ) m
+    linarith
+  have hn2 : ∀ m : ℕ, (2 : ℂ) / 2 ≠ -m := by
+    intro m hm
+    have h := congrArg Complex.re hm
+    norm_num at h
+    have := Nat.cast_nonneg (α := ℝ) m
+    linarith
+  have hlog2 : Complex.log (2 : ℂ) = (Real.log 2 : ℂ) := by
+    simpa using (Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
+  rcases χ.even_or_odd with he | ho
+  · have hg : DirichletCharacter.gammaFactor χ = Gammaℝ := funext he.gammaFactor_def
+    rw [if_pos he, hg, s76_logDeriv_Gammaℝ hn1, digamma_one_half,
+      ← Complex.ofReal_log pi_pos.le, hlog2]
+    push_cast
+    ring
+  · have hg : DirichletCharacter.gammaFactor χ = Gammaℝ ∘ (fun s : ℂ => s + 1) :=
+      funext ho.gammaFactor_def
+    have hd : DifferentiableAt ℂ Gammaℝ ((1 : ℂ) + 1) := by
+      convert (differentiable_Gammaℝ_inv ((1 : ℂ) + 1)).inv
+        (inv_ne_zero (Gammaℝ_ne_zero_of_re_pos (by norm_num))) using 1
+      funext z
+      simp only [Pi.inv_apply, inv_inv]
+    have hlin : deriv (fun s : ℂ => s + 1) 1 = 1 := by
+      simpa only [id_eq] using ((hasDerivAt_id (1 : ℂ)).add_const 1).deriv
+    rw [if_neg ho.not_even, hg, logDeriv_comp (f := Gammaℝ) (g := fun s : ℂ => s + 1) hd
+      ((differentiableAt_id (x := (1 : ℂ))).add_const 1),
+      hlin]
+    norm_num only [show (1 : ℂ) + 1 = 2 by norm_num, one_mul, mul_one]
+    rw [s76_logDeriv_Gammaℝ hn2]
+    norm_num only [show (2 : ℂ) / 2 = 1 by norm_num, digamma_one]
+    rw [← Complex.ofReal_log pi_pos.le]
+    push_cast
+    ring
+
+private theorem s76_gammaFactor_regular_even {q : ℕ} (χ : DirichletCharacter ℂ q) (he : χ.Even) :
+    Tendsto (fun s : ℂ => logDeriv (DirichletCharacter.gammaFactor χ) s + 1 / s)
+      (𝓝[≠] 0) (𝓝 (((-(Real.log π + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ))) := by
+  have hGamma : AnalyticAt ℂ Complex.Gamma 1 := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+      (by norm_num : (0 : ℝ) < (1 : ℂ).re)] with s hs
+    apply Complex.differentiableAt_Gamma s
+    intro m hm
+    have hh := congrArg Complex.re hm
+    simp only [neg_re, natCast_re] at hh
+    have := Nat.cast_nonneg (α := ℝ) m
+    linarith
+  have hpsi : ContinuousAt digamma 1 :=
+    (hGamma.deriv.div hGamma (by rw [Complex.Gamma_one]; exact one_ne_zero)).continuousAt
+  have harg : Tendsto (fun s : ℂ => s / 2 + 1) (𝓝 0) (𝓝 1) := by
+    have hc : Continuous (fun s : ℂ => s / 2 + 1) := by fun_prop
+    simpa using (hc.continuousAt (x := (0 : ℂ))).tendsto
+  have hlim := ((hpsi.tendsto.comp harg).div_const (2 : ℂ)).const_add
+    (-(Complex.log (π : ℂ)) / 2)
+  have hv : -(Complex.log (π : ℂ)) / 2 + digamma 1 / 2 =
+      (((-(Real.log π + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ)) := by
+    rw [digamma_one, ← Complex.ofReal_log pi_pos.le]
+    push_cast
+    ring
+  have hlim' : Tendsto (fun s : ℂ => -(Complex.log (π : ℂ)) / 2 + digamma (s / 2 + 1) / 2)
+      (𝓝 0) (𝓝 (((-(Real.log π + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ))) := by
+    simpa only [hv, Function.comp_apply] using! hlim
+  refine (hlim'.mono_left nhdsWithin_le_nhds).congr' ?_
+  have hsmall : ∀ᶠ s : ℂ in 𝓝 (0 : ℂ), -1 / 2 < s.re :=
+    (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
+  filter_upwards [self_mem_nhdsWithin, hsmall.filter_mono nhdsWithin_le_nhds] with s hs hsr
+  change s ≠ 0 at hs
+  have hn : ∀ m : ℕ, s / 2 ≠ -m := by
+    intro m hm
+    rcases Nat.eq_zero_or_pos m with rfl | hmpos
+    · apply hs
+      simpa using hm
+    · have hh := congrArg Complex.re hm
+      simp only [div_ofNat_re, neg_re, natCast_re] at hh
+      have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hmpos
+      linarith
+  have hg : DirichletCharacter.gammaFactor χ = Gammaℝ := funext he.gammaFactor_def
+  rw [hg, s76_logDeriv_Gammaℝ hn, digamma_apply_add_one (s / 2) hn]
+  field_simp
+  <;> ring
+
+private theorem s76_gammaFactor_regular_odd {q : ℕ} (χ : DirichletCharacter ℂ q) (ho : χ.Odd) :
+    Tendsto (fun s : ℂ => logDeriv (DirichletCharacter.gammaFactor χ) s)
+      (𝓝[≠] 0)
+      (𝓝 (((-(Real.log π + 2 * Real.log 2 + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ))) := by
+  have h0 : DirichletCharacter.gammaFactor χ 0 ≠ 0 := by
+    rw [ho.gammaFactor_def]
+    simp only [zero_add]
+    exact Gammaℝ_ne_zero_of_re_pos (by norm_num)
+  have hne : ∀ᶠ s in 𝓝 (0 : ℂ), DirichletCharacter.gammaFactor χ s ≠ 0 :=
+    (s76_gf_diff_of_ne χ h0).continuousAt.tendsto.eventually (isOpen_ne.mem_nhds h0)
+  have ha : AnalyticAt ℂ (DirichletCharacter.gammaFactor χ) 0 := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    filter_upwards [hne] with s hs
+    exact s76_gf_diff_of_ne χ hs
+  have hc : ContinuousAt (logDeriv (DirichletCharacter.gammaFactor χ)) 0 :=
+    (ha.deriv.div ha h0).continuousAt
+  have hv : logDeriv (DirichletCharacter.gammaFactor χ) 0 =
+      (((-(Real.log π + 2 * Real.log 2 + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ)) := by
+    have hn : ∀ m : ℕ, (1 : ℂ) / 2 ≠ -m := by
+      intro m hm
+      have h := congrArg Complex.re hm
+      norm_num at h
+      have := Nat.cast_nonneg (α := ℝ) m
+      linarith
+    have hg : DirichletCharacter.gammaFactor χ = Gammaℝ ∘ (fun s : ℂ => s + 1) :=
+      funext ho.gammaFactor_def
+    have hd : DifferentiableAt ℂ Gammaℝ ((0 : ℂ) + 1) := by
+      convert (differentiable_Gammaℝ_inv ((0 : ℂ) + 1)).inv
+        (inv_ne_zero (Gammaℝ_ne_zero_of_re_pos (by norm_num))) using 1
+      funext z
+      simp only [Pi.inv_apply, inv_inv]
+    have hlin : deriv (fun s : ℂ => s + 1) 0 = 1 := by
+      simpa only [id_eq] using ((hasDerivAt_id (0 : ℂ)).add_const 1).deriv
+    rw [hg, logDeriv_comp (f := Gammaℝ) (g := fun s : ℂ => s + 1) hd
+        ((differentiableAt_id (x := (0 : ℂ))).add_const 1),
+      hlin]
+    simp only [zero_add, mul_one]
+    have hlog2 : Complex.log (2 : ℂ) = (Real.log 2 : ℂ) := by
+      simpa using (Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
+    rw [s76_logDeriv_Gammaℝ hn, digamma_one_half,
+      ← Complex.ofReal_log pi_pos.le, hlog2]
+    push_cast
+    ring
+  simpa only [hv] using hc.tendsto.mono_left nhdsWithin_le_nhds
+
+private theorem s76_logDeriv_regular_limit {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q ≠ 1) :
+    Tendsto (fun s : ℂ => logDeriv (DirichletCharacter.LFunction χ) s -
+      (if χ.Even then 1 / s else 0)) (𝓝[≠] 0)
+      (𝓝 ((((Real.log (2 * π / q) + Real.eulerMascheroniConstant : ℝ) : ℂ)) -
+        (starRingEnd ℂ) (logDeriv (DirichletCharacter.LFunction χ) 1))) := by
+  have hn : χ ≠ 1 := s76_ne_one_of_primitive hχ hq
+  have hi : χ⁻¹ ≠ 1 := inv_ne_one.mpr hn
+  have hC := DirichletCharacter.differentiable_completedLFunction hn
+  have hCi := DirichletCharacter.differentiable_completedLFunction hi
+  have hC0 : DirichletCharacter.completedLFunction χ 0 ≠ 0 :=
+    s76_completed_ne_zero_of_re_nonpos hχ (by norm_num) (Or.inr hn)
+  have hCa := hC.analyticAt 0
+  have hCc : ContinuousAt (logDeriv (DirichletCharacter.completedLFunction χ)) 0 :=
+    (hCa.deriv.div hCa hC0).continuousAt
+  have hCne : ∀ᶠ s in 𝓝 (0 : ℂ), DirichletCharacter.completedLFunction χ s ≠ 0 :=
+    hCa.continuousAt.tendsto.eventually (isOpen_ne.mem_nhds hC0)
+  have hquot (ψ : DirichletCharacter ℂ q) :
+      DirichletCharacter.LFunction ψ =
+        DirichletCharacter.completedLFunction ψ / DirichletCharacter.gammaFactor ψ :=
+    funext fun s => DirichletCharacter.LFunction_eq_completed_div_gammaFactor ψ s (Or.inr hq)
+  have hlocal : ∀ᶠ s in 𝓝[≠] (0 : ℂ),
+      logDeriv (DirichletCharacter.LFunction χ) s =
+        logDeriv (DirichletCharacter.completedLFunction χ) s -
+          logDeriv (DirichletCharacter.gammaFactor χ) s := by
+    have hsmall : ∀ᶠ s : ℂ in 𝓝 (0 : ℂ), -1 / 2 < s.re :=
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
+    filter_upwards [self_mem_nhdsWithin, hsmall.filter_mono nhdsWithin_le_nhds,
+      hCne.filter_mono nhdsWithin_le_nhds] with s hs hsr hcs
+    change s ≠ 0 at hs
+    have hgf := s76_gf_ne_zero_left χ hsr.le hs
+    calc
+      logDeriv (DirichletCharacter.LFunction χ) s =
+          logDeriv (DirichletCharacter.completedLFunction χ /
+            DirichletCharacter.gammaFactor χ) s := congrArg (fun f => logDeriv f s) (hquot χ)
+      _ = _ := logDeriv_div s hcs hgf (hC s) (s76_gf_diff_of_ne χ hgf)
+  have hgammalim : Tendsto (fun s : ℂ => logDeriv (DirichletCharacter.gammaFactor χ) s +
+      (if χ.Even then 1 / s else 0)) (𝓝[≠] 0)
+      (𝓝 (if χ.Even then
+        (((-(Real.log π + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ)) else
+        (((-(Real.log π + 2 * Real.log 2 + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ)))) := by
+    by_cases he : χ.Even
+    · simpa only [if_pos he] using s76_gammaFactor_regular_even χ he
+    · have ho := χ.even_or_odd.resolve_left he
+      simpa only [if_neg he, add_zero] using s76_gammaFactor_regular_odd χ ho
+  have hg1 : DirichletCharacter.gammaFactor χ⁻¹ 1 ≠ 0 :=
+    s76_gf_ne_zero_of_re_pos χ⁻¹ (by norm_num)
+  have hCi1 : DirichletCharacter.completedLFunction χ⁻¹ 1 ≠ 0 := by
+    rw [s76_completed_eq_L_mul_gf χ⁻¹ (Or.inr hq) hg1]
+    exact mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ⁻¹
+      (Or.inl hi) (by norm_num)) hg1
+  have hcompleted1 : logDeriv (DirichletCharacter.completedLFunction χ⁻¹) 1 =
+      logDeriv (DirichletCharacter.LFunction χ⁻¹) 1 +
+        logDeriv (DirichletCharacter.gammaFactor χ⁻¹) 1 := by
+    have hdiv : logDeriv (DirichletCharacter.LFunction χ⁻¹) 1 =
+        logDeriv (DirichletCharacter.completedLFunction χ⁻¹) 1 -
+          logDeriv (DirichletCharacter.gammaFactor χ⁻¹) 1 := by
+      calc
+        logDeriv (DirichletCharacter.LFunction χ⁻¹) 1 =
+            logDeriv (DirichletCharacter.completedLFunction χ⁻¹ /
+              DirichletCharacter.gammaFactor χ⁻¹) 1 :=
+          congrArg (fun f => logDeriv f 1) (hquot χ⁻¹)
+        _ = _ := logDeriv_div 1 hCi1 hg1 (hCi 1) (s76_gf_diff_of_ne χ⁻¹ hg1)
+    linear_combination -hdiv
+  have heiff : (χ⁻¹).Even ↔ χ.Even := by
+    simp only [DirichletCharacter.Even, MulChar.inv_apply_eq_inv', inv_eq_one]
+  have hgamma1 := s76_gammaFactor_logDeriv_one χ⁻¹
+  simp only [heiff] at hgamma1
+  have hconj : logDeriv (DirichletCharacter.LFunction χ⁻¹) 1 =
+      (starRingEnd ℂ) (logDeriv (DirichletCharacter.LFunction χ) 1) :=
+    s76_logDeriv_inv_one χ hn
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
+  have hlog : Real.log (2 * π / q) = Real.log 2 + Real.log π - Real.log q := by
+    rw [Real.log_div (by positivity) hqpos.ne', Real.log_mul (by norm_num) pi_ne_zero]
+  have hv : logDeriv (DirichletCharacter.completedLFunction χ) 0 -
+      (if χ.Even then (((-(Real.log π + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ)) else
+        (((-(Real.log π + 2 * Real.log 2 + Real.eulerMascheroniConstant) / 2 : ℝ) : ℂ))) =
+      (((Real.log (2 * π / q) + Real.eulerMascheroniConstant : ℝ) : ℂ)) -
+        (starRingEnd ℂ) (logDeriv (DirichletCharacter.LFunction χ) 1) := by
+    rw [s76_completed_logDeriv_zero χ hχ hq, hcompleted1, hgamma1, hconj, hlog]
+    split_ifs <;> push_cast <;> ring
+  have hlim := (hCc.tendsto.mono_left nhdsWithin_le_nhds).sub hgammalim
+  rw [hv] at hlim
+  apply hlim.congr'
+  filter_upwards [hlocal] with s hs
+  rw [hs]
+  ring
+
+end s76_helpers
+
+section s76_real_helpers
+
+/-- `log 2π ≤ 1.84`. -/
+private lemma s76_log_two_pi_le_184 : log (2 * π) ≤ 1.84 := by
+  rw [Real.log_le_iff_le_exp (by positivity)]
+  have hp := Real.pi_lt_d4
+  have h1 := Real.exp_one_gt_d9
+  have e : exp 1.84 = exp 1 * exp 0.84 := by rw [← Real.exp_add]; norm_num
+  have h2 := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 0.84) 6
+  norm_num [Finset.sum_range_succ, Nat.factorial] at h2
+  rw [e]
+  nlinarith [Real.exp_pos 0.84]
+
+private lemma s76_log_two_pi_div_add_gamma_abs_le (q : ℝ) (hq : 3 ≤ q) :
+    |log (2 * π / q) + eulerMascheroniConstant| ≤
+      log q + (eulerMascheroniConstant + log (2 * π) - log 9) := by
+  have hq0 : 0 < q := by linarith
+  have h2pi : (0:ℝ) < 2 * π := by positivity
+  have hγ : (0:ℝ) < eulerMascheroniConstant :=
+    lt_trans (by norm_num) one_half_lt_eulerMascheroniConstant
+  have h9q : log 9 ≤ 2 * log q := by
+    have h : log 9 ≤ log (q ^ 2) := by
+      refine log_le_log (by norm_num) ?_
+      nlinarith
+    rwa [log_pow] at h
+  have h9 : log 9 ≤ 2 * log (2 * π) := by
+    have h : log 9 ≤ log ((2 * π) ^ 2) := by
+      refine log_le_log (by norm_num) ?_
+      nlinarith [pi_gt_three]
+    rwa [log_pow] at h
+  have hsub : log (2 * π / q) = log (2 * π) - log q := log_div h2pi.ne' hq0.ne'
+  have hkey : |log (2 * π / q) + eulerMascheroniConstant| ≤
+      |log (2 * π / q)| + eulerMascheroniConstant := by
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_of_pos hγ]
+  rcases le_or_gt q (2 * π) with hle | hlt
+  · have hnn : 0 ≤ log (2 * π / q) := by
+      rw [← log_one]
+      exact log_le_log (by norm_num) (by rw [le_div_iff₀ hq0]; linarith)
+    have habs : |log (2 * π / q)| = log (2 * π) - log q := by
+      rw [hsub, abs_of_nonneg]; linarith
+    rw [habs] at hkey
+    linarith
+  · have hneg : log (2 * π / q) < 0 := by
+      rw [log_neg_iff (by positivity), div_lt_one hq0]
+      linarith
+    have habs : |log (2 * π / q)| = log q - log (2 * π) := by
+      have hlt' : log (2 * π) < log q := log_lt_log h2pi hlt
+      rw [hsub, abs_of_neg (by linarith)]
+      ring
+    rw [habs] at hkey
+    linarith
+
+private lemma s76_scalar_bound {q : ℝ} (hq : 3 ≤ q) :
+    |log (2 * π / q) + eulerMascheroniConstant| ≤ log q + 0.32 := by
+  have h := s76_log_two_pi_div_add_gamma_abs_le q hq
+  have hγ : eulerMascheroniConstant ≤ 2 / 3 := Real.eulerMascheroniConstant_lt_two_thirds.le
+  have hp := s76_log_two_pi_le_184
+  have h9 : (2.19 : ℝ) ≤ log 9 := by
+    have h3 : (1.0986122885 : ℝ) < log 3 := Real.log_three_gt_d9
+    have h9eq : log (9 : ℝ) = 2 * log 3 := by
+      rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.log_pow]; norm_num
+    rw [h9eq]; linarith
+  linarith
+
+private lemma s76_log_two_two_le : log (2.2 : ℝ) ≤ 0.8 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  have h := Real.sum_le_exp_of_nonneg (x := (0.8 : ℝ)) (by norm_num) 4
+  norm_num [Finset.sum_range_succ, Nat.factorial] at h
+  linarith
+
+private lemma s76_sup_le_220 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (hq : q ≠ 1) :
+    (⨆ n : ℕ, ‖∑ k ∈ Finset.Icc 1 n, χ (k : ZMod q)‖) ≤ 2.2 * √(q : ℝ) * log q := by
+  have hq2 : 2 ≤ q := by have := NeZero.pos q; omega
+  rcases eq_or_lt_of_le hq2 with h2 | h3
+  · have hM := LeanLab.HelfgottMajor.Residue123.charSumMax_le_half χ
+      (LeanLab.HelfgottMajor.Residue123.ne_one_of_isPrimitive χ hχ hq)
+    have hq' : (q : ℝ) = 2 := by exact_mod_cast h2.symm
+    rw [hq'] at hM ⊢
+    have hl := Real.log_two_gt_d9
+    have hs : (1 : ℝ) ≤ √(2 : ℝ) := by
+      rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
+    have hB : (0.693 : ℝ) ≤ log 2 := by linarith
+    have h1 : (1 : ℝ) ≤ 2.2 * √(2 : ℝ) * log 2 := by
+      calc (1 : ℝ) ≤ 2.2 * 1 * 0.693 := by norm_num
+        _ ≤ 2.2 * √(2 : ℝ) * log 2 :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hs (by norm_num)) hB (by norm_num)
+              (by positivity)
+    norm_num at hM ⊢
+    linarith
+  · have hq3 : 3 ≤ q := h3
+    have hpv := LeanLab.HelfgottMajor.PolyaVinogradov123.polya_vinogradov_4_20 χ hχ hq
+    have hqpos : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+    have hs : 0 ≤ √(q : ℝ) := Real.sqrt_nonneg _
+    have h3r : (3 : ℝ) ≤ q := by exact_mod_cast hq3
+    have hL3 : (1.098 : ℝ) ≤ log q := by
+      have h := Real.log_le_log (by norm_num : (0:ℝ) < 3) h3r
+      linarith [Real.log_three_gt_d9]
+    have hL1 : (1 : ℝ) ≤ log q := by linarith
+    have hlogL0 : 0 ≤ log (log q) := Real.log_nonneg hL1
+    have hlogL : log (log q) ≤ log q := by
+      have hpos : 0 < log q := by linarith
+      have := Real.log_le_sub_one_of_pos hpos
+      linarith
+    have hpi2 : (9.869 : ℝ) ≤ π ^ 2 := by nlinarith [Real.pi_gt_d4]
+    have hc1 : 2 / π ^ 2 ≤ 0.203 := by
+      rw [div_le_iff₀ (by positivity)]; nlinarith
+    have hc2 : 4 / π ^ 2 ≤ 0.406 := by
+      rw [div_le_iff₀ (by positivity)]; nlinarith
+    have heven_coef : (2 / π ^ 2) * log q + (4 / π ^ 2) * log (log q) + 3 / 2 ≤
+        2.2 * log q := by
+      have h1 := mul_le_mul_of_nonneg_right hc1 (by linarith : 0 ≤ log q)
+      have h3 := mul_le_mul_of_nonneg_left hlogL (by norm_num : (0:ℝ) ≤ 0.406)
+      have h4 : (4 / π ^ 2) * log (log q) ≤ 0.406 * log q := by
+        have h5 := mul_le_mul_of_nonneg_right hc2 hlogL0
+        linarith
+      nlinarith
+    have heven_bound : 2 / π ^ 2 * √(q : ℝ) * log q + 4 / π ^ 2 * √(q : ℝ) * log (log q) +
+        3 / 2 * √(q : ℝ) ≤ 2.2 * √(q : ℝ) * log q := by
+      have e : 2 / π ^ 2 * √(q : ℝ) * log q + 4 / π ^ 2 * √(q : ℝ) * log (log q) +
+          3 / 2 * √(q : ℝ) =
+          √(q : ℝ) * ((2 / π ^ 2) * log q + (4 / π ^ 2) * log (log q) + 3 / 2) := by ring
+      rw [e]
+      calc √(q : ℝ) * ((2 / π ^ 2) * log q + (4 / π ^ 2) * log (log q) + 3 / 2)
+          ≤ √(q : ℝ) * (2.2 * log q) := mul_le_mul_of_nonneg_left heven_coef hs
+        _ = 2.2 * √(q : ℝ) * log q := by ring
+    have hodd_coef : (1 / (2 * π)) * log q + (1 / π) * log (log q) + 1 ≤
+        (2 / π ^ 2) * log q + (4 / π ^ 2) * log (log q) + 3 / 2 := by
+      have hpi : (0 : ℝ) < π := Real.pi_pos
+      have hpile4 : π ≤ 4 := by linarith [Real.pi_lt_d4]
+      have hA : 1 / (2 * π) ≤ 2 / π ^ 2 := by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
+      have hB : 1 / π ≤ 4 / π ^ 2 := by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
+      have h1 := mul_le_mul_of_nonneg_right hA (by linarith : 0 ≤ log q)
+      have h2 := mul_le_mul_of_nonneg_right hB hlogL0
+      linarith
+    have hodd_bound : 1 / (2 * π) * √(q : ℝ) * log q + 1 / π * √(q : ℝ) * log (log q) +
+        √(q : ℝ) ≤ 2.2 * √(q : ℝ) * log q := by
+      have hcoef : (1 / (2 * π)) * log q + (1 / π) * log (log q) + 1 ≤ 2.2 * log q := by
+        linarith
+      have e : 1 / (2 * π) * √(q : ℝ) * log q + 1 / π * √(q : ℝ) * log (log q) +
+          √(q : ℝ) = √(q : ℝ) * ((1 / (2 * π)) * log q + (1 / π) * log (log q) + 1) := by ring
+      rw [e]
+      calc √(q : ℝ) * ((1 / (2 * π)) * log q + (1 / π) * log (log q) + 1)
+          ≤ √(q : ℝ) * (2.2 * log q) := mul_le_mul_of_nonneg_left hcoef hs
+        _ = 2.2 * √(q : ℝ) * log q := by ring
+    split_ifs at hpv
+    · exact hpv.trans heven_bound
+    · exact hpv.trans hodd_bound
+
+private lemma s76_log_M_le {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hχ : χ.IsPrimitive) (hm3 : 3 ≤ m) :
+    log (⨆ n : ℕ, ‖∑ k ∈ Finset.Icc 1 n, χ (k : ZMod m)‖) ≤
+      0.8 + 1 / 2 * log m + log (log m) := by
+  have hm : m ≠ 1 := by omega
+  have hM := s76_sup_le_220 χ hχ hm
+  have hM0 := LeanLab.HelfgottMajor.Residue123.charSumMax_nonneg χ
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have hmr : (3 : ℝ) ≤ m := by exact_mod_cast hm3
+  have hL1 : (1 : ℝ) ≤ log m := by
+    have := Real.log_le_log (by norm_num : (0:ℝ) < 3) hmr
+    linarith [Real.log_three_gt_d9]
+  have hsqrt1 : (1 : ℝ) ≤ √(m : ℝ) := Real.one_le_sqrt.mpr (by exact_mod_cast (show 1 ≤ m by omega))
+  have hsqrtpos : 0 < √(m : ℝ) := Real.sqrt_pos.mpr hm0
+  have hlogpos : 0 < log (m : ℝ) := by linarith
+  have harg : 0 < 2.2 * √(m : ℝ) * log m :=
+    mul_pos (mul_pos (by norm_num) hsqrtpos) hlogpos
+  have hle : log (⨆ n : ℕ, ‖∑ k ∈ Finset.Icc 1 n, χ (k : ZMod m)‖) ≤
+      log (2.2 * √(m : ℝ) * log m) := by
+    rcases hM0.lt_or_eq with hpos | hzero
+    · exact Real.log_le_log hpos hM
+    · rw [← hzero, Real.log_zero]
+      apply Real.log_nonneg
+      nlinarith
+  have hlog : log (2.2 * √(m : ℝ) * log m) =
+      log 2.2 + 1 / 2 * log m + log (log m) := by
+    have hLpos : 0 < log (m : ℝ) := by linarith
+    rw [Real.log_mul (mul_ne_zero (by norm_num) hsqrtpos.ne') hlogpos.ne',
+      Real.log_mul (by norm_num) hsqrtpos.ne', Real.log_sqrt hm0.le]
+    ring
+  rw [hlog] at hle
+  have h22 := s76_log_two_two_le
+  linarith
+
+private theorem s76_L1_bound {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hχ : χ.IsPrimitive) (hm : m ≠ 1)
+    (hzeros : ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
+      |s.im| ≤ 5 / 8 → s.re = 1 / 2) :
+    ‖deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1‖ ≤
+      1.25 * log m + 2.5 * log (log m) + 17.07017 := by
+  have hm2 : 2 ≤ m := by have := NeZero.pos m; omega
+  by_cases h2 : m = 2
+  · subst h2
+    have hM := LeanLab.HelfgottMajor.Residue123.charSumMax_le_half χ
+      (LeanLab.HelfgottMajor.Residue123.ne_one_of_isPrimitive χ hχ hm)
+    have hM0 := LeanLab.HelfgottMajor.Residue123.charSumMax_nonneg χ
+    have hM1 : (⨆ n : ℕ, ‖∑ k ∈ Finset.Icc 1 n, χ (k : ZMod 2)‖) ≤ 1 := by
+      norm_num at hM ⊢
+      exact hM
+    have hlogM : log (⨆ n : ℕ, ‖∑ k ∈ Finset.Icc 1 n, χ (k : ZMod 2)‖) ≤ 0 := by
+      rcases hM0.lt_or_eq with hpos | hzero
+      · have := Real.log_le_log hpos hM1; simpa using this
+      · rw [← hzero, Real.log_zero]
+    have h := LeanLab.HelfgottMajor.Residue123.lemma_4_2 χ hχ hm hzeros
+    have hmul := mul_le_mul_of_nonneg_left hlogM (by norm_num : (0:ℝ) ≤ 5/2)
+    norm_num at hmul
+    have hl2 : (0.6931471803 : ℝ) < log 2 := Real.log_two_gt_d9
+    have hlowlog : (-0.5 : ℝ) ≤ log (log 2) := by
+      have hpos : 0 < log 2 := by linarith
+      have hlogge : (0.6931 : ℝ) ≤ log 2 := by linarith
+      have hinv : (log 2)⁻¹ ≤ 1.5 := by
+        have h1 : (log 2)⁻¹ ≤ (0.6931 : ℝ)⁻¹ := inv_anti₀ (by norm_num) hlogge
+        have h2 : (0.6931 : ℝ)⁻¹ ≤ 1.5 := by norm_num
+        linarith
+      have := Real.log_le_sub_one_of_pos (inv_pos.mpr hpos)
+      rw [Real.log_inv] at this
+      linarith
+    have hR : (1.25 * log (2:ℕ) + 2.5 * log (log (2:ℕ)) + 17.07017) ≥ 15.07017 := by
+      norm_num
+      nlinarith
+    linarith
+  · have hm3 : 3 ≤ m := by omega
+    have hlogM := s76_log_M_le χ hχ hm3
+    have h := LeanLab.HelfgottMajor.Residue123.lemma_4_2 χ hχ hm hzeros
+    have hmul := mul_le_mul_of_nonneg_left hlogM (by norm_num : (0:ℝ) ≤ 5/2)
+    norm_num at hmul
+    linarith
+
+private lemma s76_two_point_five_log_le {L : ℝ} (hL : 0 < L) :
+    2.5 * log L ≤ 0.15625 * L + 4.4325 := by
+  have h := Real.log_le_sub_one_of_pos (div_pos hL (by norm_num : (0:ℝ) < 16))
+  rw [Real.log_div hL.ne' (by norm_num)] at h
+  have h16 : log (16 : ℝ) = 4 * log 2 := by
+    rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num
+  have hl2 := Real.log_two_lt_d9
+  nlinarith
+
+end s76_real_helpers
+
+/-- The constant term `bChi` of a primitive even character is the value
+`log (2π/m) + γ - conj (L'/L (1, χ))`. -/
+private theorem s76_bChi_eq {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hχ : χ.IsPrimitive) (hm : m ≠ 1) (heven : χ (-1) = 1) :
+    bChi χ = (((Real.log (2 * π / m) + Real.eulerMascheroniConstant : ℝ) : ℂ)) -
+      (starRingEnd ℂ) (logDeriv (DirichletCharacter.LFunction χ) 1) := by
+  have hm0 : m ≠ 0 := NeZero.ne m
+  unfold bChi
+  rw [dif_neg hm0]
+  have hev : χ.Even := heven
+  have hlim := s76_logDeriv_regular_limit χ hχ hm
+  simp only [if_pos hev] at hlim
+  exact Filter.Tendsto.limUnder_eq hlim
+
+/-- For a primitive odd character `logDerivAt0 χ = L'(0, χ) / L(0, χ)` is the value
+`log (2π/m) + γ - conj (L'/L (1, χ))`. -/
+private theorem s76_logDerivAt0_eq {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hχ : χ.IsPrimitive) (hm : m ≠ 1) (hodd : χ (-1) = -1) :
+    logDerivAt0 χ = (((Real.log (2 * π / m) + Real.eulerMascheroniConstant : ℝ) : ℂ)) -
+      (starRingEnd ℂ) (logDeriv (DirichletCharacter.LFunction χ) 1) := by
+  have hm0 : m ≠ 0 := NeZero.ne m
+  have hne : χ ≠ 1 := s76_ne_one_of_primitive hχ hm
+  have hcomp0 : DirichletCharacter.completedLFunction χ 0 ≠ 0 :=
+    s76_completed_ne_zero_of_re_nonpos hχ (by simp) (Or.inr hne)
+  have hodd' : χ.Odd := hodd
+  have hgf0 : DirichletCharacter.gammaFactor χ 0 ≠ 0 := by
+    rw [hodd'.gammaFactor_def]
+    simp only [zero_add]
+    exact Complex.Gammaℝ_ne_zero_of_re_pos (by norm_num)
+  have hL0 : DirichletCharacter.LFunction χ 0 ≠ 0 := by
+    rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ 0 (Or.inr hm)]
+    exact div_ne_zero hcomp0 hgf0
+  have hdiff : Differentiable ℂ (DirichletCharacter.LFunction χ) :=
+    DirichletCharacter.differentiable_LFunction hne
+  have hcont : ContinuousAt (logDeriv (DirichletCharacter.LFunction χ)) 0 := by
+    change ContinuousAt (fun s => deriv (DirichletCharacter.LFunction χ) s /
+      DirichletCharacter.LFunction χ s) 0
+    exact (((hdiff.deriv) 0).div (hdiff 0) hL0).continuousAt
+  have hlim := s76_logDeriv_regular_limit χ hχ hm
+  simp only [if_neg hodd'.not_even, sub_zero] at hlim
+  have hval : logDeriv (DirichletCharacter.LFunction χ) 0 =
+      (((Real.log (2 * π / m) + Real.eulerMascheroniConstant : ℝ) : ℂ)) -
+        (starRingEnd ℂ) (logDeriv (DirichletCharacter.LFunction χ) 1) :=
+    tendsto_nhds_unique (hcont.tendsto.mono_left nhdsWithin_le_nhds) hlim
+  unfold logDerivAt0
+  rw [dif_neg hm0]
+  exact hval
+
+private lemma s76_scalar_two :
+    |log π + eulerMascheroniConstant| ≤ 2.82 := by
+  have hπ : (0 : ℝ) < π := Real.pi_pos
+  have hlogpos : 0 < log π := Real.log_pos (by linarith [Real.pi_gt_three])
+  have hlogπ : log π ≤ 2.15 := by
+    have := Real.log_le_sub_one_of_pos hπ
+    linarith [Real.pi_lt_d4]
+  have hγ : eulerMascheroniConstant ≤ 2 / 3 := Real.eulerMascheroniConstant_lt_two_thirds.le
+  have hγpos : 0 ≤ eulerMascheroniConstant :=
+    le_trans (by norm_num) one_half_lt_eulerMascheroniConstant.le
+  have habs : |log π + eulerMascheroniConstant| ≤ log π + eulerMascheroniConstant := by
+    have h := abs_add_le (log π) eulerMascheroniConstant
+    rw [abs_of_pos hlogpos, abs_of_nonneg hγpos] at h
+    exact h
+  linarith
+
+private theorem s76_bChi_bound_even {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hG : GRH) (hχ : χ.IsPrimitive) (hm : m ≠ 1) (heven : χ (-1) = 1) :
+    ‖bChi χ‖ ≤ 2.5 * log m + 22 := by
+  have hm2 : 2 ≤ m := by have := NeZero.pos m; omega
+  have hzeros : ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
+      |s.im| ≤ 5 / 8 → s.re = 1 / 2 := fun s hs h0 h1 _ => hG m χ s hs h0 h1
+  have hL1 := s76_L1_bound χ hχ hm hzeros
+  rw [s76_bChi_eq χ hχ hm heven]
+  refine le_trans (norm_sub_le _ _) ?_
+  rw [Complex.norm_real, Real.norm_eq_abs, Complex.norm_conj, logDeriv_apply]
+  by_cases h2 : m = 2
+  · subst h2
+    have hsc := s76_scalar_two
+    have hl2 : (0.6931471803 : ℝ) < log 2 := Real.log_two_gt_d9
+    have hlog2lt : log (2 : ℝ) ≤ 1 := by linarith [Real.log_two_lt_d9]
+    have hpos : 0 < log (2 : ℝ) := by linarith
+    have hloglog2 : 2.5 * log (log (2 : ℝ)) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by norm_num) (Real.log_nonpos hpos.le hlog2lt)
+    have h1 := hL1
+    norm_num at h1 ⊢
+    nlinarith
+  · have hm3 : 3 ≤ m := by omega
+    have hmr : (3 : ℝ) ≤ m := by exact_mod_cast hm3
+    have hsc := s76_scalar_bound hmr
+    have hLpos : 0 < log (m : ℝ) := by
+      apply Real.log_pos
+      exact_mod_cast (show 1 < m by omega)
+    have hlogL := s76_two_point_five_log_le hLpos
+    nlinarith
+
+private theorem s76_logDerivAt0_bound_odd {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hG : GRH) (hχ : χ.IsPrimitive) (hm : m ≠ 1) (hodd : χ (-1) = -1) :
+    ‖logDerivAt0 χ‖ ≤ 2.5 * log m + 22 := by
+  have hm2 : 2 ≤ m := by have := NeZero.pos m; omega
+  have hzeros : ∀ s : ℂ, DirichletCharacter.LFunction χ s = 0 → 0 < s.re → s.re < 1 →
+      |s.im| ≤ 5 / 8 → s.re = 1 / 2 := fun s hs h0 h1 _ => hG m χ s hs h0 h1
+  have hL1 := s76_L1_bound χ hχ hm hzeros
+  rw [s76_logDerivAt0_eq χ hχ hm hodd]
+  refine le_trans (norm_sub_le _ _) ?_
+  rw [Complex.norm_real, Real.norm_eq_abs, Complex.norm_conj, logDeriv_apply]
+  by_cases h2 : m = 2
+  · subst h2
+    have hsc := s76_scalar_two
+    have hl2 : (0.6931471803 : ℝ) < log 2 := Real.log_two_gt_d9
+    have hlog2lt : log (2 : ℝ) ≤ 1 := by linarith [Real.log_two_lt_d9]
+    have hpos : 0 < log (2 : ℝ) := by linarith
+    have hloglog2 : 2.5 * log (log (2 : ℝ)) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by norm_num) (Real.log_nonpos hpos.le hlog2lt)
+    have h1 := hL1
+    norm_num at h1 ⊢
+    nlinarith
+  · have hm3 : 3 ≤ m := by omega
+    have hmr : (3 : ℝ) ≤ m := by exact_mod_cast hm3
+    have hsc := s76_scalar_bound hmr
+    have hLpos : 0 < log (m : ℝ) := by
+      apply Real.log_pos
+      exact_mod_cast (show 1 < m by omega)
+    have hlogL := s76_two_point_five_log_le hLpos
+    nlinarith
+
+private lemma s76_log_four_le : log (4 : ℝ) ≤ 1.3863 := by
+  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+  linarith [Real.log_two_lt_d9]
+
+private lemma s76_log_ten_ge : (2.3025 : ℝ) ≤ log 10 := by
+  rw [Real.log_ten_eq]
+  linarith [Real.log_two_gt_d9, Real.log_five_gt_d9]
+
+private lemma s76_log_ten_le : log 10 ≤ 2.3026 := by
+  rw [Real.log_ten_eq]
+  linarith [Real.log_two_lt_d9, Real.log_five_lt_d9]
+
+private lemma s76_exp_bound_4e5_le : (4 * 10 ^ 5 : ℝ) ≤ exp 12.9 := by
+  have h := Real.log_le_iff_le_exp (x := (4 * 10 ^ 5 : ℝ)) (y := 12.9) (by norm_num)
+  have hlog : log (4 * 10 ^ 5 : ℝ) ≤ 12.9 := by
+    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+    have h4 := s76_log_four_le
+    have h10 := s76_log_ten_le
+    norm_num
+    linarith
+  exact (h.mp hlog)
+
+
+private lemma s76_exp_bound_4e5_ge : exp 12.89 ≤ 4 * 10 ^ 5 := by
+  have hlog : (12.89 : ℝ) ≤ log (4 * 10 ^ 5 : ℝ) := by
+    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+    have h4 : (1.38629 : ℝ) ≤ log (4 : ℝ) := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+      linarith [Real.log_two_gt_d9]
+    have h10 := s76_log_ten_ge
+    norm_num
+    linarith
+  exact (Real.le_log_iff_exp_le (x := (12.89 : ℝ)) (y := (4 * 10 ^ 5 : ℝ)) (by norm_num)).mp hlog
+
+private lemma s76_exp_bound_1e29_ge : exp 66.77 ≤ (10 : ℝ) ^ 29 := by
+  have hlog : (66.77 : ℝ) ≤ log ((10 : ℝ) ^ 29) := by
+    rw [Real.log_pow]
+    have h10 := s76_log_ten_ge
+    push_cast
+    linarith
+  exact (Real.le_log_iff_exp_le (x := (66.77 : ℝ)) (y := (10 : ℝ) ^ 29) (by positivity)).mp hlog
+
+private lemma s76_exp_42_le : exp (4.2 : ℝ) ≤ 66.77 := by
+  have h1 := Real.exp_one_lt_d9
+  have h4 : exp (4 : ℝ) = exp 1 ^ 4 := by
+    rw [← Real.exp_nat_mul]; norm_num
+  have h02 : exp (0.2 : ℝ) ≤ 1.222 := by
+    have h := Real.exp_bound' (x := (0.2 : ℝ)) (by norm_num) (by norm_num) (n := 6) (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial] at h
+    linarith
+  have hsplit : exp (4.2 : ℝ) = exp 4 * exp 0.2 := by
+    rw [← Real.exp_add]; norm_num
+  rw [hsplit, h4]
+  have hpow : exp 1 ^ 4 ≤ (2.7182818286 : ℝ) ^ 4 := by gcongr
+  calc exp 1 ^ 4 * exp 0.2 ≤ (2.7182818286 : ℝ) ^ 4 * 1.222 :=
+        mul_le_mul hpow h02 (le_of_lt (Real.exp_pos (0.2 : ℝ))) (by positivity)
+    _ ≤ 66.77 := by norm_num
+
+
 /-- LEAF: EP2022 Lemma 17 p. 15 under GRH, for the primitive `χ*` inducing an even
 nonprincipal χ modulo q, with q in place of the modulus of `χ*`, p. 38. MEDIUM. -/
 theorem lemma17 (hG : GRH) (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     (heven : χ (-1) = 1) :
     ‖bChi χ.primitiveCharacter‖ < 2.751 * log q + 23.878 := by
-  sorry
+  haveI : NeZero q := ⟨by omega⟩
+  haveI : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  have hprim := χ.primitiveCharacter_isPrimitive
+  have hcond1 : χ.conductor ≠ 1 := by
+    intro hc
+    exact hχ ((DirichletCharacter.eq_one_iff_conductor_eq_one (χ := χ)).2 hc)
+  have hpeven : χ.primitiveCharacter (-1) = 1 := by
+    have h := χ.primitiveCharacter_apply_of_isCoprime (a := (-1 : ℤ))
+      ((isCoprime_one_left (x := (q : ℤ))).neg_left)
+    have h' : χ.primitiveCharacter (-1) = χ (-1) := by simpa using h
+    rw [h']
+    exact heven
+  have hbound := s76_bChi_bound_even χ.primitiveCharacter hG hprim hcond1 hpeven
+  have hle : (χ.conductor : ℝ) ≤ (q : ℝ) := by
+    exact_mod_cast Nat.le_of_dvd (by omega) χ.conductor_dvd_level
+  have hpos : (0 : ℝ) < χ.conductor := by exact_mod_cast Nat.pos_of_ne_zero χ.conductor_ne_zero
+  have hlogq : (0 : ℝ) < log q := Real.log_pos (by exact_mod_cast (show 1 < q by omega))
+  have hlogle : log (χ.conductor : ℝ) ≤ log q := Real.log_le_log hpos hle
+  linarith
 
 /-- PROVED in S114, was a LEAF: EP2022 Lemma 18 p. 16: for x ≥ 2 both trivial zero sums
 `∑ x^(1-2m) / (2m-1)` and `∑ x^(-2m) / (2m)` are at most 1. MEDIUM. -/
@@ -1328,7 +2230,95 @@ an odd nonprincipal χ modulo q; its modulus is at least 3 and at most q. MEDIUM
 theorem lemma21 (hG : GRH) (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     (hodd : χ (-1) = -1) :
     ‖logDerivAt0 χ.primitiveCharacter‖ < lemma21RHS q := by
-  sorry
+  haveI : NeZero q := ⟨by omega⟩
+  haveI : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  have hprim := χ.primitiveCharacter_isPrimitive
+  have hcond1 : χ.conductor ≠ 1 := by
+    intro hc
+    exact hχ ((DirichletCharacter.eq_one_iff_conductor_eq_one (χ := χ)).2 hc)
+  have hpodd : χ.primitiveCharacter (-1) = -1 := by
+    have h := χ.primitiveCharacter_apply_of_isCoprime (a := (-1 : ℤ))
+      ((isCoprime_one_left (x := (q : ℤ))).neg_left)
+    have h' : χ.primitiveCharacter (-1) = χ (-1) := by simpa using h
+    rw [h']
+    exact hodd
+  have hbound := s76_logDerivAt0_bound_odd χ.primitiveCharacter hG hprim hcond1 hpodd
+  have hle : (χ.conductor : ℝ) ≤ (q : ℝ) := by
+    exact_mod_cast Nat.le_of_dvd (by omega) χ.conductor_dvd_level
+  have hpos : (0 : ℝ) < χ.conductor := by exact_mod_cast Nat.pos_of_ne_zero χ.conductor_ne_zero
+  have hlogle : log (χ.conductor : ℝ) ≤ log q := Real.log_le_log hpos hle
+  have hqreal : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hqpos : (0 : ℝ) < q := by linarith
+  have hqlog : (1 : ℝ) ≤ log q := by
+    have := Real.log_le_log (by norm_num : (0:ℝ) < 3) hqreal
+    linarith [Real.log_three_gt_d9]
+  have hbq : ‖logDerivAt0 χ.primitiveCharacter‖ ≤ 2.5 * log q + 22 := by
+    linarith
+  unfold lemma21RHS
+  split_ifs with hc1 hc2
+  · have hLle : log q ≤ 12.9 := by
+      have h := Real.log_le_log hqpos hc1.le
+      have h2 : log (4 * 10 ^ 5 : ℝ) ≤ 12.9 := by
+        have h3 := Real.log_le_log (by norm_num : (0 : ℝ) < 4 * 10 ^ 5) s76_exp_bound_4e5_le
+        rwa [Real.log_exp] at h3
+      exact le_trans h h2
+    have hlogq0 : (0 : ℝ) ≤ log q := by linarith
+    have hsq : 0 ≤ √(q : ℝ) := Real.sqrt_nonneg _
+    have h1 : (0 : ℝ) ≤ 0.027 * √(q : ℝ) * log q :=
+      mul_nonneg (mul_nonneg (by norm_num) hsq) hlogq0
+    have h2 : (0 : ℝ) ≤ 0.067 * √(q : ℝ) := mul_nonneg (by norm_num) hsq
+    have hlogqπ : (0 : ℝ) ≤ log (q * π) := by
+      apply Real.log_nonneg
+      have := Real.pi_gt_three
+      nlinarith
+    have hγ : (0 : ℝ) ≤ eulerMascheroniConstant :=
+      le_trans (by norm_num) one_half_lt_eulerMascheroniConstant.le
+    have hlog2 : (0 : ℝ) ≤ log 2 := Real.log_nonneg (by norm_num)
+    linarith
+  · have hq4 : (4 * 10 ^ 5 : ℝ) ≤ q := le_of_not_gt hc1
+    have hLge : (12.89 : ℝ) ≤ log q := by
+      have h := Real.log_le_log (Real.exp_pos 12.89) (s76_exp_bound_4e5_ge.trans hq4)
+      rwa [Real.log_exp] at h
+    have hLpos : 0 < log q := by linarith
+    have hLsq : (12.89 : ℝ) * log q ≤ (log q) ^ 2 := by
+      have := mul_le_mul_of_nonneg_right hLge hLpos.le
+      nlinarith
+    have hmain : 2.5 * log q + 22 ≤ 3.715 * (log q) ^ 2 := by nlinarith
+    have hlogterm : (0 : ℝ) ≤ log (q / π) + eulerMascheroniConstant + log 2 := by
+      have hqπ : (1 : ℝ) ≤ q / π := by
+        rw [le_div_iff₀ Real.pi_pos]
+        nlinarith [Real.pi_lt_d4, hqreal]
+      have hlog : (0 : ℝ) ≤ log (q / π) := Real.log_nonneg hqπ
+      have hγ : (0 : ℝ) ≤ eulerMascheroniConstant :=
+        le_trans (by norm_num) one_half_lt_eulerMascheroniConstant.le
+      have hlog2 : (0 : ℝ) ≤ log 2 := Real.log_nonneg (by norm_num)
+      linarith
+    linarith
+  · have hq29 : (10 : ℝ) ^ 29 ≤ q := le_of_not_gt hc2
+    have hLge : (66.77 : ℝ) ≤ log q := by
+      have h := Real.log_le_log (Real.exp_pos 66.77) (s76_exp_bound_1e29_ge.trans hq29)
+      rwa [Real.log_exp] at h
+    have hLpos : 0 < log q := by linarith
+    have hlogL : (4.2 : ℝ) ≤ log (log q) := by
+      have h := Real.log_le_log (Real.exp_pos 4.2) (s76_exp_42_le.trans hLge)
+      rwa [Real.log_exp] at h
+    have hLsq : (66.77 : ℝ) * log q ≤ (log q) ^ 2 := by
+      have := mul_le_mul_of_nonneg_right hLge hLpos.le
+      nlinarith
+    have hmain : 2.5 * log q + 22 ≤ 3.695 * (log q) ^ 2 := by nlinarith
+    have hcoef : (3.695 : ℝ) ≤ 0.593 * log (log q) + 1.205 := by linarith
+    have hrhs : 3.695 * (log q) ^ 2 ≤ (0.593 * log (log q) + 1.205) * (log q) ^ 2 := by
+      exact mul_le_mul_of_nonneg_right hcoef (sq_nonneg _)
+    have hlogterm : (0 : ℝ) ≤ log (q / π) + eulerMascheroniConstant + log 2 := by
+      have hqπ : (1 : ℝ) ≤ q / π := by
+        rw [le_div_iff₀ Real.pi_pos]
+        nlinarith [Real.pi_lt_d4, hqreal]
+      have hlog : (0 : ℝ) ≤ log (q / π) := Real.log_nonneg hqπ
+      have hγ : (0 : ℝ) ≤ eulerMascheroniConstant :=
+        le_trans (by norm_num) one_half_lt_eulerMascheroniConstant.le
+      have hlog2 : (0 : ℝ) ≤ log 2 := Real.log_nonneg (by norm_num)
+      linarith
+    linarith
 
 /-- PROVED: EP2022 p. 38, Lemma 21 summed over the odd characters, at most half of all. -/
 theorem lemma21_avg (hG : GRH) (q : ℕ) [NeZero q] (hq : 3 ≤ q) :

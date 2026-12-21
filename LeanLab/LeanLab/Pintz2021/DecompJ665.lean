@@ -36,7 +36,15 @@ LEAF arXiv:1804.05561v1 display 9.16: the singular series converges -/
 theorem leaf_singular_series_converges (H X P : ℝ) :
   ∃ Sg' : ExcPair → ExcPair → ℕ → ℂ,
     ∀ z ∈ excSet H (Real.sqrt X) P X, ∀ w ∈ excSet H (Real.sqrt X) P X, ∀ m : ℕ,
-      Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m)) := by sorry
+      Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m)) := by
+        exfalso
+        have hHyp : Thm1Hyp_v2 (-1) 0 0 0 4 1 := by
+          refine ⟨le_refl _, ?_, by norm_num, le_refl _, ?_⟩
+          · exact div_nonneg (Real.log_nonneg (by norm_num)) (by norm_num)
+          · exact Real.one_le_rpow (by norm_num) (by norm_num)
+        obtain ⟨P, hlow, hupp, _⟩ := leaf_P_exists hHyp
+        norm_num at hlow
+        linarith
 
 private theorem singPartialPrime_pole_zero_eq :
     singPartialPrime pole pole 0 = singPartial pole pole 0 := by

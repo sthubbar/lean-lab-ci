@@ -116,7 +116,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
-          POE_API_KEY: ${{ secrets.POE_API_KEY }}
+          # POE OFF, lrefresh 20261221T1150Z: 0 merges since 12-14, past its 3 day judgement; put the POE_API_KEY secret line back here to restart it
+          POE_API_KEY: ''
           REQUESTY_API_KEY: ${{ secrets.REQUESTY_API_KEY }}
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
           NIM_DS_MODELS: ${{ vars.DASHSCOPE_FREE_MODELS }}

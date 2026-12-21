@@ -247,6 +247,24 @@ def imported_copy(old, k, s):
         if rc == 0 and decls(t).get(k) == s: return p
     return None
 
+# 10. DUPLICATE RENAME, lpurr 20261215: two sibling files declared LeanLab.Teravainen2016.restricted_divisor_moment and broke the main build;
+#     renaming one copy failed rule 1 and rule 9 misses siblings. A removal goes to SEAL REVIEW, never PASS, only when the same kind and full
+#     name stays declared in another file at HEAD and the removed statement stays in its own file under a new name, word for word.
+def renamed_dup(k, s, f, B, where):
+    short = k[0].split(".")[-1]
+    hit = None
+    rc, hits = sh(f"git grep -l -w -e '{short}' HEAD -- '*.lean'")
+    for h in hits.split():
+        p = h.split(":", 1)[-1]
+        if p == f: continue
+        rc2, t = sh(f"git show HEAD:'{p}'")
+        if rc2 == 0 and k in decls(t): hit = p; break
+    if not hit: return None
+    for k2, s2 in B.items():
+        if k2[1] == k[1] and k2 != k and where.get(k2) == f and s2 == s.replace(short, k2[0].split(".")[-1], 1):
+            return hit, k2[0]
+    return None
+
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else sh("git merge-base HEAD origin/main")[1].strip()
     if not base:
@@ -255,6 +273,7 @@ def main():
     fails = reviews = 0
     A, B, where = {}, {}, {}
     FA, FB, src = {}, {}, {}
+    srcf = {}
     _, every = sh(f"git diff --name-only {base} HEAD")
     for t in [x for x in every.split() if TRUST.match(x)]:
         print(f"REVIEW trust file changed: {t}"); reviews += 1
@@ -264,7 +283,7 @@ def main():
         rc_old, old = sh(f"git show {base}:'{f}'")
         rc_new, new = sh(f"git show HEAD:'{f}'")
         if rc_old == 0:
-            d0 = decls(old); A.update(d0); FA.update(bodies(old)); src.update({k: old for k in d0})
+            d0 = decls(old); A.update(d0); FA.update(bodies(old)); src.update({k: old for k in d0}); srcf.update({k: f for k in d0})
         if rc_new == 0:
             d = decls(new); B.update(d); where.update({k: f for k in d}); FB.update(bodies(new))
             sealed = {k[0].split(".")[-1] for k in decls(old)} if rc_old == 0 else set()
@@ -276,7 +295,9 @@ def main():
     for k, s in A.items():
         if k not in B:
             p = imported_copy(src[k], k, s) if k[1] in ("theorem", "lemma") else None
+            r = None if p or k[1] not in ("theorem", "lemma") else renamed_dup(k, s, srcf.get(k), B, where)
             if p: print(f"REVIEW removed duplicate {k[1]} {k[0]}, the same statement stays in imported {p}: {s[:300]}"); reviews += 1
+            elif r: print(f"REVIEW renamed duplicate {k[1]} {k[0]} to {r[1]}, the name stays declared in {r[0]}: {s[:300]}"); reviews += 1
             else: print(f"FAIL removed {k[1]} {k[0]}"); fails += 1
         elif B[k] != s and allow and k[1] in ("theorem", "lemma") and (where[k], k[0].split(".")[-1]) in allow:
             ok, why = repair_ok(base, where[k], k[0].split(".")[-1], [x for x in files.split() if x])
