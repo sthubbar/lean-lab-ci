@@ -75,6 +75,10 @@ theorem leaf_ap_mass_lower (L C : ℝ) (hL : 6 ≤ L) (hC : 1 ≤ C)
     (∑ n ∈ (Finset.Icc 1 (Nat.floor (C * (q : ℝ) ^ L))).filter (fun n => n % q = a % q),
         vonMangoldt n)
       ≥ (1 / 100) * (Nat.floor (C * (q : ℝ) ^ L) : ℝ) / (q : ℝ) := by
+  classical
+  -- ATTEMPT route via CITED theorem61: one prime in the class gives mass at most log X, not X over 100 q.
+  -- ATTEMPT route via Mathlib Nat.forall_exists_prime_gt_and_eq_mod: infinitude only, no uniform mass.
+  -- ATTEMPT route via global Chebyshev.psi: does not localize to one residue class at scale C q ^ L.
   sorry
 
 /-! ### Leaf 3: the scale at which the two bounds meet -/
