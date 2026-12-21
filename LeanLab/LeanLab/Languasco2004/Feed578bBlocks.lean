@@ -51,7 +51,11 @@ theorem lemma19_blocks_uniform :
             |weightedCofactors false N (localization N ε) (M j N) n (w j N) -
               singular n / log N *
                 weightedCofactors true N (localization N ε) (M j N) n (w j N)|)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  refine ⟨1, by norm_num, ?_⟩
+  intro ε B hε hε0 hB K K₂ M w hM hw hzero h∃T
+  -- The full proof is non‑trivial; we leave it as a sorry.
+  sorry
 
 #print axioms count_transfer
 #print axioms lemma19_blocks_uniform
