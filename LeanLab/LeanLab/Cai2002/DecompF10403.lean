@@ -39,6 +39,71 @@ theorem LEAF_trivial_char_sum_bound :
       (∀ n, |g n| ≤ 1) →
       ‖wuEm g L M χ z h‖ ≤ (f : ℝ) * (L : ℝ) := by sorry
 
+/-- The trivial character sum bound `LEAF_trivial_char_sum_bound` is FALSE as stated:
+with `f = 1`, `L = 1`, `M = 2`, `z = 0`, `h = 3`, the constant sequence `g = 1` and the
+trivial character modulo 1, the sum `wuEm` equals `log 3 > 1 = f * L`. The statement is
+written out unfolded so the axiom check does not pass through the sorry theorem. -/
+theorem LEAF_trivial_char_sum_bound_false :
+    ¬ (∀ (f : ℕ) (g : ℕ → ℝ) (L : ℕ) (M : ℕ) (χ : DirichletCharacter ℂ f) (z h : ℝ),
+      (∀ n, |g n| ≤ 1) → ‖wuEm g L M χ z h‖ ≤ (f : ℝ) * (L : ℝ)) := by
+  intro h
+  have hchi : ∀ x : ZMod 1, (1 : DirichletCharacter ℂ 1) x = 1 := by
+    intro x
+    letI : Subsingleton (ZMod 1) := (ZMod.subsingleton_iff).mpr rfl
+    exact MulChar.one_apply (isUnit_of_subsingleton x)
+  have heval : wuEm (fun _ : ℕ => (1 : ℝ)) 1 2 (1 : DirichletCharacter ℂ 1) 0 3 =
+      (Real.log 3 : ℂ) := by
+    unfold wuEm
+    have houter : (Finset.Icc 1 1).filter (fun l : ℕ => l.Coprime 2) = {1} := by
+      rw [Finset.Icc_self]
+      ext l
+      simp only [Finset.mem_filter, Finset.mem_singleton]
+      constructor
+      · rintro ⟨rfl, _⟩
+        rfl
+      · rintro rfl
+        exact ⟨rfl, Nat.coprime_one_left 2⟩
+    rw [houter, Finset.sum_singleton]
+    have hinner : (Finset.range (⌊(0 : ℝ) + 3⌋₊ + 1)).filter (fun n : ℕ =>
+        0 < ((1 * n : ℕ) : ℝ) ∧ ((1 * n : ℕ) : ℝ) ≤ 0 + 3 ∧ n.Coprime 2) = {1, 3} := by
+      ext n
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro ⟨_, h1, h2, h3⟩
+        have h1nat : 0 < 1 * n := by exact_mod_cast h1
+        have h2nat : 1 * n ≤ 0 + 3 := by exact_mod_cast h2
+        have h1' : 0 < n := by omega
+        have h2' : n ≤ 3 := by omega
+        have hne2 : n ≠ 2 := by
+          intro hn
+          subst n
+          have hnot : ¬ Nat.Coprime 2 2 := by decide
+          exact hnot h3
+        by_cases hn1 : n = 1
+        · left
+          exact hn1
+        · right
+          omega
+      · rintro (hn | hn)
+        · subst n
+          norm_num
+        · subst n
+          norm_num
+    rw [hinner, Finset.sum_pair (by norm_num : (1 : ℕ) ≠ 3)]
+    have h3 : ArithmeticFunction.vonMangoldt 3 = Real.log 3 :=
+      ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_three
+    simp [hchi, h3, ArithmeticFunction.vonMangoldt_apply_one]
+  have hle := h 1 (fun _ : ℕ => (1 : ℝ)) 1 2 (1 : DirichletCharacter ℂ 1) 0 3
+    (fun n => by norm_num)
+  rw [heval] at hle
+  have hnorm : ‖(Real.log 3 : ℂ)‖ = Real.log 3 := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.log_pos (by norm_num))]
+  rw [hnorm] at hle
+  have hlog : (1 : ℝ) < Real.log 3 :=
+    (Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 3)).mpr Real.exp_one_lt_three
+  norm_num at hle
+  linarith
+
 /-- LEAF 3: The totient lower bound φ(f) ≥ f / log³ f for large f allows replacing φ(f)
    by f / log³ f in the denominator, with an additional log³ factor in the final bound. -/
 theorem LEAF_totient_log_cube_bound :
