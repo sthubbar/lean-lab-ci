@@ -27,7 +27,16 @@ endpoint N - 1 into a half-open interval.  For naturals m ≤ N with 1 ≤ N,
 Finset.Icc m (N - 1) equals Finset.Ico m N. -/
 theorem LEAF_interval_Icc_eq_Ico (m N : ℕ) (hm : m ≤ N) (hN : 1 ≤ N) :
     Finset.Icc m (N - 1) = Finset.Ico m N := by
-  sorry
+  have h₁ : succ (N - 1) = N := by
+    have h₂ : N - 1 + 1 = N := by
+      have h₃ : 1 ≤ N := hN
+      omega
+    simp [Nat.succ_eq_add_one] at h₂ ⊢
+    <;> omega
+  calc
+    Finset.Icc m (N - 1) = Finset.Ico m (succ (N - 1)) := by
+      rw [← Finset.Ico_succ_right_eq_Icc]
+    _ = Finset.Ico m N := by rw [h₁]
 
 /-- LEAF: Step 3, the prefix-difference identity for finite sums over the
 natural numbers.  For every function f : ℕ → ℝ and naturals m ≤ N, the sum
