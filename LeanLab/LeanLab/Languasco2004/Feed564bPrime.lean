@@ -541,7 +541,22 @@ theorem region_transfer11 (i : ℕ) (hi : i ∈ labels11) (δ : ℝ) (hδ : 0 < 
       (((window N ε).filter (fun n =>
         pairModel {i} N (localization N ε) n + δ * scale N (localization N ε) n <
           singular n / Real.log N * roughModel {i} (localization N ε))).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have hi_row : i = 33 ∨ i = 36 ∨ i = 38 ∨ i = 40 ∨ i = 42 ∨ i = 46 ∨ i = 49 := by
+    simpa only [labels11, Finset.mem_insert, Finset.mem_singleton] using hi
+  -- Jia Lemma 11 must be applied one source row at a time: regions 33, 36, 38, 40,
+  -- 42, 46 and 49. For each row the required estimate is the per-region exceptional-set
+  -- transfer (Jia 1996, Lemma 11 pp. 231 to 233 with Lemma 18 display 32 p. 253 and the
+  -- page 260 argument): outside an exceptional set of cardinality O(windowLength /
+  -- log^B N),
+  --   pairModel {i} N Y n + delta * scale N Y n >= singular n / log N * roughModel {i} Y .
+  -- That analytic estimate is not formalized in this branch: every sibling sieve leaf is
+  -- still open (initial_bound, subtraction_bound, recovery_bound in Decomp279a;
+  -- region_transfer12_row53 and region_transfer12_row66 in Feed564cPrimeLeaves), and no
+  -- single-region transfer lemma for labels11 exists in Mathlib or this repo. The row
+  -- split above is the formalizable part of the attempt; the per-row estimate is left
+  -- as the open sorry below.
+  sorry
 
 /-- Jia Lemma 27 pages 280 and 281: Decomp564b.prime_to_rough11 from the leaves.
 CONDITIONAL ON pairModel11_le_primeModel and region_transfer11. Same type as the parent. -/

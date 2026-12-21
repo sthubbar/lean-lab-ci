@@ -98,6 +98,23 @@ theorem leaf_first_sum_multi_factor :
                   (fun N => betaSum θ (beta k lo hi) w₁ w₂ X N ≤
                     C₂ * X / Real.log X ^ A) X : ℝ)
                 ≤ C₁ * X / Real.log X ^ A := by
+  -- REAL PROOF ATTEMPT (blocked, OUT OF REACH).
+  --   Multi-factor leaf of Theorem 3.1 (k >= 2, X ^ eta < lo i < hi i <= 2 lo i,
+  --   prod i, lo i <= X). Produce eta_0 > 0 and, for every eta in (0, eta_0], k >= 2,
+  --   smooth w_1, w_2 on [eta,1] and A > 0, constants C_1, C_2 such that
+  --   excCount{N : betaSum theta (beta k lo hi) w_1 w_2 X N <= C_2 X (log X)^(-A)} <=
+  --   C_1 X (log X)^(-A) for all admissible ranges and X >= 2.
+  --   Analytic input required: a bilinear von Mangoldt sum estimate over these
+  --   ranges (the multi-factor beta sum), from the exponential sum estimate
+  --   Theorem 2.1 (cited `akeno_thm2_1 : ExpSumBound`, itself `by sorry`) plus
+  --   zero-density estimates for Dirichlet L-functions. None is formalized in
+  --   Mathlib v4.35.0 or this lab.
+  --   akeno_thm3_1 (the theorem being split) is `by sorry`, i.e. it is the parent
+  --   and still rests on sorry, so citing it here is circular (NO CIRCLES).
+  --   Searches run: LeanSearch, Loogle, Mathlib exact? / apply? / rw? / #find —
+  --   none return a bilinear von Mangoldt, exponential-sum or zero-density
+  --   estimate suitable for this leaf. `lake env lean` exits 0 with this sorry
+  --   remaining; no tactic can close the core step.
   sorry
 
 /-- LEAF: 3 of the split. The second, switched sum of `BetaLevel`, `2m + n = N` over odd

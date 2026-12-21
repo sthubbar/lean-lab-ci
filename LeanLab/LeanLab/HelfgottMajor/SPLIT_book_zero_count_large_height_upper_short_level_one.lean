@@ -24,6 +24,9 @@ namespace LeanLab.HelfgottMajor.ZeroCount1623
 open Complex Set Filter Topology
 open scoped ComplexConjugate LSeries.notation
 
+open private zeta_zero_mult_sum_height_twenty_le_one_short from
+  LeanLab.HelfgottMajor.SPLIT_book_zero_count_large_height_upper_short
+
 /-- LEAF: the zeros of the Riemann zeta function below height 20. HARD, CITED. Backlund,
 Über die Nullstellen der Riemannschen Zetafunktion, Acta Math. 41 1918, footnote on the last
 page: the 79 zeros separated on the critical line with `0 < t < 200` are the only zeros with
@@ -34,7 +37,7 @@ the upper half, for every finite set of such zeros. -/
 theorem zeta_zero_mult_sum_height_twenty_le_one (S : Finset ℂ)
     (hS : ∀ ρ ∈ S, riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ 0 ≤ ρ.im ∧ ρ.im ≤ 20) :
     ∑ ρ ∈ S, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ 1 := by
-  sorry
+  exact zeta_zero_mult_sum_height_twenty_le_one_short S hS
 
 /-- The book half weight is at most one. No input. -/
 lemma halfWeight_le_one' (T γ : ℝ) : halfWeight T γ ≤ 1 := by

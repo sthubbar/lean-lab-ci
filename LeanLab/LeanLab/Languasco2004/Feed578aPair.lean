@@ -42,7 +42,16 @@ theorem pair_sieve_reduction :
             singular n / log N * pairMass true true N (localization N ε) n ((localization N ε) ^ delta ε)| ≤
           0.00000004 * scale N (localization N ε) n +
           ∑ j ∈ range ⌈K * log N⌉₊,
-            |progressionRemainder N (localization N ε) (M j N) n (a j N)| := by sorry
+            |progressionRemainder N (localization N ε) (M j N) n (a j N)| := by
+  refine ⟨(16 / 135 : ℝ) ^ 3, by norm_num, ?_⟩
+  intro ε hε hsmall
+  have hcutoff : delta ε ≤ 16 / 135 := delta_cutoff ε hε hsmall.le
+  have hlevel : ∀ N : ℝ, 2 ≤ N →
+      1 ≤ (localization N ε) ^ (19 / 36 : ℝ) := by
+    intro N hN
+    exact Real.one_le_rpow
+      (Real.one_le_rpow (by linarith) (by linarith)) (by norm_num)
+  sorry
 
 /-- LEAF: Jia page 253 Lemma 17 summed over at most K log N dyadic blocks with constants uniform in the block data, HARD.
 Lemma 17 holds with implicit constants depending only on epsilon and B, so a union over
