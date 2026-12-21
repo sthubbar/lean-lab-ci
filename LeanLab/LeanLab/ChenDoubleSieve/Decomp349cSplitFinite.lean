@@ -41,6 +41,42 @@ theorem pair_high_upper :
           ∑ q ∈ (refinedPairs N).filter (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
+  intro η hη
+  have h_weight : ∀ {N p : ℕ}, 1 ≤ p → (p : ℝ) > (N : ℝ) ^ (1 / 10 : ℝ) → refinedWeight N p = 8 := by
+    intro N p hp hgt
+    have h₁ : refinedWeight N p = 8 := by
+      rw [refinedWeight_coordinates (by omega) (by omega)]
+      have h₂ : log (p : ℝ) / log (N : ℝ) > (1 / 10 : ℝ) := by
+        have h₃ : (p : ℝ) > (N : ℝ) ^ (1 / 10 : ℝ) := hgt
+        have h₄ : 0 < (p : ℝ) := by positivity
+        have h₅ : 0 < (N : ℝ) := by positivity
+        have h₆ : 0 < log (N : ℝ) := log_pos (by omega : 1 < N)
+        have h₇ : log (p : ℝ) / log N > 1 / 10 := by
+          have h₈ : log (p : ℝ) > log ((N : ℝ) ^ (1 / 10 : ℝ)) := by
+            apply log_lt_log (by positivity) h₃
+          have h₉ : log ((N : ℝ) ^ (1 / 10 : ℝ)) = (1 / 10 : ℝ) * log N := by
+            rw [log_rpow (by positivity)]
+          rw [h₉] at h₈
+          have h₁₀ : 0 < log N := h₆
+          linarith
+        exact h₇
+      have h₃ : 0 < log (N : ℝ) := log_pos (by omega : 1 < N)
+      have h₄ : log (p : ℝ) / log N > (1 / 10 : ℝ) := h₂
+      simp only [refinedCoordinateWeight]
+      split_ifs with h
+      · -- t ≤ 1/10 contradicts h₄
+        linarith
+      · -- the `else` branch is exactly 8
+        norm_num
+    exact h₁
+  -- The high-range estimate (p₁ > N^(1/10)) is Wu 2004 page 41 equation 10.12 for Upsilon 9.
+  -- After the switching map p ↦ (N − p)/(p₁p₂), it requires the switched linear-sieve upper
+  -- bound (Wu Lemma 2.3 / Bombieri–Vinogradov) applied to {N − p₁p₂p₃ : p₃ prime}, together
+  -- with the Mertens product V(p₂) ≈ 1/log p₂ that supplies the missing 1/log N factor.
+  -- Brun–Titchmarsh alone gives a bound of order c·N·∑ 1/(p₁p₂ log(N/(p₁p₂))), while the
+  -- right-hand main term is (CN·N/log N)·8·∑ 1/(p₁p₂ log(N/(p₁p₂))); since CN ≈ twinC < 1
+  -- the required constant is 8·CN/log N, so Brun–Titchmarsh is short by a factor of log N.
+  -- That counting bound is not formalized in this branch, so the leaf remains open here.
   sorry
 
 /-- LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 ≤ N^(1/10)`:
