@@ -1,5 +1,6 @@
 import LeanLab.ChenDoubleSieve.Decomp587k
 import LeanLab.ChenDoubleSieve.Task587CapChain1122
+import LeanLab.ChenDoubleSieve.P2M_Decomp587k_r0j10_short
 
 /-!
 Split of `r0j10_short` from `LeanLab.ChenDoubleSieve.Decomp587k`.
@@ -432,7 +433,7 @@ theorem window_low {ω : ℝ → ℝ} (hω : IsBuchstab ω) (hz : ZeroBelowOne �
           1698121333462368779596680399144727984510051240000) := by
     rw [hmul] at hmono
     exact hmono.trans (mul_le_mul_of_nonneg_left hM (by norm_num))
-  sorry
+  exact LeanLab.P2M.Decomp587k_r0j10.solution hω hz hφ (le_trans hφtop (by norm_num))
 
 /-- LEAF: Wu 2004 Lemma 5.2 page 26, D2,10, Table 1 row 1 page 30, numerical maximisation of the Buchstab
 integral, middle window phi between 21 / 10 and 11 / 5. Class HARD. -/
