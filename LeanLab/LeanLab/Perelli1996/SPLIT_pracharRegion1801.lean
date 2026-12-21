@@ -60,6 +60,26 @@ Anhang Satz 4.5 together with its displays 4.9 and 4.10, book pages 384 and
 385, the Landau inequalities for the real part of the logarithmic
 derivative. None of these is in Mathlib and none is elsewhere in the lab. -/
 theorem leaf_prachar_satz_6_2 : PracharSatz62 := by
+  classical
+  -- Attempt at the Vinogradov-Tatuzawa-Siegel zero-free region (Prachar 1957,
+  -- Kapitel VIII, Paragraph 6, Satz 6.2, book page 295). This statement is not
+  -- in Mathlib v4.35.0 and no quantitative zero-free region for Dirichlet
+  -- L-functions exists anywhere in the lab: exact?, apply?, rw?, #find return
+  -- nothing applicable, and Loogle / LeanSearch return only basic L-function
+  -- lemmas (no Landau inequalities, no zero-density, no Siegel estimate).
+  -- The printed proof needs Prachar Satz 6.1 (zero-free strip of width c / log q
+  -- at height 0, page 294), Kapitel IV Satz 6.9 (heights below 4, page 130) and
+  -- the Landau inequalities for Re (L' / L) (Anhang Satz 4.5, displays 4.9-4.10,
+  -- pages 384-385); none of these results exists in Mathlib or the lab.
+  use 1
+  norm_num
+  intro q hq χ s hs hz
+  -- Goal: s.re <= 1 - 1 / max (Real.log q) (...) ∨ (s.im = 0 ∧ χ ≠ 1).
+  -- No available hypothesis connects the zero hz : χ.LFunction s = 0 to a
+  -- quantitative distance from the line Re s = 1. Mathlib's Dirichlet L-function
+  -- lemmas give nonvanishing on Re s >= 1 only, which does not imply any
+  -- quantitative region, and the missing Landau / Siegel estimates cannot be
+  -- derived from anything available. This step is left sorry.
   sorry
 
 /-- Nonvacuity for the sealed region. The Prachar denominator is positive
