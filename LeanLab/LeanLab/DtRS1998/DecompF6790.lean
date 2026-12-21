@@ -26,7 +26,19 @@ theorem cray_middle1_blocks_k_5000_5500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  -- Attempt: take qs to be the list of all primes up to the top of block k.
+  -- Each j then reduces to: the even number N = 2 * 10^13 + (10^9) * k + 2 * j
+  -- is a sum of two primes, one of them in qs, i.e. strong Goldbach at N.
+  refine ⟨(List.range (2 * 10 ^ 13 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter Nat.Prime, ?_, ?_⟩
+  · intro q hq
+    exact (List.mem_filter.mp hq).2
+  · rw [List.all_eq_true]
+    intro j hj
+    rw [List.any_eq_true]
+    simp only [List.mem_filter, List.mem_range, decide_eq_true_eq]
+    -- Core gap: strong Goldbach at the even number 2 * 10^13 + (10^9) * k + 2 * j.
+    sorry
 
 /-- LEAF. Blocks 5500 to 5999 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
