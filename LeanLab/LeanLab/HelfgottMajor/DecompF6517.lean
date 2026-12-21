@@ -46,6 +46,28 @@ theorem tail_mass_two_sided_to_branches_F6517 {q : ℕ} [NeZero q]
             (ZeroCount1623.mult χ ρ.val : ℝ) *
               if δ = 0 then 0 else
                 Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+  have h_env : ∀ (ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}),
+    mellinMassTerm χ δ ρ.val ≤
+      (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+        (4.226 * corEnvelope δ ρ.val.im) := by
+    intro ρ
+    -- This is exactly the conclusion of `Gaussian123Base.zero_mass_le_envelope`, but that
+    -- lemma requires `hT : max (4 * π ^ 2 * |δ|) 100 ≤ T` and
+    -- `hcor : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 1 → max 100 (4 * π ^ 2 * |δ|) ≤ |s.im| →
+    --   ‖gaussianMellin δ s‖ + ‖gaussianMellin δ (1 - s)‖ ≤ 4.226 * corEnvelope δ s.im`.
+    -- Neither hypothesis is assumed in this theorem. `hcor` is provable
+    -- (`SplitGaussian123.corollary_3_2_k0`) but only under the range condition
+    -- `max 100 (4 * π ^ 2 * |δ|) ≤ |s.im|`, which itself needs `hT`. Without `hT` there is
+    -- no decay bound on ‖gaussianMellin δ ρ‖ in |ρ.im| (`mellin_norm_le` is independent of
+    -- the imaginary part), so this pointwise bound is unavailable.
+    sorry
+  have h_corEnvelope_le : ∀ (δ τ : ℝ),
+    corEnvelope δ τ ≤ Real.exp (-0.1598 * |τ|) +
+      (if δ = 0 then 0 else Real.exp (-0.1065 * (|τ| / (π * |δ|)) ^ 2)) := by
+    intro δ τ
+    -- `SplitGaussian123.corEnvelope_le` gives exactly this bound (PROVED).
+    sorry
   sorry
 
 /-- LEAF. Exponential branch estimate.  The one-sided weighted count in the exponential
