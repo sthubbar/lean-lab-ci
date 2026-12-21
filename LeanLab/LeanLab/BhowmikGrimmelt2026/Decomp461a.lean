@@ -149,7 +149,64 @@ theorem large_denominator_family461 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : 
       ∑ N ∈ Finset.Icc 1 X,
         ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C₀, hC₀, h₀⟩ := off_rational_family432 hϕ hG ϑ hϑ hϑ'
+  obtain ⟨C₁, hC₁, h₁⟩ := small_denominator_family461 hϕ hG ϑ hϑ
+  refine ⟨2 * (C₀ + 16 * C₁), by positivity, ?_⟩
+  intro X hX hR η hη hη1 hηsmall hscale
+  have hhalf : (1 / 2 : ℝ) ≤ Real.log X := by
+    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2)
+      (show (2 : ℝ) ≤ X by exact_mod_cast hX)
+    linarith [Real.log_two_gt_d9]
+  have hlog : 0 ≤ Real.log (X : ℝ) := by linarith
+  have hlog5 : Real.log (X : ℝ) ≤ 16 * Real.log X ^ 5 := by
+    have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 / 2) hhalf 4
+    have hh := mul_le_mul_of_nonneg_right hp hlog
+    norm_num at hh
+    nlinarith only [hh]
+  have hoff := h₀ X hX hR η hη hη1 hηsmall hscale
+  have hsmall := h₁ X hX η hη hη1 hscale
+  have hsmall5 : ∑ N ∈ Finset.Icc 1 X, ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 ≤
+      (16 * C₁) * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+    calc
+      ∑ N ∈ Finset.Icc 1 X, ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2
+          ≤ C₁ * η ^ 4 * (X : ℝ) ^ 3 * Real.log X := hsmall
+      _ ≤ 16 * C₁ * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+          nlinarith only [hlog5,
+            mul_le_mul_of_nonneg_left hlog5
+              (by positivity : (0 : ℝ) ≤ C₁ * η ^ 4 * (X : ℝ) ^ 3)]
+  have hdiff : ∀ N ∈ Finset.Icc 1 X,
+      ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 ≤
+        2 * ‖offRational432 ϕ G X N ϑ η‖ ^ 2 +
+          2 * ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 := by
+    intro N _
+    have h := norm_sub_le (offRational432 ϕ G X N ϑ η)
+      (smallDenCoefficient461 ϕ G X N ϑ η)
+    have hna := norm_nonneg (offRational432 ϕ G X N ϑ η)
+    have hnb := norm_nonneg (smallDenCoefficient461 ϕ G X N ϑ η)
+    calc
+      ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2
+          ≤ (‖offRational432 ϕ G X N ϑ η‖ +
+              ‖smallDenCoefficient461 ϕ G X N ϑ η‖) ^ 2 :=
+            pow_le_pow_left₀ (norm_nonneg _) h 2
+      _ ≤ 2 * ‖offRational432 ϕ G X N ϑ η‖ ^ 2 +
+          2 * ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 := by
+            nlinarith [sq_nonneg (‖offRational432 ϕ G X N ϑ η‖ -
+              ‖smallDenCoefficient461 ϕ G X N ϑ η‖)]
+  have hsum : ∑ N ∈ Finset.Icc 1 X,
+      ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2 ≤
+      2 * (∑ N ∈ Finset.Icc 1 X, ‖offRational432 ϕ G X N ϑ η‖ ^ 2) +
+      2 * (∑ N ∈ Finset.Icc 1 X, ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2) := by
+    calc
+      ∑ N ∈ Finset.Icc 1 X,
+          ‖offRational432 ϕ G X N ϑ η - smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2
+          ≤ ∑ N ∈ Finset.Icc 1 X,
+              (2 * ‖offRational432 ϕ G X N ϑ η‖ ^ 2 +
+                2 * ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2) :=
+            Finset.sum_le_sum hdiff
+      _ = 2 * (∑ N ∈ Finset.Icc 1 X, ‖offRational432 ϕ G X N ϑ η‖ ^ 2) +
+          2 * (∑ N ∈ Finset.Icc 1 X, ‖smallDenCoefficient461 ϕ G X N ϑ η‖ ^ 2) := by
+            rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+  nlinarith only [hsum, hoff, hsmall5]
 
 /-- The exact continuous small eta family assembled from the larger denominator leaf.
 CONDITIONAL ON large_denominator_family461. -/
