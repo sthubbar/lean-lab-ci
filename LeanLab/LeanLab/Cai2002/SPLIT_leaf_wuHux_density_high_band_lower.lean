@@ -89,7 +89,9 @@ theorem leaf_wuHux_density_high_band_lower_second :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hB, H⟩ := leaf_wuHux_density_high_band_lower
+  exact ⟨K, B, hK, hB, fun T σ hT h1924 h56 =>
+    H T σ hT (by linarith) h56⟩
 
 /-- Assemble the two half-band estimates. Their threshold intervals cover the sealed
 band, and the common logarithm exponent is the sum of the two exponents. -/
