@@ -1,4 +1,5 @@
 import LeanLab.BakerHarmanPintz1997.Decomp90
+import LeanLab.BakerHarmanPintz1997.FgmBoundAux2
 
 namespace LeanLab.BakerHarmanPintz1997.DecompJ883
 open Finset Real Decomp90
@@ -1617,7 +1618,7 @@ theorem fgm_bound :
   ‖∑ n ∈ Ioc ⌊N⌋₊ ⌊u⌋₊, χ (n : ZMod q) * (n : ℂ) ^ (-(t : ℂ) * Complex.I) -
     (if χ = 1 then 1 else 0 : ℂ) * (Nat.totient q : ℂ) / (q : ℂ) *
     ∫ y in N..u, (y : ℂ) ^ (-(t : ℂ) * Complex.I)‖
-  ≤ C_FGM * (q : ℝ) ^ (1 / 2 : ℝ) * (|t| + 1) ^ (1 / 2 : ℝ) * log ((q : ℝ) * (|t| + 2)) := by sorry
+  ≤ C_FGM * (q : ℝ) ^ (1 / 2 : ℝ) * (|t| + 1) ^ (1 / 2 : ℝ) * log ((q : ℝ) * (|t| + 2)) := by exact fgm_bound_proof
 
 /-- LEAF, OPEN. Outline step for page 21, the paper prints no such display. Discretization error
 between discrete sum and integral, in the nonresonant range `|t| ≤ N` only. U-1609 added that
