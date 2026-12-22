@@ -6,6 +6,7 @@ Represents paper P0064, page 29, inequalities (5) through (8).
 -/
 import Mathlib
 import LeanLab.Tchudakov1938.Tail113
+import LeanLab.Tchudakov1938.Decomp362a
 
 namespace LeanLab.Tchudakov1938.DecompJ290
 open Real Finset
@@ -25,7 +26,8 @@ theorem tail_bound_combined (M : ℝ) (hM : 0 < M) (c_9 c_12 : ℝ) :
     ∃ X₀ : ℝ, 3 ≤ X₀ ∧ ∀ x : ℝ, X₀ ≤ x →
     ∀ m : ℕ, 0 < m → Even m →
       (m.divisors.card : ℝ) ≤ Real.log x ^ (M + 6) / Real.log x →
-      c_9 * (Real.log (Real.log x))^2 / Real.log x + c_12 * (Real.log (Real.log x))^2 / Real.log x ≤ (1 / 4 : ℝ) := sorry
+      c_9 * (Real.log (Real.log x))^2 / Real.log x + c_12 * (Real.log (Real.log x))^2 / Real.log x ≤ (1 / 4 : ℝ) := by
+  first | exact @_root_.LeanLab.Tchudakov1938.Decomp362a.tail_bound_combined | (intros; apply _root_.LeanLab.Tchudakov1938.Decomp362a.tail_bound_combined <;> assumption)
 
 theorem uniform_tail_assembly : uniformTailStatement := by
   intro M hM
