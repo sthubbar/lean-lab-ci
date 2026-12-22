@@ -24,6 +24,49 @@ namespace LeanLab.BhowmikGrimmelt2026
 
 open ArithmeticFunction
 
+/-- PROVED. The trivial bound `ssum_log_bound84` already gives display 4.8 at logarithm power
+two when q is at most log N squared, or when N is at most q times log N squared; only the
+middle range of denominators needs Vaughan's argument. -/
+theorem vaughan_log2_trivial_range_t11815 {N q : ℕ} (hN : 2 ≤ N) (hq : 1 ≤ q)
+    (h : (q : ℝ) ≤ Real.log N ^ 2 ∨ (N : ℝ) ≤ q * Real.log N ^ 2) (α : ℝ) :
+    ‖Ssum N α‖ ≤ 2 * (N / Real.sqrt q + (N : ℝ) ^ (4 / 5 : ℝ) + Real.sqrt (N * q)) *
+      Real.log N ^ 2 := by
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hsq : 0 < Real.sqrt q := Real.sqrt_pos.mpr hq0
+  have hL : (1 / 2 : ℝ) ≤ Real.log N := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2)
+      (show (2 : ℝ) ≤ N by exact_mod_cast hN)
+    linarith [Real.log_two_gt_d9]
+  set L := Real.log (N : ℝ) with hLdef
+  have hL0 : 0 ≤ L := by linarith
+  have h1 : 0 ≤ (N : ℝ) / Real.sqrt q := by positivity
+  have h2 : 0 ≤ (N : ℝ) ^ (4 / 5 : ℝ) := by positivity
+  have h3 : 0 ≤ Real.sqrt ((N : ℝ) * q) := Real.sqrt_nonneg _
+  have hkey : (N : ℝ) ≤ ((N : ℝ) / Real.sqrt q + Real.sqrt ((N : ℝ) * q)) * L := by
+    rcases h with hqL | hNq
+    · have hsL : Real.sqrt q ≤ L := by
+        calc Real.sqrt q ≤ Real.sqrt (L ^ 2) := Real.sqrt_le_sqrt hqL
+          _ = L := Real.sqrt_sq hL0
+      have : (N : ℝ) ≤ (N : ℝ) / Real.sqrt q * L := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hsq]
+        exact mul_le_mul_of_nonneg_left hsL hN0
+      nlinarith
+    · have hsN : (N : ℝ) ≤ Real.sqrt ((N : ℝ) * q) * L := by
+        have hsq2 : (N : ℝ) ^ 2 ≤ ((N : ℝ) * q) * L ^ 2 := by
+          nlinarith [mul_le_mul_of_nonneg_left hNq hN0]
+        calc (N : ℝ) = Real.sqrt ((N : ℝ) ^ 2) := (Real.sqrt_sq hN0).symm
+          _ ≤ Real.sqrt (((N : ℝ) * q) * L ^ 2) := Real.sqrt_le_sqrt hsq2
+          _ = Real.sqrt ((N : ℝ) * q) * L := by
+            rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hL0]
+      nlinarith
+  calc
+    _ ≤ N * L := ssum_log_bound84 N α
+    _ ≤ ((N : ℝ) / Real.sqrt q + Real.sqrt ((N : ℝ) * q)) * L * L :=
+      mul_le_mul_of_nonneg_right hkey hL0
+    _ ≤ _ := by nlinarith [sq_nonneg L, mul_nonneg h2 (sq_nonneg L),
+      mul_nonneg (add_nonneg h1 h3) (sq_nonneg L)]
+
 /-- LEAF: P0029 page 16, Proposition 4.1, display 4.8, for denominators q at most the length N,
 with the logarithm power two in place of the printed power four. Class HARD. There is a
 nonnegative C such that for every N at least two, every reduced fraction a over q with q from
@@ -128,4 +171,5 @@ end LeanLab.BhowmikGrimmelt2026
 
 #print axioms LeanLab.BhowmikGrimmelt2026.leaf_vaughan_log2_feed1124
 #print axioms LeanLab.BhowmikGrimmelt2026.vaughan_large_log2_feed1124
+#print axioms LeanLab.BhowmikGrimmelt2026.vaughan_log2_trivial_range_t11815
 #print axioms LeanLab.BhowmikGrimmelt2026.ssum_minor_log2_from_leaves
