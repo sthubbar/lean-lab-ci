@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_riemannZeta_zero_free_low
+import LeanLab.HelfgottMajor.ZetaFirstDisk748
 
 /-!
 # Split of `zeta_first_zero_box_mult_sum_le_one`
@@ -30,7 +31,42 @@ Hardy function, for instance its strict monotonicity on `[14.134, 14.135]`: two 
 theorem zeta_first_zero_line_unique {t t' : ℝ} (ht0 : 14.134 ≤ t) (ht1 : t ≤ 14.135)
     (ht0' : 14.134 ≤ t') (ht1' : t' ≤ 14.135) (hz : riemannZeta (1 / 2 + t * I) = 0)
     (hz' : riemannZeta (1 / 2 + t' * I) = 0) : t = t' := by
-  sorry
+  have hd (y : ℝ) (hl : 14.134 ≤ y) (hu : y ≤ 14.135) :
+      ‖(1 / 2 + (y : ℂ) * I) - (1 / 2 + (14.134 : ℂ) * I)‖ ≤ 0.009 := by
+    rw [add_sub_add_left_eq_sub, ← sub_mul, norm_mul, Complex.norm_I, mul_one]
+    rw [show (14.134 : ℂ) = ((14.134 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_sub]
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+    linarith
+  have hi := congrArg Complex.im
+    (LeanLab.HelfgottMajor.zeta_first_disk_unique (hd t ht0 ht1) (hd t' ht0' ht1') hz hz')
+  simpa using hi
+
+/-- A zeta zero within `0.009` of the anchor `1/2 + 14.134 i` has analytic order one.
+Transplanted from the proof of `zeta_first_disk_order_one` of
+`ZetaFirstIsolation748`, using `zeta_first_disk_derivative` and `zeta_first_slope_norm`
+from `ZetaFirstDisk748`. -/
+private lemma zeta_first_disk_order_one_aux {z : ℂ}
+    (hz : ‖z - (1 / 2 + (14.134 : ℂ) * I)‖ ≤ 0.009) (h0 : riemannZeta z = 0) :
+    analyticOrderNatAt riemannZeta z = 1 := by
+  let a : ℂ := 1 / 2 + (14.134 : ℂ) * I
+  let C := ∑ n ∈ Finset.Icc 1 10,
+    LeanLab.HelfgottMajor.zetaTenTerm a n * ((Real.log n : ℝ) : ℂ)
+  have hne : z ≠ 1 := by
+    intro he
+    have hi := (Complex.abs_im_le_norm (z - a)).trans hz
+    norm_num [he, a] at hi
+  have hd : deriv riemannZeta z ≠ 0 := by
+    intro he
+    have hb := LeanLab.HelfgottMajor.zeta_first_disk_derivative z hz
+    change ‖deriv riemannZeta z + C‖ ≤ 0.7 at hb
+    rw [he, zero_add] at hb
+    have hc : 0.75 ≤ ‖C‖ := LeanLab.HelfgottMajor.zeta_first_slope_norm
+    linarith
+  have hA : AnalyticAt ℂ riemannZeta z := by
+    apply DifferentiableOn.analyticAt (s := ({1} : Set ℂ)ᶜ) _ (isOpen_compl_singleton.mem_nhds hne)
+    exact fun w hw => (differentiableAt_riemannZeta hw).differentiableWithinAt
+  have horder := hA.analyticOrderAt_eq_one_of_zero_deriv_ne_zero h0 hd
+  simp [analyticOrderNatAt, horder]
 
 /-- LEAF: Backlund, Acta Math. 41 1918, the first zero of zeta is simple. MEDIUM, CITED, a one
 variable interval computation, for instance a nonzero derivative of the Hardy function on
@@ -39,7 +75,12 @@ variable interval computation, for instance a nonzero derivative of the Hardy fu
 theorem zeta_first_zero_line_simple {t : ℝ} (ht0 : 14.134 ≤ t) (ht1 : t ≤ 14.135)
     (hz : riemannZeta (1 / 2 + t * I) = 0) :
     analyticOrderNatAt riemannZeta (1 / 2 + t * I) ≤ 1 := by
-  sorry
+  apply le_of_eq
+  apply zeta_first_disk_order_one_aux _ hz
+  rw [add_sub_add_left_eq_sub, ← sub_mul, norm_mul, Complex.norm_I, mul_one]
+  rw [show (14.134 : ℂ) = ((14.134 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_sub]
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+  linarith
 
 /-- Split of `zeta_first_zero_box_mult_sum_le_one`, same statement, from the Backlund line LEAF
 and the two line LEAFs above. -/
