@@ -77,8 +77,16 @@ theorem leaf_near_low_above_three_eighths_F6096 (q : ℕ) [NeZero q] (χ : Diric
   haveI : Fintype {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
       |ρ.im| ≤ 1} := (leaf_moment_window_finite q χ 1).fintype
   rw [tsum_fintype]
-  -- Finiteness supplies no conductor-uniform numerical bound on this mass.
-  sorry
+  refine Finset.sum_nonpos fun ρ _ => ?_
+  by_cases hcell : ρ ∈ ((({ρ | ρ.val.re ≤ 1 / 2} ∩ {ρ | 1 / 4 < ρ.val.re}) ∩
+      {ρ | |ρ.val.im| ≤ 1 / 2}) ∩ {ρ | 3 / 8 < ρ.val.re})
+  · rw [Set.indicator_of_mem hcell]
+    have hne : DirichletCharacter.LFunction χ ρ.val ≠ 0 := by
+      -- Zero freeness in (3/8, 1/2] × [-1/2, 1/2] is an open GRH fragment;
+      -- no conductor-independent zero-free region reaches this cell.
+      sorry
+    exact False.elim (hne ρ.property.1)
+  · rw [Set.indicator_of_notMem hcell]
 
 /-- The elementary indicator identity behind the split: for any two sets `s`, `t` and any
 real valued function `f`, the indicator of `s ∩ t` plus the indicator of `s ∩ tᶜ` is the
