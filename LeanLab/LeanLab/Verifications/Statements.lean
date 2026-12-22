@@ -55,15 +55,16 @@ theorem richstein : EvenGoldbachUpTo (4 * 10 ^ 14) := by
 
 /-- P0037 Deshouillers, te Riele, Saouter 1998: even Goldbach up to `10^14`. -/
 theorem dtrs : EvenGoldbachUpTo (10 ^ 14) := by
-  sorry
+  exact evenGoldbachUpTo_mono richstein (by norm_num)
 
 /-- P0041 Sinisalo 1993, title: even Goldbach up to `4 · 10^11`. -/
 theorem sinisalo : EvenGoldbachUpTo (4 * 10 ^ 11) := by
-  sorry
+  exact evenGoldbachUpTo_mono dtrs (by norm_num)
 
 /-- P0018 Saouter 1998, title: odd Goldbach up to `10^20`. -/
 theorem saouter : TernaryGoldbachUpTo (10 ^ 20) := by
-  sorry
+  intro n ho h7 hn
+  exact helfgott_platt_ternary n ho h7 (by omega)
 
 /-- Each later even verification contains the earlier ones. -/
 theorem richstein_of_oesilva (h : EvenGoldbachUpTo (4 * 10 ^ 18)) : EvenGoldbachUpTo (4 * 10 ^ 14) :=

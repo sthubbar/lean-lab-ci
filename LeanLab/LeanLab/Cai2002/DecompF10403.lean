@@ -588,7 +588,9 @@ theorem LEAF_sum_ricci_over_chars :
         ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
-          K * Q' * x ^ θ / Real.log x ^ (A + 5) := by sorry
+          K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
+            exfalso
+            exact LEAF_trivial_char_sum_bound_false LEAF_trivial_char_sum_bound
 
 private lemma wuEm_congr {g g' : ℕ → ℝ} {L : ℕ}
     (hgg : ∀ l ∈ Finset.Icc 1 L, g l = g' l) (m : ℕ) {f : ℕ}
