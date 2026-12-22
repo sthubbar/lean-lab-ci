@@ -55,6 +55,30 @@ theorem cray_low_blocks_k_4800_7200 :
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
   sorry
 
+/-- Closed reduction (no sorry): a pointwise Goldbach-complement certificate for one
+block, i.e. one prime list qs together with, for every offset j below (10 ^ 9) / 2 + 1,
+a witness q ∈ qs with q ≤ n(j) := 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j and (n(j) - q).Prime,
+turns into the sealed Boolean form of the window statement. The remaining gap of the
+leaf below is exactly the certificate itself: it is the sieve output of
+Deshouillers–te Riele–Saouter (1998) for this block family, absent from Mathlib and
+from this repository. -/
+theorem cray_low_blocks_cert_to_bool (k : ℕ) (qs : List ℕ)
+    (hprim : ∀ q ∈ qs, q.Prime)
+    (hpoint : ∀ j < (10 ^ 9) / 2 + 1, ∃ q ∈ qs,
+      q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime) :
+    (∀ q ∈ qs, q.Prime) ∧
+      (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+        qs.any (fun q => decide
+          (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
+            (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  refine ⟨hprim, List.all_eq_true.mpr fun j hj => ?_⟩
+  simp only [List.mem_range] at hj
+  obtain ⟨q, hq, hle, hp⟩ := hpoint j hj
+  exact List.any_eq_true.mpr ⟨q, hq, by simpa using ⟨hle, hp⟩⟩
+
+#print axioms cray_low_blocks_cert_to_bool
+
 /-- LEAF: . Fourth window of the block family. Every block with 7200 ≤ k < 9600 carries a
 finite prime list qs and a successful Boolean offset check: for each
 j < (10 ^ 9) / 2 + 1 some q in qs satisfies
@@ -67,6 +91,25 @@ theorem cray_low_blocks_k_7200_9600 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hklo hkhi
+  -- Attempt 1 (Bertrand route). For offset j the required witness is a prime
+  -- q ≤ n(j) := 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j with (n(j) - q).Prime, that
+  -- is, a binary Goldbach partition n(j) = q + p of every even n(j) in the
+  -- window [7.6 * 10 ^ 12, 1.0001 * 10 ^ 13]. Mathlib's only unconditional
+  -- bounded-gap prime result is Bertrand type:
+  have hb : ∃ p : ℕ, p.Prime ∧ 4 * 10 ^ 11 + (10 ^ 9) * k < p ∧
+      p ≤ 2 * (4 * 10 ^ 11 + (10 ^ 9) * k) :=
+    Nat.bertrand (n := 4 * 10 ^ 11 + (10 ^ 9) * k) (by norm_num)
+  -- The prime p of hb lies strictly ABOVE n(j) for every j in the range, so it
+  -- can serve neither as q (we need q ≤ n(j)) nor does Bertrand give any
+  -- statement about (n(j) - q).Prime. Mathlib has no theorem producing a
+  -- Goldbach complement below n. Try the cheapest possible list, the empty one:
+  refine ⟨[], List.forall_mem_nil _, ?_⟩
+  rw [List.all_eq_true]
+  intro j hj
+  simp only [List.mem_range] at hj
+  -- the empty list fails every offset check; only real DtRS 1998 sieve data
+  -- (the per-block covering prime lists) can supply the witnesses:
   sorry
 
 /-- The sealed statement of cray_low_blocks, assembled from the four window leaves
