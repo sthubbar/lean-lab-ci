@@ -19,7 +19,11 @@ set_option Elab.async false
 every even offset from 782100000 through 782119998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part1_0 : ∀ x : ℕ, 782100000 ≤ x → x ≤ 782119998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hx0 hx1 he
+      exact LeanLab.DtRS1998.Certificate294.offset_window (x0 := 782100000) (x1 := 782119998) (lo := 782100189) (W := 419349)
+        (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+        (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: P0037 page 207, the F recurrence, second sub-window of window1564_part1:
 every even offset from 782120000 through 782139998 has a prime small complement
