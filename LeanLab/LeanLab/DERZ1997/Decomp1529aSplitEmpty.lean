@@ -8,6 +8,7 @@ One LEAF remains: the right half strip band, a certified numerical verification.
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.DERZ1997.Decomp1529a
+import LeanLab.HelfgottMajor.Feed1122ZetaEM4
 
 namespace LeanLab.DERZ1997.Decomp1529aSplitEmpty
 open Complex LeanLab.DERZ1997.Decomp1529a
@@ -19,7 +20,28 @@ zeros in the rectangle `[1/2, 1] x [4, 14]`, or the RH verifications of Backlund
 later Platt and Trudgian 2021, suffices. Class HARD. -/
 theorem zeta_right_band_ne_zero {ρ : ℂ} (hre : 1/2 < ρ.re) (hre1 : ρ.re < 1)
     (hlo : 4 < |ρ.im|) (hhi : |ρ.im| < 14) : riemannZeta ρ ≠ 0 := by
-  sorry
+  intro hz
+  rcases le_or_gt 0 ρ.im with hnonneg | hneg
+  · have h4 : 4 < ρ.im := by
+      rwa [abs_of_nonneg hnonneg] at hlo
+    have h14 := LeanLab.HelfgottMajor.Feed1122ZetaEM4.zeta_zero_free_four_fourteen
+      ρ hz (by linarith) hre1 h4
+    rw [abs_of_nonneg hnonneg] at hhi
+    linarith
+  · have hconj : riemannZeta (starRingEnd ℂ ρ) = 0 := by
+      rw [riemannZeta_conj, hz, map_zero]
+    have him_conj : (starRingEnd ℂ ρ).im = -ρ.im := by simp
+    have h4 : 4 < (starRingEnd ℂ ρ).im := by
+      rw [him_conj]
+      have hh := hlo
+      rw [abs_of_neg hneg] at hh
+      linarith
+    have h14 := LeanLab.HelfgottMajor.Feed1122ZetaEM4.zeta_zero_free_four_fourteen
+      (starRingEnd ℂ ρ) hconj (lt_trans (by norm_num : (0 : ℝ) < 1 / 2) hre) hre1 h4
+    rw [him_conj] at h14
+    have hh := hhi
+    rw [abs_of_neg hneg] at hh
+    linarith
 
 /-- The parent `zetaZeros_eq_empty`, proved from the single LEAF and the proved helpers.
 CONDITIONAL ON the LEAF `zeta_right_band_ne_zero`. -/
