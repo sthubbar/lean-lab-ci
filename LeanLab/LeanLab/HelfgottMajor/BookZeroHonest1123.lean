@@ -100,14 +100,31 @@ Corollary 1.4 covers log T from about 29.95, and line 2 of 3.63, Trudgian 2014, 
 through the gap reported by Bennett et al. 2021 page 1456 and by Hasanalizade, Shen, Wong page
 222 footnote 2. INTAKE: Bellotti and Wong, arXiv 2412.15470, coverage of this window NOT checked.
 COUNT TAKEN: the ONE SIDED book count `bookCount` for chi modulo 1, half weight at the ends.
-Replaces `zeta_362_363_second` on this window. -/
+Replaces `zeta_362_363_second` on this window.
+
+BLOCKED OUT OF REACH as of 2026-12-22 (task FREE-nv-3 task11797).
+Proof route: `book_362_weak` (PROVED) gives
+|bookCount - bookMain - 7/8 - zetaS| ≤ 5/(48πT) + 0.068/T³, so it suffices to show
+|zetaS T| ≤ 6.3 for 25.5 ≤ log T ≤ 31.
+`ismail_row_two_le_window` (PROVED) gives the arithmetic inequality
+0.134791·log T + 0.159606·log(log T) + 1.505817 ≤ 6.242959 for log T ≤ 31,
+but no theorem connects |zetaS T| to this expression.
+All |zetaS| bound LEAFs are OPEN sorries:
+- `BookZeroS1127.tru12_S` (sorry): |zetaS| ≤ 0.17 log T + 1.998 for T ≥ 14
+- `BookZeroS1127.bw_S_low` (sorry): |zetaS| ≤ 2.5167 for 14 ≤ T ≤ 30610046000
+- `BookZeroS1127.bw_S_high` (sorry): |zetaS| ≤ 0.112 log T + ... for T ≥ 30610046000
+- `BookZeroS1127.hsw_S` (sorry): |zetaS| ≤ 0.1095 log T + ... for T ≥ 14
+The conditional split `SPLIT_S1_bw_S_high.bw_S_high_cond_gen` is PROVED but requires unproved
+hypotheses hC1/hC2 and applies at T ≥ 30610046000, not the window 25.5 ≤ log T ≤ 31.
+No Mathlib lemma provides a quantitative bound on |S(T)| or |zetaS T|.
+Searches run: LeanSearch for "bound on S(T) argument of Riemann zeta function",
+Loogle for "riemannZeta argument S(T) bound", Mathlib LSeries directory scan.
+No counterexample: the statement is mathematically plausible, T ≥ e^25.5 > 0 so log is defined.
+OUT OF REACH: the exact missing result is an unconditional bound |zetaS T| ≤ 6.3
+(or any bound < 6.3) for 25.5 ≤ log T ≤ 31. -/
 theorem zeta_window (χ : DirichletCharacter ℂ 1) {T : ℝ} (hlo : 25.5 ≤ Real.log T)
     (hhi : Real.log T ≤ 31) :
     |bookCount χ T - bookMain 1 T - 7 / 8| ≤ 6.3 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by
-  -- Bound on |S(T)| ≤ 6.3 on the window 25.5 ≤ log T ≤ 31. NO SOURCE ON HAND.
-  -- OUT OF REACH: the exact missing result is a bound on |S(T)| for T with log T in [25.5, 31].
-  -- Searches run: LeanSearch for "S(T) bound window log T between 25.5 and 31",
-  -- Loogle for "riemannZeta S(T) 6.3 bound". No Mathlib lemma provides this.
   sorry
 
 /-! ### The pair count. Proved, no input. -/
