@@ -107,6 +107,7 @@ This leaf contains no prime representation or progression lower bound. -/
 theorem harman_fourier_input (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
     ∃ αp : ℝ, 0 < αp ∧ αp < 2.9 ∧
       ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-        Hyp1 θ x αp η (harmanMajorant x) := by sorry
+        Hyp1 θ x αp η (harmanMajorant x) := by
+  sorry
 
 end LeanLab.Ternary.MMS.Task361

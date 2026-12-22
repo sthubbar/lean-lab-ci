@@ -116,6 +116,8 @@ def decls(text, keep_full=False):
         cut = len(body)
         for tok in (" where", "\n  |"):
             j = body.find(tok)
+            # ABSOLUTE VALUE LINE, W5000 L5 job 121, lrefresh 20261222T1745Z: "  |x| <= 1" cut the sealed text; in a theorem a bar is a match arm only with => before the :=
+            if j != -1 and tok == "\n  |" and kind in ("theorem", "lemma") and "=>" not in body[j:j + assign_at(body[j:])]: j = -1
             if j != -1: cut = min(cut, j)
         cut = min(cut, assign_at(body))
         ns = re.findall(r"^\s*namespace\s+(\S+)", text[:m.start()], re.M)
