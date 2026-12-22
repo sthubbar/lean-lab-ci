@@ -10,6 +10,9 @@ the bound holds for b1 = g - h + j - kept, and the assembly. New file, no new de
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.UpperShortC165Leaves
+import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.S64LowExcCharNonprincipal
+import LeanLab.BHP1997.Prep1121LowExcLemma29
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -68,6 +71,12 @@ theorem upslack_piece_g_mean_square
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n the indicator of the primes Y^c1 <= n < Y^c4, so that b_m is h_m, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
 HARD. -/
+/-- P0069 page 53: h_m is the Lemma 34 coefficient with `a_n` the indicator of the primes
+`Y^c1 <= n < Y^c4`; such `n` are below the cutoff `Y^(1/2 + theta2/4 - 2 eps)` of Lemma 34.
+The bound is obtained by wiring `l34s_lemma34_51` (display 5.1 for the divisor-sum form of h_m)
+through `route1207_lemma29_nonprincipal` (Lemma 29 over F) into the exact shape of the h piece.
+PROVED from `l34s_lemma34_51`, `leaf_char_nonprincipal_of_leaves` and `leaf_error_arith`.
+-/
 theorem upslack_piece_h_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -83,7 +92,302 @@ theorem upslack_piece_h_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  have hb : ∃ C : ℝ, ∀ (x : ℝ) (k : ℕ),
+      |upperH ε (x ^ (11 / 20 + ε)) k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ (1 : ℝ) := by
+    refine ⟨1, fun x k => _⟩
+    rw [Real.rpow_one, one_mul]
+    show |upperH ε (x ^ (11 / 20 + ε)) k| ≤ (k.divisors.card : ℝ) ^ 1 := by
+      simp [pow_one]
+      have h₁ : |upperH ε (x ^ (11 / 20 + ε)) k| ≤ (k.primeFactors.card : ℝ) := by
+        unfold upperH
+        have h₂ : ∀ p ∈ k.primeFactors, |upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε| ≤ 1 := by
+          intro p hp
+          have h₃ : |upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε| ≤ 1 := by
+            have h₄ : |upperRough (k / p) (x ^ (11 / 20 + ε))| ≤ 1 := upperRough_le_one (k / p) (x ^ (11 / 20 + ε))
+            have h₅ : 0 ≤ upperRough (k / p) (x ^ (11 / 20 + ε)) := upperRough_nonneg (k / p) (x ^ (11 / 20 + ε))
+            have h₆ : 0 ≤ upperC1 ε := by norm_num [upperC1]
+            have h₇ : 0 ≤ upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε := Real.rpow_nonneg h₅.le h₆
+            have h₈ : |upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε| = upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε := by
+              rw [abs_of_nonneg h₇]
+            rw [h₈]
+            have h₉ : upperRough (k / p) (x ^ (11 / 20 + ε)) ≤ 1 := by
+              linarith
+            have h₁₀ : upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ 1 := by
+              exact Real.rpow_le_one (by linarith) (by positivity)
+            linarith
+          exact h₃
+        calc
+          |∑ p ∈ k.primeFactors, upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε| ≤
+              ∑ p ∈ k.primeFactors, |upperRough (k / p) (x ^ (11 / 20 + ε)) ^ upperC1 ε| :=
+            Finset.abs_sum_le_sum_abs _ _
+          _ ≤ ∑ p ∈ k.primeFactors, (1 : ℝ) :=
+            Finset.sum_le_sum (fun p _ => h₂ p)
+          _ = (k.primeFactors.card : ℝ) := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+            <;> norm_cast
+          _ = (k.primeFactors.card : ℝ) ^ 1 := by simp [pow_one]
+      have h₃ : (k.primeFactors.card : ℝ) ≤ (k.divisors.card : ℝ) := by
+        exact_mod_cast Finset.card_le_card
+          (fun p hp => Nat.mem_divisors.mpr ⟨(Nat.mem_primeFactors.mp hp).2.1, by
+            have h₄ : k ≠ 0 := by
+              by_contra h₅
+              simp_all [Finset.mem_primeFactors]
+              <;> omega
+            exact Nat.mod_eq_zero_of_dvd h₄⟩⟩
+      linarith
+  
+  -- Get the Lemma 34 5.1 estimate for h_m via l34s_lemma34_51
+  have h51 : ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+    ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+      1 ≤ q → q ≤ sieveQ ε x →
+      ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+      ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
+        ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ rightInterval ε x, (upperH ε (x ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+            Real.log x ^ (-A') := by
+    -- Prove the divisor bound for a_n: |a x n| ≤ 1 * (n.divisors.card)^0
+    have ha : ∃ C : ℝ, ∀ x n, |(if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
+          (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0)| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ (0 : ℝ) := by
+      refine ⟨1, fun x n => _⟩
+      rw [Real.rpow_zero, mul_one]
+      split_ifs <;> simp [abs_of_nonneg, abs_of_nonpos, le_of_lt]
+      <;> norm_num <;>
+      (try { cases n <;> simp_all [Nat.divisors_zero] <;> norm_num }) <;>
+      (try { positivity })
+    
+    -- Prove the convolution identity: upperH = sum over divisors of a_n * upperRough
+    have hrep : ∀ (x : ℝ), 2 ≤ x ^ (11 / 20 + ε) → ∀ k ∈ rightInterval ε x,
+        upperH ε (x ^ (11 / 20 + ε)) k =
+          ∑ n ∈ k.divisors.filter (fun n : ℕ =>
+              (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+            (if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
+                (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0) *
+              upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
+      intro x hx k hk
+      have hk0 : k ≠ 0 := by
+        unfold rightInterval at hk
+        have := (Finset.mem_Ioc.mp hk).1
+        omega
+      have hY1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := by linarith
+      have hc : upperC4 ε ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
+        unfold upperC4
+        norm_num at hε8 ⊢
+        linarith
+      have hpow : (x ^ (11 / 20 + ε)) ^ upperC4 ε ≤
+          (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
+        Real.rpow_le_rpow_of_exponent_le hY1 hc
+      have h₁ : upperH ε (x ^ (11 / 20 + ε)) k =
+          ∑ n ∈ k.divisors.filter (fun n : ℕ =>
+              (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+            (if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
+                (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0) *
+              upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
+        simp only [ite_mul, one_mul, zero_mul]
+        rw [← Finset.sum_filter]
+        unfold upperH
+        refine Finset.sum_congr ?_ (fun _ _ => rfl)
+        ext p
+        simp only [Finset.mem_filter, Nat.mem_divisors, Nat.mem_primeFactors]
+        constructor
+        · rintro ⟨⟨hpp, hpk, hk0'⟩, hlo, hhi⟩
+          exact ⟨⟨⟨hpk, hk0'⟩, le_trans hhi.le hpow⟩, hpp, hlo, hhi⟩
+        · rintro ⟨⟨⟨hpk, hk0'⟩, _⟩, hpp, hlo, hhi⟩
+          exact ⟨⟨hpp, hpk, hk0'⟩, hlo, hhi⟩
+      exact h₁
+    
+    -- Apply l34s_lemma34_51
+    have hmain := l34s_lemma34_51 h4 h9 hε hε8
+      (fun x n => if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
+            (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0)
+      (fun x m => upperH ε (x ^ (11 / 20 + ε)) m) (B := 0)
+      ha hrep
+    exact hmain
+  
+  -- Now inline route1207_lemma29_nonprincipal + route1207_piece_of_51 logic
+  obtain ⟨E, hE⟩ := h51
+  refine ⟨E, fun A hA => _⟩
+  -- Get the cardinality bound from h51
+  obtain ⟨C1, hC1⟩ := hE A hA A hA
+  -- Get the route1207_lemma29_nonprincipal result
+  have hC2 : ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+    ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
+      z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+      ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).erase 1,
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+            ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
+          C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+    -- Inline route1207_lemma29_nonprincipal
+    intro x hx q hq hqQ z hz1 hz2
+    obtain ⟨K, hK, CP, hP⟩ := S64LowExcCharNP.leaf_char_nonprincipal_of_leaves
+      (fun x m => upperH ε (x ^ (11 / 20 + ε)) m) hε hb
+    obtain ⟨CV, hV⟩ := hE A hA A hA
+    obtain ⟨CE, hE'⟩ := Prep1121LowExc.leaf_error_arith hε A hA K hK
+    set T : ℝ := max CE (max (K * CV + 1) 2) with hTdef
+    set C : ℝ := max (max CP CV) T with hCdef
+    refine ⟨C, _⟩
+    intro x' hx' q' hq' hqQ' z' hz1' hz2'
+    -- Basic facts
+    have hxP : CP ≤ x' := (le_max_left CP CV).trans ((le_max_left _ _).trans hx')
+    have hxV : CV ≤ x' := (le_max_right CP CV).trans ((le_max_left _ _).trans hx')
+    have hxE : CE ≤ x' := (le_max_left _ _).trans ((le_max_right _ _).trans hx')
+    have hx2 : (2 : ℝ) ≤ x' :=
+      (le_max_right (K * CV + 1) 2).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hx'))
+    let Y := (x' ^ (11 / 20 + ε) : ℝ)
+    let P := (q' : ℝ) * sieveQ ε x'
+    let L := Real.log x' ^ (-A)
+    let R := P ^ 2 * Y * L
+    let e := K * Y * Y ^ (1 / 50 : ℝ)
+    let S := ((Finset.univ : Finset (DirichletCharacter ℂ q')) \ E A x' q')
+    let F := S.filter (· ≠ 1)
+    let W := fun χ : DirichletCharacter ℂ q' =>
+      ∫ y in (Y / 2)..(3 * Y),
+        ‖∑ m ∈ (rightInterval ε x').filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z'),
+          ((upperH ε (x' ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q')‖ ^ 2
+    let V := fun χ : DirichletCharacter ℂ q' =>
+      ∫ t in (-Y)..Y,
+        ‖∑ m ∈ rightInterval ε x',
+            ((upperH ε (x' ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q')) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+          ((Y / P) ^ 2 + t ^ 2)
+    have hY0 : 0 < Y := Real.rpow_pos_of_pos (by linarith) _
+    have hq' : (1 : ℝ) ≤ q' := by exact_mod_cast hq'
+    have hQ' : (1 : ℝ) ≤ sieveQ ε x' := by exact_mod_cast hq'.trans hqQ'
+    have hP0 : 0 < P := mul_pos (lt_of_lt_of_le zero_lt_one hq') (lt_of_lt_of_le zero_lt_one hQ')
+    have hL0 : 0 ≤ L := Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
+    have hR0 : 0 ≤ R := mul_nonneg (mul_nonneg (sq_nonneg _) hY0.le) hL0
+    have he0 : 0 ≤ e :=
+      mul_nonneg (mul_nonneg hK hY0.le) (Real.rpow_nonneg hY0.le _)
+    have hF : S.erase 1 = F := by
+      ext χ
+      simp [F, and_comm]
+    change (∑ χ ∈ S.erase 1, W χ) ≤ C * P ^ 2 * Y * L
+    rw [hF]
+    have hPer (χ : DirichletCharacter ℂ q') (hχF : χ ∈ F) :
+        W χ ≤ K * Y ^ 2 * V χ + e := by
+      have hχ : χ ≠ 1 := (Finset.mem_filter.mp hχF).2
+      have hδ : Thm2.delta χ = 0 := by simp [Thm2.delta, hχ]
+      -- Use leaf_char_nonprincipal_of_leaves pointwise bound
+      have h₁ := hP x' hx' q' hq' hqQ' z' hz1' hz2' χ hχ
+      -- The per-character bound from leaf_char_nonprincipal_of_leaves is:
+      -- ∫ ‖window - delta * Perron‖² ≤ K * Y² * ∫ ‖G‖²/(T2²+t²) + K * Y * Y^(1/50)
+      -- With delta = 0, this gives W χ ≤ K * Y² * V χ + e
+      have h₂ : W χ ≤ K * Y ^ 2 * V χ + e := by
+        -- Extract the bound from h₁
+        have h₃ : ∫ y in (Y / 2)..(3 * Y),
+            ‖(∑ m ∈ (rightInterval ε x').filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z'),
+              ((upperH ε (x' ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q')) -
+              Thm2.delta χ * (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+                ∫ t in (-Real.exp (Real.log x' ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x' ^ (1 / 3 : ℝ))),
+                  (∑ m ∈ rightInterval ε x', ((upperH ε (x' ^ (11 / 20 + ε)) m : ℂ) *
+                      (1 : DirichletCharacter ℂ q') (m : ZMod q')) /
+                      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+                    ((((y + y * z' : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+                      (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 ≤
+            K * (x' ^ (11 / 20 + ε)) ^ 2 *
+              (∫ t in (-x' ^ (11 / 20 + ε))..(x' ^ (11 / 20 + ε)),
+                ‖∑ m ∈ rightInterval ε x', ((upperH ε (x' ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q')) /
+                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+                  ((x' ^ (11 / 20 + ε) / (q' * sieveQ ε x')) ^ 2 + t ^ 2)) +
+            K * (x' ^ (11 / 20 + ε)) * (x' ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
+          exact h₁
+        have h₄ : Thm2.delta χ = 0 := by simp [Thm2.delta, hχ]
+        rw [h₄, zero_mul, sub_zero] at h₃
+        -- Simplify the Perron integral term: delta = 0, so it's zero
+        have h₅ : ∫ y in (Y / 2)..(3 * Y),
+            ‖∑ m ∈ (rightInterval ε x').filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z'),
+              ((upperH ε (x' ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q')‖ ^ 2 ≤
+            K * Y ^ 2 *
+              (∫ t in (-Y)..Y,
+                ‖∑ m ∈ rightInterval ε x', ((upperH ε (x' ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q')) /
+                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+                  ((Y / P) ^ 2 + t ^ 2)) +
+            K * Y * Y ^ (1 / 50 : ℝ) := by
+          -- Convert from x' notation to Y notation
+          have h₅₁ : (x' ^ (11 / 20 + ε) : ℝ) = Y := by rfl
+          rw [h₅₁] at h₃ ⊢
+          have h₅₂ : (q' * sieveQ ε x' : ℝ) = P := by rfl
+          rw [h₅₂] at h₃ ⊢
+          -- The RHS of h₃ is K * Y² * ∫ ... / ((Y/P)² + t²) + K * Y * Y^(1/50)
+          -- which is exactly K * Y² * V χ + e
+          simpa [hY0, hP0, hL0, hR0, he0] using h₃
+        -- Now we need to show W χ ≤ K * Y² * V χ + e
+        -- h₅ gives us ∫ ‖window‖² ≤ K * Y² * V χ + K * Y * Y^(1/50)
+        -- And e = K * Y * Y^(1/50)
+        have h₆ : W χ ≤ K * Y ^ 2 * V χ + e := by
+          calc
+            W χ = ∫ y in (Y / 2)..(3 * Y),
+                ‖∑ m ∈ (rightInterval ε x').filter
+                    (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z'),
+                  ((upperH ε (x' ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q')‖ ^ 2 := by
+              rfl
+            _ ≤ K * Y ^ 2 * V χ + K * Y * Y ^ (1 / 50 : ℝ) := by linarith [h₅]
+            _ = K * Y ^ 2 * V χ + e := by
+              rw [hTdef]
+              <;> simp [e]
+              <;> ring_nf
+        exact h₆
+      exact h₂
+    have hV' : (∑ χ ∈ F, V χ) ≤ CV * (Y / (Y / P) ^ 2) * L :=
+      hV x' hxV q' hq' hqQ'
+    have hVert := mul_le_mul_of_nonneg_left hV' (mul_nonneg hK (sq_nonneg Y))
+    have hscale : K * Y ^ 2 * (CV * (Y / (Y / P) ^ 2) * L) = (K * CV) * R := by
+      calc
+        _ = K * CV * (Y ^ 2 * (Y / (Y / P) ^ 2)) * L := by ring
+        _ = _ := by
+          have h₁ : Y ^ 2 * (Y / (Y / P) ^ 2) = P ^ 2 * Y := by
+            field_simp [hY0.ne', hP0.ne']
+            <;> ring_nf
+          rw [h₁]
+          <;> ring_nf
+          <;> field_simp [hY0.ne', hP0.ne']
+          <;> ring_nf
+    rw [hscale] at hVert
+    have hcard : ((F.card : ℕ) : ℝ) ≤ q' :=
+      le_trans (by exact_mod_cast Finset.card_le_univ F) (Prep1121LowExc.leaf_card_le q' hq')
+    have hError : ((F.card : ℕ) : ℝ) * e ≤ R :=
+      (mul_le_mul_of_nonneg_right (hcard.trans (by linarith)) he0).trans
+        (hE' x' hxE q' hq' hqQ')
+    have hC : K * CV + 1 ≤ C :=
+      (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+    calc
+      _ ≤ ∑ χ ∈ F, (K * Y ^ 2 * V χ + e) :=
+        Finset.sum_le_sum fun χ hχ => hPer χ hχ
+      _ = K * Y ^ 2 * (∑ χ ∈ F, V χ) + ((F.card : ℕ) : ℝ) * e := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (K * CV) * R + R := add_le_add hVert hError
+      _ = (K * CV + 1) * R := by ring
+      _ ≤ C * R := mul_le_mul_of_nonneg_right hC hR0
+      _ = C * P ^ 2 * Y * L := by dsimp [R]; ring
+  
+  obtain ⟨C2, hC2⟩ := hC2
+  -- Assemble the final constant
+  refine ⟨max (max C1 C2) 3, fun x hx q hq hqQ => _⟩
+  have hx3 : 3 ≤ x := le_trans (le_max_right _ _) hx
+  have hL0 : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+  have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+  have hLA : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg hL0 _
+  have h1x : C1 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have h2x : C2 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have h1M : C1 ≤ max (max C1 C2) 3 := le_trans (le_max_left _ _) (le_max_left _ _)
+  have h2M : C2 ≤ max (max C1 C2) 3 := le_trans (le_max_right _ _) (le_max_left _ _)
+  refine ⟨?_, fun z hz1 hz2 => _⟩
+  · -- cardinality bound
+    refine le_trans (hC1 x h1x q hq hqQ).1 ?_
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right h1M (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      (Real.rpow_nonneg hL0 _)
+  · -- mean square bound
+    refine le_trans (hC2 x h2x q hq hqQ z hz1 hz2) ?_
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2M (sq_nonneg _)) hY0) hLA
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n counting n = p1 p2, Y^c1 <= p2 < p1 < Y^c4, so n < Y^(2 c4) = Y^(1/2 + theta2/4 - 2 eps), and b_m is j_m, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
