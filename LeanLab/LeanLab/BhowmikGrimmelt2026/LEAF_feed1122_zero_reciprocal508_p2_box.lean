@@ -14,6 +14,8 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import LeanLab.PNTPort.ZetaZeros.Sym
+import LeanLab.HelfgottMajor.Feed1122ZetaLowBox
+import LeanLab.PNTPort.DirichletZF.SiegelSigns
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -22,12 +24,22 @@ open Complex
 /-- LEAF: P0029 page 11 display 3.7, the zeta case of the low zero gap, reduced by the
 functional equation and conjugation to the quarter box: zeta has no zero with
 `1/2 ≤ Re s < 1` and `0 ≤ Im s ≤ 1`. Classical, Titchmarsh chapter 15, the first zero
-having ordinate about `14.13`; a proof needs an explicit numerical nonvanishing argument,
-for instance an Euler Maclaurin approximation with a Lipschitz grid over the box. Class
-HARD. -/
+having ordinate about `14.13`. Here the existing second order Euler Maclaurin
+estimate handles positive heights and the real sign handles height zero. -/
 theorem leaf_zeta_quarter_box508 :
     ∀ s : ℂ, 1 / 2 ≤ s.re → s.re < 1 → 0 ≤ s.im → s.im ≤ 1 → riemannZeta s ≠ 0 := by
-  sorry
+  intro s hσ hσ' hi hi'
+  have hs₀ : 0 < s.re := by linarith
+  rcases eq_or_lt_of_le hi with hzero | hpos
+  · have hs : s = (s.re : ℂ) := by
+      apply Complex.ext <;> simp [← hzero]
+    rw [hs]
+    intro hz
+    have hneg := (LeanLab.PNTPort.DirichletZF.riemannZeta_real_neg hs₀ hσ').2
+    rw [hz] at hneg
+    exact (lt_irrefl 0) hneg
+  · exact LeanLab.HelfgottMajor.Feed1122ZetaLowBox.riemannZeta_ne_zero_lowbox
+      s hs₀ hσ' hpos hi'
 
 /-- The quarter box gives the whole strip at height at most one, by the functional
 equation and conjugation symmetry. CONDITIONAL ON `leaf_zeta_quarter_box508`. -/

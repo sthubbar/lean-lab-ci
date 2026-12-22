@@ -5,6 +5,7 @@ The sharp explicit formula remains a named conditional input.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.RouteCount508
+import LeanLab.BhowmikGrimmelt2026.Decomp508a
 
 namespace LeanLab.BhowmikGrimmelt2026
 

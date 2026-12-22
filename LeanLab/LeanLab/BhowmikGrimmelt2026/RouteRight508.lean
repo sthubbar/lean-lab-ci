@@ -8,7 +8,7 @@ of the window, where the Jensen count of the lab port `U1482Jensen` applies dire
 left half needs the functional equation and is not treated here.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BhowmikGrimmelt2026.Decomp508a
+import LeanLab.BhowmikGrimmelt2026.RoutePrimitives508
 import LeanLab.PNTPort.DirichletZF.U1482Jensen
 
 namespace LeanLab.BhowmikGrimmelt2026
