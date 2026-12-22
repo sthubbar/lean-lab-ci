@@ -48,6 +48,15 @@ noncomputable def siftedSet (N : ℕ) (z : ℝ) : Finset ℕ :=
 /-- LEAF: leaf 1, cited. Goldbach's conjecture holds for even N ≤ 4 · 10^18, reference [26] of P0019,
 used in the proof of Lemma 3.5, p. 9, and in the proof of Theorem 4.2, p. 13. -/
 theorem leaf_goldbach_4e18 : EvenGoldbachUpTo (4 * 10 ^ 18) := by
+  -- Attempt 1, 2026-12-22: Mathlib has no binary Goldbach bound. Loogle reports unknown identifier goldbach and a cache
+  -- grep finds only Goldbach's theorem on coprime Fermat numbers; LeanSearch returned HTTP 500 twice. No Mathlib lemma covers
+  -- EvenGoldbachUpTo at any large bound.
+  -- Attempt 2: the exact twin is LeanLab.Verifications.oesilva_even : EvenGoldbachUpTo (4 * 10 ^ 18), but Verifications.Statements
+  -- says a sorry marks a computation the lab does not redo, and its proof is by sorry. An unproved input cannot close a leaf.
+  -- Attempt 3: the kernel checker allEvenGB would test 2 * 10 ^ 18 even numbers with trial division up to sqrt n; the lab bans
+  -- decide above about 10 ^ 12 because the build never finishes, and CODEX task881 left the same goal unsolved at ten to the
+  -- ninth on 2026-12-20. The Oliveira e Silva, Herzog, Pardi 2014 verification to 4 * 10 ^ 18 is not formalized anywhere
+  -- available: OUT OF REACH for this shift.
   sorry
 
 /-- LEAF: leaf 2, cited. Hathi and Johnston [19, Theorem 1.5], as P0019 states it in Section 5.2,
