@@ -54,7 +54,7 @@ lemma decomp338_finite_cutoffs (θ : ℕ → ℝ) (hθ : ∀ i, 0 < θ i)
 
 
 /-- The printed lower mass profile is positive at every index, first memoir page 89. -/
-lemma decomp338_head_mass_pos (i : ℕ) : 0 < (decomp305HeadMass i : ℝ) / 100 := by
+lemma decomp338_head_mass_pos_dup (i : ℕ) : 0 < (decomp305HeadMass i : ℝ) / 100 := by
   rcases i with _ | i
   · norm_num [decomp305HeadMass]
   rcases i with _ | i
@@ -83,7 +83,7 @@ lemma decomp338_block_moment_sequence (h : ℕ → ℕ) :
         (∑ p ∈ (Ioc (e (i + 1)) (e i)).filter Nat.Prime, nuN (h q) p) ≤
           (decomp305HeadMass i : ℝ) / 100 := by
     obtain ⟨W, hW, hWprop⟩ := decomp338_finite_cutoffs
-      (fun i => (decomp305HeadMass i : ℝ) / 100) decomp338_head_mass_pos
+      (fun i => (decomp305HeadMass i : ℝ) / 100) decomp338_head_mass_pos_dup
       (1 / ((q : ℝ) + 1)) (by positivity) (q + 1) (q + 4)
     obtain ⟨e, he, he0, heq, hblocks⟩ := hWprop (h q) W le_rfl
     exact ⟨W, e, he, he0, heq, fun i hi => ⟨(hblocks i hi).1, (hblocks i hi).2.1⟩⟩
@@ -167,7 +167,7 @@ lemma decomp338_actual_head_sequence (h : ℕ → ℕ) :
 
 /-- Auxiliary cumulative mass identity for second memoir pages 99 and 109.
 Disjoint successive prime intervals telescope to the entire retained prime interval. -/
-lemma decomp338_prime_mass_telescopes (x : ℕ → ℝ) (e : ℕ → ℕ)
+lemma decomp338_prime_mass_telescopes_dup (x : ℕ → ℝ) (e : ℕ → ℕ)
     (he : Antitone e) (n : ℕ) :
     (∑ i ∈ range n, ∑ p ∈ (Ioc (e (i + 1)) (e i)).filter Nat.Prime, x p) =
       ∑ p ∈ (Ioc (e n) (e 0)).filter Nat.Prime, x p := by
@@ -189,13 +189,13 @@ lemma decomp338_prime_mass_telescopes (x : ℕ → ℝ) (e : ℕ → ℕ)
 
 /-- Auxiliary cumulative budget for second memoir page 99 formula 18.3.
 The printed block upper masses leave the strict margin 0.02 in each later crude budget. -/
-lemma decomp338_cumulative_mass_budget (h : ℕ) (e : ℕ → ℕ) (he : Antitone e)
+lemma decomp338_cumulative_mass_budget_dup (h : ℕ) (e : ℕ → ℕ) (he : Antitone e)
     (n : ℕ) (hn : 3 ≤ n)
     (hm : ∀ i < n, (∑ p ∈ (Ioc (e (i + 1)) (e i)).filter Nat.Prime, nuN h p) ≤
       (decomp305HeadMass i : ℝ) / 100) :
     (∑ p ∈ (Ioc (e n) (e 0)).filter Nat.Prime, nuN h p) ≤
       (n : ℝ) / 2 + 0.48 := by
-  rw [← decomp338_prime_mass_telescopes (nuN h) e he n,
+  rw [← decomp338_prime_mass_telescopes_dup (nuN h) e he n,
     ← decomp305_head_mass_sum hn]
   apply sum_le_sum
   intro i hi
