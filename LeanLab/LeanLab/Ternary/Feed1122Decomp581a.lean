@@ -23,6 +23,28 @@ theorem shortIntervalPNT_reference :
       |Real.log x * (((ints x (x + Task379.referenceLength x)).filter
           (fun n : ℕ => n.Prime ∧ a < (n : ℝ) ∧ (n : ℝ) < b)).card : ℝ) - (b - a)| ≤
         ε * Task379.referenceLength x := by
+  intro ε hε
+  -- PROOF ATTEMPT -- stuck on a missing deep input, see PROGRESS.md BLOCKED note.
+  --
+  -- Set L := referenceLength x = x * exp(-sqrt(log x)) = x ^ (1 - o(1)). The counted primes are
+  -- exactly the primes in (a, b) ∩ [x, x + L], so the goal is the short-interval prime number
+  -- theorem
+  --     π(b) - π(a) = (b - a) / log x + o(L / log x)
+  -- uniformly for every subinterval [a, b] ⊆ [x, x + L].
+  --
+  -- Huxley's short interval theorem (1972), π(x + y) - π(x) ~ y / log x uniformly for
+  -- y ≥ x ^ θ with any fixed θ > 7/12, implies the goal: split [a, b] at x + x ^ θ. The part
+  -- starting above x + x ^ θ follows from two applications of Huxley; the remaining piece has
+  -- length < x ^ θ and is covered by the trivial bound, since x ^ θ * log x = o(L).
+  --
+  -- This Mathlib snapshot (Lean 4.35.0) has only elementary Chebyshev bounds in
+  -- NumberTheory/Chebyshev.lean: no π(x) ~ x / log x and no short-interval prime result at all
+  -- (grep for primeCounting over Mathlib returns only Chebyshev.lean and PrimeCounting.lean).
+  -- The classical PNT error o(x / log x) is too large by a factor exp(sqrt(log x)), and
+  -- Brun-Titchmarsh gives the wrong constant 2 rather than 1 + o(1). The lab notes the same
+  -- obstruction (Task571.pnt_envelope_not_half_referenceLength); this leaf is marked CITED and
+  -- needs Vinogradov–Korobov or Huxley 1972. The required input is not available, so the proof
+  -- stops here.
   sorry
 
 /-- Layer cake plan step one: the profile is symmetric about one half.
