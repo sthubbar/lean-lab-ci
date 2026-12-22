@@ -16,6 +16,7 @@ disjoint, cover the whole range, and each is strictly easier than the full
 target because it covers a smaller interval.
 -/
 import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.task7974.DecompLeavesA7974
 
 namespace LeanLab.DtRS1998.DecompF6825
 
@@ -66,24 +67,24 @@ every even offset from 864000000 through 865999998 has a prime small complement
 in the banded list. This is the third of five sub-ranges covering chunk 86. -/
 theorem leaf_chunk86_block_three :
     ∀ x : ℕ, 864000000 ≤ x → x ≤ 865999998 → 2 ∣ x →
-      ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+      ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk86_block_three_F7974
 
 /-- LEAF 4 of 5: P0037 page 207, the F recurrence, for Table 2 page 214 row 200:
 every even offset from 866000000 through 867999998 has a prime small complement
 in the banded list. This is the fourth of five sub-ranges covering chunk 86. -/
 theorem leaf_chunk86_block_four :
     ∀ x : ℕ, 866000000 ≤ x → x ≤ 867999998 → 2 ∣ x →
-      ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+      ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk86_block_four_F7974
 
 /-- LEAF 5 of 5: P0037 page 207, the F recurrence, for Table 2 page 214 row 200:
 every even offset from 868000000 through 869999998 has a prime small complement
 in the banded list. This is the fifth of five sub-ranges covering chunk 86. -/
 theorem leaf_chunk86_block_five :
     ∀ x : ℕ, 868000000 ≤ x → x ≤ 869999998 → 2 ∣ x →
-      ∃ d ∈ offsets, (x + d).Prime := by
-  sorry
+      ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk86_block_five_F7974
 
 /-- The full chunk 86 coverage, proved from the five block leaves: every even
 offset from 860000000 through 869999998 has a prime small complement in the

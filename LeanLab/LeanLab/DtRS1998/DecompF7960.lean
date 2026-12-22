@@ -6,6 +6,7 @@ page 214, row log10 B = 200. The window covers even offsets 782000000 through
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.DecompF6817
+import LeanLab.task7974.LeavesF7951F7960
 
 namespace LeanLab.DtRS1998.DecompF7960
 
@@ -19,31 +20,36 @@ set_option Elab.async false
 every even offset from 782000000 through 782099998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part0 : ∀ x : ℕ, 782000000 ≤ x → x ≤ 782099998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.LeavesF7951F7960.window1564_part0_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, second sub-window of window 1564:
 every even offset from 782100000 through 782199998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part1 : ∀ x : ℕ, 782100000 ≤ x → x ≤ 782199998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.LeavesF7951F7960.window1564_part1_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, third sub-window of window 1564:
 every even offset from 782200000 through 782299998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part2 : ∀ x : ℕ, 782200000 ≤ x → x ≤ 782299998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.LeavesF7951F7960.window1564_part2_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, fourth sub-window of window 1564:
 every even offset from 782300000 through 782399998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part3 : ∀ x : ℕ, 782300000 ≤ x → x ≤ 782399998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.LeavesF7951F7960.window1564_part3_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, fifth sub-window of window 1564:
 every even offset from 782400000 through 782499998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part4 : ∀ x : ℕ, 782400000 ≤ x → x ≤ 782499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.LeavesF7951F7960.window1564_part4_F7974
 
 /-- Assembly of window1564 from the 5 sub-window leaves above.
 P0037 page 207, the F recurrence, window 1564 of the banded list:

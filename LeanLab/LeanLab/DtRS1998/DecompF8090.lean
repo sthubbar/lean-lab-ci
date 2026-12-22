@@ -5,6 +5,7 @@ page 214, row log10 B = 200.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.task7974.DecompLeavesA7974
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -16,19 +17,23 @@ set_option Elab.async false
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 240000000 through 242499998 has a prime small complement in the banded list. First quarter of chunk 24. -/
 theorem leaf_chunk24_range0 : ∀ x : ℕ, 240000000 ≤ x → x ≤ 242499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk24_range0_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 242500000 through 244999998 has a prime small complement in the banded list. Second quarter of chunk 24. -/
 theorem leaf_chunk24_range1 : ∀ x : ℕ, 242500000 ≤ x → x ≤ 244999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk24_range1_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 245000000 through 247499998 has a prime small complement in the banded list. Third quarter of chunk 24. -/
 theorem leaf_chunk24_range2 : ∀ x : ℕ, 245000000 ≤ x → x ≤ 247499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk24_range2_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 247500000 through 249999998 has a prime small complement in the banded list. Fourth quarter of chunk 24. -/
 theorem leaf_chunk24_range3 : ∀ x : ℕ, 247500000 ≤ x → x ≤ 249999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk24_range3_F7974
 
 /-- Assembly theorem for cover_chunk24: every even offset from 240000000 through 249999998 has a prime small complement in the banded list. Proved from the 4 quarter-range leaves above. -/
 theorem cover_chunk24_F8090 : ∀ x : ℕ, 240000000 ≤ x → x ≤ 249999998 → 2 ∣ x →
