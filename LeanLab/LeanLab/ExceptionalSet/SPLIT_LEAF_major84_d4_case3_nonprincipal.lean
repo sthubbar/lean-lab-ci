@@ -4,6 +4,7 @@ into the single modulus q = 2 and the moduli q > 2. The two estimates have equal
 main coefficients and equal remainder shares, so they add back to the stated bound.
 -/
 import LeanLab.ExceptionalSet.SPLIT_LEAF_major84_d4_bound_case3
+import LeanLab.ExceptionalSet.SPLIT_LEAF_major84_d4_case3_nonprincipal_modulus_two_leaves
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZeros
 open LeanLab.ExceptionalSet
@@ -54,7 +55,7 @@ theorem LEAF_major84_d4_case3_nonprincipal_modulus_two :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4part (fun q => q = 2)‖ < S * (0.24975 + E) + R / 4 := by
-  sorry
+  exact LEAF_major84_d4_case3_nonprincipal_modulus_two_bound
 
 /-- LEAF: estimate for the nonprincipal moduli q > 2. Eventually, uniformly for even
 k in Win N outside SmallExc N, this remaining range contributes less than majorScale
