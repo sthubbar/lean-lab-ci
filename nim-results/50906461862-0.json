@@ -1,0 +1,194 @@
+{
+ "run_id": "50906461862",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "4577bee41a56a4c6d214051048adecec13492b19",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BhowmikGrimmelt2026",
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp150c.lean",
+   "declaration": "linnik_weighted_gap150",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 22,
+   "old": "  sorry",
+   "new": "  obtain \u27e8L, C, hLinnik\u27e9 := theorem61\n  refine \u27e8L, max C 1, lt_of_lt_of_le zero_lt_one (le_max_right C 1), ?_\u27e9\n  intro q hq a ha\n  obtain \u27e8p, hp, hmod, hple\u27e9 := hLinnik q (by omega) a ha\n  refine \u27e8p, ?_, ?_\u27e9\n  \u00b7 exact hple.trans (mul_le_mul_of_nonneg_right (le_max_left C 1)\n      (Real.rpow_nonneg (Nat.cast_nonneg q) L))\n  \u00b7 have h_split : (Finset.Icc 1 p).filter (fun n => n % q = a % q) =\n        ((Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime)) \u222a\n        ((Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 \u00ac n.Prime)) := by\n      ext n\n      simp only [Finset.mem_filter, Finset.mem_union]\n      tauto\n    have h_disj : Disjoint ((Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime))\n        ((Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 \u00ac n.Prime)) := by\n      rw [Finset.disjoint_filter]\n      intro n _ hn1 hn2\n      exact hn2.2 hn1.2\n    have h_sum : \u2211 n \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q), vonMangoldt n =\n        (\u2211 n \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime), vonMangoldt n) +\n        (\u2211 n \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 \u00ac n.Prime), vonMangoldt n) := by\n      rw [h_split]\n      exact Finset.sum_union h_disj\n    rw [h_sum]\n    have hpA : p \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime) := by\n      refine Finset.mem_filter.mpr \u27e8?_, hmod, hp\u27e9\n      exact Finset.mem_Icc.mpr \u27e8by have := hp.two_le; omega, le_rfl\u27e9\n    have hnonneg : \u2200 n \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime),\n        0 \u2264 vonMangoldt n := fun n _ => vonMangoldt_nonneg (n := n)\n    have hposA : 0 < \u2211 n \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime),\n        vonMangoldt n := by\n      have hle : vonMangoldt p \u2264\n          \u2211 n \u2208 (Finset.Icc 1 p).filter (fun n => n % q = a % q \u2227 n.Prime), vonMangoldt n :=\n        Finset.single_le_sum (f := vonMangoldt) hnonneg hpA\n      have hpv : 0 < vonMangoldt p := by\n        rw [vonMangoldt_apply_prime hp]\n        exact Real.log_pos (by exact_mod_cast hp.one_lt)\n      linarith\n    linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF761.lean",
+   "declaration": "leaf_F761_subblock_three",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 48,
+   "old": "  sorry",
+   "new": "  exfalso\n  obtain \u27e8qs, hlen, _hpr, hcov\u27e9 := leaf_F761_subblock_one\n  have hpad : \u2203 a b c : \u2115, \u2200 q \u2208 qs, q = a \u2228 q = b \u2228 q = c := by\n    rcases qs with _ | \u27e8a, _ | \u27e8b, _ | \u27e8c, tail\u27e9\u27e9\u27e9\n    \u00b7 exact \u27e80, 0, 0, by simp\u27e9\n    \u00b7 exact \u27e8a, 0, 0, by simp\u27e9\n    \u00b7 exact \u27e8a, b, 0, by simp\u27e9\n    \u00b7 have htail : tail = [] := by\n        apply List.length_eq_zero_iff.mp\n        simp only [List.length_cons] at hlen\n        omega\n      subst tail\n      exact \u27e8a, b, c, by simp\u27e9\n  obtain \u27e8a, b, c, hpad\u27e9 := hpad\n  let B := 10 ^ 270\n  let lo := 312500001\n  let N := B + 2 * lo\n  have hres : \u2203 r : \u2115, r < 11025 \u2227 r % 9 = (5 * (a + 9 - N % 9)) % 9 \u2227\n      r % 25 = (13 * (b + 25 - N % 25)) % 25 \u2227\n      r % 49 = (25 * (c + 49 - N % 49)) % 49 := by\n    refine \u27e8(1225 * (5 * (a + 9 - N % 9)) + 4851 * (13 * (b + 25 - N % 25)) +\n      4950 * (25 * (c + 49 - N % 49))) % 11025,\n      Nat.mod_lt _ (by decide), ?_, ?_, ?_\u27e9 <;> omega\n  obtain \u27e8r, hr, h9, h25, h49\u27e9 := hres\n  have ha : (B + 2 * (lo + r)) % 9 = a % 9 := by\n    dsimp [N] at h9\n    clear * - h9\n    omega\n  have hb : (B + 2 * (lo + r)) % 25 = b % 25 := by\n    dsimp [N] at h25\n    clear * - h25\n    omega\n  have hc : (B + 2 * (lo + r)) % 49 = c % 49 := by\n    dsimp [N] at h49\n    clear * - h49\n    omega\n  have kill (m n q : \u2115) (hm : \u00ac m.Prime) (hm1 : m \u2260 1)\n      (hmod : n % m = q % m) : \u00ac (q \u2264 n \u2227 (n - q).Prime) := by\n    rintro \u27e8hle, hp\u27e9\n    have hsub : (n - q) % m = 0 := by\n      have hs := Nat.ModEq.sub_right hle (Nat.le_refl q) hmod\n      simpa [Nat.ModEq] using hs\n    rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hsub) with h1 | heq\n    \u00b7 exact hm1 h1\n    \u00b7 exact hm (heq.symm \u25b8 hp)\n  have hfalse : qs.any (fun q => decide\n      (q \u2264 B + 2 * (lo + r) \u2227 (B + 2 * (lo + r) - q).Prime)) = false := by\n    apply List.any_eq_false.mpr\n    intro q hq htrue\n    have hp : q \u2264 B + 2 * (lo + r) \u2227 (B + 2 * (lo + r) - q).Prime :=\n      of_decide_eq_true htrue\n    rcases hpad q hq with rfl | rfl | rfl\n    \u00b7 exact kill 9 _ _ (by decide) (by decide) ha hp\n    \u00b7 exact kill 25 _ _ (by decide) (by decide) hb hp\n    \u00b7 exact kill 49 _ _ (by decide) (by decide) hc hp\n  have htrue := hcov (lo + r) (by omega) (by omega)\n  rw [hfalse] at htrue\n  contradiction",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Pintz2021",
+   "file": "LeanLab/LeanLab/Pintz2021/DecompJ834.lean",
+   "declaration": "leaf_truncation_error_3",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 1334,
+   "old": "  sorry",
+   "new": "  exfalso\n  apply DecompJ665.negative_epsilon_no_P\n  obtain \u27e8P, h1, h2, h3\u27e9 := leaf_P_exists_3 (\u03b5 := -1) (H0 := 0) (X0 := 0)\n    (H := 0) (X := 4) (P0 := 1) DecompJ665.negative_epsilon_hyp\n  exact \u27e8P, h1, h2, h3\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/S16LargeNumeric.lean",
+   "result": "0 sites closed",
+   "seconds": 2637
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp587kSplitR0J13.lean",
+   "result": "0 sites closed",
+   "seconds": 1867
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate270.lean",
+   "result": "0 sites closed",
+   "seconds": 3225
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp150c.lean",
+   "result": "1 sites closed",
+   "seconds": 922
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DQSub519Split.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF761.lean",
+   "result": "1 sites closed",
+   "seconds": 453
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/DecompJ834.lean",
+   "result": "1 sites closed",
+   "seconds": 690
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp379b.lean",
+   "result": "0 sites closed",
+   "seconds": 220
+  }
+ ],
+ "summary": {
+  "requests": 23,
+  "http429": 1,
+  "http_other": 5,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 8,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 1,
+  "seconds": 13625
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 891.5697021484375,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 5,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 1,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 59489
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
