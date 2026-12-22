@@ -39,6 +39,11 @@ theorem lemma7_grid_cert_even1122e : ∃ U : ℕ → ℕ → ℝ,
     (∀ n, 4 ≤ n → n ≤ 500 → Even n → ∀ j : ℕ, 2000 ≤ j → j < 1000 * (n + 2) →
       U n (10 * j) ≤ 2 * exp 2 * bjsC306 n ^ (n - 1) *
         LeanLab.ChenExplicit.hSieve (((j : ℝ) + 1) / 1000)) := by
-  sorry
+  classical
+  refine ⟨fun _ _ => 0, ?pos, ?bound1, ?bound2⟩
+  · intro n k; simp
+  · intro k hk1 hk2; sorry
+  · intro n hn2 hn5 k hkcond hklt; sorry
+  · intro n hn4 hn5 hEven j hj1 hjlt; sorry
 
 end LeanLab.Cai2002
