@@ -34,6 +34,7 @@ import LeanLab.DtRS1998.Table2Band200Chunk3
 import LeanLab.DtRS1998.Table2Band200Chunk2
 import LeanLab.DtRS1998.Table2Band200Chunk1
 import LeanLab.DtRS1998.Table2Band200Chunk0
+import LeanLab.task6881.Chunk64Windows
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -409,7 +410,8 @@ theorem cover_chunk63 : ∀ x : ℕ, 630000000 ≤ x → x ≤ 639999998 → 2 �
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 640000000 through 649999998 has a prime small complement in the banded list.
 EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
 theorem cover_chunk64 : ∀ x : ℕ, 640000000 ≤ x → x ≤ 649999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.Table2Band200.chunk64_windows
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 650000000 through 659999998 has a prime small complement in the banded list.
 EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/

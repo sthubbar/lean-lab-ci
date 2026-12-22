@@ -5,6 +5,7 @@ page 212 and Table 2 page 214, row log10 B = 200.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.task7974.DecompLeavesB7974
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -23,15 +24,18 @@ theorem LEAF_cover_chunk36_part1 : ∀ x : ℕ, 360000000 ≤ x → x ≤ 362499
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 362500000 through 364999998 has a prime small complement in the banded list. This sub-range covers 5 kernel-checked windows (725-729). -/
 theorem LEAF_cover_chunk36_part2 : ∀ x : ℕ, 362500000 ≤ x → x ≤ 364999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.LEAF_cover_chunk36_part2_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 365000000 through 367499998 has a prime small complement in the banded list. This sub-range covers 5 kernel-checked windows (730-734). -/
 theorem LEAF_cover_chunk36_part3 : ∀ x : ℕ, 365000000 ≤ x → x ≤ 367499998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.LEAF_cover_chunk36_part3_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 367500000 through 369999998 has a prime small complement in the banded list. This sub-range covers 5 kernel-checked windows (735-739). -/
 theorem LEAF_cover_chunk36_part4 : ∀ x : ℕ, 367500000 ≤ x → x ≤ 369999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.LEAF_cover_chunk36_part4_F7974
 
 /-- Assembly theorem for cover_chunk36: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 360000000 through 369999998 has a prime small complement in the banded list. Proved from the four LEAF parts covering consecutive 2.5M sub-ranges. -/
 theorem cover_chunk36_F8105 : ∀ x : ℕ, 360000000 ≤ x → x ≤ 369999998 → 2 ∣ x →

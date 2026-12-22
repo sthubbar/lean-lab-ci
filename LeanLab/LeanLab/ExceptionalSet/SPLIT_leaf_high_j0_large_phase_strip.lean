@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_leaf_inner_high_j0
+import LeanLab.ExceptionalSet.Feed1122_high_j0_large_phase_strip
 
 /-!
 Split of `leaf_high_j0_large_phase_strip` from the split file of the assigned
@@ -199,8 +200,8 @@ theorem leaf_high_j0_off_lattice_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ <
               (∀ h : ℤ, (|h| : ℝ) ≤ calE γ κ N ^ (3 / 4 : ℝ) →
                 F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →
               ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) (b - a)‖ ≤
-                (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
-  sorry
+                (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) :=
+  @_root_.LeanLab.ExceptionalSet.Decomp553b.feed1122_high_j0_off_lattice
 
 /-- `calE γ κ N` tends to infinity in `N`: for every positive `κ` and every
 `γ < 3 / 2` it eventually exceeds any fixed bound. -/

@@ -389,8 +389,8 @@ classical alternating series, 1 - 2^(1 - s) times zeta of s is the sum of (-1)^(
 Re s > 0, Titchmarsh chapter 2, is positive at real sigma in 0 to 1, its terms alternating and
 decreasing, while 1 - 2^(1 - sigma) is negative. WAITING COPY: Titchmarsh not in papers/.
 Class MEDIUM: the eta continuation identity is not in Mathlib. -/
-theorem zeta_ne_zero_of_real {σ : ℝ} (h0 : 0 < σ) (h1 : σ < 1) : riemannZeta (σ : ℂ) ≠ 0 := by
-  sorry
+theorem zeta_ne_zero_of_real {σ : ℝ} (h0 : 0 < σ) (h1 : σ < 1) : riemannZeta (σ : ℂ) ≠ 0 :=
+  @_root_.LeanLab.RamareSaouter2003.Decomp1531b.riemannZeta_ne_zero_of_real
 
 /-- Helfgott book Part I, page 73, display 3.62, the count of zeros inside the rectangle,
 Titchmarsh section 9.3: for chi mod 1, L of s and chi is zeta, the strip zeros with height from 0

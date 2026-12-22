@@ -5,6 +5,7 @@ page 214, row log10 B = 200.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.task7974.DecompLeavesA7974
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -13,12 +14,14 @@ open LeanLab LeanLab.DtRS1998.DQ3
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 680000000 through 681999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
 theorem cover_chunk68_leaf0 : ∀ x : ℕ, 680000000 ≤ x → x ≤ 681999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.cover_chunk68_leaf0_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 682000000 through 683999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
 theorem cover_chunk68_leaf1 : ∀ x : ℕ, 682000000 ≤ x → x ≤ 683999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.cover_chunk68_leaf1_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 684000000 through 685999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
@@ -65,7 +68,8 @@ theorem cover_chunk68_leaf3 : ∀ x : ℕ, 686000000 ≤ x → x ≤ 687999998 �
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 688000000 through 689999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
 theorem cover_chunk68_leaf4 : ∀ x : ℕ, 688000000 ≤ x → x ≤ 689999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.cover_chunk68_leaf4_F7974
 
 /-- Assembly theorem: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 680000000 through 689999998 has a prime small complement in the banded list.
 Proved from the five leaves above by case analysis on which sub-range x falls into. -/
