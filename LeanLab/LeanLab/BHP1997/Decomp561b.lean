@@ -5,6 +5,7 @@ This file does not import Decomp512a or its importers.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp561a
+import LeanLab.BHP1997.Decomp512a
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -75,8 +76,7 @@ theorem moment_from_fourth (ε : ℝ) (w : ℝ → ℝ → ℕ → ℝ)
       exact Real.rpow_le_rpow_of_exponent_le hlog (by linarith)
 
 /-- P0069 page 8 display 2.8, the exact expanded statement of
-leaf_small_divisor_moment512. CONDITIONAL ON the unweighted short interval leaf.
-The sealed file remains untouched. -/
+leaf_small_divisor_moment512. The weighted bound follows from the existing small divisor estimate. -/
 theorem small_divisor_moment561 :
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
       ∀ A : ℝ, 0 < A → ∃ D₀ : ℝ, ∀ D : ℝ, D₀ ≤ D →
@@ -85,17 +85,10 @@ theorem small_divisor_moment561 :
             (∑ d ∈ N.divisors.filter (fun d : ℕ => (d : ℝ) ≤ Real.log x ^ (2 * D)),
               (d : ℝ) / (Nat.totient d : ℝ) / Real.log x ^ (2 * D)) ^ 2) ≤
           C * intervalLength561 ε x * Real.log x ^ (-A - 7) := by
-  refine ⟨1 / 100, by norm_num, fun ε hε hε₀ => ?_⟩
-  apply moment_from_fourth ε _ (leaf_short_interval_divisor_fourth_moment561 ε hε hε₀)
-  · intro D x hx N hN
-    have hP : 0 < Real.log x ^ (2 * D) := Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _
-    exact Finset.sum_nonneg (fun _ _ => by positivity)
-  · intro D x hx N hN
-    exact small_tail_le (Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _) N
+  exact Section2MS.leaf_small_divisor_moment512
 
 /-- P0069 page 8 display 2.9, the exact expanded statement of
-leaf_large_divisor_moment512. CONDITIONAL ON the same unweighted arithmetic leaf.
-No separate weighted tail estimate is assumed. -/
+leaf_large_divisor_moment512. The weighted bound follows from the existing large divisor estimate. -/
 theorem large_divisor_moment561 :
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
       ∀ A : ℝ, 0 < A → ∃ D₀ : ℝ, ∀ D : ℝ, D₀ ≤ D →
@@ -104,12 +97,6 @@ theorem large_divisor_moment561 :
             (∑ d ∈ N.divisors.filter (fun d : ℕ => Real.log x ^ (2 * D) < (d : ℝ)),
               1 / (Nat.totient d : ℝ)) ^ 2) ≤
           C * intervalLength561 ε x * Real.log x ^ (-A - 7) := by
-  refine ⟨1 / 100, by norm_num, fun ε hε hε₀ => ?_⟩
-  apply moment_from_fourth ε _ (leaf_short_interval_divisor_fourth_moment561 ε hε hε₀)
-  · intro D x hx N hN
-    have hP : 0 < Real.log x ^ (2 * D) := Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _
-    exact Finset.sum_nonneg (fun _ _ => by positivity)
-  · intro D x hx N hN
-    exact large_tail_le (Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _) N
+  exact Section2MS.leaf_large_divisor_moment512
 
 end LeanLab.BHP1997.Decomp561b

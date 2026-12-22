@@ -64,12 +64,8 @@ theorem page19_count_of_hyps
     have hq1' : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq1
     have hx1 : (1 : ℝ) ≤ x := by linarith
     have hqx : (q : ℝ) ≤ x := by
-      have h20 := LeanLab.BHP1997.DQLowerExceptionalMeanSquare.Sub519.sieveQ_le_rpow hε8 hε hx1
       have hq2' : (q : ℝ) ≤ (sieveQ ε x : ℝ) := by exact_mod_cast hq2
-      have : x ^ (1 / 20 : ℝ) ≤ x ^ (1 : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
-      rw [Real.rpow_one] at this
-      linarith
+      exact hq2'.trans (Fable1129EM0Page19.sieveQ_le_x_for_page19 hε hε8 hx1)
     have hδ0 : 0 ≤ ε / Real.log x ^ (4 / 5 : ℝ) :=
       div_nonneg hε.le (Real.rpow_nonneg (by linarith) _)
     have hδ : ε / Real.log x ^ (4 / 5 : ℝ) ≤ 1 / 5 := by

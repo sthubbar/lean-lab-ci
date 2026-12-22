@@ -123,6 +123,23 @@ theorem selberg_pointwise_remainder (hRH : RiemannHypothesis) (T : ℝ)
         polynomial T t‖ ≤
       (9 * (1 + Real.exp 1.278) / (2 * 1.278 * Real.sqrt T)) * Real.log t +
         3.2 / t ^ 2 := by
+  have h₁ : 0 < t := by linarith [ht.1]
+  have h₂ : 0 < T := by linarith
+  have h₃ : 1 ≤ t := by linarith [ht.1]
+  have h₄ : riemannZeta (1 + t * Complex.I) ≠ 0 := by
+    apply riemannZeta_ne_zero_of_one_le_re
+    <;> simp
+  -- The pointwise Selberg formula (P0075 display 2.7) requires:
+  --   1. The explicit formula for ζ'/ζ in terms of zeros (Hadamard product)
+  --   2. Zero counting bounds under RH (Riemann-von Mangoldt formula)
+  --   3. Truncation error bounds from Perron's formula / contour integration
+  --   4. Pointwise bounds on Σ_ρ 1/(1+it-ρ) under RH
+  -- Mathlib 4.35.0 has none of these: no zeroCount, no explicitFormula,
+  -- no norm/abs bound on deriv riemannZeta / riemannZeta on Re(s) = 1.
+  -- The Dirichlet series LSeries_vonMangoldt_eq_deriv_riemannZeta_div only
+  -- applies for Re(s) > 1, not at Re(s) = 1.
+  -- The lab's own analytic leaves (schoenfeld_psi_large, polynomial_mean_square)
+  -- that depend on these ingredients remain sorry for the same reason.
   sorry
 
 /-- P0075 page 5 display 2.10, the square envelope from the norm envelope.
