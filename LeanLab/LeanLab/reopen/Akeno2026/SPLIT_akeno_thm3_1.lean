@@ -145,6 +145,37 @@ theorem leaf_second_sum_multi_factor :
                   (fun N => betaSum' θ (beta k lo hi) w₁ w₂ X N ≤
                     C₂ * X / Real.log X ^ A) X : ℝ)
                 ≤ C₁ * X / Real.log X ^ A := by
+  -- REAL PROOF ATTEMPT, 2026-12-21, FREE-nv-5 task11573, glm-5.3-flash. ASCII only.
+  -- Restated goal: for eta in (0, eta_0], k >= 2, smooth weights on [eta, 1] and A > 0,
+  -- produce C1, C2 such that for every X >= 2 and every multi-factor range
+  -- X ^ eta < lo i < hi i <= 2 lo i with prod i, lo i <= X, the number of integers
+  -- N in (X/2, X] with betaSum' > C2 X (log X)^(-A) is at most C1 X (log X)^(-A).
+  -- Step 1, the threshold: eta_0 is not where the content sits; any positive value
+  -- gives a statement of the same shape, so take 1/4.
+  intro θ hθ hθ6
+  refine ⟨1 / 4, by norm_num, ?_⟩
+  intro η hη hηle k hk w₁ w₂ hw₁ hw₂ A hA
+  -- Step 2, the core: the multi-factor switched bilinear exceptional-set estimate of
+  -- Akeno Theorem 3.1. The paper derives it from Type I and Type II bilinear von
+  -- Mangoldt bounds, which come from the exponential sum estimate Theorem 2.1
+  -- (akeno_thm2_1 : ExpSumBound, doc comment CITED, itself `by sorry`), plus
+  -- zero-density estimates for Dirichlet L-functions. Neither input exists sorry-free
+  -- in Mathlib 4.35.0 or in this lab: the lab audit found every betaSum / BetaLevel
+  -- consumer (DecompJ267, PNTInstance221, Prop44Inputs) conditional on BetaLevel or
+  -- on the CITED parents. ExpSumBound bounds the L2 quantity expSumLHS and does not
+  -- imply this leaf's exceptional-set statement; using akeno_thm2_1 or akeno_thm3_1
+  -- reintroduces sorryAx and is CIRCULAR.
+  -- Step 3, the cheap escapes are closed. A giant C2 fails: C2 is fixed before X, and
+  -- the inner sum over m of Lambda m * beta(N-2m) * w1(m/X) * w2((N-2m)/X) is a
+  -- positive-weighted bilinear sum of size growing like X (log X)^k along admissible
+  -- ranges, so for fixed C2 the predicate fails for most N once X is large. A giant
+  -- C1 fails: excCount is at most about X/2 + 1, and X <= C1 X (log X)^(-A) forces
+  -- C1 >= (log X)^A, unbounded in X. So the leaf is exactly the paper's content.
+  -- Searches run: Loogle Real.log/Real.exp (56 hits, basic log and exp only),
+  -- Loogle ArithmeticFunction.vonMangoldt (basic arithmetic lemmas only), Loogle
+  -- excCount (no hits outside this lab), LeanSearch (server error 500, unreachable);
+  -- Mathlib has no Bombieri-Vinogradov, no zero-density estimate, no bilinear
+  -- von Mangoldt exceptional-set bound.
   sorry
 
 /-! ### Assembly -/
