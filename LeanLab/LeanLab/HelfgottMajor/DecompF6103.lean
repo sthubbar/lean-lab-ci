@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid
+import LeanLab.HelfgottMajor.DecompF8864
 
 /-!
 # Split of the seventeen grid upper third quarter bound, FREE-nv-4 task6103
@@ -76,7 +77,7 @@ theorem lfunction_grid_bound_third_quarter_by_index (a k : ℕ)
     (ha1 : 1 ≤ a) (ha2 : a ≤ 15) (hk : 50 ≤ k) (hk' : k < 75)
     (χ : DirichletCharacter ℂ 17) (hχval : χ 3 = exp (2 * Real.pi * I * (a : ℂ) / 16)) :
     8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
-  sorry
+  exact lfunction_grid_bound_third_quarter_by_index_F8864 a k ha1 ha2 hk hk' χ hχval
 
 /-- Assembly of the third quarter split, FREE-nv-4 task6103. The statement of
 `seventeen_grid_upper_third_quarter_F5994` character for character, proved from the leaves
