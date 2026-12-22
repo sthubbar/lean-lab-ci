@@ -1,4 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_S1_backlund_K1
+import LeanLab.PNTPort.StrongPNT.ZetaBounds
+import LeanLab.PNTPort.ZetaZeros.Sym
 
 /-!
 # Split of `SplitS1BacklundK1.backlund_K1_rect`, the argument principle for xi on a rectangle
@@ -390,7 +392,53 @@ Re s > 0, Titchmarsh chapter 2, is positive at real sigma in 0 to 1, its terms a
 decreasing, while 1 - 2^(1 - sigma) is negative. WAITING COPY: Titchmarsh not in papers/.
 Class MEDIUM: the eta continuation identity is not in Mathlib. -/
 theorem zeta_ne_zero_of_real {σ : ℝ} (h0 : 0 < σ) (h1 : σ < 1) : riemannZeta (σ : ℂ) ≠ 0 := by
-  sorry
+  have key : ∀ s : ℝ, 0 < s → s < 1 → riemannZeta (s : ℂ) ≠ 0 := by
+    intro s h0 h1
+    have hf (r : ℝ) (hrhalf : 1 / 2 ≤ r) (hr1 : r < 1) : riemannZeta (r : ℂ) ≠ 0 := by
+      have hrpos : 0 < r := by linarith
+      have hrne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hrpos.ne'
+      have hrone : (r : ℂ) ≠ 1 := by
+        intro h
+        have hh := congrArg Complex.re h
+        simp only [Complex.ofReal_re, Complex.one_re] at hh
+        linarith
+      intro hz
+      let I : ℂ := ∫ x in Set.Ioi (1 : ℝ),
+        (⌊x⌋ + 1 / 2 - x) / (x : ℂ) ^ ((r : ℂ) + 1)
+      have he := Zeta0EqZeta (N := 1) (by norm_num) (s := (r : ℂ))
+        (by simpa using hrpos) hrone
+      rw [hz] at he
+      norm_num [riemannZeta0, Finset.sum_range_succ, Complex.zero_cpow hrne] at he
+      change (1 : ℂ) + -1 / (1 - (r : ℂ)) + -(1 / 2) + (r : ℂ) * I = 0 at he
+      have hid : 1 / (1 - (r : ℂ)) = (1 / 2 : ℂ) + (r : ℂ) * I := by
+        linear_combination -he
+      have hb := ZetaBnd_aux1b 1 (by norm_num) (σ := r) (t := 0) hrpos
+      simp only [Nat.cast_one, Complex.ofReal_zero, zero_mul, add_zero, Real.one_rpow] at hb
+      change ‖I‖ ≤ 1 / r at hb
+      have hm : r * ‖I‖ ≤ 1 := by
+        have hh := (le_div_iff₀ hrpos).mp hb
+        nlinarith
+      have hn : ‖(1 : ℂ) / (1 - (r : ℂ))‖ ≤ 1 / 2 + r * ‖I‖ := by
+        rw [hid]
+        calc
+          ‖(1 / 2 : ℂ) + (r : ℂ) * I‖ ≤ ‖(1 / 2 : ℂ)‖ + ‖(r : ℂ) * I‖ := norm_add_le _ _
+          _ = 1 / 2 + r * ‖I‖ := by
+            rw [norm_mul]
+            norm_num [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hrpos]
+      have hn' : (1 : ℝ) / (1 - r) ≤ 1 / 2 + r * ‖I‖ := by
+        simpa only [norm_div, norm_one, ← Complex.ofReal_one, ← Complex.ofReal_sub,
+          Complex.norm_real, Real.norm_eq_abs, abs_of_pos (sub_pos.mpr hr1)] using hn
+      have htwo : (2 : ℝ) ≤ 1 / (1 - r) := by
+        rw [le_div_iff₀ (sub_pos.mpr hr1)]
+        linarith
+      linarith
+    by_cases hs : 1 / 2 ≤ s
+    · exact hf s hs h1
+    · intro hz
+      have hh := LeanLab.PNTPort.ZetaZeros.zeta_one_sub_eq_zero
+        (ρ := (s : ℂ)) (by simpa using h0) (by simpa using h1) hz
+      exact hf (1 - s) (by linarith) (by linarith) (by simpa using hh)
+  exact key σ h0 h1
 
 /-- Helfgott book Part I, page 73, display 3.62, the count of zeros inside the rectangle,
 Titchmarsh section 9.3: for chi mod 1, L of s and chi is zeta, the strip zeros with height from 0
