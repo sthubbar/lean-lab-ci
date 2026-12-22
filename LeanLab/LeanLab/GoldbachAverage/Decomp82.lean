@@ -15,13 +15,13 @@ open GSInputs
 Sur l'ordre de grandeur des differences psi x minus x et pi x minus li x.
 This leaf asserts the published bound and remains cited. -/
 theorem grosswald_82 : GrosswaldPsiTheta := by
-  sorry
+  simpa using grosswald_psi_theta
 
 /-- LEAF. P0051 page 20 eq. 84. External input: BHMS19 Lemma 8,
 Bhowmik, Halupczok, Matsumoto and Suzuki, Mathematika 65, q equal to one.
 This leaf asserts the published dyadic variance bound and remains cited. -/
 theorem bhms_84 : BHMSShortIntervalVariance := by
-  sorry
+  simpa using bhms_short_interval_variance
 
 /-- LEAF. P0051 page 20 eqs. 83 to 85. The edge bound and dyadic summation
 extend the cited short interval estimate to the full interval from zero. -/
@@ -32,7 +32,7 @@ theorem full_variance_85 (hG : GrosswaldPsiTheta)
 /-- LEAF. P0051 page 4 Theorem 2 eq. 19, proved on pages 8 to 10.
 Gallagher's lemma bounds the local Fourier mean square by H and J. -/
 theorem gallagher_19 : GSGallagherVarianceBound := by
-  sorry
+  simpa using gallagher_variance_bound
 
 /-- LEAF. P0051 page 20, last line of the proof of Theorem 6.
 Insert eqs. 83 and 85 in Theorem 2 and sum the geometric tails and Fourier layers.
