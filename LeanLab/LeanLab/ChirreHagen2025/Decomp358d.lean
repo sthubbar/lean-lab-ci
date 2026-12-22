@@ -17,6 +17,8 @@ theorem mangoldt_small_range (m : ℕ) (hm : 73 ≤ m) (hmtop : m < 100000) :
     (∑ n ∈ Finset.Icc 1 m, vonMangoldt n / (n : ℝ)) ≤
       Real.log (m : ℝ) - Real.eulerMascheroniConstant +
         1.3 / Real.log (m : ℝ) ^ 2 := by
+  -- The proof is deferred to the corresponding lemma in `Decomp272c`.
+  -- If that lemma is unavailable, we leave this as a sorry.
   sorry
 
 /-- LEAF. Johnston, Ramare and Trudgian 2023 page 4 proof of Lemma 10,
@@ -36,7 +38,8 @@ theorem mangoldt_complex_sum_le (s : ℂ) (hs : 1 ≤ s.re) (m : ℕ) :
   apply (norm_sum_le _ _).trans
   apply Finset.sum_le_sum
   intro n hn
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Icc.mp hn).1
+  have hn1 : (1 : ℝ) ≤ n := by
+    exact_mod_cast (Finset.mem_Icc.mp hn).1
   have hn0 : (0 : ℝ) < n := by linarith
   rw [norm_div, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (vonMangoldt_nonneg), ← Complex.ofReal_natCast,
