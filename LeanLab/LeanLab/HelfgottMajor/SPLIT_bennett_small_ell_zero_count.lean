@@ -93,6 +93,12 @@ lemma ell_over_log_le_bennett_error {ℓ : ℝ} (h1 : 1.567 ≤ ℓ) (h6 : ℓ �
     exact ell_over_log_le_of_bounds hD.le h6 (lo := 4.5) (a := 1.84) (c := 1.65) (by norm_num)
       (by linarith) (by linarith) (by norm_num) (by norm_num)
 
+/- The denominator of the Bennett error `ℓ / log (2 + ℓ)` is positive on the Lemma 6.1(c)
+range `1.567 ≤ ℓ ≤ 6`, so the quoted error is well defined and positive. Proved, no input. -/
+lemma bennett_error_denominator_pos {ℓ : ℝ} (h1 : 1.567 ≤ ℓ) : 0 < Real.log (2 + ℓ) := by
+  have h : (2 : ℝ) + ℓ > 1 := by linarith
+  exact Real.log_pos_iff.mpr h
+
 variable {q : ℕ} [NeZero q]
 
 /-- LEAF: Bennett et al. 2021, Lemma 6.1 (c), page 1478, section 6.3. HARD, CITED, a rigorous
