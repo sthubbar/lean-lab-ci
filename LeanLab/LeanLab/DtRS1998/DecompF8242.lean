@@ -6,6 +6,7 @@ page 214, row log10 B = 200. The window covers even offsets 782100000 through
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.DecompF7960
+import LeanLab.task7974.DecompLeavesB7974
 
 namespace LeanLab.DtRS1998.DecompF8242
 
@@ -29,25 +30,29 @@ theorem window1564_part1_0 : ∀ x : ℕ, 782100000 ≤ x → x ≤ 782119998 �
 every even offset from 782120000 through 782139998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part1_1 : ∀ x : ℕ, 782120000 ≤ x → x ≤ 782139998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.window1564_part1_1_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, third sub-window of window1564_part1:
 every even offset from 782140000 through 782159998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part1_2 : ∀ x : ℕ, 782140000 ≤ x → x ≤ 782159998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.window1564_part1_2_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, fourth sub-window of window1564_part1:
 every even offset from 782160000 through 782179998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part1_3 : ∀ x : ℕ, 782160000 ≤ x → x ≤ 782179998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.window1564_part1_3_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, fifth sub-window of window1564_part1:
 every even offset from 782180000 through 782199998 has a prime small complement
 in the banded list. One kernel check. -/
 theorem window1564_part1_4 : ∀ x : ℕ, 782180000 ≤ x → x ≤ 782199998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesB7974.window1564_part1_4_F7974
 
 /-- Assembly of window1564_part1 from the 5 sub-window leaves above.
 P0037 page 207, the F recurrence, window 1564 part 1 of the banded list:

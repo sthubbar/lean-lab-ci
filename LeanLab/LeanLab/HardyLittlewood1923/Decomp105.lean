@@ -5,6 +5,7 @@ The assembly has no proof hole. Its unfinished leaves remain explicit.
 Binary Goldbach is OPEN.
 -/
 import LeanLab.HardyLittlewood1923.U1503Endpoint
+import LeanLab.HardyLittlewood1923.DecompJ1131
 
 set_option maxHeartbeats 1000000
 
@@ -24,8 +25,8 @@ noncomputable def finiteMain (n : ℕ) : ℝ :=
 /-- LEAF. P0004 page 4, the classical existence input to its functional equation argument.
 External source: Landau Handbuch page 489 and the classical theory of zeta zeros. -/
 theorem exists_nonreal_zeta_zero :
-    ∃ ρ : ℂ, ρ.im ≠ 0 ∧ riemannZeta ρ = 0 := by
-  sorry
+    ∃ ρ : ℂ, ρ.im ≠ 0 ∧ riemannZeta ρ = 0 :=
+  @_root_.LeanLab.HardyLittlewood1923.DecompJ1131.zeta_has_complex_zero_sym
 
 /-- The elementary functional equation argument on P0004 page 4.
 Any nonreal zeta zero and its reflection force Theta to be at least one half. -/

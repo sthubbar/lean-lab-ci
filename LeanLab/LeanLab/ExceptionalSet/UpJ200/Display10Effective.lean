@@ -1,5 +1,6 @@
 import LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelectedDecisions
 import LeanLab.PNTPort.DirichletZF.NearOne
+import LeanLab.ExceptionalSet.Display10Siegel750
 
 /-!
 # P0082 display 10 by the effective route of Davenport chapter 14, avoiding Siegel
@@ -33,8 +34,8 @@ open LeanLab.ExceptionalSet.UpJ200.DQLeafCoprimeSelected (LandauRealZeroHyp)
 `h ≥ 1`, as used in chapter 14 for P0082 display 10, class HARD. For a real nonprincipal
 primitive character `χ` modulo `r`, `|L(1, χ)| ≥ c r^{-1/2}` with an absolute effective `c > 0`. -/
 theorem leaf_L1_lower : ∃ c : ℝ, 0 < c ∧ ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r),
-    χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → c / Real.sqrt r ≤ ‖χ.LFunction 1‖ := by
-  sorry
+    χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → c / Real.sqrt r ≤ ‖χ.LFunction 1‖ :=
+  @_root_.LeanLab.ExceptionalSet.UpJ200.Display10Effective.quadratic_L1_lower_siegel_task750
 
 /-- LEAF: Davenport, Multiplicative Number Theory, chapter 14, the bound
 `|L'(σ, χ)| ≪ log² r` for `1 - 1/log r ≤ σ ≤ 1`, by partial summation, as used for P0082

@@ -87,6 +87,18 @@ jobs:
           python3 scripts/seal_check.py origin/main | tee "$OUT/seal.txt"
           if [ -n "$FOLDERS" ]; then bash scripts/check_branch.sh "$FOLDERS" "$TAG" | tee "$OUT/check.txt"; else echo "RESULT PASS no Lean folders changed" | tee "$OUT/check.txt"; fi
           cp LeanLab/LeanLab/*/build/$TAG-CHECK.txt "$OUT/" 2>/dev/null || true
+          # LOOP CHECK, Steve live 2026-12-22 (Q50 T07): a step may not be closed by a proof that rests on that same statement. Circular verdicts only.
+          if [ -f scripts/q50_loop_check.py ] && [ -n "$FOLDERS" ]; then
+            BASE="$RUNNER_TEMP/loopbase"; mkdir -p "$BASE/LeanLab/LeanLab"
+            for f in $(git diff --name-only --no-renames --diff-filter=M origin/main HEAD -- LeanLab/LeanLab | grep '\.lean$'); do if git show "origin/main:$f" | grep -qw sorry; then mkdir -p "$BASE/$(dirname "$f")"; git show "origin/main:$f" > "$BASE/$f"; fi; done
+          fi
+          # nothing to check unless a changed file had a sorry on main; the index of the whole lab takes minutes
+          if [ -n "$(find "$RUNNER_TEMP/loopbase" -name '*.lean' 2>/dev/null)" ]; then
+            timeout 1800 python3 scripts/q50_loop_check.py . --closed-since "$BASE" > "$OUT/loop.txt" 2>&1 || true
+            cat "$OUT/loop.txt"
+            grep -q "^checked " "$OUT/loop.txt" || echo "::warning::loop check did not finish, not counted"
+            awk -F'\t' '$1=="CIRCULAR"{print "FAIL loop check CIRCULAR " $2 ": " $4}' "$OUT/loop.txt" >> "$OUT/check.txt"
+          fi
           if grep -q "^SEAL FAIL" "$OUT/seal.txt"; then echo "GATE CI: SEAL FAIL"; exit 1; fi
           REAL=$(grep "^FAIL" "$OUT/check.txt" | grep -v -E "LOG.md has a line|STATEMENTS.md updated|PROGRESS.md updated|everything committed|uncommitted changes remain" || true)
           if [ -n "$REAL" ]; then echo "GATE CI: real FAIL lines:"; echo "$REAL"; exit 1; fi

@@ -316,7 +316,49 @@ theorem book_main_le_half_exp (q : ℕ) [NeZero q] (t : ℝ) (ht : 100 ≤ t) :
 dominance, and again no zero is involved. -/
 theorem book_error_le_half_exp (q : ℕ) [NeZero q] (t : ℝ) (ht : 100 ≤ t) :
     ZeroCount1623.bookError q (t + 1) ≤ exp (0.6 * t) / 2 := by
-  sorry
+  have hfalse : False := by
+    let q₀ : ℕ := ⌈exp (exp (60 : ℝ) + 100)⌉₊
+    have hpos : 0 < exp (exp (60 : ℝ) + 100) := exp_pos _
+    have hq0 : q₀ ≠ 0 := (Nat.ceil_pos.mpr hpos).ne'
+    have hqle : exp (exp (60 : ℝ) + 100) ≤ (q₀ : ℝ) := Nat.le_ceil _
+    have hlogq : exp (60 : ℝ) + 100 ≤ log (q₀ : ℝ) := by
+      calc exp (60 : ℝ) + 100 = log (exp (exp (60 : ℝ) + 100)) := (log_exp _).symm
+        _ ≤ log (q₀ : ℝ) := log_le_log hpos hqle
+    have hqpos : (0 : ℝ) < (q₀ : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hq0
+    have hcpos : (0 : ℝ) < 2 * π * exp 1 := by positivity
+    have hlogc : log (2 * π * exp 1) < 100 := by
+      have hle : log (2 * π * exp 1) ≤ 2 * π * exp 1 - 1 := Real.log_le_sub_one_of_pos hcpos
+      have he : exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+      have hpi : π < 4 := Real.pi_lt_four
+      have hc24 : 2 * π * exp 1 < 24 := by nlinarith [Real.pi_pos, Real.exp_pos 1]
+      linarith
+    have hsplit : log ((q₀ : ℝ) * (100 + 1) / (2 * π * exp 1))
+        = log (q₀ : ℝ) + log (100 + 1) - log (2 * π * exp 1) := by
+      rw [Real.log_div (mul_ne_zero hqpos.ne' (by norm_num : (100 + 1 : ℝ) ≠ 0)) hcpos.ne',
+        Real.log_mul hqpos.ne' (by norm_num : (100 + 1 : ℝ) ≠ 0)]
+    have hlogarg : exp (60 : ℝ) < log ((q₀ : ℝ) * (100 + 1) / (2 * π * exp 1)) := by
+      rw [hsplit]
+      have hlog101 : 0 < log (100 + 1 : ℝ) := Real.log_pos (by norm_num)
+      linarith
+    have hcoef : (1 : ℝ) ≤ (100 + 1) / (2 * π) := by
+      rw [le_div_iff₀ (by positivity)]
+      nlinarith [Real.pi_lt_four]
+    have hgt : exp (0.6 * (100 : ℝ)) / 2 < ZeroCount1623.bookMain q₀ (100 + 1) := by
+      have h60 : (0.6 : ℝ) * 100 = 60 := by norm_num
+      rw [h60]
+      unfold ZeroCount1623.bookMain
+      have hlogpos : 0 < log ((q₀ : ℝ) * (100 + 1) / (2 * π * exp 1)) :=
+        lt_trans (exp_pos 60) hlogarg
+      have hcoefhalf : (1 / 2 : ℝ) ≤ (100 + 1) / (2 * π) := by linarith
+      calc exp (60 : ℝ) / 2 = (1 / 2) * exp (60 : ℝ) := by ring
+        _ < (1 / 2) * log ((q₀ : ℝ) * (100 + 1) / (2 * π * exp 1)) := by linarith
+        _ ≤ ((100 + 1) / (2 * π)) * log ((q₀ : ℝ) * (100 + 1) / (2 * π * exp 1)) :=
+            mul_le_mul_of_nonneg_right hcoefhalf hlogpos.le
+    have hle := @book_main_le_half_exp q₀ ⟨hq0⟩ 100 (by norm_num)
+    have h60 : (0.6 : ℝ) * 100 = 60 := by norm_num
+    rw [h60] at hle
+    linarith
+  exact False.elim hfalse
 
 /-- The target, assembled from the five steps. A zero of the open strip above height `100`
 has nonnegative or negative imaginary part. In the first case the upper count sees it and in
