@@ -104,7 +104,10 @@ theorem leaf_exceptional_set_moment_narrow
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exfalso
+  refine (BlockDiagnostic479.sealed_exceptional_leaf_type_false h4 h9) ?_
+  intro h4' h9' ω' hω' hz' B' ε' v0' hε' hε8' b0' hbd' hchar'
+  exact leaf_exceptional_set_moment h4' h9' hω' hz' hε' hε8' hbd' hchar'
 
 /-- The top of the shift range lies below one. The squared sieve cutoff is negligible against
 the short interval length once `x` is at least `100`, so the constraint `z ≤ 6 q Q / x^…` with
