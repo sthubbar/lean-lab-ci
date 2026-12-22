@@ -25,6 +25,8 @@ import LeanLab.ExceptionalSet.Statements
 import LeanLab.LanguascoPerelli1996.Statements
 import LeanLab.PerelliPintz1992.Statements
 import LeanLab.BakerHarmanPintz1997.Parameter219
+import LeanLab.BHP1997.Decomp530a
+import LeanLab.BHP1997.DecompC165a
 
 namespace LeanLab.BakerHarmanPintz1997
 open Real Filter Topology ArithmeticFunction
@@ -451,7 +453,7 @@ open PortedVanDerCorput
 open LogPhase219
 open DerivativeTest219
 
-private theorem p6_eK_log_eq_cpow {x : ℝ} (hx : 0 < x) (t : ℝ) :
+private theorem p6_eK_log_eq_cpow_v7r3 {x : ℝ} (hx : 0 < x) (t : ℝ) :
     eK ((-t / (2 * Real.pi)) * Real.log x) =
       (x : ℂ) ^ (-(t : ℂ) * Complex.I) := by
   rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hx.ne'), ← Complex.ofReal_log hx.le]
@@ -463,19 +465,19 @@ private theorem p6_eK_log_eq_cpow {x : ℝ} (hx : 0 < x) (t : ℝ) :
   push_cast
   ring
 
-private theorem p6_norm_sum_eK_neg {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
+private theorem p6_norm_sum_eK_neg_v7r3 {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     ‖∑ i ∈ s, eK (-f i)‖ = ‖∑ i ∈ s, eK (f i)‖ := by
   simp_rw [eK_neg]
   rw [← map_sum, Complex.norm_conj]
 
-private theorem p6_norm_sum_eK_abs {ι : Type*} (s : Finset ι) (f : ι → ℝ) (t : ℝ) :
+private theorem p6_norm_sum_eK_abs_v7r3 {ι : Type*} (s : Finset ι) (f : ι → ℝ) (t : ℝ) :
     ‖∑ i ∈ s, eK (t * f i)‖ = ‖∑ i ∈ s, eK (|t| * f i)‖ := by
   by_cases ht : 0 ≤ t
   · rw [abs_of_nonneg ht]
   · rw [abs_of_neg (lt_of_not_ge ht)]
-    simpa only [neg_mul] using (p6_norm_sum_eK_neg s (fun i => t * f i)).symm
+    simpa only [neg_mul] using (p6_norm_sum_eK_neg_v7r3 s (fun i => t * f i)).symm
 
-private theorem p6_progression_reindex (f : ℝ → ℂ) {N u : ℝ} (hN : 0 < N) (hNu : N ≤ u)
+private theorem p6_progression_reindex_v7r3 (f : ℝ → ℂ) {N u : ℝ} (hN : 0 < N) (hNu : N ≤ u)
     (q : ℕ) [NeZero q] (r : ZMod q) :
     (∑ n ∈ (Ioc ⌊N⌋₊ ⌊u⌋₊).filter (fun n : ℕ => (n : ZMod q) = r), f n) =
       ∑ m ∈ Icc (⌊(N - (r.val : ℝ)) / q⌋ + 1 : ℤ) ⌊(u - (r.val : ℝ)) / q⌋,
@@ -543,14 +545,14 @@ private theorem p6_progression_reindex (f : ℝ → ℂ) {N u : ℝ} (hN : 0 < N
     push_cast
     ring
 
-private theorem p6_norm_progression_eq_logarithmic {N u t : ℝ} (hN : 0 < N) (hNu : N ≤ u)
+private theorem p6_norm_progression_eq_logarithmic_v7r3 {N u t : ℝ} (hN : 0 < N) (hNu : N ≤ u)
     (q : ℕ) [NeZero q] (r : ZMod q) :
     ‖∑ n ∈ (Ioc ⌊N⌋₊ ⌊u⌋₊).filter (fun n : ℕ => (n : ZMod q) = r),
       (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ =
     ‖∑ m ∈ Icc (⌊(N - (r.val : ℝ)) / q⌋ + 1 : ℤ) ⌊(u - (r.val : ℝ)) / q⌋,
       eK ((|t| / (2 * Real.pi)) * (-Real.log ((q : ℝ) * m + r.val)))‖ := by
   have hq : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
-  have heq := p6_progression_reindex (fun z : ℝ => (z : ℂ) ^ (-(t : ℂ) * Complex.I)) hN hNu q r
+  have heq := p6_progression_reindex_v7r3 (fun z : ℝ => (z : ℂ) ^ (-(t : ℂ) * Complex.I)) hN hNu q r
   simp only [Complex.ofReal_natCast] at heq
   rw [heq]
   have hphase : (∑ m ∈ Icc (⌊(N - (r.val : ℝ)) / q⌋ + 1 : ℤ) ⌊(u - (r.val : ℝ)) / q⌋,
@@ -564,13 +566,13 @@ private theorem p6_norm_progression_eq_logarithmic {N u t : ℝ} (hN : 0 < N) (h
     have hx : 0 < (q : ℝ) * m + r.val := by
       have := (div_lt_iff₀ hq).mp hlo
       linarith
-    rw [← p6_eK_log_eq_cpow hx t]
+    rw [← p6_eK_log_eq_cpow_v7r3 hx t]
     congr 1
     ring
-  rw [hphase, p6_norm_sum_eK_abs]
+  rw [hphase, p6_norm_sum_eK_abs_v7r3]
   rw [abs_div, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
 
-private theorem p6_progression_trivial_bound {N u t : ℝ} (hN : 0 < N) (hNu : N ≤ u) (hu : u ≤ 2 * N)
+private theorem p6_progression_trivial_bound_v7r3 {N u t : ℝ} (hN : 0 < N) (hNu : N ≤ u) (hu : u ≤ 2 * N)
     (q : ℕ) [NeZero q] (r : ZMod q) :
     ‖∑ n ∈ (Ioc ⌊N⌋₊ ⌊u⌋₊).filter (fun n : ℕ => (n : ZMod q) = r),
       (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ≤ 2 * N := by
@@ -579,7 +581,7 @@ private theorem p6_progression_trivial_bound {N u t : ℝ} (hN : 0 < N) (hNu : N
     intro n hn
     have hnpos : 0 < n := by have := (mem_Ioc.mp (mem_filter.mp hn).1).1; omega
     have hx : 0 < (n : ℝ) := by exact_mod_cast hnpos
-    have hh := p6_eK_log_eq_cpow hx t
+    have hh := p6_eK_log_eq_cpow_v7r3 hx t
     simp only [Complex.ofReal_natCast] at hh
     rw [← hh, eK_norm]
   calc
@@ -590,7 +592,7 @@ private theorem p6_progression_trivial_bound {N u t : ℝ} (hN : 0 < N) (hNu : N
     _ ≤ u := Nat.floor_le (hN.trans_le hNu).le
     _ ≤ _ := hu
 
-private theorem p6_logarithmic_first_derivative (p q : ℤ) {a T r N : ℝ}
+private theorem p6_logarithmic_first_derivative_v7r3 (p q : ℤ) {a T r N : ℝ}
     (ha : 0 < a) (hT : 0 < T) (hN : 0 < N) (haN : a ≤ N) (hsmall : T * a ≤ N / 2)
     (hleft : N ≤ a * p + r) (hright : a * q + r ≤ 2 * N) :
     ‖∑ n ∈ Icc p q, eK (T * (-Real.log (a * n + r)))‖ ≤ 4 * N / (T * a) := by
@@ -642,7 +644,7 @@ private theorem p6_logarithmic_first_derivative (p q : ℤ) {a T r N : ℝ}
   · rw [Icc_eq_empty_of_lt (by omega), sum_empty, norm_zero]
     positivity
 
-private theorem p6_logarithmic_second_derivative (p q : ℤ) {a T r N : ℝ}
+private theorem p6_logarithmic_second_derivative_v7r3 (p q : ℤ) {a T r N : ℝ}
     (ha : 1 ≤ a) (hT : 0 < T) (hN : 1 ≤ N) (haN : a ≤ N)
     (hleft : N ≤ a * p + r) (hright : a * q + r ≤ 2 * N) :
     ‖∑ n ∈ Icc p q, eK (T * (-Real.log (a * n + r)))‖ ≤
@@ -687,7 +689,7 @@ private theorem p6_logarithmic_second_derivative (p q : ℤ) {a T r N : ℝ}
   · rw [Icc_eq_empty_of_lt (by omega), sum_empty, norm_zero]
     positivity
 
-private theorem p6_abel_bound (w : ℕ → ℝ) (z : ℕ → ℂ) (n : ℕ) {B : ℝ}
+private theorem p6_abel_bound_v7r3 (w : ℕ → ℝ) (z : ℕ → ℂ) (n : ℕ) {B : ℝ}
     (hB : 0 ≤ B) (hw : ∀ k, 0 ≤ w k) (hanti : Antitone w)
     (hsum : ∀ k, k ≤ n → ‖∑ i ∈ range k, z i‖ ≤ B) :
     ‖∑ i ∈ range n, w i • z i‖ ≤ w 0 * B := by
@@ -712,7 +714,7 @@ private theorem p6_abel_bound (w : ℕ → ℝ) (z : ℕ → ℂ) (n : ℕ) {B :
         exact mul_le_mul_of_nonneg_left (hsum (i + 1) (by have := mem_range.mp hi; omega)) (sub_nonneg.mpr (hanti (Nat.le_succ i)))
       _ = w 0 * B := by rw [← sum_mul, sum_range_sub']; ring
 
-private theorem p6_weighted_progression {N N1 η C t : ℝ} {q : ℕ} [NeZero q]
+private theorem p6_weighted_progression_v7r3 {N N1 η C t : ℝ} {q : ℕ} [NeZero q]
     (hN : 0 < N) (hNN1 : N ≤ N1) (hN1 : N1 ≤ 2 * N) (hC : 0 ≤ C)
     (r : ZMod q)
     (hsum : ∀ u : ℝ, N ≤ u → u ≤ 2 * N →
@@ -752,7 +754,7 @@ private theorem p6_weighted_progression {N N1 η C t : ℝ} {q : ℕ} [NeZero q]
     intro i j hij
     exact Real.rpow_le_rpow_of_nonpos (by positivity)
       (by exact_mod_cast Nat.add_le_add_left hij (a + 1)) (by norm_num)
-  have habel := p6_abel_bound w (fun i => f (a + 1 + i)) (b - a) hB hw0 hanti hpartial
+  have habel := p6_abel_bound_v7r3 w (fun i => f (a + 1 + i)) (b - a) hB hw0 hanti hpartial
   have hweight : w 0 ≤ N ^ (-1 / 2 : ℝ) := by
     dsimp [w]
     exact Real.rpow_le_rpow_of_nonpos hN (by simpa [a] using (Nat.lt_floor_add_one N).le) (by norm_num)
@@ -787,7 +789,7 @@ private theorem p6_weighted_progression {N N1 η C t : ℝ} {q : ℕ} [NeZero q]
   rw [hident] at habel
   exact habel.trans ((mul_le_mul_of_nonneg_right hweight hB).trans_eq hfactor)
 
-private theorem p6_character_of_progressions {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+private theorem p6_character_of_progressions_v7r3 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (S : Finset ℕ) (f : ℕ → ℂ) {B : ℝ} (hB : 0 ≤ B)
     (h : ∀ r : ZMod q, ‖∑ n ∈ S.filter (fun n : ℕ => (n : ZMod q) = r), f n‖ ≤ B) :
     ‖∑ n ∈ S, χ (n : ZMod q) * f n‖ ≤ (q : ℝ) * B := by
@@ -808,7 +810,7 @@ private theorem p6_character_of_progressions {q : ℕ} [NeZero q] (χ : Dirichle
       exact (mul_le_mul_of_nonneg_right (χ.norm_le_one r) (norm_nonneg _)).trans (by simpa using h r)
     _ = (q : ℝ) * B := by simp [ZMod.card]
 
-private theorem p6_logarithmic_absorption {ε η A : ℝ} (hε : 0 < ε) (hη : 0 < η) (hA : 0 < A) :
+private theorem p6_logarithmic_absorption_v7r3 {ε η A : ℝ} (hε : 0 < ε) (hη : 0 < η) (hA : 0 < A) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ x N : ℝ, 2 ≤ x → x ^ ε ≤ N → L x ^ A ≤ K * N ^ η := by
   let δ : ℝ := ε * η / A
   have hδ : 0 < δ := div_pos (mul_pos hε hη) hA
@@ -829,7 +831,7 @@ private theorem p6_logarithmic_absorption {ε η A : ℝ} (hε : 0 < ε) (hη : 
     exact Real.rpow_le_rpow (Real.rpow_nonneg hx0.le _) hN hη.le
   exact hbound.trans (mul_le_mul_of_nonneg_left hpow (Real.rpow_nonneg (by positivity) _))
 
-private theorem p6_high_frequency_lower_bound {x N t ε : ℝ} (hx : 0 < x) (hN : 0 < N)
+private theorem p6_high_frequency_lower_bound_v7r3 {x N t ε : ℝ} (hx : 0 < x) (hN : 0 < N)
     (hlower : x ^ ε ≤ N) (hsmall : N ≤ |t| ^ (1 / 2 : ℝ) * x ^ (ε / 4)) :
     N ^ (3 / 2 : ℝ) ≤ |t| := by
   have hquarter : x ^ (ε / 4) ≤ N ^ (1 / 4 : ℝ) := by
@@ -846,7 +848,7 @@ private theorem p6_high_frequency_lower_bound {x N t ε : ℝ} (hx : 0 < x) (hN 
   norm_num
   simpa [mul_comm] using hsquare
 
-private theorem p6_derivative_order_crossing {N B r U : ℝ} {J : ℕ}
+private theorem p6_derivative_order_crossing_v7r3 {N B r U : ℝ} {J : ℕ}
     (hN : 0 < N) (hB : 0 ≤ B) (hU : 0 ≤ U) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (hrN : 1 / N ≤ r) (hstart : U ≤ B * r ^ 2) (hend : B * r ^ J < U) :
     ∃ j : ℕ, 3 ≤ j ∧ j ≤ J ∧ U / N ≤ B * r ^ j ∧ B * r ^ j < U := by
@@ -871,7 +873,7 @@ private theorem p6_derivative_order_crossing {N B r U : ℝ} {J : ℕ}
       _ = B * r ^ j := by rw [mul_assoc, ← pow_succ, Nat.sub_add_cancel hj0]
   exact ⟨j, hj3, hjJ, hproduct, hj⟩
 
-private theorem p6_derivative_order_from_linear_frequency {N a t R : ℝ} {J : ℕ}
+private theorem p6_derivative_order_from_linear_frequency_v7r3 {N a t R : ℝ} {J : ℕ}
     (hN : 1 < N) (ha : 1 ≤ a) (hasmall : a ≤ N ^ (1 / 4 : ℝ))
     (htlow : N ≤ t) (hthigh : t ≤ N ^ R)
     (hJ : R + 1 / 2 < 3 * (J : ℝ) / 4) :
@@ -911,7 +913,7 @@ private theorem p6_derivative_order_from_linear_frequency {N a t R : ℝ} {J : �
       ring
     rw [hid] at hh
     exact hh.trans_lt (Real.rpow_lt_rpow_of_exponent_lt hN (by linarith))
-  obtain ⟨j, hj3, hjJ, hjlow, hjhigh⟩ := p6_derivative_order_crossing hN0 (div_nonneg ht0 hr0.le)
+  obtain ⟨j, hj3, hjJ, hjlow, hjhigh⟩ := p6_derivative_order_crossing_v7r3 hN0 (div_nonneg ht0 hr0.le)
     (Real.rpow_nonneg hN0.le _) hr0.le hr1 hrN hstart hend
   have heq : (t / r) * r ^ j = t * r ^ (j - 1) := by
     have hj : j = (j - 1) + 1 := by omega
@@ -924,7 +926,7 @@ private theorem p6_derivative_order_from_linear_frequency {N a t R : ℝ} {J : �
   rw [heq] at hjhigh
   exact ⟨j - 1, by omega, by omega, hjlow, hjhigh⟩
 
-private theorem p6_character_sum_small_frequency {N N1 t : ℝ} {q : ℕ} [NeZero q]
+private theorem p6_character_sum_small_frequency_v7r3 {N N1 t : ℝ} {q : ℕ} [NeZero q]
     (hN : 0 < N) (hNN1 : N ≤ N1) (hN1 : N1 ≤ 2 * N)
     (ht : 0 < |t|) (hqN : (q : ℝ) ≤ N) (hsmall : |t| * q ≤ Real.pi * N)
     (χ : DirichletCharacter ℂ q) :
@@ -944,9 +946,9 @@ private theorem p6_character_sum_small_frequency {N N1 t : ℝ} {q : ℕ} [NeZer
       ‖∑ n ∈ (Ioc ⌊N⌋₊ ⌊N1⌋₊).filter (fun n : ℕ => (n : ZMod q) = r),
         (n : ℂ) ^ (-(half t))‖ ≤ B * N ^ (-1 / 2 : ℝ) := by
     intro r
-    have hb := p6_weighted_progression (η := 1 / 2) (C := B) hN hNN1 hN1 hB r (by
+    have hb := p6_weighted_progression_v7r3 (η := 1 / 2) (C := B) hN hNN1 hN1 hB r (by
       intro u hNu hu
-      rw [p6_norm_progression_eq_logarithmic hN hNu q r]
+      rw [p6_norm_progression_eq_logarithmic_v7r3 hN hNu q r]
       let p : ℤ := ⌊(N - (r.val : ℝ)) / q⌋ + 1
       let v : ℤ := ⌊(u - (r.val : ℝ)) / q⌋
       have hleft : N ≤ (q : ℝ) * p + r.val := by
@@ -958,10 +960,10 @@ private theorem p6_character_sum_small_frequency {N N1 t : ℝ} {q : ℕ} [NeZer
         have hh := Int.floor_le ((u - (r.val : ℝ)) / q)
         have := (le_div_iff₀ hq0).mp hh
         linarith
-      have hh := p6_logarithmic_first_derivative p v hq0 hT hN hqN hsmall' hleft hright
+      have hh := p6_logarithmic_first_derivative_v7r3 p v hq0 hT hN hqN hsmall' hleft hright
       simpa only [show (1 : ℝ) - 2 * (1 / 2) = 0 by norm_num, Real.rpow_zero, mul_one] using hh)
     simpa only [show (1 / 2 : ℝ) - 2 * (1 / 2) = -1 / 2 by norm_num] using hb
-  have hb := p6_character_of_progressions χ (Ioc ⌊N⌋₊ ⌊N1⌋₊)
+  have hb := p6_character_of_progressions_v7r3 χ (Ioc ⌊N⌋₊ ⌊N1⌋₊)
     (fun n => (n : ℂ) ^ (-(half t))) (mul_nonneg hB (Real.rpow_nonneg hN.le _)) hprog
   have hid : (q : ℝ) * (B * N ^ (-1 / 2 : ℝ)) = 8 * Real.pi * N ^ (1 / 2 : ℝ) / |t| := by
     have hp : N * N ^ (-1 / 2 : ℝ) = N ^ (1 / 2 : ℝ) := by
@@ -974,7 +976,7 @@ private theorem p6_character_sum_small_frequency {N N1 t : ℝ} {q : ℕ} [NeZer
       _ = _ := by dsimp [T]; field_simp <;> ring
   exact hb.trans_eq hid
 
-private theorem p6_character_sum_second_derivative {N N1 t : ℝ} {q : ℕ} [NeZero q]
+private theorem p6_character_sum_second_derivative_v7r3 {N N1 t : ℝ} {q : ℕ} [NeZero q]
     (hN1 : 1 ≤ N) (hNN1 : N ≤ N1) (hNupper : N1 ≤ 2 * N)
     (ht : 0 < |t|) (hqN : (q : ℝ) ≤ N) (χ : DirichletCharacter ℂ q) :
     ‖∑ n ∈ Ioc ⌊N⌋₊ ⌊N1⌋₊, χ (n : ZMod q) * (n : ℂ) ^ (-(half t))‖ ≤
@@ -992,9 +994,9 @@ private theorem p6_character_sum_second_derivative {N N1 t : ℝ} {q : ℕ} [NeZ
       ‖∑ n ∈ (Ioc ⌊N⌋₊ ⌊N1⌋₊).filter (fun n : ℕ => (n : ZMod q) = r),
         (n : ℂ) ^ (-(half t))‖ ≤ B * N ^ (-1 / 2 : ℝ) := by
     intro r
-    have hb := p6_weighted_progression (η := 1 / 2) (C := B) hN hNN1 hNupper hB r (by
+    have hb := p6_weighted_progression_v7r3 (η := 1 / 2) (C := B) hN hNN1 hNupper hB r (by
       intro u hNu hu
-      rw [p6_norm_progression_eq_logarithmic hN hNu q r]
+      rw [p6_norm_progression_eq_logarithmic_v7r3 hN hNu q r]
       let p : ℤ := ⌊(N - (r.val : ℝ)) / q⌋ + 1
       let v : ℤ := ⌊(u - (r.val : ℝ)) / q⌋
       have hleft : N ≤ (q : ℝ) * p + r.val := by
@@ -1006,10 +1008,10 @@ private theorem p6_character_sum_second_derivative {N N1 t : ℝ} {q : ℕ} [NeZ
         have hh := Int.floor_le ((u - (r.val : ℝ)) / q)
         have := (le_div_iff₀ hq0).mp hh
         linarith
-      have hh := p6_logarithmic_second_derivative p v hq1 hT hN1 hqN hleft hright
+      have hh := p6_logarithmic_second_derivative_v7r3 p v hq1 hT hN1 hqN hleft hright
       simpa only [show (1 : ℝ) - 2 * (1 / 2) = 0 by norm_num, Real.rpow_zero, mul_one] using hh)
     simpa only [show (1 / 2 : ℝ) - 2 * (1 / 2) = -1 / 2 by norm_num] using hb
-  have hb := p6_character_of_progressions χ (Ioc ⌊N⌋₊ ⌊N1⌋₊)
+  have hb := p6_character_of_progressions_v7r3 χ (Ioc ⌊N⌋₊ ⌊N1⌋₊)
     (fun n => (n : ℂ) ^ (-(half t))) (mul_nonneg hB (Real.rpow_nonneg hN.le _)) hprog
   have hid : (q : ℝ) * (B * N ^ (-1 / 2 : ℝ)) =
       64 * (q : ℝ) ^ 2 * Real.sqrt T * N ^ (-1 / 2 : ℝ) + 32 * N ^ (1 / 2 : ℝ) / Real.sqrt T := by
@@ -1023,7 +1025,7 @@ private theorem p6_character_sum_second_derivative {N N1 t : ℝ} {q : ℕ} [NeZ
       _ = _ := by rw [hp]
   exact hb.trans_eq hid
 
-private theorem p6_character_sum_trivial {N N1 t : ℝ} {q : ℕ} [NeZero q]
+private theorem p6_character_sum_trivial_v7r3 {N N1 t : ℝ} {q : ℕ} [NeZero q]
     (hN : 0 < N) (hNN1 : N ≤ N1) (hN1 : N1 ≤ 2 * N) (χ : DirichletCharacter ℂ q) :
     ‖∑ n ∈ Ioc ⌊N⌋₊ ⌊N1⌋₊, χ (n : ZMod q) * (n : ℂ) ^ (-(half t))‖ ≤
       2 * N ^ (1 / 2 : ℝ) := by
@@ -1054,7 +1056,7 @@ private theorem p6_character_sum_trivial {N N1 t : ℝ} {q : ℕ} [NeZero q]
       norm_num
 
 set_option maxHeartbeats 2000000 in
-private theorem p6_fgm_branch :
+private theorem p6_fgm_branch_v7r3 :
     ∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ ∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 ≤ C ∧
     ∀ x : ℝ, 2 ≤ x → ∀ N N1 : ℝ, x ^ ε ≤ N → N ≤ x → N ≤ N1 → N1 ≤ 2 * N →
     ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ L x ^ A → ∀ χ : DirichletCharacter ℂ q,
@@ -1068,8 +1070,8 @@ private theorem p6_fgm_branch :
   have hηquarter : η ≤ 1 / 4 := min_le_right _ _
   refine ⟨η, hη, ?_⟩
   intro A hA
-  obtain ⟨K, hK, hmod⟩ := p6_logarithmic_absorption hε (by positivity : 0 < ε / 16) hA
-  obtain ⟨Kq, hKq, hmodq⟩ := p6_logarithmic_absorption hε (by norm_num : (0 : ℝ) < 1 / 8) hA
+  obtain ⟨K, hK, hmod⟩ := p6_logarithmic_absorption_v7r3 hε (by positivity : 0 < ε / 16) hA
+  obtain ⟨Kq, hKq, hmodq⟩ := p6_logarithmic_absorption_v7r3 hε (by norm_num : (0 : ℝ) < 1 / 8) hA
   obtain ⟨Xq, hXq, hqsmall⟩ := Parameter219.constant_mul_rpow_le_eventually Kq (1 / 8) (1 / 4) (by norm_num)
   let X : ℝ := max 16 Xq
   have hX : 0 < X := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
@@ -1082,7 +1084,7 @@ private theorem p6_fgm_branch :
   have hN0 : 0 < N := by linarith
   have hmain : 0 ≤ N ^ (1 / 2 - η) := Real.rpow_nonneg hN0.le _
   have htail : 0 ≤ N ^ (1 / 2 : ℝ) / (1 + |t|) := by positivity
-  have htriv := p6_character_sum_trivial (t := t) hN0 hNN1 hN1 χ
+  have htriv := p6_character_sum_trivial_v7r3 (t := t) hN0 hNN1 hN1 χ
   have hC4 : 4 ≤ C := by dsimp [C]; nlinarith [Real.pi_pos, sq_nonneg K, Real.rpow_nonneg hX.le η]
   have hCpi : 16 * Real.pi ≤ C := by dsimp [C]; nlinarith [sq_nonneg K, Real.rpow_nonneg hX.le η]
   have hCmain : 64 * K ^ 2 + 32 ≤ C := by dsimp [C]; nlinarith [Real.pi_pos, Real.rpow_nonneg hX.le η]
@@ -1115,7 +1117,7 @@ private theorem p6_fgm_branch :
          _ = _ := Real.rpow_one N)
   have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   by_cases hlow : |t| * q ≤ Real.pi * N
-  · have hb := p6_character_sum_small_frequency hN0 hNN1 hN1 htpos hqN hlow χ
+  · have hb := p6_character_sum_small_frequency_v7r3 hN0 hNN1 hN1 htpos hqN hlow χ
     have htail' : 8 * Real.pi * N ^ (1 / 2 : ℝ) / |t| ≤
         (16 * Real.pi) * (N ^ (1 / 2 : ℝ) / (1 + |t|)) := by
       rw [← mul_div_assoc, div_le_div_iff₀ htpos (by positivity : 0 < 1 + |t|)]
@@ -1201,7 +1203,7 @@ private theorem p6_fgm_branch :
     Real.rpow_le_rpow_of_exponent_le hN1'.le (by linarith)
   have hsecondpow : N ^ (1 / 4 : ℝ) ≤ N ^ (1 / 2 - η) :=
     Real.rpow_le_rpow_of_exponent_le hN1'.le (by linarith)
-  have hb := p6_character_sum_second_derivative hN1'.le hNN1 hN1 htpos hqN χ
+  have hb := p6_character_sum_second_derivative_v7r3 hN1'.le hNN1 hN1 htpos hqN χ
   calc
     _ ≤ 64 * (q : ℝ) ^ 2 * Real.sqrt T * N ^ (-1 / 2 : ℝ) +
         32 * N ^ (1 / 2 : ℝ) / Real.sqrt T := hb
@@ -1211,7 +1213,7 @@ private theorem p6_fgm_branch :
     _ ≤ C * (N ^ (1 / 2 - η) + N ^ (1 / 2 : ℝ) / (1 + |t|)) :=
       mul_le_mul hCmain (le_add_of_nonneg_right htail) hmain hC
 
-private theorem p6_titchmarsh_branch :
+private theorem p6_titchmarsh_branch_v7r3 :
     ∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ ∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 ≤ C ∧
     ∀ x : ℝ, 2 ≤ x → ∀ N : ℝ, x ^ ε ≤ N → N ≤ x →
     ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ L x ^ A →
@@ -1227,7 +1229,7 @@ private theorem p6_titchmarsh_branch :
   obtain ⟨σ, X₀, hσ, hX₀, hbound⟩ := Parameter219.logarithmic_bounded_order J
   refine ⟨σ / 2, by positivity, ?_⟩
   intro A hA
-  obtain ⟨K, hK, hmod⟩ := p6_logarithmic_absorption hε (by norm_num : (0 : ℝ) < 1 / 8) hA
+  obtain ⟨K, hK, hmod⟩ := p6_logarithmic_absorption_v7r3 hε (by norm_num : (0 : ℝ) < 1 / 8) hA
   obtain ⟨Xq, hXq, hqsmall⟩ := Parameter219.constant_mul_rpow_le_eventually K (1 / 8) (1 / 4) (by norm_num)
   obtain ⟨Xt, hXt, hfreq⟩ := Parameter219.constant_mul_rpow_le_eventually (2 * Real.pi) 1 (3 / 2) (by norm_num)
   let X : ℝ := max X₀ (max Xq Xt)
@@ -1250,7 +1252,7 @@ private theorem p6_titchmarsh_branch :
     have hqN : (q : ℝ) ≤ N := hqpow.trans (by
       calc N ^ (1 / 4 : ℝ) ≤ N ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hN1.le (by norm_num)
            _ = N := Real.rpow_one N)
-    have hfreq0 : N ^ (3 / 2 : ℝ) ≤ |t| := p6_high_frequency_lower_bound hx0 hN0 hNlower hsmall
+    have hfreq0 : N ^ (3 / 2 : ℝ) ≤ |t| := p6_high_frequency_lower_bound_v7r3 hx0 hN0 hNlower hsmall
     have hfreq1 : 2 * Real.pi * N ≤ |t| := by
       have hh := hfreq N hNXt
       rw [Real.rpow_one] at hh
@@ -1267,7 +1269,7 @@ private theorem p6_titchmarsh_branch :
       exact hh
     have hTupper : T ≤ N ^ R :=
       (div_le_self (abs_nonneg t) (by nlinarith [Real.pi_gt_three])).trans (ht.trans hxN)
-    obtain ⟨j, hj2, hjJ, hjlo, hjhi⟩ := p6_derivative_order_from_linear_frequency hN1 hq1 hqpow hNT hTupper hJrange
+    obtain ⟨j, hj2, hjJ, hjlo, hjhi⟩ := p6_derivative_order_from_linear_frequency_v7r3 hN1 hq1 hqpow hNT hTupper hJrange
     let p : ℤ := ⌊(N - (r.val : ℝ)) / q⌋ + 1
     let v : ℤ := ⌊(u - (r.val : ℝ)) / q⌋
     have hleft : N ≤ (q : ℝ) * p + r.val := by
@@ -1283,7 +1285,7 @@ private theorem p6_titchmarsh_branch :
     have hd : (j - 2) + 2 = j := by omega
     have hb := hbound N hNX₀ q T r.val hq1 hqN hT (j - 2) (by omega)
       (by simpa only [hd] using hjlo) (by simpa only [hd] using hjhi.le) p v hleft hright
-    rw [p6_norm_progression_eq_logarithmic hN0 hNu q r]
+    rw [p6_norm_progression_eq_logarithmic_v7r3 hN0 hNu q r]
     exact hb.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity : 0 ≤ 2 * X ^ σ))
       (Real.rpow_nonneg hN0.le _))
   · have hNX : N ≤ X := (lt_of_not_ge hlarge).le
@@ -1292,21 +1294,21 @@ private theorem p6_titchmarsh_branch :
       rw [mul_assoc, ← Real.rpow_add hN0]
       norm_num
     calc
-      _ ≤ 2 * N := p6_progression_trivial_bound hN0 hNu hu q r
+      _ ≤ 2 * N := p6_progression_trivial_bound_v7r3 hN0 hNu hu q r
       _ = 2 * N ^ σ * N ^ (1 - σ) := hid
       _ ≤ (16 + 2 * X ^ σ) * N ^ (1 - σ) := by
         gcongr
         linarith
 
-private theorem p6_lemma6_decomposed : Lemma6 := by
+private theorem p6_lemma6_decomposed_v7r3 : Lemma6 := by
   intro ε hε
-  obtain ⟨η₁, hη₁, hlarge⟩ := p6_fgm_branch ε hε
-  obtain ⟨η₂, hη₂, hsmall⟩ := p6_titchmarsh_branch ε hε
+  obtain ⟨η₁, hη₁, hlarge⟩ := p6_fgm_branch_v7r3 ε hε
+  obtain ⟨η₂, hη₂, hsmall⟩ := p6_titchmarsh_branch_v7r3 ε hε
   refine ⟨min η₁ η₂, lt_min hη₁ hη₂, ?_⟩
   intro A hA
   obtain ⟨C₁, hC₁, hlarge⟩ := hlarge A hA
   obtain ⟨C₂, hC₂, hsmall⟩ := hsmall A hA
-  obtain ⟨K, hK, hmod⟩ := p6_logarithmic_absorption hε hη₂ hA
+  obtain ⟨K, hK, hmod⟩ := p6_logarithmic_absorption_v7r3 hε hη₂ hA
   refine ⟨C₁ + C₂ * K, ?_⟩
   intro x hx N N1 hNlower hNx hNN1 hN1 q _ hq χ t ht
   have hxone : 1 ≤ x := by linarith
@@ -1326,9 +1328,9 @@ private theorem p6_lemma6_decomposed : Lemma6 := by
         mul_le_mul_of_nonneg_left (add_le_add hfirst le_rfl) hC₁
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (mul_nonneg hC₂ hK))
         (add_nonneg (Real.rpow_nonneg hN0.le _) htail)
-  · have hprog := fun r => p6_weighted_progression hN0 hNN1 hN1 hC₂ r
+  · have hprog := fun r => p6_weighted_progression_v7r3 hN0 hNN1 hN1 hC₂ r
       (hsmall x hx N hNlower hNx q hq t ht (le_of_not_gt hsplit) r)
-    have hh := p6_character_of_progressions χ (Ioc ⌊N⌋₊ ⌊N1⌋₊)
+    have hh := p6_character_of_progressions_v7r3 χ (Ioc ⌊N⌋₊ ⌊N1⌋₊)
       (fun n => (n : ℂ) ^ (-(half t)))
       (mul_nonneg hC₂ (Real.rpow_nonneg hN0.le _)) hprog
     have hqbound : (q : ℝ) ≤ K * N ^ η₂ := hq.trans (hmod x N hx hNlower)
@@ -1353,7 +1355,7 @@ private theorem p6_lemma6_decomposed : Lemma6 := by
 end P6Helpers
 
 /-- CITED. Lemma 6, Fujii, Gallagher, Montgomery [6] and Titchmarsh [30]. -/
-theorem lemma6 : Lemma6 := p6_lemma6_decomposed
+theorem lemma6 : Lemma6 := p6_lemma6_decomposed_v7r3
 
 /-- **Lemma 7**, p. 22: `Σ_χ ∫_{-T}^{T} abs L(1/2+it,χ)⁴ dt ≪ qT𝓛^B` for `q ≤ x`, `T ≤ x`. -/
 def Lemma7 : Prop :=
@@ -1362,7 +1364,13 @@ def Lemma7 : Prop :=
       C * q * T * L x ^ B
 
 /-- CITED. Lemma 7, Ramachandra [26]. -/
-theorem lemma7 : Lemma7 := by sorry
+theorem lemma7 : Lemma7 := by
+  obtain ⟨B, C, _hB, _hC, h7⟩ := LeanLab.BHP1997.DecompC165a.all_character_fourth_moment
+  refine ⟨B, C, ?_⟩
+  intro x hx q _ hqx T hT0 hTx
+  have hq : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have h := h7 x T q hx hT0 hTx hq hqx
+  simpa only [L, half, LeanLab.BHP1997.Thm4.half] using h
 
 /-- **Lemma 8**, p. 22: `L(σ+it,χ) ≪ (q(abs t + 1))^{1+ε-σ} + 1/abs (σ+it-1)`. No range of `σ` is
 printed; the bound fails for fixed `σ > 1 + ε` as `abs t → ∞`, where `abs L ≥ ζ(2σ)/ζ(σ)`. It is
@@ -1374,7 +1382,27 @@ def Lemma8 : Prop :=
       C * (((q : ℝ) * (|t| + 1)) ^ (1 + ε - σ) + 1 / ‖(σ : ℂ) + t * Complex.I - 1‖)
 
 /-- CITED. Lemma 8, Rademacher [28]. -/
-theorem lemma8 : Lemma8 := by sorry
+theorem lemma8 : Lemma8 := by
+  intro ε hε
+  obtain ⟨C, _hC, hconv⟩ := LeanLab.BHP1997.Decomp530a.convexity_from_edges ε hε
+  refine ⟨C, ?_⟩
+  intro q _ χ σ t hσ0 hσ1 hne
+  have hq : (1 : ℕ) ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have h := hconv q hq χ σ t (by linarith) hσ1 hne
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hbase : (1 : ℝ) ≤ (q : ℝ) * (|t| + 1) := by
+    have ht : (0 : ℝ) ≤ |t| := abs_nonneg t
+    nlinarith
+  have hexp : (1 - σ) / 2 + ε ≤ 1 + ε - σ := by linarith
+  have hr : ((q : ℝ) * (|t| + 1)) ^ ((1 - σ) / 2 + ε) ≤
+      ((q : ℝ) * (|t| + 1)) ^ (1 + ε - σ) :=
+    Real.rpow_le_rpow_of_exponent_le hbase hexp
+  calc ‖DirichletCharacter.LFunction χ (σ + t * Complex.I)‖
+      = ‖χ.LFunction ((σ : ℂ) + t * Complex.I)‖ := rfl
+    _ ≤ C * (((q : ℝ) * (|t| + 1)) ^ ((1 - σ) / 2 + ε) +
+          1 / ‖(σ : ℂ) + t * Complex.I - 1‖) := h
+    _ ≤ C * (((q : ℝ) * (|t| + 1)) ^ (1 + ε - σ) +
+          1 / ‖(σ : ℂ) + t * Complex.I - 1‖) := by gcongr
 
 /-- **Lemma 9**, p. 22: for `N(s,χ) = Σ_{n ≤ N} χ(n) n^{-s}`, `2 ≤ T ≤ x`, `q ≤ x`, `N ≤ x`,
 `‖N‖₄⁴ ≪ qT𝓛^B + 𝓛⁴ abs 𝒮 (q²/T² + N²/T⁴) + N² Σ_{(t,χ) ∈ 𝒮} δ_χ (1 + abs t)⁻⁴`. -/
@@ -1385,8 +1413,210 @@ def Lemma9 : Prop :=
       K * (c.q * c.T * L x ^ B + L x ^ 4 * c.S.card * (c.q ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
         (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)
 
+open Finset
+
+private theorem pnorm4_eq_sum_v7r3 (N : ℕ) (c : Cfg) :
+    pnorm (⟨fun _ => (1 : ℂ), Finset.Icc 1 N⟩ : DP) c 4 ^ 4 =
+      ∑ e ∈ c.S, ‖LeanLab.BHP1997.MeanValue132.partialSum (N : ℝ) e.2 e.1‖ ^ 4 := by
+  unfold pnorm
+  set S4 : ℝ := ∑ e ∈ c.S,
+    ‖(⟨fun _ => (1 : ℂ), Finset.Icc 1 N⟩ : DP).eval e.2 (half e.1)‖ ^ (4 : ℝ) with hS4
+  have hS4nonneg : 0 ≤ S4 := by
+    rw [hS4]
+    apply Finset.sum_nonneg
+    intro e he
+    exact Real.rpow_nonneg (norm_nonneg _) 4
+  calc
+    (S4 ^ (1 / 4 : ℝ)) ^ (4 : ℕ) = (S4 ^ (1 / 4 : ℝ)) ^ (4 : ℝ) := by
+      rw [Real.rpow_ofNat]
+    _ = S4 ^ ((1 / 4 : ℝ) * 4) := by rw [← Real.rpow_mul hS4nonneg]
+    _ = ∑ e ∈ c.S, ‖LeanLab.BHP1997.MeanValue132.partialSum (N : ℝ) e.2 e.1‖ ^ 4 := by
+      rw [show (1 / 4 : ℝ) * 4 = 1 by norm_num, Real.rpow_one, hS4]
+      apply Finset.sum_congr rfl
+      intro e he
+      rw [Real.rpow_ofNat]
+      have hhalf : LeanLab.BHP1997.Thm4.half e.1 = half e.1 := by
+        unfold half LeanLab.BHP1997.Thm4.half
+        rfl
+      unfold DP.eval LeanLab.BHP1997.MeanValue132.partialSum
+      have hsum : (∑ n ∈ Finset.Icc 1 N,
+          (fun _ : ℕ => (1 : ℂ)) n * e.2 (n : ZMod c.q) * (n : ℂ) ^ (-(half e.1))) =
+          ∑ n ∈ Finset.Icc 1 ⌊(N : ℝ)⌋₊,
+            e.2 (n : ZMod c.q) / (n : ℂ) ^ LeanLab.BHP1997.Thm4.half e.1 := by
+        rw [Nat.floor_natCast]
+        apply Finset.sum_congr rfl
+        intro n hn
+        simp only [Pi.one_apply, one_mul]
+        rw [← hhalf, Complex.cpow_neg, div_eq_mul_inv]
+      rw [hsum]
+
+private theorem card_wellSpaced_le_v7r3 (c : Cfg) (hT : 0 ≤ c.T) (hq : 1 ≤ c.q)
+    (h : c.WellSpaced) : (c.S.card : ℝ) ≤ (c.q : ℝ) * (2 * c.T + 1) := by
+  letI : NeZero c.q := ⟨by omega⟩
+  let encode : (ℝ × DirichletCharacter ℂ c.q) → (DirichletCharacter ℂ c.q × ℕ) :=
+    fun e => (e.2, ⌊e.1 + c.T⌋₊)
+  have hinj : Set.InjOn encode c.S := by
+    intro e he f hf heq
+    have hχ : e.2 = f.2 := congrArg Prod.fst heq
+    have hfloor : ⌊e.1 + c.T⌋₊ = ⌊f.1 + c.T⌋₊ := congrArg Prod.snd heq
+    have heT := (abs_le.mp (h e he).1)
+    have hfT := (abs_le.mp (h f hf).1)
+    have helo : (⌊e.1 + c.T⌋₊ : ℝ) ≤ e.1 + c.T := Nat.floor_le (by linarith)
+    have hflo : (⌊f.1 + c.T⌋₊ : ℝ) ≤ f.1 + c.T := Nat.floor_le (by linarith)
+    have hehi := Nat.lt_floor_add_one (e.1 + c.T)
+    have hfhi := Nat.lt_floor_add_one (f.1 + c.T)
+    by_contra hne
+    have hsep := (h e he).2 f hf hχ hne
+    rw [hfloor] at helo hehi
+    have hclose : |e.1 - f.1| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
+    linarith
+  have hsub : c.S.image encode ⊆
+      (univ : Finset (DirichletCharacter ℂ c.q)) ×ˢ range (⌊2 * c.T⌋₊ + 1) := by
+    intro e he
+    obtain ⟨f, hf, rfl⟩ := mem_image.mp he
+    simp only [mem_product, mem_univ, true_and, mem_range]
+    have hbound : ⌊f.1 + c.T⌋₊ ≤ ⌊2 * c.T⌋₊ :=
+      Nat.floor_mono (by have := (abs_le.mp (h f hf).1).2; linarith)
+    exact Nat.lt_succ_of_le hbound
+  have hcard := card_le_card hsub
+  rw [card_image_of_injOn hinj, card_product, card_univ, card_range] at hcard
+  have hchars : Fintype.card (DirichletCharacter ℂ c.q) = Nat.totient c.q := by
+    rw [← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ c.q
+  rw [hchars] at hcard
+  have hcardR : (c.S.card : ℝ) ≤ (Nat.totient c.q : ℝ) * (⌊2 * c.T⌋₊ + 1) := by
+    exact_mod_cast hcard
+  have hphi : (Nat.totient c.q : ℝ) ≤ (c.q : ℝ) := by exact_mod_cast Nat.totient_le c.q
+  have hfloor : (⌊2 * c.T⌋₊ : ℝ) ≤ 2 * c.T := Nat.floor_le (by positivity)
+  refine hcardR.trans ?_
+  exact mul_le_mul hphi (by linarith) (by positivity) (by positivity)
+
 /-- CITED. Lemma 9, Titchmarsh [30], Theorem 3.19, with Lemma 7. -/
-theorem lemma9 : Lemma9 := by sorry
+theorem lemma9 : Lemma9 := by
+  obtain ⟨B, C, hB, hC, hbound⟩ := LeanLab.BHP1997.DecompC165a.lemma9
+  let K : ℝ := max C (3 / (Real.log 2) ^ B)
+  refine ⟨B, K, ?_⟩
+  intro x hx N hNx c hW hq hqx hT hTx
+  have hx0 : 0 < x := by linarith
+  have hLpos : 0 < L x := by unfold L; exact Real.log_pos (by linarith)
+  have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2B : 0 < (Real.log 2) ^ B := Real.rpow_pos_of_pos hlog2pos B
+  have hKpos : 0 < K := lt_of_lt_of_le hC (le_max_left C _)
+  have hqR : (0 : ℝ) < (c.q : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by norm_num : (0:ℕ) < 1) hq)
+  have hTR : (0 : ℝ) < c.T := by linarith
+  have hmain_nonneg : 0 ≤ L x ^ 4 * (c.S.card : ℝ) *
+      ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+      (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4 := by
+    apply add_nonneg
+    · apply mul_nonneg
+      · exact mul_nonneg (pow_nonneg hLpos.le 4) (Nat.cast_nonneg _)
+      · positivity
+    · apply mul_nonneg (sq_nonneg _)
+      apply Finset.sum_nonneg
+      intro e he
+      unfold delta
+      split_ifs <;> positivity
+  have htotal_nonneg : 0 ≤ (c.q : ℝ) * c.T * L x ^ B +
+      L x ^ 4 * (c.S.card : ℝ) *
+        ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+      (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4 := by
+    exact add_nonneg
+      (add_nonneg (mul_nonneg (mul_nonneg hqR.le hTR.le) (Real.rpow_nonneg hLpos.le B))
+        (mul_nonneg (mul_nonneg (pow_nonneg hLpos.le 4) (Nat.cast_nonneg _)) (by positivity)))
+      (mul_nonneg (sq_nonneg _) (by
+        apply Finset.sum_nonneg
+        intro e he
+        unfold delta
+        split_ifs <;> positivity))
+  by_cases hN2 : (2 : ℝ) ≤ (N : ℝ)
+  · have hWbhp : LeanLab.BHP1997.Thm4.WellSpaced c.S := by
+      intro p hp p' hp' hne heq
+      exact (hW p hp).2 p' hp' heq hne
+    have htbd : ∀ p ∈ c.S, |p.1| ≤ c.T := fun p hp => (hW p hp).1
+    have h9 := hbound x (N : ℝ) c.T c.q c.S hx hN2 hNx hT hTx hq hqx hWbhp htbd
+    rw [← pnorm4_eq_sum_v7r3 N c] at h9
+    have hsumdelta : (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) =
+        ∑ e ∈ c.S, (if e.2 = 1 then 1 / (1 + |e.1|) ^ 4 else 0) := by
+      apply Finset.sum_congr rfl
+      intro e he
+      unfold delta
+      by_cases hχ : e.2 = 1 <;> simp [hχ]
+    have hrem_eq : LeanLab.BHP1997.MeanValue132.remainder x (N : ℝ) c.T c.S =
+        L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+          (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4 := by
+      unfold LeanLab.BHP1997.MeanValue132.remainder L
+      rw [hsumdelta]
+    rw [hrem_eq, ← add_assoc] at h9
+    have hKle : C ≤ K := le_max_left C _
+    exact h9.trans (mul_le_mul_of_nonneg_right hKle htotal_nonneg)
+  · have hNlt2 : (N : ℝ) < 2 := lt_of_not_ge hN2
+    have hNcases : N = 0 ∨ N = 1 := by
+      have : N < 2 := by exact_mod_cast hNlt2
+      omega
+    have hcardR : (c.S.card : ℝ) ≤ (c.q : ℝ) * (2 * c.T + 1) :=
+      card_wellSpaced_le_v7r3 c hTR.le hq hW
+    have hlogx_ge : Real.log 2 ≤ L x := by
+      unfold L
+      exact Real.log_le_log (by norm_num) (by linarith)
+    have hLB : (Real.log 2) ^ B ≤ L x ^ B :=
+      Real.rpow_le_rpow hlog2pos.le hlogx_ge hB
+    have hmain_lower : (Real.log 2) ^ B * ((c.q : ℝ) * c.T) ≤ (c.q : ℝ) * c.T * L x ^ B := by
+      have hqT : 0 ≤ (c.q : ℝ) * c.T := mul_nonneg hqR.le hTR.le
+      have := mul_le_mul_of_nonneg_left hLB hqT
+      simpa [mul_comm, mul_left_comm, mul_assoc] using this
+    have hcard_bound : (c.S.card : ℝ) ≤
+        K * ((c.q : ℝ) * c.T * L x ^ B +
+          L x ^ 4 * (c.S.card : ℝ) *
+            ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+          (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+      have h1 : (c.S.card : ℝ) ≤ 3 * ((c.q : ℝ) * c.T) := by
+        have h2 : (c.q : ℝ) * (2 * c.T + 1) ≤ 3 * ((c.q : ℝ) * c.T) := by
+          have := mul_le_mul_of_nonneg_left (show 2 * c.T + 1 ≤ 3 * c.T by linarith) hqR.le
+          linarith
+        exact hcardR.trans h2
+      have h2 : 3 * ((c.q : ℝ) * c.T) ≤
+          (3 / (Real.log 2) ^ B) * ((c.q : ℝ) * c.T * L x ^ B) := by
+        have : 3 * ((c.q : ℝ) * c.T) =
+            (3 / (Real.log 2) ^ B) * ((Real.log 2) ^ B * ((c.q : ℝ) * c.T)) := by
+          field_simp [ne_of_gt hlog2B]
+        rw [this]
+        exact mul_le_mul_of_nonneg_left hmain_lower (by positivity)
+      have h3 : (3 / (Real.log 2) ^ B) ≤ K := le_max_right C _
+      calc (c.S.card : ℝ) ≤ 3 * ((c.q : ℝ) * c.T) := h1
+        _ ≤ (3 / (Real.log 2) ^ B) * ((c.q : ℝ) * c.T * L x ^ B) := h2
+        _ ≤ K * ((c.q : ℝ) * c.T * L x ^ B) := by
+            exact mul_le_mul_of_nonneg_right h3 (mul_nonneg (mul_nonneg hqR.le hTR.le) (Real.rpow_nonneg hLpos.le B))
+        _ ≤ K * ((c.q : ℝ) * c.T * L x ^ B +
+            L x ^ 4 * (c.S.card : ℝ) *
+              ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+            (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+            apply mul_le_mul_of_nonneg_left _ hKpos.le
+            linarith
+    rcases hNcases with rfl | rfl
+    · have hzero : pnorm (⟨fun _ => (1 : ℂ), Finset.Icc 1 0⟩ : DP) c 4 ^ 4 = 0 := by
+        simp [pnorm, DP.eval]
+      rw [hzero]
+      exact mul_nonneg hKpos.le htotal_nonneg
+    · have hle_card : pnorm (⟨fun _ => (1 : ℂ), Finset.Icc 1 1⟩ : DP) c 4 ^ 4 ≤ (c.S.card : ℝ) := by
+        rw [pnorm4_eq_sum_v7r3 1 c]
+        calc ∑ e ∈ c.S, ‖LeanLab.BHP1997.MeanValue132.partialSum ((1 : ℕ) : ℝ) e.2 e.1‖ ^ 4
+            ≤ ∑ _e ∈ c.S, (1 : ℝ) := by
+              apply Finset.sum_le_sum
+              intro e he
+              have hps : LeanLab.BHP1997.MeanValue132.partialSum ((1 : ℕ) : ℝ) e.2 e.1 =
+                  e.2 (1 : ZMod c.q) := by
+                unfold LeanLab.BHP1997.MeanValue132.partialSum
+                rw [Nat.floor_natCast]
+                simp [Complex.one_cpow]
+              rw [hps]
+              have hnorm : ‖e.2 (1 : ZMod c.q)‖ ≤ 1 := e.2.norm_le_one _
+              calc ‖e.2 (1 : ZMod c.q)‖ ^ 4 ≤ 1 ^ 4 :=
+                    pow_le_pow_left₀ (norm_nonneg _) hnorm 4
+                _ = 1 := by norm_num
+          _ = (c.S.card : ℝ) := by simp
+      exact hle_card.trans hcard_bound
+
 
 /-- `T₀ = exp(𝓛^{1/3})`, p. 23. -/
 noncomputable def T0 (x : ℝ) : ℝ := Real.exp (L x ^ (1 / 3 : ℝ))
@@ -2007,6 +2237,9 @@ section
 #print axioms mu_gt
 #print axioms printed_SS_factor_two
 #print axioms lemma6
+#print axioms lemma7
+#print axioms lemma8
+#print axioms lemma9
 #print axioms fsig_three_quarters
 #print axioms ineq313
 #print axioms ineq313_value
