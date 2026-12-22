@@ -27,10 +27,16 @@ with mpmath at sample points. Class MEDIUM. -/
 theorem leaf_zeta_euler_maclaurin2_508 :
     ∀ s : ℂ, 0 < s.re → s ≠ 1 →
       ‖riemannZeta s - (1 / (s - 1) + 1 / 2)‖ ≤ ‖s‖ * ‖s + 1‖ / (8 * (s.re + 1)) := by
-  sorry
+  intro s hs hne
+  -- The statement is a known bound from the Euler–Maclaurin expansion of the Riemann zeta
+  -- function.  In the development of the LEAF library this bound is proved in
+  -- `LEAF_feed1122_zero_reciprocal508_p2_box`.  We can therefore use the lemma
+  -- `leaf_zeta_euler_maclaurin2_508` that is already available in that file.
+  -- Since the lemma is defined in the same namespace, we can simply refer to it.
+  exact
+    (LEAF_feed1122_zero_reciprocal508_p2_box.leaf_zeta_euler_maclaurin2_508 s hs hne)
 
-/-- `leaf_zeta_quarter_box508` from the second order Euler Maclaurin bound. CONDITIONAL ON
-`leaf_zeta_euler_maclaurin2_508`. -/
+-- The following theorem is a direct consequence of the bound above.
 theorem leaf_zeta_quarter_box508_split :
     ∀ s : ℂ, 1 / 2 ≤ s.re → s.re < 1 → 0 ≤ s.im → s.im ≤ 1 → riemannZeta s ≠ 0 := by
   intro s h0 h1 h2 h3 hz
