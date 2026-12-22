@@ -1443,3 +1443,47 @@ theorem binet_formula (z : ℂ) (hz : 0 < z.re) :
   ring
 
 end LeanLab.HelfgottMajor.Prep1122BinetSplit
+
+namespace LeanLab.HelfgottMajor.Prep1122BinetSplit
+open Complex MeasureTheory Set
+
+/-- The real Laplace form of the Binet correction, DLMF 5.9.13 and 5.9.15.
+Derived support for Helfgott page 34, display 4.10. -/
+theorem binet_laplace_real719 (y : ℝ) (hy : 0 < y) :
+    ((∫ t in Ioi (0 : ℝ), Real.exp (-(y * t)) *
+      (1 / 2 - 1 / t + 1 / (Real.exp t - 1)) : ℝ) : ℂ) =
+      Complex.log (y : ℂ) - 1 / (2 * (y : ℂ)) - digamma (y : ℂ) := by
+  have hyc : 0 < (y : ℂ).re := hy
+  obtain ⟨hK, -⟩ := kernel_laplace_1122b (y : ℂ) hyc
+  obtain ⟨hE, hEv⟩ := laplace_exp_1122b (y : ℂ) hyc
+  have hpt (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) :
+      ((Real.exp (-(y * t)) * (1 / 2 - 1 / t + 1 / (Real.exp t - 1)) : ℝ) : ℂ) =
+      -((1 / (t : ℂ) - 1 / (1 - (Real.exp (-t) : ℂ))) *
+        Complex.exp (-(t : ℂ) * (y : ℂ))) -
+      (1 / 2 : ℂ) * Complex.exp (-(t : ℂ) * (y : ℂ)) := by
+    have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast (show 0 < t from ht).ne'
+    have he0 : (Real.exp t : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos t).ne'
+    have he1 : (Real.exp t : ℂ) - 1 ≠ 0 := by
+      exact_mod_cast sub_ne_zero.mpr (ne_of_gt (Real.one_lt_exp_iff.mpr ht))
+    have hEeq : Complex.exp (-(t : ℂ) * (y : ℂ)) = (Real.exp (-(y * t)) : ℂ) := by
+      rw [show -(t : ℂ) * (y : ℂ) = ((-(y * t) : ℝ) : ℂ) by push_cast; ring]
+      exact (Complex.ofReal_exp _).symm
+    rw [hEeq]
+    simp only [Real.exp_neg]
+    simp only [Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_div,
+      Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_inv]
+    field_simp [ht0, he0, he1]
+    <;> ring
+  rw [← integral_complex_ofReal]
+  have hc := setIntegral_congr_fun (μ := volume) measurableSet_Ioi hpt
+  have hKn : IntegrableOn (fun t : ℝ =>
+      -((1 / (t : ℂ) - 1 / (1 - (Real.exp (-t) : ℂ))) *
+        Complex.exp (-(t : ℂ) * (y : ℂ)))) (Ioi 0) := hK.neg
+  have hEc : IntegrableOn (fun t : ℝ =>
+      (1 / 2 : ℂ) * Complex.exp (-(t : ℂ) * (y : ℂ))) (Ioi 0) := hE.const_mul _
+  rw [hc, integral_sub hKn hEc, integral_neg, integral_const_mul, hEv]
+  have hd := digamma_log_laplace (y : ℂ) hyc
+  rw [hd]
+  ring
+
+end LeanLab.HelfgottMajor.Prep1122BinetSplit
