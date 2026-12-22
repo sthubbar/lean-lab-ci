@@ -6,7 +6,7 @@ both for C₀ < 0.6602, R₀ < 1.94, C* = 3.9171; `eq102`, (10.2); `eq1015`, (10
 Corollaries 1 and 2, the large-deviation constants 0.7163435 and 0.7894008, recomputed in numerics/pr1_check.py.
 Binary Goldbach is OPEN. AI-written Lean code, Claude, 2026-10-19. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace LeanLab.Linnik.PR2003
 open Real

@@ -24,7 +24,15 @@ itself has the smallest radical.
 KNOWN territory; nothing claimed new. AI wrote this Lean code. Binary Goldbach is OPEN; this route
 is a barrier map, not progress.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Data.Nat.PrimeFin
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Ring.Basic
+import Mathlib.Tactic.Zify
 
 namespace LeanLab.Routes.R0026
 

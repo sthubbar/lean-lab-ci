@@ -1,4 +1,11 @@
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Ring.IsFormallyReal
+import Mathlib.GroupTheory.Nilpotent
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.NumberTheory.Bertrand
+import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
+import Mathlib.RingTheory.Polynomial.Vieta
 
 /-!
 The separated-residue part of the power-sum count used for Vinogradov's mean value theorem.

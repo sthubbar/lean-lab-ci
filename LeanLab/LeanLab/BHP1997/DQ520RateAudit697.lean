@@ -5,7 +5,7 @@ The stretched error is smaller than every fixed inverse power of the logarithm.
 A fixed inverse logarithm prefix bound does not give the required window rate.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.BHP1997.DQ520RateAudit697
 open Filter Asymptotics

@@ -1,4 +1,11 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.NumberTheory.Divisors
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Ring.Basic
+import Mathlib.Tactic.Zify
 
 /-!
 # R-0006, the binary additive divisor problem as a model of Goldbach

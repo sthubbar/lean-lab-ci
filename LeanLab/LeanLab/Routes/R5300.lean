@@ -16,7 +16,8 @@ The Hasse principle, or profinite, route.  Plain math twins:
 * `local_obstruction_two`: the parity condition is exact: for m even and x odd
   no a, b prime to m have a + b ≡ x mod m.
 -/
-import Mathlib
+import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.Tactic
 
 namespace LeanLab.Routes.R5300
 

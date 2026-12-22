@@ -6,7 +6,9 @@ least 2 over F₂ have no root, so each takes the value 1 at 0 and at 1, and the
 Run 20261019T0403Z-4324, unit U-1023. AI-written Lean code, Claude. Checked only by the Lean
 kernel. Nothing here is progress on Goldbach; Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Polynomial.Div
+import Mathlib.RingTheory.SimpleRing.Principal
 
 open Polynomial
 

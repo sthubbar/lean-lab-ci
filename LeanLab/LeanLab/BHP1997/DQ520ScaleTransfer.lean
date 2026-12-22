@@ -3,7 +3,8 @@ P0069 page 52, the step from 5.1 and 5.2 to a smaller positive T2 before display
 This is the scalar kernel comparison. The Perron mean square argument remains separate.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 namespace LeanLab.BHP1997.DQ520ScaleTransfer
 open MeasureTheory

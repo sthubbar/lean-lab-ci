@@ -7,7 +7,9 @@ Every theorem here is plain arithmetic on the numbers the paper prints. Two prin
 steps do not follow from the printed inputs; see `A2_gt_330`, `S0_error_exceeds` and
 `eq815_exceeds`. The main result is not affected; see FINDINGS.md.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace LeanLab.Tao2012.Numerics
 

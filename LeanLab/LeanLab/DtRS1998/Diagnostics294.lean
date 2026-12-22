@@ -4,7 +4,7 @@ P0037 Section 5.1 page 211 and Table 1 page 213 give the target range.
 These are diagnostics for our incomplete certificate search.
 Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Group.Nat.Defs
 
 namespace LeanLab.DtRS1998.Diagnostics294
 

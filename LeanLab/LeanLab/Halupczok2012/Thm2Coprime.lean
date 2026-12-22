@@ -8,7 +8,9 @@ The value of T is numerics only, see FINDINGS F-0008.
 AI-written Lean code, Claude, 2026-10-17. Checked only by the Lean kernel.
 Binary Goldbach is OPEN; ternary Goldbach is a theorem, Helfgott 2013.
 -/
-import Mathlib
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic.NormNum.Basic
 
 namespace LeanLab.Halupczok2012
 

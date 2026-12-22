@@ -20,7 +20,8 @@ DETZ reaches under the same hypothesis, see Python in the PROGRESS line.
 These are statements about real numbers only; the link to the circle method is a MODEL, not a
 theorem. AI wrote this Lean code. Ternary Goldbach is a theorem, Helfgott; binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.IntervalCases
 
 namespace LeanLab.Ternary78
 

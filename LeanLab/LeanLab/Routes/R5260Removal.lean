@@ -16,7 +16,7 @@ binary Goldbach at one N is not.
 * `sum_rep_eq_sq`: Σ_N r_A(N) = |A|², the only quantity a triangle count sees
   without weights at each target.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace LeanLab.Routes.R5260
 

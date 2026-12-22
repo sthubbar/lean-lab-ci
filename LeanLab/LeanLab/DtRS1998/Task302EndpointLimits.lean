@@ -5,7 +5,7 @@ Our two-prime endpoint lists fail at explicit interior offsets.
 This does not negate any Decomp270c leaf or any paper statement.
 Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Data.Nat.Prime.Basic
 
 namespace LeanLab.DtRS1998.Task302.EndpointLimits
 

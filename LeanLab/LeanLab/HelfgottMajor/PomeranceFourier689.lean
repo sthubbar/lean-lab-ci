@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 Fourier coefficient support for Pomerance Lemma 3, as cited on P0014 page 36 display 4.20.
 Source https://math.dartmouth.edu/~carlp/pvrev.pdf page 4.

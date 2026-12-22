@@ -17,7 +17,7 @@ assembly, closed by a sorry, whose three factor bounds multiply out to x^(0.5725
 x^(1/2) it claimed; that one is FALSE as stated and is not landed, see STATEMENTS.md.
 AI wrote the Lean code, this chat landed it. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.BakerHarmanPintz1997
 

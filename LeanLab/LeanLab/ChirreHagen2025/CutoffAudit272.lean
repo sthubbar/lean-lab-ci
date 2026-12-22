@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.NumberTheory.Bertrand
 
 /-!
 Audit of an inherited leaf against P0075 page 13, Lemma A.1 part 1.

@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 Montgomery and Vaughan page 367, display 8.3.

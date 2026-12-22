@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # The coefficient C1 of Trudgian's Table 1 from his display 4.11, ROUTE BURST S16, unit onesided

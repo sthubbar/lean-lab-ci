@@ -3,7 +3,7 @@ Vaughan 1979 p. 214, the elementary lower bound g 4 at least 19.
 https://numdam.org/item/AST_1979__61__213_0/
 AI wrote this Lean code. Goldbach remains open.
 -/
-import Mathlib
+import Mathlib.Tactic.IntervalCases
 
 namespace LeanLab.Vaughan1979
 

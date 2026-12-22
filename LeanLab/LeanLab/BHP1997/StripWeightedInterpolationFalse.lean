@@ -2,7 +2,10 @@
 Counterexample to the auxiliary weighted strip estimate for the P0069 pages 22 and 23
 contour argument at display 3.36. AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.NormNum.RealSqrt
 
 namespace LeanLab.BHP1997.StripWeightedInterpolationFalse
 open Complex

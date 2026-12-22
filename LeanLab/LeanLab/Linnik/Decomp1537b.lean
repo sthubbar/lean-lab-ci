@@ -21,7 +21,12 @@ paper uses them, so each assembly says precisely what it takes from them.
 
 AI wrote this Lean code, Claude, checked only by the Lean kernel. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.Linnik.Decomp1537b
 

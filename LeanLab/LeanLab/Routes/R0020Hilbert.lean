@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Data.Finset.NatDivisors
+import Mathlib.Tactic
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring.Basic
+import Mathlib.Tactic.Zify
 
 /-!
 # R-0020 Hilbert primes: Goldbach in the 1 mod 4 monoid

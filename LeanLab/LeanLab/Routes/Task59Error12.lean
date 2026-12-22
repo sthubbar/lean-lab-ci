@@ -3,7 +3,7 @@ CODEX task59. AI wrote the Lean code. Binary Goldbach is open.
 The log power model in the U1436 next action with A equal to 12.
 This is an elementary obstruction in the lab plan, not a paper error.
 -/
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
 
 namespace LeanLab.Routes.Task59
 

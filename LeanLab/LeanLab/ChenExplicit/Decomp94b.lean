@@ -8,7 +8,8 @@ This file verifies the scalar comparisons after that standard substitution.
 Lemma17Upper stays cited. The proof step is a QUESTION.
 Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic
 
 open Real Set Filter
 open scoped Topology

@@ -22,7 +22,8 @@ and neither is prime.
 The arithmetic is closed, so the theorem carries no hypothesis and cannot be
 vacuous.  Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Tactic.NormNum.Pow
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Task1424
 

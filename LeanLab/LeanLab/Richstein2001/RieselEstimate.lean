@@ -3,7 +3,7 @@ Richstein 2001 p. 1748 Section 7 and Riesel 1994 p. 82 display 3.25.
 This is only the exponent of a conjectural heuristic, not a statement about primes.
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace LeanLab.Richstein2001
 

@@ -10,7 +10,8 @@ Two blindness facts, neither is progress on Goldbach, which is OPEN.
    every restriction estimate for the primes, holds for a subset of P with no
    representation of N.
 -/
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.MeanInequalities
 
 open Finset
 

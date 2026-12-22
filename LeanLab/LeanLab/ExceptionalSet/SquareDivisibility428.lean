@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.Nat.Cast.Order.Field
+import Mathlib.Data.Nat.Factorization.Basic
 
 /-!
 The elementary square conductor count in Pintz 2021 author PDF page 17 display 5.15.

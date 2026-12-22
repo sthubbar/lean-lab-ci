@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! The two elementary constants after display 2.16 on page 139 of P0023.
 AI wrote the Lean code. Binary Goldbach is open. -/

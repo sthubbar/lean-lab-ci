@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Ring.Basic
+import Mathlib.Tactic.Zify
 
 /-!
 # Helfgott's book, chapter 11, Lemma 11.11: the elementary steps of (11.79)

@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 The actual numerical conclusions of Lemma 2.4, as a cited predicate.

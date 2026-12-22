@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 open Real Finset
 /-!
 P0082 page 359 display 13 and pages 363 and 364 cases ii b and ii d.

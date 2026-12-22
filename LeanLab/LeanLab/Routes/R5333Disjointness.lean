@@ -17,7 +17,7 @@ N is a sum of two primes iff A ∩ B ≠ ∅.
   every d ∣ Q, the swap decoy that fools every explicit residue sketch of level D
   with lcm(1..D) small, numerics/r5333_disjointness.py.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.Exponential
 
 namespace LeanLab.Routes.R5333
 

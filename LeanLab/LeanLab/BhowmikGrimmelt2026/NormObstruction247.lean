@@ -3,7 +3,7 @@ A logical obstruction to proving complex Euler product convergence from local no
 This tests a proof route for P0029 page 23 display 6.5. It is not a claim about the paper.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 namespace LeanLab.BhowmikGrimmelt2026
 

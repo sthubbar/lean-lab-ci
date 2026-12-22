@@ -14,7 +14,12 @@ Every BSG, Plünnecke or Freiman input is a function of additive energies.
   within a factor 1 - 3.3/log N, so energy cannot force a representation.
 * `goldbach_free_instance`: vacuity check at A = {3, 5, 7}, N = 10.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Combinatorics.Additive.Energy
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
 
 namespace LeanLab.Routes.R5324
 

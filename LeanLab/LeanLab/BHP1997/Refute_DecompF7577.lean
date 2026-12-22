@@ -6,7 +6,10 @@ Refutations of the three open LEAF statements in `LeanLab.BHP1997.DecompF7577`:
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.RingTheory.SimpleRing.Principal
 
 namespace LeanLab.BHP1997.DecompF7577Refute
 open Complex

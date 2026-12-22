@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 Split of `negative_bottom_gaussian_lower_window_high_small_delta_series_finite_compare` in

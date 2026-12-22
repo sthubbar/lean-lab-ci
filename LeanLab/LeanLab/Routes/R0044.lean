@@ -11,7 +11,7 @@ square over N.  Two facts, neither is progress on Goldbach, which is OPEN.
    exactly M N₀² minus the old term, so a mean square bound B ≥ M N₀² plus the rest
    never excludes a single exception.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

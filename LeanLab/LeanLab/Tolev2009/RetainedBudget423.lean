@@ -4,7 +4,10 @@ Binary Goldbach is open.
 Source: Heath Brown 1982 page 1367, the hypotheses before the grouping argument.
 This verifies the Tolev scales only. It does not prove the retained identity.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.NumberTheory.ArithmeticFunction.Defs
 
 open Real
 namespace LeanLab.Tolev2009.RetainedBudget423

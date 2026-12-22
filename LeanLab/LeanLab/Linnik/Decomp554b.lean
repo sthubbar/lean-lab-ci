@@ -4,7 +4,10 @@ Source https://doi.org/10.1007/BF01390190
 The exponent convention is positive powers as in display 3.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Ring.Nat
+import Mathlib.Algebra.Ring.GeomSum
 
 namespace LeanLab.Linnik.Decomp554b
 

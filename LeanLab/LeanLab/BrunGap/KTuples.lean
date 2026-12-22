@@ -3,7 +3,7 @@ AI-written Lean code, Gemini, 2026-10-22, unit U-0259.
 Unformalized statements from the literature: the prime k-tuples upper bound and the
 prime k-tuples conjecture (Hardy-Littlewood).
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 open Finset Nat Real
 

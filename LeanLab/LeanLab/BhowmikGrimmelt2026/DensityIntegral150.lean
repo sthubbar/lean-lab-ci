@@ -4,7 +4,7 @@ This computes the displayed integral with its logarithmic prefactor.
 It does not refute Theorem 6.2. The sketch needs an additional estimate.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 namespace LeanLab.BhowmikGrimmelt2026
 

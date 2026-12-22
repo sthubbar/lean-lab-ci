@@ -24,7 +24,8 @@ yet lucky Goldbach is as open as Goldbach.
   numbers to 2000 by `decide +kernel`, and lucky Goldbach for every even 2N in [2, 2000]
   from one witness per N; numerics/r5332_lucky.py checks it to 10⁶.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Nat
+import Mathlib.Order.SuccPred.Nat
 
 namespace LeanLab.Routes.R5332
 

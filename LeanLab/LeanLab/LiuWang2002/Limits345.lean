@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 Task345. Negative results for attempted replacements of the cited inputs.

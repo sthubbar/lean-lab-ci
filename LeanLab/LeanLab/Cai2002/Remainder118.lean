@@ -3,7 +3,8 @@ P0044, page 603 display 4.11. A coarse error candidate is too large.
 This is a negative result for the coarse proof route.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 open Filter Asymptotics
 namespace LeanLab.Cai2002
 /-- Strategy check for page 603 display 4.11 and the final scale on page 604.

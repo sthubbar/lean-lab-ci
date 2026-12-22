@@ -5,7 +5,7 @@ F-0010. P0085 Alsetri 2025, arXiv 2505.09648 v2 and v3, Lemma 2.2, Case 4: the p
 The lemma's target (2.5), U + V − W ≤ 3m² + 9, survives: `half_lemma22_core` proves it.
 AI-written Lean code, Claude, 2026-10-17. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 namespace LeanLab.DensityGoldbach
 

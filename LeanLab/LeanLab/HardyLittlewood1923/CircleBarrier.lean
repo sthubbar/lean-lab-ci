@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 AI wrote this Lean code for CODEX task52.

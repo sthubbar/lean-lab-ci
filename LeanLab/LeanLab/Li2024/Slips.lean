@@ -12,7 +12,7 @@ sharper than the printed bound. `t13_survives` shows Theorem 1.3's 5.1036 holds 
 bounds that do follow from the printed G₂ rounded up to 1.960957, 1.699114, 0.152214.
 Both slips are cosmetic: the main result survives. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 namespace LeanLab.Li2024.Slips
 

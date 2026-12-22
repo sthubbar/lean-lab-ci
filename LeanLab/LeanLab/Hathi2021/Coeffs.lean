@@ -7,7 +7,8 @@ Lemma 2.3 that gives (2.10), `c_{0,l} = 75/32 c_{1,l} + 105/32 c_{2,l}`.
 Unit U-6160, CLOUD 20261020T0717Z-cloud37. AI-written Lean code, Claude. Checked only by the
 Lean kernel. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Hathi2021.Coeffs
 

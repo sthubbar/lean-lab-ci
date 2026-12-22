@@ -4,7 +4,8 @@ An elementary negative result for the remaining cited exceptional-set estimates.
 The general count bound f N at most N alone cannot give a sublinear power bound.
 This concerns an abstract model, not the actual Goldbach exceptional set.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.ExceptionalSet.TrivialBoundBarrier
 open Filter Real Topology

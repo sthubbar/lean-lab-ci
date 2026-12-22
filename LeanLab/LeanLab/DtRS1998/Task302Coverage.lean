@@ -5,7 +5,8 @@ The same prime list must serve every block to preserve the sealed size bound.
 The implication is CONDITIONAL ON the supplied block checks.
 Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic.IntervalCases
 
 namespace LeanLab.DtRS1998.Task302.Coverage
 

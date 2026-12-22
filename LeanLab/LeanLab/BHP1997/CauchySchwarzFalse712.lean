@@ -4,7 +4,7 @@ The unrestricted Cauchy Schwarz leaf omits square integrability.
 This refutes that lab statement, not the paper estimate for finite Dirichlet polynomials.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 namespace LeanLab.BHP1997.Task712
 open MeasureTheory intervalIntegral

@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.NumberTheory.Chebyshev
 
 /-!
 # R-0021 The modular route: an exact Jacobi-type formula for r(N) needs a modular prime series

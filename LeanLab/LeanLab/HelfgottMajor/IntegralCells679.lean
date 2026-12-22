@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 Monotone upper sums for the logarithmic weight integral on P0014 page 35.

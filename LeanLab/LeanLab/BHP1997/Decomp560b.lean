@@ -4,7 +4,8 @@ This bound has an explicit extra constant. It does not replace the exact sealed 
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp560a
-import Mathlib
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
 
 namespace LeanLab.BHP1997.Decomp560b
 open Complex Set Filter Asymptotics

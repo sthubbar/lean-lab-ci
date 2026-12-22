@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.GroupTheory.Nilpotent
+import Mathlib.Tactic
+import Mathlib.Tactic.LinearCombination.Lemmas
 
 /-!
 # R-0028, binary Goldbach for primitive roots in `𝔽_p`: an exact quadratic parity obstruction

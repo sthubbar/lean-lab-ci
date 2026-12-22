@@ -2,7 +2,7 @@
 The exact validity range of the optimized scale on P0029 page 27.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 namespace LeanLab.BhowmikGrimmelt2026
 

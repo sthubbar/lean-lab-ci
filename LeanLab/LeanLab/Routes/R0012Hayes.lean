@@ -10,7 +10,12 @@ P. Pollack, "On polynomial rings with a Goldbach property", Monthly 118 (2011).
 Run 20261019T1902Z-2936, unit U-1098. AI-written Lean code, Claude. Checked only by the Lean
 kernel. Nothing here is progress on Goldbach; Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.Data.Nat.Prime.Int
+import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
+import Mathlib.RingTheory.Polynomial.GaussLemma
 
 open Polynomial
 

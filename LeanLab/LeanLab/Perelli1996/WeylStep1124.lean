@@ -5,7 +5,8 @@ ROUTE BURST S8 burst-20261124 unit S8-13, piece 1 of the split plan for
 Weyl1122.leaf_iterated_differencing. Proved, no sorry.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 namespace LeanLab.Perelli1996.WeylStep1124
 open Finset

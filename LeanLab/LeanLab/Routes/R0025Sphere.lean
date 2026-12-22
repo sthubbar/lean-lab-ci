@@ -9,7 +9,9 @@ no Type II information on the parts, and the parity barrier stands. Barrier map,
 Run 20261020T1003Z-31988, unit U-1203. AI-written Lean code, Claude. Checked only by the Lean
 kernel. KNOWN mathematics: Fermat two squares, Euler four squares. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Quaternion
+import Mathlib.NumberTheory.SumTwoSquares
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Routes.R0025
 

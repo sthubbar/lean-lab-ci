@@ -5,7 +5,8 @@ page 13 Lemma 5.2 eq 57. The finite distinguished divisors are distinct
 members of the sieving set. Primality is not needed for this counting identity.
 The analytic lower sieve estimate remains open. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.RingTheory.Coprime.Lemmas
 
 open Finset
 open scoped Classical

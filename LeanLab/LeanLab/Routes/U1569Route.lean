@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic
+import Mathlib.Tactic.Ring.Basic
 
 /-!
 # R-0057, T3 MOONSHOT: Walsh-Fourier analysis on binary digits and Goldbach at N = 2^k

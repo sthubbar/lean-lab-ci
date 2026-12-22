@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Helfgott's book, Appendix A, Section A.1: closed forms of the smoothing norms

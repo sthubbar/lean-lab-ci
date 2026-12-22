@@ -8,7 +8,7 @@ Only the elementary obstruction is proved below.
 AI-written Lean code, Claude, 2026-10-17. Checked only by the Lean kernel.
 Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 namespace LeanLab.Xi2012
 

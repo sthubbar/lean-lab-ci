@@ -17,7 +17,8 @@ of Theorem 3.1 into Theorem 5.1's `0.5198 ε₀(N)` and `767.7471 / log^{1/2} N`
   MATCH; with `1690.66478` Theorem 5.1's constant could be `766`, `thm51_const_sharp`.
 Chen's theorem is known; binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 open Real
 

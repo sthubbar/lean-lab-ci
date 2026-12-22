@@ -6,7 +6,7 @@ The closed form used here is derived from the interval weight.
 This tests the coarse method only. Corollary 1.3 uses finer estimates.
 AI wrote this Lean code for CODEX task62. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
 
 namespace LeanLab.HelfgottArcs
 open Real

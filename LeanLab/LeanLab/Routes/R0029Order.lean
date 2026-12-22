@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring.Basic
 
 /-!
 # R-0029, the model theory route: binary Goldbach needs the order of ℕ

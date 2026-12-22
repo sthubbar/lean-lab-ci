@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 # R-5210, T3 MOONSHOT: the truncated von Mangoldt split of the Goldbach count

@@ -4,7 +4,7 @@ CODEX task137, track T1. AI wrote this Lean code. Goldbach is open.
 The positive phase integral is the Mathlib Fourier transform at negative frequency.
 The multiplicative form includes zero frequency without division by zero.
 -/
-import Mathlib
+import Mathlib.Analysis.Fourier.FourierTransformDeriv
 
 namespace LeanLab.Tao2012.Decomp137
 

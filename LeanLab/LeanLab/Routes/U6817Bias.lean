@@ -15,7 +15,13 @@ twisted count, mean about -4·√N on N ≡ 2 mod 4, against a pointwise spread
 growing like log N; these lemmas are the exact algebra behind the support
 claim and nothing more.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.Routes.U6817
 

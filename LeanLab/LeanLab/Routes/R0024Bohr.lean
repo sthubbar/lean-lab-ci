@@ -24,7 +24,8 @@ multiples of every small prime: Fourier structure of the primes is their local s
 KNOWN territory: Bogolyubov-Ruzsa and Green's work on sumsets of primes. AI wrote this Lean code.
 Binary Goldbach is OPEN; this route is a barrier map, not progress.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Ring.Star
 
 namespace LeanLab.Routes.R0024
 

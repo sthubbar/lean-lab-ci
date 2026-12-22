@@ -2,7 +2,8 @@
 P0093 page 168 equation 10.7. A comparison of candidate upper bounds.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.Linnik1951
 

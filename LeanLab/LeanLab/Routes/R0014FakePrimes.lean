@@ -14,7 +14,7 @@ show the change can also be kept near √N in every exponential sum, below the V
 KNOWN in spirit as a heuristic; the Lean lemmas are elementary. AI wrote this Lean code.
 Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Data.Finset.Prod
 
 namespace LeanLab.Routes.R0014
 

@@ -19,7 +19,11 @@ carry their own digital local obstructions.
 * `evil_goldbach_fails_pow4`: 4^j is never a sum of two primes of even binary
   digit sum, the Thue-Morse local obstruction.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Data.Nat.Digits.Defs
+import Mathlib.GroupTheory.Nilpotent
 
 namespace LeanLab.Routes.R5280
 

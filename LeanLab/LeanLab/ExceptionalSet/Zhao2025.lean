@@ -12,7 +12,7 @@ inconsistent as printed; `case4_recomputed`, the lab's recomputed inputs from ge
 The inputs themselves come from Python, numerical certificates, not theorems.
 Binary Goldbach is OPEN. AI-written Lean code, Claude, 2026-10-19. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
 
 namespace LeanLab.ExceptionalSet.Zhao2025
 open Finset

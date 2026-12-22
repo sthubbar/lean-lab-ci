@@ -8,7 +8,7 @@ Run 20261019T1902Z-2936, unit U-1101. AI-written Lean code, Claude. Checked only
 kernel. Elementary, almost surely folklore; not claimed new. Nothing here is progress on
 Goldbach; Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Data.Nat.Totient
 
 namespace LeanLab.Routes.R0013
 

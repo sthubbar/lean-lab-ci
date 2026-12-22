@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 AI wrote this Lean code for CODEX task52.

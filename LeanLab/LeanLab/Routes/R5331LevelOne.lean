@@ -21,7 +21,14 @@ Friedlander-Granville irregularities break the main term at d ≈ N/(log N)^B.
 * `rough_side_condition`: vacuity check, N = 30, z = 5, d = 7, k = 4: N - k d = 2
   is prime, 2 ∣ k, and the side condition z < N - k d is what fails.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring.Basic
+import Mathlib.Tactic.Zify
 
 namespace LeanLab.Routes.R5331
 

@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.Chebyshev
 
 /-!
 The four rows of the Schoenfeld 1976 page 358 epsilon table, split out of

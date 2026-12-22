@@ -21,7 +21,9 @@ PROVED here, unconditional:
 * vacuity instances `vacuity_primes`, `vacuity_ramare_ten`.
 KNOWN mathematics, elementary. Binary Goldbach is OPEN; this route is not progress on it.
 -/
-import Mathlib
+import Mathlib.Data.Nat.ModEq
+import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Routes.U1422
 

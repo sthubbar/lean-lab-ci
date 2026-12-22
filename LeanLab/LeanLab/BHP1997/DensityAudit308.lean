@@ -4,7 +4,7 @@ These theorems concern the explicit reciprocal-log integral only.
 They do not refute the paper or either existential weight leaf.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 namespace LeanLab.BHP1997.Task308
 open MeasureTheory Set

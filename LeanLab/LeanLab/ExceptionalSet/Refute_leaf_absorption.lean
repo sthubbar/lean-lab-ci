@@ -16,7 +16,8 @@ The statement below is the leaf's statement verbatim, under `¬`; it is self-con
 imports Mathlib only. This file states no new definition. AI wrote this code, found by session S91
 worker w5 in burst-20261122. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace LeanLab.ExceptionalSet.U1539.Refute1122
 

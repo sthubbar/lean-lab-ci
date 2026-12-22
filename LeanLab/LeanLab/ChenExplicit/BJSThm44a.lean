@@ -19,7 +19,8 @@ PROVED here: `printed44a_lt_proof143`, the printed bracket is below the bracket 
 case (a). Main result of the paper: unaffected, Section 9 uses `e^{γ}`, see PROGRESS.md
 and the Python check of this run.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 open Real
 

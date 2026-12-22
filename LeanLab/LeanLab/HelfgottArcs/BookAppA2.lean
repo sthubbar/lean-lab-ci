@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Helfgott's book, Appendix A, Sections A.2 and A.3: the arithmetic of Lemmas A.10, A.13, A.15

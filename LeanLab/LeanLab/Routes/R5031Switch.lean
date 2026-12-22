@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 # R-5031, the hyperbola switch for `τ` and for `Λ`

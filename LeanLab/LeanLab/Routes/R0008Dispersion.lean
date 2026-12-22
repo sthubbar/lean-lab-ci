@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic
 
 /-!
 # R-0008, the Friedlander-Iwaniec asymptotic sieve route for A = {N - p}

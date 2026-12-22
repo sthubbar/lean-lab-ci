@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # T2 FRONTIER, I-0136: the exceptional set exponent in Li-Liu's Linnik-Goldbach argument

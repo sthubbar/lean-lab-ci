@@ -7,7 +7,12 @@ Common/DecompJ210.lean and Saouter1998/DecompJ345.lean. Vacuity instances for th
 hypotheses are at the end.
 AI wrote this Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Common.FalseLeafAudit20261031
 

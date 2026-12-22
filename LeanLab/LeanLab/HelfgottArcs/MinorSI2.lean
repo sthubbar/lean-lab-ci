@@ -20,7 +20,7 @@ Only arithmetic is proved here; whether the Main Theorem's 1218 survives is a QU
 see STATEMENTS.md. AI-written Lean code, Claude, 2026-10-18. Checked only by the Lean kernel.
 Ternary Goldbach is a theorem, Helfgott 2013; binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace LeanLab.HelfgottArcs.MinorSI2
 open Real

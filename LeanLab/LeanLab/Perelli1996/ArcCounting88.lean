@@ -2,7 +2,11 @@
 P0083, page 483, equations 12 through 14. The interval counting step.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.Perelli1996.Farey
 open Finset Set

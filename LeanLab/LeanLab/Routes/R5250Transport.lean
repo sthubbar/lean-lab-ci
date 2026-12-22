@@ -15,7 +15,12 @@ and its reflection ν_N, the counting measure on N - p.
 * `w1_linear_of_dominance`: if every monotone pair has a + b < N, the W_1 cost
   Σ |a + b - N| equals Σ (N - a - b), a linear statistic.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.Routes.R5250
 

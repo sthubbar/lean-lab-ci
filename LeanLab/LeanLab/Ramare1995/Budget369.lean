@@ -5,7 +5,7 @@ The normalized coefficient theorem keeps the actual arithmetic progression bound
 It does not prove those analytic bounds or the full Proposition 1.
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace LeanLab.Ramare1995.Budget369
 

@@ -4,7 +4,7 @@ These compare upper bound envelopes. They give no lower bound for an actual divi
 The earlier blocked fallback routes stay blocked. Their obstruction is made explicit here.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.PerelliPintz1992.Decomp544c
 open Real Filter Topology

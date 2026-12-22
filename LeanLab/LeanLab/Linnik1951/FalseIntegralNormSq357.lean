@@ -11,7 +11,7 @@ closure of the leaf, character for character in its body. The inequality is the
 standard one once the squared norm is assumed integrable; P0093 page 158 uses it
 only for a continuous integrand. AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 namespace LeanLab.Linnik1951
 

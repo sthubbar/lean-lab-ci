@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 The repair record for the branch free-ms-leanstral/task507.

@@ -9,7 +9,9 @@ form is not affected, and the main theorems do not use the printed form.
 AI-written Lean code, Claude, 2026-10-17, run 20261017T0203Z-18204, unit U-0163.
 Checked only by the Lean kernel. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Data.Rat.BigOperators
 
 open Finset
 

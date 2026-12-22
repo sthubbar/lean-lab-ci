@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Complex.Exponential
 
 /-!
 A cited specification for Theorem 1.3 on a provider of scaled zero multisets.

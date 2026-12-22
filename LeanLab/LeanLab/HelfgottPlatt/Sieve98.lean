@@ -4,7 +4,10 @@ These statements describe the residue test and preservation of primes above the
 cutoff. They do not reproduce the computation. AI wrote the Lean code.
 Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Tactic
+import Mathlib.Tactic.LinearCombination.Lemmas
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.HelfgottPlatt.Task98
 

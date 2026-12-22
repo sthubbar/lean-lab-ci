@@ -4,7 +4,7 @@ Source https://doi.org/10.4064/aa-77-3-207-287.
 Fixed positive power domains for the integer rough count input.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 namespace LeanLab.Languasco2004.Scales708
 open Real
 

@@ -18,7 +18,9 @@ The (8.15) bound keeps the paper's factor `4 log 2`, larger than the `‖η₁�
 Corollary 4.7 gives for `η₁`, so it is an over-estimate; with 2/3 it is about 0.033.
 AI-written Lean code, Claude, 2026-10-18. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace LeanLab.Tao2012.Prop83
 

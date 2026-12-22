@@ -15,7 +15,8 @@ certificate, and the parent theorem `leaf_quarter_three_block_two` stays open.
 
 Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Nat
+import Mathlib.Data.Nat.Prime.Defs
 
 namespace LeanLab.DtRS1998.Decomp270c
 

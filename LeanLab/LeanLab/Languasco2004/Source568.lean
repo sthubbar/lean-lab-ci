@@ -3,7 +3,7 @@ Jia 1996 pages 279 and 280, Lemma 26.
 Source https://doi.org/10.4064/aa-77-3-207-287.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 namespace LeanLab.Languasco2004.Source568
 /-- Page 280: the six printed remainder coefficients sum exactly. -/
 theorem remainder_coefficients :

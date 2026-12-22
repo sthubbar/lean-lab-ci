@@ -14,7 +14,8 @@ two free variables and many more candidates, but it asks for two prime values of
 forms at once, so the sieve sees the same parity barrier; and it does not imply rational Goldbach.
 KNOWN conjecture, Holben and Jordan 1968. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Routes.R5092
 open GaussianInt

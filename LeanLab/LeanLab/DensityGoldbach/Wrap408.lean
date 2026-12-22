@@ -2,7 +2,10 @@
 The integer lifting step in Shao 1206.6139v2 page 16.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Group.Int
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Tactic
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.DensityGoldbach.Wrap408
 

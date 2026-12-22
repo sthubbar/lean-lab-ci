@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.PSeries
+import Mathlib.Data.Nat.Squarefree
 
 /-!
 Montgomery and Vaughan 1975, Lemma 5.5, page 360.

@@ -4,7 +4,8 @@ These auxiliary statements concern arbitrary functions. They do not refute the p
 sealed leaf, whose Dirichlet polynomial hypotheses carry extra information.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 namespace LeanLab.BHP1997.Task670NormAudit
 open MeasureTheory Set
 /-- Lab audit of P0069 page 43. A unit tail has zero energy on the printed norm interval. -/

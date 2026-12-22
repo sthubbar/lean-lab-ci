@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 A scalar obstruction to using the shrinking lower bound as a fixed lower bound.

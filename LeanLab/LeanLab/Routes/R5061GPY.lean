@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # R-5061, GPY and Maynard weights on the pair `{n, N - n}`

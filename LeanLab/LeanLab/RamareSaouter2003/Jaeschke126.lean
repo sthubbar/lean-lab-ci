@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Data.Finset.Insert
+import Mathlib.Data.Int.ModEq
+import Mathlib.Data.Nat.Prime.Defs
 
 /-!
 P0099, Definition 1 and Theorems 5 and 6 on p. 31.

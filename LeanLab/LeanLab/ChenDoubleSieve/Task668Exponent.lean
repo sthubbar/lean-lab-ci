@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 The explicit exponent in Wu 2004 Lemma 2.5, page 7.

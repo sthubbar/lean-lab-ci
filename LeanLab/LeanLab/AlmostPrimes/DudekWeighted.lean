@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # Dudek's weighted square-free representation criterion

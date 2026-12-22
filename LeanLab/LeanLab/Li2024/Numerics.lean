@@ -16,7 +16,9 @@ not checked here.
 AI-written Lean code, Claude, 2026-10-19. Checked only by the Lean kernel.
 Chen-type results say N = p + P₂; binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 namespace LeanLab.Li2024.Numerics
 open Real

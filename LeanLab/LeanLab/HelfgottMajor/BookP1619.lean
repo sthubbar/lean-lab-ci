@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Helfgott's book, Part IV of 2020-04-01, Proposition 16.19: the arithmetic of its constants

@@ -18,7 +18,9 @@ Goldbach the free parity bit is empty.
   `lw_992`: p(992) = 73, the record.  Beyond, Verifications/Pratt.lean proves
   minGB 3325581707333960528 = 9781, the record of Oliveira e Silva, Herzog and Pardi.
 -/
-import Mathlib
+import Mathlib.Algebra.Group.Even
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Order.Interval.Finset.Nat
 
 namespace LeanLab.Routes.R5334
 

@@ -24,7 +24,12 @@ Here the lab replaces VNODE-LP by a proof: e^{x} ≤ Σ_{i<7} x^i/i! + |x|^7 · 
 PROVED unconditional. AI wrote this Lean code. Ternary Goldbach is Helfgott's theorem; binary
 Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 namespace LeanLab.Helfgott2013.SectionSevenG
 

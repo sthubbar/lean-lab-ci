@@ -7,7 +7,8 @@ printed; the full prime lists q1, ..., q_Nq are not printed, so the certificate
 leaves table2_certificates_lower and table2_certificates_upper stay OPEN.
 These lemmas do not discharge those leaves. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Tactic.NormNum.Pow
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.DtRS1998.Decomp121bSecondTable2
 

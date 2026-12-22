@@ -5,7 +5,8 @@ count suffers without normalisation: `(Σ_{n ≤ X} n)² = (3(X+1)/(2(2X+1))) X 
 AI-written Lean code, Claude, 2026-10-20, run 20261020T0316Z-cloud33. Checked only by the
 Lean kernel. Binary Goldbach is OPEN; this route reaches almost all even numbers at best.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

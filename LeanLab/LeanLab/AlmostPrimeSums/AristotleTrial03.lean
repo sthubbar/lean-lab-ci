@@ -9,7 +9,8 @@ propext, Classical.choice, Quot.sound only, no banned token. This repo file itse
 built in the lane: the lean-refresh merge rebuild is the trusted check. Wiring it into
 Decomp1544c is lean-refresh's call. AI wrote the Lean code.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 open Finset Real Filter Topology
 open scoped ArithmeticFunction.omega

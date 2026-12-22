@@ -24,7 +24,12 @@ PROVED here, unconditional, no sorry:
 * `goldbach_window_vacuity`: the hypothesis of `goldbach_window` holds at `M = 10`.
 No new `def ... : Prop`, no LEAF, no CITED sorry.
 -/
-import Mathlib
+import Mathlib.Algebra.CharP.Defs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
 
 namespace U1541
 

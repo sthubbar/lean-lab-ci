@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 Task685. A lab obstruction for the coarse exponent five route to the energy
 estimate of Bhowmik and Grimmelt 2026, page 13 display 3.8.

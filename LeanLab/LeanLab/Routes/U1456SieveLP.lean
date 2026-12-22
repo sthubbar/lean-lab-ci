@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic
 
 /-!
 # R-0048, T3 MOONSHOT: the sieve linear program on A = {N - p}

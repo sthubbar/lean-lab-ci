@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 The elementary absorption step after Propositions 1 and 2 in Xi 2012,

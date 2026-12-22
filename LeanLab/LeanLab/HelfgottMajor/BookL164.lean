@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Helfgott's book, Part IV of 2020-04-01, Lemma 16.4: the elementary bounds of its proof

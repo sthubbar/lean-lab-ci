@@ -7,7 +7,8 @@ exceeds its final allocation near the lower threshold.
 This result concerns that scalar envelope. Lemma 7.2 remains OPEN.
 Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.NormNum.RealSqrt
 
 open Real
 namespace LeanLab.ChenExplicit.Budget324

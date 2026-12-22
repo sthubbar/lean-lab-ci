@@ -2,7 +2,8 @@
 Kai's Goldbach scaffolding: the four mod 30 bands of the truncated singular series.
 AI-written Lean code, Claude, 2026-10-16. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic.NormNum.Eq
 
 namespace LeanLab.KaiScaffolding
 

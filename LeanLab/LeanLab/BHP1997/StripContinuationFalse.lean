@@ -18,7 +18,7 @@ negation. It has no sorry and adds no definition.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
 
 namespace LeanLab.BHP1997.StripContinuationFalse
 

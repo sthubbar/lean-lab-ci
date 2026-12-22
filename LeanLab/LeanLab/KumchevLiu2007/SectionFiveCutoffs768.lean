@@ -2,7 +2,8 @@
 The empty third sum in display 62 of P0088.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.KumchevLiu2007.Task768
 

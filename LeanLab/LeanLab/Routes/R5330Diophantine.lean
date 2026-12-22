@@ -20,7 +20,11 @@ two copies of α = 0, 28 equations, plus k + k' + 4 = N, 29 in all, in 52 unknow
   of the barrier, degrees from numerics/r5330_diophantine.py.
 * `F_zero_neg`: vacuity check, F at the origin is negative.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.CharP.Defs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Ring.IsFormallyReal
 
 namespace LeanLab.Routes.R5330
 

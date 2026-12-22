@@ -12,7 +12,9 @@ Numerics gen/mod6.py, gen/mod6_out.txt: mean least prime on n in [10⁶, 10⁷] 
 for n ≡ 0, 2, 4 mod 6, ratios 1.83 and 1.52, blended 1.67 as Kai found.
 KNOWN in spirit, the local factor of the singular series.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic.NormNum.Ineq
 
 namespace LeanLab.KaiScaffolding.Mod6
 

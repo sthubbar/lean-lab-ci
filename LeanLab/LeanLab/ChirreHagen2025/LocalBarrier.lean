@@ -21,7 +21,8 @@ Vacuity: κ = 2, λ = 2, η = 0 satisfy the hypotheses, `localC_ge_two`.
 KNOWN mathematics, elementary; no claim of novelty. Binary Goldbach is OPEN.
 AI-written Lean code, Claude, 2026-10-19. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace LeanLab.ChirreHagen2025.LocalBarrier
 open Real

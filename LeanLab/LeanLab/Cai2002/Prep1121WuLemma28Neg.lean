@@ -41,7 +41,10 @@ applied on page 123 only for f, g coming from Dirichlet polynomials.
 
 AI wrote this Lean code. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.NumberTheory.Harmonic.Bounds
 
 open Finset Real
 

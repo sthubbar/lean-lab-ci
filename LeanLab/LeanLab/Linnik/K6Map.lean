@@ -8,7 +8,7 @@ Chen's constant C* below about 2.71, against the best known 3.3996 of Wu 2004 an
 Johnston-Trudgian 2026 already reach K = 7 unconditionally and K = 6 under GRH by another route, P0025.
 Binary Goldbach is OPEN; K = 0 is binary Goldbach. AI-written Lean code, Claude, 2026-10-19.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 namespace LeanLab.Linnik.K6Map
 

@@ -4,7 +4,9 @@ constant 2.5571 with η = 0.0693. The paper keeps the term (1 + 1/η)² δ² x²
 bracket and does not say it is absorbed; this module checks that it is, for δ ≤ 10^-13.
 AI-written Lean code, Claude, 2026-10-16. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace LeanLab.ChirreHagen2025
 open Real

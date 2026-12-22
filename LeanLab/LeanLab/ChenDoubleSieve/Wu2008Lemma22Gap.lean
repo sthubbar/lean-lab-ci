@@ -26,7 +26,14 @@ Vacuity: the exponents are distinct, at least κ₁ and sum to 0.54 < 1, `config
 KNOWN mathematics; the gap is in the published proof. Chen's theorem itself is not in doubt.
 Binary Goldbach is OPEN. AI-written Lean code, Claude, 2026-10-19. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.Tactic
+import Mathlib.Tactic.CancelDenoms.Core
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.ChenDoubleSieve.Wu08Gap
 

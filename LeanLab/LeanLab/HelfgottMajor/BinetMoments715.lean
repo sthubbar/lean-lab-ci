@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.NumberTheory.ZetaValues
 
 /-!
 The moments in Binet's second formula for the digamma function.

@@ -20,7 +20,8 @@ and states, as a CITED Prop, `LiHyperbolic`, the shape of that log-free count.
 AI wrote this Lean code, Claude, unit U-1549. Checked only by the Lean kernel.
 KNOWN mathematics. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace LeanLab.ExceptionalSet.Verify1549
 

@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.Primorial
 
 /-!
 Kernel certificate block 0 for Schoenfeld page 356, display 5.1 star.

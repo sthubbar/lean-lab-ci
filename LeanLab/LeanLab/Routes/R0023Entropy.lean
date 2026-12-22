@@ -20,7 +20,13 @@ PROVED here, unconditional:
 KNOWN mathematics, elementary. AI wrote this Lean code. Binary Goldbach is OPEN; this route is
 not progress on it.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.CharP.Defs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp.Lemmas
 
 namespace LeanLab.Routes.R0023
 

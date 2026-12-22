@@ -26,7 +26,15 @@ KNOWN in substance, the exceptional set bounds of Lavrik, Montgomery-Vaughan and
 a sparse set. BLOCKED as a route, a barrier map. AI-written Lean code, Claude, 2026-10-20.
 Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Nat.Log
+import Mathlib.Tactic
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Ring.Basic
+import Mathlib.Tactic.Zify
 
 namespace LeanLab.Routes.R0019
 

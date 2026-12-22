@@ -25,7 +25,14 @@ Here S_ψ(m, n) = Σ_{u ∈ (ZMod c)ˣ} ψ(m u + n u⁻¹) for any additive char
 KNOWN mathematics, elementary. AI wrote this Lean code. Binary Goldbach is OPEN, and nothing
 here is progress on it.
 -/
-import Mathlib
+import Mathlib.Algebra.Group.AddChar
+import Mathlib.Algebra.GroupWithZero.Units.Fintype
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Basic.Complex.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+import Mathlib.Tactic
+import Mathlib.Tactic.LinearCombination.Lemmas
 
 namespace LeanLab.Routes.R0031
 

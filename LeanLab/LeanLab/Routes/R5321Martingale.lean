@@ -33,7 +33,12 @@ function of `N mod m`.  The Goldbach count is not measurable for any modulus
 filtration, and Selberg's parity example has the same local data; see ROUTES.md
 R-5321 field 2.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.Data.ZMod.Units
+import Mathlib.GroupTheory.Nilpotent
+import Mathlib.Tactic.NormNum.Prime
 
 namespace LeanLab.Routes.R5321
 

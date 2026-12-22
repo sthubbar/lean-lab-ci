@@ -22,7 +22,10 @@ The pair events of Hawkins' sieve are not independent, so the first step does no
 model as it stands; that dependence is the open point of the model question, and the model
 question is not Goldbach. KNOWN mathematics in substance. Not progress on Goldbach, which is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.PSeries
+import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
 open Finset MeasureTheory Filter Real
 open scoped ENNReal

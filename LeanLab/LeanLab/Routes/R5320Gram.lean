@@ -24,7 +24,8 @@ Plain math twins:
 * `centre_minorant`: non-vacuity, the single centre entry is a PSD minorant
   of `J`, so the hypotheses are satisfiable by a nonzero matrix.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Normed.Field.Basic
 
 namespace LeanLab.Routes.R5320
 

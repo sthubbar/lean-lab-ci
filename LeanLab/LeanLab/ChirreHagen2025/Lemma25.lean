@@ -3,7 +3,8 @@ P0075 Chirre-Hagen 2025, Lemma 2.5, unconditional part, proved:
 for `0 < δ ≤ 1` and `t ≠ 0`, `|((1+δ)^{1/2+it} - 1)/(1/2+it)| ≤ min{δ, ℓ/|t|}`, `ℓ = √(1+δ) + 1`.
 AI-written Lean code, Claude, 2026-10-16. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 namespace LeanLab.ChirreHagen2025
 open Complex

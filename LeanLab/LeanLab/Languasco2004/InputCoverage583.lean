@@ -5,7 +5,7 @@ Check the scope of the region i input used by the false branch task.
 These statements concern input coverage only. No analytic transfer is proved.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace LeanLab.Languasco2004.InputCoverage583
 open Real Filter

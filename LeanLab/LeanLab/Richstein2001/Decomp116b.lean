@@ -5,7 +5,7 @@ The implementation splits this into a word offset and a residue below 32.
 These are arithmetic correctness obligations, not a certificate for the full computation.
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Ring.Parity
 
 namespace LeanLab.Richstein2001
 

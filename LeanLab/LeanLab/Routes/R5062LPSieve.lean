@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # R-5062, the sieve as a linear program on `A = {N - p}`

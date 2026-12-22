@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.Exponential
 
 /-!
 # U-1475, T3 MOONSHOT: the Cramer-Granville model with explicit correction variance

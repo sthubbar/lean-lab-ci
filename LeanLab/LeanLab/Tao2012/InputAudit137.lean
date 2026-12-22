@@ -3,7 +3,7 @@ Tao 2012, page 16, equation 4.3 needs the cited coefficient 1.04.
 Mathlib Chebyshev.psi_le has main coefficient log 4. This route is too weak.
 CODEX task137. AI wrote this Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace LeanLab.Tao2012.InputAudit137
 open Real

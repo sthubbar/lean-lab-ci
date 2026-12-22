@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 Disproof of the leaf `log_q_le_point_one_t_sq` of `LeanLab/HelfgottMajor/DecompF1619.lean`.

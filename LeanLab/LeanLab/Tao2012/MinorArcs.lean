@@ -14,7 +14,9 @@ Four cases, each a printed numerical claim, checked here; the exponential sum bo
 Each bracket is a function of a logarithm `t`; `y^{-1/k} = exp (-t/k)` with `t = log y`.
 AI-written Lean code, Claude, 2026-10-18. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace LeanLab.Tao2012.MinorArcs
 

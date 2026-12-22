@@ -21,7 +21,7 @@ The numerics r5322_entropy_U6809.py show the Goldbach deficit is about 0.083,
 the entropy of the singular series fluctuation, for X up to 4·10^6, so the
 hypothesis of `coverage_of_entropy` fails for r by a factor 8·10^4 at X = 4·10^6.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace LeanLab.Routes.R5322
 

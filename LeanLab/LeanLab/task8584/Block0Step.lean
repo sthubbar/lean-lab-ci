@@ -20,7 +20,7 @@ ECPP certificate checker. The branch's covering-count remark, that about 180
 primes would be needed against a budget of 57, is a heuristic and is not
 kernel-checked here.
 -/
-import Mathlib
+import Mathlib.Data.Nat.Prime.Defs
 
 namespace LeanLab.Task8584
 

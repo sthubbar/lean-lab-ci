@@ -5,7 +5,10 @@ The proof extends the existing base two argument in Romanov.Residues134.
 It uses Mathlib unit powers and finite cardinality injections.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Data.Nat.Cast.Order.Field
+import Mathlib.Data.ZMod.Basic
 namespace LeanLab.Linnik.Decomp554c
 open Finset
 /-- Gallagher page 134, fixing a residue fixes the exponent modulo the order. -/

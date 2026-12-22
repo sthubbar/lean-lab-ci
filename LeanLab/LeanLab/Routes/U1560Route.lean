@@ -17,7 +17,7 @@ reduced fractions,
 
 AI wrote this Lean code. Binary Goldbach is OPEN; nothing here is progress on it.
 -/
-import Mathlib
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 open Finset Complex
 

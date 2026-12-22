@@ -10,7 +10,8 @@ while for `k = 2` it holds numerically from `N = 2^14` to `2^23`. A map entry, n
 which is open.
 AI-written Lean code, Claude, 2026-10-19. Checked only by the Lean kernel.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace LeanLab.Routes
 open Finset

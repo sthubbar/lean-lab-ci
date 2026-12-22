@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Ring.Nat
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic
 
 /-!
 # R-0022 The sum-product route: primes are a multiplicative Sidon set, and that says nothing

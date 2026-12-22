@@ -14,7 +14,10 @@ Barrier: every known construction of a thin binary basis is probabilistic and ne
 count `r(N) ≫ N/log² N` for every large `N`, so the route assumes binary Goldbach in a stronger
 form instead of passing the parity barrier. Binary Goldbach is OPEN.
 -/
-import Mathlib
+import Mathlib.Algebra.Ring.Parity
+import Mathlib.Data.Finset.Sym
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Order.Interval.Finset.Nat
 
 namespace LeanLab.Routes.R5091
 open Finset

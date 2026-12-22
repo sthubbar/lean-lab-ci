@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 # R-5030, Selberg's identity `Λ₂ = Λ log + Λ * Λ`

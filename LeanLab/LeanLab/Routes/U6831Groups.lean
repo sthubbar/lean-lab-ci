@@ -14,7 +14,8 @@ Frobenius character formula damps every nontrivial character by its degree.
   |S \ T| ≤ c(g); such a T is not conjugation closed in general.
 * `count_univ`: vacuity, c(g) = |G| for S = G.
 -/
-import Mathlib
+import Mathlib.Data.Fintype.Card
+import Mathlib.Tactic.Group
 
 namespace LeanLab.Routes.U6831
 

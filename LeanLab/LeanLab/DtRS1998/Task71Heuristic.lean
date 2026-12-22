@@ -5,7 +5,16 @@ Only the finite arithmetic correction factor is formalized here.
 The probabilistic coverage model remains heuristic.
 Binary Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp.Lemmas
+import Mathlib.Tactic.Linarith.Preprocessing
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Ring.Basic
 
 namespace LeanLab.DtRS1998.Task71.Heuristic
 

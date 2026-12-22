@@ -3,7 +3,8 @@ BHP1997, page 52. Elementary steps behind displays 5.19 and 5.22.
 The actual moment and Perron estimates remain analytic inputs.
 AI wrote the Lean code. Goldbach is open.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 namespace LeanLab.BHP1997.Task308
 open MeasureTheory Set Complex

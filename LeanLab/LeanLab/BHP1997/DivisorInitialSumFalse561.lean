@@ -12,7 +12,11 @@ while the right side with `x = 2Y` is only `K * Y * (log 2Y)^14`.
 
 Only `import Mathlib`; no new definitions, no axioms beyond the three standard ones.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.PSeries
+import Mathlib.NumberTheory.Harmonic.Bounds
 
 namespace LeanLab.BHP1997.DivisorInitialSumFalse561
 

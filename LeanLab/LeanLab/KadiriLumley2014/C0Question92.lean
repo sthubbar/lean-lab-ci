@@ -4,7 +4,8 @@ An elementary enclosure test for the printed c0 expression.
 The application to the printed coefficients remains a QUESTION for review.
 AI wrote this Lean code, CODEX task92, 2026-10-26.
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace LeanLab.KadiriLumley2014.Task92
 open Real

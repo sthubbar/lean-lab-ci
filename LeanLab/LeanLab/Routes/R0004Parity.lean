@@ -19,7 +19,8 @@ KNOWN mathematics. AI-written Lean code, Claude, PC run 20261020T0403Z-27388, un
 Binary Goldbach is OPEN, and so is its 𝔽_q[T] analogue for fixed q and large degree as far as
 the lab's one search found.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Polynomial.SpecificDegree
 
 namespace LeanLab.Routes.R0004Parity
 open Polynomial
