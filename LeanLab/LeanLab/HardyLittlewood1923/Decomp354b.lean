@@ -1,6 +1,7 @@
 import LeanLab.HardyLittlewood1923.Decomp354f
 import LeanLab.HardyLittlewood1923.Decomp296SquareMean
 import LeanLab.HardyLittlewood1923.Decomp296Transfer
+import LeanLab.HardyLittlewood1923.Decomp448b
 
 /-!
 AI wrote this Lean code for CODEX task354.
@@ -25,8 +26,8 @@ theorem primeSeries_square_mean :
       (∑ q ∈ Icc 1 (Nat.sqrt n), ∑ p ∈ (range q).filter (fun p => p.Coprime q),
         ∫ θ in arcLeft (Nat.sqrt n) p q..arcRight (Nat.sqrt n) p q,
           ‖primeSeries (localY n (2 * π * (p : ℝ) / q + θ))‖ ^ 2) ≤
-            C * n * Real.log n := by
-  sorry
+            C * n * Real.log n :=
+  @_root_.LeanLab.HardyLittlewood1923.Decomp448b.primeSeries_square_mean
 
 /-- LEAF. P0004 page 22 equations 3.115 to 3.119 and page 25 equation 3.142.
 Cubic coefficient extraction and Farey dissection transfer a finite uniform error
