@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_S3_psi_le_mid_range
+import LeanLab.HelfgottMajor.DecompF6574
 
 namespace LeanLab.HelfgottMajor.SplitS3PsiMid.DecompF6528
 
@@ -25963,7 +25964,8 @@ theorem theta_lt_of_le_million (x : ℝ) (hx : (10 : ℝ) ^ 4 < x) (hx' : x ≤ 
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `10^6 < x ≤ 10^7`.
 Verified by the second major computation cited in Section 1 of the paper. -/
 theorem theta_lt_of_le_ten_million (x : ℝ) (hx : (10 : ℝ) ^ 6 < x) (hx' : x ≤ 10 ^ 7) :
-    Chebyshev.theta x < x := by sorry
+    Chebyshev.theta x < x :=
+  _root_.LeanLab.HelfgottMajor.SplitS3PsiMid.DecompF6574.theta_lt_of_le_ten_million_F6574 x hx hx'
 
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `10^7 < x ≤ 10^8`.
 Verified by the third major computation cited in Section 1 of the paper (Appel and Rosser tabulation). -/
