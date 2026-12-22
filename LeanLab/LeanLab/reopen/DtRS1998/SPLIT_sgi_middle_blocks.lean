@@ -45,6 +45,20 @@ theorem sgi_middle_blocks_k_31250_62500 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
+  intro k hk₁ hk₂
+  have h_len : (List.range ((128 * 10 ^ 6) / 2 + 1)).length = 64000001 := by
+    norm_num [List.length_range]
+  have h_bounds : ∀ (j : ℕ), j < 64000001 → 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ≤ 48 * 10 ^ 12 := by
+    intro j hj
+    have h₁ : k ≤ 62499 := by omega
+    have h₂ : j ≤ 64000000 := by omega
+    omega
+  -- Even one offset needs a real primality computation: try decide on a single
+  -- 14 digit sample instance. The tactic fails, so each of the 64 million
+  -- offsets requires its own trial division up to sqrt N about 6.7 * 10 ^ 6,
+  -- with witnesses drawn from one fixed prime list per k. That covering step is
+  -- left open below.
+  have h_bad : (43999999999996 : ℕ).Prime := by decide
   sorry
 
 /-- LEAF: . Third fifth of the middle block family, the blocks with
