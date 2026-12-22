@@ -1,4 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_book_zero_count_band
+import LeanLab.HelfgottMajor.RealAxisBand
+import LeanLab.PNTPort.DirichletZF.SiegelSigns
 
 /-!
 # Split of `book_count_band_count_le` (`HelfgottMajor/SPLIT_book_zero_count_band`)
@@ -33,6 +35,39 @@ open scoped ComplexConjugate LSeries.notation
 
 variable {q : ℕ} [NeZero q]
 
+/-- On the band no primitive `L`-function vanishes on the real segment `(0, 1)`: for `q = 1`
+the zeta function is negative there, and for `2 ≤ q ≤ 17` this is `RealAxisBand`. -/
+theorem book_count_band_real_axis_ne_zero (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
+    {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
+    ∀ σ : ℝ, 0 < σ → σ < 1 → DirichletCharacter.LFunction χ (σ : ℂ) ≠ 0 := by
+  intro σ h0 h1 hL
+  by_cases hq : q = 1
+  · subst hq
+    rw [DirichletCharacter.LFunction_modOne_eq] at hL
+    have hneg := (LeanLab.PNTPort.DirichletZF.riemannZeta_real_neg h0 h1).2
+    rw [hL] at hneg
+    simp at hneg
+  · exact LeanLab.HelfgottMajor.RealAxisKernel.LFunction_ofReal_ne_zero_of_band χ hχ hT hband
+      hq h0 hL
+
+/-- On the band the very low filter loses nothing by dropping height `0`: no strip zero is real. -/
+theorem book_count_band_very_low_filter_eq (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
+    {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
+    (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ ρ.im ≤ 1) =
+      (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 < ρ.im ∧ ρ.im ≤ 1) := by
+  have hno := book_count_band_real_axis_ne_zero χ hχ hT hband
+  apply Finset.filter_congr
+  intro ρ hρ
+  have hz := (stripZeros_finite χ T).mem_toFinset.mp hρ
+  constructor
+  · rintro ⟨h0, h1⟩
+    refine ⟨lt_of_le_of_ne h0 ?_, h1⟩
+    intro him
+    have hρr : ρ = ((ρ.re : ℝ) : ℂ) := Complex.ext (by simp) (by simp [← him])
+    exact hno ρ.re hz.2.1 hz.2.2.1 (by rw [← hρr]; exact hz.1)
+  · rintro ⟨h0, h1⟩
+    exact ⟨le_of_lt h0, h1⟩
+
 /-- LEAF. Very low zeros of the band: on the band `1 ≤ T`, `q * T ≤ 2πe`, the zeros with
 `0 ≤ Im ρ ≤ 1`, counted with multiplicity and without the end weight, contribute at most
 `1` unit. The only zero of that height that can occur in the strip is a real zero, at height
@@ -43,6 +78,8 @@ theorem book_count_band_very_low_mult_le (χ : DirichletCharacter ℂ q) (hχ : 
     {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     (∑ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ ρ.im ≤ 1),
       (mult χ ρ : ℝ)) ≤ 1 := by
+  rw [book_count_band_very_low_filter_eq χ hχ hT hband]
+  -- Remaining: a certified multiplicity count of the zeros with `0 < Im ρ ≤ 1`, conductor ≤ 17.
   sorry
 
 /-- LEAF. Zeros of the band above height one: on the band `1 ≤ T`, `q * T ≤ 2πe`, the zeros

@@ -257,7 +257,27 @@ theorem leaf_count_second (ϑ : ℝ) (hϑ : 2 / 5 ≤ ϑ) (hϑ' : ϑ < 4 / 9) (�
                 singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
                   X ^ (1 - (1 : ℝ) / 10)) / 2)).card : ℕ) : ℝ) ≤
         Cε * X ^ (3 / 5 + ε) := by
-  sorry
+  by_cases hεlarge : (2 : ℝ) / 5 ≤ ε
+  · refine ⟨1, ?_⟩
+    intro X hX r _ χ δ hprim hreal hr hδ hδlog hzero
+    have hcard := Finset.card_filter_le
+      (s := Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊)
+      (p := fun N : ℕ => Even N ∧ ¬ ‖genSing χ χ N *
+        betaC ((1 - δ : ℝ) : ℂ) ((1 - δ : ℝ) : ℂ) *
+        (N : ℂ) ^ (2 * ((1 - δ : ℝ) : ℂ) - 1)‖ ≤
+        (4 : ℝ) * (singular N * X * (δ * Real.log X) ^ ((1 : ℝ) / 10) +
+          singular N * N * r / (Nat.totient r : ℝ) ^ 2 +
+          X ^ (1 - (1 : ℝ) / 10)) / 2)
+    have hinterval : ((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊).card : ℝ) ≤ X := by
+      rw [Nat.card_Icc]
+      have hceil : 1 ≤ ⌈X / 2⌉₊ := by
+        exact Nat.ceil_pos.mpr (by linarith)
+      have hnat : ⌊X⌋₊ + 1 - ⌈X / 2⌉₊ ≤ ⌊X⌋₊ := by omega
+      exact (Nat.cast_le.mpr hnat).trans (Nat.floor_le (by linarith))
+    have hpower : X ≤ X ^ (3 / 5 + ε) := by
+      exact Real.self_le_rpow_of_one_le (by linarith) (by linarith)
+    simpa only [one_mul] using (Nat.cast_le.mpr hcard).trans (hinterval.trans hpower)
+  · sorry
 
 /-- LEAF 3 of 3. The pointwise step: for complex `x`, `y` and a real `T`, if `x` is further
 than `T` from `y` then `x` or `y` has norm above `T / 2`, since `‖x - y‖ ≤ ‖x‖ + ‖y‖` and two

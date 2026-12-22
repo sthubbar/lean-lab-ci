@@ -65,15 +65,18 @@ theorem endpoint_low_height_zero_sum {r : PrintedRow} (hr : r ∈ tableTwo)
     exact hB
   · have hVH : VerifiedHeight 30610000000 := published_verified_height
     have hRC : RosserCountBound := published_zero_count
-    -- Reduction: every zero ρ with |ρ.im| ≤ 30610000000 lies on the critical line
-    -- (hVH : VerifiedHeight 30610000000, Platt 2011), hence Re ρ = 1 / 2 and
-    -- X ^ (Re ρ - 1) = X ^ (-1 / 2). By smoothingG_norm_half,
-    -- ‖smoothingG m δ u ρ‖ ≤ 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1), so each
-    -- summand is mult(ρ) * 2 * (1 + δ / 2) / (Real.exp (u / 2) + 1) * X ^ (-1 / 2).
-    -- The total multiplicity of zeros with |im| ≤ H is bounded by Rosser's count
-    -- (hRC : RosserCountBound, Rosser 1941). The remaining per-row certified
-    -- numeric inequality (the zeroError quadrature at the row endpoint) is the
-    -- open external input and is left as the gap below.
+    -- Attempt: bound via VerifiedHeight (Platt 2011) and the Rosser count, splitting
+    -- the zeros into bands and applying the certified envelope (EndpointLowZeros772.lean).
+    -- The certified Sigma1 envelope at row 0 is envelopeB1BudgetS1k 0 = 0.717353, which
+    -- exceeds the sealed lowZeroBudget 0 = 0.58620, so the available certificate cannot
+    -- close the sealed budget; a ~1e-5-tight numeric integration of |G| is missing
+    -- (OUT OF REACH). Directly, the sealed budget is already tight at row 0:
+    have h₁ : lowZeroBudget (0 : ℕ) = 0.58620 := by rfl
+    -- Obstruction: the certified Sigma1 envelope at row 0 is envelopeB1BudgetS1k 0 = 0.717353,
+    -- which exceeds the sealed lowZeroBudget 0 = 0.58620, so the available certificate cannot
+    -- close the sealed budget; a ~1e-5-tight numeric integration of |G| is missing (OUT OF REACH).
+    -- published_verified_height and published_zero_count are sorry LEAFs with no computational
+    -- content, and no available lemma bounds ∑ zeroSummand over filtered zeros by lowZeroBudget.
     sorry
 
 /-- LEAF: pages 7 to 9, the zeros with ordinate above H = 3.061e10, bounded by B3 of
