@@ -2,7 +2,7 @@
 Helper module: change of variables for the prime cofactor prefix count.
 Extracted from the proved working file Upper312PrimeCofactorProofs.lean; no defs, no sorries.
 -/
-import LeanLab.BHP1997.SPLIT_upper_self_scaled_deleted_squarefree_cofactor
+import LeanLab.BHP1997.DecompC165dBase312
 import LeanLab.BHP1997.SPLIT_prime_count_interval_log_saving
 
 

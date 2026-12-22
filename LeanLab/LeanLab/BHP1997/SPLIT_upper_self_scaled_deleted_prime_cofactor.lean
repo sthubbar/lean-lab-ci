@@ -27,6 +27,7 @@ Binary Goldbach is OPEN.
 -/
 import LeanLab.BHP1997.SPLIT_upper_self_scaled_deleted_squarefree_cofactor
 import LeanLab.BHP1997.SPLIT_prime_count_interval_log_saving
+import LeanLab.BHP1997.SPLIT_upper_deleted_prime_cofactor_prefix_count
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -115,10 +116,12 @@ theorem upper_self_scaled_deleted_prime_cofactor_prefix_count
                   else 0) *
               ∫ u in x ^ (11 / 20 + ε)..t, 1 / Real.log u| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  intro A hA
-  obtain ⟨C, hC⟩ := hpnt A hA
-  refine ⟨C, fun x hx t hxt htx => ?_⟩
-  sorry
+  exact upper_self_scaled_deleted_prime_cofactor_prefix_count_of_leaves hpnt hε hε8 hmeas
+
+/-- Statement check: the assembly has exactly the type of the unit declaration. -/
+example : type_of% @upper_self_scaled_deleted_prime_cofactor_prefix_count :=
+  @upper_self_scaled_deleted_prime_cofactor_prefix_count_of_leaves
+
 
 /-- PROVED: Abel summation for the weight log m, the "partial summation" of P0069 page 53.
 No primes: if the prefix sums of f over the integers of (Y, 2Y] up to t are d times the

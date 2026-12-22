@@ -1,6 +1,6 @@
 /-
-Split of the OPEN HARD leaf `upper_self_scaled_deleted_prime_cofactor_prefix_count` of
-SPLIT_upper_self_scaled_deleted_prime_cofactor into six smaller leaves, one proved lemma and a proved assembly.
+Proof of `upper_self_scaled_deleted_prime_cofactor_prefix_count` of
+SPLIT_upper_self_scaled_deleted_prime_cofactor, with the interval PNT as an explicit input.
 
 Source: P0069 Baker, Harman and Pintz 1997, Section 5, page 53. The prime cofactor part of the
 deleted terms counts m = p1 p2 p3 p4, four distinct primes, m^c1 ≤ p3 < p2 < p1 < m^c4, p3 < p4,
@@ -18,16 +18,17 @@ Leaf 2 HARD: for one prime triple, the count of p4 is s219fInner up to
   C (t / (p1 p2 p3)) (log x)^(-A). The error is in summable form.
 Lemma 3, PROVED here: the weights t / (p1 p2 p3) over all prime triples up to t sum to at most
   Y (log x)^3, by the harmonic sum.
-Leaves 4, 5, 6 HARD: T3 to T2, T2 to T1, T1 to I4, one prime sum at a time by partial summation.
+Leaves 4, 5, 6: T3 to T2, T2 to T1, T1 to I4. Replace one prime measure at a time
+with logarithmic measure on intervals, and account for the finitely many boundary points.
 Leaf 7 HARD: I4 = d1 times the integral of 1 / log, the change of variables u_i = m^(a_i).
 Assembly, PROVED here with no open goal of its own: Leaf 1 rewrites S, Leaf 2 at exponent A + 3
 summed over all triples against Lemma 3 gives N to T3 with the loss (log x)^3 absorbed, then the
 triangle inequality through T3, T2, T1, I4 and Leaf 7.
 
-Two new definitions, s219fAdm and s219fInner. No existing file is edited. AI wrote the Lean code.
+AI wrote the Lean code.
 Binary Goldbach is OPEN.
 -/
-import LeanLab.BHP1997.SPLIT_upper_self_scaled_deleted_prime_cofactor
+import Mathlib.MeasureTheory.Integral.Pi
 import LeanLab.BHP1997.Upper312PrimeCofactorCV
 import LeanLab.BHP1997.DecompF9758
 
@@ -2319,11 +2320,1019 @@ theorem s219f_triple_weight_sum {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 
     _ = 54 / 125 * (x ^ (11 / 20 + ε) * Real.log x ^ 3) := by ring
     _ ≤ _ := by linarith
 
-/-- LEAF: partial summation over p3, P0069 page 53. HARD, for a PNT lane: with p1, p2 fixed the
-sum over primes p3 of s219fInner becomes its integral against du3 / log u3, by `hpnt` and
-partial summation; s219fInner is of bounded variation in u3 and at most about
-t / (p1 p2 u3 log Y), supported on u3 ≥ Y^c1. The errors, summed over p1 and p2 with weights
-1 / (p1 p2), stay within C Y (log x)^(-A). CONDITIONAL in form on the PNT input. -/
+section
+
+open Filter MeasureTheory
+open scoped ENNReal
+
+/-! Coordinate slices of the deleted region. Each comparison becomes affine in the
+logarithm of the moving prime after clearing the positive common denominator. -/
+
+private def s219f_eval (q : ℝ × ℝ) (z : ℝ) : ℝ :=
+  q.1 * z + q.2
+
+@[simp]
+private theorem s219f_eval_add (a b : ℝ × ℝ) (z : ℝ) :
+    s219f_eval (a + b) z = s219f_eval a z + s219f_eval b z := by
+  simp [s219f_eval, Prod.fst_add, Prod.snd_add]
+  ring
+
+@[simp]
+private theorem s219f_eval_sub (a b : ℝ × ℝ) (z : ℝ) :
+    s219f_eval (a - b) z = s219f_eval a z - s219f_eval b z := by
+  simp [s219f_eval, Prod.fst_sub, Prod.snd_sub]
+  ring
+
+@[simp]
+private theorem s219f_eval_smul (c : ℝ) (a : ℝ × ℝ) (z : ℝ) :
+    s219f_eval (c • a) z = c * s219f_eval a z := by
+  simp [s219f_eval, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+  ring
+
+private noncomputable def s219f_root (q : ℝ × ℝ) : ℝ :=
+  Real.exp (-q.2 / q.1)
+
+private theorem s219f_eval_compare (q : ℝ × ℝ) {v w : ℝ} (hv : 0 < v) (hw : 0 < w)
+    (h : (s219f_root q ≤ v ↔ s219f_root q ≤ w) ∧ (v ≤ s219f_root q ↔ w ≤ s219f_root q)) :
+    (s219f_eval q (Real.log v) ≤ 0 ↔ s219f_eval q (Real.log w) ≤ 0) ∧
+      (s219f_eval q (Real.log v) < 0 ↔ s219f_eval q (Real.log w) < 0) := by
+  have root_pos : 0 < s219f_root q := Real.exp_pos _
+  have log_root : Real.log (s219f_root q) = -q.2 / q.1 := Real.log_exp _
+  have hlog₁ : (Real.log (s219f_root q) ≤ Real.log v ↔
+      Real.log (s219f_root q) ≤ Real.log w) := by
+    simpa only [Real.log_le_log_iff root_pos hv, Real.log_le_log_iff root_pos hw] using h.1
+  have hlog₂ : (Real.log v ≤ Real.log (s219f_root q) ↔
+      Real.log w ≤ Real.log (s219f_root q)) := by
+    simpa only [Real.log_le_log_iff hv root_pos, Real.log_le_log_iff hw root_pos] using h.2
+  rw [log_root] at hlog₁ hlog₂
+  rcases lt_trichotomy q.1 0 with hneg | hzero | hpos
+  · have hle (u : ℝ) : s219f_eval q u ≤ 0 ↔ -q.2 / q.1 ≤ u := by
+      rw [div_le_iff_of_neg hneg]
+      unfold s219f_eval
+      constructor <;> intro hh <;> linarith
+    have hlt (u : ℝ) : s219f_eval q u < 0 ↔ -q.2 / q.1 < u := by
+      rw [div_lt_iff_of_neg hneg]
+      unfold s219f_eval
+      constructor <;> intro hh <;> linarith
+    simp only [hle, hlt]
+    exact ⟨hlog₁, by simpa only [not_le] using not_congr hlog₂⟩
+  · simp [s219f_eval, hzero]
+  · have hle (u : ℝ) : s219f_eval q u ≤ 0 ↔ u ≤ -q.2 / q.1 := by
+      rw [le_div_iff₀ hpos]
+      unfold s219f_eval
+      constructor <;> intro hh <;> linarith
+    have hlt (u : ℝ) : s219f_eval q u < 0 ↔ u < -q.2 / q.1 := by
+      rw [lt_div_iff₀ hpos]
+      unfold s219f_eval
+      constructor <;> intro hh <;> linarith
+    simp only [hle, hlt]
+    exact ⟨hlog₂, by simpa only [not_le] using not_congr hlog₁⟩
+
+private noncomputable def s219f_pair_forms (ε : ℝ) (L m n : ℝ × ℝ) : List (ℝ × ℝ) :=
+  let c := 2 * (1 / 16 - 1 / 10 ^ 5) - ε
+  let k := (36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε
+  [n - m, m - (1 / 2 : ℝ) • L, ((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) • L - n,
+    n - k • L, (2 : ℝ) • n - m - c • L, m - k • L,
+    (4 : ℝ) • m + (3 : ℝ) • n - (2 + c) • L, (2 - c) • L - ((4 : ℝ) • m + (3 : ℝ) • n),
+    (4 : ℝ) • m + n - (2 + c) • L, (2 - c) • L - ((4 : ℝ) • m + n)]
+
+private theorem s219f_pair_region_eval (ε z : ℝ) (L m n : ℝ × ℝ)
+    (hL : 0 < s219f_eval L z) :
+    upperPairRegion ε (s219f_eval m z / s219f_eval L z) (s219f_eval n z / s219f_eval L z) ↔
+      s219f_eval (n - m) z ≤ 0 ∧
+      s219f_eval (m - (1 / 2 : ℝ) • L) z ≤ 0 ∧
+      s219f_eval (((1 + 7 * (2 * (1 / 16 - 1 / 10 ^ 5))) / 15 - ε) • L - n) z ≤ 0 ∧
+      s219f_eval (n - ((36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε) • L) z ≤ 0 ∧
+      ((s219f_eval ((2 : ℝ) • n - m - (2 * (1 / 16 - 1 / 10 ^ 5) - ε) • L) z ≤ 0 ∧
+        s219f_eval (m - ((36 * (2 * (1 / 16 - 1 / 10 ^ 5)) - 2) / 11 - ε) • L) z ≤ 0) ∨
+       (s219f_eval ((4 : ℝ) • m + (3 : ℝ) • n - (2 + (2 * (1 / 16 - 1 / 10 ^ 5) - ε)) • L) z ≤ 0 ∧
+        s219f_eval ((2 - (2 * (1 / 16 - 1 / 10 ^ 5) - ε)) • L - ((4 : ℝ) • m + (3 : ℝ) • n)) z ≤ 0) ∨
+       (s219f_eval ((4 : ℝ) • m + n - (2 + (2 * (1 / 16 - 1 / 10 ^ 5) - ε)) • L) z ≤ 0 ∧
+        s219f_eval ((2 - (2 * (1 / 16 - 1 / 10 ^ 5) - ε)) • L - ((4 : ℝ) • m + n)) z ≤ 0)) := by
+  set d := s219f_eval L z
+  set u := s219f_eval m z
+  set v := s219f_eval n z
+  set c : ℝ := 2 * (1 / 16 - 1 / 10 ^ 5) - ε
+  have hfirst : 2 * (v / d) - 2 * (1 / 16 - 1 / 10 ^ 5) + ε = (2 * v - c * d) / d := by
+    dsimp only [c]
+    field_simp
+    <;> ring
+  have hsecond : 4 * (u / d) + 3 * (v / d) - 2 = (4 * u + 3 * v - 2 * d) / d := by
+    field_simp
+    <;> ring
+  have hthird : 4 * (u / d) + v / d - 2 = (4 * u + v - 2 * d) / d := by
+    field_simp
+    <;> ring
+  unfold upperPairRegion
+  rw [hfirst, hsecond, hthird]
+  simp only [s219f_eval_add, s219f_eval_sub, s219f_eval_smul, sub_nonpos, abs_le,
+    div_le_div_iff_of_pos_right hL, div_le_iff₀ hL, le_div_iff₀ hL]
+  have e1 : 2 * v - c * d ≤ u ↔ 2 * v - u ≤ c * d := by
+    constructor <;> intro hh <;> linarith
+  have e2 (b : ℝ) : b - 2 * d ≤ c * d ↔ b ≤ (2 + c) * d := by
+    rw [add_mul]
+    constructor <;> intro hh <;> linarith
+  have e3 (b : ℝ) : -c * d ≤ b - 2 * d ↔ (2 - c) * d ≤ b := by
+    rw [sub_mul, neg_mul]
+    constructor <;> intro hh <;> linarith
+  rw [e1, e2, e2, e3, e3]
+  exact and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl
+    (or_congr Iff.rfl (or_congr and_comm and_comm)))))
+
+private theorem s219f_pair_region_sat (ε : ℝ) (L m n : ℝ × ℝ) {v w : ℝ}
+    (hv : 0 < s219f_eval L v) (hw : 0 < s219f_eval L w)
+    (h : ∀ q ∈ s219f_pair_forms ε L m n, s219f_eval q v ≤ 0 ↔ s219f_eval q w ≤ 0) :
+    upperPairRegion ε (s219f_eval m v / s219f_eval L v) (s219f_eval n v / s219f_eval L v) ↔
+    upperPairRegion ε (s219f_eval m w / s219f_eval L w) (s219f_eval n w / s219f_eval L w) := by
+  rw [s219f_pair_region_eval ε v L m n hv, s219f_pair_region_eval ε w L m n hw]
+  simp only [s219f_pair_forms, List.mem_cons, List.not_mem_nil, or_false] at h
+  apply and_congr (h _ (by simp))
+  apply and_congr (h _ (by simp))
+  apply and_congr (h _ (by simp))
+  apply and_congr (h _ (by simp))
+  exact or_congr (and_congr (h _ (by simp)) (h _ (by simp)))
+    (or_congr (and_congr (h _ (by simp)) (h _ (by simp)))
+      (and_congr (h _ (by simp)) (h _ (by simp))))
+
+private noncomputable def s219f_covered_forms (ε : ℝ) (L a b c : ℝ × ℝ) : List (ℝ × ℝ) :=
+  [(a, b), (b, a), (a, c), (c, a), (b, c), (c, b), (a + b, c), (c, a + b),
+    (a + c, b), (b, a + c), (b + c, a), (a, b + c)].flatMap fun q => s219f_pair_forms ε L q.1 q.2
+
+private theorem s219f_covered_region_sat (ε : ℝ) (L a b c : ℝ × ℝ) {v w : ℝ}
+    (hv : 0 < s219f_eval L v) (hw : 0 < s219f_eval L w)
+    (h : ∀ q ∈ s219f_covered_forms ε L a b c, s219f_eval q v ≤ 0 ↔ s219f_eval q w ≤ 0) :
+    upperPrimeCovered ε (s219f_eval a v / s219f_eval L v)
+      (s219f_eval b v / s219f_eval L v) (s219f_eval c v / s219f_eval L v) ↔
+    upperPrimeCovered ε (s219f_eval a w / s219f_eval L w)
+      (s219f_eval b w / s219f_eval L w) (s219f_eval c w / s219f_eval L w) := by
+  have pair (m n : ℝ × ℝ)
+      (hmn : (m,n) ∈ [(a, b), (b, a), (a, c), (c, a), (b, c), (c, b), (a + b, c), (c, a + b),
+        (a + c, b), (b, a + c), (b + c, a), (a, b + c)]) :=
+    s219f_pair_region_sat ε L m n hv hw fun q hq => h q
+      (List.mem_flatMap.mpr ⟨(m,n), hmn, hq⟩)
+  unfold upperPrimeCovered
+  simp only [← add_div, ← s219f_eval_add]
+  rw [pair a b (by simp), pair b a (by simp), pair a c (by simp), pair c a (by simp),
+    pair b c (by simp), pair c b (by simp), pair (a + b) c (by simp), pair c (a + b) (by simp),
+    pair (a + c) b (by simp), pair b (a + c) (by simp), pair (b + c) a (by simp),
+    pair a (b + c) (by simp)]
+
+
+private noncomputable def s219f_slice_forms (ε x t : ℝ) (a b c d : ℝ × ℝ) :
+    List (ℝ × ℝ) :=
+  let L := a + b + c + d
+  [(0, Real.log (x ^ (11 / 20 + ε))) - L, L - (0, Real.log t),
+    upperC1 ε • L - c, c - b, b - a, a - upperC4 ε • L, c - d] ++
+    s219f_covered_forms ε L a b c
+
+private theorem s219f_adm_log {ε x t a b c d : ℝ}
+    (hx : 0 < x) (ht : 0 < t) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
+    s219fAdm ε x t a b c d ↔
+      Real.log (x ^ (11 / 20 + ε)) < Real.log (a * b * c * d) ∧
+      Real.log (a * b * c * d) ≤ Real.log t ∧
+      upperC1 ε * Real.log (a * b * c * d) ≤ Real.log c ∧
+      Real.log c < Real.log b ∧ Real.log b < Real.log a ∧
+      Real.log a < upperC4 ε * Real.log (a * b * c * d) ∧
+      ¬ upperPrimeCovered ε (Real.log a / Real.log (a * b * c * d))
+        (Real.log b / Real.log (a * b * c * d)) (Real.log c / Real.log (a * b * c * d)) ∧
+      Real.log c < Real.log d := by
+  have hprod : 0 < a * b * c * d := by positivity
+  have hy : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx _
+  have hc1 : 0 < (a * b * c * d) ^ upperC1 ε := Real.rpow_pos_of_pos hprod _
+  have hc4 : 0 < (a * b * c * d) ^ upperC4 ε := Real.rpow_pos_of_pos hprod _
+  unfold s219fAdm
+  simp only [← Real.log_rpow hprod, Real.log_lt_log_iff hy hprod, Real.log_le_log_iff hprod ht,
+    Real.log_le_log_iff hc1 hc, Real.log_lt_log_iff hc hb, Real.log_lt_log_iff hb ha,
+    Real.log_lt_log_iff ha hc4, Real.log_lt_log_iff hc hd]
+
+private theorem s219f_adm_log_sat (ε x t : ℝ) (a b c d : ℝ × ℝ) {v w : ℝ}
+    (hv : 0 < s219f_eval (a + b + c + d) v)
+    (hw : 0 < s219f_eval (a + b + c + d) w)
+    (h : ∀ q ∈ s219f_slice_forms ε x t a b c d,
+      (s219f_eval q v ≤ 0 ↔ s219f_eval q w ≤ 0) ∧
+      (s219f_eval q v < 0 ↔ s219f_eval q w < 0)) :
+    let L := a + b + c + d
+    (Real.log (x ^ (11 / 20 + ε)) < s219f_eval L v ∧ s219f_eval L v ≤ Real.log t ∧
+      upperC1 ε * s219f_eval L v ≤ s219f_eval c v ∧
+      s219f_eval c v < s219f_eval b v ∧ s219f_eval b v < s219f_eval a v ∧
+      s219f_eval a v < upperC4 ε * s219f_eval L v ∧
+      ¬ upperPrimeCovered ε (s219f_eval a v / s219f_eval L v)
+        (s219f_eval b v / s219f_eval L v) (s219f_eval c v / s219f_eval L v) ∧
+      s219f_eval c v < s219f_eval d v) ↔
+    (Real.log (x ^ (11 / 20 + ε)) < s219f_eval L w ∧ s219f_eval L w ≤ Real.log t ∧
+      upperC1 ε * s219f_eval L w ≤ s219f_eval c w ∧
+      s219f_eval c w < s219f_eval b w ∧ s219f_eval b w < s219f_eval a w ∧
+      s219f_eval a w < upperC4 ε * s219f_eval L w ∧
+      ¬ upperPrimeCovered ε (s219f_eval a w / s219f_eval L w)
+        (s219f_eval b w / s219f_eval L w) (s219f_eval c w / s219f_eval L w) ∧
+      s219f_eval c w < s219f_eval d w) := by
+  set L := a + b + c + d
+  have hY := (h ((0, Real.log (x ^ (11 / 20 + ε))) - L) (by simp [s219f_slice_forms, L])).2
+  have ht := (h (L - (0, Real.log t)) (by simp [s219f_slice_forms, L])).1
+  have hc₁ := (h (upperC1 ε • L - c) (by simp [s219f_slice_forms, L])).1
+  have hcb := (h (c - b) (by simp [s219f_slice_forms])).2
+  have hba := (h (b - a) (by simp [s219f_slice_forms])).2
+  have ha₄ := (h (a - upperC4 ε • L) (by simp [s219f_slice_forms, L])).2
+  have hcd := (h (c - d) (by simp [s219f_slice_forms])).2
+  have hcov := s219f_covered_region_sat ε L a b c hv hw fun q hq =>
+    (h q (List.mem_append_right _ hq)).1
+  simp only [s219f_eval_sub, s219f_eval_smul, sub_nonpos, sub_neg] at hY ht hc₁ hcb hba ha₄ hcd
+  have heval (k u : ℝ) : s219f_eval (0, k) u = k := by simp [s219f_eval]
+  simp only [heval] at hY ht
+  exact and_congr hY (and_congr ht (and_congr hc₁ (and_congr hcb
+    (and_congr hba (and_congr ha₄ (and_congr (not_congr hcov) hcd))))))
+
+private theorem s219f_update_product (k : Fin 4 → ℝ) (i : Fin 4) (z : ℝ) :
+    (Function.update k i z 0 * Function.update k i z 1 * Function.update k i z 2 *
+      Function.update k i z 3) = (∏ j ∈ Finset.univ.erase i, k j) * z := by
+  rw [← Fin.prod_univ_four, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self, mul_comm]
+  congr 1
+  exact Finset.prod_congr rfl fun j hj => Function.update_of_ne (Finset.mem_erase.mp hj).1 z k
+
+private theorem s219f_slice_endpoints {ε x t : ℝ} (hx : 0 < x) (ht : 0 < t)
+    (k : Fin 4 → ℝ) (i : Fin 4) (hk : ∀ j, j ≠ i → 2 ≤ k j) :
+    ∃ R : Finset ℝ, R.card ≤ 129 ∧
+      (2 : ℝ) ∈ R ∧ t / (∏ j ∈ Finset.univ.erase i, k j) ∈ R ∧
+      ∀ v w : ℝ, 2 < v → 2 < w →
+        (∀ ρ ∈ R, (ρ ≤ v ↔ ρ ≤ w) ∧ (v ≤ ρ ↔ w ≤ ρ)) →
+        (s219fAdm ε x t (Function.update k i v 0) (Function.update k i v 1)
+            (Function.update k i v 2) (Function.update k i v 3) ↔
+          s219fAdm ε x t (Function.update k i w 0) (Function.update k i w 1)
+            (Function.update k i w 2) (Function.update k i w 3)) := by
+  classical
+  let f : Fin 4 → ℝ × ℝ := fun j => if j = i then (1, 0) else (0, Real.log (k j))
+  let L := f 0 + f 1 + f 2 + f 3
+  let Q := s219f_slice_forms ε x t (f 0) (f 1) (f 2) (f 3)
+  let B := t / (∏ j ∈ Finset.univ.erase i, k j)
+  let R := (2 :: B :: Q.map s219f_root).toFinset
+  have hR : R.card ≤ 129 := by
+    refine le_trans (List.toFinset_card_le (2 :: B :: Q.map s219f_root)) ?_
+    change 129 ≤ 129
+    exact le_rfl
+  refine ⟨R, hR, by simp [R], by simp [R, B], ?_⟩
+  intro v w hv hw hcell
+  have hq (q : ℝ × ℝ) (hq : q ∈ Q) : s219f_root q ∈ R := by
+    simp only [R, List.mem_toFinset, List.mem_cons]
+    exact Or.inr (Or.inr (List.mem_map.mpr ⟨q, hq, rfl⟩))
+  have hk2 (z : ℝ) (hz : 2 < z) (j : Fin 4) : 2 ≤ Function.update k i z j := by
+    by_cases hij : j = i
+    · subst j
+      simpa only [Function.update_self] using hz.le
+    · simpa only [Function.update_of_ne hij] using hk j hij
+  have hk0 (z : ℝ) (hz : 2 < z) (j : Fin 4) : 0 < Function.update k i z j :=
+    lt_of_lt_of_le (by norm_num) (hk2 z hz j)
+  have heval (z : ℝ) (j : Fin 4) :
+      s219f_eval (f j) (Real.log z) = Real.log (Function.update k i z j) := by
+    by_cases hj : j = i
+    · subst j
+      simp [f, s219f_eval]
+    · simp [f, s219f_eval, hj]
+  have hprod (z : ℝ) (hz : 2 < z) :
+      1 < Function.update k i z 0 * Function.update k i z 1 *
+          Function.update k i z 2 * Function.update k i z 3 := by
+    have h₁ := mul_le_mul (hk2 z hz 0) (hk2 z hz 1) (by norm_num) (hk0 z hz 0).le
+    have h₂ := mul_le_mul h₁ (hk2 z hz 2) (by norm_num)
+      (mul_nonneg (hk0 z hz 0).le (hk0 z hz 1).le)
+    have h₃ := mul_le_mul h₂ (hk2 z hz 3) (by norm_num)
+      (mul_nonneg (mul_nonneg (hk0 z hz 0).le (hk0 z hz 1).le) (hk0 z hz 2).le)
+    norm_num at h₃
+    linarith
+  have hevalL (z : ℝ) (hz : 2 < z) :
+      s219f_eval L (Real.log z) =
+        Real.log (Function.update k i z 0 * Function.update k i z 1 *
+          Function.update k i z 2 * Function.update k i z 3) := by
+    simp only [L, s219f_eval_add, heval]
+    rw [Real.log_mul (mul_ne_zero (mul_ne_zero (hk0 z hz 0).ne' (hk0 z hz 1).ne')
+      (hk0 z hz 2).ne') (hk0 z hz 3).ne',
+      Real.log_mul (mul_ne_zero (hk0 z hz 0).ne' (hk0 z hz 1).ne') (hk0 z hz 2).ne',
+      Real.log_mul (hk0 z hz 0).ne' (hk0 z hz 1).ne']
+  have hL (z : ℝ) (hz : 2 < z) : 0 < s219f_eval L (Real.log z) := by
+    rw [hevalL z hz]
+    exact Real.log_pos (hprod z hz)
+  have hs := s219f_adm_log_sat ε x t (f 0) (f 1) (f 2) (f 3) (hL v hv) (hL w hw)
+    (fun q hQ => s219f_eval_compare q (by linarith) (by linarith) (hcell _ (hq q hQ)))
+  rw [s219f_adm_log hx ht (hk0 v hv 0) (hk0 v hv 1) (hk0 v hv 2) (hk0 v hv 3),
+    s219f_adm_log hx ht (hk0 w hw 0) (hk0 w hw 1) (hk0 w hw 2) (hk0 w hw 3)]
+  dsimp only at hs
+  simpa only [← hevalL v hv, ← hevalL w hw, ← heval] using hs
+
+private theorem s219f_slice_support {ε x t : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hx : 1 ≤ x) (hx3 : 3 ≤ x ^ (11 / 200 : ℝ)) (k : Fin 4 → ℝ) (i : Fin 4) {z : ℝ}
+    (hM : 0 < ∏ j ∈ Finset.univ.erase i, k j)
+    (hz : s219fAdm ε x t (Function.update k i z 0) (Function.update k i z 1)
+      (Function.update k i z 2) (Function.update k i z 3)) :
+    2 < z ∧ z ≤ t / (∏ j ∈ Finset.univ.erase i, k j) ∧
+      x ^ (11 / 200 : ℝ) ≤ z ∧ (11 / 200) * Real.log x ≤ Real.log z := by
+  rcases hz with ⟨hY, ht, hc1, hcb, hba, -, -, hcd⟩
+  have hcut : (1 / 9 : ℝ) ≤ upperC1 ε := by
+    unfold upperC1
+    linarith
+  have hpow : x ^ (11 / 200 : ℝ) ≤
+      (Function.update k i z 0 * Function.update k i z 1 * Function.update k i z 2 *
+        Function.update k i z 3) ^ upperC1 ε := by
+    have hprod := mul_le_mul (show (11 / 20 : ℝ) ≤ 11 / 20 + ε by linarith) hcut
+      (by norm_num) (by linarith : 0 ≤ 11 / 20 + ε)
+    calc
+      _ ≤ x ^ ((11 / 20 + ε) * upperC1 ε) :=
+        Real.rpow_le_rpow_of_exponent_le hx (by linarith)
+      _ = (x ^ (11 / 20 + ε)) ^ upperC1 ε := Real.rpow_mul (by linarith) _ _
+      _ ≤ _ := Real.rpow_le_rpow (by positivity) hY.le (by linarith)
+  have hcoords : ∀ j : Fin 4, x ^ (11 / 200 : ℝ) ≤ Function.update k i z j := by
+    intro j
+    have h₃ := hpow.trans hc1
+    fin_cases j
+    · exact (h₃.trans hcb.le).trans hba.le
+    · exact h₃.trans hcb.le
+    · exact h₃
+    · exact h₃.trans hcd.le
+  have hlow : x ^ (11 / 200 : ℝ) ≤ z := by simpa using hcoords i
+  refine ⟨by linarith, ?_, hlow, ?_⟩
+  · rw [s219f_update_product] at ht
+    exact (le_div_iff₀ hM).mpr (by simpa [mul_comm] using ht)
+  · have := Real.log_le_log (Real.rpow_pos_of_pos (by linarith) _) hlow
+    rwa [Real.log_rpow (by linarith)] at this
+
+/-! The PNT discrepancy on the resulting intervals. The endpoints may occur in the
+prime count and are included in the error bound. -/
+
+private theorem s219f_cell_pnt
+    {A x t B CP : ℝ} {R : Finset ℝ} {S : ℝ → Prop}
+    (hA : 0 < A) (hx : 0 < Real.log x) (ht : 2 ≤ t) (hBt : B ≤ t) (hCP : 0 ≤ CP)
+    (hpnt : ∀ a b : ℝ, 2 ≤ a → a ≤ b →
+      |(((Finset.Ioc ⌊a⌋₊ ⌊b⌋₊).filter Nat.Prime).card : ℝ) - ∫ z in a..b, 1 / Real.log z| ≤
+        CP * b * Real.log b ^ (-A))
+    (h2R : (2 : ℝ) ∈ R) (hBR : B ∈ R) (hRcard : R.card ≤ 129)
+    (hsupport : ∀ z, S z → 2 < z ∧ z ≤ B ∧ (11 / 200) * Real.log x ≤ Real.log z)
+    (hE : (∃ z, S z) → 1 ≤ B * Real.log x ^ (-A)) (hB : 0 ≤ B)
+    (hsat : ∀ v w : ℝ, 2 < v → 2 < w →
+      (∀ ρ ∈ R, (ρ ≤ v ↔ ρ ≤ w) ∧ (v ≤ ρ ↔ w ≤ ρ)) → (S v ↔ S w)) :
+    |((((Finset.range (⌊t⌋₊ + 1)).filter Nat.Prime).filter (fun p : ℕ => S (p : ℝ))).card : ℝ) -
+       ∫ z in (2 : ℝ)..t, if S z then 1 / Real.log z else 0| ≤
+      ((130 : ℝ) * (2 ^ (129 : ℕ) + 1) + 2 ^ (129 : ℕ) * CP * (11 / 200 : ℝ) ^ (-A)) *
+        (B * Real.log x ^ (-A)) := by
+  classical
+  have hlogpow : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg hx.le _
+  rcases Classical.em (∃ z, S z) with hne | he
+  · let G : Finset (Finset ℝ) := R.powerset.filter (fun σ =>
+      ∃ v : ℝ, v ∉ R ∧ S v ∧ R.filter (fun ρ => ρ < v) = σ)
+    let Aa : Finset ℝ → ℝ := fun σ => if h : σ.Nonempty then σ.max' h else 0
+    let Bb : Finset ℝ → ℝ := fun σ => if h : (R \ σ).Nonempty then (R \ σ).min' h else 0
+    have hAeqOf (σ : Finset ℝ) (h : σ.Nonempty) : Aa σ = σ.max' h := dite_eq_left h
+    have hBeqOf (σ : Finset ℝ) (h : (R \ σ).Nonempty) : Bb σ = (R \ σ).min' h := dite_eq_left h
+    have hCell : ∀ σ ∈ G, σ ⊆ R ∧ σ.Nonempty ∧ (R \ σ).Nonempty ∧
+        (2 ≤ Aa σ ∧ Aa σ < Bb σ ∧ Bb σ ≤ t ∧ Bb σ ≤ B ∧
+          (11 / 200) * Real.log x ≤ Real.log (Bb σ)) := by
+      intro σ hσG
+      obtain ⟨hpow, w, hwR, hwS, hwσ⟩ := Finset.mem_filter.mp hσG
+      obtain ⟨hw2, hwtM, hwlog⟩ := hsupport w hwS
+      have hσR : σ ⊆ R := Finset.mem_powerset.mp hpow
+      have h2in : (2 : ℝ) ∈ R.filter (fun ρ => ρ < w) := Finset.mem_filter.mpr ⟨h2R, hw2⟩
+      have htMsdiff : B ∈ R \ σ := by
+        refine Finset.mem_sdiff.mpr ⟨hBR, ?_⟩
+        rw [← hwσ]
+        exact fun hc => absurd (Finset.mem_filter.mp hc).2 (not_lt.mpr hwtM)
+      have h2inσ : (2 : ℝ) ∈ σ := hwσ ▸ h2in
+      have hσne : σ.Nonempty := ⟨2, h2inσ⟩
+      have hσne' : (R \ σ).Nonempty := ⟨B, htMsdiff⟩
+      have hAeq : Aa σ = σ.max' hσne := hAeqOf σ hσne
+      have hBeq : Bb σ = (R \ σ).min' hσne' := hBeqOf σ hσne'
+      have hwcell : w ∈ Set.Ioc (σ.max' hσne) ((R \ σ).min' hσne') :=
+        (s219f_cell_iff hσR hσne hσne').mp hwσ
+      have h2A : 2 ≤ Aa σ := by
+        rw [hAeq]
+        exact σ.le_max' 2 h2inσ
+      have hABlt : Aa σ < Bb σ := by
+        rw [hAeq, hBeq]; exact lt_of_lt_of_le hwcell.1 hwcell.2
+      have hBtM : Bb σ ≤ B := by
+        rw [hBeq]
+        exact (R \ σ).min'_le (B) htMsdiff
+      have hBt : Bb σ ≤ t := le_trans hBtM hBt
+      have hlogB : (11 / 200) * Real.log x ≤ Real.log (Bb σ) := by
+        have h1 : w ≤ Bb σ := by rw [hBeq]; exact hwcell.2
+        have h2 : Real.log w ≤ Real.log (Bb σ) := Real.log_le_log (by linarith) h1
+        linarith
+      exact ⟨hσR, hσne, hσne', h2A, hABlt, hBt, hBtM, hlogB⟩
+    -- the cell of a point of `S`, and vice versa
+    have hiff : ∀ v ∈ Set.Ioc (2 : ℝ) t, v ∉ (R : Set ℝ) →
+        (S v ↔ ∃ σ ∈ G, v ∈ Set.Ioc (Aa σ) (Bb σ)) := by
+      intro v hv hvR
+      constructor
+      · intro hS
+        obtain ⟨hv2, hvtM, hvlog⟩ := hsupport v hS
+        have hσR : R.filter (fun ρ => ρ < v) ⊆ R := Finset.filter_subset _ _
+        have hσne : (R.filter (fun ρ => ρ < v)).Nonempty :=
+          ⟨2, Finset.mem_filter.mpr ⟨h2R, hv2⟩⟩
+        have hσne' : (R \ R.filter (fun ρ => ρ < v)).Nonempty := by
+          refine ⟨B, Finset.mem_sdiff.mpr ⟨hBR, ?_⟩⟩
+          exact fun hc => absurd (Finset.mem_filter.mp hc).2 (not_lt.mpr hvtM)
+        have hcellmem : v ∈ Set.Ioc ((R.filter (fun ρ => ρ < v)).max' hσne)
+            ((R \ R.filter (fun ρ => ρ < v)).min' hσne') :=
+          (s219f_cell_iff hσR hσne hσne').mp rfl
+        refine ⟨R.filter (fun ρ => ρ < v),
+          Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hσR, v, hvR, hS, rfl⟩, ?_⟩
+        have hAeq : Aa (R.filter (fun ρ => ρ < v)) = (R.filter (fun ρ => ρ < v)).max' hσne :=
+          hAeqOf _ hσne
+        have hBeq : Bb (R.filter (fun ρ => ρ < v)) =
+            (R \ R.filter (fun ρ => ρ < v)).min' hσne' := hBeqOf _ hσne'
+        rwa [hAeq, hBeq]
+      · rintro ⟨σ, hσG, hvcell⟩
+        obtain ⟨hσR, hσne, hσne', h2A, hABlt, hBt, hBtM', hlogB⟩ := hCell σ hσG
+        obtain ⟨-, w, hwR, hwS, hwσ⟩ := Finset.mem_filter.mp hσG
+        have hAeq : Aa σ = σ.max' hσne := hAeqOf σ hσne
+        have hBeq : Bb σ = (R \ σ).min' hσne' := hBeqOf σ hσne'
+        have hvcell' : v ∈ Set.Ioc (σ.max' hσne) ((R \ σ).min' hσne') := by
+          rwa [hAeq, hBeq] at hvcell
+        have hrel := s219f_cell_hcell hvR hwR
+          ((s219f_cell_iff hσR hσne hσne').mpr hvcell') hwσ
+        exact (hsat v w hv.1 (hsupport w hwS).1 hrel).mpr hwS
+    -- uniqueness of the cell
+    have huniq : ∀ σ ∈ G, ∀ τ ∈ G, ∀ v : ℝ,
+        v ∈ Set.Ioc (Aa σ) (Bb σ) → v ∈ Set.Ioc (Aa τ) (Bb τ) → σ = τ := by
+      intro σ hσG τ hτG v hvσ hvτ
+      obtain ⟨hσR, hσne, hσne', -⟩ := hCell σ hσG
+      obtain ⟨hτR, hτne, hτne', -⟩ := hCell τ hτG
+      have hvσ' : v ∈ Set.Ioc (σ.max' hσne) ((R \ σ).min' hσne') := by
+        rwa [hAeqOf σ hσne, hBeqOf σ hσne'] at hvσ
+      have hvτ' : v ∈ Set.Ioc (τ.max' hτne) ((R \ τ).min' hτne') := by
+        rwa [hAeqOf τ hτne, hBeqOf τ hτne'] at hvτ
+      rw [← (s219f_cell_iff hσR hσne hσne').mpr hvσ',
+        (s219f_cell_iff hτR hτne hτne').mpr hvτ']
+    -- the two abstract lemmas
+    have hcnt := s219f_cell_count (R := R) (G := G) (a := Aa) (b := Bb) (Sf := S) (t := t)
+      (by linarith) (fun σ hσ => (hCell σ hσ).2.2.2.1)
+      (fun σ hσ => (hCell σ hσ).2.2.2.2.1) (fun σ hσ => (hCell σ hσ).2.2.2.2.2.1)
+      (fun v hv => (hsupport v hv).1) hiff huniq
+    have hint := s219f_cell_integral (R := R) (G := G) (a := Aa) (b := Bb) (Sf := S) (t := t)
+      ht (fun σ hσ => (hCell σ hσ).2.2.2.1)
+      (fun σ hσ => (hCell σ hσ).2.2.2.2.1) (fun σ hσ => (hCell σ hσ).2.2.2.2.2.1) hiff huniq
+
+    have hpowerset : G.card ≤ 2 ^ (129 : ℕ) := by
+      calc G.card ≤ R.powerset.card := Finset.card_le_card (Finset.filter_subset _ _)
+        _ = 2 ^ R.card := Finset.card_powerset _
+        _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hRcard
+    have hcardR : (R.card : ℝ) ≤ 129 := by exact_mod_cast hRcard
+    have hcardG : (G.card : ℝ) ≤ 2 ^ (129 : ℕ) := by exact_mod_cast hpowerset
+    have hcost : ((R.card + 1) * (G.card + 1) : ℝ) ≤
+        (130 : ℝ) * (2 ^ (129 : ℕ) + 1) :=
+      mul_le_mul (by linarith) (by linarith) (by positivity) (by norm_num)
+    have hscaled : 0 ≤ (11 / 200 : ℝ) ^ (-A) := Real.rpow_nonneg (by norm_num) _
+    have herr (σ : Finset ℝ) (hσ : σ ∈ G) :
+        |(((Finset.Ioc ⌊Aa σ⌋₊ ⌊Bb σ⌋₊).filter Nat.Prime).card : ℝ) -
+         ∫ z in (Aa σ)..(Bb σ), 1 / Real.log z| ≤
+        CP * (11 / 200 : ℝ) ^ (-A) * (B * Real.log x ^ (-A)) := by
+      obtain ⟨-, -, -, h2A, hABlt, -, hBb, hlogB⟩ := hCell σ hσ
+      have hpos : 0 < Real.log (Bb σ) := Real.log_pos (by linarith)
+      have hlog : Real.log (Bb σ) ^ (-A) ≤ (11 / 200 : ℝ) ^ (-A) * Real.log x ^ (-A) := by
+        rw [← Real.mul_rpow (by norm_num) hx.le]
+        exact Real.rpow_le_rpow_of_nonpos (mul_pos (by norm_num) hx) hlogB (neg_nonpos.mpr hA.le)
+      calc
+        _ ≤ CP * Bb σ * Real.log (Bb σ) ^ (-A) := hpnt _ _ h2A hABlt.le
+        _ ≤ CP * B * ((11 / 200 : ℝ) ^ (-A) * Real.log x ^ (-A)) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hBb hCP) hlog (Real.rpow_nonneg hpos.le _)
+            (mul_nonneg hCP hB)
+        _ = _ := by ring
+    have hsum :
+        |(∑ σ ∈ G, (((Finset.Ioc ⌊Aa σ⌋₊ ⌊Bb σ⌋₊).filter Nat.Prime).card : ℝ)) -
+          ∑ σ ∈ G, ∫ z in (Aa σ)..(Bb σ), 1 / Real.log z| ≤
+        (2 : ℝ) ^ (129 : ℕ) * (CP * (11 / 200 : ℝ) ^ (-A) * (B * Real.log x ^ (-A))) := by
+      rw [← Finset.sum_sub_distrib]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      exact (Finset.sum_le_sum herr).trans (by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right hcardG (by positivity))
+    rw [hint]
+    refine (abs_sub_le _ _ _).trans (add_le_add hcnt hsum |>.trans ?_)
+    calc
+      _ ≤ (130 : ℝ) * (2 ^ (129 : ℕ) + 1) * (B * Real.log x ^ (-A)) +
+          (2 : ℝ) ^ (129 : ℕ) * (CP * (11 / 200 : ℝ) ^ (-A) * (B * Real.log x ^ (-A))) :=
+        add_le_add_left (hcost.trans (le_mul_of_one_le_right (by positivity) (hE hne))) _
+      _ = _ := by ring
+  · have hn (z : ℝ) : ¬ S z := fun hz => he ⟨z, hz⟩
+    simp [hn]
+    positivity
+
+private noncomputable def s219f_primes (t : ℝ) : Finset ℕ :=
+  (Finset.range (⌊t⌋₊ + 1)).filter Nat.Prime
+
+private noncomputable def s219f_prime_measure (t : ℝ) : Measure ℝ :=
+  ∑ p ∈ s219f_primes t, Measure.dirac (p : ℝ)
+
+private noncomputable def s219f_log_measure (t : ℝ) : Measure ℝ :=
+  (volume.restrict (Set.Ioc 2 t)).withDensity fun y => ENNReal.ofReal (1 / Real.log y)
+
+private theorem s219f_prime_measure_finite (t : ℝ) :
+    IsFiniteMeasure (s219f_prime_measure t) := by
+  unfold s219f_prime_measure
+  constructor
+  rw [Measure.finsetSum_apply _ _ Set.univ]
+  simp
+
+private theorem s219f_log_measure_finite (t : ℝ) :
+    IsFiniteMeasure (s219f_log_measure t) := by
+  constructor
+  rw [s219f_log_measure, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+  have hnon : 0 ≤ (1 : ℝ) / Real.log 2 := one_div_nonneg.mpr (Real.log_nonneg (by norm_num))
+  let C : NNReal := ⟨1 / Real.log 2, hnon⟩
+  refine setLIntegral_lt_top_of_le_nnreal measure_Ioc_lt_top.ne ⟨C, ?_⟩
+  intro u hu
+  have heq : (C : ℝ≥0∞) = ENNReal.ofReal (1 / Real.log 2) :=
+    (@ENNReal.ofReal_coe_nnreal C).symm
+  rw [heq]
+  exact ENNReal.ofReal_le_ofReal (one_div_le_one_div_of_le (Real.log_pos (by norm_num))
+    (Real.log_le_log (by norm_num) hu.1.le))
+
+private theorem s219f_integral_prime_measure (t : ℝ) {f : ℝ → ℝ} :
+    (∫ y, f y ∂s219f_prime_measure t) = ∑ p ∈ s219f_primes t, f (p : ℝ) := by
+  unfold s219f_prime_measure
+  rw [integral_finsetSum_measure]
+  · simp
+  · exact fun p _ => integrable_dirac (by finiteness)
+
+private theorem s219f_integral_log_measure {t : ℝ} (ht : 2 ≤ t) (f : ℝ → ℝ) :
+    (∫ y, f y ∂s219f_log_measure t) = ∫ y in (2 : ℝ)..t, f y / Real.log y := by
+  unfold s219f_log_measure
+  rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)
+    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) f, intervalIntegral.integral_of_le ht]
+  apply integral_congr_ae
+  filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioc : MeasurableSet (Set.Ioc (2 : ℝ) t))]
+    with y hy
+  have hy0 : 0 ≤ 1 / Real.log y := one_div_nonneg.mpr (Real.log_nonneg (by linarith [hy.1]))
+  rw [ENNReal.toReal_ofReal hy0, smul_eq_mul]
+  ring
+
+private theorem s219f_ae_prime_measure (t : ℝ) :
+    ∀ᵐ y ∂s219f_prime_measure t, 2 ≤ y := by
+  rw [s219f_prime_measure, ae_finsetSum_measure_iff]
+  intro p hp
+  have hprime := (Finset.mem_filter.mp hp).2
+  rw [ae_dirac_iff measurableSet_Ici]
+  exact_mod_cast hprime.two_le
+
+private theorem s219f_ae_log_measure (t : ℝ) :
+    ∀ᵐ y ∂s219f_log_measure t, 2 ≤ y :=
+  (withDensity_absolutelyContinuous _ _).ae_le <|
+    (ae_restrict_mem (μ := volume) (measurableSet_Ioc : MeasurableSet (Set.Ioc (2 : ℝ) t))).mono
+      fun _ hy => hy.1.le
+
+private theorem s219f_integrable_bounded {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f) {C : ℝ}
+    (hb : ∀ x, ‖f x‖ ≤ C) : Integrable f μ :=
+  ⟨hf.aestronglyMeasurable, HasFiniteIntegral.of_bounded (Eventually.of_forall hb)⟩
+
+private theorem s219f_pi_split {n : ℕ} (μ : Fin (n + 1) → Measure ℝ)
+    [∀ i, IsFiniteMeasure (μ i)] (i : Fin (n + 1)) (f : (Fin (n + 1) → ℝ) → ℝ)
+    (hf : Measurable f) {C : ℝ} (hb : ∀ x, ‖f x‖ ≤ C) :
+    (∫ y, f y ∂Measure.pi μ) =
+      ∫ u, ∫ z, f (i.insertNth z u) ∂μ i ∂Measure.pi (fun j => μ (i.succAbove j)) := by
+  let e := (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) i).symm
+  have hp := (measurePreserving_piFinSuccAbove μ i).symm
+  let g : ℝ × (Fin n → ℝ) → ℝ := f ∘ e
+  have hg : Measurable g := hf.comp e.measurable
+  rw [← hp.integral_comp']
+  change (∫ z, g z ∂(μ i).prod (Measure.pi (fun j => μ (i.succAbove j)))) = _
+  rw [integral_prod_symm g (s219f_integrable_bounded hg (fun z => hb (e z)))]
+  rfl
+
+private theorem s219f_pi_head {n : ℕ} (μ : Fin (n + 1) → Measure ℝ)
+    [∀ i, IsFiniteMeasure (μ i)] (f : (Fin (n + 1) → ℝ) → ℝ)
+    (hf : Measurable f) {C : ℝ} (hb : ∀ x, ‖f x‖ ≤ C) :
+    (∫ y, f y ∂Measure.pi μ) =
+      ∫ z, ∫ u, f (Fin.cons z u) ∂Measure.pi (fun j => μ j.succ) ∂μ 0 := by
+  let e := (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) 0).symm
+  have hp := (measurePreserving_piFinSuccAbove μ 0).symm
+  let g : ℝ × (Fin n → ℝ) → ℝ := f ∘ e
+  have hg : Measurable g := hf.comp e.measurable
+  rw [← hp.integral_comp']
+  change (∫ z, g z ∂(μ 0).prod (Measure.pi (fun j => μ ((0 : Fin (n + 1)).succAbove j)))) = _
+  rw [integral_prod g (s219f_integrable_bounded hg (fun z => hb (e z)))]
+  simp only [g, e, Function.comp_apply, MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv,
+    Equiv.coe_fn_mk, Fin.insertNth_zero, Fin.zero_succAbove, cast_eq]
+
+private theorem s219f_pi_four (μ : Fin 4 → Measure ℝ) [∀ i, IsFiniteMeasure (μ i)]
+    (f : (Fin 4 → ℝ) → ℝ) (hf : Measurable f) {C : ℝ} (hb : ∀ x, ‖f x‖ ≤ C) :
+    (∫ y, f y ∂Measure.pi μ) = ∫ a, ∫ b, ∫ c, ∫ d, f ![a,b,c,d] ∂μ 3 ∂μ 2 ∂μ 1 ∂μ 0 := by
+  rw [s219f_pi_head μ f hf hb]
+  apply integral_congr_ae
+  filter_upwards with a
+  rw [s219f_pi_head (n := 2) (fun j => μ j.succ) (fun u => f (Fin.cons a u))
+    (hf.comp (by fun_prop)) (fun u => hb (Fin.cons a u))]
+  apply integral_congr_ae
+  filter_upwards with b
+  rw [s219f_pi_head (n := 1) (fun j => μ j.succ.succ) (fun u => f (Fin.cons a (Fin.cons b u)))
+    (hf.comp (by fun_prop)) (fun u => hb (Fin.cons a (Fin.cons b u)))]
+  apply integral_congr_ae
+  filter_upwards with c
+  rw [s219f_pi_head (n := 0) (fun j => μ j.succ.succ.succ)
+    (fun u => f (Fin.cons a (Fin.cons b (Fin.cons c u)))) (hf.comp (by fun_prop))
+    (fun u => hb (Fin.cons a (Fin.cons b (Fin.cons c u))))]
+  apply integral_congr_ae
+  filter_upwards with d
+  have he (u : Fin 0 → ℝ) : Fin.cons a (Fin.cons b (Fin.cons c (Fin.cons d u))) = ![a,b,c,d] := by
+    funext i
+    fin_cases i <;> rfl
+  simp [he, measureReal_def]
+
+private theorem s219f_kernel_measurable (ε x t : ℝ) :
+    Measurable (fun u : Fin 4 → ℝ =>
+      if s219fAdm ε x t (u 0) (u 1) (u 2) (u 3) then (1 : ℝ) else 0) := by
+  let m : (Fin 4 → ℝ) → ℝ := fun u => u 0 * u 1 * u 2 * u 3
+  have hm : Measurable m := by dsimp [m]; fun_prop
+  let r (i : Fin 4) : (Fin 4 → ℝ) → ℝ := fun u => Real.log (u i) / Real.log (m u)
+  have hr (i : Fin 4) : Measurable (r i) := by dsimp [r]; fun_prop
+  have hpair (f g : (Fin 4 → ℝ) → ℝ) (hf : Measurable f) (hg : Measurable g) :
+      MeasurableSet {u | upperPairRegion ε (f u) (g u)} := by
+    unfold upperPairRegion
+    refine (measurableSet_le hg hf).inter ((measurableSet_le hf measurable_const).inter
+      ((measurableSet_le measurable_const hg).inter ((measurableSet_le hg measurable_const).inter ?_)))
+    have hh₁ : Measurable (fun u => 2 * g u - 2 * (1 / 16 - 1 / 10 ^ 5) + ε) := by fun_prop
+    have hh₂ : Measurable (fun u => |4 * f u + 3 * g u - 2|) := by fun_prop
+    have hh₃ : Measurable (fun u => |4 * f u + g u - 2|) := by fun_prop
+    exact ((measurableSet_le hh₁ hf).inter (measurableSet_le hf measurable_const)).union
+      ((measurableSet_le hh₂ measurable_const).union (measurableSet_le hh₃ measurable_const))
+  have hcov : MeasurableSet {u | upperPrimeCovered ε (r 0 u) (r 1 u) (r 2 u)} := by
+    unfold upperPrimeCovered
+    exact (hpair _ _ (hr 0) (hr 1)).union <|
+      (hpair _ _ (hr 1) (hr 0)).union <|
+      (hpair _ _ (hr 0) (hr 2)).union <|
+      (hpair _ _ (hr 2) (hr 0)).union <|
+      (hpair _ _ (hr 1) (hr 2)).union <|
+      (hpair _ _ (hr 2) (hr 1)).union <|
+      (hpair _ _ ((hr 0).add (hr 1)) (hr 2)).union <|
+      (hpair _ _ (hr 2) ((hr 0).add (hr 1))).union <|
+      (hpair _ _ ((hr 0).add (hr 2)) (hr 1)).union <|
+      (hpair _ _ (hr 1) ((hr 0).add (hr 2))).union <|
+      (hpair _ _ ((hr 1).add (hr 2)) (hr 0)).union <|
+      (hpair _ _ (hr 0) ((hr 1).add (hr 2)))
+  have ha : Measurable (fun u : Fin 4 → ℝ => u 0) := measurable_pi_apply 0
+  have hb : Measurable (fun u : Fin 4 → ℝ => u 1) := measurable_pi_apply 1
+  have hc : Measurable (fun u : Fin 4 → ℝ => u 2) := measurable_pi_apply 2
+  have hd : Measurable (fun u : Fin 4 → ℝ => u 3) := measurable_pi_apply 3
+  apply Measurable.ite _ measurable_const measurable_const
+  unfold s219fAdm
+  exact (measurableSet_lt measurable_const hm).inter <|
+    (measurableSet_le hm measurable_const).inter <|
+    (measurableSet_le (hm.pow_const _) hc).inter <|
+    (measurableSet_lt hc hb).inter <| (measurableSet_lt hb ha).inter <|
+    (measurableSet_lt ha (hm.pow_const _)).inter <| hcov.compl.inter (measurableSet_lt hc hd)
+
+private theorem s219f_integrable_inv {μ : Measure ℝ} [IsFiniteMeasure μ]
+    (hμ : ∀ᵐ y ∂μ, 2 ≤ y) : Integrable (fun y : ℝ => y⁻¹) μ := by
+  refine ⟨(by fun_prop : Measurable (fun y : ℝ => y⁻¹)).aestronglyMeasurable,
+    HasFiniteIntegral.of_bounded (C := 1) ?_⟩
+  filter_upwards [hμ] with y hy
+  rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (by linarith))]
+  exact inv_le_one_of_one_le₀ (by linarith)
+
+private theorem s219f_prime_inverse_bound {t : ℝ} (ht : 2 ≤ t) :
+    (∫ y : ℝ, y⁻¹ ∂s219f_prime_measure t) ≤ 1 + Real.log t := by
+  rw [s219f_integral_prime_measure]
+  have hfloor : 1 ≤ ⌊t⌋₊ := Nat.le_floor (by simpa using (by linarith : 1 ≤ t))
+  have hlog : Real.log (⌊t⌋₊ : ℝ) ≤ Real.log t :=
+    Real.log_le_log (by exact_mod_cast hfloor) (Nat.floor_le (by linarith))
+  have hh : ∑ k ∈ Finset.range (⌊t⌋₊ + 1), (k : ℝ)⁻¹ = ((harmonic ⌊t⌋₊ : ℚ) : ℝ) := by
+    rw [Finset.sum_range_succ']
+    simp [harmonic]
+  have hh' := harmonic_le_one_add_log ⌊t⌋₊
+  calc
+    _ ≤ ∑ k ∈ Finset.range (⌊t⌋₊ + 1), (k : ℝ)⁻¹ :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (by intros; positivity)
+    _ = _ := hh
+    _ ≤ 1 + _ := hh'
+    _ ≤ _ := by linarith
+
+private theorem s219f_log_inverse_bound {t : ℝ} (ht : 2 ≤ t) :
+    (∫ y : ℝ, y⁻¹ ∂s219f_log_measure t) ≤ (Real.log 2)⁻¹ * Real.log t := by
+  rw [s219f_integral_log_measure ht]
+  set g : ℝ → ℝ := fun u => (Real.log 2)⁻¹ * u⁻¹
+  have hleft : IntervalIntegrable (fun y : ℝ => y⁻¹ / Real.log y) volume 2 t := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le ht]
+    have hnot : Set.Icc (2 : ℝ) t ⊆ {0}ᶜ := fun u hu => by
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      linarith [hu.1]
+    refine (continuousOn_id.inv₀ (fun u hu => ne_of_gt (lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2) hu.1))).div
+      (Real.continuousOn_log.mono hnot) (fun u hu => (Real.log_pos (by linarith [hu.1])).ne')
+  have hright : IntervalIntegrable g volume 2 t := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le ht]
+    exact continuousOn_const.mul (continuousOn_id.inv₀ (fun u hu => ne_of_gt (lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2) hu.1)))
+  calc
+    _ ≤ ∫ y in (2 : ℝ)..t, g y := by
+      refine intervalIntegral.integral_mono_on ht hleft hright fun u hu => ?_
+      have hpos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+      have hu0 : 0 < u := by linarith [hu.1]
+      have hlog := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hu.1
+      dsimp [g]
+      rw [div_eq_mul_inv, mul_comm (Real.log 2)⁻¹]
+      exact mul_le_mul_of_nonneg_left (inv_anti₀ hpos hlog) (inv_nonneg.mpr hu0.le)
+    _ = (Real.log 2)⁻¹ * Real.log (t / 2) := by
+      simp only [g, intervalIntegral.integral_const_mul,
+        integral_inv_of_pos (by norm_num : (0 : ℝ) < 2) (by linarith : 0 < t)]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) (by linarith))
+      (inv_nonneg.mpr (Real.log_nonneg (by norm_num)))
+
+private theorem s219f_inverse_bounds {t : ℝ} (ht : 2 ≤ t) {L : ℝ} (hL : 1 ≤ L)
+    (hlogt : Real.log t ≤ 2 * L) (μ : Measure ℝ)
+    (hμ : μ = s219f_prime_measure t ∨ μ = s219f_log_measure t) :
+    0 ≤ (∫ y : ℝ, y⁻¹ ∂μ) ∧
+      (∫ y : ℝ, y⁻¹ ∂μ) ≤ (4 + 2 / Real.log 2) * L := by
+  have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have ha : 0 ≤ 2 / Real.log 2 := by positivity
+  refine ⟨?_, ?_⟩
+  · apply integral_nonneg_of_ae
+    have hμ' : ∀ᵐ y ∂μ, 2 ≤ y := by
+      rcases hμ with rfl | rfl
+      · exact s219f_ae_prime_measure t
+      · exact s219f_ae_log_measure t
+    exact hμ'.mono fun u hu => inv_nonneg.mpr (by linarith)
+  · rcases hμ with rfl | rfl
+    · exact (s219f_prime_inverse_bound ht).trans (by nlinarith [mul_nonneg ha (by linarith : 0 ≤ L)])
+    · refine (s219f_log_inverse_bound ht).trans ?_
+      have h := mul_le_mul_of_nonneg_left hlogt (inv_nonneg.mpr h2.le)
+      rw [div_eq_mul_inv, add_mul]
+      nlinarith [h]
+
+
+private noncomputable def s219f_kernel (ε x t : ℝ) (u : Fin 4 → ℝ) : ℝ :=
+  if s219fAdm ε x t (u 0) (u 1) (u 2) (u 3) then 1 else 0
+
+private theorem s219f_kernel_norm (ε x t : ℝ) (u : Fin 4 → ℝ) :
+    ‖s219f_kernel ε x t u‖ ≤ 1 := by
+  unfold s219f_kernel
+  split <;> simp
+
+private noncomputable def s219f_cell_constant (A CP : ℝ) : ℝ :=
+  130 * (2 ^ (129 : ℕ) + 1) + 2 ^ (129 : ℕ) * CP * (11 / 200 : ℝ) ^ (-A)
+
+private theorem s219f_slice_discrepancy {A ε x t CP : ℝ}
+    (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hA : 0 < A) (hx : 1 < x) (ht : 2 ≤ t) (hCP : 0 ≤ CP)
+    (hx3 : 3 ≤ x ^ (11 / 200 : ℝ)) (hxpow : Real.log x ^ A ≤ x ^ (11 / 200 : ℝ))
+    (hpnt : ∀ a b : ℝ, 2 ≤ a → a ≤ b →
+      |(((Finset.Ioc ⌊a⌋₊ ⌊b⌋₊).filter Nat.Prime).card : ℝ) - ∫ z in a..b, 1 / Real.log z| ≤
+        CP * b * Real.log b ^ (-A))
+    (i : Fin 4) (u : Fin 3 → ℝ) (hu : ∀ j, 2 ≤ u j) :
+    |(∫ z, s219f_kernel ε x t (i.insertNth z u) ∂s219f_prime_measure t) -
+      (∫ z, s219f_kernel ε x t (i.insertNth z u) ∂s219f_log_measure t)| ≤
+      s219f_cell_constant A CP * (t * Real.log x ^ (-A)) * ∏ j, (u j)⁻¹ := by
+  let k : Fin 4 → ℝ := i.insertNth 2 u
+  let M := ∏ j : Fin 3, u j
+  let S : ℝ → Prop := fun z =>
+    let p : Fin 4 → ℝ := i.insertNth z u
+    s219fAdm ε x t (p 0) (p 1) (p 2) (p 3)
+  have hM : 1 ≤ M :=
+    Finset.one_le_prod₀ fun j _ => (by linarith [hu j])
+  have hfix (j : Fin 4) (hj : j ≠ i) : 2 ≤ k j := by
+    obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq hj
+    simpa only [k, Fin.insertNth_apply_succAbove] using hu j
+  have hprod : ∏ j ∈ Finset.univ.erase i, k j = M := by
+    have h := Finset.mul_prod_erase Finset.univ k (Finset.mem_univ i)
+    rw [i.prod_univ_succAbove k, show k i = 2 by simp [k]] at h
+    simp only [k, Fin.insertNth_apply_succAbove] at h
+    linarith
+  have hsupport (z : ℝ) (hz : S z) :
+      2 < z ∧ z ≤ t / M ∧ x ^ (11 / 200 : ℝ) ≤ z ∧ (11 / 200) * Real.log x ≤ Real.log z := by
+    have hm0 : 0 < ∏ j ∈ Finset.univ.erase i, k j := by rw [hprod]; linarith
+    have hz' : s219fAdm ε x t (Function.update k i z 0) (Function.update k i z 1)
+        (Function.update k i z 2) (Function.update k i z 3) := by
+      simpa only [k, S, Fin.update_insertNth] using hz
+    simpa only [hprod] using s219f_slice_support hε hε8 hx.le hx3 k i hm0 hz'
+  obtain ⟨R, hRcard, h2R, hBR, hsat⟩ :=
+    s219f_slice_endpoints (ε := ε) (x := x) (t := t) (by linarith) (by linarith) k i hfix
+  rw [hprod] at hBR
+  have herror : (∃ z, S z) → 1 ≤ (t / M) * Real.log x ^ (-A) := by
+    rintro ⟨z, hz⟩
+    have hs := hsupport z hz
+    rw [Real.rpow_neg (Real.log_pos hx).le, ← div_eq_mul_inv, le_div_iff₀ (Real.rpow_pos_of_pos (Real.log_pos hx) _)]
+    simpa only [one_mul] using hxpow.trans (hs.2.2.1.trans hs.2.1)
+  have herr := s219f_cell_pnt hA (Real.log_pos hx) ht (div_le_self (by linarith) hM) hCP hpnt
+    h2R hBR hRcard (fun z hz => let h := hsupport z hz; ⟨h.1, h.2.1, h.2.2.2⟩) herror
+    (div_nonneg (by linarith) (by linarith : 0 ≤ M)) (by simpa only [k, S, Fin.update_insertNth] using hsat)
+  rw [s219f_integral_prime_measure, s219f_integral_log_measure ht]
+  have hk (z : ℝ) : s219f_kernel ε x t (i.insertNth z u) = if S z then 1 else 0 := rfl
+  have hlog (z : ℝ) : s219f_kernel ε x t (i.insertNth z u) / Real.log z =
+      if S z then 1 / Real.log z else 0 := by
+    rw [hk]
+    split <;> simp
+  simp_rw [hlog]
+  simp only [hk]
+  rw [← Finset.sum_filter]
+  simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+  simpa only [s219f_primes, s219f_cell_constant, div_eq_mul_inv, M, Finset.prod_inv_distrib,
+    mul_right_comm, mul_assoc, mul_left_comm, mul_comm] using herr
+
+private theorem s219f_mixed_discrepancy {t : ℝ} (ht : 2 ≤ t) {L : ℝ} (hL : 1 ≤ L)
+    (hlogt : Real.log t ≤ 2 * L) (μ ν : Fin 4 → Measure ℝ)
+    [∀ j, IsFiniteMeasure (μ j)] [∀ j, IsFiniteMeasure (ν j)]
+    (i : Fin 4) (hμ : ∀ j, μ j = s219f_prime_measure t ∨ μ j = s219f_log_measure t)
+    (hagree : ∀ j, j ≠ i → μ j = ν j)
+    (f : (Fin 4 → ℝ) → ℝ) (hf : Measurable f) (hf1 : ∀ u, ‖f u‖ ≤ 1)
+    {E : ℝ} (hE : 0 ≤ E)
+    (hslice : ∀ u : Fin 3 → ℝ, (∀ j, 2 ≤ u j) →
+      |(∫ z, f (i.insertNth z u) ∂μ i) - ∫ z, f (i.insertNth z u) ∂ν i| ≤ E * ∏ j, (u j)⁻¹) :
+    |(∫ u, f u ∂Measure.pi μ) - ∫ u, f u ∂Measure.pi ν| ≤ E * ((4 + 2 / Real.log 2) * L) ^ 3 := by
+  rw [s219f_pi_split μ i f hf hf1, s219f_pi_split ν i f hf hf1]
+  have same : (fun j : Fin 3 => ν (i.succAbove j)) = fun j => μ (i.succAbove j) :=
+    funext fun j => (hagree _ (Fin.succAbove_ne _ _)).symm
+  rw [same]
+  let τ : Fin 3 → Measure ℝ := fun j => μ (i.succAbove j)
+  have hae (j : Fin 3) : ∀ᵐ v ∂τ j, 2 ≤ v := by
+    dsimp [τ]
+    rcases hμ (i.succAbove j) with h | h <;> rw [h]
+    · exact s219f_ae_prime_measure t
+    · exact s219f_ae_log_measure t
+  have hpoint : ∀ᵐ u ∂Measure.pi τ, ∀ j, 2 ≤ u j :=
+    eventually_all.2 (fun j => (Measure.tendsto_eval_ae_ae (μ := τ)).eventually (hae j))
+  let f₁ : (Fin 3 → ℝ) → ℝ := fun u => ∫ z, f (i.insertNth z u) ∂μ i
+  let f₂ : (Fin 3 → ℝ) → ℝ := fun u => ∫ z, f (i.insertNth z u) ∂ν i
+  have hmeas : Measurable (fun p : (Fin 3 → ℝ) × ℝ => f (i.insertNth p.2 p.1)) := by
+    exact hf.comp ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 4 => ℝ) i).symm.measurable.comp
+      measurable_swap)
+  have hInt (σ : Measure ℝ) [IsFiniteMeasure σ] :
+      Integrable (fun u : Fin 3 → ℝ => ∫ z, f (i.insertNth z u) ∂σ) (Measure.pi τ) :=
+    (s219f_integrable_bounded (μ := (Measure.pi τ).prod σ) hmeas (fun w => hf1 _)).integral_prod_left
+  change |(∫ u, f₁ u ∂Measure.pi τ) - ∫ u, f₂ u ∂Measure.pi τ| ≤ _
+  rw [← integral_sub (hInt (μ i)) (hInt (ν i)), ← Real.norm_eq_abs]
+  have hInv : Integrable (fun u : Fin 3 → ℝ => ∏ j, (u j)⁻¹) (Measure.pi τ) :=
+    Integrable.fintype_prod (fun j => s219f_integrable_inv (hae j))
+  refine (norm_integral_le_of_norm_le (hInv.const_mul E) ?_).trans ?_
+  · exact hpoint.mono fun u hu => by simpa only [Real.norm_eq_abs] using hslice u hu
+  rw [integral_const_mul, integral_fintype_prod_eq_prod]
+  refine mul_le_mul_of_nonneg_left ?_ hE
+  have hproduct : ∏ _j : Fin 3, ((4 + 2 / Real.log 2) * L) = ((4 + 2 / Real.log 2) * L) ^ 3 := by simp
+  rw [← hproduct]
+  exact Finset.prod_le_prod₀
+    (fun j _ => (s219f_inverse_bounds ht hL hlogt (τ j) (hμ _)).1)
+    (fun j _ => (s219f_inverse_bounds ht hL hlogt (τ j) (hμ _)).2)
+
+
+private noncomputable def s219f_mixed_measure (t : ℝ) (n : ℕ) (i : Fin 4) : Measure ℝ :=
+  if i.val < n then s219f_prime_measure t else s219f_log_measure t
+
+private theorem s219f_mixed_finite (t : ℝ) (n : ℕ) (i : Fin 4) :
+    IsFiniteMeasure (s219f_mixed_measure t n i) := by
+  unfold s219f_mixed_measure
+  split
+  · exact s219f_prime_measure_finite t
+  · exact s219f_log_measure_finite t
+
+private noncomputable def s219f_mixed_integral (ε x t : ℝ) (n : ℕ) : ℝ :=
+  ∫ y, s219f_kernel ε x t y ∂Measure.pi (s219f_mixed_measure t n)
+
+private theorem s219f_mixed_replacement
+    (hpnt : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ u v : ℝ, 2 ≤ u → u ≤ v →
+      |(((Finset.Ioc ⌊u⌋₊ ⌊v⌋₊).filter Nat.Prime).card : ℝ) - ∫ w in u..v, 1 / Real.log w| ≤
+        C * v * Real.log v ^ (-A))
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {A : ℝ} (hA : 0 < A) :
+    ∃ C : ℝ, 2 ≤ C ∧ ∀ x : ℝ, C ≤ x → ∀ t : ℝ, x ^ (11 / 20 + ε) ≤ t →
+      t ≤ 2 * x ^ (11 / 20 + ε) →
+      2 ≤ t ∧ ∀ i : Fin 3,
+        |s219f_mixed_integral ε x t (i.val + 1) - s219f_mixed_integral ε x t i.val| ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  let B := A + 3
+  have hB : 0 < B := by dsimp [B]; linarith
+  obtain ⟨CP, hCP⟩ := hpnt B hB
+  have hP (u v : ℝ) (hu : 2 ≤ u) (hv : u ≤ v) :=
+    (hCP u v hu hv).trans (show CP * v * Real.log v ^ (-B) ≤ |CP| * v * Real.log v ^ (-B)
+      from mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self CP) (by linarith))
+        (Real.rpow_nonneg (Real.log_nonneg (by linarith)) _))
+  have hlarge : ∀ᶠ x : ℝ in atTop, 3 ≤ x ^ (11 / 200 : ℝ) :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 11 / 200)).eventually (eventually_ge_atTop 3)
+  have hpow : ∀ᶠ x : ℝ in atTop, ‖Real.log x ^ B‖ ≤ 1 * ‖x ^ (11 / 200 : ℝ)‖ :=
+    Asymptotics.isLittleO_iff.mp (isLittleO_log_rpow_rpow_atTop B (by norm_num)) one_pos
+  obtain ⟨x₀, hx₀⟩ := eventually_atTop.1 (hlarge.and hpow)
+  let K := s219f_cell_constant B |CP|
+  let D := 4 + 2 / Real.log 2
+  have hK : 0 ≤ K := by
+    dsimp [K, s219f_cell_constant]
+    positivity
+  have hD : 0 ≤ D := by
+    dsimp [D]
+    have h : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    positivity
+  let C := max 2 (max (Real.exp 1) (max x₀ (2 * K * D ^ 3)))
+  refine ⟨C, le_max_left _ _, fun x hx t ht1 ht2 => ?_⟩
+  have hxexp : Real.exp 1 ≤ x := (le_max_left _ _).trans ((le_max_right _ _).trans hx)
+  have hx1 : 1 < x := (Real.one_lt_exp_iff.mpr zero_lt_one).trans_le hxexp
+  have hlogx : 1 ≤ Real.log x := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hxexp
+  have hxx : x₀ ≤ x :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hx))
+  obtain ⟨hx3, hxp⟩ := hx₀ x hxx
+  have hxpow : Real.log x ^ B ≤ x ^ (11 / 200 : ℝ) := by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ Real.log x) B),
+      abs_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) (11 / 200 : ℝ)), one_mul] using hxp
+  have hY0 := Real.rpow_pos_of_pos (by linarith : 0 < x) (11 / 20 + ε)
+  have ht3 : 3 ≤ t := hx3.trans ((Real.rpow_le_rpow_of_exponent_le hx1.le (by linarith)).trans ht1)
+  have ht : 2 ≤ t := by linarith
+  have hlogt : Real.log t ≤ 2 * Real.log x := by
+    have h := Real.log_le_log (by linarith : 0 < t) ht2
+    rw [Real.log_mul (by norm_num) hY0.ne', Real.log_rpow (by linarith)] at h
+    nlinarith [Real.log_two_lt_d9, mul_nonneg (show 0 ≤ (1 / 10 ^ 8 : ℝ) - ε by linarith)
+      (show 0 ≤ Real.log x by linarith)]
+  refine ⟨ht, fun i => ?_⟩
+  letI (j : Fin 4) := s219f_mixed_finite t (i.val + 1) j
+  letI (j : Fin 4) := s219f_mixed_finite t i.val j
+  have hm (j : Fin 4) : s219f_mixed_measure t (i.val + 1) j = s219f_prime_measure t ∨
+      s219f_mixed_measure t (i.val + 1) j = s219f_log_measure t := by
+    unfold s219f_mixed_measure
+    split <;> simp
+  have hsame (j : Fin 4) (hj : j ≠ i.castSucc) :
+      s219f_mixed_measure t (i.val + 1) j = s219f_mixed_measure t i.val j := by
+    have hne : j.val ≠ i.val := fun h => hj (Fin.ext h)
+    have hiff : j.val < i.val + 1 ↔ j.val < i.val := by omega
+    simp only [s219f_mixed_measure, hiff]
+  have hdiff : |s219f_mixed_integral ε x t (i.val + 1) - s219f_mixed_integral ε x t i.val| ≤
+       K * (t * Real.log x ^ (-B)) * (D * Real.log x) ^ 3 := by
+    have he (u : Fin 3 → ℝ) (hu : ∀ j, 2 ≤ u j) :
+        |(∫ z, s219f_kernel ε x t (i.castSucc.insertNth z u)
+              ∂s219f_mixed_measure t (i.val + 1) i.castSucc) -
+          (∫ z, s219f_kernel ε x t (i.castSucc.insertNth z u)
+              ∂s219f_mixed_measure t i.val i.castSucc)| ≤
+          K * (t * Real.log x ^ (-B)) * ∏ j, (u j)⁻¹ := by
+      simpa only [s219f_mixed_measure, Fin.val_castSucc, Nat.lt_add_one, ite_eq_left, lt_irrefl,
+        ite_false, K] using s219f_slice_discrepancy hε hε8 hB hx1 ht (abs_nonneg CP)
+          hx3 hxpow hP i.castSucc u hu
+    exact s219f_mixed_discrepancy ht hlogx hlogt _ _ i.castSucc hm hsame
+      (s219f_kernel ε x t) (s219f_kernel_measurable ε x t) (s219f_kernel_norm ε x t)
+      (by positivity) he
+  have hL : 0 < Real.log x := by linarith
+  have hcancel : Real.log x ^ (-B) * Real.log x ^ (3 : ℕ) = Real.log x ^ (-A) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hL]
+    congr 1
+    dsimp [B]
+    norm_num
+  have hcoef : 2 * K * D ^ 3 ≤ C :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  calc
+    _ ≤ _ := hdiff
+    _ = K * D ^ 3 * t * Real.log x ^ (-A) := by
+      rw [mul_pow, ← hcancel]
+      ring
+    _ ≤ C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+      have hnon : 0 ≤ K * D ^ 3 := by positivity
+      have h := mul_le_mul_of_nonneg_left ht2 hnon
+      refine mul_le_mul_of_nonneg_right (h.trans ?_) (Real.rpow_nonneg hL.le _)
+      calc
+        _ = (2 * K * D ^ 3) * x ^ (11 / 20 + ε) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right hcoef hY0.le
+
+private theorem s219f_kernel_inner {ε x t : ℝ} (ht : 2 ≤ t) (a b c : ℝ) :
+    (∫ d, s219f_kernel ε x t ![a, b, c, d] ∂s219f_log_measure t) =
+      s219fInner ε x t a b c := by
+  rw [s219f_integral_log_measure ht, s219fInner]
+  apply intervalIntegral.integral_congr
+  intro d _
+  by_cases h : s219fAdm ε x t a b c d <;> simp [s219f_kernel, h]
+
+private theorem s219f_mixed_integral_nested (ε x t : ℝ) (n : ℕ) :
+    s219f_mixed_integral ε x t n =
+      ∫ a, ∫ b, ∫ c, ∫ d, s219f_kernel ε x t ![a, b, c, d]
+        ∂s219f_mixed_measure t n 3 ∂s219f_mixed_measure t n 2
+        ∂s219f_mixed_measure t n 1 ∂s219f_mixed_measure t n 0 := by
+  letI (j : Fin 4) := s219f_mixed_finite t n j
+  exact s219f_pi_four _ _ (s219f_kernel_measurable ε x t) (s219f_kernel_norm ε x t)
+
+private theorem s219f_mixed_integral_0 {ε x t : ℝ} (ht : 2 ≤ t) :
+    s219f_mixed_integral ε x t 0 =
+      ∫ u1 in (2 : ℝ)..t, ∫ u2 in (2 : ℝ)..t, ∫ u3 in (2 : ℝ)..t,
+        s219fInner ε x t u1 u2 u3 / (Real.log u1 * Real.log u2 * Real.log u3) := by
+  rw [s219f_mixed_integral_nested]
+  norm_num [s219f_mixed_measure]
+  simp_rw [s219f_kernel_inner ht, s219f_integral_log_measure ht, ← intervalIntegral.integral_div]
+  simp only [div_div, mul_comm, mul_assoc]
+
+private theorem s219f_mixed_integral_1 {ε x t : ℝ} (ht : 2 ≤ t) :
+    s219f_mixed_integral ε x t 1 =
+      ∑ p1 ∈ s219f_primes t, ∫ u2 in (2 : ℝ)..t, ∫ u3 in (2 : ℝ)..t,
+        s219fInner ε x t (p1 : ℝ) u2 u3 / (Real.log u2 * Real.log u3) := by
+  rw [s219f_mixed_integral_nested]
+  norm_num [s219f_mixed_measure]
+  simp_rw [s219f_kernel_inner ht, s219f_integral_prime_measure, s219f_integral_log_measure ht, ← intervalIntegral.integral_div]
+  <;> simp only [div_div, mul_comm, mul_left_comm, mul_assoc]
+
+private theorem s219f_mixed_integral_2 {ε x t : ℝ} (ht : 2 ≤ t) :
+    s219f_mixed_integral ε x t 2 =
+      ∑ p1 ∈ s219f_primes t, ∑ p2 ∈ s219f_primes t, ∫ u3 in (2 : ℝ)..t,
+        s219fInner ε x t (p1 : ℝ) (p2 : ℝ) u3 / Real.log u3 := by
+  rw [s219f_mixed_integral_nested]
+  norm_num [s219f_mixed_measure]
+  simp_rw [s219f_kernel_inner ht, s219f_integral_prime_measure, s219f_integral_log_measure ht]
+
+private theorem s219f_mixed_integral_3 {ε x t : ℝ} (ht : 2 ≤ t) :
+    s219f_mixed_integral ε x t 3 =
+      ∑ p1 ∈ s219f_primes t, ∑ p2 ∈ s219f_primes t, ∑ p3 ∈ s219f_primes t,
+        s219fInner ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) := by
+  rw [s219f_mixed_integral_nested]
+  norm_num [s219f_mixed_measure]
+  simp_rw [s219f_kernel_inner ht, s219f_integral_prime_measure]
+
+end
+
+/-- LEAF: P0069 page 53, prime replacement in the p3 coordinate.
+Replace the sum over primes p3 by integration against du3 / log u3. The other two
+coordinates remain prime sums.
+Apply the interval PNT on slices with the other factors fixed. CONDITIONAL on the interval PNT. -/
 theorem s219f_outer_sum_p3
     (hpnt : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ u v : ℝ, 2 ≤ u → u ≤ v →
       |(((Finset.Ioc ⌊u⌋₊ ⌊v⌋₊).filter Nat.Prime).card : ℝ) - ∫ w in u..v, 1 / Real.log w| ≤
@@ -2338,11 +3347,18 @@ theorem s219f_outer_sum_p3
           (∑ p1 ∈ ((Finset.range (⌊t⌋₊ + 1)).filter Nat.Prime), ∑ p2 ∈ ((Finset.range (⌊t⌋₊ + 1)).filter Nat.Prime), ∫ u3 in (2 : ℝ)..t,
           s219fInner ε x t (p1 : ℝ) (p2 : ℝ) u3 / Real.log u3)| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, -, hC⟩ := s219f_mixed_replacement hpnt hε hε8 hA
+  refine ⟨C, fun x hx t ht1 ht2 => ?_⟩
+  obtain ⟨ht, hh⟩ := hC x hx t ht1 ht2
+  have h := hh (2 : Fin 3)
+  change |s219f_mixed_integral ε x t 3 - s219f_mixed_integral ε x t 2| ≤ _ at h
+  simpa only [s219f_mixed_integral_3 ht, s219f_mixed_integral_2 ht, s219f_primes] using h
 
-/-- LEAF: partial summation over p2, P0069 page 53. HARD, for a PNT lane: with p1 fixed the sum
-over primes p2 of the u3 integral becomes its integral against du2 / log u2, by `hpnt` and
-partial summation. CONDITIONAL in form on the PNT input. -/
+/-- LEAF: P0069 page 53, prime replacement in the p2 coordinate.
+Replace the sum over primes p2 by integration against du2 / log u2. The p1
+coordinate remains a prime sum and u3 is already integrated.
+Apply the interval PNT on slices with the other factors fixed. CONDITIONAL on the interval PNT. -/
 theorem s219f_outer_sum_p2
     (hpnt : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ u v : ℝ, 2 ≤ u → u ≤ v →
       |(((Finset.Ioc ⌊u⌋₊ ⌊v⌋₊).filter Nat.Prime).card : ℝ) - ∫ w in u..v, 1 / Real.log w| ≤
@@ -2357,11 +3373,18 @@ theorem s219f_outer_sum_p2
           (∑ p1 ∈ ((Finset.range (⌊t⌋₊ + 1)).filter Nat.Prime), ∫ u2 in (2 : ℝ)..t, ∫ u3 in (2 : ℝ)..t,
           s219fInner ε x t (p1 : ℝ) u2 u3 / (Real.log u2 * Real.log u3))| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, -, hC⟩ := s219f_mixed_replacement hpnt hε hε8 hA
+  refine ⟨C, fun x hx t ht1 ht2 => ?_⟩
+  obtain ⟨ht, hh⟩ := hC x hx t ht1 ht2
+  have h := hh (1 : Fin 3)
+  change |s219f_mixed_integral ε x t 2 - s219f_mixed_integral ε x t 1| ≤ _ at h
+  simpa only [s219f_mixed_integral_2 ht, s219f_mixed_integral_1 ht, s219f_primes] using h
 
-/-- LEAF: partial summation over p1, P0069 page 53. HARD, for a PNT lane: the sum over primes p1
-of the double integral becomes the triple integral against du1 / log u1, by `hpnt` and partial
-summation. CONDITIONAL in form on the PNT input. -/
+/-- LEAF: P0069 page 53, prime replacement in the p1 coordinate.
+Replace the sum over primes p1 by integration against du1 / log u1. Both
+u2 and u3 are already integrated.
+Apply the interval PNT on slices with the other factors fixed. CONDITIONAL on the interval PNT. -/
 theorem s219f_outer_sum_p1
     (hpnt : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ u v : ℝ, 2 ≤ u → u ≤ v →
       |(((Finset.Ioc ⌊u⌋₊ ⌊v⌋₊).filter Nat.Prime).card : ℝ) - ∫ w in u..v, 1 / Real.log w| ≤
@@ -2376,7 +3399,13 @@ theorem s219f_outer_sum_p1
           (∫ u1 in (2 : ℝ)..t, ∫ u2 in (2 : ℝ)..t, ∫ u3 in (2 : ℝ)..t,
           s219fInner ε x t u1 u2 u3 / (Real.log u1 * Real.log u2 * Real.log u3))| ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, -, hC⟩ := s219f_mixed_replacement hpnt hε hε8 hA
+  refine ⟨C, fun x hx t ht1 ht2 => ?_⟩
+  obtain ⟨ht, hh⟩ := hC x hx t ht1 ht2
+  have h := hh (0 : Fin 3)
+  change |s219f_mixed_integral ε x t 1 - s219f_mixed_integral ε x t 0| ≤ _ at h
+  simpa only [s219f_mixed_integral_1 ht, s219f_mixed_integral_0 ht, s219f_primes] using h
 
 /-- LEAF: the change of variables, P0069 page 53. HARD, measure theory, for Codex: with
 m = u1 u2 u3 v and u1 = m^a, u2 = m^b, u3 = m^c, v = m^(1 - a - b - c), the Jacobian turns
@@ -2536,9 +3565,5 @@ theorem upper_self_scaled_deleted_prime_cofactor_prefix_count_of_leaves
     linarith
   refine le_trans (tri _ _ _ _ _ _ _ _ _ (le_trans e1 e1') e3 e2 e0) ?_
   linarith [m3, m2, m1, hYl, mul_nonneg hn2 hYl, mul_nonneg hn6 hYl]
-
-/-- Statement check: the assembly has exactly the type of the unit declaration. -/
-example : type_of% @upper_self_scaled_deleted_prime_cofactor_prefix_count :=
-  @upper_self_scaled_deleted_prime_cofactor_prefix_count_of_leaves
 
 end LeanLab.BHP1997.Upper312Route

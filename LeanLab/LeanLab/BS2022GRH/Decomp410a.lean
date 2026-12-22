@@ -302,6 +302,9 @@ private lemma tail_le (g : ℕ → ℝ) (hg_nonneg : ∀ n : ℕ, 0 ≤ g n) (hg
 
 
 
+section
+variable {S : ℕ}
+
 private lemma sum_primesLE_le_list (N b D : ℕ) (L : List ℕ) (hLprime : ∀ p ∈ L, p.Prime)
     (hLnd : L.Nodup) (hmem : ∀ p, p.Prime → p ≤ N → p ∈ L) (hb : N ≤ b) (hD : 0 < D)
     (hSint : ((L.filter (fun p => decide (p ≤ b))).map (fun p => D / p + 1)).sum = S) :
@@ -328,6 +331,8 @@ private lemma sum_primesLE_le_list (N b D : ℕ) (L : List ℕ) (hLprime : ∀ p
     rw [List.sum_toFinset _ (hLnd.filter (fun p => decide (p ≤ b)))]
     rw [hSint]
   exact h1.trans (h2.trans (le_of_eq h3))
+
+end
 
 private lemma cover_of (a b : ℕ) (P C : List ℕ)
     (hall : (List.range (b - a + 1)).all (fun k => decide (a + k ∈ P) || decide (a + k ∈ C)) = true)

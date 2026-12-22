@@ -63,9 +63,12 @@ noncomputable def S (x Y α : ℝ) : ℂ :=
     (Real.log (p : ℝ) : ℂ) * Complex.exp (2 * π * Complex.I * α * (p : ℂ))
 
 /-- p. 81: the major arcs `E₁ = ⋃_{q ≤ Y} ⋃_{a ≤ q, (a,q)=1} [a/q - 1/(qQ), a/q + 1/(qQ)]`,
-`Y = x^λ`, `Q = x^{1-λ}`. -/
+`Y = x^λ`, `Q = x^{1-λ}`. The arcs are read mod 1, as the circle method needs: `a` starts at
+`0` (coprime to `q` only when `q = 1`), so the arc at `0`, the translate of the arc at `1`, is in
+`E₁`. With `1 ≤ a` as printed, that arc stays in `E₂` and `lemma7_cited` is false (errata card
+T20, 2026-12-21, checked by hand). -/
 noncomputable def E1 (x lam : ℝ) : Set ℝ :=
-  ⋃ q ∈ Finset.Icc 1 ⌊x ^ lam⌋₊, ⋃ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
+  ⋃ q ∈ Finset.Icc 1 ⌊x ^ lam⌋₊, ⋃ a ∈ (Finset.Icc 0 q).filter (fun a => Nat.Coprime a q),
     Set.Icc ((a : ℝ) / q - 1 / (q * x ^ (1 - lam))) ((a : ℝ) / q + 1 / (q * x ^ (1 - lam)))
 
 /-- (4.2), p. 81: `D₂(n) = ∫_{E₂} S²(α) e(-αn) dα`, `E₂ = (-τ, 1-τ] \ E₁`, `τ = 1/Q`. -/
