@@ -472,6 +472,8 @@ theorem leaf_factor_fourth_moment (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
           (∫ t in {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T},
             ‖logPolynomial (factorSupport (Real.sqrt Y) (Task506b.z0 X B ε))
               (fun p => χ p) t‖ ^ 4) ≤ Y * P ^ (-12 : ℤ) := by
+  filter_upwards with X
+  intro Y P T q _hq _hqP χ _hχ
   sorry
 
 /-- LEAF: MEDIUM. P0088 page 5 hypothesis A2.2 and page 15, semiprime model.

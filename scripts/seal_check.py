@@ -83,11 +83,11 @@ _INNER = re.compile(r"/-|-/|\n")
 
 TOPLVL = re.compile(r"^(?:end|namespace|section|open|variable|universe|attribute|set_option|noncomputable\s+section|#)\b", re.M)
 
-def bodies(text):
+def bodies(text, path=""):
     """Map key to normalised full text of non-theorem declarations, trimmed at the next top-level command."""
     text = strip_comments(text)
     out = {}
-    full = decls(text, keep_full=True)
+    full = decls(text, keep_full=True, path=path)
     return full
 
 def assign_at(b):
@@ -104,30 +104,34 @@ def assign_at(b):
         else: d -= 1
     return len(b)
 
-def decls(text, keep_full=False):
+def decls(text, keep_full=False, path=""):
     """Map (namespace-qualified name, kind) to normalised statement text."""
     text = strip_comments(text)
     out = {}
     ms = list(DECL.finditer(text))
     for i, m in enumerate(ms):
-        kind, name = m.group(1), m.group(2) or f"<anon@{m.start()}>"
+        kind, name = m.group(1), m.group(2)
         end = ms[i + 1].start() if i + 1 < len(ms) else len(text)
         body = text[m.start():end]
         cut = len(body)
         for tok in (" where", "\n  |"):
             j = body.find(tok)
+            if tok == "\n  |" and kind in ("theorem", "lemma"):  # an arm has a space after its bar; "|(s.filter (fun a => p a)).card|" does not
+                arm = re.search(r"\n  \|(?=\s)", body); j = arm.start() if arm else -1
             # ABSOLUTE VALUE LINE, W5000 L5 job 121, lrefresh 20261222T1745Z: "  |x| <= 1" cut the sealed text; in a theorem a bar is a match arm only with => before the :=
             if j != -1 and tok == "\n  |" and kind in ("theorem", "lemma") and "=>" not in body[j:j + assign_at(body[j:])]: j = -1
             if j != -1: cut = min(cut, j)
         cut = min(cut, assign_at(body))
-        ns = re.findall(r"^\s*namespace\s+(\S+)", text[:m.start()], re.M)
-        ends = re.findall(r"^\s*end\s+(\S+)\s*$", text[:m.start()], re.M)
         stack = []
         for line in text[:m.start()].splitlines():
             a = re.match(r"\s*namespace\s+(\S+)", line)
             if a: stack.append(a.group(1)); continue
             b = re.match(r"\s*end\s+(\S+)\s*$", line)
             if b and stack and stack[-1] == b.group(1): stack.pop()
+        if not name:
+            # an anonymous instance is named by its file and statement, plus a count for equal ones; an offset moved with every proof edit above it
+            base = f"<anon {path} {' '.join(body[:cut].split())}"; name, n = base + ">", 1
+            while (".".join(stack + [name]), kind) in out: n += 1; name = f"{base} #{n}>"
         key = (".".join(stack + [name]), kind)
         if keep_full:
             if kind in ("theorem", "lemma"): continue
@@ -295,9 +299,9 @@ def main():
         if (rc_old and st != "A") or (rc_new and st != "D"):
             print(f"FAIL cannot read {f} at {'BASE' if rc_old and st != 'A' else 'HEAD'}, not checked"); fails += 1
         if rc_old == 0:
-            d0 = decls(old); A.update(d0); FA.update(bodies(old)); src.update({k: old for k in d0}); srcf.update({k: f for k in d0})
+            d0 = decls(old, path=f); A.update(d0); FA.update(bodies(old, f)); src.update({k: old for k in d0}); srcf.update({k: f for k in d0})
         if rc_new == 0:
-            d = decls(new); B.update(d); where.update({k: f for k in d}); FB.update(bodies(new))
+            d = decls(new, path=f); B.update(d); where.update({k: f for k in d}); FB.update(bodies(new, f))
             sealed = {k[0].split(".")[-1] for k in decls(old)} if rc_old == 0 else set()
             fl, rv = token_scan(f, old if rc_old == 0 else "", new, sealed)
             for l in fl + rv: print(l)
