@@ -27,7 +27,7 @@ theorem paper_enveloping_fourier_decay_input_rebuilt :
       ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → ∀ b : ℤ,
         0 ≤ b → b < WW J w → Amenable (WW J w) b → ∀ M : ℕ, 1 ≤ M →
           EnvelopingFourierExpansion w (WW J w) b M D := by
-  obtain ⟨D, hD, Hdecay⟩ := VDecay1122b.enveloping_v_decay_of_leaves
+  obtain ⟨D, hD, Hdecay⟩ := enveloping_v_decay_of_leaves
   refine ⟨D, hD, ?_⟩
   intro J w hJ hw b hb hbW hamen M hM
   have hwBig : (5 : ℝ) ≤ wBig := by

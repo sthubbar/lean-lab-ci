@@ -1,6 +1,7 @@
 import Mathlib
 
-/-! AI wrote this Lean code. Binary Goldbach is open. -/
+/-! AI wrote this Lean code. Binary Goldbach is open.
+This is the only copy of `rsTheta`; `BookZeroS1127b` imports it. -/
 
 namespace LeanLab.HelfgottMajor.BookZeroS1127b
 open Complex
