@@ -5,6 +5,7 @@ page 214, row log10 B = 200.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.task7974.DecompLeavesA7974
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -16,7 +17,8 @@ set_option Elab.async false
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 740000000 through 741999998 has a prime small complement in the banded list. Union of windows 10000-10003. -/
 theorem leaf_chunk74_0 : ∀ x : ℕ, 740000000 ≤ x → x ≤ 741999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk74_0_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 742000000 through 743999998 has a prime small complement in the banded list. Union of windows 10004-10007. -/
 theorem leaf_chunk74_1 : ∀ x : ℕ, 742000000 ≤ x → x ≤ 743999998 → 2 ∣ x →

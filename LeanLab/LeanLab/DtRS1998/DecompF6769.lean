@@ -5,6 +5,7 @@ page 214, row log10 B = 200.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.task7974.DecompLeavesA7974
 
 namespace LeanLab.DtRS1998.Table2Band200
 
@@ -16,11 +17,13 @@ set_option Elab.async false
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 500000000 through 501999998 has a prime small complement in the banded list. Union of windows 10000-10003. -/
 theorem leaf_chunk50_0 : ∀ x : ℕ, 500000000 ≤ x → x ≤ 501999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk50_0_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 502000000 through 503999998 has a prime small complement in the banded list. Union of windows 10004-10007. -/
 theorem leaf_chunk50_1 : ∀ x : ℕ, 502000000 ≤ x → x ≤ 503999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk50_1_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 504000000 through 505999998 has a prime small complement in the banded list. Union of windows 10008-10011. -/
 theorem leaf_chunk50_2 : ∀ x : ℕ, 504000000 ≤ x → x ≤ 505999998 → 2 ∣ x →
@@ -51,11 +54,13 @@ theorem leaf_chunk50_2 : ∀ x : ℕ, 504000000 ≤ x → x ≤ 505999998 → 2 
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 506000000 through 507999998 has a prime small complement in the banded list. Union of windows 10012-10015. -/
 theorem leaf_chunk50_3 : ∀ x : ℕ, 506000000 ≤ x → x ≤ 507999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk50_3_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 508000000 through 509999998 has a prime small complement in the banded list. Union of windows 10016-10019. -/
 theorem leaf_chunk50_4 : ∀ x : ℕ, 508000000 ≤ x → x ≤ 509999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime :=
+  @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk50_4_F7974
 
 /-- Assembly theorem for cover_chunk50: every even offset from 500000000 through 509999998 has a prime small complement in the banded list. Proved from the 5 leaves above. -/
 theorem cover_chunk50_F6769 : ∀ x : ℕ, 500000000 ≤ x → x ≤ 509999998 → 2 ∣ x →
