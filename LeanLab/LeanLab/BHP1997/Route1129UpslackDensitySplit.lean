@@ -23,6 +23,7 @@ in intervals; that proof is not done here.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1121UpslackRoute
+import LeanLab.BHP1997.UpperCofactorProfileTask895
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -205,6 +206,23 @@ theorem upslack_density_term_g {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^
       have hC : 0 ≤ C := (Real.exp_pos 1).le.trans ((le_max_right _ _).trans (le_max_left _ _))
       positivity
 
+/-- An integer prime factor meets a real sifting level exactly when it
+meets the integer ceiling of that level. -/
+private theorem upperRough_rounded_level (n : ℕ) (w : ℝ) :
+    upperRough n w = upperRough n (⌈w⌉₊ : ℝ) := by
+  unfold upperRough
+  have h : (∀ p ∈ n.primeFactors, w ≤ (p : ℝ)) ↔
+      ∀ p ∈ n.primeFactors, (⌈w⌉₊ : ℝ) ≤ (p : ℝ) := by
+    constructor
+    · intro hp p hm
+      have hceil : ⌈w⌉₊ ≤ p := Nat.ceil_le.mpr (hp p hm)
+      exact_mod_cast hceil
+    · intro hp p hm
+      exact (Nat.le_ceil w).trans (hp p hm)
+  by_cases hw : ∀ p ∈ n.primeFactors, w ≤ (p : ℝ)
+  · rw [ite_eq_left hw, ite_eq_left (h.mp hw)]
+  · rw [ite_eq_right hw, ite_eq_right (fun hp => hw (h.mpr hp))]
+
 /-- LEAF: P0069 page 53, "from the prime number theorem", for the second term h_m, the sum over
 p1 n2 = m with `Y^c1 <= p1 < Y^c4` of psi(n2, Y^c1). Same shape as the leaf for g: a local density
 profile over `log Y`, Lipschitz with constant `K / Y` on J, prefix sums matched up to `O(Y L^-A)`.
@@ -217,7 +235,42 @@ theorem upslack_density_term_h {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperH ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  classical
+  let P (Y : ℝ) := (Nat.primesLE ⌊Y⌋₊).filter fun p : ℕ =>
+    Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε
+  have hY₀ : Real.exp 1 ≤ (32 : ℝ) := Real.exp_one_lt_d9.le.trans (by norm_num)
+  have hc : upperC1 ε ≤ 1 / 5 := by unfold upperC1; linarith
+  refine upper_cofactor_density_of_family hε hε8 (upperH ε) P id
+    (fun Y _ => ⌈Y ^ upperC1 ε⌉₊) hY₀ (M := 72) (by norm_num) ?_ ?_ ?_
+  · intro Y hY p hp
+    obtain ⟨hp, _, hhi⟩ := Finset.mem_filter.mp hp
+    have hpcap : (p : ℝ) ≤ Y ^ (3 / 5 : ℝ) :=
+      hhi.le.trans (Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith))
+    exact ⟨(Nat.prime_of_mem_primesLE hp).two_le, upper_cofactor_rounded_level hε8 hc hY hpcap⟩
+  · intro Y hY
+    apply upper_cofactor_prime_mass hε8 hY
+    intro p hp
+    obtain ⟨hp, hlo, _⟩ := Finset.mem_filter.mp hp
+    exact ⟨Nat.prime_of_mem_primesLE hp, hlo, (Nat.le_floor_iff (by linarith)).mp
+      (Nat.le_of_mem_primesLE hp)⟩
+  · intro Y hY m hm
+    have hcap : Y ^ upperC4 ε ≤ Y := by
+      conv_rhs => rw [← Real.rpow_one Y]
+      exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+    have heq : m.primeFactors.filter
+        (fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε) =
+        (P Y).filter (fun p => p ∣ m) := by
+      ext p
+      simp only [P, Finset.mem_filter, Nat.mem_primeFactors, Nat.mem_primesLE]
+      constructor
+      · rintro ⟨⟨hp, hd, _⟩, hlo, hhi⟩
+        exact ⟨⟨⟨Nat.le_floor (hhi.le.trans hcap), hp⟩, hlo, hhi⟩, hd⟩
+      · rintro ⟨⟨⟨_, hp⟩, hlo, hhi⟩, hd⟩
+        exact ⟨⟨hp, hd, hm⟩, hlo, hhi⟩
+    unfold upperH
+    simp only [id_eq]
+    rw [heq, ← Finset.sum_filter]
+    exact Finset.sum_congr rfl fun p _ => upperRough_rounded_level (m / p) _
 
 /-- LEAF: P0069 page 53, "from the prime number theorem", for the third term j_m, the sum over
 p1 p2 n3 = m with `Y^c1 <= p2 < p1 < Y^c4` of psi(n3, Y^c1). Same shape as the leaf for g. HARD. -/
@@ -229,7 +282,74 @@ theorem upslack_density_term_j {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperJ ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  classical
+  let P (Y : ℝ) := (Nat.primesLE ⌊Y⌋₊).filter fun p : ℕ =>
+    Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε
+  let S (Y : ℝ) : Finset (Σ _ : ℕ, ℕ) :=
+    ((P Y).sigma fun _ => P Y).filter fun p => p.2 < p.1
+  have hY₀ : Real.exp 1 ≤ (32 : ℝ) := Real.exp_one_lt_d9.le.trans (by norm_num)
+  have hc : upperC1 ε ≤ 1 / 5 := by unfold upperC1; linarith
+  refine upper_cofactor_density_of_family hε hε8 (upperJ ε) S (fun p => p.1 * p.2)
+    (fun Y _ => ⌈Y ^ upperC1 ε⌉₊) hY₀ (M := 72 ^ 2) (by norm_num) ?_ ?_ ?_
+  · intro Y hY p hp
+    obtain ⟨hp, _⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp1, hp2⟩ := Finset.mem_sigma.mp hp
+    obtain ⟨hp1, _, hhi1⟩ := Finset.mem_filter.mp hp1
+    obtain ⟨hp2, _, hhi2⟩ := Finset.mem_filter.mp hp2
+    have htwo : 2 ≤ p.1 * p.2 := (Nat.prime_of_mem_primesLE hp1).two_le.trans
+      (Nat.le_mul_of_pos_right p.1 (Nat.prime_of_mem_primesLE hp2).pos)
+    have hprod : ((p.1 * p.2 : ℕ) : ℝ) ≤ Y ^ (3 / 5 : ℝ) := by
+      push_cast
+      calc
+        _ ≤ Y ^ upperC4 ε * Y ^ upperC4 ε := mul_le_mul hhi1.le hhi2.le (by positivity) (by positivity)
+        _ = Y ^ (upperC4 ε + upperC4 ε) := (Real.rpow_add (by linarith) _ _).symm
+        _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+    exact ⟨htwo, upper_cofactor_rounded_level hε8 hc hY hprod⟩
+  · intro Y hY
+    have hmass : ∑ p ∈ P Y, (p : ℝ)⁻¹ ≤ 72 := by
+      apply upper_cofactor_prime_mass hε8 hY
+      intro p hp
+      obtain ⟨hp, hlo, _⟩ := Finset.mem_filter.mp hp
+      exact ⟨Nat.prime_of_mem_primesLE hp, hlo, (Nat.le_floor_iff (by linarith)).mp
+        (Nat.le_of_mem_primesLE hp)⟩
+    calc
+      _ ≤ ∑ p ∈ (P Y).sigma (fun _ => P Y), ((p.1 * p.2 : ℕ) : ℝ)⁻¹ :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => by positivity)
+      _ = (∑ p ∈ P Y, (p : ℝ)⁻¹) ^ 2 := by
+        rw [Finset.sum_sigma, pow_two, Finset.sum_mul_sum]
+        refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+        push_cast
+        rw [mul_inv_rev, mul_comm]
+      _ ≤ _ := pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => by positivity) hmass 2
+  · intro Y hY m hm
+    let P₁ := m.primeFactors.filter fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε
+    let P₂ (p : ℕ) := (m / p).primeFactors.filter fun q : ℕ =>
+      Y ^ upperC1 ε ≤ (q : ℝ) ∧ (q : ℝ) < p
+    have hcap : Y ^ upperC4 ε ≤ Y := by
+      conv_rhs => rw [← Real.rpow_one Y]
+      exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by unfold upperC4; linarith)
+    have heq : P₁.sigma P₂ = (S Y).filter (fun p => p.1 * p.2 ∣ m) := by
+      ext i
+      rcases i with ⟨p, q⟩
+      simp only [P₁, P₂, S, P, Finset.mem_filter, Finset.mem_sigma, Nat.mem_primesLE, Nat.mem_primeFactors]
+      constructor
+      · rintro ⟨⟨⟨hpp, hpd, _⟩, hlo, hhi⟩, ⟨hqp, hqd, _⟩, hqlo, hqhi⟩
+        have hqd' := (Nat.dvd_div_iff_mul_dvd hpd).mp hqd
+        exact ⟨⟨⟨⟨⟨Nat.le_floor (hhi.le.trans hcap), hpp⟩, hlo, hhi⟩,
+          ⟨⟨Nat.le_floor (hqhi.le.trans (hhi.le.trans hcap)), hqp⟩, hqlo, hqhi.trans hhi⟩⟩,
+          by exact_mod_cast hqhi⟩, hqd'⟩
+      · rintro ⟨⟨⟨⟨⟨_, hpp⟩, hlo, hhi⟩, ⟨⟨_, hqp⟩, hqlo, _⟩⟩, hqp_lt⟩, hd⟩
+        have hpd := (Nat.dvd_mul_right p q).trans hd
+        have hquot := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hpd) hpp.pos
+        exact ⟨⟨⟨hpp, hpd, hm⟩, hlo, hhi⟩,
+          ⟨hqp, (Nat.dvd_div_iff_mul_dvd hpd).mpr hd, hquot.ne'⟩, hqlo, by exact_mod_cast hqp_lt⟩
+    have hs : (∑ p ∈ P₁.sigma P₂, upperRough (m / p.1 / p.2) (Y ^ upperC1 ε)) =
+        ∑ p ∈ P₁, ∑ q ∈ P₂ p, upperRough (m / p / q) (Y ^ upperC1 ε) := by
+      rw [Finset.sum_sigma]
+    change (∑ p ∈ P₁, ∑ q ∈ P₂ p, upperRough (m / p / q) (Y ^ upperC1 ε)) = _
+    rw [← hs, heq, ← Finset.sum_filter]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Nat.div_div_eq_div_mul, upperRough_rounded_level]
 
 /-- LEAF: P0069 page 53, "from the prime number theorem", for the kept part of the fourth term
 k_m, the sum over p1 p2 p3 n4 = m with `Y^c1 <= p3 < p2 < p1 < Y^c4` and exponents in the region
@@ -243,7 +363,68 @@ theorem upslack_density_term_kept {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 1
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperKept ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  obtain ⟨ω, hω, hz⟩ := Task308.buchstab_model_exists
+  obtain ⟨Dg, Kg, hLg, hPg⟩ := upslack_density_term_g hε hε8
+  obtain ⟨Dh, Kh, hLh, hPh⟩ := upslack_density_term_h hε hε8
+  obtain ⟨Dj, Kj, hLj, hPj⟩ := upslack_density_term_j hε hε8
+  obtain ⟨Db, _, Kb, _, _, hLb, _, hPb⟩ :=
+    upslack_raw_local_density_from_buchstab hω hz hε hε8
+  let D (x : ℝ) (m : ℕ) := Dg x m - Dh x m + Dj x m - Db x m
+  have hnorm (a b c d : ℝ) : |a - b + c - d| ≤ |a| + |b| + |c| + |d| := by
+    calc
+      _ ≤ |a - b + c| + |d| := by simpa only [sub_eq_add_neg, abs_neg] using abs_add_le (a - b + c) (-d)
+      _ ≤ |a| + |b| + |c| + |d| := by
+        have h₁ : |a - b| ≤ |a| + |b| := by simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
+        linarith [abs_add_le (a - b) c]
+  refine ⟨D, Kg + Kh + Kj + Kb, ?_, ?_⟩
+  · intro x m hm n hn
+    have he : D x m - D x n = (Dg x m - Dg x n) - (Dh x m - Dh x n) +
+        (Dj x m - Dj x n) - (Db x m - Db x n) := by dsimp [D]; ring
+    rw [he]
+    refine (hnorm _ _ _ _).trans ?_
+    have h := add_le_add (add_le_add (add_le_add (hLg x m hm n hn)
+      (hLh x m hm n hn)) (hLj x m hm n hn)) (hLb x m hm n hn)
+    convert h using 1
+    ring
+  · intro A hA
+    obtain ⟨Cg, hg⟩ := hPg A hA
+    obtain ⟨Ch, hh⟩ := hPh A hA
+    obtain ⟨Cj, hj⟩ := hPj A hA
+    obtain ⟨Cb, hb⟩ := hPb A hA
+    let C := max 1 (|Cg| + |Ch| + |Cj| + |Cb|)
+    refine ⟨C, fun x hx t ht => ?_⟩
+    let Y := x ^ (11 / 20 + ε)
+    let T := (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t)
+    have hCx : |Cg| + |Ch| + |Cj| + |Cb| ≤ x := (le_max_right _ _).trans hx
+    have hgx : Cg ≤ x := (le_abs_self _).trans (by linarith [abs_nonneg Ch, abs_nonneg Cj, abs_nonneg Cb])
+    have hhx : Ch ≤ x := (le_abs_self _).trans (by linarith [abs_nonneg Cg, abs_nonneg Cj, abs_nonneg Cb])
+    have hjx : Cj ≤ x := (le_abs_self _).trans (by linarith [abs_nonneg Cg, abs_nonneg Ch, abs_nonneg Cb])
+    have hbx : Cb ≤ x := (le_abs_self _).trans (by linarith [abs_nonneg Cg, abs_nonneg Ch, abs_nonneg Cj])
+    let a := ∑ m ∈ T, (upperG ε Y m - Dg x m / Real.log Y)
+    let b := ∑ m ∈ T, (upperH ε Y m - Dh x m / Real.log Y)
+    let c := ∑ m ∈ T, (upperJ ε Y m - Dj x m / Real.log Y)
+    let d := ∑ m ∈ T, (upperRawWeight ε Y m - Db x m / Real.log Y)
+    have he : (∑ m ∈ T, (upperKept ε Y m - D x m / Real.log Y)) = a - b + c - d := by
+      dsimp only [a, b, c, d]
+      rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun m _ => ?_
+      simp only [D, upperRawWeight, add_div, sub_div]
+      ring
+    change |∑ m ∈ T, (upperKept ε Y m - D x m / Real.log Y)| ≤ C * Y * Real.log x ^ (-A)
+    rw [he]
+    have hx1 : 1 ≤ x := (le_max_left _ _).trans hx
+    have hY : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+    have hsave := Real.rpow_nonneg (Real.log_nonneg hx1) (-A)
+    calc
+      _ ≤ |a| + |b| + |c| + |d| := hnorm a b c d
+      _ ≤ Cg * Y * Real.log x ^ (-A) + Ch * Y * Real.log x ^ (-A) +
+          Cj * Y * Real.log x ^ (-A) + Cb * Y * Real.log x ^ (-A) :=
+        add_le_add (add_le_add (add_le_add (hg x hgx t ht) (hh x hhx t ht)) (hj x hjx t ht)) (hb x hbx t ht)
+      _ = (Cg + Ch + Cj + Cb) * Y * Real.log x ^ (-A) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        ((show Cg + Ch + Cj + Cb ≤ |Cg| + |Ch| + |Cj| + |Cb| from
+          add_le_add (add_le_add (add_le_add (le_abs_self _) (le_abs_self _))
+            (le_abs_self _)) (le_abs_self _)).trans (le_max_right _ _)) hY) hsave
 
 /-- P0069 pages 51 and 53. A bounded prefix sum and a Lipschitz bound
 control a profile at each index by its average on a nearby subinterval. -/

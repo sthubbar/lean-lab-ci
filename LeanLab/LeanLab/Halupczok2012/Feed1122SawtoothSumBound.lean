@@ -1,3 +1,4 @@
+import LeanLab.Halupczok2012.Feed1122SawtoothSumBoundS136Dyadic
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
@@ -6,7 +7,7 @@ Deepening of the HARD leaf `sawtooth_sum_bound` of Feed1122VoronoiDivisorSumAsym
 Halupczok journal page 337, the Voronoi formula cited below display 2.2.
 In the classical proof the sawtooth sum over m up to root x splits at x to one third:
 the head is bounded trivially by its length, and only the tail needs van der Corput.
-The head bound and the splitting are proved here; the tail is the remaining HARD leaf.
+The head uses the elementary fractional part bound. The dyadic estimate supplies the tail.
 AI wrote the Lean code. Goldbach is open.
 -/
 
@@ -24,13 +25,7 @@ theorem tail_sawtooth_bound :
       |∑ m ∈ (Icc 1 ⌊Real.sqrt x⌋₊).filter (fun m => ⌊x ^ (1 / 3 : ℝ)⌋₊ < m),
           (Int.fract (x / m) - 1 / 2)| ≤
         C * x ^ (1 / 3 : ℝ) * Real.log x := by
-  sorry
-
-/-- The sawtooth has absolute value at most one half. -/
-theorem abs_sawtooth_le (t : ℝ) : |Int.fract t - 1 / 2| ≤ 1 / 2 := by
-  have h0 := Int.fract_nonneg t
-  have h1 := Int.fract_lt_one t
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
+  exact Feed1122SawtoothSumBoundS136Dyadic.tail_sawtooth_bound_of_leaves
 
 /-- Trivial head bound: the sawtooth sum over m at most x to one third and at most root x
 has absolute value at most one half of x to one third. -/

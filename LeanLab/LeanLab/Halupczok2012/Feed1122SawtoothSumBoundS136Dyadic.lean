@@ -1,4 +1,4 @@
-import LeanLab.Halupczok2012.Feed1122SawtoothSumBound
+import LeanLab.Halupczok2012.SawtoothAbs
 import LeanLab.BakerHarmanPintz1997.PortedVanDerCorput
 import Mathlib.Order.Interval.Finset.Nat
 

@@ -164,18 +164,22 @@ private theorem spike_sieveQ_two_bounds {x : ℝ} (hx : (4 : ℝ) ^ (32 : ℝ) �
     exact (div_le_self (by positivity) (by norm_num)).trans
       (Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num))
 
-/-- P0069 page 3. Even integer values of x already disprove an eventual
-modulus one window bound at the logarithmic exponent one. -/
-private theorem slack_transfer_spike_even_windows_false :
-    ¬ (∃ C : ℝ, ∀ x : ℝ, C ≤ x → Even ⌊x⌋₊ → 2 ≤ sieveQ (9 / 20) x →
+/-- The modulus-one spike violates the proposed bound at every fixed
+positive multiple of the sieve window scale. -/
+theorem slack_transfer_spike_fixed_shift_false_task895 {κ : ℝ} (hκ : 0 < κ) :
+    ¬ (∃ C : ℝ, ∀ x : ℝ, C ≤ x → 4 ≤ x → Even ⌊x⌋₊ → 2 ≤ sieveQ (9 / 20) x →
         ∫ y in (x / 2)..(3 * x),
           ‖∑ m ∈ (rightInterval (9 / 20) x).filter
-              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * ((sieveQ (9 / 20) x : ℝ) / x)),
+              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * (κ * (sieveQ (9 / 20) x : ℝ) / x)),
             (upperNormCoeff (9 / 20) slackTransferSpike x m : ℂ)‖ ^ 2 ≤
           C * (sieveQ (9 / 20) x : ℝ) ^ 2 * x * Real.log x ^ (-(1 : ℝ))) := by
   rintro ⟨C, hC⟩
+  let r := min κ 1
+  have hr : 0 < r := lt_min hκ zero_lt_one
+  have hrκ : r ≤ κ := min_le_left _ _
+  have hr1 : r ≤ 1 := min_le_right _ _
   obtain ⟨T, hT⟩ := eventually_atTop.mp
-    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 3 / 8)).eventually_gt_atTop (2 * |C|))
+    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 3 / 8)).eventually_gt_atTop (2 * |C| / r))
   let X := max (max C T) (max (Real.exp 1) (max 4 ((4 : ℝ) ^ (32 : ℝ))))
   let k := 2 * ⌈X⌉₊
   let x : ℝ := k
@@ -199,9 +203,14 @@ private theorem slack_transfer_spike_even_windows_false :
   have hQsmall : Q ≤ x := hQx.trans (by
     conv_rhs => rw [← Real.rpow_one x]
     exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num))
-  let z := Q / x
+  let z := κ * Q / x
+  let d := r * Q / 2
   have hz : 0 ≤ z := by positivity
-  have hm := hC x hxC hxeven hQ
+  have hd : 0 ≤ d := by positivity
+  have hdQ : d ≤ Q / 2 := by
+    dsimp only [d]
+    linarith [mul_le_mul_of_nonneg_right hr1 hQ0.le]
+  have hm := hC x hxC hx4 hxeven hQ
   let n := ⌊x⌋₊ + 1
   let F := fun y : ℝ => ‖∑ m ∈ (rightInterval (9 / 20) x).filter
     (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
@@ -211,15 +220,19 @@ private theorem slack_transfer_spike_even_windows_false :
     dsimp [n]
     push_cast
     linarith [Nat.floor_le hx0.le]
-  have ha : x / 2 ≤ (n : ℝ) - Q / 2 := by linarith
-  have hab : (n : ℝ) - Q / 2 ≤ n := by linarith
-  have hF : ∀ y ∈ Set.uIcc ((n : ℝ) - Q / 2) n, F y = x ^ (3 / 2 : ℝ) := by
+  have ha : x / 2 ≤ (n : ℝ) - d := by linarith
+  have hab : (n : ℝ) - d ≤ n := by linarith
+  have hF : ∀ y ∈ Set.uIcc ((n : ℝ) - d) n, F y = x ^ (3 / 2 : ℝ) := by
     intro y hy
     rw [Set.uIcc_of_le hab] at hy
     have hy0 : x / 2 ≤ y := ha.trans hy.1
     have hwin : (n : ℝ) ≤ y + y * z := by
-      have hz' : Q / 2 ≤ y * z := by
-        calc Q / 2 = (x / 2) * z := by dsimp [z]; field_simp
+      have hz' : d ≤ y * z := by
+        calc
+          d ≤ κ * Q / 2 := by
+            dsimp only [d]
+            exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hrκ hQ0.le) (by norm_num)
+          _ = (x / 2) * z := by dsimp [z]; field_simp
           _ ≤ y * z := mul_le_mul_of_nonneg_right hy0 hz
       linarith [hy.1]
     have hmem : n ∈ (rightInterval (9 / 20) x).filter
@@ -236,13 +249,13 @@ private theorem slack_transfer_spike_even_windows_false :
       rw [spike_coeff hx2]
       have hb' : b ≠ ⌊x⌋₊ + 1 := hb
       simp [slackTransferSpike, hb']
-  have hsub : (∫ y in ((n : ℝ) - Q / 2)..(n : ℝ), F y) ≤ ∫ y in (x / 2)..(3 * x), F y :=
+  have hsub : (∫ y in ((n : ℝ) - d)..(n : ℝ), F y) ≤ ∫ y in (x / 2)..(3 * x), F y :=
     intervalIntegral.integral_mono_interval ha hab hn3
       (Filter.Eventually.of_forall (fun _ => sq_nonneg _))
       (Task308.window_sum_sq_intervalIntegrable _ _ z _ _)
   rw [intervalIntegral.integral_congr hF, intervalIntegral.integral_const, smul_eq_mul] at hsub
-  have hlower : Q / 2 * x ^ (3 / 2 : ℝ) ≤ C * Q ^ 2 * x * Real.log x ^ (-(1 : ℝ)) := by
-    rw [show (n : ℝ) - ((n : ℝ) - Q / 2) = Q / 2 by ring] at hsub
+  have hlower : d * x ^ (3 / 2 : ℝ) ≤ C * Q ^ 2 * x * Real.log x ^ (-(1 : ℝ)) := by
+    rw [show (n : ℝ) - ((n : ℝ) - d) = d by ring] at hsub
     exact hsub.trans hm
   have hlog1 : Real.log x ^ (-(1 : ℝ)) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hlog (by norm_num)
@@ -250,24 +263,37 @@ private theorem slack_transfer_spike_even_windows_false :
     calc _ ≤ |C| * Q ^ 2 * x * Real.log x ^ (-(1 : ℝ)) := by gcongr; exact le_abs_self C
          _ ≤ |C| * Q ^ 2 * x * 1 := by gcongr
          _ = _ := mul_one _
-  have hleft : Q / 2 * x ^ (3 / 2 : ℝ) = Q * x * (x ^ (1 / 2 : ℝ) / 2) := by
+  have hleft : d * x ^ (3 / 2 : ℝ) = Q * x * (r * x ^ (1 / 2 : ℝ) / 2) := by
+    dsimp only [d]
     rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hx0, Real.rpow_one]
     ring
   rw [hleft] at hlower
-  have hcancel : x ^ (1 / 2 : ℝ) / 2 ≤ |C| * Q := by
+  have hcancel : r * x ^ (1 / 2 : ℝ) / 2 ≤ |C| * Q := by
     apply le_of_mul_le_mul_left _ (mul_pos hQ0 hx0)
     calc _ ≤ |C| * Q ^ 2 * x := hlower.trans hupper
          _ = _ := by ring
-  have hlarge := hT x hxT
-  have hstrict : |C| * Q < x ^ (1 / 2 : ℝ) / 2 := by
+  have hlarge := (div_lt_iff₀ hr).mp (hT x hxT)
+  have hstrict : |C| * Q < r * x ^ (1 / 2 : ℝ) / 2 := by
     calc |C| * Q ≤ |C| * x ^ (1 / 8 : ℝ) :=
         mul_le_mul_of_nonneg_left hQx (abs_nonneg _)
-      _ < (x ^ (3 / 8 : ℝ) / 2) * x ^ (1 / 8 : ℝ) :=
+      _ < (r * x ^ (3 / 8 : ℝ) / 2) * x ^ (1 / 8 : ℝ) :=
         mul_lt_mul_of_pos_right (by linarith) (Real.rpow_pos_of_pos hx0 _)
-      _ = _ := by
-        rw [div_mul_eq_mul_div, ← Real.rpow_add hx0]
-        norm_num
+      _ = r * (x ^ (3 / 8 : ℝ) * x ^ (1 / 8 : ℝ)) / 2 := by ring
+      _ = _ := by rw [← Real.rpow_add hx0]; norm_num
   exact (not_lt_of_ge hcancel) hstrict
+
+/-- P0069 page 3. Even integer values of x already disprove an eventual
+modulus one window bound at the logarithmic exponent one. -/
+private theorem slack_transfer_spike_even_windows_false :
+    ¬ (∃ C : ℝ, ∀ x : ℝ, C ≤ x → Even ⌊x⌋₊ → 2 ≤ sieveQ (9 / 20) x →
+        ∫ y in (x / 2)..(3 * x),
+          ‖∑ m ∈ (rightInterval (9 / 20) x).filter
+              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * ((sieveQ (9 / 20) x : ℝ) / x)),
+            (upperNormCoeff (9 / 20) slackTransferSpike x m : ℂ)‖ ^ 2 ≤
+          C * (sieveQ (9 / 20) x : ℝ) ^ 2 * x * Real.log x ^ (-(1 : ℝ))) := by
+  rintro ⟨C, hC⟩
+  apply slack_transfer_spike_fixed_shift_false_task895 (κ := 1) zero_lt_one
+  exact ⟨C, fun x hx _ he hQ => by simpa only [one_mul] using hC x hx he hQ⟩
 
 /-- P0069 page 3 display 1.9. At modulus one the spike violates the
 power of log saving when the logarithmic exponent is one. -/
@@ -319,6 +345,38 @@ private theorem spike_density_zero :
   refine ⟨div_pos_of_neg_of_neg (by norm_num) hc, ?_⟩
   rw [spike_deleted_integral_zero, add_zero]
   ring
+
+/-- At any fixed positive shift multiple, the same positive slack and
+spike meet display 1.8 and refute the modulus-one moment at exponent one. -/
+theorem slack_transfer_spike_centered_fixed_shift_false_task895 {κ : ℝ} (hκ : 0 < κ) :
+    ∃ δ : ℝ, 0 < δ ∧
+      let v := (1 : ℝ) / upperC4 (9 / 20) + upperDeletedIntegral (fun _ => 1) (9 / 20) + δ
+      Task308.ShortDistribution (9 / 20) v (upperNormCoeff (9 / 20) slackTransferSpike) ∧
+        ¬ (∃ C : ℝ, ∀ x : ℝ, C ≤ x → 4 ≤ x →
+          let Y := x ^ (11 / 20 + (9 / 20 : ℝ))
+          let Q : ℝ := sieveQ (9 / 20) x
+          (∑ χ : DirichletCharacter ℂ 1,
+            ∫ y in (Y / 2)..(3 * Y),
+              ‖∑ m ∈ (rightInterval (9 / 20) x).filter
+                  (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * (κ * Q / Y)),
+                ((upperNormCoeff (9 / 20) slackTransferSpike x m : ℂ) * χ (m : ZMod 1) -
+                  Thm2.delta χ * (v : ℂ) / Real.log Y)‖ ^ 2) ≤
+            C * Q ^ 2 * Y * Real.log x ^ (-(1 : ℝ))) := by
+  obtain ⟨hd, hv⟩ := spike_density_zero
+  refine ⟨-1 / upperC4 (9 / 20), hd, ?_⟩
+  dsimp only
+  rw [hv]
+  refine ⟨slack_transfer_spike_distribution, ?_⟩
+  rintro ⟨C, hC⟩
+  apply slack_transfer_spike_fixed_shift_false_task895 hκ
+  refine ⟨C, fun x hx hx4 _ _ => ?_⟩
+  have hm := hC x hx hx4
+  rw [Finset.sum_eq_single_of_mem 1 (Finset.mem_univ _)
+    (fun χ _ hχ => (hχ (Subsingleton.elim χ 1)).elim)] at hm
+  have hχ (m : ℕ) : (1 : DirichletCharacter ℂ 1) (m : ZMod 1) = 1 := by
+    rw [Subsingleton.elim (m : ZMod 1) 1, map_one]
+  simpa only [spike_scale, hχ, mul_one, Complex.ofReal_zero, mul_zero, zero_div, sub_zero]
+    using hm
 
 /-- P0069 page 3. The sealed lab implication from display 1.8 to display 1.9
 admits the spike counterexample. -/
