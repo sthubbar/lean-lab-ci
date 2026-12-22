@@ -708,6 +708,477 @@ private theorem log_lt_mul_log_of_lt_pow {x b : ℝ} (n : ℕ) (hx : 0 < x) (h :
   rw [← Real.log_pow]
   exact Real.log_lt_log hx h
 
+/-- The gamma factor does not vanish on the positive real half-plane. -/
+private theorem gammaFactor_ne_zero_of_re_pos_np {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {s : ℂ} (hs : 0 < s.re) : DirichletCharacter.gammaFactor χ s ≠ 0 := by
+  rcases χ.even_or_odd with hχ | hχ
+  · rw [hχ.gammaFactor_def]
+    exact Complex.Gammaℝ_ne_zero_of_re_pos hs
+  · rw [hχ.gammaFactor_def]
+    exact Complex.Gammaℝ_ne_zero_of_re_pos (by simp only [Complex.add_re, Complex.one_re]; linarith)
+
+/-- The completed `L`-function is the ordinary one times its gamma factor. -/
+private theorem completed_eq_L_mul_gf_np {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    {s : ℂ} (h : s ≠ 0 ∨ q ≠ 1) (hΓ : DirichletCharacter.gammaFactor χ s ≠ 0) :
+    DirichletCharacter.completedLFunction χ s =
+      χ.LFunction s * DirichletCharacter.gammaFactor χ s := by
+  rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s h, div_mul_cancel₀ _ hΓ]
+
+/-- A primitive character at a modulus other than one is nontrivial. -/
+private theorem ne_one_of_primitive_np {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) (hq : q ≠ 1) : χ ≠ 1 := by
+  intro h
+  apply hq
+  rw [DirichletCharacter.isPrimitive_def, h, DirichletCharacter.conductor_one] at hχ
+  exact hχ.symm
+
+/-- The root number of a primitive character is nonzero. -/
+private theorem rootNumber_ne_zero_np {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) : DirichletCharacter.rootNumber χ ≠ 0 := by
+  rcases eq_or_ne q 1 with rfl | hq
+  · rw [DirichletCharacter.rootNumber_modOne]
+    exact one_ne_zero
+  have hne := ne_one_of_primitive_np hχ hq
+  intro hroot
+  have h := hχ.completedLFunction_one_sub (-1 : ℂ)
+  rw [hroot, mul_zero, zero_mul] at h
+  have h2 : DirichletCharacter.completedLFunction χ (2 : ℂ) = 0 := by
+    convert h using 2 <;> ring
+  have hΓ := gammaFactor_ne_zero_of_re_pos_np χ (s := (2 : ℂ)) (by norm_num)
+  rw [completed_eq_L_mul_gf_np χ (Or.inr hq) hΓ] at h2
+  exact mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hne)
+    (by norm_num)) hΓ h2
+
+/-- The gamma factor is nonzero at `-1/4` for either parity. -/
+private theorem gammaFactor_neg_quarter_ne_zero_np {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    DirichletCharacter.gammaFactor χ (-1 / 4 : ℂ) ≠ 0 := by
+  rcases χ.even_or_odd with he | ho
+  · rw [he.gammaFactor_def, Ne, Complex.Gammaℝ_eq_zero_iff]
+    rintro ⟨n, hn⟩
+    have hr := congrArg Complex.re hn
+    norm_num at hr
+    have hnR : (8 : ℝ) * (n : ℝ) = 1 := by
+      norm_num at hr ⊢
+      linarith
+    have hnN : 8 * n = 1 := by exact_mod_cast hnR
+    omega
+  · rw [ho.gammaFactor_def]
+    exact Complex.Gammaℝ_ne_zero_of_re_pos (by norm_num)
+
+/-- The gamma factor is differentiable wherever it is nonzero. -/
+private theorem gf_diff_of_ne_np {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (h : DirichletCharacter.gammaFactor χ s ≠ 0) :
+    DifferentiableAt ℂ (DirichletCharacter.gammaFactor χ) s := by
+  rcases χ.even_or_odd with he | ho
+  · have e : DirichletCharacter.gammaFactor χ = fun s => ((Complex.Gammaℝ s)⁻¹)⁻¹ := by
+      funext s
+      rw [he.gammaFactor_def, inv_inv]
+    rw [he.gammaFactor_def] at h
+    rw [e]
+    exact (Complex.differentiable_Gammaℝ_inv s).inv (inv_ne_zero h)
+  · have e : DirichletCharacter.gammaFactor χ = fun s => ((Complex.Gammaℝ (s + 1))⁻¹)⁻¹ := by
+      funext s
+      rw [ho.gammaFactor_def, inv_inv]
+    rw [ho.gammaFactor_def] at h
+    rw [e]
+    have hd : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gammaℝ (s + 1))⁻¹) s :=
+      DifferentiableAt.comp (g := fun s : ℂ => (Complex.Gammaℝ s)⁻¹) s
+        (Complex.differentiable_Gammaℝ_inv _) (differentiableAt_id.add_const 1)
+    exact hd.inv (inv_ne_zero h)
+
+/-- The logarithmic derivative of Deligne's real gamma factor. -/
+private theorem logDeriv_Gammaℝ_np {s : ℂ} (hs : ∀ m : ℕ, s / 2 ≠ -(m : ℂ)) :
+    logDeriv Complex.Gammaℝ s =
+      -(Complex.log (Real.pi : ℂ)) / 2 + Complex.digamma (s / 2) / 2 := by
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hP : HasDerivAt (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2))
+      ((Real.pi : ℂ) ^ (-s / 2) * Complex.log (Real.pi : ℂ) * (-1 / 2)) s := by
+    have h1 : HasDerivAt (fun s : ℂ => -s / 2) (-1 / 2) s := by
+      simpa using ((hasDerivAt_id s).neg).div_const (2 : ℂ)
+    exact h1.const_cpow (Or.inl hpi)
+  have hPne : (Real.pi : ℂ) ^ (-s / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hpi)
+  have hh : DifferentiableAt ℂ (fun s : ℂ => s / 2) s := differentiableAt_id.div_const 2
+  have hGd : DifferentiableAt ℂ Complex.Gamma (s / 2) := Complex.differentiableAt_Gamma _ hs
+  have hGne : Complex.Gamma (s / 2) ≠ 0 := Complex.Gamma_ne_zero hs
+  have e : Complex.Gammaℝ =
+      (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) * (Complex.Gamma ∘ fun s : ℂ => s / 2) := by
+    funext s
+    simp [Complex.Gammaℝ_def]
+  have hdh : deriv (fun s : ℂ => s / 2) s = 1 / 2 := by
+    have h : HasDerivAt (fun s : ℂ => s / 2) (1 / 2) s := by
+      simpa using (hasDerivAt_id s).div_const (2 : ℂ)
+    exact h.deriv
+  rw [e, logDeriv_mul (f := fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2))
+    (g := Complex.Gamma ∘ fun s : ℂ => s / 2) s hPne hGne hP.differentiableAt
+    (hGd.comp s hh), logDeriv_comp (f := Complex.Gamma) (g := fun s : ℂ => s / 2) hGd hh,
+    hdh, logDeriv_apply, hP.deriv, ← Complex.digamma_def]
+  field_simp
+
+/-- The gamma-factor logarithmic derivative, uniformly in the character's parity. -/
+private theorem logDeriv_gammaFactor_parity_np {q : ℕ} {χ : DirichletCharacter ℂ q} (κ : ℕ)
+    (hκ : (χ.Even ∧ κ = 0) ∨ (χ.Odd ∧ κ = 1)) (w : ℂ)
+    (hw : ∀ m : ℕ, (w + (κ : ℂ)) / 2 ≠ -(m : ℂ)) :
+    logDeriv (DirichletCharacter.gammaFactor χ) w =
+      -(Complex.log (Real.pi : ℂ)) / 2 + Complex.digamma ((w + (κ : ℂ)) / 2) / 2 := by
+  rcases hκ with ⟨h, rfl⟩ | ⟨h, rfl⟩
+  · have hf : DirichletCharacter.gammaFactor χ = Complex.Gammaℝ :=
+      funext h.gammaFactor_def
+    rw [hf]
+    simp only [Nat.cast_zero, Complex.ofReal_zero, add_zero] at hw ⊢
+    exact logDeriv_Gammaℝ_np hw
+  · have hf : DirichletCharacter.gammaFactor χ = fun s => Complex.Gammaℝ (s + 1) :=
+      funext h.gammaFactor_def
+    rw [hf, logDeriv_apply, deriv_comp_add_const, ← logDeriv_apply]
+    push_cast at hw ⊢
+    exact logDeriv_Gammaℝ_np hw
+
+
+/-- The primitive-character functional equation in logarithmic-derivative form at `-1/4`. -/
+private theorem logDeriv_fe_neg_quarter_np {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) :
+    deriv χ.LFunction (-1 / 4 : ℂ) / χ.LFunction (-1 / 4 : ℂ) =
+      -(Real.log q : ℂ) - logDeriv (DirichletCharacter.gammaFactor χ⁻¹) (5 / 4 : ℂ)
+        - logDeriv (DirichletCharacter.gammaFactor χ) (-1 / 4 : ℂ)
+        - logDeriv (χ⁻¹).LFunction (5 / 4 : ℂ) := by
+  set s0 : ℂ := -1 / 4 with hs0
+  have h1s : 1 - s0 = 5 / 4 := by rw [hs0]; norm_num
+  have hre0 : s0.re = -1 / 4 := by simp [hs0]
+  have hs0ne : s0 ≠ 0 := by
+    intro e
+    rw [e] at hre0
+    norm_num at hre0
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  set A : ℂ → ℂ := fun s =>
+    DirichletCharacter.rootNumber χ * (q : ℂ) ^ ((1 - s) - 1 / 2) with hA
+  set ref : ℂ → ℂ := fun s => 1 - s with href
+  set B : ℂ → ℂ := DirichletCharacter.gammaFactor χ⁻¹ ∘ ref with hB
+  set Cc : ℂ → ℂ := (χ⁻¹).LFunction ∘ ref with hCc
+  have hev : χ.LFunction =ᶠ[nhds s0]
+      A * B * Cc / DirichletCharacter.gammaFactor χ := by
+    filter_upwards [(isOpen_lt Complex.continuous_re continuous_const).mem_nhds
+      (show s0.re < 0 by rw [hre0]; norm_num)] with s hs
+    have hs : s.re < 0 := hs
+    have hsne : s ≠ 0 := by
+      intro e
+      rw [e] at hs
+      simp at hs
+    have hr1 : 0 < (1 - s).re := by simp; linarith
+    have h1ne : 1 - s ≠ 0 := by
+      intro e
+      rw [e] at hr1
+      simp at hr1
+    have hfe := hχ.completedLFunction_one_sub (1 - s)
+    rw [sub_sub_cancel] at hfe
+    rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s (Or.inl hsne), hfe,
+      completed_eq_L_mul_gf_np χ⁻¹ (Or.inl h1ne) (gammaFactor_ne_zero_of_re_pos_np χ⁻¹ hr1)]
+    simp only [Pi.mul_apply, Pi.div_apply, hA, hB, hCc, href, Function.comp_apply]
+    ring
+  have hr1 : 0 < (1 - s0).re := by
+    rw [Complex.sub_re, Complex.one_re, hre0]
+    norm_num
+  have hrefd : DifferentiableAt ℂ ref s0 := (differentiableAt_const _).sub differentiableAt_id
+  have hderef : deriv ref s0 = -1 := by
+    have hd : HasDerivAt ref (-1) s0 := by
+      simpa using (hasDerivAt_id s0).const_sub (1 : ℂ)
+    exact hd.deriv
+  have hgfi := gammaFactor_ne_zero_of_re_pos_np χ⁻¹ hr1
+  have hgfid : DifferentiableAt ℂ (DirichletCharacter.gammaFactor χ⁻¹) (ref s0) :=
+    gf_diff_of_ne_np χ⁻¹ hgfi
+  have hL1 : (1 - s0) ≠ 1 := by
+    intro e
+    apply hs0ne
+    linear_combination -e
+  have hLi : (χ⁻¹).LFunction (ref s0) ≠ 0 :=
+    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ⁻¹ (Or.inr hL1)
+      (by show 1 ≤ (1 - s0).re; rw [Complex.sub_re, Complex.one_re, hre0]; norm_num)
+  have hLid : DifferentiableAt ℂ (χ⁻¹).LFunction (ref s0) :=
+    DirichletCharacter.differentiableAt_LFunction χ⁻¹ _ (Or.inl hL1)
+  have hgf0 := gammaFactor_neg_quarter_ne_zero_np χ
+  have hgf0d := gf_diff_of_ne_np χ hgf0
+  have hAne : A s0 ≠ 0 := mul_ne_zero (rootNumber_ne_zero_np hχ)
+    (Complex.cpow_ne_zero_iff.mpr (Or.inl hq0))
+  have hAd : HasDerivAt A (DirichletCharacter.rootNumber χ *
+      ((q : ℂ) ^ ((1 - s0) - 1 / 2) * Complex.log q * (-1))) s0 := by
+    have h1 : HasDerivAt (fun s : ℂ => (1 - s) - 1 / 2) (-1) s0 := by
+      simpa using ((hasDerivAt_id s0).const_sub (1 : ℂ)).sub_const (1 / 2 : ℂ)
+    exact (h1.const_cpow (Or.inl hq0)).const_mul _
+  have hBne : B s0 ≠ 0 := hgfi
+  have hCne : Cc s0 ≠ 0 := hLi
+  have hBd : DifferentiableAt ℂ B s0 := hgfid.comp s0 hrefd
+  have hCd : DifferentiableAt ℂ Cc s0 := hLid.comp s0 hrefd
+  have hlogA : logDeriv A s0 = -(Real.log q : ℂ) := by
+    rw [logDeriv_apply, hAd.deriv, Complex.natCast_log]
+    simp only [hA]
+    have hc : (q : ℂ) ^ ((1 - s0) - 1 / 2) ≠ 0 :=
+      Complex.cpow_ne_zero_iff.mpr (Or.inl hq0)
+    rw [div_eq_iff (mul_ne_zero (rootNumber_ne_zero_np hχ) hc)]
+    ring
+  rw [← logDeriv_apply, (logDeriv_congr_nhds hev).eq_of_nhds,
+    logDeriv_div (f := A * B * Cc) (g := DirichletCharacter.gammaFactor χ) s0
+      (mul_ne_zero (mul_ne_zero hAne hBne) hCne) hgf0
+      ((hAd.differentiableAt.mul hBd).mul hCd) hgf0d,
+    logDeriv_mul (f := A * B) (g := Cc) s0 (mul_ne_zero hAne hBne) hCne
+      (hAd.differentiableAt.mul hBd) hCd,
+    logDeriv_mul (f := A) (g := B) s0 hAne hBne hAd.differentiableAt hBd, hlogA,
+    hB, hCc, logDeriv_comp hgfid hrefd, logDeriv_comp hLid hrefd, hderef]
+  simp only [href, h1s]
+  ring
+
+
+/-- Convert the von Mangoldt series at `5/4` to its real power sum. -/
+private theorem LSeries_vonMangoldt_five_quarter_np :
+    LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) (((5 / 4 : ℝ) : ℂ)) =
+      Complex.ofReal (∑' n : ℕ,
+        (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (5 / 4 : ℝ)) := by
+  rw [Complex.ofReal_tsum]
+  unfold LSeries
+  congr 1
+  ext n
+  by_cases hn : n = 0
+  · subst n
+    simp [Real.zero_rpow (by norm_num : (5 / 4 : ℝ) ≠ 0)]
+  · simp only [LSeries.term_of_ne_zero hn, Complex.ofReal_div]
+    rw [Complex.ofReal_cpow (by positivity : (0 : ℝ) ≤ (n : ℝ))]
+    norm_cast
+
+/-- The absolute von Mangoldt series at `5/4` is its nonnegative real sum. -/
+private theorem tsum_norm_vonMangoldt_five_quarter_np :
+    (∑' n : ℕ, ‖LSeries.term (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ))
+      (((5 / 4 : ℝ) : ℂ)) n‖) =
+      ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (5 / 4 : ℝ) := by
+  apply tsum_congr
+  intro n
+  rw [LSeries.norm_term_eq]
+  by_cases hn : n = 0
+  · subst n
+    simp
+  · simp only [hn, ↓reduceIte, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg, Complex.ofReal_re]
+
+/-- The absolute von Mangoldt sum is the norm of zeta's logarithmic derivative. -/
+private theorem tsum_norm_vonMangoldt_eq_norm_logDeriv_zeta_np :
+    (∑' n : ℕ, ‖LSeries.term (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ))
+      (((5 / 4 : ℝ) : ℂ)) n‖) = ‖logDeriv riemannZeta (((5 / 4 : ℝ) : ℂ))‖ := by
+  have hre : 1 < (((5 / 4 : ℝ) : ℂ)).re := by norm_num
+  have hnonneg : 0 ≤ ∑' n : ℕ,
+      (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (5 / 4 : ℝ) := by
+    apply tsum_nonneg
+    intro n
+    exact div_nonneg ArithmeticFunction.vonMangoldt_nonneg
+      (Real.rpow_nonneg (Nat.cast_nonneg n) _)
+  rw [logDeriv_apply, ← norm_neg, ← neg_div,
+    ← ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hre,
+    LSeries_vonMangoldt_five_quarter_np, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hnonneg]
+  exact tsum_norm_vonMangoldt_five_quarter_np
+
+/-- Every character's logarithmic derivative at `5/4` is bounded by the zeta bound. -/
+private theorem norm_logDeriv_L_five_quarter_le_np {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) : ‖logDeriv χ.LFunction (5 / 4 : ℂ)‖ ≤ 17 / 4 := by
+  have hre : 1 < (5 / 4 : ℂ).re := by norm_num
+  have hsum : LSeriesSummable (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ))
+      (5 / 4 : ℂ) := ArithmeticFunction.LSeriesSummable_vonMangoldt hre
+  have hsumN : Summable fun n : ℕ =>
+      ‖LSeries.term (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) (5 / 4 : ℂ) n‖ :=
+    summable_norm_iff.mpr hsum
+  have hconv : -deriv χ.LFunction (5 / 4 : ℂ) / χ.LFunction (5 / 4 : ℂ) =
+      LSeries (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) (5 / 4 : ℂ) := by
+    have h := DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hre
+    rw [DirichletCharacter.LFunction_eq_LSeries χ hre]
+    convert h.symm using 3
+    refine Filter.EventuallyEq.deriv_eq ?_
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hre] with z hz
+    exact DirichletCharacter.LFunction_eq_LSeries χ hz
+  have hpt : ∀ n : ℕ,
+      ‖LSeries.term (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ))
+        (5 / 4 : ℂ) n‖ ≤
+      ‖LSeries.term (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) (5 / 4 : ℂ) n‖ := by
+    intro n
+    rw [LSeries.norm_term_eq, LSeries.norm_term_eq]
+    split_ifs with hn
+    · exact le_rfl
+    · gcongr
+      rw [norm_mul]
+      exact mul_le_of_le_one_left (norm_nonneg _) (DirichletCharacter.norm_le_one χ _)
+  have hsum2 : Summable fun n : ℕ =>
+      ‖LSeries.term (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ))
+        (5 / 4 : ℂ) n‖ :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hpt hsumN
+  rw [logDeriv_apply, ← norm_neg, ← neg_div, hconv, LSeries]
+  calc
+    ‖∑' n : ℕ, LSeries.term (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ))
+        (5 / 4 : ℂ) n‖ ≤
+        ∑' n : ℕ, ‖LSeries.term (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ))
+          (5 / 4 : ℂ) n‖ := norm_tsum_le_tsum_norm hsum2
+    _ ≤ ∑' n : ℕ, ‖LSeries.term (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ))
+          (5 / 4 : ℂ) n‖ := hsum2.tsum_le_tsum hpt hsumN
+    _ = ‖logDeriv riemannZeta (((5 / 4 : ℝ) : ℂ))‖ := by
+      convert tsum_norm_vonMangoldt_eq_norm_logDeriv_zeta_np using 1 <;> norm_num
+    _ ≤ 17 / 4 := norm_logDeriv_zeta_five_quarter_le_four
+
+
+/-- Lower bound for the reflected logarithmic derivative, with the exact fixed gamma constant. -/
+private theorem logDeriv_neg_quarter_lower_of_parity_np {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (κ : ℕ)
+    (hκ : (χ.Even ∧ κ = 0) ∨ (χ.Odd ∧ κ = 1))
+    (hκi : (χ⁻¹.Even ∧ κ = 0) ∨ (χ⁻¹.Odd ∧ κ = 1))
+    (hw0 : ∀ m : ℕ, ((-1 / 4 : ℂ) + (κ : ℂ)) / 2 ≠ -(m : ℂ))
+    (hw1 : ∀ m : ℕ, ((5 / 4 : ℂ) + (κ : ℂ)) / 2 ≠ -(m : ℂ)) :
+    Real.log q - (‖Complex.log (Real.pi : ℂ)‖ +
+      (‖Complex.digamma (((-1 / 4 : ℂ) + (κ : ℂ)) / 2)‖ +
+        ‖Complex.digamma (((5 / 4 : ℂ) + (κ : ℂ)) / 2)‖) / 2 + 17 / 4) ≤
+      ‖logDeriv χ.LFunction (-1 / 4 : ℂ)‖ := by
+  have hfe := logDeriv_fe_neg_quarter_np hχ
+  rw [← logDeriv_apply] at hfe
+  have hg0 := logDeriv_gammaFactor_parity_np κ hκ (-1 / 4 : ℂ) hw0
+  have hg1 := logDeriv_gammaFactor_parity_np κ hκi (5 / 4 : ℂ) hw1
+  have hre := congrArg Complex.re hfe
+  simp only [Complex.neg_re, Complex.sub_re, Complex.ofReal_re] at hre
+  have hnorm (w : ℂ) :
+      ‖-(Complex.log (Real.pi : ℂ)) / 2 + Complex.digamma ((w + (κ : ℂ)) / 2) / 2‖ ≤
+        (‖Complex.log (Real.pi : ℂ)‖ + ‖Complex.digamma ((w + (κ : ℂ)) / 2)‖) / 2 := by
+    calc
+      _ ≤ ‖-(Complex.log (Real.pi : ℂ)) / 2‖ +
+          ‖Complex.digamma ((w + (κ : ℂ)) / 2) / 2‖ := norm_add_le _ _
+      _ = (‖Complex.log (Real.pi : ℂ)‖ + ‖Complex.digamma ((w + (κ : ℂ)) / 2)‖) / 2 := by
+        rw [norm_div, norm_div, norm_neg, Complex.norm_ofNat]
+        ring
+  have hg0n : ‖logDeriv (DirichletCharacter.gammaFactor χ) (-1 / 4 : ℂ)‖ ≤
+      (‖Complex.log (Real.pi : ℂ)‖ +
+        ‖Complex.digamma (((-1 / 4 : ℂ) + (κ : ℂ)) / 2)‖) / 2 := by
+    rw [hg0]
+    exact hnorm _
+  have hg1n : ‖logDeriv (DirichletCharacter.gammaFactor χ⁻¹) (5 / 4 : ℂ)‖ ≤
+      (‖Complex.log (Real.pi : ℂ)‖ +
+        ‖Complex.digamma (((5 / 4 : ℂ) + (κ : ℂ)) / 2)‖) / 2 := by
+    rw [hg1]
+    exact hnorm _
+  have htail := norm_logDeriv_L_five_quarter_le_np χ⁻¹
+  have hmain := (neg_le_abs (logDeriv χ.LFunction (-1 / 4 : ℂ)).re).trans
+    (Complex.abs_re_le_norm _)
+  have hg0re := (neg_le_abs (logDeriv (DirichletCharacter.gammaFactor χ) (-1 / 4 : ℂ)).re).trans
+    (Complex.abs_re_le_norm _)
+  have hg1re := (neg_le_abs (logDeriv (DirichletCharacter.gammaFactor χ⁻¹) (5 / 4 : ℂ)).re).trans
+    (Complex.abs_re_le_norm _)
+  have htailre := (neg_le_abs (logDeriv (χ⁻¹).LFunction (5 / 4 : ℂ)).re).trans
+    (Complex.abs_re_le_norm _)
+  linarith
+
+/-- The nonprincipal border bound is false as stated. -/
+private theorem not_border_norm_logDeriv_le_nonprincipal :
+    ¬ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
+      χ.IsPrimitive → χ ≠ 1 →
+      ∀ u ∈ RectangleBorder (⟨(-1/4 : ℝ), (-3/2 : ℝ)⟩ : ℂ) (⟨(5/4 : ℝ), (3/2 : ℝ)⟩ : ℂ),
+        ‖logDeriv (DirichletCharacter.LFunction χ) u‖ ≤ 0.5 * Real.log q + 11.7 := by
+  intro h
+  have main : ∀ (K₀ K₁ : ℝ),
+      K₀ = (‖Complex.log (Real.pi : ℂ)‖ +
+        (‖Complex.digamma (((-1 / 4 : ℂ) + (0 : ℂ)) / 2)‖ +
+          ‖Complex.digamma (((5 / 4 : ℂ) + (0 : ℂ)) / 2)‖) / 2 + 17 / 4) →
+      K₁ = (‖Complex.log (Real.pi : ℂ)‖ +
+        (‖Complex.digamma (((-1 / 4 : ℂ) + (1 : ℂ)) / 2)‖ +
+          ‖Complex.digamma (((5 / 4 : ℂ) + (1 : ℂ)) / 2)‖) / 2 + 17 / 4) → False := by
+    intro K₀ K₁ hK₀ hK₁
+    obtain ⟨p, hpN, hp⟩ := Nat.exists_infinite_primes
+      (max 3 (Nat.ceil (Real.exp (2 * (max K₀ K₁ + 11.7) + 1))))
+    have hp3 : 3 ≤ p := le_trans (le_max_left _ _) hpN
+    have hceil : Real.exp (2 * (max K₀ K₁ + 11.7) + 1) ≤ (p : ℝ) := by
+      have hN' : Nat.ceil (Real.exp (2 * (max K₀ K₁ + 11.7) + 1)) ≤ p :=
+        le_trans (le_max_right _ _) hpN
+      exact (Nat.le_ceil _).trans (by exact_mod_cast hN')
+    have hlog : 2 * (max K₀ K₁ + 11.7) + 1 ≤ Real.log p := by
+      have hl := Real.log_le_log (Real.exp_pos (2 * (max K₀ K₁ + 11.7) + 1)) hceil
+      rw [Real.log_exp] at hl
+      exact hl
+    letI : Fact p.Prime := ⟨hp⟩
+    letI : NeZero p := ⟨hp.ne_zero⟩
+    letI : Fact (2 < p) := ⟨by omega⟩
+    obtain ⟨χ, hχa⟩ := DirichletCharacter.exists_apply_ne_one_of_hasEnoughRootsOfUnity
+      (R := ℂ) (n := p) (a := (-1 : ZMod p)) ZMod.neg_one_ne_one
+    have hχ1 : χ ≠ 1 := by
+      intro ht
+      apply hχa
+      rw [ht]
+      exact MulChar.one_apply (isUnit_neg_one (α := ZMod p))
+    have hcond : χ.conductor ≠ 1 := by
+      intro hc
+      exact hχ1 (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr hc)
+    have hprim : χ.IsPrimitive := by
+      rw [DirichletCharacter.isPrimitive_def]
+      rcases (Nat.dvd_prime hp).mp (DirichletCharacter.conductor_dvd_level χ) with hc | hc
+      · exact absurd hc hcond
+      · exact hc
+    have hb := h p χ hprim hχ1 ((-1 / 4 : ℂ)) (by
+      norm_num [RectangleBorder, Complex.mem_reProdIm, Set.uIcc_of_le])
+    rcases χ.even_or_odd with he | ho
+    · have hei : χ⁻¹.Even := by
+        change χ⁻¹ (-1) = 1
+        rw [MulChar.inv_apply_eq_inv', he]
+        simp
+      have hw0 : ∀ m : ℕ, ((-1 / 4 : ℂ) + (0 : ℂ)) / 2 ≠ -(m : ℂ) := by
+        intro m hm
+        have hr := congrArg Complex.re hm
+        simp at hr
+        have hn0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+        norm_num at hr
+        have hnR : (8 : ℝ) * (m : ℝ) = 1 := by linarith
+        have hnN : 8 * m = 1 := by exact_mod_cast hnR
+        omega
+      have hw1 : ∀ m : ℕ, ((5 / 4 : ℂ) + (0 : ℂ)) / 2 ≠ -(m : ℂ) := by
+        intro m hm
+        have hr := congrArg Complex.re hm
+        simp at hr
+        have hn0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+        norm_num at hr
+        linarith
+      have hl := logDeriv_neg_quarter_lower_of_parity_np hprim 0
+        (Or.inl ⟨he, rfl⟩) (Or.inl ⟨hei, rfl⟩)
+        (by simpa only [Nat.cast_zero] using hw0) (by simpa only [Nat.cast_zero] using hw1)
+      norm_num only [Nat.cast_zero] at hl
+      have hstrict : 2 * (K₀ + 11.7) + 1 ≤ Real.log p := by
+        have hm : K₀ ≤ max K₀ K₁ := le_max_left _ _
+        linarith
+      rw [hK₀] at hstrict
+      norm_num only [Nat.cast_zero] at hstrict hl
+      linarith
+    · have hoi : χ⁻¹.Odd := by
+        change χ⁻¹ (-1) = -1
+        rw [MulChar.inv_apply_eq_inv', ho]
+        simp
+      have hw0 : ∀ m : ℕ, ((-1 / 4 : ℂ) + (1 : ℂ)) / 2 ≠ -(m : ℂ) := by
+        intro m hm
+        have hr := congrArg Complex.re hm
+        simp at hr
+        have hn0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+        norm_num at hr
+        linarith
+      have hw1 : ∀ m : ℕ, ((5 / 4 : ℂ) + (1 : ℂ)) / 2 ≠ -(m : ℂ) := by
+        intro m hm
+        have hr := congrArg Complex.re hm
+        simp at hr
+        have hn0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+        norm_num at hr
+        linarith
+      have hl := logDeriv_neg_quarter_lower_of_parity_np hprim 1
+        (Or.inr ⟨ho, rfl⟩) (Or.inr ⟨hoi, rfl⟩)
+        (by simpa only [Nat.cast_one] using hw0) (by simpa only [Nat.cast_one] using hw1)
+      norm_num only [Nat.cast_one] at hl
+      have hstrict : 2 * (K₁ + 11.7) + 1 ≤ Real.log p := by
+        have hm : K₁ ≤ max K₀ K₁ := le_max_right _ _
+        linarith
+      rw [hK₁] at hstrict
+      norm_num only [Nat.cast_one] at hstrict hl
+      linarith
+  exact main
+    (‖Complex.log (Real.pi : ℂ)‖ +
+      (‖Complex.digamma (((-1 / 4 : ℂ) + (0 : ℂ)) / 2)‖ +
+        ‖Complex.digamma (((5 / 4 : ℂ) + (0 : ℂ)) / 2)‖) / 2 + 17 / 4)
+    (‖Complex.log (Real.pi : ℂ)‖ +
+      (‖Complex.digamma (((-1 / 4 : ℂ) + (1 : ℂ)) / 2)‖ +
+        ‖Complex.digamma (((5 / 4 : ℂ) + (1 : ℂ)) / 2)‖) / 2 + 17 / 4)
+    rfl rfl
+
+
 /-- The explicit principal counterexample at `q = 9699690` and `u = -1/4`. -/
 private theorem principal_counterexample :
     21 < ‖logDeriv (DirichletCharacter.LFunctionTrivChar₁ 9699690) ((-1 / 4 : ℂ))‖ ∧
