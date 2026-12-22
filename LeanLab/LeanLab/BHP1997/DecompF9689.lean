@@ -11,6 +11,7 @@ statement and contains no sorry. AI wrote the Lean code. Binary Goldbach is open
 -/
 import LeanLab.BHP1997.S208bLemma32LongFactorSplit
 import LeanLab.BHP1997.ContourDecay11051
+import LeanLab.BHP1997.S208RoughLowHeight
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -1150,35 +1151,38 @@ private lemma f9689_dyadic_sum_bound (g : ℕ → ℂ) {B0 : ℕ} {K E0 Xmax : �
       linarith
 
 set_option maxHeartbeats 3000000 in
-/-- LEAF: The rough factorization and final partial summation. Assume the prime polynomial bound
-on every admissible dyadic interval. Decompose a rough integer according to its ordered prime
-factors, apply the assumed bound to the last prime, and sum the reciprocal square roots of the
-possible cofactors. The resulting estimate for the rough polynomial has the same square-root
-saving, with constants adjusted for the number of prime factors and the cofactor sum. -/
-theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
-    (hP : ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+/-- P0069 page 20, Lemma 5. The rough factorization transfers a pointwise
+prime bound with its explicit saving. The lower endpoint contributes one
+additional error of reciprocal square root size at the sifting threshold. -/
+theorem s208_rough_from_prime_profile {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (upperHeight : ℝ → ℝ)
+    (saving : ℝ → ℝ → ℝ)
+    (hsaving : ∀ x : ℝ, 1 ≤ x → ∀ t : ℝ, 0 ≤ saving x t)
+    (hP : ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
       ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N < N' → N' ≤ 2 * N →
         N ≤ 2 * x ^ (11 / 20 + ε) →
-      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ upperHeight x →
         ‖∑ p ∈ (Finset.range (⌊N'⌋₊ + 1)).filter
               (fun n : ℕ => n.Prime ∧ N < (n : ℝ) ∧ (n : ℝ) ≤ N'),
             (1 : DirichletCharacter ℂ q) (p : ZMod q) /
               (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
-          K * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A')) :
-    ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+          K * N ^ (1 / 2 : ℝ) * saving x t) :
+    ∃ K C : ℝ, 0 ≤ K ∧ ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
       ∀ z M u v : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ z → z ≤ 2 * M + 1 →
         Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ M → M ≤ x ^ (11 / 20 + ε) →
         M ≤ u → u ≤ v → v ≤ 2 * M →
-      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ upperHeight x →
         ‖∑ m ∈ (Finset.range (⌊v⌋₊ + 1)).filter
               (fun n : ℕ => u < (n : ℝ) ∧ (n : ℝ) ≤ v),
             (upperRough m z : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
-          K * M ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
-  intro A' hA'
-  obtain ⟨K0, C0, hPb⟩ := hP (A' + 2) (by linarith : 0 < A' + 2)
-  obtain ⟨X, hXev⟩ := Filter.eventually_atTop.mp (f9689_eventually_exp_dominates (A' + 3))
-  refine ⟨20 * (max K0 1 + 1) * Real.sqrt 2, max C0 (max 1 (Real.exp X)), ?_⟩
+          K * M ^ (1 / 2 : ℝ) *
+            (1 / Real.sqrt (Real.exp (Real.log x ^ (9 / 10 : ℝ))) + Real.log x * saving x t) := by
+  obtain ⟨K0, C0, hPb⟩ := hP
+  obtain ⟨X, hXev⟩ := Filter.eventually_atTop.mp (f9689_eventually_exp_dominates 0)
+  let C := (2 + 16 * max K0 0) * Real.sqrt 2
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  refine ⟨C, max C0 (max 1 (Real.exp X)), hC, ?_⟩
   intro x hx q hq1 hqQ z M u v hzE hzM hME hMx hMu huv hvM t ht1 ht2
   have hxC0 : C0 ≤ x := (le_max_left _ _).trans hx
   have hxsmall : max 1 (Real.exp X) ≤ x := (le_max_right _ _).trans hx
@@ -1188,12 +1192,10 @@ theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 /
   have hlog_ge : X ≤ Real.log x := by
     have h := Real.log_le_log (Real.exp_pos X) hxExp
     simpa [Real.log_exp] using h
-  obtain ⟨hL1raw, hXlog2raw, hXdomraw⟩ := hXev (Real.log x) hlog_ge
+  obtain ⟨hL1raw, hXlog2raw, _⟩ := hXev (Real.log x) hlog_ge
   set L : ℝ := Real.log x with hL
   have hL1 : 1 ≤ L := hL1raw
   have hXlog2 : 2 * Real.log 2 ≤ L ^ ((9 / 10 : ℝ)) := hXlog2raw
-  have hXdom : 6 * Real.sqrt 2 * L ^ ((A' + 3) + 1) ≤
-      Real.exp (L ^ ((9 / 10 : ℝ)) / 2) := hXdomraw
   have hLpos : 0 < L := by linarith
   have hL0 : 0 ≤ L := by linarith
   set E : ℝ := Real.exp (L ^ ((9 / 10 : ℝ))) with hEdef
@@ -1257,34 +1259,10 @@ theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 /
               exact mul_le_mul_of_nonneg_right hcoef (Real.log_nonneg hx1)
             linarith
       _ ≤ 3 * L := by linarith
-  have hE_ge_Lpow : L ^ A' ≤ E := by
-    have hdom : L ^ (A' + 4) ≤ Real.exp (L ^ ((9 / 10 : ℝ)) / 2) := by
-      have hpow_nonneg : 0 ≤ L ^ ((A' + 3) + 1) := Real.rpow_nonneg hL0 _
-      have hcoef : (1 : ℝ) ≤ 6 * Real.sqrt 2 := by
-        nlinarith [Real.sqrt_nonneg 2, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-      have hmul := mul_le_mul_of_nonneg_right hcoef hpow_nonneg
-      have he : (1 : ℝ) * L ^ ((A' + 3) + 1) = L ^ (A' + 4) := by
-        congr 2
-        ring
-      rw [he] at hmul
-      exact hmul.trans hXdom
-    have hexp_le_E : Real.exp (L ^ ((9 / 10 : ℝ)) / 2) ≤ E := by
-      rw [hEdef]
-      apply Real.exp_le_exp.mpr
-      have hpow0 : 0 ≤ L ^ ((9 / 10 : ℝ)) := Real.rpow_nonneg hL0 _
-      linarith
-    have h1 : L ^ (A' + 4) ≤ E := hdom.trans hexp_le_E
-    have hpowle : L ^ A' ≤ L ^ (A' + 4) := by
-      apply Real.rpow_le_rpow_of_exponent_le hL1
-      linarith
-    exact hpowle.trans h1
-  have hEinv_le : E⁻¹ ≤ L ^ (-A') := by
-    have h := inv_anti₀ (Real.rpow_pos_of_pos hLpos A') hE_ge_Lpow
-    rwa [← Real.rpow_neg hL0 A'] at h
   set χ : DirichletCharacter ℂ q := 1 with hχdef
   set s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * I with hsdef
-  let E0 : ℝ := L ^ (-(A' + 2))
-  have hE0_nonneg : 0 ≤ E0 := Real.rpow_nonneg hL0 _
+  let E0 : ℝ := saving x t
+  have hE0_nonneg : 0 ≤ E0 := hsaving x hx1 t
   let g : ℕ → ℂ := fun P => (primeWeight P : ℂ) * χ (P : ZMod q) / (P : ℂ) ^ s
   set B0 : ℕ := Nat.ceil E with hB0def
   have hB0_ge_E : E ≤ (B0 : ℝ) := by
@@ -1444,8 +1422,7 @@ theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 /
   have htotal : ‖∑ m ∈ Finset.Icc 1 b,
         ((upperRough m z : ℂ) * χ (m : ZMod q) / (m : ℂ) ^ s) *
           ∑ P ∈ Finset.Ioc (Lm m) (b / m), g P‖ ≤
-      20 * (max K0 1 + 1) * Real.sqrt 2 * (M : ℝ) ^ (1 / 2 : ℝ) *
-        L ^ (-A') := by
+      C * M ^ (1 / 2 : ℝ) * (1 / Real.sqrt E + L * E0) := by
     refine (norm_sum_le _ _).trans ?_
     have hpt : ∀ m ∈ Finset.Icc 1 b,
         ‖((upperRough m z : ℂ) * χ (m : ZMod q) / (m : ℂ) ^ s) *
@@ -1541,111 +1518,28 @@ theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 /
       rw [Real.sqrt_eq_rpow]
     have hharm_le : 1 + Real.log (b : ℝ) ≤ 4 * L := by
       linarith [hlogb, hL1]
-    have hsqrtE_ge : L ^ A' ≤ Real.sqrt E := by
-      have hsqrtE_eq : Real.sqrt E = Real.exp (L ^ ((9 / 10 : ℝ)) / 2) := by
-        rw [hEdef, Real.sqrt_eq_rpow, ← Real.exp_mul]
-        congr 1
-        ring
-      rw [hsqrtE_eq]
-      have hcoef : (1 : ℝ) ≤ 6 * Real.sqrt 2 := by
-        nlinarith [Real.sqrt_nonneg 2, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-      have hpow0 : 0 ≤ L ^ ((A' + 3) + 1) := Real.rpow_nonneg hL0 _
-      have hmul := mul_le_mul_of_nonneg_right hcoef hpow0
-      have he : (1 : ℝ) * L ^ ((A' + 3) + 1) = L ^ (A' + 4) := by
-        congr 2
-        ring
-      rw [he] at hmul
-      have hge : L ^ A' ≤ L ^ (A' + 4) := by
-        apply Real.rpow_le_rpow_of_exponent_le hL1
-        linarith
-      exact hge.trans (hmul.trans hXdom)
-    have hsqrtE_inv : (Real.sqrt E)⁻¹ ≤ L ^ (-A') := by
-      have h := inv_anti₀ (Real.rpow_pos_of_pos hLpos A') hsqrtE_ge
-      rwa [← Real.rpow_neg hL0 A'] at h
-    have hterm1 : (1 / Real.sqrt E) * (2 * Real.sqrt (b : ℝ)) ≤
-        2 * Real.sqrt 2 * (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') := by
-      rw [one_div]
-      calc (Real.sqrt E)⁻¹ * (2 * Real.sqrt (b : ℝ))
-          = (2 * Real.sqrt (b : ℝ)) * (Real.sqrt E)⁻¹ := by ring
-        _ ≤ (2 * Real.sqrt (b : ℝ)) * L ^ (-A') :=
-              mul_le_mul_of_nonneg_left hsqrtE_inv (by positivity)
-        _ ≤ (2 * (Real.sqrt 2 * Real.sqrt (M : ℝ))) * L ^ (-A') := by
-              apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hL0 _)
-              nlinarith [hsqrtb_le, Real.sqrt_nonneg (b : ℝ)]
-        _ = 2 * Real.sqrt 2 * (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') := by
-              rw [hMpow]
-              ring
-    have hterm2 : 4 * Kp * Real.sqrt (b : ℝ) * E0 * (1 + Real.log (b : ℝ)) ≤
-        16 * Real.sqrt 2 * Kp * (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') := by
-      have hsq : Real.sqrt (b : ℝ) * (1 + Real.log (b : ℝ)) ≤
-          (Real.sqrt 2 * Real.sqrt (M : ℝ)) * (4 * L) :=
-        mul_le_mul hsqrtb_le hharm_le (by positivity) (by positivity)
-      have hcoef : 0 ≤ 4 * Kp * E0 :=
-        mul_nonneg (mul_nonneg (by norm_num) hKp0) hE0_nonneg
-      have hmul := mul_le_mul_of_nonneg_left hsq hcoef
-      have h1 : 4 * Kp * Real.sqrt (b : ℝ) * E0 * (1 + Real.log (b : ℝ)) ≤
-          4 * Kp * (Real.sqrt 2 * Real.sqrt (M : ℝ)) * E0 * (4 * L) := by
-        nlinarith [hmul]
-      have hL_E0 : L * E0 = L ^ (-(A' + 1)) := by
-        dsimp [E0]
-        have hLne : L ≠ 0 := hLpos.ne'
-        calc L * L ^ (-(A' + 2))
-            = L * (L ^ (-(A' + 1)) * L⁻¹) := by
-                congr 1
-                rw [show -(A' + 2) = (-(A' + 1)) + (-1 : ℝ) by ring,
-                  Real.rpow_add hLpos, Real.rpow_neg hL0 (A' + 1),
-                  show (-1 : ℝ) = -(1 : ℝ) by ring, Real.rpow_neg hL0 1,
-                  Real.rpow_one]
-          _ = L ^ (-(A' + 1)) := by
-                field_simp [hLne]
-      have hpowle : L ^ (-(A' + 1)) ≤ L ^ (-A') := by
-        apply Real.rpow_le_rpow_of_exponent_le hL1
-        linarith
-      calc 4 * Kp * Real.sqrt (b : ℝ) * E0 * (1 + Real.log (b : ℝ))
-          ≤ 4 * Kp * (Real.sqrt 2 * Real.sqrt (M : ℝ)) * E0 * (4 * L) := h1
-        _ = 16 * Real.sqrt 2 * Kp * Real.sqrt (M : ℝ) * (L * E0) := by ring
-        _ = 16 * Real.sqrt 2 * Kp * Real.sqrt (M : ℝ) * L ^ (-(A' + 1)) := by
-              rw [hL_E0]
-        _ ≤ 16 * Real.sqrt 2 * Kp * Real.sqrt (M : ℝ) * L ^ (-A') := by
-              apply mul_le_mul_of_nonneg_left hpowle
-              exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num)
-                (Real.sqrt_nonneg 2)) hKp0) (Real.sqrt_nonneg (M : ℝ))
-        _ = 16 * Real.sqrt 2 * Kp * (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') := by
-              rw [hMpow]
-    calc ∑ m ∈ Finset.Icc 1 b,
-            (1 / Real.sqrt (m : ℝ)) *
-              (1 / Real.sqrt E + 4 * Kp * Real.sqrt ((b / m : ℕ) : ℝ) * E0)
-        = (∑ m ∈ Finset.Icc 1 b, (1 / Real.sqrt (m : ℝ)) * (1 / Real.sqrt E)) +
-            ∑ m ∈ Finset.Icc 1 b,
-              (1 / Real.sqrt (m : ℝ)) *
-                (4 * Kp * Real.sqrt ((b / m : ℕ) : ℝ) * E0) := hsplit_sum
-      _ ≤ (1 / Real.sqrt E) * (2 * Real.sqrt (b : ℝ)) +
-            4 * Kp * Real.sqrt (b : ℝ) * E0 * (1 + Real.log (b : ℝ)) :=
-            add_le_add h1sum h2sum
-      _ ≤ 2 * Real.sqrt 2 * (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') +
-            16 * Real.sqrt 2 * Kp * (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') :=
-            add_le_add hterm1 hterm2
-      _ ≤ 20 * (max K0 1 + 1) * Real.sqrt 2 * (M : ℝ) ^ (1 / 2 : ℝ) *
-            L ^ (-A') := by
-            have hKp_le : Kp ≤ max K0 1 + 1 := by
-              have h1 : Kp ≤ max K0 1 := max_le (le_max_left K0 1) (by
-                have := le_max_right K0 1
-                linarith)
-              linarith
-            have hK0_le : (0 : ℝ) ≤ max K0 1 + 1 := by
-              have := le_max_right K0 1
-              linarith
-            have hfac : 0 ≤ (M : ℝ) ^ (1 / 2 : ℝ) * L ^ (-A') :=
-              mul_nonneg (Real.rpow_nonneg hM0 _) (Real.rpow_nonneg hL0 _)
-            have hcoef : (2 * Real.sqrt 2 + 16 * Real.sqrt 2 * Kp) ≤
-                20 * (max K0 1 + 1) * Real.sqrt 2 := by
-              have hs := Real.sqrt_nonneg 2
-              have hK01 : (1 : ℝ) ≤ max K0 1 + 1 := by
-                have := le_max_right K0 1
-                linarith
-              nlinarith [hKp_le, hK01, hs]
-            have := mul_le_mul_of_nonneg_right hcoef hfac
-            nlinarith [this]
+    have hroot : 0 ≤ Real.sqrt 2 * Real.sqrt M := by positivity
+    have hinv : 0 ≤ 1 / Real.sqrt E := by positivity
+    have hcoef₁ : 2 * Real.sqrt 2 ≤ C := by
+      dsimp [C]
+      nlinarith [Real.sqrt_nonneg 2, hKp0]
+    have hcoef₂ : 16 * Kp * Real.sqrt 2 ≤ C := by
+      dsimp [C, Kp]
+      nlinarith [Real.sqrt_nonneg 2]
+    rw [hsplit_sum]
+    refine (add_le_add h1sum h2sum).trans ?_
+    calc
+      _ ≤ (1 / Real.sqrt E) * (2 * (Real.sqrt 2 * Real.sqrt M)) +
+            4 * Kp * (Real.sqrt 2 * Real.sqrt M) * E0 * (4 * L) := by
+              gcongr
+      _ = (2 * Real.sqrt 2) * Real.sqrt M * (1 / Real.sqrt E) +
+          (16 * Kp * Real.sqrt 2) * Real.sqrt M * (L * E0) := by ring
+      _ ≤ C * Real.sqrt M * (1 / Real.sqrt E) + C * Real.sqrt M * (L * E0) :=
+        add_le_add (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hcoef₁ (Real.sqrt_nonneg _)) hinv)
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcoef₂ (Real.sqrt_nonneg _))
+            (mul_nonneg hL0 hE0_nonneg))
+      _ = _ := by rw [hMpow]; ring
   have htarget_eq : ‖∑ m ∈ (Finset.range (⌊v⌋₊ + 1)).filter
         (fun n : ℕ => u < (n : ℝ) ∧ (n : ℝ) ≤ v),
         (upperRough m z : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
@@ -1659,6 +1553,175 @@ theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 /
         (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I))]
   rw [htarget_eq, f9689_rough_reindex (q := q) χ s z ha2]
   simpa [Lm, g, hL] using htotal
+
+/-- P0069 page 20, Lemma 5. The rough number decomposition transfers prime
+cancellation to the rough polynomial on the same chosen height band. -/
+theorem s208_rough_from_prime_on_height_range {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (upperHeight : ℝ → ℝ)
+    (hP : ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N < N' → N' ≤ 2 * N →
+        N ≤ 2 * x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ upperHeight x →
+        ‖∑ p ∈ (Finset.range (⌊N'⌋₊ + 1)).filter
+              (fun n : ℕ => n.Prime ∧ N < (n : ℝ) ∧ (n : ℝ) ≤ N'),
+            (1 : DirichletCharacter ℂ q) (p : ZMod q) /
+              (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A')) :
+    ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ z M u v : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ z → z ≤ 2 * M + 1 →
+        Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ M → M ≤ x ^ (11 / 20 + ε) →
+        M ≤ u → u ≤ v → v ≤ 2 * M →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ upperHeight x →
+        ‖∑ m ∈ (Finset.range (⌊v⌋₊ + 1)).filter
+              (fun n : ℕ => u < (n : ℝ) ∧ (n : ℝ) ≤ v),
+            (upperRough m z : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * M ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
+  intro A' hA'
+  let saving (x _t : ℝ) := Real.log x ^ (-(A' + 1))
+  obtain ⟨K, X, hK, hX⟩ := s208_rough_from_prime_profile hε hε8 upperHeight saving
+    (fun x hx _ => Real.rpow_nonneg (Real.log_nonneg hx) _) (hP (A' + 1) (by linarith))
+  obtain ⟨U, hU⟩ := Filter.eventually_atTop.mp
+    (Real.tendsto_log_atTop.eventually
+      (f11051_eventually_exp_neg_rpow_le A' (9 / 10) (1 / 2) (by norm_num) (by norm_num)))
+  refine ⟨2 * K, max X U, ?_⟩
+  intro x hx q hq hqQ z M u v hz hzM hM hMY hMu huv hv t htlo hthi
+  have h := hX x ((le_max_left _ _).trans hx) q hq hqQ z M u v hz hzM hM hMY hMu huv hv t htlo hthi
+  let L := Real.log x
+  obtain ⟨hL, hdecay⟩ := hU x ((le_max_right _ _).trans hx)
+  have hL0 : 0 < L := zero_lt_one.trans_le hL
+  have hfoil : 1 / Real.sqrt (Real.exp (L ^ (9 / 10 : ℝ))) ≤ L ^ (-A') := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp, one_div,
+      ← Real.exp_neg]
+    simpa only [mul_comm (L ^ (9 / 10 : ℝ))] using hdecay
+  have hprod : L * saving x t = L ^ (-A') := by
+    unfold saving
+    change L * L ^ (-(A' + 1)) = _
+    calc
+      _ = L ^ (1 : ℝ) * L ^ (-(A' + 1)) := by rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hL0]; congr 1; ring
+  have hM0 : 0 < M := (Real.exp_pos _).trans_le hM
+  refine h.trans ?_
+  change K * M ^ (1 / 2 : ℝ) * (1 / Real.sqrt (Real.exp (L ^ (9 / 10 : ℝ))) + L * saving x t)
+    ≤ 2 * K * M ^ (1 / 2 : ℝ) * L ^ (-A')
+  rw [hprod]
+  calc
+    _ ≤ K * M ^ (1 / 2 : ℝ) * (L ^ (-A') + L ^ (-A')) :=
+      mul_le_mul_of_nonneg_left (add_le_add hfoil le_rfl) (mul_nonneg hK (Real.rpow_nonneg hM0.le _))
+    _ = _ := by ring
+
+/-- LEAF: The rough factorization and final partial summation. Assume the prime polynomial bound
+on every admissible dyadic interval. Decompose a rough integer according to its ordered prime
+factors, apply the assumed bound to the last prime, and sum the reciprocal square roots of the
+possible cofactors. The resulting estimate for the rough polynomial has the same square-root
+saving, with constants adjusted for the number of prime factors and the cofactor sum. -/
+theorem LEAF_f9689_rough_from_prime {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hP : ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N < N' → N' ≤ 2 * N →
+        N ≤ 2 * x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ x ^ (11 / 20 + ε) →
+        ‖∑ p ∈ (Finset.range (⌊N'⌋₊ + 1)).filter
+              (fun n : ℕ => n.Prime ∧ N < (n : ℝ) ∧ (n : ℝ) ≤ N'),
+            (1 : DirichletCharacter ℂ q) (p : ZMod q) /
+              (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A')) :
+    ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ z M u v : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ z → z ≤ 2 * M + 1 →
+        Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ M → M ≤ x ^ (11 / 20 + ε) →
+        M ≤ u → u ≤ v → v ≤ 2 * M →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ x ^ (11 / 20 + ε) →
+        ‖∑ m ∈ (Finset.range (⌊v⌋₊ + 1)).filter
+              (fun n : ℕ => u < (n : ℝ) ∧ (n : ℝ) ≤ v),
+            (upperRough m z : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * M ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
+  exact s208_rough_from_prime_on_height_range hε hε8 (fun x => x ^ (11 / 20 + ε)) hP
+
+/-- P0069 page 20, Lemma 5. The rough long factor has every logarithmic
+saving over the height band supplied by the strong prime number theorem. -/
+theorem s208b_rough_long_low_height {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ b : ℝ, 0 < b ∧
+    ∀ A' : ℝ, 0 < A' → ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ z M u v : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ z → z ≤ 2 * M + 1 →
+        Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ M → M ≤ x ^ (11 / 20 + ε) →
+        M ≤ u → u ≤ v → v ≤ 2 * M →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ Real.exp (b * Real.log x ^ (9 / 20 : ℝ)) →
+        ‖∑ m ∈ (Finset.range (⌊v⌋₊ + 1)).filter
+              (fun n : ℕ => u < (n : ℝ) ∧ (n : ℝ) ≤ v),
+            (upperRough m z : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * M ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
+  obtain ⟨b, hb, hprime⟩ := s208_prime_block_rough_scale hε hε8
+  refine ⟨b, hb, s208_rough_from_prime_on_height_range hε hε8
+    (fun x => Real.exp (b * Real.log x ^ (9 / 20 : ℝ))) ?_⟩
+  intro A hA
+  obtain ⟨K, X, hX⟩ := hprime A hA
+  refine ⟨K, X, fun x hx q hq hqQ N N' hN hNN' hN' _hNx t htl hth => ?_⟩
+  exact hX x hx q hq hqQ N N' hN hNN'.le hN' t htl hth
+
+
+/-- P0069 page 20, Lemma 5. At lower heights the rough long factor
+retains reciprocal height decay times one power of log x. -/
+theorem s208b_rough_long_inverse_height {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ b : ℝ, 0 < b ∧
+    ∃ K C : ℝ, 0 ≤ K ∧ ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ z M u v : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ z → z ≤ 2 * M + 1 →
+        Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ M → M ≤ x ^ (11 / 20 + ε) →
+        M ≤ u → u ≤ v → v ≤ 2 * M →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ Real.exp (b * Real.log x ^ (9 / 20 : ℝ)) →
+        ‖∑ m ∈ (Finset.range (⌊v⌋₊ + 1)).filter
+              (fun n : ℕ => u < (n : ℝ) ∧ (n : ℝ) ≤ v),
+            (upperRough m z : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * Real.log x * M ^ (1 / 2 : ℝ) / |t| := by
+  obtain ⟨b, hb, K, X, _hK, hprime⟩ := s208_prime_block_rough_inverse_height hε hε8
+  let upper (x : ℝ) := Real.exp (b * Real.log x ^ (9 / 20 : ℝ))
+  have hp : ∃ K C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N < N' → N' ≤ 2 * N →
+        N ≤ 2 * x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ upper x →
+        ‖∑ p ∈ (Finset.range (⌊N'⌋₊ + 1)).filter
+              (fun n : ℕ => n.Prime ∧ N < (n : ℝ) ∧ (n : ℝ) ≤ N'),
+            (1 : DirichletCharacter ℂ q) (p : ZMod q) /
+              (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * N ^ (1 / 2 : ℝ) * |t|⁻¹ := by
+    refine ⟨K, max 1 X, ?_⟩
+    intro x hx q hq hqQ N N' hN hNN' hN' _ t htl hth
+    have hx1 := (le_max_left _ _).trans hx
+    have ht1 : 1 ≤ |t| := (Real.one_le_exp (Real.rpow_nonneg (Real.log_nonneg hx1) _)).trans htl
+    simpa only [div_eq_mul_inv] using
+      hprime x ((le_max_right _ _).trans hx) q hq hqQ N N' hN hNN'.le hN' t ht1 hth
+  obtain ⟨K', C, hK', hC⟩ := s208_rough_from_prime_profile hε hε8 upper (fun _ t => |t|⁻¹)
+    (fun _ _ t => inv_nonneg.mpr (abs_nonneg t)) hp
+  obtain ⟨W, hW⟩ := Filter.eventually_atTop.mp
+    (s208_rough_threshold_dominates 0 b (show (0 : ℝ) < 1 / 2 by norm_num))
+  refine ⟨b, hb, 2 * K', max (Real.exp 1) (max C W), by positivity, ?_⟩
+  intro x hx q hq hqQ z M u v hz hzM hM hMY hMu huv hv t htlo hthi
+  let L := Real.log x
+  have hlog : 1 ≤ L := by
+    simpa only [L, Real.log_exp] using Real.log_le_log (Real.exp_pos 1) ((le_max_left _ _).trans hx)
+  have htpos := (Real.exp_pos _).trans_le htlo
+  have hCW := (le_max_right _ _).trans hx
+  have hw := hW x ((le_max_right _ _).trans hCW)
+  rw [Real.rpow_zero, one_mul] at hw
+  have htE : |t| ≤ Real.sqrt (Real.exp (L ^ (9 / 10 : ℝ))) := by
+    refine hthi.trans (hw.trans_eq ?_)
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp]
+    congr 1
+    ring
+  have he : 1 / Real.sqrt (Real.exp (L ^ (9 / 10 : ℝ))) ≤ |t|⁻¹ := by
+    rw [one_div]
+    exact inv_anti₀ htpos htE
+  have hM0 : 0 < M := (Real.exp_pos _).trans_le hM
+  refine (hC x ((le_max_left _ _).trans hCW) q hq hqQ z M u v hz hzM hM hMY hMu huv hv t
+    htlo hthi).trans ?_
+  change K' * M ^ (1 / 2 : ℝ) * (1 / Real.sqrt (Real.exp (L ^ (9 / 10 : ℝ))) + L * |t|⁻¹) ≤
+    2 * K' * L * M ^ (1 / 2 : ℝ) / |t|
+  have hle : |t|⁻¹ ≤ L * |t|⁻¹ := le_mul_of_one_le_left (inv_nonneg.mpr htpos.le) hlog
+  calc
+    _ ≤ K' * M ^ (1 / 2 : ℝ) * (L * |t|⁻¹ + L * |t|⁻¹) :=
+      mul_le_mul_of_nonneg_left (add_le_add (he.trans hle) le_rfl) (by positivity)
+    _ = _ := by rw [div_eq_mul_inv]; ring
 
 
 /-- Assembly of the rough long polynomial estimate from the three LEAF estimates. -/

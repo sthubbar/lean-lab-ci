@@ -6,7 +6,7 @@ divisor type bound, the number of frequencies is counted, and the elementary
 thresholds are collected separately.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Decomp561n
+import LeanLab.BHP1997.LongReplacementData561
 import LeanLab.BHP1997.EnergyLogC165
 import LeanLab.BHP1997.Route512MajorSq
 

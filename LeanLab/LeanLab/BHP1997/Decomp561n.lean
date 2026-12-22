@@ -3,28 +3,11 @@ P0069 page 7 display 2.5 and the following S2 replacement leading to 2.6.
 Independent split of the long and short coefficient replacements.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Decomp561m
+import LeanLab.BHP1997.SPLIT_leaf_long_coefficient561
+import LeanLab.BHP1997.ShortReplacement561
 
 namespace LeanLab.BHP1997.Decomp561n
 open Classical Complex Thm2 MeasureTheory Set Decomp561d Decomp561e Decomp561m
-
-/-- P0069 page 7 display 2.5, replace only the long polynomial by its principal model.
-The short polynomial still has its actual coefficients and rational phase. -/
-noncomputable def longPrincipal561 (ε D x : ℝ) (b : ℕ → ℂ) (u : ℝ) (N : ℕ) : ℂ :=
-  u / Real.log x *
-    ∑ q ∈ Finset.Icc 1 ⌊Real.log x ^ (2 * D)⌋₊,
-      (ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ) *
-        ∑ r ∈ (Finset.Icc 1 q).filter (fun r => Nat.Coprime r q),
-          ∫ t in (-(Real.log x ^ (4 * D) / (q * length512 ε x)))..
-            (Real.log x ^ (4 * D) / (q * length512 ε x)),
-            polynomial512 (Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊) (fun _ => 1) t *
-            polynomial512 (Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊) b ((r : ℝ) / q + t) *
-            @fourier 1 (-(N : ℤ)) ((((r : ℝ) / q + t) : ℝ) : AddCircle (1 : ℝ))
-
-/-- P0069 page 7 display 2.5, the long coefficient replacement error alone. -/
-noncomputable def longReplacementError561 (ε D x : ℝ) (a b : ℕ → ℂ) (u : ℝ) : ℝ :=
-  ∑ N ∈ frequencies512 ε x,
-    ‖(∫ t in major512 ε D x, integrand512 ε x a b N t) - longPrincipal561 ε D x b u N‖ ^ 2
 
 /-- P0069 page 7 following 2.5, the short coefficient replacement error alone. -/
 noncomputable def shortReplacementError561 (ε D x : ℝ) (b : ℕ → ℂ) (u v : ℝ) : ℝ :=
@@ -41,7 +24,7 @@ noncomputable def coefficientReplacementError512 (ε D x : ℝ)
 Use the prefix distribution of a, its rough support, the Gauss evaluation and
 partial summation. The short polynomial keeps its actual coefficient b and
 only its divisor bound is assumed. Decomp561g proves the additive twist step.
-No distribution or moving window estimate for b is required in this input. OPEN. -/
+The only input on the short polynomial is its coefficient divisor bound. -/
 theorem leaf_long_coefficient561 :
     ∀ B : ℝ, ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
       ∀ (a b : ℝ → ℕ → ℂ) (u : ℝ),
@@ -59,14 +42,14 @@ theorem leaf_long_coefficient561 :
       ∀ A : ℝ, 0 < A → ∃ D₀ : ℝ, ∀ D : ℝ, D₀ ≤ D →
         ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
           longReplacementError561 ε D x (a x) (b x) u ≤ C * scale512 ε A x := by
-  sorry
+  exact leaf_long_coefficient561_split
 
 /-- LEAF. P0069 page 7 after display 2.5, short coefficient replacement only.
 The long polynomial is already the explicit principal model. Use the prefix
 distribution of b, its divisor bound and partial summation. The rational
 character expansion must account for the nonunit residue classes. This is
 not the large modulus local S2 estimate on page 9. No exceptional set or
-moving window input is assumed here. OPEN. -/
+moving window input is assumed here. -/
 theorem leaf_short_coefficient561 :
     ∀ B : ℝ, ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
       ∀ (b : ℝ → ℕ → ℂ) (u v : ℝ),
@@ -82,7 +65,80 @@ theorem leaf_short_coefficient561 :
       ∀ A : ℝ, 0 < A → ∃ D₀ : ℝ, ∀ D : ℝ, D₀ ≤ D →
         ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
           shortReplacementError561 ε D x (b x) u v ≤ C * scale512 ε A x := by
-  sorry
+  intro B
+  refine ⟨1, one_pos, ?_⟩
+  intro ε hε _ b u v
+  dsimp only
+  intro _hcoef hdist A hA
+  obtain ⟨W, hW⟩ := leaf_long_frequency_card561 ε hε
+  refine ⟨0, fun D hD => ?_⟩
+  let R : ℝ := (A + 7) / 2
+  obtain ⟨X, hX⟩ := hdist (18 * D + R) (by dsimp [R]; linarith)
+  let K := 6 * (1 + 4 * Real.pi) * |u| * |X|
+  let C := max (max W X) (max (Real.exp 1) (2 * K ^ 2))
+  refine ⟨C, fun x hx => ?_⟩
+  have hxWX := (le_max_left _ _).trans hx
+  have hxE := (le_max_left (Real.exp 1) (2 * K ^ 2)).trans ((le_max_right _ _).trans hx)
+  have hx1 : 1 ≤ x := (Real.one_le_exp zero_le_one).trans hxE
+  have hx0 : 0 ≤ x := zero_le_one.trans hx1
+  let Y := length512 ε x
+  let L := Real.log x
+  let H := x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))
+  let M := |X| * Y * L ^ (-(18 * D + R))
+  have hY : 1 ≤ Y := Real.one_le_rpow hx1 (by linarith)
+  have hY0 : 0 ≤ Y := zero_le_one.trans hY
+  have hL : 1 ≤ L := by
+    simpa only [L, Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hxE
+  have hL0 : 0 < L := zero_lt_one.trans_le hL
+  have hM : 0 ≤ M := by positivity
+  have hK : 0 ≤ K := by dsimp [K]; positivity
+  have hchar (n : ℕ) (hn : 1 ≤ n) (hnL : (n : ℝ) ≤ L ^ (2 * D)) (χ : DirichletCharacter ℂ n)
+      (t : ℝ) (ht : t ≤ 2 * Y) :
+      ‖∑ m ∈ (Finset.Ioc ⌊Y⌋₊ ⌊2 * Y⌋₊).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        (b x m * χ (m : ZMod n) - delta χ * (v / Real.log Y))‖ ≤ M := by
+    have hp : (n : ℝ) ≤ L ^ (18 * D + R) :=
+      hnL.trans (Real.rpow_le_rpow_of_exponent_le hL (by dsimp [R]; linarith))
+    have hdist' := hX x ((le_max_right _ _).trans hxWX) n hn hp χ t ht
+    have heq : delta χ * (v : ℂ) / (Real.log Y : ℂ) =
+        delta χ * ((v : ℂ) / (Real.log Y : ℂ)) := mul_div_assoc _ _ _
+    simp only [← heq]
+    exact hdist'.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_abs_self _) hY0) (Real.rpow_nonneg hL0.le _))
+  have hfreq (N : ℕ) :
+      ‖longPrincipal561 ε D x (b x) u N - principalArc512 ε D x u v N‖ ≤
+        K * Y * L ^ (-R) := by
+    refine (short_replacement_pointwise561 ε D x u v (b x) N hD hx0 hL hY M hM hchar).trans_eq ?_
+    have hpow : L ^ (18 * D) * L ^ (-(18 * D + R)) = L ^ (-R) := by
+      rw [← Real.rpow_add hL0]
+      congr 1
+      ring
+    change 6 * (1 + 4 * Real.pi) * |u| * L ^ (18 * D) * M = _
+    dsimp [M, K]
+    calc
+      _ = 6 * (1 + 4 * Real.pi) * |u| * |X| * Y * (L ^ (18 * D) * L ^ (-(18 * D + R))) := by ring
+      _ = _ := by rw [hpow]
+  have hsq : (K * Y * L ^ (-R)) ^ 2 = K ^ 2 * Y ^ 2 * L ^ (-A - 7) := by
+    rw [mul_pow, mul_pow, ← Real.rpow_mul_natCast hL0.le]
+    congr 1
+    dsimp [R]
+    ring
+  have hscale : 0 ≤ scale512 ε A x := by
+    unfold scale512
+    exact mul_nonneg (mul_nonneg (Real.rpow_nonneg hx0 _) (sq_nonneg _))
+      (Real.rpow_nonneg hL0.le _)
+  unfold shortReplacementError561
+  calc
+    _ ≤ ∑ _N ∈ frequencies512 ε x, (K * Y * L ^ (-R)) ^ 2 :=
+      Finset.sum_le_sum fun N _ => pow_le_pow_left₀ (norm_nonneg _) (hfreq N) 2
+    _ ≤ (2 * H) * (K * Y * L ^ (-R)) ^ 2 := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (hW x ((le_max_left _ _).trans hxWX)) (sq_nonneg _)
+    _ = (2 * K ^ 2) * scale512 ε A x := by
+      rw [hsq]
+      unfold scale512
+      change (2 * H) * (K ^ 2 * Y ^ 2 * L ^ (-A - 7)) = (2 * K ^ 2) * (H * Y ^ 2 * L ^ (-A - 7))
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) hscale
 
 /-- P0069 page 7 display 2.5 and its S2 replacement, exact expanded coefficient conclusion.
 CONDITIONAL ON the separate long and short coefficient inputs. -/
