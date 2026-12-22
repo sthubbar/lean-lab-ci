@@ -1,0 +1,169 @@
+{
+ "run_id": "51155353372",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "71ce465e45a04c7a2cd0cc93124c24ab2a76fd70",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_lower_exceptional_mean_square.lean",
+   "declaration": "leaf_mean_square_high_z",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 160,
+   "old": "  sorry",
+   "new": "  obtain \u27e8E, hE\u27e9 := lower_exceptional_mean_square h4 h9 \u03c9 h\u03c9 hz h\u03b5 h\u03b58\n  refine \u27e8E, fun A hA => ?_\u27e9\n  obtain \u27e8C, hC\u27e9 := hE A hA\n  refine \u27e8max C 1, fun x hx q hq hqQ => \u27e8?_, ?_\u27e9\u27e9\n  \u00b7 have hx' : C \u2264 x := (le_max_left C 1).trans hx\n    have hx1 : (1 : \u211d) \u2264 x := (le_max_right C 1).trans hx\n    have hq0 : (0 : \u211d) \u2264 (q : \u211d) ^ (1 / 2 : \u211d) := Real.rpow_nonneg (Nat.cast_nonneg q) _\n    have hl0 : (0 : \u211d) \u2264 Real.log x ^ (-2 * A) := Real.rpow_nonneg (Real.log_nonneg hx1) _\n    have hf0 : (0 : \u211d) \u2264 (q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A) := mul_nonneg hq0 hl0\n    calc ((E A x q).card : \u211d) \u2264 C * (q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A) := (hC x hx' q hq hqQ).1\n      _ = C * ((q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A)) := by ring\n      _ \u2264 max C 1 * ((q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A)) :=\n          mul_le_mul_of_nonneg_right (le_max_left C 1) hf0\n      _ = max C 1 * (q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A) := by ring\n  \u00b7 have hx' : C \u2264 x := (le_max_left C 1).trans hx\n    have hx1 : (1 : \u211d) \u2264 x := (le_max_right C 1).trans hx\n    intro z hzlo hzhi\n    have hYpos : 0 < x ^ (11 / 20 + \u03b5) := Real.rpow_pos_of_pos (by linarith) _\n    have hSnonneg : (0 : \u211d) \u2264 (q : \u211d) * sieveQ \u03b5 x := mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg _)\n    have hlow : (q : \u211d) * sieveQ \u03b5 x / (6 * x ^ (11 / 20 + \u03b5)) \u2264 z := by\n      have h2 := mul_le_mul_of_nonneg_right hzlo hYpos.le\n      rw [div_mul_cancel\u2080 _ hYpos.ne'] at h2\n      have hz0 : 0 \u2264 z := by\n        have hR : 0 \u2264 2 * (q : \u211d) * sieveQ \u03b5 x / x ^ (11 / 20 + \u03b5) := by positivity\n        linarith\n      rw [div_le_iff\u2080 (by positivity : (0 : \u211d) < 6 * x ^ (11 / 20 + \u03b5))]\n      nlinarith\n    have hbound := (hC x hx' q hq hqQ).2 z hlow hzhi\n    have hqS0 : (0 : \u211d) \u2264 ((q : \u211d) * sieveQ \u03b5 x) ^ 2 := sq_nonneg _\n    have hY0 : (0 : \u211d) \u2264 x ^ (11 / 20 + \u03b5) := hYpos.le\n    have hl0 : (0 : \u211d) \u2264 Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _\n    have hf0 : (0 : \u211d) \u2264 ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) :=\n      mul_nonneg (mul_nonneg hqS0 hY0) hl0\n    calc _ \u2264 C * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) := hbound\n      _ = C * (((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)) := by ring\n      _ \u2264 max C 1 * (((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)) :=\n          mul_le_mul_of_nonneg_right (le_max_left C 1) hf0\n      _ = max C 1 * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/DecompF2551.lean",
+   "result": "0 sites closed",
+   "seconds": 879
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_blocks_lemma7_1129.lean",
+   "result": "0 sites closed",
+   "seconds": 1231
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window_high_low_series_compare.lean",
+   "result": "0 sites closed",
+   "seconds": 2068
+  },
+  {
+   "file": "LeanLab/LeanLab/DensityGoldbach/Decomp408b.lean",
+   "result": "0 sites closed",
+   "seconds": 495
+  },
+  {
+   "file": "LeanLab/LeanLab/Ramare1995/Decomp369a.lean",
+   "result": "0 sites closed",
+   "seconds": 656
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_lower_exceptional_mean_square.lean",
+   "result": "1 sites closed",
+   "seconds": 3231
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window_high_low.lean",
+   "result": "0 sites closed",
+   "seconds": 241
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/StatementsA.lean",
+   "result": "0 sites closed",
+   "seconds": 3521
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 6,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 8,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 12334
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 775.7055053710938,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 7,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 44963
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
