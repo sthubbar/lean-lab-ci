@@ -1,4 +1,5 @@
 import LeanLab.ChirreHagen2025.Statements
+import LeanLab.HelfgottMajor.Prep1122BinetSplit
 
 /-!
 P0075 page 4, the gamma estimate after equation 2.4.
@@ -2059,6 +2060,113 @@ private lemma small_correction_algebra (z : ℂ) (hz : (1 / 4 : ℝ) ≤ z.re)
         field_simp
 
 
+private lemma binet_norm_ge_re_sq_x9m4 (z : ℂ) (u : ℝ) :
+    z.re ^ 2 ≤ ‖(u : ℂ) ^ 2 + z ^ 2‖ := by
+  have hs : (z.re ^ 2) ^ 2 ≤ ‖(u : ℂ) ^ 2 + z ^ 2‖ ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, binetNormSq_denominator]
+    by_cases hB : z.re ^ 2 / 4 ≤ z.im ^ 2
+    · have h4 : 0 ≤ z.re ^ 2 * (4 * z.im ^ 2 - z.re ^ 2) :=
+        mul_nonneg (sq_nonneg _) (by linarith)
+      nlinarith [sq_nonneg (u ^ 2 + z.re ^ 2 - z.im ^ 2)]
+    · have hB' : z.im ^ 2 < z.re ^ 2 / 4 := lt_of_not_ge hB
+      have hB4 : 4 * z.im ^ 2 < z.re ^ 2 := by
+        have h := mul_lt_mul_of_pos_left hB' (by norm_num : (0 : ℝ) < 4)
+        have h4 : 4 * (z.re ^ 2 / 4) = z.re ^ 2 := by ring
+        rwa [h4] at h
+      have hAB : 0 < z.re ^ 2 - z.im ^ 2 := by
+        have hb0 : 0 ≤ z.im ^ 2 := sq_nonneg _
+        linarith
+      have h1 : (z.re ^ 2 - z.im ^ 2) ^ 2 ≤ (u ^ 2 + z.re ^ 2 - z.im ^ 2) ^ 2 :=
+        pow_le_pow_left₀ hAB.le (by nlinarith [sq_nonneg u]) 2
+      have hA : 0 ≤ z.re ^ 2 := sq_nonneg _
+      have hBB : 0 ≤ z.im ^ 2 := sq_nonneg _
+      have h3 : (z.re ^ 2) ^ 2 ≤ (z.re ^ 2 - z.im ^ 2) ^ 2 + 4 * z.re ^ 2 * z.im ^ 2 := by
+        rw [show (z.re ^ 2 - z.im ^ 2) ^ 2 + 4 * z.re ^ 2 * z.im ^ 2 =
+          (z.re ^ 2) ^ 2 + 2 * z.re ^ 2 * z.im ^ 2 + (z.im ^ 2) ^ 2 by ring]
+        have hm : 0 ≤ 2 * z.re ^ 2 * z.im ^ 2 := by nlinarith [mul_nonneg hA hBB]
+        nlinarith [sq_nonneg (z.im ^ 2)]
+      linarith
+  exact (sq_le_sq₀ (sq_nonneg _) (norm_nonneg _)).mp hs
+
+private lemma binetIntegrand_re_x9m4 (z : ℂ) (hz : (1 / 4 : ℝ) ≤ z.re) {u : ℝ} (hu : 0 < u) :
+    ((u : ℂ) / (((u : ℂ) ^ 2 + z ^ 2) * ((Real.exp (2 * Real.pi * u) : ℂ) - 1))).re
+      = -(1 / 2) * binetKernel z u := by
+  have hE : 0 < Real.exp (2 * Real.pi * u) - 1 := exp_two_pi_mul_sub_one_pos hu
+  have hcast : ((Real.exp (2 * Real.pi * u) : ℂ) - 1) =
+      ((Real.exp (2 * Real.pi * u) - 1 : ℝ) : ℂ) := by
+    rw [Complex.ofReal_sub, Complex.ofReal_one]
+  have hD : 0 < (u ^ 2 + z.re ^ 2 - z.im ^ 2) ^ 2 + 4 * z.re ^ 2 * z.im ^ 2 := by
+    have ha : 0 < z.re := by linarith
+    rcases eq_or_ne z.im 0 with hb | hb
+    · simp only [hb]
+      have hu2 : 0 < u ^ 2 := pow_pos hu 2
+      have ha2 : 0 < z.re ^ 2 := pow_pos ha 2
+      have h2 : 0 < u ^ 2 + z.re ^ 2 := by linarith
+      nlinarith [sq_pos_of_pos h2]
+    · have hb2 : 0 < z.im ^ 2 := by
+        have habs : 0 < |z.im| := abs_pos.mpr hb
+        have hsq : 0 < |z.im| ^ 2 := pow_pos habs 2
+        rwa [sq_abs] at hsq
+      have h2 : 0 < 4 * z.re ^ 2 * z.im ^ 2 :=
+        mul_pos (mul_pos (by norm_num) (pow_pos ha 2)) hb2
+      nlinarith [sq_nonneg (u ^ 2 + z.re ^ 2 - z.im ^ 2)]
+  have hrewrite : (u : ℂ) / (((u : ℂ) ^ 2 + z ^ 2) * ((Real.exp (2 * Real.pi * u) : ℂ) - 1))
+      = ((u : ℂ) / ((u : ℂ) ^ 2 + z ^ 2)) * ((Real.exp (2 * Real.pi * u) - 1 : ℝ)⁻¹ : ℂ) := by
+    rw [hcast, div_eq_mul_inv, div_eq_mul_inv, mul_inv]
+    ring
+  rw [hrewrite, Complex.mul_re]
+  simp only [← Complex.ofReal_inv, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+  rw [binetRatio_re]
+  unfold binetKernel
+  field_simp [hE.ne', hD.ne']
+
+private lemma integrableOn_binetIntegrand_x9m4 (z : ℂ) (hz : (1 / 4 : ℝ) ≤ z.re) :
+    IntegrableOn (fun u : ℝ => (u : ℂ) /
+      (((u : ℂ) ^ 2 + z ^ 2) * ((Real.exp (2 * Real.pi * u) : ℂ) - 1)))
+      (Set.Ioi (0 : ℝ)) := by
+  have ha : 0 < z.re := by linarith
+  have hcont : ContinuousOn (fun u : ℝ => (u : ℂ) /
+      (((u : ℂ) ^ 2 + z ^ 2) * ((Real.exp (2 * Real.pi * u) : ℂ) - 1)))
+      (Set.Ioi (0 : ℝ)) := by
+    apply ContinuousOn.div
+    · fun_prop
+    · fun_prop
+    · intro u hu
+      have hE := exp_two_pi_mul_sub_one_pos hu
+      have hcast : ((Real.exp (2 * Real.pi * u) : ℂ) - 1) =
+          ((Real.exp (2 * Real.pi * u) - 1 : ℝ) : ℂ) := by
+        rw [Complex.ofReal_sub, Complex.ofReal_one]
+      rw [hcast]
+      exact mul_ne_zero (binet_denominator_ne z hz hu) (Complex.ofReal_ne_zero.mpr hE.ne')
+  refine Integrable.mono' (g := fun u : ℝ =>
+    (1 / z.re ^ 2) * (u / (Real.exp (2 * Real.pi * u) - 1)))
+    (Integrable.const_mul integrableOn_div_exp_two_pi _)
+    (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
+  rw [ae_restrict_iff' measurableSet_Ioi]
+  refine Filter.Eventually.of_forall (fun u hu => ?_)
+  have hu0 : 0 < u := hu
+  have hE := exp_two_pi_mul_sub_one_pos hu0
+  have hnorm := binet_norm_ge_re_sq_x9m4 z u
+  have hcast : ((Real.exp (2 * Real.pi * u) : ℂ) - 1) =
+      ((Real.exp (2 * Real.pi * u) - 1 : ℝ) : ℂ) := by
+    rw [Complex.ofReal_sub, Complex.ofReal_one]
+  have hnorm_eq : ‖(u : ℂ) / (((u : ℂ) ^ 2 + z ^ 2) *
+      ((Real.exp (2 * Real.pi * u) : ℂ) - 1))‖
+      = u / (‖(u : ℂ) ^ 2 + z ^ 2‖ * (Real.exp (2 * Real.pi * u) - 1)) := by
+    rw [hcast, norm_div, norm_mul,
+      show ‖(u : ℂ)‖ = u by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hu0],
+      show ‖((Real.exp (2 * Real.pi * u) - 1 : ℝ) : ℂ)‖ = Real.exp (2 * Real.pi * u) - 1 by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hE]]
+  rw [hnorm_eq]
+  calc
+    u / (‖(u : ℂ) ^ 2 + z ^ 2‖ * (Real.exp (2 * Real.pi * u) - 1))
+        ≤ u / (z.re ^ 2 * (Real.exp (2 * Real.pi * u) - 1)) := by
+      apply div_le_div_of_nonneg_left hu0.le
+      · exact mul_pos (pow_pos ha 2) hE
+      · exact mul_le_mul_of_nonneg_right hnorm hE.le
+    _ = (1 / z.re ^ 2) * (u / (Real.exp (2 * Real.pi * u) - 1)) := by
+      field_simp [ha.ne', hE.ne']
+
 /-- LEAF. Chandee Appendix page 12, first display and definition of I.
 The cited formula is Ahlfors page 202. Integrability is explicit.
 There is no sign estimate for the remainder in this leaf. -/
@@ -2066,7 +2174,32 @@ theorem binet_identity (z : ℂ) (hz : (1 / 4 : ℝ) ≤ z.re) :
     IntegrableOn (binetKernel z) (Set.Ioi (0 : ℝ)) ∧
     (deriv Complex.Gamma z / Complex.Gamma z).re =
       Real.log ‖z‖ - (1 / (2 * z)).re + binetRemainder z := by
-  sorry
+  refine ⟨integrableOn_binetKernel z hz, ?_⟩
+  have hzpos : 0 < z.re := by linarith
+  have hbin := LeanLab.HelfgottMajor.Prep1122BinetSplit.binet_formula z hzpos
+  have hdig : Complex.digamma z = deriv Complex.Gamma z / Complex.Gamma z := by
+    rw [Complex.digamma_def, logDeriv_apply]
+  rw [← hdig]
+  have hre : (Complex.digamma z).re = (Complex.log z).re - (1 / (2 * z)).re -
+      2 * (∫ u in Set.Ioi (0 : ℝ),
+        ((u : ℂ) / (((u : ℂ) ^ 2 + z ^ 2) * ((Real.exp (2 * Real.pi * u) : ℂ) - 1)))).re := by
+    rw [hbin]
+    simp [Complex.sub_re, Complex.mul_re]
+  have hfint := integrableOn_binetIntegrand_x9m4 z hz
+  have hri := integral_re (𝕜 := ℂ) hfint
+  simp only [RCLike.re_eq_complex_re] at hri
+  have hJ : -2 * (∫ u in Set.Ioi (0 : ℝ),
+        ((u : ℂ) / (((u : ℂ) ^ 2 + z ^ 2) * ((Real.exp (2 * Real.pi * u) : ℂ) - 1)))).re
+      = binetRemainder z := by
+    rw [← hri]
+    unfold binetRemainder
+    rw [← integral_const_mul]
+    apply integral_congr_ae
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    rw [binetIntegrand_re_x9m4 z hz hu]
+    ring
+  rw [hre, Complex.log_re]
+  linarith [hJ]
 
 /-- LEAF. Chandee Appendix pages 12 and 13, Case 1 and display 24.
 The initial sign argument handles imaginary part squared at most real
