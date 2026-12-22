@@ -914,14 +914,16 @@ theorem upper_deleted_profile_signed_lower {ω : ℝ → ℝ} (hω : IsBuchstab 
   have hsum := upper_deleted_profile_increment_of_active hω hz hε hε8 hs hold
   linarith only [hsum]
 
-/-- Pages 3 and 53. No coefficient can both eventually dominate the raw
-upper weight on J and satisfy display 1.8 at the exact left endpoint density. -/
-theorem upper_raw_fixed_center_impossible {ω : ℝ → ℝ}
+/-- Pages 3 and 53. The raw upper weight has recurring excess of order
+Y divided by the square of the logarithm at the left endpoint density. -/
+theorem upper_raw_fixed_center_excess {ω : ℝ → ℝ}
     (hω : IsBuchstab ω) (hz : ZeroBelowOne ω) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
-    ¬ ∃ b : ℝ → ℕ → ℝ, Task308.ShortDistribution ε
-        (ω (1 / upperC4 ε) / upperC4 ε + upperDeletedIntegral ω ε) b ∧
-      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x,
-        upperRawWeight ε (x ^ (11 / 20 + ε)) m ≤ b x m := by
+    ∃ d : ℝ, 0 < d ∧ ∀ X : ℝ, ∃ x : ℝ, X ≤ x ∧
+      d * x ^ (11 / 20 + ε) / (Real.log x) ^ 2 ≤
+        ∑ m ∈ rightInterval ε x, upperRawWeight ε (x ^ (11 / 20 + ε)) m -
+          ((rightInterval ε x).card : ℝ) *
+            (ω (1 / upperC4 ε) / upperC4 ε + upperDeletedIntegral ω ε) /
+            Real.log (x ^ (11 / 20 + ε)) := by
   let F (s : ℝ) := ω (s / upperC4 ε) / upperC4 ε + upperDeletedProfile ω ε s
   have hcl : (26562249 / 10 ^ 8 : ℝ) ≤ upperC4 ε := by unfold upperC4; linarith
   have hcu : upperC4 ε ≤ 106249 / 400000 := by unfold upperC4; linarith
@@ -936,10 +938,21 @@ theorem upper_raw_fixed_center_impossible {ω : ℝ → ℝ}
     have hdeleted := upper_deleted_profile_signed_lower hω hz hε hε8 hnear
     dsimp only [F]
     linarith only [hrough, hdeleted]
-  have h := Upper312Route.short_majorant_false_of_growing_profile hε hε8
+  have h := Upper312Route.upper_profile_cofinal_mass_excess hε hε8
     (by norm_num : (0 : ℝ) < 1 / 1000) (by norm_num : (0 : ℝ) < 1 / 10000)
     hgrowth (upper_raw_explicit_profile_cofinal hω hz hε hε8)
   simpa only [F, upperDeletedProfile_one] using h
+
+/-- Pages 3 and 53. No coefficient can both eventually dominate the raw
+upper weight on J and satisfy display 1.8 at the exact left endpoint density. -/
+theorem upper_raw_fixed_center_impossible {ω : ℝ → ℝ}
+    (hω : IsBuchstab ω) (hz : ZeroBelowOne ω) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ¬ ∃ b : ℝ → ℕ → ℝ, Task308.ShortDistribution ε
+        (ω (1 / upperC4 ε) / upperC4 ε + upperDeletedIntegral ω ε) b ∧
+      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x,
+        upperRawWeight ε (x ^ (11 / 20 + ε)) m ≤ b x m := by
+  obtain ⟨d, hd, hex⟩ := upper_raw_fixed_center_excess hω hz hε hε8
+  exact Upper312Route.short_majorant_false_of_excess hd hex
 
 /-- The exact normalization leaf of the page 53 upper weight has a false
 conclusion under the stated Buchstab and epsilon data. -/

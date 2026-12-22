@@ -1,6 +1,4 @@
-import LeanLab.LPZ2007.ZeroFamily373
-import LeanLab.LPZ2007.Detector407
-import LeanLab.LPZ2007.Pseudo407
+import LeanLab.LPZ2007.SPLIT_Density637_837
 
 /-!
 Analytic inputs for Jutila 1977 pages 52 to 54, displays 3.2 to 3.7.
@@ -15,57 +13,6 @@ namespace LeanLab.LPZ2007.Density637
 open Finset Real Complex
 
 attribute [local instance] Classical.propDecidable
-
-/-- Jutila page 54, C of n and chi, with R equal to D to the one hundredth.
-The product is psi of gcd n r. Only squarefree r coprime to q occur. -/
-noncomputable def pseudo (D : ℝ) (q n : ℕ) : ℝ :=
-  ∑ r ∈ (Icc 1 ⌊D ^ (1 / 100 : ℝ)⌋₊).filter (fun r => Squarefree r ∧ Nat.Coprime r q),
-    (∏ p ∈ (Nat.gcd n r).primeFactors, (1 - (p : ℝ))) / r
-
-/-- Jutila page 50, display 2.11, the constant detector term.
-At n equal to one every pseudcharacter factor equals one. -/
-theorem pseudo_one (D : ℝ) (q : ℕ) :
-    pseudo D q 1 =
-      ∑ r ∈ (Icc 1 ⌊D ^ (1 / 100 : ℝ)⌋₊).filter
-        (fun r => Squarefree r ∧ Nat.Coprime r q), (1 : ℝ) / r := by
-  simp [pseudo]
-
-/-- Jutila page 50, display 2.9, and page 52, the finite polynomial support.
-The parameters are z1 equal to D to the 57 over 100 and Y equal to D to the 28 over 25. -/
-noncomputable def support (D : ℝ) : Finset ℕ :=
-  (Icc 1 ⌊D ^ (28 / 25 : ℝ) * Real.log D ^ 2⌋₊).filter
-    (fun n => D ^ (57 / 100 : ℝ) < (n : ℝ))
-
-/-- Jutila page 50, display 2.9, divided by log D.
-The sieve coefficient is the proved data definition from Detector407. -/
-noncomputable def coefficient (X H D : ℝ) (n : ℕ) : ℂ :=
-  (Detector407.sieveCoefficient (D ^ (57 / 100 : ℝ)) (D ^ (29 / 50 : ℝ)) n : ℂ) *
-    (Real.exp (-(n : ℝ) / D ^ (28 / 25 : ℝ)) : ℂ) *
-      (n : ℂ) ^ (-(1 - H / Real.log X) : ℂ) / (Real.log D : ℂ)
-
-/-- Jutila pages 53 and 54, display 3.7, the character dependent vector.
-The coefficient magnitude q over phi q is included in the vector itself. -/
-noncomputable def vector (X H D : ℝ)
-    (z : Σ r : ℕ, DirichletCharacter ℂ r × ℂ) (n : ℕ) : ℂ :=
-  ((z.1 : ℝ) / z.1.totient : ℂ) * (pseudo D z.1 n : ℂ) * z.2.1 n *
-    (n : ℂ) ^ (-(z.2.2 - (1 - H / Real.log X : ℂ)))
-
-/-- Jutila page 52, display 3.3, the positive smoothing weight.
-The pseudcharacter factors are retained in the evaluation vectors. -/
-noncomputable def window (ξ η : ℝ) (n : ℕ) : ℝ :=
-  (Real.exp (-(n : ℝ) / Real.exp η) - Real.exp (-(n : ℝ) / Real.exp ξ)) / n
-
-/-- Jutila page 52, display 3.3, positivity on the polynomial support. -/
-theorem window_pos {ξ η : ℝ} (hξη : ξ < η) {n : ℕ} (hn : 0 < n) :
-    0 < window ξ η n := by
-  apply div_pos
-  · exact Detector407.exponential_window_pos (Real.exp_pos _)
-      (Real.exp_lt_exp.mpr hξη) (by exact_mod_cast hn)
-  · exact_mod_cast hn
-
-/-- Jutila page 50, display 2.9, every polynomial index is positive. -/
-theorem support_pos {D : ℝ} {n : ℕ} (hn : n ∈ support D) : 0 < n := by
-  exact (Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1).1
 
 /-- Jutila pages 53 and 54, display 3.7, phases chosen before smoothing.
 Mathlib supplies unit phases for every complex evaluation, including zero. -/
@@ -104,24 +51,20 @@ theorem smoothing_parameters {D : ℝ} (hD : Real.exp 1 ≤ D) :
   rw [hz, hx]
   refine ⟨by nlinarith, le_rfl, le_rfl, by nlinarith, by linarith⟩
 
-/-- LEAF: Jutila pages 50 and 52, Lemma 6 and displays 3.2 to 3.6.
-This is the normalized pseudcharacter zero detector for primitive families.
-The detector uses the actual sieve polynomial, not arbitrary witness vectors. -/
+/-- Jutila pages 50 and 52, Lemma 6 and display 3.2.
+The constant term and the exponential tail transfer the shifted series estimate
+to the normalized finite detector after the proved Mellin shift. -/
 theorem zero_detector :
     ∃ c : ℝ, 0 < c ∧ ∀ H T : ℝ, 1 ≤ H → 1 ≤ T → ∃ X0 : ℝ,
       ∀ X P : ℝ, X0 ≤ X → 2 ≤ P → T ≤ P → P ≤ Real.sqrt X →
         ∀ z ∈ EZero X H T P,
           c ≤ ‖∑ n ∈ support (P ^ 2 * T),
             coefficient X H (P ^ 2 * T) n * vector X H (P ^ 2 * T) z n‖ := by
-  sorry
+  exact SplitDensity837.jutila_zero_detector_of_smooth837 SplitDensity837.detector_smooth_small
 
-/-- LEAF: Jutila pages 52 to 54, display 3.6 and the integrated residue estimate.
-This is the finite Gram consequence of the integrated estimate, after averaging
-in displays 3.4 and 3.5 and bounding the coefficient energy by Lemma 4.
-The finite energy is bounded by the convergent full energy before contour shift.
-Pseudo407 supplies only the finite Euler identities. The Mellin shift and
-summation of residues across primitive characters remain analytic inputs.
-The arbitrary positive c specifies the absorbable error. -/
+/-- Jutila pages 52 to 54, displays 3.4 to 3.7.
+The finite Gram form is bounded by its full averaged form.
+CONDITIONAL ON the sieve energy and the pointwise principal residue estimate. -/
 theorem integrated_residue :
     ∀ c : ℝ, 0 < c → ∃ B : ℝ, 0 < B ∧
       ∀ H T : ℝ, 1 ≤ H → 1 ≤ T → ∃ X0 : ℝ,
@@ -146,7 +89,127 @@ theorem integrated_residue :
                   vector X H (P ^ 2 * T) z n * star (vector X H (P ^ 2 * T) w n))).re ≤
               B * Real.exp ((15 / 4 : ℝ) * H) * s.card +
                 (c ^ 2 / 2) * (s.card : ℝ) ^ 2 := by
-  sorry
+  classical
+  intro c hc
+  obtain ⟨A, D₁, hA, henergy⟩ := SplitDensity837.coefficient_energy
+  obtain ⟨C₁, D₂, hC₁, hdiag⟩ := SplitDensity837.diagonal_residue
+  obtain ⟨C₂, hC₂, hoff⟩ := SplitDensity837.off_diagonal_residue
+  obtain ⟨D₃, _, hscale⟩ := SplitDensity837.detector_support_scale
+  let δ := c ^ 2 / (2 * A)
+  have hδ : 0 < δ := by positivity
+  refine ⟨A * (C₁ + C₂), by positivity, ?_⟩
+  intro H T hH hT
+  obtain ⟨X₁, hX₁⟩ := hdiag H T hH hT
+  obtain ⟨X₂, D₄, hX₂⟩ := hoff δ hδ H T hH hT
+  let M := max D₁ (max D₂ (max D₃ D₄))
+  obtain ⟨X₃, hX₃⟩ := SplitDensity837.bounded_moduli_empty837 H T M
+  refine ⟨max (Real.exp (2 * H)) (max X₁ (max X₂ X₃)), ?_⟩
+  intro X P hX hP hTP hPX s hs hsep ν hν
+  let D := P ^ 2 * T
+  let a := Real.log (D ^ (57 / 100 : ℝ))
+  let b := Real.log (D ^ (28 / 25 : ℝ) * Real.log D ^ 2)
+  have hD4 : 4 ≤ D := by
+    dsimp [D]
+    calc
+      4 ≤ P ^ 2 := by nlinarith
+      _ ≤ P ^ 2 * T := le_mul_of_one_le_right (sq_nonneg _) hT
+  have hDe : Real.exp 1 ≤ D := Real.exp_one_lt_three.le.trans (by linarith)
+  have hDp := (Real.exp_pos _).trans_le hDe
+  have hL : 1 ≤ Real.log D := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hDe
+  have ha : 0 ≤ a := by
+    dsimp [a]
+    rw [Real.log_rpow hDp]
+    positivity
+  have hab : a < b := by
+    dsimp [a, b]
+    apply Real.log_lt_log (by positivity)
+    calc
+      _ < D ^ (28 / 25 : ℝ) :=
+        Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by norm_num)
+      _ ≤ _ := le_mul_of_one_le_right (by positivity) (by nlinarith)
+  have hXexp := (le_max_left _ _).trans hX
+  have hXp := (Real.exp_pos _).trans_le hXexp
+  have hlogX := (Real.le_log_iff_exp_le hXp).mpr hXexp
+  have hXone : 1 < X := (Real.one_lt_exp_iff.mpr (by linarith : 0 < 2 * H)).trans_le hXexp
+  have hlogXp : 0 < Real.log X := by linarith
+  have hα₀ : 1 / 2 ≤ 1 - H / Real.log X := by
+    have h : H / Real.log X ≤ 1 / 2 := by rw [div_le_iff₀ hlogXp]; linarith
+    linarith
+  have hα₁ : 1 - H / Real.log X ≤ 1 := sub_le_self _ (by positivity)
+  have hx₁ := (le_max_left X₁ (max X₂ X₃)).trans ((le_max_right _ _).trans hX)
+  have hx₂ := (le_max_left X₂ X₃).trans ((le_max_right X₁ _).trans ((le_max_right _ _).trans hX))
+  have hx₃ := (le_max_right X₂ X₃).trans ((le_max_right X₁ _).trans ((le_max_right _ _).trans hX))
+  have hb0 : 0 ≤ b := ha.trans hab.le
+  refine ⟨a, b, ?_, le_rfl, le_rfl, ?_, hab, ?_⟩
+  · change (99 / 100 : ℝ) * a ≤ a
+    linarith
+  · change b ≤ (101 / 100 : ℝ) * b
+    linarith
+  by_cases hs0 : s = ∅
+  · subst s
+    simp
+  have hPD : P ≤ D := by
+    dsimp [D]
+    calc
+      P ≤ P ^ 2 := by nlinarith
+      _ ≤ _ := le_mul_of_one_le_right (sq_nonneg _) hT
+  have hMD : M ≤ D := by
+    by_contra hMD
+    have hPM := hPD.trans (le_of_not_ge hMD)
+    obtain ⟨z, hz⟩ := nonempty_iff_ne_empty.mpr hs0
+    have h := hs z hz
+    rw [hX₃ X P hx₃ hPM] at h
+    exact h.elim
+  have hD₁ := (le_max_left D₁ _).trans hMD
+  have hD₂ := (le_max_left D₂ _).trans ((le_max_right D₁ _).trans hMD)
+  have hD₃ := (le_max_left D₃ D₄).trans ((le_max_right D₂ _).trans ((le_max_right D₁ _).trans hMD))
+  have hD₄ := (le_max_right D₃ D₄).trans ((le_max_right D₂ _).trans ((le_max_right D₁ _).trans hMD))
+  have hDX : D ≤ X ^ (3 / 2 : ℝ) := by
+    dsimp [D]
+    rw [show (3 / 2 : ℝ) = (1 / 2 : ℝ) * 3 by norm_num, Real.rpow_mul hXp.le,
+      ← Real.sqrt_eq_rpow, Real.rpow_ofNat]
+    calc
+      P ^ 2 * T ≤ P ^ 2 * P := by gcongr
+      _ = P ^ 3 := by ring
+      _ ≤ _ := by gcongr
+  let E := Real.exp ((15 / 4 : ℝ) * H)
+  let J : ℝ := s.card
+  let L := Real.log D
+  let W := ∑ n ∈ support D, ‖coefficient X H D n‖ ^ 2 / window a b n
+  let G := (∑ z ∈ s, ∑ w ∈ s, ν z * star (ν w) *
+    (∑ n ∈ support D, (window a b n : ℂ) * vector X H D z n *
+      star (vector X H D w n))).re
+  have hW : W ≤ A * E / L ^ 2 := by
+    refine (henergy X H D hD₁ hα₀ hα₁).trans ?_
+    gcongr
+    exact SplitDensity837.detector_support_weight (by linarith) hXone (by linarith)
+      hDX (hscale D hD₃)
+  have hGram := SplitDensity837.gram_le_averaged hDe s
+    (fun z hz => (hs z hz).2.2.2.2.1) ν
+  have hdiag' : (∑ z ∈ s, (SplitDensity837.averagedGramTerm X H D z z).re) ≤
+      C₁ * L ^ 2 * J := by
+    calc
+      _ ≤ ∑ _z ∈ s, C₁ * L ^ 2 :=
+        sum_le_sum fun z hz => hX₁ X P hx₁ hP hTP hPX hD₂ z (hs z hz)
+      _ = _ := by simp [J, mul_comm, mul_left_comm]
+  have hoff' := hX₂ X P hx₂ hP hTP hPX hD₄ s hs hsep ν hν
+  have hbound : G ≤ (C₁ + C₂) * L ^ 2 * J + δ * E⁻¹ * L ^ 2 * J ^ 2 := by
+    have h := hGram.2
+    rw [SplitDensity837.averaged_gram_split s ν hν] at h
+    refine h.trans ((add_le_add hdiag' hoff').trans_eq ?_)
+    dsimp [E, L, J, D]
+    rw [← Real.exp_neg]
+    ring
+  change W * G ≤ A * (C₁ + C₂) * E * J + (c ^ 2 / 2) * J ^ 2
+  calc
+    _ ≤ (A * E / L ^ 2) * ((C₁ + C₂) * L ^ 2 * J + δ * E⁻¹ * L ^ 2 * J ^ 2) :=
+      mul_le_mul hW hbound hGram.1 (by positivity)
+    _ = _ := by
+      have hL0 : L ≠ 0 := by dsimp [L]; linarith
+      have hE : E ≠ 0 := (Real.exp_pos _).ne'
+      dsimp only [δ]
+      field_simp
 
 /-- Jutila page 53, absorption after the integrated inequality.
 This purely algebraic step also treats the empty selected family. -/

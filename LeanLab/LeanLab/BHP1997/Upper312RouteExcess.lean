@@ -65,25 +65,19 @@ theorem short_majorant_total_le {ε v : ℝ} {f b : ℝ → ℕ → ℝ}
   rw [hsplit] at h1
   linarith
 
-/-- P0069 Baker Harman Pintz 1997, page 3, condition iii, display 1.8 at the trivial character
-and at t = 2Y, and page 53, "so that rho(m) <= b1(m)", for an ARBITRARY weight f in place of
-the raw page 53 weight. Generic refutation: if for arbitrarily large x the total of f over J
-exceeds the count of J times v / log Y by at least c Y / (log x)^2 with c > 0, then no
-coefficient b satisfies condition iii with density v and dominates f on J for large x.
-The excess is a HYPOTHESIS. Audit lemma: it reduces the suspected falsity of the OPEN leaf
-upper_short_coefficient to one explicit inequality on the page 53 raw weight, and it neither
-proves nor refutes that leaf by itself. PROVED. AI wrote the Lean code. Goldbach is open.
-Plain math: `c Y / L^2 ≤ Σ_{m ∈ J} f(m) - #J v / log Y` infinitely often contradicts
-`Σ_{m ∈ J} f(m) - #J v / log Y ≤ C Y L^(-3)`. -/
-theorem short_majorant_false_of_excess {ε v c : ℝ} {f : ℝ → ℕ → ℝ} (hc : 0 < c)
+/-- A recurring positive mass excess of size Y divided by the square
+of the logarithm contradicts an eventual upper bound with a third power
+logarithmic saving. -/
+theorem cofinal_mass_excess_contradicts_upper {ε v c : ℝ} {f : ℝ → ℕ → ℝ} (hc : 0 < c)
     (hex : ∀ X : ℝ, ∃ x : ℝ, X ≤ x ∧
       c * x ^ (11 / 20 + ε) / (Real.log x) ^ 2 ≤
         ∑ m ∈ rightInterval ε x, f x m -
-          ((rightInterval ε x).card : ℝ) * v / Real.log (x ^ (11 / 20 + ε))) :
-    ¬ ∃ b : ℝ → ℕ → ℝ, Task308.ShortDistribution ε v b ∧
-      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, f x m ≤ b x m := by
-  rintro ⟨b, hdist, hmaj⟩
-  obtain ⟨C, hC⟩ := short_majorant_total_le hdist hmaj 3 (by norm_num)
+          ((rightInterval ε x).card : ℝ) * v / Real.log (x ^ (11 / 20 + ε)))
+    (hupper : ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
+      ∑ m ∈ rightInterval ε x, f x m ≤
+        ((rightInterval ε x).card : ℝ) * v / Real.log (x ^ (11 / 20 + ε)) +
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-3 : ℝ)) : False := by
+  obtain ⟨C, hC⟩ := hupper
   obtain ⟨x, hx, hexx⟩ := hex (max (max C (Real.exp 1)) (Real.exp (C / c) + 1))
   have hxC : C ≤ x := ((le_max_left _ _).trans (le_max_left _ _)).trans hx
   have hxe : Real.exp 1 ≤ x := ((le_max_right _ _).trans (le_max_left _ _)).trans hx
@@ -116,6 +110,26 @@ theorem short_majorant_false_of_excess {ε v c : ℝ} {f : ℝ → ℕ → ℝ} 
     le_of_mul_le_mul_right hmain (inv_pos.mpr hL3)
   have h5 : c * Real.log x ≤ C := le_of_mul_le_mul_right h4 hY
   linarith
+
+/-- P0069 Baker Harman Pintz 1997, page 3, condition iii, display 1.8 at the trivial character
+and at t = 2Y, and page 53, "so that rho(m) <= b1(m)", for an ARBITRARY weight f in place of
+the raw page 53 weight. Generic refutation: if for arbitrarily large x the total of f over J
+exceeds the count of J times v / log Y by at least c Y / (log x)^2 with c > 0, then no
+coefficient b satisfies condition iii with density v and dominates f on J for large x.
+The excess is a HYPOTHESIS. Audit lemma: it reduces the suspected falsity of the OPEN leaf
+upper_short_coefficient to one explicit inequality on the page 53 raw weight, and it neither
+proves nor refutes that leaf by itself. PROVED. AI wrote the Lean code. Goldbach is open.
+Plain math: `c Y / L^2 ≤ Σ_{m ∈ J} f(m) - #J v / log Y` infinitely often contradicts
+`Σ_{m ∈ J} f(m) - #J v / log Y ≤ C Y L^(-3)`. -/
+theorem short_majorant_false_of_excess {ε v c : ℝ} {f : ℝ → ℕ → ℝ} (hc : 0 < c)
+    (hex : ∀ X : ℝ, ∃ x : ℝ, X ≤ x ∧
+      c * x ^ (11 / 20 + ε) / (Real.log x) ^ 2 ≤
+        ∑ m ∈ rightInterval ε x, f x m -
+          ((rightInterval ε x).card : ℝ) * v / Real.log (x ^ (11 / 20 + ε))) :
+    ¬ ∃ b : ℝ → ℕ → ℝ, Task308.ShortDistribution ε v b ∧
+      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, f x m ≤ b x m := by
+  rintro ⟨b, hdist, hmaj⟩
+  exact cofinal_mass_excess_contradicts_upper hc hex (short_majorant_total_le hdist hmaj 3 (by norm_num))
 
 /-- P0069 Baker Harman Pintz 1997, page 3, condition iii, display 1.8 at the trivial character
 and at t = 2Y, and page 53, "so that rho(m) <= b1(m)", with the page 53 raw weight and the
