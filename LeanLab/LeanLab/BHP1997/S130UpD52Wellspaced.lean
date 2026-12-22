@@ -232,9 +232,47 @@ theorem s130w_leaf_lemma33_block_wellspaced (h4 : Thm4.Theorem4Paper)
     intro n
     exact (hCa x n).trans (mul_le_mul_of_nonneg_right (le_max_left Ca 0)
       (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-  -- The divisor bound supplies no logarithmic saving. Lemma 5 and the Lemma 32 moment bound
-  -- remain necessary for the nonzero polynomial.
-  sorry
+  intro A hA
+  refine ⟨max (max Ca 0) 1, fun x hx P hP1 hPc q hq1 hqQ u v huv hlen hrange S hS hsp => ?_⟩
+  have hx1 : 1 ≤ x := (le_max_right (max Ca 0) 1).trans hx
+  have hx0 : 0 < x := lt_of_lt_of_le one_pos hx1
+  set Y := x ^ (11 / 20 + ε) with hYdef
+  have hY0 : 0 ≤ Y := Real.rpow_nonneg hx0.le _
+  have hL0 : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
+  by_cases hP2 : Y ^ ε < 2 * (P : ℝ)
+  · -- Y^eps < 2P: the genuine Lemma 32 with j = 8 case. The divisor bound alone supplies no
+    -- logarithmic saving; the missing inputs are Lemma 5 for the prime block of page 49 and the
+    -- Lemma 32 moment bound, see the BLOCKED line in PROGRESS.md.
+    sorry
+  · -- 2P <= Y^eps: the block filter asks P <= p < 2P and Y^eps <= p at once, so no prime lies
+    -- in it and the coefficient vanishes identically; the bound is trivial.
+    have h2P : (2 : ℝ) * (P : ℝ) ≤ Y ^ ε := not_lt.mp hP2
+    have hzero : ∀ k, c x P k = 0 := by
+      intro k
+      rw [hc]
+      refine Finset.sum_eq_zero fun n _ => mul_eq_zero_of_right _
+        (Finset.sum_eq_zero fun p hp => ?_)
+      exfalso
+      obtain ⟨-, ⟨-, hYle⟩, -, hplt⟩ := Finset.mem_filter.mp hp
+      have hplt' : (p : ℝ) < 2 * (P : ℝ) := by exact_mod_cast hplt
+      linarith
+    have hterm : ∀ t ∈ S, ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
+        (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 = 0 := by
+      intro t _
+      have hsum : ∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
+          (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) = 0 :=
+        Finset.sum_eq_zero fun m _ => by simp [hzero m]
+      rw [hsum]; simp
+    calc ∑ t ∈ S, ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
+            (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2
+        = ∑ t ∈ S, (0 : ℝ) := Finset.sum_congr rfl fun t ht => hterm t ht
+      _ ≤ max (max Ca 0) 1 * Y * Real.log x ^ (-A) := by
+          rw [Finset.sum_const_zero]
+          exact mul_nonneg (mul_nonneg (zero_le_one.trans (le_max_right (max Ca 0) 1)) hY0)
+            hL0
 
 /-- P0069 pages 47 to 50, Lemma 33 case 5.13 for the block h_m, with the exact statement of
 `upD52_leaf_lemma33_block`. PROVED from the LEAF `s130w_leaf_lemma33_block_wellspaced` by
