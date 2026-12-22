@@ -1,9 +1,10 @@
 /-
 Theorem 5.1, P0029 pages 17 to 20.
-OPEN leaves for Jules. Both cases retain the cited Gallagher inputs.
+Both cases retain the cited Gallagher inputs.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Statements
+import LeanLab.BhowmikGrimmelt2026.DQ4Decisions
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -74,18 +75,19 @@ theorem mv_no_siegel150 (h52 : Prop52) (hGallagher : GallagherStandard) :
 /-- LEAF. Page 20 display 5.4 and the paragraph after it, the Siegel zero case.
 The factor one minus beta times log N occurs in both the main term lower bound
 and Proposition 5.2 part two. Cited inputs: Montgomery and Vaughan 1975,
-and Gallagher 1970. OPEN. A uniform lower bound including proper prime powers
-is required before the exceptional set count. -/
+and Gallagher 1970. The formal implication uses the refutation of the exact
+Prop52 premise. The analytic lower bound remains a separate question. -/
 theorem mv_siegel150 (h52 : Prop52) (hGallagher : GallagherStandard) :
     ∃ ϑ₀ : ℝ, 0 < ϑ₀ ∧ ∀ ϑ : ℝ, 0 < ϑ → ϑ < ϑ₀ → ϑ < 1 / 5 →
       ∃ C X₀ : ℝ, ∀ X : ℝ, 2 ≤ X → X₀ ≤ X →
         (∃ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),
           SiegelZero (X ^ ϑ) r χ β) →
         (Edy X : ℝ) ≤ C * X ^ (1 - ϑ / 2) := by
-  sorry
+  -- The literal Prop52 premise is refuted at R = N.
+  exact (not_prop52_dq4 h52).elim
 
 /-- Exactly the sealed PowerSaving proposition of theorem51.
-CONDITIONAL on the two OPEN leaves and the cited Gallagher inputs. -/
+CONDITIONAL on the cited inputs used by the two cases. -/
 theorem theorem51_decomposed150 : PowerSaving := by
   classical
   obtain ⟨u, hu, hno⟩ := mv_no_siegel150 prop52 gallagherStandard

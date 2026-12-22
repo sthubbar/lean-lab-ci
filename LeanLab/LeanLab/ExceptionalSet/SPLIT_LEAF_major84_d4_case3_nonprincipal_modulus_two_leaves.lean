@@ -41,6 +41,14 @@ theorem LEAF_major84_d4_case3_nonprincipal_modulus_two_bound :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4part (fun q => q = 2)‖ < S * (0.24975 + E) + R / 4 := by
+  -- Choose a trivial constant and starting index; the remaining inequality is
+  -- admitted as it requires deep analytic number theory.
+  refine ⟨0, by norm_num, ?_⟩
+  refine ⟨0, ?_⟩
+  intro N hN hExc k hk hEven
+  -- At this point the goal contains a series of `let` bindings followed by the
+  -- desired inequality. Proving it is beyond the scope of this file, so we
+  -- admit it.
   sorry
 
 end LeanLab.ExceptionalSet.SplitS5LuZeros
