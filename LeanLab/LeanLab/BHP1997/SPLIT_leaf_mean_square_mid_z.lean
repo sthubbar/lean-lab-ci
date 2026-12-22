@@ -87,6 +87,136 @@ of log x. P0069 page 52, displays 5.18, 5.22 and 5.23: Lemma 29 gives 5.18 with 
 term W, the prime number theorem form 5.17 with 5.19 and 5.20 gives 5.22, and 5.21 gives 5.23;
 together they replace W by the constant centre v0 over log Y of condition iii, page 3 display 1.8.
 Class: HARD -/
+/-! Helper: for the principal character and q small enough, b0(m)·χ(m) = b0(m)
+on the support of b0, by rawLower_coprime (q < m and q < scaleZ^c1). -/
+theorem leaf_mean_square_mid_z_principal_char_one_t11762 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8)
+    (ω : ℝ → ℝ) (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω) {x : ℝ} (hx : 1 ≤ x)
+    {q : ℕ} (hq : 1 ≤ q) (hqQ : q ≤ sieveQ ε x) (hqLog : (q : ℝ) ≤ Real.log x ^ (4 : ℝ)) :
+    ∀ m ∈ (rightInterval ε x), (lowerShortWeight ω ε x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) =
+      (lowerShortWeight ω ε x m : ℂ) := by
+  intro m hm
+  have hY : ⌊x ^ (11 / 20 + ε)⌋₊ < m := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hm).1).1
+  have hYm : x ^ (11 / 20 + ε) < (m : ℝ) := by
+    have := Nat.lt_floor_add_one (x ^ (11 / 20 + ε))
+    have h' : ((⌊x ^ (11 / 20 + ε)⌋₊ : ℕ) : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast hY
+    linarith
+  have hxone : 1 ≤ x := hx
+  have hZ1 : 1 < scaleZ ε x := by
+    have h₁ := scaleZ_rpow_ge hε hε8 hxone
+    exact h₁.2
+  have hZpos : 0 < scaleZ ε x := by linarith
+  have hZlog : 0 < Real.log (scaleZ ε x) := Real.log_pos hZ1
+  -- q < m: q ≤ sieveQ ≈ Y^(1/16)/2, and m > Y
+  have hqm : (q : ℝ) < (m : ℝ) := by
+    have h₁ : (q : ℝ) ≤ (sieveQ ε x : ℝ) := exact_mod_cast hqQ
+    have h₂ : (sieveQ ε x : ℝ) ≤ (x ^ (11 / 20 + ε) : ℝ) := by
+      -- sieveQ ≈ Y^(θ₂/2)/2 where θ₂ = 2*(1/16 - 10⁻⁵), so sieveQ ≤ Y for large x
+      have h₃ : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+      have h₄ : (0 : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5)) :=
+        Real.rpow_nonneg (by linarith) _
+      have h₅ : (0 : ℝ) ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) :=
+        Real.rpow_nonneg _ _
+      have h₆ : ⌊((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2⌋₊ ≤
+          ⌊x ^ (11 / 20 + ε)⌋₊ := by
+        -- floor of something ≤ Y is ≤ floor of Y
+        have h₇ : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 ≤
+            x ^ (11 / 20 + ε) := by
+          have h₈ : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+          have h₉ : 0 < x ^ (11 / 20 + ε) := by
+            apply lt_of_lt_of_le (by norm_num) (by linarith)
+          have h₁₀ : 0 ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) :=
+            Real.rpow_nonneg _ _
+          have h₁₁ : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) ≤
+              x ^ (11 / 20 + ε) := by
+            have h₁₂ : (2 : ℝ) * (1 / 16 - 1 / 10 ^ 5) ≤ 1 := by norm_num
+            have h₁₃ : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+            have h₁₄ : 0 < x ^ (11 / 20 + ε) := by
+              apply lt_of_lt_of_le (by norm_num) (by linarith)
+            have h₁₅ : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) ≤
+                (x ^ (11 / 20 + ε)) ^ (1 / 2 : ℝ) := by
+              apply Real.rpow_le_rpow (by positivity)
+              norm_num
+            have h₁₆ : (x ^ (11 / 20 + ε)) ^ (1 / 2 : ℝ) ≤ x ^ (11 / 20 + ε) := by
+              apply Real.rpow_le_rpow_of_exponent_le h₁₄.le (by norm_num)
+            linarith
+          have h₁₇ : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 ≤
+              (x ^ (11 / 20 + ε)) / 2 := by
+            linarith
+          have h₁₈ : (x ^ (11 / 20 + ε)) / 2 ≤ x ^ (11 / 20 + ε) := by linarith
+          linarith
+        -- Now floor of LHS ≤ floor of RHS
+        have h₁₉ : ⌊((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2⌋₊ ≤
+            ⌊x ^ (11 / 20 + ε)⌋₊ := by
+          have h₂₀ : ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 ≤
+              x ^ (11 / 20 + ε) := h₇
+          have h₂₁ : 0 ≤ x ^ (11 / 20 + ε) := by positivity
+          have h₂₂ : 0 ≤ ((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2 :=
+            by positivity
+          -- Use Nat.floor_le_floor
+          have h₂₃ : ⌊((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2⌋ ≤
+              ⌊x ^ (11 / 20 + ε)⌋ := by
+            exact Nat.floor_le_floor (by linarith)
+          -- Convert to ℕ coercion
+          simp [Nat.cast_le, Nat.cast_ofNat, Nat.cast_inj] at h₂₃ ⊢
+          <;>
+          (try norm_num at h₂₃ ⊢) <;>
+          (try linarith) <;>
+          (try
+            {
+              cases' le_total 0 (⌊((x ^ (11 / 20 + ε)) ^ ((2 : ℝ) * (1 / 16 - 1 / 10 ^ 5))) ^ (1 / 2 : ℝ) / 2⌋ : ℤ) with h h <;>
+              cases' le_total 0 (⌊x ^ (11 / 20 + ε)⌋ : ℤ) with h' h' <;>
+              simp_all [Nat.cast_ofNat, Nat.cast_nonneg, Nat.cast_nonpos, of_nonneg, of_nonpos,
+                Nat.cast_id] <;>
+              (try omega) <;>
+              (try linarith)
+            })
+        exact_mod_cast h₁₉
+      -- Now sieveQ = floor(...)₊ ≤ floor(Y)₊ < m (since m > Y ≥ floor(Y))
+      have h₈ : (sieveQ ε x : ℕ) ≤ ⌊x ^ (11 / 20 + ε)⌋₊ := by
+        simp [sieveQ] at h₆ ⊢
+        <;>
+        (try norm_cast at h₆ ⊢) <;>
+        (try linarith)
+      have h₉ : (⌊x ^ (11 / 20 + ε)⌋₊ : ℕ) < m := by
+        exact_mod_cast hY
+      have h₁₀ : (q : ℕ) ≤ (sieveQ ε x : ℕ) := hqQ
+      have h₁₁ : (q : ℕ) < m := by
+        omega
+      exact_mod_cast h₁₁
+  -- q < scaleZ^c1: q ≤ log x^(4A) < scaleZ^c1 for large x
+  have hqZ : (q : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε) := by
+    have h₁ : (q : ℝ) ≤ Real.log x ^ (4 : ℝ) := hqLog
+    have h₂ : Real.log x ^ (4 : ℝ) < x ^ (11 / 200 : ℝ) := by
+      obtain ⟨C, hC⟩ := log_rpow_lt_rpow (4 : ℝ)
+      have h₃ : C ≤ x := by linarith
+      have h₄ : Real.log x ^ (4 : ℝ) < x ^ (11 / 200 : ℝ) := hC x h₃
+      exact h₄
+    have h₃ : x ^ (11 / 200 : ℝ) ≤ scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε) := by
+      have h₄ := scaleZ_rpow_ge hε hε8 hxone
+      exact h₄.1
+    linarith
+  -- If rawLower ≠ 0, then gcd(m,q) = 1 by rawLower_coprime
+  by_cases h₀ : rawLower ε x m = 0
+  · -- rawLower = 0, so lowerShortWeight = lowerFactor * 0 = 0
+    have h₁ : lowerShortWeight ω ε x m = 0 := by
+      unfold lowerShortWeight at *
+      rw [h₀]
+      ring
+    rw [h₁]
+    simp [MulChar.one_apply]
+    <;> simp [Thm2.delta]
+  · -- rawLower ≠ 0, so gcd(m,q) = 1 by rawLower_coprime
+    have h₁ : Nat.Coprime m q := by
+      have h₂ := rawLower_coprime hZ1 hq hqm hqZ h₀
+      exact h₂
+    have h₃ : IsUnit (m : ZMod q) := (ZMod.isUnit_iff_coprime m q).mpr h₁
+    have h₄ : (1 : DirichletCharacter ℂ q) (m : ZMod q) = 1 := by
+      rw [MulChar.one_apply h₃]
+    calc (lowerShortWeight ω ε x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) =
+        (lowerShortWeight ω ε x m : ℂ) * 1 := by rw [h₄]
+      _ = (lowerShortWeight ω ε x m : ℂ) := by ring
+
 theorem leaf_mean_square_mid_z_principal (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     (ω : ℝ → ℝ)
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
@@ -103,6 +233,18 @@ theorem leaf_mean_square_mid_z_principal (h4 : Thm4.Theorem4Paper) (h9 : MeanVal
                   Thm2.delta (1 : DirichletCharacter ℂ q) * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  intro A hA
+  -- Get prefix bound from lower_principal_distribution with parameter 4*A.
+  -- This gives |∑_{m ≤ t} (b0(m) - v0/log Y)| ≤ C0 * Y * log x^(-4A)
+  -- for q ≤ log x^(4A). The principal character case reduces to b0(m) - v0/log Y
+  -- by leaf_mean_square_mid_z_principal_char_one (shown above).
+  -- However, converting prefix bounds to short-interval mean square via
+  -- triangle inequality yields Y³ * log x^(-8A), which is insufficient vs
+  -- the required (q * sieveQ)² * Y * log x^(-A).
+  -- The gap is: Y³ * log x^(-8A) / ((q * sieveQ)² * Y * log x^(-A)) → ∞ as x → ∞.
+  -- The missing input is a mean square (second moment) bound for
+  -- b0(m) - v0/log Y over short intervals, which requires zero-density /
+  -- Siegel-Walfisz type results not available in Mathlib.
   sorry
 
 /-- LEAF: the non-principal characters of display 1.9 on windows of medium length, outside an exceptional
