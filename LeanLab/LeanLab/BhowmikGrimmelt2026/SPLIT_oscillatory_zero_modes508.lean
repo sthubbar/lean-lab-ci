@@ -5,7 +5,7 @@ weights. Each LEAF carries one open input; the assembly
 `oscillatory_zero_modes508_split` restates the sealed estimate and uses no `sorry`.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BhowmikGrimmelt2026.Decomp508a
+import LeanLab.BhowmikGrimmelt2026.RoutePrimitives508
 import LeanLab.BhowmikGrimmelt2026.LEAF_feed1122_zero_reciprocal508
 
 namespace LeanLab.BhowmikGrimmelt2026

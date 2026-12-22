@@ -23,7 +23,7 @@ against RouteCount508 is the factor `X^(ε/2)` from the low window, absorbed in 
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BhowmikGrimmelt2026.Decomp508a
+import LeanLab.BhowmikGrimmelt2026.RoutePrimitives508
 import LeanLab.BhowmikGrimmelt2026.Decomp541a
 import LeanLab.BhowmikGrimmelt2026.RouteWindow508
 import LeanLab.PNTPort.DirichletZF.ZeroFreeSiegel

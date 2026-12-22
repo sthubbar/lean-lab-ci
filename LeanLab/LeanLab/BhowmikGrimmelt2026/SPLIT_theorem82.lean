@@ -530,9 +530,10 @@ private theorem leaf_setup {A e : ℝ} {r N : ℕ} (hr1 : 1 ≤ r) (hA0 : 0 < A)
 `(e·log X)^c'`, the conductor term `𝔖(N)·N·r/φ(r)^2` and the minor term `X^(1-ε₀)` — are in
 total at most `(δ/4)·𝔖(N)·N` on the dyadic interval, once the conductor is large enough.
 This is where the constant `c = c(δ)` and the threshold `r₀ = r₀(A,δ)` come from. -/
-theorem leaf_error_domination (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ < 1) (C c' ε₀ h : ℝ)
-    (hc' : 0 < c') (hε₀ : 0 < ε₀) (hh : 0 < h) :
-    ∃ c : ℝ, 0 < c ∧ c < h ∧ c ≤ δ / 32 ∧ ∀ A : ℝ, 5 / 2 < A → ∃ r₀ : ℕ, ∀ r : ℕ, r₀ ≤ r →
+private theorem error_domination_uniform897 (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ < 1) (C c' h : ℝ)
+    (hc' : 0 < c') (hh : 0 < h) :
+    ∃ c : ℝ, 0 < c ∧ c < h ∧ c ≤ δ / 32 ∧ ∀ A : ℝ, 5 / 2 < A →
+      ∀ ε₀ : ℝ, 0 < ε₀ → ∃ r₀ : ℕ, ∀ r : ℕ, r₀ ≤ r →
       ∀ (N : ℕ) (e : ℝ), 0 ≤ e → e * Real.log ((r : ℝ) ^ A) ≤ c →
         N ∈ Finset.Icc ⌈(r : ℝ) ^ A / 2⌉₊ ⌊(r : ℝ) ^ A⌋₊ → Even N →
           C * (singular N * (r : ℝ) ^ A * ((e * Real.log ((r : ℝ) ^ A)) ^ c') +
@@ -542,7 +543,7 @@ theorem leaf_error_domination (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ < 1) (C c' ε
   · -- `C ≤ 0`: the left side is nonpositive
     refine ⟨min (h / 2) (δ / 32), lt_min (by linarith) (by linarith), ?_, min_le_right _ _, ?_⟩
     · exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
-    · intro A hA
+    · intro A hA ε₀ hε₀
       refine ⟨1, ?_⟩
       intro r hr N e he hec hN hEven
       obtain ⟨hR1, hrA0, hNrA, hrAN, hN2, hS, hlog0⟩ :=
@@ -585,7 +586,7 @@ theorem leaf_error_domination (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ < 1) (C c' ε
         _ = δ / (24 * C) := hx
     refine ⟨c₀, hc₀0, ?_, (min_le_left _ _).trans (min_le_right _ _), ?_⟩
     · exact lt_of_le_of_lt ((min_le_left _ _).trans (min_le_left _ _)) (by linarith)
-    · intro A hA
+    · intro A hA ε₀ hε₀
       have hA0 : 0 < A := by linarith
       have hs : 0 < A * ε₀ := by positivity
       obtain ⟨rK, hrK⟩ := exists_nat_rpow_ge (48 * C / δ) (by positivity) hs
@@ -680,6 +681,18 @@ theorem leaf_error_domination (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ < 1) (C c' ε
       have hthree : 3 * ((δ / 12) * (singular N * N)) = (δ / 4) * (singular N * N) := by ring
       linarith [hT1, hT2, hT3, hthree]
 
+/-- The error bound for a fixed positive threshold exponent. -/
+theorem leaf_error_domination (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ < 1) (C c' ε₀ h : ℝ)
+    (hc' : 0 < c') (hε₀ : 0 < ε₀) (hh : 0 < h) :
+    ∃ c : ℝ, 0 < c ∧ c < h ∧ c ≤ δ / 32 ∧ ∀ A : ℝ, 5 / 2 < A → ∃ r₀ : ℕ, ∀ r : ℕ, r₀ ≤ r →
+      ∀ (N : ℕ) (e : ℝ), 0 ≤ e → e * Real.log ((r : ℝ) ^ A) ≤ c →
+        N ∈ Finset.Icc ⌈(r : ℝ) ^ A / 2⌉₊ ⌊(r : ℝ) ^ A⌋₊ → Even N →
+          C * (singular N * (r : ℝ) ^ A * ((e * Real.log ((r : ℝ) ^ A)) ^ c') +
+                singular N * N * (r : ℝ) / (Nat.totient r : ℝ) ^ 2 +
+                ((r : ℝ) ^ A) ^ (1 - ε₀)) ≤ (δ / 4) * (singular N * N) := by
+  obtain ⟨c, hc, hch, hcδ, h⟩ := error_domination_uniform897 δ hδ hδ1 C c' h hc' hh
+  exact ⟨c, hc, hch, hcδ, fun A hA => h A hA ε₀ hε₀⟩
+
 /-- LEAF. Step 4: a primitive character of conductor at least two has no zero of its
 L-function at or beyond one, so only the range `1 - c/log X < β < 1` needs the counting step. -/
 theorem leaf_LFunction_ne_zero_ge_one {r : ℕ} [NeZero r] (hr : 2 ≤ r) (χ : DirichletCharacter ℂ r)
@@ -736,18 +749,30 @@ private theorem betaC_of_real {β : ℝ} (him : (betaC (β : ℂ) (β : ℂ)).im
 
 /-! ## Assembly -/
 
-/-- Theorem 8.2, proved from the four leaves: the sparse two-sided Hardy-Littlewood input on
-the multiples of the conductor rules out real zeros of a primitive real character beyond
-`1 - c/log X`. -/
-theorem theorem82_split : Theorem82 := by
+/-- Theorem 8.2 follows even when the threshold exponent in display 8.3 is
+chosen after the requested count exponent. The constant c is chosen before A. -/
+theorem theorem82_of_swapped_formula897
+    (hFormula : ∃ h c' C : ℝ, 0 < h ∧ 0 < c' ∧
+      ∀ ε : ℝ, 0 < ε → ∃ ε₀ Cε : ℝ, 0 < ε₀ ∧
+      ∀ X : ℝ, 2 ≤ X →
+      ∀ (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r) (δ : ℝ), χ.IsPrimitive → IsRealChar χ →
+      (r : ℝ) ≤ X ^ (2 / 5 : ℝ) → 0 < δ → δ < h / Real.log X →
+      DirichletCharacter.LFunction χ ((1 - δ : ℝ) : ℂ) = 0 →
+      ((((Finset.Icc ⌈X / 2⌉₊ ⌊X⌋₊).filter (fun N => Even N ∧
+          ¬ ‖(r2 N : ℂ) - singular N * N -
+              genSing χ χ N * betaC ((1 - δ : ℝ) : ℂ) ((1 - δ : ℝ) : ℂ) *
+                (N : ℂ) ^ (2 * ((1 - δ : ℝ) : ℂ) - 1)‖ ≤
+            C * (singular N * X * (δ * Real.log X) ^ c' +
+              singular N * N * r / (Nat.totient r : ℝ) ^ 2 + X ^ (1 - ε₀)))).card : ℕ) : ℝ) ≤
+        Cε * X ^ (3 / 5 + ε)) : Theorem82 := by
   intro δ hδ0 hδ1
-  obtain ⟨h, c', ε₀, C, hh, hc', hε₀, hrest⟩ := prop81 (2 / 5) (by norm_num) (by norm_num)
-  obtain ⟨c, hc0, hch, hcδ, hdom⟩ := leaf_error_domination δ hδ0 hδ1 C c' ε₀ h hc' hε₀ hh
+  obtain ⟨h, c', C, hh, hc', hrest⟩ := hFormula
+  obtain ⟨c, hc0, hch, hcδ, hdom⟩ := error_domination_uniform897 δ hδ0 hδ1 C c' h hc' hh
   refine ⟨c, hc0, ?_⟩
   intro A hA
   obtain ⟨hA1, hεpos, hεlt⟩ := thm82_arith hA
-  obtain ⟨Cε, hCε⟩ := hrest ((1 - 1 / A - 3 / 5) / 2) hεpos
-  obtain ⟨r₀, hr₀⟩ := hdom A hA
+  obtain ⟨ε₀, Cε, hε₀, hCε⟩ := hrest ((1 - 1 / A - 3 / 5) / 2) hεpos
+  obtain ⟨r₀, hr₀⟩ := hdom A hA ε₀ hε₀
   obtain ⟨r₁, hr₁⟩ := even_multiples_growth107 A hA (max Cε 0) (le_max_right _ _)
   refine ⟨max (max r₀ r₁) 2, ?_⟩
   intro r _ hr
@@ -923,6 +948,15 @@ theorem theorem82_split : Theorem82 := by
     refine split_norm_step (character_neg_one107 χ) hs hδ0 ?_ hk1
     exact hnorm'.trans herr
   · exact absurd hβzero (leaf_LFunction_ne_zero_ge_one hr2 χ hχprim hβge)
+
+/-- Apply the counting argument to Proposition 8.1 with its original quantifier order. -/
+theorem theorem82_split : Theorem82 := by
+  apply theorem82_of_swapped_formula897
+  obtain ⟨h, c', ε₀, C, hh, hc', hε₀, hrest⟩ := prop81 (2 / 5) (by norm_num) (by norm_num)
+  refine ⟨h, c', C, hh, hc', ?_⟩
+  intro ε hε
+  obtain ⟨Cε, hCε⟩ := hrest ε hε
+  exact ⟨ε₀, Cε, hε₀, hCε⟩
 
 end LeanLab.BhowmikGrimmelt2026
 

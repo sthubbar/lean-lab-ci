@@ -17,7 +17,7 @@ the larger of the two constants.
 AI wrote the Lean code. Binary Goldbach is open. The finite list and principal steps are proved.
 The nonprincipal estimate is conditional on the cited Davenport half weighted formula leaf.
 -/
-import LeanLab.BhowmikGrimmelt2026.Decomp508a
+import LeanLab.BhowmikGrimmelt2026.RoutePrimitives508
 import LeanLab.BhowmikGrimmelt2026.PrimitivePsiEstimates592
 import LeanLab.BhowmikGrimmelt2026.SPLIT_davenport_integer_formula592
 import LeanLab.DERZ1997.Decomp1529b2
