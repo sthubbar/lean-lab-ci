@@ -26,6 +26,10 @@ theorem cray_middle1_blocks_k_1872_1911 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  intro k hk1 hk2
+  -- Proof attempt: decide on 14-digit primality hangs (tested >6min on lake build).
+  -- Pocklington certificates required but sealed statement uses `decide` directly.
+  -- NO CIRCLES: cannot cite parent cray_middle1_blocks_k_1872_2184 (still sorry).
   sorry
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
