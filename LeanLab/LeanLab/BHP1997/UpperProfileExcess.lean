@@ -90,10 +90,10 @@ theorem upper_profile_mass_excess {Y κ : ℝ} {F : ℝ → ℝ} (hY : 4 ≤ Y)
     _ ≤ ∑ m ∈ T, D m := Finset.sum_le_sum htail
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hTJ (fun m hm _ => hnonneg m hm)
 
-/-- Page 3, display 1.8, and page 53, the local density of the upper short weight.
-If a weight tracks a profile that rises from its left endpoint at a positive
-rate, no eventual majorant obeys the prefix estimate at the left endpoint density. -/
-theorem short_majorant_false_of_growing_profile
+/-- A positive profile slope creates recurring mass excess on the full
+reference interval. Its size is a positive constant times Y divided by
+the square of the logarithm. -/
+theorem upper_profile_cofinal_mass_excess
     {F : ℝ → ℝ} {f : ℝ → ℕ → ℝ} {ε κ η : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
     (hκ : 0 < κ) (hη : 0 < η)
     (hgrowth : ∀ u ∈ Set.Icc (1 : ℝ) (1 + η), κ * (u - 1) ≤ F u - F 1)
@@ -102,8 +102,10 @@ theorem short_majorant_false_of_growing_profile
           (f x m - F (Real.log (m : ℝ) / Real.log (x ^ (11 / 20 + ε))) /
               Real.log (x ^ (11 / 20 + ε)))| ≤
         C * x ^ (11 / 20 + ε) * Real.log x ^ (-3 : ℝ)) :
-    ¬ ∃ b : ℝ → ℕ → ℝ, Task308.ShortDistribution ε (F 1) b ∧
-      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, f x m ≤ b x m := by
+    ∃ d : ℝ, 0 < d ∧ ∀ X : ℝ, ∃ x : ℝ, X ≤ x ∧
+      d * x ^ (11 / 20 + ε) / (Real.log x) ^ 2 ≤
+        ∑ m ∈ rightInterval ε x, f x m -
+          ((rightInterval ε x).card : ℝ) * F 1 / Real.log (x ^ (11 / 20 + ε)) := by
   let d : ℝ := κ * Real.log (3 / 2) / 4
   have hd : 0 < d := by dsimp [d]; positivity
   obtain ⟨C, hC⟩ := hprofile
@@ -177,6 +179,24 @@ theorem short_majorant_false_of_growing_profile
         ((rightInterval ε x).card : ℝ) * F 1 / L
     have hdiv : d * Y / (Real.log x) ^ 2 = 2 * ((d / 2) * Y / (Real.log x) ^ 2) := by ring
     linarith only [hmass', hpre, hmain, herr, hdiv]
-  exact short_majorant_false_of_excess (half_pos hd) hex
+  exact ⟨d / 2, half_pos hd, hex⟩
+
+/-- Page 3, display 1.8, and page 53, the local density of the upper short weight.
+If a weight tracks a profile that rises from its left endpoint at a positive
+rate, no eventual majorant obeys the prefix estimate at the left endpoint density. -/
+theorem short_majorant_false_of_growing_profile
+    {F : ℝ → ℝ} {f : ℝ → ℕ → ℝ} {ε κ η : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hκ : 0 < κ) (hη : 0 < η)
+    (hgrowth : ∀ u ∈ Set.Icc (1 : ℝ) (1 + η), κ * (u - 1) ≤ F u - F 1)
+    (hprofile : ∃ C : ℝ, ∀ X : ℝ, ∃ x : ℝ, X ≤ x ∧
+      |∑ m ∈ rightInterval ε x,
+          (f x m - F (Real.log (m : ℝ) / Real.log (x ^ (11 / 20 + ε))) /
+              Real.log (x ^ (11 / 20 + ε)))| ≤
+        C * x ^ (11 / 20 + ε) * Real.log x ^ (-3 : ℝ)) :
+    ¬ ∃ b : ℝ → ℕ → ℝ, Task308.ShortDistribution ε (F 1) b ∧
+      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, f x m ≤ b x m := by
+  obtain ⟨d, hd, hex⟩ :=
+    upper_profile_cofinal_mass_excess hε hε8 hκ hη hgrowth hprofile
+  exact short_majorant_false_of_excess hd hex
 
 end LeanLab.BHP1997.Upper312Route
