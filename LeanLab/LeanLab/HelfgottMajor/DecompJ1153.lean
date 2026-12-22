@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.Decomp269b
+import LeanLab.HelfgottMajor.Inverse388
 
 namespace LeanLab.HelfgottMajor.DecompJ1153
 open Real LeanLab.HelfgottArcs Decomp269a Decomp269b
@@ -201,7 +202,171 @@ theorem inv_im_sum_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
       (sqrt Sec45.nTwo + sqrt Sec45.nLog) * sqrt T * log (q * T) +
       (17.21 * sqrt Sec45.nLog - log (2 * π * sqrt (exp 1)) * sqrt Sec45.nTwo) * sqrt T +
       2.15581 * (0.5 * log q + 17.7) := by
-  sorry
+  classical
+  let zeroWeight : ℝ → ℂ → ℝ := fun t ρ =>
+    Set.indicator {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ t}
+      (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ρ
+  let zeroCount : ℝ → ℝ := fun t => ∑' ρ : ℂ, zeroWeight t ρ
+  have hcount : ∀ t : ℝ, 1 ≤ t → t ≤ T →
+      zeroCount t ≤ t / π * log (q * t) + 0.5 * log (q * t) + 17.7 := by
+    intro t ht _
+    have h := ZeroCount1623.strip_count χ hχ t ht
+    have e : zeroCount t = ∑' ρ : ZeroCount1623.ZeroIdx χ t,
+        (ZeroCount1623.mult χ ρ.val : ℝ) := by
+      dsimp [zeroCount, zeroWeight]
+      exact (tsum_subtype _ _).symm
+    rw [e]
+    have hq : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
+    have ht0 : 0 < t := by linarith
+    rw [log_div (mul_pos hq ht0).ne' (by positivity)] at h
+    have hc : 0 ≤ log (2 * π * exp 1) := by
+      rw [log_mul (by positivity) (by positivity), log_exp]
+      have := LeanLab.HelfgottMajor.log_two_pi_gt
+      linarith
+    have hs : 0 ≤ t / π := div_nonneg ht0.le pi_pos.le
+    nlinarith [mul_nonneg hs hc]
+  have hfin_supp (u : ℝ) : (Function.support (zeroWeight u)).Finite := by
+    apply (ZeroCount1623.stripZeros_finite χ u).subset
+    intro ρ hρ
+    have hmem : DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+        ρ.re < 1 ∧ |ρ.im| ≤ u := by
+      by_contra hh
+      exact hρ (by
+        simp only [zeroWeight, Set.indicator_apply, Set.mem_ofPred_eq]
+        exact ite_eq_right hh)
+    exact hmem
+  have hi : invImSum χ T ≤ 0.5 * log (q * T) ^ 2 + log (q * T) + 17.7 := by
+    have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.one_le
+    have hq0 : (0 : ℝ) < q := by linarith
+    have hT0 : 0 < T := by linarith
+    have hL : 0 ≤ log (q * T) := log_nonneg (by nlinarith)
+    have hlogT : log T ≤ log (q * T) := log_le_log hT0 (by nlinarith)
+    have hlogT0 : 0 ≤ log T := log_nonneg hT
+    have hfin := hfin_supp T
+    let s : Finset ℂ := hfin.toFinset.filter (fun ρ => 1 < |ρ.im|)
+    have hs (ρ : ℂ) (hρ : ρ ∈ s) : 1 < |ρ.im| ∧ |ρ.im| ≤ T := by
+      have hm : zeroWeight T ρ ≠ 0 := hfin.mem_toFinset.mp (Finset.mem_filter.mp hρ).1
+      have hp : DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+          ρ.re < 1 ∧ |ρ.im| ≤ T := by
+        by_contra hh
+        exact hm (by
+          simp only [zeroWeight, Set.indicator_apply, Set.mem_ofPred_eq]
+          exact ite_eq_right hh)
+      exact ⟨(Finset.mem_filter.mp hρ).2, hp.2.2.2⟩
+    have hinv : invImSum χ T = ∑ ρ ∈ s, zeroWeight T ρ / |ρ.im| := by
+      let A : Set ℂ := {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T}
+      calc
+        invImSum χ T = ∑' ρ : A,
+            (if 1 < |ρ.val.im| then
+              (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) / |ρ.val.im|
+             else 0) := by
+          unfold invImSum
+          apply tsum_congr
+          intro ρ
+          simp only [Set.indicator_apply, Set.mem_compl_iff, Set.mem_ofPred_eq, not_le]
+        _ = ∑' ρ : ℂ, A.indicator (fun ρ => if 1 < |ρ.im| then
+            (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) / |ρ.im| else 0) ρ :=
+          tsum_subtype A (fun ρ : ℂ => if 1 < |ρ.im| then
+            (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) / |ρ.im| else 0)
+        _ = ∑' ρ : ℂ, if 1 < |ρ.im| then zeroWeight T ρ / |ρ.im| else 0 := by
+          apply tsum_congr
+          intro ρ
+          by_cases hρ : ρ ∈ A <;> by_cases hi : 1 < |ρ.im| <;>
+            simp [zeroWeight, A, hρ, hi] at *
+        _ = ∑ ρ ∈ s, (if 1 < |ρ.im| then zeroWeight T ρ / |ρ.im| else 0) := by
+          apply tsum_eq_sum
+          intro ρ hρ
+          by_cases hi : 1 < |ρ.im|
+          · rw [ite_eq_left hi]
+            have hm : zeroWeight T ρ = 0 := by
+              by_contra hh
+              apply hρ
+              exact Finset.mem_filter.mpr ⟨hfin.mem_toFinset.mpr hh, hi⟩
+            rw [hm, zero_div]
+          · rw [ite_eq_right hi]
+        _ = _ := by
+          apply Finset.sum_congr rfl
+          intro ρ hρ
+          rw [ite_eq_left (hs ρ hρ).1]
+    have hcount' : ∀ t : ℝ, 1 ≤ t → t ≤ T →
+        (∑ ρ ∈ s, if |ρ.im| ≤ t then zeroWeight T ρ else 0) ≤
+          (log (q * T) / π) * t + (0.5 * log (q * T) + 17.7) := by
+      intro t ht htT
+      have ht0 : 0 < t := by linarith
+      have hlog : log (q * t) ≤ log (q * T) :=
+        log_le_log (mul_pos hq0 ht0) (mul_le_mul_of_nonneg_left htT hq0.le)
+      have hcut (ρ : ℂ) : (if |ρ.im| ≤ t then zeroWeight T ρ else 0) = zeroWeight t ρ := by
+        by_cases hh : |ρ.im| ≤ t
+        · have hhT := hh.trans htT
+          simp [hh, zeroWeight, Set.indicator_apply, hhT]
+        · simp [hh, zeroWeight, Set.indicator_apply]
+      have hsum : Summable (zeroWeight t) := summable_of_hasFiniteSupport (hfin_supp t)
+      have hc : (∑ ρ ∈ s, zeroWeight t ρ) ≤ zeroCount t := by
+        change (∑ ρ ∈ s, zeroWeight t ρ) ≤ ∑' ρ : ℂ, zeroWeight t ρ
+        apply hsum.sum_le_tsum
+        intro ρ _
+        unfold zeroWeight
+        simp only [Set.indicator_apply]
+        split_ifs <;> positivity
+      simp_rw [hcut]
+      apply hc.trans ((hcount t ht htT).trans ?_)
+      have htpi : 0 ≤ t / π := div_nonneg ht0.le pi_pos.le
+      have heq : log (q * T) / π * t = t / π * log (q * T) := by ring
+      rw [heq]
+      nlinarith [mul_le_mul_of_nonneg_left hlog htpi]
+    have hb := Inverse388.reciprocal_sum_le_of_count s (fun ρ : ℂ => |ρ.im|)
+      (zeroWeight T) T (log (q * T) / π) (0.5 * log (q * T) + 17.7)
+      hT hs hcount'
+    rw [← hinv] at hb
+    have ha : log (q * T) / π ≤ 0.5 * log (q * T) := by
+      rw [div_le_iff₀ pi_pos]
+      have hp : 2 ≤ π := by have := pi_gt_three; linarith
+      nlinarith [mul_nonneg hL (sub_nonneg.mpr hp)]
+    have ha0 : 0 ≤ log (q * T) / π := div_nonneg hL pi_pos.le
+    nlinarith [mul_le_mul_of_nonneg_left hlogT ha0,
+      mul_le_mul_of_nonneg_right ha (show 0 ≤ 1 + log (q * T) by linarith)]
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.one_le
+  have hL : 0 ≤ log (q * T) := log_nonneg (by nlinarith)
+  have hsqrt_budget (L : ℝ) (hL : 0 ≤ L) :
+      sqrt (0.5 * L ^ 2 + L + 17.7) ≤ L + 5 := by
+    rw [Real.sqrt_le_left (by linarith)]
+    nlinarith [sq_nonneg L]
+  have hs := (Real.sqrt_le_sqrt hi).trans (hsqrt_budget _ hL)
+  have hnTwo_nLog : Sec45.nTwo ≤ Sec45.nLog := by
+    have hp := Real.pi_gt_three
+    have hg := LeanLab.Helfgott2013.GammaFine.gamma_gt_fine
+    have hl := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+    have hs := Real.sqrt_nonneg π
+    have hb : 8 ≤ π ^ 2 + 2 * eulerMascheroniConstant ^ 2 +
+        8 * eulerMascheroniConstant * log 2 + 8 * log 2 ^ 2 := by
+      nlinarith [sq_nonneg eulerMascheroniConstant, sq_nonneg (log 2),
+        mul_nonneg (show 0 ≤ eulerMascheroniConstant by linarith) hl.le]
+    unfold Sec45.nTwo Sec45.nLog
+    nlinarith [mul_nonneg hs (sub_nonneg.mpr hb)]
+  have hlogcoeff : log (2 * π * sqrt (exp 1)) ≤ 3 := by
+    rw [log_mul (by positivity) (by positivity), Real.log_sqrt (exp_pos 1).le, log_exp]
+    have hp : 2 * π ≤ (2 : ℝ) ^ 3 := by have := Real.pi_lt_four; norm_num; linarith
+    have hl := log_le_log (by positivity : 0 < 2 * π) hp
+    rw [log_pow] at hl
+    norm_num only [Nat.cast_ofNat] at hl
+    have htwo := Real.log_two_lt_d9
+    linarith
+  have hfive : 5 * (sqrt Sec45.nTwo + sqrt Sec45.nLog) ≤
+      17.21 * sqrt Sec45.nLog - log (2 * π * sqrt (exp 1)) * sqrt Sec45.nTwo := by
+    have h := Real.sqrt_le_sqrt hnTwo_nLog
+    have ha := Real.sqrt_nonneg Sec45.nTwo
+    have hb := Real.sqrt_nonneg Sec45.nLog
+    have hc := mul_le_mul_of_nonneg_right hlogcoeff ha
+    nlinarith
+  have hc := mul_le_mul_of_nonneg_right hfive (sqrt_nonneg T)
+  have htail : 0 ≤ 2.15581 * (0.5 * log q + 17.7) := by
+    have := log_nonneg hq
+    positivity
+  have hm := mul_le_mul_of_nonneg_right hs
+    (show 0 ≤ sqrt Sec45.nTwo * sqrt T + sqrt Sec45.nLog * sqrt T by positivity)
+  nlinarith
 
 /-- What the two leaves give together: the Cauchy Schwarz product with the restated Gaussian
 moment leaf. CONDITIONAL ON gaussian_moment_sum_bound. This is the left side of
@@ -236,6 +401,6 @@ theorem middle_mass_bound (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
       (sqrt Sec45.nTwo + sqrt Sec45.nLog) * sqrt T * log (q * T) +
       (17.21 * sqrt Sec45.nLog - log (2 * π * sqrt (exp 1)) * sqrt Sec45.nTwo) * sqrt T +
       2.15581 * (0.5 * log q + 17.7) := by
-  sorry
+  exact Decomp526a.middle_mass_bound q χ hχ δ T hT hzeros
 
 end LeanLab.HelfgottMajor.DecompJ1153

@@ -23,6 +23,7 @@ import LeanLab.AlmostPrimes.Statements
 import LeanLab.ChenExplicit.Reductions
 import LeanLab.ChenExplicit.TwinCNumeric
 import LeanLab.ChenExplicit.Assembly
+import LeanLab.ChenExplicit.AssemblyT
 
 namespace LeanLab.AlmostPrimes
 
@@ -32,7 +33,22 @@ open Real
 for even `N > exp (exp 32.7)`, `π₂(N) > 2·10⁻⁴ U_N N / log² N`.  HARD: this is the whole
 explicit weighted sieve of the paper, Theorems 44, 50, 51 and the Section 9 numerics; the lab
 has it conditionally as `LeanLab.ChenExplicit.BJS3_of_sieveBounds`.  Pure citation. -/
-theorem leaf_bjs_theorem3 : LeanLab.ChenExplicit.BJS3 := by sorry
+theorem leaf_bjs_theorem3 : LeanLab.ChenExplicit.BJS3 := by
+  -- Attempt: BJS3 is BJS3At (327 / 10) definitionally (Statements.lean, AssemblyT.lean).
+  -- BJS3At_of_sieveBounds (AssemblyT.lean) reduces BJS3At (327 / 10) to chen_3270's
+  -- inputs Thm44At (327 / 10) cA3270, Thm50At (327 / 10) cQ3270,
+  -- Thm51At (327 / 10) cB3270 plus MarginAt (327 / 10). MarginAt is proved by
+  -- margin_3270 (AssemblyT3270.lean), but the three sieve bounds are cited hypotheses:
+  -- git grep over LeanLab shows them only as assumptions
+  -- (AssemblyT3270.chen_3270, BJSThm5Chain, BJSCor4At3273), with no proof anywhere,
+  -- and Statements.lean marks bjs_chen_3273 cited and conditional on them (FINDING F-0023).
+  -- Mathlib has only Selberg upper-bound sieves (BoundingSieve); no weighted linear
+  -- sieve lower bound is available. The attempt stalls on hA : Thm44At (327 / 10) cA3270,
+  -- hQ : Thm50At (327 / 10) cQ3270 and hB : Thm51At (327 / 10) cB3270, which do not exist.
+  -- This leaf is left as sorry with a BLOCKED line in PROGRESS.md;
+  -- every helper below it keeps its proof.
+  have hBJS3At : LeanLab.ChenExplicit.BJS3At (327 / 10) := by sorry
+  exact hBJS3At
 
 /-- LEAF: the twin prime constant `C₂ = ∏_{p > 2} (1 - 1/(p-1)²)` of equation (2) of BJS 2022 is
 at least `1/2`; numerically `C₂ ≈ 0.6601`.  MEDIUM: the factors lie in `(0, 1]` and are indexed

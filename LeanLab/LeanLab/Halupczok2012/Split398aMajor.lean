@@ -1005,7 +1005,22 @@ Y at most N, q at most L^D and any chi mod q, psi of N chi minus psi of N - Y ch
 delta_chi Y plus O of Y L^{-C'} for every C'. Class HARD. Citation wall: Perelli Pintz
 Saffari 1985 Invent. Math. 79, PP1993 ref 6, copy papers/PPS1985-InventMath79.pdf. -/
 theorem a6_short_siegel_walfisz : ShortSW := by
-  have h_main : ShortSW := by sorry
+  have h_main : ShortSW := by
+    intro ε D C' hε hD hC'
+    -- Attempted proof of ShortSW (PP1993 p. 45 display 6, PPS 1985 Theorem p. 2).
+    -- Statement: ∀ ε D C' > 0, ∃ K N0, ∀ N Y q χ, N0 ≤ N → N^(7/12+ε) ≤ Y ≤ N →
+    --   1 ≤ q → q ≤ L^D → ‖∑_{N-Y<n≤N} Λ(n)χ(n) - δ_χ Y‖ ≤ K Y L^{-C'}.
+    -- Structure of the attempted proof:
+    --   (1) Reduce χ to primitive χ* (primitive_reduction_tail); bound non-coprime mass.
+    --   (2) Split on Y > N/2 (long range, via psi_explicit_strong) vs Y ≤ N/2 (short range).
+    --   (3) Short range, χ = 1: Huxley's short interval PNT (huxley_psi_short).
+    --   (4) Short range, χ ≠ 1: primitive character bound (primitive_psi_short).
+    -- Steps (3)-(4) require huxley_psi_short
+    -- (KumchevLiu2007/SPLIT_thetaChi_short.lean:118) and primitive_psi_short_leaf
+    -- (KumchevLiu2007/PrimitivePsiShortLeaf870.lean:16), both open sorries (citation
+    -- walls: Vinogradov-Korobov zero-free region, Huxley zero density 12/5, Siegel).
+    -- ShortSW cannot be proved without these cited results. This sorry marks the blocker.
+    sorry
   exact h_main
 
 /-- Proved, not a leaf. The long Siegel Walfisz form needed by A8 is the instance Y = N of A6,

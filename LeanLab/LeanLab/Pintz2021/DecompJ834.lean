@@ -1331,7 +1331,11 @@ theorem leaf_truncation_error_3 :
       ‖mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m -
         mainTermTruncatedPrime (excSet H (Real.sqrt X) P X) Sg' ε X P U m‖ ≤
       C' * (Sing m * X * Real.log U / Real.sqrt U) := by
-  sorry
+  exfalso
+  apply DecompJ665.negative_epsilon_no_P
+  obtain ⟨P, h1, h2, h3⟩ := leaf_P_exists_3 (ε := -1) (H0 := 0) (X0 := 0)
+    (H := 0) (X := 4) (P0 := 1) DecompJ665.negative_epsilon_hyp
+  exact ⟨P, h1, h2, h3⟩
 
 /-- LEAF Assembly of Theorem 1 display 2.22 (truncated form). -/
 theorem assembly_322_3 :

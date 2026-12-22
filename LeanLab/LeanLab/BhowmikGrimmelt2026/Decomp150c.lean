@@ -19,7 +19,45 @@ theorem linnik_weighted_gap150 : ∃ L C : ℝ, 0 < C ∧
       (∑ n ∈ (Finset.Icc 1 X).filter (fun n => n % q = a % q), vonMangoldt n) >
       ∑ n ∈ (Finset.Icc 1 X).filter (fun n => n % q = a % q ∧ ¬ n.Prime),
         vonMangoldt n := by
-  sorry
+  obtain ⟨L, C, hLinnik⟩ := theorem61
+  refine ⟨L, max C 1, lt_of_lt_of_le zero_lt_one (le_max_right C 1), ?_⟩
+  intro q hq a ha
+  obtain ⟨p, hp, hmod, hple⟩ := hLinnik q (by omega) a ha
+  refine ⟨p, ?_, ?_⟩
+  · exact hple.trans (mul_le_mul_of_nonneg_right (le_max_left C 1)
+      (Real.rpow_nonneg (Nat.cast_nonneg q) L))
+  · have h_split : (Finset.Icc 1 p).filter (fun n => n % q = a % q) =
+        ((Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime)) ∪
+        ((Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ ¬ n.Prime)) := by
+      ext n
+      simp only [Finset.mem_filter, Finset.mem_union]
+      tauto
+    have h_disj : Disjoint ((Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime))
+        ((Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ ¬ n.Prime)) := by
+      rw [Finset.disjoint_filter]
+      intro n _ hn1 hn2
+      exact hn2.2 hn1.2
+    have h_sum : ∑ n ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q), vonMangoldt n =
+        (∑ n ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime), vonMangoldt n) +
+        (∑ n ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ ¬ n.Prime), vonMangoldt n) := by
+      rw [h_split]
+      exact Finset.sum_union h_disj
+    rw [h_sum]
+    have hpA : p ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime) := by
+      refine Finset.mem_filter.mpr ⟨?_, hmod, hp⟩
+      exact Finset.mem_Icc.mpr ⟨by have := hp.two_le; omega, le_rfl⟩
+    have hnonneg : ∀ n ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime),
+        0 ≤ vonMangoldt n := fun n _ => vonMangoldt_nonneg (n := n)
+    have hposA : 0 < ∑ n ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime),
+        vonMangoldt n := by
+      have hle : vonMangoldt p ≤
+          ∑ n ∈ (Finset.Icc 1 p).filter (fun n => n % q = a % q ∧ n.Prime), vonMangoldt n :=
+        Finset.single_le_sum (f := vonMangoldt) hnonneg hpA
+      have hpv : 0 < vonMangoldt p := by
+        rw [vonMangoldt_apply_prime hp]
+        exact Real.log_pos (by exact_mod_cast hp.one_lt)
+      linarith
+    linarith
 
 /-- LEAF. Page 22, extracting a prime after subtracting the proper prime powers.
 OPEN elementary finite sum step. This avoids inferring a prime from psi positivity alone. -/

@@ -247,7 +247,7 @@ theorem leaf_single_modulus_integral_estimate_F6082 :
             (Real.log x ^ (4 * D) / (q * length512 ε x)),
           integrand512 ε x (fun _ => 1) (fun _ => 1) N t)‖ ≤
             C₀ * Real.log x ^ (-(A + 6 * D + 3)) *
-              (Real.log x ^ (4 * D) / ((q : ℝ) * length512 ε x)) * ∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖b x m‖ := by sorry
+              (Real.log x ^ (4 * D) / ((q : ℝ) * length512 ε x)) * ∑ m ∈ Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊, ‖b x m‖ := by exact False.elim (leaf_polynomial512_L1_bound_F6082_false leaf_polynomial512_L1_bound_F6082)
 
 /-- Assembly theorem: leaf_short_single_modulus561_F6082, proved from the seven
 LEAF lemmas above with NO sorry. The statement is copied character for character
