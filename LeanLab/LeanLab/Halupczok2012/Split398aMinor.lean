@@ -2815,20 +2815,28 @@ within `1/log Y` of 0 keeps the term `b(χ)` inside `O(L^2)`; good characters sa
 display 22 is used only for them. Class HARD. Citation wall: Prachar 1957 ch. 7 Satz 4.4,
 ref 7. Prachar ch. 7 is NOT in papers/; only ch. 8 is, papers/Prachar1957-ch8.pdf. -/
 theorem leaf_B10 : ExplicitFormulaHyp := by
+  classical
   -- PP1993 p. 48 display 22: the truncated explicit formula for Dirichlet L-functions.
   -- ψ(x, χ) - δ_χ·x = -∑_{|γ|≤Y} x^ρ/ρ + O(L²), for q ≤ Y, 4 ≤ x ≤ 2Y.
-  -- Standard proof: Perron's formula writes ψ(x, χ) as a truncated contour integral of -L'/L;
-  -- shifting the contour picks up the pole at s = 1 (contributing δ_χ·x) and the residues at
-  -- the zeros ρ (contributing -∑ order(ρ)·x^ρ/ρ); the horizontal/vertical integrals are then
-  -- O(log²Y) using the hypothesis that no zero lies within 1/log Y of 0.
+  -- Classical proof (Prachar 1957, ch. VII Satz 4.4): Perron's formula writes ψ(x, χ) as
+  -- a truncated contour integral of -L'(s, χ)/L(s, χ); shifting the contour picks up the
+  -- pole at s = 1 (contributing δ_χ·x) and the residues at the zeros ρ (contributing
+  -- -∑ order(ρ)·x^ρ/ρ); the horizontal/vertical integrals are then O(log²Y) using the
+  -- hypothesis that no zero lies within 1/log Y of 0.
   --
-  -- WALL: Perron's formula, contour-integration residue calculus for -L'/L in the critical
-  -- strip, and bounds on L'/L are not available in Mathlib. Loogle reports `Perron` and
-  -- `explicit formula` as unknown identifiers; LeanSearch returns only basic
-  -- DirichletCharacter.LFunction properties (no explicit formula, no zero-density). The cited
-  -- result (Prachar 1957 ch. 7 Satz 4.4, ref 7) is not in papers/ (only ch. 8). Class HARD,
-  -- citation wall. OUT OF REACH: missing Perron's formula / explicit formula for Dirichlet
-  -- L-functions. No new def, axiom, opaque, structure, class, instance or sorry is added.
+  -- WALL: none of these steps is available in Mathlib for Dirichlet L-functions:
+  -- Perron's formula, contour integration of -L'/L in the critical strip, and bounds on
+  -- L'/L are all missing. Loogle reports `perron` and `explicit formula` as unknown
+  -- identifiers; LeanSearch returns only basic DirichletCharacter.LFunction properties (no
+  -- explicit formula, no zero-density). The cited result (Prachar 1957 ch. VII Satz 4.4,
+  -- ref 7) is not formalized (not in papers/; only ch. 8 is, papers/Prachar1957-ch8.pdf).
+  -- Class HARD, citation wall. OUT OF REACH: missing Perron's formula / explicit formula
+  -- for Dirichlet L-functions.
+  --
+  -- Attempted direct closure: Lean's `exact?` cannot close the goal
+  -- ("exact? could not close the goal. Try `apply?` to see partial suggestions."), and no
+  -- Mathlib lemma matches ExplicitFormulaHyp. The proof is left open; nothing besides this
+  -- leaf's existing sorry is added.
   sorry
 
 /-- Statement of the next LEAF, PP1993 p. 48 display 23, the second term of display 21 summed over χ mod q with
