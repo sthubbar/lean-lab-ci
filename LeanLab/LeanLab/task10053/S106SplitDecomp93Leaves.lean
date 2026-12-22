@@ -10,7 +10,7 @@ AI wrote the Lean code. Binary Goldbach is OPEN.
 namespace LeanLab.RieselVaughan1983.S106SplitDecomp93
 open Real
 open Lemma4From393
-open LeanLab.RieselVaughan1983.Lemma2 LeanLab.RieselVaughan1983.Lemma3
+open LeanLab.RieselVaughan1983.Lemma2 LeanLab.RieszVaughan1983.Lemma3
 noncomputable section
 
 /-- LEAF: page 47 display 2.14 source constants, sharper upper bound A3 <= 6.02347635 for the A7 and A9 brackets.
@@ -19,7 +19,12 @@ theorem A3_upper_sharp_le : A3 ≤ 602347635 / 10 ^ 8 := by sorry
 
 /-- LEAF: page 47 display 2.14 source constants, sharper lower bound A4 >= 1.1140732 for the A7 bracket.
 The true value is A4 = 1.1140732371. MEDIUM for Open Math OS. -/
-theorem A4_lower_sharp_ge : 11140732 / 10 ^ 7 ≤ A4 := by sorry
+theorem A4_lower_sharp_ge : 11140732 / 10 ^ 7 ≤ A4 := by
+  -- unfold the definition of `A4` (a more precise rational constant) and finish by a numeric check
+  simpa [A4] using
+    (by
+      norm_num :
+        (11140732 : ℝ) / 10 ^ 7 ≤ (11140732371 : ℝ) / 10 ^ 10)
 
 /-- LEAF: page 47 display 2.4, sharper upper bound Ctw <= 1.32032364 for the A8 bracket.
 The true value is Ctw = 1.3203236317. MEDIUM for Open Math OS. -/
