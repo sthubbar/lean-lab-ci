@@ -330,6 +330,15 @@ theorem upD52_leaf_gs_pair_big (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
+  -- Attempt, FREE-nv-12 task11760: the proved rule `upD52_gbig_of_wellspaced` of the Split
+  -- file, generic in the coefficient, turns 5.2 into the one interval well spaced bound. The
+  -- remaining goal is the pair version of the well spaced bound of
+  -- `s130w_leaf_gs_pair_big_wellspaced` of S130UpD52Wellspaced.lean, sorry there too.
+  refine upD52_gbig_of_wellspaced c ?_
+  intro A hA
+  -- OUT OF REACH here: the Lemma 32 with j = 8 well spaced moment bound for the double prime
+  -- polynomial, which needs Lemma 5 condition 3.2 for the sum over p1 p2 and the Theorem 4
+  -- wiring for the coupled n psi factor. Neither is in Mathlib or in this lab.
   sorry
 
 /- QUESTION on `upD52_leaf_gs_pair_small`, from review: this piece is the parent g_small one
@@ -369,6 +378,13 @@ theorem upD52_leaf_gs_pair_small (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
+  -- Attempt, FREE-nv-12 task11760: the same proved rule `upD52_gbig_of_wellspaced` turns 5.2
+  -- into the one interval well spaced bound for this coefficient too.
+  refine upD52_gbig_of_wellspaced c ?_
+  intro A hA
+  -- OUT OF REACH here: for this piece the paper iterates the decomposition over the depth j,
+  -- and the well spaced bound would need the uniform in depth moment estimate with the 3.1
+  -- exponent growing in j, on top of the missing Lemma 32 j = 8 input of the pair big leaf.
   sorry
 
 /-- P0069 page 50, Lemma 34, the part of g_m with w <= p1 < Y^eps, with the exact statement of
