@@ -22,6 +22,7 @@ Steps 1 and 4 and the case analysis are proved here; the three LEAF theorems car
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Linnik.Decomp498a
+import LeanLab.ExceptionalSet.DeuringHeilbronnSplit1129
 
 set_option maxHeartbeats 800000
 
@@ -48,7 +49,167 @@ theorem leaf_deuring_heilbronn_other_zero :
         ∀ ρ₁ ρ₂ : ℂ, χ.LFunction ρ₁ = 0 → χ.LFunction ρ₂ = 0 → ρ₁ ≠ ρ₂ →
           |ρ₁.im| ≤ T → |ρ₂.im| ≤ T → 1 - exceptionalStrip / Real.log T ≤ ρ₂.re →
           ρ₁.re < 1 - δ / Real.log T := by
-  sorry
+  classical
+  obtain ⟨c₁, c₂, hc₁, hc₂, hDH⟩ :=
+    LeanLab.ExceptionalSet.UpJ200.DeuringHeilbronnSplit1129.deuring_heilbronn_gallagher27_1129
+  have hE : 0 < exceptionalStrip := LeanLab.Linnik.Decomp466a.exceptionalStrip_pos
+  let D : ℝ := Real.exp 1 * c₁ * Real.exp (-(2 * exceptionalStrip / c₂))
+  have hDpos : 0 < D := by
+    dsimp [D]
+    positivity
+  let δ : ℝ := min (min c₁ exceptionalStrip) D / 2
+  have hδpos : 0 < δ := by
+    dsimp [δ]
+    exact div_pos (lt_min (lt_min hc₁ hE) hDpos) (by norm_num)
+  have hδc₁ : δ < c₁ := by
+    have h1 : min (min c₁ exceptionalStrip) D ≤ c₁ :=
+      (min_le_left _ _).trans (min_le_left _ _)
+    dsimp [δ]
+    linarith
+  have hδE : δ < exceptionalStrip := by
+    have h1 : min (min c₁ exceptionalStrip) D ≤ exceptionalStrip :=
+      (min_le_left _ _).trans (min_le_right _ _)
+    dsimp [δ]
+    linarith
+  have hδD : δ < D := by
+    have h1 : min (min c₁ exceptionalStrip) D ≤ D := min_le_right _ _
+    dsimp [δ]
+    linarith
+  refine ⟨δ, max 2 (Real.exp exceptionalStrip + 1), hδpos, ?_⟩
+  intro T hT q χ hp hq ρ₁ ρ₂ hz₁ hz₂ hne him₁ him₂ hlo₂
+  have hT2 : 2 ≤ T := le_trans (le_max_left _ _) hT
+  have hTexp : Real.exp exceptionalStrip < T := by
+    have h := le_trans (le_max_right _ _) hT
+    linarith
+  have hTpos : 0 < T := by linarith
+  have hlogT : 0 < Real.log T := Real.log_pos (by linarith : 1 < T)
+  have hEltlog : exceptionalStrip < Real.log T :=
+    (Real.lt_log_iff_exp_lt hTpos).mpr hTexp
+  let br := Classical.choose LeanLab.Linnik.Decomp1532b.page_real
+  have hEbr : exceptionalStrip ≤ br := (min_le_right _ _).trans (min_le_left _ _)
+  have hpage := (Classical.choose_spec LeanLab.Linnik.Decomp1532b.page_real).2
+  have hxE : (⟨q, χ⟩ : Σ n : ℕ, DirichletCharacter ℂ (n + 1)) ∈
+      LeanLab.Linnik.Decomp1532b.excSet exceptionalStrip T := by
+    refine ⟨?_, hp, ρ₂, hz₂, hlo₂, him₂⟩
+    simpa using hq
+  have hxbr := LeanLab.Linnik.Decomp1532b.excSet_mono hEbr hT2 hxE
+  have him₂0 : ρ₂.im = 0 := by
+    refine (hpage T hT2 ⟨q, χ⟩ hxbr).2 ρ₂ hz₂ ?_ him₂
+    have hdiv : exceptionalStrip / Real.log T ≤ br / Real.log T :=
+      div_le_div_of_nonneg_right hEbr hlogT.le
+    linarith
+  have hρ₂eq : ρ₂ = ((ρ₂.re : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [him₂0]
+  have hχne : χ ≠ 1 := by
+    intro hχ1
+    have hq0 : q = 0 := by
+      have h := hp
+      rw [DirichletCharacter.IsPrimitive, hχ1, DirichletCharacter.conductor_one] at h
+      omega
+    subst q
+    have hz2' : riemannZeta ρ₂ = 0 := by
+      simpa [DirichletCharacter.LFunction_modOne_eq] using hz₂
+    have hβz : riemannZeta (ρ₂.re : ℂ) = 0 := by
+      rw [← hρ₂eq]
+      exact hz2'
+    have hβpos : 0 < ρ₂.re := by
+      have h1 : exceptionalStrip / Real.log T < 1 := (div_lt_one hlogT).mpr hEltlog
+      linarith
+    have hβlt1 : ρ₂.re < 1 := by
+      by_contra hge
+      push_neg at hge
+      exact riemannZeta_ne_zero_of_one_le_re (s := ((ρ₂.re : ℝ) : ℂ))
+        (by simpa using hge) hβz
+    have hneg := (LeanLab.PNTPort.DirichletZF.riemannZeta_real_neg hβpos hβlt1).2
+    simp [hβz] at hneg
+  by_contra hcon
+  push_neg at hcon
+  have hρ₁E : 1 - exceptionalStrip / Real.log T ≤ ρ₁.re := by
+    have hdiv : δ / Real.log T ≤ exceptionalStrip / Real.log T :=
+      div_le_div_of_nonneg_right (le_of_lt hδE) hlogT.le
+    linarith
+  have hx₁E : (⟨q, χ⟩ : Σ n : ℕ, DirichletCharacter ℂ (n + 1)) ∈
+      LeanLab.Linnik.Decomp1532b.excSet exceptionalStrip T := by
+    refine ⟨?_, hp, ρ₁, hz₁, hρ₁E, him₁⟩
+    simpa using hq
+  have hx₁br := LeanLab.Linnik.Decomp1532b.excSet_mono hEbr hT2 hx₁E
+  have him₁0 : ρ₁.im = 0 := by
+    refine (hpage T hT2 ⟨q, χ⟩ hx₁br).2 ρ₁ hz₁ ?_ him₁
+    have hdiv : exceptionalStrip / Real.log T ≤ br / Real.log T :=
+      div_le_div_of_nonneg_right hEbr hlogT.le
+    linarith
+  have hρ₁eq : ρ₁ = ((ρ₁.re : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [him₁0]
+  set β₁ : ℝ := ρ₁.re with hβ₁def
+  set β₂ : ℝ := ρ₂.re with hβ₂def
+  have hρ₁eq' : ρ₁ = (β₁ : ℂ) := hρ₁eq
+  have hρ₂eq' : ρ₂ = (β₂ : ℂ) := hρ₂eq
+  have hβ₁ge : 1 - δ / Real.log T ≤ β₁ := hcon
+  have hβne : β₁ ≠ β₂ := by
+    intro hb
+    apply hne
+    rw [hρ₁eq', hρ₂eq', hb]
+  have hz₁' : χ.LFunction (β₁ : ℂ) = 0 := by
+    rw [← hρ₁eq']
+    exact hz₁
+  have hβ₁lt1 : β₁ < 1 := by
+    by_contra hge
+    push_neg at hge
+    exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχne)
+      (by simpa using hge) hz₁'
+  have hβ₁c₁ : 1 - c₁ / Real.log T < β₁ := by
+    have hlt : δ / Real.log T < c₁ / Real.log T :=
+      div_lt_div_of_pos_right hδc₁ hlogT
+    linarith
+  have hDHres := hDH T hT2 (q + 1) (inferInstance : NeZero (q + 1)) χ β₁
+    (by simpa using hq) hp hχne hβ₁c₁ hβ₁lt1 hz₁'
+  have hbound : ρ₂.re ≤ 1 - c₂ / Real.log T *
+      Real.log (Real.exp 1 * c₁ / ((1 - β₁) * Real.log T)) := by
+    refine hDHres.2 (q + 1) (inferInstance : NeZero (q + 1)) χ (by simpa using hq) hp
+      ρ₂ hz₂ him₂ ?_
+    intro hexc
+    have h2 : ρ₂ = (β₁ : ℂ) := hexc.2.2
+    exact hne (hρ₁eq'.trans h2.symm)
+  have hden_le : (1 - β₁) * Real.log T ≤ D := by
+    have h1 : 1 - β₁ ≤ δ / Real.log T := by linarith
+    have hmul := mul_le_mul_of_nonneg_right h1 hlogT.le
+    have h2 : (δ / Real.log T) * Real.log T = δ := div_mul_cancel₀ δ hlogT.ne'
+    rw [h2] at hmul
+    exact hmul.trans (le_of_lt hδD)
+  have hdenpos : 0 < (1 - β₁) * Real.log T := mul_pos (by linarith) hlogT
+  have hApos : 0 < Real.exp 1 * c₁ := by positivity
+  have hratio : Real.exp 1 * c₁ / D = Real.exp (2 * exceptionalStrip / c₂) := by
+    dsimp [D]
+    have hAne : (Real.exp 1 * c₁) ≠ 0 := ne_of_gt hApos
+    rw [div_eq_mul_inv, mul_inv, ← mul_assoc, mul_inv_cancel₀ hAne, one_mul]
+    rw [Real.exp_neg, inv_inv]
+  have hge_ratio : Real.exp (2 * exceptionalStrip / c₂) ≤
+      Real.exp 1 * c₁ / ((1 - β₁) * Real.log T) := by
+    rw [← hratio]
+    exact div_le_div_of_nonneg_left hApos.le hdenpos hden_le
+  have hlog_low : 2 * exceptionalStrip / c₂ ≤
+      Real.log (Real.exp 1 * c₁ / ((1 - β₁) * Real.log T)) := by
+    have hle := Real.log_le_log (Real.exp_pos (2 * exceptionalStrip / c₂)) hge_ratio
+    simpa using hle
+  have hlog_gt : exceptionalStrip <
+      c₂ * Real.log (Real.exp 1 * c₁ / ((1 - β₁) * Real.log T)) := by
+    have hmul := mul_le_mul_of_nonneg_left hlog_low hc₂.le
+    have h2 : c₂ * (2 * exceptionalStrip / c₂) = 2 * exceptionalStrip := by
+      field_simp
+    rw [h2] at hmul
+    linarith
+  have hbound' : ρ₂.re ≤ 1 -
+      (c₂ * Real.log (Real.exp 1 * c₁ / ((1 - β₁) * Real.log T))) / Real.log T := by
+    have h := hbound
+    rw [div_mul_eq_mul_div] at h
+    exact h
+  have hlt : 1 - (c₂ * Real.log (Real.exp 1 * c₁ / ((1 - β₁) * Real.log T))) /
+        Real.log T < 1 - exceptionalStrip / Real.log T := by
+    have hdiv : exceptionalStrip / Real.log T <
+        (c₂ * Real.log (Real.exp 1 * c₁ / ((1 - β₁) * Real.log T))) / Real.log T :=
+      div_lt_div_of_pos_right hlog_gt hlogT
+    linarith
+  linarith
 
 private lemma nmx_sigma_fst {k q : ℕ} {ψ : DirichletCharacter ℂ (k + 1)}
     {χ : DirichletCharacter ℂ (q + 1)}
