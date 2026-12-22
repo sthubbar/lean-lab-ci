@@ -2,6 +2,7 @@ import LeanLab.HardyLittlewood1923.Decomp354f
 import LeanLab.HardyLittlewood1923.Decomp296SquareMean
 import LeanLab.HardyLittlewood1923.Decomp296Transfer
 import LeanLab.HardyLittlewood1923.Decomp448b
+import LeanLab.HardyLittlewood1923.Decomp415b
 
 /-!
 AI wrote this Lean code for CODEX task354.
@@ -45,8 +46,8 @@ theorem coefficient_transfer {n : ℕ} (hn : 4 ≤ n) {E : ℝ} (hE : 0 ≤ E)
             ‖primeSeries (localY n (2 * π * (p : ℝ) / q + θ))‖ ^ 2) +
          (∑ q ∈ Icc 1 (Nat.sqrt n), ∑ p ∈ (range q).filter (fun p => p.Coprime q),
           ∫ θ in arcLeft (Nat.sqrt n) p q..arcRight (Nat.sqrt n) p q,
-            ‖localPhi n q θ‖ ^ 2)) := by
-  sorry
+            ‖localPhi n q θ‖ ^ 2)) :=
+  _root_.LeanLab.HardyLittlewood1923.Decomp415b.coefficient_transfer hn hE hbound
 
 /-- P0004 pages 22 to 25 equations 3.119, 3.131, 3.141 and 3.142.
 The exact transfer target follows from the two smaller OPEN leaves and the
