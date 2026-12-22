@@ -26,6 +26,10 @@ import LeanLab.BHP1997.SPLIT_upper_self_scaled_principal_distribution
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
 
+open private rgh_self_scaled_rough_centred_prefix_bound
+  d512_upper_self_scaled_deleted_centred_prefix_bound_split from
+    LeanLab.BHP1997.SPLIT_upper_self_scaled_conditions
+
 /-- Proved step, page 53 of P0069: at the self scale Y = m the raw coefficient equals the rough
 indicator psi(m, m^c4) plus the deleted part k_m minus its kept part. This is the subtraction of the
 displayed four term identity `upper_rough_four_term` from the definition of `upperRawWeight`. -/
@@ -57,7 +61,11 @@ theorem upper_self_scaled_rough_centred_prefix_bound
             ((ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) : ℝ) : ℂ) /
               Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := rgh_self_scaled_rough_centred_prefix_bound hω hz hε hε8 A hA
+  refine ⟨C, fun x hx t ht1 ht2 => ?_⟩
+  simpa only [upperC4, ← Complex.ofReal_div, ← Complex.ofReal_sub, ← Complex.ofReal_sum,
+    Complex.norm_real, Real.norm_eq_abs] using hC x hx t ht1 ht2
 
 /-- LEAF: the deleted part of the page 53 density of P0069, the set E not covered by Lemma 33.
 HARD, for Codex: k_m minus its kept part at the self scale, weighted by log m over log Y, has on each
@@ -76,7 +84,7 @@ theorem upper_self_scaled_deleted_centred_prefix_bound
               (upperK ε (m : ℝ) m - upperKept ε (m : ℝ) m) : ℝ) : ℂ) -
             ((upperDeletedIntegral ω ε : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact d512_upper_self_scaled_deleted_centred_prefix_bound_split h4 h9 hω hz hε hε8
 
 set_option maxHeartbeats 800000 in
 /-- The statement of `upper_self_scaled_principal_centred_prefix_bound` of the imported file,
