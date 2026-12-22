@@ -131,7 +131,20 @@ theorem partial_remainder_mean_square :
   refine ⟨max C 0, max X0 1, le_max_right _ _, ?_⟩
   intro X hX hX1 q _ hq a ha Y hY hY2
   have hξ : 0 < ξ X q := (hG.2.1 X q).1
+  have hξ2 : ξ X q ≤ 1 / 2 := (hG.2.1 X q).2
   have hpair := hC X ((le_max_left _ _).trans hX) q hq a ha
+  have hT_bound : X * ξ X q / 2 ≤ X := by
+    nlinarith [hξ2.le]
+  -- GMCxi gives: ∀ T, X*ξ/2 ≤ T ≤ X → ‖F X T q a‖ ≤ C * q² * T * X^ε
+  -- In particular at T = X: ‖F X X q a‖ ≤ C * q² * X * X^ε
+  have hF_X : ‖F X X q a‖ ≤ C * (q : ℝ) ^ 2 * X * X ^ ε := by
+    have hXleX : X ≤ X := le_refl X
+    exact hpair X hT_bound hXleX
+  -- The gap: connecting F (pair correlation of zeros) to the mean square of
+  -- partialR (exponential sum over von Mangoldt weights) requires the character
+  -- explicit formula and Gallagher's mean value lemma. Neither is formalized in
+  -- Mathlib or this codebase, so no derivation of the integral bound from hF_X
+  -- is available.
   sorry
 
 /-- Pages 358 and 359, Theorem 4 assembled with the actual integrals.
