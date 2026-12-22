@@ -1,4 +1,5 @@
 import LeanLab.Cai2002.SPLIT_leaf118TwoF_tail_card_ne_two
+import LeanLab.Cai2002.SPLIT_leaf118TwoF_card_four_simplex_approx_helpersB
 
 open Finset Real
 
@@ -1955,7 +1956,7 @@ theorem leaf118TwoF_card_four_simplex_approx (K : ℝ) (hK : 0 < K) (ε : ℝ) (
               D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅ ∧ T.card = 4),
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) * (F + ε / 2) := by
-  sorry
+  exact leaf118TwoF_card_four_simplex_approx_split K hK ε hε
 
 open Classical in
 /-- LEAF: Estimate the sorted five-variable logarithmic simplex integral by the part of the requested constant that does not involve epsilon. -/
