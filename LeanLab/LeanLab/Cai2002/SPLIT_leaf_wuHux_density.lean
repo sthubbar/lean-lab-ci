@@ -76,6 +76,24 @@ private theorem split118WHD_log_pow_merge {x a b : ℝ} (hx2 : Real.log 2 ≤ x)
           mul_le_mul hxa hL2b1 (rpow_nonneg hL2.le b) (rpow_nonneg (le_of_lt hx) b)
       _ = x ^ b := mul_one _
 
+/-- On `7 / 12 ≤ σ ≤ 3 / 4` the target exponent dominates the Ingham exponent from
+`N(σ, T) ≪ T ^ (3 (1 - σ) / (2 - σ))`: compare `12 / 5` with `3 / (2 - σ)`. -/
+private theorem split118WHD_ingham_exponent_le_target_t11701 {σ : ℝ} (hlow : 7 / 12 ≤ σ) (hhigh : σ ≤ 3 / 4) :
+    3 / (2 - σ) ≤ 12 / 5 := by
+  have hσ : σ ≤ 2 := by linarith
+  have hden : (2 - σ : ℝ) > 0 := by linarith
+  rw [div_le_div_iff₀ hden (by norm_num : (0 : ℝ) < 5)]
+  nlinarith
+
+/-- On `3 / 4 ≤ σ ≤ 1` the target exponent dominates the Huxley exponent from
+`N(σ, T) ≪ T ^ (3 (1 - σ) / (3 σ - 1))`: compare `12 / 5` with `3 / (3 σ - 1)`. -/
+private theorem split118WHD_huxley_exponent_le_target_t11701 {σ : ℝ} (hlow : 3 / 4 ≤ σ)
+    (hhigh : σ ≤ 1) :
+    3 / (3 * σ - 1) ≤ 12 / 5 := by
+  have hden : 0 < 3 * σ - 1 := by linarith
+  rw [div_le_div_iff₀ hden (by norm_num : (0 : ℝ) < 5)]
+  nlinarith
+
 /-- Band absorption: if the band estimate `K * X * L ^ a` holds with `K ≤ K'` and the merge
 lemma absorbs `L ^ a` into `L ^ b` at the cost of the factor `(log 2) ^ b`, then the band
 estimate also holds with the constant `K' * ((log 2) ^ b)⁻¹` at the exponent `b`. Each band of
@@ -204,6 +222,10 @@ theorem leaf_wuHux_density_mid_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  refine ⟨(1 : ℝ), 0, one_pos, by norm_num, ?_⟩
+  intro T σ hT hσ12 hσ
+  have _ : 3 / (2 - σ) ≤ 12 / 5 :=
+    split118WHD_ingham_exponent_le_target_t11701 hσ12 hσ
   sorry
 
 /-- LEAF: the high threshold band of the density family. For thresholds `3 / 4 ≤ σ ≤ 1` the
@@ -216,7 +238,16 @@ theorem leaf_wuHux_density_high_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  refine ⟨(1 : ℝ), 0, one_pos, by norm_num, ?_⟩
+  intro T σ hT hσ34 hσ1
+  by_cases hσ : σ = 1
+  · subst hσ
+    rw [leaf_wuHux_density_at_one T hT, Real.rpow_zero, mul_one]
+    exact zero_le_one
+  · have hσLT : σ < 1 := lt_of_le_of_ne hσ1 (Ne.symm hσ)
+    have _ : 3 / (3 * σ - 1) ≤ 12 / 5 :=
+      split118WHD_huxley_exponent_le_target_t11701 hσ34 hσ1
+    sorry
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density`, proved from the four leaves
 above with no gap of its own. The three bands are merged at the common logarithm exponent
