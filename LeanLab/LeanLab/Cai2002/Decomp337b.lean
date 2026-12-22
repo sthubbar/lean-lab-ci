@@ -1569,7 +1569,34 @@ theorem leaf337_wu_uniform (A : ℝ) (hA : 0 < A) :
       (∀ e ∈ E, 0 < e ∧ (e : ℝ) < (N : ℝ) ^ (2 / 3 : ℝ)) →
       (∑ d ∈ (Icc 1 ⌊sw2Level337 N B⌋₊).filter (fun d => N.Coprime d), swWu337 N d E) ≤
         K * (N : ℝ) ^ (0.95 : ℝ) / log N ^ A := by
-  sorry
+  -- Attempt at Wu 1993 Lemma 4 (uniform form). This is a Bombieri-Vinogradov type
+  -- mean value estimate for primes in short intervals in arithmetic progressions,
+  -- uniform in the modulus d and in the coefficient support E.
+  --
+  -- The needed analytic input: a uniform short interval prime number theorem in
+  -- arithmetic progressions with bounded coefficient families, i.e. cancellation in
+  --   sum over e in E of (switchedLocalCount337 N e d - switchedLiTerm337 N e / phi(d))
+  -- summed over d <= floor(sw2Level337 N B) coprime to N,
+  -- where sw2Level337 N B = N^0.45 / log^B N.
+  --
+  -- Mathlib has only fixed-modulus PNT in AP (Nat.isEquivalent_card_prime_modEq),
+  -- no uniform short interval mean value theorem. LeanSearch returned HTTP 500.
+  -- Loogle confirms only fixed-modulus results.
+  --
+  -- Attempted routes (all blocked, recorded in PROGRESS.md 2026-11-28 CODEX task713):
+  --   1. Bounded Wu wrapper: reduces only to Wu Theorem 2 as an explicit cited hypothesis,
+  --      not a proof of that input.
+  --   2. Fixed coefficient WuMeanValue118 interface: proved uniformity obstruction
+  --      prevents substituting an N-dependent coefficient family into that statement.
+  --   3. Elementary indicator bound plus harmonic square sum: controls coefficients but
+  --      not cancellation in the short interval progression error; zero-support
+  --      specialization is valid but supplies no bound uniform over all supports.
+  --
+  -- The crucial cancellation estimate (uniform short interval mean value theorem for
+  -- primes in AP with bounded coefficient families) is missing and left as sorry below.
+  have h_missing_uniform_mean_value : False := by sorry
+  exfalso
+  exact h_missing_uniform_mean_value
 
 /-- Page 603 display 4.12 for the switched coefficient g of page 603, from the cited
 uniform Wu input leaf337_wu_uniform. -/
