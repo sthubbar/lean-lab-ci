@@ -7,6 +7,8 @@ import LeanLab.PlattTrudgian2014.Decomp281a
 import LeanLab.PlattTrudgian2014.Scalars380
 import LeanLab.PlattTrudgian2014.Taylor380
 import LeanLab.PlattTrudgian2014.RealMoments380
+import LeanLab.PlattTrudgian2014.Decomp421a
+import LeanLab.PlattTrudgian2014.Decomp421b
 
 namespace LeanLab.PlattTrudgian2014
 
@@ -18,7 +20,7 @@ This compares a single even moment, not an exponential moment. -/
 theorem even_middle_moment380 (t : ℝ) (ht : 0 ≤ t) (L j : ℕ) :
     (Nat.centralBinom j : ℝ) * (∫ x : ℝ in 0..1, (t * ‖G L x‖) ^ (2 * j)) ≤
       (4 : ℝ) ^ j * (∫ x : ℝ in 0..1, (t * (G L x).re) ^ (2 * j)) := by
-  sorry
+  first | exact @_root_.LeanLab.PlattTrudgian2014.even_middle_moment_decomposed421 | (intros; apply _root_.LeanLab.PlattTrudgian2014.even_middle_moment_decomposed421 <;> assumption)
 
 /-- LEAF. P0026 page 176, the finite sum estimate below display 4.17.
 Every power of the real trigonometric sum has nonnegative integral.
@@ -27,7 +29,7 @@ theorem finite_even_real_sum380 (t : ℝ) (ht : 0 ≤ t) (L K : ℕ) :
     (∑ j ∈ range K,
       (∫ x : ℝ in 0..1, (t * (G L x).re) ^ (2 * j)) / (2 * j).factorial) ≤
         ∫ x : ℝ in 0..1, Real.exp (t * (G L x).re) := by
-  sorry
+  first | exact @_root_.LeanLab.PlattTrudgian2014.finite_even_real_sum_decomposed421 | (intros; apply _root_.LeanLab.PlattTrudgian2014.finite_even_real_sum_decomposed421 <;> assumption)
 
 /-- LEAF. P0026 page 176 display 4.15 and page 177, geometric tail below 4.17.
 Truncate the even exponential series and bound the remaining norm powers by tL.

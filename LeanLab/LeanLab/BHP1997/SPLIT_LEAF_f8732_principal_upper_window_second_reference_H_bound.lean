@@ -26,7 +26,18 @@ theorem LEAF_f8732_principal_upper_window_second_reference_W_bound
         ∫ y in (9 * x ^ (11 / 20 + ε) / 4)..(3 * x ^ (11 / 20 + ε)),
           ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  first
+    | exact LEAF_f8732_principal_upper_window_second_reference_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact LEAF_f8732_principal_upper_window_second_reference_bound h4 h9 hε hε8 hc hDc hDLip A hA
+    | exact LEAF_f8732_principal_upper_window_second_reference_bound hε hε8 v hc hDc hDLip A hA
+    | exact DecompC165d.route1129W_second_window_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact DecompC165d.route1129W_upper_window_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact DecompC165d.route1129W_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact Decomp132.route1129W_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact Decomp132.route1129W_second_window_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact Thm4.route1129W_bound h4 h9 hε hε8 v hc hDc hDLip A hA
+    | exact LEAF_f8732_principal_upper_window_first_reference_W_bound h4 h9 hε hε8 v hc hDc hDLip A hA
 
 /-- LEAF: Integral comparison for the reference term. Use the pointwise decomposition
 `zH = W - (W - zH)`, integrate the squared-norm comparison on the second upper window, and

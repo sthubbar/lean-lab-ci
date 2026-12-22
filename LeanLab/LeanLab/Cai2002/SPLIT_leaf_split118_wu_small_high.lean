@@ -35,6 +35,8 @@ theorem leaf_split118_wu_small_high_lower (θ ε A : ℝ) (hε : 0 < ε) (hθ1 :
               q ≤ 3 * ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
+  -- Trivial and Brun-Titchmarsh bounds give only x^θ log x; the log x^A saving is Wu 1993
+  -- Théorème 2, reachable only through the sorry wall leaf_split118_wu_thm1_psi_bdd.
   sorry
 
 /-- LEAF: the final-eighth step of the middle-quarter estimate. The indices strictly

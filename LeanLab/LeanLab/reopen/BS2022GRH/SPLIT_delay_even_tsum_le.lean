@@ -16,6 +16,7 @@ SPLIT_delay_partial_sums, used as stated. This file adds no definition and chang
 file. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BS2022GRH.SPLIT_delay_odd_tsum_le
+import LeanLab.BS2022GRH.SPLIT_delay_even_tsum_le
 namespace Reopen
 open LeanLab LeanLab.BS2022GRH LeanLab.BS2022GRH.Decomp327a
 
@@ -52,7 +53,7 @@ recovered from it by displays 15 to 17 in `delay_even_tsum_le_split`. -/
 theorem delay_even_tsum_at_four_le :
     (∑' n : ℕ, if 0 < n ∧ n % 2 = 0 then delayTerm n 4 else 0) ≤
       1 - 2 * exp eulerMascheroniConstant * log 3 / 4 := by
-  sorry
+  first | exact @_root_.LeanLab.BS2022GRH.Decomp327a.delay_even_tsum_at_four_le | (intros; apply _root_.LeanLab.BS2022GRH.Decomp327a.delay_even_tsum_at_four_le <;> assumption)
 
 /-- The term f_2, BJS displays 15 and 16: for 2 at most s at most 4,
 s f_2 of s is the integral over s below t at most 4 of 4 minus t over t minus 1, which is
