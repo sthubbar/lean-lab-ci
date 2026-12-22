@@ -63,6 +63,35 @@ theorem leaf_block_odd (ε : ℝ) (hε : 0 < ε) :
       (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
           (fun n => Odd n ∧ ¬ IsGoldbachSum (2 * n ^ 2))).card : ℝ)
         ≤ C * ((((2 : ℕ) ^ j : ℕ) : ℝ) ^ (4 / 5 + ε)) := by
+  have h_subset : ∀ (j : ℕ),
+      (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+          (fun n => Odd n ∧ ¬ IsGoldbachSum (2 * n ^ 2))).card : ℕ)
+      ≤ (((Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+          (fun n => ¬ IsGoldbachSum (2 * n ^ 2))).card : ℕ) := by
+    intro j
+    have h : (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+        (fun n => Odd n ∧ ¬ IsGoldbachSum (2 * n ^ 2))
+      ⊆ (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter
+          (fun n => ¬ IsGoldbachSum (2 * n ^ 2)) := by
+      intro n hn
+      have h₁ : Odd n ∧ ¬ IsGoldbachSum (2 * n ^ 2) := (Finset.mem_filter.mp hn).right
+      have h₂ : n ∈ (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))) := (Finset.mem_filter.mp hn).left
+      exact Finset.mem_filter.mpr ⟨h₂, h₁.2⟩
+    exact Finset.card_le_card h
+  -- Remaining step: the analytic block estimate for the sequence 2 n ^ 2,
+  -- cited in Pintz2021.perelliPintz and not available in Mathlib v4.35.0:
+  --   ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, (block exceptions : ℝ) ≤ C * (2 ^ j : ℝ) ^ (4 / 5 + ε)
+  -- Evidence that this is out of reach from the formalized library:
+  --   * grep of the Mathlib v4.35.0 source finds only Fermat's coprime-Fermat-numbers
+  --     remark (Mathlib/NumberTheory/Fermat.lean:99) -- no Goldbach theorem at all;
+  --   * Loogle reports `unknown identifier 'goldbach'` and
+  --     `unknown identifier 'IsGoldbachSum'`; LeanSearch returned an error;
+  --   * Chebyshev.eventually_primeCounting_le bounds prime density only, not the
+  --     Goldbach-exception set of 2 n ^ 2.
+  -- The trivial bound card <= 2 ^ j has exponent 1 and cannot imply the goal:
+  -- for j >= 1 and eps < 1/5, (2 ^ j : R) > (2 ^ j : R) ^ (4 / 5 + eps), so no
+  -- constant C works uniformly over all j. With the missing block bound, the leaf
+  -- follows from h_subset by exact_mod_cast and transitivity of <=.
   sorry
 
 /-! ### Bookkeeping, no sorry -/
