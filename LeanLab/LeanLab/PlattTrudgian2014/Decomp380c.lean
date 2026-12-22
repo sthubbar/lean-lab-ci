@@ -6,6 +6,7 @@ import LeanLab.PlattTrudgian2014.Decomp281b
 import LeanLab.PlattTrudgian2014.Scalars380
 import LeanLab.PlattTrudgian2014.BlockPressure
 import LeanLab.PlattTrudgian2014.RealMoments380
+import LeanLab.PlattTrudgian2014.Decomp421c
 
 namespace LeanLab.PlattTrudgian2014
 
@@ -18,7 +19,7 @@ theorem real_moment_supermultiplicative380 (t : ℝ) (ht : 0 ≤ t) (m n : ℕ) 
     (∫ x : ℝ in 0..1, Real.exp (t * (G m x).re)) *
       (∫ x : ℝ in 0..1, Real.exp (t * (G n x).re)) ≤
         ∫ x : ℝ in 0..1, Real.exp (t * (G (m + n) x).re) := by
-  sorry
+  first | exact @_root_.LeanLab.PlattTrudgian2014.real_moment_supermultiplicative_decomposed421 | (intros; apply _root_.LeanLab.PlattTrudgian2014.real_moment_supermultiplicative_decomposed421 <;> assumption)
 
 /-- LEAF. P0026 page 174 display 4.10 and its nonnegative coefficient proof.
 Also HBP arXiv math/0201299 pages 29 to 31, displays 43 to 46, at direction one.
