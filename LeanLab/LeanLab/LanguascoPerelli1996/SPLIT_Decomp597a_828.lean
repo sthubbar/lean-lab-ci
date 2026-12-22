@@ -1,3 +1,4 @@
+import LeanLab.LanguascoPerelli1996.Helpers597a_k7q2
 import LeanLab.Perelli1996.Decomp582a
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.PSeries
@@ -2570,7 +2571,7 @@ theorem leaf_corrected_initial_character_mean :
           ‖LeanLab.Perelli1996.Decomp582a.twistedRemainder M χ η +
             (if χ = 1 then 1 else 0)‖ ^ 2) ≤
         C * ((M : ℝ) * Real.log (M : ℝ) ^ 4 / ((q : ℝ) * Q)) := by
-  sorry
+  exact corrected_initial_character_mean_k7q2
 
 /-- LEAF KPP1993 pages 278 and 279 displays 6 through 8 with P0071 page 359. Class MEDIUM.
 Under GRH, the sum over reduced residues of the stopped remainder mean squares
