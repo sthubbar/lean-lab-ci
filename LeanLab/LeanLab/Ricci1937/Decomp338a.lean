@@ -15,7 +15,7 @@ attribute [local instance] Classical.propDecidable
 
 /-- Auxiliary degree form of second memoir page 97 formula 15.7.
 The retained old coefficient convolves with the new block symmetric coefficient. -/
-lemma decomp338_retained_degree_convolution (x : ℕ → ℝ) (P B : Finset ℕ)
+lemma decomp338_retained_degree_convolution_338a (x : ℕ → ℝ) (P B : Finset ℕ)
     (hPB : Disjoint P B) (A : Finset ℕ → Prop) [DecidablePred A] (k : ℕ) :
     (∑ V ∈ (P ∪ B).powerset.filter (fun V => A (V ∩ P) ∧ V.card = k),
       ∏ p ∈ V, x p) =
@@ -95,7 +95,7 @@ lemma decomp338_retained_degree_tendsto (x : ℕ → ℕ → ℝ)
         (∑ S ∈ (P n).powerset.filter (fun S => A n S ∧ S.card = j), ∏ p ∈ S, x n p) *
           esymm (x n) (B n) (k - j)) := by
     funext n
-    exact decomp338_retained_degree_convolution (x n) (P n) (B n) (hPB n) (A n) k
+    exact decomp338_retained_degree_convolution_338a (x n) (P n) (B n) (hPB n) (A n) k
   rw [hh]
   apply tendsto_finsetSum
   intro j hj
@@ -109,7 +109,7 @@ def decomp338PrimeCoeff (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ) (n k : ℕ
   ∑ S ∈ (decomp305PrimeFamily w c n).filter (fun S => S.card = k), ∏ p ∈ S, x p
 
 /-- Second memoir page 97 formula 15.7 for the actual decreasing prime family. -/
-lemma decomp338_prime_coeff_step (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
+lemma decomp338_prime_coeff_step_338a (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
     (hc : Antitone c) (n k : ℕ) (hw : c n ≤ w) (hk : k ≤ 2 * (n + 1) + 1) :
     decomp338PrimeCoeff x w c (n + 1) k =
       ∑ j ∈ range (k + 1), decomp338PrimeCoeff x w c n j *
@@ -133,7 +133,7 @@ lemma decomp338_prime_coeff_step (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
     · rintro ⟨hV, hA, hVk⟩
       exact ⟨⟨hV, hA, by omega⟩, hVk⟩
   unfold decomp338PrimeCoeff
-  rw [hfilter, decomp338_retained_degree_convolution x P B hPB]
+  rw [hfilter, decomp338_retained_degree_convolution_338a x P B hPB]
   apply sum_congr rfl
   intro j hj
   congr 1
@@ -152,7 +152,7 @@ lemma decomp338_prime_coeff_step (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
 
 /-- Second memoir page 97 formula 15.5 for the actual retained prime family.
 Grouping by degree keeps the signed head exact. -/
-lemma decomp338_prime_head_by_degree (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ) (n : ℕ) :
+lemma decomp338_prime_head_by_degree_338a (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ) (n : ℕ) :
     (∑ S ∈ decomp305PrimeFamily w c n, (-1 : ℝ) ^ S.card * ∏ p ∈ S, x p) =
       ∑ k ∈ range (2 * (n + 1)), (-1 : ℝ) ^ k * decomp338PrimeCoeff x w c n k := by
   symm
@@ -172,7 +172,7 @@ lemma decomp338_prime_head_by_degree (x : ℕ → ℝ) (w : ℕ) (c : ℕ → �
 
 /-- Auxiliary scaling identity for second memoir page 97 formula 15.7.
 The integer convolution becomes the factorial convolution after removing its scale. -/
-lemma decomp338_scaled_convolution (a : ℕ → ℕ) (t k : ℕ) :
+lemma decomp338_scaled_convolution_338a (a : ℕ → ℕ) (t k : ℕ) :
     ((∑ j ∈ range (k + 1),
       (k.factorial / (j.factorial * (k - j).factorial)) * a j * t ^ (k - j) : ℕ) : ℝ) /
       ((100 : ℝ) ^ k * (k.factorial : ℝ)) =
@@ -193,7 +193,7 @@ lemma decomp338_scaled_convolution (a : ℕ → ℕ) (t k : ℕ) :
 
 /-- Auxiliary coefficient recurrence for second memoir page 97 formula 15.7.
 The existing integer list has the exact factorial convolution at every retained degree. -/
-lemma decomp338_head_coeff_step (n k : ℕ) (hk : k < 2 * (n + 1)) :
+lemma decomp338_head_coeff_step_338a (n k : ℕ) (hk : k < 2 * (n + 1)) :
     (((decomp305HeadCoeff (n + 1))[k]?.getD 0 : ℕ) : ℝ) /
       ((100 : ℝ) ^ k * (k.factorial : ℝ)) =
       ∑ j ∈ range (k + 1),
@@ -202,16 +202,16 @@ lemma decomp338_head_coeff_step (n k : ℕ) (hk : k < 2 * (n + 1)) :
         (((decomp305HeadMass n : ℝ) / 100) ^ (k - j) / ((k - j).factorial : ℝ)) := by
   rw [decomp305HeadCoeff, decomp305HeadStep, List.getElem?_map, List.getElem?_range hk]
   simp only [Option.map_some, Option.getD_some]
-  exact decomp338_scaled_convolution _ _ _
+  exact decomp338_scaled_convolution_338a _ _ _
 
 /-- Auxiliary support of the integer coefficient list for second memoir page 97 formula 15.7. -/
-lemma decomp338_head_coeff_length (n : ℕ) :
+lemma decomp338_head_coeff_length_338a (n : ℕ) :
     (decomp305HeadCoeff (n + 1)).length = 2 * (n + 1) := by
   simp [decomp305HeadCoeff, decomp305HeadStep]
 
 
 /-- Second memoir page 97 formula 14.8, the last odd cap removes every higher degree. -/
-lemma decomp338_prime_coeff_eq_zero (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
+lemma decomp338_prime_coeff_eq_zero_338a (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
     (n k : ℕ) (hk : 2 * n + 1 < k) : decomp338PrimeCoeff x w c n k = 0 := by
   unfold decomp338PrimeCoeff
   apply sum_eq_zero
@@ -222,7 +222,7 @@ lemma decomp338_prime_coeff_eq_zero (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ
 
 /-- Second memoir page 97 formula 15.7 at the first odd cap.
 The initial retained coefficient is the unrestricted symmetric coefficient through degree one. -/
-lemma decomp338_prime_coeff_initial (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
+lemma decomp338_prime_coeff_initial_338a (x : ℕ → ℝ) (w : ℕ) (c : ℕ → ℕ)
     (k : ℕ) (hk : k ≤ 1) :
     decomp338PrimeCoeff x w c 0 k = esymm x ((Ioc (c 0) w).filter Nat.Prime) k := by
   unfold decomp338PrimeCoeff esymm
@@ -254,7 +254,7 @@ def decomp338PrimeBlock (w : ℕ) (c : ℕ → ℕ) : ℕ → Finset ℕ
 
 /-- Auxiliary finite head limit in second memoir page 111 formula 28.11.
 Every actual retained degree coefficient tends to its scaled integer factorial model. -/
-lemma decomp338_prime_coeff_tendsto (x : ℕ → ℕ → ℝ)
+lemma decomp338_prime_coeff_tendsto_338a (x : ℕ → ℕ → ℝ)
     (w : ℕ → ℕ) (c : ℕ → ℕ → ℕ)
     (hc : ∀ q, Antitone (c q)) (hw : ∀ q, c q 0 ≤ w q)
     (hx : ∀ q p, 0 ≤ x q p)
@@ -271,7 +271,7 @@ lemma decomp338_prime_coeff_tendsto (x : ℕ → ℕ → ℝ)
     · have heq : (fun q => decomp338PrimeCoeff (x q) (w q) (c q) 0 k) =
           (fun q => esymm (x q) (decomp338PrimeBlock (w q) (c q) 0) k) := by
         funext q
-        exact decomp338_prime_coeff_initial (x q) (w q) (c q) k hk
+        exact decomp338_prime_coeff_initial_338a (x q) (w q) (c q) k hk
       rw [heq]
       have hl := decompJ365_esymm_tendsto x
         (fun q => decomp338PrimeBlock (w q) (c q) 0) hx
@@ -283,8 +283,8 @@ lemma decomp338_prime_coeff_tendsto (x : ℕ → ℕ → ℝ)
       have heq : (fun q => decomp338PrimeCoeff (x q) (w q) (c q) 0 k) =
           (fun _ : ℕ => (0 : ℝ)) := by
         funext q
-        exact decomp338_prime_coeff_eq_zero (x q) (w q) (c q) 0 k (by omega)
-      rw [heq, List.getElem?_eq_none (by rw [decomp338_head_coeff_length]; omega)]
+        exact decomp338_prime_coeff_eq_zero_338a (x q) (w q) (c q) 0 k (by omega)
+      rw [heq, List.getElem?_eq_none (by rw [decomp338_head_coeff_length_338a]; omega)]
       simpa using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (nhds 0))
   | succ n ih =>
     by_cases hk : k < 2 * (n + 1 + 1)
@@ -293,9 +293,9 @@ lemma decomp338_prime_coeff_tendsto (x : ℕ → ℕ → ℝ)
             decomp338PrimeCoeff (x q) (w q) (c q) n j *
               esymm (x q) (decomp338PrimeBlock (w q) (c q) (n + 1)) (k - j)) := by
         funext q
-        exact decomp338_prime_coeff_step (x q) (w q) (c q) (hc q) n k
+        exact decomp338_prime_coeff_step_338a (x q) (w q) (c q) (hc q) n k
           ((hc q (Nat.zero_le n)).trans (hw q)) (by omega)
-      rw [heq, decomp338_head_coeff_step (n + 1) k hk]
+      rw [heq, decomp338_head_coeff_step_338a (n + 1) k hk]
       apply tendsto_finsetSum
       intro j hj
       exact (ih j).mul (decompJ365_esymm_tendsto x
@@ -304,14 +304,14 @@ lemma decomp338_prime_coeff_tendsto (x : ℕ → ℕ → ℝ)
     · have heq : (fun q => decomp338PrimeCoeff (x q) (w q) (c q) (n + 1) k) =
           (fun _ : ℕ => (0 : ℝ)) := by
         funext q
-        exact decomp338_prime_coeff_eq_zero (x q) (w q) (c q) (n + 1) k (by omega)
-      rw [heq, List.getElem?_eq_none (by rw [decomp338_head_coeff_length]; omega)]
+        exact decomp338_prime_coeff_eq_zero_338a (x q) (w q) (c q) (n + 1) k (by omega)
+      rw [heq, List.getElem?_eq_none (by rw [decomp338_head_coeff_length_338a]; omega)]
       simpa using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (nhds 0))
 
 
 /-- Auxiliary finite head limit in second memoir page 111 formula 28.11.
 At every fixed block count the actual signed retained head tends to its exact factorial model. -/
-lemma decomp338_prime_head_tendsto (x : ℕ → ℕ → ℝ)
+lemma decomp338_prime_head_tendsto_338a (x : ℕ → ℕ → ℝ)
     (w : ℕ → ℕ) (c : ℕ → ℕ → ℕ)
     (hc : ∀ q, Antitone (c q)) (hw : ∀ q, c q 0 ≤ w q)
     (hx : ∀ q p, 0 ≤ x q p)
@@ -326,7 +326,7 @@ lemma decomp338_prime_head_tendsto (x : ℕ → ℕ → ℝ)
       (fun q => ∑ k ∈ range (2 * (n + 1)),
         (-1 : ℝ) ^ k * decomp338PrimeCoeff (x q) (w q) (c q) n k) := by
     funext q
-    exact decomp338_prime_head_by_degree (x q) (w q) (c q) n
+    exact decomp338_prime_head_by_degree_338a (x q) (w q) (c q) n
   have hv : (decomp305HeadValue (n + 1) : ℝ) =
       ∑ k ∈ range (2 * (n + 1)), (-1 : ℝ) ^ k *
         ((((decomp305HeadCoeff (n + 1))[k]?.getD 0 : ℕ) : ℝ) /
@@ -340,7 +340,7 @@ lemma decomp338_prime_head_tendsto (x : ℕ → ℕ → ℝ)
   apply tendsto_finsetSum
   intro k hk
   exact tendsto_const_nhds.mul
-    (decomp338_prime_coeff_tendsto x w c hc hw hx ht hq n k)
+    (decomp338_prime_coeff_tendsto_338a x w c hc hw hx ht hq n k)
 
 end
 end LeanLab.Ricci1937

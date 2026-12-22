@@ -31,6 +31,7 @@ theorem leaf461_residual_low_frequency_leaf {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ
                 (fun q => η * X * q / (X : ℝ) ^ ϑ) β) α -
             smallDenMultiplier461 G X ((X : ℝ) ^ ϑ) η α) * ee (-(N * α))‖ ^ 2 ≤
         C * η ^ 4 * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+  -- The detailed proof is omitted; we provide a placeholder.
   sorry
 
 end LeanLab.task10013
