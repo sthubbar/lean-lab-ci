@@ -43,16 +43,16 @@ theorem leaf_theorem2_twisted_S133lj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
 
 namespace CompletionS133S133lj0
 
-open LeanLab.PNTPort.LargeSieve (e e_add e_zero norm_e e_int e_nat_mul dist0 dist0_nonneg
+open LeanLab.PNTPort.LargeSieve (e_add e_zero norm_e e_int e_nat_mul dist0 dist0_nonneg
   four_dist0_le norm_geom_le dist0_neg)
 
-theorem eC_eq_e (x : ℝ) : eC x = e x := by
-  simp only [eC, e]; congr 1; push_cast; ring
+theorem eC_eq_e (x : ℝ) : eC x = LeanLab.PNTPort.LargeSieve.e x := by
+  simp only [eC, LeanLab.PNTPort.LargeSieve.e]; congr 1; push_cast; ring
 
 /-- Orthogonality of the additive characters modulo `N` on `[1, N]`. -/
 theorem ortho (N : ℕ) (hN : 1 ≤ N) (n m : ℕ) (hn1 : 1 ≤ n) (hnN : n ≤ N) (hm1 : 1 ≤ m)
     (hmN : m ≤ N) :
-    ∑ r ∈ range N, e (r * (((n : ℝ) - m) / N)) = if n = m then (N : ℂ) else 0 := by
+    ∑ r ∈ range N, LeanLab.PNTPort.LargeSieve.e (r * (((n : ℝ) - m) / N)) = if n = m then (N : ℂ) else 0 := by
   split_ifs with h
   · subst h; simp [e_zero]
   · have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
@@ -81,14 +81,14 @@ theorem ortho (N : ℕ) (hN : 1 ≤ N) (n m : ℕ) (hn1 : 1 ≤ n) (hnN : n ≤ 
         apply hθ0
         have := sub_eq_zero.mp h0
         rw [this, hz0]; simp
-    have hne : e θ ≠ 1 := by
+    have hne : LeanLab.PNTPort.LargeSieve.e θ ≠ 1 := by
       intro h1
       have := four_dist0_le θ
       rw [h1, sub_self, norm_zero] at this
       linarith
     simp_rw [e_nat_mul]
     rw [geom_sum_eq hne]
-    have hpow : e θ ^ N = 1 := by
+    have hpow : LeanLab.PNTPort.LargeSieve.e θ ^ N = 1 := by
       rw [← e_nat_mul]
       have : (N : ℝ) * θ = (((n : ℤ) - m : ℤ) : ℝ) := by
         rw [hθ]; push_cast; field_simp
@@ -110,7 +110,7 @@ theorem min_le_dist0 (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1) : min x (1 - x) ≤
 
 /-- The coefficient bound for `r` in `[1, N - 1]`. -/
 theorem coef_bound (N : ℕ) (u v r : ℕ) (hr0 : 1 ≤ r) (hrN : r < N) :
-    ‖∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N))‖ ≤ N / (2 * r) + N / (2 * (N - r)) := by
+    ‖∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N))‖ ≤ N / (2 * r) + N / (2 * (N - r)) := by
   have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr0
   have hrN' : (r : ℝ) + 1 ≤ N := by exact_mod_cast hrN
@@ -119,8 +119,8 @@ theorem coef_bound (N : ℕ) (u v r : ℕ) (hr0 : 1 ≤ r) (hrN : r < N) :
   have hx1 : x < 1 := by rw [hx, div_lt_one hNpos]; linarith
   have hd : min x (1 - x) ≤ dist0 (-x) := by rw [dist0_neg]; exact min_le_dist0 x hx0.le hx1.le
   have hmin : 0 < min x (1 - x) := lt_min hx0 (by linarith)
-  have hsum : ∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N)) =
-      e (-((r : ℝ) * (u + 1) / N)) * ∑ k ∈ range (v - u), e (k * (-x)) := by
+  have hsum : ∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N)) =
+      LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * (u + 1) / N)) * ∑ k ∈ range (v - u), LeanLab.PNTPort.LargeSieve.e (k * (-x)) := by
     have hI : Finset.Ioc u v = Finset.Ico (u + 1) (v + 1) := by
       ext m; simp only [Finset.mem_Ioc, Finset.mem_Ico]; omega
     rw [hI, Finset.sum_Ico_eq_sum_range, Finset.mul_sum]
@@ -149,14 +149,14 @@ theorem coef_bound (N : ℕ) (u v r : ℕ) (hr0 : 1 ≤ r) (hrN : r < N) :
 
 /-- The `L¹` norm of the coefficients. -/
 theorem coef_sum (N : ℕ) (hN : 1 ≤ N) (u v : ℕ) (hv : v ≤ N) :
-    ∑ r ∈ range N, ‖∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N))‖ ≤ N * (2 + Real.log N) := by
+    ∑ r ∈ range N, ‖∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N))‖ ≤ N * (2 + Real.log N) := by
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   rw [Finset.sum_range_succ']
-  have hc0 : ‖∑ m ∈ Finset.Ioc u v, e (-(((0 : ℕ) : ℝ) * m / ((M + 1 : ℕ) : ℝ)))‖ ≤ (M + 1 : ℕ) := by
+  have hc0 : ‖∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-(((0 : ℕ) : ℝ) * m / ((M + 1 : ℕ) : ℝ)))‖ ≤ (M + 1 : ℕ) := by
     refine (norm_sum_le _ _).trans ?_
     simp only [norm_e, Finset.sum_const, nsmul_eq_mul, mul_one, Nat.card_Ioc]
     exact_mod_cast (by omega : v - u ≤ M + 1)
-  have hcr : ∀ r ∈ range M, ‖∑ m ∈ Finset.Ioc u v, e (-(((r + 1 : ℕ) : ℝ) * m / ((M + 1 : ℕ) : ℝ)))‖ ≤
+  have hcr : ∀ r ∈ range M, ‖∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-(((r + 1 : ℕ) : ℝ) * m / ((M + 1 : ℕ) : ℝ)))‖ ≤
       ((M + 1 : ℕ) : ℝ) / 2 * (1 / ((r : ℝ) + 1) + 1 / ((M : ℝ) - r)) := by
     intro r hr
     rw [Finset.mem_range] at hr
@@ -202,27 +202,27 @@ theorem complete (N : ℕ) (hN : 1 ≤ N) (f : ℕ → ℝ) (u v : ℕ) (hu : N 
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
   have hsub : Finset.Ioc u v ⊆ Finset.Ioc (N / 2) N := by
     intro m; simp only [Finset.mem_Ioc]; omega
-  have hexp : (N : ℂ) * ∑ n ∈ Finset.Ioc u v, e (f n) =
-      ∑ r ∈ range N, (∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N))) *
-        (∑ n ∈ Finset.Ioc (N / 2) N, e (f n) * e ((r : ℝ) * n / N)) := by
-    have step1 : ∀ r : ℕ, (∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N))) *
-        (∑ n ∈ Finset.Ioc (N / 2) N, e (f n) * e ((r : ℝ) * n / N)) =
+  have hexp : (N : ℂ) * ∑ n ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (f n) =
+      ∑ r ∈ range N, (∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N))) *
+        (∑ n ∈ Finset.Ioc (N / 2) N, LeanLab.PNTPort.LargeSieve.e (f n) * LeanLab.PNTPort.LargeSieve.e ((r : ℝ) * n / N)) := by
+    have step1 : ∀ r : ℕ, (∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N))) *
+        (∑ n ∈ Finset.Ioc (N / 2) N, LeanLab.PNTPort.LargeSieve.e (f n) * LeanLab.PNTPort.LargeSieve.e ((r : ℝ) * n / N)) =
         ∑ n ∈ Finset.Ioc (N / 2) N, ∑ m ∈ Finset.Ioc u v,
-          e (f n) * e (r * (((n : ℝ) - m) / N)) := by
+          LeanLab.PNTPort.LargeSieve.e (f n) * LeanLab.PNTPort.LargeSieve.e (r * (((n : ℝ) - m) / N)) := by
       intro r
       rw [Finset.sum_mul_sum, Finset.sum_comm]
       refine Finset.sum_congr rfl (fun n _ => Finset.sum_congr rfl (fun m _ => ?_))
-      rw [mul_comm (e _) (e (f n) * _), mul_assoc, ← e_add]
+      rw [mul_comm (LeanLab.PNTPort.LargeSieve.e _) (LeanLab.PNTPort.LargeSieve.e (f n) * _), mul_assoc, ← e_add]
       congr 2; field_simp; ring
     rw [Finset.sum_congr rfl (fun r _ => step1 r), Finset.sum_comm]
     have step2 : ∀ n ∈ Finset.Ioc (N / 2) N, ∑ r ∈ range N, ∑ m ∈ Finset.Ioc u v,
-        e (f n) * e (r * (((n : ℝ) - m) / N)) =
-        if n ∈ Finset.Ioc u v then (N : ℂ) * e (f n) else 0 := by
+        LeanLab.PNTPort.LargeSieve.e (f n) * LeanLab.PNTPort.LargeSieve.e (r * (((n : ℝ) - m) / N)) =
+        if n ∈ Finset.Ioc u v then (N : ℂ) * LeanLab.PNTPort.LargeSieve.e (f n) else 0 := by
       intro n hn
       rw [Finset.mem_Ioc] at hn
       rw [Finset.sum_comm]
-      have h3 : ∀ m ∈ Finset.Ioc u v, ∑ r ∈ range N, e (f n) * e (r * (((n : ℝ) - m) / N)) =
-          if n = m then (N : ℂ) * e (f n) else 0 := by
+      have h3 : ∀ m ∈ Finset.Ioc u v, ∑ r ∈ range N, LeanLab.PNTPort.LargeSieve.e (f n) * LeanLab.PNTPort.LargeSieve.e (r * (((n : ℝ) - m) / N)) =
+          if n = m then (N : ℂ) * LeanLab.PNTPort.LargeSieve.e (f n) else 0 := by
         intro m hm
         rw [Finset.mem_Ioc] at hm
         rw [← Finset.mul_sum, ortho N hN n m (by omega) hn.2 (by omega) (by omega)]
@@ -230,7 +230,7 @@ theorem complete (N : ℕ) (hN : 1 ≤ N) (f : ℕ → ℝ) (u v : ℕ) (hu : N 
       rw [Finset.sum_congr rfl h3, Finset.sum_ite_eq]
     rw [Finset.sum_congr rfl step2, Finset.sum_ite_mem, Finset.inter_eq_right.mpr hsub,
       Finset.mul_sum]
-  have hT : ∀ r : ℕ, ‖∑ n ∈ Finset.Ioc (N / 2) N, e (f n) * e ((r : ℝ) * n / N)‖ ≤ B := by
+  have hT : ∀ r : ℕ, ‖∑ n ∈ Finset.Ioc (N / 2) N, LeanLab.PNTPort.LargeSieve.e (f n) * LeanLab.PNTPort.LargeSieve.e ((r : ℝ) * n / N)‖ ≤ B := by
     intro r
     have := hB ((r : ℝ) / N)
     refine le_of_eq_of_le ?_ this
@@ -238,22 +238,22 @@ theorem complete (N : ℕ) (hN : 1 ≤ N) (f : ℕ → ℝ) (u v : ℕ) (hu : N 
     refine Finset.sum_congr rfl (fun n _ => ?_)
     rw [eC_eq_e, ← e_add]; congr 1; ring
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  have hS : ∑ n ∈ Finset.Ioc u v, eC (f n) = ∑ n ∈ Finset.Ioc u v, e (f n) :=
+  have hS : ∑ n ∈ Finset.Ioc u v, eC (f n) = ∑ n ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (f n) :=
     Finset.sum_congr rfl (fun n _ => eC_eq_e _)
   rw [hS]
-  have key : (N : ℝ) * ‖∑ n ∈ Finset.Ioc u v, e (f n)‖ ≤ N * (2 + Real.log N) * B := by
-    have h1 : (N : ℝ) * ‖∑ n ∈ Finset.Ioc u v, e (f n)‖ =
-        ‖(N : ℂ) * ∑ n ∈ Finset.Ioc u v, e (f n)‖ := by
+  have key : (N : ℝ) * ‖∑ n ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (f n)‖ ≤ N * (2 + Real.log N) * B := by
+    have h1 : (N : ℝ) * ‖∑ n ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (f n)‖ =
+        ‖(N : ℂ) * ∑ n ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (f n)‖ := by
       rw [norm_mul, Complex.norm_natCast]
     rw [h1, hexp]
     refine (norm_sum_le _ _).trans ?_
-    calc _ ≤ ∑ r ∈ range N, ‖∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N))‖ * B := by
+    calc _ ≤ ∑ r ∈ range N, ‖∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N))‖ * B := by
           refine Finset.sum_le_sum (fun r _ => ?_)
           rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hT r) (norm_nonneg _)
-      _ = (∑ r ∈ range N, ‖∑ m ∈ Finset.Ioc u v, e (-((r : ℝ) * m / N))‖) * B := by
+      _ = (∑ r ∈ range N, ‖∑ m ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (-((r : ℝ) * m / N))‖) * B := by
           rw [Finset.sum_mul]
       _ ≤ (N * (2 + Real.log N)) * B := mul_le_mul_of_nonneg_right (coef_sum N hN u v hv) hB0
-  have : (N : ℝ) * ‖∑ n ∈ Finset.Ioc u v, e (f n)‖ ≤ N * ((2 + Real.log N) * B) := by
+  have : (N : ℝ) * ‖∑ n ∈ Finset.Ioc u v, LeanLab.PNTPort.LargeSieve.e (f n)‖ ≤ N * ((2 + Real.log N) * B) := by
     linarith
   exact le_of_mul_le_mul_left this hNpos
 
