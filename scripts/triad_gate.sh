@@ -26,9 +26,9 @@ def sh(c, cwd=None):
     p = subprocess.run(c, shell=True, cwd=cwd, capture_output=True, text=True, timeout=5400); return p.returncode, p.stdout + p.stderr
 ok_path = re.compile(rf"^{re.escape(D)}(Triad{NN}\.lean|Triad{NN}\.md|Triad{NN}/[A-Za-z0-9_]+\.lean|build/GEMINI-triad{NN}{X}(\.log|-GATE\.txt))$")
 if not base: rep(False, "no merge base with origin/main"); base = "HEAD~1"
-_, a = sh(f"git diff --name-status {base} HEAD"); _, w = sh("git status --porcelain")
+_, a = sh(f"git diff --name-status {base} HEAD"); _, w = sh("git status --porcelain -uall")
 ch = [l.split("\t") for l in a.splitlines() if l.strip()]
-bad = [p for st, *ps in ch for p in ps if not ok_path.match(p) or st[0] != "A"] + [l[3:] for l in w.splitlines() if l[3:].strip() and not l[3:].strip().endswith("-GATE.txt")]
+bad = [p for st, *ps in ch for p in ps if not ok_path.match(p) or st[0] != "A"] + [l[3:] for l in w.splitlines() if l[3:].strip() and not l[3:].strip().endswith("-GATE.txt") and l[3:].strip() != f"{D}build/GEMINI-triad{NN}{X}.log"]
 rep(not bad, "only new Triad files added, nothing else touched" + ("" if not bad else ": " + ", ".join(bad[:12])))
 leans = sorted(p for _, *ps in ch for p in ps if p.endswith(".lean") and ok_path.match(p))
 main = f"{D}Triad{NN}.lean"

@@ -32,14 +32,14 @@ def sh(cmd, cwd=None, timeout=3600):
     return p.returncode, p.stdout + p.stderr
 if not base:
     rep(False, "no merge base with origin/main; run git fetch origin main first"); base = "HEAD~1"
-_, files = sh(f"git diff --name-only {base} HEAD"); _, wt = sh("git status --porcelain")
+_, files = sh(f"git diff --name-only {base} HEAD"); _, wt = sh("git status --porcelain -uall")
 changed = sorted(set(f for f in files.split() if f) | set(l[3:].strip() for l in wt.splitlines() if l[3:].strip())); changed = [f for f in changed if f != out]
 mines = tuple(f"LeanLab/LeanLab/{x}/" for x in folder.split(",") if x); mine = mines
 outside = [f for f in changed if not f.startswith(mine) and f != "LOG.md"]
 rep(not outside, "only your folder and LOG.md changed" + ("" if not outside else ": outside files " + ", ".join(outside)))
 binaries = [f for f in changed if re.search(r"\.(pdf|zip|tar|gz|png|jpg|djvu|ps)$", f, re.I)]
 rep(not binaries, "no downloads or binaries committed" + ("" if not binaries else ": " + ", ".join(binaries)))
-_, st = sh("git status --porcelain"); st = "\n".join(l for l in st.splitlines() if not l.endswith(os.path.basename(out))); rep(not st.strip(), "everything committed" if not st.strip() else "uncommitted changes remain, commit before publishing")
+_, st = sh("git status --porcelain -uall"); st = "\n".join(l for l in st.splitlines() if not l.endswith(os.path.basename(out))); rep(not st.strip(), "everything committed" if not st.strip() else "uncommitted changes remain, commit before publishing")
 leans = [f for f in changed if f.endswith(".lean") and f.startswith(mine) and os.path.exists(f)]
 def sorries(text): return len(re.findall(r"\bsorry\b", re.sub(r"--[^\n]*|/-.*?-/", "", text, flags=re.S)))
 before = after = 0

@@ -261,7 +261,7 @@ def main():
         R += [(v, file_, n, d) for v, n, d in check_file(file_, raw, names, leandir, timeout)]
     else:
         base = A[0] if A else sh("git merge-base HEAD origin/main")[1].strip()
-        _, files = sh(f"git diff --name-only {base} HEAD -- *.lean")
+        _, files = sh(f"git diff --name-only {base} HEAD -- '*.lean'")
         for f in [x for x in files.split() if x]:
             if not os.path.exists(f): continue
             raw = open(f, encoding="utf-8", newline="").read().replace("\r\n", "\n")

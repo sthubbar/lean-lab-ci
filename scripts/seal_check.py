@@ -32,10 +32,12 @@ Prints one line per finding and a last line:
   SEAL REVIEW n        no sealed statement changed, n new trust-surface items: Claude review before merge
   SEAL FAIL n          n sealed statements changed or removed: reject, or a Claude reviewer must justify each
 """
-import re, subprocess, sys
+import re, subprocess, sys, shlex
 
 def sh(c):
-    p = subprocess.run(c, shell=True, capture_output=True, text=True)
+    # 2026-12-22, Claude Code for Steve: no shell and always utf-8. Through cmd.exe the single quotes reached git, every git show failed, the
+    # files were skipped and a native Windows run always said SEAL PASS. Every command here is one plain git call, so no shell is needed.
+    p = subprocess.run(shlex.split(c), capture_output=True, encoding="utf-8", errors="replace")
     return p.returncode, p.stdout
 
 KW = r"(?:theorem|lemma|def|abbrev|structure|class|instance|axiom|opaque|inductive)"
@@ -269,7 +271,11 @@ def main():
     base = sys.argv[1] if len(sys.argv) > 1 else sh("git merge-base HEAD origin/main")[1].strip()
     if not base:
         print("SEAL FAIL 1  no merge base; git fetch origin main first"); return 2
-    _, files = sh(f"git diff --name-only {base} HEAD -- '*.lean'")
+    rc_d, files = sh(f"git -c core.quotepath=off diff --name-only {base} HEAD -- '*.lean'")
+    rc_s, stat = sh(f"git -c core.quotepath=off diff --name-status --no-renames {base} HEAD -- '*.lean'")
+    if rc_d or rc_s:
+        print("SEAL FAIL 1  git diff failed, nothing was checked"); return 2
+    status = {l.split("\t", 1)[1]: l[0] for l in stat.splitlines() if "\t" in l}
     fails = reviews = 0
     A, B, where = {}, {}, {}
     FA, FB, src = {}, {}, {}
@@ -282,6 +288,10 @@ def main():
     for f in [x for x in files.split() if x]:
         rc_old, old = sh(f"git show {base}:'{f}'")
         rc_new, new = sh(f"git show HEAD:'{f}'")
+        # never skip in silence: a file must be readable on each side where git says it exists
+        st = status.get(f, "?")
+        if (rc_old and st != "A") or (rc_new and st != "D"):
+            print(f"FAIL cannot read {f} at {'BASE' if rc_old and st != 'A' else 'HEAD'}, not checked"); fails += 1
         if rc_old == 0:
             d0 = decls(old); A.update(d0); FA.update(bodies(old)); src.update({k: old for k in d0}); srcf.update({k: f for k in d0})
         if rc_new == 0:
