@@ -5,6 +5,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp678a
 import LeanLab.Ternary.Feed1122Decomp581bS145b
+import LeanLab.Ternary.Feed1122Decomp581bAux
 
 namespace LeanLab.Ternary.MMS.Task581.Feed1122
 open Finset MeasureTheory
@@ -109,7 +110,7 @@ theorem roughCount_of_shortIntervalPNT
             Task361.roughIndicator (n / tripleProduct p) p.1 else 0) -
           (b - a) * cofactorModel x p| ≤
         ε * Task379.referenceLength x / tripleProduct p := by
-  sorry
+  exact roughCount_of_shortIntervalPNT_of_s145_leaves_r581b hPNT
 
 
 /-- Pass 6 helper for the finite layer cake step of cofactorMean_transfer,

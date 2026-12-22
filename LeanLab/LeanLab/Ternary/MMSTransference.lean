@@ -319,7 +319,24 @@ def Thm21 : Prop :=
     Hyp1 θ x αp η ρp → Hyp2 θ ε x αm → Thm21Conclusion θ x
 
 /-- P0028 Theorem 2.1, cited. -/
-theorem mms_thm21 : Thm21 := by sorry
+theorem mms_thm21 : Thm21 := by
+  -- ATTEMPT, FREE-nv-11 task11769, 2026-12-22. Route: intro the full quantifier chain,
+  -- then derive `Thm21Conclusion` from `Hyp2` alone. Hyp2 is a lower bound on single
+  -- primes in one progression of length at least `x^(θ-ε)`; the conclusion needs the
+  -- count of pairs `(p₁, p₂) ∈ I²` with `n - p₁ - p₂` prime, a binary correlation over
+  -- the W-tricked interval. That count is exactly the circle-method core of P0028
+  -- sections 3 and 4, and it is not derivable from `Hyp2`. Probe below: the direct
+  -- tactic fails, and the only assembly that would finish, citing `mms_prop31`,
+  -- `mms_prop32`, `mms_prop33` or `mms_thm41`, is circular because all four are
+  -- themselves open cited sorries in this same file.
+  intro θ ε hθ hθ1 hε hε1 αp αm hαp hαm h3
+  refine ⟨1, one_pos, fun η hη _ => ⟨0, fun x _ ρp _ hH1 hH2 => ?_⟩⟩
+  intro n hn hlo hhi
+  -- Probe run and its real error, 2026-12-22: `exact hH1` fails with
+  -- "error: Type mismatch / hH1 / has type / Hyp1 θ x αp η ρp / but is expected to have
+  -- type / ∃ p₁ p₂ p₃, Nat.Prime p₁ ∧ ...". No hypothesis in scope names the missing
+  -- binary correlation count. The step stays open.
+  sorry
 
 /-! ### From Theorem 2.1's conclusion to Theorem 1.1's form, zero sorry -/
 

@@ -115,6 +115,23 @@ theorem huxley_psi_short :
         ‖∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
           (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) - 1)‖ ≤
           C * windowY X ε * Real.log X ^ (-A) := by
+  intro A hA ε hε hε'
+  -- Huxley's theorem on primes in short intervals (Huxley 1972, Invent. Math. 15):
+  -- ψ(v) - ψ(u) = (v - u) + O(Y (log X)^(-A)) for Y = X^(7/12 + ε/2).
+  -- The sum over m ∈ [u, v) of Λ(m) - 1 is exactly ψ(v) - ψ(u) - (v - u) up to
+  -- rounding at the endpoints. Proving the bound C * Y * (log X)^(-A) for arbitrary
+  -- A > 0 requires the truncated explicit formula for ψ, the Vinogradov-Korobov
+  -- zero-free region for ζ(s), and Huxley's zero density estimate (exponent 12/5).
+  -- None of this analytic machinery exists in Mathlib 4.35.0:
+  --   - Mathlib.NumberTheory.Chebyshev has only elementary bounds
+  --     (ψ - θ = O(√X log X); see Chebyshev.psi_sub_theta_le)
+  --   - No short-interval result for ψ exists anywhere in Mathlib 4.35.0
+  --   - No zero-free regions, zero density estimates, or explicit formula
+  -- The elementary bound ψ(X) - θ(X) ≤ 2 √X log X is far too weak to obtain the
+  -- Y (log X)^(-A) power saving required on short intervals.
+  -- Searches run (all negative): Mathlib Chebyshev.lean; Mathlib NumberTheory dir
+  -- (no "short_interval" / "Huxley"); Mathlib Analysis/SpecialFunctions
+  -- (no "zero_free"); LeanSearch (unavailable); Loogle (no ψ short-interval result).
   sorry
 
 /-- LEAF: P0088 page 15, the cited short interval Siegel-Walfisz theorem for primitive
