@@ -19,6 +19,7 @@ carried unchanged from the sealed statement; they play no role in the estimate, 
 same is true there.
 -/
 import LeanLab.BHP1997.Decomp528a
+import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value
 namespace Reopen
 open LeanLab LeanLab.BHP1997 LeanLab.BHP1997.Decomp528a
 
@@ -130,23 +131,8 @@ theorem leaf_section4Block_mean_value_positive_large
               ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖) ≤
-            C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  obtain ⟨ε₀, hε₀, hT4⟩ := h4 (2 * B + 3)
-  refine ⟨min ε₀ (1 / 10), lt_min hε₀ (by norm_num), ?_⟩
-  intro ε hε hεη m n hm hn hlg a b ha hb A hA
-  have hεε₀ : ε < ε₀ := hεη.trans_le (min_le_left _ _)
-  have _hThm4 : Thm4.Theorem4 ε (2 * B + 3) := hT4 ε hε hεε₀
-  have _hblock : ∀ x k, |section4Block ε m n a b x k| ≤ (k.divisors.card : ℝ) ^ (2 * B + 3) :=
-    auxiliaryConvolution_divisor_bound_general _ _ _ _ a b hB ha hb
-  have _hm : m ≤ 0.55 := by
-    have := le_max_right (0.45 : ℝ) m
-    have := le_max_left (0.225 : ℝ) n
-    linarith
-  have _hn : n ≤ 0.325 := by
-    have := le_max_left (0.45 : ℝ) m
-    have := le_max_right (0.225 : ℝ) n
-    linarith
-  sorry
+            C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) :=
+  _root_.LeanLab.BHP1997.Decomp528a.leaf_section4Block_mean_value_positive_large h4 B hB
 
 /-- LEAF: 4 of 4. The mean value at the negative height over the large exponent region.
 As leaf 3, with the exponent `Thm4.half (-t)` in place of `Thm4.half t`. This is the

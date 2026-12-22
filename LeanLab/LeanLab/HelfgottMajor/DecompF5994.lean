@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid
 import LeanLab.HelfgottMajor.SPLIT_S1_hurwitzZeta_EM2_eq
+import LeanLab.HelfgottMajor.DecompF6103
 
 /-!
 # Split of the seventeen grid upper bound, FREE-nv-11 task5994
@@ -89,11 +90,8 @@ theorem seventeen_grid_upper_second_quarter_F5994 (χ : DirichletCharacter ℂ q
 theorem seventeen_grid_upper_third_quarter_F5994 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q = 17) (k : ℕ) (hk : 50 ≤ k) (hk' : k < 75) :
     8 / 1000 ≤
-      ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by
-  subst hq
-  have hunit := seventeen_upper_third_quarter_in_unit k hk hk'
-  clear hunit
-  sorry
+      ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ :=
+  _root_.LeanLab.HelfgottMajor.B1129S3_czh.seventeen_grid_upper_third_quarter_F5994_F6103 χ hχ hq k hk hk'
 
 /-- LEAF. Grid upper bound on the fourth quarter of the grid. For `χ` primitive modulo `17` and
 `75 ≤ k < 100`, the norm of `L(1/2 + (40131/100000 + (2k+1) * 3/1000) i, χ)` is at least
