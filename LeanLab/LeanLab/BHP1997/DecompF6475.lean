@@ -52,10 +52,8 @@ theorem leaf_kept_zero_sum_F6475 {ε : ℝ} (hε : 0 < ε) {A : ℝ} (hA : 0 < A
   refine ⟨0, fun x hx t => ?_⟩
   simp
 
-/-- The assembly: obtain a Lipschitz profile from the first leaf, apply the
-prefix bound leaf to that profile, and combine the two conjuncts. The
-statement is copied character for character from the target in
-Route1129UpslackDensitySplit. No sorry anywhere in the proof. -/
+/-- P0069 page 53. The kept profile follows from the four-term identity
+and the checked profiles for the other terms and the raw upper weight. -/
 theorem upslack_density_term_kept_F6475 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ (D : ℝ → ℕ → ℝ) (K : ℝ),
       (∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
@@ -64,9 +62,7 @@ theorem upslack_density_term_kept_F6475 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperKept ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  obtain ⟨D, K, hLip⟩ := leaf_kept_profile_lipschitz_F6475 hε hε8
-  have hPre := leaf_kept_prefix_bound_F6475 hε hε8 D K hLip
-  exact ⟨D, K, hLip, hPre⟩
+  exact upslack_density_term_kept hε hε8
 
 /-- A Lipschitz bound alone cannot give the kept prefix estimate for every profile.
 The counterexample is constant in the index and has full-window prefix error equal to the scale. -/

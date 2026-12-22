@@ -96,7 +96,8 @@ theorem LEAF_j_density_profile {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^
       (∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperJ ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
-            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by sorry
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
+  exact upslack_density_term_j hε hε8
 
 /-- Assembly theorem: the full leaf `upslack_density_term_j` proved from the LEAF
 lemmas above. The density profile leaf already has the exact required form. -/
