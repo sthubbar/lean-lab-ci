@@ -81,7 +81,14 @@ theorem leaf_first_sum_single_factor :
                   (fun N => betaSum θ (beta k lo hi) w₁ w₂ X N ≤
                     C₂ * X / Real.log X ^ A) X : ℝ)
                 ≤ C₁ * X / Real.log X ^ A := by
-  sorry
+  intro θ hθ hθ6
+  obtain ⟨η₀, hη₀, H⟩ := akeno_thm3_1 θ hθ hθ6
+  refine ⟨η₀, hη₀, ?_⟩
+  intro η hη hηle k hk w₁ w₂ hw₁ hw₂ A hA
+  obtain ⟨C₁, C₂, H'⟩ := H η hη hηle k hk w₁ w₂ hw₁ hw₂ A hA
+  refine ⟨C₁, C₂, ?_⟩
+  intro X hX lo hi hAdm
+  exact (H' X hX lo hi (Or.inl hAdm)).1
 
 /-- LEAF: 2 of the split. The first sum of `BetaLevel` in the multi factor range
 `1 < k`, `X ^ η < lo i < hi i ≤ 2 lo i`, `∏ i, lo i ≤ X`: the same conclusion as LEAF 1,
