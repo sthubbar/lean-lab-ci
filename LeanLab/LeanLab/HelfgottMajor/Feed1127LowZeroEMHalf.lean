@@ -2,6 +2,7 @@ import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Complex.ExponentialBounds
+import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpers
 
 /-!
 # Euler Maclaurin split of the right half box leaves, burst 20261127 S1 p2
@@ -2930,7 +2931,7 @@ theorem EM_main_beats_level_twelve (χ : DirichletCharacter ℂ q) (hχ : χ.IsP
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
-  sorry
+  exact EM_main_beats_level_twelve_proved_k7q2 χ hχ hq
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_twelve` from the Euler Maclaurin leaves. -/
 theorem rightHalfNoZero_level_twelve_of_EM (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
