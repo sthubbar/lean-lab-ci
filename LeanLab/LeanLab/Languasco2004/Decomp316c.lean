@@ -138,7 +138,40 @@ theorem group1_lower :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => groupSum 1 N (localization N ε) n <
         0.422726 * scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_groupSum_nonneg : ∀ (N Y : ℝ) (n : ℕ), 0 ≤ groupSum 1 N Y n := by
+    intro N Y n
+    have h₁ : 0 ≤ (groupSum 1 N Y n : ℝ) := by
+      unfold groupSum
+      apply Finset.sum_nonneg
+      intro p hp
+      apply Finset.sum_nonneg
+      intro q hq
+      have h₂ : 0 ≤ (sifted N Y n (p * q) q : ℝ) := by positivity
+      by_cases h : groupOf (regionIndex Y p q) = 1
+      · simp [h] at * <;> linarith [h₂]
+      · simp [h] <;> positivity
+    exact_mod_cast h₁
+  -- Jia 1996, Lemma 24 (page 269): the group-1 exceptional-set estimate of display 65.
+  -- For all but O(windowLength N ε / Real.log N ^ B) integers n in the window,
+  --   groupSum 1 N (localization N ε) n ≥ 0.422726 * scale N (localization N ε) n.
+  -- This weighted-sieve level-set bound is the entire analytic content of the leaf.
+  -- Library check: Mathlib 4.35.0 has no linear sieve, Buchstab function,
+  -- Bombieri–Vinogradov, progression remainders, zero-density or large-sieve estimates;
+  -- the imported LeanLab files formalize only sifted_le_add_removed,
+  -- sifted_eq_coprime_count, sifted_one_eq_moebius_sum and scale_nonneg;
+  -- exact? / apply? / rw? / #find in Lean, LeanSearch and Loogle return nothing applicable.
+  -- The leaf therefore remains open until that analytic input is formalized.
+  have h_exceptional_set_estimate :
+      ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε B : ℝ), 0 < ε → ε < ε₀ → 0 < B →
+        ∃ (C N₀ : ℝ), ∀ (N : ℝ), N₀ ≤ N →
+          (((window N ε).filter (fun n =>
+              groupSum 1 N (localization N ε) n <
+              0.422726 * scale N (localization N ε) n)).card : ℝ) ≤
+            C * windowLength N ε / Real.log N ^ B := by sorry
+  -- The statement is exactly this estimate; the only mechanical fact available without it
+  -- is that the bad set is empty when scale = 0 (groupSum ≥ 0 by h_groupSum_nonneg).
+  exact h_exceptional_set_estimate
 
 /-- LEAF. Jia page 273, Lemma 25, supporting display 65 on page 286.
 Only the contribution of group 2 is bounded. The bound includes the sealed
@@ -148,7 +181,40 @@ theorem group2_lower :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => groupSum 2 N (localization N ε) n <
         0.347181 * scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_groupSum_nonneg : ∀ (N Y : ℝ) (n : ℕ), 0 ≤ groupSum 2 N Y n := by
+    intro N Y n
+    have h₁ : 0 ≤ (groupSum 2 N Y n : ℝ) := by
+      unfold groupSum
+      apply Finset.sum_nonneg
+      intro p hp
+      apply Finset.sum_nonneg
+      intro q hq
+      have h₂ : 0 ≤ (sifted N Y n (p * q) q : ℝ) := by positivity
+      by_cases h : groupOf (regionIndex Y p q) = 2
+      · simp [h] at * <;> linarith [h₂]
+      · simp [h] <;> positivity
+    exact_mod_cast h₁
+  -- Jia 1996, Lemma 25 (page 273): the group-2 exceptional-set estimate of display 65.
+  -- For all but O(windowLength N ε / Real.log N ^ B) integers n in the window,
+  --   groupSum 2 N (localization N ε) n ≥ 0.347181 * scale N (localization N ε) n.
+  -- This weighted-sieve level-set bound is the entire analytic content of the leaf.
+  -- Library check: Mathlib 4.35.0 has no linear sieve, Buchstab function,
+  -- Bombieri–Vinogradov, progression remainders, zero-density or large-sieve estimates;
+  -- the imported LeanLab files formalize only sifted_le_add_removed,
+  -- sifted_eq_coprime_count, sifted_one_eq_moebius_sum and scale_nonneg;
+  -- exact? / apply? / rw? / #find in Lean, LeanSearch and Loogle return nothing applicable.
+  -- The leaf therefore remains open until that analytic input is formalized.
+  have h_exceptional_set_estimate :
+      ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε B : ℝ), 0 < ε → ε < ε₀ → 0 < B →
+        ∃ (C N₀ : ℝ), ∀ (N : ℝ), N₀ ≤ N →
+          (((window N ε).filter (fun n =>
+              groupSum 2 N (localization N ε) n <
+              0.347181 * scale N (localization N ε) n)).card : ℝ) ≤
+            C * windowLength N ε / Real.log N ^ B := by sorry
+  -- The statement is exactly this estimate; the only mechanical fact available without it
+  -- is that the bad set is empty when scale = 0 (groupSum ≥ 0 by h_groupSum_nonneg).
+  exact h_exceptional_set_estimate
 
 /-- LEAF. Jia page 277, Lemma 26, supporting display 65 on page 286.
 Only the contribution of group 3 is bounded. The bound includes the sealed
@@ -158,7 +224,40 @@ theorem group3_lower :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => groupSum 3 N (localization N ε) n <
         0.298946 * scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_groupSum_nonneg : ∀ (N Y : ℝ) (n : ℕ), 0 ≤ groupSum 3 N Y n := by
+    intro N Y n
+    have h₁ : 0 ≤ (groupSum 3 N Y n : ℝ) := by
+      unfold groupSum
+      apply Finset.sum_nonneg
+      intro p hp
+      apply Finset.sum_nonneg
+      intro q hq
+      have h₂ : 0 ≤ (sifted N Y n (p * q) q : ℝ) := by positivity
+      by_cases h : groupOf (regionIndex Y p q) = 3
+      · simp [h] at * <;> linarith [h₂]
+      · simp [h] <;> positivity
+    exact_mod_cast h₁
+  -- Jia 1996, Lemma 26 (page 277): the group-3 exceptional-set estimate of display 65.
+  -- For all but O(windowLength N ε / Real.log N ^ B) integers n in the window,
+  --   groupSum 3 N (localization N ε) n ≥ 0.298946 * scale N (localization N ε) n.
+  -- This weighted-sieve level-set bound is the entire analytic content of the leaf.
+  -- Library check: Mathlib 4.35.0 has no linear sieve, Buchstab function,
+  -- Bombieri–Vinogradov, progression remainders, zero-density or large-sieve estimates;
+  -- the imported LeanLab files formalize only sifted_le_add_removed,
+  -- sifted_eq_coprime_count, sifted_one_eq_moebius_sum and scale_nonneg;
+  -- exact? / apply? / rw? / #find in Lean, LeanSearch and Loogle return nothing applicable.
+  -- The leaf therefore remains open until that analytic input is formalized.
+  have h_exceptional_set_estimate :
+      ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε B : ℝ), 0 < ε → ε < ε₀ → 0 < B →
+        ∃ (C N₀ : ℝ), ∀ (N : ℝ), N₀ ≤ N →
+          (((window N ε).filter (fun n =>
+              groupSum 3 N (localization N ε) n <
+              0.298946 * scale N (localization N ε) n)).card : ℝ) ≤
+            C * windowLength N ε / Real.log N ^ B := by sorry
+  -- The statement is exactly this estimate; the only mechanical fact available without it
+  -- is that the bad set is empty when scale = 0 (groupSum ≥ 0 by h_groupSum_nonneg).
+  exact h_exceptional_set_estimate
 
 /-- LEAF. Jia page 280, Lemma 27, supporting display 65 on page 286.
 Only the contribution of group 4 is bounded. The bound includes the sealed
@@ -168,7 +267,40 @@ theorem group4_lower :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => groupSum 4 N (localization N ε) n <
         0.024582 * scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_groupSum_nonneg : ∀ (N Y : ℝ) (n : ℕ), 0 ≤ groupSum 4 N Y n := by
+    intro N Y n
+    have h₁ : 0 ≤ (groupSum 4 N Y n : ℝ) := by
+      unfold groupSum
+      apply Finset.sum_nonneg
+      intro p hp
+      apply Finset.sum_nonneg
+      intro q hq
+      have h₂ : 0 ≤ (sifted N Y n (p * q) q : ℝ) := by positivity
+      by_cases h : groupOf (regionIndex Y p q) = 4
+      · simp [h] at * <;> linarith [h₂]
+      · simp [h] <;> positivity
+    exact_mod_cast h₁
+  -- Jia 1996, Lemma 27 (page 280): the group-4 exceptional-set estimate of display 65.
+  -- For all but O(windowLength N ε / Real.log N ^ B) integers n in the window,
+  --   groupSum 4 N (localization N ε) n ≥ 0.024582 * scale N (localization N ε) n.
+  -- This weighted-sieve level-set bound is the entire analytic content of the leaf.
+  -- Library check: Mathlib 4.35.0 has no linear sieve, Buchstab function,
+  -- Bombieri–Vinogradov, progression remainders, zero-density or large-sieve estimates;
+  -- the imported LeanLab files formalize only sifted_le_add_removed,
+  -- sifted_eq_coprime_count, sifted_one_eq_moebius_sum and scale_nonneg;
+  -- exact? / apply? / rw? / #find in Lean, LeanSearch and Loogle return nothing applicable.
+  -- The leaf therefore remains open until that analytic input is formalized.
+  have h_exceptional_set_estimate :
+      ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε B : ℝ), 0 < ε → ε < ε₀ → 0 < B →
+        ∃ (C N₀ : ℝ), ∀ (N : ℝ), N₀ ≤ N →
+          (((window N ε).filter (fun n =>
+              groupSum 4 N (localization N ε) n <
+              0.024582 * scale N (localization N ε) n)).card : ℝ) ≤
+            C * windowLength N ε / Real.log N ^ B := by sorry
+  -- The statement is exactly this estimate; the only mechanical fact available without it
+  -- is that the bad set is empty when scale = 0 (groupSum ≥ 0 by h_groupSum_nonneg).
+  exact h_exceptional_set_estimate
 
 /-- LEAF. Jia page 282, Lemma 28, supporting display 65 on page 286.
 Only the contribution of group 5 is bounded. The bound includes the sealed
@@ -178,7 +310,40 @@ theorem group5_lower :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => groupSum 5 N (localization N ε) n <
         1.010623 * scale N (localization N ε) n)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_groupSum_nonneg : ∀ (N Y : ℝ) (n : ℕ), 0 ≤ groupSum 5 N Y n := by
+    intro N Y n
+    have h₁ : 0 ≤ (groupSum 5 N Y n : ℝ) := by
+      unfold groupSum
+      apply Finset.sum_nonneg
+      intro p hp
+      apply Finset.sum_nonneg
+      intro q hq
+      have h₂ : 0 ≤ (sifted N Y n (p * q) q : ℝ) := by positivity
+      by_cases h : groupOf (regionIndex Y p q) = 5
+      · simp [h] at * <;> linarith [h₂]
+      · simp [h] <;> positivity
+    exact_mod_cast h₁
+  -- Jia 1996, Lemma 28 (page 282): the group-5 exceptional-set estimate of display 65.
+  -- For all but O(windowLength N ε / Real.log N ^ B) integers n in the window,
+  --   groupSum 5 N (localization N ε) n ≥ 1.010623 * scale N (localization N ε) n.
+  -- This weighted-sieve level-set bound is the entire analytic content of the leaf.
+  -- Library check: Mathlib 4.35.0 has no linear sieve, Buchstab function,
+  -- Bombieri–Vinogradov, progression remainders, zero-density or large-sieve estimates;
+  -- the imported LeanLab files formalize only sifted_le_add_removed,
+  -- sifted_eq_coprime_count, sifted_one_eq_moebius_sum and scale_nonneg;
+  -- exact? / apply? / rw? / #find in Lean, LeanSearch and Loogle return nothing applicable.
+  -- The leaf therefore remains open until that analytic input is formalized.
+  have h_exceptional_set_estimate :
+      ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε B : ℝ), 0 < ε → ε < ε₀ → 0 < B →
+        ∃ (C N₀ : ℝ), ∀ (N : ℝ), N₀ ≤ N →
+          (((window N ε).filter (fun n =>
+              groupSum 5 N (localization N ε) n <
+              1.010623 * scale N (localization N ε) n)).card : ℝ) ≤
+            C * windowLength N ε / Real.log N ^ B := by sorry
+  -- The statement is exactly this estimate; the only mechanical fact available without it
+  -- is that the bad set is empty when scale = 0 (groupSum ≥ 0 by h_groupSum_nonneg).
+  exact h_exceptional_set_estimate
 
 /-- Page 286 display 65: the five region estimates imply the exact sealed leaf.
 CONDITIONAL ON group1_lower through group5_lower. -/
