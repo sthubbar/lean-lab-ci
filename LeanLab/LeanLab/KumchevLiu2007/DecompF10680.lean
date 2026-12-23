@@ -948,6 +948,447 @@ theorem LEAF_s2star_bound (B : ℝ) (hB : 0 < B) (ε : ℝ) (hε : 0 < ε) (hε'
     _ = Real.sqrt Y := by ring
 
 
+
+private theorem F10680_ee_eq_exp_z8m3 (x : ℝ) :
+    U1534.ee x = Complex.exp (Complex.I * (2 * Real.pi * x)) := by
+  unfold U1534.ee
+  congr 1
+  ring
+
+private theorem F10680_T1_apply_z8m3 (X Y β : ℝ) :
+    T1 X Y β = ∑ m ∈ primeWindow X Y,
+      ((1 / Real.log (m : ℝ) : ℝ) : ℂ) *
+        Complex.exp (Complex.I * (2 * Real.pi * β * (m : ℝ))) := by
+  unfold T1
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  congr 1
+  rw [fourier_coe_apply]
+  congr 1
+  push_cast
+  ring_nf
+
+private theorem F10680_primeSum_apply_z8m3 (X Y α : ℝ) :
+    primeSum X Y α = ∑ m ∈ primeWindow X Y,
+      if m.Prime then Complex.exp (Complex.I * (2 * Real.pi * α * (m : ℝ))) else 0 := by
+  unfold primeSum
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  split_ifs with h
+  · rw [fourier_coe_apply]
+    congr 1
+    push_cast
+    ring_nf
+  · simp
+
+private theorem F10680_arcPairs_card_le_z8m3 (P : ℝ) (hP1 : 1 ≤ P) :
+    ((arcPairs P).card : ℝ) ≤ 2 * P ^ 2 := by
+  have hfloor1 : 1 ≤ ⌊P⌋₊ := Nat.le_floor (by simpa using hP1)
+  have hcard : (arcPairs P).card ≤ ⌊P⌋₊ * (⌊P⌋₊ + 1) := by
+    unfold arcPairs
+    refine (Finset.card_filter_le _ _).trans ?_
+    rw [Finset.card_product, Nat.card_Icc, Finset.card_range, Nat.add_sub_cancel]
+  have hfloor : (⌊P⌋₊ : ℝ) ≤ P := Nat.floor_le (by linarith)
+  have hfloor0 : (0 : ℝ) ≤ ⌊P⌋₊ := by positivity
+  have hcast : ((arcPairs P).card : ℝ) ≤ (⌊P⌋₊ : ℝ) * ((⌊P⌋₊ : ℝ) + 1) := by
+    exact_mod_cast hcard
+  have hstep : (⌊P⌋₊ : ℝ) * ((⌊P⌋₊ : ℝ) + 1) ≤ P * (2 * P) := by
+    apply mul_le_mul hfloor
+    · linarith [hfloor]
+    · positivity
+    · linarith
+  nlinarith
+
+private theorem F10680_S1star_collapse_z8m3 {X Y H P : ℝ} (hP : 0 < P) (hH : 0 < H)
+    (hP2H : 2 * P ^ 2 < H)
+    {v : ℕ × ℕ} (hv : v ∈ arcPairs P) {α : ℝ}
+    (hα : α ∈ arc (H / P) v) :
+    S1star X Y H P α =
+      ((ArithmeticFunction.moebius v.1 : ℤ) : ℂ) / (Nat.totient v.1 : ℂ) *
+        T1 X Y (α - v.2 / v.1) := by
+  classical
+  unfold S1star
+  rw [Finset.sum_eq_single v]
+  · exact Set.indicator_of_mem hα _
+  · intro w hw hne
+    apply Set.indicator_of_notMem
+    intro hαw
+    have h1 : |(v.1 : ℝ) * α - (v.2 : ℝ)| ≤ P / H := by
+      have := hα
+      unfold arc at this
+      rw [inv_div] at this
+      exact this
+    have h2 : |(w.1 : ℝ) * α - (w.2 : ℝ)| ≤ P / H := by
+      have := hαw
+      unfold arc at this
+      rw [inv_div] at this
+      exact this
+    have hs : P * (P / H + P / H) < 1 := by
+      have heq : P * (P / H + P / H) = 2 * P ^ 2 / H := by
+        field_simp [hH.ne']
+        ring
+      rw [heq]
+      exact (div_lt_one hH).mpr hP2H
+    have huv : v = w := F10680_arcPairs_unique (P := P) (r1 := P / H) (r2 := P / H)
+      (α := α) (v := v) (w := w) hv hw h1 h2 hs
+    exact hne huv.symm
+  · intro h
+    exact absurd hv h
+
+private theorem F10680_S2star_collapse_z8m3 {Y H P : ℝ} (hP : 0 < P) (hH : 0 < H)
+    (hP2H : 2 * P ^ 2 < H)
+    {v : ℕ × ℕ} (hv : v ∈ arcPairs P) {α : ℝ}
+    (hα : α ∈ arc (H / P) v) :
+    S2star Y H P α =
+      U1534.gaussS v.1 v.2 / (Nat.totient v.1 : ℂ) *
+        T2 Y P (α - v.2 / v.1) := by
+  classical
+  unfold S2star
+  rw [Finset.sum_eq_single v]
+  · exact Set.indicator_of_mem hα _
+  · intro w hw hne
+    apply Set.indicator_of_notMem
+    intro hαw
+    have h1 : |(v.1 : ℝ) * α - (v.2 : ℝ)| ≤ P / H := by
+      have := hα
+      unfold arc at this
+      rw [inv_div] at this
+      exact this
+    have h2 : |(w.1 : ℝ) * α - (w.2 : ℝ)| ≤ P / H := by
+      have := hαw
+      unfold arc at this
+      rw [inv_div] at this
+      exact this
+    have hs : P * (P / H + P / H) < 1 := by
+      have heq : P * (P / H + P / H) = 2 * P ^ 2 / H := by
+        field_simp [hH.ne']
+        ring
+      rw [heq]
+      exact (div_lt_one hH).mpr hP2H
+    have huv : v = w := F10680_arcPairs_unique (P := P) (r1 := P / H) (r2 := P / H)
+      (α := α) (v := v) (w := w) hv hw h1 h2 hs
+    exact hne huv.symm
+  · intro h
+    exact absurd hv h
+
+private theorem F10680_s2_norm_le_gen_z8m3 {Y H P : ℝ} (hY1 : 1 ≤ Y) (hP2 : 2 ≤ P)
+    (hz0 : Real.exp 4 ≤ Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ))
+    (hH : 0 < H) (hP2H : 2 * P ^ 2 < H)
+    {v : ℕ × ℕ} (hv : v ∈ arcPairs P) {α : ℝ}
+    (hα : α ∈ arc (H / P) v) :
+    ‖S2star Y H P α‖ ≤ Real.sqrt Y := by
+  have hPpos : 0 < P := by linarith
+  have hv1 : 1 ≤ v.1 := by
+    have := hv
+    simp only [arcPairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at this
+    exact this.1.1.1
+  have hφpos : (0 : ℝ) < Nat.totient v.1 := by
+    exact_mod_cast Nat.totient_pos.mpr (by omega)
+  rw [F10680_S2star_collapse_z8m3 (Y := Y) hPpos hH hP2H hv hα,
+    norm_mul, norm_div, Complex.norm_natCast]
+  have hT2 := F10680_T2_norm_le hY1 hP2 hz0 (α - v.2 / v.1)
+  calc ‖U1534.gaussS v.1 v.2‖ / (Nat.totient v.1 : ℝ) * ‖T2 Y P (α - v.2 / v.1)‖
+      ≤ 1 * Real.sqrt Y := by
+        apply mul_le_mul
+        · rw [div_le_one hφpos]
+          exact F10680_gaussS_norm_le v.1 v.2
+        · exact hT2
+        · exact norm_nonneg _
+        · norm_num
+    _ = Real.sqrt Y := by ring
+
+private theorem F10680_ceil_sub_one_lt_z8m3 {X : ℝ} (hX : 0 < X) :
+    ((⌈X⌉₊ - 1 : ℕ) : ℝ) < X := by
+  have hceil1 : 1 ≤ ⌈X⌉₊ := by
+    have h : (0 : ℝ) < (⌈X⌉₊ : ℝ) := lt_of_lt_of_le hX (Nat.le_ceil X)
+    exact_mod_cast h
+  have hlt := Nat.ceil_lt_add_one hX.le
+  have hcast : ((⌈X⌉₊ - 1 : ℕ) : ℝ) = (⌈X⌉₊ : ℝ) - 1 := by
+    rw [Nat.cast_sub hceil1]
+    norm_num
+  linarith
+
+private theorem F10680_primeWindow_eq_Icc_z8m3 {X Y : ℝ} (hX : 0 < X) (hY : 0 < Y)
+    (hN : ⌈X - Y⌉₊ ≤ ⌈X⌉₊ - 1) :
+    primeWindow X Y = Finset.Icc ⌈X - Y⌉₊ (⌈X⌉₊ - 1) := by
+  ext n
+  simp only [primeWindow, Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+  constructor
+  · rintro ⟨hnrange, hlo, hlt⟩
+    refine ⟨Nat.ceil_le.mpr hlo, ?_⟩
+    have hltceil : n < ⌈X⌉₊ := by
+      have h1 : (n : ℝ) < (⌈X⌉₊ : ℝ) := lt_of_lt_of_le hlt (Nat.le_ceil X)
+      exact_mod_cast h1
+    omega
+  · rintro ⟨hlo, hhi⟩
+    refine ⟨?_, ?_, ?_⟩
+    · have hleX : (n : ℝ) ≤ X :=
+        (Nat.cast_le.mpr hhi).trans (F10680_ceil_sub_one_lt_z8m3 hX).le
+      have hnfloor : n ≤ ⌊X⌋₊ := Nat.le_floor hleX
+      omega
+    · exact Nat.ceil_le.mp hlo
+    · have hle : (n : ℝ) ≤ ((⌈X⌉₊ - 1 : ℕ) : ℝ) := Nat.cast_le.mpr hhi
+      have hlt : ((⌈X⌉₊ - 1 : ℕ) : ℝ) < X := F10680_ceil_sub_one_lt_z8m3 hX
+      linarith
+
+private theorem F10680_prefix_bound_z8m3 {X Y A C₂ : ℝ} {q : ℕ} {c : ℕ → ℂ}
+    (hX : 0 < X) (hY : 0 < Y)
+    (hbound : ∀ u : ℝ, X - Y ≤ u → u ≤ X →
+      ‖∑ n ∈ (Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u), c n‖ ≤
+        2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A)) :
+    ∀ k ∈ Finset.Icc ⌈X - Y⌉₊ (⌈X⌉₊ - 1),
+      ‖∑ n ∈ Finset.Icc ⌈X - Y⌉₊ k, c n‖ ≤
+        2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A) := by
+  intro k hk
+  rw [Finset.mem_Icc] at hk
+  obtain ⟨hklo, hkhi⟩ := hk
+  by_cases hkmax : k = ⌈X⌉₊ - 1
+  · subst k
+    have hb := hbound X (by linarith) le_rfl
+    have hflt : ∀ n ∈ Finset.Icc ⌈X - Y⌉₊ (⌈X⌉₊ - 1), (n : ℝ) < X := by
+      intro n hn
+      rw [Finset.mem_Icc] at hn
+      have hle : (n : ℝ) ≤ ((⌈X⌉₊ - 1 : ℕ) : ℝ) := by exact_mod_cast hn.2
+      exact hle.trans_lt (F10680_ceil_sub_one_lt_z8m3 hX)
+    rw [Finset.filter_true_of_mem hflt] at hb
+    exact hb
+  · have hklt : k < ⌈X⌉₊ - 1 := Nat.lt_of_le_of_ne hkhi hkmax
+    have hk1le : k + 1 ≤ ⌈X⌉₊ - 1 := by omega
+    set u : ℝ := (k : ℝ) + 1 with hudef
+    have huX : u ≤ X := by
+      have h1 : ((k + 1 : ℕ) : ℝ) ≤ ((⌈X⌉₊ - 1 : ℕ) : ℝ) := by
+        exact_mod_cast hk1le
+      have h2 := F10680_ceil_sub_one_lt_z8m3 hX
+      have hu : u = ((k + 1 : ℕ) : ℝ) := by dsimp [u]; push_cast; ring
+      rw [hu]
+      linarith
+    have huL : X - Y ≤ u := by
+      have h1 : X - Y ≤ (((⌈X - Y⌉₊ : ℕ) : ℝ)) := Nat.le_ceil (X - Y)
+      have h2 : ((⌈X - Y⌉₊ : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast hklo
+      dsimp [u]
+      linarith
+    have hb := hbound u huL huX
+    have hceilu : ⌈u⌉₊ = k + 1 := by
+      have hu : u = ((k + 1 : ℕ) : ℝ) := by dsimp [u]; push_cast; ring
+      rw [hu]
+      exact Nat.ceil_natCast (k + 1)
+    have hflt : ∀ n ∈ Finset.Icc ⌈X - Y⌉₊ k, (n : ℝ) < u := by
+      intro n hn
+      rw [Finset.mem_Icc] at hn
+      have hle : (n : ℝ) ≤ (k : ℝ) := by exact_mod_cast hn.2
+      dsimp [u]
+      linarith
+    have hIcc : Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1) = Finset.Icc ⌈X - Y⌉₊ k := by
+      rw [hceilu]
+      simp
+    rw [hIcc, Finset.filter_true_of_mem hflt] at hb
+    exact hb
+
+private theorem F10680_prime_term_exp_z8m3 {α β : ℝ} {a q n : ℕ}
+    (hq : (q : ℝ) ≠ 0) (hβ : β = α - (a : ℝ) / (q : ℝ)) :
+    Complex.exp (Complex.I * (2 * Real.pi * α * (n : ℝ))) =
+      U1534.ee ((a * n : ℕ) / q : ℝ) *
+        Complex.exp (Complex.I * (2 * Real.pi * β * (n : ℝ))) := by
+  rw [F10680_ee_eq_exp_z8m3, ← Complex.exp_add]
+  congr 1
+  rw [hβ]
+  push_cast
+  field_simp
+  ring
+
+private theorem F10680_discrepancy_pointwise_z8m3
+    {X Y H P A C₂ : ℝ} {q a : ℕ}
+    (hX : 0 < X) (hY : 0 < Y) (hP1 : 1 ≤ P) (hPpos : 0 < P) (hH : 0 < H)
+    (hP2H : 2 * P ^ 2 < H)
+    (hHle : H ≤ Y * P ^ (-4 : ℤ))
+    (hq : 1 ≤ q) (hqP : (q : ℝ) ≤ P) (ha : Nat.Coprime a q) (haq : a ≤ q)
+    (hC₂ : 0 < C₂) (hLpos : 0 < Real.log X)
+    (hbound : ∀ u : ℝ, X - Y ≤ u → u ≤ X →
+      ‖∑ n ∈ (Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u),
+          ((if n.Prime then (U1534.ee ((a * n : ℕ) / q : ℝ) : ℂ) else 0)
+            - (ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ) *
+              (1 / Real.log (n : ℝ) : ℂ))‖ ≤
+        2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A))
+    (α : ℝ) (hα : |(q : ℝ) * α - (a : ℝ)| ≤ P ^ 3 / Y) :
+    ‖primeSum X Y α - S1star X Y H P α‖ ≤
+      4 * (1 + 2 * Real.pi) * (q : ℝ) * C₂ * P ^ 3 * Y * (Real.log X) ^ (-A) := by
+  classical
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast hq
+  have hRpos : 0 < P ^ 3 / Y := by positivity
+  have hqfloor : q ≤ ⌊P⌋₊ := Nat.le_floor hqP
+  have hmem : (q, a) ∈ arcPairs P := by
+    simp only [arcPairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_range]
+    refine ⟨⟨⟨hq, hqfloor⟩, ?_⟩, haq, ha⟩
+    have : a ≤ ⌊P⌋₊ := haq.trans hqfloor
+    omega
+  have hH4 : H * P ^ 4 ≤ Y := by
+    have h1 : H ≤ Y * (P ^ 4)⁻¹ := by
+      have h2 := hHle
+      rwa [show (-4 : ℤ) = -((4 : ℕ) : ℤ) by norm_num, zpow_neg, zpow_natCast] at h2
+    have h3 := mul_le_mul_of_nonneg_right h1 (pow_nonneg hPpos.le 4)
+    rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero 4 hPpos.ne'), mul_one] at h3
+    exact h3
+  have hPH : P ^ 3 / Y ≤ P / H := by
+    rw [div_le_div_iff₀ hY hH]
+    have hP3H : P ^ 3 * H ≤ Y := by
+      have hsq : H * P ^ 3 ≤ H * P ^ 4 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hP1 (by norm_num)) hH.le
+      rw [mul_comm (P ^ 3) H]
+      exact hsq.trans hH4
+    exact hP3H.trans (le_mul_of_one_le_left hY.le hP1)
+  have harc : α ∈ arc (H / P) (q, a) := by
+    unfold arc
+    rw [inv_div]
+    exact hα.trans hPH
+  have hS1 := F10680_S1star_collapse_z8m3 (X := X) (Y := Y) hPpos hH hP2H hmem harc
+  set N0 : ℕ := ⌈X - Y⌉₊ with hN0
+  set N1 : ℕ := ⌈X⌉₊ - 1 with hN1
+  set β : ℝ := α - (a : ℝ) / (q : ℝ) with hβdef
+  set cc : ℕ → ℂ := fun n =>
+    (if n.Prime then U1534.ee ((a * n : ℕ) / q : ℝ) else 0)
+      - (ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ) *
+        (1 / Real.log (n : ℝ) : ℂ) with hcc
+  set zz : ℕ → ℂ := fun n =>
+    Complex.exp (Complex.I * (2 * Real.pi * β * (n : ℝ))) with hzz
+  have hident : primeSum X Y α - S1star X Y H P α =
+      ∑ n ∈ primeWindow X Y, cc n * zz n := by
+    rw [hS1, F10680_primeSum_apply_z8m3, F10680_T1_apply_z8m3]
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro n hn
+    have hqne : (q : ℝ) ≠ 0 := hqpos.ne'
+    have hβval : β = α - (a : ℝ) / (q : ℝ) := rfl
+    by_cases hp : n.Prime
+    · dsimp only [cc, zz]
+      simp only [hp, ↓reduceIte]
+      have hexp := F10680_prime_term_exp_z8m3 (a := a) (q := q) (n := n) hqne hβval
+      rw [hexp, sub_mul, Complex.ofReal_div]
+      simp only [Complex.ofReal_one, one_mul]
+      ring
+    · dsimp only [cc, zz]
+      simp only [hp, ↓reduceIte]
+      rw [sub_mul, Complex.ofReal_div]
+      simp only [Complex.ofReal_one, one_mul]
+      ring
+  by_cases hN : N0 ≤ N1
+  · have hwin : primeWindow X Y = Finset.Icc N0 N1 :=
+      F10680_primeWindow_eq_Icc_z8m3 hX hY (by simpa [N0, N1] using hN)
+    rw [hwin] at hident
+    have hpre := F10680_prefix_bound_z8m3 hX hY hbound
+    have hpre' : ∀ k ∈ Finset.Icc N0 N1,
+        ‖∑ n ∈ Finset.Icc N0 k, cc n‖ ≤
+          2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A) := by
+      intro k hk
+      exact hpre k (by simpa [N0, N1] using hk)
+    have habel := F10680_abel_summation_aux hN cc β
+    set SS : Finset ℕ := Finset.Icc N0 N1 with hSS
+    set M : ℝ := Finset.sup' SS (Finset.nonempty_Icc.mpr hN)
+      fun k => ‖∑ n ∈ Finset.Icc N0 k, cc n‖ with hMdef
+    have hMle : M ≤ 2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A) := by
+      apply Finset.sup'_le
+      intro k hk
+      exact hpre' k hk
+    have hMnonneg : 0 ≤ M := by
+      have hmem0 : N0 ∈ SS := Finset.mem_Icc.mpr ⟨le_rfl, hN⟩
+      exact (norm_nonneg _).trans (Finset.le_sup' (fun k => ‖∑ n ∈ Finset.Icc N0 k, cc n‖) hmem0)
+    have hβabs : |β| ≤ P ^ 3 / ((q : ℝ) * Y) := by
+      have hβeq : β = ((q : ℝ) * α - (a : ℝ)) / (q : ℝ) := by
+        dsimp [β]
+        field_simp [hqpos.ne']
+      rw [hβeq, abs_div, abs_of_pos hqpos]
+      calc |(q : ℝ) * α - (a : ℝ)| / (q : ℝ) ≤ (P ^ 3 / Y) / (q : ℝ) :=
+            div_le_div_of_nonneg_right hα hqpos.le
+        _ = P ^ 3 / ((q : ℝ) * Y) := by
+            field_simp [hqpos.ne', hY.ne']
+    have hN1lt : ((N1 : ℕ) : ℝ) < X := by
+      dsimp [N1]
+      exact F10680_ceil_sub_one_lt_z8m3 hX
+    have hN0ge : X - Y ≤ ((N0 : ℕ) : ℝ) := by
+      dsimp [N0]
+      exact Nat.le_ceil (X - Y)
+    have hgap : ((N1 - N0 : ℕ) : ℝ) ≤ Y := by
+      rw [Nat.cast_sub hN]
+      linarith
+    have hgap0 : 0 ≤ ((N1 - N0 : ℕ) : ℝ) := by positivity
+    have hprod1 : 2 * Real.pi * |β| * ((N1 - N0 : ℕ) : ℝ) ≤
+        2 * Real.pi * (P ^ 3 / ((q : ℝ) * Y)) * Y := by
+      apply mul_le_mul
+      · apply mul_le_mul_of_nonneg_left hβabs
+        positivity
+      · exact hgap
+      · exact hgap0
+      · positivity
+    have hsimp : 2 * Real.pi * (P ^ 3 / ((q : ℝ) * Y)) * Y =
+        2 * Real.pi * P ^ 3 / (q : ℝ) := by
+      field_simp [hqpos.ne', hY.ne']
+    have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hdiv : 2 * Real.pi * P ^ 3 / (q : ℝ) ≤ 2 * Real.pi * P ^ 3 := by
+      apply div_le_self
+      · positivity
+      · exact hq1
+    have hP3 : 1 ≤ P ^ 3 := by
+      have h := pow_le_pow_left₀ (show (0:ℝ) ≤ 1 by norm_num) hP1 3
+      simpa using h
+    have hprod2 : 2 * Real.pi * |β| * ((N1 - N0 : ℕ) : ℝ) ≤ 2 * Real.pi * P ^ 3 := by
+      have h1 := hprod1
+      rw [hsimp] at h1
+      exact h1.trans hdiv
+    have hfactor : 1 + 2 * Real.pi * |β| * ((N1 - N0 : ℕ) : ℝ) ≤
+        2 * (1 + 2 * Real.pi) * P ^ 3 := by
+      nlinarith [hprod2, hP3, Real.pi_pos]
+    have hLA : 0 ≤ (Real.log X) ^ (-A) := (Real.rpow_pos_of_pos hLpos _).le
+    have hBnd_nonneg : 0 ≤ 2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A) := by
+      have hq0 : (0:ℝ) ≤ q := hqpos.le
+      have hC2 : 0 ≤ C₂ := hC₂.le
+      have hY0 : 0 ≤ Y := hY.le
+      positivity
+    have hfactor_nonneg : 0 ≤ 2 * (1 + 2 * Real.pi) * P ^ 3 := by
+      have := Real.pi_pos
+      positivity
+    have habel_sum : ‖∑ n ∈ Finset.Icc N0 N1, cc n * zz n‖ ≤
+        (1 + 2 * Real.pi * |β| * ((N1 - N0 : ℕ) : ℝ)) * M := by
+      have hcg : ((N1 - N0 : ℕ) : ℝ) = (N1 : ℝ) - (N0 : ℝ) := Nat.cast_sub hN
+      have := habel
+      simpa [zz, M, SS, hcg] using this
+    have hstep1 : (1 + 2 * Real.pi * |β| * ((N1 - N0 : ℕ) : ℝ)) * M ≤
+        (2 * (1 + 2 * Real.pi) * P ^ 3) *
+          (2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A)) := by
+      exact mul_le_mul hfactor hMle hMnonneg hfactor_nonneg
+    calc ‖primeSum X Y α - S1star X Y H P α‖
+        = ‖∑ n ∈ Finset.Icc N0 N1, cc n * zz n‖ := by rw [hident]
+      _ ≤ (1 + 2 * Real.pi * |β| * ((N1 - N0 : ℕ) : ℝ)) * M := habel_sum
+      _ ≤ (2 * (1 + 2 * Real.pi) * P ^ 3) *
+            (2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A)) := hstep1
+      _ = 4 * (1 + 2 * Real.pi) * (q : ℝ) * C₂ * P ^ 3 * Y *
+            (Real.log X) ^ (-A) := by ring
+  · have hempty : primeWindow X Y = ∅ := by
+      ext n
+      simp only [Finset.notMem_empty, iff_false]
+      intro hn
+      rw [primeWindow] at hn
+      simp only [Finset.mem_filter, Finset.mem_range] at hn
+      obtain ⟨_, hlo, hlt⟩ := hn
+      have h1 : N0 ≤ n := by
+        dsimp [N0]
+        exact Nat.ceil_le.mpr hlo
+      have h2 : n ≤ N1 := by
+        have hltceil : n < ⌈X⌉₊ := by
+          have h3 : (n : ℝ) < (⌈X⌉₊ : ℝ) := lt_of_lt_of_le hlt (Nat.le_ceil X)
+          exact_mod_cast h3
+        dsimp [N1]
+        omega
+      have hltN : N1 < N0 := Nat.lt_of_not_ge hN
+      omega
+    rw [hempty] at hident
+    rw [hident]
+    simp only [Finset.sum_empty, norm_zero]
+    have hLA : 0 ≤ (Real.log X) ^ (-A) := (Real.rpow_pos_of_pos hLpos _).le
+    have hq0 : (0:ℝ) ≤ q := hqpos.le
+    have hC2 : 0 ≤ C₂ := hC₂.le
+    have hY0 : 0 ≤ Y := hY.le
+    have hP0 : 0 ≤ P ^ 3 := by positivity
+    have hpi : 0 ≤ Real.pi := Real.pi_pos.le
+    positivity
+
 /-- LEAF: Integration over the major arcs. 𝒟 ⊆ ⋃_{v ∈ arcPairs P} A_v, with A_v = {α ∈ (0,1] :
 |qα - a| ≤ P³/Y} and |A_v| ≤ 2P³/(qY). On A_v ∩ 𝒟, steps 1–5 give
 ‖Δ S₂*‖ ≤ 16 q C₂ P³ Y log^{-A} √Y. Therefore the integral is ≤ ∑_v 2P³/(qY) · 16 q C₂ P³ Y^{3/2} log^{-A}
@@ -960,7 +1401,286 @@ theorem LEAF_integral_bound (B : ℝ) (hB : 0 < B) (ε : ℝ) (hε : 0 < ε) (h�
         (∫ α in Set.Ioc (0 : ℝ) 1 ∩ majorArcs (windowY X ε * (Real.log X ^ B) ^ (-2 : ℤ)) (Real.log X ^ B),
           ‖(primeSum X (windowY X ε) α - S1star X (windowY X ε) H (Real.log X ^ B) α)
             * S2star (windowY X ε) H (Real.log X ^ B) α‖) ≤
-          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by sorry
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
+  let A : ℝ := 10 * B
+  have hA : 0 < A := by dsimp [A]; positivity
+  obtain ⟨C₂, X₂, hC₂, hPS⟩ := LEAF_partial_sum_discrepancy A hA B hB ε hε hε'
+  obtain ⟨X₅, hX5⟩ := LEAF_arc_identification B hB ε hε hε' η hη
+  obtain ⟨X₀big, hX0bigpos, hbig⟩ := F10680_eventually_big B ε η hB hε hη
+  obtain ⟨X₀s2, hX0s2, hs2⟩ := F10680_s2star_eventually B ε hB hε
+  let X₀ : ℝ := max (max (max X₂ X₅) (max X₀big X₀s2)) 3
+  refine ⟨16 * (1 + 2 * Real.pi) * C₂, X₀, by positivity, ?_⟩
+  intro X H hX hlo hmid hhi
+  have hX3 : 3 ≤ X := (le_max_right _ _).trans hX
+  have hXM : max (max X₂ X₅) (max X₀big X₀s2) ≤ X := (le_max_left _ _).trans hX
+  have hXa : max X₂ X₅ ≤ X := (le_max_left _ _).trans hXM
+  have hXb : max X₀big X₀s2 ≤ X := (le_max_right _ _).trans hXM
+  have hX2 : X₂ ≤ X := (le_max_left _ _).trans hXa
+  have hX5' : X₅ ≤ X := (le_max_right _ _).trans hXa
+  have hXbig : X₀big ≤ X := (le_max_left _ _).trans hXb
+  have hXs2 : X₀s2 ≤ X := (le_max_right _ _).trans hXb
+  have hXpos : 0 < X := by linarith
+  have hX1 : 1 ≤ X := by linarith
+  let P : ℝ := Real.log X ^ B
+  let Y : ℝ := windowY X ε
+  obtain ⟨hXb1, hL1, hP1b, hPposb, hYposb, h2P6b, hP3Yb⟩ := hbig X hXbig
+  obtain ⟨_, hL1s, hP1s, hPposs, hYposs, h2P6s, hP3Ys, hP2b, hz0b, hsqrtb⟩ := hs2 X hXs2
+  have hP1 : 1 ≤ P := by simpa [P] using hP1b
+  have hPpos : 0 < P := by simpa [P] using hPposb
+  have hYpos : 0 < Y := by simpa [Y] using hYposb
+  have h2P6 : 2 * P ^ 6 < Y ^ (2 / 3 + η) := by simpa [P, Y] using h2P6b
+  have hP3Y : P ^ 3 < Y := by simpa [P, Y] using hP3Yb
+  have hP2 : 2 ≤ P := by simpa [P] using hP2b
+  have hz0 : Real.exp 4 ≤ Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) := by simpa [P, Y] using hz0b
+  have hLpos : 0 < Real.log X := by linarith
+  have hHpos : 0 < H := by
+    have h1 : 0 < Y ^ (2 / 3 + η) * P ^ (-4 : ℤ) :=
+      mul_pos (Real.rpow_pos_of_pos hYpos _) (zpow_pos hPpos _)
+    exact lt_of_lt_of_le h1 hlo
+  have h2P2 : 2 * P ^ 2 < H := by
+    have hPm4 : P ^ (-4 : ℤ) = (P ^ 4)⁻¹ := by
+      rw [show (-4 : ℤ) = -((4 : ℕ) : ℤ) by norm_num, zpow_neg, zpow_natCast]
+    have hstep : 2 * P ^ 6 * P ^ (-4 : ℤ) < Y ^ (2 / 3 + η) * P ^ (-4 : ℤ) :=
+      mul_lt_mul_of_pos_right h2P6 (zpow_pos hPpos _)
+    have h2 : 2 * P ^ 6 * P ^ (-4 : ℤ) = 2 * P ^ 2 := by
+      rw [hPm4]
+      field_simp [hPpos.ne']
+    rw [h2] at hstep
+    exact lt_of_lt_of_le hstep hlo
+  have hHle : H ≤ Y * P ^ (-4 : ℤ) := by simpa [Y, P] using hhi
+  have hbound_q : ∀ (q : ℕ) (hq : 1 ≤ q) (hqP : (q : ℝ) ≤ P) (a : ℕ)
+      (ha : Nat.Coprime a q) (haq : a ≤ q) (u : ℝ),
+      X - Y ≤ u → u ≤ X →
+      ‖∑ n ∈ (Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u),
+          ((if n.Prime then (U1534.ee ((a * n : ℕ) / q : ℝ) : ℂ) else 0)
+            - (ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ) *
+              (1 / Real.log (n : ℝ) : ℂ))‖ ≤
+        2 * (q : ℝ) * C₂ * Y * (Real.log X) ^ (-A) := by
+    intro q hq hqP a ha haq u huL huU
+    exact hPS X hX2 q hq (by simpa [P] using hqP) a ha haq u
+      (by simpa [Y] using huL) (by simpa [Y] using huU)
+  let S : Set ℝ := Set.Ioc (0 : ℝ) 1 ∩ majorArcs (Y * P ^ (-2 : ℤ)) P
+  let f : ℝ → ℝ := fun α =>
+    ‖(primeSum X Y α - S1star X Y H P α) * S2star Y H P α‖
+  have hPH : P ^ 3 / Y ≤ P / H := by
+    rw [div_le_div_iff₀ hYpos hHpos]
+    have hH4 : H * P ^ 4 ≤ Y := by
+      have h1 : H ≤ Y * (P ^ 4)⁻¹ := by
+        have h2 := hHle
+        rwa [show (-4 : ℤ) = -((4 : ℕ) : ℤ) by norm_num, zpow_neg, zpow_natCast] at h2
+      have h3 := mul_le_mul_of_nonneg_right h1 (pow_nonneg hPpos.le 4)
+      rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero 4 hPpos.ne'), mul_one] at h3
+      exact h3
+    have hP3H : P ^ 3 * H ≤ Y := by
+      have hsq : H * P ^ 3 ≤ H * P ^ 4 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hP1 (by norm_num)) hHpos.le
+      rw [mul_comm (P ^ 3) H]
+      exact hsq.trans hH4
+    exact hP3H.trans (le_mul_of_one_le_left hYpos.le hP1)
+  have hH0P : ((Y * P ^ (-2 : ℤ)) / P)⁻¹ = P ^ 3 / Y := by
+    rw [show (-2 : ℤ) = -((2 : ℕ) : ℤ) by norm_num, zpow_neg, zpow_natCast]
+    field_simp [hPpos.ne', hYpos.ne']
+  have hwit : ∀ α ∈ S, ∃ (q a : ℕ), 1 ≤ q ∧ (q : ℝ) ≤ P ∧ Nat.Coprime a q ∧
+      a ≤ q ∧ (q, a) ∈ arcPairs P ∧ |(q : ℝ) * α - (a : ℝ)| ≤ P ^ 3 / Y := by
+    intro α hαS
+    obtain ⟨hαIoc, hαarcs⟩ := hαS
+    obtain ⟨hα0, hα1⟩ := hαIoc
+    obtain ⟨q, hq, hqPraw, a, ha, hexp⟩ := hαarcs
+    have hqa : |(q : ℝ) * α - (a : ℝ)| ≤ P ^ 3 / Y := by
+      have h1 := hexp
+      rwa [hH0P] at h1
+    obtain ⟨ha0, haqR, hmemv, huniq⟩ := hX5 X hX5' H
+      (by simpa [Y, P] using hlo) (by simpa [Y, P] using hhi) α hα0 hα1 q hq
+      (by simpa [P] using hqPraw) a (Int.isCoprime_iff_gcd_eq_one.mp ha)
+      (by simpa [Y, P] using hqa)
+    have ha0' : (0 : ℤ) ≤ a := by exact_mod_cast ha0
+    have hcast : ((a.natAbs : ℕ) : ℝ) = (a : ℝ) := by
+      have := Int.natAbs_of_nonneg ha0'
+      have h2 : ((a.natAbs : ℕ) : ℤ) = a := this
+      have h3 : (((a.natAbs : ℕ) : ℤ) : ℝ) = (a : ℝ) :=
+        congrArg (fun z : ℤ => (z : ℝ)) h2
+      simpa using h3
+    have haq : a.natAbs ≤ q := by
+      have h := hmemv
+      simp only [arcPairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
+        Finset.mem_range] at h
+      exact h.2.1
+    have hcop : Nat.Coprime a.natAbs q := by
+      have h := hmemv
+      simp only [arcPairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
+        Finset.mem_range] at h
+      exact h.2.2
+    have hqP : (q : ℝ) ≤ P := by simpa [P] using hqPraw
+    have hmemvP : (q, a.natAbs) ∈ arcPairs P := by simpa [P] using hmemv
+    refine ⟨q, a.natAbs, hq, hqP, hcop, haq, hmemvP, ?_⟩
+    rwa [hcast]
+  have hpt : ∀ α ∈ S, ‖f α‖ ≤
+      4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+        (Real.log X) ^ (-A) := by
+    intro α hαS
+    obtain ⟨q, a, hq, hqP, hcop, haq, hmemv, hαn⟩ := hwit α hαS
+    have hqpos : (0 : ℝ) < q := by exact_mod_cast hq
+    have hΔ := F10680_discrepancy_pointwise_z8m3 hXpos hYpos hP1 hPpos hHpos h2P2
+      hHle hq hqP hcop haq hC₂ hLpos (hbound_q q hq hqP a hcop haq) α hαn
+    have harcH : α ∈ arc (H / P) (q, a) := by
+      unfold arc
+      rw [inv_div]
+      exact hαn.trans hPH
+    have hY1 : 1 ≤ Y := by
+      dsimp [Y]
+      unfold windowY
+      exact Real.one_le_rpow hX1 (by positivity)
+    have hS2b := F10680_s2_norm_le_gen_z8m3 hY1 hP2 hz0 hHpos h2P2 hmemv harcH
+    have hLA : 0 ≤ (Real.log X) ^ (-A) := (Real.rpow_pos_of_pos hLpos _).le
+    have hf_nonneg : 0 ≤ f α := norm_nonneg _
+    have hf_eq : f α = ‖primeSum X Y α - S1star X Y H P α‖ *
+        ‖S2star Y H P α‖ := by
+      dsimp [f]
+      rw [norm_mul]
+    rw [Real.norm_eq_abs, abs_of_nonneg hf_nonneg, hf_eq]
+    calc ‖primeSum X Y α - S1star X Y H P α‖ * ‖S2star Y H P α‖
+        ≤ (4 * (1 + 2 * Real.pi) * (q : ℝ) * C₂ * P ^ 3 * Y *
+            (Real.log X) ^ (-A)) * Real.sqrt Y :=
+          mul_le_mul hΔ hS2b (norm_nonneg _) (by positivity)
+      _ ≤ 4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+            (Real.log X) ^ (-A) := by
+          have hqP3 : (q : ℝ) * P ^ 3 ≤ P ^ 4 := by
+            have h1 := mul_le_mul_of_nonneg_right hqP (pow_nonneg hPpos.le 3)
+            have h2 : P * P ^ 3 = P ^ 4 := by ring
+            rwa [h2] at h1
+          have hK : 0 ≤ 4 * (1 + 2 * Real.pi) * C₂ * Y * (Real.log X) ^ (-A) := by
+            have := Real.pi_pos
+            positivity
+          have h1 := mul_le_mul hqP3 (le_refl (4 * (1 + 2 * Real.pi) * C₂ * Y *
+            (Real.log X) ^ (-A))) hK (by positivity)
+          -- h1 : (q*P^3) * K ≤ P^4 * K
+          calc 4 * (1 + 2 * Real.pi) * (q : ℝ) * C₂ * P ^ 3 * Y *
+                (Real.log X) ^ (-A) * Real.sqrt Y
+              = ((q : ℝ) * P ^ 3) * (4 * (1 + 2 * Real.pi) * C₂ * Y *
+                  (Real.log X) ^ (-A)) * Real.sqrt Y := by ring
+            _ ≤ (P ^ 4) * (4 * (1 + 2 * Real.pi) * C₂ * Y *
+                  (Real.log X) ^ (-A)) * Real.sqrt Y := by
+                exact mul_le_mul_of_nonneg_right h1 (Real.sqrt_nonneg Y)
+            _ = 4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+                  (Real.log X) ^ (-A) := by ring
+  -- volume bound
+  let Iv : ℕ × ℕ → Set ℝ := fun v =>
+    Set.Icc (((v.2 : ℝ) - P ^ 3 / Y) / (v.1 : ℝ))
+      (((v.2 : ℝ) + P ^ 3 / Y) / (v.1 : ℝ))
+  have hcover : S ⊆ ⋃ v ∈ arcPairs P, Iv v := by
+    intro α hαS
+    obtain ⟨q, a, hq, hqP, hcop, haq, hmemv, hαn⟩ := hwit α hαS
+    have hqpos : (0 : ℝ) < q := by exact_mod_cast hq
+    refine Set.mem_iUnion₂.mpr ⟨(q, a), hmemv, ?_⟩
+    dsimp only [Iv]
+    constructor
+    · rw [div_le_iff₀ hqpos]
+      have h1 := (abs_le.mp hαn).1
+      nlinarith
+    · rw [le_div_iff₀ hqpos]
+      have h1 := (abs_le.mp hαn).2
+      nlinarith
+  have hfin : volume (⋃ v ∈ arcPairs P, Iv v) ≠ ⊤ := by
+    refine ne_of_lt ?_
+    calc volume (⋃ v ∈ arcPairs P, Iv v)
+        ≤ ∑ v ∈ arcPairs P, volume (Iv v) := measure_biUnion_finset_le _ _
+      _ < ⊤ := by
+          refine ENNReal.sum_lt_top.mpr ?_
+          intro v hv
+          dsimp only [Iv]
+          rw [Real.volume_Icc]
+          exact ENNReal.ofReal_lt_top
+  have hvol1 : volume.real S ≤ ∑ v ∈ arcPairs P, volume.real (Iv v) := by
+    refine (measureReal_mono hcover hfin).trans (measureReal_biUnion_finset_le _ _)
+  have hvol : volume.real S ≤ 4 * P ^ 5 / Y := by
+    have hRpos : 0 < P ^ 3 / Y := by positivity
+    have hterm : ∀ v ∈ arcPairs P, volume.real (Iv v) ≤ 2 * (P ^ 3 / Y) := by
+      intro v hv
+      have hv1 : 1 ≤ v.1 := by
+        have h := hv
+        simp only [arcPairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at h
+        exact h.1.1.1
+      have hv1pos : (0 : ℝ) < v.1 := by exact_mod_cast hv1
+      have hlo : (((v.2 : ℝ) - P ^ 3 / Y) / (v.1 : ℝ)) ≤
+          (((v.2 : ℝ) + P ^ 3 / Y) / (v.1 : ℝ)) := by
+        apply div_le_div_of_nonneg_right ?_ hv1pos.le
+        linarith
+      calc volume.real (Iv v)
+          = (((v.2 : ℝ) + P ^ 3 / Y) / (v.1 : ℝ)) -
+              (((v.2 : ℝ) - P ^ 3 / Y) / (v.1 : ℝ)) := by
+            dsimp only [Iv]
+            exact Real.volume_real_Icc_of_le hlo
+        _ = 2 * (P ^ 3 / Y) / (v.1 : ℝ) := by
+            field_simp [hv1pos.ne']
+            ring
+        _ ≤ 2 * (P ^ 3 / Y) := by
+            apply div_le_self (by positivity)
+            exact_mod_cast hv1
+    calc volume.real S ≤ ∑ v ∈ arcPairs P, volume.real (Iv v) := hvol1
+      _ ≤ ∑ _v ∈ arcPairs P, (2 * (P ^ 3 / Y)) := Finset.sum_le_sum hterm
+      _ = ((arcPairs P).card : ℝ) * (2 * (P ^ 3 / Y)) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (2 * P ^ 2) * (2 * (P ^ 3 / Y)) := by
+          apply mul_le_mul_of_nonneg_right (F10680_arcPairs_card_le_z8m3 P hP1)
+          positivity
+      _ = 4 * P ^ 5 / Y := by
+          field_simp [hYpos.ne']
+          ring
+  have hSfin : volume S < ⊤ := by
+    have hmono : volume S ≤ volume (Set.Ioc (0 : ℝ) 1) := measure_mono Set.inter_subset_left
+    exact lt_of_le_of_lt hmono measure_Ioc_lt_top
+  have hnn : 0 ≤ ∫ α in S, f α := integral_nonneg (fun α => norm_nonneg _)
+  have hint : ∫ α in S, f α ≤
+      (4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+        (Real.log X) ^ (-A)) * volume.real S := by
+    have h := norm_setIntegral_le_of_norm_le_const (f := f)
+      (C := 4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+        (Real.log X) ^ (-A)) hSfin hpt
+    rwa [Real.norm_eq_abs, abs_of_nonneg hnn] at h
+  have hCpt0 : 0 ≤ 4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+      (Real.log X) ^ (-A) := by
+    have hLA : 0 ≤ (Real.log X) ^ (-A) := (Real.rpow_pos_of_pos hLpos _).le
+    have := Real.pi_pos
+    positivity
+  have hP9 : P ^ 9 * (Real.log X) ^ (-A) ≤ P ^ (-(1 / 4 : ℝ)) := by
+    have hstep1 : P ^ 9 = (Real.log X) ^ ((9 : ℝ) * B) := by
+      dsimp [P]
+      rw [← Real.rpow_natCast]
+      rw [← Real.rpow_mul hLpos.le]
+      congr 1
+      ring
+    have hcomb : P ^ 9 * (Real.log X) ^ (-A) = (Real.log X) ^ (-B) := by
+      rw [hstep1, show -A = -(10 * B) from rfl, ← Real.rpow_add hLpos]
+      congr 1
+      ring
+    have hstep2 : (Real.log X) ^ (-B) = P ^ (-1 : ℝ) := by
+      dsimp [P]
+      rw [← Real.rpow_mul hLpos.le]
+      congr 1
+      ring
+    rw [hcomb, hstep2]
+    apply Real.rpow_le_rpow_of_exponent_le hP1
+    norm_num
+  change ∫ α in S, f α ≤ (16 * (1 + 2 * Real.pi) * C₂) * Real.sqrt Y *
+    P ^ (-(1 / 4 : ℝ))
+  calc ∫ α in S, f α
+      ≤ (4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+          (Real.log X) ^ (-A)) * volume.real S := hint
+    _ ≤ (4 * (1 + 2 * Real.pi) * P ^ 4 * C₂ * Y * Real.sqrt Y *
+          (Real.log X) ^ (-A)) * (4 * P ^ 5 / Y) :=
+        mul_le_mul_of_nonneg_left hvol hCpt0
+    _ = (16 * (1 + 2 * Real.pi) * C₂) * Real.sqrt Y *
+          (P ^ 9 * (Real.log X) ^ (-A)) := by
+        field_simp [hYpos.ne']
+        ring
+    _ ≤ (16 * (1 + 2 * Real.pi) * C₂) * Real.sqrt Y * P ^ (-(1 / 4 : ℝ)) := by
+        have hcoef : 0 ≤ (16 * (1 + 2 * Real.pi) * C₂) * Real.sqrt Y := by
+          have := Real.pi_pos
+          positivity
+        exact mul_le_mul_of_nonneg_left hP9 hcoef
+    _ = (16 * (1 + 2 * Real.pi) * C₂) * Real.sqrt (windowY X ε) *
+          (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
+        dsimp [Y, P]
 
 /-- Assembly declaration: leaf_termD_low_theta_F10680. The exact statement of the target
 declaration leaf_termD_low_theta, proved from the LEAF declarations above with no sorry. -/
