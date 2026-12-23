@@ -198,6 +198,7 @@ theorem iwaniec_lemma8_block16_1129 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletChar
     (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNd : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < N)
     (hNM : N < M) (hM2 : M ≤ 2 * N) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 χ.primitiveCharacter s N M‖ ≤ 1 / (3 * l) := by
+  have hl30 : 30 ≤ l := blk_l_large q hq γ l hl (blk_YZ l N hNY (by omega))
   sorry
 
 /-- LEAF: Iwaniec 1974 page 102, proof of Lemma 8, the per block display from Lemmata 6 and 7,
@@ -218,6 +219,7 @@ theorem iwaniec_lemma8_block17_1129 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletChar
     (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNd : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < N)
     (hNM : N < M) (hM2 : M ≤ 2 * N) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 ψ.primitiveCharacter s N M‖ ≤ 2 / (3 * l) := by
+  have hl30 : 30 ≤ l := blk_l_large q hq γ l hl (blk_YZ l N hNY (by omega))
   sorry
 
 private lemma blk_a_pos (q a : ℕ) (had : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < a) : 1 ≤ a := by
