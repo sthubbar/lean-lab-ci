@@ -22,6 +22,19 @@ theorem leaf_a22_p2_corr_principal :
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
   sorry
 
+/-- For a nonprincipal character the semiprime defect has no model term: it is the bare
+character sum over the products p1 p2 with z0 ≤ p1 ≤ p2 in the short square window. -/
+theorem p2SqDefect_of_ne_one_t11871 {q : ℕ} (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
+    (Y P δ t : ℝ) :
+    p2SqDefect χ Y P δ t =
+      ∑ m ∈ (squareWindow Y).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + δ * t),
+        (if ∃ p1 p2 : ℕ, p1.Prime ∧ p2.Prime ∧ Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) ≤ (p1 : ℝ) ∧
+            p1 ≤ p2 ∧ m = p1 * p2 then χ m else 0) := by
+  unfold p2SqDefect
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [if_neg hχ, sub_zero]
+
 /-- LEAF: Bound the integrated square of the semiprime character defect for every
 nonprincipal character, where the principal-model subtraction is absent. -/
 theorem leaf_a22_p2_corr_nonprincipal :
@@ -35,6 +48,26 @@ theorem leaf_a22_p2_corr_nonprincipal :
           (∫ t in windowY X ε / 4..windowY X ε,
             ‖p2SqDefect χ (windowY X ε) (Real.log X ^ B) δ t‖ ^ 2) ≤
             C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
+  intro B hB ε hε hε'
+  suffices h : ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+      X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+      H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ δ : ℝ,
+        0 < δ → δ ≤ (q : ℝ) * (H / Real.log X ^ B) / windowY X ε →
+        (∫ t in windowY X ε / 4..windowY X ε,
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + δ * t),
+            (if ∃ p1 p2 : ℕ, p1.Prime ∧ p2.Prime ∧
+                windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ≤ (p1 : ℝ) ∧
+                p1 ≤ p2 ∧ m = p1 * p2 then χ m else 0)‖ ^ 2) ≤
+          C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) by
+    obtain ⟨C, X0, hC, hmain⟩ := h
+    refine ⟨C, X0, hC, fun X H hX hHl hHu q hq hqP χ hχ δ hδ hδu => ?_⟩
+    simp_rw [p2SqDefect_of_ne_one_t11871 χ hχ]
+    exact hmain X H hX hHl hHu q hq hqP χ hχ δ hδ hδu
+  -- Analytic core: short interval mean square of χ over products p1 p2, the Huxley type
+  -- input of P0088 page 15; absent from Mathlib.
   sorry
 
 /-- The semiprime correction follows by separating the principal character from all
