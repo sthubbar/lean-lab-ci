@@ -16,7 +16,7 @@ attribute [local instance] Classical.propDecidable
 /-- Auxiliary actual normalized tail bound for second memoir page 99 formula 18.3.
 Under the cumulative mass budgets, the normalized retained main sum loses at most
 the explicit shifted factorial tail times the uniform endpoint correction. -/
-lemma decomp338_pair_normalized_tail (h w : ℕ) (heven : Even h)
+lemma decomp338_pair_normalized_tail_dup (h w : ℕ) (heven : Even h)
     (c : ℕ → ℕ) (hc : Antitone c) (hw : c 0 ≤ w) (s n Y : ℕ)
     (hY : 4 ≤ Y) (hbottom : Y ≤ c (s + n))
     (hmass : ∀ i < n,
@@ -82,7 +82,7 @@ lemma decomp338_pair_normalized_tail (h w : ℕ) (heven : Even h)
 
 /-- Auxiliary summability needed to compare finite actual tails with second memoir page 99 formula 18.3.
 The existing consecutive ratio bound gives the complete later shifted factorial tail. -/
-lemma decomp338_crude_tail_summable : Summable (fun k : ℕ => decomp305CrudeTerm (21 + k)) := by
+lemma decomp338_crude_tail_summable_dup : Summable (fun k : ℕ => decomp305CrudeTerm (21 + k)) := by
   have hpos (b : ℕ) : 0 ≤ decomp305CrudeTerm b := by unfold decomp305CrudeTerm; positivity
   apply summable_of_ratio_norm_eventually_le (r := (0.86 : ℝ)) (by norm_num)
   apply Eventually.of_forall
@@ -94,7 +94,7 @@ lemma decomp338_crude_tail_summable : Summable (fun k : ℕ => decomp305CrudeTer
 /-- Auxiliary positive normalized actual main sum for second memoir page 99 formula 18.3.
 A normalized twenty block head at least 0.04 survives the full later crude tail.
 The residual endpoint bound one hundred is auxiliary. -/
-lemma decomp338_pair_normalized_positive (h w : ℕ) (heven : Even h)
+lemma decomp338_pair_normalized_positive_dup (h w : ℕ) (heven : Even h)
     (c : ℕ → ℕ) (hc : Antitone c) (hw : c 0 ≤ w) (n Y : ℕ)
     (hY : 100 ≤ Y) (hbottom : Y ≤ c (19 + n))
     (hmass : ∀ i < n,
@@ -108,7 +108,7 @@ lemma decomp338_pair_normalized_positive (h w : ℕ) (heven : Even h)
       (∑ S ∈ decomp305PrimeFamily w c (19 + n),
         (-1 : ℝ) ^ S.card * ∏ p ∈ S, nuN h p) /
       (∏ p ∈ (Ioc (c (19 + n)) w).filter Nat.Prime, (1 - nuN h p)) := by
-  have hraw := decomp338_pair_normalized_tail h w heven c hc hw 19 n Y (by omega) hbottom hmass
+  have hraw := decomp338_pair_normalized_tail_dup h w heven c hc hw 19 n Y (by omega) hbottom hmass
   dsimp only at hraw
   have he008 : exp (0.08 : ℝ) ≤ 1.1 := ricci_exp_upper_small
     (by norm_num) (by norm_num) (by norm_num [sum_range_succ, Nat.factorial])
@@ -119,7 +119,7 @@ lemma decomp338_pair_normalized_positive (h w : ℕ) (heven : Even h)
     rw [div_le_iff₀ (by positivity : (0 : ℝ) < Y)]
     linarith
   have htail : (∑ i ∈ range n, decomp305CrudeTerm (19 + i + 2)) < 0.018 := by
-    have hh := decomp338_crude_tail_summable.sum_le_tsum (range n)
+    have hh := decomp338_crude_tail_summable_dup.sum_le_tsum (range n)
       (fun i _ => show 0 ≤ decomp305CrudeTerm (21 + i) by unfold decomp305CrudeTerm; positivity)
     have hindex : (∑ i ∈ range n, decomp305CrudeTerm (19 + i + 2)) =
         ∑ i ∈ range n, decomp305CrudeTerm (21 + i) := by
