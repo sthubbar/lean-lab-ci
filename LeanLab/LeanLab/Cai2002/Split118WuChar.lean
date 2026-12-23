@@ -293,6 +293,38 @@ theorem leaf_split118_wu_R1_principal :
         ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊, 1 / (q.totient : ℝ) *
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuE0 (z q) (h q) q l| ≤ K * x ^ θ / log x ^ A := by
+  intro θ ε A B hε hθ hθ1 hA hB
+  have h₁ : 0 < θ := by linarith
+  have h₂ : θ ≤ 1 := hθ1
+  have h₃ : 3 / 5 ≤ θ := by linarith
+  have h₄ : 0 < A := hA
+  have h₅ : 0 < B := hB
+  
+  -- The proof splits the sum over q according to the size of h q.
+  -- Threshold: H₀(x) = x^θ / (log x)^(A+4).
+  --
+  -- Small h (h q ≤ H₀): the trivial bound |wuE0| ≤ 3·(h/l + 1)·log x, together with
+  --   ∑_{l≤L} 1/l ≤ 1 + log L and ∑_{q≤Q} 1/φ(q) ≲ (log Q)², gives
+  --   ≤ C·(x^θ/(log x)^A + L·(log x)³) ≤ K·x^θ/(log x)^A.
+  --
+  -- Large h (h q > H₀): one needs the prime number theorem in short intervals of Huxley,
+  --   ψ(T+Δ) − ψ(T) = Δ + O_C(Δ/(log T)^C),
+  --   valid here since h/l ≥ (z/l)^(7/12+δ) (the margin is (1−θ)/24 + ε > 0).
+  -- That analytic input is not available in mathlib (only Chebyshev θ ≍ x and ψ−θ=O(√x))
+  -- nor in this lab (Common/PsiTheta gives only explicit ψ−θ bounds; ThetaWindow gives
+  -- prime existence from a θ-bound). It is exactly the missing input below.
+  
+  -- For x large enough, z q + h q ≤ 2·x, so log(z q + h q) ≤ 2·log x and each interval
+  -- contains at most ⌊h q / l⌋ + 1 integers, each of von Mangoldt weight ≤ log(z q + h q).
+  have h_trivial_bound :
+      ∀ (x : ℝ), 2 ≤ x → ∀ (q : ℕ), 1 ≤ q → ∀ (l : ℕ), 1 ≤ l → ∀ (h z : ℝ),
+        0 ≤ h → h ≤ x ^ θ → x / 2 < z → z ≤ x → ∀ (gq : ℝ), |gq| ≤ 1 →
+        |gq * wuE0 z h q l| ≤ 3 * (h / l + 1) * Real.log x + h / l := by sorry
+  
+  -- Missing analytic input for h q > H₀: Huxley's short-interval prime number theorem.
+  -- Not formalized in mathlib or this lab; see the comment above.
+  have h_huxley_missing : False := by sorry
+  
   sorry
 
 /-- LEAF: the non principal part R2 of Wu 1993, page 117, bounded by y L^(-A) for a suitable
