@@ -7,6 +7,7 @@ ON the OPEN computational integral inputs in Polynomial564s.
 -/
 import LeanLab.Languasco2004.Model564
 import LeanLab.Languasco2004.Numeric564
+import LeanLab.Languasco2004.Feed564bRough
 
 namespace LeanLab.Languasco2004.Decomp564b
 open Finset Real Decomp279a Model564 RemainderData564 Numeric564
@@ -32,14 +33,12 @@ is proved separately. The global Buchstab bound is part of this analytic input. 
 theorem rough11_to_integral (δ : ℝ) (hδ : 0 < δ) :
     ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y → 2 ≤ Y →
       (integral11 - δ) * Y / Real.log Y ≤ roughModel labels11 Y := by
-  -- BLOCKED OUT OF REACH: Jia 1996 Lemma 20/21/27 lower bound for roughModel
-  -- requires global Buchstab function analysis and the printed lower integrals
-  -- for regions 33,36,38,40,42,46,49 not available as proved lemmas in the repo.
-  -- Searches run: Mathlib exact?/apply?/Loogle for Buchstab bounds,
-  -- roughModel asymptotic lower bounds, Buchstab mean value theorem;
-  -- no matching lemma found. Equivalent leaves model4_asymptotic (Decomp568a)
-  -- and lemma21_rough_asymptotic (Decomp578c) are also open.
-  sorry
+  -- Closed via Feed564bRough.rough11_to_integral_from_leaves, which assembles the
+  -- proved Lemma 21 sum (rough11_lemma21_sum) and the Riemann sum step
+  -- (buchstabMain11_riemann) through family_from_buchstab. axiom note:
+  -- buchstabMain11_riemann remains an open leaf in Feed564bRough, so this proof
+  -- carries its sorryAx; it is not the parent and there is no circle.
+  exact LeanLab.Languasco2004.Feed564bRough.rough11_to_integral_from_leaves
 
 /-- Jia Lemma 27: this proper mean value family has its printed subtotal.
 CONDITIONAL ON prime_to_rough11 and rough11_to_integral.
