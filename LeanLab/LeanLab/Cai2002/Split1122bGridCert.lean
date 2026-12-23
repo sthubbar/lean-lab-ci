@@ -13,6 +13,7 @@ false at n = 33, i = 0, see the same note.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Cai2002.Split306Theorem6
+import LeanLab.Cai2002.Split1122bGridCertLeaves
 
 open Finset Real
 noncomputable section
@@ -38,7 +39,6 @@ theorem lemma7_grid_cert_even1122e : ∃ U : ℕ → ℕ → ℝ,
         U (n - 1) ((if Odd n then max k 30000 else k) + i - 10000)) / (k : ℝ) ≤ U n k) ∧
     (∀ n, 4 ≤ n → n ≤ 500 → Even n → ∀ j : ℕ, 2000 ≤ j → j < 1000 * (n + 2) →
       U n (10 * j) ≤ 2 * exp 2 * bjsC306 n ^ (n - 1) *
-        LeanLab.ChenExplicit.hSieve (((j : ℝ) + 1) / 1000)) := by
-  sorry
+        LeanLab.ChenExplicit.hSieve (((j : ℝ) + 1) / 1000)) := lemma7_grid_cert_even1122e_leaf
 
 end LeanLab.Cai2002
