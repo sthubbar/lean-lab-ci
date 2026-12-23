@@ -1,0 +1,195 @@
+{
+ "run_id": "51210081786",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "ba01b7e5b8ea48b32da9196b2af521f29d250a49",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122BandZeroFree.lean",
+   "declaration": "band_window_zero_free_level_four",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 96,
+   "old": "  sorry",
+   "new": "  intro \u03c1 h\u03c1\n  by_contra hle\n  have hgt : 1 < \u03c1.im := not_le.mp hle\n  have hT : \u03c1.im \u2264 2 * Real.pi * Real.exp 1 / (4 : \u211d) := by\n    have h := h\u03c1.2.2.2\n    rw [abs_of_pos (by linarith : 0 < \u03c1.im)] at h\n    simpa [hq] using h\n  exact card6_window_no_zero_four \u03c7 h\u03c7 hq \u03c1 h\u03c1.1 h\u03c1.2.1 h\u03c1.2.2.1 hgt hT",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087.lean",
+   "declaration": "leaf_slack_transfer_modulus_one_F6087_long_windows",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 82,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C, hC\u27e9 := leaf_slack_transfer_modulus_one_F6087 h\u03b4 lam hdist hA\n  refine \u27e8C, ?_\u27e9\n  intro x hx q hq hq1 z hzl hzu hzmid\n  exact hC x hx q hq hq1 z hzl hzu",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_ricci_tail.lean",
+   "declaration": "leaf_wu_R2_ricci_tail_j2_bound",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 351,
+   "old": "  sorry",
+   "new": "  intro \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  obtain \u27e8B0, hB0, r0, hr0, K0, hK0, x0, h0\u27e9 :=\n    leaf_wu_R2_large_dyadic_ricci_tail \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  obtain \u27e8B1, hB1, r1, hr1, K1, hK1, x1, h1\u27e9 :=\n    leaf_wu_R2_ricci_tail_j1_bound \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  refine \u27e8max B0 B1, lt_max_of_lt_left hB0, max r0 r1, lt_max_of_lt_left hr0,\n    K0 + K1, add_pos hK0 hK1, max (max x0 x1) 3, ?_\u27e9\n  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2\n  have hx0 : x0 \u2264 x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx\n  have hx1 : x1 \u2264 x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx\n  have hx3 : 3 \u2264 x := le_trans (le_max_right _ _) hx\n  have hx1' : 1 \u2264 x := by linarith\n  have hlog : 1 \u2264 Real.log x := by\n    rw [Real.le_log_iff_exp_le (by linarith)]\n    have := Real.exp_one_lt_d9\n    linarith\n  have hlogpos : 0 < Real.log x := by linarith\n  have hlogmono : \u2200 a b : \u211d, a \u2264 b \u2192 Real.log x ^ a \u2264 Real.log x ^ b :=\n    fun a b hab => Real.rpow_le_rpow_of_exponent_le hlog hab\n  have hdiv : \u2200 a b : \u211d, a \u2264 b \u2192\n      x ^ (\u03b8 - 1 / 2) / Real.log x ^ b \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ a :=\n    fun a b hab => div_le_div_of_nonneg_left (Real.rpow_nonneg (by linarith) _)\n      (Real.rpow_pos_of_pos hlogpos _) (hlogmono a b hab)\n  have hMHZ0 : \u2200 f \u03c7, 1 \u2264 M f \u03c7 \u2227 (M f \u03c7 : \u211d) \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ B0 \u2227\n      0 \u2264 H f \u03c7 \u2227 H f \u03c7 \u2264 x ^ \u03b8 \u2227 x / 2 < Z f \u03c7 \u2227 Z f \u03c7 \u2264 x := by\n    intro f \u03c7\n    obtain \u27e8a, b, c, d, e, f'\u27e9 := hMHZ f \u03c7\n    exact \u27e8a, b.trans (hdiv _ _ (le_max_left _ _)), c, d, e, f'\u27e9\n  have hMHZ1 : \u2200 f \u03c7, 1 \u2264 M f \u03c7 \u2227 (M f \u03c7 : \u211d) \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ B1 \u2227\n      0 \u2264 H f \u03c7 \u2227 H f \u03c7 \u2264 x ^ \u03b8 \u2227 x / 2 < Z f \u03c7 \u2227 Z f \u03c7 \u2264 x := by\n    intro f \u03c7\n    obtain \u27e8a, b, c, d, e, f'\u27e9 := hMHZ f \u03c7\n    exact \u27e8a, b.trans (hdiv _ _ (le_max_right _ _)), c, d, e, f'\u27e9\n  have hQ01 : Real.log x ^ r0 \u2264 Q' := (hlogmono _ _ (le_max_left _ _)).trans hQ1\n  have hQ02 : Q' \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ B0 :=\n    hQ2.trans (hdiv _ _ (le_max_left _ _))\n  have hQ11 : Real.log x ^ r1 \u2264 Q' := (hlogmono _ _ (le_max_right _ _)).trans hQ1\n  have hQ12 : Q' \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ B1 :=\n    hQ2.trans (hdiv _ _ (le_max_right _ _))\n  have hfull := h0 x hx0 g hg hgs M H Z hMHZ0 Q' hQ01 hQ02\n  have hbottom := h1 x hx1 g hg hgs M H Z hMHZ1 Q' hQ11 hQ12\n  set L : \u2115 := \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a with hL\n  set C : \u211d := x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) with hC\n  calc\n    \u2211 f \u2208 (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)),\n        \u2211 \u03c7 \u2208 (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive),\n          \u2016\u2211 l \u2208 (Icc 1 L).filter (fun l => l.Coprime (M f \u03c7)),\n              (g l : \u2102) * \u03c7 (l : ZMod f) *\n              \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n                  Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                    n.Coprime (M f \u03c7) \u2227 C < (n : \u211d)),\n                (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016\n      \u2264 \u2211 f \u2208 (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)),\n          \u2211 \u03c7 \u2208 (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive),\n            (\u2016wuEm g L (M f \u03c7) \u03c7 (Z f \u03c7) (H f \u03c7)\u2016 +\n              \u2016\u2211 l \u2208 (Icc 1 L).filter (fun l => l.Coprime (M f \u03c7)),\n                  (g l : \u2102) * \u03c7 (l : ZMod f) *\n                  \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n                      Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                        n.Coprime (M f \u03c7) \u2227 (n : \u211d) \u2264 C),\n                    (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016) := by\n        refine Finset.sum_le_sum (fun f _ => Finset.sum_le_sum (fun \u03c7 _ => ?_))\n        exact ricci_top_norm_le_full_add_bottom g L (M f \u03c7) \u03c7 (Z f \u03c7) (H f \u03c7) C\n    _ = (\u2211 f \u2208 (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)),\n            \u2211 \u03c7 \u2208 (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive),\n              \u2016wuEm g L (M f \u03c7) \u03c7 (Z f \u03c7) (H f \u03c7)\u2016) +\n        (\u2211 f \u2208 (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)),\n            \u2211 \u03c7 \u2208 (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive),\n              \u2016\u2211 l \u2208 (Icc 1 L).filter (fun l => l.Coprime (M f \u03c7)),\n                  (g l : \u2102) * \u03c7 (l : ZMod f) *\n                  \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n                      Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                        n.Coprime (M f \u03c7) \u2227 (n : \u211d) \u2264 C),\n                    (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016) := by\n        simp only [Finset.sum_add_distrib]\n    _ \u2264 K0 * Q' * x ^ \u03b8 / Real.log x ^ (A + 5) +\n        K1 * Q' * x ^ \u03b8 / Real.log x ^ (A + 5) := add_le_add hfull hbottom\n    _ = (K0 + K1) * Q' * x ^ \u03b8 / Real.log x ^ (A + 5) := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_sampling_raw.lean",
+   "result": "0 sites closed",
+   "seconds": 354
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122BandZeroFree.lean",
+   "result": "1 sites closed",
+   "seconds": 1444
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp276c.lean",
+   "result": "0 sites closed",
+   "seconds": 471
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_slack_transfer_modulus_one_F6087.lean",
+   "result": "1 sites closed",
+   "seconds": 570
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/DecompJ207.lean",
+   "result": "0 sites closed",
+   "seconds": 529
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Lambda.lean",
+   "result": "0 sites closed",
+   "seconds": 648
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_ricci_tail.lean",
+   "result": "1 sites closed",
+   "seconds": 982
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF3476.lean",
+   "result": "0 sites closed",
+   "seconds": 124
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 8,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 5135
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 776.2944641113281,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 7,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 21167
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
