@@ -793,7 +793,7 @@ theorem iwaniec_lemma8_tail16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletChara
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     ‖Lfun481 χ.primitiveCharacter s -
       iwPart1122 χ.primitiveCharacter s 1 (⌊iwZ1122 l⌋₊ + 1)‖ ≤ 1 := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
   obtain ⟨_, _, hη51⟩ := lpzT_l219 q hq γ l η hl hη
   rw [Metric.mem_ball, dist_eq_norm] at hs
   set c : ℂ := ((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I with hc
@@ -824,6 +824,132 @@ It rests on Vinogradov's Lemmas 4 and 5, cited to [4], on Lemmas 6 and 7, and on
 Applied to the primitive character `χ*` inducing `χ` with `d`, `l`, `η`, `Y`, `Z` of the modulus
 `q` at the height `γ`, in the circle of display (16); see the QUESTION in the notes. The range is
 `a ≤ n ≤ Z` with `a ≥ Y`, `a > d^100`. -/
+private lemma lpz8_part_empty_t11958 {N : ℕ} (ψ : DirichletCharacter ℂ N) (s : ℂ) {a b : ℕ}
+    (h : b ≤ a) : iwPart1122 ψ s a b = 0 := by
+  unfold iwPart1122
+  rw [Finset.Ico_eq_empty_of_le h, Finset.sum_empty]
+
+private lemma lpz8_dyadic_t11958 {N : ℕ} (ψ : DirichletCharacter ℂ N) (s : ℂ) (B : ℝ)
+    (hB : 0 ≤ B) :
+    ∀ (k a b : ℕ), 1 ≤ a → b ≤ a * 2 ^ k →
+      (∀ n m : ℕ, a ≤ n → n < m → m ≤ 2 * n → m ≤ b → ‖iwPart1122 ψ s n m‖ ≤ B) →
+      ‖iwPart1122 ψ s a b‖ ≤ k * B := by
+  intro k
+  induction k with
+  | zero =>
+    intro a b _ hb _
+    rw [lpz8_part_empty_t11958 ψ s (by simpa using hb), norm_zero]
+    simp
+  | succ k ih =>
+    intro a b ha hb hblk
+    rcases le_or_gt b a with hba | hab
+    · rw [lpz8_part_empty_t11958 ψ s hba, norm_zero]
+      positivity
+    · set c := min (2 * a) b with hc
+      have hac : a < c := by omega
+      have hcb : c ≤ b := min_le_right _ _
+      have hc2 : c ≤ 2 * a := min_le_left _ _
+      rw [lpz8_part_add ψ s hac.le hcb]
+      have h1 := hblk a c le_rfl hac hc2 hcb
+      have hbc : b ≤ c * 2 ^ k := by
+        rcases le_total (2 * a) b with h | h
+        · have hce : c = 2 * a := min_eq_left h
+          rw [hce]
+          calc b ≤ a * 2 ^ (k + 1) := hb
+            _ = 2 * a * 2 ^ k := by ring
+        · have hce : c = b := min_eq_right h
+          rw [hce]
+          exact Nat.le_mul_of_pos_right _ (by positivity)
+      have h2 := ih c b (by omega) hbc
+        (fun n m hn hnm hm hmb => hblk n m (by omega) hnm hm hmb)
+      calc ‖iwPart1122 ψ s a c + iwPart1122 ψ s c b‖
+          ≤ ‖iwPart1122 ψ s a c‖ + ‖iwPart1122 ψ s c b‖ := norm_add_le _ _
+        _ ≤ B + k * B := add_le_add h1 h2
+        _ = ((k + 1 : ℕ) : ℝ) * B := by push_cast; ring
+
+private lemma lpz8_l_ge_two_t11958 (q : ℕ) (hq : 3 ≤ q) (γ l : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3))) : 2 ≤ l := by
+  have hq' : (9 : ℝ) ≤ (q : ℝ) * (|γ| + 3) := by
+    have := abs_nonneg γ
+    have h3 : (3 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+    nlinarith
+  have hexp2 : Real.exp 2 < 9 := by
+    have h1 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+    rw [h1]; nlinarith [Real.exp_one_lt_d9, Real.exp_pos 1]
+  rw [hl, Real.le_log_iff_exp_le (by linarith)]
+  linarith
+
+private lemma lpz8_l_large_t11958 (q : ℕ) (hq : 3 ≤ q) (γ l : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3))) (hYZ : iwY1122 l ≤ iwZ1122 l) : 30 ≤ l := by
+  have hl2 := lpz8_l_ge_two_t11958 q hq γ l hl
+  have hL : 1 ≤ Real.log (2 * l) := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    have := Real.exp_one_lt_d9
+    linarith
+  have h1 : 1 ≤ l * Real.log (2 * l) := by nlinarith
+  have hX : 1 ≤ (l * Real.log (2 * l)) ^ (3 / 4 : ℝ) := Real.one_le_rpow h1 (by norm_num)
+  unfold iwY1122 iwZ1122 at hYZ
+  rw [Real.exp_le_exp] at hYZ
+  linarith
+
+private lemma lpz8_blk_count_t11958 (l : ℝ) (hl : 20 ≤ l) :
+    ((Nat.clog 2 (⌊iwZ1122 l⌋₊ + 1) : ℕ) : ℝ) ≤ 3 * l := by
+  set k := Nat.clog 2 (⌊iwZ1122 l⌋₊ + 1) with hk
+  rcases Nat.eq_zero_or_pos k with h0 | hpos
+  · rw [h0]; push_cast; linarith
+  · have hZ1 : 1 ≤ iwZ1122 l := by unfold iwZ1122; exact Real.one_le_exp (by linarith)
+    have hfl : 1 ≤ ⌊iwZ1122 l⌋₊ := Nat.le_floor (by simpa using hZ1)
+    have hlt : 2 ^ (k - 1) < ⌊iwZ1122 l⌋₊ + 1 := by
+      have := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) (x := ⌊iwZ1122 l⌋₊ + 1)
+        (by omega)
+      rw [← hk] at this
+      simpa [Nat.pred_eq_sub_one] using this
+    have hltR : (2 : ℝ) ^ (k - 1) < (⌊iwZ1122 l⌋₊ : ℝ) + 1 := by exact_mod_cast hlt
+    have hflZ : (⌊iwZ1122 l⌋₊ : ℝ) ≤ iwZ1122 l := Nat.floor_le (by linarith)
+    have h2Z : (2 : ℝ) ^ (k - 1) < 2 * iwZ1122 l := by linarith
+    have hlog := Real.log_lt_log (by positivity) h2Z
+    rw [Real.log_pow, Real.log_mul (by norm_num) (by linarith)] at hlog
+    unfold iwZ1122 at hlog
+    rw [Real.log_exp] at hlog
+    have hk1 : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega)]; simp
+    rw [hk1] at hlog
+    have h2a := Real.log_two_gt_d9
+    have h2b := Real.log_two_lt_d9
+    by_contra hcon
+    push Not at hcon
+    nlinarith
+
+private lemma lpz8_blk_YZ_t11958 (l : ℝ) (a : ℕ) (haY : ⌈iwY1122 l⌉₊ ≤ a) (haZ : a ≤ ⌊iwZ1122 l⌋₊) :
+    iwY1122 l ≤ iwZ1122 l := by
+  have h1 := Nat.le_ceil (iwY1122 l)
+  have h2 : (⌈iwY1122 l⌉₊ : ℝ) ≤ (⌊iwZ1122 l⌋₊ : ℝ) := by exact_mod_cast haY.trans haZ
+  have h3 : (⌊iwZ1122 l⌋₊ : ℝ) ≤ iwZ1122 l :=
+    Nat.floor_le (by unfold iwZ1122; exact (Real.exp_pos _).le)
+  linarith
+
+private lemma lpz8_blocksum_t11958 {N : ℕ} (ψ : DirichletCharacter ℂ N) (s : ℂ) (q : ℕ)
+    (hq : 3 ≤ q) (γ l c : ℝ) (hl : l = Real.log ((q : ℝ) * (|γ| + 3))) (hc : 0 ≤ c)
+    (a : ℕ) (haY : ⌈iwY1122 l⌉₊ ≤ a) (ha1 : 1 ≤ a) (haZ : a ≤ ⌊iwZ1122 l⌋₊ + 1)
+    (hblk : ∀ n m : ℕ, a ≤ n → n < m → m ≤ 2 * n → m ≤ ⌊iwZ1122 l⌋₊ + 1 →
+      ‖iwPart1122 ψ s n m‖ ≤ c / (3 * l)) :
+    ‖iwPart1122 ψ s a (⌊iwZ1122 l⌋₊ + 1)‖ ≤ c := by
+  rcases Nat.lt_or_ge a (⌊iwZ1122 l⌋₊ + 1) with haZ' | haZ'
+  · have hYZ := lpz8_blk_YZ_t11958 l a haY (by omega)
+    have hl30 := lpz8_l_large_t11958 q hq γ l hl hYZ
+    have hk := lpz8_blk_count_t11958 l (by linarith)
+    have hb : ⌊iwZ1122 l⌋₊ + 1 ≤ a * 2 ^ (Nat.clog 2 (⌊iwZ1122 l⌋₊ + 1)) :=
+      le_trans (Nat.le_pow_clog (by norm_num) _) (Nat.le_mul_of_pos_left _ (by omega))
+    have h := lpz8_dyadic_t11958 ψ s (c / (3 * l)) (by positivity)
+      (Nat.clog 2 (⌊iwZ1122 l⌋₊ + 1)) a _ ha1 hb hblk
+    refine h.trans ?_
+    have hl0 : 0 < 3 * l := by linarith
+    rw [mul_div_assoc', div_le_iff₀ hl0]
+    nlinarith
+  · have he : a = ⌊iwZ1122 l⌋₊ + 1 := le_antisymm haZ haZ'
+    rw [he, lpz8_part_empty_t11958 _ _ le_rfl, norm_zero]
+    exact hc
+
 theorem iwaniec_lemma8_blocks16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ ≠ 1) (γ l η θ : ℝ)
     (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
@@ -834,6 +960,9 @@ theorem iwaniec_lemma8_blocks16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCha
     (a : ℕ) (haY : ⌈iwY1122 l⌉₊ ≤ a) (had : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < a)
     (haZ : a ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 χ.primitiveCharacter s a (⌊iwZ1122 l⌋₊ + 1)‖ ≤ 1 := by
+  refine lpz8_blocksum_t11958 χ.primitiveCharacter s q hq γ l 1 hl zero_le_one a haY
+    (by omega) haZ (fun n m hn hnm hm hmb => ?_)
+  -- BLOCKED: OUT OF REACH. Needs Iwaniec 1974 Lemmas 4-7 and Vinogradov 1951 character sum bounds.
   sorry
 
 /-- LEAF: Iwaniec 1974 page 101, proof of Lemma 8, the tail display
@@ -853,7 +982,7 @@ theorem iwaniec_lemma8_tail17_1122 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletChara
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) (η / 2)) :
     ‖Lfun481 ψ.primitiveCharacter s -
       iwPart1122 ψ.primitiveCharacter s 1 (⌊iwZ1122 l⌋₊ + 1)‖ ≤ 2 := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
   obtain ⟨_, hη0, hη51⟩ := lpzT_l219 q hq γ l η hl hη
   rw [Metric.mem_ball, dist_eq_norm] at hs
   set c : ℂ := ((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I with hc
@@ -893,6 +1022,9 @@ theorem iwaniec_lemma8_blocks17_1122 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletCha
     (a : ℕ) (haY : ⌈iwY1122 l⌉₊ ≤ a) (had : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < a)
     (haZ : a ≤ ⌊iwZ1122 l⌋₊ + 1) :
     ‖iwPart1122 ψ.primitiveCharacter s a (⌊iwZ1122 l⌋₊ + 1)‖ ≤ 2 := by
+  refine lpz8_blocksum_t11958 ψ.primitiveCharacter s q hq γ l 2 hl zero_le_two a haY
+    (by omega) haZ (fun n m hn hnm hm hmb => ?_)
+  -- BLOCKED: OUT OF REACH. Needs Iwaniec 1974 Lemmas 4-7 and Vinogradov 1951 character sum bounds.
   sorry
 
 private lemma lpz8_prod_ge_one (q : ℕ) : 1 ≤ (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 := by
@@ -914,7 +1046,7 @@ theorem iwaniec_lemma8_circle16_1122_split (q : ℕ) (hq : 3 ≤ q) (χ : Dirich
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     η * ‖Lfun481 χ.primitiveCharacter s‖ ≤
       ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ)) := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
   obtain ⟨_, hη0, hη23, hY1, hY2, hYη⟩ := lpz8_params q hq γ l η hl hη
   have hre : 1 - η < s.re := by
     have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s)
@@ -948,7 +1080,7 @@ theorem iwaniec_lemma8_circle17_1122_split (q : ℕ) (hq : 3 ≤ q) (ψ : Dirich
     η * ‖Lfun481 ψ.primitiveCharacter s‖ ≤
       2 * (((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) +
         Real.exp (60 * l ^ (1 / 4 : ℝ))) := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
   obtain ⟨_, hη0, hη23, hY1, hY2, hYη⟩ := lpz8_params q hq γ l η hl hη
   have hre : 1 - η < s.re := by
     have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s)
