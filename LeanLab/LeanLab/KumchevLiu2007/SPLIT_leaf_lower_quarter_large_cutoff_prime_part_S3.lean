@@ -19,6 +19,28 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+/- ROUTE STEP: the prime part mean-square estimate on the first subinterval [Y / 4, 9Y / 32] of the lower quarter;
+this isolates the quadratic type II bound on one proper time band. The weighted Type II cancellation from
+Liu-Zhan Lemma 3.2 (P0088 page 10) is required; Mathlib lacks the uniform weighted short quadratic prime mean
+square theorem in the needed range. A bound by the length alone gives O(H²) with no (log X)⁻ᴬ saving, which is
+insufficient for the stated conclusion. -/
+theorem leaf_lower_quarter_prime_part_first_S3_type_two_t11960 (A : ℝ) (hA : 0 < A) :
+    ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ, 0 < ε →
+      ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
+        X0 ≤ X → X ^ (7 / 18 + ε) ≤ H → H ≤ X ^ (1 - ε) →
+        ∀ α : ℝ, ∀ q : ℕ, ∀ a : ℤ, IsCoprime a (q : ℤ) →
+        Real.log X ^ B < (q : ℝ) → (q : ℝ) ≤ H / Real.log X ^ B →
+        |(q : ℝ) * α - a| < (H / Real.log X ^ B)⁻¹ →
+        ∀ z : ℝ, 2 < z → windowY X ε ^ ((1 : ℝ) / 6) < z →
+        z ≤ windowY X ε ^ (1 / 6 + ε / 2) →
+        (∫ t in (windowY X ε / 4)..(9 * windowY X ε / 32),
+          ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+              (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (if m.Prime then roughWeight z m else 0) *
+              fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
+            C * H ^ 2 / Real.log X ^ A := by
+  sorry
+
 /-- LEAF: the prime part mean-square estimate on the first subinterval [Y / 4, 9Y / 32] of the lower quarter;
 this isolates the quadratic type II bound on one proper time band. -/
 theorem leaf_lower_quarter_prime_part_first_S3 (A : ℝ) (hA : 0 < A) :
@@ -36,7 +58,7 @@ theorem leaf_lower_quarter_prime_part_first_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exact leaf_lower_quarter_prime_part_first_S3_type_two_t11960 A hA
 
 
 /-- LEAF: the prime part mean-square estimate on the second subinterval [9Y / 32, 5Y / 16] of the lower quarter;
