@@ -29,29 +29,29 @@ def decomp338GreedyCutoff (h Y t : ℕ) : ℕ → ℕ
 
 /-- Auxiliary endpoint bounds for second memoir pages 109 to 111.
 A nonempty bounded greedy search stays between its endpoints and obeys the target mass. -/
-lemma decomp338_greedy_step_bounds (h Y w i : ℕ) (hYw : Y ≤ w) :
+lemma decomp338_greedy_step_bounds_dup (h Y w i : ℕ) (hYw : Y ≤ w) :
     Y ≤ decomp338GreedyStep h Y w i ∧ decomp338GreedyStep h Y w i ≤ w ∧
       (∑ p ∈ (Ioc (decomp338GreedyStep h Y w i) w).filter Nat.Prime, nuN h p) ≤
         (decomp305HeadMass i : ℝ) / 100 := by
   have hex : ∃ y : ℕ, Y ≤ y ∧ y ≤ w ∧
       (∑ p ∈ (Ioc y w).filter Nat.Prime, nuN h p) ≤ (decomp305HeadMass i : ℝ) / 100 :=
-    ⟨w, hYw, le_rfl, by simpa using (decomp338_head_mass_pos i).le⟩
+    ⟨w, hYw, le_rfl, by simpa using (decomp338_head_mass_pos_dup i).le⟩
   unfold decomp338GreedyStep
   rw [dif_pos hex]
   exact Nat.find_spec hex
 
 /-- Auxiliary decreasing endpoint bounds for second memoir pages 109 to 111.
 Every greedy cutoff remains above its fixed residual endpoint. -/
-lemma decomp338_greedy_cutoff_bounds (h Y t : ℕ) (hYt : Y ≤ t) :
+lemma decomp338_greedy_cutoff_bounds_dup (h Y t : ℕ) (hYt : Y ≤ t) :
     Antitone (decomp338GreedyCutoff h Y t) ∧
       (∀ i, Y ≤ decomp338GreedyCutoff h Y t i) ∧ decomp338GreedyCutoff h Y t 0 ≤ t := by
   have hlo (i : ℕ) : Y ≤ decomp338GreedyCutoff h Y t i := by
     induction i with
-    | zero => exact (decomp338_greedy_step_bounds h Y t 0 hYt).1
-    | succ i ih => exact (decomp338_greedy_step_bounds h Y _ (i + 1) ih).1
-  refine ⟨antitone_nat_of_succ_le ?_, hlo, (decomp338_greedy_step_bounds h Y t 0 hYt).2.1⟩
+    | zero => exact (decomp338_greedy_step_bounds_dup h Y t 0 hYt).1
+    | succ i ih => exact (decomp338_greedy_step_bounds_dup h Y _ (i + 1) ih).1
+  refine ⟨antitone_nat_of_succ_le ?_, hlo, (decomp338_greedy_step_bounds_dup h Y t 0 hYt).2.1⟩
   intro i
-  exact (decomp338_greedy_step_bounds h Y _ (i + 1) (hlo i)).2.1
+  exact (decomp338_greedy_step_bounds_dup h Y _ (i + 1) (hlo i)).2.1
 
 end
 end LeanLab.Ricci1937
