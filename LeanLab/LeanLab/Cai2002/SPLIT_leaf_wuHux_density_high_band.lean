@@ -100,6 +100,36 @@ theorem leaf_wuHux_density_high_band_middle :
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
   sorry
 
+/-- REDUCTION HELPER, proved: the upper band leaf follows from any Huxley type zero
+density estimate with exponent `A * (1 - σ)` where `A ≤ 12 / 5` and a nonnegative
+logarithm exponent, uniform on the band `11 / 12 ≤ σ ≤ 1`. The constants `K` and `B`
+carry over unchanged: on the band `1 - σ ≥ 0`, so `A * (1 - σ) ≤ 12 / 5 * (1 - σ)`,
+and `T ^ ·` is monotone for `T ≥ 2`. A future worker who proves or cites such an
+input closes `leaf_wuHux_density_high_band_upper` by applying this helper. -/
+private theorem splitWHDH_upper_of_density_t12004 (K B A : ℝ) (hK : 0 < K) (hB : 0 ≤ B)
+    (hA : A ≤ 12 / 5)
+    (H : ∀ T σ : ℝ, 2 ≤ T → 11 / 12 ≤ σ → σ ≤ 1 →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K * T ^ (A * (1 - σ)) * Real.log T ^ B) :
+    ∃ K' B' : ℝ, 0 < K' ∧ 0 ≤ B' ∧ ∀ T σ : ℝ, 2 ≤ T → 11 / 12 ≤ σ → σ ≤ 1 →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K' * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B' := by
+  refine ⟨K, B, hK, hB, fun T σ hT h112 h1 => ?_⟩
+  have hσ0 : 0 ≤ 1 - σ := by linarith
+  have hexp : A * (1 - σ) ≤ 12 / 5 * (1 - σ) := mul_le_mul_of_nonneg_right hA hσ0
+  have hT1 : (1 : ℝ) ≤ T := by linarith
+  have hpow : T ^ (A * (1 - σ)) ≤ T ^ (12 / 5 * (1 - σ)) :=
+    Real.rpow_le_rpow_of_exponent_le hT1 hexp
+  have hlog : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
+  calc ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+      K * T ^ (A * (1 - σ)) * Real.log T ^ B := H T σ hT h112 h1
+    _ ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hK.le)
+          (rpow_nonneg hlog B)
+
 /-- LEAF: the upper third of the high threshold band. Restricting the target band to
 `11 / 12 ≤ σ ≤ 1` gives the zero density estimate with the target exponent on this
 closed subinterval. -/
@@ -108,6 +138,19 @@ theorem leaf_wuHux_density_high_band_upper :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  refine splitWHDH_upper_of_density_t12004 1 0 (2 : ℝ) one_pos (by norm_num)
+    (by norm_num) ?_
+  -- Route 1, dominate by the total zero count `leaf_wuHux_zero_count`:
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  have hdom : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+      (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ K0 * T * Real.log T :=
+    le_trans (Finset.sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+      (fun _ _ _ => Nat.cast_nonneg _)) (hcount T hT)
+  -- The route dies here: on the band the target exponent is at most 1 / 5, and
+  -- T * log T is not dominated by T ^ (12 / 5 * (1 - σ)) * log T ^ B for large T.
+  have hkey : T * Real.log T ≤ T ^ (12 / 5 * (1 - σ)) * Real.log T ^ 5 := by
+    nlinarith
   sorry
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density_high_band`, proved from
