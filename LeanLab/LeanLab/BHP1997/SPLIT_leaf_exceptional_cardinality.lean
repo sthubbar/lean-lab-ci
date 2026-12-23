@@ -285,7 +285,41 @@ theorem leaf_exceptional_cardinality_mean_square_upper
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  -- The reduction below is the only route available in this file:
+  -- `leaf_mean_square_upper_of_univ` turns a full-character mean-square
+  -- estimate (the same hard estimate that keeps `lower_exceptional_mean_square`
+  -- open) into the required bound on `univ \ E A x q`. The cardinality
+  -- hypothesis `hcard` is not needed for the sum comparison since every
+  -- summand ‖·‖² is nonnegative, so `∑ χ ∈ univ \ E ≤ ∑ χ ∈ univ`.
+  have hfull : ∀ (A : ℝ), 0 < A → ∃ (C : ℝ), ∀ (x : ℝ), C ≤ x → ∀ (q : ℕ),
+      1 ≤ q → q ≤ sieveQ ε x →
+      ∀ (z : ℝ), q * sieveQ ε x / x ^ (11 / 20 + ε) ≤ z →
+        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+        (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2)
+        ≤ C * ((q : ℝ) * sieveQ ε x) ^ 2 *
+          x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by sorry
+  have hmain : ∀ (A : ℝ), 0 < A → ∃ (C : ℝ), ∀ (x : ℝ), C ≤ x → ∀ (q : ℕ),
+      1 ≤ q → q ≤ sieveQ ε x →
+      ∀ (z : ℝ), q * sieveQ ε x / x ^ (11 / 20 + ε) ≤ z →
+        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+        ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q,
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℕ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2
+            ≤ C * ((q : ℝ) * sieveQ ε x) ^ 2 *
+              x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+    intro A hA
+    obtain ⟨C, hC⟩ := leaf_mean_square_upper_of_univ ω ε (E := E) hfull A hA
+    exact ⟨C, hC⟩
+  exact hmain A hA
 
 /-- Assembly of `leaf_exceptional_cardinality` from the three leaves above. -/
 theorem leaf_exceptional_cardinality_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
