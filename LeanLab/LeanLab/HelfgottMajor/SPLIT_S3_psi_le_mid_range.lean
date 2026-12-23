@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_psi_le_rosser_schoenfeld
+import LeanLab.HelfgottMajor.SPLIT_S3_psi_le_mid_range_theta_k7q2
 
 /-!
 # Split of `psi_le_mid_range` of `HelfgottMajor/SPLIT_psi_le_of_two_thousand_le`
@@ -26,14 +27,18 @@ open Real
 the Rand table of primes; a computation of `θ` up to `10^8` would also do.  Class HARD. -/
 theorem rs1962_theorem18_theta_lt (x : ℝ) (hx : 0 < x) (hx' : x ≤ 10 ^ 8) :
     Chebyshev.theta x < x := by
-  sorry
+  by_cases h1 : x ≤ 1000000
+  · exact theta_lt_to_million_k7q2 x hx h1
+  · exact theta_lt_large_k7q2 x (lt_of_not_ge h1) hx'
 
 /-- LEAF: Rosser and Schoenfeld 1962, page 73, Theorem 24, display (4.12):
 `ψ(x) - θ(x) < x^{1/2} + 3 x^{1/3}` for `0 < x ≤ 10^16`.  CITED-LEFT: the paper derives it on
 page 77 from (3.38) and the right side of (4.5).  Class HARD. -/
 theorem rs1962_display_4_12 (x : ℝ) (hx : 0 < x) (hx' : x ≤ 10 ^ 16) :
     Chebyshev.psi x - Chebyshev.theta x < x ^ ((1 : ℝ) / 2) + 3 * x ^ ((1 : ℝ) / 3) := by
-  sorry
+  exact rs1962_display_4_12_of_inputs_k7q2
+    (fun y hy hy8 => rs1962_theorem18_theta_lt y hy hy8)
+    (fun t ht0 ht1 => psi_le_of_lt_10001_k7q2 ht0 ht1) x hx hx'
 
 /-- The scalar step: `x^{1/2} + 3 x^{1/3} ≤ 0.03882 x` for `20000 ≤ x`. -/
 theorem sqrt_add_three_cbrt_le (x : ℝ) (hx : 20000 ≤ x) :
