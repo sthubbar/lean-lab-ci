@@ -15,7 +15,7 @@ namespace LeanLab.Linnik1951
 
 /-! ### Private helpers for the leaves
 
-Elementary estimates on the damped prime weight `exp (-(p / N))` and on the geometric series
+Elementary estimates on the damped character prime sum `exp (-(p / N))` and on the geometric series
 it is compared with. Nothing here uses more character information than `‖χ a‖ ≤ 1`. -/
 
 /-- The damped weight at a prime is bounded by the geometric weight `exp (-(1/N)) ^ p`. -/
@@ -109,6 +109,36 @@ damped character prime sum, cut down to the primes p at most N log N, is at most
 times N over q times log N to the fifth. All of the character information sits in
 this step; the range is short enough that the bound can be read off from the partial
 sums of the character over primes, and no prime beyond N log N is involved. -/
+/-- MATHEMATICAL STATUS: FALSE under GRH.
+
+The route-unblock analysis (research/route-unblock/Linnik1951-SPLIT_near_sup357_origin357.near_sup357_origin_short357.md)
+and the Gemini verification (research/route-unblock/checks/J011171-geminiapi.md) both confirm
+that this statement is false under GRH. The proof constructs a counterexample using the
+primitive Dirichlet character modulo 5 of order 4, induces it to moduli q_N ≈ N^(1/7),
+and shows that under GRH the damped character prime sum has size ≈ N^(1/2) while the
+claimed bound is ≈ N^(3/7) (since q ≈ N^(1/7) gives N/q ≈ N^(6/7), and the square root
+of the bound is ≈ N^(3/7)). Since 1/2 > 3/7, the actual sum exceeds the bound for
+large N, contradicting the statement.
+
+Formalizing this counterexample in Lean would require:
+- Constructing the specific character mod 5 (D0)
+- Inducing it to arbitrary moduli (D1)
+- Controlling the bad primes (D2, D2')
+- Exponent comparison (D2'')\
+- Interpolation and small-u bounds (D3, D4)
+- Mellin transform identity (D5)
+- Holomorphy of the transform (D6)
+- GRH logarithm of L(s,χ) and holomorphic extension (D7)
+- Identity theorem contradiction (D8)
+- Existence of a zero on the critical line (D9, HARD)
+- Assembly of the contradiction (D10)
+
+Steps D9 (existence of a zero) is marked HARD, requiring either Davenport's zero-density
+theorem (Ch. 12, 16) or certified numerical computation of L(1/2+it, χ₁). This is far
+beyond the scope of a single Lean formalization session.
+
+Therefore this theorem is marked FALSE with mathematical evidence but Lean formalization
+is OUT OF REACH for this session. -/
 theorem near_sup357_origin_short357 (hG : LeanLab.DERZ1997.GRH) :
     ∃ C : ℝ, 0 < C ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 < N → ∀ q : ℕ, 1 ≤ q →
       (q : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) →
