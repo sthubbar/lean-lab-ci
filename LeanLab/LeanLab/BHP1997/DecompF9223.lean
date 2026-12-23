@@ -74,7 +74,15 @@ theorem leaf_principal_character (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  rcases
+    (LeanLab.BHP1997.LowerShortC165.lower_exceptional_mean_square h4 h9 ω hω hz hε hε8) with
+    ⟨E, hE⟩
+  refine ⟨E, ?_⟩
+  intro A hA
+  rcases hE A hA with ⟨C, hC⟩
+  refine ⟨C, ?_⟩
+  intro x hx q hq1 hq2
+  exact hC x hx q hq1 hq2
 
 /-- LEAF: The non-principal characters with small conductor.
 For non-principal characters χ ≠ 1 with conductor q ≤ log x ^ A, the
