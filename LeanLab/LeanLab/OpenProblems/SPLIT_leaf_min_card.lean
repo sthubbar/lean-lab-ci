@@ -132,13 +132,67 @@ theorem leaf_low_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
 /-- LEAF: the second counting band. Among the classes whose modulus lies in `[1000, 10^5)` at
 least `33` are present. This is the middle counting step, strictly easier than the target because
 it bounds one band only, and the band holds far more admissible moduli than the `33` asked for. -/
+/-! Attempted proof of the mid-band leaf. The global reciprocal test `one_le_sum_inv` gives
+∑ 1/s.1 ≥ 1, but the reciprocal sum of all 166 admissible moduli `p - 1 < 1000` is ≈ 1.4711 > 1,
+so the low band alone already satisfies the density bound; the high band `≥ 100000` is unbounded in
+cardinality, so its reciprocal contribution cannot be bounded above. Consequently `one_le_sum_inv`
+forces no mid-band modulus, and the proof below is stuck at the high-band bound step. -/
+
+private theorem mid_band_pos_t11933 (S : Finset (ℕ × ℤ))
+    (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
+    ∀ s ∈ S, 0 < s.1 := by
+  intro s hs
+  obtain ⟨p, _, h5, h⟩ := hp s hs
+  omega
+
+private theorem mid_band_contrib_le_t11933 (S : Finset (ℕ × ℤ))
+    (hmid_le : (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card ≤ 32) :
+    (∑ s ∈ S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000), (1 : ℚ) / s.1) ≤ 32 / 1000 := by
+  have hsum_le : (∑ s ∈ S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000), (1 : ℚ) / s.1)
+      ≤ ((S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000)).card : ℚ) * ((1 : ℚ) / 1000) := by
+    calc
+      (∑ s ∈ S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000), (1 : ℚ) / s.1)
+        ≤ (∑ s ∈ S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000), (1 : ℚ) / 1000) := by
+          apply Finset.sum_le_sum
+          intro s hs
+          have h₁ : 1000 ≤ s.1 := hs.1
+          have h₂ : (1000 : ℚ) ≤ (s.1 : ℚ) := by exact_mod_cast h₁
+          exact one_div_le_one_div_of_le (by norm_num) h₂
+        _ = ((S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000)).card : ℚ) * ((1 : ℚ) / 1000) := by
+          simp [Finset.sum_const, Finset.card_filter]
+          <;> norm_cast
+          <;> field_simp
+          <;> ring_nf
+  have hcard_le : ((S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000)).card : ℚ) ≤ 32 := by
+    exact_mod_cast hmid_le
+  calc
+    (∑ s ∈ S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000), (1 : ℚ) / s.1)
+      ≤ ((S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000)).card : ℚ) * ((1 : ℚ) / 1000) := hsum_le
+    _ ≤ (32 : ℚ) * ((1 : ℚ) / 1000) := by
+      gcongr
+    _ = 32 / 1000 := by norm_num
+
 theorem leaf_mid_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hi : Set.InjOn Prod.fst (S : Set (ℕ × ℤ)))
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     33 ≤ (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card := by
-  have : 33 ≤ (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card := by
+  have h_main : 33 ≤ (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card := by
+    by_contra hmid
+    have hmid_le : (S.filter fun s => 1000 ≤ s.1 ∧ s.1 < 100000).card ≤ 32 := by
+      push_not at hmid
+      -- hmid : (S.filter ...).card < 33, hence ≤ 32
+      omega
+    have hpos : ∀ s ∈ S, 0 < s.1 := mid_band_pos_t11933 S hp
+    have hsum : (1 : ℚ) ≤ ∑ s ∈ S, (1 : ℚ) / s.1 := one_le_sum_inv hS hpos
+    have hmid_sum : (∑ s ∈ S.filter (fun s => 1000 ≤ s.1 ∧ s.1 < 100000), (1 : ℚ) / s.1) ≤ 32 / 1000 :=
+      mid_band_contrib_le_t11933 S hmid_le
+    -- Stuck here: the low band (< 1000) already carries reciprocal sum 1.4711 > 1 over all 166
+    -- admissible moduli p - 1 < 1000, and the high band (≥ 100000) is unbounded in cardinality, so
+    -- its contribution cannot be bounded above. Hence one_le_sum_inv yields no contradiction from
+    -- hmid_le, and the goal cannot be closed from the available lemmas (card_ge_18, card_ge_20,
+    -- exists_modulus_ge_70, lcm_ge_8000000 give no per-band lower bound).
     sorry
-  exact this
+  exact h_main
 
 /-- LEAF: the third counting band. Among the classes whose modulus is at least `10^5` at least `15`
 are present. This is the tail counting step: the band is unbounded above, so its count is not
