@@ -117,6 +117,34 @@ theorem leaf_wuHux_density_mid_band_low_middle :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  -- Attempt via the only proved quantitative input, the total zero count: it bounds the
+  -- filtered sum by K0 * T * log T (exponent 1 on T), but on this band the target exponent
+  -- satisfies 12/5 * (1 - σ) ≤ 14/15 < 1, so T log T cannot be absorbed for large T. The
+  -- missing step is exactly the Ingham-Huxley zero density estimate. The CITED wall
+  -- `leaf_wuHux_density` (Split118WuHuxleyZeros.lean, statement at line 1447) holds it,
+  -- but it is the unproved head of this split tree: the GATE lmerge log records
+  -- "leaf_wuHux_density_mid_band cites leaf_wuHux_density, leaf_wuHux_density_high_band
+  -- cites leaf_wuHux_density" rejected as CIRCULAR, and the direct parent
+  -- `leaf_wuHux_density_mid_band_low` was likewise rejected, so neither may be used.
+  -- Mathlib has no zero density theorem (grep of Mathlib for "zero density": 0 files;
+  -- Loogle on analyticOrderNatAt riemannZeta: 0 declarations; LeanSearch: HTTP 403),
+  -- and Ingham 1940's N(σ, T) ≪ T^(3 (1 - σ) / (2 - σ)) log^5 T is not formalized
+  -- anywhere in the lab. See PROGRESS.md.
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0, 1, hK0, zero_le_one, ?_⟩
+  intro T σ hT h11 h23
+  have hsub : (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re) ⊆
+      (wuHux_zeros_finite T).toFinset := Finset.filter_subset _ _
+  have hstep1 : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+      (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+    Finset.sum_le_sum_of_subset hsub
+  have hstep2 := hcount T hT
+  -- Missing step (out of reach): from hstep1 and hstep2 conclude the goal, i.e.
+  -- K0 * T * Real.log T ≤ K0 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ 1. This fails for
+  -- large T because 11 / 18 ≤ σ gives 12 / 5 * (1 - σ) ≤ 14 / 15 < 1 while
+  -- T ^ a / T → 0 for a < 1; no K0, B witness of the total-count form can close it.
   sorry
 
 /-- LEAF: upper third of the lower middle threshold band. Restricting the target
