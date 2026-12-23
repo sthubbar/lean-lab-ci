@@ -24,6 +24,7 @@ import LeanLab.Routes.Decomp1551c
 import LeanLab.PNTPort.ZetaZeros.Sym
 import LeanLab.DERZ1997.Statements
 import LeanLab.HelfgottMajor.ZeroCount1623
+import LeanLab.HelfgottMajor.Feed1122ZetaEM4
 
 namespace LeanLab.DERZ1997.Decomp1529a
 open Complex Filter Topology MeasureTheory Set
@@ -574,33 +575,132 @@ theorem zetaZeros_four_eq_empty193 :
     norm_num at hn
   · exact zeta_small_nonreal193 hρ.2.1 hρ.2.2.1 him hρ.2.2.2 hρ.1
 
+
+private lemma zeta_lowbox_ineq_k7q2 (s : ℂ) (h0 : 0 < s.re) (h1 : s.re < 1) (ht0 : 0 < s.im)
+    (ht1 : s.im ≤ 1) :
+    ‖s‖ * ‖s + 1‖ / (12 * (s.re + 1)) < ‖(s + 2) * (s + 3) / (12 * (s - 1))‖ := by
+  set σ := s.re
+  set t := s.im
+  have hsq : ∀ z : ℂ, ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+    intro z
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    ring
+  have a1 : ‖s‖ ^ 2 < 2 := by rw [hsq]; nlinarith
+  have a2 : ‖s + 1‖ ^ 2 < 5 := by
+    rw [hsq]; simp only [add_re, one_re, add_im, one_im]; nlinarith
+  have a3 : ‖s - 1‖ ^ 2 < 2 := by
+    rw [hsq]; simp only [sub_re, one_re, sub_im, one_im]; nlinarith
+  have b2 : 4 < ‖s + 2‖ ^ 2 := by
+    rw [hsq]; simp only [add_re, add_im, re_ofNat, im_ofNat]; nlinarith
+  have b3 : 9 < ‖s + 3‖ ^ 2 := by
+    rw [hsq]; simp only [add_re, add_im, re_ofNat, im_ofNat]; nlinarith
+  have hn1 : 0 < ‖s - 1‖ := by
+    rw [norm_pos_iff]
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith
+  have hA : 0 ≤ ‖s‖ * ‖s + 1‖ * ‖s - 1‖ := by positivity
+  have hkey : ‖s‖ * ‖s + 1‖ * ‖s - 1‖ < (σ + 1) * (‖s + 2‖ * ‖s + 3‖) := by
+    have hB : 0 ≤ (σ + 1) * (‖s + 2‖ * ‖s + 3‖) := by positivity
+    have lhs : (‖s‖ * ‖s + 1‖ * ‖s - 1‖) ^ 2 < 20 := by
+      have e : (‖s‖ * ‖s + 1‖ * ‖s - 1‖) ^ 2 = ‖s‖ ^ 2 * ‖s + 1‖ ^ 2 * ‖s - 1‖ ^ 2 := by ring
+      rw [e]
+      have p1 : 0 ≤ ‖s‖ ^ 2 := by positivity
+      have p2 : 0 ≤ ‖s + 1‖ ^ 2 := by positivity
+      have p3 : 0 ≤ ‖s - 1‖ ^ 2 := by positivity
+      have q1 : ‖s‖ ^ 2 * ‖s + 1‖ ^ 2 < 2 * 5 := mul_lt_mul'' a1 a2 p1 p2
+      have q2 := mul_lt_mul'' q1 a3 (by positivity) p3
+      linarith
+    have rhs : 36 < ((σ + 1) * (‖s + 2‖ * ‖s + 3‖)) ^ 2 := by
+      have e : ((σ + 1) * (‖s + 2‖ * ‖s + 3‖)) ^ 2 =
+          (σ + 1) ^ 2 * (‖s + 2‖ ^ 2 * ‖s + 3‖ ^ 2) := by ring
+      rw [e]
+      have c1 : 1 < (σ + 1) ^ 2 := by nlinarith
+      have c2 : 36 < ‖s + 2‖ ^ 2 * ‖s + 3‖ ^ 2 := by nlinarith
+      nlinarith
+    exact lt_of_pow_lt_pow_left₀ 2 hB (by linarith)
+  rw [norm_div, norm_mul, norm_mul, Complex.norm_ofNat]
+  rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+  nlinarith
+
+private theorem riemannZeta_ne_zero_lowbox_k7q2 (ρ : ℂ) (h0 : 0 < ρ.re) (h1 : ρ.re < 1)
+    (ht0 : 0 < ρ.im) (ht1 : ρ.im ≤ 1) : riemannZeta ρ ≠ 0 := by
+  intro hz
+  have hρ1 : ρ ≠ 1 := by
+    intro h
+    rw [h] at h1
+    simp at h1
+  have hEM := LeanLab.HelfgottMajor.Feed1122ZetaEM4.riemannZeta_eq_EM2 h0 hρ1
+  set I := ∫ u in Ioi (1 : ℝ), (((Int.fract u) ^ 2 - Int.fract u + 1 / 6 : ℝ) : ℂ) *
+    (u : ℂ) ^ (-ρ - 2) with hI
+  have hmain : (ρ + 2) * (ρ + 3) / (12 * (ρ - 1)) = ρ * (ρ + 1) / 2 * I := by
+    rw [hz] at hEM
+    linear_combination -hEM
+  have hIle : ‖I‖ ≤ 1 / (6 * (ρ.re + 1)) := by
+    have h := LeanLab.HelfgottMajor.Feed1122ZetaEM4.norm_weight_int_le
+      (g := fun u : ℝ => (Int.fract u) ^ 2 - Int.fract u + 1 / 6)
+      (C := (1 : ℝ) / 6) (a := -ρ - 2)
+      (by fun_prop)
+      (fun u => LeanLab.HelfgottMajor.Feed1122ZetaEM4.abs_B2_le u)
+      (by simp; linarith)
+    have hre : (-(-ρ - 2).re - 1) = ρ.re + 1 := by simp; ring
+    rw [hre] at h
+    calc ‖I‖ ≤ (1 / 6) / (ρ.re + 1) := h
+      _ = 1 / (6 * (ρ.re + 1)) := by field_simp
+  have hlt := zeta_lowbox_ineq_k7q2 ρ h0 h1 ht0 ht1
+  rw [hmain, norm_mul, norm_div, norm_mul, Complex.norm_ofNat] at hlt
+  have hpos : 0 ≤ ‖ρ‖ * ‖ρ + 1‖ / 2 := by positivity
+  have := mul_le_mul_of_nonneg_left hIle hpos
+  have e : ‖ρ‖ * ‖ρ + 1‖ / 2 * (1 / (6 * (ρ.re + 1))) =
+      ‖ρ‖ * ‖ρ + 1‖ / (12 * (ρ.re + 1)) := by
+    field_simp
+    ring
+  linarith
+
 /-- LEAF. `ζ` has no non-trivial zero with `|Im ρ| < 14`; the lowest ordinate is
 `14.1347...`. Proof route: the explicit Riemann-von Mangoldt bound with Rosser's constants,
 or a certified zero count by the argument principle. Rosser 1941, Ann. of Math. 42, Theorem 19
 and Table; Davenport ch. 15. Unit U-1529. -/
 theorem zetaZeros_eq_empty {T : ℝ} (hT : T < 14) : zetaZeros T = ∅ := by
-  by_cases hfour : T ≤ 4
-  · have hsub : zetaZeros T ⊆ zetaZeros 4 := by
-      intro ρ hρ
-      exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, hρ.2.2.2.trans hfour⟩
-    apply Set.eq_empty_of_subset_empty
-    rwa [zetaZeros_four_eq_empty193] at hsub
-  · apply Set.eq_empty_iff_forall_notMem.mpr
-    intro ρ hρ
-    by_cases hlow : |ρ.im| ≤ 4
-    · have hzfour : ρ ∈ zetaZeros 4 := ⟨hρ.1, hρ.2.1, hρ.2.2.1, hlow⟩
-      rw [zetaZeros_four_eq_empty193] at hzfour
-      exact hzfour
-    · by_cases hhalf : ρ.re = 1/2
-      · exact zeta_critical_height_fourteen193 hhalf (hρ.2.2.2.trans hT.le) hρ.1
-      · have hband : 4 < |ρ.im| ∧ |ρ.im| < 14 ∧ ρ.re ≠ 1/2 :=
-          ⟨lt_of_not_ge hlow, lt_of_le_of_lt hρ.2.2.2 hT, hhalf⟩
-        /- LEAF. Remaining case only: an off-critical-line strip zero with
-        4 < absolute ordinate < 14. Heights through four and the entire critical line
-        through fourteen are handled by proved helpers above.
-        Rosser 1941 Theorem 19 and table, or a certified argument-principle count.
-        Davenport, Multiplicative Number Theory, chapter 15; P0011 page 101 support. -/
-        sorry
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  intro ρ hρ
+  rcases hρ with ⟨hz, hre0, hre1, himT⟩
+  have hno : ∀ σ : ℂ, riemannZeta σ = 0 → 0 < σ.re → σ.re < 1 →
+      0 < σ.im → σ.im < 14 → False := by
+    intro σ hσ h0 h1 hpos hlt14
+    by_cases h1i : σ.im ≤ 1
+    · exact riemannZeta_ne_zero_lowbox_k7q2 σ h0 h1 hpos h1i hσ
+    · have hgt1 : 1 < σ.im := not_le.mp h1i
+      by_cases h4i : σ.im ≤ 4
+      · exact LeanLab.HelfgottMajor.Feed1122ZetaEM4.riemannZeta_ne_zero_one_four
+          σ h0 h1 hgt1 h4i hσ
+      · have hgt4 : 4 < σ.im := not_le.mp h4i
+        have hgt14 := LeanLab.HelfgottMajor.Feed1122ZetaEM4.zeta_zero_free_four_fourteen
+          σ hσ h0 h1 hgt4
+        linarith
+  rcases lt_trichotomy ρ.im 0 with hneg | hzero | hpos
+  · have hconjz : riemannZeta (starRingEnd ℂ ρ) = 0 := by
+      rw [riemannZeta_conj, hz, map_zero]
+    have hconjre : (starRingEnd ℂ ρ).re = ρ.re := by simp
+    have hconjim : (starRingEnd ℂ ρ).im = -ρ.im := by simp
+    have hlt14 : (starRingEnd ℂ ρ).im < 14 := by
+      rw [hconjim]
+      have hle : |ρ.im| ≤ T := himT
+      rw [abs_of_neg hneg] at hle
+      linarith
+    exact hno (starRingEnd ℂ ρ) hconjz (by rw [hconjre]; exact hre0)
+      (by rw [hconjre]; exact hre1) (by rw [hconjim]; linarith) hlt14
+  · have he : (ρ.re : ℂ) = ρ := by
+      apply Complex.ext <;> simp [hzero]
+    have hn := (LeanLab.PNTPort.DirichletZF.riemannZeta_real_neg hre0 hre1).2
+    rw [he, hz] at hn
+    norm_num at hn
+  · have hlt14 : ρ.im < 14 := by
+      have hle : |ρ.im| ≤ T := himT
+      rw [abs_of_pos hpos] at hle
+      linarith
+    exact hno ρ hz hre0 hre1 hpos hlt14
 
 /-- LEAF. Sum over zeros: for `T ≥ 15`, `∑_{|γ| ≤ T} m_ρ / |ρ| ≤ 0.2 log² T`. The true size is
 `(1/2π) log²(T/2π) + O(1)`; partial summation `∑_{0<γ≤T} 1/γ = N(T)/T + ∫ N(t)/t² dt` with
