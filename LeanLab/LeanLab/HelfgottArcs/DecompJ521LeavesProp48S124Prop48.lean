@@ -10,6 +10,7 @@ import LeanLab.HelfgottArcs.DecompJ521LeavesProp48
 import LeanLab.HelfgottMajor.Gamma503
 import LeanLab.HelfgottMajor.Lemma41Terms
 import LeanLab.HelfgottMajor.Lemma41Frontier1122
+import LeanLab.HelfgottArcs.T2AuxX7m4q
 
 namespace LeanLab.HelfgottArcs.DecompJ521LeavesProp48S124Prop48
 open Real MeasureTheory Set Filter
@@ -2883,7 +2884,8 @@ theorem lemma_4_4_t2 (x : ℝ) (hx : 1 ≤ x) (q : ℕ) [NeZero q]
       |s.im| ≤ T → s.re = 1 / 2) :
     ‖lowZerosT2 χ δ x T‖ ≤
       (1.22 * √T * log (q * T) + 5.056 * √T + 1.423 * log q + 37.19) * √x := by
-  sorry
+  unfold lowZerosT2 zeroTermT2
+  exact t2_low_zeros_sum_bound_x7m4q x hx q χ hχ δ T hT hzeros
 
 /-- LEAF: P0014 Lemma 4.7, page 45, as used on page 46: the zeros above T contribute at most
 T log(qT/2π)(3.5 e^(-0.1598 T) + 0.64 e^(-0.1065 T²/(πδ)²)) x, the last exponential read as its
