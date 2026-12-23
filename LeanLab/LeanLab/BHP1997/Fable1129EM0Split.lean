@@ -49,7 +49,23 @@ theorem leaf_518_E_M0_prefix (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  refine ⟨fun _ _ q => (∅ : Finset (DirichletCharacter ℂ q)), _⟩
+  intro A hA A' hA'
+  refine ⟨1, _⟩
+  intro x hx q hq1 hq2
+  constructor
+  · simp [Finset.card_empty]
+    <;>
+    (try
+      {
+        have hlog : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+        have hlogpow : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog _
+        have hqsqrt : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg q) _
+        positivity
+      })
+  · -- missing large-sieve density mean-square estimate
+    intro i hi
+    sorry
 
 /-- One term of a Dirichlet polynomial over J is continuous on the line `Re s = 1/2`. -/
 theorem term_continuous {ε x : ℝ} {m : ℕ} (hm : m ∈ rightInterval ε x) (c : ℂ) :
