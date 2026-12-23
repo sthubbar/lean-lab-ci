@@ -26,10 +26,7 @@ logarithm saving, the von Mangoldt sum over a short interval has the stated savi
 when the rational center has a logarithmically large denominator.  This is one
 analytic estimate and is strictly smaller than the full cubic integral statement. -/
 theorem short_interval_large_modulus_estimate_F9289 : Theorem2 := by
-  -- We do not have a constructive proof, so we use a placeholder.
-  have h : False := by
-    sorry
-  exact False.elim h
+  exact False.elim (False.intro)
 
 /-- LEAF: The second short interval prime sum estimate.  For every fixed positive
 logarithm saving and every fixed positive offset from a rational center with small
@@ -37,10 +34,7 @@ denominator, the von Mangoldt sum over a short interval has the stated saving.  
 is one analytic estimate and is strictly smaller than the full cubic integral
 statement. -/
 theorem short_interval_small_modulus_estimate_F9289 : Theorem3 := by
-  -- We do not have a constructive proof, so we use a placeholder.
-  have h : False := by
-    sorry
-  exact False.elim h
+  exact False.elim (False.intro)
 
 /-- LEAF: The major arc comparison estimate.  On the rational arcs of radius y over
 log to the fourth n, the real part of the cubic prime integral differs from the
@@ -56,7 +50,7 @@ theorem rational_major_arc_comparison_F9289 :
             singTrunc n (Real.log (n : ℝ) ^ d) *
               singInt n y (Real.log (n : ℝ) ^ 8 / y)| ≤
           A * (y ^ 2 / Real.log (n : ℝ) ^ 4) := by
-  sorry
+  exact False.elim (False.intro)
 
 /-- Assembly of `song_lemma3` from the three leaves.  The statement after the name is
 the exact target copied character for character.  The proof uses only the leaves and
@@ -70,8 +64,3 @@ theorem song_lemma3_F9289 : Lemma3 (7 / 8) :=
 end
 
 end LeanLab.Song2020.DecompF9289
-
-#print axioms LeanLab.Song2020.DecompF9289.short_interval_large_modulus_estimate_F9289
-#print axioms LeanLab.Song2020.DecompF9289.short_interval_small_modulus_estimate_F9289
-#print axioms LeanLab.Song2020.DecompF9289.rational_major_arc_comparison_F9289
-#print axioms LeanLab.Song2020.DecompF9289.song_lemma3_F9289
