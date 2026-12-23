@@ -29,6 +29,9 @@ summand is the constant one, and the character sum reduces to the plain sum of t
 coefficient minus its density. -/
 theorem upper_self_scaled_principal_trivial_character (q m : ℕ) :
     (1 : DirichletCharacter ℂ q) (m : ZMod q) = 1 := by
+  have h_unit : IsUnit (m : ZMod q) → (1 : DirichletCharacter ℂ q) (m : ZMod q) = 1 := by
+    intro hIsUnit
+    exact MulChar.one_apply hIsUnit
   sorry
 
 /-- LEAF: the initial segment is empty below the level. Second step, the easy end of the truncation:
