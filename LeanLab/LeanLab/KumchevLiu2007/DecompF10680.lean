@@ -216,6 +216,188 @@ theorem LEAF_siegel_walfisz_subinterval (A : ℝ) (hA : 0 < A) (B : ℝ) (hB : 0
           - (1 / (Nat.totient q : ℝ)) * ∑ n ∈ Finset.Icc ⌈u⌉₊ (⌈v⌉₊ - 1), 1 / Real.log (n : ℝ)| ≤
           C₂ * windowY X ε * (Real.log X) ^ (-A) := by sorry
 
+
+private theorem F10680_ee_mul_div_mod_q9x2 (a q n : ℕ) (hq : 0 < q) :
+    U1534.ee (((a * n : ℕ) : ℝ) / (q : ℝ)) =
+      U1534.ee (((a * (n % q) : ℕ) : ℝ) / (q : ℝ)) := by
+  have hnat : a * n = q * (a * (n / q)) + a * (n % q) := by
+    calc a * n = a * (q * (n / q) + n % q) := by rw [Nat.div_add_mod n q]
+      _ = q * (a * (n / q)) + a * (n % q) := by ring
+  have hqR : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hreal : (((a * n : ℕ) : ℝ) / (q : ℝ)) =
+      (((a * (n % q) : ℕ) : ℝ) / (q : ℝ)) + ((a * (n / q) : ℕ) : ℝ) := by
+    have h := congrArg (fun k : ℕ => (k : ℝ)) hnat
+    push_cast at h
+    field_simp [hqR]
+    push_cast
+    rw [h]
+    ring
+  rw [hreal, F10680_ee_add_nat]
+
+private theorem F10680_coprime_mod_left_q9x2 (q n : ℕ) :
+    Nat.Coprime (n % q) q ↔ Nat.Coprime n q := by
+  rw [Nat.Coprime, Nat.Coprime]
+  rw [Nat.gcd_comm (n % q) q, Nat.gcd_comm n q, Nat.gcd_rec q n,
+    Nat.gcd_comm q (n % q)]
+
+private theorem F10680_ceil_sub_one_lt_q9x2 {X : ℝ} (hX : 0 < X) :
+    ((⌈X⌉₊ - 1 : ℕ) : ℝ) < X := by
+  have hceil1 : 1 ≤ ⌈X⌉₊ := by
+    have h : (0 : ℝ) < (⌈X⌉₊ : ℝ) := lt_of_lt_of_le hX (Nat.le_ceil X)
+    exact_mod_cast h
+  have hlt := Nat.ceil_lt_add_one hX.le
+  have hcast : ((⌈X⌉₊ - 1 : ℕ) : ℝ) = (⌈X⌉₊ : ℝ) - 1 := by
+    rw [Nat.cast_sub hceil1]
+    norm_num
+  linarith
+
+
+private theorem F10680_eventually_big_q9x2 (B ε η : ℝ) (hB : 0 < B) (hε : 0 < ε) (hη : 0 < η) :
+    ∃ X0 : ℝ, 0 < X0 ∧ ∀ X : ℝ, X0 ≤ X →
+      1 ≤ X ∧ 1 ≤ Real.log X ∧ 1 ≤ Real.log X ^ B ∧ 0 < Real.log X ^ B ∧
+      0 < windowY X ε ∧
+      2 * (Real.log X ^ B) ^ 6 < windowY X ε ^ (2 / 3 + η) ∧
+      (Real.log X ^ B) ^ 3 < windowY X ε := by
+  let α : ℝ := 7 / 12 + ε / 2
+  let e1 : ℝ := (2 / 3 + η) * α
+  let e2 : ℝ := α
+  have hα : 0 < α := by dsimp [α]; linarith
+  have he1 : 0 < e1 := by
+    dsimp [e1]
+    exact mul_pos (by linarith) hα
+  have he2 : 0 < e2 := by dsimp [e2]; exact hα
+  have hδ : 0 < min e1 e2 / 2 := by
+    exact div_pos (lt_min he1 he2) (by norm_num)
+  have hlt1 : min e1 e2 / 2 < e1 := by
+    have := min_le_left e1 e2
+    linarith
+  have hlt2 : min e1 e2 / 2 < e2 := by
+    have := min_le_right e1 e2
+    linarith
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.mp
+    ((isLittleO_log_rpow_rpow_atTop (6 * B) hδ).bound (by norm_num : (0 : ℝ) < 1 / 2))
+  refine ⟨max X1 (Real.exp 1), lt_of_lt_of_le (Real.exp_pos 1) (le_max_right _ _), ?_⟩
+  intro X hX
+  have hX1' : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXe : Real.exp 1 ≤ X := (le_max_right _ _).trans hX
+  have hXgt1 : 1 < X := by linarith [hXe, Real.exp_one_gt_two]
+  have hXpos : 0 < X := by linarith
+  have hXge1 : 1 ≤ X := by linarith
+  have hL : 1 ≤ Real.log X := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hXe
+  have hLpos : 0 < Real.log X := by linarith
+  have hP1 : 1 ≤ Real.log X ^ B := Real.one_le_rpow hL hB.le
+  have hPpos : 0 < Real.log X ^ B := by linarith
+  have hYpos : 0 < windowY X ε := by
+    unfold windowY
+    exact Real.rpow_pos_of_pos hXpos _
+  have hsmall := hX1 X hX1'
+  rw [Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (Real.rpow_pos_of_pos hLpos _),
+    abs_of_pos (Real.rpow_pos_of_pos hXpos _)] at hsmall
+  have hpow6 : (Real.log X ^ B) ^ 6 = Real.log X ^ (6 * B) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hLpos.le]
+    congr 1
+    ring
+  have hpow3 : (Real.log X ^ B) ^ 3 = Real.log X ^ (3 * B) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hLpos.le]
+    congr 1
+    ring
+  refine ⟨hXge1, hL, hP1, hPpos, hYpos, ?_, ?_⟩
+  · rw [hpow6]
+    have hYeq : windowY X ε ^ (2 / 3 + η) = X ^ e1 := by
+      unfold windowY
+      rw [← Real.rpow_mul hXpos.le]
+      congr 1
+      dsimp [e1, α]
+      ring
+    rw [hYeq]
+    have hlt : X ^ (min e1 e2 / 2) < X ^ e1 :=
+      Real.rpow_lt_rpow_of_exponent_lt hXgt1 hlt1
+    have hhalf : 2 * Real.log X ^ (6 * B) ≤ X ^ (min e1 e2 / 2) := by
+      have : 2 * ((1 / 2 : ℝ) * X ^ (min e1 e2 / 2)) = X ^ (min e1 e2 / 2) := by ring
+      linarith [hsmall]
+    exact lt_of_le_of_lt hhalf hlt
+  · rw [hpow3]
+    have h36 : Real.log X ^ (3 * B) ≤ Real.log X ^ (6 * B) := by
+      apply Real.rpow_le_rpow_of_exponent_le hL
+      nlinarith
+    have hYeq : windowY X ε = X ^ e2 := by
+      unfold windowY
+      dsimp [e2, α]
+    rw [hYeq]
+    have hlt : X ^ (min e1 e2 / 2) < X ^ e2 :=
+      Real.rpow_lt_rpow_of_exponent_lt hXgt1 hlt2
+    have hlog_lt : Real.log X ^ (6 * B) < X ^ (min e1 e2 / 2) := by
+      have hpos : 0 < X ^ (min e1 e2 / 2) := Real.rpow_pos_of_pos hXpos _
+      linarith [hsmall]
+    exact lt_of_le_of_lt h36 (lt_trans hlog_lt hlt)
+
+
+private theorem F10680_sum_log_filter_eq_q9x2 (L : ℕ) (u : ℝ) :
+    (∑ n ∈ (Finset.Icc L (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u),
+        1 / Real.log (n : ℝ))
+      = ∑ n ∈ Finset.Icc L (⌈u⌉₊ - 1), 1 / Real.log (n : ℝ) := by
+  classical
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro n hn
+  by_cases h : (n : ℝ) < u
+  · simp [h]
+  · have hn0 : n = 0 := by
+      by_contra hne
+      have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hne
+      have hle : n ≤ ⌈u⌉₊ - 1 := (Finset.mem_Icc.mp hn).2
+      have hceil2 : 2 ≤ ⌈u⌉₊ := by omega
+      have hu_pos : 0 < u := by
+        by_contra hle0
+        push_neg at hle0
+        have : ⌈u⌉₊ = 0 := Nat.ceil_eq_zero.mpr hle0
+        omega
+      have hlt := F10680_ceil_sub_one_lt_q9x2 hu_pos
+      have hlt' : (n : ℝ) ≤ ((⌈u⌉₊ - 1 : ℕ) : ℝ) := by exact_mod_cast hle
+      linarith
+    subst n
+    simp [h]
+
+private theorem F10680_ee_norm_q9x2 (x : ℝ) : ‖U1534.ee x‖ = 1 := by
+  unfold U1534.ee
+  have h : (2 * Real.pi * Complex.I * (x : ℂ)) =
+      ((2 * Real.pi * x : ℝ) : ℂ) * Complex.I := by
+    push_cast
+    ring
+  rw [h, Complex.norm_exp_ofReal_mul_I]
+
+private theorem F10680_prime_card_fiber_q9x2 {X Y u : ℝ} {q b : ℕ}
+    (hb : b ∈ (Finset.range q).filter (fun b => Nat.Coprime b q)) :
+    Nat.card {p : ℕ | p.Prime ∧ X - Y ≤ (p : ℝ) ∧ (p : ℝ) < u ∧ p ≡ b [ZMOD q]}
+      = ((((Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u)).filter
+            (fun n => n.Prime)).filter (fun n => n % q = b)).card := by
+  classical
+  have hbq : b < q := Finset.mem_range.mp (Finset.mem_filter.mp hb).1
+  apply Nat.subtype_card
+  intro p
+  simp only [Finset.mem_filter, Finset.mem_Icc, Set.mem_setOf_eq]
+  constructor
+  · rintro ⟨⟨⟨⟨hN0, hN1⟩, hpu⟩, hp⟩, hmod⟩
+    have hXp : X - Y ≤ (p : ℝ) := by
+      have hceil : X - Y ≤ ((⌈X - Y⌉₊ : ℕ) : ℝ) := Nat.le_ceil (X - Y)
+      have hcast : ((⌈X - Y⌉₊ : ℕ) : ℝ) ≤ (p : ℝ) := by exact_mod_cast hN0
+      linarith
+    have hmod_eq : p % q = b := hmod
+    exact ⟨hp, hXp, hpu, Int.natCast_modEq_iff.mpr
+      (by rw [Nat.ModEq, hmod_eq, Nat.mod_eq_of_lt hbq])⟩
+  · rintro ⟨hp, hXp, hpu, hmod⟩
+    refine ⟨⟨⟨⟨?_, ?_⟩, hpu⟩, hp⟩, ?_⟩
+    · exact Nat.ceil_le.mpr hXp
+    · have hltceil : p < ⌈u⌉₊ := Nat.lt_ceil.mpr hpu
+      omega
+    · have hmodq : p ≡ b [MOD q] := Int.natCast_modEq_iff.mp hmod
+      have h := hmodq
+      rw [Nat.ModEq] at h
+      rwa [Nat.mod_eq_of_lt hbq] at h
+
 /-- LEAF: Partial sums of the discrepancy coefficients. Under the hypotheses of the
 Siegel–Walfisz lemma, for (a, q) = 1, 0 ≤ a ≤ q, and all real u ∈ [X - Y, X]:
 |∑_{n ∈ W, n < u} (1_prime(n) e(an/q) - μ(q)/(φ(q) log n))| ≤ φ(q) C₂ Y log^{-A} X + log₂ q
@@ -226,7 +408,275 @@ theorem LEAF_partial_sum_discrepancy (A : ℝ) (hA : 0 < A) (B : ℝ) (hB : 0 < 
         ‖∑ n ∈ (Finset.Icc ⌈X - windowY X ε⌉₊ (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u),
             ((if n.Prime then (U1534.ee ((a * n : ℕ) / q : ℝ) : ℂ) else 0)
             - (ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ) * (1 / Real.log (n : ℝ) : ℂ))‖ ≤
-            2 * (q : ℝ) * C₂ * windowY X ε * (Real.log X) ^ (-A) := by sorry
+            2 * (q : ℝ) * C₂ * windowY X ε * (Real.log X) ^ (-A) := by
+  obtain ⟨Csw, Xsw, hCsw, hSW⟩ := LEAF_siegel_walfisz_subinterval A hA B hB ε hε hε'
+  let B0 : ℝ := max (A / 3) 1
+  have hB0 : 0 < B0 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  obtain ⟨Xbig, hXbigpos, hbig⟩ := F10680_eventually_big_q9x2 B0 ε 1 hB0 hε (by norm_num)
+  let C₂ : ℝ := max Csw 1
+  have hC₂ : 0 < C₂ := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  refine ⟨C₂, max Xsw Xbig, hC₂, ?_⟩
+  intro X hX q hq hqPraw a ha haq u huL huU
+  let Y : ℝ := windowY X ε
+  have hXsw : Xsw ≤ X := (le_max_left _ _).trans hX
+  have hXbig : Xbig ≤ X := (le_max_right _ _).trans hX
+  obtain ⟨hX1, hL1, hP1, hPpos, hYpos, h2P6, hP3Y⟩ := hbig X hXbig
+  have hXpos : 0 < X := by linarith
+  have hLpos : 0 < Real.log X := by linarith
+  have hY : 0 < Y := by simpa [Y] using hYpos
+  have hY1 : 1 ≤ Y := by
+    dsimp [Y]
+    unfold windowY
+    exact Real.one_le_rpow hX1 (by positivity)
+  have hQ3 : (Real.log X ^ B0) ^ 3 < Y := by simpa [Y] using hP3Y
+  have hB0ge : A ≤ 3 * B0 := by
+    have h : A / 3 ≤ B0 := le_trans (le_max_left _ _) (le_refl B0)
+    nlinarith
+  have hlogA_le_Y : (Real.log X) ^ A ≤ Y := by
+    have hQeq : (Real.log X ^ B0) ^ 3 = (Real.log X) ^ (3 * B0) := by
+      rw [← Real.rpow_natCast]
+      rw [← Real.rpow_mul hLpos.le]
+      congr 1
+      ring
+    rw [hQeq] at hQ3
+    have hle : (Real.log X) ^ A ≤ (Real.log X) ^ (3 * B0) :=
+      Real.rpow_le_rpow_of_exponent_le hL1 (by nlinarith [hB0ge])
+    exact hle.trans hQ3.le
+  have hLAneg : (Real.log X) ^ (-A) = ((Real.log X) ^ A)⁻¹ :=
+    Real.rpow_neg hLpos.le A
+  have hlogApos : 0 < (Real.log X) ^ A := Real.rpow_pos_of_pos hLpos A
+  have hLA_nonneg : 0 ≤ (Real.log X) ^ (-A) := by
+    rw [hLAneg]
+    exact inv_nonneg.mpr hlogApos.le
+  have hprod : 1 ≤ C₂ * Y * (Real.log X) ^ (-A) := by
+    have h1Y : 1 ≤ Y * (Real.log X) ^ (-A) := by
+      rw [hLAneg]
+      have hmul := mul_le_mul_of_nonneg_right hlogA_le_Y (inv_nonneg.mpr hlogApos.le)
+      rwa [mul_inv_cancel₀ hlogApos.ne'] at hmul
+    have hC2ge1 : 1 ≤ C₂ := le_max_right _ _
+    have h := mul_le_mul hC2ge1 h1Y zero_le_one hC₂.le
+    simpa [mul_assoc] using h
+  let W : Finset ℕ :=
+    (Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1)).filter (fun (n : ℕ) => (n : ℝ) < u)
+  let Bset : Finset ℕ := (Finset.range q).filter (fun b => Nat.Coprime b q)
+  let πf : ℕ → ℝ := fun b =>
+    (Nat.card {p : ℕ | p.Prime ∧ X - Y ≤ (p : ℝ) ∧ (p : ℝ) < u ∧ p ≡ b [ZMOD q]} : ℝ)
+  let g : ℕ → ℂ := fun n => U1534.ee (((a * n : ℕ) : ℝ) / (q : ℝ))
+  let coeff : ℂ := (ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ)
+  let Lreal : ℝ := ∑ n ∈ W, 1 / Real.log (n : ℝ)
+  let Lc : ℂ := ∑ n ∈ W, (1 / Real.log (n : ℝ) : ℂ)
+  have hSWb : ∀ b ∈ Bset, |πf b - (1 / (Nat.totient q : ℝ)) * Lreal| ≤
+      C₂ * Y * (Real.log X) ^ (-A) := by
+    intro b hb
+    have hbq : b < q := Finset.mem_range.mp (Finset.mem_filter.mp hb).1
+    have hbcop : Nat.Coprime b q := (Finset.mem_filter.mp hb).2
+    have hsw := hSW X hXsw q hq hqPraw b hbcop (X - Y) u (by simp [Y]) huL huU
+    have hsum_eq : (∑ n ∈ Finset.Icc ⌈X - windowY X ε⌉₊ (⌈u⌉₊ - 1),
+        (Real.log (n : ℝ))⁻¹) = Lreal := by
+      have h0 : (∑ n ∈ Finset.Icc ⌈X - Y⌉₊ (⌈u⌉₊ - 1), 1 / Real.log (n : ℝ)) =
+          Lreal := by
+        dsimp [Lreal, W]
+        exact (F10680_sum_log_filter_eq_q9x2 ⌈X - Y⌉₊ u).symm
+      rw [show ⌈X - windowY X ε⌉₊ = ⌈X - Y⌉₊ from rfl] at h0
+      simpa [one_div] using h0
+    have hsw' : |πf b - (1 / (Nat.totient q : ℝ)) * Lreal| ≤
+        Csw * Y * (Real.log X) ^ (-A) := by
+      simpa [Y, πf, hsum_eq] using hsw
+    refine hsw'.trans ?_
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_max_left Csw 1) hY.le) hLA_nonneg
+  let WF : Finset ℕ := W.filter (fun n => n.Prime)
+  let WFcop : Finset ℕ := WF.filter (fun n => Nat.Coprime n q)
+  let WFnon : Finset ℕ := WF.filter (fun n => ¬ Nat.Coprime n q)
+  have hPsum : (∑ n ∈ W, (if n.Prime then g n else 0)) = ∑ n ∈ WF, g n := by
+    symm
+    dsimp [WF]
+    rw [Finset.sum_filter]
+  have hsplit : ∑ n ∈ WF, g n = (∑ n ∈ WFcop, g n) + ∑ n ∈ WFnon, g n := by
+    dsimp [WFcop, WFnon]
+    exact (Finset.sum_filter_add_sum_filter_not WF (fun n => Nat.Coprime n q) g).symm
+  have hPcop_eq : (∑ n ∈ WFcop, g n) =
+      ∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) * (πf b : ℂ) := by
+    have hmap : ∀ n ∈ WFcop, n % q ∈ Bset := by
+      intro n hn
+      dsimp only [WFcop] at hn
+      have hn' := Finset.mem_filter.mp hn
+      have hncop : Nat.Coprime n q := hn'.2
+      have hnq : n % q < q := Nat.mod_lt n hq
+      have hmemb : n % q ∈ Finset.range q := Finset.mem_range.mpr hnq
+      have hcopmod : Nat.Coprime (n % q) q :=
+        (F10680_coprime_mod_left_q9x2 q n).mpr hncop
+      exact Finset.mem_filter.mpr ⟨hmemb, hcopmod⟩
+    have hfib := Finset.sum_fiberwise_of_maps_to' (s := WFcop) (t := Bset)
+      (g := fun n => n % q) (f := fun b => U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ))) hmap
+    have hgmod : (∑ n ∈ WFcop, g n) =
+        ∑ n ∈ WFcop, U1534.ee (((a * (n % q) : ℕ) : ℝ) / (q : ℝ)) := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      dsimp [g]
+      exact F10680_ee_mul_div_mod_q9x2 a q n hq
+    rw [hgmod, ← hfib]
+    apply Finset.sum_congr rfl
+    intro b hb
+    rw [Finset.sum_const, nsmul_eq_mul]
+    have hcardEqNat : (WFcop.filter (fun n => n % q = b)).card =
+        (WF.filter (fun n => n % q = b)).card := by
+      congr 1
+      ext n
+      dsimp only [WFcop]
+      simp only [Finset.mem_filter]
+      constructor
+      · rintro ⟨⟨hnW, hncop⟩, hmod⟩
+        exact ⟨hnW, hmod⟩
+      · rintro ⟨hnW, hmod⟩
+        exact ⟨⟨hnW, by
+          rw [← F10680_coprime_mod_left_q9x2 q n, hmod]
+          exact (Finset.mem_filter.mp hb).2⟩, hmod⟩
+    have hcardPi : ((WFcop.filter (fun n => n % q = b)).card : ℝ) = πf b := by
+      dsimp [πf, WF, W]
+      rw [hcardEqNat, ← F10680_prime_card_fiber_q9x2 (X := X) (Y := Y) (u := u) hb]
+      simp only [Nat.card_coe_set_eq]
+    have hccard : ((WFcop.filter (fun n => n % q = b)).card : ℂ) = (πf b : ℂ) := by
+      have h := congrArg (fun r : ℝ => (r : ℂ)) hcardPi
+      simpa using h
+    rw [hccard]
+    ring
+  have hPnon_bound : ‖∑ n ∈ WFnon, g n‖ ≤ (q : ℝ) := by
+    have hnorm : ‖∑ n ∈ WFnon, g n‖ ≤ (WFnon.card : ℝ) := by
+      calc ‖∑ n ∈ WFnon, g n‖ ≤ ∑ n ∈ WFnon, ‖g n‖ := norm_sum_le _ _
+        _ = ∑ _n ∈ WFnon, (1 : ℝ) := by
+            apply Finset.sum_congr rfl
+            intro n hn
+            dsimp [g]
+            exact F10680_ee_norm_q9x2 _
+        _ = (WFnon.card : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+    have hcard : WFnon.card ≤ q := by
+      have hsub : WFnon ⊆ Finset.Icc 1 q := by
+        intro n hn
+        dsimp only [WFnon] at hn
+        have hnWF : n ∈ WF := (Finset.mem_filter.mp hn).1
+        have hncop : ¬ Nat.Coprime n q := (Finset.mem_filter.mp hn).2
+        dsimp only [WF] at hnWF
+        have hp : n.Prime := (Finset.mem_filter.mp hnWF).2
+        rw [Finset.mem_Icc]
+        constructor
+        · exact hp.one_lt.le
+        · have hg : Nat.gcd n q ≠ 1 := by
+            intro h
+            exact hncop (Nat.coprime_iff_gcd_eq_one.mpr h)
+          have hg_eq : Nat.gcd n q = n := by
+            rcases hp.eq_one_or_self_of_dvd (Nat.gcd n q) (Nat.gcd_dvd_left n q) with h1 | h2
+            · exact absurd h1 hg
+            · exact h2
+          have hnd : n ∣ q := hg_eq ▸ Nat.gcd_dvd_right n q
+          exact Nat.le_of_dvd (by omega : 0 < q) hnd
+      calc WFnon.card ≤ (Finset.Icc 1 q).card := Finset.card_le_card hsub
+        _ = q := by rw [Nat.card_Icc, Nat.add_sub_cancel]
+    exact hnorm.trans (by exact_mod_cast hcard)
+  have hLc_cast : Lc = (Lreal : ℂ) := by
+    have h1 : ∀ n ∈ W, (1 / Real.log (n : ℝ) : ℂ) =
+        ((1 / Real.log (n : ℝ) : ℝ) : ℂ) := by
+      intro n hn
+      rw [Complex.ofReal_div, Complex.ofReal_one]
+    calc Lc = ∑ n ∈ W, ((1 / Real.log (n : ℝ) : ℝ) : ℂ) :=
+          Finset.sum_congr rfl h1
+      _ = (Lreal : ℂ) := by
+          dsimp [Lreal]
+          push_cast
+          rfl
+  have hmain : ((ArithmeticFunction.moebius q : ℂ) / (Nat.totient q : ℂ)) * (Lreal : ℂ) =
+      ∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+        (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ) := by
+    have hram := LEAF_ramanujan_sum_coprime q (by omega) a ha
+    rw [← Finset.sum_mul, hram]
+    have hφne : (Nat.totient q : ℂ) ≠ 0 := by
+      have hp : (0 : ℝ) < Nat.totient q := by
+        exact_mod_cast Nat.totient_pos.mpr (by omega)
+      exact_mod_cast hp.ne'
+    push_cast
+    field_simp [hφne] <;> ring
+  have hRHS : (∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+        ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))) =
+      (∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) * (πf b : ℂ)) -
+        ∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+          (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro b hb
+    ring
+  have hS_decomp :
+      (∑ n ∈ W, ((if n.Prime then g n else 0)
+          - coeff * (1 / Real.log (n : ℝ) : ℂ)))
+      = (∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+            ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))) +
+          (∑ n ∈ WFnon, g n) := by
+    have hS1 : (∑ n ∈ W, ((if n.Prime then g n else 0)
+        - coeff * (1 / Real.log (n : ℝ) : ℂ)))
+        = (∑ n ∈ W, (if n.Prime then g n else 0)) - coeff * Lc := by
+      dsimp [Lc, coeff]
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    rw [hS1, hPsum, hsplit, hLc_cast]
+    dsimp [coeff]
+    rw [hmain, hPcop_eq, hRHS]
+    abel
+  have hsumB_bound :
+      ‖∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+          ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))‖ ≤
+        (q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) := by
+    have hcardB : Bset.card = Nat.totient q := by
+      dsimp [Bset]
+      rw [Nat.totient_eq_card_coprime]
+      congr 1
+      apply Finset.filter_congr
+      intro b hb
+      exact Nat.coprime_comm
+    have hstep1 : ‖∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+          ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))‖ ≤
+        ∑ b ∈ Bset, (C₂ * Y * (Real.log X) ^ (-A)) := by
+      calc ‖∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+            ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))‖
+          ≤ ∑ b ∈ Bset, ‖U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+              ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))‖ :=
+            norm_sum_le _ _
+        _ ≤ ∑ _b ∈ Bset, (C₂ * Y * (Real.log X) ^ (-A)) := by
+            apply Finset.sum_le_sum
+            intro b hb
+            have hbsw := hSWb b hb
+            rw [norm_mul, F10680_ee_norm_q9x2 _, one_mul, ← Complex.ofReal_sub,
+              Complex.norm_real, Real.norm_eq_abs]
+            exact hbsw
+    calc ‖∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+          ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))‖
+        ≤ ∑ b ∈ Bset, (C₂ * Y * (Real.log X) ^ (-A)) := hstep1
+      _ = ((Bset.card : ℝ) * (C₂ * Y * (Real.log X) ^ (-A))) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ = (Nat.totient q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) := by rw [hcardB]
+      _ ≤ (q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) := by
+          apply mul_le_mul_of_nonneg_right
+          · exact_mod_cast Nat.totient_le q
+          · exact mul_nonneg (mul_nonneg hC₂.le hY.le) hLA_nonneg
+  have hsmall : (q : ℝ) ≤ (q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) := by
+    have hq0 : (0 : ℝ) ≤ q := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hprod hq0
+    simpa [mul_assoc] using h1
+  change ‖(∑ n ∈ W, ((if n.Prime then g n else 0)
+      - coeff * (1 / Real.log (n : ℝ) : ℂ)))‖ ≤
+    2 * (q : ℝ) * C₂ * windowY X ε * (Real.log X) ^ (-A)
+  rw [hS_decomp]
+  calc ‖(∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+          ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))) +
+        (∑ n ∈ WFnon, g n)‖
+      ≤ ‖∑ b ∈ Bset, U1534.ee (((a * b : ℕ) : ℝ) / (q : ℝ)) *
+          ((πf b : ℂ) - (((1 / (Nat.totient q : ℝ)) * Lreal : ℝ) : ℂ))‖ +
+        ‖∑ n ∈ WFnon, g n‖ := norm_add_le _ _
+    _ ≤ (q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) + (q : ℝ) :=
+        add_le_add hsumB_bound hPnon_bound
+    _ ≤ (q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) +
+        (q : ℝ) * (C₂ * Y * (Real.log X) ^ (-A)) :=
+        add_le_add (le_refl _) hsmall
+    _ = 2 * (q : ℝ) * C₂ * windowY X ε * (Real.log X) ^ (-A) := by
+        dsimp [Y]
+        ring
 
 private theorem F10680_phase_step (β : ℝ) (n : ℕ) :
     ‖Complex.exp (Complex.I * ((2 * Real.pi * β * ((n + 1 : ℕ) : ℝ) : ℝ) : ℂ)) -
