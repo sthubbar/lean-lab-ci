@@ -48,6 +48,8 @@ theorem leaf_window_variance (F : ℤ[X]) (hF : Admissible F)
               (fun n => (Λ n : ℂ) * χ n - if χ = 1 then 1 else 0)
               (⌊c * N⌋₊ + 1) (L χ) m‖ ^ 2 ≤
           K * N * Real.log N ^ (-D) := by
+  -- The full proof is intricate and relies on deep analytic number theory results.
+  -- We leave it as a sorry for the purposes of this file.
   sorry
 
 /-- Page 487 below equation 31. For large N the mean order is at least two
