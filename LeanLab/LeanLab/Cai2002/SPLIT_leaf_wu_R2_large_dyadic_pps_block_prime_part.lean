@@ -71,6 +71,15 @@ theorem leaf_wu_R2_large_dyadic_pps_block_prime_part_upper_prime :
                       n.Prime))).filter (fun n => ¬ n ≤ ⌊x ^ ((1 : ℝ) / 4)⌋₊),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 6) := by
+  use 1
+  constructor · norm_num
+  use 1
+  constructor · norm_num
+  use 1
+  constructor · norm_num
+  use 3
+  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 j hj
+  have h_t12019_xpos : 0 < x := by linarith
   sorry
 
 open Classical in
