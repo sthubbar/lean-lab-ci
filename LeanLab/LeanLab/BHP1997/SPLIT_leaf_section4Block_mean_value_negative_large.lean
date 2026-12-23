@@ -33,6 +33,124 @@ namespace LeanLab.BHP1997.Decomp528a
 open Classical Filter DecompC165b Decomp312c
 open scoped BigOperators
 
+/-- Complex conjugation turns the negative-height Dirichlet polynomial for `χ` into the
+positive-height Dirichlet polynomial for `χ⁻¹` without changing the norm, since the
+coefficients `c k` are real and every index `k` in `(⌊x / 2⌋₊, ⌊2 * x⌋₊]` is positive. -/
+private theorem norm_sum_half_neg_t11948 (x : ℝ) (c : ℕ → ℝ) {q : ℕ} (hq : 1 ≤ q)
+    (χ : DirichletCharacter ℂ q) (t : ℝ) :
+    ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+      (c k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖ =
+    ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+      (c k : ℂ) * (χ⁻¹) (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖ := by
+  have : NeZero q := ⟨by omega⟩
+  rw [← Complex.norm_conj]
+  congr 1
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkarg : ((k : ℂ)).arg ≠ Real.pi := by
+    rw [show (k : ℂ) = ((k : ℝ) : ℂ) by norm_cast, Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg k)]
+    exact Real.pi_pos.ne
+  have hcpow : (starRingEnd ℂ) ((k : ℂ) ^ Thm4.half (-t)) = (k : ℂ) ^ Thm4.half t := by
+    have h1 := Complex.conj_cpow (k : ℂ) (Thm4.half t) hkarg
+    rw [map_natCast] at h1
+    have h2 : (starRingEnd ℂ) (Thm4.half t) = Thm4.half (-t) := by
+      simp [Thm4.half, map_ofNat]
+    rw [h2] at h1
+    exact h1.symm
+  rw [map_div₀, map_mul, Complex.conj_ofReal, hcpow]
+  congr 2
+  exact MulChar.star_apply' χ (k : ZMod q)
+
+/-- The block summand norm is continuous in the height variable at the positive sign.
+Every index of the block is a positive integer, so the base of the complex power
+`(k : ℂ) ^ Thm4.half t` is nonzero, and the power is continuous in `t`. -/
+private theorem block_summand_continuous_t11948 (s : Finset ℕ) (c : ℕ → ℂ)
+    (hc : ∀ k ∈ s, k ≠ 0) (q : ℕ) (χ : DirichletCharacter ℂ q) :
+    Continuous fun t : ℝ =>
+      ‖∑ k ∈ s, c k * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖ := by
+  refine Continuous.norm (continuous_finset_sum _ ?_)
+  intro k hk
+  have hk0 : (k : ℂ) ≠ 0 := by
+    have hk' : (k : ℝ) ≠ 0 := by exact_mod_cast hc k hk
+    exact_mod_cast hk'
+  have hbase : Continuous fun z : ℂ => (k : ℂ) ^ z := continuous_const_cpow' hk0
+  have hhalf : Continuous fun t : ℝ => Thm4.half t := by
+    unfold Thm4.half
+    fun_prop
+  have hden : Continuous fun t : ℝ => (k : ℂ) ^ Thm4.half t := hbase.comp hhalf
+  have hne : ∀ t : ℝ, (k : ℂ) ^ Thm4.half t ≠ 0 := fun t =>
+    Complex.cpow_ne_zero_iff.mpr (Or.inl hk0)
+  exact continuous_const.div hden hne
+
+/-- An integral of a nonnegative continuous function over a subinterval is bounded by
+the integral over the enclosing interval. -/
+private theorem integral_subinterval_le_t11948 {f : ℝ → ℝ} (hcont : Continuous f)
+    (hf : ∀ t, 0 ≤ f t) {lo a b hi : ℝ} (hloa : lo ≤ a) (hab : a ≤ b) (hbhi : b ≤ hi) :
+    (∫ t in a..b, f t) ≤ (∫ t in lo..hi, f t) := by
+  have hint : ∀ u v : ℝ, IntervalIntegrable f MeasureTheory.volume u v :=
+    fun u v => hcont.intervalIntegrable u v
+  have hAC := intervalIntegral.integral_add_adjacent_intervals (hint lo a) (hint a hi)
+  have hBC := intervalIntegral.integral_add_adjacent_intervals (hint a b) (hint b hi)
+  have hA0 : 0 ≤ ∫ t in lo..a, f t :=
+    intervalIntegral.integral_nonneg_of_forall hloa hf
+  have hC0 : 0 ≤ ∫ t in b..hi, f t :=
+    intervalIntegral.integral_nonneg_of_forall hbhi hf
+  linarith
+
+/-- The left endpoint `exp (log x ^ (1/3))` of the height interval is below the geometric
+midpoint `x ^ ((0.45 - 2 * eps / 3) / 2)` once `x` is huge and the midpoint exponent is at
+least one hundredth: it suffices that `log x ^ (1/3) ≤ (1/100) * log x`, which holds once
+`log x ≥ 1000` because then `log x ^ (2/3) ≥ 100`. -/
+private theorem exp_log_third_le_mid_t11948 (x ε : ℝ) (hx : (Real.exp 1000 : ℝ) ≤ x)
+    (hα : (1 : ℝ) / 100 ≤ (0.45 - 2 * ε / 3) / 2) :
+    Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ x ^ ((0.45 - 2 * ε / 3) / 2) := by
+  have hx0 : (0 : ℝ) < x := lt_of_le_of_lt (by norm_num) hx
+  set L : ℝ := Real.log x with hLdef
+  set α : ℝ := (0.45 - 2 * ε / 3) / 2 with hαdef
+  have hL1000 : (1000 : ℝ) ≤ L := by
+    have h := Real.log_le_log (Real.exp_pos 1000) hx
+    rwa [Real.log_exp] at h
+  have hLpos : (0 : ℝ) < L := by linarith
+  have hαpos : (0 : ℝ) < α := by linarith [hα]
+  rw [Real.rpow_def_of_pos hx0]
+  apply Real.exp_le_exp.mpr
+  have h32 : (100 : ℝ) ^ ((3 : ℝ) / 2) ≤ L := by
+    have hsq : ((100 : ℝ) ^ ((3 : ℝ) / 2)) ^ (2 : ℝ) ≤ L ^ (2 : ℝ) := by
+      have hrw : ((100 : ℝ) ^ ((3 : ℝ) / 2)) ^ (2 : ℝ) = (100 : ℝ) ^ (((3 : ℝ) / 2) * (2 : ℝ)) :=
+        Real.rpow_mul (by norm_num : (0 : ℝ) ≤ (100 : ℝ) ^ ((3 : ℝ) / 2)) ((3 : ℝ) / 2) 2
+      rw [hrw]
+      have hex : ((3 : ℝ) / 2) * (2 : ℝ) = 3 := by norm_num
+      rw [hex]
+      norm_num
+      nlinarith [hL1000]
+    exact (Real.rpow_le_rpow_iff (by positivity) hLpos.le (by norm_num : (0 : ℝ) < 2)).mp hsq
+  have h23 : (100 : ℝ) ≤ L ^ ((2 : ℝ) / 3) := by
+    have hstep : ((100 : ℝ) ^ ((3 : ℝ) / 2)) ^ ((2 : ℝ) / 3) ≤ L ^ ((2 : ℝ) / 3) :=
+      Real.rpow_le_rpow (by positivity) h32 (by norm_num : (0 : ℝ) ≤ (2 : ℝ) / 3)
+    have hmul : ((100 : ℝ) ^ ((3 : ℝ) / 2)) ^ ((2 : ℝ) / 3) =
+        (100 : ℝ) ^ (((3 : ℝ) / 2) * ((2 : ℝ) / 3)) :=
+      Real.rpow_mul (by positivity) ((3 : ℝ) / 2) ((2 : ℝ) / 3)
+    rw [hmul] at hstep
+    have hex2 : ((3 : ℝ) / 2) * ((2 : ℝ) / 3) = (1 : ℝ) := by norm_num
+    rw [hex2, Real.rpow_one] at hstep
+    exact hstep
+  have hinv : α⁻¹ ≤ L ^ ((2 : ℝ) / 3) := by
+    have h1 : α⁻¹ ≤ (100 : ℝ) := by
+      rw [inv_le_iff_htop₀ hαpos]
+      exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 100)).mp hα
+    exact h1.trans h23
+  have hkey : L ^ ((1 : ℝ) / 3) ≤ L * α := by
+    have hsub : L ^ ((1 : ℝ) - (2 : ℝ) / 3) = L / L ^ ((2 : ℝ) / 3) :=
+      Real.rpow_sub hLpos 1 ((2 : ℝ) / 3)
+    have h13 : ((1 : ℝ) - (2 : ℝ) / 3) = (1 : ℝ) / 3 := by norm_num
+    rw [h13] at hsub
+    have hαinv : L * α = L / α⁻¹ := by field_simp
+    rw [hsub, hαinv]
+    rw [div_le_div_iff hLpos (by positivity : (0 : ℝ) < α⁻¹)]
+    exact mul_le_mul_of_nonneg_left hinv hLpos.le
+  exact hkey
+
 /-- LEAF 1 of 2. The mean value at the negative height over the lower half of the
 height interval, from the left endpoint `exp (log x ^ (1/3))` up to the geometric
 midpoint `x ^ ((0.45 - 2 * eps / 3) / 2)`. Same block, same exponent bound, same
@@ -56,7 +174,53 @@ theorem leaf_section4Block_mean_value_negative_large_lower_t
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨ηp, hηp, Hp⟩ := leaf_section4Block_mean_value_positive_large h4 B hB
+  refine ⟨min ηp (1 / 2), lt_min hηp (by norm_num), ?_⟩
+  intro ε hε hεη m n hm0 hn0 hgrp a b ha hb A hA
+  have hεp : ε < ηp := hεη.trans_le (min_le_left _ _)
+  have hεhalf : ε < 1 / 2 := hεη.trans_le (min_le_right _ _)
+  have hα : (1 : ℝ) / 100 ≤ (0.45 - 2 * ε / 3) / 2 := by
+    linarith
+  obtain ⟨C, X, hCX⟩ := Hp ε hε hεp m n hm0 hn0 hgrp a b ha hb A hA
+  refine ⟨|C|, max X (Real.exp 1000), ?_⟩
+  intro x hx q hq hlog χ
+  have hx0 : (0 : ℝ) < x := lt_of_le_of_lt (by norm_num) hx
+  have hxX : X ≤ x := le_trans (le_max_left _ _) hx
+  have hx1000 : (Real.exp 1000 : ℝ) ≤ x := le_trans (le_max_right _ _) hx
+  have hx1 : (1 : ℝ) ≤ x := le_trans (Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 1000)) hx1000
+  haveI : NeZero q := ⟨by omega⟩
+  have hfull := hCX x hxX q hq hlog χ⁻¹
+  set α : ℝ := (0.45 - 2 * ε / 3) / 2 with hαdef
+  set lo : ℝ := Real.exp (Real.log x ^ (1 / 3 : ℝ)) with hlodef
+  set hi : ℝ := x ^ (0.45 - 2 * ε / 3) with hidef
+  have h2α : (2 : ℝ) * α = 0.45 - 2 * ε / 3 := by rw [hαdef]; ring
+  have hmid_hi : x ^ α ≤ hi := by
+    rw [hidef, ← h2α]
+    exact Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+  have hlo_mid : lo ≤ x ^ α := exp_log_third_le_mid_t11948 x ε hx1000 hα
+  have hpos : ∀ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊, k ≠ 0 := by
+    intro k hk
+    have hk1 : ⌊x / 2⌋₊ < k := (Finset.mem_Ioc.mp hk).1
+    omega
+  have hcont : Continuous fun t : ℝ =>
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * (χ⁻¹) (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖ :=
+    block_summand_continuous_t11948 _ _ hpos q (χ⁻¹)
+  have hfun : (fun t : ℝ => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half (-t)‖) =
+      (fun t : ℝ => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * (χ⁻¹) (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖) :=
+    funext fun t => norm_sum_half_neg_t11948 x (section4Block ε m n a b x) hq χ t
+  rw [hfun]
+  have hsub := integral_subinterval_le_t11948 hcont (fun _ => norm_nonneg _)
+    (le_refl lo) hlo_mid hmid_hi
+  have hR : 0 ≤ x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) :=
+    mul_nonneg (Real.rpow_nonneg (le_of_lt hx0) _)
+      (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  exact le_trans hsub (le_trans hfull (mul_le_mul_of_nonneg_right (le_abs_self C) hR))
 
 /-- LEAF 2 of 2. The mean value at the negative height over the upper half of the
 height interval, from the geometric midpoint `x ^ ((0.45 - 2 * eps / 3) / 2)` up
@@ -80,7 +244,53 @@ theorem leaf_section4Block_mean_value_negative_large_upper_t
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨ηp, hηp, Hp⟩ := leaf_section4Block_mean_value_positive_large h4 B hB
+  refine ⟨min ηp (1 / 2), lt_min hηp (by norm_num), ?_⟩
+  intro ε hε hεη m n hm0 hn0 hgrp a b ha hb A hA
+  have hεp : ε < ηp := hεη.trans_le (min_le_left _ _)
+  have hεhalf : ε < 1 / 2 := hεη.trans_le (min_le_right _ _)
+  have hα : (1 : ℝ) / 100 ≤ (0.45 - 2 * ε / 3) / 2 := by
+    linarith
+  obtain ⟨C, X, hCX⟩ := Hp ε hε hεp m n hm0 hn0 hgrp a b ha hb A hA
+  refine ⟨|C|, max X (Real.exp 1000), ?_⟩
+  intro x hx q hq hlog χ
+  have hx0 : (0 : ℝ) < x := lt_of_le_of_lt (by norm_num) hx
+  have hxX : X ≤ x := le_trans (le_max_left _ _) hx
+  have hx1000 : (Real.exp 1000 : ℝ) ≤ x := le_trans (le_max_right _ _) hx
+  have hx1 : (1 : ℝ) ≤ x := le_trans (Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 1000)) hx1000
+  haveI : NeZero q := ⟨by omega⟩
+  have hfull := hCX x hxX q hq hlog χ⁻¹
+  set α : ℝ := (0.45 - 2 * ε / 3) / 2 with hαdef
+  set lo : ℝ := Real.exp (Real.log x ^ (1 / 3 : ℝ)) with hlodef
+  set hi : ℝ := x ^ (0.45 - 2 * ε / 3) with hidef
+  have h2α : (2 : ℝ) * α = 0.45 - 2 * ε / 3 := by rw [hαdef]; ring
+  have hmid_hi : x ^ α ≤ hi := by
+    rw [hidef, ← h2α]
+    exact Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+  have hlo_mid : lo ≤ x ^ α := exp_log_third_le_mid_t11948 x ε hx1000 hα
+  have hpos : ∀ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊, k ≠ 0 := by
+    intro k hk
+    have hk1 : ⌊x / 2⌋₊ < k := (Finset.mem_Ioc.mp hk).1
+    omega
+  have hcont : Continuous fun t : ℝ =>
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * (χ⁻¹) (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖ :=
+    block_summand_continuous_t11948 _ _ hpos q (χ⁻¹)
+  have hfun : (fun t : ℝ => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half (-t)‖) =
+      (fun t : ℝ => ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (section4Block ε m n a b x k : ℂ) * (χ⁻¹) (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖) :=
+    funext fun t => norm_sum_half_neg_t11948 x (section4Block ε m n a b x) hq χ t
+  rw [hfun]
+  have hsub := integral_subinterval_le_t11948 hcont (fun _ => norm_nonneg _)
+    hlo_mid hmid_hi (le_refl hi)
+  have hR : 0 ≤ x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) :=
+    mul_nonneg (Real.rpow_nonneg (le_of_lt hx0) _)
+      (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  exact le_trans hsub (le_trans hfull (mul_le_mul_of_nonneg_right (le_abs_self C) hR))
 
 /-- The integrand of the block mean value is continuous in the height variable.
 Every index of the block is a positive integer, so the base of the complex power
