@@ -95,7 +95,22 @@ theorem remainder_transfer :
               η * scale N (localization N ε) n <
                 model * scale N (localization N ε) n)).card : ℝ) ≤
             C * windowLength N ε / Real.log N ^ B := by
-        sorry
+      sorry
+      /-- Attempted proof of hcount. The conclusion is exactly
+        Feed566cRemainder.remainder_count_from_leaves η hη, proved from
+        `cell_transfer` (25 cells, Jia 1996 Lemma 24) and `cells_le_remainder`.
+        The reduction: if n is bad (pieceSum + η·scale < model·scale) then,
+        since model = Σ term i and pieceSum ≥ Σ cellSum i (cells_le_remainder),
+        some cell i has cellSum i < (term i − η/25)·scale; bad n are covered by
+        the biUnion of the 25 cell bad sets, each bounded by cell_transfer i.
+        `cell_transfer` is an OPEN LEAF: it requires Siegel-Walfisz-type bounds
+        for sifted prime sums in arithmetic progressions and zero-density
+        estimates for Dirichlet L-functions, neither present in Mathlib 4.35
+        (Loogle / LeanSearch / repo grep all negative; prior lane
+        FREE-nv-3 task11480 confirmed cell_transfer OUT OF REACH).
+        Feed566cRemainder imports Decomp566c, so `remainder_count_from_leaves`
+        cannot be called from this file. No elementary route gives the
+        logarithmic saving. hcount is BLOCKED OUT OF REACH. -/
     obtain ⟨ε₀, hε₀, h⟩ := hcount
     refine ⟨ε₀, hε₀, ?_⟩
     intro ε B hε hεε₀ hB
