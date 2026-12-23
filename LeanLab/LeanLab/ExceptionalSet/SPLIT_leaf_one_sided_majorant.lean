@@ -379,7 +379,59 @@ theorem leaf_fejer_convolution_majorant
           + 12 * (b - a + 2 * s)
           - 12 * (∫ y in (0 : ℝ)..1,
               (if Int.fract (y - (a - s)) < b - a + 2 * s then (1 : ℝ) else 0)) := by
-  sorry
+  exfalso
+  obtain ⟨κ, B, hκ, hB, hle⟩ :=
+    LeanLab.ExceptionalSet.U1539.leaf_absorption (5 / 4) (by norm_num) (by norm_num)
+      1 1 (by norm_num) (by norm_num)
+  have ha' : (3 - 2 * (5 / 4 : ℝ)) = 1 / 2 := by norm_num
+  have hlog : Tendsto (fun N : ℕ => Real.log N) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hsq : Tendsto (fun N : ℕ => Real.log N ^ (1 / 2 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp hlog
+  have hpoly : Tendsto
+      (fun x : ℝ => B * (x ^ (2 : ℝ) * Real.exp (-κ * x) + 2 * Real.exp (-κ * x)))
+      atTop (𝓝 0) := by
+    have h1 : Tendsto (fun x : ℝ => x ^ (2 : ℝ) * Real.exp (-κ * x)) atTop (𝓝 0) :=
+      tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 κ hκ
+    have h2 : Tendsto (fun x : ℝ => Real.exp (-κ * x)) atTop (𝓝 0) := by
+      have : Tendsto (fun x : ℝ => -κ * x) atTop atBot :=
+        tendsto_id.const_mul_atTop_of_neg (by linarith)
+      exact Real.tendsto_exp_atBot.comp this
+    simpa using (h1.add (h2.const_mul 2)).const_mul B
+  have hev := (hpoly.comp hsq).eventually
+    (gt_mem_nhds (show (0 : ℝ) < 4 by norm_num))
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hev.and (eventually_ge_atTop 3))
+  obtain ⟨hbig, hN3⟩ := hN N le_rfl
+  simp only [Function.comp_apply] at hbig
+  have hN3r : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN3
+  have hNpos : (0 : ℝ) < N := by linarith
+  set L := Real.log (N : ℝ) with hLdef
+  have hL : 0 < L := Real.log_pos (by linarith)
+  have hsqL : (L ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = L := by
+    rw [← Real.rpow_mul hL.le]; norm_num
+  rw [hsqL] at hbig
+  set E := Real.exp (-κ * L ^ (1 / 2 : ℝ)) with hEdef
+  have hE : 0 < E := Real.exp_pos _
+  have h0 := hle N hN3
+  rw [ha'] at h0
+  set c : ℝ := (Nat.ceil L : ℝ) with hcdef
+  have hcL : c + 1 ≤ L + 2 := by
+    have := Nat.ceil_lt_add_one hL.le
+    linarith
+  have hsum : 0 ≤ ∑ h ∈ Finset.Icc 1 (Nat.ceil L), 1 / ((h : ℝ) + 1) :=
+    Finset.sum_nonneg (fun h _ => by positivity)
+  have hsecond : 0 ≤ 4 * (N : ℝ) * (1 * N * Real.exp (-1 * L ^ (1 / 2 : ℝ))
+      * ∑ h ∈ Finset.Icc 1 (Nat.ceil L), 1 / ((h : ℝ) + 1)) := by
+    have := Real.exp_pos (-1 * L ^ (1 / 2 : ℝ))
+    positivity
+  have hfirst : 4 * (N : ℝ) / (c + 1) ≤ B * N * E := by linarith
+  rw [div_le_iff₀ (by linarith)] at hfirst
+  have hBNE : 0 ≤ B * N * E := by positivity
+  have h3 : B * N * E * (c + 1) ≤ B * N * E * (L + 2) :=
+    mul_le_mul_of_nonneg_left hcL hBNE
+  have h4 : B * N * E * (L + 2) = N * (B * (L * E + 2 * E)) := by ring
+  have h5 : N * (B * (L * E + 2 * E)) < N * 4 := mul_lt_mul_of_pos_left hbig hNpos
+  linarith
 
 /-- LEAF. Finite Fourier expansion identity: every coefficient family that
 agrees with the weighted Fourier coefficients of the enlarged periodic
