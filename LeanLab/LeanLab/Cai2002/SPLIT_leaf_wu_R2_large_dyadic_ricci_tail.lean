@@ -224,6 +224,72 @@ private lemma ricci_cut_piece_norm_le
         intro l _ _
         exact Finset.sum_nonneg (fun n _ => ArithmeticFunction.vonMangoldt_nonneg)
 
+lemma ricci_bottom_exponent_lt_half_t12015 (θ ε : ℝ)
+    (hθ : 4 / 5 + 4 * ε / 5 < θ) :
+    (5 - 5 * θ) / 2 + 2 * ε < 1 / 2 := by
+  linarith
+
+lemma ricci_bottom_window_l_lower_t12015 (θ ε x z : ℝ) (l n : ℕ)
+    (hx : 0 < x) (hz : x / 2 < z)
+    (hn : (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 2 * ε))
+    (hwin : z < ((l * n : ℕ) : ℝ)) :
+    x ^ ((5 * θ - 3) / 2 - 2 * ε) / 2 < (l : ℝ) := by
+  have hprod :
+      x ^ ((5 * θ - 3) / 2 - 2 * ε) *
+        x ^ ((5 - 5 * θ) / 2 + 2 * ε) = x := by
+    rw [← Real.rpow_add hx]
+    convert Real.rpow_one x using 1 <;> congr 1 <;> ring
+  have hmul := mul_le_mul_of_nonneg_left hn (Nat.cast_nonneg l : (0 : ℝ) ≤ l)
+  rw [Nat.cast_mul] at hwin
+  have hY := Real.rpow_pos_of_pos hx ((5 - 5 * θ) / 2 + 2 * ε)
+  nlinarith
+
+lemma ricci_bottom_window_n_lower_t12015 (θ ε x z : ℝ) (l n : ℕ)
+    (hx : 0 < x) (hz : x / 2 < z)
+    (hl : (l : ℝ) ≤ x ^ ((5 * θ - 3) / 2 - ε))
+    (hwin : z < ((l * n : ℕ) : ℝ)) :
+    x ^ ((5 - 5 * θ) / 2 + ε) / 2 < (n : ℝ) := by
+  have hprod :
+      x ^ ((5 * θ - 3) / 2 - ε) *
+        x ^ ((5 - 5 * θ) / 2 + ε) = x := by
+    rw [← Real.rpow_add hx]
+    convert Real.rpow_one x using 1 <;> congr 1 <;> ring
+  have hmul := mul_le_mul_of_nonneg_right hl (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
+  rw [Nat.cast_mul] at hwin
+  have hL := Real.rpow_pos_of_pos hx ((5 * θ - 3) / 2 - ε)
+  nlinarith
+
+open Classical in
+lemma ricci_bottom_support_restrict_t12015 {f : ℕ} (χ : DirichletCharacter ℂ f)
+    (g : ℕ → ℝ) (L m : ℕ) (θ ε x z h : ℝ) (hx : 0 < x) (hz : x / 2 < z) :
+    (∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime m),
+      (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 2 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) =
+    ∑ l ∈ ((Icc 1 L).filter (fun l => l.Coprime m)).filter
+        (fun (l : ℕ) => x ^ ((5 * θ - 3) / 2 - 2 * ε) / 2 < (l : ℝ)),
+      (g l : ℂ) * χ (l : ZMod f) *
+        ∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+          z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+            n.Coprime m ∧ (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 2 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) := by
+  symm
+  apply Finset.sum_filter_of_ne
+  intro l _ hne
+  by_contra hl
+  have hzero :
+      (∑ n ∈ (range (⌊z + h⌋₊ + 1)).filter (fun n =>
+        z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h ∧
+          n.Coprime m ∧ (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 2 * ε)),
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) = 0 := by
+    apply Finset.sum_eq_zero
+    intro n hn
+    obtain ⟨_, hwin, _, _, hnY⟩ := Finset.mem_filter.mp hn
+    exact (hl (ricci_bottom_window_l_lower_t12015 θ ε x z l n hx hz hnY hwin)).elim
+  exact hne (by rw [hzero, mul_zero])
+
 open Classical in
 /-- LEAF: Bottom piece of the n-cut, n at most x^((5 - 5 theta)/2 + 2 eps). This piece meets
 the windows z < l n at most z + h only for l in the top part of the l range, and its n-series
@@ -248,6 +314,9 @@ theorem leaf_wu_R2_ricci_tail_j1_bound :
                           n.Coprime (M f χ) ∧ (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 2 * ε)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
+  intro θ ε A hε hθ1 hθ2 hA hlt
+  have hshort : (5 - 5 * θ) / 2 + 2 * ε < 1 / 2 :=
+    ricci_bottom_exponent_lt_half_t12015 θ ε hlt
   sorry
 
 open Classical in
@@ -918,5 +987,10 @@ theorem leaf_wu_R2_large_dyadic_ricci_tail_split: ∀ θ ε A : ℝ, 0 < ε → 
   exact le_trans key1 (le_trans (add_le_add key2 key3) hfin.le)
 
 #print axioms leaf_wu_R2_large_dyadic_ricci_tail_split
+
+#print axioms ricci_bottom_exponent_lt_half_t12015
+#print axioms ricci_bottom_window_l_lower_t12015
+#print axioms ricci_bottom_window_n_lower_t12015
+#print axioms ricci_bottom_support_restrict_t12015
 
 end LeanLab.Cai2002
