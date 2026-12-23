@@ -57,8 +57,58 @@ theorem reference_triple_mean :
   -- should converge to the triple Buchstab constant α₂ ≈ 0.566 < 0.65 (MMS p. 11-12).
   -- Closing the limit requires the short-interval prime number theorem
   -- (π(x+H)-π(x) ∼ H/log x for H = x·exp(-√log x)) and the Buchstab function ω;
-  -- neither is formalized in Mathlib v4.35.0 or this repo, so this step is the open
-  -- sorry (see PROGRESS.md BLOCKED / OUT OF REACH note).
+  -- neither is formalized in Mathlib v4.35.0 or this repo, so this step is left open.
+  --
+  -- Partial result: the correction is nonnegative term by term, so the whole mean is ≥ 0.
+  -- This establishes the 0 ≤ α₂ half of the statement once convergence is known.
+
+  have h_corr_nonneg : ∀ (x : ℝ) (n : ℕ),
+      0 ≤ Task361.harmanMajorant x n - Task361.roughIndicator n (x ^ (1 / 4 : ℝ)) := by
+    intro x n
+    rw [h_defn x n]
+    apply sum_nonneg
+    intro p₁ hp₁
+    apply sum_nonneg
+    intro p₂ hp₂
+    apply sum_nonneg
+    intro p₃ hp₃
+    split_ifs <;>
+      (try norm_num) <;>
+      (try
+        {
+          apply Task361.roughIndicator_nonneg
+        }) <;>
+      (try linarith)
+
+  have h_mean_nonneg : ∀ (x : ℝ), 1 ≤ x →
+      0 ≤ Real.log x *
+          (∑ n ∈ ints x (x + referenceLength x),
+            referenceWeight x n * (Task361.harmanMajorant x n -
+              Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) /
+          (∫ t in x..(x + referenceLength x), referenceWeight x t) := by
+    intro x hx
+    have h₁ : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+    have h₂ : 0 ≤ (∑ n ∈ ints x (x + referenceLength x),
+        referenceWeight x n * (Task361.harmanMajorant x n -
+          Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) := by
+      apply sum_nonneg
+      intro n hn
+      have h₃ : 0 ≤ referenceWeight x n := referenceWeight_nonneg x n
+      have h₄ : 0 ≤ Task361.harmanMajorant x n - Task361.roughIndicator n (x ^ (1 / 4 : ℝ)) :=
+        h_corr_nonneg x n
+      exact mul_nonneg h₃ h₄
+    have h₃ : 0 < ∫ t in x..(x + referenceLength x), referenceWeight x t := by
+      have h₃₁ : 0 < x := by linarith
+      exact referenceWeight_integral_pos h₃₁
+    have h₄ : 0 ≤ Real.log x * (∑ n ∈ ints x (x + referenceLength x),
+        referenceWeight x n * (Task361.harmanMajorant x n -
+          Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) := by
+      exact mul_nonneg h₁ h₂
+    exact div_nonneg h₄ (by linarith)
+
+  -- Convergence to some α₂ < 0.65 is the triple Buchstab mean on the short interval
+  -- [x, x + x·exp(−√log x)]. It needs the short-interval prime number theorem and
+  -- Buchstab-function asymptotics, which are not available; kept as the single sorry.
   sorry
 
 /-- The reference mean is the sum of its rough and triple parts.
