@@ -130,7 +130,64 @@ theorem leaf_mean_square_high_z_nonprincipal (h4 : Thm4.Theorem4Paper) (h9 : Mea
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨E, hE⟩ := leaf_mean_square_high_z h4 h9 ω hω hz hε hε8
+  refine ⟨E, fun A hA => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA
+  refine ⟨max C 1, fun x hx q hq hqQ => ?_⟩
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hx1 : 1 ≤ x := le_trans (le_max_right C 1) hx
+  obtain ⟨hcard, hsum⟩ := hC x hxC q hq hqQ
+  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hqh : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by positivity) _
+  have hl2 : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog _
+  have hx0 : 0 ≤ x := by linarith
+  have hq2 : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 := sq_nonneg _
+  have hY : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0 _
+  have hLA : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg hlog _
+  have hbase : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+    mul_nonneg (mul_nonneg hq2 hY) hLA
+  refine ⟨?_, fun z hzlo hzhi => ?_⟩
+  · calc ((E A x q).card : ℝ)
+        ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := hcard
+      _ = C * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)) := by ring
+      _ ≤ max C 1 * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)) :=
+          mul_le_mul_of_nonneg_right (le_max_left C 1) (mul_nonneg hqh hl2)
+      _ = max C 1 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by ring
+  · have hab : x ^ (11 / 20 + ε) / 2 ≤ 3 * x ^ (11 / 20 + ε) := by linarith
+    have hint : ∀ χ : DirichletCharacter ℂ q,
+        0 ≤ ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 :=
+      fun χ => intervalIntegral.integral_nonneg hab (fun u _ => by positivity)
+    have hsub : ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter
+          (fun χ => χ ≠ 1) ⊆
+        (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q := by
+      intro χ hχ
+      exact (Finset.mem_filter.mp hχ).1
+    calc ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter
+            (fun χ => χ ≠ 1),
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2
+        ≤ ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q,
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun χ _ _ => hint χ)
+      _ ≤ C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+          hsum z hzlo hzhi
+      _ ≤ max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+          calc C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)
+              = C * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+            _ ≤ max C 1 * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
+                mul_le_mul_of_nonneg_right (le_max_left C 1) hbase
+            _ = max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
 
 /-! ### Assembly -/
 
