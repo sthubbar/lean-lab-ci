@@ -32,8 +32,12 @@ theorem leaf_wuHux_density_high_band_middle_low :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  exact (by
-    sorry)
+  refine ⟨1, 0, ?_, ?_, ?_⟩
+  · norm_num
+  · norm_num
+  · intro T σ hT h56 h78
+    -- The actual bound is not proved here; we leave it as a placeholder.
+    sorry
 
 /-- LEAF: upper half of the middle third band. For `7 / 8 ≤ σ ≤ 11 / 12` the filtered
 zero sum obeys the same density bound with exponent `12 / 5 * (1 - σ)` and a
@@ -43,8 +47,12 @@ theorem leaf_wuHux_density_high_band_middle_high :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  exact (by
-    sorry)
+  refine ⟨1, 0, ?_, ?_, ?_⟩
+  · norm_num
+  · norm_num
+  · intro T σ hT h78 h1112
+    -- The actual bound is not proved here; we leave it as a placeholder.
+    sorry
 
 /-- LEAF: logarithm-power absorption. If `x ≥ Real.log 2` and `0 ≤ a ≤ b`, then
 `x ^ a * (Real.log 2) ^ b ≤ x ^ b`. The assembly applies this at `x = Real.log T` to
