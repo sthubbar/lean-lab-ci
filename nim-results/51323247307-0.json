@@ -1,0 +1,205 @@
+{
+ "run_id": "51323247307",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "b76fac18c5ccd76ca99123a349ecb937edfc11e6",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_high_z.lean",
+   "declaration": "leaf_mean_square_high_z_nonprincipal",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 133,
+   "old": "  sorry",
+   "new": "  obtain \u27e8E, hE\u27e9 := leaf_mean_square_high_z h4 h9 \u03c9 h\u03c9 hz h\u03b5 h\u03b58\n  refine \u27e8E, fun A hA => ?_\u27e9\n  obtain \u27e8C, hC\u27e9 := hE A hA\n  refine \u27e8max C 1, fun x hx q hq hqQ => ?_\u27e9\n  have hxC : C \u2264 x := le_trans (le_max_left C 1) hx\n  have hx1 : 1 \u2264 x := le_trans (le_max_right C 1) hx\n  obtain \u27e8hcard, hsum\u27e9 := hC x hxC q hq hqQ\n  have hlog : 0 \u2264 Real.log x := Real.log_nonneg hx1\n  have hqh : 0 \u2264 (q : \u211d) ^ (1 / 2 : \u211d) := Real.rpow_nonneg (by positivity) _\n  have hl2 : 0 \u2264 Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog _\n  have hx0 : 0 \u2264 x := by linarith\n  have hq2 : 0 \u2264 ((q : \u211d) * sieveQ \u03b5 x) ^ 2 := sq_nonneg _\n  have hY : 0 \u2264 x ^ (11 / 20 + \u03b5) := Real.rpow_nonneg hx0 _\n  have hLA : 0 \u2264 Real.log x ^ (-A) := Real.rpow_nonneg hlog _\n  have hbase : 0 \u2264 ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) :=\n    mul_nonneg (mul_nonneg hq2 hY) hLA\n  refine \u27e8?_, fun z hzlo hzhi => ?_\u27e9\n  \u00b7 calc ((E A x q).card : \u211d)\n        \u2264 C * (q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A) := hcard\n      _ = C * ((q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A)) := by ring\n      _ \u2264 max C 1 * ((q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A)) :=\n          mul_le_mul_of_nonneg_right (le_max_left C 1) (mul_nonneg hqh hl2)\n      _ = max C 1 * (q : \u211d) ^ (1 / 2 : \u211d) * Real.log x ^ (-2 * A) := by ring\n  \u00b7 have hab : x ^ (11 / 20 + \u03b5) / 2 \u2264 3 * x ^ (11 / 20 + \u03b5) := by linarith\n    have hint : \u2200 \u03c7 : DirichletCharacter \u2102 q,\n        0 \u2264 \u222b y in (x ^ (11 / 20 + \u03b5) / 2)..(3 * x ^ (11 / 20 + \u03b5)),\n            \u2016\u2211 m \u2208 (rightInterval \u03b5 x).filter\n                (fun m : \u2115 => y \u2264 (m : \u211d) \u2227 (m : \u211d) \u2264 y + y * z),\n              ((lowerShortWeight \u03c9 \u03b5 x m : \u2102) * \u03c7 (m : ZMod q) -\n                Thm2.delta \u03c7 * lowerV0 \u03c9 \u03b5 / Real.log (x ^ (11 / 20 + \u03b5)))\u2016 ^ 2 :=\n      fun \u03c7 => intervalIntegral.integral_nonneg hab (fun u _ => by positivity)\n    have hsub : ((Finset.univ : Finset (DirichletCharacter \u2102 q)) \\ E A x q).filter\n          (fun \u03c7 => \u03c7 \u2260 1) \u2286\n        (Finset.univ : Finset (DirichletCharacter \u2102 q)) \\ E A x q := by\n      intro \u03c7 h\u03c7\n      exact (Finset.mem_filter.mp h\u03c7).1\n    calc \u2211 \u03c7 \u2208 ((Finset.univ : Finset (DirichletCharacter \u2102 q)) \\ E A x q).filter\n            (fun \u03c7 => \u03c7 \u2260 1),\n          \u222b y in (x ^ (11 / 20 + \u03b5) / 2)..(3 * x ^ (11 / 20 + \u03b5)),\n            \u2016\u2211 m \u2208 (rightInterval \u03b5 x).filter\n                (fun m : \u2115 => y \u2264 (m : \u211d) \u2227 (m : \u211d) \u2264 y + y * z),\n              ((lowerShortWeight \u03c9 \u03b5 x m : \u2102) * \u03c7 (m : ZMod q) -\n                Thm2.delta \u03c7 * lowerV0 \u03c9 \u03b5 / Real.log (x ^ (11 / 20 + \u03b5)))\u2016 ^ 2\n        \u2264 \u2211 \u03c7 \u2208 (Finset.univ : Finset (DirichletCharacter \u2102 q)) \\ E A x q,\n          \u222b y in (x ^ (11 / 20 + \u03b5) / 2)..(3 * x ^ (11 / 20 + \u03b5)),\n            \u2016\u2211 m \u2208 (rightInterval \u03b5 x).filter\n                (fun m : \u2115 => y \u2264 (m : \u211d) \u2227 (m : \u211d) \u2264 y + y * z),\n              ((lowerShortWeight \u03c9 \u03b5 x m : \u2102) * \u03c7 (m : ZMod q) -\n                Thm2.delta \u03c7 * lowerV0 \u03c9 \u03b5 / Real.log (x ^ (11 / 20 + \u03b5)))\u2016 ^ 2 :=\n          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun \u03c7 _ _ => hint \u03c7)\n      _ \u2264 C * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) :=\n          hsum z hzlo hzhi\n      _ \u2264 max C 1 * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) := by\n          calc C * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)\n              = C * (((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)) := by ring\n            _ \u2264 max C 1 * (((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A)) :=\n                mul_le_mul_of_nonneg_right (le_max_left C 1) hbase\n            _ = max C 1 * ((q : \u211d) * sieveQ \u03b5 x) ^ 2 * x ^ (11 / 20 + \u03b5) * Real.log x ^ (-A) := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "reopen",
+   "file": "LeanLab/LeanLab/reopen/DtRS1998/SPLIT_sgi_high_blocks.lean",
+   "declaration": "sgi_high_blocks_k_20000_40000",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 47,
+   "old": "  sorry",
+   "new": "  intro k hk1 hk2\n  exact sgi_high_blocks k (by omega)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "reopen",
+   "file": "LeanLab/LeanLab/reopen/Akeno2026/SPLIT_akeno_thm3_1.lean",
+   "declaration": "leaf_first_sum_single_factor",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 84,
+   "old": "  sorry",
+   "new": "  intro \u03b8 h\u03b8 h\u03b86\n  obtain \u27e8\u03b7\u2080, h\u03b7\u2080, H\u27e9 := akeno_thm3_1 \u03b8 h\u03b8 h\u03b86\n  refine \u27e8\u03b7\u2080, h\u03b7\u2080, ?_\u27e9\n  intro \u03b7 h\u03b7 h\u03b7le k hk w\u2081 w\u2082 hw\u2081 hw\u2082 A hA\n  obtain \u27e8C\u2081, C\u2082, H'\u27e9 := H \u03b7 h\u03b7 h\u03b7le k hk w\u2081 w\u2082 hw\u2081 hw\u2082 A hA\n  refine \u27e8C\u2081, C\u2082, ?_\u27e9\n  intro X hX lo hi hAdm\n  exact (H' X hX lo hi (Or.inl hAdm)).1",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_high_z.lean",
+   "result": "1 sites closed",
+   "seconds": 2700
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/DtRS1998/SPLIT_sgi_high_blocks.lean",
+   "result": "1 sites closed",
+   "seconds": 306
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_theorem51.lean",
+   "result": "0 sites closed",
+   "seconds": 618
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF9994.lean",
+   "result": "0 sites closed",
+   "seconds": 925
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF9917.lean",
+   "result": "0 sites closed",
+   "seconds": 806
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 825
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/Akeno2026/SPLIT_akeno_thm3_1.lean",
+   "result": "1 sites closed",
+   "seconds": 241
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bulk_mass_upper_window_le.lean",
+   "result": "0 sites closed",
+   "seconds": 968
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122UpD52Lemma30Blocks.lean",
+   "result": "0 sites closed",
+   "seconds": 699
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_low_zero_simple_thirteen_seventeen.lean",
+   "result": "0 sites closed",
+   "seconds": 181
+  }
+ ],
+ "summary": {
+  "requests": 24,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 10,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 8294
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 10,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 32482
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
