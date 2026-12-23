@@ -30,6 +30,7 @@ theorem sgi_middle_blocks_k_lt_31250 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (4 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
+  intro k hk
   sorry
 
 /-- LEAF: Second fifth of the middle block family, the blocks with

@@ -23,7 +23,18 @@ theorem leaf118TwoF_tail_card_two (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < �
         (∏ p ∈ PP, (1 - g p)) * (1 / 8) := by
   refine ⟨0, ?_⟩
   intro D hD PP hPP g hg hA
-  sorry
+  have hineq :
+    (∑ q ∈ PP,
+        (∏ p ∈ PP.filter (fun p => p < q), (1 - g p)) * g q *
+          ∑ T ∈
+              (PP.filter (fun p => q < p)).powerset.filter
+                (fun T =>
+                  (rosserUpper118TwoI D T ∧ Even T.card ∧
+                    D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅ ∧
+                    T.card = 2),
+            ∏ p ∈ T, g p) ≤ (∏ p ∈ PP, (1 - g p)) * (1 / 8) := by
+    sorry
+  exact hineq
 
 open Classical in
 /-- LEAF: the contribution to the chain sum of the nonempty even chains whose cardinality
@@ -96,8 +107,9 @@ theorem leaf118TwoF_tail_split (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε) 
       · ext T; simp only [S, Finset.mem_filter]; tauto
       · intro T _; rfl
   have hsum : (∑ q ∈ PP, (∏ p ∈ PP.filter (fun p => p < q), (1 - g p)) * g q *
-        ∑ T ∈ (PP.filter (fun p => q < p)).powerset.filter (fun T => (rosserUpper118TwoI D T ∧
-          Even T.card ∧ D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅), ∏ p ∈ T, g p)
+        ∑ T ∈ (PP.filter (fun p => q < p)).powerset.filter (fun T =>
+            (rosserUpper118TwoI D T ∧ Even T.card ∧
+              D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3) ∧ T ≠ ∅), ∏ p ∈ T, g p)
       = (∑ q ∈ PP, (∏ p ∈ PP.filter (fun p => p < q), (1 - g p)) * g q *
           ∑ T ∈ (PP.filter (fun p => q < p)).powerset.filter (fun T =>
             (rosserUpper118TwoI D T ∧ Even T.card ∧

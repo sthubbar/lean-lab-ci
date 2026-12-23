@@ -148,7 +148,12 @@ def theorems(raw):
     return out, b
 
 def mutate(raw, b, targets):
-    """Scratch text with twins inserted after each target, cut after the last one. Returns text, {twin: (first line, last line)}."""
+    """Scratch text with twins inserted after each target, cut after the last one. Returns text, {twin: (first line, last line)}.
+    Sets t.twin, the stem of its twin names: targets with one short name, as A.foo and B.foo, get a number so verdicts never mix."""
+    seen = {}
+    for t in targets:
+        short = t.name.split(".")[-1]; k = seen[short] = seen.get(short, 0) + 1
+        t.twin = t.name if k == 1 else f"{t.name}__{k}"
     pieces, last, twins = [], 0, {}
     line = 1
     def emit(s):
@@ -163,7 +168,7 @@ def mutate(raw, b, targets):
         if sk and t.concl == t.bconcl: forms.append(("S", sk))
         t.forms = [f for f, _ in forms]
         for f, c in forms:
-            twin = f"{t.name}__vac{f}"
+            twin = f"{t.twin}__vac{f}"
             emit("\n\n")
             a = line
             head = t.prefix + [t.inline.strip()] if t.inline.strip() else list(t.prefix)
@@ -219,7 +224,7 @@ def check_file(f, raw, names, leandir, timeout):
     for t in targets:
         hit, sor, lost = None, None, 0
         for f_ in t.forms:
-            tw = f"{t.name}__vac{f_}"
+            tw = f"{t.twin}__vac{f_}"
             if tw in bad: continue
             a = ax.get(tw.split(".")[-1])
             if a is None: lost += 1; continue  # no error and no axiom report: the twin was never reached, so no verdict
@@ -261,7 +266,7 @@ def main():
         R += [(v, file_, n, d) for v, n, d in check_file(file_, raw, names, leandir, timeout)]
     else:
         base = A[0] if A else sh("git merge-base HEAD origin/main")[1].strip()
-        _, files = sh(f"git diff --name-only {base} HEAD -- '*.lean'")
+        _, files = sh(f'git diff --name-only {base} HEAD -- "*.lean"')
         for f in [x for x in files.split() if x]:
             if not os.path.exists(f): continue
             raw = open(f, encoding="utf-8", newline="").read().replace("\r\n", "\n")
