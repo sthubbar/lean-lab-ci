@@ -1003,7 +1003,7 @@ theorem a5_tail_mean_square : A5Stmt := by
 /-- LEAF: PP1993 p. 45 display 6, short interval Siegel Walfisz: for N^{7/12+eps} at most
 Y at most N, q at most L^D and any chi mod q, psi of N chi minus psi of N - Y chi equals
 delta_chi Y plus O of Y L^{-C'} for every C'. Class HARD. Citation wall: Perelli Pintz
-Saffari 1985 Invent. Math. 79, PP1993 ref 6, copy papers/PPS1985-InventMath79.pdf. -/
+Salerno 1985 Invent. Math. 79, PP1993 ref 6, copy papers/PPS1985-InventMath79.pdf. -/
 theorem a6_short_siegel_walfisz : ShortSW := by
   have h_main : ShortSW := by
     intro ε D C' hε hD hC'

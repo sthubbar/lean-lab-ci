@@ -8,10 +8,11 @@ Split of the two LEAFs of S106SplitDecomp426a, session S143, burst-20261122.
    leaf ChirreHagen2025.Decomp429e.psi_finite_range, the same display as quoted by JRT Lemma 7.
    The range 11 < x < 100000 remains one smaller LEAF, a finite computation.
 2. schoenfeld_late_rows, Schoenfeld 1976 page 358 table, rows b = 35 and b = 1000.
-   Row b = 1000, epsilon 7.0481e-9 on 1000 ≤ log t ≤ 1950, is proved from the shared lab
+   Row b = 1000, epsilon 7.0481e-6 on 1000 ≤ log t ≤ 1950, is proved from the shared lab
    leaf ThetaLeavesS63.broadbent2026_row40, Broadbent et al. 2026 Table 2 page 39, and the
    Mathlib bound psi - theta ≤ 2 sqrt x log x. Row b = 35 remains one LEAF: the row 40 of
-   Broadbent et al. gives only 2.14e-8 at log t = 40, above the epsilon 1.8314e-8.
+   Broadbent et al. gives 2.14e-8 from log t = 40 on, below the epsilon 1.8314e-5, so
+   it covers the part log t at least 40; the part 35 to 40 needs another source.
 AI wrote the Lean code. Binary Goldbach is OPEN.
 -/
 
@@ -2136,7 +2137,7 @@ theorem buthe_psi_finite_range_of_leaves (x : ℝ) (hx : 11 < x) (hx1 : x ≤ 1e
     exact LeanLab.ChirreHagen2025.Decomp429e.psi_finite_range x h (by norm_num at hx1 ⊢; linarith)
 
 /-- LEAF: Schoenfeld 1976 page 358 table, epsilon column at b = 35:
-|psi t - t| < 1.8314e-8 t on the band 35 ≤ log t ≤ 1000. Class HARD, cited analytic
+|psi t - t| < 1.8314e-5 t on the band 35 ≤ log t ≤ 1000. Class HARD, cited analytic
 computation with zeros of zeta. -/
 theorem schoenfeld_row35 (t : ℝ) (ht : 0 < t) (hb : 35 ≤ log t) (hu : log t ≤ 1000) :
     |psi t - t| < (18314 / 1000000000 : ℝ) * t := by
@@ -2148,7 +2149,7 @@ theorem exp15_ge : (3200000 : ℝ) ≤ exp 15 := by
   norm_num at h
   linarith
 
-/-- Schoenfeld 1976 page 358, row b = 1000, epsilon 7.0481e-9 on 1000 ≤ log t ≤ 1950.
+/-- Schoenfeld 1976 page 358, row b = 1000, epsilon 7.0481e-6 on 1000 ≤ log t ≤ 1950.
 CONDITIONAL ON the shared lab leaf ThetaLeavesS63.broadbent2026_row40. -/
 theorem schoenfeld_row1000 (t : ℝ) (ht : 0 < t) (hb : 1000 ≤ log t) (hu : log t ≤ 1950) :
     |psi t - t| < (70481 / 10000000000 : ℝ) * t := by
