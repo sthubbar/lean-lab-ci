@@ -1485,7 +1485,11 @@ theorem leaf_upper_kept_construction (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε :
         section4SiftedFamily (fun x k => primeWeight k +
           ((if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k) +
             ((∑ r, -buchstabSum 5 (D5 r) c5Cut x k) + -buchstabSum 7 D7 z7 x k))) x k) := by
-  sorry
+  have hmv : MeanValue41 ε (fun x k =>
+      (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
+      section4SiftedFamily (fun x k => primeWeight k +
+        (if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k)) x k) := by sorry
+  exact t131_kept_construction_of_prime_meanValue h4 ε hε hε10 hmv
 
 /-! ### PROVED glue -/
 
