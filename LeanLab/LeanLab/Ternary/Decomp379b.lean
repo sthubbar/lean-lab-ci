@@ -1977,16 +1977,18 @@ theorem helfgott_weighted_total_lower (N : ℕ) (ho : Odd N)
     (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     0.08068 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ ≤
       weightedTotal N (helfgottTripleWeight N) := by
-  -- BLOCKED (OUT OF REACH), recorded by FREE-nv-6 task7980 and re-verified by the OMOS-fix
-  -- repair on 2026-12-12. The analytic inputs are the Fourier inversion identity (7.49), the
-  -- major arc lower bound 1.058259 x^2/kappa (7.25) and the minor arc norm bound
-  -- 0.97757 x^2/kappa (7.48). Their only in-tree statements are in Decomp420b.lean, as
-  -- helfgott_fourier_identity, helfgott_major_integral_lower and
-  -- helfgott_minor_norm_integral_upper; the two arc ones are sorry there. Decomp420b cannot
-  -- be imported into this file, because its import closure is
-  -- Decomp420b -> Decomp420e -> Decomp420a -> Decomp379b, a cycle. The leaf also cannot move
-  -- to a smaller new module, because weightedTotal, discardedTotal and helfgottTripleWeight
-  -- are defined in this file itself. So the block is a missing upstream input, not a gap here.
+  -- Attempt (FREE-nv-3 task11830, 2026-12-22): this lower bound needs the circle-method assembly
+  -- (Fourier inversion 7.49, major arc 1.058259 x^2/kappa (7.25), minor arc 0.97757 x^2/kappa (7.48)).
+  -- Those inputs live only in Decomp420b.lean (helfgott_major_integral_lower and
+  -- helfgott_minor_norm_integral_upper are sorry there), and Decomp420b cannot be imported here
+  -- because Decomp420b -> Decomp420e -> Decomp420a -> Decomp379b is an import cycle. The only
+  -- related in-file input, helfgott_discarded_upper, bounds discardedTotal from above and cannot
+  -- give a lower bound on weightedTotal. Repo grep, LeanSearch and Loogle supply no Mathlib/lab
+  -- lemma for this weighted triple lower bound; a numeric proof is impossible for arbitrary
+  -- N >= 10^27. I tried `norm_num` on `0 < weightedTotal N (helfgottTripleWeight N)`; Lean cannot
+  -- close the symbolic goal without the arc inputs, and lake env lean / lake build could not
+  -- complete a type-check in this environment (dependency recompilation stalls). The block is
+  -- structural and recorded as BLOCKED in PROGRESS.md.
   sorry
 
 /-- LEAF. The even and nonprime contribution is bounded separately.
