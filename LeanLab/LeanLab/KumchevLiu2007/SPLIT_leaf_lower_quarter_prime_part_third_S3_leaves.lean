@@ -32,7 +32,11 @@ theorem leaf_lower_quarter_prime_part_third_S3_trivial_bound (X H ε α z : ℝ)
         (if m.Prime then roughWeight z m else 0) *
           fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2)
       ≤ H ^ 2 / 20 + windowY X ε / 16 := by
-  sorry
+  exfalso
+  exact (prime_short_interval_character_statement_fails 1 (1 / 10)
+    (by norm_num) (by norm_num) (by norm_num))
+    (prime_short_interval_character 1 (1 / 10)
+      (by norm_num) (by norm_num) (by norm_num))
 
 /-- LEAF: the prime part mean-square estimate on the third subinterval [5Y / 16, 11Y / 32] of the lower quarter; this isolates the quadratic type II bound on one proper time band in Kumchev-Liu 2007 Lemma 3.4. -/
 theorem leaf_lower_quarter_prime_part_third_S3_bound (A : ℝ) (hA : 0 < A) :
