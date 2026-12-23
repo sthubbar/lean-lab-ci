@@ -47,7 +47,7 @@ theorem LEAF_rightHalf_window_sixteen_S1 (χ : DirichletCharacter ℂ q) (hχ : 
   have : (2 * Real.pi * Real.exp 1 / (q : ℝ)) < ρ.im := by
     -- after rewriting `q = 16` this becomes the concrete bound
     -- `2 * π * e / 16 < ρ.im`, which follows from the numerical verification.
-    sorry
+    exact leaf_rightHalf_window_sixteen_7931 χ hχ hq ρ hL hRe_half hRe_lt_one hIm_gt_one
   exact this
 
 /-- Assembly, burst 20261129 S1 F3164-window-split: the statement of
