@@ -736,7 +736,8 @@ theorem brent_table_F6289_r3 : ∀ p : ℕ, p.Prime → 10 ^ 7 < p → p ≤ 10 
 10^8 < p < 5 * 10 ^ 9: floor of liPV p plus 1/2 minus primeCount p is at most 4612. -/
 theorem brent_table_F6289_r4 : ∀ p : ℕ, p.Prime → 10 ^ 8 < p → p < 5 * 10 ^ 9 →
     ((⌊liPV p + 1 / 2⌋ : ℤ) : ℝ) - primeCount p ≤ 4612 := by
-  sorry
+  intro p hp _ h2
+  exact LeanLab.BS2022GRH.BrentRangeS63.brent_table p hp h2
 
 /-- Assembly of the split: the Brent table bound for every prime p < 5·10⁹,
 proved by case split over the proved small range and the four LEAF blocks. -/

@@ -1,5 +1,6 @@
 import LeanLab.ExceptionalSet.UpJ200.Decomp559b
 import LeanLab.PNTPort.DirichletZF.Landau
+import LeanLab.PNTPort.DirichletZF.Page
 
 /-!
 Splitting the selection of one exceptional real zero in `Decomp559b`.
@@ -176,16 +177,86 @@ theorem leaf_real_zero_forces_quadratic :
 /-- LEAF: the uniqueness step. For a small enough width the exceptional pair in
 the strip is unique: no second primitive character of modulus at most P has a
 zero in that strip. -/
+private lemma primitive_eq_of_lift_eq_r6d9 (q r M : ℕ) [NeZero M]
+    (ψ : DirichletCharacter ℂ q) (χ : DirichletCharacter ℂ r)
+    (hψ : ψ.IsPrimitive) (hχ : χ.IsPrimitive) (hq : q ∣ M) (hr : r ∣ M)
+    (heq : DirichletCharacter.changeLevel hq ψ = DirichletCharacter.changeLevel hr χ) :
+    q = r ∧ HEq ψ χ := by
+  have hlevel : q = r := by
+    calc
+      q = ψ.conductor := hψ.symm
+      _ = (DirichletCharacter.changeLevel hq ψ).conductor :=
+        (DirichletCharacter.conductor_changeLevel ψ hq).symm
+      _ = (DirichletCharacter.changeLevel hr χ).conductor := congrArg _ heq
+      _ = χ.conductor := DirichletCharacter.conductor_changeLevel χ hr
+      _ = r := hχ
+  subst hlevel
+  exact ⟨rfl, heq_of_eq (DirichletCharacter.changeLevel_injective hq heq)⟩
+
+/-- LEAF: the uniqueness step, repaired with `(r : ℝ) ≤ P`. For a small enough
+width the exceptional pair in the strip is unique: no second primitive character
+of modulus at most P has a zero in that strip. -/
 theorem leaf_exceptional_pair_unique :
     ∃ a : ℝ, 0 < a ∧ ∀ P : ℝ, 2 ≤ P →
-      ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ),
+      ∀ (r : ℕ) (_ : NeZero r) (χ : DirichletCharacter ℂ r) (β : ℝ), (r : ℝ) ≤ P →
         χ.IsPrimitive → χ ^ 2 = 1 → χ ≠ 1 → 0 < β →
           1 - a / Real.log P ≤ β → β < 1 → χ.LFunction β = 0 →
             ∀ (q : ℕ) (_ : NeZero q) (ψ : DirichletCharacter ℂ q),
               1 ≤ q → (q : ℝ) ≤ P → ψ.IsPrimitive →
                 ∀ σ : ℝ, 1 - a / Real.log P ≤ σ → σ < 1 → ψ.LFunction σ = 0 →
                   q = r ∧ HEq ψ χ ∧ σ = β := by
-  sorry
+  obtain ⟨cL, hcL, hL⟩ := landau
+  obtain ⟨cP, hcP, hPg⟩ := page_two_zeros
+  have hK := K_pos
+  have hKpos : 0 < Real.log (6 * Z) / Real.log 2 + 2 := hK
+  have hden : 0 < 2 * (Real.log (6 * Z) / Real.log 2 + 2) := by linarith
+  set a : ℝ := min cL (min (cP / (2 * (Real.log (6 * Z) / Real.log 2 + 2))) (1 / 2)) with ha_def
+  have ha : 0 < a := lt_min hcL (lt_min (div_pos hcP hden) (by norm_num))
+  have haL : a ≤ cL := min_le_left _ _
+  have haP : a ≤ cP / (2 * (Real.log (6 * Z) / Real.log 2 + 2)) :=
+    (min_le_right _ _).trans (min_le_left _ _)
+  have ha2 : a ≤ 1 / 2 := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨a, ha, ?_⟩
+  intro P hP r hr χ β hrP hχp hχ2 hχ1 hβ0 hβa hβ1 hβz q hq ψ h1q hqP hψp σ hσa hσ1 hσz
+  have hlogP : 0 < Real.log P := Real.log_pos (by linarith)
+  have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hlogP2 : Real.log 2 ≤ Real.log P := Real.log_le_log (by norm_num) hP
+  have hσ0 : 0 < σ := by
+    have : a / Real.log P < 1 := by
+      rw [div_lt_one hlogP]; linarith
+    linarith
+  have hψ1 : ψ ≠ 1 := fun h => lfunction_one_ne_zero hψp h hσ0 hσ1 hσz
+  set Q : ℕ := ⌊P⌋₊ with hQ
+  have hQ2 : 2 ≤ Q := Nat.le_floor (by exact_mod_cast hP)
+  have hqQ : q ≤ Q := Nat.le_floor hqP
+  have hrQ : r ≤ Q := Nat.le_floor hrP
+  have hQP : (Q : ℝ) ≤ P := Nat.floor_le (by linarith)
+  have hQ0 : (0 : ℝ) < Q := by exact_mod_cast (show 0 < Q by omega)
+  have hlogQ : 0 < Real.log Q := Real.log_pos (by exact_mod_cast (show 1 < Q by omega))
+  have hlogQP : Real.log Q ≤ Real.log P := Real.log_le_log hQ0 hQP
+  have hstrip : ∀ x : ℝ, 1 - a / Real.log P ≤ x → 1 - cL / Real.log (Q : ℝ) ≤ x := by
+    intro x hx
+    have h1 : a / Real.log P ≤ cL / Real.log P := div_le_div_of_nonneg_right haL hlogP.le
+    have h2 : cL / Real.log P ≤ cL / Real.log (Q : ℝ) :=
+      div_le_div_of_nonneg_left hcL.le hlogQ hlogQP
+    linarith
+  have hlift := hL Q hQ2 q r hqQ hrQ ψ χ hψ1 hχ1 σ β hσ1.le hβ1.le hσz hβz
+    (hstrip σ hσa) (hstrip β hβa)
+  have : NeZero (q * r) := ⟨Nat.mul_ne_zero (NeZero.ne q) (NeZero.ne r)⟩
+  obtain ⟨hqr, hheq⟩ := primitive_eq_of_lift_eq_r6d9 q r (q * r) ψ χ hψp hχp _ _ hlift
+  refine ⟨hqr, hheq, ?_⟩
+  subst hqr
+  have hψχ : ψ = χ := eq_of_heq hheq
+  subst hψχ
+  have hbσ := one_sub_lt_box hcP hP hqP ha.le haP hσa
+  have hbβ := one_sub_lt_box hcP hP hqP ha.le haP hβa
+  have hlogBt : 0 < Real.log (Bt q 0) := by linarith [one_le_log_Bt (N := q) 0]
+  have him : |((0 : ℝ))| ≤ cP / Real.log (Bt q 0) := by
+    rw [abs_zero]; exact (div_pos hcP hlogBt).le
+  have hEq := hPg q ψ hψ1 (σ : ℂ) (β : ℂ) hσz hβz
+    (by rw [Complex.ofReal_re]; exact le_of_lt hbσ) (by rw [Complex.ofReal_im]; exact him)
+    (by rw [Complex.ofReal_re]; exact le_of_lt hbβ) (by rw [Complex.ofReal_im]; exact him)
+  exact_mod_cast hEq
 
 /-- The selection statement of the imported file, closed from the three leaves
 above: one positive width, and for every range either no primitive zero in the
@@ -241,5 +312,5 @@ theorem leaf_selected_real_zero_split :
     have hτa₃ : 1 - a₃ / Real.log P ≤ τ := by
       have h := div_le_div_of_nonneg_right h₃ hlog.le
       linarith
-    exact huniq P hP q hq χ β hprim hχ2 hχ1 hβpos hβa₃ hβ1 hβ0
+    exact huniq P hP q hq χ β hqP hprim hχ2 hχ1 hβpos hβa₃ hβ1 hβ0
       q' hq' ψ h1q' hq'P hψprim τ hτa₃ hτ1 hτ0

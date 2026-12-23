@@ -4,9 +4,7 @@ leaves: the bounded rescaling of the raw short weight together with the short di
 condition for it, and the transfer from the short distribution condition to the short mean
 square condition for that same coefficient. The new file imports only
 LeanLab.BHP1997.UpperShortC165Leaves, adds no definition, and leaves the sealed statement
-untouched. The assembly `upper_normalized_raw_conditions_split` has the statement of the target
-verbatim and is proved from the two leaves with no sorry.
-AI wrote the Lean code. Goldbach is open.
+untouched. Keep proofs short.
 -/
 import LeanLab.BHP1997.UpperShortC165Leaves
 
