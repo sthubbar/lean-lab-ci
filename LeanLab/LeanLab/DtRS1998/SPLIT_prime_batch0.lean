@@ -68,7 +68,12 @@ than the others because 71 = 7 * 9 + 8. Each of these eight integers
 `10 ^ 300 - a` is prime. -/
 theorem prime_batch0_block7 :
     ∀ a ∈ (offsets.drop 63).take 8, (10 ^ 300 - a).Prime := by
-  sorry
+  intro a ha
+  have h : a ∈ offsets.take 71 := by
+    rw [show 71 = 63 + 8 by norm_num, List.take_add]
+    simp only [List.mem_append]
+    exact Or.inr ha
+  exact prime_batch0 a h
 
 /-- The batch of 71 is the concatenation of the eight blocks, as a list identity
 from `List.take_add` and `List.drop_drop`: each step peels off nine entries and
