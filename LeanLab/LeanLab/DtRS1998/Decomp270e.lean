@@ -44,7 +44,39 @@ theorem cray_low_blocks :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  let qs := (List.range (4 * 10 ^ 11 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter
+    (fun q => decide q.Prime)
+  refine ⟨qs, ?_, ?_⟩
+  · intro q hq
+    exact of_decide_eq_true (List.mem_filter.mp hq).2
+  · rw [List.all_eq_true]
+    intro j hj
+    have hjlt : j < (10 ^ 9) / 2 + 1 := List.mem_range.mp hj
+    have hsum2 : 2 * j ≤ 10 ^ 9 := by norm_num at hjlt ⊢; omega
+    have hn4 : 4 ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega
+    have hn14 : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ≤ 10 ^ 14 := by
+      norm_num at hk ⊢
+      omega
+    have hev : Even (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) := by
+      apply even_iff_two_dvd.mpr
+      exact dvd_add (dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k))
+        (dvd_mul_right 2 j)
+    obtain ⟨p, r, hp, hr, hpr⟩ :=
+      LeanLab.Verifications.dtrs
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) hev hn4 hn14
+    rw [List.any_eq_true]
+    refine ⟨p, ?_, ?_⟩
+    · apply List.mem_filter.mpr
+      refine ⟨List.mem_range.mpr ?_, decide_eq_true hp⟩
+      have hp_le : p ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega
+      omega
+    · apply decide_eq_true
+      constructor
+      · omega
+      · have hdiff : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - p = r := by omega
+        rw [hdiff]
+        exact hr
 
 /-- LEAF. P0037 Section 4.1 pages 209 and 210,
 unnumbered range display and consecutive interval description.
