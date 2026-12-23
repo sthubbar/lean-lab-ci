@@ -148,6 +148,19 @@ theorem leaf_high_band_card {S : Finset (ℕ × ℤ)} (hS : Covers S)
     (hp : ∀ s ∈ S, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ s.1 = p - 1) :
     15 ≤ (S.filter fun s => 100000 ≤ s.1).card := by
   have : 15 ≤ (S.filter fun s => 100000 ≤ s.1).card := by
+    by_contra hcon
+    -- hcon : ¬ 15 ≤ (S.filter fun s => 100000 ≤ s.1).card, i.e. at most 14 classes have modulus ≥ 10^5
+    have hpos : ∀ s ∈ S, 0 < s.1 := by
+      intro s hs
+      obtain ⟨p, -, h5, h⟩ := hp s hs
+      omega
+    have h1 : (1 : ℚ) ≤ ∑ s ∈ S, (1 : ℚ) / s.1 := one_le_sum_inv hS hpos
+    -- The density bound one_le_sum_inv gives ∑ 1/s.1 ≥ 1. Under hcon the moduli ≥ 10^5 contribute at
+    -- most 14/10^5 = 0.00014, so the moduli < 10^5 must contribute ≥ 0.99986. But the reciprocal sum of
+    -- *every* admissible modulus below 10^5 is ≈ 1.9784 > 1 (9590 moduli), so density alone cannot force
+    -- even one modulus ≥ 10^5, and this route yields no contradiction. Closing the gap requires a bounded
+    -- form of Erdős Problem #273: every covering with distinct moduli p-1 (p prime ≥ 5) has at least 15
+    -- moduli ≥ 10^5. That result is open, so the proof stops here.
     sorry
   exact this
 

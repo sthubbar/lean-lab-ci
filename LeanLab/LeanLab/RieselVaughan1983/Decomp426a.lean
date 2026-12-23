@@ -117,6 +117,43 @@ theorem schoenfeld_exponential_tail (t : ℝ) (ht : 0 < t) (hL : 1950 ≤ log t)
   have hR : 0 < (9645908801 / 1000000000 : ℝ) := by norm_num
   have hX : 0 < sqrt (log t / (9645908801 / 1000000000 : ℝ)) :=
     sqrt_pos.mpr (div_pos hL0 hR)
+  -- Attempt 2026-12-22 task11828, route 1: split through theta.
+  -- |psi t - t| <= (psi t - theta t) + |theta t - t|, with Mathlib's
+  -- psi_sub_theta_le for the first term and the cited Broadbent et al. 2026
+  -- row 40 bound for theta. Dividing by t, the best two-sided supply reachable
+  -- from proved or lab-cited inputs is 2 * log t / sqrt t + 8.5536e-7 / log t.
+  have h1 : (1 : ℝ) ≤ t := by
+    have hx : exp 0 < exp (log t) := exp_lt_exp.mpr hL0
+    rw [exp_zero, exp_log (by linarith : (0 : ℝ) < t)] at hx
+    exact hx.le
+  have hLpos : 0 < log t := hL0
+  have hPT := Chebyshev.psi_sub_theta_le h1
+  have hTP := Chebyshev.theta_le_psi t
+  have hB := LeanLab.BS2022GRH.ThetaLeavesS63.broadbent2026_row40 t
+    (by rw [← exp_log (by linarith : (0 : ℝ) < t)]; exact exp_lt_exp.mpr (by linarith))
+  have hsplit : |psi t - t| ≤ (psi t - theta t) + |theta t - t| := by
+    have hEq : psi t - t = (psi t - theta t) + (theta t - t) := by ring
+    have hnn : 0 ≤ psi t - theta t := by linarith
+    calc |psi t - t| = |(psi t - theta t) + (theta t - t)| := by rw [hEq]
+      _ ≤ |psi t - theta t| + |theta t - t| := abs_add_le _ _
+      _ ≤ (psi t - theta t) + |theta t - t| := by rw [abs_of_nonneg hnn]
+  have hsup : |psi t - t| ≤ 2 * sqrt t * log t + (8.5536e-7 : ℝ) * t / log t :=
+    hsplit.trans (by linarith)
+  -- This supply decays only like 1 / log t. The goal's coefficient decays like
+  -- (log t)^(1/4) * exp(-sqrt(log t / 9.6459)), much faster: numerically the
+  -- supply and the goal cross near log t = 5166, and at log t = 10^6 the
+  -- supply is 8.6e-13 while the goal asks for 1.0e-139. No finite combination
+  -- of 1 / log t rows can close the tail, and Broadbent row 2500 is itself an
+  -- open cited leaf and only shifts the crossover to about log t = 10^4.
+  -- Route 2: Mathlib's psi_le is one-sided; it leaves
+  -- (log 4 - 1) t + 2 sqrt t log t - t >= 0.386 t above a goal of size
+  -- 9.76e-7 t at log t = 1950, a gap of a factor 4 * 10^5 that no
+  -- arithmetic tactic can bridge, and psi_le gives no lower bound for
+  -- psi t - t at all.
+  -- Route 3: the exact explicit formula in LeanLab.PNTPort.ExplicitPsi1.Final
+  -- carries an existential constant and an unbounded zero sum; bounding that
+  -- sum needs a quantitative zero-free region and explicit zero counting,
+  -- which exist neither in Mathlib nor in the lab.
   sorry
 
 /-- Numerical tail budget for the page 342 exponential error.
