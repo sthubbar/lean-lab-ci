@@ -348,7 +348,84 @@ theorem leaf_wu_R2_ricci_tail_j2_bound :
                           n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθ1 hθ2 hA hlt
+  obtain ⟨B0, hB0, r0, hr0, K0, hK0, x0, h0⟩ :=
+    leaf_wu_R2_large_dyadic_ricci_tail θ ε A hε hθ1 hθ2 hA hlt
+  obtain ⟨B1, hB1, r1, hr1, K1, hK1, x1, h1⟩ :=
+    leaf_wu_R2_ricci_tail_j1_bound θ ε A hε hθ1 hθ2 hA hlt
+  refine ⟨max B0 B1, lt_max_of_lt_left hB0, max r0 r1, lt_max_of_lt_left hr0,
+    K0 + K1, add_pos hK0 hK1, max (max x0 x1) 3, ?_⟩
+  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2
+  have hx0 : x0 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hx1 : x1 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx3 : 3 ≤ x := le_trans (le_max_right _ _) hx
+  have hx1' : 1 ≤ x := by linarith
+  have hlog : 1 ≤ Real.log x := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    have := Real.exp_one_lt_d9
+    linarith
+  have hlogpos : 0 < Real.log x := by linarith
+  have hlogmono : ∀ a b : ℝ, a ≤ b → Real.log x ^ a ≤ Real.log x ^ b :=
+    fun a b hab => Real.rpow_le_rpow_of_exponent_le hlog hab
+  have hdiv : ∀ a b : ℝ, a ≤ b →
+      x ^ (θ - 1 / 2) / Real.log x ^ b ≤ x ^ (θ - 1 / 2) / Real.log x ^ a :=
+    fun a b hab => div_le_div_of_nonneg_left (Real.rpow_nonneg (by linarith) _)
+      (Real.rpow_pos_of_pos hlogpos _) (hlogmono a b hab)
+  have hMHZ0 : ∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B0 ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨a, b, c, d, e, f'⟩ := hMHZ f χ
+    exact ⟨a, b.trans (hdiv _ _ (le_max_left _ _)), c, d, e, f'⟩
+  have hMHZ1 : ∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B1 ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨a, b, c, d, e, f'⟩ := hMHZ f χ
+    exact ⟨a, b.trans (hdiv _ _ (le_max_right _ _)), c, d, e, f'⟩
+  have hQ01 : Real.log x ^ r0 ≤ Q' := (hlogmono _ _ (le_max_left _ _)).trans hQ1
+  have hQ02 : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ B0 :=
+    hQ2.trans (hdiv _ _ (le_max_left _ _))
+  have hQ11 : Real.log x ^ r1 ≤ Q' := (hlogmono _ _ (le_max_right _ _)).trans hQ1
+  have hQ12 : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ B1 :=
+    hQ2.trans (hdiv _ _ (le_max_right _ _))
+  have hfull := h0 x hx0 g hg hgs M H Z hMHZ0 Q' hQ01 hQ02
+  have hbottom := h1 x hx1 g hg hgs M H Z hMHZ1 Q' hQ11 hQ12
+  set L : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hL
+  set C : ℝ := x ^ ((5 - 5 * θ) / 2 + 2 * ε) with hC
+  calc
+    ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+          ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime (M f χ)),
+              (g l : ℂ) * χ (l : ZMod f) *
+              ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                    n.Coprime (M f χ) ∧ C < (n : ℝ)),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖
+      ≤ ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+          ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+            (‖wuEm g L (M f χ) χ (Z f χ) (H f χ)‖ +
+              ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime (M f χ)),
+                  (g l : ℂ) * χ (l : ZMod f) *
+                  ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                      Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                        n.Coprime (M f χ) ∧ (n : ℝ) ≤ C),
+                    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
+        refine Finset.sum_le_sum (fun f _ => Finset.sum_le_sum (fun χ _ => ?_))
+        exact ricci_top_norm_le_full_add_bottom g L (M f χ) χ (Z f χ) (H f χ) C
+    _ = (∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖wuEm g L (M f χ) χ (Z f χ) (H f χ)‖) +
+        (∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+            ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+              ‖∑ l ∈ (Icc 1 L).filter (fun l => l.Coprime (M f χ)),
+                  (g l : ℂ) * χ (l : ZMod f) *
+                  ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                      Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                        n.Coprime (M f χ) ∧ (n : ℝ) ≤ C),
+                    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
+        simp only [Finset.sum_add_distrib]
+    _ ≤ K0 * Q' * x ^ θ / Real.log x ^ (A + 5) +
+        K1 * Q' * x ^ θ / Real.log x ^ (A + 5) := add_le_add hfull hbottom
+    _ = (K0 + K1) * Q' * x ^ θ / Real.log x ^ (A + 5) := by ring
 
 
 /-- `(Ioc M (M + N)).card = N` for `ℤ`-indexed intervals. -/
