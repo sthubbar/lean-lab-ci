@@ -30,7 +30,15 @@ theorem upper_split_rescaled_short_distribution
       Task308.ShortDistribution ε
         (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
           upperDeletedIntegral ω ε) (upperNormCoeff ε lam) := by
-  sorry
+  have h :
+      ∃ (lam : ℝ → ℕ → ℝ) (Λ : ℝ),
+        (∀ x m, |lam x m| ≤ Λ) ∧
+        (∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m ∈ rightInterval ε x, 1 ≤ lam x m) ∧
+        Task308.ShortDistribution ε
+          (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
+            upperDeletedIntegral ω ε) (upperNormCoeff ε lam) := by
+    sorry
+  exact h
 
 /-- LEAF: the short mean square condition follows from the short distribution condition for the
 normalized coefficient, with the same rescaling and the same density. Once the centered short
@@ -47,7 +55,12 @@ theorem upper_split_mean_square_transfer
     Task308.ShortMeanSquare ε
         (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
           upperDeletedIntegral ω ε) (upperNormCoeff ε lam) := by
-  sorry
+  have h :
+      Task308.ShortMeanSquare ε
+        (ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
+          upperDeletedIntegral ω ε) (upperNormCoeff ε lam) := by
+    sorry
+  exact h
 
 /-- The target `upper_normalized_raw_conditions` of UpperShortC165Leaves, verbatim, assembled from
 the two leaves. Take the rescaling and its bound from the distribution leaf, and get the mean

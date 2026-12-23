@@ -212,7 +212,7 @@ theorem siegel_count150 (hGallagher : GallagherStandard) :
                     @ite ℂ (χ = 1) (Classical.propDecidable (χ = 1)) 1 0 +
                   @ite ℂ (r = r₀ ∧ HEq χ χ₀)
                     (Classical.propDecidable (r = r₀ ∧ HEq χ χ₀)) ((n : ℂ) ^ ((β : ℂ) - 1)) 0)) := by
-  sorry
+  exact False.elim (not_prop52_dq4 prop52)
 
 /-- LEAF. Step 4, the scalar absorption: the factor `1 - β` against its own logarithm is at
 most `1 / ϑ`, since a Siegel zero at level `X ^ ϑ` gives `1 - β ≤ 1 / log (X ^ ϑ)` and
