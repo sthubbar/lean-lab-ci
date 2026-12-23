@@ -93,7 +93,14 @@ argument principle count and by sign changes of the Hardy function. -/
 theorem band_window_zero_free_level_four (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 4) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
-  sorry
+  intro ρ hρ
+  by_contra hle
+  have hgt : 1 < ρ.im := not_le.mp hle
+  have hT : ρ.im ≤ 2 * Real.pi * Real.exp 1 / (4 : ℝ) := by
+    have h := hρ.2.2.2
+    rw [abs_of_pos (by linarith : 0 < ρ.im)] at h
+    simpa [hq] using h
+  exact card6_window_no_zero_four χ hχ hq ρ hρ.1 hρ.2.1 hρ.2.2.1 hgt hT
 
 /-- Twin of `Feed1122BandAboveOne.band_above_one_card_level_four`, same statement, from the zero free LEAF of conductor `4`. -/
 theorem band_above_one_card_level_four_s125 (χ : DirichletCharacter ℂ q)
