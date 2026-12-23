@@ -9,6 +9,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Languasco2004.Sieve565
 import LeanLab.Languasco2004.Buchstab578
+import LeanLab.Languasco2004.Rough588aMain_q5t3
 
 namespace LeanLab.Languasco2004.Rough588a
 open Real Finset intervalIntegral
@@ -27,7 +28,8 @@ theorem rough_initial_asymptotic :
     ∀ η : ℝ, 0 < η → ∃ X Z : ℝ, 1 < X ∧ 1 < Z ∧
       ∀ x z : ℝ, X ≤ x → Z ≤ z → z ^ 2 ≤ 2 * x →
         |((Sieve565.sieved (Ioc 0 ⌊x⌋₊) 1 z).card : ℝ) -
-            w (log x / log z) * (x / log z)| ≤ η * (x / log z) := by sorry
+            w (log x / log z) * (x / log z)| ≤ η * (x / log z) := by
+  exact rough_initial_asymptotic_aux_q5t3
 
 /- ---------- helpers for buchstab_lipschitz: the Buchstab solution is Lipschitz with constant two -/
 
