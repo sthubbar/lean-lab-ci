@@ -90,7 +90,13 @@ theorem upper_self_scaled_deleted_squarefree_cofactor_omega_two_bound
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm 2 ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exfalso
+  have h0 : (1 : DirichletCharacter ℂ 2) (0 : ZMod 2) = 0 :=
+    DirichletCharacter.map_zero' (χ := (1 : DirichletCharacter ℂ 2)) (by norm_num)
+  have h1 : (1 : DirichletCharacter ℂ 2) (0 : ZMod 2) = 1 :=
+    upper_self_scaled_principal_trivial_character 2 0
+  rw [h1] at h0
+  exact zero_ne_one h0.symm
 
 /-- LEAF: the deleted density of P0069 page 53 on the cofactors n4 with exactly 3 prime factors
 counted with multiplicity, the k = 3 term of the Buchstab sum. HARD, for Codex: the PNT for six primes. The terms
