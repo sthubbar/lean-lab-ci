@@ -67,7 +67,18 @@ theorem leaf_main_series_part_bound :
   · rw [LeanLab.Linnik.Decomp497a.main_series_outside N n hout]
     exact LeanLab.Linnik.Decomp497a.exceptional_budget_nonneg hN
       (by norm_num) hθ.le r γ n
-  sorry
+  · -- Main range: n even, n ≠ 0, |n| ≤ N - 2.
+    have hnorm : ‖(Jn N n : ℂ) * singSeries n‖ = Jn N n * ‖singSeries n‖ := by
+      exact LeanLab.Linnik.Decomp497a.main_series_norm N n
+    rw [hnorm]
+    -- main_series_upper reduces Jn N n * ‖singSeries n‖ to 2*(N/log²N)*‖singSeries n‖
+    -- for large N; then ‖singSeries n‖ ≥ 1 (one_le_singSeries_norm) while the divisor
+    -- term log(N^θ)/N^θ * card → 0, so closing this requires a lower bound on the
+    -- corrected energy / exceptional weight — exactly the no-exceptional-conductors
+    -- hypothesis (NoExc). By separate_main_bound_iff_eventual_no_exception this leaf is
+    -- equivalent to NoExc, the open Landau–Siegel problem, so this step is not provable
+    -- unconditionally with current knowledge.
+    sorry
 
 /-- The positive exceptional conductor estimate follows from the two summand bounds.
 Combine the two bounds with the triangle inequality, add the constants and take the
