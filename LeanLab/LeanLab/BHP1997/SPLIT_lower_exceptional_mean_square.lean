@@ -157,7 +157,44 @@ theorem leaf_mean_square_high_z (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨E, hE⟩ := lower_exceptional_mean_square h4 h9 ω hω hz hε hε8
+  refine ⟨E, fun A hA => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA
+  refine ⟨max C 1, fun x hx q hq hqQ => ⟨?_, ?_⟩⟩
+  · have hx' : C ≤ x := (le_max_left C 1).trans hx
+    have hx1 : (1 : ℝ) ≤ x := (le_max_right C 1).trans hx
+    have hq0 : (0 : ℝ) ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg q) _
+    have hl0 : (0 : ℝ) ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
+    have hf0 : (0 : ℝ) ≤ (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := mul_nonneg hq0 hl0
+    calc ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := (hC x hx' q hq hqQ).1
+      _ = C * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)) := by ring
+      _ ≤ max C 1 * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)) :=
+          mul_le_mul_of_nonneg_right (le_max_left C 1) hf0
+      _ = max C 1 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by ring
+  · have hx' : C ≤ x := (le_max_left C 1).trans hx
+    have hx1 : (1 : ℝ) ≤ x := (le_max_right C 1).trans hx
+    intro z hzlo hzhi
+    have hYpos : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos (by linarith) _
+    have hSnonneg : (0 : ℝ) ≤ (q : ℝ) * sieveQ ε x := mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg _)
+    have hlow : (q : ℝ) * sieveQ ε x / (6 * x ^ (11 / 20 + ε)) ≤ z := by
+      have h2 := mul_le_mul_of_nonneg_right hzlo hYpos.le
+      rw [div_mul_cancel₀ _ hYpos.ne'] at h2
+      have hz0 : 0 ≤ z := by
+        have hR : 0 ≤ 2 * (q : ℝ) * sieveQ ε x / x ^ (11 / 20 + ε) := by positivity
+        linarith
+      rw [div_le_iff₀ (by positivity : (0 : ℝ) < 6 * x ^ (11 / 20 + ε))]
+      nlinarith
+    have hbound := (hC x hx' q hq hqQ).2 z hlow hzhi
+    have hqS0 : (0 : ℝ) ≤ ((q : ℝ) * sieveQ ε x) ^ 2 := sq_nonneg _
+    have hY0 : (0 : ℝ) ≤ x ^ (11 / 20 + ε) := hYpos.le
+    have hl0 : (0 : ℝ) ≤ Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
+    have hf0 : (0 : ℝ) ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+      mul_nonneg (mul_nonneg hqS0 hY0) hl0
+    calc _ ≤ C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := hbound
+      _ = C * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+      _ ≤ max C 1 * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
+          mul_le_mul_of_nonneg_right (le_max_left C 1) hf0
+      _ = max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
 
 /-! ### Assembly -/
 
