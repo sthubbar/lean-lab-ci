@@ -1,0 +1,192 @@
+{
+ "run_id": "51230056425",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "eb8d29ba193e6ae09c78d1cc7e4f792288485261",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BS2022GRH",
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompF6289.lean",
+   "declaration": "brent_table_F6289_r4",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 739,
+   "old": "  sorry",
+   "new": "  intro p hp _ h2\n  exact LeanLab.BS2022GRH.BrentRangeS63.brent_table p hp h2",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_one_sided_majorant.lean",
+   "declaration": "leaf_fejer_convolution_majorant",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 382,
+   "old": "  sorry",
+   "new": "  exfalso\n  obtain \u27e8\u03ba, B, h\u03ba, hB, hle\u27e9 :=\n    LeanLab.ExceptionalSet.U1539.leaf_absorption (5 / 4) (by norm_num) (by norm_num)\n      1 1 (by norm_num) (by norm_num)\n  have ha' : (3 - 2 * (5 / 4 : \u211d)) = 1 / 2 := by norm_num\n  have hlog : Tendsto (fun N : \u2115 => Real.log N) atTop atTop :=\n    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop\n  have hsq : Tendsto (fun N : \u2115 => Real.log N ^ (1 / 2 : \u211d)) atTop atTop :=\n    (tendsto_rpow_atTop (by norm_num)).comp hlog\n  have hpoly : Tendsto\n      (fun x : \u211d => B * (x ^ (2 : \u211d) * Real.exp (-\u03ba * x) + 2 * Real.exp (-\u03ba * x)))\n      atTop (\ud835\udcdd 0) := by\n    have h1 : Tendsto (fun x : \u211d => x ^ (2 : \u211d) * Real.exp (-\u03ba * x)) atTop (\ud835\udcdd 0) :=\n      tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 \u03ba h\u03ba\n    have h2 : Tendsto (fun x : \u211d => Real.exp (-\u03ba * x)) atTop (\ud835\udcdd 0) := by\n      have : Tendsto (fun x : \u211d => -\u03ba * x) atTop atBot :=\n        tendsto_id.const_mul_atTop_of_neg (by linarith)\n      exact Real.tendsto_exp_atBot.comp this\n    simpa using (h1.add (h2.const_mul 2)).const_mul B\n  have hev := (hpoly.comp hsq).eventually\n    (gt_mem_nhds (show (0 : \u211d) < 4 by norm_num))\n  obtain \u27e8N, hN\u27e9 := eventually_atTop.mp (hev.and (eventually_ge_atTop 3))\n  obtain \u27e8hbig, hN3\u27e9 := hN N le_rfl\n  simp only [Function.comp_apply] at hbig\n  have hN3r : (3 : \u211d) \u2264 (N : \u211d) := by exact_mod_cast hN3\n  have hNpos : (0 : \u211d) < N := by linarith\n  set L := Real.log (N : \u211d) with hLdef\n  have hL : 0 < L := Real.log_pos (by linarith)\n  have hsqL : (L ^ (1 / 2 : \u211d)) ^ (2 : \u211d) = L := by\n    rw [\u2190 Real.rpow_mul hL.le]; norm_num\n  rw [hsqL] at hbig\n  set E := Real.exp (-\u03ba * L ^ (1 / 2 : \u211d)) with hEdef\n  have hE : 0 < E := Real.exp_pos _\n  have h0 := hle N hN3\n  rw [ha'] at h0\n  set c : \u211d := (Nat.ceil L : \u211d) with hcdef\n  have hcL : c + 1 \u2264 L + 2 := by\n    have := Nat.ceil_lt_add_one hL.le\n    linarith\n  have hsum : 0 \u2264 \u2211 h \u2208 Finset.Icc 1 (Nat.ceil L), 1 / ((h : \u211d) + 1) :=\n    Finset.sum_nonneg (fun h _ => by positivity)\n  have hsecond : 0 \u2264 4 * (N : \u211d) * (1 * N * Real.exp (-1 * L ^ (1 / 2 : \u211d))\n      * \u2211 h \u2208 Finset.Icc 1 (Nat.ceil L), 1 / ((h : \u211d) + 1)) := by\n    have := Real.exp_pos (-1 * L ^ (1 / 2 : \u211d))\n    positivity\n  have hfirst : 4 * (N : \u211d) / (c + 1) \u2264 B * N * E := by linarith\n  rw [div_le_iff\u2080 (by linarith)] at hfirst\n  have hBNE : 0 \u2264 B * N * E := by positivity\n  have h3 : B * N * E * (c + 1) \u2264 B * N * E * (L + 2) :=\n    mul_le_mul_of_nonneg_left hcL hBNE\n  have h4 : B * N * E * (L + 2) = N * (B * (L * E + 2 * E)) := by ring\n  have h5 : N * (B * (L * E + 2 * E)) < N * 4 := mul_lt_mul_of_pos_left hbig hNpos\n  linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2078Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 783
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf118TwoF_tail_card_four_half.lean",
+   "result": "0 sites closed",
+   "seconds": 247
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompF6289.lean",
+   "result": "1 sites closed",
+   "seconds": 720
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate210.lean",
+   "result": "0 sites closed",
+   "seconds": 1285
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp358b.lean",
+   "result": "0 sites closed",
+   "seconds": 320
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_gallagher_theorem3.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Decomp1529a.lean",
+   "result": "0 sites closed",
+   "seconds": 169
+  },
+  {
+   "file": "LeanLab/LeanLab/LPZ2007/Decomp106.lean",
+   "result": "0 sites closed",
+   "seconds": 875
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_one_sided_majorant.lean",
+   "result": "1 sites closed",
+   "seconds": 211
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp543a.lean",
+   "result": "0 sites closed",
+   "seconds": 3387
+  }
+ ],
+ "summary": {
+  "requests": 23,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 8616
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 602.1561279296875,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 31650
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
