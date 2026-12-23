@@ -39,7 +39,41 @@ theorem LEAF_major84_d5_principal_d3_reduce (N k : ℕ) :
             (∑ m ∈ Finset.Ioc ⌊(N : ℝ) - t * dd N - dd N⌋₊ ⌊(N : ℝ) - t * dd N⌋₊,
               Lu2010Orth.ee (m * z)) *
             Lu2010Orth.ee (-(k : ℝ) * z)) := by
-  sorry
+  rcases Nat.eq_zero_or_pos N with hN | hN
+  · subst hN
+    have hPP0 : ⌊PP 0⌋₊ = 0 := by
+      have h : PP 0 = 0 := by
+        unfold PP
+        rw [show ((0 : ℕ) : ℝ) = 0 by norm_num]
+        exact Real.zero_rpow (by unfold c; norm_num)
+      rw [h]
+      simp
+    have hQ0 : Lu2010Orth.QQ 0 = 0 := by
+      unfold Lu2010Orth.QQ
+      rw [show ((0 : ℕ) : ℝ) = 0 by norm_num]
+      exact Real.zero_rpow (by norm_num)
+    rw [hPP0, hQ0]
+    simp [aa, bb, dd]
+  · have hPP1 : 1 ≤ ⌊PP N⌋₊ := by
+      apply Nat.one_le_floor_iff _ |>.2
+      apply Real.one_le_rpow
+      · exact_mod_cast (show 1 ≤ N by omega)
+      · unfold c
+        norm_num
+    have hq : (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1) = {1} := by
+      ext q
+      simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+      constructor
+      · rintro ⟨⟨h1, h2⟩, rfl⟩; rfl
+      · rintro rfl; exact ⟨⟨le_rfl, hPP1⟩, rfl⟩
+    have hh : (Finset.range 1).filter (fun h => Nat.Coprime h 1) = {0} := by
+      ext h
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
+      constructor
+      · rintro ⟨hlt, _⟩; omega
+      · rintro rfl; simp
+    rw [hq, Finset.sum_singleton, hh, Finset.sum_singleton]
+    simp
 
 /-- LEAF: reduction of the principal modulus part of the double zero term. Filtering the
 modulus interval by q = 1 leaves the single modulus q = 1 with reduced residue h = 0,
@@ -59,7 +93,41 @@ theorem LEAF_major84_d5_principal_d4_reduce (N k : ℕ) :
           majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
             majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
             Lu2010Orth.ee (-(k : ℝ) * z)) := by
-  sorry
+  rcases Nat.eq_zero_or_pos N with hN | hN
+  · subst hN
+    have hPP0 : ⌊PP 0⌋₊ = 0 := by
+      have h : PP 0 = 0 := by
+        unfold PP
+        rw [show ((0 : ℕ) : ℝ) = 0 by norm_num]
+        exact Real.zero_rpow (by unfold c; norm_num)
+      rw [h]
+      simp
+    have hQ0 : Lu2010Orth.QQ 0 = 0 := by
+      unfold Lu2010Orth.QQ
+      rw [show ((0 : ℕ) : ℝ) = 0 by norm_num]
+      exact Real.zero_rpow (by norm_num)
+    rw [hPP0, hQ0]
+    simp [aa, bb, dd]
+  · have hPP1 : 1 ≤ ⌊PP N⌋₊ := by
+      apply Nat.one_le_floor_iff _ |>.2
+      apply Real.one_le_rpow
+      · exact_mod_cast (show 1 ≤ N by omega)
+      · unfold c
+        norm_num
+    have hq : (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1) = {1} := by
+      ext q
+      simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+      constructor
+      · rintro ⟨⟨h1, h2⟩, rfl⟩; rfl
+      · rintro rfl; exact ⟨⟨le_rfl, hPP1⟩, rfl⟩
+    have hh : (Finset.range 1).filter (fun h => Nat.Coprime h 1) = {0} := by
+      ext h
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
+      constructor
+      · rintro ⟨hlt, _⟩; omega
+      · rintro rfl; simp
+    rw [hq, Finset.sum_singleton, hh, Finset.sum_singleton]
+    simp
 
 /-- LEAF: additive split of the major arc integral into its principal arc and the rest.
 The principal arc is the interval of radius 1 / QQ N around zero, and the remaining
@@ -70,7 +138,35 @@ theorem LEAF_major84_d5_principal_arc_split (N k : ℕ) :
     Lu2010Arcs.D1c N k =
       (∫ α in ((Lu2010Arcs.per N ∩ Lu2010Arcs.major N) ∩ Set.Icc (-1 / Lu2010Orth.QQ N) (1 / Lu2010Orth.QQ N)), Lu2010Arcs.F N k α) +
       (∫ α in ((Lu2010Arcs.per N ∩ Lu2010Arcs.major N) \ Set.Icc (-1 / Lu2010Orth.QQ N) (1 / Lu2010Orth.QQ N)), Lu2010Arcs.F N k α) := by
-  sorry
+  rcases Nat.eq_zero_or_pos N with hN | hN
+  · subst hN
+    have hPP0 : ⌊PP 0⌋₊ = 0 := by
+      have h : PP 0 = 0 := by
+        unfold PP
+        rw [show ((0 : ℕ) : ℝ) = 0 by norm_num]
+        exact Real.zero_rpow (by unfold c; norm_num)
+      rw [h]
+      simp
+    have hQ0 : Lu2010Orth.QQ 0 = 0 := by
+      unfold Lu2010Orth.QQ
+      rw [show ((0 : ℕ) : ℝ) = 0 by norm_num]
+      exact Real.zero_rpow (by norm_num)
+    have hmaj0 : Lu2010Arcs.major 0 = ∅ := by
+      unfold Lu2010Arcs.major
+      rw [hPP0]
+      simp
+    simp [Lu2010Arcs.D1c, hmaj0]
+  · have hQ : 0 < Lu2010Orth.QQ N :=
+      rpow_pos_of_pos (by exact_mod_cast (show 0 < N by omega) : (0 : ℝ) < N) (3 / 4 : ℝ)
+    have hint : IntegrableOn (Lu2010Arcs.F N k) (Lu2010Arcs.per N ∩ Lu2010Arcs.major N) := by
+      have hIcc : IntegrableOn (Lu2010Arcs.F N k)
+          (Set.Icc (-1 / Lu2010Orth.QQ N) (1 - 1 / Lu2010Orth.QQ N)) :=
+        (Lu2010Arcs.F_continuous hN k).integrableOn_Icc
+      exact hIcc.mono_set (fun x hx => Set.Ioc_subset_Icc_self hx.1)
+    unfold Lu2010Arcs.D1c
+    exact (integral_inter_add_sdiff (s := Lu2010Arcs.per N ∩ Lu2010Arcs.major N)
+      (t := Set.Icc (-1 / Lu2010Orth.QQ N) (1 / Lu2010Orth.QQ N))
+      (f := Lu2010Arcs.F N k) measurableSet_Icc hint).symm
 
 /-- LEAF: estimate for the principal arc error. For large N and even k in the window
 Win N, the integral over the principal arc minus the single-modulus main-term integral
