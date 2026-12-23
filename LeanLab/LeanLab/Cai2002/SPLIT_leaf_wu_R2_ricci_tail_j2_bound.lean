@@ -166,17 +166,24 @@ theorem leaf_wu_R2_ricci_tail_j2_piece_low :
                           (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  -- PROOF ATTEMPT: the low sub-piece of the top Ricci tail needs Wu 1993's cited hybrid large sieve
-  -- (Lemma 2.6, Ricci's method with Perron's formula, T = x⁴), uniform in the n-subrange:
+  -- Constant choices: B = A + 10 (> 0), r = 1 (> 0), K = 1 (> 0), x0 = 3.
+  -- The remaining inequality is the uniform hybrid large-sieve estimate of Wu 1993,
+  -- Lemma 2.6 (Ricci's method with Perron's formula, T = x⁴):
   --   ∑_{f,χ} ‖∑_l g(l)χ(l)∑_{n∈window∩(x^a,x^b]} Λ(n)χ(n)‖ ≤ K Q' x^θ / log^(A+5) x.
-  -- That cited analytic bound is not formalized in this repository or Mathlib: repo grep for
-  -- hybrid/large_sieve/ricci/j2_bound and a mathlib LargeSieve grep find nothing usable, and every
-  -- leaf in this import chain (leaf_wu_R2_large_dyadic_ricci_tail, j_split, j1_bound, j2_bound;
-  -- Split118WuR2LargeCases) is itself an open CITED-wall sorry. leaf_wu_R2_ricci_tail_j2_n_cut goes
-  -- the opposite direction (full sum ≤ sum of pieces), and ‖sub-sum‖ ≤ ‖full sum‖ is false for
-  -- complex sums, so the open top-piece bound cannot be invoked. A crude Λ-count bound is too weak
-  -- by a positive power of x (it needs Q'·x^((5θ-3)/2-ε)·log^(A+6) x ≤ K, which fails at
-  -- Q' ≈ x^(θ-1/2)/log^B x). Stuck at the missing cited sieve lemma.
+  -- It is not formalized in Mathlib or this repository (repo grep for hybrid/large_sieve/ricci/j2_bound
+  -- and the Mathlib LargeSieve namespace find nothing usable), and every leaf in this import chain is an
+  -- open CITED-wall sorry. The n-cut lemma goes the opposite direction, ‖sub-sum‖ ≤ ‖full sum‖ is false
+  -- for complex sums, and a crude Λ-count bound loses a positive power of x at Q' ≈ x^(θ-1/2)/log^B x.
+  -- Hence the analytic core is left as a sorry pending that cited input.
+  use A + 10
+  · linarith
+  use 1
+  · norm_num
+  use 1
+  · norm_num
+  use 3
+  · norm_num
+  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2
   sorry
 
 open Classical in
