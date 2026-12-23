@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_display16_17_1122
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_centre_lower1122
 
 /-!
 A further split of the two HARD leaves `iwaniec_lemma9_circle16_1122` and
@@ -345,6 +345,60 @@ private lemma lpz_sum_rpow_bound (q : ℕ) (hq : 3 ≤ q) (γ l η : ℝ)
           _ ≤ 6 + 6 * Real.log l := by
               nlinarith [Real.log_two_gt_d9, hloglle]
 
+/-- Size facts for the Iwaniec parameters, same as `iwaniec_params1122` in the display file. -/
+theorem iwaniec_params_for_circles_t11938 (q : ℕ) (hq : 3 ≤ q) (γ l η θ : ℝ)
+    (hl : l = Real.log ((q : ℝ) * (|γ| + 3)))
+    (hη : η = (Real.sqrt l * Real.log (2 * l) ^ (3 / 4 : ℝ))⁻¹)
+    (hθ : θ = 1 / (4 * 10 ^ 4 * (Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) +
+      (l * Real.log (2 * l)) ^ (3 / 4 : ℝ)))) :
+    0 < θ ∧ θ ≤ 1 / 25 ∧ 0 < η ∧ 12 * θ < η := by
+  have hq' : (3 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have ht : 0 ≤ |γ| := abs_nonneg _
+  have hbase : (9 : ℝ) ≤ (q : ℝ) * (|γ| + 3) := by nlinarith
+  have he1 : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have he2 : Real.exp 2 < 9 := by
+    have : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+    rw [this]; nlinarith [Real.exp_pos 1]
+  have hl2 : 2 ≤ l := by
+    rw [hl, Real.le_log_iff_exp_le (by linarith)]
+    linarith
+  have hL1 : 1 ≤ Real.log (2 * l) := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    linarith
+  set L := Real.log (2 * l) with hL
+  have hd : (1 : ℝ) ≤ ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) := by
+    have : 0 < ∏ p ∈ q.primeFactors, p :=
+      Finset.prod_pos (fun p hp => (Nat.prime_of_mem_primeFactors hp).pos)
+    exact_mod_cast this
+  have hlogd : 0 ≤ Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) := Real.log_nonneg hd
+  set D := Real.log ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) with hD
+  have hl0 : (0 : ℝ) ≤ l := by linarith
+  have hL0 : (0 : ℝ) ≤ L := by linarith
+  have hsplit : (l * L) ^ (3 / 4 : ℝ) = l ^ (3 / 4 : ℝ) * L ^ (3 / 4 : ℝ) :=
+    Real.mul_rpow hl0 hL0
+  have hlpow : l ^ (1 / 2 : ℝ) ≤ l ^ (3 / 4 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+  have hsqrt : Real.sqrt l = l ^ (1 / 2 : ℝ) := Real.sqrt_eq_rpow l
+  have hLpow : 1 ≤ L ^ (3 / 4 : ℝ) := Real.one_le_rpow hL1 (by norm_num)
+  have hlhalf : 1 ≤ l ^ (1 / 2 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
+  have hl34 : 1 ≤ l ^ (3 / 4 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
+  have hP : 1 ≤ (l * L) ^ (3 / 4 : ℝ) := by
+    rw [hsplit]; exact one_le_mul_of_one_le_of_one_le hl34 hLpow
+  have hden : 1 ≤ D + (l * L) ^ (3 / 4 : ℝ) := by linarith
+  have hθpos : 0 < θ := by rw [hθ]; positivity
+  have hθle : θ ≤ 1 / 25 := by
+    rw [hθ, div_le_div_iff₀ (by positivity) (by norm_num)]
+    linarith
+  set E := l ^ (1 / 2 : ℝ) * L ^ (3 / 4 : ℝ) with hE
+  have hEpos : 1 ≤ E := by rw [hE]; exact one_le_mul_of_one_le_of_one_le hlhalf hLpow
+  have hηE : η = 1 / E := by rw [hη, hsqrt, hE]; exact (one_div _).symm
+  have hηpos : 0 < η := by rw [hηE]; positivity
+  have hEle : E ≤ (l * L) ^ (3 / 4 : ℝ) := by
+    rw [hsplit, hE]
+    exact mul_le_mul_of_nonneg_right hlpow (by linarith)
+  refine ⟨hθpos, hθle, hηpos, ?_⟩
+  rw [hθ, hηE, mul_one_div, div_lt_div_iff₀ (by positivity) (by linarith)]
+  linarith
 
 /-- LEAF: Iwaniec 1974 page 101, Lemma 8, as page 102 uses it for Lemma 9 and page 103 in the circle before display (16).
 Class: HARD.
@@ -525,7 +579,7 @@ theorem iwaniec_lemma9_circle16_1122_split (q : ℕ) (hq : 3 ≤ q) (χ : Dirich
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     ‖Lfun481 χ s‖ ≤ M := by
-  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
   have hq0 : q ≠ 0 := by omega
   have hre : 1 - η < s.re := by
     have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s)
@@ -557,7 +611,7 @@ theorem iwaniec_lemma9_circle17_1122_split (q : ℕ) (hq : 3 ≤ q) (ψ : Dirich
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) (η / 2)) :
     ‖Lfun481 ψ s‖ ≤ 2 * M := by
-  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
   have hq0 : q ≠ 0 := by omega
   have hre : 1 - η < s.re := by
     have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s)

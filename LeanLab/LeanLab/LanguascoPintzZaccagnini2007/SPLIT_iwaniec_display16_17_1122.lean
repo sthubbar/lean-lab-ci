@@ -1,4 +1,5 @@
 import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_centre_lower1122
+import LeanLab.LanguascoPintzZaccagnini2007.SPLIT_iwaniec_lemma8_1122
 
 /-!
 A further split of the two HARD leaves `iwaniec_display16_1122` and `iwaniec_display17_1122` of
@@ -976,7 +977,26 @@ theorem iwaniec_lemma9_circle16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCha
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     ‖Lfun481 χ s‖ ≤ M := by
-  sorry
+  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
+  have hq0 : q ≠ 0 := by omega
+  have hre : 1 - η < s.re := by
+    have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s)
+    have h0 : ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s).re = 1 + 5 * θ - s.re := by
+      simp
+    rw [Metric.mem_ball, dist_comm, dist_eq_norm] at hs
+    linarith
+  have hE := iwaniec_euler_factors1122 hq0 χ hχ η s hre
+  have h8 := iwaniec_lemma8_circle16_1122_split q hq χ hχ γ l η θ hl hη hθ s hs
+  have hN := iwaniec_lemma9_numeric1122 q hq γ l η M hl hη hM
+  set P := ∏ p ∈ q.primeFactors, (1 + (p : ℝ) ^ (η - 1)) with hP
+  set A := ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ))
+  have hPnn : 0 ≤ P := Finset.prod_nonneg (fun p _ => by positivity)
+  have hLs : ‖Lfun481 χ.primitiveCharacter s‖ ≤ η⁻¹ * A := by
+    rw [le_inv_mul_iff₀ hηpos]; exact h8
+  calc ‖Lfun481 χ s‖ ≤ ‖Lfun481 χ.primitiveCharacter s‖ * P := hE
+    _ ≤ η⁻¹ * A * P := mul_le_mul_of_nonneg_right hLs hPnn
+    _ = η⁻¹ * P * A := by ring
+    _ ≤ M := hN
 
 /-- LEAF: Iwaniec 1974 page 103, Lemma 9 as applied before display (17).
 Class: HARD.
@@ -993,7 +1013,26 @@ theorem iwaniec_lemma9_circle17_1122 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletCha
       (l * Real.log (2 * l)) ^ (3 / 4 : ℝ))))
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) (η / 2)) :
     ‖Lfun481 ψ s‖ ≤ 2 * M := by
-  sorry
+  obtain ⟨hθpos, _, hηpos, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
+  have hq0 : q ≠ 0 := by omega
+  have hre : 1 - η < s.re := by
+    have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s)
+    have h0 : ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s).re = 1 + 5 * θ - s.re := by
+      simp
+    rw [Metric.mem_ball, dist_comm, dist_eq_norm] at hs
+    linarith
+  have hE := iwaniec_euler_factors1122 hq0 ψ hψ η s hre
+  have h8 := iwaniec_lemma8_circle17_1122_split q hq ψ hψ γ l η θ hl hη hθ s hs
+  have hN := iwaniec_lemma9_numeric1122 q hq γ l η M hl hη hM
+  set P := ∏ p ∈ q.primeFactors, (1 + (p : ℝ) ^ (η - 1)) with hP
+  set A := ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ))
+  have hPnn : 0 ≤ P := Finset.prod_nonneg (fun p _ => by positivity)
+  have hLs : ‖Lfun481 ψ.primitiveCharacter s‖ ≤ η⁻¹ * (2 * A) := by
+    rw [le_inv_mul_iff₀ hηpos]; exact h8
+  calc ‖Lfun481 ψ s‖ ≤ ‖Lfun481 ψ.primitiveCharacter s‖ * P := hE
+    _ ≤ η⁻¹ * (2 * A) * P := mul_le_mul_of_nonneg_right hLs hPnn
+    _ = 2 * (η⁻¹ * P * A) := by ring
+    _ ≤ 2 * M := by linarith
 
 /-- The size facts of page 102 for the parameters: `0 < θ ≤ 1/25`, `0 < η` and `12 θ < η`,
 the last because `θ = η / (400 log M)` and `log M ≥ 100`. -/
