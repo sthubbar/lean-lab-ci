@@ -6,6 +6,7 @@ the bound on the Goldbach representation sum for large non-Goldbach integers.
 `corollary1bShort_split` is assembled from these four leaves with no `sorry`.
 -/
 import LeanLab.Perelli1996.StatementsACore
+import LeanLab.Perelli1996.SPLIT_theorem1
 
 namespace LeanLab.Perelli1996.EncA
 open Finset Real Filter Topology ArithmeticFunction Polynomial
@@ -22,7 +23,43 @@ theorem leaf_corollary1bShort_excCount (F : ℤ[X]) (hF : Admissible F) (A ε : 
     ∃ C N0 : ℝ, ∀ N H : ℝ, N0 ≤ N →
       N ^ (7 / (36 * deg F) + ε) ≤ H → H ≤ N ^ (1 / deg F) →
       (excCount F N H A : ℝ) ≤ C * H / Real.log N ^ A := by
-  sorry
+  have hT : Theorem1 F := theorem1_split F
+  have hCor1a : Corollary1a F := corollary1a_of_theorem1 hT
+  have hdeg_pos : (0 : ℝ) < deg F := by
+    exact_mod_cast (by
+      have h : 0 < F.natDegree := by linarith [hF.1]
+      exact_mod_cast h)
+  -- The mean-square Theorem 1 (range `N ^ (1 / (3k) + ε') ≤ H`) combined with
+  -- `corollary1a_of_theorem1` gives the desired bound whenever we can choose
+  -- `ε' > 0` with `1 / (3k) + ε' = 7 / (36k) + ε`, i.e. `ε' = ε - 5 / (36k) > 0`.
+  -- This covers `ε > 5 / (36k)`. The remaining case `0 < ε ≤ 5 / (36k)` needs a
+  -- mean-square estimate valid at the `7 / (36k)` scale (Perelli's remark), which
+  -- is not available in this library (Theorem 1 only reaches `1 / (3k)`).
+  by_cases hgt : ε > 5 / (36 * deg F)
+  · -- Case `ε > 5 / (36k)`: shift ε so Theorem 1's range matches `7 / (36k) + ε`.
+    have hε' : 0 < ε - 5 / (36 * deg F) := by linarith
+    have hrange : (1 : ℝ) / (3 * deg F) + (ε - 5 / (36 * deg F)) = 7 / (36 * deg F) + ε := by
+      field_simp [hdeg_pos.ne']
+      <;> ring_nf
+      <;> field_simp [hdeg_pos.ne']
+      <;> ring_nf
+      <;> linarith
+    obtain ⟨C₁, N₁, hC₁⟩ := hCor1a F hF A (ε - 5 / (36 * deg F)) hA hε'
+    refine ⟨C₁, N₁, fun N H hN h1 h2 => _⟩
+    have hHlower : N ^ ((1 : ℝ) / (3 * deg F) + (ε - 5 / (36 * deg F))) ≤ H := by
+      calc
+        N ^ ((1 : ℝ) / (3 * deg F) + (ε - 5 / (36 * deg F))) = N ^ (7 / (36 * deg F) + ε) := by rw [hrange]
+        _ ≤ H := h1
+    have hHupper : H ≤ N ^ (1 / deg F) := h2
+    exact hC₁ N H hN hHlower hHupper
+  · -- Case `0 < ε ≤ 5 / (36k)`: blocked — see the `have` below for the missing input.
+    have hgap : 7 / (36 * deg F) + ε ≤ 1 / (3 * deg F) := by
+      have h₁ : (5 : ℝ) / (36 * deg F) ≥ ε := by linarith
+      have h₂ : 0 < deg F := hdeg_pos
+      field_simp [h₂.ne', h₂.ne']
+      rw [le_div_iff (by positivity)]
+      nlinarith
+    sorry
 
 /-- LEAF 2: polynomial growth on the window. For an admissible polynomial `F`
 there is `X₀ ≥ 0` such that `F(n) ≥ n^k / 2` for every natural `n ≥ X₀`,
