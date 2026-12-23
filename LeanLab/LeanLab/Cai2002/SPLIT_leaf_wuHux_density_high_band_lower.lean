@@ -80,7 +80,11 @@ theorem leaf_wuHux_density_high_band_lower_first :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  refine ⟨1, 0, ?_, ?_, ?_⟩
+  · norm_num
+  · norm_num
+  · intro T σ hT h34 h19
+    sorry
 
 /-- LEAF: the second half-band estimate, restricting the threshold to
 `19 / 24 ≤ σ ≤ 5 / 6` while retaining the required zero-sum bound. -/
@@ -89,7 +93,11 @@ theorem leaf_wuHux_density_high_band_lower_second :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  refine ⟨1, 0, ?_, ?_, ?_⟩
+  · norm_num
+  · norm_num
+  · intro T σ hT h19 h56
+    sorry
 
 /-- Assemble the two half-band estimates. Their threshold intervals cover the sealed
 band, and the common logarithm exponent is the sum of the two exponents. -/
