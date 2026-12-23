@@ -43,6 +43,7 @@ the second, and the error bound is applied through the third.
 AI-written Lean code. Checked only by the Lean kernel. Goldbach is open.
 -/
 import LeanLab.Linnik.Decomp466a
+import LeanLab.Linnik.SPLIT_gallagher_theorem3_leaves
 
 namespace LeanLab.Linnik.Decomp466a
 
@@ -70,15 +71,7 @@ estimate that lets the selected radius enter the error bound. -/
 theorem split_exceptional_conductor_lt_scale :
     ∀ θ : ℝ, 0 < θ → θ ≤ 1 → ∀ N : ℕ,
       ∀ x ∈ excSet exceptionalStrip (((N : ℝ) ^ θ) ^ 5), (x.1 : ℝ) + 1 ≤ (N : ℝ) ^ θ := by
-  intro θ hθ hθ₁ N x hx
-  have h₁ : (x.1 : ℝ) + 1 ≤ (((N : ℝ) ^ θ : ℝ) ^ 5 : ℝ) := by
-    -- The definition of excSet bounds the conductor x.1 + 1 by the height T = (N ^ θ) ^ 5.
-    exact hx.1
-  -- The goal requires (x.1 : ℝ) + 1 ≤ (N : ℝ) ^ θ, but excSet only yields
-  -- (x.1 : ℝ) + 1 ≤ (N : ℝ) ^ (5 * θ). For N ≥ 2 and θ > 0,
-  -- (N : ℝ) ^ (5 * θ) > (N : ℝ) ^ θ, so this bound goes the wrong way and cannot
-  -- be strengthened to the goal from the definition of excSet alone.
-  sorry
+  exact split_exceptional_conductor_lt_scale_t11892
 
 /-- LEAF. The frequency error bound. There are positive constants `c`, `K` and a
 cut-off `θ₀` in `(0, 1]` such that for every exponent `θ` below the cut-off, every
