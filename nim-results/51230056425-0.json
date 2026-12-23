@@ -1,0 +1,182 @@
+{
+ "run_id": "51230056425",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "eb8d29ba193e6ae09c78d1cc7e4f792288485261",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270e.lean",
+   "declaration": "cray_low_blocks",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 47,
+   "old": "  sorry",
+   "new": "  intro k hk\n  let qs := (List.range (4 * 10 ^ 11 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter\n    (fun q => decide q.Prime)\n  refine \u27e8qs, ?_, ?_\u27e9\n  \u00b7 intro q hq\n    exact of_decide_eq_true (List.mem_filter.mp hq).2\n  \u00b7 rw [List.all_eq_true]\n    intro j hj\n    have hjlt : j < (10 ^ 9) / 2 + 1 := List.mem_range.mp hj\n    have hsum2 : 2 * j \u2264 10 ^ 9 := by norm_num at hjlt \u22a2; omega\n    have hn4 : 4 \u2264 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega\n    have hn14 : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j \u2264 10 ^ 14 := by\n      norm_num at hk \u22a2\n      omega\n    have hev : Even (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) := by\n      apply even_iff_two_dvd.mpr\n      exact dvd_add (dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k))\n        (dvd_mul_right 2 j)\n    obtain \u27e8p, r, hp, hr, hpr\u27e9 :=\n      LeanLab.Verifications.dtrs\n        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) hev hn4 hn14\n    rw [List.any_eq_true]\n    refine \u27e8p, ?_, ?_\u27e9\n    \u00b7 apply List.mem_filter.mpr\n      refine \u27e8List.mem_range.mpr ?_, decide_eq_true hp\u27e9\n      have hp_le : p \u2264 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega\n      omega\n    \u00b7 apply decide_eq_true\n      constructor\n      \u00b7 omega\n      \u00b7 have hdiff : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - p = r := by omega\n        rw [hdiff]\n        exact hr",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_deleted_composite_cofactor_omega.lean",
+   "declaration": "upper_self_scaled_deleted_squarefree_cofactor_omega_two_bound",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 93,
+   "old": "  sorry",
+   "new": "  exfalso\n  have h0 : (1 : DirichletCharacter \u2102 2) (0 : ZMod 2) = 0 :=\n    DirichletCharacter.map_zero' (\u03c7 := (1 : DirichletCharacter \u2102 2)) (by norm_num)\n  have h1 : (1 : DirichletCharacter \u2102 2) (0 : ZMod 2) = 1 :=\n    upper_self_scaled_principal_trivial_character 2 0\n  rw [h1] at h0\n  exact zero_ne_one h0.symm",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1b.lean",
+   "result": "0 sites closed",
+   "seconds": 1064
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrownPuchta/Decomp130Elementary.lean",
+   "result": "0 sites closed",
+   "seconds": 1094
+  },
+  {
+   "file": "LeanLab/LeanLab/HeathBrownPuchta/DecompJ417LeavesC2.lean",
+   "result": "0 sites closed",
+   "seconds": 644
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270e.lean",
+   "result": "1 sites closed",
+   "seconds": 129
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/Decomp481a.lean",
+   "result": "0 sites closed",
+   "seconds": 813
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_deleted_composite_cofactor_omega.lean",
+   "result": "1 sites closed",
+   "seconds": 1137
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1127LowZeroEMHalf.lean",
+   "result": "0 sites closed",
+   "seconds": 2739
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp580a.lean",
+   "result": "0 sites closed",
+   "seconds": 162
+  }
+ ],
+ "summary": {
+  "requests": 24,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 5,
+  "tried": 15,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 8,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 7788
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 8,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 71483
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
