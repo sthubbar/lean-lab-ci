@@ -164,6 +164,22 @@ theorem leaf_landau_page_unique {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8)
     have h₂ : False := by sorry
     exact h₂
 
+/-- At sigma = 1 the zero rectangle is empty, independently of the L-function. -/
+theorem montgomery_endpoint_t11949 (q : ℕ) [NeZero q] (T : ℝ)
+    (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hZ : ∀ χ ρ, ρ ∈ Z χ → DirichletCharacter.LFunction χ ρ = 0 ∧
+      (1 : ℝ) ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) :
+    (∑ χ : DirichletCharacter ℂ q, ((Z χ).card : ℝ)) = 0 := by
+  have hempty : ∀ χ, Z χ = ∅ := by
+    intro χ
+    apply Finset.eq_empty_of_forall_notMem
+    intro ρ hρ
+    obtain ⟨_, hlo, hhi, _⟩ := hZ χ ρ hρ
+    exact (not_lt_of_ge hlo) hhi
+  simp [hempty]
+
+#print axioms montgomery_endpoint_t11949
+
 /-- LEAF: page 19, "a zero density result of Montgomery [21], Theorem 12.1:
 `Σ_χ N(σ, x, χ) ≪ (qx)^(3(1-σ)) L^14`". P0069 Baker Harman Pintz 1997 page 19. CITED from
 H. L. Montgomery, Topics in Multiplicative Number Theory, Lecture Notes in Mathematics 227,
@@ -179,6 +195,22 @@ theorem leaf_montgomery_12_1 :
           |ρ.im| ≤ T) →
         (∑ χ : DirichletCharacter ℂ q, ((Z χ).card : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (3 * (1 - σ)) * Real.log ((q : ℝ) * T) ^ 14 := by
+  suffices hstrict : ∃ C : ℝ, 0 < C ∧
+      ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 4 / 5 ≤ σ → σ < 1 →
+        ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+          (∀ χ ρ, ρ ∈ Z χ → DirichletCharacter.LFunction χ ρ = 0 ∧
+            σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
+          (∑ χ : DirichletCharacter ℂ q, ((Z χ).card : ℝ)) ≤
+            C * ((q : ℝ) * T) ^ (3 * (1 - σ)) *
+              Real.log ((q : ℝ) * T) ^ 14 by
+    obtain ⟨C, hC, hbound⟩ := hstrict
+    refine ⟨C, hC, ?_⟩
+    intro q _ T σ hT hlo hhi Z hZ
+    rcases lt_or_eq_of_le hhi with hlt | rfl
+    · exact hbound q T σ hT hlo hlt Z hZ
+    · rw [montgomery_endpoint_t11949 q T Z hZ]
+      positivity
+  -- The remaining strict-strip estimate is the CITED Montgomery input.
   sorry
 
 /-- Membership in the page 19 set `excSet` for a positive modulus. PROVED. -/

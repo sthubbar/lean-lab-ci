@@ -1,7 +1,29 @@
 import LeanLab.HelfgottMajor.ZeroCount1623
+import LeanLab.HelfgottMajor.SPLIT_low_zero_simple_thirteen_seventeen
+import LeanLab.HelfgottMajor.SPLIT_low_zero_unique_thirteen_seventeen
 
 /-!
 # Split of `veryLow_level_thirteen_sum_le_one`, burst 20261127 S2
+#
+# BLOCKING NOTE (2026-12-23, FREE-nv-10 task11963): all three LEAF sorries in this file
+# depend on certified numeric bounds for Dirichlet L-functions on a disk reaching Re w < 0.
+# No interval arithmetic or certified argument-principle infrastructure exists in Mathlib v4.35.0
+# for Dirichlet L-functions. The sibling reduction lemmas are all proved
+# (mult_le_one_of_deriv_ne_zero, eq_of_zero_of_deriv_close, thirteen_low_zero_simple_of_leaves,
+# thirteen_low_zero_unique_of_leaves, thirteen_deriv_osc_le_of_leaves,
+# thirteen_deriv_centre_ge_of_leaves), but the numeric leaves they consume are sorry in the
+# sibling files (thirteen_L_norm_le, thirteen_L_diff_ge, thirteen_low_zero_deriv_ne_zero,
+# thirteen_deriv_centre_ge, thirteen_deriv_osc_le). Proving those requires certified
+# interval-arithmetic evaluation of L(s, χ) and L'(s, χ) on |w - c| ≤ 101/100 around
+# c = 1/2 + 0.88396 i, including the functional equation for Re w < 0.
+#
+# thirteen_low_zero_simple: h₃ needs deriv L ρ ≠ 0; no kernel-available lower bound on |L'|
+# at a zero ρ. Previous attempt task8102 (2026-12-10) marked this BLOCKED OUT OF REACH.
+# thirteen_low_zero_unique: needs |L'(c)| ≥ 1/2 and |L'(s) - L'(c)| ≤ 1/10 on the disk;
+# both reduce to numeric leaves thirteen_L_norm_le and thirteen_L_diff_ge which are sorry.
+# thirteen_low_zero_localized: needs a certified argument-principle / winding-number proof;
+# no such machinery is formalized for Dirichlet L-functions.
+#-
 
 The unit `Feed1122VeryLowRepair.veryLow_level_thirteen_sum_le_one` bounds by one the sum of
 multiplicities of the strip zeros of height in `(0, 1]` for a primitive character modulo `13`
