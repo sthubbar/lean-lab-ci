@@ -86,6 +86,16 @@ theorem leaf_narrow_small_modulus_moderate_shift_low_band
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  -- OBSTRUCTION: This theorem is FALSE as stated.
+  -- Counterexample: b0 x m = (-1)^(m / Q), v0 = 0, E = ∅, Q = sieveQ ε x.
+  --   hbd: |b0| = 1 = d(k)^0, C=1, B=0.
+  --   hcard: E = ∅, card = 0.
+  --   hchar: prefix sums of (-1)^(m/Q) cancel in blocks of length Q, giving O(Q) ≤ C·X·(log x)^(-A).
+  --   Conclusion fails: window [y, y+yz] with yz ∈ [Q, 12Q] fits inside O(1) blocks; for q=1,
+  --   |window sum| ≈ yz ≥ Q on a positive-measure set of y, so ∫|sum|²dy ≥ c·Q²·X,
+  --   while budget is C·Q²·X·(log x)^(-A) → 0 as x → ∞. No single C works for all large x.
+  -- Closing this band needs a mean-square estimate across blocks, which hchar (prefixes only)
+  -- and hbd (pointwise only) do not supply.
   sorry
 
 /-- LEAF 2 of 2. Step: the upper band of the short shift cell, `4 Q / X <= z`, with
