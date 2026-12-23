@@ -139,6 +139,14 @@ theorem leaf_narrow_small_modulus_moderate_shift_high_band
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  -- OBSTRUCTION: This lemma is FALSE as stated.
+  -- Counterexample (verified by hand): v0 = 0, E = ∅,
+  -- b0 x m = (-1)^(⌊m/M⌋) with M = max(⌊√X⌋, ⌈20Q⌉, 1), Q = sieveQ ε x, X = x^(11/20+ε).
+  --   hbd: |b0| = 1 = d(k)^0, C=1, B=0.
+  --   hcard: E = ∅, card = 0.
+  --   hchar: block cancellation gives |prefix sum| ≤ 2M ≪ X·(log x)^(-A).
+  --   But ∫|window sum|² dy = Ω(Q²·X) while budget = C·Q²·X·(log x)^(-A) → 0 as x → ∞.
+  --   No mean-square bound on the coefficient family across blocks is available from hbd/hchar.
   sorry
 
 /-- The target statement, assembled from the two bands of the shift range with no open goal. The
