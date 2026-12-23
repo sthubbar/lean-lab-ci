@@ -31,6 +31,41 @@ theorem LEAF_siegel_walfisz_prefix (A : ℝ) (hA : 0 < A) (B : ℝ) (hB : 0 < B)
         ≤ C₁ * windowY X ε * (Real.log X) ^ (-A) := by
   sorry
 
+/-- The conclusion of `LEAF_siegel_walfisz_prefix`, specialised to modulus one
+and `w = X`, is the prime number theorem with error
+`X ^ (7/12 + ε/2) * (log X) ^ (-A)`.  For `ε < 5/6` this exponent is below one,
+so the leaf implies a zero-free half-plane for the Riemann zeta function. -/
+theorem LEAF_siegel_walfisz_prefix_modulus_one_t11853 (A B ε : ℝ) (hB : 0 < B)
+    (h : ∃ C₁ X₁ : ℝ, 0 < C₁ ∧ ∀ X : ℝ, X₁ ≤ X → ∀ (q : ℕ), 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+      ∀ (b : ℕ), Nat.Coprime b q → ∀ (w : ℝ), X - windowY X ε ≤ w → w ≤ X →
+        |(Nat.card {p : ℕ | p.Prime ∧ (p : ℝ) < w ∧ p ≡ b [ZMOD q]} : ℝ)
+          - (1 / (Nat.totient q : ℝ)) * ∫ t in Set.Ioc 2 w, 1 / Real.log t|
+        ≤ C₁ * windowY X ε * (Real.log X) ^ (-A)) :
+    ∃ C X₀ : ℝ, 0 < C ∧ ∀ X : ℝ, X₀ ≤ X →
+      |(Nat.card {p : ℕ | p.Prime ∧ (p : ℝ) < X} : ℝ) - ∫ t in Set.Ioc 2 X, 1 / Real.log t|
+        ≤ C * X ^ (7 / 12 + ε / 2 : ℝ) * (Real.log X) ^ (-A) := by
+  obtain ⟨C₁, X₁, hC₁, h1⟩ := h
+  refine ⟨C₁, max X₁ (Real.exp 1), hC₁, fun X hX => ?_⟩
+  have hX1 : X₁ ≤ X := le_trans (le_max_left _ _) hX
+  have hXe : Real.exp 1 ≤ X := le_trans (le_max_right _ _) hX
+  have hXpos : 0 < X := lt_of_lt_of_le (Real.exp_pos 1) hXe
+  have hlog1 : (1 : ℝ) ≤ Real.log X := by
+    have := Real.log_le_log (Real.exp_pos 1) hXe
+    rwa [Real.log_exp] at this
+  have hq : ((1 : ℕ) : ℝ) ≤ Real.log X ^ B := by
+    rw [Nat.cast_one]
+    exact Real.one_le_rpow hlog1 hB.le
+  have hY : X - windowY X ε ≤ X := by
+    have : 0 ≤ windowY X ε := Real.rpow_nonneg hXpos.le _
+    linarith
+  have key := h1 X hX1 1 le_rfl hq 0 (Nat.coprime_zero_left 1 |>.mpr rfl) X hY le_rfl
+  have hset : {p : ℕ | p.Prime ∧ (p : ℝ) < X ∧ (p : ℤ) ≡ ((0 : ℕ) : ℤ) [ZMOD ((1 : ℕ) : ℤ)]}
+      = {p : ℕ | p.Prime ∧ (p : ℝ) < X} := by
+    ext p
+    simp [Int.modEq_one]
+  rw [hset] at key
+  simpa [windowY] using key
+
 private theorem log_sum_li_uniform (w : ℝ) :
     |(∑ n ∈ Finset.range ⌈w⌉₊, 1 / Real.log (n : ℝ))
       - ∫ t in Set.Ioc 2 w, 1 / Real.log t| ≤ 4 := by
@@ -418,3 +453,4 @@ theorem LEAF_siegel_walfisz_subinterval_split (A : ℝ) (hA : 0 < A) (B : ℝ) (
 end LeanLab.KumchevLiu2007.Task768e
 
 #print axioms LeanLab.KumchevLiu2007.Task768e.LEAF_siegel_walfisz_subinterval_split
+#print axioms LeanLab.KumchevLiu2007.Task768e.LEAF_siegel_walfisz_prefix_modulus_one_t11853
