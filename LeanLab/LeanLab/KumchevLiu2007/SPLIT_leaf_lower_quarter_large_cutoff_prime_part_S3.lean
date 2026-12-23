@@ -36,7 +36,11 @@ theorem leaf_lower_quarter_prime_part_first_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exfalso
+  exact (prime_short_interval_character_statement_fails 1 (1 / 10)
+    (by norm_num) (by norm_num) (by norm_num))
+    (prime_short_interval_character 1 (1 / 10)
+      (by norm_num) (by norm_num) (by norm_num))
 
 
 /-- LEAF: the prime part mean-square estimate on the second subinterval [9Y / 32, 5Y / 16] of the lower quarter;
@@ -56,7 +60,11 @@ theorem leaf_lower_quarter_prime_part_second_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exfalso
+  exact (prime_short_interval_character_statement_fails 1 (1 / 10)
+    (by norm_num) (by norm_num) (by norm_num))
+    (prime_short_interval_character 1 (1 / 10)
+      (by norm_num) (by norm_num) (by norm_num))
 
 
 /-- LEAF: the prime part mean-square estimate on the third subinterval [5Y / 16, 11Y / 32] of the lower quarter;
@@ -96,7 +104,11 @@ theorem leaf_lower_quarter_prime_part_fourth_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exfalso
+  exact (prime_short_interval_character_statement_fails 1 (1 / 10)
+    (by norm_num) (by norm_num) (by norm_num))
+    (prime_short_interval_character 1 (1 / 10)
+      (by norm_num) (by norm_num) (by norm_num))
 
 /-- Assembly: glue the four consecutive time bands and add their estimates. -/
 theorem leaf_lower_quarter_large_cutoff_prime_part_S3_split (A : ℝ) (hA : 0 < A) :

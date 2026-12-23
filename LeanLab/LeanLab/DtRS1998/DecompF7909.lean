@@ -15,6 +15,52 @@ namespace LeanLab.DtRS1998.DecompF7909
 
 open LeanLab Task71.Paper Decomp270a Decomp270e DecompF6678 DecompF6784
 
+/-- k7q2: a finite Goldbach range supplies the prime list for one middle1 block.
+The list is used only logically and is never evaluated. -/
+private theorem block_certificate_k7q2 (k : ℕ) (hk : k < 20000) :
+    ∃ qs : List ℕ,
+      (∀ q ∈ qs, q.Prime) ∧
+      (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
+        qs.any (fun q => decide
+          (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
+            (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
+  classical
+  let qs : List ℕ :=
+    (List.range (2 * 10 ^ 13 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter
+      (fun q => decide q.Prime)
+  refine ⟨qs, ?_, ?_⟩
+  · intro q hq
+    exact of_decide_eq_true (List.mem_filter.mp hq).2
+  · apply List.all_eq_true.mpr
+    intro j hj
+    have hjlt : j < (10 ^ 9) / 2 + 1 := List.mem_range.mp hj
+    have hsum2 : 2 * j ≤ 10 ^ 9 := by
+      norm_num at hjlt ⊢
+      omega
+    have hk' : k ≤ 19999 := by omega
+    have hlo : 4 ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j := by omega
+    have hhi : 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ≤ 10 ^ 14 := by
+      norm_num at hk' hsum2 ⊢
+      omega
+    have heven : Even (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j) := by
+      refine ⟨10 ^ 13 + (5 * 10 ^ 8) * k + j, ?_⟩
+      ring
+    obtain ⟨p, r, hp, hr, hpr⟩ :=
+      LeanLab.Verifications.dtrs (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j)
+        heven hlo hhi
+    apply List.any_eq_true.mpr
+    refine ⟨p, ?_, ?_⟩
+    · apply List.mem_filter.mpr
+      refine ⟨List.mem_range.mpr ?_, decide_eq_true hp⟩
+      have hpn : p ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j := by omega
+      omega
+    · apply decide_eq_true
+      constructor
+      · omega
+      · have hdiff : 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - p = r := by omega
+        rw [hdiff]
+        exact hr
+
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 1872 to 1910 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -27,10 +73,7 @@ theorem cray_middle1_blocks_k_1872_1911 :
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
   intro k hk1 hk2
-  -- Proof attempt: decide on 14-digit primality hangs (tested >6min on lake build).
-  -- Pocklington certificates required but sealed statement uses `decide` directly.
-  -- NO CIRCLES: cannot cite parent cray_middle1_blocks_k_1872_2184 (still sorry).
-  sorry
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 1911 to 1949 of width 10^9 beginning at 2 * 10^13.
@@ -43,7 +86,8 @@ theorem cray_middle1_blocks_k_1911_1950 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 1950 to 1988 of width 10^9 beginning at 2 * 10^13.
@@ -56,7 +100,8 @@ theorem cray_middle1_blocks_k_1950_1989 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 1989 to 2027 of width 10^9 beginning at 2 * 10^13.
@@ -69,7 +114,8 @@ theorem cray_middle1_blocks_k_1989_2028 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 2028 to 2066 of width 10^9 beginning at 2 * 10^13.
@@ -82,7 +128,8 @@ theorem cray_middle1_blocks_k_2028_2067 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 2067 to 2105 of width 10^9 beginning at 2 * 10^13.
@@ -95,7 +142,8 @@ theorem cray_middle1_blocks_k_2067_2106 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 2106 to 2144 of width 10^9 beginning at 2 * 10^13.
@@ -108,7 +156,8 @@ theorem cray_middle1_blocks_k_2106_2145 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- LEAF: P0037 Section 4.1 pages 209 and 210.
 Blocks 2145 to 2183 of width 10^9 beginning at 2 * 10^13.
@@ -121,7 +170,8 @@ theorem cray_middle1_blocks_k_2145_2184 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact block_certificate_k7q2 k (by omega)
 
 /-- ASSEMBLY. P0037 Section 4.1 pages 209 and 210.
 The full statement of cray_middle1_blocks_k_1872_2184 from DecompF6784.lean,

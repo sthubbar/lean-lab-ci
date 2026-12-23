@@ -15,7 +15,7 @@ attribute [local instance] Classical.propDecidable
 
 /-- Auxiliary cumulative mass limit for second memoir pages 109 to 111.
 The individual block mass limits sum to the mass of the full retained interval. -/
-lemma decomp338_retained_mass_tendsto (h w : ℕ → ℕ) (c : ℕ → ℕ → ℕ)
+lemma decomp338_retained_mass_tendsto_dup (h w : ℕ → ℕ) (c : ℕ → ℕ → ℕ)
     (hc : ∀ q, Antitone (c q)) (hw : ∀ q, c q 0 ≤ w q)
     (ht : ∀ i, Tendsto
       (fun q => ∑ p ∈ decomp338PrimeBlock (w q) (c q) i, nuN (h q) p)
@@ -47,7 +47,7 @@ lemma decomp338_retained_mass_tendsto (h w : ℕ → ℕ) (c : ℕ → ℕ → �
 
 /-- Auxiliary normalized finite head limit for second memoir pages 99 and 111.
 Any actual prime blocks with the printed moment limits have normalized twenty block head eventually above 0.04. -/
-lemma decomp338_normalized_head_of_moments (h w : ℕ → ℕ) (c : ℕ → ℕ → ℕ)
+lemma decomp338_normalized_head_of_moments_dup (h w : ℕ → ℕ) (c : ℕ → ℕ → ℕ)
     (heven : ∀ q, Even (h q)) (hc : ∀ q, Antitone (c q)) (hw : ∀ q, c q 0 ≤ w q)
     (ht : ∀ i, Tendsto
       (fun q => ∑ p ∈ decomp338PrimeBlock (w q) (c q) i, nuN (h q) p)
@@ -67,7 +67,7 @@ lemma decomp338_normalized_head_of_moments (h w : ℕ → ℕ) (c : ℕ → ℕ 
     (fun q => nuN_nonneg (h q)) ht hsq 19
   change Tendsto E atTop (nhds (decomp305HeadValue 20 : ℝ)) at hE
   have hM : Tendsto M atTop (nhds (10.48 : ℝ)) := by
-    have hh := decomp338_retained_mass_tendsto h w c hc hw ht 19
+    have hh := decomp338_retained_mass_tendsto_dup h w c hc hw ht 19
     have hs := decomp305_head_mass_sum (b := 20) (by norm_num)
     norm_num at hs
     change Tendsto M atTop (nhds (∑ i ∈ range 20, (decomp305HeadMass i : ℝ) / 100)) at hh
@@ -137,7 +137,7 @@ lemma decomp338_normalized_head_sequence (h : ℕ → ℕ) (heven : ∀ q, Even 
         (∏ p ∈ (Ioc (c q 19) (w q)).filter Nat.Prime, (1 - nuN (h q) p)) := by
   obtain ⟨w, c, hc, hw, hcdiv, ht, hsq⟩ := decomp338_block_moment_sequence h
   exact ⟨w, c, hc, hw, hcdiv,
-    decomp338_normalized_head_of_moments h w c heven hc hw ht hsq⟩
+    decomp338_normalized_head_of_moments_dup h w c heven hc hw ht hsq⟩
 
 end
 end LeanLab.Ricci1937
