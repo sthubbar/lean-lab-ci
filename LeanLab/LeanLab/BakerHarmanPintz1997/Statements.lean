@@ -25,6 +25,7 @@ import LeanLab.ExceptionalSet.Statements
 import LeanLab.LanguascoPerelli1996.Statements
 import LeanLab.PerelliPintz1992.Statements
 import LeanLab.BakerHarmanPintz1997.Parameter219
+import LeanLab.BHP1997.Decomp132b
 
 namespace LeanLab.BakerHarmanPintz1997
 open Real Filter Topology ArithmeticFunction
@@ -1362,7 +1363,13 @@ def Lemma7 : Prop :=
       C * q * T * L x ^ B
 
 /-- CITED. Lemma 7, Ramachandra [26]. -/
-theorem lemma7 : Lemma7 := by sorry
+theorem lemma7 : Lemma7 := by
+  obtain ⟨B, C, _hB, _hC, h7⟩ := LeanLab.BHP1997.DecompC165a.all_character_fourth_moment
+  refine ⟨B, C, ?_⟩
+  intro x hx q _ hqx T hT0 hTx
+  have hq : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have h := h7 x T q hx hT0 hTx hq hqx
+  simpa only [L, half, LeanLab.BHP1997.Thm4.half] using h
 
 /-- **Lemma 8**, p. 22: `L(σ+it,χ) ≪ (q(abs t + 1))^{1+ε-σ} + 1/abs (σ+it-1)`. No range of `σ` is
 printed; the bound fails for fixed `σ > 1 + ε` as `abs t → ∞`, where `abs L ≥ ζ(2σ)/ζ(σ)`. It is
@@ -1374,7 +1381,27 @@ def Lemma8 : Prop :=
       C * (((q : ℝ) * (|t| + 1)) ^ (1 + ε - σ) + 1 / ‖(σ : ℂ) + t * Complex.I - 1‖)
 
 /-- CITED. Lemma 8, Rademacher [28]. -/
-theorem lemma8 : Lemma8 := by sorry
+theorem lemma8 : Lemma8 := by
+  intro ε hε
+  obtain ⟨C, _hC, hconv⟩ := LeanLab.BHP1997.Decomp530a.convexity_from_edges ε hε
+  refine ⟨C, ?_⟩
+  intro q _ χ σ t hσ0 hσ1 hne
+  have hq : (1 : ℕ) ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have h := hconv q hq χ σ t (by linarith) hσ1 hne
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hbase : (1 : ℝ) ≤ (q : ℝ) * (|t| + 1) := by
+    have ht : (0 : ℝ) ≤ |t| := abs_nonneg t
+    nlinarith
+  have hexp : (1 - σ) / 2 + ε ≤ 1 + ε - σ := by linarith
+  have hr : ((q : ℝ) * (|t| + 1)) ^ ((1 - σ) / 2 + ε) ≤
+      ((q : ℝ) * (|t| + 1)) ^ (1 + ε - σ) :=
+    Real.rpow_le_rpow_of_exponent_le hbase hexp
+  calc ‖DirichletCharacter.LFunction χ (σ + t * Complex.I)‖
+      = ‖χ.LFunction ((σ : ℂ) + t * Complex.I)‖ := rfl
+    _ ≤ C * (((q : ℝ) * (|t| + 1)) ^ ((1 - σ) / 2 + ε) +
+          1 / ‖(σ : ℂ) + t * Complex.I - 1‖) := h
+    _ ≤ C * (((q : ℝ) * (|t| + 1)) ^ (1 + ε - σ) +
+          1 / ‖(σ : ℂ) + t * Complex.I - 1‖) := by gcongr
 
 /-- **Lemma 9**, p. 22: for `N(s,χ) = Σ_{n ≤ N} χ(n) n^{-s}`, `2 ≤ T ≤ x`, `q ≤ x`, `N ≤ x`,
 `‖N‖₄⁴ ≪ qT𝓛^B + 𝓛⁴ abs 𝒮 (q²/T² + N²/T⁴) + N² Σ_{(t,χ) ∈ 𝒮} δ_χ (1 + abs t)⁻⁴`. -/
@@ -1385,8 +1412,208 @@ def Lemma9 : Prop :=
       K * (c.q * c.T * L x ^ B + L x ^ 4 * c.S.card * (c.q ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
         (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4)
 
+private theorem pnorm4_eq_sum_bhpz9 (N : ℕ) (c : Cfg) :
+    pnorm (⟨fun _ => (1 : ℂ), Finset.Icc 1 N⟩ : DP) c 4 ^ 4 =
+      ∑ e ∈ c.S, ‖LeanLab.BHP1997.MeanValue132.partialSum (N : ℝ) e.2 e.1‖ ^ 4 := by
+  unfold pnorm
+  set S4 : ℝ := ∑ e ∈ c.S,
+    ‖(⟨fun _ => (1 : ℂ), Finset.Icc 1 N⟩ : DP).eval e.2 (half e.1)‖ ^ (4 : ℝ) with hS4
+  have hS4nonneg : 0 ≤ S4 := by
+    rw [hS4]
+    apply Finset.sum_nonneg
+    intro e he
+    exact Real.rpow_nonneg (norm_nonneg _) 4
+  calc
+    (S4 ^ (1 / 4 : ℝ)) ^ (4 : ℕ) = (S4 ^ (1 / 4 : ℝ)) ^ (4 : ℝ) := by
+      rw [Real.rpow_ofNat]
+    _ = S4 ^ ((1 / 4 : ℝ) * 4) := by rw [← Real.rpow_mul hS4nonneg]
+    _ = ∑ e ∈ c.S, ‖LeanLab.BHP1997.MeanValue132.partialSum (N : ℝ) e.2 e.1‖ ^ 4 := by
+      rw [show (1 / 4 : ℝ) * 4 = 1 by norm_num, Real.rpow_one, hS4]
+      apply Finset.sum_congr rfl
+      intro e he
+      rw [Real.rpow_ofNat]
+      have hhalf : LeanLab.BHP1997.Thm4.half e.1 = half e.1 := by
+        unfold half LeanLab.BHP1997.Thm4.half
+        rfl
+      unfold DP.eval LeanLab.BHP1997.MeanValue132.partialSum
+      have hsum : (∑ n ∈ Finset.Icc 1 N,
+          (fun _ : ℕ => (1 : ℂ)) n * e.2 (n : ZMod c.q) * (n : ℂ) ^ (-(half e.1))) =
+          ∑ n ∈ Finset.Icc 1 ⌊(N : ℝ)⌋₊,
+            e.2 (n : ZMod c.q) / (n : ℂ) ^ LeanLab.BHP1997.Thm4.half e.1 := by
+        rw [Nat.floor_natCast]
+        apply Finset.sum_congr rfl
+        intro n hn
+        simp only [Pi.one_apply, one_mul]
+        rw [← hhalf, Complex.cpow_neg, div_eq_mul_inv]
+      rw [hsum]
+
+private theorem card_wellSpaced_le_bhpz9 (c : Cfg) (hT : 0 ≤ c.T) (hq : 1 ≤ c.q)
+    (h : c.WellSpaced) : (c.S.card : ℝ) ≤ (c.q : ℝ) * (2 * c.T + 1) := by
+  letI : NeZero c.q := ⟨by omega⟩
+  let encode : (ℝ × DirichletCharacter ℂ c.q) → (DirichletCharacter ℂ c.q × ℕ) :=
+    fun e => (e.2, ⌊e.1 + c.T⌋₊)
+  have hinj : Set.InjOn encode c.S := by
+    intro e he f hf heq
+    have hχ : e.2 = f.2 := congrArg Prod.fst heq
+    have hfloor : ⌊e.1 + c.T⌋₊ = ⌊f.1 + c.T⌋₊ := congrArg Prod.snd heq
+    have heT := (abs_le.mp (h e he).1)
+    have hfT := (abs_le.mp (h f hf).1)
+    have helo : (⌊e.1 + c.T⌋₊ : ℝ) ≤ e.1 + c.T := Nat.floor_le (by linarith)
+    have hflo : (⌊f.1 + c.T⌋₊ : ℝ) ≤ f.1 + c.T := Nat.floor_le (by linarith)
+    have hehi := Nat.lt_floor_add_one (e.1 + c.T)
+    have hfhi := Nat.lt_floor_add_one (f.1 + c.T)
+    by_contra hne
+    have hsep := (h e he).2 f hf hχ hne
+    rw [hfloor] at helo hehi
+    have hclose : |e.1 - f.1| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
+    linarith
+  have hsub : c.S.image encode ⊆
+      (Finset.univ : Finset (DirichletCharacter ℂ c.q)) ×ˢ Finset.range (⌊2 * c.T⌋₊ + 1) := by
+    intro e he
+    obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp he
+    simp only [Finset.mem_product, Finset.mem_univ, true_and, Finset.mem_range]
+    have hbound : ⌊f.1 + c.T⌋₊ ≤ ⌊2 * c.T⌋₊ :=
+      Nat.floor_mono (by have := (abs_le.mp (h f hf).1).2; linarith)
+    exact Nat.lt_succ_of_le hbound
+  have hcard := Finset.card_le_card hsub
+  rw [Finset.card_image_of_injOn hinj, Finset.card_product, Finset.card_univ, Finset.card_range] at hcard
+  have hchars : Fintype.card (DirichletCharacter ℂ c.q) = Nat.totient c.q := by
+    rw [← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ c.q
+  rw [hchars] at hcard
+  have hcardR : (c.S.card : ℝ) ≤ (Nat.totient c.q : ℝ) * (⌊2 * c.T⌋₊ + 1) := by
+    exact_mod_cast hcard
+  have hphi : (Nat.totient c.q : ℝ) ≤ (c.q : ℝ) := by exact_mod_cast Nat.totient_le c.q
+  have hfloor : (⌊2 * c.T⌋₊ : ℝ) ≤ 2 * c.T := Nat.floor_le (by positivity)
+  refine hcardR.trans ?_
+  exact mul_le_mul hphi (by linarith) (by positivity) (by positivity)
+
 /-- CITED. Lemma 9, Titchmarsh [30], Theorem 3.19, with Lemma 7. -/
-theorem lemma9 : Lemma9 := by sorry
+theorem lemma9 : Lemma9 := by
+  obtain ⟨B, C, hB, hC, hbound⟩ := LeanLab.BHP1997.Decomp132b.lemma9
+  let K : ℝ := max C (3 / (Real.log 2) ^ B)
+  refine ⟨B, K, ?_⟩
+  intro x hx N hNx c hW hq hqx hT hTx
+  have hx0 : 0 < x := by linarith
+  have hLpos : 0 < L x := by unfold L; exact Real.log_pos (by linarith)
+  have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2B : 0 < (Real.log 2) ^ B := Real.rpow_pos_of_pos hlog2pos B
+  have hKpos : 0 < K := lt_of_lt_of_le hC (le_max_left C _)
+  have hqR : (0 : ℝ) < (c.q : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by norm_num : (0:ℕ) < 1) hq)
+  have hTR : (0 : ℝ) < c.T := by linarith
+  have hmain_nonneg : 0 ≤ L x ^ 4 * (c.S.card : ℝ) *
+      ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+      (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4 := by
+    apply add_nonneg
+    · apply mul_nonneg
+      · exact mul_nonneg (pow_nonneg hLpos.le 4) (Nat.cast_nonneg _)
+      · positivity
+    · apply mul_nonneg (sq_nonneg _)
+      apply Finset.sum_nonneg
+      intro e he
+      unfold delta
+      split_ifs <;> positivity
+  have htotal_nonneg : 0 ≤ (c.q : ℝ) * c.T * L x ^ B +
+      L x ^ 4 * (c.S.card : ℝ) *
+        ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+      (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4 := by
+    exact add_nonneg
+      (add_nonneg (mul_nonneg (mul_nonneg hqR.le hTR.le) (Real.rpow_nonneg hLpos.le B))
+        (mul_nonneg (mul_nonneg (pow_nonneg hLpos.le 4) (Nat.cast_nonneg _)) (by positivity)))
+      (mul_nonneg (sq_nonneg _) (by
+        apply Finset.sum_nonneg
+        intro e he
+        unfold delta
+        split_ifs <;> positivity))
+  by_cases hN2 : (2 : ℝ) ≤ (N : ℝ)
+  · have hWbhp : LeanLab.BHP1997.Thm4.WellSpaced c.S := by
+      intro p hp p' hp' hne heq
+      exact (hW p hp).2 p' hp' heq hne
+    have htbd : ∀ p ∈ c.S, |p.1| ≤ c.T := fun p hp => (hW p hp).1
+    have h9 := hbound x (N : ℝ) c.T c.q c.S hx hN2 hNx hT hTx hq hqx hWbhp htbd
+    rw [← pnorm4_eq_sum_bhpz9 N c] at h9
+    have hsumdelta : (∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) =
+        ∑ e ∈ c.S, (if e.2 = 1 then 1 / (1 + |e.1|) ^ 4 else 0) := by
+      apply Finset.sum_congr rfl
+      intro e he
+      unfold delta
+      by_cases hχ : e.2 = 1 <;> simp [hχ]
+    have hrem_eq : LeanLab.BHP1997.MeanValue132.remainder x (N : ℝ) c.T c.S =
+        L x ^ 4 * (c.S.card : ℝ) *
+          ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+          (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4 := by
+      unfold LeanLab.BHP1997.MeanValue132.remainder L
+      rw [hsumdelta]
+    rw [hrem_eq, ← add_assoc] at h9
+    have hKle : C ≤ K := le_max_left C _
+    exact h9.trans (mul_le_mul_of_nonneg_right hKle htotal_nonneg)
+  · have hNlt2 : (N : ℝ) < 2 := lt_of_not_ge hN2
+    have hNcases : N = 0 ∨ N = 1 := by
+      have : N < 2 := by exact_mod_cast hNlt2
+      omega
+    have hcardR : (c.S.card : ℝ) ≤ (c.q : ℝ) * (2 * c.T + 1) :=
+      card_wellSpaced_le_bhpz9 c hTR.le hq hW
+    have hlogx_ge : Real.log 2 ≤ L x := by
+      unfold L
+      exact Real.log_le_log (by norm_num) (by linarith)
+    have hLB : (Real.log 2) ^ B ≤ L x ^ B :=
+      Real.rpow_le_rpow hlog2pos.le hlogx_ge hB
+    have hmain_lower : (Real.log 2) ^ B * ((c.q : ℝ) * c.T) ≤ (c.q : ℝ) * c.T * L x ^ B := by
+      have hqT : 0 ≤ (c.q : ℝ) * c.T := mul_nonneg hqR.le hTR.le
+      have := mul_le_mul_of_nonneg_left hLB hqT
+      simpa [mul_comm, mul_left_comm, mul_assoc] using this
+    have hcard_bound : (c.S.card : ℝ) ≤
+        K * ((c.q : ℝ) * c.T * L x ^ B +
+          L x ^ 4 * (c.S.card : ℝ) *
+            ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+          (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+      have h1 : (c.S.card : ℝ) ≤ 3 * ((c.q : ℝ) * c.T) := by
+        have h2 : (c.q : ℝ) * (2 * c.T + 1) ≤ 3 * ((c.q : ℝ) * c.T) := by
+          have := mul_le_mul_of_nonneg_left (show 2 * c.T + 1 ≤ 3 * c.T by linarith) hqR.le
+          linarith
+        exact hcardR.trans h2
+      have h2 : 3 * ((c.q : ℝ) * c.T) ≤
+          (3 / (Real.log 2) ^ B) * ((c.q : ℝ) * c.T * L x ^ B) := by
+        have : 3 * ((c.q : ℝ) * c.T) =
+            (3 / (Real.log 2) ^ B) * ((Real.log 2) ^ B * ((c.q : ℝ) * c.T)) := by
+          field_simp [ne_of_gt hlog2B]
+        rw [this]
+        exact mul_le_mul_of_nonneg_left hmain_lower (by positivity)
+      have h3 : (3 / (Real.log 2) ^ B) ≤ K := le_max_right C _
+      calc (c.S.card : ℝ) ≤ 3 * ((c.q : ℝ) * c.T) := h1
+        _ ≤ (3 / (Real.log 2) ^ B) * ((c.q : ℝ) * c.T * L x ^ B) := h2
+        _ ≤ K * ((c.q : ℝ) * c.T * L x ^ B) := by
+            exact mul_le_mul_of_nonneg_right h3 (mul_nonneg (mul_nonneg hqR.le hTR.le) (Real.rpow_nonneg hLpos.le B))
+        _ ≤ K * ((c.q : ℝ) * c.T * L x ^ B +
+            L x ^ 4 * (c.S.card : ℝ) *
+              ((c.q : ℝ) ^ 2 / c.T ^ 2 + (N : ℝ) ^ 2 / c.T ^ 4) +
+            (N : ℝ) ^ 2 * ∑ e ∈ c.S, delta e.2 / (1 + |e.1|) ^ 4) := by
+            apply mul_le_mul_of_nonneg_left _ hKpos.le
+            linarith
+    rcases hNcases with rfl | rfl
+    · have hzero : pnorm (⟨fun _ => (1 : ℂ), Finset.Icc 1 0⟩ : DP) c 4 ^ 4 = 0 := by
+        simp [pnorm, DP.eval]
+      rw [hzero]
+      exact mul_nonneg hKpos.le htotal_nonneg
+    · have hle_card : pnorm (⟨fun _ => (1 : ℂ), Finset.Icc 1 1⟩ : DP) c 4 ^ 4 ≤ (c.S.card : ℝ) := by
+        rw [pnorm4_eq_sum_bhpz9 1 c]
+        calc ∑ e ∈ c.S, ‖LeanLab.BHP1997.MeanValue132.partialSum ((1 : ℕ) : ℝ) e.2 e.1‖ ^ 4
+            ≤ ∑ _e ∈ c.S, (1 : ℝ) := by
+              apply Finset.sum_le_sum
+              intro e he
+              have hps : LeanLab.BHP1997.MeanValue132.partialSum ((1 : ℕ) : ℝ) e.2 e.1 =
+                  e.2 (1 : ZMod c.q) := by
+                unfold LeanLab.BHP1997.MeanValue132.partialSum
+                rw [Nat.floor_natCast]
+                simp [Complex.one_cpow]
+              rw [hps]
+              have hnorm : ‖e.2 (1 : ZMod c.q)‖ ≤ 1 := e.2.norm_le_one _
+              calc ‖e.2 (1 : ZMod c.q)‖ ^ 4 ≤ 1 ^ 4 :=
+                    pow_le_pow_left₀ (norm_nonneg _) hnorm 4
+                _ = 1 := by norm_num
+          _ = (c.S.card : ℝ) := by simp
+      exact hle_card.trans hcard_bound
+
 
 /-- `T₀ = exp(𝓛^{1/3})`, p. 23. -/
 noncomputable def T0 (x : ℝ) : ℝ := Real.exp (L x ^ (1 / 3 : ℝ))
