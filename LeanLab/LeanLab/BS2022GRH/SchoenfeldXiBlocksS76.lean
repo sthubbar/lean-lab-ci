@@ -14,6 +14,7 @@ notes/burst-20261122/BS2022GRH-xi_1e8_split.md. Binary Goldbach is open.
 import LeanLab.BS2022GRH.SchoenfeldXiS70
 import LeanLab.BS2022GRH.SchoenfeldCount883
 import LeanLab.BS2022GRH.SchoenfeldThetaLast887
+import LeanLab.BS2022GRH.SchoenfeldThetaBlocksZ3v8
 
 namespace LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 open Real Finset LeanLab.BS2022GRH.PaperInputs148 LeanLab.BS2022GRH
@@ -1028,7 +1029,7 @@ theorem primeCount_1e8_S76 : primeCount (10 ^ 8) = 5761455 := by
 of log p over primes p in [0, 1000000) is 998484.1750256343 to ten places. MEDIUM -/
 theorem thetaBlock_0 : (998484.175025 : ℝ) ≤ thetaBlock 0 1000000 ∧
     thetaBlock 0 1000000 ≤ 998484.175026 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_0_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 1: the sum
 of log p over primes p in [1000000, 2000000) is 1000103.5471116545 to ten places. MEDIUM -/
