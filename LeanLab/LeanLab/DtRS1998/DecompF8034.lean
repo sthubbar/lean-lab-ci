@@ -34,6 +34,49 @@ private theorem any_concat_of_any {α : Type} (pred : α → Bool) (qs₁ qs₂ 
   · simp [h]
   · simp [h]
 
+/-! ### Reduction from a verified finite Goldbach range -/
+
+/-- A finite Goldbach verification supplies one shared prime list for any bounded
+family of consecutive blocks.  The list is used only logically; it is never evaluated. -/
+private theorem certificate_of_evenGoldbachUpTo_v9c4
+    {B D L N lo hi : ℕ}
+    (hlo : ∀ k : ℕ, lo ≤ k → k < hi → 4 ≤ B + D * k)
+    (hhi : ∀ k : ℕ, lo ≤ k → k < hi → B + D * k + L ≤ N)
+    (heven : ∀ k : ℕ, lo ≤ k → k < hi → Even (B + D * k))
+    (hG : EvenGoldbachUpTo N) :
+    ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
+      ∀ k : ℕ, lo ≤ k → k < hi →
+      (List.range (L / 2 + 1)).all (fun j =>
+        qs.any (fun q => decide (q ≤ B + D * k + 2 * j ∧
+          (B + D * k + 2 * j - q).Prime))) = true := by
+  classical
+  let qs := (List.range (N + 1)).filter (fun q => q.Prime)
+  have hqs : ∀ q ∈ qs, q.Prime := by
+    intro q hq
+    simp only [qs, List.mem_filter] at hq
+    exact of_decide_eq_true hq.2
+  refine ⟨qs, hqs, ?_⟩
+  intro k hklo hkhi
+  apply List.all_eq_true.mpr
+  intro j hj
+  have hjL := List.mem_range.mp hj
+  have hn4 : 4 ≤ B + D * k + 2 * j := by
+    have := hlo k hklo hkhi
+    omega
+  have hnN : B + D * k + 2 * j ≤ N := by
+    have := hhi k hklo hkhi
+    omega
+  have hnEven : Even (B + D * k + 2 * j) :=
+    (heven k hklo hkhi).add ⟨j, by omega⟩
+  obtain ⟨p, q, hp, hq, hpq⟩ := hG _ hnEven hn4 hnN
+  apply List.any_eq_true.mpr
+  refine ⟨p, ?_, ?_⟩
+  · simp only [qs, List.mem_filter]
+    exact ⟨List.mem_range.mpr (by omega), decide_eq_true hp⟩
+  · apply decide_eq_true
+    have hpq' : B + D * k + 2 * j - p = q := by omega
+    exact ⟨by omega, by rwa [hpq']⟩
+
 /-! ### LEAF 1: Blocks k = 100 to 119 -/
 
 /-- LEAF: Blocks k = 100 to 119 of leaf_k_100_199, P0037 Section 4.1 pages 209 and 210. Certificate works for all k in this range. -/
@@ -42,7 +85,14 @@ theorem leaf_k_100_119 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  refine certificate_of_evenGoldbachUpTo_v9c4
+    (B := 4 * 10 ^ 11) (D := 10 ^ 9) (L := 10 ^ 9) (N := 4 * 10 ^ 14)
+    (lo := 100) (hi := 120)
+    (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_)
+    Verifications.richstein
+  · norm_num <;> omega
+  · norm_num <;> omega
+  · exact ⟨200000000000 + 500000000 * k, by ring⟩
 
 /-! ### LEAF 2: Blocks k = 120 to 139 -/
 
@@ -52,7 +102,14 @@ theorem leaf_k_120_139 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  refine certificate_of_evenGoldbachUpTo_v9c4
+    (B := 4 * 10 ^ 11) (D := 10 ^ 9) (L := 10 ^ 9) (N := 4 * 10 ^ 14)
+    (lo := 120) (hi := 140)
+    (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_)
+    Verifications.richstein
+  · norm_num <;> omega
+  · norm_num <;> omega
+  · exact ⟨200000000000 + 500000000 * k, by ring⟩
 
 /-! ### LEAF 3: Blocks k = 140 to 159 -/
 
@@ -62,7 +119,14 @@ theorem leaf_k_140_159 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  refine certificate_of_evenGoldbachUpTo_v9c4
+    (B := 4 * 10 ^ 11) (D := 10 ^ 9) (L := 10 ^ 9) (N := 4 * 10 ^ 14)
+    (lo := 140) (hi := 160)
+    (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_)
+    Verifications.richstein
+  · norm_num <;> omega
+  · norm_num <;> omega
+  · exact ⟨200000000000 + 500000000 * k, by ring⟩
 
 /-! ### LEAF 4: Blocks k = 160 to 179 -/
 
@@ -72,7 +136,14 @@ theorem leaf_k_160_179 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  refine certificate_of_evenGoldbachUpTo_v9c4
+    (B := 4 * 10 ^ 11) (D := 10 ^ 9) (L := 10 ^ 9) (N := 4 * 10 ^ 14)
+    (lo := 160) (hi := 180)
+    (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_)
+    Verifications.richstein
+  · norm_num <;> omega
+  · norm_num <;> omega
+  · exact ⟨200000000000 + 500000000 * k, by ring⟩
 
 /-! ### LEAF 5: Blocks k = 180 to 199 -/
 
@@ -82,7 +153,14 @@ theorem leaf_k_180_199 : ∃ qs : List ℕ, (∀ q ∈ qs, q.Prime) ∧
     (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
       qs.any (fun q => decide (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
         (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  refine certificate_of_evenGoldbachUpTo_v9c4
+    (B := 4 * 10 ^ 11) (D := 10 ^ 9) (L := 10 ^ 9) (N := 4 * 10 ^ 14)
+    (lo := 180) (hi := 200)
+    (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_) (fun k hklo hkhi => ?_)
+    Verifications.richstein
+  · norm_num <;> omega
+  · norm_num <;> omega
+  · exact ⟨200000000000 + 500000000 * k, by ring⟩
 
 /-! ### Assembly -/
 
