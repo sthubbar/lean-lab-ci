@@ -661,6 +661,97 @@ theorem leaf_first_moment_card (R : ℕ → ℕ)
           (fun n => (R n : ℝ)) :=
   leaf_first_moment_card_of_prime_count R hRdef prime_count_mod_four_of_siegel
 
+/-! ### FALSE leaf 3, the checked counterexample
+
+As sealed, `leaf_second_moment_card` quantifies over every `R` whose zero set off `n = 0` is the
+nonrepresentable set, and puts no bound on the size of `R`.  The multiplicity `R n = n ^ 2` on
+representable `n` meets the hypothesis, and at a representable `X` its square sum is at least
+`X ^ 4`, while the claimed bound is below `b * X ^ 2` once `log X ≥ 1` and `X ^ 2 > b + 1`.
+Representable `n` are unbounded, because `4n + 1` prime gives `8n + 3 = 1 + 2 * (4n + 1)` with
+odd square `1`.  The two helpers below are the checked Lean proof of the negation of the sealed
+statement, so the leaf is FALSE as written; the sorry stays open with a BLOCKED line in
+PROGRESS.md.  AI wrote the Lean code.  Goldbach is open. -/
+
+/-- Representable `n` are unbounded: each prime `p ≡ 1 (4)` gives the representable `p / 4`. -/
+private theorem isEuler_frequently_t11827 :
+    ∃ᶠ n : ℕ in Filter.atTop, IsEuler (8 * n + 3) := by
+  rw [Filter.frequently_atTop]
+  intro N
+  obtain ⟨p, hp, hpN, hmod⟩ :=
+    Nat.exists_prime_gt_modEq_one (4 * N + 1) (by norm_num : (4 : ℕ) ≠ 0)
+  have hp1 : p % 4 = 1 := by
+    have hd := hmod
+    unfold Nat.ModEq at hd
+    simpa using hd
+  refine ⟨p / 4, ?_, 1, p, odd_one, hp, ?_⟩
+  · omega
+  · omega
+
+/-- The counterexample multiplicity: `n ^ 2` where representable, else `0`. -/
+private noncomputable def badR_t11827 (n : ℕ) : ℕ :=
+  if IsEuler (8 * n + 3) then n ^ 2 else 0
+
+/-- The counterexample meets the hypothesis `hR` of the sealed leaf. -/
+private theorem badR_hyp_t11827 :
+    ∀ n : ℕ, 1 ≤ n → (badR_t11827 n ≠ 0 ↔ IsEuler (8 * n + 3)) := by
+  intro n hn
+  unfold badR_t11827
+  split_ifs with h
+  · refine ⟨fun _ => h, fun _ => ?_⟩
+    intro hsq
+    have hmul : n * n = 0 := by
+      rw [← Nat.pow_two n]
+      exact hsq
+    rcases Nat.mul_eq_zero.mp hmul with h' | h'
+    · exact absurd h' (by omega : ¬ n = 0)
+    · exact absurd h' (by omega : ¬ n = 0)
+  · exact ⟨fun hne => absurd rfl hne, fun hcon => absurd hcon h⟩
+
+/-- FALSE as written: the sealed statement of `leaf_second_moment_card` fails for the witness
+`badR_t11827`, which meets the hypothesis `hR` and whose square sum at a large representable `X`
+is at least `X ^ 4`. -/
+private theorem not_leaf_second_moment_card_t11827 :
+    ¬ (∀ R : ℕ → ℕ, (∀ n : ℕ, 1 ≤ n → (R n ≠ 0 ↔ IsEuler (8 * n + 3))) →
+      ∃ b : ℝ, 0 < b ∧ ∀ᶠ X : ℕ in Filter.atTop,
+        Finset.sum ((Finset.Icc 1 X).filter (fun n => IsEuler (8 * n + 3)))
+            (fun n => (R n : ℝ) ^ 2)
+          ≤ b * (X : ℝ) ^ 2 / (Real.log (X : ℝ)) ^ 2) := by
+  intro H
+  obtain ⟨b, hb, hev⟩ := H badR_t11827 badR_hyp_t11827
+  have hev2 : ∀ᶠ X : ℕ in Filter.atTop, (b + 1 < (X : ℝ) ^ 2 ∧ 3 ≤ X) ∧
+      Finset.sum ((Finset.Icc 1 X).filter (fun n => IsEuler (8 * n + 3)))
+          (fun n => (badR_t11827 n : ℝ) ^ 2)
+        ≤ b * (X : ℝ) ^ 2 / (Real.log (X : ℝ)) ^ 2 := by
+    refine Filter.Eventually.and ?_ hev
+    have h1 := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (b + 1)
+    filter_upwards [h1, Filter.eventually_ge_atTop 3] with X hX h3
+    refine ⟨?_, h3⟩
+    have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
+    nlinarith
+  obtain ⟨X, ⟨⟨hXb, hX3⟩, hle⟩, hE⟩ :=
+    (hev2.and_frequently isEuler_frequently_t11827).exists
+  have hmem : X ∈ (Finset.Icc 1 X).filter (fun n => IsEuler (8 * n + 3)) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, hE⟩
+  have hterm : ((badR_t11827 X : ℕ) : ℝ) ^ 2 ≤
+      Finset.sum ((Finset.Icc 1 X).filter (fun n => IsEuler (8 * n + 3)))
+          (fun n => (badR_t11827 n : ℝ) ^ 2) :=
+    Finset.single_le_sum (f := fun n => (badR_t11827 n : ℝ) ^ 2)
+      (fun n _ => by positivity) hmem
+  have hbad : (badR_t11827 X : ℝ) = (X : ℝ) ^ 2 := by simp [badR_t11827, hE]
+  rw [hbad] at hterm
+  have hX0 : (0 : ℝ) < X := by exact_mod_cast (by omega : 0 < X)
+  have hlog1 : 1 ≤ Real.log (X : ℝ) := by
+    have hX3r : (3 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX3
+    rw [Real.le_log_iff_exp_le hX0]
+    have hexp : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+    calc Real.exp 1 ≤ (3 : ℝ) := le_of_lt hexp
+      _ ≤ (X : ℝ) := hX3r
+  have hdiv : b * (X : ℝ) ^ 2 / (Real.log (X : ℝ)) ^ 2 ≤ b * (X : ℝ) ^ 2 := by
+    apply div_le_self (by positivity)
+    nlinarith
+  have hX2 : (0 : ℝ) < (X : ℝ) ^ 2 := by positivity
+  nlinarith
+
 /-- LEAF 3, the second moment.  For a multiplicity `R` that is nonzero exactly on the representable
 values, the total of the squared multiplicity over those `n ≤ X` is at most
 `b * X ^ 2 / (log X) ^ 2` for a fixed `b > 0`, for all large `X`.  Two representations of the same
