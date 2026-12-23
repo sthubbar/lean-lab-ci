@@ -18,6 +18,63 @@ open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a LeanLab.KumchevL
 open scoped BigOperators Topology
 attribute [local instance] Classical.propDecidable
 
+/-- HELPER (task11999): the composite part of the rough weight is the rough weight
+minus its prime part, so on any interval taken left to right its mean square is at
+most twice the rough mean square plus twice the prime part mean square. -/
+theorem two_prime_sq_le_parts_t11999 (S : Finset ℕ) (f : ℕ → ℂ) (α : AddCircle (1 : ℝ))
+    (H a b : ℝ) (hab : a ≤ b) :
+    (∫ t in a..b,
+        ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          (if m.Prime then 0 else f m) * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) ≤
+      2 * (∫ t in a..b,
+        ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          f m * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) +
+      2 * (∫ t in a..b,
+        ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          (if m.Prime then f m else 0) * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) := by
+  have i0 : IntervalIntegrable (fun t : ℝ =>
+      ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        f m * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) volume a b :=
+    short_sum_sq_intervalIntegrable S f H a b
+  have i1 : IntervalIntegrable (fun t : ℝ =>
+      ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        (if m.Prime then f m else 0) * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) volume a b :=
+    short_sum_sq_intervalIntegrable S (fun m : ℕ => if m.Prime then f m else 0) H a b
+  have i2 : IntervalIntegrable (fun t : ℝ =>
+      ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+        (if m.Prime then 0 else f m) * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) volume a b :=
+    short_sum_sq_intervalIntegrable S (fun m : ℕ => if m.Prime then 0 else f m) H a b
+  have hsplit : 2 * (∫ t in a..b,
+        ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          f m * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) +
+      2 * (∫ t in a..b,
+        ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+          (if m.Prime then f m else 0) * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) =
+      ∫ t in a..b,
+        (2 * ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            f m * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2 +
+          2 * ‖∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+            (if m.Prime then f m else 0) * fourier ((m ^ 2 : ℕ) : ℤ) α‖ ^ 2) := by
+    rw [intervalIntegral.integral_add (i0.const_mul 2) (i1.const_mul 2),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  rw [hsplit]
+  refine intervalIntegral.integral_mono_on hab i2 ((i0.const_mul 2).add (i1.const_mul 2)) ?_
+  intro t _
+  set R : ℂ := ∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+    f m * fourier ((m ^ 2 : ℕ) : ℤ) α with hR
+  set Pv : ℂ := ∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+    (if m.Prime then f m else 0) * fourier ((m ^ 2 : ℕ) : ℤ) α with hP
+  set Cv : ℂ := ∑ m ∈ S.filter (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+    (if m.Prime then 0 else f m) * fourier ((m ^ 2 : ℕ) : ℤ) α with hC
+  have hdec : R = Pv + Cv := by
+    rw [hR, hP, hC, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun m _ => by
+      by_cases h : m.Prime <;> simp [h]
+  have hCv : Cv = R - Pv := by rw [hdec]; ring
+  calc ‖Cv‖ ^ 2 ≤ (‖R‖ + ‖Pv‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) (by rw [hCv]; exact norm_sub_le _ _) 2
+    _ ≤ 2 * ‖R‖ ^ 2 + 2 * ‖Pv‖ ^ 2 := by nlinarith [sq_nonneg (‖R‖ - ‖Pv‖)]
+
 /-- LEAF: the composite part estimate on the first subinterval [3Y / 8, 13Y / 32] of
 the upper quarter, obtained from the full quarter estimate by restricting the
 integration interval. -/
@@ -36,7 +93,65 @@ theorem leaf_upper_quarter_two_prime_part_first_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, h1⟩ := leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  obtain ⟨B2, hB2, h2⟩ :=
+    Eq33RouteD.SixthQuartersByH1122.upper_quarter_large_cutoff_real A hA
+  refine ⟨max B1 B2, lt_of_lt_of_le hB1 (le_max_left _ _), fun B hB ε hε => ?_⟩
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε
+  refine ⟨2 * C1 + 2 * C2, max X1 X2, by linarith, hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hXa : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXb : X2 ≤ X := (le_max_right _ _).trans hX
+  have e1 := k1 X H hXa hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have e2 := k2 X H hXb hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  let Fc : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fr : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      roughWeight z m *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fp : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  change (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fc t) ≤
+    (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A
+  have hdec : (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fc t) ≤
+      2 * (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fr t) +
+      2 * (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fp t) :=
+    two_prime_sq_le_parts_t11999 (squareWindow (windowY X ε)) (roughWeight z)
+      (α : AddCircle (1 : ℝ)) H (3 * windowY X ε / 8) (13 * windowY X ε / 32)
+      (by linarith)
+  have rFr : (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fr t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) := by
+    have hint : IntervalIntegrable Fr volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  have rFp : (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fp t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by
+    have hint : IntervalIntegrable Fp volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  calc (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fc t) ≤
+      2 * (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fr t) +
+      2 * (∫ t in (3 * windowY X ε / 8)..(13 * windowY X ε / 32), Fp t) := hdec
+    _ ≤ 2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) +
+        2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by linarith
+    _ ≤ 2 * (C2 * H ^ 2 / Real.log X ^ A) +
+        2 * (C1 * H ^ 2 / Real.log X ^ A) := by linarith
+    _ = (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A := by ring
 
 /-- LEAF: the composite part estimate on the second subinterval
 [13Y / 32, 7Y / 16] of the upper quarter, obtained from the full quarter estimate by
@@ -56,7 +171,65 @@ theorem leaf_upper_quarter_two_prime_part_second_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, h1⟩ := leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  obtain ⟨B2, hB2, h2⟩ :=
+    Eq33RouteD.SixthQuartersByH1122.upper_quarter_large_cutoff_real A hA
+  refine ⟨max B1 B2, lt_of_lt_of_le hB1 (le_max_left _ _), fun B hB ε hε => ?_⟩
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε
+  refine ⟨2 * C1 + 2 * C2, max X1 X2, by linarith, hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hXa : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXb : X2 ≤ X := (le_max_right _ _).trans hX
+  have e1 := k1 X H hXa hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have e2 := k2 X H hXb hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  let Fc : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fr : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      roughWeight z m *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fp : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  change (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fc t) ≤
+    (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A
+  have hdec : (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fc t) ≤
+      2 * (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fr t) +
+      2 * (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fp t) :=
+    two_prime_sq_le_parts_t11999 (squareWindow (windowY X ε)) (roughWeight z)
+      (α : AddCircle (1 : ℝ)) H (13 * windowY X ε / 32) (7 * windowY X ε / 16)
+      (by linarith)
+  have rFr : (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fr t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) := by
+    have hint : IntervalIntegrable Fr volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  have rFp : (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fp t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by
+    have hint : IntervalIntegrable Fp volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  calc (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fc t) ≤
+      2 * (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fr t) +
+      2 * (∫ t in (13 * windowY X ε / 32)..(7 * windowY X ε / 16), Fp t) := hdec
+    _ ≤ 2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) +
+        2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by linarith
+    _ ≤ 2 * (C2 * H ^ 2 / Real.log X ^ A) +
+        2 * (C1 * H ^ 2 / Real.log X ^ A) := by linarith
+    _ = (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A := by ring
 
 /-- LEAF: the composite part estimate on the third subinterval
 [7Y / 16, 15Y / 32] of the upper quarter, obtained from the full quarter estimate by
@@ -76,7 +249,65 @@ theorem leaf_upper_quarter_two_prime_part_third_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, h1⟩ := leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  obtain ⟨B2, hB2, h2⟩ :=
+    Eq33RouteD.SixthQuartersByH1122.upper_quarter_large_cutoff_real A hA
+  refine ⟨max B1 B2, lt_of_lt_of_le hB1 (le_max_left _ _), fun B hB ε hε => ?_⟩
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε
+  refine ⟨2 * C1 + 2 * C2, max X1 X2, by linarith, hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hXa : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXb : X2 ≤ X := (le_max_right _ _).trans hX
+  have e1 := k1 X H hXa hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have e2 := k2 X H hXb hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  let Fc : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fr : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      roughWeight z m *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fp : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  change (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fc t) ≤
+    (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A
+  have hdec : (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fc t) ≤
+      2 * (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fr t) +
+      2 * (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fp t) :=
+    two_prime_sq_le_parts_t11999 (squareWindow (windowY X ε)) (roughWeight z)
+      (α : AddCircle (1 : ℝ)) H (7 * windowY X ε / 16) (15 * windowY X ε / 32)
+      (by linarith)
+  have rFr : (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fr t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) := by
+    have hint : IntervalIntegrable Fr volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  have rFp : (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fp t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by
+    have hint : IntervalIntegrable Fp volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  calc (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fc t) ≤
+      2 * (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fr t) +
+      2 * (∫ t in (7 * windowY X ε / 16)..(15 * windowY X ε / 32), Fp t) := hdec
+    _ ≤ 2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) +
+        2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by linarith
+    _ ≤ 2 * (C2 * H ^ 2 / Real.log X ^ A) +
+        2 * (C1 * H ^ 2 / Real.log X ^ A) := by linarith
+    _ = (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A := by ring
 
 /-- LEAF: the composite part estimate on the fourth subinterval
 [15Y / 32, Y / 2] of the upper quarter, obtained from the full quarter estimate by
@@ -96,7 +327,65 @@ theorem leaf_upper_quarter_two_prime_part_fourth_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B1, hB1, h1⟩ := leaf_upper_quarter_large_cutoff_prime_part_S3 A hA
+  obtain ⟨B2, hB2, h2⟩ :=
+    Eq33RouteD.SixthQuartersByH1122.upper_quarter_large_cutoff_real A hA
+  refine ⟨max B1 B2, lt_of_lt_of_le hB1 (le_max_left _ _), fun B hB ε hε => ?_⟩
+  obtain ⟨C1, X1, hC1, hX1, k1⟩ := h1 B ((le_max_left _ _).trans hB) ε hε
+  obtain ⟨C2, X2, hC2, hX2, k2⟩ := h2 B ((le_max_right _ _).trans hB) ε hε
+  refine ⟨2 * C1 + 2 * C2, max X1 X2, by linarith, hX1.trans (le_max_left _ _), ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hXa : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXb : X2 ≤ X := (le_max_right _ _).trans hX
+  have e1 := k1 X H hXa hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have e2 := k2 X H hXb hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg (by linarith) _
+  let Fc : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fr : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      roughWeight z m *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  let Fp : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then roughWeight z m else 0) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  change (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fc t) ≤
+    (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A
+  have hdec : (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fc t) ≤
+      2 * (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fr t) +
+      2 * (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fp t) :=
+    two_prime_sq_le_parts_t11999 (squareWindow (windowY X ε)) (roughWeight z)
+      (α : AddCircle (1 : ℝ)) H (15 * windowY X ε / 32) (windowY X ε / 2)
+      (by linarith)
+  have rFr : (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fr t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) := by
+    have hint : IntervalIntegrable Fr volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  have rFp : (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fp t) ≤
+      (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by
+    have hint : IntervalIntegrable Fp volume (3 * windowY X ε / 8) (windowY X ε / 2) :=
+      short_sum_sq_intervalIntegrable _ _ H _ _
+    exact intervalIntegral.integral_mono_interval
+      (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun t : ℝ => by positivity)) hint
+  calc (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fc t) ≤
+      2 * (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fr t) +
+      2 * (∫ t in (15 * windowY X ε / 32)..(windowY X ε / 2), Fp t) := hdec
+    _ ≤ 2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fr t) +
+        2 * (∫ t in (3 * windowY X ε / 8)..(windowY X ε / 2), Fp t) := by linarith
+    _ ≤ 2 * (C2 * H ^ 2 / Real.log X ^ A) +
+        2 * (C1 * H ^ 2 / Real.log X ^ A) := by linarith
+    _ = (2 * C1 + 2 * C2) * H ^ 2 / Real.log X ^ A := by ring
 
 theorem leaf_upper_quarter_large_cutoff_two_prime_part_S3_split
     (A : ℝ) (hA : 0 < A) :
