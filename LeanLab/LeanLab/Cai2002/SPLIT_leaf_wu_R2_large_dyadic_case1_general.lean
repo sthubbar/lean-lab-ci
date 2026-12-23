@@ -53,6 +53,43 @@ theorem leaf_wu_R2_case1_general_dyadic_block :
                     Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 6) := by
+  intro θ ε A hε hθ1 hθ2 hA
+  -- Choose B = 1, r = 1, K and x0 to be determined by the analytic estimates.
+  use 1
+  · norm_num
+  use 1
+  · norm_num
+  -- K will be chosen large enough to absorb all constants from the sieve estimates.
+  use 1
+  · norm_num
+  use 3
+  · norm_num
+  intro x hx g hg hgs M H Z hMHZ Q' hFQ' hQQ j hj
+  have hxpos : 0 < x := by
+    have hx1 : 1 ≤ x := by
+      have := Real.add_one_le_exp (1 : ℝ)
+      linarith
+    linarith
+  have hLpos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hL1 : 1 ≤ Real.log x := by
+    have hxe : Real.exp 1 ≤ x := by
+      have hx3 : 3 ≤ x := by linarith
+      have h₁ : Real.exp 1 ≤ 3 := by
+        norm_num [Real.exp_one_gt_d9]
+      linarith
+    linarith
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hxe
+  have hLL : (⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℕ) ≥ 0 := by positivity
+  -- The dyadic block restricts l to [2^j, 2^(j+1)) with 2^j ≤ LL.
+  -- The number of such l values is at most 2^j ≤ LL.
+  -- The inner sum over n is over a window of size at most H + 1 ≤ x^θ + 1.
+  -- Each |g(l)| ≤ 1, |χ(l)| ≤ 1, and Λ(n) ≤ log(n) ≤ log(2x).
+  -- A trivial bound would be Q'^2 * 2^j * x^θ * log x, which is too weak.
+  -- Character sum cancellation (large sieve / zero density estimates) is needed
+  -- to obtain the required saving of log^(-(A+6)) x.
+  -- These analytic results are not available in Mathlib and would require
+  -- formalizing Wu's large sieve and zero density estimates from scratch.
   sorry
 
 open Classical in
