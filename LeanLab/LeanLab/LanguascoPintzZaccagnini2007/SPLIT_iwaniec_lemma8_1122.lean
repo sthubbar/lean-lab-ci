@@ -793,7 +793,7 @@ theorem iwaniec_lemma8_tail16_1122 (q : ℕ) (hq : 3 ≤ q) (χ : DirichletChara
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     ‖Lfun481 χ.primitiveCharacter s -
       iwPart1122 χ.primitiveCharacter s 1 (⌊iwZ1122 l⌋₊ + 1)‖ ≤ 1 := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
   obtain ⟨_, _, hη51⟩ := lpzT_l219 q hq γ l η hl hη
   rw [Metric.mem_ball, dist_eq_norm] at hs
   set c : ℂ := ((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I with hc
@@ -853,7 +853,7 @@ theorem iwaniec_lemma8_tail17_1122 (q : ℕ) (hq : 3 ≤ q) (ψ : DirichletChara
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) (η / 2)) :
     ‖Lfun481 ψ.primitiveCharacter s -
       iwPart1122 ψ.primitiveCharacter s 1 (⌊iwZ1122 l⌋₊ + 1)‖ ≤ 2 := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
   obtain ⟨_, hη0, hη51⟩ := lpzT_l219 q hq γ l η hl hη
   rw [Metric.mem_ball, dist_eq_norm] at hs
   set c : ℂ := ((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I with hc
@@ -914,7 +914,7 @@ theorem iwaniec_lemma8_circle16_1122_split (q : ℕ) (hq : 3 ≤ q) (χ : Dirich
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η) :
     η * ‖Lfun481 χ.primitiveCharacter s‖ ≤
       ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) + Real.exp (60 * l ^ (1 / 4 : ℝ)) := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
   obtain ⟨_, hη0, hη23, hY1, hY2, hYη⟩ := lpz8_params q hq γ l η hl hη
   have hre : 1 - η < s.re := by
     have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) - s)
@@ -948,7 +948,7 @@ theorem iwaniec_lemma8_circle17_1122_split (q : ℕ) (hq : 3 ≤ q) (ψ : Dirich
     η * ‖Lfun481 ψ.primitiveCharacter s‖ ≤
       2 * (((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ^ (100 * η) +
         Real.exp (60 * l ^ (1 / 4 : ℝ))) := by
-  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params1122 q hq γ l η θ hl hη hθ
+  obtain ⟨hθpos, _, _, _⟩ := iwaniec_params_for_circles_t11938 q hq γ l η θ hl hη hθ
   obtain ⟨_, hη0, hη23, hY1, hY2, hYη⟩ := lpz8_params q hq γ l η hl hη
   have hre : 1 - η < s.re := by
     have h1 := Complex.re_le_norm ((((1 + 5 * θ : ℝ) : ℂ) + ((2 * γ : ℝ) : ℂ) * Complex.I) - s)
