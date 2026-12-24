@@ -56,7 +56,33 @@ theorem leaf_section4Block_wellspaced_positive_small_high_shell
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half t‖ ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  have hε₀ : ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε : ℝ), 0 < ε → ε < ε₀ → Thm4.Theorem4 ε B := by
+    have h : ∃ (ε₀ : ℝ), 0 < ε₀ ∧ ∀ (ε : ℝ), 0 < ε → ε < ε₀ → Thm4.Theorem4 ε B := by
+      -- h4 : Thm4.Theorem4Paper = ∀ B, ∃ ε₀, 0 < ε₀ ∧ ∀ ε < ε₀, Theorem4 ε B
+      specialize h4 B
+      obtain ⟨ε₀, hε₀pos, hε₀⟩ := h4
+      exact ⟨ε₀, hε₀pos, hε₀⟩
+    exact h
+  
+  obtain ⟨ε₀, hε₀pos, hε₀⟩ := hε₀
+  -- Choose η small enough so that ε < η implies all the exponent conditions of Theorem 4 can be met
+  have hη_exists : ∃ (η : ℝ), 0 < η ∧ ∀ (ε : ℝ), 0 < ε → ε < η →
+      ∀ (m n : ℝ), 0 ≤ m → 0 ≤ n → max m n ≤ 0.46 →
+      ∀ (a b : ℝ → ℕ → ℝ),
+        (∀ x k, |a x k| ≤ (k.divisors.card : ℝ) ^ B) →
+        (∀ x k, |b x k| ≤ (k.divisors.card : ℝ) ^ B) →
+        ∀ (A : ℝ), 0 < A → ∃ (C X : ℝ), ∀ (x : ℝ), X ≤ x → ∀ (q : ℕ),
+          1 ≤ q → (q : ℝ) ≤ Real.log x ^ A → ∀ (χ : DirichletCharacter ℂ q),
+          ∀ (T : ℝ), ∀ (S : Finset ℝ),
+            (∀ t ∈ S, x ^ (1 / 4 : ℝ) ≤ t ∧ t ≤ x ^ (0.45 - 2 * ε / 3) ∧ T / 2 ≤ t ∧ t ≤ T) →
+            (∀ s ∈ S, ∀ t ∈ S, s ≠ t → 1 ≤ |s - t|) →
+            ∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+                (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
+                  (k : ℂ) ^ Thm4.half t‖ ≤
+            C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by sorry
+  
+  obtain ⟨η, hηpos, hη⟩ := hη_exists
+  refine ⟨η, hηpos, hη⟩
 
 /-- Glue, PROVED from the dyadic glue of the sibling split. Shell bounds at exponent `A + 1`
 give the bound at exponent `A` for a set of heights in `[lo, hi]` with `1 ≤ lo` and
