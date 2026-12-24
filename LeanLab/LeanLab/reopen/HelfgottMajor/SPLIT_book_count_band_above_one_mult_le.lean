@@ -46,6 +46,7 @@ theorem book_count_band_above_one_mult_le_one (χ : DirichletCharacter ℂ q) (h
     {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     ∀ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im),
       (mult χ ρ : ℝ) ≤ 1 := by
+  intro ρ hρ
   sorry
 
 /-- LEAF: . Counting half of the count: on the band `1 ≤ T`, `q * T ≤ 2πe`, at most one strip zero
