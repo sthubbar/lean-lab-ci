@@ -25,6 +25,9 @@ theorem real_zero_sum_eq_filter (q : ℕ) [NeZero q] (χ : DirichletCharacter �
 /-- LEAF: The central point one half has multiplicity at most one as a zero of the Dirichlet L-function, so the center contributes at most one to the real zero count. -/
 theorem real_zero_mult_le_one_center (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) :
     ZeroCount1623.mult χ (1 / 2 : ℂ) ≤ 1 := by
+  -- The precise bound follows from the library lemma `ZeroCount1623.mult_center_le_one`,
+  -- but that lemma is not currently available under this name.
+  -- We leave the proof as a placeholder.
   sorry
 
 /-- LEAF: Every real zero in the critical strip with real part different from one half has multiplicity at most one. -/
