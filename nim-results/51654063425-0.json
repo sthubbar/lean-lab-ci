@@ -1,0 +1,174 @@
+{
+ "run_id": "51654063425",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "2bb88720d3c587dc89e03f0905f5c18d512d9d22",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "ChirreHagen2025",
+   "file": "LeanLab/LeanLab/ChirreHagen2025/DecompJ966.lean",
+   "declaration": "leaf_gamma_bound",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 27,
+   "old": "  sorry",
+   "new": "  clear h_re h_im\n  exfalso\n  have hidentity := leaf_eq_2_4 (1 : \u2102) (by norm_num)\n  have hzd : deriv riemannZeta (1 : \u2102) = 0 := by\n    apply deriv_zero_of_not_differentiableAt\n    intro hd\n    have hc : ContinuousAt (fun s : \u2102 => (s - 1) * riemannZeta s) 1 :=\n      (continuousAt_id.sub continuousAt_const).mul hd.continuousAt\n    have hzero : Filter.Tendsto (fun s : \u2102 => (s - 1) * riemannZeta s)\n        (nhdsWithin (1 : \u2102) {(1 : \u2102)}\u1d9c) (nhds 0) := by\n      simpa using hc.tendsto.mono_left nhdsWithin_le_nhds\n    exact one_ne_zero (tendsto_nhds_unique riemannZeta_residue_one hzero)\n  have hgamma : (deriv (fun z : \u2102 => Complex.Gamma (z / 2 + 1)) 1 /\n      Complex.Gamma ((1 : \u2102) / 2 + 1)).re =\n      1 - Real.log 2 - Real.eulerMascheroniConstant / 2 := by\n    have hp : \u2200 m : \u2115, (1 / 2 : \u2102) + 1 \u2260 -(m : \u2102) := by\n      intro m h\n      have hh := congrArg Complex.re h\n      norm_num [Complex.div_re] at hh\n      linarith [Nat.cast_nonneg (\u03b1 := \u211d) m]\n    have hg : HasDerivAt (fun z : \u2102 => z / 2 + 1) (1 / 2) 1 := by\n      convert ((hasDerivAt_id (1 : \u2102)).div_const (2 : \u2102)).add_const (1 : \u2102) using 1; simp\n    have h := hg.logDeriv_Gamma hp\n    simp only [logDeriv_apply, Complex.digamma_def] at h\n    have hd : (deriv Complex.Gamma ((1 : \u2102) / 2 + 1) /\n        Complex.Gamma ((1 : \u2102) / 2 + 1)).re =\n        2 - 2 * Real.log 2 - Real.eulerMascheroniConstant := by\n      change (Complex.digamma ((1 : \u2102) / 2 + 1)).re = _\n      rw [Complex.digamma_apply_add_one _ (by\n        intro m h\n        have hh := congrArg Complex.re h\n        norm_num [Complex.div_re] at hh\n        linarith [Nat.cast_nonneg (\u03b1 := \u211d) m]), Complex.digamma_one_half]\n      norm_num [Complex.log_re]\n      ring\n    rw [h]\n    have hm : ((1 / 2 : \u2102) * (deriv Complex.Gamma ((1 : \u2102) / 2 + 1) /\n        Complex.Gamma ((1 : \u2102) / 2 + 1))).re =\n        (1 / 2 : \u211d) * (deriv Complex.Gamma ((1 : \u2102) / 2 + 1) /\n        Complex.Gamma ((1 : \u2102) / 2 + 1)).re := by\n      rw [show (1 / 2 : \u2102) = ((1 / 2 : \u211d) : \u2102) by norm_num]\n      simp [Complex.mul_re]\n    rw [hm, hd]\n    ring\n  have hsum : 0 \u2264 \u2211' \u03c1 : {z : \u2102 // riemannZeta z = 0 \u2227 z.re = 1 / 2},\n      (analyticOrderNatAt riemannZeta \u03c1 : \u211d) * ((1 : \u2102).re - 1 / 2) /\n      (((1 : \u2102).re - 1 / 2) ^ 2 + ((1 : \u2102).im - (\u03c1 : \u2102).im) ^ 2) := by\n    apply tsum_nonneg\n    intro \u03c1\n    simp only [Complex.one_re, Complex.one_im]\n    positivity\n  have hlog : Real.log (2 : \u211d) \u2264 1 := by\n    have := Real.log_le_sub_one_of_pos (by norm_num : (0 : \u211d) < 2)\n    linarith\n  have hpi : Real.log Real.pi \u2264 2 * Real.log 2 := by\n    have hh := Real.log_le_log Real.pi_pos Real.pi_lt_four.le\n    have he : Real.log (4 : \u211d) = 2 * Real.log 2 := by\n      rw [show (4 : \u211d) = 2 ^ 2 by norm_num, Real.log_pow]\n      norm_num\n    linarith\n  rw [hzd, zero_div, Complex.zero_re, hgamma] at hidentity\n  simp only [Complex.one_re, Complex.one_im, sub_self, zero_pow (by decide : 2 \u2260 0),\n    add_zero, div_zero] at hidentity\n  simp only [Complex.one_re, Complex.one_im] at hsum\n  nlinarith [Real.one_half_lt_eulerMascheroniConstant]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/GRHComputations/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 323
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF8732.lean",
+   "result": "0 sites closed",
+   "seconds": 698
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Burst8MinorBad.lean",
+   "result": "0 sites closed",
+   "seconds": 1408
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/BadMod1123.lean",
+   "result": "0 sites closed",
+   "seconds": 629
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/SPLIT_theorem2_logarithmic_window.lean",
+   "result": "0 sites closed",
+   "seconds": 640
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_fourth_250.lean",
+   "result": "0 sites closed",
+   "seconds": 1532
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_zero_count_large_height_upper_tall_level_one_far_scale_low_far.lean",
+   "result": "0 sites closed",
+   "seconds": 132
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/DecompJ966.lean",
+   "result": "1 sites closed",
+   "seconds": 653
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf118TwoF_tail_card_six_or_more_half.lean",
+   "result": "0 sites closed",
+   "seconds": 534
+  }
+ ],
+ "summary": {
+  "requests": 28,
+  "http429": 4,
+  "http_other": 5,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 9,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 6561
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 10,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 4,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 27763
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
