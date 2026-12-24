@@ -78,6 +78,30 @@ theorem leaf_wu_R2_ricci_tail_j2_piece_high_lower :
                           (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
+  -- PROOF ATTEMPT, free-nv-12 task12021.  Swap the l and n sums: the inner term is
+  --   ∑_{n ∈ band} Λ(n) χ(n) ∑_{l : Z < l n ≤ Z+H, l ≤ L, g-support} g(l) χ(l),
+  -- with band = (x^((5-5θ)/2 + 5ε/2), x^((5-5θ)/2 + 3ε)] and L = x^((5θ-3)/2 - ε).
+  -- A trivial count, using |g| ≤ 1, ‖χ‖ ≤ 1, Λ ≤ log x, and #{(l,n) : Z < ln ≤ Z+H,
+  -- n ∈ band} ≤ H · ∑_{n ∈ band} 1/n + #band ≤ x^θ · (ε/2) log x + x^((5-5θ)/2+3ε),
+  -- gives per (f, χ) a bound ≍ (x^θ log x + x^((5-5θ)/2 + 3ε)) log x.  There are
+  -- ≍ Q'^2 pairs (f, χ) with Q' < f ≤ 2Q' and χ primitive, so the total is
+  -- ≍ Q'^3 x^θ log^2 x when Q' ≈ x^(θ-1/2) / log^B x, which exceeds the target
+  -- K Q' x^θ / log^(A+5) x by the positive power x^(θ-1/2) (and log powers).
+  -- The missing gain is character-sum cancellation, supplied in Wu 1993 only by the
+  -- hybrid large sieve of Lemma 2.6 (Ricci's method, Perron's formula, T = x^4),
+  -- uniform in the sub-window.  That estimate is a CITED wall: it is not proved in
+  -- this repository (every leaf of SPLIT_leaf_wu_R2_large_dyadic_ricci_tail and of
+  -- SPLIT_leaf_wu_R2_ricci_tail_j2_bound above this file is an open CITED-wall
+  -- sorry, including the sibling leaf_wu_R2_ricci_tail_j2_piece_low whose comment
+  -- records the same obstruction), and Mathlib has no usable substitute: the only
+  -- DirichletCharacter bounds in Mathlib/NumberTheory/DirichletCharacter/Bounds.lean
+  -- are norm_le_one and unit_norm_eq_one, and greps for Polya, Burgess and
+  -- large_sieve over Mathlib find nothing.  Per-character bounds such as
+  -- Pólya-Vinogradov would not suffice anyway: they cannot produce the 1/Q' factor
+  -- coming from the sum over ≍ Q'^2 characters, and even granting them the exponent
+  -- x^(9/4 - 2θ + 3ε) requires θ ≥ 7/8 + 3ε/2, false near θ = 4/5 + 4ε/5.
+  -- Citing leaf_wu_R2_ricci_tail_j2_piece_high (the union-window parent) is barred:
+  -- it is itself an open sorry, so the leaf would rest on sorryAx (circular).
   sorry
 
 open Classical in
@@ -103,6 +127,10 @@ theorem leaf_wu_R2_ricci_tail_j2_piece_high_upper :
                           x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
                       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
+  -- Same obstruction as the lower half above: the window n above
+  -- x^((5-5θ)/2 + 3ε) carries the remaining part of the same top-piece sum and
+  -- needs the same cited hybrid large sieve of Wu 1993 Lemma 2.6, uniform in the
+  -- sub-window; see the lower-half comment for the count that fails without it.
   sorry
 
 open Classical in

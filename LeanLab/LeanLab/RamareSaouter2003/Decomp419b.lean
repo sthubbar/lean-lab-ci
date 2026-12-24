@@ -142,6 +142,11 @@ theorem backlund_zero_mass_count (A T : ℝ) (hA : 1400 ≤ A)
       |L1Zeta.NZr T - (T / (2 * π) * Real.log (T / (2 * π)) - T / (2 * π) + 7 / 8)| ≤
         zeroMass T N / (2 * Real.log (4 * 1.32 / 3) * N) +
           1 / 2 + 4 / (π * T) + |gammaRemainder T| / π + k / N := by
+  -- Partial attempt, unit C-0279 task12013: the witness k = 3 is the pairing
+  -- slack 3/N of Backlund p. 360 display 48. The remaining step is the
+  -- Backlund cut C1 to C23 of the repair design, recorded BLOCKED in
+  -- PROGRESS.md. The proof step left open is the whole count bound.
+  refine ⟨3, by norm_num, fun N hN hG => ?_⟩
   sorry
 
 /-- Rosser pp. 223 and 224, exactly the original powered_jensen_count target.
