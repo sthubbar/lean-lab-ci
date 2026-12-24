@@ -1,0 +1,165 @@
+{
+ "run_id": "51474731258",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "94c8c4af1a8af8a98e7b724c3787b550fa83213d",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_lineBound_lnL1622.lean",
+   "result": "0 sites closed",
+   "seconds": 467
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate270.lean",
+   "result": "0 sites closed",
+   "seconds": 2609
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1CutSteps.lean",
+   "result": "0 sites closed",
+   "seconds": 53
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/DecompF6304.lean",
+   "result": "0 sites closed",
+   "seconds": 375
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_lower_window_high_small_delta.lean",
+   "result": "0 sites closed",
+   "seconds": 927
+  },
+  {
+   "file": "LeanLab/LeanLab/DensityGoldbach/Alsetri2025.lean",
+   "result": "0 sites closed",
+   "seconds": 485
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Feed578bTriple.lean",
+   "result": "0 sites closed",
+   "seconds": 923
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Decomp376c.lean",
+   "result": "0 sites closed",
+   "seconds": 103
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_major_arc_energy_exceptional.lean",
+   "result": "0 sites closed",
+   "seconds": 902
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 831
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 2,
+  "tried": 15,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 10,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 7687
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 812.3585205078125,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 26954
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
