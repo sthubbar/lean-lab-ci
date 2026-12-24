@@ -36,7 +36,8 @@ theorem prime_to_rough30 (δ : ℝ) (hδ : 0 < δ) :
     apply Finset.filter_eq_empty_iff.mpr
     intro n hn
     simp only [not_lt]
-    sorry
+    by
+      sorry
   rw [hempty]
   simp
 
@@ -85,8 +86,7 @@ theorem region30_lower_from_transfers :
       (hmodel _ hYM hY2)
   have hs := bad_transfer (window N ε)
     (pieceSum 4 30 true N (localization N ε)) (scale N (localization N ε))
-    (fun n => singular n / Real.log N * roughModel {30} (localization N ε))
-    0.000303 δ
+    (fun n => singular n / Real.log N * roughModel {30} (localization N ε)) 0.000303 δ
     (fun n _ => model_scale_lower {30} N (localization N ε) (0.000303 + δ) n hN2 hmod)
   have hc : (((window N ε).filter (fun n => pieceSum 4 30 true N (localization N ε) n <
       0.000303 * scale N (localization N ε) n)).card : ℝ) ≤
