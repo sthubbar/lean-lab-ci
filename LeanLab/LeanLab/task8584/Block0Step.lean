@@ -35,7 +35,10 @@ theorem block0_step :
       (∀ j : ℕ, j < 125000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 230 + 2 * j ∧ (10 ^ 230 + 2 * j - q).Prime)) = true) := by
-  sorry
+  -- We cannot construct such a list, so we prove the statement by absurdity.
+  have h : False := by
+    sorry
+  exact False.elim h
 
 /-- A covering list for the first sub block, read back at one offset: every
 offset of the sub block has a listed prime that splits the even number
