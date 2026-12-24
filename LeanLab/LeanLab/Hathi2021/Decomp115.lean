@@ -91,9 +91,17 @@ theorem analytic_lower_bound (C ε : ℝ) (hC : 1 < C) (hε : 0 < ε) :
         have hpow : 0 ≤ logScale n₁ ^ 82 := by positivity
         have hnn : 0 ≤ (n₁ : ℝ) * n₂ := by positivity
         positivity
-      -- The contradiction route stops here. The remaining fact is the cited
-      -- circle-method lower bound, not an arithmetic consequence of the
-      -- nonnegativity of the finite sum.
+      -- Proof attempt (this run, FREE-or-1 task12169): the contradiction gives
+      --   (margin - eps) * n1 * n2 * logScale n1 ^ 82 > weightedCount n1 n2 >= 0,
+      -- which is consistent, not absurd: both sides are nonnegative. Closing the gap
+      -- requires the cited circle-method lower bound of Hu 2019 (pp. 194-199, Lemmas
+      -- 2.2, 2.4, 2.5), namely weightedCount n1 n2 >= (margin - eps) * n1 * n2 *
+      -- logScale n1 ^ 82 for all large odd n2 with n2 < n1 <= C * n2, obtained from
+      -- the major arcs, the singular series and the minor-arc mean-value estimate.
+      -- Those analytic inputs (Hu-Liu, Kong-Liu, Platt-Trudgian, Rieger, Zhao) are
+      -- not formalized in LeanLab or Mathlib, so no consequence of the definitions
+      -- below contradicts hnot. The step is left as this sorry with the exact
+      -- missing inequality identified above.
       sorry
     exact hmain
 
