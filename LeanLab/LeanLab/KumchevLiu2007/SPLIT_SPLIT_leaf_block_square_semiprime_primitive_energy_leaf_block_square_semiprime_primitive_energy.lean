@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_width
+import LeanLab.KumchevLiu2007.SemiprimeDistinctSieve_t12180
 import LeanLab.PNTSieve.BrunTitchmarsh
 
 /-!
@@ -581,7 +582,19 @@ theorem leaf_block_square_distinct_semiprime_primitive_energy (B ε : ℝ)
             (if χ = 1 then ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
                 1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)) * χ m) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  rcases lt_or_ge B (3 / 4) with hBlt | hBge
+  · obtain ⟨C, X0, hC, hEnergy⟩ :=
+      distinct_semiprime_energy_log_power_lt_three_quarters_t12180 B ε hB hBlt hε hε'
+    refine ⟨C, X0, hC, ?_⟩
+    intro X hX W hWlo hWhi q hq hqP χ hχ δ hδ hδlo hδhi
+    refine le_of_eq_of_le (relativeSquareEnergy_congr ?_) <|
+      hEnergy X hX W χ δ hδ hδlo hδhi
+    intro m _
+    exact (squareCharacterCoefficient_eq_paper_of_isPrimitive hq χ hχ
+      (fun m => if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m)
+      (fun m => ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
+          1 / Real.log (m : ℝ) : ℝ) : ℂ)) m).symm
+  · sorry
 
 /-- LEAF. Class EASY. P0088 page 5 hypothesis A2.2 and page 15.
 Use the upper sieve for B at most one half. For larger B add the equal-factor
