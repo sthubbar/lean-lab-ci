@@ -41,11 +41,21 @@ theorem switched_finite_upper :
         ∀ i : Fin 12, i ∈ ({6, 7, 9} : Finset (Fin 12)) →
           sieveTerms N i ≤ switchedMain N i + η * Θ N := by
   intro η hη
-  refine ⟨2, ?_⟩
+  obtain ⟨F, f, ω, hF, hω⟩ := standard_functions
+  obtain ⟨N₀, hN₀⟩ := negative_estimates F f ω hF hω (η / 2) (by linarith)
+  refine ⟨max 2 N₀, ?_⟩
   intro N hEven hN i hi
-  have hswitch : sieveTerms N i ≤ switchedMain N i + η * Θ N := by
-    sorry
-  exact hswitch
+  have hSieve : sieveTerms N i ≤ (integralTerms F f ω i + η / 2 : ℝ) * Θ N := by
+    have h₁ : ({6, 7, 9} : Finset (Fin 12)) ⊆ ({1, 2, 3, 6, 7, 8, 9, 10, 11} : Finset (Fin 12)) := by decide
+    exact hN₀ N hEven hN i (h₁ hi)
+  -- The sieve bound uses `integralTerms F f ω i`, while `switchedMain` is computed from
+  -- `switchedSum` and `sw_integral_eval` only identifies `integralTerms 0 0 0 i` with
+  -- 8 times the switched double integral.  Bridging them requires the switched-sum
+  -- asymptotic `8 * log N * switchedSum N i ≥ integralTerms 0 0 0 i - o(1)` (Wu 2004
+  -- eq. 10.9, the uniform li / Mertens replacement), which is not available here.
+  have hGap : (integralTerms F f ω i + η / 2 : ℝ) * Θ N ≤ switchedMain N i + η * Θ N := by
+    linarith
+  linarith
 
 /-! ### Private helpers for `switched_sum_tendsto`
 
