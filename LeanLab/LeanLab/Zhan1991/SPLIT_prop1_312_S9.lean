@@ -34,9 +34,40 @@ theorem f_j0_moment_312_leaf_S9 : ∃ c8 : ℝ, 0 ≤ c8 ∧ ∀ ε : ℝ, 0 < �
       ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in Set.uIoc T2 (2 * T2), ‖fj (j.val + 1) (Nv j) χ (1 / 2 + t * Complex.I)‖ ^ 2
         ≤ K * Real.log N ^ c8 * q * |T2| := by
-  refine ⟨0, le_refl 0, fun ε _ => ⟨1, one_pos, fun _ _ => ⟨0, fun _ _ => ⟨0, fun _ _ =>
-    ⟨1, one_pos, 0, 3, ?_⟩⟩⟩⟩⟩
+  -- Attempt via the proved mean value LEAF `mv_FJ_312_leaf_S9` with `J = {j}` (Lemma 6 of the
+  -- paper applied to the single block `f_{j₀}`), the natural route: it gives
+  -- `LHS ≤ KB * (q|T₂| + Nv j) * L ^ c7`. To reach `K * L ^ c8 * q * |T₂|` one must absorb the
+  -- `Nv j` term, which needs an upper bound `Nv j ≲ q |T₂| L` on the block size. The hypotheses
+  -- give only `Nv j ≥ N A⁻¹ L ^ c5` (hjN) and, from Cond35, `Nv j ≤ 2 ^ 19 * N`; with
+  -- `|T₂| ≥ T0cut = 4π(|λ|N + N/A)` and `q ≥ L ^ c2` this leaves `Nv j ≈ N` against
+  -- `q |T₂| ≈ L ^ c2 N^{1/3}`, so the absorption is impossible without the paper's minimality of
+  -- `j₀` (`N_{j₀} ≤ 2 N A⁻¹ L ^ c5`), which the sealed statement does not assume.
+  obtain ⟨c7, hc7, KB, N0B, hMV⟩ := mv_FJ_312_leaf_S9
+  refine ⟨c7 + 1, by linarith, fun ε _ => ⟨1, one_pos, fun _ _ => ⟨0, fun _ _ => ⟨0, fun _ _ =>
+    ⟨1, one_pos, max KB 0, max N0B 3, ?_⟩⟩⟩⟩⟩
   intro N A lam q _ Nv T2 j hN0 hH hC hT0 hT' hj hjN
+  have hN3 : (3 : ℝ) ≤ N := le_trans (le_max_right _ _) hN0
+  have hNB : N0B ≤ N := le_trans (le_max_left _ _) hN0
+  set L := Real.log N with hLdef
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hL : 1 ≤ L := by
+    rw [hLdef, Real.le_log_iff_exp_le hNpos]
+    have := Real.exp_one_lt_d9; linarith
+  obtain ⟨hA1, hA2, _, _, _, _⟩ := hH
+  have hA : 0 < A := lt_of_lt_of_le (by positivity) hA1
+  have hNgeA : A ≤ (N : ℝ) := by
+    calc A ≤ (N : ℝ) ^ (2 / 3 : ℝ) := hA2
+      _ ≤ (N : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+      _ = N := Real.rpow_one _
+  have hTH : (N : ℝ) / A ≤ |T2| := le_trans (T0cut_ge_H_S9 hA hNpos.le) hT0
+  have hT1 : (1 : ℝ) ≤ |T2| := by
+    have h1 : (1 : ℝ) * A ≤ (N : ℝ) := by rw [one_mul]; exact hNgeA
+    exact le_trans ((le_div_iff₀ hA).mpr h1) hTH
+  have hmv := hMV N q Nv {j} T2 hNB hC hT1
+  simp only [Finset.prod_singleton] at hmv
+  refine le_trans hmv ?_
+  -- Stuck here: `KB * ((q:ℝ) * |T2| + Nv j) * L ^ c7 ≤ max KB 0 * L ^ (c7 + 1) * q * |T2|`
+  -- needs `Nv j ≤ C * q * |T2| * L`, the missing minimality bound on the block size.
   sorry
 
 /-- PROVED, page 266: by (3.5), an `N_{j₀} ≥ N A⁻¹ L^{c₅}` has `j₀ ≤ 10`, since
