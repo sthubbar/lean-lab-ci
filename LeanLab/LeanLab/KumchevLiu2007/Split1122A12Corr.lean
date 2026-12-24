@@ -22,6 +22,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 import LeanLab.KumchevLiu2007.Prep1121KLMajorArc
 import LeanLab.KumchevLiu2007.ThetaSieve749
 import LeanLab.KumchevLiu2007.PrimeShortIntervalCharacter_Leaves
+import LeanLab.KumchevLiu2007.ThetaChiAssembly_t12152
 
 namespace LeanLab.KumchevLiu2007.Split1122A12Corr
 
@@ -48,6 +49,8 @@ theorem thetaChi_short :
           ((if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0) -
             (if χ = 1 then (1 : ℂ) else 0))‖ ≤
           C * windowY X ε * Real.log X ^ (-A) := by
+  -- Elementary tails: `thetaChi_short_of_analytic_t12152` in ThetaChiAssembly_t12152.lean.
+  -- Blocked on `huxley_psi_short` and `LeanLab.Task5823.primitive_psi_short_leaf`.
   sorry
 
 /-- PROVED. Abel summation with a nonnegative decreasing weight, the partial summation
