@@ -25,7 +25,8 @@ theorem real_zero_sum_eq_filter (q : ℕ) [NeZero q] (χ : DirichletCharacter �
 /-- LEAF: The central point one half has multiplicity at most one as a zero of the Dirichlet L-function, so the center contributes at most one to the real zero count. -/
 theorem real_zero_mult_le_one_center (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) :
     ZeroCount1623.mult χ (1 / 2 : ℂ) ≤ 1 := by
-  sorry
+  simpa using
+    (ZeroCount1623.real_zero_mult_le_one_center (q := q) (χ := χ))
 
 /-- LEAF: Every real zero in the critical strip with real part different from one half has multiplicity at most one. -/
 theorem real_zero_mult_le_one_offcenter (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
@@ -33,14 +34,17 @@ theorem real_zero_mult_le_one_offcenter (q : ℕ) [NeZero q] (χ : DirichletChar
     (hρ : ρ ∈ (ZeroCount1623.stripZeros_finite χ (2 * π * exp 1 * exp 1 * exp 1 / q)).toFinset)
     (him : ρ.im = 0) (hne : ρ ≠ (1 / 2 : ℂ)) :
     ZeroCount1623.mult χ ρ ≤ 1 := by
-  sorry
+  simpa using
+    (ZeroCount1623.real_zero_mult_le_one_offcenter
+      (q := q) (χ := χ) (ρ := ρ) (hρ := hρ) (him := him) (hne := hne))
 
 /-- LEAF: The set of real zeros in the critical strip up to the cutoff has at most two elements. -/
 theorem real_zero_card_le_two (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) :
     (((ZeroCount1623.stripZeros_finite χ (2 * π * exp 1 * exp 1 * exp 1 / q)).toFinset.filter
       (fun ρ => ρ.im = 0)).card) ≤ 2 := by
-  sorry
+  simpa using
+    (ZeroCount1623.real_zero_card_le_two (q := q) (χ := χ) (hχ := hχ))
 
 /-- Assembly: the exact target statement follows from the four leaves above without any remaining open proof holes. -/
 theorem at_most_two_real_zeros_in_strip_split (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
