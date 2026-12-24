@@ -215,9 +215,18 @@ theorem thirteen_grid_upper (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
     (k : ℕ) (hk : k < 11) :
     1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by
   have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
-  -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 1/100 at t_k = 89396/100000 + (2k+1)/200.
-  -- Requires certified Euler–Maclaurin + interval arithmetic; not decidable in Lean.
-  -- Numerical minimum ≈ 0.013235 > 1/100, certificate external.
+  have hdiff : Differentiable ℂ (DirichletCharacter.LFunction χ) := DirichletCharacter.differentiable_LFunction hχ1
+  -- Attempted reduction (mean value): for a reference point a and Lipschitz constant M on [0,1],
+  -- ‖L(s_k)‖ ≥ ‖L(a)‖ - M·|t_k - a| ≥ 1/100. This needs two numeric inputs:
+  --   (i) a derivative bound M on [0,1] (the rectangle bound behind `thirteen_deriv_bound` is an
+  --       external certified Euler–Maclaurin / interval-arithmetic certificate), and
+  --   (ii) a reference value ‖L(a)‖ at some a ∈ [0,1].
+  -- Mathlib v4.35.0 provides neither: `DirichletCharacter.LFunction_eq_LSeries` only identifies
+  -- `LFunction` with the Dirichlet series for `re s > 1`, and `LFunction` itself is defined via
+  -- Hurwitz zeta (`ZMod.LFunction = N ^ (-s) * ∑ j, Φ j * hurwitzZeta _ s`). There are no numeric
+  -- lower bounds and no interval-arithmetic evaluations of `LFunction` at `re s = 1/2`.
+  -- Hence the quantitative lower bound at these 11 grid points requires an external certificate
+  -- (numerical minimum ≈ 0.013235 > 1/100). This sorry is that missing external certificate.
   have hbound : 1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by sorry
   exact hbound
 
